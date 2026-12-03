@@ -96,7 +96,8 @@ export const ZPN: Record<KodZpn, DaneZpn> = {
     // młodzieżowcy: IV liga 2, V liga 1, okręgowa i niżej 0; spoza UE: IV/V liga i okręgowa 2, klasy A/B 3 (Ukraińcy nie liczeni,
     // uchw. PZPN XI/200); zmiany 7 (maks. 4 w II połowie); puchar: 12 zwycięzców podokręgów → 4 rundy wojewódzkie, finał 8.06.2027 —
     // bez dogrywki (od razu karne); baraż wiceliderów V ligi o IV ligę — dwumecz, bez dogrywki. 12 podokręgów.
-    okregi: ["Bielsko-Biała", "Bytom", "Częstochowa", "Katowice", "Lubliniec", "Racibórz", "Rybnik", "Skoczów", "Sosnowiec", "Tychy", "Zabrze", "Żywiec"], mlodziezowcy: { IV: 2, OKR: 0, A: 0, B: 0 }, spozaUE: { IV: 2, OKR: 2, A: 3, B: 3 }, zmiany: { IV: 7, OKR: 7, A: 7, B: 7 }, dogrywkaPuchar: "nigdy", dogrywkaBaraz: false, barazDwumecz: true, rundyWojewodzkie: ["I runda etapu wojewódzkiego", "Ćwierćfinał", "Półfinał", "Finał"], // 12 zwycięzców podokręgów → 4 rundy, finał 8.06.2027
+    // Regulamin IV ligi 2026/27 (uchw. 42/26/Z, § o młodzieżowcach): młodzieżowiec — wyłącznie obywatel polski (jeden może być z rocznika 2005).
+    okregi: ["Bielsko-Biała", "Bytom", "Częstochowa", "Katowice", "Lubliniec", "Racibórz", "Rybnik", "Skoczów", "Sosnowiec", "Tychy", "Zabrze", "Żywiec"], mlodziezowcy: { IV: 2, OKR: 0, A: 0, B: 0 }, mlodziezowiecPolak: true, spozaUE: { IV: 2, OKR: 2, A: 3, B: 3 }, zmiany: { IV: 7, OKR: 7, A: 7, B: 7 }, dogrywkaPuchar: "nigdy", dogrywkaBaraz: false, barazDwumecz: true, rundyWojewodzkie: ["I runda etapu wojewódzkiego", "Ćwierćfinał", "Półfinał", "Finał"], // 12 zwycięzców podokręgów → 4 rundy, finał 8.06.2027
   },
   POM: {
     kod: "POM", region: "pomorskie", woj: "pomorskie", prefiksy: ["Pomorskie"], wzorLigi: /pomor/i,

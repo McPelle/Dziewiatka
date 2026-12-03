@@ -954,7 +954,30 @@
  "8749": {},
  "8643": {},
  "629": {},
- "378": {},
+ "378": {
+  "rokZalozenia": 1924,
+  "barwy": "żółto-czarne",
+  "stadion": "Stadion im. Tadeusza Ślusarskiego",
+  "stadionArtykul": "Stadion im. Tadeusza Ślusarskiego w Otwocku",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "FFFF00",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "FFFF00"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "5353EC",
+    "prawareka": "FFFFFF",
+    "spodenki": "5343EC",
+    "skarpety": "5353EC"
+   }
+  ],
+  "artykul": "Start Otwock",
+  "dopasowanie": "wiki+"
+ },
  "663": {},
  "662": {},
  "6261": {
@@ -1365,7 +1388,30 @@
  "9845": {},
  "9844": {},
  "851": {},
- "666": {},
+ "666": {
+  "rokZalozenia": 1924,
+  "barwy": "żółto-czarne",
+  "stadion": "Stadion im. Tadeusza Ślusarskiego",
+  "stadionArtykul": "Stadion im. Tadeusza Ślusarskiego w Otwocku",
+  "stroje": [
+   {
+    "lewareka": "000000",
+    "koszulka": "FFFF00",
+    "prawareka": "000000",
+    "spodenki": "000000",
+    "skarpety": "FFFF00"
+   },
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "5353EC",
+    "prawareka": "FFFFFF",
+    "spodenki": "5343EC",
+    "skarpety": "5353EC"
+   }
+  ],
+  "artykul": "Start Otwock",
+  "dopasowanie": "wiki+"
+ },
  "668": {},
  "9181": {},
  "6240": {},

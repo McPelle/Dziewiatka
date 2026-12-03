@@ -86,6 +86,14 @@ export const WERYFIKACJE: Record<string, Weryfikacja[]> = {
       uwagi: "Mistrzowie grup A + 1 najlepszy wicemistrz (bilans) — wicemistrz nie jest modelowany jako mechanizm (tylko opis)." },
     { mech: "awanseSpadki", granica: "OKR>A", podokreg: "Gorzów", awans: 1, spadekMin: 1, url: "https://lubuskizpn.pl/wp-content/uploads/2022/03/Regulamin-IV-ligi-i-nizsz.klas-rozgr.Sezon-2026-2027.pdf", dokument: "Regulamin rozgrywek LZPN 2026/2027", paragraf: "art. 17 § 20 ust. 1 pkt 4, ust. 2 pkt 3", pobrano: "2026-12-02" },
   ],
+  slaskie: [
+    { mech: "mlodziezowiec", url: "https://slzpn.pl/wp-content/uploads/2026/07/Regulamin-rozgrywek-IV-ligi-w-sezonie-2026_27.pdf", dokument: "Regulamin rozgrywek IV ligi Śl. ZPN 2026/2027 (uchw. 42/26/Z z 7.07.2026; skan — odczyt OCR)", paragraf: "przepis o zawodnikach młodzieżowych", pobrano: "2026-12-02",
+      wartosci: { IV: 2 }, uwagi: "Co najmniej 2 młodzieżowców przez cały mecz; wyłącznie obywatele polscy; jeden może być z rocznika 2005, drugi 2006 lub młodszy (rocznik 2005 nie jest modelowany)." },
+    { mech: "spozaUE", url: "https://slzpn.pl/wp-content/uploads/2026/07/Regulamin-rozgrywek-IV-ligi-w-sezonie-2026_27.pdf", dokument: "Regulamin rozgrywek IV ligi Śl. ZPN 2026/2027 (skan — OCR)", paragraf: "przepis o cudzoziemcach", pobrano: "2026-12-02",
+      wartosci: { IV: 2 } },
+    { mech: "licencjeTrenerskie", url: "https://slzpn.pl/wp-content/uploads/2026/07/Regulamin-rozgrywek-IV-ligi-w-sezonie-2026_27.pdf", dokument: "Regulamin rozgrywek IV ligi Śl. ZPN 2026/2027 (skan — OCR)", paragraf: "pkt 8 (trenerzy)", pobrano: "2026-12-02",
+      wartosci: { IV: "B" } },
+  ],
   malopolskie: [
     { mech: "awanseSpadki", granica: "V>OKR", awans: 1, baraz: { format: "turniej", dogrywka: false }, url: "https://malopolskizpn.pl/wp-content/uploads/2026/06/2026_06_11-Komunikat-Wydzial-Gier-nr-22-2025-2026-Malopolska.pdf", dokument: "Komunikat WG MZPN nr 22/2025-26 (cytuje § 21 ust. 1.4 regulaminu 2025/26)", paragraf: "pkt II", pobrano: "2026-12-02",
       uwagi: "Źródło dotyczy sezonu 2025/26 (regulaminu 2026/27 MZPN nie udało się pobrać — strona za wyzwaniem Cloudflare). 4 wicemistrzów regionu: półfinały 1–4, 2–3 i finał, remis → od razu karne." },
@@ -116,4 +124,10 @@ export const POPRAWKI: Poprawka[] = [
   { woj: "opolskie", mech: "zmianyLiga", plik: "src/engine/zmiany.ts (TAB.OPO) ↔ src/engine/zpn.ts (OPO.zmiany)", stan: "do zrobienia",
     opis: "zpn.ts (Uchwała OZPN 14/2026 § 22): IV i okręgowa 6, A 7, B powrotne; zmiany.ts: „przyjęto” 5/7/7/7. Wartość z zpn.ts ma źródło w kodzie, ale dokumentu nie dało się pobrać (pilkaopolska.pl nieosiągalna) — nie poprawiono.",
     zrodlo: "brak potwierdzenia" },
+  { woj: "śląskie", mech: "mlodziezowiec", plik: "src/engine/zpn.ts (SLA.mlodziezowiecPolak)", stan: "wprowadzona",
+    opis: "Śl. ZPN: młodzieżowcem w IV lidze może być wyłącznie obywatel polski — dodano mlodziezowiecPolak (wcześniej liczono też cudzoziemców). Rocznik 2005 dla jednego z dwóch młodzieżowców — niemodelowany.",
+    zrodlo: "Regulamin rozgrywek IV ligi Śl. ZPN 2026/27, uchw. 42/26/Z (skan, OCR)" },
+  { woj: "śląskie", mech: "mlodziezowiec", plik: "src/engine/zpn.ts / szczebelRegionalny", stan: "do zrobienia",
+    opis: "Komentarz w zpn.ts mówi o 1 młodzieżowcu w V lidze (uchw. 43/26/Z), ale DaneZpn.mlodziezowcy nie ma pola V, a szczebelRegionalny mapuje V ligę na OKR (=0) — V liga gra bez młodzieżowca. Regulaminu V ligi (skan) nie udało się odczytać OCR w czasie raportu — nie poprawiono.",
+    zrodlo: "https://slzpn.pl/wp-content/uploads/2026/07/Regulamin-rozgrywek-V-ligi-w-sezonie-2026_27.pdf (skan, nieodczytany)" },
 ];

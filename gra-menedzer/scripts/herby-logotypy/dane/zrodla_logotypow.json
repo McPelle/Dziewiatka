@@ -1,0 +1,68 @@
+{
+ "zpn_mazowiecki": {
+  "nazwa": "Mazowiecki Związek Piłki Nożnej",
+  "plik": "assets/ligi/zpn_mazowiecki.png",
+  "zrodlo": "https://mzpn.pl/wp-content/uploads/2025/01/Regulamin-Junior-Coach.-MZPN..pdf",
+  "rozmiar": [
+   509,
+   512
+  ],
+  "proporcja": 0.994,
+  "uwagi": "znak MZPN (wersja czerwona, przezroczysta, 650 px) osadzony w regulaminie Junior Coach MZPN; logo w nagłówku mzpn.pl ma tylko 188 px"
+ },
+ "zpn_podkarpacki": {
+  "nazwa": "Podkarpacki Związek Piłki Nożnej",
+  "plik": "assets/ligi/zpn_podkarpacki.png",
+  "zrodlo": "https://podkarpackizpn.pl/wp-content/uploads/2024/04/PodkarpackiZPN-logo2022-kolor2-ciemne-tlo.png",
+  "rozmiar": [
+   486,
+   512
+  ],
+  "proporcja": 0.949,
+  "uwagi": "oficjalne logo 2022, wersja na ciemne tło (strona podkarpackizpn.pl)"
+ },
+ "zpn_lubelski": {
+  "nazwa": "Lubelski Związek Piłki Nożnej",
+  "plik": "assets/ligi/zpn_lubelski.png",
+  "zrodlo": "https://lzpn.pl/wp-content/uploads/2025/10/cropped-logo.png",
+  "rozmiar": [
+   503,
+   512
+  ],
+  "proporcja": 0.982,
+  "uwagi": "logo z nagłówka lzpn.pl (1441 px)"
+ },
+ "zpn_swietokrzyski": {
+  "nazwa": "Świętokrzyski Związek Piłki Nożnej",
+  "plik": "assets/ligi/zpn_swietokrzyski.png",
+  "zrodlo": "https://szpnkielce.pl/wp-content/uploads/2022/12/cropped-favicon_512x512.png",
+  "rozmiar": [
+   458,
+   512
+  ],
+  "proporcja": 0.895,
+  "uwagi": "sam znak „Ś” (ikona witryny szpnkielce.pl, 512 px); pełne logo z napisem ma czarny tekst nieczytelny na ciemnym tle (https://szpnkielce.pl/wp-content/uploads/2023/08/szpn-z-napisem-1-1.png)"
+ },
+ "zpn_wielkopolski": {
+  "nazwa": "Wielkopolski Związek Piłki Nożnej",
+  "plik": "assets/ligi/zpn_wielkopolski.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/321/ksiega-znaku-1367.pdf",
+  "rozmiar": [
+   512,
+   512
+  ],
+  "proporcja": 1.0,
+  "uwagi": "znak WZPN (wektor) ze strony tytułowej księgi znaku IV ligi kobiet Wielkopolskiego ZPN, render 600 dpi, bez napisu"
+ },
+ "zpn_lodzki": {
+  "nazwa": "Łódzki Związek Piłki Nożnej",
+  "plik": "assets/ligi/zpn_lodzki.png",
+  "zrodlo": "https://lzpn.org/documents/1918/Powo%C5%82anie_U14__28.06_04.07_OOM..pdf",
+  "rozmiar": [
+   506,
+   512
+  ],
+  "proporcja": 0.988,
+  "uwagi": "znak ŁZPN z papieru firmowego związku (obraz 1786×301 w dokumentach lzpn.org); wycięte białe koło pod znakiem (pasy nagłówka poza kołem usunięte); logo w nagłówku lzpn.org ma tylko 63 px wysokości"
+ }
+}

@@ -25,7 +25,7 @@ const NIEDOZWOLONE: RegExp[] = [
   // polityka i historia polityczna
   /ubek|ubecj|zomo|milicj|komun|komuch|marszał|śmigły|rydz|józef|josef|stalin|hitler|bolszew|partia|rząd\b|premier|prezydent|sejm|tusk|kaczy|pis\b|po\b.*pis|solidarn|lewac|faszy|nazi|\bss\b|gestapo|wołyń|katyń|smoleńsk/iu,
   // przemoc, ustawki, broń, podpalenia, groźby
-  /\bnoż|nożem|noże|pałk|maczet|kos[aąy] w|zabij|zabić|morduj|śmierć|krew na|krwi umocz|wpierd|wpi\*|wpi\.|utop|spal|podpal|płonie|pali się|zgliszcz|do lasu|bijcie|bić się|po głowie|dopadniemy|w mordę|leję|pohyb|wojn|armia to potęg|broń|zarepet|na strychu|łowcy|pogotowie|wedle rozkazu/iu,
+  /\bno(?:że|żem|żami|żyk|żownik)|pałk|maczet|kos[aąy] w|zabij|zabić|morduj|śmierć|krew na|krwi umocz|wpierd|wpi\*|wpi\.|utop|spal|podpal|płonie|pali się|zgliszcz|do lasu|bijcie|bić się|po głowie|dopadniemy|w mordę|leję|pohyb|wojn|armia to potęg|broń|zarepet|na strychu|łowcy|pogotowie|wedle rozkazu/iu,
   // policja jako cel
   /polic\p{L}* (?:wciąż )?bij|olewamy/iu,
 ];
@@ -33,7 +33,7 @@ const NIEPELNE = /(\.\.\.|…)\s*$/u; // urwane w źródle fragmenty („Lechia 
 /** Czy tekst z danych może trafić na trybunę w grze. */
 export function dozwolony(t: string): boolean {
   if (!t || t.length < 6) return false;
-  if (NIEPELNE.test(t.trim()) && t.length < 60) return false;
+  if (NIEPELNE.test(t.trim()) && t.length < 60 && !t.includes("!")) return false;
   if (/\((?!bis\))[^)]*\)/iu.test(t)) return false; // opisy w nawiasach („bluzgi Lecha w Warszawie”)
   return !NIEDOZWOLONE.some((r) => r.test(t));
 }

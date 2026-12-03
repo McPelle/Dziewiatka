@@ -1,11 +1,11 @@
 // Dobór oryginalnego logo rozgrywek po nazwie ligi/pucharu (bez zależności od React Native — testowalne).
 import { wojLigi } from "../engine/regiony";
 
-export type KluczLogo = "ekstraklasa" | "l1" | "l2" | "l3" | "superpuchar" | "pucharpolski" | "lm" | "le" | "lk" | "zpnPom" | "zpnKp" | "zpnZach" | "zpnMal" | "l4Kp" | "l4Zach" | "zpnWm" | "zpnPod" | "l4Wm" | "ppWm" | "l4Mal" | "zpnLub" | "zpnDol" | "zpnSla" | "l4Sla" | "aZyw" | "bZyw" | "l4Dol" | "okrDol" | "aDol" | "bDol" | "zpnOpo" | "l4Opo" | "okrOpo" | "aOpo" | "bOpo";
+export type KluczLogo = "ekstraklasa" | "l1" | "l2" | "l3" | "superpuchar" | "pucharpolski" | "lm" | "le" | "lk" | "zpnPom" | "zpnKp" | "zpnZach" | "zpnMal" | "l4Kp" | "l4Zach" | "zpnWm" | "zpnPod" | "l4Wm" | "ppWm" | "l4Mal" | "zpnLub" | "zpnDol" | "zpnSla" | "l4Sla" | "aZyw" | "bZyw" | "l4Dol" | "okrDol" | "aDol" | "bDol" | "zpnOpo" | "l4Opo" | "okrOpo" | "aOpo" | "bOpo" | "zpnMaz" | "zpnPkr" | "zpnLbl" | "zpnSwk" | "zpnWlkp" | "zpnLdz";
 export function kluczLogoLigi(nazwa: string, poziom?: number): KluczLogo | null {
-  if (/Liga Mistrz|Champions|\bLM\b|UCL/i.test(nazwa)) return "lm";
-  if (/Liga Europy|Europa League|\bLE\b|UEL/i.test(nazwa)) return "le";
-  if (/Liga Konferencji|Conference|\bLK\b|UECL/i.test(nazwa)) return "lk";
+  if (/Liga Mistrz|Champions/i.test(nazwa) || /\b(LM|UCL)\b/.test(nazwa)) return "lm"; // skróty wielkimi literami („Leśnicy” ≠ LE)
+  if (/Liga Europy|Europa League/i.test(nazwa) || /\b(LE|UEL)\b/.test(nazwa)) return "le";
+  if (/Liga Konferencji|Conference/i.test(nazwa) || /\b(LK|UECL)\b/.test(nazwa)) return "lk";
   if (/Superpuchar/i.test(nazwa)) return "superpuchar";
   if (/Puchar/i.test(nazwa) && /warmi[ńn]sko|WMZPN/i.test(nazwa)) return "ppWm"; // WMZPN ma własne logo pucharu wojewódzkiego (WPP)
   if (/Puchar Polski/i.test(nazwa)) return "pucharpolski";
@@ -16,6 +16,12 @@ export function kluczLogoLigi(nazwa: string, poziom?: number): KluczLogo | null 
   if (/Superpuchar/i.test(nazwa)) return "superpuchar";
   if (/Puchar Polski/i.test(nazwa) && !/ZPN|wojewódz|regional/i.test(nazwa)) return "pucharpolski";
   // IV liga → klasa B (i puchary wojewódzkie): rozgrywki wojewódzkich ZPN — oryginalne logo ligi albo herb związku
+  // województwa z generatora (scripts/wojewodztwa) — przed regułami starszych województw („Wielkopolska” zawiera „opolsk”)
+  const wGen = wojLigi(nazwa)?.[0] ?? (/wielkopolsk|WZPN|MetaLaser|REDBOX|PROTON [AB] Klasa/i.test(nazwa) ? "wielkopolskie" : /Decathlon (IV|V) Liga/i.test(nazwa) ? "mazowieckie" : /Macron 4\. Liga/i.test(nazwa) ? "lubelskie" : /mazowieck/i.test(nazwa) ? "mazowieckie" : /[łl][óo]dzk|ŁZPN/i.test(nazwa) ? "łódzkie" : /lubelsk/i.test(nazwa) ? "lubelskie" : /podkarpack/i.test(nazwa) ? "podkarpackie" : /[śs]wi[ęe]tokrzysk|ŚZPN/i.test(nazwa) ? "świętokrzyskie" : undefined);
+  // ligi 6 województw generowanych: herb/logo związku (scripts/herby-logotypy/logotypy.py) — ligi ze sponsorami tytularnymi
+  // (Decathlon/KEEZA, MetaLaser/REDBOX/PROTON, Macron, KEEZA ŚZPN) nie mają publicznych logotypów w jakości gry → znak ZPN
+  const ZPN_GEN: Partial<Record<string, KluczLogo>> = { "mazowieckie": "zpnMaz", "podkarpackie": "zpnPkr", "lubelskie": "zpnLbl", "świętokrzyskie": "zpnSwk", "wielkopolskie": "zpnWlkp", "łódzkie": "zpnLdz" };
+  if (wGen && ZPN_GEN[wGen]) return ZPN_GEN[wGen]!;
   const w = wojLigi(nazwa)?.[0] ?? (/warmi[ńn]sko|WMZPN/i.test(nazwa) ? "warmińsko-mazurskie" : /podlask/i.test(nazwa) ? "podlaskie" : /lubusk|LZPN/i.test(nazwa) ? "lubuskie" : /dolno[śs]l[ąa]sk|DZPN/i.test(nazwa) ? "dolnośląskie" : /(^|[^o])[śs]l[ąa]sk|Śl\. ?ZPN/i.test(nazwa) ? "śląskie" : /(^|[^łl])opolsk|OZPN/i.test(nazwa) ? "opolskie" : /zachodniopomorsk|ZZPN/i.test(nazwa) ? "zachodniopomorskie" : /kujawsko|K-PZPN/i.test(nazwa) ? "kujawsko-pomorskie" : /pomorsk|Pomorski ZPN/i.test(nazwa) ? "pomorskie" : /małopol|MZPN|Krak/i.test(nazwa) ? "małopolskie" : undefined);
   const iv = /\bIV liga/i.test(nazwa);
   if (w === "kujawsko-pomorskie") return iv ? "l4Kp" : "zpnKp";

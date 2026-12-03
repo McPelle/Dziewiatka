@@ -38,7 +38,7 @@ LOGA = {
                                    "(https://szpnkielce.pl/wp-content/uploads/2023/08/szpn-z-napisem-1-1.png)"},
     "zpn_wielkopolski": {"nazwa": "Wielkopolski Związek Piłki Nożnej", "typ": "pdfstrona",
                          "url": "https://wielkopolskizpn.pl/files/document/321/ksiega-znaku-1367.pdf", "strona": 1, "dpi": 600,
-                         "okno": [300, 300, 820, 1000],
+                         "okno": [300, 300, 820, 760],
                          "uwagi": "znak WZPN (wektor) ze strony tytułowej księgi znaku IV ligi kobiet Wielkopolskiego ZPN, render 600 dpi, bez napisu"},
     "zpn_lodzki": {"nazwa": "Łódzki Związek Piłki Nożnej", "typ": "pdfobraz",
                    "url": "https://lzpn.org/documents/1918/Powo%C5%82anie_U14__28.06_04.07_OOM..pdf", "obraz": 2, "maska": None,

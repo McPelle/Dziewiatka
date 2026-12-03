@@ -18,7 +18,7 @@ from PIL import Image
 
 PROG_DUPLIKATU = 22          # bity różnicy (z 256) — ten sam obraz po przeskalowaniu/kompresji/wycięciu tła
 MIN_EFEKTYWNA = 160          # poniżej: źródło ~100 px (jak tabele regiowyniki) — rozmyty względem herbów z Wikipedii/stron klubów
-MAX_BIALA_OBWODKA = 0.35     # udział prawie białych pikseli na zewnętrznej krawędzi kształtu (biała ramka po starym tle)
+MAX_BIALA_OBWODKA = 0.45     # o ile zewnętrzny pierścień (1 px) jest bielszy niż pierścień 4–5 px głębiej (cienka biała ramka po tle)
 MIN_PRZEZROCZYSTE = 0.03     # herb bez żadnego przezroczystego tła = tło niewycięte
 
 
@@ -85,12 +85,22 @@ def ocena(x) -> dict:
     maska = np.zeros((256, 256), bool)
     oy, ox = (256 - al.shape[0]) // 2, (256 - al.shape[1]) // 2
     maska[oy:oy + al.shape[0], ox:ox + al.shape[1]] = al > 128
-    # zewnętrzna krawędź kształtu: nieprzezroczyste piksele, które mają przezroczystego sąsiada (w oryginalnej skali)
-    A = np.asarray(im)[..., 3] > 128
-    pr = np.pad(~A, 1, constant_values=True)
-    brzeg = A & (pr[:-2, 1:-1] | pr[2:, 1:-1] | pr[1:-1, :-2] | pr[1:-1, 2:])
-    px = np.asarray(im)[..., :3][brzeg]
-    biala = float((px.min(-1) >= 225).mean()) if len(px) else 0.0
+    # biała obwódka PO TLE (cienka, 1–2 px): zewnętrzny pierścień kształtu prawie biały, a pierścień 4–5 px głębiej nie —
+    # zaprojektowane białe obramowania herbów są grubsze i nie są liczone (skala 256 px)
+    A = maska
+    def eroduj(m, n):
+        for _ in range(n):
+            pr = np.pad(m, 1, constant_values=False)
+            m = m & pr[:-2, 1:-1] & pr[2:, 1:-1] & pr[1:-1, :-2] & pr[1:-1, 2:]
+        return m
+    e1, e3, e5 = eroduj(A, 1), eroduj(A, 3), eroduj(A, 5)
+    jas = rgb.min(-1)
+    r1, r5 = A & ~e1, e3 & ~e5
+    w1 = float((jas[r1] >= 215).mean()) if r1.any() else 0.0
+    w5 = float((jas[r5] >= 215).mean()) if r5.any() else 0.0
+    biala = max(0.0, w1 - w5)
+    pelne = np.asarray(im)[..., :3][np.asarray(im)[..., 3] > 128]
+    pusty = bool(len(pelne) == 0 or pelne.astype(np.float32).std() < 8)
     # ostrość: wariancja laplasjanu jasności w obrębie herbu (256 px)
     g = rgb.mean(-1)
     lap = (np.roll(g, 1, 0) + np.roll(g, -1, 0) + np.roll(g, 1, 1) + np.roll(g, -1, 1) - 4 * g)
@@ -99,12 +109,14 @@ def ocena(x) -> dict:
         "szer": im0.width, "wys": im0.height, "bok": max(w, h),
         "przezroczyste": round(przezr, 3), "narozniki_przezroczyste": int(sum(1 for n in narozniki if n < 16)),
         "biala_obwodka": round(biala, 3), "efektywna": _efektywna(rgb, maska) if maska.any() else 0,
-        "ostrosc": round(ostrosc, 1),
+        "ostrosc": round(ostrosc, 1), "pusty": pusty,
     }
 
 
 def slaby(o: dict) -> list[str]:
     p = []
+    if o.get("pusty"):
+        p.append("pusty/jednolity obraz")
     if o["przezroczyste"] < MIN_PRZEZROCZYSTE and o["narozniki_przezroczyste"] < 2:
         p.append("tło niewycięte")
     if o["biala_obwodka"] > MAX_BIALA_OBWODKA:

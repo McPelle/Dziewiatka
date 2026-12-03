@@ -235,5 +235,12 @@
   "gwara": [
     "„Ot, nasze chłopaki pokazali!”",
     "„Lubelskie gra do końca!”"
-  ]
+  ],
+  "przypisanie": {
+    "Klasa_B/Lublin_I": "Klasa_A/Lublin_I",
+    "Klasa_B/Lublin_II": "Klasa_A/Lublin_I",
+    "Klasa_B/Lublin_III": "Klasa_A/Lublin_II",
+    "Klasa_B/Lublin_IV": "Klasa_A/Lublin_III"
+  },
+  "przydzialOpis": "Klasa B LZPN (10 powiatów) awansuje do klasy A LZPN bez stałego przypisania grup (zał. 7: skład grup ustalany co sezon geograficznie) — przydział wg najbliższego środka grupy klasy A (odległości 19/21/23/3 km)."
 }
