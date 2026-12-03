@@ -1,7 +1,7 @@
 // Trenerzy klubów (pierwsi szkoleniowcy). REALNI, AKTUALNI trenerzy tylko od Ekstraklasy do II ligi (poziom 1–3),
 // z historią kariery. Od III ligi do klasy B (we wszystkich województwach) silnik zawsze dobiera wiarygodnego,
-// wygenerowanego szkoleniowca z własną historią (wpisy niższych klubów poniżej są ignorowane), żeby
-// „tryb trenera" działał wszędzie. Źródła realnych danych: Wikipedia, 90minut.pl, Transfermarkt, strony klubów.
+// wygenerowanego szkoleniowca z własną historią — w tym pliku NIE MA (i nie może być) prawdziwych trenerów klubów
+// III ligi i niżej (zasada „generowani ludzie od III ligi w dół”; test: scripts/osoby-generowane). Źródła realnych danych: Wikipedia, 90minut.pl, Transfermarkt, strony klubów.
 import { losInt, wybierz } from "../engine/losuj";
 import type { Klub, KontraktTyp, StanGry } from "../engine/types";
 import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA } from "./nazwy";
@@ -84,155 +84,7 @@ export const TRENERZY: Record<string, TrenerReal> = {
   // Od III ligi w dół (do klasy B, oba województwa) — trenerzy GENEROWANI z generowaną historią (decyzja właściciela).
   // Trenerzy IV ligi ZP/KP 2026/27 (pl.wikipedia)
   // === III LIGA gr. I, IV liga i okręgówki warmińsko-mazurskie i podlaskie (stan 27.11.2026; pewność wysoka/średnia) ===
-  "KTS Weszło": { imie: "Łukasz", nazwisko: "Ryczkowski" }, // III liga gr. I; en.wikipedia (infobox, rev. 26.11.2026) + superscore.live (skład)
-  "Wigry Suwałki": { imie: "Arkadiusz", nazwisko: "Szczerbowski", od: 2025, odMiesiac: "październik" }, // III liga gr. I; suwalki24.pl / poranny.pl (zmiana za Pawła Cimochowskiego); superscore.live
-  "Świt Nowy Dwór Mazowiecki": { imie: "Michał", nazwisko: "Złotkowski" }, // III liga gr. I; mksswit.pl/kadra/druzyna-i (Trener I zespołu); eostroleka.pl
-  "Mazovia Mińsk Mazowiecki": { imie: "Damian", nazwisko: "Guzek" }, // III liga gr. I; superscore.live (skład) + sofascore
-  "Pelikan Łowicz": { imie: "Piotr", nazwisko: "Kocęba" }, // III liga gr. I; en.wikipedia (infobox) + superscore.live
-  "Ząbkovia Ząbki": { imie: "Michał", nazwisko: "Maliszewski" }, // III liga gr. I; en.wikipedia (infobox) + superscore.live
-  "Wisła II Płock": { imie: "Damian", nazwisko: "Kijek" }, // III liga gr. I; wisla-plock.pl (II zespół; zastąpił Mateusza Lewandowskiego)
-  "Olimpia Zambrów": { imie: "Michał", nazwisko: "Kolanowski", od: 2025, odMiesiac: "listopad" }, // III liga gr. I; poranny.pl (nominacja XI 2025), zambrow.org (relacja 1. kolejki 2026/27)
-  "Jagiellonia II Białystok": { imie: "Daniel", nazwisko: "Rusek", od: 2025, odMiesiac: "styczeń" }, // III liga gr. I; poranny.pl, bialystokonline.pl, jagiellonia.pl (relacje do XI 2026)
-  "Olimpia Elbląg": { imie: "Karol", nazwisko: "Przybyła", od: 2025, odMiesiac: "kwiecień" }, // III liga gr. I; zksolimpia.pl/2-liga (Kadra: Trener Przybyła Karol, Trener Rafał Starzyński); portel.pl
-  "Polonia Lidzbark Warmiński": { imie: "Piotr", nazwisko: "Jacek" }, // III liga gr. I; gazetaolsztynska.pl (Trzecioligowcy zaczynają sezon), wikipedia
-  "KS CK Troszyn": { imie: "Michał", nazwisko: "Hryszko", od: 2025, odMiesiac: "czerwiec" }, // III liga gr. I; sport.eostroleka.pl (KS CK Troszyn ma nowego trenera / sztab); superscore.live
-  "Lechia Tomaszów Mazowiecki": { imie: "Bartosz", nazwisko: "Grzelak", od: 2024, odMiesiac: "styczeń" }, // III liga gr. I; tomaszow-maz.pl (prezentacja 07/2026, zapowiedź meczu 26.09.2026)
-  "Widzew II Łódź": { imie: "Paweł", nazwisko: "Ściebura" }, // III liga gr. I; superscore.live (skład) + sofascore
-  "Mławianka Mława": { imie: "Marek", nazwisko: "Gołębiewski" }, // III liga gr. I; en.wikipedia (infobox) + superscore.live
-  "Stomil Olsztyn": { imie: "Michał", nazwisko: "Kraszewski" }, // IV liga warmińsko-mazurska; stomil.olsztyn.pl (konferencje XI 2026: 'Michał Kraszewski: To była udana runda')
-  "Concordia Elbląg": { imie: "Marcin", nazwisko: "Szweda", od: 2024, odMiesiac: "lipiec" }, // IV liga warmińsko-mazurska; concordia.elblag.pl (Trener: Marcin Szweda od 9.07.2024); stomil.olsztyn.pl; info.elblag.p
-  "Granica Kętrzyn": { imie: "Przemysław", nazwisko: "Łapiński" }, // IV liga warmińsko-mazurska; wmzpn.pl (zapowiedź 1. kolejki 2026/27); superscore.live
-  "Tęcza Biskupiec": { imie: "Maciej", nazwisko: "Szostek" }, // IV liga warmińsko-mazurska; gazetaolsztynska.pl (07/2026); wmzpn.pl 'Podziel się wiedzą' (19.08.2026)
-  "Sokół Ostróda": { imie: "Rafał", nazwisko: "Więckowski", od: 2025, odMiesiac: "maj" }, // IV liga warmińsko-mazurska; ostrodanews.pl, gazetaolsztynska.pl; stomil.olsztyn.pl (konferencja X/XI 2026)
-  "GKS Wikielec": { imie: "Dominik", nazwisko: "Bednarczyk" }, // IV liga warmińsko-mazurska; infoilawa.pl; stomil.olsztyn.pl (konferencja GKS Wikielec - Stomil 1:1)
-  "Pisa Barczewo": { imie: "Piotr", nazwisko: "Wanda" }, // IV liga warmińsko-mazurska; wmzpn.pl (zapowiedź 1. kolejki 2026/27)
-  "DKS Dobre Miasto": { imie: "Piotr", nazwisko: "Gurzęda" }, // IV liga warmińsko-mazurska; olsztyn.com.pl 10.11.2026 ('ekipa Piotra Gurzędy'); wmzpn.pl; stomil.olsztyn.pl
-  "Rominta Gołdap": { imie: "Szymon", nazwisko: "Nałysnyk" }, // IV liga warmińsko-mazurska; stomil.olsztyn.pl (konferencja Rominta - Stomil 0:3, jesień 2026); superscore.live
-  "Start Nidzica": { imie: "Rafał", nazwisko: "Brzozowski", od: 2026, odMiesiac: "październik" }, // IV liga warmińsko-mazurska; stomil.olsztyn.pl (konferencja Stomil - Start 3:1, X 2026); wmzpn.pl (zapowiedź 10. kolejk
-  "MKS Mazur Ełk": { imie: "Patryk", nazwisko: "Gondek" }, // IV liga warmińsko-mazurska; wmzpn.pl (zapowiedź 2. kolejki 2026/27); superscore.live
-  "Znicz Biała Piska": { imie: "Ryszard", nazwisko: "Borkowski" }, // IV liga warmińsko-mazurska; stomil.olsztyn.pl (zapowiedź i konferencja Stomil - Znicz 2:0, XI 2026)
-  "Naki Olsztyn": { imie: "Andrzej", nazwisko: "Nakielski" }, // IV liga warmińsko-mazurska; olsztyn.com.pl 10.11.2026; stomil.olsztyn.pl
-  "Mamry Giżycko": { imie: "Kamil", nazwisko: "Pyczot" }, // IV liga warmińsko-mazurska; stomil.olsztyn.pl (konferencja Stomil - Mamry 7:1, IX 2026); info-ketrzyn24.pl
-  "KS Wasilków": { imie: "Wojciech", nazwisko: "Kobeszko" }, // IV liga podlaska; poranny.pl (zapowiedzi IV ligi, IX 2026: 'podopieczni trenera Wojciecha Kobeszki')
-  "Warmia Grajewo": { imie: "Karol", nazwisko: "Salik" }, // IV liga podlaska; poranny.pl; e-grajewo.pl (05/2026)
-  "ŁKS II Łomża": { imie: "Tomasz", nazwisko: "Staniórski" }, // IV liga podlaska; mylomza.pl (08/2026)
-  "Czarni Czarna Białostocka": { imie: "Mateusz", nazwisko: "Woroniecki" }, // IV liga podlaska; poranny.pl (jesień 2026)
-  "Tur Bielsk Podlaski": { imie: "Krystian", nazwisko: "Kulikowski", od: 2026 }, // IV liga podlaska; poranny.pl (IX 2026)
-  "Promień Mońki": { imie: "Leszek", nazwisko: "Zawadzki" }, // IV liga podlaska; poranny.pl (IX 2026)
-  "Wissa Szczuczyn": { imie: "Dariusz", nazwisko: "Kortkowski", od: 2026, odMiesiac: "październik" }, // IV liga podlaska; e-grajewo.pl 09.10.2026
-  "KS Śniadowo": { imie: "Dariusz", nazwisko: "Narolewski", od: 2026, odMiesiac: "wrzesień" }, // IV liga podlaska; mylomza.pl 03.09.2026
-  "Pomorzanka Sejny": { imie: "Karol", nazwisko: "Piaścik" }, // IV liga podlaska; suwalki24.pl (06/2026 i podsumowanie jesieni 2026)
-  "Pionier Brańsk": { imie: "Przemysław", nazwisko: "Masłowski" }, // IV liga podlaska; bielsk.eu (05/2026 i terminarz 2026/27)
-  "Stomil II Olsztyn": { imie: "Paweł", nazwisko: "Sobotka" }, // klasa okręgowa W-M gr. 1; stomil.olsztyn.pl (IX-X 2026)
-  "Mazur Pisz": { imie: "Dzmitry", nazwisko: "Baiduk" }, // klasa okręgowa W-M gr. 1; stomil.olsztyn.pl 25.09.2026 ('podopieczni Dzmitrego Baiduka')
-  "Olimpia II Elbląg": { imie: "Bartłomiej", nazwisko: "Florek" }, // klasa okręgowa W-M gr. 2; zksolimpia.pl/ii-zespol (Kadra: Trener Florek Bartłomiej)
-  "Puszcza Hajnówka": { imie: "Artur", nazwisko: "Dakowicz" }, // klasa okręgowa podlaska; bielsk.eu (mecz 03.10.2026)
   // === IV liga, V liga i okręgówki — pomorskie, kujawsko-pomorskie, zachodniopomorskie, małopolskie (stan 28.11.2026; pewność wysoka/średnia) ===
-  "Czarni Pruszcz Gdański": { imie: "Krystian", nazwisko: "Ryczkowski", od: 2025, odMiesiac: "styczeń" }, // pomorskie IV liga pomorska; https://dziennikbaltycki.pl/nowa-jakosc-w-klubie-czarni-pruszcz-gdanski-doswiadc
-  "Cartusia Kartuzy": { imie: "Adam", nazwisko: "Billewicz", od: 2026, odMiesiac: "lipiec" }, // pomorskie IV liga pomorska; https://kurierkaszubski.eu/pilka-nozna-iv-liga/ (06.07.2026) ; https://kurierkas
-  "Arka II Gdynia": { imie: "Łukasz", nazwisko: "Kowalski" }, // pomorskie IV liga pomorska; https://www.trojmiasto.pl/sport/Awans-i-koniec-pilkarskiego-Wybrzeza-Gdansk-Tren
-  "Pogoń Lębork": { imie: "Mateusz", nazwisko: "Michniewicz" }, // pomorskie IV liga pomorska; https://www.lebork24.info/2026/11/07/zwyciestwo-z-aniolami-garczegorze-30-dzis-p
-  "Gryf Wejherowo": { imie: "Mateusz", nazwisko: "Czaja" }, // pomorskie IV liga pomorska; https://radiogdansk.pl/sport/2026/11/14/trener-gryfa-wejherowo-koniec-jednej-ser
-  "Gryf Słupsk": { imie: "Dominik", nazwisko: "Kaczmarek", od: 2026, odMiesiac: "wrzesień" }, // pomorskie IV liga pomorska; https://radiogdansk.pl/sport/2026/09/15/gryf-slupsk-ma-kolejnego-nowego-trenera/
-  "Sokół Bożepole Wielkie": { imie: "Paweł", nazwisko: "Kolus" }, // pomorskie IV liga pomorska; https://radiogdansk.pl/sport/2026/08/09/start-iv-ligi-popis-jaguara-i-hat-trick-
-  "Radunia Stężyca": { imie: "Mateusz", nazwisko: "Bucholc", od: 2024, odMiesiac: "październik" }, // pomorskie IV liga pomorska; https://kurierkaszubski.eu/pilka-nozna-iv-liga-12/ (10.10.2026: podopieczni tren
-  "Anioły Garczegorze": { imie: "Tadeusz", nazwisko: "Wanat" }, // pomorskie IV liga pomorska; https://radiogdansk.pl/sport/2026/03/22/dziwny-mecz-gryfa-slupsk-i-aniolow-garcz
-  "Stoczniowiec Gdańsk": { imie: "Paweł", nazwisko: "Pagieła" }, // pomorskie IV liga pomorska; https://www.laczynaspilka.pl/aktualnosci/pilka-w-regionie/stoczniowiec-gdansk-wr
-  "Jaguar Gdańsk": { imie: "Jacek", nazwisko: "Paszulewicz" }, // pomorskie IV liga pomorska; https://radiogdansk.pl/sport/2026/08/09/start-iv-ligi-popis-jaguara-i-hat-trick-
-  "Chojniczanka II Chojnice": { imie: "Tomasz", nazwisko: "Fojut" }, // pomorskie IV liga pomorska; https://mkschojniczanka.pl/ (relacje [II zespół], np. Pogoń Lębork – Chojniczank
-  "Dolina Speranda Niepoględzie": { imie: "Adam", nazwisko: "Pietras" }, // pomorskie IV liga pomorska; https://radiogdansk.pl/sport/2026/08/09/start-iv-ligi-popis-jaguara-i-hat-trick-
-  "Unia Solec Kujawski": { imie: "Szymon", nazwisko: "Maziarz", od: 2025, odMiesiac: "lipiec" }, // kujawsko-pomorskie IV liga kujawsko-pomorska; https://metropoliabydgoska.pl/unia-solec-kujawski-ma-nowego-trenera-legenda-regi
-  "Wisła Dobrzyń nad Wisłą": { imie: "Szymon", nazwisko: "Moszczyński" }, // kujawsko-pomorskie IV liga kujawsko-pomorska; https://wloclawek.naszemiasto.pl/kujawiak-lumac-kowal-wisla-dobrzyn-zdjecia-z-me
-  "Pogoń Mogilno": { imie: "Jakub", nazwisko: "Łaganowski", od: 2025, odMiesiac: "czerwiec" }, // kujawsko-pomorskie IV liga kujawsko-pomorska; https://www.pogonmogilno.pl/jakub-laganowski-trenerem-pierwszego-zespolu-pogoni-
-  "Sparta Brodnica": { imie: "Krystian", nazwisko: "Janczak" }, // kujawsko-pomorskie IV liga kujawsko-pomorska; https://czasbrodnicy.pl/pl/13_sport/29312434_sparta-brodnica-rozpoczyna-przygoto
-  "Start Pruszcz": { imie: "Adam", nazwisko: "Góral" }, // kujawsko-pomorskie IV liga kujawsko-pomorska; https://sportoweswiecie.pl/node/4312 (VIII 2026) ; https://sportoweswiecie.pl/no
-  "Kujawiak Kowal": { imie: "Tomasz", nazwisko: "Malkowski" }, // kujawsko-pomorskie IV liga kujawsko-pomorska; https://wloclawek.naszemiasto.pl/kujawiak-lumac-kowal-lech-rypin-zdjecia-z-meczu
-  "Pomorzanin Serock": { imie: "Remigiusz", nazwisko: "Kuś", od: 2026, odMiesiac: "lipiec" }, // kujawsko-pomorskie Klasa okręgowa — kujawsko-pomorska I; https://sportoweswiecie.pl/node/4225 (15.07.2026); https://sportoweswiecie.pl/no
-  "Grom Osie": { imie: "Damian", nazwisko: "Ejankowski" }, // kujawsko-pomorskie Klasa okręgowa — kujawsko-pomorska I; https://sportoweswiecie.pl/node/4171 (02.07.2026); https://sportoweswiecie.pl/no
-  "Wisła Gruczno": { imie: "Filip", nazwisko: "Skory" }, // kujawsko-pomorskie Klasa okręgowa — kujawsko-pomorska I; https://sportoweswiecie.pl/node/4183 (07.07.2026); https://sportoweswiecie.pl/no
-  "Gryf Sicienko": { imie: "Kacper", nazwisko: "Wróblewski", od: 2025, odMiesiac: "czerwiec" }, // kujawsko-pomorskie Klasa okręgowa — kujawsko-pomorska I; https://sportoweswiecie.pl/node/4150 (26.06.2026); https://sportoweswiecie.pl/no
-  "Wda II Świecie": { imie: "Patryk", nazwisko: "Strzębała" }, // kujawsko-pomorskie Klasa okręgowa — kujawsko-pomorska I; https://sportoweswiecie.pl/node/4159 (06.2026); https://sportoweswiecie.pl/node/
-  "Kotwica Kołobrzeg": { imie: "Krzysztof", nazwisko: "Sobieszczuk", od: 2025, odMiesiac: "listopad" }, // zachodniopomorskie IV liga zachodniopomorska; https://e-kg.pl/artykul/zmiana-trenera-krzysztof-n2182049 ; https://miastokolobr
-  "Sparta Gryfice": { imie: "Krzysztof", nazwisko: "Kubacki", od: 2025, odMiesiac: "czerwiec" }, // zachodniopomorskie IV liga zachodniopomorska; https://superportal24.pl/sparta-gryfice-ma-nowego-trenera-1-20819
-  "Dąb Dębno": { imie: "Karol", nazwisko: "Gliwiński" }, // zachodniopomorskie IV liga zachodniopomorska; https://www.chojna24.pl/2026/03/karol-gliwinski-na-pewno-debno-chciao.html (III 
-  "Orzeł Wałcz": { imie: "Hubert", nazwisko: "Pilarski", od: 2026, odMiesiac: "wrzesień" }, // zachodniopomorskie IV liga zachodniopomorska; https://info-walcz.pl/na-trenerskiej-karuzeli/
-  "Cracovia II": { imie: "Andrzej", nazwisko: "Paszkiewicz" }, // małopolskie IV liga TEXOM małopolska; https://www.podkarpacielive.pl/pl/wydarzenia/60634,cracovia-ii---victoria-1918-j
-  "Termalica Bruk-Bet II Nieciecza": { imie: "Waldemar", nazwisko: "Dzierżanowski" }, // małopolskie IV liga TEXOM małopolska; https://4ligamalopolska.pl/?sp_team=bruk-bet-termalica-ii-nieciecza (profil 2026
-  "Orzeł Ryczów": { imie: "Damian", nazwisko: "Rębisz", od: 2025, odMiesiac: "maj" }, // małopolskie IV liga TEXOM małopolska; https://futmal.pl/news/zmiana-trenera-w-ryczowie (18.05.2026) ; https://4ligamal
-  "Glinik Gorlice": { imie: "Łukasz", nazwisko: "Krzysztoń" }, // małopolskie IV liga TEXOM małopolska; https://gorlice24.pl/pl/13_sport/50251_glinik-gorlice-zakonczyl-runde-widac-prog
-  "Dalin Myślenice": { imie: "Przemysław", nazwisko: "Senderski" }, // małopolskie IV liga TEXOM małopolska; https://4ligamalopolska.pl/?sp_team=dalin-myslenice ; https://dalin.futbolowo.pl
-  "Hutnik II Kraków": { imie: "Mariusz", nazwisko: "Bienias", od: 2025, odMiesiac: "grudzień" }, // małopolskie IV liga TEXOM małopolska; https://4ligamalopolska.pl/?sp_team=hutnik-ii-krakow ; https://futmal.pl/news (B
-  "Beskid Andrychów": { imie: "Tomasz", nazwisko: "Moskała" }, // małopolskie IV liga TEXOM małopolska; https://4ligamalopolska.pl/?sp_team=beskid-andrychow (profil drużyny 2026/27, I 
-  "Lubań Maniowy": { imie: "Łukasz", nazwisko: "Schreiner" }, // małopolskie IV liga TEXOM małopolska; https://podhaleregion.pl/pilka-nozna-4-liga-luban-ogrywa-outsidera-watra-przegry
-  "Wolania Wola Rzędzińska": { imie: "Daniel", nazwisko: "Popiela", od: 2025, odMiesiac: "czerwiec" }, // małopolskie IV liga TEXOM małopolska; https://futmal.pl/news/wolania-z-nowym-trenerem (30.06.2026)
-  "Kalwarianka Kalwaria Zebrzydowska": { imie: "Bogdan", nazwisko: "Zając", od: 2026, odMiesiac: "lipiec" }, // małopolskie IV liga TEXOM małopolska; https://futmal.pl/news/bogdan-zajac-trenerem-czwartoligowca (01.07.2026) ; https
-  "Pcimianka Pcim": { imie: "Bartosz", nazwisko: "Pawlik", od: 2026, odMiesiac: "listopad" }, // małopolskie IV liga TEXOM małopolska; https://futmal.pl/news/pcimianka-zaprezentowala-nowego-trenera-2 (23.11.2026)
-  "Unia Tarnów": { imie: "Paweł", nazwisko: "Węgrzyn" }, // małopolskie IV liga TEXOM małopolska; https://4ligamalopolska.pl/?sp_team=unia-tarnow (profil 2026/27)
-  "BKS Bochnia": { imie: "Jakub", nazwisko: "Drwal" }, // małopolskie IV liga TEXOM małopolska; https://4ligamalopolska.pl/?sp_team=bks-bochnia (profil 2026/27) ; https://futma
-  "Limanovia Limanowa": { imie: "Mateusz", nazwisko: "Ryś" }, // małopolskie IV liga TEXOM małopolska; https://limanowa.in/sport/trener-limanovii-zmiennicy-pokazali-ze-mozna-na-nich-l
-  "Poprad Muszyna": { imie: "Robert", nazwisko: "Kubiela", od: 2025, odMiesiac: "lipiec" }, // małopolskie IV liga TEXOM małopolska; https://4ligamalopolska.pl/?sp_team=poprad-muszyna ; https://futmal.pl/news/popr
-  "Błękitni Modlnica": { imie: "Krzysztof", nazwisko: "Szumiec" }, // małopolskie IV liga TEXOM małopolska; https://gazetakrakowska.pl/oni-swietowali-awans-oto-druzyny-z-malopolski-ktore-s
-  "Watra Białka Tatrzańska": { imie: "Marek", nazwisko: "Kowalski", od: 2026, odMiesiac: "październik" }, // małopolskie IV liga TEXOM małopolska; https://podhaleregion.pl/watra-bialka-tatrzanska-ma-nowego-trenera-marek-kowalsk
-  "Orzeł Myślenice": { imie: "Krzysztof", nazwisko: "Zawora", od: 2025, odMiesiac: "grudzień" }, // małopolskie V liga (zachód); https://futmal.pl/news/nowy-trener-wybrany-zawora-poprowadzi-piatoligowca (04.12
-  "Sokół Kocmyrzów Baranówka": { imie: "Piotr", nazwisko: "Trzepatowski", od: 2026, odMiesiac: "październik" }, // małopolskie V liga (zachód); https://futmal.pl/news/sokol-z-nowym-szkoleniowcem-2 (09.10.2026)
-  "AP Kmita Zabierzów": { imie: "Radosław", nazwisko: "Salwach", od: 2026, odMiesiac: "lipiec" }, // małopolskie V liga (zachód); https://futmal.pl/news/kmita-z-nowym-trenerem-1 (23.06.2026)
-  "Przebój Wolbrom": { imie: "Mariusz", nazwisko: "Porębski", od: 2025, odMiesiac: "czerwiec" }, // małopolskie V liga (zachód); https://futmal.pl/news/porebski-trenerem-piatoligowca (25.06.2026)
-  "Proszowianka Proszowice": { imie: "Łukasz", nazwisko: "Mika", od: 2025, odMiesiac: "czerwiec" }, // małopolskie Klasa okręgowa (Kraków I); https://futmal.pl/news/proszowianka-zaprezentowala-nowego-trenera (30.06.2026)
-  "Spartak Charsznica": { imie: "Kamil", nazwisko: "Dąbrowski", od: 2026, odMiesiac: "lipiec" }, // małopolskie Klasa okręgowa (Kraków I); https://futmal.pl/news/mistrz-a-klasy-z-nowym-trenerem (21.07.2026)
-  "Grębałowianka Kraków": { imie: "Jakub", nazwisko: "Pasionek", od: 2025, odMiesiac: "czerwiec" }, // małopolskie Klasa okręgowa (Kraków II); https://futmal.pl/news/grebalowianka-ma-nowego-trenera-1 (18.06.2026)
-  "Pogoń Kraków": { imie: "Piotr", nazwisko: "Mrozek", od: 2026, odMiesiac: "październik" }, // małopolskie Klasa okręgowa (Kraków II); https://futmal.pl/news/nadszedl-kres-misji-szweda-pogon-w-trenerem-tymczasowym (
-  "Wiarusy Igołomia": { imie: "Piotr", nazwisko: "Kurylonek", od: 2025, odMiesiac: "maj" }, // małopolskie Klasa okręgowa (Kraków III / Myślenice); https://futmal.pl/news/zmiana-trenera-w-igolomi (27.05.2026)
-  "Poprad Rytro": { imie: "Wojciech", nazwisko: "Tajduś" }, // małopolskie V liga (wschód); https://limanowa.in/sport/turbacz-zatrzymal-poprad-kolejne-zwyciestwo-w-meczu-na
-  "Wisła Czarny Dunajec": { imie: "Łukasz", nazwisko: "Pazurkiewicz" }, // małopolskie V liga (wschód); https://podhaleregion.pl (Wielki finał w Czarnym Dunajcu..., 06-07.10.2026)
-  "Turbacz Mszana Dolna": { imie: "Damian", nazwisko: "Gniecki", od: 2026, odMiesiac: "lipiec" }, // małopolskie V liga (wschód); https://limanowa.in/sport/turbacz-rozpoczyna-przygotowania-trzy-sparingi-i-mecz-
-  "Podhale II Nowy Targ": { imie: "Grzegorz", nazwisko: "Hajnos" }, // małopolskie V liga (wschód); https://podhaleregion.pl/wisla-nie-zwalnia-rezerwy-podhala-zatrzymaly-turbacza-o
-  "Dąbrovia Dąbrowa Tarnowska": { imie: "Tomasz", nazwisko: "Juszczyk", od: 2025, odMiesiac: "czerwiec" }, // małopolskie V liga (wschód); https://futmal.pl/news/dabrovia-z-nowym-trenerem (26.06.2026)
-  "Polan Żabno": { imie: "Konrad", nazwisko: "Tyrpuła", od: 2026, odMiesiac: "lipiec" }, // małopolskie V liga (wschód); https://limanowa.in/sport/byly-szkoleniowiec-orkana-szczyrzyc-wraca-do-v-ligi/50
-  "LKS Nowa Jastrząbka": { imie: "Piotr", nazwisko: "Brożek", od: 2025, odMiesiac: "czerwiec" }, // małopolskie V liga (wschód); https://futmal.pl/news/nowa-jastrzabka-z-nowym-trenerem (30.06.2026)
-  "Łosoś Łososina Dolna": { imie: "Jakub", nazwisko: "Czernecki", od: 2026, odMiesiac: "lipiec" }, // małopolskie V liga (wschód); https://futmal.pl/news/nowy-trener-beniaminka-1 (15.07.2026)
-  "Okocimski KS Brzesko": { imie: "Mateusz", nazwisko: "Krokosz", od: 2025, odMiesiac: "czerwiec" }, // małopolskie V liga (wschód); https://futmal.pl/news/okocimski-ma-nowego-trenera (25.06.2026)
-  "Kolejarz Stróże": { imie: "Robert", nazwisko: "Święs", od: 2025, odMiesiac: "czerwiec" }, // małopolskie V liga (wschód); https://futmal.pl/news/swies-poprowadzi-kolejarza (27.06.2026)
-  "Orawa Jabłonka": { imie: "Paweł", nazwisko: "Batkiewicz", od: 2026, odMiesiac: "wrzesień" }, // małopolskie V liga (wschód); https://podhaleregion.pl/wisla-nie-zwalnia-rezerwy-podhala-zatrzymaly-turbacza-o
-  "Harnaś Tymbark": { imie: "Adrian", nazwisko: "Mrózek" }, // małopolskie Klasa okręgowa (Limanowa-Podhale); https://limanowa.in/sport/niesamowity-harnas-w-tymbarku-rozbita-kolejna-druzyna/
-  "Babia Góra Lipnica Wielka": { imie: "Grzegorz", nazwisko: "Szczepaniec" }, // małopolskie Klasa okręgowa (Limanowa-Podhale); https://podhaleregion.pl/ (Po meczu w Lipnicy Wielkiej wybuchła dyskusja..., 02.
-  "Wierchy Pasierbiec": { imie: "Sebastian", nazwisko: "Wójcik" }, // małopolskie Klasa okręgowa (Limanowa-Podhale); https://limanowa.in/sport/wierchy-pasierbiec-awansowaly-do-klasy-okregowej/50838
-  "Orkan Niedźwiedź": { imie: "Piotr", nazwisko: "Kaczor" }, // małopolskie Klasa okręgowa (Limanowa-Podhale); https://limanowa.in/sport/orkan-niedzwiedz-pisze-swoja-historie/51033 (10.08.202
-  "Sokół Maszkienice": { imie: "Tomasz", nazwisko: "Świerczek", od: 2026, odMiesiac: "sierpień" }, // małopolskie Klasa okręgowa (Bochnia-Brzesko); https://futmal.pl/news/swierczek-trenerem-sokola (19.08.2026)
-  "Ikar Odporyszów": { imie: "Marcin", nazwisko: "Zając", od: 2025, odMiesiac: "czerwiec" }, // małopolskie Klasa okręgowa (Żabno-Tarnów); https://futmal.pl/news/zmiana-trenera-w-odporyszowie (26.06.2026)
-  "Tęcza Krosno Odrzańskie": { imie: "Mateusz", nazwisko: "Hałambiec" }, // Lubuskie — Zielona Góra; zachod.pl (2026-11-17)
-  "TS Przylep": { imie: "Konrad", nazwisko: "Szymański" }, // Lubuskie — Zielona Góra; wzielonej.pl (2026-09-05)
-  "Pogoń Wężyska": { imie: "Łukasz", nazwisko: "Czyżyk" }, // Lubuskie — Zielona Góra; zachod.pl (2026-07-27)
-  "Błękitni Ołobok": { imie: "Daniel", nazwisko: "Lisowski" }, // Lubuskie — Zielona Góra; zachod.pl (2026-10-26)
-  "Bóbr Bobrowice": { imie: "Karol", nazwisko: "Widerowski" }, // Lubuskie — Zielona Góra; zachod.pl (2026-11-26)
-  "Sparta Łężyca": { imie: "Szymon", nazwisko: "Czarny" }, // Lubuskie — Zielona Góra; wzielonej.pl (2026-10-16)
-  "Kora Niedoradz": { imie: "Mieczysław", nazwisko: "Sobczak" }, // Lubuskie — Zielona Góra; zachod.pl (2026-08-16)
-  "TKKF Chynowianka Zielona Góra": { imie: "Kamil", nazwisko: "Konopacki" }, // Lubuskie — Zielona Góra; zachod.pl (2026-06-29)
-  "Victoria Szczaniec": { imie: "Marcin", nazwisko: "Janik" }, // Lubuskie — Gorzów / III liga gr. III; lubuskizpn.pl (2026-11-26)
-  "Polonia Słubice": { imie: "Michał", nazwisko: "Gościak" }, // Lubuskie — Gorzów / III liga gr. III; lubuskizpn.pl (2026-11-26)
-  "Zagłębie Sosnowiec": { imie: "Tomasz", nazwisko: "Łuczywek" }, // Lubuskie — Gorzów / III liga gr. III; pl.wikipedia.org (2026-11-28 (infoboks Wikipedii, sezon 2026/2027))
-  "ROW 1964 Rybnik": { imie: "Jacek", nazwisko: "Trzeciak" }, // Lubuskie — Gorzów / III liga gr. III; row1964rybnik.com (2026-11-28 (skład na sezon 2026/2027))
-  "Barycz Sułów": { imie: "Wojciech", nazwisko: "Łuczak" }, // Lubuskie — Gorzów / III liga gr. III; baryczsulow.com (2026-11-28 (strona klubu, kadra))
-  "MKS Kluczbork": { imie: "Michał", nazwisko: "Honc" }, // Lubuskie — Gorzów / III liga gr. III; mkskluczbork.pl (2026-11-13)
-  "Ślęza Wrocław": { imie: "Grzegorz", nazwisko: "Kowalski" }, // Lubuskie — Gorzów / III liga gr. III; pilkanozna.slezawroclaw.pl (2026-11-28 (strona klubu – sztab III ligi))
-  "Stilon Gorzów Wielkopolski": { imie: "Karol", nazwisko: "Gliwiński" }, // Lubuskie — Gorzów / III liga gr. III; lubuskizpn.pl (2026-07-23)
-  "Warta Gorzów Wielkopolski": { imie: "Mariusz", nazwisko: "Łabiak" }, // Lubuskie — Gorzów / III liga gr. III; pl.wikipedia.org (2026-11-28 (infoboks Wikipedii; brak potwierdzenia w innym źródle))
-  "Polonia Nysa": { imie: "Adrian", nazwisko: "Pajączkowski" }, // Lubuskie — Gorzów / III liga gr. III; kspolonianysa.pl (2026-09-25 („Adrian Pajączkowski nowym trenerem Polonii Nysa”))
-  "Victoria Żyrowa": { imie: "Kamil", nazwisko: "Jakubczak" }, // Opolskie — północ; pilkaopolska.pl (2026-07-27)
-  "Fortuna Głogówek": { imie: "Rafał", nazwisko: "Wolny" }, // Opolskie — północ; opolska360.pl (2026-08-20)
-  "TOR Dobrzeń Wielki": { imie: "Wojciech", nazwisko: "Kaszub" }, // Opolskie — północ; pilkaopolska.pl (2026-08-14)
-  "Piast Namysłów": { imie: "Wojciech", nazwisko: "Baczyński" }, // Opolskie — północ; pilkaopolska.pl (2026-07-30)
-  "Grom Zawiść": { imie: "Radosław", nazwisko: "Kołbuc" }, // Opolskie — północ; pilkaopolska.pl (2026-07-30)
-  "Odra Kąty Opolskie": { imie: "Mateusz", nazwisko: "Tworek" }, // Opolskie — północ; lzsodrakatyopolskie.futbolowo.pl (2026-09)
-  "GKS Grodków": { imie: "Marcin", nazwisko: "Raczkowski" }, // Opolskie — południe; nto.pl: „GKS Triobud Grodków robi furorę w Football World Klasie Okręgowej. Apetyt beniaminka rośnie w miarę jedzenia” (prowadzi zespół od połowy sezonu 2024 (2026-09)
-  "Czarni Otmuchów": { imie: "Adrian", nazwisko: "Klakla" }, // Opolskie — południe; czarni-otmuchow.pl (2026-09)
-  "Ruch Zdzieszowice": { imie: "Daniel", nazwisko: "Rychlewicz" }, // Opolskie (runda 8); tygodnik-krapkowicki.pl (2026-09-30)
-  "MKS Gogolin": { imie: "Adam", nazwisko: "Sobek" }, // Opolskie (runda 8); tygodnik-krapkowicki.pl (2026-08-20)
-  "Chemik Kędzierzyn-Koźle": { imie: "Mateusz", nazwisko: "Bachem" }, // Opolskie (runda 8); tygodnik-krapkowicki.pl (2026-10-14)
-  "Unia Krapkowice": { imie: "Krzysztof", nazwisko: "Pluta" }, // Opolskie (runda 8); tygodnik-krapkowicki.pl (2026-10-14)
-  "LZS Racławiczki": { imie: "Tomasz", nazwisko: "Matysek" }, // Opolskie (runda 8); tygodnik-krapkowicki.pl (2026-08-27)
-  "LZS Żywocice": { imie: "Adam", nazwisko: "Gondek" }, // Opolskie (runda 8); tygodnik-krapkowicki.pl (2026-11-26)
-  "LZS Walce": { imie: "Leszek", nazwisko: "Juszczak" }, // Opolskie (runda 8); tygodnik-krapkowicki.pl (2026-11-26)
-  "Górnik Januszkowice": { imie: "Mariusz", nazwisko: "Kapłon" }, // Opolskie (runda 8); tygodnik-krapkowicki.pl (2026-09-02)
   // === uzupełnienia E–II liga (stan 28.11.2026) ===
   "Wisła Kraków": { imie:  "Mariusz", nazwisko:  "Jop", od:  2024, odMiesiac:  "wrzesień", licencja:  "PRO", historia:  [{klub:  "Wisła Kraków (asystent)", od:  2023, do:  2024}, {klub:  "Wisła Kraków (tymczasowo)", od:  2023, do:  2023}, {klub:  "Wisła II Kraków", od:  2023, do:  2023}, {klub:  "Jagiellonia Białystok (asystent)", od:  2022, do:  2023}, {klub:  "Reprezentacja Polski U-21 (asystent)", od:  2020, do:  2022}, {klub:  "Wisła II Kraków", od:  2019, do:  2020}, {klub:  "Wisła Kraków (asystent)", od:  2018, do:  2020}, {klub:  "Wisła Kraków U-19", od:  2016, do:  2018}]},
   "Pogoń Siedlce": { imie:  "Adam", nazwisko:  "Nocoń", od:  2024, odMiesiac:  "październik", licencja:  "PRO", historia:  [{klub:  "Odra Opole", od:  2022, do:  2024}, {klub:  "Górnik Zabrze U-19", od:  2022, do:  2022}, {klub:  "Chojniczanka Chojnice", od:  2020, do:  2021}, {klub:  "Olimpia Elbląg", od:  2018, do:  2020}, {klub:  "Podbeskidzie Bielsko-Biała", od:  2017, do:  2018}, {klub:  "BKS Stal Bielsko-Biała", od:  2017, do:  2017}, {klub:  "Ruch Zdzieszowice", od:  2015, do:  2017}, {klub:  "Nadwiślan Góra", od:  2012, do:  2015}, {klub:  "GKS Tychy", od:  2010, do:  2011}]},
@@ -258,18 +110,7 @@ function licencjaDlaPoziomu(poziom: number): "C" | "B" | "A" | "PRO" {
   return "C"; // klasa A/B — UEFA C / amator
 }
 
-/** Krótka, wiarygodna historia wygenerowanego trenera (kluby „z niższych półek", 
-  "Zorza Ochla": { imie: "Maciej", nazwisko: "Wysocki" }, // Lubuskie (runda 7); rzg.pl (2026-11-03)
-  "Stal Sulęcin": { imie: "Eliasz", nazwisko: "Kowalew" }, // Lubuskie (runda 7); zachod.pl (2026-11-05)
-  "Róża Różanki": { imie: "Radosław", nazwisko: "Bubniak" }, // Lubuskie (runda 7); zachod.pl (2026-10-09)
-  "Sprotavia Szprotawa": { imie: "Sebastian", nazwisko: "Horodyski" }, // Lubuskie (runda 7); zachod.pl (2026-10-15)
-  "KP Świdnica": { imie: "Michał", nazwisko: "Grzelczyk" }, // Lubuskie (runda 7); zachod.pl (2026-08-31)
-  "Czarni Drągowina": { imie: "Karol", nazwisko: "Madej" }, // Lubuskie (runda 7); wzielonej.pl (2026-10-10)
-  "Zjednoczeni Brody": { imie: "Tomasz", nazwisko: "Bahyrycz" }, // Lubuskie (runda 7); zachod.pl (2026-09-12)
-  "Piast Karnin": { imie: "Tomasz", nazwisko: "Dolaciński" }, // Lubuskie (runda 7); zachod.pl (2026-08-08)
-  "Piast Iłowa": { imie: "Marcin", nazwisko: "Świrlik" }, // Lubuskie (runda 7); zachod.pl (2026-10-04)
-  "GKP Kłodawa": { imie: "Kamil", nazwisko: "Jaźwiński" }, // Lubuskie (runda 7); zachod.pl (2026-07-10)
-  "Cargovia Kargowa": { imie: "Andrzej", nazwisko: "Kołodziej" }, // Lubuskie (runda 7); zachod.pl (2026-07-01)najnowsze pierwsze). */
+/** Krótka, wiarygodna historia wygenerowanego trenera (kluby „z niższych półek", najnowsze pierwsze). */
 function generujHistorie(aktObjecie: number, poziom: number): WpisHistorii[] {
   const ile = poziom <= 3 ? losInt(2, 4) : poziom <= 6 ? losInt(1, 3) : losInt(0, 2);
   const out: WpisHistorii[] = [];

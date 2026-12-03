@@ -67,13 +67,18 @@ export function analizujKolory(px: ArrayLike<number>, w: number, h: number): Kol
   // włosy: pas od góry kadru do linii włosów (nad owalem twarzy) i skronie
   const wl: [number, number, number, number][] = [];
   const gornaTwarzy = KADR.cy - KADR.ry;
+  // tło: górne narożniki kadru (poza owalem i włosami) — piksele podobne do tła nie są włosami
+  const tlo: [number, number, number, number][] = [];
+  for (let y = 0; y < Math.max(1, Math.floor(h * 0.08)); y++) for (const x0 of [0, w - Math.max(1, Math.floor(w * 0.08))]) for (let x = x0; x < x0 + Math.max(1, Math.floor(w * 0.08)); x++) { const p = pik(x, y); tlo.push([p[0], p[1], p[2], 0]); }
+  const tloK: [number, number, number] = tlo.length ? [tlo.reduce((s, p) => s + p[0], 0) / tlo.length, tlo.reduce((s, p) => s + p[1], 0) / tlo.length, tlo.reduce((s, p) => s + p[2], 0) / tlo.length] : [-999, -999, -999];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const u = x / w, v = y / h;
     const pas = v > gornaTwarzy - 0.12 && v < gornaTwarzy + 0.06 && Math.abs(u - 0.5) < KADR.rx * 0.95;
     const skron = v > gornaTwarzy && v < KADR.oczy && Math.abs(Math.abs(u - 0.5) - KADR.rx * 1.02) < 0.04;
     if (!pas && !skron) continue;
     const p = pik(x, y);
-    if (odlegloscBarw(p, sk) < 90) continue; // to jeszcze skóra (czoło, łysina)
+    if (odlegloscBarw(p, sk) < 45) continue; // to jeszcze skóra (czoło, łysina); blond bywa blisko skóry — próg ciasny
+    if (odlegloscBarw(p, tloK) < 60) continue; // tło za głową
     const jas = 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2];
     wl.push([p[0], p[1], p[2], jas]);
   }

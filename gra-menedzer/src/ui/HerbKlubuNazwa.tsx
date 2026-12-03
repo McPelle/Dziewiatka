@@ -12,7 +12,7 @@ import { herbDlaNazwy, type RodzajBezKlubu } from "./herbKlubuNazwa";
 import { K } from "./styl";
 
 const IKONA_BRAKU: Record<RodzajBezKlubu, string> = {
-  akademia: "czapka", bezKlubu: "sylwetka", nizsze: "pilka", zagranica: "globus", praca: "teczka", koniecKariery: "sylwetka",
+  akademia: "czapka", bezKlubu: "sylwetka", nizsze: "pilka", zagranica: "globus", praca: "teczka", koniecKariery: "sylwetka", reprezentacja: "flaga",
 };
 
 /** Herb klubu o podanej nazwie (albo ikona „bez klubu” / „akademia”, gdy nazwy brak). */

@@ -27,7 +27,7 @@ def lista_xls():
         time.sleep(0.5)
     return sorted(u for u in out if u[0] >= "2026-08-01" and not re.search(r"Oswiadczenie|DGA", u[1], re.I))
 
-KLASY = [("IV liga", "4liga"), ("Klasa okręgowa", "okregowa"), ("Klasa A", "A"), ("Klasa B", "B")]
+KLASY = {"00020": "4liga", "00005": "okregowa", "00006": "A", "00007": "B"}  # kody rozgrywek seniorów w plikach K-PZPN (młodzież, kobiety — pominięte)
 RANGA = {"4liga": 0, "okregowa": 1, "A": 2, "B": 3}
 
 def main():
@@ -42,7 +42,7 @@ def main():
         if not os.path.exists(c): continue
         for r in csv.reader(open(c, encoding="utf-8", errors="replace")):
             if len(r) < 10 or not r[0].strip().isdigit(): continue
-            klasa = next((k for n, k in KLASY if n.lower() in r[1].lower()), None)
+            klasa = KLASY.get(r[1].strip()[:5])
             if not klasa: continue
             okr = r[1].split(":")[0].split(" - ")[-1].strip() if ":" in r[1] else ""
             for i, rola in ((7, "g"), (8, "a"), (9, "a")):

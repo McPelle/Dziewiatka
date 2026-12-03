@@ -16,7 +16,7 @@ import { BARWY_KLUBOW, BARWY_WLASNE } from "../data/barwy";
 import { ALIASY_KLUBOW, KLUBY_SPOZA_SWIATA } from "../data/herbyZagraniczne";
 import type { Klub, StanGry } from "../engine/types";
 
-export type RodzajBezKlubu = "akademia" | "bezKlubu" | "nizsze" | "zagranica" | "praca" | "koniecKariery";
+export type RodzajBezKlubu = "akademia" | "bezKlubu" | "nizsze" | "zagranica" | "praca" | "koniecKariery" | "reprezentacja";
 export type ZrodloHerbu =
   | { typ: "klub"; klub: Klub }                                             // klub ze świata gry → <Herb klub>
   | { typ: "plik"; klucz: string; nazwa: string }                           // plik herbu po nazwie (klub spoza regionu gry)
@@ -93,6 +93,7 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   let kraj: string | undefined;
   const m = n.match(KRAJ_NAWIAS);
   if (m) { n = n.slice(0, m.index).trim(); kraj = /^[A-ZŁŚŻŹĆ][\p{L} -]+$/u.test(m[1]) && !/asystent|trener|junior|rezerw|wyp/i.test(m[1]) ? m[1] : undefined; }
+  if (/^reprezentacja\b|\bnational\b.*\bteam\b|^kadra\b/i.test(n)) return { typ: "bez", rodzaj: "reprezentacja", kraj };
   if (OPIS.test(n)) {
     if (/^wyjazd do pracy/i.test(n)) return { typ: "bez", rodzaj: "praca", kraj };
     if (/akademia/i.test(n)) return { typ: "bez", rodzaj: "akademia" };

@@ -21,6 +21,7 @@ import { StrojSvg } from "./StrojSvg";
 import { M, akcentA } from "./motyw";
 import type { Kamera, PowtorkaAkcji, Ustawienia3D } from "./three/Mecz3D";
 import { Mecz3D, Szatnia3D } from "./leniwe/trojwymiar"; // silnik 3D ładowany przy pierwszym meczu
+import { CeremoniaPucharu3D } from "./leniwe/ceremonia"; // wręczenie trofeum po finale (3D, osobny kawałek)
 import { PrzedMeczem } from "./PrzedMeczem";
 import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
 import { akcjeKibicow, dojazdKibicow, liczbaDelegacji, pozdrowieniaZgod, sektorGosci, wsparcieKibicow } from "../engine/kibice";
@@ -170,6 +171,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
   const [tylkoAkcje, setTylkoAkcje] = useState(false);
   const [autoPauza, setAutoPauza] = useState(true);
   const [powt, setPowt] = useState(false);
+  const [ceremonia, setCeremonia] = useState(false); // finał STS PP / Superpuchar — wręczenie trofeum w 3D
   const [powtAkcji, setPowtAkcji] = useState<PowtorkaAkcji | null>(null); // powtórka na żądanie (bez rozgrywania minuty)
   // mecz zawsze w 3D (każdy szczebel, sparingi, puchary, skróty); 2D wyłącznie awaryjnie — brak WebGL albo awaria kontekstu/kawałka 3D.
   // Słabsze telefony: auto-jakość w Mecz3D obniża poziom obrazu (cienie, efekty, rozdzielczość), zamiast przełączać na 2D.
@@ -480,6 +482,10 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
               <Text style={[st.maly, { fontWeight: "800" }]}>📽 Skróty meczu — odtwórz w 3D (kamera zza bramki)</Text>
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(m.skroty ?? []).map((k, i) => <Btn key={i} t={`${k.gol ? "⚽" : "🔥"} ${k.min}`} on={() => { setPowtAkcji({ sek: k.sek.map((p) => ({ ...p })), id: Date.now() }); setKamera(i % 2 ? "blisko" : "bramka"); setKom(k.tekst); if (predkosc <= 0) setPredkosc(1); }} />)}</View>
             </View>)}
+          {m.koniec && m.puchar && (/PGE Narodowy/.test(m.puchar.obiekt ?? "") || /superpuchar/i.test(m.puchar.nazwa)) && (
+            <Pressable style={[st.przycisk, { backgroundColor: "#9c0d22" }]} onPress={() => setCeremonia(true)}><Text style={[st.przyciskTekst, { color: "#fff" }]}>🏆 Ceremonia wręczenia trofeum (3D)</Text></Pressable>)}
+          {ceremonia && m.puchar && (() => { const wD = m.karne?.zwyciezca ? m.karne.zwyciezca === "dom" : m.gd > m.gg; const zw = wD ? m.dom.klubId : m.gosc.klubId, fi = wD ? m.gosc.klubId : m.dom.klubId;
+            return <Modal visible animationType="fade" onRequestClose={() => setCeremonia(false)}><CeremoniaPucharu3D s={s} zwyciezca={zw} finalista={fi} rodzaj={/superpuchar/i.test(m.puchar.nazwa) ? "superpuchar" : "pp"} wynik={`${m.gd}:${m.gg}${m.karne ? ` k. ${(m.karne.d.filter(Boolean).length)}:${m.karne.g.filter(Boolean).length}` : ""}`} onZamknij={() => setCeremonia(false)} /></Modal>; })()}
           {m.koniec ? (
             <Pressable style={st.przycisk} onPress={() => { stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); usunZapisMeczu(); onKoniec(m); }}><Text style={st.przyciskTekst}>✅ Zakończ i zapisz wynik ({m.gd}:{m.gg})</Text></Pressable>
           ) : m.min > 0 ? (

@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { bezZrodel } from "../../src/engine/bezZrodel";
+import { WYJATKI, WZORCE } from "./wzorce";
 
 const GRA = path.resolve(__dirname, "../..");
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -39,16 +40,7 @@ const POMIN_PLIKI = [
   /src\/ui\/dzwiek\/workerKod\.ts$/, // skompilowany kod workera (nie tekst)
 ];
 
-// Słowa z wzorców, które w grze znaczą coś innego (fikcja gry, nazwy własne, finanse) — plik + wzorzec tekstu.
-const WYJATKI: [RegExp, RegExp][] = [
-  [/./, /LKS Źródło|Źródło (Krośnica|Kromołów)|Źródłowa \d/],                       // nazwy klubów, miejscowości i ulic
-  [/./, /źródł\w* (finansowani|przychod|dochod|utrzymani|wpływ)|główne źródło:/i],  // finanse klubu
-  [/./, /R-GOL\.com/],                                                               // oficjalna nazwa ligi (sponsor tytularny)
-  [/generatorSpolecznosci\/teksty\.ts$/, /wróbelek z parkingu|dobrze poinformowanych źródeł|#zrodlo#/], // plotki kibiców w grze
-  [/generatorRynku\/plotki\.ts$/, /Źródło nie podaje|Informacja niepotwierdzona/],   // dziennikarz w grze
-  [/GieldaPlotek\.tsx$/, /potwierdzone/],                                           // status plotki transferowej w grze
-  [/extranet\.ts$/, /potwierdzony w Extranecie/],                                   // procedura w grze
-];
+
 
 // Pola, których UI nie czyta (sprawdzone grepem po src/ui i App.tsx) — notatki dla programistów: plik → klucz.
 const NIECZYTANE: [RegExp, RegExp][] = [
@@ -70,24 +62,7 @@ const PRZEZ_FILTR: [RegExp, RegExp, string][] = [
   [/src\/data\/wojewodztwaGen\.ts$/, /^opis$/, "engine/regulyZpn.ts (REGULY_GEN)"],
 ];
 
-// Zakazane wzorce w tekście widocznym dla gracza.
-const WZORCE: [string, RegExp][] = [
-  ["URL", /https?:\/\/|\bwww\.|\b[a-z0-9-]+\.(pl|com|org|eu|net|de|uk)\/\S/i],
-  ["domena", /\b[a-z0-9-]{3,}\.(com\.pl|org\.pl|pl|com|org|net|eu)\b(?!\s*[a-ząęółśżźćń])/i],
-  ["źródło", /źródł|zrodl/i],
-  ["skąd dane", /skąd (są )?dane/i],
-  ["Wikipedia/Wikidane", /wiki(pedi|dan|dat|media)|\ben\.wiki|commons\b/i],
-  ["infobox", /infobo[kx]/i],
-  ["serwis danych", /90minut|regiowyniki|łączy ?nas ?piłka|laczynaspilka|kassiesa|transfermarkt|openstreetmap|\bOSM\b|rsssf|worldfootball|eu-football|national-football-teams|soccerway|flashscore|footballdatabase|uefa\.com|fifa\.com|pzpn\.pl/i],
-  ["potwierdzone", /\bpotwierdzon[a-ząęółśżźćń]*\b(?!\s+(transfer|przez|oficjalnie))|\bniepotwierdzon/i],
-  ["kod techniczny", /(^|[\s(])_[a-z]{2,}[0-9]+[a-z]*\b/i],
-  ["przypis: art.", /\bart\.\s*\d/i],
-  ["przypis: §", /§/],
-  ["przypis: ust.", /\bust\.\s*\d/i],
-  ["przypis: uchwała", /\b[IVXL]{1,6}\/\d{1,4}\b/],
-  ["przypis: wg danych", /\bwg (infobox|danych|wikipedi|archiwum|oryginał|artykuł|strony|OSM|regulamin\w* (UEFA|FIFA|PZPN) art)/i],
-  ["otwórz źródło", /otwórz (źródło|link|stronę)/i],
-];
+
 
 // Wartości tych pól to dane źródeł/techniczne (UI ich nie wyświetla — sprawdza to część A).
 const KLUCZ_DANYCH = /^(zrodl\w*|faktyZrodla|url\w*|urle|link\w*|wiki\w*|qid|osm\w*|commons|licencja|autor|plik|sciezka|src|uri|svg|kod|infobox\w*|pewnosc|dowod\w*|weryfikacja|uwagiZrodla|przypis\w*|podstawa\w*|regulamin(Id|Url|Kod)?|dokument\w*|artykul\w*|zrodloOpisu|paragraf\w*)$/i;
@@ -217,6 +192,7 @@ export const A = () => <>
 {
   const t = skanuj(path.join(GRA, "src/ui/__samotest__.tsx"), false, SAMOTEST);
   if (t.length < 8) { console.error(`SAMOTEST NIEUDANY: wykryto ${t.length}/8 przypadków`); for (const x of t) console.error("  ", x.rodzaj, x.tekst); process.exit(2); }
+  console.log(`samotest: wykryto ${t.length} zakazanych miejsc w próbce (wymagane ≥ 8) — skaner działa.`);
 }
 
 const wszystko = process.argv.includes("--wszystko");
