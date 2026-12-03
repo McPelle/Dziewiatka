@@ -17,6 +17,9 @@ import { EmblematRozgrywek, HerbEuro } from "./HerbEuro";
 import { K, st, web } from "./styl";
 import { M } from "./motyw";
 import { liczba } from "./format";
+import { leniwy } from "./leniwe/leniwy";
+// Puchary kraju (generatorPucharow): wszystkie drabinki sezonu, terminarz, regulaminy ze źródłami, archiwum — kawałek ładowany leniwie
+const PucharyKraju = leniwy(() => import("./PucharyKraju").then((m) => m.PucharyKraju), { ladujGdy: (p: { widoczny: boolean }) => p.widoczny });
 
 /** Karta z prawdziwymi danymi europejskiego rywala (bez herbu — oryginalny emblemat). */
 function KartaRywala({ r }: { r: EuroRywal }) {
@@ -223,6 +226,7 @@ function PelnaDrabinka({ s }: { s: StanGry }) {
 }
 
 export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }) {
+  const [kraj, setKraj] = useState(false);
   const p = s.puchar;
   if (!p) {
     return (
@@ -303,6 +307,15 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
 
       {p.ostatniMecz && <Relacja s={s} w={p.ostatniMecz} />}
 
+      <Pressable onPress={() => setKraj(true)} accessibilityRole="button" style={[st.karta, st.wiersz, { gap: 10, alignItems: "center", borderColor: M.akcent, borderWidth: 1 }]}>
+        <LogoLigi nazwa="Puchar Polski" rozmiar={34} />
+        <View style={{ flex: 1 }}>
+          <Text style={[st.tekst, { fontWeight: "800" }]}>🇵🇱 Puchary w całej Polsce</Text>
+          <Text style={st.maly}>16 × PP ZPN, STS Puchar Polski, Superpuchar — drabinki, terminy, regulaminy ze źródłami, archiwum zdobywców</Text>
+        </View>
+        <Text style={[st.tekst, { color: M.akcent }]}>›</Text>
+      </Pressable>
+      <PucharyKraju s={s} widoczny={kraj} onClose={() => setKraj(false)} />
       <Drabinka s={s} />
       <PelnaDrabinka s={s} />
 

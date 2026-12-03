@@ -1,0 +1,203 @@
+// Sędziowie UEFA w pucharach europejskich (LM / LE / LK — od eliminacji do finału) i delegacje polskich sędziów za granicę.
+//
+// ŹRÓDŁA (zrodla.ts): kategorie sędziów UEFA na I połowę sezonu 2026/27 — okólnik UEFA nr 34/2026 (8.06.2026, stan na 1.07.2026,
+// 291 sędziów: 35 Elite, 61 First, 195 Second); zespoły sędziowskie (asystenci) i VAR z MŚ 2026 — strona „2026 FIFA World Cup
+// officials”; terminy LM 2026/27 — uefa.com („2026/27 Champions League: teams, dates, draws, format, final”); VAR: uefa.com 2023
+// („Use of VAR to expand…”: LM i LE — od I rundy eliminacji w cyklu 2024–27, LK — od rundy play-off).
+//
+// ZASADY: neutralność — sędzia (i cały zespół) z kraju innego niż obie drużyny; zespół z jednej federacji (sędzia, 2 asystentów,
+// 4. sędzia, VAR, AVAR — praktyka UEFA w rozgrywkach klubowych; 4. sędzia i VAR — inni sędziowie tej federacji z listy UEFA).
+// MODEL GRY (oznaczony): przydział kategorii do faz (Elite — faza pucharowa LM i finały; First — faza ligowa LE/LK, eliminacje LM;
+// Second — eliminacje LE/LK), wykluczenie sędziów z Rosji (rosyjskie drużyny zawieszone przez UEFA od 28.02.2022), dni LE/LK
+// = czwartek tygodnia meczów LM. Asystenci spoza zespołów z MŚ 2026 nie są publikowani imiennie — gra generuje ich (DNA)
+// z oznaczeniem „gen.”; polskich asystentów i VAR bierze z list KS PZPN (status FIFA).
+import type { SedziaUefa, KategoriaUefa } from "../../data/sedziowieUefa";
+import { KS_PZPN } from "../../data/sedziowieKs";
+import { narodowoscKraju } from "../../data/narodowosci";
+import { EURO_NIZSZE, EURO_SREDNIE, EURO_TOP } from "../../data/europa-kluby";
+import { dnaOsoby, haszDna } from "../dna";
+import type { StanGry, Wynik } from "../types";
+
+type Dane = typeof import("../../data/sedziowieUefa");
+let D: Dane | null = null;
+let obietnica: Promise<void> | null = null;
+/** Wczytuje listy UEFA (raz; leniwie — osobny kawałek paczki). */
+export function wczytajSedziowUefa(): Promise<void> {
+  if (D) return Promise.resolve();
+  return (obietnica ??= import("../../data/sedziowieUefa").then((m) => { D = m; }, () => { obietnica = null; }));
+}
+export const sedziowieUefaWczytani = () => D !== null;
+void wczytajSedziowUefa();
+
+export type RozgrywkiUefa = "LM" | "LE" | "LK";
+export type FazaUefa = "kwal" | "playoff" | "liga" | "ko" | "final";
+export interface OsobaUefa { imie: string; nazwisko: string; kraj: string; dna: number; real: boolean; kat?: KategoriaUefa }
+export interface ObsadaUefa {
+  glowny: OsobaUefa; asystenci: [OsobaUefa, OsobaUefa]; czwarty: OsobaUefa; varSedzia?: OsobaUefa; avarSedzia?: OsobaUefa;
+  kraj: string; var: boolean; opis: string; wynik: NonNullable<Wynik["sedzia"]>;
+}
+
+const NAZWA: Record<RozgrywkiUefa, string> = { LM: "Liga Mistrzów", LE: "Liga Europy", LK: "Liga Konferencji" };
+/** Faza z nazwy etapu (engine/europa.ts): „2. runda eliminacji”, „Runda play-off eliminacji”, „Faza ligowa”, „1/8 finału”, „FINAŁ”. */
+export function fazaUefa(nazwa: string): FazaUefa {
+  const n = nazwa.toLowerCase();
+  if (/finał$|^finał|final$/.test(n) && !/1\/|ćwierć|pół/.test(n)) return "final";
+  if (/eliminac|kwalif/.test(n)) return /play-off/.test(n) ? "playoff" : "kwal";
+  if (/ligow/.test(n)) return "liga";
+  return "ko";
+}
+/** Kategorie, z których UEFA wyznacza sędziego (MODEL GRY — UEFA nie publikuje reguły; Elite = faza pucharowa LM). */
+function kategorie(r: RozgrywkiUefa, f: FazaUefa): KategoriaUefa[] {
+  if (f === "final") return r === "LK" ? ["Elite", "First"] : ["Elite"];
+  if (r === "LM") return f === "ko" ? ["Elite"] : f === "liga" ? ["Elite", "Elite", "First"] : f === "playoff" ? ["Elite", "First"] : ["First", "Second"];
+  if (r === "LE") return f === "ko" ? ["Elite", "First"] : f === "liga" ? ["First", "Elite"] : ["Second", "First"];
+  return f === "ko" ? ["First", "Elite"] : f === "liga" ? ["First", "Second"] : ["Second"];
+}
+/** VAR: LM i LE od I rundy eliminacji, LK od rundy play-off (uefa.com 2023, cykl 2024–27). */
+export const varWMeczuUefa = (r: RozgrywkiUefa, f: FazaUefa) => r !== "LK" || f !== "kwal";
+
+const bezPl = (x: string) => x.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L").toLowerCase();
+/** Polski sędzia z listy UEFA → zapis z polskimi znakami (listy KS PZPN). */
+function poPolsku(o: SedziaUefa): { imie: string; nazwisko: string } {
+  if (o.kraj !== "POL") return o;
+  for (const l of Object.values(KS_PZPN)) for (const r of Object.values(l)) { const x = r.find((y) => bezPl(y.nazwisko) === bezPl(o.nazwisko) && bezPl(y.imie) === bezPl(o.imie)); if (x) return x; }
+  return o;
+}
+const osoba = (o: { imie: string; nazwisko: string }, kraj: string, kat?: KategoriaUefa): OsobaUefa =>
+  ({ imie: o.imie, nazwisko: o.nazwisko, kraj, kat, real: true, dna: dnaOsoby("sedzia", `${o.imie} ${o.nazwisko}|uefa:${kraj}`) });
+const PODOBNY: Record<string, string> = { Szkocja: "Anglia", Irlandia: "Anglia", "Irlandia Północna": "Anglia", Walia: "Anglia", Gibraltar: "Anglia", Malta: "Włochy", Andora: "Hiszpania", "San Marino": "Włochy", Luksemburg: "Niemcy", Liechtenstein: "Niemcy", "Wyspy Owcze": "Dania", Kazachstan: "Ukraina", Izrael: "Turcja", Cypr: "Grecja", Mołdawia: "Rumunia" };
+/** Asystent bez publicznej listy — osoba GENEROWANA (DNA, imię i nazwisko typowe dla kraju), oznaczona „gen.”. */
+function generowany(kraj: string, klucz: string): OsobaUefa {
+  const n = narodowoscKraju(kraj) ?? narodowoscKraju(PODOBNY[kraj] ?? "Niemcy") ?? narodowoscKraju("Niemcy")!;
+  const h = haszDna(`asystent-uefa:${kraj}:${klucz}`);
+  const imie = n.imiona.length ? n.imiona[h % n.imiona.length] : "—", nazwisko = n.nazwiska.length ? n.nazwiska[(h >>> 8) % n.nazwiska.length] : kraj;
+  return { imie, nazwisko, kraj, real: false, dna: dnaOsoby("sedzia", `uefa-gen:${kraj}:${klucz}`) };
+}
+
+const nazwaOs = (o: OsobaUefa) => `${o.imie} ${o.nazwisko} (${o.kraj}${o.real ? "" : ", gen."})`;
+
+/**
+ * Obsada meczu pucharu UEFA (deterministyczna z `klucz`). `krajDom`/`krajGosc` — kraje drużyn (nazwy jak w grze, np. „Polska”).
+ * Gdy listy UEFA nie są jeszcze wczytane — undefined (wołający zostaje przy dotychczasowej obsadzie).
+ */
+export function obsadaUefa(o: { rozgrywki: RozgrywkiUefa; etap: string; krajDom: string; krajGosc: string; klucz: string; zajeci?: Set<string> }): ObsadaUefa | undefined {
+  if (!D) return undefined;
+  const faza = fazaUefa(o.etap);
+  const kraje = D.KRAJE_UEFA;
+  const krajKodu = (k: string) => kraje[k] ?? k;
+  const wykl = new Set([o.krajDom, o.krajGosc, "Rosja"]); // neutralność + RUS (model)
+  const kat = kategorie(o.rozgrywki, faza);
+  const h = haszDna(`uefa:${o.rozgrywki}:${o.klucz}`);
+  const katW = kat[h % kat.length];
+  let pula = D.SEDZIOWIE_UEFA.filter((x) => x.kat === katW && !wykl.has(krajKodu(x.kraj)) && !o.zajeci?.has(`${x.imie} ${x.nazwisko}`));
+  if (!pula.length) pula = D.SEDZIOWIE_UEFA.filter((x) => !wykl.has(krajKodu(x.kraj)));
+  const g = pula[(h >>> 4) % pula.length];
+  const kraj = krajKodu(g.kraj);
+  const gp = poPolsku(g);
+  const glowny = osoba(gp, kraj, g.kat);
+  // zespół z tej samej federacji
+  const rodacy = D.SEDZIOWIE_UEFA.filter((x) => x.kraj === g.kraj && x !== g);
+  const asystenci: [OsobaUefa, OsobaUefa] = (() => {
+    if (g.asystenci?.length) { const a = g.asystenci.map((n) => { const [i, ...r] = n.split(" "); return osoba({ imie: i, nazwisko: r.join(" ") }, kraj); }); return [a[0], a[1] ?? generowany(kraj, `${o.klucz}:a2`)]; }
+    if (g.kraj === "POL") {
+      const fifa = KS_PZPN.ekstraklasa.asystenci.filter((x) => x.fifa === "asystent FIFA");
+      const a1 = fifa[(h >>> 7) % fifa.length], a2 = fifa[((h >>> 7) + 1 + ((h >>> 11) % (fifa.length - 1))) % fifa.length];
+      return [osoba(a1, kraj), osoba(a2, kraj)];
+    }
+    return [generowany(kraj, `${o.klucz}:a1`), generowany(kraj, `${o.klucz}:a2`)];
+  })();
+  const zRodakow = (n: number) => rodacy.length ? rodacy[(h >>> n) % rodacy.length] : undefined;
+  const c = zRodakow(9);
+  const czwarty = c ? osoba(poPolsku(c), kraj, c.kat) : generowany(kraj, `${o.klucz}:4`);
+  const jestVar = varWMeczuUefa(o.rozgrywki, faza);
+  let varS: OsobaUefa | undefined, avarS: OsobaUefa | undefined;
+  if (jestVar) {
+    const msVar = D.VAR_UEFA_MS2026.filter((v) => v.kraj === g.kraj);
+    if (g.kraj === "POL") {
+      const v = KS_PZPN.ekstraklasa.glowni.concat(KS_PZPN.ekstraklasa.var).filter((x) => x.fifa === "VAR FIFA");
+      const u = [...new Map(v.map((x) => [`${x.imie} ${x.nazwisko}`, x])).values()];
+      varS = osoba(u[(h >>> 13) % u.length], kraj); avarS = osoba(u[((h >>> 13) + 1) % u.length], kraj);
+    } else {
+      if (msVar.length) { const v = msVar[(h >>> 13) % msVar.length]; const [i, ...r] = v.imieNazwisko.split(" "); varS = osoba({ imie: i, nazwisko: r.join(" ") }, kraj); }
+      const inni = rodacy.filter((x) => x !== c);
+      if (!varS) { const v = inni[(h >>> 15) % Math.max(1, inni.length)]; varS = v ? osoba(poPolsku(v), kraj, v.kat) : generowany(kraj, `${o.klucz}:var`); }
+      const av = inni.filter((x) => `${x.imie} ${x.nazwisko}` !== `${varS!.imie} ${varS!.nazwisko}`)[(h >>> 17) % Math.max(1, inni.length - 1)];
+      avarS = av ? osoba(poPolsku(av), kraj, av.kat) : generowany(kraj, `${o.klucz}:avar`);
+    }
+  }
+  const opis = `${NAZWA[o.rozgrywki]} — ${o.etap}: sędzia kategorii ${g.kat} UEFA (${kraj})`;
+  const wynik: NonNullable<Wynik["sedzia"]> = {
+    glowny: nazwaOs(glowny), styl: "normalny", asystenci: asystenci.map(nazwaOs), techniczny: nazwaOs(czwarty),
+    var: jestVar, avar: jestVar, varSedzia: varS ? nazwaOs(varS) : undefined, avarSedzia: avarS ? nazwaOs(avarS) : undefined,
+    klasa: `sędzia UEFA (${g.kat}) — ${NAZWA[o.rozgrywki]}`, fifa: true, real: true, region: "międzynarodowy",
+  };
+  return { glowny, asystenci, czwarty, varSedzia: varS, avarSedzia: avarS, kraj, var: jestVar, opis, wynik };
+}
+
+/** Krótki opis obsady do ścieżki pucharu (engine/europa.ts: e.sciezka[].sedzia). */
+export function opisObsadyUefa(o: ObsadaUefa): string {
+  return `${nazwaOs(o.glowny)} · asyst.: ${o.asystenci.map(nazwaOs).join(", ")} · 4.: ${nazwaOs(o.czwarty)}${o.varSedzia ? ` · VAR: ${nazwaOs(o.varSedzia)}` : ""}${o.avarSedzia ? ` · AVAR: ${nazwaOs(o.avarSedzia)}` : ""}`;
+}
+
+// ——— terminy LM 2026/27 (uefa.com) i delegacje polskich sędziów ———
+const D26 = (m: number, d: number, r = 2026) => new Date(r, m - 1, d);
+/** Dni meczowe LM 2026/27: [data, etap] (wtorek/środa; MD8 — jedna środa). Kolejne sezony — ten sam dzień tygodnia rok później (model). */
+const TERMINY_LM_2026: [Date, string][] = [
+  [D26(9, 8), "1. kolejka fazy ligowej"], [D26(10, 13), "2. kolejka fazy ligowej"], [D26(10, 20), "3. kolejka fazy ligowej"], [D26(11, 3), "4. kolejka fazy ligowej"],
+  [D26(11, 24), "5. kolejka fazy ligowej"], [D26(12, 8), "6. kolejka fazy ligowej"], [D26(1, 19, 2027), "7. kolejka fazy ligowej"], [D26(1, 27, 2027), "8. kolejka fazy ligowej"],
+  [D26(2, 16, 2027), "runda play-off fazy pucharowej (1. mecz)"], [D26(2, 23, 2027), "runda play-off fazy pucharowej (rewanż)"],
+  [D26(3, 9, 2027), "1/8 finału (1. mecz)"], [D26(3, 16, 2027), "1/8 finału (rewanż)"], [D26(4, 6, 2027), "ćwierćfinał (1. mecz)"], [D26(4, 13, 2027), "ćwierćfinał (rewanż)"],
+  [D26(4, 27, 2027), "półfinał (1. mecz)"], [D26(5, 4, 2027), "półfinał (rewanż)"], [D26(6, 5, 2027), "FINAŁ (Madryt, Estadio Metropolitano)"],
+];
+export function terminyLM(sezon: number): [Date, string][] {
+  const r = sezon >= 2000 ? sezon : 2026 + sezon;
+  if (r === 2026) return TERMINY_LM_2026;
+  return TERMINY_LM_2026.map(([d, e]) => { const x = new Date(d); x.setFullYear(d.getFullYear() + (r - 2026)); while (x.getDay() !== d.getDay()) x.setDate(x.getDate() + 1); return [x, e.replace(/ \(Madryt.*\)/, "")] as [Date, string]; });
+}
+const KLUBY = [...EURO_TOP, ...EURO_SREDNIE, ...EURO_NIZSZE].filter((k) => k.kraj !== "Polska");
+const dataPl = (d: Date) => `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`;
+
+/** Delegacje polskich sędziów UEFA w danym dniu meczowym (deterministycznie). Puste, gdy listy niewczytane. */
+export function delegacjePolakow(sezon: number, data: Date, etap: string): string[] {
+  if (!D) return [];
+  const polacy = D.SEDZIOWIE_UEFA.filter((x) => x.kraj === "POL");
+  const ko = !/fazy ligowej/.test(etap);
+  const wynik: string[] = [];
+  const plan: [RozgrywkiUefa, KategoriaUefa[], number][] = ko ? [["LM", ["Elite"], 0.5], ["LE", ["First"], 0.3]] : [["LM", ["Elite"], 0.55], ["LE", ["First"], 0.45], ["LK", ["Second"], 0.35]];
+  if (/FINAŁ/.test(etap)) return [];
+  const zajeci = new Set<string>();
+  for (const [r, kat, p] of plan) {
+    const h = haszDna(`delegacja:${sezon}:${data.getTime()}:${r}`);
+    if ((h % 1000) / 1000 >= p) continue;
+    const kand = polacy.filter((x) => kat.includes(x.kat) && !zajeci.has(x.nazwisko));
+    if (!kand.length) continue;
+    const g = kand[(h >>> 10) % kand.length]; zajeci.add(g.nazwisko);
+    // mecz: dwa realne kluby z różnych krajów (bez polskich), poziom wg rozgrywek
+    const pula = r === "LM" ? KLUBY.filter((k) => (k as { sila?: number }).sila == null || ((k as { sila?: number }).sila ?? 0) >= 75) : KLUBY;
+    const a = pula[(h >>> 3) % pula.length];
+    const rest = pula.filter((k) => k.kraj !== a.kraj);
+    const b = rest[(h >>> 13) % rest.length];
+    const dzien = new Date(data); if (r !== "LM") dzien.setDate(dzien.getDate() + (data.getDay() === 2 ? 2 : 1)); // LE/LK — czwartek (model)
+    const ob = obsadaUefa({ rozgrywki: r, etap: ko ? etap : "Faza ligowa", krajDom: a.kraj, krajGosc: b.kraj, klucz: `${sezon}:${data.getTime()}:${r}:pl` });
+    const gl = poPolsku(g);
+    const zespol = ob && ob.kraj === "Polska" ? ob : undefined;
+    const pl = (o: OsobaUefa) => `${o.imie} ${o.nazwisko}`;
+    const asy = zespol ? ` Asystenci: ${zespol.asystenci.map(pl).join(" i ")}; techniczny: ${pl(zespol.czwarty)}${zespol.varSedzia ? `; VAR: ${pl(zespol.varSedzia)}` : ""}.` : "";
+    wynik.push(`🌍 ${gl.imie} ${gl.nazwisko} (kategoria ${g.kat} UEFA) poprowadzi mecz ${r === "LM" ? "Ligi Mistrzów" : r === "LE" ? "Ligi Europy" : "Ligi Konferencji"}: ${a.nazwa} – ${b.nazwa} (${etap}, ${dataPl(dzien)}).${asy}`);
+  }
+  return wynik;
+}
+
+/** Wiadomości o delegacjach Polaków między dwiema datami (idempotentne — znacznik w stanie). */
+export function wiadomosciDelegacji(s: StanGry, doDaty: Date, kolejka: number): number {
+  if (!D) return 0;
+  const z = s as unknown as { sedziowieUefaDo?: number };
+  const od = z.sedziowieUefaDo ?? 0;
+  let n = 0;
+  for (const [d, etap] of terminyLM(s.sezon)) {
+    const t = d.getTime(); if (t <= od || t > doDaty.getTime()) continue;
+    for (const tekst of delegacjePolakow(s.sezon, d, etap)) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka, tekst }); n++; }
+  }
+  z.sedziowieUefaDo = Math.max(od, doDaty.getTime());
+  return n;
+}

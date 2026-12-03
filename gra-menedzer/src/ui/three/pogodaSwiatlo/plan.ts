@@ -38,7 +38,7 @@ export interface PlanPogodySwiatla {
   opad: { rodzaj: "brak" | "deszcz" | "snieg"; /** 0..1 */ natezenie: number; mzawka: boolean };
   wiatr: { kmh: number; porywy: number; /** skąd wieje [°] (meteorologicznie) */ zKierunku: number; /** dokąd wieje, układ sceny (x, z), znormalizowany */ kier: [number, number] };
   mgla: { gestosc: number; /** mgła radiacyjna w dolinie/kotlinie (przy ziemi) */ dolina: boolean; /** zasięg widzenia [m] */ widocznosc: number };
-  murawa: { kod: string; mokro: number; kaluze: boolean; szron: number; sniegPole: boolean; sniegWokol: boolean; sztuczna: boolean; odsniezona: boolean; pokrywaCm: number };
+  murawa: { kod: string; mokro: number; kaluze: boolean; szron: number; sniegPole: boolean; sniegWokol: boolean; sztuczna: boolean; /** nawierzchnia nadpisana (studio) — render ma ją wymusić */ nadpisana: boolean; odsniezona: boolean; pokrywaCm: number };
   jupitery: { obiektMa: boolean; wlaczone: boolean; /** moc wg szczebla 0..1 */ moc: number };
   ekspozycja: number;
   profil: ProfilJakosci;
@@ -172,7 +172,7 @@ export function planPogodySwiatla(w: WejsciePlanu): PlanPogodySwiatla {
   return {
     dna, data: w.data, godz, lat: lok.lat, lon: lok.lon, miasto, slonce, pora, wysSt, pogoda, temp, zachm, opad,
     wiatr: { kmh, porywy, zKierunku, kier }, mgla: { gestosc, dolina, widocznosc },
-    murawa: { kod: sb?.kod ?? "dobra", mokro: ogr(mokro), kaluze, szron, sniegPole: sniegNaPlycie, sniegWokol, sztuczna, odsniezona, pokrywaCm },
+    murawa: { kod: sb?.kod ?? "dobra", mokro: ogr(mokro), kaluze, szron, sniegPole: sniegNaPlycie, sniegWokol, sztuczna, nadpisana: !!w.nadpisz?.murawa, odsniezona, pokrywaCm },
     jupitery: { obiektMa, wlaczone, moc }, ekspozycja, profil, chmuryZiarno: losDnia(dna, 12), opis,
   };
 }

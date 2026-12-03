@@ -113,6 +113,10 @@ export function harmonogramWgDat(s: StanGry, centralny: boolean, start: number, 
   const kal = kalendarzSzczebla(liga.nazwa, poziom);
   const daty = centralny ? oknaSts(s.sezon).slice(start, start + ile).map(([a]) => new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1))
     : datyRundZpn(zpnSciezki(s.sciezka).kod, s.sezon, ileI, ile - ileI);
-  return kolejkiDlaDat(daty, kolejek, (i) => dateKolejki(s.sezon, kolejek, i, kal));
+  const h = kolejkiDlaDat(daty, kolejek, (i) => dateKolejki(s.sezon, kolejek, i, kal));
+  // tydzień z meczem europejskim klubu gracza (LM/LE/LK wt–czw) — runda pucharu o tydzień obok, jeśli wolny
+  const eu = new Set(s.europa?.faza === "w_toku" ? s.europa.harmonogram : []);
+  for (let i = 0; i < h.length; i++) if (eu.has(h[i])) for (const k of [h[i] + 1, h[i] - 1]) if (k >= 0 && k < kolejek && !eu.has(k) && k > (h[i - 1] ?? -1) && k < (h[i + 1] ?? kolejek)) { h[i] = k; break; }
+  return h;
 }
 export { srodaTygodnia };

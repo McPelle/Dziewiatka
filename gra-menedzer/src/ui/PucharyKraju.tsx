@@ -1,0 +1,245 @@
+// Puchary kraju (generatorPucharow): drabinki wszystkich rozgrywek pucharowych sezonu — podokręgi → 16 × PP ZPN →
+// STS Puchar Polski → Superpuchar (+ Superpuchar Dolnego Śląska), terminy, wyniki, droga klubu gracza, regulaminy ze źródłami,
+// nagrody i archiwum zdobywców. Ładowany WYŁĄCZNIE leniwie (import() z PucharEkran) — razem z silnikiem kraju i encyklopedią.
+import { useMemo, useState } from "react";
+import { Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import type { StanGry } from "../engine/types";
+import { sezonPucharow } from "../engine/generatorPucharow/kraj";
+import { tekstWyniku } from "../engine/generatorPucharow/model";
+import { finalyPP, historiaSuperpucharu, zdobywcyZpn, liczbaTrofeowPP, zrodlaArchiwum, type WpisArchiwum } from "../engine/generatorPucharow/archiwum";
+import type { MeczPuch, Rozgrywki, RundaPuch, SezonPucharow } from "../engine/generatorPucharow/typy";
+import { zpnSciezki } from "../engine/zpn";
+import { LogoLigi } from "./LogoLigi";
+import { zl } from "./format";
+import { K, st } from "./styl";
+import { M } from "./motyw";
+
+type Zakladka = "droga" | "sts" | "zpn" | "super" | "terminy" | "archiwum";
+const ZAKLADKI: [Zakladka, string][] = [["droga", "Nasza droga"], ["sts", "STS Puchar Polski"], ["zpn", "PP ZPN (16)"], ["super", "Superpuchary"], ["terminy", "Terminarz"], ["archiwum", "Archiwum"]];
+const dataPl = (t: string) => (t ? t.split("-").reverse().join(".") : "termin wg kolejki");
+const otworz = (u: string) => { Linking.openURL(u).catch(() => {}); };
+
+function Mecz({ m, moj }: { m: MeczPuch; moj: string }) {
+  const nasz = m.dom.nazwa === moj || m.gosc.nazwa === moj;
+  const w = m.wynikTekst ? m.wynikTekst : tekstWyniku(m);
+  const zwD = m.zwyciezca === m.dom.klucz;
+  if (m.wynikTekst && m.wynikTekst.includes(m.dom.nazwa)) return <Text style={[st.maly, { color: nasz ? M.akcent : K.tekst, paddingVertical: 2 }]}>{m.wynikTekst}</Text>;
+  return (
+    <View style={{ paddingVertical: 2 }}>
+      <Text numberOfLines={2} style={[st.maly, { color: nasz ? M.akcent : K.tekst, fontWeight: nasz ? "700" : "400" }]}>
+        <Text style={{ fontWeight: zwD ? "800" : "400" }}>{m.dom.nazwa}</Text>
+        <Text style={{ color: K.szary }}> ({m.dom.klasa}) </Text>
+        {` ${w} `}
+        <Text style={{ fontWeight: !zwD ? "800" : "400" }}>{m.gosc.nazwa}</Text>
+        <Text style={{ color: K.szary }}> ({m.gosc.klasa})</Text>
+      </Text>
+      {(m.widzowie > 0 || m.transmisja || m.obiekt) && (
+        <Text style={[st.maly, { color: K.szary, fontSize: 11 }]}>{[m.widzowie > 0 ? `👥 ${m.widzowie.toLocaleString("pl-PL")}` : "", m.transmisja ? `📺 ${m.transmisja}` : "", m.obiekt ? `🏟 ${m.obiekt}` : "", m.neutralny ? "teren neutralny" : ""].filter(Boolean).join(" · ")}</Text>
+      )}
+    </View>
+  );
+}
+
+function Runda({ r, moj, otwarta, przelacz }: { r: RundaPuch; moj: string; otwarta: boolean; przelacz: () => void }) {
+  const nasz = r.mecze.find((m) => m.dom.nazwa === moj || m.gosc.nazwa === moj);
+  return (
+    <View style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 6 }}>
+      <Pressable onPress={przelacz} accessibilityRole="button">
+        <Text style={[st.tekst, { fontWeight: "800", fontSize: 14 }]}>{otwarta ? "▾" : "▸"} {r.nazwa}</Text>
+        <Text style={st.maly}>
+          📅 {r.daty?.length ? `${dataPl(r.daty[0])}–${dataPl(r.daty[r.daty.length - 1])}` : dataPl(r.data)} · {r.mecze.length} {r.mecze.length === 1 ? "mecz" : "mecze/meczów"}
+          {r.wchodza.length ? ` · dołącza ${r.wchodza.length}` : ""}{r.wolnyLos.length ? ` · wolny los ${r.wolnyLos.length}` : ""} · {r.dogrywka ? "remis: dogrywka + karne" : "remis: od razu karne"}
+          {nasz ? ` · nasz mecz: ${nasz.dom.nazwa} – ${nasz.gosc.nazwa}` : ""}
+        </Text>
+      </Pressable>
+      {otwarta && r.mecze.map((m) => <Mecz key={m.id} m={m} moj={moj} />)}
+    </View>
+  );
+}
+
+function Zasady({ roz }: { roz: Rozgrywki }) {
+  const [pokaz, setPokaz] = useState(false);
+  return (
+    <View style={{ marginTop: 8, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 6 }}>
+      <Pressable onPress={() => setPokaz(!pokaz)}><Text style={[st.maly, { fontWeight: "800" }]}>{pokaz ? "▾" : "▸"} 📜 Regulamin, nagrody i źródła</Text></Pressable>
+      {pokaz && (
+        <View>
+          {roz.zasady.map((z, i) => <Text key={i} style={st.maly}>• {z}</Text>)}
+          {roz.nagrody.length > 0 && <Text style={[st.maly, { fontWeight: "800", marginTop: 4 }]}>🏅 Nagrody</Text>}
+          {roz.nagrody.map((n, i) => <Text key={"n" + i} style={st.maly}>• {n.za}: {n.kwota ? zl(n.kwota) : ""}{n.kwota && n.rzecz ? " + " : ""}{n.rzecz ?? ""}</Text>)}
+          {roz.zrodla.length > 0 && <Text style={[st.maly, { fontWeight: "800", marginTop: 4 }]}>🔗 Źródła</Text>}
+          {roz.zrodla.map((z, i) => (
+            <Pressable key={"z" + i} onPress={() => otworz(z.url)}>
+              <Text style={[st.maly, { color: K.niebieski }]} numberOfLines={2}>{z.opis} — {z.url}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Drabinka({ roz, moj, s }: { roz: Rozgrywki; moj: string; s: StanGry }) {
+  const [otw, setOtw] = useState<string | null>(null);
+  const [okreg, setOkreg] = useState<string | null>(null);
+  const podokr = roz.rundy.filter((r) => r.etap === "podokreg");
+  const okregi = [...new Set(podokr.map((r) => r.okreg ?? "—"))];
+  const mojOkreg = podokr.find((r) => r.mecze.some((m) => m.dom.nazwa === moj || m.gosc.nazwa === moj))?.okreg ?? (s.puchar as { okreg?: string } | undefined)?.okreg;
+  const wybrany = okreg ?? (mojOkreg && okregi.includes(mojOkreg) ? mojOkreg : okregi[0]);
+  const rundy = [...podokr.filter((r) => (r.okreg ?? "—") === wybrany), ...roz.rundy.filter((r) => r.etap !== "podokreg")];
+  return (
+    <View style={st.karta}>
+      <View style={[st.wiersz, { gap: 12, alignItems: "center" }]}>
+        <LogoLigi nazwa={roz.logo ?? roz.nazwa} rozmiar={48} />
+        <View style={{ flex: 1 }}>
+          <Text style={st.naglowek}>{roz.nazwa}</Text>
+          <Text style={st.maly}>{roz.organizator} · {roz.uczestnikow} drużyn</Text>
+          {roz.zwyciezca && <Text style={[st.tekst, { fontWeight: "800" }]}>🏆 {roz.zwyciezca.nazwa}{roz.finalista ? <Text style={st.maly}>  (finalista: {roz.finalista.nazwa})</Text> : null}</Text>}
+        </View>
+      </View>
+      {okregi.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
+          <View style={[st.wiersz, { gap: 6 }]}>
+            {okregi.map((o) => (
+              <Pressable key={o} onPress={() => setOkreg(o)} style={[st.przyciskMaly, { borderColor: o === wybrany ? M.akcent : K.linia }]}>
+                <Text style={[st.przyciskMalyTekst, { color: o === wybrany ? M.akcent : K.szary }]}>{o}{o === mojOkreg ? " ★" : ""}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </ScrollView>
+      )}
+      {roz.podokregi && roz.podokregi.length > 1 && (
+        <Text style={[st.maly, { marginTop: 4 }]}>Etap I ({roz.podokregi.length} {roz.podokregi.length < 5 ? "podokręgi/strefy" : "podokręgów/stref"}): {roz.podokregi.filter((p) => p.zwyciezca).map((p) => `${p.okreg} — ${p.zwyciezca}`).join(" · ")}</Text>
+      )}
+      {rundy.map((r, i) => <Runda key={r.nazwa + (r.okreg ?? "") + i} r={r} moj={moj} otwarta={otw === `${i}`} przelacz={() => setOtw(otw === `${i}` ? null : `${i}`)} />)}
+      {!rundy.length && <Text style={st.maly}>Drabinka pojawi się po losowaniu.</Text>}
+      <Zasady roz={roz} />
+    </View>
+  );
+}
+
+function NaszaDroga({ sp, s, moj }: { sp: SezonPucharow; s: StanGry; moj: string }) {
+  const wszystkie = [...sp.wojewodzkie, sp.sts, sp.superpuchar, ...sp.superpucharyRegionalne];
+  const mecze = wszystkie.flatMap((roz) => roz.rundy.flatMap((r) => r.mecze.filter((m) => m.dom.nazwa === moj || m.gosc.nazwa === moj).map((m) => ({ roz, r, m }))));
+  const stat = (s.puchar as { statystyki?: Record<string, { m: number; g: number; z: number; c: number }> } | undefined)?.statystyki ?? {};
+  const top = Object.entries(stat).filter(([id]) => s.zawodnicy[id]).sort((a, b) => b[1].g - a[1].g || b[1].m - a[1].m).slice(0, 8);
+  return (
+    <View>
+      <View style={st.karta}>
+        <Text style={st.naglowek}>🛣 Droga {moj} w pucharach {sp.sezon}/{String((sp.sezon + 1) % 100).padStart(2, "0")}</Text>
+        {!mecze.length && <Text style={st.maly}>W tym sezonie klub nie rozegrał jeszcze meczu pucharowego.</Text>}
+        {mecze.map(({ roz, r, m }) => (
+          <View key={m.id} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 4 }}>
+            <Text style={[st.maly, { fontWeight: "800" }]}>{roz.nazwa} — {r.nazwa} · {dataPl(r.data)}</Text>
+            <Mecz m={m} moj={moj} />
+          </View>
+        ))}
+      </View>
+      {top.length > 0 && (
+        <View style={st.karta}>
+          <Text style={st.naglowek}>📊 Statystyki pucharowe zawodników</Text>
+          {top.map(([id, x]) => <Text key={id} style={st.maly}>{s.zawodnicy[id].imie} {s.zawodnicy[id].nazwisko} — {x.m} meczów, {x.g} goli, 🟨 {x.z}{x.c ? `, 🟥 ${x.c}` : ""}</Text>)}
+          <Text style={[st.maly, { color: K.szary, marginTop: 4 }]}>Kary w pucharze liczone osobno: 2. żółta kartka — 1 mecz pauzy, 4. — 2 mecze; żółte zerowane po ćwierćfinale; czerwone przechodzą z etapu ZPN do STS PP (regulamin PZPN 2026/27).</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Terminy({ sp }: { sp: SezonPucharow }) {
+  const wpisy: { data: string; tekst: string }[] = [];
+  for (const r of sp.sts.rundy) wpisy.push({ data: r.daty?.[0] ?? r.data, tekst: `STS Puchar Polski — ${r.nazwa}${r.daty?.length ? ` (${dataPl(r.daty[0])}–${dataPl(r.daty[r.daty.length - 1])})` : ""}` });
+  for (const roz of [sp.superpuchar, ...sp.superpucharyRegionalne]) for (const r of roz.rundy) wpisy.push({ data: r.data, tekst: `${roz.nazwa} — ${r.nazwa}` });
+  const fin = new Map<string, string[]>();
+  for (const w of sp.wojewodzkie) { const o = w.rundy[w.rundy.length - 1]; if (o?.data) fin.set(o.data, [...(fin.get(o.data) ?? []), w.kod]); }
+  for (const [d, k] of fin) wpisy.push({ data: d, tekst: `Finały PP ZPN: ${k.join(", ")}` });
+  wpisy.sort((a, b) => a.data.localeCompare(b.data));
+  return (
+    <View style={st.karta}>
+      <Text style={st.naglowek}>📅 Terminarz pucharowy sezonu</Text>
+      <Text style={[st.maly, { marginBottom: 4 }]}>STS PP — terminarz PZPN (okna wt–czw, bez okien FIFA i tygodni pucharów UEFA); PP ZPN — środy (etap I jesienią, etap II wiosną).</Text>
+      {wpisy.filter((w) => w.data).map((w, i) => <Text key={i} style={st.maly}><Text style={{ fontWeight: "800" }}>{dataPl(w.data)}</Text> — {w.tekst}</Text>)}
+    </View>
+  );
+}
+
+function ListaArchiwum({ tytul, lista, max = 40 }: { tytul: string; lista: WpisArchiwum[]; max?: number }) {
+  const [wiecej, setWiecej] = useState(false);
+  return (
+    <View style={st.karta}>
+      <Text style={st.naglowek}>{tytul}</Text>
+      {lista.slice(0, wiecej ? lista.length : max).map((w, i) => (
+        <Text key={i} style={[st.maly, { color: w.zGry ? M.akcent : K.tekst }]}>{w.sezon}: <Text style={{ fontWeight: "800" }}>{w.zwyciezca}</Text>{w.finalista ? ` — ${w.finalista}` : ""}{w.wynik ? ` ${w.wynik}` : ""}{w.zGry ? " (w grze)" : ""}</Text>
+      ))}
+      {lista.length > max && <Pressable onPress={() => setWiecej(!wiecej)}><Text style={[st.maly, { color: K.niebieski }]}>{wiecej ? "Zwiń" : `Pokaż wszystkie (${lista.length})`}</Text></Pressable>}
+    </View>
+  );
+}
+
+export function PucharyKraju({ s, widoczny, onClose }: { s: StanGry; widoczny: boolean; onClose: () => void }) {
+  const [tab, setTab] = useState<Zakladka>("droga");
+  const mojKod = zpnSciezki(s.sciezka).kod;
+  const [kod, setKod] = useState<string>(mojKod);
+  const sp = useMemo(() => (widoczny ? sezonPucharow(s) : null), [widoczny, s, s.licznikDni, s.sezon]);
+  const moj = s.kluby[s.mojKlub]?.nazwa ?? "";
+  if (!widoczny) return null;
+  return (
+    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={st.zaslona}>
+        <View style={[st.arkusz, { maxHeight: "94%" }]}>
+          <ScrollView contentContainerStyle={{ padding: 12 }} stickyHeaderIndices={[1]}>
+            <View style={[st.wiersz, { gap: 10, alignItems: "center" }]}>
+              <LogoLigi nazwa="Puchar Polski" rozmiar={44} />
+              <View style={{ flex: 1 }}>
+                <Text style={st.tytul}>Puchary w Polsce</Text>
+                <Text style={st.maly}>Podokręgi → 16 × Puchar Polski ZPN → STS Puchar Polski → Superpuchar. Wyniki innych drużyn — symulacja z ziarna kariery; mecze Twojego klubu — z gry.</Text>
+              </View>
+            </View>
+            <View style={{ backgroundColor: K.tlo, paddingVertical: 6 }}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <View style={[st.wiersz, { gap: 6 }]}>
+                  {ZAKLADKI.map(([k, t]) => (
+                    <Pressable key={k} onPress={() => setTab(k)} style={[st.przyciskMaly, { borderColor: tab === k ? M.akcent : K.linia }]}>
+                      <Text style={[st.przyciskMalyTekst, { color: tab === k ? M.akcent : K.szary }]}>{t}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </ScrollView>
+            </View>
+            {!sp && <Text style={st.maly}>Liczę drabinki…</Text>}
+            {sp && tab === "droga" && <NaszaDroga sp={sp} s={s} moj={moj} />}
+            {sp && tab === "sts" && <Drabinka roz={sp.sts} moj={moj} s={s} />}
+            {sp && tab === "zpn" && (
+              <View>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 6 }}>
+                  <View style={[st.wiersz, { gap: 6 }]}>
+                    {sp.wojewodzkie.map((w) => (
+                      <Pressable key={w.kod} onPress={() => setKod(w.kod)} style={[st.przyciskMaly, { borderColor: w.kod === kod ? M.akcent : K.linia }]}>
+                        <Text style={[st.przyciskMalyTekst, { color: w.kod === kod ? M.akcent : K.szary }]}>{w.kod}{w.kod === mojKod ? " ★" : ""}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </ScrollView>
+                {sp.wojewodzkie.filter((w) => w.kod === kod).map((w) => <Drabinka key={w.kod} roz={w} moj={moj} s={s} />)}
+              </View>
+            )}
+            {sp && tab === "super" && [sp.superpuchar, ...sp.superpucharyRegionalne].map((r) => <Drabinka key={r.kod} roz={r} moj={moj} s={s} />)}
+            {sp && tab === "terminy" && <Terminy sp={sp} />}
+            {tab === "archiwum" && (
+              <View>
+                <ListaArchiwum tytul="🏆 Finały Pucharu Polski" lista={finalyPP(s)} />
+                <View style={st.karta}><Text style={st.naglowek}>Najwięcej Pucharów Polski</Text>{liczbaTrofeowPP(s).slice(0, 8).map((x) => <Text key={x.klub} style={st.maly}>{x.klub} — {x.ile}</Text>)}</View>
+                <ListaArchiwum tytul="🏆 Superpuchar Polski" lista={historiaSuperpucharu(s)} max={15} />
+                <ListaArchiwum tytul={`🏆 Puchar Polski ZPN — ${kod}`} lista={zdobywcyZpn(s, kod)} />
+                <View style={st.karta}>{zrodlaArchiwum().map((u) => <Pressable key={u} onPress={() => otworz(u)}><Text style={[st.maly, { color: K.niebieski }]} numberOfLines={1}>{u}</Text></Pressable>)}</View>
+              </View>
+            )}
+            <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 10 }]} onPress={onClose}>
+              <Text style={st.przyciskTekst}>Zamknij</Text>
+            </Pressable>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}

@@ -33,7 +33,7 @@ export interface Rozgrywki {
 export type KluczZasobu = "ekstraklasaZnak" | "l1" | "l2" | "l3" | "pucharpolski" | "superpuchar" | "lm" | "le" | "lk";
 
 export type Emblemat =
-  | { typ: "liga"; nazwaLigi: string; poziom: number }          // emblemat ligi/ZPN/podokręgu (ten sam dobór co LogoLigi)
+  | { typ: "liga"; nazwaLigi: string; poziom: number; zpn?: boolean } // emblemat ligi/podokręgu (dobór jak LogoLigi); zpn — znak związku województwa
   | { typ: "zasob"; klucz: KluczZasobu }
   | { typ: "sponsor"; nazwa: string }                            // wymyślona marka (logoSponsora) — np. sponsor tytularny epoki
   | { typ: "tekst"; tekst: string; tlo: string; kolor: string }; // naszywka tekstowa (np. RESPECT, rocznica, 11 listopada)

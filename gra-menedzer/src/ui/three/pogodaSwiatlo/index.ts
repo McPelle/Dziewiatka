@@ -76,7 +76,7 @@ export function studioPogodySwiatla(o: {
     const mm = (x as THREE.Mesh).material as THREE.Material | undefined;
     if (!mm || Array.isArray(mm) || !mm.userData?.murawa) return;
     const pole = (mm.userData.murawa as Record<string, THREE.IUniform>).uLinie.value > 0.5;
-    ustawMurawe(mm, { mokro: p.murawa.mokro, kaluze: p.murawa.kaluze, szron: p.murawa.szron, snieg: pole ? p.murawa.sniegPole : p.murawa.sniegWokol, ...(p.murawa.sztuczna && pole ? { sztuczna: true } : {}) });
+    ustawMurawe(mm, { mokro: p.murawa.mokro, kaluze: p.murawa.kaluze, szron: p.murawa.szron, snieg: pole ? p.murawa.sniegPole : p.murawa.sniegWokol, ...(p.murawa.nadpisana && pole ? { sztuczna: p.murawa.sztuczna } : {}) });
   });
   if (p.murawa.odsniezona && p.profil.zaspy > 0) scena.add(zaspy(p, p.profil.zaspy));
 

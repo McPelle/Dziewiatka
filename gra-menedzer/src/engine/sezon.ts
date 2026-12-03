@@ -26,6 +26,7 @@ import { sprawdzWyzwanieKolejka, sprawdzWyzwanieSezon } from "./wyzwania";
 import { dotacjaGminy, kosztBusa, poMeczu, wyjazdBusem } from "./zywySwiat";
 import { mediaRegionu, realiaNizszychLig, transmisjaRegionalna, tydzienRegionu } from "./region";
 import { czasNaKadre, przerwaNaKadre } from "./reprezentacje";
+import { naKadrzePrzedSkladem, reprezentacjeAktywne, reprezentacjeDo, reprezentacjeNowySezon } from "./generatorReprezentacji";
 import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
@@ -473,6 +474,7 @@ export function przygotujKolejke(s: StanGry) {
   }
   sezonoweNieobecnosci(s, ileKolejek(s)); nieobecnosciListy2(s, ileKolejek(s)); for (const w of nieobecnosciListy2o(s, ileKolejek(s))) wiadomosc(s, w); przedKolejkaListy2(s); przedKolejkaListy2b(s); // żniwa, matura, wesela, praca sezonowa
   pzpnPrzedSkladem(s); // Extranet: badania lekarskie, ITC, potwierdzenia — niedostępni
+  naKadrzePrzedSkladem(s, dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s))); // Twoi zawodnicy na zgrupowaniu kadry — niedostępni
   const zle = s.taktyka.sklad.filter((id) => !s.kluby[s.mojKlub].zawodnicy.includes(id) || !dostepny(s, s.zawodnicy[id]));
   if (s.taktyka.auto) {
     const przed = [...s.taktyka.sklad];
@@ -1241,7 +1243,8 @@ export function zagrajKolejke(s: StanGry) {
   { // przerwy FIFA (wrzesień, październik, listopad, marzec) — kadra Polski, U-21 i obcokrajowcy z Twojego klubu
     const lg = s.ligi[s.kluby[s.mojKlub].poziom - 1];
     const dk = dateKolejki(s.sezon, ileKolejek(s), r, kalendarzSzczebla(lg?.nazwa ?? "", lg?.poziom ?? 1));
-    if (czasNaKadre(s, dk)) przerwaNaKadre(s, dk);
+    if (reprezentacjeAktywne()) reprezentacjeDo(s, dk); // generatorReprezentacji: kadry PZPN dzień po dniu (powołania, mecze, tabele)
+    else if (czasNaKadre(s, dk)) przerwaNaKadre(s, dk);
   }
   { const half = Math.ceil(ileKolejek(s) / 2); if (r === 1 || r === half) rynekAI(s); else if (oknoOtwarte(s)) rynekAI(s, 0.35); } // żywy rynek AI przez całe okno (lato/zima)
   if (r > 0 && r % 4 === 3) zawodnikMiesiaca(s); // co ~miesiąc (wyróżnienie klubowe)
@@ -2915,7 +2918,8 @@ function nowySezonWlasciwy(s: StanGry) {
   { const mk = s.kluby[s.mojKlub]; const q = s.karnety ?? 0;
     if (mk && q > 0) { const przychod = Math.round(q * mk.pojemnosc * BILET[mk.poziom - 1] * (s.cenaBiletu ?? 1) * 7);
       mk.kasa += przychod; wiadomosc(s, `🎟 Sprzedaż karnetów (${Math.round(q * 100)}% pojemności): wpływ ${zl(przychod)} na start sezonu.`); } }
-  turniejReprezentacji(s); // lata parzyste: turniej (EURO/MŚ); nieparzyste: eliminacje
+  if (reprezentacjeAktywne()) reprezentacjeNowySezon(s); // generatorReprezentacji: czerwcowe turnieje + plan kadr na nowy sezon
+  else turniejReprezentacji(s); // (stara ścieżka) lata parzyste: turniej (EURO/MŚ); nieparzyste: eliminacje
   s.kolejka = 0;
   s.koniecSezonu = false;
   s.oferty = [];

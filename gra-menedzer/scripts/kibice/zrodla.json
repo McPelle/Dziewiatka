@@ -2,17 +2,17 @@
  "opis": "Źródła relacji kibicowskich w grze (src/data/relacjeKibicowSiec.ts): para → dowody (URL, data odczytu).",
  "zapis": "2026-12-03",
  "statystyka": {
-  "aktualne": 775,
-  "byle": 186,
-  "zgody": 133,
+  "aktualne": 781,
+  "byle": 199,
+  "zgody": 134,
   "uklady": 42,
-  "kosy": 600,
-  "byle_brak_na_kartach": 141,
-  "derby": 0,
+  "kosy": 605,
+  "byle_brak_na_kartach": 140,
+  "derby": 5,
   "zagraniczne": 32,
   "aliasy_nazw": 75,
   "kart_SO_w_grze": 165,
-  "linkow_wiki": 0
+  "linkow_wiki": 77
  },
  "relacje": {
   "Arka Gdynia | Bałtyk Gdynia": [
@@ -23,6 +23,17 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/baltyk-gdynia/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Arka Gdynia | Broń Radom": [
+   {
+    "zr": "wiki",
+    "strona": "Broń Radom",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Bro%C5%84_Radom",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Arka Gdynia | Chojniczanka Chojnice": [
@@ -261,6 +272,17 @@
     "odczyt": "2026-12-03"
    }
   ],
+  "Arka Gdynia | Polonia Warszawa": [
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   }
+  ],
   "Arka Gdynia | Pomezania Malbork": [
    {
     "zr": "so",
@@ -328,6 +350,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/zaglebie-lubin/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Zagłębie Lubin",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Zag%C5%82%C4%99bie_Lubin_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Arka Gdynia | Zagłębie Sosnowiec": [
@@ -494,6 +525,17 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/orleta-radzyn-podlaski/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Avia Świdnik | Polonia Warszawa": [
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Avia Świdnik | Łada Biłgoraj": [
@@ -880,6 +922,17 @@
     "odczyt": "2026-12-03"
    }
   ],
+  "Broń Radom | Korona Kielce": [
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   }
+  ],
   "Broń Radom | Legia Warszawa": [
    {
     "zr": "so",
@@ -898,6 +951,28 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/pogon-grodzisk-mazowiecki/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Broń Radom | Polonia Bytom": [
+   {
+    "zr": "wiki",
+    "strona": "Broń Radom",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Bro%C5%84_Radom",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   }
+  ],
+  "Broń Radom | Polonia Warszawa": [
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Broń Radom | Powiślanka Lipsko": [
@@ -934,6 +1009,24 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/bron-radom/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Broń Radom",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Bro%C5%84_Radom",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Radomiak Radom",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Radomiak_Radom",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Radomia"
    }
   ],
   "Broń Radom | Victoria Sulejówek": [
@@ -944,6 +1037,28 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/victoria-sulejowek/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Broń Radom | Zawisza Bydgoszcz": [
+   {
+    "zr": "wiki",
+    "strona": "Broń Radom",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Bro%C5%84_Radom",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   }
+  ],
+  "Broń Radom | ŁKS Łódź": [
+   {
+    "zr": "wiki",
+    "strona": "Broń Radom",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Bro%C5%84_Radom",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Broń Radom | Świt Nowy Dwór Mazowiecki": [
@@ -1236,6 +1351,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/kaszubia-koscierzyna/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Kaszubia Kościerzyna",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Kaszubia_Ko%C5%9Bcierzyna",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Ceramika Opoczno | Granat Skarżysko-Kamienna": [
@@ -1312,6 +1436,15 @@
     "odczyt": "2026-12-03",
     "od": 2016,
     "data": "2016-02-27"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Raków Częstochowa",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Rak%C3%B3w_Cz%C4%99stochowa",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Chełmianka Chełm | Górnik Łęczna": [
@@ -1834,6 +1967,15 @@
     "odczyt": "2026-12-03",
     "do": 2017,
     "data": "2017-10-19"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Cracovia | Ruch Chorzów": [
@@ -1926,6 +2068,24 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Wisła Kraków",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wis%C5%82a_Krak%C3%B3w",
+    "odczyt": "2026-12-03",
+    "sekcja": "Największe rywalizacje"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Wisła Kraków",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wis%C5%82a_Krak%C3%B3w",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Krakowa"
    }
   ],
   "Cracovia | Zagłębie Sosnowiec": [
@@ -4152,6 +4312,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/granica-ketrzyn/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Wigry Suwałki",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wigry_Suwa%C5%82ki",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice i rywale"
    }
   ],
   "Granica Kętrzyn | ŁKS Łomża": [
@@ -5104,6 +5273,17 @@
     "data": "2016-09-28"
    }
   ],
+  "Hetman Włoszczowa | Korona Kielce": [
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   }
+  ],
   "Hetman Zamość | Motor Lublin": [
    {
     "zr": "so",
@@ -5194,6 +5374,17 @@
     "odczyt": "2026-12-03"
    }
   ],
+  "Hutnik Kraków | Korona Kielce": [
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   }
+  ],
   "Hutnik Kraków | Polonia Przemyśl": [
    {
     "zr": "so",
@@ -5238,6 +5429,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/hutnik-krakow/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Stomil Olsztyn",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Stomil_Olsztyn_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Hutnik Kraków | Unia Tarnów": [
@@ -5292,6 +5492,17 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/hutnik-krakow/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Hutnik Warszawa | Narew Ostrołęka": [
+   {
+    "zr": "wiki",
+    "strona": "Narew Ostrołęka",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Narew_Ostro%C5%82%C4%99ka",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Igloopol Dębica | JKS 1909 Jarosław": [
@@ -5352,6 +5563,24 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/igloopol-debica/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Igloopol Dębica",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Igloopol_D%C4%99bica",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Dębicy"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Wisłoka Dębica",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wis%C5%82oka_D%C4%99bica",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Dębicy"
    }
   ],
   "JKS 1909 Jarosław | Karpaty Krosno": [
@@ -5564,6 +5793,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/wigry-suwalki/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Wigry Suwałki",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wigry_Suwa%C5%82ki",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice i rywale"
    }
   ],
   "Jagiellonia Białystok | Wisła Kraków": [
@@ -5698,6 +5936,17 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/jeziorak-ilawa/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Jeziorak Iława | Polonia Warszawa": [
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Jeziorak Iława | Zatoka Braniewo": [
@@ -5902,6 +6151,24 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/kszo-ostrowiec-swietokrzyski/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Rywalizacja lokalna"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Świętokrzyskie"
    }
   ],
   "KSZO Ostrowiec Świętokrzyski | Lech Poznań": [
@@ -6244,6 +6511,35 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/korona-kielce/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   }
+  ],
+  "Korona Kielce | Motor Lublin": [
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Korona Kielce | Naprzód Jędrzejów": [
@@ -6264,6 +6560,17 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/pogon-staszow/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Korona Kielce | Polonia Warszawa": [
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Korona Kielce | Powiślanka Lipsko": [
@@ -6292,6 +6599,33 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/radomiak-radom/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Rywalizacja lokalna"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Rywalizacja z Radomiakiem"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Korona Kielce | Sandecja Nowy Sącz": [
@@ -6324,6 +6658,15 @@
     "odczyt": "2026-12-03",
     "do": 2018,
     "data": "2018-12-23"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Korona Kielce | Stal Mielec": [
@@ -6346,6 +6689,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/stal-stalowa-wola/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Korona Kielce | Star Starachowice": [
@@ -6376,6 +6728,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/korona-kielce/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Korona Kielce",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Korona_Kielce",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Korona Kielce | Wisła Sandomierz": [
@@ -6563,6 +6924,24 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/lechia-gdansk/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Lech Poznań",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Lech_Pozna%C5%84",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice i rywalizacje"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Lech Poznań",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Lech_Pozna%C5%84",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Poznania"
    }
   ],
   "Lech Poznań | Legia Warszawa": [
@@ -6599,6 +6978,17 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/pogon-szczecin/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Lech Poznań | Polonia Warszawa": [
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Lech Poznań | Ruch Chorzów": [
@@ -6645,6 +7035,17 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Lech Poznań | Zagłębie Lubin": [
+   {
+    "zr": "wiki",
+    "strona": "Zagłębie Lubin",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Zag%C5%82%C4%99bie_Lubin_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Lech Poznań | Zagłębie Sosnowiec": [
@@ -6808,6 +7209,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/stomil-olsztyn/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Stomil Olsztyn",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Stomil_Olsztyn_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Lechia Gdańsk | Widzew Łódź": [
@@ -7034,6 +7444,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/olimpia-elblag/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Olimpia Elbląg",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Olimpia_Elbl%C4%85g",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Legia Warszawa | Pelikan Łowicz": [
@@ -7066,6 +7485,42 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/legia-warszawa/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Legia Warszawa",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Legia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Rywalizacja lokalna"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Legia Warszawa",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Legia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Warszawy"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Legia Warszawa",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Legia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Warszawy"
    }
   ],
   "Legia Warszawa | Radomiak Radom": [
@@ -7168,6 +7623,33 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Wisła Kraków",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wis%C5%82a_Krak%C3%B3w",
+    "odczyt": "2026-12-03",
+    "sekcja": "Największe rywalizacje"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Wisła Kraków",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wis%C5%82a_Krak%C3%B3w",
+    "odczyt": "2026-12-03",
+    "sekcja": "Największe rywalizacje"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Wisła Kraków",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wis%C5%82a_Krak%C3%B3w",
+    "odczyt": "2026-12-03",
+    "sekcja": "Rywalizacja z [[Legia Warszawa (piłka nożna)|Legią Warszawa]]"
    }
   ],
   "Legia Warszawa | Wisła Płock": [
@@ -7408,6 +7890,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/wigry-suwalki/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Wigry Suwałki",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wigry_Suwa%C5%82ki",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice i rywale"
    }
   ],
   "MKS Mazur Ełk | ŁKS Łomża": [
@@ -7870,6 +8361,24 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/stal-stalowa-wola/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Stal Stalowa Wola",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Stal_Stalowa_Wola_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Stal Stalowa Wola",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Stal_Stalowa_Wola_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Wschodu"
    }
   ],
   "Motor Lublin | Widzew Łódź": [
@@ -8176,6 +8685,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/zaglebie-lubin/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Zagłębie Lubin",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Zag%C5%82%C4%99bie_Lubin_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Odra Opole | Zagłębie Sosnowiec": [
@@ -8368,6 +8886,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/zaglebie-sosnowiec/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Olimpia Elbląg",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Olimpia_Elbl%C4%85g",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Olimpia Elbląg | ŁKS Łomża": [
@@ -9205,6 +9732,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/polonia-bydgoszcz/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Stomil Olsztyn",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Stomil_Olsztyn_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Polonia Bydgoszcz | Widzew Łódź": [
@@ -9319,6 +9855,15 @@
     "odczyt": "2026-12-03",
     "od": 2016,
     "data": "2016-06-30"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Zagłębie Lubin",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Zag%C5%82%C4%99bie_Lubin_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Polonia Bytom | Zagłębie Sosnowiec": [
@@ -9523,6 +10068,37 @@
     "odczyt": "2026-12-03",
     "do": 2023,
     "data": "2023-05-14"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   }
+  ],
+  "Polonia Warszawa | Stal Mielec": [
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   }
+  ],
+  "Polonia Warszawa | Stal Stalowa Wola": [
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Polonia Warszawa | Victoria Sulejówek": [
@@ -9563,6 +10139,17 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/dolcan-zabki/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Polonia Warszawa | ŁKS Łódź": [
+   {
+    "zr": "wiki",
+    "strona": "Polonia Warszawa",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://pl.wikipedia.org/wiki/Polonia_Warszawa_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Polonia Warszawa | Świt Nowy Dwór Mazowiecki": [
@@ -10238,6 +10825,33 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/stal-stalowa-wola/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Siarka Tarnobrzeg",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Siarka_Tarnobrzeg_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Stal Stalowa Wola",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Stal_Stalowa_Wola_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Stal Stalowa Wola",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Stal_Stalowa_Wola_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby z Siarką Tarnobrzeg"
    }
   ],
   "Siarka Tarnobrzeg | Wisła Sandomierz": [
@@ -10336,6 +10950,17 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/warmia-grajewo/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "Sparta Augustów | Wigry Suwałki": [
+   {
+    "zr": "wiki",
+    "strona": "Wigry Suwałki",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wigry_Suwa%C5%82ki",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice i rywale"
    }
   ],
   "Sparta Brodnica | Unia Gniewkowo": [
@@ -10650,6 +11275,15 @@
     "odczyt": "2026-12-03",
     "od": 2016,
     "data": "2016-07-17"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Stomil Olsztyn",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Stomil_Olsztyn_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Stomil Olsztyn | Zawisza Bydgoszcz": [
@@ -10690,6 +11324,15 @@
     "odczyt": "2026-12-03",
     "od": 2017,
     "data": "2017-04-23"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Stomil Olsztyn",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Stomil_Olsztyn_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Szydłowianka Szydłowiec | Świt Nowy Dwór Mazowiecki": [
@@ -11090,6 +11733,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/wigry-suwalki/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Wigry Suwałki",
+    "typ": "kosa",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wigry_Suwa%C5%82ki",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice i rywale"
    }
   ],
   "Wisła Kraków | Wisła Płock": [
@@ -11234,6 +11886,24 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/zawisza-bydgoszcz/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Zagłębie Lubin",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Zag%C5%82%C4%99bie_Lubin_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Zagłębie Lubin",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Zag%C5%82%C4%99bie_Lubin_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Zagłębie Lubin | ŁKS Łódź": [
@@ -11244,6 +11914,15 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/zaglebie-lubin/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "wiki",
+    "strona": "Zagłębie Lubin",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Zag%C5%82%C4%99bie_Lubin_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice"
    }
   ],
   "Zagłębie Lubin | Śląsk Wrocław": [
@@ -12473,22 +13152,6 @@
     "stan": "byla",
     "uwaga": "relacja z dotychczasowych danych gry; obie karty ekip (stan 2026) jej nie wymieniają",
     "url": "https://stadionowioprawcy.net/ekipy/wloclavia-wloclawek/",
-    "odczyt": "2026-12-03"
-   }
-  ],
-  "Lech Poznań | Zagłębie Lubin": [
-   {
-    "zr": "so",
-    "stan": "byla",
-    "uwaga": "relacja z dotychczasowych danych gry; obie karty ekip (stan 2026) jej nie wymieniają",
-    "url": "https://stadionowioprawcy.net/ekipy/lech-poznan/",
-    "odczyt": "2026-12-03"
-   },
-   {
-    "zr": "so",
-    "stan": "byla",
-    "uwaga": "relacja z dotychczasowych danych gry; obie karty ekip (stan 2026) jej nie wymieniają",
-    "url": "https://stadionowioprawcy.net/ekipy/zaglebie-lubin/",
     "odczyt": "2026-12-03"
    }
   ],
@@ -13908,5 +14571,79 @@
    }
   ]
  },
- "derby": {}
+ "derby": {
+  "Broń Radom | Radomiak Radom": [
+   {
+    "strona": "Radomiak Radom",
+    "zr": "wiki",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Radomiak_Radom",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Radomia"
+   }
+  ],
+  "Centrum Pelplin | Wierzyca Pelplin": [
+   {
+    "strona": "Wierzyca Pelplin",
+    "zr": "wiki",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Wierzyca_Pelplin",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Pelplina"
+   }
+  ],
+  "Garbarnia Kraków | Wisła Kraków": [
+   {
+    "strona": "Garbarnia Kraków",
+    "zr": "wiki",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Garbarnia_Krak%C3%B3w",
+    "odczyt": "2026-12-03",
+    "sekcja": "[[Derby Krakowa w piłce nożnej#Małe derby Krakowa|„Małe derby” Krakowa]] (6 września 1964)"
+   }
+  ],
+  "Lech Poznań | Lechia Gdańsk": [
+   {
+    "strona": "Lech Poznań",
+    "zr": "wiki",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Lech_Pozna%C5%84",
+    "odczyt": "2026-12-03",
+    "sekcja": "Kibice i rywalizacje"
+   },
+   {
+    "strona": "Lech Poznań",
+    "zr": "wiki",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Lech_Pozna%C5%84",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Poznania"
+   }
+  ],
+  "Motor Lublin | Stal Stalowa Wola": [
+   {
+    "strona": "Stal Stalowa Wola",
+    "zr": "wiki",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Stal_Stalowa_Wola_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby"
+   },
+   {
+    "strona": "Stal Stalowa Wola",
+    "zr": "wiki",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Stal_Stalowa_Wola_%28pi%C5%82ka_no%C5%BCna%29",
+    "odczyt": "2026-12-03",
+    "sekcja": "Derby Wschodu"
+   }
+  ]
+ }
 }

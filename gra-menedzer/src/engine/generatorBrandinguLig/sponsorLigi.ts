@@ -1,0 +1,69 @@
+// Sponsor tytularny ligi i jego obowiązki na stroju — z ŻYWEGO stanu (nazwa handlowa sezonu: dane 2026/27 albo
+// wymyślony sponsor z generatora epoki). Po awansie/spadku i przy zmianie sponsora tytularnego zmienia się samo.
+import { nazwaLigi } from "../../data/nazwyLigOficjalne";
+import { bezSponsora } from "../generatorEpoki/nazwy";
+import { NAZWY_EPOKI, NAZWY_OFICJALNE } from "../../data/nazwyLigOficjalne";
+import type { Naszywka, Rozgrywki } from "../generatorNaszywek/typy";
+import { zrodlo } from "../generatorNaszywek/zrodla";
+
+export type Branza = "bukmacher" | "bank" | "sport" | "inna";
+
+export interface SponsorTytularny {
+  /** nazwa marki w nazwie rozgrywek (null = rozgrywki bez sponsora tytularnego) */ sponsor: string | null;
+  /** sponsor z danych 2026/27 (prawdziwa marka — rysujemy emblemat ligi z zasobów gry) czy wymyślony przez epokę (logo z logoSponsora) */ prawdziwy: boolean;
+  nazwaHandlowa: string;
+  branza: Branza;
+}
+
+/** Branża marki (wyłączność branżowa): po nazwie i — dla marek z danych — po wiedzy o 2026/27. */
+export function branzaMarki(nazwa: string): Branza {
+  if (/bet|bukmach|\bSTS\b|Fortuna|Superbet|Totolotek|Typ/i.test(nazwa)) return "bukmacher";
+  if (/bank|PKO|kasa|leasing|finans/i.test(nazwa)) return "bank";
+  if (/Decathlon|Macron|Keeza|KEEZA|Unisport|JAKO|MAGIC SPORT|R-GOL|Football World|InterHall|Sport/i.test(nazwa)) return "sport";
+  return "inna";
+}
+
+/** Sponsor tytularny rozgrywek ligowych (po nazwie handlowej sezonu). */
+export function sponsorTytularnyLigi(nazwaWewn: string): SponsorTytularny {
+  const handlowa = nazwaLigi(nazwaWewn);
+  const zEpoki = NAZWY_EPOKI[nazwaWewn] != null; // wymyślony sponsor z generatora epoki (dane 2026/27 wygasły)
+  const baza = bezSponsora(NAZWY_OFICJALNE[nazwaWewn] ?? nazwaWewn); // nazwa rozgrywek bez żadnego sponsora
+  let sponsor: string | null = null;
+  if (baza !== handlowa) {
+    const wb = new Set(baza.split(/[\s,"„”:]+/).filter(Boolean));
+    sponsor = handlowa.split(/[\s,"„”:]+/).filter((w) => w && !wb.has(w)).join(" ").trim() || null;
+  }
+  return { sponsor, prawdziwy: !zEpoki, nazwaHandlowa: handlowa, branza: sponsor ? branzaMarki(sponsor) : "inna" };
+}
+
+/** Sponsor tytularny rozgrywek pucharowych/krajowych (STS PP) — z nazwy rozgrywek meczu. */
+export function sponsorTytularnyRozgrywek(r: Rozgrywki): SponsorTytularny | null {
+  if (r.rodzaj === "liga" || r.rodzaj === "baraz") return r.nazwaLigi ? sponsorTytularnyLigi(r.nazwaLigi) : null;
+  if (r.rodzaj === "pucharPolski") return { sponsor: /STS/.test(r.nazwa) ? "STS" : null, prawdziwy: true, nazwaHandlowa: r.nazwa, branza: "bukmacher" };
+  return null;
+}
+
+/** Elementy ligowe na stroju obowiązkowe przez sponsora tytularnego / partnera rozgrywek (Betclic 1./2./3. Liga — Podręcznik
+ *  marketingowy PZPN 2025/26 art. 3 i 6). Ekstraklasa: Regulamin Strojów Meczowych Ekstraklasy S.A. nie jest publiczny — sama
+ *  naszywka ligi (generatorNaszywek). Ligi ZPN: żaden dostępny regulamin nie nakłada obowiązku noszenia sponsora tytularnego
+ *  (Uchwała IX/140 nie reguluje reklam) — brak elementów. `niepelnoletni` — logotyp sponsora tytularnego nie może być
+ *  eksponowany (2025/26, art. 6 ust. 22). */
+export function naszywkiSponsoraLigi(r: Rozgrywki, o: { niepelnoletni?: boolean } = {}): { naszywki: Naszywka[]; uwagi: string[] } {
+  const uwagi: string[] = [];
+  if (r.rodzaj !== "liga" && r.rodzaj !== "baraz") return { naszywki: [], uwagi };
+  const sp = r.nazwaLigi ? sponsorTytularnyLigi(r.nazwaLigi) : null;
+  if (r.poziom >= 5) { uwagi.push(sp?.sponsor ? `Sponsor tytularny „${sp.sponsor}” — w regulaminach ZPN brak obowiązku noszenia na stroju (nie naszywamy).` : "Rozgrywki bez sponsora tytularnego — miejsce zostaje puste."); return { naszywki: [], uwagi }; }
+  if (r.poziom === 1) { if (sp?.sponsor) uwagi.push(`${sp.nazwaHandlowa}: marka sponsora tytularnego w naszywce ligi na prawym rękawie (Regulamin Strojów Ekstraklasy S.A. niepubliczny).`); return { naszywki: [], uwagi }; }
+  if (!sp?.sponsor) { uwagi.push("Liga PZPN bez sponsora tytularnego w tym sezonie — śliniak pusty."); return { naszywki: [], uwagi }; }
+  const lg = r.poziom === 2 ? "l1" : r.poziom === 3 ? "l2" : "l3";
+  const emb = sp.prawdziwy ? { typ: "zasob" as const, klucz: lg as "l1" | "l2" | "l3" } : { typ: "sponsor" as const, nazwa: sp.sponsor };
+  const z = [zrodlo("pmBetclic2526")];
+  const out: Naszywka[] = [];
+  if (o.niepelnoletni) uwagi.push(`Zawodnik niepełnoletni: bez logotypu sponsora tytularnego (${sp.sponsor}) — Podręcznik 2025/26 art. 6 ust. 22.`);
+  else out.push({ id: `sliniak:${sp.sponsor}`, nazwa: `Śliniak — ${sp.sponsor}`, emblemat: emb, miejsce: "sliniak", maxCm2: 96, styl: { obwodka: "#9d0f1b", promien: 0.5 }, pewnosc: "V", zrodla: z, uwaga: "przód pod kołnierzykiem, centralnie; pola ochronne wokół śliniaczka" });
+  if (r.poziom === 2 && !o.niepelnoletni) { // 1. Liga: sponsor rozgrywek pod logotypem ligi na prawym rękawie i nad nazwiskiem
+    out.push({ id: `rekawPod:${sp.sponsor}`, nazwa: `Sponsor rozgrywek (prawy rękaw) — ${sp.sponsor}`, emblemat: emb, miejsce: "rekawPrawyPod", maxCm2: 64, styl: { obwodka: "#9d0f1b", promien: 0.5 }, pewnosc: "V", zrodla: z });
+    out.push({ id: `plecy:${sp.sponsor}`, nazwa: `Sponsor rozgrywek (nad nazwiskiem) — ${sp.sponsor}`, emblemat: emb, miejsce: "plecyNadNazwiskiem", maxCm2: 80, styl: { obwodka: "#9d0f1b", promien: 0.5 }, pewnosc: "V", zrodla: z });
+  }
+  return { naszywki: out, uwagi };
+}

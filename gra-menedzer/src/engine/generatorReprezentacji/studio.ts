@@ -18,7 +18,8 @@ import { decyzjePZPN, poMeczuSelekcjonera, sezonSelekcjonera } from "./selekcjon
 import type { Kat, MeczR, RozgrywkiR, StanReprezentacji, ZgrupowanieR } from "./typy";
 
 type SR = StanGry & { reprezentacjePZPN?: StanReprezentacji };
-let _aktywne = true;
+// Laboratorium/tester: REPR_WYL=1 wyłącza generator bez zmian w skryptach (porównanie przed/po).
+let _aktywne = !(typeof process !== "undefined" && process.env?.REPR_WYL === "1");
 /** Włącz/wyłącz generator (laboratorium: porównanie przed/po; wyłączony → stara ścieżka engine/reprezentacje.ts). */
 export function ustawReprezentacje(wl: boolean) { _aktywne = wl; }
 export const reprezentacjeAktywne = () => _aktywne;
@@ -82,7 +83,7 @@ export function reprezentacjeNowySezon(s: StanGry) { if (_aktywne) reprezentacje
 export function naKadrzePrzedSkladem(s: StanGry, dataMeczu?: Date) {
   if (!_aktywne || !s.kluby?.[s.mojKlub]) return;
   const d = dataMeczu ?? dataGry(s);
-  reprezentacjeDo(s, new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
+  reprezentacjeDo(s, dataGry(s)); // tylko do „dziś” — bez wyprzedzania kalendarza (wyniki kadr nie mogą pojawić się przed meczem)
   const st = stanReprezentacji(s); const t = isoZNr(nrDnia(d));
   for (const zg of st.zgrupowania) {
     if (!zg.powolani || zg.zakonczone || t < zg.od || t > zg.do) continue;

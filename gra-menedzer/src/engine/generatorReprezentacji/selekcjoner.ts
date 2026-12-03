@@ -3,7 +3,6 @@
 // Gracz-selekcjoner sam powołuje kadrę (UI), dostaje cele PZPN, ocenę (media, zarząd PZPN) i może zostać zwolniony.
 // Selekcjonerzy AI: zmiany po nieudanych eliminacjach (kadra A — jak w rzeczywistości po porażkach) i rotacja w kadrach
 // młodzieżowych (trenerzy odchodzą do klubów). Nowi selekcjonerzy mają imię i nazwisko z generatora osób (DNA z id „sel:<kat>:<data>”).
-import { dorobekTrenera } from "../ofertyPracy";
 import { Los } from "../generatorSwiata/los";
 import { nowaOsoba } from "../generatorSwiata/osoby";
 import { dataGry } from "../extranet";
@@ -12,6 +11,8 @@ import { KADRY, PREZES_PZPN, SZTABY } from "./dane";
 import { losStaly, plusDni } from "./rozgrywki";
 import type { Kat, MeczR, OfertaPZPN, RozgrywkiR, StanReprezentacji } from "./typy";
 
+/** Dorobek trenera (tytuły + awanse) — jak ofertyPracy.dorobekTrenera (bez importu: ofertyPracy → sezon → cykl). */
+const dorobekTrenera = (s: StanGry) => (s.trenerKariera ?? []).reduce((a, w) => a + (w.tytuly ?? 0) + (w.awanse ?? 0), 0);
 const RANGA: Record<string, number> = { C: 0, B: 1, A: 2, PRO: 3 };
 const isoD = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const nazwaSel = (st: StanReprezentacji, kat: Kat) => st.selekcjonerzy?.[kat] ?? SZTABY[kat].selekcjoner;

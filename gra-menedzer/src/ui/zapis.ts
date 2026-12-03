@@ -23,6 +23,7 @@ import { trenerzyGenerowaniNizej } from "../data/trenerzy";
 import type { StanGry } from "../engine/types";
 import { migrujEkonomie } from "../engine/generatorFinansow";
 import { migrujZycieKlubu } from "../engine/generatorZyciaKlubu";
+import { migrujReprezentacje } from "../engine/generatorReprezentacji";
 import { migrujNazwyKlubow } from "../data/zmianyNazwKlubow";
 import { zapewnijPrzynaleznosc } from "../engine/generatorPrzynaleznosci";
 
@@ -224,6 +225,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("stadion miejscownik", () => { for (const k of Object.values(s.kluby ?? {})) if (k?.stadion === `Stadion Miejski w ${k.miasto}`) k.stadion = nazwaStadionuMiejskiego(k.miasto) ?? "Stadion Miejski"; }); // scripts/spojnosc: „w Strzyżów” → „w Strzyżowie”
   krok("epoka", () => { zapewnijEpoke(s); }); // generator epoki: sponsorzy lig (nazwy handlowe), barwy klubów założonych w trakcie gry (stare zapisy — pusty stan)
   krok("zycie klubu", () => { migrujZycieKlubu(s); }); // studio życia klubu: stan ludzi, decyzji i pamięci klubu gracza (stare zapisy — pusty stan)
+  krok("reprezentacje", () => { migrujReprezentacje(s); }); // generatorReprezentacji: kadry PZPN, rozgrywki i ranking (stare zapisy — stan od 1 lipca sezonu, dni do dziś po cichu)
   return s;
 }
 

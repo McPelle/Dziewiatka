@@ -14,6 +14,7 @@ import { odm } from "../engine/losuj";
 import { dzisiaj } from "../engine/dzien";
 import { dataOkresu } from "../engine/okres";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
+import { opisPrzynaleznosci } from "../engine/generatorPrzynaleznosci";
 import STADIONY_JSON from "../../assets/stadiony.json";
 import { liczba, zl } from "./format";
 import { POZYCJE } from "../engine/mecz";
@@ -113,6 +114,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
               <View style={{ marginTop: 14 }}>
                 {real?.pelna && <Info etyk="Pełna nazwa" wart={real.pelna} />}
                 <Info etyk="Miasto" wart={klub.miasto} />
+                {(() => { let t = ""; try { t = klub.pozaLiga ? "" : opisPrzynaleznosci(klub); } catch { /* brak danych przynależności */ } return t ? <Info etyk="Przynależność" wart={t} /> : null; })()}
                 <Info etyk="Stadion" wart={real?.stadion ?? klub.stadion} />
                 <Info etyk="Pojemność" wart={`${liczba(real?.pojemnosc ?? klub.pojemnosc)} miejsc`} />
                 {klub.murawa ? <Info etyk="Murawa" wart={klub.murawa === "podgrzewana" ? "naturalna (podgrzewana)" : klub.murawa === "sztuczna" ? "sztuczna" : "naturalna"} /> : null}

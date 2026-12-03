@@ -59,6 +59,7 @@ SPRZECZNOŚĆ kart SO: Goplania Inowrocław – Unia Gniewkowo: ['kosa', 'zgoda'
 NIEPOTWIERDZONE (wiadomość 2024-10-15: uklad, obie karty SO 2026 bez tej relacji): KKS 1925 Kalisz – Ruch Chorzów
 SPRZECZNOŚĆ kart SO: Kujawiak Kowal – Unia Gniewkowo: ['kosa', 'zgoda'] — pominięte
 SPRZECZNOŚĆ kart SO: Legia Chełmża – Unia Gniewkowo: ['kosa', 'zgoda'] — pominięte
+NIEPOTWIERDZONE (Wikipedia: ['zgoda'], obie karty SO 2026 bez tej relacji): Legia Warszawa – Narew Ostrołęka
 NAZWA SPOZA GRY w dotychczasowych danych: Apator Toruń (powiązania: Elana Toruń)
 NAZWA SPOZA GRY w dotychczasowych danych: Astoria Bydgoszcz (powiązania: Noteć Inowrocław)
 NAZWA SPOZA GRY w dotychczasowych danych: Cukrownik Chełmica (powiązania: Wzgórze Raciążek)

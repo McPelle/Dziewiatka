@@ -103,13 +103,26 @@ TYP_SLOWA = [
     ("kosa", r"\bkos[aęyi]\b|kosę|wrog|antagon|konflikt|nienawi|niechę|rywal|nie przepada|na pieńku|zwaśnion"),
     ("derby", r"derb"),
 ]
-BYLA = re.compile(r"zerwa|była\b|były\b|była zgod|dawn|wcześniej|niegdyś|w przeszłości|rozpad|zakończ|przestał|wygasł|historyczn", re.I)
+BYLA = re.compile(r"zerwa|była\b|były\b|była zgod|dawn|wcześniej|niegdyś|w przeszłości|rozpad|zakończ|przestał|wygasł|historyczn|w tym czasie|w tamtym okresie|utrzymywali", re.I)
+NIE_RELACJA = re.compile(r"drugiego wyboru|z herbami|herb\w* zaprzyjaźn", re.I)  # zdania, które nie opisują relacji kibiców
 
 
 def zdania(tekst):
     t = re.sub(r"<ref[^>]*/>|<ref[^>]*>.*?</ref>", "", tekst, flags=re.S)
     t = re.sub(r"\{\{[^{}]*\}\}", "", t)
-    t = re.sub(r"\[\[(?:Plik|File|Grafika|Image|Kategoria):[^\]]*\]\]", "", t)
+    while True:  # [[Plik:…|podpis z [[linkami]]]] — usuwane z zagnieżdżeniami (podpisy obrazków to nie relacje)
+        m = re.search(r"\[\[(?:Plik|File|Grafika|Image|Kategoria):", t)
+        if not m:
+            break
+        i, gl = m.start(), 0
+        while i < len(t):
+            if t.startswith("[[", i): gl += 1; i += 2; continue
+            if t.startswith("]]", i):
+                gl -= 1; i += 2
+                if gl == 0: break
+                continue
+            i += 1
+        t = t[:m.start()] + t[i:]
     for z in re.split(r"(?<=[.!?;])\s+(?=[A-ZŁŚŻŹĆŃÓĘĄ\[])|\n+", t):
         if z.strip():
             yield z
@@ -122,21 +135,24 @@ def wiki_relacje(zd, rozwiaz):
     if not linki:
         return out
     kluczowe = sorted((m.start(), typ) for typ, wz in TYP_SLOWA for m in re.finditer(wz, zd, re.I))
-    if not kluczowe:
+    if not kluczowe or NIE_RELACJA.search(zd):
         return out
     # podział na człony: „…zgodę z A i B, a kosę z C” — typ = ostatnie słowo kluczowe przed linkiem (albo pierwsze po nim)
     for poz, tyt in linki:
         przed = [t for p, t in kluczowe if p < poz]
-        typ = przed[-1] if przed else kluczowe[0][1]
+        po = [(p, t) for p, t in kluczowe if p > poz and p - poz < 80]
+        if not przed and not po:
+            continue  # słowo kluczowe daleko za linkiem — inny człon zdania
+        typ = przed[-1] if przed else po[0][1]
         y = rozwiaz(tyt)
         if not y:
             continue
         # słowo „była/zerwana” w tym samym członie (między poprzednim słowem kluczowym a linkiem lub tuż po nim)
         start = max([p for p, _ in kluczowe if p < poz] or [0])
         czlon = zd[max(0, start - 40):poz + 80]
-        byla = bool(BYLA.search(czlon)) and not re.search(r"\bdo dziś|\bnadal|\bwciąż|\bobecnie|\btrwa", czlon, re.I)
+        byla = bool(BYLA.search(czlon)) and not re.search(r"\bdo dziś|\bnadal|\bwciąż|\bobecnie|\btrwa(?!jąc)", czlon, re.I)
         od = re.search(r"\bod\s+(?:roku\s+)?((?:19|20)\d\d)", czlon)
-        do = re.search(r"(?:zerwan\w*|zakończ\w*|rozpad\w*|\bdo)\s+(?:w\s+)?(?:roku\s+)?((?:19|20)\d\d)", czlon)
+        do = re.search(r"(?:zerwan\w*|zakończ\w*|rozpad\w*|koniec|\bdo)\s+(?:w\s+)?(?:roku\s+)?((?:19|20)\d\d)", czlon)
         out.append((tyt, y, typ, byla, int(od.group(1)) if od else None, int(do.group(1)) if do else None))
     return out
 
@@ -214,9 +230,13 @@ def main():
     def rozwiaz_tytul(t):
         if t in tytul_klub:
             return tytul_klub[t]
-        if re.search(r"^(Stadion|Lista|Derby|Kibic|Ultras|Polska|Ekstraklasa|Puchar|Mistrzostwa|\d)", t):
+        if re.search(r"^(Stadion|Lista|Derby|Kibic|Ultras|Polska|Ekstraklasa|Puchar|Mistrzostwa|Powiat|Gmina|Województwo|\d)", t):
             return None
-        return dop(t)
+        y = dop(t)
+        # link do miejscowości („[[Głogówek]]”, „[[Racławice Śląskie]]”) to nie klub: wymagamy nazwy klubu, nie samego miasta
+        if y and t not in kluby and "piłka nożna" not in t and (len(t.split()) < 2 or t == kluby[y].get("miasto") or t.lower() in kluby[y].get("miasto", "").lower()):
+            return None
+        return y
 
     n_wiki = 0
     for x, v in wk["artykuly"].items():
