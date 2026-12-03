@@ -1,6 +1,6 @@
 # Reprezentacje rywali Polski (dane prawdziwe)
 
-Kadry U-15 … A rywali Polski w tej samej jakości co kadry PZPN. Obejmuje 55 federacji UEFA i 32 pozaeuropejskich uczestników MŚ 2026, razem 87 krajów (z Polską jako punktem odniesienia).
+Kadry U-15 … A rywali Polski w tej samej jakości co kadry PZPN. Obejmuje wszystkie 211 federacji członkowskich FIFA (UEFA 55, CAF 54, AFC 47, CONCACAF 35, OFC 11, CONMEBOL 10 — lista: `kraje_rz.py`), z Polską jako punktem odniesienia. Emblematy: opisane ręcznie po obejrzeniu oryginału (`emblematy.json`), dla pozostałych federacji — automatyczny, wyraźnie oznaczony emblemat uproszczony w barwach flagi ze skrótem federacji (`buduj.py: emblemat_auto`).
 
 Dla każdego kraju zbieramy:
 

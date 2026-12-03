@@ -63,21 +63,23 @@ export function poKolejceLigi(s: StanGry, liga: Liga, r: number): string[] {
     const m = kand.length ? kand[Math.floor(Math.random() * kand.length)] : undefined;
     if (m) { m.gd = 3; m.gg = 0; m.walkower = true; }
   }
-  // 3) licznik walkowerów przegranych z własnej winy (bez skreślonych) i skreślenie po trzecim
-  for (const m of wyniki) {
-    if (!m.walkower || m.anulowany) continue;
+  // 3) licznik walkowerów przegranych z własnej winy — liczony od nowa po każdej kolejce (walkowery z realia.ts dopisywane są
+  //    po symulacji kolejki), skreślenie po trzecim
+  const wycofRealia = (s as unknown as { _lista2i?: { wycof?: { id: string; sezon: number } } })._lista2i?.wycof; // realia5 (#23) — wycofanie, nie nieprzybycie
+  const licz: Record<string, number> = {};
+  for (let k = 0; k <= r && k < liga.wyniki.length; k++) for (const m of liga.wyniki[k] ?? []) {
+    if (!m?.walkower || m.anulowany) continue;
     const winny = m.gd === 3 && m.gg === 0 ? m.gosc : m.gd === 0 && m.gg === 3 ? m.dom : null;
-    // drużyna wycofana przez realia5 (lista 2, #23) w lidze gracza — jej walkowery to skutek wycofania, nie nieprzybycia
-    const wycofRealia = (s as unknown as { _lista2i?: { wycof?: { id: string; sezon: number } } })._lista2i?.wycof;
     if (!winny || winny === s.mojKlub || w.skresleni.some((x) => x.id === winny) || (wycofRealia?.sezon === s.sezon && wycofRealia.id === winny)) continue;
-    const ile = (w.walkowery[winny] = (w.walkowery[winny] ?? 0) + 1);
-    const nazwa = s.kluby[winny]?.nazwa ?? winny;
-    if (ile >= 3) {
-      const jesien = r < pol;
-      w.skresleni.push({ id: winny, liga: liga.nazwa, od: r + 1, jesien });
-      if (jesien) for (const kol of liga.wyniki) for (const x of kol ?? []) if (x.dom === winny || x.gosc === winny) { x.gd = 0; x.gg = 0; x.walkower = true; x.anulowany = true; }
-      if (moja) out.push(`⛔ Wydział Gier: ${nazwa} nie stawił się po raz trzeci — drużyna skreślona z rozgrywek ${liga.nazwa}. ${jesien ? "Runda jesienna: wszystkie wyniki z jej udziałem anulowane." : "Runda wiosenna: pozostałe mecze zweryfikowane jako walkowery 3:0 dla rywali."} Zajmie ostatnie miejsce i będzie pierwszym spadkowiczem (regulamin ZPN, PZPN XII/183).`);
-    } else if (moja) out.push(`📋 Walkower nr ${ile} dla ${nazwa} w tym sezonie (${ile === 2 ? "jeszcze jeden — i skreślenie z rozgrywek" : "Wydział Gier: kara finansowa i zwrot kosztów gospodarzowi"}).`);
+    licz[winny] = (licz[winny] ?? 0) + 1;
+  }
+  for (const [winny, ile] of Object.entries(licz)) {
+    w.walkowery[winny] = ile;
+    if (ile < 3) continue;
+    const jesien = r < pol;
+    w.skresleni.push({ id: winny, liga: liga.nazwa, od: r + 1, jesien });
+    if (jesien) for (const kol of liga.wyniki) for (const x of kol ?? []) if (x.dom === winny || x.gosc === winny) { x.gd = 0; x.gg = 0; x.walkower = true; x.anulowany = true; }
+    if (moja) out.push(`⛔ Wydział Gier: ${s.kluby[winny]?.nazwa ?? winny} nie rozegrał z własnej winy trzeciego meczu — drużyna skreślona z rozgrywek (${liga.nazwa}). ${jesien ? "Runda jesienna: wszystkie wyniki z jej udziałem anulowane." : "Runda wiosenna: pozostałe mecze zweryfikowane jako walkowery 3:0 dla rywali."} Zajmie ostatnie miejsce i będzie pierwszym spadkowiczem (regulamin ZPN, PZPN XII/183).`);
   }
   return out;
 }
