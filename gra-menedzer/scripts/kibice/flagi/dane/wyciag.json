@@ -1,0 +1,1698 @@
+{
+ "kluby": {
+  "Motor Lublin": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/motor-lublin/",
+    "nazwa": "Motor Lublin",
+    "barwy": "żółto-biało-niebieskie",
+    "grupy": [
+     "Banda Motor (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "GKS Bełchatów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gks-belchatow/",
+    "nazwa": "GKS Bełchatów",
+    "barwy": "biało-zielono-czarne",
+    "grupy": [
+     "Valiant Boys (h)",
+     "BP’08 – Bełchatowscy Patrioci (u)",
+     "Nieformalni Fanatycy (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "GKS 62 Jastrzębie": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gks-jastrzebie/",
+    "nazwa": "GKS Jastrzębie",
+    "barwy": "zielono-czarno-żółte",
+    "grupy": [
+     "Ultras Jastrzębie (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Elana Toruń": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/elana-torun/",
+    "nazwa": "Elana Toruń",
+    "barwy": "żółto-niebieskie",
+    "grupy": [
+     "GTW - Grupa Trzymająca Władzę (h)",
+     "Młoda Elana (h) [nieaktywna]",
+     "Ultras Elana Toruń (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Czuwaj Przemyśl": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/czuwaj-przemysl/",
+    "nazwa": "Czuwaj Przemyśl",
+    "barwy": "biało-żółto-czerwone",
+    "grupy": [
+     "Zasańscy Wojownicy (h)",
+     "Ultras Group Zasanie (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Cracovia": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/cracovia/",
+    "nazwa": "Cracovia",
+    "barwy": "biało-czerwone",
+    "grupy": [
+     "Jude Gang (h)",
+     "Anty-wisła (h)",
+     "Opravcy (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Chrobry Głogów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/chrobry-glogow/",
+    "nazwa": "Chrobry Głogów",
+    "barwy": "pomarańczowo-czarne",
+    "grupy": [
+     "Głogowscy Hooltaje (h)",
+     "Ultras Chrobry (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Chojniczanka Chojnice": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/chojniczanka-chojnice/",
+    "nazwa": "Chojniczanka Chojnice",
+    "barwy": "żółto-biało-czerwone",
+    "grupy": [
+     "FZGT - Fanatycy z Grodu Tura (h&u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Chełmianka Chełm": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/chelmianka-chelm/",
+    "nazwa": "Chełmianka Chełm",
+    "barwy": "biało-zielone",
+    "grupy": [
+     "YFC’06 - Young Fighters Clan’06 (h)",
+     "Robotnicy (h)",
+     "Spiryt Brigade"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "BKS Stal Bielsko-Biała": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/bks-stal-bielsko-biala/",
+    "nazwa": "BKS Stal Bielsko-Biała",
+    "barwy": "czerwono-żółto-zielone",
+    "grupy": [
+     "No Ultra 98 (h)",
+     "South Boys 99 (h)",
+     "Ultras Bialska Stal (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Podlasie Biała Podlaska": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/azs-podlasie-biala-podlaska/",
+    "nazwa": "AZS Podlasie Biała Podlaska",
+    "barwy": "biało-zielone",
+    "grupy": [
+     "Wschodnie Charaktery (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Avia Świdnik": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/avia-swidnik/",
+    "nazwa": "Avia Świdnik",
+    "barwy": "żółto-niebieskie",
+    "grupy": [
+     "Naughty By Nature (h)",
+     "Ultras Lotnicy (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Bałtyk Gdynia": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/baltyk-gdynia/",
+    "nazwa": "Bałtyk Gdynia",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Odczuwalni’18 (h)",
+     "Ultras Bałtyk Gdynia (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Siarka Tarnobrzeg": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/siarka-tarnobrzeg/",
+    "nazwa": "Siarka Tarnobrzeg",
+    "barwy": "zielono-czarno-żółte",
+    "grupy": [
+     "STH – Siarka Tarnobrzeg Hooligans (h)",
+     "Ultras Group Siarka (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Arka Gdynia": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/arka-gdynia/",
+    "nazwa": "Arka Gdynia",
+    "barwy": "żółto-niebieskie",
+    "grupy": [
+     "HFA (Hooligans From Arka) (h)",
+     "Ultras Arka Gdynia (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "GKS Katowice": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gks-katowice/",
+    "nazwa": "GKS Katowice",
+    "barwy": "żółto-zielono-czarne",
+    "grupy": [
+     "Persona Non Grata (h)",
+     "Ultras GieKSa'03 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "GKS Tychy": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gks-tychy/",
+    "nazwa": "GKS Tychy",
+    "barwy": "zielono-czarno-czerwone",
+    "grupy": [
+     "YRH – Young Rats Hooligans (h)",
+     "TNG’03 - Tyszanie Net Group (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Górnik Konin": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gornik-konin/",
+    "nazwa": "Górnik Konin",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "HGK – Hooligans Górnik Konin (h)",
+     "Ultras Konin (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Górnik Wałbrzych": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gornik-walbrzych/",
+    "nazwa": "Górnik Wałbrzych",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Albicelestes (h)",
+     "Ultras Górnik Wałbrzych (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Górnik Zabrze": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gornik-zabrze/",
+    "nazwa": "Górnik Zabrze",
+    "barwy": "biało-niebiesko-czerwone",
+    "grupy": [
+     "Torcida Górnik (h)",
+     "Ultras Górnik Zabrze (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Górnik Łęczna": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gornik-leczna/",
+    "nazwa": "Górnik Łęczna",
+    "barwy": "zielono-czarne",
+    "grupy": [
+     "Eastsiders’04 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Gryf Wejherowo": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gryf-wejherowo/",
+    "nazwa": "Gryf Wejherowo",
+    "barwy": "żółto-czarne"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Gwardia Koszalin": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gwardia-koszalin/",
+    "nazwa": "Gwardia Koszalin",
+    "barwy": "czerwono-biało-niebieskie",
+    "grupy": [
+     "Ekipa Młodzieżowa’99 (h)",
+     "Malefactors Brigade (h)",
+     "Ultras Gwardia Koszalin (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Hetman Zamość": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/hetman-zamosc/",
+    "nazwa": "Hetman Zamość",
+    "barwy": "biało-zielono-czerwone",
+    "grupy": [
+     "HWK – Hetman Wielki Koronny (h)",
+     "Stadionowi Artyści’02 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Jagiellonia Białystok": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/jagiellonia-bialystok/",
+    "nazwa": "Jagiellonia Białystok",
+    "barwy": "żółto-czerwone",
+    "grupy": [
+     "UJB – Ultras Jagiellonia Białystok (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "JKS 1909 Jarosław": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/jks-jaroslaw/",
+    "nazwa": "JKS Jarosław",
+    "barwy": "czarno-niebieskie",
+    "grupy": [
+     "Świrlandia (h)",
+     "Młody JKS (h)",
+     "Black Blue Ultras (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Korona Kielce": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/korona-kielce/",
+    "nazwa": "Korona Kielce",
+    "barwy": "żółto-czerwone",
+    "grupy": [
+     "YBH’01 – Young Boys Hooligans (h)",
+     "Ultrasi ’04 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Karpaty Krosno": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/karpaty-krosno/",
+    "nazwa": "Karpaty Krosno",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Chuligani Miasta Szkła (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "KSZO Ostrowiec Świętokrzyski": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/kszo-ostrowiec-swietokrzyski/",
+    "nazwa": "KSZO Ostrowiec Świętokrzyski",
+    "barwy": "pomarańczowo-czarne",
+    "grupy": [
+     "Świętokrzyscy Rozbójnicy (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Lech Poznań": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/lech-poznan/",
+    "nazwa": "Lech Poznań",
+    "barwy": "niebiesko-białe",
+    "grupy": [
+     "Young Freaks’98 (h)",
+     "Terrormachine (h)",
+     "Lech Poznań Ultras (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Lechia Gdańsk": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/lechia-gdansk/",
+    "nazwa": "Lechia Gdańsk",
+    "barwy": "biało-zielone",
+    "grupy": [
+     "CHWM - Chuligani Wolnego Miasta (h)",
+     "ULG - Ultras Lechia Gdańsk (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Legia Warszawa": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/legia-warszawa/",
+    "nazwa": "Legia Warszawa",
+    "barwy": "czerwono-biało-zielone",
+    "grupy": [
+     "Teddy Boys'95 (h)",
+     "Turyści'97 (h)",
+     "Nieznani Sprawcy (u)",
+     "UZaLeżnieni (u)",
+     "Dobrzy Ludzie (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "MKS Mazur Ełk": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/mazur-elk/",
+    "nazwa": "Mazur Ełk",
+    "barwy": "biało-bordowo-granatowe",
+    "grupy": [
+     "Młody Mazur (h)",
+     "Ultras Mazur Ełk (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Miedź Legnica": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/miedz-legnica/",
+    "nazwa": "Miedź Legnica",
+    "barwy": "zielono-niebiesko-czerwone",
+    "grupy": [
+     "Cuprum Invictus (h)",
+     "UML - Ultras Miedź Legnica (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Odra Opole": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/odra-opole/",
+    "nazwa": "Odra Opole",
+    "barwy": "niebiesko-czerwone",
+    "grupy": [
+     "VoS'98 – Vikings of South (h)",
+     "UGO - Underground Odra (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Olimpia Elbląg": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/olimpia-elblag/",
+    "nazwa": "Olimpia Elbląg",
+    "barwy": "żółto-biało-niebieskie",
+    "grupy": [
+     "Bully Boys’98 (h)",
+     "Ultras Olimpia (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Orlęta Radzyń Podlaski": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/orleta-radzyn-podlaski/",
+    "nazwa": "Orlęta Radzyń Podlaski",
+    "barwy": "biało-zielone"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Bruk-Bet Termalica Nieciecza": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/bruk-bet-termalica-nieciecza/",
+    "nazwa": "Bruk-Bet Termalica Nieciecza",
+    "barwy": "pomarańczowo-żółto-niebieskie",
+    "grupy": [
+     "NF'09 - Nieliczni Fanatyczni (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Pogoń Szczecin": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/pogon-szczecin/",
+    "nazwa": "Pogoń Szczecin",
+    "barwy": "granatowo-bordowe",
+    "grupy": [
+     "LFS - Lads From Szczecin (h)",
+     "UPS - Ultras Pogoń Szczecin (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Piast Gliwice": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/piast-gliwice/",
+    "nazwa": "Piast Gliwice",
+    "barwy": "niebiesko-czerwone",
+    "grupy": [
+     "HPG - Hooligans Piast Gliwice (h)",
+     "Młode Gliwice (h)",
+     "ASP - Anonimowi Sympatycy Piasta (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Piast Żmigród": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/piast-zmigrod/",
+    "nazwa": "Piast Żmigród",
+    "barwy": "biało-czerwono-zielone",
+    "grupy": [
+     "Ultras Piast’13 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Wisła Płock": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/wisla-plock/",
+    "nazwa": "Wisła Płock",
+    "barwy": "niebiesko-biało-niebieskie",
+    "grupy": [
+     "Patoloyoung (h)",
+     "Dogs Band (h)",
+     "Wisła Płock Ultras (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Wisła Kraków": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
+    "nazwa": "Wisła Kraków",
+    "barwy": "niebiesko-biało-czerwone",
+    "grupy": [
+     "Wisła Devils (h)",
+     "Młoda Ferajna (h)",
+     "Ultra Wisła (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Raków Częstochowa": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/rakow-czestochowa/",
+    "nazwa": "Raków Częstochowa",
+    "barwy": "czerwono-niebieskie",
+    "grupy": [
+     "Berzowcy'98 (h)",
+     "Red Blue Youngs (h)",
+     "Cosa Nostra'03 (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Radomiak Radom": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/radomiak-radom/",
+    "nazwa": "Radomiak Radom",
+    "barwy": "zielono-biało-zielone",
+    "grupy": [
+     "Radomscy Chuligani (h)",
+     "Ultras Radomiak (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Śląsk Wrocław": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
+    "nazwa": "Śląsk Wrocław",
+    "barwy": "zielono-biało-czerwone",
+    "grupy": [
+     "Ave Silesia (h)",
+     "Łaziory'99 (h)",
+     "Ultravaganza (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Stal Mielec": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/stal-mielec/",
+    "nazwa": "Stal Mielec",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "USM’08 – Ultras Stal Mielec (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Zagłębie Lubin": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/zaglebie-lubin/",
+    "nazwa": "Zagłębie Lubin",
+    "barwy": "miedziano-biało-zielone",
+    "grupy": [
+     "HZL – Hooligans Zagłębie Lubin (h)",
+     "OCB’03 – Orange City Boys’03 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Widzew Łódź": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/widzew-lodz/",
+    "nazwa": "Widzew Łódź",
+    "barwy": "czerwono-biało-czerwone",
+    "grupy": [
+     "DHW'95 – Destroyers Hooligans Widzew (h)",
+     "Ultras Widzew (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Podbeskidzie Bielsko-Biała": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/podbeskidzie-bielsko-biala/",
+    "nazwa": "Podbeskidzie Bielsko-Biała",
+    "barwy": "czerwono-biało-niebieskie",
+    "grupy": [
+     "Wiecznie Młodzi (u) (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Sandecja Nowy Sącz": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/sandencja-nowy-sacz/",
+    "nazwa": "Sandecja Nowy Sącz",
+    "barwy": "biało-czarne",
+    "grupy": [
+     "Travel Gang'04 (h)",
+     "Nowe Pokolenie'07 (h)",
+     "Young Group’04 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "ŁKS Łódź": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/lks-lodz/",
+    "nazwa": "ŁKS Łódź",
+    "barwy": "biało-czerwono-białe",
+    "grupy": [
+     "Uliczni Wojownicy (h)",
+     "Galera Warriors (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Resovia": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/resovia/",
+    "nazwa": "Resovia Rzeszów",
+    "barwy": "biało-czerwone",
+    "grupy": [
+     "Leśne Ludki (h)",
+     "Ultras Sovia Group (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Zagłębie Sosnowiec": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/zaglebie-sosnowiec/",
+    "nazwa": "Zagłębie Sosnowiec",
+    "barwy": "czerwono-zielono-białe oraz biało-czarne",
+    "grupy": [
+     "Barra Bravas (h)",
+     "Nuovi Ultras'19 (u)",
+     "Młoda Wiara"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Puszcza Niepołomice": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/puszcza-niepolomice/",
+    "nazwa": "Puszcza Niepołomice",
+    "barwy": "żółto-biało-zielone",
+    "grupy": [
+     "Puszcza Fans"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Stomil Olsztyn": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/stomil-olsztyn/",
+    "nazwa": "Stomil Olsztyn",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Denaturat Boys (h)",
+     "HooliGang’00 (h)",
+     "Ultras Hałastra (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Stal Rzeszów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/stal-rzeszow/",
+    "nazwa": "Stal Rzeszów",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Wojownicy z ulicy’03 (h)",
+     "Thieves Gang Hooligans’02 (h)",
+     "Elite Ultras Group’04 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Stal Stalowa Wola": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/stal-stalowa-wola/",
+    "nazwa": "Stal Stalowa Wola",
+    "barwy": "zielono-czarne",
+    "grupy": [
+     "STF - Stalówka The Firm (h)",
+     "Ultras Stalówka (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Łada Biłgoraj": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/lada-bilgoraj/",
+    "nazwa": "Łada Biłgoraj",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "ŁBH - Łada Biłgoraj Hooligans (h)",
+     "Swans Team'06 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Ruch Chorzów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/ruch-chorzow/",
+    "nazwa": "Ruch Chorzów",
+    "barwy": "niebiesko-białe",
+    "grupy": [
+     "PF - Psycho Fans (h)",
+     "Ultras Niebiescy (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Kotwica Kołobrzeg": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/kotwica-kolobrzeg/",
+    "nazwa": "Kotwica Kołobrzeg",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Młoda Kotwica (h)",
+     "UK'10 - Ultras Kotwa (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Warta Poznań": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/warta-poznan/",
+    "nazwa": "Warta Poznań",
+    "barwy": "zielono-białe",
+    "grupy": [
+     "Ultras Warta (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "KKS 1925 Kalisz": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/kks-1925-kalisz/",
+    "nazwa": "KKS Kalisz",
+    "barwy": "niebiesko-biało-zielone"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Polonia Warszawa": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/polonia-warszawa/",
+    "nazwa": "Polonia Warszawa",
+    "barwy": "czarno-biało-czerwono-czarne",
+    "grupy": [
+     "Crazy Group’01 (h)",
+     "Ultras Enigma (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Wisła Puławy": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/wisla-pulawy/",
+    "nazwa": "Wisła Puławy",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Crazy Fans’03 (h)",
+     "Zachodnia Strona Miasta"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Pogoń Siedlce": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/pogon-siedlce/",
+    "nazwa": "Pogoń Siedlce",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "PSH - Pogoń Siedlce Hooligans (h)",
+     "Blue Brigade '03 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Hutnik Kraków": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/hutnik-krakow/",
+    "nazwa": "Hutnik Kraków",
+    "barwy": "biało-błękitno-niebieskie",
+    "grupy": [
+     "Butchers'98 (h)",
+     "Fighters (h)",
+     "Warriors'01 (h)",
+     "Ultras Hutnik'23 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Broń Radom": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/bron-radom/",
+    "nazwa": "Broń Radom",
+    "barwy": "biało-czerwono-niebieskie",
+    "grupy": [
+     "MG'04 - Młoda Gwardia (h)",
+     "MB'12 (h)",
+     "Ultras Broń Radom (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Olimpia Grudziądz": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/olimpia-grudziadz/",
+    "nazwa": "Olimpia Grudziądz",
+    "barwy": "biało-zielone",
+    "grupy": [
+     "ChzM'05 - Chłopcy z Marginesu (h)",
+     "GKS Olimpia Hooligans (h)",
+     "BZF'07 - Biało-Zieloni Fanatycy (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Zawisza Bydgoszcz": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/zawisza-bydgoszcz/",
+    "nazwa": "Zawisza Bydgoszcz",
+    "barwy": "niebiesko-czarne",
+    "grupy": [
+     "Bydgoscy Chuligani (h)",
+     "WKS’10 – Wysokiej Klasy Specjaliści (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Polonia Bytom": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/polonia-bytom/",
+    "nazwa": "Polonia Bytom",
+    "barwy": "niebiesko-czerwone",
+    "grupy": [
+     "Desperados (h)",
+     "MCHPB – Młodzi Chuligani Polonii Bytom (h)",
+     "TNT-Ultras (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Stilon Gorzów Wielkopolski": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/stilon-gorzow-wielkopolski/",
+    "nazwa": "Stilon Gorzów Wielkopolski",
+    "barwy": "niebiesko-białe",
+    "grupy": [
+     "Stilon Fighters'06 (h)",
+     "Młody Stilon (h)",
+     "Ultras Stilon Tasmanian Devils'07 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Sparta Brodnica": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/sparta-brodnica/",
+    "nazwa": "Sparta Brodnica",
+    "barwy": "żółto–czarne",
+    "grupy": [
+     "Spartanie (h)",
+     "Gialloneri (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Polonia Bydgoszcz": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/polonia-bydgoszcz/",
+    "nazwa": "Polonia Bydgoszcz",
+    "barwy": "biało-czerwone",
+    "grupy": [
+     "WRB - White Red Brothers (h)",
+     "UFP - Ultras From Polonia (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Dozamet Nowa Sól": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/dozamet-nowa-sol/",
+    "nazwa": "Dozamet Nowa Sól",
+    "barwy": "biało-czerwone",
+    "grupy": [
+     "Młoda Wiara (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Włocłavia Włocławek": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/wloclavia-wloclawek/",
+    "nazwa": "Włocłavia Włocławek",
+    "barwy": "niebiesko-biało-czerwone",
+    "grupy": [
+     "GOC'04 - Gang of Chopina (h)",
+     "Ultras Włocłavia Group (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "WTS Odra Wodzisław Śląski": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/odra-wodzislaw-slaski/",
+    "nazwa": "Odra Wodzisław Śląski",
+    "barwy": "niebiesko-czerwone"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Wisłoka Dębica": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/wisloka-debica/",
+    "nazwa": "Wisłoka Dębica",
+    "barwy": "biało-zielone",
+    "grupy": [
+     "ŁHE'03 - Łowcy Hordy Edwarda (h)",
+     "Ultras Wisłoka (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Unia Tarnów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/unia-tarnow/",
+    "nazwa": "Unia Tarnów",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "UTSC - Unia Tarnów Sportowe Charaktery (h)",
+     "WBF - White Blue Fans (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Wisła Sandomierz": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/wisla-sandomierz/",
+    "nazwa": "Wisła Sandomierz",
+    "barwy": "niebiesko-biało-czerwone",
+    "grupy": [
+     "Obrońcy Siedmiu Wzgórz (h)",
+     "Młode Pokolenie"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Polonia-Stal Świdnica": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/polonia-swidnica/",
+    "nazwa": "Polonia Świdnica",
+    "barwy": "biało-zielone",
+    "grupy": [
+     "Legion Sudety (h)",
+     "Ultras Polonia (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Karkonosze Jelenia Góra": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/karkonosze-jelenia-gora/",
+    "nazwa": "Karkonosze Jelenia Góra",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "White Hunters Brigade (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Glinik Gorlice": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/glinik-gorlice/",
+    "nazwa": "Glinik Gorlice",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Młoda Banda'19 (h)",
+     "Glinik Fans'04"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Okocimski KS Brzesko": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/okocimski-ks-brzesko/",
+    "nazwa": "Okocimski KS Brzesko",
+    "barwy": "biało-zielone",
+    "grupy": [
+     "BF - Brzescy Fanatycy (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Tarnovia Tarnów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/tarnovia-tarnow/",
+    "nazwa": "Tarnovia Tarnów",
+    "barwy": "biało-czerwone",
+    "grupy": [
+     "Młodzi Gniewni (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "ROW 1964 Rybnik": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/row-rybnik/",
+    "nazwa": "ROW Rybnik",
+    "barwy": "zielono-czarne",
+    "grupy": [
+     "Gladiators (h)",
+     "Młody ROW Rybnik (h)",
+     "Verdeneri'02 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "ŁKS Łomża": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/lks-lomza/",
+    "nazwa": "ŁKS Łomża",
+    "barwy": "biało-czerwone",
+    "grupy": [
+     "Export Boys (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Pogoń Lębork": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/pogon-lebork/",
+    "nazwa": "Pogoń Lębork",
+    "barwy": "biało-niebiesko-czerwone",
+    "grupy": [
+     "ChML - Chuligani Miasta Lwa (h)",
+     "UPL - Ultras Pogoń Lębork (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Wigry Suwałki": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/wigry-suwalki/",
+    "nazwa": "Wigry Suwałki",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Vis Maior'99 (h)",
+     "Lucyfers'04 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Flota Świnoujście": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/flota-swinoujscie/",
+    "nazwa": "Flota Świnoujście",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Brygada Uznam (h)",
+     "Młodzi Fanatycy (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Góral 1956 Żywiec": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/goral-zywiec/",
+    "nazwa": "Góral Żywiec",
+    "barwy": "żółto-biało-zielone"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Chemik Kędzierzyn-Koźle": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/chemik-kedzierzyn-kozle/",
+    "nazwa": "Chemik Kędzierzyn-Koźle",
+    "barwy": "niebiesko-biało-czerwone",
+    "grupy": [
+     "ChB - Chemical Brothers (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "MKS Myszków": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/ks-myszkow/",
+    "nazwa": "KS Myszków",
+    "barwy": "niebiesko-białe",
+    "grupy": [
+     "Myszkowianie (h) (u)",
+     "FC Ruchu Chorzów"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Lechia Tomaszów Mazowiecki": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/lechia-tomaszow-mazowiecki/",
+    "nazwa": "Lechia Tomaszów Mazowiecki",
+    "barwy": "zielono-czerwone"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Polonia Przemyśl": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/polonia-przemysl/",
+    "nazwa": "Polonia Przemyśl",
+    "barwy": "biało-czerwono-niebieskie",
+    "grupy": [
+     "Przemyskie Bractwo (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Ekoball Stal Sanok": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/stal-sanok/",
+    "nazwa": "Stal Sanok",
+    "barwy": "żółto-niebieskie",
+    "grupy": [
+     "Ludzie ze Stali (h)",
+     "YoungBlood’11 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Igloopol Dębica": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/igloopol-debica/",
+    "nazwa": "Igloopol Dębica",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Brygada Morsy (h)",
+     "Ultras Morsy’06 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Czarni 1910 Jasło": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/czarni-jaslo/",
+    "nazwa": "Czarni Jasło",
+    "barwy": "biało-czarne"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "MKS Radymno": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/mks-radymno/",
+    "nazwa": "MKS Radymno",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Ultras Radka (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Unia Nowa Sarzyna": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/unia-nowa-sarzyna/",
+    "nazwa": "Unia Nowa Sarzyna",
+    "barwy": "czerwono-biało-niebieskie"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Pogoń Leżajsk": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/pogon-lezajsk/",
+    "nazwa": "Pogoń Leżajsk",
+    "barwy": "niebiesko-żółto-czerwone",
+    "grupy": [
+     "Bootboys (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "RKS Radomsko": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/rks-radomsko/",
+    "nazwa": "RKS Radomsko",
+    "barwy": "żółto-niebieskie",
+    "grupy": [
+     "Banditenstadt (h)",
+     "YBB'03 - Yellow Blue Brigade (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Star Starachowice": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/star-starachowice/",
+    "nazwa": "Star Starachowice",
+    "barwy": "zielono-czarne",
+    "grupy": [
+     "Młody Star (h)",
+     "Wiara Stara (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Naprzód Jędrzejów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/naprzod-jedrzejow/",
+    "nazwa": "Naprzód Jędrzejów",
+    "barwy": "żółto-czarne",
+    "grupy": [
+     "MG'99 - Młodzi Gniewni (h)",
+     "MW’23 - Młoda Wiara (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Olimpia Pogoń Staszów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/pogon-staszow/",
+    "nazwa": "Pogoń Staszów",
+    "barwy": "czarno-zielono-żółte",
+    "grupy": [
+     "Green Hunters (h)",
+     "Młoda Pogoń (h)",
+     "Ultras Pogoń (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Czarni Połaniec": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/czarni-polaniec/",
+    "nazwa": "Czarni Połaniec",
+    "barwy": "żółto-czarne"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Granat Skarżysko-Kamienna": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/granat-skarzysko-kamienna/",
+    "nazwa": "Granat Skarżysko-Kamienna",
+    "barwy": "niebiesko-biało-czerwone",
+    "grupy": [
+     "EGWGR'16 - Emigranci Granatu Wspierają Granat Razem"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Stal Gorzyce": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/stal-gorzyce/",
+    "nazwa": "Stal Gorzyce",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Young Bandits’99 (h)",
+     "UltraStal’03 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Orzeł Przeworsk": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/orzel-przeworsk/",
+    "nazwa": "Orzeł Przeworsk",
+    "barwy": "biało-czerwono-białe",
+    "grupy": [
+     "MPOP'07 - Młode Pokolenie Orzeł Przeworsk (h)",
+     "MWOP - Młoda Wiara Orzeł Przeworsk"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Sokół Sieniawa": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/sokol-sieniawa/",
+    "nazwa": "Sokół Sieniawa",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "DC'08 - Dzielne Chłopaki'08",
+     "MWS - Młoda Wiara Sokół"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Brzozovia Brzozów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/brzozovia-brzozow/",
+    "nazwa": "Brzozovia Brzozów",
+    "barwy": "biało-czerwono-zielone",
+    "grupy": [
+     "Brzozowscy Fanatycy (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Znicz Pruszków": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/znicz-pruszkow/",
+    "nazwa": "Znicz Pruszków",
+    "barwy": "żółto-czerwone",
+    "grupy": [
+     "Pruszkowscy Fanatycy"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Pogoń Grodzisk Mazowiecki": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/pogon-grodzisk-mazowiecki/",
+    "nazwa": "Pogoń Grodzisk Mazowiecki",
+    "barwy": "czerwono-białe",
+    "grupy": [
+     "Mad Boys",
+     "Young Fans"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Gryf Słupsk": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gryf-slupsk/",
+    "nazwa": "Gryf Słupsk",
+    "barwy": "czerwono-biało-niebieskie",
+    "grupy": [
+     "Tricolores Hooligans Gryf (h)",
+     "Młoda Wiara Gryfa (h)",
+     "Ultras Gryf Słupsk (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Nasza Dyskobolia Grodzisk Wielkopolski": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/dyskobolia-grodzisk-wielkopolski/",
+    "nazwa": "Dyskobolia Grodzisk Wielkopolski",
+    "barwy": "biało-zielone",
+    "grupy": [
+     "Young Bastards'04 (h)",
+     "Ultras Dyskobolia Grodzisk (u)",
+     "Młoda Dyskobolia"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Ruch Radzionków": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/ruch-radzionkow/",
+    "nazwa": "Ruch Radzionków",
+    "barwy": "żółto-czarne",
+    "grupy": [
+     "South Inferno'04 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Warmia Grajewo": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/warmia-grajewo/",
+    "nazwa": "Warmia Grajewo",
+    "barwy": "niebiesko-czerwone",
+    "grupy": [
+     "Fanatycy Warmii (u/h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Ostrovia 1909 Ostrów Wielkopolski": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/ostrovia-ostrow/",
+    "nazwa": "Ostrovia Ostrów",
+    "barwy": "biało-czerwone"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Nielba Wągrowiec": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/nielba-wagrowiec/",
+    "nazwa": "Nielba Wągrowiec",
+    "barwy": "żółto-czarne",
+    "grupy": [
+     "CZK'12 - Chłopcy z Kościuszki (h)",
+     "Ultras Nielba (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Granica Kętrzyn": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/granica-ketrzyn/",
+    "nazwa": "Granica Kętrzyn",
+    "barwy": "biało-niebiesko-zielone"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Powiślanka Lipsko": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/powislanka-lipsko/",
+    "nazwa": "Powiślanka Lipsko",
+    "barwy": "biało-zielono-czerwone"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Drwęca Nowe Miasto Lubawskie": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/drweca-nowe-miasto-lubawskie/",
+    "nazwa": "Drwęca Nowe Miasto Lubawskie",
+    "barwy": "biało-niebieskie"
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Beskid Andrychów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/beskid-andrychow/",
+    "nazwa": "Beskid Andrychów",
+    "barwy": "biało-czerwone",
+    "grupy": [
+     "Ultras Beskid'08 (u/h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Unia Oświęcim": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/unia-oswiecim/",
+    "nazwa": "Unia Oświęcim",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "Unia Oświęcim Hooligans (h)",
+     "Ultras Unia'08 (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Szombierki Bytom": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/szombierki-bytom/",
+    "nazwa": "Szombierki Bytom",
+    "barwy": "1919",
+    "grupy": [
+     "ZH - Zielona Hołota"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "GKS Sompolno": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/gks-sompolno/",
+    "nazwa": "GKS Sompolno",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "SB'12 - Sao Boys (u/h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Barycz Sułów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/barycz-sulow/",
+    "nazwa": "Barycz Sułów",
+    "barwy": "biało-pomarańczowe",
+    "grupy": [
+     "Sułowscy Fanatycy - SF'47 (u/h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Promień Żary": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/promien-zary/",
+    "nazwa": "Promień Żary",
+    "barwy": "czarno-zielono-czerwone",
+    "grupy": [
+     "Ultras Promień Żary (u)",
+     "Sekcja Sportowa (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Unia Skierniewice": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/unia-skierniewice/",
+    "nazwa": "Unia Skierniewice",
+    "barwy": "biało-niebiesko-żółte",
+    "grupy": [
+     "Unici (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Bielawianka Bielawa": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/bielawianka-bielawa/",
+    "nazwa": "Bielawianka Bielawa",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "MB - Młoda Bielawianka"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Goplania Inowrocław": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/goplania-inowroclaw/",
+    "nazwa": "Goplania Inowrocław",
+    "barwy": "biało-niebieskie",
+    "grupy": [
+     "UG'24 - Ultras Goplania (u)",
+     "Sportowa Goplania (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Legia Chełmża": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/legia-chelmza/",
+    "nazwa": "Legia Chełmża",
+    "barwy": "czerwono-zielono-białe",
+    "grupy": [
+     "Dynamit Boys'05 (h)",
+     "MB'13 - Młoda Banda"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "Świt Nowy Dwór Mazowiecki": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/swit-nowy-dwor-mazowiecki/",
+    "nazwa": "Świt Nowy Dwór Mazowiecki",
+    "barwy": "biało-zielone",
+    "grupy": [
+     "MKS Stoned Hunters (h)",
+     "Ultras Świt (u)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  },
+  "MKS Ciechanów": {
+   "karta": {
+    "url": "https://stadionowioprawcy.net/ekipy/mks-ciechanow/",
+    "nazwa": "MKS Ciechanów",
+    "barwy": "zielono-biało-czerwone",
+    "grupy": [
+     "BZ'03 - Brygaza Zamek (u)",
+     "Młoda Wiara (h)"
+    ]
+   },
+   "opisy": [],
+   "raporty": []
+  }
+ },
+ "niedopasowane": {
+  "Apator Toruń": "https://stadionowioprawcy.net/ekipy/apator-torun/",
+  "Falubaz Zielona Góra": "https://stadionowioprawcy.net/ekipy/falubaz-zielona-gora/",
+  "GKM Grudziądz": "https://stadionowioprawcy.net/ekipy/gkm-grudziadz/",
+  "Unia Leszno": "https://stadionowioprawcy.net/ekipy/unia-leszno/",
+  "Stal Gorzów Wielkopolski": "https://stadionowioprawcy.net/ekipy/stal-gorzow-wielkopolski/",
+  "MKS Karlino": "https://stadionowioprawcy.net/ekipy/mks-karlino/"
+ }
+}
