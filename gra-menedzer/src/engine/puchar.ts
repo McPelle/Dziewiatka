@@ -126,7 +126,7 @@ export const NAZWY_GLOWNY = ["Runda wstępna STS Pucharu Polski", "I runda STS P
 export function startCentralny(s: StanGry, id: string): number {
   if (id === s.mojKlub && s.europa) return 2;
   if (id === s.mojKlub && s.kwalifikacjaPP === s.sezon) return 1;
-  const rw = rundaWejscia(s, id); if (rw !== null) return rw; // skład wg regulaminu (generatorPucharow/centralny.ts); 99 = bez prawa startu w tym sezonie
+  const rw = zGeneratora(s) ? rundaWejscia(s, id) : null; if (rw !== null) return rw; // skład wg regulaminu (generatorPucharow/centralny.ts); 99 = bez prawa startu w tym sezonie
   const t = (s as unknown as { _ppPoprz?: { e: string[]; l1: string[]; l2: string[] } })._ppPoprz;
   if (t && (t.e.length || t.l1.length)) {
     if (t.e.includes(id)) return 1;
@@ -142,7 +142,7 @@ export function startCentralny(s: StanGry, id: string): number {
 /** Uczestnicy szczebla centralnego: skład wg regulaminu PP 2026/27 (z klubami-gośćmi: zdobywcy PP ZPN, drużyny spoza świata gry,
  *  rezerwy dopuszczone — pkt 3), a bez tabel poprzedniego sezonu — kluby lig 1–3 (bez rezerw, jak dawniej). */
 function kandydaciCentralni(s: StanGry): string[] {
-  const u = uczestnicyCentralni(s);
+  const u = zGeneratora(s) ? uczestnicyCentralni(s) : [];
   if (u.length) return u.map((x) => x.id);
   return s.ligi.filter((l) => l.poziom <= POZIOM_ZAWODOWY).flatMap((l) => l.kluby).filter((id) => !jestRezerwa(s, id));
 }
@@ -211,7 +211,15 @@ function druzynyPozaLiga(s: StanGry, limit?: number): string[] {
   return out;
 }
 
+/** Puchar sezonu wg generatora pucharów (skład/losowanie wg regulaminu 2026/27) — znacznik `genPP` w s.puchar; stare zapisy
+ *  w trakcie sezonu (bez znacznika) dograją bieżącą edycję po staremu, nowa edycja rusza już wg generatora. */
+let budowaPucharu = false;
+const zGeneratora = (s: StanGry) => budowaPucharu || !!(s.puchar as (Puchar & { genPP?: number }) | undefined)?.genPP;
 export function nowyPuchar(s: StanGry): Puchar {
+  budowaPucharu = true;
+  try { const p = nowyPucharWew(s) as Puchar & { genPP?: number }; p.genPP = 1; return p; } finally { budowaPucharu = false; }
+}
+function nowyPucharWew(s: StanGry): Puchar {
   const poziom = s.kluby[s.mojKlub].poziom;
   const kwal = s.kwalifikacjaPP === s.sezon; // zdobywca PP ZPN z zeszłego sezonu → STS PP na szczeblu centralnym (od I rundy, zawsze u siebie — uchwała PZPN VI/79)
   const zawodowy = poziom <= POZIOM_ZAWODOWY || kwal;

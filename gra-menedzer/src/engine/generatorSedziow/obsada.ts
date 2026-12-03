@@ -231,7 +231,10 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
     const okreg = kl === "A" || kl === "B" || kl === "okregowa" ? podokreg : undefined;
     const lancuch = (od: KlasaSedziego) => ["3liga", "4liga", "okregowa", "A", "B"].slice(["3liga", "4liga", "okregowa", "A", "B"].indexOf(od)) as KlasaSedziego[];
     // IV liga: także sędziowie z uprawnieniami wyższych lig (np. lista 4 Ligi Podkarpackiej 2026/27) — tu: łańcuch od III ligi ZPN
-    glowny = wybierzGen(kl === "4liga" ? ["4liga", "3liga", "okregowa"] : lancuch(kl), "glowny", okreg);
+    // brak wolnych w klasie (wiele meczów tego dnia) — sędzia z wyższej klasy (prowadzi też niższe mecze), potem niższej
+    const wyzsze = (od: KlasaSedziego) => (["3liga", "4liga", "okregowa", "A", "B"] as KlasaSedziego[]).slice(0, ["3liga", "4liga", "okregowa", "A", "B"].indexOf(od)).reverse();
+    glowny = wybierzGen(kl === "4liga" ? ["4liga", "3liga", "okregowa", "A"] : [...lancuch(kl).slice(0, 1), ...wyzsze(kl), ...lancuch(kl).slice(1)], "glowny", okreg)
+      ?? wybierzGen(kl === "4liga" ? ["4liga", "3liga", "okregowa", "A"] : [...lancuch(kl), ...wyzsze(kl)], "dowolna", okreg);
     if (sklad.mozliwiKlubowi) spoleczni = moj ? tylkoSedziaGlowny(s, poziom) : (hashTekst(`${klucz}|spoleczni`) % 1000) / 1000 < (sz === "C" ? 0.85 : sz === "B" ? 0.6 : 0.2);
     if (!spoleczni) {
       const klA: KlasaSedziego[] = kl === "3liga" ? ["3liga", "4liga"] : kl === "4liga" ? ["4liga", "okregowa"] : kl === "okregowa" ? ["okregowa", "A"] : ["B", "A"];
