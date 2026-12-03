@@ -81,6 +81,7 @@ async function przebieg(b, sc, wariant) {
       // ujęcie szerokie z trybuny (niebo, maszty, trybuna naprzeciw) i niskie przy linii (murawa, krople, kałuże)
       if (ma) { await p.evaluate(() => window.__studio.ujecie([0, 26, 92], [0, 8, -40], 12)); await czekaj(5000); st.zrzuty.szeroko = await zrzut("02_szeroko"); }
       if (ma) { await p.evaluate(() => window.__studio.ujecie([-30, 1.6, 30], [-12, 1.0, 10], 12)); await czekaj(5000); st.zrzuty.nisko = await zrzut("03_nisko"); }
+      if (ma) { await p.evaluate(() => window.__studio.ujecie([10, 2.2, 22], [-20, 30, -60], 12)); await czekaj(5000); st.zrzuty.niebo = await zrzut("05_niebo"); }
       if (await klik("Zbliżenie", { limit: 15000 })) { await czekaj(5000); st.zrzuty.zblizenie = await zrzut("04_zblizenie"); }
       await klik("TV", { limit: 15000 }); await czekaj(3000);
     }

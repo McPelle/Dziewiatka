@@ -55,7 +55,7 @@ export function studioPogodySwiatla(o: {
   if (sw.gwiazdy) sw.gwiazdy.visible = false; // gwiazdy rysuje niebo (deterministycznie, tylko przy pogodnej nocy)
   if (scena.fog instanceof THREE.Fog) {
     const f = scena.fog;
-    if (p.pogoda === "mgla") { f.near = 6 + (1 - p.mgla.gestosc) * 20; f.far = Math.max(110, p.mgla.widocznosc); }
+    if (p.pogoda === "mgla") { f.near = 4 + (1 - p.mgla.gestosc) * 16; f.far = Math.max(220, p.mgla.widocznosc * 1.1); }
     else if (p.opad.rodzaj !== "brak") { f.near = 70; f.far = p.opad.rodzaj === "snieg" ? 300 - p.opad.natezenie * 110 : 380 - p.opad.natezenie * 120; }
     else if (p.mgla.dolina) { f.near = 40; f.far = 420; }
     else { f.near = 160; f.far = 620 - p.zachm * 80; }

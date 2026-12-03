@@ -217,7 +217,7 @@
  },
  "2168": {
   "miejscowosc": "Szachy",
-  "ulica": "Pojemność",
+  "ulica": "",
   "pojemnosc": null,
   "wymiary": "? x ?",
   "oswietlenie": "",
@@ -473,7 +473,7 @@
  },
  "1692": {
   "miejscowosc": "Majdan Stary",
-  "ulica": "Pojemność",
+  "ulica": "",
   "pojemnosc": null,
   "wymiary": "? x ?",
   "oswietlenie": "",
@@ -1265,7 +1265,7 @@
  },
  "2436": {
   "miejscowosc": "Gręzówka",
-  "ulica": "Pojemność",
+  "ulica": "",
   "pojemnosc": null,
   "wymiary": "? x ?",
   "oswietlenie": "",
@@ -1353,7 +1353,7 @@
  },
  "1473": {
   "miejscowosc": "Krzemień Drugi",
-  "ulica": "Pojemność",
+  "ulica": "",
   "pojemnosc": null,
   "wymiary": "? x ?",
   "oswietlenie": "",

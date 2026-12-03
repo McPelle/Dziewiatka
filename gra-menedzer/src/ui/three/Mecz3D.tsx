@@ -1495,7 +1495,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       const bx = pilka.position.x, bz = pilka.position.z;
       const scK = celebracja > 0 && strzelec ? postacie.get(strzelec) : undefined;
       const autoKam = stan.current.kamera === "auto";
-      if (wyjscie > 0) { camPoz.set(wyjscie > 6 ? 6 : 0, wyjscie > 6 ? 5 : 7, SZ / 2 + (wyjscie > 6 ? 12 : 20)); camCel.set(0, 1.2, wyjscie > 6 ? SZ / 2 - 6 : 4); }
+      // prezentacja: kamera reżysera tylko w trybie auto (wybrana kamera działa od razu); kadr ponad ławkami i sztabem (ławki x −12…−4 i 6…14)
+      if (wyjscie > 0 && (autoKam || !tvObraz)) { if (tvObraz) { camPoz.set(wyjscie > 6 ? 1 : 0, wyjscie > 6 ? 6.5 : 12, SZ / 2 + (wyjscie > 6 ? 12 : 18)); camCel.set(0, 1.2, wyjscie > 6 ? SZ / 2 - 6 : 3); } else { camPoz.set(wyjscie > 6 ? 6 : 0, wyjscie > 6 ? 5 : 7, SZ / 2 + (wyjscie > 6 ? 12 : 20)); camCel.set(0, 1.2, wyjscie > 6 ? SZ / 2 - 6 : 4); } }
       else if (m.karne && !m.koniec && powtorka <= 0 && autoKam) { camPoz.set(WX(80), 3.2, 2.5); camCel.set(WX(100), 1, 0); }
       else if (m.koniec && celebracja <= 0 && autoKam && !powtAkcji) { camPoz.set(-4, 9, SZ / 2 + 22); camCel.set(0, 1, SZ / 2 - 6); }
       else if (tryb === "powtObrot") { const a = czas * 0.35; camPoz.set(bx + Math.cos(a) * 13, 5.5, bz + Math.sin(a) * 13); camCel.set(bx, 1, bz); }
@@ -1522,7 +1523,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       else if (tryb === "szyna") { camPoz.set(bx - Math.sign(bx || 1) * 8, 1.25, SZ / 2 + 2.4); camCel.set(bx, 0.9, bz); } // niska kamera przy linii bocznej (teleobiektyw)
       else if (tryb === "zawodnik") { // kamera zawodnika: z perspektywy piłkarza na boisku najbliżej piłki, patrzy na piłkę
         let best: Postac | null = null, bd = 1e9; for (const u of ukladCache) { const p = postacie.get(u.id); if (!p || !p.g.visible) continue; const d = (p.g.position.x - bx) ** 2 + (p.g.position.z - bz) ** 2; if (d < bd) { bd = d; best = p; } }
-        if (best) { const dx = bx - best.g.position.x, dz = bz - best.g.position.z, L = Math.hypot(dx, dz) || 1; camPoz.set(best.g.position.x - (dx / L) * 2.2, 1.75, best.g.position.z - (dz / L) * 2.2); camCel.set(bx + (dx / L) * 8, 0.8, bz + (dz / L) * 8); }
+        if (best && tvObraz) { // obraz TV: kamera trzecioosobowa ~6 m za i ~3 m nad zawodnikiem najbliżej piłki (płynne przejęcie przez wygładzanie)
+          const dx = bx - best.g.position.x, dz = bz - best.g.position.z, L = Math.hypot(dx, dz) || 1; camPoz.set(best.g.position.x - (dx / L) * 6, 3, best.g.position.z - (dz / L) * 6); camCel.set(bx + (dx / L) * 6, 0.9, bz + (dz / L) * 6); }
+        else if (best) { const dx = bx - best.g.position.x, dz = bz - best.g.position.z, L = Math.hypot(dx, dz) || 1; camPoz.set(best.g.position.x - (dx / L) * 2.2, 1.75, best.g.position.z - (dz / L) * 2.2); camCel.set(bx + (dx / L) * 8, 0.8, bz + (dz / L) * 8); }
+        else { camPoz.set(bx - Math.sign(bx || 1) * 12, 6, bz + 16); camCel.set(bx, 1, bz); } // nikogo na boisku (prezentacja, przerwa) — kadr na piłkę zamiast starego położenia kamery
       }
       else if (tryb === "gora") { camPoz.set(bx * 0.4, 105, 18); camCel.set(bx * 0.4, 0, 0); }
       else { camPoz.set(bx - Math.sign(bx || 1) * 12, 10, bz + 19); camCel.set(bx, 1, bz); }

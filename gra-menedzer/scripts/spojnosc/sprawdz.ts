@@ -237,7 +237,7 @@ for (const n of wszystkieNazwy) {
 
 // ═══════════════════════ 3. Herby ═══════════════════════
 const PLIK_HERBU: Record<string, string> = {};
-for (const f of ["src/data/herby.ts", "src/data/herbyGen.ts"])
+for (const f of ["src/data/herby.ts", "src/data/herbyGen.ts", "src/data/herbyOryginaly.ts"]) // + herby `or-*` (scripts/oryginaly; Object.assign w herby.ts)
   for (const m of czytajPlik(f).matchAll(/"([^"]+)":\s*require\("([^"]+)"\)/g)) PLIK_HERBU[m[1]] = join(KORZEN, "src/data", m[2]);
 /** Klucz herbu jak kluczHerbu() z ui/Herb.tsx. */
 function kluczHerbu(n: string, herb?: string): string | undefined {

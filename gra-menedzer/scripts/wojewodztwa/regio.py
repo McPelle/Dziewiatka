@@ -86,6 +86,9 @@ def mecz(url: str, cache: str):
             "data": data.group(1) if data else ""}
 
 
+ETYKIETY_OBIEKTU = {"Miejscowość", "Ulica", "Pojemność", "Wymiary", "Oświetlenie", "Nawierzchnia", "Adres", "Kod pocztowy", "Województwo"}
+
+
 def stadion(url: str, cache: str):
     t = pobierz(url, cache)
     if not t:
@@ -94,7 +97,8 @@ def stadion(url: str, cache: str):
     def pole(n):
         m = re.search(rf"\n{n}\n\s*([^\n]*)\n", s)
         v = (m.group(1).strip() if m else "")
-        return "" if v in ("?", "-") else v
+        # puste pole na karcie obiektu: wyrażenie przeskakuje pustą linię i łapie etykietę następnego pola („Pojemność”)
+        return "" if v in ("?", "-") or v.rstrip(":") in ETYKIETY_OBIEKTU else v
     poj = pole("Pojemność")
     return {"miejscowosc": pole("Miejscowość"), "ulica": pole("Ulica"), "pojemnosc": int(poj) if poj.isdigit() else None,
             "wymiary": pole("Wymiary"), "oswietlenie": pole("Oświetlenie")}

@@ -31,6 +31,7 @@ import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj"
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
+import { ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
 import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
 import { rozliczObietnice } from "./rozmowy";
 import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
@@ -2378,6 +2379,7 @@ function nowySezonWlasciwy(s: StanGry) {
     let docel = tabele[ost].length;
     if (klasaZmienna(s.ligi[ost].nazwa) && szansa(0.4)) docel += szansa(0.5) ? 1 : -1; // nowe zgłoszenia / wycofania
     docel = Math.max(Math.max(8, typowaOst - 2), Math.min(Math.max(16, typowaOst), typowaOst + 2, docel));
+    docel = ograniczWzrostGrupy(s.ligi[ost].nazwa, docel, tabele[ost].length); // limit liczebności grupy wg regulaminu ZPN (liczebnoscGrupZpn.ts)
     let lista = nowe[ost].filter((id) => !wGore[ost].includes(id));
     // Nadmiar odpada z DOŁU tabeli tej ligi (nie spadkowicze, którzy właśnie do niej trafili) — jak wycofania/degradacje w ZPN.
     const kolejnoscOst = tabele[ost];
@@ -2408,7 +2410,7 @@ function nowySezonWlasciwy(s: StanGry) {
     if (/klasa (b|c)\b/i.test(s.ligi[ost].nazwa)) {
       const typowa = s.rozmiaryStart?.[ost] ?? tabele[ost].length;
       // Sufit grupy: typowa +2 i najwyżej +2 względem minionego sezonu (ZPN nie powiększa grupy skokowo w jedno lato).
-      const sufit = Math.min(typowa + 2, tabele[ost].length + 2);
+      const sufit = ograniczWzrostGrupy(s.ligi[ost].nazwa, Math.min(typowa + 2, tabele[ost].length + 2), Math.max(typowa, tabele[ost].length));
       // Reaktywacje: kluby wycofane z rozgrywek wracają pod tą samą nazwą (herb, barwy, stadion, historia) — od najniższej klasy.
       const doReaktywacji = Object.values(s.kluby).filter((k) => k.pozaPiramida && k.wycofany && k.wycofany.powrot <= s.sezon + 1 && trafiaDo(k, s.ligi[ost - 1]?.nazwa ?? s.ligi[ost].nazwa, s.ligi[ost].nazwa));
       for (const k of doReaktywacji.slice(0, 2)) {

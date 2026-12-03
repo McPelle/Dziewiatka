@@ -94,7 +94,9 @@ export function planPogodySwiatla(w: WejsciePlanu): PlanPogodySwiatla {
   if (pogoda === "snieg") { if (sniegDozwolony(w.data, Math.min(temp, 0.5))) temp = Math.min(temp, 0.5 - losDnia(dna, 3) * 2.5); else pogoda = "deszcz"; }
 
   // ——— zachmurzenie ———
-  const zGenZachm = d ? d.zachm : 0.3 + losDnia(dna, 1) * 0.3;
+  // szczegóły generatora tylko, gdy zgadzają się z kategorią meczu (inaczej — np. wymuszone „słońce” w deszczowy dzień — z DNA dnia)
+  const zgodny = zGen === pogoda;
+  const zGenZachm = d && (zgodny || pogoda !== "slonce") ? d.zachm : 0.08 + losDnia(dna, 1) * 0.32;
   const zachm = pogoda === "deszcz" ? Math.max(0.86, zGenZachm) : pogoda === "snieg" ? Math.max(0.9, zGenZachm) : pogoda === "mgla" ? 1 : zGenZachm <= 0.6 ? zGenZachm : 0.42 + (zGenZachm - 0.6) * 0.4; // „słońce” z warunków meczu: najwyżej przejaśnienia
 
   // ——— opad ———
@@ -124,7 +126,8 @@ export function planPogodySwiatla(w: WejsciePlanu): PlanPogodySwiatla {
   else if (nizina && mies >= 9 && mies <= 11 && pogoda !== "snieg" && (d?.mgla ?? 0) >= 1 && (godz < 11 || wysSt < 6)) { gestosc = 0.22 + losDnia(dna, 11) * 0.12; dolina = true; }
   else if (pogoda === "deszcz") gestosc = 0.12 + opad.natezenie * 0.15;
   else if (pogoda === "snieg") gestosc = 0.15 + opad.natezenie * 0.2;
-  const widocznosc = Math.round(pogoda === "mgla" ? 320 - gestosc * 240 : gestosc > 0 ? 900 - gestosc * 1400 : 4000);
+  // mecz w mgle trwa, dopóki sędzia ze środka widzi obie bramki — zasięg widzenia meczu ≥ ~250 m (gęściej: mecz by przerwano)
+  const widocznosc = Math.round(pogoda === "mgla" ? 560 - gestosc * 340 : gestosc > 0 ? 900 - gestosc * 1400 : 4000);
 
   // ——— murawa: stan boiska z generatora (ten sam co w relacji i silniku meczu) ———
   const naw = w.nadpisz?.murawa ?? k.murawa;
@@ -139,7 +142,7 @@ export function planPogodySwiatla(w: WejsciePlanu): PlanPogodySwiatla {
   const mokreKody = new Set(["mokra", "miekka", "ciezka", "blotnista", "kaluze", "zalana", "rozmarzajaca"]);
   let mokro = pogoda === "deszcz" ? 0.55 + opad.natezenie * 0.45 : sb && mokreKody.has(sb.kod) ? 0.45 : pogoda === "mgla" ? 0.25 : 0;
   if (pogoda === "snieg" && !sniegNaPlycie) mokro = 0.3;
-  if (pogoda === "slonce") mokro *= 0.6; // po porannym deszczu murawa przesycha do meczu
+  if (pogoda === "slonce") mokro *= zgodny ? 0.6 : 0; // po porannym deszczu murawa przesycha do meczu
   const kaluze = (sb ? sb.kod === "kaluze" || sb.kod === "zalana" || (sb.kod === "blotnista" && opad.natezenie > 0.5) : false) || (pogoda === "deszcz" && opad.natezenie > 0.75 && pr.drenaz < 0.7);
   const szron = !sniegNaPlycie && temp <= 1 && pogoda !== "deszcz" && (wysSt < 10 || pogoda === "mgla") ? ogr(0.35 + (1 - temp) * 0.08) : 0;
 
@@ -162,7 +165,7 @@ export function planPogodySwiatla(w: WejsciePlanu): PlanPogodySwiatla {
     pogoda === "slonce" ? (zachm < 0.3 ? "pogodnie" : "przejaśnienia") : pogoda === "deszcz" ? (opad.mzawka ? "mżawka" : opad.natezenie > 0.8 ? "ulewa" : "deszcz") : pogoda === "snieg" ? (opad.natezenie > 0.8 ? "śnieżyca" : "śnieg") : "mgła",
     `zachm. ${Math.round(zachm * 100)}%`, `wiatr ${Math.round(kmh)} km/h (porywy ${Math.round(porywy)}) z ${Math.round(zKierunku)}°`,
     gestosc > 0 ? `mgła ${dolina ? "w dolinie " : ""}${Math.round(gestosc * 100)}% (widać ~${widocznosc} m)` : "",
-    `murawa: ${pogoda === "deszcz" && !(sb && mokreKody.has(sb.kod)) ? "mokra murawa" : sb?.nazwa ?? "—"}${kaluze ? ", kałuże" : ""}${odsniezona ? ", odśnieżona" : ""}${sniegWokol ? `, śnieg wokół${pokrywaCm ? ` ${pokrywaCm} cm` : ""}` : ""}`,
+    `murawa: ${pogoda === "deszcz" && !(sb && mokreKody.has(sb.kod)) ? "mokra murawa" : pogoda === "slonce" && !zgodny && sb?.mokro ? "przeschnięta" : sb?.nazwa ?? "—"}${kaluze ? ", kałuże" : ""}${odsniezona ? ", odśnieżona" : ""}${sniegWokol ? `, śnieg wokół${pokrywaCm ? ` ${pokrywaCm} cm` : ""}` : ""}`,
     obiektMa ? (wlaczone ? "jupitery włączone" : "jupitery wyłączone") : "brak masztów — dzienne światło",
   ].filter(Boolean).join(" · ");
 

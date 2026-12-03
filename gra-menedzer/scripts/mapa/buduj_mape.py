@@ -301,6 +301,17 @@ def strefa_grupy(nazwa, poziom):
     return f"{'Okręgówka' if poziom == 'OKR' else 'Klasa A'} gr. {g.group(1)}", "strefa"
 for woj in sorted({k["woj"] for k in kluby if k.get("woj")}):
     if len(pod_kand[woj]) >= 2: continue
+    # podokręgi ZPN z nazw ścieżek (generator województw: konfig `podokregi` — przydział grup do podokręgów wg ZPN),
+    # gdy nazwy lig ich nie niosą (grupy numerowane) — pierwszeństwo przed strefami terytorialnymi grup
+    ps = [k for k in kluby if k.get("woj") == woj and k.get("podSc") and k["poz"] >= 6]
+    if len({k["podSc"] for k in ps}) >= 2:
+        for k in ps:
+            pod_kand[woj].add(k["podSc"])
+            o = obiekty.get(k["nazwa"])
+            ll = (o["lon"], o["lat"]) if o and "lat" in o else ((k["wsp"][1], k["wsp"][0]) if k["wsp"] else None)
+            if not ll: continue
+            x, y = rzut(*ll); pkt_kluby.append((woj, k["podSc"], Point(float(x), float(y))))
+        continue
     kw = [k for k in kluby if k.get("woj") == woj and k.get("okr")]
     pole = "okr" if len({k["okr"] for k in kw}) >= 2 else "grA" if len({k.get("grA") for k in kluby if k.get("woj") == woj and k.get("grA")}) >= 2 else None
     if not pole: continue

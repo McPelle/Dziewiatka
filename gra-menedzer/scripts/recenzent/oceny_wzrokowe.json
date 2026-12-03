@@ -2447,6 +2447,358 @@
    "dhash": {
     "527_kariery_lodzkie_iv_mapa.png": "3d490b0f4b1d6736"
    }
+  },
+  "kariera/transfery_wypozycz": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 8,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Filtry rynku czytelne; nad nimi blok „Dostępni na testy / Brak kandydatów” o wolnych zawodnikach — na zakładce Wypożycz nie na temat, a zakładka zaczyna się od ściany tekstu.",
+   "poprawki": [
+    {
+     "problem": "Transfery: blok wolnych zawodników/okna wyświetla się nad każdą zakładką rynku (Wypożycz, Sprzedaj) — filtry i lista dopiero po przewinięciu",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/Transfery.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "zwijany nagłówek okna transferowego; blok „Dostępni na testy” tylko na zakładce Bez klubu"
+    }
+   ],
+   "dhash": {
+    "034_kariera_transfery_wypozycz.png": "396f777f776d3f33",
+    "033_kariera_transfery_wypozycz.png": "38797d3f677fef33"
+   }
+  },
+  "kariera/transfery_sprzedaj": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 8,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Jak wyżej; sortowanie OVR/Potencjał/Najmłodsi czytelne.",
+   "poprawki": [],
+   "dhash": {
+    "035_kariera_transfery_sprzedaj.png": "396f777f736d3f33",
+    "034_kariera_transfery_sprzedaj.png": "38797d3f7f7f7d33"
+   }
+  },
+  "kariera/akademia_u19": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 8,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Lista U-19 czytelna (pozycje kolorami, gwiazdki talentów). Wyszarzone „Powołaj ›” bez wyjaśnienia, dlaczego nieaktywne.",
+   "poprawki": [
+    {
+     "problem": "Akademia: nieaktywny przycisk „Powołaj” bez podpowiedzi (limit kadry? wiek?)",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/Akademia.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "podpis pod przyciskiem albo toast z powodem blokady"
+    }
+   ],
+   "dhash": {
+    "044_kariera_akademia_u19.png": "3f0f595959897959",
+    "045_kariera_akademia_u19_2.png": "3f59195939595959",
+    "042_kariera_akademia_u19.png": "3c5fb5b99db9bdb9",
+    "043_kariera_akademia_u19_2.png": "3d19bdbd995dfdbd"
+   }
+  },
+  "kariera/wiadomosci": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Wiadomości z ikonami, decyzje oznaczone — dobre, żywe teksty.",
+   "poprawki": [],
+   "dhash": {
+    "095_kariera_wiadomosci.png": "397f7f2d5b331fb6",
+    "093_kariera_wiadomosci.png": "386f7f3f1d773fb6"
+   }
+  },
+  "mecz3d_ekstraklasa_dzien/wybor": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Wybór meczu: lista klubów z herbami, wyróżnienie gospodarza/gościa ikonami; długa chmura lig nad listą.",
+   "poprawki": [],
+   "dhash": {
+    "001_mecz3d_ekstraklasa_dzien_wybor.png": "5e0c39fcf878b8f8"
+   }
+  },
+  "mecz3d_ekstraklasa_noc/wybor": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 7,
+    "grafika": 7,
+    "realizm": 8,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Przy 390 px najpierw kilkanaście chipów podokręgów — kluby Ekstraklasy dopiero po długim przewinięciu.",
+   "poprawki": [],
+   "dhash": {
+    "001_mecz3d_ekstraklasa_noc_wybor.png": "667c6f395e2cf95c"
+   }
+  },
+  "mecz3d_klasaB_deszcz/przedmecz_po": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 7,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Nakładka „Rozpocznij mecz” na scenie 3D czytelna, ale wiersze informacji o piłce/zmianach przy 430 px wychodzą poza boki nakładki. Prawdziwe marki w treści: „atest FIFA Quality”, a w Ekstraklasie „adidas Ekstraklasa PRO” (pilki.ts).",
+   "poprawki": [
+    {
+     "problem": "Prawdziwe marki w treści meczu: piłki „adidas …”, „atest FIFA Quality” (także sponsorzy w nazwach lig: PKO BP, Betclic, R-GOL.com) — sprzeczne z zasadą „bez prawdziwych marek”",
+     "priorytet": 2,
+     "pliki": [
+      "src/engine/pilki.ts",
+      "src/data/"
+     ],
+     "wykonawca": "dane świata (ligi, kluby)",
+     "propozycja": "neutralne nazwy piłek (np. „oficjalna piłka ligi”, „piłka z atestem”), decyzja koordynatora co do nazw lig ze sponsorem"
+    },
+    {
+     "problem": "Przedmecz: tekst nakładki „Rozpocznij mecz” (zasady zmian, piłka) wychodzi poza boki nakładki",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/MeczNaZywo.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "padding poziomy + zawijanie, mniejsza czcionka 2. linii"
+    }
+   ],
+   "dhash": {
+    "004_mecz3d_klasaB_deszcz_przedmecz_po.png": "e8e059cd567f5757"
+   }
+  },
+  "mecz3d_klasaB_deszcz/widok_2d": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Widok 2D czytelny, baner GOOL! z autorem; kropki to tylko kolory bez numerów.",
+   "poprawki": [],
+   "dhash": {
+    "013_mecz3d_klasaB_deszcz_widok_2d.png": "e86d69984c577b6f"
+   }
+  },
+  "mecz3d_ekstraklasa_dzien/przedmecz_po": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 7,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Jak klasa B; dodatkowo tekst o 5 zmianach w 3 przerwach przycięty po bokach nakładki.",
+   "poprawki": [],
+   "dhash": {
+    "004_mecz3d_ekstraklasa_dzien_przedmecz_po.png": "e8bb38c95e452f7f"
+   }
+  },
+  "mecz3d_ekstraklasa_noc/przedmecz_po": {
+   "ocena": 5,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 5,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Noc: scena za nakładką oświetlona jak w dzień.",
+   "poprawki": [],
+   "dhash": {
+    "004_mecz3d_ekstraklasa_noc_przedmecz_po.png": "a80f79e95e513b6b"
+   }
+  },
+  "kariery_malopolskie_okregowa/terminarz": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Terminarz z herbami, D/W czytelne; pojedyncze ucięte nazwy („Spójnia Osiek-Zimn…”).",
+   "poprawki": [],
+   "dhash": {
+    "546_kariery_malopolskie_okregowa_terminarz.png": "2c3f1d1f1f0f1f36"
+   }
+  },
+  "kariery_malopolskie_okregowa/mapa": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Mapa Małopolski z grupami klubów i reliefem — ładna; skupiska herbów nachodzą na siebie.",
+   "poprawki": [],
+   "dhash": {
+    "547_kariery_malopolskie_okregowa_mapa.png": "2c49530f2d1d4736"
+   }
+  },
+  "kariery_pomorskie_a/wybor_klubu": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Lista klas A z herbami i OVR — czytelna, opcja własnego klubu na górze.",
+   "poprawki": [],
+   "dhash": {
+    "561_kariery_pomorskie_a_wybor_klubu.png": "5c3f717531777575"
+   }
+  },
+  "kariery_pomorskie_a/mapa": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Pomorze z Morzem Bałtyckim, herby skupione wokół Gdańska nachodzą na siebie.",
+   "poprawki": [],
+   "dhash": {
+    "567_kariery_pomorskie_a_mapa.png": "3d4bce4637654736"
+   }
+  },
+  "kariery_podkarpackie_b/terminarz": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelny; herby generowane spójne.",
+   "poprawki": [],
+   "dhash": {
+    "586_kariery_podkarpackie_b_terminarz.png": "3d371b1d1f8f0f36"
+   }
+  },
+  "kariery_podkarpackie_b/mapa": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Podkarpacie z granicą podokręgu Krosno — dobre.",
+   "poprawki": [],
+   "dhash": {
+    "587_kariery_podkarpackie_b_mapa.png": "3d4b1f331f475736"
+   }
+  },
+  "kariery_lodzkie_iv/profil_zawodnika": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Profil bramkarza: koszulka z numerem, OVR/POT w pierścieniach, radar umiejętności — klasa AAA jak na UI 2D.",
+   "poprawki": [],
+   "dhash": {
+    "524_kariery_lodzkie_iv_profil_zawodnika.png": "3d19191f0d695f0f"
+   }
+  },
+  "kariery_lodzkie_iv/terminarz": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelny; ucięte długie nazwy („Polonia Piotrków Try…”).",
+   "poprawki": [],
+   "dhash": {
+    "526_kariery_lodzkie_iv_terminarz.png": "3d0d0f0f0d0f1f36"
+   }
   }
  }
 }

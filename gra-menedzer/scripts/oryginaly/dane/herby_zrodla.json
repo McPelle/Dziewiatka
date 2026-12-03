@@ -1673,5 +1673,14 @@
   ],
   "plik": "assets/herby/nowy-sla-siodemka-tychy.png",
   "data": "2026-12-03"
+ },
+ "3632": {
+  "plik": "assets/herby/3632.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kandydat",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/korona-strozewo-chodziez (herb https://futbolowe.abceo.pl/images/kluby/korona-strozewo-chodziez.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/korona-strozewo-chodziez.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "data": "2026-12-03"
  }
 }

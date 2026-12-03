@@ -209,5 +209,26 @@
   ],
   "nazwy": {
     "KKS II Kalisz": "KKS 1925 II Kalisz"
-  }
+  },
+  "przypisanie": {
+    "Klasa_B/wielkopolska_IV": "Klasa_A/wielkopolska_III",
+    "Klasa_B/wielkopolska_X": "Klasa_A/wielkopolska_VI"
+  },
+  "podokregi": {
+    "Klasa_B/wielkopolska_I": "Piła",
+    "Klasa_B/wielkopolska_II": "Piła",
+    "Klasa_B/wielkopolska_III": "Poznań",
+    "Klasa_B/wielkopolska_IV": "Poznań",
+    "Klasa_B/wielkopolska_V": "Poznań",
+    "Klasa_B/wielkopolska_VI": "Poznań",
+    "Klasa_B/wielkopolska_VII": "Poznań",
+    "Klasa_B/wielkopolska_VIII": "Leszno",
+    "Klasa_B/wielkopolska_IX": "Leszno",
+    "Klasa_B/wielkopolska_X": "Leszno",
+    "Klasa_B/wielkopolska_XI": "Konin",
+    "Klasa_B/wielkopolska_XII": "Konin",
+    "Klasa_B/wielkopolska_XIII": "Kalisz",
+    "Klasa_B/wielkopolska_XIV": "Kalisz"
+  },
+  "podokregiZrodlo": "Przydział grup do 5 podokręgów WZPN (Poznań, Kalisz, Konin, Leszno, Piła) wg Pucharu Polski podokręgów, w którym grają kluby grupy (puchar podokręgu = kluby tego podokręgu): karty klubów 90minut.pl („Puchar Polski …, grupa: Wielkopolski ZPN - <podokręg>”, 2022/23–2026/27) i terminarze regiowyniki.pl …/Puchar_Polski/OZPN_<podokręg>/ (2024/25–2026/27). Klasa B: I–II Piła (11/11, 10/11 klubów), III–VII Poznań (III: 8 Poznań / 4 Piła), VIII–X Leszno (X: 7 Leszno / 4 Kalisz), XI–XII Konin, XIII–XIV Kalisz. `przypisanie`: grupa B awansuje do klasy A swojego podokręgu (B IV — klasa A III, Poznań 14/14; B X — klasa A VI, Leszno 14/14) zamiast najbliższej grupy (A V: 8 Poznań / 6 Leszno; A VIII: Kalisz). Grupy mieszane (A II: 7 Piła / 6 Poznań; A V) — jak dotąd (położenie klubów)."
 }

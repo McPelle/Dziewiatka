@@ -4,6 +4,7 @@
 import { NAZWY_EPOKI, NAZWY_OFICJALNE } from "../../data/nazwyLigOficjalne";
 import { Los } from "../generatorSwiata/los";
 import { wojLigi } from "../regiony";
+import { ograniczWzrostGrupy } from "../liczebnoscGrupZpn";
 import type { StanGry } from "../types";
 import { bezSponsora, nazwaZeSponsorem, sponsorKrajowy, sponsorLigiRegionalnej } from "./nazwy";
 import { zapiszZmiane, type StanEpoki } from "./stan";
@@ -96,6 +97,7 @@ export function liczebnoscGrup(s: StanGry, e: StanEpoki, ziarno: number): { liga
     if (ile <= 10 && typ < 14 && los.szansa(0.5)) na = Math.min(14, typ + KROK_GRUPY);        // za mała grupa — ZPN uzupełnia stopniowo (cel 12–14)
     else if (i === ost && ile >= 16 && typ > 14 && los.szansa(0.35)) na = Math.max(14, typ - KROK_GRUPY); // przerośnięta najniższa grupa — mniej drużyn
     else if (i === ost && ile <= 12 && typ <= 12 && los.szansa(0.08)) na = typ + (los.szansa(0.5) ? 1 : KROK_GRUPY); // napływ nowych zgłoszeń
+    na = ograniczWzrostGrupy(n, na, typ); // limit liczebności grup klasy B z regulaminu ZPN (np. LZPN: do 12)
     if (na !== typ) {
       s.rozmiaryStart[i] = na;
       out.push({ liga: n, z: typ, na });

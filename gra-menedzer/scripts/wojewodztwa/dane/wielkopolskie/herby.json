@@ -314,11 +314,15 @@
  "3632": {
   "status": "nowy",
   "klucz": "3632",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/6/98528d5ab6d1f7a78997d7018a9d20d1e3e2bb.png",
+  "zrodlo": "https://futbolowe.abceo.pl/images/kluby/korona-strozewo-chodziez.png",
   "kolory": [
    "#7090f0",
    "#d0d0f0"
-  ]
+  ],
+  "zrodloTyp": "abceo",
+  "strona": "https://futbolowe.abceo.pl/klub/korona-strozewo-chodziez",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/6/98528d5ab6d1f7a78997d7018a9d20d1e3e2bb.png",
+  "opis": "herb z przezroczystością 664×759 px zamiast herbu na niebieskim prostokącie (futbolowo) — scripts/oryginaly/tla.py (kandydat)"
  },
  "3598": {
   "status": "nowy",
@@ -1491,8 +1495,17 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/7/403b9cef35ec2165f03df53167bc657b1d6dfa.jpg"
  },
  "3798": {
-  "status": "zaslepka",
-  "uwaga": "kontrola: obraz zastępczy (wspólny dla wielu klubów) albo tło bez przezroczystości"
+  "status": "nowy",
+  "klucz": "3798",
+  "zrodlo": "https://futbolowe.abceo.pl/images/kluby/masovia-kraszewice.png",
+  "zrodloTyp": "abceo",
+  "strona": "https://futbolowe.abceo.pl/klub/masovia-kraszewice",
+  "opis": "herb z karty klubu Masovia Kraszewice (Kraszewice) w katalogu futbolowe.abceo.pl",
+  "poprzednieZrodlo": null,
+  "kolory": [
+   "#1010f0",
+   "#f0f010"
+  ]
  },
  "3797": {
   "status": "nowy",
@@ -1917,8 +1930,17 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/8/3100b61dd2256880da7837f38d81f922f4e40a.jpg"
  },
  "9166": {
-  "status": "zaslepka",
-  "uwaga": "kontrola: obraz zastępczy (wspólny dla wielu klubów) albo tło bez przezroczystości"
+  "status": "nowy",
+  "klucz": "9166",
+  "zrodlo": "https://futbolowe.abceo.pl/images/kluby/ks-rogozno.png",
+  "zrodloTyp": "abceo",
+  "strona": "https://futbolowe.abceo.pl/klub/ks-rogozno",
+  "opis": "herb z karty klubu KS Rogoźno (Rogoźno) w katalogu futbolowe.abceo.pl",
+  "poprzednieZrodlo": null,
+  "kolory": [
+   "#f01030",
+   "#301030"
+  ]
  },
  "3729": {
   "status": "nowy",
@@ -2008,8 +2030,17 @@
   ]
  },
  "8769": {
-  "status": "zaslepka",
-  "uwaga": "kontrola: obraz zastępczy (wspólny dla wielu klubów) albo tło bez przezroczystości"
+  "status": "nowy",
+  "klucz": "8769",
+  "zrodlo": "https://futbolowe.abceo.pl/images/kluby/old-boys-sady-pluton-przezmierowo.png",
+  "zrodloTyp": "abceo",
+  "strona": "https://futbolowe.abceo.pl/klub/old-boys-sady-pluton-przezmierowo",
+  "opis": "herb z karty klubu Old Boys Sady/Pluton Przeźmierowo (Boys Sady/Pluton Przeźmierowo) w katalogu futbolowe.abceo.pl",
+  "poprzednieZrodlo": null,
+  "kolory": [
+   "#307050",
+   "#101030"
+  ]
  },
  "3862": {
   "status": "nowy",
@@ -2241,8 +2272,17 @@
   ]
  },
  "3833": {
-  "status": "zaslepka",
-  "uwaga": "kontrola: obraz zastępczy (wspólny dla wielu klubów) albo tło bez przezroczystości"
+  "status": "nowy",
+  "klucz": "3833",
+  "zrodlo": "https://futbolowe.abceo.pl/images/kluby/huragan-michorzewo.png",
+  "zrodloTyp": "abceo",
+  "strona": "https://futbolowe.abceo.pl/klub/huragan-michorzewo",
+  "opis": "herb z karty klubu Huragan Michorzewo (Michorzewo) w katalogu futbolowe.abceo.pl",
+  "poprzednieZrodlo": null,
+  "kolory": [
+   "#f0f0f0",
+   "#101010"
+  ]
  },
  "3745": {
   "status": "nowy",
@@ -2790,8 +2830,17 @@
   "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3918.jpg"
  },
  "6475": {
-  "status": "zaslepka",
-  "uwaga": "kontrola: obraz zastępczy (wspólny dla wielu klubów) albo tło bez przezroczystości"
+  "status": "nowy",
+  "klucz": "6475",
+  "zrodlo": "https://futbolowe.abceo.pl/images/kluby/blekitni-chruszczyny.png",
+  "zrodloTyp": "abceo",
+  "strona": "https://futbolowe.abceo.pl/klub/blekitni-chruszczyny",
+  "opis": "herb z karty klubu Błękitni Chruszczyny (Chruszczyny) w katalogu futbolowe.abceo.pl",
+  "poprzednieZrodlo": null,
+  "kolory": [
+   "#f0f0f0",
+   "#10b0d0"
+  ]
  },
  "3795": {
   "status": "zaslepka",
@@ -2828,8 +2877,17 @@
   ]
  },
  "3816": {
-  "status": "zaslepka",
-  "uwaga": "kontrola: obraz zastępczy (wspólny dla wielu klubów) albo tło bez przezroczystości"
+  "status": "nowy",
+  "klucz": "3816",
+  "zrodlo": "https://futbolowe.abceo.pl/images/kluby/tarchalanka-tarchaly-wielkie.png",
+  "zrodloTyp": "abceo",
+  "strona": "https://futbolowe.abceo.pl/klub/tarchalanka-tarchaly-wielkie",
+  "opis": "herb z karty klubu Tarchalanka Tarchały Wielkie (Tarchały Wielkie) w katalogu futbolowe.abceo.pl",
+  "poprzednieZrodlo": null,
+  "kolory": [
+   "#f0f0f0",
+   "#109030"
+  ]
  },
  "1473": {
   "status": "nowy",

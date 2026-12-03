@@ -774,7 +774,9 @@ def etap_model(woj, kf, odswiez=False):
         dol = klucz_l[s[-1]]
         et = dol["et"]
         if et.startswith("gr."):
-            nazwana = next((klucz_l[x]["et"] for x in reversed(s) if klucz_l[x]["et"] and not klucz_l[x]["et"].startswith("gr.") and klucz_l[x]["kat"] != "IV"), None)
+            # podokręg ZPN grupy z konfiguracji (`podokregi`: klucz grupy → podokręg wg ZPN) ma pierwszeństwo przed odległością
+            pk = (kf.get("podokregi") or {}).get(s[-1])
+            nazwana = pk or next((klucz_l[x]["et"] for x in reversed(s) if klucz_l[x]["et"] and not klucz_l[x]["et"].startswith("gr.") and klucz_l[x]["kat"] != "IV"), None)
             if not nazwana and siedziby and dol.get("centrum"):
                 nazwana = min(siedziby, key=lambda o: geo.km(siedziby[o], dol["centrum"]))
             kl_ = {"A": "klasa A", "B": "klasa B", "C": "klasa C", "OKR": "okręgowa", "V": "V liga"}.get(dol["kat"], "")

@@ -1837,7 +1837,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/924/informacje/Stadion_Miejski/",
    "wymiary": "100 x 67",
-   "rok": null,
+   "rok": 1949,
    "przydomek": null,
    "wiki": null,
    "herb": "17",
@@ -1845,7 +1845,8 @@
     "#0057b8",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1051&id_sezon=109 („niebiesko-białe”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1051&id_sezon=109 („niebiesko-białe”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/janowianka-janow-lubelski („Rok założenia: 1949”)"
   },
   "149": {
    "id": "149",
@@ -2471,7 +2472,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=6044&id_sezon=109",
    "wymiary": "97 x 47 m",
-   "rok": null,
+   "rok": 2002,
    "przydomek": null,
    "wiki": null,
    "herb": "181",
@@ -2483,7 +2484,8 @@
     "#ffd700",
     "#1e2a50"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=6044&id_sezon=109 („żółto-granatowe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=6044&id_sezon=109 („żółto-granatowe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/absolwent-domaszewnica-ulan-majorat („Rok założenia: 2002”)"
   },
   "29": {
    "id": "29",
@@ -2625,7 +2627,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4740&id_sezon=109",
    "wymiary": "91 x 51 m",
-   "rok": null,
+   "rok": 1998,
    "przydomek": null,
    "wiki": null,
    "herb": "43",
@@ -2637,7 +2639,8 @@
     "#0057b8",
     "#ffd700"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4740&id_sezon=109 („niebiesko-żółto-zielone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4740&id_sezon=109 („niebiesko-żółto-zielone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/frassati-fajslawice („Rok założenia: 1998”)"
   },
   "36": {
    "id": "36",
@@ -2704,7 +2707,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/1710/informacje/Stadion_LKS_Vitrum/",
    "wymiary": "100 x 67",
-   "rok": null,
+   "rok": 1950,
    "przydomek": null,
    "wiki": null,
    "herb": "49",
@@ -2716,7 +2719,8 @@
     "#ffffff",
     "#d7141a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1758&id_sezon=109 („biało-czerwono-zielone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1758&id_sezon=109 („biało-czerwono-zielone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/vitrum-wola-uhruska („Rok założenia: 1950”)"
   },
   "41": {
    "id": "41",
@@ -2808,7 +2812,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": "90 x 50 m",
-   "rok": null,
+   "rok": 2013,
    "przydomek": null,
    "wiki": null,
    "herb": "5978",
@@ -2816,7 +2820,8 @@
     "#000000",
     "#ffd700"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=10805&id_sezon=109 („czarno-żółte”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=10805&id_sezon=109 („czarno-żółte”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/orzel-srebrzyszcze („Rok założenia: 2013”)"
   },
   "44": {
    "id": "44",
@@ -2833,7 +2838,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/1286/informacje/Stadion_Sportowy/",
    "wymiary": "105 x 54",
-   "rok": null,
+   "rok": 1997,
    "przydomek": null,
    "wiki": null,
    "herb": "44",
@@ -2845,7 +2850,8 @@
     "#000000",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1078&id_sezon=109 („czarno-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1078&id_sezon=109 („czarno-białe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/klos-gmina-chelm („Rok założenia: 1997”)"
   },
   "47": {
    "id": "47",
@@ -3060,7 +3066,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/1329/informacje/Stadion_MKS_Opolanin/",
    "wymiary": "105 x 68",
-   "rok": null,
+   "rok": 1949,
    "przydomek": null,
    "wiki": null,
    "herb": "15",
@@ -3068,7 +3074,8 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1317&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1317&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/opolanin-opole-lubelskie („Rok założenia: 1949”)"
   },
   "6": {
    "id": "6",
@@ -3326,7 +3333,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-gminny-w-zawadzie/stadion-51823.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 2011,
    "przydomek": null,
    "wiki": null,
    "herb": "5974",
@@ -3334,7 +3341,8 @@
     "#d7141a",
     "#ffd700"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=17114&id_sezon=109 („czerwono-żółto-białe”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=17114&id_sezon=109 („czerwono-żółto-białe”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/gryf-gmina-zamosc („Rok założenia: 2011”)"
   },
   "7775": {
    "id": "7775",
@@ -3358,7 +3366,12 @@
    "barwyHerbu": [
     "#f0f030",
     "#101010"
-   ]
+   ],
+   "barwy": [
+    "#1b8a3a",
+    "#d7141a"
+   ],
+   "barwyZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/bodaczow („zielono-czerwono-żółte”; odcienie przybliżone wg opisu)"
   },
   "171": {
    "id": "171",
@@ -3375,7 +3388,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1591&id_sezon=109",
    "wymiary": "102 x 66 m",
-   "rok": null,
+   "rok": 1923,
    "przydomek": null,
    "wiki": null,
    "herb": "171",
@@ -3383,7 +3396,8 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1591&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1591&id_sezon=109 („biało-niebieskie”; odcienie przybliżone wg opisu; futbolowo.pl podawało inne)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/sokol-zwierzyniec („Rok założenia: 1923”)"
   },
   "529": {
    "id": "529",
@@ -3479,7 +3493,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-gminny-w-chom%2526%2523281ciskach-du%2526%2523380ych/stadion-10208.html",
    "wymiary": "105 x 65 m",
-   "rok": null,
+   "rok": 1993,
    "przydomek": null,
    "wiki": null,
    "herb": "13",
@@ -3491,7 +3505,8 @@
     "#1b8a3a",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4239&id_sezon=109 („zielono-żólto-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4239&id_sezon=109 („zielono-żólto-białe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/omega-stary-zamosc („Rok założenia: 1993”)"
   },
   "75": {
    "id": "75",
@@ -3565,7 +3580,12 @@
    "barwyHerbu": [
     "#f0f0f0",
     "#101010"
-   ]
+   ],
+   "barwy": [
+    "#ffffff",
+    "#0057b8"
+   ],
+   "barwyZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/huragan-hrubieszow („biało-niebieskie-żółte”; odcienie przybliżone wg opisu)"
   },
   "173": {
    "id": "173",
@@ -3681,7 +3701,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-glkst-tytan/stadion-78603.html",
    "wymiary": "102 x 68 m",
-   "rok": null,
+   "rok": 1979,
    "przydomek": null,
    "wiki": null,
    "herb": "86",
@@ -3693,7 +3713,8 @@
     "#ffd700",
     "#0057b8"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1707&id_sezon=109 („żółto-niebieskie”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1707&id_sezon=109 („żółto-niebieskie”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/tytan-wisznice („Rok założenia: 1979”)"
   },
   "34": {
    "id": "34",
@@ -3710,7 +3731,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=938&id_sezon=109",
    "wymiary": "110 x 75 m",
-   "rok": null,
+   "rok": 1947,
    "przydomek": null,
    "wiki": null,
    "herb": "34",
@@ -3722,7 +3743,8 @@
     "#1b8a3a",
     "#d7141a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=938&id_sezon=109 („zielono-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=938&id_sezon=109 („zielono-czerwone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/dwernicki-stoczek-lukowski („Rok założenia: 1947”)"
   },
   "27": {
    "id": "27",
@@ -3930,7 +3952,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 2000,
    "przydomek": null,
    "wiki": null,
    "herb": "187",
@@ -3942,7 +3964,8 @@
     "#ffffff",
     "#000000"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=12655&id_sezon=109 („biało-czarno-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=12655&id_sezon=109 („biało-czarno-czerwone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/armaty-stoczek-lukowski („Rok założenia: 2000”)"
   },
   "95": {
    "id": "95",
@@ -4077,7 +4100,12 @@
    "barwyHerbu": [
     "#f0f0f0",
     "#101010"
-   ]
+   ],
+   "barwy": [
+    "#d7141a",
+    "#000000"
+   ],
+   "barwyZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/kujawiak-stanin („czerwono-czarne”; odcienie przybliżone wg opisu)"
   },
   "19": {
    "id": "19",
@@ -4124,7 +4152,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-gminny-%2526%2523379mud%2526%2523378/stadion-19536.html",
    "wymiary": "100 x 60 m",
-   "rok": null,
+   "rok": 1989,
    "przydomek": null,
    "wiki": null,
    "herb": "18",
@@ -4136,7 +4164,8 @@
     "#ffd700",
     "#0057b8"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4743&id_sezon=109 („żółto-niebieskie”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4743&id_sezon=109 („żółto-niebieskie”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/victoria-zmudz („Rok założenia: 1989”)"
   },
   "42": {
    "id": "42",
@@ -4153,7 +4182,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-gminny-w-kra%25C5%259Bniczynie/stadion-78548.html",
    "wymiary": "100 x 60 m",
-   "rok": null,
+   "rok": 1987,
    "przydomek": null,
    "wiki": null,
    "herb": "42",
@@ -4165,7 +4194,8 @@
     "#d7141a",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1689&id_sezon=109 („czerwono-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1689&id_sezon=109 („czerwono-białe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/tatran-krasniczyn („Rok założenia: 1987”)"
   },
   "46": {
    "id": "46",
@@ -4236,7 +4266,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=813&id_sezon=109",
    "wymiary": "93 x 62 m",
-   "rok": null,
+   "rok": 1991,
    "przydomek": null,
    "wiki": null,
    "herb": "104",
@@ -4248,7 +4278,8 @@
     "#1b8a3a",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=813&id_sezon=109 („zielono-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=813&id_sezon=109 („zielono-białe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/astra-lesniowice („Rok założenia: 1991”)"
   },
   "38": {
    "id": "38",
@@ -4265,7 +4296,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-unia-bia%2526%2523322opole/stadion-51827.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1976,
    "przydomek": null,
    "wiki": null,
    "herb": "38",
@@ -4277,7 +4308,8 @@
     "#0057b8",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=3655&id_sezon=109 („niebiesko-biało-czarne”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=3655&id_sezon=109 („niebiesko-biało-czarne”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/unia-bialopole („Rok założenia: 1976”)"
   },
   "7311": {
    "id": "7311",
@@ -4324,7 +4356,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/865/informacje/Stadion_LKS_Spoldzielca/",
    "wymiary": "100 x 56",
-   "rok": null,
+   "rok": 1946,
    "przydomek": null,
    "wiki": null,
    "herb": "96",
@@ -4336,7 +4368,8 @@
     "#d7141a",
     "#1b8a3a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1621&id_sezon=109 („czerwono-zielono-czarne”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1621&id_sezon=109 („czerwono-zielono-czarne”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/spoldzielca-siedliszcze („Rok założenia: 1946”)"
   },
   "39": {
    "id": "39",
@@ -4377,14 +4410,15 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": "100 x 55 m",
-   "rok": null,
+   "rok": 2015,
    "przydomek": null,
    "wiki": null,
    "herb": "6528",
    "barwyHerbu": [
     "#f01010",
     "#f0f0f0"
-   ]
+   ],
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/start-pawlow („Rok założenia: 2015”)"
   },
   "8910": {
    "id": "8910",
@@ -4451,7 +4485,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4692&id_sezon=109",
    "wymiary": "104 x 70 m",
-   "rok": null,
+   "rok": 1967,
    "przydomek": null,
    "wiki": null,
    "herb": "118",
@@ -4463,7 +4497,8 @@
     "#d7141a",
     "#1b8a3a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4692&id_sezon=109 („czerwono-zółto-zielone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4692&id_sezon=109 („czerwono-zółto-zielone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/tecza-krasnik („Rok założenia: 1967”)"
   },
   "112": {
    "id": "112",
@@ -4613,7 +4648,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4687&id_sezon=109",
    "wymiary": "100 x 59 m",
-   "rok": null,
+   "rok": 1951,
    "przydomek": null,
    "wiki": null,
    "herb": "53",
@@ -4625,7 +4660,8 @@
     "#ffffff",
     "#ffd700"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4687&id_sezon=109 („biało-żółto-zielone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4687&id_sezon=109 („biało-żółto-zielone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/wisla-annopol („Rok założenia: 1951”)"
   },
   "54": {
    "id": "54",
@@ -5073,7 +5109,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/743/informacje/Gminny_Stadion_Sportowy/",
    "wymiary": "105 x 65",
-   "rok": null,
+   "rok": 1992,
    "przydomek": null,
    "wiki": null,
    "herb": "120",
@@ -5085,7 +5121,8 @@
     "#1b8a3a",
     "#d7141a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4693&id_sezon=109 („zielono-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4693&id_sezon=109 („zielono-czerwone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/wilki-wilkow („Rok założenia: 1992”)"
   },
   "126": {
    "id": "126",
@@ -5256,7 +5293,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4699&id_sezon=109",
    "wymiary": "92 x 58 m",
-   "rok": null,
+   "rok": 1993,
    "przydomek": null,
    "wiki": null,
    "herb": "161",
@@ -5268,7 +5305,8 @@
     "#000000",
     "#d7141a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4699&id_sezon=109 („czarno-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4699&id_sezon=109 („czarno-czerwone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/avenir-jablonna („Rok założenia: 1993”)"
   },
   "6225": {
    "id": "6225",
@@ -5310,7 +5348,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1988,
    "przydomek": null,
    "wiki": null,
    "herb": "159",
@@ -5322,7 +5360,8 @@
     "#d7141a",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4702&id_sezon=109 („czerwono-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4702&id_sezon=109 („czerwono-białe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/sokol-konopnica („Rok założenia: 1988”)"
   },
   "222": {
    "id": "222",
@@ -5464,14 +5503,15 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4700&id_sezon=109",
    "wymiary": "105 x 72 m",
-   "rok": null,
+   "rok": 1978,
    "przydomek": null,
    "wiki": null,
    "herb": "6532",
    "barwyHerbu": [
     "#f03010",
     "#301070"
-   ]
+   ],
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/perla-melgiew („Rok założenia: 1978”)"
   },
   "153": {
    "id": "153",
@@ -5513,7 +5553,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1998,
    "przydomek": null,
    "wiki": null,
    "herb": "137",
@@ -5525,7 +5565,8 @@
     "#0057b8",
     "#ffd700"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=6068&id_sezon=109 („niebiesko-żółte”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=6068&id_sezon=109 („niebiesko-żółte”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/ludwiniak-ludwin („Rok założenia: 1998”)"
   },
   "144": {
    "id": "144",
@@ -5542,7 +5583,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=834&id_sezon=109",
    "wymiary": "105 x 55 m",
-   "rok": null,
+   "rok": 1978,
    "przydomek": null,
    "wiki": null,
    "herb": "144",
@@ -5554,7 +5595,8 @@
     "#5aa9e6",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=834&id_sezon=109 („błękitno-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=834&id_sezon=109 („błękitno-białe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/blekit-cycow („Rok założenia: 1978”)"
   },
   "73": {
    "id": "73",
@@ -5596,7 +5638,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1974,
    "przydomek": null,
    "wiki": null,
    "herb": "7961",
@@ -5608,7 +5650,8 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4722&id_sezon=109 („biało-niebiesko-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4722&id_sezon=109 („biało-niebiesko-czerwone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/relax-ksiezpol („Rok założenia: 1974”)"
   },
   "72": {
    "id": "72",
@@ -5654,7 +5697,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-sportowy-w-miae%2585czynie/stadion-78218.html",
    "wymiary": "100 x 50 m",
-   "rok": null,
+   "rok": 1997,
    "przydomek": null,
    "wiki": null,
    "herb": "80",
@@ -5666,7 +5709,8 @@
     "#0057b8",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=6053&id_sezon=109 („niebiesko-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=6053&id_sezon=109 („niebiesko-białe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/olimpia-miaczyn („Rok założenia: 1997”)"
   },
   "69": {
    "id": "69",
@@ -5748,7 +5792,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 2001,
    "przydomek": null,
    "wiki": null,
    "herb": "169",
@@ -5760,7 +5804,8 @@
     "#ffffff",
     "#d7141a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4730&id_sezon=109 („biało-czerwono-żółte”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4730&id_sezon=109 („biało-czerwono-żółte”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/metalowiec-goraj („Rok założenia: 2001”)"
   },
   "241": {
    "id": "241",
@@ -5777,7 +5822,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-wiejski-w-soli/stadion-4745.html",
    "wymiary": "102 x 58 m",
-   "rok": null,
+   "rok": 2004,
    "przydomek": null,
    "wiki": null,
    "herb": "241",
@@ -5789,7 +5834,8 @@
     "#0057b8",
     "#ffd700"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=8819&id_sezon=109 („niebiesko-żółto-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=8819&id_sezon=109 („niebiesko-żółto-białe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/olender-sol („Rok założenia: 2004”)"
   },
   "168": {
    "id": "168",
@@ -5835,7 +5881,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=16416&id_sezon=109",
    "wymiary": "110 x 70 m",
-   "rok": null,
+   "rok": 2012,
    "przydomek": null,
    "wiki": null,
    "herb": "174",
@@ -5847,7 +5893,8 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=16416&id_sezon=109 („biało-niebiesko-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=16416&id_sezon=109 („biało-niebiesko-czerwone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/potok-sitno („Rok założenia: 2012”)"
   },
   "78": {
    "id": "78",
@@ -5900,7 +5947,12 @@
    "barwyHerbu": [
     "#b01010",
     "#f0f0f0"
-   ]
+   ],
+   "barwy": [
+    "#d7141a",
+    "#1b8a3a"
+   ],
+   "barwyZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/roztocze-szczebrzeszyn („czerwono-zielone”; odcienie przybliżone wg opisu)"
   },
   "7453": {
    "id": "7453",
@@ -6061,7 +6113,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4681&id_sezon=109",
    "wymiary": "95 x 64 m",
-   "rok": null,
+   "rok": 1994,
    "przydomek": null,
    "wiki": null,
    "herb": "5973",
@@ -6073,7 +6125,8 @@
     "#ffd700",
     "#000000"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4681&id_sezon=109 („żółto-czarne”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4681&id_sezon=109 („żółto-czarne”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/wodnik-siemien („Rok założenia: 1994”)"
   },
   "30": {
    "id": "30",
@@ -6230,7 +6283,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": "90 x 50 m",
-   "rok": null,
+   "rok": 2004,
    "przydomek": null,
    "wiki": null,
    "herb": "192",
@@ -6242,7 +6295,8 @@
     "#0057b8",
     "#ffffff"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=11007&id_sezon=109 („niebiesko-białe”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=11007&id_sezon=109 („niebiesko-białe”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/orleta-golaszyn („Rok założenia: 2004”)"
   },
   "23": {
    "id": "23",
@@ -6259,7 +6313,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1735&id_sezon=109",
    "wymiary": "90 x 65 m",
-   "rok": null,
+   "rok": 1971,
    "przydomek": null,
    "wiki": null,
    "herb": "23",
@@ -6271,7 +6325,8 @@
     "#1b8a3a",
     "#ffd700"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1735&id_sezon=109 („zielono-żółte”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=1735&id_sezon=109 („zielono-żółte”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/unia-zabikow („Rok założenia: 1971”)"
   },
   "5969": {
    "id": "5969",
@@ -6306,13 +6361,13 @@
    "lat": 51.9932,
    "lon": 22.3004,
    "stadion": "Boisko LZS Gręzovia",
-   "adres": "Pojemność, Gręzówka",
+   "adres": "Gręzówka",
    "pojemnosc": null,
    "oswietlenie": null,
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 2008,
    "przydomek": null,
    "wiki": null,
    "herb": "196",
@@ -6324,7 +6379,8 @@
     "#d7141a",
     "#1b8a3a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=14521&id_sezon=109 („czerwono-zielono-żółte”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=14521&id_sezon=109 („czerwono-zielono-żółte”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/grezovia-grezowka („Rok założenia: 2008”)"
   },
   "195": {
    "id": "195",
@@ -6558,7 +6614,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4745&id_sezon=109",
    "wymiary": "105 x 64 m",
-   "rok": null,
+   "rok": 1950,
    "przydomek": null,
    "wiki": null,
    "herb": "101",
@@ -6570,7 +6626,8 @@
     "#1b8a3a",
     "#d7141a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4745&id_sezon=109 („zielono-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=4745&id_sezon=109 („zielono-czerwone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/hutnik-dubeczno („Rok założenia: 1950”)"
   },
   "9517": {
    "id": "9517",
@@ -6587,7 +6644,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 2013,
    "przydomek": null,
    "wiki": null,
    "herb": "9517",
@@ -6595,7 +6652,8 @@
     "#000000",
     "#ffff00"
    ],
-   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ekorozanka.futbolowo.pl/club/9408"
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ekorozanka.futbolowo.pl/club/9408",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/orzel-srebrzyszcze („Rok założenia: 2013”)"
   },
   "40": {
    "id": "40",
@@ -6665,7 +6723,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1998,
    "przydomek": null,
    "wiki": null,
    "herb": "8911",
@@ -6676,7 +6734,8 @@
    "barwy": [
     "#0057b8",
     "#ffd700"
-   ]
+   ],
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/frassati-fajslawice („Rok założenia: 1998”)"
   },
   "8671": {
    "id": "8671",
@@ -6721,7 +6780,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/1710/informacje/Stadion_LKS_Vitrum/",
    "wymiary": "100 x 67",
-   "rok": null,
+   "rok": 1950,
    "przydomek": null,
    "wiki": null,
    "herb": "10063",
@@ -6732,7 +6791,8 @@
    "barwy": [
     "#ffffff",
     "#d7141a"
-   ]
+   ],
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/vitrum-wola-uhruska („Rok założenia: 1950”)"
   },
   "9894": {
    "id": "9894",
@@ -6749,7 +6809,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/924/informacje/Stadion_Miejski/",
    "wymiary": "100 x 67",
-   "rok": null,
+   "rok": 1949,
    "przydomek": null,
    "wiki": null,
    "herb": "9894",
@@ -6757,7 +6817,8 @@
     "#ffffff",
     "#0000ff"
    ],
-   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/1868"
+   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://swidniczankaswidnik.futbolowo.pl/club/1868",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/janowianka-janow-lubelski („Rok założenia: 1949”)"
   },
   "9893": {
    "id": "9893",
@@ -6792,7 +6853,7 @@
    "lat": 50.6953,
    "lon": 22.5251,
    "stadion": "Stadion Gminny",
-   "adres": "Pojemność, Krzemień Drugi",
+   "adres": "Krzemień Drugi",
    "pojemnosc": 200,
    "oswietlenie": null,
    "nawierzchnia": null,
@@ -7967,7 +8028,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7367&id_sezon=109",
    "wymiary": "92 x 54 m",
-   "rok": null,
+   "rok": 1994,
    "przydomek": null,
    "wiki": null,
    "herb": "236",
@@ -7979,7 +8040,8 @@
     "#ffd700",
     "#d7141a"
    ],
-   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7367&id_sezon=109 („żółto-czerwone”; odcienie przybliżone wg opisu)"
+   "barwyZ": "90minut.pl: http://www.90minut.pl/skarb.php?id_klub=7367&id_sezon=109 („żółto-czerwone”; odcienie przybliżone wg opisu)",
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/delta-nielisz („Rok założenia: 1994”)"
   },
   "534": {
    "id": "534",
@@ -8244,7 +8306,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 2012,
    "przydomek": null,
    "wiki": null,
    "herb": "9309",
@@ -8255,7 +8317,8 @@
    "barwy": [
     "#ffffff",
     "#0057b8"
-   ]
+   ],
+   "rokZ": "futbolowe.abceo.pl: https://futbolowe.abceo.pl/klub/potok-sitno („Rok założenia: 2012”)"
   },
   "74": {
    "id": "74",
@@ -8452,6 +8515,14 @@
    "pojemnosc": 72,
    "barwy": 86,
    "wymiary": 105
+  }
+ },
+ "model+abceo": {
+  "zrodlo": "futbolowe.abceo.pl (karty klubów)",
+  "par": 158,
+  "uzupelniono": {
+   "rok": 38,
+   "barwy": 4
   }
  }
 }
