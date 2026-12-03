@@ -8,16 +8,17 @@ import { BoiskoXI } from "./BoiskoXI";
 import { Herb } from "./Herb";
 import { LogoLigi } from "./LogoLigi";
 import { WidokKlubu } from "./WidokKlubu";
-import { K, st, web } from "./styl";
-import { M, akcentA } from "./motyw";
+import { KOLOR_STREFY, WierszTabeli, type Strefa } from "./WierszTabeli";
+import { K, st } from "./styl";
+import { M } from "./motyw";
 import { PlakietkaPoz, PustyStan } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { ZasadyLigi } from "./ZasadyLigi";
 import { CeremoniaMistrza } from "./CeremoniaMistrza";
 
-/** Szerokości kolumn tabeli — wspólne dla nagłówka i wierszy (herb 22 px + odstęp 6). */
-const KOL = { nr: 30, herb: 28, ovr: 30, liczba: 24, br: 42, pkt: 30, rb: 34, forma: 56 };
+/** Szerokości dodatkowych kolumn widoku „pełna” — wspólne dla nagłówka i wierszy. */
+const KOL = { ovr: 28, liczba: 20, br: 40 };
 type Widok = "tabela" | "strzelcy" | "asysty" | "konta" | "xi";
 const WIDOKI: [Widok, string][] = [["tabela", "Tabela"], ["strzelcy", "Strzelcy"], ["asysty", "Asysty"], ["konta", "Czyste konta"], ["xi", "⭐ XI kolejki"]];
 
@@ -105,59 +106,42 @@ export function Tabela({ s }: { s: StanGry }) {
         ) : widok === "tabela" ? (
           <>
             <View style={[st.karta, { paddingHorizontal: 8 }]}>
-              <View style={[st.wiersz, { paddingBottom: 6 }]}>
-                <Text style={[st.maly, { width: KOL.nr }]}>#</Text>
-                <Text style={[st.maly, { flex: 1, marginLeft: KOL.herb }]}>Drużyna</Text>
-                {pelna ? <>
+              {pelna && (
+                <View style={[st.wiersz, { gap: 8, paddingHorizontal: 6, paddingBottom: 4 }]}>
+                  <Text style={[st.maly, { width: 22 }]}>#</Text>
+                  <Text style={[st.maly, { flex: 1, marginLeft: 28 }]}>Drużyna</Text>
                   <Text style={[st.maly, { width: KOL.ovr, textAlign: "center" }]}>OVR</Text>
-                  {["M", "W", "R", "P"].map((h) => (
-                    <Text key={h} style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>{h}</Text>
-                  ))}
+                  {["M", "W", "R", "P"].map((h) => <Text key={h} style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>{h}</Text>)}
                   <Text style={[st.maly, { width: KOL.br, textAlign: "center" }]}>Br</Text>
-                </> : <>
-                  <Text style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>M</Text>
-                  <Text style={[st.maly, { width: KOL.rb, textAlign: "center" }]}>+/−</Text>
-                  <Text style={[st.maly, { width: KOL.forma, textAlign: "center" }]}>Forma</Text>
-                </>}
-                <Text style={[st.maly, { width: KOL.pkt, textAlign: "center" }]}>Pkt</Text>
-              </View>
+                  <Text style={[st.maly, { width: 30, textAlign: "right" }]}>Pkt</Text>
+                </View>
+              )}
               {tabela.map((w, i) => {
-                const k = s.kluby[w.klubId];
-                const moj = w.klubId === s.mojKlub;
-                const kolor = i < strefy.awans ? K.zielony : i >= tabela.length - strefy.spadek ? K.czerwony : wStrefie(i, strefy.barazA) ? "#7fd0ff" : wStrefie(i, strefy.barazU) ? "#ffb347" : "transparent";
+                const strefa: Strefa | null = i < strefy.awans ? "awans" : i >= tabela.length - strefy.spadek ? "spadek" : wStrefie(i, strefy.barazA) ? "barazA" : wStrefie(i, strefy.barazU) ? "barazU" : null;
                 return (
-                  <Pressable key={w.klubId} onPress={() => setPodglad(w.klubId)} style={[st.wiersz, { paddingVertical: 7, marginVertical: 1.5, borderRadius: 10, backgroundColor: moj ? akcentA(0.12) : i % 2 ? "rgba(255,255,255,0.025)" : "transparent" },
-                    web(moj ? { backgroundImage: ("linear-gradient(90deg, " + akcentA(0.28) + ", " + akcentA(0.06) + ")"), boxShadow: ("inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px " + akcentA(0.25)) } : { boxShadow: "inset 0 1px 0 rgba(255,255,255,0.03)" })]}>
-                    <View style={[{ width: KOL.nr - 6, height: 24, borderRadius: 7, alignItems: "center", justifyContent: "center", marginRight: 6, backgroundColor: kolor === "transparent" ? "rgba(255,255,255,0.06)" : kolor },
-                      web({ backgroundImage: kolor === K.zielony ? "linear-gradient(180deg,#6ff0a4,#1f9a52)" : kolor === K.czerwony ? "linear-gradient(180deg,#ff8a93,#c22b38)" : kolor === "#7fd0ff" ? "linear-gradient(180deg,#a9e2ff,#3a8fc7)" : kolor === "#ffb347" ? "linear-gradient(180deg,#ffd08a,#d9822b)" : "linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03))", boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35)" })]}>
-                      <Text style={{ color: kolor === "transparent" ? K.tekst : "#08130c", fontWeight: "900", fontSize: 12 }}>{i + 1}</Text>
-                    </View>
-                    <Herb klub={k} rozmiar={22} />
-                    <Text numberOfLines={1} style={[st.tekst, { flex: 1, minWidth: 0, marginLeft: KOL.herb - 22, fontWeight: moj ? "800" : "500", fontSize: 14 }]}>{k.nazwa}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}</Text>
-                    {pelna ? <>
-                      <Text style={{ width: KOL.ovr, textAlign: "center", color: M.akcent, fontWeight: "800", fontSize: 12.5 }}>{silaKlubu(s, w.klubId).toFixed(0)}</Text>
-                      {[w.m, w.w, w.r, w.p].map((x, j) => (
-                        <Text key={j} style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>{x}</Text>
-                      ))}
-                      <Text style={[st.maly, { width: KOL.br, textAlign: "center" }]}>{w.bz}:{w.bs}</Text>
-                    </> : <>
-                      <Text style={[st.maly, { width: KOL.liczba, textAlign: "center" }]}>{w.m}</Text>
-                      <Text style={[st.maly, { width: KOL.rb, textAlign: "center", fontWeight: "700", color: w.bz - w.bs > 0 ? K.zielony : w.bz - w.bs < 0 ? K.czerwony : K.szary }]}>{w.bz - w.bs > 0 ? "+" : ""}{w.bz - w.bs}</Text>
-                      <View style={{ width: KOL.forma, flexDirection: "row", justifyContent: "center", gap: 2 }}>
-                        {Array.from({ length: 5 }, (_, j) => { const r = w.forma.slice(-5)[j]; return <View key={j} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: !r ? "rgba(255,255,255,0.12)" : r === "W" || r === "Z" ? K.zielony : r === "P" ? K.czerwony : "#8a9bb0" }} />; })}
-                      </View>
-                    </>}
-                    <Text style={[st.tekst, { width: KOL.pkt, textAlign: "center", fontWeight: "900", color: moj ? M.akcent : K.tekst, fontSize: 15 }, web({ textShadow: "0 1px 4px rgba(0,0,0,0.6)" })]}>{w.pkt}</Text>
-                  </Pressable>
+                  <WierszTabeli key={w.klubId} klub={s.kluby[w.klubId]} w={w} nr={i + 1} ja={w.klubId === s.mojKlub} strefa={strefa} onPress={() => setPodglad(w.klubId)}
+                    kolumny={pelna ? <>
+                      <Text style={{ width: KOL.ovr, textAlign: "center", color: M.akcent, fontWeight: "800", fontSize: 12 }}>{silaKlubu(s, w.klubId).toFixed(0)}</Text>
+                      {[w.m, w.w, w.r, w.p].map((x, j) => <Text key={j} style={[st.maly, { width: KOL.liczba, textAlign: "center", fontSize: 12 }]}>{x}</Text>)}
+                      <Text style={[st.maly, { width: KOL.br, textAlign: "center", fontSize: 12 }]}>{w.bz}:{w.bs}</Text>
+                    </> : undefined} />
                 );
               })}
             </View>
-            <Text style={[st.maly, { marginHorizontal: 12, marginTop: 8 }]}>{[
-              strefy.awans ? `Zielone: awans bezpośredni (${strefy.awans})` : "",
-              strefy.barazA ? `niebieskie: baraż o awans (${strefy.barazA[0] === strefy.barazA[1] ? strefy.barazA[0] : `${strefy.barazA[0]}–${strefy.barazA[1]}`}. miejsce)` : "",
-              strefy.barazU ? `pomarańczowe: baraż o utrzymanie z ${s.ligi[poziom] ? `drużyną z niższej ligi (${nazwaLigi(s.ligi[poziom].nazwa)})` : "drużyną z niższej ligi"} (${strefy.barazU[0] === strefy.barazU[1] ? strefy.barazU[0] : `${strefy.barazU[0]}–${strefy.barazU[1]}`}.)` : "",
-              strefy.spadek ? `czerwone: spadek (${strefy.spadek}${poziom === 4 && /3\.? ?Liga/i.test(liga.nazwa) ? " bazowo — rośnie o spadkowiczów z 2. Ligi z województw tej grupy" : ""})` : "",
-            ].filter(Boolean).join(" · ")}</Text>
+            {/* legenda stref — te same kolory co pasek przy krawędzi wiersza i numer miejsca */}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 14, rowGap: 6, marginHorizontal: 14, marginTop: 8 }}>
+              {([
+                strefy.awans ? ["awans", `awans bezpośredni (${strefy.awans})`] : null,
+                strefy.barazA ? ["barazA", `baraż o awans (${strefy.barazA[0] === strefy.barazA[1] ? strefy.barazA[0] : `${strefy.barazA[0]}–${strefy.barazA[1]}`}. miejsce)`] : null,
+                strefy.barazU ? ["barazU", `baraż o utrzymanie z ${s.ligi[poziom] ? `drużyną z niższej ligi (${nazwaLigi(s.ligi[poziom].nazwa)})` : "drużyną z niższej ligi"} (${strefy.barazU[0] === strefy.barazU[1] ? strefy.barazU[0] : `${strefy.barazU[0]}–${strefy.barazU[1]}`}.)`] : null,
+                strefy.spadek ? ["spadek", `spadek (${strefy.spadek}${poziom === 4 && /3\.? ?Liga/i.test(liga.nazwa) ? " bazowo — rośnie o spadkowiczów z 2. Ligi z województw tej grupy" : ""})`] : null,
+              ].filter(Boolean) as [Strefa, string][]).map(([z, opis]) => (
+                <View key={z} style={[st.wiersz, { gap: 6, maxWidth: "100%" }]}>
+                  <View style={{ width: 3, height: 14, borderRadius: 2, backgroundColor: KOLOR_STREFY[z] }} />
+                  <Text style={[st.maly, { fontSize: 12, flexShrink: 1 }]}>{opis}</Text>
+                </View>
+              ))}
+            </View>
             <ZasadyLigi s={s} poziom={poziom} />
             <CeremoniaMistrza s={s} poziom={poziom} />
             <View style={st.karta}>
