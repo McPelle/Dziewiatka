@@ -182,6 +182,25 @@ def miejscowosc_z_adresu(ad, miasto):
     if not kand or norm(kand) == norm(miasto) or norm(miasto) in norm(kand): return None
     return kand
 
+def miejsce_obiektu(k, miasto, srodek):
+    """Miejscowość, w której wg adresu z danych gry leży boisko, gdy inna niż miejscowość klubu: „Tuszyńska 113, Wiśniowa Góra”,
+    „Cedrowice 36” (sama wieś z numerem). Kod pocztowy się nie liczy (poczta bywa w gminie). (nazwa, (lat, lon)) albo None."""
+    ad = czysc_adres(k.get('adres') or '')
+    if not ad or re.search(r'\d\d-\d\d\d', ad): return None
+    cz = [c.strip() for c in ad.split(',') if c.strip()]
+    kand = None
+    if len(cz) > 1 and not re.search(r'\d', cz[-1]): kand = cz[-1]
+    elif len(cz) == 1:
+        r = re.match(r'^([A-ZĄĆĘŁŃÓŚŹŻ][^\d,]+?)\s+\d+\w*$', cz[0])
+        if r and not re.match(r'^(ul|al|os|pl)\b', cz[0], re.I): kand = r.group(1)
+    if not kand: return None
+    kand = re.sub(r'\s*-\s*(osiedle|kolonia)$', '', kand, flags=re.I).strip()
+    if norm(kand) == norm(miasto) or norm(miasto) in norm(kand) or len(norm(kand)) < 4: return None
+    r = [x for x in _miejsca(siec.nominatim(kand, srodek, okno=0.35)) if _nazwa(x) == norm(kand)]
+    if not r: return None
+    r.sort(key=lambda x: odl(srodek[0], srodek[1], float(x['lat']), float(x['lon'])))
+    return kand, (float(r[0]['lat']), float(r[0]['lon']))
+
 def punkt_miejscowosci(k, miasto, blisko):
     """Środek miejscowości (place) z Nominatim: najpierw w oknie wokół współrzędnych z gry, potem w województwie
     (z podpowiedzią „k. X” i miejscowością z adresu stadionu). Zwraca (lat, lon, typ_miejsca) albo None."""
@@ -350,6 +369,16 @@ def lokalizuj(k, ile_w_miescie):
                 if nasze:
                     nasze.sort(key=lambda b: (-(b['stadion'] or b['trybuny'] > 0), -min(b['pole'], 7000) // 1500, odl(m0[0], m0[1], b['c'][0], b['c'][1])))
                     return wynik(nasze[0], 'stadion_w_miejscowosci', 'dobra', k['stadion'])
+    # 2c. adres wskazuje inną miejscowość (boisko sąsiedniej wsi) → duże boisko tamtej miejscowości
+    mo = miejsce_obiektu(k, miasto, srodek)
+    if mo:
+        kc3 = kandydaci(mo[1][0], mo[1][1], 1500)
+        if kc3:
+            nm = norm(mo[0]); ma_wezel = any(norm(m[2]) == nm for m in kc3[2])
+            nasze = [b for b in kc3[0] if b['pole'] > 3300 and (b['miejsce'] and norm(b['miejsce'][2]) == nm if ma_wezel else odl(mo[1][0], mo[1][1], b['c'][0], b['c'][1]) < 900)]
+            if nasze:
+                nasze.sort(key=lambda b: (-(b['stadion'] or b['trybuny'] > 0), -min(b['pole'], 7000) // 1500, odl(mo[1][0], mo[1][1], b['c'][0], b['c'][1])))
+                return wynik(nasze[0], 'adres_miejscowosc', 'dobra', k['adres'])
     # 3. miejscowość z jednym klubem: duże boisko tej miejscowości (najbliższa miejscowość w OSM = nasza)
     if jedyny and pm and not duze_miasto:
         nm = norm(miasto)
@@ -361,6 +390,7 @@ def lokalizuj(k, ile_w_miescie):
             return wynik(nasze[0], 'boisko_miejscowosci' if len(nasze) == 1 else 'boisko_miejscowosci_wybor', 'dobra', miasto)
     # 4. bez narysowanego boiska: dokładny adres albo pewna miejscowość z jednym klubem → wolne miejsce (obiekt z profilu)
     if pa and pa[2] >= 28: return {'lat': pa[0], 'lon': pa[1], 'zapytanie': czysc_adres(k['adres']), 'typ': 'adres_bez_boiska', 'pewnosc': 'dobra', 'wolne': True}
+    if mo and not pa: return {'lat': mo[1][0], 'lon': mo[1][1], 'zapytanie': k['adres'], 'typ': 'miejscowosc_adresu_bez_boiska', 'pewnosc': 'miejscowosc', 'wolne': True}
     if jedyny and pm and (pm[2] in ('village', 'hamlet', 'isolated_dwelling', 'administrative') or pm[2] in ('town', 'suburb') and pa) and not duze_miasto:
         if pa and odl(srodek[0], srodek[1], pa[0], pa[1]) < 1500: return {'lat': pa[0], 'lon': pa[1], 'zapytanie': czysc_adres(k['adres']), 'typ': 'ulica_bez_boiska', 'pewnosc': 'dobra', 'wolne': True}
         return {'lat': srodek[0], 'lon': srodek[1], 'zapytanie': miasto, 'typ': 'miejscowosc_bez_boiska', 'pewnosc': 'miejscowosc', 'wolne': True}

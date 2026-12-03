@@ -40,7 +40,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
   const moj = (id: string) => s.zawodnicy[id]?.klubId === s.mojKlub;
   const odsw = (t?: string | null) => { if (t) setInfo(t); setT((x) => x + 1); odswiez(); };
 
-  const wybórKat = <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 6 }}>{KATEGORIE.map((k) => <Chip key={k} t={KADRY[k].nazwa.replace("Polska", k === "A" ? "Polska A" : "").trim()} aktywny={kat === k} onPress={() => setKat(k)} />)}</ScrollView>;
+  const wyborKat = <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 6 }}>{KATEGORIE.map((k) => <Chip key={k} t={KADRY[k].nazwa.replace("Polska", k === "A" ? "Polska A" : "").trim()} aktywny={kat === k} onPress={() => setKat(k)} />)}</ScrollView>;
   const wiersz = (m: MeczR) => {
     const pl = m.dom === "Polska" || m.gosc === "Polska"; const gr = m.gd != null;
     const nasze = m.dom === "Polska" ? m.gd : m.gg, ich = m.dom === "Polska" ? m.gg : m.gd;
@@ -180,7 +180,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={{ paddingHorizontal: 12, paddingTop: 8 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>{ZAKLADKI.map(([k, t]) => <Chip key={k} t={t} aktywny={zak === k} onPress={() => { setZak(k); setInfo(null); }} />)}</ScrollView>
-        {zak !== "ranking" && zak !== "sciezka" && zak !== "selekcjoner" && wybórKat}
+        {zak !== "ranking" && zak !== "sciezka" && zak !== "selekcjoner" && wyborKat}
         <Text style={[st.maly, { fontSize: 12 }]}>Ranking FIFA: {st0.ranking.miejsce}. · selekcjoner kadry A: {selekcjoner(st0, "A")}</Text>
         {info && <Text style={[st.maly, { color: M.akcent, marginTop: 4 }]}>{info}</Text>}
       </View>

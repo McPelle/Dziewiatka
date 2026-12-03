@@ -93,6 +93,17 @@ async function przebieg(b, sc, wariant) {
       st.perf = await p.evaluate(() => window.__studio.perf());
       const pomiary = []; for (let i = 0; i < 5; i++) { pomiary.push(await p.evaluate(() => window.__studio.pomiar(4))); await czekaj(800); }
       pomiary.sort((a, b) => a.ms - b.ms); st.pomiar = pomiary[2]; // mediana z 5
+      // A/B w tej samej scenie (bez studia ↔ ze studiem), 4 pary — odporne na zmiany sceny między uruchomieniami
+      if (wariant === "po" && await p.evaluate(() => !!window.__pogodaSwiatlo)) {
+        const ab = { bez: [], ze: [] };
+        for (let i = 0; i < 4; i++) for (const on of [false, true]) {
+          await p.evaluate((on) => window.__pogodaSwiatlo.wlacz(on), on); await czekaj(700);
+          ab[on ? "ze" : "bez"].push(await p.evaluate(() => window.__studio.pomiar(4)));
+        }
+        const med = (a) => { const v = a.map((x) => x.ms).sort((x, y) => x - y); return +((v[1] + v[2]) / 2).toFixed(1); };
+        st.ab = { bez_ms: med(ab.bez), ze_ms: med(ab.ze), bez_wywolania: ab.bez[0].wywolania, ze_wywolania: ab.ze[0].wywolania };
+        log("  A/B:", JSON.stringify(st.ab));
+      }
       await p.evaluate(() => window.__studio.reset()); await czekaj(6000);
       const cz = await p.evaluate(() => window.__studio.czasyKlatek()); const v = cz.filter((x) => x > 0 && x < 3000);
       st.fps = v.length ? +(1000 / (v.reduce((a, b2) => a + b2, 0) / v.length)).toFixed(1) : null;

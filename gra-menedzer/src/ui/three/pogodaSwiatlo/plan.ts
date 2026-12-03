@@ -25,7 +25,7 @@ export interface ProfilJakosci {
 }
 export const PROFILE: Record<NazwaProfilu, ProfilJakosci> = {
   komputer: { nazwa: "komputer", krople: 7000, platki: 4500, rozbryzgi: 700, oktawy: 5, cienMaks: 2048, zaspy: 64 },
-  telefon: { nazwa: "telefon", krople: 2600, platki: 1600, rozbryzgi: 260, oktawy: 3, cienMaks: 1024, zaspy: 32 },
+  telefon: { nazwa: "telefon", krople: 1800, platki: 1400, rozbryzgi: 160, oktawy: 3, cienMaks: 1024, zaspy: 32 },
   lekki: { nazwa: "lekki", krople: 1200, platki: 900, rozbryzgi: 0, oktawy: 2, cienMaks: 1024, zaspy: 16 },
 };
 

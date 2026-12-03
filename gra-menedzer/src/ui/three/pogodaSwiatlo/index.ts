@@ -13,6 +13,7 @@ import { losDnia, type PlanPogodySwiatla } from "./plan";
 import { zbudujNiebo, type Niebo } from "./niebo";
 import { zbudujOpady, type Opady } from "./opady";
 import { wiatrSceny, type Wiatr } from "./wiatr";
+import { ustawieniaStudia } from "../tv/studio";
 
 export { planPogodySwiatla, planMeczu, sniegDozwolony, PROFILE, type PlanPogodySwiatla, type KategoriaPogody, type ProfilJakosci } from "./plan";
 export { koloryNieba } from "./niebo";
@@ -78,12 +79,17 @@ export function studioPogodySwiatla(o: {
     const pole = (mm.userData.murawa as Record<string, THREE.IUniform>).uLinie.value > 0.5;
     ustawMurawe(mm, { mokro: p.murawa.mokro, kaluze: p.murawa.kaluze, szron: p.murawa.szron, snieg: pole ? p.murawa.sniegPole : p.murawa.sniegWokol, ...(p.murawa.nadpisana && pole ? { sztuczna: p.murawa.sztuczna } : {}) });
   });
-  if (p.murawa.odsniezona && p.profil.zaspy > 0) scena.add(zaspy(p, p.profil.zaspy));
+  const zaspyM = p.murawa.odsniezona && p.profil.zaspy > 0 ? zaspy(p, p.profil.zaspy) : undefined; if (zaspyM) scena.add(zaspyM);
 
   // ——— opady i wiatr ———
   const jasnosc = p.jupitery.wlaczone && p.wysSt < 2 ? 1.5 : p.wysSt > 10 ? 1.05 - p.zachm * 0.35 : 0.6;
   const opady = zbudujOpady(scena, p, { jasnosc, renderer });
   const wiatr = wiatrSceny(p);
+  // studio (zrzuty/pomiary): przełącznik A/B w tej samej scenie — koszt klatki z efektami studia i bez nich
+  if (ustawieniaStudia() && typeof window !== "undefined") (window as unknown as { __pogodaSwiatlo?: unknown }).__pogodaSwiatlo = {
+    plan: () => ({ ...p, slonce: undefined, data: p.data.toISOString().slice(0, 10) }),
+    wlacz: (b: boolean) => { niebo.mesh.visible = b; if (opady) opady.grupa.visible = b; if (zaspyM) zaspyM.visible = b; if (mglaDoliny) mglaDoliny.grupa.visible = b; scena.background = b ? null : niebo.kolory.horyzont; },
+  };
 
   return {
     plan: p, niebo, opady, wiatr,
