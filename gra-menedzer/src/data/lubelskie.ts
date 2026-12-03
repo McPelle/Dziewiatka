@@ -291,7 +291,7 @@ export const LUBL_B_6: KlubDane[] = [
   k("Laskowia Baranów", "Sobieszyn", "LB", "Gminny Stadion Sportowy", "Sobieszyn 7", "8366"),
   k("Powiślak II Końskowola", "Końskowola", "PK", "Stadion KS Powiślak", "Żyrzyńska 21, Końskowola", "9277"),
   k("Orlęta Nowodwór", "Nowodwór", "ON", "Stadion Gminny", "Nowodwór 105", "6533"),
-  k("Perełki Puławy", "Puławy", "PP", "Stadion MOSiR / boisko boczne", "Hauke-Bosaka 1, Puławy", "9896"),
+  k("Perełki Puławy", "Puławy", "PP", "Stadion MOSiR / boisko boczne", "Hauke-Bosaka 1, Puławy"),
   k("GKS Niedźwiada", "Niedźwiada", "GN", "Boisko GKS Niedźwiada", "Św. Pioruna, Niedźwiada", "134"),
   k("Hetman II Gołąb", "Gołąb", "HG", "Stadion LKS Hetman", "Sportowa 9, Gołąb", "9486"),
 ];

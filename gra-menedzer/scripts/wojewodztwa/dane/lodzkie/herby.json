@@ -695,12 +695,9 @@
  "1465": {
   "status": "nowy",
   "klucz": "1465",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/3/477189553293ffe2674bd45985f841f81165d9.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://akssmslodz2005.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „AKS SMS Łódź”",
-  "podobienstwo": 0.835,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1465.jpg",
+  "zrodlo": "https://static.regiowyniki.pl/flags/1465.jpg",
+  "zrodloTyp": "regiowyniki",
+  "opis": "regiowyniki.pl: herb w tabeli drużyny UKS SMS Łódź (przywrócony — plik futbolowo pochodził z profilu AKS SMS Łódź, innego klubu)",
   "kolory": [
    "#f0f0f0",
    "#5070b0"

@@ -2909,9 +2909,9 @@
  },
  "3703": {
   "miasto": "Brzeźno",
-  "lat": 52.6349,
-  "lon": 17.104,
-  "zrodlo": "nazwa klubu",
+  "lat": 52.3784,
+  "lon": 17.3441,
+  "zrodlo": "Photon/OSM (ODbL): miejscowość o tej nazwie najbliżej środka grupy ligowej (poprawka kontroli spójności)",
   "powiat": "powiat czarnkowsko-trzcianecki",
   "niejednoznaczne": false,
   "rozstrzygniete": "najbliżej środka grupy"

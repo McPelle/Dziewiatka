@@ -115,9 +115,9 @@
  },
  "99": {
   "miasto": "Hanna",
-  "lat": 51.8925,
-  "lon": 22.4892,
-  "zrodlo": "obiekt=nazwa",
+  "lat": 51.7183,
+  "lon": 23.5038,
+  "zrodlo": "Photon/OSM (ODbL): miejscowość o tej nazwie najbliżej środka grupy ligowej (poprawka kontroli spójności)",
   "powiat": "",
   "niejednoznaczne": false
  },
@@ -755,9 +755,10 @@
  },
  "18": {
   "miasto": "Źmudź",
-  "lat": null,
-  "lon": null,
-  "zrodlo": "obiekt=nazwa (bez współrzędnych)"
+  "lat": 51.0244,
+  "lon": 23.6727,
+  "zrodlo": "Photon/OSM (ODbL): miejscowość o tej nazwie najbliżej środka grupy ligowej (poprawka kontroli spójności)",
+  "niejednoznaczne": false
  },
  "42": {
   "miasto": "Kraśniczyn",
@@ -845,9 +846,9 @@
  },
  "6527": {
   "miasto": "Suchodoły",
-  "lat": 50.8989,
-  "lon": 22.078,
-  "zrodlo": "obiekt",
+  "lat": 51.0782,
+  "lon": 22.958,
+  "zrodlo": "Photon/OSM (ODbL): miejscowość o tej nazwie najbliżej środka grupy ligowej (poprawka kontroli spójności)",
   "powiat": "",
   "niejednoznaczne": false
  },
@@ -984,9 +985,9 @@
  },
  "124": {
   "miasto": "Kurów",
-  "lat": 52.0131,
-  "lon": 22.5808,
-  "zrodlo": "obiekt=nazwa",
+  "lat": 51.3889,
+  "lon": 22.1862,
+  "zrodlo": "Photon/OSM (ODbL): miejscowość o tej nazwie najbliżej środka grupy ligowej (poprawka kontroli spójności)",
   "powiat": "",
   "niejednoznaczne": false
  },
@@ -1073,9 +1074,9 @@
  },
  "133": {
   "miasto": "Stężyca",
-  "lat": 51.0381,
-  "lon": 23.1287,
-  "zrodlo": "obiekt=nazwa",
+  "lat": 51.5826,
+  "lon": 21.7721,
+  "zrodlo": "Photon/OSM (ODbL): miejscowość o tej nazwie najbliżej środka grupy ligowej (poprawka kontroli spójności)",
   "powiat": "",
   "niejednoznaczne": false,
   "rozstrzygniete": "najbliżej środka grupy"
@@ -1270,9 +1271,9 @@
  },
  "174": {
   "miasto": "Sitno",
-  "lat": 51.9963,
-  "lon": 22.86,
-  "zrodlo": "obiekt=nazwa",
+  "lat": 50.7498,
+  "lon": 23.3635,
+  "zrodlo": "Photon/OSM (ODbL): miejscowość o tej nazwie najbliżej środka grupy ligowej (poprawka kontroli spójności)",
   "powiat": "",
   "niejednoznaczne": false
  },
@@ -1359,9 +1360,10 @@
  },
  "90": {
   "miasto": "Huta Dąbrowa",
-  "lat": null,
-  "lon": null,
-  "zrodlo": "obiekt=nazwa (bez współrzędnych)"
+  "lat": 51.8068,
+  "lon": 22.0483,
+  "zrodlo": "Photon/OSM (ODbL): miejscowość o tej nazwie najbliżej środka grupy ligowej (poprawka kontroli spójności)",
+  "niejednoznaczne": false
  },
  "91": {
   "miasto": "Turze Rogi",
@@ -1519,9 +1521,9 @@
  },
  "8671": {
   "miasto": "Hanna",
-  "lat": 51.8925,
-  "lon": 22.4892,
-  "zrodlo": "obiekt=nazwa",
+  "lat": 51.7183,
+  "lon": 23.5038,
+  "zrodlo": "Photon/OSM (ODbL): miejscowość o tej nazwie najbliżej środka grupy ligowej (poprawka kontroli spójności)",
   "powiat": "",
   "niejednoznaczne": false
  },

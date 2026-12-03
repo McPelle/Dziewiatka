@@ -1163,7 +1163,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wisła Płock",
    "Wisłoka Dębica",
    "Zagłębie Sosnowiec",
-   "GKS Bełchatów"
+   "GKS Bełchatów",
+   "Victoria Sulejówek"
   ]
  },
  "Piast Gliwice": {
@@ -4973,7 +4974,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Miedź Legnica",
    "Motor Lublin",
    "ŁKS Łódź",
-   "Śląsk Wrocław"
+   "Śląsk Wrocław",
+   "Victoria Sulejówek"
   ]
  },
  "Świt Nowy Dwór Mazowiecki": {
