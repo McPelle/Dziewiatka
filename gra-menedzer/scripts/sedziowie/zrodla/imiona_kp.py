@@ -36,6 +36,7 @@ def dodaj(imie, nazw, zr):
     if nazw in obsady and imie in imiona: znal.setdefault(nazw, {}).setdefault(imie, set()).add(zr)
 
 ks = open(os.path.join(REPO, "src/data/sedziowieKs.ts"), encoding="utf-8").read()
+centralni = {f"{i} {n}" for i, n in re.findall(r'imie: "([^"]+)", nazwisko: "([^"]+)"', ks)}  # sędziowie KS PZPN — już w grze, nie dublujemy
 for imie, nazw, zpn in re.findall(r'imie: "([^"]+)", nazwisko: "([^"]+)", zpn: "([^"]+)"', ks):
     if "Kujawsko" in zpn: dodaj(imie, nazw, "KS PZPN")
 p90 = os.path.join(SUR, "90minut_iii_liga_2026_27.tsv")
@@ -56,8 +57,10 @@ for haslo in ("sędzi", "kolegium", "obsad", "arbit"):
         if not isinstance(d, list) or not d: break
         for x in d:
             tekst = html.unescape(re.sub(r"<[^>]+>", " ", x["content"]["rendered"] + " " + x["title"]["rendered"]))
-            for imie, nazw in re.findall(r"\b([A-ZŁŚŻŹĆŃÓ][a-ząćęłńóśźż]+)\s+([A-ZŁŚŻŹĆŃÓĘĄ][a-ząćęłńóśźż]+(?:-[A-ZŁŚŻŹĆŃÓ][a-ząćęłńóśźż]+)?)\b", tekst):
-                dodaj(imie, nazw, "kpzpn.pl")
+            for m in re.finditer(r"\b([A-ZŁŚŻŹĆŃÓ][a-ząćęłńóśźż]+)\s+([A-ZŁŚŻŹĆŃÓĘĄ][a-ząćęłńóśźż]+(?:-[A-ZŁŚŻŹĆŃÓ][a-ząćęłńóśźż]+)?)\b", tekst):
+                okno = tekst[max(0, m.start() - 140): m.end() + 140].lower()  # tylko w kontekście sędziowskim (nie zawodnik/trener)
+                if re.search(r"sędzi|sedzi|arbit|asystent|obserwator|kolegium|gwizd", okno) and not re.search(r"trener|zawodnik|bramkarz|napastnik|obrońca|pomocnik|prezes|strzel", okno):
+                    dodaj(m.group(1), m.group(2), "kpzpn.pl")
         if len(d) < 100: break
 
 ok = niejedn = 0
@@ -66,7 +69,9 @@ with open(os.path.join(SUR, "kpzpn_sedziowie_2026_27.tsv"), "w", encoding="utf-8
     for n, (kl, g, a, okr) in sorted(obsady.items()):
         im = znal.get(n, {})
         if len(im) == 1:
-            imie, zr = next(iter(im.items())); ok += 1
+            imie, zr = next(iter(im.items()))
+            if f"{imie} {n}" in centralni: continue
+            ok += 1
             f.write(f"{imie}\t{n}\t{kl}\t{g}\t{a}\t{okr}\t{','.join(sorted(zr))}\n")
         elif len(im) > 1: niejedn += 1
 print(f"nazwisk w obsadach: {len(obsady)}, z imieniem: {ok}, niejednoznacznych: {niejedn}")

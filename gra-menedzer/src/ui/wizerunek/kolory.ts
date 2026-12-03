@@ -77,7 +77,7 @@ export function analizujKolory(px: ArrayLike<number>, w: number, h: number): Kol
     const skron = v > gornaTwarzy && v < KADR.oczy && Math.abs(Math.abs(u - 0.5) - KADR.rx * 1.02) < 0.04;
     if (!pas && !skron) continue;
     const p = pik(x, y);
-    if (odlegloscBarw(p, sk) < 45) continue; // to jeszcze skóra (czoło, łysina); blond bywa blisko skóry — próg ciasny
+    if (odlegloscBarw(p, sk) < 30) continue; // to jeszcze skóra (czoło, łysina); blond bywa blisko skóry — próg ciasny
     if (odlegloscBarw(p, tloK) < 60) continue; // tło za głową
     const jas = 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2];
     wl.push([p[0], p[1], p[2], jas]);

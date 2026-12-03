@@ -82,9 +82,6 @@ export const TRENERZY: Record<string, TrenerReal> = {
   "Świt Szczecin": { imie:  "Przemysław", nazwisko:  "Cecherz", od:  2026, odMiesiac:  "sierpień", licencja:  "PRO", historia:  [{klub:  "Stal Stalowa Wola", od:  2026, do:  2026}, {klub:  "Wieczysta Kraków", od:  2025, do:  2025}, {klub:  "Star Starachowice", od:  2024, do:  2025}, {klub:  "Vineta Wolin", od:  2023, do:  2024}, {klub:  "Wieczysta Kraków", od:  2019, do:  2021}, {klub:  "Chojniczanka Chojnice", od:  2018, do:  2018}, {klub:  "KSZO 1929 Ostrowiec Świętokrzyski", od:  2017, do:  2018}, {klub:  "Widzew Łódź", od:  2016, do:  2017}, {klub:  "Raków Częstochowa", od:  2015, do:  2016}, {klub:  "Kolejarz Stróże", od:  2011, do:  2014}]},
   "Podhale Nowy Targ": { imie: "Tomasz", nazwisko: "Kuźma", od: 2024, historia: [] },
   // Od III ligi w dół (do klasy B, oba województwa) — trenerzy GENEROWANI z generowaną historią (decyzja właściciela).
-  // Trenerzy IV ligi ZP/KP 2026/27 (pl.wikipedia)
-  // === III LIGA gr. I, IV liga i okręgówki warmińsko-mazurskie i podlaskie (stan 27.11.2026; pewność wysoka/średnia) ===
-  // === IV liga, V liga i okręgówki — pomorskie, kujawsko-pomorskie, zachodniopomorskie, małopolskie (stan 28.11.2026; pewność wysoka/średnia) ===
   // === uzupełnienia E–II liga (stan 28.11.2026) ===
   "Wisła Kraków": { imie:  "Mariusz", nazwisko:  "Jop", od:  2024, odMiesiac:  "wrzesień", licencja:  "PRO", historia:  [{klub:  "Wisła Kraków (asystent)", od:  2023, do:  2024}, {klub:  "Wisła Kraków (tymczasowo)", od:  2023, do:  2023}, {klub:  "Wisła II Kraków", od:  2023, do:  2023}, {klub:  "Jagiellonia Białystok (asystent)", od:  2022, do:  2023}, {klub:  "Reprezentacja Polski U-21 (asystent)", od:  2020, do:  2022}, {klub:  "Wisła II Kraków", od:  2019, do:  2020}, {klub:  "Wisła Kraków (asystent)", od:  2018, do:  2020}, {klub:  "Wisła Kraków U-19", od:  2016, do:  2018}]},
   "Pogoń Siedlce": { imie:  "Adam", nazwisko:  "Nocoń", od:  2024, odMiesiac:  "październik", licencja:  "PRO", historia:  [{klub:  "Odra Opole", od:  2022, do:  2024}, {klub:  "Górnik Zabrze U-19", od:  2022, do:  2022}, {klub:  "Chojniczanka Chojnice", od:  2020, do:  2021}, {klub:  "Olimpia Elbląg", od:  2018, do:  2020}, {klub:  "Podbeskidzie Bielsko-Biała", od:  2017, do:  2018}, {klub:  "BKS Stal Bielsko-Biała", od:  2017, do:  2017}, {klub:  "Ruch Zdzieszowice", od:  2015, do:  2017}, {klub:  "Nadwiślan Góra", od:  2012, do:  2015}, {klub:  "GKS Tychy", od:  2010, do:  2011}]},
@@ -207,6 +204,7 @@ export interface TrenerWolny {
   wiek?: number;
   historia: WpisHistorii[]; // spell w ostatnim klubie na początku
   kraj?: string; polski?: number; // trener-cudzoziemiec
+  real?: boolean; // prawdziwa osoba (z danych E–II liga) — może wrócić tylko do Ekstraklasy, 1. lub 2. Ligi
 }
 
 /** Uwalnia obecnego trenera klubu na rynek (dopisuje jego spell w tym klubie do historii). Nie obsadza wakatu. */
@@ -219,6 +217,7 @@ export function uwolnijTrenera(s: StanGry, klub: Klub): void {
     wiek: klub.trenerWiek,
     historia: [spell, ...(klub.trenerHistoria ?? [])].slice(0, 8),
     ...(klub.trenerKraj ? { kraj: klub.trenerKraj, polski: klub.trenerPolski } : {}),
+    ...(klub.trenerReal ? { real: true } : {}),
   };
   s.trenerzyWolni ??= [];
   // nie trzymamy emerytów ani zbyt długiej listy
@@ -235,11 +234,13 @@ export function obsadzWakat(s: StanGry, klub: Klub): void {
   zasilRynekTrenerow(s);
   // cudzoziemiec bez polskiego w amatorskim klubie to rzadkość; w Ekstraklasie — codzienność
   const pasuje = (t: TrenerWolny) => !t.kraj ? Math.random() > SZANSA_OBCEGO[Math.min(8, klub.poziom - 1)] * 1.5 : Math.random() < SZANSA_OBCEGO[Math.min(8, klub.poziom - 1)] * 2.5 && (klub.poziom < 6 || (t.polski ?? 0) >= 40);
-  const i = s.trenerzyWolni.findIndex((t) => RANGA_LIC[t.licencja] >= wymog - 1 && (t.wiek ?? 50) < 64 && !swiezoZtego(t) && pasuje(t));
+  // prawdziwy trener (z danych E–II liga) nie trafia do klubu III ligi i niżej (tam wyłącznie osoby generowane)
+  const i = s.trenerzyWolni.findIndex((t) => RANGA_LIC[t.licencja] >= wymog - 1 && (t.wiek ?? 50) < 64 && !swiezoZtego(t) && !(t.real && klub.poziom > 3) && pasuje(t));
   let imie: string, nazwisko: string, licencja: "C" | "B" | "A" | "PRO", wiek: number, historia: WpisHistorii[];
-  let kraj: string | undefined, polski: number | undefined;
+  let kraj: string | undefined, polski: number | undefined, real = false;
   if (i >= 0) {
     const t = s.trenerzyWolni.splice(i, 1)[0];
+    real = !!t.real;
     imie = t.imie; nazwisko = t.nazwisko; wiek = t.wiek ?? losInt(40, 60);
     licencja = RANGA_LIC[t.licencja] >= wymog ? t.licencja : licencjaDlaPoziomu(klub.poziom); // awans bywa z licencją w górę
     historia = t.historia; kraj = t.kraj; polski = t.polski;
@@ -255,7 +256,7 @@ export function obsadzWakat(s: StanGry, klub: Klub): void {
   klub.trenerLicencja = licencja;
   klub.trenerWiek = wiek;
   klub.trenerOd = s.sezon;
-  klub.trenerReal = false;
+  klub.trenerReal = real; // prawdziwy trener z rynku zostaje prawdziwą osobą (tylko kluby Ekstraklasy, 1. i 2. Ligi)
   klub.trenerKontraktTyp = kontraktTypPoziom(klub.poziom);
   klub.trenerKontraktDo = s.sezon + dlugoscKontraktuTrenera(klub.poziom);
   klub.trenerHistoria = historia;
