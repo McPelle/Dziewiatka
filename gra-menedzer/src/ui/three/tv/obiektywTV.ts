@@ -61,7 +61,7 @@ const SHADER = {
     tDiffuse: { value: null as THREE.Texture | null }, tKrople: { value: null as THREE.Texture | null }, tGrafika: { value: null as THREE.Texture | null },
     uRozdz: { value: new THREE.Vector2(1, 1) }, uCzas: { value: 0 },
     uLift: { value: new THREE.Vector3() }, uGamma: { value: new THREE.Vector3(1, 1, 1) }, uGain: { value: new THREE.Vector3(1, 1, 1) },
-    uNas: { value: 1 }, uKontr: { value: 1 }, uWinieta: { value: 0.2 }, uZiarno: { value: 0.01 }, uAberr: { value: 0.0015 },
+    uNas: { value: 1 }, uKontr: { value: 1 }, uWinieta: { value: 0.2 }, uZiarno: { value: 0.01 }, uAberr: { value: 0.0008 },
     uRuch: { value: new THREE.Vector2() }, uKrople: { value: 0 }, uSnieg: { value: 0 }, uSplyw: { value: 0 },
     uWipe: { value: -1 }, uWipeK1: { value: new THREE.Color() }, uWipeK2: { value: new THREE.Color() }, uGrafA: { value: 0 }, uGrafRozm: { value: new THREE.Vector2(512, 128) },
   },
