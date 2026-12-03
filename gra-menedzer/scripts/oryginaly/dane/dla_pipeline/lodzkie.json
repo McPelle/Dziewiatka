@@ -4,24 +4,6 @@
  "herby": [
   {
    "id": null,
-   "nazwa": "GKS Bełchatów",
-   "liga": "IV liga łódzka",
-   "klucz": "8634",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~112 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.259,
-    "biala_obwodka": 0.006,
-    "efektywna": 112,
-    "ostrosc": 346.2
-   }
-  },
-  {
-   "id": null,
    "nazwa": "Stal Głowno",
    "liga": "IV liga łódzka",
    "klucz": "3979",
@@ -340,24 +322,6 @@
   },
   {
    "id": null,
-   "nazwa": "GKS II Bełchatów",
-   "liga": "Klasa okręgowa — łódzka (Piotrków Trybunalski)",
-   "klucz": "8634",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~112 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.259,
-    "biala_obwodka": 0.006,
-    "efektywna": 112,
-    "ostrosc": 346.2
-   }
-  },
-  {
-   "id": null,
    "nazwa": "Football Campus Tomaszów Mazowiecki",
    "liga": "Klasa A — łódzka (gr. III)",
    "klucz": null,
@@ -641,24 +605,6 @@
    "uwagi": [],
    "duplikatZ": [],
    "jakosc": null
-  },
-  {
-   "id": null,
-   "nazwa": "GKS III Bełchatów",
-   "liga": "Klasa A — łódzka (gr. IV)",
-   "klucz": "8634",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~112 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.259,
-    "biala_obwodka": 0.006,
-    "efektywna": 112,
-    "ostrosc": 346.2
-   }
   },
   {
    "id": null,

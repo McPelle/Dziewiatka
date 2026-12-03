@@ -22,42 +22,6 @@
   },
   {
    "id": null,
-   "nazwa": "Strug Tyczyn",
-   "liga": "IV liga podkarpacka",
-   "klucz": "1002",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.191,
-    "biala_obwodka": 0.029,
-    "efektywna": 128,
-    "ostrosc": 385.9
-   }
-  },
-  {
-   "id": null,
-   "nazwa": "Kolbuszowianka Kolbuszowa",
-   "liga": "Klasa okręgowa — podkarpacka (Dębica)",
-   "klucz": "944",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.309,
-    "biala_obwodka": 0.073,
-    "efektywna": 128,
-    "ostrosc": 449.6
-   }
-  },
-  {
-   "id": null,
    "nazwa": "LKS Brzeźnica",
    "liga": "Klasa B — podkarpacka (Dębica I)",
    "klucz": "1211",
@@ -126,24 +90,6 @@
     "biala_obwodka": 0.091,
     "efektywna": 128,
     "ostrosc": 545.8
-   }
-  },
-  {
-   "id": null,
-   "nazwa": "Dąb Żdżary",
-   "liga": "Klasa B — podkarpacka (Dębica II)",
-   "klucz": "1231",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.257,
-    "biala_obwodka": 0.064,
-    "efektywna": 128,
-    "ostrosc": 211.9
    }
   },
   {
@@ -256,23 +202,21 @@
   },
   {
    "id": null,
-   "nazwa": "LKS Munina",
-   "liga": "Klasa B — podkarpacka (Jarosław I)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
    "nazwa": "Łazowianka Łazy (Podkarpackie)",
    "liga": "Klasa B — podkarpacka (Jarosław I)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
+   "klucz": "1258",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
    "duplikatZ": [],
-   "jakosc": null
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.293,
+    "biala_obwodka": 0.034,
+    "efektywna": 128,
+    "ostrosc": 1048.4
+   }
   },
   {
    "id": null,
@@ -370,24 +314,6 @@
   },
   {
    "id": null,
-   "nazwa": "PKS UNUM Babice",
-   "liga": "Klasa B — podkarpacka (Jarosław III (Przeworsk))",
-   "klucz": "1191",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.172,
-    "biala_obwodka": 0.152,
-    "efektywna": 128,
-    "ostrosc": 407.6
-   }
-  },
-  {
-   "id": null,
    "nazwa": "Roztocze Ruda Różaniecka",
    "liga": "Klasa B — podkarpacka (Jarosław IV (Lubaczów))",
    "klucz": "1104",
@@ -442,24 +368,6 @@
   },
   {
    "id": null,
-   "nazwa": "Leśnik Baligród",
-   "liga": "Klasa B — podkarpacka (Krosno I)",
-   "klucz": "995",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~112 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.302,
-    "biala_obwodka": 0.12,
-    "efektywna": 112,
-    "ostrosc": 417.5
-   }
-  },
-  {
-   "id": null,
    "nazwa": "LKS Skołyszyn",
    "liga": "Klasa A — podkarpacka (Krosno III)",
    "klucz": "989",
@@ -492,24 +400,6 @@
     "biala_obwodka": 0.034,
     "efektywna": 128,
     "ostrosc": 711.9
-   }
-  },
-  {
-   "id": null,
-   "nazwa": "Guzikówka Krosno",
-   "liga": "Klasa A — podkarpacka (Krosno III)",
-   "klucz": "1301",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.331,
-    "biala_obwodka": 0.006,
-    "efektywna": 128,
-    "ostrosc": 301.9
    }
   },
   {
@@ -583,15 +473,15 @@
    "klucz": "1011",
    "status": "oryginalny",
    "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
+    "biała obwódka? 97% (do obejrzenia — bywa elementem herbu)"
    ],
    "duplikatZ": [],
    "jakosc": {
     "bok": 256,
-    "przezroczyste": 0.238,
-    "biala_obwodka": 0.012,
-    "efektywna": 128,
-    "ostrosc": 607.6
+    "przezroczyste": 0.167,
+    "biala_obwodka": 0.974,
+    "efektywna": 192,
+    "ostrosc": 6626.0
    }
   },
   {
@@ -632,24 +522,6 @@
   },
   {
    "id": null,
-   "nazwa": "Strug II Tyczyn",
-   "liga": "Klasa B — podkarpacka (Rzeszów I)",
-   "klucz": "1002",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.191,
-    "biala_obwodka": 0.029,
-    "efektywna": 128,
-    "ostrosc": 385.9
-   }
-  },
-  {
-   "id": null,
    "nazwa": "KS Świlcza",
    "liga": "Klasa B — podkarpacka (Rzeszów I)",
    "klucz": "6130",
@@ -683,15 +555,15 @@
    "klucz": "1011",
    "status": "oryginalny",
    "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
+    "biała obwódka? 97% (do obejrzenia — bywa elementem herbu)"
    ],
    "duplikatZ": [],
    "jakosc": {
     "bok": 256,
-    "przezroczyste": 0.238,
-    "biala_obwodka": 0.012,
-    "efektywna": 128,
-    "ostrosc": 607.6
+    "przezroczyste": 0.167,
+    "biala_obwodka": 0.974,
+    "efektywna": 192,
+    "ostrosc": 6626.0
    }
   },
   {
@@ -703,24 +575,6 @@
    "uwagi": [],
    "duplikatZ": [],
    "jakosc": null
-  },
-  {
-   "id": null,
-   "nazwa": "Dąb Kosina",
-   "liga": "Klasa B — podkarpacka (Rzeszów IV (Łańcut))",
-   "klucz": "6104",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.154,
-    "biala_obwodka": 0.026,
-    "efektywna": 128,
-    "ostrosc": 216.9
-   }
   },
   {
    "id": null,
@@ -796,24 +650,6 @@
   },
   {
    "id": null,
-   "nazwa": "Łęg Stany",
-   "liga": "Klasa okręgowa — podkarpacka (Stalowa Wola)",
-   "klucz": "1117",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~112 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.266,
-    "biala_obwodka": 0.026,
-    "efektywna": 112,
-    "ostrosc": 202.8
-   }
-  },
-  {
-   "id": null,
    "nazwa": "Błękitni Siedlanka",
    "liga": "Klasa A — podkarpacka (Rzeszów III (Mielec))",
    "klucz": "6072",
@@ -828,24 +664,6 @@
     "biala_obwodka": 0.017,
     "efektywna": 128,
     "ostrosc": 409.5
-   }
-  },
-  {
-   "id": null,
-   "nazwa": "Pitmark Jaślany",
-   "liga": "Klasa B — podkarpacka (Rzeszów V (Mielec))",
-   "klucz": "1148",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.344,
-    "biala_obwodka": 0.132,
-    "efektywna": 128,
-    "ostrosc": 411.3
    }
   },
   {
@@ -868,24 +686,6 @@
   },
   {
    "id": null,
-   "nazwa": "Kolbuszowianka II Kolbuszowa",
-   "liga": "Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))",
-   "klucz": "944",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.309,
-    "biala_obwodka": 0.073,
-    "efektywna": 128,
-    "ostrosc": 449.6
-   }
-  },
-  {
-   "id": null,
    "nazwa": "Zryw Dzikowiec",
    "liga": "Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))",
    "klucz": "7394",
@@ -900,24 +700,6 @@
     "biala_obwodka": 0.078,
     "efektywna": 128,
     "ostrosc": 345.9
-   }
-  },
-  {
-   "id": null,
-   "nazwa": "Wilga Widełka",
-   "liga": "Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))",
-   "klucz": "1147",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.268,
-    "biala_obwodka": 0.047,
-    "efektywna": 128,
-    "ostrosc": 287.4
    }
   },
   {

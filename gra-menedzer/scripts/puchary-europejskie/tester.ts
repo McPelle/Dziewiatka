@@ -278,6 +278,7 @@ async function czescB() {
     bot.dzien(s); for (const b of bot.bledy.splice(0)) wyjatki.push(`${b.akcja}: ${b.komunikat}`);
     try { dalejDzien(s); } catch (e) { wyjatki.push((e as Error).stack?.split("\n").slice(0, 4).join(" | ") ?? String(e)); if (wyjatki.length > 10) break; }
     dniGry++;
+    if (dniGry % 3 === 0) await new Promise((r) => setTimeout(r, 0)); // jak w UI: leniwe wczytanie prawdziwych kadr rywali w tle
   }
   const sz = s.uefa;
   console.log(`  ${dniGry} dni gry w ${((performance.now() - t1) / 1000).toFixed(1)} s · dni z meczem UEFA w planie: ${meczeDniaUefa}`);
@@ -300,6 +301,9 @@ async function czescB() {
   // goście z DNA
   const goscie = Object.values(sz.goscie ?? {}).map((id) => s.kluby[id]).filter(Boolean);
   sprawdz(goscie.length > 0, "kluby-goście (rywale zagraniczni) w świecie gry", Object.keys(sz.goscie ?? {}).length);
+  const zKadra = goscie.filter((g) => (g.zawodnicy ?? []).length >= 14 && (g.zawodnicy ?? []).some((id) => !!s.zawodnicy[id]?.dataUr));
+  console.log(`  goście: ${goscie.map((g) => `${g.nazwa} (${(g.zawodnicy ?? []).length})`).join(", ")}`);
+  sprawdz(zKadra.length > 0, "co najmniej jeden rywal z prawdziwą kadrą (klubyEuropejskieRealne)", goscie.map((g) => g.nazwa));
   const bezDna = goscie.flatMap((g) => g.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !(z as { dna?: unknown }).dna);
   sprawdz(bezDna.length === 0, "zawodnicy gości mają DNA (zapewnijDna)", bezDna.length);
   // premie w kasie
