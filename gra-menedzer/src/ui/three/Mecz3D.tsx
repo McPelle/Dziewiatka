@@ -2,7 +2,9 @@
 // realizacja jak w TV (kamera z boku / zza bramki / z góry / zbliżenie, automatyczny reżyser), powtórka gola w zwolnionym
 // tempie, poświata reflektorów (bloom), głębia ostrości przy zbliżeniach, pogoda (deszcz, śnieg = pomarańczowa piłka, mgła),
 // kibice reagujący na akcje i dźwięk przestrzenny.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { MeczR } from "../../engine/generatorReprezentacji";
+import { strojeMeczuKadry } from "../reprezentacje/strojeKadryMecz";
 import { dzisiaj } from "../../engine/dzien";
 import { PILKA_MASKA } from "./zasoby/pilkaMaska";
 import { pilkaMeczu } from "../../engine/pilki";
@@ -79,14 +81,17 @@ interface Seg { a: THREE.Vector3; b: THREE.Vector3; h: number; hk: number; t: nu
 /** Powtórka akcji na żądanie (przycisk „Powtórka gola”, skróty po meczu): bez efektów meczu i bez rozgrywania kolejnej minuty. */
 export interface PowtorkaAkcji { sek: PunktAkcji[]; id: number }
 
-export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSekwencji, onPowtorka, onBlad, onGol, aktywny = true, powtorkaAkcji = null }: {
+export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej, meczKadry, onKoniecSekwencji, onPowtorka, onBlad, onGol, aktywny = true, powtorkaAkcji = null }: {
   s: StanGry; m: MeczLive; wersja: number; predkosc: number; kamera: Kamera; ust: Ustawienia3D; stroje: StrojeMeczu;
   onKoniecSekwencji: () => void; onPowtorka: (p: boolean) => void; onBlad: () => void;
   /** false = scena wstrzymana (np. szatnia 3D w przerwie — jeden kontekst WebGL naraz rysuje). */
   aktywny?: boolean; powtorkaAkcji?: PowtorkaAkcji | null;
   /** Piłka wpadła do siatki (nie w powtórce) — UI odsłania wynik, napis i lektora dopiero teraz. */
   onGol?: () => void;
+  /** Mecz reprezentacji — stroje z kompletów kadry (strojeKadryMecz.ts). */
+  meczKadry?: MeczR;
 }) {
+  const stroje = useMemo(() => (meczKadry ? strojeMeczuKadry(meczKadry, strojeWej) : strojeWej), [meczKadry, strojeWej]);
   const host = useRef<any>(null);
   const stan = useRef({ predkosc, kamera, wersja: -1, onKoniecSekwencji, onPowtorka, aktywny, powtorkaAkcji, onGol });
   stan.current.predkosc = predkosc; stan.current.kamera = kamera; stan.current.onKoniecSekwencji = onKoniecSekwencji; stan.current.onPowtorka = onPowtorka;

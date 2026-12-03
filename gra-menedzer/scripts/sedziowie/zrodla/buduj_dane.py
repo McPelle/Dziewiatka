@@ -253,8 +253,52 @@ def lodzkie():
         o = _ni(l, "ni")
         if o and not re.search(r"Na wniosek|uprawnienia|obserwacji", l): obserwator("LOD", o, z, okreg="Łódź")
 
+def _tsv(plik):
+    sc = os.path.join(KAT, plik)
+    if not os.path.exists(sc): return []
+    return [l.rstrip("\n").split("\t") for l in open(sc, encoding="utf-8") if l.strip() and not l.startswith("#")]
+
+def kujawsko_pomorskie():
+    # Brak publicznej listy KS K-PZPN — sędziowie z obsad (XLS kpzpn.pl, VIII–XI 2026; pobierz_obsady_kp.py), imiona uzupełnione
+    # z innych publicznych źródeł (imiona_kp.py). Tylko osoby, które prowadziły mecz jako główny (klasa = najwyższa obsada).
+    z = zrodlo("https://kpzpn.pl/", "K-PZPN — obsady sędziowskie 2026/27 (pliki XLS), imiona z publicznych wpisów i protokołów")
+    for w in _tsv("kpzpn_sedziowie_2026_27.tsv"):
+        imie, nazw, kl, mg = w[0], w[1], w[2], int(w[3] or 0)
+        if not kl or mg < 1: continue
+        okr = (w[5].split(",")[0].strip() if len(w) > 5 else "") or None
+        dodaj("KP", {"imie": imie, "nazwisko": nazw}, kl, "glowny", z, okreg=okr)
+
+def warminsko_mazurskie():
+    # Brak publicznej listy KS WMZPN 2026/27 (obsady 2026/27 nieopublikowane) — obsady jesień 2025/26 (pobierz_obsady_wm.py):
+    # „Imię Nazwisko (miejscowość)”. Kolegium = miejscowość tylko, gdy to siedziba okręgu (Olsztyn/Elbląg/Ełk).
+    z = zrodlo("https://wmzpn.pl/", "WMZPN — obsady sędziowskie, runda jesienna 2025/26 (xlsx/pdf)")
+    for w in _tsv("wmzpn_obsady_2025_26.tsv"):
+        imie, nazw, miasto, kl, mg = w[0], w[1], w[2], w[3], int(w[4] or 0)
+        if not kl or mg < 1: continue
+        dodaj("WM", {"imie": imie, "nazwisko": nazw}, kl, "glowny", z, okreg=miasto if miasto in ("Olsztyn", "Elbląg", "Ełk") else None)
+
+# okręg z protokołu 90minut → ZPN w grze (III liga: sędziowie główni ZPN prowadzący mecze III ligi)
+OKREG_ZPN = {"Bydgoszcz": "KP", "Toruń": "KP", "Włocławek": "KP", "Inowrocław": "KP", "Grudziądz": "KP", "Kujawsko-Pomorski": "KP",
+             "Olsztyn": "WM", "Elbląg": "WM", "Ełk": "WM", "Warmińsko-Mazurski": "WM", "Gdańsk": "POM", "Słupsk": "POM", "Pomorski": "POM",
+             "Białystok": "POD", "Łomża": "POD", "Suwałki": "POD", "Podlaski": "POD", "Zielona Góra": "LUB", "Gorzów Wlkp.": "LUB", "Lubuski": "LUB",
+             "Opole": "OPO", "Opolski": "OPO", "Wrocław": "DOL", "Legnica": "DOL", "Wałbrzych": "DOL", "Jelenia Góra": "DOL", "Dolnośląski": "DOL",
+             "Kielce": "SWK", "Świętokrzyski": "SWK", "Warszawa": "MAZ", "Radom": "MAZ", "Płock": "MAZ", "Ciechanów": "MAZ", "Ostrołęka": "MAZ",
+             "Siedlce": "MAZ", "Mazowiecki": "MAZ", "Łódź": "LOD", "Piotrków Trybunalski": "LOD", "Sieradz": "LOD", "Skierniewice": "LOD", "Łódzki": "LOD"}
+def iii_liga_90minut(kody):
+    # Sędziowie główni meczów III ligi 2026/27 z protokołów 90minut (pobierz_90minut.py iii). Tylko ZPN bez publicznej listy
+    # (kody), bez osób z list KS PZPN (te są w sedziowieKs.ts).
+    ks = open(os.path.join(REPO, "src/data/sedziowieKs.ts"), encoding="utf-8").read()
+    z = zrodlo("http://www.90minut.pl/", "90minut.pl — protokoły meczów III ligi 2026/27 (sędzia i okręg)")
+    for w in _tsv("90minut_iii_liga_2026_27.tsv"):
+        cz = w[1].split()
+        if len(cz) < 2 or int(w[4] or 0) < 1: continue
+        kod = OKREG_ZPN.get(w[2].strip())
+        if kod not in kody or f'imie: "{cz[0]}", nazwisko: "{" ".join(cz[1:])}"' in ks: continue
+        dodaj(kod, {"imie": cz[0], "nazwisko": " ".join(cz[1:])}, "3liga", "glowny", z, okreg=None if w[2].strip().endswith("ki") else w[2].strip())
+
 def zpn():
-    zzpn(); slzpn(); podkarpacie(); podhale(); wielkopolska(); lubelskie(); lodzkie()
+    zzpn(); slzpn(); podkarpacie(); podhale(); wielkopolska(); lubelskie(); lodzkie(); kujawsko_pomorskie(); warminsko_mazurskie()
+    iii_liga_90minut({"KP", "WM", "POM", "POD", "LUB", "OPO", "DOL", "SWK", "MAZ"})
     # bez duplikatów w obrębie ZPN (ta sama osoba na dwóch listach: zostaje wyższa klasa / rola główny)
     rank = {"3liga": 0, "4liga": 1, "okregowa": 2, "A": 3, "B": 4}
     for k, lst in REAL.items():

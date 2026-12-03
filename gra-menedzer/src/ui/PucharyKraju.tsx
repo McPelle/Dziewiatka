@@ -19,6 +19,7 @@ import { LogoLigi } from "./LogoLigi";
 import { zl } from "./format";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 
 type Zakladka = "droga" | "sts" | "zpn" | "super" | "terminy" | "archiwum";
 const ZAKLADKI: [Zakladka, string][] = [["droga", "Nasza droga"], ["sts", "STS Puchar Polski"], ["zpn", "PP ZPN (16)"], ["super", "Superpuchary"], ["terminy", "Terminarz"], ["archiwum", "Archiwum"]];
@@ -181,7 +182,7 @@ function Drabinka({ roz, moj, s }: { roz: Rozgrywki; moj: string; s: StanGry }) 
       {rundy.some((r) => r.mecze.length) && (
         <View style={{ marginTop: 6 }}>
           <Pressable onPress={() => setKrolOtw(!krolOtw)}><Text style={[st.maly, { fontWeight: "800" }]}>{krolOtw ? "▾" : "▸"} 👟 Król strzelców (mecze rozegrane do dziś; dotknij nazwiska — profil, skauting, transfer)</Text></Pressable>
-          {krolOtw && (krol.length ? krol.map((k, i) => <Text key={k.kto + k.klub} style={st.maly} onPress={() => pokaz(k.druzyna, k)}>{i + 1}. <Text style={{ color: K.niebieski }}>{k.kto}</Text> ({k.klub}) — {k.gole}</Text>) : <Text style={st.maly}>Jeszcze nikt nie strzelił.</Text>)}
+          {krolOtw && (krol.length ? krol.map((k, i) => <View key={k.kto + k.klub} style={[st.wiersz, { gap: 5 }]}><HerbKlubuNazwa s={s} nazwa={k.klub} rozmiar={13} /><Text style={[st.maly, { flex: 1 }]} onPress={() => pokaz(k.druzyna, k)}>{i + 1}. <Text style={{ color: K.niebieski }}>{k.kto}</Text> ({k.klub}) — {k.gole}</Text></View>) : <Text style={st.maly}>Jeszcze nikt nie strzelił.</Text>)}
         </View>
       )}
       <Zasady roz={roz} />

@@ -32,12 +32,14 @@ Pozostałe: `sezonPucharow(s, sezon)` (cały sezon kraju z nakładką kariery), 
 | `zrodla.ts` | wszystkie źródła (URL + opis + pewność): regulamin PZPN VI/79, terminarz, wyniki I rundy 2026/27, Superpuchar, TV, regulaminy 16 ZPN | statyczne |
 | `terminy.ts` | okna rund STS PP (terminarz PZPN), finały PP ZPN, środy etapu I/II bez okien FIFA, kolejki ↔ daty | statyczne |
 | `typy.ts` | `Druzyna`, `MeczPuch`, `RundaPuch`, `Rozgrywki`, `SezonPucharow` | — |
-| `model.ts` | drużyny województwa (świat gry + ścieżki), niezrzeszeni, zgłoszenia, gospodarz, model meczu (Poisson, dogrywka, karne, walkowery, frekwencja) | statyczne |
+| `model.ts` | drużyny województwa (świat gry + ścieżki), niezrzeszeni, zgłoszenia, gospodarz, model meczu (Poisson, dogrywka, karne, walkowery, frekwencja); strzelcy z symulacji ze składami (`goleZeSkladu`: jedenastka + 3 zmiennicy od 60', wykonawca karnych, samobóje; osobny strumień losowy — wynik niezależny od zmian kadr) | statyczne |
 | `wojewodzki.ts` | PP ZPN: warstwy klas, podokręgi z kwotami, etap wojewódzki, dogrywki wg regulaminu, finał (teren neutralny DOL/MAZ/WLKP) | statyczne |
 | `centralny.ts` | STS PP: skład 70 drużyn, schemat rundy wstępnej, koszyki I rundy, 5 klubów UEFA od 1/16, finał PGE Narodowy, transmisje | statyczne |
 | `kraj.ts` | sezon kraju, nakładka kariery, Superpuchar, zapis zwycięzców (`s.pucharyKraju`), API | statyczne |
 | `silnik.ts` | most z `engine/puchar.ts`: runda wejścia, kluby-goście (z DNA), losowanie wg regulaminu, zwycięzcy podokręgów, harmonogram rund | statyczne |
-| `kadry.ts` | kadry wszystkich drużyn w pucharach (klub świata gry → jego zawodnicy; prawdziwy roster `ROSTERY_PELNE`; inaczej 18 osób z DNA, regionalne nazwiska, rotacja ¼ kadry na sezon), strzelcy meczów (minuty, karne, samobóje), król strzelców | statyczne (liczone na żądanie) |
+| `kadry.ts` | kadry wszystkich drużyn w pucharach (klub świata gry → jego zawodnicy, w III lidze i niżej tylko osoby generowane; prawdziwy roster `ROSTERY_PELNE` WYŁĄCZNIE dla Ekstraklasy, 1. i 2. ligi; inaczej 18 osób z DNA, regionalne nazwiska, rotacja ¼ kadry na sezon), `dostawcaKadr` — rejestr występów jednych rozgrywek (regulamin pkt 3: drużyny jednego klubu), król strzelców | statyczne (liczone na żądanie) |
+| `losowanie.ts` | `losujPary` (schemat, koszyk I/II, jeden koszyk, gospodarz niższa klasa, wolny los) — wspólne dla symulacji kraju i silnika gry; `losujRundeSilnika` — CAŁA runda losowana przez silnik w chwili losowania (`s.puchar.losowanie`) | statyczne |
+| `stadionFinalu.ts` | obiekt neutralny meczu dla 3D: PGE Narodowy (pseudo-klub, kształt w `data/ksztaltyStadionow.ts`) albo stadion zastępczy przy przeniesieniu | lekki (Mecz3D) |
 | `oprawa.ts` | oprawa meczu: godzina (TV wieczorem pod światłami / bez świateł przed zmrokiem), przeniesienie na większy obiekt z licencją (pkt 13.5–13.6), nadkomplet; `oprawaMeczuGracza` → MeczNaZywo/transmisja/3D | statyczne |
 | `smaczki.ts` | Kopciuszek, niespodzianki, pogromcy faworytów, rekordy frekwencji (`s.pucharyRekordy`), premie rund, pary losowania na żywo | statyczne |
 | `dzien.ts` | krok dzienny (`engine/dzien.ts`): wiadomości (rundy, niespodzianki, finały), zapis zdobywców | statyczne |
@@ -46,7 +48,7 @@ Pozostałe: `sezonPucharow(s, sezon)` (cały sezon kraju z nakładką kariery), 
 
 UI: `src/ui/PucharyKraju.tsx` (leniwy kawałek, otwierany z ekranu Puchar — „Puchary w całej Polsce”): nasza droga + statystyki
 pucharowe zawodników, drabinka STS PP, 16 × PP ZPN (podokręgi do wyboru), Superpuchary, terminarz, archiwum, regulaminy z cytatem
-i linkami źródeł, nagrody. Logo: `LogoLigi` (oryginalne znaki PP, Superpucharu, ZPN i WPP WMZPN — te same co w lidze).
+(bez źródeł i adresów w UI — źródła tylko w `zrodla.ts`), nagrody. Logo: `LogoLigi` (oryginalne znaki PP, Superpucharu, ZPN i WPP WMZPN — te same co w lidze).
 
 Koszt: cała symulacja kraju ~0,3–0,4 s przy pierwszym wywołaniu (pamięć podręczna); w grze tylko w dni rozstrzygnięć.
 
@@ -97,6 +99,8 @@ Finały PP ZPN przesunięte na środę; finały w terminach finałów 2025/26 da
 
 - **STS Superpuchar Polski**: 16.07.2026 Lech Poznań 3:1 Górnik Zabrze (prawdziwy wynik); kolejne — mecz rozgrywa silnik gry
   (`sezon.ts`: mistrz vs zdobywca PP, przy dublecie finalista, remis → od razu karne, stadion mistrza; bez premii PZPN — patera).
+  Z udziałem klubu gracza — **na żywo** w swoim terminie (`engine/superpucharNaZywo.ts`: `s.superpucharMecz`, przycisk
+  `ui/PrzyciskSuperpucharu.tsx` w PanelOkresu/PanelDnia, MeczNaZywo bez dogrywki; po terminie — rozstrzyga silnik).
 - **Superpuchar Dolnego Śląska**: 25.07.2026 Barycz Sułów (mistrz IV ligi) — zdobywca DPP; kolejne — symulacja (koniec lipca).
 - Inne ZPN: regionalnego Superpucharu nie znaleziono — ponowny przegląd 03.12.2026 dla 15 ZPN (`zrodla.ts` →
   `SUPERPUCHARY_SPRAWDZONE`: wyszukiwarki stron związków, wyszukiwarka internetowa, `scripts/audyt-wojewodztw/sprawdzone.ts`).
@@ -124,6 +128,16 @@ Finały PP ZPN przesunięte na środę; finały w terminach finałów 2025/26 da
 - UI (`PucharyKraju`): mecz po dotknięciu → strzelcy; godzina/💡/komplet; premia PZPN przy rundzie; Kopciuszek i niespodzianki;
   pogromcy; król strzelców; 🎱 losowanie na żywo następnej rundy (pary odsłaniane co 0,65 s; para klubu gracza z silnika
   `p.najblizszy`, inaczej „rywal z koszyka w tygodniu meczu”); archiwum: rekordy frekwencji.
+- Losowanie: silnik gry losuje CAŁĄ rundę (koszyki wg regulaminu) w chwili losowania na żywo (`losowanieNaZywo`) albo w dniu
+  meczu; z niej para klubu gracza i pozostałe mecze rundy silnika.
+- Kadry i osoby: zawodnicy kadr generowanych mają DNA i dają się utrwalić w świecie gry (`silnik.ts zawodnikZKadry`,
+  `klubDlaDruzyny`) — profil, skauting, transfer (strzelcy i król strzelców w UI są klikalni).
+- Belka stacji w 3D: `generatorTransmisji/media.ts grafikaStacji` → nakładka na obraz 3D w MeczNaZywo.
+- Finał STS PP: Mecz3D buduje PGE Narodowy (`stadionFinalu.ts`); po finale (i po Superpucharze) — „🏆 Ceremonia wręczenia
+  trofeum (3D)” (`ui/CeremoniaPucharu3D.tsx`, leniwie przez `ui/leniwe/ceremonia.tsx`): podest, 40 medali dla finalisty i
+  zdobywcy (pkt 14), kapitan wznosi puchar, konfetti, fajerwerki; pozy po nazwach (studio ruchu podmienia klipy).
+- Pucharowy Kopciuszek (`smaczki.ts pucharowyKopciuszek`): drużyna III ligi i niżej, która zaszła najdalej — karta w drabince
+  i wiadomości od 1/8; premie i 40 medali w wiadomości o finale.
 - Stare zapisy: brak `s.pucharyKraju` / `pucharyKursor` — liczone od nowa (bez zalewu zaległych wiadomości).
 
 ## Tester
@@ -145,8 +159,7 @@ zapis 16 zdobywców i zdobywcy STS PP, wiadomości, oprawa meczów gracza (`mecz
 ## Ograniczenia
 
 - MZPN: regulamin 2026/27 nieodnaleziony (model wg 2024/25 + komunikatów); WMZPN: tylko komunikat (bez pełnego PDF).
-- Kluby spoza świata gry mają kadry generowane (`kadry.ts`) — strzelcy są dopisywani do wyniku symulacji (wynik z siły klasy,
-  nie z kadry); zawodnicy tych kadr nie istnieją w `s.zawodnicy` (nie mają karier, transferów).
+- Osobnych pucharów dla drużyn rezerw ZPN nie znaleziono — rezerwy grają w PP ZPN na równi z innymi; zasady kilku drużyn
+  jednego klubu wg regulaminu PZPN pkt 3 (`dostawcaKadr`). W meczach na żywo klubu gracza składu nie blokuje się względem
+  jego rezerw (rezerwy klubu gracza grają w symulacji bez imiennych składów).
 - Przydział rund pucharu do tygodni gracza zależy od kalendarza jego ligi (zimowa przerwa niższych lig → runda w najbliższym tygodniu).
-- Oprawa w 3D: noc/widzowie/godzina z `ust` i `m.puchar` — grafika TV stacji (belka) w 3D niezmieniona (`ui/three` bez edycji).
-- Losowanie na żywo pokazuje pary bazowej symulacji; parę klubu gracza silnik losuje w tygodniu meczu (regulamin: jeden koszyk).

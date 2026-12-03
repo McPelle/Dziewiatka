@@ -45,14 +45,22 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
   const b = await chromium.launch({ headless: true, args: ["--disable-dev-shm-usage"] });
   const ctx = await b.newContext({ viewport: { width: 414, height: 860 }, locale: "pl-PL", serviceWorkers: "block" });
   await ctx.addInitScript(() => { try { localStorage.setItem("dz_3d", "0"); } catch { /* */ } }); // 3D wyłączone (SwiftShader bywa niestabilny), tekst ten sam
-  const p = await ctx.newPage();
-  const bledy: string[] = []; p.on("pageerror", (e: Error) => bledy.push(e.message)); p.on("dialog", (d: { accept(): Promise<void> }) => d.accept().catch(() => {}));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let p: any;
+  const bledy: string[] = [];
+  const nowaStrona = async () => {
+    p = await ctx.newPage();
+    p.on("pageerror", (e: Error) => bledy.push(e.message)); p.on("dialog", (d: { accept(): Promise<void> }) => d.accept().catch(() => {}));
+  };
+  await nowaStrona();
+  const zapisz = () => fs.writeFileSync(path.join(WY, "ekrany.json"), JSON.stringify({ odwiedzone, wyniki, bledy }, null, 1));
   const wyniki: { ekran: string; rodzaj: string; linia: string }[] = []; const odwiedzone: string[] = [];
   const widziane = new Set<string>();
   const skanuj = async (ekran: string) => {
     const t: string = await p.evaluate(() => document.body.innerText).catch(() => "");
     odwiedzone.push(ekran);
-    for (const x of trafienia(t)) { const k = x.rodzaj + "|" + x.linia; if (widziane.has(k)) continue; widziane.add(k); wyniki.push({ ekran, ...x }); }
+    for (const x of trafienia(t)) { const k = x.rodzaj + "|" + x.linia; if (widziane.has(k)) continue; widziane.add(k); wyniki.push({ ekran, ...x }); console.log(`  ✗ [${x.rodzaj}] ${ekran}: ${x.linia}`); }
+    zapisz();
   };
   const zamknijNakladki = async () => {
     for (let i = 0; i < 4; i++) {
@@ -100,6 +108,14 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
   await p.getByText("Wybierz ›").nth(2).click({ timeout: 30000 }); await p.getByText(/^Skład$/).first().waitFor({ timeout: 60000 });
   await zamknijNakladki();
 
+  /** Po awarii karty (np. brak pamięci przy ciężkim ekranie): nowa karta, gra z autozapisu („Kontynuuj”). */
+  const wznow = async (etap: string) => {
+    await p.close().catch(() => {}); await nowaStrona();
+    await p.goto(URL_GRY, { timeout: 120000 });
+    await p.getByText(/^(Kontynuuj|Wczytaj)/).first().click({ timeout: 60000 }).catch(() => {});
+    await p.getByText(/^Skład$/).first().waitFor({ timeout: 60000 }).catch(() => {});
+    await zamknijNakladki(); console.log(`  (wznowiono kartę: ${etap})`);
+  };
   const zakladki = async (etap: string) => {
     for (const z of ["Klub", "Skład", "Tabela", "Mecze", "Transfery"]) { await zakladka(z); await skanuj(`${etap}: ${z}`); await przeklikaj(`${etap}: ${z}`, 10); await zamknijModal(); await zakladka(z); }
   };
@@ -108,6 +124,8 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
     "Dziennik kariery", "Muzeum klubu", "Mój klub", "Kariera trenera", "Wszystkie ligi", "Encyklopedia", "Album kart", "Zdjęcia drużyny"];
   const wiecej = async (etap: string) => {
     for (const poz of POZYCJE) {
+      if (p.isClosed()) await wznow(etap);
+      try {
       await zakladka("Więcej");
       const el = p.getByText(poz, { exact: true }).first();
       if (!(await el.isVisible().catch(() => false))) continue;
@@ -115,6 +133,7 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
       await skanuj(`${etap}: Więcej › ${poz}`);
       await przeklikaj(`${etap}: Więcej › ${poz}`, poz === "Reprezentacje" || poz === "Puchar" || poz === "Encyklopedia" ? 30 : 14);
       await zamknijModal();
+      } catch (e) { bledy.push(`${etap}: ${poz}: ${(e as Error).message.split("\n")[0]}`); console.log(`  ! ${etap}: ${poz}: ${(e as Error).message.split("\n")[0]}`); await wznow(etap); }
     }
   };
   await wiecej("start");
@@ -130,9 +149,8 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
   await zakladki("po dniach");
   await wiecej("po dniach");
 
-  fs.writeFileSync(path.join(WY, "ekrany.json"), JSON.stringify({ odwiedzone, wyniki, bledy }, null, 1));
+  zapisz();
   console.log(`Ekrany odwiedzone: ${odwiedzone.length} (zapis: ${path.join(WY, "ekrany.json")})`);
-  for (const w of wyniki) console.log(`  ✗ [${w.rodzaj}] ${w.ekran}: ${w.linia}`);
   if (bledy.length) console.log(`Błędy strony: ${bledy.slice(0, 5).join(" | ")}`);
   console.log(`BEZ ŹRÓDEŁ (ekrany): ${wyniki.length} trafień, błędów strony: ${bledy.length}.`);
   await b.close();

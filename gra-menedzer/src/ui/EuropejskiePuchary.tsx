@@ -1,5 +1,5 @@
 // Ekran „Europejskie puchary” (generatorPucharowEuropejskich): nasza droga, eliminacje, faza ligowa 36 drużyn, drabinka,
-// losowania, premie UEFA, ranking federacji i lista dostępu dla Polski, historia, źródła. Ładowany WYŁĄCZNIE leniwie
+// losowania (także w 3D: gala w Monako / Nyon), premie UEFA, ranking federacji i lista dostępu dla Polski, historia. Ładowany WYŁĄCZNIE leniwie
 // (import() z PucharEkran) — razem z silnikiem i danymi 420 klubów. Emblematy rozgrywek własne (logo UEFA jest chronione).
 import { useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
@@ -17,6 +17,10 @@ import { dataGry } from "../engine/extranet";
 import { dataOkresu } from "../engine/okres";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { leniwy } from "./leniwe/leniwy";
+import type { LosowanieUefa3DProps, OdslonaLosowania } from "./three/LosowanieUefa3D";
+
+const Losowanie3D = leniwy<LosowanieUefa3DProps>(() => import("./three/LosowanieUefa3D").then((m) => m.LosowanieUefa3D), { zastepczy: () => <Text style={st.maly}>Wczytywanie studia losowania…</Text> });
 
 type Zakl = "droga" | "elim" | "liga" | "drabinka" | "strzelcy" | "losowania" | "premie" | "ranking" | "historia";
 const ZAKL: [Zakl, string][] = [["droga", "Nasza droga"], ["elim", "Eliminacje"], ["liga", "Faza ligowa"], ["drabinka", "Drabinka"], ["strzelcy", "Strzelcy"], ["losowania", "Losowania"], ["premie", "Premie"], ["ranking", "Ranking UEFA"], ["historia", "Historia"]];
@@ -69,7 +73,7 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
             </View>
             {!sz ? <Text style={[st.maly, { marginTop: 12 }]}>Sezon pucharów europejskich ruszy z pierwszym dniem kalendarza (losowanie I rundy eliminacji w czerwcu).</Text> :
               tab === "droga" ? <Droga s={s} sz={sz} /> : tab === "elim" ? <Eliminacje sz={sz} r={r} moj={sz.mojKlub} /> : tab === "liga" ? <FazaLigowa sz={sz} r={r} moj={sz.mojKlub} /> :
-              tab === "drabinka" ? <Drabinka sz={sz} r={r} moj={sz.mojKlub} /> : tab === "strzelcy" ? <Strzelcy sz={sz} r={r} /> : tab === "losowania" ? <Losowania sz={sz} r={r} /> : tab === "premie" ? <Premie sz={sz} /> :
+              tab === "drabinka" ? <Drabinka sz={sz} r={r} moj={sz.mojKlub} /> : tab === "strzelcy" ? <Strzelcy sz={sz} r={r} /> : tab === "losowania" ? <Losowania sz={sz} r={r} moj={sz.mojKlub} /> : tab === "premie" ? <Premie sz={sz} /> :
               tab === "ranking" ? <Ranking s={s} sz={sz} /> : <Historia s={s} />}
           </ScrollView>
         </View>
@@ -197,12 +201,43 @@ function Strzelcy({ sz, r }: { sz: SezonUefa; r: Rozg }) {
     </View>
   );
 }
-function Losowania({ sz, r }: { sz: SezonUefa; r: Rozg }) {
+/** Kolejne odsłony losowania do sceny 3D: faza ligowa — nasza kula i rywale z koszyków (dobiera ich program UEFA), pary — polskie najpierw. */
+function odslony(sz: SezonUefa, r: Rozg, e: Etap, moj?: string): { lista: OdslonaLosowania[]; koszyki: number } {
+  const st0 = sz.rozg[r]; const n = (k: string) => sz.uczestnicy[k]?.nazwa ?? k; const pl = (k: string) => k.startsWith("pl:");
+  if (e === "LP" && st0.koszyki?.length) {
+    const kosz = (k: string) => (st0.koszyki!.findIndex((x) => x.includes(k)) + 1) || 1;
+    const nasi = moj && st0.wejscia.LP?.includes(moj) ? moj : st0.koszyki.flat().find(pl);
+    const lista: OdslonaLosowania[] = st0.koszyki[0].filter((k) => k !== nasi).slice(0, 3).map((k) => ({ koszyk: 1, tekst: `${n(k)} (${sz.uczestnicy[k]?.kraj ?? ""})`, pl: pl(k) }));
+    if (nasi) {
+      lista.push({ koszyk: kosz(nasi), tekst: `${n(nasi)} — kula wylosowana, program dobiera rywali`, nasz: nasi === moj, pl: true });
+      for (const k of rywaleLP(sz, r, nasi).sort((a, b) => kosz(a) - kosz(b))) lista.push({ koszyk: kosz(k), tekst: `${n(nasi)} ⟷ ${n(k)} (${sz.uczestnicy[k]?.kraj ?? ""})`, nasz: nasi === moj, pl: true });
+    }
+    return { lista, koszyki: st0.koszyki.length };
+  }
+  const pary = [...(st0.pary[e] ?? [])].sort((a, b) => Number(pl(b.a) || pl(b.b)) - Number(pl(a.a) || pl(a.b))).slice(0, 12);
+  return { lista: pary.map((p) => ({ koszyk: 1, tekst: `${n(p.a)} — ${n(p.b)}`, nasz: !!moj && (p.a === moj || p.b === moj), pl: pl(p.a) || pl(p.b) })), koszyki: 1 };
+}
+function Losowania({ sz, r, moj }: { sz: SezonUefa; r: Rozg; moj?: string }) {
   const st0 = sz.rozg[r];
+  const [scena, setScena] = useState<Etap | null>(null);
+  const o = scena ? odslony(sz, r, scena, moj) : null;
   return (
     <View>
       <Naglowek t="🎱 Losowania sezonu (data w grze)" />
-      {Object.entries(st0.losowano).map(([e, d]) => <Text key={e} style={st.maly}>• {nazwaEtapu(r, e as Etap)} — {dt(d)}</Text>)}
+      {Object.entries(st0.losowano).map(([e, d]) => (
+        <View key={e} style={[st.wiersz, { alignItems: "center" }]}>
+          <Text style={[st.maly, { flex: 1 }]}>• {nazwaEtapu(r, e as Etap)} — {dt(d)}{e === "LP" ? " · Monako" : " · Nyon"}</Text>
+          {(e === "LP" ? !!st0.koszyki?.length : !!st0.pary[e as Etap]?.length) && <Pressable onPress={() => setScena(e as Etap)} style={[st.przyciskMaly, { marginBottom: 2, paddingVertical: 4 }]}><Text style={st.przyciskMalyTekst}>🎥 3D</Text></Pressable>}
+        </View>
+      ))}
+      {scena && o && (
+        <Modal visible transparent animationType="fade" onRequestClose={() => setScena(null)}>
+          <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "center", padding: 12 }}>
+            <Losowanie3D rozg={r} miejsce={scena === "LP" ? "Monako" : "Nyon"} tytul={`${NAZWA_R[r]} — losowanie: ${nazwaEtapu(r, scena).toLowerCase()}`} odslony={o.lista} koszyki={o.koszyki} rok={sz.rok} />
+            <Pressable onPress={() => setScena(null)} style={[st.przycisk, { marginTop: 10 }]}><Text style={st.przyciskTekst}>Zamknij</Text></Pressable>
+          </View>
+        </Modal>
+      )}
       {st0.koszyki && (<>
         <Naglowek t={`Koszyki fazy ligowej (${st0.koszyki.length} × ${st0.koszyki[0]?.length})`} />
         {st0.koszyki.map((k, i) => <Text key={i} style={st.maly}><Text style={{ fontWeight: "900" }}>Koszyk {i + 1}:</Text> {k.map((x) => sz.uczestnicy[x]?.nazwa).join(", ")}</Text>)}
