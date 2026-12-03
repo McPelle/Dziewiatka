@@ -15,7 +15,8 @@ export interface MeczS {
   st?: string; w?: number; // stadion, widzów (rzeczywiste)
   g?: string[]; // strzelcy (zawodnicy gry powołani przez federacje / Polacy z generatora PZPN)
 }
-export interface GrupaS { n: string; d: string[] }
+/** `f` — prefiks fazy meczów liczonych do tabeli (np. faza finałowa Sudamericano: punkty z grup nie przechodzą). */
+export interface GrupaS { n: string; d: string[]; f?: string }
 
 export interface Edycja {
   id: string; def: string; nazwa: string; skrot: string; kat: KatS; konf: string; rok: number;

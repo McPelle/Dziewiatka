@@ -349,7 +349,7 @@ async function sekcjaWiecej(c) {
 }
 const TYLKO_WIECEJ = arg("--wiecej") ? new Set(arg("--wiecej").split(",")) : null;
 
-const KAMERY = [["Reżyser", "rezyser"], ["TV", "tv"], ["Zza bramki", "zza_bramki"], ["Z góry", "z_gory"], ["Zbliżenie", "zblizenie"], ["Kamera zawodnika", "kamera_zawodnika"], ["Obrotowa", "obrotowa"]];
+const KAMERY = [["Reżyser", "rezyser"], ["TV", "tv"], ["Zza bramki", "zza_bramki"], ["Z góry", "z_gory"], ["Zbliżenie", "zblizenie"], ["Kamera zawodnika", "kamera_zawodnika"], ["Obrotowa", "obrotowa"], ["Trybuna kibiców", "trybuna_kibicow"]];
 const SCENARIUSZE = [
   { id: "ekstraklasa_dzien", liga: "PKO BP Ekstraklasa", dom: "Lech Poznań", gosc: "Legia Warszawa", warunki: { noc: false, wieczor: false, pogoda: "slonce" } },
   { id: "ekstraklasa_noc", liga: "PKO BP Ekstraklasa", dom: "Górnik Zabrze", gosc: "Raków Częstochowa", warunki: { noc: true, wieczor: false, pogoda: "slonce" } },

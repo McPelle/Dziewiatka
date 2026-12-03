@@ -41,7 +41,7 @@ function zlicz(druzyny: string[], mecze: MeczS[]): Record<string, Wiersz> {
 /** Tabela grupy: punkty → mecze bezpośrednie (punkty, bilans, gole) → bilans → gole → gole na wyjeździe → zwycięstwa
  *  (kryteria UEFA dla LN i eliminacji; w turniejach FIFA kolejność kryteriów podobna — różnice opisane w zasadach). */
 export function tabela(g: GrupaS, mecze: MeczS[]): Wiersz[] {
-  const wg = mecze.filter((m) => g.d.includes(m.a) && g.d.includes(m.b));
+  const wg = mecze.filter((m) => g.d.includes(m.a) && g.d.includes(m.b) && (!g.f || m.f.startsWith(g.f)));
   const w = zlicz(g.d, wg);
   const lista = Object.values(w);
   const klucz = (x: Wiersz, h: Record<string, Wiersz>) => [x.pkt, h[x.d].pkt, h[x.d].bz - h[x.d].bs, h[x.d].bz, x.bz - x.bs, x.bz, x.wyj, x.w];
