@@ -54,15 +54,15 @@ export function genyStarzenia(dna: number, k: KontekstGenow = {}): GenyStarzenia
   const poch = k.pochodzenie ?? "europa";
   const przesSiw = poch === "afryka" ? 9 : poch === "azja" ? 4 : poch === "poludnie" ? 1 : 0;
   const przedwczesne = r() < 0.05; // ok. 5% — siwe pasma przed 25 r.ż.
-  const startSiwienia = klamra(przedwczesne ? 20 + r() * 6 : 35 + przesSiw + n() * 7.5, 18, 64);
-  const czasSiwienia = 20 + r() * 26;
+  const startSiwienia = klamra(przedwczesne ? 20 + r() * 6 : 36 + przesSiw + n() * 7.5, 18, 64);
+  const czasSiwienia = 22 + r() * 26;
   const siwMaks = r() < 0.12 ? 0.55 + r() * 0.25 : 0.85 + r() * 0.15;
   // Norwood: ok. 20% mężczyzn praktycznie nie łysieje (I), ok. 30% kończy na zakolach (II–III), reszta III vertex…VII
   const u = r();
   const norwoodMaks = K ? 1 : u < 0.2 ? 1 + r() * 0.5 : u < 0.5 ? 2 + r() * 1.3 : u < 0.78 ? 3.3 + r() * 1.9 : 5.2 + r() * 1.8;
   // im mocniej łysieje, tym zwykle wcześniej zaczyna
-  const startLysienia = klamra(17 + (1 - (norwoodMaks - 1) / 6) * 18 + n() * 5, 17, 55);
-  const czasLysienia = 14 + r() * 22;
+  const startLysienia = klamra(16 + (1 - (norwoodMaks - 1) / 6) * 14 + n() * 4.5, 16, 50);
+  const czasLysienia = 18 + r() * 20;
   const odCzubka = r() < 0.55;
   const przerzedzenie = klamra((K ? 0.25 : 0.15) + n() * 0.15, 0, 0.6);
   const ciemna = poch === "afryka" ? 0.25 : 0;

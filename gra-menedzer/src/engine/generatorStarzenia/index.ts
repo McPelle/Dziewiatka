@@ -8,6 +8,7 @@
 //  • czas.ts   — wiek w dniu gry, przedział wieku (klucz pamięci portretów), droga życia, portret z epoki
 //  • tlo.ts    — wiek osób bez danych (tło, sceny), tłum na trybunach (GLSL)
 //  • rejestr.ts — DNA → wiek dla scen bez stanu gry
+//  • wizerunek.ts — wygląd ze zdjęcia gracza: bez starzenia włosów z DNA (opcja „postarzaj model 3D ze zdjęcia”)
 //  • typy.ts   — katalog typów postaci i ich drogi przez generator
 // Podpięcie: ui/three/twarzParametry.ts (parametryTwarzy), ui/three/twarz3d.ts (shader: uStarz), ui/three/pilkarzModel.ts (stylZDna),
 // engine/budowaGra.ts (osobaTla), ui/three/zasoby/kibic3d.ts (tłum). Tester: scripts/starzenie/tester.ts; arkusz: scripts/starzenie/arkusz.mjs.
@@ -16,7 +17,8 @@ import { starzenieCiala, type StarzenieCiala } from "./cialo";
 import { starzenieTwarzy, type StarzenieTwarzy } from "./twarz";
 
 export { genyStarzenia, type GenyStarzenia } from "./geny";
-export { starzenieTwarzy, norwoodWWieku, type StarzenieTwarzy, type ZmarszczkiRegiony, type KontekstStarzenia } from "./twarz";
+export { postarzanieZdjec, ustawPostarzanieZdjec, punktZero } from "./wizerunek";
+export { starzenieTwarzy, starzenieOdWygladu, wlosyZNorwooda, norwoodWWieku, type StarzenieTwarzy, type ZmarszczkiRegiony, type KontekstStarzenia } from "./twarz";
 export { starzenieCiala, type StarzenieCiala, type KontekstCiala } from "./cialo";
 export { wiekWDniu, przedzialWieku, rolaWZyciu, wiekWEpoce, osobaWEpoce, type DataGry } from "./czas";
 export { wiekTla, plecTla, wiekDomyslny, wiekKibicaZUlamka, ulamekTla, GLSL_STARZENIE_KIBICA, type RolaTla } from "./tlo";

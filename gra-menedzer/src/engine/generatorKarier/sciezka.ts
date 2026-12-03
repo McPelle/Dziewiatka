@@ -19,7 +19,16 @@
 import type { StanGry, WpisKariery, Zawodnik } from "../types";
 
 /** Rdzeń nazwy klubu bez oznaczeń zespołu rezerw/młodzieży: „ŁKS Łódź II” i „Legia II Warszawa” → rodzina „łks łódź”. */
+const _rodziny = new Map<string, string>();
 export function rodzinaKlubu(nazwa: string): string {
+  const z = _rodziny.get(nazwa);
+  if (z !== undefined) return z;
+  const r = rodzinaKlubuBez(nazwa);
+  if (_rodziny.size > 20000) _rodziny.clear();
+  _rodziny.set(nazwa, r);
+  return r;
+}
+function rodzinaKlubuBez(nazwa: string): string {
   return (nazwa || "")
     .replace(/\((?:rezerwy|juniorzy|ME|PE)\)/gi, " ")
     .replace(/^Jong\s+/i, "")

@@ -1291,7 +1291,6 @@ export function zagrajKolejke(s: StanGry) {
   for (const w of tydzienRealiow3(s, r, ileKolejek(s))) wiadomosc(s, w);
   tydzienOfert(s, r, ileKolejek(s)); // oferty pracy w trakcie sezonu, wygasanie, przecieki
   for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s)), ...tydzienListy2f(s, r, ileKolejek(s)), ...tydzienListy2g(s, r, ileKolejek(s)), ...tydzienListy2h(s, r, ileKolejek(s)), ...tydzienListy2i(s, r, ileKolejek(s)), ...tydzienListy2j(s, r, ileKolejek(s)), ...tydzienListy2k(s, r, ileKolejek(s)), ...tydzienListy2m(s, r, ileKolejek(s)), ...tydzienListy2n(s, r, ileKolejek(s)), ...tydzienListy2o(s, r, ileKolejek(s)), ...tydzienListy2p(s, r, ileKolejek(s), oknoOtwarte(s)), ...tydzienListy2q(s, r, ileKolejek(s)), ...tydzienListy2r(s, r, ileKolejek(s)), ...tydzienListy2s(s, r, ileKolejek(s)), ...tydzienListy2t(s, r), ...tydzienListy2u(s, r, ileKolejek(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
-  straznikKarier(s); // ścieżki klubowe: zawodnicy dołożeni w tygodniu (kadry pucharowe, amatorzy, przyjazdy) i ruchy bez etapu
   for (const w of tydzienRealiow4(s, r, ileKolejek(s))) wiadomosc(s, w); // partia 4: przepisy, zdrowie, finanse meczowe, media // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
@@ -1316,6 +1315,7 @@ export function zagrajKolejke(s: StanGry) {
     przygotujKolejke(s);
   }
   pzpnPoKolejce(s);
+  straznikKarier(s); // ścieżki klubowe: zawodnicy dołożeni w tygodniu (kadry pucharowe, amatorzy, przyjazdy) i ruchy bez etapu
   aktualizujKronike(s); // dziennik kariery, muzeum (legendy), zdjęcie drużyny
 }
 
@@ -2396,6 +2396,7 @@ function nowySezonWlasciwy(s: StanGry) {
       }
     }
     let ileSpada = Math.max(0, Math.min(gorna.length - 2, bilansSurowy));
+    if (typeof process !== "undefined" && process.env?.DBGK && /Lubliniec/.test(s.ligi[i].nazwa)) console.log("DBGK", s.sezon, s.ligi[i].nazwa, "n", gorna.length, "bilans", bilansSurowy, "spMin", reg?.spadekMin, "aw", awansuja.length, "wirt", wirtualni.length, "zGory", zGory[i].length, "wGore", wGore[i].length, "wyc", ileWycofanych, "grupy", JSON.stringify(zGory[i].map((id) => inneGrupyJednostki(s.kluby[id], s.ligi[i].nazwa))));
     // Klasy okręgowe/A/B/C: liczebność grup realnie waha się co sezon (wycofania, nowe zgłoszenia, spadki zależne) — ±1.
     if (klasaZmienna(s.ligi[i].nazwa) && !LICZEBNOSC_STALA) { // generatorAwansowSpadkow: liczebność stała wg regulaminu
       const d = szansa(0.3) ? (szansa(0.5) ? 1 : -1) : 0;

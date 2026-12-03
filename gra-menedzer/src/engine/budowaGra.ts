@@ -10,6 +10,7 @@ import type { Klub, Pracownik, SedziaOsoba, StanGry, Zawodnik } from "./types";
 import { budowaOsoby, czynnikiFizyczne, posturaZCiala, wplywBudowy, type BudowaCiala, type RolaBudowy } from "./budowa";
 import { budowaRealna, liczbaBudowRealnych } from "../data/budowaRealna";
 import { dnaTla, haszDna, losDna, plecZImienia, type RolaOsoby } from "./dna";
+import { plecTla, wiekTla, type RolaTla } from "./generatorStarzenia"; // generator starzenia: wiek i płeć osób tła z DNA
 
 const pl = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 const klamra = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -68,11 +69,10 @@ export function budowaSedziegoPoNazwie(s: StanGry, nazwa: string): BudowaCiala {
 export function osobaTla(rola: "kibic" | "porzadkowy" | "policja", kontekst: string, nr: number): { dna: number; plec: "m" | "k"; wiek: number; budowa: BudowaCiala } {
   const rolaDna: RolaOsoby = rola === "kibic" ? "kibic" : rola === "porzadkowy" ? "steward" : "policjant";
   const dna = dnaTla(rolaDna, kontekst, nr);
-  const r = losDna((dna ^ 0x2545f491) >>> 0);
-  const u = r(), v = r();
-  const plec: "m" | "k" = u < (rola === "kibic" ? 0.2 : rola === "policja" ? 0.15 : 0.1) ? "k" : "m";
-  // kibice: ~7% dzieci (8–14), ~10% młodzież, reszta dorośli do ~75; służby: 21–58
-  const wiek = rola === "kibic" ? (v < 0.07 ? 8 + Math.floor(r() * 7) : v < 0.17 ? 15 + Math.floor(r() * 4) : 19 + Math.floor(Math.pow(r(), 1.4) * 56)) : 21 + Math.floor(r() * 37);
+  const plec: "m" | "k" = plecTla(dna, rolaDna as RolaTla) === "K" ? "k" : "m";
+  // generator starzenia (wiekTla): kibice ~7% dzieci (8–14), ~10% młodzież, dorośli do ~75; służby 21–57 — ten sam wiek co twarz
+  // (twarzParametry) i tłum na trybunach (kibic3d), bo liczony z tego samego DNA
+  const wiek = wiekTla(dna, rolaDna as RolaTla);
   return { dna, plec, wiek, budowa: budowaOsoby({ id: `${kontekst}:${nr}`, dna }, rola, { wiek, plec }) };
 }
 

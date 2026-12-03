@@ -5,6 +5,7 @@
 // kurtki). Oświetlenie Lamberta z normalnymi bryły — koniec „kartonowych” sylwetek z bliska. Dalej od kamery: atlas (impostor).
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { GLSL_STARZENIE_KIBICA } from "../../../engine/generatorStarzenia/tlo"; // generator starzenia: tłum — siwizna i łysina z wieku z DNA
 
 type V3 = [number, number, number];
 interface Czesc { cz: number; geo: () => THREE.BufferGeometry; pozy: [V3, V3, V3]; obr?: [V3, V3, V3] }
@@ -103,12 +104,17 @@ float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0
 if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // dalej: impostor z atlasu (granica rozmyta per kibic — bez widocznego szwu)
 #endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }")
+      .replace("#include <common>", "#include <common>\nvarying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA)
       .replace("#include <color_fragment>", `#include <color_fragment>
 // wygląd z DNA miejsca
 float d1 = vDna, d2 = fract(vDna * 7.13 + vInd), d3 = fract(vDna * 13.7 + 0.31), d4 = fract(vInd * 5.9 + vDna * 3.1);
 vec3 skora = lin(d1 < 0.3 ? vec3(0.96, 0.8, 0.69) : d1 < 0.6 ? vec3(0.9, 0.72, 0.58) : d1 < 0.82 ? vec3(0.8, 0.6, 0.46) : d1 < 0.94 ? vec3(0.62, 0.44, 0.32) : vec3(0.42, 0.29, 0.21));
 vec3 wlosy = lin(d2 < 0.28 ? vec3(0.08, 0.07, 0.06) : d2 < 0.55 ? vec3(0.22, 0.15, 0.1) : d2 < 0.7 ? vec3(0.42, 0.3, 0.18) : d2 < 0.8 ? vec3(0.75, 0.62, 0.4) : d2 < 0.9 ? vec3(0.62, 0.62, 0.6) : skora * 1.0);
+// generator starzenia (engine/generatorStarzenia/tlo.ts): wiek z DNA kibica (vInd = ułamek DNA, ten sam co budowaGra.osobaTla) —
+// siwienie i łysina rosną z wiekiem; dzieci i młodzież bez zmian
+vec2 stK = starzenieKibica(wiekKibica(vInd), d2);
+wlosy = mix(wlosy, lin(vec3(0.66, 0.65, 0.63)), stK.x * 0.9);
+if (stK.y > 0.5) wlosy = skora * 0.97;
 bool czapka = d3 < 0.27;
 vec3 kolCzapki = d3 < 0.12 ? vColor : lin(vec3(0.12, 0.13, 0.15));
 vec3 spodnie = lin(d4 < 0.45 ? vec3(0.2, 0.27, 0.42) : d4 < 0.75 ? vec3(0.09, 0.09, 0.1) : d4 < 0.9 ? vec3(0.32, 0.33, 0.35) : vec3(0.55, 0.48, 0.36));

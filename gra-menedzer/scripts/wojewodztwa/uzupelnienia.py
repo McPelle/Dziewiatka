@@ -125,7 +125,7 @@ def pobierz_wsie(woj, kf):
             continue
         s = wk._czysc(tx).replace("&nbsp;", " ")
         lata, poj = set(), set()
-        for zd in re.split(r"(?<=[.;])\s+|\n+", s):
+        for zd in re.split(r"(?<=[.;])\s+|\n+|\s*==+[^=]+==+\s*", s):
             if len(zd) > 400 or not re.search(r"klub|drużyn|piłk|LKS|GKS|zespół", zd, re.I):
                 continue
             if not all(x in norm(zd).split() for x in slowa):

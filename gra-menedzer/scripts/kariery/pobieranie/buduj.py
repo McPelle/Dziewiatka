@@ -608,7 +608,8 @@ def main():
                             alt = next((r.get("tekst") or r.get("klub") for jz in ("pl", "en") for r in (wk.get("ib_" + jz) or {}).get("kluby", [])
                                         if zgodne(fam(r.get("klub") or r.get("tekst") or ""), e["wl_f"])), None) \
                                 or next((r.get("pl") or r.get("en") for r in wk.get("p54", []) if zgodne(fam(r.get("pl") or r.get("en") or ""), e["wl_f"])), None)
-                            x["z"] = nazwa_gry.get(e["wl_f"]) or najnowsza.get(e["wl_f"], (0, None))[1] or alt or e["wl_f"].title()
+                            x["z"] = nazwa_gry.get(e["wl_f"]) or najnowsza.get(e["wl_f"], (0, None))[1] or alt \
+                                or next((j[0] for j in jun if zgodne(fam(j[0]), e["wl_f"])), None) or e["wl_f"].title()
                 if e.get("r"):
                     x["r"] = e["r"]
                 if e.get("cz"):

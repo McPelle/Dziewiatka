@@ -1,6 +1,7 @@
 import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { Odtwarzacz } from "./Odtwarzacz";
 import { UstawieniaDzwieku } from "./dzwiek/UstawieniaDzwieku";
+import { postarzanieZdjec, ustawPostarzanieZdjec } from "../engine/generatorStarzenia"; // generator starzenia: opcja dla osób ze zdjęciem
 import { HistoriaTransferow } from "./HistoriaTransferow";
 import { useEffect, useState } from "react";
 import { Osiagniecia } from "./Osiagniecia";
@@ -212,6 +213,7 @@ function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
   const [mot, setMot] = useState(motywKlubu());
   const [wm, setWm] = useState(znakWodny());
   const [animDnia, setAnimDnia] = useState(ls?.getItem("dz_animDnia") !== "0");
+  const [postarz, setPostarz] = useState(postarzanieZdjec());
   const Prz = ({ t, opis, on, v }: { t: string; opis: string; on: () => void; v: boolean }) => (
     <Pressable onPress={on} style={[st.wiersz, { paddingVertical: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia }]}>
       <View style={{ flex: 1 }}><Text style={st.tekst}>{t}</Text><Text style={st.maly}>{opis}</Text></View>
@@ -226,6 +228,7 @@ function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
       <Prz t="Animacja zmiany dnia" opis="Kartka kalendarza po „Dalej” (ok. 1 s). Wyłącz, by przechodzić od razu." v={animDnia} on={() => { const n = !animDnia; ls?.setItem("dz_animDnia", n ? "1" : "0"); setAnimDnia(n); }} />
       <Prz t="Motyw w barwach klubu" opis="W karierze: akcenty, nagłówki, paski, zakładki, przyciski i tło w barwach Twojego klubu (menu gry bez zmian)." v={mot} on={() => { const n = !mot; ustawMotywKlubu(n); setMot(n); zastosujMotyw(klub ?? null); }} />
       <Prz t="Herb w tle (znak wodny)" opis="Duży, delikatny herb klubu w tle ekranów kariery." v={wm} on={() => { const n = !wm; ustawZnakWodny(n); setWm(n); zastosujMotyw(klub ?? null); }} />
+      <Prz t="Postarzaj model 3D ze zdjęcia" opis="Osoby z Twoim zdjęciem: model 3D z czasem siwieje i łysieje jak inni, zaczynając od wyglądu ze zdjęcia. Samo zdjęcie się nie zmienia." v={postarz} on={() => { const n = !postarz; ustawPostarzanieZdjec(n); setPostarz(n); }} />
       <Prz t="Lekka grafika" opis="Szybkie materiały, bez cieni i poświaty — grafika 3D startuje od razu i chodzi płynnie (na iPhonie domyślnie włączona)." v={lekka} on={() => { const n = !lekka; ls?.setItem("dz_lekka", n ? "1" : "0"); setLekka(n); }} />
     </View>
   );

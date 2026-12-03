@@ -38,13 +38,31 @@ export function norwoodWWieku(g: GenyStarzenia, wiek: number, plec: "M" | "K" = 
   if (plec === "K") return 1;
   const dojrzala = 1 + 0.55 * ss(16, 28, wiek) * (g.norwoodMaks > 1.3 ? 1 : 0.6); // „dojrzała linia włosów” — u prawie wszystkich
   const t = klamra((wiek - g.startLysienia) / g.czasLysienia, 0, 1);
-  return Math.max(dojrzala, 1 + (g.norwoodMaks - 1) * Math.pow(t, 0.85));
+  return Math.max(dojrzala, 1 + (g.norwoodMaks - 1) * (1 - Math.pow(1 - t, 1.6))); // najszybciej na początku (20.–30. r.ż.)
 }
 
 /** Siwizna włosów na głowie (przed farbowaniem) w danym wieku. */
 function siwiznaSurowa(g: GenyStarzenia, wiek: number, przes = 0, tempo = 1, maks = g.siwMaks): number {
   const t = klamra((wiek - g.startSiwienia - przes) / (g.czasSiwienia * tempo), 0, 1);
   return maks * Math.pow(t, 1.3);
+}
+
+/** Linia włosów z (ciągłego) stopnia Norwooda: zakola (II–III), cofnięcie czoła (IV–VII), łysina na czubku (III vertex…VII). */
+export function wlosyZNorwooda(norwood: number, odCzubka: boolean): { zakola: number; linia: number; lysina: number } {
+  return {
+    zakola: klamra((norwood - 1.3) / 2.2, 0, 1),
+    linia: klamra((norwood - 2.5) / 4.5, 0, 1) * 0.22,
+    lysina: odCzubka ? klamra((norwood - 3) / 4, 0, 1) * 0.9 : klamra((norwood - 4.4) / 2.6, 0, 1) * 0.86,
+  };
+}
+
+/** Wygląd wybrany przez gracza (zdjęcie, edytor): włosy bez starzenia z DNA (od0 = null) albo starzenie względne od punktu zerowego
+ *  (od0 = profil w wieku wgrania zdjęcia): przyrost siwizny i łysienia tylko od tamtej chwili. Skóra starzeje się normalnie. */
+export function starzenieOdWygladu(S: StarzenieTwarzy, od0: StarzenieTwarzy | null): StarzenieTwarzy {
+  const d = (a: number, b: number | undefined) => (b == null ? 0 : Math.max(0, a - b));
+  const norwood = od0 ? 1 + d(S.norwood, od0.norwood) : 1;
+  return { ...S, siwizna: d(S.siwizna, od0?.siwizna), siwiznaZarostu: d(S.siwiznaZarostu, od0?.siwiznaZarostu), siwiznaBrwi: d(S.siwiznaBrwi, od0?.siwiznaBrwi),
+    norwood, ...wlosyZNorwooda(norwood, S.geny.odCzubka), gestosc: od0 ? Math.min(1, 1 - d(od0.gestosc, S.gestosc)) : 1 };
 }
 
 const pamiec = new Map<string, StarzenieTwarzy>();
@@ -61,18 +79,17 @@ export function starzenieTwarzy(dna: number, wiek: number, k: KontekstStarzenia 
   const pal = g.palenie * klamra((wiek - 22) / 20, 0, 1) * 9;
   const sl = (slonce - 0.4) * klamra((wiek - 25) / 25, 0, 1) * 7;
   const mel = ciemna * klamra((wiek - 25) / 20, 0, 1) * 8 + (k.pochodzenie === "azja" ? klamra((wiek - 25) / 20, 0, 1) * 3 : 0);
-  const wiekSkory = 25 + (wiek + pal + sl - mel - 25) * (wiek > 25 ? g.zmarszczki : 1);
+  const ws0 = wiek + pal + sl - mel; // ciągłe i rosnące
+  const wiekSkory = ws0 <= 25 ? ws0 : 25 + (ws0 - 25) * g.zmarszczki;
   const dojrzalosc = ss(11 + g.dojrzewanie, 23 + g.dojrzewanie, wiek);
   // ——— włosy ———
   const surowa = siwiznaSurowa(g, wiek);
-  const farba = g.farbuje ? 0.12 + 0.88 * ss(g.koniecFarbowania - 3, g.koniecFarbowania + 3, wiek) : 1;
+  const farba = g.farbuje ? 0.12 + 0.88 * ss(g.koniecFarbowania - 5, g.koniecFarbowania + 5, wiek) : 1;
   const siwizna = surowa * farba;
   const siwiznaZarostu = K ? 0 : siwiznaSurowa(g, wiek, -g.brodaWczesniej, 0.85, Math.min(1, g.siwMaks + 0.08));
   const siwiznaBrwi = siwiznaSurowa(g, wiek, g.brwiPozniej, 1.3, 0.75) * (g.farbuje ? 0.6 + 0.4 * farba : 1);
   const norwood = norwoodWWieku(g, wiek, K ? "K" : "M");
-  const zakola = klamra((norwood - 1.3) / 2.2, 0, 1);
-  const linia = klamra((norwood - 2.5) / 4.5, 0, 1) * 0.22;
-  const lysina = g.odCzubka ? klamra((norwood - 3) / 4, 0, 1) * 0.9 : klamra((norwood - 4.4) / 2.6, 0, 1) * 0.86;
+  const { zakola, linia, lysina } = wlosyZNorwooda(norwood, g.odCzubka);
   const gestosc = klamra(1 - klamra((norwood - 2) / 5, 0, 1) * 0.3 - g.przerzedzenie * ss(35, 78, wiek) * (K ? 0.7 : 0.5), 0.4, 1);
   const zarost = K ? 0 : ss(g.startZarostu - 1.5, g.startZarostu + 5, wiek);
   // ——— skóra ———

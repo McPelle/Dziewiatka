@@ -6,7 +6,7 @@
 // model klimatu pogodaSwiata za granicą), światło dzienne (wzór NOAA) i „Obejrzyj” — mecz na żywo w 3D (MeczSwiata3D).
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import type { StanGry } from "../../engine/types";
+import type { Klub, StanGry } from "../../engine/types";
 import { nazwaKraju, nazwaRz, type Edycja, type MeczS } from "../../engine/generatorSwiataReprezentacji";
 import { wczytajReprezentacjeZ, type KatZ, type ReprezentacjaPelnaZ, type ReprezentacjaZ } from "../../engine/reprezentacjeZagraniczne";
 import { naszywkaMeczu } from "../../engine/generatorNaszywek";
@@ -15,7 +15,6 @@ import { lokalizacja, nrDaty, warunkiMeczu, ziarnoPogody } from "../../engine/ge
 import { obsadaFifa, opisObsadyFifa } from "../../engine/generatorSwiataReprezentacji/sedziowie";
 import { opisPogodySwiata, pogodaSwiata } from "../../engine/generatorSwiataReprezentacji/pogodaSwiata";
 import { MeczSwiata3D } from "./MeczSwiata3D";
-import type { Klub } from "../../engine/types";
 import { naszywkiProjektu } from "../naszywkiObraz";
 import { Stadion3DWidok } from "../leniwe/trojwymiar";
 import { StrojSvg } from "../StrojSvg";

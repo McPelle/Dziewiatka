@@ -11,7 +11,7 @@ export interface PropsWidoku360 {
 }
 
 export function Widok360Scena({ komplet, pelny, api, onStan, onDotyk }: PropsWidoku360) {
-  const host = useRef<View>(null);
+  const host = useRef<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any -- na web: element DOM
   const widok = useRef<Widok360 | null>(null);
   const cb = useRef({ onStan, onDotyk, api }); cb.current = { onStan, onDotyk, api };
   useEffect(() => {

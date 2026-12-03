@@ -4,7 +4,7 @@
 // Czysty TypeScript (bez three.js). Wszystkie przesunięcia bitowe — `>>>` (liczby bez znaku).
 import { CECHY_REALNYCH, type CechyRealne } from "../../data/cechyRealnych";
 import { haszDna, plecZImienia, profilWygladu, type ProfilWygladu, type RolaOsoby } from "../../engine/dna";
-import { plecTla, starzenieTwarzy, wiekDomyslny, wiekZRejestru, zapamietajWiek, type StarzenieTwarzy } from "../../engine/generatorStarzenia"; // generator starzenia: siwienie, Norwood, zmarszczki, dojrzewanie
+import { plecTla, postarzanieZdjec, punktZero, starzenieOdWygladu, starzenieTwarzy, wiekDomyslny, wiekZRejestru, zapamietajWiek, type StarzenieTwarzy } from "../../engine/generatorStarzenia"; // generator starzenia: siwienie, Norwood, zmarszczki, dojrzewanie
 export type { RolaOsoby } from "../../engine/dna";
 
 export interface OsobaTwarzy {
@@ -186,7 +186,14 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   // pochodzenie (kształt): afrykańskie rysy dla ciemnej karnacji, azjatyckie dla krajów Azji Wschodniej
   const afr = ciemna * (0.55 + R2() * 0.45);
   const opalenizna = (R2() - 0.4) * (gracz ? 0.55 : 0.4); // gracze więcej na słońcu
-  const S: StarzenieTwarzy = starzenieTwarzy(dna, wiek, { plec, rola, ciemna, mimika: prof.mimika.intensywnosc, pochodzenie: afr > 0.5 ? "afryka" : azjata ? "azja" : POLUDNIE.test(kraj) ? "poludnie" : "europa" });
+  const kS = { plec, rola, ciemna, mimika: prof.mimika.intensywnosc, pochodzenie: afr > 0.5 ? "afryka" as const : azjata ? "azja" as const : POLUDNIE.test(kraj) ? "poludnie" as const : "europa" as const };
+  let S: StarzenieTwarzy = starzenieTwarzy(dna, wiek, kS);
+  // wygląd wybrany przez gracza (zdjęcie z modułu wizerunku albo edytor): włosy, fryzura i zarost ze zdjęcia — bez siwienia i łysienia z DNA;
+  // z ustawieniem „Postarzaj model 3D ze zdjęcia” — starzenie od wyglądu ze zdjęcia (punkt zerowy = wiek przy wgraniu)
+  if (o.cechy?.wlosy != null && Number.isFinite(o.cechy.wlosy)) {
+    const w0 = punktZero(dna, o.wiek != null ? wiek : undefined);
+    S = starzenieOdWygladu(S, postarzanieZdjec() && w0 != null && w0 < wiek ? starzenieTwarzy(dna, w0, kS) : null);
+  }
   // odcień: część osób ma cieplejszą / bardziej różową / oliwkową skórę
   const odc = R2();
   skora = odc < 0.3 ? [skora[0] * 1.02, skora[1] * 0.985, skora[2] * 0.97] : odc > 0.75 ? [skora[0] * 0.985, skora[1] * 1.0, skora[2] * 0.95] : skora;
@@ -372,5 +379,6 @@ export function kluczPortretu(o: OsobaTwarzy): string {
   const n = o.nastroj ?? 0, nb = n > 0.35 ? 1 : n < -0.35 ? -1 : 0;
   const c = o.cechy ? `${o.cechy.skora ?? ""},${o.cechy.wlosy ?? ""},${o.cechy.stylWlosow ?? ""},${o.cechy.zarost ?? ""}` : "";
   const st = o.stroj && !o.przezroczyste ? `${o.stroj.baza}${o.stroj.dodatek}${o.stroj.wzor ?? ""}${o.stroj.sponsor ?? ""}${o.stroj.herb ? o.stroj.herb.length + o.stroj.herb.slice(-24) : ""}` : "";
-  return `v${WERSJA}|${st}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
+  const pz = o.cechy?.wlosy != null && postarzanieZdjec() ? "|pz" : ""; // wygląd ze zdjęcia postarzany (ustawienie gracza)
+  return `v${WERSJA}${pz}|${st}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
 }

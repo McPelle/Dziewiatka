@@ -13,8 +13,8 @@ Poziom 1 (Ekstraklasa): 539 zawodników
 Poziom 2 (I liga): 534 zawodników
   bramkarze: 64 (12.0%)
   bramkarze-ck-pelne: 11 (2.1%)
-  staty-czesciowe: 302 (56.6%)
-  staty-pelne: 225 (42.1%)
+  staty-czesciowe: 295 (55.2%)
+  staty-pelne: 232 (43.4%)
   z-reprezentacja: 182 (34.1%)
   zrodlo:90minut: 522 (97.8%)
   zrodlo:brak: 7 (1.3%)
@@ -31,7 +31,7 @@ Poziom 3 (II liga): 507 zawodników
   zrodlo:dawna-baza: 8 (1.6%)
   zrodlo:wiki-pl: 1 (0.2%)
 
-ZAWODNICY Z UWAGAMI (826):
+ZAWODNICY Z UWAGAMI (819):
 Maciej Urbański|24.05.2007 [Zagłębie Lubin] — KS Raszyn 2023–2024: brak liczb meczów w dostępnych źródłach
 Patryk Dziekoński|30.12.2008 [Zagłębie Lubin] — Korona Dobrzyniewo Duże 2024–2024: brak liczb meczów w dostępnych źródłach; Turośnianka Turośń Kościelna 2025–2025: brak liczb meczów w dostępnych źródłach
 David Colina|19.07.2000 [Zagłębie Lubin] — AS Monaco FC 2018–2019: brak liczb meczów w dostępnych źródłach
@@ -181,22 +181,15 @@ Robert Dadok|24.12.1996 [Polonia Warszawa] — Stadion Śląski Chorzów 2013–
 Filip Andrzejczak|01.06.2008 [Puszcza Niepołomice] — Warta Gorzów Wielkopolski 2023–2026: brak liczb za sezony 2022/23, 2023/24
 Wiktor Kowal|25.01.2006 [Puszcza Niepołomice] — AKS SMS Łódź 2022–2023: brak liczb meczów w dostępnych źródłach; Włókniarz Zelów 2024–2024: brak liczb meczów w dostępnych źródłach
 Szymon Gaweł|14.11.2005 [Puszcza Niepołomice] — Wiarusy Igołomia 2024–2025: brak liczb meczów w dostępnych źródłach
-Kacper Wołowiec|15.10.2007 [Puszcza Niepołomice] — Lech Poznań 2024–2025: brak liczb za sezony 2024/25, 2025/26; Sokół Kolbuszowa Dolna 2026–2026: brak liczb meczów w dostępnych źródłach
 Konrad Kasolik|29.09.1997 [Puszcza Niepołomice] — Soła Oświęcim 2015–2019: brak liczb za sezony 2015/16
-Adrian Piekarski|24.05.1998 [Puszcza Niepołomice] — Wigry Suwałki 2016–2021: brak liczb za sezony 2017/18, 2018/19, 2019/20, 2020/21; Bytovia Bytów 2020–2020: brak liczb meczów w dostępnych źródłach; Olimpia Elbląg 2021–2023: brak liczb meczów w dostępnych źródłach; Polonia Bytom 2023–2025: brak liczb meczów w dostępnych źródłach; Puszcza Niepołomice 2025–: brak liczb meczów w dostępnych źródłach
-Filip Szabaciuk|08.04.2003 [Puszcza Niepołomice] — Podlasie Biała Podlaska 2020–2020: brak liczb meczów w dostępnych źródłach; Stomil Olsztyn 2021–2024: brak liczb meczów w dostępnych źródłach; Górnik Łęczna 2024–2026: brak liczb meczów w dostępnych źródłach
 Omar Kocar|06.06.2001 [Puszcza Niepołomice] — GNK Dinamo II (Zagrzeb) 2019–2020: brak liczb meczów w dostępnych źródłach; FK Mačva (Šabac) 2021–2021: brak liczb meczów w dostępnych źródłach; NK Rudar (Velenje) 2021–2023: brak liczb meczów w dostępnych źródłach; NK Aluminij (Kidričevo) 2024–2026: brak liczb meczów w dostępnych źródłach
-Filipe Nascimento|07.01.1995 [Puszcza Niepołomice] — Radomiak Radom 2021–2022: brak liczb za sezony 2020/21; Puszcza Niepołomice 2025–: brak liczb meczów w dostępnych źródłach
 Filip Cisak|17.02.2010 [Puszcza Niepołomice] — brak profilu w źródłach (juniorzy bez seniorskich występów albo zawodnik spoza baz)
 Filip Jaworski|06.10.2007 [Puszcza Niepołomice] — Unia Tarnów 2023–2026: brak liczb za sezony 2022/23, 2023/24, 2025/26
 Szymon Mendalski|12.07.2009 [Puszcza Niepołomice] — brak profilu w źródłach (juniorzy bez seniorskich występów albo zawodnik spoza baz)
-Olaf Korczakowski|11.11.2003 [Puszcza Niepołomice] — Pogoń Szczecin 2020–2025: brak liczb za sezony 2021/22, 2022/23; Puszcza Niepołomice 2025–: brak liczb meczów w dostępnych źródłach
 Mateusz Cholewiak|05.02.1990 [Puszcza Niepołomice] — UKS SMS Bałucz 2007–2007: brak liczb meczów w dostępnych źródłach
-Wiktor Kamiński|23.02.2004 [Puszcza Niepołomice] — Legia Warszawa 2021–2022: brak liczb za sezony 2020/21; Sandecja Nowy Sącz 2024–2024: brak liczb meczów w dostępnych źródłach; Śląsk Wrocław 2024–2026: brak liczb meczów w dostępnych źródłach
 Kosei Iwao|24.07.1997 [Puszcza Niepołomice] — Ilanka Rzepin 2020–2021: brak liczb meczów w dostępnych źródłach
-Amarildo Gjoni|25.07.1999 [Puszcza Niepołomice] — GSD San Giuseppe Abano Terme 2017–2018: brak liczb meczów w dostępnych źródłach; Polisportiva Aurora Legnaro ASD 2018–2019: brak liczb meczów w dostępnych źródłach; US Arcella 2019–2020: brak liczb meczów w dostępnych źródłach; Puszcza Niepołomice 2026–: brak liczb meczów w dostępnych źródłach
+Amarildo Gjoni|25.07.1999 [Puszcza Niepołomice] — GSD San Giuseppe Abano Terme 2017–2018: brak liczb meczów w dostępnych źródłach; Polisportiva Aurora Legnaro ASD 2018–2019: brak liczb meczów w dostępnych źródłach; US Arcella 2019–2020: brak liczb meczów w dostępnych źródłach
 Bartosz Kurzeja|12.08.2003 [Puszcza Niepołomice] — Sokół Stary Sącz 2019–2022: brak liczb meczów w dostępnych źródłach; Poprad Muszyna 2022–2023: brak liczb meczów w dostępnych źródłach; Barciczanka Barcice 2023–2024: brak liczb meczów w dostępnych źródłach
-Oskar Gerstenstein|16.01.2007 [Puszcza Niepołomice] — Śląsk Wrocław 2024–2026: brak liczb meczów w dostępnych źródłach
 Bartosz Sławiński|31.07.2009 [Puszcza Niepołomice] — brak profilu w źródłach (juniorzy bez seniorskich występów albo zawodnik spoza baz)
 Antoni Wodzicki|13.02.2005 [Unia Skierniewice] — SEMP Ursynów (Warszawa) 2020–2020: brak liczb meczów w dostępnych źródłach; Legia Warszawa 2021–2022: brak liczb za sezony 2020/21; Cagliari Calcio 2022–2024: brak liczb meczów w dostępnych źródłach
 Stanisław Pruszkowski|22.07.2004 [Unia Skierniewice] — Widok Skierniewice 2019–2022: brak liczb meczów w dostępnych źródłach; Unia Skierniewice 2023–: brak liczb meczów w dostępnych źródłach; Wisła Płock 2025–2026: brak liczb za sezony 2024/25
@@ -746,11 +739,11 @@ Krystian Lelek|22.01.2003 [Hutnik Kraków] — Hutnik Kraków 2020–: brak licz
 Yaroslav Dudchenko|16.08.2006 [Hutnik Kraków] — Piaskowianka Piaski 2022–2025: brak liczb meczów w dostępnych źródłach; Spartakus Daleszyce 2025–2025: brak liczb meczów w dostępnych źródłach; Sparta Kazimierza Wielka 2026–2026: brak liczb meczów w dostępnych źródłach
 Artem Motrych|20.06.2006 [Hutnik Kraków] — Hutnik Kraków 2024–: brak liczb meczów w dostępnych źródłach
 Mateusz Sowiński|31.05.2001 [Hutnik Kraków] — Korona Kielce 2017–2022: brak liczb za sezony 2017/18, 2020/21, 2022/23; Wigry Suwałki 2021–2022: brak liczb meczów w dostępnych źródłach; Sokół Sieniawa 2023–2023: brak liczb meczów w dostępnych źródłach; Garbarnia Kraków 2023–2024: brak liczb meczów w dostępnych źródłach; Hutnik Kraków 2024–: brak liczb meczów w dostępnych źródłach
-Bartosz Florek|06.08.2004 [Hutnik Kraków] — Stomil Olsztyn 2020–2024: brak liczb za sezony 2020/21, 2021/22, 2022/23, 2023/24; Start Nidzica 2021–2021: brak liczb meczów w dostępnych źródłach; Podbeskidzie Bielsko-Biała 2024–2026: brak liczb meczów w dostępnych źródłach
+Bartosz Florek|06.08.2004 [Hutnik Kraków] — Stomil Olsztyn 2020–2024: brak liczb za sezony 2020/21, 2022/23, 2023/24; Start Nidzica 2021–2021: brak liczb meczów w dostępnych źródłach; Podbeskidzie Bielsko-Biała 2024–2026: brak liczb meczów w dostępnych źródłach
 Przemysław Sajdak|07.02.2000 [Hutnik Kraków] — Karpaty Krosno 2016–2018: brak liczb meczów w dostępnych źródłach; Puszcza Niepołomice 2018–2019: brak liczb meczów w dostępnych źródłach; ŁKS Łódź 2019–2021: brak liczb za sezony 2020/21, 2021/22; Skra Częstochowa 2021–2026: brak liczb meczów w dostępnych źródłach; Chojniczanka Chojnice 2024–2025: brak liczb meczów w dostępnych źródłach
 Marcin Budziński|06.07.1990 [Hutnik Kraków] — Cracovia 2012–2017: brak liczb za sezony 2012/13; Radomiak Radom 2020–2020: brak liczb meczów w dostępnych źródłach; Sandecja Nowy Sącz 2024–2025: brak liczb meczów w dostępnych źródłach; Kalwarianka Kalwaria Zebrzydowska 2025–2025: brak liczb meczów w dostępnych źródłach
 Kacper Rzepka|18.08.2008 [Hutnik Kraków] — Hutnik Kraków 2025–: brak liczb meczów w dostępnych źródłach
-Oskar Kordykiewicz|04.05.2000 [Hutnik Kraków] — Olimpia Elbląg 2018–2026: brak liczb za sezony 2017/18, 2019/20, 2020/21, 2022/23, 2024/25, 2025/26; Huragan Morąg 2022–2022: brak liczb meczów w dostępnych źródłach; GKS Wikielec 2023–2024: brak liczb meczów w dostępnych źródłach
+Oskar Kordykiewicz|04.05.2000 [Hutnik Kraków] — Olimpia Elbląg 2018–2026: brak liczb za sezony 2017/18, 2019/20, 2020/21, 2024/25, 2025/26; Huragan Morąg 2022–2022: brak liczb meczów w dostępnych źródłach; GKS Wikielec 2023–2024: brak liczb meczów w dostępnych źródłach
 Szymon Bil|19.02.2008 [Hutnik Kraków] — Hutnik Kraków 2023–: brak liczb za sezony 2024/25, 2025/26
 Igor Gałek|02.09.2008 [Hutnik Kraków] — Hutnik Kraków 2025–: brak liczb meczów w dostępnych źródłach
 Mikołaj Zięba|27.05.2004 [Hutnik Kraków] — Górnik Zabrze 2023–2023: brak liczb meczów w dostępnych źródłach; Odra Bytom Odrzański 2023–2024: brak liczb meczów w dostępnych źródłach; Lechia Tomaszów Mazowiecki 2024–2024: brak liczb meczów w dostępnych źródłach; MFK Karviná 2025–2025: brak liczb meczów w dostępnych źródłach
