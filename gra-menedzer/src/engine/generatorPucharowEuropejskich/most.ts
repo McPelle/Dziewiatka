@@ -12,7 +12,7 @@ export function zaladujUefa(): Promise<Modul> { return (obietnica ??= import("./
 export const uefaZaladowany = () => mod !== null;
 
 const NAZWA: Record<Rozg, string> = { LM: "Liga Mistrzów", LE: "Liga Europy", LK: "Liga Konferencji" };
-const ETAP: Record<string, string> = { Q1: "I runda eliminacji", Q2M: "II runda eliminacji", Q2L: "II runda eliminacji", Q3M: "III runda eliminacji", Q3L: "III runda eliminacji", POM: "runda play-off", POL: "runda play-off", LP: "faza ligowa", KPO: "play-off fazy pucharowej", R16: "1/8 finału", QF: "ćwierćfinał", SF: "półfinał", F: "finał" };
+const ETAP: Record<string, string> = { Q1: "I runda eliminacji", Q2M: "II runda eliminacji", Q2L: "II runda eliminacji", Q3M: "III runda eliminacji", Q3L: "III runda eliminacji", POM: "runda play-off eliminacji", POL: "runda play-off eliminacji", LP: "faza ligowa", KPO: "play-off fazy pucharowej", R16: "1/8 finału", QF: "ćwierćfinał", SF: "półfinał", F: "finał" };
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Krok dnia (dzien.ts → dalejDzien). Gdy silnik jeszcze się ładuje — nic (dzień zostanie nadrobiony). */

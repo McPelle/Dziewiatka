@@ -11,8 +11,7 @@ import { finalZpn, oknaSts, dataSuperpucharu } from "./terminy";
 import { sezonPucharow, zapisKraju } from "./kraj";
 import { generatorWylaczony } from "./silnik";
 import type { MeczPuch, Rozgrywki, RundaPuch } from "./typy";
-import { kopciuszek, niespodzianka, niespodzianki, NAZWA_KLASY, pogromcy, przegranyMeczu, zwyciezcaMeczu } from "./smaczki";
-import { noweRekordy } from "./smaczki";
+import { kopciuszek, niespodzianka, niespodzianki, NAZWA_KLASY, noweRekordy, pogromcy, przegranyMeczu, zwyciezcaMeczu } from "./smaczki";
 import { krolowieStrzelcow, strzelcyMeczu, tekstGola } from "./kadry";
 
 type Kursor = { sezon: number; do: string };
