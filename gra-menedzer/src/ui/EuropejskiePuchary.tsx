@@ -14,6 +14,8 @@ import { ZRODLA_UEFA } from "../engine/generatorPucharowEuropejskich/zrodla";
 import { opisPrzepisow } from "../engine/generatorPucharowEuropejskich/regulamin";
 import { historia, dzienUefa } from "../engine/generatorPucharowEuropejskich/gra";
 import { EmblematRozgrywek } from "./HerbEuro";
+import { dataGry } from "../engine/extranet";
+import { dataOkresu } from "../engine/okres";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 
@@ -29,7 +31,7 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
   const [r, setR] = useState<Rozg>("LM");
   const [, setTik] = useState(0);
   // pierwsze otwarcie bez sezonu (np. zapis sprzed generatora) — utwórz/nadrób do dziś
-  useEffect(() => { if (widoczny && !s.uefa) { try { dzienUefa(s, new Date(s.okres ? Date.now() : Date.now())); } catch { /* */ } setTik((x) => x + 1); } }, [widoczny]);
+  useEffect(() => { if (widoczny && !s.uefa) { try { dzienUefa(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* */ } setTik((x) => x + 1); } }, [widoczny]);
   const sz = s.uefa;
   useEffect(() => { if (sz?.mojKlub) { const st0 = sz.uczestnicy[sz.mojKlub]; const lp = ROZG.find((x) => sz.rozg[x].wejscia.LP?.includes(sz.mojKlub!)); setR(lp ?? st0?.start?.r ?? "LM"); } }, [sz?.rok]);
   if (!widoczny) return null;

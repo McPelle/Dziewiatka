@@ -20,6 +20,8 @@ import { liczba } from "./format";
 import { leniwy } from "./leniwe/leniwy";
 // Puchary kraju (generatorPucharow): wszystkie drabinki sezonu, terminarz, regulaminy ze źródłami, archiwum — kawałek ładowany leniwie
 const PucharyKraju = leniwy(() => import("./PucharyKraju").then((m) => m.PucharyKraju), { ladujGdy: (p: { widoczny: boolean }) => p.widoczny });
+// Europejskie puchary (generatorPucharowEuropejskich): LM / LE / LK — eliminacje, faza ligowa 36, drabinka, premie, ranking UEFA
+const EuropejskiePuchary = leniwy(() => import("./EuropejskiePuchary").then((m) => m.EuropejskiePuchary), { ladujGdy: (p: { widoczny: boolean }) => p.widoczny });
 
 // Podgląd prawdziwego klubu europejskiego (skład, sztab, stadion, stroje 3D, dane) — kawałek i dane ładowane leniwie
 const PodgladKlubuEuro = leniwy(() => import("./PodgladKlubuEuro").then((m) => m.PodgladKlubuEuro));
@@ -235,6 +237,7 @@ function PelnaDrabinka({ s }: { s: StanGry }) {
 
 export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }) {
   const [kraj, setKraj] = useState(false);
+  const [uefa, setUefa] = useState(false);
   const p = s.puchar;
   if (!p) {
     return (
@@ -258,6 +261,14 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
           </View>
         </View>)}
       <Europa s={s} />
+      <Pressable onPress={() => setUefa(true)} accessibilityRole="button" style={[st.karta, st.wiersz, { gap: 10, alignItems: "center", borderColor: M.akcent, borderWidth: 1 }]}>
+        <View style={{ flex: 1 }}>
+          <Text style={[st.tekst, { fontWeight: "800" }]}>⭐ Europejskie puchary{s.uefa ? ` ${s.uefa.rok}/${String(s.uefa.rok + 1).slice(2)}` : ""}</Text>
+          <Text style={st.maly}>Liga Mistrzów, Liga Europy, Liga Konferencji — eliminacje, faza ligowa 36 drużyn, drabinka, losowania, premie UEFA, ranking federacji</Text>
+        </View>
+        <Text style={[st.tekst, { color: M.akcent }]}>›</Text>
+      </Pressable>
+      <EuropejskiePuchary s={s} widoczny={uefa} onClose={() => setUefa(false)} />
       <View style={st.karta}>
         <View style={[st.wiersz, { gap: 12 }]}>
           <LogoLigi nazwa={p.faza === "glowny" || p.faza === "zdobyty" ? "Puchar Polski" : pucharRegion(s).nom} rozmiar={p.faza === "glowny" || p.faza === "zdobyty" ? 56 : 40} />
