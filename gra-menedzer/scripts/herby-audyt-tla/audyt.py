@@ -4,6 +4,7 @@
 Gra pokazuje herby i emblematy BEZ TŁA (bez kafelków, plakietek, prostokątów). Ten audyt sprawdza każdy plik:
   BRAK_ALFY    — obraz bez kanału alfa albo cały kryjący (prostokąt z tłem),
   PROSTOKAT    — ≥3 narożniki kryjące i jednolita obwódka (herb wklejony na kwadrat w jednym kolorze),
+  LINIA        — cienka linia wzdłuż krawędzi obrazu (resztka ramki tabeli/zrzutu, z której wycięto herb),
   SZACHOWNICA  — w obwódce wzór dwóch szarości („fałszywa przezroczystość” z wyszukiwarek),
   OBWODKA      — cienka (1–2 px) jasna obwódka na granicy z przezroczystością (resztka białego tła / halo JPEG),
   KWADRAT      — ≥3 narożniki kryjące, obwódka niejednolita (herb kwadratowy z natury albo zdjęcie — do obejrzenia).
@@ -22,7 +23,7 @@ from PIL import Image, ImageDraw
 GRA = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KATALOGI = ["assets/herby", "assets/ligi"]
 TLO_UI = (15, 26, 46, 255)  # #0f1a2e
-TWARDE = ("BRAK_ALFY", "PROSTOKAT", "SZACHOWNICA")
+TWARDE = ("BRAK_ALFY", "PROSTOKAT", "SZACHOWNICA", "LINIA")
 WYJATKI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wyjatki.json")
 
 
@@ -88,6 +89,11 @@ def ocena(a: np.ndarray) -> dict:
             wady.append("PROSTOKAT")
         elif "BRAK_ALFY" not in wady:
             wady.append("KWADRAT")
+    # cienka linia wzdłuż krawędzi obrazu (ramka zrzutu/ tabeli źródła): linia skrajna kryjąca, 3 px w głąb — nie
+    k3 = 3
+    linie = [(al[0, :], al[k3, :]), (al[-1, :], al[-1 - k3, :]), (al[:, 0], al[:, k3]), (al[:, -1], al[:, -1 - k3])]
+    if any((l0 > 128).mean() >= 0.6 and (l3 > 128).mean() < 0.35 for l0, l3 in linie):
+        wady.append("LINIA")
     # cienka jasna obwódka: pierścień 0 (granica z przezroczystością) jasny, pierścień 3 px w głąb — nie
     kryje = al > 128
     if kryje.any() and not kryje.all():
@@ -138,7 +144,7 @@ def arkusz(pozycje, plik, kol=12, bok=72, podpis=True):
     c.convert("RGB").save(plik, optimize=True)
 
 
-KOLOR = {"BRAK_ALFY": (255, 60, 60), "PROSTOKAT": (255, 140, 0), "SZACHOWNICA": (255, 0, 255), "OBWODKA": (255, 230, 0), "KWADRAT": (90, 170, 255)}
+KOLOR = {"LINIA": (0, 255, 200), "BRAK_ALFY": (255, 60, 60), "PROSTOKAT": (255, 140, 0), "SZACHOWNICA": (255, 0, 255), "OBWODKA": (255, 230, 0), "KWADRAT": (90, 170, 255)}
 
 
 def wyjatki() -> dict:
