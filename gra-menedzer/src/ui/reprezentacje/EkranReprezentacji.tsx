@@ -7,6 +7,7 @@ import type { StanGry } from "../../engine/types";
 import { KADRY, KATEGORIE, KOMPLETY_2026, budowaKadrowicza, emblematRozgrywek, SCIEZKA_PZPN, SZTABY, dataSlownie, kandydaci, ocenaKandydata, meczeRozgrywek, moznaProwadzic, odrzucOfertePZPN, przyjmijOfertePZPN, rezygnujZKadry,
   selekcjoner, stanReprezentacji, tabelaGrupy, ustawPowolania, type Kat, type MeczR } from "../../engine/generatorReprezentacji";
 import { dataGry } from "../../engine/extranet";
+import { miejsceWRankingu } from "../../engine/generatorSwiataReprezentacji";
 import { IkonaLubEmoji } from "../Ikona";
 import { PustyStan } from "../komponenty";
 import { K, st } from "../styl";
@@ -128,16 +129,19 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
     </View>;
   } else if (zak === "ranking") {
     const h = st0.ranking.hist;
+    // miejsce i punkty Polski — z rankingu całego świata (generatorSwiataReprezentacji), gdy dostępny; inaczej własny licznik kadry
+    const sw = (() => { try { return miejsceWRankingu(s); } catch { return null; } })();
+    const rMiejsce = sw && sw.miejsce > 0 ? sw.miejsce : st0.ranking.miejsce, rPkt = sw && sw.miejsce > 0 ? sw.pkt : st0.ranking.pkt;
     tresc = <View style={st.karta}>
       <Naglowek ikona="🌍" t="Ranking FIFA — Polska" />
-      <Text style={[st.tytul, { fontSize: 28 }]}>{st0.ranking.miejsce}. <Text style={st.maly}>miejsce · {st0.ranking.pkt.toFixed(2)} pkt (stan na {dataSlownie(st0.ranking.data)})</Text></Text>
+      <Text style={[st.tytul, { fontSize: 28 }]}>{rMiejsce}. <Text style={st.maly}>miejsce · {rPkt.toFixed(2)} pkt (stan na {dataSlownie(st0.ranking.data)})</Text></Text>
       <View style={[st.wiersz, { alignItems: "flex-end", height: 90, gap: 4, marginTop: 10 }]}>
         {h.slice(-16).map((x, i) => <View key={i} style={{ flex: 1, alignItems: "center" }}>
           <View style={{ width: "70%", height: Math.max(6, 84 - x.miejsce * 1.2), backgroundColor: M.akcent, opacity: 0.35 + 0.65 * ((i + 1) / Math.min(16, h.length)), borderRadius: 3 }} />
         </View>)}
       </View>
       {h.slice(-8).reverse().map((x, i) => <Text key={i} style={[st.maly, { fontSize: 12.5 }]}>{dataSlownie(x.data)}: {x.miejsce}. ({x.pkt.toFixed(2)} pkt)</Text>)}
-      <Text style={[st.maly, { fontSize: 11.5, marginTop: 6 }]}>Formuła SUM (FIFA, od 2018): P = P₀ + I·(W − We). Waga meczu: towarzyski 10, Liga Narodów 15, eliminacje i baraże 25, turniej finałowy 50/60.</Text>
+      <Text style={[st.maly, { fontSize: 11.5, marginTop: 6 }]}>Formuła SUM (FIFA, od 2018): P = P₀ + I·(W − We). Waga meczu: towarzyski 10, Liga Narodów 15, eliminacje i baraże 25, EURO 35/40, mistrzostwa świata 50/60.</Text>
     </View>;
   } else if (zak === "historia") {
     const reprez = Object.values(s.zawodnicy).filter((z) => (z.kadraStat?.kraj === "Polska" && z.kadraStat.mecze > 0)).sort((a, b) => b.kadraStat!.mecze - a.kadraStat!.mecze).slice(0, 10);

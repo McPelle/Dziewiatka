@@ -64,7 +64,12 @@ export function bezZrodel(tekst: string | undefined | null): string {
   t = t.replace(/<ref[^>]*>[\s\S]*?<\/ref>|<ref[^>]*\/>/gi, "").replace(/\{\{[^{}]*\}\}/g, "").replace(/\[https?:[^\]]*\]/g, "");
   t = czyscNawiasy(t);
   // zdania-notatki z researchu (po wycięciu nawiasów, żeby nie tracić zdań z przypisem w nawiasie)
-  t = t.split(/(?<=[^\d\s.][.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„"])/).filter((z) => !NOTATKA.test(z)).join(" ");
+  t = t.split(/(?<=[^\d\s.][.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„"])/).map((z) => {
+    if (!NOTATKA.test(z)) return z;
+    const kropka = /[.!?]$/.test(z) ? z.slice(-1) : "";
+    const cz = z.replace(/[.!?]$/, "").split(/\s*;\s*/).filter((c) => !NOTATKA.test(c));
+    return cz.length ? cz.join("; ") + kropka : "";
+  }).filter(Boolean).join(" ");
   // gołe przypisy poza nawiasami
   const zKropka = /\.\s*$/.test(t);
   t = czyscPrzypisy(t);

@@ -2,7 +2,7 @@ import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { Odtwarzacz } from "./Odtwarzacz";
 import { UstawieniaDzwieku } from "./dzwiek/UstawieniaDzwieku";
 import { HistoriaTransferow } from "./HistoriaTransferow";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Osiagniecia } from "./Osiagniecia";
 import { MapaWojewodztwa } from "./MapaWojewodztwa";
 import { SerwisKraj } from "./SerwisKraj";
@@ -11,7 +11,7 @@ import { motywKlubu, ustawMotywKlubu, ustawZnakWodny, zastosujMotyw, znakWodny, 
 import { Sklep } from "./Sklep";
 import { Dziennik } from "./Dziennik";
 import { KarieraTrenera, Muzeum } from "./leniwe/trojwymiar"; // ekrany z 3D ładowane przy pierwszym otwarciu
-import { GaleriaZdjec } from "./ZdjecieDruzyny";
+import { GaleriaZdjec, przygotujZdjecieDruzyny } from "./ZdjecieDruzyny";
 import { AlbumKart } from "./AlbumKart";
 import { WydzialGier } from "./WydzialGier";
 import { WydzialDyscypliny } from "./WydzialDyscypliny";
@@ -68,7 +68,7 @@ const WPISY: Wpis[] = [
   { key: "reprezentacje", ikona: "🇵🇱", nazwa: "Reprezentacje", opis: "Kadry PZPN od A do U-15: terminarz, tabele, powołani, ranking FIFA", grupa: "Rozgrywki", tryb: "inline" },
   { key: "ligi", ikona: "🌍", nazwa: "Wszystkie ligi", opis: "Każda liga, klub i zawodnik", grupa: "Rozgrywki", tryb: "modal" },
   { key: "encyklopedia", ikona: "📚", nazwa: "Encyklopedia", opis: "Historia polskiej piłki, kadra, rekordy", grupa: "Rozgrywki", tryb: "modal" },
-  { key: "autorzy", ikona: "📷", nazwa: "Autorzy zdjęć i źródła", opis: "Zdjęcia na wolnych licencjach, mapy: © OpenStreetMap, PRG GUGiK, Natural Earth", grupa: "Rozgrywki", tryb: "modal" },
+  { key: "autorzy", ikona: "📷", nazwa: "Licencje i autorzy zdjęć", opis: "Zdjęcia i mapy na wolnych licencjach — autorzy i warunki licencji", grupa: "Rozgrywki", tryb: "modal" },
 ];
 const GRUPY = ["Zespół", "Klub", "Rozgrywki"];
 
@@ -76,6 +76,7 @@ const GRUPY = ["Zespół", "Klub", "Rozgrywki"];
 const KOLOR_GRUPY: Record<string, string> = { "Zespół": "#1ee68f", "Klub": "#ffce47", "Rozgrywki": "#5aa9ff" };
 export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [otw, setOtw] = useState<string | null>(null);
+  useEffect(() => przygotujZdjecieDruzyny(s), [s.mojKlub, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps -- zdjęcie drużyny 3D gotowe w tle (okno otwiera się od razu)
   const [oknoZapisu, setOknoZapisu] = useState(false);
   const [profil, setProfil] = useState<string | null>(null);
   // baner informacji zwrotnej w motywie (zamiast blokującego window.alert)

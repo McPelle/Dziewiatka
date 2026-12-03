@@ -117,7 +117,7 @@ export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc",
   if (d1 < 0) d1 = 0;
   let g1 = mojaStrona === "gosc" && moj && brOk(kg.bramkarz[moj[1]]) && !zlewaSie(kg.bramkarz[moj[1]], kd.bramkarz[d1]) ? moj[1] : wolny(kg.bramkarz, [...pola, kd.bramkarz[d1]], 1);
   if (g1 < 0) g1 = 1;
-  if (mojaStrona === "gosc" && moj && g1 !== moj[1]) uwagi.push("🧤 Koszulka Twojego bramkarza nie kontrastowała z drużynami — bramkarz zmienił ją na polecenie sędziego (§ 13 ust. 3).");
+  if (mojaStrona === "gosc" && moj && g1 !== moj[1]) uwagi.push("🧤 Koszulka Twojego bramkarza nie kontrastowała z drużynami — bramkarz zmienił ją na polecenie sędziego.");
   const wszystkie = [kd.pole[d0], kg.pole[g0], kd.bramkarz[d1], kg.bramkarz[g1]];
   // Stroje sędziowskie PZPN (dostawca ZINA, model TERRA): czarny z limonkowymi, żółty neon z czarnymi, turkusowy z czarnymi,
   // pomarańczowy z turkusowymi wstawkami; spodenki czarne. Cały zespół sędziowski w tym samym kolorze (Postanowienia PZPN art. 5).
@@ -133,13 +133,13 @@ export function dostepneStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc"
   const kd = kity(dom), kg = kity(gosc);
   const moje = mojaStrona === "dom" ? kd : kg;
   const pole = moje.pole.map((k) => {
-    if (mojaStrona === "gosc" && zlewaSie(k, kd.pole[0])) return "zlewa się ze strojem gospodarza (§ 13 ust. 1 — gość musi to uwzględnić)";
+    if (mojaStrona === "gosc" && zlewaSie(k, kd.pole[0])) return "zlewa się ze strojem gospodarza (to gość musi się dostosować)";
     if (mojaStrona === "dom" && kg.pole.every((g) => zlewaSie(k, g))) return "rywal nie ma kompletu w innych barwach — sędzia kazałby zmienić";
     return null;
   });
   const st = dobierzStroje(dom, gosc, mojaStrona, [wybranePole, 0]);
   const pola = [st.dom.pole, st.gosc.pole];
-  const br = moje.bramkarz.map((k) => (pola.some((p) => zlewaSie(k, p)) ? "nie kontrastuje z koszulkami drużyn (§ 13 ust. 3)" : null));
+  const br = moje.bramkarz.map((k) => (pola.some((p) => zlewaSie(k, p)) ? "nie kontrastuje z koszulkami drużyn" : null));
   return { pole, br };
 }
 

@@ -152,13 +152,14 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
         p = stworzPostac({ ...ub, dna: s.dna, budowa: s.budowa, rola: s.funkcja === "trener" ? "trener" : "sztab", osoba: s.klucz, nr: 0, seed: hasz(s.klucz) % 997, model: true, cywil: true, dlugiRekaw: true,
           twarzOs: { dna: s.dna, seed: `${s.imie} ${s.nazwisko}`.trim(), wiek: s.wiek, kraj: s.kraj, rola: s.funkcja === "trener" ? "trener" : "sztab" } });
       }
-      const r = RZ[rzad as keyof typeof RZ], k = p.g.scale.y || 1;
-      p.g.position.set(x, siedzi ? Math.max(0, 0.46 - WYS_SIEDZISKA * k) : r.y, r.z + (siedzi ? 0 : ((hasz(String(x)) % 7) - 3) * 0.008));
-      p.g.rotation.y = -x * 0.025; // lekko w stronę obiektywu (fotograf stoi pośrodku)
       const h = hasz(`${x}|${rzad}`) / 4294967296;
       // pozy (studio ruchu: ustawPozeZdjecia — od razu, bez pozy T): górny rząd ręce za plecami, środkowy stoi, pierwszy siedzi;
       // sztab stojący po swojemu (z DNA: ręce za plecami albo na biodrach)
       ustawPozeZdjecia(p, siedzi ? (m.typ === "sztab" ? "siedziRekeSkrzyz" : "siedzi") : rzad === "tyl" ? "rekeZaPlecami" : m.typ === "sztab" ? (hasz(m.p.klucz) % 2 ? "rekeNaBiodrach" : "rekeZaPlecami") : "stoi", siedzi ? 0.2 + h * 0.2 : h);
+      // pozycja PO pozie: animuj() (wołane przez ustawPozeZdjecia) zeruje p.g.position.y
+      const r = RZ[rzad as keyof typeof RZ], k = p.g.scale.y || 1;
+      p.g.position.set(x, siedzi ? Math.max(0, 0.46 - WYS_SIEDZISKA * k) : r.y, r.z + (siedzi ? 0 : ((hasz(String(x)) % 7) - 3) * 0.008));
+      p.g.rotation.y = -x * 0.025; // lekko w stronę obiektywu (fotograf stoi pośrodku)
       p.twarzM?.ustawEmocje({ radosc: 0.3 + h * 0.35 }, 0.05); // „uśmiech do zdjęcia”, każdy trochę inaczej
       scena.add(p.g); postacie.push({ p, rzad, stoiSztab: m.typ === "sztab" && !siedzi });
       if (++n % 6 === 0) await klatka();

@@ -35,5 +35,19 @@ for k in kraje():
                 print("brak", k["kod"], nazwa, e.code); continue
         wyn[k["kod"]] = {"plik": nazwa, "url": url, "strona": "https://commons.wikimedia.org/wiki/File:" + f}
         break
+# zapas, gdy Commons odmawia (429) albo pliku brak: Flagpedia/flagcdn.com — wektorowe flagi państwowe (domena publiczna)
+ISO2 = {"CPV": "cv", "HON": "hn", "SYR": "sy", "AFG": "af", "NCL": "nc", "TAH": "pf"}
+for k in kraje():
+    kod = k["kod"]; cel = f"{B}/flagi/{kod}.svg"
+    if kod in wyn or kod not in ISO2:
+        continue
+    url = f"https://flagcdn.com/{ISO2[kod]}.svg"
+    try:
+        time.sleep(1)
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": wiki.UA}), timeout=60) as r:
+            open(cel, "wb").write(r.read())
+        wyn[kod] = {"plik": f"{ISO2[kod]}.svg", "url": url, "strona": "https://flagpedia.net"}
+    except urllib.error.HTTPError as e:
+        print("brak (flagcdn)", kod, e.code)
 json.dump(wyn, open(f"{B}/flagi.json", "w"), indent=0, ensure_ascii=False)
 print("flagi", len(wyn), "z", len(kraje()))

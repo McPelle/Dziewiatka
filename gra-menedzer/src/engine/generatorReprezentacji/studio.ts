@@ -217,10 +217,12 @@ function zagraj(s: StanGry, st: StanReprezentacji, m: MeczR, cichy: boolean) {
 }
 
 /** Ranking FIFA (SUM): P = P0 + I·(W − We), We = 1/(10^(−dr/600)+1). Waga I: towarzyski w oknie 10, LN grupy 15, LN baraże 25,
- *  eliminacje 25, turniej finałowy — faza grupowa 50, od 1/8 — 60. W rzutach karnych: zwycięzca 0,75, przegrany 0,5. */
+ *  eliminacje 25, EURO — do 1/8 35, od ćwierćfinału 40; MŚ — do 1/8 50, od ćwierćfinału 60. W rzutach karnych: zwycięzca 0,75, przegrany 0,5. */
 function rankingPoMeczu(st: StanReprezentacji, m: MeczR, roz: RozgrywkiR, rywal: string, pl: number, ry: number) {
   if (m.realny && m.data <= RANKING_START.data) return; // ranking startowy już uwzględnia rozegrane mecze
-  const I = roz.rodzaj === "TOW" ? 10 : roz.rodzaj === "LN" ? 15 : roz.rodzaj === "LN_BARAZ" || roz.rodzaj === "LN_KO" || roz.rodzaj === "BARAZ" || roz.rodzaj.startsWith("EL_") ? 25 : m.pucharowy ? 60 : 50;
+  const odCwierc = m.pucharowy && !/1\/(8|16|32) finału/.test(m.faza); // FIFA: wyższa waga od ćwierćfinału
+  const I = roz.rodzaj === "TOW" ? 10 : roz.rodzaj === "LN" ? 15 : roz.rodzaj === "LN_BARAZ" || roz.rodzaj === "LN_KO" || roz.rodzaj === "BARAZ" || roz.rodzaj.startsWith("EL_") ? 25
+    : roz.rodzaj === "MS" ? (odCwierc ? 60 : 50) : (odCwierc ? 40 : 35); // turniej kontynentalny (EURO): 35 / 40
   const pR = KRAJ[rywal]?.fifa ?? 1506.49 + (silaKraju(rywal) - 79) * 40;
   const we = 1 / (10 ** (-(st.ranking.pkt - pR) / 600) + 1);
   let W = pl > ry ? 1 : pl < ry ? 0 : 0.5;

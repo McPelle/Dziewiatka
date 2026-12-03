@@ -115,7 +115,7 @@ function Stadion({ s: stan, r, kat }: { s: StanGry; r: ReprezentacjaPelnaZ; kat:
           {s.lat != null ? <WierszDanych etyk="Położenie" wart={`${s.lat.toFixed(4)}°, ${s.lon!.toFixed(4)}°`} /> : null}
         </View>
       ))}
-      <Text style={[st.maly, { color: K.szary }]}>Nazwy stadionów bez marek sponsorów (zasada gry). Otoczenie obiektu: © autorzy OpenStreetMap (ODbL).</Text>
+      <Text style={[st.maly, { color: K.szary }]}>Nazwy stadionów bez marek sponsorów (zasada gry).</Text>
     </View>
   );
 }

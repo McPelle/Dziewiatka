@@ -1,7 +1,7 @@
 // Etapy rozgrywek: tworzenie (prawdziwe dane 2026/27 + cykl UEFA/FIFA dla kolejnych sezonów), losowania, przejścia
 // grupa → baraże → turniej finałowy, mecze towarzyskie w wolnych terminach okien FIFA i zgrupowania kadr.
 import type { StanGry } from "../types";
-import { ELITE_LEAGUE_U20, EURO2028_KOSZYKI, EURO2028_TERMINY, GOSPODARZE_EURO2028, KADRY, LN_CWIERCFINALISCI, ME_U21_2027_GRUPY, MECZE_2026, U21_GRUPA_E_START } from "./dane";
+import { ELITE_LEAGUE_U20, EURO2028_KOSZYKI, LN_BARAZE_2027, EURO2028_TERMINY, GOSPODARZE_EURO2028, KADRY, LN_CWIERCFINALISCI, ME_U21_2027_GRUPY, MECZE_2026, U21_GRUPA_E_START } from "./dane";
 import { BEZ_SPARINGOW, KRAJE, mlodziezowaSila, silaKraju, wKraju } from "./kraje";
 import { iso, kolejkiKolowe, losStaly, losujGrupy, miejsce, nowyMecz, nrIso, oknaSezonu, plusDni, szybkaGrupa, szybkaGrupaPkt, tabelaGrupy, zIso } from "./rozgrywki";
 import type { Kat, MeczR, RodzajR, RozgrywkiR, StanReprezentacji, TypRozgrywek, ZgrupowanieR } from "./typy";
@@ -69,7 +69,7 @@ const ZASADY_DYW: Record<string, string> = {
   C: "1. miejsce — awans do Dywizji B; 2. — baraż o Dywizję B z ostatnim zespołem Dywizji B; w edycji 2026/27 bez spadków z Dywizji C.",
   D: "Wszystkie drużyny Dywizji D awansują do Dywizji C (od 2028/29 trzy dywizje po 18 drużyn).",
 };
-const ZASADY_EURO = ["12 grup (6 czterozespołowych z ćwierćfinalistami Ligi Narodów, 6 pięciozespołowych), mecz i rewanż, marzec–listopad 2027.",
+const ZASADY_EURO = ["12 grup, mecz i rewanż: A–F po 4 drużyny (grają od września), G–L po 5 (od marca 2027, do listopada).", "Zwycięzcy ćwierćfinałów Ligi Narodów trafiają do różnych grup czterozespołowych; w grupie pięciozespołowej najwyżej jedna drużyna zajęta w marcu barażem LN lub ćwierćfinałem.",
   "Awans: zwycięzcy grup i 8 najlepszych drużyn z 2. miejsc; baraże (marzec 2028) o pozostałe miejsca; 2 miejsca zarezerwowane dla gospodarzy (Anglia, Szkocja, Walia, Irlandia) bez awansu.",
   "Kryteria: punkty → mecze bezpośrednie → bilans → bramki → bilans ogólny…; w rankingu drugich miejsc pomija się mecze z 5. drużyną.", "Żółte kartki: pauza po 3., 5., 7.…; wygasają po fazie grupowej.", "Turniej finałowy: 24 drużyny, kadry 26-osobowe."];
 
@@ -163,6 +163,23 @@ function utworzLN(s: StanGry, st: StanReprezentacji, rJ: number, r: Rng) {
   roz.stan = "trwa"; zgrupowaniaDla(st, roz);
 }
 
+/** Losowanie EURO 2028: 12 grup — 0–5 (A–F) po 4 drużyny, 6–11 (G–L) po 5; koszyk 5 tylko do G–L. */
+function losujEuro2028(r: Rng, koszyki: string[][], wolno: (g: string[], d: string, gi: number) => boolean): string[][] {
+  for (let proba = 0; proba < 300; proba++) {
+    const grupy: string[][] = Array.from({ length: 12 }, () => []); let ok = true;
+    for (let p = 0; p < koszyki.length && ok; p++) {
+      const cele = p < 4 ? r.tasuj(grupy.map((_, i) => i)) : r.tasuj([6, 7, 8, 9, 10, 11]);
+      for (const d of r.tasuj(koszyki[p])) {
+        const i = cele.find((ix) => grupy[ix].length === p && wolno(grupy[ix], d, ix));
+        if (i == null) { ok = false; break; }
+        grupy[i].push(d); cele.splice(cele.indexOf(i), 1);
+      }
+    }
+    if (ok) return grupy;
+  }
+  return losujGrupy(r, koszyki, 12);
+}
+
 /** Losowanie eliminacji (EURO lub MŚ) — grupa Polski z pełnym terminarzem, pozostałe grupy rozstrzygane na końcu. */
 export function losujEliminacje(s: StanGry, st: StanReprezentacji, rodzaj: "EL_EURO" | "EL_MS", rok: number) {
   const id = `${rodzaj === "EL_EURO" ? "eleuro" : "elms"}${rok}`; if (st.rozgrywki[id]) return;
@@ -171,8 +188,18 @@ export function losujEliminacje(s: StanGry, st: StanReprezentacji, rodzaj: "EL_E
   const gosp = rok === 2028 ? GOSPODARZE_EURO2028 : [];
   const lnQF = rok === 2028 ? LN_CWIERCFINALISCI : [];
   // UEFA: gospodarze rozdzieleni; pary zakazane decyzją Komitetu Wykonawczego (bezpieczeństwo); kraje zimowe — ograniczenia pomijamy
-  const grupy = losujGrupy(r, koszyki, 12, (g, d) => !(gosp.includes(d) && g.some((x) => gosp.includes(x))) && !g.some((x) => ZAKAZANE.some(([a, b]) => (a === x && b === d) || (a === d && b === x)))
-    && !(lnQF.includes(d) && g.filter((x) => lnQF.includes(x)).length > 0));
+  // EURO 2028 (regulamin losowania UEFA, 6.12.2026): grupy A–F czterozespołowe (grają od 5. kolejki — wrzesień), G–L pięciozespołowe;
+  // zwycięzcy ćwierćfinałów LN — każdy w innej grupie A–F; w grupie G–L najwyżej jedna drużyna zajęta w marcu (baraż LN lub przegrany ćwierćfinalista);
+  // koszyk 5 tylko do G–L; gospodarze i Irlandia Płn. rozdzieleni. Ćwierćfinały LN nie są znane w dniu losowania (UEFA: „zwycięzca/przegrany QFx”) —
+  // gra rozstrzyga je przy losowaniu deterministycznie wg siły (uproszczenie: zamiast par z placeholderami).
+  const plZajeta = rok === 2028 && Object.values(st.mecze).some((m) => m.kat === "A" && (m.dom === "Polska" || m.gosc === "Polska") && m.data >= "2027-03-20" && m.data <= "2027-03-31");
+  const zwyc = rok === 2028 ? [...lnQF].sort((a, b) => silaKraju(b) + r.int(0, 6) - silaKraju(a) - r.int(0, 6)).slice(0, 4) : [];
+  const zajete = rok === 2028 ? new Set([...lnQF, ...LN_BARAZE_2027, ...(plZajeta ? ["Polska"] : [])]) : new Set<string>();
+  const rozdz = rok === 2028 ? [...gosp, "Irlandia Północna"] : gosp;
+  const wolno = (g: string[], d: string, gi: number) => !(rozdz.includes(d) && g.some((x) => rozdz.includes(x))) && !g.some((x) => ZAKAZANE.some(([a, b]) => (a === x && b === d) || (a === d && b === x)))
+    && (rok !== 2028 ? !(lnQF.includes(d) && g.some((x) => lnQF.includes(x)))
+      : zwyc.includes(d) ? gi < 6 && !g.some((x) => zwyc.includes(x)) : !(gi >= 6 && zajete.has(d) && g.some((x) => zajete.has(x))));
+  const grupy = rok === 2028 ? losujEuro2028(r, koszyki, wolno) : losujGrupy(r, koszyki, 12, (g, d) => wolno(g, d, -1));
   const nazwyG = "ABCDEFGHIJKL".split("");
   const grupyR = grupy.map((g, i) => ({ nazwa: nazwyG[i], druzyny: g }));
   const euro = rodzaj === "EL_EURO";
@@ -181,8 +208,12 @@ export function losujEliminacje(s: StanGry, st: StanReprezentacji, rodzaj: "EL_E
     losowanie: { data: `${rok - 2}-12-06`, miejsce: rok === 2028 ? "Belfast" : undefined, wykonane: true, koszyki }, realne: rok === 2028 });
   roz.polskaGrupa = grupyR.find((g) => g.druzyny.includes("Polska"))?.nazwa;
   const g = grupyR.find((x) => x.druzyny.includes("Polska"))!;
-  const terminy = rok === 2028 ? EURO2028_TERMINY : (() => { const a = oknaSezonu(rok - 2), b = oknaSezonu(rok - 1); return [a[2].dni[0], a[2].dni[1], a[3].dni[0], a[3].dni[1], ...b[0].dni, ...b[1].dni]; })();
-  const kol = kolejkiKolowe(g.druzyny, true, r);
+  const czteroz = rok === 2028 && g.druzyny.length === 4; // grupy A–F: kolejki 5–10
+  const terminy = rok === 2028 ? (czteroz ? EURO2028_TERMINY.slice(4) : EURO2028_TERMINY) : (() => { const a = oknaSezonu(rok - 2), b = oknaSezonu(rok - 1); return [a[2].dni[0], a[2].dni[1], a[3].dni[0], a[3].dni[1], ...b[0].dni, ...b[1].dni]; })();
+  let kol = kolejkiKolowe(g.druzyny, true, r);
+  // grupa pięciozespołowa z drużyną zajętą w marcu (inną niż Polska): jej pauzy na kolejki 1 i 2
+  const zajInna = rok === 2028 && !czteroz ? g.druzyny.find((x) => x !== "Polska" && zajete.has(x)) : undefined;
+  if (zajInna) { const pauza = (rd: [string, string][]) => !rd.some(([a, b]) => a === zajInna || b === zajInna); kol = [...kol.filter(pauza), ...kol.filter((rd) => !pauza(rd))]; }
   // 5 drużyn → 10 kolejek (Polska pauzuje w dwóch); 4 drużyny → 6 kolejek w 10 terminach (wolne dni = sparingi).
   // Terminy zajęte już przez Polskę (np. baraż Ligi Narodów w marcu) dostają kolejki, w których Polska pauzuje — jak w UEFA.
   const zajety = (d: string) => Object.values(st.mecze).some((m) => m.kat === "A" && (m.dom === "Polska" || m.gosc === "Polska") && Math.abs(nrIso(m.data) - nrIso(d)) <= 1);

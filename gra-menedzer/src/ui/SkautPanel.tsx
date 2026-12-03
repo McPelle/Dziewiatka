@@ -121,7 +121,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
             style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.zielony, opacity: misje.length >= limit ? 0.5 : 1 }]}>
             <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>📤 Wyślij skauta · {zl(kosztMisjiFiltr(s, reg, f))} · ok. {planMisji(s, reg, f).dni} dni</Text>
           </Pressable>
-          <Text style={[st.maly, { fontSize: 10, marginTop: 4 }]}>Przepisy: pierwszy kontrakt od 15 lat (PZPN), cudzoziemcy z UE od 16, spoza UE od 18 (FIFA art. 19); niepełnoletni maks. 3 lata (art. 18). Wolni zawodnicy mogą być rejestrowani także poza oknem.</Text>
+          <Text style={[st.maly, { fontSize: 10, marginTop: 4 }]}>Przepisy: pierwszy kontrakt od 15 lat, cudzoziemcy z UE od 16, spoza UE od 18; niepełnoletni maks. na 3 lata. Wolni zawodnicy mogą być rejestrowani także poza oknem.</Text>
 
           {misje.length > 0 && (
             <View style={{ marginTop: 8 }}>

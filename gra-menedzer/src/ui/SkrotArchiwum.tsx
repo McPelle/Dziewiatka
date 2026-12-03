@@ -4,7 +4,7 @@
 // Gdy klub nie ma żadnych danych w archiwum (albo jest klubem własnym gracza) — sekcja się nie pokazuje (null).
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { pucharyKlubu, ZRODLO_ARCHIWUM, type GrupaArchiwum, type PucharArchiwum } from "../data/archiwum";
+import { pucharyKlubu, type GrupaArchiwum, type PucharArchiwum } from "../data/archiwum";
 import { rekordyArchiwum, sezonyArchiwum, type RekordKlubu, type SezonHistorii } from "../engine/generatorSwiata/historia";
 import { poziomStartowy, stanSwiata } from "../engine/generatorSwiata/stan";
 import { narzKlubu } from "../engine/odmiana";
@@ -108,7 +108,6 @@ export function SkrotArchiwum({ s, klub, tytul = "Przed karierą", ile = 8, odst
         </View>
       ) : null}
 
-      <Text style={[st.maly, { fontSize: 10.5, marginTop: 6, color: K.szary }]}>Źródło: {ZRODLO_ARCHIWUM} (archiwum sezonów)</Text>
       <TabelaArchiwum grupa={tabela?.g ?? null} wyrozniona={tabela?.n} onClose={() => setTabela(null)} />
     </View>
   );

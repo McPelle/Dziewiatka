@@ -161,6 +161,10 @@ export const EURO2028_KOSZYKI: string[][] = [
 ];
 /** Ćwierćfinaliści Ligi Narodów 2026/27 (losowani do grup czterozespołowych A–F) i gospodarze EURO 2028 (rozdzieleni w losowaniu). */
 export const LN_CWIERCFINALISCI = ["Hiszpania", "Francja", "Norwegia", "Anglia", "Holandia", "Portugalia", "Belgia", "Niemcy"];
+/** Uczestnicy baraży o awans/utrzymanie LN 2026/27 (marzec 2027) — A/B: DEN, CRO, WAL, SRB, SVN, BIH, HUN, IRL; B/C: MKD, GEO, ISR, ROU, BLR, CYP, FRO, EST.
+ *  Źródło: en.wikipedia.org/wiki/2026–27_UEFA_Nations_League_promotion/relegation_play-offs (pobrane 3.12.2026). */
+export const LN_BARAZE_2027 = ["Dania", "Chorwacja", "Walia", "Serbia", "Słowenia", "Bośnia i Hercegowina", "Węgry", "Irlandia",
+  "Macedonia Północna", "Gruzja", "Izrael", "Rumunia", "Białoruś", "Cypr", "Wyspy Owcze", "Estonia"];
 export const GOSPODARZE_EURO2028 = ["Anglia", "Szkocja", "Walia", "Irlandia"];
 /** Terminy kolejek eliminacji EURO 2028 (UEFA): 1–2 marzec, 3–4 czerwiec, 5–8 wrzesień/październik, 9–10 listopad 2027. */
 export const EURO2028_TERMINY = ["2027-03-26", "2027-03-29", "2027-06-11", "2027-06-14", "2027-09-24", "2027-09-27", "2027-10-01", "2027-10-04", "2027-11-12", "2027-11-15"];

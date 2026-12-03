@@ -1,7 +1,7 @@
 // Prawdziwa tabela końcowa z archiwum sezonów (src/data/archiwum, źródło: 90minut.pl) — tylko odczyt.
 // Wołana z historii klubu (KronikaKlubu); może ją użyć też Muzeum / Galeria (props: grupa + wyróżniona nazwa).
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { nazwaGrupyArchiwum, ZRODLO_ARCHIWUM, type GrupaArchiwum } from "../data/archiwum";
+import { nazwaGrupyArchiwum, type GrupaArchiwum } from "../data/archiwum";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { Ikona } from "./Ikona";
@@ -16,7 +16,7 @@ export function TabelaArchiwum({ grupa, wyrozniona, onClose }: { grupa: GrupaArc
           {grupa ? (
             <ScrollView contentContainerStyle={{ padding: 16 }}>
               <View style={[st.wiersz, { gap: 6, marginBottom: 4 }]}><Ikona nazwa="slupki" rozmiar={20} /><Text style={[st.naglowek, { marginBottom: 0, flex: 1 }]}>{nazwaGrupyArchiwum(grupa)}</Text></View>
-              <Text style={[st.maly, { marginBottom: 8 }]}>Tabela końcowa — prawdziwe dane ({ZRODLO_ARCHIWUM}). ▲/▼ — szczebel w następnym sezonie wg archiwum.</Text>
+              <Text style={[st.maly, { marginBottom: 8 }]}>Tabela końcowa sezonu. ▲/▼ — szczebel drużyny w następnym sezonie.</Text>
               <View style={[st.wiersz, { paddingVertical: 3 }]}>
                 <Text style={[st.maly, { width: 24 }]}>#</Text>
                 <Text style={[st.maly, { flex: 1 }]}>Drużyna</Text>

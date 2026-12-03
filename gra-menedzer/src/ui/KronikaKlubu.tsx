@@ -15,7 +15,7 @@ import type { GrupaArchiwum } from "../data/archiwum";
 type Zakladka = "kronika" | "historia" | "legendy" | "rywale" | "ludzie" | "tradycje";
 const ZAKLADKI: [Zakladka, string][] = [["kronika", "📰 Kronika"], ["historia", "📜 Historia"], ["legendy", "★ Legendy"], ["rywale", "⚔ Rywale"], ["ludzie", "👥 Ludzie"], ["tradycje", "🎪 Tradycje"]];
 const Fikcja = () => <Text style={{ color: K.szary, fontSize: 10.5, fontStyle: "italic" }}> · kronika gry</Text>;
-const Archiwum = () => <Text style={{ color: K.szary, fontSize: 10.5 }}> · 90minut.pl</Text>;
+const Archiwum = () => <Text style={{ color: K.szary, fontSize: 10.5 }}> · archiwum</Text>;
 
 export function KronikaKlubu({ s, klub }: { s: StanGry; klub: Klub }) {
   const [otwarte, setOtwarte] = useState(false);
@@ -65,7 +65,7 @@ export function KronikaKlubu({ s, klub }: { s: StanGry; klub: Klub }) {
             </View>
           ))}
           {/* prawdziwe archiwum sezonów (90minut.pl) — ten sam skrót co w Muzeum; poniżej tylko sezony gry i kroniki */}
-          <SkrotArchiwum s={s} klub={klub} tytul="Archiwum sezonów (90minut.pl)" ile={6} odstep={10} />
+          <SkrotArchiwum s={s} klub={klub} tytul="Archiwum sezonów" ile={6} odstep={10} />
           {h.sezony.some((x) => x.zrodlo !== "archiwum") ? <Text style={[st.naglowek, { marginTop: 10 }]}>Sezony</Text> : null}
           {h.sezony.filter((x) => x.zrodlo !== "archiwum").slice(0, 20).map((x) => {
             const wiersz = (

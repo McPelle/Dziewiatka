@@ -1,0 +1,22 @@
+import "./png";
+import "../../src/data/sciezki";
+import { nowaGra } from "../../src/engine/swiat";
+import { wpisyTransferow, zasiejRejestr } from "../../src/engine/rejestrTransferow";
+import { HERBY } from "../../src/data/herby";
+import { HERB_PO_NAZWIE } from "../../src/data/herbyNazwy";
+import { writeFileSync } from "fs";
+console.log = ((o) => (...a: unknown[]) => { if (typeof a[0] === "string" && a[0].startsWith("§")) o(String(a[0]).slice(1), ...a.slice(1)); })(console.log);
+console.warn = () => {};
+const s = nowaGra("T"); zasiejRejestr(s);
+const nazwyKl = new Set(Object.values(s.kluby).map((k) => k.nazwa));
+const cnt = new Map<string, number>();
+const add = (n?: string) => { if (n) cnt.set(n, (cnt.get(n) ?? 0) + 1); };
+for (const w of wpisyTransferow(s)) { add(w.od); add(w.do); }
+const kar = new Map<string, number>();
+for (const z of Object.values(s.zawodnicy)) for (const k of z.kariera ?? []) if (k.klub) kar.set(k.klub, (kar.get(k.klub) ?? 0) + 1);
+const ok = (n: string) => nazwyKl.has(n) || (HERB_PO_NAZWIE[n] && HERBY[HERB_PO_NAZWIE[n]]);
+const bad = [...cnt].filter(([n]) => !ok(n)).sort((a, b) => b[1] - a[1]);
+const badK = [...kar].filter(([n]) => !ok(n)).sort((a, b) => b[1] - a[1]);
+console.log(`§rejestr: wpisy ${wpisyTransferow(s).length}, nazw ${cnt.size}, bez dopasowania ${bad.length} (wystąpień ${bad.reduce((a, b) => a + b[1], 0)})`);
+console.log(`§kariery: nazw ${kar.size}, bez dopasowania ${badK.length} (wystąpień ${badK.reduce((a, b) => a + b[1], 0)})`);
+writeFileSync(process.argv[2], JSON.stringify({ bad, badK }, null, 0));

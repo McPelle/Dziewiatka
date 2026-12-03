@@ -26,7 +26,7 @@ export const REGULAMINY: Regulamin[] = [
     zrodla: ["https://documents.uefa.com/r/Regulations-of-the-UEFA-Nations-League-2026/27-Online", "https://editorial.uefa.com/resources/02a9-21985b7e3370-3f0fda209606-1000/promotion_and_relegation_unl_website.pdf", "https://en.wikipedia.org/wiki/2026%E2%80%9327_UEFA_Nations_League"] },
   { id: "euro28q", nazwa: "Eliminacje EURO 2028", organizator: "UEFA", rodzaje: ["EL_EURO", "BARAZ"], pewnosc: "V",
     zasady: [
-      "Losowanie 6.12.2026 (Belfast); 12 grup (6 czterozespołowych z ćwierćfinalistami LN, 6 pięciozespołowych), marzec–listopad 2027.",
+      "Losowanie 6.12.2026 (Belfast); 12 grup: A–F po 4 drużyny (kolejki 5–10, wrzesień–listopad 2027), G–L po 5 (kolejki 1–10, marzec–listopad 2027).", "Zwycięzcy ćwierćfinałów Ligi Narodów — każdy w innej grupie A–F; w grupie G–L najwyżej jedna drużyna grająca w marcu w barażach LN lub przegrany ćwierćfinalista; koszyk 5 tylko do grup G–L; gospodarze i Irlandia Północna rozdzieleni.",
       "Awans: 12 zwycięzców grup i 8 najlepszych drużyn z 2. miejsc; w rankingu drugich miejsc pomija się mecze z 5. drużyną grupy.",
       "Dwa miejsca zarezerwowane dla gospodarzy (Anglia, Szkocja, Walia, Irlandia), którzy nie awansują bezpośrednio.",
       "Baraże w marcu 2028: pozostali wicemistrzowie grup i najlepsi niezakwalifikowani zwycięzcy grup LN 2026/27 — ścieżki z jednomeczowym półfinałem i finałem.",
@@ -57,7 +57,7 @@ export const REGULAMINY: Regulamin[] = [
     zasady: ["Klub musi zwolnić zawodnika do reprezentacji w oknach międzynarodowych i na turnieje finałowe; poza oknami — zgoda klubu.", "Zawodnik musi stawić się najpóźniej 48 h przed meczem i wrócić do klubu najpóźniej 24 h po ostatnim meczu okna.", "Mecze towarzyskie reprezentacji: do 6 zmian (11 zawodników na ławce) za zgodą stron."],
     zrodla: ["https://inside.fifa.com/legal/documents", "https://en.wikipedia.org/wiki/FIFA_International_Match_Calendar", "https://www.theifab.com/laws/latest/the-players/"] },
   { id: "ranking", nazwa: "Ranking FIFA (metoda SUM)", organizator: "FIFA", rodzaje: [], pewnosc: "V",
-    zasady: ["P = P_przed + I × (W − We); We = 1 / (10^(−dr/600) + 1).", "Waga I: towarzyski poza oknem 5, w oknie 10, LN faza ligowa 15, LN baraże/finały 25, eliminacje 25, turniej finałowy do 1/4 50, od 1/4 60.", "Karne: zwycięzca 0,75, przegrany 0,5; w fazie pucharowej turnieju finałowego brak ujemnych punktów."],
+    zasady: ["P = P_przed + I × (W − We); We = 1 / (10^(−dr/600) + 1).", "Waga I: towarzyski poza oknem 5, w oknie 10, LN faza ligowa 15, LN baraże/finały 25, eliminacje 25, EURO przed ćwierćfinałem 35, od ćwierćfinału 40, MŚ przed ćwierćfinałem 50, od ćwierćfinału 60.", "Karne: zwycięzca 0,75, przegrany 0,5; w fazie pucharowej turnieju finałowego brak ujemnych punktów."],
     zrodla: ["https://inside.fifa.com/fifa-world-ranking/procedure-men"] },
   { id: "stroje", nazwa: "Stroje reprezentacji (reklamy, naszywki)", organizator: "UEFA", rodzaje: [], pewnosc: "V",
     zasady: ["Na strojach meczowych reprezentacji nie ma reklam sponsorów — tylko herb federacji, znak producenta (≤20 cm²) i odznaki rozgrywek UEFA/FIFA na rękawach.", "Komplet gości musi kontrastować z kompletem gospodarzy; bramkarze — barwy odróżniające od wszystkich zawodników z pola i sędziów."],

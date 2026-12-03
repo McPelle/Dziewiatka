@@ -6,7 +6,7 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import type { Etap, Rozg, SezonUefa } from "../engine/generatorPucharowEuropejskich/typy";
 import { NAZWA_R, nazwaEtapu, tabelaDostepu } from "../engine/generatorPucharowEuropejskich/dostep";
-import { ROZG, tabelaLP, wynikPary, tekstWyniku, rywaleLP, doszedl, wspSezonuKraju } from "../engine/generatorPucharowEuropejskich/symulacja";
+import { krolowieStrzelcow, ROZG, tabelaLP, wynikPary, tekstWyniku, rywaleLP, doszedl, wspSezonuKraju } from "../engine/generatorPucharowEuropejskich/symulacja";
 import { rankingDlaSezonu, wspKraju5, KRAJE, wspSezonowyKraju } from "../engine/generatorPucharowEuropejskich/wspolczynniki";
 import { PREMIE, fmtEur, zl } from "../engine/generatorPucharowEuropejskich/premie";
 import { datyEtapu, finalSezonu } from "../engine/generatorPucharowEuropejskich/terminy";
@@ -18,8 +18,8 @@ import { dataOkresu } from "../engine/okres";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 
-type Zakl = "droga" | "elim" | "liga" | "drabinka" | "losowania" | "premie" | "ranking" | "historia";
-const ZAKL: [Zakl, string][] = [["droga", "Nasza droga"], ["elim", "Eliminacje"], ["liga", "Faza ligowa"], ["drabinka", "Drabinka"], ["losowania", "Losowania"], ["premie", "Premie"], ["ranking", "Ranking UEFA"], ["historia", "Historia"]];
+type Zakl = "droga" | "elim" | "liga" | "drabinka" | "strzelcy" | "losowania" | "premie" | "ranking" | "historia";
+const ZAKL: [Zakl, string][] = [["droga", "Nasza droga"], ["elim", "Eliminacje"], ["liga", "Faza ligowa"], ["drabinka", "Drabinka"], ["strzelcy", "Strzelcy"], ["losowania", "Losowania"], ["premie", "Premie"], ["ranking", "Ranking UEFA"], ["historia", "Historia"]];
 const dt = (t?: string) => (t ? `${t.slice(8)}.${t.slice(5, 7)}.${t.slice(0, 4)}` : "—");
 const ETAPY_EL: Etap[] = ["Q1", "Q2M", "Q2L", "Q3M", "Q3L", "POM", "POL"];
 
@@ -57,7 +57,7 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
                   ))}
                 </View>
               </ScrollView>
-              {["elim", "liga", "drabinka", "losowania"].includes(tab) && (
+              {["elim", "liga", "drabinka", "strzelcy", "losowania"].includes(tab) && (
                 <View style={[st.wiersz, { gap: 6, marginTop: 6 }]}>
                   {ROZG.map((x) => (
                     <Pressable key={x} onPress={() => setR(x)} style={[st.przyciskMaly, { flexDirection: "row", gap: 6, alignItems: "center", borderColor: r === x ? M.akcent : K.linia }]}>
@@ -69,7 +69,7 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
             </View>
             {!sz ? <Text style={[st.maly, { marginTop: 12 }]}>Sezon pucharów europejskich ruszy z pierwszym dniem kalendarza (losowanie I rundy eliminacji w czerwcu).</Text> :
               tab === "droga" ? <Droga s={s} sz={sz} /> : tab === "elim" ? <Eliminacje sz={sz} r={r} moj={sz.mojKlub} /> : tab === "liga" ? <FazaLigowa sz={sz} r={r} moj={sz.mojKlub} /> :
-              tab === "drabinka" ? <Drabinka sz={sz} r={r} moj={sz.mojKlub} /> : tab === "losowania" ? <Losowania sz={sz} r={r} /> : tab === "premie" ? <Premie sz={sz} /> :
+              tab === "drabinka" ? <Drabinka sz={sz} r={r} moj={sz.mojKlub} /> : tab === "strzelcy" ? <Strzelcy sz={sz} r={r} /> : tab === "losowania" ? <Losowania sz={sz} r={r} /> : tab === "premie" ? <Premie sz={sz} /> :
               tab === "ranking" ? <Ranking s={s} sz={sz} /> : <Historia s={s} />}
           </ScrollView>
         </View>
@@ -98,6 +98,7 @@ function Droga({ s, sz }: { s: StanGry; sz: SezonUefa }) {
             <View key={m.id} style={{ paddingVertical: 3, borderBottomWidth: 1, borderBottomColor: K.linia }}>
               <Text style={st.maly}>{dt(m.data)} {m.godz} · {NAZWA_R[m.r]} — {m.e === "LP" ? `faza ligowa, ${m.md}. kolejka` : nazwaEtapu(m.r, m.e)}{m.n === 1 ? " (1. mecz)" : m.n === 2 ? " (rewanż)" : ""}</Text>
               <Text style={[st.tekst, { fontSize: 13 }]}>{sz.uczestnicy[m.d]?.nazwa} — {sz.uczestnicy[m.g]?.nazwa} <Text style={{ fontWeight: "900" }}>{tekstWyniku(m)}</Text></Text>
+              {m.strz?.length ? <Text style={[st.maly, { fontSize: 11 }]}>⚽ {m.strz.map(([min, st0, n]) => `${n}${n === "samobójczy" ? "" : ` (${st0 ? sz.uczestnicy[m.g]?.nazwa : sz.uczestnicy[m.d]?.nazwa})`} ${min > 90 && !m.dg ? "90+" + (min - 90) : min}'`).join(", ")}</Text> : null}
               {(m.obiekt || m.sedzia || m.widzowie) ? <Text style={[st.maly, { color: K.szary, fontSize: 11 }]}>{[m.obiekt ? `🏟 ${m.obiekt}` : "", m.widzowie ? `👥 ${m.widzowie.toLocaleString("pl-PL")}` : "", m.sedzia ? `🧑‍⚖️ ${m.sedzia}` : "", m.pirotechnika ? `🔥 kara ${fmtEur(m.pirotechnika)}` : ""].filter(Boolean).join(" · ")}</Text> : null}
             </View>
           ))}
@@ -177,6 +178,22 @@ function Drabinka({ sz, r, moj }: { sz: SezonUefa; r: Rozg; moj?: string }) {
         </View>
       ))}
       {st0.mistrz && <Text style={[st.tytul, { color: M.akcent, marginTop: 10 }]}>🏆 {sz.uczestnicy[st0.mistrz]?.nazwa}</Text>}
+    </View>
+  );
+}
+function Strzelcy({ sz, r }: { sz: SezonUefa; r: Rozg }) {
+  const top = krolowieStrzelcow(sz, r, 25);
+  return (
+    <View>
+      <Naglowek t={`⚽ Klasyfikacja strzelców — ${NAZWA_R[r]} (od fazy ligowej)`} />
+      {!top.length && <Text style={st.maly}>Pierwsze gole fazy ligowej we wrześniu.</Text>}
+      {top.map((x, i) => (
+        <View key={`${x.k}|${x.nazwa}`} style={[st.wiersz, { paddingVertical: 2, backgroundColor: x.k.startsWith("pl:") ? "rgba(255,206,71,0.12)" : undefined }]}>
+          <Text style={[st.maly, { width: 24 }]}>{i + 1}.</Text>
+          <Text style={[st.maly, { flex: 1, fontWeight: x.k.startsWith("pl:") ? "900" : "600" }]} numberOfLines={1}>{x.nazwa} <Text style={{ color: K.szary }}>· {x.klub}</Text></Text>
+          <Text style={[st.maly, { width: 30, textAlign: "right", fontWeight: "900" }]}>{x.gole}</Text>
+        </View>
+      ))}
     </View>
   );
 }

@@ -1,9 +1,9 @@
 // Podgląd prawdziwego klubu europejskiego (rywal w LM/LE/LK) — jak widok polskiego klubu: skład (realni zawodnicy z DNA, wiek,
 // wzrost/waga, narodowość, kariera), sztab, stadion (Wikidane + układ z OSM), stroje 2026/27 rysowane generatorem strojów 3D
-// (bez logotypów marek; sponsorzy — fikcyjni z generatora reklam wg zasad UEFA), dane klubu i źródła.
+// (bez logotypów marek; sponsorzy — fikcyjni z generatora reklam wg zasad UEFA), dane klubu. Źródeł nie pokazujemy (tylko w danych).
 // Ładowany LENIWIE (import() z PucharEkran.tsx); dane: src/engine/klubyEuropejskieRealne (też leniwie).
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import type { Klub } from "../engine/types";
 import { historiaZawodnikaEuro, kompletyBramkarzy, kompletyPola, rolaPl, wczytajKlubEuro, type HistoriaZawodnikaEuro, type KlubEuroPelny, type KompletGry, type ZawodnikEuro } from "../engine/klubyEuropejskieRealne";
 import { KRAJE_UEFA_DANE } from "../data/kluby-europejskie/kraje";
@@ -32,7 +32,7 @@ function Kariera({ klubId, z }: { klubId: string; z: ZawodnikEuro }) {
   const [h, setH] = useState<HistoriaZawodnikaEuro | null | undefined>(undefined);
   useEffect(() => { let ok = true; historiaZawodnikaEuro(klubId, z).then((x) => ok && setH(x), () => ok && setH(null)); return () => { ok = false; }; }, [klubId, z.id]);
   if (h === undefined) return <ActivityIndicator style={{ margin: 6 }} />;
-  if (!h) return <Text style={[st.maly, { color: K.szary, marginLeft: 44 }]}>Brak opublikowanej historii kariery w źródłach (Wikidane).</Text>;
+  if (!h) return <Text style={[st.maly, { color: K.szary, marginLeft: 44 }]}>Brak informacji o wcześniejszych klubach tego zawodnika.</Text>;
   const wiersz = (w: HistoriaZawodnikaEuro["h"][number], i: number) => (
     <Text key={i} style={[st.maly, { marginLeft: 44 }]}>
       {w[1] || "?"}–{w[2] || "obecnie"} · {w[0]}{w[3] >= 0 ? ` · ${w[3]} m.` : ""}{w[4] >= 0 ? ` · ${w[4]} gol.` : ""}
@@ -69,7 +69,7 @@ function WierszZawodnika({ k, z, kit }: { k: KlubEuroPelny; z: ZawodnikEuro; kit
 }
 
 function Sklad({ k, kit }: { k: KlubEuroPelny; kit?: KompletGry }) {
-  if (!k.zawodnicy.length) return <Text style={st.maly}>Brak opublikowanej kadry w źródłach.</Text>;
+  if (!k.zawodnicy.length) return <Text style={st.maly}>Kadra klubu nie została jeszcze ogłoszona.</Text>;
   return (
     <View>
       {(["BR", "OBR", "POM", "NAP"] as const).map((p) => {
@@ -81,13 +81,13 @@ function Sklad({ k, kit }: { k: KlubEuroPelny; kit?: KompletGry }) {
           </View>
         ) : null;
       })}
-      <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>Dotknij zawodnika, by zobaczyć karierę. Wartości rynkowe: brak publicznego źródła bez blokad — nie podajemy.</Text>
+      <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>Dotknij zawodnika, by zobaczyć karierę.</Text>
     </View>
   );
 }
 
 function Sztab({ k }: { k: KlubEuroPelny }) {
-  if (!k.ludzie.length) return <Text style={st.maly}>Brak danych o sztabie w źródłach.</Text>;
+  if (!k.ludzie.length) return <Text style={st.maly}>Sztab szkoleniowy nie został jeszcze ogłoszony.</Text>;
   return (
     <View style={{ marginTop: 6 }}>
       {k.ludzie.map((o) => (
@@ -113,14 +113,13 @@ function Stadion({ k }: { k: KlubEuroPelny }) {
       <WierszDanych etyk="Miasto" wart={k.miasto ?? "—"} />
       {s?.otwarcie ? <WierszDanych etyk="Otwarty" wart={String(s.otwarcie)} /> : null}
       {s?.lat != null ? <WierszDanych etyk="Położenie" wart={`${s.lat.toFixed(4)}°, ${s.lon!.toFixed(4)}°`} /> : null}
-      {u?.boisko ? <WierszDanych etyk="Boisko (OSM)" wart={`${u.boisko.dl}×${u.boisko.sz} m${u.boisko.nawierzchnia ? ` · ${u.boisko.nawierzchnia === "grass" ? "trawa" : u.boisko.nawierzchnia}` : ""}`} /> : null}
-      {u?.trybuny?.length ? <WierszDanych etyk="Trybuny (OSM)" wart={[...new Set(u.trybuny.map((t) => boki[t.bok] + (t.dach ? " (dach)" : "")))].join(", ")} /> : null}
+      {u?.boisko ? <WierszDanych etyk="Boisko" wart={`${u.boisko.dl}×${u.boisko.sz} m${u.boisko.nawierzchnia ? ` · ${u.boisko.nawierzchnia === "grass" ? "trawa" : u.boisko.nawierzchnia}` : ""}`} /> : null}
+      {u?.trybuny?.length ? <WierszDanych etyk="Trybuny" wart={[...new Set(u.trybuny.map((t) => boki[t.bok] + (t.dach ? " (dach)" : "")))].join(", ")} /> : null}
       {u?.maszty ? <WierszDanych etyk="Maszty oświetleniowe" wart={String(u.maszty)} /> : null}
       {s?.smaczki?.stadion?.przydomek ? <WierszDanych etyk="Przydomek obiektu" wart={s.smaczki.stadion.przydomek} /> : null}
       {s?.smaczki?.stadion?.rekordFrekwencji ? <WierszDanych etyk="Rekord frekwencji" wart={s.smaczki.stadion.rekordFrekwencji} /> : null}
       {s?.smaczki?.stadion?.architekt ? <WierszDanych etyk="Architekt" wart={s.smaczki.stadion.architekt} /> : null}
       {s?.smaczki?.stadion?.dawneNazwy ? <WierszDanych etyk="Dawne nazwy" wart={s.smaczki.stadion.dawneNazwy} /> : null}
-      <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>Układ i otoczenie stadionu: © autorzy OpenStreetMap (ODbL); dane obiektu: Wikidane.</Text>
     </View>
   );
 }
@@ -134,7 +133,7 @@ function Stroje({ k, komplety }: { k: KlubEuroPelny; komplety: KompletGry[] }) {
   const br = useMemo(() => (realneBr.length ? realneBr : kity({ nazwa: k.nazwa } as Klub).bramkarz), [k.nazwa, dom, wyj, realneBr]);
   const kapitan = k.zawodnicy.find((z) => z.kapitan) ?? k.zawodnicy.find((z) => z.pozycja !== "BR");
   const bramkarz = k.zawodnicy.find((z) => z.pozycja === "BR");
-  if (!komplety.length) return <Text style={st.maly}>Brak opublikowanych strojów 2026/27 w źródłach.</Text>;
+  if (!komplety.length) return <Text style={st.maly}>Stroje na sezon 2026/27 nie zostały jeszcze zaprezentowane.</Text>;
   return (
     <View>
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 6 }]}>
@@ -156,14 +155,14 @@ function Stroje({ k, komplety }: { k: KlubEuroPelny; komplety: KompletGry[] }) {
         ))}
       </View>
       <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>
-        Komplety z pola: kolory, wzór i kołnierz wg oryginałów (infoboksy Wikipedii — en i inne wersje językowe, artykuły sezonowe 2026/27, grafiki Commons) — bez logotypów producentów.
-        {realneBr.length ? "Stroje bramkarskie: wg artykułu sezonu 2026/27 (en.wikipedia)." : "Stroje bramkarskie: brak publicznych danych — dobrane przez generator gry (kontrast z kompletami drużyny)."} Sponsorzy: marki fikcyjne.
+        Komplety z pola w kolorach, wzorach i z kołnierzami jak w oryginale — bez logotypów producentów.
+        {realneBr.length ? "" : " Stroje bramkarskie dobrane tak, by odróżniały się od kompletów drużyny."} Sponsorzy: marki fikcyjne.
       </Text>
     </View>
   );
 }
 
-/** Smaczki: mecze z polskimi klubami (prawdziwe wyniki), sukcesy w Europie, legendy — ze źródłami. */
+/** Smaczki: mecze z polskimi klubami (prawdziwe wyniki), sukcesy w Europie, legendy (źródła tylko w danych). */
 function Smaczki({ k }: { k: KlubEuroPelny }) {
   const m = k.szczegoly?.smaczki;
   if (!m) return null;
@@ -193,7 +192,6 @@ function Smaczki({ k }: { k: KlubEuroPelny }) {
           <Text style={st.maly}>{m.legendy.join(" · ")}</Text>
         </>
       ) : null}
-      {m.zrodla.map((u) => <Text key={u} style={[st.maly, { color: K.akcent }]} onPress={() => Linking.openURL(u).catch(() => undefined)}>{u}</Text>)}
     </View>
   );
 }
@@ -210,10 +208,6 @@ function Dane({ k }: { k: KlubEuroPelny }) {
       {s?.wspUefa != null ? <WierszDanych etyk="Współczynnik UEFA" wart={`${s.wspUefa.toFixed(3)} pkt (${s.pozUefa}. miejsce)`} /> : null}
       {s?.udzial?.length ? <WierszDanych etyk="Puchary 2026/27" wart={[...new Set(s.udzial.map((u) => `${PUCHAR[u.puchar]} (${ETAP[u.etap] ?? u.etap})`))].join("; ")} /> : null}
       <Smaczki k={k} />
-      <Text style={[st.tekst, { fontWeight: "800", marginTop: 10 }]}>Źródła</Text>
-      {(k.zrodla ?? []).map((u) => (
-        <Text key={u} style={[st.maly, { color: K.akcent }]} onPress={() => /^https?:/.test(u) && Linking.openURL(u.split(" ")[0]).catch(() => undefined)}>{u}</Text>
-      ))}
       <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>Emblemat: własny znak gry w barwach klubu (nie kopia herbu).</Text>
     </View>
   );

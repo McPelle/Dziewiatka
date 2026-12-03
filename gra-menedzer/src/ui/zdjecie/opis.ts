@@ -11,7 +11,7 @@ import { kity } from "../strojeDane";
 import { sponsorzyStroju } from "../sponsorzyStroju";
 import type { FunkcjaSztabu, MiejsceNaZdjeciu, SztabNaZdjeciu3D, WejscieZdjecia3D } from "./typy";
 
-export const WERSJA_ZDJECIA_3D = 4;
+export const WERSJA_ZDJECIA_3D = 5;
 /** Układ ustawienia (metry): rozstaw w rzędach stojących i na ławce. */
 export const UKLAD = { SP: 0.6, SP_PRZOD: 0.66 } as const;
 /** Połowa szerokości grupy (m) z liczności rzędów (z zapasem na barki skrajnych). */

@@ -523,7 +523,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
               <View style={{ flexDirection: "row", gap: 8, marginTop: 10, alignItems: "center" }}>
                 {p.wSwiecie ? <Pressable onPress={() => setPodglad(p.id)} style={[st.chip, st.chipAktywny, { marginBottom: 0, marginRight: 0, minHeight: 36, flex: 1, alignItems: "center" }]}><Text style={{ color: K.naZlocie, fontWeight: "900", fontSize: 13, fontFamily: CZCIONKA }}>🔎 Podgląd klubu</Text></Pressable>
                   : <Text style={[st.maly, { flex: 1, fontSize: 11.5 }]}>Klub spoza rozgrywek Twojej kariery — podgląd po awansie/spadku do jego ligi.</Text>}
-                <Text style={[st.maly, { fontSize: 10.5 }]}>{p.dokl === "boisko" ? "boisko wg OSM" : "środek miejscowości"}</Text>
+                <Text style={[st.maly, { fontSize: 10.5 }]}>{p.dokl === "boisko" ? "położenie boiska" : "środek miejscowości"}</Text>
               </View>
             </View>);
         })()}
