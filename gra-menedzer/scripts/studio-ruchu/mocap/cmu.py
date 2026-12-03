@@ -2,7 +2,7 @@
 #   python3 cmu.py pobierz            — pobiera ASF/AMC z listy zrodla.json (sprawdza licencję na stronie FAQ) do katalogu roboczego
 #   python3 cmu.py przeglad 10_02     — tabela co 0,1 s: wysokość miednicy, prędkości stóp/dłoni, kontakty (do wyboru okien)
 #   python3 cmu.py wzorce             — wycina okna z OKNA i zapisuje wzorce/*.json (trajektorie w osiach rigu, 30 kl./s)
-import json, math, os, subprocess, sys
+import json, math, os, re, subprocess, sys
 import numpy as np
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TU)
@@ -21,6 +21,7 @@ OKNA = {}
 
 def pobierz():
     faq = subprocess.run(['curl', '-s', '-m', '30', 'http://mocap.cs.cmu.edu/faqs.php'], capture_output=True, text=True).stdout
+    faq = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', faq))
     if 'may be copied, modified, or redistributed without permission' not in faq:
         sys.exit('Nie udało się potwierdzić licencji CMU (FAQ) — przerywam, nic nie pobieram.')
     print('licencja CMU potwierdzona:', ZRODLA['licencja'][:90], '…')

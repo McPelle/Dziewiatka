@@ -15,7 +15,7 @@ export const LOD_IV: KlubDane[] = [
   k("Orkan Buczek", "Buczek", "OB", "Stadion Gminny", "Spółdzielcza 1, Buczek", "4003"),
   k("Polonia Piotrków Trybunalski", "Piotrków Trybunalski", "PPT", "Stadion KS Polonia", "Ronalda Reagana 12, Piotrków Trybunalski", "3985"),
   k("Zjednoczeni Stryków", "Stryków", "ZS", "Stadion im. Mirosława Koprowskiego", "Brzezińska 24, Stryków", "3949"),
-  k("AKS SMS Łódź", "Łódź", "ASŁ", "Stadion SMS im. K. Górskiego", "Milionowa 12, Łódź"),
+  k("AKS SMS Łódź", "Łódź", "ASŁ", "Stadion SMS im. K. Górskiego", "Milionowa 12, Łódź", "6908"),
   k("Włókniarz Pabianice", "Pabianice", "WP", "Stadion MOSiR", "Grota Roweckiego 3, Pabianice", "4125"),
   k("GKS Bełchatów", "Bełchatów", "GB", "GIEKSA Arena", "Sportowa 3, Bełchatów", "8634"),
   k("KS Kutno", "Kutno", "KK", "Stadion Miejski im. Henryka Reymana", "Kościuszki 26, Kutno", "375"),
@@ -43,7 +43,7 @@ export const LOD_OKR_1: KlubDane[] = [
   k("Teofilek Łódź", "Łodź", "TŁ", "Centrum Treningowe ŁAF", "Józefa Odrowąża 1, Łodź", "8940"),
   k("KAS Konstantynów Łódzki", "Konstantynów Łódzki", "KKŁ", "Stadion MOSiR", "Plac Wolności 60, Konstantynów Łódzki", "6915"),
   k("Boruta II Zgierz", "Zgierz", "BZ", "Stadion MOSiR", "Wschodnia 2, Zgierz", "4249"),
-  k("AKS SMS II Łódź", "Łódź", "ASŁ", "Stadion SMS im. K. Górskiego", "Milionowa 12, Łódź"),
+  k("AKS SMS II Łódź", "Łódź", "ASŁ", "Stadion SMS im. K. Górskiego", "Milionowa 12, Łódź", "8253"),
   k("Rosa Rosanów", "Rosanów", "RR", "Stadion Gminny im. Leszka Jezierskiego", "Długa 92, Rosanów", "8388"),
   k("Włókniarz Zgierz", "Zgierz", "WZ", "Stadion ZKS Włokniarz", "Arkadiusza Musierowicza 1/3, Zgierz", "6910"),
   k("Bzura Ozorków", "Ozorków", "BO", "Stadion Miejski", "Łęczycka 2, Ozorków", "4109"),
@@ -142,7 +142,7 @@ export const LOD_A_2: KlubDane[] = [
   k("Victoria Rąbień", "Rąbień", "VR", "Stadion TS Victoria", "Słowiańska 5, Rąbień", "4251"),
   k("Włókniarz II Pabianice", "Pabianice", "WP", "Stadion MOSiR", "Grota Roweckiego 3, Pabianice", "7213"),
   k("Victoria Łódź", "Łódź", "VŁ", "Stadion ChKS", "Kosynierów Gdyńskich 18, Łódź", "4255"),
-  k("AKS SMS III Łódź", "Łódź", "ASŁ", "Stadion SMS im. K. Górskiego", "Milionowa 12, Łódź"),
+  k("AKS SMS III Łódź", "Łódź", "ASŁ", "Stadion SMS im. K. Górskiego", "Milionowa 12, Łódź", "8941"),
   k("Victoria Szadek", "Szadek", "VS", "Stadion LKS Victoria", "Sieradzka 18, Szadek", "4043"),
 ];
 
@@ -269,7 +269,7 @@ export const LOD_B_1: KlubDane[] = [
 
 // Klasa B — łódzka (gr. II) (13) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_II/
 export const LOD_B_2: KlubDane[] = [
-  k("MKS Krośniewianka", "Krośniewice", "MK", "Stadion Miejski", "Kolejowa, Krośniewice"),
+  k("MKS Krośniewianka", "Krośniewice", "MK", "Stadion Miejski", "Kolejowa, Krośniewice", "10061"),
   k("Górnik Łęczyca", "Łęczyca", "GŁ", "Stadion Miejski", "Kaliska 15, Łęczyca", "4115"),
   k("Zryw Śliwniki", "Śliwniki", "ZŚ", "Stadion LKS Zryw", "Śliwniki 15a", "4232"),
   k("Malina Piątek", "Piątek", "MP", "Stadion LKS Malina", "Szkolna 1, Piątek", "4124"),
@@ -341,7 +341,7 @@ export const LOD_B_6: KlubDane[] = [
   k("LZS Brąszewice", "Brąszewice", "LB", "Boisko LZS Brąszewice", "Starowiejska 1, Brąszewice", "4007"),
   k("LKS Pyszków", "Pyszków", "LP", "Stadion Gminny", "Szkolna 2, Brzeźnio", "4165"),
   k("Hetman Sieradz", "Sieradz", "HS", "Stadion MOSiR / boisko boczne", "Sportowa 1, Sieradz", "8710"),
-  k("ULKS Zryw Brzeźnio", "Brzeźnio", "UZB", "Stadion Gminny", "Szkolna 2, Brzeźnio"),
+  k("ULKS Zryw Brzeźnio", "Brzeźnio", "UZB", "Stadion Gminny", "Szkolna 2, Brzeźnio", "6583"),
   k("LKS Kamienna", "Kamienna", "LK3", "Boisko LKS Kamienna", "Kamienna Wieś 1", "4169"),
 ];
 

@@ -182,7 +182,11 @@ function raportHtml(wyniki) {
   const plikJ = path.join(WY, "wyniki.json");
   try {
     for (const sc of SCENARIUSZE) if (wybrane.includes(sc.id)) for (const w of warianty) {
-      await przebieg(b, sc, w, wyniki);
+      for (let proba = 1; proba <= 3; proba++) { // przy braku pamięci w kontenerze karta bywa ubijana (Target crashed) — ponowienie
+        await przebieg(b, sc, w, wyniki); const ost = wyniki[wyniki.length - 1];
+        if (!ost.bledy.some((x) => /crashed|Target closed/i.test(x)) || proba === 3) break;
+        log(`  karta ubita (${sc.id}/${w}), ponawiam…`); wyniki.pop(); await czekaj(20000);
+      }
       fs.writeFileSync(plikJ, JSON.stringify(wyniki, null, 1)); fs.writeFileSync(path.join(WY, "raport.html"), raportHtml(wyniki));
     }
   } finally { await b.close(); srv.kill(); }
