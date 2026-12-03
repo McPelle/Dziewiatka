@@ -1,7 +1,7 @@
-Stan: 2026-12-03 07:45
-Klubów w grze: 3753
-Z prawdziwym otoczeniem (OSM): 3147
-Z układem obiektu (OSM): 2668
+Stan: 2026-12-03 11:00
+Klubów w grze: 3754
+Z prawdziwym otoczeniem (OSM): 3148
+Z układem obiektu (OSM): 2669
 Rozmiar danych otoczenia: 7.40 MB (base64)
 Nieznalezione / błędy (607) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak_lokalizacji: AP Malbork
@@ -209,6 +209,7 @@ Nieznalezione / błędy (607) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: KS Kamienica Królewska
   brak_lokalizacji: KS Krościna Wielka
   brak_lokalizacji: KS Kurów
+  brak_lokalizacji: KS Legion II Pilzno
   brak_lokalizacji: KS Legion Pilzno
   brak_lokalizacji: KS Mroczno
   brak_lokalizacji: KS Narewka
@@ -297,7 +298,6 @@ Nieznalezione / błędy (607) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Leśna Białystok
   brak_lokalizacji: Lubomir Wiśniowa
   brak_lokalizacji: MK Górnik Katowice
-  brak_lokalizacji: MKP Pogoń Siedlce
   brak_lokalizacji: MKS 32 Radziejów
   brak_lokalizacji: MKS Czerwionka
   brak_lokalizacji: MKS Debrzno

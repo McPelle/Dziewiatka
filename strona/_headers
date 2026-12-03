@@ -4,5 +4,7 @@
   Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
-/app-*
+/_expo/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
   Cache-Control: public, max-age=31536000, immutable
