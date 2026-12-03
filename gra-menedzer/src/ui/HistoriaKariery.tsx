@@ -38,7 +38,7 @@ function Miniatura({ s, z, klub, i }: { s: StanGry; z: Zawodnik; klub: string; i
   return (
     <View style={[st.wiersz, { width: 46, gap: 2, marginRight: 6 }]}>
       <HerbKlubuNazwa s={s} nazwa={klub} rozmiar={18} />
-      {kp && i < 10 ? (() => { const kt = kity(kp); return <StrojSvg kit={z.poz === "BR" ? kt.bramkarz[0] : kt.pole[0]} szer={24} tylkoKoszulka tyl={!!nr} numer={nr} bramkarz={z.poz === "BR"} />; })() : null}
+      {kp && i < 10 ? (() => { const kt = kity(kp); return <StrojSvg kit={z.poz === "BR" ? kt.bramkarz[0] : kt.pole[0]} szer={24} tylkoKoszulka tyl={!!nr} numer={nr} bramkarz={z.poz === "BR"} podglad360={{ nazwisko: z.nazwisko, zawodnik: z, poziom: kp.poziom, tryb: "postac", tytul: `${z.nazwisko} — ${kp.nazwa}${nr ? ` (nr ${nr})` : ""}` }} />; })() : null}
     </View>
   );
 }

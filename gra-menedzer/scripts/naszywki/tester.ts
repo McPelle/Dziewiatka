@@ -321,12 +321,11 @@ async function rekawy() {
   // świat każdej ścieżki (wszystkie województwa i regiony, także generowane) — klub×liga sprawdzany raz
   let kluby = 0, rezerwy = 0; const widziane = new Set<string>(), wojew = new Set<string>();
   const sciezki = opt("sciezek", SCIEZKI.length);
-  const swiaty = function* () { yield s; for (const sc of SCIEZKI.slice(0, sciezki)) { try { yield nowaGra("Tester", sc); } catch { /* ścieżka bez świata */ } } };
+  const swiaty = function* () { yield s; for (const sc of SCIEZKI.slice(0, sciezki)) { wojew.add(sc.nazwa.split(/\s+[—–-]\s+/)[0]); try { yield nowaGra("Tester", sc); } catch { /* ścieżka bez świata */ } } };
   for (const sw of swiaty()) for (const l of sw.ligi) for (const id of l.kluby) {
     const k = sw.kluby[id]; if (!k) continue;
     const klucz = `${k.nazwa}|${l.nazwa}`; if (widziane.has(klucz)) continue; widziane.add(klucz); kluby++;
     if (/\bII\b|rezerw/i.test(k.nazwa)) rezerwy++;
-    if (k.woj) wojew.add(k.woj);
     const kk = kity(k);
     for (const r of rozgrywkiKlubu(l.poziom, l.nazwa)) {
       const nm = nDR(sw, r as any, id);
@@ -354,7 +353,7 @@ async function rekawy() {
   let kadry = 0;
   for (const kat of KATEGORIE) { kadry++; for (const r of reprR) { const nm = nDR(s, r as any, "repr:POL"); for (const kp of KOMPLETY_2026) sprawdz(`Polska ${kat} ${r.repr} ${kp.nazwa}`, nm, { baza: kp.baza, dodatek: kp.dodatek, wzor: kp.wzor }, kp.bramkarz, opaskaKapitana(r as any, {}), undefined, false); } }
   for (const [kraj, kat] of Object.entries(STROJE_RYWALI)) for (const [kt, lista] of Object.entries(kat as any)) { kadry++; for (const r of reprR) { const nm = nDR(s, r as any, `repr:${kraj}`); (lista as any[]).forEach((kp, i) => sprawdz(`${kraj} ${kt} ${r.repr}`, nm, { baza: kp.koszulka, dodatek: kp.kolor2 ?? kp.spodenki, wzor: kp.wzor }, i >= 3, { kolor: kp.kolor2 ?? "#ffffff", napis: "C" }, undefined, false)); } }
-  linia(`  sprawdzone: ${kluby} par klub×liga (${sciezki} ścieżek, ${wojew.size} województw, ${rezerwy} rezerw),  ${euro} europejskich, ${kadry} kadr (Polska ${KATEGORIE.length} kategorii + zagraniczne) — kombinacji strój × rozgrywki: ${komb}`);
+  linia(`  sprawdzone: ${kluby} par klub×liga (${sciezki} ścieżek, ${wojew.size} województw/regionów, ${rezerwy} rezerw),  ${euro} europejskich, ${kadry} kadr (Polska ${KATEGORIE.length} kategorii + zagraniczne) — kombinacji strój × rozgrywki: ${komb}`);
   for (const [t, n] of typyBl) linia(`  ✗ ${t}: ${n}`);
   for (const p of przyklady) linia(`    np. ${p}`);
   testy += komb; bledy += bl;

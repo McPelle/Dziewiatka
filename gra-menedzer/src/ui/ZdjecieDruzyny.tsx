@@ -45,7 +45,7 @@ function Postac({ seed, cechy, kraj, zdjecie, kit, numer, w, siedzi, dres, pilka
       {/* głowa 3D bez medalionu: pod koszulką, która zakrywa obciętą szyję; zdjęcie gracza — w medalionie na wierzchu */}
       {!zdjecie && glowaEl}
       <View style={{ position: "absolute", top, left: (w - szerStroju) / 2, width: szerStroju, height: siedzi ? wysStroju * 0.8 : wysStroju, overflow: "hidden" }}>
-        <StrojSvg kit={kitDres} szer={szerStroju} bramkarz={bramkarz || dres} skora={skora} numer={!dres && numer ? numer : undefined} />
+        <StrojSvg kit={kitDres} szer={szerStroju} bramkarz={bramkarz || dres} skora={skora} numer={!dres && numer ? numer : undefined} podglad360={dres ? undefined : { tryb: "stroj", tytul: numer ? `Komplet z numerem ${numer}` : "Komplet" }} />
       </View>
       {pilka && <View style={{ position: "absolute", top: top + wysStroju * 0.5, left: w * 0.22, width: w * 0.56, height: w * 0.56, borderRadius: w * 0.28, backgroundColor: "#f4f4f4", borderWidth: Math.max(1, w * 0.035), borderColor: "#1b1b1b" }}>
         <View style={{ position: "absolute", left: w * 0.19, top: w * 0.19, width: w * 0.14, height: w * 0.14, backgroundColor: "#1b1b1b", borderRadius: w * 0.03 }} />

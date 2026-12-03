@@ -14,6 +14,7 @@ const RZUT_K = RZUT.koszulka;
 import { haszDna, losDna, profilWygladu, type RolaOsoby } from "../../engine/dna";
 import { budowaDo3D, nalozSylwetke, postawaSylwetki, type Sylwetka } from "./sylwetka3d";
 import type { BudowaCiala } from "../../engine/budowa";
+import { starzenieCiala, wiekDomyslny, wiekZRejestru } from "../../engine/generatorStarzenia"; // generator starzenia: postawa i chód z wiekiem
 import { klipStudia } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
 
 let gltf: GLTF | null = null;
@@ -129,12 +130,21 @@ export interface StylOsoby {
   tempo: number; krok: number; wymach: number; bioda: number; skretBarkow: number; podskok: number; pochylBieg: number; // ruch
   przestep: number; rozgl: number; faza: number; gesty: number; maniera: 0 | 1 | 2 | 3; lewonozny: boolean; cieszynka: number;
   getry: number; telefon: boolean; kartkaWprzod: number; rytual: number; reakcja: number;
+  /** generator starzenia: domieszka cięższego chodu (klipy @zmeczony) u starszych osób 0..0.7 */ ciezkosc?: number;
 }
 /** Styl osoby z jej DNA (engine/dna.ts → profilWygladu): te same parametry postury, ruchu i zwyczajów w każdej scenie.
  *  Pola, których profil nie ma (proporcje tułowia/głowy, rozglądanie, telefon…), z dodatkowego strumienia tego samego DNA. */
-export function stylZDna(dna: number, rola: RolaOsoby = "zawodnik"): StylOsoby {
+export function stylZDna(dna: number, rola: RolaOsoby = "zawodnik", wiek?: number): StylOsoby {
   const p = profilWygladu(dna, rola), x = stylOsoby(dna), r = losDna((dna ^ 0x5bd1e995) >>> 0);
   const bud = Math.max(0.88, Math.min(1.14, p.postura.budowa));
+  const st = stylZDnaBez(p, x, r, bud);
+  if (wiek == null) return st;
+  // generator starzenia: kifoza, głowa do przodu, krótszy i wolniejszy krok, mniejszy wymach rąk (czynni sportowcy praktycznie bez zmian)
+  const a = starzenieCiala(dna, wiek, { rola, plec: p.plec });
+  return { ...st, garb: st.garb + a.garb, pochyl: st.pochyl + a.pochylenie, glowaX: st.glowaX + a.glowa, tempo: st.tempo * a.tempo, krok: 1 + (st.krok - 1) * a.krok - (1 - a.krok) * 0.5,
+    wymach: st.wymach * a.wymach, podskok: st.podskok * a.podskok, ciezkosc: a.ciezkosc };
+}
+function stylZDnaBez(p: ReturnType<typeof profilWygladu>, x: StylOsoby, r: () => number, bud: number): StylOsoby {
   return { ...x,
     wz: p.postura.wzrost, bud, nogi: p.postura.nogi, barki: p.postura.barki, tusza: Math.max(0.94, Math.min(1.2, 0.94 + (p.postura.budowa - 0.88) * 0.6)),
     pochyl: p.postura.pochylenie, garb: p.postura.garb, glowaX: p.postura.glowa, stopy: (p.postura.rozstaw - 1) * 0.35,
@@ -446,7 +456,7 @@ const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r *
 
 // korki w realnych kolorach kolekcji producentów: czarne, białe, neonowe, pomarańczowe, różowe, niebieskie, czerwone, złote, srebrne, turkusowe
 const KORKI = ["#111111", "#f4f4f4", "#d4ff1e", "#ff5a1f", "#ff3d8b", "#1e88e5", "#d81e2a", "#c9a227", "#b9bec4", "#14c8c0", "#111111", "#f4f4f4", "#6a2cd8", "#ffe600"];
-export interface OpcjeModelu { /** budowa ciała (engine/budowa.ts: budowaOsoby) — brak = z DNA i roli */ budowa?: BudowaCiala; /** skoczność 1–100 (wyskok do główki) */ skocz?: number; /** sponsor na piersi koszulki (tkaniny PBR) */ sponsor?: string; /** projekt kompletu z ekranu Stroje (tekstura drużyny) */ projekt?: ProjektTekstura; /** sponsorzy na miejscach stroju (sponsorzyStroju) — hak dla naszywki/decalu rękawa */ sponsorzy?: SponsorzyStroju; /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string }
+export interface OpcjeModelu { /** wiek osoby (generator starzenia: postawa, chód); brak — z twarzy, rejestru wieku albo typowy dla roli */ wiek?: number; /** budowa ciała (engine/budowa.ts: budowaOsoby) — brak = z DNA i roli */ budowa?: BudowaCiala; /** skoczność 1–100 (wyskok do główki) */ skocz?: number; /** sponsor na piersi koszulki (tkaniny PBR) */ sponsor?: string; /** projekt kompletu z ekranu Stroje (tekstura drużyny) */ projekt?: ProjektTekstura; /** sponsorzy na miejscach stroju (sponsorzyStroju) — hak dla naszywki/decalu rękawa */ sponsorzy?: SponsorzyStroju; /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string }
 
 /** Tworzy postać z modelu (zwraca null, gdy model nie jest jeszcze wczytany). */
 export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null {
@@ -456,7 +466,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const korzen = SkeletonUtils.clone(zrodlo.scene); g.add(korzen);
   if (o.dna == null && o.osoba === "trener-moj" && dnaTreneraGracza != null) o = { ...o, dna: dnaTreneraGracza }; // sceny bez stanu gry (konferencja, rozmowa)
   if (!o.budowa && o.osoba === "trener-moj" && budowaTreneraGracza) o = { ...o, budowa: budowaTreneraGracza };
-  const h0 = o.dna != null ? o.dna >>> 0 : haszDna(o.osoba ?? `seed:${o.seed}`), styl = stylZDna(h0, o.rola);
+  const h0 = o.dna != null ? o.dna >>> 0 : haszDna(o.osoba ?? `seed:${o.seed}`), styl = stylZDna(h0, o.rola, o.wiek ?? (o as { twarzOs?: { wiek?: number } }).twarzOs?.wiek ?? wiekZRejestru(h0) ?? (o.rola ? wiekDomyslny(h0, o.rola) : undefined));
   const lekka = !!o.lekka;
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const dod = o.dodatek ?? o.spodenki;
@@ -658,7 +668,7 @@ function lokomocjaGen(r: Rig, v: number, dt: number) {
   if (r.auto) { r.auto.t += dt; const t = r.auto.t; wAuto = Math.min(1, t / 0.1) * (1 - rampa(t, r.auto.dl - 0.25, r.auto.dl)); A[r.auto.n]?.setEffectiveWeight(wAuto); if (t >= r.auto.dl) { A[r.auto.n]?.stop(); r.auto = undefined; } }
   // wagi bazowe: 0,15–0,8 m/s stoi→chód, 1,9–2,7 chód→trucht, 4,2–6 trucht→sprint
   const wSt = 1 - rampa(v, 0.15, 0.8), wCh = rampa(v, 0.15, 0.8) * (1 - rampa(v, 1.9, 2.7)), wTr = rampa(v, 1.9, 2.7) * (1 - rampa(v, 4.2, 6)), wSp = rampa(v, 4.2, 6);
-  const z = Math.min(1, Math.max(0, r.zmeczenie ?? 0)), bk = Math.abs(r.wBok ?? 0), lk = Math.abs(r.wLuk ?? 0), gk = r.wGk ?? 0;
+  const z = Math.min(1, Math.max(0, r.zmeczenie ?? 0, r.styl?.ciezkosc ?? 0)), bk = Math.abs(r.wBok ?? 0), lk = Math.abs(r.wLuk ?? 0), gk = r.wGk ?? 0;
   const ruch = 1 - wSt, reszta = (1 - bk) * (1 - wAuto);
   const ws: Record<string, number> = {
     stoi: wSt * (1 - gk) * (1 - wAuto), bramkarzGotowy: wSt * gk * (1 - wAuto),

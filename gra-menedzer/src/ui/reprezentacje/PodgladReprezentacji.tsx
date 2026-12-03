@@ -132,9 +132,9 @@ function Stroje({ r, kat, kapitan, bramkarz, naszywki }: { r: ReprezentacjaPelna
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 6 }]}>
         {pole.map((c, i) => (
           <View key={i} style={{ alignItems: "center", width: 104 }}>
-            <StrojSvg kit={c} szer={92} naszywki={naszywki} />
+            <StrojSvg kit={c} szer={92} naszywki={naszywki} podglad360={{ komplety: [...pole.map((x) => ({ etykieta: x.nazwa, kit: x, numer: kapitan?.nr ?? 10, nazwisko: kapitan?.nazwisko })), ...br.map((x) => ({ etykieta: x.nazwa, kit: x, bramkarz: true, numer: bramkarz?.nr ?? 1, nazwisko: bramkarz?.nazwisko }))], start: i, tytul: `${r.kraj} — stroje` }} />
             <Text style={[st.maly, { fontWeight: "700", textAlign: "center" }]}>{c.nazwa}</Text>
-            <StrojSvg kit={c} szer={60} tyl tylkoKoszulka numer={kapitan?.nr ?? 10} nazwisko={kapitan?.nazwisko} />
+            <StrojSvg kit={c} szer={60} tyl tylkoKoszulka numer={kapitan?.nr ?? 10} nazwisko={kapitan?.nazwisko} podglad360={{ naszywki, tytul: `${r.kraj} — ${c.nazwa}` }} />
           </View>
         ))}
       </View>
@@ -142,7 +142,7 @@ function Stroje({ r, kat, kapitan, bramkarz, naszywki }: { r: ReprezentacjaPelna
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6 }]}>
         {br.map((c, i) => (
           <View key={i} style={{ alignItems: "center", width: 104 }}>
-            <StrojSvg kit={c} szer={80} bramkarz numer={bramkarz?.nr ?? 1} naszywki={naszywki} />
+            <StrojSvg kit={c} szer={80} bramkarz numer={bramkarz?.nr ?? 1} naszywki={naszywki} podglad360={{ nazwisko: bramkarz?.nazwisko, tytul: `${r.kraj} — ${c.nazwa}` }} />
             <Text style={st.maly}>{c.nazwa}</Text>
           </View>
         ))}
@@ -229,7 +229,7 @@ function NajblizszyMecz({ s, r, m, kat, pol }: { s: StanGry; r: ReprezentacjaZ; 
         <View style={[st.wiersz, { justifyContent: "center", gap: 10, marginTop: 6 }]}>
           {[[m.dom, stroje.dom, stroje.brDom], [m.gosc, stroje.gosc, stroje.brGosc]].map(([n, k, b]) => (
             <View key={n as string} style={{ alignItems: "center" }}>
-              <View style={[st.wiersz, { gap: 4 }]}><StrojSvg kit={k as KompletGry} szer={56} /><StrojSvg kit={b as KompletGry} szer={44} bramkarz /></View>
+              <View style={[st.wiersz, { gap: 4 }]}><StrojSvg kit={k as KompletGry} szer={56} podglad360={{ tytul: `${n as string} — ${(k as KompletGry).nazwa}` }} /><StrojSvg kit={b as KompletGry} szer={44} bramkarz podglad360={{ tytul: `${n as string} — bramkarz` }} /></View>
               <Text style={st.maly}>{n as string}: {(k as KompletGry).nazwa}</Text>
             </View>
           ))}

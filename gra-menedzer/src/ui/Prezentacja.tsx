@@ -54,7 +54,7 @@ export function Prezentacja({ s, id, onClose }: { s: StanGry; id: string; onClos
         <View style={[st.wiersz, { gap: 10, marginVertical: 8, alignItems: "center" }]}>
           <Herb klub={k} rozmiar={36} />
           <View style={{ flex: 1 }}><Text style={st.tytul}>{z.imie} {z.nazwisko}</Text><Text style={st.maly}>{z.poz} · {z.wiek} lat · {z.kraj ?? "Polska"} · OVR {Math.floor(z.umiej)} · nr {z.numer || "?"}</Text></View>
-          <StrojSvg kit={z.poz === "BR" ? kity(k).bramkarz[0] : kit} szer={52} tylkoKoszulka tyl bramkarz={z.poz === "BR"} numer={z.numer || "?"} nazwisko={z.nazwisko} sponsorzy={sponsorzyStroju(s, k)} herb={uriHerbu(k)} />
+          <StrojSvg kit={z.poz === "BR" ? kity(k).bramkarz[0] : kit} szer={52} tylkoKoszulka tyl bramkarz={z.poz === "BR"} numer={z.numer || "?"} nazwisko={z.nazwisko} sponsorzy={sponsorzyStroju(s, k)} herb={uriHerbu(k)} podglad360={{ zawodnik: z, poziom: k.poziom, tryb: "postac", tytul: `${z.imie} ${z.nazwisko} — ${k.nazwa}` }} />
         </View>
         {Platform.OS === "web" && grafika3D() ? <Prezentacja3D s={s} klub={k} z={z} mowi={akt && nr < linie.length ? (akt.kto === "tlumacz" ? "zawodnik" : akt.kto) : null} akcja={akt?.akcja} />
           : <TwarzZawodnika s={s} z={z} rozmiar={70} />}

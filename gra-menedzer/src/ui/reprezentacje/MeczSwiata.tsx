@@ -85,7 +85,7 @@ export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS;
         <View style={[st.wiersz, { justifyContent: "center", gap: 12, marginTop: 6 }]}>
           {([[m.a, stroje.dom], [m.b, stroje.gosc]] as const).map(([k, kit]) => (
             <View key={k} style={{ alignItems: "center" }}>
-              <StrojSvg kit={kit} szer={56} naszywki={naszywki} />
+              <StrojSvg kit={kit} szer={56} naszywki={naszywki} podglad360 />
               <Text style={st.maly}>{nazwaKraju(k)}: {kit.nazwa}</Text>
             </View>
           ))}

@@ -75,7 +75,7 @@ export function KoszulkaPodglad({ p, nazwisko, numer, szer = 120 }: { p: Projekt
   const W = szer + 16;
   return (
     <View style={{ width: W, height: W * 0.8, alignItems: "center" }}>
-      <StrojSvg kit={p} szer={W} tylkoKoszulka tyl numer={numer} nazwisko={nazwisko} />
+      <StrojSvg kit={p} szer={W} tylkoKoszulka tyl numer={numer} nazwisko={nazwisko} podglad360={{ tytul: "Koszulka kibica — podgląd 360°", tryb: "stroj" }} />
     </View>
   );
 }

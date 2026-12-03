@@ -143,9 +143,9 @@ function Stroje({ k, komplety }: { k: KlubEuroPelny; komplety: KompletGry[] }) {
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 6 }]}>
         {komplety.map((c, i) => (
           <View key={i} style={{ alignItems: "center", width: 104 }}>
-            <StrojSvg kit={c} szer={92} sponsorzy={sponsorzy} />
+            <StrojSvg kit={c} szer={92} sponsorzy={sponsorzy} podglad360={{ komplety: [...komplety.map((x) => ({ etykieta: x.nazwa, kit: x, numer: kapitan?.numer ?? 10, nazwisko: kapitan?.nazwisko })), ...br.map((x) => ({ etykieta: x.nazwa, kit: x, bramkarz: true, numer: bramkarz?.numer ?? 1, nazwisko: bramkarz?.nazwisko }))], start: i, tytul: `${k.nazwa} — stroje` }} />
             <Text style={[st.maly, { fontWeight: "700" }]}>{c.nazwa}</Text>
-            <StrojSvg kit={c} szer={60} tyl tylkoKoszulka numer={kapitan?.numer ?? 10} nazwisko={kapitan?.nazwisko} />
+            <StrojSvg kit={c} szer={60} tyl tylkoKoszulka numer={kapitan?.numer ?? 10} nazwisko={kapitan?.nazwisko} sponsorzy={sponsorzy} podglad360={{ tytul: `${k.nazwa} — ${c.nazwa}` }} />
           </View>
         ))}
       </View>
@@ -153,7 +153,7 @@ function Stroje({ k, komplety }: { k: KlubEuroPelny; komplety: KompletGry[] }) {
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6 }]}>
         {br.map((c, i) => (
           <View key={i} style={{ alignItems: "center", width: 104 }}>
-            <StrojSvg kit={c} szer={80} bramkarz sponsorzy={sponsorzy} numer={bramkarz?.numer} />
+            <StrojSvg kit={c} szer={80} bramkarz sponsorzy={sponsorzy} numer={bramkarz?.numer} podglad360={{ nazwisko: bramkarz?.nazwisko, tytul: `${k.nazwa} — ${c.nazwa}` }} />
             <Text style={st.maly}>{c.nazwa}</Text>
           </View>
         ))}
