@@ -93,7 +93,21 @@ export function tabelaGrupy(st: StanReprezentacji, roz: RozgrywkiR, g: GrupaR): 
     if (m.dom === x && m.gosc === y) { gx += m.gd!; gy += m.gg!; px += m.gd! > m.gg! ? 3 : m.gd === m.gg ? 1 : 0; py += m.gg! > m.gd! ? 3 : m.gd === m.gg ? 1 : 0; }
     else if (m.dom === y && m.gosc === x) { gx += m.gg!; gy += m.gd!; px += m.gg! > m.gd! ? 3 : m.gd === m.gg ? 1 : 0; py += m.gd! > m.gg! ? 3 : m.gd === m.gg ? 1 : 0; } }
     return [px - py, gx - gy, gx - gy === 0 ? 0 : gx - gy] as const; };
-  return Object.values(w).sort((a, b) => b.pkt - a.pkt || h2h(b.d, a.d)[0] || h2h(b.d, a.d)[1] || (b.bz - b.bs) - (a.bz - a.bs) || b.bz - a.bz || b.w - a.w || a.d.localeCompare(b.d));
+  // UEFA: przy równej liczbie punktów — „mała tabela” meczów między zainteresowanymi (punkty, bilans, bramki), potem bilans ogólny…
+  const wiersze = Object.values(w);
+  const mala = new Map<string, [number, number, number]>();
+  for (const pkt of new Set(wiersze.map((x) => x.pkt))) {
+    const grupa = wiersze.filter((x) => x.pkt === pkt).map((x) => x.d); if (grupa.length < 2) continue;
+    for (const d of grupa) mala.set(d, [0, 0, 0]);
+    for (const m of mecze) if (grupa.includes(m.dom) && grupa.includes(m.gosc)) {
+      const a = mala.get(m.dom)!, b = mala.get(m.gosc)!;
+      a[1] += m.gd! - m.gg!; b[1] += m.gg! - m.gd!; a[2] += m.gd!; b[2] += m.gg!;
+      if (m.gd! > m.gg!) a[0] += 3; else if (m.gd! < m.gg!) b[0] += 3; else { a[0]++; b[0]++; }
+    }
+  }
+  const mm = (d: string) => mala.get(d) ?? [0, 0, 0];
+  void h2h;
+  return wiersze.sort((a, b) => b.pkt - a.pkt || mm(b.d)[0] - mm(a.d)[0] || mm(b.d)[1] - mm(a.d)[1] || mm(b.d)[2] - mm(a.d)[2] || (b.bz - b.bs) - (a.bz - a.bs) || b.bz - a.bz || b.w - a.w || a.d.localeCompare(b.d));
 }
 
 /** Miejsce drużyny w grupie (1 = pierwsze). */

@@ -11,13 +11,17 @@ import { los, poisson, szansa, wybierz, zl } from "./losuj";
 import { silaKlubu } from "./swiat";
 import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
 import { obsadaMiedzynarodowa } from "../data/sedziowie";
+import { obsadaUefa, opisObsadyUefa } from "./generatorSedziow/uefa";
 import type { Europa, EuroRywal, MeczLigowy, StanGry } from "./types";
 
 type TypEtapu = "kwal" | "liga" | "ko" | "final";
 interface Etap { nazwa: string; typ: TypEtapu }
 
 /** Pełna realna obsada międzynarodowa (komplet UEFA: główny + 2 asyst. + 4. + VAR + AVAR) do opisu meczu. */
-function sedziaIntl(r: Europa["rozgrywki"]): string {
+function sedziaIntl(r: Europa["rozgrywki"], etap?: string, rywal?: EuroKlub, klucz?: string): string {
+  // studio sędziów: realni sędziowie z list UEFA 2026/27, neutralni wobec obu krajów, zespół z jednej federacji (generatorSedziow/uefa.ts)
+  const u = etap && rywal ? obsadaUefa({ rozgrywki: r, etap, krajDom: "Polska", krajGosc: rywal.kraj, klucz: klucz ?? `${etap}:${rywal.nazwa}` }) : undefined;
+  if (u) return opisObsadyUefa(u);
   const o = obsadaMiedzynarodowa({ nasz: "Polska", ranga: r });
   return `${o.glowny} · asyst.: ${o.asystenci.join(", ")}${o.techniczny ? ` · 4.: ${o.techniczny}` : ""}${o.varSedzia ? ` · VAR: ${o.varSedzia}` : ""}${o.avarSedzia ? ` · AVAR: ${o.avarSedzia}` : ""}`;
 }
@@ -83,7 +87,7 @@ function symulujFazeLigowa(s: StanGry, e: Europa) {
     const uSiebie = i % 2 === 0;
     const [moje, ich] = graj(bazaSila, silaRywala(k), uSiebie ? 2 : 0);
     if (moje > ich) { pkt += 3; z++; } else if (moje === ich) { pkt += 1; r++; } else p++;
-    mecze.push({ przeciwnik: k.nazwa, wynik: `${moje}:${ich}`, uSiebie, dane: daneRywala(k), sedzia: sedziaIntl(e.rozgrywki) });
+    mecze.push({ przeciwnik: k.nazwa, wynik: `${moje}:${ich}`, uSiebie, dane: daneRywala(k), sedzia: sedziaIntl(e.rozgrywki, "Faza ligowa", k, `${s.sezon}:${e.rozgrywki}:liga:${i}:${k.nazwa}`) });
   }
   // Realne progi (przybliżenie tabeli 36 drużyn): top 8 bezpośrednio, 9–24 play-off, 25–36 odpadają.
   const max = n * 3;
@@ -240,7 +244,7 @@ export function rundaEuropy(s: StanGry): { rozegrano: boolean; wynik?: string } 
   const nagroda = nagrodaEtapu(e.rozgrywki, etap);
   s.kluby[s.mojKlub].kasa += nagroda;
   s.kluby[s.mojKlub].renoma = Math.min(1, s.kluby[s.mojKlub].renoma + 0.01);
-  e.sciezka.push({ nazwa: etap.nazwa, przeciwnik: klubR.nazwa, wynik: mecz.wynik, awans: mecz.awans, uSiebie: !finalowy, dane, sedzia: sedziaIntl(e.rozgrywki) });
+  e.sciezka.push({ nazwa: etap.nazwa, przeciwnik: klubR.nazwa, wynik: mecz.wynik, awans: mecz.awans, uSiebie: !finalowy, dane, sedzia: sedziaIntl(e.rozgrywki, etap.nazwa, klubR, `${s.sezon}:${e.rozgrywki}:${etap.nazwa}:${klubR.nazwa}`) });
 
   if (finalowy && mecz.awans) {
     e.faza = "zdobyty";

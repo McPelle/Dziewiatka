@@ -83,6 +83,8 @@ import type { GraczXI, Historia, Klub, Konferencja, Wynik, Liga, Nastawienie, Sp
 import { zpnSciezki, zpnGracza } from "./zpn";
 import { koniecSezonuRynku, prowizjaAgentaDla, transferRynkuAI, wiescRynku, wypozyczenieRynkuAI } from "./generatorRynku";
 import { karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, wplywyKolejkiGracza, wplywyStaleGracza } from "./generatorFinansow";
+import { mnoznikOferty } from "./generatorReklamStroju/wycena";
+import { komunikatNaszywek } from "./generatorBrandinguLig/komunikat";
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
 function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, kolejkaNr: number) {
@@ -2159,6 +2161,7 @@ export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   try { nowySezonWlasciwy(s); } finally { for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  try { komunikatNaszywek(s); } catch { /* generatorBrandinguLig: „Nowe naszywki ligowe na koszulkach” po awansie/spadku/zmianie sponsora ligi */ }
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie
  *  zagrał w mniej niż 10% oficjalnych meczów klubu, może w ciągu 15 dni po ostatnim meczu sezonu rozwiązać umowę
@@ -3305,7 +3308,7 @@ export function ofertySponsorow(s: StanGry, typ: SponsorTyp): Sponsor[] {
   const k = s.kluby[s.mojKlub];
   return [0, 1, 2].map((i) => ({
     nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto),
-    ...(() => { const w = zaokrUmowy(wartoscSponsora(s, typ) * (0.8 + i * 0.25)); return { wartosc: w, premia: premiaSponsora(s, w) }; })(),
+    ...(() => { const w = zaokrUmowy(wartoscSponsora(s, typ) * (0.8 + i * 0.25) * mnoznikOferty(s, typ).mnoznik); /* miejsce ekspozycji wg regulaminu rozgrywek (generatorReklamStroju) */ return { wartosc: w, premia: premiaSponsora(s, w) }; })(),
     typ,
     sezonDo: s.sezon + [1, 2, 3][i],
   }));

@@ -1,0 +1,415 @@
+1		Bayern München	Ger	26.00	27.00	28.00	27.25	39.25	18.580
+2		Real Madrid	Esp	30.00	29.00	34.00	24.50	27.00	19.409
+3		Paris Saint-Germain	Fra	19.00	19.00	23.00	33.50	37.50	16.699
+4		Liverpool	Eng	33.00	19.00	20.00	29.50	28.50	23.903
+5		Internazionale	Ita	18.00	29.00	20.00	40.25	19.75	19.989
+6		Manchester City	Eng	27.00	33.00	28.00	14.75	22.75	23.903
+7		Arsenal	Eng		17.00	22.00	36.00	44.00	23.903
+8		FC Barcelona	Esp	15.00	9.00	23.00	36.25	30.00	19.409
+9		Bayer Leverkusen	Ger	14.00	19.00	29.00	23.25	19.75	18.580
+10		Atlético Madrid	Esp	19.00	8.00	24.00	26.50	27.25	19.409
+11		Borussia Dortmund	Ger	10.00	18.00	29.00	27.75	16.00	18.580
+12		Chelsea	Eng	25.00	21.00		30.00	23.25	23.903
+13		AS Roma	Ita	23.00	22.00	21.00	14.50	17.25	19.989
+14		Benfica	Por	20.00	25.00	14.00	18.75	12.25	14.633
+15		Sporting CP Lisbon	Por	16.00	14.00	12.00	14.50	27.50	14.633
+		Atalanta	Ita	16.00		28.00	21.00	19.00	19.989
+17		Aston Villa	Eng			17.00	30.25	35.75	23.903
+		Eintracht Frankfurt	Ger	28.00	16.00	7.00	23.00	9.00	18.580
+19		Tottenham Hotspur	Eng	5.00	18.00		32.25	26.75	23.903
+20		FC Porto	Por	10.00	18.00	19.00	9.75	24.00	14.633
+21		Manchester United	Eng	18.00	19.00	7.00	32.50		23.903
+22		Fiorentina	Ita		20.00	22.00	20.00	14.25	19.989
+23		Club Brugge	Bel	7.00	17.00	21.00	15.75	14.50	12.450
+24		Real Betis	Esp	11.00	16.00	6.00	19.25	22.25	19.409
+25		Juventus	Ita	20.00	17.00		16.25	19.00	19.989
+26		PSV Eindhoven	Ned	10.00	11.00	17.00	21.25	12.00	13.585
+27		Feyenoord	Ned	24.00	17.00	8.00	18.00	4.00	13.585
+28		West Ham United	Eng	21.00	29.00	19.00			23.903
+29		Lille OSC	Fra	17.00		17.00	24.00	10.75	16.699
+30		AC Milan	Ita	7.00	24.00	16.00	19.00		19.989
+31		Olympique Lyon	Fra	21.00			22.75	22.00	16.699
+32		Bodø/Glimt	Nor	15.00	3.00	8.00	21.00	17.00	8.247
+33		Sporting Braga	Por	16.00	7.00	7.00	7.00	26.75	14.633
+34		Napoli	Ita	9.00	25.00	17.00		12.00	19.989
+35		AZ Alkmaar	Ned	13.00	19.00	4.00	12.50	14.38	13.585
+36		Olympiakos Piraeus	Gre	8.00	3.00	17.00	18.50	15.75	9.682
+37		RB Leipzig	Ger	17.00	18.00	18.00	8.00		18.580
+38		Glasgow Rangers	Sco	19.00	4.00	14.00	19.25	3.00	6.410
+39		Villarreal	Esp	24.00	12.00	16.00		7.00	19.409
+		Lazio	Ita	9.00	6.00	18.00	26.00		19.989
+41		Ajax	Ned	22.00	8.00	5.00	13.25	10.00	13.585
+42		Fenerbahçe	Tur	5.00	17.00	14.00	11.25	10.50	10.375
+43		Real Sociedad	Esp	9.00	16.00	18.00	14.00		19.409
+44		SC Freiburg	Ger		15.00	13.00		28.50	18.580
+45		Shakhtar Donetsk	Ukr	6.00	11.00	10.00	11.00	18.25	5.182
+46		AS Monaco	Fra	15.00	9.00		17.00	15.00	16.699
+47		FC København	Den	13.00	7.00	15.00	7.38	12.00	8.421
+48		Olympique Marseille	Fra	16.00	8.00	18.00		12.00	16.699
+49		Galatasaray	Tur	15.00		8.00	12.75	17.75	10.375
+50		Ferencváros	Hun	3.00	12.00	9.00	10.00	17.25	5.437
+51		Viktoria Plzen	Cze	2.50	4.00	17.00	13.25	13.75	9.705
+52		FC Midtjylland	Den	7.00	8.00	2.50	9.25	21.50	8.421
+		PAOK Thessaloniki	Gre	13.00	1.50	15.00	7.75	11.00	9.682
+54		Union Saint-Gilloise	Bel		19.00	8.00	9.00	12.00	12.450
+55		Red Star Belgrade	Srb	15.00	4.00	5.00	10.00	12.50	5.150
+		Dinamo Zagreb	Cro	9.00	7.00	9.00	14.00	7.50	5.631
+57		FC Salzburg	Aut	17.00	9.00	7.00	8.00	4.00	6.770
+58		Celtic	Sco	6.00	6.00	7.00	16.00	9.00	6.410
+		Slavia Praha	Cze	10.00	6.00	15.00	4.00	9.00	9.705
+60		Qarabag FK	Azb	9.00	6.00	11.00	3.00	13.75	4.587
+61		AA Gent	Bel	11.00	11.00	10.00	7.00		12.450
+		Sevilla	Esp	12.00	21.00	6.00			19.409
+63		Athletic Bilbao	Esp				26.75	12.00	19.409
+64		Sparta Praha	Cze	5.00	1.50	10.00	9.00	12.75	9.705
+65		Slovan Bratislava	Svk	6.00	12.00	8.00	6.00	4.00	4.475
+66		Stade Rennais	Fra	14.00	11.00	10.00			16.699
+67		FC Basel	Sui	12.00	17.00	1.50		4.00	6.940
+68		Legia Warsaw	Pol	4.00		9.00	15.50	4.00	9.350
+		Maccabi Tel-Aviv	Isr	9.00	2.50	14.00	4.00	3.00	5.500
+70		Djurgårdens IF	Swe		13.00	1.50	17.50		5.925
+71		Bologna	Ita				11.00	19.75	19.989
+		Anderlecht	Bel	2.50	12.00		13.75	2.50	12.450
+73		Newcastle United	Eng			8.00		21.75	23.903
+		Rapid Wien	Aut	4.00	2.50	2.50	18.25	2.50	6.770
+75		Young Boys	Sui	8.00	2.50	7.00	6.00	6.00	6.940
+76		Panathinaikos	Gre		2.00	3.00	11.00	13.25	9.682
+77		Racing Genk	Bel	4.00		7.00		18.00	12.450
+78		Ludogorets Razgrad	Bul	3.00	5.00	9.00	4.00	7.75	4.212
+79		Sturm Graz	Aut	3.00	6.00	4.00	10.00	5.00	6.770
+80		VfB Stuttgart	Ger				13.00	14.50	18.580
+81		Lech Poznan	Pol		14.00	2.00		11.25	9.350
+82		FCSB	Rom	1.50	2.50	2.00	14.50	5.00	5.050
+83		Pafos FC	Cyp				11.12	13.00	7.138
+84		AEK Athens	Gre	1.50		3.00	2.00	17.50	9.682
+85		Nottingham Forest	Eng					23.00	23.000
+		Crystal Palace	Eng					21.88	21.880
+		Brighton & Hove Albion	Eng			16.00			16.000
+		Leicester City	Eng	13.00					13.000
+89		NK Celje	Slo			2.50	9.50	11.00	4.893
+		Union Berlin	Ger	5.00	12.00	6.00			18.580
+91		Raków Czestochowa	Pol	2.50	2.50	3.00		14.25	9.350
+92		Rayo Vallecano	Esp					22.00	19.409
+		Jagiellonia Bialystok	Pol				14.00	8.00	9.350
+		Partizan Belgrade	Srb	7.00	8.00	2.50	2.50	2.00	5.150
+95		Molde FK	Nor	2.00	5.00	7.00	7.75		8.247
+96		RC Strasbourg	Fra					21.50	16.699
+97		Omonia Nicosia	Cyp	4.00	3.00	2.00	5.38	6.88	7.138
+		FC Lugano	Sui		2.00	3.00	14.25	2.00	6.940
+99		LASK	Aut	15.00		3.00	3.00		6.770
+100		AEK Larnaca	Cyp		4.00	2.00	1.50	12.75	7.138
+101		OGC Nice	Fra		14.00		3.00	3.00	16.699
+		Sheriff Tiraspol	Mol	9.00	4.00	3.00	2.00	2.00	2.925
+103		Istanbul Basaksehir	Tur		12.00		5.00	2.50	10.375
+104		Celta de Vigo	Esp					16.25	16.250
+		Girona FC	Esp				8.00		8.000
+		Osasuna	Esp			2.50			2.500
+107		Shamrock Rovers	Irl	2.50	2.50	1.50	9.88	3.00	3.468
+108		Vitória Guimarães	Por		2.00	1.50	15.25		14.633
+109		NK Rijeka	Cro	2.50	1.50	2.50	2.50	9.62	5.631
+110		FSV Mainz 05	Ger					17.50	17.500
+		1.FC Heidenheim	Ger				8.12		8.120
+		1899 Hoffenheim	Ger				7.00		7.000
+		1.FC Köln	Ger		6.00				6.000
+		VfL Wolfsburg	Ger	8.00					8.000
+115		Olimpija Ljubljana	Slo	2.00	1.50	4.00	8.38	2.50	4.893
+116		Dynamo Kyiv	Ukr	5.00	3.00	2.50	3.00	4.00	5.182
+		CFR Cluj	Rom	3.00	8.00	1.50	2.50	2.50	5.050
+		Maccabi Haifa	Isr	3.00	6.00	5.00	1.50	2.00	5.500
+119		Stade Brestois	Fra				16.75		16.699
+120		RC Lens	Fra			10.00	2.50		12.500
+		Toulouse FC	Fra			10.00			10.000
+		FC Nantes	Fra		8.00				8.000
+123		Besiktas	Tur	4.00		3.00	6.00	2.50	10.375
+124		Malmö FF	Swe	5.00	3.00		4.00	3.00	5.925
+125		APOEL Nicosia	Cyp		2.50	2.50	9.75		7.138
+126		CD Santa Clara	Por	2.50				2.50	5.000
+		FC Arouca	Por			2.00			2.000
+		Gil Vicente	Por		2.50				2.500
+		Paços de Ferreira	Por	2.50					2.500
+130		KuPS Kuopio	Fin	2.50	2.00	1.50	1.50	6.50	2.800
+		HJK Helsinki	Fin	4.00	3.00	2.50	3.00	1.50	2.800
+		Hapoel Beer-Sheva	Isr	2.50	6.00	2.00	2.00	1.50	5.500
+133		FC Drita	Kos	1.50	1.50	1.50	2.50	6.62	2.797
+134		Go Ahead Eagles	Ned				1.50	5.00	6.500
+		FC Utrecht	Ned					3.00	3.000
+		FC Twente Enschede	Ned		2.50	2.50	8.50		13.500
+		Vitesse Arnhem	Ned	9.00					9.000
+138		Lincoln Red Imps	Gib	2.50	1.50	2.00	2.50	5.00	1.424
+139		Zrinjski Mostar	Bos		2.50	3.00	2.50	5.25	2.743
+140		Borac Banja Luka	Bos	1.50	1.00	1.50	8.12	1.00	2.743
+141		Cercle Brugge	Bel				12.75		12.450
+142		RFS Riga	Lat	2.00	2.50	1.50	4.00	2.50	2.575
+		Servette FC Genève	Sui	1.50		6.00	2.50	2.50	6.940
+		FK Astana	Kaz	2.00	1.50	3.00	4.00	2.00	2.750
+		Royal Antwerp	Bel	4.00	2.50	6.00			12.450
+		Sivasspor	Tur	2.50	10.00				10.375
+147		Charleroi	Bel					1.50	1.500
+148		SK Brann Bergen	Nor			2.50	2.50	7.25	8.247
+149		Breidablik	Isl	2.00	2.00	2.50	1.50	4.00	3.304
+		Zalgiris Vilnius	Lit	2.50	4.00	2.50	1.50	1.50	1.550
+		SC Dnipro-1	Ukr		8.00	2.50	1.50		5.182
+		Zorya Luhansk	Ukr	5.00	2.00	5.00			5.182
+		Spartak Moscow	Rus	12.00					4.526
+154		Vikingur Reykjavik	Isl		2.00	1.00	6.75	2.00	3.304
+155		Hearts FC	Sco		4.00	2.50	5.00		6.410
+156		Samsunspor	Tur					11.12	10.375
+157		Kairat Almaty	Kaz	2.50	1.50			7.00	2.750
+		IF Elfsborg	Swe	2.50	1.50		7.00		5.925
+		Trabzonspor	Tur	2.50	6.00		2.50		10.375
+160		Shkendija Tetovo	Mac	1.50	2.00	1.00	1.00	5.38	1.551
+161		FC Noah	Arm	1.00			3.00	6.75	3.012
+162		Universitatea Craiova	Rom	1.50	2.50		1.50	5.00	5.050
+		Riga FC	Lat	2.50	2.00	2.00	1.50	2.50	2.575
+		KI Klaksvik	Far	1.00	2.00	3.00	2.50	2.00	1.950
+		Spartak Trnava	Svk	2.00	2.00	2.50	2.00	2.00	4.475
+166		Adana Demirspor	Tur			2.50			2.500
+		Konyaspor	Tur		2.00				2.000
+168		Lausanne Sports	Sui					10.00	6.940
+		BK Häcken	Swe	1.50		3.00	2.50	3.00	5.925
+		Aberdeen	Sco	2.50		5.00		2.50	6.410
+		FC Ballkani	Kos		3.00	3.00	2.00	2.00	2.797
+		Hajduk Split	Cro	1.50	2.50	2.00	2.00	2.00	5.631
+		Pyunik Yerevan	Arm		4.00	2.00	2.50	1.50	3.012
+		NK Maribor	Slo	1.50	2.50	2.00	2.50	1.50	4.893
+		Flora Tallinn	Est	4.00	1.00	2.00	2.00	1.00	1.641
+176		Sigma Olomouc	Cze					6.62	6.620
+		Baník Ostrava	Cze				2.00	2.50	4.500
+		Mladá Boleslav	Cze				4.00		4.000
+		Bohemians Praha	Cze			1.50			1.500
+		1.FC Slovácko	Cze	1.50	4.00				5.500
+		FK Jablonec	Cze	5.00					5.000
+182		Aris Thessaloniki	Gre	1.50	2.00	2.00		1.50	7.000
+183		Brøndby IF	Den	3.00	2.00		2.00	2.50	8.421
+		Linfield Belfast	Nir	2.00	2.50	1.50	1.00	2.50	1.450
+		Austria Wien	Aut	1.50	2.50	2.00	1.50	2.00	6.770
+186		Wisla Kraków	Pol				2.50		2.500
+		Slask Wroclaw	Pol	2.00			2.00		4.000
+		Pogon Szczecin	Pol	1.50	1.50	2.00			5.000
+		Lechia Gdansk	Pol		1.50				1.500
+190		Larne FC	Nir	2.00	1.00	1.50	2.50	2.00	1.450
+		Petrocub Hîncesti	Mol	1.50	2.00	1.50	2.50	1.50	2.925
+		The New Saints	Wal	2.00	1.50	1.50	2.50	1.50	1.124
+193		Hamrun Spartans	Mlt		2.50	2.00	1.50	2.50	1.800
+		FC Vaduz	Lie	1.50	2.50	1.00	1.50	2.00	1.700
+195		Silkeborg IF	Den		4.00		2.00	2.00	8.000
+		FC Nordsjælland	Den			7.00			7.000
+		AGF Aarhus	Den	1.50		1.50			3.000
+		Viborg FF	Den		2.50				2.500
+		Randers FC	Den	7.00					7.000
+200		Rosenborg BK	Nor	2.50		2.00		2.50	7.000
+		Fredrikstad FK	Nor					2.50	2.500
+		Viking Stavanger	Nor		2.50			2.00	4.500
+		Tromsø IL	Nor				2.00		2.000
+		Lillestrøm SK	Nor		2.00				2.000
+		Vålerengens IF	Nor	1.50					1.500
+206		TSC Backa Topola	Srb			3.00	5.12		5.150
+207		F91 Dudelange	Lux	1.50	2.50	1.50	1.50	1.00	1.325
+		Tobol Kustanai	Kaz	2.00	2.00	2.50	1.50		2.750
+		Zenit St. Petersburg	Rus	8.00					4.526
+210		St. Patrick's Athletic	Irl		2.00	1.00	2.50	2.00	3.468
+		Milsami Orhei	Mol	1.50	1.50	1.00	1.50	2.00	2.925
+		Levadia Tallinn	Est	1.50	1.50	1.00	1.50	2.00	1.641
+		Paide Linnameeskond	Est	1.00	2.00	1.00	2.00	1.50	1.641
+		Inter Club d'Escaldes	And	1.50	1.50	1.50	1.50	1.50	1.366
+		Buducnost Podgorica	Mon	1.50	1.50	1.50	1.50	1.50	1.316
+		Partizani Tirana	Alb	1.50	1.00	2.50	1.50	1.00	1.625
+		NK Osijek	Cro	2.00	1.50	2.00	2.00		5.631
+218		Aris Limassol	Cyp		1.50	3.00		2.00	6.500
+		Apollon Limassol	Cyp	1.50	5.00				6.500
+		Anorthosis Famagusta	Cyp	5.00					5.000
+		AEL Limassol	Cyp	2.00					2.000
+222		Levski Sofia	Bul		2.00	2.50		2.50	4.212
+		Hibernian	Sco	2.00		2.50		2.50	6.410
+		Ararat-Armenia	Arm		1.50	1.50	2.00	2.00	3.012
+		Puskás Akadémia	Hun	1.50	1.50		2.50	1.50	5.437
+		HB Torshavn	Far	2.00	1.00	1.00	1.50	1.50	1.950
+227		FC Sankt Gallen	Sui				4.00		4.000
+		FC Zürich	Sui		3.00		2.00		5.000
+		FC Luzern	Sui	2.00		2.00			4.000
+230		Wolfsberger AC	Aut		2.50			2.50	5.000
+231		Differdange 03	Lux		1.00	1.50	1.50	2.50	1.325
+		Dinamo Minsk	Bls		1.50	1.00	2.50	1.50	1.325
+		Vllaznia Shkodër	Alb	1.50	1.50	1.00	1.00	1.50	1.625
+		FK Panevezys	Lit	1.50	1.00	1.50	2.50		1.550
+		Cukaricki Belgrade	Srb	2.00	2.00	2.50			5.150
+		Neftchi Baku	Azb	2.50	2.00	2.00			4.587
+		CSKA Sofia	Bul	2.50	2.50	1.50			4.212
+238		Dundee United	Sco		2.00			2.00	4.000
+		Kilmarnock	Sco				2.50		2.500
+		St. Mirren	Sco				2.00		2.000
+		Motherwell	Sco		1.50				1.500
+		St. Johnstone	Sco	2.50					2.500
+243		Neman Grodno	Bls			2.00	1.50	2.50	1.325
+		Sabah FK	Azb			2.00	2.00	2.00	4.587
+		Víkingur	Far		1.50	1.00	1.50	2.00	1.950
+		Kauno Zalgiris	Lit	1.50	1.00	1.50		2.00	1.550
+		Hammarby IF	Swe	2.50		1.50		2.00	5.925
+		Sutjeska Niksic	Mon	1.50	1.50	1.50		1.50	1.316
+		La Fiorita	Sma	1.00	1.50	1.00	1.50	1.00	0.566
+		DAC Dunajska Streda	Svk	1.50	2.00	1.00	1.50		4.475
+		Dinamo Batumi	Geo	2.00	1.50	1.00	1.50		1.200
+		Sepsi OSK	Rom	1.50	2.00	2.50			5.050
+253		AIK Stockholm	Swe		2.50			2.00	4.500
+		Kalmar FF	Swe			1.50			1.500
+255		NK Varazdin	Cro					1.50	1.500
+256		Beitar Jerusalem	Isr			1.50		2.00	3.500
+		Zira FK	Azb		1.50		2.50	1.50	4.587
+		Decic Tuzi	Mon	1.00	1.00		2.00	1.50	1.316
+		Torpedo Zhodino	Bls	1.50		1.50	1.00	1.50	1.325
+		Dila Gori	Geo	1.00	1.00	2.00		1.50	1.200
+		MSK Zilina	Svk	2.50		1.50		1.50	4.475
+		Hibernians FC	Mlt	2.00	2.00			1.50	1.800
+		Vojvodina Novi Sad	Srb	2.00		1.50	2.00		5.150
+		FC Fehérvár	Hun	1.00	2.50		2.00		5.437
+		Maccabi Petah-Tikva	Isr				2.00		2.000
+		BATE Borisov	Bls	1.50	1.50	2.50			1.325
+		Gzira United	Mlt	1.50	2.00	2.00			1.800
+		FK Shkupi	Mac	1.50	2.50	1.50			1.551
+		Maccabi Netanya	Isr		1.50				1.500
+		MS Ashdod	Isr	1.50					1.500
+271		ETO Györ	Hun					2.50	2.500
+		Paksi FC	Hun				2.50	2.00	4.500
+		DVSC Debrecen	Hun			2.00			2.000
+		Kecskeméti TE	Hun			1.50			1.500
+		Zalaegerszegi TE	Hun			1.50			1.500
+		Kisvárda FC	Hun		2.00				2.000
+		Újpest TE	Hun	2.00					2.000
+278		Polissya Zhytomyr	Ukr				1.50	2.50	4.000
+		FC Oleksandriya	Ukr					1.50	1.500
+		Kryvbas Kryviy Rih	Ukr				2.50		2.500
+		Vorskla Poltava	Ukr	1.50	1.50	1.50			4.500
+		Kolos Kovalivka	Ukr	2.00					2.000
+283		Radnicki 1923	Srb				1.50	1.50	3.000
+		Novi Pazar	Srb					1.50	1.500
+		Radnicki Nis	Srb		1.50				1.500
+286		Universitatea Cluj	Rom					1.50	1.500
+		Corvinul Hunedoara	Rom				2.00		2.000
+		Farul Constanta	Rom			2.50			2.500
+289		Iberia 1999	Geo		1.50		2.00	1.50	1.200
+		FK Sarajevo	Bos	1.00		1.00	1.50	1.50	2.743
+		Atlètic Club d'Escaldes	And		1.00	1.50	1.00	1.50	1.366
+		St Joseph's FC	Gib	1.00	1.50		1.00	1.50	1.424
+		FC Santa Coloma	And	1.50		2.00		1.50	1.366
+		Urartu FC	Arm	1.00		1.50	1.50	1.00	3.012
+		FC Struga	Mac	1.00		2.50	1.50		1.551
+		B36 Torshavn	Far		2.00	2.00	1.00		1.950
+		Dinamo Tbilisi	Geo	1.50	1.00	1.50	1.00		1.200
+		Alashkert FC	Arm	2.50	1.00	1.50			3.012
+299		NK Koper	Slo		1.50			1.50	3.000
+		NK Bravo	Slo				1.50		1.500
+		NK Domzale	Slo	2.00		1.00			3.000
+		Mura Murska Sobota	Slo	2.50	1.50				4.000
+303		Araz Nakhchivan	Azb					2.00	2.000
+		Sumgayit FK	Azb	1.50			1.50		3.000
+		Gabala FK	Azb		1.50	1.50			3.000
+		Kesla FK	Azb	1.50					1.500
+307		Lokomotiv Moscow	Rus	3.00					3.000
+		FC Sochi	Rus	2.00					2.000
+		Rubin Kazan	Rus	2.00					2.000
+310		Egnatia Rrogozhinë	Alb			1.00	1.50	2.00	1.625
+		Zimbru Chisinau	Mol			1.50	1.50	1.50	2.925
+		Torpedo Kutaisi	Geo			1.50	1.50	1.50	1.200
+		Valur Reykjavik	Isl	1.50			1.50	1.50	3.304
+		FK Aktobe	Kaz			2.00	1.00	1.50	2.750
+		Ordabasy Shymkent	Kaz			1.50	2.00	1.00	2.750
+		FK Auda	Lat			1.50	2.00	1.00	2.575
+		FCB Magpies	Gib		1.00	1.00	1.50	1.00	1.424
+		Tre Penne	Sma	1.00	1.00	1.50	1.00		0.566
+		Velez Mostar	Bos	2.00	1.50		1.00		2.743
+		Valmieras FK	Lat	1.00	1.50	2.00			2.575
+321		FC Kosice	Svk					1.50	1.500
+		MFK Ruzomberok	Svk		1.50		2.50		4.000
+323		Arda Kardzhali	Bul	1.50				2.50	4.000
+		Cherno More Varna	Bul				1.50	1.50	3.000
+		CSKA 1948 Sofia	Bul			1.50	2.00		3.500
+		Botev Plovdiv	Bul		1.50		2.00		3.500
+		Lokomotiv Plovdiv	Bul	2.00					2.000
+328		Shelbourne	Irl				1.50	2.50	3.468
+		AC Virtus	Sma				1.50	2.50	0.566
+		Floriana	Mlt		1.00		1.50	1.50	1.800
+		Derry City	Irl		1.00	2.00	1.00		3.468
+		KF Tirana	Alb		1.50	1.50	1.00		1.625
+		Crusaders Belfast	Nir		1.50	1.50	1.00		1.450
+		FK Liepaja	Lat	1.50	1.50		1.00		2.575
+335		Ilves Tampere	Fin				2.00	1.50	2.800
+		KA Akureyri	Isl			2.00		1.50	3.304
+		FC Prishtina	Kos	2.00				1.50	2.797
+		Cliftonville	Nir		1.00		1.50	1.00	1.450
+		Birkirkara	Mlt	1.50		1.00		1.00	1.800
+		Racing Union Luxembourg	Lux	1.00	1.50			1.00	1.325
+		UE Santa Coloma	And		1.00		2.50		1.366
+		KF Llapi	Kos	1.00	1.00		1.50		2.797
+		Connah's Quay	Wal	1.50		1.00	1.00		1.124
+		Dundalk	Irl	2.00		1.50			3.468
+		Shakhtior Saligorsk	Bls	1.50	2.00				1.325
+		KF Laçi	Alb	2.00	1.50				1.625
+		CS Fola Esch	Lux	2.50	1.00				1.325
+348		Sligo Rovers	Irl	1.00	2.00				3.000
+		Bohemians Dublin	Irl	2.00					2.000
+350		Stjarnan FC	Isl	1.00			1.50		2.500
+		KR Reykjavik	Isl		1.00				1.000
+		FH Hafnarfjardar	Isl	1.50					1.500
+353		Ararat Yerevan	Arm	1.50	1.00				2.500
+354		Progrès Niederkorn	Lux			1.50	1.50		1.325
+		Bala Town	Wal	1.00	1.00		1.00		1.124
+		Swift Hesperange	Lux	1.00		2.00			1.325
+		Europa FC	Gib	1.00	1.00	1.00			1.424
+		Suduva Marijampole	Lit	1.50	1.50				1.550
+359		Sfântul Gheorghe	Mol	1.00	1.00				2.000
+360		SJK Seinäjoki	Fin		1.50			1.00	2.500
+		VPS Vaasa	Fin				1.00		1.000
+		Honka Espoo	Fin	1.50		1.00			2.500
+		Haka Valkeakoski	Fin			1.00			1.000
+		Inter Turku	Fin	1.00	1.00				2.000
+365		KF Malisheva	Kos				1.00	1.00	2.000
+		KF Dukagjini	Kos			1.50			1.500
+		SC Gjilani	Kos		1.00	1.00			2.000
+368		FK Kyzylzhar	Kaz		2.00				2.000
+		Shakhtyor Karaganda	Kaz	2.50					2.500
+370		Zeljeznicar Sarajevo	Bos			1.50		1.00	2.500
+		Tuzla City	Bos		1.50				1.500
+		Siroki Brijeg	Bos	1.00					1.000
+373		BFC Daugavpils	Lat					1.00	1.000
+374		Dinamo Tirana	Alb					2.50	1.625
+		UNA Strassen	Lux				1.00	1.50	1.325
+		Haverfordwest County	Wal			1.50		1.00	1.124
+		Tre Fiori	Sma		1.50			1.00	0.566
+		Dynamo Brest	Bls	1.50				1.00	1.325
+		Makedonija GjP	Mac		1.50	1.00			1.551
+		Newtown	Wal	1.00	1.50				1.124
+381		FC Hegelmann	Lit			1.00		1.00	1.550
+		Penybont	Wal			1.00		1.00	1.124
+		NSI Runavik	Far	1.00				1.00	1.950
+		Sileks Kratovo	Mac	1.00				1.00	1.551
+		Mornar Bar	Mon				2.00		1.316
+		Glentoran	Nir	1.00		1.00			1.450
+		Teuta Durrës	Alb	2.00					1.625
+388		Sliema Wanderers	Mlt				1.50		1.500
+		Marsaxlokk	Mlt				1.00		1.000
+		Balzan FC	Mlt			1.50			1.500
+		Mosta FC	Mlt	1.00					1.000
+392		Kalju Nomme	Est					1.50	1.500
+		Kalev Tallinn	Est				1.00		1.000
+		Trans Narva	Est			1.00			1.000
+395		Vardar Skopje	Mac					1.50	1.500
+		Rabotnicki Skopje	Mac					1.00	1.000
+		Tikves Kavadarci	Mac				1.00		1.000
+		Akademija Pandev	Mac		1.00				1.000
+399		Banga Gargzdai	Lit					1.50	1.500
+		Transinvest Vilnius	Lit				1.50		1.500
+		FA Siauliai	Lit				1.00		1.000
+402		Dungannon Swifts	Nir					1.50	1.450
+		Spaeri Tbilisi	Geo					1.50	1.200
+		Caernarfon Town	Wal				1.50		1.124
+		FC Gomel	Bls		1.50				1.325
+		Folgore	Sma	1.50					0.566
+407		Coleraine	Nir	1.00					1.000
+408		Mons Calpe	Gib	1.00					1.000
+409		Sant Julià	And	1.00					1.000
+410		Isloch Minsk Raion	Bls				1.00		1.000
+411		Arsenal Tivat	Mon			1.00			1.000
+		Iskra Danilovgrad	Mon		1.00				1.000
+		FK Podgorica	Mon	1.00					1.000
+414		Gagra Tbilisi	Geo	1.00					1.000
+415		Cosmos	Sma			1.00			0.566

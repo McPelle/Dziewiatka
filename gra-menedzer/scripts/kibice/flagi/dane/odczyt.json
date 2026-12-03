@@ -1009,5 +1009,202 @@
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    }
   ]
+ },
+ "Dozamet Nowa Sól": {
+  "flagi": [
+   {
+    "t": "KS DOZAMET",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d4202a"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/dozamet-nowa-sol-promien-zary-15-09-2024/",
+    "data_zrodla": "15.09.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/09/Dozamet-Nowa-Sol-Promien-Zary-15.09.2024DSC_0125.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Siarka Tarnobrzeg": {
+  "flagi": [
+   {
+    "t": "SIARKA WISŁOKA HOOLIGANS",
+    "typ": "ekipa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/siarka-tarnobrzeg-sandecja-nowy-sacz-07-09-2024/",
+    "data_zrodla": "07.09.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/09/Siarka-Tarnobrzeg-Sandecja-Nowy-Sacz-07.09.2024Siarka-3.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "TARNOBRZESKA FERAJNA",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/siarka-tarnobrzeg-sandecja-nowy-sacz-07-09-2024/",
+    "data_zrodla": "07.09.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/09/Siarka-Tarnobrzeg-Sandecja-Nowy-Sacz-07.09.2024Siarka-2.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "SIARKOMANI",
+    "typ": "grupa",
+    "k": [
+     "#1a1a1a"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/siarka-tarnobrzeg-sandecja-nowy-sacz-07-09-2024/",
+    "data_zrodla": "07.09.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/09/Siarka-Tarnobrzeg-Sandecja-Nowy-Sacz-07.09.2024Siarka-2.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Olimpia Elbląg": {
+  "flagi": [
+   {
+    "t": "Forza Olimpia",
+    "typ": "haslo",
+    "k": [
+     "#f4d21c",
+     "#1f4fa3"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/olimpia-elblag-stomil-olsztyn-22-04-2024/",
+    "data_zrodla": "22.04.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/04/063.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "North Power Olimpia Elbląg",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/olimpia-elblag-stomil-olsztyn-22-04-2024/",
+    "data_zrodla": "22.04.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/04/063.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Pelikan Łowicz": {
+  "flagi": [
+   {
+    "t": "PELIKAN",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d4202a"
+    ],
+    "n": "#1f7a3a",
+    "u": "pasy_poziom",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/pelikan-lowicz-swit-nowy-dwor-mazowiecki-13-04-2024/",
+    "data_zrodla": "13.04.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/04/16.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "PELIKAN ŁOWICZ",
+    "typ": "klub",
+    "k": [
+     "#1f7a3a",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "ramka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/pelikan-lowicz-swit-nowy-dwor-mazowiecki-13-04-2024/",
+    "data_zrodla": "13.04.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/04/16.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "KSZO Ostrowiec Świętokrzyski": {
+  "flagi": [
+   {
+    "t": "Supporters",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#f07a1a"
+    ],
+    "n": "#111111",
+    "u": "ramka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/kszo-ostrowiec-swietokrzyski-star-starachowice-27-10-2024/",
+    "data_zrodla": "27.10.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/10/KSZO-Ostrowiec-Swietokrzyski-Star-Starachowice-27.10.2024DSC_0344.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "MŁODA WIARA",
+    "typ": "grupa",
+    "k": [
+     "#f07a1a"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/kszo-ostrowiec-swietokrzyski-star-starachowice-27-10-2024/",
+    "data_zrodla": "27.10.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/10/KSZO-Ostrowiec-Swietokrzyski-Star-Starachowice-27.10.2024DSC_0344.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "TERAZ MY TWORZYMY HISTORIĘ",
+    "typ": "haslo",
+    "k": [
+     "#1a1a1a"
+    ],
+    "n": "#f07a1a",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/kszo-ostrowiec-swietokrzyski-star-starachowice-27-10-2024/",
+    "data_zrodla": "27.10.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/10/KSZO-Ostrowiec-Swietokrzyski-Star-Starachowice-27.10.2024DSC_0386.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
  }
 }

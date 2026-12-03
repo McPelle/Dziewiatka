@@ -194,20 +194,23 @@ def punkt_miejscowosci(k, miasto, blisko):
             if gps: r.sort(key=lambda x: odl(gps[0], gps[1], float(x['lat']), float(x['lon'])))
             hp = (float(r[0]['lat']), float(r[0]['lon']))
     ref = hp or gps
-    def ocena(x):
+    def ocena(x):  # niżej = lepiej; miasto/miasteczko wygrywa z przysiółkiem o tej samej nazwie (współrzędne z gry bywają imiennika)
         dn = norm(x.get('display_name', '')); s = 0
+        t = x.get('type', '') if x.get('class') == 'place' else ('town' if x.get('place_rank', 30) <= 16 else 'village')
+        s -= {'city': 80, 'town': 50, 'village': 8, 'suburb': 4}.get(t, 0)
         if woj and norm(woj) in dn: s -= 20
         s -= 30 * sum(1 for p in podp if p in dn)
         if ref: s += odl(ref[0], ref[1], float(x['lat']), float(x['lon'])) / (300 if hp else 1000)
         return s
     kand = []
     if ref and not blisko: kand = [x for x in _miejsca(siec.nominatim(miasto, ref, okno=0.6)) if _nazwa(x) == norm(miasto)]
-    if not kand: kand = [x for x in _miejsca(siec.nominatim(f'{miasto}, województwo {woj}' if woj else miasto, None, okno=0, limit=12)) if _nazwa(x) == norm(miasto)]
+    kand += [x for x in _miejsca(siec.nominatim(f'{miasto}, województwo {woj}' if woj else miasto, None, okno=0, limit=12)) if _nazwa(x) == norm(miasto)]
     if not kand: return None
     x = min(kand, key=ocena)
     d = odl(ref[0], ref[1], float(x['lat']), float(x['lon'])) if ref else 0
     if hp and d > 15000: return None  # adres stadionu wskazuje inną okolicę niż jakakolwiek miejscowość o tej nazwie
-    if not hp and gps and not podp and d > 40000: return None  # inna miejscowość o tej nazwie
+    miasto_ = x.get('type') in ('city', 'town') or (x.get('class') == 'boundary' and x.get('place_rank', 30) <= 16)
+    if not hp and gps and not podp and d > (150000 if miasto_ else 40000): return None  # inna miejscowość o tej nazwie
     typ = x.get('type', '') if x.get('class') == 'place' else 'village'  # granica sołectwa/gminy z Nominatim — traktujemy jak wieś
     if x.get('class') == 'boundary' and x.get('place_rank', 0) <= 16: typ = 'town'
     return float(x['lat']), float(x['lon']), typ
@@ -358,7 +361,7 @@ def lokalizuj(k, ile_w_miescie):
             return wynik(nasze[0], 'boisko_miejscowosci' if len(nasze) == 1 else 'boisko_miejscowosci_wybor', 'dobra', miasto)
     # 4. bez narysowanego boiska: dokładny adres albo pewna miejscowość z jednym klubem → wolne miejsce (obiekt z profilu)
     if pa and pa[2] >= 28: return {'lat': pa[0], 'lon': pa[1], 'zapytanie': czysc_adres(k['adres']), 'typ': 'adres_bez_boiska', 'pewnosc': 'dobra', 'wolne': True}
-    if jedyny and pm and pm[2] in ('village', 'hamlet', 'town', 'suburb', 'isolated_dwelling', 'neighbourhood', 'quarter', 'administrative') and not duze_miasto:
+    if jedyny and pm and (pm[2] in ('village', 'hamlet', 'isolated_dwelling', 'administrative') or pm[2] in ('town', 'suburb') and pa) and not duze_miasto:
         if pa and odl(srodek[0], srodek[1], pa[0], pa[1]) < 1500: return {'lat': pa[0], 'lon': pa[1], 'zapytanie': czysc_adres(k['adres']), 'typ': 'ulica_bez_boiska', 'pewnosc': 'dobra', 'wolne': True}
         return {'lat': srodek[0], 'lon': srodek[1], 'zapytanie': miasto, 'typ': 'miejscowosc_bez_boiska', 'pewnosc': 'miejscowosc', 'wolne': True}
     return None

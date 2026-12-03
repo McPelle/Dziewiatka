@@ -144,6 +144,8 @@ def wiki_relacje(zd, rozwiaz):
         if not przed and not po:
             continue  # słowo kluczowe daleko za linkiem — inny człon zdania
         typ = przed[-1] if przed else po[0][1]
+        if typ == "derby" and re.search(r"fuzj|połącz", zd, re.I):
+            continue  # „ostatnie derby … przed fuzją z [[X]]” — link do klubu z fuzji, nie rywala
         y = rozwiaz(tyt)
         if not y:
             continue

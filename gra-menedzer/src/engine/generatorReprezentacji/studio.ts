@@ -30,6 +30,8 @@ export const sluchaczeReprezentacji: ((tekst: string, s: StanGry) => void)[] = [
 
 const isoZNr = (n: number) => { const d = new Date(n * 86400000); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`; };
 const rokSezonu = (t: string) => { const r = Number(t.slice(0, 4)), m = Number(t.slice(5, 7)); return m >= 7 ? r : r - 1; };
+/** „z Walią”, „z Bośnią i Hercegowiną, ze Szwecją i z Rumunią” — bez powtórzeń. */
+const listaRywali = (r: string[]) => { const u = [...new Set(r)].map((x) => zKrajem(x)); return u.length <= 1 ? u.join("") : `${u.slice(0, -1).join(", ")} i ${u[u.length - 1]}`; };
 const selekcjoner = (st: StanReprezentacji, kat: Kat) => st.selekcjonerzy?.[kat] ?? SZTABY[kat].selekcjoner;
 
 export function wiadR(s: StanGry, st: StanReprezentacji, tekst: string, wymus = false): boolean {
@@ -171,9 +173,9 @@ function powolaj(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, cichy: boo
   const nazw = (id: string) => { const z = s.zawodnicy[id]; if (z) return `${z.imie} ${z.nazwisko}`; const p = st.poza[id]; return p ? `${p.imie} ${p.nazwisko}` : id; };
   if (zg.kat === "A") {
     const nowi = powolani.filter((p) => !p.rez && !((s.zawodnicy[p.id]?.kadraStat?.mecze ?? 0) > 0 || (st.poza[p.id]?.czapki.A?.[0] ?? 0) > 0)).map((p) => nazw(p.id));
-    wiadR(s, st, `📋 ${selekcjoner(st, "A")} ogłosił powołania na ${rywale.length ? `mecze ${rywale.map((x) => zKrajem(x)).join(" i ")}` : "zgrupowanie"} (${dataKrotko(zg.od)}–${dataKrotko(zg.do)}): ${powolani.filter((p) => !p.rez).length} zawodników${nowi.length ? `, nowi w kadrze: ${nowi.slice(0, 3).join(", ")}` : ""}.${moi.length ? ` Z Twojego klubu: ${moi.map((p) => nazw(p.id)).join(", ")}!` : ""}`, true);
+    wiadR(s, st, `📋 ${selekcjoner(st, "A")} ogłosił powołania na ${rywale.length ? `mecze ${listaRywali(rywale)}` : "zgrupowanie"} (${dataKrotko(zg.od)}–${dataKrotko(zg.do)}): ${powolani.filter((p) => !p.rez).length} zawodników${nowi.length ? `, nowi w kadrze: ${nowi.slice(0, 3).join(", ")}` : ""}.${moi.length ? ` Z Twojego klubu: ${moi.map((p) => nazw(p.id)).join(", ")}!` : ""}`, true);
   } else if (moi.length) {
-    wiadR(s, st, `🇵🇱 ${def.nazwa}: ${selekcjoner(st, zg.kat)} powołał ${moi.map((p) => nazw(p.id)).join(", ")} na ${rywale.length ? `mecze ${rywale.map((x) => zKrajem(x)).join(", ")}` : "zgrupowanie"} (${dataKrotko(zg.od)}–${dataKrotko(zg.do)}).${zg.obowiazkowe ? "" : " Termin poza oknem FIFA — PZPN wymaga zwolnienia zawodnika przez polski klub."}`, true);
+    wiadR(s, st, `🇵🇱 ${def.nazwa} — powołania (selekcjoner ${selekcjoner(st, zg.kat)}) na ${rywale.length ? `mecze ${listaRywali(rywale)}` : "zgrupowanie"} (${dataKrotko(zg.od)}–${dataKrotko(zg.do)}). Z Twojego klubu: ${moi.map((p) => nazw(p.id)).join(", ")}.${zg.obowiazkowe ? "" : " Termin poza oknem FIFA — PZPN wymaga zwolnienia zawodnika przez polski klub."}`, true);
   }
   if (moi.length && (zg.kat === "A" || zg.kat === "U21")) { const k = `${zg.kat}|${zg.od.slice(0, 7)}`; const pam = ((st as StanReprezentacji & { zarzadOkna?: string[] }).zarzadOkna ??= []); if (!pam.includes(k)) { pam.push(k); if (pam.length > 30) pam.shift(); s.zarzad = Math.min(100, s.zarzad + 1); } }
 }
@@ -181,7 +183,7 @@ function powolaj(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, cichy: boo
 // ——— mecz ———
 function zagraj(s: StanGry, st: StanReprezentacji, m: MeczR, cichy: boolean) {
   const roz = st.rozgrywki[m.roz];
-  const real = wynikRealny(m); if (real) { m.gd = real[0]; m.gg = real[1]; m.realny = true; delete (m as MeczR & { _real?: unknown })._real; }
+  const real = wynikRealny(m); if (real) { m.gd = real[0]; m.gg = real[1]; m.realny = !m.orient; delete (m as MeczR & { _real?: unknown })._real; }
   if (!roz) { if (m.gd == null) rozegrajMeczInny(s, m); return; }
   if (m.dom !== "Polska" && m.gosc !== "Polska") { rozegrajMeczInny(s, m); return; }
   let zg = st.zgrupowania.find((z) => z.mecze.includes(m.id));
@@ -204,7 +206,7 @@ function zagraj(s: StanGry, st: StanReprezentacji, m: MeczR, cichy: boolean) {
   const moi = w.moi.map((id) => s.zawodnicy[id]?.nazwisko).filter(Boolean);
   if (m.kat === "A") wiadR(s, st, `🇵🇱 ${roz.skrot === "towarzyski" ? "Mecz towarzyski" : roz.skrot}: ${wynik}${strz}.${moi.length ? ` Twoi: ${moi.join(", ")}.` : ""}`, true);
   else if (moi.length || m.pucharowy) wiadR(s, st, `🇵🇱 ${KADRY[m.kat].nazwa} (${m.faza}): ${wynik}${strz}.${moi.length ? ` Grali Twoi: ${moi.join(", ")}.` : ""}`, moi.length > 0);
-  for (const id of debiutMoi) { const z = s.zawodnicy[id]; z.morale = Math.min(100, z.morale + 5); wiadR(s, st, `🎉 Debiut! ${z.imie} ${z.nazwisko} zagrał po raz pierwszy w ${KADRY[m.kat].nazwa === "Polska" ? "pierwszej reprezentacji Polski" : `kadrze ${KADRY[m.kat].nazwa}`} (${wynik}).`, true); }
+  for (const id of debiutMoi) { const z = s.zawodnicy[id]; z.morale = Math.min(100, z.morale + 5); wiadR(s, st, `🎉 Debiut! ${z.imie} ${z.nazwisko} zagrał po raz pierwszy w ${m.kat === "A" ? "pierwszej reprezentacji Polski" : `reprezentacji Polski ${KADRY[m.kat].nazwa.replace("Polska ", "")}`} (${wynik}).`, true); }
 }
 
 /** Ranking FIFA (SUM): P = P0 + I·(W − We), We = 1/(10^(−dr/600)+1). Waga I: towarzyski w oknie 10, LN grupy 15, LN baraże 25,
@@ -232,7 +234,7 @@ export function miejsceRankingu(pkt: number): number {
 const DZIENNE_SWIADCZENIE_ZL = 20000; // program świadczeń dla klubów (MŚ 2026: min. 5000 USD/dzień ≈ 20 tys. zł) — także EURO (UEFA, w grze ta sama stawka)
 function zakonczZgrupowanie(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, cichy: boolean) {
   zg.zakonczone = true;
-  if (zg.kat === "A") st.ranking.hist = [...st.ranking.hist, { data: zg.do, pkt: st.ranking.pkt, miejsce: st.ranking.miejsce }].slice(-40);
+  if (zg.kat === "A" && zg.do > RANKING_START.data) st.ranking.hist = [...st.ranking.hist, { data: zg.do, pkt: st.ranking.pkt, miejsce: st.ranking.miejsce }].sort((a, b) => a.data.localeCompare(b.data)).slice(-40);
   if (cichy) return;
   const roz = zg.mecze.map((id) => st.mecze[id]).filter(Boolean).map((m) => st.rozgrywki[m.roz]).find(Boolean);
   // świadczenia dla klubów za udział zawodników w turnieju finałowym (MŚ/EURO kadry A)
@@ -266,7 +268,7 @@ function poRozstrzygnieciu(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR, w
   if (roz.stan === "koniec") st.archiwum.push({ sezon: roz.sezon, kat: roz.kat, tekst: `${roz.nazwa}: ${roz.wynik ?? w}` });
   const decyzja = roz.stan === "koniec" ? decyzjePZPN(s, st, roz) : null;
   if (cichy) return;
-  if (roz.rodzaj !== "TOW" || roz.kat === "A") wiadR(s, st, `🏁 ${KADRY[roz.kat].nazwa} — ${roz.nazwa}: ${w}`, roz.kat === "A" || /awans|MISTRZ|bez awansu/.test(w));
+  if (roz.rodzaj !== "TOW") wiadR(s, st, `🏁 ${KADRY[roz.kat].nazwa} — ${roz.nazwa}: ${w}`, roz.kat === "A" || /awans|MISTRZ|bez awansu/.test(w));
   if (decyzja) wiadR(s, st, decyzja, true);
 }
 export { isoZNr, rokSezonu, selekcjoner };

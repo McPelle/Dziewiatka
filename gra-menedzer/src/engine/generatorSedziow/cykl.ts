@@ -5,6 +5,9 @@
 // obserwatorów z rundy/sezonu, testy kondycyjne i egzamin z Przepisów Gry; najlepsi awansują o klasę, najsłabsi spadają;
 // najlepsi sędziowie III ligi trafiają na listę kandydatów szczebla centralnego. Liczby awansów/spadków — model gry.
 import { Los } from "../generatorSwiata/los";
+import { dateKolejki, kalendarzSzczebla } from "../kalendarz";
+import { wiadomosciDelegacji } from "./uefa";
+import { przerwaPoOcenie } from "./kary";
 import type { StanGry, Wynik } from "../types";
 import { aktywni, daneZpnKadry, docelowo, perOkreg, kadraSedziow, kolegium, sedziaPoNazwie, uzupelnijKadre, wiekSedziego } from "./kadra";
 import { ocenaObserwatora, sredniaSezonu } from "./oceny";
@@ -15,6 +18,11 @@ const wiad = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.se
 
 /** Po meczu Twojej drużyny (pzpnCykl.pzpnPoKolejce): zapis do historii obsad (rotacja, bilans z sędzią) i ocena do rankingu. */
 export function sedziowiePoKolejce(s: StanGry, w: Wynik | undefined, kolejka: number) {
+  const liga = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 0) - 1];
+  if (liga?.terminarz.length) { // polscy sędziowie UEFA w pucharach (wiadomości w dniach meczowych LM/LE/LK)
+    const n = liga.terminarz.length;
+    wiadomosciDelegacji(s, kadraSedziow(s), dateKolejki(s.sezon, n, Math.min(kolejka, n - 1), kalendarzSzczebla(liga.nazwa, liga.poziom)), kolejka);
+  }
   if (!w?.sedzia?.glowny || w.walkower) return;
   const k = kadraSedziow(s);
   if (k.moje.some((m) => m.sezon === s.sezon && m.kolejka === kolejka)) return;
@@ -25,7 +33,7 @@ export function sedziowiePoKolejce(s: StanGry, w: Wynik | undefined, kolejka: nu
     wynik: my > oni ? "W" : my < oni ? "P" : "R", zolte: z.filter((e) => e.typ === "zolta").length, czerwone: z.filter((e) => e.typ === "czerwona").length, karne: z.filter((e) => e.typ === "karny").length });
   k.moje = k.moje.slice(-80);
   const o = sedziaPoNazwie(s, w.sedzia.glowny);
-  if (o && !oc.real) { o.oc = [(o.oc?.[0] ?? 0) + oc.ocena, (o.oc?.[1] ?? 0) + 1]; }
+  if (o && !oc.real) { o.oc = [(o.oc?.[0] ?? 0) + oc.ocena, (o.oc?.[1] ?? 0) + 1]; przerwaPoOcenie(s, o, oc.ocena, kolejka); }
 }
 
 /** Bilans Twojej drużyny z danym sędzią (zapowiedź meczu, relacja). */

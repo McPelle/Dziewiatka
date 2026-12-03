@@ -26907,7 +26907,7 @@
  "stan": {
   "centralne (Ekstraklasa–III liga)": {
    "kluby": 126,
-   "zRelacjami": 109,
+   "zRelacjami": 110,
    "zDerby": 65,
    "szczeble": {
     "Ekstraklasa": [
@@ -26924,7 +26924,7 @@
     ],
     "III liga": [
      72,
-     57
+     58
     ]
    }
   },
@@ -26958,7 +26958,7 @@
   "pomorskie": {
    "kluby": 272,
    "zRelacjami": 75,
-   "zDerby": 27,
+   "zDerby": 28,
    "szczeble": {
     "IV liga": [
      18,
@@ -27069,7 +27069,7 @@
   "lubuskie": {
    "kluby": 226,
    "zRelacjami": 44,
-   "zDerby": 3,
+   "zDerby": 4,
    "szczeble": {
     "IV liga": [
      17,
@@ -27168,16 +27168,16 @@
   },
   "łódzkie": {
    "kluby": 315,
-   "zRelacjami": 13,
+   "zRelacjami": 15,
    "zDerby": 0,
    "szczeble": {
     "IV liga": [
      18,
-     5
+     6
     ],
     "poz.6 (V/okręg.)": [
      63,
-     4
+     5
     ],
     "poz.7 (okręg./A)": [
      111,
@@ -27214,12 +27214,12 @@
   },
   "mazowieckie": {
    "kluby": 450,
-   "zRelacjami": 48,
-   "zDerby": 0,
+   "zRelacjami": 58,
+   "zDerby": 1,
    "szczeble": {
     "IV liga": [
      18,
-     6
+     9
     ],
     "poz.6 (V/okręg.)": [
      32,
@@ -27227,53 +27227,53 @@
     ],
     "poz.7 (okręg./A)": [
      94,
-     15
+     18
     ],
     "poz.8 (A/B)": [
      124,
-     10
+     13
     ],
     "poz.9 (B/C)": [
      182,
-     7
+     8
     ]
    }
   },
   "podkarpackie": {
    "kluby": 535,
-   "zRelacjami": 13,
+   "zRelacjami": 31,
    "zDerby": 4,
    "szczeble": {
     "IV liga": [
      18,
-     4
+     9
     ],
     "poz.6 (V/okręg.)": [
      80,
-     6
+     12
     ],
     "poz.7 (okręg./A)": [
      182,
-     2
+     8
     ],
     "poz.8 (A/B)": [
      255,
-     1
+     2
     ]
    }
   },
   "świętokrzyskie": {
    "kluby": 106,
-   "zRelacjami": 8,
+   "zRelacjami": 10,
    "zDerby": 0,
    "szczeble": {
     "IV liga": [
      18,
-     2
+     3
     ],
     "poz.6 (V/okręg.)": [
      16,
-     2
+     3
     ],
     "poz.7 (okręg./A)": [
      37,
@@ -27287,20 +27287,20 @@
   },
   "wielkopolskie": {
    "kluby": 463,
-   "zRelacjami": 24,
+   "zRelacjami": 28,
    "zDerby": 0,
    "szczeble": {
     "IV liga": [
      18,
-     6
+     7
     ],
     "poz.6 (V/okręg.)": [
      48,
-     4
+     6
     ],
     "poz.7 (okręg./A)": [
      95,
-     6
+     7
     ],
     "poz.8 (A/B)": [
      126,
@@ -45934,7 +45934,7 @@
     "b": "Tęcza Krosno Odrzańskie"
    },
    {
-    "a": "Celuloza Kostrzyn",
+    "a": "Celuloza Kostrzyn nad Odrą",
     "b": "Polonia Słubice"
    },
    {
@@ -45947,7 +45947,7 @@
    },
    {
     "a": "Polonia Słubice",
-    "b": "Celuloza Kostrzyn"
+    "b": "Celuloza Kostrzyn nad Odrą"
    },
    {
     "a": "Ilanka Rzepin",
@@ -46120,6 +46120,22 @@
    {
     "a": "Polonia Przemyśl",
     "b": "Czuwaj Przemyśl"
+   },
+   {
+    "a": "Broń Radom",
+    "b": "Radomiak Radom"
+   },
+   {
+    "a": "Centrum Pelplin",
+    "b": "Wierzyca Pelplin"
+   },
+   {
+    "a": "Garbarnia Kraków",
+    "b": "Wisła Kraków"
+   },
+   {
+    "a": "Motor Lublin",
+    "b": "Stal Stalowa Wola"
    }
   ],
   "afiliacje": {
@@ -46134,8 +46150,7 @@
    "Sandecja Nowy Sącz": "Cracovia",
    "Tarnovia Tarnów": "Cracovia",
    "Unia Tarnów": "Wisła Kraków",
-   "Gwardia Koszalin": "Arka Gdynia",
-   "Polonia Przemyśl": "Wisła Kraków"
+   "Gwardia Koszalin": "Arka Gdynia"
   }
  }
 }

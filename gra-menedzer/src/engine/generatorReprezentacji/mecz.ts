@@ -5,19 +5,19 @@ import { nadajUraz } from "../urazy";
 import type { StanGry, Zawodnik } from "../types";
 import { KADRY } from "./dane";
 import { mlodziezowaSila } from "./kraje";
-import type { Poz } from "./pula";
+import { umiejPoza, type Poz } from "./pula";
 import { losStaly, nrIso, symulujWynik, zIso } from "./rozgrywki";
 import type { Kat, KadrowiczPoza, MeczR, RozgrywkiR, StanReprezentacji, ZgrupowanieR } from "./typy";
 
 export interface OsobaK { id: string; imie: string; nazwisko: string; poz: Poz; umiej: number; forma: number; z?: Zawodnik; p?: KadrowiczPoza }
 export function osobaK(s: StanGry, st: StanReprezentacji, id: string): OsobaK | null {
   const z = s.zawodnicy[id]; if (z) return { id, imie: z.imie, nazwisko: z.nazwisko, poz: z.poz as Poz, umiej: z.umiej, forma: z.forma ?? 0, z };
-  const p = st.poza[id]; if (p) return { id, imie: p.imie, nazwisko: p.nazwisko, poz: p.poz, umiej: p.umiej, forma: 0, p };
+  const p = st.poza[id]; if (p) return { id, imie: p.imie, nazwisko: p.nazwisko, poz: p.poz, umiej: umiejPoza(p, st.sezon), forma: 0, p };
   return null;
 }
 
 /** Średni OVR jedenastki, przy którym kadra gra „na swoim poziomie” (siła z rankingu). Skalibrowane testerem na świecie gry. */
-export const REF_XI: Record<Kat, number> = { A: 80.5, U21: 76, U20: 71.5, U19: 69, U18: 66, U17: 63, U16: 60.5, U15: 58 };
+export const REF_XI: Record<Kat, number> = { A: 83.5, U21: 80.5, U20: 73.5, U19: 69.5, U18: 64.5, U17: 64, U16: 60.5, U15: 57 };
 export function silaPolski(kat: Kat, xiOvr: number): number {
   return mlodziezowaSila("Polska", kat) + Math.max(-7, Math.min(7, (xiOvr - REF_XI[kat]) * 0.55));
 }
@@ -79,7 +79,7 @@ export function rozegrajMeczPolski(s: StanGry, st: StanReprezentacji, roz: Rozgr
       const st0 = r.wazone(grali, (o) => ({ NAP: 5, POM: 2.2, OBR: 0.6, BR: 0.005 })[o.poz] * Math.max(4, o.umiej - 45) * (xi.includes(o) ? 1 : 0.45)) ?? grali[0];
       if (st0) strzelcy.push(st0.id);
     }
-    const nazw = strzelcy.map((id) => (id === "sam." ? "sam." : osobaK(s, st, id)?.nazwisko ?? "?"));
+    const nazw = strzelcy.map((id) => (id === "sam." ? "gol samobójczy" : osobaK(s, st, id)?.nazwisko ?? "?"));
     if (plDom) m.sd = nazw; else m.sg = nazw;
   } else {
     // realny mecz: strzelców z rzeczywistości przypisujemy zawodnikom po nazwisku (jeśli byli w składzie gry)

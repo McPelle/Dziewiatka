@@ -67,8 +67,12 @@ export function pucharyKrajuDzien(s: StanGry, dzis: Date) {
   const mojKod = zpnSciezki(s.sciezka).kod;
   const brakMojego = !!s.puchar?.zdobywcaRegion && !zap[r]?.zpn?.[mojKod];
   const brakSts = !!s.puchar?.zdobywcaGlowny && !zap[r]?.sts && s.puchar.fazaGry === "glowny";
+  // ostatni tydzień ligi gracza: finały PP ZPN (koniec maja – czerwiec) wypadają już po sezonie gry — rozstrzygamy je teraz,
+  // żeby zdobywcy trafili do zapisu przed zmianą sezonu (skład I rundy STS PP kolejnego sezonu)
+  const liga = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
+  const koncowka = !!liga && s.kolejka >= liga.terminarz.length - 1 && Object.keys(zap[r]?.zpn ?? {}).length < KODY_ZPN.length;
   k.pucharyKursor.do = d;
-  if (!zdarzenie && !brakMojego && !brakSts) return;
+  if (!zdarzenie && !brakMojego && !brakSts && !koncowka) return;
   let sp; try { sp = sezonPucharow(s); } catch { return; }
   const zapis = (zap[r] ??= { zpn: {} });
   const nowe: string[] = [];
@@ -78,9 +82,9 @@ export function pucharyKrajuDzien(s: StanGry, dzis: Date) {
     const ost = w.rundy[w.rundy.length - 1]; if (!w.zwyciezca || !ost) continue;
     const juz = !!zapis.zpn[w.kod];
     const dataF = ost.data || iso(finalZpn(w.kod, s.sezon));
-    if (dataF > d && !(w.kod === mojKod && s.puchar?.zdobywcaRegion)) continue;
+    if (dataF > d && !(w.kod === mojKod && s.puchar?.zdobywcaRegion) && !(koncowka && (w.kod !== mojKod || s.puchar?.fazaGry !== "regionalny"))) continue;
     if (!juz) { zapis.zpn[w.kod] = { zw: w.zwyciezca.nazwa, ...(w.finalista ? { fin: w.finalista.nazwa } : {}) };
-      if (w.kod !== mojKod && dataF > od) finaly.push(`${ZPN[w.kod as KodZpn].woj}: ${w.zwyciezca.nazwa}${ost.mecze[0] && !ost.mecze[0].zKariery ? ` (${tekstWyniku(ost.mecze[0], ost.mecze[0].zwyciezca === ost.mecze[0].dom.klucz ? "dom" : "gosc")})` : ""}`); }
+      if (w.kod !== mojKod && (dataF > od || koncowka)) finaly.push(`${ZPN[w.kod as KodZpn].woj}: ${w.zwyciezca.nazwa}${ost.mecze[0] && !ost.mecze[0].zKariery ? ` (${tekstWyniku(ost.mecze[0], ost.mecze[0].zwyciezca === ost.mecze[0].dom.klucz ? "dom" : "gosc")})` : ""}`); }
   }
   if (finaly.length) nowe.push(`🏆 Finały Pucharu Polski na szczeblu ZPN — zdobywcy (zagrają w I rundzie STS PP ${r + 1}/${String((r + 2) % 100).padStart(2, "0")}, premia PZPN 50 tys. zł): ${finaly.join(" · ")}.`);
   // STS PP: rundy rozstrzygnięte w (od, dziś]
@@ -100,4 +104,5 @@ export function pucharyKrajuDzien(s: StanGry, dzis: Date) {
     }
   }
   for (const t of nowe.slice(0, 4)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t });
+  if (nowe.length) s.wiadomosci = s.wiadomosci.slice(0, 60);
 }

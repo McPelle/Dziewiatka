@@ -155,7 +155,7 @@ export function planPogodySwiatla(w: WejsciePlanu): PlanPogodySwiatla {
   if (pora === "noc" && !w.noc && wysSt > -10) pora = "zmierzch";
 
   // ——— ekspozycja (ACES): pochmurno jaśniej, słońce w zenicie ciemniej, zmierzch podniesiony, śnieg odbija ———
-  let ekspozycja = pora === "dzien" ? 0.94 + zachm * 0.2 : pora === "zlota" ? 1.02 + zachm * 0.12 : pora === "zmierzch" ? (wlaczone ? 1.08 : 1.2) : wlaczone ? 1.02 : 1.25;
+  let ekspozycja = pora === "dzien" ? 0.94 + zachm * 0.2 : pora === "zlota" ? 1.1 + zachm * 0.1 : pora === "zmierzch" ? (wlaczone ? 1.08 : 1.2) : wlaczone ? 1.02 : 1.25;
   if (sniegWokol && pora === "dzien") ekspozycja -= 0.08;
   if (pogoda === "mgla") ekspozycja += 0.04;
 

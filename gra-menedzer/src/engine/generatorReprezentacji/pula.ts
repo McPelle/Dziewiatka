@@ -83,11 +83,14 @@ export function zapewnijRocznik(s: StanGry, st: StanReprezentacji, rocznik: numb
   }
 }
 /** OVR wirtualnego juniora w danym wieku (rozwój z talentu zapisanego przy narodzinach w generatorze). */
-function ovrWirtualnego(k: KadrowiczPoza, rJ: number): number {
+export function ovrWirtualnego(k: KadrowiczPoza, rJ: number): number {
   const r = rokZDaty(k.dataUr) ?? rJ - 15; const wiek = rJ - r;
   const talent = (k.umiej - 50) / 12; // 0..1
-  return Math.round((44 + (wiek - 13) * 4.6 + talent * 15) * 10) / 10;
+  return Math.round((44 + (wiek - 13) * 3.6 + talent * 13) * 10) / 10;
 }
+
+/** OVR kadrowicza spoza ligi w sezonie rJ (prawdziwy — zapisany; wirtualny junior — z wieku i talentu). */
+export const umiejPoza = (k: KadrowiczPoza, rJ: number) => (k.realny ? k.umiej : ovrWirtualnego(k, rJ));
 
 /** Roczny rozwój kadrowiczów spoza ligi (zmiana sezonu): młodzi rosną, starsi tracą. */
 export function rozwojPoza(st: StanReprezentacji, rJ: number) {
@@ -111,11 +114,14 @@ export function kandydaci(s: StanGry, st: StanReprezentacji, kat: Kat, rJ: numbe
     out.push({ id: z.id, imie: z.imie, nazwisko: z.nazwisko, poz: z.poz as Poz, umiej: z.umiej, potencjal: z.potencjal ?? z.umiej, wiek: z.wiek, rokUr: r, klub: k.nazwa, klubId: k.id, poziom: k.poziom,
       forma: z.forma ?? 0, mecze: z.mecze ?? 0, kontuzja: z.kontuzja > 0, zrodlo: "liga", czapki: (z.kadry ?? []).find((x) => x.druzyna === def.nazwa)?.mecze ?? 0, wojewodzka: woj, zaw: z });
   }
-  if (kat === "U15" || kat === "U16" || kat === "U17") { if (odR != null) zapewnijRocznik(s, st, odR); }
+  // wirtualne roczniki: U-15–U-17 zawsze (akademie CLJ), starsze kadry — gdy w ligach świata gry brakuje chłopców z rocznika
+  const zLigi = out.length;
+  const wirtualne = kat === "U15" || kat === "U16" || kat === "U17" || (odR != null && kat !== "U21" && zLigi < def.kadra * 2);
+  if (wirtualne && odR != null) zapewnijRocznik(s, st, odR);
   for (const p of Object.values(st.poza)) {
     const r = rokZDaty(p.dataUr) ?? 0; if (odR != null && r < odR) continue; if (r > rokMax) continue;
     if (!p.realny && odR != null && r !== odR) continue; // wirtualne roczniki tylko w swojej kategorii (U-15/U-16/U-17)
-    if (!p.realny && odR == null) continue;
+    if (!p.realny && (odR == null || !wirtualne)) continue; // od U-18 kadra z zawodników lig (CLJ U-19, seniorzy) i zagranicy
     const wiek = rJ - r;
     const umiej = p.realny ? p.umiej : ovrWirtualnego(p, rJ);
     out.push({ id: p.id, imie: p.imie, nazwisko: p.nazwisko, poz: p.poz, umiej, potencjal: umiej + Math.max(0, 24 - wiek) * 1.2, wiek, rokUr: r, klub: p.klub, klubId: null, poziom: 0,

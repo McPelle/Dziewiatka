@@ -188,16 +188,15 @@ export function delegacjePolakow(sezon: number, data: Date, etap: string): strin
   return wynik;
 }
 
-/** Wiadomości o delegacjach Polaków między dwiema datami (idempotentne — znacznik w stanie). */
-export function wiadomosciDelegacji(s: StanGry, doDaty: Date, kolejka: number): number {
+/** Wiadomości o delegacjach Polaków do `doDaty` (idempotentne — znacznik `k.uefaDo`; pierwszy raz: tylko ostatnie 8 dni). */
+export function wiadomosciDelegacji(s: StanGry, k: { uefaDo?: number }, doDaty: Date, kolejka: number): number {
   if (!D) return 0;
-  const z = s as unknown as { sedziowieUefaDo?: number };
-  const od = z.sedziowieUefaDo ?? 0;
+  const od = k.uefaDo ?? doDaty.getTime() - 8 * 864e5;
   let n = 0;
   for (const [d, etap] of terminyLM(s.sezon)) {
     const t = d.getTime(); if (t <= od || t > doDaty.getTime()) continue;
     for (const tekst of delegacjePolakow(s.sezon, d, etap)) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka, tekst }); n++; }
   }
-  z.sedziowieUefaDo = Math.max(od, doDaty.getTime());
+  k.uefaDo = Math.max(od, doDaty.getTime());
   return n;
 }

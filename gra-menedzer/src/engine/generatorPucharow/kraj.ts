@@ -3,7 +3,6 @@
 // rundy z s.puchar.historia, a zdobywców z s.puchar.zdobywcaRegion / zdobywcaGlowny. Zapis kraju (s.pucharyKraju) trzyma
 // zwycięzców sezonów (archiwum gry + wejście do STS PP kolejnego sezonu) — stare zapisy działają bez niego (liczymy na nowo).
 import { rokJesieni } from "../kalendarz";
-import { tabelaLigi } from "../swiat";
 import { ZPN, zpnSciezki, type KodZpn } from "../zpn";
 import { pucharyWojewodztwa } from "../../data/archiwum/index";
 import type { StanGry } from "../types";
@@ -68,15 +67,15 @@ function superpucharPolski(s: StanGry, sezon: number, sts: Rozgrywki): Rozgrywki
     rundy.push({ nazwa: `Superpuchar ${rokJesieni(sezon)}`, etap: "superpuchar", data: iso(przed.data), wchodza: [], wolnyLos: [], dogrywka: false,
       mecze: [{ id: `SP|${sezon}|przed`, data: iso(przed.data), dom: a, gosc: b, gd: 0, gg: 0, zwyciezca: a.klucz, widzowie: 0, zKariery: true, wynikTekst: real.wynik ? `${real.zw} ${real.wynik} ${real.fin}` : `zwycięzca: ${real.zw}` }] });
   }
-  // mecz po sezonie: mistrz (tabela gry po zakończeniu sezonu, wcześniej lider) vs zdobywca PP
+  // mecz po sezonie: rozgrywa go silnik gry (sezon.ts: mistrz vs zdobywca PP, przy dublecie finalista) — pokazujemy wynik z gry
   const po = dataSuperpucharu(sezon + 1);
-  const lider = s.ligi[0] ? tabelaLigi(s, s.ligi[0])[0]?.klubId : undefined; // przed końcem sezonu — aktualny lider
-  const mistrz = lider && s.kluby[lider] ? druzynaZNazwy(s, s.kluby[lider].nazwa, 1) : undefined;
-  let rywal = sts.zwyciezca; if (rywal && mistrz && rywal.nazwa === mistrz.nazwa) rywal = sts.finalista;
-  if (mistrz && rywal) {
-    const m = zagraj(`SP|${sezon}|po`, mistrz, rywal, iso(po.data), { dogrywka: false, ziarno: ziarnoPucharow(s) });
-    m.obiekt = `stadion mistrza (${mistrz.miasto})`; m.transmisja = "Kanał Stadion";
-    rundy.push({ nazwa: `Superpuchar ${rokJesieni(sezon) + 1}${po.szacunek ? " (termin szacunkowy)" : ""}`, etap: "superpuchar", data: iso(po.data), wchodza: [mistrz.klucz, rywal.klucz], wolnyLos: [], dogrywka: false, mecze: [m] });
+  const spPo = sp && rokJesieni(sp.sezon) === rokJesieni(sezon) ? { zw: sp.zwyciezca, fin: sp.przegrany, wynik: sp.wynik } : zapisKraju(s)[rokJesieni(sezon)]?.sp;
+  if (spPo) {
+    const a = druzynaZNazwy(s, spPo.zw, 1), b = druzynaZNazwy(s, spPo.fin, 1);
+    rundy.push({ nazwa: `Superpuchar ${rokJesieni(sezon) + 1}${po.szacunek ? " (termin szacunkowy)" : ""}`, etap: "superpuchar", data: iso(po.data), wchodza: [], wolnyLos: [], dogrywka: false,
+      mecze: [{ id: `SP|${sezon}|po`, data: iso(po.data), dom: a, gosc: b, gd: 0, gg: 0, zwyciezca: a.klucz, widzowie: 0, zKariery: true, transmisja: "Kanał Stadion", wynikTekst: `${spPo.zw} — ${spPo.fin} ${spPo.wynik ?? ""}`.trim() }] });
+  } else if (sts.zwyciezca) {
+    rundy.push({ nazwa: `Superpuchar ${rokJesieni(sezon) + 1} — zapowiedź`, etap: "superpuchar", data: iso(po.data), wchodza: [], wolnyLos: [], dogrywka: false, mecze: [] });
   }
   return { kod: "SP", nazwa: "STS Superpuchar Polski", organizator: "PZPN", logo: "Superpuchar Polski", rundy, uczestnikow: 2,
     zasady: ["Mistrz Polski kontra zdobywca Pucharu Polski (przy dublecie — finalista PP).", "Jeden mecz na stadionie mistrza, w lipcu przed startem Ekstraklasy.", "Remis po 90 minutach — od razu rzuty karne (bez dogrywki).", "Trofeum: patera; PZPN nie przewiduje nagród finansowych."],

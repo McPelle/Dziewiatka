@@ -59,6 +59,10 @@ export interface KadraSedziow {
   komunikat?: { sezon: number; awanse: string[]; spadki: string[]; koniec: string[]; nowi: number };
   /** Wersja wstrzykniętych prawdziwych list kolegium ZPN (realniZpn.ts) — brak = jeszcze nie wstrzyknięto (stare zapisy). */
   realni?: string;
+  /** Znacznik czasu ostatnio ogłoszonych delegacji polskich sędziów UEFA (uefa.ts). */
+  uefaDo?: number;
+  /** Kary dyscyplinarne za krytykę sędziów (kary.ts). */
+  kary?: { sezon: number; kolejka: number; kto: string; kara: string; kwota?: number; podstawa: string }[];
 }
 
 /** Profil sędziego na konkretny mecz — mnożniki silnika (średnio ≈ 1, więc kalibracja ligowa się nie rozjeżdża). */

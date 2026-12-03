@@ -143,6 +143,15 @@ function symuluj(sc: Sciezka, ziarno: number): Sym {
         if (aw > r.awans + (r.baraz?.awansuje ?? 0)) wyn.spadkiZalezne++;
         if (r.baraz) wyn.baraze++;
       }
+      // nikt (poza rezerwami i wycofanymi) nie spada z górnej połowy tabeli
+      s.ligi.forEach((l, i) => {
+        if (i + 1 >= s.ligi.length) return;
+        przed[i].forEach((id, p0) => {
+          const k = s.kluby[id];
+          if (!k || k.rezerwaDla || k.wycofany || k.polaczonyZ || p0 + 1 > Math.floor(przed[i].length / 2)) return;
+          if ((k.poziom ?? 0) > i + 1 && !k.pozaPiramida) wyn.bledy.push(`${tag}: ${l.nazwa} — spadek z górnej połowy: ${k.nazwa} z ${p0 + 1}. miejsca → poziom ${k.poziom}`);
+        });
+      });
       // strefy tabeli muszą mieścić się w lidze
       s.ligi.forEach((l, i) => { const z = strefyTabeli(s, i + 1, l.kluby.length); if (z.awans + z.spadek > l.kluby.length) wyn.bledy.push(`${tag}: strefy ${l.nazwa} (awans ${z.awans} + spadek ${z.spadek}) > ${l.kluby.length}`); });
     }

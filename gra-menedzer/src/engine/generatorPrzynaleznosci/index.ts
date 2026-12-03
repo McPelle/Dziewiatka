@@ -179,7 +179,9 @@ function wyprowadz(k: KlubWe, ligaPodp?: string): PrzynaleznoscZapis | null {
   if (!kand.length) { const p = podzialWoj(woj)!; return { woj, jednostka: p.jednostki[0].id }; }
   const jedn = najczestszy(kand, (x) => x.jedn)!;
   const terc = najczestszy(kand.filter((x) => x.jedn === jedn), (x) => x.terc);
-  return { woj, jednostka: jedn, terc };
+  // liga startowa = kotwica linii (jak liga 2026/27 klubów z danych): nowy klub zostaje w grupie, do której się zgłosił
+  const liga = wez && wez.poziom >= 5 && wez.woj === woj && wez.S.has(jedn) ? wez.nazwa : undefined;
+  return { woj, jednostka: jedn, terc, ...(liga ? { liga } : {}) };
 }
 
 const _przyn = new Map<string, Przynaleznosc | null>();

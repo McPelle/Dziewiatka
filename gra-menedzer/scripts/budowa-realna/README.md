@@ -37,10 +37,30 @@ w raporcie (`sprzecznosci`: wybrana wartość + inne wartości z URL-ami).
 
 - Uczciwy User-Agent (`DziewiatkaBudowaRealna/1.0 …`), bez udawania przeglądarki, bez proxy/readerów, bez
   wyłączania TLS, bez logowania, bez Facebooka.
-- Odstęp ≥ 1,5 s między zapytaniami do jednego hosta; 403/429/503 = host pomijany do końca przebiegu.
+- Odstęp ≥ 1,5 s między zapytaniami do jednego hosta (Wikipedia 3 s); 429/503 z krótkim `Retry-After` (≤ 120 s) =
+  czekamy i ponawiamy (maks. 2 razy, potem odstęp ≥ 4 s); 403 albo dalszy limit = host pomijany do końca przebiegu
+  (brakujące odpowiedzi nie trafiają do cache, więc kolejny przebieg dociągnie resztę).
 - Pamięć podręczna (gzip) w `scripts/budowa-realna/cache/` — gitignorowana.
 - Tylko dane pewne: wpis powstaje wyłącznie przy zgodnej dacie urodzenia i nazwisku; wartości spoza
   155–210 cm / 50–115 kg są odrzucane.
 
 Pliki: `siec.py` (pobieranie + cache), `ekstraklasa.py` (źródła, dopasowanie, scalanie, raport).
 Kolejne zakresy (I liga, II liga) można dodać, kopiując `ekstraklasa.py` i zmieniając poziom w `kluby_ekstraklasy()`.
+
+## Trenerzy i sędziowie — `wzrost_trenerzy_sedziowie.py`
+
+```
+python3 scripts/budowa-realna/wzrost_trenerzy_sedziowie.py             # trenerzy + sędziowie
+python3 scripts/budowa-realna/wzrost_trenerzy_sedziowie.py trenerzy    # tylko trenerzy
+```
+
+- Lista osób czytana z gry: trenerzy E–II liga z `src/data/trenerzy.ts` (sekcje Ekstraklasa / I liga / II liga /
+  „uzupełnienia E–II”), sędziowie z `src/data/sedziowieKs.ts` (Ekstraklasa, I i II liga) i międzynarodowi z `src/data/sedziowie.ts`.
+- Źródła: 90minut.pl (karta „Wzrost / waga” — profil przyjmowany tylko, gdy 90minut sam łączy go z pracą trenerską,
+  tj. na stronie są przypisane newsy „<Imię Nazwisko> trenerem …”), Wikipedia pl/en/de (`action=raw`, infoboks),
+  Wikidata SPARQL (P2048/P2067; tylko przy zgodnej dacie urodzenia z innego źródła).
+- Sprzeczne wzrosty (różnica ≥ 2 cm): wygrywa wartość z wyraźną większością źródeł, inaczej pole jest pomijane.
+- Wynik: `assets/budowa-realna/trenerzy.json` (klucz `Imię Nazwisko|DD.MM.RRRR`, bez daty `|klub:<klub>`),
+  `assets/budowa-realna/sedziowie.json` (`Imię Nazwisko|sedzia`). Wpisy z polem `"r": true` (ręczne) nie są nadpisywane.
+- Cache: `scripts/budowa-realna/.cache/trenerzy-sedziowie/` + dziennik decyzji `trenerzy.log.json`, `sedziowie.log.json`.
+- transfermarkt.pl odpowiada 405 na zapytania skryptu, worldreferee.com i worldfootball.net — 403: pominięte (bez obchodzenia).

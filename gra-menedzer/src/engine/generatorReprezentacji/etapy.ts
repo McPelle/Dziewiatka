@@ -2,7 +2,7 @@
 // grupa → baraże → turniej finałowy, mecze towarzyskie w wolnych terminach okien FIFA i zgrupowania kadr.
 import type { StanGry } from "../types";
 import { ELITE_LEAGUE_U20, EURO2028_KOSZYKI, EURO2028_TERMINY, GOSPODARZE_EURO2028, KADRY, LN_CWIERCFINALISCI, ME_U21_2027_GRUPY, MECZE_2026, U21_GRUPA_E_START } from "./dane";
-import { BEZ_SPARINGOW, KRAJE, mlodziezowaSila, silaKraju } from "./kraje";
+import { BEZ_SPARINGOW, KRAJE, mlodziezowaSila, silaKraju, wKraju } from "./kraje";
 import { iso, kolejkiKolowe, losStaly, losujGrupy, miejsce, nowyMecz, nrIso, oknaSezonu, plusDni, szybkaGrupa, szybkaGrupaPkt, tabelaGrupy, zIso } from "./rozgrywki";
 import type { Kat, MeczR, RodzajR, RozgrywkiR, StanReprezentacji, TypRozgrywek, ZgrupowanieR } from "./typy";
 import type { Rng } from "../generatorWydarzen/los";
@@ -24,7 +24,9 @@ function stadionPL(s: StanGry, kat: Kat, r: Rng): string {
   if (kat === "A") return r.wybierz(STADIONY_A);
   const kl = s.ligi.slice(0, kat === "U21" ? 2 : 4).flatMap((l) => l.kluby).map((id) => s.kluby[id]).filter((k) => k && k.stadion && !k.pozaLiga);
   const k = kl.length ? r.wybierz(kl) : null;
-  return k ? `${k.stadion}, ${k.miasto}` : "Stadion Miejski";
+  if (!k) return "Stadion Miejski";
+  const st0 = k.stadion.replace(/\s*\([^)]*\)/g, "").replace(/,\s*$/, "").trim();
+  return st0.toLowerCase().includes(k.miasto.toLowerCase().slice(0, 4)) ? st0 : `${st0}, ${k.miasto}`;
 }
 
 /** Rywal sparingowy podobnej siły (bez krajów, z którymi gra nie układa sparingów). */
@@ -90,7 +92,9 @@ export function start2026(s: StanGry, st: StanReprezentacji) {
   const el = rozgrywki(st, { id: "el-u20-2027", kat: "U20", typ: "elite-league", rodzaj: "EL_U20", rok: 2027, sezon: 2026, nazwa: "Elite League U-20 2026/27", skrot: "Elite League", realne: true,
     grupy: [{ nazwa: "Elite League", druzyny: ELITE_LEAGUE_U20 }], zasady: ["8 federacji, każdy z każdym (jeden mecz), wrzesień 2026 – czerwiec 2027.", "Rozgrywki rozwojowe — bez awansów; tabela prestiżowa."] });
   for (const id of ["u20e1", "u20e2", "u20e3", "u20e4", "u20e5", "u20e6"]) dodaj(el, id, id === "u20e2" ? { neutralny: true } : {});
-  meczPL(st, el, "2027-06-05", "Polska", "Szwajcaria", "Elite League U-20", { orient: true, miejsce: stadionPL(s, "U20", r) });
+  meczPL(st, el, "2027-06-10", "Polska", "Szwajcaria", "Elite League U-20", { orient: true, miejsce: stadionPL(s, "U20", r) });
+  // pozostałe mecze ligi (terminy z kolejek Polski; wyniki symulowane — w zrodla.md)
+  meczeInnychEL(st, el, ["Portugalia", "Czechy", "Niemcy", "Rumunia", "Anglia", "Włochy", "Szwajcaria"], ["2026-09-26", "2026-09-29", "2026-11-13", "2026-11-17", "2027-03-26", "2027-03-30", "2027-06-10"], r);
   // U-19 — el. ME U-19 2027: runda 2 (liga B), grupa B7 w Polsce
   const u19 = rozgrywki(st, { id: "u19r2-2027", kat: "U19", typ: "eliminacje", rodzaj: "U19_R2", rok: 2027, sezon: 2026, nazwa: "Eliminacje ME U-19 2027 — runda 2, liga B (grupa B7)", skrot: "el. ME U-19", realne: true,
     grupy: [{ nazwa: "B7", druzyny: ["Polska", "Andora", "Luksemburg"] }], zasady: ["Runda 2 (listopad 2026): turniej w kraju gospodarza (Przeworsk, Leżajsk).", "Zwycięzca grupy ligi B awansuje do ligi A rundy 3 (marzec 2027); w rundzie 3 tylko zwycięzcy grup czterozespołowych jadą na ME U-19 (Czechy, lato 2027).", "Runda 1 (marzec 2026, Szkocja): 4. miejsce w grupie A2 → spadek do ligi B."] });
@@ -99,9 +103,13 @@ export function start2026(s: StanGry, st: StanReprezentacji) {
   const syr = rozgrywki(st, { id: "syrenka-2026", kat: "U17", typ: "turniej-towarzyski", rodzaj: "SYRENKA", rok: 2026, sezon: 2026, nazwa: "Turniej Syrenki 2026 (U-17)", skrot: "Syrenka", realne: true,
     grupy: [{ nazwa: "Syrenka", druzyny: ["Polska", "Czechy", "Irlandia", "Gruzja"] }], zasady: ["Międzynarodowy turniej U-17 na Mazowszu (Grodzisk Mazowiecki, Ząbki), wrzesień — każdy z każdym."] });
   for (const id of ["u17s1", "u17s2", "u17s3"]) dodaj(syr, id);
+  meczPL(st, syr, "2026-09-25", "Irlandia", "Gruzja", "Turniej Syrenki 2026", { orient: true, neutralny: true }); meczPL(st, syr, "2026-09-27", "Czechy", "Gruzja", "Turniej Syrenki 2026", { orient: true, neutralny: true });
+  meczPL(st, syr, "2026-09-30", "Czechy", "Irlandia", "Turniej Syrenki 2026", { orient: true, neutralny: true });
   const u17 = rozgrywki(st, { id: "u17r1-2027", kat: "U17", typ: "eliminacje", rodzaj: "U17_R1", rok: 2027, sezon: 2026, nazwa: "Eliminacje ME U-17 2027 — runda 1 (grupa 9)", skrot: "el. ME U-17", realne: true,
     grupy: [{ nazwa: "9", druzyny: ["Anglia", "Polska", "Ukraina", "Czarnogóra"] }], zasady: ["Runda 1 (23.09–17.11.2026): 14 grup turniejowych; dwie pierwsze drużyny → runda 2, liga A (wiosna 2027), pozostałe → liga B.", "Runda 2: zwycięzcy grup ligi A jadą na ME U-17 (Łotwa, 2027); turniej finałowy kwalifikuje na MŚ U-17 (Katar)."] });
   for (const id of ["u17r4", "u17r1", "u17r2", "u17r3", "u17r5", "u17r6"]) dodaj(u17, id, { neutralny: !byId.get(id)![3].includes("Anglia") });
+  // wyniki meczów bez udziału Polski nieznane — ustawione zgodnie z rzeczywistą kolejnością (Anglia 1., Polska 2. → liga A rundy 2)
+  for (const [id, a, b] of [["u17r4", 3, 0], ["u17r3", 0, 1], ["u17r6", 2, 0]] as [string, number, number][]) { const m = st.mecze[id] as MeczR & { _real?: [number, number] }; m._real = [a, b]; m.orient = true; }
   for (const roz of [ln, u21, u21t, el, u19, syr, u17]) { roz.stan = "trwa"; zgrupowaniaDla(st, roz); }
   zaplanujTowarzyskie(st, 2026);
 }
@@ -166,9 +174,18 @@ export function losujEliminacje(s: StanGry, st: StanReprezentacji, rodzaj: "EL_E
   const g = grupyR.find((x) => x.druzyny.includes("Polska"))!;
   const terminy = rok === 2028 ? EURO2028_TERMINY : (() => { const a = oknaSezonu(rok - 2), b = oknaSezonu(rok - 1); return [a[2].dni[0], a[2].dni[1], a[3].dni[0], a[3].dni[1], ...b[0].dni, ...b[1].dni]; })();
   const kol = kolejkiKolowe(g.druzyny, true, r);
-  // 5 drużyn → 10 kolejek (jedna pauza na kolejkę); 4 drużyny → 6 kolejek w 10 terminach (wolne dni = sparingi)
-  const sloty = kol.length <= 6 ? [0, 1, 2, 3, 4, 5, 8, 9, 6, 7].slice(0, kol.length).sort((a, b) => a - b) : kol.map((_, i) => i);
-  kol.forEach((rd, i) => rd.forEach(([a, b]) => meczPL(st, roz, terminy[sloty[i]], a, b, `${roz.skrot}, grupa ${g.nazwa} — ${i + 1}. kolejka`, { miejsce: a === "Polska" ? stadionPL(s, "A", r) : undefined })));
+  // 5 drużyn → 10 kolejek (Polska pauzuje w dwóch); 4 drużyny → 6 kolejek w 10 terminach (wolne dni = sparingi).
+  // Terminy zajęte już przez Polskę (np. baraż Ligi Narodów w marcu) dostają kolejki, w których Polska pauzuje — jak w UEFA.
+  const zajety = (d: string) => Object.values(st.mecze).some((m) => m.kat === "A" && (m.dom === "Polska" || m.gosc === "Polska") && Math.abs(nrIso(m.data) - nrIso(d)) <= 1);
+  const zPL = kol.filter((rd) => rd.some(([a, b]) => a === "Polska" || b === "Polska")), bezPL = kol.filter((rd) => !zPL.includes(rd));
+  const przydzial: [string, [string, string][]][] = [];
+  for (const d of terminy) {
+    const wolnych = terminy.length - terminy.indexOf(d);
+    const rd = zajety(d) ? bezPL.shift() : zPL.length >= wolnych ? zPL.shift() : (zPL.shift() ?? bezPL.shift());
+    if (rd) przydzial.push([d, rd]);
+  }
+  for (const rd of [...zPL, ...bezPL]) przydzial.push([plusDni(terminy[terminy.length - 1], 3), rd]); // awaryjnie (nie powinno się zdarzyć)
+  przydzial.forEach(([d, rd], i) => rd.forEach(([a, b]) => meczPL(st, roz, d, a, b, `${roz.skrot}, grupa ${g.nazwa} — ${i + 1}. kolejka`, { miejsce: a === "Polska" ? stadionPL(s, "A", r) : undefined })));
   roz.stan = "trwa"; zgrupowaniaDla(st, roz);
   return roz;
 }
@@ -187,6 +204,13 @@ function utworzElU21(s: StanGry, st: StanReprezentacji, rJ: number, r: Rng) {
   roz.stan = "trwa"; zgrupowaniaDla(st, roz);
 }
 
+/** Elite League: 7 drużyn bez Polski gra „każdy z każdym” (7 kolejek, w każdej jedna pauzuje) — pauzujący gra w tej kolejce z Polską. */
+function meczeInnychEL(st: StanReprezentacji, roz: RozgrywkiR, rywaleKolejno: string[], daty: string[], r: Rng) {
+  const inni = rywaleKolejno.slice();
+  const kol = kolejkiKolowe(inni, false, r);
+  const pauza = (rd: [string, string][]) => inni.find((d) => !rd.some(([a, b]) => a === d || b === d))!;
+  rywaleKolejno.forEach((x, i) => { const rd = kol.find((k) => pauza(k) === x); if (!rd) return; for (const [a, b] of rd) meczPL(st, roz, daty[i], a, b, "Elite League U-20", { orient: true }); });
+}
 function utworzEliteLeague(s: StanGry, st: StanReprezentacji, rJ: number, r: Rng) {
   const id = `el-u20-${rJ + 1}`; if (st.rozgrywki[id]) return;
   const druzyny = ELITE_LEAGUE_U20;
@@ -195,6 +219,7 @@ function utworzEliteLeague(s: StanGry, st: StanReprezentacji, rJ: number, r: Rng
   const o = oknaSezonu(rJ); const daty = [o[0].dni[0], o[0].dni[1], o[1].dni[0], o[1].dni[1], o[2].dni[0], o[2].dni[1], o[3].dni[0]];
   const rywale = r.tasuj(druzyny.filter((d) => d !== "Polska"));
   rywale.forEach((x, i) => { const dom = i % 2 === 0; meczPL(st, roz, daty[i], dom ? "Polska" : x, dom ? x : "Polska", "Elite League U-20", { orient: true, miejsce: dom ? stadionPL(s, "U20", r) : undefined }); });
+  meczeInnychEL(st, roz, rywale, daty, r);
   roz.stan = "trwa"; zgrupowaniaDla(st, roz);
 }
 
@@ -203,7 +228,11 @@ function utworzSyrenke(s: StanGry, st: StanReprezentacji, rJ: number, r: Rng) {
   const ryw = [rywalTowarzyski(r, "U17", new Set())]; while (ryw.length < 3) { const x = rywalTowarzyski(r, "U17", new Set(ryw)); if (!ryw.includes(x)) ryw.push(x); }
   const roz = rozgrywki(st, { id, kat: "U17", typ: "turniej-towarzyski", rodzaj: "SYRENKA", rok: rJ, sezon: rJ, nazwa: `Turniej Syrenki ${rJ} (U-17)`, skrot: "Syrenka",
     grupy: [{ nazwa: "Syrenka", druzyny: ["Polska", ...ryw] }], zasady: ["Międzynarodowy turniej U-17 na Mazowszu, wrzesień — każdy z każdym (rywale wg zaproszeń PZPN — w grze losowani)."] });
-  const d0 = oknaSezonu(rJ)[0].od; [4, 6, 9].forEach((x, i) => meczPL(st, roz, plusDni(d0, x), "Polska", ryw[i], `Turniej Syrenki ${rJ}`, { orient: true, miejsce: i === 1 ? "Stadion Miejski, Ząbki" : "Stadion Miejski, Grodzisk Mazowiecki" }));
+  const d0 = oknaSezonu(rJ)[0].od;
+  [4, 6, 9].forEach((x, i) => {
+    meczPL(st, roz, plusDni(d0, x), "Polska", ryw[i], `Turniej Syrenki ${rJ}`, { orient: true, miejsce: i === 1 ? "Stadion Miejski, Ząbki" : "Stadion Miejski, Grodzisk Mazowiecki" });
+    const [a, b] = ryw.filter((_, j) => j !== i); meczPL(st, roz, plusDni(d0, x), a, b, `Turniej Syrenki ${rJ}`, { orient: true, neutralny: true, miejsce: "Stadion Miejski, Grodzisk Mazowiecki" });
+  });
   roz.stan = "trwa"; zgrupowaniaDla(st, roz);
 }
 
@@ -212,13 +241,13 @@ function utworzMiniTurniej(s: StanGry, st: StanReprezentacji, kat: Kat, rodzaj: 
   const rok = rJ + 1; const id = `${rodzaj.toLowerCase()}-${rok}`; if (st.rozgrywki[id]) return null;
   const u = UEFA.filter((n) => n !== "Polska").sort((a, b) => mlodziezowaSila(b, kat) - mlodziezowaSila(a, kat));
   const grupa = ["Polska", r.wybierz(u.slice(0, 14)), r.wybierz(u.slice(14, 30)), r.wybierz(u.slice(30))];
-  const gosp = r.wybierz(grupa);
+  const gosp = r.wybierz(grupa.filter((d) => !BEZ_SPARINGOW.has(d))); // UEFA nie powierza turniejów eliminacyjnych krajom objętym zakazem rozgrywania meczów u siebie
   const nazwaR = kat === "U19" ? (wiosna ? "runda 2 (elitarna)" : "runda 1") : wiosna ? "runda 2" : "runda 1";
   const roz = rozgrywki(st, { id, kat, typ: "eliminacje", rodzaj, rok, sezon: rJ, nazwa: `Eliminacje ME ${kat === "U19" ? "U-19" : "U-17"} ${rok} — ${nazwaR}${liga}`, skrot: `el. ME ${kat === "U19" ? "U-19" : "U-17"}`,
     grupy: [{ nazwa: String(r.int(1, 13)), druzyny: grupa }], zasady: wiosna ? ["Turniej w kraju gospodarza, każdy z każdym. Awans na turniej finałowy: zwycięzca grupy."] : ["Turniej w kraju gospodarza, każdy z każdym. Dwie pierwsze drużyny → runda wiosenna (liga A)."] });
   const start = wiosna ? oknaSezonu(rJ)[2].od : oknaSezonu(rJ)[1].od;
   const daty = [plusDni(start, 2), plusDni(start, 5), plusDni(start, 8)];
-  kolejkiKolowe(grupa, false, r).forEach((rd, i) => rd.forEach(([a, b]) => meczPL(st, roz, daty[i], a, b, `${roz.skrot} — ${nazwaR}`, { orient: true, neutralny: a !== gosp, miejsce: a === "Polska" && gosp === "Polska" ? stadionPL(s, kat, r) : gosp === "Polska" ? undefined : gosp })));
+  kolejkiKolowe(grupa, false, r).forEach((rd, i) => rd.map(([a, b]) => (b === gosp ? [b, a] : [a, b])).forEach(([a, b]) => meczPL(st, roz, daty[i], a, b, `${roz.skrot} — ${nazwaR}`, { orient: true, neutralny: a !== gosp, miejsce: gosp === "Polska" ? (a === "Polska" || b === "Polska" ? stadionPL(s, kat, r) : undefined) : `turniej ${wKraju(gosp)}` })));
   roz.stan = "trwa"; zgrupowaniaDla(st, roz); return roz;
 }
 

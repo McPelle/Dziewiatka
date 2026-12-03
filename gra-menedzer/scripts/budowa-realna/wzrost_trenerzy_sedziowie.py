@@ -10,13 +10,13 @@ Osoba trafia do wyniku tylko przy jednoznacznej identyfikacji (patrz `pewny_*`).
 Uruchomienie (z katalogu gra-menedzer):
   python3 scripts/budowa-realna/wzrost_trenerzy_sedziowie.py            # trenerzy + sędziowie
   python3 scripts/budowa-realna/wzrost_trenerzy_sedziowie.py trenerzy   # tylko trenerzy
-Cache odpowiedzi HTTP: ~/.cache/dziewiatka-budowa-realna (poza repozytorium; zmienna DZ_CACHE zmienia katalog).
+Cache odpowiedzi HTTP: scripts/budowa-realna/.cache/trenerzy-sedziowie (gitignorowany; zmienna DZ_CACHE zmienia katalog).
 Wynik: assets/budowa-realna/trenerzy.json, assets/budowa-realna/sedziowie.json (+ dziennik decyzji *.log.json obok cache).
 """
 import hashlib, html, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
 
 KORZEN = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-CACHE = os.environ.get("DZ_CACHE", os.path.expanduser("~/.cache/dziewiatka-budowa-realna"))
+CACHE = os.environ.get("DZ_CACHE", os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "trenerzy-sedziowie"))
 UA = "DziewiatkaDataBot/0.1 (niekomercyjne badanie danych do gry; skrypt wzrost_trenerzy_sedziowie.py)"
 ODSTEP = {"www.90minut.pl": 2.5, "pl.wikipedia.org": 1.2, "en.wikipedia.org": 1.2, "de.wikipedia.org": 1.2, "query.wikidata.org": 3.0}
 _ostatnio: dict = {}
