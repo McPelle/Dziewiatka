@@ -116,7 +116,9 @@ function rundyZKariery(s: StanGry, faza: "regionalny" | "glowny"): RundaPuch[] {
   const hist = (p.historia as HistP[]); const out: RundaPuch[] = [];
   hist.forEach((h, i) => {
     if (h.faza !== faza) return; const zw = zwyciezcyZHistorii(s, hist, i);
-    const mecze: MeczPuch[] = h.pary.filter((x) => s.kluby[x.dom] && s.kluby[x.gosc]).map((x, n) => {
+    const mojMecz = (p.sciezka ?? []).some((x) => x.nazwa === h.nazwa);
+    // mecz gracza bierzemy ze ścieżki (wynik z perspektywy gracza → odwracamy dla gospodarza); w historii bywa z wynikiem gracza
+    const mecze: MeczPuch[] = h.pary.filter((x) => s.kluby[x.dom] && s.kluby[x.gosc] && !(mojMecz && (x.dom === s.mojKlub || x.gosc === s.mojKlub))).map((x, n) => {
       const d = druzynaZNazwy(s, s.kluby[x.dom].nazwa, s.kluby[x.dom].poziom), g = druzynaZNazwy(s, s.kluby[x.gosc].nazwa, s.kluby[x.gosc].poziom);
       return { id: `K|${i}|${n}`, data: "", dom: d, gosc: g, gd: 0, gg: 0, zwyciezca: zw.has(x.gosc) && !zw.has(x.dom) ? g.klucz : d.klucz, widzowie: 0, zKariery: true, wynikTekst: x.wynik };
     });
