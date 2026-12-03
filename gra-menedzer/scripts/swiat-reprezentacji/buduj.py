@@ -85,7 +85,9 @@ for m in M:
     l = GR.setdefault(k, {}).setdefault(g, [])
     for x in (m[1], m[2]):
         if x not in l: l.append(x)
+TERM = [m[:3] + [m[5], m[7]] for m in M if m[3] < 0 and m[5].startswith("PNA-el-")]  # ogłoszony terminarz (marzec 2027)
 M = [m for m in M if m[3] >= 0 and m[0] <= "2026-12-03"]
+print("terminarz", len(TERM))
 print("mecze rzeczywiste", len(M), {r: sum(1 for m in M if m[5] == r) for r in sorted(set(m[5] for m in M))})
 # grupy Pucharu Azji 2027 (losowanie wykonane; pary z terminarza)
 t = bez_ref(czyt("en_2027_AFC_Asian_Cup.txt")); PA = {}
@@ -138,6 +140,7 @@ with open(os.path.join(OUT, "realne.ts"), "w") as f:
     f.write(f"export const MECZE_REALNE_2026: MeczRealny[] = {J(M)};\n")
     f.write(f"/** Puchar Azji 2027 (Arabia Saudyjska) — grupy z losowania */\nexport const PUCHAR_AZJI_2027: Record<string, string[]> = {J(PA)};\n")
     f.write(f"/** składy grup z losowań (eliminacje PNA 2027, ligi B/C LN CONCACAF 2026/27) */\nexport const GRUPY_REALNE: Record<string, Record<string, string[]>> = {J(GR)};\n")
+    f.write(f"/** ogłoszony terminarz meczów jeszcze nierozegranych: [data, gospodarz, gość, rozgrywki, stadion] */\nexport const TERMINARZ_REALNY: [string, string, string, string, string][] = {J(TERM)};\n")
     f.write("/** finały: [rok, zwycięzca, finalista, wynik, po dogrywce, karne] */\n")
     f.write(f"export const FINALY_MS: [number, string, string, string, boolean, boolean][] = {J(FMS)};\nexport const FINALY_EURO: [number, string, string, string, boolean, boolean][] = {J(FEU)};\n")
     f.write(f"export const ZRODLA_DANYCH = {J(ZRODLA)};\n")

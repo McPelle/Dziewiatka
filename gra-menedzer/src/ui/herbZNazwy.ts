@@ -106,7 +106,7 @@ const RDZEN = new Set(["Orzeł", "Sokół", "Victoria", "Pogoń", "Start", "Unia
 const RDZEN_GEN = new Set(["Zryw", "Orzeł", "Sokół", "Iskra", "Płomień", "Grom", "Burza", "Błękitni", "Zieloni", "Promień", "Victoria", "Strażak", "Plon", "Kłos",
   "Zorza", "Dąb", "Jastrząb", "Granit", "Orlik", "Tęcza", "Sokolik", "Talent", "Junior", "Huragan", "Błyskawica", "Gol", "Olimpijczyk", "Start", "Żaczek", "Delfin",
   "Szkółka", "Lider", "Naprzód", "Czarni", "Orlęta", "Mistrz", "Wicher", "Lwiątka", "Dryblerzy"]);
-const PREFIKS_GEN = /^(GUKS|LKS|MKS|GKS|UKS|KS|SKS|AP|ULKS|MULKS|GLKS)\s+(\S+)\s+\p{Lu}/u;
+const PREFIKS_GEN = /^(GUKS|LKS|LZS|MKS|GKS|UKS|KS|SKS|AP|ULKS|MULKS|GLKS)\s+(\S+)\s+\p{Lu}/u;
 let _miejsc: Set<string> | null = null;
 /** Nazwa ze starego generatora karier („Piast Pcim”: rdzeń + miejscowość) — klub fikcyjny, bez prawdziwego herbu
  *  (jak generatorKarier/klubyKariery.ts: fikcyjnyKlub). */
@@ -123,7 +123,13 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   if (!n) return { typ: "bez", rodzaj: rodzajBrak };
   let kraj: string | undefined;
   const m = n.match(KRAJ_NAWIAS);
-  if (m) { n = n.slice(0, m.index).trim(); kraj = /^[A-ZŁŚŻŹĆ][\p{L} -]+$/u.test(m[1]) && !/asystent|trener|junior|rezerw|wyp/i.test(m[1]) ? m[1] : undefined; }
+  if (m) {
+    const w = m[1].trim(), przed = n.slice(0, m.index).trim();
+    if (narodowoscKraju(w)) { n = przed; kraj = w; }                                     // „Real Madryt (Hiszpania)”
+    else if (/asystent|trener|junior|rezerw|wyp|kobiet|ekstraklasa|\bME\b|^u-?\d/i.test(w) || !przed) n = przed || w; // rola / drużyna
+    else n = `${przed} ${w}`;                                                             // „HNK Hajduk (Split)” → „HNK Hajduk Split”
+  }
+  if (!zlozNazwe(n)) return { typ: "bez", rodzaj: rodzajBrak };                           // „-”, „?” w danych = brak klubu
   if (/^reprezentacja\b|\bnational\b.*\bteam\b|^kadra\b|^państwo\s/i.test(n) || narodowoscKraju(n)) return { typ: "bez", rodzaj: "reprezentacja", kraj: kraj ?? n };
   if (OPIS.test(n)) {
     if (/^wyjazd do pracy/i.test(n)) return { typ: "bez", rodzaj: "praca", kraj };
