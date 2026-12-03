@@ -25,7 +25,7 @@ WOJ_PIPELINE = {"łódzkie": "lodzkie", "lubelskie": "lubelskie", "mazowieckie":
 WOJ_NOWE = list(WOJ_PIPELINE)
 WSZYSTKIE = WOJ_STARE + WOJ_NOWE
 FORMY = {"ks", "lks", "gks", "mks", "uks", "luks", "lzs", "glks", "mlks", "mgks", "kp", "fc", "sks", "ts", "rks", "glzs", "gls", "ulks",
-         "kks", "zks", "oks", "pks", "wks", "cks", "mkp", "gkp", "lkp", "ksp", "ap", "sp", "klub", "sportowy", "gminny", "ludowy", "miejski"}
+         "kks", "zks", "oks", "pks", "wks", "cks", "mkp", "gkp", "lkp", "ksp", "sp", "klub", "sportowy", "gminny", "ludowy", "miejski"}
 REZERWA = re.compile(r"\s+(II|III|IV|2|3)(?=\s|/|$)")
 
 

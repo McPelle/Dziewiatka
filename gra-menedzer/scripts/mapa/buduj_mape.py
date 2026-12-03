@@ -262,7 +262,7 @@ def podokreg_z_nazwy(nazwa):
     m = re.search(r"\(([^)]*)\)", nazwa) or re.search(r"—\s+(.+)$", nazwa)
     if not m: return None
     t = m.group(1).strip()
-    if re.match(r"^(gr\.|grupa)", t, re.I): return None
+    if re.search(r"(^|\s)(gr\.|grupa)(\s|$)", t, re.I): return None  # „opolska gr. 1”, „grupa II” — numer grupy, nie podokręg
     t = re.sub(r"\s+([IVX]+|\d+)$", "", t).strip()
     return t or None
 pod_kand = defaultdict(set)
@@ -288,6 +288,31 @@ for k in kluby:
     ll = (o["lon"], o["lat"]) if o and "lat" in o else ((k["wsp"][1], k["wsp"][0]) if k["wsp"] else None)
     if not ll: continue
     x, y = rzut(*ll); pkt_kluby.append((k["woj"], p, Point(float(x), float(y))))
+# Województwa bez podokręgów w nazwach lig (grupy numerowane: „gr. 1”, „grupa II”): strefy terytorialne grup nadrzędnych
+# z terminarzy — klub należy do grupy klasy okręgowej swojej ścieżki (B → A → okręgowa wg regulaminu ZPN); gdy okręgówka
+# jest jedna — do grupy klasy A. Okręgówka z podokręgiem w nazwie („Klasa okręgowa — łódzka (Łódź)”) daje podokręg.
+TYP_STREFY = {}
+def strefa_grupy(nazwa, poziom):
+    m = re.search(r"\(([^)]*)\)", nazwa)
+    if m and not re.match(r"^(gr\.|grupa)", m.group(1).strip(), re.I):
+        return re.sub(r"\s+([IVX]+|\d+)$", "", m.group(1).strip()), "podokreg"
+    g = re.search(r"(?:gr\.|grupa)\s*([IVX]+|\d+)", nazwa, re.I)
+    if not g: return None, None
+    return f"{'Okręgówka' if poziom == 'OKR' else 'Klasa A'} gr. {g.group(1)}", "strefa"
+for woj in sorted({k["woj"] for k in kluby if k.get("woj")}):
+    if len(pod_kand[woj]) >= 2: continue
+    kw = [k for k in kluby if k.get("woj") == woj and k.get("okr")]
+    pole = "okr" if len({k["okr"] for k in kw}) >= 2 else "grA" if len({k.get("grA") for k in kluby if k.get("woj") == woj and k.get("grA")}) >= 2 else None
+    if not pole: continue
+    for k in kluby:
+        if k.get("woj") != woj or not k.get(pole): continue
+        p, typ = strefa_grupy(k[pole], "OKR" if pole == "okr" else "A")
+        if not p: continue
+        TYP_STREFY[(woj, p)] = typ
+        o = obiekty.get(k["nazwa"])
+        ll = (o["lon"], o["lat"]) if o and "lat" in o else ((k["wsp"][1], k["wsp"][0]) if k["wsp"] else None)
+        if not ll: continue
+        x, y = rzut(*ll); pkt_kluby.append((woj, p, Point(float(x), float(y))))
 woj_pow = {}
 for pn, g in pow_geo:
     c = g.representative_point()
@@ -323,7 +348,7 @@ for woj in sorted({w for w, _, _ in pkt_kluby}):
         u = unary_union([g for _, g in lst]).buffer(0.05).buffer(-0.05)
         big = max(getattr(u, "geoms", [u]), key=lambda q: q.area)
         lab = polylabel(big, 1.0)
-        polig.append({"n": p, "d": d_poly(u.simplify(0.45, preserve_topology=True), 1.0), "l": [round(lab.x, 1), round(lab.y, 1)], "p": len(lst)})
+        polig.append({"n": p, "d": d_poly(u.simplify(0.45, preserve_topology=True), 1.0), "l": [round(lab.x, 1), round(lab.y, 1)], "p": len(lst), **({"t": "strefa"} if TYP_STREFY.get((woj, p)) == "strefa" else {})})
         PODOKREGI.setdefault(woj, polig)
     gran = unary_union([unary_union([g for _, g in lst]).boundary for lst in przyp.values()]).difference(woj_geo[woj].boundary.buffer(0.4))
     PODOKREGI_GR[woj] = d_line(linemerge(gran).simplify(0.45) if not gran.is_empty else gran, 1.0)
@@ -403,7 +428,8 @@ J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
 NAG = ("// WYGENEROWANE skryptem scripts/mapa/buduj_mape.py — nie edytować ręcznie.\n"
        "// Źródła: granice województw i powiatów — PRG © GUGiK (dane otwarte, przez repozytorium ppatrzyk/polska-geojson);\n"
        "// rzeki, jeziora, kraje sąsiednie — Natural Earth (domena publiczna); autostrady — © autorzy OpenStreetMap (ODbL);\n"
-       "// podokręgi ZPN — zestawione z powiatów wg położenia klubów lig podokręgów w danych gry (przybliżenie).\n"
+       "// podokręgi ZPN — zestawione z powiatów wg położenia klubów lig podokręgów w danych gry (przybliżenie); w ZPN bez podokręgów\n"
+       "// w nazwach lig — strefy terytorialne grup klasy okręgowej (lub klasy A) wg przydziału grup na ścieżkach.\n"
        "// Układ: stożkowe konforemne Lamberta (równoleżniki 50° i 54°, środek 52°N 19°E), jednostki: km, oś y w dół.\n")
 with open(os.path.join(OUT, "mapaPolski.ts"), "w") as f:
     f.write(NAG)
@@ -421,7 +447,8 @@ with open(os.path.join(OUT, "mapaPolski.ts"), "w") as f:
     f.write("export const MIASTA_MAPY: { n: string; x: number; y: number; t: number }[] = " + J(MIASTA_OUT) + ";\n")
     f.write("export const SZCZYTY: { n: string; h: number; x: number; y: number }[] = " + J(SZCZYTY_OUT) + ";\n")
     f.write("export const KRAINY: { n: string; x: number; y: number; t: \"g\" | \"k\" | \"m\" }[] = " + J(KRAINY_OUT) + ";\n")
-    f.write("export const PODOKREGI: Record<string, { n: string; d: string; l: [number, number]; p: number }[]> = " + J(PODOKREGI) + ";\n")
+    f.write("// t: \"strefa\" — strefa terytorialna grupy (ZPN bez podokręgów w nazwach lig), inaczej podokręg/okręg ZPN.\n")
+    f.write("export const PODOKREGI: Record<string, { n: string; d: string; l: [number, number]; p: number; t?: \"strefa\" }[]> = " + J(PODOKREGI) + ";\n")
     f.write("export const PODOKREGI_GRANICE: Record<string, string> = " + J(PODOKREGI_GR) + ";\n")
 with open(os.path.join(OUT, "mapaRelief.ts"), "w") as f:
     f.write("// WYGENEROWANE skryptem scripts/mapa/buduj_mape.py — cieniowany relief Polski i okolic (Terrain Tiles: SRTM / EU-DEM —\n"

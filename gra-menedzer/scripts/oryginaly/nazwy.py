@@ -115,8 +115,9 @@ def etap(kluby, dane, woj=None, napraw=False, log=print):
             if kl in nazwy_gry:
                 continue
             t = tozsamosc(kl)
-            if t and toz_gry.get(t) and len(t.split()) >= 2:
-                wynik["pisownie"].append({"plik": slown, "klucz": kl, "wGrze": sorted(toz_gry[t])})
+            w_grze = sorted(n for n in toz_gry.get(t, ()) if not pierwsza(n))  # rezerwy dziedziczą po 1. drużynie — to nie wariant
+            if t and w_grze and len(t.split()) >= 2 and not pierwsza(kl):
+                wynik["pisownie"].append({"plik": slown, "klucz": kl, "wGrze": w_grze})
     if napraw:
         generuj_ts(wynik, log)
     return wynik

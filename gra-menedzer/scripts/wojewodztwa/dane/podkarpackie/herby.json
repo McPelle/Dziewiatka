@@ -126,10 +126,14 @@
  "9020": {
   "status": "nowy",
   "klucz": "9020",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/e/ad2417fc87faad76e5d39a7f15daac423fdafd.gif",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2024/02/PogonSokol_Lubaczow.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/e/ad2417fc87faad76e5d39a7f15daac423fdafd.gif",
   "kolory": [
-   "#3070b0",
-   "#101010"
+   "#f0f0f0",
+   "#105090"
   ]
  },
  "6114": {
@@ -616,10 +620,14 @@
  "1281": {
   "status": "nowy",
   "klucz": "1281",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/e/a930fc6b720de5412eb0ceef0ecbf3360303bb.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/ZamczyskoMrukowa.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/e/a930fc6b720de5412eb0ceef0ecbf3360303bb.jpg",
   "kolory": [
-   "#309050",
-   "#b03010"
+   "#d03030",
+   "#309050"
   ]
  },
  "993": {
@@ -679,21 +687,24 @@
  "1014": {
   "status": "nowy",
   "klucz": "1014",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/9/263a03819c66f9517b4e7d6fdc6665c1d03074.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://orzelwn.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Orzeł Wólka Niedźwiedzka”",
-  "podobienstwo": 0.882,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1014.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/OrzelWN.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/9/263a03819c66f9517b4e7d6fdc6665c1d03074.jpg",
   "kolory": [
-   "#90d090",
+   "#703030",
    "#107030"
   ]
  },
  "6102": {
   "status": "nowy",
   "klucz": "6102",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/7/5d87fba226712644355e1b98332618bb322b99.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/RzemieslnikStrazow.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/7/5d87fba226712644355e1b98332618bb322b99.jpg",
   "kolory": [
    "#f0f0f0",
    "#101010"
@@ -966,9 +977,13 @@
   "status": "nowy",
   "klucz": "1121",
   "zrodlo": "https://static.futbolowo.pl/assets/300/a/5/ea4586ea9e9b03d0114a95788d9f3496841793.jpg",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/5/ea4586ea9e9b03d0114a95788d9f3496841793.jpg",
   "kolory": [
    "#f01010",
-   "#f0f010"
+   "#101010"
   ]
  },
  "1143": {
@@ -1714,10 +1729,14 @@
  "1266": {
   "status": "nowy",
   "klucz": "1266",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/b/72272b1889d08a531d15291be5c12d09b774da.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/LotniarzBezmiechowa.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/b/72272b1889d08a531d15291be5c12d09b774da.jpg",
   "kolory": [
-   "#101010",
-   "#d01030"
+   "#d01010",
+   "#1030b0"
   ]
  },
  "985": {
@@ -1759,10 +1778,14 @@
  "1069": {
   "status": "nowy",
   "klucz": "1069",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/1/b29df306f64b8de4c4256461582b3c5df52cbc.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/LKSIzdebki_75.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/1/b29df306f64b8de4c4256461582b3c5df52cbc.jpg",
   "kolory": [
    "#f0f0f0",
-   "#701010"
+   "#d01010"
   ]
  },
  "998": {
@@ -1786,7 +1809,11 @@
  "1077": {
   "status": "nowy",
   "klucz": "1077",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/0/f6279768d6e3cc7de03580626d54f79c212c82.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2024/02/Orion_Pielnia.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/0/f6279768d6e3cc7de03580626d54f79c212c82.png",
   "kolory": [
    "#105090",
    "#f0f0f0"
@@ -1822,10 +1849,14 @@
  "1305": {
   "status": "nowy",
   "klucz": "1305",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/2/18f3db1e1724685499a67f0c5b2edac9dae2d3.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/02/LKSGorki_.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/2/18f3db1e1724685499a67f0c5b2edac9dae2d3.jpg",
   "kolory": [
    "#101010",
-   "#303030"
+   "#f0d010"
   ]
  },
  "6006": {
@@ -1876,10 +1907,14 @@
  "1066": {
   "status": "nowy",
   "klucz": "1066",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/6/851847bb4d71c86b306e293ac876cb2f09887f.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2024/11/Plomien_Zmiennica.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/6/851847bb4d71c86b306e293ac876cb2f09887f.jpg",
   "kolory": [
-   "#501010",
-   "#f0f0f0"
+   "#f0f0f0",
+   "#f01010"
   ]
  },
  "1297": {
@@ -3251,8 +3286,12 @@
   "status": "nowy",
   "klucz": "5999",
   "zrodlo": "https://static.futbolowo.pl/assets/300/3/6/3bd29872364c6589d002fc46b2931c64c7cfce.jpg",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/3/6/3bd29872364c6589d002fc46b2931c64c7cfce.jpg",
   "kolory": [
-   "#103070",
+   "#d0b070",
    "#305090"
   ]
  },
@@ -3290,9 +3329,13 @@
   "status": "nowy",
   "klucz": "9256",
   "zrodlo": "https://static.futbolowo.pl/assets/300/8/f/5196973077e20803726f63d2b0a27ffd55843f.png",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/f/5196973077e20803726f63d2b0a27ffd55843f.png",
   "kolory": [
    "#101010",
-   "#705030"
+   "#907030"
   ]
  },
  "6003": {
@@ -3334,10 +3377,14 @@
  "1303": {
   "status": "nowy",
   "klucz": "1303",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/0/5569f7443def674a9f0a89daf389a5e08dfb55.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/LKSGlebokie.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/0/5569f7443def674a9f0a89daf389a5e08dfb55.jpg",
   "kolory": [
-   "#507090",
-   "#305070"
+   "#f0f0f0",
+   "#f03030"
   ]
  },
  "5988": {
@@ -3416,8 +3463,12 @@
   "status": "nowy",
   "klucz": "6743",
   "zrodlo": "https://static.futbolowo.pl/assets/300/9/4/f154889cc4206d0e6de90ab47572988cb09b45.jpg",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/4/f154889cc4206d0e6de90ab47572988cb09b45.jpg",
   "kolory": [
-   "#101050",
+   "#303050",
    "#101030"
   ]
  },
@@ -3442,10 +3493,14 @@
  "1283": {
   "status": "nowy",
   "klucz": "1283",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/0/765f1d1c537c15074b6295c054a6a220903ec8.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/RedziniankaWojaszowka.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/0/765f1d1c537c15074b6295c054a6a220903ec8.jpg",
   "kolory": [
-   "#305050",
-   "#303050"
+   "#f0f0f0",
+   "#305050"
   ]
  },
  "1295": {
@@ -3674,10 +3729,14 @@
  "10021": {
   "status": "nowy",
   "klucz": "10021",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/6/d4219b06ff2927f5dd4427ccb73e487bb76139.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/10/KSArlamow.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/6/d4219b06ff2927f5dd4427ccb73e487bb76139.jpg",
   "kolory": [
-   "#101010",
-   "#f0f0f0"
+   "#f0f0f0",
+   "#101010"
   ]
  },
  "1331": {
@@ -4188,10 +4247,14 @@
  "6322": {
   "status": "nowy",
   "klucz": "6322",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/1/008330036e4f87761fe9ad502c254e70a3389b.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/10/GrunwaldPolomia.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://bazaherbow.pl/",
+  "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/1/008330036e4f87761fe9ad502c254e70a3389b.jpg",
   "kolory": [
-   "#b0b0b0",
-   "#d0d0d0"
+   "#f0f0f0",
+   "#103010"
   ]
  },
  "6122": {

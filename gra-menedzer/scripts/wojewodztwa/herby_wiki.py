@@ -71,7 +71,7 @@ def main():
     for fid, k in kl.items():
         h = hw.get(fid) or {}
         idm = k.get("idMeczowe")
-        if h.get("status") in ("nowy", "istnieje") or not idm or idm == fid or re.search(r"\s(II|III|IV)(\s|/|$)", k["nazwaZrodlo"]):
+        if h.get("status") in ("nowy", "istnieje") or not idm or str(idm) == "0" or idm == fid or re.search(r"\s(II|III|IV)(\s|/|$)", k["nazwaZrodlo"]):
             continue
         b = pobierz(regio.herb_url(idm), c, binarny=True)
         if not b or herbylib.jest_zaslepka(b, __import__("collections").Counter()):

@@ -1,0 +1,1595 @@
+{
+ "1066": {
+  "plik": "assets/herby/1066.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kandydat",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/plomien-zmiennica (herb https://futbolowe.abceo.pl/images/kluby/plomien-zmiennica.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/plomien-zmiennica.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "data": "2026-12-03"
+ },
+ "nowy-sla-sokol-olsztyn": {
+  "klub": "Sokół Olsztyn",
+  "druzyny": [
+   "Sokół Olsztyn"
+  ],
+  "woj": "śląskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/sokol-olsztyn (herb https://futbolowe.abceo.pl/images/kluby/sokol-olsztyn.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/sokol-olsztyn.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-sla-sokol-olsztyn",
+  "powod": [
+   "tło niewycięte"
+  ],
+  "plik": "assets/herby/nowy-sla-sokol-olsztyn.png"
+ },
+ "691": {
+  "plik": "assets/herby/691.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kolor",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/e/a753b93a3ed7a585d1f44833cfc745b82da1a2.png",
+  "url": "https://static.futbolowo.pl/assets/300/3/e/a753b93a3ed7a585d1f44833cfc745b82da1a2.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "7305": {
+  "plik": "assets/herby/7305.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kolor",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/e/a753b93a3ed7a585d1f44833cfc745b82da1a2.png",
+  "url": "https://static.futbolowo.pl/assets/300/3/e/a753b93a3ed7a585d1f44833cfc745b82da1a2.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "7201": {
+  "plik": "assets/herby/7201.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/e/47601ef8ab66e63bac29d1151eef527aa8afca.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/a/e/47601ef8ab66e63bac29d1151eef527aa8afca.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "6743": {
+  "plik": "assets/herby/6743.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/4/f154889cc4206d0e6de90ab47572988cb09b45.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/9/4/f154889cc4206d0e6de90ab47572988cb09b45.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "1303": {
+  "plik": "assets/herby/1303.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/0/5569f7443def674a9f0a89daf389a5e08dfb55.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/0/0/5569f7443def674a9f0a89daf389a5e08dfb55.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "556": {
+  "plik": "assets/herby/556.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/d/8c432e0cca8d7add819b644bda071aabc71545.png",
+  "url": "https://static.futbolowo.pl/assets/300/3/d/8c432e0cca8d7add819b644bda071aabc71545.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "nowy-sla-dragon-rusinowice": {
+  "plik": "assets/herby/nowy-sla-dragon-rusinowice.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "nowy-dol-orleta-krosnowice": {
+  "plik": "assets/herby/nowy-dol-orleta-krosnowice.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kandydat",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/orleta-krosnowice (herb https://futbolowe.abceo.pl/images/kluby/orleta-krosnowice.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/orleta-krosnowice.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "data": "2026-12-03"
+ },
+ "9020": {
+  "plik": "assets/herby/9020.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kolor",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/e/ad2417fc87faad76e5d39a7f15daac423fdafd.gif",
+  "url": "https://static.futbolowo.pl/assets/300/4/e/ad2417fc87faad76e5d39a7f15daac423fdafd.gif",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "1281": {
+  "plik": "assets/herby/1281.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kandydat",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/zamczysko-mrukowa (herb https://futbolowe.abceo.pl/images/kluby/zamczysko-mrukowa.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/zamczysko-mrukowa.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "data": "2026-12-03"
+ },
+ "1305": {
+  "plik": "assets/herby/1305.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/2/18f3db1e1724685499a67f0c5b2edac9dae2d3.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/f/2/18f3db1e1724685499a67f0c5b2edac9dae2d3.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "1077": {
+  "plik": "assets/herby/1077.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/0/f6279768d6e3cc7de03580626d54f79c212c82.png",
+  "url": "https://static.futbolowo.pl/assets/300/9/0/f6279768d6e3cc7de03580626d54f79c212c82.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "5957": {
+  "plik": "assets/herby/5957.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "9256": {
+  "plik": "assets/herby/9256.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/f/5196973077e20803726f63d2b0a27ffd55843f.png",
+  "url": "https://static.futbolowo.pl/assets/300/8/f/5196973077e20803726f63d2b0a27ffd55843f.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "5999": {
+  "plik": "assets/herby/5999.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/6/3bd29872364c6589d002fc46b2931c64c7cfce.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/3/6/3bd29872364c6589d002fc46b2931c64c7cfce.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "3951": {
+  "plik": "assets/herby/3951.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/9/ce253afb39932efad9a8a13ea01703277be27a.png",
+  "url": "https://static.futbolowo.pl/assets/300/7/9/ce253afb39932efad9a8a13ea01703277be27a.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "9573": {
+  "plik": "assets/herby/9573.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/9/ce253afb39932efad9a8a13ea01703277be27a.png",
+  "url": "https://static.futbolowo.pl/assets/300/7/9/ce253afb39932efad9a8a13ea01703277be27a.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "nowy-sla-plomien-kobyla": {
+  "plik": "assets/herby/nowy-sla-plomien-kobyla.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "8100": {
+  "plik": "assets/herby/8100.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/zks-orly-zagorow-jpg-1745.jpg",
+  "url": "https://wielkopolskizpn.pl/files/document/314/zks-orly-zagorow-jpg-1745.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "5903": {
+  "plik": "assets/herby/5903.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "8944": {
+  "plik": "assets/herby/8944.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/a/c9c5153a28ec394271d3a05ee6bdfccf1e3de9.png",
+  "url": "https://static.futbolowo.pl/assets/300/4/a/c9c5153a28ec394271d3a05ee6bdfccf1e3de9.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "9657": {
+  "plik": "assets/herby/9657.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/a/c9c5153a28ec394271d3a05ee6bdfccf1e3de9.png",
+  "url": "https://static.futbolowo.pl/assets/300/4/a/c9c5153a28ec394271d3a05ee6bdfccf1e3de9.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "7474": {
+  "plik": "assets/herby/7474.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/d/2b807ee57a3cf345ec4d9525ced31dc9968165.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/4/d/2b807ee57a3cf345ec4d9525ced31dc9968165.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "5941": {
+  "klub": "Jutrzenka Giebułtów",
+  "druzyny": [
+   "Jutrzenka Giebułtów"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/jutrzenka-giebultow (herb https://futbolowe.abceo.pl/images/kluby/jutrzenka-giebultow.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/jutrzenka-giebultow.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5941",
+  "powod": [
+   "tło niewycięte"
+  ],
+  "plik": "assets/herby/5941.png"
+ },
+ "1283": {
+  "plik": "assets/herby/1283.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/0/765f1d1c537c15074b6295c054a6a220903ec8.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/7/0/765f1d1c537c15074b6295c054a6a220903ec8.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "4031": {
+  "plik": "assets/herby/4031.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/6/8f26ef731cbc2c63f91a1cc65024c9bb5ef21e.png",
+  "url": "https://static.futbolowo.pl/assets/300/8/6/8f26ef731cbc2c63f91a1cc65024c9bb5ef21e.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "115": {
+  "plik": "assets/herby/115.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kolor",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/d/c1dc4d66c87696fb5a174ceeff832de4bf7200.png",
+  "url": "https://static.futbolowo.pl/assets/300/0/d/c1dc4d66c87696fb5a174ceeff832de4bf7200.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "7692": {
+  "plik": "assets/herby/7692.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/1/c/e69f192c0ac27d9c1c097349f979c5ed1c5e8b.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/1/c/e69f192c0ac27d9c1c097349f979c5ed1c5e8b.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "4015": {
+  "plik": "assets/herby/4015.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/9/7a22b85771bf927aceea0929dc5045a1890f6d.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/e/9/7a22b85771bf927aceea0929dc5045a1890f6d.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "nowy-sla-orzel-bobrowniki": {
+  "plik": "assets/herby/nowy-sla-orzel-bobrowniki.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "nowy-opo-sokol-boguchwalow": {
+  "plik": "assets/herby/nowy-opo-sokol-boguchwalow.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kolor",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "8005": {
+  "plik": "assets/herby/8005.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "biel",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/a/2f8634f2cf21bcade8cc9431867b82e39e8eb3.png",
+  "url": "https://static.futbolowo.pl/assets/300/f/a/2f8634f2cf21bcade8cc9431867b82e39e8eb3.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "496": {
+  "plik": "assets/herby/496.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kolor",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/8/500daaf9909caeefc341df7a99d3858523e1f3.gif",
+  "url": "https://static.futbolowo.pl/assets/300/e/8/500daaf9909caeefc341df7a99d3858523e1f3.gif",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "5752": {
+  "plik": "assets/herby/5752.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "10021": {
+  "plik": "assets/herby/10021.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/b/6/d4219b06ff2927f5dd4427ccb73e487bb76139.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/b/6/d4219b06ff2927f5dd4427ccb73e487bb76139.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "4210": {
+  "plik": "assets/herby/4210.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/6/c89aec61f41e9e7be0e3191e889ae84e16738f.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/5/6/c89aec61f41e9e7be0e3191e889ae84e16738f.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "1069": {
+  "plik": "assets/herby/1069.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/1/b29df306f64b8de4c4256461582b3c5df52cbc.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/c/1/b29df306f64b8de4c4256461582b3c5df52cbc.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "1014": {
+  "plik": "assets/herby/1014.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/9/263a03819c66f9517b4e7d6fdc6665c1d03074.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/4/9/263a03819c66f9517b4e7d6fdc6665c1d03074.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "5779": {
+  "plik": "assets/herby/5779.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "1121": {
+  "plik": "assets/herby/1121.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/5/ea4586ea9e9b03d0114a95788d9f3496841793.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/a/5/ea4586ea9e9b03d0114a95788d9f3496841793.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "838": {
+  "plik": "assets/herby/838.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/4/c043df42d60351ddb0b9ab068d20545e83ada5.png",
+  "url": "https://static.futbolowo.pl/assets/300/0/4/c043df42d60351ddb0b9ab068d20545e83ada5.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "386": {
+  "plik": "assets/herby/386.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/4/c043df42d60351ddb0b9ab068d20545e83ada5.png",
+  "url": "https://static.futbolowo.pl/assets/300/0/4/c043df42d60351ddb0b9ab068d20545e83ada5.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "1266": {
+  "plik": "assets/herby/1266.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/b/72272b1889d08a531d15291be5c12d09b774da.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/a/b/72272b1889d08a531d15291be5c12d09b774da.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "8894": {
+  "plik": "assets/herby/8894.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/0/96daf289c1333e58f7ce638eb0efca59e1d65c.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/c/0/96daf289c1333e58f7ce638eb0efca59e1d65c.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "nowy-sla-gwarek-zabrze": {
+  "plik": "assets/herby/nowy-sla-gwarek-zabrze.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "biel",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "9844": {
+  "plik": "assets/herby/9844.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/6/bc32810e790a20505d480973e5f4e670d1d6f5.png",
+  "url": "https://static.futbolowo.pl/assets/300/8/6/bc32810e790a20505d480973e5f4e670d1d6f5.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "598": {
+  "plik": "assets/herby/598.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/6/bc32810e790a20505d480973e5f4e670d1d6f5.png",
+  "url": "https://static.futbolowo.pl/assets/300/8/6/bc32810e790a20505d480973e5f4e670d1d6f5.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "6322": {
+  "plik": "assets/herby/6322.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/1/008330036e4f87761fe9ad502c254e70a3389b.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/8/1/008330036e4f87761fe9ad502c254e70a3389b.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "nowy-sla-orzel-pawonkow": {
+  "klub": "Orzeł Pawonków",
+  "druzyny": [
+   "Orzeł Pawonków"
+  ],
+  "woj": "śląskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/orzel-pawonkow (herb https://futbolowe.abceo.pl/images/kluby/orzel-pawonkow.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/orzel-pawonkow.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-sla-orzel-pawonkow",
+  "powod": [
+   "tło niewycięte"
+  ],
+  "plik": "assets/herby/nowy-sla-orzel-pawonkow.png"
+ },
+ "3939": {
+  "plik": "assets/herby/3939.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/5/0a8cbc48efbc12add04c775506b0a3351249b5.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/4/5/0a8cbc48efbc12add04c775506b0a3351249b5.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "4142": {
+  "plik": "assets/herby/4142.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/4/0aa8213e7f14a5f6a9c18e6a41cc9e4bc1f44a.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/8/4/0aa8213e7f14a5f6a9c18e6a41cc9e4bc1f44a.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "3652": {
+  "plik": "assets/herby/3652.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-zjednoczeni-pudliszki-png-kolor-1147.png",
+  "url": "https://wielkopolskizpn.pl/files/document/314/lks-zjednoczeni-pudliszki-png-kolor-1147.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "8300": {
+  "plik": "assets/herby/8300.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/c/8e35693e413bcb12b63aa306eb9aa0ac15b6f3.png",
+  "url": "https://static.futbolowo.pl/assets/300/4/c/8e35693e413bcb12b63aa306eb9aa0ac15b6f3.png",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "3935": {
+  "plik": "assets/herby/3935.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/1/3/7f2a0e40a09914af4e412c6fbe254cf4cd5af3.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/1/3/7f2a0e40a09914af4e412c6fbe254cf4cd5af3.jpg",
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "5691": {
+  "klub": "Powiśle Bolesław",
+  "woj": "małopolskie",
+  "plik": "assets/herby/5691.png",
+  "tryb": "podmiana pliku w miejscu (plik był pusty — czarny kwadrat)",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5691.jpg (tabela Klasa B Żabno, regiowyniki.pl)",
+  "url": "https://static.regiowyniki.pl/flags/5691.jpg",
+  "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze",
+  "typ": "regiowyniki",
+  "data": "2026-12-03"
+ },
+ "pomorskie/pom-kaszubia-koscierzyna": {
+  "plik": "assets/herby/pomorskie/pom-kaszubia-koscierzyna.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kolor",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "znalezione/lzs-keblowo": {
+  "plik": "assets/herby/znalezione/lzs-keblowo.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "zachodniopomorskie/zp-gwardia-koszalin": {
+  "plik": "assets/herby/zachodniopomorskie/zp-gwardia-koszalin.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kandydat",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/gwardia-koszalin",
+  "url": "https://futbolowe.abceo.pl/images/kluby/gwardia-koszalin.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "data": "2026-12-03"
+ },
+ "kujawsko-pomorskie/kp-chelminianka-chelmno": {
+  "plik": "assets/herby/kujawsko-pomorskie/kp-chelminianka-chelmno.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kandydat",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/chelminianka-chelmno",
+  "url": "https://futbolowe.abceo.pl/images/kluby/chelminianka-chelmno.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "data": "2026-12-03"
+ },
+ "kujawsko-pomorskie/kp-stal-grudziadz": {
+  "plik": "assets/herby/kujawsko-pomorskie/kp-stal-grudziadz.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "kandydat",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/stal-grudziadz",
+  "url": "https://futbolowe.abceo.pl/images/kluby/stal-grudziadz.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "data": "2026-12-03"
+ },
+ "znalezione/wzgorze-raciazek": {
+  "plik": "assets/herby/znalezione/wzgorze-raciazek.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "gc",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "nowy-opo-lzs-siestrzechowice": {
+  "plik": "assets/herby/nowy-opo-lzs-siestrzechowice.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "nowy-sla-naprzod-ostrowy": {
+  "plik": "assets/herby/nowy-sla-naprzod-ostrowy.png",
+  "tryb": "podmiana pliku w miejscu (tło usunięte)",
+  "metoda": "zal",
+  "zrodlo": "obecny plik (kopia sprzed zmiany)",
+  "url": null,
+  "licencja": "jak dotychczas w grze (znak klubu ze strony klubu/związku/serwisu wyników)",
+  "data": "2026-12-03"
+ },
+ "nowy-dol-iskra-jaszkowa-dolna": {
+  "klub": "Iskra Jaszkowa Dolna",
+  "druzyny": [
+   "Iskra Jaszkowa Dolna"
+  ],
+  "woj": "dolnośląskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-jaszkowa-dolna (herb https://futbolowe.abceo.pl/images/kluby/iskra-jaszkowa-dolna.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/iskra-jaszkowa-dolna.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-dol-iskra-jaszkowa-dolna",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-dol-iskra-jaszkowa-dolna.png"
+ },
+ "nowy-dol-zaglebie-walbrzych": {
+  "klub": "Zagłębie Wałbrzych",
+  "druzyny": [
+   "Zagłębie Wałbrzych",
+   "Zagłębie II Wałbrzych"
+  ],
+  "woj": "dolnośląskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/zaglebie-walbrzych (herb https://futbolowe.abceo.pl/images/kluby/zaglebie-walbrzych.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/zaglebie-walbrzych.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-dol-zaglebie-walbrzych",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "assets/herby/nowy-dol-zaglebie-walbrzych.png"
+ },
+ "or-gks-waganiec": {
+  "klub": "GKS Waganiec",
+  "druzyny": [
+   "GKS Waganiec"
+  ],
+  "woj": "kujawsko-pomorskie",
+  "zrodlo": "https://static.regiowyniki.pl/flags/9950.jpg (tabela https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Kujawsko-Pomorskie/Klasa_B/Wloclawek/)",
+  "url": "https://static.regiowyniki.pl/flags/9950.jpg",
+  "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze",
+  "typ": "regiowyniki",
+  "tryb": "nowy plik",
+  "poprzedni": null,
+  "powod": [
+   "generowany"
+  ],
+  "plik": "assets/herby/oryginaly/gks-waganiec.png"
+ },
+ "nowy-lub-lzs-bobrowko": {
+  "klub": "LZS Bobrówko",
+  "druzyny": [
+   "LZS Bobrówko"
+  ],
+  "woj": "lubuskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/lzs-bobrowko (herb https://futbolowe.abceo.pl/images/kluby/lzs-bobrowko.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/lzs-bobrowko.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-lub-lzs-bobrowko",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-lub-lzs-bobrowko.png"
+ },
+ "nowy-lub-gkp-bogdaniec": {
+  "klub": "GKP Bogdaniec",
+  "druzyny": [
+   "GKP Bogdaniec",
+   "GKP II Bogdaniec"
+  ],
+  "woj": "lubuskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/gkp-bogdaniec (herb https://futbolowe.abceo.pl/images/kluby/gkp-bogdaniec.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/gkp-bogdaniec.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-lub-gkp-bogdaniec",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "assets/herby/nowy-lub-gkp-bogdaniec.png"
+ },
+ "nowy-lub-carina-gubin": {
+  "klub": "Carina Gubin",
+  "druzyny": [
+   "Carina II Gubin"
+  ],
+  "woj": "lubuskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/carina-gubin (herb https://futbolowe.abceo.pl/images/kluby/carina-gubin.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/carina-gubin.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-lub-carina-gubin",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-lub-carina-gubin.png"
+ },
+ "nowy-lub-iskra-janczewo": {
+  "klub": "Iskra Janczewo",
+  "druzyny": [
+   "Iskra Janczewo"
+  ],
+  "woj": "lubuskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-janczewo (herb https://futbolowe.abceo.pl/images/kluby/iskra-janczewo.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/iskra-janczewo.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-lub-iskra-janczewo",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-lub-iskra-janczewo.png"
+ },
+ "nowy-lub-korona-kozuchow": {
+  "klub": "Korona Kożuchów",
+  "druzyny": [
+   "Korona Kożuchów",
+   "Korona II Kożuchów"
+  ],
+  "woj": "lubuskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/korona-kozuchow (herb https://futbolowe.abceo.pl/images/kluby/korona-kozuchow.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/korona-kozuchow.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-lub-korona-kozuchow",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-lub-korona-kozuchow.png"
+ },
+ "nowy-lub-lubniewiczanka-lubniewice": {
+  "klub": "Lubniewiczanka Lubniewice",
+  "druzyny": [
+   "Lubniewiczanka Lubniewice"
+  ],
+  "woj": "lubuskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/lubniewiczanka-lubniewice (herb https://futbolowe.abceo.pl/images/kluby/lubniewiczanka-lubniewice.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/lubniewiczanka-lubniewice.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-lub-lubniewiczanka-lubniewice",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-lub-lubniewiczanka-lubniewice.png"
+ },
+ "nowy-lub-warta-slonsk": {
+  "klub": "Warta Słońsk",
+  "druzyny": [
+   "Warta Słońsk"
+  ],
+  "woj": "lubuskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/warta-slonsk (herb https://futbolowe.abceo.pl/images/kluby/warta-slonsk.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/warta-slonsk.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-lub-warta-slonsk",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "assets/herby/nowy-lub-warta-slonsk.png"
+ },
+ "5856": {
+  "klub": "Arka Babice",
+  "druzyny": [
+   "Arka Babice"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/arka-babice (herb https://futbolowe.abceo.pl/images/kluby/arka-babice.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/arka-babice.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5856",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/5856.png"
+ },
+ "1430": {
+  "klub": "Watra Białka Tatrzańska",
+  "druzyny": [
+   "Watra Białka Tatrzańska"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/watra-bialka-tatrzanska (herb https://futbolowe.abceo.pl/images/kluby/watra-bialka-tatrzanska.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/watra-bialka-tatrzanska.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "1430",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/1430.png"
+ },
+ "5824": {
+  "klub": "Błękitni Modlnica",
+  "druzyny": [
+   "Błękitni Modlnica",
+   "Błękitni II Modlnica"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/blekitni-modlnica (herb https://futbolowe.abceo.pl/images/kluby/blekitni-modlnica.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/blekitni-modlnica.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5824",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/5824.png"
+ },
+ "5871": {
+  "klub": "KS Chełmek",
+  "druzyny": [
+   "KS Chełmek"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/ks-chelmek (herb https://futbolowe.abceo.pl/images/kluby/ks-chelmek.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/ks-chelmek.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5871",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "assets/herby/5871.png"
+ },
+ "5437": {
+  "klub": "Ciężkowianka Jaworzno",
+  "druzyny": [
+   "Ciężkowianka Jaworzno"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/ciezkowianka-jaworzno (herb https://futbolowe.abceo.pl/images/kluby/ciezkowianka-jaworzno.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/ciezkowianka-jaworzno.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5437",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/5437.png"
+ },
+ "5360": {
+  "klub": "Gwiazda Ściejowice",
+  "druzyny": [
+   "Gwiazda Ściejowice"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/gwiazda-sciejowice (herb https://futbolowe.abceo.pl/images/kluby/gwiazda-sciejowice.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/gwiazda-sciejowice.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5360",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/5360.png"
+ },
+ "7914": {
+  "klub": "KR Jodłówka",
+  "druzyny": [
+   "KR Jodłówka"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/kr-jodlowka (herb https://futbolowe.abceo.pl/images/kluby/kr-jodlowka.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/kr-jodlowka.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "7914",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/7914.png"
+ },
+ "5825": {
+  "klub": "Sportowiec Modlniczka",
+  "druzyny": [
+   "Sportowiec Modlniczka"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/sportowiec-modlniczka (herb https://futbolowe.abceo.pl/images/kluby/sportowiec-modlniczka.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/sportowiec-modlniczka.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5825",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/5825.png"
+ },
+ "5585": {
+  "klub": "KS Niwka",
+  "druzyny": [
+   "KS Niwka"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/lks-niwka (herb https://futbolowe.abceo.pl/images/kluby/lks-niwka.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/lks-niwka.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5585",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/5585.png"
+ },
+ "5703": {
+  "klub": "Novi/Rzezawianka Rzezawa",
+  "druzyny": [
+   "Novi/Rzezawianka Rzezawa"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/novi-rzezawianka-rzezawa (herb https://futbolowe.abceo.pl/images/kluby/novi-rzezawianka-rzezawa.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/novi-rzezawianka-rzezawa.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5703",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/5703.png"
+ },
+ "5889": {
+  "klub": "Poprad Rytro",
+  "druzyny": [
+   "Poprad Rytro"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/poprad-rytro (herb https://futbolowe.abceo.pl/images/kluby/poprad-rytro.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/poprad-rytro.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5889",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "assets/herby/5889.png"
+ },
+ "5811": {
+  "klub": "Radziszowianka Radziszów",
+  "druzyny": [
+   "Radziszowianka Radziszów"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/radziszowianka-radziszow (herb https://futbolowe.abceo.pl/images/kluby/radziszowianka-radziszow.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/radziszowianka-radziszow.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5811",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "assets/herby/5811.png"
+ },
+ "5943": {
+  "klub": "MKS Trzebinia",
+  "druzyny": [
+   "MKS Trzebinia",
+   "MKS II Trzebinia"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/mks-trzebinia (herb https://futbolowe.abceo.pl/images/kluby/mks-trzebinia.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/mks-trzebinia.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5943",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/5943.png"
+ },
+ "5869": {
+  "klub": "Zagórzanka Zagórze",
+  "druzyny": [
+   "Zagórzanka Zagórze"
+  ],
+  "woj": "małopolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/zagorzanka-zagorze (herb https://futbolowe.abceo.pl/images/kluby/zagorzanka-zagorze.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/zagorzanka-zagorze.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "5869",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/5869.png"
+ },
+ "nowy-opo-start-jelowa": {
+  "klub": "Start Jełowa",
+  "druzyny": [
+   "Start Jełowa"
+  ],
+  "woj": "opolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/start-jelowa (herb https://futbolowe.abceo.pl/images/kluby/start-jelowa.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/start-jelowa.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-opo-start-jelowa",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-opo-start-jelowa.png"
+ },
+ "or-lzs-koscieliska": {
+  "klub": "LZS Kościeliska",
+  "druzyny": [
+   "LZS Kościeliska"
+  ],
+  "woj": "opolskie",
+  "zrodlo": "https://lzskoscieliska.futbolowo.pl/club/15812 (herb https://static.futbolowo.pl/assets/300/c/5/47fc3887895222399f71b6f65a97c2430f2b6c.jpg)",
+  "url": "https://static.futbolowo.pl/assets/300/c/5/47fc3887895222399f71b6f65a97c2430f2b6c.jpg",
+  "licencja": "herb klubu ze strony klubu (futbolowo.pl) — jak dotychczas w grze",
+  "typ": "futbolowo",
+  "tryb": "nowy plik",
+  "poprzedni": null,
+  "powod": [
+   "generowany"
+  ],
+  "plik": "assets/herby/oryginaly/lzs-koscieliska.png"
+ },
+ "nowy-opo-otmet-krapkowice": {
+  "klub": "Otmęt Krapkowice",
+  "druzyny": [
+   "Otmęt Krapkowice"
+  ],
+  "woj": "opolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/otmet-krapkowice (herb https://futbolowe.abceo.pl/images/kluby/otmet-krapkowice.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/otmet-krapkowice.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-opo-otmet-krapkowice",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-opo-otmet-krapkowice.png"
+ },
+ "nowy-opo-lzs-kuniow": {
+  "klub": "LZS Kuniów",
+  "druzyny": [
+   "LZS Kuniów",
+   "LZS II Kuniów"
+  ],
+  "woj": "opolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/lzs-kuniow (herb https://futbolowe.abceo.pl/images/kluby/lzs-kuniow.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/lzs-kuniow.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-opo-lzs-kuniow",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-opo-lzs-kuniow.png"
+ },
+ "nowy-opo-lzs-scinawa-nyska": {
+  "klub": "LZS Ścinawa Nyska",
+  "druzyny": [
+   "LZS Ścinawa Nyska"
+  ],
+  "woj": "opolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/lzs-scinawa-nyska (herb https://futbolowe.abceo.pl/images/kluby/lzs-scinawa-nyska.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/lzs-scinawa-nyska.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-opo-lzs-scinawa-nyska",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-opo-lzs-scinawa-nyska.png"
+ },
+ "nowy-opo-polonia-proszkow": {
+  "klub": "Polonia Prószków",
+  "druzyny": [
+   "Polonia II Prószków",
+   "Polonia Prószków"
+  ],
+  "woj": "opolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/polonia-proszkow (herb https://futbolowe.abceo.pl/images/kluby/polonia-proszkow.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/polonia-proszkow.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-opo-polonia-proszkow",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-opo-polonia-proszkow.png"
+ },
+ "nowy-opo-ruch-zdzieszowice": {
+  "klub": "Ruch Zdzieszowice",
+  "druzyny": [
+   "Ruch Zdzieszowice"
+  ],
+  "woj": "opolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/ruch-zdzieszowice (herb https://futbolowe.abceo.pl/images/kluby/ruch-zdzieszowice.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/ruch-zdzieszowice.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-opo-ruch-zdzieszowice",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-opo-ruch-zdzieszowice.png"
+ },
+ "nowy-opo-mks-tulowice": {
+  "klub": "MKS Tułowice",
+  "druzyny": [
+   "MKS Tułowice"
+  ],
+  "woj": "opolskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/mks-tulowice (herb https://futbolowe.abceo.pl/images/kluby/mks-tulowice.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/mks-tulowice.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-opo-mks-tulowice",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-opo-mks-tulowice.png"
+ },
+ "nowy-pod-biebrza-goniadz": {
+  "klub": "Biebrza Goniądz",
+  "druzyny": [
+   "Biebrza Goniądz"
+  ],
+  "woj": "podlaskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/biebrza-goniadz (herb https://futbolowe.abceo.pl/images/kluby/biebrza-goniadz.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/biebrza-goniadz.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-pod-biebrza-goniadz",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-pod-biebrza-goniadz.png"
+ },
+ "nowy-pod-narew-choroszcz": {
+  "klub": "Narew Choroszcz",
+  "druzyny": [
+   "Narew Choroszcz"
+  ],
+  "woj": "podlaskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/narew-choroszcz (herb https://futbolowe.abceo.pl/images/kluby/narew-choroszcz.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/narew-choroszcz.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-pod-narew-choroszcz",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-pod-narew-choroszcz.png"
+ },
+ "nowy-pod-warmia-grajewo": {
+  "klub": "Warmia Grajewo",
+  "druzyny": [
+   "Warmia Grajewo",
+   "Warmia II Grajewo"
+  ],
+  "woj": "podlaskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/warmia-grajewo (herb https://futbolowe.abceo.pl/images/kluby/warmia-grajewo.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/warmia-grajewo.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-pod-warmia-grajewo",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-pod-warmia-grajewo.png"
+ },
+ "nowy-pod-puszcza-hajnowka": {
+  "klub": "Puszcza Hajnówka",
+  "druzyny": [
+   "Puszcza Hajnówka"
+  ],
+  "woj": "podlaskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/puszcza-hajnowka (herb https://futbolowe.abceo.pl/images/kluby/puszcza-hajnowka.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/puszcza-hajnowka.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-pod-puszcza-hajnowka",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-pod-puszcza-hajnowka.png"
+ },
+ "nowy-pod-ks-michalowo": {
+  "klub": "KS Michałowo",
+  "druzyny": [
+   "KS Michałowo"
+  ],
+  "woj": "podlaskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/ks-michalowo (herb https://futbolowe.abceo.pl/images/kluby/ks-michalowo.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/ks-michalowo.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-pod-ks-michalowo",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-pod-ks-michalowo.png"
+ },
+ "nowy-pod-mks-mielnik": {
+  "klub": "MKS Mielnik",
+  "druzyny": [
+   "MKS Mielnik"
+  ],
+  "woj": "podlaskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/mks-mielnik (herb https://futbolowe.abceo.pl/images/kluby/mks-mielnik.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/mks-mielnik.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-pod-mks-mielnik",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-pod-mks-mielnik.png"
+ },
+ "nowy-pod-rudnia-zabludow": {
+  "klub": "Rudnia Zabłudów",
+  "druzyny": [
+   "Rudnia Zabłudów"
+  ],
+  "woj": "podlaskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/rudnia-zabludow (herb https://futbolowe.abceo.pl/images/kluby/rudnia-zabludow.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/rudnia-zabludow.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-pod-rudnia-zabludow",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-pod-rudnia-zabludow.png"
+ },
+ "nowy-pod-ks-sniadowo": {
+  "klub": "KS Śniadowo",
+  "druzyny": [
+   "KS Śniadowo"
+  ],
+  "woj": "podlaskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/ks-sniadowo (herb https://futbolowe.abceo.pl/images/kluby/ks-sniadowo.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/ks-sniadowo.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-pod-ks-sniadowo",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-pod-ks-sniadowo.png"
+ },
+ "nowy-pod-sparta-1951-szepietowo": {
+  "klub": "Sparta 1951 Szepietowo",
+  "druzyny": [
+   "Sparta 1951 Szepietowo"
+  ],
+  "woj": "podlaskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/sparta-1951-szepietowo (herb https://futbolowe.abceo.pl/images/kluby/sparta-1951-szepietowo.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/sparta-1951-szepietowo.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-pod-sparta-1951-szepietowo",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-pod-sparta-1951-szepietowo.png"
+ },
+ "pom-brda-rytel": {
+  "klub": "Brda Rytel",
+  "druzyny": [
+   "Brda Rytel"
+  ],
+  "woj": "pomorskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/brda-rytel (herb https://futbolowe.abceo.pl/images/kluby/brda-rytel.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/brda-rytel.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "pom-brda-rytel",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/pomorskie/pom-brda-rytel.png"
+ },
+ "zn-nowi-nowa-cerkiew": {
+  "klub": "Nowi Nowa Cerkiew",
+  "druzyny": [
+   "Nowi Nowa Cerkiew"
+  ],
+  "woj": "pomorskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/nowi-nowa-cerkiew (herb https://futbolowe.abceo.pl/images/kluby/nowi-nowa-cerkiew.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/nowi-nowa-cerkiew.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "zn-nowi-nowa-cerkiew",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/znalezione/nowi-nowa-cerkiew.png"
+ },
+ "pom-powisle-dzierzgon": {
+  "klub": "Powiśle Dzierzgoń",
+  "druzyny": [
+   "Powiśle Dzierzgoń"
+  ],
+  "woj": "pomorskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/powisle-dzierzgon (herb https://futbolowe.abceo.pl/images/kluby/powisle-dzierzgon.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/powisle-dzierzgon.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "pom-powisle-dzierzgon",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/pomorskie/pom-powisle-dzierzgon.png"
+ },
+ "zn-sparta-konarzyny": {
+  "klub": "Sparta Konarzyny",
+  "druzyny": [
+   "Sparta Konarzyny"
+  ],
+  "woj": "pomorskie",
+  "zrodlo": "https://spartakonarzyny.futbolowo.pl/club/8417 (herb https://static.futbolowo.pl/assets/300/9/e/66dd7d95a4c5249cd351933de35f2e394e2b93.jpg)",
+  "url": "https://static.futbolowo.pl/assets/300/9/e/66dd7d95a4c5249cd351933de35f2e394e2b93.jpg",
+  "licencja": "herb klubu ze strony klubu (futbolowo.pl) — jak dotychczas w grze",
+  "typ": "futbolowo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "zn-sparta-konarzyny",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/znalezione/sparta-konarzyny.png"
+ },
+ "pom-pogon-lebork": {
+  "klub": "Pogoń Lębork",
+  "druzyny": [
+   "Pogoń Lębork",
+   "Pogoń II Lębork"
+  ],
+  "woj": "pomorskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/pogon-lebork (herb https://futbolowe.abceo.pl/images/kluby/pogon-lebork.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/pogon-lebork.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "pom-pogon-lebork",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "assets/herby/pomorskie/pom-pogon-lebork.png"
+ },
+ "nowy-wilczek-wilkowo": {
+  "klub": "Wilczek Wilkowo",
+  "druzyny": [
+   "Wilczek Wilkowo"
+  ],
+  "woj": "warmińsko-mazurskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/wilczek-wilkowo (herb https://futbolowe.abceo.pl/images/kluby/wilczek-wilkowo.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/wilczek-wilkowo.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-wilczek-wilkowo",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-wilczek-wilkowo.png"
+ },
+ "zp-mechanik-bobolice": {
+  "klub": "Mechanik Bobolice",
+  "druzyny": [
+   "Mechanik Bobolice"
+  ],
+  "woj": "zachodniopomorskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/mechanik-bobolice (herb https://futbolowe.abceo.pl/images/kluby/mechanik-bobolice.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/mechanik-bobolice.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "zp-mechanik-bobolice",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/zachodniopomorskie/zp-mechanik-bobolice.png"
+ },
+ "zp-chemik-police": {
+  "klub": "Chemik Police",
+  "druzyny": [
+   "Chemik Police",
+   "Chemik II Police",
+   "Chemik III Police"
+  ],
+  "woj": "zachodniopomorskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/chemik-police (herb https://futbolowe.abceo.pl/images/kluby/chemik-police.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/chemik-police.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "zp-chemik-police",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/zachodniopomorskie/zp-chemik-police.png"
+ },
+ "zp-energetyk-gryfino": {
+  "klub": "Energetyk Gryfino",
+  "druzyny": [
+   "Energetyk Gryfino",
+   "Energetyk II Gryfino"
+  ],
+  "woj": "zachodniopomorskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/energetyk-gryfino (herb https://futbolowe.abceo.pl/images/kluby/energetyk-gryfino.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/energetyk-gryfino.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "zp-energetyk-gryfino",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/zachodniopomorskie/zp-energetyk-gryfino.png"
+ },
+ "zp-gryf-kamien-pomorski": {
+  "klub": "Gryf Kamień Pomorski",
+  "druzyny": [
+   "Gryf Kamień Pomorski"
+  ],
+  "woj": "zachodniopomorskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/gryf-kamien-pomorski (herb https://futbolowe.abceo.pl/images/kluby/gryf-kamien-pomorski.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/gryf-kamien-pomorski.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "zp-gryf-kamien-pomorski",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/zachodniopomorskie/zp-gryf-kamien-pomorski.png"
+ },
+ "zp-plomien-myslino": {
+  "klub": "Płomień Myślino",
+  "druzyny": [
+   "Płomień Myślino"
+  ],
+  "woj": "zachodniopomorskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/plomien-myslino (herb https://futbolowe.abceo.pl/images/kluby/plomien-myslino.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/plomien-myslino.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "zp-plomien-myslino",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/zachodniopomorskie/zp-plomien-myslino.png"
+ },
+ "zp-victoria-sianow": {
+  "klub": "Victoria Sianów",
+  "druzyny": [
+   "Victoria Sianów"
+  ],
+  "woj": "zachodniopomorskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/victoria-sianow (herb https://futbolowe.abceo.pl/images/kluby/victoria-sianow.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/victoria-sianow.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "zp-victoria-sianow",
+  "powod": [
+   "tło niewycięte"
+  ],
+  "plik": "assets/herby/zachodniopomorskie/zp-victoria-sianow.png"
+ },
+ "nowy-sla-maksymilian-cisiec": {
+  "klub": "Maksymilian Cisiec",
+  "druzyny": [
+   "Maksymilian Cisiec"
+  ],
+  "woj": "śląskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/maksymilian-cisiec (herb https://futbolowe.abceo.pl/images/kluby/maksymilian-cisiec.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/maksymilian-cisiec.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-sla-maksymilian-cisiec",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "assets/herby/nowy-sla-maksymilian-cisiec.png"
+ },
+ "nowy-sla-czarni-nowa-wies": {
+  "klub": "Czarni Nowa Wieś",
+  "druzyny": [
+   "Czarni Nowa Wieś",
+   "Czarni II Nowa Wieś"
+  ],
+  "woj": "śląskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/czarni-nowa-wies (herb https://futbolowe.abceo.pl/images/kluby/czarni-nowa-wies.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/czarni-nowa-wies.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-sla-czarni-nowa-wies",
+  "powod": [
+   "tło niewycięte"
+  ],
+  "plik": "assets/herby/nowy-sla-czarni-nowa-wies.png"
+ },
+ "nowy-sla-czulowianka-tychy": {
+  "klub": "Czułowianka Tychy",
+  "druzyny": [
+   "Czułowianka Tychy"
+  ],
+  "woj": "śląskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/czulowianka-tychy (herb https://futbolowe.abceo.pl/images/kluby/czulowianka-tychy.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/czulowianka-tychy.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-sla-czulowianka-tychy",
+  "powod": [
+   "tło niewycięte"
+  ],
+  "plik": "assets/herby/nowy-sla-czulowianka-tychy.png"
+ },
+ "nowy-sla-rozwoj-katowice": {
+  "klub": "Rozwój Katowice",
+  "druzyny": [
+   "Rozwój Katowice"
+  ],
+  "woj": "śląskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/rozwoj-katowice (herb https://futbolowe.abceo.pl/images/kluby/rozwoj-katowice.png)",
+  "url": "https://futbolowe.abceo.pl/images/kluby/rozwoj-katowice.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "poprzedni": "nowy-sla-rozwoj-katowice",
+  "powod": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "assets/herby/nowy-sla-rozwoj-katowice.png"
+ }
+}

@@ -1,5 +1,5 @@
 {
- "blekitni koscielec": {
+ "dolnośląskie|blekitni koscielec": {
   "nazwa": "Błękitni Kościelec",
   "miasto": "Kościelec",
   "woj": "dolnośląskie",
@@ -26,7 +26,7 @@
    "decyzja": "gorszy"
   }
  },
- "blekitni koskowice": {
+ "dolnośląskie|blekitni koskowice": {
   "nazwa": "Błękitni Koskowice",
   "miasto": "Koskowice",
   "woj": "dolnośląskie",
@@ -53,7 +53,7 @@
    "decyzja": "gorszy"
   }
  },
- "czernica jezow sudecki": {
+ "dolnośląskie|czernica jezow sudecki": {
   "nazwa": "GLKS Jeżów Sudecki-Czernica",
   "miasto": "Czernica",
   "woj": "dolnośląskie",
@@ -66,10 +66,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/aw-2641.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "dab dobroszyce": {
+ "dolnośląskie|dab dobroszyce": {
   "nazwa": "Dąb Dobroszyce",
   "miasto": "Dobroszyce",
   "woj": "dolnośląskie",
@@ -78,11 +78,11 @@
   ],
   "klucz": "aw-2971",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/aw-2971.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/dab-dobroszyce.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/dab-dobroszyce (herb https://futbolowe.abceo.pl/images/kluby/dab-dobroszyce.png)",
@@ -96,7 +96,7 @@
    "decyzja": "przeglad"
   }
  },
- "dolna iskra jaszkowa": {
+ "dolnośląskie|dolna iskra jaszkowa": {
   "nazwa": "Iskra Jaszkowa Dolna",
   "miasto": "Jaszkowa Dolna",
   "woj": "dolnośląskie",
@@ -123,7 +123,7 @@
    "decyzja": "przeglad"
   }
  },
- "feniks plawna": {
+ "dolnośląskie|feniks plawna": {
   "nazwa": "Feniks Pławna",
   "miasto": "Pławna",
   "woj": "dolnośląskie",
@@ -132,14 +132,14 @@
   ],
   "klucz": "nowy-feniks-plawna",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-feniks-plawna.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "gmina miekinia": {
+ "dolnośląskie|gmina miekinia": {
   "nazwa": "Gmina Miękinia",
   "miasto": "Miękinia",
   "woj": "dolnośląskie",
@@ -155,7 +155,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "gminy miekinia": {
+ "dolnośląskie|gminy miekinia": {
   "nazwa": "UKS Gminy Miękinia",
   "miasto": "Miękinia",
   "woj": "dolnośląskie",
@@ -171,7 +171,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "gornik lubin": {
+ "dolnośląskie|gornik lubin": {
   "nazwa": "Górnik Lubin",
   "miasto": "Lubin",
   "woj": "dolnośląskie",
@@ -180,11 +180,11 @@
   ],
   "klucz": "aw-3095",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/aw-3095.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gornik-lubin.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/gornik-lubin (herb https://futbolowe.abceo.pl/images/kluby/gornik-lubin.png)",
@@ -198,7 +198,7 @@
    "decyzja": "przeglad"
   }
  },
- "gornik miasto nowe walbrzych": {
+ "dolnośląskie|gornik miasto nowe walbrzych": {
   "nazwa": "Górnik Nowe Miasto Wałbrzych",
   "miasto": "Wałbrzych",
   "woj": "dolnośląskie",
@@ -225,7 +225,7 @@
    "decyzja": "gorszy"
   }
  },
- "iskra kochlice": {
+ "dolnośląskie|iskra kochlice": {
   "nazwa": "Iskra Kochlice",
   "miasto": "Kochlice",
   "woj": "dolnośląskie",
@@ -235,11 +235,11 @@
   ],
   "klucz": "nowy-dol-iskra-kochlice",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-iskra-kochlice.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/iskra-kochlice.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-kochlice (herb https://futbolowe.abceo.pl/images/kluby/iskra-kochlice.png)",
@@ -253,7 +253,7 @@
    "decyzja": "gorszy"
   }
  },
- "jelcz moto olawa": {
+ "dolnośląskie|jelcz moto olawa": {
   "nazwa": "Moto Jelcz Oława",
   "miasto": "Oława",
   "woj": "dolnośląskie",
@@ -281,7 +281,7 @@
    "decyzja": "gorszy"
   }
  },
- "klebanowice zryw": {
+ "dolnośląskie|klebanowice zryw": {
   "nazwa": "Zryw Kłębanowice",
   "miasto": "Kłębanowice",
   "woj": "dolnośląskie",
@@ -290,14 +290,14 @@
   ],
   "klucz": "nowy-dol-zryw-klebanowice",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-zryw-klebanowice.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "koscielec legsad": {
+ "dolnośląskie|koscielec legsad": {
   "nazwa": "Legsad Kościelec",
   "miasto": "Kościelec",
   "woj": "dolnośląskie",
@@ -313,7 +313,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "krosnowice orleta": {
+ "dolnośląskie|krosnowice orleta": {
   "nazwa": "Orlęta Krosnowice",
   "miasto": "Krosnowice",
   "woj": "dolnośląskie",
@@ -341,7 +341,7 @@
    "decyzja": "przeglad"
   }
  },
- "mala plomien wisznia": {
+ "dolnośląskie|mala plomien wisznia": {
   "nazwa": "Płomień Wisznia Mała",
   "miasto": "Wisznia Mała",
   "woj": "dolnośląskie",
@@ -350,14 +350,14 @@
   ],
   "klucz": "nowy4-plomien-wisznia-mala",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-plomien-wisznia-mala.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "mietkow": {
+ "dolnośląskie|mietkow": {
   "nazwa": "GLKS Mietków",
   "miasto": "Mietków",
   "woj": "dolnośląskie",
@@ -370,10 +370,10 @@
   ],
   "plik": null,
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "perla potoczek": {
+ "dolnośląskie|perla potoczek": {
   "nazwa": "Perła Potoczek",
   "miasto": "Potoczek",
   "woj": "dolnośląskie",
@@ -389,7 +389,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "piast wroclaw zerniki": {
+ "dolnośląskie|piast wroclaw zerniki": {
   "nazwa": "Piast Żerniki-Wrocław",
   "miasto": "Wrocław",
   "woj": "dolnośląskie",
@@ -405,7 +405,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "piast zerniki": {
+ "dolnośląskie|piast zerniki": {
   "nazwa": "Piast Żerniki",
   "miasto": "Wrocław",
   "woj": "dolnośląskie",
@@ -421,7 +421,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "polanica zdroj": {
+ "dolnośląskie|polanica zdroj": {
   "nazwa": "KS Polanica-Zdrój",
   "miasto": "Polanica-Zdrój",
   "woj": "dolnośląskie",
@@ -434,7 +434,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-ks-polanica-zdroj.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-polanica-zdroj.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/ks-polanica-zdroj (herb https://futbolowe.abceo.pl/images/kluby/ks-polanica-zdroj.png)",
@@ -448,7 +448,7 @@
    "decyzja": "przeglad"
   }
  },
- "polar wroclaw": {
+ "dolnośląskie|polar wroclaw": {
   "nazwa": "ZKS Polar Wrocław",
   "miasto": "Wrocław",
   "woj": "dolnośląskie",
@@ -475,7 +475,7 @@
    "decyzja": "gorszy"
   }
  },
- "swiebodzice victoria": {
+ "dolnośląskie|swiebodzice victoria": {
   "nazwa": "Victoria Świebodzice",
   "miasto": "Świebodzice",
   "woj": "dolnośląskie",
@@ -502,7 +502,7 @@
    "decyzja": "gorszy"
   }
  },
- "walbrzych zaglebie": {
+ "dolnośląskie|walbrzych zaglebie": {
   "nazwa": "Zagłębie Wałbrzych",
   "miasto": "Wałbrzych",
   "woj": "dolnośląskie",
@@ -512,11 +512,11 @@
   ],
   "klucz": "nowy-dol-zaglebie-walbrzych",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-zaglebie-walbrzych.png",
   "artykul": "Zagłębie Wałbrzych (piłka nożna)",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/zaglebie-walbrzych.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/zaglebie-walbrzych (herb https://futbolowe.abceo.pl/images/kluby/zaglebie-walbrzych.png)",
@@ -524,13 +524,13 @@
    "typ": "abceo",
    "url": "https://futbolowe.abceo.pl/images/kluby/zaglebie-walbrzych.png",
    "efektywna": 128,
-   "obecnaEfektywna": 112,
-   "odleglosc": 9,
-   "lepszy": true,
-   "decyzja": "auto"
+   "obecnaEfektywna": 128,
+   "odleglosc": 3,
+   "lepszy": false,
+   "decyzja": "gorszy"
   }
  },
- "aleksandrow kujawski viking": {
+ "kujawsko-pomorskie|aleksandrow kujawski viking": {
   "nazwa": "Viking Aleksandrów Kujawski",
   "miasto": "Aleksandrów Kujawski",
   "woj": "kujawsko-pomorskie",
@@ -543,10 +543,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-viking-aleksandrow-kujawski.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "brzesc kujawski lokietek": {
+ "kujawsko-pomorskie|brzesc kujawski lokietek": {
   "nazwa": "Łokietek Brześć Kujawski",
   "miasto": "Brześć Kujawski",
   "woj": "kujawsko-pomorskie",
@@ -574,7 +574,7 @@
    "decyzja": "gorszy"
   }
  },
- "chelminianka chelmno": {
+ "kujawsko-pomorskie|chelminianka chelmno": {
   "nazwa": "Chełminianka Chełmno",
   "miasto": "Chełmno",
   "woj": "kujawsko-pomorskie",
@@ -601,7 +601,7 @@
    "decyzja": "przeglad"
   }
  },
- "ciechocin iskra": {
+ "kujawsko-pomorskie|ciechocin iskra": {
   "nazwa": "Iskra Ciechocin",
   "miasto": "Ciechocin",
   "woj": "kujawsko-pomorskie",
@@ -617,7 +617,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "cukrownik tuczno": {
+ "kujawsko-pomorskie|cukrownik tuczno": {
   "nazwa": "Cukrownik Tuczno",
   "miasto": "Tuczno",
   "woj": "kujawsko-pomorskie",
@@ -644,7 +644,7 @@
    "decyzja": "gorszy"
   }
  },
- "dabrowa olimpia": {
+ "kujawsko-pomorskie|dabrowa olimpia": {
   "nazwa": "Olimpia Dąbrowa",
   "miasto": "Dąbrowa",
   "woj": "kujawsko-pomorskie",
@@ -657,10 +657,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-olimpia-dabrowa.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "fuks wielowicz": {
+ "kujawsko-pomorskie|fuks wielowicz": {
   "nazwa": "Fuks Wielowicz",
   "miasto": "Wielowicz",
   "woj": "kujawsko-pomorskie",
@@ -673,10 +673,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-fuks-wielowicz.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "grudziadz olimpia": {
+ "kujawsko-pomorskie|grudziadz olimpia": {
   "nazwa": "AP Olimpia Grudziądz",
   "miasto": "Grudziądz",
   "woj": "kujawsko-pomorskie",
@@ -690,7 +690,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/326.png",
   "artykul": "Olimpia Grudziądz",
-  "wersja": 3,
+  "wersja": 4,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ap-olimpia-grudziadz.png",
    "zrodlo": "https://static.regiowyniki.pl/flags/423.jpg (tabela https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Kujawsko-Pomorskie/Klasa_okregowa/kujawsko-pomorska_I/)",
@@ -704,7 +704,7 @@
    "decyzja": "auto"
   }
  },
- "grudziadz stal": {
+ "kujawsko-pomorskie|grudziadz stal": {
   "nazwa": "Stal Grudziądz",
   "miasto": "Grudziądz",
   "woj": "kujawsko-pomorskie",
@@ -713,11 +713,11 @@
   ],
   "klucz": "kp-stal-grudziadz",
   "uwagi": [
-   "tło niewycięte"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-stal-grudziadz.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/stal-grudziadz.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/stal-grudziadz (herb https://futbolowe.abceo.pl/images/kluby/stal-grudziadz.png)",
@@ -725,13 +725,13 @@
    "typ": "abceo",
    "url": "https://futbolowe.abceo.pl/images/kluby/stal-grudziadz.png",
    "efektywna": 128,
-   "obecnaEfektywna": 160,
-   "odleglosc": 95,
-   "lepszy": true,
-   "decyzja": "przeglad"
+   "obecnaEfektywna": 128,
+   "odleglosc": 4,
+   "lepszy": false,
+   "decyzja": "gorszy"
   }
  },
- "koscielec": {
+ "kujawsko-pomorskie|koscielec": {
   "nazwa": "LZS Kościelec",
   "miasto": "Kościelec",
   "woj": "kujawsko-pomorskie",
@@ -740,14 +740,14 @@
   ],
   "klucz": "kp-lzs-koscielec",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-lzs-koscielec.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "lech rypin": {
+ "kujawsko-pomorskie|lech rypin": {
   "nazwa": "Lech Rypin",
   "miasto": "Rypin",
   "woj": "kujawsko-pomorskie",
@@ -760,7 +760,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-lech-rypin.png",
   "artykul": "Lech Rypin",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lech-rypin.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/lech-rypin (herb https://futbolowe.abceo.pl/images/kluby/lech-rypin.png)",
@@ -774,7 +774,7 @@
    "decyzja": "gorszy"
   }
  },
- "lider wloclawek": {
+ "kujawsko-pomorskie|lider wloclawek": {
   "nazwa": "Lider Włocławek",
   "miasto": "Włocławek",
   "woj": "kujawsko-pomorskie",
@@ -801,7 +801,7 @@
    "decyzja": "przeglad"
   }
  },
- "lubianka sparta": {
+ "kujawsko-pomorskie|lubianka sparta": {
   "nazwa": "Sparta Łubianka",
   "miasto": "Łubianka",
   "woj": "kujawsko-pomorskie",
@@ -817,7 +817,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "lubraniec": {
+ "kujawsko-pomorskie|lubraniec": {
   "nazwa": "MGKS Lubraniec",
   "miasto": "Lubraniec",
   "woj": "kujawsko-pomorskie",
@@ -844,7 +844,7 @@
    "decyzja": "przeglad"
   }
  },
- "raciazek wzgorze": {
+ "kujawsko-pomorskie|raciazek wzgorze": {
   "nazwa": "Wzgórze Raciążek",
   "miasto": "Raciążek",
   "woj": "kujawsko-pomorskie",
@@ -860,7 +860,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "rogowo snajper": {
+ "kujawsko-pomorskie|rogowo snajper": {
   "nazwa": "Snajper Rogowo",
   "miasto": "Rogowo",
   "woj": "kujawsko-pomorskie",
@@ -873,10 +873,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-snajper-rogowo.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "tluchovia tluchowo": {
+ "kujawsko-pomorskie|tluchovia tluchowo": {
   "nazwa": "Tłuchovia Tłuchowo",
   "miasto": "Tłuchowo",
   "woj": "kujawsko-pomorskie",
@@ -885,41 +885,30 @@
   ],
   "klucz": "kp-tluchovia-tluchowo",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-tluchovia-tluchowo.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "waganiec": {
+ "kujawsko-pomorskie|waganiec": {
   "nazwa": "GKS Waganiec",
   "miasto": "Waganiec",
   "woj": "kujawsko-pomorskie",
   "druzyny": [
    "GKS Waganiec"
   ],
-  "klucz": null,
+  "klucz": "or-gks-waganiec",
   "uwagi": [
-   "generowany"
+   "zdublowany z: Sadownik Waganiec"
   ],
-  "plik": null,
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/oryginaly/gks-waganiec.png",
   "artykul": null,
-  "wersja": 3,
-  "kandydat": {
-   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gks-waganiec.png",
-   "zrodlo": "https://static.regiowyniki.pl/flags/9950.jpg (tabela https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Kujawsko-Pomorskie/Klasa_B/Wloclawek/)",
-   "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze",
-   "typ": "regiowyniki",
-   "url": "https://static.regiowyniki.pl/flags/9950.jpg",
-   "efektywna": 128,
-   "obecnaEfektywna": null,
-   "odleglosc": null,
-   "lepszy": true,
-   "decyzja": "przeglad"
-  }
+  "wersja": 5,
+  "kandydat": {}
  },
- "wicher wielgie": {
+ "kujawsko-pomorskie|wicher wielgie": {
   "nazwa": "Wicher Wielgie",
   "miasto": "Wielgie",
   "woj": "kujawsko-pomorskie",
@@ -946,7 +935,7 @@
    "decyzja": "gorszy"
   }
  },
- "as pieski": {
+ "lubuskie|as pieski": {
   "nazwa": "As Pieski",
   "miasto": "Pieski",
   "woj": "lubuskie",
@@ -955,14 +944,14 @@
   ],
   "klucz": "nowy-lub-as-pieski",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-as-pieski.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "baczyna cup kania": {
+ "lubuskie|baczyna cup kania": {
   "nazwa": "Kania Cup Baczyna",
   "miasto": "Baczyna",
   "woj": "lubuskie",
@@ -978,7 +967,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "bialcz": {
+ "lubuskie|bialcz": {
   "nazwa": "KS Białcz",
   "miasto": "Białcz",
   "woj": "lubuskie",
@@ -994,7 +983,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "blekitni dobiegniew": {
+ "lubuskie|blekitni dobiegniew": {
   "nazwa": "Błękitni Dobiegniew",
   "miasto": "Dobiegniew",
   "woj": "lubuskie",
@@ -1010,7 +999,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "bobrowko": {
+ "lubuskie|bobrowko": {
   "nazwa": "LZS Bobrówko",
   "miasto": "Bobrówko",
   "woj": "lubuskie",
@@ -1019,11 +1008,11 @@
   ],
   "klucz": "nowy-lub-lzs-bobrowko",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-lzs-bobrowko.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lzs-bobrowko.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/lzs-bobrowko (herb https://futbolowe.abceo.pl/images/kluby/lzs-bobrowko.png)",
@@ -1037,7 +1026,7 @@
    "decyzja": "auto"
   }
  },
- "boczow juwenia": {
+ "lubuskie|boczow juwenia": {
   "nazwa": "Juwenia Boczów",
   "miasto": "Boczów",
   "woj": "lubuskie",
@@ -1064,7 +1053,7 @@
    "decyzja": "gorszy"
   }
  },
- "bogdaniec": {
+ "lubuskie|bogdaniec": {
   "nazwa": "GKP Bogdaniec",
   "miasto": "Bogdaniec",
   "woj": "lubuskie",
@@ -1092,7 +1081,7 @@
    "decyzja": "przeglad"
   }
  },
- "budowlani lubsko": {
+ "lubuskie|budowlani lubsko": {
   "nazwa": "Budowlani Lubsko",
   "miasto": "Lubsko",
   "woj": "lubuskie",
@@ -1101,11 +1090,11 @@
   ],
   "klucz": "nowy-lub-budowlani-lubsko",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-budowlani-lubsko.png",
   "artykul": "Budowlani Lubsko",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/budowlani-lubsko.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/budowlani-lubsko (herb https://futbolowe.abceo.pl/images/kluby/budowlani-lubsko.png)",
@@ -1119,7 +1108,7 @@
    "decyzja": "gorszy"
   }
  },
- "carina gubin": {
+ "lubuskie|carina gubin": {
   "nazwa": "Carina Gubin",
   "miasto": "Gubin",
   "woj": "lubuskie",
@@ -1146,7 +1135,7 @@
    "decyzja": "auto"
   }
  },
- "chrobry drzensko": {
+ "lubuskie|chrobry drzensko": {
   "nazwa": "Chrobry Drzeńsko",
   "miasto": "Drzeńsko",
   "woj": "lubuskie",
@@ -1162,7 +1151,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "dab gorki noteckie": {
+ "lubuskie|dab gorki noteckie": {
   "nazwa": "Dąb Górki Noteckie",
   "miasto": "Górki Noteckie",
   "woj": "lubuskie",
@@ -1178,7 +1167,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "dabroszyn zew": {
+ "lubuskie|dabroszyn zew": {
   "nazwa": "Zew Dąbroszyn",
   "miasto": "Dąbroszyn",
   "woj": "lubuskie",
@@ -1194,7 +1183,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "feniks sciechow": {
+ "lubuskie|feniks sciechow": {
   "nazwa": "Feniks Ściechów",
   "miasto": "Ściechów",
   "woj": "lubuskie",
@@ -1210,7 +1199,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "gorzow iskra wielkopolski": {
+ "lubuskie|gorzow iskra wielkopolski": {
   "nazwa": "Iskra Gorzów Wielkopolski",
   "miasto": "Gorzów Wielkopolski",
   "woj": "lubuskie",
@@ -1226,7 +1215,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "iskra janczewo": {
+ "lubuskie|iskra janczewo": {
   "nazwa": "Iskra Janczewo",
   "miasto": "Janczewo",
   "woj": "lubuskie",
@@ -1253,7 +1242,7 @@
    "decyzja": "przeglad"
   }
  },
- "jeniniec zjednoczeni": {
+ "lubuskie|jeniniec zjednoczeni": {
   "nazwa": "Zjednoczeni Jeniniec",
   "miasto": "Jeniniec",
   "woj": "lubuskie",
@@ -1269,7 +1258,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "kasztelania santok": {
+ "lubuskie|kasztelania santok": {
   "nazwa": "Kasztelania Santok",
   "miasto": "Santok",
   "woj": "lubuskie",
@@ -1285,7 +1274,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "kolczyn warta": {
+ "lubuskie|kolczyn warta": {
   "nazwa": "Warta Kołczyn",
   "miasto": "Kołczyn",
   "woj": "lubuskie",
@@ -1301,7 +1290,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "korona kozuchow": {
+ "lubuskie|korona kozuchow": {
   "nazwa": "Korona Kożuchów",
   "miasto": "Kożuchów",
   "woj": "lubuskie",
@@ -1329,7 +1318,7 @@
    "decyzja": "auto"
   }
  },
- "kurowo meprozet stare": {
+ "lubuskie|kurowo meprozet stare": {
   "nazwa": "Meprozet Stare Kurowo",
   "miasto": "Stare Kurowo",
   "woj": "lubuskie",
@@ -1342,7 +1331,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-meprozet-stare-kurowo.png",
   "artykul": "Meprozet Stare Kurowo",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/meprozet-stare-kurowo.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/meprozet-stare-kurowo (herb https://futbolowe.abceo.pl/images/kluby/meprozet-stare-kurowo.png)",
@@ -1356,7 +1345,7 @@
    "decyzja": "przeglad"
   }
  },
- "kursko": {
+ "lubuskie|kursko": {
   "nazwa": "FC Kursko",
   "miasto": "Kursko",
   "woj": "lubuskie",
@@ -1372,7 +1361,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "lesnik rapin": {
+ "lubuskie|lesnik rapin": {
   "nazwa": "Leśnik Rąpin",
   "miasto": "Rąpin",
   "woj": "lubuskie",
@@ -1381,14 +1370,14 @@
   ],
   "klucz": "nowy-lub-lesnik-rapin",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-lesnik-rapin.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "lipki polonia wielkie": {
+ "lubuskie|lipki polonia wielkie": {
   "nazwa": "Polonia Lipki Wielkie",
   "miasto": "Lipki Wielkie",
   "woj": "lubuskie",
@@ -1404,7 +1393,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "lubniewice lubniewiczanka": {
+ "lubuskie|lubniewice lubniewiczanka": {
   "nazwa": "Lubniewiczanka Lubniewice",
   "miasto": "Lubniewice",
   "woj": "lubuskie",
@@ -1431,7 +1420,7 @@
    "decyzja": "przeglad"
   }
  },
- "obra policko": {
+ "lubuskie|obra policko": {
   "nazwa": "Obra Policko",
   "miasto": "Policko",
   "woj": "lubuskie",
@@ -1447,7 +1436,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "orzel trzcinna": {
+ "lubuskie|orzel trzcinna": {
   "nazwa": "Orzeł Trzcinna",
   "miasto": "Trzcinna",
   "woj": "lubuskie",
@@ -1463,7 +1452,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "slonsk warta": {
+ "lubuskie|slonsk warta": {
   "nazwa": "Warta Słońsk",
   "miasto": "Słońsk",
   "woj": "lubuskie",
@@ -1490,7 +1479,7 @@
    "decyzja": "przeglad"
   }
  },
- "staw wicher": {
+ "lubuskie|staw wicher": {
   "nazwa": "Wicher Staw",
   "miasto": "Staw",
   "woj": "lubuskie",
@@ -1506,7 +1495,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "trzebicz uran": {
+ "lubuskie|trzebicz uran": {
   "nazwa": "Uran Trzebicz",
   "miasto": "Trzebicz",
   "woj": "lubuskie",
@@ -1515,11 +1504,11 @@
   ],
   "klucz": "nowy-lub-uran-trzebicz",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~80 px)"
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-uran-trzebicz.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/uran-trzebicz.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/uran-trzebicz (herb https://futbolowe.abceo.pl/images/kluby/uran-trzebicz.png)",
@@ -1533,36 +1522,23 @@
    "decyzja": "przeglad"
   }
  },
- "wysoka": {
-  "nazwa": "KS Wysoka (k. Łaz)",
+ "lubuskie|wysoka": {
+  "nazwa": "KS Wysoka",
   "miasto": "Wysoka",
   "woj": "lubuskie",
   "druzyny": [
-   "KS Wysoka",
-   "KS Wysoka (k. Łaz)"
+   "KS Wysoka"
   ],
   "klucz": "nowy-lub-ks-wysoka",
   "uwagi": [
-   "generowany",
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-ks-wysoka.png",
   "artykul": null,
-  "wersja": 3,
-  "kandydat": {
-   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-wysoka-k-laz.png",
-   "zrodlo": "https://static.regiowyniki.pl/flags/1606.jpg (tabela https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubuskie/Klasa_B/Gorzow_Wielkopolski_II/)",
-   "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze",
-   "typ": "regiowyniki",
-   "url": "https://static.regiowyniki.pl/flags/1606.jpg",
-   "efektywna": 112,
-   "obecnaEfektywna": 112,
-   "odleglosc": 17,
-   "lepszy": true,
-   "decyzja": "auto"
-  }
+  "wersja": 5,
+  "kandydat": {}
  },
- "andrychow beskid": {
+ "małopolskie|andrychow beskid": {
   "nazwa": "Beskid Andrychów",
   "miasto": "Andrychów",
   "woj": "małopolskie",
@@ -1578,7 +1554,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "arka babice": {
+ "małopolskie|arka babice": {
   "nazwa": "Arka Babice",
   "miasto": "Babice",
   "woj": "małopolskie",
@@ -1605,7 +1581,7 @@
    "decyzja": "auto"
   }
  },
- "bet bruk nieciecza termalica": {
+ "małopolskie|bet bruk nieciecza termalica": {
   "nazwa": "Termalica Bruk-Bet Nieciecza",
   "miasto": "Nieciecza",
   "woj": "małopolskie",
@@ -1618,10 +1594,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/6329.png",
   "artykul": "Bruk-Bet Termalica Nieciecza",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "bialka tatrzanska watra": {
+ "małopolskie|bialka tatrzanska watra": {
   "nazwa": "Watra Białka Tatrzańska",
   "miasto": "Białka Tatrzańska",
   "woj": "małopolskie",
@@ -1648,7 +1624,7 @@
    "decyzja": "auto"
   }
  },
- "bibice bibiczanka": {
+ "małopolskie|bibice bibiczanka": {
   "nazwa": "Bibiczanka Bibice",
   "miasto": "Bibice",
   "woj": "małopolskie",
@@ -1675,7 +1651,7 @@
    "decyzja": "gorszy"
   }
  },
- "blekitni modlnica": {
+ "małopolskie|blekitni modlnica": {
   "nazwa": "Błękitni Modlnica",
   "miasto": "Modlnica",
   "woj": "małopolskie",
@@ -1703,7 +1679,7 @@
    "decyzja": "auto"
   }
  },
- "boleslaw powisle": {
+ "małopolskie|boleslaw powisle": {
   "nazwa": "Powiśle Bolesław",
   "miasto": "Bolesław",
   "woj": "małopolskie",
@@ -1712,27 +1688,14 @@
   ],
   "klucz": "5691",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~64 px)",
-   "pusty/jednolity obraz",
-   "tło niewycięte"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5691.png",
   "artykul": null,
-  "wersja": 3,
-  "kandydat": {
-   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/powisle-boleslaw.png",
-   "zrodlo": "https://static.regiowyniki.pl/flags/5691.jpg (tabela https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Malopolskie/Klasa_B/Tarnow_III__Zabno_/)",
-   "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze",
-   "typ": "regiowyniki",
-   "url": "https://static.regiowyniki.pl/flags/5691.jpg",
-   "efektywna": 112,
-   "obecnaEfektywna": 64,
-   "odleglosc": 106,
-   "lepszy": true,
-   "decyzja": "przeglad"
-  }
+  "wersja": 5,
+  "kandydat": {}
  },
- "borek krakow": {
+ "małopolskie|borek krakow": {
   "nazwa": "Borek Kraków",
   "miasto": "Kraków",
   "woj": "małopolskie",
@@ -1741,14 +1704,14 @@
   ],
   "klucz": "5954",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5954.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "brzaczowice iskra": {
+ "małopolskie|brzaczowice iskra": {
   "nazwa": "Iskra Brzączowice",
   "miasto": "Brzączowice",
   "woj": "małopolskie",
@@ -1764,7 +1727,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "brzesko okocimski": {
+ "małopolskie|brzesko okocimski": {
   "nazwa": "Okocimski KS Brzesko",
   "miasto": "Brzesko",
   "woj": "małopolskie",
@@ -1792,7 +1755,7 @@
    "decyzja": "przeglad"
   }
  },
- "brzezina osiek": {
+ "małopolskie|brzezina osiek": {
   "nazwa": "Brzezina Osiek",
   "miasto": "Osiek",
   "woj": "małopolskie",
@@ -1819,7 +1782,7 @@
    "decyzja": "gorszy"
   }
  },
- "ceramika gorna lakta muchowka sanka": {
+ "małopolskie|ceramika gorna lakta muchowka sanka": {
   "nazwa": "Sanka Łąkta Górna / Ceramika Muchówka",
   "miasto": "Muchówka",
   "woj": "małopolskie",
@@ -1832,10 +1795,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/9931.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "charsznica spartak": {
+ "małopolskie|charsznica spartak": {
   "nazwa": "Spartak Charsznica",
   "miasto": "Charsznica",
   "woj": "małopolskie",
@@ -1862,7 +1825,7 @@
    "decyzja": "gorszy"
   }
  },
- "chelmek": {
+ "małopolskie|chelmek": {
   "nazwa": "KS Chełmek",
   "miasto": "Chełmek",
   "woj": "małopolskie",
@@ -1871,11 +1834,11 @@
   ],
   "klucz": "5871",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5871.png",
   "artykul": "KS Chełmek",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-chelmek.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/ks-chelmek (herb https://futbolowe.abceo.pl/images/kluby/ks-chelmek.png)",
@@ -1889,7 +1852,7 @@
    "decyzja": "auto"
   }
  },
- "chronow gryf": {
+ "małopolskie|chronow gryf": {
   "nazwa": "Gryf Chronów",
   "miasto": "Chronów",
   "woj": "małopolskie",
@@ -1898,11 +1861,11 @@
   ],
   "klucz": "5629",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5629.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gryf-chronow.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/gryf-chronow (herb https://futbolowe.abceo.pl/images/kluby/gryf-chronow.png)",
@@ -1916,7 +1879,7 @@
    "decyzja": "przeglad"
   }
  },
- "ciezkowianka jaworzno": {
+ "małopolskie|ciezkowianka jaworzno": {
   "nazwa": "Ciężkowianka Jaworzno",
   "miasto": "Jaworzno",
   "woj": "małopolskie",
@@ -1943,7 +1906,7 @@
    "decyzja": "przeglad"
   }
  },
- "dobra dobrzanka": {
+ "małopolskie|dobra dobrzanka": {
   "nazwa": "Dobrzanka Dobra",
   "miasto": "Dobra",
   "woj": "małopolskie",
@@ -1952,14 +1915,14 @@
   ],
   "klucz": "5793",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5793.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "dziecanovia dziekanowice": {
+ "małopolskie|dziecanovia dziekanowice": {
   "nazwa": "Dziecanovia Dziekanowice",
   "miasto": "Dziekanowice",
   "woj": "małopolskie",
@@ -1986,7 +1949,7 @@
    "decyzja": "gorszy"
   }
  },
- "fairant krakow": {
+ "małopolskie|fairant krakow": {
   "nazwa": "Fairant Kraków",
   "miasto": "Kraków",
   "woj": "małopolskie",
@@ -2013,7 +1976,7 @@
    "decyzja": "przeglad"
   }
  },
- "galicja nowy sacz": {
+ "małopolskie|galicja nowy sacz": {
   "nazwa": "Galicja Nowy Sącz",
   "miasto": "Nowy Sącz",
   "woj": "małopolskie",
@@ -2029,7 +1992,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "gawlowek zubr": {
+ "małopolskie|gawlowek zubr": {
   "nazwa": "Żubr Gawłówek",
   "miasto": "Gawłówek",
   "woj": "małopolskie",
@@ -2045,7 +2008,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "gdovia gdow": {
+ "małopolskie|gdovia gdow": {
   "nazwa": "Gdovia Gdów",
   "miasto": "Gdów",
   "woj": "małopolskie",
@@ -2061,7 +2024,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "giebultow jutrzenka": {
+ "małopolskie|giebultow jutrzenka": {
   "nazwa": "Jutrzenka Giebułtów",
   "miasto": "Giebułtów",
   "woj": "małopolskie",
@@ -2088,7 +2051,7 @@
    "decyzja": "przeglad"
   }
  },
- "glogoczow iskra": {
+ "małopolskie|glogoczow iskra": {
   "nazwa": "Iskra Głogoczów",
   "miasto": "Głogoczów",
   "woj": "małopolskie",
@@ -2115,7 +2078,7 @@
    "decyzja": "przeglad"
   }
  },
- "gorka szczerez": {
+ "małopolskie|gorka szczerez": {
   "nazwa": "Górka Szczereż",
   "miasto": "Szczereż",
   "woj": "małopolskie",
@@ -2128,10 +2091,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5497.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "gorzow": {
+ "małopolskie|gorzow": {
   "nazwa": "LKS Gorzów",
   "miasto": "Gorzów",
   "woj": "małopolskie",
@@ -2140,14 +2103,14 @@
   ],
   "klucz": "5727",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5727.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "gwiazda sciejowice": {
+ "małopolskie|gwiazda sciejowice": {
   "nazwa": "Gwiazda Ściejowice",
   "miasto": "Ściejowice",
   "woj": "małopolskie",
@@ -2174,7 +2137,7 @@
    "decyzja": "auto"
   }
  },
- "halniak makow podhalanski": {
+ "małopolskie|halniak makow podhalanski": {
   "nazwa": "Halniak Maków Podhalański",
   "miasto": "Maków Podhalański",
   "woj": "małopolskie",
@@ -2190,7 +2153,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "harnas tymbark": {
+ "małopolskie|harnas tymbark": {
   "nazwa": "Harnaś Tymbark",
   "miasto": "Tymbark",
   "woj": "małopolskie",
@@ -2207,7 +2170,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "huragan inwald": {
+ "małopolskie|huragan inwald": {
   "nazwa": "Huragan Inwałd",
   "miasto": "Inwałd",
   "woj": "małopolskie",
@@ -2223,7 +2186,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "huragan waksmund": {
+ "małopolskie|huragan waksmund": {
   "nazwa": "Huragan Waksmund",
   "miasto": "Waksmund",
   "woj": "małopolskie",
@@ -2239,7 +2202,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "jastrzebiec ksiaz wielki": {
+ "małopolskie|jastrzebiec ksiaz wielki": {
   "nazwa": "Jastrzębiec Książ Wielki",
   "miasto": "Książ Wielki",
   "woj": "małopolskie",
@@ -2266,7 +2229,7 @@
    "decyzja": "gorszy"
   }
  },
- "jks zelkow": {
+ "małopolskie|jks zelkow": {
   "nazwa": "JKS Zelków",
   "miasto": "Zelków",
   "woj": "małopolskie",
@@ -2282,7 +2245,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "jodlowka kr": {
+ "małopolskie|jodlowka kr": {
   "nazwa": "KR Jodłówka",
   "miasto": "Jodłówka",
   "woj": "małopolskie",
@@ -2291,11 +2254,11 @@
   ],
   "klucz": "7914",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/7914.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/kr-jodlowka.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/kr-jodlowka (herb https://futbolowe.abceo.pl/images/kluby/kr-jodlowka.png)",
@@ -2309,7 +2272,7 @@
    "decyzja": "auto"
   }
  },
- "kasina snieznica wielka": {
+ "małopolskie|kasina snieznica wielka": {
   "nazwa": "Śnieżnica Kasina Wielka",
   "miasto": "Kasina Wielka",
   "woj": "małopolskie",
@@ -2318,14 +2281,14 @@
   ],
   "klucz": "5522",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5522.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "kasinka mala zenit": {
+ "małopolskie|kasinka mala zenit": {
   "nazwa": "Zenit Kasinka Mała",
   "miasto": "Kasinka Mała",
   "woj": "małopolskie",
@@ -2352,7 +2315,7 @@
    "decyzja": "gorszy"
   }
  },
- "kaszow kaszowianka": {
+ "małopolskie|kaszow kaszowianka": {
   "nazwa": "Kaszowianka Kaszów",
   "miasto": "Kaszów",
   "woj": "małopolskie",
@@ -2361,14 +2324,14 @@
   ],
   "klucz": "5920",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5920.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "kluszkowce luban maniowy": {
+ "małopolskie|kluszkowce luban maniowy": {
   "nazwa": "Lubań Maniowy/Kluszkowce",
   "miasto": "Maniowy/Kluszkowce",
   "woj": "małopolskie",
@@ -2384,7 +2347,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "korona lgota": {
+ "małopolskie|korona lgota": {
   "nazwa": "Korona Lgota",
   "miasto": "Lgota",
   "woj": "małopolskie",
@@ -2400,7 +2363,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "koscielec plomien": {
+ "małopolskie|koscielec plomien": {
   "nazwa": "Płomień Kościelec",
   "miasto": "Kościelec",
   "woj": "małopolskie",
@@ -2416,7 +2379,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "krakow lesisko": {
+ "małopolskie|krakow lesisko": {
   "nazwa": "Lesisko Kraków",
   "miasto": "Kraków",
   "woj": "małopolskie",
@@ -2432,7 +2395,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "leka": {
+ "małopolskie|leka": {
   "nazwa": "LKS Łęka",
   "miasto": "Łęka",
   "woj": "małopolskie",
@@ -2441,14 +2404,14 @@
   ],
   "klucz": "5774",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5774.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "michalowianka michalowice": {
+ "małopolskie|michalowianka michalowice": {
   "nazwa": "Michałowianka Michałowice",
   "miasto": "Michałowice",
   "woj": "małopolskie",
@@ -2458,14 +2421,14 @@
   ],
   "klucz": "5935",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5935.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "miechow pogon": {
+ "małopolskie|miechow pogon": {
   "nazwa": "Pogoń Miechów",
   "miasto": "Miechów",
   "woj": "małopolskie",
@@ -2478,10 +2441,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5747.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "modlniczka sportowiec": {
+ "małopolskie|modlniczka sportowiec": {
   "nazwa": "Sportowiec Modlniczka",
   "miasto": "Modlniczka",
   "woj": "małopolskie",
@@ -2508,7 +2471,7 @@
    "decyzja": "przeglad"
   }
  },
- "mogilno wicher": {
+ "małopolskie|mogilno wicher": {
   "nazwa": "Wicher Mogilno",
   "miasto": "Mogilno",
   "woj": "małopolskie",
@@ -2524,7 +2487,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "niedomice unia": {
+ "małopolskie|niedomice unia": {
   "nazwa": "Unia Niedomice",
   "miasto": "Niedomice",
   "woj": "małopolskie",
@@ -2537,10 +2500,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5888.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "niwka": {
+ "małopolskie|niwka": {
   "nazwa": "KS Niwka",
   "miasto": "Niwka",
   "woj": "małopolskie",
@@ -2567,7 +2530,7 @@
    "decyzja": "auto"
   }
  },
- "novi rzezawa rzezawianka": {
+ "małopolskie|novi rzezawa rzezawianka": {
   "nazwa": "Novi/Rzezawianka Rzezawa",
   "miasto": "Rzezawa",
   "woj": "małopolskie",
@@ -2594,7 +2557,7 @@
    "decyzja": "przeglad"
   }
  },
- "ogien sekowa": {
+ "małopolskie|ogien sekowa": {
   "nazwa": "Ogień Sękowa",
   "miasto": "Sękowa",
   "woj": "małopolskie",
@@ -2621,7 +2584,7 @@
    "decyzja": "gorszy"
   }
  },
- "olesno": {
+ "małopolskie|olesno": {
   "nazwa": "OKS Olesno",
   "miasto": "Olesno",
   "woj": "małopolskie",
@@ -2650,7 +2613,7 @@
    "decyzja": "gorszy"
   }
  },
- "olimpijczyk raclawice": {
+ "małopolskie|olimpijczyk raclawice": {
   "nazwa": "Olimpijczyk Racławice",
   "miasto": "Racławice",
   "woj": "małopolskie",
@@ -2659,11 +2622,11 @@
   ],
   "klucz": "5422",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5422.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/olimpijczyk-raclawice.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/olimpijczyk-raclawice (herb https://futbolowe.abceo.pl/images/kluby/olimpijczyk-raclawice.png)",
@@ -2677,7 +2640,7 @@
    "decyzja": "gorszy"
   }
  },
- "piekary tecza": {
+ "małopolskie|piekary tecza": {
   "nazwa": "Tęcza Piekary",
   "miasto": "Piekary",
   "woj": "małopolskie",
@@ -2686,11 +2649,11 @@
   ],
   "klucz": "5805",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5805.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/tecza-piekary.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/tecza-piekary (herb https://futbolowe.abceo.pl/images/kluby/tecza-piekary.png)",
@@ -2704,7 +2667,7 @@
    "decyzja": "gorszy"
   }
  },
- "polan zabno": {
+ "małopolskie|polan zabno": {
   "nazwa": "Polan Żabno",
   "miasto": "Żabno",
   "woj": "małopolskie",
@@ -2721,7 +2684,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "poprad rytro": {
+ "małopolskie|poprad rytro": {
   "nazwa": "Poprad Rytro",
   "miasto": "Rytro",
   "woj": "małopolskie",
@@ -2734,7 +2697,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5889.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/poprad-rytro.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/poprad-rytro (herb https://futbolowe.abceo.pl/images/kluby/poprad-rytro.png)",
@@ -2748,7 +2711,7 @@
    "decyzja": "auto"
   }
  },
- "proszowianka proszowice": {
+ "małopolskie|proszowianka proszowice": {
   "nazwa": "Proszowianka Proszowice",
   "miasto": "Proszowice",
   "woj": "małopolskie",
@@ -2757,14 +2720,14 @@
   ],
   "klucz": "5916",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5916.png",
   "artykul": "Proszowianka Proszowice",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "radziszow radziszowianka": {
+ "małopolskie|radziszow radziszowianka": {
   "nazwa": "Radziszowianka Radziszów",
   "miasto": "Radziszów",
   "woj": "małopolskie",
@@ -2773,11 +2736,11 @@
   ],
   "klucz": "5811",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5811.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/radziszowianka-radziszow.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/radziszowianka-radziszow (herb https://futbolowe.abceo.pl/images/kluby/radziszowianka-radziszow.png)",
@@ -2785,13 +2748,13 @@
    "typ": "abceo",
    "url": "https://futbolowe.abceo.pl/images/kluby/radziszowianka-radziszow.png",
    "efektywna": 128,
-   "obecnaEfektywna": 112,
-   "odleglosc": 18,
-   "lepszy": true,
-   "decyzja": "auto"
+   "obecnaEfektywna": 128,
+   "odleglosc": 2,
+   "lepszy": false,
+   "decyzja": "gorszy"
   }
  },
- "rupniow": {
+ "małopolskie|rupniow": {
   "nazwa": "LKS Rupniów",
   "miasto": "Rupniów",
   "woj": "małopolskie",
@@ -2807,7 +2770,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "rzeszotary tempo": {
+ "małopolskie|rzeszotary tempo": {
   "nazwa": "Tempo Rzeszotary",
   "miasto": "Rzeszotary",
   "woj": "małopolskie",
@@ -2816,11 +2779,11 @@
   ],
   "klucz": "5779",
   "uwagi": [
-   "tło niewycięte"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5779.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/tempo-rzeszotary.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/tempo-rzeszotary (herb https://futbolowe.abceo.pl/images/kluby/tempo-rzeszotary.png)",
@@ -2828,13 +2791,13 @@
    "typ": "abceo",
    "url": "https://futbolowe.abceo.pl/images/kluby/tempo-rzeszotary.png",
    "efektywna": 128,
-   "obecnaEfektywna": 160,
-   "odleglosc": 41,
-   "lepszy": true,
-   "decyzja": "przeglad"
+   "obecnaEfektywna": 128,
+   "odleglosc": 110,
+   "lepszy": false,
+   "decyzja": "gorszy"
   }
  },
- "sacz sokol stary": {
+ "małopolskie|sacz sokol stary": {
   "nazwa": "Sokół Stary Sącz",
   "miasto": "Stary Sącz",
   "woj": "małopolskie",
@@ -2847,10 +2810,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5764.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "sledziejowice": {
+ "małopolskie|sledziejowice": {
   "nazwa": "LKS Śledziejowice",
   "miasto": "Śledziejowice",
   "woj": "małopolskie",
@@ -2866,7 +2829,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "szyk": {
+ "małopolskie|szyk": {
   "nazwa": "KS Szyk",
   "miasto": "Szyk",
   "woj": "małopolskie",
@@ -2875,11 +2838,11 @@
   ],
   "klucz": "zn-ks-szyk",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/ks-szyk.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-szyk.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/ks-szyk (herb https://futbolowe.abceo.pl/images/kluby/ks-szyk.png)",
@@ -2893,7 +2856,7 @@
    "decyzja": "gorszy"
   }
  },
- "tarnovia tarnow": {
+ "małopolskie|tarnovia tarnow": {
   "nazwa": "Tarnovia Tarnów (k. Ząbkowic Śląskich)",
   "miasto": "Tarnów",
   "woj": "małopolskie",
@@ -2907,7 +2870,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5881.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 4,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/tarnovia-tarnow-k-zabkowic-slaskich.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/tarnovia-tarnow (herb https://futbolowe.abceo.pl/images/kluby/tarnovia-tarnow.png)",
@@ -2921,7 +2884,7 @@
    "decyzja": "przeglad"
   }
  },
- "trzciana": {
+ "małopolskie|trzciana": {
   "nazwa": "LKS Trzciana 2000",
   "miasto": "Trzciana",
   "woj": "małopolskie",
@@ -2938,7 +2901,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "trzebinia": {
+ "małopolskie|trzebinia": {
   "nazwa": "MKS Trzebinia",
   "miasto": "Trzebinia",
   "woj": "małopolskie",
@@ -2948,11 +2911,11 @@
   ],
   "klucz": "5943",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5943.png",
   "artykul": "MKS Trzebinia",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/mks-trzebinia.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/mks-trzebinia (herb https://futbolowe.abceo.pl/images/kluby/mks-trzebinia.png)",
@@ -2966,7 +2929,7 @@
    "decyzja": "auto"
   }
  },
- "wierzbno wierzbowianka": {
+ "małopolskie|wierzbno wierzbowianka": {
   "nazwa": "Wierzbowianka Wierzbno",
   "miasto": "Wierzbno",
   "woj": "małopolskie",
@@ -2982,7 +2945,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "wierzchoslawice": {
+ "małopolskie|wierzchoslawice": {
   "nazwa": "GKS Wierzchosławice",
   "miasto": "Wierzchosławice",
   "woj": "małopolskie",
@@ -2991,14 +2954,14 @@
   ],
   "klucz": "9527",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/9527.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "wietrzychowice": {
+ "małopolskie|wietrzychowice": {
   "nazwa": "LKS Wietrzychowice",
   "miasto": "Wietrzychowice",
   "woj": "małopolskie",
@@ -3007,11 +2970,11 @@
   ],
   "klucz": "5683",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5683.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lks-wietrzychowice.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/lks-wietrzychowice (herb https://futbolowe.abceo.pl/images/kluby/lks-wietrzychowice.png)",
@@ -3025,7 +2988,7 @@
    "decyzja": "przeglad"
   }
  },
- "zagorzanka zagorze": {
+ "małopolskie|zagorzanka zagorze": {
   "nazwa": "Zagórzanka Zagórze",
   "miasto": "Zagórze",
   "woj": "małopolskie",
@@ -3034,11 +2997,11 @@
   ],
   "klucz": "5869",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5869.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/zagorzanka-zagorze.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/zagorzanka-zagorze (herb https://futbolowe.abceo.pl/images/kluby/zagorzanka-zagorze.png)",
@@ -3052,7 +3015,7 @@
    "decyzja": "auto"
   }
  },
- "zarki": {
+ "małopolskie|zarki": {
   "nazwa": "LKS Żarki",
   "miasto": "Żarki",
   "woj": "małopolskie",
@@ -3068,7 +3031,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "adamietz kadlub": {
+ "opolskie|adamietz kadlub": {
   "nazwa": "Adamietz Kadłub",
   "miasto": "Kadłub",
   "woj": "opolskie",
@@ -3084,7 +3047,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "baborow cukrownik": {
+ "opolskie|baborow cukrownik": {
   "nazwa": "Cukrownik Baborów",
   "miasto": "Baborów",
   "woj": "opolskie",
@@ -3100,7 +3063,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "biala": {
+ "opolskie|biala": {
   "nazwa": "AP Biała",
   "miasto": "Biała",
   "woj": "opolskie",
@@ -3109,14 +3072,14 @@
   ],
   "klucz": "nowy4-ap-biala",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-ap-biala.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 4,
   "kandydat": {}
  },
- "biala nyska": {
+ "opolskie|biala nyska": {
   "nazwa": "LKS Biała Nyska",
   "miasto": "Biała Nyska",
   "woj": "opolskie",
@@ -3132,7 +3095,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "blotnica plon strzelecka": {
+ "opolskie|blotnica plon strzelecka": {
   "nazwa": "Plon Błotnica Strzelecka",
   "miasto": "Błotnica Strzelecka",
   "woj": "opolskie",
@@ -3160,7 +3123,7 @@
    "decyzja": "gorszy"
   }
  },
- "boguchwalow sokol": {
+ "opolskie|boguchwalow sokol": {
   "nazwa": "Sokół Boguchwałów",
   "miasto": "Boguchwałów",
   "woj": "opolskie",
@@ -3176,7 +3139,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "bugaj nowy": {
+ "opolskie|bugaj nowy": {
   "nazwa": "LZS Bugaj Nowy",
   "miasto": "Bugaj Nowy",
   "woj": "opolskie",
@@ -3185,14 +3148,14 @@
   ],
   "klucz": "nowy-opo-lzs-bugaj-nowy",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-bugaj-nowy.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "bukow": {
+ "opolskie|bukow": {
   "nazwa": "LZS Buków",
   "miasto": "Buków",
   "woj": "opolskie",
@@ -3208,7 +3171,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "burza lipki": {
+ "opolskie|burza lipki": {
   "nazwa": "Burza Lipki",
   "miasto": "Lipki",
   "woj": "opolskie",
@@ -3221,7 +3184,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-burza-lipki.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/burza-lipki.png",
    "zrodlo": "https://burza-lipki.futbolowo.pl/club/3471 (herb https://static.futbolowo.pl/assets/300/1/2/b856390614d2f82c2b3c4962b316ef9c5b3943.png)",
@@ -3235,7 +3198,7 @@
    "decyzja": "gorszy"
   }
  },
- "chroscina czarnolas nyska ogrodnik": {
+ "opolskie|chroscina czarnolas nyska ogrodnik": {
   "nazwa": "Ogrodnik Chróścina Nyska/Czarnolas",
   "miasto": "Chróścina",
   "woj": "opolskie",
@@ -3251,7 +3214,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "chroscina nyska ogrodnik": {
+ "opolskie|chroscina nyska ogrodnik": {
   "nazwa": "Ogrodnik Chróścina Nyska",
   "miasto": "Chróścina",
   "woj": "opolskie",
@@ -3278,7 +3241,7 @@
    "decyzja": "gorszy"
   }
  },
- "dziewkowice rzemioslo": {
+ "opolskie|dziewkowice rzemioslo": {
   "nazwa": "Rzemiosło Dziewkowice",
   "miasto": "Dziewkowice",
   "woj": "opolskie",
@@ -3287,14 +3250,14 @@
   ],
   "klucz": "nowy-opo-rzemioslo-dziewkowice",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-rzemioslo-dziewkowice.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "fiorentina naklo": {
+ "opolskie|fiorentina naklo": {
   "nazwa": "Fiorentina Nakło",
   "miasto": "Nakło",
   "woj": "opolskie",
@@ -3310,7 +3273,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "gazownik wawelno": {
+ "opolskie|gazownik wawelno": {
   "nazwa": "Gazownik Wawelno",
   "miasto": "Wawelno",
   "woj": "opolskie",
@@ -3338,7 +3301,7 @@
    "decyzja": "gorszy"
   }
  },
- "gorazdze": {
+ "opolskie|gorazdze": {
   "nazwa": "ZKS Górażdże",
   "miasto": "Górażdże",
   "woj": "opolskie",
@@ -3354,7 +3317,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "goscice": {
+ "opolskie|goscice": {
   "nazwa": "LZS Gościce",
   "miasto": "Gościce",
   "woj": "opolskie",
@@ -3370,7 +3333,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "grodziec": {
+ "opolskie|grodziec": {
   "nazwa": "RKS Grodziec",
   "miasto": "Będzin",
   "woj": "opolskie",
@@ -3387,7 +3350,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "grom zawisc": {
+ "opolskie|grom zawisc": {
   "nazwa": "Grom Zawiść",
   "miasto": "Zawiść",
   "woj": "opolskie",
@@ -3403,7 +3366,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "groszmal opole": {
+ "opolskie|groszmal opole": {
   "nazwa": "Groszmal Opole",
   "miasto": "Opole",
   "woj": "opolskie",
@@ -3419,7 +3382,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "grudzice": {
+ "opolskie|grudzice": {
   "nazwa": "LZS Grudzice",
   "miasto": "Grudzice",
   "woj": "opolskie",
@@ -3432,10 +3395,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-grudzice.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "jelowa start": {
+ "opolskie|jelowa start": {
   "nazwa": "Start Jełowa",
   "miasto": "Jełowa",
   "woj": "opolskie",
@@ -3444,11 +3407,11 @@
   ],
   "klucz": "nowy-opo-start-jelowa",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-start-jelowa.png",
   "artykul": "Start Jełowa",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/start-jelowa.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/start-jelowa (herb https://futbolowe.abceo.pl/images/kluby/start-jelowa.png)",
@@ -3462,7 +3425,7 @@
    "decyzja": "auto"
   }
  },
- "kadlub": {
+ "opolskie|kadlub": {
   "nazwa": "LKS Kadłub",
   "miasto": "Kadłub",
   "woj": "opolskie",
@@ -3478,7 +3441,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "kadlubiec": {
+ "opolskie|kadlubiec": {
   "nazwa": "LZS Kadłubiec",
   "miasto": "Kadłubiec",
   "woj": "opolskie",
@@ -3487,14 +3450,14 @@
   ],
   "klucz": "nowy-opo-lzs-kadlubiec",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-kadlubiec.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "karnkow": {
+ "opolskie|karnkow": {
   "nazwa": "UKS Karnków",
   "miasto": "Karnków",
   "woj": "opolskie",
@@ -3521,7 +3484,7 @@
    "decyzja": "przeglad"
   }
  },
- "konradowa niwnica": {
+ "opolskie|konradowa niwnica": {
   "nazwa": "LZS Niwnica-Konradowa",
   "miasto": "Niwnica",
   "woj": "opolskie",
@@ -3537,7 +3500,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "koscieliska": {
+ "opolskie|koscieliska": {
   "nazwa": "LZS Kościeliska",
   "miasto": "Kościeliska",
   "woj": "opolskie",
@@ -3550,7 +3513,7 @@
   ],
   "plik": null,
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lzs-koscieliska.png",
    "zrodlo": "https://lzskoscieliska.futbolowo.pl/club/15812 (herb https://static.futbolowo.pl/assets/300/c/5/47fc3887895222399f71b6f65a97c2430f2b6c.jpg)",
@@ -3564,7 +3527,7 @@
    "decyzja": "przeglad"
   }
  },
- "krapkowice otmet": {
+ "opolskie|krapkowice otmet": {
   "nazwa": "Otmęt Krapkowice",
   "miasto": "Krapkowice",
   "woj": "opolskie",
@@ -3591,7 +3554,7 @@
    "decyzja": "auto"
   }
  },
- "kujawy": {
+ "opolskie|kujawy": {
   "nazwa": "LZS Kujawy",
   "miasto": "Kujawy",
   "woj": "opolskie",
@@ -3600,14 +3563,14 @@
   ],
   "klucz": "nowy-opo-lzs-kujawy",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-kujawy.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "kuniow": {
+ "opolskie|kuniow": {
   "nazwa": "LZS Kuniów",
   "miasto": "Kuniów",
   "woj": "opolskie",
@@ -3635,7 +3598,7 @@
    "decyzja": "auto"
   }
  },
- "lasocice rolnik": {
+ "opolskie|lasocice rolnik": {
   "nazwa": "Rolnik Lasocice",
   "miasto": "Lasocice",
   "woj": "opolskie",
@@ -3648,10 +3611,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-rolnik-lasocice.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "lesnica sokol": {
+ "opolskie|lesnica sokol": {
   "nazwa": "Sokół Leśnica",
   "miasto": "Leśnica",
   "woj": "opolskie",
@@ -3667,7 +3630,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "nyska scinawa": {
+ "opolskie|nyska scinawa": {
   "nazwa": "LZS Ścinawa Nyska",
   "miasto": "Ścinawa Nyska",
   "woj": "opolskie",
@@ -3694,7 +3657,7 @@
    "decyzja": "auto"
   }
  },
- "polonia proszkow": {
+ "opolskie|polonia proszkow": {
   "nazwa": "Polonia Prószków",
   "miasto": "Prószków",
   "woj": "opolskie",
@@ -3722,7 +3685,7 @@
    "decyzja": "auto"
   }
  },
- "polonia przylesie": {
+ "opolskie|polonia przylesie": {
   "nazwa": "Polonia Przylesie",
   "miasto": "Przylesie",
   "woj": "opolskie",
@@ -3749,7 +3712,7 @@
    "decyzja": "gorszy"
   }
  },
- "przechod": {
+ "opolskie|przechod": {
   "nazwa": "LZS Przechód",
   "miasto": "Przechód",
   "woj": "opolskie",
@@ -3765,7 +3728,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "raclawia raclawice slaskie": {
+ "opolskie|raclawia raclawice slaskie": {
   "nazwa": "Racławia Racławice Śląskie",
   "miasto": "Racławice Śląskie",
   "woj": "opolskie",
@@ -3774,11 +3737,11 @@
   ],
   "klucz": "nowy-opo-raclawia-raclawice-slaskie",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-raclawia-raclawice-slaskie.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/raclawia-raclawice-slaskie.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/raclawia-raclawice-slaskie (herb https://futbolowe.abceo.pl/images/kluby/raclawia-raclawice-slaskie.png)",
@@ -3792,7 +3755,7 @@
    "decyzja": "gorszy"
   }
  },
- "ruch zdzieszowice": {
+ "opolskie|ruch zdzieszowice": {
   "nazwa": "Ruch Zdzieszowice",
   "miasto": "Zdzieszowice",
   "woj": "opolskie",
@@ -3819,7 +3782,7 @@
    "decyzja": "auto"
   }
  },
- "rudziczka": {
+ "opolskie|rudziczka": {
   "nazwa": "LZS Rudziczka",
   "miasto": "Rudziczka",
   "woj": "opolskie",
@@ -3835,7 +3798,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "rusocin": {
+ "opolskie|rusocin": {
   "nazwa": "LKS Rusocin",
   "miasto": "Rusocin",
   "woj": "opolskie",
@@ -3848,7 +3811,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lks-rusocin.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lks-rusocin.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/lks-rusocin (herb https://futbolowe.abceo.pl/images/kluby/lks-rusocin.png)",
@@ -3862,7 +3825,7 @@
    "decyzja": "gorszy"
   }
  },
- "siestrzechowice": {
+ "opolskie|siestrzechowice": {
   "nazwa": "LZS Siestrzechowice",
   "miasto": "Siestrzechowice",
   "woj": "opolskie",
@@ -3878,7 +3841,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "slawice": {
+ "opolskie|slawice": {
   "nazwa": "LZS Sławice",
   "miasto": "Sławice",
   "woj": "opolskie",
@@ -3905,7 +3868,7 @@
    "decyzja": "gorszy"
   }
  },
- "sliwice": {
+ "opolskie|sliwice": {
   "nazwa": "KP Śliwice",
   "miasto": "Śliwice",
   "woj": "opolskie",
@@ -3922,7 +3885,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "strzeleczki": {
+ "opolskie|strzeleczki": {
   "nazwa": "LZS Strzeleczki",
   "miasto": "Strzeleczki",
   "woj": "opolskie",
@@ -3938,7 +3901,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "tulowice": {
+ "opolskie|tulowice": {
   "nazwa": "MKS Tułowice",
   "miasto": "Tułowice",
   "woj": "opolskie",
@@ -3951,7 +3914,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-mks-tulowice.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/mks-tulowice.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/mks-tulowice (herb https://futbolowe.abceo.pl/images/kluby/mks-tulowice.png)",
@@ -3965,7 +3928,7 @@
    "decyzja": "auto"
   }
  },
- "twardawa": {
+ "opolskie|twardawa": {
   "nazwa": "KS Twardawa",
   "miasto": "Twardawa",
   "woj": "opolskie",
@@ -3992,7 +3955,7 @@
    "decyzja": "gorszy"
   }
  },
- "uszyce": {
+ "opolskie|uszyce": {
   "nazwa": "LZS Uszyce",
   "miasto": "Uszyce",
   "woj": "opolskie",
@@ -4019,7 +3982,7 @@
    "decyzja": "przeglad"
   }
  },
- "victoria wierzbnik": {
+ "opolskie|victoria wierzbnik": {
   "nazwa": "Victoria Wierzbnik",
   "miasto": "Wierzbnik",
   "woj": "opolskie",
@@ -4035,7 +3998,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "wysoka zryw": {
+ "opolskie|wysoka zryw": {
   "nazwa": "Zryw Wysoka",
   "miasto": "Wysoka",
   "woj": "opolskie",
@@ -4062,7 +4025,7 @@
    "decyzja": "gorszy"
   }
  },
- "zawada": {
+ "opolskie|zawada": {
   "nazwa": "LZS Zawada",
   "miasto": "Zawada",
   "woj": "opolskie",
@@ -4089,7 +4052,7 @@
    "decyzja": "przeglad"
   }
  },
- "biebrza goniadz": {
+ "podlaskie|biebrza goniadz": {
   "nazwa": "Biebrza Goniądz",
   "miasto": "Goniądz",
   "woj": "podlaskie",
@@ -4102,7 +4065,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-biebrza-goniadz.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/biebrza-goniadz.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/biebrza-goniadz (herb https://futbolowe.abceo.pl/images/kluby/biebrza-goniadz.png)",
@@ -4111,12 +4074,12 @@
    "url": "https://futbolowe.abceo.pl/images/kluby/biebrza-goniadz.png",
    "efektywna": 160,
    "obecnaEfektywna": 128,
-   "odleglosc": 39,
+   "odleglosc": 2,
    "lepszy": true,
    "decyzja": "auto"
   }
  },
- "choroszcz narew": {
+ "podlaskie|choroszcz narew": {
   "nazwa": "Narew Choroszcz",
   "miasto": "Choroszcz",
   "woj": "podlaskie",
@@ -4143,7 +4106,7 @@
    "decyzja": "przeglad"
   }
  },
- "ciechanowiec unia": {
+ "podlaskie|ciechanowiec unia": {
   "nazwa": "Unia Ciechanowiec",
   "miasto": "Ciechanowiec",
   "woj": "podlaskie",
@@ -4170,7 +4133,7 @@
    "decyzja": "gorszy"
   }
  },
- "grabowka": {
+ "podlaskie|grabowka": {
   "nazwa": "GKS Grabówka",
   "miasto": "Grabówka",
   "woj": "podlaskie",
@@ -4197,7 +4160,7 @@
    "decyzja": "gorszy"
   }
  },
- "grajewo warmia": {
+ "podlaskie|grajewo warmia": {
   "nazwa": "Warmia Grajewo",
   "miasto": "Grajewo",
   "woj": "podlaskie",
@@ -4211,7 +4174,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-warmia-grajewo.png",
   "artykul": "Warmia Grajewo",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/warmia-grajewo.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/warmia-grajewo (herb https://futbolowe.abceo.pl/images/kluby/warmia-grajewo.png)",
@@ -4225,7 +4188,7 @@
    "decyzja": "auto"
   }
  },
- "hajnowka puszcza": {
+ "podlaskie|hajnowka puszcza": {
   "nazwa": "Puszcza Hajnówka",
   "miasto": "Hajnówka",
   "woj": "podlaskie",
@@ -4252,7 +4215,7 @@
    "decyzja": "auto"
   }
  },
- "jasion jasionowka": {
+ "podlaskie|jasion jasionowka": {
   "nazwa": "Jasion Jasionówka",
   "miasto": "Jasionówka",
   "woj": "podlaskie",
@@ -4279,7 +4242,7 @@
    "decyzja": "gorszy"
   }
  },
- "juchnowiec koscielny magnat": {
+ "podlaskie|juchnowiec koscielny magnat": {
   "nazwa": "Magnat Juchnowiec Kościelny",
   "miasto": "Juchnowiec Kościelny",
   "woj": "podlaskie",
@@ -4295,7 +4258,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "michalowo": {
+ "podlaskie|michalowo": {
   "nazwa": "KS Michałowo",
   "miasto": "Michałowo",
   "woj": "podlaskie",
@@ -4304,11 +4267,11 @@
   ],
   "klucz": "nowy-pod-ks-michalowo",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-ks-michalowo.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-michalowo.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/ks-michalowo (herb https://futbolowe.abceo.pl/images/kluby/ks-michalowo.png)",
@@ -4322,7 +4285,7 @@
    "decyzja": "auto"
   }
  },
- "mielnik": {
+ "podlaskie|mielnik": {
   "nazwa": "MKS Mielnik",
   "miasto": "Mielnik",
   "woj": "podlaskie",
@@ -4349,7 +4312,7 @@
    "decyzja": "auto"
   }
  },
- "rudnia zabludow": {
+ "podlaskie|rudnia zabludow": {
   "nazwa": "Rudnia Zabłudów",
   "miasto": "Zabłudów",
   "woj": "podlaskie",
@@ -4358,11 +4321,11 @@
   ],
   "klucz": "nowy-pod-rudnia-zabludow",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-rudnia-zabludow.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/rudnia-zabludow.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/rudnia-zabludow (herb https://futbolowe.abceo.pl/images/kluby/rudnia-zabludow.png)",
@@ -4376,7 +4339,7 @@
    "decyzja": "przeglad"
   }
  },
- "rutki": {
+ "podlaskie|rutki": {
   "nazwa": "GKS 1984 Rutki",
   "miasto": "Rutki-Kossaki",
   "woj": "podlaskie",
@@ -4385,14 +4348,14 @@
   ],
   "klucz": "nowy-pod-gks-1984-rutki",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-gks-1984-rutki.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "sniadowo": {
+ "podlaskie|sniadowo": {
   "nazwa": "KS Śniadowo",
   "miasto": "Śniadowo",
   "woj": "podlaskie",
@@ -4419,7 +4382,7 @@
    "decyzja": "przeglad"
   }
  },
- "sparta szepietowo": {
+ "podlaskie|sparta szepietowo": {
   "nazwa": "Sparta 1951 Szepietowo",
   "miasto": "Szepietowo",
   "woj": "podlaskie",
@@ -4446,7 +4409,7 @@
    "decyzja": "auto"
   }
  },
- "akademia pilkarska sopocka": {
+ "pomorskie|akademia pilkarska sopocka": {
   "nazwa": "Sopocka Akademia Piłkarska",
   "miasto": "Sopot",
   "woj": "pomorskie",
@@ -4462,7 +4425,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "anioly garczegorze": {
+ "pomorskie|anioly garczegorze": {
   "nazwa": "Anioły Garczegorze",
   "miasto": "Garczegorze",
   "woj": "pomorskie",
@@ -4472,14 +4435,14 @@
   ],
   "klucz": "pom-anioly-garczegorze",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-anioly-garczegorze.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "as dwor gdanski nowy": {
+ "pomorskie|as dwor gdanski nowy": {
   "nazwa": "AS Nowy Dwór Gdański",
   "miasto": "Nowy Dwór Gdański",
   "woj": "pomorskie",
@@ -4492,10 +4455,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/as-nowy-dwor-gdanski.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "bobrowniki polonez": {
+ "pomorskie|bobrowniki polonez": {
   "nazwa": "Polonez Bobrowniki",
   "miasto": "Bobrowniki",
   "woj": "pomorskie",
@@ -4522,7 +4485,7 @@
    "decyzja": "przeglad"
   }
  },
- "brda rytel": {
+ "pomorskie|brda rytel": {
   "nazwa": "Brda Rytel",
   "miasto": "Rytel",
   "woj": "pomorskie",
@@ -4549,7 +4512,7 @@
    "decyzja": "auto"
   }
  },
- "cerkiew nowa nowi": {
+ "pomorskie|cerkiew nowa nowi": {
   "nazwa": "Nowi Nowa Cerkiew",
   "miasto": "Nowa Cerkiew",
   "woj": "pomorskie",
@@ -4576,7 +4539,7 @@
    "decyzja": "przeglad"
   }
  },
- "choczewo latarnik": {
+ "pomorskie|choczewo latarnik": {
   "nazwa": "Latarnik Choczewo",
   "miasto": "Choczewo",
   "woj": "pomorskie",
@@ -4604,7 +4567,7 @@
    "decyzja": "gorszy"
   }
  },
- "darzlubie puma": {
+ "pomorskie|darzlubie puma": {
   "nazwa": "Puma Darżlubie",
   "miasto": "Darżlubie",
   "woj": "pomorskie",
@@ -4620,7 +4583,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "dlugie pole wisla": {
+ "pomorskie|dlugie pole wisla": {
   "nazwa": "Wisła Długie Pole",
   "miasto": "Długie Pole",
   "woj": "pomorskie",
@@ -4633,10 +4596,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-wisla-dlugie-pole.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "dspn kwidzyn supra": {
+ "pomorskie|dspn kwidzyn supra": {
   "nazwa": "DSPN Supra Kwidzyn",
   "miasto": "Kwidzyn",
   "woj": "pomorskie",
@@ -4652,7 +4615,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "dzierzgon powisle": {
+ "pomorskie|dzierzgon powisle": {
   "nazwa": "Powiśle Dzierzgoń",
   "miasto": "Dzierzgoń",
   "woj": "pomorskie",
@@ -4679,7 +4642,7 @@
    "decyzja": "auto"
   }
  },
- "golubie orzel": {
+ "pomorskie|golubie orzel": {
   "nazwa": "Orzeł Gołubie",
   "miasto": "Gołubie",
   "woj": "pomorskie",
@@ -4692,10 +4655,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-orzel-golubie.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "grom nowy staw": {
+ "pomorskie|grom nowy staw": {
   "nazwa": "Grom Nowy Staw",
   "miasto": "Nowy Staw",
   "woj": "pomorskie",
@@ -4708,7 +4671,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-grom-nowy-staw.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/grom-nowy-staw.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/grom-nowy-staw (herb https://futbolowe.abceo.pl/images/kluby/grom-nowy-staw.png)",
@@ -4722,7 +4685,7 @@
    "decyzja": "przeglad"
   }
  },
- "huta orkan": {
+ "pomorskie|huta orkan": {
   "nazwa": "Orkan Huta",
   "miasto": "Huta",
   "woj": "pomorskie",
@@ -4749,7 +4712,7 @@
    "decyzja": "przeglad"
   }
  },
- "jantar pawlowo": {
+ "pomorskie|jantar pawlowo": {
   "nazwa": "Jantar Pawłowo",
   "miasto": "Pawłowo",
   "woj": "pomorskie",
@@ -4776,7 +4739,7 @@
    "decyzja": "przeglad"
   }
  },
- "kaszubia koscierzyna": {
+ "pomorskie|kaszubia koscierzyna": {
   "nazwa": "Kaszubia Kościerzyna",
   "miasto": "Kościerzyna",
   "woj": "pomorskie",
@@ -4803,7 +4766,7 @@
    "decyzja": "przeglad"
   }
  },
- "keblowo": {
+ "pomorskie|keblowo": {
   "nazwa": "LZS Kębłowo",
   "miasto": "Kębłowo",
   "woj": "pomorskie",
@@ -4819,7 +4782,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "kolbudy": {
+ "pomorskie|kolbudy": {
   "nazwa": "GKS Kolbudy",
   "miasto": "Kolbudy",
   "woj": "pomorskie",
@@ -4828,11 +4791,11 @@
   ],
   "klucz": "pom-gks-kolbudy",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-gks-kolbudy.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gks-kolbudy.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/gks-kolbudy (herb https://futbolowe.abceo.pl/images/kluby/gks-kolbudy.png)",
@@ -4846,7 +4809,7 @@
    "decyzja": "gorszy"
   }
  },
- "kolbudy merchel": {
+ "pomorskie|kolbudy merchel": {
   "nazwa": "AP Merchel Kolbudy",
   "miasto": "Kolbudy",
   "woj": "pomorskie",
@@ -4855,15 +4818,14 @@
   ],
   "klucz": "zn-ap-merchel-kolbudy",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~80 px)",
-   "pusty/jednolity obraz"
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/ap-merchel-kolbudy.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 4,
   "kandydat": {}
  },
- "koleczkowo": {
+ "pomorskie|koleczkowo": {
   "nazwa": "AP Koleczkowo",
   "miasto": "Koleczkowo",
   "woj": "pomorskie",
@@ -4872,14 +4834,14 @@
   ],
   "klucz": "pom-ap-koleczkowo",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-ap-koleczkowo.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 4,
   "kandydat": {}
  },
- "konarzyny sparta": {
+ "pomorskie|konarzyny sparta": {
   "nazwa": "Sparta Konarzyny",
   "miasto": "Konarzyny",
   "woj": "pomorskie",
@@ -4906,7 +4868,7 @@
    "decyzja": "przeglad"
   }
  },
- "lebork pogon": {
+ "pomorskie|lebork pogon": {
   "nazwa": "Pogoń Lębork",
   "miasto": "Lębork",
   "woj": "pomorskie",
@@ -4916,11 +4878,11 @@
   ],
   "klucz": "pom-pogon-lebork",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-pogon-lebork.png",
   "artykul": "Pogoń Lębork",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/pogon-lebork.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/pogon-lebork (herb https://futbolowe.abceo.pl/images/kluby/pogon-lebork.png)",
@@ -4934,7 +4896,7 @@
    "decyzja": "przeglad"
   }
  },
- "lebunia": {
+ "pomorskie|lebunia": {
   "nazwa": "LKS Łebunia",
   "miasto": "Łebunia",
   "woj": "pomorskie",
@@ -4943,11 +4905,11 @@
   ],
   "klucz": "zn-lks-lebunia",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/lks-lebunia.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lks-lebunia.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/lks-lebunia (herb https://futbolowe.abceo.pl/images/kluby/lks-lebunia.png)",
@@ -4961,7 +4923,7 @@
    "decyzja": "przeglad"
   }
  },
- "pawlice powisle rakowiec": {
+ "pomorskie|pawlice powisle rakowiec": {
   "nazwa": "Powiśle Pawlice-Rakowiec",
   "miasto": "Rakowiec",
   "woj": "pomorskie",
@@ -4988,7 +4950,7 @@
    "decyzja": "gorszy"
   }
  },
- "rowokol smoldzino": {
+ "pomorskie|rowokol smoldzino": {
   "nazwa": "Rowokół Smołdzino",
   "miasto": "Smołdzino",
   "woj": "pomorskie",
@@ -5002,10 +4964,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/rowokol-smoldzino.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "sparta sycewice": {
+ "pomorskie|sparta sycewice": {
   "nazwa": "Sparta Sycewice",
   "miasto": "Sycewice",
   "woj": "pomorskie",
@@ -5033,7 +4995,7 @@
    "decyzja": "przeglad"
   }
  },
- "waplewo": {
+ "pomorskie|waplewo": {
   "nazwa": "LKS Waplewo",
   "miasto": "Waplewo",
   "woj": "pomorskie",
@@ -5049,7 +5011,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "besia warmianka": {
+ "warmińsko-mazurskie|besia warmianka": {
   "nazwa": "Warmianka Bęsia",
   "miasto": "Bęsia",
   "woj": "warmińsko-mazurskie",
@@ -5058,14 +5020,14 @@
   ],
   "klucz": "nowy-warmianka-besia",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-warmianka-besia.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "constract lubawa": {
+ "warmińsko-mazurskie|constract lubawa": {
   "nazwa": "Constract Lubawa",
   "miasto": "Grabowo",
   "woj": "warmińsko-mazurskie",
@@ -5081,7 +5043,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "elk mazur": {
+ "warmińsko-mazurskie|elk mazur": {
   "nazwa": "MKS Mazur Ełk",
   "miasto": "Ełk",
   "woj": "warmińsko-mazurskie",
@@ -5109,7 +5071,7 @@
    "decyzja": "gorszy"
   }
  },
- "iskra smykowko": {
+ "warmińsko-mazurskie|iskra smykowko": {
   "nazwa": "Iskra Smykówko",
   "miasto": "Smykówko",
   "woj": "warmińsko-mazurskie",
@@ -5118,11 +5080,11 @@
   ],
   "klucz": "nowy-iskra-smykowko",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-iskra-smykowko.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/iskra-smykowko.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-smykowko (herb https://futbolowe.abceo.pl/images/kluby/iskra-smykowko.png)",
@@ -5136,7 +5098,7 @@
    "decyzja": "przeglad"
   }
  },
- "reszel szansa": {
+ "warmińsko-mazurskie|reszel szansa": {
   "nazwa": "Szansa Reszel",
   "miasto": "Reszel",
   "woj": "warmińsko-mazurskie",
@@ -5152,7 +5114,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "rozental torpeda": {
+ "warmińsko-mazurskie|rozental torpeda": {
   "nazwa": "Torpeda Rożental",
   "miasto": "Rożental",
   "woj": "warmińsko-mazurskie",
@@ -5179,7 +5141,7 @@
    "decyzja": "gorszy"
   }
  },
- "wilczek wilkowo": {
+ "warmińsko-mazurskie|wilczek wilkowo": {
   "nazwa": "Wilczek Wilkowo",
   "miasto": "Wilkowo",
   "woj": "warmińsko-mazurskie",
@@ -5188,11 +5150,11 @@
   ],
   "klucz": "nowy-wilczek-wilkowo",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-wilczek-wilkowo.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/wilczek-wilkowo.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/wilczek-wilkowo (herb https://futbolowe.abceo.pl/images/kluby/wilczek-wilkowo.png)",
@@ -5206,7 +5168,7 @@
    "decyzja": "auto"
   }
  },
- "baltyk koszalin": {
+ "zachodniopomorskie|baltyk koszalin": {
   "nazwa": "Bałtyk Koszalin",
   "miasto": "Koszalin",
   "woj": "zachodniopomorskie",
@@ -5215,11 +5177,11 @@
   ],
   "klucz": "pom-baltyk-koszalin",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-baltyk-koszalin.png",
   "artykul": "Bałtyk Koszalin",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/baltyk-koszalin.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/baltyk-koszalin (herb https://futbolowe.abceo.pl/images/kluby/baltyk-koszalin.png)",
@@ -5233,7 +5195,7 @@
    "decyzja": "przeglad"
   }
  },
- "barzkowice wodr": {
+ "zachodniopomorskie|barzkowice wodr": {
   "nazwa": "WODR Barzkowice",
   "miasto": "Barzkowice",
   "woj": "zachodniopomorskie",
@@ -5246,10 +5208,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-wodr-barzkowice.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "bobolice mechanik": {
+ "zachodniopomorskie|bobolice mechanik": {
   "nazwa": "Mechanik Bobolice",
   "miasto": "Bobolice",
   "woj": "zachodniopomorskie",
@@ -5258,11 +5220,11 @@
   ],
   "klucz": "zp-mechanik-bobolice",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-mechanik-bobolice.png",
   "artykul": "Mechanik Bobolice",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/mechanik-bobolice.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/mechanik-bobolice (herb https://futbolowe.abceo.pl/images/kluby/mechanik-bobolice.png)",
@@ -5276,7 +5238,7 @@
    "decyzja": "przeglad"
   }
  },
- "chemik police": {
+ "zachodniopomorskie|chemik police": {
   "nazwa": "Chemik Police",
   "miasto": "Police",
   "woj": "zachodniopomorskie",
@@ -5305,7 +5267,7 @@
    "decyzja": "przeglad"
   }
  },
- "chociwel piast": {
+ "zachodniopomorskie|chociwel piast": {
   "nazwa": "Piast Chociwel",
   "miasto": "Chociwel",
   "woj": "zachodniopomorskie",
@@ -5332,7 +5294,7 @@
    "decyzja": "gorszy"
   }
  },
- "darlovia darlowo": {
+ "zachodniopomorskie|darlovia darlowo": {
   "nazwa": "Darłovia Darłowo",
   "miasto": "Darłowo",
   "woj": "zachodniopomorskie",
@@ -5359,7 +5321,7 @@
    "decyzja": "gorszy"
   }
  },
- "energetyk gryfino": {
+ "zachodniopomorskie|energetyk gryfino": {
   "nazwa": "Energetyk Gryfino",
   "miasto": "Gryfino",
   "woj": "zachodniopomorskie",
@@ -5387,7 +5349,7 @@
    "decyzja": "auto"
   }
  },
- "golczewo iskra": {
+ "zachodniopomorskie|golczewo iskra": {
   "nazwa": "Iskra Golczewo",
   "miasto": "Golczewo",
   "woj": "zachodniopomorskie",
@@ -5414,7 +5376,7 @@
    "decyzja": "gorszy"
   }
  },
- "grom szwecja": {
+ "zachodniopomorskie|grom szwecja": {
   "nazwa": "Grom Szwecja",
   "miasto": "Szwecja",
   "woj": "zachodniopomorskie",
@@ -5441,7 +5403,7 @@
    "decyzja": "gorszy"
   }
  },
- "gryf kamien pomorski": {
+ "zachodniopomorskie|gryf kamien pomorski": {
   "nazwa": "Gryf Kamień Pomorski",
   "miasto": "Kamień Pomorski",
   "woj": "zachodniopomorskie",
@@ -5468,7 +5430,7 @@
    "decyzja": "przeglad"
   }
  },
- "gwardia koszalin": {
+ "zachodniopomorskie|gwardia koszalin": {
   "nazwa": "Gwardia Koszalin",
   "miasto": "Koszalin",
   "woj": "zachodniopomorskie",
@@ -5496,7 +5458,7 @@
    "decyzja": "przeglad"
   }
  },
- "mielno saturn": {
+ "zachodniopomorskie|mielno saturn": {
   "nazwa": "Saturn Mielno",
   "miasto": "Mielno",
   "woj": "zachodniopomorskie",
@@ -5509,7 +5471,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-saturn-mielno.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/saturn-mielno.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/saturn-mielno (herb https://futbolowe.abceo.pl/images/kluby/saturn-mielno.png)",
@@ -5523,7 +5485,7 @@
    "decyzja": "gorszy"
   }
  },
- "mosty promien": {
+ "zachodniopomorskie|mosty promien": {
   "nazwa": "Promień Mosty",
   "miasto": "Mosty",
   "woj": "zachodniopomorskie",
@@ -5536,7 +5498,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-promien-mosty.png",
   "artykul": "Promień Mosty",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/promien-mosty.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/promien-mosty (herb https://futbolowe.abceo.pl/images/kluby/promien-mosty.png)",
@@ -5550,7 +5512,7 @@
    "decyzja": "przeglad"
   }
  },
- "myslino plomien": {
+ "zachodniopomorskie|myslino plomien": {
   "nazwa": "Płomień Myślino",
   "miasto": "Myślino",
   "woj": "zachodniopomorskie",
@@ -5577,7 +5539,7 @@
    "decyzja": "auto"
   }
  },
- "nowogard pomorzanin": {
+ "zachodniopomorskie|nowogard pomorzanin": {
   "nazwa": "Pomorzanin Nowogard",
   "miasto": "Nowogard",
   "woj": "zachodniopomorskie",
@@ -5593,7 +5555,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "pomorzanin slawoborze": {
+ "zachodniopomorskie|pomorzanin slawoborze": {
   "nazwa": "Pomorzanin Sławoborze",
   "miasto": "Sławoborze",
   "woj": "zachodniopomorskie",
@@ -5620,7 +5582,7 @@
    "decyzja": "gorszy"
   }
  },
- "przelewice wicher": {
+ "zachodniopomorskie|przelewice wicher": {
   "nazwa": "Wicher Przelewice",
   "miasto": "Przelewice",
   "woj": "zachodniopomorskie",
@@ -5636,7 +5598,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "rewal rewalskie wybrzeze": {
+ "zachodniopomorskie|rewal rewalskie wybrzeze": {
   "nazwa": "Wybrzeże Rewalskie Rewal",
   "miasto": "Rewal",
   "woj": "zachodniopomorskie",
@@ -5649,7 +5611,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-wybrzeze-rewalskie-rewal.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/wybrzeze-rewalskie-rewal.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/wybrzeze-rewalskie-rewal (herb https://futbolowe.abceo.pl/images/kluby/wybrzeze-rewalskie-rewal.png)",
@@ -5663,7 +5625,7 @@
    "decyzja": "przeglad"
   }
  },
- "salos szczecin": {
+ "zachodniopomorskie|salos szczecin": {
   "nazwa": "Salos Szczecin",
   "miasto": "Szczecin",
   "woj": "zachodniopomorskie",
@@ -5672,14 +5634,14 @@
   ],
   "klucz": "zp-salos-szczecin",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-salos-szczecin.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "sianow victoria": {
+ "zachodniopomorskie|sianow victoria": {
   "nazwa": "Victoria Sianów",
   "miasto": "Sianów",
   "woj": "zachodniopomorskie",
@@ -5692,7 +5654,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-victoria-sianow.png",
   "artykul": "Victoria Sianów",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/victoria-sianow.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/victoria-sianow (herb https://futbolowe.abceo.pl/images/kluby/victoria-sianow.png)",
@@ -5706,7 +5668,7 @@
    "decyzja": "przeglad"
   }
  },
- "skibno victoria": {
+ "zachodniopomorskie|skibno victoria": {
   "nazwa": "Victoria KS Skibno",
   "miasto": "Skibno",
   "woj": "zachodniopomorskie",
@@ -5722,7 +5684,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "szczecin vielgovia": {
+ "zachodniopomorskie|szczecin vielgovia": {
   "nazwa": "Vielgovia Szczecin",
   "miasto": "Szczecin",
   "woj": "zachodniopomorskie",
@@ -5738,7 +5700,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "wyszewo zefir": {
+ "zachodniopomorskie|wyszewo zefir": {
   "nazwa": "Zefir Wyszewo",
   "miasto": "Wyszewo",
   "woj": "zachodniopomorskie",
@@ -5754,7 +5716,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "amator rudziniec": {
+ "śląskie|amator rudziniec": {
   "nazwa": "Amator Rudziniec",
   "miasto": "Rudziniec",
   "woj": "śląskie",
@@ -5770,7 +5732,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "bierun gol piast": {
+ "śląskie|bierun gol piast": {
   "nazwa": "Piast Gol Bieruń",
   "miasto": "Bieruń",
   "woj": "śląskie",
@@ -5786,7 +5748,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "blekitni herby": {
+ "śląskie|blekitni herby": {
   "nazwa": "Błękitni Herby",
   "miasto": "Herby",
   "woj": "śląskie",
@@ -5802,7 +5764,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "blyskawica konczyce wielkie": {
+ "śląskie|blyskawica konczyce wielkie": {
   "nazwa": "Błyskawica Kończyce Wielkie",
   "miasto": "Kończyce Wielkie",
   "woj": "śląskie",
@@ -5829,7 +5791,7 @@
    "decyzja": "gorszy"
   }
  },
- "bobrowniki orzel": {
+ "śląskie|bobrowniki orzel": {
   "nazwa": "Orzeł Bobrowniki",
   "miasto": "Bobrowniki",
   "woj": "śląskie",
@@ -5845,7 +5807,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "brudzowice niwy": {
+ "śląskie|brudzowice niwy": {
   "nazwa": "Niwy Brudzowice",
   "miasto": "Brudzowice",
   "woj": "śląskie",
@@ -5861,7 +5823,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "chudow gwiazda": {
+ "śląskie|chudow gwiazda": {
   "nazwa": "Gwiazda Chudów",
   "miasto": "Chudów",
   "woj": "śląskie",
@@ -5888,7 +5850,7 @@
    "decyzja": "gorszy"
   }
  },
- "cisiec maksymilian": {
+ "śląskie|cisiec maksymilian": {
   "nazwa": "Maksymilian Cisiec",
   "miasto": "Cisiec",
   "woj": "śląskie",
@@ -5897,11 +5859,11 @@
   ],
   "klucz": "nowy-sla-maksymilian-cisiec",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~112 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-maksymilian-cisiec.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/maksymilian-cisiec.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/maksymilian-cisiec (herb https://futbolowe.abceo.pl/images/kluby/maksymilian-cisiec.png)",
@@ -5915,7 +5877,7 @@
    "decyzja": "auto"
   }
  },
- "czapla kryry": {
+ "śląskie|czapla kryry": {
   "nazwa": "Czapla Kryry",
   "miasto": "Kryry",
   "woj": "śląskie",
@@ -5928,10 +5890,10 @@
   ],
   "plik": null,
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "czarni nowa wies": {
+ "śląskie|czarni nowa wies": {
   "nazwa": "Czarni Nowa Wieś",
   "miasto": "Nowa Wieś",
   "woj": "śląskie",
@@ -5945,7 +5907,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-czarni-nowa-wies.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/czarni-nowa-wies.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/czarni-nowa-wies (herb https://futbolowe.abceo.pl/images/kluby/czarni-nowa-wies.png)",
@@ -5959,7 +5921,7 @@
    "decyzja": "przeglad"
   }
  },
- "czulowianka tychy": {
+ "śląskie|czulowianka tychy": {
   "nazwa": "Czułowianka Tychy",
   "miasto": "Tychy",
   "woj": "śląskie",
@@ -5972,7 +5934,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-czulowianka-tychy.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/czulowianka-tychy.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/czulowianka-tychy (herb https://futbolowe.abceo.pl/images/kluby/czulowianka-tychy.png)",
@@ -5986,7 +5948,7 @@
    "decyzja": "auto"
   }
  },
- "dabrowa gornicza zaglebie": {
+ "śląskie|dabrowa gornicza zaglebie": {
   "nazwa": "Zagłębie Dąbrowa Górnicza",
   "miasto": "Dąbrowa Górnicza",
   "woj": "śląskie",
@@ -6014,7 +5976,7 @@
    "decyzja": "gorszy"
   }
  },
- "dragon rusinowice": {
+ "śląskie|dragon rusinowice": {
   "nazwa": "Dragon Rusinowice",
   "miasto": "Rusinowice",
   "woj": "śląskie",
@@ -6030,7 +5992,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "fortuna wyry": {
+ "śląskie|fortuna wyry": {
   "nazwa": "Fortuna Wyry",
   "miasto": "Wyry",
   "woj": "śląskie",
@@ -6046,7 +6008,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "gwarek zabrze": {
+ "śląskie|gwarek zabrze": {
   "nazwa": "Gwarek Zabrze",
   "miasto": "Zabrze",
   "woj": "śląskie",
@@ -6073,7 +6035,7 @@
    "decyzja": "przeglad"
   }
  },
- "halny przyborow": {
+ "śląskie|halny przyborow": {
   "nazwa": "Halny Przyborów",
   "miasto": "Przyborów",
   "woj": "śląskie",
@@ -6089,7 +6051,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "huragan jezioro": {
+ "śląskie|huragan jezioro": {
   "nazwa": "Huragan Jezioro",
   "miasto": "Jezioro",
   "woj": "śląskie",
@@ -6116,7 +6078,7 @@
    "decyzja": "przeglad"
   }
  },
- "iskra iskrzyczyn": {
+ "śląskie|iskra iskrzyczyn": {
   "nazwa": "Iskra Iskrzyczyn",
   "miasto": "Iskrzyczyn",
   "woj": "śląskie",
@@ -6143,7 +6105,7 @@
    "decyzja": "gorszy"
   }
  },
- "jankowice orzel": {
+ "śląskie|jankowice orzel": {
   "nazwa": "Orzeł Jankowice",
   "miasto": "Jankowice",
   "woj": "śląskie",
@@ -6170,7 +6132,7 @@
    "decyzja": "gorszy"
   }
  },
- "javafit sosnowiec": {
+ "śląskie|javafit sosnowiec": {
   "nazwa": "JavaFit Sosnowiec",
   "miasto": "Sosnowiec",
   "woj": "śląskie",
@@ -6186,7 +6148,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "katowice rozwoj": {
+ "śląskie|katowice rozwoj": {
   "nazwa": "Rozwój Katowice",
   "miasto": "Katowice",
   "woj": "śląskie",
@@ -6195,11 +6157,11 @@
   ],
   "klucz": "nowy-sla-rozwoj-katowice",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~96 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-rozwoj-katowice.png",
   "artykul": "Rozwój Katowice",
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {
    "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/rozwoj-katowice.png",
    "zrodlo": "https://futbolowe.abceo.pl/klub/rozwoj-katowice (herb https://futbolowe.abceo.pl/images/kluby/rozwoj-katowice.png)",
@@ -6213,7 +6175,7 @@
    "decyzja": "przeglad"
   }
  },
- "kobyla plomien": {
+ "śląskie|kobyla plomien": {
   "nazwa": "Płomień Kobyla",
   "miasto": "Kobyla",
   "woj": "śląskie",
@@ -6229,7 +6191,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "miasteczko odra slaskie": {
+ "śląskie|miasteczko odra slaskie": {
   "nazwa": "Odra Miasteczko Śląskie",
   "miasto": "Miasteczko Śląskie",
   "woj": "śląskie",
@@ -6256,7 +6218,7 @@
    "decyzja": "gorszy"
   }
  },
- "mszana start": {
+ "śląskie|mszana start": {
   "nazwa": "Start Mszana",
   "miasto": "Mszana",
   "woj": "śląskie",
@@ -6273,7 +6235,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "niewiadom polonia": {
+ "śląskie|niewiadom polonia": {
   "nazwa": "Polonia Niewiadom",
   "miasto": "Rybnik",
   "woj": "śląskie",
@@ -6289,7 +6251,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "olsztyn sokol": {
+ "śląskie|olsztyn sokol": {
   "nazwa": "Sokół Olsztyn",
   "miasto": "Olsztyn",
   "woj": "śląskie",
@@ -6316,7 +6278,7 @@
    "decyzja": "przeglad"
   }
  },
- "orzel paczyna": {
+ "śląskie|orzel paczyna": {
   "nazwa": "Orzeł Paczyna",
   "miasto": "Paczyna",
   "woj": "śląskie",
@@ -6332,7 +6294,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "orzel pawonkow": {
+ "śląskie|orzel pawonkow": {
   "nazwa": "Orzeł Pawonków",
   "miasto": "Pawonków",
   "woj": "śląskie",
@@ -6359,7 +6321,7 @@
    "decyzja": "przeglad"
   }
  },
- "orzel zablocie": {
+ "śląskie|orzel zablocie": {
   "nazwa": "Orzeł Zabłocie",
   "miasto": "Zabłocie",
   "woj": "śląskie",
@@ -6375,7 +6337,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "pawlow piast": {
+ "śląskie|pawlow piast": {
   "nazwa": "Piast Pawłów",
   "miasto": "Zabrze",
   "woj": "śląskie",
@@ -6388,10 +6350,10 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-piast-pawlow.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "rapid slaski wodzislaw": {
+ "śląskie|rapid slaski wodzislaw": {
   "nazwa": "Rapid Wodzisław Śląski",
   "miasto": "Wodzisław Śląski",
   "woj": "śląskie",
@@ -6400,14 +6362,14 @@
   ],
   "klucz": "nowy-sla-rapid-wodzislaw-slaski",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~64 px)"
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-rapid-wodzislaw-slaski.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "ruda slaska slavia": {
+ "śląskie|ruda slaska slavia": {
   "nazwa": "Slavia Ruda Śląska",
   "miasto": "Ruda Śląska",
   "woj": "śląskie",
@@ -6423,7 +6385,7 @@
   "wersja": 3,
   "kandydat": {}
  },
- "swierklaniec unia": {
+ "śląskie|swierklaniec unia": {
   "nazwa": "Unia Świerklaniec",
   "miasto": "Świerklaniec",
   "woj": "śląskie",
@@ -6432,14 +6394,14 @@
   ],
   "klucz": "nowy-sla-unia-swierklaniec",
   "uwagi": [
-   "niska rozdzielczość źródła (efektywnie ~80 px)"
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-unia-swierklaniec.png",
   "artykul": null,
-  "wersja": 3,
+  "wersja": 5,
   "kandydat": {}
  },
- "tucznawa zaglebiak": {
+ "śląskie|tucznawa zaglebiak": {
   "nazwa": "Zagłębiak Tucznawa",
   "miasto": "Dąbrowa Górnicza",
   "woj": "śląskie",
@@ -6453,6 +6415,161 @@
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-zaglebiak-tucznawa.png",
   "artykul": null,
   "wersja": 3,
+  "kandydat": {}
+ },
+ "kujawsko-pomorskie|piechcin zaglebie": {
+  "nazwa": "Zagłębie Piechcin",
+  "miasto": "Piechcin",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Zagłębie Piechcin"
+  ],
+  "klucz": "kp-zaglebie-piechcin",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-zaglebie-piechcin.png",
+  "artykul": "Zagłębie Piechcin",
+  "wersja": 5,
+  "kandydat": {}
+ },
+ "dolnośląskie|blekitni komorow": {
+  "nazwa": "Błękitni Komorów (k. Świdnicy)",
+  "miasto": "Komorów",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Błękitni Komorów (k. Świdnicy)"
+  ],
+  "klucz": "nowy-dol-blekitni-komorow-k-swidnicy",
+  "uwagi": [
+   "zdublowany z: Błękitni Komorów"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-blekitni-komorow-k-swidnicy.png",
+  "artykul": null,
+  "wersja": 5,
+  "kandydat": {}
+ },
+ "dolnośląskie|tarnovia tarnow": {
+  "nazwa": "Tarnovia Tarnów (k. Ząbkowic Śląskich)",
+  "miasto": "Tarnów",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Tarnovia Tarnów (k. Ząbkowic Śląskich)"
+  ],
+  "klucz": null,
+  "uwagi": [
+   "generowany"
+  ],
+  "plik": null,
+  "artykul": null,
+  "wersja": 5,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/tarnovia-tarnow-k-zabkowic-slaskich.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/tarnovia-tarnow (herb https://futbolowe.abceo.pl/images/kluby/tarnovia-tarnow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/tarnovia-tarnow.png",
+   "efektywna": 224,
+   "obecnaEfektywna": null,
+   "odleglosc": null,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "kujawsko-pomorskie|ap grudziadz olimpia": {
+  "nazwa": "AP Olimpia Grudziądz",
+  "miasto": "Grudziądz",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "AP Olimpia Grudziądz"
+  ],
+  "klucz": null,
+  "uwagi": [
+   "generowany"
+  ],
+  "plik": null,
+  "artykul": "Olimpia Grudziądz",
+  "wersja": 5,
+  "kandydat": {}
+ },
+ "opolskie|ap biala": {
+  "nazwa": "AP Biała",
+  "miasto": "Biała",
+  "woj": "opolskie",
+  "druzyny": [
+   "AP Biała"
+  ],
+  "klucz": "nowy4-ap-biala",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-ap-biala.png",
+  "artykul": null,
+  "wersja": 5,
+  "kandydat": {}
+ },
+ "pomorskie|ap kolbudy merchel": {
+  "nazwa": "AP Merchel Kolbudy",
+  "miasto": "Kolbudy",
+  "woj": "pomorskie",
+  "druzyny": [
+   "AP Merchel Kolbudy"
+  ],
+  "klucz": "zn-ap-merchel-kolbudy",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/ap-merchel-kolbudy.png",
+  "artykul": null,
+  "wersja": 5,
+  "kandydat": {}
+ },
+ "pomorskie|ap koleczkowo": {
+  "nazwa": "AP Koleczkowo",
+  "miasto": "Koleczkowo",
+  "woj": "pomorskie",
+  "druzyny": [
+   "AP Koleczkowo"
+  ],
+  "klucz": "pom-ap-koleczkowo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-ap-koleczkowo.png",
+  "artykul": null,
+  "wersja": 5,
+  "kandydat": {}
+ },
+ "śląskie|wysoka": {
+  "nazwa": "KS Wysoka (k. Łaz)",
+  "miasto": "Wysoka",
+  "woj": "śląskie",
+  "druzyny": [
+   "KS Wysoka (k. Łaz)"
+  ],
+  "klucz": null,
+  "uwagi": [
+   "generowany"
+  ],
+  "plik": null,
+  "artykul": null,
+  "wersja": 5,
+  "kandydat": {}
+ },
+ "kujawsko-pomorskie|sadownik waganiec": {
+  "nazwa": "Sadownik Waganiec",
+  "miasto": "Waganiec",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Sadownik Waganiec"
+  ],
+  "klucz": "zn-sadownik-waganiec",
+  "uwagi": [
+   "zdublowany z: GKS Waganiec"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/sadownik-waganiec.png",
+  "artykul": null,
+  "wersja": 5,
   "kandydat": {}
  }
 }

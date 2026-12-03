@@ -1,0 +1,66 @@
+# Studio obrazu meczu (`scripts/studio-meczu/`)
+
+Pętla podnoszenia wyglądu i „życia” meczu 3D do poziomu transmisji TV: **render → pomiar FPS → ocena wzrokowa (zrzuty
+i sekwencje klatek przed/po) → poprawka**. Testy idą na **buildzie strony** (folder PWA jak na gh-pages), nie na jednym pliku html.
+
+```bash
+cd gra-menedzer
+npx tsx scripts/studio-meczu/slonce.ts                     # astronomia meczu: słońce, pora, temperatura (tester CLI)
+node scripts/studio-meczu/studio.mjs --buduj               # build strony + wszystkie scenariusze, przed i po (ok. 30–50 min)
+node scripts/studio-meczu/studio.mjs --strona <katalog>    # gotowy build (np. z bramki strony)
+node scripts/studio-meczu/studio.mjs --scenariusze ekstraklasa_noc --warianty po --bez-throttle --sekundy 4
+```
+
+Wyniki: `<scratch>/studio_meczu/` (`STUDIO_TMP` zmienia katalog roboczy) — `raport.html` (zrzuty przed/po obok siebie,
+sekwencje klatek kamery TV i powtórki, tabela FPS), `wyniki.json`, katalogi `<scenariusz>/<wariant>/*.png`.
+
+## Scenariusze
+
+| id | mecz | warunki | data gry, godz. |
+|---|---|---|---|
+| `ekstraklasa_dzien` | Lech – Legia | słońce | 29.08.2026 15:00 |
+| `ekstraklasa_noc` | Górnik – Raków | jupitery | 24.10.2026 20:30 |
+| `klasaB_deszcz` | dwa kluby klasy B (śląskie) | deszcz | 26.09.2026 16:00 |
+| `zima_snieg` | Jagiellonia – Pogoń | śnieg, jupitery | 20.02.2027 17:30 |
+
+Sterowanie (tylko test, gra bez tych kluczy działa normalnie):
+* `localStorage.dz_zrzuty_warunki` — pora i pogoda (istniejący mechanizm `MeczNaZywo.warunki`);
+* `localStorage.dz_studio` — `{"tv":true|false,"data":"RRRR-MM-DD","godz":"HH:MM","jakosc":0–3}`: obraz TV albo „przed”,
+  data GRY dla sceny (pora roku, słońce, temperatura — nigdy zegar urządzenia), wymuszony poziom jakości;
+* `window.__studio` (tylko przy `dz_studio`): `perf()`, `czasyKlatek()`, `reset()`, `jakosc(j)`, `powtorka()` (powtórka
+  ostatnich sekund z nagrania, bez wpływu na mecz), `ujecie(poz, cel, s)`.
+
+## Co jest w obrazie TV (`src/ui/three/tv/`)
+
+| moduł | rola |
+|---|---|
+| `slonce.ts` | położenie słońca (NOAA: deklinacja, równanie czasu, CET/CEST), pora (dzień / złota godzina / zmierzch / noc), orientacja boiska z DNA obiektu (oś ~N–S ±25°, trybuna główna z kamerą od zachodu), temperatura meczu z daty gry, godziny i pogody, barwa słońca |
+| `oswietlenieTV.ts` | słońce (kierunek, barwa, siła, miękkość i siła cienia wg zachmurzenia), niebo i mgła horyzontu z wysokości słońca, jupitery w miejscu prawdziwych masztów (≤4 światła — grupy ćwiartek, moc wg szczebla), poświata naświetlaczy (bloom, 1 wywołanie), wiązki światła w wilgotnym powietrzu (1 wywołanie), tania mgła warstwowa (3 płaty z szumem w shaderze), „kaskada” cieni wokół kadru z przyciąganiem do teksla |
+| `obiektywTV.ts` | przebieg po OutputPass: grading wg pory/pogody, winieta, aberracja, ziarno, rozmycie ruchu kamery, krople/płatki na szkle (przecierane przy cięciu), plansza „wipe” i znaczek „POWTÓRKA · KAMERA n” |
+| `paraZUst.ts` | para z ust w rytmie oddechu (temperatura z daty gry; 1 wywołanie, ruch liczony na GPU) |
+| `studio.ts` | ustawienia i uchwyt studia |
+
+W `Mecz3D.tsx`: powtórka gola z trzech ujęć (zza bramki, niska kamera „szynowa” przy linii, obrotowa z bliska) z cięciami
+i głębią ostrości, przebitki po golu (ławka strzelców, trybuna), reakcje na zmarnowaną okazję (ręce na głowie — zawodnicy
+i trener), cienie od jupiterów z prawdziwych masztów, ubiór z temperatury meczu. W `pilkarzModel.ts`: oddech zależny od wysiłku
+(średnia prędkości z ~10 s — zadyszka po sprincie), przenoszenie ciężaru w staniu (kontrapost przy IK stóp), falowanie koszulki
+w shaderze (luźniej dół i rękawy, mocniej w biegu). W `stadion3d.ts`: `swiatla()` zwraca uchwyty świateł.
+
+## Auto-jakość (cel ≥ 30 FPS na iPhonie)
+
+Telefon startuje od poziomu 2 (komputer 3); co 2 s średni FPS: < 31 → poziom niżej, > 50 → wyżej.
+
+| poziom | co działa |
+|---|---|
+| 3 | wszystko + głębia ostrości (powtórki, przebitki), rozmycie ruchu kamery, mapa cieni 2048 co klatkę |
+| 2 | bloom nocą, wiązki, krople, mapa cieni 2048, cienie od jupiterów |
+| 1 | mapa cieni 1024 co 2. klatkę, obiektyw TV bez rozmycia i kropel, bez wiązek, mgła warstwowa, uproszczona murawa, rzadszy mikser dalekich postaci, bez IK stóp, rozdzielczość ×0,8 |
+| 0 | bez łańcucha efektów (render wprost), rozdzielczość ×0,66 (min. DPR 1) |
+
+LOD: sylwetki dalekich postaci (zawodnicy > 95 m, służby > 45–52 m), mikser co 2.–3. klatkę daleko od kamery (`OSZCZ_ODL`).
+
+## Uwagi
+
+* SwiftShader (kontener) renderuje programowo — FPS bezwzględne są wielokrotnie niższe niż na telefonie; porównywać warianty
+  i poziomy między sobą, a „logika”/„rysowanie” (czas wątku JS na klatkę) przy CPU 4× traktować jako budżet procesora iPhone'a.
+* Wariant „przed” to ta sama kompilacja z `dz_studio.tv=false` (dawne światło, bez obiektywu, ruchu wtórnego i nowej reżyserii).

@@ -5,15 +5,18 @@
 //   npx tsx scripts/rozmowy/probka.ts --stres 10000   → test nasycenia: unikalne otwarcia, unikalne zdania, różnorodność n-gramów
 //   npx tsx scripts/rozmowy/probka.ts --konferencje 6 → same konferencje prasowe
 //   --trenerka                                        → trenerka (zgodność rodzajowa „pani”)
+//   npx tsx scripts/rozmowy/probka.ts --przyklady      → v2: 10 rozmów z RÓŻNYMI zawodnikami (tematy własne, drzewo, pamięć) + sztab + 3 konferencje
+//   npx tsx scripts/rozmowy/probka.ts --masowo 100000  → v2: test 100 000 rozmów i konferencji (otwarcia, zdania, kształty, czas)
 import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere, zagrajKolejke } from "../../src/engine/sezon";
-import { konferencjaPrzed } from "../../src/engine/konferencje";
+import { konferencjaPo, konferencjaPrzed, type PytanieKonf } from "../../src/engine/konferencje";
 import type { StanGry } from "../../src/engine/types";
 import {
   infoEmocji, odpowiedzWRozmowie, rozmowcaAgent, rozmowcaKierownik, rozmowcaLekarz, rozmowcaPracownik, rozmowcaPrezes, rozmowcaZawodnik,
   rozpocznijRozmowe, type Kwestia, type RolaRozmowcy, type Rozmowca, type Sesja,
 } from "../../src/engine/generatorRozmow";
-import { pytanieWyniku } from "../../src/engine/generatorRozmow/konferencja";
+import { pytanieWyniku, zapamietajOdpowiedzKonf } from "../../src/engine/generatorRozmow/konferencja";
+import { kartaRozmowcy, tematyDostepne } from "../../src/engine/generatorRozmow";
 import { podobienstwo, _trigramy } from "../../src/engine/generatorRozmow/pamiec";
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] ?? "1" : undefined; };
@@ -220,7 +223,159 @@ function rozmiar() {
   console.log(`Z wątkiem pobocznym (×tematy), eskalacją/dopytaniem (×~10), stylem osoby (gwara, wtrącenia, zawahania) i faktami (rywale, tabela, gole, praca, rodzina) — wielokrotnie więcej.`);
 }
 
-if (process.argv.includes("--rozmiar")) rozmiar();
+// ——— v2: przykłady (10 różnych zawodników + sztab + 3 konferencje) ———
+function przeprowadzGleboko(s: StanGry, r: Rozmowca, temat: string | undefined, strategia: number): string[] {
+  let ses: Sesja;
+  try { ses = rozpocznijRozmowe(s, r, { temat, inicjatywa: strategia % 3 === 0 ? "npc" : "trener" }); } catch { return ["   (brak tematu)"]; }
+  const out: string[] = [`   ▸ temat: ${ses.plan.join(" → ")} · miejsce: ${ses.scena.miejsce} · zaczyna: ${ses.scena.ktoZaczyna}`, ...ses.wezel.kwestie.map((k) => druk(k, r))];
+  let g = 0;
+  while (!ses.zakonczona && g++ < 8) {
+    out.push("     opcje: " + ses.wezel.opcje.map((x) => `[${x.ton}] ${x.tekst}`).join("  |  "));
+    // strategia: najpierw ciekawość (wspierający → schodzi w głąb drzewa), potem różnie
+    const pref = (["wspierajacy", "obietnica", "zartobliwy", "stanowczy", "krytyczny"] as const)[(strategia + g) % 5];
+    const op = ses.wezel.opcje.find((x) => x.ton === (g === 1 ? "wspierajacy" : pref)) ?? ses.wezel.opcje[(strategia + g) % ses.wezel.opcje.length];
+    if (!op) break;
+    out.push(...odpowiedzWRozmowie(s, ses, op.id).map((k) => druk(k, r)));
+  }
+  const b = ses.bilans;
+  out.push(`     ⇒ kształt: ${ses.ksztaltCz.join(" › ")}\n     ⇒ morale ${b.morale >= 0 ? "+" : ""}${b.morale}, zaufanie ${b.relacja >= 0 ? "+" : ""}${b.relacja}, sympatia ${b.sympatia >= 0 ? "+" : ""}${b.sympatia}${b.uwagi.length ? " · " + [...new Set(b.uwagi)].join(" · ") : ""}`);
+  return out;
+}
+function drukKonf(tytul: string, s: StanGry, pyt: PytanieKonf[], wybory: number[]) {
+  console.log(`\n━━━ ${tytul} ━━━`);
+  pyt.forEach((q, i) => {
+    if (q.scena) console.log(`   🎬 ${q.scena}`);
+    const d = q.dziennikarz;
+    console.log(`   [${q.kontekst}] ${d ? `${d.imie} ${d.nazwisko} — ${d.redakcja} (${d.opis ?? d.styl})` : "?"}:\n      „${q.pytanie}”${q.wspomnienie ? `\n      📒 pamięta: „${q.wspomnienie}”` : ""}`);
+    const w = Math.min(q.opcje.length - 1, wybory[i % wybory.length]);
+    q.opcje.forEach((o, j) => console.log(`      ${j === w ? "▶" : "·"} ${o.tekst}${o.unik ? "  [unik]" : ""}`));
+    const o = q.opcje[w];
+    console.log(`      📰 ${o.naglowek ?? "—"}\n      ↳ ${o.odzew}`);
+    if (o.dopytanie) { console.log(`      🔁 dopytuje: „${o.dopytanie.pytanie}”\n      ▶ ${o.dopytanie.opcje[0].tekst}  📰 ${o.dopytanie.opcje[0].naglowek ?? ""}`); }
+    zapamietajOdpowiedzKonf(s, q, w);
+  });
+}
+function przyklady() {
+  const stany = [stan(1, 2, 4), stan(3, 5, 5), stan(5, 1, 6), stan(7, 4, 5), stan(8, 6, 4)];
+  let n = 0;
+  for (let i = 0; n < 10; i++) {
+    const s = stany[i % stany.length];
+    const k = s.kluby[s.mojKlub];
+    const kad = k.zawodnicy.map((id) => s.zawodnicy[id]);
+    const z = kad[(i * 7 + 3) % kad.length];
+    if (i % 4 === 1) z.relacja = 72; // większe zaufanie — zwierzenia
+    const r = rozmowcaZawodnik(s, z);
+    const karta = kartaRozmowcy(s, r);
+    const tem = tematyDostepne(s, r);
+    const wlasne = tem.filter((t) => t.grupa !== "sport");
+    if (!wlasne.length) continue;
+    n++;
+    console.log(`\n━━━ ROZMOWA #${n} · ${NAZWY_LIG[k.poziom - 1]} · ${k.nazwa} · ${opisZ(s, r)} ━━━`);
+    console.log(`   🧬 ${[...karta.cechy, karta.sposob].join(", ")}${karta.powiedzonko ? ` · powiedzonko: „${karta.powiedzonko}”` : ""}\n   pasje: ${karta.pasje.join(", ") || "—"} · marzenie: ${karta.marzenie ?? "—"} · kumpel: ${karta.przyjaciel ?? "—"} · konflikt: ${karta.konflikt ?? "—"}`);
+    console.log(`   menu: ${tem.map((t) => `${t.ikona} ${t.etykieta}`).join(" | ")}`);
+    const t1 = wlasne[i % wlasne.length].id;
+    console.log(przeprowadzGleboko(s, r, t1, i).join("\n"));
+    // pamięć: druga rozmowa o tym samym — tydzień później
+    if (n % 3 === 0) { cisza(() => zagrajKolejke(s)); console.log(`   — tydzień później, znowu „${t1}” —`); console.log(przeprowadzGleboko(s, rozmowcaZawodnik(s, z), t1, i + 1).join("\n")); }
+  }
+  // sztab, prezes, lekarz, kierownik — własne tematy
+  const s = stany[3]; const k = s.kluby[s.mojKlub];
+  const sz = Object.entries(k.sztab ?? {}).filter(([, p]) => p);
+  const osoby: Rozmowca[] = [rozmowcaPrezes(s), rozmowcaLekarz(s), rozmowcaKierownik(s), ...(sz.length ? [rozmowcaPracownik(s, sz[0][0] as RolaRozmowcy, sz[0][1]!)] : [])];
+  for (const r of osoby) {
+    const tem = tematyDostepne(s, r);
+    console.log(`\n━━━ ${r.rola.toUpperCase()}: ${r.imie} ${r.nazwisko} (${r.wiek} l.) · menu: ${tem.map((t) => `${t.ikona} ${t.etykieta}`).join(" | ")} ━━━`);
+    const wl = tem.filter((t) => t.grupa === "praca" || t.grupa === "prywatne");
+    console.log(przeprowadzGleboko(s, r, wl[0]?.id, 1).join("\n"));
+  }
+  // 3 konferencje: przed (Ekstraklasa), po (III liga), przed tydzień później (pamięć dziennikarzy)
+  const sE = stany[0]; const kE = sE.kluby[sE.mojKlub];
+  const para = sE.ligi[kE.poziom - 1].terminarz[sE.kolejka]?.find(([a, b]) => a === sE.mojKlub || b === sE.mojKlub);
+  const ryw = para ? (para[0] === sE.mojKlub ? para[1] : para[0]) : sE.ligi[kE.poziom - 1].kluby.find((x) => x !== sE.mojKlub)!;
+  let p = null; for (let t = 0; t < 30 && !p; t++) p = konferencjaPrzed(sE, ryw, false);
+  if (p) drukKonf(`KONFERENCJA 1 · przedmeczowa · ${NAZWY_LIG[kE.poziom - 1]} · ${kE.nazwa} przed meczem z ${sE.kluby[ryw].nazwa}`, sE, p.pytania, [2, 0, 1, 0, 2, 1]);
+  const s3 = stany[3]; const k3 = s3.kluby[s3.mojKlub];
+  const w = s3.ligi[k3.poziom - 1].wyniki.slice(0, s3.kolejka).reverse().flat().find((x) => x && (x.dom === s3.mojKlub || x.gosc === s3.mojKlub));
+  if (w) { const moje = w.dom === s3.mojKlub ? w.gd : w.gg, ich = w.dom === s3.mojKlub ? w.gg : w.gd; const po = konferencjaPo(s3, w, moje, ich, { kontekst: "Po meczu", pytanie: "Jak ocenia pan mecz?", opcje: [{ tekst: "Dobry mecz.", morale: 1, zarzad: 1, odzew: "Spokojnie." }, { tekst: "Nie komentuję.", morale: 0, zarzad: 0, odzew: "Unik." }] }); drukKonf(`KONFERENCJA 2 · pomeczowa · ${NAZWY_LIG[k3.poziom - 1]} · ${k3.nazwa} ${moje}:${ich} z ${s3.kluby[w.dom === s3.mojKlub ? w.gosc : w.dom].nazwa}`, s3, po.pytania, [1, 2, 0, 1]); }
+  cisza(() => zagrajKolejke(sE)); sE.konferencja = undefined;
+  const para2 = sE.ligi[kE.poziom - 1].terminarz[sE.kolejka]?.find(([a, b]) => a === sE.mojKlub || b === sE.mojKlub);
+  const ryw2 = para2 ? (para2[0] === sE.mojKlub ? para2[1] : para2[0]) : ryw;
+  let p2 = null; for (let t = 0; t < 30 && !p2; t++) p2 = konferencjaPrzed(sE, ryw2, false);
+  if (p2) drukKonf(`KONFERENCJA 3 · przedmeczowa tydzień później (dziennikarze pamiętają) · ${kE.nazwa} przed meczem z ${sE.kluby[ryw2].nazwa}`, sE, p2.pytania, [0, 1, 2, 3]);
+}
+
+// ——— v2: test masowy (domyślnie 100 000: 80% rozmów, 20% konferencji) ———
+function masowo(ile: number) {
+  const stany = [1, 2, 3, 4, 5, 6, 7, 8].map((p, i) => stan(p, i * 3 + 1, 3 + (i % 3)));
+  const otwR = new Set<string>(), otwK = new Set<string>(), kszR = new Set<string>(), kszK = new Set<string>(), zdR = new Set<string>(), zdK = new Set<string>(), calR = new Set<string>();
+  let nR = 0, nK = 0, wszZdR = 0, wszZdK = 0, wRzedzie = 0, poprzednie = "", glebokie = 0, wlasne = 0;
+  const czasy = { r: 0, k: 0 };
+  const t0 = Date.now();
+  const krzywa: string[] = []; let nowychPaczka = 0, zdPaczka = 0;
+  const zdania = (t: string) => t.split(/(?<=[.!?…])\s+/).filter((x) => x.length > 3);
+  for (let i = 0; i < ile; i++) {
+    const s = stany[i % stany.length];
+    const k = s.kluby[s.mojKlub];
+    if (i % 5 === 4) {
+      const t1 = Date.now();
+      const liga = s.ligi[k.poziom - 1];
+      const para = liga.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
+      const ryw = para ? (para[0] === s.mojKlub ? para[1] : para[0]) : liga.kluby.find((x) => x !== s.mojKlub)!;
+      let pyt: PytanieKonf[] | null = null;
+      if (i % 10 === 9) { const w = liga.wyniki.slice(0, s.kolejka).reverse().flat().find((x) => x && (x.dom === s.mojKlub || x.gosc === s.mojKlub)); if (w) pyt = konferencjaPo(s, w, w.dom === s.mojKlub ? w.gd : w.gg, w.dom === s.mojKlub ? w.gg : w.gd, { kontekst: "Po meczu", pytanie: "Jak ocenia pan mecz?", opcje: [{ tekst: "Dobry mecz.", morale: 1, zarzad: 1, odzew: "." }, { tekst: "Nie komentuję.", morale: 0, zarzad: 0, odzew: "." }] }).pytania; }
+      else { for (let t = 0; t < 5 && !pyt; t++) pyt = konferencjaPrzed(s, ryw, false)?.pytania ?? null; }
+      czasy.k += Date.now() - t1;
+      if (!pyt?.length) continue;
+      nK++;
+      const otw = `${pyt[0].scena ?? ""} ${pyt[0].pytanie}`;
+      otwK.add(otw);
+      kszK.add(pyt.map((q) => `${q.kontekst}/${q.dziennikarz?.klucz ?? q.dziennikarz?.nazwisko}`).join("|") + "|" + (pyt[0].scena ?? "").slice(0, 25));
+      for (const q of pyt) { for (const z of zdania(q.pytanie)) { wszZdK++; zdK.add(z); } zapamietajOdpowiedzKonf(s, q, (i >> 3) % q.opcje.length); }
+      continue;
+    }
+    const t1 = Date.now();
+    const kad = k.zawodnicy;
+    let r: Rozmowca;
+    const typ = i % 10;
+    if (typ < 6) r = rozmowcaZawodnik(s, s.zawodnicy[kad[(i * 7) % kad.length]]);
+    else if (typ === 6) { const sz = Object.entries(k.sztab ?? {}).filter(([, p]) => p); r = sz.length ? rozmowcaPracownik(s, sz[i % sz.length][0] as RolaRozmowcy, sz[i % sz.length][1]!) : rozmowcaKierownik(s); }
+    else r = [rozmowcaPrezes, rozmowcaKierownik, rozmowcaLekarz][i % 3](s);
+    // co trzecia rozmowa — temat własny (pasja, sprawa prywatna, szatnia, marzenie)
+    let temat: string | undefined;
+    if (i % 3 === 0) { const t = tematyDostepne(s, r).filter((x) => x.grupa !== "sport"); if (t.length) { temat = t[i % t.length].id; wlasne++; } }
+    let ses: Sesja;
+    try { ses = rozpocznijRozmowe(s, r, { temat }); } catch { continue; }
+    let g = 0;
+    while (!ses.zakonczona && g++ < 7) { const op = ses.wezel.opcje[(i + g * 3) % Math.max(1, ses.wezel.opcje.length)]; if (!op) break; odpowiedzWRozmowie(s, ses, op.id); }
+    czasy.r += Date.now() - t1;
+    nR++;
+    if (ses.ksztaltCz.some((x) => x.startsWith("w:"))) glebokie++;
+    const otw = otwarcieTekst(ses);
+    if (otw === poprzednie) wRzedzie++; poprzednie = otw;
+    otwR.add(otw); kszR.add(ses.ksztaltCz.join("|"));
+    const cal = ses.historia.map((q) => q.tlumaczenie ?? q.tekst).join(" ");
+    calR.add(cal);
+    for (const q of ses.historia) for (const z of zdania(q.tlumaczenie ?? q.tekst)) { wszZdR++; zdPaczka++; if (!zdR.has(z)) { zdR.add(z); nowychPaczka++; } }
+    if (nR % Math.max(1000, Math.floor(ile / 10)) === 0) { krzywa.push(`${((nowychPaczka / Math.max(1, zdPaczka)) * 100).toFixed(0)}%`); nowychPaczka = 0; zdPaczka = 0; }
+    if (i % 2000 === 1999) for (const st of stany) { cisza(() => zagrajKolejke(st)); st.konferencja = undefined; }
+  }
+  const pr = (a: number, b: number) => `${((a / Math.max(1, b)) * 100).toFixed(1)}%`;
+  console.log(`\n══ TEST MASOWY ×${ile} (${((Date.now() - t0) / 1000).toFixed(0)} s; rozmowa śr. ${(czasy.r / Math.max(1, nR)).toFixed(1)} ms, konferencja śr. ${(czasy.k / Math.max(1, nK)).toFixed(1)} ms) ══`);
+  console.log(`ROZMOWY: ${nR} (tematy własne: ${wlasne}, zejście w głąb drzewa: ${glebokie})`);
+  console.log(`  unikalne otwarcia:         ${pr(otwR.size, nR)} (${otwR.size}) · identyczne z rzędu: ${wRzedzie}`);
+  console.log(`  unikalne kształty:         ${pr(kszR.size, nR)} (${kszR.size})`);
+  console.log(`  unikalne całe rozmowy:     ${pr(calR.size, nR)}`);
+  console.log(`  unikalne zdania:           ${zdR.size} różnych z ${wszZdR} (${pr(zdR.size, wszZdR)})`);
+  console.log(`  nowe zdania w kolejnych paczkach (krzywa nasycenia): ${krzywa.join(" → ")}`);
+  console.log(`KONFERENCJE: ${nK}`);
+  console.log(`  unikalne otwarcia (scena + 1. pytanie): ${pr(otwK.size, nK)} (${otwK.size})`);
+  console.log(`  unikalne kształty (wątki × dziennikarze × scena): ${pr(kszK.size, nK)} (${kszK.size})`);
+  console.log(`  unikalne zdania pytań:     ${zdK.size} różnych z ${wszZdK} (${pr(zdK.size, wszZdK)})`);
+}
+
+if (process.argv.includes("--przyklady")) przyklady();
+else if (arg("--masowo")) masowo(Number(arg("--masowo")) || 100000);
+else if (process.argv.includes("--rozmiar")) rozmiar();
 else if (arg("--ta-sama")) taSama(Number(arg("--ta-sama")) || 200);
 else if (arg("--stres")) stres(Number(arg("--stres")) || 10000);
 else if (arg("--konferencje")) konferencje(Number(arg("--konferencje")) || 6);

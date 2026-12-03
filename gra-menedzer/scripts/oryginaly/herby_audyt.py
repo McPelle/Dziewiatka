@@ -42,7 +42,7 @@ def audyt(kluby: list[dict]) -> list[dict]:
     po_pliku = defaultdict(set)
     for k in kluby:
         if k.get("plik"):
-            po_pliku[k["plik"]].add(tozsamosc(k["nazwa"]))
+            po_pliku[k["plik"]].add((k["woj"], tozsamosc(k["nazwa"])))
     pliki = list(po_pliku)
     odc = {p: int(oc[p]["odcisk"], 16) for p in pliki}
     kubly = defaultdict(list)  # pasmo bitów → pliki (LSH: 8 pasm po 32 bity; duplikat zgodny w ≥1 paśmie)
@@ -60,7 +60,7 @@ def audyt(kluby: list[dict]) -> list[dict]:
     nazwy_po_pliku = defaultdict(set)
     for k in kluby:
         if k.get("plik"):
-            nazwy_po_pliku[k["plik"]].add((k.get("pierwsza") or k["nazwa"], norm(k.get("miasto") or ""), bool(k.get("pierwsza"))))
+            nazwy_po_pliku[k["plik"]].add((k.get("pierwsza") or k["nazwa"], norm(k.get("miasto") or ""), bool(k.get("pierwsza")), k["woj"]))
     for k in kluby:
         u = []
         k["status"] = "oryginalny" if k.get("plik") else "generowany"
@@ -72,8 +72,8 @@ def audyt(kluby: list[dict]) -> list[dict]:
             dup = set()
             mia, rez = norm(k.get("miasto") or ""), bool(k.get("pierwsza"))
             for p in {k["plik"]} | podobne[k["plik"]]:
-                for n, m2, rez2 in nazwy_po_pliku[p]:
-                    if tozsamosc(n) == ja:
+                for n, m2, rez2, w2 in nazwy_po_pliku[p]:
+                    if tozsamosc(n) == ja and w2 == k["woj"]:
                         continue
                     if m2 == mia and (rez or rez2):
                         continue  # rezerwy tego samego klubu pod inną (np. sponsorską) nazwą — ten sam herb jest poprawny

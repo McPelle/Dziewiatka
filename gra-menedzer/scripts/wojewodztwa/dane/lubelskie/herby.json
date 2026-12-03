@@ -2036,14 +2036,8 @@
   ]
  },
  "9896": {
-  "status": "nowy",
-  "klucz": "9896",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "134": {
   "status": "nowy",
@@ -2085,6 +2079,10 @@
   "status": "nowy",
   "klucz": "9480",
   "zrodlo": "https://static.futbolowo.pl/assets/300/c/4/42aa7a8da96dc757b6453ea619f60168014451.png",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/4/42aa7a8da96dc757b6453ea619f60168014451.png",
   "kolory": [
    "#101010",
    "#f0f0f0"

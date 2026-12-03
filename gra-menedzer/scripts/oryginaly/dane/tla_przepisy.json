@@ -2,26 +2,31 @@
  "_opis": "Herby wklejone jako prostokąt z tłem (lista koordynatora, 81 plików) — przepis wycięcia po ocenie wzrokowej arkuszy (scripts/oryginaly/tla.py). metoda: gc (GrabCut), zal (zalewanie od ramki, tol), kolor (tło w kolorze), biel, kandydat (lepszy plik ze źródła, już przezroczysty), zostaw (prostokąt jest częścią znaku). zrodlo: plik źródłowy pipeline'u (wyższa rozdzielczość) albo obecny plik.",
  "3896.png": {
   "metoda": "zostaw",
-  "powod": "już wycięty przez agenta 6 województw (03.12), wynik poprawny; alternatywa abceo w kand."
+  "powod": "już wycięty przez agenta 6 województw (03.12), wynik poprawny; alternatywa abceo w kand.",
+  "ocenione": 1796299638.9870844
  },
  "nowy-sla-piast-pawlow.png": {
   "metoda": "zostaw",
-  "powod": "zielony prostokąt z zębatką i napisami to cały znak klubu"
+  "powod": "zielony prostokąt z zębatką i napisami to cały znak klubu",
+  "ocenione": 1796154301.6553411
  },
  "1066.png": {
   "metoda": "kandydat",
   "typ": "abceo",
   "url": "https://futbolowe.abceo.pl/images/kluby/plomien-zmiennica.png",
   "zrodlo": "https://futbolowe.abceo.pl/klub/plomien-zmiennica (herb https://futbolowe.abceo.pl/images/kluby/plomien-zmiennica.png)",
-  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze"
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "ocenione": 1796300809.2991538
  },
  "7246.png": {
   "metoda": "zostaw",
-  "powod": "znak Tomasovii jest kwadratowy (TKS); plik zmieniony 03.12 przez agenta 6 województw"
+  "powod": "znak Tomasovii jest kwadratowy (TKS); plik zmieniony 03.12 przez agenta 6 województw",
+  "ocenione": 1796299669.6790862
  },
  "251.png": {
   "metoda": "zostaw",
-  "powod": "jak 7246"
+  "powod": "jak 7246",
+  "ocenione": 1796299662.1670856
  },
  "nowy-sla-sokol-olsztyn.png": {
   "metoda": "kolor",
@@ -30,7 +35,8 @@
    0,
    0
   ],
-  "tol": 90
+  "tol": 90,
+  "ocenione": 1796300809.383154
  },
  "691.png": {
   "metoda": "kolor",
@@ -39,7 +45,8 @@
    205,
    40
   ],
-  "tol": 160
+  "tol": 160,
+  "ocenione": 1796300809.5911539
  },
  "7305.png": {
   "metoda": "kolor",
@@ -48,14 +55,17 @@
    205,
    40
   ],
-  "tol": 160
+  "tol": 160,
+  "ocenione": 1796300809.747154
  },
  "7201.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300810.851154
  },
  "6743.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300811.323154
  },
  "1303.png": {
   "metoda": "gc",
@@ -64,20 +74,24 @@
    0.06,
    0.92,
    0.94
-  ]
+  ],
+  "ocenione": 1796300813.1631541
  },
  "556.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300814.9591541
  },
  "nowy-sla-dragon-rusinowice.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300816.8071544
  },
  "nowy-dol-orleta-krosnowice.png": {
   "metoda": "kandydat",
   "typ": "abceo",
   "url": "https://futbolowe.abceo.pl/images/kluby/orleta-krosnowice.png",
   "zrodlo": "https://futbolowe.abceo.pl/klub/orleta-krosnowice (herb https://futbolowe.abceo.pl/images/kluby/orleta-krosnowice.png)",
-  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze"
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "ocenione": 1796300816.878004
  },
  "9020.png": {
   "metoda": "kolor",
@@ -88,58 +102,70 @@
   ],
   "tol": 150,
   "mediana": 5,
-  "wyspy": 0.002
+  "wyspy": 0.002,
+  "ocenione": 1796300817.2831542
  },
  "639.png": {
   "metoda": "zostaw",
-  "powod": "niebieski kwadrat z trójkątem to znak Relaxu"
+  "powod": "niebieski kwadrat z trójkątem to znak Relaxu",
+  "ocenione": 1796239747.0534213
  },
  "1281.png": {
   "metoda": "kandydat",
   "typ": "abceo",
   "url": "https://futbolowe.abceo.pl/images/kluby/zamczysko-mrukowa.png",
   "zrodlo": "https://futbolowe.abceo.pl/klub/zamczysko-mrukowa (herb https://futbolowe.abceo.pl/images/kluby/zamczysko-mrukowa.png)",
-  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze"
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "ocenione": 1796300817.3471544
  },
  "1305.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300820.5191545
  },
  "1077.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300822.7311547
  },
  "7473.png": {
-  "metoda": "gc"
+  "metoda": "zostaw",
+  "powod": "już wycięty przez agenta 6 województw (03.12) — wynik poprawny (ocena wzrokowa)",
+  "ocenione": 1796299623.0230834
  },
  "5957.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300823.3551548
  },
  "9256.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300831.6631553
  },
  "5999.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300833.0351553
  },
  "3951.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300834.8431554
  },
  "9573.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300836.6591556
  },
  "nowy-sla-plomien-kobyla.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300837.6591556
  },
  "127.png": {
   "metoda": "zostaw",
-  "powod": "już wycięty (koło)"
+  "powod": "już wycięty (koło)",
+  "ocenione": 1796299665.147086
  },
  "5263.png": {
-  "metoda": "kandydat",
-  "typ": "abceo",
-  "url": "https://futbolowe.abceo.pl/images/kluby/zorza-tempo-pacanow.png",
-  "zrodlo": "https://futbolowe.abceo.pl/klub/zorza-tempo-pacanow (herb https://futbolowe.abceo.pl/images/kluby/zorza-tempo-pacanow.png)",
-  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze"
+  "metoda": "zostaw",
+  "powod": "już wycięty przez agenta 6 województw (03.12) — wynik poprawny (ocena wzrokowa)",
+  "ocenione": 1796300078.8511105
  },
  "8100.png": {
   "metoda": "gc",
@@ -148,74 +174,99 @@
    0.01,
    0.88,
    0.99
-  ]
+  ],
+  "ocenione": 1796300853.3551564
  },
  "5903.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300853.7071564
  },
  "1477.png": {
   "metoda": "zostaw",
-  "powod": "pasy czarno-białe za kołem są częścią znaku Czarnych"
+  "powod": "pasy czarno-białe za kołem są częścią znaku Czarnych",
+  "ocenione": 1796239899.0654302
  },
  "8944.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300854.4911566
  },
  "9657.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300855.2951567
  },
  "7474.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300855.5111566
  },
  "3739.png": {
   "metoda": "zostaw",
-  "powod": "już wycięty"
+  "powod": "już wycięty",
+  "ocenione": 1796299637.5750842
  },
  "5941.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300856.2551568
  },
  "nowy-sla-czarni-ii-nowa-wies.png": {
   "metoda": "zostaw",
-  "powod": "prostokątny znak (pół czarny, pół biały z piłką)"
+  "powod": "prostokątny znak (pół czarny, pół biały z piłką)",
+  "ocenione": 1795888809.1740396
  },
  "5691.png": {
-  "metoda": "szukaj",
-  "powod": "pusty (czarny) plik — potrzebny nowy herb"
+  "metoda": "zostaw",
+  "powod": "pusty plik zastąpiony herbem z regiowyniki.pl (herby_zrodla.json)",
+  "ocenione": 1796301001.6551654
  },
  "1283.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300858.8871567
  },
  "4031.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300859.9101214
  },
  "nowy-sla-czulowianka-tychy.png": {
   "metoda": "zostaw",
-  "powod": "błękitny prostokąt z choinką to znak klubu"
+  "powod": "błękitny prostokąt z choinką to znak klubu",
+  "ocenione": 1796154314.943342
  },
  "115.png": {
-  "metoda": "biel"
+  "metoda": "kolor",
+  "rgb": [
+   216,
+   216,
+   216
+  ],
+  "tol": 45,
+  "ocenione": 1796300964.067163
  },
  "7692.png": {
   "metoda": "zal",
-  "tol": 14
+  "tol": 14,
+  "ocenione": 1796300862.479157
  },
  "433.png": {
   "metoda": "zostaw",
-  "powod": "flaga z tarczą i napisami to znak MKS Wierna"
+  "powod": "flaga z tarczą i napisami to znak MKS Wierna",
+  "ocenione": 1796300074.3511102
  },
  "6301.png": {
   "metoda": "zostaw",
-  "powod": "już wycięty"
+  "powod": "już wycięty",
+  "ocenione": 1796300080.2591105
  },
  "4015.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300865.9191573
  },
  "nowy-sla-orzel-bobrowniki.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300868.9391575
  },
  "nowy-opo-sokol-boguchwalow.png": {
   "metoda": "kolor",
@@ -224,10 +275,12 @@
    0,
    0
   ],
-  "tol": 70
+  "tol": 70,
+  "ocenione": 1796300869.0751574
  },
  "8005.png": {
-  "metoda": "biel"
+  "metoda": "biel",
+  "ocenione": 1796300869.3031576
  },
  "496.png": {
   "metoda": "kolor",
@@ -237,114 +290,224 @@
    0
   ],
   "tol": 90,
-  "otoczka": true
+  "otoczka": true,
+  "ocenione": 1796300869.9951575
  },
  "5752.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300871.9391577
  },
  "10021.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300874.6311579
  },
  "9048.png": {
-  "metoda": "gc"
+  "metoda": "zostaw",
+  "powod": "już wycięty przez agenta 6 województw (03.12) — wynik poprawny (ocena wzrokowa)",
+  "ocenione": 1796299910.3071005
  },
  "4210.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300876.639158
  },
  "1069.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300877.979158
  },
  "1014.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300879.0191581
  },
  "4164.png": {
   "metoda": "zostaw",
-  "powod": "żółty prostokąt z kołem — znak z tabeli (100 px), brak lepszego źródła"
+  "powod": "żółty prostokąt z kołem — znak z tabeli (100 px), brak lepszego źródła",
+  "ocenione": 1796237788.8613048
  },
  "5779.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300880.491158
  },
  "1121.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300884.8671584
  },
  "5296.png": {
   "metoda": "zostaw",
-  "powod": "już wycięty"
+  "powod": "już wycięty",
+  "ocenione": 1796300077.4071105
  },
  "838.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300888.3711586
  },
  "386.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300892.1471589
  },
  "1324.png": {
   "metoda": "zostaw",
-  "powod": "już wycięty"
+  "powod": "już wycięty",
+  "ocenione": 1796299911.1711006
  },
  "1266.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300895.291159
  },
  "8432.png": {
   "metoda": "zostaw",
-  "powod": "już wycięty"
+  "powod": "już wycięty",
+  "ocenione": 1796300077.1751103
  },
  "3875.png": {
   "metoda": "zostaw",
-  "powod": "już wycięty"
+  "powod": "już wycięty",
+  "ocenione": 1796299645.4270847
  },
  "3603.png": {
   "metoda": "zostaw",
-  "powod": "już wycięty (plik z bazy herbów WZPN)"
+  "powod": "już wycięty (plik z bazy herbów WZPN)",
+  "ocenione": 1796299616.339083
  },
  "4108.png": {
   "metoda": "zostaw",
-  "powod": "czerwone pole z dzikiem i falami to cały znak"
+  "powod": "czerwone pole z dzikiem i falami to cały znak",
+  "ocenione": 1796237793.3333051
  },
  "8894.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300899.0831592
  },
  "nowy-sla-gwarek-zabrze.png": {
-  "metoda": "biel"
+  "metoda": "biel",
+  "ocenione": 1796300899.2111592
  },
  "9844.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300899.4631593
  },
  "598.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300899.6431592
  },
  "1213.png": {
   "metoda": "zostaw",
-  "powod": "już wycięty"
+  "powod": "już wycięty",
+  "ocenione": 1796299909.4751005
  },
  "6322.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300902.8351595
  },
  "nowy-sla-orzel-pawonkow.png": {
-  "metoda": "biel"
+  "metoda": "biel",
+  "ocenione": 1796300903.0111594
  },
  "3939.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300905.9511597
  },
  "4142.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300909.3751597
  },
  "3652.png": {
   "metoda": "zal",
-  "tol": 30
+  "tol": 30,
+  "ocenione": 1796300916.1431603
  },
  "3935.png": {
-  "metoda": "zostaw",
-  "powod": "już wycięty"
+  "metoda": "gc",
+  "ocenione": 1796300949.0151622
  },
  "6835.png": {
-  "metoda": "gc"
+  "metoda": "zostaw",
+  "powod": "już wycięty przez agenta 6 województw (03.12) — wynik poprawny (ocena wzrokowa)",
+  "ocenione": 1796299619.015083
  },
  "8300.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ocenione": 1796300918.1071603
+ },
+ "pom-kaszubia-koscierzyna.png": {
+  "metoda": "kolor",
+  "rgb": [
+   0,
+   0,
+   0
+  ],
+  "tol": 70,
+  "ocenione": 1796301126.0311728
+ },
+ "lzs-keblowo.png": {
+  "metoda": "gc",
+  "ocenione": 1796301129.5591729
+ },
+ "zp-gwardia-koszalin.png": {
+  "metoda": "kandydat",
+  "typ": "abceo",
+  "url": "https://futbolowe.abceo.pl/images/kluby/gwardia-koszalin.png",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/gwardia-koszalin",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "ocenione": 1796301129.7471728
+ },
+ "kp-chelminianka-chelmno.png": {
+  "metoda": "kandydat",
+  "typ": "abceo",
+  "url": "https://futbolowe.abceo.pl/images/kluby/chelminianka-chelmno.png",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/chelminianka-chelmno",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "ocenione": 1796301130.039173
+ },
+ "kp-stal-grudziadz.png": {
+  "metoda": "kandydat",
+  "typ": "abceo",
+  "url": "https://futbolowe.abceo.pl/images/kluby/stal-grudziadz.png",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/stal-grudziadz",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "ocenione": 1796301130.082744
+ },
+ "wzgorze-raciazek.png": {
+  "metoda": "gc",
+  "ocenione": 1796301132.439173
+ },
+ "nowy-opo-lzs-siestrzechowice.png": {
+  "metoda": "zal",
+  "tol": 30,
+  "ocenione": 1796301132.8511732
+ },
+ "nowy-sla-naprzod-ostrowy.png": {
+  "metoda": "zal",
+  "tol": 30,
+  "ocenione": 1796301133.047173
+ },
+ "rowokol-smoldzino.png": {
+  "metoda": "zostaw",
+  "powod": "pasy czerwono-czarne z literą R to znak klubu",
+  "ocenione": 1796154120.6433303
+ },
+ "kp-fuks-wielowicz.png": {
+  "metoda": "zostaw",
+  "powod": "prostokątny znak (napis, barwy, lis)",
+  "ocenione": 1796154126.3633308
+ },
+ "nowy-dol-ks-polanica-zdroj.png": {
+  "metoda": "zostaw",
+  "powod": "prostokątny znak klubu (abceo ma tylko herb miasta)",
+  "ocenione": 1796154306.3233416
+ },
+ "nowy-sla-zrodlo-kromolow.png": {
+  "metoda": "zostaw",
+  "powod": "prostokątny znak z napisami",
+  "ocenione": 1796154310.0073416
+ },
+ "zp-victoria-sianow.png": {
+  "metoda": "zostaw",
+  "powod": "prostokątny znak — potwierdzony przez futbolowe.abceo.pl",
+  "ocenione": 1796154115.4273303
  }
 }

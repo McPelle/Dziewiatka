@@ -1,8 +1,933 @@
 {
  "woj": "mazowieckie",
  "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
- "herby": [],
- "nazwy": [],
+ "herby": [
+  {
+   "id": "493",
+   "nazwa": "Nadnarwianka Pułtusk",
+   "liga": "IV liga mazowiecka",
+   "klucz": "493",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.31,
+    "biala_obwodka": 0.049,
+    "efektywna": 112,
+    "ostrosc": 215.6
+   }
+  },
+  {
+   "id": "490",
+   "nazwa": "KS Łomianki",
+   "liga": "IV liga mazowiecka",
+   "klucz": "490",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.19,
+    "biala_obwodka": 0.072,
+    "efektywna": 128,
+    "ostrosc": 440.8
+   }
+  },
+  {
+   "id": "496",
+   "nazwa": "Bug Wyszków",
+   "liga": "V liga — mazowiecka (gr. I)",
+   "klucz": "496",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.333,
+    "biala_obwodka": 0.001,
+    "efektywna": 112,
+    "ostrosc": 530.0
+   }
+  },
+  {
+   "id": "605",
+   "nazwa": "Marcovia Marki",
+   "liga": "V liga — mazowiecka (gr. I)",
+   "klucz": "605",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.145,
+    "biala_obwodka": 0.028,
+    "efektywna": 128,
+    "ostrosc": 252.7
+   }
+  },
+  {
+   "id": "509",
+   "nazwa": "Pogoń II Siedlce",
+   "liga": "V liga — mazowiecka (gr. II)",
+   "klucz": "509",
+   "status": "oryginalny",
+   "uwagi": [
+    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.299,
+    "biala_obwodka": 1.0,
+    "efektywna": 224,
+    "ostrosc": 3743.6
+   }
+  },
+  {
+   "id": "728",
+   "nazwa": "Centrum Radom",
+   "liga": "Klasa okręgowa — mazowiecka (Radom)",
+   "klucz": "728",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.255,
+    "biala_obwodka": 0.097,
+    "efektywna": 128,
+    "ostrosc": 498.7
+   }
+  },
+  {
+   "id": "6210",
+   "nazwa": "Młodzik 18 Radom",
+   "liga": "Klasa okręgowa — mazowiecka (Radom)",
+   "klucz": "6210",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.167,
+    "biala_obwodka": 0.061,
+    "efektywna": 112,
+    "ostrosc": 387.2
+   }
+  },
+  {
+   "id": "579",
+   "nazwa": "Oronka Orońsko",
+   "liga": "Klasa okręgowa — mazowiecka (Radom)",
+   "klucz": "579",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.143,
+    "biala_obwodka": 0.007,
+    "efektywna": 128,
+    "ostrosc": 411.2
+   }
+  },
+  {
+   "id": "4316",
+   "nazwa": "MKS Małkinia",
+   "liga": "Klasa okręgowa — mazowiecka (Siedlce)",
+   "klucz": "4316",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.327,
+    "biala_obwodka": 0.081,
+    "efektywna": 128,
+    "ostrosc": 296.8
+   }
+  },
+  {
+   "id": "592",
+   "nazwa": "Victoria Kałuszyn",
+   "liga": "Klasa okręgowa — mazowiecka (Siedlce)",
+   "klucz": "592",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.276,
+    "biala_obwodka": 0.119,
+    "efektywna": 112,
+    "ostrosc": 282.8
+   }
+  },
+  {
+   "id": "8024",
+   "nazwa": "EsKadra Warszawa",
+   "liga": "Klasa okręgowa — mazowiecka (Warszawa I)",
+   "klucz": "8024",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.4,
+    "biala_obwodka": 0.078,
+    "efektywna": 128,
+    "ostrosc": 425.7
+   }
+  },
+  {
+   "id": "675",
+   "nazwa": "Świt II Nowy Dwór Mazowiecki",
+   "liga": "Klasa okręgowa — mazowiecka (Warszawa I)",
+   "klucz": "675",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.298,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 793.2
+   }
+  },
+  {
+   "id": "615",
+   "nazwa": "KS Wesoła",
+   "liga": "Klasa okręgowa — mazowiecka (Warszawa I)",
+   "klucz": "615",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.271,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 440.9
+   }
+  },
+  {
+   "id": "743",
+   "nazwa": "Wkra Sochocin",
+   "liga": "Klasa A — mazowiecka (Ciechanów-Ostrołęka)",
+   "klucz": "743",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.206,
+    "biala_obwodka": 0.049,
+    "efektywna": 128,
+    "ostrosc": 465.1
+   }
+  },
+  {
+   "id": "6262",
+   "nazwa": "Orkan Sochaczew",
+   "liga": "Klasa A — mazowiecka (Płock)",
+   "klucz": "6262",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.203,
+    "biala_obwodka": 0.215,
+    "efektywna": 128,
+    "ostrosc": 408.9
+   }
+  },
+  {
+   "id": "567",
+   "nazwa": "Pogoń Słupia",
+   "liga": "Klasa A — mazowiecka (Płock)",
+   "klucz": "567",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.095,
+    "biala_obwodka": 0.014,
+    "efektywna": 128,
+    "ostrosc": 372.9
+   }
+  },
+  {
+   "id": "583",
+   "nazwa": "Skaryszewianka Skaryszew",
+   "liga": "Klasa A — mazowiecka (Radom I)",
+   "klucz": "583",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~80 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 254,
+    "przezroczyste": 0.167,
+    "biala_obwodka": 0.0,
+    "efektywna": 80,
+    "ostrosc": 108.2
+   }
+  },
+  {
+   "id": "577",
+   "nazwa": "Legion Głowaczów",
+   "liga": "Klasa A — mazowiecka (Radom I)",
+   "klucz": "577",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.16,
+    "biala_obwodka": 0.463,
+    "efektywna": 128,
+    "ostrosc": 477.3
+   }
+  },
+  {
+   "id": "718",
+   "nazwa": "KS Jastrząb",
+   "liga": "Klasa A — mazowiecka (Radom I)",
+   "klucz": "718",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.175,
+    "biala_obwodka": 0.024,
+    "efektywna": 128,
+    "ostrosc": 397.3
+   }
+  },
+  {
+   "id": "701",
+   "nazwa": "Sadownik Błędów",
+   "liga": "Klasa A — mazowiecka (Radom II)",
+   "klucz": "701",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 255,
+    "przezroczyste": 0.163,
+    "biala_obwodka": 0.01,
+    "efektywna": 112,
+    "ostrosc": 234.0
+   }
+  },
+  {
+   "id": "604",
+   "nazwa": "Bóbr Tłuszcz",
+   "liga": "Klasa A — mazowiecka (Warszawa I)",
+   "klucz": "604",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.187,
+    "biala_obwodka": 0.017,
+    "efektywna": 112,
+    "ostrosc": 165.6
+   }
+  },
+  {
+   "id": "9175",
+   "nazwa": "Lider Zakroczym",
+   "liga": "Klasa A — mazowiecka (Warszawa I)",
+   "klucz": "9175",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.282,
+    "biala_obwodka": 0.041,
+    "efektywna": 128,
+    "ostrosc": 255.8
+   }
+  },
+  {
+   "id": "378",
+   "nazwa": "OKS Start Otwock",
+   "liga": "Klasa A — mazowiecka (Warszawa II)",
+   "klucz": "378",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.178,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 298.3
+   }
+  },
+  {
+   "id": "9447",
+   "nazwa": "EsKadra II Warszawa",
+   "liga": "Klasa A — mazowiecka (Warszawa II)",
+   "klucz": "9447",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.4,
+    "biala_obwodka": 0.072,
+    "efektywna": 128,
+    "ostrosc": 425.0
+   }
+  },
+  {
+   "id": "625",
+   "nazwa": "Świt Warszawa",
+   "liga": "Klasa A — mazowiecka (Warszawa III)",
+   "klucz": "625",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.373,
+    "biala_obwodka": 0.097,
+    "efektywna": 128,
+    "ostrosc": 367.9
+   }
+  },
+  {
+   "id": "823",
+   "nazwa": "Wrzos Międzyborów",
+   "liga": "Klasa A — mazowiecka (Warszawa IV)",
+   "klucz": "823",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.294,
+    "biala_obwodka": 0.082,
+    "efektywna": 128,
+    "ostrosc": 1138.1
+   }
+  },
+  {
+   "id": "9346",
+   "nazwa": "FDP Ostrów Mazowiecka",
+   "liga": "Klasa B — mazowiecka (Ostrołęka)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": "6247",
+   "nazwa": "Nadnarwianka II Pułtusk",
+   "liga": "Klasa B — mazowiecka (Ostrołęka)",
+   "klucz": "6247",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.31,
+    "biala_obwodka": 0.04,
+    "efektywna": 112,
+    "ostrosc": 222.9
+   }
+  },
+  {
+   "id": "9836",
+   "nazwa": "Orkan II Sochaczew",
+   "liga": "Klasa B — mazowiecka (Płock)",
+   "klucz": "9836",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.203,
+    "biala_obwodka": 0.214,
+    "efektywna": 128,
+    "ostrosc": 408.9
+   }
+  },
+  {
+   "id": "552",
+   "nazwa": "Wisła Nowy Duninów",
+   "liga": "Klasa B — mazowiecka (Płock)",
+   "klucz": "552",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.235,
+    "biala_obwodka": 0.042,
+    "efektywna": 128,
+    "ostrosc": 350.5
+   }
+  },
+  {
+   "id": "732",
+   "nazwa": "Spójnia Mała Wieś",
+   "liga": "Klasa B — mazowiecka (Płock)",
+   "klucz": "732",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.191,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 415.0
+   }
+  },
+  {
+   "id": "557",
+   "nazwa": "ULKS Ciółkowo",
+   "liga": "Klasa B — mazowiecka (Płock)",
+   "klucz": "557",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.243,
+    "biala_obwodka": 0.301,
+    "efektywna": 128,
+    "ostrosc": 618.5
+   }
+  },
+  {
+   "id": "778",
+   "nazwa": "WKS Zajezierze",
+   "liga": "Klasa B — mazowiecka (Radom I)",
+   "klucz": "778",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.258,
+    "biala_obwodka": 0.065,
+    "efektywna": 128,
+    "ostrosc": 292.9
+   }
+  },
+  {
+   "id": "9832",
+   "nazwa": "Talent Przyłęk",
+   "liga": "Klasa B — mazowiecka (Radom I)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": "9830",
+   "nazwa": "MKKS Błędów",
+   "liga": "Klasa B — mazowiecka (Radom II)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": "795",
+   "nazwa": "GPSZ Głuchów",
+   "liga": "Klasa B — mazowiecka (Radom II)",
+   "klucz": "795",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.281,
+    "biala_obwodka": 0.096,
+    "efektywna": 112,
+    "ostrosc": 303.6
+   }
+  },
+  {
+   "id": "9397",
+   "nazwa": "MKS II Małkinia",
+   "liga": "Klasa B — mazowiecka (Siedlce II)",
+   "klucz": "9397",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.327,
+    "biala_obwodka": 0.08,
+    "efektywna": 128,
+    "ostrosc": 297.6
+   }
+  },
+  {
+   "id": "9841",
+   "nazwa": "Czosnów United",
+   "liga": "Klasa B — mazowiecka (Warszawa I)",
+   "klucz": "9841",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.251,
+    "biala_obwodka": 0.057,
+    "efektywna": 128,
+    "ostrosc": 461.8
+   }
+  },
+  {
+   "id": "8016",
+   "nazwa": "Lotnisko Modlin",
+   "liga": "Klasa B — mazowiecka (Warszawa I)",
+   "klucz": "8016",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.26,
+    "biala_obwodka": 0.194,
+    "efektywna": 128,
+    "ostrosc": 355.7
+   }
+  },
+  {
+   "id": "6867",
+   "nazwa": "Rotavia Nieporęt",
+   "liga": "Klasa B — mazowiecka (Warszawa I)",
+   "klucz": "6867",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.259,
+    "biala_obwodka": 0.033,
+    "efektywna": 128,
+    "ostrosc": 306.5
+   }
+  },
+  {
+   "id": "6237",
+   "nazwa": "Marcovia II Marki",
+   "liga": "Klasa B — mazowiecka (Warszawa II)",
+   "klucz": "6237",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.15,
+    "biala_obwodka": 0.075,
+    "efektywna": 128,
+    "ostrosc": 265.8
+   }
+  },
+  {
+   "id": "673",
+   "nazwa": "WKS Rząśnik",
+   "liga": "Klasa B — mazowiecka (Warszawa II)",
+   "klucz": "673",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.155,
+    "biala_obwodka": 0.129,
+    "efektywna": 128,
+    "ostrosc": 390.1
+   }
+  },
+  {
+   "id": "7302",
+   "nazwa": "Bianconeri Warszawa",
+   "liga": "Klasa B — mazowiecka (Warszawa III)",
+   "klucz": "7302",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.425,
+    "biala_obwodka": 0.083,
+    "efektywna": 128,
+    "ostrosc": 435.4
+   }
+  },
+  {
+   "id": "8074",
+   "nazwa": "KS II Wesoła",
+   "liga": "Klasa B — mazowiecka (Warszawa IV)",
+   "klucz": "8074",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.271,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 440.9
+   }
+  },
+  {
+   "id": "9843",
+   "nazwa": "Torpedo Mokotów",
+   "liga": "Klasa B — mazowiecka (Warszawa IV)",
+   "klucz": "9843",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.39,
+    "biala_obwodka": 0.109,
+    "efektywna": 128,
+    "ostrosc": 456.6
+   }
+  },
+  {
+   "id": "846",
+   "nazwa": "Victoria Zerzeń",
+   "liga": "Klasa B — mazowiecka (Warszawa IV)",
+   "klucz": "846",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.26,
+    "biala_obwodka": 0.118,
+    "efektywna": 112,
+    "ostrosc": 389.5
+   }
+  },
+  {
+   "id": "666",
+   "nazwa": "OKS Start II Otwock",
+   "liga": "Klasa B — mazowiecka (Warszawa V)",
+   "klucz": "666",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.178,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 298.3
+   }
+  },
+  {
+   "id": "4262",
+   "nazwa": "Jeziorka Prażmów",
+   "liga": "Klasa B — mazowiecka (Warszawa VI)",
+   "klucz": "4262",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.162,
+    "biala_obwodka": 0.024,
+    "efektywna": 112,
+    "ostrosc": 193.2
+   }
+  },
+  {
+   "id": "654",
+   "nazwa": "FC Płochocin",
+   "liga": "Klasa B — mazowiecka (Warszawa VII)",
+   "klucz": "654",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.513,
+    "biala_obwodka": 0.098,
+    "efektywna": 128,
+    "ostrosc": 396.4
+   }
+  },
+  {
+   "id": "505",
+   "nazwa": "Bzura Chodaków",
+   "liga": "Klasa B — mazowiecka (Warszawa VIII)",
+   "klucz": "505",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.23,
+    "biala_obwodka": 0.093,
+    "efektywna": 112,
+    "ostrosc": 289.8
+   }
+  },
+  {
+   "id": "683",
+   "nazwa": "Tur Jaktorów",
+   "liga": "Klasa B — mazowiecka (Warszawa VIII)",
+   "klucz": "683",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.354,
+    "biala_obwodka": 0.082,
+    "efektywna": 112,
+    "ostrosc": 234.7
+   }
+  },
+  {
+   "id": "639",
+   "nazwa": "Relax Radziwiłłów",
+   "liga": "Klasa B — mazowiecka (Warszawa VIII)",
+   "klucz": "639",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.074,
+    "biala_obwodka": 0.213,
+    "efektywna": 112,
+    "ostrosc": 217.9
+   }
+  }
+ ],
+ "nazwy": [
+  {
+   "nazwa": "Pogoń II Siedlce",
+   "woj": "mazowieckie",
+   "liga": "V liga — mazowiecka (gr. II)",
+   "krotka": "Pogoń Siedlce",
+   "skrot": null,
+   "status": "wariant",
+   "wariant": "MKP Pogoń II Siedlce",
+   "zrodlo": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/5_Liga/mazowiecka_II/",
+   "przydomek": null
+  }
+ ],
  "ligi": [
   {
    "woj": "mazowieckie",

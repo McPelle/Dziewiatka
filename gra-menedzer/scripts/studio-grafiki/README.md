@@ -1,0 +1,33 @@
+# Studio graficzne — grafika gry poza meczem
+
+Narzędzia do pracy w pętli **render → ocena wzrokowa (zrzuty) → poprawka → render** dla wszystkiego, co gracz widzi poza
+meczem 3D: menu i ekrany kariery, portrety 3D, stroje, ikony. Mecz 3D (`Mecz3D.tsx`, `stadion3d.ts`) to osobne studio obrazu meczu.
+
+Katalog roboczy (zrzuty, buildy): `scratchpad/studio_grafiki/` (albo `$STUDIO_TMP`).
+
+## Pętle (od najszybszej)
+
+| polecenie | co robi | czas |
+|---|---|---|
+| `node scripts/studio-grafiki/portrety.mjs <nazwa> [--duze] [--ile 24] [--kobiety]` | esbuild samego silnika twarzy (`src/ui/three/twarz3d.ts`) → siatka portretów różnych osób (wiek, kraj, rola, nastrój) → `portrety_<nazwa>.png` | ~30 s |
+| `node scripts/studio-grafiki/katalog.mjs <nazwa> [--dpr 2] [--s ladowanie]` | katalog systemu wizualnego bez stanu gry: wszystkie ikony, kafelki, zakładki, sekcje, pusty stan, ekran ładowania, stroje (każdy wzór, przód/tył z numerem i nazwiskiem, bramkarz) → `katalog_<nazwa>.png` | ~15 s |
+| `bash scripts/studio-grafiki/szybki.sh` + `node scripts/studio-grafiki/studio.mjs <nazwa> [--dpr 2] [--tylko menu,kariera] [--klub "Lech Poznań"]` | cała gra zbudowana esbuildem (react-native → react-native-web, kilka sekund, mało RAM) → przejście: menu, nowa kariera, wybór klubu, Klub, Skład, profil zawodnika, Tabela, Terminarz, Transfery, Więcej, Stroje → `<nazwa>/NN_ekran.png` + `arkusz.png` (miniatury do oceny jednym spojrzeniem) | ~2–3 min |
+| `bash scripts/studio-grafiki/buduj.sh` + `studio.mjs <nazwa> --katalog <strona>` | build wydania (expo export + `scripts/build-strona.mjs`) i te same zrzuty na nim | ~5–10 min, dużo RAM |
+
+Szybki build to tylko podgląd (bez service workera i podziału paczki); rozstrzyga build wydania i bramka
+`scratchpad/bin/bramka_strona.sh`.
+
+## System wizualny (co jest gdzie)
+
+* `src/ui/styl.ts` — paleta `K`, gradienty `G`, style `st` (karty, przyciski, chipy, arkusze), `animWejscie` (wejście kart:
+  opacity + uniesienie 8 px, CSS przez react-native-web), cyfry o stałej szerokości w całym UI (`tabular-nums`).
+* `src/ui/motyw.ts` — barwy klubu w karierze (zmienne CSS: akcent, przyciski, poświata, znak wodny herbu).
+* `src/ui/komponenty.tsx` — klocki: `Sekcja`, `SiatkaKafli`, `PustyStan`, `WierszKarta`, `Zakladki`, `OcenaOVR`…
+* `src/ui/Ikona.tsx` — **spójne ikony wektorowe** (własne ścieżki 24×24, kreska + półprzezroczyste płaszczyzny, kolor motywu)
+  zamiast emoji: `Ikona`, `IkonaLubEmoji` (emoji → ikona z mapy `EMOJI`, inaczej emoji), `KafelIkony` (ikona w pudełku 3D),
+  `TekstZIkona` (wiodące emoji napisu → ikona). Nowe emoji w UI: dopisać do `EMOJI` (i ewentualnie ścieżkę do `IKONY`).
+* `src/ui/EkranLadowania.tsx` — ekran ładowania (poświata, „oddech” logo, pasek z blaskiem).
+* `src/ui/StrojSvg.tsx` — stroje 2D: bryła (walec), splot tkaniny, szew, prążki getr, numery z obwódką w drugiej barwie,
+  nadruki na wzorzystych strojach z konturem.
+* `src/ui/three/twarz3d.ts` — portrety 3D (shader skóry, oczy, brwi, włosy, tło studyjne); po zmianie wyglądu podbić
+  `WERSJA` w `twarzParametry.ts` (klucz pamięci podręcznej portretów w IndexedDB).

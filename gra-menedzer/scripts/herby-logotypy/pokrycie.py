@@ -38,10 +38,15 @@ def stan(woj):
 
     def ma(fid, nazwa):
         h = hw.get(fid) or {}
+        if (h.get("zrodlo") or "").endswith("/flags/0.jpg"):
+            h = {}  # zaślepka „?” regiowyniki (id 0) — nie herb
         if h.get("status") in ("nowy", "istnieje") and os.path.exists(os.path.join(GRA, "assets/herby", f"{h.get('klucz', fid)}.png")) | (h.get("status") == "istnieje"):
             z = h.get("zrodlo") or ""
             return "100px" if "static.regiowyniki.pl" in z else "ostry", z or "gra"
-        if nazwa in hpn:
+        WOJ_PL = {"swietokrzyskie": "świętokrzyskie", "lodzkie": "łódzkie"}.get(woj, woj)
+        def ten_sam(n):  # klub o tej nazwie w danych gry — tylko z tego województwa lub szczebla centralnego (inny = kolizja nazw)
+            return (zr.get("kluby", {}).get(n) or {}).get("woj", "") in ("", WOJ_PL)
+        if nazwa in hpn and ten_sam(nazwa):
             return "ostry", "gra (HERB_PO_NAZWIE)"
         b = baza_rezerw(nazwa)
         if b:
@@ -49,7 +54,7 @@ def stan(woj):
                 r = ma(po_nazwie[b], b)
                 if r:
                     return r[0], "herb pierwszej drużyny: " + b
-            if b in hpn or (zr.get("kluby", {}).get(b) or {}).get("herb"):
+            if (b in hpn or (zr.get("kluby", {}).get(b) or {}).get("herb")) and ten_sam(b):
                 return "ostry", "herb pierwszej drużyny (gra): " + b
         return None
 

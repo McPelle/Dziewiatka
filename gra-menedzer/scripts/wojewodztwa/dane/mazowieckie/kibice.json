@@ -3,7 +3,23 @@
   "Broń Radom": {
    "kosy": [
     "Radomiak Radom",
-    "Pogoń Grodzisk Mazowiecki"
+    "Pogoń Grodzisk Mazowiecki",
+    "Legia Warszawa"
+   ],
+   "chuligani": [
+    "MG'04 - Młoda Gwardia",
+    "MB'12"
+   ],
+   "flagi": [
+    "MG'04 - Młoda Gwardia",
+    "MB'12",
+    "Ultras Broń Radom"
+   ],
+   "ultras": [
+    "Ultras Broń Radom"
+   ],
+   "zgody": [
+    "Powiślanka Lipsko"
    ]
   },
   "Mazowsze Grójec": {
@@ -13,7 +29,26 @@
   },
   "Victoria Sulejówek": {
    "kosy": [
-    "Unia Skierniewice"
+    "Unia Skierniewice",
+    "Polonia Warszawa",
+    "Widzew Łódź",
+    "Powiślanka Lipsko",
+    "Broń Radom",
+    "Pelikan Łowicz"
+   ],
+   "ultras": [
+    "Victoria Sulejówek Ultras",
+    "Młoda Victoria Sulejówek"
+   ],
+   "flagi": [
+    "Victoria Sulejówek Ultras",
+    "Młoda Victoria Sulejówek"
+   ],
+   "zgody": [
+    "Józefovia Józefów",
+    "Płomień Dębe Wielkie",
+    "Victoria Kałuszyn",
+    "KS Warka"
    ]
   },
   "Ursus Warszawa": {
@@ -38,6 +73,93 @@
   "Kasztelan Sierpc": {
    "zgody": [
     "Wisła Dobrzyń nad Wisłą"
+   ]
+  },
+  "GKP Targówek": {
+   "ultras": [
+    "UTZH'08 - Ultras Targówek Zielona Horda"
+   ],
+   "flagi": [
+    "UTZH'08 - Ultras Targówek Zielona Horda"
+   ],
+   "zgody": [
+    "Nadnarwianka Pułtusk",
+    "Mazur Radzymin"
+   ],
+   "kosy": [
+    "Polonia Warszawa",
+    "Broń Radom"
+   ]
+  },
+  "MKS Ciechanów": {
+   "ultras": [
+    "BZ'03 - Brygaza Zamek"
+   ],
+   "flagi": [
+    "BZ'03 - Brygaza Zamek",
+    "Młoda Wiara"
+   ],
+   "chuligani": [
+    "Młoda Wiara"
+   ],
+   "zgody": [
+    "Świt Nowy Dwór Mazowiecki",
+    "Bug Wyszków"
+   ],
+   "kosy": [
+    "Wisła Płock",
+    "Polonia Warszawa",
+    "Kasztelan Sierpc",
+    "Mławianka Mława"
+   ]
+  },
+  "Mazur Radzymin": {
+   "flagi": [
+    "Młody Mazur (u/h)",
+    "Nowe Pokolenie'13 (u/h)"
+   ],
+   "zgody": [
+    "GKP Targówek"
+   ],
+   "kosy": [
+    "Polonia Warszawa",
+    "Orły Zielonka",
+    "Bóbr Tłuszcz"
+   ]
+  },
+  "Nadnarwianka Pułtusk": {
+   "zgody": [
+    "GKP Targówek"
+   ],
+   "kosy": [
+    "Polonia Warszawa"
+   ]
+  },
+  "Narew Ostrołęka": {
+   "ultras": [
+    "NU - Narew Ultras'12"
+   ],
+   "flagi": [
+    "NU - Narew Ultras'12"
+   ],
+   "kosy": [
+    "Polonia Warszawa",
+    "Wisła Płock",
+    "Mazur Karczew",
+    "Szydłowianka Szydłowiec"
+   ]
+  },
+  "Powiślanka Lipsko": {
+   "zgody": [
+    "Broń Radom",
+    "KSZO Ostrowiec Świętokrzyski",
+    "Zwolenianka Zwoleń"
+   ],
+   "kosy": [
+    "Radomiak Radom",
+    "Korona Kielce",
+    "Proch Pionki",
+    "Szydłowianka Szydłowiec"
    ]
   }
  },
@@ -101,6 +223,216 @@
    "b": "Kasztelan Sierpc",
    "typ": "zgoda",
    "nazwa": "Zgoda Wisła Dobrzyń nad Wisłą – Kasztelan Sierpc"
+  },
+  {
+   "a": "Broń Radom",
+   "b": "Powiślanka Lipsko",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Broń Radom – Powiślanka Lipsko"
+  },
+  {
+   "a": "Broń Radom",
+   "b": "Legia Warszawa",
+   "typ": "kosa",
+   "nazwa": "Kosa Broń Radom – Legia Warszawa"
+  },
+  {
+   "a": "GKP Targówek",
+   "b": "Nadnarwianka Pułtusk",
+   "typ": "zgoda",
+   "nazwa": "Zgoda GKP Targówek – Nadnarwianka Pułtusk"
+  },
+  {
+   "a": "GKP Targówek",
+   "b": "Mazur Radzymin",
+   "typ": "zgoda",
+   "nazwa": "Zgoda GKP Targówek – Mazur Radzymin"
+  },
+  {
+   "a": "GKP Targówek",
+   "b": "Polonia Warszawa",
+   "typ": "kosa",
+   "nazwa": "Kosa GKP Targówek – Polonia Warszawa"
+  },
+  {
+   "a": "GKP Targówek",
+   "b": "Broń Radom",
+   "typ": "kosa",
+   "nazwa": "Kosa GKP Targówek – Broń Radom"
+  },
+  {
+   "a": "MKS Ciechanów",
+   "b": "Świt Nowy Dwór Mazowiecki",
+   "typ": "zgoda",
+   "nazwa": "Zgoda MKS Ciechanów – Świt Nowy Dwór Mazowiecki"
+  },
+  {
+   "a": "MKS Ciechanów",
+   "b": "Bug Wyszków",
+   "typ": "zgoda",
+   "nazwa": "Zgoda MKS Ciechanów – Bug Wyszków"
+  },
+  {
+   "a": "MKS Ciechanów",
+   "b": "Wisła Płock",
+   "typ": "kosa",
+   "nazwa": "Kosa MKS Ciechanów – Wisła Płock"
+  },
+  {
+   "a": "MKS Ciechanów",
+   "b": "Polonia Warszawa",
+   "typ": "kosa",
+   "nazwa": "Kosa MKS Ciechanów – Polonia Warszawa"
+  },
+  {
+   "a": "MKS Ciechanów",
+   "b": "Kasztelan Sierpc",
+   "typ": "kosa",
+   "nazwa": "Kosa MKS Ciechanów – Kasztelan Sierpc"
+  },
+  {
+   "a": "MKS Ciechanów",
+   "b": "Mławianka Mława",
+   "typ": "kosa",
+   "nazwa": "Kosa MKS Ciechanów – Mławianka Mława"
+  },
+  {
+   "a": "Mazur Radzymin",
+   "b": "Polonia Warszawa",
+   "typ": "kosa",
+   "nazwa": "Kosa Mazur Radzymin – Polonia Warszawa"
+  },
+  {
+   "a": "Mazur Radzymin",
+   "b": "Orły Zielonka",
+   "typ": "kosa",
+   "nazwa": "Kosa Mazur Radzymin – Orły Zielonka"
+  },
+  {
+   "a": "Mazur Radzymin",
+   "b": "Bóbr Tłuszcz",
+   "typ": "kosa",
+   "nazwa": "Kosa Mazur Radzymin – Bóbr Tłuszcz"
+  },
+  {
+   "a": "Nadnarwianka Pułtusk",
+   "b": "Polonia Warszawa",
+   "typ": "kosa",
+   "nazwa": "Kosa Nadnarwianka Pułtusk – Polonia Warszawa"
+  },
+  {
+   "a": "Narew Ostrołęka",
+   "b": "Polonia Warszawa",
+   "typ": "kosa",
+   "nazwa": "Kosa Narew Ostrołęka – Polonia Warszawa"
+  },
+  {
+   "a": "Narew Ostrołęka",
+   "b": "Wisła Płock",
+   "typ": "kosa",
+   "nazwa": "Kosa Narew Ostrołęka – Wisła Płock"
+  },
+  {
+   "a": "Narew Ostrołęka",
+   "b": "Mazur Karczew",
+   "typ": "kosa",
+   "nazwa": "Kosa Narew Ostrołęka – Mazur Karczew"
+  },
+  {
+   "a": "Narew Ostrołęka",
+   "b": "Szydłowianka Szydłowiec",
+   "typ": "kosa",
+   "nazwa": "Kosa Narew Ostrołęka – Szydłowianka Szydłowiec"
+  },
+  {
+   "a": "Powiślanka Lipsko",
+   "b": "KSZO Ostrowiec Świętokrzyski",
+   "typ": "uklad",
+   "nazwa": "Układ Powiślanka Lipsko – KSZO Ostrowiec Świętokrzyski"
+  },
+  {
+   "a": "Powiślanka Lipsko",
+   "b": "Zwolenianka Zwoleń",
+   "typ": "uklad",
+   "nazwa": "Układ Powiślanka Lipsko – Zwolenianka Zwoleń"
+  },
+  {
+   "a": "Powiślanka Lipsko",
+   "b": "Radomiak Radom",
+   "typ": "kosa",
+   "nazwa": "Kosa Powiślanka Lipsko – Radomiak Radom"
+  },
+  {
+   "a": "Powiślanka Lipsko",
+   "b": "Korona Kielce",
+   "typ": "kosa",
+   "nazwa": "Kosa Powiślanka Lipsko – Korona Kielce"
+  },
+  {
+   "a": "Powiślanka Lipsko",
+   "b": "Proch Pionki",
+   "typ": "kosa",
+   "nazwa": "Kosa Powiślanka Lipsko – Proch Pionki"
+  },
+  {
+   "a": "Powiślanka Lipsko",
+   "b": "Szydłowianka Szydłowiec",
+   "typ": "kosa",
+   "nazwa": "Kosa Powiślanka Lipsko – Szydłowianka Szydłowiec"
+  },
+  {
+   "a": "Victoria Sulejówek",
+   "b": "Józefovia Józefów",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Victoria Sulejówek – Józefovia Józefów"
+  },
+  {
+   "a": "Victoria Sulejówek",
+   "b": "Płomień Dębe Wielkie",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Victoria Sulejówek – Płomień Dębe Wielkie"
+  },
+  {
+   "a": "Victoria Sulejówek",
+   "b": "Victoria Kałuszyn",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Victoria Sulejówek – Victoria Kałuszyn"
+  },
+  {
+   "a": "Victoria Sulejówek",
+   "b": "KS Warka",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Victoria Sulejówek – KS Warka"
+  },
+  {
+   "a": "Victoria Sulejówek",
+   "b": "Polonia Warszawa",
+   "typ": "kosa",
+   "nazwa": "Kosa Victoria Sulejówek – Polonia Warszawa"
+  },
+  {
+   "a": "Victoria Sulejówek",
+   "b": "Widzew Łódź",
+   "typ": "kosa",
+   "nazwa": "Kosa Victoria Sulejówek – Widzew Łódź"
+  },
+  {
+   "a": "Victoria Sulejówek",
+   "b": "Powiślanka Lipsko",
+   "typ": "kosa",
+   "nazwa": "Kosa Victoria Sulejówek – Powiślanka Lipsko"
+  },
+  {
+   "a": "Victoria Sulejówek",
+   "b": "Broń Radom",
+   "typ": "kosa",
+   "nazwa": "Kosa Victoria Sulejówek – Broń Radom"
+  },
+  {
+   "a": "Victoria Sulejówek",
+   "b": "Pelikan Łowicz",
+   "typ": "kosa",
+   "nazwa": "Kosa Victoria Sulejówek – Pelikan Łowicz"
   }
  ],
  "derby": [
@@ -113,42 +445,73 @@
  "afiliacje": {},
  "zrodla": [
   "relacje: dane kibiców klubów innych województw w grze (grupyKibicow.ts / relacjeKibicow.ts)",
-  "derby: pl.wikipedia — Narew Ostrołęka",
-  "derby: pl.wikipedia — Bug Wyszków",
-  "derby: pl.wikipedia — Znicz Pruszków (piłka nożna)",
-  "derby: pl.wikipedia — MKS Ciechanów",
-  "derby: pl.wikipedia — Błękitni Raciąż",
-  "derby: pl.wikipedia — Podlasie Sokołów Podlaski",
-  "derby: pl.wikipedia — Powiślanka Lipsko",
-  "derby: pl.wikipedia — Żyrardowianka Żyrardów",
-  "derby: pl.wikipedia — Szydłowianka Szydłowiec",
-  "derby: pl.wikipedia — Proch Pionki",
-  "derby: pl.wikipedia — Nadnarwianka Pułtusk",
-  "derby: pl.wikipedia — Olimpia Warszawa",
-  "derby: pl.wikipedia — Wkra Żuromin",
-  "derby: pl.wikipedia — Przyszłość Włochy",
-  "derby: pl.wikipedia — Pogoń Grodzisk Mazowiecki",
-  "derby: pl.wikipedia — Drukarz Warszawa",
-  "derby: pl.wikipedia — Sęp Żelechów",
-  "derby: pl.wikipedia — Polonia Warszawa (piłka nożna)",
-  "derby: pl.wikipedia — Polonez Warszawa",
-  "derby: pl.wikipedia — Legionovia Legionowo (piłka nożna)",
-  "derby: pl.wikipedia — Bzura Chodaków",
-  "derby: pl.wikipedia — Okęcie Warszawa (piłka nożna)",
   "derby: pl.wikipedia — MKS Piaseczno",
-  "derby: pl.wikipedia — Orzeł Wierzbica",
-  "derby: pl.wikipedia — MKS Przasnysz",
-  "derby: pl.wikipedia — Sarmata Warszawa",
+  "derby: pl.wikipedia — Narew Ostrołęka",
+  "derby: pl.wikipedia — Znicz Pruszków (piłka nożna)",
+  "derby: pl.wikipedia — Olimpia Warszawa",
+  "derby: pl.wikipedia — Broń Radom",
   "derby: pl.wikipedia — Mazowsze Grójec",
-  "derby: pl.wikipedia — Huragan Wołomin",
-  "derby: pl.wikipedia — Polonia Iłża",
-  "derby: pl.wikipedia — Ząbkovia Ząbki",
-  "derby: pl.wikipedia — Ursus Warszawa",
-  "derby: pl.wikipedia — GLKS Nadarzyn",
-  "derby: pl.wikipedia — Błonianka Błonie",
-  "derby: pl.wikipedia — Mazur Karczew",
+  "derby: pl.wikipedia — MKS Ciechanów",
+  "derby: pl.wikipedia — Start Otwock",
+  "derby: pl.wikipedia — Sarmata Warszawa",
+  "derby: pl.wikipedia — LKS Perła Złotokłos",
+  "derby: pl.wikipedia — Wilga Garwolin",
   "derby: pl.wikipedia — Świt Nowy Dwór Mazowiecki",
+  "derby: pl.wikipedia — Mazur Karczew",
+  "derby: pl.wikipedia — Hutnik Warszawa",
+  "derby: pl.wikipedia — Błonianka Błonie",
+  "derby: pl.wikipedia — Powiślanka Lipsko",
+  "derby: pl.wikipedia — MKS Przasnysz",
+  "derby: pl.wikipedia — Błękitni Raciąż",
+  "derby: pl.wikipedia — Pogoń Grodzisk Mazowiecki",
+  "derby: pl.wikipedia — Bzura Chodaków",
+  "derby: pl.wikipedia — GLKS Nadarzyn",
+  "derby: pl.wikipedia — Szydłowianka Szydłowiec",
+  "derby: pl.wikipedia — Huragan Wołomin",
+  "derby: pl.wikipedia — Okęcie Warszawa (piłka nożna)",
+  "derby: pl.wikipedia — Ząbkovia Ząbki",
+  "derby: pl.wikipedia — Nadnarwianka Pułtusk",
+  "derby: pl.wikipedia — Polonez Warszawa",
+  "derby: pl.wikipedia — Marymont Warszawa",
+  "derby: pl.wikipedia — Bug Wyszków",
+  "derby: pl.wikipedia — Legionovia Legionowo (piłka nożna)",
+  "derby: pl.wikipedia — Przyszłość Włochy",
+  "derby: pl.wikipedia — Sęp Żelechów",
+  "derby: pl.wikipedia — Wkra Żuromin",
   "derby: pl.wikipedia — Mławianka Mława",
-  "derby: pl.wikipedia — Hutnik Warszawa"
+  "derby: pl.wikipedia — Polonia Warszawa (piłka nożna)",
+  "derby: pl.wikipedia — Polonia Iłża",
+  "derby: pl.wikipedia — Orzeł Wierzbica",
+  "derby: pl.wikipedia — Ursus Warszawa",
+  "derby: pl.wikipedia — Żyrardowianka Żyrardów",
+  "derby: pl.wikipedia — Drukarz Warszawa",
+  "derby: pl.wikipedia — Podlasie Sokołów Podlaski",
+  "derby: pl.wikipedia — Proch Pionki",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/bron-radom/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/gkp-targowek/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/mks-ciechanow/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/mazovia-minsk-mazowiecki/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/mazur-radzymin/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/nadnarwianka-pultusk/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/narew-ostroleka/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/pogon-grodzisk-mazowiecki/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/polonia-warszawa/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/powislanka-lipsko/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/radomiak-radom/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/victoria-sulejowek/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/znicz-pruszkow/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/swit-nowy-dwor-mazowiecki/"
+ ],
+ "pominiete": [
+  "GKP Targówek — Dolcan Ząbki (zgoda): klubu nie ma w grze",
+  "Mazovia Mińsk Mazowiecki: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta",
+  "Mazur Radzymin — Dolcan Ząbki (zgoda): klubu nie ma w grze",
+  "Narew Ostrołęka — KS Piaseczno (zgoda): klubu nie ma w grze",
+  "Narew Ostrołęka — AZS AWF Warszawa (zgoda): klubu nie ma w grze",
+  "Pogoń Grodzisk Mazowiecki: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta",
+  "Polonia Warszawa: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta",
+  "Radomiak Radom: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta",
+  "Znicz Pruszków: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta",
+  "Świt Nowy Dwór Mazowiecki: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta"
  ]
 }

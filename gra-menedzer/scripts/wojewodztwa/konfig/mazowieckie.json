@@ -17,7 +17,7 @@
   "wikiKategorie": [
     "Kategoria:Kluby piłkarskie w województwie mazowieckim"
   ],
-  "wpiete": false,
+  "wpiete": true,
   "zrodlaOpis": "Regulaminy: Regulamin Rozgrywek Mazowieckiego ZPN 2026/27 (po aneksie z 12.08.2026, mzpn.pl) i „Zasady awansów i spadków w rozgrywkach seniorów po zakończeniu sezonu 2026/27” (mzpn.pl, 10.2026).",
   "zpn": {
     "mian": "Mazowiecki ZPN",
@@ -208,5 +208,14 @@
   ],
   "nazwy": {
     "MKP Pogoń II Siedlce": "Pogoń II Siedlce"
-  }
+  },
+  "przypisanie": {
+    "Liga_okregowa/Warszawa_II": "5_Liga/mazowiecka_II",
+    "Klasa_A/Warszawa_II": "Liga_okregowa/Warszawa_I",
+    "Klasa_A/Warszawa_III": "Liga_okregowa/Warszawa_II",
+    "Klasa_A/Warszawa_IV": "Liga_okregowa/Warszawa_II",
+    "Klasa_B/Warszawa_IV": "Klasa_A/Warszawa_II",
+    "Klasa_B/Warszawa_VII": "Klasa_A/Warszawa_IV"
+  },
+  "przydzialOpis": "MZPN nie publikuje stałego przydziału grup (awanse wg tabel każdego sezonu): grupy warszawskie przydzielone po położeniu klubów z wyrównaniem liczby grup (LO Warszawa I ← A Warszawa I–II, LO Warszawa II ← A Warszawa III–IV; LO Warszawa II → V liga gr. II); pozostałe — nazwa delegatury"
 }

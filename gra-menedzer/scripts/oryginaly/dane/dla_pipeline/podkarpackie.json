@@ -1,8 +1,1220 @@
 {
  "woj": "podkarpackie",
  "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
- "herby": [],
+ "herby": [
+  {
+   "id": null,
+   "nazwa": "Stal II Rzeszów",
+   "liga": "IV liga podkarpacka",
+   "klucz": "418",
+   "status": "oryginalny",
+   "uwagi": [
+    "biała obwódka? 86% (do obejrzenia — bywa elementem herbu)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 122,
+    "przezroczyste": 0.485,
+    "biala_obwodka": 0.856,
+    "efektywna": 160,
+    "ostrosc": 635.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Strug Tyczyn",
+   "liga": "IV liga podkarpacka",
+   "klucz": "1002",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.191,
+    "biala_obwodka": 0.029,
+    "efektywna": 128,
+    "ostrosc": 385.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Kolbuszowianka Kolbuszowa",
+   "liga": "Klasa okręgowa — podkarpacka (Dębica)",
+   "klucz": "944",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.309,
+    "biala_obwodka": 0.073,
+    "efektywna": 128,
+    "ostrosc": 449.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Brzeźnica",
+   "liga": "Klasa B — podkarpacka (Dębica I)",
+   "klucz": "1211",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.362,
+    "biala_obwodka": 0.079,
+    "efektywna": 128,
+    "ostrosc": 349.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Borkovia Borek Wielki",
+   "liga": "Klasa B — podkarpacka (Dębica I)",
+   "klucz": "1214",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 255,
+    "przezroczyste": 0.339,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 490.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LZS Mała",
+   "liga": "Klasa B — podkarpacka (Dębica I)",
+   "klucz": "1222",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.26,
+    "biala_obwodka": 0.218,
+    "efektywna": 128,
+    "ostrosc": 417.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Olimpia Nockowa",
+   "liga": "Klasa B — podkarpacka (Dębica I)",
+   "klucz": "1219",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.206,
+    "biala_obwodka": 0.091,
+    "efektywna": 128,
+    "ostrosc": 545.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "TS Jodłowa",
+   "liga": "Klasa B — podkarpacka (Dębica II)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Dąb Żdżary",
+   "liga": "Klasa B — podkarpacka (Dębica II)",
+   "klucz": "1231",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.257,
+    "biala_obwodka": 0.064,
+    "efektywna": 128,
+    "ostrosc": 211.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Czuwaj Przemyśl",
+   "liga": "Klasa okręgowa — podkarpacka (Jarosław)",
+   "klucz": "978",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.539,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 1216.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Start Pruchnik",
+   "liga": "Klasa okręgowa — podkarpacka (Jarosław)",
+   "klucz": "970",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.28,
+    "biala_obwodka": 0.0,
+    "efektywna": 96,
+    "ostrosc": 180.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Santos Piwoda",
+   "liga": "Klasa A — podkarpacka (Jarosław I)",
+   "klucz": "1096",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.276,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 620.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Łęk Ostrów",
+   "liga": "Klasa A — podkarpacka (Jarosław I)",
+   "klucz": "1055",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.181,
+    "biala_obwodka": 0.072,
+    "efektywna": 112,
+    "ostrosc": 264.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "KS Węgierka",
+   "liga": "Klasa B — podkarpacka (Jarosław I)",
+   "klucz": "1056",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.277,
+    "biala_obwodka": 0.124,
+    "efektywna": 128,
+    "ostrosc": 461.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Duńkowice",
+   "liga": "Klasa B — podkarpacka (Jarosław I)",
+   "klucz": "1052",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.224,
+    "biala_obwodka": 0.084,
+    "efektywna": 128,
+    "ostrosc": 381.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Munina",
+   "liga": "Klasa B — podkarpacka (Jarosław I)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Łazowianka Łazy (Podkarpackie)",
+   "liga": "Klasa B — podkarpacka (Jarosław I)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Olimpia Boratyn",
+   "liga": "Klasa B — podkarpacka (Jarosław I)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Grom Wyszatyce",
+   "liga": "Klasa A — podkarpacka (Jarosław II (Przemyśl))",
+   "klucz": "1174",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.366,
+    "biala_obwodka": 0.104,
+    "efektywna": 128,
+    "ostrosc": 386.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Olszynka",
+   "liga": "Klasa B — podkarpacka (Jarosław II (Przemyśl))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Niziny",
+   "liga": "Klasa B — podkarpacka (Jarosław II (Przemyśl))",
+   "klucz": "6142",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.278,
+    "biala_obwodka": 0.005,
+    "efektywna": 128,
+    "ostrosc": 418.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Wiar Sierakośce",
+   "liga": "Klasa B — podkarpacka (Jarosław II (Przemyśl))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Czuwaj II Przemyśl",
+   "liga": "Klasa B — podkarpacka (Jarosław II (Przemyśl))",
+   "klucz": "978",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.539,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 1216.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Cresovia Kalników",
+   "liga": "Klasa B — podkarpacka (Jarosław II (Przemyśl))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "KS Pełnatycze",
+   "liga": "Klasa B — podkarpacka (Jarosław III (Przeworsk))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "PKS UNUM Babice",
+   "liga": "Klasa B — podkarpacka (Jarosław III (Przeworsk))",
+   "klucz": "1191",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.172,
+    "biala_obwodka": 0.152,
+    "efektywna": 128,
+    "ostrosc": 407.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Błękitni Maćkówka",
+   "liga": "Klasa B — podkarpacka (Jarosław III (Przeworsk))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Roztocze Ruda Różaniecka",
+   "liga": "Klasa B — podkarpacka (Jarosław IV (Lubaczów))",
+   "klucz": "1104",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.278,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 979.3
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Długie",
+   "liga": "Klasa A — podkarpacka (Krosno I)",
+   "klucz": "1072",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.249,
+    "biala_obwodka": 0.031,
+    "efektywna": 112,
+    "ostrosc": 239.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Osława Zagórz",
+   "liga": "Klasa B — podkarpacka (Krosno I)",
+   "klucz": "6007",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.157,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 365.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Leśnik Baligród",
+   "liga": "Klasa B — podkarpacka (Krosno I)",
+   "klucz": "995",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.302,
+    "biala_obwodka": 0.12,
+    "efektywna": 112,
+    "ostrosc": 417.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "ULKS Czerteż",
+   "liga": "Klasa B — podkarpacka (Krosno I)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "San Mrzygłód",
+   "liga": "Klasa B — podkarpacka (Krosno I)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Skołyszyn",
+   "liga": "Klasa A — podkarpacka (Krosno III)",
+   "klucz": "989",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.258,
+    "biala_obwodka": 0.05,
+    "efektywna": 128,
+    "ostrosc": 300.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "GKS Zarzecze-Dębowiec",
+   "liga": "Klasa A — podkarpacka (Krosno III)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Czardasz Osiek Jasielski",
+   "liga": "Klasa A — podkarpacka (Krosno III)",
+   "klucz": "7391",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.108,
+    "biala_obwodka": 0.034,
+    "efektywna": 128,
+    "ostrosc": 711.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Guzikówka Krosno",
+   "liga": "Klasa A — podkarpacka (Krosno III)",
+   "klucz": "1301",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.331,
+    "biala_obwodka": 0.006,
+    "efektywna": 128,
+    "ostrosc": 301.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Piastovia Miejsce Piastowe",
+   "liga": "Klasa B — podkarpacka (Krosno IV)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Pasja Krosno",
+   "liga": "Klasa B — podkarpacka (Krosno IV)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Łęki Strzyżowskie",
+   "liga": "Klasa B — podkarpacka (Krosno IV)",
+   "klucz": "1352",
+   "status": "oryginalny",
+   "uwagi": [
+    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.271,
+    "biala_obwodka": 1.0,
+    "efektywna": 256,
+    "ostrosc": 2824.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Standart Święcany",
+   "liga": "Klasa B — podkarpacka (Krosno V)",
+   "klucz": "1357",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.329,
+    "biala_obwodka": 0.024,
+    "efektywna": 128,
+    "ostrosc": 305.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "GKS II Zarzecze-Dębowiec",
+   "liga": "Klasa B — podkarpacka (Krosno V)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Jasiołka Hankówka-Brzyszczki",
+   "liga": "Klasa B — podkarpacka (Krosno V)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Dragon Glinik Nowy",
+   "liga": "Klasa B — podkarpacka (Krosno V)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Jasionka",
+   "liga": "Klasa okręgowa — podkarpacka (Rzeszów)",
+   "klucz": "6161",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.152,
+    "biala_obwodka": 0.021,
+    "efektywna": 112,
+    "ostrosc": 242.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Błażowianka Błażowa",
+   "liga": "Klasa okręgowa — podkarpacka (Rzeszów)",
+   "klucz": "1011",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.238,
+    "biala_obwodka": 0.012,
+    "efektywna": 128,
+    "ostrosc": 607.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Junak Słocina Rzeszów",
+   "liga": "Klasa A — podkarpacka (Rzeszów I)",
+   "klucz": "6160",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.284,
+    "biala_obwodka": 0.054,
+    "efektywna": 128,
+    "ostrosc": 382.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Hermanowa",
+   "liga": "Klasa B — podkarpacka (Rzeszów I)",
+   "klucz": "1200",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.261,
+    "biala_obwodka": 0.053,
+    "efektywna": 112,
+    "ostrosc": 233.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Strug II Tyczyn",
+   "liga": "Klasa B — podkarpacka (Rzeszów I)",
+   "klucz": "1002",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.191,
+    "biala_obwodka": 0.029,
+    "efektywna": 128,
+    "ostrosc": 385.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "KS Świlcza",
+   "liga": "Klasa B — podkarpacka (Rzeszów I)",
+   "klucz": "6130",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.309,
+    "biala_obwodka": 0.074,
+    "efektywna": 128,
+    "ostrosc": 474.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "AP Wisłok Strzyżów",
+   "liga": "Klasa B — podkarpacka (Rzeszów II (Strzyżów))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "KS Pawłokoma",
+   "liga": "Klasa A — podkarpacka (Rzeszów II (Łańcut))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Błażowianka II Błażowa",
+   "liga": "Klasa B — podkarpacka (Rzeszów III (Łańcut))",
+   "klucz": "1011",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.238,
+    "biala_obwodka": 0.012,
+    "efektywna": 128,
+    "ostrosc": 607.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "GKS Trzebownisko/KS Stobierna II",
+   "liga": "Klasa B — podkarpacka (Rzeszów IV (Łańcut))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Dąb Kosina",
+   "liga": "Klasa B — podkarpacka (Rzeszów IV (Łańcut))",
+   "klucz": "6104",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.154,
+    "biala_obwodka": 0.026,
+    "efektywna": 128,
+    "ostrosc": 216.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Palkovia Palikówka",
+   "liga": "Klasa B — podkarpacka (Rzeszów IV (Łańcut))",
+   "klucz": "1156",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.423,
+    "biala_obwodka": 0.107,
+    "efektywna": 128,
+    "ostrosc": 261.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Olimpia Pysznica",
+   "liga": "Klasa okręgowa — podkarpacka (Stalowa Wola)",
+   "klucz": "1023",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.159,
+    "biala_obwodka": 0.011,
+    "efektywna": 128,
+    "ostrosc": 351.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Podlesianka Kamień",
+   "liga": "Klasa okręgowa — podkarpacka (Stalowa Wola)",
+   "klucz": "1127",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.263,
+    "biala_obwodka": 0.062,
+    "efektywna": 112,
+    "ostrosc": 275.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Siarka II Tarnobrzeg",
+   "liga": "Klasa okręgowa — podkarpacka (Stalowa Wola)",
+   "klucz": "420",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 122,
+    "przezroczyste": 0.36,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 228.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Łęg Stany",
+   "liga": "Klasa okręgowa — podkarpacka (Stalowa Wola)",
+   "klucz": "1117",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.266,
+    "biala_obwodka": 0.026,
+    "efektywna": 112,
+    "ostrosc": 202.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Błękitni Siedlanka",
+   "liga": "Klasa A — podkarpacka (Rzeszów III (Mielec))",
+   "klucz": "6072",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.476,
+    "biala_obwodka": 0.017,
+    "efektywna": 128,
+    "ostrosc": 409.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Potok Dobrynin",
+   "liga": "Klasa A — podkarpacka (Rzeszów III (Mielec))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Pitmark Jaślany",
+   "liga": "Klasa B — podkarpacka (Rzeszów V (Mielec))",
+   "klucz": "1148",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.344,
+    "biala_obwodka": 0.132,
+    "efektywna": 128,
+    "ostrosc": 411.3
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Janovia Janowiec",
+   "liga": "Klasa B — podkarpacka (Rzeszów VI (Mielec))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "KS Zgórsko",
+   "liga": "Klasa B — podkarpacka (Rzeszów VI (Mielec))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "KS SMP Tuszyma",
+   "liga": "Klasa B — podkarpacka (Rzeszów VI (Mielec))",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Kolbuszowianka II Kolbuszowa",
+   "liga": "Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))",
+   "klucz": "944",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.309,
+    "biala_obwodka": 0.073,
+    "efektywna": 128,
+    "ostrosc": 449.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Błękitni Komorów",
+   "liga": "Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))",
+   "klucz": "6062",
+   "status": "oryginalny",
+   "uwagi": [
+    "zdublowany z: Błękitni Komorów (k. Świdnicy)"
+   ],
+   "duplikatZ": [
+    "Błękitni Komorów (k. Świdnicy)"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.415,
+    "biala_obwodka": 0.373,
+    "efektywna": 224,
+    "ostrosc": 3093.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Zryw Dzikowiec",
+   "liga": "Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))",
+   "klucz": "7394",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.152,
+    "biala_obwodka": 0.078,
+    "efektywna": 128,
+    "ostrosc": 345.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Wilga Widełka",
+   "liga": "Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))",
+   "klucz": "1147",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.268,
+    "biala_obwodka": 0.047,
+    "efektywna": 128,
+    "ostrosc": 287.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "KP Zarzecze",
+   "liga": "Klasa A — podkarpacka (Stalowa Wola I)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Junior Zakrzów",
+   "liga": "Klasa A — podkarpacka (Stalowa Wola I)",
+   "klucz": "6061",
+   "status": "oryginalny",
+   "uwagi": [
+    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.335,
+    "biala_obwodka": 1.0,
+    "efektywna": 256,
+    "ostrosc": 9133.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LZS Tarnowska Wola",
+   "liga": "Klasa A — podkarpacka (Stalowa Wola I)",
+   "klucz": "1119",
+   "status": "oryginalny",
+   "uwagi": [
+    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.279,
+    "biala_obwodka": 1.0,
+    "efektywna": 192,
+    "ostrosc": 2993.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LZS Jadachy",
+   "liga": "Klasa A — podkarpacka (Stalowa Wola I)",
+   "klucz": "1113",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.187,
+    "biala_obwodka": 0.046,
+    "efektywna": 112,
+    "ostrosc": 317.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "GAS Baranów Sandomierski",
+   "liga": "Klasa B — podkarpacka (Stalowa Wola I)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Wspólnota Serbinów",
+   "liga": "Klasa B — podkarpacka (Stalowa Wola I)",
+   "klucz": "6063",
+   "status": "oryginalny",
+   "uwagi": [
+    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.302,
+    "biala_obwodka": 1.0,
+    "efektywna": 192,
+    "ostrosc": 1266.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "OKS Mokrzyszów",
+   "liga": "Klasa B — podkarpacka (Stalowa Wola I)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Olimpia II Pysznica",
+   "liga": "Klasa B — podkarpacka (Stalowa Wola II)",
+   "klucz": "1023",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.159,
+    "biala_obwodka": 0.011,
+    "efektywna": 128,
+    "ostrosc": 351.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Korona Bojanów",
+   "liga": "Klasa B — podkarpacka (Stalowa Wola II)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  }
+ ],
  "nazwy": [
+  {
+   "nazwa": "KS Legion II Pilzno",
+   "woj": "podkarpackie",
+   "liga": "Klasa A — podkarpacka (Dębica)",
+   "krotka": "Legion Pilzno",
+   "skrot": "KLP",
+   "status": "wariant",
+   "wariant": "KS Legion Pilzno",
+   "zrodlo": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/4_Liga/podkarpacka/",
+   "przydomek": null
+  },
   {
    "nazwa": "Sokół Krzywa (Podkarpackie)",
    "woj": "podkarpackie",

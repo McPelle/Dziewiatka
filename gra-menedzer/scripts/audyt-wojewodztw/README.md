@@ -31,3 +31,16 @@ z `scripts/wojewodztwa`, importowane bez zmian). Bez Facebooka, bez obchodzenia 
 `scal.py` ma wpisane zasady przeglądu (np. daty z futbolowo.pl tylko ≤ 2008, bo późniejsze bywają datą założenia
 profilu; odrzucone artykuły o innym klubie i niewiarygodne pojemności). Wpisy trafiają na koniec słowników z URL-em
 źródła w komentarzu; istniejące klucze nie są nadpisywane.
+
+## Parytet mechanizmów (sprawdzone braki, kalendarz)
+
+- `sprawdzone.ts` — mechanizmy, których w danym województwie **nie ma** (regulamin je wyklucza: `nie-dotyczy`) albo których
+  nie potwierdzono w publicznych źródłach (`nie-znaleziono`), z powodem i URL-em. Macierz wypisuje je osobno („SPRAWDZONE
+  BRAKI”) zamiast w „RÓŻNICACH”. Nowe województwo bez wpisu pojawia się w różnicach automatycznie.
+- `kalendarz_regio.py` — start rund jesiennej/wiosennej każdej grupy z terminarzy regiowyniki.pl (moduły pobierania
+  z `scripts/wojewodztwa`, bez zmian): `python3 -I scripts/audyt-wojewodztw/kalendarz_regio.py <katalog> Malopolskie Pomorskie`.
+  Wynik → wpisy `KAL` w `engine/kalendarz.ts` (urlop + przygotowania dopasowane do ostatniej kolejki w rytmie gry).
+- Kolumna „kalendarz szczebli” liczy tylko kalendarze regionalne (wpisy przed domyślnymi kalendarzami szczebli).
+- Podokręgi na mapie: `scripts/mapa/buduj_mape.py` — gdy nazwy lig nie niosą podokręgu („gr. 1”, „grupa II”), mapa pokazuje
+  strefy terytorialne grup klasy okręgowej (albo klasy A, gdy okręgówka jest jedna) wg przydziału grup na ścieżkach (`t: "strefa"`);
+  okręgówka z podokręgiem w nazwie („— łódzka (Łódź)”) daje podokręg. Działa samo dla nowych województw.

@@ -64,13 +64,15 @@
  "8634": {
   "status": "nowy",
   "klucz": "8634",
-  "zrodlo": "pl.wikipedia: GKS Bełchatów — plik Stadion GKS Bełchatów (Poland).JPG",
-  "zrodloTyp": "wiki",
+  "zrodlo": "https://static.regiowyniki.pl/flags/8634.jpg",
+  "zrodloTyp": "reczne",
+  "strona": "https://regiowyniki.pl/",
+  "opis": "regiowyniki.pl — herb GKS Bełchatów; plik z infoboksu Wikipedii („Stadion GKS Bełchatów (Poland).JPG”) to zdjęcie, nie herb",
+  "poprzednieZrodlo": "pl.wikipedia: GKS Bełchatów — plik Stadion GKS Bełchatów (Poland).JPG",
   "kolory": [
-   "#909090",
-   "#709050"
-  ],
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8634.jpg"
+   "#109030",
+   "#f0f0f0"
+  ]
  },
  "375": {
   "status": "nowy",
@@ -134,13 +136,15 @@
  "3979": {
   "status": "nowy",
   "klucz": "3979",
-  "zrodlo": "pl.wikipedia: Stal Głowno — plik Kasa biletowa na stadionie Stali Głowno.JPG",
-  "zrodloTyp": "wiki",
+  "zrodlo": "https://static.regiowyniki.pl/flags/3979.jpg",
+  "zrodloTyp": "reczne",
+  "strona": "https://regiowyniki.pl/",
+  "opis": "regiowyniki.pl — herb Stal Głowno; plik z infoboksu Wikipedii („Kasa biletowa na stadionie Stali Głowno.JPG”) to zdjęcie, nie herb",
+  "poprzednieZrodlo": "pl.wikipedia: Stal Głowno — plik Kasa biletowa na stadionie Stali Głowno.JPG",
   "kolory": [
-   "#707050",
-   "#303030"
-  ],
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3979.jpg"
+   "#f0d010",
+   "#f0f0f0"
+  ]
  },
  "7799": {
   "status": "nowy",
@@ -164,9 +168,13 @@
   "status": "nowy",
   "klucz": "3951",
   "zrodlo": "https://static.futbolowo.pl/assets/300/7/9/ce253afb39932efad9a8a13ea01703277be27a.png",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/9/ce253afb39932efad9a8a13ea01703277be27a.png",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#f01010"
   ]
  },
  "3982": {
@@ -348,18 +356,26 @@
   "status": "nowy",
   "klucz": "4094",
   "zrodlo": "https://static.futbolowo.pl/assets/300/5/7/4f4378f96f409c7a80d4123bf5436763eb184a.png",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/7/4f4378f96f409c7a80d4123bf5436763eb184a.png",
   "kolory": [
-   "#1070b0",
-   "#f0f010"
+   "#f0f010",
+   "#105090"
   ]
  },
  "3988": {
   "status": "nowy",
   "klucz": "3988",
   "zrodlo": "https://static.futbolowo.pl/assets/300/b/0/29f06b00633809de1c9cea48210e5016e11a1b.jpg",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/0/29f06b00633809de1c9cea48210e5016e11a1b.jpg",
   "kolory": [
    "#103050",
-   "#d0d0d0"
+   "#f0d010"
   ]
  },
  "4088": {
@@ -630,13 +646,15 @@
  "3966": {
   "status": "nowy",
   "klucz": "3966",
-  "zrodlo": "pl.wikipedia: Start Brzeziny — plik POL Brzeziny COA.svg",
-  "zrodloTyp": "wiki",
+  "zrodlo": "https://static.regiowyniki.pl/flags/3966.jpg",
+  "zrodloTyp": "reczne",
+  "strona": "https://regiowyniki.pl/",
+  "opis": "regiowyniki.pl — herb klubu Start Brzeziny; plik z infoboksu Wikipedii to herb miasta Brzeziny (POL Brzeziny COA.svg), nie klubu",
+  "poprzednieZrodlo": "pl.wikipedia: Start Brzeziny — plik POL Brzeziny COA.svg",
   "kolory": [
-   "#f0f0f0",
-   "#101010"
-  ],
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3966.jpg"
+   "#303030",
+   "#f03030"
+  ]
  },
  "3964": {
   "status": "nowy",
@@ -701,9 +719,13 @@
   "status": "nowy",
   "klucz": "8944",
   "zrodlo": "https://static.futbolowo.pl/assets/300/4/a/c9c5153a28ec394271d3a05ee6bdfccf1e3de9.png",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/a/c9c5153a28ec394271d3a05ee6bdfccf1e3de9.png",
   "kolory": [
-   "#101010",
-   "#103070"
+   "#103070",
+   "#105030"
   ]
  },
  "4017": {
@@ -1621,9 +1643,13 @@
   "status": "nowy",
   "klucz": "9657",
   "zrodlo": "https://static.futbolowo.pl/assets/300/4/a/c9c5153a28ec394271d3a05ee6bdfccf1e3de9.png",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/a/c9c5153a28ec394271d3a05ee6bdfccf1e3de9.png",
   "kolory": [
-   "#101010",
-   "#103070"
+   "#103070",
+   "#105030"
   ]
  },
  "8121": {
@@ -1701,10 +1727,14 @@
  "4031": {
   "status": "nowy",
   "klucz": "4031",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/6/8f26ef731cbc2c63f91a1cc65024c9bb5ef21e.png",
+  "zrodlo": "https://static.regiowyniki.pl/flags/4031.jpg",
+  "zrodloTyp": "reczne",
+  "strona": "https://regiowyniki.pl/",
+  "opis": "regiowyniki.pl — pełny herb klubu na białym tle (wycięty) zamiast kafelka z tłem/herbem gminy, wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/6/8f26ef731cbc2c63f91a1cc65024c9bb5ef21e.png",
   "kolory": [
    "#101010",
-   "#70f030"
+   "#f0f0f0"
   ]
  },
  "6585": {
@@ -1860,8 +1890,16 @@
   ]
  },
  "10061": {
-  "status": "zaslepka",
-  "uwaga": "kontrola: obraz zastępczy (wspólny dla wielu klubów) albo tło bez przezroczystości"
+  "status": "nowy",
+  "klucz": "10061",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/f/7c08b36f23961d2ee8327e3e4cb85a91306cfd.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://mkskrosniewianka.futbolowo.pl/",
+  "opis": "futbolowo.pl: MKS Expom Krośniewianka (klub 19356, Krośniewice) — herb z napisem „Miejski Klub Sportowy Expom Krośniewianka”",
+  "kolory": [
+   "#f0f0f0",
+   "#109030"
+  ]
  },
  "4115": {
   "status": "nowy",
@@ -2061,17 +2099,25 @@
   "status": "nowy",
   "klucz": "9573",
   "zrodlo": "https://static.futbolowo.pl/assets/300/7/9/ce253afb39932efad9a8a13ea01703277be27a.png",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/9/ce253afb39932efad9a8a13ea01703277be27a.png",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#f01010"
   ]
  },
  "9572": {
   "status": "nowy",
   "klucz": "9572",
   "zrodlo": "https://static.futbolowo.pl/assets/300/5/7/4f4378f96f409c7a80d4123bf5436763eb184a.png",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/7/4f4378f96f409c7a80d4123bf5436763eb184a.png",
   "kolory": [
-   "#1070b0",
+   "#f0f0f0",
    "#f0f010"
   ]
  },
@@ -2353,8 +2399,16 @@
   ]
  },
  "6583": {
-  "status": "zaslepka",
-  "uwaga": "kontrola: obraz zastępczy (wspólny dla wielu klubów) albo tło bez przezroczystości"
+  "status": "nowy",
+  "klucz": "6583",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/4/5414a4160e3eb20c9818e801b718fde82654e3.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://zrywbrzeznio.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Zryw Brzeźnio”",
+  "kolory": [
+   "#1070b0",
+   "#f0f0f0"
+  ]
  },
  "4169": {
   "status": "nowy",
@@ -2624,9 +2678,13 @@
   "status": "nowy",
   "klucz": "4142",
   "zrodlo": "https://static.futbolowo.pl/assets/300/8/4/0aa8213e7f14a5f6a9c18e6a41cc9e4bc1f44a.jpg",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/4/0aa8213e7f14a5f6a9c18e6a41cc9e4bc1f44a.jpg",
   "kolory": [
-   "#905010",
-   "#d09030"
+   "#f0f0f0",
+   "#101010"
   ]
  },
  "3977": {

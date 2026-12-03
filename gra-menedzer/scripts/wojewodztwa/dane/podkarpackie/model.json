@@ -4564,7 +4564,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1945,
    "przydomek": null,
    "wiki": null,
    "herb": "1195",
@@ -4834,7 +4834,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1995,
    "przydomek": null,
    "wiki": null,
    "herb": "1324",
@@ -5274,7 +5274,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1948,
    "przydomek": null,
    "wiki": null,
    "herb": "1006",
@@ -6668,7 +6668,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 2008,
    "przydomek": null,
    "wiki": null,
    "herb": "1251",
@@ -6789,7 +6789,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1947,
    "przydomek": null,
    "wiki": null,
    "herb": "1181",
@@ -7148,7 +7148,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1948,
    "przydomek": null,
    "wiki": null,
    "herb": "1188",
@@ -7441,7 +7441,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/678/informacje/Alabaster_Arena/",
    "wymiary": "105 x 6",
-   "rok": null,
+   "rok": 1976,
    "przydomek": null,
    "wiki": null,
    "herb": "1337",
@@ -7538,7 +7538,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/450/informacje/Ursus_Arena/",
    "wymiary": "105 x 68",
-   "rok": null,
+   "rok": 1959,
    "przydomek": null,
    "wiki": null,
    "herb": "1109",
@@ -7611,7 +7611,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/1802/informacje/Stadion_Miejski/",
    "wymiary": "105 x 7",
-   "rok": null,
+   "rok": 1953,
    "przydomek": null,
    "wiki": null,
    "herb": "1099",
@@ -7758,7 +7758,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1947,
    "przydomek": null,
    "wiki": null,
    "herb": "1306",
@@ -7930,7 +7930,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-pi%2526%2523322karski-w-pisarowcach/stadion-19575.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1950,
    "przydomek": null,
    "wiki": null,
    "herb": "985",
@@ -8024,7 +8024,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1951,
    "przydomek": null,
    "wiki": null,
    "herb": "1080",
@@ -8232,7 +8232,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-w-g%25C3%25B3rkach/stadion-87044.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1947,
    "przydomek": null,
    "wiki": null,
    "herb": "1305",
@@ -8257,7 +8257,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1996,
    "przydomek": null,
    "wiki": null,
    "herb": "6006",
@@ -8306,7 +8306,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-lks-burza-rogi/stadion-79477.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1951,
    "przydomek": null,
    "wiki": null,
    "herb": "999",
@@ -8429,7 +8429,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1971,
    "przydomek": null,
    "wiki": null,
    "herb": "1292",
@@ -8623,7 +8623,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1973,
    "przydomek": null,
    "wiki": null,
    "herb": "1284",
@@ -8650,7 +8650,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1092"
   },
   "5986": {
    "id": "5986",
@@ -8667,7 +8667,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1950,
    "przydomek": null,
    "wiki": null,
    "herb": "5986",
@@ -9045,7 +9045,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/734/informacje/Stadion_LKS_Trzebownisko/",
    "wymiary": null,
-   "rok": null,
+   "rok": 1946,
    "przydomek": null,
    "wiki": null,
    "herb": "1015",
@@ -9262,7 +9262,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/688/informacje/Stadion_w_Dynovie/",
    "wymiary": "100 x 7",
-   "rok": null,
+   "rok": 1947,
    "przydomek": null,
    "wiki": null,
    "herb": "1005",
@@ -9287,7 +9287,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/769/informacje/Stadion_sportowy/",
    "wymiary": null,
-   "rok": null,
+   "rok": 1999,
    "przydomek": null,
    "wiki": null,
    "herb": "1153",
@@ -9557,7 +9557,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "9050"
   },
   "1154": {
    "id": "1154",
@@ -9842,7 +9842,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "6086"
   },
   "6092": {
    "id": "6092",
@@ -9980,7 +9980,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1993,
    "przydomek": null,
    "wiki": null,
    "herb": "1110",
@@ -10032,7 +10032,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1032"
   },
   "6048": {
    "id": "6048",
@@ -10147,7 +10147,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1994,
    "przydomek": null,
    "wiki": null,
    "herb": "6061",
@@ -10888,7 +10888,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "9046"
   },
   "1223": {
    "id": "1223",
@@ -11335,7 +11335,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 2004,
    "przydomek": null,
    "wiki": null,
    "herb": "1248",
@@ -11424,7 +11424,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1951,
    "przydomek": null,
    "wiki": null,
    "herb": "6007",
@@ -11472,7 +11472,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1982,
    "przydomek": null,
    "wiki": null,
    "herb": "6009",
@@ -11573,7 +11573,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1276"
   },
   "1277": {
    "id": "1277",
@@ -11642,7 +11642,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "8501"
   },
   "1274": {
    "id": "1274",
@@ -11756,7 +11756,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1969,
    "przydomek": null,
    "wiki": null,
    "herb": "6002",
@@ -11805,7 +11805,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1999,
    "przydomek": null,
    "wiki": null,
    "herb": "6004",
@@ -11830,7 +11830,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 2000,
    "przydomek": null,
    "wiki": null,
    "herb": "1267",
@@ -12003,7 +12003,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/estadio-ka%25C5%25BAmierz-bernab%25C3%25A9u/stadion-86381.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1975,
    "przydomek": null,
    "wiki": null,
    "herb": "6003",
@@ -12028,7 +12028,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 2008,
    "przydomek": null,
    "wiki": null,
    "herb": "6010",
@@ -12101,7 +12101,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1960,
    "przydomek": null,
    "wiki": null,
    "herb": "1303",
@@ -12175,7 +12175,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1980,
    "przydomek": null,
    "wiki": null,
    "herb": "1075",
@@ -12495,7 +12495,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "7630"
   },
   "1304": {
    "id": "1304",
@@ -12537,7 +12537,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1972,
    "przydomek": null,
    "wiki": null,
    "herb": "5996",
@@ -12752,7 +12752,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1968,
    "przydomek": null,
    "wiki": null,
    "herb": "1285",
@@ -12853,7 +12853,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "8502"
   },
   "1350": {
    "id": "1350",
@@ -12922,7 +12922,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1288"
   },
   "1278": {
    "id": "1278",
@@ -12942,7 +12942,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1278"
   },
   "10021": {
    "id": "10021",
@@ -13245,7 +13245,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1332"
   },
   "1323": {
    "id": "1323",
@@ -13575,7 +13575,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1338"
   },
   "6730": {
    "id": "6730",
@@ -13808,7 +13808,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/1801/informacje/Boisko_Sportowe_w_Zalesiu/",
    "wymiary": "95 x 55",
-   "rok": null,
+   "rok": 1993,
    "przydomek": null,
    "wiki": null,
    "herb": "1312",
@@ -13929,7 +13929,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 2002,
    "przydomek": null,
    "wiki": null,
    "herb": "6137",
@@ -14076,7 +14076,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski/stadion-4693.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1972,
    "przydomek": null,
    "wiki": null,
    "herb": "6136",
@@ -14194,7 +14194,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1999,
    "przydomek": null,
    "wiki": null,
    "herb": "1202",
@@ -14795,7 +14795,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-szarotka-rogozno/stadion-84960.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1948,
    "przydomek": null,
    "wiki": null,
    "herb": "1160",
@@ -15187,7 +15187,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "7866"
   },
   "9461": {
    "id": "9461",
@@ -15329,7 +15329,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "7638"
   },
   "8682": {
    "id": "8682",
@@ -15349,7 +15349,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "8682"
   },
   "6733": {
    "id": "6733",
@@ -15703,7 +15703,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1983,
    "przydomek": null,
    "wiki": null,
    "herb": "6154",
@@ -16062,7 +16062,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1945,
    "przydomek": null,
    "wiki": null,
    "herb": "6045",
@@ -16693,7 +16693,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
+   "herb": "zpn-oks-mokrzyszow",
    "zrodlo": "terminarz Podkarpackiego ZPN (Stalowa Wola, klasa B gr. 1) — brak w regiowyniki.pl"
   }
  },

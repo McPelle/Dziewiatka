@@ -686,12 +686,14 @@
   "status": "nowy",
   "klucz": "3713",
   "zrodlo": "https://wielkopolskizpn.pl/files/document/314/sokol-koscierzyn-wielki-jpeg-1270.jpeg",
-  "zrodloTyp": "bazaZpn",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://wielkopolskizpn.pl/files/document/314/sokol-koscierzyn-wielki-jpeg-1270.jpeg",
   "kolory": [
-   "#101010",
-   "#10b090"
-  ],
-  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/4/7bfd731b21d3617c02f4c00524dbaf269e4edc.jpg"
+   "#10b090",
+   "#f0f0f0"
+  ]
  },
  "6984": {
   "status": "nowy",
@@ -1134,14 +1136,8 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/8/f0594398815702d2c31a41ac91ed48762df12e.png"
  },
  "9677": {
-  "status": "nowy",
-  "klucz": "9677",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3676": {
   "status": "nowy",
@@ -1421,14 +1417,8 @@
   "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3940.jpg"
  },
  "6980": {
-  "status": "nowy",
-  "klucz": "6980",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3802": {
   "status": "nowy",
@@ -1453,32 +1443,32 @@
  "3806": {
   "status": "nowy",
   "klucz": "3806",
-  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-centra-1946-ostrow-wielkopolski-jpg-1002.jpg",
-  "zrodloTyp": "bazaZpn",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/oks-1926-png-1241.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+  "opis": "Baza Herbów Wielkopolskiego ZPN: „OKS 1926 (PNG)” — OKS 1926 Ostrów Wielkopolski (etap herbyzpn błędnie przypisał herb KP Centra 1946)",
+  "poprzednieZrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-centra-1946-ostrow-wielkopolski-jpg-1002.jpg",
   "kolory": [
    "#f0f0f0",
-   "#305090"
-  ],
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3806.jpg"
+   "#1090d0"
+  ]
  },
  "1477": {
   "status": "nowy",
   "klucz": "1477",
   "zrodlo": "https://static.regiowyniki.pl/flags/1477.jpg",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1477.jpg",
   "kolory": [
    "#f0f0f0",
    "#101010"
   ]
  },
  "3908": {
-  "status": "nowy",
-  "klucz": "3908",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "6981": {
   "status": "nowy",
@@ -1501,14 +1491,8 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/7/403b9cef35ec2165f03df53167bc657b1d6dfa.jpg"
  },
  "3798": {
-  "status": "nowy",
-  "klucz": "3798",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3797": {
   "status": "nowy",
@@ -1867,14 +1851,8 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/4/57579fd6dbd87d1886e84c2d599b8650a48634.jpg"
  },
  "9511": {
-  "status": "nowy",
-  "klucz": "9511",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "8078": {
   "status": "nowy",
@@ -1939,14 +1917,8 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/8/3100b61dd2256880da7837f38d81f922f4e40a.jpg"
  },
  "9166": {
-  "status": "nowy",
-  "klucz": "9166",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3729": {
   "status": "nowy",
@@ -2036,14 +2008,8 @@
   ]
  },
  "8769": {
-  "status": "nowy",
-  "klucz": "8769",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3862": {
   "status": "nowy",
@@ -2066,24 +2032,12 @@
   ]
  },
  "8080": {
-  "status": "nowy",
-  "klucz": "8080",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "9676": {
-  "status": "nowy",
-  "klucz": "9676",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "6834": {
   "status": "nowy",
@@ -2110,12 +2064,14 @@
   "status": "nowy",
   "klucz": "3684",
   "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kks-czarni-kazmierz-jpg-1015.jpg",
-  "zrodloTyp": "bazaZpn",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://wielkopolskizpn.pl/files/document/314/kks-czarni-kazmierz-jpg-1015.jpg",
   "kolory": [
    "#101010",
-   "#d0f0f0"
-  ],
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3684.jpg"
+   "#f01010"
+  ]
  },
  "387": {
   "status": "nowy",
@@ -2285,14 +2241,8 @@
   ]
  },
  "3833": {
-  "status": "nowy",
-  "klucz": "3833",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3745": {
   "status": "nowy",
@@ -2373,9 +2323,13 @@
   "status": "nowy",
   "klucz": "3823",
   "zrodlo": "https://static.futbolowo.pl/assets/300/6/5/78af959a96f45f5ba49a9f67e85f7273c1a172.jpg",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/5/78af959a96f45f5ba49a9f67e85f7273c1a172.jpg",
   "kolory": [
-   "#f0f0d0",
-   "#d0d0b0"
+   "#b01030",
+   "#50b030"
   ]
  },
  "3888": {
@@ -2461,12 +2415,14 @@
   "status": "nowy",
   "klucz": "3652",
   "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-zjednoczeni-pudliszki-png-kolor-1147.png",
-  "zrodloTyp": "bazaZpn",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-zjednoczeni-pudliszki-png-kolor-1147.png",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ],
-  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/e/8f3e6a78ba769d921c5b951932da61e8ba658d.png"
+  ]
  },
  "3755": {
   "status": "nowy",
@@ -2683,12 +2639,14 @@
   "status": "nowy",
   "klucz": "3790",
   "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-warta-pyzdry-png-1228.png",
-  "zrodloTyp": "bazaZpn",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-warta-pyzdry-png-1228.png",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
-  ],
-  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/6/8d26003d66619904788a3d074b639edd7b3b2b.jpg"
+   "#f01010"
+  ]
  },
  "3818": {
   "status": "nowy",
@@ -2750,12 +2708,14 @@
   "status": "nowy",
   "klucz": "6809",
   "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gladiatorzy-pieruszyce-jpg-2021.jpeg",
-  "zrodloTyp": "bazaZpn",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://wielkopolskizpn.pl/files/document/314/gladiatorzy-pieruszyce-jpg-2021.jpeg",
   "kolory": [
-   "#303030",
-   "#101010"
-  ],
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6809.jpg"
+   "#101010",
+   "#103050"
+  ]
  },
  "3807": {
   "status": "nowy",
@@ -2830,24 +2790,12 @@
   "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3918.jpg"
  },
  "6475": {
-  "status": "nowy",
-  "klucz": "6475",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3795": {
-  "status": "nowy",
-  "klucz": "3795",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "7711": {
   "status": "nowy",
@@ -2880,14 +2828,8 @@
   ]
  },
  "3816": {
-  "status": "nowy",
-  "klucz": "3816",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "1473": {
   "status": "nowy",
@@ -3045,14 +2987,8 @@
   ]
  },
  "3724": {
-  "status": "nowy",
-  "klucz": "3724",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3884": {
   "status": "nowy",
@@ -3073,14 +3009,8 @@
   ]
  },
  "9164": {
-  "status": "nowy",
-  "klucz": "9164",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "9506": {
   "status": "nowy",
@@ -3093,14 +3023,8 @@
   ]
  },
  "9504": {
-  "status": "nowy",
-  "klucz": "9504",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3875": {
   "status": "nowy",
@@ -3240,24 +3164,12 @@
   ]
  },
  "7971": {
-  "status": "nowy",
-  "klucz": "7971",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "9245": {
-  "status": "nowy",
-  "klucz": "9245",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3604": {
   "status": "nowy",
@@ -3413,14 +3325,8 @@
   "status": "zaslepka"
  },
  "3683": {
-  "status": "nowy",
-  "klucz": "3683",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3689": {
   "status": "nowy",
@@ -3481,14 +3387,8 @@
   "status": "brak"
  },
  "3829": {
-  "status": "nowy",
-  "klucz": "3829",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3678": {
   "status": "nowy",
@@ -3515,24 +3415,12 @@
   "status": "brak"
  },
  "9514": {
-  "status": "nowy",
-  "klucz": "9514",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "9168": {
-  "status": "nowy",
-  "klucz": "9168",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3690": {
   "status": "nowy",
@@ -3580,14 +3468,8 @@
   "status": "brak"
  },
  "9010": {
-  "status": "nowy",
-  "klucz": "9010",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "7488": {
   "status": "nowy",
@@ -3646,14 +3528,8 @@
   ]
  },
  "9522": {
-  "status": "nowy",
-  "klucz": "9522",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "7972": {
   "status": "nowy",
@@ -3766,14 +3642,8 @@
   ]
  },
  "9971": {
-  "status": "nowy",
-  "klucz": "9971",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "9970": {
   "status": "nowy",
@@ -3852,14 +3722,8 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/5/fde68a0a9bd96873b6ed864cef01775638595d.png"
  },
  "9972": {
-  "status": "nowy",
-  "klucz": "9972",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3670": {
   "status": "nowy",
@@ -3918,14 +3782,8 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/e/4d4a6ef1a0e058818296faf93e987872b0f5fe.png"
  },
  "3887": {
-  "status": "nowy",
-  "klucz": "3887",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3748": {
   "status": "nowy",
@@ -3957,10 +3815,14 @@
  "7474": {
   "status": "nowy",
   "klucz": "7474",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/d/2b807ee57a3cf345ec4d9525ced31dc9968165.jpg",
+  "zrodlo": "https://static.regiowyniki.pl/flags/7474.jpg",
+  "zrodloTyp": "reczne",
+  "strona": "https://regiowyniki.pl/",
+  "opis": "regiowyniki.pl — pełny herb klubu na białym tle (wycięty) zamiast kafelka z tłem/herbem gminy, wybrany po obejrzeniu",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/d/2b807ee57a3cf345ec4d9525ced31dc9968165.jpg",
   "kolory": [
-   "#f0f010",
-   "#101090"
+   "#101010",
+   "#f0f010"
   ]
  },
  "9014": {
@@ -3976,12 +3838,14 @@
   "status": "nowy",
   "klucz": "3890",
   "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-czantoria-goscieszyn-jpg-1160.jpg",
-  "zrodloTyp": "bazaZpn",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-czantoria-goscieszyn-jpg-1160.jpg",
   "kolory": [
-   "#d0d0d0",
-   "#b0b0b0"
-  ],
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3890.jpg"
+   "#101030",
+   "#f0f0f0"
+  ]
  },
  "7205": {
   "status": "nowy",
@@ -4080,14 +3944,8 @@
   ]
  },
  "3651": {
-  "status": "nowy",
-  "klucz": "3651",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "9973": {
   "status": "nowy",
@@ -4099,14 +3957,8 @@
   ]
  },
  "9335": {
-  "status": "nowy",
-  "klucz": "9335",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3641": {
   "status": "nowy",
@@ -4157,14 +4009,8 @@
   ]
  },
  "9975": {
-  "status": "nowy",
-  "klucz": "9975",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3809": {
   "status": "nowy",
@@ -4334,14 +4180,8 @@
   "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3665.jpg"
  },
  "9980": {
-  "status": "nowy",
-  "klucz": "9980",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3669": {
   "status": "nowy",
@@ -4414,14 +4254,8 @@
   ]
  },
  "9559": {
-  "status": "nowy",
-  "klucz": "9559",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "8771": {
   "status": "nowy",
@@ -4433,14 +4267,8 @@
   ]
  },
  "9981": {
-  "status": "nowy",
-  "klucz": "9981",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "6812": {
   "status": "nowy",
@@ -4469,9 +4297,13 @@
   "status": "nowy",
   "klucz": "3939",
   "zrodlo": "https://static.futbolowo.pl/assets/300/4/5/0a8cbc48efbc12add04c775506b0a3351249b5.jpg",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/5/0a8cbc48efbc12add04c775506b0a3351249b5.jpg",
   "kolory": [
    "#101010",
-   "#10d010"
+   "#f0f0f0"
   ]
  },
  "3930": {
@@ -4537,14 +4369,8 @@
   ]
  },
  "6810": {
-  "status": "nowy",
-  "klucz": "6810",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "1474": {
   "status": "nowy",
@@ -4572,24 +4398,12 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/4/7c4f05373e8189eda07c89c2981561fdca0338.jpg"
  },
  "3942": {
-  "status": "nowy",
-  "klucz": "3942",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3921": {
-  "status": "nowy",
-  "klucz": "3921",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "3805": {
   "status": "nowy",
@@ -4606,9 +4420,10 @@
   "status": "nowy",
   "klucz": "3905",
   "zrodlo": "https://static.futbolowo.pl/assets/300/c/8/3484c02ee3e5c9aa170ef346ef09172f8ddb4c.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://zryw-kierzno.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Zryw Kierzno”",
+  "zrodloTyp": "reczne",
+  "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/8/3484c02ee3e5c9aa170ef346ef09172f8ddb4c.jpg",
   "kolory": [
    "#1010f0",
    "#f0f0f0"
@@ -4645,7 +4460,16 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/3/212d27be6e0abfbddd0bf53eb236418f8a37ed.png"
  },
  "9982": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9982",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/oks-1926-png-1241.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+  "opis": "Baza Herbów Wielkopolskiego ZPN: „OKS 1926 (PNG)” — herb klubu dla jego drugiej drużyny",
+  "kolory": [
+   "#f0f0f0",
+   "#1090d0"
+  ]
  },
  "3922": {
   "status": "nowy",
@@ -4678,24 +4502,12 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/f/075821e418275b1d82389fe073f473d7cb0042.jpg"
  },
  "9592": {
-  "status": "nowy",
-  "klucz": "9592",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "8778": {
-  "status": "nowy",
-  "klucz": "8778",
-  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
-  "zrodloTyp": "regiowyniki-idMeczowe",
-  "kolory": [
-   "#303030",
-   "#707070"
-  ]
+  "status": "zaslepka",
+  "uwaga": "regiowyniki flags/0.jpg = zaślepka „?” (idMeczowe 0) — odrzucone (herby-logotypy)"
  },
  "7384": {
   "status": "nowy",

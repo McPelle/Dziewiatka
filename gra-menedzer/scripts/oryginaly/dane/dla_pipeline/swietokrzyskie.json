@@ -1,7 +1,632 @@
 {
  "woj": "świętokrzyskie",
  "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
- "herby": [],
+ "herby": [
+  {
+   "id": null,
+   "nazwa": "Arka Pawłów",
+   "liga": "IV liga świętokrzyska",
+   "klucz": "5217",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.275,
+    "biala_obwodka": 0.179,
+    "efektywna": 128,
+    "ostrosc": 362.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "GKS Nowiny",
+   "liga": "IV liga świętokrzyska",
+   "klucz": "5283",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.252,
+    "biala_obwodka": 0.111,
+    "efektywna": 112,
+    "ostrosc": 293.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Neptun Końskie",
+   "liga": "IV liga świętokrzyska",
+   "klucz": "5281",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.17,
+    "biala_obwodka": 0.012,
+    "efektywna": 128,
+    "ostrosc": 245.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Spartakus Daleszyce",
+   "liga": "IV liga świętokrzyska",
+   "klucz": "5205",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.186,
+    "biala_obwodka": 0.145,
+    "efektywna": 128,
+    "ostrosc": 295.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Klimontowianka Klimontów",
+   "liga": "IV liga świętokrzyska",
+   "klucz": "5209",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.258,
+    "biala_obwodka": 0.079,
+    "efektywna": 128,
+    "ostrosc": 488.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Korona III Kielce",
+   "liga": "IV liga świętokrzyska",
+   "klucz": "303",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 122,
+    "przezroczyste": 0.386,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 173.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Wierna Małogoszcz",
+   "liga": "IV liga świętokrzyska",
+   "klucz": "433",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 246,
+    "przezroczyste": 0.273,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 148.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Astra Piekoszów",
+   "liga": "Klasa okręgowa — świętokrzyska",
+   "klucz": "5290",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.164,
+    "biala_obwodka": 0.001,
+    "efektywna": 128,
+    "ostrosc": 386.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Lechia Strawczyn",
+   "liga": "Klasa okręgowa — świętokrzyska",
+   "klucz": "1488",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.258,
+    "biala_obwodka": 0.114,
+    "efektywna": 128,
+    "ostrosc": 418.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Zryw Łopuszno",
+   "liga": "Klasa A — świętokrzyska (Kielce I)",
+   "klucz": "8430",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.257,
+    "biala_obwodka": 0.123,
+    "efektywna": 128,
+    "ostrosc": 814.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Moravia II Morawica",
+   "liga": "Klasa A — świętokrzyska (Kielce I)",
+   "klucz": "5287",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 122,
+    "przezroczyste": 0.28,
+    "biala_obwodka": 0.041,
+    "efektywna": 112,
+    "ostrosc": 175.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Sokół Rykoszyn",
+   "liga": "Klasa A — świętokrzyska (Kielce I)",
+   "klucz": "5296",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.126,
+    "biala_obwodka": 0.002,
+    "efektywna": 112,
+    "ostrosc": 309.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Granat Borki",
+   "liga": "Klasa A — świętokrzyska (Kielce I)",
+   "klucz": "6670",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.347,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 569.3
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Spartakus II Daleszyce",
+   "liga": "Klasa B — świętokrzyska (Kielce I)",
+   "klucz": "5205",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.186,
+    "biala_obwodka": 0.145,
+    "efektywna": 128,
+    "ostrosc": 295.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Neptun II Końskie",
+   "liga": "Klasa B — świętokrzyska (Kielce I)",
+   "klucz": "5281",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.17,
+    "biala_obwodka": 0.012,
+    "efektywna": 128,
+    "ostrosc": 245.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Lechia II Strawczyn",
+   "liga": "Klasa B — świętokrzyska (Kielce I)",
+   "klucz": "1488",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.258,
+    "biala_obwodka": 0.114,
+    "efektywna": 128,
+    "ostrosc": 418.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Tęcza Gowarczów",
+   "liga": "Klasa B — świętokrzyska (Kielce I)",
+   "klucz": "5278",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.196,
+    "biala_obwodka": 0.029,
+    "efektywna": 112,
+    "ostrosc": 295.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "AZS Politechnika Kielce",
+   "liga": "Klasa B — świętokrzyska (Kielce I)",
+   "klucz": "5272",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.148,
+    "biala_obwodka": 0.034,
+    "efektywna": 128,
+    "ostrosc": 512.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Wodnik Styków",
+   "liga": "Klasa B — świętokrzyska (Kielce I)",
+   "klucz": "7845",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.255,
+    "biala_obwodka": 0.021,
+    "efektywna": 128,
+    "ostrosc": 499.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Radiators Stąporków",
+   "liga": "Klasa B — świętokrzyska (Kielce I)",
+   "klucz": "6300",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.317,
+    "biala_obwodka": 0.039,
+    "efektywna": 128,
+    "ostrosc": 300.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "ULKS Łączna",
+   "liga": "Klasa B — świętokrzyska (Kielce I)",
+   "klucz": "5250",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.14,
+    "biala_obwodka": 0.033,
+    "efektywna": 112,
+    "ostrosc": 191.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Płomień Oleszno",
+   "liga": "Klasa A — świętokrzyska (Kielce II)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Polanie Pierzchnica",
+   "liga": "Klasa A — świętokrzyska (Kielce II)",
+   "klucz": "5262",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.336,
+    "biala_obwodka": 0.086,
+    "efektywna": 128,
+    "ostrosc": 328.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Nida Sobków",
+   "liga": "Klasa A — świętokrzyska (Kielce II)",
+   "klucz": "5276",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.276,
+    "biala_obwodka": 0.096,
+    "efektywna": 112,
+    "ostrosc": 313.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Piast Stopnica",
+   "liga": "Klasa A — świętokrzyska (Kielce II)",
+   "klucz": "5285",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.267,
+    "biala_obwodka": 0.011,
+    "efektywna": 128,
+    "ostrosc": 691.3
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Dąb Nagłowice",
+   "liga": "Klasa B — świętokrzyska (Kielce II)",
+   "klucz": "5236",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.168,
+    "biala_obwodka": 0.048,
+    "efektywna": 112,
+    "ostrosc": 242.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Wierna II Małogoszcz",
+   "liga": "Klasa B — świętokrzyska (Kielce II)",
+   "klucz": "433",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 246,
+    "przezroczyste": 0.273,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 148.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Piast Osiek",
+   "liga": "Klasa A — świętokrzyska (Sandomierz)",
+   "klucz": "5229",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.168,
+    "biala_obwodka": 0.005,
+    "efektywna": 112,
+    "ostrosc": 276.3
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Zryw Zbigniewice",
+   "liga": "Klasa A — świętokrzyska (Sandomierz)",
+   "klucz": "5268",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.327,
+    "biala_obwodka": 0.107,
+    "efektywna": 128,
+    "ostrosc": 505.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Hubal Linów",
+   "liga": "Klasa A — świętokrzyska (Sandomierz)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Zorza Tempo Pacanów",
+   "liga": "Klasa A — świętokrzyska (Sandomierz)",
+   "klucz": "5263",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.372,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 703.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "ŁKS Łagów",
+   "liga": "Klasa B — świętokrzyska (Sandomierz)",
+   "klucz": "5210",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.161,
+    "biala_obwodka": 0.015,
+    "efektywna": 128,
+    "ostrosc": 178.3
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Klimontowianka II Klimontów",
+   "liga": "Klasa B — świętokrzyska (Sandomierz)",
+   "klucz": "5209",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.258,
+    "biala_obwodka": 0.079,
+    "efektywna": 128,
+    "ostrosc": 488.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "GTS Raków",
+   "liga": "Klasa B — świętokrzyska (Sandomierz)",
+   "klucz": "5233",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.275,
+    "biala_obwodka": 0.207,
+    "efektywna": 128,
+    "ostrosc": 222.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Sparta Koniemłoty",
+   "liga": "Klasa B — świętokrzyska (Sandomierz)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Polesie Wiązownica",
+   "liga": "Klasa B — świętokrzyska (Sandomierz)",
+   "klucz": "8801",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.308,
+    "biala_obwodka": 0.051,
+    "efektywna": 128,
+    "ostrosc": 491.5
+   }
+  }
+ ],
  "nazwy": [],
  "ligi": [
   {

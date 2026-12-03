@@ -25,7 +25,8 @@ DECYZJE = os.path.join(DANE, "decyzje_herbow.json")       # {tożsamość: "tak"
 ZRODLA = os.path.join(DANE, "herby_zrodla.json")           # klucz herbu → {klub, zrodlo, licencja, typ, data, tryb}
 KANDYDACI = os.path.join(DANE, "kandydaci")
 TS = os.path.join(GRA, "src/data/herbyOryginaly.ts")
-WERSJA = 3  # zmiana logiki szukania → ponowne przejście (sieć z pamięci podręcznej)
+TS_NAZWY = os.path.join(GRA, "src/data/herbyOryginalyNazwy.ts")
+WERSJA = 5  # zmiana logiki szukania → ponowne przejście (sieć z pamięci podręcznej)
 KRYTYCZNE = ("generowany", "pusty", "tło", "niska", "zdublowany")
 
 
@@ -36,7 +37,7 @@ def cele(kluby, woj=None):
         if k["woj"] not in WOJ_STARE or (woj and k["woj"] != woj):
             continue
         u = [x for x in k["uwagi"] if x.startswith(KRYTYCZNE)] + (["generowany"] if k["status"] == "generowany" else [])
-        t = tozsamosc(k["nazwa"])
+        t = f'{k["woj"]}|{tozsamosc(k["nazwa"])}'  # ten sam klub = ta sama nazwa W TYM SAMYM województwie
         c = out.setdefault(t, {"nazwa": k.get("pierwsza") or k["nazwa"], "miasto": k["miasto"], "woj": k["woj"], "druzyny": [], "plik": k.get("plik"),
                                "klucz": k.get("herb"), "uwagi": set()})
         c["druzyny"].append(k["nazwa"])
@@ -150,7 +151,7 @@ def zastosuj(prop, kluby, log=print):
     uzycie = defaultdict(set)  # plik → tożsamości
     for k in kluby:
         if k.get("plik"):
-            uzycie[k["plik"]].add(tozsamosc(k["nazwa"]))
+            uzycie[k["plik"]].add(f'{k["woj"]}|{tozsamosc(k["nazwa"])}')
     ile = 0
     for t, p in prop.items():
         k = p.get("kandydat") or {}
@@ -188,12 +189,18 @@ def generuj_ts(zr):
         "export const HERBY_ORYG: Record<string, ImageSourcePropType> = {",
     ]
     for kl, z in sorted(zr.items()):
-        if z["tryb"] == "nowy plik":
+        if z.get("tryb") == "nowy plik":
             linie.append(f'  "{_ts_napis(kl)}": require("../../{z["plik"]}"),')
-    linie += ["};", "", "/** Nazwa drużyny (jak w danych gry) → klucz herbu; rezerwy dziedziczą herb pierwszej drużyny (ui/Herb.tsx). */",
-              "export const HERB_NAZWY_ORYG: Record<string, string> = {"]
-    for kl, z in sorted(zr.items(), key=lambda x: x[1]["klub"]):
+    linie += ["};", ""]
+    open(TS, "w", encoding="utf-8").write("\n".join(linie))
+    # mapa nazw osobno (bez require PNG) — importuje ją herbyNazwy.ts, czytany też przez skrypty Node (npx tsx)
+    linie = [
+        "// WYGENEROWANE przez scripts/oryginaly/sprawdz.py (--etap herby --napraw) — nie edytuj ręcznie. Pliki: herbyOryginaly.ts.",
+        "// Źródło i licencja każdego herbu — komentarz przy nazwie klubu; szczegóły: scripts/oryginaly/dane/herby_zrodla.json.",
+        "/** Nazwa drużyny (jak w danych gry) → klucz herbu; rezerwy dziedziczą herb pierwszej drużyny (ui/Herb.tsx). */",
+        "export const HERB_NAZWY_ORYG: Record<string, string> = {"]
+    for kl, z in sorted(((k, v) for k, v in zr.items() if v.get("klub") and v.get("tryb") != "podmiana pliku w miejscu (tło usunięte)"), key=lambda x: x[1]["klub"]):
         lic = re.sub(r"\s+", " ", z["licencja"])
         linie.append(f'  "{_ts_napis(z["klub"])}": "{_ts_napis(kl)}", // {z["url"]} — {lic}')
     linie += ["};", ""]
-    open(TS, "w", encoding="utf-8").write("\n".join(linie))
+    open(TS_NAZWY, "w", encoding="utf-8").write("\n".join(linie))

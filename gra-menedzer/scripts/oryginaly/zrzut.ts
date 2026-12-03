@@ -31,7 +31,7 @@ function klucz(nazwa: string, herb?: string): { klucz?: string; jak: string } {
 }
 // Źródła herbów zapisane w komentarzach (konwencja gry: `"Nazwa": "klucz", // URL` w herbyNazwy.ts).
 const ZRODLO_HERBU: Record<string, string> = {};
-for (const f of ["src/data/herbyNazwy.ts", "src/data/herbyOryginaly.ts"]) for (const m of czytaj(f).matchAll(/"([^"]+)":\s*"([^"]+)",\s*\/\/\s*(\S.*)$/gm)) ZRODLO_HERBU[m[2]] = m[3].trim();
+for (const f of ["src/data/herbyNazwy.ts", "src/data/herbyOryginalyNazwy.ts"]) for (const m of czytaj(f).matchAll(/"([^"]+)":\s*"([^"]+)",\s*\/\/\s*(\S.*)$/gm)) ZRODLO_HERBU[m[2]] = m[3].trim();
 
 const kluby: object[] = [];
 const ligi: object[] = [];

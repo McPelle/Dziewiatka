@@ -1,7 +1,1100 @@
 {
  "woj": "łódzkie",
  "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
- "herby": [],
+ "herby": [
+  {
+   "id": null,
+   "nazwa": "AKS SMS Łódź",
+   "liga": "IV liga łódzka",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "GKS Bełchatów",
+   "liga": "IV liga łódzka",
+   "klucz": "8634",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.259,
+    "biala_obwodka": 0.006,
+    "efektywna": 112,
+    "ostrosc": 346.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Stal Głowno",
+   "liga": "IV liga łódzka",
+   "klucz": "3979",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.21,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 501.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "ŁKS III Łódź",
+   "liga": "IV liga łódzka",
+   "klucz": "3948",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 122,
+    "przezroczyste": 0.282,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 252.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Iskra Dobroń",
+   "liga": "Klasa okręgowa — łódzka (Łódź)",
+   "klucz": "4133",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.302,
+    "biala_obwodka": 0.101,
+    "efektywna": 96,
+    "ostrosc": 223.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Teofilek Łódź",
+   "liga": "Klasa okręgowa — łódzka (Łódź)",
+   "klucz": "8940",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.324,
+    "biala_obwodka": 0.061,
+    "efektywna": 128,
+    "ostrosc": 289.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "AKS SMS II Łódź",
+   "liga": "Klasa okręgowa — łódzka (Łódź)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "AKS SMS III Łódź",
+   "liga": "Klasa A — łódzka (gr. II)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Stal II Głowno",
+   "liga": "Klasa B — łódzka (gr. I)",
+   "klucz": "3979",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.21,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 501.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "SAP II Parzęczew",
+   "liga": "Klasa B — łódzka (gr. I)",
+   "klucz": "9238",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.616,
+    "biala_obwodka": 0.041,
+    "efektywna": 128,
+    "ostrosc": 655.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Łódzki Klub Sportowy",
+   "liga": "Klasa B — łódzka (gr. I)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Olimpijczyk Pęczniew",
+   "liga": "Klasa B — łódzka (gr. I)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "SAP Parzęczew",
+   "liga": "Klasa A — łódzka (gr. I)",
+   "klucz": "9238",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.616,
+    "biala_obwodka": 0.041,
+    "efektywna": 128,
+    "ostrosc": 655.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "GLKS Sarnów/Dalików",
+   "liga": "Klasa A — łódzka (gr. I)",
+   "klucz": "4106",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.256,
+    "biala_obwodka": 0.095,
+    "efektywna": 112,
+    "ostrosc": 316.3
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Ostrowia Ostrowy",
+   "liga": "Klasa A — łódzka (gr. I)",
+   "klucz": "4104",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.139,
+    "biala_obwodka": 0.236,
+    "efektywna": 128,
+    "ostrosc": 489.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "MKS Krośniewianka",
+   "liga": "Klasa B — łódzka (gr. II)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Świnice Warckie",
+   "liga": "Klasa B — łódzka (gr. II)",
+   "klucz": "4108",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.075,
+    "biala_obwodka": 0.001,
+    "efektywna": 112,
+    "ostrosc": 519.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Modlna",
+   "liga": "Klasa B — łódzka (gr. II)",
+   "klucz": "4237",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.257,
+    "biala_obwodka": 0.057,
+    "efektywna": 128,
+    "ostrosc": 290.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "GKS Byszew",
+   "liga": "Klasa B — łódzka (gr. II)",
+   "klucz": "4110",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.149,
+    "biala_obwodka": 0.02,
+    "efektywna": 128,
+    "ostrosc": 172.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Powstaniec Dobra",
+   "liga": "Klasa B — łódzka (gr. III)",
+   "klucz": "4241",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.26,
+    "biala_obwodka": 0.095,
+    "efektywna": 112,
+    "ostrosc": 230.3
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Miazga Brójce",
+   "liga": "Klasa B — łódzka (gr. III)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "AMII Nowosolna II Łódź",
+   "liga": "Klasa B — łódzka (gr. III)",
+   "klucz": "6909",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.444,
+    "biala_obwodka": 0.095,
+    "efektywna": 128,
+    "ostrosc": 561.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Omega Kleszczów",
+   "liga": "Klasa okręgowa — łódzka (Piotrków Trybunalski)",
+   "klucz": "373",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.162,
+    "biala_obwodka": 0.038,
+    "efektywna": 128,
+    "ostrosc": 349.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Skalnik Sulejów",
+   "liga": "Klasa okręgowa — łódzka (Piotrków Trybunalski)",
+   "klucz": "3992",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.238,
+    "biala_obwodka": 0.149,
+    "efektywna": 128,
+    "ostrosc": 485.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "GKS II Bełchatów",
+   "liga": "Klasa okręgowa — łódzka (Piotrków Trybunalski)",
+   "klucz": "8634",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.259,
+    "biala_obwodka": 0.006,
+    "efektywna": 112,
+    "ostrosc": 346.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Football Campus Tomaszów Mazowiecki",
+   "liga": "Klasa A — łódzka (gr. III)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Kasztelan Żarnów",
+   "liga": "Klasa A — łódzka (gr. III)",
+   "klucz": "4097",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.27,
+    "biala_obwodka": 0.085,
+    "efektywna": 128,
+    "ostrosc": 461.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Radzice",
+   "liga": "Klasa A — łódzka (gr. III)",
+   "klucz": "4089",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.158,
+    "biala_obwodka": 0.015,
+    "efektywna": 112,
+    "ostrosc": 236.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Skalnik II Sulejów",
+   "liga": "Klasa A — łódzka (gr. III)",
+   "klucz": "3992",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.238,
+    "biala_obwodka": 0.149,
+    "efektywna": 128,
+    "ostrosc": 485.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Relax Czerniewice",
+   "liga": "Klasa A — łódzka (gr. III)",
+   "klucz": "4093",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.154,
+    "biala_obwodka": 0.054,
+    "efektywna": 128,
+    "ostrosc": 291.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "KS Paradyż",
+   "liga": "Klasa A — łódzka (gr. III)",
+   "klucz": "3952",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.217,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 297.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Pionier Baby",
+   "liga": "Klasa B — łódzka (gr. IV)",
+   "klucz": "4092",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.32,
+    "biala_obwodka": 0.118,
+    "efektywna": 128,
+    "ostrosc": 502.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Zjednoczeni Budziszewice",
+   "liga": "Klasa B — łódzka (gr. IV)",
+   "klucz": "4223",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.244,
+    "biala_obwodka": 0.034,
+    "efektywna": 128,
+    "ostrosc": 300.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Błysk Aleksandrów",
+   "liga": "Klasa B — łódzka (gr. IV)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "LKS Czarnocin",
+   "liga": "Klasa B — łódzka (gr. IV)",
+   "klucz": "4220",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.257,
+    "biala_obwodka": 0.187,
+    "efektywna": 128,
+    "ostrosc": 362.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Inter Gomulin",
+   "liga": "Klasa B — łódzka (gr. IV)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "TS Janiszewice",
+   "liga": "Klasa okręgowa — łódzka (Sieradz)",
+   "klucz": "4170",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.337,
+    "biala_obwodka": 0.105,
+    "efektywna": 128,
+    "ostrosc": 377.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Piast Błaszki",
+   "liga": "Klasa okręgowa — łódzka (Sieradz)",
+   "klucz": "4000",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.296,
+    "biala_obwodka": 0.056,
+    "efektywna": 128,
+    "ostrosc": 308.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "KS Radoszewice",
+   "liga": "Klasa A — łódzka (gr. VI)",
+   "klucz": "4203",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.278,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 326.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "GKS Czastary",
+   "liga": "Klasa A — łódzka (gr. VI)",
+   "klucz": "4064",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.41,
+    "biala_obwodka": 0.073,
+    "efektywna": 128,
+    "ostrosc": 295.3
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "LZS Kiełczygłów",
+   "liga": "Klasa A — łódzka (gr. VI)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "KKS Kurów",
+   "liga": "Klasa B — łódzka (gr. IX)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "KS Ożarów",
+   "liga": "Klasa B — łódzka (gr. IX)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Start Świątkowice",
+   "liga": "Klasa B — łódzka (gr. IX)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "GKS III Bełchatów",
+   "liga": "Klasa A — łódzka (gr. IV)",
+   "klucz": "8634",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.259,
+    "biala_obwodka": 0.006,
+    "efektywna": 112,
+    "ostrosc": 346.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Omega II Kleszczów",
+   "liga": "Klasa A — łódzka (gr. IV)",
+   "klucz": "373",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.162,
+    "biala_obwodka": 0.038,
+    "efektywna": 128,
+    "ostrosc": 349.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "KS Grocholice",
+   "liga": "Klasa B — łódzka (gr. V)",
+   "klucz": "4212",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.219,
+    "biala_obwodka": 0.044,
+    "efektywna": 128,
+    "ostrosc": 289.3
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Sokół Kaszewice",
+   "liga": "Klasa B — łódzka (gr. V)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "KS Osiek",
+   "liga": "Klasa A — łódzka (gr. V)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Ostrovia Ostrówek",
+   "liga": "Klasa A — łódzka (gr. V)",
+   "klucz": "4057",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.311,
+    "biala_obwodka": 0.108,
+    "efektywna": 128,
+    "ostrosc": 296.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "ULKS Zryw Brzeźnio",
+   "liga": "Klasa B — łódzka (gr. VI)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "RKS Rychłocice",
+   "liga": "Klasa B — łódzka (gr. VII)",
+   "klucz": "4059",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.442,
+    "biala_obwodka": 0.095,
+    "efektywna": 128,
+    "ostrosc": 318.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Rokita Rokitnica",
+   "liga": "Klasa B — łódzka (gr. VII)",
+   "klucz": "4051",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.265,
+    "biala_obwodka": 0.064,
+    "efektywna": 128,
+    "ostrosc": 357.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "KS Kraszkowice",
+   "liga": "Klasa B — łódzka (gr. VIII)",
+   "klucz": "4197",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.457,
+    "biala_obwodka": 0.044,
+    "efektywna": 112,
+    "ostrosc": 289.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Start Brzeziny",
+   "liga": "Klasa okręgowa — łódzka (Skierniewice)",
+   "klucz": "3966",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.364,
+    "biala_obwodka": 0.084,
+    "efektywna": 128,
+    "ostrosc": 476.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Mazovia Rawa Mazowiecka",
+   "liga": "Klasa okręgowa — łódzka (Skierniewice)",
+   "klucz": "3964",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.313,
+    "biala_obwodka": 0.049,
+    "efektywna": 128,
+    "ostrosc": 280.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Witonianka Witonia",
+   "liga": "Klasa okręgowa — łódzka (Skierniewice)",
+   "klucz": "4112",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.52,
+    "biala_obwodka": 0.043,
+    "efektywna": 128,
+    "ostrosc": 383.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Mazovia II Rawa Mazowiecka",
+   "liga": "Klasa A — łódzka (gr. VIII)",
+   "klucz": "3964",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.313,
+    "biala_obwodka": 0.049,
+    "efektywna": 128,
+    "ostrosc": 280.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Start Pukinin",
+   "liga": "Klasa A — łódzka (gr. VIII)",
+   "klucz": "4141",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.266,
+    "biala_obwodka": 0.13,
+    "efektywna": 128,
+    "ostrosc": 258.3
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Start II Brzeziny",
+   "liga": "Klasa B — łódzka (gr. X)",
+   "klucz": "3966",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.364,
+    "biala_obwodka": 0.084,
+    "efektywna": 128,
+    "ostrosc": 476.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Sercovia Koluszki",
+   "liga": "Klasa B — łódzka (gr. X)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "KS 67 Stars Rawa Mazowiecka",
+   "liga": "Klasa B — łódzka (gr. X)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "KS Jordanów",
+   "liga": "Klasa B — łódzka (gr. X)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "AMII Nowosolna Łódź",
+   "liga": "Klasa A — łódzka (gr. VII)",
+   "klucz": "6909",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.444,
+    "biala_obwodka": 0.095,
+    "efektywna": 128,
+    "ostrosc": 561.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Czarni Bednary",
+   "liga": "Klasa A — łódzka (gr. VII)",
+   "klucz": "4024",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.156,
+    "biala_obwodka": 0.015,
+    "efektywna": 128,
+    "ostrosc": 259.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Kalina Domaniewice",
+   "liga": "Klasa B — łódzka (gr. XI)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Victoria Zabostów Duży",
+   "liga": "Klasa B — łódzka (gr. XI)",
+   "klucz": "4152",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.23,
+    "biala_obwodka": 0.191,
+    "efektywna": 112,
+    "ostrosc": 302.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Rawka Bolimów",
+   "liga": "Klasa B — łódzka (gr. XI)",
+   "klucz": "4028",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 252,
+    "przezroczyste": 0.285,
+    "biala_obwodka": 0.0,
+    "efektywna": 96,
+    "ostrosc": 257.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Kopernik Kiernozia",
+   "liga": "Klasa B — łódzka (gr. XII)",
+   "klucz": "4155",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.155,
+    "biala_obwodka": 0.22,
+    "efektywna": 96,
+    "ostrosc": 210.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "KS Żychlin",
+   "liga": "Klasa B — łódzka (gr. XII)",
+   "klucz": "6566",
+   "status": "oryginalny",
+   "uwagi": [
+    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.365,
+    "biala_obwodka": 1.0,
+    "efektywna": 256,
+    "ostrosc": 8333.7
+   }
+  }
+ ],
  "nazwy": [],
  "ligi": [
   {
@@ -14,194 +1107,194 @@
   },
   {
    "woj": "łódzkie",
-   "poziom": 7,
+   "poziom": 6,
    "nazwa": "Klasa okręgowa — łódzka (Łódź)",
-   "oficjalna": "Klasa Okręgowa grupa {nr} (Łódź)",
-   "sponsor": "nr",
+   "oficjalna": "Klasa Okręgowa grupa 1 (Łódź)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "łódzkie",
    "poziom": 7,
-   "nazwa": "Klasa okręgowa — łódzka (Piotrków Trybunalski)",
-   "oficjalna": "Klasa Okręgowa grupa {nr} (Piotrków Trybunalski)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 7,
-   "nazwa": "Klasa okręgowa — łódzka (Sieradz)",
-   "oficjalna": "Klasa Okręgowa grupa {nr} (Sieradz)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 7,
-   "nazwa": "Klasa okręgowa — łódzka (Skierniewice)",
-   "oficjalna": "Klasa Okręgowa grupa {nr} (Skierniewice)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 8,
-   "nazwa": "Klasa A — łódzka (gr. I)",
-   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 8,
    "nazwa": "Klasa A — łódzka (gr. II)",
-   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
+   "oficjalna": "Klasa A grupa 2 (ŁZPN)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "łódzkie",
    "poziom": 8,
-   "nazwa": "Klasa A — łódzka (gr. III)",
-   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 8,
-   "nazwa": "Klasa A — łódzka (gr. IV)",
-   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 8,
-   "nazwa": "Klasa A — łódzka (gr. V)",
-   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 8,
-   "nazwa": "Klasa A — łódzka (gr. VI)",
-   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 8,
-   "nazwa": "Klasa A — łódzka (gr. VII)",
-   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 8,
-   "nazwa": "Klasa A — łódzka (gr. VIII)",
-   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 9,
    "nazwa": "Klasa B — łódzka (gr. I)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
+   "oficjalna": "Klasa B grupa 1 (ŁZPN)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "łódzkie",
-   "poziom": 9,
+   "poziom": 7,
+   "nazwa": "Klasa A — łódzka (gr. I)",
+   "oficjalna": "Klasa A grupa 1 (ŁZPN)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
    "nazwa": "Klasa B — łódzka (gr. II)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
+   "oficjalna": "Klasa B grupa 2 (ŁZPN)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "łódzkie",
-   "poziom": 9,
+   "poziom": 8,
    "nazwa": "Klasa B — łódzka (gr. III)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
+   "oficjalna": "Klasa B grupa 3 (ŁZPN)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "łódzkie",
-   "poziom": 9,
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — łódzka (Piotrków Trybunalski)",
+   "oficjalna": "Klasa Okręgowa grupa 2 (Piotrków Trybunalski)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 7,
+   "nazwa": "Klasa A — łódzka (gr. III)",
+   "oficjalna": "Klasa A grupa 3 (ŁZPN)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
    "nazwa": "Klasa B — łódzka (gr. IV)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
+   "oficjalna": "Klasa B grupa 4 (ŁZPN)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "łódzkie",
-   "poziom": 9,
-   "nazwa": "Klasa B — łódzka (gr. V)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — łódzka (Sieradz)",
+   "oficjalna": "Klasa Okręgowa grupa 3 (Sieradz)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "łódzkie",
-   "poziom": 9,
-   "nazwa": "Klasa B — łódzka (gr. VI)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
+   "poziom": 7,
+   "nazwa": "Klasa A — łódzka (gr. VI)",
+   "oficjalna": "Klasa A grupa 6 (ŁZPN)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "łódzkie",
-   "poziom": 9,
-   "nazwa": "Klasa B — łódzka (gr. VII)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 9,
-   "nazwa": "Klasa B — łódzka (gr. VIII)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "łódzkie",
-   "poziom": 9,
+   "poziom": 8,
    "nazwa": "Klasa B — łódzka (gr. IX)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
+   "oficjalna": "Klasa B grupa 9 (ŁZPN)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "łódzkie",
-   "poziom": 9,
+   "poziom": 7,
+   "nazwa": "Klasa A — łódzka (gr. IV)",
+   "oficjalna": "Klasa A grupa 4 (ŁZPN)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa B — łódzka (gr. V)",
+   "oficjalna": "Klasa B grupa 5 (ŁZPN)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 7,
+   "nazwa": "Klasa A — łódzka (gr. V)",
+   "oficjalna": "Klasa A grupa 5 (ŁZPN)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa B — łódzka (gr. VI)",
+   "oficjalna": "Klasa B grupa 6 (ŁZPN)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa B — łódzka (gr. VII)",
+   "oficjalna": "Klasa B grupa 7 (ŁZPN)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa B — łódzka (gr. VIII)",
+   "oficjalna": "Klasa B grupa 8 (ŁZPN)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — łódzka (Skierniewice)",
+   "oficjalna": "Klasa Okręgowa grupa 4 (Skierniewice)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 7,
+   "nazwa": "Klasa A — łódzka (gr. VIII)",
+   "oficjalna": "Klasa A grupa 8 (ŁZPN)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
    "nazwa": "Klasa B — łódzka (gr. X)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
+   "oficjalna": "Klasa B grupa 10 (ŁZPN)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "łódzkie",
-   "poziom": 9,
+   "poziom": 7,
+   "nazwa": "Klasa A — łódzka (gr. VII)",
+   "oficjalna": "Klasa A grupa 7 (ŁZPN)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
    "nazwa": "Klasa B — łódzka (gr. XI)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
+   "oficjalna": "Klasa B grupa 11 (ŁZPN)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "łódzkie",
-   "poziom": 9,
+   "poziom": 8,
    "nazwa": "Klasa B — łódzka (gr. XII)",
-   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
-   "sponsor": "nr",
+   "oficjalna": "Klasa B grupa 12 (ŁZPN)",
+   "sponsor": null,
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   }
  ]

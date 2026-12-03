@@ -48,6 +48,108 @@
    "url": "https://bazaherbow.pl/wp-content/uploads/2021/09/OrzelTorki.png",
    "strona": "https://bazaherbow.pl/orzel-torki/",
    "opis": "bazaherbow.pl: Orzeł Torki (powiat przemyski) — wersja bez tła zamiast pliku futbolowo z tłem"
+  },
+  "1121": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/a/5/ea4586ea9e9b03d0114a95788d9f3496841793.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "5999": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/3/6/3bd29872364c6589d002fc46b2931c64c7cfce.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "6743": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/9/4/f154889cc4206d0e6de90ab47572988cb09b45.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "9256": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/8/f/5196973077e20803726f63d2b0a27ffd55843f.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "10021": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2023/10/KSArlamow.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "1014": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2021/08/OrzelWN.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "1066": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2024/11/Plomien_Zmiennica.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "1069": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2021/08/LKSIzdebki_75.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "1077": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2024/02/Orion_Pielnia.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "1266": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2021/08/LotniarzBezmiechowa.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "1281": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2021/08/ZamczyskoMrukowa.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "1283": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2021/09/RedziniankaWojaszowka.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "1303": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2021/09/LKSGlebokie.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "1305": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2022/02/LKSGorki_.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "6102": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2021/09/RzemieslnikStrazow.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "6322": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2021/10/GrunwaldPolomia.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
+  },
+  "9020": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2024/02/PogonSokol_Lubaczow.png",
+   "strona": "https://bazaherbow.pl/",
+   "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
   }
  },
  "wielkopolskie": {
@@ -80,6 +182,83 @@
    "url": "https://wielkopolskizpn.pl/files/document/314/wiara-lecha-poznan-png-1816.png",
    "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
    "opis": "Baza Herbów Wielkopolskiego ZPN: „Wiara Lecha Poznań (PNG)” — druga drużyna Wiary Lecha (współpraca z AZS UAM)"
+  },
+  "1477": {
+   "zastap": true,
+   "url": "https://static.regiowyniki.pl/flags/1477.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "3652": {
+   "zastap": true,
+   "url": "https://wielkopolskizpn.pl/files/document/314/lks-zjednoczeni-pudliszki-png-kolor-1147.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "3684": {
+   "zastap": true,
+   "url": "https://wielkopolskizpn.pl/files/document/314/kks-czarni-kazmierz-jpg-1015.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "3713": {
+   "zastap": true,
+   "url": "https://wielkopolskizpn.pl/files/document/314/sokol-koscierzyn-wielki-jpeg-1270.jpeg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "3790": {
+   "zastap": true,
+   "url": "https://wielkopolskizpn.pl/files/document/314/mks-warta-pyzdry-png-1228.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "3823": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/6/5/78af959a96f45f5ba49a9f67e85f7273c1a172.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "3890": {
+   "zastap": true,
+   "url": "https://wielkopolskizpn.pl/files/document/314/lzs-czantoria-goscieszyn-jpg-1160.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "3905": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/c/8/3484c02ee3e5c9aa170ef346ef09172f8ddb4c.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "3939": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/4/5/0a8cbc48efbc12add04c775506b0a3351249b5.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "6809": {
+   "zastap": true,
+   "url": "https://wielkopolskizpn.pl/files/document/314/gladiatorzy-pieruszyce-jpg-2021.jpeg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "7474": {
+   "zastap": true,
+   "url": "https://static.regiowyniki.pl/flags/7474.jpg",
+   "strona": "https://regiowyniki.pl/",
+   "opis": "regiowyniki.pl — pełny herb klubu na białym tle (wycięty) zamiast kafelka z tłem/herbem gminy, wybrany po obejrzeniu"
+  },
+  "3806": {
+   "url": "https://wielkopolskizpn.pl/files/document/314/oks-1926-png-1241.png",
+   "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+   "opis": "Baza Herbów Wielkopolskiego ZPN: „OKS 1926 (PNG)” — OKS 1926 Ostrów Wielkopolski (etap herbyzpn błędnie przypisał herb KP Centra 1946)",
+   "zastap": true
+  },
+  "9982": {
+   "url": "https://wielkopolskizpn.pl/files/document/314/oks-1926-png-1241.png",
+   "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+   "opis": "Baza Herbów Wielkopolskiego ZPN: „OKS 1926 (PNG)” — herb klubu dla jego drugiej drużyny"
   }
  },
  "swietokrzyskie": {
@@ -133,6 +312,167 @@
     0.86
    ],
    "opis": "futbolowo.pl: MKS Wierna Małogoszcz — sama tarcza herbu wycięta z prostokąta w barwach (GrabCut w ramce tarczy), wynik obejrzany"
+  }
+ },
+ "lodzkie": {
+  "3951": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/7/9/ce253afb39932efad9a8a13ea01703277be27a.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "3988": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/b/0/29f06b00633809de1c9cea48210e5016e11a1b.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "4094": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/5/7/4f4378f96f409c7a80d4123bf5436763eb184a.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "9572": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/5/7/4f4378f96f409c7a80d4123bf5436763eb184a.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "4142": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/8/4/0aa8213e7f14a5f6a9c18e6a41cc9e4bc1f44a.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "8944": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/4/a/c9c5153a28ec394271d3a05ee6bdfccf1e3de9.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "9657": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/4/a/c9c5153a28ec394271d3a05ee6bdfccf1e3de9.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "9573": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/7/9/ce253afb39932efad9a8a13ea01703277be27a.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "4031": {
+   "zastap": true,
+   "url": "https://static.regiowyniki.pl/flags/4031.jpg",
+   "strona": "https://regiowyniki.pl/",
+   "opis": "regiowyniki.pl — pełny herb klubu na białym tle (wycięty) zamiast kafelka z tłem/herbem gminy, wybrany po obejrzeniu"
+  },
+  "10061": {
+   "url": "https://static.futbolowo.pl/assets/300/f/f/7c08b36f23961d2ee8327e3e4cb85a91306cfd.png",
+   "strona": "https://mkskrosniewianka.futbolowo.pl/",
+   "opis": "futbolowo.pl: MKS Expom Krośniewianka (klub 19356, Krośniewice) — herb z napisem „Miejski Klub Sportowy Expom Krośniewianka”"
+  },
+  "8634": {
+   "zastap": true,
+   "url": "https://static.regiowyniki.pl/flags/8634.jpg",
+   "strona": "https://regiowyniki.pl/",
+   "opis": "regiowyniki.pl — herb GKS Bełchatów; plik z infoboksu Wikipedii („Stadion GKS Bełchatów (Poland).JPG”) to zdjęcie, nie herb"
+  },
+  "3979": {
+   "zastap": true,
+   "url": "https://static.regiowyniki.pl/flags/3979.jpg",
+   "strona": "https://regiowyniki.pl/",
+   "opis": "regiowyniki.pl — herb Stal Głowno; plik z infoboksu Wikipedii („Kasa biletowa na stadionie Stali Głowno.JPG”) to zdjęcie, nie herb"
+  },
+  "3966": {
+   "zastap": true,
+   "url": "https://static.regiowyniki.pl/flags/3966.jpg",
+   "strona": "https://regiowyniki.pl/",
+   "opis": "regiowyniki.pl — herb klubu Start Brzeziny; plik z infoboksu Wikipedii to herb miasta Brzeziny (POL Brzeziny COA.svg), nie klubu"
+  }
+ },
+ "lubelskie": {
+  "9480": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/c/4/42aa7a8da96dc757b6453ea619f60168014451.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  }
+ },
+ "mazowieckie": {
+  "386": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/0/4/c043df42d60351ddb0b9ab068d20545e83ada5.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "556": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/3/d/8c432e0cca8d7add819b644bda071aabc71545.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "598": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/8/6/bc32810e790a20505d480973e5f4e670d1d6f5.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "691": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/3/e/a753b93a3ed7a585d1f44833cfc745b82da1a2.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "7305": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/3/e/a753b93a3ed7a585d1f44833cfc745b82da1a2.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "7201": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/a/e/47601ef8ab66e63bac29d1151eef527aa8afca.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "8300": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/4/c/8e35693e413bcb12b63aa306eb9aa0ac15b6f3.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "838": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/0/4/c043df42d60351ddb0b9ab068d20545e83ada5.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "8894": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/c/0/96daf289c1333e58f7ce638eb0efca59e1d65c.jpg",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "9844": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/8/6/bc32810e790a20505d480973e5f4e670d1d6f5.png",
+   "obrobka": "grabcut",
+   "opis": "to samo źródło co dotąd — tło prostokąta usunięte (GrabCut), wynik obejrzany na arkuszu"
+  },
+  "496": {
+   "zastap": true,
+   "url": "https://static.regiowyniki.pl/flags/496.jpg",
+   "strona": "https://regiowyniki.pl/",
+   "opis": "regiowyniki.pl — pełny herb klubu na białym tle (wycięty) zamiast kafelka z tłem/herbem gminy, wybrany po obejrzeniu"
+  },
+  "494": {
+   "zastap": true,
+   "url": "https://static.regiowyniki.pl/flags/494.jpg",
+   "strona": "https://regiowyniki.pl/",
+   "opis": "regiowyniki.pl — herb MKS Przasnysz; plik z infoboksu Wikipedii („Klub MKS Przasnysz.jpg”) to zdjęcie boiska, nie herb"
   }
  }
 }

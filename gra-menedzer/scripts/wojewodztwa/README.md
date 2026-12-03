@@ -40,6 +40,15 @@ Wymagania: Python 3 z Pillow i numpy, Node (`npx tsx`), sieć. Bez kluczy API.
 | `stadiony3d` | `scripts/stadiony/buduj.py --woj <woj>` — prawdziwe otoczenie stadionów z OSM (po etapie `ts`) | `src/data/stadionyOsm.ts`, `otoczenieOsm.ts` |
 | `mapa` | `scripts/mapa/pobierz.sh $MAPA_DANE` (domyślnie `dane/_mapa`) — mapa Polski i podokręgi ZPN z powiatów wg klubów | `src/ui/zasoby/mapaPolski.ts` … |
 
+Etapy dodatkowe (osobne moduły, uruchamiane ręcznie — nie zmieniają rdzenia; kolejność jak niżej):
+
+| moduł | kiedy | co robi |
+|---|---|---|
+| `kluby_uzupelnij.py --woj X` | po `kluby` | druga runda stadionów: mecze domowe dopasowane po **nazwie** (id w tabeli ≠ id w liście meczów), zapisuje `idMeczowe` (wielkopolskie: 328 → 463/463) |
+| `herby_zpn.py --woj X` | po `herby` | oryginalne herby z oficjalnej bazy herbów związku (pole `bazaHerbow` w konfiguracji, np. wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn); tylko jednoznaczne dopasowania, bez szkółek/UKS |
+| `herby_wiki.py --woj X` | po `herby`, `herbyzpn`, `wiki` | herb z infoboksu artykułu pl.wikipedia (Special:FilePath, 512 px) + herb regiowyniki z `idMeczowe` |
+| `herby_tlo.py --woj X` | po wszystkich etapach herbów | kontrola kanału alfa: herby-„kwadraty” z jednolitym kolorowym tłem → tło usunięte (ten sam proces wytnij/256 px); kwadratowe z natury wypisane do kontroli |
+
 ## Konfiguracja województwa (`konfig/<woj>.json`)
 
 Pola podstawowe (wystarczą do etapów 1–7): `woj`, `regio` (katalog na regiowyniki.pl), `plik`, `stala`, `prefiks`

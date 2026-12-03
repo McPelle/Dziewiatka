@@ -1082,7 +1082,17 @@
   "klub": "ULKS Gołąbek",
   "url": "https://www.europlan-online.de/boisko-gminne-go%25C5%2582ae%2585bek/stadion-78225.html"
  },
- "4316": {},
+ "4316": {
+  "pojemnosc": 350,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "ja",
+  "obiekt": "Stadion Miejski w Małkinii",
+  "adres": "Kolejowa 2, 07-320 Małkinia Górna",
+  "klub": "Małkiński KS Małkinia",
+  "url": "https://www.europlan-online.de/stadion-miejski-w-ma%25C5%2582kinii/stadion-77698.html"
+ },
  "592": {
   "pojemnosc": 800,
   "siedzace": null,
@@ -3345,7 +3355,17 @@
   "url": "https://www.europlan-online.de/stadion-gminny-w-sadownem/stadion-78262.html"
  },
  "8631": {},
- "9397": {},
+ "9397": {
+  "pojemnosc": 350,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "ja",
+  "obiekt": "Stadion Miejski w Małkinii",
+  "adres": "Kolejowa 2, 07-320 Małkinia Górna",
+  "klub": "Małkiński KS Małkinia",
+  "url": "https://www.europlan-online.de/stadion-miejski-w-ma%25C5%2582kinii/stadion-77698.html"
+ },
  "596": {
   "pojemnosc": 800,
   "siedzace": null,
@@ -3649,7 +3669,17 @@
  },
  "8739": {},
  "815": {},
- "8899": {},
+ "8899": {
+  "pojemnosc": 7152,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "vorhanden",
+  "oswietlenie": "ja",
+  "obiekt": "Stadion Polonii im. generała Kazimierza Sosnkowskiego",
+  "adres": "Konwiktorska 6, 00-206 Warszawa",
+  "klub": "KS Polonia Warszawa",
+  "url": "https://www.europlan-online.de/stadion-polonii-im-genera%2526%2523322a-kazimierza-sosnkowskiego/stadion-3607.html"
+ },
  "819": {},
  "9415": {},
  "9416": {

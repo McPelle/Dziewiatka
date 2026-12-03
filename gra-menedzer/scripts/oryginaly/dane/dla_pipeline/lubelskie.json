@@ -1,7 +1,372 @@
 {
  "woj": "lubelskie",
  "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
- "herby": [],
+ "herby": [
+  {
+   "id": "67",
+   "nazwa": "Victoria Łukowa/Chmielek",
+   "liga": "IV liga lubelska",
+   "klucz": "67",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.345,
+    "biala_obwodka": 0.095,
+    "efektywna": 128,
+    "ostrosc": 329.7
+   }
+  },
+  {
+   "id": "7",
+   "nazwa": "Włodawianka Włodawa",
+   "liga": "Klasa okręgowa — lubelska (Chełm)",
+   "klucz": "7",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~80 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.245,
+    "biala_obwodka": 0.0,
+    "efektywna": 80,
+    "ostrosc": 64.7
+   }
+  },
+  {
+   "id": "25",
+   "nazwa": "LZS Dobryń",
+   "liga": "Klasa A — lubelska (Biała Podlaska)",
+   "klucz": "25",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.161,
+    "biala_obwodka": 0.232,
+    "efektywna": 128,
+    "ostrosc": 296.3
+   }
+  },
+  {
+   "id": "18",
+   "nazwa": "Victoria Żmudź",
+   "liga": "Klasa A — lubelska (Chełm)",
+   "klucz": "18",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.159,
+    "biala_obwodka": 0.215,
+    "efektywna": 128,
+    "ostrosc": 374.4
+   }
+  },
+  {
+   "id": "42",
+   "nazwa": "Tatran Kraśniczyn",
+   "liga": "Klasa A — lubelska (Chełm)",
+   "klucz": "42",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.257,
+    "biala_obwodka": 0.081,
+    "efektywna": 112,
+    "ostrosc": 204.1
+   }
+  },
+  {
+   "id": "46",
+   "nazwa": "Start Krasnystaw",
+   "liga": "Klasa A — lubelska (Chełm)",
+   "klucz": "46",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.323,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 1240.1
+   }
+  },
+  {
+   "id": "73",
+   "nazwa": "Unia Hrubieszów",
+   "liga": "Klasa A — lubelska (Zamość)",
+   "klucz": "73",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.23,
+    "biala_obwodka": 0.071,
+    "efektywna": 128,
+    "ostrosc": 430.6
+   }
+  },
+  {
+   "id": "189",
+   "nazwa": "Bór Dąbie",
+   "liga": "Klasa B — lubelska (Biała Podlaska II)",
+   "klucz": "189",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.245,
+    "biala_obwodka": 0.078,
+    "efektywna": 128,
+    "ostrosc": 268.0
+   }
+  },
+  {
+   "id": "192",
+   "nazwa": "Orlęta Gołaszyn",
+   "liga": "Klasa B — lubelska (Biała Podlaska II)",
+   "klucz": "192",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.272,
+    "biala_obwodka": 0.048,
+    "efektywna": 128,
+    "ostrosc": 317.8
+   }
+  },
+  {
+   "id": "196",
+   "nazwa": "Gręzovia Gręzówka",
+   "liga": "Klasa B — lubelska (Biała Podlaska II)",
+   "klucz": "196",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.263,
+    "biala_obwodka": 0.081,
+    "efektywna": 128,
+    "ostrosc": 383.1
+   }
+  },
+  {
+   "id": "9518",
+   "nazwa": "KS Bezek",
+   "liga": "Klasa B — lubelska (Chełm)",
+   "klucz": "9518",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.212,
+    "biala_obwodka": 0.027,
+    "efektywna": 128,
+    "ostrosc": 439.4
+   }
+  },
+  {
+   "id": "5982",
+   "nazwa": "Unia Bełżyce",
+   "liga": "Klasa B — lubelska (Lublin II)",
+   "klucz": "5982",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.147,
+    "biala_obwodka": 0.014,
+    "efektywna": 128,
+    "ostrosc": 387.2
+   }
+  },
+  {
+   "id": "9896",
+   "nazwa": "Perełki Puławy",
+   "liga": "Klasa B — lubelska (Lublin III)",
+   "klucz": "9896",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": "167",
+   "nazwa": "Orion Dereźnia",
+   "liga": "Klasa B — lubelska (Zamość I)",
+   "klucz": "167",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.161,
+    "biala_obwodka": 0.279,
+    "efektywna": 112,
+    "ostrosc": 287.6
+   }
+  },
+  {
+   "id": "236",
+   "nazwa": "Delta Nielisz",
+   "liga": "Klasa B — lubelska (Zamość I)",
+   "klucz": "236",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.286,
+    "biala_obwodka": 0.154,
+    "efektywna": 128,
+    "ostrosc": 308.6
+   }
+  },
+  {
+   "id": "177",
+   "nazwa": "GKS Tarnawatka",
+   "liga": "Klasa B — lubelska (Zamość II)",
+   "klucz": "177",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.22,
+    "biala_obwodka": 0.007,
+    "efektywna": 128,
+    "ostrosc": 394.5
+   }
+  },
+  {
+   "id": "74",
+   "nazwa": "Płomień Spartan Nieledew",
+   "liga": "Klasa B — lubelska (Zamość II)",
+   "klucz": "74",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.253,
+    "biala_obwodka": 0.088,
+    "efektywna": 128,
+    "ostrosc": 439.2
+   }
+  },
+  {
+   "id": "9951",
+   "nazwa": "Unia II Hrubieszów",
+   "liga": "Klasa B — lubelska (Zamość II)",
+   "klucz": "73",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.23,
+    "biala_obwodka": 0.071,
+    "efektywna": 128,
+    "ostrosc": 430.6
+   }
+  }
+ ],
  "nazwy": [],
  "ligi": [
   {
