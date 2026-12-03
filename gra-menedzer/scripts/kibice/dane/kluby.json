@@ -1631,77 +1631,6 @@
    "miasto": "Kryg",
    "poziom": 8
   },
-  "LKS Świniarsko": {
-   "woj": "małopolskie",
-   "miasto": "Świniarsko",
-   "poziom": 9
-  },
-  "Piątkovia Łęg": {
-   "woj": "małopolskie",
-   "miasto": "Łęg",
-   "poziom": 9
-  },
-  "Orzeł Ptaszkowa": {
-   "woj": "małopolskie",
-   "miasto": "Ptaszkowa",
-   "poziom": 9
-  },
-  "Zabełcze Nowy Sącz": {
-   "woj": "małopolskie",
-   "miasto": "Nowy Sącz",
-   "poziom": 9
-  },
-  "Ogniwo Piwniczna-Zdrój": {
-   "woj": "małopolskie",
-   "miasto": "Piwniczna-Zdrój",
-   "poziom": 9
-  },
-  "Zamczysko Marcinkowice": {
-   "woj": "małopolskie",
-   "miasto": "Marcinkowice",
-   "poziom": 9
-  },
-  "ULKS Przydonica": {
-   "woj": "małopolskie",
-   "miasto": "Przydonica",
-   "poziom": 9
-  },
-  "Wicher Mogilno": {
-   "woj": "małopolskie",
-   "miasto": "Mogilno",
-   "poziom": 9
-  },
-  "Królovia Królowa Górna": {
-   "woj": "małopolskie",
-   "miasto": "Królowa Górna",
-   "poziom": 9
-  },
-  "Zawada II Nowy Sącz": {
-   "woj": "małopolskie",
-   "miasto": "Nowy Sącz",
-   "poziom": 9,
-   "pierwsza": "Zawada Nowy Sącz"
-  },
-  "KPT Nawojowa": {
-   "woj": "małopolskie",
-   "miasto": "Nawojowa",
-   "poziom": 9
-  },
-  "Galicja Nowy Sącz": {
-   "woj": "małopolskie",
-   "miasto": "Nowy Sącz",
-   "poziom": 9
-  },
-  "LKS Łęka": {
-   "woj": "małopolskie",
-   "miasto": "Łęka",
-   "poziom": 9
-  },
-  "Górka Szczereż": {
-   "woj": "małopolskie",
-   "miasto": "Szczereż",
-   "poziom": 9
-  },
   "Harnaś Tymbark": {
    "woj": "małopolskie",
    "miasto": "Tymbark",
@@ -26929,7 +26858,7 @@
    }
   },
   "małopolskie": {
-   "kluby": 387,
+   "kluby": 373,
    "zRelacjami": 43,
    "zDerby": 9,
    "szczeble": {
@@ -26950,7 +26879,7 @@
      4
     ],
     "poz.9 (B/C)": [
-     115,
+     101,
      7
     ]
    }
@@ -26958,7 +26887,7 @@
   "pomorskie": {
    "kluby": 272,
    "zRelacjami": 75,
-   "zDerby": 27,
+   "zDerby": 28,
    "szczeble": {
     "IV liga": [
      18,
@@ -27215,7 +27144,7 @@
   "mazowieckie": {
    "kluby": 450,
    "zRelacjami": 58,
-   "zDerby": 0,
+   "zDerby": 1,
    "szczeble": {
     "IV liga": [
      18,

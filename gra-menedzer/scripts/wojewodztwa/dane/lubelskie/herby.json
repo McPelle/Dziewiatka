@@ -2,11 +2,16 @@
  "70": {
   "status": "nowy",
   "klucz": "70",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/c/9401d78de348c12c9bfe60b871aeff58495f6b.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/10/LadaBilgoraj.png",
   "kolory": [
    "#f0f0f0",
    "#1070d0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/c/9401d78de348c12c9bfe60b871aeff58495f6b.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/lada-bilgoraj/",
+  "opis": "bazaherbow.pl: „Łada Biłgoraj” (Powiat biłgorajski) — ten sam znak co dotychczasowy plik (podobieństwo 0.88, sprawdzone na arkuszu), oryginał LadaBilgoraj.png",
+  "obrobka": "alfa"
  },
  "244": {
   "status": "nowy",
@@ -56,11 +61,16 @@
  "17": {
   "status": "nowy",
   "klucz": "17",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/8/b5aa89a84bc7c4061b2d27c8c7dc30bcc477ea.gif",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/JanowiankaJL.png",
   "kolory": [
    "#f0f0f0",
-   "#105090"
-  ]
+   "#1050b0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/8/b5aa89a84bc7c4061b2d27c8c7dc30bcc477ea.gif",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/janowianka-janow-lubelski/",
+  "opis": "bazaherbow.pl: „Janowianka Janów Lubelski” (Powiat janowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.82, sprawdzone na arkuszu), oryginał JanowiankaJL.png",
+  "obrobka": "alfa"
  },
  "149": {
   "status": "nowy",
@@ -138,11 +148,16 @@
  "246": {
   "status": "nowy",
   "klucz": "246",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/0/4e33338e75a97db1daf15aaa29bbb6d8207e99.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/OrletaLukow.png",
   "kolory": [
    "#f0f0f0",
    "#f01010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/0/4e33338e75a97db1daf15aaa29bbb6d8207e99.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orleta-lukow/",
+  "opis": "bazaherbow.pl: „Orlęta Łuków” (Powiat łukowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.97, sprawdzone na arkuszu), oryginał OrletaLukow.png",
+  "obrobka": "alfa"
  },
  "8353": {
   "status": "nowy",
@@ -265,11 +280,16 @@
  "8000": {
   "status": "nowy",
   "klucz": "8000",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/0/4e33338e75a97db1daf15aaa29bbb6d8207e99.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/OrletaLukow.png",
   "kolory": [
    "#f0f0f0",
    "#f01010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/0/4e33338e75a97db1daf15aaa29bbb6d8207e99.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orleta-lukow/",
+  "opis": "bazaherbow.pl: „Orlęta Łuków” (Powiat łukowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.97, sprawdzone na arkuszu), oryginał OrletaLukow.png",
+  "obrobka": "alfa"
  },
  "181": {
   "status": "nowy",
@@ -346,11 +366,16 @@
  "8672": {
   "status": "nowy",
   "klucz": "8672",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/0/75e28fd8aa86aa4d0e0cbec1b73c313dff6dc0.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/10/ChelmiankaChelm.png",
   "kolory": [
-   "#f0f0f0",
-   "#107010"
-  ]
+   "#307030",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/0/75e28fd8aa86aa4d0e0cbec1b73c313dff6dc0.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/chelmianka-chelm/",
+  "opis": "bazaherbow.pl: „Chełmianka Chełm” (Powiat chełmski) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał ChelmiankaChelm.png",
+  "obrobka": "alfa"
  },
  "49": {
   "status": "nowy",
@@ -1498,11 +1523,16 @@
  "7453": {
   "status": "nowy",
   "klucz": "7453",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/c/9401d78de348c12c9bfe60b871aeff58495f6b.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/10/LadaBilgoraj.png",
   "kolory": [
    "#f0f0f0",
    "#1070d0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/c/9401d78de348c12c9bfe60b871aeff58495f6b.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/lada-bilgoraj/",
+  "opis": "bazaherbow.pl: „Łada Biłgoraj” (Powiat biłgorajski) — ten sam znak co dotychczasowy plik (podobieństwo 0.88, sprawdzone na arkuszu), oryginał LadaBilgoraj.png",
+  "obrobka": "alfa"
  },
  "527": {
   "status": "nowy",
@@ -1781,11 +1811,16 @@
  "9894": {
   "status": "nowy",
   "klucz": "9894",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/8/b5aa89a84bc7c4061b2d27c8c7dc30bcc477ea.gif",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/JanowiankaJL.png",
   "kolory": [
    "#f0f0f0",
-   "#105090"
-  ]
+   "#1050b0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/8/b5aa89a84bc7c4061b2d27c8c7dc30bcc477ea.gif",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/janowianka-janow-lubelski/",
+  "opis": "bazaherbow.pl: „Janowianka Janów Lubelski” (Powiat janowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.82, sprawdzone na arkuszu), oryginał JanowiankaJL.png",
+  "obrobka": "alfa"
  },
  "9893": {
   "status": "nowy",

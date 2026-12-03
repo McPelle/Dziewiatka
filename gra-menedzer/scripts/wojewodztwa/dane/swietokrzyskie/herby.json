@@ -142,16 +142,17 @@
  "428": {
   "status": "nowy",
   "klucz": "428",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/d/d1457a7a3a52e848237050f75cf0978734ae1e.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://granat.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Granat Skarżysko-Kamienna”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/06/GranatSK.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/granat-skarzysko-kamienna/",
+  "opis": "bazaherbow.pl: „Granat Skarżysko-Kamienna” (Powiat skarżyski) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał GranatSK.png",
   "podobienstwo": 0.908,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/428.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/d/d1457a7a3a52e848237050f75cf0978734ae1e.png",
   "kolory": [
    "#f0f0f0",
-   "#301070"
-  ]
+   "#303090"
+  ],
+  "obrobka": "alfa"
  },
  "5202": {
   "status": "nowy",
@@ -242,16 +243,17 @@
  "430": {
   "status": "nowy",
   "klucz": "430",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/8/6dc6387990b82da7ccbf2cfc9f49d6c9404928.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://wisla-sandomierz.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Wisła Sandomierz”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/WislaSandomierz.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wisla-sandomierz/",
+  "opis": "bazaherbow.pl: „Wisła Sandomierz” (Powiat sandomierski) — ten sam znak co dotychczasowy plik (podobieństwo 0.91, sprawdzone na arkuszu), oryginał WislaSandomierz.png",
   "podobienstwo": 0.748,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/430.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/8/6dc6387990b82da7ccbf2cfc9f49d6c9404928.jpg",
   "kolory": [
    "#f0f0f0",
-   "#1070b0"
-  ]
+   "#b03030"
+  ],
+  "obrobka": "alfa"
  },
  "5290": {
   "status": "nowy",
@@ -593,11 +595,16 @@
  "10025": {
   "status": "nowy",
   "klucz": "10025",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/6/92653735d03e8101f6113e358c9ce99f32e627.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/10/CzarniPolaniec.png",
   "kolory": [
    "#f0d010",
-   "#101010"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/6/92653735d03e8101f6113e358c9ce99f32e627.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/czarni-polaniec/",
+  "opis": "bazaherbow.pl: „Czarni Połaniec” (Powiat staszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał CzarniPolaniec.png",
+  "obrobka": "alfa"
  },
  "5293": {
   "status": "nowy",

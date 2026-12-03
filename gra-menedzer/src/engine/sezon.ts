@@ -1052,7 +1052,7 @@ export function zagrajKolejke(s: StanGry) {
         if (kd.trybunaImienia) widzowie = Math.round(widzowie * 1.02); // trybuna legendy — duma, komplet częściej
         if (kd.poziom >= 3 && kd.oswietlenie) widzowie = Math.round(widzowie * 1.02); // mecze pod światłami — więcej chętnych wieczorem
         if (terminWieczorny) widzowie = Math.round(widzowie * 1.03); // wieczorna transmisja prime time ściąga więcej widzów
-        { const tv3 = transmisjaRegionalna(s, kd.id, gosc); if (tv3.frek > 1) { widzowie = Math.round(widzowie * tv3.frek); if (kd.id === s.mojKlub) { kd.kasa += tv3.premia; wiadomosc(s, `📺 Mecz w ${tv3.stacja} — premia za transmisję ${zl(tv3.premia)}, kamery ściągnęły kibiców.`); } } }
+        { const tv3 = transmisjaRegionalna(s, kd.id, gosc); if (tv3.frek > 1) { widzowie = Math.round(widzowie * tv3.frek); if (kd.id === s.mojKlub) { kd.kasa += tv3.premia; wiadomosc(s, `📺 ${tv3.stacja} transmitowała mecz — premia za transmisję ${zl(tv3.premia)}, kamery ściągnęły kibiców.`); } } }
         widzowie = Math.round(widzowie * mnoznikKomfortu(kd.obiekty, mrozSnieg || /deszcz|ulew|burz/i.test(pog.nazwa)));
         // Budowy na stadionie: zamknięte sektory i mniej chętnych (hałas, brak parkingu, kolejki).
         const ut = utrudnieniaMeczu(s);

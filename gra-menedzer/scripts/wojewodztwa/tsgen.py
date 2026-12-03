@@ -136,6 +136,25 @@ def pp_domyslny(kf, m):
             "zrodlo": f"{kf['zpn']['mian']}: struktura pucharu z regiowyniki.pl ({len(podokr)} pucharów podokręgów → etap wojewódzki); szczegóły regulaminu PP nieustalone"}
 
 
+# Media regionu w grze są WYMYŚLONE (zasada gry: żadnych prawdziwych mediów ani marek). Konfiguracja „media” musi mieć
+# nazwy fikcyjne; znane prawdziwe marki zatrzymują generator. Brak „media” → nazwy fikcyjne z przymiotnika województwa.
+PRAWDZIWE_MEDIA = re.compile(r"\bTVP|Polsat|Canal\+|Eleven|Polskie Radio|\bRMF\b|Radio ZET|Echo Dnia|\bNowiny\b|nowiny24|"
+                             r"Dziennik (Łódzki|Wschodni|Bałtycki|Zachodni|Polski|Elbląski)|Gazeta (Krakowska|Pomorska|Olsztyńska|Lubuska|Wrocławska|Wyborcza|Codzienna)|"
+                             r"Głos (Szczeciński|Wielkopolski|Pomorza|Koszaliński)|Kurier (Poranny|Lubelski|Szczeciński)|Nowa Trybuna|Tygodnik Siedlecki|"
+                             r"Super Express|\bFakt\b|Przegląd Sportowy|Sport\.pl|Weszło|Meczyki|Kronika Tygodnia|"
+                             r"Radio (Kraków|Gdańsk|Szczecin|Olsztyn|Białystok|Zachód|Opole|Wrocław|Katowice|Łódź|Lublin|Poznań|Kielce|Rzeszów|Koszalin|Piekary|Eska|Maryja)|\bPiK\b|\bRDC\b", re.I)
+
+
+def media_gry(kf):
+    m = kf.get("media") or {
+        "gazeta": f"{kf['przym'].capitalize()} Gazeta Boiskowa", "tv": f"{kf['przym'].capitalize()} Telewizja Boiskowa",
+        "radio": f"Radio Boisko {kf['etykieta']}", "portal": f"boiska-{slug(kf['etykieta'])}.pl"}
+    zle = [v for v in m.values() if PRAWDZIWE_MEDIA.search(v)]
+    if zle:
+        raise SystemExit(f"konfig/{kf['plik']}.json „media”: prawdziwe media {zle} — wpisz nazwy wymyślone (zasada gry)")
+    return m
+
+
 def rejestr(lista):
     L = [NAGLOWEK, "// Rejestr województw dodanych generatorem (bez importów modułów gry — bezpieczny dla cykli). Wpięty w: engine/zpn.ts,\n"
          "// engine/regiony.ts, engine/kalendarz.ts, engine/regulyZpn.ts, engine/region.ts, engine/ppZpn.ts, engine/zmiany.ts,\n"
@@ -191,6 +210,7 @@ def rejestr(lista):
                 L.append(f"  {J(l['nazwa'])}: {J(ofic.replace('{et}', l['et']).replace('{nr}', str(l.get('nr', ''))))},\n")
     L.append("};\n\n")
     for kf, m in lista:
+        kf["media"] = media_gry(kf)
         if not kf.get("pp"):
             kf["pp"] = pp_domyslny(kf, m)
         if not kf.get("zmianyTab"):

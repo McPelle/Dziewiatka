@@ -66,7 +66,7 @@ Regulaminy (wpisywać tylko ze źródeł; czego nie ma — opisać w `braki`, wt
 `zpn` (młodzieżowcy, limit spoza UE, zmiany, dogrywki; `zrodlo` z paragrafami), `reguly` (`"IV>OKR"`, `"OKR>A"`, … jak
 `engine/regulyZpn.ts`: `awans`, `spadekMin`, `opis`, `baraz`, `podokregi`), `wymiana`, `pp` (regulamin pucharu w formacie
 `engine/ppZpn.ts`), `zmianyTab`, `zmianyPuchar`, `nazwyOficjalne` (po szczeblu `IV/OKR/A/B` lub kluczu grupy
-`Klasa_A/Kielce_I`, `{et}` = etykieta grupy), `media`, `branze`, `gwara`, `sasiad`.
+`Klasa_A/Kielce_I`, `{et}` = etykieta grupy), `media` (nazwy WYMYŚLONE — gazeta, telewizja, radio, portal; prawdziwe media zatrzymują etap `ts`, brak pola → nazwy z przymiotnika województwa), `branze`, `gwara`, `sasiad`.
 Ręczne poprawki danych: `nazwyFutbolowo` (nazwa w tabeli → nazwa na futbolowo), `kibiceRecznie` (grupy/derby/afiliacje ze źródłami), `tabeleZpn` (klucz grupy → URL oficjalnego terminarza ZPN, bez rozszerzenia), `przypisanie` (`"Klasa_B/X": "Klasa_A/Y"` — przydział grupy wg regulaminu), `etykiety`,
 `nazwy` (nazwa źródłowa → nazwa w grze), `miasta` (nazwa klubu → miejscowość), `pominGrupy`, `podokregi` (klucz grupy najniższej klasy → podokręg ZPN, gdy nazwy grup są tylko numerami — nazwa ścieżki „<Prefiks> — <podokręg> / klasa B gr. III” i podokręgi na mapie; źródło w `podokregiZrodlo`, np. Puchar Polski podokręgów z kart 90minut.pl/regiowyniki).
 

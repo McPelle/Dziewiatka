@@ -14,7 +14,7 @@ import { SCIEZKI } from "../../src/data/sciezki";
 import { rozpocznijKariere } from "../../src/engine/sezon";
 import { naszywkaMeczu, rozgrywkiMeczu, ZRODLA, type NaszywkiMeczu } from "../../src/engine/generatorNaszywek";
 import { reklamyStroju, zasadyReklam, NAZWA_MIEJSCA, mnoznikOferty, rozmiescUmowy } from "../../src/engine/generatorReklamStroju";
-import { komunikatNaszywek, sponsorTytularnyLigi, opaski, zasadyNapisow, brakiOznaczen, strojOkolicznosciowy } from "../../src/engine/generatorBrandinguLig";
+import { komunikatNaszywek, sponsorTytularnyLigi, opaski, zasadyNapisow, brakiOznaczen, edycjeMeczu, edycjaMeczu, katalogEdycji, opaskaKapitana, opaskaZalobna, nazwiskoNaKoszulce, numerNaSpodenkach, fairPlay } from "../../src/engine/generatorBrandinguLig";
 import { kluczLogoLigi } from "../../src/ui/logoKlucz";
 import { nazwaLigi } from "../../src/data/nazwyLigOficjalne";
 import { Los } from "../../src/engine/generatorSwiata/los";
@@ -204,11 +204,11 @@ function smaczki() {
   ok(!naszywkaMeczu(s, "Liga Mistrzów — Faza ligowa", id).naszywki.some((n) => n.id === "mistrz"), "mistrz: w LM tylko odznaki UEFA");
   k.zalozony = s.sezon - 100;
   const j = naszywkaMeczu(s, null, id); linia(`  jubileusz 100 lat: ${opisNaszywek(j)}`); ok(j.naszywki.some((n) => n.id.startsWith("jubileusz")), "jubileusz 100 lat");
-  const so = strojOkolicznosciowy(s, rozgrywkiMeczu(s, null, id), id); linia(`  strój okolicznościowy: ${so?.opis} — ${so?.zgoda}`); ok(so?.powod === "jubileusz", "strój jubileuszowy");
-  ok(strojOkolicznosciowy(s, rozgrywkiMeczu(s, "Liga Mistrzów — Faza ligowa", id), id) === null, "UEFA: bez stroju okolicznościowego");
+  const so = edycjaMeczu(s, rozgrywkiMeczu(s, null, id), id); linia(`  strój okolicznościowy: ${so?.opis} — ${so?.zgoda.kto}`); ok(so?.rodzaj === "jubileusz", "strój jubileuszowy");
+  const ju = edycjaMeczu(s, rozgrywkiMeczu(s, "Liga Mistrzów — Faza ligowa", id), id); ok(ju?.rodzaj === "jubileusz" && !ju.projekt.kolnierz && !!ju.projekt.herbJubileuszowy, "UEFA: tylko herb jubileuszowy (art. 14.04), bez koszulki okolicznościowej");
   const lis = naszywkaMeczu(s, null, id, { data: new Date(s.sezon, 10, 11) }); ok(lis.naszywki.some((n) => n.id === "11listopada"), "11 listopada");
   k.zalozony = s.sezon - 37;
-  const der = strojOkolicznosciowy(s, rozgrywkiMeczu(s, null, id), id, { derby: "Derby miasta" }); linia(`  derby: ${der?.opis} — ${der?.zgoda}`); ok(der?.powod === "derby", "strój derbowy");
+  const der = edycjaMeczu(s, rozgrywkiMeczu(s, null, id), id, { derby: "Derby miasta" }); linia(`  derby: ${der?.opis} — ${der?.zgoda.kto}`); ok(der?.rodzaj === "derby", "strój derbowy");
   k.zalozony = s.sezon - 100;
   przenies(s, id, 2);
   const dor = naszywkaMeczu(s, null, id), mal = naszywkaMeczu(s, null, id, { niepelnoletni: true });
@@ -219,6 +219,55 @@ function smaczki() {
   ok(r.konflikty.length === 1 && !r.konflikty[0].zakazNaStroju, "konflikt branżowy: bez zakazu na stroju (brak zapisu w Podręczniku)");
   for (const p of [1, 2, 6]) { const rz = rozgrywkiMeczu(s, null, s.ligi[p - 1].kluby[0]); const n = zasadyNapisow(rz), o = opaski(rz); linia(`  napisy p.${p}: ${n.numery}; ${n.nazwisko}; ${n.czcionka} | opaska: ${o.kapitan.opis}`); }
   for (const b of brakiOznaczen({ ...s, trofeaKlubow: { [id]: [1, 2, 3].map((x) => ({ sezon: s.sezon - x, kod: "ekstraklasa-1", nazwa: "", rozgrywki: "", klub: "" })) } }, id)) linia(`  brak: ${b}`);
+}
+
+// ——————————————————————————— edycje specjalne, opaski, napisy ———————————————————————————
+function edycje() {
+  linia("\n════════ EDYCJE SPECJALNE · OPASKI · NAPISY ════════");
+  const s = swiat(); const id = s.mojKlub; const k = s.kluby[id];
+  k.zalozony = s.sezon - 100; (s.trofeaKlubow ??= {})[id] = [{ sezon: s.sezon - 25, kod: "ekstraklasa-1", nazwa: "", rozgrywki: "", klub: k.nazwa }];
+  const barwyT: [string, string] = ["#1d4fa0", "#ffffff"];
+  for (const p of [1, 2, 4, 6]) {
+    przenies(s, id, p); const r = rozgrywkiMeczu(s, null, id);
+    const kat = katalogEdycji(s, r, id, { barwy: barwyT, wzor: "pasy", derby: "Derby miasta" });
+    linia(`  poziom ${p} · ${r.nazwa}`);
+    for (const { edycja: e, kiedy } of kat) {
+      linia(`    ${e.nazwa.padEnd(36)} ${kiedy.padEnd(42)} kolorów ${e.kolorow} · zgoda: ${e.zgoda.wymagana ? e.zgoda.kto : "—"} (${e.zgoda.pewnosc})`);
+      ok(!!e.zgoda.zrodlo, `${e.rodzaj}: zgoda bez źródła`);
+      if (p <= 4 && e.rodzaj !== "jubileusz") ok(e.kolorow <= 3, `poziom ${p} ${e.rodzaj}: więcej niż 3 kolory (art. 6 ust. 5)`);
+      ok(p >= 5 ? !e.zgoda.wymagana : e.zgoda.wymagana, `poziom ${p} ${e.rodzaj}: warunek zgody`);
+      if (e.projekt.napisKark) ok(!/tęcz|rainbow|lgbt|polit|relig/i.test(e.projekt.napisKark), `${e.rodzaj}: hasło niedozwolone (IFAB 4)`);
+    }
+    ok(["jubileusz", "derby", "niepodlegla", "retro", "charytatywna"].every((x) => kat.some((y) => y.edycja.rodzaj === x)), `poziom ${p}: katalog niepełny (${kat.map((x) => x.edycja.rodzaj)})`);
+  }
+  przenies(s, id, 1);
+  const roz = s.ligi.slice(0, 3).flatMap((l) => l.kluby).filter((kid) => katalogEdycji(s, rozgrywkiMeczu(s, null, kid), kid, { barwy: ["#1d4fa0", "#ffffff"] }).some((x) => x.edycja.rodzaj === "rozowa")).length;
+  linia(`  edycja „różowa” (październik): ${roz} klubów z 3 najwyższych lig`); ok(roz > 0, "edycja profilaktyczna u części klubów");
+  // 11.11 przy barwach bez bieli i czerwieni — w lidze PZPN/Ekstraklasie tylko flaga (limit 3 kolorów)
+  const n4 = edycjeMeczu(s, rozgrywkiMeczu(s, null, id), id, { data: new Date(s.sezon, 10, 11), barwy: ["#1f7a43", "#f1c40f"] }).find((e) => e.rodzaj === "niepodlegla");
+  ok(!!n4 && !n4.projekt.mankiety && !!n4.projekt.flagaKark, "11.11 przy zielono-żółtych barwach: tylko flaga (bez biało-czerwonych mankietów)");
+  const n5 = edycjeMeczu(s, rozgrywkiMeczu(s, null, id), id, { data: new Date(s.sezon, 10, 11), barwy: ["#ffffff", "#d4213d"] }).find((e) => e.rodzaj === "niepodlegla");
+  ok(!!n5?.projekt.mankiety, "11.11 przy biało-czerwonych barwach: pełne mankiety");
+  ok(!edycjeMeczu(s, rozgrywkiMeczu(s, null, id), id, { derby: "Derby", u_siebie: false }).some((e) => e.rodzaj === "derby" || e.rodzaj === "jubileusz"), "wyjazd: bez edycji derbowej i jubileuszowej");
+  ok(edycjeMeczu(s, rozgrywkiMeczu(s, "Sparing — X", id), id).length === 0, "sparing: bez edycji");
+  ok(!edycjeMeczu(s, rozgrywkiMeczu(s, "Liga Mistrzów — Faza ligowa", id), id, { derby: "Derby" }).some((e) => e.rodzaj === "derby"), "UEFA: bez koszulki derbowej (tylko zgłoszone stroje)");
+  // opaski
+  const ok1 = opaskaKapitana(rozgrywkiMeczu(s, "Liga Mistrzów — Faza ligowa", id)), ok2 = opaskaKapitana(rozgrywkiMeczu(s, "Liga Mistrzów — 2. runda eliminacji", id));
+  const ok3 = opaskaKapitana(rozgrywkiMeczu(s, null, id), { data: new Date(s.sezon, 10, 10) }), ok4 = opaskaKapitana(rozgrywkiMeczu(s, null, id));
+  for (const [n, o] of [["UEFA faza ligowa", ok1], ["UEFA eliminacje", ok2], ["11.11", ok3], ["Ekstraklasa", ok4]] as const) linia(`  opaska kapitana — ${n.padEnd(17)} ${o.kolor} ${o.opis} (${o.pewnosc})`);
+  ok(/kampanii UEFA/.test(ok1.opis) && !/kampanii/.test(ok2.opis), "opaska UEFA: kampania od fazy ligowej, w eliminacjach klubowa");
+  ok(ok3.obwodka === "#d4213d", "opaska 11.11 biało-czerwona");
+  ok([ok1, ok2, ok3, ok4].every((o) => !/tęcz|rainbow/i.test(o.opis)), "opaski bez symboli politycznych/światopoglądowych");
+  const zal = opaskaZalobna("pamięć zmarłego kibica"); linia(`  żałoba: ${zal?.opis}`); ok(zal?.kolor === "#111111" && opaskaZalobna(null) === null, "czarna opaska żałobna");
+  // napisy i numery
+  for (const [we, wy] of [["Żółkiewski", "ŻÓŁKIEWSKI"], ["Łęczna-Ćwik", "ŁĘCZNA-ĆWIK"], ["Kowalski", "KOWALSKI"]]) ok(nazwiskoNaKoszulce(we) === wy, `nazwisko ${we} → ${nazwiskoNaKoszulce(we)}`);
+  ok(nazwiskoNaKoszulce("Nowak", { pseudonim: "Kuba" }) === "KUBA", "pseudonim zamiast nazwiska (art. 6 ust. 13, UEFA 11.01)");
+  linia(`  nazwiska: ${["Żółkiewski", "Łęczna-Ćwik", "Ślązak", "Źrebiec"].map((x) => nazwiskoNaKoszulce(x)).join(", ")}`);
+  const nu = numerNaSpodenkach(rozgrywkiMeczu(s, "Liga Mistrzów — Faza ligowa", id)), nl = numerNaSpodenkach(rozgrywkiMeczu(s, null, id)), nz = numerNaSpodenkach(rozgrywkiMeczu(s, null, s.ligi[6].kluby[0]));
+  linia(`  numer na spodenkach: UEFA ${nu.nogawka} ${nu.wysCm.join("–")} cm · liga ${nl.nogawka} ${nl.wysCm.join("–")} cm · ZPN obowiązkowy: ${nz.obowiazkowy}`);
+  ok(nu.nogawka === "dowolna" && nu.wysCm[1] === 15 && nl.nogawka === "prawa" && nl.wysCm[1] === 12 && !nz.obowiazkowy, "numery na spodenkach wg UEFA 10.05 / Podręcznika art. 6 ust. 11");
+  const fl = fairPlay(rozgrywkiMeczu(s, null, id)), fu = fairPlay(rozgrywkiMeczu(s, "Liga Mistrzów — Faza ligowa", id));
+  linia(`  Fair Play — liga: ${fl.opis} · UEFA: ${fu.opis}`); ok(!fl.naszywka && fu.naszywka, "Fair Play: w lidze brak naszywki, w UEFA RESPECT");
 }
 
 // ——————————————————————————— determinizm ———————————————————————————
@@ -232,7 +281,7 @@ function determinizm() {
   linia(`  źródeł w tabeli: ${Object.keys(ZRODLA).length}`);
 }
 
-const T: Record<string, () => void> = { ligi, puchary, kariera, tydzien, reklamy, smaczki, determinizm };
+const T: Record<string, () => void> = { ligi, puchary, kariera, tydzien, reklamy, smaczki, edycje, determinizm };
 for (const [n, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === n) f();
 linia(`\n${bledy ? "✗" : "✓"} testów: ${testy}, błędów: ${bledy}`);
 process.exit(bledy ? 1 : 0);

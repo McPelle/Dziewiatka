@@ -66,7 +66,7 @@ for i in range(0, len(osoby), 200):
 fed = sorted(fed)
 zap = """SELECT ?t ?it ?zal ?siedziba ?prezes ?www ?lpl WHERE { VALUES ?t { %s } ?a schema:about ?it; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t.
   OPTIONAL { ?it wdt:P571 ?zal } OPTIONAL { ?it wdt:P159 ?s . ?s rdfs:label ?siedziba FILTER(lang(?siedziba)="en") }
-  OPTIONAL { ?it wdt:P488 ?pr . ?pr rdfs:label ?prezes FILTER(lang(?prezes)="en") } OPTIONAL { ?it wdt:P856 ?www }
+  OPTIONAL { ?it p:P488 ?ps . ?ps ps:P488 ?pr . FILTER NOT EXISTS { ?ps pq:P582 ?koniec } ?pr rdfs:label ?prezes FILTER(lang(?prezes)="en") } OPTIONAL { ?it wdt:P856 ?www }
   OPTIONAL { ?it rdfs:label ?lpl FILTER(lang(?lpl)="pl") } }""" % " ".join(lit(t) for t in fed)
 for r in sparql(zap):
     f = wyn["federacje"].setdefault(v(r, "t"), {"qid": q_(v(r, "it"))})

@@ -79,7 +79,8 @@ Kluby = poziomy 2 i 3 w `src/data/kluby.ts` (`KLUBY_PRAWDZIWE[2]`, `[3]`), kadry
 Wyjście: `assets/budowa-realna/i-liga.json`, `assets/budowa-realna/ii-liga.json`; raport pokrycia (per klub, braki,
 sprzeczne źródła, różnice ≥ 3 cm względem rosteru gry) w `scripts/budowa-realna/.cache/raport-ligi.txt`.
 
-Źródła w kolejności pierwszeństwa (osobno dla wzrostu i wagi; pierwsze niepuste wygrywa, sprzeczności ≥ 3 cm w raporcie):
+Źródła w kolejności pierwszeństwa (osobno dla wzrostu i wagi; pierwsze niepuste wygrywa; rozbieżność ≥ 3 cm trafia do raportu,
+≥ 5 cm — wzrost jest pomijany jako niepewny):
 1. **Oficjalne strony klubów** z danymi w HTML (`kluby_ligi.py`): tspodbeskidzie.pl, stalrzeszow.pl, gornikleczna.pl,
    sokolkleczew.pl, sandecja.pl, arka.gdynia.pl (tam tylko wiek → dopasowanie imię+nazwisko+wiek ±1).
 2. **90minut.pl** — kadra sezonu 2026/27 (`kadra.php`, runda jesienna i wiosenna) → karta zawodnika „Wzrost / waga”;

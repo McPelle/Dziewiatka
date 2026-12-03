@@ -1,0 +1,347 @@
+"""Scalenie danych → pliki gry src/data/reprezentacje-zagraniczne/{kraje,kadry,flagi,stadiony,otoczenie}.ts.
+Wejście (.dane/): parsed.json (parsuj.py), wikidane.json (wikidane.py), kity_klas.json (kity_klas.py z pipeline'u klubów),
+ranking.json, flagi.json + flagi/*.svg (flagi.py), osm_z.json (osm.py), emblematy.json (opis emblematów — ręcznie, z obejrzenia
+oryginałów). Nic nie zgadujemy: brak w źródłach = pole puste."""
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from wspolne import B, GRA, TU
+
+P = json.load(open(f"{B}/parsed.json"))
+WD = json.load(open(f"{B}/wikidane.json")) if os.path.exists(f"{B}/wikidane.json") else {"osoby": {}, "federacje": {}, "druzyny": {}, "stadiony": {}}
+KITY = json.load(open(f"{B}/kity_klas.json")) if os.path.exists(f"{B}/kity_klas.json") else {}
+RANK = json.load(open(f"{B}/ranking.json"))
+FL = json.load(open(f"{B}/flagi.json")) if os.path.exists(f"{B}/flagi.json") else {}
+OSM = json.load(open(f"{B}/osm_z.json")) if os.path.exists(f"{B}/osm_z.json") else {}
+EMB = json.load(open(os.path.join(TU, "emblematy.json"))) if os.path.exists(os.path.join(TU, "emblematy.json")) else {}
+D = os.path.join(GRA, "src", "data", "reprezentacje-zagraniczne")
+os.makedirs(D, exist_ok=True)
+
+KRAJ_KOD = dict(re.findall(r'\{ kod: "([A-Z]{3})", nazwa: "([^"]+)"', open(os.path.join(GRA, "src/data/kluby-europejskie/kraje.ts"), encoding="utf-8").read()))
+KRAJ_KOD.update({k["kod"]: k["pl"] for k in P.values()})
+KRAJ_KOD.update({"NLD": "Holandia", "DEU": "Niemcy", "PRT": "Portugalia", "CHE": "Szwajcaria", "HRV": "Chorwacja", "DNK": "Dania", "GRC": "Grecja", "BGR": "Bułgaria",
+                 "SVN": "Słowenia", "LVA": "Łotwa", "KOS": "Kosowo", "KVX": "Kosowo", "ARG": "Argentyna", "BRA": "Brazylia", "URU": "Urugwaj", "USA": "Stany Zjednoczone",
+                 "FAR": "Wyspy Owcze", "IRE": "Irlandia", "ITA": "Włochy", "ESP": "Hiszpania", "CHI": "Chile", "PER": "Peru", "VEN": "Wenezuela", "NGA": "Nigeria", "CMR": "Kamerun",
+                 "KSA": "Arabia Saudyjska", "UAE": "Zjednoczone Emiraty Arabskie", "QAT": "Katar", "CHN": "Chiny", "Germany": "Niemcy", "Netherlands": "Holandia"})
+RANK_ALIAS = {"United States": "USA", "Iran": "IR Iran", "Ivory Coast": "Côte d'Ivoire", "South Korea": "Korea Republic", "Turkey": "Türkiye", "DR Congo": "Congo DR",
+              "Czech Republic": "Czechia", "Cape Verde": "Cabo Verde", "New Zealand": "Aotearoa New Zealand"}
+
+ROLE = {"head coach": "Selekcjoner", "manager": "Selekcjoner", "coach": "Trener", "assistant coach": "Asystent selekcjonera", "assistant coaches": "Asystent selekcjonera",
+        "assistant manager": "Asystent selekcjonera", "assistant head coach": "Asystent selekcjonera", "assistant": "Asystent", "assistants": "Asystent",
+        "goalkeeping coach": "Trener bramkarzy", "goalkeeper coach": "Trener bramkarzy", "goalkeeping coaches": "Trener bramkarzy", "goalkeeper coaches": "Trener bramkarzy",
+        "fitness coach": "Trener przygotowania fizycznego", "fitness coaches": "Trener przygotowania fizycznego", "physical coach": "Trener przygotowania fizycznego",
+        "athletic coach": "Trener przygotowania motorycznego", "conditioning coach": "Trener przygotowania motorycznego", "physiotherapist": "Fizjoterapeuta",
+        "physiotherapists": "Fizjoterapeuta", "physio": "Fizjoterapeuta", "doctor": "Lekarz", "team doctor": "Lekarz", "doctors": "Lekarz", "team doctors": "Lekarz",
+        "analyst": "Analityk", "match analyst": "Analityk", "video analyst": "Analityk wideo", "performance analyst": "Analityk", "analysts": "Analityk",
+        "sporting director": "Dyrektor sportowy", "technical director": "Dyrektor techniczny", "team manager": "Kierownik drużyny", "kit manager": "Kierownik sprzętu",
+        "general manager": "Dyrektor reprezentacji", "director": "Dyrektor", "masseur": "Masażysta", "nutritionist": "Dietetyk", "psychologist": "Psycholog",
+        "press officer": "Rzecznik prasowy", "media officer": "Rzecznik prasowy", "scout": "Skaut", "chief scout": "Szef skautingu", "set piece coach": "Trener stałych fragmentów"}
+
+
+def rola_pl(r):
+    x = r.lower().strip(" :")
+    if x in ROLE:
+        return ROLE[x]
+    for k, v in sorted(ROLE.items(), key=lambda kv: -len(kv[0])):
+        if k in x:
+            return v
+    return r
+
+
+def dziel(nazwa, sort=""):
+    """Imię i nazwisko: wg „sortname” (Nazwisko, Imię) z szablonu; inaczej ostatni wyraz = nazwisko. Jednoczłonowe (Brazylia) → nazwisko."""
+    nazwa = re.sub(r"\s*\(.*?\)", "", nazwa).strip()
+    cz = nazwa.split()
+    if len(cz) <= 1:
+        return "", nazwa
+    if sort and "," in sort:
+        n = len(sort.split(",")[0].split())
+        if 0 < n < len(cz):
+            return " ".join(cz[:-n]), " ".join(cz[-n:])
+    return " ".join(cz[:-1]), cz[-1]
+
+
+def kolor(h):
+    h = (h or "").strip().lstrip("#")
+    return "#" + h.lower() if re.fullmatch(r"[0-9A-Fa-f]{6}", h) else None
+
+
+def komplet(klucz, st, nr):
+    kl = KITY.get(f"{klucz}|{nr}", {})
+    body, la, sh, so = kolor(st.get("body")), kolor(st.get("leftarm")), kolor(st.get("shorts")), kolor(st.get("socks"))
+    kos = kl.get("koszulka") or body
+    if not kos:
+        return None
+    c = {"koszulka": kos}
+    wz = kl.get("wzor")
+    if not wz:
+        p = (st.get("pattern_b") or "").lower()
+        wz = ("pasy" if re.search(r"stripe|vertical", p) else "pasyPoziome" if re.search(r"hoop|horizontal", p) else "szarfa" if "sash" in p
+              else "polowki" if "halves" in p or "half" in p else "kratka" if re.search(r"check|quarter", p) else None)
+        if not wz and la and body and la != body and not p:
+            wz = "rekawy"
+    if wz:
+        c["wzor"] = wz
+
+    def rozne(a, b):
+        return a and b and sum(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) for i in (1, 3, 5)) > 90
+    k2 = kl.get("kolor2") or (la if rozne(la, kos) else None) or (sh if rozne(sh, kos) else None) or (so if rozne(so, kos) else None)
+    if k2:
+        c["kolor2"] = k2
+    if kl.get("kolnierz"):
+        c["kolnierz"] = kl["kolnierz"]
+    c["spodenki"] = kl.get("spodenki") or sh or kos
+    c["getry"] = kl.get("getry") or so or c["spodenki"]
+    m = re.search(r"_[a-z]{2,4}(\d{2})", st.get("pattern_b") or st.get("pattern_la") or "")
+    if m:
+        c["sezon"] = "20" + m.group(1)
+    c["rodzaj"] = {"1": "domowy", "2": "wyjazdowy", "3": "trzeci"}[nr]
+    return c
+
+
+MIES = {"January": "stycznia", "February": "lutego", "March": "marca", "April": "kwietnia", "May": "maja", "June": "czerwca", "July": "lipca", "August": "sierpnia",
+        "September": "września", "October": "października", "November": "listopada", "December": "grudnia"}
+WYN = [(r"\bChampions\b", "mistrzostwo"), (r"\bWinners\b", "zwycięstwo"), (r"\bRunners-up\b", "wicemistrzostwo"), (r"\bThird place\b", "3. miejsce"),
+       (r"\bFourth place\b", "4. miejsce"), (r"\bSemi-finals?\b", "półfinał"), (r"\bQuarter-finals?\b", "ćwierćfinał"), (r"\bRound of 16\b", "1/8 finału"),
+       (r"\bRound of 32\b", "1/16 finału"), (r"\bGroup stage\b", "faza grupowa"), (r"\bFirst round\b", "1. runda"), (r"\bSecond round\b", "2. runda"),
+       (r"\bAs Yugoslavia\b", "jako Jugosławia"), (r"\bAs Czechoslovakia\b", "jako Czechosłowacja"), (r"\bAs Soviet Union\b", "jako ZSRR"), (r"\bAs West Germany\b", "jako RFN"),
+       (r"\bAs Germany\b", "jako Niemcy"), (r"\bAs Serbia\b", "jako Serbia"), (r"\bAs FR Yugoslavia/Serbia and Montenegro\b", "jako FR Jugosławia / Serbia i Czarnogóra"),
+       (r"\bAs Russia\b", "jako Rosja"), (r"\bAs CIS\b", "jako WNP"), (r"\bAs Zaire\b", "jako Zair"), (r"\bAs DR Congo\b", "jako DR Konga"), (r"\bGold medal\b", "złoty medal"),
+       (r"\bSilver medal\b", "srebrny medal"), (r"\bBronze medal\b", "brązowy medal"), (r"\bLeague [A-D]\b", lambda m: "Dywizja " + m.group(0)[-1]), (r"\bfinals?\b", "finał")]
+
+
+def pl_tekst(s):
+    if not s:
+        return s
+    for a, b in WYN:
+        s = re.sub(a, b, s)
+    for a, b in MIES.items():
+        s = re.sub(r"\b%s\b" % a, b, s)
+    return s
+
+
+TURN = {"world cup": "Mistrzostwa świata", "regional cup": None, "2ndregional cup": "Liga Narodów UEFA (turniej finałowy)", "confederations cup": "Puchar Konfederacji",
+        "uefau21champ": "Mistrzostwa Europy U-21", "uefau19champ": "Mistrzostwa Europy U-19", "uefau17champ": "Mistrzostwa Europy U-17", "u20 world cup": "Mistrzostwa świata U-20",
+        "fifau20wc": "Mistrzostwa świata U-20", "fifau17wc": "Mistrzostwa świata U-17", "u17 world cup": "Mistrzostwa świata U-17", "olympics": "Igrzyska olimpijskie",
+        "uefau18champ": "Mistrzostwa Europy U-18", "uefau16champ": "Mistrzostwa Europy U-16"}
+REG = {"European Championship": "Mistrzostwa Europy", "UEFA European Championship": "Mistrzostwa Europy", "Copa América": "Copa América", "Africa Cup of Nations": "Puchar Narodów Afryki",
+       "AFC Asian Cup": "Puchar Azji", "Asian Cup": "Puchar Azji", "CONCACAF Gold Cup": "Złoty Puchar CONCACAF", "Gold Cup": "Złoty Puchar CONCACAF", "OFC Nations Cup": "Puchar Narodów Oceanii",
+       "CONCACAF Championship": "Mistrzostwa CONCACAF"}
+
+
+def turnieje(t):
+    out = []
+    reg = REG.get((t.get("regional_name") or {}).get("nazwa", ""), (t.get("regional_name") or {}).get("nazwa"))
+    for k, v in t.items():
+        if k == "regional_name":
+            continue
+        kl = k.lower().replace(" ", "").replace("-", "")
+        nazwa = TURN.get(k.lower()) or TURN.get(kl) or (reg if k.lower() == "regional cup" else None)
+        if not nazwa:
+            for a, b in TURN.items():
+                if b and a.replace(" ", "") == kl:
+                    nazwa = b
+            nazwa = nazwa or ("Mistrzostwa kontynentu" if "regional" in kl else k)
+        x = {"nazwa": nazwa}
+        if v.get("apps"):
+            x["udzialy"] = pl_tekst(v["apps"])
+        if v.get("first"):
+            x["pierwszy"] = pl_tekst(v["first"])
+        if v.get("best"):
+            x["najlepszy"] = pl_tekst(v["best"])
+        out.append(x)
+    return out
+
+
+# ——— stadiony: nazwa bez marek (zasada gry: bez prawdziwych marek) ———
+MARKI = re.compile(r"\b(Allianz|Emirates|Etihad|Signal Iduna|Red Bull|Mercedes-Benz|Volkswagen|Veltins|PreZero|Strawberry|Friends|Tele2|Telia|Telenor|Ziraat|Rams|Vodafone|"
+                   r"Türk Telekom|Ülker|Şükrü|Aviva|Pinatar|Groupama|Orange|Generali|Citi|MetLife|SoFi|AT&T|Mercedes|Hard Rock|Lumen|BMO|Rogers|BC Place|Arena Națională|"
+                   r"Huawei|Wanda|Cívitas|Metropolitano|Puskás|Pancho|Ghelamco|Lotto|PGE|Energa|Polsat|Tauron|Unity|Doosan|Gazprom|Ziggo|Philips|Johan|Mapei|Dacia|Unibet|Bet|"
+                   r"Casino|Kia|Hyundai|Samsung|Toyota|Nissan|Ford|Coca|Pepsi|Ford|AFAS|Abe|Eleda|Bravida|Borås|Tre|Elisa|Bolt|OlyBet|A\. Le Coq|Le Coq|Stožice|Toumba)\b")
+NEUTR = {"Strawberry Arena": "Nationalarenan", "Friends Arena": "Nationalarenan"}
+
+
+def nazwa_stadionu(s):
+    n = s.get("npl") or s.get("nazwa") or ""
+    n = NEUTR.get(n, n)
+    if re.search(r"\b(Allianz|Emirates|Etihad|Signal Iduna|Red Bull|Mercedes-Benz|Volkswagen|Veltins|PreZero|Strawberry|Telia|Ziraat|Rams|Vodafone|Türk Telekom|Ülker|Aviva|"
+                 r"Groupama|Orange|MetLife|SoFi|AT&T|Hard Rock|Lumen|BMO|Huawei|Wanda|Cívitas|Ghelamco|Lotto|PGE|Energa|Polsat|Tauron|Unibet|Doosan|Gazprom|Ziggo|Philips|"
+                 r"AFAS|Mapei|Dacia|Bolt|OlyBet|A\. Le Coq|Le Coq|Coca|Pepsi|Hyundai|Samsung|Toyota|Kia|Elisa|Tele2|Telenor|Unity|Borås Arena)\b", n):
+        return f"Stadion narodowy, {s.get('miasto')}" if s.get("miasto") else None, True
+    return n, False
+
+
+def stadiony(kod, kat, d):
+    out, widz = [], set()
+    kand = list(WD["druzyny"].get(d.get("qid") or "", []))
+    art = d.get("stadionArt")
+    if art and WD.get("stadionyArt", {}).get(art):
+        kand.insert(0, WD["stadionyArt"][art])
+    for q in kand:
+        if q in widz or q not in WD["stadiony"]:
+            continue
+        widz.add(q)
+        s = WD["stadiony"][q]
+        n, neutr = nazwa_stadionu(s)
+        if not n:
+            continue
+        x = {"id": q, "nazwa": n, "zrodlo": f"https://www.wikidata.org/wiki/{q}" + (" (nazwa bez marki sponsora)" if neutr else "")}
+        if s.get("miasto"):
+            x["miasto"] = s["miasto"]
+        if s.get("pojemnosc"):
+            x["pojemnosc"] = s["pojemnosc"]
+        if s.get("lat") is not None:
+            x["lat"], x["lon"] = s["lat"], s["lon"]
+        out.append(x)
+    if not out and d.get("stadion") and not re.search(r"various|#", d["stadion"], re.I) and not MARKI.search(d["stadion"]):
+        out.append({"nazwa": d["stadion"], "zrodlo": d["url"]})
+    return out
+
+
+def osoba(nazwa, art, rola, kraj_kod=None):
+    imie, nazw = dziel(nazwa)
+    o = {"rola": rola, "imie": imie, "nazwisko": nazw}
+    w = WD["osoby"].get(art or "", {})
+    if kraj_kod and KRAJ_KOD.get(kraj_kod):
+        o["kraj"] = KRAJ_KOD[kraj_kod]
+    elif w.get("kraj"):
+        o["kraj"] = w["kraj"]
+    if w.get("dataUr"):
+        o["dataUr"] = w["dataUr"]
+    return o
+
+
+KRAJE_FLAGI = {"GER": "GER", "NLD": "NED"}
+wynik, kadry, stad_sync, flagi, staty = {}, {}, {}, {}, {"zaw": 0, "wzrost": 0, "kity": 0}
+for kod, k in P.items():
+    kraj = k["pl"]
+    A = k["kat"]["A"]
+    fed_art = A.get("federacjaArt") or ""
+    fw = WD["federacje"].get(fed_art, {})
+    skrot = re.search(r"\(([A-ZÀ-Ž/\-\. ]{2,12})\)\s*$", A.get("federacja") or "")
+    fed = {"nazwa": re.sub(r"\s*;?\s*\([^)]*\)\s*$", "", A.get("federacja") or "").strip("; ") or fed_art, "zrodlo": A["url"]}
+    if fw.get("lpl"):
+        fed["nazwaPl"] = fw["lpl"]
+    if skrot:
+        fed["skrot"] = skrot.group(1).strip()
+    if fw.get("zalozona"):
+        fed["zalozona"] = fw["zalozona"]
+    if fw.get("siedziba"):
+        fed["siedziba"] = fw["siedziba"]
+    if fw.get("prezesi") and len(fw["prezesi"]) == 1:
+        fed["prezes"] = fw["prezesi"][0]
+    if fw.get("www"):
+        fed["www"] = fw["www"]
+    elif A.get("www"):
+        fed["www"] = re.sub(r"[\[\]].*", "", A["www"]).strip()
+    if fw.get("qid"):
+        fed["zrodlo"] += f" ; https://www.wikidata.org/wiki/{fw['qid']}"
+    r = {"kraj": kraj, "en": k["en"], "kod": kod, "konf": k["konf"], "ms2026": k["ms2026"], "federacja": fed, "kategorie": {}}
+    if A.get("przydomek"):
+        r["przydomek"] = A["przydomek"]
+    rw = RANK["wiersze"].get(RANK_ALIAS.get(k["en"], k["en"]))
+    if rw:
+        r["ranking"] = {"miejsce": rw["miejsce"], "pkt": rw["pkt"], "zmiana": rw["zmiana"], "data": pl_tekst(RANK["data"]), "zrodlo": RANK["zrodlo"]}
+        for a, b in (("max", "fifaMax"), ("maxData", "fifaMaxData"), ("min", "fifaMin"), ("minData", "fifaMinData")):
+            if A.get(b):
+                r["ranking"][a] = pl_tekst(A[b])
+    if k.get("bilansZPolska"):
+        r["bilansZPolska"] = {kk: vv for kk, vv in k["bilansZPolska"].items()}
+        r["bilansZPolska"]["stan"] = pl_tekst(r["bilansZPolska"]["stan"].replace("after match against Sweden", "po meczu ze Szwecją"))
+    if kod in EMB:
+        r["emblemat"] = EMB[kod]
+    if kod in FL and os.path.exists(f"{B}/flagi/{kod}.svg"):
+        r["flaga"] = {"plik": FL[kod]["plik"], "zrodlo": FL[kod]["strona"]}
+        sv = open(f"{B}/flagi/{kod}.svg", encoding="utf-8").read()
+        sv = re.sub(r"<\?xml.*?\?>|<!DOCTYPE.*?>|<!--.*?-->|<metadata.*?</metadata>|<title>.*?</title>", "", sv, flags=re.S)
+        sv = re.sub(r"<sodipodi:[^>]*?/>|<sodipodi:.*?</sodipodi:[^>]*>|\s(?:sodipodi|inkscape):[a-z-]+=\"[^\"]*\"", "", sv, flags=re.S)
+        sv = re.sub(r"(\d+\.\d{2})\d+", r"\1", sv)  # precyzja 2 miejsc — mniejszy plik, bez widocznej różnicy
+        flagi[kraj] = re.sub(r">\s+<", "><", sv).strip()
+    stad_sync[kraj] = {}
+    for kat, d in k["kat"].items():
+        x = {"sztab": [], "stadiony": stadiony(kod, kat, d), "pole": [], "turnieje": turnieje(d.get("turnieje") or {}), "zawodnikow": 0, "zrodla": [d["url"]]}
+        if d.get("trener"):
+            tr = re.split(r";", d["trener"])[0].strip()
+            if not re.search(r"team \d{4}", tr, re.I):
+                x["trener"] = osoba(re.sub(r"\s*\(.*?\)", "", tr), d.get("trenerArt"), "Selekcjoner")
+        for o in d["sztab"]:
+            rp = rola_pl(o["rola"])
+            if rp == "Selekcjoner" and x.get("trener"):
+                continue
+            x["sztab"].append(osoba(o["nazwa"], o.get("art"), rp, o.get("kraj")))
+        if d.get("kapitan"):
+            x["kapitan"] = d["kapitan"]
+        for a, b in (("najwiecejMeczow", "najwiecejMeczow"), ("krolStrzelcow", "krolStrzelcow")):
+            if d.get(b):
+                x[a] = d[b]
+        for a in ("pierwszyMecz", "najwyzszeZwyciestwo", "najwyzszaPorazka"):
+            if d.get(a):
+                x[a] = pl_tekst(d[a])
+        if d.get("powolanie"):
+            x["powolanie"] = d["powolanie"]
+        if d.get("stanKadry"):
+            x["stan"] = pl_tekst(d["stanKadry"])
+        for nr, st in (d.get("kity") or {}).items():
+            c = komplet(f"{kod}:{kat}", st, nr)
+            if c:
+                x["pole"].append(c); staty["kity"] += 1
+        x["zrodla"] += sorted({s["zrodlo"].split(" ")[0] for s in x["stadiony"] if s["zrodlo"].startswith("https://www.wikidata")})
+        if x["pole"]:
+            x["zrodla"].append("https://commons.wikimedia.org/wiki/Category:Football_kit_templates (parametry strojów)")
+        wiersze = []
+        for z in d["kadra"]:
+            imie, nazw = dziel(z["nazwa"], z.get("sort", ""))
+            w = WD["osoby"].get(z.get("art") or "", {})
+            data = z.get("dataUr") or w.get("dataUr") or ""
+            wiersze.append([z.get("nr") or 0, z.get("poz") or "", imie, nazw, data, z.get("klub") or "", z.get("klubKraj") or "", w.get("wzrost", 0), w.get("waga", 0),
+                            z["mecze"] if z.get("mecze") is not None else -1, z["gole"] if z.get("gole") is not None else -1, 1 if z.get("kapitan") or (x.get("kapitan") and x["kapitan"] == z["nazwa"]) else 0])
+            staty["wzrost"] += 1 if w.get("wzrost") else 0
+        if wiersze:
+            kadry.setdefault(kraj, {})[kat] = wiersze
+            x["zawodnikow"] = len(wiersze); staty["zaw"] += len(wiersze)
+            if any(w_.get("wzrost") for w_ in (WD["osoby"].get(z.get("art") or "", {}) for z in d["kadra"])):
+                x["zrodla"].append("https://query.wikidata.org (wzrost P2048, waga P2067)")
+        r["kategorie"][kat] = x
+        if x["stadiony"]:
+            stad_sync[kraj][kat] = [s["nazwa"] + (f", {s['miasto']}" if s.get("miasto") and s["miasto"] not in s["nazwa"] else "") for s in x["stadiony"]]
+    if not stad_sync[kraj]:
+        del stad_sync[kraj]
+    wynik[kraj] = r
+
+NAGL = "// WYGENEROWANE przez scripts/reprezentacje-zagraniczne/buduj.py — nie edytuj ręcznie (README tamże).\n"
+js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+with open(f"{D}/kraje.ts", "w", encoding="utf-8") as f:
+    f.write(NAGL + "// Reprezentacje rywali: federacja, ranking FIFA, historia, bilans z Polską, sztaby, stadiony, stroje, emblemat (ładowane LENIWIE).\n")
+    f.write('import type { ReprezentacjaZ } from "./typy";\n\nexport const REPREZENTACJE: Record<string, ReprezentacjaZ> = {\n')
+    for kraj, r in wynik.items():
+        f.write(f"  {js(kraj)}: {js(r)},\n")
+    f.write("};\n")
+with open(f"{D}/kadry.ts", "w", encoding="utf-8") as f:
+    f.write(NAGL + "// Kadry reprezentacji rywali (en.wikipedia „Current squad” + Wikidane: wzrost/waga). Wiersz: WierszZ (typy.ts). Ładowane LENIWIE.\n")
+    f.write('import type { KatZ, WierszZ } from "./typy";\n\nexport const KADRY_Z: Record<string, Partial<Record<KatZ, WierszZ[]>>> = {\n')
+    for kraj, kk in kadry.items():
+        f.write(f"  {js(kraj)}: {{\n")
+        for kat, w in kk.items():
+            f.write(f"    {kat}: [\n" + "".join(f"      {js(x)},\n" for x in w) + "    ],\n")
+        f.write("  },\n")
+    f.write("};\n")
+with open(f"{D}/flagi.ts", "w", encoding="utf-8") as f:
+    f.write(NAGL + "// Flagi państwowe (SVG z Wikimedia Commons — symbole państwowe, domena publiczna; źródło pliku: REPREZENTACJE[kraj].flaga). Ładowane LENIWIE.\n")
+    f.write("export const FLAGI: Record<string, string> = {\n" + "".join(f"  {js(k)}: {js(v)},\n" for k, v in flagi.items()) + "};\n")
+with open(f"{D}/stadiony.ts", "w", encoding="utf-8") as f:
+    f.write(NAGL + "// Mały, SYNCHRONICZNY spis stadionów domowych kadr rywali (kraj → kategoria → [„Nazwa, Miasto”…]) — dla terminarza generatora\n"
+            "// reprezentacji (miejsce meczów domowych rywala). Źródło: Wikidane P115 / infoboks en.wikipedii (szczegóły w kraje.ts).\n")
+    f.write('import type { KatZ } from "./typy";\n\nexport const STADIONY_RYWALI: Record<string, Partial<Record<KatZ, string[]>>> = {\n')
+    f.write("".join(f"  {js(k)}: {js(v)},\n" for k, v in stad_sync.items()) + "};\n")
+with open(f"{D}/otoczenie.ts", "w", encoding="utf-8") as f:
+    f.write(NAGL + "// Otoczenie stadionów reprezentacji z OpenStreetMap (© autorzy OSM, ODbL) — format binarny jak src/data/otoczenieOsm.ts. Ładowane LENIWIE.\n")
+    f.write("export const OTOCZENIE_Z: Record<string, string> = {\n" + "".join(f"  {js(k)}: {js(v['ot'])},\n" for k, v in OSM.items() if "ot" in v) + "};\n")
+# wejście dla osm.py: główne stadiony (z położeniem)
+wej = {}
+for r in wynik.values():
+    for kat, x in r["kategorie"].items():
+        for s in x["stadiony"][:2]:
+            if s.get("lat") is not None and s.get("id"):
+                wej[s["id"]] = {"id": s["id"], "nazwa": s["nazwa"], "lat": s["lat"], "lon": s["lon"]}
+json.dump(list(wej.values()), open(f"{B}/osm_wej.json", "w"), ensure_ascii=False)
+print("kraje", len(wynik), "zawodnicy", staty["zaw"], "z wzrostem", staty["wzrost"], "komplety z pola", staty["kity"], "flagi", len(flagi),
+      "emblematy", sum(1 for r in wynik.values() if "emblemat" in r), "stadiony do OSM", len(wej), "otoczenie", sum(1 for v in OSM.values() if "ot" in v))

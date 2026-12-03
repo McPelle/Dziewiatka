@@ -80,44 +80,47 @@
  "1019": {
   "status": "nowy",
   "klucz": "1019",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/f/39a3ab4f2824a235ac525cb3eb0c05dad0930d.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://sokolnisko-js.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Sokół Nisko”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/10/SokolNisko.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/sokol-nisko/",
+  "opis": "bazaherbow.pl: „Sokół Nisko” (Powiat niżański) — ten sam znak co dotychczasowy plik (podobieństwo 0.69, sprawdzone na arkuszu), oryginał SokolNisko.png",
   "podobienstwo": 0.985,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1019.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/f/39a3ab4f2824a235ac525cb3eb0c05dad0930d.png",
   "kolory": [
-   "#d03050",
-   "#107050"
-  ]
+   "#105030",
+   "#901030"
+  ],
+  "obrobka": "alfa"
  },
  "939": {
   "status": "nowy",
   "klucz": "939",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/0/28e98ea04a94d68185279ff60a34d710b858a9.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://sokol1960.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Sokół Sieniawa”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/SokolSieniawa.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/sokol-sieniawa/",
+  "opis": "bazaherbow.pl: „Sokół Sieniawa” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.90, sprawdzone na arkuszu), oryginał SokolSieniawa.png",
   "podobienstwo": 0.988,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/939.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/0/28e98ea04a94d68185279ff60a34d710b858a9.png",
   "kolory": [
    "#103090",
-   "#101010"
-  ]
+   "#f0f0f0"
+  ],
+  "obrobka": "alfa"
  },
  "940": {
   "status": "nowy",
   "klucz": "940",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/7/56215a9dce3acc75b9a67d7d5bdcfd68fc872d.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://rzemieslnikpilzno.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Legion Pilzno”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/LegionPilzno.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/legion-pilzno/",
+  "opis": "bazaherbow.pl: „Legion Pilzno” (Powiat dębicki) — ten sam znak co dotychczasowy plik (podobieństwo 0.99, sprawdzone na arkuszu), oryginał LegionPilzno.png",
   "podobienstwo": 0.993,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/940.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/7/56215a9dce3acc75b9a67d7d5bdcfd68fc872d.png",
   "kolory": [
    "#b01010",
-   "#701010"
-  ]
+   "#b09030"
+  ],
+  "obrobka": "alfa"
  },
  "298": {
   "status": "nowy",
@@ -199,11 +202,16 @@
  "948": {
   "status": "nowy",
   "klucz": "948",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/3/502988acc6d7c07aa33fd12313cf7fe5781ed2.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/PogonLezajsk.png",
   "kolory": [
    "#103070",
-   "#101010"
-  ]
+   "#f0d010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/3/502988acc6d7c07aa33fd12313cf7fe5781ed2.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/pogon-lezajsk/",
+  "opis": "bazaherbow.pl: „Pogoń Leżajsk” (Powiat leżajski) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał PogonLezajsk.png",
+  "obrobka": "alfa"
  },
  "1142": {
   "status": "nowy",
@@ -406,11 +414,16 @@
  "297": {
   "status": "nowy",
   "klucz": "297",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/9/07a1a511d3807a9aa2ec0279e08dd71286dc3b.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/OrzelPrzeworsk.png",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#d03010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/9/07a1a511d3807a9aa2ec0279e08dd71286dc3b.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orzel-przeworsk/",
+  "opis": "bazaherbow.pl: „Orzeł Przeworsk” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.91, sprawdzone na arkuszu), oryginał OrzelPrzeworsk.png",
+  "obrobka": "alfa"
  },
  "9048": {
   "status": "nowy",
@@ -428,11 +441,16 @@
  "1195": {
   "status": "nowy",
   "klucz": "1195",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/8/69d2d0ba3745283a8f2575cc4d0a8aa094383e.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2026/03/Gorliczanka_Gorliczyna.png",
   "kolory": [
    "#f0f0f0",
    "#103070"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/8/69d2d0ba3745283a8f2575cc4d0a8aa094383e.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/gorliczanka-gorliczyna/",
+  "opis": "bazaherbow.pl: „Gorliczanka Gorliczyna” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.75, sprawdzone na arkuszu), oryginał Gorliczanka_Gorliczyna.png",
+  "obrobka": "alfa"
  },
  "971": {
   "status": "nowy",
@@ -446,29 +464,44 @@
  "1097": {
   "status": "nowy",
   "klucz": "1097",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/b/3d90b888eca8cda1efb15dbd33dfbd1f4bcd01.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/07/ZdrojHoryniec.png",
   "kolory": [
    "#f0f0f0",
-   "#1090f0"
-  ]
+   "#3090d0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/b/3d90b888eca8cda1efb15dbd33dfbd1f4bcd01.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/zdroj-horyniec-zdroj/",
+  "opis": "bazaherbow.pl: „Zdrój Horyniec-Zdrój” (Powiat lubaczowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.83, sprawdzone na arkuszu), oryginał ZdrojHoryniec.png",
+  "obrobka": "alfa"
  },
  "1101": {
   "status": "nowy",
   "klucz": "1101",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/a/937de272a48005cd360d6a26b67b838ff24f57.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/StartLisieJamy.png",
   "kolory": [
-   "#1030b0",
-   "#f0f0f0"
-  ]
+   "#105090",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/a/937de272a48005cd360d6a26b67b838ff24f57.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/start-lisie-jamy/",
+  "opis": "bazaherbow.pl: „Start Lisie Jamy” (Powiat lubaczowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.65, sprawdzone na arkuszu), oryginał StartLisieJamy.png",
+  "obrobka": "alfa"
  },
  "1050": {
   "status": "nowy",
   "klucz": "1050",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/5/c37d714319bb3e3e8b1f6e19de2751dafb4235.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/PlomienMorawsko.png",
   "kolory": [
-   "#f01010",
-   "#f0f0f0"
-  ]
+   "#f0f0f0",
+   "#f01010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/5/c37d714319bb3e3e8b1f6e19de2751dafb4235.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/plomien-morawsko/",
+  "opis": "bazaherbow.pl: „Płomień Morawsko” (Powiat jarosławski) — ten sam znak co dotychczasowy plik (podobieństwo 0.84, sprawdzone na arkuszu), oryginał PlomienMorawsko.png",
+  "obrobka": "alfa"
  },
  "968": {
   "status": "nowy",
@@ -491,29 +524,44 @@
  "1184": {
   "status": "nowy",
   "klucz": "1184",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/5/46628f5a4775b361437e00ae99b37b881829f0.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/PromykUrzejowice.png",
   "kolory": [
-   "#f0f0f0",
+   "#f0f010",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/5/46628f5a4775b361437e00ae99b37b881829f0.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/promyk-urzejowice/",
+  "opis": "bazaherbow.pl: „Promyk Urzejowice” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.70, sprawdzone na arkuszu), oryginał PromykUrzejowice.png",
+  "obrobka": "alfa"
  },
  "938": {
   "status": "nowy",
   "klucz": "938",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/f/2b6f6cde6df6be7e15eb138ed63f6a595369a7.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/PiastTuczempy.png",
   "kolory": [
    "#303030",
    "#f05010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/f/2b6f6cde6df6be7e15eb138ed63f6a595369a7.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/piast-tuczempy/",
+  "opis": "bazaherbow.pl: „Piast Tuczempy” (Powiat jarosławski) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał PiastTuczempy.png",
+  "obrobka": "alfa"
  },
  "1058": {
   "status": "nowy",
   "klucz": "1058",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/3/a/188e8d027ee3d0625a0df5caf68144a41cb7f6.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/CzarniPawlosiow.png",
   "kolory": [
    "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/3/a/188e8d027ee3d0625a0df5caf68144a41cb7f6.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/czarni-pawlosiow/",
+  "opis": "bazaherbow.pl: „Czarni Pawłosiów” (Powiat jarosławski) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał CzarniPawlosiow.png",
+  "obrobka": "alfa"
  },
  "1051": {
   "status": "nowy",
@@ -554,20 +602,30 @@
  "7867": {
   "status": "nowy",
   "klucz": "7867",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/a/34e09c64bd7eae94ea63d4d1b0f88eb1a0c113.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/Wiki_Sanok.png",
   "kolory": [
    "#f0f0f0",
    "#1070b0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/a/34e09c64bd7eae94ea63d4d1b0f88eb1a0c113.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wiki-sanok/",
+  "opis": "bazaherbow.pl: „Wiki Sanok” (Powiat sanocki) — ten sam znak co dotychczasowy plik (podobieństwo 0.97, sprawdzone na arkuszu), oryginał Wiki_Sanok.png",
+  "obrobka": "alfa"
  },
  "1086": {
   "status": "nowy",
   "klucz": "1086",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/4/7ad16419a47038772054c86b19f083bf1f3c42.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/TempoNienaszow.png",
   "kolory": [
    "#105090",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/4/7ad16419a47038772054c86b19f083bf1f3c42.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/tempo-nienaszow/",
+  "opis": "bazaherbow.pl: „Tempo Nienaszów” (Powiat jasielski) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał TempoNienaszow.png",
+  "obrobka": "alfa"
  },
  "1068": {
   "status": "nowy",
@@ -625,20 +683,30 @@
  "6017": {
   "status": "nowy",
   "klucz": "6017",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/c/f3d44d8eed00dd5967539df7d6279caa9936da.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/ZamczyskoOdrzykon.png",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/c/f3d44d8eed00dd5967539df7d6279caa9936da.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/zamczysko-odrzykon/",
+  "opis": "bazaherbow.pl: „Zamczysko Odrzykoń” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.86, sprawdzone na arkuszu), oryginał ZamczyskoOdrzykon.png",
+  "obrobka": "alfa"
  },
  "987": {
   "status": "nowy",
   "klucz": "987",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/2/eb08f087208a62d9c76559c7df2f52ec69e2c4.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/PrzelomBesko.png",
   "kolory": [
    "#101010",
    "#f0d010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/2/eb08f087208a62d9c76559c7df2f52ec69e2c4.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/przelom-besko/",
+  "opis": "bazaherbow.pl: „Przełom Besko” (Powiat sanocki) — ten sam znak co dotychczasowy plik (podobieństwo 0.86, sprawdzone na arkuszu), oryginał PrzelomBesko.png",
+  "obrobka": "alfa"
  },
  "9248": {
   "status": "nowy",
@@ -701,11 +769,16 @@
  "986": {
   "status": "nowy",
   "klucz": "986",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/4/026784abf9b072179297222039f0e091871b86.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/01/IwonkaIwonicz.png",
   "kolory": [
    "#f0f0f0",
    "#f01030"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/4/026784abf9b072179297222039f0e091871b86.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/iwonka-iwonicz/",
+  "opis": "bazaherbow.pl: „Iwonka Iwonicz” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.94, sprawdzone na arkuszu), oryginał IwonkaIwonicz.png",
+  "obrobka": "alfa"
  },
  "1006": {
   "status": "nowy",
@@ -795,16 +868,17 @@
  "1008": {
   "status": "nowy",
   "klucz": "1008",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/2/48e161bc093e246bc394bbf6c98997fcbdcfb4.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://glogovia123.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Głogovia Głogów Małopolski”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/GlogoviaGM.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/glogovia-glogow-malopolski/",
+  "opis": "bazaherbow.pl: „Głogovia Głogów Małopolski” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.84, sprawdzone na arkuszu), oryginał GlogoviaGM.png",
   "podobienstwo": 0.816,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1008.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/2/48e161bc093e246bc394bbf6c98997fcbdcfb4.jpg",
   "kolory": [
    "#f0f0f0",
-   "#1090d0"
-  ]
+   "#d0b050"
+  ],
+  "obrobka": "alfa"
  },
  "1001": {
   "status": "nowy",
@@ -818,16 +892,17 @@
  "6106": {
   "status": "nowy",
   "klucz": "6106",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/a/1457e99d0443821d941c9f37e9351272e57d13.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://uksherkulestrzebuska.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Herkules Trzebuska”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/05/HerkulesTrzebuska.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/herkules-trzebuska/",
+  "opis": "bazaherbow.pl: „Herkules Trzebuska” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.99, sprawdzone na arkuszu), oryginał HerkulesTrzebuska.png",
   "podobienstwo": 0.959,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6106.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/a/1457e99d0443821d941c9f37e9351272e57d13.png",
   "kolory": [
    "#101010",
    "#303030"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "1007": {
   "status": "nowy",
@@ -880,34 +955,45 @@
  "946": {
   "status": "nowy",
   "klucz": "946",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/9/ab32a9e475bf8705e6708cc7fcc493fbcc76e0.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://strumykmalawa49.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Strumyk Malawa”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/Strumyk_Malawa.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/strumyk-malawa/",
+  "opis": "bazaherbow.pl: „Strumyk Malawa” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.83, sprawdzone na arkuszu), oryginał Strumyk_Malawa.png",
   "podobienstwo": 0.811,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/946.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/9/ab32a9e475bf8705e6708cc7fcc493fbcc76e0.png",
   "kolory": [
    "#105090",
-   "#f0f0f0"
-  ]
+   "#109050"
+  ],
+  "obrobka": "alfa"
  },
  "1028": {
   "status": "nowy",
   "klucz": "1028",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/a/3a68bc40b9ac391bc0e460269757ba22a0f18e.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/SokolKamien.png",
   "kolory": [
    "#101010",
-   "#f0d010"
-  ]
+   "#f0f010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/a/3a68bc40b9ac391bc0e460269757ba22a0f18e.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/sokol-kamien/",
+  "opis": "bazaherbow.pl: „Sokół Kamień” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.81, sprawdzone na arkuszu), oryginał SokolKamien.png",
+  "obrobka": "alfa"
  },
  "941": {
   "status": "nowy",
   "klucz": "941",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/d/80b7fed6ce19c55bd118e0aa4907324ab220fd.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/StalNowaDeba.png",
   "kolory": [
-   "#903030",
-   "#703030"
-  ]
+   "#d03030",
+   "#105090"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/d/80b7fed6ce19c55bd118e0aa4907324ab220fd.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/stal-nowa-deba/",
+  "opis": "bazaherbow.pl: „Stal Nowa Dęba” (Powiat tarnobrzeski) — ten sam znak co dotychczasowy plik (podobieństwo 0.84, sprawdzone na arkuszu), oryginał StalNowaDeba.png",
+  "obrobka": "alfa"
  },
  "1130": {
   "status": "nowy",
@@ -921,11 +1007,16 @@
  "6144": {
   "status": "nowy",
   "klucz": "6144",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/c/3a00f4f38bbe0c2867bb6d4052f25cc7ef5323.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/StalSW.png",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/c/3a00f4f38bbe0c2867bb6d4052f25cc7ef5323.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/stal-stalowa-wola/",
+  "opis": "bazaherbow.pl: „Stal Stalowa Wola” (Powiat stalowowolski) — ten sam znak co dotychczasowy plik (podobieństwo 0.93, sprawdzone na arkuszu), oryginał StalSW.png",
+  "obrobka": "alfa"
  },
  "1023": {
   "status": "nowy",
@@ -948,11 +1039,16 @@
  "1018": {
   "status": "nowy",
   "klucz": "1018",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/e/04ce6dc4eb5b58fe67f8d47800d701b77ec28a.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/SlowianinGrebow.png",
   "kolory": [
    "#101010",
    "#f01010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/e/04ce6dc4eb5b58fe67f8d47800d701b77ec28a.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/slowianin-grebow/",
+  "opis": "bazaherbow.pl: „Słowianin Grębów” (Powiat tarnobrzeski) — ten sam znak co dotychczasowy plik (podobieństwo 0.68, sprawdzone na arkuszu), oryginał SlowianinGrebow.png",
+  "obrobka": "alfa"
  },
  "1024": {
   "status": "nowy",
@@ -993,11 +1089,16 @@
  "6038": {
   "status": "nowy",
   "klucz": "6038",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/3/ca62f13735a0296becb9103367b11cf0ad4f4f.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/TanewWT.png",
   "kolory": [
    "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/3/ca62f13735a0296becb9103367b11cf0ad4f4f.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/tanew-wolka-tanewska/",
+  "opis": "bazaherbow.pl: „Tanew Wólka Tanewska” (Powiat niżański) — ten sam znak co dotychczasowy plik (podobieństwo 0.72, sprawdzone na arkuszu), oryginał TanewWT.png",
+  "obrobka": "alfa"
  },
  "1026": {
   "status": "nowy",
@@ -1030,11 +1131,16 @@
  "6147": {
   "status": "nowy",
   "klucz": "6147",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/c/a3a5b1dcb698e81737950290a1bc73802a7dfa.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/CzarniLipa.png",
   "kolory": [
    "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/c/a3a5b1dcb698e81737950290a1bc73802a7dfa.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/czarni-lipa/",
+  "opis": "bazaherbow.pl: „Czarni Lipa” (Powiat stalowowolski) — ten sam znak co dotychczasowy plik (podobieństwo 0.91, sprawdzone na arkuszu), oryginał CzarniLipa.png",
+  "obrobka": "alfa"
  },
  "1121": {
   "status": "nowy",
@@ -1052,23 +1158,30 @@
  "1143": {
   "status": "nowy",
   "klucz": "1143",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/4/3972396bf6527b2e1446974c414bc7d05082f7.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/TeamPrzeclaw.png",
   "kolory": [
-   "#f0f0f0",
-   "#303010"
-  ]
+   "#101010",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/4/3972396bf6527b2e1446974c414bc7d05082f7.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/team-przeclaw/",
+  "opis": "bazaherbow.pl: „Team Przecław” (Powiat mielecki) — ten sam znak co dotychczasowy plik (podobieństwo 0.89, sprawdzone na arkuszu), oryginał TeamPrzeclaw.png",
+  "obrobka": "alfa"
  },
  "9253": {
   "status": "nowy",
   "klucz": "9253",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/f/61449d9034b8d33dde3aa960ad9bc474018a79.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://dapjuniorzy.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „DAP Dębica”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2025/01/DAP_Debica.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/dap-debica/",
+  "opis": "bazaherbow.pl: „DAP Dębica” (Powiat dębicki) — ten sam znak co dotychczasowy plik (podobieństwo 0.73, sprawdzone na arkuszu), oryginał DAP_Debica.png",
   "kolory": [
    "#d07030",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/f/61449d9034b8d33dde3aa960ad9bc474018a79.jpg",
+  "obrobka": "alfa"
  },
  "1216": {
   "status": "nowy",
@@ -1128,16 +1241,17 @@
  "8396": {
   "status": "nowy",
   "klucz": "8396",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/7/56215a9dce3acc75b9a67d7d5bdcfd68fc872d.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://rzemieslnikpilzno.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Legion Pilzno”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/LegionPilzno.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/legion-pilzno/",
+  "opis": "bazaherbow.pl: „Legion Pilzno” (Powiat dębicki) — ten sam znak co dotychczasowy plik (podobieństwo 0.99, sprawdzone na arkuszu), oryginał LegionPilzno.png",
   "podobienstwo": 0.993,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8396.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/7/56215a9dce3acc75b9a67d7d5bdcfd68fc872d.png",
   "kolory": [
    "#b01010",
-   "#701010"
-  ]
+   "#b09030"
+  ],
+  "obrobka": "alfa"
  },
  "1047": {
   "status": "nowy",
@@ -1160,25 +1274,31 @@
  "957": {
   "status": "nowy",
   "klucz": "957",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/2/6e1a64f7fd839220e562e3786226e9288a468f.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/PogorzeWS.png",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#309030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/2/6e1a64f7fd839220e562e3786226e9288a468f.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/pogorze-wielopole-skrzynskie/",
+  "opis": "bazaherbow.pl: „Pogórze Wielopole Skrzyńskie” (Powiat ropczycko-sędziszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał PogorzeWS.png",
+  "obrobka": "alfa"
  },
  "1035": {
   "status": "nowy",
   "klucz": "1035",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/3/b/22346d0c8096a8372efd20ae9ae726d8b6ebb4.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://borowiec-straszecin.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Borowiec Straszęcin”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/BorowiecStraszecin.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/borowiec-straszecin/",
+  "opis": "bazaherbow.pl: „Borowiec Straszęcin” (Powiat dębicki) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał BorowiecStraszecin.png",
   "podobienstwo": 0.626,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1035.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/3/b/22346d0c8096a8372efd20ae9ae726d8b6ebb4.png",
   "kolory": [
    "#f0f010",
    "#f0f0f0"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "966": {
   "status": "nowy",
@@ -1224,11 +1344,16 @@
  "8617": {
   "status": "nowy",
   "klucz": "8617",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/f/2b6f6cde6df6be7e15eb138ed63f6a595369a7.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/PiastTuczempy.png",
   "kolory": [
    "#303030",
    "#f05010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/f/2b6f6cde6df6be7e15eb138ed63f6a595369a7.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/piast-tuczempy/",
+  "opis": "bazaherbow.pl: „Piast Tuczempy” (Powiat jarosławski) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał PiastTuczempy.png",
+  "obrobka": "alfa"
  },
  "969": {
   "status": "nowy",
@@ -1260,16 +1385,17 @@
  "982": {
   "status": "nowy",
   "klucz": "982",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/9/3128b1693c8d764f949f4cbfa6c76c5e6b71db.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://lkshetmanlaszki.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „FC Hetman Laszki”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/HetmanLaszki.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/hetman-laszki/",
+  "opis": "bazaherbow.pl: „Hetman Laszki” (Powiat jarosławski) — ten sam znak co dotychczasowy plik (podobieństwo 0.81, sprawdzone na arkuszu), oryginał HetmanLaszki.png",
   "podobienstwo": 0.607,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/982.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/9/3128b1693c8d764f949f4cbfa6c76c5e6b71db.png",
   "kolory": [
-   "#f0f0f0",
-   "#707070"
-  ]
+   "#7090b0",
+   "#101010"
+  ],
+  "obrobka": "alfa"
  },
  "1096": {
   "status": "nowy",
@@ -1316,16 +1442,17 @@
  "1257": {
   "status": "nowy",
   "klucz": "1257",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/3/31b910c3dc0398a4fed60a4d60d8a8f21a29ff.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://koronatuchla07.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Korona Tuchla”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/KoronaTuchla.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/korona-tuchla/",
+  "opis": "bazaherbow.pl: „Korona Tuchla” (Powiat jarosławski) — ten sam znak co dotychczasowy plik (podobieństwo 0.89, sprawdzone na arkuszu), oryginał KoronaTuchla.png",
   "podobienstwo": 0.962,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1257.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/3/31b910c3dc0398a4fed60a4d60d8a8f21a29ff.png",
   "kolory": [
    "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "1053": {
   "status": "nowy",
@@ -1348,11 +1475,16 @@
  "1181": {
   "status": "nowy",
   "klucz": "1181",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/4/73a0f0ce2f822e25bdde21adc5f754258c97de.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/TeczaKosienice.png",
   "kolory": [
    "#f0f0f0",
-   "#107010"
-  ]
+   "#f01030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/4/73a0f0ce2f822e25bdde21adc5f754258c97de.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/tecza-kosienice/",
+  "opis": "bazaherbow.pl: „Tęcza Kosienice” (Powiat przemyski) — ten sam znak co dotychczasowy plik (podobieństwo 0.78, sprawdzone na arkuszu), oryginał TeczaKosienice.png",
+  "obrobka": "alfa"
  },
  "1169": {
   "status": "nowy",
@@ -1476,74 +1608,114 @@
  "950": {
   "status": "nowy",
   "klucz": "950",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/9/5aed193c190b27518f94a42533f00718b5dcb7.gif",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/Zurawianka.png",
   "kolory": [
-   "#d03010",
-   "#f0f0f0"
-  ]
+   "#d05030",
+   "#109050"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/9/5aed193c190b27518f94a42533f00718b5dcb7.gif",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/zurawianka-zurawica/",
+  "opis": "bazaherbow.pl: „Żurawianka Żurawica” (Powiat przemyski) — ten sam znak co dotychczasowy plik (podobieństwo 0.77, sprawdzone na arkuszu), oryginał Zurawianka.png",
+  "obrobka": "alfa"
  },
  "1187": {
   "status": "nowy",
   "klucz": "1187",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/d/7906d48a96022ece92dcb2a1e8b061677e35e3.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/07/WiselkaSiennow.png",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
-  ]
+   "#1070b0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/d/7906d48a96022ece92dcb2a1e8b061677e35e3.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wiselka-siennow/",
+  "opis": "bazaherbow.pl: „Wisełka Siennów” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.94, sprawdzone na arkuszu), oryginał WiselkaSiennow.png",
+  "obrobka": "alfa"
  },
  "1188": {
   "status": "nowy",
   "klucz": "1188",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/9/8d581f27f39df6d553a3081ccbaa87a07939db.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/CresoviaKrzeczowice.png",
   "kolory": [
    "#f0f0f0",
    "#107010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/9/8d581f27f39df6d553a3081ccbaa87a07939db.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/cresovia-krzeczowice/",
+  "opis": "bazaherbow.pl: „Cresovia Krzeczowice” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.82, sprawdzone na arkuszu), oryginał CresoviaKrzeczowice.png",
+  "obrobka": "alfa"
  },
  "1339": {
   "status": "nowy",
   "klucz": "1339",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/7/54457ddbe97c24c248c0db944487aadb57951e.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/BlyskawicaRozborz.png",
   "kolory": [
    "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/7/54457ddbe97c24c248c0db944487aadb57951e.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/blyskawica-rozborz/",
+  "opis": "bazaherbow.pl: „Błyskawica Rozbórz” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.72, sprawdzone na arkuszu), oryginał BlyskawicaRozborz.png",
+  "obrobka": "alfa"
  },
  "1183": {
   "status": "nowy",
   "klucz": "1183",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/1/bfd9473759dae70b601f114ff809a6500ec682.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/SanGorzyce.png",
   "kolory": [
    "#f0f0f0",
-   "#303030"
-  ]
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/1/bfd9473759dae70b601f114ff809a6500ec682.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/san-gorzyce/",
+  "opis": "bazaherbow.pl: „San Gorzyce” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.64, sprawdzone na arkuszu), oryginał SanGorzyce.png",
+  "obrobka": "alfa"
  },
  "1343": {
   "status": "nowy",
   "klucz": "1343",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/9/7e091dedde2578483705b58e00f6fd40dc15cc.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/BlyskawicaRozniatow.png",
   "kolory": [
    "#107010",
-   "#101010"
-  ]
+   "#f0f010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/9/7e091dedde2578483705b58e00f6fd40dc15cc.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/blyskawica-rozniatow/",
+  "opis": "bazaherbow.pl: „Błyskawica Rożniatów” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.97, sprawdzone na arkuszu), oryginał BlyskawicaRozniatow.png",
+  "obrobka": "alfa"
  },
  "975": {
   "status": "nowy",
   "klucz": "975",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/9/af4b3e02755b2fbdcafbc1ddecb83a3b92f2fe.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/HuraganGniewczyna.png",
   "kolory": [
-   "#f0b010",
-   "#1090b0"
-  ]
+   "#f0b030",
+   "#3090b0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/9/af4b3e02755b2fbdcafbc1ddecb83a3b92f2fe.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/huragan-gniewczyna/",
+  "opis": "bazaherbow.pl: „Huragan Gniewczyna” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.85, sprawdzone na arkuszu), oryginał HuraganGniewczyna.png",
+  "obrobka": "alfa"
  },
  "9108": {
   "status": "nowy",
   "klucz": "9108",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/9/07a1a511d3807a9aa2ec0279e08dd71286dc3b.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/OrzelPrzeworsk.png",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#d03010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/9/07a1a511d3807a9aa2ec0279e08dd71286dc3b.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orzel-przeworsk/",
+  "opis": "bazaherbow.pl: „Orzeł Przeworsk” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.91, sprawdzone na arkuszu), oryginał OrzelPrzeworsk.png",
+  "obrobka": "alfa"
  },
  "1334": {
   "status": "nowy",
@@ -1557,29 +1729,44 @@
  "973": {
   "status": "nowy",
   "klucz": "973",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/4/0c1a033353c0c99e0ae3a10a4d1e7081fb5d7f.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/BlekitniGrzeska.png",
   "kolory": [
-   "#10b0f0",
-   "#303010"
-  ]
+   "#1090f0",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/4/0c1a033353c0c99e0ae3a10a4d1e7081fb5d7f.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/blekitni-grzeska/",
+  "opis": "bazaherbow.pl: „Błękitni Grzęska” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał BlekitniGrzeska.png",
+  "obrobka": "alfa"
  },
  "1192": {
   "status": "nowy",
   "klucz": "1192",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/7/7f2bdb72f7289f537575273fb4e0f2f7ad3831.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/GKSMajdanS.png",
   "kolory": [
    "#1010b0",
    "#50b050"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/7/7f2bdb72f7289f537575273fb4e0f2f7ad3831.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/gks-majdan-sieniawski/",
+  "opis": "bazaherbow.pl: „GKS Majdan Sieniawski” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.87, sprawdzone na arkuszu), oryginał GKSMajdanS.png",
+  "obrobka": "alfa"
  },
  "1336": {
   "status": "nowy",
   "klucz": "1336",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/6/41927575c40f3446a358f0b325ca147a9fc60a.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/07/StartMirocin.png",
   "kolory": [
    "#109010",
-   "#107010"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/6/41927575c40f3446a358f0b325ca147a9fc60a.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/start-mirocin/",
+  "opis": "bazaherbow.pl: „Start Mirocin” (Powiat jarosławski) — ten sam znak co dotychczasowy plik (podobieństwo 0.92, sprawdzone na arkuszu), oryginał StartMirocin.png",
+  "obrobka": "alfa"
  },
  "8731": {
   "status": "nowy",
@@ -1604,11 +1791,16 @@
  "1337": {
   "status": "nowy",
   "klucz": "1337",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/4/81f69262b92f8d785282b1d67d164a0407307a.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/AlabasterLW.png",
   "kolory": [
    "#f0f0f0",
    "#5090b0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/4/81f69262b92f8d785282b1d67d164a0407307a.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/alabaster-lopuszka-wielka/",
+  "opis": "bazaherbow.pl: „Alabaster Łopuszka Wielka” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał AlabasterLW.png",
+  "obrobka": "alfa"
  },
  "1105": {
   "status": "nowy",
@@ -1622,14 +1814,16 @@
  "980": {
   "status": "nowy",
   "klucz": "980",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/b/44d0962b9c6389d5808eb4ea94ccd67a0c53de.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://lksmiekisz-nowy.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „LKS Miękisz Nowy”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/LKSMiekiszNowy.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/lks-miekisz-nowy/",
+  "opis": "bazaherbow.pl: „LKS Miękisz Nowy” (Powiat jarosławski) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał LKSMiekiszNowy.png",
   "kolory": [
    "#f0f0f0",
    "#1070b0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/b/44d0962b9c6389d5808eb4ea94ccd67a0c53de.png",
+  "obrobka": "alfa"
  },
  "1098": {
   "status": "nowy",
@@ -1652,39 +1846,46 @@
  "1103": {
   "status": "nowy",
   "klucz": "1103",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/5/9c66ca9470c7314427798a008bb4503aeea5d3.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://lkszrywjuniorzy.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Zryw Młodów”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/ZrywMlodow.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/zryw-mlodow/",
+  "opis": "bazaherbow.pl: „Zryw Młodów” (Powiat lubaczowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.94, sprawdzone na arkuszu), oryginał ZrywMlodow.png",
   "podobienstwo": 0.959,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1103.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/5/9c66ca9470c7314427798a008bb4503aeea5d3.png",
   "kolory": [
-   "#f01010",
+   "#f01030",
    "#f0f0f0"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "1106": {
   "status": "nowy",
   "klucz": "1106",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/8/d2be0125d8701cba8f7e082370fe39078f3147.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://granicznijuniorzy.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Graniczni Krowica (B)”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/GraniczniKrowica.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/graniczni-krowica/",
+  "opis": "bazaherbow.pl: „Graniczni Krowica” (Powiat lubaczowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.80, sprawdzone na arkuszu), oryginał GraniczniKrowica.png",
   "podobienstwo": 0.947,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1106.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/8/d2be0125d8701cba8f7e082370fe39078f3147.png",
   "kolory": [
    "#f0f0f0",
-   "#f07010"
-  ]
+   "#d0d0d0"
+  ],
+  "obrobka": "alfa"
  },
  "1099": {
   "status": "nowy",
   "klucz": "1099",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/1/d7a77a921dcd83103f6ccc4df3477971388571.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/CzarniOleszyce.png",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/1/d7a77a921dcd83103f6ccc4df3477971388571.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/czarni-oleszyce/",
+  "opis": "bazaherbow.pl: „Czarni Oleszyce” (Powiat lubaczowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.97, sprawdzone na arkuszu), oryginał CzarniOleszyce.png",
+  "obrobka": "alfa"
  },
  "1307": {
   "status": "nowy",
@@ -1717,16 +1918,17 @@
  "1102": {
   "status": "nowy",
   "klucz": "1102",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/1/ffc470a6e39f33c4bf127cb90c5ad5147dc3ad.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://roztoczenarol.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Roztocze Narol”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/RoztoczeNarol.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/roztocze-narol/",
+  "opis": "bazaherbow.pl: „Roztocze Narol” (Powiat lubaczowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał RoztoczeNarol.png",
   "podobienstwo": 0.88,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1102.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/1/ffc470a6e39f33c4bf127cb90c5ad5147dc3ad.png",
   "kolory": [
-   "#f01010",
+   "#d03030",
    "#105090"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "1317": {
   "status": "nowy",
@@ -1745,29 +1947,44 @@
  "1107": {
   "status": "nowy",
   "klucz": "1107",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/5/993ce5d0460c14d6702bd8030ea7eb87e77195.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/JuveniaCieszanow.png",
   "kolory": [
-   "#f0b010",
-   "#101010"
-  ]
+   "#f0d030",
+   "#101070"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/5/993ce5d0460c14d6702bd8030ea7eb87e77195.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/juwenia-cieszanow/",
+  "opis": "bazaherbow.pl: „Juwenia Cieszanów” (Powiat lubaczowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.78, sprawdzone na arkuszu), oryginał JuveniaCieszanow.png",
+  "obrobka": "alfa"
  },
  "1306": {
   "status": "nowy",
   "klucz": "1306",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/c/c54857a8190918134af9fe6464ddc17780677e.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/12/VictoriaSD.png",
   "kolory": [
    "#b01010",
-   "#701010"
-  ]
+   "#b0b0b0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/c/c54857a8190918134af9fe6464ddc17780677e.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/victoria-stary-dzikow/",
+  "opis": "bazaherbow.pl: „Victoria Stary Dzików” (Powiat lubaczowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.80, sprawdzone na arkuszu), oryginał VictoriaSD.png",
+  "obrobka": "alfa"
  },
  "991": {
   "status": "nowy",
   "klucz": "991",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/e/86d7ebbdfe15381cc5633e82dc1d8e2081d92a.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/GrabowiankaGrabowka.png",
   "kolory": [
-   "#f0f0f0",
-   "#301070"
-  ]
+   "#301070",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/e/86d7ebbdfe15381cc5633e82dc1d8e2081d92a.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/grabowianka-grabowka/",
+  "opis": "bazaherbow.pl: „Grabowianka Grabówka” (Powiat brzozowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.97, sprawdzone na arkuszu), oryginał GrabowiankaGrabowka.png",
+  "obrobka": "alfa"
  },
  "1072": {
   "status": "nowy",
@@ -1790,11 +2007,16 @@
  "942": {
   "status": "nowy",
   "klucz": "942",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/7/cdf92cec06bf54cdaa8b969af3c21256f39a84.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/CosmosNowotaniec.png",
   "kolory": [
    "#f0f0f0",
-   "#f01030"
-  ]
+   "#f01010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/7/cdf92cec06bf54cdaa8b969af3c21256f39a84.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/cosmos-nowotaniec/",
+  "opis": "bazaherbow.pl: „Cosmos Nowotaniec” (Powiat sanocki) — ten sam znak co dotychczasowy plik (podobieństwo 0.88, sprawdzone na arkuszu), oryginał CosmosNowotaniec.png",
+  "obrobka": "alfa"
  },
  "1273": {
   "status": "nowy",
@@ -1830,20 +2052,30 @@
  "1264": {
   "status": "nowy",
   "klucz": "1264",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/0/cc97438bc912cfbb92db28c322339f4c2775b9.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/VictoriaPakoszowka.png",
   "kolory": [
    "#101090",
-   "#d0d0f0"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/0/cc97438bc912cfbb92db28c322339f4c2775b9.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/victoria-pakoszowka/",
+  "opis": "bazaherbow.pl: „Victoria Pakoszówka” (Powiat sanocki) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał VictoriaPakoszowka.png",
+  "obrobka": "alfa"
  },
  "1067": {
   "status": "nowy",
   "klucz": "1067",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/a/65e47bb89a7b309f3225568eaa0f1f10f9d880.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/SanoviaLesko.png",
   "kolory": [
    "#f0f0f0",
-   "#f05030"
-  ]
+   "#d03030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/a/65e47bb89a7b309f3225568eaa0f1f10f9d880.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/sanovia-lesko/",
+  "opis": "bazaherbow.pl: „Sanovia Lesko” (Powiat leski) — ten sam znak co dotychczasowy plik (podobieństwo 0.83, sprawdzone na arkuszu), oryginał SanoviaLesko.png",
+  "obrobka": "alfa"
  },
  "1080": {
   "status": "nowy",
@@ -1870,11 +2102,16 @@
  "998": {
   "status": "nowy",
   "klucz": "998",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/c/ebf32fabc286ccbdf237e74ee432df140d8ecc.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/Szarotka_Uherce.png",
   "kolory": [
    "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/c/ebf32fabc286ccbdf237e74ee432df140d8ecc.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/szarotka-uherce/",
+  "opis": "bazaherbow.pl: „Szarotka Uherce” (Powiat leski) — ten sam znak co dotychczasowy plik (podobieństwo 0.81, sprawdzone na arkuszu), oryginał Szarotka_Uherce.png",
+  "obrobka": "alfa"
  },
  "7196": {
   "status": "nowy",
@@ -1901,11 +2138,16 @@
  "1271": {
   "status": "nowy",
   "klucz": "1271",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/7/8f66cd0c9a44bbd8ad459a7886c239330b1147.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/RemixNiebieszczany.png",
   "kolory": [
    "#f0f0f0",
-   "#1090f0"
-  ]
+   "#10b010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/7/8f66cd0c9a44bbd8ad459a7886c239330b1147.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/remix-niebieszczany/",
+  "opis": "bazaherbow.pl: „Remix Niebieszczany” (Powiat sanocki) — ten sam znak co dotychczasowy plik (podobieństwo 0.99, sprawdzone na arkuszu), oryginał RemixNiebieszczany.png",
+  "obrobka": "alfa"
  },
  "294": {
   "status": "nowy",
@@ -1919,11 +2161,16 @@
  "1078": {
   "status": "nowy",
   "klucz": "1078",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/c/ffe8c13795d7ff49325592d5bb10766870c91d.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/12/KarpatyKlimkowka.png",
   "kolory": [
    "#f0f0f0",
-   "#d09050"
-  ]
+   "#f01010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/c/ffe8c13795d7ff49325592d5bb10766870c91d.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/karpaty-klimkowka/",
+  "opis": "bazaherbow.pl: „Karpaty Klimkówka” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.99, sprawdzone na arkuszu), oryginał KarpatyKlimkowka.png",
+  "obrobka": "alfa"
  },
  "1305": {
   "status": "nowy",
@@ -1968,20 +2215,30 @@
  "1095": {
   "status": "nowy",
   "klucz": "1095",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/8/f9b7ee883656ffb0e9c5c823c9e75f1be74864.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/12/TeczaZrecin.png",
   "kolory": [
-   "#d0b010",
+   "#f0b010",
    "#1050d0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/8/f9b7ee883656ffb0e9c5c823c9e75f1be74864.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/tecza-zrecin/",
+  "opis": "bazaherbow.pl: „Tęcza Zręcin” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.85, sprawdzone na arkuszu), oryginał TeczaZrecin.png",
+  "obrobka": "alfa"
  },
  "996": {
   "status": "nowy",
   "klucz": "996",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/6/3f6e86f047879f67f0b67e1a844dbffae90d53.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/KotwicaKorczyna.png",
   "kolory": [
    "#f0f0f0",
    "#1070d0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/6/3f6e86f047879f67f0b67e1a844dbffae90d53.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/kotwica-korczyna/",
+  "opis": "bazaherbow.pl: „Kotwica Korczyna” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.65, sprawdzone na arkuszu), oryginał KotwicaKorczyna.png",
+  "obrobka": "alfa"
  },
  "1066": {
   "status": "nowy",
@@ -2035,11 +2292,16 @@
  "1299": {
   "status": "nowy",
   "klucz": "1299",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/6/ec7cee84259928cfc1d31c1ad1f287b466500a.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/10/SokolDomaradz.png",
   "kolory": [
-   "#1090f0",
-   "#101010"
-  ]
+   "#f0f0f0",
+   "#1090f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/6/ec7cee84259928cfc1d31c1ad1f287b466500a.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/sokol-domaradz/",
+  "opis": "bazaherbow.pl: „Sokół Domaradz” (Powiat brzozowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.69, sprawdzone na arkuszu), oryginał SokolDomaradz.png",
+  "obrobka": "alfa"
  },
  "6001": {
   "status": "nowy",
@@ -2115,11 +2377,16 @@
  "1091": {
   "status": "nowy",
   "klucz": "1091",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/e/00acd4b1b1f089a0183d78cdaebd48bf4347b3.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/03/OKS_Sobniow.png",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/e/00acd4b1b1f089a0183d78cdaebd48bf4347b3.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/oks-sobniow-jaslo/",
+  "opis": "bazaherbow.pl: „OKS Sobniów Jasło” (Powiat jasielski) — ten sam znak co dotychczasowy plik (podobieństwo 1.00, sprawdzone na arkuszu), oryginał OKS_Sobniow.png",
+  "obrobka": "alfa"
  },
  "1280": {
   "status": "nowy",
@@ -2165,25 +2432,31 @@
  "1082": {
   "status": "nowy",
   "klucz": "1082",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/c/143c40365425ec482d4506fa6504da3017bd12.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://wisloka1950historia.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Wisłoka Nowy Żmigród”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/WislokaNZ.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wisloka-nowy-zmigrod/",
+  "opis": "bazaherbow.pl: „Wisłoka Nowy Żmigród” (Powiat jasielski) — ten sam znak co dotychczasowy plik (podobieństwo 0.94, sprawdzone na arkuszu), oryginał WislokaNZ.png",
   "podobienstwo": 0.85,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1082.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/c/143c40365425ec482d4506fa6504da3017bd12.jpg",
   "kolory": [
    "#109030",
    "#1090d0"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "1081": {
   "status": "nowy",
   "klucz": "1081",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/4/5b74718156cec98d1bb02c49d00c3536c17dbc.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/12/OrzelBiezdziedza.png",
   "kolory": [
-   "#107010",
+   "#109010",
    "#f0f010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/4/5b74718156cec98d1bb02c49d00c3536c17dbc.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orzel-biezdziedza/",
+  "opis": "bazaherbow.pl: „Orzeł Bieździedza” (Powiat jasielski) — ten sam znak co dotychczasowy plik (podobieństwo 0.90, sprawdzone na arkuszu), oryginał OrzelBiezdziedza.png",
+  "obrobka": "alfa"
  },
  "1205": {
   "status": "nowy",
@@ -2197,11 +2470,16 @@
  "6159": {
   "status": "nowy",
   "klucz": "6159",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/a/5d3aebc9da338b1a788e13744f28811a756a8e.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/NoviNosowka.png",
   "kolory": [
-   "#f0f0f0",
-   "#101010"
-  ]
+   "#305090",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/a/5d3aebc9da338b1a788e13744f28811a756a8e.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/novi-nosowka/",
+  "opis": "bazaherbow.pl: „Novi Nosówka” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.92, sprawdzone na arkuszu), oryginał NoviNosowka.png",
+  "obrobka": "alfa"
  },
  "6724": {
   "status": "nowy",
@@ -2224,25 +2502,31 @@
  "1207": {
   "status": "nowy",
   "klucz": "1207",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/1/8a213c02a71022e2e842dae737d8b4708211b8.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/CzarniCzudec.png",
   "kolory": [
    "#303030",
-   "#101010"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/1/8a213c02a71022e2e842dae737d8b4708211b8.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/czarni-czudec/",
+  "opis": "bazaherbow.pl: „Czarni Czudec” (Powiat strzyżowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.89, sprawdzone na arkuszu), oryginał CzarniCzudec.png",
+  "obrobka": "alfa"
  },
  "6125": {
   "status": "nowy",
   "klucz": "6125",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/0/ef2af19cd10ef37fa1cfeaf1d1f6f45a013136.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://grunwaldbudziwoj1984.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Grunwald Budziwój”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/GrunwaldBudziwoj.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/grunwald-budziwoj/",
+  "opis": "bazaherbow.pl: „Grunwald Budziwój” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.73, sprawdzone na arkuszu), oryginał GrunwaldBudziwoj.png",
   "podobienstwo": 0.87,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6125.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/0/ef2af19cd10ef37fa1cfeaf1d1f6f45a013136.jpg",
   "kolory": [
-   "#f0f0f0",
-   "#d0f0d0"
-  ]
+   "#109030",
+   "#d01010"
+  ],
+  "obrobka": "alfa"
  },
  "6160": {
   "status": "nowy",
@@ -2297,11 +2581,16 @@
  "6132": {
   "status": "nowy",
   "klucz": "6132",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/8/c982a96f4b1e0c52ddadacd05402907cb730b6.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/TrzciankaTrzciana.png",
   "kolory": [
-   "#101010",
-   "#107030"
-  ]
+   "#107030",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/8/c982a96f4b1e0c52ddadacd05402907cb730b6.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/trzcianka-trzciana/",
+  "opis": "bazaherbow.pl: „Trzcianka Trzciana” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał TrzciankaTrzciana.png",
+  "obrobka": "alfa"
  },
  "943": {
   "status": "nowy",
@@ -2315,11 +2604,16 @@
  "6162": {
   "status": "nowy",
   "klucz": "6162",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/c/3db6d77195b52411eb0048e9d86118f4bd29fe.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/DiamentPstragowa.png",
   "kolory": [
    "#f0f0f0",
-   "#f03030"
-  ]
+   "#105070"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/c/3db6d77195b52411eb0048e9d86118f4bd29fe.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/diament-pstragowa/",
+  "opis": "bazaherbow.pl: „Diament Pstrągowa” (Powiat strzyżowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.85, sprawdzone na arkuszu), oryginał DiamentPstragowa.png",
+  "obrobka": "alfa"
  },
  "951": {
   "status": "nowy",
@@ -2342,11 +2636,16 @@
  "1153": {
   "status": "nowy",
   "klucz": "1153",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/b/04f9283306e6498dbe24a450938231b1b998bf.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/ISkraJP.png",
   "kolory": [
    "#f0d030",
    "#901010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/b/04f9283306e6498dbe24a450938231b1b998bf.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/iskra-jawornik-polski/",
+  "opis": "bazaherbow.pl: „Iskra Jawornik Polski” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał ISkraJP.png",
+  "obrobka": "alfa"
  },
  "1013": {
   "status": "nowy",
@@ -2473,39 +2772,46 @@
  "1154": {
   "status": "nowy",
   "klucz": "1154",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/e/a3ae0392dfc7be24a758c77715c92ba2e3ca0f.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2025/01/Grom_Handzlowka.png",
   "kolory": [
    "#70b050",
-   "#f0f030"
-  ]
+   "#f0f010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/e/a3ae0392dfc7be24a758c77715c92ba2e3ca0f.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/grom-handzlowka/",
+  "opis": "bazaherbow.pl: „Grom Handzlówka” (Powiat łańcucki) — ten sam znak co dotychczasowy plik (podobieństwo 0.63, sprawdzone na arkuszu), oryginał Grom_Handzlowka.png",
+  "obrobka": "alfa"
  },
  "1139": {
   "status": "nowy",
   "klucz": "1139",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/a/355386caa2683288a8e597e104da5b9e199a6d.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://czarnitrzesn.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Czarni Trześń”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/CzarniTrzesn.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/czarni-trzesn/",
+  "opis": "bazaherbow.pl: „Czarni Trześń” (Powiat mielecki) — ten sam znak co dotychczasowy plik (podobieństwo 0.97, sprawdzone na arkuszu), oryginał CzarniTrzesn.png",
   "podobienstwo": 0.659,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1139.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/a/355386caa2683288a8e597e104da5b9e199a6d.png",
   "kolory": [
-   "#d0d050",
+   "#f0d050",
    "#303030"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "6152": {
   "status": "nowy",
   "klucz": "6152",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/0/e50a395cb10b708a02ae5ceafe27f4061866dd.gif",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://1dromaderchrzastow.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Dromader Chrząstów”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/DromaderChrzastow.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/dromader-chrzastow/",
+  "opis": "bazaherbow.pl: „Dromader Chrząstów” (Powiat mielecki) — ten sam znak co dotychczasowy plik (podobieństwo 0.99, sprawdzone na arkuszu), oryginał DromaderChrzastow.png",
   "podobienstwo": 0.998,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6152.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/0/e50a395cb10b708a02ae5ceafe27f4061866dd.gif",
   "kolory": [
    "#f0f0f0",
-   "#f0f0d0"
-  ]
+   "#507030"
+  ],
+  "obrobka": "alfa"
  },
  "6072": {
   "status": "nowy",
@@ -2614,11 +2920,16 @@
  "6092": {
   "status": "nowy",
   "klucz": "6092",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/6/bfd76cc68dd46d4d27669bf64b5d19beb01333.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2025/08/Zlotniczanka_Zlotniki.png",
   "kolory": [
-   "#10b050",
-   "#f0f010"
-  ]
+   "#109010",
+   "#d03010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/6/bfd76cc68dd46d4d27669bf64b5d19beb01333.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/zlotniczanka-zlotniki/",
+  "opis": "bazaherbow.pl: „Złotniczanka Złotniki” (Powiat mielecki) — ten sam znak co dotychczasowy plik (podobieństwo 0.87, sprawdzone na arkuszu), oryginał Zlotniczanka_Zlotniki.png",
+  "obrobka": "alfa"
  },
  "1138": {
   "status": "nowy",
@@ -2659,20 +2970,30 @@
  "1110": {
   "status": "nowy",
   "klucz": "1110",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/5/0d092b582e829444baaf7c8466566b17db27ba.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/JeziorakChwalowice.png",
   "kolory": [
    "#303090",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/5/0d092b582e829444baaf7c8466566b17db27ba.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/jeziorak-chwalowice/",
+  "opis": "bazaherbow.pl: „Jeziorak Chwałowice” (Powiat stalowowolski) — ten sam znak co dotychczasowy plik (podobieństwo 1.00, sprawdzone na arkuszu), oryginał JeziorakChwalowice.png",
+  "obrobka": "alfa"
  },
  "6049": {
   "status": "nowy",
   "klucz": "6049",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/f/df09ab0a6ac7891d5420054b00f1087af611aa.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/PlomienTrzesn.png",
   "kolory": [
-   "#101010",
-   "#f0f010"
-  ]
+   "#f0f010",
+   "#107030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/f/df09ab0a6ac7891d5420054b00f1087af611aa.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/plomien-trzesn/",
+  "opis": "bazaherbow.pl: „Płomień Trześń” (Powiat tarnobrzeski) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał PlomienTrzesn.png",
+  "obrobka": "alfa"
  },
  "1032": {
   "status": "nowy",
@@ -2689,16 +3010,17 @@
  "6048": {
   "status": "nowy",
   "klucz": "6048",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/8/79adf6f394afcb0e442d0d35bab5f964b43d43.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://sans.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „PKS San Stalowa Wola”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/SanSW.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/san-stalowa-wola/",
+  "opis": "bazaherbow.pl: „San Stalowa Wola” (Powiat stalowowolski) — ten sam znak co dotychczasowy plik (podobieństwo 0.71, sprawdzone na arkuszu), oryginał SanSW.png",
   "podobienstwo": 0.758,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6048.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/8/79adf6f394afcb0e442d0d35bab5f964b43d43.jpg",
   "kolory": [
-   "#101010",
-   "#503010"
-  ]
+   "#503010",
+   "#f03030"
+  ],
+  "obrobka": "alfa"
  },
  "6057": {
   "status": "nowy",
@@ -2712,34 +3034,45 @@
  "1020": {
   "status": "nowy",
   "klucz": "1020",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/3/e/cb01b72960685c2a6c8d9233821a0b8f6ffd9f.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://bukowa.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Bukowa Jastkowice”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/BukowaJastkowice.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/bukowa-jastkowice/",
+  "opis": "bazaherbow.pl: „Bukowa Jastkowice” (Powiat stalowowolski) — ten sam znak co dotychczasowy plik (podobieństwo 0.94, sprawdzone na arkuszu), oryginał BukowaJastkowice.png",
   "podobienstwo": 0.793,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1020.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/3/e/cb01b72960685c2a6c8d9233821a0b8f6ffd9f.png",
   "kolory": [
-   "#101070",
-   "#101050"
-  ]
+   "#101050",
+   "#109010"
+  ],
+  "obrobka": "alfa"
  },
  "1030": {
   "status": "nowy",
   "klucz": "1030",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/1/043558827552517ac6e1757abb92c006f1d826.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/SanKlyzow.png",
   "kolory": [
    "#f0f010",
-   "#30b0f0"
-  ]
+   "#10f010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/1/043558827552517ac6e1757abb92c006f1d826.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/san-klyzow/",
+  "opis": "bazaherbow.pl: „San Kłyżów” (Powiat stalowowolski) — ten sam znak co dotychczasowy plik (podobieństwo 0.94, sprawdzone na arkuszu), oryginał SanKlyzow.png",
+  "obrobka": "alfa"
  },
  "6061": {
   "status": "nowy",
   "klucz": "6061",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/c/47b149e64bb272e311a4781bb42e6852d2a64d.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/JuniorZakrzow.png",
   "kolory": [
-   "#d01010",
+   "#f01010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/c/47b149e64bb272e311a4781bb42e6852d2a64d.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/junior-zakrzow/",
+  "opis": "bazaherbow.pl: „Junior Zakrzów” (Powiat tarnobrzeski) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał JuniorZakrzow.png",
+  "obrobka": "alfa"
  },
  "6066": {
   "status": "nowy",
@@ -2785,29 +3118,44 @@
  "6028": {
   "status": "nowy",
   "klucz": "6028",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/b/24e4dbc45e5f05731c6d565cc7148e496c8d62.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/JodlaPrzychojec.png",
   "kolory": [
    "#101090",
-   "#d0d070"
-  ]
+   "#f0f010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/b/24e4dbc45e5f05731c6d565cc7148e496c8d62.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/jodla-przychojec/",
+  "opis": "bazaherbow.pl: „Jodła Przychojec” (Powiat leżajski) — ten sam znak co dotychczasowy plik (podobieństwo 0.67, sprawdzone na arkuszu), oryginał JodlaPrzychojec.png",
+  "obrobka": "alfa"
  },
  "9266": {
   "status": "nowy",
   "klucz": "9266",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/3/502988acc6d7c07aa33fd12313cf7fe5781ed2.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/PogonLezajsk.png",
   "kolory": [
    "#103070",
-   "#101010"
-  ]
+   "#f0d010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/3/502988acc6d7c07aa33fd12313cf7fe5781ed2.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/pogon-lezajsk/",
+  "opis": "bazaherbow.pl: „Pogoń Leżajsk” (Powiat leżajski) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał PogonLezajsk.png",
+  "obrobka": "alfa"
  },
  "1129": {
   "status": "nowy",
   "klucz": "1129",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/1/399441ddaeb9aa6e2778b6e35cec45605b8bc3.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/RetmanUlanow.png",
   "kolory": [
    "#105090",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/1/399441ddaeb9aa6e2778b6e35cec45605b8bc3.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/retman-ulanow/",
+  "opis": "bazaherbow.pl: „Retman Ulanów” (Powiat niżański) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał RetmanUlanow.png",
+  "obrobka": "alfa"
  },
  "6042": {
   "status": "nowy",
@@ -2821,11 +3169,16 @@
  "6035": {
   "status": "nowy",
   "klucz": "6035",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/8/6a28d258e040dd03c32381be3ccab0f9c6062d.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/SokolHucisko.png",
   "kolory": [
    "#f09010",
    "#301030"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/8/6a28d258e040dd03c32381be3ccab0f9c6062d.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/sokol-hucisko/",
+  "opis": "bazaherbow.pl: „Sokół Hucisko” (Powiat leżajski) — ten sam znak co dotychczasowy plik (podobieństwo 0.97, sprawdzone na arkuszu), oryginał SokolHucisko.png",
+  "obrobka": "alfa"
  },
  "1137": {
   "status": "nowy",
@@ -2839,11 +3192,16 @@
  "1126": {
   "status": "nowy",
   "klucz": "1126",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/5/f31f9039cc0a30aab4c9d155d7c943f71314de.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/AzaliaWZ.png",
   "kolory": [
    "#f0f010",
-   "#f0f0f0"
-  ]
+   "#10d010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/5/f31f9039cc0a30aab4c9d155d7c943f71314de.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/azalia-wola-zarczycka/",
+  "opis": "bazaherbow.pl: „Azalia Wola Zarczycka” (Powiat leżajski) — ten sam znak co dotychczasowy plik (podobieństwo 0.81, sprawdzone na arkuszu), oryginał AzaliaWZ.png",
+  "obrobka": "alfa"
  },
  "6046": {
   "status": "nowy",
@@ -2857,16 +3215,17 @@
  "1124": {
   "status": "nowy",
   "klucz": "1124",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/5/00bf203ae96eb9b81bf6834f9257322be2894e.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://ksrotundamlodzicy.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Rotunda Krzeszów”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/RotundaKrzeszow.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/rotunda-krzeszow/",
+  "opis": "bazaherbow.pl: „Rotunda Krzeszów” (Powiat niżański) — ten sam znak co dotychczasowy plik (podobieństwo 0.83, sprawdzone na arkuszu), oryginał RotundaKrzeszow.png",
   "podobienstwo": 0.856,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1124.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/5/00bf203ae96eb9b81bf6834f9257322be2894e.png",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#1090f0"
+  ],
+  "obrobka": "alfa"
  },
  "6031": {
   "status": "nowy",
@@ -2907,11 +3266,16 @@
  "1016": {
   "status": "nowy",
   "klucz": "1016",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/a/f7b771423caf631bf21f8a858850c62a8061de.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/07/GornoviaGorno.png",
   "kolory": [
    "#f0f0f0",
    "#303030"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/a/f7b771423caf631bf21f8a858850c62a8061de.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/gornovia-gorno/",
+  "opis": "bazaherbow.pl: „Górnovia Górno” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.88, sprawdzone na arkuszu), oryginał GornoviaGorno.png",
+  "obrobka": "alfa"
  },
  "7859": {
   "status": "nowy",
@@ -2999,11 +3363,16 @@
  "1043": {
   "status": "nowy",
   "klucz": "1043",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/3/6ebf5b711580cfae713215c2dd91cf8554acd7.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/SokolKrzywa.png",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#3090d0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/3/6ebf5b711580cfae713215c2dd91cf8554acd7.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/sokol-krzywa/",
+  "opis": "bazaherbow.pl: „Sokół Krzywa” (Powiat ropczycko-sędziszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.86, sprawdzone na arkuszu), oryginał SokolKrzywa.png",
+  "obrobka": "alfa"
  },
  "1222": {
   "status": "nowy",
@@ -3026,16 +3395,17 @@
  "1234": {
   "status": "nowy",
   "klucz": "1234",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/9/4d4a50664f4d65d8188f39cf4c28503f974556.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://lkszasowmokre.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „LKS Zasów-Mokre”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/ZasowMokre.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/lks-zasow-mokre/",
+  "opis": "bazaherbow.pl: „LKS Zasów-Mokre” (Powiat dębicki) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał ZasowMokre.png",
   "podobienstwo": 0.776,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1234.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/9/4d4a50664f4d65d8188f39cf4c28503f974556.png",
   "kolory": [
    "#101010",
    "#f01010"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "9046": {
   "status": "nowy",
@@ -3052,16 +3422,17 @@
  "1223": {
   "status": "nowy",
   "klucz": "1223",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/c/c9cfc282a13b6a72df283fa3dc762640772039.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://lksbaszta.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Baszta Zawada”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/BasztaZawada.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/baszta-zawada/",
+  "opis": "bazaherbow.pl: „Baszta Zawada” (Powiat dębicki) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał BasztaZawada.png",
   "podobienstwo": 0.888,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1223.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/c/c9cfc282a13b6a72df283fa3dc762640772039.png",
   "kolory": [
    "#f0f0f0",
    "#1070b0"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "10015": {
   "status": "brak"
@@ -3182,25 +3553,31 @@
  "1242": {
   "status": "nowy",
   "klucz": "1242",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/c/3ad0845a8e7fde248b680b003bfe69c29e35f9.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/StrazakSosnica.png",
   "kolory": [
-   "#f0f0f0",
-   "#1030f0"
-  ]
+   "#1070d0",
+   "#d01010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/c/3ad0845a8e7fde248b680b003bfe69c29e35f9.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/strazak-sosnica/",
+  "opis": "bazaherbow.pl: „Strażak Sośnica” (Powiat jarosławski) — ten sam znak co dotychczasowy plik (podobieństwo 0.69, sprawdzone na arkuszu), oryginał StrazakSosnica.png",
+  "obrobka": "alfa"
  },
  "6164": {
   "status": "nowy",
   "klucz": "6164",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/8/2ee92921fd0cab290da833b360509d0f806c18.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://theater2.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „PRO-100 Wietlin”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/P100Wietlin.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/pro-100-wietlin/",
+  "opis": "bazaherbow.pl: „Pro-100 Wietlin” (Powiat jarosławski) — ten sam znak co dotychczasowy plik (podobieństwo 0.69, sprawdzone na arkuszu), oryginał P100Wietlin.png",
   "podobienstwo": 0.905,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6164.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/8/2ee92921fd0cab290da833b360509d0f806c18.jpg",
   "kolory": [
-   "#5090b0",
-   "#105090"
-  ]
+   "#5090d0",
+   "#103070"
+  ],
+  "obrobka": "alfa"
  },
  "1259": {
   "status": "nowy",
@@ -3408,11 +3785,16 @@
  "1079": {
   "status": "nowy",
   "klucz": "1079",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/3/c/8683a6fc5e30e34beeb6c2e9a7552a5b8a2fae.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/NelsonPolanczyk_.png",
   "kolory": [
    "#309030",
-   "#f0f0f0"
-  ]
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/3/c/8683a6fc5e30e34beeb6c2e9a7552a5b8a2fae.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/nelson-polanczyk/",
+  "opis": "bazaherbow.pl: „Nelson Polańczyk” (Powiat leski) — ten sam znak co dotychczasowy plik (podobieństwo 0.84, sprawdzone na arkuszu), oryginał NelsonPolanczyk_.png",
+  "obrobka": "alfa"
  },
  "9250": {
   "status": "zaslepka"
@@ -3420,11 +3802,16 @@
  "1073": {
   "status": "nowy",
   "klucz": "1073",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/6/fc3abe0e78af56cd337085238f39fc0d2b7c40.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/12/OrzelBazanowka.png",
   "kolory": [
    "#f01010",
-   "#f0f0f0"
-  ]
+   "#10f010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/6/fc3abe0e78af56cd337085238f39fc0d2b7c40.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orzel-bazanowka/",
+  "opis": "bazaherbow.pl: „Orzeł Bażanówka” (Powiat sanocki) — ten sam znak co dotychczasowy plik (podobieństwo 0.72, sprawdzone na arkuszu), oryginał OrzelBazanowka.png",
+  "obrobka": "alfa"
  },
  "6002": {
   "status": "nowy",
@@ -3438,20 +3825,30 @@
  "1076": {
   "status": "nowy",
   "klucz": "1076",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/e/d2b31c0fca8a93679e0afc75a39118ea8c77b8.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/BukowiankaBukowsko.png",
   "kolory": [
-   "#f0b070",
-   "#1090d0"
-  ]
+   "#f0d070",
+   "#30b050"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/e/d2b31c0fca8a93679e0afc75a39118ea8c77b8.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/bukowianka-bukowsko/",
+  "opis": "bazaherbow.pl: „Bukowianka Bukowsko” (Powiat sanocki) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał BukowiankaBukowsko.png",
+  "obrobka": "alfa"
  },
  "6004": {
   "status": "nowy",
   "klucz": "6004",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/7/ec408bbd9db96bb3f19b0bcb2831e55d59d622.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/VictoriaNiebocko.png",
   "kolory": [
    "#f0f0f0",
    "#f07010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/7/ec408bbd9db96bb3f19b0bcb2831e55d59d622.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/victoria-niebocko/",
+  "opis": "bazaherbow.pl: „Victoria Niebocko” (Powiat brzozowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał VictoriaNiebocko.png",
+  "obrobka": "alfa"
  },
  "1267": {
   "status": "nowy",
@@ -3478,11 +3875,16 @@
  "6008": {
   "status": "nowy",
   "klucz": "6008",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/f/d7383e6842584acfead91c8156cce14424e570.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2024/02/Orkan_Markowce.png",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/f/d7383e6842584acfead91c8156cce14424e570.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orkan-markowce/",
+  "opis": "bazaherbow.pl: „Orkan Markowce” (Powiat sanocki) — ten sam znak co dotychczasowy plik (podobieństwo 0.94, sprawdzone na arkuszu), oryginał Orkan_Markowce.png",
+  "obrobka": "alfa"
  },
  "10018": {
   "status": "brak"
@@ -3499,11 +3901,16 @@
  "6741": {
   "status": "nowy",
   "klucz": "6741",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/5/cb82983e62668c31f9e2c1f8997cc8256f5389.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2024/02/Jutrzenka_Jacmierz.png",
   "kolory": [
    "#101010",
    "#109010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/5/cb82983e62668c31f9e2c1f8997cc8256f5389.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/jutrzenka-jacmierz/",
+  "opis": "bazaherbow.pl: „Jutrzenka Jaćmierz” (Powiat sanocki) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał Jutrzenka_Jacmierz.png",
+  "obrobka": "alfa"
  },
  "9256": {
   "status": "nowy",
@@ -3521,20 +3928,30 @@
  "6003": {
   "status": "nowy",
   "klucz": "6003",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/a/d346f4d501e26c0d74de667a09815e43ac92a9.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/ZrywDydnia_.png",
   "kolory": [
    "#103010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/a/d346f4d501e26c0d74de667a09815e43ac92a9.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/zryw-dydnia/",
+  "opis": "bazaherbow.pl: „Zryw Dydnia” (Powiat brzozowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał ZrywDydnia_.png",
+  "obrobka": "alfa"
  },
  "6010": {
   "status": "nowy",
   "klucz": "6010",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/e/8a31bfe7f1f36c0c95ed3b81ed61030a67c893.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2024/02/Orly_Jablonka.png",
   "kolory": [
    "#d0b010",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/e/8a31bfe7f1f36c0c95ed3b81ed61030a67c893.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orly-jablonka/",
+  "opis": "bazaherbow.pl: „Orły Jabłonka” (Powiat brzozowski) — ten sam znak co dotychczasowy plik (podobieństwo 1.00, sprawdzone na arkuszu), oryginał Orly_Jablonka.png",
+  "obrobka": "alfa"
  },
  "6018": {
   "status": "nowy",
@@ -3548,11 +3965,16 @@
  "1300": {
   "status": "nowy",
   "klucz": "1300",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/5/b5f88959eb2823a3a0a1dc241f9ae64696e349.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/JasiolkaJasliska.png",
   "kolory": [
    "#101030",
    "#107090"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/5/b5f88959eb2823a3a0a1dc241f9ae64696e349.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/jasiolka-jasliska/",
+  "opis": "bazaherbow.pl: „Jasiołka Jaśliska” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.97, sprawdzone na arkuszu), oryginał JasiolkaJasliska.png",
+  "obrobka": "alfa"
  },
  "1303": {
   "status": "nowy",
@@ -3588,29 +4010,44 @@
  "1075": {
   "status": "nowy",
   "klucz": "1075",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/4/00a5f7cdb1e314378fe9d4cb902e02a1061661.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/02/BlekitniJasienicaR.png",
   "kolory": [
    "#1050b0",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/4/00a5f7cdb1e314378fe9d4cb902e02a1061661.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/blekitni-jasienica-rosielna/",
+  "opis": "bazaherbow.pl: „Błękitni Jasienica Rosielna” (Powiat brzozowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.87, sprawdzone na arkuszu), oryginał BlekitniJasienicaR.png",
+  "obrobka": "alfa"
  },
  "1302": {
   "status": "nowy",
   "klucz": "1302",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/2/959710c26b3f05ef4bf62b2f0d7a3265954654.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/05/FlorianRZ.png",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#1050b0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/2/959710c26b3f05ef4bf62b2f0d7a3265954654.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/florian-rymanow-zdroj/",
+  "opis": "bazaherbow.pl: „Florian Rymanów Zdrój” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.79, sprawdzone na arkuszu), oryginał FlorianRZ.png",
+  "obrobka": "alfa"
  },
  "1294": {
   "status": "nowy",
   "klucz": "1294",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/d/57583bdb01d5bc0b8a5a174fa720310a248b7e.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/10/JKSJasionow.png",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#1010b0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/d/57583bdb01d5bc0b8a5a174fa720310a248b7e.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/jks-jasionow/",
+  "opis": "bazaherbow.pl: „JKS Jasionów” (Powiat brzozowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.86, sprawdzone na arkuszu), oryginał JKSJasionow.png",
+  "obrobka": "alfa"
  },
  "6019": {
   "status": "nowy",
@@ -3624,11 +4061,16 @@
  "5990": {
   "status": "nowy",
   "klucz": "5990",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/a/6be6fb7205bc8df7dc427d8574bd2dc42ba4aa.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/01/IskraIskrzynia.png",
   "kolory": [
-   "#f0f0f0",
-   "#707070"
-  ]
+   "#d01010",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/a/6be6fb7205bc8df7dc427d8574bd2dc42ba4aa.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/iskra-iskrzynia/",
+  "opis": "bazaherbow.pl: „Iskra Iskrzynia” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.76, sprawdzone na arkuszu), oryginał IskraIskrzynia.png",
+  "obrobka": "alfa"
  },
  "1085": {
   "status": "nowy",
@@ -3664,11 +4106,16 @@
  "1088": {
   "status": "nowy",
   "klucz": "1088",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/7/773bf4cdd121784a0aa0c646721262ec0e7ce2.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/01/OrzelFaliszowka_.png",
   "kolory": [
    "#f0f0b0",
-   "#303010"
-  ]
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/7/773bf4cdd121784a0aa0c646721262ec0e7ce2.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orzel-faliszowka/",
+  "opis": "bazaherbow.pl: „Orzeł Faliszówka” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.91, sprawdzone na arkuszu), oryginał OrzelFaliszowka_.png",
+  "obrobka": "alfa"
  },
  "1283": {
   "status": "nowy",
@@ -3709,11 +4156,16 @@
  "10019": {
   "status": "nowy",
   "klucz": "10019",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/4/026784abf9b072179297222039f0e091871b86.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/01/IwonkaIwonicz.png",
   "kolory": [
    "#f0f0f0",
    "#f01030"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/4/026784abf9b072179297222039f0e091871b86.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/iwonka-iwonicz/",
+  "opis": "bazaherbow.pl: „Iwonka Iwonicz” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.94, sprawdzone na arkuszu), oryginał IwonkaIwonicz.png",
+  "obrobka": "alfa"
  },
  "7630": {
   "status": "nowy",
@@ -3748,25 +4200,31 @@
  "1093": {
   "status": "nowy",
   "klucz": "1093",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/5/17e05587fb927399b31a9542dd64011d7486d3.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://1946victoriakobylany.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Victoria Kobylany”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/VictoriaKobylany.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/victoria-kobylany/",
+  "opis": "bazaherbow.pl: „Victoria Kobylany” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.93, sprawdzone na arkuszu), oryginał VictoriaKobylany.png",
   "podobienstwo": 0.971,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1093.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/5/17e05587fb927399b31a9542dd64011d7486d3.png",
   "kolory": [
-   "#f0f0f0",
-   "#d03030"
-  ]
+   "#101010",
+   "#f0f0f0"
+  ],
+  "obrobka": "alfa"
  },
  "5983": {
   "status": "nowy",
   "klucz": "5983",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/3/d6dc8d49257c78fdebbe8de90029cf922c03f1.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/09/NurtPotok.png",
   "kolory": [
-   "#f0f0f0",
-   "#3030f0"
-  ]
+   "#3030f0",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/3/d6dc8d49257c78fdebbe8de90029cf922c03f1.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/nurt-potok/",
+  "opis": "bazaherbow.pl: „Nurt Potok” (Powiat krośnieński) — ten sam znak co dotychczasowy plik (podobieństwo 0.94, sprawdzone na arkuszu), oryginał NurtPotok.png",
+  "obrobka": "alfa"
  },
  "8694": {
   "status": "brak"
@@ -3824,11 +4282,16 @@
  "1285": {
   "status": "nowy",
   "klucz": "1285",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/c/dec5aac055b30f4c77548d5cf78bd7ee76d3a0.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/LiwoczBrzyska.png",
   "kolory": [
    "#107010",
-   "#509050"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/c/dec5aac055b30f4c77548d5cf78bd7ee76d3a0.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/liwocz-brzyska/",
+  "opis": "bazaherbow.pl: „Liwocz Brzyska” (Powiat jasielski) — ten sam znak co dotychczasowy plik (podobieństwo 0.91, sprawdzone na arkuszu), oryginał LiwoczBrzyska.png",
+  "obrobka": "alfa"
  },
  "5984": {
   "status": "nowy",
@@ -3856,11 +4319,16 @@
  "7636": {
   "status": "nowy",
   "klucz": "7636",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/9/06da07f5b40bc3df4213a8d3ae3521ec4387df.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/10/OrlyPstragowka.png",
   "kolory": [
    "#1090d0",
-   "#f01030"
-  ]
+   "#d0d0d0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/9/06da07f5b40bc3df4213a8d3ae3521ec4387df.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orly-pstragowka/",
+  "opis": "bazaherbow.pl: „Orły Pstrągówka” (Powiat strzyżowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.94, sprawdzone na arkuszu), oryginał OrlyPstragowka.png",
+  "obrobka": "alfa"
  },
  "8502": {
   "status": "nowy",
@@ -3886,11 +4354,16 @@
  "1351": {
   "status": "nowy",
   "klucz": "1351",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/c/4de55612ada48605821112ddf3d75f80265488.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/08/WislokaBlazkowa.png",
   "kolory": [
    "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/c/4de55612ada48605821112ddf3d75f80265488.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wisloka-blazkowa/",
+  "opis": "bazaherbow.pl: „Wisłoka Błażkowa” (Powiat jasielski) — ten sam znak co dotychczasowy plik (podobieństwo 0.91, sprawdzone na arkuszu), oryginał WislokaBlazkowa.png",
+  "obrobka": "alfa"
  },
  "1288": {
   "status": "nowy",
@@ -3944,11 +4417,16 @@
  "1168": {
   "status": "nowy",
   "klucz": "1168",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/1/8abef19d5fbcd54639945948ef83e635501af8.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/SanHureczko.png",
   "kolory": [
    "#109030",
-   "#107010"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/1/8abef19d5fbcd54639945948ef83e635501af8.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/san-hureczko/",
+  "opis": "bazaherbow.pl: „San Hureczko” (Powiat przemyski) — ten sam znak co dotychczasowy plik (podobieństwo 0.88, sprawdzone na arkuszu), oryginał SanHureczko.png",
+  "obrobka": "alfa"
  },
  "6142": {
   "status": "nowy",
@@ -3962,11 +4440,16 @@
  "1177": {
   "status": "nowy",
   "klucz": "1177",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/7/02cb349cdb62e93ee427399a86993c489e0f0b.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/UniaFredropol.png",
   "kolory": [
-   "#10b0f0",
-   "#101010"
-  ]
+   "#101010",
+   "#1090d0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/7/02cb349cdb62e93ee427399a86993c489e0f0b.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/unia-fredropol/",
+  "opis": "bazaherbow.pl: „Unia Fredropol” (Powiat przemyski) — ten sam znak co dotychczasowy plik (podobieństwo 0.86, sprawdzone na arkuszu), oryginał UniaFredropol.png",
+  "obrobka": "alfa"
  },
  "9606": {
   "status": "brak"
@@ -4016,14 +4499,16 @@
  "1332": {
   "status": "nowy",
   "klucz": "1332",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/7/ac9e4baed8a68ed85e3ddcfd3a15b111310557.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://lkscresoviakalnikow.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „LKS Cresovia Kalników”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/CresoviaKalnikow.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/cresovia-kalnikow/",
+  "opis": "bazaherbow.pl: „Cresovia Kalników” (Powiat przemyski) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał CresoviaKalnikow.png",
   "kolory": [
    "#103070",
    "#10f010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/7/ac9e4baed8a68ed85e3ddcfd3a15b111310557.png",
+  "obrobka": "alfa"
  },
  "1323": {
   "status": "nowy",
@@ -4063,14 +4548,16 @@
  "1194": {
   "status": "nowy",
   "klucz": "1194",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/b/7041790188d46d4ce3ed15124a6c9efdf2759d.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://piastnowosielcejuniorzy.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Piast Nowosielce”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/09/PiastNowosielce.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/piast-nowosielce/",
+  "opis": "bazaherbow.pl: „Piast Nowosielce” (Powiat przeworski) — ten sam znak co dotychczasowy plik (podobieństwo 0.79, sprawdzone na arkuszu), oryginał PiastNowosielce.png",
   "kolory": [
    "#30b010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/b/7041790188d46d4ce3ed15124a6c9efdf2759d.png",
+  "obrobka": "alfa"
  },
  "1244": {
   "status": "nowy",
@@ -4221,28 +4708,31 @@
  "1315": {
   "status": "nowy",
   "klucz": "1315",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/a/04a15ae30179cbd992461a4fb54fbe8abace69.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://lkstanewwolawielka.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Tanew Wola Wielka”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/TanewWW.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/tanew-wola-wielka/",
+  "opis": "bazaherbow.pl: „Tanew Wola Wielka” (Powiat lubaczowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał TanewWW.png",
   "podobienstwo": 0.958,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1315.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/a/04a15ae30179cbd992461a4fb54fbe8abace69.png",
   "kolory": [
    "#1050f0",
    "#f0f0f0"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "1104": {
   "status": "nowy",
   "klucz": "1104",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/a/535dde05fdf75cf8e88680e78cf784035f43f1.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://rudaroztoczerks.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Roztocze Ruda Różaniecka”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/RoztoczeRR.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/roztocze-ruda-rozaniecka/",
+  "opis": "bazaherbow.pl: „Roztocze Ruda Różaniecka” (Powiat lubaczowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.85, sprawdzone na arkuszu), oryginał RoztoczeRR.png",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
-  ]
+   "#f01010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/a/535dde05fdf75cf8e88680e78cf784035f43f1.png",
+  "obrobka": "alfa"
  },
  "1311": {
   "status": "nowy",
@@ -4293,20 +4783,30 @@
  "6131": {
   "status": "nowy",
   "klucz": "6131",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/6/a7280863cd0e68a2d2e9b9331afb0d82864e62.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/RudniankaRW.png",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/6/a7280863cd0e68a2d2e9b9331afb0d82864e62.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/rudnianka-rudna-wielka/",
+  "opis": "bazaherbow.pl: „Rudnianka Rudna Wielka” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał RudniankaRW.png",
+  "obrobka": "alfa"
  },
  "6139": {
   "status": "nowy",
   "klucz": "6139",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/3/265506133f7e2a2939e0c8540eb3cd603b3484.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/Mrowlanka-1.png",
   "kolory": [
    "#f0f0f0",
-   "#d0f0f0"
-  ]
+   "#105090"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/3/265506133f7e2a2939e0c8540eb3cd603b3484.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/mrowlanka-mrowla/",
+  "opis": "bazaherbow.pl: „Mrowlanka Mrowla” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.93, sprawdzone na arkuszu), oryginał Mrowlanka-1.png",
+  "obrobka": "alfa"
  },
  "1200": {
   "status": "nowy",
@@ -4341,11 +4841,16 @@
  "6115": {
   "status": "nowy",
   "klucz": "6115",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/5/c0182881b98fa5c037af4ffb376b8ee7f71427.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/StartBS.png",
   "kolory": [
-   "#101010",
-   "#f0f0f0"
-  ]
+   "#505030",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/5/c0182881b98fa5c037af4ffb376b8ee7f71427.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/start-borek-stary/",
+  "opis": "bazaherbow.pl: „Start Borek Stary” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.77, sprawdzone na arkuszu), oryginał StartBS.png",
+  "obrobka": "alfa"
  },
  "6130": {
   "status": "nowy",
@@ -4414,11 +4919,16 @@
  "6126": {
   "status": "nowy",
   "klucz": "6126",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/2/9440bfd3de3bf5cfa9488102c74afa42be3460.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/04/GromMogielnica.png",
   "kolory": [
    "#101010",
-   "#f0f0f0"
-  ]
+   "#f07010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/2/9440bfd3de3bf5cfa9488102c74afa42be3460.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/grom-mogielnica/",
+  "opis": "bazaherbow.pl: „Grom Mogielnica” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.99, sprawdzone na arkuszu), oryginał GromMogielnica.png",
+  "obrobka": "alfa"
  },
  "10022": {
   "status": "brak"
@@ -4426,11 +4936,16 @@
  "1202": {
   "status": "nowy",
   "klucz": "1202",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/b/6564b8c9a1e1ae21982ce5b824100c7d0c9c0c.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/05/GranitWS.png",
   "kolory": [
    "#103090",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/b/6564b8c9a1e1ae21982ce5b824100c7d0c9c0c.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/granit-wysoka-strzyzowska/",
+  "opis": "bazaherbow.pl: „Granit Wysoka Strzyżowska” (Powiat strzyżowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.93, sprawdzone na arkuszu), oryginał GranitWS.png",
+  "obrobka": "alfa"
  },
  "6127": {
   "status": "nowy",
@@ -4484,11 +4999,16 @@
  "6123": {
   "status": "nowy",
   "klucz": "6123",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/6/2a47c2c0e65ba35e76d1c0b6214cbfd79ed9bb.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/04/HuraganKozlowek.png",
   "kolory": [
-   "#101010",
-   "#f0f0f0"
-  ]
+   "#f03010",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/6/2a47c2c0e65ba35e76d1c0b6214cbfd79ed9bb.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/huragan-kozlowek/",
+  "opis": "bazaherbow.pl: „Huragan Kozłówek” (Powiat strzyżowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.70, sprawdzone na arkuszu), oryginał HuraganKozlowek.png",
+  "obrobka": "alfa"
  },
  "1164": {
   "status": "nowy",
@@ -4510,11 +5030,16 @@
  "1158": {
   "status": "nowy",
   "klucz": "1158",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/f/a9d78c12fbb16091bd67fdf558e6e26e47d12b.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2022/07/ArkaAlbigowa.png",
   "kolory": [
-   "#70d0f0",
-   "#70b0f0"
-  ]
+   "#90d0f0",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/f/a9d78c12fbb16091bd67fdf558e6e26e47d12b.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/arka-albigowa/",
+  "opis": "bazaherbow.pl: „Arka Albigowa” (Powiat łańcucki) — ten sam znak co dotychczasowy plik (podobieństwo 0.69, sprawdzone na arkuszu), oryginał ArkaAlbigowa.png",
+  "obrobka": "alfa"
  },
  "7392": {
   "status": "nowy",
@@ -4528,20 +5053,30 @@
  "6112": {
   "status": "nowy",
   "klucz": "6112",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/6/c72aa8751daa5fdb3fba63fbedf4204ee71af3.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2023/06/OrzelHarta.png",
   "kolory": [
-   "#f0f0f0",
-   "#f0f090"
-  ]
+   "#f0f070",
+   "#303090"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/6/c72aa8751daa5fdb3fba63fbedf4204ee71af3.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orzel-harta/",
+  "opis": "bazaherbow.pl: „Orzeł Harta” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.88, sprawdzone na arkuszu), oryginał OrzelHarta.png",
+  "obrobka": "alfa"
  },
  "6119": {
   "status": "nowy",
   "klucz": "6119",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/1/1b60476b6e5787bae4d4b773fde9601a82933e.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/PogorzeHusow.png",
   "kolory": [
    "#301070",
-   "#301050"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/1/1b60476b6e5787bae4d4b773fde9601a82933e.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/pogorze-husow/",
+  "opis": "bazaherbow.pl: „Pogórze Husów” (Powiat łańcucki) — ten sam znak co dotychczasowy plik (podobieństwo 0.84, sprawdzone na arkuszu), oryginał PogorzeHusow.png",
+  "obrobka": "alfa"
  },
  "6124": {
   "status": "nowy",
@@ -4614,44 +5149,47 @@
  "1155": {
   "status": "nowy",
   "klucz": "1155",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/0/601fc38c162d6d22fb546d81dda88090e3a818.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://lksstartt.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Start Brzóza Stadnicka”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/StartBrzozaStadnicka.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/start-brzoza-stadnicka/",
+  "opis": "bazaherbow.pl: „Start Brzóza Stadnicka” (Powiat łańcucki) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał StartBrzozaStadnicka.png",
   "podobienstwo": 0.975,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1155.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/0/601fc38c162d6d22fb546d81dda88090e3a818.png",
   "kolory": [
    "#1050f0",
    "#f0f0f0"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "6105": {
   "status": "nowy",
   "klucz": "6105",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/e/57b293a956900824a1a48892b5e5b68f5f0a09.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://brzegbialobrzegi.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Brzeg Białobrzegi”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/BrzegBialobrzegi.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/brzeg-bialobrzegi/",
+  "opis": "bazaherbow.pl: „Brzeg Białobrzegi” (Powiat łańcucki) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał BrzegBialobrzegi.png",
   "podobienstwo": 0.979,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6105.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/e/57b293a956900824a1a48892b5e5b68f5f0a09.jpg",
   "kolory": [
    "#101010",
    "#1050b0"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "1157": {
   "status": "nowy",
   "klucz": "1157",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/e/6fa341b432f948ca896cd7476677de54b31be5.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://lesnawolkapodlesna.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Leśna Wólka Podleśna”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/10/LesnaWP_.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/lesna-wolka-podlesna/",
+  "opis": "bazaherbow.pl: „Leśna Wólka Podleśna” (Powiat rzeszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.97, sprawdzone na arkuszu), oryginał LesnaWP_.png",
   "podobienstwo": 0.942,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1157.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/e/6fa341b432f948ca896cd7476677de54b31be5.png",
   "kolory": [
    "#f0f0f0",
-   "#301030"
-  ]
+   "#101010"
+  ],
+  "obrobka": "alfa"
  },
  "1162": {
   "status": "nowy",
@@ -4688,11 +5226,16 @@
  "1160": {
   "status": "nowy",
   "klucz": "1160",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/8/5b8de97ad428fcccad519ec78e22cbad1c1573.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/SzarotkaRogozno.png",
   "kolory": [
    "#903030",
    "#107030"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/8/5b8de97ad428fcccad519ec78e22cbad1c1573.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/szarotka-rogozno/",
+  "opis": "bazaherbow.pl: „Szarotka Rogóżno” (Powiat łańcucki) — ten sam znak co dotychczasowy plik (podobieństwo 0.76, sprawdzone na arkuszu), oryginał SzarotkaRogozno.png",
+  "obrobka": "alfa"
  },
  "6107": {
   "status": "nowy",
@@ -4743,11 +5286,16 @@
  "6096": {
   "status": "nowy",
   "klucz": "6096",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/8/f52e797a1d6a39868daefeda20ed82f89c87d1.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/Rzedzian.png",
   "kolory": [
    "#1090d0",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/8/f52e797a1d6a39868daefeda20ed82f89c87d1.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/rzedzian-rzedzianowice/",
+  "opis": "bazaherbow.pl: „Rzędzian Rzędzianowice” (Powiat mielecki) — ten sam znak co dotychczasowy plik (podobieństwo 0.91, sprawdzone na arkuszu), oryginał Rzedzian.png",
+  "obrobka": "alfa"
  },
  "9262": {
   "status": "nowy",
@@ -4775,20 +5323,30 @@
  "6094": {
   "status": "nowy",
   "klucz": "6094",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/7/b968359ae054479b2c41c63a794021e95c204b.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/BlyskGorki.png",
   "kolory": [
-   "#f0f0f0",
-   "#301070"
-  ]
+   "#d0b070",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/7/b968359ae054479b2c41c63a794021e95c204b.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/blysk-gorki/",
+  "opis": "bazaherbow.pl: „Błysk Górki” (Powiat mielecki) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał BlyskGorki.png",
+  "obrobka": "alfa"
  },
  "1146": {
   "status": "nowy",
   "klucz": "1146",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/c/3c0c4a608de016bea7d88ff4a16f7f82a9abdd.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/JutrzenkaLawnica.png",
   "kolory": [
-   "#d03030",
-   "#105090"
-  ]
+   "#105090",
+   "#d03010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/c/3c0c4a608de016bea7d88ff4a16f7f82a9abdd.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/jutrzenka-lawnica/",
+  "opis": "bazaherbow.pl: „Jutrzenka Ławnica” (Powiat mielecki) — ten sam znak co dotychczasowy plik (podobieństwo 0.92, sprawdzone na arkuszu), oryginał JutrzenkaLawnica.png",
+  "obrobka": "alfa"
  },
  "1148": {
   "status": "nowy",
@@ -4903,14 +5461,16 @@
  "8134": {
   "status": "nowy",
   "klucz": "8134",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/9/67071df85936b9257810eec7efb272887743c8.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://madrasgoleszow1.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Madras Goleszów”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/MadrasGoleszow.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/madras-goleszow/",
+  "opis": "bazaherbow.pl: „Madras Goleszów” (Powiat mielecki) — ten sam znak co dotychczasowy plik (podobieństwo 0.80, sprawdzone na arkuszu), oryginał MadrasGoleszow.png",
   "kolory": [
-   "#d01030",
+   "#f01010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/9/67071df85936b9257810eec7efb272887743c8.png",
+  "obrobka": "alfa"
  },
  "7638": {
   "status": "nowy",
@@ -4960,16 +5520,17 @@
  "6070": {
   "status": "nowy",
   "klucz": "6070",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/6/6c4725f109cf62184610400fb789dd06ec046e.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://vigor-trzesowka.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Vigor Trzęsówka”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/VigorTrzesowka.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/vigor-trzesowka/",
+  "opis": "bazaherbow.pl: „Vigor Trzęsówka” (Powiat kolbuszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.92, sprawdzone na arkuszu), oryginał VigorTrzesowka.png",
   "podobienstwo": 0.968,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6070.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/6/6c4725f109cf62184610400fb789dd06ec046e.png",
   "kolory": [
-   "#1010d0",
-   "#d0d030"
-  ]
+   "#1030d0",
+   "#f0f010"
+  ],
+  "obrobka": "alfa"
  },
  "6078": {
   "status": "nowy",
@@ -4988,25 +5549,31 @@
  "962": {
   "status": "nowy",
   "klucz": "962",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/5/f8cbf99a76405d2d7141ff1d91e0f2ed25aa0d.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/RanizoviaRanizow.png",
   "kolory": [
-   "#1090f0",
-   "#101010"
-  ]
+   "#f0f0f0",
+   "#1090f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/5/f8cbf99a76405d2d7141ff1d91e0f2ed25aa0d.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/ranizovia-ranizow/",
+  "opis": "bazaherbow.pl: „Raniżovia Raniżów” (Powiat kolbuszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.87, sprawdzone na arkuszu), oryginał RanizoviaRanizow.png",
+  "obrobka": "alfa"
  },
  "1114": {
   "status": "nowy",
   "klucz": "1114",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/e/33d0f3f9700c8ccef44f29aefed4cfdd377441.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://koronamk.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Korona Majdan Królewski”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/KoronaMK.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/korona-majdan-krolewski/",
+  "opis": "bazaherbow.pl: „Korona Majdan Królewski” (Powiat kolbuszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.98, sprawdzone na arkuszu), oryginał KoronaMK.png",
   "podobienstwo": 0.959,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1114.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/e/33d0f3f9700c8ccef44f29aefed4cfdd377441.png",
   "kolory": [
    "#f0f010",
    "#103090"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "6060": {
   "status": "nowy",
@@ -5020,16 +5587,17 @@
  "6062": {
   "status": "nowy",
   "klucz": "6062",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/d/2ba94f439a6d0db2d10d466d80d2bde9ccb646.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://blekitni-komorow.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Błękitni Komorów”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/BlekitniKomorow.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/blekitni-komorow/",
+  "opis": "bazaherbow.pl: „Błękitni Komorów” (Powiat kolbuszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał BlekitniKomorow.png",
   "podobienstwo": 0.746,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6062.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/d/2ba94f439a6d0db2d10d466d80d2bde9ccb646.png",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "7394": {
   "status": "nowy",
@@ -5066,16 +5634,17 @@
  "1042": {
   "status": "nowy",
   "klucz": "1042",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/8/a62fb52b49171429421778665808fe08408661.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://huraganprzedborz1949.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Huragan Przedbórz”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/HuraganPrzedborz.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/huragan-przedborz/",
+  "opis": "bazaherbow.pl: „Huragan Przedbórz” (Powiat kolbuszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.81, sprawdzone na arkuszu), oryginał HuraganPrzedborz.png",
   "podobienstwo": 0.906,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1042.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/8/a62fb52b49171429421778665808fe08408661.jpg",
   "kolory": [
    "#f0f010",
    "#109030"
-  ]
+  ],
+  "obrobka": "alfa"
  },
  "1150": {
   "status": "nowy",
@@ -5103,25 +5672,31 @@
  "6154": {
   "status": "nowy",
   "klucz": "6154",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/a/656575ba363813f4b29011c2e2612cca768ee6.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/OstroviaOB.png",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/a/656575ba363813f4b29011c2e2612cca768ee6.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/ostrovia-ostrowy-baranowskie/",
+  "opis": "bazaherbow.pl: „Ostrovia Ostrowy Baranowskie” (Powiat kolbuszowski) — ten sam znak co dotychczasowy plik (podobieństwo 0.89, sprawdzone na arkuszu), oryginał OstroviaOB.png",
+  "obrobka": "alfa"
  },
  "1111": {
   "status": "nowy",
   "klucz": "1111",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/6/af297ac17ea6ec81a528a7d870f0de769266ca.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://soksokolnikitrampkar.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Sokół Sokolniki (k. Stalowej Woli)”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/SokolSokolniki.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/sokol-sokolniki/",
+  "opis": "bazaherbow.pl: „Sokół Sokolniki” (Powiat tarnobrzeski) — ten sam znak co dotychczasowy plik (podobieństwo 0.93, sprawdzone na arkuszu), oryginał SokolSokolniki.png",
   "podobienstwo": 0.909,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1111.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/6/af297ac17ea6ec81a528a7d870f0de769266ca.png",
   "kolory": [
    "#f0f0f0",
-   "#d0d0f0"
-  ]
+   "#1070d0"
+  ],
+  "obrobka": "alfa"
  },
  "6064": {
   "status": "nowy",
@@ -5140,11 +5715,16 @@
  "1122": {
   "status": "nowy",
   "klucz": "1122",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/f/c46c710c782240fdd1a97b20e6a8696f9bdcd4.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2024/11/Kolejarz_Knapy.png",
   "kolory": [
-   "#f0f0f0",
-   "#d0d0f0"
-  ]
+   "#103090",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/f/c46c710c782240fdd1a97b20e6a8696f9bdcd4.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/kolejarz-knapy/",
+  "opis": "bazaherbow.pl: „Kolejarz Knapy” (Powiat tarnobrzeski) — ten sam znak co dotychczasowy plik (podobieństwo 0.78, sprawdzone na arkuszu), oryginał Kolejarz_Knapy.png",
+  "obrobka": "alfa"
  },
  "6068": {
   "status": "nowy",
@@ -5172,11 +5752,16 @@
  "10027": {
   "status": "nowy",
   "klucz": "10027",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/e/04ce6dc4eb5b58fe67f8d47800d701b77ec28a.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/SlowianinGrebow.png",
   "kolory": [
    "#101010",
    "#f01010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/e/04ce6dc4eb5b58fe67f8d47800d701b77ec28a.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/slowianin-grebow/",
+  "opis": "bazaherbow.pl: „Słowianin Grębów” (Powiat tarnobrzeski) — ten sam znak co dotychczasowy plik (podobieństwo 0.68, sprawdzone na arkuszu), oryginał SlowianinGrebow.png",
+  "obrobka": "alfa"
  },
  "10026": {
   "status": "brak"
@@ -5184,25 +5769,31 @@
  "6063": {
   "status": "nowy",
   "klucz": "6063",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/9/931a6f105b59296a2694408c48e092fc1695d0.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/WspolnotaSerbinow.png",
   "kolory": [
    "#1090d0",
-   "#f0f0f0"
-  ]
+   "#10b050"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/9/931a6f105b59296a2694408c48e092fc1695d0.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/wspolnota-serbinow/",
+  "opis": "bazaherbow.pl: „Wspólnota Serbinów” (Powiat tarnobrzeski) — ten sam znak co dotychczasowy plik (podobieństwo 0.81, sprawdzone na arkuszu), oryginał WspolnotaSerbinow.png",
+  "obrobka": "alfa"
  },
  "6145": {
   "status": "nowy",
   "klucz": "6145",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/7/92eba5375ad4a0ec6b3422afe9069f92ca5846.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://transdzwigstale.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Transdźwig Stale”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/TransdzwigStale.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/transdzwig-stale/",
+  "opis": "bazaherbow.pl: „Transdźwig Stale” (Powiat tarnobrzeski) — ten sam znak co dotychczasowy plik (podobieństwo 0.82, sprawdzone na arkuszu), oryginał TransdzwigStale.png",
   "podobienstwo": 0.949,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6145.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/7/92eba5375ad4a0ec6b3422afe9069f92ca5846.png",
   "kolory": [
    "#101010",
-   "#f0b030"
-  ]
+   "#903070"
+  ],
+  "obrobka": "alfa"
  },
  "1112": {
   "status": "nowy",
@@ -5248,14 +5839,16 @@
  "8054": {
   "status": "nowy",
   "klucz": "8054",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/e/c4880790c9008ed32411832e8bfa844012b41e.jpg",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://ksherosi.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „KS Herosi Krzaki-Słomiana”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/HerosiSK.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/herosi-slomiana-krzaki/",
+  "opis": "bazaherbow.pl: „Herosi Słomiana-Krzaki” (Powiat stalowowolski) — ten sam znak co dotychczasowy plik (podobieństwo 0.95, sprawdzone na arkuszu), oryginał HerosiSK.png",
   "kolory": [
    "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/e/c4880790c9008ed32411832e8bfa844012b41e.jpg",
+  "obrobka": "alfa"
  },
  "6045": {
   "status": "nowy",
@@ -5286,16 +5879,17 @@
  "1022": {
   "status": "nowy",
   "klucz": "1022",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/7/48e3636e1fcc5b5ec5fe11c7d7cd093937fa9d.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://trampk.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Orzeł Rudnik nad Sanem”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/08/OrzelRudnik.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/orzel-rudnik-nad-sanem/",
+  "opis": "bazaherbow.pl: „Orzeł Rudnik nad Sanem” (Powiat niżański) — ten sam znak co dotychczasowy plik (podobieństwo 0.96, sprawdzone na arkuszu), oryginał OrzelRudnik.png",
   "podobienstwo": 0.997,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1022.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/7/48e3636e1fcc5b5ec5fe11c7d7cd093937fa9d.png",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#d03010"
+  ],
+  "obrobka": "alfa"
  },
  "6036": {
   "status": "nowy",
@@ -5309,16 +5903,17 @@
  "6050": {
   "status": "nowy",
   "klucz": "6050",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/e/63a723deb1df5b5719dbed3e14549d6f7b81f4.png",
-  "zrodloTyp": "futbolowo-szukaj",
-  "strona": "https://wrz.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „LZS Wola Rzeczycka”",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/LZSWolaRz.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/lzs-wola-rzeczycka/",
+  "opis": "bazaherbow.pl: „LZS Wola Rzeczycka” (Powiat stalowowolski) — ten sam znak co dotychczasowy plik (podobieństwo 0.69, sprawdzone na arkuszu), oryginał LZSWolaRz.png",
   "podobienstwo": 0.716,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6050.jpg",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/e/63a723deb1df5b5719dbed3e14549d6f7b81f4.png",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
-  ]
+   "#1010f0"
+  ],
+  "obrobka": "alfa"
  },
  "6044": {
   "status": "nowy",
@@ -5389,20 +5984,30 @@
  "9053": {
   "status": "nowy",
   "klucz": "9053",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/f/98ef238e691daad65f946f5e5833df945386e8.png",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2025/06/Atlantic_ChD.png",
   "kolory": [
    "#b0d0f0",
-   "#f0f0f0"
-  ]
+   "#103030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/f/98ef238e691daad65f946f5e5833df945386e8.png",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/atlantic-chalupki-debnianskie/",
+  "opis": "bazaherbow.pl: „Atlantic Chałupki Dębniańskie” (Powiat leżajski) — ten sam znak co dotychczasowy plik (podobieństwo 0.84, sprawdzone na arkuszu), oryginał Atlantic_ChD.png",
+  "obrobka": "alfa"
  },
  "6150": {
   "status": "nowy",
   "klucz": "6150",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/9/78aae2c45ece4b135077affde830ba1c95ef43.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/11/Staromieszczanka.png",
   "kolory": [
-   "#b03030",
-   "#901030"
-  ]
+   "#b01010",
+   "#101030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/9/78aae2c45ece4b135077affde830ba1c95ef43.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/staromieszczanka-stare-miasto/",
+  "opis": "bazaherbow.pl: „Staromieszczanka Stare Miasto” (Powiat leżajski) — ten sam znak co dotychczasowy plik (podobieństwo 0.67, sprawdzone na arkuszu), oryginał Staromieszczanka.png",
+  "obrobka": "alfa"
  },
  "6149": {
   "status": "nowy",
@@ -5452,11 +6057,16 @@
  "1135": {
   "status": "nowy",
   "klucz": "1135",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/a/6d8e4506b4272f7486323262af9147cf79d955.jpg",
+  "zrodlo": "https://bazaherbow.pl/wp-content/uploads/2021/09/AzaliaBK.png",
   "kolory": [
-   "#50b010",
-   "#f0f0f0"
-  ]
+   "#f0f010",
+   "#f01010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/a/6d8e4506b4272f7486323262af9147cf79d955.jpg",
+  "zrodloTyp": "bazaherbow",
+  "strona": "https://bazaherbow.pl/azalia-brzoza-krolewska/",
+  "opis": "bazaherbow.pl: „Azalia Brzóza Królewska” (Powiat leżajski) — ten sam znak co dotychczasowy plik (podobieństwo 0.93, sprawdzone na arkuszu), oryginał AzaliaBK.png",
+  "obrobka": "alfa"
  },
  "6033": {
   "status": "nowy",

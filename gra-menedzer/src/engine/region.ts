@@ -1,6 +1,6 @@
 // Życie regionu — każde z 10 województw ma własne, prawdziwe media i instytucje:
-//  • dziennik regionalny, oddział TVP3 i rozgłośnia regionalna Polskiego Radia (zapowiedzi, plebiscyty, relacje),
-//  • TVP3 pokazuje co kolejkę jeden mecz IV ligi / klasy okręgowej regionu (premia za transmisję, wyższa frekwencja),
+//  • dziennik regionalny, telewizja regionalna i rozgłośnia regionalna — nazwy WYMYŚLONE (zasada gry: bez prawdziwych mediów),
+//  • telewizja regionalna pokazuje co kolejkę jeden mecz IV ligi / klasy okręgowej regionu (premia za transmisję, wyższa frekwencja),
 //  • kadry wojewódzkie ZPN: U-15 (Turniej Kadr Wojewódzkich PZPN) i amatorska reprezentacja regionu (eliminacje
 //    krajowe Pucharu Regionów UEFA, co dwa lata) — powołania zawodników z niższych lig,
 //  • Program „KLUB" Ministerstwa Sportu i Turystyki (granty dla małych klubów) oraz 1,5% podatku dla stowarzyszeń OPP.
@@ -13,19 +13,19 @@ import type { StanGry, Zawodnik } from "./types";
 
 import { MEDIA_GEN, BRANZE_GEN } from "../data/wojewodztwaGen";
 export interface MediaRegionu { gazeta: string; tv: string; radio: string; portal: string }
-/** Prawdziwe media regionalne wg województwa (kod ZPN). */
+/** Media regionalne wg województwa (kod ZPN) — nazwy wymyślone, osadzone w regionie; nie odpowiadają realnym markom. */
 export const MEDIA_REGIONU: Record<string, MediaRegionu> = {
   ...MEDIA_GEN, // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
-  MZPN: { gazeta: "Gazeta Krakowska", tv: "TVP3 Kraków", radio: "Radio Kraków", portal: "sportowetempo.pl" },
-  POM: { gazeta: "Dziennik Bałtycki", tv: "TVP3 Gdańsk", radio: "Radio Gdańsk", portal: "trojmiasto.pl" },
-  ZZPN: { gazeta: "Głos Szczeciński", tv: "TVP3 Szczecin", radio: "Radio Szczecin", portal: "wszczecinie.pl" },
-  KP: { gazeta: "Gazeta Pomorska", tv: "TVP3 Bydgoszcz", radio: "Polskie Radio PiK", portal: "pomorska.pl" },
-  WM: { gazeta: "Gazeta Olsztyńska", tv: "TVP3 Olsztyn", radio: "Radio Olsztyn", portal: "gol24.pl" },
-  POD: { gazeta: "Kurier Poranny", tv: "TVP3 Białystok", radio: "Radio Białystok", portal: "poranny.pl" },
-  LUB: { gazeta: "Gazeta Lubuska", tv: "TVP3 Gorzów Wielkopolski", radio: "Radio Zachód", portal: "gazetalubuska.pl" },
-  OPO: { gazeta: "Nowa Trybuna Opolska", tv: "TVP3 Opole", radio: "Radio Opole", portal: "nto.pl" },
-  DOL: { gazeta: "Gazeta Wrocławska", tv: "TVP3 Wrocław", radio: "Radio Wrocław", portal: "gazetawroclawska.pl" },
-  SLA: { gazeta: "Dziennik Zachodni", tv: "TVP3 Katowice", radio: "Radio Katowice", portal: "dziennikzachodni.pl" },
+  MZPN: { gazeta: "Goniec Podwawelski", tv: "Telewizja Wawelska", radio: "Radio Krakus", portal: "podwawelskigol.pl" },
+  POM: { gazeta: "Bursztynowy Serwis", tv: "Telewizja Nadmorska", radio: "Radio Mewa", portal: "bursztynowygol.pl" },
+  ZZPN: { gazeta: "Gryf Sportowy", tv: "Telewizja Gryfia", radio: "Radio Odrzańska Fala", portal: "gryfiagol.pl" },
+  KP: { gazeta: "Kujawski Dzwon", tv: "Telewizja Nadbrzeżna", radio: "Radio Piernik", portal: "piernikowygol.pl" },
+  WM: { gazeta: "Mazurski Kompas", tv: "Telewizja Pojezierze", radio: "Radio Łyna", portal: "golnamazurach.pl" },
+  POD: { gazeta: "Żubr Sportowy", tv: "Telewizja Puszczańska", radio: "Radio Narew", portal: "zubrgol.pl" },
+  LUB: { gazeta: "Winiarski Goniec", tv: "Telewizja Nadodrzańska", radio: "Radio Winobranie", portal: "winnicagol.pl" },
+  OPO: { gazeta: "Opolska Kronika Boisk", tv: "Telewizja Piastowska", radio: "Radio Malina", portal: "kronikaboisk.pl" },
+  DOL: { gazeta: "Dolnośląski Herold", tv: "Telewizja Sudecka", radio: "Radio Krasnal", portal: "heroldsportu.pl" },
+  SLA: { gazeta: "Hajer Sportowy", tv: "Telewizja Szychta", radio: "Radio Gruba", portal: "szychtagol.pl" },
 };
 export function mediaRegionu(s: StanGry): MediaRegionu { return MEDIA_REGIONU[zpnGracza(s).kod] ?? MEDIA_REGIONU.MZPN; }
 
@@ -33,10 +33,10 @@ const wiad = (s: StanGry, t: string) => s.wiadomosci.unshift({ sezon: s.sezon, k
 const moj = (s: StanGry) => s.kluby[s.mojKlub];
 const kadraMoja = (s: StanGry): Zawodnik[] => moj(s).zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
 
-/** Premia za transmisję TVP3 wg szczebla (zł dla gospodarza). */
-const PREMIA_TVP3: Record<number, number> = { 5: 3000, 6: 1500 };
+/** Premia za transmisję w telewizji regionalnej wg szczebla (zł dla gospodarza). */
+const PREMIA_TV_REGION: Record<number, number> = { 5: 3000, 6: 1500 };
 
-/** Wybór meczu kolejki do TVP3 (IV liga / klasa okręgowa regionu gracza): derby, czołówka, ciekawe pary. */
+/** Wybór meczu kolejki do telewizji regionalnej (IV liga / klasa okręgowa regionu gracza): derby, czołówka, ciekawe pary. */
 function wybierzMeczTV(s: StanGry, kolejka: number): { dom: string; gosc: string } | null {
   const k = moj(s);
   if (k.poziom !== 5 && k.poziom !== 6) return null;
@@ -62,14 +62,14 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
   const pol = Math.ceil(n / 2);
   const regionalny = k.poziom >= 5;
 
-  // 1) TVP3: mecz następnej kolejki w telewizji regionalnej.
+  // 1) Telewizja regionalna: mecz następnej kolejki w telewizji regionalnej.
   const nast = s.kolejka + 1;
   const tv = wybierzMeczTV(s, nast);
   if (tv) {
     s.tvRegion = { sezon: s.sezon, kolejka: nast, dom: tv.dom, gosc: tv.gosc, stacja: m.tv };
     if (tv.dom === k.id || tv.gosc === k.id) {
       const ryw = s.kluby[tv.dom === k.id ? tv.gosc : tv.dom];
-      out.push(`📺 ${m.tv} wybrała Wasz mecz z ${narzKlubu(ryw?.nazwa)} na transmisję kolejki${tv.dom === k.id ? ` — u siebie: premia ${zl(PREMIA_TVP3[k.poziom] ?? 0)} i więcej kibiców na trybunach` : " — na wyjeździe, ale cały region będzie oglądał"}.`);
+      out.push(`📺 ${m.tv} wybrała Wasz mecz z ${narzKlubu(ryw?.nazwa)} na transmisję kolejki${tv.dom === k.id ? ` — u siebie: premia ${zl(PREMIA_TV_REGION[k.poziom] ?? 0)} i więcej kibiców na trybunach` : " — na wyjeździe, ale cały region będzie oglądał"}.`);
     }
   }
 
@@ -126,12 +126,12 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
   return out;
 }
 
-/** Transmisja TVP3 meczu u siebie w tej kolejce: zwraca premię (zł) i mnożnik frekwencji. */
+/** Transmisja w telewizji regionalnej meczu u siebie w tej kolejce: zwraca premię (zł) i mnożnik frekwencji. */
 export function transmisjaRegionalna(s: StanGry, domId: string, goscId: string): { premia: number; frek: number; stacja?: string } {
   const t = s.tvRegion;
   if (!t || t.sezon !== s.sezon || t.kolejka !== s.kolejka || t.dom !== domId || t.gosc !== goscId) return { premia: 0, frek: 1 };
   const p = s.kluby[domId]?.poziom ?? 9;
-  return { premia: PREMIA_TVP3[p] ?? 0, frek: 1.08, stacja: t.stacja };
+  return { premia: PREMIA_TV_REGION[p] ?? 0, frek: 1.08, stacja: t.stacja };
 }
 
 // ——— Realia niższych lig (wołane co kolejkę razem z tydzienRegionu) ———

@@ -576,7 +576,7 @@ export interface StanGry {
   skauting?: { region: string; kolejkiDo: number; dzienDo?: number }; // aktywna misja skautingowa (region + kolejka zakończenia)
   misjeSkautow?: MisjaSkauta[]; // aktywne misje skautingowe (sieć skautów: kilka naraz wg poziomu skauta)
   raportySkauta?: Record<string, RaportSkauta>; // raporty skautów o zawodnikach (id zawodnika → raport)
-  tvRegion?: { sezon: number; kolejka: number; dom: string; gosc: string; stacja: string }; // mecz kolejki w TVP3 (region)
+  tvRegion?: { sezon: number; kolejka: number; dom: string; gosc: string; stacja: string }; // mecz kolejki w telewizji regionalnej (nazwa wymyślona)
   programKlub?: { sezon: number; zlozony: boolean }; // wniosek do Programu „KLUB" MSiT
   raportRywala?: { klubId: string; sezon: number; kolejka: number; tekst: string[] }; // analiza najbliższego rywala (bonus taktyczny)
   talenty?: import("./generatorTalentow/typy").StanTalentow; // generator talentów: liczniki wirtualnych roczników akademii (engine/generatorTalentow)

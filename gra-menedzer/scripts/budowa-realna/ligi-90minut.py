@@ -184,9 +184,10 @@ def podobne(a, b):
         return 0.0
     # nazwisko = ostatni człon; porównujemy zbiór członów i całość
     r1 = SequenceMatcher(None, translit(na), translit(nb)).ratio()
-    wsp = set(na) & set(nb)
-    r2 = 1.0 if wsp else 0.0
-    r3 = max(SequenceMatcher(None, translit([x]), translit([y])).ratio() for x in na for y in nb)
+    # wspólny człon liczy się tylko, gdy nie jest to samo imię (pierwszy człon po obu stronach) — „Dawid X” ≠ „Dawid Y”
+    pary = [(i, x, j, y) for i, x in enumerate(na) for j, y in enumerate(nb) if i > 0 or j > 0]
+    r2 = 1.0 if any(x == y for i, x, j, y in pary) else 0.0
+    r3 = max([SequenceMatcher(None, translit([x]), translit([y])).ratio() for i, x, j, y in pary] or [0.0])
     return max(r1, 0.9 * r2, 0.85 * r3 if r3 > 0.8 else 0)
 
 
@@ -235,7 +236,7 @@ def dopasuj_klubowe(r, klubowe, kadra):
     for o in klubowe:
         sim = podobne(pelne, o["nazwa"])
         if o.get("data"):
-            ok = o["data"] == r[3] and sim >= 0.6
+            ok = o["data"] == r[3] and sim >= 0.7
         elif o.get("wiek") is not None:
             ok = sim >= 0.85 and r[3] and abs(wiek(r[3]) - o["wiek"]) <= 1
         else:
@@ -324,7 +325,7 @@ def main():
                 pelne = f"{imie} {nazw}".strip()
                 kand = [p for p in profile if p.get("data") == data]
                 kand = [(podobne(pelne, f"{p['imie']} {p['nazwisko']}"), p) for p in kand]
-                kand = [x for x in kand if x[0] >= 0.6]
+                kand = [x for x in kand if x[0] >= 0.7]
                 if len(kand) > 1:  # np. bliźniacy w jednym klubie — rozstrzyga imię
                     im = [x for x in kand if norm(imie)[:1] and norm(imie)[0] in norm(x[1]["imie"])]
                     kand = im if len(im) == 1 else kand
@@ -350,7 +351,11 @@ def main():
                     if k and "k" not in wpis:
                         wpis["k"], wpis["zk"] = k, url
                 ws = {zr: w for zr, w, k, url in lista if w}
-                if ws and max(ws.values()) - min(ws.values()) >= 3:
+                if ws and max(ws.values()) - min(ws.values()) >= 5:
+                    # duża rozbieżność między źródłami → wzrost niepewny: pomijamy (gra wygeneruje z DNA)
+                    raport.append(f"   sprzeczne źródła wzrostu: {pelne} {data}: {ws} → POMINIĘTO (różnica ≥ 5 cm)")
+                    wpis.pop("w", None); wpis.pop("zw", None)
+                elif ws and max(ws.values()) - min(ws.values()) >= 3:
                     raport.append(f"   sprzeczne źródła wzrostu: {pelne} {data}: {ws} → wybrano {wpis['w']}")
                 n_w += "w" in wpis; n_k += "k" in wpis
                 if not wpis:
@@ -358,6 +363,8 @@ def main():
                     continue
                 if "k" not in wpis:
                     braki.append(pelne + " (tylko wzrost)")
+                if "w" not in wpis:
+                    braki.append(pelne + " (tylko waga)")
                 if "w" in wpis and r[9] and abs(r[9] - wpis["w"]) >= 3:
                     raport.append(f"   różnica wzrostu: {pelne} {data}: źródło {wpis['w']} cm [gra miała {r[9]} cm]")
                 wynik[f"{pelne}|{data}"] = wpis

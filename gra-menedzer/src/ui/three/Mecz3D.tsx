@@ -54,6 +54,8 @@ import { dnaOsoby, dnaTla } from "../../engine/dna";
 import { budowaSedziego, budowaTreneraGracza, budowaTreneraKlubu, osobaTla } from "../../engine/budowaGra"; // budowa ciała osób w 3D (sylwetka3d)
 import { dnaTreneraKlubu } from "../../engine/generatorAkcji/trenerAI";
 import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
+import type { KompletSedziego } from "../../engine/generatorSedziow/stroje";
+import { parametryKlubowegoAsystenta3d, parametrySedziego3d } from "./strojSedziego3d";
 import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ustawKamereDzwieku } from "../dzwiek/zgodnosc";
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot";
@@ -305,15 +307,17 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     // obsada wg szczebla (Konwencja Sędziowska PZPN): Ekstraklasa / 1. i 2. Liga — sędzia techniczny; niżej trójka sędziowska;
     // w klasach A–C, gdy ZPN deleguje tylko głównego, chorągiewki trzymają asystenci społeczni z klubów (w ubraniach klubowych).
     // Strój ZINA TERRA, spodenki i getry czarne, cały zespół w jednym kolorze i z tą samą długością rękawa; naszywka Kolegium Sędziów.
-    const szczebel = szczebelPoziomu(s, m.poziom), spoleczni = tylkoSedziaGlowny(s, m.poziom);
-    const dlugiSedz = zimno;
-    const kS = { koszulka: stroje.sedzia.baza, dodatek: stroje.sedzia.dodatek, wzor: stroje.sedzia.wzor, spodenki: "#111111", getry: "#111111", skarpety: "#111111", dlugiRekaw: dlugiSedz, naszywka: true };
+    // Studio sędziów: komplet z rozgrywek (UEFA — getry w kolorze koszulki z czarnym V), skład z obsady (asystenci klubowi, techniczny).
     const idM = `${m.dom.klubId}-${m.gosc.klubId}`; // klucz meczu: obsada sędziowska, służby
     const obsSedz = (() => { try { return sedziaNaZywo(s, m).obsada; } catch { return undefined; } })(); // DNA sędziów z obsady (trwałe osoby)
+    const szczebel = szczebelPoziomu(s, m.poziom), spoleczni = obsSedz ? obsSedz.spoleczni : tylkoSedziaGlowny(s, m.poziom);
+    const dlugiSedz = zimno;
+    const kompletS = (stroje as { kompletSedziow?: KompletSedziego }).kompletSedziow;
+    const kS = kompletS ? { ...parametrySedziego3d(kompletS, dlugiSedz) } : { koszulka: stroje.sedzia.baza, dodatek: stroje.sedzia.dodatek, wzor: stroje.sedzia.wzor, spodenki: "#111111", getry: "#111111", skarpety: "#111111", dlugiRekaw: dlugiSedz, naszywka: true };
     const sedzia = stworzPostac({ ...kS, dna: obsSedz?.glowny.dna ?? dnaOsoby("sedzia", idM), budowa: obsSedz ? budowaSedziego(obsSedz.glowny, s.sezon) : undefined, rola: "sedzia", osoba: `sedzia-${idM}`, nr: 0, seed: 5, sedzia: true, model: true, lekka: ust.lekka }); scena.add(sedzia.g);
     const kDom = barwyKlubu(kd.nazwa), kGosc = barwyKlubu(kg.nazwa);
     const asystenci = spoleczni
-      ? [stworzPostac({ dna: dnaTla("inna", m.dom.klubId, 11), osoba: `asyst-${m.dom.klubId}`, koszulka: kDom[0], spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 11, model: true, cywil: true, lekka: ust.lekka }), stworzPostac({ dna: dnaTla("inna", m.gosc.klubId, 11), osoba: `asyst-${m.gosc.klubId}`, koszulka: kGosc[0], spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 17, model: true, cywil: true, lekka: ust.lekka })]
+      ? [stworzPostac({ dna: dnaTla("inna", m.dom.klubId, 11), osoba: `asyst-${m.dom.klubId}`, ...parametryKlubowegoAsystenta3d(kDom[0]), nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ dna: dnaTla("inna", m.gosc.klubId, 11), osoba: `asyst-${m.gosc.klubId}`, ...parametryKlubowegoAsystenta3d(kGosc[0]), nr: 0, seed: 17, model: true, lekka: ust.lekka })] // asystenci klubowi w dresach klubów (art. 6 pkt 10 Postanowień PZPN)
       : [stworzPostac({ ...kS, dna: obsSedz?.asystenci[0]?.dna ?? dnaOsoby("sedzia", idM + ":as1"), budowa: obsSedz?.asystenci[0] ? budowaSedziego(obsSedz.asystenci[0], s.sezon) : undefined, rola: "sedzia", osoba: `as1-${idM}`, nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ ...kS, dna: obsSedz?.asystenci[1]?.dna ?? dnaOsoby("sedzia", idM + ":as2"), rola: "sedzia", osoba: `as2-${idM}`, nr: 0, seed: 17, model: true, lekka: ust.lekka })];
     asystenci.forEach((a, i) => { a.g.position.set(i ? 25 : -25, 0, i ? -SZ / 2 - 1 : SZ / 2 + 1); scena.add(a.g); });
     for (const q of [sedzia, ...asystenci]) if (q.rig) q.rig.stopyIK = true;
@@ -329,7 +333,8 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     let flagaT = 0, flagaKto = 0, kartkaT = 0, kartkaDla: Postac | undefined, sedziaGestT = 0, varGestT = 0, sedziaDolT = 0;
     // linia spalonego VAR (Ekstraklasa / I liga): przy anulowanym golu dwie linie przez całą szerokość boiska
     let varT = 0;
-    // monitor VAR przy linii (Ekstraklasa / I liga) — przegląd OFR przy anulowanym golu
+    // monitor VAR przy linii (Ekstraklasa / I liga) — przegląd OFR przy anulowanym golu. Sami sędziowie VAR/AVAR od 2026/27 pracują
+    // w centrum VAR PZPN w Warszawie — przy stadionie nie ma wozu ani stanowiska VAR, tylko ten monitor (obszar przeglądu sędziego).
     const monitorVar = m.var ? (() => { const g = new THREE.Group(); const st = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, 0.1), new THREE.MeshLambertMaterial({ color: 0x222222 })); st.position.y = 0.65; g.add(st); const ek = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.06), new THREE.MeshBasicMaterial({ color: 0x1a3a6a })); ek.position.set(0, 1.45, -0.04); ek.rotation.x = -0.2; g.add(ek); g.position.set(4, 0, SZ / 2 + 1.6); g.rotation.y = Math.PI; scena.add(g); return g; })() : undefined;
     const linieVar = [0x3aa0ff, 0xff3b30].map((c) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.12, SZ), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, depthWrite: false })); l.rotation.x = -Math.PI / 2; l.position.y = 0.03; l.visible = false; scena.add(l); return l; });
     const kartka = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.13), new THREE.MeshBasicMaterial({ color: 0xffd600, side: THREE.DoubleSide }));
@@ -356,7 +361,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     // sędzia techniczny przy linii środkowej z elektroniczną tablicą (doliczony czas, numery przy zmianach)
     const techniczny = stworzPostac({ ...kS, dna: obsSedz?.techniczny?.dna ?? dnaOsoby("sedzia", idM + ":tech"), budowa: obsSedz?.techniczny ? budowaSedziego(obsSedz.techniczny, s.sezon) : undefined, rola: "sedzia", osoba: `techniczny-${idM}`, nr: 0, seed: 29, model: true, lekka: ust.lekka, dlugiRekaw: true });
     techniczny.g.position.set(0, 0, SZ / 2 + 1.7); techniczny.g.rotation.y = Math.PI; scena.add(techniczny.g);
-    techniczny.g.visible = szczebel === "ekstraklasa" || szczebel === "1liga" || szczebel === "2liga"; // sędzia techniczny tylko w ligach centralnych 1–3 szczebla
+    techniczny.g.visible = obsSedz ? !!obsSedz.techniczny : szczebel === "ekstraklasa" || szczebel === "1liga" || szczebel === "2liga"; // techniczny tylko, gdy jest w obsadzie (III liga — bez technicznego; PP od 1/32 — z technicznym)
     const tabC = document.createElement("canvas"); tabC.width = 256; tabC.height = 128;
     const tabTex = new THREE.CanvasTexture(tabC); tabTex.colorSpace = THREE.SRGBColorSpace;
     const tablica = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.42, 0.05), new THREE.MeshBasicMaterial({ map: tabTex }));

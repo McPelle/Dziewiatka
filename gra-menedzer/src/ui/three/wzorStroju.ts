@@ -176,7 +176,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   wzorKoszulki(przod, p); wzorKoszulki(tyl, p);
   const ed = p.edycja ?? {};
   // mankiety edycji (obszycie: 1–2 paski przy brzegu rękawa; bramkarz — przy nadgarstku)
-  if (ed.mankiety?.length) for (const P of [przod, tyl]) for (const st of [1, -1] as const) ed.mankiety.slice(0, 2).forEach((k, i) => p.bramkarz ? pasRekawa(P, st, 0.14 + i * 0.012, 0.152 + i * 0.012, k, true) : pasRekawa(P, st, 0.112 + i * 0.012, 0.124 + i * 0.012, k));
+  if (ed.mankiety?.length) for (const P of [przod, tyl]) for (const st of [1, -1] as const) ed.mankiety.slice(0, 2).forEach((k, i) => p.bramkarz ? pasRekawa(P, st, 0.1 + i * 0.012, 0.112 + i * 0.012, k, true) : pasRekawa(P, st, 0.112 + i * 0.012, 0.124 + i * 0.012, k));
   // opaski: kapitańska na lewym rękawie (+x), żałobna na lewym (u kapitana — na prawym)
   for (const P of [przod, tyl]) {
     if (p.opaski?.kapitan) opaskaNa(P, 1, p.opaski.kapitan.kolor, p.opaski.kapitan.napis, p.opaski.kapitan.obwodka);

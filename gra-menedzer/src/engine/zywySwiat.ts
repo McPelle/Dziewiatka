@@ -2,13 +2,14 @@
 // meczów wg szczebla, wyjazdy busem (koszt wg odległości, korki, awarie), dotacje z gminy dla klubów amatorskich.
 import { odlegloscDrogowa } from "../data/miasta";
 import { mediaRegionu } from "./region";
+import { MEDIA_KRAJOWE } from "./generatorSwiata/slowniki"; // media wymyślone (zasada gry: bez prawdziwych mediów)
 import { losInt, szansa, wybierz } from "./losuj";
 import type { StanGry, Wynik } from "./types";
 
 export interface Artykul { sezon: number; kolejka: number; gazeta: string; tytul: string; lead: string; ocena: number; gwiazda?: string }
 export interface Wpis { sezon: number; kolejka: number; autor: string; tekst: string; serca: number }
 
-const GAZETY = (s: StanGry, poziom: number) => { const m = mediaRegionu(s); return poziom <= 3 ? ["Przegląd Sportowy", "Sport.pl", "Meczyki.pl", "Weszło"] : poziom <= 5 ? [m.gazeta, m.portal, m.tv, m.radio] : [m.gazeta, m.portal, "tygodnik powiatowy", "Facebook: wiadomości z gminy"]; };
+const GAZETY = (s: StanGry, poziom: number) => { const m = mediaRegionu(s); return poziom <= 3 ? MEDIA_KRAJOWE.slice(0, 5) : poziom <= 5 ? [m.gazeta, m.portal, m.tv, m.radio] : [m.gazeta, m.portal, "tygodnik powiatowy", "profil gminy w sieci: wiadomości z gminy"]; };
 const nz = (s: StanGry, id?: string) => { const z = id ? s.zawodnicy[id] : undefined; return z ? `${z.imie} ${z.nazwisko}` : ""; };
 
 /** Godzina rozpoczęcia meczu wg szczebla, dnia i pory roku (realia polskich lig). */

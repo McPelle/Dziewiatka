@@ -132,7 +132,7 @@ export function opaskaKapitana(r: Rozgrywki, o: { data?: Date; barwy?: [string, 
 /** Czarna opaska żałobna całej drużyny: pamięć zmarłego (kibic, zasłużony działacz) — minuta ciszy przed meczem. */
 export function opaskaZalobna(powod: string | null | undefined): Opaska | null {
   if (!powod) return null;
-  return { kolor: "#111111", napis: "", opis: `czarne opaski na lewym ramieniu i minuta ciszy — ${powod} (zgłoszenie do organizatora/sędziego przed meczem; neutralny znak żałoby, nie hasło)`, pewnosc: "V2", zrodlo: zrodlo("ifabPrawo4") };
+  return { kolor: "#111111", napis: "", opis: `czarne opaski na lewym ramieniu (kapitan — na prawym, lewe zajmuje opaska kapitańska) i minuta ciszy — ${powod} (zgłoszenie do organizatora/sędziego przed meczem; neutralny znak żałoby, nie hasło)`, pewnosc: "V2", zrodlo: zrodlo("ifabPrawo4") };
 }
 
 // ————————————————————————————— napisy —————————————————————————————
