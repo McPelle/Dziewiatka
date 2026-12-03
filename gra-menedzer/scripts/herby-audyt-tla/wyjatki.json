@@ -1,1 +1,9 @@
-{}
+{
+  "assets/herby/kujawsko-pomorskie/kp-fuks-wielowicz.png": "prostokątny znak klubu (napis, barwy, lis) — ocena wzrokowa scripts/oryginaly/dane/tla_przepisy.json",
+  "assets/herby/nowy-dol-ks-polanica-zdroj.png": "prostokątny znak klubu (ukośny podział żółto-biało-czerwony) — tla_przepisy.json",
+  "assets/herby/nowy-lub-meprozet-stare-kurowo.png": "kwadratowy znak klubu w zielonej ramce (ramka i biel to część znaku)",
+  "assets/herby/nowy-sla-piast-pawlow.png": "zielony prostokąt z zębatką i napisami to cały znak klubu — tla_przepisy.json",
+  "assets/herby/znalezione/rowokol-smoldzino.png": "pasy czerwono-czarne z literą R to znak klubu — tla_przepisy.json",
+  "assets/ligi/1liga.png": "oficjalne logo Betclic 1. Ligi jest kwadratową plakietką (czerwień + biel) z natury",
+  "assets/ligi/2liga.png": "oficjalne logo Betclic 2. Ligi jest kwadratową plakietką (czerwień + biel) z natury"
+}

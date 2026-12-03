@@ -5,7 +5,7 @@
 //     którego styl ma backgroundColor (nieprzezroczysty), borderWidth, boxShadow albo backgroundImage → BŁĄD (kafelek za herbem).
 //     Do tego LogoLigi.tsx nie może rysować tła plakietki z generatora kontrastu (k.tlo / k.obrys).
 //     Świadomy wyjątek (np. znacznik na mapie, naszywka na stroju): komentarz `herb-tlo: ok` w linii rodzica lub herbu.
-//  2. PLIKI: każdy PNG w assets/herby/** i assets/ligi musi mieć przezroczyste tło — co najmniej 0,5% pikseli przezroczystych
+//  2. PLIKI: każdy PNG z assets/herby/** i assets/ligi, który gra pokazuje (require w src/), musi mieć przezroczyste tło — co najmniej 0,5% pikseli przezroczystych
 //     i nie może być „kafelkiem” (≥3 kryjące narożniki + ≥85% kryjącej ramki w jednym kolorze). Wyjątki (herby/flagi
 //     kwadratowe z natury) — scripts/herby-audyt-tla/wyjatki.json z uzasadnieniem. Pełny audyt z arkuszami: audyt.py.
 //   npx tsx scripts/herby-audyt-tla/regula.ts      (samodzielnie; kod wyjścia 1 = są naruszenia)
@@ -132,12 +132,32 @@ export function wadaTla(o: Obraz): string | null {
 const KATALOGI = ["assets/herby", "assets/ligi"];
 const PAMIEC = path.join(os.tmpdir(), "dziewiatka-herb-tlo-cache.json");
 
+/** Pliki herbów/emblematów, które gra naprawdę pokazuje: require("…/assets/herby|ligi/….png") w src/ (także dane generowane). */
+export function plikiUzywane(korzen: string): Set<string> {
+  const wyn = new Set<string>();
+  const idz = (kat: string) => {
+    for (const w of fs.readdirSync(kat, { withFileTypes: true })) {
+      const p = path.join(kat, w.name);
+      if (w.isDirectory()) { idz(p); continue; }
+      if (!/\.tsx?$/.test(w.name)) continue;
+      const t = fs.readFileSync(p, "utf8"); if (!t.includes("assets/")) continue;
+      for (const m of t.matchAll(/require\("([^"]+\.png)"\)/g)) {
+        const rel = path.relative(korzen, path.resolve(path.dirname(p), m[1])).split(path.sep).join("/");
+        if (KATALOGI.some((k) => rel.startsWith(k + "/"))) wyn.add(rel);
+      }
+    }
+  };
+  idz(path.join(korzen, "src"));
+  return wyn;
+}
+
 export function sprawdzPlikiTla(korzen: string): { sprawdzone: number; naruszenia: NaruszenieTla[] } {
   const wyjatki: Record<string, string> = JSON.parse(fs.readFileSync(path.join(__dirname, "wyjatki.json"), "utf8"));
   let pam: Record<string, string> = {};
   try { pam = JSON.parse(fs.readFileSync(PAMIEC, "utf8")); } catch { /* pierwszy przebieg */ }
   const nowa: Record<string, string> = {};
   const naruszenia: NaruszenieTla[] = []; let sprawdzone = 0;
+  const uzywane = plikiUzywane(korzen); // plik leżący w assets, ale niepokazywany (np. flaga zamiast znaku federacji) — nie blokuje
   const idz = (kat: string) => {
     if (!fs.existsSync(kat)) return;
     for (const w of fs.readdirSync(kat, { withFileTypes: true })) {
@@ -145,6 +165,7 @@ export function sprawdzPlikiTla(korzen: string): { sprawdzone: number; naruszeni
       if (w.isDirectory()) { idz(p); continue; }
       if (!/\.png$/i.test(w.name)) continue;
       const rel = path.relative(korzen, p).split(path.sep).join("/");
+      if (!uzywane.has(rel)) continue;
       const st = fs.statSync(p); const klucz = `${rel}|${st.size}|${st.mtimeMs}`;
       let wada = pam[klucz];
       if (wada === undefined) { try { wada = wadaTla(dekoduj(fs.readFileSync(p))) ?? ""; } catch (e) { wada = `NIECZYTELNY (${(e as Error).message})`; } }
