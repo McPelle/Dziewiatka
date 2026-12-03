@@ -252,9 +252,14 @@
  "8938": {
   "status": "nowy",
   "klucz": "8938",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8938.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/d/f/f866f7ebd11473dedbd28ecb7234eb286e2d54.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://igloopol2003.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Igloopol Dębica”",
+  "podobienstwo": 0.974,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8938.jpg",
   "kolory": [
-   "#f0f0f0",
+   "#f0f0d0",
    "#d03030"
   ]
  },

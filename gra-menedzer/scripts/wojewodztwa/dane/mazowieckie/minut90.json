@@ -607,5 +607,323 @@
    "wymiary": "96 x 58 m",
    "oswietlenie": "brak"
   }
+ },
+ "512": {
+  "id": "1793",
+  "nazwa90": "Wilga Garwolin",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1793&id_sezon=109",
+   "barwy": "czerwono-niebiesko-czarne",
+   "pojemnosc": 780,
+   "oswietlenie": "brak"
+  }
+ },
+ "509": {
+  "id": "7095",
+  "nazwa90": "Pogoń II Siedlce",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 0.75,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7095&id_sezon=109",
+   "rok": 1944,
+   "zalozenie": "10 października 1944",
+   "barwy": "niebiesko-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "8006": {
+  "id": "6669",
+  "nazwa90": "Narew II Ostrołęka",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6669&id_sezon=109",
+   "barwy": "niebiesko-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "761": {
+  "id": "11777",
+  "nazwa90": "Opia Opinogóra",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11777&id_sezon=109",
+   "barwy": "zielono-biało-czarne",
+   "pojemnosc": 400,
+   "wymiary": "90 x 45 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "755": {
+  "id": "2703",
+  "nazwa90": "Konopianka Konopki",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2703&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 100,
+   "wymiary": "95 x 58 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "754": {
+  "id": "1125",
+  "nazwa90": "Kurpik Kadzidło",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1125&id_sezon=109",
+   "barwy": "zielono-żółte",
+   "pojemnosc": 1000,
+   "wymiary": "98 x 64 m",
+   "oswietlenie": "200 lx"
+  }
+ },
+ "751": {
+  "id": "4819",
+  "nazwa90": "Rzekunianka Rzekuń",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4819&id_sezon=109",
+   "barwy": "niebieskie",
+   "pojemnosc": 200,
+   "oswietlenie": "brak"
+  }
+ },
+ "7201": {
+  "id": "10704",
+  "nazwa90": "ULKS Ołdaki",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10704&id_sezon=109",
+   "barwy": "żółto-biało-czarne",
+   "wymiary": "100 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6233": {
+  "id": "18014",
+  "nazwa90": "Mławianka II Mława",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18014&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "550": {
+  "id": "965",
+  "nazwa90": "GKS Strzegowo",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=965&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "103 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "545": {
+  "id": "1111",
+  "nazwa90": "Kryształ Glinojeck",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1111&id_sezon=109",
+   "barwy": "żółto-niebiesko-czerwone",
+   "pojemnosc": 658,
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "543": {
+  "id": "1872",
+  "nazwa90": "Żbik Nasielsk",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1872&id_sezon=109",
+   "rok": 1964,
+   "zalozenie": "6 stycznia 1964",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 2000,
+   "wymiary": "103 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "541": {
+  "id": "7448",
+  "nazwa90": "Korona Szydłowo",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7448&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "98 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "539": {
+  "id": "1244",
+  "nazwa90": "MKS Ciechanów",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1244&id_sezon=109",
+   "barwy": "zielono-biało-czerwone",
+   "pojemnosc": 2500,
+   "wymiary": "110 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "537": {
+  "id": "4281",
+  "nazwa90": "Orzeł Sypniewo",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4281&id_sezon=109",
+   "barwy": "żółto-czerwone",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "535": {
+  "id": "2730",
+  "nazwa90": "Mazowsze Jednorożec",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2730&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "pojemnosc": 3000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "501": {
+  "id": "1807",
+  "nazwa90": "Wkra Żuromin",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1807&id_sezon=109",
+   "rok": 1968,
+   "zalozenie": "20 października 1968",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 69 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "500": {
+  "id": "1370",
+  "nazwa90": "Ostrovia Ostrów Mazowiecka",
+  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1370&id_sezon=109",
+   "rok": 1924,
+   "zalozenie": "24 kwietnia 1924",
+   "barwy": "żółto-zielone",
+   "pojemnosc": 600,
+   "wymiary": "102 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "785": {
+  "id": "18949",
+  "nazwa90": "Delta Słupno",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18949&id_sezon=109",
+   "barwy": "czerwono-żółte",
+   "pojemnosc": 500,
+   "wymiary": "100 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "738": {
+  "id": "2726",
+  "nazwa90": "Lwówianka Lwówek",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2726&id_sezon=109",
+   "rok": 1958,
+   "zalozenie": "29 stycznia 1958",
+   "barwy": "czarno-niebiesko-białe",
+   "pojemnosc": 150,
+   "wymiary": "95 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "737": {
+  "id": "2809",
+  "nazwa90": "Sparta Mochowo",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2809&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "734": {
+  "id": "2815",
+  "nazwa90": "Stegny Wyszogród",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2815&id_sezon=109",
+   "barwy": "zielono-biało-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "110 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "731": {
+  "id": "1779",
+  "nazwa90": "Wicher Cieszewo",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1779&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "730": {
+  "id": "7051",
+  "nazwa90": "Start Proboszczewice",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7051&id_sezon=109",
+   "barwy": "niebiesko-biało-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "110 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6874": {
+  "id": "2781",
+  "nazwa90": "Polonia Radzanowo",
+  "grupa90": "Keeza Liga okręgowa 2026/2027, grupa: Płock",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2781&id_sezon=109",
+   "barwy": "niebiesko-czarne",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
  }
 }
