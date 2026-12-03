@@ -22,6 +22,7 @@ import { trenerzyGenerowaniNizej } from "../data/trenerzy";
 import type { StanGry } from "../engine/types";
 import { migrujEkonomie } from "../engine/generatorFinansow";
 import { migrujZycieKlubu } from "../engine/generatorZyciaKlubu";
+import { migrujNazwyKlubow } from "../data/zmianyNazwKlubow";
 
 const KLUCZ = "menedzer-zapis-1";
 
@@ -203,6 +204,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("kontrakty", () => aktualizujTypyKontraktow(s));
   krok("umiejetnosci", () => { zapewnijUmiejetnosci(s); }); // umiejętności szczegółowe (FM) — stare zapisy: wyprowadzone z atrybutów, OVR bez zmian
   krok("taktyka", () => { migrujTaktyke(s); }); // własne formacje (siatka slotów), nowe instrukcje zespołowe ze starego „stylu ataku”
+  krok("nazwy klubów", () => migrujNazwyKlubow(s as any)); // nazwy drużyn jak w tabelach ZPN 2026/27 (słowniki kluczowane nazwą)
   krok("sponsorzy", () => { for (const sp of (s as any).sponsorzy ?? []) if (sp && ZMIANY_NAZW_SPONSOROW[sp.nazwa]) sp.nazwa = ZMIANY_NAZW_SPONSOROW[sp.nazwa]; }); // nazwy wyraźnie wymyślone
   krok("rezyser", () => { stanRezysera(s); }); // reżyser wydarzeń: stare zapisy dostają pusty stan (napięcie, pamięć, cooldowny)
   krok("transmisja", () => { pamiecTransmisji(s); }); // generatorTransmisji: pamięć fraz komentatorów (stare zapisy — pusta)
