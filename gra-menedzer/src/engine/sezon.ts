@@ -419,6 +419,7 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   if (s.celDlugo) wiadomosc(s, `🎯 Długofalowy cel zarządu: ${s.celDlugo.opis}.`);
   // start kariery: osoby wygenerowane przy starcie (akademie, puchary, sztab) w III lidze i niżej — bez imion i nazwisk prawdziwych osób
   if (poczatek && !(s.historia ?? []).length) odrealnijKluby(s, "start"); // tylko pierwszy start (nie zmiana klubu w trakcie kariery)
+  straznikKarier(s); // ścieżki klubowe kadr dołożonych przy starcie kariery (generatorKarier/sciezka.ts)
 }
 
 /** Skład Twojego zespołu bez dostępnego bramkarza w kadrze: asystent powołuje zmiennika-bramkarza z innego zespołu klubu
@@ -1290,6 +1291,7 @@ export function zagrajKolejke(s: StanGry) {
   for (const w of tydzienRealiow3(s, r, ileKolejek(s))) wiadomosc(s, w);
   tydzienOfert(s, r, ileKolejek(s)); // oferty pracy w trakcie sezonu, wygasanie, przecieki
   for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s)), ...tydzienListy2f(s, r, ileKolejek(s)), ...tydzienListy2g(s, r, ileKolejek(s)), ...tydzienListy2h(s, r, ileKolejek(s)), ...tydzienListy2i(s, r, ileKolejek(s)), ...tydzienListy2j(s, r, ileKolejek(s)), ...tydzienListy2k(s, r, ileKolejek(s)), ...tydzienListy2m(s, r, ileKolejek(s)), ...tydzienListy2n(s, r, ileKolejek(s)), ...tydzienListy2o(s, r, ileKolejek(s)), ...tydzienListy2p(s, r, ileKolejek(s), oknoOtwarte(s)), ...tydzienListy2q(s, r, ileKolejek(s)), ...tydzienListy2r(s, r, ileKolejek(s)), ...tydzienListy2s(s, r, ileKolejek(s)), ...tydzienListy2t(s, r), ...tydzienListy2u(s, r, ileKolejek(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
+  straznikKarier(s); // ścieżki klubowe: zawodnicy dołożeni w tygodniu (kadry pucharowe, amatorzy, przyjazdy) i ruchy bez etapu
   for (const w of tydzienRealiow4(s, r, ileKolejek(s))) wiadomosc(s, w); // partia 4: przepisy, zdrowie, finanse meczowe, media // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
@@ -3068,7 +3070,8 @@ function exodusPoSpadku(s: StanGry, k: Klub) {
  *  a nie graczami ze środka własnej ligi — inaczej co sezon zastąpienie 3 najsłabszych „średniakami” podnosiło średni OVR
  *  ligi o ~1 pkt (inflacja świata wykryta laboratorium silnika). Kontrakt i pensja — wg szczebla klubu. */
 function rekrutAI(s: StanGry, k: Klub, poz: import("./types").Pozycja): Zawodnik {
-  const z = nowyZawodnik(s, k.poziom + zSzczebla(KALIBRACJA.naborAIOszczebel, k.poziom), poz);
+  const o = zSzczebla(KALIBRACJA.naborAIOszczebel, k.poziom), oc = Math.floor(o);
+  const z = nowyZawodnik(s, k.poziom + oc + (Math.random() < o - oc ? 1 : 0), poz);
   z.klubId = k.id;
   z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom);
   return z;

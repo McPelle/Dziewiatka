@@ -9,6 +9,7 @@ import { nowaOsoba } from "../generatorSwiata/osoby";
 import type { StanGry, Zawodnik } from "../types";
 import { KADRY } from "./dane";
 import { KADROWICZE_REALNI } from "./kadrowiczeRealne";
+import { karieraRealnaDane } from "../generatorKarier/realne";
 import { losStaly } from "./rozgrywki";
 import type { Kat, KadrowiczPoza, StanReprezentacji } from "./typy";
 
@@ -49,6 +50,9 @@ export function zasiejKadrowiczow(s: StanGry, st: StanReprezentacji, rJ: number)
   for (const [nazwa, dataUr, poz, klub, kraj, czapki] of KADROWICZE_REALNI) {
     const zLigi = wLidze.get(`${nazwa}|${dataUr}`.toLowerCase());
     if (zLigi) { // prawdziwy dorobek w kadrach (gdy dane gry go nie mają)
+      // baza prawdziwych karier (generatorKarier/realne.ts) ma dorobek do końca 2025/26, a mecze 2026/27 gra rozgrywa sama —
+      // stan listy z listopada 2026 zdublowałby jesienne występy
+      if (karieraRealnaDane(zLigi.imie, zLigi.nazwisko, zLigi.dataUr)) continue;
       const d = (zLigi.kadry ??= []);
       for (const [k, [m, g]] of Object.entries(czapki) as [Kat, [number, number]][]) {
         const druzyna = KADRY[k].nazwa; const w = d.find((x) => x.druzyna === druzyna);

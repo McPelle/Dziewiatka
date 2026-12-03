@@ -4,7 +4,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Image, Modal, PanResponder, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { K, st, web } from "../styl";
-import { KADR } from "./kolory";
+import { analizujKolory, KADR } from "./kolory";
+import { doKwadratu, jpegDoMalego } from "./jpegMaly";
 import { dodajRekordWizerunku, TEKST_PRYWATNOSCI } from "./index";
 import { kadrAutomatyczny, KADR_DOMYSLNY, maWykrywaczTwarzy, rekordZKadru, wczytajObraz, type Kadr } from "./obraz";
 import { wybierzZdjecie } from "../zdjecie";
@@ -56,7 +57,10 @@ export function EdytorKadru({ zrodlo, tytul, onGotowe, onAnuluj }: { zrodlo: str
       if (Platform.OS === "web" && imgRef.current) { const r = rekordZKadru(imgRef.current, kadr); onGotowe(await dodajRekordWizerunku(r)); }
       else { // natywnie: zdjęcie przycięte już przez systemowy wybór (1:1), bez canvasu
         const klucz = "wiz:" + Date.now().toString(36);
-        onGotowe(await dodajRekordWizerunku({ klucz, duze: zrodlo, mini: zrodlo, skora: "#e3b08b", wlosy: "#3d2b1c", skoraIdx: 2, wlosyIdx: 2, kadr, utworzono: Date.now() }));
+        // kolory, fryzura i zarost bez canvasu: dekoder JPEG (DC, obraz 1/8) z base64 zwróconego przez systemowy wybór zdjęcia
+        const male = /^data:image\/jpe?g;base64,/.test(zrodlo) ? jpegDoMalego(zrodlo) : null;
+        const k = male ? analizujKolory(doKwadratu(male, 64), 64, 64) : null;
+        onGotowe(await dodajRekordWizerunku({ klucz, duze: zrodlo, mini: zrodlo, skora: k?.skora ?? "#e3b08b", wlosy: k?.wlosy ?? "#3d2b1c", skoraIdx: k?.skoraIdx ?? 2, wlosyIdx: k?.wlosyIdx ?? 2, stylIdx: k?.stylIdx, zarostIdx: k?.zarostIdx, kadr, utworzono: Date.now() }));
       }
     } catch { setInfo("Nie udało się zapisać zdjęcia w pamięci urządzenia."); setZapisuje(false); }
   };

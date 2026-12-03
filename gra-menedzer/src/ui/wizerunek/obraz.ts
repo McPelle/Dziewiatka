@@ -43,7 +43,7 @@ export function rekordZKadru(img: HTMLImageElement, kadr: Kadr): RekordWizerunku
   const mctx = miniC.getContext("2d")!; mctx.imageSmoothingEnabled = true; mctx.drawImage(duzeC, 0, 0, ROZMIAR_MINI, ROZMIAR_MINI);
   const mini = miniC.toDataURL("image/jpeg", 0.8);
   const k = analizujKolory(mctx.getImageData(0, 0, ROZMIAR_MINI, ROZMIAR_MINI).data, ROZMIAR_MINI, ROZMIAR_MINI);
-  return { klucz: "wiz:" + haszTekstu(duze), duze, mini, skora: k.skora, wlosy: k.wlosy, skoraIdx: k.skoraIdx, wlosyIdx: k.wlosyIdx, kadr: { ...kadr }, utworzono: Date.now() };
+  return { klucz: "wiz:" + haszTekstu(duze), duze, mini, skora: k.skora, wlosy: k.wlosy, skoraIdx: k.skoraIdx, wlosyIdx: k.wlosyIdx, stylIdx: k.stylIdx, zarostIdx: k.zarostIdx, kadr: { ...kadr }, utworzono: Date.now() };
 }
 
 /** Czy przeglądarka ma wbudowany wykrywacz twarzy (Shape Detection API). */

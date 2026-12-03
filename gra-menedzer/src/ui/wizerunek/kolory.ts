@@ -16,6 +16,11 @@ export interface KoloryWizerunku {
   /** indeks palety karnacji 0–7 (TwarzCechy.skora) */ skoraIdx: number;
   /** indeks palety włosów 0–9 (TwarzCechy.wlosy) */ wlosyIdx: number;
   /** ile pikseli wzięto do średniej skóry (0 = zdjęcie bez rozpoznawalnej skóry — zostaje kolor domyślny) */ probki: number;
+  /** fryzura z obrysu (TwarzCechy.stylWlosow 0–7: 0 krótka, 1 bardzo krótka/fade, 2 średnia, 3 łysy/ogolony, 4 objętość/afro, 5 dłuższa) */ stylIdx: number;
+  /** zarost z dolnej części twarzy (TwarzCechy.zarost: 0 gładko, 1 kilkudniowy, 2 broda, 3 wąsy + zarost) */ zarostIdx: number;
+  /** pomiary obrysu (do testów i strojenia): pokrycie włosami nad czołem, wysokość włosów nad linią owalu (ułamek kadru),
+   *  włosy po bokach poniżej oczu, zakola (skóra w kątach czoła), zarost na brodzie/żuchwie i nad wargą */
+  obrys: { pokrycie: number; objetosc: number; boki: number; zakola: number; broda: number; wasy: number };
 }
 
 const hex2 = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
@@ -84,9 +89,49 @@ export function analizujKolory(px: ArrayLike<number>, w: number, h: number): Kol
   }
   const maloWlosow = wl.length < (w * h) * 0.004;
   const wlK: [number, number, number] = maloWlosow ? [sk[0] * 0.55, sk[1] * 0.5, sk[2] * 0.48] : srednia(wl);
+  const ob = obrysWlosow(pik, w, h, sk, wlK, tloK, maloWlosow);
   return {
+    ...ob,
     skora: naHex(...sk), wlosy: naHex(...wlK),
     skoraIdx: najblizszyIndeks(sk, KOLORY_SKORY), wlosyIdx: najblizszyIndeks(wlK, KOLORY_WLOSOW),
     probki: skora.length,
   };
+}
+
+/**
+ * Fryzura i zarost z obrysu zdjęcia (bez modeli ML): maska włosów = piksele bliżej koloru włosów niż skóry i tła.
+ * Długość/objętość — jak wysoko nad linią owalu sięgają włosy; dłuższe — włosy po bokach poniżej linii oczu;
+ * zakola — skóra w kątach czoła przy włosach na środku; zarost — ciemne (włosowe) piksele na brodzie i nad wargą.
+ */
+function obrysWlosow(pik: (x: number, y: number) => [number, number, number], w: number, h: number, sk: [number, number, number], wl: [number, number, number], tlo: [number, number, number], brak: boolean): Pick<KoloryWizerunku, "stylIdx" | "zarostIdx" | "obrys"> {
+  const wlos = (p: [number, number, number]) => {
+    const dW = odlegloscBarw(p, wl), dS = odlegloscBarw(p, sk), dT = odlegloscBarw(p, tlo);
+    return !brak && dW < dS && dW < dT && dW < 140;
+  };
+  const udzial = (f: (u: number, v: number) => boolean, g: (p: [number, number, number]) => boolean) => {
+    let n = 0, t = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / w, v = y / h; if (!f(u, v)) continue; n++; if (g(pik(x, y))) t++; }
+    return n ? t / n : 0;
+  };
+  const gora = KADR.cy - KADR.ry;
+  const pokrycie = udzial((u, v) => v > gora - 0.03 && v < gora + 0.07 && Math.abs(u - 0.5) < KADR.rx * 0.6, wlos);
+  // wysokość: najwyższy wiersz w pasie środkowym z >35% włosów
+  let szczyt = gora;
+  for (let y = 0; y < h; y++) { const v = y / h; if (v > gora + 0.05) break; let n = 0, t = 0; for (let x = Math.floor(w * (0.5 - KADR.rx * 0.5)); x < w * (0.5 + KADR.rx * 0.5); x++) { n++; if (wlos(pik(x, y))) t++; } if (n && t / n > 0.35) { szczyt = v; break; } }
+  const objetosc = Math.max(0, gora - szczyt);
+  const boki = udzial((u, v) => v > KADR.oczy + 0.05 && v < KADR.cy + KADR.ry * 0.7 && Math.abs(u - 0.5) > KADR.rx * 1.02 && Math.abs(u - 0.5) < KADR.rx * 1.4, wlos);
+  const katy = udzial((u, v) => v > gora + 0.02 && v < gora + 0.09 && Math.abs(Math.abs(u - 0.5) - KADR.rx * 0.62) < 0.05, (p) => odlegloscBarw(p, sk) < 45);
+  const zakola = pokrycie > 0.25 ? katy : 0;
+  const broda = udzial((u, v) => v > KADR.cy + KADR.ry * 0.62 && v < KADR.cy + KADR.ry * 0.95 && Math.abs(u - 0.5) < KADR.rx * 0.6, wlos);
+  const wasy = udzial((u, v) => v > KADR.cy + KADR.ry * 0.22 && v < KADR.cy + KADR.ry * 0.36 && Math.abs(u - 0.5) < 0.07, wlos);
+  let stylIdx: number;
+  if (pokrycie < 0.18 && objetosc < 0.02) stylIdx = 3; // łysy / ogolony
+  else if (boki > 0.4) stylIdx = 5; // dłuższe włosy (do żuchwy i niżej)
+  else if (objetosc > 0.1 && pokrycie > 0.6) stylIdx = 4; // objętość (afro, loki, wysoka fryzura)
+  else if (objetosc < 0.025) stylIdx = zakola > 0.5 ? 3 : 1; // przy skórze; mocne zakola → ogolona
+  else if (objetosc < 0.06) stylIdx = 0;
+  else stylIdx = zakola > 0.5 ? 0 : 2;
+  const zarostIdx = broda > 0.45 ? 2 : wasy > 0.5 && broda > 0.15 ? 3 : broda > 0.18 || wasy > 0.35 ? 1 : 0;
+  const z2 = (x: number) => Math.round(x * 100) / 100;
+  return { stylIdx, zarostIdx, obrys: { pokrycie: z2(pokrycie), objetosc: z2(objetosc), boki: z2(boki), zakola: z2(zakola), broda: z2(broda), wasy: z2(wasy) } };
 }

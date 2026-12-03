@@ -10,10 +10,16 @@ export interface RekordWizerunku {
   /** data URI JPEG 128×128 */ mini: string;
   /** średnia karnacja i kolor włosów (#rrggbb) oraz indeksy palet modelu 3D */
   skora: string; wlosy: string; skoraIdx: number; wlosyIdx: number;
+  /** fryzura i zarost z obrysu zdjęcia (TwarzCechy.stylWlosow / zarost); brak w starych rekordach */ stylIdx?: number; zarostIdx?: number;
   /** kadr wybrany w edytorze (do ponownej edycji) */ kadr?: { x: number; y: number; zoom: number; obrot: number; auto?: boolean };
   utworzono: number;
 }
 
+/** Cechy wyglądu ze zdjęcia: karnacja, kolor włosów, fryzura i zarost (model 3D, rejestr osób, z.twarz). */
+export interface CechyWizerunku { skora: number; wlosy: number; stylWlosow?: number; zarost?: number }
+export function cechyRekordu(r: RekordWizerunku): CechyWizerunku {
+  return { skora: r.skoraIdx, wlosy: r.wlosyIdx, ...(r.stylIdx != null ? { stylWlosow: r.stylIdx } : {}), ...(r.zarostIdx != null ? { zarost: r.zarostIdx } : {}) };
+}
 let ladowarka: ((klucz: string) => Promise<RekordWizerunku | null>) | null = null;
 let poWczytaniu: () => void = () => undefined;
 /** Wstrzyknięcie odczytu z pamięci urządzenia (index.ts) i reakcji na wczytanie (rejestr osób 3D). */
@@ -24,7 +30,7 @@ export const osobaZawodnika = (id: string) => `zawodnik:${id}`;
 export const TEKST_PRYWATNOSCI = "🔒 Zdjęcie zostaje wyłącznie na tym urządzeniu (pamięć przeglądarki/telefonu). Gra nigdzie go nie wysyła — żadnych serwerów, zewnętrznych usług ani analityki. Trafi do pliku tylko wtedy, gdy sam wyeksportujesz zapis.";
 
 export type Wizerunek =
-  | { rodzaj: "zdjecie"; osobaId: string; klucz: string; duze: string; mini: string; skora: string; wlosy: string; cechy: { skora: number; wlosy: number }; dna?: number }
+  | { rodzaj: "zdjecie"; osobaId: string; klucz: string; duze: string; mini: string; skora: string; wlosy: string; cechy: CechyWizerunku; dna?: number }
   | { rodzaj: "generowany"; osobaId: string; dna?: number; /** klucz zdjęcia, które jeszcze się wczytuje z pamięci urządzenia */ oczekuje?: string };
 
 // ——— pamięć (RAM) ———
@@ -70,7 +76,7 @@ export function kluczOsoby(s: StanGry, osobaId: string): string | undefined {
   return undefined;
 }
 function zRekordu(osobaId: string, r: RekordWizerunku, dna?: number): Wizerunek {
-  return { rodzaj: "zdjecie", osobaId, klucz: r.klucz, duze: r.duze, mini: r.mini, skora: r.skora, wlosy: r.wlosy, cechy: { skora: r.skoraIdx, wlosy: r.wlosyIdx }, dna };
+  return { rodzaj: "zdjecie", osobaId, klucz: r.klucz, duze: r.duze, mini: r.mini, skora: r.skora, wlosy: r.wlosy, cechy: cechyRekordu(r), dna };
 }
 
 /**
@@ -97,7 +103,7 @@ export function wizerunekPoDna(dna?: number | null): Extract<Wizerunek, { rodzaj
  * Obraz do portretu 2D (Twarz.tsx): pole `zdjecie` (klucz albo stare data URI) albo DNA osoby.
  * Zwraca uri w rozmiarze dopasowanym do portretu (miniatura do list, 512 px do dużych) i cechy kolorów; null = generowany.
  */
-export function obrazPortretu(zdjecie: string | undefined, dna: number | undefined, rozmiar: number): { uri: string; cechy?: { skora: number; wlosy: number }; klucz?: string } | null {
+export function obrazPortretu(zdjecie: string | undefined, dna: number | undefined, rozmiar: number): { uri: string; cechy?: CechyWizerunku; klucz?: string } | null {
   let klucz: string | undefined;
   if (czyKluczWizerunku(zdjecie)) klucz = zdjecie;
   else if (czyDataUri(zdjecie)) return { uri: zdjecie };
@@ -105,5 +111,5 @@ export function obrazPortretu(zdjecie: string | undefined, dna: number | undefin
   if (!klucz) return null;
   const r = rekordWizerunku(klucz);
   if (!r) return null;
-  return { uri: rozmiar > 72 ? r.duze : r.mini, cechy: { skora: r.skoraIdx, wlosy: r.wlosyIdx }, klucz };
+  return { uri: rozmiar > 72 ? r.duze : r.mini, cechy: cechyRekordu(r), klucz };
 }

@@ -14,7 +14,7 @@ import { wczytajRekord, zapiszRekord, type RekordWizerunku } from "./magazyn";
 import { haszTekstu } from "./obraz";
 export type { RekordWizerunku } from "./magazyn";
 
-import { czyDataUri, czyKluczWizerunku, dnaKlucz, kluczeStanu, osobaDna, osobaKlucz, OSOBA_TRENERA, osobaZawodnika, pamiec, rekordWizerunku, ustawLadowarke, wczytywane, zmiana } from "./rejestr";
+import { cechyRekordu, czyDataUri, czyKluczWizerunku, dnaKlucz, kluczeStanu, osobaDna, osobaKlucz, OSOBA_TRENERA, osobaZawodnika, pamiec, rekordWizerunku, ustawLadowarke, wczytywane, zmiana } from "./rejestr";
 export { czyKluczWizerunku, kluczOsoby, obrazPortretu, OSOBA_TRENERA, osobaZawodnika, rekordWizerunku, sluchajWizerunkow, TEKST_PRYWATNOSCI, wersjaWizerunkow, wizerunekOsoby, wizerunekPoDna, type Wizerunek } from "./rejestr";
 ustawLadowarke(wczytajRekord, () => odswiezRejestr3d());
 
@@ -35,7 +35,7 @@ let ostatniStan: StanGry | null = null;
 /** Cechy kolorów ze zdjęcia w wyglądzie zawodnika (model 3D w każdej scenie bierze z.twarz). */
 function wpiszKolory(z: Zawodnik, r: RekordWizerunku) {
   const t = { ...(z.twarz ?? {}) } as Partial<TwarzCechy>;
-  t.skora = r.skoraIdx; t.wlosy = r.wlosyIdx;
+  Object.assign(t, cechyRekordu(r)); // karnacja, włosy, fryzura i zarost ze zdjęcia
   z.twarz = t as TwarzCechy;
 }
 /** Rejestr osób 3D (twarzParametry): DNA → karnacja i włosy ze zdjęcia (konferencja i rozmowa znają tylko DNA trenera). */
@@ -43,8 +43,8 @@ function odswiezRejestr3d() {
   const s = ostatniStan; if (!s) return;
   for (const [osobaId, klucz] of osobaKlucz) {
     const r = pamiec.get(klucz), dna = osobaDna.get(osobaId); if (!r || dna == null) continue;
-    if (osobaId === OSOBA_TRENERA) zapamietajOsobe({ dna, seed: s.trenerSeed ?? s.trener ?? "Trener", rola: "trener", kraj: s.trenerNarodowosc, cechy: { skora: r.skoraIdx, wlosy: r.wlosyIdx } });
-    else { const z = s.zawodnicy?.[osobaId.slice(9)]; if (z) { if (z.twarz?.skora !== r.skoraIdx || z.twarz?.wlosy !== r.wlosyIdx) wpiszKolory(z, r); zapamietajOsobe({ dna, seed: z.imie + z.nazwisko, rola: z.poz === "BR" ? "bramkarz" : "zawodnik", wiek: z.wiek, kraj: z.kraj, cechy: z.twarz }); } }
+    if (osobaId === OSOBA_TRENERA) zapamietajOsobe({ dna, seed: s.trenerSeed ?? s.trener ?? "Trener", rola: "trener", kraj: s.trenerNarodowosc, cechy: cechyRekordu(r) });
+    else { const z = s.zawodnicy?.[osobaId.slice(9)]; if (z) { if (z.twarz?.skora !== r.skoraIdx || z.twarz?.wlosy !== r.wlosyIdx || (r.stylIdx != null && z.twarz?.stylWlosow !== r.stylIdx) || (r.zarostIdx != null && z.twarz?.zarost !== r.zarostIdx)) wpiszKolory(z, r); zapamietajOsobe({ dna, seed: z.imie + z.nazwisko, rola: z.poz === "BR" ? "bramkarz" : "zawodnik", wiek: z.wiek, kraj: z.kraj, cechy: z.twarz }); } }
   }
 }
 

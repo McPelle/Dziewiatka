@@ -86,7 +86,7 @@ def debiuty():
         f.write("# 90minut.pl — profile sędziów (mecze Ekstraklasy i I ligi 2026/27): pierwszy mecz w Ekstraklasie. id\tsędzia\tokręg\tur\tdata\tsezon\tkolejka\tmecz\twynik\n")
         for sid, (_, n, o) in sorted(sedz.items(), key=lambda x: x[1][1]):
             d = debiut(sid)
-            f.write("\t".join([sid, n, o, d.get("ur", ""), d.get("data", ""), d.get("sezon", ""), d.get("kolejka", ""), d.get("mecz", ""), d.get("wynik", "")]) + "\n")
+            f.write("\t".join([sid, n, o, d.get("ur", ""), d.get("data", ""), d.get("sezon", ""), d.get("kolejka", ""), d.get("mecz", ""), d.get("wynik", "")]) + "\n"); f.flush()
             print(n, d.get("data", "—"), d.get("mecz", ""), flush=True)
 
 if __name__ == "__main__":

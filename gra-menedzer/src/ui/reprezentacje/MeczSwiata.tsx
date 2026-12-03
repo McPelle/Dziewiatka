@@ -1,16 +1,20 @@
 // Karta meczu świata reprezentacji (rozwijana w terminarzu / tabelach ekranu „Świat reprezentacji”): korzysta z istniejących
 // generatorów gry, bez własnych kopii — naszywki rozgrywek (generatorNaszywek), stroje kontrastujące z prawdziwych kompletów
-// (reprezentacjeZagraniczne + strojeReprezentacji), obsada sędziowska z listy UEFA (generatorSedziow; tylko rozgrywki UEFA),
-// stadion gospodarza w 3D (Stadion3DWidok, dane stadionów kolegi), pogoda (generatorPogody — tylko mecze w Polsce, bo model
-// klimatu dotyczy Polski) i światło dzienne (wschód/zachód słońca z położenia stadionu, wzór astronomiczny NOAA).
+// (reprezentacjeZagraniczne + strojeReprezentacji), obsada sędziowska z listy UEFA (generatorSedziow; kadry A w rozgrywkach UEFA)
+// albo z list sędziów międzynarodowych wszystkich konfederacji (generatorSwiataReprezentacji/sedziowie), stadion gospodarza
+// (na terenie neutralnym — stadion kraju-gospodarza turnieju) w 3D (Stadion3DWidok), pogoda (generatorPogody w Polsce,
+// model klimatu pogodaSwiata za granicą), światło dzienne (wzór NOAA) i „Obejrzyj” — mecz na żywo w 3D (MeczSwiata3D).
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import { nazwaKraju, nazwaRz, type Edycja, type MeczS } from "../../engine/generatorSwiataReprezentacji";
 import { wczytajReprezentacjeZ, type KatZ, type ReprezentacjaPelnaZ, type ReprezentacjaZ } from "../../engine/reprezentacjeZagraniczne";
 import { naszywkaMeczu } from "../../engine/generatorNaszywek";
 import { obsadaUefa, opisObsadyUefa, sedziowieUefaWczytani, wczytajSedziowUefa } from "../../engine/generatorSedziow";
 import { lokalizacja, nrDaty, warunkiMeczu, ziarnoPogody } from "../../engine/generatorPogody";
+import { obsadaFifa, opisObsadyFifa } from "../../engine/generatorSwiataReprezentacji/sedziowie";
+import { opisPogodySwiata, pogodaSwiata } from "../../engine/generatorSwiataReprezentacji/pogodaSwiata";
+import { MeczSwiata3D } from "./MeczSwiata3D";
 import type { Klub } from "../../engine/types";
 import { naszywkiProjektu } from "../naszywkiObraz";
 import { Stadion3DWidok } from "../leniwe/trojwymiar";
@@ -49,24 +53,31 @@ function klubStadionu(r: ReprezentacjaPelnaZ, kat: KatZ, s: { nazwa: string; mia
 
 export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS; dzis: string }) {
   const kat = KAT[e.kat];
-  const [dane, setDane] = useState<{ a: ReprezentacjaPelnaZ | null; b: ReprezentacjaPelnaZ | null } | undefined>(undefined);
+  const [dane, setDane] = useState<{ a: ReprezentacjaPelnaZ | null; b: ReprezentacjaPelnaZ | null; g: ReprezentacjaPelnaZ | null } | undefined>(undefined);
+  const [ogladam, setOgladam] = useState(false);
+  const gospT = m.n ? e.gosp?.[(m.d.charCodeAt(9) + m.a.charCodeAt(0)) % Math.max(1, e.gosp.length)] : undefined; // kraj-gospodarz turnieju (teren neutralny)
   const [sedziowie, setSedziowie] = useState(sedziowieUefaWczytani());
   const uefa = /UEFA/.test(e.konf) && !/CONMEBOL/.test(e.konf);
-  useEffect(() => { let ok = true; Promise.all([wczytajReprezentacjeZ(nazwaRz(m.a), dzis), wczytajReprezentacjeZ(nazwaRz(m.b), dzis)]).then(([a, b]) => ok && setDane({ a, b }), () => ok && setDane({ a: null, b: null })); return () => { ok = false; }; }, [m.a, m.b]);
+  useEffect(() => { let ok = true; Promise.all([wczytajReprezentacjeZ(nazwaRz(m.a), dzis), wczytajReprezentacjeZ(nazwaRz(m.b), dzis), gospT ? wczytajReprezentacjeZ(nazwaRz(gospT), dzis) : Promise.resolve(null)]).then(([a, b, g]) => ok && setDane({ a, b, g }), () => ok && setDane({ a: null, b: null, g: null })); return () => { ok = false; }; }, [m.a, m.b]);
   useEffect(() => { if (uefa && !sedziowie) wczytajSedziowUefa().then(() => setSedziowie(true), () => undefined); }, [uefa]);
   const naszywki = useMemo(() => { try { return naszywkiProjektu(naszywkaMeczu(s, { rodzaj: "reprezentacja", repr: repr(e), nazwa: m.f }, s.mojKlub)); } catch { return undefined; } }, [e.id, m.f]);
   const stroje = useMemo(() => (dane && kat ? strojeMeczuZ({ r: dane.a as unknown as ReprezentacjaZ | null, kraj: nazwaRz(m.a) }, { r: dane.b as unknown as ReprezentacjaZ | null, kraj: nazwaRz(m.b) }, kat) : null), [dane, kat]);
   const obsada = uefa && sedziowie && e.kat === "A" ? obsadaUefa({ rozgrywki: "LM", etap: m.f === "finał" ? "FINAŁ" : m.ko || m.dw ? "1/8 finału" : "Faza ligowa", krajDom: nazwaRz(m.a), krajGosc: nazwaRz(m.b), klucz: `swiat:${e.id}:${m.d}:${m.a}:${m.b}` }) : undefined;
-  const stadion = !m.n && kat ? dane?.a?.kategorie[kat]?.stadiony?.[0] : undefined;
-  const wPolsce = !m.n && m.a === "POL";
-  const pogoda = useMemoPogoda(s, wPolsce && dane ? stadion?.miasto ?? "Warszawa" : null, m.d);
+  const obsadaF = !(uefa && e.kat === "A") ? obsadaFifa({ konf: e.konf, a: m.a, b: m.b, klucz: `swiat:${e.id}:${m.d}:${m.a}:${m.b}`, var: e.kat === "A" && !/^el\./.test(e.skrot) && e.def !== "tow" }) : undefined;
+  // stadion: gospodarza meczu; na terenie neutralnym — jeden ze stadionów kraju-gospodarza turnieju (kadra A — największe areny)
+  const stGosp = gospT && dane?.g ? (dane.g.kategorie.A?.stadiony ?? []) : [];
+  const stadion = !m.n && kat ? dane?.a?.kategorie[kat]?.stadiony?.[0] : stGosp.length ? stGosp[(m.d.charCodeAt(8) + m.d.charCodeAt(9) + m.b.charCodeAt(1)) % stGosp.length] : undefined;
+  const krajMiejsca = m.n ? gospT : m.a;
+  const wPolsce = krajMiejsca === "POL";
+  const pogodaPl = useMemoPogoda(s, wPolsce && dane ? stadion?.miasto ?? "Warszawa" : null, m.d);
+  const pogoda = pogodaPl ?? (stadion?.lat != null && krajMiejsca ? `${stadion.miasto ?? nazwaKraju(krajMiejsca)}, wieczór: ${opisPogodySwiata(pogodaSwiata({ lat: stadion.lat, data: m.d, kraj: krajMiejsca, miasto: stadion.miasto, stadion: stadion.nazwa, klucz: `${e.id}:${m.d}:${m.a}:${m.b}` }))}` : null);
   if (dane === undefined) return <ActivityIndicator style={{ margin: 8 }} />;
   const sw = stadion?.lat != null && stadion.lon != null ? slonce(m.d, stadion.lat, stadion.lon) : null;
   return (
     <View style={{ marginTop: 6, padding: 8, borderRadius: 8, backgroundColor: K.karta2 }}>
       <Text style={[st.maly, { fontWeight: "800" }]}>{e.nazwa}</Text>
       <Text style={st.maly}>
-        {m.n ? `Teren neutralny${e.gosp?.length ? ` — gospodarz turnieju: ${e.gosp.map(nazwaKraju).join(", ")}` : ""} (stadion turnieju nieprzypisany w grze)` : stadion ? `${stadion.nazwa}${stadion.miasto ? `, ${stadion.miasto}` : ""}${stadion.pojemnosc ? ` (${stadion.pojemnosc.toLocaleString("pl-PL")} miejsc)` : ""}` : `Mecz u siebie: ${nazwaKraju(m.a)} (stadion nieprzypisany)`}
+        {m.n && stadion ? `Teren neutralny: ${stadion.nazwa}${stadion.miasto ? `, ${stadion.miasto}` : ""} (${nazwaKraju(gospT!)})` : m.n ? `Teren neutralny${e.gosp?.length ? ` — gospodarz turnieju: ${e.gosp.map(nazwaKraju).join(", ")}` : ""}` : stadion ? `${stadion.nazwa}${stadion.miasto ? `, ${stadion.miasto}` : ""}${stadion.pojemnosc ? ` (${stadion.pojemnosc.toLocaleString("pl-PL")} miejsc)` : ""}` : `Mecz u siebie: ${nazwaKraju(m.a)} (stadion nieprzypisany)`}
       </Text>
       {sw ? <Text style={st.maly}>Światło dzienne w dniu meczu: wschód {sw[0]}, zachód {sw[1]} (czas UTC)</Text> : null}
       {pogoda ? <Text style={st.maly}>Pogoda: {pogoda}</Text> : null}
@@ -82,10 +93,15 @@ export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS;
       ) : <Text style={[st.maly, { color: K.szary }]}>Stroje: brak kompletów jednej z drużyn w danych kadr.</Text>}
       {stroje?.uwagi?.map((u, i) => <Text key={i} style={[st.maly, { color: K.szary }]}>{u}</Text>)}
       {obsada ? <Text style={[st.maly, { marginTop: 4 }]}>Sędziowie (z kraju neutralnego — {obsada.kraj}): {opisObsadyUefa(obsada)}</Text>
+        : obsadaF ? <Text style={[st.maly, { marginTop: 4 }]}>Sędziowie (z kraju neutralnego — {obsadaF.kraj}): {opisObsadyFifa(obsadaF)}</Text>
         : <Text style={[st.maly, { color: K.szary, marginTop: 4 }]}>{uefa ? "Sędziowie: wczytywanie obsady…" : "Sędziowie: obsada wyznaczana przez konfederację tuż przed meczem."}</Text>}
+      {kat && dane.a?.kategorie[kat] && dane.b?.kategorie[kat] ? (
+        <Pressable onPress={() => setOgladam(true)} style={[st.przyciskMaly, { marginTop: 6, alignSelf: "flex-start" }]}><Text style={st.przyciskMalyTekst}>▶ Obejrzyj</Text></Pressable>
+      ) : null}
+      {ogladam && kat ? <MeczSwiata3D s={s} e={e} m={m} kat={kat} dzis={dzis} stadion={stadion} onZamknij={() => setOgladam(false)} /> : null}
       {stadion && dane.a && kat ? (
         <View style={{ height: 200, borderRadius: 8, overflow: "hidden", marginTop: 6 }}>
-          <Stadion3DWidok s={null} swiat={s} klub={klubStadionu(dane.a, kat, stadion)} wysokosc={200} noc={wieczor(sw, stadion.lon)} />
+          <Stadion3DWidok s={null} swiat={s} klub={klubStadionu((m.n ? dane.g : null) ?? dane.a, kat, stadion)} wysokosc={200} noc={wieczor(sw, stadion.lon)} />
         </View>
       ) : null}
     </View>
