@@ -67,7 +67,7 @@ nazwiska w tej puli, na której skalibrowano `kalibracja.ts`), więc średnia ka
 cd gra-menedzer
 npx tsx scripts/sedziowie/tester.ts                    # STUDIO: cały sezon w 16 województwach (każdy mecz, konflikty dni, neutralność, determinizm, PP, UEFA, stroje, ryczałty)
 npx tsx scripts/sedziowie/tester.ts --region Śląskie --kolejki 3 --pokaz 8
-npx tsx scripts/sedziowie/test.ts                      # kontrole + przykłady (2 województwa szczegółowo, 3 sezony)
+npx tsx scripts/sedziowie/test.ts [--ziarno N]         # kontrole + przykłady (2 województwa szczegółowo, 3 sezony); świat z ziarna — powtarzalny
 python3 -I scripts/sedziowie/zrodla/buduj_dane.py      # odbudowa data/sedziowieUefa.ts i data/sedziowieZpnRealni.ts z zrodla/surowe/
 npx tsx scripts/sedziowie/test.ts --region Pomorskie --pokaz 1 --sezony 5
 npx tsx scripts/sedziowie/kalibracja.ts --mecze 3000 --na-zywo 300   # przed/po (ustawGeneratorSedziow(false) = stary model)
@@ -119,7 +119,8 @@ npx tsx scripts/sedziowie/kalibracja.ts --mecze 3000 --na-zywo 300   # przed/po 
   słuchawka/ekran, asystent: spalony/wrzut/zmiana/karny, rozgrzewka: krążenia, skłony ze skrętem, wymachy). `src/ui/three/sedziowie3d.ts`:
   `gestStudia(p, klip)` (gdy klipu nie ma w paczce — zwraca false i działa stary gest IK), `planRozgrzewki`/`stanRozgrzewki`/
   `zespolRozgrzewki` — rozgrzewka trójki sędziów przed meczem w `Cwiczenia3D` (prop `sedziowieMeczu`, podany z `PrzedMeczem`).
-  Paczkę klipów (`node scripts/studio-ruchu/studio.mjs pakuj`) uruchamia właściciel Studia ruchu.
+  Klipy spakowane (3.12): przebieg główny Studia + 14 nowych klipów sędziów scalone w jeden GLB, `studio.mjs pakuj` → 197 klipów
+  (183 dotychczasowe bit w bit bez zmian).
 * **Debiuty w Ekstraklasie** — `data/sedziowieDebiuty.ts` (z `buduj_dane.py` ← `zrodla/pobierz_90minut.py debiuty`, 28 sędziów KS PZPN):
   wizytówka „w Ekstraklasie od 2008/09” / „debiutant w Ekstraklasie” (`stazEkstraklasy`), we wstępie meczu Ekstraklasy co trzeci raz
   „Debiut w Ekstraklasie: gospodarz – gość (wynik), data”.

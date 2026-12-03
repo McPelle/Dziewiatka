@@ -36654,20 +36654,25 @@
 "q": ""
 },
 "Jippo": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "Jippo",
 "kraj": "Finlandia",
 "logo": "",
 "q": "Q1536736",
 "rok": 2001,
 "typ": "Q476028",
-"wariant": "Jippo"
+"wariant": "Jippo",
+"zrodloBarw": "enwiki"
 },
 "Jiskra Domažlice": {
 "q": ""
 },
 "Johor Darul Ta'zim F.C.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Johor_Darul_Ta'zim_F.C.",
 "kraj": "Malezja",
 "logo": "",
@@ -36678,6 +36683,7 @@
 },
 "Johor Darul Ta'zim II F.C.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Johor_Darul_Ta'zim_II_F.C.",
 "kraj": "Malezja",
 "logo": "",
@@ -36724,14 +36730,18 @@
 "wariant": "Essevee"
 },
 "Jong FC Groningen": {
-"barwy": [],
+"barwy": [
+"#000000",
+"#ffffff"
+],
 "enwiki": "FC_Groningen",
 "kraj": "Holandia",
 "logo": "FC Groningen logo.svg",
 "q": "Q24711",
 "rok": 1971,
 "typ": "Q476028",
-"wariant": "FC Groningen"
+"wariant": "FC Groningen",
+"zrodloBarw": "enwiki"
 },
 "Jong FC Twente": {
 "barwy": [
@@ -36857,6 +36867,7 @@
 },
 "Jura Sud Foot": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Jura_Sud_Foot",
 "kraj": "Francja",
 "logo": "",
@@ -36882,17 +36893,22 @@
 "zrodloBarw": "dbpedia"
 },
 "Juventud de Torremolinos CF": {
-"barwy": [],
+"barwy": [
+"#009000",
+"#ffffff"
+],
 "enwiki": "Juventud_de_Torremolinos_CF",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q24185083",
 "rok": 1958,
 "typ": "Q476028",
-"wariant": "Juventud de Torremolinos CF"
+"wariant": "Juventud de Torremolinos CF",
+"zrodloBarw": "enwiki"
 },
 "Juventude de Pedras Salgadas": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Juventude_de_Pedras_Salgadas",
 "kraj": "Portugalia",
 "logo": "",
@@ -36999,14 +37015,17 @@
 "wariant": "K. Diegem Sport"
 },
 "K. Patro Eisden Maasmechelen": {
-"barwy": [],
+"barwy": [
+"#660099"
+],
 "enwiki": "Patro_Eisden_Maasmechelen",
 "kraj": "Belgia",
 "logo": "",
 "q": "Q2308515",
 "rok": 1935,
 "typ": "Q476028",
-"wariant": "K. Patro Eisden Maasmechelen"
+"wariant": "K. Patro Eisden Maasmechelen",
+"zrodloBarw": "enwiki"
 },
 "K. Sint-Truidense V.V.": {
 "barwy": [
@@ -37048,24 +37067,31 @@
 "wariant": "K.A.S. Eupen"
 },
 "K.F.C. Dessel Sport": {
-"barwy": [],
+"barwy": [
+"#008000"
+],
 "enwiki": "KFC_Dessel_Sport",
 "kraj": "Belgia",
 "logo": "",
 "q": "Q1474239",
 "rok": 1926,
 "typ": "Q476028",
-"wariant": "K.F.C. Dessel Sport"
+"wariant": "K.F.C. Dessel Sport",
+"zrodloBarw": "enwiki"
 },
 "K.M.S.K. Deinze": {
-"barwy": [],
+"barwy": [
+"#ffa500",
+"#000000"
+],
 "enwiki": "KMSK_Deinze",
 "kraj": "Belgia",
 "logo": "",
 "q": "Q1718824",
 "rok": 1926,
 "typ": "Q476028",
-"wariant": "K.M.S.K. Deinze"
+"wariant": "K.M.S.K. Deinze",
+"zrodloBarw": "enwiki"
 },
 "K.R.C. Genk": {
 "barwy": [
@@ -37095,14 +37121,18 @@
 "wariant": "K.S.C. Lokeren Oost-Vlaanderen"
 },
 "K.S.K. Heist": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#000080"
+],
 "enwiki": "KSK_Heist",
 "kraj": "Belgia",
 "logo": "",
 "q": "Q2751851",
 "rok": 1940,
 "typ": "Q476028",
-"wariant": "K.S.K. Heist"
+"wariant": "K.S.K. Heist",
+"zrodloBarw": "enwiki"
 },
 "K.S.V. Roeselare": {
 "barwy": [
@@ -37157,14 +37187,18 @@
 "wariant": "K.V. Oostende"
 },
 "K.V. Woluwe-Zaventem": {
-"barwy": [],
+"barwy": [
+"#ffcc00",
+"#000088"
+],
 "enwiki": "KV_Woluwe-Zaventem",
 "kraj": "Belgia",
 "logo": "",
 "q": "Q3191562",
 "rok": 1941,
 "typ": "Q476028",
-"wariant": "K.V. Woluwe-Zaventem"
+"wariant": "K.V. Woluwe-Zaventem",
+"zrodloBarw": "enwiki"
 },
 "K.V.C. Westerlo": {
 "barwy": [
@@ -37229,6 +37263,7 @@
 },
 "KF Arbëria": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "KF_Arbëria",
 "kraj": "Kosowo",
 "logo": "",
@@ -37414,6 +37449,7 @@
 },
 "KF Gostivari": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "KF_Gostivari",
 "kraj": "Macedonia Północna",
 "logo": "",
@@ -37507,6 +37543,7 @@
 },
 "KF Kika": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "KF_Kika",
 "kraj": "",
 "logo": "",
@@ -37585,6 +37622,7 @@
 },
 "KF Rahoveci": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "KF_Rahoveci",
 "kraj": "",
 "logo": "",
@@ -37699,14 +37737,18 @@
 "wariant": "KF Trepça '89"
 },
 "KF Trepça Mitrowica": {
-"barwy": [],
+"barwy": [
+"#006633",
+"#1c1c1c"
+],
 "enwiki": "KF_Trepça",
 "kraj": "Kosowo",
 "logo": "",
 "q": "Q1638392",
 "rok": 1999,
 "typ": "Q476028",
-"wariant": "KF Trepça Mitrowica"
+"wariant": "KF Trepça Mitrowica",
+"zrodloBarw": "enwiki"
 },
 "KF Trepça'89": {
 "barwy": [
@@ -37737,24 +37779,30 @@
 "zrodloBarw": "dbpedia"
 },
 "KF Tërbuni": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "KF_Tërbuni",
 "kraj": "Albania",
 "logo": "",
 "q": "Q1965073",
 "rok": 1939,
 "typ": "Q476028",
-"wariant": "KF Tërbuni"
+"wariant": "KF Tërbuni",
+"zrodloBarw": "enwiki"
 },
 "KF Tërbuni Pukë": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "KF_Tërbuni",
 "kraj": "Albania",
 "logo": "",
 "q": "Q1965073",
 "rok": 1939,
 "typ": "Q476028",
-"wariant": "KF Tërbuni Pukë"
+"wariant": "KF Tërbuni Pukë",
+"zrodloBarw": "enwiki"
 },
 "KF Veleçiku": {
 "q": ""
@@ -37773,14 +37821,18 @@
 "wariant": "KF Vllaznia"
 },
 "KF Vora": {
-"barwy": [],
+"barwy": [
+"#fe0000",
+"#87cefa"
+],
 "enwiki": "Vora_FK",
 "kraj": "Albania",
 "logo": "",
 "q": "Q13384986",
 "rok": 2011,
 "typ": "Q476028",
-"wariant": "KF Vora"
+"wariant": "KF Vora",
+"zrodloBarw": "enwiki"
 },
 "KF Vushtrria": {
 "barwy": [
@@ -37824,6 +37876,7 @@
 },
 "KF Xërxa": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "KF_Xërxa",
 "kraj": "",
 "logo": "",
@@ -37872,6 +37925,7 @@
 },
 "KFC Lommel SK": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "KFC_Lommel_SK",
 "kraj": "Belgia",
 "logo": "",
@@ -37943,14 +37997,18 @@
 "zrodloBarw": "dbpedia"
 },
 "KMSK Deinze": {
-"barwy": [],
+"barwy": [
+"#ffa500",
+"#000000"
+],
 "enwiki": "KMSK_Deinze",
 "kraj": "Belgia",
 "logo": "",
 "q": "Q1718824",
 "rok": 1926,
 "typ": "Q476028",
-"wariant": "KMSK Deinze"
+"wariant": "KMSK Deinze",
+"zrodloBarw": "enwiki"
 },
 "KOLIFKS Kostopol": {
 "q": ""
@@ -38037,14 +38095,17 @@
 "q": ""
 },
 "KS Kastrioti": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "KS_Kastrioti",
 "kraj": "Albania",
 "logo": "",
 "q": "Q1334445",
 "rok": 1926,
 "typ": "Q476028",
-"wariant": "KS Kastrioti"
+"wariant": "KS Kastrioti",
+"zrodloBarw": "enwiki"
 },
 "KS Legionovia Legionowo": {
 "q": ""
@@ -38120,6 +38181,7 @@
 },
 "KS Wisła": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "KS_Wisła",
 "kraj": "Polska",
 "logo": "",
@@ -38154,6 +38216,7 @@
 },
 "KSE Târgu Secuiesc": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "KSE_Târgu_Secuiesc",
 "kraj": "Rumunia",
 "logo": "",
@@ -38163,14 +38226,17 @@
 "wariant": "KSE Târgu Secuiesc"
 },
 "KSF Prespa Birlik": {
-"barwy": [],
+"barwy": [
+"#009900"
+],
 "enwiki": "KSF_Prespa_Birlik",
 "kraj": "Szwecja",
 "logo": "",
 "q": "Q16842849",
 "rok": 1984,
 "typ": "Q476028",
-"wariant": "KSF Prespa Birlik"
+"wariant": "KSF Prespa Birlik",
+"zrodloBarw": "enwiki"
 },
 "KSF Zielona Góra": {
 "barwy": [
@@ -38304,14 +38370,18 @@
 "wariant": "KV Oostende"
 },
 "KV Woluwe-Zaventem": {
-"barwy": [],
+"barwy": [
+"#ffcc00",
+"#000088"
+],
 "enwiki": "KV_Woluwe-Zaventem",
 "kraj": "Belgia",
 "logo": "",
 "q": "Q3191562",
 "rok": 1941,
 "typ": "Q476028",
-"wariant": "KV Woluwe-Zaventem"
+"wariant": "KV Woluwe-Zaventem",
+"zrodloBarw": "enwiki"
 },
 "KVC Westerlo": {
 "barwy": [
@@ -38333,17 +38403,21 @@
 "q": ""
 },
 "KVV Thes Sport Tessenderlo": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "KVV_Thes_Sport_Tessenderlo",
 "kraj": "Belgia",
 "logo": "",
 "q": "Q3191560",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "KVV Thes Sport Tessenderlo"
+"wariant": "KVV Thes Sport Tessenderlo",
+"zrodloBarw": "enwiki"
 },
 "Kaizer Chiefs F.C.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Kaizer_Chiefs_F.C.",
 "kraj": "Południowa Afryka",
 "logo": "",
@@ -38354,6 +38428,7 @@
 },
 "Kajrat-Żastar": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Kairat-Zhastar",
 "kraj": "Kazachstan",
 "logo": "FCKairat logo.png",
@@ -38497,14 +38572,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Kaposvári Rákóczi FC": {
-"barwy": [],
+"barwy": [
+"#228b22",
+"#ffffff"
+],
 "enwiki": "Kaposvári_Rákóczi_FC",
 "kraj": "Węgry",
 "logo": "Kaposvári Rákóczi.svg",
 "q": "Q674428",
 "rok": 1923,
 "typ": "Q476028",
-"wariant": "Kaposvári Rákóczi FC"
+"wariant": "Kaposvári Rákóczi FC",
+"zrodloBarw": "enwiki"
 },
 "Karacabey Belediyespor": {
 "barwy": [
@@ -38662,14 +38741,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Karvan İK": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Karvan_İK",
 "kraj": "Azerbejdżan",
 "logo": "",
 "q": "Q679317",
 "rok": 2004,
 "typ": "Q476028",
-"wariant": "Karvan İK"
+"wariant": "Karvan İK",
+"zrodloBarw": "enwiki"
 },
 "Karviná": {
 "q": ""
@@ -38691,6 +38773,7 @@
 },
 "Kashiwa Reysol": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Kashiwa_Reysol",
 "kraj": "Japonia",
 "logo": "",
@@ -38716,14 +38799,17 @@
 "q": ""
 },
 "Kastrioti Kruja": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "KS_Kastrioti",
 "kraj": "Albania",
 "logo": "",
 "q": "Q1334445",
 "rok": 1926,
 "typ": "Q476028",
-"wariant": "Kastrioti Kruja"
+"wariant": "Kastrioti Kruja",
+"zrodloBarw": "enwiki"
 },
 "Kastrioti Krujë": {
 "barwy": [],
@@ -38850,14 +38936,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Kelty Hearts F.C.": {
-"barwy": [],
+"barwy": [
+"#600020"
+],
 "enwiki": "Kelty_Hearts_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q6386607",
 "rok": 1975,
 "typ": "Q476028",
-"wariant": "Kelty Hearts F.C."
+"wariant": "Kelty Hearts F.C.",
+"zrodloBarw": "enwiki"
 },
 "Kent Lions": {
 "q": ""
@@ -38901,6 +38990,7 @@
 },
 "Kerry F.C. (Ireland)": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Kerry_F.C._(Wales)",
 "kraj": "Wielka Brytania",
 "logo": "",
@@ -39173,14 +39263,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Knattspyrnudeild UMFG": {
-"barwy": [],
+"barwy": [
+"#fff600",
+"#121bbc"
+],
 "enwiki": "Grindavík_(men's_football)",
 "kraj": "Islandia",
 "logo": "",
 "q": "Q846368",
 "rok": 1935,
 "typ": "Q476028",
-"wariant": "Knattspyrnudeild UMFG"
+"wariant": "Knattspyrnudeild UMFG",
+"zrodloBarw": "enwiki"
 },
 "Knattspyrnufélag Akureyrar": {
 "barwy": [
@@ -39236,14 +39330,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Knattspyrnufélagið Víkingur": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "Víkingur_Reykjavík",
 "kraj": "Islandia",
 "logo": "Vikingur.svg",
 "q": "Q1140538",
 "rok": 1908,
 "typ": "Q847017",
-"wariant": "Knattspyrnufélagið Víkingur"
+"wariant": "Knattspyrnufélagið Víkingur",
+"zrodloBarw": "enwiki"
 },
 "Knattspyrnufélagið Þróttur": {
 "barwy": [],
@@ -39486,6 +39583,7 @@
 },
 "Kristianstad FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Kristianstad_FC",
 "kraj": "Szwecja",
 "logo": "",
@@ -39586,14 +39684,18 @@
 "wariant": "Kuopion Palloseura"
 },
 "Kuusysi Lahti": {
-"barwy": [],
+"barwy": [
+"#007fff",
+"#ffffff"
+],
 "enwiki": "FC_Kuusysi",
 "kraj": "Finlandia",
 "logo": "",
 "q": "Q960944",
 "rok": 1934,
 "typ": "Q476028",
-"wariant": "Kuusysi Lahti"
+"wariant": "Kuusysi Lahti",
+"zrodloBarw": "enwiki"
 },
 "Kvik Halden FK": {
 "barwy": [
@@ -39678,14 +39780,17 @@
 "zrodloBarw": "dbpedia"
 },
 "L.D.U. Quito": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "LDU_Quito",
 "kraj": "Ekwador",
 "logo": "Liga Deportiva Universitaria de Quito.png",
 "q": "Q249643",
 "rok": 1930,
 "typ": "Q476028",
-"wariant": "LDU Quito"
+"wariant": "LDU Quito",
+"zrodloBarw": "enwiki"
 },
 "L.R. Vicenza": {
 "barwy": [
@@ -39745,6 +39850,7 @@
 },
 "LB Châteauroux": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "LB_Châteauroux",
 "kraj": "Francja",
 "logo": "",
@@ -39754,14 +39860,17 @@
 "wariant": "LB Châteauroux"
 },
 "LDU Quito": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "LDU_Quito",
 "kraj": "Ekwador",
 "logo": "Liga Deportiva Universitaria de Quito.png",
 "q": "Q249643",
 "rok": 1930,
 "typ": "Q476028",
-"wariant": "LDU Quito"
+"wariant": "LDU Quito",
+"zrodloBarw": "enwiki"
 },
 "LKS 07 Markowice (Racibórz)": {
 "barwy": [],
@@ -39851,6 +39960,7 @@
 },
 "La Roche VF": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "VFC_La_Roche-sur-Yon",
 "kraj": "Francja",
 "logo": "",
@@ -39940,14 +40050,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Las Rozas CF": {
-"barwy": [],
+"barwy": [
+"#0033ff",
+"#ffffff"
+],
 "enwiki": "Las_Rozas_CF",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q582370",
 "rok": 1966,
 "typ": "Q476028",
-"wariant": "Las Rozas CF"
+"wariant": "Las Rozas CF",
+"zrodloBarw": "enwiki"
 },
 "Las Vegas Lights FC": {
 "barwy": [
@@ -40071,14 +40185,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Le Puy Foot 43 Auvergne": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Le_Puy-en-Velay_FC",
 "kraj": "Francja",
 "logo": "",
 "q": "Q3226092",
 "rok": 1903,
 "typ": "Q476028",
-"wariant": "Le Puy Foot 43 Auvergne"
+"wariant": "Le Puy Foot 43 Auvergne",
+"zrodloBarw": "enwiki"
 },
 "Le Puy-en-Velay FC": {
 "q": ""
@@ -40295,6 +40412,7 @@
 },
 "Les Herbiers VF": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Les_Herbiers_VF",
 "kraj": "Francja",
 "logo": "",
@@ -40371,14 +40489,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Lexington SC": {
-"barwy": [],
+"barwy": [
+"#002f03"
+],
 "enwiki": "Lexington_SC",
 "kraj": "Stany Zjednoczone",
 "logo": "",
 "q": "Q111951146",
 "rok": 2021,
 "typ": "Q476028",
-"wariant": "Lexington SC"
+"wariant": "Lexington SC",
+"zrodloBarw": "enwiki"
 },
 "Leyton Orient F.C.": {
 "barwy": [
@@ -40431,6 +40552,7 @@
 },
 "Libertad Asunción": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Club_Libertad",
 "kraj": "Paragwaj",
 "logo": "Libertad-logo.png",

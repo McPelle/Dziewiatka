@@ -322,7 +322,36 @@ def kategoria_turnieju(t: str) -> str:
 
 # ───────────── główna budowa ─────────────
 
+def znane_nazwy():
+    """Nazwy klubów, dla których gra ma herb albo barwy (dane herbów + kluby świata): {zbiór słów: {nazwy}}."""
+    out = defaultdict(set)
+    zrodla = [("src/data/herbyZagraniczne.ts", r'^\s*\["([^"]+)",'), ("src/data/herbyNazwy.ts", r'^\s*"([^"]+)":'),
+              ("src/data/kluby.ts", r'k\("([^"]+)"')]
+    for plik, wz in zrodla:
+        try:
+            tekst = open(os.path.join(GRA, plik), encoding="utf-8").read()
+        except OSError:
+            continue
+        for n in re.findall(wz, tekst, re.M):
+            out[tokeny(fam(n)) | ({"__rez"} if rezerwy(n) else set())].add(n)
+    return out
+
+
+def ujednolic(n: str, znane) -> str:
+    """Nazwa z 90minut/Wikipedii → nazwa znana grze (herb/barwy), gdy to JEDNOZNACZNIE ten sam klub (identyczny zbiór
+    znaczących słów, np. „US Salernitana 1919” = „Salernitana”); inaczej bez zmian."""
+    if not n:
+        return n
+    klucz = tokeny(fam(n)) | ({"__rez"} if rezerwy(n) else set())
+    kand = znane.get(frozenset(klucz)) if klucz else None
+    if not kand or n in kand:
+        return n
+    return next(iter(kand)) if len(kand) == 1 else n
+
+
 def main():
+    global ZNANE
+    ZNANE = {frozenset(k): v for k, v in znane_nazwy().items()}
     rostery = json.load(open(os.path.join(GRA, "assets", "rostery-pelne.json"), encoding="utf-8"))
     m90d = json.load(open(os.path.join(DANE, "m90.json"), encoding="utf-8"))
     wyst_all = wczytaj_wystepy()
@@ -598,7 +627,7 @@ def main():
             # zapis
             wyj = {"e": []}
             for e in etapy:
-                x = {"k": e["k"], "od": e["od"], "do": e["do"]}
+                x = {"k": ujednolic(e["k"], ZNANE), "od": e["od"], "do": e["do"]}
                 if e.get("bez"):
                     x["bez"] = 1
                 else:
@@ -624,8 +653,11 @@ def main():
                 if e.get("s"):
                     x["s"] = e["s"]
                 wyj["e"].append(x)
+            for x in wyj["e"]:
+                if x.get("z"):
+                    x["z"] = ujednolic(x["z"], ZNANE)
             if jun:
-                wyj["j"] = [j for j in jun if j[0]]
+                wyj["j"] = [[ujednolic(j[0], ZNANE), j[1], j[2]] for j in jun if j[0]]
             if kadry:
                 wyj["n"] = [{k: v for k, v in e.items() if k in ("d", "od", "do", "m", "g", "deb", "t")} for e in sorted(kadry.values(), key=lambda e: (0 if not re.search(r"U-|olimp", e["d"]) else 1, -int((re.search(r"U-(\d+)", e["d"]) or [0, 99])[1])))]
             if wyj["e"] or wyj.get("n"):

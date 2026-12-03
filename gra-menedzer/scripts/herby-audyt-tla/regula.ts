@@ -35,6 +35,33 @@ function koniecZnacznika(t: string, i: number): { k: number; sam: boolean } {
 }
 const linia = (t: string, i: number) => t.slice(0, i).split("\n").length;
 
+/** Naruszenia w jednym pliku TSX (rel — ścieżka od korzenia gry, t — treść). */
+export function sprawdzTekstTla(rel: string, t: string): NaruszenieTla[] {
+  const wyn: NaruszenieTla[] = [];
+  if (rel === "src/ui/LogoLigi.tsx" && /backgroundColor:\s*k\.tlo|borderColor:\s*k\.obrys/.test(t))
+    wyn.push({ plik: rel, tekst: "LogoLigi rysuje tło plakietki (k.tlo/k.obrys) za emblematem — emblematy mają być bez tła, kontrast tylko poświatą" });
+  // znaczniki otwierające rodziców: pozycja `>` → [początek, treść znacznika]
+  const rodzice = new Map<number, [number, string]>();
+  for (const m of t.matchAll(RODZICE)) { const { k, sam } = koniecZnacznika(t, m.index!); if (k > 0 && !sam) rodzice.set(k, [m.index!, t.slice(m.index!, k + 1)]); }
+  for (const m of t.matchAll(KOMPONENTY)) {
+    const i = m.index!;
+    let j = i - 1; while (j >= 0 && /\s/.test(t[j])) j--;
+    const r = rodzice.get(j); if (!r) continue; // herb nie jest pierwszym dzieckiem znacznika
+    const { k, sam } = koniecZnacznika(t, i); if (k < 0) continue;
+    let kon = k + 1;
+    if (!sam) { const z = t.indexOf(`</${m[1]}>`, k); if (z < 0) continue; kon = z + m[1].length + 3; }
+    const reszta = t.slice(kon).trimStart();
+    if (!/^<\/(View|Pressable|Animated\.View|TouchableOpacity)>/.test(reszta)) continue; // herb nie jest jedynym dzieckiem
+    const [p0, znacznik] = r;
+    const l0 = linia(t, p0), l1 = linia(t, i);
+    const okno = t.split("\n").slice(l0 - 1, l1).join("\n");
+    if (/herb-tlo:\s*ok/.test(okno)) continue;
+    const traf = znacznik.match(TLO);
+    if (traf) wyn.push({ plik: rel, linia: l0, tekst: `<${m[1]}> na kafelku (${traf[0].slice(0, 40)}) — herby i emblematy bez tła; usuń tło/obrys/cień rodzica albo dopisz „herb-tlo: ok” z powodem` });
+  }
+  return wyn;
+}
+
 export function sprawdzKodTla(korzen: string): NaruszenieTla[] {
   const wyn: NaruszenieTla[] = [];
   const idz = (kat: string) => {
@@ -44,28 +71,7 @@ export function sprawdzKodTla(korzen: string): NaruszenieTla[] {
       if (!/\.tsx$/.test(w.name)) continue;
       const rel = path.relative(korzen, p).split(path.sep).join("/");
       if (POMIN.some((r) => r.test(rel))) continue;
-      const t = fs.readFileSync(p, "utf8");
-      if (rel === "src/ui/LogoLigi.tsx" && /backgroundColor:\s*k\.tlo|borderColor:\s*k\.obrys/.test(t))
-        wyn.push({ plik: rel, tekst: "LogoLigi rysuje tło plakietki (k.tlo/k.obrys) za emblematem — emblematy mają być bez tła, kontrast tylko poświatą" });
-      // znaczniki otwierające rodziców: pozycja `>` → [początek, treść znacznika]
-      const rodzice = new Map<number, [number, string]>();
-      for (const m of t.matchAll(RODZICE)) { const { k, sam } = koniecZnacznika(t, m.index!); if (k > 0 && !sam) rodzice.set(k, [m.index!, t.slice(m.index!, k + 1)]); }
-      for (const m of t.matchAll(KOMPONENTY)) {
-        const i = m.index!;
-        let j = i - 1; while (j >= 0 && /\s/.test(t[j])) j--;
-        const r = rodzice.get(j); if (!r) continue; // herb nie jest pierwszym dzieckiem znacznika
-        const { k, sam } = koniecZnacznika(t, i); if (k < 0) continue;
-        let kon = k + 1;
-        if (!sam) { const z = t.indexOf(`</${m[1]}>`, k); if (z < 0) continue; kon = z + m[1].length + 3; }
-        const reszta = t.slice(kon).trimStart();
-        if (!/^<\/(View|Pressable|Animated\.View|TouchableOpacity)>/.test(reszta)) continue; // herb nie jest jedynym dzieckiem
-        const [p0, znacznik] = r;
-        const l0 = linia(t, p0), l1 = linia(t, i);
-        const okno = t.split("\n").slice(l0 - 1, l1).join("\n");
-        if (/herb-tlo:\s*ok/.test(okno)) continue;
-        const traf = znacznik.match(TLO);
-        if (traf) wyn.push({ plik: rel, linia: l0, tekst: `<${m[1]}> na kafelku (${traf[0].slice(0, 40)}) — herby i emblematy bez tła; usuń tło/obrys/cień rodzica albo dopisz „herb-tlo: ok” z powodem` });
-      }
+      wyn.push(...sprawdzTekstTla(rel, fs.readFileSync(p, "utf8")));
     }
   };
   idz(path.join(korzen, "src/ui"));
@@ -179,6 +185,28 @@ export function sprawdzPlikiTla(korzen: string): { sprawdzone: number; naruszeni
   return { sprawdzone, naruszenia };
 }
 
+// ───────────── samotest: reguła musi wykrywać typowe przypadki (inaczej strażnik zgłasza zepsuty skaner) ─────────────
+function png(w: number, h: number, piksel: (x: number, y: number) => [number, number, number, number]): Buffer {
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) Buffer.from(piksel(x, y)).copy(raw, y * (w * 4 + 1) + 1 + x * 4);
+  const kawal = (typ: string, d: Buffer) => { const b = Buffer.alloc(12 + d.length); b.writeUInt32BE(d.length, 0); b.write(typ, 4, "latin1"); d.copy(b, 8); return b; };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), kawal("IHDR", ihdr), kawal("IDAT", zlib.deflateSync(raw)), kawal("IEND", Buffer.alloc(0))]);
+}
+export const SAMOTEST_TLA_MIN = 6;
+export function samotestTla(): number {
+  let ok = 0;
+  const tarcza = (x: number, y: number) => (x - 32) ** 2 + (y - 32) ** 2 < 28 ** 2;
+  if (wadaTla(dekoduj(png(64, 64, () => [255, 255, 255, 255]))) === "BRAK_ALFY") ok++;                                         // biały kwadrat
+  if (wadaTla(dekoduj(png(64, 64, (x, y) => tarcza(x, y) ? [200, 0, 0, 255] : [255, 255, 255, 255]))) === "BRAK_ALFY") ok++;  // herb na białym tle
+  if (wadaTla(dekoduj(png(64, 64, (x, y) => tarcza(x, y) ? [200, 0, 0, 255] : [0, 0, 0, 0]))) === null) ok++;                   // herb wycięty
+  const kafel = (x: number, y: number): [number, number, number, number] => (x < 2 || y < 2) && x + y < 3 ? [0, 0, 0, 0] : tarcza(x, y) ? [200, 0, 0, 255] : [20, 40, 120, 255];
+  if (wadaTla(dekoduj(png(64, 64, kafel))) !== null) ok++;                                                                       // granatowy kafelek, 1 róg przezroczysty
+  if (sprawdzTekstTla("src/ui/X.tsx", `<View style={{ padding: 4, backgroundColor: "#fff", borderRadius: 8 }}><Herb klub={k} rozmiar={30} /></View>`).length === 1) ok++;
+  if (sprawdzTekstTla("src/ui/X.tsx", `<View style={{ width: 40, alignItems: "center" }}><LogoLigi nazwa={n} plakietka /></View>`).length === 0) ok++;
+  return ok;
+}
+
 export function sprawdzTlaHerbow(korzen: string): { sprawdzone: number; naruszenia: NaruszenieTla[] } {
   const pl = sprawdzPlikiTla(korzen);
   return { sprawdzone: pl.sprawdzone, naruszenia: [...sprawdzKodTla(korzen), ...pl.naruszenia] };
@@ -186,6 +214,7 @@ export function sprawdzTlaHerbow(korzen: string): { sprawdzone: number; naruszen
 
 if (require.main === module) {
   const t0 = Date.now();
+  const st = samotestTla(); console.log(`samotest: ${st}/${SAMOTEST_TLA_MIN}`); if (st < SAMOTEST_TLA_MIN) process.exit(2);
   const w = sprawdzTlaHerbow(path.join(__dirname, "../.."));
   for (const x of w.naruszenia) console.log(`BŁĄD ${x.plik}${x.linia ? ":" + x.linia : ""} ${x.tekst}`);
   console.log(`plików PNG: ${w.sprawdzone}; naruszeń: ${w.naruszenia.length} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);

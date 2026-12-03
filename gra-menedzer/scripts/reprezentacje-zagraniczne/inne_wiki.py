@@ -125,10 +125,12 @@ def stadiony_wd():
         if "@" not in art or not art.split("@")[0]:
             continue
         t, jez = art.rsplit("@", 1)
-        lit = '"' + t.replace("\\", "\\\\").replace('"', '\\"') + '"@' + jez
-        zap = """SELECT ?st ?nazwa ?npl ?poj ?miasto ?coord WHERE { ?a schema:about ?st; schema:isPartOf <https://%s.wikipedia.org/>; schema:name %s.
+        q = ((wiki.wikitekst([t], f"{jez}.wikipedia.org").get(t) or (None, None, None))[2])   # QID przez pageprops (z przekierowaniami)
+        if not q:
+            continue
+        zap = """SELECT ?st ?nazwa ?npl ?poj ?miasto ?coord WHERE { VALUES ?st { wd:%s }
           OPTIONAL { ?st rdfs:label ?nazwa FILTER(lang(?nazwa)="en") } OPTIONAL { ?st rdfs:label ?npl FILTER(lang(?npl)="pl") }
-          OPTIONAL { ?st wdt:P1083 ?poj } OPTIONAL { ?st wdt:P131 ?m . ?m rdfs:label ?miasto FILTER(lang(?miasto)="en") } OPTIONAL { ?st wdt:P625 ?coord } }""" % (jez, lit)
+          OPTIONAL { ?st wdt:P1083 ?poj } OPTIONAL { ?st wdt:P131 ?m . ?m rdfs:label ?miasto FILTER(lang(?miasto)="en") } OPTIONAL { ?st wdt:P625 ?coord } }""" % q
         d = wiki.pobierz("https://query.wikidata.org/sparql", dane=urllib.parse.urlencode({"query": zap, "format": "json"}))
         for r in d["results"]["bindings"]:
             g = lambda k: r[k]["value"] if k in r else None

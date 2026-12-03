@@ -24,7 +24,9 @@ export interface OsobaTwarzy {
   /** dotychczasowe cechy awatara (edytor / zapis gry): skóra 0–7, kolor włosów 0–9, styl 0–7, zarost 0–3 */
   cechy?: { skora?: number; wlosy?: number; stylWlosow?: number; zarost?: number };
   /** strój na portrecie (koszulka 3D z kołnierzem): barwy i wzór kompletu, sponsor na piersi, herb (uri) */
-  stroj?: { baza: string; dodatek: string; wzor?: string; sponsor?: string; herb?: string };
+  stroj?: { baza: string; dodatek: string; wzor?: string; sponsor?: string; herb?: string;
+    /** rękawy jak w meczu (wzorStroju.malujRekawy): naszywki rozgrywek, opaska kapitana, wygląd rękawów kompletu */
+    naszywki?: import("./wzorStroju").NaszywkiProjektu; opaska?: { kolor: string; napis: string; obwodka?: string }; wyglad?: import("./wzorStroju").WygladKompletu };
 }
 
 export const KOLORY_SKORY = ["#f6d6b8", "#efc7a4", "#e3b08b", "#d29b73", "#bd825a", "#9f6842", "#7f4f31", "#5e3922"];
@@ -148,7 +150,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 11; // 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
+const WERSJA = 12; // 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {

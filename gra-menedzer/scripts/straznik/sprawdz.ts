@@ -12,6 +12,7 @@
  *  6. martwy kod: nieużywane eksporty, pliki nieosiągalne ze startu, nieużywane zasoby,
  *  7. zbyt duże pliki i zasoby,
  *  8. „bez-zrodel”: żadnych źródeł danych widocznych dla gracza (URL-e, serwisy, „źródło”, przypisy art./§) — scripts/bez-zrodel/.
+ *  9. „herb-tlo”: herby i emblematy bez tła — żadnego kafelka za <Herb>/<LogoLigi>/…, PNG z przezroczystym tłem — scripts/herby-audyt-tla/.
  * Kod wyjścia: 0 = brak błędów (ostrzeżenia dozwolone), 1 = są błędy.
  */
 import { execFileSync } from "child_process";
@@ -21,6 +22,7 @@ import { cykle, Graf, KORZEN, Modul, rodzajEksportu, rozwiaz, sciezka, symulujSt
 import { katalogRoboczy, testStartuApp, testStartuModulow, WynikStartu } from "./testStartu";
 import { sprawdzHerbyNazw } from "../herby-transferow/regula";
 import { SAMOTEST_MIN, sprawdzBezZrodel } from "../bez-zrodel/tester";
+import { SAMOTEST_TLA_MIN, samotestTla, sprawdzTlaHerbow } from "../herby-audyt-tla/regula";
 
 const arg = process.argv.slice(2);
 const opcja = (n: string) => arg.includes(n);
@@ -376,6 +378,16 @@ async function main() {
     if (!bz.trafienia.length && bz.samotest >= SAMOTEST_MIN) dodaj("INFO", "bez-zrodel", "brak źródeł widocznych dla gracza (samotest " + bz.samotest + "/" + SAMOTEST_MIN + ")");
   }
 
+  // herby i emblematy BEZ TŁA (decyzja gracza): kafelek/plakietka za <Herb>/<LogoLigi>/… w UI albo PNG z tłem → BŁĄD
+  // (scripts/herby-audyt-tla/regula.ts; pełny audyt z arkuszami: scripts/herby-audyt-tla/audyt.py)
+  {
+    const st = samotestTla();
+    if (st < SAMOTEST_TLA_MIN) dodaj("BŁĄD", "herb-tlo", `samotest reguły tła herbów wykrył ${st}/${SAMOTEST_TLA_MIN} przypadków — skaner zepsuty`);
+    const ht = sprawdzTlaHerbow(KORZEN);
+    for (const x of ht.naruszenia) dodaj("BŁĄD", "herb-tlo", `${x.plik}${x.linia ? ":" + x.linia : ""} ${x.tekst}`);
+    if (!ht.naruszenia.length) dodaj("INFO", "herb-tlo", `herby i emblematy bez tła: ${ht.sprawdzone} plików PNG w grze + kod UI (samotest ${st}/${SAMOTEST_TLA_MIN})`);
+  }
+
   let starty: WynikStartu[] = [];
   if (!BEZ_STARTU) {
     const kat = katalogRoboczy();
@@ -397,7 +409,7 @@ async function main() {
 
   // ───── raport ─────
   const kolejnosc: Poziom[] = ["BŁĄD", "UWAGA", "INFO"];
-  const kat = ["start", "cykl-start", "cykl", "warstwy", "brak", "duplikat", "konflikt", "herb-nazwy", "bez-zrodel", "równoległe", "rozmiar", "martwy"];
+  const kat = ["start", "cykl-start", "cykl", "warstwy", "brak", "duplikat", "konflikt", "herb-nazwy", "herb-tlo", "bez-zrodel", "równoległe", "rozmiar", "martwy"];
   wpisy.sort((a, b) => kolejnosc.indexOf(a.poziom) - kolejnosc.indexOf(b.poziom) || kat.indexOf(a.kategoria) - kat.indexOf(b.kategoria));
   const ile = (p: Poziom) => wpisy.filter(w => w.poziom === p).length;
   const linie: string[] = [];
