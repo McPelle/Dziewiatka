@@ -1,0 +1,272 @@
+{
+ "woj": "mazowieckie",
+ "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
+ "herby": [],
+ "nazwy": [],
+ "ligi": [
+  {
+   "woj": "mazowieckie",
+   "poziom": 5,
+   "nazwa": "IV liga mazowiecka",
+   "oficjalna": "Decathlon IV Liga Mazowiecka",
+   "sponsor": "Decathlon",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 6,
+   "nazwa": "V liga — mazowiecka (gr. I)",
+   "oficjalna": "Decathlon V Liga Mazowiecka, gr. {nr}",
+   "sponsor": "Decathlon nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 6,
+   "nazwa": "V liga — mazowiecka (gr. II)",
+   "oficjalna": "Decathlon V Liga Mazowiecka, gr. {nr}",
+   "sponsor": "Decathlon nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka)",
+   "oficjalna": "KEEZA Liga Okręgowa — Ciechanów-Ostrołęka",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — mazowiecka (Płock)",
+   "oficjalna": "KEEZA Liga Okręgowa — Płock",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — mazowiecka (Radom)",
+   "oficjalna": "KEEZA Liga Okręgowa — Radom",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — mazowiecka (Siedlce)",
+   "oficjalna": "KEEZA Liga Okręgowa — Siedlce",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — mazowiecka (Warszawa I)",
+   "oficjalna": "KEEZA Liga Okręgowa — Warszawa I",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — mazowiecka (Warszawa II)",
+   "oficjalna": "KEEZA Liga Okręgowa — Warszawa II",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 8,
+   "nazwa": "Klasa A — mazowiecka (Ciechanów-Ostrołęka)",
+   "oficjalna": "KEEZA A Klasa — Ciechanów-Ostrołęka",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 8,
+   "nazwa": "Klasa A — mazowiecka (Płock)",
+   "oficjalna": "KEEZA A Klasa — Płock",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 8,
+   "nazwa": "Klasa A — mazowiecka (Radom I)",
+   "oficjalna": "KEEZA A Klasa — Radom I",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 8,
+   "nazwa": "Klasa A — mazowiecka (Radom II)",
+   "oficjalna": "KEEZA A Klasa — Radom II",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 8,
+   "nazwa": "Klasa A — mazowiecka (Siedlce)",
+   "oficjalna": "KEEZA A Klasa — Siedlce",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 8,
+   "nazwa": "Klasa A — mazowiecka (Warszawa I)",
+   "oficjalna": "KEEZA A Klasa — Warszawa I",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 8,
+   "nazwa": "Klasa A — mazowiecka (Warszawa II)",
+   "oficjalna": "KEEZA A Klasa — Warszawa II",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 8,
+   "nazwa": "Klasa A — mazowiecka (Warszawa III)",
+   "oficjalna": "KEEZA A Klasa — Warszawa III",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 8,
+   "nazwa": "Klasa A — mazowiecka (Warszawa IV)",
+   "oficjalna": "KEEZA A Klasa — Warszawa IV",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Ciechanów)",
+   "oficjalna": "KEEZA B Klasa — Ciechanów",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Ostrołęka)",
+   "oficjalna": "KEEZA B Klasa — Ostrołęka",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Płock)",
+   "oficjalna": "KEEZA B Klasa — Płock",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Radom I)",
+   "oficjalna": "KEEZA B Klasa — Radom I",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Radom II)",
+   "oficjalna": "KEEZA B Klasa — Radom II",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Siedlce I)",
+   "oficjalna": "KEEZA B Klasa — Siedlce I",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Siedlce II)",
+   "oficjalna": "KEEZA B Klasa — Siedlce II",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Warszawa I)",
+   "oficjalna": "KEEZA B Klasa — Warszawa I",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Warszawa II)",
+   "oficjalna": "KEEZA B Klasa — Warszawa II",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Warszawa III)",
+   "oficjalna": "KEEZA B Klasa — Warszawa III",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Warszawa IV)",
+   "oficjalna": "KEEZA B Klasa — Warszawa IV",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Warszawa V)",
+   "oficjalna": "KEEZA B Klasa — Warszawa V",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Warszawa VI)",
+   "oficjalna": "KEEZA B Klasa — Warszawa VI",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Warszawa VII)",
+   "oficjalna": "KEEZA B Klasa — Warszawa VII",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "mazowieckie",
+   "poziom": 9,
+   "nazwa": "Klasa B — mazowiecka (Warszawa VIII)",
+   "oficjalna": "KEEZA B Klasa — Warszawa VIII",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  }
+ ]
+}

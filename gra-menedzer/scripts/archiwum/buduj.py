@@ -19,6 +19,7 @@ DANE = os.path.join(KAT, "dane")
 WYJ = os.path.join(GRA, "src", "data", "archiwum")
 KOLEJNOSC = ["IV", "V", "OKR", "A", "B", "C"]
 CENTR = {"E": 1, "1": 2, "2": 3, "3": 4}
+RANGA = {k: i for i, k in enumerate(["E", "1", "2", "3", "IV", "V", "OKR", "A", "B", "C"])}
 SKROTY = set("ks lks gks mks luks gts lzs tks ts kp sks zks mlks glks gzs rks wks mgks mgts kkp ksp ss ogs gss fc sp ztw lts ms mzks pks tmp ksz aks bks cks oks skp klub sportowy pilkarski stowarzyszenie sa s-a".split())
 REZ = {"ii": "ii", "2": "ii", "iii": "iii", "3": "iii", "iv": "iv"}
 
@@ -114,9 +115,9 @@ def buduj():
     # 3) wynik sezonu z szczebla w sezonie następnym
     for (kd, rok), (woj, g, w) in wyst.items():
         nast = wyst.get((kd, rok + 1))
-        if nast:
-            p2 = nast[1]["poziom"]
-            w["wynik"] = "A" if p2 < g["poziom"] else "S" if p2 > g["poziom"] else "U"
+        if nast:  # porównanie rangi rozgrywek (nie numeru szczebla — reformy, np. nowa V liga, nie są awansem/spadkiem)
+            r1, r2 = RANGA[g["kod"]], RANGA[nast[1]["kod"]]
+            w["wynik"] = "A" if r2 < r1 else "S" if r2 > r1 else "U"
         elif rok + 1 in lata:
             w["wynik"] = ""  # brak w archiwum następnego sezonu (liga poza zasięgiem źródła albo wycofanie)
     # 4) dopasowanie do klubów gry

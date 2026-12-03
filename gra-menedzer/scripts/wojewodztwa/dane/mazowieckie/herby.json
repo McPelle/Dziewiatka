@@ -2,10 +2,14 @@
  "4276": {
   "status": "nowy",
   "klucz": "4276",
-  "zrodlo": "https://static.regiowyniki.pl/flags/4276.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/c/c690ef2750a568d8dda487b45b0fea668c1a61.png",
+  "zrodloTyp": "futbolowo",
+  "strona": "https://piaseczno.futbolowo.pl/club/871",
+  "podobienstwo": 0.97,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/4276.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#101010"
   ]
  },
  "7285": {
@@ -29,7 +33,12 @@
  "369": {
   "status": "nowy",
   "klucz": "369",
-  "zrodlo": "https://static.regiowyniki.pl/flags/369.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/b/e21b8c14bd06b793df9082f6feae7628a29abc.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://kslegionovia01.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Legionovia Legionowo”",
+  "podobienstwo": 0.846,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/369.jpg",
   "kolory": [
    "#f0f0f0",
    "#d0d0d0"
@@ -728,16 +737,26 @@
  "517": {
   "status": "nowy",
   "klucz": "517",
-  "zrodlo": "https://static.regiowyniki.pl/flags/517.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/b/0667cf95214c8ffdb3cd24e3b96aad68e69a8b.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://reg.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Szydłowianka Szydłowiec”",
+  "podobienstwo": 0.887,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/517.jpg",
   "kolory": [
-   "#305090",
-   "#f0f0f0"
+   "#f0f0f0",
+   "#3050b0"
   ]
  },
  "515": {
   "status": "nowy",
   "klucz": "515",
-  "zrodlo": "https://static.regiowyniki.pl/flags/515.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/6/431269bb6100f03ab23e22dd1da9cb826799a6.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://mazowszegrojec2007-2008.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Mazowsze Grójec”",
+  "podobienstwo": 0.988,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/515.jpg",
   "kolory": [
    "#d03030",
    "#f0f0f0"
@@ -746,7 +765,12 @@
  "724": {
   "status": "nowy",
   "klucz": "724",
-  "zrodlo": "https://static.regiowyniki.pl/flags/724.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/9/a5d1724844397657ff907dea4cb089aa8a35ec.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://energia98-kozienice.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Energia Kozienice”",
+  "podobienstwo": 0.924,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/724.jpg",
   "kolory": [
    "#101010",
    "#f0f0f0"
@@ -800,7 +824,12 @@
  "581": {
   "status": "nowy",
   "klucz": "581",
-  "zrodlo": "https://static.regiowyniki.pl/flags/581.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/a/0b02b0e42f65aede91e23b6b07d007637c828e.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lks_ilzanka_kazanow.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Iłżanka Kazanów”",
+  "podobienstwo": 0.977,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/581.jpg",
   "kolory": [
    "#f01010",
    "#f0f0f0"
@@ -836,7 +865,12 @@
  "579": {
   "status": "nowy",
   "klucz": "579",
-  "zrodlo": "https://static.regiowyniki.pl/flags/579.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/1/b68e5fdd370b1e698d19d1a38edefa6920acdf.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://oronkaoronsko97.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Oronka Orońsko”",
+  "podobienstwo": 0.977,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/579.jpg",
   "kolory": [
    "#f01010",
    "#f0f010"
@@ -845,7 +879,12 @@
  "700": {
   "status": "nowy",
   "klucz": "700",
-  "zrodlo": "https://static.regiowyniki.pl/flags/700.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/b/cde7269673d6024e4c0e72c17bb603ffeda0e1.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://zodiak-sucha.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Zodiak Sucha”",
+  "podobienstwo": 0.998,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/700.jpg",
   "kolory": [
    "#f0f0f0",
    "#101010"
@@ -863,10 +902,15 @@
  "692": {
   "status": "nowy",
   "klucz": "692",
-  "zrodlo": "https://static.regiowyniki.pl/flags/692.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/b/ad92ca7b5de7454fd5455f876cde3c44addf0a.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://mazoviamm.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Mazovia Mińsk Mazowiecki”",
+  "podobienstwo": 0.838,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/692.jpg",
   "kolory": [
    "#1070b0",
-   "#d03010"
+   "#f0f0f0"
   ]
  },
  "685": {
@@ -890,10 +934,15 @@
  "584": {
   "status": "nowy",
   "klucz": "584",
-  "zrodlo": "https://static.regiowyniki.pl/flags/584.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/3/4907a9dab45bbed1b1a54c4ed7c5d1b43efa81.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://naprzodskorzec.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „UKS Naprzód Skórzec”",
+  "podobienstwo": 0.969,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/584.jpg",
   "kolory": [
    "#f0f0f0",
-   "#5070b0"
+   "#7090b0"
   ]
  },
  "684": {
@@ -908,10 +957,15 @@
  "598": {
   "status": "nowy",
   "klucz": "598",
-  "zrodlo": "https://static.regiowyniki.pl/flags/598.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/6/bc32810e790a20505d480973e5f4e670d1d6f5.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://orzelunin.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Orzeł Unin”",
+  "podobienstwo": 0.764,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/598.jpg",
   "kolory": [
-   "#50b050",
-   "#101010"
+   "#10f070",
+   "#f0f0f0"
   ]
  },
  "693": {
@@ -971,7 +1025,12 @@
  "802": {
   "status": "nowy",
   "klucz": "802",
-  "zrodlo": "https://static.regiowyniki.pl/flags/802.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/7/f1b6405eef1d0b6c88a78ec37dd44d6650fb2f.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://jastrzabzeliszevv.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Jastrząb Żeliszew”",
+  "podobienstwo": 0.98,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/802.jpg",
   "kolory": [
    "#501010",
    "#505050"
@@ -998,7 +1057,12 @@
  "499": {
   "status": "nowy",
   "klucz": "499",
-  "zrodlo": "https://static.regiowyniki.pl/flags/499.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/b/e/45ec723034075c5380e1dbcb1a773686a72b4e.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://akademiaczarniwegrow.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Czarni Węgrów”",
+  "podobienstwo": 0.93,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/499.jpg",
   "kolory": [
    "#101010",
    "#f0f0f0"
@@ -1007,7 +1071,12 @@
  "606": {
   "status": "nowy",
   "klucz": "606",
-  "zrodlo": "https://static.regiowyniki.pl/flags/606.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/5/c4a9990815a6c67f77810f60056d24ea91943c.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://mazur2007.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Mazur Radzymin”",
+  "podobienstwo": 0.981,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/606.jpg",
   "kolory": [
    "#101010",
    "#f0f0f0"
@@ -1061,7 +1130,12 @@
  "614": {
   "status": "nowy",
   "klucz": "614",
-  "zrodlo": "https://static.regiowyniki.pl/flags/614.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/b/e21b8c14bd06b793df9082f6feae7628a29abc.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://kslegionovia01.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Legionovia Legionowo”",
+  "podobienstwo": 0.846,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/614.jpg",
   "kolory": [
    "#f0f0f0",
    "#d0d0d0"
@@ -1079,7 +1153,12 @@
  "603": {
   "status": "nowy",
   "klucz": "603",
-  "zrodlo": "https://static.regiowyniki.pl/flags/603.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/1/0e013bcf54de379c22672893cc144ead435a36.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://dolcan_zabki_2001.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Ząbkovia Ząbki”",
+  "podobienstwo": 0.98,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/603.jpg",
   "kolory": [
    "#f0f0f0",
    "#101010"
@@ -1088,10 +1167,15 @@
  "675": {
   "status": "nowy",
   "klucz": "675",
-  "zrodlo": "https://static.regiowyniki.pl/flags/675.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/e/320844c36e73a8c2bd130adefeee2dadfce648.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://swit2000.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Świt Nowy Dwór Mazowiecki”",
+  "podobienstwo": 0.972,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/675.jpg",
   "kolory": [
    "#f0f0f0",
-   "#f0f050"
+   "#301010"
   ]
  },
  "1500": {
@@ -1277,7 +1361,12 @@
  "6171": {
   "status": "nowy",
   "klucz": "6171",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6171.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/6/5/f943a80d7f6120672c4514d8137e16238acec3.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://uniawarszawa2007.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Unia Warszawa”",
+  "podobienstwo": 0.982,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6171.jpg",
   "kolory": [
    "#101010",
    "#d01010"
@@ -1430,7 +1519,12 @@
  "559": {
   "status": "nowy",
   "klucz": "559",
-  "zrodlo": "https://static.regiowyniki.pl/flags/559.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/6/5/45fe94cfda1d5f3a23454056625f1a9221d858.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://switstarozreby.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Świt Staroźreby”",
+  "podobienstwo": 0.994,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/559.jpg",
   "kolory": [
    "#10b050",
    "#f0f0f0"
@@ -1484,10 +1578,15 @@
  "783": {
   "status": "nowy",
   "klucz": "783",
-  "zrodlo": "https://static.regiowyniki.pl/flags/783.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/d/c8c25ff4bf1fd87dabdef620881af3374a49b9.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://ksblyskawicalucien.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Błyskawica Lucień”",
+  "podobienstwo": 0.978,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/783.jpg",
   "kolory": [
    "#9090f0",
-   "#d01010"
+   "#f0f010"
   ]
  },
  "4302": {
@@ -1520,10 +1619,15 @@
  "560": {
   "status": "nowy",
   "klucz": "560",
-  "zrodlo": "https://static.regiowyniki.pl/flags/560.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/3/4ea7dcee931d99d6275da5dda96a9439149bf9.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://uniaczermno.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Unia Czermno”",
+  "podobienstwo": 0.999,
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/3/4ea7dcee931d99d6275da5dda96a9439149bf9.png",
   "kolory": [
    "#101010",
-   "#f0f0f0"
+   "#305090"
   ]
  },
  "722": {
@@ -1574,7 +1678,12 @@
  "4301": {
   "status": "nowy",
   "klucz": "4301",
-  "zrodlo": "https://static.regiowyniki.pl/flags/4301.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/8/f931e1e57085b5790257dfacaa10d8b7e549e0.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lkspostep.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Postęp Łaziska”",
+  "podobienstwo": 0.992,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/4301.jpg",
   "kolory": [
    "#f0f0f0",
    "#101010"
@@ -1601,7 +1710,12 @@
  "576": {
   "status": "nowy",
   "klucz": "576",
-  "zrodlo": "https://static.regiowyniki.pl/flags/576.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/e/aa16928ee7f66300bee874add81e1f7b9f56f7.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://zwolenianka2005-2006.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Zwolenianka Zwoleń”",
+  "podobienstwo": 0.763,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/576.jpg",
   "kolory": [
    "#d0b070",
    "#f0f0f0"
@@ -1826,7 +1940,12 @@
  "587": {
   "status": "nowy",
   "klucz": "587",
-  "zrodlo": "https://static.regiowyniki.pl/flags/587.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/c/ab2105004a191223c657fc7a0729b4354ae57b.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://sks-jablonianka.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Jabłonianka Jabłonna Lacka”",
+  "podobienstwo": 0.981,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/587.jpg",
   "kolory": [
    "#503070",
    "#f0f0f0"
@@ -1943,7 +2062,12 @@
  "817": {
   "status": "nowy",
   "klucz": "817",
-  "zrodlo": "https://static.regiowyniki.pl/flags/817.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/5/c4a9990815a6c67f77810f60056d24ea91943c.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://mazur2007.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Mazur Radzymin”",
+  "podobienstwo": 0.981,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/817.jpg",
   "kolory": [
    "#101010",
    "#f0f0f0"
@@ -2087,10 +2211,15 @@
  "657": {
   "status": "nowy",
   "klucz": "657",
-  "zrodlo": "https://static.regiowyniki.pl/flags/657.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/c/6fde0863af461e08ac640d63504927348a843b.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://ksvulcan_2005.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Vulcan Wólka Mlądzka”",
+  "podobienstwo": 0.737,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/657.jpg",
   "kolory": [
    "#101010",
-   "#f01010"
+   "#f0f0f0"
   ]
  },
  "9447": {
@@ -2159,10 +2288,14 @@
  "6174": {
   "status": "nowy",
   "klucz": "6174",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6174.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/c/c690ef2750a568d8dda487b45b0fea668c1a61.png",
+  "zrodloTyp": "futbolowo",
+  "strona": "https://piaseczno.futbolowo.pl/club/871",
+  "podobienstwo": 0.97,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6174.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#101010"
   ]
  },
  "8903": {
@@ -2213,10 +2346,15 @@
  "608": {
   "status": "nowy",
   "klucz": "608",
-  "zrodlo": "https://static.regiowyniki.pl/flags/608.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/a/95833ebe4df0e23b34ca54c601a8ff708eb23c.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://wrksolimpia1999.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Olimpia Warszawa”",
+  "podobienstwo": 0.967,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/608.jpg",
   "kolory": [
-   "#303070",
-   "#103070"
+   "#f0f0f0",
+   "#303050"
   ]
  },
  "644": {
@@ -2303,10 +2441,15 @@
  "823": {
   "status": "nowy",
   "klucz": "823",
-  "zrodlo": "https://static.regiowyniki.pl/flags/823.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/5/bd99e06511df4760ebfa77cba5e5ebac5a2c70.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lkswrzos.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Wrzos Międzyborów”",
+  "podobienstwo": 0.95,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/823.jpg",
   "kolory": [
-   "#d05030",
-   "#70b0d0"
+   "#50b0d0",
+   "#107030"
   ]
  },
  "619": {
@@ -2327,7 +2470,12 @@
  "634": {
   "status": "nowy",
   "klucz": "634",
-  "zrodlo": "https://static.regiowyniki.pl/flags/634.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/1/1/422617418cc2a821f4233aa8a8d9fb543fe593.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://bksnaprzod2002.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Naprzód Brwinów”",
+  "podobienstwo": 0.936,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/634.jpg",
   "kolory": [
    "#f0f0f0",
    "#1090d0"
@@ -2363,7 +2511,12 @@
  "821": {
   "status": "nowy",
   "klucz": "821",
-  "zrodlo": "https://static.regiowyniki.pl/flags/821.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/c/8eeae63d0fb2b7871756807c0520b4e942d65b.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://kszaborowianka.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Zaborowianka Zaborów”",
+  "podobienstwo": 0.982,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/821.jpg",
   "kolory": [
    "#f0f0f0",
    "#101010"
@@ -2372,7 +2525,12 @@
  "4259": {
   "status": "nowy",
   "klucz": "4259",
-  "zrodlo": "https://static.regiowyniki.pl/flags/4259.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/b/a/3e15131d6007077c3f4eeac5a6cce00fa6bb0f.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://blekitnikorytow.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Błękitni Korytów”",
+  "podobienstwo": 0.7,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/4259.jpg",
   "kolory": [
    "#f0f0f0",
    "#103050"
@@ -2636,19 +2794,29 @@
  "555": {
   "status": "nowy",
   "klucz": "555",
-  "zrodlo": "https://static.regiowyniki.pl/flags/555.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/8/841daec28ca0222f2aca917752270ad4de2cc8.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lksorzelgoleszynu-14.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „LKS Orzeł Goleszyn”",
+  "podobienstwo": 0.9,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/555.jpg",
   "kolory": [
    "#f0f010",
-   "#90d030"
+   "#301010"
   ]
  },
  "6875": {
   "status": "nowy",
   "klucz": "6875",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6875.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/1/5c86b6334a0acd6d4b7a127465c2d2f3017a18.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://zjednoczenibulkowo.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Zjednoczeni Bulkowo”",
+  "podobienstwo": 0.967,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6875.jpg",
   "kolory": [
-   "#303030",
-   "#101010"
+   "#101010",
+   "#303030"
   ]
  },
  "9230": {
@@ -2690,7 +2858,12 @@
  "732": {
   "status": "nowy",
   "klucz": "732",
-  "zrodlo": "https://static.regiowyniki.pl/flags/732.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/6/6/0b8100e43173c86852f5f1a8143435dbf024b1.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://gksspojniamalawies.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Spójnia Mała Wieś”",
+  "podobienstwo": 0.996,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/732.jpg",
   "kolory": [
    "#d03010",
    "#f0f0f0"
@@ -2753,16 +2926,26 @@
  "721": {
   "status": "nowy",
   "klucz": "721",
-  "zrodlo": "https://static.regiowyniki.pl/flags/721.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/e/a89a0f8abe0baebf6f093910fd74fc5015497f.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://gryfpolicznagks.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Gryf Policzna”",
+  "podobienstwo": 0.987,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/721.jpg",
   "kolory": [
-   "#f0f0f0",
-   "#109010"
+   "#109010",
+   "#f0d050"
   ]
  },
  "6879": {
   "status": "nowy",
   "klucz": "6879",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6879.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/d/80f69b1556caec402cedc779626b014ff9afb5.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://videociepielow.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Video Ciepielów”",
+  "podobienstwo": 0.984,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6879.jpg",
   "kolory": [
    "#d03010",
    "#f0f0f0"
@@ -2771,7 +2954,12 @@
  "774": {
   "status": "nowy",
   "klucz": "774",
-  "zrodlo": "https://static.regiowyniki.pl/flags/774.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/d/5/fe4c4264d9e8f590d59aeb286b2b1a5f437eac.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://kr97.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Krępianka Rzeczniów”",
+  "podobienstwo": 0.976,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/774.jpg",
   "kolory": [
    "#f0d010",
    "#1070b0"
@@ -2798,10 +2986,15 @@
  "580": {
   "status": "nowy",
   "klucz": "580",
-  "zrodlo": "https://static.regiowyniki.pl/flags/580.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/4/026a5240b7348e3f9639a80b807f2d4f12be47.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://plongarbatka1946.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Plon Garbatka-Letnisko”",
+  "podobienstwo": 0.902,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/580.jpg",
   "kolory": [
-   "#101010",
-   "#f0f0f0"
+   "#303010",
+   "#309030"
   ]
  },
  "9357": {
@@ -2816,7 +3009,12 @@
  "725": {
   "status": "nowy",
   "klucz": "725",
-  "zrodlo": "https://static.regiowyniki.pl/flags/725.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/7/ff35aa0e948db63989aad0a72c9b940a6a70d2.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://megawat.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Megawat Świerże Górne”",
+  "podobienstwo": 0.92,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/725.jpg",
   "kolory": [
    "#101010",
    "#f0f0f0"
@@ -2825,10 +3023,15 @@
  "779": {
   "status": "nowy",
   "klucz": "779",
-  "zrodlo": "https://static.regiowyniki.pl/flags/779.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/a/98dfb1af528b2df216475284787fda9c656b84.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://wislachotcza1985.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „GKS Wisła Chotcza”",
+  "podobienstwo": 0.73,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/779.jpg",
   "kolory": [
    "#101010",
-   "#f0f010"
+   "#f0d010"
   ]
  },
  "9832": {
@@ -2858,10 +3061,15 @@
  "699": {
   "status": "nowy",
   "klucz": "699",
-  "zrodlo": "https://static.regiowyniki.pl/flags/699.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/3/dcc389fbd22f536b2130b595854fe992196ab2.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://mogielanka.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Mogielanka Mogielnica”",
+  "podobienstwo": 0.637,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/699.jpg",
   "kolory": [
-   "#305090",
-   "#f0f0f0"
+   "#1010f0",
+   "#303030"
   ]
  },
  "791": {
@@ -2876,7 +3084,12 @@
  "792": {
   "status": "nowy",
   "klucz": "792",
-  "zrodlo": "https://static.regiowyniki.pl/flags/792.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/c/14a9891f63f20cdb5adc6199b1dfb2eff5b4e7.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://uksiskrazbroszaduza.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Iskra Zbrosza Duża”",
+  "podobienstwo": 0.98,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/792.jpg",
   "kolory": [
    "#f0f0f0",
    "#70d0f0"
@@ -2894,7 +3107,12 @@
  "793": {
   "status": "nowy",
   "klucz": "793",
-  "zrodlo": "https://static.regiowyniki.pl/flags/793.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/c/2520f1ea1db8adca3d7b5fc07fd55473b88e62.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://chojniakwieniawaa.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Chojniak Wieniawa”",
+  "podobienstwo": 0.958,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/793.jpg",
   "kolory": [
    "#f0d010",
    "#101010"
@@ -3038,7 +3256,12 @@
  "9835": {
   "status": "nowy",
   "klucz": "9835",
-  "zrodlo": "https://static.regiowyniki.pl/flags/9835.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/7/f1b6405eef1d0b6c88a78ec37dd44d6650fb2f.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://jastrzabzeliszevv.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Jastrząb Żeliszew”",
+  "podobienstwo": 0.98,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/9835.jpg",
   "kolory": [
    "#501010",
    "#505050"
@@ -3074,10 +3297,15 @@
  "690": {
   "status": "nowy",
   "klucz": "690",
-  "zrodlo": "https://static.regiowyniki.pl/flags/690.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/9/84688bcd1af8c724672d9875e9ace243774a6a.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://wicher20002001.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Wicher Sadowne”",
+  "podobienstwo": 0.645,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/690.jpg",
   "kolory": [
-   "#10b050",
-   "#f0f010"
+   "#f0f010",
+   "#d0f0f0"
   ]
  },
  "8631": {
@@ -3137,7 +3365,12 @@
  "674": {
   "status": "nowy",
   "klucz": "674",
-  "zrodlo": "https://static.regiowyniki.pl/flags/674.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/0/f7998fe86a24d6a1f63ed3d16b1ea4b4f989c3.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://mewa-krubin98.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „AKS Mewa Krubin”",
+  "podobienstwo": 0.992,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/674.jpg",
   "kolory": [
    "#1090d0",
    "#f0f0f0"
@@ -3155,7 +3388,12 @@
  "8015": {
   "status": "nowy",
   "klucz": "8015",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8015.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/d/1254b398e93c37d8a0aabe9f851f7e7b6be5a9.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://aksimpet.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „AKS Impet Łajski”",
+  "podobienstwo": 0.988,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8015.jpg",
   "kolory": [
    "#f0f010",
    "#f0f0f0"
@@ -3182,7 +3420,12 @@
  "680": {
   "status": "nowy",
   "klucz": "680",
-  "zrodlo": "https://static.regiowyniki.pl/flags/680.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/b/92c9877dfabd25afe62947892c97034ceb053d.gif",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://wislajablonna99.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Wisła Jabłonna”",
+  "podobienstwo": 0.979,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/680.jpg",
   "kolory": [
    "#f0f0f0",
    "#101010"
@@ -3290,7 +3533,12 @@
  "9325": {
   "status": "nowy",
   "klucz": "9325",
-  "zrodlo": "https://static.regiowyniki.pl/flags/9325.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/5/c4a9990815a6c67f77810f60056d24ea91943c.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://mazur2007.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Mazur Radzymin”",
+  "podobienstwo": 0.981,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/9325.jpg",
   "kolory": [
    "#101010",
    "#f0f0f0"
@@ -3380,10 +3628,15 @@
  "648": {
   "status": "nowy",
   "klucz": "648",
-  "zrodlo": "https://static.regiowyniki.pl/flags/648.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/1/9/7bddae9ce11231bd0c6f2aab6436eb932172ca.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://ssamigos.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Amigos Warszawa”",
+  "podobienstwo": 0.918,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/648.jpg",
   "kolory": [
    "#101010",
-   "#909090"
+   "#f0f0f0"
   ]
  },
  "6868": {
@@ -3416,7 +3669,12 @@
  "8647": {
   "status": "nowy",
   "klucz": "8647",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8647.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/6/5/f943a80d7f6120672c4514d8137e16238acec3.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://uniawarszawa2007.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Unia Warszawa”",
+  "podobienstwo": 0.982,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8647.jpg",
   "kolory": [
    "#101010",
    "#d01010"
@@ -3452,7 +3710,12 @@
  "7778": {
   "status": "nowy",
   "klucz": "7778",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7778.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/7/11aa6ff4d1cc4489774a388550b46f15a10078.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://spartamarki.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Sparta Marki”",
+  "podobienstwo": 0.987,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/7778.jpg",
   "kolory": [
    "#f0f0f0",
    "#101010"
@@ -3461,7 +3724,12 @@
  "9860": {
   "status": "nowy",
   "klucz": "9860",
-  "zrodlo": "https://static.regiowyniki.pl/flags/9860.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/0/f7998fe86a24d6a1f63ed3d16b1ea4b4f989c3.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://mewa-krubin98.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „AKS Mewa Krubin”",
+  "podobienstwo": 0.992,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/9860.jpg",
   "kolory": [
    "#1090d0",
    "#f0f0f0"
@@ -3668,10 +3936,15 @@
  "9844": {
   "status": "nowy",
   "klucz": "9844",
-  "zrodlo": "https://static.regiowyniki.pl/flags/9844.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/6/bc32810e790a20505d480973e5f4e670d1d6f5.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://orzelunin.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Orzeł Unin”",
+  "podobienstwo": 0.763,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/9844.jpg",
   "kolory": [
-   "#50b050",
-   "#101010"
+   "#10f070",
+   "#f0f0f0"
   ]
  },
  "851": {
@@ -3740,10 +4013,14 @@
  "8750": {
   "status": "nowy",
   "klucz": "8750",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8750.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/c/c690ef2750a568d8dda487b45b0fea668c1a61.png",
+  "zrodloTyp": "futbolowo",
+  "strona": "https://piaseczno.futbolowo.pl/club/871",
+  "podobienstwo": 0.97,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8750.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#101010"
   ]
  },
  "8020": {
@@ -3911,10 +4188,15 @@
  "8348": {
   "status": "nowy",
   "klucz": "8348",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8348.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/a/36a21098b7341842a3211d199b7d9aaf6b8fc4.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://skra1921warszawa.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Skra 1921 Warszawa”",
+  "podobienstwo": 0.965,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8348.jpg",
   "kolory": [
-   "#f0d030",
-   "#303030"
+   "#f03030",
+   "#f0d030"
   ]
  },
  "505": {

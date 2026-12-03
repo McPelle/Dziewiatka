@@ -1,0 +1,208 @@
+{
+ "woj": "łódzkie",
+ "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
+ "herby": [],
+ "nazwy": [],
+ "ligi": [
+  {
+   "woj": "łódzkie",
+   "poziom": 5,
+   "nazwa": "IV liga łódzka",
+   "oficjalna": "IV Liga (ŁZPN)",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — łódzka (Łódź)",
+   "oficjalna": "Klasa Okręgowa grupa {nr} (Łódź)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — łódzka (Piotrków Trybunalski)",
+   "oficjalna": "Klasa Okręgowa grupa {nr} (Piotrków Trybunalski)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — łódzka (Sieradz)",
+   "oficjalna": "Klasa Okręgowa grupa {nr} (Sieradz)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — łódzka (Skierniewice)",
+   "oficjalna": "Klasa Okręgowa grupa {nr} (Skierniewice)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa A — łódzka (gr. I)",
+   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa A — łódzka (gr. II)",
+   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa A — łódzka (gr. III)",
+   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa A — łódzka (gr. IV)",
+   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa A — łódzka (gr. V)",
+   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa A — łódzka (gr. VI)",
+   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa A — łódzka (gr. VII)",
+   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 8,
+   "nazwa": "Klasa A — łódzka (gr. VIII)",
+   "oficjalna": "Klasa A grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. I)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. II)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. III)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. IV)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. V)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. VI)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. VII)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. VIII)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. IX)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. X)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. XI)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "łódzkie",
+   "poziom": 9,
+   "nazwa": "Klasa B — łódzka (gr. XII)",
+   "oficjalna": "Klasa B grupa {nr} (ŁZPN)",
+   "sponsor": "nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  }
+ ]
+}

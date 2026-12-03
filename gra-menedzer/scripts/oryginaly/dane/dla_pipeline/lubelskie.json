@@ -1,0 +1,168 @@
+{
+ "woj": "lubelskie",
+ "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
+ "herby": [],
+ "nazwy": [],
+ "ligi": [
+  {
+   "woj": "lubelskie",
+   "poziom": 5,
+   "nazwa": "IV liga lubelska",
+   "oficjalna": "Macron 4. Liga",
+   "sponsor": "Macron",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — lubelska (Biała Podlaska)",
+   "oficjalna": "Klasa okręgowa Biała Podlaska",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — lubelska (Chełm)",
+   "oficjalna": "Klasa okręgowa Chełm",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — lubelska (Lublin)",
+   "oficjalna": "Klasa okręgowa Lublin",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — lubelska (Zamość)",
+   "oficjalna": "Klasa okręgowa Zamość",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — lubelska (Biała Podlaska)",
+   "oficjalna": "Klasa A Biała Podlaska",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — lubelska (Chełm)",
+   "oficjalna": "Klasa A Chełm",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — lubelska (Lublin I)",
+   "oficjalna": "Klasa A Lublin, grupa 1",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — lubelska (Lublin II)",
+   "oficjalna": "Klasa A Lublin, grupa 2",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — lubelska (Lublin III)",
+   "oficjalna": "Klasa A Lublin, grupa 3",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — lubelska (Zamość)",
+   "oficjalna": "Klasa A Zamość",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — lubelska (Biała Podlaska I)",
+   "oficjalna": "Klasa B Biała Podlaska, grupa 1",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — lubelska (Biała Podlaska II)",
+   "oficjalna": "Klasa B Biała Podlaska, grupa 2",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — lubelska (Chełm)",
+   "oficjalna": "Klasa B Chełm",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — lubelska (Lublin I)",
+   "oficjalna": "Klasa B Lublin, grupa 1",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — lubelska (Lublin II)",
+   "oficjalna": "Klasa B Lublin, grupa 2",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — lubelska (Lublin III)",
+   "oficjalna": "Klasa B Lublin, grupa 3",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — lubelska (Lublin IV)",
+   "oficjalna": "Klasa B Lublin, grupa 4",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — lubelska (Zamość I)",
+   "oficjalna": "Klasa B Zamość, grupa 1",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — lubelska (Zamość II)",
+   "oficjalna": "Klasa B Zamość, grupa 2",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  }
+ ]
+}

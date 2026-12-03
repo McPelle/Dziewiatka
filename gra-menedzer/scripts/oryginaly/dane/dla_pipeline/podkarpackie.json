@@ -1,0 +1,360 @@
+{
+ "woj": "podkarpackie",
+ "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
+ "herby": [],
+ "nazwy": [
+  {
+   "nazwa": "Sokół Krzywa (Podkarpackie)",
+   "woj": "podkarpackie",
+   "liga": "Klasa B — podkarpacka (Dębica I)",
+   "krotka": "Sokół Krzywa (Podkarpackie)",
+   "skrot": "SK",
+   "status": "wariant",
+   "wariant": "Sokół Krzywa",
+   "zrodlo": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Debica_I/",
+   "przydomek": null
+  },
+  {
+   "nazwa": "Łazowianka Łazy (Podkarpackie)",
+   "woj": "podkarpackie",
+   "liga": "Klasa B — podkarpacka (Jarosław I)",
+   "krotka": "Łazowianka Łazy (Podkarpackie)",
+   "skrot": "ŁŁ",
+   "status": "wariant",
+   "wariant": "Łazowianka Łazy",
+   "zrodlo": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Jaroslaw/",
+   "przydomek": null
+  },
+  {
+   "nazwa": "OKS Mokrzyszów",
+   "woj": "podkarpackie",
+   "liga": "Klasa B — podkarpacka (Stalowa Wola I)",
+   "krotka": "Mokrzyszów",
+   "skrot": "OM",
+   "status": "brak w źródle",
+   "przydomek": null
+  }
+ ],
+ "ligi": [
+  {
+   "woj": "podkarpackie",
+   "poziom": 5,
+   "nazwa": "IV liga podkarpacka",
+   "oficjalna": "IV liga podkarpacka",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — podkarpacka (Dębica)",
+   "oficjalna": "Klasa Okręgowa — Podokręg Dębica",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Dębica)",
+   "oficjalna": "Klasa A — Podokręg Dębica",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Dębica I)",
+   "oficjalna": "Klasa B Grupa 1 — Podokręg Dębica",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Dębica II)",
+   "oficjalna": "Klasa B Grupa 2 — Podokręg Dębica",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — podkarpacka (Jarosław)",
+   "oficjalna": "Klasa Okręgowa — Podokręg Jarosław",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Jarosław I)",
+   "oficjalna": "Klasa A Grupa 1 — Podokręg Jarosław",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Jarosław I)",
+   "oficjalna": "Klasa B Grupa 1 — Podokręg Jarosław",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Jarosław II (Przemyśl))",
+   "oficjalna": "Klasa A Grupa 2 — Podokręg Jarosław",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Jarosław II (Przemyśl))",
+   "oficjalna": "Klasa B Grupa 2 — Podokręg Jarosław",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Jarosław III (Przeworsk))",
+   "oficjalna": "Klasa A Grupa 3 — Podokręg Jarosław",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Jarosław III (Przeworsk))",
+   "oficjalna": "Klasa B Grupa 3 — Podokręg Jarosław",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Jarosław IV (Lubaczów))",
+   "oficjalna": "Klasa A Grupa 4 — Podokręg Jarosław",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Jarosław IV (Lubaczów))",
+   "oficjalna": "Klasa B Grupa 4 — Podokręg Jarosław",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — podkarpacka (Krosno)",
+   "oficjalna": "Klasa Okręgowa — Podokręg Krosno",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Krosno I)",
+   "oficjalna": "Klasa A Grupa 1 — Podokręg Krosno",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Krosno I)",
+   "oficjalna": "Klasa B Grupa 1 — Podokręg Krosno",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Krosno II)",
+   "oficjalna": "Klasa A Grupa 2 — Podokręg Krosno",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Krosno II)",
+   "oficjalna": "Klasa B Grupa 2 — Podokręg Krosno",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Krosno III)",
+   "oficjalna": "Klasa A Grupa 3 — Podokręg Krosno",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Krosno III)",
+   "oficjalna": "Klasa B Grupa 3 — Podokręg Krosno",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Krosno IV)",
+   "oficjalna": "Klasa B Grupa 4 — Podokręg Krosno",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Krosno V)",
+   "oficjalna": "Klasa B Grupa 5 — Podokręg Krosno",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — podkarpacka (Rzeszów)",
+   "oficjalna": "Klasa Okręgowa — Podokręg Rzeszów",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Rzeszów I)",
+   "oficjalna": "Klasa A Grupa 1 — Podokręg Rzeszów",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Rzeszów I)",
+   "oficjalna": "Klasa B Grupa 1 — Podokręg Rzeszów",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Rzeszów II (Strzyżów))",
+   "oficjalna": "Klasa B Grupa 2 — Podokręg Rzeszów",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Rzeszów II (Łańcut))",
+   "oficjalna": "Klasa A Grupa 2 — Podokręg Rzeszów",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Rzeszów III (Łańcut))",
+   "oficjalna": "Klasa B Grupa 3 — Podokręg Rzeszów",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Rzeszów IV (Łańcut))",
+   "oficjalna": "Klasa B Grupa 4 — Podokręg Rzeszów",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — podkarpacka (Stalowa Wola)",
+   "oficjalna": "Klasa Okręgowa — Podokręg Stalowa Wola",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Rzeszów III (Mielec))",
+   "oficjalna": "Klasa A Grupa 3 — Podokręg Rzeszów",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Rzeszów V (Mielec))",
+   "oficjalna": "Klasa B Grupa 5 — Podokręg Rzeszów",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Rzeszów VI (Mielec))",
+   "oficjalna": "Klasa B Grupa 6 — Podokręg Rzeszów",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))",
+   "oficjalna": "Klasa B Grupa 7 — Podokręg Rzeszów",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Stalowa Wola I)",
+   "oficjalna": "Klasa A Grupa 1 — Podokręg Stalowa Wola",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Stalowa Wola I)",
+   "oficjalna": "Klasa B Grupa 1 — Podokręg Stalowa Wola",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 7,
+   "nazwa": "Klasa A — podkarpacka (Stalowa Wola II)",
+   "oficjalna": "Klasa A Grupa 2 — Podokręg Stalowa Wola",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Stalowa Wola II)",
+   "oficjalna": "Klasa B Grupa 2 — Podokręg Stalowa Wola",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "podkarpackie",
+   "poziom": 8,
+   "nazwa": "Klasa B — podkarpacka (Stalowa Wola III)",
+   "oficjalna": "Klasa B Grupa 3 — Podokręg Stalowa Wola",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  }
+ ]
+}

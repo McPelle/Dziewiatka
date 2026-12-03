@@ -419,7 +419,26 @@
   "artykul": "Wisła Puławy (piłka nożna)"
  },
  "124": {},
- "8367": {},
+ "8367": {
+  "rokZalozenia": 1947,
+  "barwy": "niebiesko-czerwone",
+  "przydomek": "Kolejarze",
+  "stadion": "Czarnych w Dęblinie",
+  "stadionArtykul": "Stadion Czarnych Dęblin",
+  "stroje": [
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   }
+  ],
+  "pojemnosc": 150,
+  "pojemnoscZ": "Czarni Dęblin (sekcja o stadionie)",
+  "artykul": "Czarni Dęblin",
+  "dopasowanie": "wiki+"
+ },
  "129": {},
  "227": {},
  "148": {},

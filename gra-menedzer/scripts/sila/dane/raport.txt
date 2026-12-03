@@ -1,0 +1,103 @@
+KALIBRATOR SIŁY KLUBÓW — 2026-12-03, ziarno 2026
+Dane: 1519 tabel (2021/2022, 2022/2023, 2023/2024, 2024/2025, 2025/2026, 2026/2027; bieżący 2026/2027 — tabela w trakcie sezonu), 20273 obserwacji drużyna×sezon, 6323 drużyn. Źródło: regiowyniki.pl.
+
+── Szczeble: średni poziom ligi μ (pkt/mecz względem Ekstraklasy; z awansów/spadków) i rozrzut prawdziwej siły τ ──
+szczebel   μ śr.    min    max     τ   ligi (najsłabsza … najmocniejsza)
+E           0.00   0.00   0.00  0.22   PL:E
+1L         -0.60  -0.60  -0.60  0.36   PL:1L
+2L         -1.23  -1.23  -1.23  0.37   PL:2L
+3L         -1.67  -1.73  -1.55  0.41   3L:grupa_III -1.73 … 3L:grupa_II -1.55
+IV         -2.53  -2.82  -2.13  0.55   Swietokrzyskie:IV -2.82 … Mazowieckie:IV -2.13
+V          -2.82  -3.07  -2.70  0.48   Wielkopolskie:V -3.07 … Mazowieckie:V -2.7
+OKR        -3.36  -3.64  -3.15  0.53   Wielkopolskie:OKR -3.64 … Lubelskie:OKR -3.15
+A          -4.08  -4.24  -3.89  0.56   Pomorskie:A -4.24 … Lubelskie:A -3.89
+B          -4.87  -5.10  -4.60  0.64   Pomorskie:B -5.1 … Kujawsko-Pomorskie:B -4.6
+C          -5.47  -5.47  -5.47  0.71   Slaskie:C
+
+── Poziom IV ligi i klasy okręgowej wg województw (μ, pkt/mecz względem Ekstraklasy) ──
+  dolnośląskie         IV -2.53  OKR -3.36  A -4.12  B -4.97
+  kujawsko-pomorskie   IV -2.77  OKR -3.44  A -3.90  B -4.60
+  łódzkie              IV -2.46  OKR -3.39  A -4.14  B -4.85
+  lubelskie            IV -2.45  OKR -3.15  A -3.89  B -4.66
+  lubuskie             IV -2.81  OKR -3.39  A -4.08  B -4.85
+  małopolskie          IV -2.44  V -2.81  OKR -3.39  A -4.22  B -5.02
+  mazowieckie          IV -2.13  V -2.70  OKR -3.51  A -4.21  B -4.94
+  opolskie             IV -2.77  OKR -3.37  A -4.07  B -4.97
+  podkarpackie         IV -2.58  OKR -3.29  A -4.08  B -5.00
+  podlaskie            IV -2.76  OKR -3.45  A -4.01
+  pomorskie            IV -2.33  OKR -3.34  A -4.24  B -5.10
+  śląskie              IV -2.31  V -2.71  OKR -3.38  A -4.04  B -4.81  C -5.47
+  świętokrzyskie       IV -2.82  OKR -3.27  A -3.99  B -4.69
+  warmińsko-mazurskie  OKR -3.21  A -4.07  B -5.05
+  wielkopolskie        IV -2.36  V -3.07  OKR -3.64  A -4.15  B -4.81
+  zachodniopomorskie   IV -2.40  OKR -3.21  A -3.99  B -4.80
+
+── Dopasowanie: 3732/3754 klubów gry ma prawdziwe wyniki; lig gry: 278, bez odpowiednika w tabelach: 1 ──
+  brak tabeli: IV liga warmińsko-mazurska (Warmińsko-Mazurskie — Ełk / Mrągowo)
+
+── Krzywa silnika meczu (symulacja, szeroki rozrzut kadr) ──
+  szczebel 1: ppm = 1.75·tanh(0.0400·ΔOVR)   (punktów 144; nachylenie przy 0: 0.070 pkt/mecz na 1 OVR)
+  szczebel 2: ppm = 1.6·tanh(0.0550·ΔOVR)   (punktów 144; nachylenie przy 0: 0.088 pkt/mecz na 1 OVR)
+  szczebel 3: ppm = 1.75·tanh(0.0750·ΔOVR)   (punktów 144; nachylenie przy 0: 0.131 pkt/mecz na 1 OVR)
+  szczebel 4: ppm = 1.35·tanh(0.1100·ΔOVR)   (punktów 144; nachylenie przy 0: 0.149 pkt/mecz na 1 OVR)
+  szczebel 5: ppm = 1.75·tanh(0.0800·ΔOVR)   (punktów 139; nachylenie przy 0: 0.140 pkt/mecz na 1 OVR)
+  szczebel 6: ppm = 1.5·tanh(0.0975·ΔOVR)   (punktów 127; nachylenie przy 0: 0.146 pkt/mecz na 1 OVR)
+  szczebel 7: ppm = 1.65·tanh(0.0900·ΔOVR)   (punktów 118; nachylenie przy 0: 0.149 pkt/mecz na 1 OVR)
+  szczebel 8: ppm = 1.75·tanh(0.0875·ΔOVR)   (punktów 104; nachylenie przy 0: 0.153 pkt/mecz na 1 OVR)
+
+Zapisano 3732 klubów → src/data/silaKlubow.ts
+
+── OCENA: końcowe tabele symulacji (silnik gry, 2× sezon na ligę) vs prawdziwe tabele 2026/2027 ──
+ρ = korelacja Spearmana miejsc (symulacja vs tabela prawdziwa); „ρ siła” = sama siła z modelu vs tabela (pułap; dane bieżącego sezonu są w modelu).
+pkt/mecz: mistrz / ostatni / odchylenie std. w tabeli — prawdziwe z pełnego sezonu 2025/2026.
+
+szczebel   lig  ρ przed   ρ po  ρ siła   mistrz real/przed/po  ostatni real/przed/po  odch. real/przed/po
+E            1     0.12   0.47    0.84   1.76/2.06/1.80        1.00/0.72/0.82         0.21/0.34/0.26
+1L           1     0.47   0.41    0.69   2.09/2.19/2.10        0.68/0.55/0.73         0.36/0.43/0.36
+2L           1     0.19   0.67    0.92   2.00/2.07/1.94        0.18/0.63/0.80         0.44/0.40/0.32
+3L           4    -0.02   0.48    0.87   2.31/2.10/2.16        0.37/0.66/0.68         0.47/0.39/0.39
+IV          11    -0.00   0.66    0.86   2.50/2.18/2.29        0.34/0.68/0.51         0.57/0.42/0.47
+V            4    -0.01   0.68    0.86   2.27/2.32/2.26        0.53/0.63/0.55         0.48/0.47/0.48
+OKR         21     0.04   0.71    0.85   2.45/2.22/2.40        0.42/0.62/0.53         0.56/0.44/0.51
+A           23     0.02   0.68    0.82   2.51/2.27/2.37        0.43/0.56/0.48         0.60/0.49/0.54
+B           22    -0.00   0.77    0.86   2.56/2.25/2.46        0.32/0.54/0.34         0.69/0.51/0.65
+RAZEM       88     0.02   0.65    0.85     — /2.20/2.30          — /0.62/0.53           — /0.44/0.50
+
+── wg województw (ligi regionalne: IV liga i niżej; III liga — grupa makroregionu) ──
+województwo             lig  ρ przed   ρ po  ρ siła
+dolnośląskie              7    -0.01   0.62    0.83
+kujawsko-pomorskie        7    -0.04   0.69    0.83
+lubuskie                  7    -0.11   0.70    0.84
+małopolskie               9     0.06   0.76    0.89
+opolskie                  5    -0.02   0.77    0.90
+podkarpackie              7     0.07   0.65    0.83
+podlaskie                 4    -0.09   0.77    0.89
+pomorskie                 7     0.01   0.67    0.83
+śląskie                   9     0.09   0.64    0.77
+świętokrzyskie            6     0.06   0.74    0.92
+warmińsko-mazurskie       6     0.05   0.77    0.87
+zachodniopomorskie        7     0.03   0.69    0.86
+centralne                 7     0.06   0.49    0.85
+  (bez ścieżek w grze — siła policzona i zapisana, ocena po wpięciu województwa: łódzkie, lubelskie, mazowieckie, wielkopolskie)
+
+── Ekstraklasa: siła z modelu vs miejsce w prawdziwej tabeli ──
+  Lech Poznań                  θ   0.33   miejsce  1  (35 pkt w 15 m.)
+  Górnik Zabrze                θ   0.17   miejsce  2  (34 pkt w 16 m.)
+  Legia Warszawa               θ   0.14   miejsce  3  (30 pkt w 16 m.)
+  Jagiellonia Białystok        θ   0.13   miejsce  8  (24 pkt w 15 m.)
+  Pogoń Szczecin               θ   0.10   miejsce  5  (27 pkt w 15 m.)
+  GKS Katowice                 θ   0.07   miejsce  9  (24 pkt w 16 m.)
+  Raków Częstochowa            θ   0.07   miejsce 16  (15 pkt w 16 m.)
+  Piast Gliwice                θ   0.03   miejsce  4  (28 pkt w 16 m.)
+  Zagłębie Lubin               θ   0.00   miejsce  7  (26 pkt w 16 m.)
+  Wisła Kraków                 θ   0.00   miejsce  6  (26 pkt w 16 m.)
+  Cracovia                     θ  -0.05   miejsce 11  (18 pkt w 16 m.)
+  Motor Lublin                 θ  -0.06   miejsce 10  (20 pkt w 16 m.)
+  Widzew Łódź                  θ  -0.07   miejsce 13  (17 pkt w 16 m.)
+  Korona Kielce                θ  -0.09   miejsce 12  (18 pkt w 16 m.)
+  Radomiak Radom               θ  -0.11   miejsce 15  (15 pkt w 16 m.)
+  Wisła Płock                  θ  -0.12   miejsce 14  (15 pkt w 15 m.)
+  Śląsk Wrocław                θ  -0.24   miejsce 17  (13 pkt w 16 m.)
+  Wieczysta Kraków             θ  -0.37   miejsce 18  (11 pkt w 16 m.)
+
+Ogółem: ρ przed 0.02 → po 0.65. Czas 391 s.

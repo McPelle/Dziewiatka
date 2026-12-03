@@ -1,0 +1,272 @@
+{
+ "woj": "wielkopolskie",
+ "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
+ "herby": [],
+ "nazwy": [],
+ "ligi": [
+  {
+   "woj": "wielkopolskie",
+   "poziom": 5,
+   "nazwa": "4_Liga/wielkopolska",
+   "oficjalna": "MetaLaser IV Liga",
+   "sponsor": "MetaLaser",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 6,
+   "nazwa": "5_Liga/wielkopolska_I",
+   "oficjalna": "REDBOX V Liga, grupa {nr}",
+   "sponsor": "REDBOX nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 6,
+   "nazwa": "5_Liga/wielkopolska_II",
+   "oficjalna": "REDBOX V Liga, grupa {nr}",
+   "sponsor": "REDBOX nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 6,
+   "nazwa": "5_Liga/wielkopolska_III",
+   "oficjalna": "REDBOX V Liga, grupa {nr}",
+   "sponsor": "REDBOX nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 7,
+   "nazwa": "Klasa_okregowa/wielkopolska_I",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
+   "sponsor": "REDBOX nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 7,
+   "nazwa": "Klasa_okregowa/wielkopolska_II",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
+   "sponsor": "REDBOX nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 7,
+   "nazwa": "Klasa_okregowa/wielkopolska_III",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
+   "sponsor": "REDBOX nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 7,
+   "nazwa": "Klasa_okregowa/wielkopolska_IV",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
+   "sponsor": "REDBOX nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 7,
+   "nazwa": "Klasa_okregowa/wielkopolska_V",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
+   "sponsor": "REDBOX nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 7,
+   "nazwa": "Klasa_okregowa/wielkopolska_VI",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
+   "sponsor": "REDBOX nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa_A/wielkopolska_I",
+   "oficjalna": "PROTON A Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa_A/wielkopolska_II",
+   "oficjalna": "PROTON A Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa_A/wielkopolska_III",
+   "oficjalna": "PROTON A Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa_A/wielkopolska_IV",
+   "oficjalna": "PROTON A Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa_A/wielkopolska_V",
+   "oficjalna": "PROTON A Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa_A/wielkopolska_VI",
+   "oficjalna": "PROTON A Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa_A/wielkopolska_VII",
+   "oficjalna": "PROTON A Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa_A/wielkopolska_VIII",
+   "oficjalna": "PROTON A Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa_A/wielkopolska_IX",
+   "oficjalna": "PROTON A Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_I",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_II",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_III",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_IV",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_V",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_VI",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_VII",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_VIII",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_IX",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_X",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_XI",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_XII",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_XIII",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa_B/wielkopolska_XIV",
+   "oficjalna": "PROTON B Klasa, grupa {nr}",
+   "sponsor": "PROTON nr",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  }
+ ]
+}

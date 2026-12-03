@@ -87,7 +87,7 @@ if (SEKCJE.includes("mecze")) {
       if (!wm.decyzja.odbywa) {
         przelSz[poz]++; przelMies[mi]++; przelWoj[w] = (przelWoj[w] ?? 0) + 1; powody[wm.decyzja.powod ?? "?"] = (powody[wm.decyzja.powod ?? "?"] ?? 0) + 1;
         if (wm.decyzja.naWiosne) wiosna++;
-        if (probki.length < 14 && (sez + poz + k) % 5 === 0) probki.push(`  [${fmtNr(nr)} ${sez}, ${m}, poziom ${poz}] ${wm.opis}\n      → ${wm.decyzja.tekst}`);
+        if (probki.length < 14 && (sez + poz + k) % 5 === 0) probki.push(`  [${fmtNr(nr)} ${d.getFullYear()}, ${m}, poziom ${poz}] ${wm.opis}\n      → ${wm.decyzja.tekst}`);
       }
       sumG += wm.gole; sumGS += st.gole; n++;
     }

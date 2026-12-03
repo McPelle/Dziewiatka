@@ -1,11 +1,155 @@
-ARCHIWUM SEZONÓW — raport pokrycia (źródło: 90minut.pl; sezony 2022/23–2025/26)
+ARCHIWUM SEZONÓW — raport pokrycia (źródło: 90minut.pl; sezony 2021/22–2025/26)
 
-== dolnośląskie: 78.8 kB; kluby gry dopasowane 557/604
+== centralne: 21.7 kB
+   2021/22:  127 drużyn — Ekstraklasa ×1, I liga ×1, II liga ×1, III liga ×4
+   2022/23:  126 drużyn — Ekstraklasa ×1, I liga ×1, II liga ×1, III liga ×4
+   2023/24:  126 drużyn — Ekstraklasa ×1, I liga ×1, II liga ×1, III liga ×4
+   2024/25:  126 drużyn — Ekstraklasa ×1, I liga ×1, II liga ×1, III liga ×4
+   2025/26:  126 drużyn — Ekstraklasa ×1, I liga ×1, II liga ×1, III liga ×4
+== dolnośląskie: 91.5 kB; kluby gry dopasowane 567/604
+   2021/22:  574 drużyn — IV liga ×2, Klasa okręgowa ×4, Klasa A ×13, Klasa B ×22 | PP ZPN: Lechia Dzierżoniów
    2022/23:  567 drużyn — IV liga ×2, Klasa okręgowa ×4, Klasa A ×13, Klasa B ×22 | PP ZPN: Miedź II Legnica
    2023/24:  568 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×13, Klasa B ×23 | PP ZPN: Barycz Sułów
    2024/25:  583 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×13, Klasa B ×23 | PP ZPN: Miedź II Legnica
    2025/26:  590 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×13, Klasa B ×24 | PP ZPN: Górnik Polkowice
-   niedopasowane kluby gry (47): Athletic Wrocław, BKS Bolesławiec, Barycz III Sułów, Chrobry Głogów, Czarni II Lwówek Śląski, Feniks Krośnice, GAP Ślęza Borów, Gmina II Miękinia, Granit Rogoźnica, Górnik Polkowice, KS II Maciejowa, KS Kurów, KS Świerzna, Konfeks II Legnica, Kwarc Pisarzowice, LZS Break Farm Roztocznik, LZS Budziszów Wielki, Legsad Kościelec, Miedź III Legnica, Miedź Legnica, Nysa II Kłodzko, Orzeł Goczałków, Orzeł II Prusice, Orzeł Szlichtyngowa, PFA Wrocław, Parasol II Wrocław, Piast II Nowa Ruda, Piast II Rzeczyca, Piławianka II Piława Górna, Podgrodzie Raciborowice, Polonia-Stal II Świdnica, Rataj II Paszowice, Rycerz II Legnickie Pole, Sparta II Stary Waliszów, Start Bychowo, Start Młyńsko, Tartak Wrocław, UKS Gminy Miękinia, Vamos II Wrocław, WKS II Wierzbice, Wilk Długołęka, Włókniarz II Mirsk, Zagłębie II Lubin, Zagłębie Lubin, Śląsk II Wrocław, Śląsk Wrocław, Ślęza Wrocław
+   niedopasowane kluby gry (37): Athletic Wrocław, BKS Bolesławiec, Barycz III Sułów, Czarni II Lwówek Śląski, Feniks Krośnice, GAP Ślęza Borów, Gmina II Miękinia, Granit Rogoźnica, KS II Maciejowa, KS Kurów, KS Świerzna, Konfeks II Legnica, Kwarc Pisarzowice, LZS Break Farm Roztocznik, LZS Budziszów Wielki, Legsad Kościelec, Miedź III Legnica, Nysa II Kłodzko, Orzeł Goczałków, Orzeł Szlichtyngowa, PFA Wrocław, Parasol II Wrocław, Piast II Nowa Ruda, Piast II Rzeczyca, Piławianka II Piława Górna, Podgrodzie Raciborowice, Polonia-Stal II Świdnica, Rataj II Paszowice, Rycerz II Legnickie Pole, Sparta II Stary Waliszów, Start Bychowo, Start Młyńsko, Tartak Wrocław, UKS Gminy Miękinia, Vamos II Wrocław, Wilk Długołęka, Włókniarz II Mirsk
+== kujawsko-pomorskie: 30.7 kB; kluby gry dopasowane 196/204
+   2021/22:  186 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×4, Klasa B ×7 | PP ZPN: Zawisza Bydgoszcz
+   2022/23:  189 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×4, Klasa B ×8 | PP ZPN: Zawisza Bydgoszcz
+   2023/24:  193 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×4, Klasa B ×8 | PP ZPN: Elana Toruń
+   2024/25:  195 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×4, Klasa B ×8 | PP ZPN: Zawisza Bydgoszcz
+   2025/26:  200 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×4, Klasa B ×8 | PP ZPN: Chemik Bydgoszcz
+   niedopasowane kluby gry (8): FA Mezar Nakło n/ Notecią, GKS Waganiec, Mień II Lipno, Mustang II Ostaszewo, Orzeł II Kcynia, Power Chodecz, Virtus Witosław, Włókniarz Toruń
+== lubelskie: 33.0 kB; kluby gry dopasowane 6/6
+   2021/22:  264 drużyn — IV liga ×4, Klasa okręgowa ×4, Klasa A ×7, Klasa B ×6 | PP ZPN: Chełmianka Chełm
+   2022/23:  261 drużyn — IV liga ×4, Klasa okręgowa ×4, Klasa A ×8, Klasa B ×7 | PP ZPN: Start Krasnystaw
+   2023/24:  244 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×7, Klasa B ×7 | PP ZPN: Avia Świdnik
+   2024/25:  243 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×7, Klasa B ×7 | PP ZPN: Avia Świdnik
+   2025/26:  252 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×7, Klasa B ×9 | PP ZPN: Avia Świdnik
+== lubuskie: 35.6 kB; kluby gry dopasowane 221/231
+   2021/22:  226 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×7, Klasa B ×8 | PP ZPN: Lechia Zielona Góra
+   2022/23:  221 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×7, Klasa B ×8 | PP ZPN: Carina Gubin
+   2023/24:  224 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×5, Klasa B ×9 | PP ZPN: Lechia Zielona Góra
+   2024/25:  226 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×5, Klasa B ×9 | PP ZPN: Odra Bytom Odrzański
+   2025/26:  232 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×5, Klasa B ×9 | PP ZPN: Lechia Zielona Góra
+   niedopasowane kluby gry (10): GKP II Bogdaniec, GKP II Pszczew, Kania Cup Baczyna, Kormoran Sława, Korona Wschowa, Orzeł Otyń, Perła Cybinka, Relax Grabice, SKP II Słubice, Łucznik II Strzelce Krajeńskie
+== mazowieckie: 54.3 kB; kluby gry dopasowane 15/15
+   2021/22:  381 drużyn — IV liga ×2, Klasa okręgowa ×6, Klasa A ×9, Klasa B ×12 | PP ZPN: Legia II Warszawa
+   2022/23:  398 drużyn — IV liga ×1, V liga ×2, Liga okręgowa ×6, Klasa A ×9, Klasa B ×12 | PP ZPN: Legia II Warszawa
+   2023/24:  405 drużyn — IV liga ×1, V liga ×2, Liga okręgowa ×6, Klasa A ×9, Klasa B ×12 | PP ZPN: Pogoń Grodzisk Mazowiecki
+   2024/25:  420 drużyn — IV liga ×1, V liga ×2, Liga okręgowa ×6, Klasa A ×9, Klasa B ×13 | PP ZPN: Legia II Warszawa
+   2025/26:  430 drużyn — IV liga ×1, V liga ×2, Liga okręgowa ×6, Klasa A ×9, Klasa B ×14 | PP ZPN: Wisła II Płock
+== małopolskie: 92.7 kB; kluby gry dopasowane 378/398
+   2021/22:  632 drużyn — IV liga ×2, Klasa okręgowa ×8, Klasa A ×18, Klasa B ×19, Klasa C ×1 | PP ZPN: Wieczysta Kraków
+   2022/23:  614 drużyn — Klasa C ×1, IV liga ×1, V liga ×2, Klasa okręgowa ×8, Klasa A ×18, Klasa B ×19 | PP ZPN: Wieczysta Kraków
+   2023/24:  609 drużyn — IV liga ×1, V liga ×2, Klasa okręgowa ×8, Klasa A ×18, Klasa B ×19 | PP ZPN: Podhale Nowy Targ
+   2024/25:  626 drużyn — IV liga ×1, V liga ×2, Klasa okręgowa ×8, Klasa A ×18, Klasa B ×18 | PP ZPN: Beskid Andrychów
+   2025/26:  637 drużyn — IV liga ×1, V liga ×2, Klasa okręgowa ×8, Klasa A ×18, Klasa B ×18 | PP ZPN: Beskid Andrychów
+   niedopasowane kluby gry (20): BKS Bochnia, Borkowianka Borek, Ikar II Odporyszów, KS Bratucice, Korona Brzeźnica, MZKS II Alwernia, Nadwiślanka II Okleśna, Piast II Wołowice, Pogoń Kraków, Płomień Cholerzyn, Płomień II Limanowa, SPRiN Regulice, Sanka Łąkta Górna / Ceramika II Muchówka, Strażak-Pajda II Rączna, Tonianka Tonie (Kraków), Trzciana 2000 II, Wanda Kraków, Witów Mszana Górna, Wróblowianka Kraków, Zawada II Nowy Sącz
+== opolskie: 41.5 kB; kluby gry dopasowane 259/269
+   2021/22:  280 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×6, Klasa B ×12 | PP ZPN: Start Jełowa
+   2022/23:  272 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×6, Klasa B ×12 | PP ZPN: Stal Brzeg
+   2023/24:  263 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×6, Klasa B ×12 | PP ZPN: MKS Kluczbork
+   2024/25:  268 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×6, Klasa B ×12 | PP ZPN: Małapanew Ozimek
+   2025/26:  271 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×6, Klasa B ×13 | PP ZPN: MKS Kluczbork
+   niedopasowane kluby gry (10): Fiorentina Nakło, Grom Zawiść, LZS II Stary Ujazd, LZS Karłowice Wielkie, Metalowiec II Łambinowice, Ogrodnik II Chróścina Nyska/Czarnolas, Piast Namysłów, Piomar II Tarnów-Przywory, Samba Squad Otmice, Start II Dobrodzień
+== podkarpackie: 83.2 kB; kluby gry dopasowane 527/544
+   2021/22:  540 drużyn — IV liga ×1, Klasa okręgowa ×5, Klasa A ×13, Klasa B ×21 | PP ZPN: Stal Stalowa Wola
+   2022/23:  536 drużyn — IV liga ×1, Klasa okręgowa ×5, Klasa A ×13, Klasa B ×21 | PP ZPN: Stal Stalowa Wola
+   2023/24:  531 drużyn — IV liga ×1, Klasa okręgowa ×5, Klasa A ×13, Klasa B ×21 | PP ZPN: Siarka Tarnobrzeg
+   2024/25:  530 drużyn — IV liga ×1, Klasa okręgowa ×5, Klasa A ×13, Klasa B ×21 | PP ZPN: Siarka Tarnobrzeg
+   2025/26:  536 drużyn — IV liga ×1, Klasa okręgowa ×5, Klasa A ×13, Klasa B ×21 | PP ZPN: Siarka Tarnobrzeg
+   niedopasowane kluby gry (17): AP Wisłok Strzyżów, Błażowianka II Błażowa, Chemik Pustków-Osiedle, Czuwaj II Przemyśl, GAS Baranów Sandomierski, GKS Trzebownisko/KS Stobierna II, Iwonka II Iwonicz, KS II Arłamów, Olimpia Boratyn, Olimpia II Pysznica, Pogórze Husów, Progres Kawęczyn, San Stalowa Wola, Stal II Łańcut, Syrenka Roźwienica, Słowianin II Grębów, Zgoda II Zarszyn
+== podlaskie: 11.0 kB; kluby gry dopasowane 71/76
+   2021/22:   66 drużyn — IV liga ×1, Klasa okręgowa ×1, Klasa A ×3 | PP ZPN: Ruch Wysokie Mazowieckie
+   2022/23:   67 drużyn — IV liga ×1, Klasa okręgowa ×1, Klasa A ×3 | PP ZPN: Jagiellonia II Białystok
+   2023/24:   66 drużyn — IV liga ×1, Klasa okręgowa ×1, Klasa A ×3 | PP ZPN: Wigry Suwałki
+   2024/25:   72 drużyn — IV liga ×1, Klasa okręgowa ×1, Klasa A ×3 | PP ZPN: ŁKS Łomża
+   2025/26:   71 drużyn — IV liga ×1, Klasa okręgowa ×1, Klasa A ×3 | PP ZPN: Wigry Suwałki
+   niedopasowane kluby gry (5): CSP Unia 1976 Ciechanowiec, Klonowa Suwałki, Leśna Białystok, Lider Łomża, Wataha Kolno
+== pomorskie: 39.5 kB; kluby gry dopasowane 258/278
+   2021/22:  245 drużyn — IV liga ×1, Klasa okręgowa ×3, Klasa A ×6, Klasa B ×7 | PP ZPN: Bałtyk Gdynia
+   2022/23:  242 drużyn — IV liga ×1, Klasa okręgowa ×3, Klasa A ×6, Klasa B ×8 | PP ZPN: Gryf Wejherowo
+   2023/24:  240 drużyn — IV liga ×1, Klasa okręgowa ×3, Klasa A ×6, Klasa B ×8 | PP ZPN: Grom Nowy Staw
+   2024/25:  252 drużyn — IV liga ×1, Klasa okręgowa ×3, Klasa A ×6, Klasa B ×10 | PP ZPN: Gryf Słupsk
+   2025/26:  269 drużyn — IV liga ×1, Klasa okręgowa ×3, Klasa A ×6, Klasa B ×10 | PP ZPN: Wikęd Luzino
+   niedopasowane kluby gry (20): AP Koleczkowo, AP Merchel Kolbudy, Dragon II Bojano, Dynastia Gniew, FPT Banino, Gryf Słupsk KS, Jaguar IV Gdańsk, KS Kamienica Królewska, LZS Więckowy, Mady Ostaszewo, Orły Osowa, Pogoń II Prabuty, Skotawia II Dębnica Kaszubska, Sopocka Akademia Piłkarska, Sparta II Sycewice, Słupia II Kobylnica, Słupia II Sulęczyno, TLG Gdańsk, TLG II Gdańsk, Wieniec Gowino
+== warmińsko-mazurskie: 22.4 kB; kluby gry dopasowane 144/161
+   2021/22:  137 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×4, Klasa B ×4 | PP ZPN: GKS Wikielec
+   2022/23:  135 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×4, Klasa B ×3 | PP ZPN: Concordia Elbląg
+   2023/24:  138 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×4, Klasa B ×3 | PP ZPN: Concordia Elbląg
+   2024/25:  142 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×4, Klasa B ×4 | PP ZPN: GKS Wikielec
+   2025/26:  149 drużyn — IV liga ×1, Klasa okręgowa ×2, Klasa A ×4, Klasa B ×4 | PP ZPN: Sokół Ostróda
+   niedopasowane kluby gry (17): GKS II Kozłowo, Granica II Kętrzyn, Kormoranek Bynowo, Kowalak Kowale Oleckie, LKS II Różnowo, MKS Mazur II Ełk, Mrągowia II Mrągowo, Młode Lwy Mszanowo, Olimpia Gmina Miłki, Olimpia II Olsztynek, Pogoń II Ryn, Polonia II Lidzbark Warmiński, Polonia II Markusy, Szerszeń Parleza Wielka, Tęcza II Biskupiec, Victoria II Bartoszyce, Łyna II Sępopol
+== wielkopolskie: 57.4 kB; kluby gry dopasowane 11/11
+   2021/22:  417 drużyn — IV liga ×1, V liga ×3, Klasa okręgowa ×6, Klasa A ×9, Klasa B ×11 | PP ZPN: Polonia Środa Wielkopolska
+   2022/23:  411 drużyn — IV liga ×1, V liga ×3, Klasa okręgowa ×6, Klasa A ×9, Klasa B ×11 | PP ZPN: Sokół Kleczew
+   2023/24:  417 drużyn — IV liga ×1, V liga ×3, Klasa okręgowa ×6, Klasa A ×9, Klasa B ×11 | PP ZPN: Unia Swarzędz
+   2024/25:  435 drużyn — IV liga ×1, V liga ×3, Klasa okręgowa ×6, Klasa A ×9, Klasa B ×12 | PP ZPN: Polonia Środa Wielkopolska
+   2025/26:  454 drużyn — IV liga ×1, V liga ×3, Klasa okręgowa ×6, Klasa A ×9, Klasa B ×13 | PP ZPN: Polonia Środa Wielkopolska
+== zachodniopomorskie: 40.4 kB; kluby gry dopasowane 254/277
+   2021/22:  254 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×10, Klasa B ×5 | PP ZPN: Pogoń II Szczecin
+   2022/23:  243 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×8, Klasa B ×6 | PP ZPN: Pogoń II Szczecin
+   2023/24:  243 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×8, Klasa B ×6 | PP ZPN: Świt Skolwin (Szczecin)
+   2024/25:  252 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×8, Klasa B ×7 | PP ZPN: Flota Świnoujście
+   2025/26:  261 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×8, Klasa B ×8 | PP ZPN: Kluczevia Stargard
+   niedopasowane kluby gry (23): AP Szczecinek, AP Żaki Szczecin, Bałtyk II Koszalin, Chemik III Police, Chrobry Boleszkowice, Czarni II Lubanowo, Derby Ulikowo, Getbol Podjuchy, Ina Recz, Iskierka II Szczecin, Iskierka Szczecin, Jeziorak II Szczecin, Jeziorak Szczecin, Leśnik II Kliniska Wielkie, Orzeł Dobra, Parsęta Rościęcino, Pogoń Barlinek, Pogoń II Barlinek, Vielgovia Szczecin, Vimobilia Będzino, Wielim Szczecinek, Zorza II Dobrzany, Świt III Szczecin
+== łódzkie: 39.3 kB; kluby gry dopasowane 8/8
+   2021/22:  280 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×9, Klasa B ×8 | PP ZPN: RKS Radomsko
+   2022/23:  285 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×10, Klasa B ×8 | PP ZPN: Unia Skierniewice
+   2023/24:  297 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×9, Klasa B ×9 | PP ZPN: Unia Skierniewice
+   2024/25:  304 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×8, Klasa B ×11 | PP ZPN: Lechia Tomaszów Mazowiecki
+   2025/26:  306 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×8, Klasa B ×10 | PP ZPN: Widzew II Łódź
+== śląskie: 85.9 kB; kluby gry dopasowane 532/558
+   2021/22:  530 drużyn — IV liga ×2, Klasa okręgowa ×6, Klasa A ×13, Klasa B ×13, Klasa C ×4 | PP ZPN: Rekord Bielsko-Biała
+   2022/23:  511 drużyn — IV liga ×2, Klasa okręgowa ×6, Klasa A ×13, Klasa B ×13, Klasa C ×4 | PP ZPN: Polonia Bytom
+   2023/24:  522 drużyn — IV liga ×2, Klasa okręgowa ×6, Klasa A ×13, Klasa B ×13, Klasa C ×4 | PP ZPN: Podbeskidzie II Bielsko-Biała
+   2024/25:  553 drużyn — Klasa C ×8, IV liga ×1, V liga ×2, Klasa okręgowa ×6, Klasa A ×14, Klasa B ×14 | PP ZPN: LKS II Goczałkowice Zdrój
+   2025/26:  564 drużyn — Klasa C ×6, IV liga ×1, V liga ×2, Klasa okręgowa ×6, Klasa A ×14, Klasa B ×14 | PP ZPN: Górnik II Zabrze
+   niedopasowane kluby gry (26): APN Czeladź, APN Knurów, APN Siemianowice Śląskie, Akademia 2012 II Jaworzno, Czarni II Jaworze, Czarni II Kozłowa Góra, GKS 62 Jastrzębie, Harpagan Gliwice, JUWe Tychy-Jaroszowice, LKS Bujaków, LKS II Gamów, LKS Miedźna, Lotnik II Kościelec, Morcinek Kaczyce, Ogrodnik Tychy, Orkan Rzerzęczyce, Orzeł Biały II Piekary Śląskie, Orzeł Biały Piekary Śląskie, Pniówek Pawłowice Śląskie, Płomień Niegowonice, Ruch III Chorzów, Sokół II Zabrzeg, Strażak II Pielgrzymowice, Unia II Strzybnica, ZET II Tychy, Zew Sosnowiec
+== świętokrzyskie: 16.6 kB; kluby gry dopasowane 107/114
+   2021/22:  102 drużyn — IV liga ×1, Klasa okręgowa ×1, Klasa A ×3, Klasa B ×3 | PP ZPN: ŁKS Łagów
+   2022/23:  103 drużyn — IV liga ×1, Klasa okręgowa ×1, Klasa A ×3, Klasa B ×3 | PP ZPN: KSZO 1929 Ostrowiec Świętokrzyski
+   2023/24:  103 drużyn — IV liga ×1, Klasa okręgowa ×1, Klasa A ×3, Klasa B ×3 | PP ZPN: Star Starachowice
+   2024/25:  107 drużyn — IV liga ×1, Klasa okręgowa ×1, Klasa A ×3, Klasa B ×3 | PP ZPN: Korona II Kielce
+   2025/26:  109 drużyn — IV liga ×1, Klasa okręgowa ×1, Klasa A ×3, Klasa B ×3 | PP ZPN: Korona II Kielce
+   niedopasowane kluby gry (7): AZS Politechnika Kielce, Czarni II Połaniec, KSZO III Ostrowiec Świętokrzyski, Korona Kielce, MSS Masłów, Neptun II Końskie, Wierna II Małogoszcz
 
-Razem: 79 kB danych gry. Niejednoznaczne pary pominięte: 1
+Razem: 797 kB danych gry. Niejednoznaczne pary pominięte: 37
   dolnośląskie: BKS Bolesławiec ↔ BKS Bobrzanie Bolesławiec (ocena 0.7, niejednoznaczne — pominięte)
+  kujawsko-pomorskie: Zawisza Bydgoszcz ↔ BKS Bydgoszcz (ocena 0.7, niejednoznaczne — pominięte)
+  mazowieckie: Legia Warszawa ↔ UWKS Legia Warszawa (ocena 0.7, niejednoznaczne — pominięte)
+  mazowieckie: Legia Warszawa ↔ CWKS Legia Warszawa (ocena 0.7, niejednoznaczne — pominięte)
+  małopolskie: Borkowianka Borek ↔ Borkowianka Borek Szlachecki (ocena 0.7, niejednoznaczne — pominięte)
+  małopolskie: Borkowianka Borek ↔ KS Borek (Kraków) (ocena 0.7, niejednoznaczne — pominięte)
+  podkarpackie: Chemik Pustków-Osiedle ↔ Chemik Pustków (ocena 0.7, niejednoznaczne — pominięte)
+  podlaskie: CSP Unia 1976 Ciechanowiec ↔ Unia 1976 Ciechanowiec (ocena 0.7, niejednoznaczne — pominięte)
+  pomorskie: AP Merchel Kolbudy ↔ Merchel Kolbudy (ocena 0.7, niejednoznaczne — pominięte)
+  pomorskie: Arka Gdynia ↔ KP Gdynia (ocena 0.7, niejednoznaczne — pominięte)
+  pomorskie: Gryf Słupsk KS ↔ Gryf/SMS Słupsk (ocena 0.7, niejednoznaczne — pominięte)
+  wielkopolskie: Lech Poznań ↔ Poznań FC (ocena 0.7, niejednoznaczne — pominięte)
+  wielkopolskie: Warta Poznań ↔ Poznań FC (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS II Łódź ↔ Ner Łódzki II Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS II Łódź ↔ Nowosolna II Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS II Łódź ↔ Milan SC II Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS II Łódź ↔ AKS SMS II Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS II Łódź ↔ ŁAF II Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS II Łódź ↔ Kolejarz II Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ Ner Łódzki Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ AKS SMS Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ Milan SC Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ Metalowiec Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ Saints Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ PSV Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ ŁAF Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ Teofilek Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ Start Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ UKS SMS Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ Victoria Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ Nowosolna Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  łódzkie: ŁKS Łódź ↔ Kolejarz Łódź (ocena 0.7, niejednoznaczne — pominięte)
+  śląskie: GKS Katowice ↔ Kolejarz 24 Katowice (ocena 0.7, niejednoznaczne — pominięte)
+  śląskie: Harpagan Gliwice ↔ KP Gliwice (ocena 0.7, niejednoznaczne — pominięte)
+  śląskie: LKS Bujaków ↔ LKS 45 Bujaków (Mikołów) (ocena 0.7, niejednoznaczne — pominięte)
+  śląskie: Piast Gliwice ↔ KP Gliwice (ocena 0.7, niejednoznaczne — pominięte)
+  śląskie: ZET II Tychy ↔ GKS II Tychy (ocena 0.7, niejednoznaczne — pominięte)

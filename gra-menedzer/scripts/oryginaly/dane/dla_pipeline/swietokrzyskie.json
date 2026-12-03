@@ -1,0 +1,72 @@
+{
+ "woj": "świętokrzyskie",
+ "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
+ "herby": [],
+ "nazwy": [],
+ "ligi": [
+  {
+   "woj": "świętokrzyskie",
+   "poziom": 5,
+   "nazwa": "IV liga świętokrzyska",
+   "oficjalna": "KEEZA 4 Liga Świętokrzyska",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "świętokrzyskie",
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — świętokrzyska",
+   "oficjalna": "Świętokrzyska KEEZA Klasa Okręgowa",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "świętokrzyskie",
+   "poziom": 7,
+   "nazwa": "Klasa A — świętokrzyska (Kielce I)",
+   "oficjalna": "Świętokrzyska KEEZA Klasa A, Grupa 1 (Kielce I)",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "świętokrzyskie",
+   "poziom": 8,
+   "nazwa": "Klasa B — świętokrzyska (Kielce I)",
+   "oficjalna": "Świętokrzyska KEEZA Klasa B (Kielce I)",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "świętokrzyskie",
+   "poziom": 7,
+   "nazwa": "Klasa A — świętokrzyska (Kielce II)",
+   "oficjalna": "Świętokrzyska KEEZA Klasa A, Grupa 2 (Kielce II)",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "świętokrzyskie",
+   "poziom": 8,
+   "nazwa": "Klasa B — świętokrzyska (Kielce II)",
+   "oficjalna": "Świętokrzyska KEEZA Klasa B (Kielce II)",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "świętokrzyskie",
+   "poziom": 7,
+   "nazwa": "Klasa A — świętokrzyska (Sandomierz)",
+   "oficjalna": "Świętokrzyska KEEZA Klasa A, Grupa 3 (Sandomierz)",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "świętokrzyskie",
+   "poziom": 8,
+   "nazwa": "Klasa B — świętokrzyska (Sandomierz)",
+   "oficjalna": "Świętokrzyska KEEZA Klasa B (Sandomierz)",
+   "sponsor": "KEEZA",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  }
+ ]
+}

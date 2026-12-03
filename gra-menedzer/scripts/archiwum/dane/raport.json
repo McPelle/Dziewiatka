@@ -1,14 +1,89 @@
 {
  "lata": [
+  2021,
   2022,
   2023,
   2024,
   2025
  ],
  "woj": {
-  "dolnośląskie": {
-   "pliku_kB": 78.8,
+  "centralne": {
+   "pliku_kB": 21.7,
    "sezony": {
+    "2021": {
+     "grupy": {
+      "1:Ekstraklasa": 1,
+      "2:I liga": 1,
+      "3:II liga": 1,
+      "4:III liga": 4
+     },
+     "druzyn": 127,
+     "puchar": null,
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "1:Ekstraklasa": 1,
+      "2:I liga": 1,
+      "3:II liga": 1,
+      "4:III liga": 4
+     },
+     "druzyn": 126,
+     "puchar": null,
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "1:Ekstraklasa": 1,
+      "2:I liga": 1,
+      "3:II liga": 1,
+      "4:III liga": 4
+     },
+     "druzyn": 126,
+     "puchar": null,
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "1:Ekstraklasa": 1,
+      "2:I liga": 1,
+      "3:II liga": 1,
+      "4:III liga": 4
+     },
+     "druzyn": 126,
+     "puchar": null,
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "1:Ekstraklasa": 1,
+      "2:I liga": 1,
+      "3:II liga": 1,
+      "4:III liga": 4
+     },
+     "druzyn": 126,
+     "puchar": null,
+     "braki": []
+    }
+   },
+   "kluby_gry": 0,
+   "dopasowane": 0,
+   "niedopasowane": []
+  },
+  "dolnośląskie": {
+   "pliku_kB": 91.5,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 2,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 13,
+      "8:Klasa B": 22
+     },
+     "druzyn": 574,
+     "puchar": "Lechia Dzierżoniów",
+     "braki": []
+    },
     "2022": {
      "grupy": {
       "5:IV liga": 2,
@@ -55,18 +130,16 @@
     }
    },
    "kluby_gry": 604,
-   "dopasowane": 557,
+   "dopasowane": 567,
    "niedopasowane": [
     "Athletic Wrocław",
     "BKS Bolesławiec",
     "Barycz III Sułów",
-    "Chrobry Głogów",
     "Czarni II Lwówek Śląski",
     "Feniks Krośnice",
     "GAP Ślęza Borów",
     "Gmina II Miękinia",
     "Granit Rogoźnica",
-    "Górnik Polkowice",
     "KS II Maciejowa",
     "KS Kurów",
     "KS Świerzna",
@@ -76,10 +149,8 @@
     "LZS Budziszów Wielki",
     "Legsad Kościelec",
     "Miedź III Legnica",
-    "Miedź Legnica",
     "Nysa II Kłodzko",
     "Orzeł Goczałków",
-    "Orzeł II Prusice",
     "Orzeł Szlichtyngowa",
     "PFA Wrocław",
     "Parasol II Wrocław",
@@ -96,18 +167,1184 @@
     "Tartak Wrocław",
     "UKS Gminy Miękinia",
     "Vamos II Wrocław",
-    "WKS II Wierzbice",
     "Wilk Długołęka",
-    "Włókniarz II Mirsk",
-    "Zagłębie II Lubin",
-    "Zagłębie Lubin",
-    "Śląsk II Wrocław",
-    "Śląsk Wrocław",
-    "Ślęza Wrocław"
+    "Włókniarz II Mirsk"
+   ]
+  },
+  "kujawsko-pomorskie": {
+   "pliku_kB": 30.7,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 4,
+      "8:Klasa B": 7
+     },
+     "druzyn": 186,
+     "puchar": "Zawisza Bydgoszcz",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 4,
+      "8:Klasa B": 8
+     },
+     "druzyn": 189,
+     "puchar": "Zawisza Bydgoszcz",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 4,
+      "8:Klasa B": 8
+     },
+     "druzyn": 193,
+     "puchar": "Elana Toruń",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 4,
+      "8:Klasa B": 8
+     },
+     "druzyn": 195,
+     "puchar": "Zawisza Bydgoszcz",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 4,
+      "8:Klasa B": 8
+     },
+     "druzyn": 200,
+     "puchar": "Chemik Bydgoszcz",
+     "braki": []
+    }
+   },
+   "kluby_gry": 204,
+   "dopasowane": 196,
+   "niedopasowane": [
+    "FA Mezar Nakło n/ Notecią",
+    "GKS Waganiec",
+    "Mień II Lipno",
+    "Mustang II Ostaszewo",
+    "Orzeł II Kcynia",
+    "Power Chodecz",
+    "Virtus Witosław",
+    "Włókniarz Toruń"
+   ]
+  },
+  "lubelskie": {
+   "pliku_kB": 33.0,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 4,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 7,
+      "8:Klasa B": 6
+     },
+     "druzyn": 264,
+     "puchar": "Chełmianka Chełm",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 4,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 8,
+      "8:Klasa B": 7
+     },
+     "druzyn": 261,
+     "puchar": "Start Krasnystaw",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 7,
+      "8:Klasa B": 7
+     },
+     "druzyn": 244,
+     "puchar": "Avia Świdnik",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 7,
+      "8:Klasa B": 7
+     },
+     "druzyn": 243,
+     "puchar": "Avia Świdnik",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 7,
+      "8:Klasa B": 9
+     },
+     "druzyn": 252,
+     "puchar": "Avia Świdnik",
+     "braki": []
+    }
+   },
+   "kluby_gry": 6,
+   "dopasowane": 6,
+   "niedopasowane": []
+  },
+  "lubuskie": {
+   "pliku_kB": 35.6,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 7,
+      "8:Klasa B": 8
+     },
+     "druzyn": 226,
+     "puchar": "Lechia Zielona Góra",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 7,
+      "8:Klasa B": 8
+     },
+     "druzyn": 221,
+     "puchar": "Carina Gubin",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 5,
+      "8:Klasa B": 9
+     },
+     "druzyn": 224,
+     "puchar": "Lechia Zielona Góra",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 5,
+      "8:Klasa B": 9
+     },
+     "druzyn": 226,
+     "puchar": "Odra Bytom Odrzański",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 5,
+      "8:Klasa B": 9
+     },
+     "druzyn": 232,
+     "puchar": "Lechia Zielona Góra",
+     "braki": []
+    }
+   },
+   "kluby_gry": 231,
+   "dopasowane": 221,
+   "niedopasowane": [
+    "GKP II Bogdaniec",
+    "GKP II Pszczew",
+    "Kania Cup Baczyna",
+    "Kormoran Sława",
+    "Korona Wschowa",
+    "Orzeł Otyń",
+    "Perła Cybinka",
+    "Relax Grabice",
+    "SKP II Słubice",
+    "Łucznik II Strzelce Krajeńskie"
+   ]
+  },
+  "mazowieckie": {
+   "pliku_kB": 54.3,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 2,
+      "6:Klasa okręgowa": 6,
+      "7:Klasa A": 9,
+      "8:Klasa B": 12
+     },
+     "druzyn": 381,
+     "puchar": "Legia II Warszawa",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 2,
+      "7:Liga okręgowa": 6,
+      "8:Klasa A": 9,
+      "9:Klasa B": 12
+     },
+     "druzyn": 398,
+     "puchar": "Legia II Warszawa",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 2,
+      "7:Liga okręgowa": 6,
+      "8:Klasa A": 9,
+      "9:Klasa B": 12
+     },
+     "druzyn": 405,
+     "puchar": "Pogoń Grodzisk Mazowiecki",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 2,
+      "7:Liga okręgowa": 6,
+      "8:Klasa A": 9,
+      "9:Klasa B": 13
+     },
+     "druzyn": 420,
+     "puchar": "Legia II Warszawa",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 2,
+      "7:Liga okręgowa": 6,
+      "8:Klasa A": 9,
+      "9:Klasa B": 14
+     },
+     "druzyn": 430,
+     "puchar": "Wisła II Płock",
+     "braki": []
+    }
+   },
+   "kluby_gry": 15,
+   "dopasowane": 15,
+   "niedopasowane": []
+  },
+  "małopolskie": {
+   "pliku_kB": 92.7,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 2,
+      "6:Klasa okręgowa": 8,
+      "7:Klasa A": 18,
+      "8:Klasa B": 19,
+      "9:Klasa C": 1
+     },
+     "druzyn": 632,
+     "puchar": "Wieczysta Kraków",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "10:Klasa C": 1,
+      "5:IV liga": 1,
+      "6:V liga": 2,
+      "7:Klasa okręgowa": 8,
+      "8:Klasa A": 18,
+      "9:Klasa B": 19
+     },
+     "druzyn": 614,
+     "puchar": "Wieczysta Kraków",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 2,
+      "7:Klasa okręgowa": 8,
+      "8:Klasa A": 18,
+      "9:Klasa B": 19
+     },
+     "druzyn": 609,
+     "puchar": "Podhale Nowy Targ",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 2,
+      "7:Klasa okręgowa": 8,
+      "8:Klasa A": 18,
+      "9:Klasa B": 18
+     },
+     "druzyn": 626,
+     "puchar": "Beskid Andrychów",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 2,
+      "7:Klasa okręgowa": 8,
+      "8:Klasa A": 18,
+      "9:Klasa B": 18
+     },
+     "druzyn": 637,
+     "puchar": "Beskid Andrychów",
+     "braki": []
+    }
+   },
+   "kluby_gry": 398,
+   "dopasowane": 378,
+   "niedopasowane": [
+    "BKS Bochnia",
+    "Borkowianka Borek",
+    "Ikar II Odporyszów",
+    "KS Bratucice",
+    "Korona Brzeźnica",
+    "MZKS II Alwernia",
+    "Nadwiślanka II Okleśna",
+    "Piast II Wołowice",
+    "Pogoń Kraków",
+    "Płomień Cholerzyn",
+    "Płomień II Limanowa",
+    "SPRiN Regulice",
+    "Sanka Łąkta Górna / Ceramika II Muchówka",
+    "Strażak-Pajda II Rączna",
+    "Tonianka Tonie (Kraków)",
+    "Trzciana 2000 II",
+    "Wanda Kraków",
+    "Witów Mszana Górna",
+    "Wróblowianka Kraków",
+    "Zawada II Nowy Sącz"
+   ]
+  },
+  "opolskie": {
+   "pliku_kB": 41.5,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 6,
+      "8:Klasa B": 12
+     },
+     "druzyn": 280,
+     "puchar": "Start Jełowa",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 6,
+      "8:Klasa B": 12
+     },
+     "druzyn": 272,
+     "puchar": "Stal Brzeg",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 6,
+      "8:Klasa B": 12
+     },
+     "druzyn": 263,
+     "puchar": "MKS Kluczbork",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 6,
+      "8:Klasa B": 12
+     },
+     "druzyn": 268,
+     "puchar": "Małapanew Ozimek",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 6,
+      "8:Klasa B": 13
+     },
+     "druzyn": 271,
+     "puchar": "MKS Kluczbork",
+     "braki": []
+    }
+   },
+   "kluby_gry": 269,
+   "dopasowane": 259,
+   "niedopasowane": [
+    "Fiorentina Nakło",
+    "Grom Zawiść",
+    "LZS II Stary Ujazd",
+    "LZS Karłowice Wielkie",
+    "Metalowiec II Łambinowice",
+    "Ogrodnik II Chróścina Nyska/Czarnolas",
+    "Piast Namysłów",
+    "Piomar II Tarnów-Przywory",
+    "Samba Squad Otmice",
+    "Start II Dobrodzień"
+   ]
+  },
+  "podkarpackie": {
+   "pliku_kB": 83.2,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 5,
+      "7:Klasa A": 13,
+      "8:Klasa B": 21
+     },
+     "druzyn": 540,
+     "puchar": "Stal Stalowa Wola",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 5,
+      "7:Klasa A": 13,
+      "8:Klasa B": 21
+     },
+     "druzyn": 536,
+     "puchar": "Stal Stalowa Wola",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 5,
+      "7:Klasa A": 13,
+      "8:Klasa B": 21
+     },
+     "druzyn": 531,
+     "puchar": "Siarka Tarnobrzeg",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 5,
+      "7:Klasa A": 13,
+      "8:Klasa B": 21
+     },
+     "druzyn": 530,
+     "puchar": "Siarka Tarnobrzeg",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 5,
+      "7:Klasa A": 13,
+      "8:Klasa B": 21
+     },
+     "druzyn": 536,
+     "puchar": "Siarka Tarnobrzeg",
+     "braki": []
+    }
+   },
+   "kluby_gry": 544,
+   "dopasowane": 527,
+   "niedopasowane": [
+    "AP Wisłok Strzyżów",
+    "Błażowianka II Błażowa",
+    "Chemik Pustków-Osiedle",
+    "Czuwaj II Przemyśl",
+    "GAS Baranów Sandomierski",
+    "GKS Trzebownisko/KS Stobierna II",
+    "Iwonka II Iwonicz",
+    "KS II Arłamów",
+    "Olimpia Boratyn",
+    "Olimpia II Pysznica",
+    "Pogórze Husów",
+    "Progres Kawęczyn",
+    "San Stalowa Wola",
+    "Stal II Łańcut",
+    "Syrenka Roźwienica",
+    "Słowianin II Grębów",
+    "Zgoda II Zarszyn"
+   ]
+  },
+  "podlaskie": {
+   "pliku_kB": 11.0,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 1,
+      "7:Klasa A": 3
+     },
+     "druzyn": 66,
+     "puchar": "Ruch Wysokie Mazowieckie",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 1,
+      "7:Klasa A": 3
+     },
+     "druzyn": 67,
+     "puchar": "Jagiellonia II Białystok",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 1,
+      "7:Klasa A": 3
+     },
+     "druzyn": 66,
+     "puchar": "Wigry Suwałki",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 1,
+      "7:Klasa A": 3
+     },
+     "druzyn": 72,
+     "puchar": "ŁKS Łomża",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 1,
+      "7:Klasa A": 3
+     },
+     "druzyn": 71,
+     "puchar": "Wigry Suwałki",
+     "braki": []
+    }
+   },
+   "kluby_gry": 76,
+   "dopasowane": 71,
+   "niedopasowane": [
+    "CSP Unia 1976 Ciechanowiec",
+    "Klonowa Suwałki",
+    "Leśna Białystok",
+    "Lider Łomża",
+    "Wataha Kolno"
+   ]
+  },
+  "pomorskie": {
+   "pliku_kB": 39.5,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 3,
+      "7:Klasa A": 6,
+      "8:Klasa B": 7
+     },
+     "druzyn": 245,
+     "puchar": "Bałtyk Gdynia",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 3,
+      "7:Klasa A": 6,
+      "8:Klasa B": 8
+     },
+     "druzyn": 242,
+     "puchar": "Gryf Wejherowo",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 3,
+      "7:Klasa A": 6,
+      "8:Klasa B": 8
+     },
+     "druzyn": 240,
+     "puchar": "Grom Nowy Staw",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 3,
+      "7:Klasa A": 6,
+      "8:Klasa B": 10
+     },
+     "druzyn": 252,
+     "puchar": "Gryf Słupsk",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 3,
+      "7:Klasa A": 6,
+      "8:Klasa B": 10
+     },
+     "druzyn": 269,
+     "puchar": "Wikęd Luzino",
+     "braki": []
+    }
+   },
+   "kluby_gry": 278,
+   "dopasowane": 258,
+   "niedopasowane": [
+    "AP Koleczkowo",
+    "AP Merchel Kolbudy",
+    "Dragon II Bojano",
+    "Dynastia Gniew",
+    "FPT Banino",
+    "Gryf Słupsk KS",
+    "Jaguar IV Gdańsk",
+    "KS Kamienica Królewska",
+    "LZS Więckowy",
+    "Mady Ostaszewo",
+    "Orły Osowa",
+    "Pogoń II Prabuty",
+    "Skotawia II Dębnica Kaszubska",
+    "Sopocka Akademia Piłkarska",
+    "Sparta II Sycewice",
+    "Słupia II Kobylnica",
+    "Słupia II Sulęczyno",
+    "TLG Gdańsk",
+    "TLG II Gdańsk",
+    "Wieniec Gowino"
+   ]
+  },
+  "warmińsko-mazurskie": {
+   "pliku_kB": 22.4,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 4,
+      "8:Klasa B": 4
+     },
+     "druzyn": 137,
+     "puchar": "GKS Wikielec",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 4,
+      "8:Klasa B": 3
+     },
+     "druzyn": 135,
+     "puchar": "Concordia Elbląg",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 4,
+      "8:Klasa B": 3
+     },
+     "druzyn": 138,
+     "puchar": "Concordia Elbląg",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 4,
+      "8:Klasa B": 4
+     },
+     "druzyn": 142,
+     "puchar": "GKS Wikielec",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 2,
+      "7:Klasa A": 4,
+      "8:Klasa B": 4
+     },
+     "druzyn": 149,
+     "puchar": "Sokół Ostróda",
+     "braki": []
+    }
+   },
+   "kluby_gry": 161,
+   "dopasowane": 144,
+   "niedopasowane": [
+    "GKS II Kozłowo",
+    "Granica II Kętrzyn",
+    "Kormoranek Bynowo",
+    "Kowalak Kowale Oleckie",
+    "LKS II Różnowo",
+    "MKS Mazur II Ełk",
+    "Mrągowia II Mrągowo",
+    "Młode Lwy Mszanowo",
+    "Olimpia Gmina Miłki",
+    "Olimpia II Olsztynek",
+    "Pogoń II Ryn",
+    "Polonia II Lidzbark Warmiński",
+    "Polonia II Markusy",
+    "Szerszeń Parleza Wielka",
+    "Tęcza II Biskupiec",
+    "Victoria II Bartoszyce",
+    "Łyna II Sępopol"
+   ]
+  },
+  "wielkopolskie": {
+   "pliku_kB": 57.4,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 3,
+      "7:Klasa okręgowa": 6,
+      "8:Klasa A": 9,
+      "9:Klasa B": 11
+     },
+     "druzyn": 417,
+     "puchar": "Polonia Środa Wielkopolska",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 3,
+      "7:Klasa okręgowa": 6,
+      "8:Klasa A": 9,
+      "9:Klasa B": 11
+     },
+     "druzyn": 411,
+     "puchar": "Sokół Kleczew",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 3,
+      "7:Klasa okręgowa": 6,
+      "8:Klasa A": 9,
+      "9:Klasa B": 11
+     },
+     "druzyn": 417,
+     "puchar": "Unia Swarzędz",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 3,
+      "7:Klasa okręgowa": 6,
+      "8:Klasa A": 9,
+      "9:Klasa B": 12
+     },
+     "druzyn": 435,
+     "puchar": "Polonia Środa Wielkopolska",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:V liga": 3,
+      "7:Klasa okręgowa": 6,
+      "8:Klasa A": 9,
+      "9:Klasa B": 13
+     },
+     "druzyn": 454,
+     "puchar": "Polonia Środa Wielkopolska",
+     "braki": []
+    }
+   },
+   "kluby_gry": 11,
+   "dopasowane": 11,
+   "niedopasowane": []
+  },
+  "zachodniopomorskie": {
+   "pliku_kB": 40.4,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 10,
+      "8:Klasa B": 5
+     },
+     "druzyn": 254,
+     "puchar": "Pogoń II Szczecin",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 8,
+      "8:Klasa B": 6
+     },
+     "druzyn": 243,
+     "puchar": "Pogoń II Szczecin",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 8,
+      "8:Klasa B": 6
+     },
+     "druzyn": 243,
+     "puchar": "Świt Skolwin (Szczecin)",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 8,
+      "8:Klasa B": 7
+     },
+     "druzyn": 252,
+     "puchar": "Flota Świnoujście",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 8,
+      "8:Klasa B": 8
+     },
+     "druzyn": 261,
+     "puchar": "Kluczevia Stargard",
+     "braki": []
+    }
+   },
+   "kluby_gry": 277,
+   "dopasowane": 254,
+   "niedopasowane": [
+    "AP Szczecinek",
+    "AP Żaki Szczecin",
+    "Bałtyk II Koszalin",
+    "Chemik III Police",
+    "Chrobry Boleszkowice",
+    "Czarni II Lubanowo",
+    "Derby Ulikowo",
+    "Getbol Podjuchy",
+    "Ina Recz",
+    "Iskierka II Szczecin",
+    "Iskierka Szczecin",
+    "Jeziorak II Szczecin",
+    "Jeziorak Szczecin",
+    "Leśnik II Kliniska Wielkie",
+    "Orzeł Dobra",
+    "Parsęta Rościęcino",
+    "Pogoń Barlinek",
+    "Pogoń II Barlinek",
+    "Vielgovia Szczecin",
+    "Vimobilia Będzino",
+    "Wielim Szczecinek",
+    "Zorza II Dobrzany",
+    "Świt III Szczecin"
+   ]
+  },
+  "łódzkie": {
+   "pliku_kB": 39.3,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 9,
+      "8:Klasa B": 8
+     },
+     "druzyn": 280,
+     "puchar": "RKS Radomsko",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 10,
+      "8:Klasa B": 8
+     },
+     "druzyn": 285,
+     "puchar": "Unia Skierniewice",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 9,
+      "8:Klasa B": 9
+     },
+     "druzyn": 297,
+     "puchar": "Unia Skierniewice",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 8,
+      "8:Klasa B": 11
+     },
+     "druzyn": 304,
+     "puchar": "Lechia Tomaszów Mazowiecki",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 8,
+      "8:Klasa B": 10
+     },
+     "druzyn": 306,
+     "puchar": "Widzew II Łódź",
+     "braki": []
+    }
+   },
+   "kluby_gry": 8,
+   "dopasowane": 8,
+   "niedopasowane": []
+  },
+  "śląskie": {
+   "pliku_kB": 85.9,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 2,
+      "6:Klasa okręgowa": 6,
+      "7:Klasa A": 13,
+      "8:Klasa B": 13,
+      "9:Klasa C": 4
+     },
+     "druzyn": 530,
+     "puchar": "Rekord Bielsko-Biała",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 2,
+      "6:Klasa okręgowa": 6,
+      "7:Klasa A": 13,
+      "8:Klasa B": 13,
+      "9:Klasa C": 4
+     },
+     "druzyn": 511,
+     "puchar": "Polonia Bytom",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 2,
+      "6:Klasa okręgowa": 6,
+      "7:Klasa A": 13,
+      "8:Klasa B": 13,
+      "9:Klasa C": 4
+     },
+     "druzyn": 522,
+     "puchar": "Podbeskidzie II Bielsko-Biała",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "10:Klasa C": 8,
+      "5:IV liga": 1,
+      "6:V liga": 2,
+      "7:Klasa okręgowa": 6,
+      "8:Klasa A": 14,
+      "9:Klasa B": 14
+     },
+     "druzyn": 553,
+     "puchar": "LKS II Goczałkowice Zdrój",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "10:Klasa C": 6,
+      "5:IV liga": 1,
+      "6:V liga": 2,
+      "7:Klasa okręgowa": 6,
+      "8:Klasa A": 14,
+      "9:Klasa B": 14
+     },
+     "druzyn": 564,
+     "puchar": "Górnik II Zabrze",
+     "braki": []
+    }
+   },
+   "kluby_gry": 558,
+   "dopasowane": 532,
+   "niedopasowane": [
+    "APN Czeladź",
+    "APN Knurów",
+    "APN Siemianowice Śląskie",
+    "Akademia 2012 II Jaworzno",
+    "Czarni II Jaworze",
+    "Czarni II Kozłowa Góra",
+    "GKS 62 Jastrzębie",
+    "Harpagan Gliwice",
+    "JUWe Tychy-Jaroszowice",
+    "LKS Bujaków",
+    "LKS II Gamów",
+    "LKS Miedźna",
+    "Lotnik II Kościelec",
+    "Morcinek Kaczyce",
+    "Ogrodnik Tychy",
+    "Orkan Rzerzęczyce",
+    "Orzeł Biały II Piekary Śląskie",
+    "Orzeł Biały Piekary Śląskie",
+    "Pniówek Pawłowice Śląskie",
+    "Płomień Niegowonice",
+    "Ruch III Chorzów",
+    "Sokół II Zabrzeg",
+    "Strażak II Pielgrzymowice",
+    "Unia II Strzybnica",
+    "ZET II Tychy",
+    "Zew Sosnowiec"
+   ]
+  },
+  "świętokrzyskie": {
+   "pliku_kB": 16.6,
+   "sezony": {
+    "2021": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 1,
+      "7:Klasa A": 3,
+      "8:Klasa B": 3
+     },
+     "druzyn": 102,
+     "puchar": "ŁKS Łagów",
+     "braki": []
+    },
+    "2022": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 1,
+      "7:Klasa A": 3,
+      "8:Klasa B": 3
+     },
+     "druzyn": 103,
+     "puchar": "KSZO 1929 Ostrowiec Świętokrzyski",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 1,
+      "7:Klasa A": 3,
+      "8:Klasa B": 3
+     },
+     "druzyn": 103,
+     "puchar": "Star Starachowice",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 1,
+      "7:Klasa A": 3,
+      "8:Klasa B": 3
+     },
+     "druzyn": 107,
+     "puchar": "Korona II Kielce",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 1,
+      "7:Klasa A": 3,
+      "8:Klasa B": 3
+     },
+     "druzyn": 109,
+     "puchar": "Korona II Kielce",
+     "braki": []
+    }
+   },
+   "kluby_gry": 114,
+   "dopasowane": 107,
+   "niedopasowane": [
+    "AZS Politechnika Kielce",
+    "Czarni II Połaniec",
+    "KSZO III Ostrowiec Świętokrzyski",
+    "Korona Kielce",
+    "MSS Masłów",
+    "Neptun II Końskie",
+    "Wierna II Małogoszcz"
    ]
   }
  },
  "niejednoznaczne": [
-  "dolnośląskie: BKS Bolesławiec ↔ BKS Bobrzanie Bolesławiec (ocena 0.7, niejednoznaczne — pominięte)"
+  "dolnośląskie: BKS Bolesławiec ↔ BKS Bobrzanie Bolesławiec (ocena 0.7, niejednoznaczne — pominięte)",
+  "kujawsko-pomorskie: Zawisza Bydgoszcz ↔ BKS Bydgoszcz (ocena 0.7, niejednoznaczne — pominięte)",
+  "mazowieckie: Legia Warszawa ↔ UWKS Legia Warszawa (ocena 0.7, niejednoznaczne — pominięte)",
+  "mazowieckie: Legia Warszawa ↔ CWKS Legia Warszawa (ocena 0.7, niejednoznaczne — pominięte)",
+  "małopolskie: Borkowianka Borek ↔ Borkowianka Borek Szlachecki (ocena 0.7, niejednoznaczne — pominięte)",
+  "małopolskie: Borkowianka Borek ↔ KS Borek (Kraków) (ocena 0.7, niejednoznaczne — pominięte)",
+  "podkarpackie: Chemik Pustków-Osiedle ↔ Chemik Pustków (ocena 0.7, niejednoznaczne — pominięte)",
+  "podlaskie: CSP Unia 1976 Ciechanowiec ↔ Unia 1976 Ciechanowiec (ocena 0.7, niejednoznaczne — pominięte)",
+  "pomorskie: AP Merchel Kolbudy ↔ Merchel Kolbudy (ocena 0.7, niejednoznaczne — pominięte)",
+  "pomorskie: Arka Gdynia ↔ KP Gdynia (ocena 0.7, niejednoznaczne — pominięte)",
+  "pomorskie: Gryf Słupsk KS ↔ Gryf/SMS Słupsk (ocena 0.7, niejednoznaczne — pominięte)",
+  "wielkopolskie: Lech Poznań ↔ Poznań FC (ocena 0.7, niejednoznaczne — pominięte)",
+  "wielkopolskie: Warta Poznań ↔ Poznań FC (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS II Łódź ↔ Ner Łódzki II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS II Łódź ↔ Nowosolna II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS II Łódź ↔ Milan SC II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS II Łódź ↔ AKS SMS II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS II Łódź ↔ ŁAF II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS II Łódź ↔ Kolejarz II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ Ner Łódzki Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ AKS SMS Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ Milan SC Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ Metalowiec Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ Saints Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ PSV Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ ŁAF Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ Teofilek Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ Start Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ UKS SMS Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ Victoria Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ Nowosolna Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: ŁKS Łódź ↔ Kolejarz Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "śląskie: GKS Katowice ↔ Kolejarz 24 Katowice (ocena 0.7, niejednoznaczne — pominięte)",
+  "śląskie: Harpagan Gliwice ↔ KP Gliwice (ocena 0.7, niejednoznaczne — pominięte)",
+  "śląskie: LKS Bujaków ↔ LKS 45 Bujaków (Mikołów) (ocena 0.7, niejednoznaczne — pominięte)",
+  "śląskie: Piast Gliwice ↔ KP Gliwice (ocena 0.7, niejednoznaczne — pominięte)",
+  "śląskie: ZET II Tychy ↔ GKS II Tychy (ocena 0.7, niejednoznaczne — pominięte)"
  ]
 }

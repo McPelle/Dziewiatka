@@ -1,39 +1,79 @@
-// Buduje grę jako FOLDER do publikacji (Netlify) — aplikacja webowa (PWA):
-//  • index.html + app-<hash>.js + assets/ (herby, grafika) — pliki ładowane osobno, gra startuje szybciej,
+// Buduje grę jako FOLDER do publikacji (GitHub Pages / Netlify) — aplikacja webowa (PWA), odchudzona pod szybki start na iPhonie
+// (opis: scripts/paczka/README.md):
+//  • index.html + _expo/static/js/web/*.js — paczka startowa (menu, silnik gry, dane) i części ładowane przy pierwszym użyciu
+//    (mecz 3D, szatnia, rozmowy/konferencje 3D, portrety 3D, trofea…; podział z import() w src/ui/leniwe/),
+//  • assets/ — herby i logotypy lig jako WebP (osobne pliki, ładowane, gdy są na ekranie),
+//    assets/osadzone/ — duże obrazy wyjęte z paczki startowej (pula portretów, logo, relief mapy…) zamiast base64 w JS,
 //  • manifest.webmanifest + ikony — „Dodaj do ekranu początkowego": ikona, pełny ekran bez paska przeglądarki,
-//  • sw.js (service worker) — gra działa bez internetu; z internetem pobiera nową wersję w tle,
-//    a włącza ją przy następnym uruchomieniu (albo po kliknięciu „Uruchom ponownie" w komunikacie),
+//  • sw.js (service worker) — gra działa bez internetu: przy instalacji pobiera rdzeń i wszystkie części JS, herby i portrety
+//    dociąga w tle małymi porcjami; pliki z hashem w nazwie zostają w pamięci między wersjami (aktualizacja pobiera tylko zmiany),
 //  • _headers — Netlify: index.html i sw.js zawsze świeże, reszta cache'owana na długo.
 // Użycie:  npx expo export --platform web && node scripts/build-strona.mjs dist ../strona
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync, rmSync, cpSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 
 const DIST = process.argv[2] || "dist";
 const OUT = process.argv[3] || "../strona";
 const REPO = dirname(dirname(fileURLToPath(import.meta.url)));
 const IKONY = join(REPO, "assets", "ikona");
+const JS_URL = "_expo/static/js/web/";
+const sha = (b, n = 16) => createHash("sha1").update(b).digest("hex").slice(0, n);
 
 rmSync(OUT, { recursive: true, force: true });
-mkdirSync(OUT, { recursive: true });
+mkdirSync(join(OUT, JS_URL), { recursive: true });
 
-// 1) Bundel JS pod nazwą z hashem (przeglądarka nie weźmie starej wersji z pamięci).
-const jsDir = join(DIST, "_expo/static/js/web");
-const jsName = readdirSync(jsDir).find((f) => f.endsWith(".js"));
-const js = Buffer.from(readFileSync(join(jsDir, jsName), "utf8").replace(/"\/assets\//g, "\"./assets/"));
-const hash = createHash("sha1").update(js).digest("hex").slice(0, 10);
-const appJs = `app-${hash}.js`;
-writeFileSync(join(OUT, appJs), js);
+// 1) Skrypty startowe w kolejności z dist/index.html (runtime, wspólne, wejście); pozostałe pliki JS to części leniwe.
+const distHtml = readFileSync(join(DIST, "index.html"), "utf8");
+const startowe = [...distHtml.matchAll(/<script[^>]+src="\/?(_expo\/static\/js\/web\/[^"]+\.js)"/g)].map((m) => m[1].slice(JS_URL.length));
+const wszystkieJs = readdirSync(join(DIST, JS_URL)).filter((f) => f.endsWith(".js"));
+if (!startowe.length) throw new Error("Brak <script> w dist/index.html — inny format eksportu Expo?");
+const leniwe = wszystkieJs.filter((f) => !startowe.includes(f));
 
-// 2) Assety (herby, grafika) — te same ścieżki, co w bundlu (/assets/...).
+// 2) Assety (herby, logotypy) — te same ścieżki co w bundlu (/assets/...), PNG → WebP.
 if (existsSync(join(DIST, "assets"))) cpSync(join(DIST, "assets"), join(OUT, "assets"), { recursive: true });
 if (existsSync(join(REPO, "public3d"))) cpSync(join(REPO, "public3d"), join(OUT, "3d"), { recursive: true }); // modele/tekstury 3D
+let mapaWebp = {};
+if (existsSync(join(OUT, "assets")) && !process.env.BEZ_WEBP) {
+  mapaWebp = JSON.parse(execFileSync("python3", [join(REPO, "scripts/paczka/webp.py"), join(OUT, "assets")], { stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 28 }).toString().trim() || "{}");
+}
+const zmianyAssetow = new Map(Object.entries(mapaWebp).map(([a, b]) => ["/assets/" + a.split("\\").join("/"), "/assets/" + b.split("\\").join("/")]));
 
-// 3) Ikony + manifest.
+// 3) JS: ścieżki części względne (gra działa też w podkatalogu, np. github.io/Dziewiatka/), herby .webp,
+//    a w skryptach startowych duże obrazy data:base64 → osobne pliki assets/osadzone/ (paczka startowa mniejsza o kilka MB).
+mkdirSync(join(OUT, "assets/osadzone"), { recursive: true });
+let osadzone = 0, osadzoneB = 0;
+const nazwy = new Map(); // stara nazwa pliku JS → nowa (hash po zmianach)
+function przerob(f, startowy) {
+  let js = readFileSync(join(DIST, JS_URL, f), "utf8");
+  js = js.replace(/(["'`])\/_expo\/static\/js\/web\//g, `$1${JS_URL}`);
+  js = js.replace(/(["'`])(\/assets\/[^"'`]+?\.png)\1/g, (m, q, p) => (zmianyAssetow.has(p) ? q + "." + zmianyAssetow.get(p) + q : q + "." + p + q));
+  js = js.replace(/(["'`])\/assets\//g, "$1./assets/");
+  if (startowy) js = js.replace(/(["'`])data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]{4096,})\1/g, (m, q, typ, b64) => {
+    const b = Buffer.from(b64, "base64"); const nazwa = `assets/osadzone/${sha(b)}.${typ === "jpeg" ? "jpg" : typ}`;
+    writeFileSync(join(OUT, nazwa), b); osadzone++; osadzoneB += b64.length;
+    return `${q}./${nazwa}${q}`;
+  });
+  return js;
+}
+const tresci = new Map();
+for (const f of wszystkieJs) tresci.set(f, przerob(f, startowe.includes(f)));
+// nazwy części mają hash Expo; po przeróbce liczymy własny (pamięć podręczna nie może pomylić wersji)
+for (const [f, js] of tresci) nazwy.set(f, f.replace(/-[0-9a-f]{16,}\.js$/, "") + "-" + sha(js) + ".js");
+for (let [f, js] of tresci) {
+  for (const [a, b] of nazwy) if (a !== b && js.includes(JS_URL + a)) js = js.split(JS_URL + a).join(JS_URL + b);
+  writeFileSync(join(OUT, JS_URL, nazwy.get(f)), js);
+}
+const startoweN = startowe.map((f) => nazwy.get(f)), leniweN = leniwe.map((f) => nazwy.get(f));
+const hash = sha(startoweN.join("|") + leniweN.join("|"), 10);
+console.error(`JS: startowe ${startoweN.length} (${(startoweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB), części leniwe ${leniweN.length} (${(leniweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB); obrazy wyjęte z JS: ${osadzone} (${(osadzoneB / 1048576).toFixed(1)} MB base64)`);
+
+// 4) Ikony + manifest.
 for (const [z, d] of [["ikona9-180.png", "ikona-180.png"], ["ikona9-512.png", "ikona-512.png"]]) if (existsSync(join(IKONY, z))) cpSync(join(IKONY, z), join(OUT, d));
 // wersja ikon = skrót zawartości — po zmianie logo telefony i przeglądarki pobierają nową ikonę (inne adresy)
-const wIk = existsSync(join(IKONY, "ikona9-512.png")) ? createHash("sha1").update(readFileSync(join(IKONY, "ikona9-512.png"))).digest("hex").slice(0, 8) : "0";
+const wIk = existsSync(join(IKONY, "ikona9-512.png")) ? sha(readFileSync(join(IKONY, "ikona9-512.png")), 8) : "0";
 writeFileSync(join(OUT, "manifest.webmanifest"), JSON.stringify({
   name: "Dziewiątka — Menedżer Piłkarski", short_name: "Dziewiątka", lang: "pl",
   start_url: "./", scope: "./", display: "standalone", orientation: "portrait",
@@ -41,7 +81,7 @@ writeFileSync(join(OUT, "manifest.webmanifest"), JSON.stringify({
   icons: [{ src: `./ikona-180.png?v=${wIk}`, sizes: "180x180", type: "image/png" }, { src: `./ikona-512.png?v=${wIk}`, sizes: "512x512", type: "image/png", purpose: "any maskable" }],
 }, null, 2));
 
-// 4) index.html z rejestracją service workera i komunikatem o nowej wersji.
+// 5) index.html z rejestracją service workera i komunikatem o nowej wersji.
 const html = `<!doctype html>
 <html lang="pl">
 <head>
@@ -56,6 +96,7 @@ const html = `<!doctype html>
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./ikona-180.png?v=${wIk}" />
 <link rel="icon" type="image/png" sizes="512x512" href="./ikona-512.png?v=${wIk}" />
+${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" />`).join("\n")}
 <style id="expo-reset">
   html, body { height: 100%; background: #06130d; }
   body { overflow: hidden; margin: 0; }
@@ -83,7 +124,7 @@ const html = `<!doctype html>
     function pokazNaprawe() { if (!start.isConnected) return; document.getElementById("napraw").style.display = "inline-block"; document.getElementById("naprawOpis").style.display = "block"; }
     window.addEventListener("error", function (e) { pokazBlad((e && (e.message || (e.error && e.error.message))) || "nieznany"); });
     window.addEventListener("unhandledrejection", function (e) { if (!document.getElementById("root").children.length) pokazBlad(String(e && e.reason && (e.reason.message || e.reason))); });
-    setTimeout(pokazNaprawe, 9000);
+    setTimeout(pokazNaprawe, 20000);
     document.getElementById("napraw").onclick = function () {
       var p = [];
       if ("serviceWorker" in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
@@ -93,6 +134,8 @@ const html = `<!doctype html>
     var obs = new MutationObserver(function () { if (document.getElementById("root").children.length) { start.remove(); obs.disconnect(); } });
     obs.observe(document.getElementById("root"), { childList: true });
     if (!("serviceWorker" in navigator)) return;
+    // herby i portrety do pracy bez internetu: service worker dociąga je w tle, gdy gra już działa (i przy każdym powrocie do gry)
+    function dociagnij() { navigator.serviceWorker.ready.then(function (r) { if (r.active && !(navigator.connection && navigator.connection.saveData)) r.active.postMessage("DOCIAGNIJ"); }).catch(function () {}); }
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").then(function (reg) {
         function pokaz(w) {
@@ -105,8 +148,9 @@ const html = `<!doctype html>
           w.addEventListener("statechange", function () { if (w.state === "installed" && navigator.serviceWorker.controller) pokaz(w); });
         });
         // sprawdzaj aktualizacje przy powrocie do gry (np. po włączeniu internetu)
-        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") reg.update().catch(function () {}); });
-        window.addEventListener("online", function () { reg.update().catch(function () {}); });
+        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { reg.update().catch(function () {}); dociagnij(); } });
+        window.addEventListener("online", function () { reg.update().catch(function () {}); dociagnij(); });
+        setTimeout(dociagnij, 15000);
       }).catch(function () {});
       var przeladowano = false;
       navigator.serviceWorker.addEventListener("controllerchange", function () { if (przeladowano) return; przeladowano = true; location.reload(); });
@@ -114,38 +158,73 @@ const html = `<!doctype html>
   })();
 </script>
 <script>window.__WERSJA = "${hash.slice(0, 6)}";</script>
-<script src="./${appJs}" defer></script>
+${startoweN.map((f) => `<script src="./${JS_URL}${f}" defer></script>`).join("\n")}
 </body>
 </html>`;
 writeFileSync(join(OUT, "index.html"), html);
 
-// 5) Lista plików do zapamiętania offline + service worker.
+// 6) Service worker: rdzeń (wersjonowany) + pliki z hashem w nazwie (wspólna pamięć, przeżywa aktualizacje).
 const pliki = [];
-(function chodz(d) { for (const e of readdirSync(d)) { const p = join(d, e); if (statSync(p).isDirectory()) chodz(p); else pliki.push("/" + relative(OUT, p).split("\\").join("/")); } })(OUT);
-const wersja = createHash("sha1").update(pliki.join("|") + hash).digest("hex").slice(0, 12);
-const sw = `// Service worker gry „Dziewiątka" — wersja ${wersja}
-const WERSJA = "dziewiatka-${wersja}";
-const PLIKI = ${JSON.stringify(["./", ...pliki.filter((p) => p !== "/sw.js" && p !== "/_headers" && p !== "/.nojekyll").map((p) => "." + p)])};
+(function chodz(d) { for (const e of readdirSync(d)) { const p = join(d, e); if (statSync(p).isDirectory()) chodz(p); else pliki.push("./" + relative(OUT, p).split("\\").join("/")); } })(OUT);
+const zHashem = (p) => p.startsWith("./" + JS_URL) || p.startsWith("./assets/");
+const RDZEN = ["./", ...pliki.filter((p) => !zHashem(p))];                                   // index.html, manifest, ikony
+const CZESCI = [...startoweN, ...leniweN].map((f) => "./" + JS_URL + f);                      // cały kod gry (także 3D) — offline od razu
+const ZASOBY = pliki.filter((p) => p.startsWith("./assets/"));                               // herby, logotypy, obrazy wyjęte z JS — w tle
+const wersja = sha(pliki.join("|") + hash, 12);
+const sw = `// Service worker gry „Dziewiątka" — wersja ${wersja} (scripts/build-strona.mjs, opis: scripts/paczka/README.md)
+const WERSJA = "dz-rdzen-${wersja}", TRWALE = "dz-pliki"; // TRWALE: pliki z hashem w nazwie — niezmienne, zostają między wersjami
+const RDZEN = ${JSON.stringify(RDZEN.filter((p) => !/\/(sw\.js|_headers|\.nojekyll)$/.test(p)))};
+const CZESCI = ${JSON.stringify(CZESCI)};
+const ZASOBY = ${JSON.stringify(ZASOBY)};
+const bezw = (p) => new URL(p, self.registration.scope).href;
+async function zapewnij(c, lista, rownolegle, stop) {
+  const brak = []; for (const p of lista) if (!(await c.match(bezw(p)))) brak.push(p);
+  let i = 0, bledy = 0;
+  let wstrzymaj = false; // GitHub Pages ogranicza liczbę zapytań — przy 429 przerywamy dociąganie (dokończy się przy kolejnym starcie)
+  async function watek() { while (i < brak.length && !wstrzymaj && !(stop && stop())) { const p = brak[i++]; try { const r = await fetch(bezw(p)); if (r.ok) await c.put(bezw(p), r); else { bledy++; if (r.status === 429) { wstrzymaj = true; break; } } } catch (e) { bledy++; if (stop) return; throw e; } if (stop) await new Promise((ok) => setTimeout(ok, 250)); } }
+  await Promise.all(Array.from({ length: rownolegle }, watek));
+  return bledy;
+}
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(WERSJA).then((c) => c.addAll(PLIKI)));
+  e.waitUntil((async () => {
+    await (await caches.open(WERSJA)).addAll(RDZEN);
+    if (await zapewnij(await caches.open(TRWALE), CZESCI, 4)) throw new Error("nie pobrano wszystkich części gry");
+  })());
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== WERSJA).map((x) => caches.delete(x)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k !== WERSJA && k !== TRWALE) await caches.delete(k); // stare wersje (także dawne „dziewiatka-*”)
+    const znane = new Set([...CZESCI, ...ZASOBY].map(bezw)); const c = await caches.open(TRWALE);
+    for (const r of await c.keys()) if (!znane.has(r.url)) await c.delete(r); // pliki nieużywane przez tę wersję
+    await self.clients.claim();
+  })());
 });
-self.addEventListener("message", (e) => { if (e.data === "AKTUALIZUJ") self.skipWaiting(); });
+let dociaganie = null;
+self.addEventListener("message", (e) => {
+  if (e.data === "AKTUALIZUJ") self.skipWaiting();
+  if (e.data === "DOCIAGNIJ" && !dociaganie) { // herby i obrazy na tryb offline — po 3 naraz, w tle; przerwane dokończy się przy następnym starcie
+    dociaganie = caches.open(TRWALE).then((c) => zapewnij(c, ZASOBY, 1, () => false)).catch(() => {}).then(() => { dociaganie = null; });
+    e.waitUntil(dociaganie);
+  }
+});
 self.addEventListener("fetch", (e) => {
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
   if (r.mode === "navigate") {
     const zSieci = new Promise((ok, nie) => { const t = setTimeout(nie, 3500); fetch(r).then((res) => { clearTimeout(t); res.ok ? ok(res) : nie(); }, nie); });
-    e.respondWith(zSieci.catch(() => caches.match("./index.html")).then((x) => x || caches.match("./")));
+    e.respondWith(zSieci.catch(() => caches.match(bezw("./index.html"), { ignoreSearch: true })).then((x) => x || caches.match(bezw("./"))));
     return;
   }
-  e.respondWith(caches.match(r).then((c) => c || fetch(r).then((res) => { const kopia = res.clone(); caches.open(WERSJA).then((ca) => ca.put(r, kopia)); return res; })));
+  e.respondWith(caches.match(r, { ignoreSearch: true }).then((c) => c || fetch(r).then((res) => {
+    const p = new URL(r.url).pathname, s = new URL(self.registration.scope).pathname;
+    if (res.ok && p.startsWith(s) && /^(_expo|assets)\\//.test(p.slice(s.length))) { const kopia = res.clone(); caches.open(TRWALE).then((ca) => ca.put(r.url, kopia)); }
+    return res;
+  })));
 });
 `;
 writeFileSync(join(OUT, "sw.js"), sw);
 writeFileSync(join(OUT, ".nojekyll"), "");
-writeFileSync(join(OUT, "_headers"), `/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/manifest.webmanifest\n  Cache-Control: no-cache\n/app-*\n  Cache-Control: public, max-age=31536000, immutable\n`);
+writeFileSync(join(OUT, "_headers"), `/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/manifest.webmanifest\n  Cache-Control: no-cache\n/_expo/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
 let rozm = 0; for (const p of pliki) rozm += statSync(join(OUT, p)).size;
-console.error(`Zapisano folder ${OUT}: ${pliki.length} plików, ${(rozm / 1048576).toFixed(1)} MB, wersja ${wersja}`);
+const rStart = startoweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) + Buffer.byteLength(html);
+console.error(`Zapisano folder ${OUT}: ${pliki.length} plików, ${(rozm / 1048576).toFixed(1)} MB (start: ${(rStart / 1048576).toFixed(1)} MB), wersja ${wersja}`);

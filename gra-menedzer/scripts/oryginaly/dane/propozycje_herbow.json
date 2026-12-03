@@ -12,7 +12,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-legsad-koscielec.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/blekitni-koscielec.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/blekitni-koscielec (herb https://futbolowe.abceo.pl/images/kluby/blekitni-koscielec.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/blekitni-koscielec.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 192,
+   "odleglosc": 125,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
  },
  "blekitni koskowice": {
   "nazwa": "Błękitni Koskowice",
@@ -27,7 +39,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-blekitni-koskowice.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/blekitni-koskowice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/blekitni-koskowice (herb https://futbolowe.abceo.pl/images/kluby/blekitni-koskowice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/blekitni-koskowice.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 45,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
  },
  "czernica jezow sudecki": {
   "nazwa": "GLKS Jeżów Sudecki-Czernica",
@@ -42,6 +66,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/aw-2641.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "dab dobroszyce": {
@@ -57,7 +82,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/aw-2971.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/dab-dobroszyce.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/dab-dobroszyce (herb https://futbolowe.abceo.pl/images/kluby/dab-dobroszyce.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/dab-dobroszyce.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 112,
+   "odleglosc": 128,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
  },
  "dolna iskra jaszkowa": {
   "nazwa": "Iskra Jaszkowa Dolna",
@@ -72,7 +109,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-iskra-jaszkowa-dolna.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/iskra-jaszkowa-dolna.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-jaszkowa-dolna (herb https://futbolowe.abceo.pl/images/kluby/iskra-jaszkowa-dolna.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/iskra-jaszkowa-dolna.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 53,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
  },
  "feniks plawna": {
   "nazwa": "Feniks Pławna",
@@ -87,6 +136,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-feniks-plawna.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "gmina miekinia": {
@@ -102,6 +152,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-uks-gminy-miekinia.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "gminy miekinia": {
@@ -117,6 +168,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-uks-gminy-miekinia.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "gornik lubin": {
@@ -132,7 +184,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/aw-3095.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gornik-lubin.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gornik-lubin (herb https://futbolowe.abceo.pl/images/kluby/gornik-lubin.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gornik-lubin.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 112,
+   "odleglosc": 99,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
  },
  "gornik miasto nowe walbrzych": {
   "nazwa": "Górnik Nowe Miasto Wałbrzych",
@@ -147,7 +211,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-gornik-nowe-miasto-walbrzych.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gornik-nowe-miasto-walbrzych.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gornik-nowe-miasto-walbrzych (herb https://futbolowe.abceo.pl/images/kluby/gornik-nowe-miasto-walbrzych.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gornik-nowe-miasto-walbrzych.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 121,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
  },
  "iskra kochlice": {
   "nazwa": "Iskra Kochlice",
@@ -163,7 +239,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-iskra-kochlice.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/iskra-kochlice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-kochlice (herb https://futbolowe.abceo.pl/images/kluby/iskra-kochlice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/iskra-kochlice.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 112,
+   "odleglosc": 105,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
  },
  "jelcz moto olawa": {
   "nazwa": "Moto Jelcz Oława",
@@ -179,7 +267,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-moto-jelcz-olawa.png",
   "artykul": "Moto Jelcz Oława",
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/moto-jelcz-olawa.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/moto-jelcz-olawa (herb https://futbolowe.abceo.pl/images/kluby/moto-jelcz-olawa.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/moto-jelcz-olawa.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 35,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
  },
  "klebanowice zryw": {
   "nazwa": "Zryw Kłębanowice",
@@ -194,6 +294,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-zryw-klebanowice.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "koscielec legsad": {
@@ -209,6 +310,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-legsad-koscielec.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "krosnowice orleta": {
@@ -225,7 +327,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-orleta-krosnowice.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/orleta-krosnowice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/orleta-krosnowice (herb https://futbolowe.abceo.pl/images/kluby/orleta-krosnowice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/orleta-krosnowice.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 192,
+   "odleglosc": 75,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
  },
  "mala plomien wisznia": {
   "nazwa": "Płomień Wisznia Mała",
@@ -240,6 +354,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-plomien-wisznia-mala.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "mietkow": {
@@ -255,6 +370,7 @@
   ],
   "plik": null,
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "perla potoczek": {
@@ -270,6 +386,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-perla-potoczek.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "piast wroclaw zerniki": {
@@ -285,6 +402,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-piast-zerniki-wroclaw.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "piast zerniki": {
@@ -300,6 +418,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-piast-zerniki-wroclaw.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "polanica zdroj": {
@@ -315,7 +434,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-ks-polanica-zdroj.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-polanica-zdroj.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/ks-polanica-zdroj (herb https://futbolowe.abceo.pl/images/kluby/ks-polanica-zdroj.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/ks-polanica-zdroj.png",
+   "efektywna": 224,
+   "obecnaEfektywna": 224,
+   "odleglosc": 109,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
  },
  "polar wroclaw": {
   "nazwa": "ZKS Polar Wrocław",
@@ -330,7 +461,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-zks-polar-wroclaw.png",
   "artykul": "Polar Wrocław",
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/zks-polar-wroclaw.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/zks-polar-wroclaw (herb https://futbolowe.abceo.pl/images/kluby/zks-polar-wroclaw.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/zks-polar-wroclaw.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 138,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
  },
  "swiebodzice victoria": {
   "nazwa": "Victoria Świebodzice",
@@ -345,7 +488,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-victoria-swiebodzice.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/victoria-swiebodzice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/victoria-swiebodzice (herb https://futbolowe.abceo.pl/images/kluby/victoria-swiebodzice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/victoria-swiebodzice.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 98,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
  },
  "walbrzych zaglebie": {
   "nazwa": "Zagłębie Wałbrzych",
@@ -361,7 +516,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-zaglebie-walbrzych.png",
   "artykul": "Zagłębie Wałbrzych (piłka nożna)",
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/zaglebie-walbrzych.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/zaglebie-walbrzych (herb https://futbolowe.abceo.pl/images/kluby/zaglebie-walbrzych.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/zaglebie-walbrzych.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 112,
+   "odleglosc": 9,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
  },
  "aleksandrow kujawski viking": {
   "nazwa": "Viking Aleksandrów Kujawski",
@@ -376,6 +543,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-viking-aleksandrow-kujawski.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "brzesc kujawski lokietek": {
@@ -392,7 +560,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-lokietek-brzesc-kujawski.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lokietek-brzesc-kujawski.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lokietek-brzesc-kujawski (herb https://futbolowe.abceo.pl/images/kluby/lokietek-brzesc-kujawski.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lokietek-brzesc-kujawski.png",
+   "efektywna": 80,
+   "obecnaEfektywna": 128,
+   "odleglosc": 57,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
  },
  "chelminianka chelmno": {
   "nazwa": "Chełminianka Chełmno",
@@ -407,7 +587,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-chelminianka-chelmno.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/chelminianka-chelmno.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/chelminianka-chelmno (herb https://futbolowe.abceo.pl/images/kluby/chelminianka-chelmno.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/chelminianka-chelmno.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 160,
+   "odleglosc": 103,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
  },
  "ciechocin iskra": {
   "nazwa": "Iskra Ciechocin",
@@ -422,6 +614,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-iskra-ciechocin.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "cukrownik tuczno": {
@@ -437,7 +630,19 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-cukrownik-tuczno.png",
   "artykul": null,
-  "kandydat": {}
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/cukrownik-tuczno.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/cukrownik-tuczno (herb https://futbolowe.abceo.pl/images/kluby/cukrownik-tuczno.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/cukrownik-tuczno.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 88,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
  },
  "dabrowa olimpia": {
   "nazwa": "Olimpia Dąbrowa",
@@ -452,6 +657,7 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-olimpia-dabrowa.png",
   "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  },
  "fuks wielowicz": {
@@ -467,6 +673,5786 @@
   ],
   "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-fuks-wielowicz.png",
   "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "grudziadz olimpia": {
+  "nazwa": "AP Olimpia Grudziądz",
+  "miasto": "Grudziądz",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Olimpia II Grudziądz",
+   "AP Olimpia Grudziądz"
+  ],
+  "klucz": "326",
+  "uwagi": [
+   "generowany"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/326.png",
+  "artykul": "Olimpia Grudziądz",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ap-olimpia-grudziadz.png",
+   "zrodlo": "https://static.regiowyniki.pl/flags/423.jpg (tabela https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Kujawsko-Pomorskie/Klasa_okregowa/kujawsko-pomorska_I/)",
+   "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze",
+   "typ": "regiowyniki",
+   "url": "https://static.regiowyniki.pl/flags/423.jpg",
+   "efektywna": 112,
+   "obecnaEfektywna": 192,
+   "odleglosc": 17,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "grudziadz stal": {
+  "nazwa": "Stal Grudziądz",
+  "miasto": "Grudziądz",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Stal Grudziądz"
+  ],
+  "klucz": "kp-stal-grudziadz",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-stal-grudziadz.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/stal-grudziadz.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/stal-grudziadz (herb https://futbolowe.abceo.pl/images/kluby/stal-grudziadz.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/stal-grudziadz.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 160,
+   "odleglosc": 95,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "koscielec": {
+  "nazwa": "LZS Kościelec",
+  "miasto": "Kościelec",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "LZS Kościelec"
+  ],
+  "klucz": "kp-lzs-koscielec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-lzs-koscielec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "lech rypin": {
+  "nazwa": "Lech Rypin",
+  "miasto": "Rypin",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Lech Rypin"
+  ],
+  "klucz": "kp-lech-rypin",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-lech-rypin.png",
+  "artykul": "Lech Rypin",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lech-rypin.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lech-rypin (herb https://futbolowe.abceo.pl/images/kluby/lech-rypin.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lech-rypin.png",
+   "efektywna": 96,
+   "obecnaEfektywna": 128,
+   "odleglosc": 101,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "lider wloclawek": {
+  "nazwa": "Lider Włocławek",
+  "miasto": "Włocławek",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Lider Włocławek"
+  ],
+  "klucz": "kp-lider-wloclawek",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-lider-wloclawek.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lider-wloclawek.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lider-wloclawek (herb https://futbolowe.abceo.pl/images/kluby/lider-wloclawek.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lider-wloclawek.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 104,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "lubianka sparta": {
+  "nazwa": "Sparta Łubianka",
+  "miasto": "Łubianka",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Sparta Łubianka"
+  ],
+  "klucz": "kp-sparta-lubianka",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-sparta-lubianka.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "lubraniec": {
+  "nazwa": "MGKS Lubraniec",
+  "miasto": "Lubraniec",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "MGKS Lubraniec"
+  ],
+  "klucz": "kp-mgks-lubraniec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-mgks-lubraniec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/mgks-lubraniec.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/mgks-lubraniec (herb https://futbolowe.abceo.pl/images/kluby/mgks-lubraniec.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/mgks-lubraniec.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 121,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "raciazek wzgorze": {
+  "nazwa": "Wzgórze Raciążek",
+  "miasto": "Raciążek",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Wzgórze Raciążek"
+  ],
+  "klucz": "zn-wzgorze-raciazek",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/wzgorze-raciazek.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "rogowo snajper": {
+  "nazwa": "Snajper Rogowo",
+  "miasto": "Rogowo",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Snajper Rogowo"
+  ],
+  "klucz": "kp-snajper-rogowo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-snajper-rogowo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "tluchovia tluchowo": {
+  "nazwa": "Tłuchovia Tłuchowo",
+  "miasto": "Tłuchowo",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Tłuchovia Tłuchowo"
+  ],
+  "klucz": "kp-tluchovia-tluchowo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-tluchovia-tluchowo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "waganiec": {
+  "nazwa": "GKS Waganiec",
+  "miasto": "Waganiec",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "GKS Waganiec"
+  ],
+  "klucz": null,
+  "uwagi": [
+   "generowany"
+  ],
+  "plik": null,
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gks-waganiec.png",
+   "zrodlo": "https://static.regiowyniki.pl/flags/9950.jpg (tabela https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Kujawsko-Pomorskie/Klasa_B/Wloclawek/)",
+   "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze",
+   "typ": "regiowyniki",
+   "url": "https://static.regiowyniki.pl/flags/9950.jpg",
+   "efektywna": 128,
+   "obecnaEfektywna": null,
+   "odleglosc": null,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "wicher wielgie": {
+  "nazwa": "Wicher Wielgie",
+  "miasto": "Wielgie",
+  "woj": "kujawsko-pomorskie",
+  "druzyny": [
+   "Wicher Wielgie"
+  ],
+  "klucz": "kp-wicher-wielgie",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/kujawsko-pomorskie/kp-wicher-wielgie.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/wicher-wielgie.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/wicher-wielgie (herb https://futbolowe.abceo.pl/images/kluby/wicher-wielgie.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/wicher-wielgie.png",
+   "efektywna": 96,
+   "obecnaEfektywna": 128,
+   "odleglosc": 78,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "as pieski": {
+  "nazwa": "As Pieski",
+  "miasto": "Pieski",
+  "woj": "lubuskie",
+  "druzyny": [
+   "As Pieski"
+  ],
+  "klucz": "nowy-lub-as-pieski",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-as-pieski.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "baczyna cup kania": {
+  "nazwa": "Kania Cup Baczyna",
+  "miasto": "Baczyna",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Kania Cup Baczyna"
+  ],
+  "klucz": "nowy-lub-kania-cup-baczyna",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-kania-cup-baczyna.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "bialcz": {
+  "nazwa": "KS Białcz",
+  "miasto": "Białcz",
+  "woj": "lubuskie",
+  "druzyny": [
+   "KS Białcz"
+  ],
+  "klucz": "nowy-lub-ks-bialcz",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-ks-bialcz.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "blekitni dobiegniew": {
+  "nazwa": "Błękitni Dobiegniew",
+  "miasto": "Dobiegniew",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Błękitni Dobiegniew"
+  ],
+  "klucz": "nowy-lub-blekitni-dobiegniew",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-blekitni-dobiegniew.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "bobrowko": {
+  "nazwa": "LZS Bobrówko",
+  "miasto": "Bobrówko",
+  "woj": "lubuskie",
+  "druzyny": [
+   "LZS Bobrówko"
+  ],
+  "klucz": "nowy-lub-lzs-bobrowko",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-lzs-bobrowko.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lzs-bobrowko.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lzs-bobrowko (herb https://futbolowe.abceo.pl/images/kluby/lzs-bobrowko.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lzs-bobrowko.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 112,
+   "odleglosc": 36,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "boczow juwenia": {
+  "nazwa": "Juwenia Boczów",
+  "miasto": "Boczów",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Juwenia Boczów"
+  ],
+  "klucz": "nowy-lub-juwenia-boczow",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-juwenia-boczow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/juwenia-boczow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/juwenia-boczow (herb https://futbolowe.abceo.pl/images/kluby/juwenia-boczow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/juwenia-boczow.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 124,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "bogdaniec": {
+  "nazwa": "GKP Bogdaniec",
+  "miasto": "Bogdaniec",
+  "woj": "lubuskie",
+  "druzyny": [
+   "GKP Bogdaniec",
+   "GKP II Bogdaniec"
+  ],
+  "klucz": "nowy-lub-gkp-bogdaniec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-gkp-bogdaniec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gkp-bogdaniec.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gkp-bogdaniec (herb https://futbolowe.abceo.pl/images/kluby/gkp-bogdaniec.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gkp-bogdaniec.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 112,
+   "odleglosc": 45,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "budowlani lubsko": {
+  "nazwa": "Budowlani Lubsko",
+  "miasto": "Lubsko",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Budowlani Lubsko"
+  ],
+  "klucz": "nowy-lub-budowlani-lubsko",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-budowlani-lubsko.png",
+  "artykul": "Budowlani Lubsko",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/budowlani-lubsko.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/budowlani-lubsko (herb https://futbolowe.abceo.pl/images/kluby/budowlani-lubsko.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/budowlani-lubsko.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 112,
+   "odleglosc": 17,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "carina gubin": {
+  "nazwa": "Carina Gubin",
+  "miasto": "Gubin",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Carina II Gubin"
+  ],
+  "klucz": "nowy-lub-carina-gubin",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-carina-gubin.png",
+  "artykul": "Carina Gubin",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/carina-gubin.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/carina-gubin (herb https://futbolowe.abceo.pl/images/kluby/carina-gubin.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/carina-gubin.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 15,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "chrobry drzensko": {
+  "nazwa": "Chrobry Drzeńsko",
+  "miasto": "Drzeńsko",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Chrobry Drzeńsko"
+  ],
+  "klucz": "nowy-lub-chrobry-drzensko",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-chrobry-drzensko.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "dab gorki noteckie": {
+  "nazwa": "Dąb Górki Noteckie",
+  "miasto": "Górki Noteckie",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Dąb Górki Noteckie"
+  ],
+  "klucz": "nowy-lub-dab-gorki-noteckie",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-dab-gorki-noteckie.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "dabroszyn zew": {
+  "nazwa": "Zew Dąbroszyn",
+  "miasto": "Dąbroszyn",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Zew Dąbroszyn"
+  ],
+  "klucz": "nowy-lub-zew-dabroszyn",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-zew-dabroszyn.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "feniks sciechow": {
+  "nazwa": "Feniks Ściechów",
+  "miasto": "Ściechów",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Feniks Ściechów"
+  ],
+  "klucz": "nowy-lub-feniks-sciechow",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-feniks-sciechow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "gorzow iskra wielkopolski": {
+  "nazwa": "Iskra Gorzów Wielkopolski",
+  "miasto": "Gorzów Wielkopolski",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Iskra Gorzów Wielkopolski"
+  ],
+  "klucz": "nowy-lub-iskra-gorzow-wielkopolski",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-iskra-gorzow-wielkopolski.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "iskra janczewo": {
+  "nazwa": "Iskra Janczewo",
+  "miasto": "Janczewo",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Iskra Janczewo"
+  ],
+  "klucz": "nowy-lub-iskra-janczewo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-iskra-janczewo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/iskra-janczewo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-janczewo (herb https://futbolowe.abceo.pl/images/kluby/iskra-janczewo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/iskra-janczewo.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 53,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "jeniniec zjednoczeni": {
+  "nazwa": "Zjednoczeni Jeniniec",
+  "miasto": "Jeniniec",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Zjednoczeni Jeniniec"
+  ],
+  "klucz": "nowy-lub-zjednoczeni-jeniniec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-zjednoczeni-jeniniec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "kasztelania santok": {
+  "nazwa": "Kasztelania Santok",
+  "miasto": "Santok",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Kasztelania Santok"
+  ],
+  "klucz": "nowy-lub-kasztelania-santok",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-kasztelania-santok.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "kolczyn warta": {
+  "nazwa": "Warta Kołczyn",
+  "miasto": "Kołczyn",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Warta Kołczyn"
+  ],
+  "klucz": "nowy-lub-warta-kolczyn",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-warta-kolczyn.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "korona kozuchow": {
+  "nazwa": "Korona Kożuchów",
+  "miasto": "Kożuchów",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Korona Kożuchów",
+   "Korona II Kożuchów"
+  ],
+  "klucz": "nowy-lub-korona-kozuchow",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-korona-kozuchow.png",
+  "artykul": "Korona Kożuchów",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/korona-kozuchow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/korona-kozuchow (herb https://futbolowe.abceo.pl/images/kluby/korona-kozuchow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/korona-kozuchow.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 32,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "kurowo meprozet stare": {
+  "nazwa": "Meprozet Stare Kurowo",
+  "miasto": "Stare Kurowo",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Meprozet Stare Kurowo"
+  ],
+  "klucz": "nowy-lub-meprozet-stare-kurowo",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-meprozet-stare-kurowo.png",
+  "artykul": "Meprozet Stare Kurowo",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/meprozet-stare-kurowo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/meprozet-stare-kurowo (herb https://futbolowe.abceo.pl/images/kluby/meprozet-stare-kurowo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/meprozet-stare-kurowo.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 192,
+   "odleglosc": 68,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "kursko": {
+  "nazwa": "FC Kursko",
+  "miasto": "Kursko",
+  "woj": "lubuskie",
+  "druzyny": [
+   "FC Kursko"
+  ],
+  "klucz": "nowy-lub-fc-kursko",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-fc-kursko.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "lesnik rapin": {
+  "nazwa": "Leśnik Rąpin",
+  "miasto": "Rąpin",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Leśnik Rąpin"
+  ],
+  "klucz": "nowy-lub-lesnik-rapin",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-lesnik-rapin.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "lipki polonia wielkie": {
+  "nazwa": "Polonia Lipki Wielkie",
+  "miasto": "Lipki Wielkie",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Polonia Lipki Wielkie"
+  ],
+  "klucz": "nowy-lub-polonia-lipki-wielkie",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-polonia-lipki-wielkie.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "lubniewice lubniewiczanka": {
+  "nazwa": "Lubniewiczanka Lubniewice",
+  "miasto": "Lubniewice",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Lubniewiczanka Lubniewice"
+  ],
+  "klucz": "nowy-lub-lubniewiczanka-lubniewice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-lubniewiczanka-lubniewice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lubniewiczanka-lubniewice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lubniewiczanka-lubniewice (herb https://futbolowe.abceo.pl/images/kluby/lubniewiczanka-lubniewice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lubniewiczanka-lubniewice.png",
+   "efektywna": 224,
+   "obecnaEfektywna": 128,
+   "odleglosc": 54,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "obra policko": {
+  "nazwa": "Obra Policko",
+  "miasto": "Policko",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Obra Policko"
+  ],
+  "klucz": "nowy-lub-obra-policko",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-obra-policko.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "orzel trzcinna": {
+  "nazwa": "Orzeł Trzcinna",
+  "miasto": "Trzcinna",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Orzeł Trzcinna"
+  ],
+  "klucz": "nowy-lub-orzel-trzcinna",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-orzel-trzcinna.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "slonsk warta": {
+  "nazwa": "Warta Słońsk",
+  "miasto": "Słońsk",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Warta Słońsk"
+  ],
+  "klucz": "nowy-lub-warta-slonsk",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-warta-slonsk.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/warta-slonsk.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/warta-slonsk (herb https://futbolowe.abceo.pl/images/kluby/warta-slonsk.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/warta-slonsk.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 112,
+   "odleglosc": 72,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "staw wicher": {
+  "nazwa": "Wicher Staw",
+  "miasto": "Staw",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Wicher Staw"
+  ],
+  "klucz": "nowy-lub-wicher-staw",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-wicher-staw.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "trzebicz uran": {
+  "nazwa": "Uran Trzebicz",
+  "miasto": "Trzebicz",
+  "woj": "lubuskie",
+  "druzyny": [
+   "Uran Trzebicz"
+  ],
+  "klucz": "nowy-lub-uran-trzebicz",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~80 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-uran-trzebicz.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/uran-trzebicz.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/uran-trzebicz (herb https://futbolowe.abceo.pl/images/kluby/uran-trzebicz.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/uran-trzebicz.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 80,
+   "odleglosc": 129,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "wysoka": {
+  "nazwa": "KS Wysoka (k. Łaz)",
+  "miasto": "Wysoka",
+  "woj": "lubuskie",
+  "druzyny": [
+   "KS Wysoka",
+   "KS Wysoka (k. Łaz)"
+  ],
+  "klucz": "nowy-lub-ks-wysoka",
+  "uwagi": [
+   "generowany",
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-lub-ks-wysoka.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-wysoka-k-laz.png",
+   "zrodlo": "https://static.regiowyniki.pl/flags/1606.jpg (tabela https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubuskie/Klasa_B/Gorzow_Wielkopolski_II/)",
+   "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze",
+   "typ": "regiowyniki",
+   "url": "https://static.regiowyniki.pl/flags/1606.jpg",
+   "efektywna": 112,
+   "obecnaEfektywna": 112,
+   "odleglosc": 17,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "andrychow beskid": {
+  "nazwa": "Beskid Andrychów",
+  "miasto": "Andrychów",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Beskid Andrychów"
+  ],
+  "klucz": "432",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/432.png",
+  "artykul": "Beskid Andrychów",
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "arka babice": {
+  "nazwa": "Arka Babice",
+  "miasto": "Babice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Arka Babice"
+  ],
+  "klucz": "5856",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5856.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/arka-babice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/arka-babice (herb https://futbolowe.abceo.pl/images/kluby/arka-babice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/arka-babice.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 128,
+   "odleglosc": 19,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "bet bruk nieciecza termalica": {
+  "nazwa": "Termalica Bruk-Bet Nieciecza",
+  "miasto": "Nieciecza",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Termalica Bruk-Bet II Nieciecza"
+  ],
+  "klucz": "6329",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/6329.png",
+  "artykul": "Bruk-Bet Termalica Nieciecza",
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "bialka tatrzanska watra": {
+  "nazwa": "Watra Białka Tatrzańska",
+  "miasto": "Białka Tatrzańska",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Watra Białka Tatrzańska"
+  ],
+  "klucz": "1430",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/1430.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/watra-bialka-tatrzanska.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/watra-bialka-tatrzanska (herb https://futbolowe.abceo.pl/images/kluby/watra-bialka-tatrzanska.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/watra-bialka-tatrzanska.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 28,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "bibice bibiczanka": {
+  "nazwa": "Bibiczanka Bibice",
+  "miasto": "Bibice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Bibiczanka Bibice"
+  ],
+  "klucz": "5840",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5840.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/bibiczanka-bibice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/bibiczanka-bibice (herb https://futbolowe.abceo.pl/images/kluby/bibiczanka-bibice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/bibiczanka-bibice.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 42,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "blekitni modlnica": {
+  "nazwa": "Błękitni Modlnica",
+  "miasto": "Modlnica",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Błękitni Modlnica",
+   "Błękitni II Modlnica"
+  ],
+  "klucz": "5824",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5824.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/blekitni-modlnica.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/blekitni-modlnica (herb https://futbolowe.abceo.pl/images/kluby/blekitni-modlnica.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/blekitni-modlnica.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 25,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "boleslaw powisle": {
+  "nazwa": "Powiśle Bolesław",
+  "miasto": "Bolesław",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Powiśle Bolesław"
+  ],
+  "klucz": "5691",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~64 px)",
+   "pusty/jednolity obraz",
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5691.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/powisle-boleslaw.png",
+   "zrodlo": "https://static.regiowyniki.pl/flags/5691.jpg (tabela https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Malopolskie/Klasa_B/Tarnow_III__Zabno_/)",
+   "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze",
+   "typ": "regiowyniki",
+   "url": "https://static.regiowyniki.pl/flags/5691.jpg",
+   "efektywna": 112,
+   "obecnaEfektywna": 64,
+   "odleglosc": 106,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "borek krakow": {
+  "nazwa": "Borek Kraków",
+  "miasto": "Kraków",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Borek Kraków"
+  ],
+  "klucz": "5954",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5954.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "brzaczowice iskra": {
+  "nazwa": "Iskra Brzączowice",
+  "miasto": "Brzączowice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Iskra Brzączowice"
+  ],
+  "klucz": "5782",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5782.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "brzesko okocimski": {
+  "nazwa": "Okocimski KS Brzesko",
+  "miasto": "Brzesko",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Okocimski KS Brzesko",
+   "Okocimski KS II Brzesko"
+  ],
+  "klucz": "334",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/334.png",
+  "artykul": "Okocimski Klub Sportowy Brzesko",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/okocimski-ks-brzesko.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/okocimski-ks-brzesko (herb https://futbolowe.abceo.pl/images/kluby/okocimski-ks-brzesko.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/okocimski-ks-brzesko.png",
+   "efektywna": 224,
+   "obecnaEfektywna": 128,
+   "odleglosc": 113,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "brzezina osiek": {
+  "nazwa": "Brzezina Osiek",
+  "miasto": "Osiek",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Brzezina Osiek"
+  ],
+  "klucz": "5864",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5864.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/brzezina-osiek.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/brzezina-osiek (herb https://futbolowe.abceo.pl/images/kluby/brzezina-osiek.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/brzezina-osiek.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 125,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "ceramika gorna lakta muchowka sanka": {
+  "nazwa": "Sanka Łąkta Górna / Ceramika Muchówka",
+  "miasto": "Muchówka",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Sanka Łąkta Górna / Ceramika II Muchówka"
+  ],
+  "klucz": "9931",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/9931.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "charsznica spartak": {
+  "nazwa": "Spartak Charsznica",
+  "miasto": "Charsznica",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Spartak Charsznica"
+  ],
+  "klucz": "5420",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5420.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/spartak-charsznica.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/spartak-charsznica (herb https://futbolowe.abceo.pl/images/kluby/spartak-charsznica.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/spartak-charsznica.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 48,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "chelmek": {
+  "nazwa": "KS Chełmek",
+  "miasto": "Chełmek",
+  "woj": "małopolskie",
+  "druzyny": [
+   "KS Chełmek"
+  ],
+  "klucz": "5871",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5871.png",
+  "artykul": "KS Chełmek",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-chelmek.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/ks-chelmek (herb https://futbolowe.abceo.pl/images/kluby/ks-chelmek.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/ks-chelmek.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 96,
+   "odleglosc": 28,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "chronow gryf": {
+  "nazwa": "Gryf Chronów",
+  "miasto": "Chronów",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Gryf Chronów"
+  ],
+  "klucz": "5629",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5629.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gryf-chronow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gryf-chronow (herb https://futbolowe.abceo.pl/images/kluby/gryf-chronow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gryf-chronow.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 112,
+   "odleglosc": 122,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "ciezkowianka jaworzno": {
+  "nazwa": "Ciężkowianka Jaworzno",
+  "miasto": "Jaworzno",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Ciężkowianka Jaworzno"
+  ],
+  "klucz": "5437",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5437.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ciezkowianka-jaworzno.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/ciezkowianka-jaworzno (herb https://futbolowe.abceo.pl/images/kluby/ciezkowianka-jaworzno.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/ciezkowianka-jaworzno.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 54,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "dobra dobrzanka": {
+  "nazwa": "Dobrzanka Dobra",
+  "miasto": "Dobra",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Dobrzanka Dobra"
+  ],
+  "klucz": "5793",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5793.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "dziecanovia dziekanowice": {
+  "nazwa": "Dziecanovia Dziekanowice",
+  "miasto": "Dziekanowice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Dziecanovia Dziekanowice"
+  ],
+  "klucz": "5911",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5911.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/dziecanovia-dziekanowice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/dziecanovia-dziekanowice (herb https://futbolowe.abceo.pl/images/kluby/dziecanovia-dziekanowice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/dziecanovia-dziekanowice.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 31,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "fairant krakow": {
+  "nazwa": "Fairant Kraków",
+  "miasto": "Kraków",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Fairant Kraków"
+  ],
+  "klucz": "7659",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/7659.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/fairant-krakow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/fairant-krakow (herb https://futbolowe.abceo.pl/images/kluby/fairant-krakow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/fairant-krakow.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 115,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "galicja nowy sacz": {
+  "nazwa": "Galicja Nowy Sącz",
+  "miasto": "Nowy Sącz",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Galicja Nowy Sącz"
+  ],
+  "klucz": "5503",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5503.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "gawlowek zubr": {
+  "nazwa": "Żubr Gawłówek",
+  "miasto": "Gawłówek",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Żubr Gawłówek"
+  ],
+  "klucz": "5700",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5700.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "gdovia gdow": {
+  "nazwa": "Gdovia Gdów",
+  "miasto": "Gdów",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Gdovia Gdów"
+  ],
+  "klucz": "5634",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5634.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "giebultow jutrzenka": {
+  "nazwa": "Jutrzenka Giebułtów",
+  "miasto": "Giebułtów",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Jutrzenka Giebułtów"
+  ],
+  "klucz": "5941",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5941.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/jutrzenka-giebultow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/jutrzenka-giebultow (herb https://futbolowe.abceo.pl/images/kluby/jutrzenka-giebultow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/jutrzenka-giebultow.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 192,
+   "odleglosc": 106,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "glogoczow iskra": {
+  "nazwa": "Iskra Głogoczów",
+  "miasto": "Głogoczów",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Iskra Głogoczów"
+  ],
+  "klucz": "5790",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5790.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/iskra-glogoczow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-glogoczow (herb https://futbolowe.abceo.pl/images/kluby/iskra-glogoczow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/iskra-glogoczow.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 112,
+   "odleglosc": 128,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "gorka szczerez": {
+  "nazwa": "Górka Szczereż",
+  "miasto": "Szczereż",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Górka Szczereż"
+  ],
+  "klucz": "5497",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5497.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "gorzow": {
+  "nazwa": "LKS Gorzów",
+  "miasto": "Gorzów",
+  "woj": "małopolskie",
+  "druzyny": [
+   "LKS Gorzów"
+  ],
+  "klucz": "5727",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5727.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "gwiazda sciejowice": {
+  "nazwa": "Gwiazda Ściejowice",
+  "miasto": "Ściejowice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Gwiazda Ściejowice"
+  ],
+  "klucz": "5360",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5360.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gwiazda-sciejowice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gwiazda-sciejowice (herb https://futbolowe.abceo.pl/images/kluby/gwiazda-sciejowice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gwiazda-sciejowice.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 30,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "halniak makow podhalanski": {
+  "nazwa": "Halniak Maków Podhalański",
+  "miasto": "Maków Podhalański",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Halniak Maków Podhalański"
+  ],
+  "klucz": "5955",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5955.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "harnas tymbark": {
+  "nazwa": "Harnaś Tymbark",
+  "miasto": "Tymbark",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Harnaś Tymbark",
+   "Harnaś II Tymbark"
+  ],
+  "klucz": "1422",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/1422.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "huragan inwald": {
+  "nazwa": "Huragan Inwałd",
+  "miasto": "Inwałd",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Huragan Inwałd"
+  ],
+  "klucz": "5549",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5549.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "huragan waksmund": {
+  "nazwa": "Huragan Waksmund",
+  "miasto": "Waksmund",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Huragan Waksmund"
+  ],
+  "klucz": "5897",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5897.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "jastrzebiec ksiaz wielki": {
+  "nazwa": "Jastrzębiec Książ Wielki",
+  "miasto": "Książ Wielki",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Jastrzębiec Książ Wielki"
+  ],
+  "klucz": "5836",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5836.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/jastrzebiec-ksiaz-wielki.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/jastrzebiec-ksiaz-wielki (herb https://futbolowe.abceo.pl/images/kluby/jastrzebiec-ksiaz-wielki.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/jastrzebiec-ksiaz-wielki.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 50,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "jks zelkow": {
+  "nazwa": "JKS Zelków",
+  "miasto": "Zelków",
+  "woj": "małopolskie",
+  "druzyny": [
+   "JKS Zelków"
+  ],
+  "klucz": "5392",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5392.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "jodlowka kr": {
+  "nazwa": "KR Jodłówka",
+  "miasto": "Jodłówka",
+  "woj": "małopolskie",
+  "druzyny": [
+   "KR Jodłówka"
+  ],
+  "klucz": "7914",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/7914.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/kr-jodlowka.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/kr-jodlowka (herb https://futbolowe.abceo.pl/images/kluby/kr-jodlowka.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/kr-jodlowka.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 112,
+   "odleglosc": 18,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "kasina snieznica wielka": {
+  "nazwa": "Śnieżnica Kasina Wielka",
+  "miasto": "Kasina Wielka",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Śnieżnica Kasina Wielka"
+  ],
+  "klucz": "5522",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5522.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "kasinka mala zenit": {
+  "nazwa": "Zenit Kasinka Mała",
+  "miasto": "Kasinka Mała",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Zenit Kasinka Mała"
+  ],
+  "klucz": "5800",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5800.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/zenit-kasinka-mala.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/zenit-kasinka-mala (herb https://futbolowe.abceo.pl/images/kluby/zenit-kasinka-mala.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/zenit-kasinka-mala.png",
+   "efektywna": 96,
+   "obecnaEfektywna": 112,
+   "odleglosc": 32,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "kaszow kaszowianka": {
+  "nazwa": "Kaszowianka Kaszów",
+  "miasto": "Kaszów",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Kaszowianka Kaszów"
+  ],
+  "klucz": "5920",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5920.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "kluszkowce luban maniowy": {
+  "nazwa": "Lubań Maniowy/Kluszkowce",
+  "miasto": "Maniowy/Kluszkowce",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Lubań II Maniowy/Kluszkowce"
+  ],
+  "klucz": "8359",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/8359.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "korona lgota": {
+  "nazwa": "Korona Lgota",
+  "miasto": "Lgota",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Korona Lgota"
+  ],
+  "klucz": "5849",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5849.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "koscielec plomien": {
+  "nazwa": "Płomień Kościelec",
+  "miasto": "Kościelec",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Płomień Kościelec"
+  ],
+  "klucz": "5411",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5411.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "krakow lesisko": {
+  "nazwa": "Lesisko Kraków",
+  "miasto": "Kraków",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Lesisko Kraków"
+  ],
+  "klucz": "9287",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/9287.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "leka": {
+  "nazwa": "LKS Łęka",
+  "miasto": "Łęka",
+  "woj": "małopolskie",
+  "druzyny": [
+   "LKS Łęka"
+  ],
+  "klucz": "5774",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5774.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "michalowianka michalowice": {
+  "nazwa": "Michałowianka Michałowice",
+  "miasto": "Michałowice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Michałowianka Michałowice",
+   "Michałowianka II Michałowice"
+  ],
+  "klucz": "5935",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5935.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "miechow pogon": {
+  "nazwa": "Pogoń Miechów",
+  "miasto": "Miechów",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Pogoń Miechów"
+  ],
+  "klucz": "5747",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5747.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "modlniczka sportowiec": {
+  "nazwa": "Sportowiec Modlniczka",
+  "miasto": "Modlniczka",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Sportowiec Modlniczka"
+  ],
+  "klucz": "5825",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5825.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/sportowiec-modlniczka.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/sportowiec-modlniczka (herb https://futbolowe.abceo.pl/images/kluby/sportowiec-modlniczka.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/sportowiec-modlniczka.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 75,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "mogilno wicher": {
+  "nazwa": "Wicher Mogilno",
+  "miasto": "Mogilno",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Wicher Mogilno"
+  ],
+  "klucz": "5752",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5752.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "niedomice unia": {
+  "nazwa": "Unia Niedomice",
+  "miasto": "Niedomice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Unia Niedomice"
+  ],
+  "klucz": "5888",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5888.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "niwka": {
+  "nazwa": "KS Niwka",
+  "miasto": "Niwka",
+  "woj": "małopolskie",
+  "druzyny": [
+   "KS Niwka"
+  ],
+  "klucz": "5585",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5585.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-niwka.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lks-niwka (herb https://futbolowe.abceo.pl/images/kluby/lks-niwka.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lks-niwka.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 128,
+   "odleglosc": 24,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "novi rzezawa rzezawianka": {
+  "nazwa": "Novi/Rzezawianka Rzezawa",
+  "miasto": "Rzezawa",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Novi/Rzezawianka Rzezawa"
+  ],
+  "klucz": "5703",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5703.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/novi-rzezawianka-rzezawa.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/novi-rzezawianka-rzezawa (herb https://futbolowe.abceo.pl/images/kluby/novi-rzezawianka-rzezawa.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/novi-rzezawianka-rzezawa.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 128,
+   "odleglosc": 58,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "ogien sekowa": {
+  "nazwa": "Ogień Sękowa",
+  "miasto": "Sękowa",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Ogień Sękowa"
+  ],
+  "klucz": "5751",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5751.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ogien-sekowa.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/ogien-sekowa (herb https://futbolowe.abceo.pl/images/kluby/ogien-sekowa.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/ogien-sekowa.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 89,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "olesno": {
+  "nazwa": "OKS Olesno",
+  "miasto": "Olesno",
+  "woj": "małopolskie",
+  "druzyny": [
+   "LZS Olesno",
+   "OKS Olesno",
+   "OKS II Olesno"
+  ],
+  "klucz": "nowy-opo-oks-olesno",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-oks-olesno.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/oks-olesno.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/olesno (herb https://futbolowe.abceo.pl/images/kluby/olesno.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/olesno.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 224,
+   "odleglosc": 13,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "olimpijczyk raclawice": {
+  "nazwa": "Olimpijczyk Racławice",
+  "miasto": "Racławice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Olimpijczyk Racławice"
+  ],
+  "klucz": "5422",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5422.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/olimpijczyk-raclawice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/olimpijczyk-raclawice (herb https://futbolowe.abceo.pl/images/kluby/olimpijczyk-raclawice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/olimpijczyk-raclawice.png",
+   "efektywna": 80,
+   "obecnaEfektywna": 112,
+   "odleglosc": 115,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "piekary tecza": {
+  "nazwa": "Tęcza Piekary",
+  "miasto": "Piekary",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Tęcza Piekary"
+  ],
+  "klucz": "5805",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5805.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/tecza-piekary.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/tecza-piekary (herb https://futbolowe.abceo.pl/images/kluby/tecza-piekary.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/tecza-piekary.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 112,
+   "odleglosc": 11,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "polan zabno": {
+  "nazwa": "Polan Żabno",
+  "miasto": "Żabno",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Polan Żabno",
+   "Polan II Żabno"
+  ],
+  "klucz": "5957",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5957.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "poprad rytro": {
+  "nazwa": "Poprad Rytro",
+  "miasto": "Rytro",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Poprad Rytro"
+  ],
+  "klucz": "5889",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5889.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/poprad-rytro.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/poprad-rytro (herb https://futbolowe.abceo.pl/images/kluby/poprad-rytro.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/poprad-rytro.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 112,
+   "odleglosc": 27,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "proszowianka proszowice": {
+  "nazwa": "Proszowianka Proszowice",
+  "miasto": "Proszowice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Proszowianka Proszowice"
+  ],
+  "klucz": "5916",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5916.png",
+  "artykul": "Proszowianka Proszowice",
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "radziszow radziszowianka": {
+  "nazwa": "Radziszowianka Radziszów",
+  "miasto": "Radziszów",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Radziszowianka Radziszów"
+  ],
+  "klucz": "5811",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5811.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/radziszowianka-radziszow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/radziszowianka-radziszow (herb https://futbolowe.abceo.pl/images/kluby/radziszowianka-radziszow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/radziszowianka-radziszow.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 112,
+   "odleglosc": 18,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "rupniow": {
+  "nazwa": "LKS Rupniów",
+  "miasto": "Rupniów",
+  "woj": "małopolskie",
+  "druzyny": [
+   "LKS Rupniów"
+  ],
+  "klucz": "5802",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5802.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "rzeszotary tempo": {
+  "nazwa": "Tempo Rzeszotary",
+  "miasto": "Rzeszotary",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Tempo Rzeszotary"
+  ],
+  "klucz": "5779",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5779.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/tempo-rzeszotary.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/tempo-rzeszotary (herb https://futbolowe.abceo.pl/images/kluby/tempo-rzeszotary.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/tempo-rzeszotary.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 160,
+   "odleglosc": 41,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "sacz sokol stary": {
+  "nazwa": "Sokół Stary Sącz",
+  "miasto": "Stary Sącz",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Sokół Stary Sącz"
+  ],
+  "klucz": "5764",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5764.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "sledziejowice": {
+  "nazwa": "LKS Śledziejowice",
+  "miasto": "Śledziejowice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "LKS Śledziejowice"
+  ],
+  "klucz": "5903",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5903.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "szyk": {
+  "nazwa": "KS Szyk",
+  "miasto": "Szyk",
+  "woj": "małopolskie",
+  "druzyny": [
+   "KS Szyk"
+  ],
+  "klucz": "zn-ks-szyk",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/ks-szyk.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-szyk.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/ks-szyk (herb https://futbolowe.abceo.pl/images/kluby/ks-szyk.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/ks-szyk.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 112,
+   "odleglosc": 36,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "tarnovia tarnow": {
+  "nazwa": "Tarnovia Tarnów (k. Ząbkowic Śląskich)",
+  "miasto": "Tarnów",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Tarnovia Tarnów",
+   "Tarnovia Tarnów (k. Ząbkowic Śląskich)"
+  ],
+  "klucz": "5881",
+  "uwagi": [
+   "generowany"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5881.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/tarnovia-tarnow-k-zabkowic-slaskich.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/tarnovia-tarnow (herb https://futbolowe.abceo.pl/images/kluby/tarnovia-tarnow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/tarnovia-tarnow.png",
+   "efektywna": 224,
+   "obecnaEfektywna": 192,
+   "odleglosc": 78,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "trzciana": {
+  "nazwa": "LKS Trzciana 2000",
+  "miasto": "Trzciana",
+  "woj": "małopolskie",
+  "druzyny": [
+   "LKS Trzciana 2000",
+   "Trzciana 2000 II"
+  ],
+  "klucz": "5698",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5698.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "trzebinia": {
+  "nazwa": "MKS Trzebinia",
+  "miasto": "Trzebinia",
+  "woj": "małopolskie",
+  "druzyny": [
+   "MKS Trzebinia",
+   "MKS II Trzebinia"
+  ],
+  "klucz": "5943",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5943.png",
+  "artykul": "MKS Trzebinia",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/mks-trzebinia.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/mks-trzebinia (herb https://futbolowe.abceo.pl/images/kluby/mks-trzebinia.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/mks-trzebinia.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 112,
+   "odleglosc": 19,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "wierzbno wierzbowianka": {
+  "nazwa": "Wierzbowianka Wierzbno",
+  "miasto": "Wierzbno",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Wierzbowianka Wierzbno"
+  ],
+  "klucz": "5841",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5841.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "wierzchoslawice": {
+  "nazwa": "GKS Wierzchosławice",
+  "miasto": "Wierzchosławice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "GKS Wierzchosławice"
+  ],
+  "klucz": "9527",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/9527.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "wietrzychowice": {
+  "nazwa": "LKS Wietrzychowice",
+  "miasto": "Wietrzychowice",
+  "woj": "małopolskie",
+  "druzyny": [
+   "LKS Wietrzychowice"
+  ],
+  "klucz": "5683",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5683.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lks-wietrzychowice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lks-wietrzychowice (herb https://futbolowe.abceo.pl/images/kluby/lks-wietrzychowice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lks-wietrzychowice.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 112,
+   "odleglosc": 129,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "zagorzanka zagorze": {
+  "nazwa": "Zagórzanka Zagórze",
+  "miasto": "Zagórze",
+  "woj": "małopolskie",
+  "druzyny": [
+   "Zagórzanka Zagórze"
+  ],
+  "klucz": "5869",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5869.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/zagorzanka-zagorze.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/zagorzanka-zagorze (herb https://futbolowe.abceo.pl/images/kluby/zagorzanka-zagorze.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/zagorzanka-zagorze.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 112,
+   "odleglosc": 38,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "zarki": {
+  "nazwa": "LKS Żarki",
+  "miasto": "Żarki",
+  "woj": "małopolskie",
+  "druzyny": [
+   "LKS Żarki"
+  ],
+  "klucz": "5847",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/5847.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "adamietz kadlub": {
+  "nazwa": "Adamietz Kadłub",
+  "miasto": "Kadłub",
+  "woj": "opolskie",
+  "druzyny": [
+   "Adamietz Kadłub"
+  ],
+  "klucz": "nowy-opo-adamietz-kadlub",
+  "uwagi": [
+   "zdublowany z: LKS Kadłub"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-adamietz-kadlub.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "baborow cukrownik": {
+  "nazwa": "Cukrownik Baborów",
+  "miasto": "Baborów",
+  "woj": "opolskie",
+  "druzyny": [
+   "Cukrownik Baborów"
+  ],
+  "klucz": "nowy-opo-cukrownik-baborow",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-cukrownik-baborow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "biala": {
+  "nazwa": "AP Biała",
+  "miasto": "Biała",
+  "woj": "opolskie",
+  "druzyny": [
+   "AP Biała"
+  ],
+  "klucz": "nowy4-ap-biala",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-ap-biala.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "biala nyska": {
+  "nazwa": "LKS Biała Nyska",
+  "miasto": "Biała Nyska",
+  "woj": "opolskie",
+  "druzyny": [
+   "LKS Biała Nyska"
+  ],
+  "klucz": "nowy-opo-lks-biala-nyska",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lks-biala-nyska.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "blotnica plon strzelecka": {
+  "nazwa": "Plon Błotnica Strzelecka",
+  "miasto": "Błotnica Strzelecka",
+  "woj": "opolskie",
+  "druzyny": [
+   "Plon Błotnica Strzelecka",
+   "Plon II Błotnica Strzelecka"
+  ],
+  "klucz": "nowy-opo-plon-blotnica-strzelecka",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-plon-blotnica-strzelecka.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/plon-blotnica-strzelecka.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/plon-blotnica-strzelecka (herb https://futbolowe.abceo.pl/images/kluby/plon-blotnica-strzelecka.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/plon-blotnica-strzelecka.png",
+   "efektywna": 64,
+   "obecnaEfektywna": 128,
+   "odleglosc": 124,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "boguchwalow sokol": {
+  "nazwa": "Sokół Boguchwałów",
+  "miasto": "Boguchwałów",
+  "woj": "opolskie",
+  "druzyny": [
+   "Sokół Boguchwałów"
+  ],
+  "klucz": "nowy-opo-sokol-boguchwalow",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-sokol-boguchwalow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "bugaj nowy": {
+  "nazwa": "LZS Bugaj Nowy",
+  "miasto": "Bugaj Nowy",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Bugaj Nowy"
+  ],
+  "klucz": "nowy-opo-lzs-bugaj-nowy",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-bugaj-nowy.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "bukow": {
+  "nazwa": "LZS Buków",
+  "miasto": "Buków",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Buków"
+  ],
+  "klucz": "nowy-opo-lzs-bukow",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-bukow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "burza lipki": {
+  "nazwa": "Burza Lipki",
+  "miasto": "Lipki",
+  "woj": "opolskie",
+  "druzyny": [
+   "Burza Lipki"
+  ],
+  "klucz": "nowy-opo-burza-lipki",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-burza-lipki.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/burza-lipki.png",
+   "zrodlo": "https://burza-lipki.futbolowo.pl/club/3471 (herb https://static.futbolowo.pl/assets/300/1/2/b856390614d2f82c2b3c4962b316ef9c5b3943.png)",
+   "licencja": "herb klubu ze strony klubu (futbolowo.pl) — jak dotychczas w grze",
+   "typ": "futbolowo",
+   "url": "https://static.futbolowo.pl/assets/300/1/2/b856390614d2f82c2b3c4962b316ef9c5b3943.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 112,
+   "odleglosc": 128,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "chroscina czarnolas nyska ogrodnik": {
+  "nazwa": "Ogrodnik Chróścina Nyska/Czarnolas",
+  "miasto": "Chróścina",
+  "woj": "opolskie",
+  "druzyny": [
+   "Ogrodnik II Chróścina Nyska/Czarnolas"
+  ],
+  "klucz": "nowy-opo-ogrodnik-ii-chroscina-nyska-czarnolas",
+  "uwagi": [
+   "zdublowany z: Ogrodnik Chróścina Nyska"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-ogrodnik-ii-chroscina-nyska-czarnolas.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "chroscina nyska ogrodnik": {
+  "nazwa": "Ogrodnik Chróścina Nyska",
+  "miasto": "Chróścina",
+  "woj": "opolskie",
+  "druzyny": [
+   "Ogrodnik Chróścina Nyska"
+  ],
+  "klucz": "nowy-opo-ogrodnik-chroscina-nyska",
+  "uwagi": [
+   "zdublowany z: Ogrodnik Chróścina Nyska/Czarnolas"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-ogrodnik-chroscina-nyska.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ogrodnik-chroscina-nyska.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/ogrodnik-chroscina-nyska (herb https://futbolowe.abceo.pl/images/kluby/ogrodnik-chroscina-nyska.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/ogrodnik-chroscina-nyska.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 192,
+   "odleglosc": 138,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "dziewkowice rzemioslo": {
+  "nazwa": "Rzemiosło Dziewkowice",
+  "miasto": "Dziewkowice",
+  "woj": "opolskie",
+  "druzyny": [
+   "Rzemiosło Dziewkowice"
+  ],
+  "klucz": "nowy-opo-rzemioslo-dziewkowice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-rzemioslo-dziewkowice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "fiorentina naklo": {
+  "nazwa": "Fiorentina Nakło",
+  "miasto": "Nakło",
+  "woj": "opolskie",
+  "druzyny": [
+   "Fiorentina Nakło"
+  ],
+  "klucz": "nowy-opo-fiorentina-naklo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-fiorentina-naklo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "gazownik wawelno": {
+  "nazwa": "Gazownik Wawelno",
+  "miasto": "Wawelno",
+  "woj": "opolskie",
+  "druzyny": [
+   "Gazownik Wawelno",
+   "Gazownik II Wawelno"
+  ],
+  "klucz": "nowy-opo-gazownik-wawelno",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-gazownik-wawelno.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gazownik-wawelno.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gazownik-wawelno (herb https://futbolowe.abceo.pl/images/kluby/gazownik-wawelno.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gazownik-wawelno.png",
+   "efektywna": 96,
+   "obecnaEfektywna": 112,
+   "odleglosc": 8,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "gorazdze": {
+  "nazwa": "ZKS Górażdże",
+  "miasto": "Górażdże",
+  "woj": "opolskie",
+  "druzyny": [
+   "ZKS Górażdże"
+  ],
+  "klucz": "nowy-opo-zks-gorazdze",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-zks-gorazdze.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "goscice": {
+  "nazwa": "LZS Gościce",
+  "miasto": "Gościce",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Gościce"
+  ],
+  "klucz": "nowy-opo-lzs-goscice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-goscice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "grodziec": {
+  "nazwa": "RKS Grodziec",
+  "miasto": "Będzin",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Grodziec",
+   "RKS Grodziec"
+  ],
+  "klucz": "nowy-sla-rks-grodziec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-rks-grodziec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "grom zawisc": {
+  "nazwa": "Grom Zawiść",
+  "miasto": "Zawiść",
+  "woj": "opolskie",
+  "druzyny": [
+   "Grom Zawiść"
+  ],
+  "klucz": "nowy4-grom-zawisc",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-grom-zawisc.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "groszmal opole": {
+  "nazwa": "Groszmal Opole",
+  "miasto": "Opole",
+  "woj": "opolskie",
+  "druzyny": [
+   "Groszmal Opole"
+  ],
+  "klucz": "nowy-opo-groszmal-opole",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-groszmal-opole.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "grudzice": {
+  "nazwa": "LZS Grudzice",
+  "miasto": "Grudzice",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Grudzice"
+  ],
+  "klucz": "nowy-opo-lzs-grudzice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-grudzice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "jelowa start": {
+  "nazwa": "Start Jełowa",
+  "miasto": "Jełowa",
+  "woj": "opolskie",
+  "druzyny": [
+   "Start Jełowa"
+  ],
+  "klucz": "nowy-opo-start-jelowa",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-start-jelowa.png",
+  "artykul": "Start Jełowa",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/start-jelowa.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/start-jelowa (herb https://futbolowe.abceo.pl/images/kluby/start-jelowa.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/start-jelowa.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 112,
+   "odleglosc": 29,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "kadlub": {
+  "nazwa": "LKS Kadłub",
+  "miasto": "Kadłub",
+  "woj": "opolskie",
+  "druzyny": [
+   "LKS II Kadłub"
+  ],
+  "klucz": "nowy-opo-lks-ii-kadlub",
+  "uwagi": [
+   "zdublowany z: Adamietz Kadłub"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lks-ii-kadlub.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "kadlubiec": {
+  "nazwa": "LZS Kadłubiec",
+  "miasto": "Kadłubiec",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Kadłubiec"
+  ],
+  "klucz": "nowy-opo-lzs-kadlubiec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-kadlubiec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "karnkow": {
+  "nazwa": "UKS Karnków",
+  "miasto": "Karnków",
+  "woj": "opolskie",
+  "druzyny": [
+   "UKS Karnków"
+  ],
+  "klucz": "nowy-opo-uks-karnkow",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-uks-karnkow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/uks-karnkow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/karnkow (herb https://futbolowe.abceo.pl/images/kluby/karnkow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/karnkow.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 80,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "konradowa niwnica": {
+  "nazwa": "LZS Niwnica-Konradowa",
+  "miasto": "Niwnica",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Niwnica-Konradowa"
+  ],
+  "klucz": "nowy-opo-lzs-niwnica-konradowa",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-niwnica-konradowa.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "koscieliska": {
+  "nazwa": "LZS Kościeliska",
+  "miasto": "Kościeliska",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Kościeliska"
+  ],
+  "klucz": null,
+  "uwagi": [
+   "generowany"
+  ],
+  "plik": null,
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lzs-koscieliska.png",
+   "zrodlo": "https://lzskoscieliska.futbolowo.pl/club/15812 (herb https://static.futbolowo.pl/assets/300/c/5/47fc3887895222399f71b6f65a97c2430f2b6c.jpg)",
+   "licencja": "herb klubu ze strony klubu (futbolowo.pl) — jak dotychczas w grze",
+   "typ": "futbolowo",
+   "url": "https://static.futbolowo.pl/assets/300/c/5/47fc3887895222399f71b6f65a97c2430f2b6c.jpg",
+   "efektywna": 224,
+   "obecnaEfektywna": null,
+   "odleglosc": null,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "krapkowice otmet": {
+  "nazwa": "Otmęt Krapkowice",
+  "miasto": "Krapkowice",
+  "woj": "opolskie",
+  "druzyny": [
+   "Otmęt Krapkowice"
+  ],
+  "klucz": "nowy-opo-otmet-krapkowice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-otmet-krapkowice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/otmet-krapkowice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/otmet-krapkowice (herb https://futbolowe.abceo.pl/images/kluby/otmet-krapkowice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/otmet-krapkowice.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 9,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "kujawy": {
+  "nazwa": "LZS Kujawy",
+  "miasto": "Kujawy",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Kujawy"
+  ],
+  "klucz": "nowy-opo-lzs-kujawy",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-kujawy.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "kuniow": {
+  "nazwa": "LZS Kuniów",
+  "miasto": "Kuniów",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Kuniów",
+   "LZS II Kuniów"
+  ],
+  "klucz": "nowy-opo-lzs-kuniow",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-kuniow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lzs-kuniow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lzs-kuniow (herb https://futbolowe.abceo.pl/images/kluby/lzs-kuniow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lzs-kuniow.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 128,
+   "odleglosc": 32,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "lasocice rolnik": {
+  "nazwa": "Rolnik Lasocice",
+  "miasto": "Lasocice",
+  "woj": "opolskie",
+  "druzyny": [
+   "Rolnik Lasocice"
+  ],
+  "klucz": "nowy-opo-rolnik-lasocice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-rolnik-lasocice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "lesnica sokol": {
+  "nazwa": "Sokół Leśnica",
+  "miasto": "Leśnica",
+  "woj": "opolskie",
+  "druzyny": [
+   "Sokół Leśnica"
+  ],
+  "klucz": "nowy-opo-sokol-lesnica",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-sokol-lesnica.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "nyska scinawa": {
+  "nazwa": "LZS Ścinawa Nyska",
+  "miasto": "Ścinawa Nyska",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Ścinawa Nyska"
+  ],
+  "klucz": "nowy-opo-lzs-scinawa-nyska",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-scinawa-nyska.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lzs-scinawa-nyska.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lzs-scinawa-nyska (herb https://futbolowe.abceo.pl/images/kluby/lzs-scinawa-nyska.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lzs-scinawa-nyska.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 11,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "polonia proszkow": {
+  "nazwa": "Polonia Prószków",
+  "miasto": "Prószków",
+  "woj": "opolskie",
+  "druzyny": [
+   "Polonia II Prószków",
+   "Polonia Prószków"
+  ],
+  "klucz": "nowy-opo-polonia-proszkow",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-polonia-proszkow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/polonia-proszkow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/polonia-proszkow (herb https://futbolowe.abceo.pl/images/kluby/polonia-proszkow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/polonia-proszkow.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 11,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "polonia przylesie": {
+  "nazwa": "Polonia Przylesie",
+  "miasto": "Przylesie",
+  "woj": "opolskie",
+  "druzyny": [
+   "Polonia Przylesie"
+  ],
+  "klucz": "nowy-opo-polonia-przylesie",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-polonia-przylesie.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/polonia-przylesie.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/polonia-przylesie (herb https://futbolowe.abceo.pl/images/kluby/polonia-przylesie.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/polonia-przylesie.png",
+   "efektywna": 96,
+   "obecnaEfektywna": 128,
+   "odleglosc": 26,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "przechod": {
+  "nazwa": "LZS Przechód",
+  "miasto": "Przechód",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Przechód"
+  ],
+  "klucz": "nowy-opo-lzs-przechod",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-przechod.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "raclawia raclawice slaskie": {
+  "nazwa": "Racławia Racławice Śląskie",
+  "miasto": "Racławice Śląskie",
+  "woj": "opolskie",
+  "druzyny": [
+   "Racławia Racławice Śląskie"
+  ],
+  "klucz": "nowy-opo-raclawia-raclawice-slaskie",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-raclawia-raclawice-slaskie.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/raclawia-raclawice-slaskie.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/raclawia-raclawice-slaskie (herb https://futbolowe.abceo.pl/images/kluby/raclawia-raclawice-slaskie.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/raclawia-raclawice-slaskie.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 112,
+   "odleglosc": 22,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "ruch zdzieszowice": {
+  "nazwa": "Ruch Zdzieszowice",
+  "miasto": "Zdzieszowice",
+  "woj": "opolskie",
+  "druzyny": [
+   "Ruch Zdzieszowice"
+  ],
+  "klucz": "nowy-opo-ruch-zdzieszowice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-ruch-zdzieszowice.png",
+  "artykul": "Ruch Zdzieszowice",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ruch-zdzieszowice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/ruch-zdzieszowice (herb https://futbolowe.abceo.pl/images/kluby/ruch-zdzieszowice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/ruch-zdzieszowice.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 29,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "rudziczka": {
+  "nazwa": "LZS Rudziczka",
+  "miasto": "Rudziczka",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Rudziczka"
+  ],
+  "klucz": "nowy-opo-lzs-rudziczka",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-rudziczka.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "rusocin": {
+  "nazwa": "LKS Rusocin",
+  "miasto": "Rusocin",
+  "woj": "opolskie",
+  "druzyny": [
+   "LKS Rusocin"
+  ],
+  "klucz": "nowy-opo-lks-rusocin",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lks-rusocin.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lks-rusocin.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lks-rusocin (herb https://futbolowe.abceo.pl/images/kluby/lks-rusocin.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lks-rusocin.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 15,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "siestrzechowice": {
+  "nazwa": "LZS Siestrzechowice",
+  "miasto": "Siestrzechowice",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Siestrzechowice"
+  ],
+  "klucz": "nowy-opo-lzs-siestrzechowice",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-siestrzechowice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "slawice": {
+  "nazwa": "LZS Sławice",
+  "miasto": "Sławice",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Sławice"
+  ],
+  "klucz": "nowy-opo-lzs-slawice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-slawice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lzs-slawice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lzs-slawice (herb https://futbolowe.abceo.pl/images/kluby/lzs-slawice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lzs-slawice.png",
+   "efektywna": 64,
+   "obecnaEfektywna": 128,
+   "odleglosc": 47,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "sliwice": {
+  "nazwa": "KP Śliwice",
+  "miasto": "Śliwice",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Śliwice",
+   "KP Śliwice"
+  ],
+  "klucz": "nowy-dol-kp-sliwice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-kp-sliwice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "strzeleczki": {
+  "nazwa": "LZS Strzeleczki",
+  "miasto": "Strzeleczki",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Strzeleczki"
+  ],
+  "klucz": "nowy-opo-lzs-strzeleczki",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-strzeleczki.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "tulowice": {
+  "nazwa": "MKS Tułowice",
+  "miasto": "Tułowice",
+  "woj": "opolskie",
+  "druzyny": [
+   "MKS Tułowice"
+  ],
+  "klucz": "nowy-opo-mks-tulowice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-mks-tulowice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/mks-tulowice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/mks-tulowice (herb https://futbolowe.abceo.pl/images/kluby/mks-tulowice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/mks-tulowice.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 128,
+   "odleglosc": 31,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "twardawa": {
+  "nazwa": "KS Twardawa",
+  "miasto": "Twardawa",
+  "woj": "opolskie",
+  "druzyny": [
+   "KS Twardawa"
+  ],
+  "klucz": "nowy-opo-ks-twardawa",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-ks-twardawa.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-twardawa.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/ks-twardawa (herb https://futbolowe.abceo.pl/images/kluby/ks-twardawa.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/ks-twardawa.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 13,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "uszyce": {
+  "nazwa": "LZS Uszyce",
+  "miasto": "Uszyce",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Uszyce"
+  ],
+  "klucz": "nowy-opo-lzs-uszyce",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-uszyce.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lzs-uszyce.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lzs-uszyce (herb https://futbolowe.abceo.pl/images/kluby/lzs-uszyce.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lzs-uszyce.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 112,
+   "odleglosc": 107,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "victoria wierzbnik": {
+  "nazwa": "Victoria Wierzbnik",
+  "miasto": "Wierzbnik",
+  "woj": "opolskie",
+  "druzyny": [
+   "Victoria Wierzbnik"
+  ],
+  "klucz": "nowy-opo-victoria-wierzbnik",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-victoria-wierzbnik.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "wysoka zryw": {
+  "nazwa": "Zryw Wysoka",
+  "miasto": "Wysoka",
+  "woj": "opolskie",
+  "druzyny": [
+   "Zryw Wysoka"
+  ],
+  "klucz": "nowy-opo-zryw-wysoka",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-zryw-wysoka.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/zryw-wysoka.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/zryw-wysoka (herb https://futbolowe.abceo.pl/images/kluby/zryw-wysoka.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/zryw-wysoka.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 112,
+   "odleglosc": 5,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "zawada": {
+  "nazwa": "LZS Zawada",
+  "miasto": "Zawada",
+  "woj": "opolskie",
+  "druzyny": [
+   "LZS Zawada"
+  ],
+  "klucz": "nowy-opo-lzs-zawada",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-opo-lzs-zawada.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lzs-zawada.png",
+   "zrodlo": "https://lzs-zawada.futbolowo.pl/club/4827 (herb https://static.futbolowo.pl/assets/300/9/9/1f4126ed7a4a32ce2f3f6168ce426ded30d326.jpg)",
+   "licencja": "herb klubu ze strony klubu (futbolowo.pl) — jak dotychczas w grze",
+   "typ": "futbolowo",
+   "url": "https://static.futbolowo.pl/assets/300/9/9/1f4126ed7a4a32ce2f3f6168ce426ded30d326.jpg",
+   "efektywna": 192,
+   "obecnaEfektywna": 128,
+   "odleglosc": 124,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "biebrza goniadz": {
+  "nazwa": "Biebrza Goniądz",
+  "miasto": "Goniądz",
+  "woj": "podlaskie",
+  "druzyny": [
+   "Biebrza Goniądz"
+  ],
+  "klucz": "nowy-pod-biebrza-goniadz",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-biebrza-goniadz.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/biebrza-goniadz.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/biebrza-goniadz (herb https://futbolowe.abceo.pl/images/kluby/biebrza-goniadz.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/biebrza-goniadz.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 39,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "choroszcz narew": {
+  "nazwa": "Narew Choroszcz",
+  "miasto": "Choroszcz",
+  "woj": "podlaskie",
+  "druzyny": [
+   "Narew Choroszcz"
+  ],
+  "klucz": "nowy-pod-narew-choroszcz",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-narew-choroszcz.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/narew-choroszcz.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/narew-choroszcz (herb https://futbolowe.abceo.pl/images/kluby/narew-choroszcz.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/narew-choroszcz.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 128,
+   "odleglosc": 96,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "ciechanowiec unia": {
+  "nazwa": "Unia Ciechanowiec",
+  "miasto": "Ciechanowiec",
+  "woj": "podlaskie",
+  "druzyny": [
+   "Unia Ciechanowiec"
+  ],
+  "klucz": "nowy-pod-unia-ciechanowiec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-unia-ciechanowiec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/unia-ciechanowiec.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/unia-ciechanowiec (herb https://futbolowe.abceo.pl/images/kluby/unia-ciechanowiec.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/unia-ciechanowiec.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 13,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "grabowka": {
+  "nazwa": "GKS Grabówka",
+  "miasto": "Grabówka",
+  "woj": "podlaskie",
+  "druzyny": [
+   "GKS Grabówka"
+  ],
+  "klucz": "nowy-pod-gks-grabowka",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-gks-grabowka.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gks-grabowka.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gks-grabowka (herb https://futbolowe.abceo.pl/images/kluby/gks-grabowka.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gks-grabowka.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 49,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "grajewo warmia": {
+  "nazwa": "Warmia Grajewo",
+  "miasto": "Grajewo",
+  "woj": "podlaskie",
+  "druzyny": [
+   "Warmia Grajewo",
+   "Warmia II Grajewo"
+  ],
+  "klucz": "nowy-pod-warmia-grajewo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-warmia-grajewo.png",
+  "artykul": "Warmia Grajewo",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/warmia-grajewo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/warmia-grajewo (herb https://futbolowe.abceo.pl/images/kluby/warmia-grajewo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/warmia-grajewo.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 10,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "hajnowka puszcza": {
+  "nazwa": "Puszcza Hajnówka",
+  "miasto": "Hajnówka",
+  "woj": "podlaskie",
+  "druzyny": [
+   "Puszcza Hajnówka"
+  ],
+  "klucz": "nowy-pod-puszcza-hajnowka",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-puszcza-hajnowka.png",
+  "artykul": "Puszcza Hajnówka",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/puszcza-hajnowka.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/puszcza-hajnowka (herb https://futbolowe.abceo.pl/images/kluby/puszcza-hajnowka.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/puszcza-hajnowka.png",
+   "efektywna": 224,
+   "obecnaEfektywna": 128,
+   "odleglosc": 20,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "jasion jasionowka": {
+  "nazwa": "Jasion Jasionówka",
+  "miasto": "Jasionówka",
+  "woj": "podlaskie",
+  "druzyny": [
+   "Jasion Jasionówka"
+  ],
+  "klucz": "nowy-pod-jasion-jasionowka",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-jasion-jasionowka.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/jasion-jasionowka.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/jasion-jasionowka (herb https://futbolowe.abceo.pl/images/kluby/jasion-jasionowka.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/jasion-jasionowka.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 58,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "juchnowiec koscielny magnat": {
+  "nazwa": "Magnat Juchnowiec Kościelny",
+  "miasto": "Juchnowiec Kościelny",
+  "woj": "podlaskie",
+  "druzyny": [
+   "Magnat Juchnowiec Kościelny"
+  ],
+  "klucz": "nowy-pod-magnat-juchnowiec-koscielny",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-magnat-juchnowiec-koscielny.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "michalowo": {
+  "nazwa": "KS Michałowo",
+  "miasto": "Michałowo",
+  "woj": "podlaskie",
+  "druzyny": [
+   "KS Michałowo"
+  ],
+  "klucz": "nowy-pod-ks-michalowo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-ks-michalowo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-michalowo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/ks-michalowo (herb https://futbolowe.abceo.pl/images/kluby/ks-michalowo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/ks-michalowo.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 112,
+   "odleglosc": 1,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "mielnik": {
+  "nazwa": "MKS Mielnik",
+  "miasto": "Mielnik",
+  "woj": "podlaskie",
+  "druzyny": [
+   "MKS Mielnik"
+  ],
+  "klucz": "nowy-pod-mks-mielnik",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-mks-mielnik.png",
+  "artykul": "MKS Mielnik",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/mks-mielnik.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/mks-mielnik (herb https://futbolowe.abceo.pl/images/kluby/mks-mielnik.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/mks-mielnik.png",
+   "efektywna": 224,
+   "obecnaEfektywna": 128,
+   "odleglosc": 36,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "rudnia zabludow": {
+  "nazwa": "Rudnia Zabłudów",
+  "miasto": "Zabłudów",
+  "woj": "podlaskie",
+  "druzyny": [
+   "Rudnia Zabłudów"
+  ],
+  "klucz": "nowy-pod-rudnia-zabludow",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-rudnia-zabludow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/rudnia-zabludow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/rudnia-zabludow (herb https://futbolowe.abceo.pl/images/kluby/rudnia-zabludow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/rudnia-zabludow.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 96,
+   "odleglosc": 85,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "rutki": {
+  "nazwa": "GKS 1984 Rutki",
+  "miasto": "Rutki-Kossaki",
+  "woj": "podlaskie",
+  "druzyny": [
+   "GKS 1984 Rutki"
+  ],
+  "klucz": "nowy-pod-gks-1984-rutki",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-gks-1984-rutki.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "sniadowo": {
+  "nazwa": "KS Śniadowo",
+  "miasto": "Śniadowo",
+  "woj": "podlaskie",
+  "druzyny": [
+   "KS Śniadowo"
+  ],
+  "klucz": "nowy-pod-ks-sniadowo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-ks-sniadowo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/ks-sniadowo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/ks-sniadowo (herb https://futbolowe.abceo.pl/images/kluby/ks-sniadowo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/ks-sniadowo.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 82,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "sparta szepietowo": {
+  "nazwa": "Sparta 1951 Szepietowo",
+  "miasto": "Szepietowo",
+  "woj": "podlaskie",
+  "druzyny": [
+   "Sparta 1951 Szepietowo"
+  ],
+  "klucz": "nowy-pod-sparta-1951-szepietowo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-pod-sparta-1951-szepietowo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/sparta-1951-szepietowo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/sparta-1951-szepietowo (herb https://futbolowe.abceo.pl/images/kluby/sparta-1951-szepietowo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/sparta-1951-szepietowo.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 128,
+   "odleglosc": 26,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "akademia pilkarska sopocka": {
+  "nazwa": "Sopocka Akademia Piłkarska",
+  "miasto": "Sopot",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Sopocka Akademia Piłkarska"
+  ],
+  "klucz": "zn-sopocka-akademia-pilkarska",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/sopocka-akademia-pilkarska.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "anioly garczegorze": {
+  "nazwa": "Anioły Garczegorze",
+  "miasto": "Garczegorze",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Anioły Garczegorze",
+   "Anioły II Garczegorze"
+  ],
+  "klucz": "pom-anioly-garczegorze",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-anioly-garczegorze.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "as dwor gdanski nowy": {
+  "nazwa": "AS Nowy Dwór Gdański",
+  "miasto": "Nowy Dwór Gdański",
+  "woj": "pomorskie",
+  "druzyny": [
+   "AS Nowy Dwór Gdański"
+  ],
+  "klucz": "zn-as-nowy-dwor-gdanski",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/as-nowy-dwor-gdanski.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "bobrowniki polonez": {
+  "nazwa": "Polonez Bobrowniki",
+  "miasto": "Bobrowniki",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Polonez Bobrowniki"
+  ],
+  "klucz": "pom-polonez-bobrowniki",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-polonez-bobrowniki.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/polonez-bobrowniki.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/polonez-bobrowniki (herb https://futbolowe.abceo.pl/images/kluby/polonez-bobrowniki.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/polonez-bobrowniki.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 110,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "brda rytel": {
+  "nazwa": "Brda Rytel",
+  "miasto": "Rytel",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Brda Rytel"
+  ],
+  "klucz": "pom-brda-rytel",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-brda-rytel.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/brda-rytel.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/brda-rytel (herb https://futbolowe.abceo.pl/images/kluby/brda-rytel.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/brda-rytel.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 8,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "cerkiew nowa nowi": {
+  "nazwa": "Nowi Nowa Cerkiew",
+  "miasto": "Nowa Cerkiew",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Nowi Nowa Cerkiew"
+  ],
+  "klucz": "zn-nowi-nowa-cerkiew",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/nowi-nowa-cerkiew.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/nowi-nowa-cerkiew.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/nowi-nowa-cerkiew (herb https://futbolowe.abceo.pl/images/kluby/nowi-nowa-cerkiew.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/nowi-nowa-cerkiew.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 70,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "choczewo latarnik": {
+  "nazwa": "Latarnik Choczewo",
+  "miasto": "Choczewo",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Latarnik Choczewo",
+   "Latarnik II Choczewo"
+  ],
+  "klucz": "pom-latarnik-choczewo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-latarnik-choczewo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/latarnik-choczewo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/latarnik-choczewo (herb https://futbolowe.abceo.pl/images/kluby/latarnik-choczewo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/latarnik-choczewo.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 57,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "darzlubie puma": {
+  "nazwa": "Puma Darżlubie",
+  "miasto": "Darżlubie",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Puma Darżlubie"
+  ],
+  "klucz": "pom-puma-darzlubie",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-puma-darzlubie.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "dlugie pole wisla": {
+  "nazwa": "Wisła Długie Pole",
+  "miasto": "Długie Pole",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Wisła Długie Pole"
+  ],
+  "klucz": "pom-wisla-dlugie-pole",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-wisla-dlugie-pole.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "dspn kwidzyn supra": {
+  "nazwa": "DSPN Supra Kwidzyn",
+  "miasto": "Kwidzyn",
+  "woj": "pomorskie",
+  "druzyny": [
+   "DSPN Supra Kwidzyn"
+  ],
+  "klucz": "pom-dspn-supra-kwidzyn",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-dspn-supra-kwidzyn.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "dzierzgon powisle": {
+  "nazwa": "Powiśle Dzierzgoń",
+  "miasto": "Dzierzgoń",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Powiśle Dzierzgoń"
+  ],
+  "klucz": "pom-powisle-dzierzgon",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-powisle-dzierzgon.png",
+  "artykul": "Powiśle Dzierzgoń",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/powisle-dzierzgon.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/powisle-dzierzgon (herb https://futbolowe.abceo.pl/images/kluby/powisle-dzierzgon.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/powisle-dzierzgon.png",
+   "efektywna": 224,
+   "obecnaEfektywna": 128,
+   "odleglosc": 21,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "golubie orzel": {
+  "nazwa": "Orzeł Gołubie",
+  "miasto": "Gołubie",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Orzeł Gołubie"
+  ],
+  "klucz": "pom-orzel-golubie",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-orzel-golubie.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "grom nowy staw": {
+  "nazwa": "Grom Nowy Staw",
+  "miasto": "Nowy Staw",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Grom II Nowy Staw"
+  ],
+  "klucz": "pom-grom-nowy-staw",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-grom-nowy-staw.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/grom-nowy-staw.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/grom-nowy-staw (herb https://futbolowe.abceo.pl/images/kluby/grom-nowy-staw.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/grom-nowy-staw.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 112,
+   "odleglosc": 142,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "huta orkan": {
+  "nazwa": "Orkan Huta",
+  "miasto": "Huta",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Orkan Huta"
+  ],
+  "klucz": "pom-orkan-huta",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-orkan-huta.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/orkan-huta.png",
+   "zrodlo": "https://orkan-huta.futbolowo.pl/club/8427 (herb https://static.futbolowo.pl/assets/300/8/1/7083fcb2a0b72cd9e5a0b16ce0a83183ae95dd.jpg)",
+   "licencja": "herb klubu ze strony klubu (futbolowo.pl) — jak dotychczas w grze",
+   "typ": "futbolowo",
+   "url": "https://static.futbolowo.pl/assets/300/8/1/7083fcb2a0b72cd9e5a0b16ce0a83183ae95dd.jpg",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 119,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "jantar pawlowo": {
+  "nazwa": "Jantar Pawłowo",
+  "miasto": "Pawłowo",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Jantar Pawłowo"
+  ],
+  "klucz": "pom-jantar-pawlowo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-jantar-pawlowo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/jantar-pawlowo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/jantar-pawlowo (herb https://futbolowe.abceo.pl/images/kluby/jantar-pawlowo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/jantar-pawlowo.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 99,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "kaszubia koscierzyna": {
+  "nazwa": "Kaszubia Kościerzyna",
+  "miasto": "Kościerzyna",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Kaszubia Kościerzyna"
+  ],
+  "klucz": "pom-kaszubia-koscierzyna",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-kaszubia-koscierzyna.png",
+  "artykul": "Kaszubia Kościerzyna",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/kaszubia-koscierzyna.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/kaszubia-koscierzyna (herb https://futbolowe.abceo.pl/images/kluby/kaszubia-koscierzyna.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/kaszubia-koscierzyna.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 256,
+   "odleglosc": 139,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "keblowo": {
+  "nazwa": "LZS Kębłowo",
+  "miasto": "Kębłowo",
+  "woj": "pomorskie",
+  "druzyny": [
+   "LZS Kębłowo"
+  ],
+  "klucz": "zn-lzs-keblowo",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/lzs-keblowo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "kolbudy": {
+  "nazwa": "GKS Kolbudy",
+  "miasto": "Kolbudy",
+  "woj": "pomorskie",
+  "druzyny": [
+   "GKS Kolbudy"
+  ],
+  "klucz": "pom-gks-kolbudy",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-gks-kolbudy.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gks-kolbudy.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gks-kolbudy (herb https://futbolowe.abceo.pl/images/kluby/gks-kolbudy.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gks-kolbudy.png",
+   "efektywna": 80,
+   "obecnaEfektywna": 96,
+   "odleglosc": 5,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "kolbudy merchel": {
+  "nazwa": "AP Merchel Kolbudy",
+  "miasto": "Kolbudy",
+  "woj": "pomorskie",
+  "druzyny": [
+   "AP Merchel Kolbudy"
+  ],
+  "klucz": "zn-ap-merchel-kolbudy",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~80 px)",
+   "pusty/jednolity obraz"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/ap-merchel-kolbudy.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "koleczkowo": {
+  "nazwa": "AP Koleczkowo",
+  "miasto": "Koleczkowo",
+  "woj": "pomorskie",
+  "druzyny": [
+   "AP Koleczkowo"
+  ],
+  "klucz": "pom-ap-koleczkowo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-ap-koleczkowo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "konarzyny sparta": {
+  "nazwa": "Sparta Konarzyny",
+  "miasto": "Konarzyny",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Sparta Konarzyny"
+  ],
+  "klucz": "zn-sparta-konarzyny",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/sparta-konarzyny.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/sparta-konarzyny.png",
+   "zrodlo": "https://spartakonarzyny.futbolowo.pl/club/8417 (herb https://static.futbolowo.pl/assets/300/9/e/66dd7d95a4c5249cd351933de35f2e394e2b93.jpg)",
+   "licencja": "herb klubu ze strony klubu (futbolowo.pl) — jak dotychczas w grze",
+   "typ": "futbolowo",
+   "url": "https://static.futbolowo.pl/assets/300/9/e/66dd7d95a4c5249cd351933de35f2e394e2b93.jpg",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 59,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "lebork pogon": {
+  "nazwa": "Pogoń Lębork",
+  "miasto": "Lębork",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Pogoń Lębork",
+   "Pogoń II Lębork"
+  ],
+  "klucz": "pom-pogon-lebork",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-pogon-lebork.png",
+  "artykul": "Pogoń Lębork",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/pogon-lebork.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/pogon-lebork (herb https://futbolowe.abceo.pl/images/kluby/pogon-lebork.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/pogon-lebork.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 96,
+   "odleglosc": 64,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "lebunia": {
+  "nazwa": "LKS Łebunia",
+  "miasto": "Łebunia",
+  "woj": "pomorskie",
+  "druzyny": [
+   "LKS Łebunia"
+  ],
+  "klucz": "zn-lks-lebunia",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/lks-lebunia.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/lks-lebunia.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/lks-lebunia (herb https://futbolowe.abceo.pl/images/kluby/lks-lebunia.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/lks-lebunia.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 96,
+   "odleglosc": 97,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "pawlice powisle rakowiec": {
+  "nazwa": "Powiśle Pawlice-Rakowiec",
+  "miasto": "Rakowiec",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Powiśle Pawlice-Rakowiec"
+  ],
+  "klucz": "zn-powisle-pawlice-rakowiec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/powisle-pawlice-rakowiec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/powisle-pawlice-rakowiec.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/powisle-pawlice-rakowiec (herb https://futbolowe.abceo.pl/images/kluby/powisle-pawlice-rakowiec.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/powisle-pawlice-rakowiec.png",
+   "efektywna": 96,
+   "obecnaEfektywna": 128,
+   "odleglosc": 18,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "rowokol smoldzino": {
+  "nazwa": "Rowokół Smołdzino",
+  "miasto": "Smołdzino",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Rowokół Smołdzino"
+  ],
+  "klucz": "zn-rowokol-smoldzino",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)",
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/rowokol-smoldzino.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "sparta sycewice": {
+  "nazwa": "Sparta Sycewice",
+  "miasto": "Sycewice",
+  "woj": "pomorskie",
+  "druzyny": [
+   "Sparta Sycewice",
+   "Sparta II Sycewice"
+  ],
+  "klucz": "pom-sparta-sycewice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-sparta-sycewice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/sparta-sycewice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/sparta-sycewice (herb https://futbolowe.abceo.pl/images/kluby/sparta-sycewice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/sparta-sycewice.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 127,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "waplewo": {
+  "nazwa": "LKS Waplewo",
+  "miasto": "Waplewo",
+  "woj": "pomorskie",
+  "druzyny": [
+   "LKS Waplewo"
+  ],
+  "klucz": "pom-lks-waplewo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-lks-waplewo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "besia warmianka": {
+  "nazwa": "Warmianka Bęsia",
+  "miasto": "Bęsia",
+  "woj": "warmińsko-mazurskie",
+  "druzyny": [
+   "Warmianka Bęsia"
+  ],
+  "klucz": "nowy-warmianka-besia",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-warmianka-besia.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "constract lubawa": {
+  "nazwa": "Constract Lubawa",
+  "miasto": "Grabowo",
+  "woj": "warmińsko-mazurskie",
+  "druzyny": [
+   "Constract Lubawa"
+  ],
+  "klucz": "nowy-wm-constract-lubawa",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-wm-constract-lubawa.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "elk mazur": {
+  "nazwa": "MKS Mazur Ełk",
+  "miasto": "Ełk",
+  "woj": "warmińsko-mazurskie",
+  "druzyny": [
+   "MKS Mazur Ełk",
+   "MKS Mazur II Ełk"
+  ],
+  "klucz": "nowy-wm-mks-mazur-elk",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-wm-mks-mazur-elk.png",
+  "artykul": "Mazur Ełk",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/mks-mazur-elk.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/mazur-elk (herb https://futbolowe.abceo.pl/images/kluby/mazur-elk.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/mazur-elk.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 16,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "iskra smykowko": {
+  "nazwa": "Iskra Smykówko",
+  "miasto": "Smykówko",
+  "woj": "warmińsko-mazurskie",
+  "druzyny": [
+   "Iskra Smykówko"
+  ],
+  "klucz": "nowy-iskra-smykowko",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-iskra-smykowko.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/iskra-smykowko.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-smykowko (herb https://futbolowe.abceo.pl/images/kluby/iskra-smykowko.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/iskra-smykowko.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 96,
+   "odleglosc": 112,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "reszel szansa": {
+  "nazwa": "Szansa Reszel",
+  "miasto": "Reszel",
+  "woj": "warmińsko-mazurskie",
+  "druzyny": [
+   "Szansa Reszel"
+  ],
+  "klucz": "nowy-szansa-reszel",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-szansa-reszel.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "rozental torpeda": {
+  "nazwa": "Torpeda Rożental",
+  "miasto": "Rożental",
+  "woj": "warmińsko-mazurskie",
+  "druzyny": [
+   "Torpeda Rożental"
+  ],
+  "klucz": "nowy-wm-torpeda-rozental",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-wm-torpeda-rozental.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/torpeda-rozental.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/torpeda-rozental (herb https://futbolowe.abceo.pl/images/kluby/torpeda-rozental.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/torpeda-rozental.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 132,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "wilczek wilkowo": {
+  "nazwa": "Wilczek Wilkowo",
+  "miasto": "Wilkowo",
+  "woj": "warmińsko-mazurskie",
+  "druzyny": [
+   "Wilczek Wilkowo"
+  ],
+  "klucz": "nowy-wilczek-wilkowo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-wilczek-wilkowo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/wilczek-wilkowo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/wilczek-wilkowo (herb https://futbolowe.abceo.pl/images/kluby/wilczek-wilkowo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/wilczek-wilkowo.png",
+   "efektywna": 224,
+   "obecnaEfektywna": 112,
+   "odleglosc": 23,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "baltyk koszalin": {
+  "nazwa": "Bałtyk Koszalin",
+  "miasto": "Koszalin",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Bałtyk II Koszalin"
+  ],
+  "klucz": "pom-baltyk-koszalin",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/pomorskie/pom-baltyk-koszalin.png",
+  "artykul": "Bałtyk Koszalin",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/baltyk-koszalin.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/baltyk-koszalin (herb https://futbolowe.abceo.pl/images/kluby/baltyk-koszalin.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/baltyk-koszalin.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 112,
+   "odleglosc": 118,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "barzkowice wodr": {
+  "nazwa": "WODR Barzkowice",
+  "miasto": "Barzkowice",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "WODR Barzkowice"
+  ],
+  "klucz": "zp-wodr-barzkowice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-wodr-barzkowice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "bobolice mechanik": {
+  "nazwa": "Mechanik Bobolice",
+  "miasto": "Bobolice",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Mechanik Bobolice"
+  ],
+  "klucz": "zp-mechanik-bobolice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-mechanik-bobolice.png",
+  "artykul": "Mechanik Bobolice",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/mechanik-bobolice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/mechanik-bobolice (herb https://futbolowe.abceo.pl/images/kluby/mechanik-bobolice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/mechanik-bobolice.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 112,
+   "odleglosc": 137,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "chemik police": {
+  "nazwa": "Chemik Police",
+  "miasto": "Police",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Chemik Police",
+   "Chemik II Police",
+   "Chemik III Police"
+  ],
+  "klucz": "zp-chemik-police",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-chemik-police.png",
+  "artykul": "KP Chemik Police",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/chemik-police.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/chemik-police (herb https://futbolowe.abceo.pl/images/kluby/chemik-police.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/chemik-police.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 128,
+   "odleglosc": 113,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "chociwel piast": {
+  "nazwa": "Piast Chociwel",
+  "miasto": "Chociwel",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Piast Chociwel"
+  ],
+  "klucz": "zp-piast-chociwel",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-piast-chociwel.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/piast-chociwel.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/piast-chociwel (herb https://futbolowe.abceo.pl/images/kluby/piast-chociwel.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/piast-chociwel.png",
+   "efektywna": 96,
+   "obecnaEfektywna": 128,
+   "odleglosc": 79,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "darlovia darlowo": {
+  "nazwa": "Darłovia Darłowo",
+  "miasto": "Darłowo",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Darłovia Darłowo"
+  ],
+  "klucz": "zp-darlovia-darlowo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-darlovia-darlowo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/darlovia-darlowo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/darlovia-darlowo (herb https://futbolowe.abceo.pl/images/kluby/darlovia-darlowo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/darlovia-darlowo.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 19,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "energetyk gryfino": {
+  "nazwa": "Energetyk Gryfino",
+  "miasto": "Gryfino",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Energetyk Gryfino",
+   "Energetyk II Gryfino"
+  ],
+  "klucz": "zp-energetyk-gryfino",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-energetyk-gryfino.png",
+  "artykul": "Energetyk Gryfino",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/energetyk-gryfino.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/energetyk-gryfino (herb https://futbolowe.abceo.pl/images/kluby/energetyk-gryfino.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/energetyk-gryfino.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 16,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "golczewo iskra": {
+  "nazwa": "Iskra Golczewo",
+  "miasto": "Golczewo",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Iskra Golczewo"
+  ],
+  "klucz": "zp-iskra-golczewo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-iskra-golczewo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/iskra-golczewo.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-golczewo (herb https://futbolowe.abceo.pl/images/kluby/iskra-golczewo.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/iskra-golczewo.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 45,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "grom szwecja": {
+  "nazwa": "Grom Szwecja",
+  "miasto": "Szwecja",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Grom Szwecja"
+  ],
+  "klucz": "zp-grom-szwecja",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-grom-szwecja.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/grom-szwecja.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/grom-szwecja (herb https://futbolowe.abceo.pl/images/kluby/grom-szwecja.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/grom-szwecja.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 59,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "gryf kamien pomorski": {
+  "nazwa": "Gryf Kamień Pomorski",
+  "miasto": "Kamień Pomorski",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Gryf Kamień Pomorski"
+  ],
+  "klucz": "zp-gryf-kamien-pomorski",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-gryf-kamien-pomorski.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gryf-kamien-pomorski.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gryf-kamien-pomorski (herb https://futbolowe.abceo.pl/images/kluby/gryf-kamien-pomorski.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gryf-kamien-pomorski.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 43,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "gwardia koszalin": {
+  "nazwa": "Gwardia Koszalin",
+  "miasto": "Koszalin",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Gwardia Koszalin",
+   "Gwardia II Koszalin"
+  ],
+  "klucz": "zp-gwardia-koszalin",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-gwardia-koszalin.png",
+  "artykul": "Gwardia Koszalin",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gwardia-koszalin.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gwardia-koszalin (herb https://futbolowe.abceo.pl/images/kluby/gwardia-koszalin.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gwardia-koszalin.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 224,
+   "odleglosc": 132,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "mielno saturn": {
+  "nazwa": "Saturn Mielno",
+  "miasto": "Mielno",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Saturn Mielno"
+  ],
+  "klucz": "zp-saturn-mielno",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-saturn-mielno.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/saturn-mielno.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/saturn-mielno (herb https://futbolowe.abceo.pl/images/kluby/saturn-mielno.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/saturn-mielno.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 115,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "mosty promien": {
+  "nazwa": "Promień Mosty",
+  "miasto": "Mosty",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Promień Mosty"
+  ],
+  "klucz": "zp-promien-mosty",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-promien-mosty.png",
+  "artykul": "Promień Mosty",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/promien-mosty.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/promien-mosty (herb https://futbolowe.abceo.pl/images/kluby/promien-mosty.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/promien-mosty.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 112,
+   "odleglosc": 134,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "myslino plomien": {
+  "nazwa": "Płomień Myślino",
+  "miasto": "Myślino",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Płomień Myślino"
+  ],
+  "klucz": "zp-plomien-myslino",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-plomien-myslino.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/plomien-myslino.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/plomien-myslino (herb https://futbolowe.abceo.pl/images/kluby/plomien-myslino.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/plomien-myslino.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 26,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "nowogard pomorzanin": {
+  "nazwa": "Pomorzanin Nowogard",
+  "miasto": "Nowogard",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Pomorzanin Nowogard"
+  ],
+  "klucz": "zp-pomorzanin-nowogard",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-pomorzanin-nowogard.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "pomorzanin slawoborze": {
+  "nazwa": "Pomorzanin Sławoborze",
+  "miasto": "Sławoborze",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Pomorzanin Sławoborze"
+  ],
+  "klucz": "zp-pomorzanin-slawoborze",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-pomorzanin-slawoborze.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/pomorzanin-slawoborze.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/pomorzanin-slawoborze (herb https://futbolowe.abceo.pl/images/kluby/pomorzanin-slawoborze.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/pomorzanin-slawoborze.png",
+   "efektywna": 96,
+   "obecnaEfektywna": 128,
+   "odleglosc": 142,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "przelewice wicher": {
+  "nazwa": "Wicher Przelewice",
+  "miasto": "Przelewice",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Wicher Przelewice"
+  ],
+  "klucz": "zp-wicher-przelewice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-wicher-przelewice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "rewal rewalskie wybrzeze": {
+  "nazwa": "Wybrzeże Rewalskie Rewal",
+  "miasto": "Rewal",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Wybrzeże Rewalskie Rewal"
+  ],
+  "klucz": "zp-wybrzeze-rewalskie-rewal",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-wybrzeze-rewalskie-rewal.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/wybrzeze-rewalskie-rewal.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/wybrzeze-rewalskie-rewal (herb https://futbolowe.abceo.pl/images/kluby/wybrzeze-rewalskie-rewal.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/wybrzeze-rewalskie-rewal.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 96,
+   "odleglosc": 103,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "salos szczecin": {
+  "nazwa": "Salos Szczecin",
+  "miasto": "Szczecin",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Salos Szczecin"
+  ],
+  "klucz": "zp-salos-szczecin",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-salos-szczecin.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "sianow victoria": {
+  "nazwa": "Victoria Sianów",
+  "miasto": "Sianów",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Victoria Sianów"
+  ],
+  "klucz": "zp-victoria-sianow",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-victoria-sianow.png",
+  "artykul": "Victoria Sianów",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/victoria-sianow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/victoria-sianow (herb https://futbolowe.abceo.pl/images/kluby/victoria-sianow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/victoria-sianow.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 192,
+   "odleglosc": 50,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "skibno victoria": {
+  "nazwa": "Victoria KS Skibno",
+  "miasto": "Skibno",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Victoria II/KS Skibno"
+  ],
+  "klucz": "zn-victoria-ii-ks-skibno",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/znalezione/victoria-ii-ks-skibno.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "szczecin vielgovia": {
+  "nazwa": "Vielgovia Szczecin",
+  "miasto": "Szczecin",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Vielgovia Szczecin"
+  ],
+  "klucz": "zp-vielgovia-szczecin",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~80 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-vielgovia-szczecin.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "wyszewo zefir": {
+  "nazwa": "Zefir Wyszewo",
+  "miasto": "Wyszewo",
+  "woj": "zachodniopomorskie",
+  "druzyny": [
+   "Zefir Wyszewo"
+  ],
+  "klucz": "zp-zefir-wyszewo",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/zachodniopomorskie/zp-zefir-wyszewo.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "amator rudziniec": {
+  "nazwa": "Amator Rudziniec",
+  "miasto": "Rudziniec",
+  "woj": "śląskie",
+  "druzyny": [
+   "Amator Rudziniec"
+  ],
+  "klucz": "nowy-sla-amator-rudziniec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-amator-rudziniec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "bierun gol piast": {
+  "nazwa": "Piast Gol Bieruń",
+  "miasto": "Bieruń",
+  "woj": "śląskie",
+  "druzyny": [
+   "Piast Gol Bieruń"
+  ],
+  "klucz": "nowy-sla-piast-gol-bierun",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-piast-gol-bierun.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "blekitni herby": {
+  "nazwa": "Błękitni Herby",
+  "miasto": "Herby",
+  "woj": "śląskie",
+  "druzyny": [
+   "Błękitni Herby"
+  ],
+  "klucz": "nowy-sla-blekitni-herby",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-blekitni-herby.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "blyskawica konczyce wielkie": {
+  "nazwa": "Błyskawica Kończyce Wielkie",
+  "miasto": "Kończyce Wielkie",
+  "woj": "śląskie",
+  "druzyny": [
+   "Błyskawica Kończyce Wielkie"
+  ],
+  "klucz": "nowy-sla-blyskawica-konczyce-wielkie",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-blyskawica-konczyce-wielkie.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/blyskawica-konczyce-wielkie.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/blyskawica-konczyce-wielkie (herb https://futbolowe.abceo.pl/images/kluby/blyskawica-konczyce-wielkie.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/blyskawica-konczyce-wielkie.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 45,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "bobrowniki orzel": {
+  "nazwa": "Orzeł Bobrowniki",
+  "miasto": "Bobrowniki",
+  "woj": "śląskie",
+  "druzyny": [
+   "Orzeł Bobrowniki"
+  ],
+  "klucz": "nowy-sla-orzel-bobrowniki",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-orzel-bobrowniki.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "brudzowice niwy": {
+  "nazwa": "Niwy Brudzowice",
+  "miasto": "Brudzowice",
+  "woj": "śląskie",
+  "druzyny": [
+   "Niwy Brudzowice"
+  ],
+  "klucz": "nowy4-niwy-brudzowice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-niwy-brudzowice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "chudow gwiazda": {
+  "nazwa": "Gwiazda Chudów",
+  "miasto": "Chudów",
+  "woj": "śląskie",
+  "druzyny": [
+   "Gwiazda Chudów"
+  ],
+  "klucz": "nowy-sla-gwiazda-chudow",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-gwiazda-chudow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gwiazda-chudow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gwiazda-chudow (herb https://futbolowe.abceo.pl/images/kluby/gwiazda-chudow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gwiazda-chudow.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 128,
+   "odleglosc": 91,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "cisiec maksymilian": {
+  "nazwa": "Maksymilian Cisiec",
+  "miasto": "Cisiec",
+  "woj": "śląskie",
+  "druzyny": [
+   "Maksymilian Cisiec"
+  ],
+  "klucz": "nowy-sla-maksymilian-cisiec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-maksymilian-cisiec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/maksymilian-cisiec.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/maksymilian-cisiec (herb https://futbolowe.abceo.pl/images/kluby/maksymilian-cisiec.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/maksymilian-cisiec.png",
+   "efektywna": 128,
+   "obecnaEfektywna": 112,
+   "odleglosc": 37,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "czapla kryry": {
+  "nazwa": "Czapla Kryry",
+  "miasto": "Kryry",
+  "woj": "śląskie",
+  "druzyny": [
+   "Czapla Kryry"
+  ],
+  "klucz": null,
+  "uwagi": [
+   "generowany"
+  ],
+  "plik": null,
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "czarni nowa wies": {
+  "nazwa": "Czarni Nowa Wieś",
+  "miasto": "Nowa Wieś",
+  "woj": "śląskie",
+  "druzyny": [
+   "Czarni Nowa Wieś",
+   "Czarni II Nowa Wieś"
+  ],
+  "klucz": "nowy-sla-czarni-nowa-wies",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-czarni-nowa-wies.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/czarni-nowa-wies.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/czarni-nowa-wies (herb https://futbolowe.abceo.pl/images/kluby/czarni-nowa-wies.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/czarni-nowa-wies.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 224,
+   "odleglosc": 49,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "czulowianka tychy": {
+  "nazwa": "Czułowianka Tychy",
+  "miasto": "Tychy",
+  "woj": "śląskie",
+  "druzyny": [
+   "Czułowianka Tychy"
+  ],
+  "klucz": "nowy-sla-czulowianka-tychy",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-czulowianka-tychy.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/czulowianka-tychy.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/czulowianka-tychy (herb https://futbolowe.abceo.pl/images/kluby/czulowianka-tychy.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/czulowianka-tychy.png",
+   "efektywna": 192,
+   "obecnaEfektywna": 160,
+   "odleglosc": 14,
+   "lepszy": true,
+   "decyzja": "auto"
+  }
+ },
+ "dabrowa gornicza zaglebie": {
+  "nazwa": "Zagłębie Dąbrowa Górnicza",
+  "miasto": "Dąbrowa Górnicza",
+  "woj": "śląskie",
+  "druzyny": [
+   "Zagłębie Dąbrowa Górnicza",
+   "Zagłębie II Dąbrowa Górnicza"
+  ],
+  "klucz": "nowy-sla-zaglebie-dabrowa-gornicza",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-zaglebie-dabrowa-gornicza.png",
+  "artykul": "Zagłębie Dąbrowa Górnicza",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/zaglebie-dabrowa-gornicza.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/zaglebie-dabrowa-gornicza (herb https://futbolowe.abceo.pl/images/kluby/zaglebie-dabrowa-gornicza.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/zaglebie-dabrowa-gornicza.png",
+   "efektywna": 96,
+   "obecnaEfektywna": 128,
+   "odleglosc": 40,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "dragon rusinowice": {
+  "nazwa": "Dragon Rusinowice",
+  "miasto": "Rusinowice",
+  "woj": "śląskie",
+  "druzyny": [
+   "Dragon Rusinowice"
+  ],
+  "klucz": "nowy-sla-dragon-rusinowice",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-dragon-rusinowice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "fortuna wyry": {
+  "nazwa": "Fortuna Wyry",
+  "miasto": "Wyry",
+  "woj": "śląskie",
+  "druzyny": [
+   "Fortuna Wyry"
+  ],
+  "klucz": "nowy-sla-fortuna-wyry",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-fortuna-wyry.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "gwarek zabrze": {
+  "nazwa": "Gwarek Zabrze",
+  "miasto": "Zabrze",
+  "woj": "śląskie",
+  "druzyny": [
+   "Gwarek Zabrze"
+  ],
+  "klucz": "nowy-sla-gwarek-zabrze",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-gwarek-zabrze.png",
+  "artykul": "Gwarek Zabrze",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/gwarek-zabrze.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/gwarek-zabrze (herb https://futbolowe.abceo.pl/images/kluby/gwarek-zabrze.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/gwarek-zabrze.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 192,
+   "odleglosc": 113,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "halny przyborow": {
+  "nazwa": "Halny Przyborów",
+  "miasto": "Przyborów",
+  "woj": "śląskie",
+  "druzyny": [
+   "Halny Przyborów"
+  ],
+  "klucz": "nowy4-halny-przyborow",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-halny-przyborow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "huragan jezioro": {
+  "nazwa": "Huragan Jezioro",
+  "miasto": "Jezioro",
+  "woj": "śląskie",
+  "druzyny": [
+   "Huragan Jezioro"
+  ],
+  "klucz": "nowy4-huragan-jezioro",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-huragan-jezioro.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/huragan-jezioro.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/huragan-jezioro (herb https://futbolowe.abceo.pl/images/kluby/huragan-jezioro.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/huragan-jezioro.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 128,
+   "odleglosc": 114,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "iskra iskrzyczyn": {
+  "nazwa": "Iskra Iskrzyczyn",
+  "miasto": "Iskrzyczyn",
+  "woj": "śląskie",
+  "druzyny": [
+   "Iskra Iskrzyczyn"
+  ],
+  "klucz": "nowy-sla-iskra-iskrzyczyn",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-iskra-iskrzyczyn.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/iskra-iskrzyczyn.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-iskrzyczyn (herb https://futbolowe.abceo.pl/images/kluby/iskra-iskrzyczyn.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/iskra-iskrzyczyn.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 7,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "jankowice orzel": {
+  "nazwa": "Orzeł Jankowice",
+  "miasto": "Jankowice",
+  "woj": "śląskie",
+  "druzyny": [
+   "Orzeł Jankowice"
+  ],
+  "klucz": "nowy-sla-orzel-jankowice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-orzel-jankowice.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/orzel-jankowice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/orzel-jankowice (herb https://futbolowe.abceo.pl/images/kluby/orzel-jankowice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/orzel-jankowice.png",
+   "efektywna": 96,
+   "obecnaEfektywna": 128,
+   "odleglosc": 115,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "javafit sosnowiec": {
+  "nazwa": "JavaFit Sosnowiec",
+  "miasto": "Sosnowiec",
+  "woj": "śląskie",
+  "druzyny": [
+   "JavaFit Sosnowiec"
+  ],
+  "klucz": "nowy-sla-javafit-sosnowiec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-javafit-sosnowiec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "katowice rozwoj": {
+  "nazwa": "Rozwój Katowice",
+  "miasto": "Katowice",
+  "woj": "śląskie",
+  "druzyny": [
+   "Rozwój Katowice"
+  ],
+  "klucz": "nowy-sla-rozwoj-katowice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-rozwoj-katowice.png",
+  "artykul": "Rozwój Katowice",
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/rozwoj-katowice.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/rozwoj-katowice (herb https://futbolowe.abceo.pl/images/kluby/rozwoj-katowice.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/rozwoj-katowice.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 96,
+   "odleglosc": 130,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "kobyla plomien": {
+  "nazwa": "Płomień Kobyla",
+  "miasto": "Kobyla",
+  "woj": "śląskie",
+  "druzyny": [
+   "Płomień Kobyla"
+  ],
+  "klucz": "nowy-sla-plomien-kobyla",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-plomien-kobyla.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "miasteczko odra slaskie": {
+  "nazwa": "Odra Miasteczko Śląskie",
+  "miasto": "Miasteczko Śląskie",
+  "woj": "śląskie",
+  "druzyny": [
+   "Odra Miasteczko Śląskie"
+  ],
+  "klucz": "nowy-sla-odra-miasteczko-slaskie",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-odra-miasteczko-slaskie.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/odra-miasteczko-slaskie.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/odra-miasteczko-slaskie (herb https://futbolowe.abceo.pl/images/kluby/odra-miasteczko-slaskie.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/odra-miasteczko-slaskie.png",
+   "efektywna": 112,
+   "obecnaEfektywna": 128,
+   "odleglosc": 26,
+   "lepszy": false,
+   "decyzja": "gorszy"
+  }
+ },
+ "mszana start": {
+  "nazwa": "Start Mszana",
+  "miasto": "Mszana",
+  "woj": "śląskie",
+  "druzyny": [
+   "Start Mszana",
+   "Start II Mszana"
+  ],
+  "klucz": "nowy-sla-start-mszana",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-start-mszana.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "niewiadom polonia": {
+  "nazwa": "Polonia Niewiadom",
+  "miasto": "Rybnik",
+  "woj": "śląskie",
+  "druzyny": [
+   "Polonia Niewiadom"
+  ],
+  "klucz": "nowy-sla-polonia-niewiadom",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-polonia-niewiadom.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "olsztyn sokol": {
+  "nazwa": "Sokół Olsztyn",
+  "miasto": "Olsztyn",
+  "woj": "śląskie",
+  "druzyny": [
+   "Sokół Olsztyn"
+  ],
+  "klucz": "nowy-sla-sokol-olsztyn",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-sokol-olsztyn.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/sokol-olsztyn.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/sokol-olsztyn (herb https://futbolowe.abceo.pl/images/kluby/sokol-olsztyn.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/sokol-olsztyn.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 224,
+   "odleglosc": 103,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "orzel paczyna": {
+  "nazwa": "Orzeł Paczyna",
+  "miasto": "Paczyna",
+  "woj": "śląskie",
+  "druzyny": [
+   "Orzeł Paczyna"
+  ],
+  "klucz": "nowy4-orzel-paczyna",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-orzel-paczyna.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "orzel pawonkow": {
+  "nazwa": "Orzeł Pawonków",
+  "miasto": "Pawonków",
+  "woj": "śląskie",
+  "druzyny": [
+   "Orzeł Pawonków"
+  ],
+  "klucz": "nowy-sla-orzel-pawonkow",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-orzel-pawonkow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {
+   "plik": "/home/user/Dziewiatka/gra-menedzer/scripts/oryginaly/dane/kandydaci/orzel-pawonkow.png",
+   "zrodlo": "https://futbolowe.abceo.pl/klub/orzel-pawonkow (herb https://futbolowe.abceo.pl/images/kluby/orzel-pawonkow.png)",
+   "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+   "typ": "abceo",
+   "url": "https://futbolowe.abceo.pl/images/kluby/orzel-pawonkow.png",
+   "efektywna": 160,
+   "obecnaEfektywna": 224,
+   "odleglosc": 109,
+   "lepszy": true,
+   "decyzja": "przeglad"
+  }
+ },
+ "orzel zablocie": {
+  "nazwa": "Orzeł Zabłocie",
+  "miasto": "Zabłocie",
+  "woj": "śląskie",
+  "druzyny": [
+   "Orzeł Zabłocie"
+  ],
+  "klucz": "nowy-sla-orzel-zablocie",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-orzel-zablocie.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "pawlow piast": {
+  "nazwa": "Piast Pawłów",
+  "miasto": "Zabrze",
+  "woj": "śląskie",
+  "druzyny": [
+   "Piast Pawłów"
+  ],
+  "klucz": "nowy-sla-piast-pawlow",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-piast-pawlow.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "rapid slaski wodzislaw": {
+  "nazwa": "Rapid Wodzisław Śląski",
+  "miasto": "Wodzisław Śląski",
+  "woj": "śląskie",
+  "druzyny": [
+   "Rapid Wodzisław Śląski"
+  ],
+  "klucz": "nowy-sla-rapid-wodzislaw-slaski",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~64 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-rapid-wodzislaw-slaski.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "ruda slaska slavia": {
+  "nazwa": "Slavia Ruda Śląska",
+  "miasto": "Ruda Śląska",
+  "woj": "śląskie",
+  "druzyny": [
+   "Slavia Ruda Śląska"
+  ],
+  "klucz": "nowy-sla-slavia-ruda-slaska",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-slavia-ruda-slaska.png",
+  "artykul": "Slavia Ruda Śląska (piłka nożna)",
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "swierklaniec unia": {
+  "nazwa": "Unia Świerklaniec",
+  "miasto": "Świerklaniec",
+  "woj": "śląskie",
+  "druzyny": [
+   "Unia Świerklaniec"
+  ],
+  "klucz": "nowy-sla-unia-swierklaniec",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~80 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-unia-swierklaniec.png",
+  "artykul": null,
+  "wersja": 3,
+  "kandydat": {}
+ },
+ "tucznawa zaglebiak": {
+  "nazwa": "Zagłębiak Tucznawa",
+  "miasto": "Dąbrowa Górnicza",
+  "woj": "śląskie",
+  "druzyny": [
+   "Zagłębiak Tucznawa"
+  ],
+  "klucz": "nowy-sla-zaglebiak-tucznawa",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-sla-zaglebiak-tucznawa.png",
+  "artykul": null,
+  "wersja": 3,
   "kandydat": {}
  }
 }

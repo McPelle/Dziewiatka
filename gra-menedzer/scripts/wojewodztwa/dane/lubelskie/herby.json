@@ -182,7 +182,12 @@
  "82": {
   "status": "nowy",
   "klucz": "82",
-  "zrodlo": "https://static.regiowyniki.pl/flags/82.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/2/6c8d67a07ddbe674db99cba4a82f2334a65373.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://mosir_huragan_js.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Huragan Międzyrzec Podlaski”",
+  "podobienstwo": 0.983,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/82.jpg",
   "kolory": [
    "#f01010",
    "#101070"
@@ -218,7 +223,12 @@
  "31": {
   "status": "nowy",
   "klucz": "31",
-  "zrodlo": "https://static.regiowyniki.pl/flags/31.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/3/0ce6a6e68779c49b0a0584255311f02b0e4a02.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://terespol.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Granica Terespol”",
+  "podobienstwo": 0.739,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/31.jpg",
   "kolory": [
    "#d03010",
    "#f0f0f0"
@@ -749,10 +759,15 @@
  "9479": {
   "status": "nowy",
   "klucz": "9479",
-  "zrodlo": "https://static.regiowyniki.pl/flags/9479.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/b/ca140b43c59b6e38fd471308c1ba799cad6f53.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lesovia.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Lesovia Trzebieszów”",
+  "podobienstwo": 0.969,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/9479.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d03030"
+   "#101010"
   ]
  },
  "8372": {
@@ -776,7 +791,12 @@
  "95": {
   "status": "nowy",
   "klucz": "95",
-  "zrodlo": "https://static.regiowyniki.pl/flags/95.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/b/9/c726b9e2839bad467d650e42f72703a71ae18d.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://niwajuniorzy.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Niwa Łomazy”",
+  "podobienstwo": 0.981,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/95.jpg",
   "kolory": [
    "#107090",
    "#f0f0f0"
@@ -821,10 +841,15 @@
  "19": {
   "status": "nowy",
   "klucz": "19",
-  "zrodlo": "https://static.regiowyniki.pl/flags/19.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/0/19f5f56a04914f129f919a1c4dd653c40ef006.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://sparta-rejowiec-fabryczny.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Sparta Rejowiec Fabryczny”",
+  "podobienstwo": 0.959,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/19.jpg",
   "kolory": [
-   "#f0f0f0",
-   "#109010"
+   "#f01010",
+   "#f0f0f0"
   ]
  },
  "18": {
@@ -848,7 +873,12 @@
  "46": {
   "status": "nowy",
   "klucz": "46",
-  "zrodlo": "https://static.regiowyniki.pl/flags/46.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/0/de6f1eb3d085469a210873a4b7716294c5795c.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://startkrasnystaw1944.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Start Krasnystaw”",
+  "podobienstwo": 0.969,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/46.jpg",
   "kolory": [
    "#1070b0",
    "#d03010"
@@ -857,7 +887,12 @@
  "103": {
   "status": "nowy",
   "klucz": "103",
-  "zrodlo": "https://static.regiowyniki.pl/flags/103.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/7/ccd5fd1db01c55d9e248a6f784bf483f1c24f9.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://sawena.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Sawena Sawin”",
+  "podobienstwo": 0.983,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/103.jpg",
   "kolory": [
    "#f01010",
    "#f0f010"
@@ -866,10 +901,15 @@
  "104": {
   "status": "nowy",
   "klucz": "104",
-  "zrodlo": "https://static.regiowyniki.pl/flags/104.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/f/9b1e904ff76563f87b224440217e6affe25e82.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://kslesniowice.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Astra Leśniowice”",
+  "podobienstwo": 0.711,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/104.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#101010"
   ]
  },
  "38": {
@@ -884,7 +924,12 @@
  "7311": {
   "status": "nowy",
   "klucz": "7311",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7311.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/8/7cf59c49e5a3e081b94b7b91184bd9ddcc81c8.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://zniczsiennicarozana.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Znicz Siennica Różana”",
+  "podobienstwo": 0.997,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/7311.jpg",
   "kolory": [
    "#f0f0f0",
    "#d03030"
@@ -893,7 +938,12 @@
  "96": {
   "status": "nowy",
   "klucz": "96",
-  "zrodlo": "https://static.regiowyniki.pl/flags/96.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/d/879c5bd373efcefcb3266b5b9635fae303e132.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://spoldzielca.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Spółdzielca Siedliszcze”",
+  "podobienstwo": 0.975,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/96.jpg",
   "kolory": [
    "#f03030",
    "#101010"
@@ -947,7 +997,12 @@
  "112": {
   "status": "nowy",
   "klucz": "112",
-  "zrodlo": "https://static.regiowyniki.pl/flags/112.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/d/fbf683f72bfff08e98bc4ed129a41545a0af2e.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://orzelurzedow.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Orzeł Urzędów”",
+  "podobienstwo": 0.95,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/112.jpg",
   "kolory": [
    "#f01010",
    "#f0f0f0"
@@ -1325,7 +1380,12 @@
  "7961": {
   "status": "nowy",
   "klucz": "7961",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7961.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/8/680bf3fefc503c60b393554721812031ae79f6.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://rksrakovia.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „GKS Relax Księżpol”",
+  "podobienstwo": 0.895,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/7961.jpg",
   "kolory": [
    "#1010f0",
    "#f0f0f0"
@@ -1352,7 +1412,12 @@
  "69": {
   "status": "nowy",
   "klucz": "69",
-  "zrodlo": "https://static.regiowyniki.pl/flags/69.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/1/4/53a9e9a14a8332087458c3bb7b28243445ee68.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://gromrozaniec2.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Grom Różaniec”",
+  "podobienstwo": 0.951,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/69.jpg",
   "kolory": [
    "#f0f0f0",
    "#303030"
@@ -1370,10 +1435,15 @@
  "169": {
   "status": "nowy",
   "klucz": "169",
-  "zrodlo": "https://static.regiowyniki.pl/flags/169.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/b/64b77ea7949fe0313501526e974ad9eb59dfb9.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lksmetalowiecgorajsenior.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „LKS Metalowiec Goraj”",
+  "podobienstwo": 0.973,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/169.jpg",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#101010"
   ]
  },
  "241": {
@@ -1535,7 +1605,12 @@
  "5969": {
   "status": "nowy",
   "klucz": "5969",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5969.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/b/3f57313a4d6c82f3a65722f8323180a8c99d34.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://badboyszastawie.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Bad Boys Zastawie”",
+  "podobienstwo": 0.979,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/5969.jpg",
   "kolory": [
    "#f01030",
    "#d01030"
@@ -1580,7 +1655,12 @@
  "26": {
   "status": "nowy",
   "klucz": "26",
-  "zrodlo": "https://static.regiowyniki.pl/flags/26.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/a/2a2bbe9af4ba0484268e632cb4eed8414bd7c7.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://orkan-wojcieszkow.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Orkan Wojcieszków”",
+  "podobienstwo": 0.983,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/26.jpg",
   "kolory": [
    "#f0f0f0",
    "#501010"
@@ -1607,16 +1687,26 @@
  "100": {
   "status": "nowy",
   "klucz": "100",
-  "zrodlo": "https://static.regiowyniki.pl/flags/100.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/6/0/a432ddc2e0722d3d4d507455f85ae71b02aec4.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://agrossuchawa.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Agros Suchawa”",
+  "podobienstwo": 0.973,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/100.jpg",
   "kolory": [
-   "#3070d0",
-   "#f0f050"
+   "#f0f050",
+   "#3070f0"
   ]
  },
  "105": {
   "status": "nowy",
   "klucz": "105",
-  "zrodlo": "https://static.regiowyniki.pl/flags/105.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/d/c/2f205909e04db992152b83353aaa636e661046.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://vojslawia.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Vojsławia Wojsławice”",
+  "podobienstwo": 0.759,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/105.jpg",
   "kolory": [
    "#5050f0",
    "#d03010"
@@ -1625,7 +1715,12 @@
  "101": {
   "status": "nowy",
   "klucz": "101",
-  "zrodlo": "https://static.regiowyniki.pl/flags/101.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/9/0ca8198ce49b08aa9ac59b1db952006f439672.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://hutnikdubeczno.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Hutnik Dubeczno”",
+  "podobienstwo": 0.972,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/101.jpg",
   "kolory": [
    "#f0d010",
    "#101010"
@@ -1745,7 +1840,12 @@
  "9895": {
   "status": "nowy",
   "klucz": "9895",
-  "zrodlo": "https://static.regiowyniki.pl/flags/9895.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/d/fbf683f72bfff08e98bc4ed129a41545a0af2e.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://orzelurzedow.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Orzeł Urzędów”",
+  "podobienstwo": 0.95,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/9895.jpg",
   "kolory": [
    "#f01010",
    "#f0f0f0"
@@ -2072,10 +2172,15 @@
  "170": {
   "status": "nowy",
   "klucz": "170",
-  "zrodlo": "https://static.regiowyniki.pl/flags/170.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/0/68eb3fb1998f4184b191cc8bdc632faf5db650.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://cosmosjuniorzy.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Cosmos Józefów”",
+  "podobienstwo": 0.777,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/170.jpg",
   "kolory": [
-   "#105090",
-   "#f0f0f0"
+   "#3090d0",
+   "#3090b0"
   ]
  },
  "162": {
@@ -2117,7 +2222,12 @@
  "172": {
   "status": "nowy",
   "klucz": "172",
-  "zrodlo": "https://static.regiowyniki.pl/flags/172.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/e/dc143e47fc6341027df819600ffd1540c4e5a4.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://tarpan1989.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Tarpan Korchów”",
+  "podobienstwo": 0.82,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/172.jpg",
   "kolory": [
    "#905010",
    "#105030"
@@ -2126,10 +2236,15 @@
  "1494": {
   "status": "nowy",
   "klucz": "1494",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1494.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/b/d6a389103363ee3e4d720e6bcf389e15c9632f.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://alwabrodymalen.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Alwa Brody Małe”",
+  "podobienstwo": 0.895,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1494.jpg",
   "kolory": [
    "#f0f0f0",
-   "#107010"
+   "#101010"
   ]
  },
  "239": {
@@ -2162,10 +2277,15 @@
  "530": {
   "status": "nowy",
   "klucz": "530",
-  "zrodlo": "https://static.regiowyniki.pl/flags/530.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/c/725030b01dc0f05c24b01ca82a85a7d3e68c32.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://granicatrampkarze.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Granica Lubycza Królewska”",
+  "podobienstwo": 0.928,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/530.jpg",
   "kolory": [
-   "#305030",
-   "#105030"
+   "#107010",
+   "#f01010"
   ]
  },
  "177": {
@@ -2180,10 +2300,15 @@
  "532": {
   "status": "nowy",
   "klucz": "532",
-  "zrodlo": "https://static.regiowyniki.pl/flags/532.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/4/82df7da2d9c1af966a91cadd86c7920a2b17be.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://ruchmachnow.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Ruch Machnów Nowy”",
+  "podobienstwo": 0.841,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/532.jpg",
   "kolory": [
    "#f01010",
-   "#505050"
+   "#303030"
   ]
  },
  "9309": {
@@ -2210,19 +2335,29 @@
  "525": {
   "status": "nowy",
   "klucz": "525",
-  "zrodlo": "https://static.regiowyniki.pl/flags/525.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/8/b5f4e05ca9454c55f0706e1147f4a9cb619305.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://szyszla-tarnoszyn.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Szyszła Tarnoszyn”",
+  "podobienstwo": 0.991,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/525.jpg",
   "kolory": [
    "#f0f0f0",
-   "#107010"
+   "#109010"
   ]
  },
  "175": {
   "status": "nowy",
   "klucz": "175",
-  "zrodlo": "https://static.regiowyniki.pl/flags/175.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/6/e0c582ac745edce58b75d4bb7ea3d40c1d235c.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://perlatelatyn.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Perła Telatyn”",
+  "podobienstwo": 0.923,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/175.jpg",
   "kolory": [
-   "#305010",
-   "#903030"
+   "#d01010",
+   "#307010"
   ]
  }
 }
