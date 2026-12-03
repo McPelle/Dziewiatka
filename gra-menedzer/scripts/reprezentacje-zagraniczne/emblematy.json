@@ -1819,5 +1819,24 @@
    "miejsce": "dol"
   },
   "opis": "czerwona tarcza z żółtą piłką, napis CFA"
+ },
+ "TPE": {
+  "ksztalt": "kolo",
+  "tlo": [
+   "#ffffff"
+  ],
+  "obwodka": "#003399",
+  "obwodka2": "#e10012",
+  "motyw": {
+   "typ": "pilka",
+   "kolor": "#003399",
+   "kolor2": "#ffffff"
+  },
+  "tekst": {
+   "t": "CTFA",
+   "kolor": "#e10012",
+   "miejsce": "dol"
+  },
+  "opis": "znak związku piłkarskiego Chińskiego Tajpej w barwach niebiesko-biało-czerwonych"
  }
 }

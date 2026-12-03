@@ -1,5 +1,6 @@
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
+import { zaplanujSuperpuchar } from "./superpucharNaZywo";
 import { dopKlubu, narzKlubu, narzOsoby, dopOsoby } from "./odmiana";
 import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
 import { realnyTransfer, wolnyPodpisze, miejsceWKadrze } from "./rynekRealia";
@@ -1772,6 +1773,12 @@ function superpucharPolski(s: StanGry, ekstraklasa: string[]) {
   if (!ppId) ppId = ekstraklasa[1];
   const A = s.kluby[mistrzId], B = s.kluby[ppId];
   if (!A || !B) return;
+  if (mistrzId === s.mojKlub || ppId === s.mojKlub) { // klub gracza w Superpucharze — mecz na żywo w swoim terminie (lipiec), engine/superpucharNaZywo.ts
+    if (!(s.trofeaKlubow?.[ppId] ?? []).some((t) => t.sezon === s.sezon && t.kod === "pp-zdobywca") && ppId !== mistrzId) trofeumPucharu(s, "glowny", ppId);
+    zaplanujSuperpuchar(s, mistrzId, ppId);
+    wiadomosc(s, `🏆 STS Superpuchar Polski: ${A.nazwa} – ${B.nazwa} na stadionie mistrza, w lipcu przed startem Ekstraklasy (${s.superpucharMecz?.data.split("-").reverse().join(".")}). Przy remisie od razu rzuty karne.`);
+    return;
+  }
   // Regulamin Superpucharu: jeden mecz na stadionie mistrza; przy remisie po 90 min od razu rzuty karne (bez dogrywki).
   const r = rozstrzygnij(silaKlubu(s, mistrzId), silaKlubu(s, ppId), { dogrywka: false });
   const aWin = r.zwyciezca === "dom";

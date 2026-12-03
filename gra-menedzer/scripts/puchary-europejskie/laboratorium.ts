@@ -17,7 +17,7 @@ async function zaladuj() {
   await most.zaladujUefa(); await gra.wczytajKadryEuro();
 }
 
-interface Pomiar { kasaAI: number; pensjaMed: number; ovr: number; kluby: number; zawodnicy: number; kasaGracza: number; meczeUefa: number; premieEur: number; goscie: number }
+interface Pomiar { kasaAI: number; pensjaMed: number; ovr: number; kluby: number; zawodnicy: number; kasaGracza: number; meczeUefa: number; premieEur: number; goscie: number; lista: string[] }
 async function przebieg(zUefa: boolean, ziarno: number, sezony: number): Promise<Pomiar> {
   const { SCIEZKI } = await import("../../src/data/sciezki");
   const { nowaGra } = await import("../../src/engine/swiat");
@@ -50,6 +50,7 @@ async function przebieg(zUefa: boolean, ziarno: number, sezony: number): Promise
     kluby: Object.keys(s.kluby).length, zawodnicy: Object.keys(s.zawodnicy).length,
     kasaGracza: Math.round(s.kluby[lech.id].kasa - kasaG0), meczeUefa: mecze, premieEur: premie,
     goscie: Object.values(s.kluby).filter((k) => (k as { goscUefa?: number }).goscUefa != null).length,
+    lista: Object.values(s.kluby).map((k) => `${k.id} ${k.nazwa} (poz. ${k.poziom})`),
   };
 }
 
@@ -74,6 +75,7 @@ async function przebieg(zUefa: boolean, ziarno: number, sezony: number): Promise
   console.log(`LABORATORIUM UEFA — ziarno ${ziarno}, sezony ${sezony}, Lech Poznań (mistrz 2025/26)\n`);
   console.log("metryka".padEnd(46) + "bez UEFA".padStart(16) + "z UEFA".padStart(16) + "różnica".padStart(10) + "  status");
   for (const [n, a, b, r, ok] of wiersze) console.log(n.padEnd(46) + a.toLocaleString("pl-PL").padStart(16) + b.toLocaleString("pl-PL").padStart(16) + r.padStart(10) + `  ${ok ? "OK" : "DRYF?"}`);
+  if (z.kluby !== bez.kluby) { const a = new Set(bez.lista), b = new Set(z.lista); console.log(`\nTylko bez UEFA: ${bez.lista.filter((x) => !b.has(x)).join("; ") || "—"}\nTylko z UEFA: ${z.lista.filter((x) => !a.has(x)).join("; ") || "—"}`); }
   const zle = wiersze.filter((w) => !w[4]).length;
   console.log(`\n${zle ? "✗" : "✓"} ${wiersze.length - zle}/${wiersze.length} OK`);
   process.exit(zle ? 1 : 0);

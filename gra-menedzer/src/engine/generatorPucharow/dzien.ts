@@ -12,6 +12,7 @@ import { sezonPucharow, zapisKraju } from "./kraj";
 import { generatorWylaczony } from "./silnik";
 import type { MeczPuch, Rozgrywki, RundaPuch } from "./typy";
 import { kopciuszek, niespodzianka, niespodzianki, NAZWA_KLASY, noweRekordy, pogromcy, przegranyMeczu, zwyciezcaMeczu } from "./smaczki";
+import { zalegtySuperpuchar } from "../superpucharNaZywo";
 import { krolowieStrzelcow, strzelcyMeczu, tekstGola } from "./kadry";
 
 type Kursor = { sezon: number; do: string };
@@ -56,6 +57,7 @@ function wiadomosciRundy(s: StanGry, roz: Rozgrywki, r: RundaPuch, i: number): s
 
 /** Wołane raz dziennie (engine/dzien.ts) z datą dnia gry. */
 export function pucharyKrajuDzien(s: StanGry, dzis: Date) {
+  zalegtySuperpuchar(s, dzis); // Superpuchar z udziałem gracza nierozegrany na żywo w terminie — rozstrzyga silnik
   if (generatorWylaczony()) return;
   const d = iso(dzis); const k = kursor(s);
   if (!k.pucharyKursor || k.pucharyKursor.sezon !== s.sezon) { // nowa kariera / stary zapis / nowy sezon — bez zalewu zaległych wiadomości

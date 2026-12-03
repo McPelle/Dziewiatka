@@ -66,7 +66,7 @@ const PRZEZ_FILTR: [RegExp, RegExp, string][] = [
 
 // Wartości tych pól to dane źródeł/techniczne (UI ich nie wyświetla — sprawdza to część A).
 const KLUCZ_DANYCH = /^(zrodl\w*|faktyZrodla|url\w*|urle|link\w*|wiki\w*|qid|osm\w*|commons|licencja|autor|plik|sciezka|src|uri|svg|kod|infobox\w*|pewnosc|dowod\w*|weryfikacja|uwagiZrodla|przypis\w*|podstawa\w*|regulamin(Id|Url|Kod)?|dokument\w*|artykul\w*|zrodloOpisu|paragraf\w*)$/i;
-const ZMIENNA_DANYCH = /^(ZRODL|ZR_|URL|LINK|WIKI|SVG_NS|ZRODLA_)/i;
+const ZMIENNA_DANYCH = /(^|_)(ZRODL\w*|ZR|URL\w*|LINK\w*|WIKI\w*)(_|$)|^(ZRODL|ZR_|URL|LINK|WIKI|SVG_NS)/i;
 
 // Część A: pola źródeł renderowane w UI.
 const POLA_UI = new Set(["zrodlo", "zrodla", "zrodloUrl", "zrodlaUrl", "url", "urle", "linki", "link", "faktyZrodla", "infobox", "wiki", "zrodloOpisu", "przypis"]);

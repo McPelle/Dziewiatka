@@ -10,7 +10,8 @@ export { uriZasobu } from "./uriZasobu";
 import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, LinearGradient, Path, Pattern, Rect, Stop, Text as SvgText } from "react-native-svg";
 
 export type WzorStroju = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
-export interface StrojRysunek { baza: string; dodatek: string; wzor: string; wzorSvg?: string; spodenki?: string; getry?: string; /** krój kołnierza z danych ("okragly" | "v" | "polo" | "stojka"); brak — dobierany */ kolnierz?: string }
+export interface StrojRysunek { baza: string; dodatek: string; wzor: string; wzorSvg?: string; spodenki?: string; getry?: string; /** krój kołnierza z danych ("okragly" | "v" | "polo" | "stojka"); brak — dobierany */ kolnierz?: string;
+  /** szczegóły z danych kompletu: kolor numerów, kołnierza, rękawy (wzorStroju.WygladKompletu) */ wyglad?: import("./three/wzorStroju").WygladKompletu }
 
 const rgb = (h: string) => { const x = h.replace("#", ""); const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x.slice(0, 6); return [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) || 0); };
 /** Krój kołnierza z danych kompletu → krój rysowany (jak wzorStroju.normalizujKolnierz; tu bez importu — 3D ładuje się leniwie). */
@@ -257,7 +258,7 @@ export function StrojSvg(p: PropsStroju) {
     baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzorSvg ?? kit.wzor, spodenki: kit.spodenki, getry: kit.getry, bramkarz: p.bramkarz, tylkoKoszulka, tyl: p.tyl,
     numer: p.numer, nazwisko: p.nazwisko, herb: p.herb ?? null, skora: p.skora,
     sponsorzy: p.sponsorzy ?? (p.sponsor ? { piers: p.sponsor } : undefined),
-    naszywki: p.naszywki, edycja: p.edycja, opaski: p.opaski, kolnierz: kit.kolnierz,
+    naszywki: p.naszywki, edycja: p.edycja, opaski: p.opaski, kolnierz: kit.kolnierz, wyglad: kit.wyglad,
     naszywka: p.naszywka ? (() => { const u = uriZasobu(p.naszywka!.logo); return u ? { uri: u, tlo: p.naszywka!.tlo, obwodka: p.naszywka!.obwodka, prop: p.naszywka!.prop, promien: p.naszywka!.promien } : null; })() : null,
   } : null;
   const klucz = o ? JSON.stringify(o) : "";

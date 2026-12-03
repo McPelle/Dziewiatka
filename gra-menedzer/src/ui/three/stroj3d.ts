@@ -20,7 +20,7 @@ export type { OpcjeStroju3D } from "./wzorStroju";
 
 export function kluczStroju(o: OpcjeStroju3D): string {
   return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? (o.rozlozoneRece ? 2 : 1) : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.widok ?? "", o.numer ?? "", o.nazwisko ?? "",
-    (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, o.naszywka?.uri.slice(-32) ?? "", kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : "", o.kolnierz ?? ""].join("|");
+    (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, o.naszywka?.uri.slice(-32) ?? "", kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : "", o.kolnierz ?? "", o.wyglad ? JSON.stringify(o.wyglad) : ""].join("|");
 }
 
 /** Klucz układu naszywek (zmiana rozgrywek/sponsora ligi = nowy obraz). */
@@ -95,7 +95,7 @@ function materialProjektu(rodzaj: "koszulka" | "spodenki", tex: THREE.Texture, p
   const R = rodzaj === "koszulka" ? RZUT.koszulka : RZUT.spodenki;
   const uni = {
     uWzorTex: { value: tex }, uRzut: { value: new THREE.Vector3(R.x0, R.y1, R.s) }, uWiersz: { value: rodzaj === "koszulka" ? 0 : 1 },
-    uDod: { value: new THREE.Color(p.edycja?.kolorKolnierza ?? p.dodatek) }, uKol: { value: p.kolnierz === "V" ? 1 : p.kolnierz === "polo" ? 2 : 0 }, uKosz: { value: rodzaj === "koszulka" ? 1 : 0 },
+    uDod: { value: new THREE.Color(p.edycja?.kolorKolnierza ?? p.wyglad?.kolorKolnierza ?? p.dodatek) }, uKol: { value: p.kolnierz === "V" ? 1 : p.kolnierz === "polo" ? 2 : 0 }, uKosz: { value: rodzaj === "koszulka" ? 1 : 0 },
   };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uni);

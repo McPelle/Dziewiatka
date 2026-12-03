@@ -21,7 +21,7 @@ export function zaplanujSuperpuchar(s: StanGry, mistrzId: string, ppId: string) 
 /** Superpuchar do rozegrania dziś (lub zaległy z terminem do dziś) — para [gospodarz, gość] i opis. */
 export function superpucharGracza(s: StanGry, dzis: Date): { para: [string, string]; nazwa: string; data: string } | null {
   const sp = s.superpucharMecz; if (!sp || !s.kluby[sp.dom] || !s.kluby[sp.gosc]) return null;
-  if (isoD(dzis) < sp.data) return null;
+  if (isoD(dzis) < sp.data && s.okres) return null; // przed terminem (w okresie przygotowawczym); po okresie — od razu
   return { para: [sp.dom, sp.gosc], nazwa: "STS Superpuchar Polski", data: sp.data };
 }
 
@@ -37,12 +37,12 @@ export function rozliczSuperpuchar(s: StanGry, domWygral: boolean, wynik: string
   if (moj) s.zarzad = Math.min(100, s.zarzad + 2);
 }
 
-/** Termin minął, a meczu nie rozegrano na żywo — rozstrzyga silnik (jak dawniej: bez dogrywki, od razu karne). */
+/** Termin minął, a meczu nie rozegrano na żywo — rozstrzyga silnik (jak dawniej: bez dogrywki, od razu karne).
+ *  Gdy okres przygotowawczy kończy się przed terminem, mecz czeka na pierwsze dni sezonu (najpóźniej do 1. kolejki). */
 export function zalegtySuperpuchar(s: StanGry, dzis: Date) {
   const sp = s.superpucharMecz; if (!sp) return;
-  if (isoD(dzis) <= sp.data && s.sezon === sp.sezon + 0 && s.okres) return; // jeszcze przed terminem (albo w dniu meczu)
-  if (s.sezon === sp.sezon && isoD(dzis) <= sp.data) return;
-  if (isoD(dzis) <= sp.data && s.okres) return;
+  const po = new Date(sp.data + "T12:00:00"); po.setDate(po.getDate() + 2);
+  if (isoD(dzis) <= isoD(po) && !(s.kolejka > 0 && !s.okres)) return;
   const r = rozstrzygnij(silaKlubu(s, sp.dom), silaKlubu(s, sp.gosc), { dogrywka: false });
   rozliczSuperpuchar(s, r.zwyciezca === "dom", r.tekst, false);
 }

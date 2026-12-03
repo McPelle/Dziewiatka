@@ -32,9 +32,9 @@ function glos(o: Float32Array, sr: number, f: number, t0: number, dl: number, g:
   const n0 = Math.floor(t0 * sr), n = Math.floor(dl * sr);
   const atak = barwa === "blacha" ? 0.04 : barwa === "smyczki" ? 0.12 : 0.18, zanik = Math.min(0.5, dl * 0.35);
   const fm = barwa === "chor" ? [new Formant(sr, 780, 110), new Formant(sr, 1150, 120), new Formant(sr, 2750, 180)] : null;
-  const filtr = new Bq("lp", sr, barwa === "blacha" ? 2400 : barwa === "smyczki" ? 3200 : 5000, 0.8);
-  let faza = los.n() ;
-  const vib = 4.6 + los.n() * 1.2, glebia = barwa === "blacha" ? 0.0015 : 0.004, odstr = 1 + (los.n() - 0.5) * 0.004;
+  const filtr = new Bq(sr, "lp", barwa === "blacha" ? 2400 : barwa === "smyczki" ? 3200 : 5000, 0.8);
+  let faza = los.f();
+  const vib = 4.6 + los.f() * 1.2, glebia = barwa === "blacha" ? 0.0015 : 0.004, odstr = 1 + (los.f() - 0.5) * 0.004;
   for (let i = 0; i < n; i++) {
     const t = i / sr; const fi = f * odstr * (1 + glebia * Math.sin(2 * Math.PI * vib * t) * Math.min(1, t / 0.4));
     faza += fi / sr; faza -= Math.floor(faza);
@@ -82,7 +82,7 @@ export function renderujMotyw(r: Rozg, sr = 22050): Stereo {
     t += d * cw;
   }
   // kotły na mocnych częściach akordów (tylko LM i LE)
-  if (m.barwa !== "smyczki") { t = 0; for (const [ak, d] of m.akordy) { const rz = new Bq("lp", sr, 180, 1.5); const f = hz(m.tonika - 24 + ak[0]); const n0 = Math.floor(t * sr); for (let i = 0; i < sr * 0.8 && n0 + i < s.l.length; i++) { const x = rz.p(Math.sin(2 * Math.PI * f * i / sr) * Math.exp(-i / (sr * 0.22)) + (los.n() - 0.5) * Math.exp(-i / (sr * 0.01))) * 0.35; s.l[n0 + i] += x; s.r[n0 + i] += x; } t += d * cw; } }
+  if (m.barwa !== "smyczki") { t = 0; for (const [ak, d] of m.akordy) { const rz = new Bq(sr, "lp", 180, 1.5); const f = hz(m.tonika - 24 + ak[0]); const n0 = Math.floor(t * sr); for (let i = 0; i < sr * 0.8 && n0 + i < s.l.length; i++) { const x = rz.p(Math.sin(2 * Math.PI * f * i / sr) * Math.exp(-i / (sr * 0.22)) + (los.f() - 0.5) * Math.exp(-i / (sr * 0.01))) * 0.35; s.l[n0 + i] += x; s.r[n0 + i] += x; } t += d * cw; } }
   poglos(s);
   return doRms(s, 0.12);
 }

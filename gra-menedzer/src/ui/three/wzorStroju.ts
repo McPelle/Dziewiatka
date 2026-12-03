@@ -7,7 +7,7 @@
 import type * as THREE from "three";
 import { kolorNadruku, uriLogo } from "../logoSponsora";
 import type { SponsorzyStroju } from "../sponsorzyStroju";
-import { planRekawow, REKAW, type ElementRekawa, type PlanRekawow, type WejscieRekawow } from "../../engine/generatorNaszywek/rekawy";
+import { kontrast as kontrastWcag, planRekawow, REKAW, type ElementRekawa, type PlanRekawow, type WejscieRekawow } from "../../engine/generatorNaszywek/rekawy";
 
 export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
 export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; prop: number; promien: number }
@@ -27,6 +27,13 @@ export interface ProjektStroju {
   numer?: string; nazwisko?: string; herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju;
   /** pełny układ naszywek meczu (zastępuje `naszywka`) */ naszywki?: NaszywkiProjektu;
   edycja?: EdycjaProjektu; opaski?: OpaskiProjektu;
+  /** wygląd z danych kompletu (reprezentacje U-15→A, kluby europejskie) */ wyglad?: WygladKompletu;
+}
+/** Szczegóły kompletu z opisu (StrojeKadry, dane klubów): kolor numerów i nazwiska, kolor kołnierza (ściągacza), rękawy —
+ *  własny kolor, mankiet i wzór (marmurek, zygzak, paski). Brak pola — gra liczy sama (kontrast, kolor dodatku). */
+export interface WygladKompletu {
+  kolorNumerow?: string; kolorKolnierza?: string;
+  rekawy?: { kolor?: string; mankiet?: string; wzor?: "gladki" | "marmurek" | "zygzak" | "paski"; kolorWzoru?: string };
 }
 
 /** Opcje kompletu (strój 3D i koszulka portretu). */
@@ -36,6 +43,7 @@ export interface OpcjeStroju3D {
   herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju; naszywki?: NaszywkiProjektu;
   /** kolor skóry — postać z rękami i nogami (zdjęcie drużyny) */ skora?: string;
   edycja?: EdycjaProjektu; opaski?: OpaskiProjektu;
+  /** szczegóły kompletu z danych (kolor numerów, kołnierza, rękawy) */ wyglad?: WygladKompletu;
   /** kamera z boku (podgląd rękawa): lewy — lewy rękaw zawodnika, prawy — prawy */ widok?: "lewy" | "prawy";
   /** krój kołnierza z danych kompletu (kluby europejskie, reprezentacje: "okragly" | "v" | "polo" | "stojka"); brak — gra dobiera sama */ kolnierz?: string;
 }
@@ -55,7 +63,7 @@ export function projektZOpcji(o: OpcjeStroju3D): ProjektStroju {
   return {
     baza, dodatek, wzor: o.edycja?.wzor ?? ((o.wzor as WzorProjektu) || "jednolity"), spodenki: ok(o.spodenki, o.bramkarz ? baza : dodatek), getry: ok(o.getry, baza),
     bramkarz: o.bramkarz, kolnierz: o.edycja?.kolnierz && !o.bramkarz ? o.edycja.kolnierz : normalizujKolnierz(o.kolnierz) ?? kolnierzStroju(baza, dodatek, o.bramkarz), numer: o.numer != null && o.numer !== "" ? String(o.numer) : undefined,
-    nazwisko: o.nazwisko, herb: o.herb ?? null, naszywka: o.naszywka ?? null, sponsorzy: o.sponsorzy, naszywki: o.naszywki, edycja: o.edycja, opaski: o.opaski,
+    nazwisko: o.nazwisko, herb: o.herb ?? null, naszywka: o.naszywka ?? null, sponsorzy: o.sponsorzy, naszywki: o.naszywki, edycja: o.edycja, opaski: o.opaski, wyglad: o.wyglad,
   };
 }
 
@@ -194,7 +202,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
     if (p.opaski?.zaloba) opaskaNa(P, p.opaski.kapitan ? -1 : 1, "#111111", "");
   }
   const sp = p.sponsorzy ?? {};
-  const kolN = ed.kolorNapisow && roznica(ed.kolorNapisow, p.baza) > 200 ? ed.kolorNapisow : kolorNapisow(p); // numer kontrastowy (Podręcznik art. 6 ust. 12)
+  const kolW = p.wyglad?.kolorNumerow, kolN = ed.kolorNapisow && roznica(ed.kolorNapisow, p.baza) > 200 ? ed.kolorNapisow : kolW && kontrastWcag(kolW, p.baza) >= 2.5 ? kolW : kolorNapisow(p); // numer kontrastowy (Podręcznik art. 6 ust. 12)
   const wzorzysty = p.wzor !== "jednolity" && p.wzor !== "rekaw";
   const obwNapisu = wzorzysty ? (jasnosc(kolN) > 0.5 ? "#151515" : "#ffffff") : roznica(p.dodatek, p.baza) > 200 && roznica(p.dodatek, kolN) > 200 ? p.dodatek : null;
   // ——— przód: herb (lewa pierś zawodnika = +x), producent (prawa pierś), sponsor główny, naszywka ligi (prawy rękaw = −x), sponsor rękawa (lewy) ———
@@ -250,7 +258,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
 // zewnętrzna strona; na lewym rękawie kąt rośnie w lewo, żeby napisy czytały się z zewnątrz), oś pionowa — odległość od barku
 // (0 … REKAW.TL m). Co i gdzie — WYŁĄCZNIE z planu engine/generatorNaszywek/rekawy.ts (planRekawow), ten sam w testerze.
 /** Kolor rękawa koszulki (wzór „rękaw” i połówki — kolor dodatkowy). */
-export function kolorRekawaProjektu(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek">): string { return p.wzor === "rekaw" || p.wzor === "polowki" ? p.dodatek : p.baza; }
+export function kolorRekawaProjektu(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad">): string { return p.wyglad?.rekawy?.kolor ?? (p.wzor === "rekaw" || p.wzor === "polowki" ? p.dodatek : p.baza); }
 /** Wejście planu rękawów z projektu stroju. */
 export function wejscieRekawow(p: ProjektStroju): WejscieRekawow {
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
@@ -273,10 +281,25 @@ export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvas
     const ox = strona > 0 ? 0 : R, f = strona > 0 ? -1 : 1;
     const X = (th: number) => ox + (0.5 + f * th / (2 * Math.PI)) * R, Y = (t: number) => t * ky;
     g.save(); g.beginPath(); g.rect(ox, 0, R, R); g.clip();
+    tloRekawa(g, p, ox, R, ky, strona);
     for (const e of L) await malujElement(g, e, { X, Y, kx, ky, ox, R, f, nasz, kolorRekawa: kolorRekawaProjektu(p) });
     g.restore();
   }
   return c;
+}
+/** Tło rękawa z danych kompletu: własny kolor, wzór (marmurek / zygzak / paski) i mankiet — przed naszywkami. */
+function tloRekawa(g: CanvasRenderingContext2D, p: ProjektStroju, ox: number, R: number, ky: number, strona: 1 | -1) {
+  const r = p.wyglad?.rekawy; if (!r) return;
+  const brzeg = (p.bramkarz ? REKAW.BRZEG_DLUGI : REKAW.BRZEG_KROTKI) * ky, start = 0.012 * ky;
+  if (r.kolor) { g.fillStyle = r.kolor; g.fillRect(ox, start, R, brzeg - start); }
+  const kw = r.kolorWzoru ?? p.dodatek;
+  g.save(); g.beginPath(); g.rect(ox, start, R, brzeg - start); g.clip(); g.strokeStyle = kw; g.fillStyle = kw;
+  let z = 2166136261 ^ (strona > 0 ? 7 : 13); const los = () => { z = Math.imul(z ^ (z >>> 15), 2246822507) >>> 0; z ^= z >>> 13; return (z >>> 0) / 4294967296; };
+  if (r.wzor === "marmurek") { g.globalAlpha = 0.55; for (let i = 0; i < 26; i++) { g.lineWidth = 1 + los() * R * 0.006; g.beginPath(); let x = ox + los() * R, y = start + los() * (brzeg - start); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (los() - 0.5) * R * 0.16; y += (los() - 0.3) * (brzeg - start) * 0.22; g.lineTo(x, y); } g.stroke(); } }
+  else if (r.wzor === "zygzak") { g.lineWidth = R * 0.018; for (let j = 0; j < 5; j++) { const y0 = start + (j + 0.5) * (brzeg - start) / 5; g.beginPath(); for (let i = 0; i <= 16; i++) g.lineTo(ox + i * R / 16, y0 + (i % 2 ? 1 : -1) * (brzeg - start) * 0.05); g.stroke(); } }
+  else if (r.wzor === "paski") { for (let j = 0; j < 4; j++) g.fillRect(ox, start + (j * 2 + 1) * (brzeg - start) / 8, R, (brzeg - start) / 16); }
+  g.restore();
+  if (r.mankiet) { g.fillStyle = r.mankiet; g.fillRect(ox, brzeg - 0.012 * ky, R, 0.012 * ky); }
 }
 async function malujElement(g: CanvasRenderingContext2D, e: ElementRekawa, k: { X: (th: number) => number; Y: (t: number) => number; kx: number; ky: number; ox: number; R: number; f: number; nasz: Map<string, NaszywkaProjektu>; kolorRekawa: string }) {
   const y0 = k.Y(e.t0), y1 = k.Y(e.t1), cy = (y0 + y1) / 2, hPx = y1 - y0;

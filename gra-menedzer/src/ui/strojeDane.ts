@@ -9,7 +9,7 @@ import { STROJE_KLUBOW } from "../data/stroje";
 export type Wzor = "jednolity" | "pasy" | "rekaw";
 /** Komplet. `wzor` (3 wzory) czyta też portret (Twarz.tsx); `wzorSvg` to bogatszy wzór grafiki stroju (StrojSvg.tsx), a
  *  `spodenki`/`getry` — kolory z danych strojów (gdy brak: spodenki w drugim kolorze, getry w kolorze koszulki). */
-export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: "poziome" | "szarfa" | "polowki"; spodenki?: string; getry?: string; /** krój kołnierza z danych ("okragly" | "v" | "polo" | "stojka"); brak — dobierany */ kolnierz?: string }
+export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: "poziome" | "szarfa" | "polowki"; spodenki?: string; getry?: string; /** krój kołnierza z danych ("okragly" | "v" | "polo" | "stojka"); brak — dobierany */ kolnierz?: string; /** kolor numerów, kołnierza, rękawy z danych */ wyglad?: import("./three/wzorStroju").WygladKompletu }
 
 // Paleta typowych barw bramkarskich (producenci co sezon: neon, zieleń, róż, czerń, pomarańcz, fiolet, turkus, szarość…)
 const PALETA_BR: [string, string][] = [["#1b8a3a", "#0c3d1a"], ["#f1c40f", "#1a1a1a"], ["#d81b60", "#ffffff"], ["#111111", "#f1c40f"], ["#ff7a00", "#1a1a1a"], ["#6a1b9a", "#e1bee7"], ["#00a5a8", "#003d3e"], ["#7f8c8d", "#212121"], ["#c6ff00", "#1a1a1a"], ["#1565c0", "#bbdefb"], ["#b71c1c", "#ffcdd2"], ["#ff4081", "#1a1a1a"], ["#004d40", "#a7ffeb"], ["#ffffff", "#111111"]];

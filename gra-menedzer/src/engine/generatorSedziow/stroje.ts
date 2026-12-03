@@ -33,7 +33,7 @@ export type KontekstStroju =
   | { typ: "uefa"; rozgrywki: RozgrywkiUefa }
   | { typ: "pzpn"; szczebel: Szczebel; puchar?: "polski" | "woj" | "superpuchar" | "superpuchar-woj" | "podokreg"; fifa?: boolean };
 
-const UEFA_ZRODLO = "(13.08.2025): stroje sędziów UEFA 2025/26–2026/27";
+const UEFA_ZRODLO = "uefa.com (13.08.2025): stroje sędziów UEFA 2025/26–2026/27";
 const UEFA_KROJ = "dzianinowa koszulka z okrągłym dekoltem, błyszczące trójkątne wstawki na piersi";
 const uefa = (nazwa: string, baza: string, dodatek: string): KompletSedziego =>
   ({ nazwa, baza, dodatek, wzor: "jednolity", spodenki: "#101010", getry: baza, getryDetal: { kolor: "#101010", ksztalt: "V" }, kroj: UEFA_KROJ, naszywka: "", potwierdzony: true, zrodlo: UEFA_ZRODLO });
