@@ -8,7 +8,7 @@ import { wojKlubu, wojSciezki } from "../../../src/engine/regiony";
 import { GRUPY_KIBICOW } from "../../../src/data/grupyKibicow";
 import { flagiRealneKlubu, pierwszaDruzyna, wczytajFlagiKibicow } from "../../../src/engine/flagiRealne";
 
-const SZ = ["1 Ekstraklasa", "2 I liga", "3 II liga", "4 III liga", "5 IV liga", "6 V liga/okręgowa", "7 okręgowa/A", "8 A/B", "9 B"];
+const SZ = ["1 Ekstraklasa", "2 I liga", "3 II liga", "4 III liga", "5 IV liga", "6 V liga/okręgowa", "7 okręgowa/A", "8 A/B", "9 B", "10 C"];
 (async () => {
   await wczytajFlagiKibicow();
   const kluby = new Map<string, { miasto: string; poziom: number; woj?: string }>();
