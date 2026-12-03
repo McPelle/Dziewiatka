@@ -24,9 +24,11 @@ UA = "Mozilla/5.0 (compatible; gra-menedzer-dane/1.0)"
 
 # Powiaty (TERYT) podokręgów — terytorium PPN (jak TERYTORIUM_DEKLAROWANE w src/data/przynaleznosc/podzial.ts)
 POW = {
-    "Kraków": ["1261", "1206", "1208", "1214"], "Nowy Sącz": ["1210", "1262"], "Olkusz": ["1212"], "Oświęcim": ["1213"],
-    "Podhale": ["1211", "1217", "1215"], "Brzesko": ["1202", "1216"], "Tarnów": ["1216", "1263", "1205"],
-    "Wadowice": ["1218", "1215", "1206"], "Wieliczka": ["1219", "1206", "1201", "1261"],
+    "Kraków": ["1261", "1206", "1208", "1214", "1219", "1209"], "Nowy Sącz": ["1210", "1262", "1207", "1205"],
+    "Olkusz": ["1212", "1206", "1208", "2416"], "Oświęcim": ["1213", "1218", "1203", "2402", "2417"],
+    "Podhale": ["1211", "1217", "1215", "1209", "1207"], "Brzesko": ["1202", "1216", "1201", "1204", "1263"],
+    "Tarnów": ["1216", "1263", "1205", "1204", "1202"], "Wadowice": ["1218", "1215", "1206", "1209", "1213"],
+    "Wieliczka": ["1219", "1206", "1201", "1261", "1214", "1209"],
 }
 # (id ścieżki, nazwa ścieżki, ścieżka-rodzic (okręgówka z danych gry), PPN, [(nazwa ligi w grze, ścieżka regiowyniki)])
 GRUPY = [
@@ -159,22 +161,24 @@ def main():
         for cid, n in dr:
             m = miasto(n)
             # położenie miejscowości w powiatach podokręgu
-            klucz = f"{m}|{ppn}"
-            if klucz not in geocache and sieci:
-                q = urllib.parse.urlencode({"q": f"{m}, województwo małopolskie, Polska", "format": "json", "limit": 8, "countrycodes": "pl"})
-                try:
-                    with urllib.request.urlopen(urllib.request.Request(f"https://nominatim.openstreetmap.org/search?{q}", headers={"User-Agent": UA}), timeout=30) as r:
-                        geocache[klucz] = json.loads(r.read())
-                except Exception as e:
-                    geocache[klucz] = []
-                time.sleep(1.1)
-                json.dump(geocache, open(geocache_f, "w"))
             wyb = None
-            for res in geocache.get(klucz, []):
-                lat, lon = float(res["lat"]), float(res["lon"])
-                pw = powiat(lat, lon)
-                if pw and pw[:4] in POW[ppn]:
-                    wyb = (round(lat, 4), round(lon, 4)); break
+            for zap in (f"{m}, województwo małopolskie, Polska", f"{m}, Polska"):
+                if zap not in geocache and sieci:
+                    q = urllib.parse.urlencode({"q": zap, "format": "json", "limit": 10, "countrycodes": "pl"})
+                    try:
+                        with urllib.request.urlopen(urllib.request.Request(f"https://nominatim.openstreetmap.org/search?{q}", headers={"User-Agent": UA}), timeout=30) as r:
+                            geocache[zap] = json.loads(r.read())
+                    except Exception:
+                        pass
+                    time.sleep(1.1)
+                    json.dump(geocache, open(geocache_f, "w"), ensure_ascii=False)
+                for res in geocache.get(zap, []):
+                    lat, lon = float(res["lat"]), float(res["lon"])
+                    pw = powiat(lat, lon)
+                    if pw and pw[:4] in POW[ppn]:
+                        wyb = (round(lat, 4), round(lon, 4)); break
+                if wyb:
+                    break
             if wyb:
                 wsp[m] = wsp.get(m, wyb)
             else:

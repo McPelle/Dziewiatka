@@ -25,7 +25,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
     if (pierwszaDruzyna(n)) bledy.push(`${n}: wpis dla rezerw (mają dziedziczyć)`);
     for (const f of fl) {
       flag++;
-      if (ZAKAZANE.test(f.t)) bledy.push(`${n}: treść „${f.t}”`);
+      if (ZAKAZANE.test(f.t.replace(/\bwhite(?=[\s-]+(red|blue|green|black)\b)/gi, "biało"))) bledy.push(`${n}: treść „${f.t}”`);
       if (f.k?.some((c) => !HEX.test(c))) bledy.push(`${n}: kolor ${f.k}`);
       if (f.n && !HEX.test(f.n)) bledy.push(`${n}: kolor napisu ${f.n}`);
       if (f.u && !UKLADY.has(f.u)) bledy.push(`${n}: układ ${f.u}`);

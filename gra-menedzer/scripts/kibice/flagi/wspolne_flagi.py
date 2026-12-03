@@ -109,8 +109,10 @@ ZAKAZANE = re.compile(
 
 def dozwolony(tekst):
     t = tekst.strip()
-    if not t or len(t) > 48:
+    if not t or len(t) > 64:
         return False
+    # „White Red Brothers”, „White Blue Fans” — barwy klubu, nie hasło; samo „white …” nadal odrzucane
+    t = re.sub(r"(?i)\bwhite(?=[\s-]+(red|blue|green|black|czerwon|niebiesk|zielon))", "biało", t)
     if ZAKAZANE.search(t) or ZAKAZANE_SLOWA.search(t) or "[*]" in t:
         return False
     return True

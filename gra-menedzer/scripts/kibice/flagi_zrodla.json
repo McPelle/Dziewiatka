@@ -904,6 +904,22 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Granat Skarżysko-Kamienna": [
+   {
+    "t": "EGWGR'16 - Emigranci Granatu Wspierają Granat Razem",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/granat-skarzysko-kamienna/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "Granica Kętrzyn": [
    {
     "t": "KĘTRZYNIACY",
@@ -2189,19 +2205,6 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "FC Ruchu Chorzów",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/ks-myszkow/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-03",
-    "k": [
-     "#1f4fb5",
-     "#ffffff"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "MKS Radymno": [
@@ -3082,6 +3085,19 @@
    }
   ],
   "Polonia Bydgoszcz": [
+   {
+    "t": "WRB - White Red Brothers",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-bydgoszcz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
    {
     "t": "UFP - Ultras From Polonia",
     "typ": "grupa",
@@ -4212,6 +4228,19 @@
     "k": [
      "#111111",
      "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "WBF - White Blue Fans",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/unia-tarnow/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"

@@ -39,6 +39,8 @@ def z_karty(k):
         nazwa = m.group(1).strip() if m else g.strip()
         typ = "fanklub" if typy == {"fc"} else "ekipa" if typy == {"h"} else "grupa"
         nazwa = re.sub(r"\s*\[.*?\]\s*", " ", nazwa).strip()
+        if re.match(r"(?i)(fc|fan ?club|fanklub)\s", nazwa) and not typy:  # „FC Ruchu Chorzów” na karcie innego klubu — fanklub obcego klubu
+            continue
         if not nazwa or re.match(r"(?i)anty", nazwa) or not dozwolony(nazwa):
             continue
         w = {"t": nazwa, "typ": typ, "zrodlo": k["url"], "data_zrodla": "karta ekipy (stan na dzień odczytu)", "odczyt": DZIS}
