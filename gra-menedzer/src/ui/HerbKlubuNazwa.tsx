@@ -1,0 +1,30 @@
+// Herb klubu PO NAZWIE — jedyny komponent do herbu przy klubie z transferu, historii kariery, wiadomości, rynku,
+// wypożyczenia czy kadry rywala (strażnik: scripts/straznik/sprawdz.ts, reguła „herb-nazwy”). Logika: ui/herbKlubuNazwa.ts.
+// Klub bez herbu nie zostawia dziury: kluby spoza świata gry dostają emblemat gry w prawdziwych barwach (jak HerbEuro),
+// a brak klubu (wolny agent, akademia, koniec kontraktu, wyjazd do pracy) — ikonę ze studia graficznego.
+import { View } from "react-native";
+import type { Klub, StanGry } from "../engine/types";
+import { Herb } from "./Herb";
+import { HerbGenerowany } from "./HerbGen";
+import { Ikona } from "./Ikona";
+import { barwyKlubu } from "../data/barwy";
+import { herbDlaNazwy, type RodzajBezKlubu } from "./herbKlubuNazwa";
+import { K } from "./styl";
+
+const IKONA_BRAKU: Record<RodzajBezKlubu, string> = {
+  akademia: "czapka", bezKlubu: "sylwetka", nizsze: "pilka", zagranica: "globus", praca: "teczka", koniecKariery: "sylwetka",
+};
+
+/** Herb klubu o podanej nazwie (albo ikona „bez klubu” / „akademia”, gdy nazwy brak). */
+export function HerbKlubuNazwa({ s, nazwa, rozmiar = 16, brak = "bezKlubu" }: { s?: Pick<StanGry, "kluby">; nazwa?: string | null; rozmiar?: number; brak?: RodzajBezKlubu }) {
+  const h = herbDlaNazwy(s, nazwa, brak);
+  if (h.typ === "klub") return <Herb klub={h.klub} rozmiar={rozmiar} />;
+  if (h.typ === "plik") return <Herb klub={{ nazwa: h.nazwa, herb: h.klucz } as Klub} rozmiar={rozmiar} />;
+  if (h.typ === "barwy") return <HerbGenerowany nazwa={h.nazwa} tlo={h.barwy[0]} akcent={h.barwy[1]} rok={h.rok} rozmiar={rozmiar} />;
+  if (h.typ === "nieznany") { const [t, a] = barwyKlubu(h.nazwa); return <HerbGenerowany nazwa={h.nazwa} tlo={t} akcent={a} rozmiar={rozmiar} />; }
+  return (
+    <View style={{ width: rozmiar, height: rozmiar, borderRadius: rozmiar / 2, borderWidth: 1, borderColor: K.linia, alignItems: "center", justifyContent: "center" }}>
+      <Ikona nazwa={IKONA_BRAKU[h.rodzaj]} rozmiar={rozmiar * 0.72} kolor={K.szary} wypelnienie={0.1} />
+    </View>
+  );
+}

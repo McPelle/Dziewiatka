@@ -1,0 +1,134 @@
+// JEDYNA droga od NAZWY klubu (transfer, historia kariery, wiadomość, rynek, wypożyczenie, kadra rywala) do jego herbu.
+// Bez react-native (działa w Node: scripts/herby-transferow/tester.ts). Komponent: ui/HerbKlubuNazwa.tsx.
+// Kolejność (nigdy pusta dziura):
+//   1) klub w świecie gry (ta sama nazwa; rezerwy „X II”, „X II Miasto”, „X Miasto II” → herb pierwszej drużyny — Herb.tsx),
+//   2) plik herbu po nazwie (data/herbyNazwy.ts — wszystkie województwa, także kluby spoza wybranego regionu),
+//   3) nazwa po normalizacji (diakrytyki, wielkość liter, interpunkcja, „II/III/B/U-21/Castilla/Jong”, rok w nazwie,
+//      prefiksy FC/FK/KS/MKS…, nazwy sponsorskie i inne pisownie z ALIASY_KLUBOW),
+//   4) kluby spoza świata (zagraniczne, historyczne — data/herbyZagraniczne.ts): emblemat gry w PRAWDZIWYCH barwach klubu,
+//   5) barwy z danych gry (data/barwy.ts) — emblemat gry w barwach klubu,
+//   6) ostateczność: emblemat gry w barwach z nazwy (typ „nieznany” — tester go zgłasza, trzeba uzupełnić dane).
+// Brak klubu (wolny agent, koniec kontraktu, akademia, nabór z niższych lig, wyjazd do pracy, opis „klub z ligi X”) →
+// spójna ikona ze studia graficznego (ui/Ikona.tsx), nie pusty kwadrat.
+import { HERBY } from "../data/herby";
+import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
+import { BARWY_KLUBOW, BARWY_WLASNE } from "../data/barwy";
+import { ALIASY_KLUBOW, KLUBY_SPOZA_SWIATA } from "../data/herbyZagraniczne";
+import type { Klub, StanGry } from "../engine/types";
+
+export type RodzajBezKlubu = "akademia" | "bezKlubu" | "nizsze" | "zagranica" | "praca" | "koniecKariery";
+export type ZrodloHerbu =
+  | { typ: "klub"; klub: Klub }                                             // klub ze świata gry → <Herb klub>
+  | { typ: "plik"; klucz: string; nazwa: string }                           // plik herbu po nazwie (klub spoza regionu gry)
+  | { typ: "barwy"; nazwa: string; barwy: [string, string]; rok?: number; zagraniczny: boolean } // emblemat gry w prawdziwych barwach
+  | { typ: "bez"; rodzaj: RodzajBezKlubu; kraj?: string }                    // brak klubu → ikona
+  | { typ: "nieznany"; nazwa: string };                                      // emblemat z nazwy (dane do uzupełnienia)
+
+const ZNAKI: Record<string, string> = { ł: "l", ø: "o", æ: "ae", ß: "ss", đ: "d", ı: "i", þ: "th", ð: "d", œ: "oe", ŀ: "l", ħ: "h" };
+/** „FK Bodø/Glimt” → „fk bodo glimt”: małe litery, bez diakrytyków i interpunkcji. */
+export function zlozNazwe(n: string): string {
+  return n.toLowerCase().replace(/[łøæßđıþðœŀħ]/g, (c) => ZNAKI[c] ?? c).normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
+const REZ = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19", "u20", "u21", "u23", "castilla", "atletic", "jong", "reserves", "res", "am", "primavera", "juniorzy", "mlodziez"]);
+const OGOLNE = new Set(["fc", "fk", "sk", "sc", "cf", "cd", "ud", "sd", "ac", "as", "us", "if", "bk", "nk", "hnk", "afc", "ss", "kv", "kvc", "rc", "sv", "vfl", "vfb", "tsv", "ks", "mks", "klub", "club", "calcio", "futbol", "football", "fotball", "fodbold", "fotboll", "de", "cp", "sfp", "gfs", "pfc", "ofk", "fsv", "sp", "spvgg", "1", "f", "c", "ik", "ff", "aik", "kf", "sv", "sa", "ssd", "srl", "spa", "the", "royal", "real"]);
+/** Klucz z nazwy bez znaczników rezerw (II, B, U-21, Castilla, Jong…). */
+export function bezRezerwKlucz(k: string): string { return k.split(" ").filter((t) => !REZ.has(t)).join(" "); }
+/** Klucz luźny: bez rezerw, bez ogólnych skrótów (FC, FK, KS…) i bez roku w nazwie — do klubów zagranicznych i aliasów. */
+export function luznyKlucz(k: string): string {
+  const t = bezRezerwKlucz(k).split(" ").filter((x) => x && !OGOLNE.has(x) && !/^(18|19|20)\d\d$/.test(x));
+  return t.length ? t.join(" ") : bezRezerwKlucz(k);
+}
+const KRAJ_NAWIAS = /\s*\(([^()]+)\)\s*$/;
+const OPIS = /^(klub\b|beniaminek\b|wyjazd do pracy\b|zespół\b|drużyna\b|niższe ligi|bez klubu|własna akademia|akademia\b)/i;
+
+interface Indeks { dokl: Map<string, string>; rez: Map<string, string>; luz: Map<string, string> }
+/** Indeks danych statycznych (pliki herbów, barwy, kluby spoza świata) — budowany raz. */
+let _stat: { herb: Indeks; spoza: Map<string, [string, string, string, number]>; spozaLuz: Map<string, [string, string, string, number]>; aliasy: Map<string, string> } | null = null;
+function dodaj(ix: Indeks, nazwa: string, cel: string) {
+  const k = zlozNazwe(nazwa); if (!k) return;
+  if (!ix.dokl.has(k)) ix.dokl.set(k, cel);
+  const r = bezRezerwKlucz(k); if (r && !ix.rez.has(r)) ix.rez.set(r, cel);
+  const l = luznyKlucz(k);
+  if (l) { const b = ix.luz.get(l); ix.luz.set(l, b === undefined || b === cel ? cel : ""); } // "" = niejednoznaczny
+}
+function statyczne() {
+  if (_stat) return _stat;
+  const herb: Indeks = { dokl: new Map(), rez: new Map(), luz: new Map() };
+  for (const [n, kl] of Object.entries(HERB_PO_NAZWIE)) if (HERBY[kl]) dodaj(herb, n, n);
+  const spoza = new Map<string, [string, string, string, number]>(), spozaLuz = new Map<string, [string, string, string, number]>();
+  const niejedn = new Set<string>();
+  for (const w of KLUBY_SPOZA_SWIATA) {
+    const k = zlozNazwe(w[0]); if (!spoza.has(k)) spoza.set(k, w);
+    const l = luznyKlucz(k); const b = spozaLuz.get(l);
+    if (b && b[0] !== w[0] && (b[1] !== w[1] || b[2] !== w[2])) niejedn.add(l); else if (!b) spozaLuz.set(l, w);
+  }
+  for (const l of niejedn) spozaLuz.delete(l);
+  const aliasy = new Map(Object.entries(ALIASY_KLUBOW).map(([a, b]) => [zlozNazwe(a), b]));
+  return (_stat = { herb, spoza, spozaLuz, aliasy });
+}
+/** Indeks klubów świata gry (po nazwie) — przeliczany, gdy zmieni się liczba klubów. */
+const _swiat = new WeakMap<object, { n: number; ix: Indeks; poId: Map<string, Klub> }>();
+function swiat(kluby: Record<string, Klub>) {
+  const n = Object.keys(kluby).length; const c = _swiat.get(kluby);
+  if (c && c.n === n) return c;
+  const ix: Indeks = { dokl: new Map(), rez: new Map(), luz: new Map() }; const poId = new Map<string, Klub>();
+  // najpierw kluby z rozgrywek (pozaPiramida / pozaLiga — tylko gdy brak innego o tej nazwie)
+  const l = Object.values(kluby).sort((a, b) => Number(!!(a.pozaPiramida || a.pozaLiga)) - Number(!!(b.pozaPiramida || b.pozaLiga)));
+  for (const k of l) { poId.set(k.id, k); if (!k.rezerwaDla) dodaj(ix, k.nazwa, k.id); }
+  for (const k of l) if (k.rezerwaDla) { const kk = zlozNazwe(k.nazwa); if (!ix.dokl.has(kk)) ix.dokl.set(kk, k.id); }
+  const w = { n, ix, poId }; _swiat.set(kluby, w); return w;
+}
+function szukaj(ix: Indeks, k: string, luzno: boolean): string | undefined {
+  const d = ix.dokl.get(k); if (d) return d;
+  const r = ix.rez.get(bezRezerwKlucz(k)); if (r) return r;
+  if (!luzno) return undefined;
+  const l = ix.luz.get(luznyKlucz(k)); return l || undefined;
+}
+
+/** Herb dla nazwy klubu. `rodzajBrak` — co pokazać, gdy klubu nie ma (z typu transferu). */
+export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: string | undefined | null, rodzajBrak: RodzajBezKlubu = "bezKlubu"): ZrodloHerbu {
+  let n = (nazwa ?? "").trim();
+  if (!n) return { typ: "bez", rodzaj: rodzajBrak };
+  let kraj: string | undefined;
+  const m = n.match(KRAJ_NAWIAS);
+  if (m) { n = n.slice(0, m.index).trim(); kraj = /^[A-ZŁŚŻŹĆ][\p{L} -]+$/u.test(m[1]) && !/asystent|trener|junior|rezerw|wyp/i.test(m[1]) ? m[1] : undefined; }
+  if (OPIS.test(n)) {
+    if (/^wyjazd do pracy/i.test(n)) return { typ: "bez", rodzaj: "praca", kraj };
+    if (/akademia/i.test(n)) return { typ: "bez", rodzaj: "akademia" };
+    if (/niższe ligi/i.test(n)) return { typ: "bez", rodzaj: "nizsze" };
+    if (/bez klubu/i.test(n)) return { typ: "bez", rodzaj: "bezKlubu" };
+    return { typ: "bez", rodzaj: "zagranica", kraj };
+  }
+  if (BARWY_WLASNE[n] && s) { const k = Object.values(s.kluby).find((x) => x.nazwa === n); if (k) return { typ: "klub", klub: k }; }
+  const st = statyczne();
+  const proba = (nn: string): ZrodloHerbu | undefined => {
+    const k = zlozNazwe(nn); if (!k) return undefined;
+    if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, false); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl }; }
+    const h = szukaj(st.herb, k, false); if (h) return { typ: "plik", klucz: HERB_PO_NAZWIE[h], nazwa: h };
+    const z = st.spoza.get(k) ?? st.spoza.get(bezRezerwKlucz(k));
+    if (z) return { typ: "barwy", nazwa: z[0], barwy: [z[1], z[2]], ...(z[3] ? { rok: z[3] } : {}), zagraniczny: true };
+    return undefined;
+  };
+  const alias = st.aliasy.get(zlozNazwe(n)) ?? st.aliasy.get(bezRezerwKlucz(zlozNazwe(n)));
+  const wynik = proba(n) ?? (alias ? proba(alias) : undefined) ?? (() => {
+    // luźno: bez prefiksów FC/KS…, bez roku; najpierw świat i pliki herbów, potem kluby spoza świata
+    const k = zlozNazwe(n);
+    if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, true); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl } as ZrodloHerbu; }
+    const h = szukaj(st.herb, k, true); if (h) return { typ: "plik", klucz: HERB_PO_NAZWIE[h], nazwa: h } as ZrodloHerbu;
+    const z = st.spozaLuz.get(luznyKlucz(k));
+    if (z) return { typ: "barwy", nazwa: z[0], barwy: [z[1], z[2]], ...(z[3] ? { rok: z[3] } : {}), zagraniczny: true } as ZrodloHerbu;
+    return undefined;
+  })();
+  if (wynik) return wynik;
+  const baza = n.replace(/\s+(II|III|IV|B|2)(?=\s|$)/, "").trim();
+  const b = BARWY_KLUBOW[n] ?? BARWY_KLUBOW[baza] ?? (alias ? BARWY_KLUBOW[alias] : undefined);
+  if (b) return { typ: "barwy", nazwa: BARWY_KLUBOW[n] ? n : baza, barwy: b, zagraniczny: false };
+  return { typ: "nieznany", nazwa: baza || n };
+}
+
+/** Rodzaj braku klubu z typu transferu (rejestrTransferow.TypTransferu) — do ikony zamiast herbu. */
+export function rodzajBrakuZTypu(t?: string, kierunek: "in" | "out" = "in"): RodzajBezKlubu {
+  if (kierunek === "in") return t === "akademia" ? "akademia" : t === "nowy" ? "nizsze" : "bezKlubu";
+  return t === "rozwiazanie" || t === "koniec" || t === "bosman" ? "bezKlubu" : "bezKlubu";
+}

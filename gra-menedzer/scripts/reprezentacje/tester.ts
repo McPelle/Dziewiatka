@@ -149,6 +149,31 @@ if (GRA > 0) {
   console.log(`\nTwoi zawodnicy z dorobkiem w kadrach: ${moi.map((z) => `${z.nazwisko} (${z.kadry!.map((k) => `${k.druzyna} ${k.mecze}/${k.gole}`).join("; ")})`).join(", ") || "—"}`);
 }
 
+// ——— regulaminy UEFA: losowanie el. EURO 2028 i Liga Narodów 3×18 (od 2028/29) ———
+{
+  const e = st.rozgrywki["eleuro2028"];
+  if (e) {
+    const busyQF = ["Hiszpania", "Francja", "Norwegia", "Anglia", "Holandia", "Portugalia", "Belgia", "Niemcy"];
+    const po = ["Dania", "Chorwacja", "Walia", "Serbia", "Słowenia", "Bośnia i Hercegowina", "Węgry", "Irlandia", "Macedonia Północna", "Gruzja", "Izrael", "Rumunia", "Białoruś", "Cypr", "Wyspy Owcze", "Estonia"];
+    e.grupy.forEach((g, i) => {
+      ok(g.druzyny.length === (i < 6 ? 4 : 5), `el. EURO: grupa ${g.nazwa} ma ${g.druzyny.length} drużyn`);
+      if (i >= 6) ok(g.druzyny.filter((d) => busyQF.includes(d) || po.includes(d)).length <= 1, `el. EURO: grupa ${g.nazwa} — więcej niż jedna drużyna zajęta w marcu`);
+      ok(g.druzyny.filter((d) => ["Anglia", "Szkocja", "Walia", "Irlandia", "Irlandia Północna"].includes(d)).length <= 1, `el. EURO: gospodarze razem w grupie ${g.nazwa}`);
+    });
+    const gPL = e.grupy.find((g) => g.druzyny.includes("Polska"))!;
+    const mPL = Object.values(st.mecze).filter((m) => m.roz === e.id && (m.dom === "Polska" || m.gosc === "Polska"));
+    if (gPL.druzyny.length === 4) ok(mPL.every((m) => m.data >= "2027-09-01"), "el. EURO: grupa czterozespołowa gra przed wrześniem");
+    console.log(`\n=== el. EURO 2028 === grupa Polski ${gPL.nazwa}: ${gPL.druzyny.join(", ")} · mecze Polski: ${mPL.length}`);
+  }
+  for (const l of Object.values(st.rozgrywki).filter((x) => x.rodzaj === "LN" && x.sezon >= 2028)) {
+    const g = l.grupy[0]; const mm = Object.values(st.mecze).filter((m) => m.roz === l.id);
+    ok(g.druzyny.length === 6, `${l.id}: grupa LN nie ma 6 drużyn`); ok(mm.length === 18, `${l.id}: ${mm.length} meczów zamiast 18`);
+    for (const d of g.druzyny) ok(mm.filter((m) => m.dom === d || m.gosc === d).length === 6 && mm.filter((m) => m.dom === d).length === 3, `${l.id}: ${d} — nie 6 meczów / 3 u siebie`);
+    const dni = [...new Set(mm.map((m) => m.data))]; ok(dni.every((d) => mm.filter((m) => m.data === d).length === 3), `${l.id}: kolejka bez 3 meczów`);
+    console.log(`=== ${l.nazwa} === ${g.nazwa}: ${g.druzyny.join(", ")} (${mm.length} meczów)`);
+  }
+}
+
 // ——— ŻADNYCH ŹRÓDEŁ W UI: teksty widoczne dla gracza bez URL-i, nazw serwisów, kodów, numerów artykułów, „potwierdzone” ———
 {
   const ZAKAZ = /https?:|www\.|wikipedi|infobox|_pol\d|\bart\. ?\d|RSTP|Regulations|Programme|potwierdz|źródł|\bwg (strony|PZPN|Wikipedii)/i;

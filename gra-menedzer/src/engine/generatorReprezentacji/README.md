@@ -149,3 +149,13 @@ rejestrujStrojeRywali((kraj, kat) => ({ dom: { baza, spodenki, getry }, wyj: {..
 - `npx tsx scripts/reprezentacje/tester.ts` — szybki: sam kalendarz kadr przez 3 sezony, determinizm. Zobacz `scripts/reprezentacje/README.md`.
 - `npx tsx scripts/reprezentacje/tester.ts --gra 1` — pełna gra (dalejDzien).
 - Laboratorium „przed”: `REPR_WYL=1 npx tsx scripts/laboratorium/symuluj.ts …` (stara ścieżka `engine/reprezentacje.ts`).
+
+## Liga Narodów od 2028/29 i losowanie el. EURO 2028 (etapy.ts)
+
+- LN 2028/29+: 3 dywizje × 18, grupa 6 drużyn (po 2 z koszyka), 6 kolejek; terminarz `terminarzLN18` (dwumecz z drużyną z tego samego
+  koszyka + 4 pojedyncze mecze, z każdego koszyka jeden u siebie i jeden na wyjeździe). Rozstrzygnięcie w `rozstrzygnij` (case "LN", gałąź 6 drużyn).
+  Źródło: uefa.com (koncepcja z 20.05.2026), en.wikipedia „2028–29 UEFA Nations League”.
+- El. EURO 2028: `losujEuro2028` — grupy A–F po 4 (kolejki 5–10), G–L po 5; zwycięzcy ćwierćfinałów LN w różnych grupach A–F, w G–L najwyżej
+  jedna drużyna zajęta w marcu (`LN_BARAZE_2027` + przegrani ćwierćfinaliści), koszyk 5 tylko do G–L, gospodarze + Irlandia Płn. rozdzieleni.
+  Źródło: en.wikipedia „UEFA Euro 2028 qualifying” (Competition-related restrictions).
+- Ranking FIFA: EURO 35 / od ćwierćfinału 40, MŚ 50 / 60. Zakładka „Ranking” pokazuje miejsce z `miejsceWRankingu` (generatorSwiataReprezentacji).

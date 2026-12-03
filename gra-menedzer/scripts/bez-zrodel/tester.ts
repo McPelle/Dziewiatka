@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { bezZrodel } from "../../src/engine/bezZrodel";
 
 const GRA = path.resolve(__dirname, "../..");
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -52,6 +53,21 @@ const WYJATKI: [RegExp, RegExp][] = [
 // Pola, których UI nie czyta (sprawdzone grepem po src/ui i App.tsx) — notatki dla programistów: plik → klucz.
 const NIECZYTANE: [RegExp, RegExp][] = [
   [/generatorNaszywek\/|generatorReprezentacji\/stroje\.ts$/, /^uwaga$/],          // naszywka.uwaga / STROJE_KADR.uwaga („nie wyświetlać”)
+  [/src\/data\/przynaleznosc\//, /./],                                              // przynależność: UI pokazuje tylko ZPN/podokręg/powiat/gminę (opisPrzynaleznosci)
+  [/src\/data\/ksztaltyStadionow\.ts$/, /^opis$/],                                  // opis kształtu — czyta tylko scena 3D (stadion3d.ts), nie tekst
+  [/src\/data\/nazwyKlubowOficjalne\.ts$/, /./],                                    // plik nieimportowany przez grę
+  [/src\/data\/nagrodyZpn\.ts$/, /^uwagi$/],                                        // notatki z researchu — Trofea.tsx ich nie pokazuje
+  [/src\/data\/nagrodyCentralne\.ts$/, /^powod$/],                                  // POMINIETE_CENTRALNE — nie wyświetlane
+  [/src\/data\/kluby-europejskie\//, /^pattern_\w+$/],                              // kody wzorów strojów (rysuje generator, nie tekst)
+];
+
+// Pola wyświetlane WYŁĄCZNIE przez filtr bezZrodel (engine/bezZrodel.ts) — tester sprawdza tekst PO filtrze: plik → klucz.
+const PRZEZ_FILTR: [RegExp, RegExp, string][] = [
+  [/src\/data\/encyklopedia\.ts$/, /./, "Encyklopedia.tsx"],
+  [/src\/data\/reprezentacje-zagraniczne\/kraje\.ts$/, /^powolanie$/, "PodgladReprezentacji.tsx"],
+  [/src\/data\/nagrodyZpn\.ts$/, /^(kiedy|opis|trofeumOpis|organizator)$/, "Trofea.tsx"],
+  [/src\/data\/nagrodyCentralne\.ts$/, /^(opis|kto|kiedy)$/, "Trofea.tsx"],
+  [/src\/data\/wojewodztwaGen\.ts$/, /^opis$/, "engine/regulyZpn.ts (REGULY_GEN)"],
 ];
 
 // Zakazane wzorce w tekście widocznym dla gracza.
@@ -97,6 +113,7 @@ function wDanychZrodla(n: ts.Node, rel = ""): boolean {
   if (ts.isImportDeclaration(p) || ts.isExportDeclaration(p) || ts.isExternalModuleReference(p) || ts.isImportTypeNode(p) || ts.isLiteralTypeNode(p)) return true;
   if (ts.isCallExpression(p) && ts.isIdentifier(p.expression) && p.expression.text === "require") return true;
   if (ts.isElementAccessExpression(p) && p.argumentExpression === n) return true; // indeks obj["…"]
+  if (ts.isPropertyAssignment(p) && ts.isObjectLiteralExpression(p.parent) && p.parent.properties.some((x) => x.name && /^(url|zrodlo)$/.test(nazwaWlasciwosci(x.name) ?? ""))) return true; // rekord źródła { url, opis }
   for (let a: ts.Node | undefined = p; a; a = a.parent) {
     if (ts.isPropertyAssignment(a) || ts.isPropertySignature(a) || ts.isPropertyDeclaration(a)) {
       const k = nazwaWlasciwosci(a.name); if (k && (KLUCZ_DANYCH.test(k) || NIECZYTANE.some(([f, re]) => f.test(rel) && re.test(k)))) return true;
@@ -137,10 +154,10 @@ function wyswietlane(n: ts.Node): boolean {
   return false;
 }
 
-function skanuj(plik: string, wszystko: boolean): Trafienie[] {
+function skanuj(plik: string, wszystko: boolean, kodTestowy?: string): Trafienie[] {
   const rel = path.relative(GRA, plik);
   if (!wszystko && POMIN_PLIKI.some((r) => r.test(rel))) return [];
-  const kod = fs.readFileSync(plik, "utf8");
+  const kod = kodTestowy ?? fs.readFileSync(plik, "utf8");
   const sf = ts.createSourceFile(plik, kod, ts.ScriptTarget.Latest, true, plik.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const ui = rel === "App.tsx" || rel.startsWith("src/ui/");
   const out: Trafienie[] = [];
@@ -151,10 +168,15 @@ function skanuj(plik: string, wszystko: boolean): Trafienie[] {
   };
   /** Teksty w zagnieżdżonym JSON-ie (dane wczytywane JSON.parse) — z pominięciem pól źródeł. */
   const json = (v: unknown, n: ts.Node, klucz: string) => {
-    if (KLUCZ_DANYCH.test(klucz)) return;
-    if (typeof v === "string") { if (/\s/.test(v.trim())) sprawdzTekst(v, n, klucz); }
+    if (KLUCZ_DANYCH.test(klucz) || NIECZYTANE.some(([f, re]) => f.test(rel) && re.test(klucz))) return;
+    if (typeof v === "string") { if (/\s/.test(v.trim())) sprawdzTekst(PRZEZ_FILTR.some(([f, re]) => f.test(rel) && re.test(klucz)) ? bezZrodel(v) : v, n, klucz); }
     else if (Array.isArray(v)) v.forEach((x) => json(x, n, klucz));
     else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) json(x, n, k);
+  };
+  const kluczLiteralu = (n: ts.Node): string => {
+    for (let a: ts.Node | undefined = n.parent; a && !ts.isSourceFile(a); a = a.parent)
+      if (ts.isPropertyAssignment(a) || ts.isPropertySignature(a)) return nazwaWlasciwosci(a.name) ?? "";
+    return "";
   };
   const tekstLiterału = (t: string, n: ts.Node, jsx: boolean) => {
     if (/^data:|^[A-Za-z0-9+/=]{300,}$/.test(t) || /^\s*<svg[\s>]/.test(t)) return; // obrazy (base64, SVG) — nie tekst
@@ -162,7 +184,9 @@ function skanuj(plik: string, wszystko: boolean): Trafienie[] {
     if (/^\s*[[{]/.test(t) && t.length > 200) { try { json(JSON.parse(t), n, ""); return; } catch { /* nie JSON */ } }
     if (t.length > 5000 && !/\s/.test(t.slice(0, 200))) return; // dane spakowane (pary id|nazwa itp.)
     if (!jsx && !/\s/.test(t.trim())) return; // poza JSX: tylko teksty (proza), nie identyfikatory
-    sprawdzTekst(t, n);
+    const k = kluczLiteralu(n);
+    if (NIECZYTANE.some(([f, re]) => f.test(rel) && re.test(k))) return;
+    sprawdzTekst(PRZEZ_FILTR.some(([f, re]) => f.test(rel) && re.test(k)) ? bezZrodel(t) : t, n);
   };
   const wJsx = (n: ts.Node) => { for (let a: ts.Node | undefined = n.parent; a; a = a.parent) { if (ts.isJsxExpression(a) || ts.isJsxAttribute(a)) return true; if (ts.isSourceFile(a) || ts.isFunctionLike(a)) return false; } return false; };
   const odwiedz = (n: ts.Node) => {
@@ -177,6 +201,22 @@ function skanuj(plik: string, wszystko: boolean): Trafienie[] {
   };
   odwiedz(sf);
   return out;
+}
+
+// Samotest: tester MUSI wykryć każdy z tych przypadków (chroni przed „zerem” z powodu zepsutego skanera).
+const SAMOTEST = `import { Linking, Text } from "react-native";
+export const A = () => <>
+  <Text>Źródła</Text>
+  <Text>Dane: wg infoboxu (en.wikipedia)</Text>
+  <Text onPress={() => Linking.openURL(x.url)}>{x.url}</Text>
+  <Text>{k.zrodla.map((u) => u)}</Text>
+  <Text>Reklamy zakazane (UEFA art. 26.02)</Text>
+  <Text>{\`Gość się dostosowuje (§ 13 ust. 1)\`}</Text>
+  <Text>wzór _pol26h potwierdzone</Text>
+</>;`;
+{
+  const t = skanuj(path.join(GRA, "src/ui/__samotest__.tsx"), false, SAMOTEST);
+  if (t.length < 8) { console.error(`SAMOTEST NIEUDANY: wykryto ${t.length}/8 przypadków`); for (const x of t) console.error("  ", x.rodzaj, x.tekst); process.exit(2); }
 }
 
 const wszystko = process.argv.includes("--wszystko");

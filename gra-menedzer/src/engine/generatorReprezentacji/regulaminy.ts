@@ -20,10 +20,11 @@ export const REGULAMINY: Regulamin[] = [
       "Awanse i spadki (przed zmianą na 3 dywizje po 18 drużyn od edycji 2028/29): zwycięzcy grup B i C oraz cała D awansują; dwie najsłabsze ostatnie drużyny A spadają.",
       "Baraże (marzec 2027, dwumecz): dwie najsłabsze trzecie i dwie najlepsze ostatnie z A — z wiceliderami B; ostatnie z B — z wiceliderami C.",
       "Dwumecz: rewanż u drużyny wyżej w rankingu; remis — dogrywka i karne, bez reguły bramek wyjazdowych.",
+      "Od edycji 2028/29: 3 dywizje po 18 drużyn, 3 grupy po 6 (po dwie z każdego koszyka); dwumecz z drużyną z własnego koszyka i po jednym meczu z czterema pozostałymi. A: 1., 2. i dwie najlepsze 3. — ćwierćfinały; 4.–5. — baraż; 6. — spadek. B i C: 1. — awans, 2.–3. — baraż o awans; B: 4.–5. — baraż o utrzymanie, 6. — spadek.",
       "Kartki: pauza po 3. żółtej i każdej kolejnej nieparzystej; żółte wygasają po fazie ligowej; kadra meczowa 23, 5 zmian w 3 przerwach.",
     ],
-    uproszczenie: "„Najsłabsze trzecie / najlepsze czwarte” w Dywizji A wyznaczane progiem punktowym (3. miejsce < 7 pkt → baraż; 4. miejsce ≥ 4 pkt → baraż), bo gra symuluje tylko grupę Polski. Od 2028/29 gra stosuje nadal układ 2026/27 (format 3×18 UEFA nieogłoszony w szczegółach).",
-    zrodla: ["https://documents.uefa.com/r/Regulations-of-the-UEFA-Nations-League-2026/27-Online", "https://editorial.uefa.com/resources/02a9-21985b7e3370-3f0fda209606-1000/promotion_and_relegation_unl_website.pdf", "https://en.wikipedia.org/wiki/2026%E2%80%9327_UEFA_Nations_League"] },
+    uproszczenie: "„Najsłabsze trzecie / najlepsze czwarte” w Dywizji A wyznaczane progiem punktowym (3. miejsce < 7 pkt → baraż; 4. miejsce ≥ 4 pkt → baraż), bo gra symuluje tylko grupę Polski. Od 2028/29: format 3×18 (3 grupy po 6, dwie najlepsze trzecie w A wg progu 10 pkt).",
+    zrodla: ["https://documents.uefa.com/r/Regulations-of-the-UEFA-Nations-League-2026/27-Online", "https://editorial.uefa.com/resources/02a9-21985b7e3370-3f0fda209606-1000/promotion_and_relegation_unl_website.pdf", "https://en.wikipedia.org/wiki/2026%E2%80%9327_UEFA_Nations_League", "https://www.uefa.com/news-media/news/02a5-20aba2a6e7e9-38897428c81f-1000/", "https://en.wikipedia.org/wiki/2028%E2%80%9329_UEFA_Nations_League"] },
   { id: "euro28q", nazwa: "Eliminacje EURO 2028", organizator: "UEFA", rodzaje: ["EL_EURO", "BARAZ"], pewnosc: "V",
     zasady: [
       "Losowanie 6.12.2026 (Belfast); 12 grup: A–F po 4 drużyny (kolejki 5–10, wrzesień–listopad 2027), G–L po 5 (kolejki 1–10, marzec–listopad 2027).", "Zwycięzcy ćwierćfinałów Ligi Narodów — każdy w innej grupie A–F; w grupie G–L najwyżej jedna drużyna grająca w marcu w barażach LN lub przegrany ćwierćfinalista; koszyk 5 tylko do grup G–L; gospodarze i Irlandia Północna rozdzieleni.",

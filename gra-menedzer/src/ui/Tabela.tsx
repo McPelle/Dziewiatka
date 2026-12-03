@@ -14,6 +14,7 @@ import { PlakietkaPoz, PustyStan } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { ZasadyLigi } from "./ZasadyLigi";
+import { CeremoniaMistrza } from "./CeremoniaMistrza";
 
 /** Szerokości kolumn tabeli — wspólne dla nagłówka i wierszy (herb 22 px + odstęp 6). */
 const KOL = { nr: 30, herb: 28, ovr: 30, liczba: 24, br: 42, pkt: 30, rb: 34, forma: 56 };
@@ -155,6 +156,7 @@ export function Tabela({ s }: { s: StanGry }) {
               strefy.spadek ? `czerwone: spadek (${strefy.spadek}${poziom === 4 && /3\.? ?Liga/i.test(liga.nazwa) ? " bazowo — rośnie o spadkowiczów z 2. Ligi z województw tej grupy" : ""})` : "",
             ].filter(Boolean).join(" · ")}</Text>
             <ZasadyLigi s={s} poziom={poziom} />
+            <CeremoniaMistrza s={s} poziom={poziom} />
             <View style={st.karta}>
               <Text style={st.naglowek}>Najlepsza obrona</Text>
               {[...tabela].sort((a, b) => a.bs - b.bs).slice(0, 3).map((w, i) => (
