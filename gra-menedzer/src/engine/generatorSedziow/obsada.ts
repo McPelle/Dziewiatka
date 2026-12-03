@@ -8,6 +8,7 @@
 // • IV liga / V liga / okręgówka — sędziowie wojewódzcy; trójka sędziowska.
 // • Klasa A / B / C — kolegium podokręgu; często tylko sędzia główny (asystenci społeczni z klubów: obsadaSedziowska.ts).
 // Neutralność: sędzia nie z miejscowości żadnego z klubów; ten sam arbiter nie prowadzi Twojej drużyny częściej niż co 4 kolejki.
+import { dopKlubu } from "../odmiana";
 import { dnaOsoby, plecZImienia } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { KS_PZPN, type SedziaKs } from "../../data/sedziowieKs";
@@ -214,6 +215,6 @@ export function wstepSedziegoNaZywo(s: StanGry, m: MLive, tekst: (s: StanGry, o:
 export function komentarzKorzysci(s: StanGry, sl: SedziaLive, druzynaFaulowana: string): string | null {
   if (!WLACZONY || Math.random() >= 0.006 * sl.korzysc) return null;
   const g = sl.obsada.glowny; const k = s.kluby[druzynaFaulowana]?.nazwa ?? "gospodarzy";
-  const w = [`👐 Faul na zawodniku ${k}, ale ${g.nazwisko} rozkłada ręce — korzyść, gramy dalej!`, `👐 ${g.nazwisko} nie przerywa — piłka przy ${k}, korzyść.`, `👐 Sędzia ${g.nazwisko} pokazuje korzyść, a ${k} wychodzi z kontrą.`];
+  const w = [`👐 Faul na zawodniku ${dopKlubu(k)}, ale sędzia ${g.nazwisko} rozkłada ręce — korzyść, gramy dalej!`, `👐 Sędzia ${g.nazwisko} nie przerywa gry — ${k} zostaje przy piłce, korzyść.`, `👐 Sędzia ${g.nazwisko} pokazuje korzyść, a ${k} wychodzi z kontrą.`];
   return w[Math.floor(Math.random() * w.length)];
 }

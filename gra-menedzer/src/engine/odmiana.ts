@@ -84,6 +84,7 @@ const NAZW_WYJ: Record<string, [string, string]> = {
   Wróbel: ["Wróbla", "Wróblem"], Węgiel: ["Węgla", "Węglem"], Kozioł: ["Kozła", "Kozłem"], Kocioł: ["Kotła", "Kotłem"], Kowal: ["Kowala", "Kowalem"],
   Kwiecień: ["Kwietnia", "Kwietniem"], Pierścień: ["Pierścienia", "Pierścieniem"], Jeleń: ["Jelenia", "Jeleniem"], Kisiel: ["Kisiela", "Kisielem"],
   Szczygieł: ["Szczygła", "Szczygłem"], Wieprzek: ["Wieprzka", "Wieprzkiem"], Owies: ["Owsa", "Owsem"], Pies: ["Psa", "Psem"], Mech: ["Mchu", "Mchem"],
+  Orzeł: ["Orła", "Orłem"], Kocieł: ["Kotła", "Kotłem"],
 };
 const MIEKCZ: Record<string, string> = { s: "ś", z: "ź", c: "ć", n: "ń", dz: "dź" };
 /** Ruchome e w nazwiskach: -ień, -ieł/-eł, -iec/-ec. null — wzorzec nie pasuje. */
@@ -118,7 +119,7 @@ function odmienNazwisko(w: string, i: 0 | 1): string {
   if (/[^aeiouyąęó]ek$/.test(w)) { const rdz = w.slice(0, -2) + "k"; return i === 0 ? rdz + "a" : rdz + "iem"; } // Wieczorek → Wieczorka
   if (/[kg]$/.test(w)) return i === 0 ? w + "a" : w + "iem";
   if (/(cz|sz|rz|ż|dż|c|dz)$/.test(w)) return i === 0 ? w + "a" : w + "em";
-  if (/[bdfhlłmnprstwz]$/.test(w)) return i === 0 ? w + "a" : w + "em";
+  if (/[bdfhjlłmnprstwz]$/.test(w)) return i === 0 ? w + "a" : w + "em";
   return w;
 }
 type Osoba = { imie: string; nazwisko: string; kraj?: string };
