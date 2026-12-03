@@ -143,14 +143,14 @@ export class Widok360 {
     host.style.cursor = "grab";
     this.scena.add(this.obrotnica);
     // oświetlenie studyjne: klucz z lewej-góry (rzuca cień), wypełnienie z prawej, kontra od tyłu (obrys tkaniny), półsfera
-    const kl = new THREE.DirectionalLight(0xfff4e6, 2.2); kl.position.set(-1.6, 3.2, 2.4); kl.castShadow = true;
+    const kl = new THREE.DirectionalLight(0xfff4e6, 2.2); kl.position.set(-0.9, 4.2, 1.3); // wysoko i blisko osi: krótki cień pod postacią (bez „ściany” cienia za nią) kl.castShadow = true;
     kl.shadow.mapSize.set(1024, 1024); kl.shadow.camera.left = -1.1; kl.shadow.camera.right = 1.1; kl.shadow.camera.top = 2.2; kl.shadow.camera.bottom = -0.4; kl.shadow.camera.near = 0.5; kl.shadow.camera.far = 8; kl.shadow.bias = -0.0008; kl.shadow.normalBias = 0.02; kl.shadow.radius = 4;
     this.scena.add(kl); this.scena.add(kl.target); kl.target.position.set(0, 0.9, 0); this.klucz = kl;
     const sw = (x: number, y: number, z: number, c: number, i: number) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); this.scena.add(l); };
     sw(2.0, 1.4, 1.8, 0xdfe8ff, 0.75); sw(0.4, 2.2, -2.6, 0xffffff, 1.35); sw(-2.2, 0.8, -1.2, 0xffe9d0, 0.45);
     this.scena.add(new THREE.HemisphereLight(0xe4ebf5, 0x2c3038, 0.55));
     // podłoga: sam cień (tło robi gradient w barwach klubu pod przezroczystym płótnem)
-    const pod = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.ShadowMaterial({ opacity: 0.38, transparent: true }));
+    const pod = new THREE.Mesh(new THREE.CircleGeometry(1.15, 48), new THREE.ShadowMaterial({ opacity: 0.38, transparent: true }));
     pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; this.scena.add(pod);
     this.podpnijDotyk();
     if (typeof IntersectionObserver !== "undefined") { this.io = new IntersectionObserver((e) => { this.widoczny = e.some((x) => x.isIntersecting); if (this.widoczny) this.budz(); }, { threshold: 0.02 }); this.io.observe(host); }

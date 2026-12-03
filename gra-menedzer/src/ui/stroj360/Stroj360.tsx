@@ -142,7 +142,7 @@ export function Stroj360(p: PropsStroj360) {
           {CELE.filter(([c]) => w3d || c === "przod" || c === "plecy").map(([c, t]) => <Chip key={c} t={t} maly on={() => { setPodp(false); api.current?.pokaz(c); }} />)}
         </View>
       ) : null}
-      {kompakt ? <Okno360 widoczny={okno} onZamknij={() => setOkno(false)} opcje={{ ...p, start: idx }} /> : null}
+      {kompakt && okno ? <Okno360 widoczny onZamknij={() => setOkno(false)} opcje={(({ szer: _s, wys: _w, pelny: _p, kompakt: _k, style: _st, ...o }) => ({ ...o, start: idx, tryb }))(p)} /> : null}
     </View>
   );
 }
@@ -169,7 +169,7 @@ function OknoTresc({ opcje }: { opcje: Opcje360 }) {
   const [rozm, setRozm] = useState<{ w: number; h: number } | null>(null);
   return (
     <View style={{ flex: 1, maxWidth: 720, width: "100%", alignSelf: "center" }} onLayout={(e) => setRozm({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      {rozm ? <Stroj360 {...opcje} pelny szer={rozm.w} wys={Math.max(240, rozm.h - 92)} /> : null}
+      {rozm ? <Stroj360 {...opcje} pelny szer={rozm.w} wys={Math.max(240, rozm.h - (rozm.w < 420 ? 118 : 96))} /> : null}
     </View>
   );
 }
