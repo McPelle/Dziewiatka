@@ -6,6 +6,8 @@ import { CZCIONKA, K, st } from "./styl";
 
 const czesci = (nazwa: string) => { const i = nazwa.indexOf(" — "); return i < 0 ? [nazwa, ""] : [nazwa.slice(0, i), nazwa.slice(i + 3)]; };
 const WOJ = [...new Set(SCIEZKI.map((x) => czesci(x.nazwa)[0]))];
+/** Etykieta jak w Nowej karierze: „Małopolska” → „Małopolskie”, „Kujawsko-Pomorskie” → „Kujawsko-pomorskie”. */
+const etykietaWoj = (w: string) => (w === "Małopolska" ? "Małopolskie" : w.replace(/-(\p{Lu})/u, (_, c: string) => "-" + c.toLowerCase()));
 
 export function WyborRegionu({ region, onWybierz }: { region: number; onWybierz: (i: number) => void }) {
   const [woj, setWoj] = useState(() => czesci(SCIEZKI[region]?.nazwa ?? "")[0]);
@@ -19,12 +21,12 @@ export function WyborRegionu({ region, onWybierz }: { region: number; onWybierz:
     <View>
       <Text style={[st.maly, { marginBottom: 6 }]}>Województwo</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-        {WOJ.map((w) => <Chip key={w} akt={w === woj} t={w} on={() => { setWoj(w); const p = SCIEZKI.findIndex((x) => czesci(x.nazwa)[0] === w); if (p >= 0) onWybierz(p); }} />)}
+        {WOJ.map((w) => <Chip key={w} akt={w === woj} t={etykietaWoj(w)} on={() => { setWoj(w); const p = SCIEZKI.findIndex((x) => czesci(x.nazwa)[0] === w); if (p >= 0) onWybierz(p); }} />)}
       </View>
       {podokregi.length > 1 && (<>
         <Text style={[st.maly, { marginTop: 10, marginBottom: 6 }]}>Podokręg</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-          {podokregi.map((p) => <Chip key={p.i} akt={p.i === region} t={p.n[1] || p.n[0]} on={() => onWybierz(p.i)} />)}
+          {podokregi.map((p) => <Chip key={p.i} akt={p.i === region} t={p.n[1] || etykietaWoj(p.n[0])} on={() => onWybierz(p.i)} />)}
         </View>
       </>)}
     </View>

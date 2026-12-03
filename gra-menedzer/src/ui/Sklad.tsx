@@ -70,7 +70,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <Pressable onPress={() => setBoisko(true)} style={({ pressed }) => [st.karta, st.wiersz, { borderColor: M.akcentBrzeg, borderLeftWidth: 3, borderLeftColor: M.akcent, overflow: "hidden", opacity: pressed ? 0.9 : 1, justifyContent: "space-between" }]}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "900", fontFamily: CZCIONKA }}>⚽ Ustaw skład na boisku</Text>
-          <Text style={{ color: K.szary, fontSize: 12, marginTop: 2, fontFamily: CZCIONKA }}>Przeciągaj zawodników palcem na pozycje — jak w FIFie.</Text>
+          <Text style={{ color: K.szary, fontSize: 12, marginTop: 2, fontFamily: CZCIONKA }}>Przeciągaj zawodników palcem na pozycje na boisku.</Text>
         </View>
         <Text style={{ color: M.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
       </Pressable>
