@@ -165,15 +165,20 @@ const ALFABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-
 const ODWR = new Int16Array(128).fill(-1); for (let i = 0; i < 64; i++) ODWR[ALFABET.charCodeAt(i)] = i;
 const SKALA = 40;
 const WERSJA = "a";
-function koduj(arr: Float64Array): string {
-  let out = WERSJA;
+const KODY_ALF = Array.from(ALFABET, (c) => c.charCodeAt(0));
+const _kody = new Array<number>(1 + 2 * N_UM).fill(0);
+/** Kodowanie umiejętności; `zdekodowane` (opcjonalnie) dostaje od razu wartości, jakie dałoby dekoduj(wynik) — bez parsowania. */
+function koduj(arr: Float64Array, zdekodowane?: Float64Array): string {
+  _kody[0] = WERSJA.charCodeAt(0);
   for (let i = 0; i < N_UM; i++) {
     const x = arr[i] * SKALA; const r = Math.round(x);
     let n = Math.abs(x - r) < 1e-6 ? r : Math.floor(x + Math.random()); // zaokrąglenie losowe = bez dryfu przy małych przyrostach
     n = Math.max(0, Math.min(4095, n));
-    out += ALFABET[n >> 6] + ALFABET[n & 63];
+    const k = n | 0; // jak dawne ALFABET[n >> 6] + ALFABET[n & 63] (NaN → „AA” = 0)
+    _kody[1 + 2 * i] = KODY_ALF[k >> 6]; _kody[2 + 2 * i] = KODY_ALF[k & 63];
+    if (zdekodowane) zdekodowane[i] = k / SKALA;
   }
-  return out;
+  return String.fromCharCode.apply(null, _kody);
 }
 function dekoduj(t: string): Float64Array | null {
   if (!t || t[0] !== WERSJA || t.length < 1 + 2 * N_UM) return null;
@@ -230,9 +235,9 @@ function kompozyty(a: Float64Array): Atrybuty {
 }
 /** Zapisuje umiejętności (kodowanie + podsumowania + OVR). */
 function zapisz(z: Zawodnik, a: Float64Array, ovr = true) {
-  const t = koduj(a);
+  const d = new Float64Array(N_UM);
+  const t = koduj(a, d); // d = dekoduj(t), policzone przy kodowaniu
   z.at = t;
-  const d = dekoduj(t)!;
   z.atrybuty = kompozyty(d);
   CACHE.set(z, { src: t, a: d, ref: z.atrybuty });
   if (ovr) z.umiej = Math.round(ovrDetali(pozSZaw(z), d) * 1000) / 1000;
