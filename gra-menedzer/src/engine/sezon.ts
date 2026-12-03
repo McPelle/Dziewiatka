@@ -37,6 +37,7 @@ import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpad
 import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
+import { odrealnijNizsze } from "./osobyGenerowane";
 import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
 import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
 import { rozliczObietnice } from "./rozmowy";
@@ -2172,6 +2173,7 @@ export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   try { nowySezonWlasciwy(s); } finally { for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  try { odrealnijNizsze(s, "sezon"); } catch { /* osobyGenerowane: spadkowicze z 2. Ligi, transfery AI i trenerzy z rynku — III liga i niżej tylko osoby generowane */ }
   try { komunikatNaszywek(s); } catch { /* generatorBrandinguLig: „Nowe naszywki ligowe na koszulkach” po awansie/spadku/zmianie sponsora ligi */ }
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie

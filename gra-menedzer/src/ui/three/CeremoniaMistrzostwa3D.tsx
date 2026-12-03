@@ -1,0 +1,174 @@
+// Ceremonia wręczenia pucharu za mistrzostwo ligi w 3D (generatorAwansowSpadkow): scena na murawie po ostatnim meczu —
+// podest z banerem ligi, drużyna w stroju meczowym (projekt kompletu i sponsorzy ze Studia strojów 3D: wzorStroju + sponsorzyStroju),
+// trener i prezes. Przebieg: dekoracja medalami (przedstawiciel związku zawiesza medale po kolei), wręczenie pucharu kapitanowi,
+// kapitan unosi puchar (poza „trzymaSzal” — puchar między dłońmi modelu), drużyna świętuje (klip „radosc” — osobiste cieszynki
+// ze Studia ruchu wg DNA zawodnika), konfetti w barwach klubu, sztuczne ognie i flesze. Bez WebGL — komponent nic nie rysuje.
+import { useEffect, useRef, useState } from "react";
+import { View } from "react-native";
+import * as THREE from "three";
+import type { Klub, StanGry } from "../../engine/types";
+import { budowaTreneraGracza } from "../../engine/budowaGra";
+import { kity } from "../strojeDane";
+import { sponsorzyStroju } from "../sponsorzyStroju";
+import { animuj, grajPoze, idzModel, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
+import { koscRig, ladujModele, modeleGotowe, type ProjektTekstura } from "./pilkarzModel";
+import { ladujRuchStudio } from "./ruchStudio";
+import { malujProjekt, projektZOpcji } from "./wzorStroju";
+import { zwolnijWidok } from "./sprzatanie";
+
+export type KolorMedalu = "złote" | "srebrne" | "brązowe";
+const KOLOR_MEDALU: Record<KolorMedalu, number> = { "złote": 0xd4af37, "srebrne": 0xc0c0c8, "brązowe": 0xb07040 };
+
+/** Puchar (bryła obrotowa z uchwytami) na cokole — srebrny z pozłacanym brzegiem. */
+function puchar(): THREE.Group {
+  const g = new THREE.Group();
+  const profil = [[0, 0], [0.09, 0], [0.09, 0.03], [0.05, 0.05], [0.035, 0.12], [0.03, 0.2], [0.07, 0.24], [0.12, 0.3], [0.14, 0.38], [0.135, 0.42], [0.12, 0.42]]
+    .map(([x, y]) => new THREE.Vector2(x, y));
+  const srebro = new THREE.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 0.95, roughness: 0.18 });
+  const zloto = new THREE.MeshStandardMaterial({ color: 0xe0b040, metalness: 1, roughness: 0.25 });
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(profil, 32), srebro));
+  const brzeg = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.008, 8, 32), zloto); brzeg.rotation.x = Math.PI / 2; brzeg.position.y = 0.42; g.add(brzeg);
+  for (const s of [-1, 1]) { const u = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.01, 8, 16, Math.PI * 1.2), srebro); u.position.set(s * 0.15, 0.33, 0); u.rotation.z = s > 0 ? -Math.PI * 0.6 : Math.PI * 1.6; g.add(u); }
+  const cokol = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.06, 24), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 })); cokol.position.y = -0.03; g.add(cokol);
+  return g;
+}
+
+/** Medal na wstążce w barwach klubu (wstążka w kształcie „V” od karku). */
+function medal(kolor: KolorMedalu, wst: string): THREE.Group {
+  const g = new THREE.Group();
+  const krazek = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.006, 20), new THREE.MeshStandardMaterial({ color: KOLOR_MEDALU[kolor], metalness: 1, roughness: 0.25 }));
+  krazek.rotation.x = Math.PI / 2; g.add(krazek);
+  const mat = new THREE.MeshLambertMaterial({ color: new THREE.Color(wst), side: THREE.DoubleSide });
+  for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.025, 0.26), mat); w.position.set(s * 0.05, 0.13, -0.01); w.rotation.z = s * 0.38; g.add(w); }
+  return g;
+}
+
+export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucharem = true }: { s: StanGry; klub: Klub; liga: string; kolor?: KolorMedalu; zPucharem?: boolean }) {
+  const host = useRef<HTMLElement | null>(null);
+  const [model, setModel] = useState(modeleGotowe());
+  useEffect(() => {
+    let ok = true; void ladujRuchStudio().catch(() => false); // cieszynki i gesty ze Studia ruchu (gdy paczka gotowa)
+    if (model) return;
+    const t = setTimeout(() => ok && setModel(true), 5000);
+    ladujModele().finally(() => { if (ok) setModel(true); });
+    return () => { ok = false; clearTimeout(t); };
+  }, []);
+  useEffect(() => {
+    const el = host.current;
+    if (!model || !el || typeof document === "undefined") return;
+    let renderer: THREE.WebGLRenderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
+    const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setSize(W(), H());
+    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
+    el.appendChild(renderer.domElement);
+    const scena = new THREE.Scene(); scena.background = new THREE.Color(0x0b1020); scena.fog = new THREE.Fog(0x0b1020, 14, 34);
+    scena.add(new THREE.HemisphereLight(0xdde8ff, 0x203018, 0.9));
+    const reflektor = new THREE.SpotLight(0xffffff, 60, 30, 0.5, 0.5); reflektor.position.set(0, 9, 6); reflektor.target.position.set(0, 0.5, 0); scena.add(reflektor, reflektor.target);
+    const flesz = new THREE.PointLight(0xffffff, 0, 25); flesz.position.set(0, 2, 5); scena.add(flesz);
+    const ogien = new THREE.PointLight(0xffaa44, 0, 40); ogien.position.set(0, 8, -8); scena.add(ogien);
+    const kit = kity(klub).pole[0];
+    // murawa w pasy (koszona w dwóch kierunkach)
+    const mc = document.createElement("canvas"); mc.width = 512; mc.height = 512; const mg = mc.getContext("2d")!;
+    for (let i = 0; i < 8; i++) { mg.fillStyle = i % 2 ? "#2f7a34" : "#38893c"; mg.fillRect(0, i * 64, 512, 64); }
+    const mt = new THREE.CanvasTexture(mc); mt.colorSpace = THREE.SRGBColorSpace; mt.wrapS = mt.wrapT = THREE.RepeatWrapping; mt.repeat.set(3, 3);
+    const murawa = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshLambertMaterial({ map: mt })); murawa.rotation.x = -Math.PI / 2; scena.add(murawa);
+    // podest i baner: „MISTRZ …” + sezon
+    const podest = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.3, 2.2), new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: 0.7 })); podest.position.set(0, 0.15, 0); scena.add(podest);
+    const bc = document.createElement("canvas"); bc.width = 1024; bc.height = 256; const bg = bc.getContext("2d")!;
+    const gr = bg.createLinearGradient(0, 0, 1024, 0); gr.addColorStop(0, kit.baza); gr.addColorStop(1, kit.dodatek ?? "#ffffff");
+    bg.fillStyle = gr; bg.fillRect(0, 0, 1024, 256); bg.fillStyle = "rgba(0,0,0,0.45)"; bg.fillRect(0, 150, 1024, 106);
+    bg.fillStyle = "#ffffff"; bg.textAlign = "center"; bg.font = "bold 76px Arial"; bg.fillText(`${kolor === "złote" ? "MISTRZ" : kolor === "srebrne" ? "WICEMISTRZ" : "BRĄZ"} · ${klub.nazwa.toUpperCase()}`.slice(0, 34), 512, 110);
+    bg.font = "bold 46px Arial"; bg.fillText(`${liga} · ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`.slice(0, 48), 512, 222);
+    const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace;
+    const baner = new THREE.Mesh(new THREE.PlaneGeometry(8, 2), new THREE.MeshLambertMaterial({ map: bt })); baner.position.set(0, 2.9, -2.2); scena.add(baner);
+    // projekt kompletu (Studio strojów 3D) + sponsorzy klubu
+    const sponsorzy = sponsorzyStroju(s, klub);
+    let projekt: ProjektTekstura | undefined;
+    { const c = document.createElement("canvas"); const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; projekt = { tex, gotowe: { value: 0 } }; const p0 = projekt;
+      void malujProjekt(projektZOpcji({ baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor ?? "jednolity", spodenki: kit.dodatek, getry: kit.baza, kolnierz: (kit as { kolnierz?: string }).kolnierz, bramkarz: false, sponsorzy }), 256, c)
+        .then(() => { tex.needsUpdate = true; p0.gotowe.value = 1; }).catch(() => undefined); }
+    // drużyna: 11 zawodników z największą liczbą meczów, kapitan w środku
+    const kadra = klub.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => (b.mecze ?? 0) - (a.mecze ?? 0) || b.umiej - a.umiej).slice(0, 11);
+    const kapId = klub.id === s.mojKlub && s.kapitan && kadra.some((z) => z.id === s.kapitan) ? s.kapitan : [...kadra].sort((a, b) => b.wiek - a.wiek)[0]?.id;
+    const ustawieni = [...kadra].sort((a, b) => (a.id === kapId ? -1 : b.id === kapId ? 1 : 0));
+    const zaw: { p: Postac; id: string; x: number }[] = [];
+    ustawieni.forEach((z, i) => {
+      const x = i === 0 ? 0 : (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.62;
+      const p = stworzPostac({ ...wyglad3D(z, { poziom: klub.poziom }), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek ?? kit.baza, getry: kit.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko,
+        seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, sponsor: sponsorzy.piers, sponsorzy, projekt });
+      p.g.position.set(x, 0.3, -0.2 - Math.abs(x) * 0.08); p.g.rotation.y = -x * 0.05; scena.add(p.g); zaw.push({ p, id: z.id, x });
+    });
+    const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
+    trener.g.position.set(3.9, 0.3, 0.3); trener.g.rotation.y = -0.5; scena.add(trener.g);
+    // przedstawiciel związku (dekoruje medalami) — osoba z trwałym id, z którego wynika DNA
+    const dzialacz = stworzPostac({ osoba: `dzialacz-zpn-${klub.id}`, twarz: true, koszulka: "#2a2d33", spodenki: "#2a2d33", getry: "#2a2d33", nr: 0, seed: 4242, model: true, cywil: true, siwy: true });
+    dzialacz.g.position.set(-4.2, 0.3, 0.6); scena.add(dzialacz.g);
+    // medale (pojawiają się po kolei) i puchar
+    const medale = zaw.map(() => { const m = medal(kolor, kit.dodatek ?? "#ffffff"); m.visible = false; scena.add(m); return m; });
+    const kap = zaw[0];
+    const cup = puchar(); cup.scale.setScalar(1.6); cup.position.set(-3.6, 1.05, 0.6); cup.visible = zPucharem; scena.add(cup);
+    const stolik = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.75, 0.6), new THREE.MeshStandardMaterial({ color: 0xf2f2f2 })); stolik.position.set(-3.6, 0.375, 0.6); scena.add(stolik);
+    // konfetti w barwach klubu + iskry sztucznych ogni
+    const N = 700, poz = new Float32Array(N * 3), pr = new Float32Array(N * 3), kol = new Float32Array(N * 3);
+    const c1 = new THREE.Color(kit.baza), c2 = new THREE.Color(kit.dodatek ?? "#ffffff"), c3 = new THREE.Color(0xffd700);
+    for (let i = 0; i < N; i++) { poz.set([(Math.random() - 0.5) * 9, 6 + Math.random() * 6, (Math.random() - 0.5) * 4], i * 3); pr.set([(Math.random() - 0.5) * 0.4, -0.6 - Math.random() * 0.8, (Math.random() - 0.5) * 0.4], i * 3); const c = [c1, c2, c3][i % 3]; kol.set([c.r, c.g, c.b], i * 3); }
+    const kg = new THREE.BufferGeometry(); kg.setAttribute("position", new THREE.BufferAttribute(poz, 3)); kg.setAttribute("color", new THREE.BufferAttribute(kol, 3));
+    const konfetti = new THREE.Points(kg, new THREE.PointsMaterial({ size: 0.07, vertexColors: true })); konfetti.visible = false; scena.add(konfetti);
+    const cam = new THREE.PerspectiveCamera(42, W() / H(), 0.1, 80);
+    const vL = new THREE.Vector3(), vP = new THREE.Vector3(), vK = new THREE.Vector3();
+    const dloL = koscRig(kap?.p.rig, "hand_l"), dloP = koscRig(kap?.p.rig, "hand_r");
+    let t = 0, ost = performance.now(), raf = 0, fleszT = 0, ogienT = 2;
+    const T_MEDALE = 1.2, CO_MEDAL = 0.55, T_PUCHAR = T_MEDALE + zaw.length * CO_MEDAL + 0.6, T_UNIES = T_PUCHAR + 1.6;
+    const petla = () => {
+      raf = requestAnimationFrame(petla);
+      const n = performance.now(), dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt;
+      const ileMedali = Math.max(0, Math.min(zaw.length, Math.floor((t - T_MEDALE) / CO_MEDAL) + 1));
+      // przedstawiciel związku idzie wzdłuż szeregu z medalami, potem wraca po puchar
+      const cel = t < T_MEDALE ? -4.2 : t < T_PUCHAR - 0.6 ? (zaw[Math.min(zaw.length - 1, ileMedali)]?.x ?? 0) - 0.1 : t < T_PUCHAR ? -3.3 : -0.7;
+      const dx = cel - dzialacz.g.position.x; dzialacz.g.position.x += Math.sign(dx) * Math.min(Math.abs(dx), dt * 2.2);
+      if (dzialacz.rig) { if (Math.abs(dx) > 0.05) idzModel(dzialacz, 1.4, dt); else grajPoze(dzialacz, t > T_UNIES ? "klaszcze" : "stoi", dt); } else animuj(dzialacz, Math.abs(dx) > 0.05 ? 1.4 : 0, dt);
+      for (const [i, z] of zaw.entries()) {
+        const swietuje = t > T_UNIES && i > 0;
+        if (i === 0 && t > T_UNIES && zPucharem) grajPoze(z.p, "trzymaSzal", dt);
+        else if (swietuje) { if (z.p.poza !== "radosc" || z.p.pozaT <= 0.05) { z.p.poza = "radosc"; z.p.pozaT = 1.6 + (i % 3) * 0.3; } animuj(z.p, 0, dt); }
+        else if (t > T_UNIES) grajPoze(z.p, "klaszcze", dt, i * 0.13);
+        else grajPoze(z.p, i < ileMedali ? "klaszcze" : "stoi", dt, i * 0.17);
+        // medal na piersi (od karku w dół)
+        const m = medale[i]; m.visible = i < ileMedali;
+        const kark = koscRig(z.p.rig, "neck_01") ?? koscRig(z.p.rig, "spine_03");
+        if (m.visible) { if (kark) { kark.getWorldPosition(vK); m.position.set(vK.x, vK.y - 0.27, vK.z + 0.13); } else m.position.set(z.p.g.position.x, z.p.g.position.y + 1.25, z.p.g.position.z + 0.18); }
+      }
+      if (trener.rig) grajPoze(trener, t > T_UNIES ? "klaszcze" : "stoi", dt); else animuj(trener, 0, dt);
+      // puchar: na stoliku → w rękach działacza → kapitan → nad głową
+      if (zPucharem && kap) {
+        if (t > T_UNIES && dloL && dloP) { dloL.getWorldPosition(vL); dloP.getWorldPosition(vP); cup.position.copy(vL).add(vP).multiplyScalar(0.5); cup.position.y += 0.05; cup.rotation.y += dt * 0.4; }
+        else if (t > T_UNIES) cup.position.set(kap.x, 2.6 + Math.sin(t * 3) * 0.05, 0);
+        else if (t > T_PUCHAR) { const k = Math.min(1, (t - T_PUCHAR) / 1.2); cup.position.set(-0.7 + (kap.x + 0.05 - -0.7) * k, 1.3, 0.35); }
+        else if (t > T_PUCHAR - 0.6) cup.position.set(dzialacz.g.position.x + 0.3, 1.3, 0.6);
+      }
+      konfetti.visible = t > T_UNIES;
+      if (konfetti.visible) {
+        const a = kg.getAttribute("position") as THREE.BufferAttribute;
+        for (let i = 0; i < N; i++) { let y = poz[i * 3 + 1] + pr[i * 3 + 1] * dt; poz[i * 3] += (pr[i * 3] + Math.sin(t * 2 + i) * 0.3) * dt; poz[i * 3 + 2] += pr[i * 3 + 2] * dt; if (y < 0.05) y = 6 + Math.random() * 4; poz[i * 3 + 1] = y; }
+        a.needsUpdate = true;
+        ogienT -= dt; if (ogienT <= 0) { ogienT = 0.6 + Math.random() * 1.4; ogien.intensity = 90; ogien.color.setHSL(Math.random(), 0.8, 0.6); ogien.position.set((Math.random() - 0.5) * 16, 7 + Math.random() * 4, -10); }
+      }
+      ogien.intensity *= 0.9;
+      fleszT -= dt; if (fleszT <= 0) { fleszT = 0.15 + Math.random() * (t > T_PUCHAR ? 0.35 : 1.2); flesz.intensity = 16; flesz.position.set((Math.random() - 0.5) * 7, 1.4 + Math.random(), 4 + Math.random() * 2); }
+      flesz.intensity *= 0.8;
+      // kamera: najazd na szereg w czasie dekoracji, potem zbliżenie na kapitana i powolny objazd
+      const ob = t > T_UNIES ? (t - T_UNIES) * 0.18 : 0;
+      const dist = t > T_UNIES ? 5.2 : t > T_PUCHAR ? 4.6 : 7.5;
+      const cx = t < T_PUCHAR && t > T_MEDALE ? dzialacz.g.position.x * 0.5 : 0;
+      cam.position.set(cx + Math.sin(ob) * dist, 1.9 + (t > T_UNIES ? 0.6 : 0), Math.cos(ob) * dist); cam.lookAt(cx * 0.8, 1.5, 0);
+      renderer.render(scena, cam);
+    };
+    raf = requestAnimationFrame(petla);
+    const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
+    window.addEventListener("resize", resize); setTimeout(resize, 60);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [klub.id, model, kolor]);
+  return <View ref={host as never} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#0b1020", borderRadius: 12, overflow: "hidden" }} />;
+}

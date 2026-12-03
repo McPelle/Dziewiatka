@@ -22,7 +22,7 @@ const PRZYPIS = new RegExp([
 ].join("|"), "i");
 
 /** Zdania, które są notatką z researchu, a nie treścią gry — usuwane w całości. */
-const NOTATKA = /źródł(?![a-ząęółśżźćń]*\s+(?:finansowani|przychod|dochod|utrzymani|wpływ))|zrodl|wyszukiwark|nie znaleziono|\b(?:nie)?potwierdzon\w*\b(?!\s+w\s+Extranecie)|infobo|wikipedi|wikidan|serwer nie wysyła|\bz haseł\s|certyfikat\w* pośredni/i;
+const NOTATKA = /źródł(?![a-ząęółśżźćń]*\s+(?:finansowani|przychod|dochod|utrzymani|wpływ))|zrodl|wyszukiwark|nie znaleziono|\b(?:nie)?potwierdzon\w*\b(?!\s+w\s+Extranecie)|infobo|wikipedi|wikidan|serwer nie wysyła|brak potwierdzeni|brak danych|nie podano|\bz haseł\s|certyfikat\w* pośredni/i;
 
 /** Gołe przypisy w tekście (bez nawiasów): „— art. 6 ust. 3”, „§ 13 ust. 1”, „uchwała IX/140”, „wg pzpn.pl”, URL-e. */
 function czyscPrzypisy(t: string): string {
@@ -64,7 +64,7 @@ export function bezZrodel(tekst: string | undefined | null): string {
   t = t.replace(/<ref[^>]*>[\s\S]*?<\/ref>|<ref[^>]*\/>/gi, "").replace(/\{\{[^{}]*\}\}/g, "").replace(/\[https?:[^\]]*\]/g, "");
   t = czyscNawiasy(t);
   // zdania-notatki z researchu (po wycięciu nawiasów, żeby nie tracić zdań z przypisem w nawiasie)
-  t = t.split(/(?<=[.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„"])/).filter((z) => !NOTATKA.test(z)).join(" ");
+  t = t.split(/(?<=[^\d\s.][.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„"])/).filter((z) => !NOTATKA.test(z)).join(" ");
   // gołe przypisy poza nawiasami
   const zKropka = /\.\s*$/.test(t);
   t = czyscPrzypisy(t);

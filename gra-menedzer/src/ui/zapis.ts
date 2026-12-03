@@ -21,6 +21,7 @@ import { aktualizujTypyKontraktow, wartoscKontraktuTrenera } from "../engine/sez
 import { zarejestrujBarwy } from "../engine/wlasnyKlub";
 import { losujAgenta, maAgenta, nazwaStadionuMiejskiego, odswiezKarieryRealne } from "../engine/swiat";
 import { trenerzyGenerowaniNizej } from "../data/trenerzy";
+import { odrealnijNizsze } from "../engine/osobyGenerowane";
 import type { StanGry } from "../engine/types";
 import { migrujEkonomie } from "../engine/generatorFinansow";
 import { migrujZycieKlubu } from "../engine/generatorZyciaKlubu";
@@ -216,6 +217,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("rejestr", () => zasiejRejestr(s)); // historia transferów (stary zapis — ruchy z okna startowego)
   krok("trenerzy", () => trenerzyGenerowaniNizej(s)); // od III ligi w dół trenerzy wygenerowani
   krok("kariery realne", () => odswiezKarieryRealne(s)); // prawdziwe historie zawodników (Ekstraklasa → II liga) także w starych zapisach
+  krok("osoby generowane", () => { odrealnijNizsze(s, "migracja"); }); // III liga i niżej: prawdziwe osoby → generowane (kupieni przez gracza / z historią — zostają, z nową tożsamością); PRZED „dna”
   krok("barwy", () => zarejestrujBarwy(s));          // barwy klubów stworzonych przez gracza
   krok("ekonomia", () => { migrujEkonomie(s); }); // generatorFinansow: realne pensje i budżety (stare zapisy — przeliczenie pensji, kasy, umów); PRZED „kontrakty”
   krok("kontrakty", () => aktualizujTypyKontraktow(s));

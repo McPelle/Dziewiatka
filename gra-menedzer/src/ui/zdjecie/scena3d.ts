@@ -123,7 +123,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
 
     // ——— rzędy: pozycje, staffaż (ludzie z różnych rzędów między sobą), wysokości ———
     const { SP, SP_PRZOD } = UKLAD;
-    const RZ = { tyl: { z: -0.85, y: 2.0 }, srodek: { z: -0.08, y: 0 }, przod: { z: 0.72, y: 0 } };
+    const RZ = { tyl: { z: -0.85, y: 0.72 }, srodek: { z: -0.08, y: 0 }, przod: { z: 0.72, y: 0 } };
     const xRzedu = (n: number, sp: number, prz: number) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * sp + prz);
     const nP = we.przod.length, nS = we.srodek.length, nT = we.tyl.length;
     const przS = (nS - nP) % 2 === 0 ? SP / 2 : 0, przT = (nT - nS) % 2 === 0 ? (przS ? 0 : SP / 2) : przS;

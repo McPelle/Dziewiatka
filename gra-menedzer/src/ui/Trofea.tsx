@@ -124,7 +124,7 @@ export function GaleriaSlaw({ s, widoczny, onClose }: { s: StanGry; widoczny: bo
                 {Object.values(NAGRODY_IND_CENTRALNE).map((n) => n && (
                   <View key={n.kod} style={{ paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }}>
                     <Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]}>{n.nazwa}</Text>
-                    <Text style={[st.maly, { fontSize: 11 }]}>{n.kto} · {n.kiedy}</Text>
+                    <Text style={[st.maly, { fontSize: 11 }]}>{bezZrodel(n.kto)} · {bezZrodel(n.kiedy)}</Text>
                   </View>
                 ))}
                 {nz && (
@@ -132,10 +132,9 @@ export function GaleriaSlaw({ s, widoczny, onClose }: { s: StanGry; widoczny: bo
                     <Text style={st.naglowek}>{nz.zpn}</Text>
                     {nz.pucharWoj && <View style={{ paddingVertical: 4 }}><Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]}>🏆 {nz.pucharWoj.nazwa}</Text><Text style={[st.maly, { fontSize: 11 }]}>{bezZrodel(nz.pucharWoj.trofeumOpis)}{nz.pucharWoj.medaleZwyciezca ? ` · medale${typeof nz.pucharWoj.medaleZwyciezca === "number" ? ` (${nz.pucharWoj.medaleZwyciezca} szt.)` : ""}` : ""}{nz.pucharWoj.premiaZwyciezca ? ` · ${zl(nz.pucharWoj.premiaZwyciezca)} / finalista ${zl(nz.pucharWoj.premiaFinalista ?? 0)}` : ""}</Text></View>}
                     {(nz.podokregi ?? []).map((p, i) => <View key={i} style={{ paddingVertical: 4 }}><Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]}>🏆 {p.nazwa}</Text><Text style={[st.maly, { fontSize: 11 }]}>{bezZrodel(p.opis)}</Text></View>)}
-                    {nz.ligi.map((l, i) => <View key={i} style={{ paddingVertical: 4 }}><Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]}>{IKONA[l.forma]} {l.nazwa}{l.voucher ? ` + voucher ${zl(l.voucher)}` : ""}</Text><Text style={[st.maly, { fontSize: 11 }]}>Szczebel: {l.szczebel.join(", ")}{l.podokreg ? ` · podokręg ${l.podokreg}` : ""}{l.kiedy ? ` · ${l.kiedy}` : ""}</Text></View>)}
+                    {nz.ligi.map((l, i) => <View key={i} style={{ paddingVertical: 4 }}><Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]}>{IKONA[l.forma]} {l.nazwa}{l.voucher ? ` + voucher ${zl(l.voucher)}` : ""}</Text><Text style={[st.maly, { fontSize: 11 }]}>Szczebel: {l.szczebel.join(", ")}{l.podokreg ? ` · podokręg ${l.podokreg}` : ""}{l.kiedy ? ` · ${bezZrodel(l.kiedy)}` : ""}</Text></View>)}
                     {nz.superpuchar && <View style={{ paddingVertical: 4 }}><Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]}>🍽 {nz.superpuchar.nazwa}</Text><Text style={[st.maly, { fontSize: 11 }]}>{bezZrodel(nz.superpuchar.opis)}</Text></View>}
-                    {(nz.plebiscyty ?? []).map((p, i) => <View key={i} style={{ paddingVertical: 4 }}><Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]}>🗳 {p.nazwa}</Text><Text style={[st.maly, { fontSize: 11 }]}>{p.organizator} · {p.kiedy}</Text></View>)}
-                    {nz.uwagi && !!bezZrodel(nz.uwagi) && <Text style={[st.maly, { fontSize: 11 }]}>ℹ {bezZrodel(nz.uwagi)}</Text>}
+                    {(nz.plebiscyty ?? []).map((p, i) => <View key={i} style={{ paddingVertical: 4 }}><Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]}>🗳 {p.nazwa}</Text><Text style={[st.maly, { fontSize: 11 }]}>{bezZrodel(p.organizator)} · {bezZrodel(p.kiedy)}</Text></View>)}
                   </View>
                 )}
               </View>
