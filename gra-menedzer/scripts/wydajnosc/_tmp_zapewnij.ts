@@ -14,3 +14,10 @@ for (const [n, f] of [["dna", () => zapewnijDna(s as any)], ["umiej", () => zape
   f(); const t = performance.now(); for (let i = 0; i < N; i++) f(); console.log(n, ((performance.now() - t) / N).toFixed(3), "ms");
 }
 ustawZiarno(0);
+{
+  const { detale } = require("../../src/engine/umiejetnosci");
+  let bezBio = 0; for (const z of Object.values(s.zawodnicy)) if (!z.bio) bezBio++;
+  console.log("bezBio", bezBio, "zaw", Object.keys(s.zawodnicy).length);
+  let t = performance.now(); for (let i = 0; i < N; i++) for (const z of Object.values(s.zawodnicy)) detale(z); console.log("detale only", ((performance.now() - t) / N).toFixed(3));
+  t = performance.now(); let x = 0; for (let i = 0; i < N; i++) for (const z of Object.values(s.zawodnicy)) if (z.bio) x++; console.log("values loop", ((performance.now() - t) / N).toFixed(3));
+}
