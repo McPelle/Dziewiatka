@@ -388,7 +388,7 @@ const MALOPOLSKA_REGIONY_RAW: Sciezka[] = [
       { nazwa: "SPRiN Regulice", skrot: "SR", miasto: "Regulice", herb: "5857" },
       { nazwa: "Zryw Brodła", skrot: "ZB", miasto: "Brodła", herb: "5431" },
       { nazwa: "MZKS II Alwernia", skrot: "MIA", miasto: "Alwernia", herb: "5434" },
-      { nazwa: "Fablok II Chrzanów", skrot: "FIC", miasto: "Chrzanów" },
+      { nazwa: "MKS Fablok II Chrzanów", skrot: "FIC", miasto: "Chrzanów" },
     ] },
   ] },
   { id: "nowy-sacz-gorlice", nazwa: "Małopolska — Nowy Sącz / Gorlice", ligi: [

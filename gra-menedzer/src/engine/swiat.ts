@@ -1,5 +1,5 @@
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
-import { noweDna } from "./dna";
+import { noweDna, zapewnijDna } from "./dna";
 import { OBIEKTY_OSM } from "../data/stadionyOsm";
 import { zasiejRejestr } from "./rejestrTransferow";
 import { KLUBY_PRAWDZIWE, LIGI_NAZWY, ROZMIAR_LIGI, WYMIANA_DOMYSLNA, type Sciezka } from "../data/kluby";
@@ -750,6 +750,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
   generujPuleSedziow(s); // kadra sędziowska: realni centralni + generowani regionalni (wg PZPN)
   zasiejRejestr(s); // prawdziwe transfery z letniego okna sezonu startowego
   zapewnijUmiejetnosci(s); // umiejętności szczegółowe (FM) — z atrybutów, pozycji, wieku, wzrostu, cech i DNA
+  zapewnijDna(s); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
   return s;
 }
 

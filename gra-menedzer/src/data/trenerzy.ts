@@ -308,12 +308,15 @@ export function przypiszTrenera(s: StanGry, klub: Klub): void {
     return;
   }
   // Wygenerowany szkoleniowiec — wiarygodny, lokalny, z krótką historią.
-  klub.trenerImie = wybierz(IMIONA);
-  klub.trenerNazwisko = wybierz(NAZWISKA);
+  // imię i nazwisko unikalne w świecie — DNA trenera wynika z osoby (generatorAkcji/trenerAI: idTrenera), dwaj różni trenerzy nie mogą go dzielić
+  const zajety = (im: string, na: string) => Object.values(s.kluby).some((k) => k.id !== klub.id && k.trenerImie === im && k.trenerNazwisko === na);
+  let proba = 0;
+  do { klub.trenerImie = wybierz(IMIONA); klub.trenerNazwisko = wybierz(NAZWISKA); } while (zajety(klub.trenerImie, klub.trenerNazwisko) && ++proba < 30);
   delete klub.trenerKraj; delete klub.trenerPolski;
   // wygenerowany cudzoziemiec — częściej na wyższych szczeblach (wygenerowany, nie realny)
   if (Math.random() < SZANSA_OBCEGO[Math.min(8, klub.poziom - 1)]) {
-    const t = generujObcegoTrenera(klub.poziom, sezon);
+    let t = generujObcegoTrenera(klub.poziom, sezon), pr = 0;
+    while (Object.values(s.kluby).some((k) => k.id !== klub.id && k.trenerImie === t.imie && k.trenerNazwisko === t.nazwisko) && ++pr < 30) t = generujObcegoTrenera(klub.poziom, sezon);
     klub.trenerImie = t.imie; klub.trenerNazwisko = t.nazwisko; klub.trenerKraj = t.kraj; klub.trenerPolski = t.polski; klub.trenerWiek = t.wiek;
     klub.trenerOd = sezon - losInt(0, 2); klub.trenerHistoria = t.historia; klub.trenerLicencja = licencjaDlaPoziomu(klub.poziom); klub.trenerKontraktDo = sezon + dlugoscKontraktuTrenera(klub.poziom);
     return;

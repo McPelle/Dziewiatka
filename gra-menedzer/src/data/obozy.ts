@@ -512,7 +512,7 @@ export const AFILIACJE_DODATKOWE: Record<string, string> = {
  "Glinik Gorlice": "Wisła Kraków",
  "BKS Bochnia": "Wisła Kraków",
  "MKS Fablok Chrzanów": "Wisła Kraków",
- "Fablok II Chrzanów": "Wisła Kraków",
+ "MKS Fablok II Chrzanów": "Wisła Kraków",
  "Victoria 1918 Jaworzno": "Wisła Kraków",
  "Victoria 1918 II Jaworzno": "Wisła Kraków",
  "Ciężkowianka Jaworzno": "Wisła Kraków",

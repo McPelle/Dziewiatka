@@ -285,7 +285,7 @@ const Z_B_III: KlubDane[] = [
   k("Stal II Lipiany", "Lipiany", "SIL"),
   k("Zjednoczeni Kurzycko", "Kurzycko", "ZK"),
   k("Piast Piaseczno", "Piaseczno", "PP3"),
-  k("Orzeł II Trzcińsko Zdrój", "Trzcińsko Zdrój", "OITZ"),
+  k("Orzeł II Trzcińsko-Zdrój", "Trzcińsko-Zdrój", "OITZ"),
 ];
 
 // Klasa B zachodniopomorska — grupa IV (11)

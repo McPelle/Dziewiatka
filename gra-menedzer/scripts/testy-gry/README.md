@@ -77,7 +77,7 @@ pokrycie akcji bota i ostrzeżenia z konsoli silnika.
 ## Tryb przeglądarkowy (`przegladarka.ts`)
 
 Playwright (globalny, Chromium z `PLAYWRIGHT_BROWSERS_PATH`) otwiera wersję web, przechodzi: menu → Nowa kariera →
-Ekstraklasa → klub → zakładki (Klub, Skład, Tabela, Mecze, Transfery, Więcej + pozycje menu „Więcej”) → 14 × „Dalej” /
+Ekstraklasa → klub → zakładki (Klub, Skład, Tabela, Mecze, Transfery, Więcej + pozycje menu „Więcej”) → 40 × „Dalej” /
 „Rozegraj mecz” → zakładki ponownie; potem wstrzykuje do IndexedDB zapis wygenerowany silnikiem (najniższa klasa, środek
 sezonu), „Kontynuuj karierę”, zakładki i 7 dni. Zbiera `pageerror`, `console.error`, robi zrzuty każdego kroku.
 

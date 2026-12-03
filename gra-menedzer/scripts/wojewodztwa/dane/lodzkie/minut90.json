@@ -1,0 +1,878 @@
+{
+ "8634": {
+  "id": "79",
+  "nazwa90": "GKS Bełchatów",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=79&id_sezon=109",
+   "rok": 1977,
+   "zalozenie": "26 listopada 1977",
+   "barwy": "biało-zielono-czarne"
+  }
+ },
+ "8045": {
+  "id": "941",
+  "nazwa90": "Ekolog Wojsławice",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=941&id_sezon=109",
+   "barwy": "Adres: Wojsławice 101, 98-220 Zduńska Wola",
+   "oswietlenie": "brak"
+  }
+ },
+ "7799": {
+  "id": "22453",
+  "nazwa90": "ŁKS III Łódź",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=22453&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "6908": {
+  "id": "19840",
+  "nazwa90": "AKS SMS Łódź",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19840&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "4319": {
+  "id": "333",
+  "nazwa90": "RKS Radomsko",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=333&id_sezon=109",
+   "rok": 1979,
+   "zalozenie": "25 sierpnia 1979",
+   "barwy": "żółto-niebieskie"
+  }
+ },
+ "4125": {
+  "id": "437",
+  "nazwa90": "Włókniarz Pabianice",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=437&id_sezon=109",
+   "barwy": "niebiesko-biało-zielone"
+  }
+ },
+ "4036": {
+  "id": "4052",
+  "nazwa90": "Zryw Wygoda",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4052&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "4003": {
+  "id": "4543",
+  "nazwa90": "Orkan Buczek",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4543&id_sezon=109",
+   "barwy": "czerwono-czarne"
+  }
+ },
+ "3997": {
+  "id": "37",
+  "nazwa90": "Ceramika Opoczno",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=37&id_sezon=109",
+   "barwy": "czerwono-biało-czerwone"
+  }
+ },
+ "3985": {
+  "id": "4341",
+  "nazwa90": "Polonia Piotrków Trybunalski",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4341&id_sezon=109",
+   "rok": 1951,
+   "zalozenie": "15 lutego 1951",
+   "barwy": "zielono-biało-niebieskie",
+   "wymiary": "100 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3982": {
+  "id": "4036",
+  "nazwa90": "LZS Justynów",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4036&id_sezon=109",
+   "barwy": "Adres: Tuszyńska 99, Wiśniowa Góra (klub); Rokicińska 450 (stadion)",
+   "oswietlenie": "brak"
+  }
+ },
+ "3979": {
+  "id": "1623",
+  "nazwa90": "Stal Głowno",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1623&id_sezon=109",
+   "barwy": "żółto-niebiesko-białe"
+  }
+ },
+ "3968": {
+  "id": "1355",
+  "nazwa90": "Orzeł Parzęczew",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1355&id_sezon=109",
+   "barwy": "biało-niebiesko-czerwone"
+  }
+ },
+ "3953": {
+  "id": "31",
+  "nazwa90": "Boruta Zgierz",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=31&id_sezon=109",
+   "barwy": "czarno-białe"
+  }
+ },
+ "3951": {
+  "id": "49",
+  "nazwa90": "Concordia Piotrków Trybunalski",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=49&id_sezon=109",
+   "rok": 1909,
+   "zalozenie": "22 maja 1909",
+   "barwy": "biało-czerwone"
+  }
+ },
+ "3949": {
+  "id": "1856",
+  "nazwa90": "Zjednoczeni Stryków",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1856&id_sezon=109",
+   "barwy": "żółto-niebieskie"
+  }
+ },
+ "375": {
+  "id": "18098",
+  "nazwa90": "KS Kutno",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18098&id_sezon=109",
+   "rok": 2014,
+   "zalozenie": "30 czerwca 2014",
+   "barwy": "żółto-niebieskie"
+  }
+ },
+ "370": {
+  "id": "1574",
+  "nazwa90": "Sokół Aleksandrów Łódzki",
+  "grupa90": "IV liga 2026/2027, grupa: łódzka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1574&id_sezon=109",
+   "barwy": "zielono-białe"
+  }
+ },
+ "8940": {
+  "id": "25803",
+  "nazwa90": "Teofilek Łódź",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25803&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "8753": {
+  "id": "24920",
+  "nazwa90": "PSV Łódź",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24920&id_sezon=109",
+   "barwy": "Adres: Obywatelska 128/152/11, 94-104 Łódź-Polesie",
+   "oswietlenie": "brak"
+  }
+ },
+ "8388": {
+  "id": "24234",
+  "nazwa90": "Rosa Rosanów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24234&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "8253": {
+  "id": "23324",
+  "nazwa90": "AKS SMS II Łódź",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23324&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "6915": {
+  "id": "19886",
+  "nazwa90": "KAS Konstantynów Łódzki",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19886&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "6910": {
+  "id": "8113",
+  "nazwa90": "Włókniarz Zgierz",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8113&id_sezon=109",
+   "rok": 1946,
+   "zalozenie": "1 września 1946",
+   "barwy": "niebiesko-biało-zielone"
+  }
+ },
+ "4249": {
+  "id": "15988",
+  "nazwa90": "Boruta II Zgierz",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15988&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "4133": {
+  "id": "1039",
+  "nazwa90": "Iskra Dobroń",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1039&id_sezon=109",
+   "barwy": "czerwono-zielono-czerwone"
+  }
+ },
+ "4126": {
+  "id": "959",
+  "nazwa90": "GKS Ksawerów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=959&id_sezon=109",
+   "barwy": "niebiesko-białe"
+  }
+ },
+ "4109": {
+  "id": "35",
+  "nazwa90": "Bzura Ozorków",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=35&id_sezon=109",
+   "barwy": "niebiesko-białe"
+  }
+ },
+ "3976": {
+  "id": "4318",
+  "nazwa90": "LKS Różyca",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4318&id_sezon=109",
+   "barwy": "niebiesko-czerwono-zielone"
+  }
+ },
+ "3975": {
+  "id": "326",
+  "nazwa90": "PTC Pabianice",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=326&id_sezon=109",
+   "rok": 1906,
+   "zalozenie": "26 maja 1906",
+   "barwy": "biało-fioletowe"
+  }
+ },
+ "383": {
+  "id": "1839",
+  "nazwa90": "Zawisza Rzgów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1839&id_sezon=109",
+   "rok": 1946,
+   "zalozenie": "5 maja 1946",
+   "barwy": "błękitno-białe"
+  }
+ },
+ "3959": {
+  "id": "1277",
+  "nazwa90": "Ner Poddębice",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1277&id_sezon=109",
+   "barwy": "biało-zielono-czerwone"
+  }
+ },
+ "8752": {
+  "id": "25078",
+  "nazwa90": "ŁAF Łódź",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Łódź",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25078&id_sezon=109",
+   "barwy": "Adres: Odrowąża 1, 91-134 Łódź",
+   "oswietlenie": "brak"
+  }
+ },
+ "9373": {
+  "id": "26948",
+  "nazwa90": "Piast Gmina Lgota Wielka",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26948&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "7695": {
+  "id": "874",
+  "nazwa90": "Ceramika II Opoczno",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=874&id_sezon=109",
+   "barwy": "czerwono-białe"
+  }
+ },
+ "6906": {
+  "id": "12057",
+  "nazwa90": "Lechia II Tomaszów Mazowiecki",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12057&id_sezon=109",
+   "barwy": "Adres: Nowowiejska 5/7, 97-200 Tomaszów Mazowiecki",
+   "oswietlenie": "brak"
+  }
+ },
+ "4094": {
+  "id": "1630",
+  "nazwa90": "Stal Niewiadów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1630&id_sezon=109",
+   "barwy": "żółto-niebieskie"
+  }
+ },
+ "4088": {
+  "id": "4322",
+  "nazwa90": "Polonia Gorzędów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4322&id_sezon=109",
+   "barwy": "czerwono-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "3996": {
+  "id": "1666",
+  "nazwa90": "Szczerbiec Wolbórz",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1666&id_sezon=109",
+   "barwy": "biało-czerwone"
+  }
+ },
+ "3992": {
+  "id": "1559",
+  "nazwa90": "Skalnik Sulejów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1559&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "3987": {
+  "id": "4354",
+  "nazwa90": "Świt Kamieńsk",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4354&id_sezon=109",
+   "barwy": "niebiesko-zielone"
+  }
+ },
+ "3986": {
+  "id": "4332",
+  "nazwa90": "GUKS Gorzkowice",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4332&id_sezon=109",
+   "barwy": "biało-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "3956": {
+  "id": "1817",
+  "nazwa90": "Włókniarz Moszczenica",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1817&id_sezon=109",
+   "barwy": "granatowo-biało-granatowe"
+  }
+ },
+ "382": {
+  "id": "1820",
+  "nazwa90": "Włókniarz Zelów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1820&id_sezon=109",
+   "barwy": "niebiesko-biało-zielone"
+  }
+ },
+ "373": {
+  "id": "1316",
+  "nazwa90": "Omega Kleszczów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1316&id_sezon=109",
+   "rok": 1992,
+   "zalozenie": "7 stycznia 1992",
+   "barwy": "zielono-żółte"
+  }
+ },
+ "1467": {
+  "id": "956",
+  "nazwa90": "GKS II Bełchatów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=956&id_sezon=109",
+   "barwy": "biało-zielono-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "3995": {
+  "id": "25567",
+  "nazwa90": "Wolanka Wola Krzysztoporska",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25567&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "3988": {
+  "id": "4350",
+  "nazwa90": "Gerlach Drzewica",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": 0.6,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4350&id_sezon=109",
+   "barwy": "żółto-niebieskie"
+  }
+ },
+ "4206": {
+  "id": "16049",
+  "nazwa90": "EBE SPN Bełchatów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16049&id_sezon=109",
+   "rok": 2011,
+   "zalozenie": "15 listopada 2011",
+   "barwy": "biało-zielono-czarne"
+  }
+ },
+ "8385": {
+  "id": "24319",
+  "nazwa90": "UKS Galewice",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24319&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "7692": {
+  "id": "21754",
+  "nazwa90": "UMKS Korab Łask",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21754&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "7691": {
+  "id": "23535",
+  "nazwa90": "WKS 1957 Wieluń",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23535&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "7247": {
+  "id": "8420",
+  "nazwa90": "Warta II Sieradz",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8420&id_sezon=109",
+   "barwy": "biało-zielone"
+  }
+ },
+ "4170": {
+  "id": "15182",
+  "nazwa90": "TS Janiszewice",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15182&id_sezon=109",
+   "rok": 1993,
+   "zalozenie": "1 maja 1993",
+   "barwy": "pomarańczowo-czarne"
+  }
+ },
+ "4166": {
+  "id": "1860",
+  "nazwa90": "Złoczevia Złoczew",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1860&id_sezon=109",
+   "barwy": "niebiesko-biało-żółto-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "4048": {
+  "id": "1314",
+  "nazwa90": "Olimpia Karsznice (Zduńska Wola)",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1314&id_sezon=109",
+   "barwy": "zielono-czerwono-niebiesko-białe"
+  }
+ },
+ "4009": {
+  "id": "1496",
+  "nazwa90": "Prosna Wieruszów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1496&id_sezon=109",
+   "barwy": "zielono-czarno-czerwone"
+  }
+ },
+ "4008": {
+  "id": "4047",
+  "nazwa90": "Warta Osjaków",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4047&id_sezon=109",
+   "barwy": "czerwono-zielone"
+  }
+ },
+ "4005": {
+  "id": "14478",
+  "nazwa90": "LUKS Bałucz",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14478&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone"
+  }
+ },
+ "4000": {
+  "id": "1380",
+  "nazwa90": "Piast Błaszki",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1380&id_sezon=109",
+   "rok": 1948,
+   "zalozenie": "15 grudnia 1948",
+   "barwy": "czerwono-biało-czerwone"
+  }
+ },
+ "3963": {
+  "id": "812",
+  "nazwa90": "Astoria Szczerców",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=812&id_sezon=109",
+   "barwy": "niebiesko-białe"
+  }
+ },
+ "3961": {
+  "id": "1838",
+  "nazwa90": "Zawisza Pajęczno",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1838&id_sezon=109",
+   "barwy": "biało-niebieskie"
+  }
+ },
+ "3958": {
+  "id": "1765",
+  "nazwa90": "Warta Działoszyn",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1765&id_sezon=109",
+   "rok": 1965,
+   "zalozenie": "6 kwietnia 1965",
+   "barwy": "czarno-żółte"
+  }
+ },
+ "3957": {
+  "id": "299",
+  "nazwa90": "Pogoń Zduńska Wola",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=299&id_sezon=109",
+   "barwy": "żółto-zielono-czarne"
+  }
+ },
+ "3954": {
+  "id": "1064",
+  "nazwa90": "Jutrzenka Warta",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Sieradz",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1064&id_sezon=109",
+   "rok": 1925,
+   "zalozenie": "11 marca 1925",
+   "barwy": "niebiesko-biało-czerwono-zielone"
+  }
+ },
+ "8944": {
+  "id": "25688",
+  "nazwa90": "SAP Andrespolia Wiśniowa Góra",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25688&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "7349": {
+  "id": "1713",
+  "nazwa90": "Unia II Skierniewice",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1713&id_sezon=109",
+   "barwy": "biało-niebiesko-żółte",
+   "oswietlenie": "brak"
+  }
+ },
+ "4247": {
+  "id": "1155",
+  "nazwa90": "LKS Gałkówek",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1155&id_sezon=109",
+   "barwy": "Adres: Główna 183, 95-041 Gałkówek"
+  }
+ },
+ "4112": {
+  "id": "1805",
+  "nazwa90": "Witonianka Witonia",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1805&id_sezon=109",
+   "barwy": "biało-czerwone"
+  }
+ },
+ "4027": {
+  "id": "4211",
+  "nazwa90": "Orlęta Cielądz",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4211&id_sezon=109",
+   "barwy": "biało-czerwone"
+  }
+ },
+ "4022": {
+  "id": "1422",
+  "nazwa90": "Pogoń Bełchów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1422&id_sezon=109",
+   "barwy": "czerwono-zielono-żółte"
+  }
+ },
+ "4021": {
+  "id": "9867",
+  "nazwa90": "Laktoza Łyszkowice",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9867&id_sezon=109",
+   "barwy": "biało-niebieskie"
+  }
+ },
+ "4019": {
+  "id": "4138",
+  "nazwa90": "Jutrzenka Drzewce",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4138&id_sezon=109",
+   "barwy": "biało-czerwone"
+  }
+ },
+ "4017": {
+  "id": "1301",
+  "nazwa90": "Olimpia Chąśno",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1301&id_sezon=109",
+   "barwy": "żółto-zielone"
+  }
+ },
+ "4016": {
+  "id": "4142",
+  "nazwa90": "Juvenia Wysokienice",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4142&id_sezon=109",
+   "barwy": "żółto-niebieskie"
+  }
+ },
+ "4015": {
+  "id": "12824",
+  "nazwa90": "Korona Wejsce",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12824&id_sezon=109",
+   "barwy": "biało-niebiesko-czerwone"
+  }
+ },
+ "3972": {
+  "id": "1076",
+  "nazwa90": "KKS Koluszki",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1076&id_sezon=109",
+   "barwy": "biało-niebiesko-czerwone"
+  }
+ },
+ "3966": {
+  "id": "1638",
+  "nazwa90": "Start Brzeziny",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1638&id_sezon=109",
+   "barwy": "czarno-czerwone"
+  }
+ },
+ "3964": {
+  "id": "202",
+  "nazwa90": "Mazovia Rawa Mazowiecka",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=202&id_sezon=109",
+   "barwy": "biało-niebieskie"
+  }
+ },
+ "3950": {
+  "id": "1783",
+  "nazwa90": "Widok Skierniewice",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1783&id_sezon=109",
+   "barwy": "zielono-żółte"
+  }
+ },
+ "1465": {
+  "id": "4043",
+  "nazwa90": "UKS SMS Łódź",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: Skierniewice",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4043&id_sezon=109",
+   "barwy": "biało-niebieskie"
+  }
+ },
+ "9238": {
+  "id": "26784",
+  "nazwa90": "SAP Parzęczew",
+  "grupa90": "Klasa A 2026/2027, grupa: łódzka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26784&id_sezon=109",
+   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ }
+}

@@ -126,17 +126,17 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
       }
       return `odwiedzone: ${odwiedzone.join(", ")}`;
     });
-    await krok("kalendarz — 14 × Dalej", async () => {
+    await krok("kalendarz — 40 × Dalej (okres przygotowawczy → mecz)", async () => {
       await zakladka("Klub");
-      let mecze = 0;
-      for (let i = 0; i < 14; i++) {
+      let mecze = 0, klikniec = 0;
+      for (let i = 0; i < 40; i++) {
         await zamknijNakladki();
         const b = strona.getByText(/^(Dalej ›|⚽ Rozegraj mecz ›|🏆 Rozegraj mecz pucharowy ›)/).first();
         if (!(await b.isVisible().catch(() => false))) { await strona.keyboard.press("Escape").catch(() => {}); await zakladka("Klub").catch(() => {}); continue; }
         const t = await b.innerText(); if (/Rozegraj/.test(t)) mecze++;
-        await b.click({ timeout: 10000 }); await strona.waitForTimeout(500);
+        await b.click({ timeout: 10000 }); klikniec++; await strona.waitForTimeout(500);
       }
-      return `meczów: ${mecze}`;
+      return `dni: ${klikniec}, meczów: ${mecze}`;
     });
     await zakladki("po meczach");
 
