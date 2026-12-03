@@ -6,10 +6,9 @@ import type { StanGry } from "../engine/types";
 import { HerbGry, PlakietkaBeta } from "./Grafika";
 import { Herb } from "./Herb";
 import { TloStadion } from "./TloStadion";
-import { grafika3D } from "./three/Stadion3DWidok";
-import { Stadion3DMenu } from "./three/Stadion3DMenu";
+import { grafika3D } from "./leniwe/grafika";
+import { Biuro3D, Stadion3DMenu } from "./leniwe/trojwymiar"; // 3D ładowane po pokazaniu menu
 import { LOGO_NAPIS, LOGO_NAPIS_WH, LOGO_TARCZA, LOGO_TARCZA_WH } from "./zasoby/logo";
-import { Biuro3D } from "./three/Biuro3D";
 import type { Klub } from "../engine/types";
 
 const KLUB_DEMO = { id: "demo", nazwa: "Dziewiątka", pojemnosc: 9000, poziom: 2, obiekty: { zadaszenie: 2, telebim: 1 }, oswietlenie: true, murawa: "naturalna", miasto: "", renoma: 0.6 } as unknown as Klub;

@@ -25,7 +25,7 @@ import { jezykZawodnika, mowiPoAngielskuZamiastOjczystego, NAZWA_JEZYKA, NAZWA_P
 import { narodowoscKraju } from "../data/narodowosci";
 import { barwyKlubu } from "./barwy";
 import { EdytorZawodnika } from "./EdytorZawodnika";
-import { Rozmowa } from "./Rozmowa";
+import { Rozmowa } from "./leniwe/trojwymiar"; // rozmowa 3D ładowana przy pierwszym otwarciu
 import { StrojZawodnika } from "./Stroje";
 import { Twarz, TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";

@@ -78,7 +78,7 @@ export const PKR_OKR_3: KlubDane[] = [
   k("Zgoda Zarszyn", "Posada Zarszyńska", "ZZ", "Boisko LKS Zarszyn", "Sportowa 5, Posada Zarszyńska", "1068"),
   k("Przełęcz Dukla", "Dukla", "PD", "Stadion MOSiR", "Armii Krajowej 1a, Dukla", "945"),
   k("Partyzant Targowiska", "Targowiska", "PT", "Stadion LUKS Partyzant", "Pojemność, Targowiska", "984"),
-  k("Ekoball II Sanok", "Sanok", "ES", "Stadion MOSiR w Sanoku", "ul. Żwirki i Wigury 10, 38-500 Sanok"),
+  k("Ekoball II Sanok", "Sanok", "ES", "Stadion MOSiR w Sanoku", "ul. Żwirki i Wigury 10, 38-500 Sanok", "9249"),
   k("Nafta Jedlicze", "Jedlicze", "NJ", "Stadion ZKS Nafta", "Marii Konopnickiej 1, Jedlicze", "992"),
   k("Zamczysko Odrzykoń", "Odrzykoń", "ZO", "Stadion GKS Zamczysko", "Sportowa, Odrzykoń", "6017"),
   k("Przełom Besko", "Besko", "PB", "Stadion Sportowy", "Kolejowa 101, Besko", "987"),
@@ -134,13 +134,13 @@ export const PKR_OKR_5: KlubDane[] = [
 // Klasa A — podkarpacka (Dębica) (14) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Debica/
 export const PKR_A_1: KlubDane[] = [
   k("Team Przecław", "Przecław", "TP", "Stadion LKS Team", "Wenecka 10, Przecław", "1143"),
-  k("DAP Dębica", "Dębica", "DD", "Stadion Zespołu Szkół Zawodowych w Dębicy", "Sinkiewicza, 39-200 Dębica"),
+  k("DAP Dębica", "Dębica", "DD", "Stadion Zespołu Szkół Zawodowych w Dębicy", "Sinkiewicza, 39-200 Dębica", "9253"),
   k("Paszczyniak Paszczyna", "Paszczyna", "PP", "LKS Paszczyniak Paszczyna", "Paszczyna 122B, Paszczyna", "1216"),
   k("LKS Nagoszyn", "Nagoszyn", "LN", "Stadion Sportowy", "Nagoszyn 91B", "1225"),
   k("Victoria Ocieka", "Ocieka", "VO", "Stadion KS Victoria", "Ocieka 342a", "1044"),
   k("Progres Kawęczyn", "Kawęczyn Sędziszowski", "PK", "Stadion Progresu Kawęczyn", "39-120 Kawęczyn 171A, Kawęczyn Sędziszowski", "1037"),
   k("Kaskada Ostrów-Kamionka", "Kamionka", "KOK", "Boisko KS Kaskada", "Kamionka 4, Kamionka", "9961"),
-  k("Legion II Pilzno", "Pilzno", "LP", "Stadion Miejski", "Legionów 30, Pilzno", "8396"),
+  k("KS Legion II Pilzno", "Pilzno", "KLP", "Stadion Miejski", "Legionów 30, Pilzno", "8396"),
   k("LKS Żyraków", "Żyraków", "LŻ", "Boisko LKS Żyraków", "Żyraków 74A", "1047"),
   k("LKS Łopuchowa", "Łopuchowa", "LŁ", "Obiekt Sportowy Łączki Kucharskie", "Łączki Kucharskie 74b, Łączki Kucharskie", "1038"),
   k("Pogórze Wielopole Skrzyńskie", "Wielopole Skrzyńskie", "PWS", "Stadion GOKiW", "Wielopole Skrzyńskie 202", "957"),
@@ -205,7 +205,7 @@ export const PKR_A_4: KlubDane[] = [
 // Klasa A — podkarpacka (Jarosław IV (Lubaczów)) (13) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_A/Jaroslaw_IV__Lubaczow_/
 export const PKR_A_5: KlubDane[] = [
   k("Gwiazda Wielkie Oczy", "Wielkie Oczy", "GWO", "Boisko LKS Gwiazda", "Wielkie Oczy", "1105"),
-  k("LKS Miękisz Nowy", "Miękisz Nowy", "LMN"),
+  k("LKS Miękisz Nowy", "Miękisz Nowy", "LMN", undefined, undefined, "980"),
   k("Huragan Basznia Dolna", "Basznia Dolna", "HBD", "Boisko LKS Huragan", "Osiedle Sportowe, Basznia Dolna", "1098"),
   k("Ursus Dachnów", "Dachnów", "UD", "Ursus Arena", "Dachnów 268, Dachnów", "1109"),
   k("Zryw Młodów", "Młodów", "ZM", "Stadion LKS Zryw", "Sportowa 3, Młodów", "1103"),
@@ -335,7 +335,7 @@ export const PKR_A_12: KlubDane[] = [
   k("LZS Żabno", "Żabno", "LŻ", "Stadion Miejski", "Świętego Jana 1, Żabno", "1118"),
   k("Jeziorak Chwałowice", "Chwałowice", "JC", "Stadion Sportowy Jeziorak Chwałowice", "Chwałowice 180", "1110"),
   k("Płomień Trześń", "Trześń", "PT", "Stadion LZS Płomień Trześń", "Wesoła, Trześń", "6049"),
-  k("KP Zarzecze", "Zarzecze", "KZ", "Stadion KP Zarzecze", "Adama Mickiewicza 24, Zarzecze", "1032"),
+  k("KP Zarzecze", "Zarzecze", "KZ", "Stadion KP Zarzecze", "Adama Mickiewicza 24, Zarzecze"),
   k("San Stalowa Wola", "Stalowa Wola", "SSW", "Stadion PKS SAN", "Janusza Kusocińskiego, Stalowa Wola", "6048"),
   k("KS Żupawa", "Żupawa", "KŻ", "Stadion piłkarski KS Żupawa", "Sportowa bn, Żupawa", "6057"),
   k("Bukowa Jastkowice", "Jastkowice", "BJ", "Boisko LZS Bukowa", "Sosnowa 8, Jastkowice", "1020"),
@@ -398,7 +398,7 @@ export const PKR_B_3: KlubDane[] = [
   k("Victoria Kidałowice", "Kidałowice", "VK", "Stadion Victoria Kidałowice-Widna Góra", "Kidałowice", "1240"),
   k("KS Węgierka", "Węgierka", "KW", "Stadion Piłkarski", "Węgierska 99A, Węgierka", "1056"),
   k("Syrenka Roźwienica", "Roźwienica", "SR", "Stadion GKS", "Roźwienica 34", "979"),
-  k("Wesoła Zadąbrowie", "Zadąbrowie", "WZ"),
+  k("Wesoła Zadąbrowie", "Zadąbrowie", "WZ", undefined, undefined, "1167"),
   k("Strażak Sośnica", "Sośnica", "SS", "Boisko sportowe KS Strażak Sośnica", "Sportowa 2, Sośnica", "1242"),
   k("KS Pro-100 Wietlin", "Wietlin", "KPW", "Boisko KS Wietlin", "Wietlin", "6164"),
   k("Szkło Młyny", "Młyny", "SM", "Stadion sportowy Szkło Młyny", "bn, Młyny", "1259"),
@@ -407,7 +407,7 @@ export const PKR_B_3: KlubDane[] = [
   k("LKS Munina", "Munina", "LM"),
   k("Przedmieście Jarosław", "Jarosław", "PJ", "Boisko sportowe w Jarosławiu", "Burmistrza Jerzego Matusza 14, Jarosław", "1248"),
   k("Łazowianka Łazy (Podkarpackie)", "Łazy", "ŁŁ", "Stadion Sportowy w Łazach", "Wiejska 1, 42-450 Łazy"),
-  k("Sanovia Michałówka", "Michałówka", "SM2"),
+  k("Sanovia Michałówka", "Michałówka", "SM2", undefined, undefined, "1062"),
   k("Olimpia Boratyn", "Boratyn", "OB"),
 ];
 
@@ -424,7 +424,7 @@ export const PKR_B_4: KlubDane[] = [
   k("Gabry Łukowe", "Łukowe", "GŁ", undefined, undefined, "6012"),
   k("San Mrzygłód", "Mrzygłód", "SM"),
   k("Otryt Lutowiska", "Lutowiska", "OL", "Boisko Otryt Lutowiska", "Lutowiska 14", "1274"),
-  k("Nelson Polańczyk", "Polańczyk", "NP", "Stadion OSiR w Polańczyku","Bieszczadzka 17, 38-610 Polańczyk", "1079"),
+  k("Nelson Polańczyk", "Polańczyk", "NP", "Stadion Osir w Polańczyku", "Bieszczadzka 17, 38-610 Polańczyk", "1079"),
 ];
 
 // Klasa B — podkarpacka (Krosno II) (14) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/
@@ -506,18 +506,18 @@ export const PKR_B_9: KlubDane[] = [
   k("Wiar Sierakośce", "Sierakośce", "WS"),
   k("Korona Trójczyce", "Trójczyce", "KT", "Stadion Sportowy w Trójczycach", "Trójczyce", "1328"),
   k("Czuwaj II Przemyśl", "Przemyśl", "CP", "Stadion Czuwaju Przemyśl im. dr Mieczyslawa Slabego", "22 Stycznia 6, 37-700 Przemyśl", "978"),
-  k("Walawianka Walawa", "Walawa", "WW"),
+  k("Walawianka Walawa", "Walawa", "WW", undefined, undefined, "1326"),
   k("LKS Batycze", "Batycze", "LB", "Stadion LKS Batycze", "bn, Batycze", "1318"),
   k("Artmax Pikulice", "Pikulice", "AP", "Stadion Sportowy Piasta Miłocice", "Kurkowa, Pikulice", "1325"),
   k("Cresovia Kalników", "Kalników", "CK"),
-  k("Rada Orzechowce", "Orzechowce", "RO"),
+  k("Rada Orzechowce", "Orzechowce", "RO", undefined, undefined, "1323"),
 ];
 
 // Klasa B — podkarpacka (Jarosław III (Przeworsk)) (14) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/
 export const PKR_B_10: KlubDane[] = [
   k("Zorza Jagiełła", "Jagiełła", "ZJ", "Stadion LKS Zorza Jagiełła", "bn, Jagiełła", "1182"),
   k("Wisłoczanka Tryńcza", "Tryńcza", "WT", "Stadion sportowy", "Tryńcza 0, Tryńcza", "1186"),
-  k("Piast Nowosielce", "Nowosielce", "PN"),
+  k("Piast Nowosielce", "Nowosielce", "PN", undefined, undefined, "1194"),
   k("Błękitni Wierzbna", "Wierzbna", "BW", "Stadion sportowy LKS Błękitni Wierzbna", "bn, Wierzbna", "1244"),
   k("Wisłok Świętoniowa", "Świętoniowa", "WŚ", "Stadion Wisłok Świętoniowa", "bn, Świętoniowa", "1193"),
   k("Żuraw Żurawiczki", "Żurawiczki", "ŻŻ", "Żurawiczki Arena", "Żurawiczki 116", "1190"),
@@ -528,7 +528,7 @@ export const PKR_B_10: KlubDane[] = [
   k("PKS UNUM Babice", "Babice", "PUB", "Stadion w Babicach", "bn, Babice", "1191"),
   k("Huragan Rozbórz Długi", "Rozbórz Długi", "HRD", "Stadion Huragan Rozbórz Długi", "Rozbórz Długi 161", "1249"),
   k("Błękitni Maćkówka", "Maćkówka", "BM"),
-  k("Wojak Kramarzówka", "Kramarzówka", "WK"),
+  k("Wojak Kramarzówka", "Kramarzówka", "WK", undefined, undefined, "6730"),
 ];
 
 // Klasa B — podkarpacka (Jarosław IV (Lubaczów)) (9) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/
@@ -537,7 +537,7 @@ export const PKR_B_11: KlubDane[] = [
   k("Unia Łukawiec", "Łukawiec", "UŁ", "Stadion Wiejski", "Łukawiec 248A", "1309"),
   k("LKS Korzenica", "Korzenica", "LK", "Boisko piłkarskie", "Korzenica", "1254"),
   k("Tanew Wola Wielka", "Wola Wielka", "TWW", "Boisko LKS Tanew", "Wola Wielka 142a", "1315"),
-  k("Roztocze Ruda Różaniecka", "Ruda Różaniecka", "RRR"),
+  k("Roztocze Ruda Różaniecka", "Ruda Różaniecka", "RRR", undefined, undefined, "1104"),
   k("Walter Opaka", "Opaka", "WO", "Boisko LKS Rolnik", "Wólka Krowicka", "1311"),
   k("LKS Mołodycz", "Mołodycz", "LM", "Boisko LKS Mołodycz", "Mołodycz 84", "1256"),
   k("Leśnik Płazów", "Płazów", "LP", "Boisko KS Leśnik", "Adama Mickiewicza 1b, Płazów", "1308"),
@@ -564,7 +564,7 @@ export const PKR_B_12: KlubDane[] = [
 export const PKR_B_13: KlubDane[] = [
   k("Wisłok Strzyżów", "Strzyżów", "WS", "Miejski Stadion Sportowy \"Wisłok Strzyżów\"", "1-go Maja 6, Strzyżów", "947"),
   k("Grom Mogielnica", "Mogielnica", "GM", "Stadion KS Grom", "Mogielnica 204e", "6126"),
-  k("AP Wisłok Strzyżów", "Strzyżów", "AWS", "Stadion Pojemność Strzyżów", "1 Maja 6, 38-100 Strzyżów"),
+  k("AP Wisłok Strzyżów", "Strzyżów", "AWS"),
   k("Granit Wysoka Strzyżowska", "Wysoka Strzyżowska", "GWS", "Stadion KS Granit Wysoka Strzyżowska", "Wysoka Strzyżowska 304", "1202"),
   k("Albatros Szufnarowa", "Szufnarowa", "AS", "Stadion LKS Albatros Szufnarowa", "bn, Szufnarowa", "6127"),
   k("Start Lubenia", "Lubenia", "SL", "Stadion Sportowy Lubenia", "Lubenia 849", "6128"),
@@ -627,11 +627,11 @@ export const PKR_B_17: KlubDane[] = [
   k("Jamnica Dulcza Wielka", "Dulcza Wielka", "JDW", "Boisko Sportowe w Dulczy Wielkiej", "Kalinowskiego 218, Dulcza Wielka", "1229"),
   k("Sprint Żarówka", "Żarówka", "SŻ", "Boisko sportowe Żarówka", "bn, Żarówka", "7393"),
   k("Atut II Podborze", "Podborze", "AP", undefined, undefined, "6087"),
-  k("Madras Goleszów", "Goleszów", "MG"),
+  k("Madras Goleszów", "Goleszów", "MG", undefined, undefined, "8134"),
   k("KS Zgórsko", "Zgórsko", "KZ"),
   k("KS SMP Tuszyma", "Tuszyma", "KST"),
   k("LKS Wierzchowiny", "Wierzchowiny", "LW", "Stadion LKS Wierzchowiny", "Wierzchowiny 30", "6733"),
-  k("Apollo Dulcza Mała", "Dulcza Mała", "ADM"),
+  k("Apollo Dulcza Mała", "Dulcza Mała", "ADM", undefined, undefined, "7633"),
 ];
 
 // Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa)) (13) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VII__Kolbuszowa_/
@@ -671,7 +671,7 @@ export const PKR_B_19: KlubDane[] = [
 
 // Klasa B — podkarpacka (Stalowa Wola II) (14) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_II/
 export const PKR_B_20: KlubDane[] = [
-  k("Herosi Krzaki-Słomiana", "Krzaki", "HKS"),
+  k("Herosi Krzaki-Słomiana", "Krzaki", "HKS", undefined, undefined, "8054"),
   k("Orzeł Glinianka", "Glinianka", "OG", "Boisko sportowe w Gliniance", "bn, Glinianka", "6045"),
   k("Olimpia II Pysznica", "Pysznica", "OP", undefined, undefined, "1023"),
   k("Sanna Zaklików", "Zaklików", "SZ", "Stadion w Zaklikowie", "Nadbrzeżna 4, Zaklików", "1115"),

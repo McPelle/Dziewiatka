@@ -38,7 +38,7 @@ export const SWK_OKR: KlubDane[] = [
   k("Łysica Bodzentyn", "Bodzentyn", "ŁB", "Stadion LKS Łysica", "Wolności 3, Bodzentyn", "427"),
   k("GKS Górno", "Górno", "GG", "Stadion w Górnie", "Górno 169, Górno", "5271"),
   k("MSS Masłów", "Masłów", "MM", "Stadion MSS Klonówka", "Brzezinki 42, Masłów", "1489"),
-  k("Olimpia Pogoń Staszów", "Staszów", "OPS", "Stadion Miejski ul. Koszarowa", "Koszarowa 7, 28-200 Staszów", "9863"),
+  k("Olimpia Pogoń Staszów", "Staszów", "OPS", undefined, undefined, "9863"),
   k("Unia Sędziszów", "Sędziszów", "US", "Stadion MKS Unia", "Sportowa 1, Sędziszów", "5204"),
   k("Wisła Sandomierz", "Sandomierz", "WS", "Miejski Stadion Sportowy", "Romana Koseły 3a, Sandomierz", "430"),
   k("Astra Piekoszów", "Piekoszów", "AP", "Stadion GKS Astra", "Częstochowska 110, Piekoszów", "5290"),
@@ -104,7 +104,7 @@ export const SWK_A_3: KlubDane[] = [
 export const SWK_B_1: KlubDane[] = [
   k("Orlicz II Suchedniów", "Suchedniów", "OS", "Stadion MKS Orlicz", "Sportowa 5, Suchedniów", "5255"),
   k("Spartakus II Daleszyce", "Daleszyce", "SD", "Stadion MGK Spartakus", "Chopina 25, Daleszyce", "5226"),
-  k("Neptun II Końskie", "Końskie", "NK", "Stadion Miejski w Końskich","Sportowa 13, 26-200 Końskie", "5281"),
+  k("Neptun II Końskie", "Końskie", "NK", "Stadion Miejski", "Sportowa 13, 26-200 Końskie", "5281"),
   k("Lechia II Strawczyn", "Strawczyn", "LS", undefined, undefined, "1488"),
   k("Tęcza Gowarczów", "Gowarczów", "TG", "Stadion KS Tęcza", "Stanisława Żuka 3, Gowarczów", "5278"),
   k("AZS Politechnika Kielce", "Kielce", "APK", "Stadion Politechniki Świętokrzyskiej", "al. Tysiąclecia Państwa Polskiego 13, Kielce", "5272"),

@@ -54,7 +54,7 @@ function opisWyjazdu(L: Los, gosc: Klub, gosp: Klub, n: number, d: number, tr: W
     pieszo: ["przyszli pieszo, zwartą grupą przez osiedle", "przeszli przez miasto pieszo, ze śpiewem"],
     auta: [`dojechali ${n <= 4 ? "jednym autem" : "kilkoma prywatnymi autami"}`, "przyjechali autami — szwagier za kierownicą, bęben w bagażniku"],
     busy: [`przyjechali ${liczNarz(Math.ceil(n / 9))} ${lp(Math.ceil(n / 9), "busem", "busami", "busami")}`, `dotarli ${liczNarz(Math.ceil(n / 9))} ${lp(Math.ceil(n / 9), "busem", "busami", "busami")}, wynajętymi na zrzutkę`],
-    autokary: Math.ceil(n / 50) === 1 ? ["przyjechali jednym autokarem", "dotarli jednym autokarem, pełnym po dach"] : [`przyjechali kolumną ${Math.ceil(n / 50)} autokarów`, `dotarli ${liczNarz(Math.ceil(n / 50))} autokarami`],
+    autokary: Math.ceil(n / 50) === 1 ? ["przyjechali jednym autokarem", "dotarli jednym autokarem, pełnym po dach"] : Math.ceil(n / 50) <= 4 ? [`dotarli ${liczNarz(Math.ceil(n / 50))} autokarami`, `przyjechali ${liczNarz(Math.ceil(n / 50))} autokarami`] : [`przyjechali kolumną ${Math.ceil(n / 50)} autokarów`, `dotarli ${liczNarz(Math.ceil(n / 50))} autokarami`],
     pociag_specjalny: ["przyjechali pociągiem specjalnym", "dotarli wynajętym pociągiem specjalnym"],
     pociag_rejsowy: ["przyjechali pociągami rejsowymi, z przesiadką", "dojechali koleją — pół składu w barwach"],
   };

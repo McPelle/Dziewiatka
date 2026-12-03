@@ -32,6 +32,7 @@ import { Transfery } from "./src/ui/Transfery";
 import { WczytajGre } from "./src/ui/WczytajGre";
 import { Wiecej } from "./src/ui/Wiecej";
 import { usunZapis, wczytaj, zapisz } from "./src/ui/zapis";
+import { podlaczPomiar } from "./src/ui/pomiarWydajnosci";
 import { nazwaLigi } from "./src/data/nazwyLigOficjalne";
 
 type Zakladka = "pulpit" | "sklad" | "tabela" | "mecze" | "transfery" | "wiecej";
@@ -87,6 +88,7 @@ export default function App() {
       zapisz(stan); // zwykły zapis po 1,5 s spokoju (requestIdleCallback na iPhonie bywa martwy)
     }, 1500);
   }, [stan]);
+  useEffect(() => podlaczPomiar(stan, odswiez)); // scripts/wydajnosc (aktywne tylko pod narzędziem pomiaru)
 
   // Krótki ekran wczytywania przy wejściu do gry (jak w grach na PC).
   const wejdzDoGry = () => { setZakladka("pulpit"); setWczytywanie(true); setTimeout(() => { setWczytywanie(false); setEkran("gra"); }, 120); };

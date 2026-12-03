@@ -12,7 +12,7 @@ import { KURSY, nastepnaLicencja, punktyDorobku, wymaganaLicencja, zapiszNaKurs 
 import { jezykKraju, JEZYKI_DO_NAUKI, pensjaTlumacza, potrzebneJezyki, rynekTlumaczy, tlumaczDla, tlumaczeKlubu, zatrudnijTlumacza, zwolnijTlumacza, jezykiTrenera, kosztKursu, kosztKursuTrenera, NAZWA_JEZYKA, jezykZawodnika, poziomJezykaTrenera, polski, type Jezyk } from "../engine/jezyki";
 import type { Pracownik, RolaSztabu, StanGry } from "../engine/types";
 import { ProfilZawodnika } from "./ProfilZawodnika";
-import { Rozmowa } from "./Rozmowa";
+import { Rozmowa } from "./leniwe/trojwymiar"; // rozmowa 3D ładowana przy pierwszym otwarciu
 import { rozmowcaKierownik, rozmowcaLekarz, rozmowcaPracownik, rozmowcaPrezes, type Rozmowca, type RolaRozmowcy } from "../engine/generatorRozmow";
 import { Twarz, dnaOsoby } from "./Twarz";
 import { SiatkaKafli } from "./komponenty";

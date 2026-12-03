@@ -265,7 +265,7 @@ export function budujAkcje(w: WejscieAkcji): OpisAkcji {
   if (!(budowa === "prostopadla" && w.finisz === "samnasam" && L.szansa(0.3)) && !(budowa === "klepka")) cz.push(wybierzFrag(c, OSTATNIE[w.finisz], cz[cz.length - 1]).t);
   // złożenie zdania: różne łączniki (bez powtórzenia tego samego łącznika)
   let tekst = cz[0]; const uzyte: string[] = [];
-  for (let i = 1; i < cz.length; i++) { const l = L.wez([", ", " — ", ", a potem ", "; ", ", a "].filter((x) => !uzyte.includes(x))); uzyte.push(l); tekst += l + cz[i]; }
+  for (let i = 1; i < cz.length; i++) { const l = L.wez([", ", " — ", ", a potem ", "; ", ", a "].filter((x) => !uzyte.includes(x) && !(cz[i].includes(", a ") && x.startsWith(", a")))); uzyte.push(l); tekst += l + cz[i]; }
   tekst = tekst.replace(/\s+/g, " ").replace(/!,/g, "!").trim();
   tekst = tekst[0].toUpperCase() + tekst.slice(1) + (/[.!?]$/.test(tekst) ? "" : ".");
   // nie powtarzaj tego samego nazwiska trzy razy pod rząd („X – X – X”) — gdy brak aktorów, podmiany ról już tego pilnują

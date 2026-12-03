@@ -36,7 +36,11 @@ export function formaSedziego(dna: number, sezon: number, kolejka: number, real 
 /** Rozrzut decyzji sędziów wg szczebla (C-point silnika): im niżej, tym większa losowość mecz-do-meczu. */
 export const rozrzutSzczebla = (poziom: number) => poziom <= 3 ? 0.04 : poziom <= 5 ? 0.09 : poziom <= 6 ? 0.13 : 0.18;
 
-export interface KontekstMeczu { poziom: number; derby?: boolean; puchar?: boolean; ziarno: string; sezon: number; kolejka: number; real?: boolean; trend?: number }
+/** Stała tendencja kartkowa i „karna” sędziego (bez szumu meczu). */
+export const bazaKartek = (st: StylSedziego) => 1 + 0.28 * (2 * st.surowosc - 1);
+export const bazaKarnych = (st: StylSedziego) => 1 + 0.3 * (2 * (0.6 * st.surowosc + 0.4 * (1 - st.przepuszczanie)) - 1);
+
+export interface KontekstMeczu { norma?: { kartki: number; karne: number }; poziom: number; derby?: boolean; puchar?: boolean; ziarno: string; sezon: number; kolejka: number; real?: boolean; trend?: number }
 
 /** Profil na mecz: mnożniki silnika (średnio ≈ 1). */
 export function profilMeczowy(dna: number, st: StylSedziego, k: KontekstMeczu): ProfilMeczowy {
@@ -44,11 +48,13 @@ export function profilMeczowy(dna: number, st: StylSedziego, k: KontekstMeczu): 
   const forma = formaSedziego(dna, k.sezon, k.kolejka, k.real, k.trend);
   // Niekonsekwencja: większy rozrzut przy niskiej konsekwencji i słabej dyspozycji (symetryczny — nie zmienia średniej).
   const J = rozrzutSzczebla(k.poziom) * (1.4 - st.konsekwencja * 0.8) * (1 + Math.max(0, -forma) * 0.5);
-  const kartki = clamp(1 + 0.28 * (2 * st.surowosc - 1) + (r() * 2 - 1) * J, 0.55, 1.5);
+  // norma puli: średnia (ważona szansą obsady) tendencji sędziów, z których losowano — dzięki niej średnia ligi = 1
+  // także przy małej puli (6 sędziów III ligi, ~25 sędziów Ekstraklasy), a nie tylko w nieskończonej populacji
+  const kartki = clamp(bazaKartek(st) / (k.norma?.kartki ?? 1) + (r() * 2 - 1) * J, 0.55, 1.5);
   // Presja: derby > puchar > zwykły mecz; mniej odporny sędzia „oszczędza” gospodarzy (średnia stron = 1).
   const P = k.derby ? 1 : k.puchar ? 0.55 : 0.3;
   const bias = k.real ? 0 : (1 - st.odpornosc) * P * 0.16;
-  const karne = clamp(1 + 0.3 * (2 * (0.6 * st.surowosc + 0.4 * (1 - st.przepuszczanie)) - 1) + (r() * 2 - 1) * J * 0.6, 0.65, 1.35);
+  const karne = clamp(bazaKarnych(st) / (k.norma?.karne ?? 1) + (r() * 2 - 1) * J * 0.6, 0.65, 1.35);
   const faule = clamp(1.12 - 0.24 * st.przepuszczanie + (r() * 2 - 1) * J * 0.3, 0.8, 1.2);
   return {
     kartki, dom: 1 - bias, gosc: 1 + bias, karne, faule,

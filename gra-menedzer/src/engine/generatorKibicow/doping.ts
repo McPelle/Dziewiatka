@@ -53,7 +53,7 @@ const OKRZYKI = ["{K}! {K}! {K}!", "{M}! {M}! {M}!", "Hej, {K}, hej!", "Ole, ole
   "{P}! {P}! {P}!", "Kto wygra mecz? {K}!", "Do boju, {K}!", "Na-na-na-na, hej, {K}!", "{K} — oooo!", "Jazda, jazda, {K} jazda!"];
 const DOPING = ["Walcz, {K}, walcz — {M} jest z tobą!", "Nieważne, czy wygrywasz, czy nie — my zawsze będziemy z tobą!", "Gramy u siebie — trzy punkty muszą być!",
   "{K} {gra}, my śpiewamy — nigdy cię nie zostawimy!", "Z całych sił, z całych sił — dawaj, {K}, strzel nam gola!", "Tylko {K}, {ukochany} {K}!", "My jesteśmy z wami — całe miasto jest z wami!",
-  "Kto nie skacze, ten nie z {MD}! Hop, hop, hop!", "Choćby padał deszcz, choćby wiał wiatr — my z tobą, {K}, do końca!", "Sercem, gardłem, całym sobą — {K}!", "Od {M} po świata kres — zawsze z tobą, {K}!",
+  "Kto nie skacze, ten nie z {MD}! Hop, hop, hop!", "Choćby padał deszcz, choćby wiał wiatr — my z tobą, {K}, do końca!", "Sercem, gardłem, całym sobą — {K}!", "Od {MD} po świata kres — zawsze z tobą, {K}!",
   "Hej, {K}, dziś wygrana musi być!", "Śpiewaj z nami, cały stadion — {K}!", "Do przodu, chłopaki, {M} patrzy!", "Wszyscy razem, wszyscy głośno — {K}!"];
 const PROWADZI = ["Jeszcze jeden, jeszcze jeden — {K}!", "Prowadzi {K}, a goście w ciszy!", "Ole! — przy każdym podaniu", "Tak {gra} {K}!", "Nie ma mocnych na {K}!", "Kto prowadzi? {K}!"];
 const PRZEGRYWA = ["Nie poddawać się! {M} jest z wami!", "Walczyć, trenować, {K} musi panować!", "Podnieście głowy — my jesteśmy tu!", "Do końca, do końca — {K} do końca!", "Jeszcze nie koniec — {K}, walcz!", "Głośniej! Nie zostawiamy ich samych!"];

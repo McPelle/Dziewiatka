@@ -16,10 +16,14 @@ export const doGlosu = (t: string) => t.replace(WULGARNE, "…").replace(/\p{L}*
 const dla = (k: Klub) => PRZYSPIEWKI[k.nazwa]?.przyspiewki ?? [];
 
 /** Przyśpiewka pasująca do chwili: na rywala (derby/kosa), zgodowa, albo doping/okrzyk/miasto. Zwraca tekst ocenzurowany lub null. */
+const _ostatnie = new Map<string, Set<string>>();
 export function przyspiewka(k: Klub, rywal: Klub, o: { derby: boolean; zgoda: boolean; wynik: number }): string | null {
   // tylko przyśpiewki dopuszczone przez filtr treści generatora kibiców (bez przemocy, polityki, obelg etnicznych
   // i homofobicznych, bez urwanych fragmentów); „na rywala” — wyłącznie te o DZISIEJSZYM rywalu; wulgaryzmy k***a
-  return realnaPrzyspiewka(new Los(Math.floor(Math.random() * 4294967296)), k, rywal, { wynik: o.wynik, min: 0, derby: o.derby, zgoda: o.zgoda });
+  const ost = (_ostatnie.get(k.nazwa) ?? new Set<string>()); _ostatnie.set(k.nazwa, ost);
+  const t = realnaPrzyspiewka(new Los(Math.floor(Math.random() * 4294967296)), k, rywal, { wynik: o.wynik, min: 0, derby: o.derby, zgoda: o.zgoda }, ost);
+  if (ost.size > 10) ost.delete(ost.values().next().value as string); // bez powtórek tej samej pieśni w krótkim odstępie
+  return t;
 }
 export const hymnKlubu = (k: Klub) => PRZYSPIEWKI[k.nazwa]?.hymn;
 export const ilePrzyspiewek = (k: Klub) => dla(k).length;

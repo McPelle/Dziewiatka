@@ -5,7 +5,7 @@ import type { TwarzCechy } from "../engine/types";
 import { hashNazwy } from "./barwy";
 import { web } from "./styl";
 import { PORTRETY, PORTRETY_RASY, PORTRETY_WIEK } from "./zasoby/portrety";
-import { portret3d, portret3dZPamieci, webglDostepny, type OsobaTwarzy } from "./three/twarz3d";
+import { portret3d, portret3dZPamieci, webglDostepny, type OsobaTwarzy } from "./leniwe/twarz3d"; // silnik twarzy 3D ładowany przy pierwszym portrecie
 import { dnaTwarzy, zapamietajOsobe } from "./three/twarzParametry";
 import { idPortretuPuli } from "./portretPuli";
 import { dnaOsoby, type RolaOsoby } from "../engine/dna";

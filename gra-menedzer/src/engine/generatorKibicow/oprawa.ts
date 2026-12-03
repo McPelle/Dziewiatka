@@ -46,7 +46,7 @@ function motywOkazji(L: Los, tz: TozsamoscKlubu, ok: Okazja, rywal: Klub): Motyw
   const z = (emoji: string, opis: string, ksztalt: Motyw["ksztalt"], zrodlo: Motyw["zrodlo"] = "okazja"): Motyw => ({ emoji, opis, ksztalt, zrodlo });
   const pierw = (zr: Motyw["zrodlo"]) => tz.motywy.filter((m) => m.zrodlo === zr);
   switch (ok.typ) {
-    case "jubileusz": return L.jeden([z("🎂", `wielka liczba „${ok.lat}” i tort ze świeczkami w barwach`, "liczba"), z("📅", `daty „${tz.rok}–${tz.rok! + ok.lat!}” nad herbem`, "liczba"), ...pierw("herb")]);
+    case "jubileusz": return L.jeden([z("🎂", `wielka liczba „${ok.lat}” i tort ze świeczkami w barwach`, "liczba"), ...(tz.rok ? [z("📅", `daty „${tz.rok}–${tz.rok + (ok.lat ?? 0)}” nad herbem`, "liczba")] : []), ...pierw("herb")]);
     case "pozegnanie_legendy": return L.jeden([z("👕", ok.legenda?.numer ? `koszulka z numerem ${ok.legenda.numer} i nazwiskiem ${ok.legenda.nazwisko}` : `koszulka z nazwiskiem ${ok.legenda?.nazwisko}`, "postac", "legenda"), z("🧑", `portret legendy (${ok.legenda?.imie} ${ok.legenda?.nazwisko}) w kapitańskiej opasce`, "postac", "legenda")]);
     case "awans": case "mistrzostwo": return L.jeden([z("🏆", "puchar uniesiony nad głowami piłkarzy", "puchar"), z("📈", "strzała w górę przez szczeble ligowej tabeli", "gwiazda"), z("⭐", "gwiazda nad herbem", "gwiazda")]);
     case "pamiec": return z("🕯", "znicz i puste krzesełko w młynie", "znicz");

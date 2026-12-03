@@ -29,7 +29,10 @@ export interface WarunkiAI {
 export function kwotaAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Klub): number {
   if (!z.klubId || jestAmatorem(z)) return 0;
   const weteranNizej = kupiec.poziom > sprzedajacy.poziom && z.wiek >= 31 ? 0.6 : 1;
-  return Math.round(cenaKupna(s, z.id) * weteranNizej * zSzczebla(KALIBRACJA.cenaTransferuAI, kupiec.poziom) / 100) * 100;
+  // Efekt długości kontraktu (sezon.ts → cenaKupna: 0,1–1,3 wartości) łagodzony do 0,6–1,4 — mnożnik szczebla z kalibracji
+  // był dostrojony do samej wartości rynkowej, a w niższych ligach większość umów kończy się w ciągu roku (laboratorium przed/po).
+  const w = Math.max(1, wartosc(z)), wsp = cenaKupna(s, z.id) / w;
+  return Math.round(w * (0.5 + 0.5 * wsp / 0.75) * weteranNizej * zSzczebla(KALIBRACJA.cenaTransferuAI, kupiec.poziom) / 100) * 100;
 }
 
 /** Pełne warunki umowy AI↔AI (null = klub amatora nie zgodził się na odejście). `presja` > 1 — licytacja podbiła cenę. */

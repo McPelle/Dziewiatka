@@ -228,7 +228,7 @@ export function przedstawTrenera(s: StanGry, ch: CharakterTrenera, L: Los): stri
   return L.wez([
     `📋 Na ławce ${dopKlubu(k.nazwa)} ${k.trenerImie ?? ""} ${k.trenerNazwisko} — ${ch.opis}.`,
     `📋 ${k.trenerImie ?? "Trener"} ${k.trenerNazwisko} (${krotkaKlubu(k.nazwa)}) — ${ch.opis}. Spodziewajcie się stylu: ${NAZWA_STYLU[ch.styl]}.`,
-    `📋 ${k.trenerImie ?? ""} ${k.trenerNazwisko} prowadzi ${krotkaKlubu(k.nazwa)} — ${ch.opis}. Na tablicy taktycznej: ${NAZWA_STYLU[ch.styl]}.`,
+    `📋 ${k.trenerImie ?? ""} ${k.trenerNazwisko}, trener ${dopKlubu(k.nazwa)} — ${ch.opis}. Na tablicy taktycznej: ${NAZWA_STYLU[ch.styl]}.`,
   ]).replace(/\s+/g, " ");
 }
 /** Nazwa klubu bez skrótów na początku („LZS Grom Radomyśl” → „Grom Radomyśl”). */

@@ -14,7 +14,7 @@ import { KS_PZPN, type SedziaKs } from "../../data/sedziowieKs";
 import { szczebelPoziomu, tylkoSedziaGlowny, type Szczebel } from "../obsadaSedziowska";
 import type { StanGry, Wynik } from "../types";
 import { aktywni, daneZpnKadry, kadraSedziow, kolegium, sredniaHist, trendSedziego } from "./kadra";
-import { profilMeczowy, stylZDna } from "./styl";
+import { bazaKarnych, bazaKartek, profilMeczowy, stylZDna } from "./styl";
 import { DOP_KLASY, type KlasaSedziego, type OsobaObsady, type ProfilMeczowy, type SedziaGen } from "./typy";
 
 export type WynikSedzia = NonNullable<Wynik["sedzia"]>;
@@ -99,10 +99,17 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
   const cup = opts.puchar === "polski";
   const centralny = poziom <= 3;
 
+  let norma: { kartki: number; karne: number } | undefined; // średnia tendencja puli, z której losowano głównego
+  const ustawNorme = <T,>(pula: T[], waga: (x: T) => number, osoba: (x: T) => OsobaObsady) => {
+    if (norma || !pula.length) return; let w = 0, a = 0, b = 0;
+    for (const x of pula) { const o = osoba(x), q = waga(x); w += q; a += q * bazaKartek(o.styl); b += q * bazaKarnych(o.styl); }
+    norma = { kartki: a / w, karne: b / w };
+  };
   const wybierzKs = (pula: SedziaKs[], waga = true): OsobaObsady | undefined => {
     const wolne = pula.filter((x) => !uzyte.has(pelne(x)) && !zakaz.has(pelne(x)) && !niedawno.has(pelne(x)));
     const src = wolne.length ? wolne : pula.filter((x) => !uzyte.has(pelne(x)));
     if (!src.length) return undefined;
+    if (waga) ustawNorme(src, (r) => 1 + (r.mecze ?? 1), osobaRealna);
     const x = waga ? los.wazone(src, (r) => 1 + (r.mecze ?? 1)) : los.z(src);
     uzyte.add(pelne(x)); return osobaRealna(x);
   };
@@ -114,6 +121,7 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
       const zOkregu = okreg ? wolne.filter((o) => o.okreg === okreg) : [];
       const src = zOkregu.length >= 2 ? zOkregu : wolne.length ? wolne : baza;
       if (!src.length) continue;
+      if (rola === "glowny") ustawNorme(src, (o) => 0.6 + Math.max(0, sredniaHist(o) - 7.6), osobaGen);
       const x = los.wazone(src, (o) => 0.6 + Math.max(0, sredniaHist(o) - 7.6)); // lepiej oceniani dostają więcej obsad
       uzyte.add(pelne(x)); return osobaGen(x);
     }
@@ -153,7 +161,7 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
   }
   if (!glowny) glowny = osobaRealna(KS_PZPN.ekstraklasa.glowni[0]); // awaryjnie (nie powinno wystąpić)
   const trend = trendSedziego(glowny.gen);
-  const profil = profilMeczowy(glowny.dna, glowny.styl, { poziom, derby: opts.derby, puchar: !!opts.puchar, ziarno: klucz, sezon: s.sezon, kolejka: s.kolejka, real: glowny.real, trend });
+  const profil = profilMeczowy(glowny.dna, glowny.styl, { norma, poziom, derby: opts.derby, puchar: !!opts.puchar, ziarno: klucz, sezon: s.sezon, kolejka: s.kolejka, real: glowny.real, trend });
   const fifa = glowny.real ? !!KS_PZPN.ekstraklasa.glowni.concat(KS_PZPN["1liga"].glowni, KS_PZPN["2liga"].glowni).find((x) => pelne(x) === pelne(glowny!) && x.fifa === "sędzia FIFA") : undefined;
   const wynik: WynikSedzia = {
     glowny: pelne(glowny), styl: profil.styl, asystenci: asystenci.map(pelne), techniczny: techniczny ? pelne(techniczny) : undefined,

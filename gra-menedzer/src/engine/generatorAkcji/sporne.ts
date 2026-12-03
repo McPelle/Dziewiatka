@@ -88,9 +88,9 @@ export function karnyPodyktowany(k: KontekstSedziego, faulujacy: Formy, druzynaD
     ? `❗ ${L.wez(["Sędzia początkowo każe grać", "Gra toczy się dalej"])}, ale VAR wzywa do monitora: ${cz}. Po analizie — RZUT KARNY dla ${druzynaD}!`
     : k.sedziaSam && L.szansa(0.3)
       ? `❗ ${cz[0].toUpperCase() + cz.slice(1)} — ${L.wez(["sędzia, choć stał daleko, bez wahania wskazuje na wapno", "arbiter biegnie do linii i pokazuje jedenasty metr", "gwizdek z trzydziestu metrów, ale stanowczy"])}. RZUT KARNY dla ${druzynaD}!`
-      : `❗ ${L.wez(["Faul w polu karnym — ", "Jest kontakt w szesnastce — ", "Gwizdek! ", ""])}${cz}. RZUT KARNY dla ${druzynaD}!`;
+      : `❗ ${L.wez(/pol[ua] karn|szesnast/.test(cz) ? ["Gwizdek! ", "Jest kontakt — ", ""] : ["Faul w polu karnym — ", "Jest kontakt w szesnastce — ", "Gwizdek! ", ""])}${cz}. RZUT KARNY dla ${druzynaD}!`;
   const powodKartki = rodzaj === "reka" ? "zagranie ręką" : rodzaj === "trzymanie" ? "przytrzymywanie" : "faul w polu karnym";
-  return { rodzaj, tekst: tekst.replace(/— ([a-ząćęłńóśźż])/, (_, x) => `— ${x}`), zVar, powodKartki };
+  return { rodzaj, tekst: tekst.replace(/^(❗ (?:Gwizdek! )?)(\p{Ll})/u, (_, p: string, x: string) => p + x.toUpperCase()), zVar, powodKartki };
 }
 
 /** Sytuacja sporna bez gwizdka (apel o karnego, ręka, spalony „na styk”) — czysto opisowa. */

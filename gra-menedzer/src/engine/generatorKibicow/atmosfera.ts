@@ -36,7 +36,8 @@ export function atmosferaMeczu(s: StanGry, kd: Klub, kg: Klub, st: StanTrybun): 
   return { glosnosc, nastroj, wypelnienie: wyp, napiecie: rel.napiecie, atutDopingu: Math.round(atut * 1000) / 1000, czynniki, opis: opisAtmosfery(L, kd, st.widzowie, wyp, nastroj, glosnosc, pog, rel, sila) };
 }
 
-function opisAtmosfery(L: Los, k: Klub, widzowie: number, wyp: number, n: Atmosfera["nastroj"], g: number, pog: string | undefined, rel: RelacjaMeczu, sila: number): string {
+function opisAtmosfery(L: Los, k: Klub, widzowie: number, wyp: number, n: Atmosfera["nastroj"], g: number, pog: string | undefined, rel: RelacjaMeczu, sila0: number): string {
+  const sila = widzowie < 100 ? Math.min(sila0, 0.1) : sila0; // garstka widzów = bez młyna
   const frek = widzowie < 40 ? L.jeden(["Na trybunach garstka ludzi — słychać każde słowo trenera.", "Kilkadziesiąt osób przy barierce: rodzina, znajomi, paru emerytów z ławki pod wiatą.", "Pustawo — kibice znają się z imienia."])
     : wyp > 0.95 ? L.jeden(["Komplet! Bilety rozeszły się na kilka dni przed meczem.", "Stadion wypełniony po brzegi — nie ma gdzie szpilki wcisnąć.", `Komplet widzów (${widzowie.toLocaleString("pl")}).`])
     : wyp > 0.7 ? L.jeden([`Bardzo dobra frekwencja: ${widzowie.toLocaleString("pl")} widzów.`, "Trybuny wypełnione w trzech czwartych.", "Ludzi sporo — kolejki do kas jeszcze kwadrans przed gwizdkiem."])

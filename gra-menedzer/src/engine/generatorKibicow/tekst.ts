@@ -13,7 +13,7 @@ const maska = (w: string) => { const litery = [...w].filter((c) => /\p{L}/u.test
 /** Wulgaryzmy zawsze maskowane: „kurwa” → „k***a”, „ku**y” → „k***y”. */
 export function maskuj(t: string): string {
   return t.replace(ZAMASKOWANE, (w) => {
-    if (!w.includes("*") && !/[.…]+\p{L}/u.test(w) && (w.match(/^\p{L}+/u)?.[0].length ?? 0) >= 3) return w; // zwykły wielokropek po całym słowie („cię...”)
+    if (!w.includes("*") && !/[.…]+\p{L}/u.test(w) && !/^(k|ku|kur|ch|hu|je|jeb|p|pi|pie|pier|sp|spi|wyp|zaj|cw|sz|dz|sk)$/iu.test(w.match(/^\p{L}+/u)?.[0] ?? "")) return w; // zwykły wielokropek („cię...”, „la la la…”)
     return maska(w.replace(/[.…]+$/u, (x) => (x.length >= 2 ? "" : x)));
   }).replace(WULGARNE, (w) => maska(w));
 }

@@ -1,6 +1,6 @@
 import { ProfilZawodnika } from "./ProfilZawodnika";
-import { grafika3D, Stadion3DWidok } from "./three/Stadion3DWidok";
-import { BazaTreningowa3D, LegendaBazy } from "./three/BazaTreningowa3D";
+import { grafika3D } from "./leniwe/grafika";
+import { BazaTreningowa3D, LegendaBazy, Stadion3DWidok } from "./leniwe/trojwymiar"; // 3D ładowane przy pierwszym użyciu
 import { Extranet } from "./Extranet";
 import { budowyKlubu, oglosPrzetarg, opisUtrudnien, trwaBudowa } from "../engine/budowy";
 import { PrzetargPanel, TrwajaceBudowy } from "./Budowy";
