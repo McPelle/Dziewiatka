@@ -4754,5 +4754,73 @@
    "barwy": "czarno-zielono-białe",
    "oswietlenie": "brak"
   }
+ },
+ "1325": {
+  "id": "10684",
+  "nazwa90": "Artmax Pikulice",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10684&id_sezon=109",
+   "rok": 2005,
+   "zalozenie": "12 grudnia 2005",
+   "barwy": "biało-niebiesko-czerwone",
+   "pojemnosc": 200,
+   "wymiary": "90 x 46 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1323": {
+  "id": "7076",
+  "nazwa90": "Rada Orzechowce",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7076&id_sezon=109",
+   "rok": 2003,
+   "zalozenie": "23 sierpnia 2003",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 1000,
+   "wymiary": "95 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1321": {
+  "id": "8181",
+  "nazwa90": "Wiar Huwniki",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8181&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "pojemnosc": 600,
+   "oswietlenie": "brak"
+  }
+ },
+ "1318": {
+  "id": "8627",
+  "nazwa90": "LKS Batycze",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8627&id_sezon=109",
+   "barwy": "biało-czarno-czerwone",
+   "pojemnosc": 300,
+   "wymiary": "98 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1177": {
+  "id": "15307",
+  "nazwa90": "Unia Fredropol",
+  "grupa90": "Klasa B 2026/2027, grupa: Przemyśl",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15307&id_sezon=109",
+   "barwy": "niebiesko-czarne",
+   "pojemnosc": 300,
+   "wymiary": "97 x 63 m",
+   "oswietlenie": "brak"
+  }
  }
 }

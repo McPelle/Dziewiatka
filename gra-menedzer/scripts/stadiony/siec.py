@@ -1,6 +1,6 @@
 # Sieć: Nominatim (≤1 zapytanie/s), Overpass (lustra, maks. 2 równoległe zapytania), API OSM /map (≤1/s) — z czekaniem
 # przy 429/509/503 i wątkobezpiecznym limitem na host. User-Agent ogólny (bez danych osobowych).
-import json, math, threading, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+import hashlib, json, math, os, threading, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 UA = {'User-Agent': 'football-manager-game-map-import/1.0'}
 OVERPASS = ['https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 _t = {}; _lock = {}; _martwe = {}; _glob = threading.Lock(); _ovp = threading.Semaphore(2); _ovp_ok = [0]
@@ -26,12 +26,23 @@ def get(url, delay=1.1, data=None, timeout=120, proby=4):
             log('błąd sieci', h, str(e)[:80]); time.sleep(8)
     return None, 0
 
-def nominatim(q, gps=None):
-    par = {'q': q, 'format': 'json', 'limit': 8, 'countrycodes': 'pl'}
-    if gps: par.update({'viewbox': f'{gps[1]-0.09},{gps[0]+0.06},{gps[1]+0.09},{gps[0]-0.06}', 'bounded': 1})
-    b, _ = get('https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode(par), delay=1.15)
-    try: return json.loads(b) if b else []
-    except ValueError: return []
+_NOM = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.cache', 'nominatim')
+def nominatim(q, gps=None, okno=1.0, limit=8):
+    """Nominatim (polityka OSMF: ≤1 zapytanie/s, uczciwy User-Agent, pamięć podręczna na dysku — to samo zapytanie nie idzie
+    drugi raz). gps → wyniki ograniczone do okna ±0,09°×okno dł. / ±0,06°×okno szer. wokół miejscowości; okno=0 → bez okna."""
+    par = {'q': q, 'format': 'json', 'limit': limit, 'countrycodes': 'pl', 'addressdetails': 0}
+    if gps and okno: par.update({'viewbox': f'{gps[1]-0.09*okno},{gps[0]+0.06*okno},{gps[1]+0.09*okno},{gps[0]-0.06*okno}', 'bounded': 1})
+    url = 'https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode(par)
+    os.makedirs(_NOM, exist_ok=True); pc = os.path.join(_NOM, hashlib.md5(url.encode()).hexdigest() + '.json')
+    if os.path.exists(pc):
+        try: return json.load(open(pc, encoding='utf-8'))
+        except ValueError: pass
+    b, kod = get(url, delay=1.15)
+    try: r = json.loads(b) if b else None
+    except ValueError: r = None
+    if r is None: return []
+    tmp = pc + '.tmp'; json.dump(r, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False); os.replace(tmp, pc)
+    return r
 
 def bbox(lat, lon, r):
     dlat = r / 110540; dlon = r / (111320 * math.cos(math.radians(lat)))
@@ -76,6 +87,20 @@ node["man_made"~"^(water_tower|chimney|mast|tower|communications_tower|floodligh
 node["historic"~"^(wayside_shrine|wayside_cross|memorial)$"]({b});node["highway"~"^(street_lamp|bus_stop)$"]({b});
 node["amenity"~"^(bench|waste_basket|bicycle_parking)$"]({b});node["leisure"="playground"]({b});node["light_source"]({b});
 );out tags geom;'''
+def overpass_json(zap):
+    """Surowa odpowiedź Overpass (dict) dla gotowego zapytania — lustra po kolei; None, gdy żadne nie odpowiedziało."""
+    with _ovp:
+        for i in range(len(OVERPASS)):
+            url = OVERPASS[(_ovp_ok[0] + i) % len(OVERPASS)]
+            if _martwe.get(url, 0) >= 2: continue
+            raw, kod = get(url, delay=0.5, data={'data': zap}, timeout=90, proby=1)
+            if not raw and kod == 0: _martwe[url] = _martwe.get(url, 0) + 1
+            if raw:
+                try: js = json.loads(raw)
+                except ValueError: continue
+                if js.get('remark', '').startswith('runtime error'): continue
+                _ovp_ok[0] = (_ovp_ok[0] + i) % len(OVERPASS); return js
+    return None
 def overpass(lat, lon, r, zap=ZAPYTANIE):
     s, w, n, e = bbox(lat, lon, r); b = f'{s:.6f},{w:.6f},{n:.6f},{e:.6f}'
     with _ovp:
