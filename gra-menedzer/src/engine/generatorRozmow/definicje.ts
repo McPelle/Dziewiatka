@@ -12,6 +12,9 @@ export interface Ctx {
   /** generator wypowiedzi trenera (mówi trener do NPC) */ gT: Generator;
   publicznie: boolean;
   /** cele rozmowy wyliczone z kontekstu (np. id zawodnika, o którym mówi asystent) */ cel: Record<string, string>;
+  /** v2: definicje opcji bieżącego węzła (id opcji → definicja) */ defy?: Record<string, DefOpcji>;
+  /** v2: bieżący węzeł drzewa dynamicznego i głębokość */ wezel?: DefWezla; glebokosc?: number;
+  /** v2: powiedzonko już padło w tej rozmowie */ powUz?: boolean;
 }
 export interface DefOpcji {
   id: string; ton: TonOdp; t: readonly string[]; sk: Skutki; akcja?: string; uwaga?: string;

@@ -156,6 +156,9 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
           {wzor === "rekaw" && dodatek && <><Path d="M0,104 L0,88 Q8,81 18,79 L22,104 Z" fill={dodatek} /><Path d="M100,104 L100,88 Q92,81 82,79 L78,104 Z" fill={dodatek} /></>}
           <Path d="M38,76.5 Q50,86 62,76.5" stroke={kol} strokeWidth={2.4} fill="none" />
         </Svg>
+        {/* medalion (studio graficzne): szklany połysk u góry i miękka winieta przy krawędzi — portret „osadzony”, nie wklejony */}
+        {Platform.OS === "web" && R >= 30 ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width: R, height: R, borderRadius: R / 2,
+          ...web({ boxShadow: `inset 0 ${-R * 0.06}px ${R * 0.16}px rgba(0,0,0,0.38), inset 0 ${Math.max(1, R * 0.02)}px 0 rgba(255,255,255,0.22)`, backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 38%)" }) }} /> : null}
       </View>
     );
   }

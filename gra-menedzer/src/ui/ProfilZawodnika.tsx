@@ -209,7 +209,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[st.tytul, { fontSize: 20, lineHeight: 24 }]}>{z.imie} <Text style={{ fontWeight: "900" }}>{z.nazwisko}</Text></Text>
                   <Text style={[st.maly, { marginTop: 3 }]}>
-                    <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "700" }}>{etykietaPoz(z.poz, z.pozS)}</Text>{z.pozycjeDodatkowe?.length ? <Text style={{ color: K.niebieski }}> (też: {z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")})</Text> : null} · {narodowoscKraju(z.kraj)?.flaga ?? "🇵🇱"} {z.kraj ?? "Polska"}{z.kraj && !narodowoscKraju(z.kraj)?.ue ? " (spoza UE)" : ""} · noga {NOGA_NAZWA[z.noga]}
+                    <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "700" }}>{etykietaPoz(z.poz, z.pozS)}</Text>{z.pozycjeDodatkowe?.length ? <Text style={{ color: K.niebieski }}> (też: {z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")})</Text> : null} · {narodowoscKraju(z.kraj)?.flaga ?? "🇵🇱"} {z.kraj ?? "Polska"}{z.kraj && !narodowoscKraju(z.kraj)?.ue ? " (spoza UE)" : ""}
                   </Text>
                   <View style={[st.wiersz, { marginTop: 8, gap: 10, alignItems: "center", flexWrap: "wrap" }]}>
                     <PierscienOVR ovr={z.umiej} potencjal={z.potencjal} rozmiar={72} klucz={z.id} />
@@ -225,7 +225,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 </View>
                 <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: K.linia }}>
                   <Text style={[st.maly, { marginTop: 0 }]}>
-                    {z.numer ? <Text style={{ color: K.tekst, fontWeight: "900" }}>#{z.numer} · </Text> : null}ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({odm(z.wiek, "rok", "lata", "lat")}){z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
+                    {z.numer ? <Text style={{ color: K.tekst, fontWeight: "900" }}>#{z.numer} · </Text> : null}ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({odm(z.wiek, "rok", "lata", "lat")}){z.wzrost ? ` · ${z.wzrost} cm` : ""} · noga {NOGA_NAZWA[z.noga]}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
                   </Text>
                   {z.kraj && z.kraj !== "Polska" && (
                     <View style={{ marginTop: 4 }}>

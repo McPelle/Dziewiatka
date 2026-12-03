@@ -9,4 +9,6 @@ export { imieP, nazwiskoP, klubP, miastoMs, wMiescie, rozbierzKlub, zdrobnienie,
 export { osobowoscZawodnika, osobowoscOsoby, rozmowcaZawodnik, rozmowcaPracownik, rozmowcaPrezes, rozmowcaLekarz, rozmowcaKierownik, rozmowcaAgent, rozmowcaWirtualny } from "./osobowosc";
 export { zbudujKontekst, type Kontekst } from "./kontekst";
 export { zapewnijPamiecRozmow, pamiecOsoby, zapamietaj, dodajEcho, swiezeEcha, szatnia, zmienSzatnie, sympatia, kolNr, type StanRozmow, type Echo } from "./pamiec";
-export { rozpocznijRozmowe, odpowiedzWRozmowie, przerwijRozmowe, tematyDostepne, ocenOdbior, WSZYSTKIE_TEMATY, type Sesja, type OpcjeRozmowy } from "./silnik";
+export { rozpocznijRozmowe, odpowiedzWRozmowie, przerwijRozmowe, tematyDostepne, kartaRozmowcy, ocenOdbior, WSZYSTKIE_TEMATY, type Sesja, type OpcjeRozmowy } from "./silnik";
+export { charakterDla, SPOSOB_OPIS, MARZENIA, LEKI, type Charakter } from "./charakter";
+export { PASJE, TEMATY_ROLI, pasjeOsoby, zdaniePasjiBio } from "./pasje";

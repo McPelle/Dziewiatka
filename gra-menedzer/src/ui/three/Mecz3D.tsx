@@ -695,7 +695,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (sg.zamach === 0) sg.zamach = 0.001;
     };
     /** Powtórka ostatnich ~3 s z nagrania (po golu; studio — na żądanie). */
-    let powtStudio = false;
+    let powtStudio = false, zadanieZrzutu: ((url: string) => void) | null = null;
     const startPowtorki = (): boolean => {
       const ileNagr = Math.min(nagrN, NAGR); if (ileNagr <= 30) return false;
       const tKon = czasGry, tPocz = Math.max(nagrBuf[((nagrN - ileNagr) % NAGR) * (4 + NAGR_P * 3)], tKon - 3.2);
@@ -1535,7 +1535,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       bokeh.enabled = jakosc >= 3 && (powtorka > 0 || (tvObraz && zblizenie && celebracja > 0));
       if (bokeh.enabled) { const u = bokeh.uniforms as any; u.focus.value = cam.position.distanceTo(tryb === "lawkaTV" || tryb === "trybunaTV" ? celKamery : pilka.position); u.aperture.value = tryb === "szyna" ? 0.0003 : 0.00012; }
       // obraz TV: kaskada cieni wokół kadru, ruch kamery na ekranie (rozmycie panoramy), czas obiektywu
-      if (osw) osw.aktualizuj(celKamery, tryb === "gora" ? 70 : zblizenie || tryb === "zawodnik" ? 16 : tryb === "bramka" ? 32 : 26 + Math.min(14, Math.abs(cam.fov - 22)), czas, jakosc, cam);
+      if (osw) osw.aktualizuj(celKamery, tryb === "gora" ? 75 : zblizenie || tryb === "zawodnik" ? 18 : tryb === "bramka" ? 38 : 40, czas, jakosc, cam);
       if (obiektyw) {
         cam.updateMatrixWorld(); _ruchK.set(0, 0);
         if (srodekOk && !ciecie) { _ndc.copy(_srodekPop).project(cam); _ruchK.set(-_ndc.x * 0.5, -_ndc.y * 0.5).multiplyScalar(dtReal > 0 ? Math.min(1, (1 / 30) / dtReal) : 1); } // przesunięcie punktu ze środka poprzedniej klatki (na 1/30 s)
@@ -1548,6 +1548,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (spokojnie && klatkaNr % 3 !== 0) return;
       const tRys = performance.now(); perf.logika = perf.logika * 0.95 + (tRys - tLog) * 0.05;
       if (ust.lekka || jakosc <= 0) renderer.render(scena, cam); else composer.render(dt);
+      if (zadanieZrzutu) { const z = zadanieZrzutu; zadanieZrzutu = null; try { z(cv.toDataURL("image/png")); } catch { z(""); } } // studio: klatka zaraz po renderze
       perf.rysowanie = perf.rysowanie * 0.95 + (performance.now() - tRys) * 0.05;
     };
     // uchwyt testowy tylko w buildzie deweloperskim (smoke testy w przeglądarce): podgląd stanu meczu i kamera ustawiona na wskazany punkt
@@ -1566,7 +1567,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // zamiast osobnego krążka cienia pod każdą postacią; do tego plamki pod stopami, słabnące w powietrzu). Mapowanie tonów bez zmian (ACES).
     podlaczSilnik({ renderer, scena, kamera: cam, composer });
     zapisKlatki = podlaczStudio({ renderer, perf: () => ({ ...perf, jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, tv: tvObraz, pora: osw?.pora, temp: osw?.temp, slonceSt: osw ? +(osw.slonce.wys * 180 / Math.PI).toFixed(1) : null, data: dataMeczu.toISOString().slice(0, 10) }),
-      kamera: () => undefined, jakosc: (j: number) => { jakosc = Math.max(0, Math.min(3, j)); ustawJakosc(); return jakosc; }, powtorka: () => { if (powtorka > 0 || celebracja > 0) return false; powtStudio = startPowtorki(); return powtStudio; }, ujecie: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; } });
+      kamera: () => undefined, zrzut: () => new Promise<string>((ok) => { zadanieZrzutu = ok; }), jakosc: (j: number) => { jakosc = Math.max(0, Math.min(3, j)); ustawJakosc(); return jakosc; }, powtorka: () => { if (powtorka > 0 || celebracja > 0) return false; powtStudio = startPowtorki(); return powtStudio; }, ujecie: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; } });
     ulepszObraz({ renderer, scena, kamera: cam, composer }, { kontakt: true });
     { const krazki: THREE.Mesh[] = []; // dawne krążki cieni pod postaciami z modelem (szkielet) — zastąpione cieniami kontaktowymi
       scena.traverse((o) => { const c = o as THREE.Mesh; const P = (c.geometry as THREE.CircleGeometry | undefined)?.parameters; if (c.isMesh && c.geometry?.type === "CircleGeometry" && P?.radius === 0.42 && (c.material as THREE.MeshBasicMaterial).color?.getHex() === 0) krazki.push(c); });

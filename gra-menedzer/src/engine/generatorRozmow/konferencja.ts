@@ -5,37 +5,64 @@ import { haszDna, losDna, plecZImienia } from "../dna";
 import type { StanGry } from "../types";
 import { Generator, pamiecGlobalna, popraw, type Gramatyka } from "./gramatyka";
 import { slotyKontekstu, zbudujKontekst, type Kontekst } from "./kontekst";
-import { czy, losZ, wez, type Los } from "./los";
+import { czy, losZ, tasujL, wez, type Los } from "./los";
 import { imieP, klubP, nazwiskoP, rozbierzKlub } from "./odmiana";
-import { osobaZKlucza } from "./osobowosc";
-import { kolNr, swiezeEcha, zapewnijPamiecRozmow } from "./pamiec";
+import { osobaZKlucza, osobowoscOsoby } from "./osobowosc";
+import { kiedy, kolNr, swiezeEcha, zapewnijPamiecRozmow } from "./pamiec";
 import { WSPOLNE } from "./wspolne";
 
 export type StylDziennikarza = "dociekliwy" | "zyczliwy" | "prowokator" | "analityk" | "weteran" | "mlody";
-export interface Dziennikarz { imie: string; nazwisko: string; plec: "M" | "K"; redakcja: string; styl: StylDziennikarza }
+export interface Dziennikarz { imie: string; nazwisko: string; plec: "M" | "K"; redakcja: string; styl: StylDziennikarza; /** v2: DNA (twarz, głos, charakter) i trwały klucz */ dna?: number; klucz?: string; /** v2: krótki opis charakteru */ opis?: string }
 export interface OpcjaKonfG { tekst: string; morale: number; zarzad: number; kibice?: number; motywacja?: number; zawodnik?: { id: string; morale: number }; odzew: string; naglowek?: string; unik?: boolean; dopytanie?: PytanieKonfG }
-export interface PytanieKonfG { kontekst: string; pytanie: string; opcje: OpcjaKonfG[]; dziennikarz?: Dziennikarz; dopytanieNr?: number }
+export interface PytanieKonfG { kontekst: string; pytanie: string; opcje: OpcjaKonfG[]; dziennikarz?: Dziennikarz; dopytanieNr?: number; /** v2: scena otwarcia (pierwsze pytanie) */ scena?: string; /** v2: cytat trenera, do którego wraca dziennikarz */ wspomnienie?: string }
 
-const REDAKCJE = {
-  krajowe: ["Kurier Futbolowy", "Gazeta Kibica", "Tygodnik Murawa", "Radio Kanonier", "Telewizja Arena", "portal NaBramke.pl", "Ofsajd24", "Magazyn Szatnia", "kanał Taktyczna Tablica", "Dziennik Boiskowy"],
-  regionalne: ["Dziennik Regionu", "Gazeta Wojewódzka", "Radio Region", "Regionalna Telewizja Sportowa", "portal Futbol w Regionie", "Wieści Sportowe"],
-  lokalne: ["Kurier Powiatowy", "Tygodnik Gminny", "Głos Okolicy", "Radio Powiat FM", "fanpage Lokalna Piłka", "Kablówka Gminna", "blog Piłka z Okręgówki", "Gazetka Parafialna — dział sportowy"],
-};
 const STYLE: StylDziennikarza[] = ["dociekliwy", "zyczliwy", "prowokator", "analityk", "weteran", "mlody"];
 
-/** Stała pula dziennikarzy obsługujących klub (zależna od szczebla — po awansie przychodzą inne media). */
+// v2: redakcje kompozycyjne (wyłącznie wymyślone — nazwy z „piłkarskich” rzeczowników, bez nazw regionów i miast)
+const RED_A = ["Kurier", "Echo", "Wieści", "Tygodnik", "Magazyn", "Dziennik", "Głos", "Biuletyn", "Kronika", "Kronika Kibica"];
+const RED_B = ["Murawy", "Trybun", "Kanoniera", "Spalonego", "Linii Bocznej", "Pola Karnego", "Szatni", "Rożnego", "Bramkarza", "Ofsajdu", "Gwizdka", "Ławki", "Piątki", "Narożnika"];
+const RED_KRAJ = ["Radio Kanonier", "Telewizja Arena", "portal NaBramke", "Ofsajd24", "kanał Taktyczna Tablica", "Radio Stoper FM", "portal Spalony24", "kanał Druga Połowa", "Telewizja Arena Sport", "podcast Ławka Rezerwowych"];
+const RED_REG = ["Regionalna Telewizja Sportowa", "Radio Region Sport", "portal Futbol w Regionie", "Wieści Sportowe", "Okręgowy Kurier Piłkarski", "kanał Regionalna Piątka"];
+const RED_LOK = ["Kurier Powiatowy", "Tygodnik Gminny", "Radio Powiat FM", "fanpage Lokalna Piłka", "Kablówka Gminna", "blog Piłka z Okręgówki", "Gazetka Parafialna — dział sportowy", "fanpage Kibice z Powiatu", "kanał Z Ławki Rezerwowych", "biuletyn sołectwa — rubryka sportowa"];
+function redakcja(r: () => number, p: number): string {
+  if (p <= 3) return r() < 0.45 ? RED_KRAJ[Math.floor(r() * RED_KRAJ.length)] : `${RED_A[Math.floor(r() * RED_A.length)]} ${RED_B[Math.floor(r() * RED_B.length)]}`;
+  if (p <= 5) return r() < 0.5 ? RED_REG[Math.floor(r() * RED_REG.length)] : `${["Regionalny", "Okręgowy", "Sportowy"][Math.floor(r() * 3)]} ${["Kurier", "Głos", "Tygodnik", "Biuletyn"][Math.floor(r() * 4)]} ${RED_B[Math.floor(r() * RED_B.length)]}`;
+  return RED_LOK[Math.floor(r() * RED_LOK.length)];
+}
+const OPIS_STYLU: Record<StylDziennikarza, string[]> = {
+  dociekliwy: ["dociekliwy", "drąży do skutku", "notuje każde słowo"], zyczliwy: ["życzliwy", "kibicuje lokalnej piłce", "pyta łagodnie"],
+  prowokator: ["prowokator", "szuka nagłówka", "lubi zaczepić"], analityk: ["analityk", "przychodzi z liczbami", "pyta o taktykę"],
+  weteran: ["weteran", "pamięta stare czasy", "ma swoje zdanie"], mlody: ["młody", "nagrywa telefonem", "pyta za internet"],
+};
+
+/** Stała pula dziennikarzy obsługujących klub (zależna od szczebla — po awansie przychodzą inne media). Każdy ma DNA. */
 export function dziennikarzeKlubu(s: StanGry): Dziennikarz[] {
   const k = s.kluby[s.mojKlub]; const p = k?.poziom ?? 6;
-  const pula = p <= 3 ? REDAKCJE.krajowe : p <= 5 ? REDAKCJE.regionalne : REDAKCJE.lokalne;
   const ile = p <= 3 ? 6 : p <= 5 ? 4 : 2;
   const out: Dziennikarz[] = [];
-  for (let i = 0; i < ile; i++) {
-    const o = osobaZKlucza(`dziennikarz:${s.mojKlub}:${p}:${i}`, 0.4);
-    const r = losDna(haszDna(`dz:${s.mojKlub}:${p}:${i}`));
-    out.push({ imie: o.imie, nazwisko: o.nazwisko, plec: plecZImienia(o.imie), redakcja: pula[Math.floor(r() * pula.length)], styl: STYLE[Math.floor(r() * STYLE.length)] });
-  }
-  // na samym dole piramidy zwykle przychodzi tylko „pan z gazety” i ktoś od fanpage'a
+  for (let i = 0; i < ile; i++) out.push(dziennikarz(s, `dziennikarz:${s.mojKlub}:${p}:${i}`, p, i));
   return out;
+}
+/** Gość konferencji (inny w każdej kolejce — student radia, freelancer, dziennikarz z miasta rywala). */
+export function dziennikarzGosc(s: StanGry, ziarno: string): Dziennikarz {
+  const p = s.kluby[s.mojKlub]?.poziom ?? 6;
+  const d = dziennikarz(s, `dziennikarz:gosc:${s.mojKlub}:${ziarno}`, p, 9);
+  d.redakcja = ["radio studenckie Akademik FM", "freelancer, pisze dla kilku portali", "dziennikarz z miasta rywala", "kanał kibiców rywala", "praktykantka z redakcji regionalnej", "kanał Piłkarskie Podróże"][haszDna(ziarno) % 6];
+  if (d.redakcja.startsWith("praktykantka")) { d.plec = "K"; d.opis = opisNaK(d.opis ?? ""); d.imie = ["Natalia", "Paulina", "Weronika", "Julia", "Oliwia"][haszDna(ziarno + "i") % 5]; d.nazwisko = d.nazwisko.replace(/ski$/, "ska").replace(/cki$/, "cka"); }
+  return d;
+}
+function dziennikarz(s: StanGry, klucz: string, p: number, i: number): Dziennikarz {
+  const o = osobaZKlucza(klucz, 0.4);
+  const r = losDna(haszDna(`dz:${klucz.replace(/^dziennikarz:/, "")}`));
+  // styl zależy od wieku (DNA → wiek): weteran to ktoś po pięćdziesiątce, „młody” nagrywa telefonem przed trzydziestką
+  const pulaStyli = STYLE.filter((x) => (x !== "weteran" || o.wiek >= 50) && (x !== "mlody" || o.wiek < 33));
+  const styl = pulaStyli[Math.floor(r() * pulaStyli.length)];
+  const os = osobowoscOsoby(s, "dziennikarz", o.dna, { wiek: o.wiek, poziom: p });
+  const cechy = [wez(r, OPIS_STYLU[styl]), os.humor > 0.62 ? "z poczuciem humoru" : os.temperament > 0.62 ? "porywczy" : os.ego > 0.62 ? "pewny siebie" : os.profesjonalizm > 0.62 ? "rzetelny" : "spokojny"];
+  const plec = plecZImienia(o.imie);
+  const opis = plec === "K" ? opisNaK(cechy.join(", ")) : cechy.join(", ");
+  void i;
+  return { imie: o.imie, nazwisko: o.nazwisko, plec, redakcja: redakcja(r, p), styl, dna: o.dna, klucz, opis };
 }
 
 // ——— pytania ———
@@ -50,7 +77,18 @@ const PYT: Gramatyka = {
   wstepStyl_zyczliwy: ["[Gratuluję atmosfery wokół drużyny. |Kibice w regionie trzymają kciuki. |]", ""],
   wstepStyl_prowokator: ["[Wiele osób pyta:|Nie będę <m:ukrywał|ukrywała>, że w mieście się mówi:|Kibice w internecie piszą wprost:] ", ""],
   wstepStyl_analityk: ["[Patrząc na liczby —|Statystyki pokazują jedno:|Z danych wynika ciekawa rzecz:] ", ""],
-  wstepStyl_weteran: ["[Widziałem w tej lidze niejedno, ale…|Pamiętam ten klub z lepszych czasów. |]", ""],
+  wstepStyl_weteran: ["[Widział<m:em|am> w tej lidze niejedno, ale…|Pamiętam ten klub z lepszych czasów. |]", ""],
+  // v2: sceny otwarcia i zamknięcia (szczebel × typ × wynik)
+  scena_zawodowy: ["[Sala konferencyjna pod trybuną.|Ścianka sponsorów, mikrofony na stole, kilka kamer w ostatnim rzędzie.|Sala prasowa pełna — część dziennikarzy stoi pod ścianą.|Klimatyzacja szumi, flesze, butelki wody z logo klubu.] [Rzecznik klubu: „Trener ma dla państwa kwadrans, zaczynamy.”|Rzecznik prosi o krótkie pytania.|Rzecznik: „Pierwsze pytanie, proszę.”|Rzecznik stuka w mikrofon: „Zaczynamy.”]"],
+  scena_polprof: ["[Mała salka w budynku klubowym.|Konferencja w klubowej świetlicy — na stole proporczyk i dzbanek kawy.|Pokój odpraw zamieniony na salę prasową; na tablicy jeszcze ślady po taktyce.] [Kierownik prosi o ciszę.|Dwie kamery, kilka dyktafonów na stole.|Ktoś z klubu rozkłada krzesła w ostatniej chwili.]"],
+  scena_amator: ["[Konferencja? Raczej rozmowa przy barierce.|Klubowy bar, termos z herbatą, pan z gazety i chłopak od fanpage'a z telefonem.|Szatnia gości pachnąca maścią; dziennikarz lokalnego tygodnika wyciąga notes.|Pod wiatą przy boisku, na plastikowych krzesłach.|Przy grillu za trybuną — dziennikarz trzyma w jednej ręce dyktafon, w drugiej kiełbasę.] [Nikt tu nie stoi na formalnościach.|Ktoś woła, żeby mówić głośniej, bo wiatr.|Prezes przysłuchuje się z boku.|]"],
+  scenaPrzed: ["", "[Za oknem trening rezerw.|Wszyscy czekają na jedno: skład na sobotę.|Atmosfera spokojna — na razie.]"],
+  scenaPoW: ["[Z szatni dobiega śpiew.|Trener wchodzi z uśmiechem.|Atmosfera rozluźniona.|Na korytarzu ktoś jeszcze polewa wodą kapitana.]"],
+  scenaPoP: ["[Na sali cisza.|Dziennikarze wyczuwają temat.|Trener siada ciężko, poprawia mikrofon.|Kibice przed stadionem jeszcze gwiżdżą.]"],
+  scenaPoR: ["[Nastroje mieszane.|Trener wchodzi z kartką z notatkami.|Na sali gwar — każdy ma inne zdanie o tym meczu.]"],
+  koniec_zawodowy: ["[Rzecznik: „Dziękujemy, to wszystko.”|Rzecznik zamyka konferencję, zanim padnie kolejne pytanie.|Ostatnie flesze; ktoś z końca sali woła jeszcze pytanie — bez odpowiedzi.|Trener zbiera kartki, kiwa głową i wychodzi.]"],
+  koniec_polprof: ["[Kierownik: „Dziękujemy, panowie, autokar czeka.”|Trener wstaje, podaje rękę dziennikarzom.|Ktoś wyłącza kamerę, ktoś jeszcze dopytuje na korytarzu.]"],
+  koniec_amator: ["[Pan z gazety chowa notes: „Dzięki, trenerze, do soboty.”|Chłopak od fanpage'a kończy transmisję na żywo — oglądało ją kilkudziesięciu ludzi.|Rozmowa urywa się, bo kierownik woła do zamykania szatni.|Dziennikarz pyta jeszcze o festyn, ale prezes już ciągnie trenera do bufetu.]"],
   wstepStyl_mlody: ["[Dla naszych widzów w sieci:|Krótkie pytanie dla naszych obserwujących:|]", ""],
 };
 /** Pytania wg kontekstu (sloty: {rywal}, {rywalD}, {rywalN}, {derbyNazwa}, {seria}, {pozycjaMs}, {wynik}, {zawodnik}…). */
@@ -166,7 +204,8 @@ interface DaneKonf { rywalId?: string; zawodnikId?: string; seria?: number; wyni
 export function ubierzKonferencje(s: StanGry, typ: "przed" | "po", pytania: PytanieKonfG[], d: DaneKonf = {}, los?: Los): PytanieKonfG[] {
   zapewnijPamiecRozmow(s);
   const r = los ?? losZ(`konf:${s.mojKlub}:${kolNr(s)}:${typ}:${Math.floor(Math.random() * 1e9)}`);
-  const dz = dziennikarzeKlubu(s);
+  const dz = [...dziennikarzeKlubu(s)];
+  if (czy(r, 0.55)) dz.push(dziennikarzGosc(s, `${kolNr(s)}:${typ}:${Math.floor(r() * 50)}`));
   const kx = zbudujKontekst(s);
   const out: PytanieKonfG[] = [];
   let ostatni = -1;
@@ -178,11 +217,13 @@ export function ubierzKonferencje(s: StanGry, typ: "przed" | "po", pytania: Pyta
     const bank = PYTANIA[`${typ}:${p.kontekst}`] ?? (WSPOLNE_KONTEKSTY.has(p.kontekst) ? PYTANIA[p.kontekst] : undefined);
     const nowe = bank ? g.jedno(bank, "pyt:" + p.kontekst) : null;
     const w1 = g.jedno(["#wstepDz#"]) ?? "";
-    const wstep = /:$/.test(w1.trim()) ? w1 : w1 + " " + (g.jedno(["#wstepStyl_" + dzi.styl + "#"]) ?? "");
+    const wsp = wstepZPamieci(s, g, dzi, p.kontekst, r);
+    const wstep = wsp ? `${w1.replace(/,?\s*krótko:\s*$/, ".")} ${wsp}` : /:$/.test(w1.trim()) ? w1 : w1 + " " + (g.jedno(["#wstepStyl_" + dzi.styl + "#"]) ?? "");
     const tr = nowe ?? p.pytanie;
-    const tresc = popraw(`${wstep.trim()} ${/:$/.test(wstep.trim()) ? tr.charAt(0).toLowerCase() + tr.slice(1) : tr}`);
+    const imie = wlasna(s, tr); // „Joan Román…”, „Pogoń Szczecin…” — nazw własnych nie zmniejszamy po dwukropku
+    const tresc = popraw(`${wstep.trim()} ${/:$/.test(wstep.trim()) && !imie ? tr.charAt(0).toLowerCase() + tr.slice(1) : tr}`);
     const opcje = p.opcje.map((o) => {
-      const oo: OpcjaKonfG = { ...o, tekst: parafraza(g, o.tekst, r) };
+      const oo: OpcjaKonfG = { ...o, tekst: wlasna(s, o.tekst) ? o.tekst : parafraza(g, o.tekst, r) };
       oo.unik = UNIK_RE.test(o.tekst) || (o.morale === 0 && o.zarzad <= 0 && !o.kibice);
       const kat = kategoriaOdpowiedzi(oo);
       const gN = o.zawodnik ? generatorKonf(s, kx, dzi, r, { ...d, zawodnikId: o.zawodnik.id }, p) : g;
@@ -213,7 +254,110 @@ export function ubierzKonferencje(s: StanGry, typ: "przed" | "po", pytania: Pyta
       echo.pr = 2;
     }
   }
+  // v2: rozliczenie dawnych deklaracji trenera (dziennikarz pamięta cytat i zderza go z faktami)
+  const rozl = pytanieRozliczenie(s, typ, d, dz, r);
+  if (rozl) out.splice(Math.min(out.length, 1 + Math.floor(r() * Math.max(1, out.length - 1))), 0, rozl);
+  // v2: scena otwarcia i zamknięcie — inne za każdym razem
+  if (out.length) {
+    const g0 = generatorKonf(s, kx, out[0].dziennikarz ?? dz[0], r, d, undefined);
+    out[0].scena = g0.jedno([`#scena_${kx.szczebel}#`]) ?? undefined;
+    const sc2 = typ === "po" ? g0.jedno([kx.ostatni?.wynik === "W" ? "#scenaPoW#" : kx.ostatni?.wynik === "P" ? "#scenaPoP#" : "#scenaPoR#"]) : g0.jedno(["#scenaPrzed#"]);
+    if (sc2 && out[0].scena) out[0].scena = popraw(out[0].scena + " " + sc2);
+    const ost = out[out.length - 1];
+    if (out.length > 1) ost.kontekst = `${ost.kontekst} · ostatnie pytanie`;
+    const koniec = g0.jedno([`#koniec_${kx.szczebel}#`]);
+    if (koniec) ost.opcje = ost.opcje.map((o) => ({ ...o, odzew: popraw(`${o.odzew} ${koniec}`), dopytanie: o.dopytanie ? { ...o.dopytanie, opcje: o.dopytanie.opcje.map((x) => ({ ...x, odzew: popraw(`${x.odzew} ${koniec}`) })) } : undefined }));
+  }
   return out;
+}
+
+// ——— v2: pamięć dziennikarzy, rozliczenia deklaracji, wątki dodatkowe ———
+const RE_DEKLARACJA: [RegExp, string][] = [
+  [/awans|nikt nas nie zatrzyma|po awans/i, "awans"], [/odważnie|ofensywn|widowisk/i, "styl"], [/rewanż/i, "rewanz"],
+  [/wygramy|pokażemy|zrobimy to|trzy punkty to obowiązek|każdy wynik poza zwycięstwem|kto rządzi/i, "wynik"],
+  [/nie jest na sprzedaż|zostaje/i, "zostaje"], [/biorę|odpowiedzialność|winę na siebie/i, "wina"], [/konsekwencje|zmiany/i, "zmiany"],
+];
+/** Zapamiętaj odpowiedź z konferencji: dziennikarz (cytat + kategoria) i deklaracje do rozliczenia. Wołać przed odpowiedzKonferencja. */
+export function zapamietajOdpowiedzKonf(s: StanGry, k: { kontekst: string; opcje: Pick<OpcjaKonfG, "tekst" | "morale" | "zarzad" | "kibice" | "motywacja" | "zawodnik" | "unik">[]; dziennikarz?: { imie: string; nazwisko: string; klucz?: string } }, idx: number): void {
+  const o = k.opcje[idx] as OpcjaKonfG | undefined;
+  if (!o) return;
+  const p = zapewnijPamiecRozmow(s);
+  const kl = k.dziennikarz?.klucz ?? (k.dziennikarz ? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko}` : "");
+  const c = cytat(o.tekst).replace(/[[\]{}#<>|]/g, "");
+  if (kl) { const l = (p.dz![kl] ??= []); l.push([kolNr(s), kategoriaOdpowiedzi(o), c, k.kontekst.replace(/ · .*$/, "")]); if (l.length > 6) l.shift(); }
+  const dek = RE_DEKLARACJA.find(([re]) => re.test(o.tekst));
+  if (dek && !o.unik && !/^Rozliczenie/.test(k.kontekst)) { p.obK!.push([kolNr(s), dek[1], c, 0]); if (p.obK!.length > 10) p.obK!.shift(); }
+}
+
+/** Czy tekst zaczyna się od nazwy własnej (imię zawodnika, nazwa klubu lub miasta)? Wtedy nie zmniejszamy pierwszej litery. */
+const cacheNazw = new WeakMap<object, Set<string>>();
+function wlasna(s: StanGry, t: string): boolean {
+  let z = cacheNazw.get(s.zawodnicy);
+  if (!z) { z = new Set<string>(); for (const x of Object.values(s.zawodnicy)) z.add(x.imie); for (const k of Object.values(s.kluby)) { z.add(k.nazwa.split(" ")[0]); z.add(k.miasto); } cacheNazw.set(s.zawodnicy, z); }
+  const w = t.match(/^[\p{L}-]+/u)?.[0];
+  return !!w && /^\p{Lu}/u.test(w) && z.has(w);
+}
+/** „sprzed tygodnia”, „sprzed dwóch tygodni”, „z początku rundy”… */
+function sprzed(teraz: number, wtedy: number): string {
+  if (Math.floor(teraz / 100) > Math.floor(wtedy / 100)) return "[z zeszłego sezonu|sprzed roku]";
+  const d = teraz - wtedy;
+  return d <= 1 ? "[sprzed tygodnia|z ostatniej konferencji]" : d === 2 ? "sprzed dwóch tygodni" : d === 3 ? "sprzed trzech tygodni" : d <= 5 ? "[sprzed miesiąca|sprzed kilku tygodni]" : d <= 9 ? "sprzed dwóch miesięcy" : "[z początku rundy|sprzed kilku miesięcy]";
+}
+/** Konteksty pytań zadanych na ostatnich konferencjach (dziennikarze nie pytają co tydzień o to samo). */
+export function ostatnioPytane(s: StanGry, okno = 3): Set<string> {
+  const teraz = kolNr(s); const out = new Set<string>();
+  for (const l of Object.values(zapewnijPamiecRozmow(s).dz ?? {})) for (const w of l) if (teraz - w[0] <= okno) out.add(w[3]);
+  return out;
+}
+const NA_K: Record<string, string> = { pewny: "pewna", porywczy: "porywcza", spokojny: "spokojna", rzetelny: "rzetelna", młody: "młoda", dociekliwy: "dociekliwa", życzliwy: "życzliwa", analityk: "analityczka", prowokator: "prowokatorka", weteran: "weteranka" };
+const opisNaK = (t: string) => t.replace(/\p{L}+/gu, (w) => NA_K[w] ?? w);
+/** Wstęp dziennikarza z pamięci: wraca do Twoich słów albo do uniku sprzed tygodni. */
+function wstepZPamieci(s: StanGry, g: Generator, dz: Dziennikarz, kontekst: string, r: Los): string | null {
+  const l = zapewnijPamiecRozmow(s).dz?.[dz.klucz ?? ""] ?? [];
+  const ost = l[l.length - 1];
+  if (!ost || ost[0] >= kolNr(s) || !czy(r, dz.styl === "weteran" || dz.styl === "dociekliwy" ? 0.55 : 0.3)) return null;
+  const kd = kiedy(kolNr(s), ost[0]);
+  g.sloty = { ...g.sloty, kiedyTo: kd, kiedySprzed: sprzed(kolNr(s), ost[0]), cytatDawny: ost[2] };
+  if (ost[1] === "unik") return g.jedno(["[Ostatnio, {kiedyTo}, uciekł pan od mojego pytania.|{kiedyTo} usłyszałem od pana tylko „{cytatDawny}”.] [Dziś liczę na więcej.|Spróbuję jeszcze raz.|Może dziś się uda.]"]);
+  if (ost[3] === kontekst.replace(/ · .*$/, "")) return g.jedno(["[Wracam do tematu {kiedySprzed}: mówił pan wtedy „{cytatDawny}”.|Pamiętam pana słowa {kiedySprzed}: „{cytatDawny}”.]"]);
+  return g.jedno(["[Znamy się już trochę, więc bez owijania:|Rozmawialiśmy {kiedyTo}, więc od razu do rzeczy:|Pan wie, że ja zawsze o to samo, więc:]"]);
+}
+
+/** Pytanie-rozliczenie: dziennikarz przypomina deklarację trenera i zderza ją z faktami (tabela, wynik, seria). */
+function pytanieRozliczenie(s: StanGry, typ: "przed" | "po", d: DaneKonf, dz: Dziennikarz[], r: Los): PytanieKonfG | null {
+  const p = zapewnijPamiecRozmow(s);
+  const teraz = kolNr(s);
+  const ob = (p.obK ?? []).filter((x) => !x[3] && x[0] < teraz && teraz - x[0] <= 12);
+  if (!ob.length || !czy(r, 0.65)) return null;
+  const o = ob[Math.floor(r() * ob.length)];
+  o[3] = 1;
+  const kx = zbudujKontekst(s);
+  const pamieta = dz.find((x) => (p.dz?.[x.klucz ?? ""] ?? []).some((w) => w[2] === o[2])) ?? dz[Math.floor(r() * dz.length)];
+  const g = generatorKonf(s, kx, pamieta, r, d, undefined);
+  g.sloty = { ...g.sloty, kiedyTo: kiedy(teraz, o[0]), kiedySprzed: sprzed(teraz, o[0]), cytatDawny: o[2] };
+  const dobrze = o[1] === "awans" ? kx.strefa === "awans" || kx.strefa === "gora" : o[1] === "wynik" ? kx.ostatni?.wynik === "W" : o[1] === "styl" ? (kx.ostatni?.moje ?? 0) >= 2 : kx.seria >= 0;
+  const fakt = ({
+    awans: dobrze ? "[Jesteście na {pozycjaMs} miejscu — idzie zgodnie z planem?|Tabela na razie przyznaje panu rację.]" : "[Dziś jesteście na {pozycjaMs} miejscu.|Tabela mówi co innego — {pozycjaMs} miejsce.]",
+    wynik: dobrze ? "[I słowa dotrzymał pan.|Wynik przyznał panu rację.]" : "[A potem przyszedł wynik {wynik}.|Skończyło się {wynik}.]",
+    styl: dobrze ? "[Kibicom gra się podobała.|Rzeczywiście było z przodu odważniej.]" : "[Kibice tej odwagi nie zobaczyli.|Z trybun słychać, że odwagi zabrakło.]",
+    rewanz: "[Rewanż wciąż przed wami.|Kibice pamiętają tę obietnicę.]", zostaje: "[A plotki nie cichną.|Telefony z innych klubów podobno dzwonią dalej.]",
+    wina: "[Czy coś się od tego czasu zmieniło?|Drużyna to usłyszała — i co dalej?]", zmiany: "[Kibice pytają, gdzie są te zmiany.|Skład wygląda podobnie jak wtedy.]",
+  } as Record<string, string>)[o[1]] ?? "[Podtrzymuje pan?]";
+  const pyt = g.jedno([`[{kiedyTo} powiedział pan: „{cytatDawny}”.|Pamiętam pana słowa {kiedySprzed}: „{cytatDawny}”.|Cytuję pana {kiedySprzed}: „{cytatDawny}”.] ${fakt} [Podtrzymuje pan?|Czy coś się zmieniło?|Co pan dziś na to?]`]);
+  if (!pyt) return null;
+  const pod = g.jedno(["[Podtrzymuję każde słowo.|Nie wycofuję się z niczego.|Powtórzę to samo: tak będzie.]"])!;
+  const kor = g.jedno(["[Sytuacja się zmieniła, cel jest ten sam, droga dłuższa.|Byłem może zbyt pewny siebie — korektę biorę na siebie.]"])!;
+  const zart = g.jedno(["[Widzę, że pan mnie cytuje częściej niż moja żona 😄|Muszę uważać, co mówię przy panu 😄]"])!;
+  const unik = g.jedno(["[Nie wracam do tego, co było.|Liczy się następny mecz.]"])!;
+  const nag = (t: string) => g.jedno([`[„${cytat(t).replace(/[[\]{}#<>|]/g, "")}” — trener {klubD} rozliczany ze słów|Trener {klubD} wraca do swoich słów: „${cytat(t).replace(/[[\]{}#<>|]/g, "")}”]`]) ?? undefined;
+  return {
+    kontekst: "Rozliczenie słów", pytanie: popraw(pyt), dziennikarz: pamieta, wspomnienie: o[2], opcje: [
+      { tekst: pod, morale: dobrze ? 2 : 1, zarzad: dobrze ? 1 : -1, kibice: 1, motywacja: 0.01, odzew: dobrze ? "Konsekwencja doceniona." : "Upór — część mediów uzna to za brak pokory.", naglowek: nag(pod) },
+      { tekst: kor, morale: 0, zarzad: dobrze ? 0 : 2, odzew: "Pokora i korekta — zarząd docenia realizm.", naglowek: nag(kor) },
+      { tekst: zart, morale: 1, zarzad: 0, kibice: 1, odzew: "Śmiech na sali, temat rozładowany.", naglowek: g.jedno(["Śmiech na konferencji w {klubMs}"]) ?? undefined },
+      { tekst: unik, morale: 0, zarzad: -1, odzew: "Unik — dziennikarze to zapamiętają.", unik: true, naglowek: nag(unik), dopytanie: dopytanie(g, { kontekst: "Rozliczenie słów", pytanie: "", opcje: [] }, pamieta) },
+    ],
+  };
 }
 
 function generatorKonf(s: StanGry, kx: Kontekst, dz: Dziennikarz, r: Los, d: DaneKonf, p?: PytanieKonfG): Generator {
@@ -286,4 +430,106 @@ export function pytanieWyniku(s: StanGry, moje: number, ich: number, derby: bool
     ],
   };
   return { kontekst: kont, pytanie: popraw(t), opcje: O[roz > 0 ? "W" : roz < 0 ? "P" : "R"].filter((o) => o.tekst), dziennikarz: dz };
+}
+
+/** v2: dodatkowe wątki konferencji (transfery, sytuacja klubu, sprawy lokalne, skład, młodzież, forma) — z żywego stanu gry. */
+export function watkiDodatkowe(s: StanGry, typ: "przed" | "po", d: DaneKonf = {}, los?: Los): PytanieKonfG[] {
+  const r = los ?? losZ(`watki:${s.mojKlub}:${kolNr(s)}:${typ}:${Math.floor(Math.random() * 1e9)}`);
+  const k = s.kluby[s.mojKlub];
+  if (!k) return [];
+  const kx = zbudujKontekst(s);
+  const kad = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+  const dz = dziennikarzeKlubu(s);
+  const G = (zawId?: string) => generatorKonf(s, kx, wez(r, dz), r, { ...d, zawodnikId: zawId }, undefined);
+  const out: PytanieKonfG[] = [];
+  const dodaj = (kontekst: string, g: Generator, pyt: string[], opcje: [string[], Omit<OpcjaKonfG, "tekst">][]) => {
+    const p = g.jedno(pyt); if (!p) return;
+    const op = opcje.map(([t, o]) => ({ ...o, tekst: g.jedno(t) ?? "" })).filter((o) => o.tekst);
+    if (op.length >= 2) out.push({ kontekst, pytanie: popraw(p), opcje: op });
+  };
+  // ——— transfery ———
+  const okno = [1, 2, 7, 8].includes(kx.miesiac);
+  const gw = [...kad].filter((z) => !z.realny || kx.poziom > 1).sort((a, b) => b.umiej - a.umiej)[0];
+  const wyzej = s.ligi.filter((l) => l.poziom < k.poziom && l.poziom >= k.poziom - 2).flatMap((l) => l.kluby).filter((id) => id !== s.mojKlub);
+  if (okno && czy(r, 0.8)) {
+    const g = G();
+    dodaj("Transfery", g, ["[Okno transferowe otwarte.|Rynek ruszył.|Kibice czekają na nazwiska.] [Szukacie kogoś?|Czy klub planuje wzmocnienia?|Kogo panu najbardziej brakuje?|Będą nowi zawodnicy przed {nastRywalB}?]"], [
+      [["[Szukamy konkretnie — jeden, dwóch zawodników do środka pola.|Rozmawiamy z kilkoma piłkarzami, nazwisk nie podam.]"], { morale: -1, zarzad: 1, kibice: 2, odzew: "Kibice czekają na ogłoszenia, szatnia czuje konkurencję." }],
+      [["[Mam pełne zaufanie do tej kadry.|Nie potrzebujemy rewolucji — ta grupa da radę.]"], { morale: 3, zarzad: 0, kibice: -1, odzew: "Kadra poczuła zaufanie." }],
+      [["[To pytanie do prezesa.|Nie komentuję spraw transferowych.]"], { morale: 0, zarzad: 0, odzew: "Unik — temat wróci." }],
+    ]);
+  } else if (gw && wyzej.length && czy(r, 0.45)) {
+    const kw = s.kluby[wyzej[Math.floor(r() * wyzej.length)]];
+    const g = G(gw.id); g.sloty = { ...g.sloty, klubWyzejD: kw ? klubP(kw.nazwa, kw.miasto, "D") : null, klubWyzej: kw?.nazwa };
+    dodaj("Transfery", g, ["[Mówi się, że {zawodnik} jest na liście {klubWyzejD}.|Podobno skauci {klubWyzejD} oglądali {zawodnikB}.|W mieście krąży plotka: {zawodnik} na celowniku {klubWyzejD}.] [Sprzeda go pan?|Jest na sprzedaż?|Boi się pan, że odejdzie?]"], [
+      [["[{zawodnik} nie jest na sprzedaż. Kropka.|Nie oddamy go. To fundament tej drużyny.]"], { morale: 2, zarzad: -1, kibice: 3, zawodnik: { id: gw.id, morale: 5 }, odzew: "Deklaracja wierności — kibice zachwyceni." }],
+      [["[Każdy ma swoją cenę — taka jest piłka.|Jeśli przyjdzie oferta, której nie da się odrzucić, porozmawiamy.]"], { morale: -1, zarzad: 2, kibice: -2, zawodnik: { id: gw.id, morale: -4 }, odzew: "Zarząd zadowolony z pragmatyzmu, zawodnik mniej." }],
+      [["[Nie komentuję plotek.|To sprawa klubu i zawodnika.]"], { morale: 0, zarzad: 0, odzew: "Unik — plotka żyje dalej." }],
+    ]);
+  }
+  // ——— sytuacja klubu ———
+  if (k.kasa < 0 || s.zarzad < 45) {
+    const g = G();
+    dodaj("Sytuacja klubu", g, ["[Mówi się o kłopotach finansowych klubu.|Podobno w kasie klubu jest pusto.|Słychać o opóźnieniach w wypłatach.] [Czy to wpływa na drużynę?|Zawodnicy są spokojni?|Jak pan to tłumaczy chłopakom?]"], [
+      [["[Szatnia jest skupiona na piłce. Resztą zajmuje się zarząd.|Chłopaki wiedzą, po co tu są. Pieniądze to sprawa prezesa.]"], { morale: 2, zarzad: 1, odzew: "Spokój — media nie dostały tematu." }],
+      [["[Nie będę udawał, że problemu nie ma. Liczę na zarząd.|To trudny czas, ale drużyna nie może być zakładnikiem finansów.]"], { morale: 1, zarzad: -3, kibice: 2, odzew: "Szczerość — zarząd niezadowolony, kibice doceniają." }],
+      [["[Nie komentuję spraw finansowych.|To pytanie nie do mnie.]"], { morale: 0, zarzad: 0, odzew: "Unik — temat wróci." }],
+    ]);
+  } else if (s.zarzad >= 70 && czy(r, 0.5)) {
+    const g = G();
+    dodaj("Sytuacja klubu", g, ["[Prezes publicznie chwali pana pracę.|Zarząd jest zadowolony z wyników.|W klubie mówi się o przedłużeniu pana umowy.] [Czuje pan wsparcie?|Rozmawialiście o nowym kontrakcie?|To pana klub na lata?]"], [
+      [["[Czuję zaufanie i chcę je spłacić wynikami.|Dobrze się tu pracuje — to rzadkość w piłce.]"], { morale: 1, zarzad: 2, odzew: "Ciepłe słowa o współpracy z zarządem." }],
+      [["[Kontrakty zostawiam na koniec sezonu.|Rozmowy o umowie — w cztery oczy, nie przez media.]"], { morale: 0, zarzad: 0, odzew: "Dyplomatycznie." }],
+      [["[Wsparcie jest, ale potrzebujemy jeszcze wzmocnień.|Słowa to jedno, budżet na transfery to drugie.]"], { morale: 0, zarzad: -2, kibice: 2, odzew: "Prztyczek w stronę zarządu — kibice przyklasnęli." }],
+    ]);
+  }
+  // ——— sprawy lokalne ———
+  const widz = s.widzowieOstatniDom?.widzowie;
+  const lokalne: (() => void)[] = [
+    () => { const g = G(); dodaj("Sprawy lokalne", g, [kx.poraRoku === "zima" || kx.poraRoku === "jesien" ? "[Murawa po ostatnich opadach wygląda jak kartoflisko.|Boisko jest w fatalnym stanie.|Po deszczach trawa zamieniła się w błoto.] [Jak się na tym gra?|To wymówka czy realny problem?|Kto za to odpowiada?]" : "[Murawa w tym roku wygląda lepiej niż kiedykolwiek.|Kibice chwalą nowe ławki na trybunie.] [Czuć różnicę?|Pomaga to drużynie?]"], [
+      [["[Gramy na tym samym boisku co rywal — bez wymówek.|Murawa to nie powód. Przegrywa się głową, nie trawą.]"], { morale: 1, zarzad: 1, odzew: "Bez szukania wymówek." }],
+      [["[Apeluję do ośrodka sportu — potrzebujemy lepszych warunków.|Gospodarze obiektu wiedzą, co trzeba zrobić. Czekamy.]"], { morale: 1, zarzad: -1, kibice: 2, odzew: "Apel w sprawie obiektu — trafi do lokalnych mediów." }],
+      [["[Dziękuję ludziom, którzy o to dbają — robią to często za darmo.|Wielkie słowa uznania dla gospodarza obiektu i wolontariuszy.]"], { morale: 1, zarzad: 1, kibice: 2, odzew: "Ukłon w stronę ludzi z klubu." }],
+    ]); },
+    () => { const g = G(); g.sloty = { ...g.sloty, widzowie: widz ? String(widz) : null }; dodaj("Sprawy lokalne", g, [widz ? "[Na ostatnim meczu było {widzowie} widzów.|Frekwencja: {widzowie} osób na trybunach.] [Zadowolony?|Czego pan oczekuje od kibiców w sobotę?|Co zrobić, żeby przyszło więcej ludzi?]" : "[Na trybunach coraz więcej dzieci.|Kibice pytają o tańsze bilety rodzinne.] [Co pan na to?|Klub powinien coś zrobić?]"], [
+      [["[Zapraszam wszystkich — gramy dla nich.|Każdy kibic na trybunie to dla nas dodatkowy zawodnik.]"], { morale: 1, zarzad: 1, kibice: 3, odzew: "Zaproszenie dla kibiców — frekwencja może skoczyć." }],
+      [["[Na kibiców trzeba zasłużyć grą.|Najpierw my musimy dać ludziom powód, żeby przyszli.]"], { morale: 1, zarzad: 2, kibice: 1, odzew: "Pokora doceniona." }],
+      [["[Sprawy biletów to temat dla klubu.|Ja odpowiadam za boisko, nie za kasę biletową.]"], { morale: 0, zarzad: 0, odzew: "Unik — ale bez wpadki." }],
+    ]); },
+    () => { const g = G(); dodaj("Sprawy lokalne", g, ["[W weekend klub organizuje festyn dla dzieci.|Szkółka klubu ma rekord zapisów.|Na orliku przy szkole dzieciaki grają w koszulkach waszego klubu.] [Drużyna się zaangażuje?|Przyjdzie pan z zawodnikami?|Co pan powie najmłodszym kibicom?]"], [
+      [["[Przyjdziemy całą drużyną — autografy, zdjęcia, mecz z dzieciakami.|Oczywiście. To jest najważniejsza część klubu.]"], { morale: 2, zarzad: 2, kibice: 3, odzew: "Drużyna na festynie — lokalna społeczność zachwycona." }],
+      [["[Jeśli terminarz pozwoli, będziemy.|Postaramy się, choć tydzień jest napięty.]"], { morale: 0, zarzad: 1, odzew: "Ostrożna deklaracja." }],
+      [["[Niech dzieciaki grają, ile się da — z nich będą nasi następcy.|Szkółka to przyszłość — zarząd wie, że trzeba w nią inwestować.]"], { morale: 1, zarzad: 1, kibice: 2, odzew: "Słowa o młodzieży poszły w świat." }],
+    ]); },
+  ];
+  if (czy(r, kx.szczebel === "amator" ? 0.85 : 0.55)) wez(r, lokalne)();
+  // ——— skład ———
+  if (typ === "przed" && czy(r, 0.6)) {
+    const g = G();
+    dodaj("Skład", g, [kx.seria > 0 ? "[Zwycięskiego składu się nie zmienia?|Seria trwa — będzie ten sam skład?]" : "[Czy w sobotę będą zmiany w składzie?|Rotacja czy stała jedenastka?|Jaki skład szykuje pan na {nastRywalB}?]"], [
+      [["[Nie zdradzam składu przed meczem.|Skład poznacie godzinę przed meczem.]"], { morale: 0, zarzad: 0, odzew: "Klasyczny unik." }],
+      [["[Będą zmiany — kilku zawodników musi odpocząć.|Tak, rotujemy. Każdy musi być gotowy.]"], { morale: -1, zarzad: 1, motywacja: 0.01, odzew: "Rezerwowi nadstawili uszu." }],
+      [["[Drużyna, która wygrywa, gra dalej.|Nie ruszam tego, co działa.]"], { morale: 2, zarzad: 0, odzew: "Podstawowa jedenastka poczuła zaufanie." }],
+    ]);
+  }
+  // ——— młodzież ———
+  const mlody = kad.filter((z) => z.wiek <= 20).sort((a, b) => b.umiej - a.umiej)[0];
+  if (mlody && czy(r, 0.45)) {
+    const g = G(mlody.id); g.sloty = { ...g.sloty, wiekM: String(mlody.wiek) };
+    dodaj("Młodzież", g, ["[{zawodnik} ma dopiero {wiekM} lat, a już puka do składu.|Kibice pytają o {zawodnikB} — {wiekM} lat i taki talent.|O {zawodnikMs} mówi się coraz głośniej.] [Dostanie szansę?|Kiedy debiut na dobre?|Nie boi się pan go spalić?]"], [
+      [["[Jest gotowy. Zobaczycie go niedługo.|Zasłużył na minuty — dostanie je.]"], { morale: 1, zarzad: 2, kibice: 2, zawodnik: { id: mlody.id, morale: 6 }, odzew: "Młody zawodnik uskrzydlony, zarząd lubi stawianie na wychowanków." }],
+      [["[Spokojnie. Nie róbmy z niego gwiazdy po dwóch treningach.|Bez presji — jego czas przyjdzie.]"], { morale: 1, zarzad: 1, zawodnik: { id: mlody.id, morale: 1 }, odzew: "Ochrona młodego zawodnika." }],
+      [["[Musi jeszcze dużo popracować.|Na razie jest daleko od składu.]"], { morale: -1, zarzad: 0, zawodnik: { id: mlody.id, morale: -5 }, odzew: "Chłodny prysznic dla młodego." }],
+    ]);
+  }
+  // ——— forma (po meczu) ———
+  if (typ === "po" && Math.abs(kx.seria) >= 2 && czy(r, 0.7)) {
+    const g = G(); g.sloty = { ...g.sloty, seriaN: String(Math.abs(kx.seria)) };
+    dodaj("Forma", g, [kx.seria > 0 ? "[{seriaN} zwycięstwa z rzędu.|Seria trwa: {seriaN} wygrane.] [Gdzie jest sufit?|Co się zmieniło w drużynie?|Czy pana zespół jest już faworytem ligi?]" : "[{seriaN} mecze bez wygranej.|Seria bez zwycięstwa trwa — to już {seriaN} spotkania.] [Gdzie szukać przyczyn?|Czy drużyna wciąż panu wierzy?|Ma pan jeszcze pomysł?]"], [
+      [[kx.seria > 0 ? "[Nie patrzę na serie — następny mecz jest najważniejszy.|Ciężka praca na treningach — tylko tyle i aż tyle.]" : "[Przełamiemy to razem. Szatnia jest ze mną.|Wiem, co nie działa, i nad tym pracujemy.]"], { morale: 2, zarzad: 1, odzew: "Spokojna, rzeczowa odpowiedź." }],
+      [[kx.seria > 0 ? "[Tak, jesteśmy faworytem i się tego nie boimy.|Ta drużyna może wygrać z każdym.]" : "[Niektórzy muszą spojrzeć w lustro.|Nie wszyscy dają z siebie sto procent.]"], { morale: kx.seria > 0 ? 2 : -3, zarzad: kx.seria > 0 ? 0 : 1, kibice: kx.seria > 0 ? 2 : 0, motywacja: kx.seria > 0 ? -0.01 : 0.01, odzew: kx.seria > 0 ? "Pewność siebie — rywale to przeczytają." : "Ostre słowa — szatnia spięta." }],
+      [["[Nie będę tego komentował.|Liczby mówią same za siebie.]"], { morale: 0, zarzad: 0, odzew: "Unik." }],
+    ]);
+  }
+  return tasujL(r, out);
 }

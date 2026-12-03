@@ -1,4 +1,5 @@
 import { PrzyciskWstecz } from "./PrzyciskWstecz";
+import { KafelIkony } from "./Ikona";
 import { useRef, useState, type ReactNode } from "react";
 import { FlatList, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SCIEZKI } from "../data/sciezki";
@@ -335,7 +336,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
       </View>
 
       <Pressable onPress={() => setWidok({ typ: "budowa" })} style={({ pressed }) => [st.karta, st.wiersz, { marginTop: 12, paddingVertical: 16, borderColor: K.akcent, borderWidth: 2, opacity: pressed ? 0.85 : 1 }]}>
-        <Text style={{ fontSize: 30, marginRight: 12 }}>🏗</Text>
+        <View style={{ marginRight: 12 }}><KafelIkony nazwa="tarczaPlus" rozmiar={46} kolor={K.akcent} /></View>
         <View style={{ flex: 1 }}>
           <Text style={{ color: K.akcent, fontSize: 16, fontWeight: "900", fontFamily: CZCIONKA }}>Załóż własny klub — droga od zera</Text>
           <Text style={st.maly}>Herb (projekt albo własny plik), barwy, stadion, kibice, rywal — start w najniższej klasie dowolnego z {WOJEWODZTWA.length} województw i marsz aż do Ekstraklasy</Text>

@@ -12,7 +12,7 @@ import { stanRodziny } from "../generatorKarier/zycie";
 import { wojKlubu } from "../regiony";
 import type { StanGry, Zawodnik } from "../types";
 import { kolNr, relacjaZmiana } from "./pamiec";
-import { pasjeOsoby, type InfoOsoby } from "./pasje";
+import { infoZKotwicy, pasjeOsoby, type InfoOsoby } from "./pasje";
 import type { Rozmowca } from "./typy";
 
 export type SposobMowienia = "konkretny" | "gawedziarz" | "zartownis" | "ironista" | "filozof" | "nerwus" | "cichy";
@@ -78,7 +78,7 @@ export const MARZENIA: DefMarzenia[] = [
 ];
 export const LEKI: DefMarzenia[] = [
   { id: "kolano", ikona: "🦵", nazwa: "Strach przed poważną kontuzją", dla: (o) => 1 + ((o.z?.podatnosc ?? 1) > 1.1 ? 1.5 : 0) },
-  { id: "lawka", ikona: "🪑", nazwa: "Że młodszy zabierze mu miejsce", dla: (o) => (o.wiek >= 29 ? 1.6 : 0.2) },
+  { id: "lawka", ikona: "🪑", nazwa: "Że młodszy zabierze mu miejsce", dla: (o) => (o.wiek >= 29 ? 1.6 : 0) },
   { id: "hejt", ikona: "📱", nazwa: "Hejt w internecie", dla: (o) => (o.poziom <= 4 ? 1.3 : 0.5) },
   { id: "karne", ikona: "🎯", nazwa: "Presja przy rzutach karnych", dla: () => 0.7 },
   { id: "koniec", ikona: "⏳", nazwa: "Co po piłce?", dla: (o) => (o.wiek >= 30 ? 1.8 : o.wiek >= 26 ? 0.5 : 0) },
@@ -102,8 +102,11 @@ const grupaPoz = (p: string) => (p === "BR" ? "BR" : p === "OBR" ? "OBR" : p ===
 export function infoOsoby(s: StanGry, r: Pick<Rozmowca, "rola" | "wiek" | "kraj" | "plec" | "z">): InfoOsoby {
   const k = s.kluby[s.mojKlub];
   const poziom = (r.z?.klubId ? s.kluby[r.z.klubId]?.poziom : k?.poziom) ?? 6;
-  let woj: string | undefined = r.z?.bio?.wj;
-  if (!woj) { try { woj = k ? (wojKlubu(k) as string | undefined) : undefined; } catch { woj = undefined; } }
+  const kot = r.z?.bio;
+  // zawodnik z biografią: dane z kotwicy (wiek, szczebel, region w chwili „poznania”) — pasje stałe przez całą karierę
+  if (kot) return infoZKotwicy(kot, !r.kraj || r.kraj === "Polska");
+  let woj: string | undefined;
+  try { woj = k ? (wojKlubu(k) as string | undefined) : undefined; } catch { woj = undefined; }
   return { wiek: r.wiek, polak: !r.kraj || r.kraj === "Polska", poziom, rola: r.rola, plec: r.plec, woj, amator: r.z ? r.z.kontraktTyp === "amator" || poziom >= 6 : poziom >= 6 };
 }
 
@@ -127,7 +130,7 @@ function policz(s: StanGry, r: Rozmowca): Charakter {
   const kand: [SposobMowienia, number][] = [
     ["konkretny", 0.6 + os.profesjonalizm - os.gadatliwosc], ["gawedziarz", os.gadatliwosc * 1.6 - 0.2], ["zartownis", os.humor * 1.7 - 0.4],
     ["ironista", os.ego * 0.9 + os.humor * 0.5 - 0.5], ["filozof", (os.rejestr === "elokwentny" || os.rejestr === "standard" ? 0.7 : 0.1) + (r.wiek >= 30 ? 0.3 : 0) - 0.2],
-    ["nerwus", os.temperament * 1.6 - 0.5], ["cichy", (1 - os.gadatliwosc) * 1.3 - 0.4 - os.ego * 0.3],
+    ["nerwus", os.temperament * 1.4 - 0.62], ["cichy", (1 - os.gadatliwosc) * 1.3 - 0.4 - os.ego * 0.3],
   ];
   const sposob = wazony(rr, kand, (x) => Math.max(0.02, x[1]) ** 2)![0];
   const realny = !!r.z?.realny;
@@ -142,7 +145,7 @@ function policz(s: StanGry, r: Rozmowca): Charakter {
     const st = [...zz].reverse().find((w) => w[1] === "studia");
     if (st && !zz.some((w) => w[1] === "dyplom")) {
       const i = ch.pasje.findIndex((p) => p.id === "studia");
-      const d = { ...(i >= 0 ? ch.pasje[i].d : pasjeOsoby(r.dna, { ...info, wiek: 20, polak: true, amator: true }).find((p) => p.id === "studia")?.d ?? {}), ...(st[2] ? { kierunek: st[2] } : {}) };
+      const d: Record<string, string> = { ...(i >= 0 ? ch.pasje[i].d : pasjeOsoby(r.dna, { ...info, wiek: 20, polak: true, amator: true }).find((p) => p.id === "studia")?.d ?? {}), ...(st[2] ? { kierunek: st[2] } : {}) };
       if (!d.przedmiot) { d.przedmiot = "statystyka"; d.przedmiotD = "statystyki"; }
       if (i >= 0) ch.pasje[i] = { id: "studia", d }; else ch.pasje.unshift({ id: "studia", d });
     }
@@ -178,7 +181,8 @@ function policz(s: StanGry, r: Rozmowca): Charakter {
       if (ks < worst[1]) worst = [x, ks];
     }
     if (best[0] && best[1] >= 3.2) ch.przyjaciel = best[0].id;
-    if (worst[0] && worst[1] < 0.2 && worst[0].id !== ch.przyjaciel && (os.temperament > 0.45 || os.ego > 0.55)) ch.konflikt = worst[0].id;
+    const sklonnosc = os.temperament * 0.55 + os.ego * 0.45; // skłonność do spięć — z DNA
+    if (worst[0] && worst[1] < 1 && worst[0].id !== ch.przyjaciel && losDna(haszDna(`konflikt:${r.dna}:${s.sezon}`))() < sklonnosc * 0.55) ch.konflikt = worst[0].id;
   }
   // etykiety
   const c = ch.cechy;

@@ -2915,6 +2915,7 @@ export const HERBY: Record<string, ImageSourcePropType> = {
   "aw-2971": require("../../assets/herby/aw-2971.png"),
   "aw-3095": require("../../assets/herby/aw-3095.png"),
   "aw-2641": require("../../assets/herby/aw-2641.png"),
+  "hb-dol-tarnovia-tarnow-zabkowice": require("../../assets/herby/hb-dol-tarnovia-tarnow-zabkowice.png"), // herby-brakujace: futbolowo.pl (tarnovia-tarnow.futbolowo.pl, 300 px) = ten sam znak co regiowyniki flags/3023
 };
 for (const k in HERBY_GEN) if (!(k in HERBY)) HERBY[k] = HERBY_GEN[k]; // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
 Object.assign(HERBY, HERBY_ORYG); // Oryginalne herby z publicznych źródeł (scripts/oryginaly) — herbyOryginaly.ts

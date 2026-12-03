@@ -58,7 +58,7 @@ function rdzenRuchome(w: string): string {
   if (/[^i]eł$/.test(w) && w.length > 4) return w.slice(0, -2) + "ł";
   if (/[^i]ec$/.test(w) && w.length > 4) return w.slice(0, -2) + "c";
   if (/iec$/.test(w) && w.length > 5) return w.slice(0, -3) + "c";
-  if (/ó[bcdfghjklłmnprstwzż]$/.test(w) && w.length <= 6) return w.replace(/ó([^ó]*)$/, "o$1");
+  if (/ó[bcdfghjkłmnprstwzż]$/.test(w) && w.length <= 6 && !/^(Król|Wójt|Gród)$/.test(w)) return w.replace(/ó([^ó]*)$/, "o$1"); // Mróz → Mroza; Król → Króla (bez wymiany)
   return w;
 }
 /** Odmiana rzeczownika męskiego zakończonego spółgłoską (osoba): D, C, B, N, Ms. */
@@ -124,7 +124,8 @@ export function imieP(imie: string, p: Przyp, plec: "M" | "K" = "M"): string | n
     if (p === "W") return w.slice(0, -1) + (/(ia|ja)$/.test(w) ? "o" : "o");
     return f[IDX[p]];
   }
-  if (/[yi]$/.test(w)) { const f: Formy = [w + "ego", w + "emu", w + "ego", w + "m", w + "m"]; return p === "W" ? w : f[IDX[p]]; }
+  if (/y$/.test(w)) { const f: Formy = [w + "'ego", w + "'emu", w + "'ego", w + "m", w + "m"]; return p === "W" ? w : f[IDX[p]]; } // Jeremy'ego, Danny'emu
+  if (/i$/.test(w)) { const f: Formy = [w + "ego", w + "emu", w + "ego", w + "m", w + "m"]; return p === "W" ? w : f[IDX[p]]; }
   if (/a$/.test(w)) { const f = rzeczownikA(w); if (!f) return null; return p === "W" ? w : f[IDX[p]]; }
   if (/[eouáéíóú]$/.test(w)) return w; // Dante, Mario, Hugo — nieodmienne w mowie
   const f = meskiOsobowy(w);

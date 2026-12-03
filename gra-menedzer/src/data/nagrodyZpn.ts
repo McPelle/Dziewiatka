@@ -120,12 +120,20 @@ export const NAGRODY_ZPN: Record<string, NagrodyZpn> = {
     ligi: [],
     pucharWoj: { nazwa: "Puchar Polski na szczeblu ZZPN", model3d: "pp_zachodniopomorskie", trofeumOpis: "Wygląd i nagrody rzeczowe nieustalone (model zaprojektowany). Nagroda PZPN dla zdobywcy wg regulaminu PP.", pewnosc: "brak-danych",
       zrodla: [{ url: "https://zzpn.pl/images/WGiE/regulaminy/2026_2027/REGULAMIN_ROZGRYWEK_O_PUCHAR_POLSKI_2026__2027_v1.pdf", opis: "Regulamin PP ZZPN 2026/27 (format)" }] },
-    uwagi: "Nie znaleziono relacji z dekoracji lig ani opisu trofeów.",
+    uwagi: "Nie znaleziono relacji z dekoracji lig ani opisu trofeów; Superpuchar i plebiscyt ZZPN — brak w wyszukiwarce zzpn.pl (03.12.2026).",
   },
   "warminsko-mazurskie": {
-    woj: "warmińsko-mazurskie", zpn: "Warmińsko-Mazurski ZPN", kod: "WM", status: "do-uzupelnienia",
+    woj: "warmińsko-mazurskie", zpn: "Warmińsko-Mazurski ZPN", kod: "WM", status: "czesciowe",
     ligi: [],
     pucharWoj: { nazwa: "Wojewódzki Puchar Polski WMZPN", model3d: "pp_warminsko-mazurskie", trofeumOpis: "Wygląd nieustalony (model zaprojektowany).", pewnosc: "brak-danych", zrodla: [{ url: "https://wmzpn.pl/?p=36841", opis: "Artykuł historyczny o finałach WPP" }] },
+    plebiscyty: [
+      { nazwa: "Piłkarska Gala WMZPN — Piłkarz i Trener Roku", organizator: "Warmińsko-Mazurski ZPN (gala grudniowa)", kategorie: ["pilkarz", "trener"], zasieg: "woj", kiedy: "grudzień (za bieżący rok)", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://wmzpn.pl/?p=50105", opis: "Piłkarska Gala WMZPN 2026 (11.12.2026): kategorie m.in. Piłkarz, Bramkarz, Trener, Drużyna, Młodzieżowiec Roku" },
+          { url: "https://wmzpn.pl/?p=43637", opis: "Laureaci 2024: statuetka i voucher 500 zł (drużyny 1 000 zł)" }] },
+      { nazwa: "Plebiscyt WMZPN na najlepszego piłkarza i trenera rundy jesiennej", organizator: "Warmińsko-Mazurski ZPN (głosują internauci i kluby grupy)", kategorie: ["pilkarz", "trener"], zasieg: "podokreg", wzorPodokregu: "okręgowa|Klasa [AB]", perLiga: true, kiedy: "listopad (runda jesienna), statuetki na grudniowej gali", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://wmzpn.pl/?p=50025", opis: "Plebiscyt 2026: osobno w każdej grupie klasy okręgowej, A i B" }, { url: "https://wmzpn.pl/?p=47711", opis: "Plebiscyt 2025" }] },
+    ],
+    uwagi: "Puchary za mistrzostwa lig i Superpuchar WMZPN — nie znaleziono (wyszukiwarka wmzpn.pl: „superpuchar”, „dekoracja”, „mistrzostwo”; 03.12.2026). Etap PP bez podokręgów (Regulamin WPP 2026/27).",
   },
   podlaskie: {
     woj: "podlaskie", zpn: "Podlaski ZPN", kod: "POD", status: "czesciowe",
@@ -154,13 +162,18 @@ export const NAGRODY_ZPN: Record<string, NagrodyZpn> = {
         { url: "https://lubuskizpn.pl/aktualnosci/wyroznione/final-sts-pucharu-polski-na-szczeblu-lubuskiego-zpn-w-obiektywie/", opis: "Finał 27.05.2026 (zdjęcia)" }] },
     podokregi: [{ wzor: ".*", nazwa: "Puchar Polski na szczeblu podokręgu", model3d: "zpn", opis: "Pamiątkowe puchary, wręcza przewodniczący podokręgu (np. Żagań, Nowa Sól).", pewnosc: "potwierdzone",
       zrodla: [{ url: "https://lubuskizpn.pl/aktualnosci/wyroznione/budowlani-gozdnica-obronili-puchar-polski-na-szczeblu-podokregu-zagan/", opis: "Podokręg Żagań, finał 20.05.2026" }] }],
-    uwagi: "Klasa C — brak danych.",
+    plebiscyty: [
+      { nazwa: "Plebiscyt na najlepszych piłkarzy i trenerów województwa lubuskiego", organizator: "Lubuski ZPN (Gala Piłkarstwa Lubuskiego)", kategorie: ["pilkarz", "trener"], zasieg: "woj", kiedy: "styczeń (za poprzedni rok)", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://lubuskizpn.pl/aktualnosci/wyroznione/poznalismy-laureatow-plebiscytu-na-najlepszych-pilkarzy-i-trenerow-wojewodztwa-lubuskiego-2025-r/", opis: "Gala 31.01.2026 w Pszczewie: najlepsi piłkarze III i IV ligi (wg pozycji), trener seniorów; głosują trenerzy klubów III i IV ligi" },
+          { url: "https://lubuskizpn.pl/aktualnosci/wyroznione/poznalismy-laureatow-plebiscytu-na-najlepszych-pilkarzy-i-trenerow-wojewodztwa-lubuskiego-2024-r/", opis: "Edycja za 2024" }] },
+    ],
+    uwagi: "Klasa C — brak danych. Superpuchar LZPN — nie znaleziono (wyszukiwarka lubuskizpn.pl: brak; 03.12.2026).",
   },
   opolskie: {
     woj: "opolskie", zpn: "Opolski ZPN", kod: "OPO", status: "do-uzupelnienia",
     ligi: [],
     pucharWoj: { nazwa: "Wojewódzki Puchar Polski OZPN", model3d: "pp_opolskie", trofeumOpis: "Wygląd nieustalony (model zaprojektowany).", pewnosc: "brak-danych", zrodla: [] },
-    uwagi: "Strona ozpn.opole.pl niedostępna podczas zbierania danych.",
+    uwagi: "Strona ozpn.opole.pl niedostępna podczas zbierania danych; pilkaopolska.pl — HTTP 503 (03.12.2026): nagrody lig, trofea regionów etapu I PP, superpuchar i plebiscyty do sprawdzenia.",
   },
   dolnoslaskie: {
     woj: "dolnośląskie", zpn: "Dolnośląski ZPN", kod: "DOL", status: "czesciowe",
@@ -194,8 +207,43 @@ export const NAGRODY_ZPN: Record<string, NagrodyZpn> = {
     ],
   },
   // —— województwa spoza gry: struktura gotowa, dane do uzupełnienia ——
-  mazowieckie: brak("mazowieckie", "Mazowiecki ZPN"),
-  wielkopolskie: brak("wielkopolskie", "Wielkopolski ZPN"),
+  // Mazowieckie — w grze od generatora województw (scripts/wojewodztwa); źródła: regulamin PP MZPN 2026/27 i komunikaty mzpn.pl.
+  mazowieckie: {
+    woj: "mazowieckie", zpn: "Mazowiecki ZPN", kod: "MAZ", status: "czesciowe",
+    ligi: [
+      { szczebel: ["A", "B"], nazwa: "Pamiątkowy puchar za awans (Mazowiecki ZPN)", forma: "puchar", model3d: "zpn", pucharZaAwans: true, kiedy: "na początku kolejnego sezonu (sierpień), puchar i voucher sponsora rozgrywek", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://www.mzpn.pl/pogon-slupia-z-pucharem-za-awans-beniaminek-rozpoczyna-rywalizacje-w-keeza-a-klasie/", opis: "Pogoń Słupia — puchar za awans do Płockiej KEEZA A Klasy i voucher MZPN (30.08.2026)" }] },
+    ],
+    pucharWoj: { nazwa: "DONGFENG Mazowiecki Puchar Polski", model3d: "pp_mazowieckie", trofeumOpis: "Puchar i medale dla zwycięzcy (wręczane po finale na stadionie Hutnika przy ul. Marymonckiej); wygląd trofeum nieustalony (model ogólny).",
+      medaleZwyciezca: true, pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://www.mzpn.pl/wisla-ii-plock-zdobywca-dongfeng-mazowieckiego-pucharu-polski-2025-2026/", opis: "Finał 2025/26 (3.06.2026): ceremonia wręczenia medali oraz pucharu" },
+        { url: "https://www.mzpn.pl/wp-content/uploads/2026/08/Regulamin-Rozgrywek-po-aneksie-z-dn.-12.08.2026r.pdf", opis: "Regulamin PP MZPN 2026/27 (zał. nr 9 do RR)" }] },
+    podokregi: [{ wzor: ".*", nazwa: "DONGFENG Okręgowy Puchar Polski (delegatura)", model3d: "zpn", premiaZwyciezca: 5_000, opis: "Puchar i voucher 5 000 zł dla zwycięzcy etapu delegatury (Radom 2026: RKS Broń Radom); zwycięzca awansuje do etapu wojewódzkiego.", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://www.mzpn.pl/rks-bron-radom-triumfatorem-dongfeng-mazowieckiego-pucharu-polski-delegatury-radom/", opis: "Finał Delegatury Radom 28.10.2026 — puchar i voucher 5 000 zł" },
+        { url: "https://www.mzpn.pl/znamy-wszystkich-zdobywcow-dongfeng-okregowego-pucharu-polski-w-sezonie-2026-2027-wiosna-rusza-rywalizacja-na-szczeblu-wojewodzkim/", opis: "Pięciu zdobywców okręgowych pucharów 2026/27" }] }],
+    plebiscyty: [
+      { nazwa: "Mazowiecka Gala Futbolu — Piłkarz Roku i Trener Roku", organizator: "Mazowiecki ZPN", kategorie: ["pilkarz", "trener"], zasieg: "woj", kiedy: "grudzień (za rok kalendarzowy)", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://www.mzpn.pl/iii-mazowiecka-gala-futbolu-2025-znamy-laureatow-plebiscytu/", opis: "III Gala (13.12.2025): 11 kategorii, m.in. Piłkarz Roku, Trener Roku, Bramka Roku, Sędzia Roku" }] },
+    ],
+    uwagi: "Puchary za mistrzostwa IV/V ligi i lig okręgowych — brak potwierdzenia; kwoty voucherów za awans nie podano.",
+  },
+  // Wielkopolskie — w grze od generatora województw (scripts/wojewodztwa); regulaminy WZPN 2026/27 (wielkopolskizpn.pl).
+  wielkopolskie: {
+    woj: "wielkopolskie", zpn: "Wielkopolski ZPN", kod: "WLKP", status: "czesciowe",
+    ligi: [],
+    pucharWoj: { nazwa: "Puchar Polski na szczeblu Wielkopolskiego ZPN", model3d: "zpn", trofeumOpis: "Wygląd trofeum nieustalony (model ogólny ZPN). Finał wojewódzki w czerwcu, miejsce wyznacza Zarząd WZPN; wybierany MVP finału. Zwycięzca otrzymuje nagrodę finansową i gra w PP szczebla centralnego.",
+      pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://wielkopolskizpn.pl/files/document/491/regulamin-rozgrywek-o-puchar-polski-na-szczeblu-wielkopolskiego-zwiazku-pilki-noznej-na-sezon-202620-2920.pdf", opis: "Regulamin PP na szczeblu WZPN 2026/27 (II.5–9: karne, dogrywka tylko w finale)" },
+        { url: "https://wielkopolskizpn.pl/aktualnosci/polonia-sroda-wielkopolska-z-szostym-pucharem-polski-na-szczeblu-wojewodzkim", opis: "Finał 2025 — nagroda finansowa, MVP finału" }] },
+    podokregi: [{ wzor: ".*", nazwa: "Puchar Polski na szczeblu strefowym (strefy: poznańska, kaliska, konińska, leszczyńska, pilska)",
+      opis: "Finały strefowe 11 listopada; zwycięzca strefy zdobywa trofeum i awansuje do 1/16 etapu wojewódzkiego (tam czekają drużyny IV ligi i 3. ligi).", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://wielkopolskizpn.pl/aktualnosci/znamy-triumfatorow-pucharow-polski-na-szczeblu-strefowym", opis: "Finały strefowe 11.11.2026" },
+        { url: "https://wielkopolskizpn.pl/aktualnosci/losowanie-pucharu-polski-na-szczeblu-wielkopolskiego-zpn-w-sezonie-202627-za-nami", opis: "Losowanie 1/16 (30.11.2026)" }] }],
+    plebiscyty: [{ nazwa: "Plebiscyt Wielkopolskiego ZPN (Zawodnik Roku, Trener Roku)", organizator: "Wielkopolski ZPN — wyniki ogłaszane na Balu Sportowca Głosu Wielkopolskiego", kategorie: ["pilkarz", "trener"], zasieg: "woj",
+      kiedy: "styczeń–luty (za poprzedni rok)", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://wielkopolskizpn.pl/aktualnosci/startuje-vi-plebiscyt-wielkopolskiego-zpn", opis: "VI edycja — nominowani od IV ligi w dół" }, { url: "https://wielkopolskizpn.pl/aktualnosci/plebiscyt-zawodnik-roku-2022", opis: "IV edycja" }] }],
+    uwagi: "Pro Junior System WZPN 2026/27 (nagrody za minuty młodzieżowców): Piąta liga — pula 75 000 zł (25 000 / 20 000 / 12 000 / 10 000 / 8 000 zł za miejsca 1–5), klasa okręgowa — 50 000 zł (15 000 / 12 000 / 10 000 / 7 000 / 6 000 zł). Regulaminy rozgrywek nie przewidują pucharów ani premii za mistrzostwa lig.",
+  },
   // Łódzkie — w grze od generatora województw (scripts/wojewodztwa); nagrody PP wg Regulaminu PP ŁZPN 2026/27 § 16.
   lodzkie: {
     woj: "łódzkie", zpn: "Łódzki ZPN", kod: "LOD", status: "czesciowe",
@@ -205,7 +253,21 @@ export const NAGRODY_ZPN: Record<string, NagrodyZpn> = {
       zrodla: [{ url: "https://storage.sbmsvc.com/lodzki-zpn/documents/RR_%C5%81ZPN_2627_180626.pdf", opis: "Regulamin PP ŁZPN 2026/27 (zał. 1 do uchwały XXVI/38/2026) § 16: 50 000 / 25 000 / 4 000 zł" }] },
     uwagi: "Puchary za mistrzostwa lig i plebiscyty ŁZPN — brak potwierdzonych źródeł (lzpn.org bez relacji z dekoracji).",
   },
-  lubelskie: brak("lubelskie", "Lubelski ZPN"),
+  // Lubelskie — w grze od generatora województw (scripts/wojewodztwa); regulaminy LZPN 2026/27 (lzpn.pl).
+  lubelskie: {
+    woj: "lubelskie", zpn: "Lubelski ZPN", kod: "LUBL", status: "czesciowe",
+    ligi: [],
+    pucharWoj: { nazwa: "Puchar Polski na szczeblu Lubelskiego ZPN", model3d: "zpn", trofeumOpis: "Puchar od LZPN i pamiątkowe medale dla zwycięzcy finału wojewódzkiego (wygląd nieustalony — model ogólny ZPN); finał na boisku drużyny niższej klasy. Nagrody pieniężne dla obu finalistów — PZPN.",
+      medaleZwyciezca: true, pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://lzpn.pl/wp-content/uploads/2026/07/REGULAMIN-ROZGRYWEK-O-PUCHAR-POLSKI-2026-2027.pdf", opis: "Regulamin PP LZPN 2026/27, § 1 ust. 3, § 13 ust. 4" }] },
+    podokregi: [{ wzor: ".*", nazwa: "Puchar Polski LZPN (10 powiatów) / Oddziału LZPN (Biała Podlaska, Chełm, Zamość)", medale: true,
+      opis: "Zwycięzca finału na poziomie LZPN/Oddziału otrzymuje puchar ufundowany przez Zarząd LZPN i nagrodę finansową (kwotę ustala Zarząd); zawodnicy obu finalistów — komplety pamiątkowych medali; zwycięzcy awansują do półfinału wojewódzkiego.", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://lzpn.pl/wp-content/uploads/2026/07/REGULAMIN-ROZGRYWEK-O-PUCHAR-POLSKI-2026-2027.pdf", opis: "Regulamin PP LZPN 2026/27, § 13 ust. 1–2" }] }],
+    plebiscyty: [{ nazwa: "Plebiscyt Piłkarski Kroniki Tygodnia (Piłkarz, Trener i Drużyna Roku Zamojszczyzny)", organizator: "Lubelski ZPN, samorządy Zamojszczyzny; patronat Kronika Tygodnia i TVP3 Lublin", kategorie: ["pilkarz", "trener"], zasieg: "podokreg", wzorPodokregu: "Zamość",
+      kiedy: "luty (za poprzedni rok)", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://lzpn.pl/2026/02/18/xxvi-plebiscyt-pilkarski-kroniki-tygodnia-rozstrzygniety-gala-pelna-sportowych-emocji-i-wsparcia-charytatywnego/", opis: "XXVI edycja, gala 13.02.2026" }] }],
+    uwagi: "Bialskopodlaska Gala Piłkarska (XV edycja, 30.09.2026, Międzyrzec Podlaski) — kategorie nieopisane w źródle. Regulamin rozgrywek LZPN nie przewiduje pucharów ani premii za mistrzostwa lig.",
+  },
   // Podkarpackie — w grze od generatora województw (scripts/wojewodztwa); nagrody wg Regulaminu WPP 2026/27 (pkt 7).
   podkarpackie: {
     woj: "podkarpackie", zpn: "Podkarpacki ZPN", kod: "PKR", status: "czesciowe",
@@ -215,7 +277,14 @@ export const NAGRODY_ZPN: Record<string, NagrodyZpn> = {
       zrodla: [{ url: "https://podkarpackizpn.pl/wp-content/uploads/2026/08/Regulamin-Rozgrywek-sezon-2026-2027-v10.08.pdf", opis: "Regulamin WPP 2026/27, pkt 7.1–7.2 (nagrody PZPN 40 000 / 10 000 zł netto, medale 30 szt.)" }] },
     podokregi: [{ wzor: ".*", nazwa: "Puchar Polski na szczeblu podokręgu", model3d: "zpn", opis: "Etap I w podokręgach Jarosław, Krosno, Rzeszów-Dębica i Stalowa Wola; finaliści mogą otrzymać nagrody finansowe podokręgu (pkt 6.3).", pewnosc: "potwierdzone",
       zrodla: [{ url: "https://podkarpackizpn.pl/wp-content/uploads/2026/08/Regulamin-Rozgrywek-sezon-2026-2027-v10.08.pdf", opis: "Regulamin WPP 2026/27, pkt 1.1, 6.1–6.3" }] }],
-    uwagi: "Nagrody za mistrzostwa lig — brak potwierdzonych źródeł.",
+    plebiscyty: [
+      { nazwa: "Gala Piłkarska Podkarpacka Nike", organizator: "Podkarpacki ZPN (kapituła Podkarpackiej Nike)", kategorie: ["pilkarz", "trener"], zasieg: "woj", kiedy: "luty (za poprzedni rok)", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://podkarpackizpn.pl/xxii-gala-pilkarska-podkarpacka-nike-poznalismy-rozstrzygniecia/", opis: "XXII gala 14.02.2026: Piłkarz, Trener, Drużyna, Młodzieżowiec Roku (od Ekstraklasy do IV ligi) + kategorie IV ligi" },
+          { url: "https://podkarpackizpn.pl/xxi-gala-pilkarska-podkarpacka-nike-w-lancucie-w-lutym-poznamy-najlepszych/", opis: "XXI gala 21.02.2025 — lista kategorii" }] },
+      { nazwa: "Podkarpacka Nike — Piłkarz Roku w klasach O, A i B", organizator: "Podkarpacki ZPN i podokręgi", kategorie: ["pilkarz"], zasieg: "podokreg", wzorPodokregu: "okręgowa|Klasa [AB]", perLiga: true, kiedy: "wiosna (za poprzedni rok), statuetki w Rzeszowie", pewnosc: "potwierdzone",
+        zrodla: [{ url: "https://podkarpackizpn.pl/podkarpacka-nike-poznalismy-pilkarzy-roku-2025-w-klasach-o-a-i-b/", opis: "39 statuetek Piłkarza Roku 2025 w klasach okręgowych, A i B" }] },
+    ],
+    uwagi: "Nagrody za mistrzostwa lig — brak potwierdzonych źródeł. Superpuchar Podkarpackiego ZPN — nie znaleziono (wyszukiwarka podkarpackizpn.pl: tylko futsal; 03.12.2026).",
   },
   // Świętokrzyskie — w grze od generatora województw (scripts/wojewodztwa); nagrody PP wg regulaminu ŚZPN 2025/26 (wersja 2026/27 niedostępna).
   swietokrzyskie: {

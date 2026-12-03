@@ -1,5 +1,5 @@
 import { HERB_NAZWY_GEN, uzupelnij } from "./wojewodztwaGenDane";
-import { HERB_NAZWY_ORYG } from "./herbyOryginaly";
+import { HERB_NAZWY_ORYG } from "./herbyOryginalyNazwy";
 // WYGENEROWANE — nazwa klubu (jak w danych gry) → klucz herbu w HERBY (src/data/herby.ts).
 // Dzięki temu oryginalny herb pokazuje się w KAŻDEJ karierze i na każdej liście (nie tylko tam, gdzie dane klubu mają pole `herb`).
 // Kluby bez pliku herbu (brak w nadesłanych herbach) dostają generowany emblemat w barwach klubu.
@@ -493,7 +493,7 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Polonia-Stal II Świdnica": "nowy-dol-polonia-stal-swidnica",
   "Wierzbianka Wierzbna": "nowy-dol-wierzbianka-wierzbna",
   "Karolina Jaworzyna Śląska": "nowy-dol-karolina-jaworzyna-slaska",
-  "Błękitni Komorów (k. Świdnicy)": "nowy-dol-blekitni-komorow-k-swidnicy",
+  // "Błękitni Komorów (k. Świdnicy)": usunięty herb innego klubu (Błękitni Komorów z Podkarpacia — blekitni-komorow.futbolowo.pl, Klasa B gr. 1 z LZS Krzątka); regiowyniki nie ma herbu drużyny 9156 — HerbGen do czasu znalezienia oryginału (scripts/oryginaly)
   "Nysa II Kłaczyna": "nowy-dol-nysa-klaczyna",
   "Sokół Kostrza": "nowy-dol-sokol-kostrza",
   "Szczyt II Boguszów-Gorce": "nowy-dol-szczyt-boguszow-gorce",
@@ -3113,6 +3113,8 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Dąb Dobroszyce": "aw-2971",
   "Górnik Lubin": "aw-3095",
   "GLKS Jeżów Sudecki-Czernica": "aw-2641",
+  "Tarnovia Tarnów (k. Ząbkowic Śląskich)": "hb-dol-tarnovia-tarnow-zabkowice", // https://tarnovia-tarnow.futbolowo.pl/ (herb https://static.futbolowo.pl/assets/300/1/2/0220654d7c88d12f9948c16c969587081d98df.png) — ten sam znak w tabeli regiowyniki.pl (flags/3023.jpg, Klasa B Wałbrzych III)
+  "AP Olimpia Grudziądz": "326", // https://akademia.olimpiagrudziadz.com/ — akademia Olimpii Grudziądz S.A. używa herbu GKS „Olimpia” Grudziądz (logo strony akademii)
 };
 uzupelnij(HERB_PO_NAZWIE, HERB_NAZWY_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
 Object.assign(HERB_PO_NAZWIE, HERB_NAZWY_ORYG); // Oryginalne herby z publicznych źródeł (scripts/oryginaly) — mają pierwszeństwo

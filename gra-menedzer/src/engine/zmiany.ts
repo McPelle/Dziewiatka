@@ -5,7 +5,8 @@
 // • Dolnośląski ZPN 2026/27 (Regulamin rozgrywek § 21): 9 zmian, w II połowie maks. 6 (zmiany w przerwie się nie liczą);
 //   w IV lidze zmiany w II połowie maks. w 3 przerwach w grze.
 // • Kujawsko-Pomorski ZPN 2026/27 (Załącznik nr 5): IV liga 5; okręgowa, A, B — 7 (w przerwie + maks. 3 inne przerwy).
-// • Małopolski ZPN 2025/26: IV liga 5, V liga 7, okręgowa i niższe 7; klasa B — pilotażowo zmiany powrotne (aneksy podokręgów).
+// • Małopolski ZPN 2026/27 (Regulamin z 27.07.2026, § 14 ust. 8 i 10): IV liga, V liga, okręgowa i niższe — 7; w klasie B
+//   zmiany powrotne dopuszczalne aneksem podokręgu (domyślnie 7).
 // • Zachodniopomorski ZPN 2025/26: IV liga, okręgowa, A — 7; klasa B — wymiany powrotne.
 // • Warmińsko-Mazurski ZPN 2026/27 (Regulaminy rozgrywek, lipiec 2026, pkt 13): IV liga 7 (przerwa + maks. 4 inne przerwy);
 //   okręgowa, A — 9 (przerwa + maks. 5 innych przerw); B — zmiany powrotne.
@@ -27,7 +28,7 @@ const TAB: Record<string, { IV: Wpis; V?: Wpis; OKR: Wpis; A: Wpis; B: Wpis; C?:
   POM: { IV: 5, V: 5, OKR: 5, A: 5, B: 7, zrodlo: "Pomorski ZPN 2026/27" },
   DOL: { IV: 9, OKR: 9, A: 9, B: 9, C: 9, okienka: 99, maxIIpol: 6, zrodlo: "Dolnośląski ZPN 2026/27, § 21" },
   KP: { IV: 5, OKR: 7, A: 7, B: 7, zrodlo: "Kujawsko-Pomorski ZPN 2026/27, zał. 5" },
-  MZPN: { IV: 5, V: 7, OKR: 7, A: 7, B: "P", C: "P", zrodlo: "Małopolski ZPN 2025/26" },
+  MZPN: { IV: 7, V: 7, OKR: 7, A: 7, B: 7, C: "P", zrodlo: "Regulamin IV ligi i niższych klas MZPN 2026/27, § 14 ust. 8 (ust. 10: zmiany powrotne w klasie B tylko na podstawie aneksu podokręgu)" },
   ZZPN: { IV: 7, OKR: 7, A: 7, B: "P", zrodlo: "Zachodniopomorski ZPN 2025/26" },
   WM: { IV: 7, OKR: 9, A: 9, B: "P", okienka: 4, zrodlo: "Warmińsko-Mazurski ZPN 2026/27 (skrócone przepisy gry, pkt 13)" }, // okręgowa i A: przerwa + maks. 5 innych przerw (silnik: jedna wartość okienek — 4 jak w IV lidze)
   POD: { IV: 5, OKR: 6, A: 6, B: 6, rez: 7, zrodlo: "Podlaski ZPN 2025/26" },

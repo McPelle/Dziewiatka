@@ -2242,7 +2242,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "6908"
   },
   "4125": {
    "id": "4125",
@@ -2594,7 +2594,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski-w-%2526%2523321odzi/stadion-12982.html",
    "wymiary": null,
-   "rok": 1908,
+   "rok": null,
    "przydomek": "Rycerze Wiosny",
    "wiki": "ŁKS Łódź (piłka nożna)",
    "herb": "7799",
@@ -3001,7 +3001,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "8253"
   },
   "8388": {
    "id": "8388",
@@ -3483,7 +3483,7 @@
    "nawierzchnia": "Kunstrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/sztuczne-boisko-pi%25C5%2582karskie/stadion-76623.html",
    "wymiary": null,
-   "rok": 1923,
+   "rok": null,
    "przydomek": "Lechiści",
    "wiki": "Lechia Tomaszów Mazowiecki",
    "herb": "6906",
@@ -3682,7 +3682,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-mosir/stadion-4729.html",
    "wymiary": null,
-   "rok": 1945,
+   "rok": null,
    "przydomek": "Biało-zieloni",
    "wiki": "Warta Sieradz",
    "herb": "7247",
@@ -4090,7 +4090,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski-skierniewice/stadion-92579.html",
    "wymiary": null,
-   "rok": 1945,
+   "rok": null,
    "przydomek": null,
    "wiki": "Unia Skierniewice",
    "herb": "7349",
@@ -5310,7 +5310,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "8941"
   },
   "4043": {
    "id": "4043",
@@ -5359,6 +5359,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -6306,6 +6307,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -6610,6 +6612,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -6849,7 +6852,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-pi%2526%2523322karski-%2526%2523321owicz-stadion-pelikan/stadion-4685.html",
    "wymiary": null,
-   "rok": 1945,
+   "rok": null,
    "przydomek": "Pasiaki",
    "wiki": "Pelikan Łowicz",
    "herb": "4018",
@@ -7809,6 +7812,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -7832,6 +7836,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -7913,6 +7918,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": "10061",
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -8425,6 +8431,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -8698,6 +8705,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -8837,6 +8845,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -9202,6 +9211,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -9433,6 +9443,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": "6583",
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -10054,6 +10065,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -10125,6 +10137,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -10173,6 +10186,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -10269,6 +10283,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -10342,6 +10357,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -10394,6 +10410,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"
@@ -10528,6 +10545,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
+   "herb": null,
    "barwyHerbu": [
     "#303030",
     "#707070"

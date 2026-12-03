@@ -18,7 +18,7 @@ import type { OfertaTransferu } from "../engine/sezon";
 import type { Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "../engine/types";
 import { K, KOLOR_POZ, st, web } from "./styl";
 import { M } from "./motyw";
-import { OcenaOVR, PlakietkaPoz } from "./komponenty";
+import { OcenaOVR, PlakietkaPoz, PustyStan } from "./komponenty";
 import { Herb } from "./Herb";
 import { dzwiekUI } from "./muzyka";
 
@@ -306,7 +306,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         data={lista}
         keyExtractor={(z) => z.id}
         ListHeaderComponent={Naglowek}
-        ListEmptyComponent={<View style={[st.karta, { marginTop: 6 }]}><Text style={st.maly}>{pusteKom}</Text></View>}
+        ListEmptyComponent={<View style={[st.karta, { marginTop: 6 }]}><PustyStan ikona="🔍" tytul="Nikt nie pasuje do filtrów" podpowiedz={pusteKom} /></View>}
         contentContainerStyle={{ paddingBottom: 40, paddingHorizontal: 2 }}
         renderItem={({ item: z }) =>
           sprzedaz

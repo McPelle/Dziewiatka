@@ -5,6 +5,7 @@ import { SCIEZKI } from "../data/sciezki";
 import type { StanGry } from "../engine/types";
 import { HerbGry, PlakietkaBeta } from "./Grafika";
 import { Herb } from "./Herb";
+import { Ikona } from "./Ikona";
 import { TloStadion } from "./TloStadion";
 import { grafika3D } from "./leniwe/grafika";
 import { Biuro3D, Stadion3DMenu } from "./leniwe/trojwymiar"; // 3D ładowane po pokazaniu menu
@@ -82,7 +83,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         {/* Wczytaj grę */}
         <Pressable onPress={naWczytaj} style={({ pressed }) => [{ marginTop: 12, backgroundColor: K.karta, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", opacity: pressed ? 0.95 : 1, ...cien, ...web({ backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.25) 100%), linear-gradient(180deg, #1a2a40, #0d1726)", boxShadow: "0 6px 0 #03070d, 0 14px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
           <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: G.ciemny, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
-            <Text style={{ fontSize: 20 }}>💾</Text>
+            <Ikona nazwa="dyskietka" rozmiar={23} kolor={K.akcent} />
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={{ color: K.tekst, fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>Wczytaj grę</Text>
@@ -94,7 +95,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         {/* Szybki mecz */}
         {naSzybki && <Pressable onPress={naSzybki} style={({ pressed }) => [{ marginTop: 12, backgroundColor: K.karta, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", opacity: pressed ? 0.95 : 1, ...cien, ...web({ backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.25) 100%), linear-gradient(180deg, #1a2a40, #0d1726)", boxShadow: "0 6px 0 #03070d, 0 14px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
           <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: G.ciemny, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
-            <Text style={{ fontSize: 20 }}>⚡</Text>
+            <Ikona nazwa="blyskawica" rozmiar={23} kolor={K.akcent} />
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={{ color: K.tekst, fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>Szybki mecz</Text>
@@ -105,7 +106,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
 
         {naWyzwania && <Pressable onPress={naWyzwania} style={({ pressed }) => [{ marginTop: 12, backgroundColor: K.karta, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", opacity: pressed ? 0.95 : 1, ...cien, ...web({ backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.25) 100%), linear-gradient(180deg, #1a2a40, #0d1726)", boxShadow: "0 6px 0 #03070d, 0 14px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
           <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: G.ciemny, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
-            <Text style={{ fontSize: 20 }}>🎯</Text>
+            <Ikona nazwa="cel" rozmiar={23} kolor={K.akcent} />
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={{ color: K.tekst, fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>Wyzwania</Text>
@@ -115,7 +116,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         </Pressable>}
 
         <View style={{ marginTop: 14, backgroundColor: "rgba(255,206,71,0.08)", borderRadius: 12, padding: 12, borderWidth: 1, borderColor: "rgba(255,206,71,0.25)" }}>
-          <Text style={{ color: K.akcent, fontSize: 11, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>💡 CZY WIESZ, ŻE…</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}><Ikona nazwa="zarowka" rozmiar={15} kolor={K.akcent} /><Text style={{ color: K.akcent, fontSize: 11, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>CZY WIESZ, ŻE…</Text></View>
           <Text style={{ color: K.tekst, fontSize: 13, marginTop: 4, fontFamily: CZCIONKA }}>{ciek}</Text>
         </View>
         {Platform.OS === "web" && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, rowGap: 8, marginTop: 10, justifyContent: "center" }}>

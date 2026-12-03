@@ -432,14 +432,16 @@ export interface Konferencja {
   opcje: { tekst: string; morale: number; zarzad: number; kibice?: number; motywacja?: number; zawodnik?: { id: string; morale: number }; odzew: string; naglowek?: string; unik?: boolean; dopytanie?: { kontekst: string; pytanie: string; opcje: Konferencja["opcje"]; dziennikarz?: DziennikarzKonf; dopytanieNr?: number } }[];
   typ?: "przed" | "po";
   media?: string; // redakcja prowadząca pytania
-  kolejne?: { kontekst: string; pytanie: string; opcje: Konferencja["opcje"]; dziennikarz?: DziennikarzKonf; dopytanieNr?: number }[]; // pozostałe pytania
+  kolejne?: { kontekst: string; pytanie: string; opcje: Konferencja["opcje"]; dziennikarz?: DziennikarzKonf; dopytanieNr?: number; scena?: string; wspomnienie?: string }[]; // pozostałe pytania
   nr?: number; ile?: number;
   dziennikarz?: DziennikarzKonf; // kto pyta (generator rozmów; fikcyjne redakcje)
   dopytanieNr?: number; // >0 = dopytanie po wymijającej odpowiedzi
   naglowki?: string[]; // nagłówki z tej konferencji (do prasy na koniec)
+  scena?: string; // v2: scena otwarcia konferencji (sala, rzecznik, atmosfera)
+  wspomnienie?: string; // v2: cytat trenera sprzed tygodni, do którego wraca dziennikarz
 }
 /** Dziennikarz zadający pytanie (engine/generatorRozmow/konferencja.ts). */
-export interface DziennikarzKonf { imie: string; nazwisko: string; plec: "M" | "K"; redakcja: string; styl: string }
+export interface DziennikarzKonf { imie: string; nazwisko: string; plec: "M" | "K"; redakcja: string; styl: string; dna?: number; klucz?: string; opis?: string }
 
 /** Realne dane europejskiego rywala (fakty publiczne + barwy klubu — bez herbu/składu). */
 export interface EuroRywal {

@@ -9,7 +9,7 @@ import { mow, plecZImienia, zamilknij } from "./three/glos";
 import { TON_ETYKIETA, type Ton } from "../engine/rozmowy";
 import type { StanGry, Zawodnik } from "../engine/types";
 import { jezykiTrenera, jezykZawodnika, NAZWA_JEZYKA, NAZWA_POZIOMU, PO_JEZYKU, polski, poziom, tlumaczDla } from "../engine/jezyki";
-import { infoEmocji, odpowiedzWRozmowie, przerwijRozmowe, rozmowcaAgent, rozmowcaZawodnik, rozpocznijRozmowe, tematyDostepne, type Kwestia, type Rozmowca, type Sesja } from "../engine/generatorRozmow";
+import { infoEmocji, kartaRozmowcy, odpowiedzWRozmowie, przerwijRozmowe, rozmowcaAgent, rozmowcaZawodnik, rozpocznijRozmowe, tematyDostepne, type Kwestia, type Rozmowca, type Sesja } from "../engine/generatorRozmow";
 import { Twarz, TwarzZawodnika } from "./Twarz";
 import { K, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
@@ -68,6 +68,9 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
   const zakoncz = () => { if (ses && !ses.zakonczona) { const n = przerwijRozmowe(ses); setSes({ ...ses }); odtworz(n); odswiez(); } else onClose(); };
 
   const tematy = ses ? [] : tematyDostepne(s, r, celR);
+  let karta: ReturnType<typeof kartaRozmowcy> | null = null;
+  if (!ses && r.rola !== "agent") { try { karta = kartaRozmowcy(s, r); } catch { karta = null; } }
+  const GRUPY: [string, string][] = [["sport", r.rola === "zawodnik" ? "⚽ Sprawy sportowe" : "📋 Sprawy klubu"], ["szatnia", "👥 Szatnia"], ["praca", "💼 Jego sprawy"], ["prywatne", "🏠 Prywatnie i pasje"]];
   const ost = [...widoczne].reverse().find((k) => k.kto === "npc");
   const infoOst = infoEmocji(ost?.emocja);
   const emocja = ost ? infoOst.walencja : ((zz?.morale ?? 60) - 60) / 60;
@@ -112,12 +115,32 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
 
             {!ses ? (
               <View style={{ marginTop: 14 }}>
+                {karta && (
+                  <View style={{ marginBottom: 10, padding: 10, borderRadius: 12, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna }}>
+                    <Text style={[st.maly, { fontWeight: "800" }]}>🧬 Charakter: {[...karta.cechy, karta.sposob].join(" · ")}</Text>
+                    {karta.powiedzonko ? <Text style={[st.maly, { fontStyle: "italic", marginTop: 2 }]}>💬 „{karta.powiedzonko}”</Text> : null}
+                    {karta.pasje.length ? <Text style={[st.maly, { marginTop: 2 }]}>Pasje: {karta.pasje.join(" · ")}</Text> : null}
+                    {karta.marzenie ? <Text style={[st.maly, { marginTop: 2 }]}>🌟 Marzenie: {karta.marzenie}</Text> : null}
+                    {karta.przyjaciel || karta.konflikt ? <Text style={[st.maly, { marginTop: 2 }]}>{karta.przyjaciel ? `🤝 trzyma z: ${karta.przyjaciel}` : ""}{karta.przyjaciel && karta.konflikt ? " · " : ""}{karta.konflikt ? `⚡ iskrzy z: ${karta.konflikt}` : ""}</Text> : null}
+                    {karta.rozmow ? <Text style={[st.maly, { marginTop: 2, color: K.szary }]}>📒 Rozmawialiście już {karta.rozmow} {karta.rozmow === 1 ? "raz" : "razy"} — pamięta, co mówiłeś.</Text> : null}
+                    {karta.ukryte.map((u, i) => <Text key={i} style={[st.maly, { marginTop: 2, color: K.szary }]}>{u}</Text>)}
+                  </View>
+                )}
                 <Text style={st.naglowek}>O czym porozmawiacie?</Text>
-                {tematy.map((t) => (
-                  <Pressable key={t.id} style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start" }]} onPress={() => start(t.id, "trener")}>
-                    <Text style={st.przyciskMalyTekst}>{t.ikona} {t.etykieta}{t.pilnosc >= 0.6 ? "  ❗" : ""}</Text>
-                  </Pressable>
-                ))}
+                {GRUPY.map(([g, et]) => {
+                  const lista = tematy.filter((t) => t.grupa === g);
+                  if (!lista.length) return null;
+                  return (
+                    <View key={g} style={{ marginTop: 8 }}>
+                      <Text style={[st.maly, { fontWeight: "800", opacity: 0.8 }]}>{et}</Text>
+                      {lista.map((t) => (
+                        <Pressable key={t.id} style={[st.przyciskMaly, { marginTop: 6, alignItems: "flex-start" }]} onPress={() => start(t.id, "trener")}>
+                          <Text style={st.przyciskMalyTekst}>{t.ikona} {t.etykieta}{t.pilnosc >= 0.6 ? "  ❗" : ""}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  );
+                })}
                 {tematy.length > 0 && <Pressable style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start", borderColor: K.niebieski }]} onPress={() => start(undefined, "npc")}>
                   <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>👂 Wysłuchaj — niech {r.plec === "K" ? "sama" : "sam"} zacznie</Text>
                 </Pressable>}

@@ -49,11 +49,11 @@ export const PASJE: Pasja[] = [
       zaprTrener: ["[Weź mnie kiedyś ze sobą|Zabierz mnie kiedyś na ryby] — [tylko wędkę mi pożycz.|ale nie o czwartej rano.|obiecuję nie płoszyć ryb.]"],
       zartTrener: ["[Tylko nie zacznij pokazywać wielkości ryby rękami przy dziennikarzach 😄|Ta ryba na zdjęciu z każdą opowieścią rośnie, co? 😄|Następnym razem przynieś tego szczupaka do szatni, zrobimy z niego maskotkę 😄]"],
       ryzyko: ["[Tylko nie siedź nad wodą noc przed meczem.|Ryby rybami, ale w sobotę masz być wyspany.|Uważaj, żebyś się nie przeziębił w tej mgle — potrzebuję cię zdrowego.]"],
-      trenerHist: ["[Ja jako dzieciak|Mój ojciec] [łowił|łowiłem] karasie w stawie za blokiem. [Największy miał może dziesięć centymetrów 😄|Wtedy wydawało mi się, że to rekord świata.]"],
+      trenerHist: ["[Ja jako dzieciak łowiłem|Mój ojciec łowił] karasie w stawie za blokiem. [Największy miał może dziesięć centymetrów 😄|Wtedy wydawało mi się, że to rekord świata.]"],
     },
   },
   {
-    id: "studia", ikona: "🎓", nazwa: (d) => `Studia — ${d.kierunek}`, waga: (o) => (o.wiek <= 27 && o.polak ? 1.6 + (o.amator ? 0.6 : 0) : 0.15),
+    id: "studia", ikona: "🎓", nazwa: (d) => `Studia — ${d.kierunek}`, waga: (o) => (o.wiek <= 27 && o.polak ? 0.9 + (o.amator ? 0.3 : 0) : 0.1),
     dane: (r) => ({ kierunek: wez(r, ["fizjoterapia", "wychowanie fizyczne", "zarządzanie", "budownictwo", "informatyka", "logistyka", "dietetyka", "mechatronika", "rachunkowość", "ratownictwo medyczne"]), ...(([a, b]) => ({ przedmiot: a, przedmiotD: b }))(wez(r, [["statystyka", "statystyki"], ["anatomia", "anatomii"], ["matematyka", "matematyki"], ["fizjologia", "fizjologii"], ["prawo gospodarcze", "prawa gospodarczego"], ["wytrzymałość materiałów", "wytrzymałości materiałów"], ["programowanie", "programowania"]])) }),
     bio: (d) => `Studiuje zaocznie — kierunek: ${d.kierunek}.`,
     g: {
@@ -74,12 +74,12 @@ export const PASJE: Pasja[] = [
   },
   {
     id: "warsztat", ikona: "🔧", nazwa: (d) => `Warsztat — ${d.pojazd}`, waga: (o) => 1.2 + (o.amator ? 0.5 : 0) + (o.plec === "M" ? 0.2 : -0.6),
-    dane: (r) => ({ pojazd: wez(r, ["stary motocykl po dziadku", "składak z lat osiemdziesiątych", "trzydziestoletni ciągnik", "stare kombi", "skuter, który odpala co trzeci raz"]), ...(([a, b]) => ({ czesc: a, czescN: b }))(wez(r, [["gaźnik", "gaźnikiem"], ["sprzęgło", "sprzęgłem"], ["alternator", "alternatorem"], ["zapłon", "zapłonem"], ["łańcuch", "łańcuchem"], ["tłumik", "tłumikiem"]])) }),
+    dane: (r) => ({ pojazd: wez(r, ["stary motocykl po dziadku", "składak z lat osiemdziesiątych", "trzydziestoletni ciągnik", "stare kombi", "skuter, który odpala co trzeci raz"]), ...(([a, b]) => ({ czesc: a, czescN: b }))(wez(r, [["gaźnik", "z gaźnikiem"], ["sprzęgło", "ze sprzęgłem"], ["alternator", "z alternatorem"], ["zapłon", "z zapłonem"], ["łańcuch", "z łańcuchem"], ["tłumik", "z tłumikiem"]])) }),
     bio: (d) => `Po godzinach dłubie w garażu — remontuje ${d.pojazd}.`,
     g: {
       ja: ["dłubię w garażu", "remontuję {s_warsztat_pojazd}", "siedzę w warsztacie"], ty: ["dłubiesz w garażu", "remontujesz {s_warsztat_pojazd}"], temat: ["garaż", "remont", "warsztat"],
       skad: ["[Dziadek miał warsztat|Ojciec był mechanikiem] i [od dziecka podawałem mu klucze.|tak się nauczyłem.] [Zapach smaru to dla mnie zapach domu.|Smar pod paznokciami to rodzinna tradycja.]", "[Kupiłem {s_warsztat_pojazd} za grosze|Dostałem {s_warsztat_pojazd} w spadku] [i postanowiłem, że go postawię na nogi.|i od tamtej pory nie mam wolnych wieczorów.]"],
-      detal: ["[Teraz walczę z {s_warsztat_czescN}|Ostatnio rozbieram cały silnik] — [nie wiem, czy to w ogóle da się uratować.|części szukam po całej Polsce.]", "[Jeszcze trochę|Jeszcze ze dwa miesiące] i [odpali.|wyjadę nim na trening.] [Wtedy <a:pana|panią> przewiozę.|Chłopaki się założyli, że nie dam rady.]"],
+      detal: ["[Teraz walczę {s_warsztat_czescN}|Ostatnio rozbieram cały silnik] — [nie wiem, czy to w ogóle da się uratować.|części szukam po całej Polsce.]", "[Jeszcze trochę|Jeszcze ze dwa miesiące] i [odpali.|wyjadę nim na trening.] [Wtedy <a:pana|panią> przewiozę.|Chłopaki się założyli, że nie dam rady.]"],
       nowina: ["[ODPALIŁ!|Odpalił w niedzielę!] [Pierwszy raz od dwudziestu lat.|Sąsiedzi wyszli na balkony.] [Popłakałem się, serio.|Taki dźwięk, że ciary.]", "[Znowu coś cieknie.|Rozebrałem {s_warsztat_czesc} trzeci raz.] [Ale się nie poddaję.|Charakter mam, nie?]"],
       anegdota: ["Raz [przy jeździe próbnej|na pierwszej przejażdżce] [odpadło mi koło|zgasł na środku skrzyżowania|odmówiły hamulce na górce]. [Pchałem go dwa kilometry do domu.|Sąsiad do dziś mnie wita: „No i jak tam, mechaniku?”]", "[Raz przyjechałem na trening z rękami całymi w smarze|Kiedyś przyszedłem na odprawę prosto z garażu]. [Kierownik nie chciał mi dać czystych getrów.|Trener kazał mi myć ręce w łaźni przy wszystkich.]"],
       korzysc: ["[W garażu uczę się, że każdą rzecz da się naprawić.|Jak coś nie działa, to szukasz przyczyny, a nie się złościsz.] [Z formą jest tak samo.|Na boisku próbuję tak myśleć.]"],
@@ -89,7 +89,7 @@ export const PASJE: Pasja[] = [
       zaprTrener: ["[Jak odpalisz, to mnie przewieziesz — umowa?|Pierwsza przejażdżka moja, dobra?]"],
       zartTrener: ["[Tylko nie wymieniaj mi w szatni sprzęgła w czasie odprawy 😄|Może i na naszym autokarze byś coś podłubał? 😄|Jak tak dobrze idzie ci z gratami, to zajmij się naszą kosiarką 😄]"],
       ryzyko: ["[Uważaj na palce — potrzebuję cię całego.|Tylko nie dźwigaj silnika w dzień przed meczem.|Rękawice zakładaj, mówię poważnie.]"],
-      trenerHist: ["[Ja miałem kiedyś|Mój pierwszy samochód to było] [auto, które gasło na każdym światłach.|coś, co bardziej pchałem, niż jeździłem.] [Do dziś nie wiem, jak zdałem na nim egzamin.|Kochałem go.]"],
+      trenerHist: ["[Ja miałem kiedyś|Mój pierwszy samochód to było] [auto, które gasło na każdych światłach.|coś, co bardziej pchałem, niż jeździłem.] [Do dziś nie wiem, jak zdałem na nim egzamin.|Kochałem go.]"],
     },
   },
   {
@@ -161,7 +161,7 @@ export const PASJE: Pasja[] = [
       skad: ["[W szkole muzycznej, zanim wybrałem piłkę.|Ojciec grał na weselach i mnie nauczył.] [Do dziś mi zostało.|Ręce pamiętają.]"],
       detal: ["[Mamy z kumplami zespół „{s_muzyka_zespol}”.|Gramy jako „{s_muzyka_zespol}”.] [Próby w garażu, w czwartki.|Gramy po knajpach i na festynach.]"],
       nowina: ["[Gramy w sobotę po meczu na festynie.|Nagraliśmy pierwszy kawałek.] [Niech <a:pan|pani> wpadnie!|Jak chce <a:pan|pani>, puszczę.]"],
-      anegdota: ["Raz [graliśmy na weselu kolegi z drużyny|na festynie gminnym] i [zerwała mi się struna w połowie pierwszego tańca|wysiadł prąd w połowie kawałka]. [Dokończyliśmy a capella — cała sala śpiewała.|Najlepszy koncert w historii zespołu 😄]"],
+      anegdota: ["Raz [graliśmy na weselu kolegi z drużyny|graliśmy na festynie gminnym] i [zerwała mi się struna w połowie pierwszego tańca|wysiadł prąd w połowie kawałka]. [Dokończyliśmy a capella — cała sala śpiewała.|Najlepszy koncert w historii zespołu 😄]"],
       korzysc: ["[Muzyka to rytm.|W muzyce liczy się timing.] [Na boisku też — kiedy wejść, kiedy odpuścić.|Słyszę rytm meczu, serio.]"],
       bliscy: ["[Sąsiedzi|Mama] [mają dość perkusji o dziewiątej wieczorem.|chodzą na każdy koncert.]"],
       pytTrenera: ["<a:Lubi pan|Lubi pani> muzykę na żywo? [Bo gramy w sobotę.|Szukamy publiczności 😄]"],
@@ -190,7 +190,7 @@ export const PASJE: Pasja[] = [
       zaprTrener: ["[Wpadnę kiedyś na tego grilla na działce.|Daj kiedyś słoik — chętnie spróbuję.]"],
       zartTrener: ["[Może murawę na stadionie też byś ogarnął? 😄|Z takimi plonami to sponsorem zostaniesz 😄]"],
       ryzyko: ["[Tylko nie dźwigaj worków z ziemią przed meczem.|Kręgosłup szanuj.]"],
-      trenerHist: ["[Ja mam na balkonie|U mnie rośnie tylko] [jedną bazylię, która ledwo żyje.|kaktus. I to z trudem 😄]"],
+      trenerHist: ["[Ja mam na balkonie jedną bazylię, która ledwo żyje.|U mnie rośnie tylko kaktus. I to z trudem 😄]"],
     },
   },
   {
@@ -221,13 +221,13 @@ export const PASJE: Pasja[] = [
       skad: ["[Z babcią od małego.|Cała rodzina chodzi — to tradycja.] [Mamy swoje miejsca.|Gdzie — nie powiem nikomu 😄]"],
       detal: ["[Najbardziej lubię {s_grzyby_grzyb}.|Zbieram głównie {s_grzyby_grzyb}.] [O szóstej rano, z koszykiem i termosem.|Las o świcie to najlepsza regeneracja.]"],
       nowina: ["[W niedzielę dwa pełne kosze!|Byłem w lesie przed treningiem.] [Prawdziwki jak pięści.|Przyniosłem kierownikowi na zupę.]"],
-      anegdota: ["Raz [zgubiłem się w lesie|tak zaszedłem w las, że] [wyszedłem w sąsiedniej gminie|musiał po mnie przyjechać brat]. [Z pełnym koszem, ale bez telefonu.|Trening się zaczął beze mnie 😄]"],
+      anegdota: ["Raz [zgubiłem się w lesie i musiał po mnie przyjechać brat|tak zaszedłem w las, że wyszedłem w sąsiedniej gminie]. [Z pełnym koszem, ale bez telefonu.|Trening się zaczął beze mnie 😄]"],
       korzysc: ["[W lesie się wycisza głowę.|Las mnie resetuje.] [Lepsze niż każda odprawa motywacyjna.|Wracam jak nowy.]"],
       pytTrenera: ["<a:Chodzi pan|Chodzi pani> na grzyby? [Mogę zdradzić jedno miejsce… może.|Pokażę, gdzie rosną, ale nikomu ani słowa.]"],
       zaprTrener: ["[Zdradzisz kiedyś to swoje miejsce?|Przynieś słoik marynowanych, to ci wybaczę spóźnienie 😄]"],
       zartTrener: ["[Tylko nie przynoś muchomorów do szatni 😄|Kosz grzybów to premia za wygraną? Biorę 😄]"],
       ryzyko: ["[Tylko nie łaź po lesie w dzień meczu.|Kostki, kostki — uważaj na korzenie.]"],
-      trenerHist: ["[Ja z grzybów|Mi się zdarzyło] [rozpoznaję tylko te z pizzy 😄|raz przynieść pół kosza muchomorów. Babcia do dziś się śmieje.]"],
+      trenerHist: ["[Ja z grzybów rozpoznaję tylko te z pizzy 😄|Mi się zdarzyło raz przynieść pół kosza muchomorów. Babcia do dziś się śmieje.]"],
     },
   },
   {
@@ -261,7 +261,7 @@ export const PASJE: Pasja[] = [
       zaprTrener: ["[Weźmiesz mnie kiedyś na rejs?|Po sezonie może dasz się namówić na wspólne pływanie.]"],
       zartTrener: ["[Tylko nie mów do mnie „kapitanie” — opaskę ma ktoś inny 😄|Może zamiast obozu przygotowawczego zrobimy rejs? 😄]"],
       ryzyko: ["[Latem tak, ale w okresie przygotowawczym masz być na lądzie.|Słońce i wiatr — pilnuj nawodnienia.]"],
-      trenerHist: ["[Ja na łódce|Mnie na wodzie] [zawsze robi się niedobrze.|byłem raz — na rowerku wodnym 😄]"],
+      trenerHist: ["[Mnie na łódce zawsze robi się niedobrze.|Ja na wodzie byłem raz — na rowerku wodnym 😄]"],
     },
   },
   {
@@ -296,7 +296,7 @@ export const PASJE: Pasja[] = [
       zaprTrener: ["[Kiedyś się z tobą przejadę — ale wolnym tempem.|Zrobimy kiedyś wspólną pętlę.]"],
       zartTrener: ["[Tylko nie przyjeżdżaj na trening w obcisłych getrach kolarskich 😄|Na boisku też tak pedałuj 😄]"],
       ryzyko: ["[Kask zakładaj, mówię serio.|Uważaj na drogach — potrzebuję cię w jednym kawałku.]"],
-      trenerHist: ["[Ja na rowerze|Mój rower] [ostatnio jechałem chyba w liceum.|stoi w piwnicy i ma flaka od trzech lat 😄]"],
+      trenerHist: ["[Ja na rowerze ostatnio jechałem chyba w liceum.|Mój rower stoi w piwnicy i ma flaka od trzech lat 😄]"],
     },
   },
   {
@@ -314,7 +314,7 @@ export const PASJE: Pasja[] = [
       zaprTrener: ["[Pożycz mi kiedyś coś dobrego.|Polecisz mi coś na wyjazd?]"],
       zartTrener: ["[Tylko nie czytaj w czasie odprawy 😄|Może napiszesz kiedyś książkę o naszej szatni? 😄]"],
       ryzyko: ["[Tylko nie czytaj do trzeciej w nocy.|Oczy szanuj, w sobotę mecz wieczorem.]"],
-      trenerHist: ["[Ja ostatnio czytałem|Ostatnia książka, jaką przeczytałem,] [regulamin rozgrywek 😄|to był podręcznik do licencji trenerskiej.]"],
+      trenerHist: ["[Ja ostatnio czytałem regulamin rozgrywek 😄|Ostatnia książka, jaką przeczytałem, to był podręcznik do licencji trenerskiej.]"],
     },
   },
   {
@@ -379,7 +379,7 @@ export const PASJE: Pasja[] = [
       skad: ["[Klub szukał kogoś do szkółki.|Brat ma syna w roczniku {s_dzieci_trening_rocznik}.] [Zgłosiłem się i wsiąkłem.|Spróbowałem i nie żałuję.]"],
       detal: ["[Rocznik {s_dzieci_trening_rocznik}, dwa razy w tygodniu.|Mam grupę z rocznika {s_dzieci_trening_rocznik}.] [Dwudziestka dzieciaków i jedna piłka na trzech 😄|Uśmiech mają taki, że zapominam o lidze.]"],
       nowina: ["[Mój rocznik wygrał turniej halowy!|Dzieciaki strzeliły pierwszego gola w lidze.] [Cieszyłem się bardziej niż z własnego.|Rodzice płakali na trybunach.]"],
-      anegdota: ["Raz [jeden mały|ośmiolatek z mojej grupy] [zapytał mnie, czy jestem prawdziwym piłkarzem|powiedział, że strzela lepiej ode mnie], [bo nie widział mnie w telewizji.|i miał rację, bo trafił do bramki 😄]"],
+      anegdota: ["Raz [jeden mały zapytał mnie, czy jestem prawdziwym piłkarzem, bo nie widział mnie w telewizji.|ośmiolatek z mojej grupy powiedział, że strzela lepiej ode mnie — i miał rację, bo trafił do bramki 😄]"],
       korzysc: ["[Jak tłumaczę dzieciakom podstawy, sam je sobie przypominam.|Dzieci uczą pokory.] [I cierpliwości.|To mnie ustawia.]"],
       pytTrenera: ["<a:Wpadnie pan|Wpadnie pani> kiedyś na trening dzieciaków? [Oszaleją.|Byłaby frajda.]"],
       przypomnienie: ["[{zwrot}, dzieciaki pytają, kiedy <a:przyjdzie pan|przyjdzie pani>.|<a:Obiecał pan|Obiecała pani> wizytę na treningu szkółki.] [Czekają.|Nie mogę ich zawieść.]"],
@@ -439,7 +439,7 @@ export const PASJE: Pasja[] = [
       zaprTrener: ["[Przynieś mi kiedyś słoik — kupię.|Pokażesz mi kiedyś ule? Z daleka 😄]"],
       zartTrener: ["[To dlatego jesteś taki szybki — pszczoły cię gonią? 😄|Miód zamiast izotoników? Fizjo się nie zgodzi 😄]"],
       ryzyko: ["[Tylko uważaj na użądlenia przed meczem.|Masz uczulenie? Lepiej to sprawdź u lekarza.]"],
-      trenerHist: ["[Mnie raz użądliła pszczoła|Ja się boję pszczół] [na meczu juniorów — w szyję. Biegałem jak oszalały.|od dziecka 😄]"],
+      trenerHist: ["[Mnie raz użądliła pszczoła na meczu juniorów — w szyję. Biegałem jak oszalały.|Ja się boję pszczół od dziecka 😄]"],
     },
   },
   {
@@ -456,7 +456,7 @@ export const PASJE: Pasja[] = [
       zaprTrener: ["[Na następnym weselu w drużynie zatańczymy, ale ty prowadzisz.|Pokażesz kiedyś na rozgrzewce kilka kroków?]"],
       zartTrener: ["[To stąd te twoje piruety w polu karnym? 😄|Sędzia może nie docenić twoich obrotów 😄]"],
       ryzyko: ["[Tylko nie na weselu w piątek przed meczem.|Kolana szanuj na parkiecie.]"],
-      trenerHist: ["[Ja tańczę|Mój taniec] [jak niedźwiedź na rozgrzewce.|kończy się na „Jedzie pociąg z daleka” 😄]"],
+      trenerHist: ["[Ja tańczę jak niedźwiedź na rozgrzewce.|Mój taniec kończy się na „Jedzie pociąg z daleka” 😄]"],
     },
   },
   {
@@ -474,7 +474,7 @@ export const PASJE: Pasja[] = [
       zaprTrener: ["[Zrób kiedyś zdjęcia drużyny — powiesimy w szatni.|Pokaż mi kiedyś swoje najlepsze zdjęcie.]"],
       zartTrener: ["[Tylko nie publikuj mnie z mojej gorszej strony 😄|Lepiej fotografuj nasze gole — będzie więcej roboty 😄]"],
       ryzyko: ["[Wstawanie przed świtem? Pilnuj snu przed meczem.|Zdjęcia zdjęciami, regeneracja ważniejsza.]"],
-      trenerHist: ["[Ja robię zdjęcia|Moje zdjęcia] [tylko tablicy taktycznej 😄|zawsze wychodzą z palcem w kadrze.]"],
+      trenerHist: ["[Ja robię zdjęcia tylko tablicy taktycznej 😄|Moje zdjęcia zawsze wychodzą z palcem w kadrze.]"],
     },
   },
   {
@@ -513,7 +513,7 @@ export const TEMATY_ROLI: Pasja[] = [
       zaprTrener: ["[Chętnie zobaczę, jak to wygląda od środka.|Jak trzeba będzie, polecę zawodników do pracy u pana.]"],
       zartTrener: ["[To może sponsor koszulek z logo firmy? 😄|Jak przegramy, to idę do pana na magazyn? 😄]"],
       ryzyko: ["[Tylko żeby firma nie zjadła panu zdrowia.|Niech pan nie miesza kłopotów firmy z klubem.]"],
-      trenerHist: ["[Ja się na biznesie nie znam.|Mój jedyny biznes] [to była sprzedaż lodów na plaży w liceum 😄|w życiu to były karty z piłkarzami w podstawówce.]"],
+      trenerHist: ["[Ja się na biznesie nie znam — mój jedyny interes to była sprzedaż lodów na plaży w liceum 😄|Mój jedyny biznes w życiu to były karty z piłkarzami w podstawówce.]"],
     },
   },
   {
@@ -549,7 +549,7 @@ export const TEMATY_ROLI: Pasja[] = [
       zaprTrener: ["[Jak ruszą prace, chcę być przy odbiorze.|Pomogę z argumentami — przygotuję listę potrzeb.]"],
       zartTrener: ["[Ja się zadowolę ciepłą wodą w prysznicach 😄|Podgrzewana murawa? A ja marzę o podgrzewanej ławce 😄]"],
       ryzyko: ["[Tylko niech to nie idzie kosztem pensji zawodników.|Budowa budową, ale drużyna musi mieć warunki do treningu w trakcie.]"],
-      trenerHist: ["[Ja zaczynałem|W moim pierwszym klubie] [na boisku, gdzie pasły się krowy 😄|szatnia była w kontenerze.]"],
+      trenerHist: ["[Ja zaczynałem na boisku, gdzie pasły się krowy 😄|W moim pierwszym klubie szatnia była w kontenerze.]"],
     },
   },
   {
@@ -567,7 +567,7 @@ export const TEMATY_ROLI: Pasja[] = [
       zaprTrener: ["[Przyprowadź go kiedyś na trening pierwszej drużyny — przybije piątki chłopakom.|Załatwię mu wyprowadzenie zawodników na mecz.]"],
       zartTrener: ["[Za dziesięć lat podpiszemy z nim kontrakt 😄|Niech uważa, bo mi zabierze posadę 😄]"],
       ryzyko: ["[Tylko niech dziadek nie przesadza z ambicjami — niech się bawi.|Niech gra dla frajdy, presja przyjdzie później.]"],
-      trenerHist: ["[Ja jako dzieciak|Mój dziadek] [przynosił mi gumę balonową po każdym meczu.|nauczył mnie, że sędzia zawsze jest winny 😄]"],
+      trenerHist: ["[Mój dziadek przynosił mi gumę balonową po każdym meczu.|Mój dziadek nauczył mnie, że sędzia zawsze jest winny 😄]"],
     },
   },
   {
@@ -584,7 +584,7 @@ export const TEMATY_ROLI: Pasja[] = [
       zaprTrener: ["[Daj znać, jak potrzebujesz zmiany terminu meczu kontrolnego pod dyżur.|Jak będziesz po dobie, przyślij kogoś na zastępstwo.]"],
       zartTrener: ["[To ty mnie zbadaj, bo po ostatnim meczu serce mi stawało 😄|Masz receptę na nasze stałe fragmenty? 😄]"],
       ryzyko: ["[Tylko uważaj na siebie — po dobie nie powinieneś prowadzić.|Dbaj też o siebie, bo kto będzie leczył nas?]"],
-      trenerHist: ["[Ja w szpitalu byłem raz|Mój jedyny pobyt w szpitalu] [— ze złamanym palcem po bramce na treningu 😄|to wycięty wyrostek w podstawówce.]"],
+      trenerHist: ["[Ja w szpitalu byłem raz — ze złamanym palcem po bramce na treningu 😄|Mój jedyny pobyt w szpitalu to wycięty wyrostek w podstawówce.]"],
     },
   },
   {
@@ -620,7 +620,7 @@ export const TEMATY_ROLI: Pasja[] = [
       zaprTrener: ["[Załatwię ci nową pralkę u prezesa.|Pomogę ci w piątek z pakowaniem.]"],
       zartTrener: ["[Jak zgubisz jeszcze jedną piłkę, wpiszę cię na listę strat 😄|Ty tu jesteś najważniejszy, nie mów nikomu 😄]"],
       ryzyko: ["[Tylko nie dźwigaj sam tych worków.|Nie siedź tu do nocy, masz też rodzinę.]"],
-      trenerHist: ["[Ja raz zapomniałem|Mnie się raz zdarzyło zapomnieć] [korków na mecz finałowy w juniorach.|grałem w pożyczonych o dwa numery za dużych 😄]"],
+      trenerHist: ["[Ja raz zapomniałem korków na mecz finałowy w juniorach.|Mnie się raz zdarzyło zapomnieć korków — grałem w pożyczonych o dwa numery za dużych 😄]"],
     },
   },
   {
@@ -644,6 +644,10 @@ export const TEMATY_ROLI: Pasja[] = [
 ];
 
 const WSZYSTKIE = [...PASJE, ...TEMATY_ROLI];
+/** Informacje do wag pasji z kotwicy biografii zawodnika (wiek, szczebel, region w chwili „poznania”) — pasje stałe przez karierę. */
+export function infoZKotwicy(kot: { w: number; p: number; wj?: string }, polak: boolean): InfoOsoby {
+  return { wiek: kot.w, polak, poziom: kot.p, rola: "zawodnik", plec: "M", woj: kot.wj, amator: kot.p >= 6 };
+}
 export const pasjaPoId = (id: string) => WSZYSTKIE.find((p) => p.id === id);
 
 /** Pasje osoby: stałe z DNA (1–3), z wagami z wieku/regionu/szczebla/roli; dla ról także tematy własne. */

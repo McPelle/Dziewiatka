@@ -2,7 +2,7 @@
 // i wzorem (jednolity, pasy pionowe, obręcze, rękawy w drugim kolorze, szarfa, połówki, szachownica), spodenki z lampasem,
 // getry z wywinięciem i korkami. Bramkarz — długie rękawy, łokciówki i rękawice. Kolory zgodnie z danymi strojów (strojeDane.ts).
 import { useId } from "react";
-import Svg, { ClipPath, Defs, G, Image as SvgImage, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, LinearGradient, Path, Pattern, Rect, Stop, Text as SvgText } from "react-native-svg";
 
 export type WzorStroju = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
 export interface StrojRysunek { baza: string; dodatek: string; wzor: string; wzorSvg?: string; spodenki?: string; getry?: string }
@@ -52,6 +52,8 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
   // krój kołnierza stały dla kompletu (deterministyczny z kolorów): okrągły / V / polo; bramkarz — okrągły
   const kolnierz: "okragly" | "V" | "polo" = bramkarz ? "okragly" : (["okragly", "V", "polo", "okragly", "V"] as const)[(rgb(b).reduce((x, y) => x + y, 0) + rgb(d)[1] * 3) % 5];
   const roznica = (x: string, y: string) => { const [r1, g1, b1] = rgb(x), [r2, g2, b2] = rgb(y); return Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2); };
+  /** wzór pod napisami (pasy, obręcze, szarfa, połówki, szachownica) — numer i nazwisko dostają obwódkę jak nadruk klubowy */
+  const wzorzysty = wz !== "jednolity" && wz !== "rekaw";
   const kolorSponsora = wz === "jednolity" || wz === "rekaw" ? (roznica(d, b) > 200 ? d : napis) : napis;
   return (
     <Svg width={szer} height={(szer * wys) / 100} viewBox={`0 0 100 ${wys}`}>
@@ -68,6 +70,19 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
           <Stop offset="0.5" stopColor="#ffffff" stopOpacity={0} />
           <Stop offset="1" stopColor="#000000" stopOpacity={0.24} />
         </LinearGradient>
+        {/* studio graficzne: bryła (walec — ciemniejsze boki tułowia i rękawów) i splot tkaniny (siateczka oddychającego poliestru) */}
+        <LinearGradient id={`${cien}w`} x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor="#000000" stopOpacity={0.3} />
+          <Stop offset="0.24" stopColor="#000000" stopOpacity={0.04} />
+          <Stop offset="0.5" stopColor="#ffffff" stopOpacity={0.07} />
+          <Stop offset="0.76" stopColor="#000000" stopOpacity={0.04} />
+          <Stop offset="1" stopColor="#000000" stopOpacity={0.34} />
+        </LinearGradient>
+        <Pattern id={`${cien}t`} x={0} y={0} width={2.2} height={2.2} patternUnits="userSpaceOnUse">
+          <Circle cx={0.55} cy={0.55} r={0.42} fill="#000000" opacity={0.16} />
+          <Circle cx={1.65} cy={1.65} r={0.42} fill="#000000" opacity={0.16} />
+          <Rect x={1.1} y={0} width={1.1} height={0.35} fill="#ffffff" opacity={0.06} />
+        </Pattern>
         <LinearGradient id={cienS} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#ffffff" stopOpacity={0.12} />
           <Stop offset="1" stopColor="#000000" stopOpacity={0.3} />
@@ -103,6 +118,10 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
           <Path d={REKAW_P} fill={wz === "polowki" ? d : rekawKolor} stroke={kontur} strokeWidth={0.8} />
           <Path d={MANKIET_L} fill={wz === "rekaw" ? b : d} />
           <Path d={MANKIET_P} fill={wz === "rekaw" ? b : d} />
+          <Path d={REKAW_L} fill={`url(#${cien}t)`} />
+          <Path d={REKAW_P} fill={`url(#${cien}t)`} />
+          <Path d="M21 9 L14 17 L23 25 Z" fill="#000" opacity={0.12} />
+          <Path d="M79 9 L86 17 L77 25 Z" fill="#000" opacity={0.12} />
         </>
       )}
       {/* korpus + wzór */}
@@ -123,6 +142,10 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
         {/* fałdy i cieniowanie */}
         <Path d="M30 40 Q36 52 32 70 M68 44 Q63 56 67 72" stroke="rgba(0,0,0,0.13)" strokeWidth={1.6} fill="none" />
         <Rect x={0} y={0} width={100} height={80} fill={`url(#${cien})`} />
+        <Rect x={20} y={0} width={60} height={80} fill={`url(#${cien}w)`} />
+        <Rect x={0} y={0} width={100} height={80} fill={`url(#${cien}t)`} />
+        {/* podwinięty dół koszulki (szew) */}
+        <Path d="M23 71.2 Q50 75.6 77 71.2" stroke="rgba(0,0,0,0.2)" strokeWidth={0.7} fill="none" />
       </G>
       <Path d={KORPUS} fill="none" stroke={kontur} strokeWidth={0.9} />
       {/* kołnierz: okrągły / V / polo (stały dla kompletu) — czyste, proste kształty */}
@@ -166,9 +189,20 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
       {/* nazwisko na plecach — zawsze w całości: ściśnięte do szerokości pleców */}
       {tyl && nazwisko ? (
         <SvgText x={50} y={24} fontSize={8.6} fontWeight="900" fill={napis} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif" letterSpacing={0.4}
+          {...(wzorzysty ? { stroke: jasny(napis) ? "rgba(0,0,0,0.8)" : "rgba(255,255,255,0.92)", strokeWidth: 1.1, strokeLinejoin: "round" as const, paintOrder: "stroke" } : {})}
           {...(nazwisko.length * 6.3 > 46 ? { textLength: 46, lengthAdjust: "spacingAndGlyphs" } : {})}>{nazwisko.toUpperCase()}</SvgText>
       ) : null}
-      {numer != null && numer !== "" ? <SvgText x={50} y={tyl ? (nazwisko ? 58 : 54) : 40} fontSize={tyl ? 30 : 14} fontWeight="900" fill={napis} stroke={jasny(b) ? "none" : "rgba(0,0,0,0.35)"} strokeWidth={0.6} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif">{String(numer)}</SvgText> : null}
+      {numer != null && numer !== "" ? (() => {
+        // numer w kroju klubowym: obwódka w drugiej barwie stroju (gdy odróżnia się od tła i od cyfr), inaczej cienki cień
+        const obw = wz !== "jednolity" || roznica(d, b) < 140 || roznica(d, napis) < 140 ? null : d;
+        const y = tyl ? (nazwisko ? 58 : 54) : 40, fs = tyl ? 30 : 14;
+        return (
+          <>
+            {obw ? <SvgText x={50} y={y} fontSize={fs} fontWeight="900" fill={obw} stroke={obw} strokeWidth={tyl ? 2.6 : 1.4} strokeLinejoin="round" textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif">{String(numer)}</SvgText> : null}
+            <SvgText x={50} y={y} fontSize={fs} fontWeight="900" fill={napis} {...(wzorzysty ? { stroke: jasny(napis) ? "rgba(0,0,0,0.8)" : "rgba(255,255,255,0.92)", strokeWidth: tyl ? 2.2 : 1.1, strokeLinejoin: "round" as const, paintOrder: "stroke" } : { stroke: obw ? "none" : jasny(b) ? "none" : "rgba(0,0,0,0.35)", strokeWidth: 0.6 })} textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif">{String(numer)}</SvgText>
+          </>
+        );
+      })() : null}
       {!tylkoKoszulka && (
         <>
           {skora ? <><Rect x={31} y={104} width={13} height={14} fill={skora} /><Rect x={56} y={104} width={13} height={14} fill={skora} /></> : null}
@@ -177,6 +211,8 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
           <Path d="M24 81 L21.6 101 L23.5 101.4 L26 81 Z M76 81 L78.4 101 L76.5 101.4 L74 81 Z" fill={trimSp} />
           <Path d="M24 81 L76 81 L76.3 84 L23.7 84 Z" fill="rgba(0,0,0,0.22)" />
           <Path d={SPODENKI} fill={`url(#${cienS})`} />
+          <Path d={SPODENKI} fill={`url(#${cien}t)`} />
+          <Path d="M50 97 L50 86" stroke="rgba(0,0,0,0.18)" strokeWidth={0.7} />
           {/* getry */}
           {[30, 56].map((x) => (
             <G key={x}>
@@ -185,6 +221,8 @@ export function StrojSvg({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, 
               <Rect x={x + 0.4} y={123} width={13.4} height={2} fill={trimG} opacity={0.8} />
               <Path d={`M${x + 1} 141 L${x + 13} 141 Q${x + 17} 143 ${x + 16} 148 L${x - 1} 148 Q${x - 1} 143 ${x + 1} 141 Z`} fill="#16181d" />
               <Path d={`M${x} 116 L${x + 14} 116 L${x + 13} 141 L${x + 1} 141 Z`} fill={`url(#${cienS})`} />
+              <Path d={`M${x + 3.5} 126 L${x + 3.7} 140 M${x + 7} 126 L${x + 7} 140 M${x + 10.5} 126 L${x + 10.3} 140`} stroke="rgba(0,0,0,0.12)" strokeWidth={0.5} />
+              <Path d={`M${x} 116 L${x + 2.5} 116 L${x + 2.3} 141 L${x + 1} 141 Z`} fill="#000" opacity={0.16} />
             </G>
           ))}
         </>

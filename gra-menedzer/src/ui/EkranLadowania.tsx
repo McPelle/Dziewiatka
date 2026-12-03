@@ -1,15 +1,31 @@
 // Ekran ładowania z logo gry (Inkscape) — przy starcie aplikacji i wczytywaniu kariery.
-import { ActivityIndicator, Image, Text, View } from "react-native";
+// Studio graficzne: tło „noc meczowa” z poświatą reflektora, logo z delikatnym „oddechem” światła i pasek postępu
+// z przesuwającym się blaskiem (animacje CSS przez react-native-web: tylko opacity/transform — tanie na iPhonie).
+import { ActivityIndicator, Image, Platform, Text, View } from "react-native";
 import { LOGO_NAPIS, LOGO_NAPIS_WH, LOGO_TARCZA, LOGO_TARCZA_WH } from "./zasoby/logo";
-import { CZCIONKA, K } from "./styl";
+import { CZCIONKA, G, K, web } from "./styl";
+
+const W = Platform.OS === "web";
+const oddech = web({ animationKeyframes: [{ "0%": { opacity: 0.55, transform: [{ scale: 0.96 }] }, "50%": { opacity: 1, transform: [{ scale: 1.04 }] }, "100%": { opacity: 0.55, transform: [{ scale: 0.96 }] } }], animationDuration: "2400ms", animationIterationCount: "infinite", animationTimingFunction: "ease-in-out" });
+const wejscie = web({ animationKeyframes: [{ from: { opacity: 0, transform: [{ translateY: 10 }] }, to: { opacity: 1, transform: [{ translateY: 0 }] } }], animationDuration: "520ms", animationTimingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)", animationFillMode: "both" });
+const blask = web({ animationKeyframes: [{ from: { transform: [{ translateX: -120 }] }, to: { transform: [{ translateX: 220 }] } }], animationDuration: "1300ms", animationIterationCount: "infinite", animationTimingFunction: "ease-in-out" });
 
 export function EkranLadowania({ tekst }: { tekst?: string }) {
   return (
-    <View style={{ flex: 1, backgroundColor: K.tlo, alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <Image source={{ uri: LOGO_TARCZA }} style={{ width: 120, height: 120 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />
-      <Image source={{ uri: LOGO_NAPIS }} style={{ width: 260, height: 260 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], marginTop: 10 }} resizeMode="contain" />
-      <ActivityIndicator color={K.akcent} style={{ marginTop: 22 }} />
-      {tekst ? <Text style={{ color: K.szary, marginTop: 10, fontFamily: CZCIONKA, fontSize: 13 }}>{tekst}</Text> : null}
+    <View style={{ flex: 1, backgroundColor: K.tlo, alignItems: "center", justifyContent: "center", padding: 24, ...web({ backgroundImage: `radial-gradient(70% 45% at 50% 38%, rgba(255,206,71,0.10) 0%, rgba(255,206,71,0) 60%), ${G.tlo}` }) }}>
+      <View style={{ alignItems: "center", ...wejscie }}>
+        <View style={{ alignItems: "center", justifyContent: "center" }}>
+          {W ? <View style={{ position: "absolute", width: 200, height: 200, borderRadius: 100, ...web({ backgroundImage: "radial-gradient(circle, rgba(255,206,71,0.32) 0%, rgba(255,206,71,0) 65%)" }), ...oddech }} /> : null}
+          <Image source={{ uri: LOGO_TARCZA }} style={{ width: 120, height: 120 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0], ...web({ filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.6))" }) }} resizeMode="contain" />
+        </View>
+        <Image source={{ uri: LOGO_NAPIS }} style={{ width: 260, height: 260 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], marginTop: 10 }} resizeMode="contain" />
+        {W ? (
+          <View style={{ width: 140, height: 4, borderRadius: 2, marginTop: 26, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.08)" }}>
+            <View style={{ width: 80, height: 4, borderRadius: 2, ...web({ backgroundImage: "linear-gradient(90deg, rgba(255,206,71,0) 0%, #ffce47 50%, rgba(255,206,71,0) 100%)" }), ...blask }} />
+          </View>
+        ) : <ActivityIndicator color={K.akcent} style={{ marginTop: 22 }} />}
+        {tekst ? <Text style={{ color: K.szary, marginTop: 12, fontFamily: CZCIONKA, fontSize: 13, letterSpacing: 0.3 }}>{tekst}</Text> : null}
+      </View>
     </View>
   );
 }

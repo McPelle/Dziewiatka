@@ -4,6 +4,7 @@ import { Konferencja3D } from "./three/Konferencja3D";
 import { grafika3D } from "./three/Stadion3DWidok";
 import { glosDostepny, glosWlaczony, mow, plecZImienia, ustawGlos, zamilknij } from "./three/glos";
 import { odpowiedzKonferencja } from "../engine/sezon";
+import { zapamietajOdpowiedzKonf } from "../engine/generatorRozmow/konferencja";
 import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st, web } from "./styl";
 import { M } from "./motyw";
@@ -19,7 +20,9 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
   const [glos, setGlos] = useState(glosWlaczony());
   // dziennikarz zadaje pytanie na głos
   // dziennikarz zadaje pytanie swoim głosem (stały dla osoby; dopytanie — szybciej, z naciskiem)
-  useEffect(() => { if (k) mow(k.pytanie, "dziennikarz", { przerwij: true, kto: k.dziennikarz ? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko}` : `${k.media ?? "media"}-${k.nr ?? 0}`, plec: k.dziennikarz?.plec, intonacja: k.dopytanieNr ? { ton: 0.04, tempo: 0.08 } : undefined }); }, [k?.pytanie]);
+  // intonacja z charakteru dziennikarza (prowokator szybciej i wyżej, weteran wolniej) i dopytania (z naciskiem)
+  const INT: Record<string, { ton: number; tempo: number }> = { prowokator: { ton: 0.05, tempo: 0.07 }, dociekliwy: { ton: 0.02, tempo: 0.04 }, zyczliwy: { ton: 0.01, tempo: -0.03 }, weteran: { ton: -0.04, tempo: -0.05 }, analityk: { ton: -0.01, tempo: 0 }, mlody: { ton: 0.04, tempo: 0.06 } };
+  useEffect(() => { if (k) { const b = INT[k.dziennikarz?.styl ?? ""] ?? { ton: 0, tempo: 0 }; mow(k.pytanie, "dziennikarz", { przerwij: true, kto: k.dziennikarz ? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko}` : `${k.media ?? "media"}-${k.nr ?? 0}`, plec: k.dziennikarz?.plec, intonacja: k.dopytanieNr ? { ton: b.ton + 0.04, tempo: b.tempo + 0.08 } : b }); } }, [k?.pytanie]);
   useEffect(() => () => zamilknij(), []);
   const mojKlub = s.kluby[s.mojKlub];
   const liga = s.ligi[mojKlub.poziom - 1];
@@ -28,6 +31,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
   const odpowiedz = (i: number) => {
     if (i >= 0 && k) mow(k.opcje[i].tekst, "trener", { przerwij: true, kto: s.trener, plec: plecZImienia(s.trener) });
     setNrOdp((n) => n + 1);
+    if (i >= 0 && k) { try { zapamietajOdpowiedzKonf(s, k, i); } catch { /* pamięć dziennikarzy — opcjonalna */ } }
     odpowiedzKonferencja(s, i); odswiez();
   };
   return (
@@ -53,7 +57,10 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
                 </Text>
                 {k.ile ? <Text style={st.maly}>pytanie {k.nr}/{k.ile}</Text> : null}
               </View>
+              {k.scena ? <Text style={[st.maly, { marginTop: 4, fontStyle: "italic", color: K.szary }]}>🎬 {k.scena}</Text> : null}
               <Text style={[st.maly, { marginTop: 4 }]}>{k.dziennikarz ? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko} (${k.dziennikarz.redakcja})` : k.media ?? ""} · {k.kontekst}{k.dopytanieNr ? " · 🔁 dopytuje" : ""}</Text>
+              {k.dziennikarz?.opis ? <Text style={[st.maly, { color: K.szary }]}>🧬 {k.dziennikarz.opis}</Text> : null}
+              {k.wspomnienie ? <Text style={[st.maly, { color: M.akcent }]}>📒 pamięta Twoje słowa: „{k.wspomnienie}”</Text> : null}
               {k.naglowki?.length ? <Text style={[st.maly, { marginTop: 2, fontStyle: "italic", color: K.szary }]}>📰 {k.naglowki[k.naglowki.length - 1]}</Text> : null}
               <View style={{ marginTop: 10, backgroundColor: K.karta2, borderRadius: 12, padding: 12, borderLeftWidth: 3, borderLeftColor: K.niebieski, ...web({ backgroundImage: "linear-gradient(90deg, rgba(90,169,255,0.18) 0%, rgba(255,255,255,0.02) 60%)", boxShadow: "0 3px 0 rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.3)" }) }}>
                 <Text style={[st.tekst, { fontSize: 16.5, fontWeight: "800", lineHeight: 22 }]}>„{k.pytanie}”</Text>

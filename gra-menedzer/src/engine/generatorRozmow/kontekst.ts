@@ -43,12 +43,23 @@ export function wynikDla(w: Wynik, klubId: string): { moje: number; ich: number;
   return { moje: uSiebie ? w.gd : w.gg, ich: uSiebie ? w.gg : w.gd, uSiebie, rywalId: uSiebie ? w.gosc : w.dom };
 }
 
+// tabela liczona raz na kolejkę (rozmów i konferencji w tygodniu jest wiele — tabela zmienia się tylko po meczach)
+const cacheTabel = new WeakMap<object, { k: string; t: ReturnType<typeof tabelaLigi> }>();
+function tabelaZCache(s: StanGry, liga: StanGry["ligi"][number]): ReturnType<typeof tabelaLigi> {
+  const klucz = `${s.sezon}:${s.kolejka}:${liga.wyniki.reduce((a, r) => a + (r?.length ?? 0), 0)}`;
+  const c = cacheTabel.get(liga);
+  if (c && c.k === klucz) return c.t;
+  const t = tabelaLigi(s, liga);
+  cacheTabel.set(liga, { k: klucz, t });
+  return t;
+}
+
 export function zbudujKontekst(s: StanGry, z?: Zawodnik): Kontekst {
   const k = s.kluby[s.mojKlub];
   const poziom = k?.poziom ?? 6;
   const liga = s.ligi[poziom - 1];
   let tab: ReturnType<typeof tabelaLigi> = [];
-  try { tab = liga ? tabelaLigi(s, liga) : []; } catch { tab = []; }
+  try { tab = liga ? tabelaZCache(s, liga) : []; } catch { tab = []; }
   const poz = Math.max(1, tab.findIndex((w) => w.klubId === s.mojKlub) + 1);
   const n = Math.max(1, tab.length || liga?.kluby.length || 16);
   const pkt = tab.find((w) => w.klubId === s.mojKlub)?.pkt ?? 0;

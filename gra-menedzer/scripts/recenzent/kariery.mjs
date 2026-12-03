@@ -5,6 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { KONTROLE } from "../zrzuty/kontrole.mjs";
 
+const wolnaPamiec = () => { try { return +(/MemAvailable:\s+(\d+)/.exec(fs.readFileSync("/proc/meminfo", "utf8"))[1]) / 1024; } catch { return Infinity; } };
+
 export const KARIERY = [
   { id: "1liga", opis: "Betclic 1. Liga", kroki: [/^Betclic 1\. Liga$/] },
   { id: "mazowieckie_iv", opis: "Mazowieckie — IV liga", kroki: ["Mazowieckie", "IV liga"] },
@@ -20,13 +22,17 @@ export async function fotografujKariery(chromium, { url, wy, rozmiary, dpr = 2, 
     let nr = 500; // numeracja za zrzutami generatora — stałe nazwy plików między przebiegami
     for (const k of KARIERY) {
       if (tylko && !tylko.includes(k.id)) { nr += 20; continue; }
-      const sekcja = "kariery_" + k.id; let nrK = nr; nr += 20;
+      const sekcja = "kariery_" + k.id; const nrStart = nr; nr += 20;
+      for (let proba = 1; proba <= 6; proba++) {
+      let nrK = nrStart; const r0 = rekordy.length, n0 = nawigacja.length;
+      for (let t = 0; t < 240 && wolnaPamiec() < 3000; t++) await new Promise((r) => setTimeout(r, 5000));
       const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
       const ctx = await b.newContext({ viewport: { width: szer, height: wys }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true, locale: "pl-PL", timezoneId: "Europe/Warsaw" });
       const p = await ctx.newPage(); let konsola = [];
       p.on("console", (m) => { if (m.type() === "error") konsola.push(m.text().replace(/\s+/g, " ").slice(0, 240)); });
       p.on("pageerror", (e) => konsola.push("pageerror: " + String(e.message).slice(0, 240)));
       p.on("dialog", (d) => d.accept().catch(() => {}));
+      let padla = false; p.on("crash", () => { padla = true; });
       const zrzut = async (nazwa, opis) => {
         await p.waitForTimeout(600);
         const plik = `${rozmiar}/${String(++nrK).padStart(3, "0")}_${sekcja}_${nazwa}.png`;
@@ -71,7 +77,11 @@ export async function fotografujKariery(chromium, { url, wy, rozmiary, dpr = 2, 
         const mapa = p.getByText("Mapa").first();
         try { await mapa.waitFor({ state: "attached", timeout: 5000 }); await mapa.evaluate((e) => e.scrollIntoView({ block: "start" })); await p.waitForTimeout(1500); await zrzut("mapa", "mapa województwa"); } catch { /* */ }
       } catch (e) { nawigacja.push({ rozmiar, krok: sekcja, blad: "wyjątek: " + e.message.split("\n")[0].slice(0, 160) }); await zrzut("awaria", "stan po błędzie").catch(() => {}); }
-      await b.close();
+      await b.close().catch(() => {});
+      if (!padla) break;
+      rekordy.splice(r0); nawigacja.splice(n0); log(`  ↻ awaria karty — ponawiam ${sekcja} (próba ${proba + 1})`);
+      if (proba === 6) nawigacja.push({ rozmiar, krok: sekcja, blad: "awaria przeglądarki — 6 prób nieudanych" });
+      }
     }
   }
   return { rekordy, nawigacja };

@@ -2,23 +2,32 @@
 // Rejestr województw dodanych generatorem (bez importów modułów gry — bezpieczny dla cykli). Wpięty w: engine/zpn.ts,
 // engine/regiony.ts, engine/kalendarz.ts, engine/regulyZpn.ts, engine/region.ts, engine/ppZpn.ts, engine/zmiany.ts,
 // data/nazwyLigOficjalne.ts, ui/NowaGra.tsx, ui/PrzegladLig.tsx (haki opisane w scripts/wojewodztwa/README.md).
-export type KodZpnGen = "LOD" | "PKR" | "SWK";
-export type RegionZpnGen = "lodzkie" | "podkarpackie" | "swietokrzyskie";
+export type KodZpnGen = "LOD" | "LUBL" | "MAZ" | "PKR" | "SWK" | "WLKP";
+export type RegionZpnGen = "lodzkie" | "lubelskie" | "mazowieckie" | "podkarpackie" | "swietokrzyskie" | "wielkopolskie";
 export interface WojGen { woj: string; prefiks: string; etykieta: string; kod: KodZpnGen; region: RegionZpnGen; najnizsza: string; barwy: [string, string]; sasiad?: string; sasiadNazwa?: [string, string]; zawody?: string[]; praca?: string[] }
 export const WOJ_GEN: WojGen[] = [
   { woj: "łódzkie", prefiks: "Łódzkie", etykieta: "Łódzkie", kod: "LOD", region: "lodzkie", najnizsza: "klasa B", barwy: ["#c8102e", "#ffd700"] },
+  { woj: "lubelskie", prefiks: "Lubelskie", etykieta: "Lubelskie", kod: "LUBL", region: "lubelskie", najnizsza: "klasa B", barwy: ["#d4213d", "#ffffff"], sasiad: "Ukraina" },
+  { woj: "mazowieckie", prefiks: "Mazowieckie", etykieta: "Mazowieckie", kod: "MAZ", region: "mazowieckie", najnizsza: "klasa B", barwy: ["#c8102e", "#ffffff"] },
   { woj: "podkarpackie", prefiks: "Podkarpackie", etykieta: "Podkarpackie", kod: "PKR", region: "podkarpackie", najnizsza: "klasa B", barwy: ["#1d5b3a", "#f2c200"], sasiad: "Ukraina", sasiadNazwa: ["Ukrainy", "ukraińskim"], zawody: ["mechanik lotniczy", "pracownik rafinerii", "hutnik szkła", "rolnik"], praca: ["w zakładach lotniczych", "w rafinerii", "w hucie szkła", "w przetwórni mleka", "w fabryce mebli"] },
   { woj: "świętokrzyskie", prefiks: "Świętokrzyskie", etykieta: "Świętokrzyskie", kod: "SWK", region: "swietokrzyskie", najnizsza: "klasa B", barwy: ["#1f5aa6", "#f2c200"], zawody: ["pracownik kamieniołomu", "pracownik cementowni", "sadownik", "rolnik"], praca: ["w kamieniołomie", "w cementowni", "w zakładzie wapienniczym", "w sadzie owocowym", "w odlewni"] },
+  { woj: "wielkopolskie", prefiks: "Wielkopolskie", etykieta: "Wielkopolskie", kod: "WLKP", region: "wielkopolskie", najnizsza: "klasa B", barwy: ["#c8102e", "#1b3f8b"] },
 ];
 
 /** Dane ZPN w formacie engine/zpn.ts (DaneZpn). Źródła regulaminów w komentarzach; braki — w raporcie generatora. */
 export const ZPN_GEN = {
   // RR ŁZPN 2026/27 (uchwała XXVI/38/2026): § 25 (młodzieżowcy rocznik 2006+, obywatele polscy: IV liga i okręgowa 2, klasa A 1, klasa B 0), § 15 (1 zawodnik spoza UE na boisku; Ukraińcy nie liczeni), § 32 ust. 1 (7 wymian w IV lidze, okręgowej, A i B); Regulamin PP ŁZPN (zał. 1 do RR) § 4/§ 15 (karne po 90 min, dogrywka tylko w finale), § 17 (7 wymian); Aneks nr 1 § 3 ust. 5 (baraże wicemistrzów okręgówek — dwumecze).
   LOD: { kod: "LOD" as const, region: "lodzkie" as const, woj: "łódzkie", prefiksy: ["Łódzkie"], wzorLigi: /(liga|—) łódzka/i, mian: "Łódzki ZPN", dop: "Łódzkiego ZPN", skrot: "ŁZPN", przymiotnik: "Łódzka", pucharKrotki: "Puchar Polski na szczeblu ŁZPN", okregi: ["Łódź", "Piotrków Trybunalski", "Sieradz", "Skierniewice"], mlodziezowcy: {"IV": 2, "OKR": 2, "A": 1, "B": 0}, mlodziezowiecPolak: true, spozaUE: {"IV": 1, "OKR": 1, "A": 1, "B": 1}, zmiany: {"IV": 7, "OKR": 7, "A": 7, "B": 7}, dogrywkaPuchar: "final", dogrywkaBaraz: true, barazDwumecz: true },
+  // LZPN 2026/27: Regulamin seniorskich rozgrywek mistrzowskich LZPN 2026/27 (lzpn.pl/regulaminy), zał. 2: młodzieżowiec (obywatel polski, rocznik 2005 i młodsi) — IV liga 1, okręgowa 1, A 1, B 0; cudzoziemcy spoza UE na boisku — IV, okręgowa, A po 2, B 1; zał. 2A: zmiany — IV liga 7, okręgowa i A 7, B 9; zał. 7 pkt 9 — baraże: remis → od razu karne; Regulamin PP LZPN § 3.7 — do finałów LZPN/Oddziałów karne, od finałów stref do finału wojewódzkiego dogrywka.
+  LUBL: { kod: "LUBL" as const, region: "lubelskie" as const, woj: "lubelskie", prefiksy: ["Lubelskie"], wzorLigi: /(liga|—) lubelska/i, mian: "Lubelski ZPN", dop: "Lubelskiego ZPN", skrot: "LZPN Lublin", przymiotnik: "Lubelska", pucharKrotki: "Puchar Polski na szczeblu Lubelskiego ZPN", okregi: ["Lublin", "Biała Podlaska", "Chełm", "Zamość"], mlodziezowcy: {"IV": 1, "OKR": 1, "A": 1, "B": 0}, spozaUE: {"IV": 2, "OKR": 2, "A": 2, "B": 1}, zmiany: {"IV": 7, "OKR": 7, "A": 7, "B": 9}, dogrywkaPuchar: "final", dogrywkaBaraz: false, mlodziezowiecPolak: true, rundyWojewodzkie: ["Półfinał", "Finał"] },
+  // Regulamin Rozgrywek Mazowieckiego ZPN 2026/27: § 8 (młodzieżowcy obywatele polscy, rocznik 2006+: IV liga 2, V liga 1, ligi okręgowe 1, klasy A/B 0), § 7 (3 zawodników spoza UE na boisku — uchw. PZPN XI/200), § 21 ust. 8–9 (7 wymian w IV/V lidze, LO, A i B; klasa B Delegatury Płock — zmiany powrotne). Puchar: Regulamin PP na szczeblu MZPN 2026/27 (zał. nr 9 do RR) § 3 — na każdym etapie przy remisie od razu karne, § 8 — 7 wymian, bez obowiązku młodzieżowca.
+  MAZ: { kod: "MAZ" as const, region: "mazowieckie" as const, woj: "mazowieckie", prefiksy: ["Mazowieckie"], wzorLigi: /(liga|—) mazowiecka/i, mian: "Mazowiecki ZPN", dop: "Mazowieckiego ZPN", skrot: "MZPN Warszawa", przymiotnik: "Mazowiecka", pucharKrotki: "DONGFENG Mazowiecki Puchar Polski", okregi: ["Warszawa", "Ciechanów", "Ostrołęka", "Płock", "Radom", "Siedlce"], mlodziezowcy: {"IV": 2, "V": 1, "OKR": 1, "A": 0, "B": 0}, mlodziezowiecPolak: true, spozaUE: {"IV": 3, "V": 3, "OKR": 3, "A": 3, "B": 3}, zmiany: {"IV": 7, "V": 7, "OKR": 7, "A": 7, "B": 7}, dogrywkaPuchar: "nigdy", dogrywkaBaraz: false },
   // Regulamin Rozgrywek Podkarpackiego ZPN 2026/27: § 17 (młodzieżowiec — obywatel polski lub szkolony w PZPN, rocznik 2006+: IV liga i okręgowa po 1), § 16 (spoza UE: IV liga 3, niższe 2), wymiany seniorów — 8 zawodników; baraże o IV ligę — mecze, dogrywka i karne. Dogrywka w pucharze — regulamin PP nie analizowany (przyjęto: finał). Puchar: etap podokręgów — remis → od razu karne; półfinały i finał wojewódzki — dogrywka i karne (Regulamin WPP 2026/27, pkt 4.2–4.3).
   PKR: { kod: "PKR" as const, region: "podkarpackie" as const, woj: "podkarpackie", prefiksy: ["Podkarpackie"], wzorLigi: /(liga|—) podkarpacka/i, mian: "Podkarpacki ZPN", dop: "Podkarpackiego ZPN", skrot: "PZPN Rzeszów", przymiotnik: "Podkarpacka", pucharKrotki: "Puchar Polski na szczeblu Podkarpackiego ZPN", okregi: ["Rzeszów", "Dębica", "Jarosław", "Krosno", "Stalowa Wola"], mlodziezowcy: {"IV": 1, "OKR": 1, "A": 0, "B": 0}, spozaUE: {"IV": 3, "OKR": 2, "A": 2, "B": 2}, zmiany: {"IV": 8, "OKR": 8, "A": 8, "B": 8}, dogrywkaPuchar: "od18", dogrywkaBaraz: true, rundyWojewodzkie: ["Półfinał", "Finał"] },
   // ŚZPN: puchar — regulamin PP ŚZPN 2025/26 §5 (obowiązkowo III/IV liga i okręgowa, 1 zawodnik spoza UE na boisku, bez obowiązku młodzieżowca), §10 (do półfinałów od razu karne, finał — dogrywka); baraże o okręgówkę — kom. 24/2024-25 (dogrywka i karne, 5 zmian, 1 młodzieżowiec). Młodzieżowcy/zmiany/spoza UE w lidze 2026/27 — PRZYJĘTO wg baraży 2024/25 (regulamin 2026/27 niedostępny).
   SWK: { kod: "SWK" as const, region: "swietokrzyskie" as const, woj: "świętokrzyskie", prefiksy: ["Świętokrzyskie"], wzorLigi: /(liga|—) świętokrzyska/i, mian: "Świętokrzyski ZPN", dop: "Świętokrzyskiego ZPN", skrot: "ŚZPN", przymiotnik: "Świętokrzyska", pucharKrotki: "Puchar Polski na szczeblu ŚZPN", okregi: ["Kielce", "Sandomierz"], mlodziezowcy: {"IV": 1, "OKR": 1, "A": 0, "B": 0}, spozaUE: {"IV": 1, "OKR": 1, "A": 1, "B": 1}, zmiany: {"IV": 5, "OKR": 5, "A": 5, "B": 5}, dogrywkaPuchar: "final", dogrywkaBaraz: true },
+  // WZPN 2026/27: Regulamin rozgrywek seniorów IV ligi, klas niższych i młodzieżowych WZPN 2026/27 (uchw. VIII/93/2026, zm. 08/2026): §10 — 1 młodzieżowiec (rocznik 2006 i młodsi, obywatel polski lub szkolony w PZPN) przez cały mecz w IV i Piątej lidze, w okręgowej, A i B bez obowiązku; §9 — dowolna liczba cudzoziemców spoza UE (amatorzy z legalnym pobytem); §28 ust. 8 — wymiana 9 zawodników (IV liga–klasa B), klasa C oldbojów — zmiany powrotne; zał. 1 pkt VII.11 — baraże: remis w dwumeczu → od razu karne; Regulamin PP WZPN II.5–6 — karne, dogrywka tylko w finale wojewódzkim.
+  WLKP: { kod: "WLKP" as const, region: "wielkopolskie" as const, woj: "wielkopolskie", prefiksy: ["Wielkopolskie"], wzorLigi: /(liga|—) wielkopolska/i, mian: "Wielkopolski ZPN", dop: "Wielkopolskiego ZPN", skrot: "WZPN", przymiotnik: "Wielkopolska", pucharKrotki: "Puchar Polski na szczeblu WZPN", okregi: ["Poznań", "Kalisz", "Konin", "Leszno", "Piła"], mlodziezowcy: {"IV": 1, "V": 1, "OKR": 0, "A": 0, "B": 0}, spozaUE: {"IV": 99, "OKR": 99, "A": 99, "B": 99}, zmiany: {"IV": 9, "OKR": 9, "A": 9, "B": 9}, dogrywkaPuchar: "final", dogrywkaBaraz: false, rundyWojewodzkie: ["1/16 finału", "1/8 finału", "Ćwierćfinał", "Półfinał", "Finał"] },
 };
 
 /** Kalendarz szczebli: start jesieni/wiosny z terminarzy regiowyniki.pl 2026/27; urlopy/przygotowania — typowy rytm szczebla. */
@@ -27,6 +36,15 @@ export const KAL_GEN: { re: RegExp; k: { startJesien: [number, number]; startWio
   { re: /okręgowa — łódzka/i, k: { startJesien: [8, 13], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /klasa a — łódzka/i, k: { startJesien: [8, 21], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /klasa b — łódzka/i, k: { startJesien: [8, 29], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /iv liga lubelska/i, k: { startJesien: [8, 7], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /okręgowa — lubelska/i, k: { startJesien: [8, 15], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa a — lubelska/i, k: { startJesien: [8, 15], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa b — lubelska/i, k: { startJesien: [9, 12], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /iv liga mazowiecka/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /v liga — mazowiecka/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /okręgowa — mazowiecka/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa a — mazowiecka/i, k: { startJesien: [8, 22], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa b — mazowiecka/i, k: { startJesien: [8, 22], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /iv liga podkarpacka/i, k: { startJesien: [8, 7], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /okręgowa — podkarpacka/i, k: { startJesien: [8, 14], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /klasa a — podkarpacka/i, k: { startJesien: [8, 22], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
@@ -35,6 +53,11 @@ export const KAL_GEN: { re: RegExp; k: { startJesien: [number, number]; startWio
   { re: /okręgowa — świętokrzyska/i, k: { startJesien: [8, 15], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /klasa a — świętokrzyska/i, k: { startJesien: [8, 23], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /klasa b — świętokrzyska/i, k: { startJesien: [8, 23], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /iv liga wielkopolska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /v liga — wielkopolska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /okręgowa — wielkopolska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa a — wielkopolska/i, k: { startJesien: [8, 15], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa b — wielkopolska/i, k: { startJesien: [8, 16], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
 ];
 
 type Baraz = { od: number; do: number; format: "mecz" | "dwumecz" | "turniej"; dogrywka: boolean; uczestnikow: number; awansuje: number; vsWyzsza?: "przedostatni" | "pierwszySpadkowy" | "ostatniUtrzymany" | [number, number] };
@@ -44,12 +67,23 @@ export const REGULY_GEN: Record<string, { domyslna: Regula; podokregi?: [RegExp,
   "LOD:IV>OKR": { domyslna: {"awans": 1, "spadekMin": 4, "opis": "Mistrzowie 4 grup okręgówki awansują do IV ligi; wicemistrzowie grają baraż (dwa etapy dwumeczów, pary losowane) — z IV ligi spadają 15.–18. (Aneks nr 1 ŁZPN § 3–4).", "baraz": {"od": 2, "do": 2, "format": "dwumecz", "dogrywka": true, "uczestnikow": 4, "awansuje": 1}} },
   "LOD:OKR>A": { domyslna: {"awans": 1, "spadekMin": 3, "opis": "Mistrzowie 8 grup klasy A awansują; z okręgówki spadają 14.–16.; gdy okręgówki liczyłyby < 64 drużyn — baraże wicemistrzów klasy A (Aneks nr 1 § 3 ust. 6–7, § 4; zasady baraży ustala WGiE ŁZPN — w grze przyjęto dwumecze 8 wicemistrzów o 4 miejsca, co domyka bilans 4×16).", "baraz": {"od": 2, "do": 2, "format": "dwumecz", "dogrywka": true, "uczestnikow": 8, "awansuje": 4}} },
   "LOD:A>B": { domyslna: {"awans": 1, "spadekMin": 2, "opis": "Mistrzowie 12 grup klasy B awansują; z klasy A spadają 2 ostatnie drużyny (Aneks nr 1 § 3 ust. 8, § 4 ust. 3)."} },
+  "LUBL:IV>OKR": { domyslna: {"awans": 1, "spadekMin": 3, "opis": "Mistrzowie 4 klas okręgowych (Lublin, Biała Podlaska, Chełm, Zamość) awansują; 4 wicemistrzów gra po losowaniu dwustopniowy baraż (półfinał, finał; remis → karne) o 1 miejsce; z Macron 4. Ligi spadają 13.–16. (tyle, by liga liczyła 16 drużyn: o 1 mniej przy awansie wicemistrza do 3. ligi, więcej przy spadkach lubelskich klubów z 3. ligi) (zał. 7 LZPN 2026/27).", "baraz": {"od": 2, "do": 2, "format": "turniej", "dogrywka": false, "uczestnikow": 4, "awansuje": 1}} },
+  "LUBL:OKR>A": { domyslna: {"awans": 1, "spadekMin": 0, "opis": "Lublin: mistrzowie 3 grup klasy A awansują (przy awansie wicemistrza okręgówki do IV ligi także najlepszy wicemistrz A); okręgowa Lublin (14 drużyn) bez spadków poza spadkami z IV ligi (zał. 7 LZPN 2026/27)."}, podokregi: [[/Biała Podlaska/, {"awans": 2, "spadekMin": 1, "opis": "Biała Podlaska: 1.–2. klasy A awansują; 3. gra baraż z 15. drużyną okręgówki (remis → karne); z okręgówki spada 16. (+ spadki z IV ligi).", "baraz": {"od": 3, "do": 3, "format": "mecz", "dogrywka": false, "uczestnikow": 2, "awansuje": 1, "vsWyzsza": "przedostatni"}}], [/Chełm/, {"awans": 2, "spadekMin": 2, "opis": "Chełm: 1.–2. klasy A awansują; z okręgówki spadają 13.–14. (+ spadki z IV ligi)."}], [/Zamość/, {"awans": 3, "spadekMin": 2, "opis": "Zamość: 1.–3. klasy A awansują; z okręgówki spadają 15.–16. (+ spadki z IV ligi)."}]] },
+  "LUBL:A>B": { domyslna: {"awans": 1, "spadekMin": 2, "opis": "Lublin: mistrzowie 4 grup klasy B + 3 najlepszych wicemistrzów awansują; z klasy A spadają 13.–14. każdej grupy (zał. 7 LZPN 2026/27)."}, podokregi: [[/Biała Podlaska/, {"awans": 1, "spadekMin": 2, "opis": "Biała Podlaska: mistrzowie 2 grup klasy B awansują; z klasy A spadają 14.–15."}], [/Chełm/, {"awans": 2, "spadekMin": 2, "opis": "Chełm: 1.–2. klasy B awansują; z klasy A spadają 11.–12."}], [/Zamość/, {"awans": 2, "spadekMin": 3, "opis": "Zamość: 1.–2. obu grup klasy B awansują; z klasy A spadają 12.–14."}]] },
+  "MAZ:IV>V": { domyslna: {"awans": 2, "spadekMin": 1, "opis": "Miejsca 1.–2. obu grup V ligi awansują do IV ligi (4 drużyny); z IV ligi spada co najmniej ostatni — tyle, by IV liga 2027/28 liczyła 18 (zasady MZPN po sezonie 2026/27)."} },
+  "MAZ:V>OKR": { domyslna: {"awans": 1, "spadekMin": 1, "opis": "Mistrzowie 6 lig okręgowych awansują + zwycięzcy 3 baraży wicemistrzów LO (V liga 2027/28 — 32 drużyny).", "baraz": {"od": 2, "do": 2, "format": "dwumecz", "dogrywka": false, "uczestnikow": 6, "awansuje": 3}} },
+  "MAZ:OKR>A": { domyslna: {"awans": 2, "spadekMin": 1, "opis": "Z każdej grupy klasy A awansują 2 najwyżej sklasyfikowane drużyny; z LO spada tyle, by grupa liczyła 16 (Płock 14)."} },
+  "MAZ:A>B": { domyslna: {"awans": 2, "spadekMin": 1, "opis": "Z klasy B awansują 2 najlepsze drużyny; w grupach warszawskich tylko mistrzowie + baraż wicemistrzów o 4 miejsca."}, podokregi: [[/Warszawa/, {"awans": 1, "spadekMin": 1, "opis": "Klasa B grup warszawskich: mistrzowie awansują, wicemistrzowie grają baraże o 4 miejsca w klasie A.", "baraz": {"od": 2, "do": 2, "format": "dwumecz", "dogrywka": false, "uczestnikow": 8, "awansuje": 4}}]] },
   "PKR:IV>OKR": { domyslna: {"awans": 1, "spadekMin": 4, "opis": "Mistrzowie 5 okręgówek (podokręgów) awansują + zwycięzca baraży 4 najlepszych wicemistrzów (półfinały 1–4, 2–3 i finał, jeden mecz, dogrywka i karne); z IV ligi spadają bazowo 14.–18., a liczba spadkowiczów rośnie o spadki z III ligi i maleje przy awansie wicemistrza przez baraże PZPN — co najmniej 15.–18. (Regulamin Podkarpackiego ZPN 2026/27, IV liga ust. 6 pkt 2–3).", "baraz": {"od": 2, "do": 2, "format": "turniej", "dogrywka": true, "uczestnikow": 4, "awansuje": 1}} },
   "PKR:OKR>A": { domyslna: {"awans": 1, "spadekMin": 3, "opis": "Mistrzowie grup klasy A awansują do okręgówki swojego podokręgu (Krosno: 1 z grupy; Rzeszów: 1.–2.); z okręgówki spadają 14.–16. (Rzeszów: uchwała podokręgu pkt 6; liczba może wzrosnąć przy spadkach z IV ligi)."}, podokregi: [[/Rzeszów/, {"awans": 2, "spadekMin": 3, "opis": "Podokręg Rzeszów: z klas A I–III awansują 1.–2. (A III → okręgowa Stalowa Wola); z okręgówki spadają 14.–16. (uchwała Podokręgu Rzeszów 2026/27, pkt 6, 12–14)."}]] },
   "PKR:A>B": { domyslna: {"awans": 1, "spadekMin": 2, "opis": "Mistrzowie grup klasy B awansują (Krosno: po 1 z grupy + baraż przy nierównych grupach; Dębica: mistrzowie B1, B2 + baraż)."}, podokregi: [[/Rzeszów/, {"awans": 2, "spadekMin": 2, "opis": "Podokręg Rzeszów: z B I–IV awansują 1.–2., z B V–VII — 1.–5. (nowa grupa A IV); z A I–II spadają 13.–14. (uchwała Podokręgu Rzeszów, pkt 12–19)."}]] },
   "SWK:IV>OKR": { domyslna: {"awans": 1, "spadekMin": 0, "opis": "Mistrz Świętokrzyskiej Klasy Okręgowej awansuje do KEEZA 4 Ligi (jedna grupa okręgowa); liczba spadkowiczów z IV ligi zależy od spadków z III ligi gr. IV i awansu wicemistrza przez baraże PZPN (tak, by liga liczyła 18 drużyn; regulamin ŚZPN 2026/27 niedostępny)."} },
   "SWK:OKR>A": { domyslna: {"awans": 1, "spadekMin": 3, "opis": "Mistrzowie 3 grup klasy A awansują; drużyny z kolejnych miejsc grają baraż (półfinały i finał, remis → dogrywka i karne) o 1 miejsce w okręgówce (kom. WG ŚZPN 24/2024-25).", "baraz": {"od": 2, "do": 2, "format": "turniej", "dogrywka": true, "uczestnikow": 4, "awansuje": 1}} },
   "SWK:A>B": { domyslna: {"awans": 1, "spadekMin": 2, "opis": "Mistrz grupy klasy B awansuje do klasy A swojego podokręgu (Kielce / Sandomierz); spadek z klasy A zmienny."} },
+  "WLKP:IV>V": { domyslna: {"awans": 1, "spadekMin": 1, "opis": "Mistrzowie 3 grup Piątej ligi awansują; wicemistrzowie i najniżej sklasyfikowany nie spadający zespół IV ligi grają dwustopniowy baraż (półfinał i finał, gospodarzem czwartoligowiec lub lepszy bilans) o 1 miejsce; z IV ligi spadają 17.–18. — o 1 mniej, gdy wicemistrz wygra baraż o 3. ligę, i o 1 więcej za każdego wielkopolskiego spadkowicza z 3. ligi (zał. 1 WZPN 2026/27, I.3–4).", "baraz": {"od": 2, "do": 2, "format": "turniej", "dogrywka": false, "uczestnikow": 4, "awansuje": 1, "vsWyzsza": "ostatniUtrzymany"}} },
+  "WLKP:V>OKR": { domyslna: {"awans": 1, "spadekMin": 3, "opis": "Mistrzowie 6 grup okręgówki awansują; 6 wicemistrzów gra dwumecze (losowanie par, remis → karne) o 3 miejsca; z Piątej ligi spadają 14.–16. (+ dodatkowe spadki z IV ligi) (zał. 1 WZPN 2026/27, II–III).", "baraz": {"od": 2, "do": 2, "format": "dwumecz", "dogrywka": false, "uczestnikow": 6, "awansuje": 3}} },
+  "WLKP:OKR>A": { domyslna: {"awans": 2, "spadekMin": 3, "opis": "Z każdej z 9 grup klasy A awansują 1. i 2. drużyna; z okręgówki spadają 14.–16. i najsłabsze 13. drużyny wg tabeli pomocniczej (zał. 1 WZPN 2026/27, III–IV)."} },
+  "WLKP:A>B": { domyslna: {"awans": 2, "spadekMin": 3, "opis": "Z klasy B awansują 1. i 2. drużyna każdej grupy; z klasy A spadają 12.–14. (+ dodatkowe spadki z okręgówki) (zał. 1 WZPN 2026/27, IV–V)."} },
 };
 
 /** Oficjalne nazwy rozgrywek (sponsor tytularny, numeracja grup) — wg komunikatów ZPN wskazanych w konfiguracji. */
@@ -79,6 +113,59 @@ export const NAZWY_GEN: Record<string, string> = {
   "Klasa B — łódzka (gr. X)": "Klasa B grupa 10 (ŁZPN)",
   "Klasa B — łódzka (gr. XI)": "Klasa B grupa 11 (ŁZPN)",
   "Klasa B — łódzka (gr. XII)": "Klasa B grupa 12 (ŁZPN)",
+  "IV liga lubelska": "Macron 4. Liga",
+  "Klasa okręgowa — lubelska (Biała Podlaska)": "Klasa okręgowa Biała Podlaska",
+  "Klasa okręgowa — lubelska (Chełm)": "Klasa okręgowa Chełm",
+  "Klasa okręgowa — lubelska (Lublin)": "Klasa okręgowa Lublin",
+  "Klasa okręgowa — lubelska (Zamość)": "Klasa okręgowa Zamość",
+  "Klasa A — lubelska (Biała Podlaska)": "Klasa A Biała Podlaska",
+  "Klasa A — lubelska (Chełm)": "Klasa A Chełm",
+  "Klasa A — lubelska (Lublin I)": "Klasa A Lublin, grupa 1",
+  "Klasa A — lubelska (Lublin II)": "Klasa A Lublin, grupa 2",
+  "Klasa A — lubelska (Lublin III)": "Klasa A Lublin, grupa 3",
+  "Klasa A — lubelska (Zamość)": "Klasa A Zamość",
+  "Klasa B — lubelska (Biała Podlaska I)": "Klasa B Biała Podlaska, grupa 1",
+  "Klasa B — lubelska (Biała Podlaska II)": "Klasa B Biała Podlaska, grupa 2",
+  "Klasa B — lubelska (Chełm)": "Klasa B Chełm",
+  "Klasa B — lubelska (Lublin I)": "Klasa B Lublin, grupa 1",
+  "Klasa B — lubelska (Lublin II)": "Klasa B Lublin, grupa 2",
+  "Klasa B — lubelska (Lublin III)": "Klasa B Lublin, grupa 3",
+  "Klasa B — lubelska (Lublin IV)": "Klasa B Lublin, grupa 4",
+  "Klasa B — lubelska (Zamość I)": "Klasa B Zamość, grupa 1",
+  "Klasa B — lubelska (Zamość II)": "Klasa B Zamość, grupa 2",
+  "IV liga mazowiecka": "Decathlon IV Liga Mazowiecka",
+  "V liga — mazowiecka (gr. I)": "Decathlon V Liga Mazowiecka, gr. 1",
+  "V liga — mazowiecka (gr. II)": "Decathlon V Liga Mazowiecka, gr. 2",
+  "Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka)": "KEEZA Liga Okręgowa — Ciechanów-Ostrołęka",
+  "Klasa okręgowa — mazowiecka (Płock)": "KEEZA Liga Okręgowa — Płock",
+  "Klasa okręgowa — mazowiecka (Radom)": "KEEZA Liga Okręgowa — Radom",
+  "Klasa okręgowa — mazowiecka (Siedlce)": "KEEZA Liga Okręgowa — Siedlce",
+  "Klasa okręgowa — mazowiecka (Warszawa I)": "KEEZA Liga Okręgowa — Warszawa I",
+  "Klasa okręgowa — mazowiecka (Warszawa II)": "KEEZA Liga Okręgowa — Warszawa II",
+  "Klasa A — mazowiecka (Ciechanów-Ostrołęka)": "KEEZA A Klasa — Ciechanów-Ostrołęka",
+  "Klasa A — mazowiecka (Płock)": "KEEZA A Klasa — Płock",
+  "Klasa A — mazowiecka (Radom I)": "KEEZA A Klasa — Radom I",
+  "Klasa A — mazowiecka (Radom II)": "KEEZA A Klasa — Radom II",
+  "Klasa A — mazowiecka (Siedlce)": "KEEZA A Klasa — Siedlce",
+  "Klasa A — mazowiecka (Warszawa I)": "KEEZA A Klasa — Warszawa I",
+  "Klasa A — mazowiecka (Warszawa II)": "KEEZA A Klasa — Warszawa II",
+  "Klasa A — mazowiecka (Warszawa III)": "KEEZA A Klasa — Warszawa III",
+  "Klasa A — mazowiecka (Warszawa IV)": "KEEZA A Klasa — Warszawa IV",
+  "Klasa B — mazowiecka (Ciechanów)": "KEEZA B Klasa — Ciechanów",
+  "Klasa B — mazowiecka (Ostrołęka)": "KEEZA B Klasa — Ostrołęka",
+  "Klasa B — mazowiecka (Płock)": "KEEZA B Klasa — Płock",
+  "Klasa B — mazowiecka (Radom I)": "KEEZA B Klasa — Radom I",
+  "Klasa B — mazowiecka (Radom II)": "KEEZA B Klasa — Radom II",
+  "Klasa B — mazowiecka (Siedlce I)": "KEEZA B Klasa — Siedlce I",
+  "Klasa B — mazowiecka (Siedlce II)": "KEEZA B Klasa — Siedlce II",
+  "Klasa B — mazowiecka (Warszawa I)": "KEEZA B Klasa — Warszawa I",
+  "Klasa B — mazowiecka (Warszawa II)": "KEEZA B Klasa — Warszawa II",
+  "Klasa B — mazowiecka (Warszawa III)": "KEEZA B Klasa — Warszawa III",
+  "Klasa B — mazowiecka (Warszawa IV)": "KEEZA B Klasa — Warszawa IV",
+  "Klasa B — mazowiecka (Warszawa V)": "KEEZA B Klasa — Warszawa V",
+  "Klasa B — mazowiecka (Warszawa VI)": "KEEZA B Klasa — Warszawa VI",
+  "Klasa B — mazowiecka (Warszawa VII)": "KEEZA B Klasa — Warszawa VII",
+  "Klasa B — mazowiecka (Warszawa VIII)": "KEEZA B Klasa — Warszawa VIII",
   "IV liga podkarpacka": "IV liga podkarpacka",
   "Klasa okręgowa — podkarpacka (Dębica)": "Klasa Okręgowa — Podokręg Dębica",
   "Klasa okręgowa — podkarpacka (Jarosław)": "Klasa Okręgowa — Podokręg Jarosław",
@@ -127,33 +214,86 @@ export const NAZWY_GEN: Record<string, string> = {
   "Klasa B — świętokrzyska (Kielce I)": "Świętokrzyska KEEZA Klasa B (Kielce I)",
   "Klasa B — świętokrzyska (Kielce II)": "Świętokrzyska KEEZA Klasa B (Kielce II)",
   "Klasa B — świętokrzyska (Sandomierz)": "Świętokrzyska KEEZA Klasa B (Sandomierz)",
+  "IV liga wielkopolska": "MetaLaser IV Liga",
+  "V liga — wielkopolska (gr. I)": "REDBOX V Liga, grupa 1",
+  "V liga — wielkopolska (gr. II)": "REDBOX V Liga, grupa 2",
+  "V liga — wielkopolska (gr. III)": "REDBOX V Liga, grupa 3",
+  "Klasa okręgowa — wielkopolska (gr. I)": "REDBOX Klasa Okręgowa, grupa 1",
+  "Klasa okręgowa — wielkopolska (gr. II)": "REDBOX Klasa Okręgowa, grupa 2",
+  "Klasa okręgowa — wielkopolska (gr. III)": "REDBOX Klasa Okręgowa, grupa 3",
+  "Klasa okręgowa — wielkopolska (gr. IV)": "REDBOX Klasa Okręgowa, grupa 4",
+  "Klasa okręgowa — wielkopolska (gr. V)": "REDBOX Klasa Okręgowa, grupa 5",
+  "Klasa okręgowa — wielkopolska (gr. VI)": "REDBOX Klasa Okręgowa, grupa 6",
+  "Klasa A — wielkopolska (gr. I)": "PROTON A Klasa, grupa 1",
+  "Klasa A — wielkopolska (gr. II)": "PROTON A Klasa, grupa 2",
+  "Klasa A — wielkopolska (gr. III)": "PROTON A Klasa, grupa 3",
+  "Klasa A — wielkopolska (gr. IV)": "PROTON A Klasa, grupa 4",
+  "Klasa A — wielkopolska (gr. V)": "PROTON A Klasa, grupa 5",
+  "Klasa A — wielkopolska (gr. VI)": "PROTON A Klasa, grupa 6",
+  "Klasa A — wielkopolska (gr. VII)": "PROTON A Klasa, grupa 7",
+  "Klasa A — wielkopolska (gr. VIII)": "PROTON A Klasa, grupa 8",
+  "Klasa A — wielkopolska (gr. IX)": "PROTON A Klasa, grupa 9",
+  "Klasa B — wielkopolska (gr. I)": "PROTON B Klasa, grupa 1",
+  "Klasa B — wielkopolska (gr. II)": "PROTON B Klasa, grupa 2",
+  "Klasa B — wielkopolska (gr. III)": "PROTON B Klasa, grupa 3",
+  "Klasa B — wielkopolska (gr. IV)": "PROTON B Klasa, grupa 4",
+  "Klasa B — wielkopolska (gr. V)": "PROTON B Klasa, grupa 5",
+  "Klasa B — wielkopolska (gr. VI)": "PROTON B Klasa, grupa 6",
+  "Klasa B — wielkopolska (gr. VII)": "PROTON B Klasa, grupa 7",
+  "Klasa B — wielkopolska (gr. VIII)": "PROTON B Klasa, grupa 8",
+  "Klasa B — wielkopolska (gr. IX)": "PROTON B Klasa, grupa 9",
+  "Klasa B — wielkopolska (gr. X)": "PROTON B Klasa, grupa 10",
+  "Klasa B — wielkopolska (gr. XI)": "PROTON B Klasa, grupa 11",
+  "Klasa B — wielkopolska (gr. XII)": "PROTON B Klasa, grupa 12",
+  "Klasa B — wielkopolska (gr. XIII)": "PROTON B Klasa, grupa 13",
+  "Klasa B — wielkopolska (gr. XIV)": "PROTON B Klasa, grupa 14",
 };
 
 export const MEDIA_GEN: Record<string, { gazeta: string; tv: string; radio: string; portal: string }> = {
   LOD: {"gazeta": "Dziennik Łódzki", "tv": "TVP3 Łódź", "radio": "Radio Łódź", "portal": "dzienniklodzki.pl"},
+  LUBL: {"gazeta": "Dziennik Wschodni", "tv": "TVP3 Lublin", "radio": "Radio Lublin", "portal": "dziennikwschodni.pl"},
+  MAZ: {"gazeta": "Tygodnik Siedlecki", "tv": "TVP3 Warszawa", "radio": "Polskie Radio RDC", "portal": "tygodniksiedlecki.com"},
   PKR: {"gazeta": "Nowiny", "tv": "TVP3 Rzeszów", "radio": "Polskie Radio Rzeszów", "portal": "nowiny24.pl"},
   SWK: {"gazeta": "Echo Dnia", "tv": "TVP3 Kielce", "radio": "Radio Kielce", "portal": "echodnia.eu"},
+  WLKP: {"gazeta": "Głos Wielkopolski", "tv": "TVP3 Poznań", "radio": "Radio Poznań", "portal": "gloswielkopolski.pl"},
 };
 export const BRANZE_GEN: Record<string, string[]> = {
   LOD: ["zakład włókienniczy", "kopalnia węgla brunatnego", "elektrownia", "przetwórnia owoców", "producent AGD", "firma logistyczna"],
+  LUBL: ["cukrownia", "przetwórnia owoców", "gospodarstwo rolne", "zakład zbożowy", "producent maszyn rolniczych", "firma transportowa"],
+  MAZ: ["sad jabłoniowy", "firma logistyczna", "rafineria", "producent mebli", "mleczarnia", "firma budowlana"],
   PKR: ["zakład lotniczy", "huta szkła", "rafineria", "przetwórnia mleka", "producent mebli", "firma transportowa"],
   SWK: ["kamieniołom", "cementownia", "zakład wapienniczy", "sad owocowy", "uzdrowisko", "odlewnia"],
+  WLKP: ["zakład mięsny", "producent okien", "firma logistyczna", "gospodarstwo rolne", "fabryka mebli", "browar"],
 };
 export const PP_GEN: Record<string, any> = {
   LOD: {"obow": ["III", "IV", "OKR"], "dobr": ["A", "B"], "nz": true, "etapI": "podokreg", "kwotaInne": 2, "warstwy": [["NZ", "B"], ["A"], ["OKR"], ["IV", "III"]], "rundyII": ["Ćwierćfinał", "Półfinał", "Finał"], "dogI": false, "dogIIod": 2, "nazwaEtapuI": "eliminacje w okręgach ŁZPN (Łódź, Piotrków Trybunalski, Sieradz, Skierniewice)", "zmiany": 7, "zrodlo": "Regulamin PP ŁZPN 2026/27 (zał. nr 1 do uchwały XXVI/38/2026): obowiązkowo III i IV liga oraz okręgowa, A i B po deklaracji, drużyny szkolne/niezrzeszone (§3, §10); remis → karne, w finale dogrywka 2×15 (§4, §15); 7 wymian (§17). Struktura rund (eliminacje okręgowe I–III runda, 1/8, 1/4, 1/2 → etap wojewódzki) wg terminarzy regiowyniki.pl 2026/27; liczba drużyn z okręgu do etapu wojewódzkiego (2) — przyjęta z terminarza (okręgi kończą na półfinałach)."},
+  LUBL: {"obow": ["III", "IV", "OKR"], "dobr": ["A", "B"], "nz": true, "etapI": "podokreg", "kwotaInne": 1, "warstwy": [["NZ", "B", "A", "OKR"], ["IV"], ["III"]], "rundyII": ["Półfinał", "Finał"], "dogI": false, "dogIIod": 0, "nazwaEtapuI": "etap LZPN (10 powiatów) i Oddziałów (Biała Podlaska, Chełm, Zamość)", "zmiany": 7, "zrodlo": "Regulamin PP LZPN 2026/27 (uchw. 4/XI/07/2026) §1–3: I runda — okręgowe i zgłoszone niższe klasy/niezrzeszeni, II — zwycięzcy, III — + IV liga, IV — + 3. liga; zwycięzcy LZPN (10 powiatów) i 3 Oddziałów → półfinały i finał wojewódzki (gospodarz — drużyna niższej klasy); karne, od finałów stref dogrywka; 7 zmian."},
+  MAZ: {"obow": ["III", "IV", "V"], "dobr": ["OKR", "A", "B"], "nz": true, "etapI": "podokreg", "kwotaInne": 1, "warstwy": [["NZ", "B"], ["A"], ["OKR"], ["V"], ["IV"]], "wejscieII": ["III"], "rundyII": ["1/8 finału", "Ćwierćfinał", "Półfinał", "Finał"], "dogI": false, "dogIIod": 99, "nazwaEtapuI": "DONGFENG Okręgowy Puchar Polski (Warszawa i delegatury Ciechanów-Ostrołęka, Płock, Radom, Siedlce)", "zmiany": 7, "zrodlo": "Regulamin rozgrywek o Puchar Polski na szczeblu MZPN 2026/27 (zał. nr 9 do RR MZPN, 25.06.2026): obowiązkowo III, IV i V liga, reszta i niezrzeszeni dobrowolnie; etap I w delegaturach i Warszawie (do 16.11.2026; IV liga wchodzi w V rundzie — mzpn.pl 12.09.2026), etap II: III liga + 5 zwycięzców etapów okręgowych; zawsze od razu karne (§3), 7 wymian (§8); niższa klasa gospodarzem (§10). Komunikat mzpn.pl z 11.11.2026 wymienia także IV ligę w etapie wojewódzkim — przyjęto regulamin."},
   PKR: {"obow": ["III", "IV"], "dobr": ["OKR", "A", "B"], "nz": true, "etapI": "podokreg", "kwotaInne": 1, "warstwy": [["NZ", "B"], ["A"], ["OKR"], ["IV", "III"]], "rundyII": ["Półfinał", "Finał"], "dogI": false, "dogIIod": 0, "nazwaEtapuI": "etap podokręgów (Jarosław, Krosno, Rzeszów-Dębica, Stalowa Wola)", "zmiany": 8, "zrodlo": "Regulamin rozgrywek o Wojewódzki Puchar Polski 2026/27 (Regulamin Rozgrywek Podkarpackiego ZPN, s. 79–81): obowiązkowo III i IV liga (pkt 3.1), etap I w podokręgach — remis → karne (4.2), etap wojewódzki — dogrywka i karne (4.3), 8 zmian (5.3), gospodarz niższa klasa (5.2)"},
   SWK: {"obow": ["III", "IV", "OKR"], "dobr": ["A", "B"], "nz": true, "etapI": "woj", "rozmiarII": 16, "warstwy": [["NZ", "B"], ["A"], ["OKR"], ["IV", "III"]], "rundyII": ["1/8 finału", "Ćwierćfinał", "Półfinał", "Finał"], "dogI": false, "dogIIod": 3, "nazwaEtapuI": "rundy I–IV (drabinka wojewódzka)", "zmiany": 5, "zrodlo": "Regulamin PP ŚZPN 2025/26 (projekt z 28.07.2025) §5–§10; rundy I–IV wg terminarza regiowyniki.pl 2026/27"},
+  WLKP: {"obow": ["III", "IV", "V", "OKR"], "dobr": ["A", "B", "C"], "nz": true, "etapI": "podokreg", "kwotaInne": 1, "wejscieII": ["IV", "III"], "warstwy": [["NZ", "C", "B"], ["A"], ["OKR"], ["V"]], "rundyII": ["1/16 finału", "1/8 finału", "Ćwierćfinał", "Półfinał", "Finał"], "dogI": false, "dogIIod": 4, "nazwaEtapuI": "etap strefowy (strefy: poznańska, kaliska, konińska, leszczyńska, pilska)", "zmiany": 9, "zrodlo": "Regulamin PP na szczeblu WZPN 2026/27 (II–IV): etap strefowy jesienią (od klasy B i niezrzeszonych do Piątej ligi; finały strefowe 11 listopada), etap wojewódzki wiosną od 1/16 (zwycięzcy 5 stref + IV liga + 3. liga, gospodarz — drużyna niższej ligi); remis → karne, w finale dogrywka; 9 zmian bez powrotów; wielkopolskizpn.pl — losowanie 1/16 (30.11.2026)."},
 };
 export const ZMIANY_GEN: Record<string, any> = {
   LOD: {"IV": 7, "OKR": 7, "A": 7, "B": 7, "zrodlo": "RR ŁZPN 2026/27 § 32 ust. 1 — siedem wymian bez prawa powrotu"},
+  LUBL: {"IV": 7, "OKR": 7, "A": 7, "B": 9, "zrodlo": "LZPN 2026/27 — Regulamin seniorskich rozgrywek, zał. 2A pkt 13 (IV liga 7, okręgowa i A 7, B 9)"},
+  MAZ: {"IV": 7, "V": 7, "OKR": 7, "A": 7, "B": 7, "zrodlo": "Regulamin Rozgrywek Mazowieckiego ZPN 2026/27, § 21 ust. 8–9 (klasa B Płock — zmiany powrotne)"},
   PKR: {"IV": 8, "OKR": 8, "A": 8, "B": 8, "zrodlo": "Regulamin Rozgrywek Podkarpackiego ZPN 2026/27 — 8 wymian w rozgrywkach seniorów"},
   SWK: {"IV": 5, "OKR": 5, "A": 5, "B": 5, "zrodlo": "ŚZPN — przyjęto 5 (jak w barażach 2024/25, kom. 24/2024-25); regulamin 2026/27 niedostępny"},
+  WLKP: {"IV": 9, "V": 9, "OKR": 9, "A": 9, "B": 9, "C": "P", "zrodlo": "WZPN 2026/27 — Regulamin rozgrywek seniorów § 28 ust. 8 (9 zawodników; klasa C oldbojów — zmiany powrotne)"},
 };
 export const ZMIANY_PUCHAR_GEN: Record<string, any> = {
   LOD: {"limit": 7, "dogr": 0, "zrodlo": "Regulamin PP ŁZPN 2026/27 § 17 — 7 wymian"},
+  LUBL: {"limit": 7, "dogr": 0, "zrodlo": "Regulamin PP LZPN 2026/27, § 3.8–3.9 (7 zmian, bez powrotów)"},
+  MAZ: {"limit": 7, "dogr": 0, "zrodlo": "Regulamin PP MZPN 2026/27 § 8 — 7 wymian bez powrotów"},
   PKR: {"limit": 8, "dogr": 0, "zrodlo": "Regulamin WPP Podkarpackiego ZPN 2026/27, pkt 5.3"},
   SWK: {"limit": 5, "dogr": 0, "zrodlo": "Regulamin PP ŚZPN 2025/26 — przyjęto 5 zmian"},
+  WLKP: {"limit": 9, "dogr": 0, "zrodlo": "Regulamin PP WZPN 2026/27, IV.4 (9 zmian, bez powrotów)"},
 };
 export const GWARA_GEN: Record<string, string[]> = {
   LOD: ["„Łódzkie gra na trzy zmiany, jak dawniej w przędzalni!”", "„Ale żeście pograli, aż miło!”"],
+  LUBL: ["„Ot, nasze chłopaki pokazali!”", "„Lubelskie gra do końca!”"],
+  MAZ: ["„Mazowsze gra do ostatniego gwizdka!”", "„Ale się działo, panie, jak za dawnych lat!”"],
+  PKR: ["„Ale żeście dziś zagrali, ino patrzeć i się cieszyć!”", "„Chłopaki, ino tak dalej — Podkarpacie gra do końca!”"],
+  SWK: ["„Twardzi jak świętokrzyski kamień!”", "„Ale żeście dziś dali radę, chłopy!”"],
+  WLKP: ["„Tej, wiara, ale fest pograli!”", "„Pyry górą, tej!”"],
 };

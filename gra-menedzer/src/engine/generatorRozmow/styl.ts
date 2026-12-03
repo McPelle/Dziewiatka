@@ -15,13 +15,16 @@ const GWARY: Record<Exclude<Gwara, null>, { podmiany: Podmiana[]; wstep: string[
   warszawa: { podmiany: [[/(?<!\p{L})fajnie(?!\p{L})/gu, ["elegancko"]], [/(?<!\p{L})dobrze(?!\p{L})/gu, ["git"]]], wstep: ["Panie, ", "No, panie, "], koniec: [""] },
 };
 
+/** Zdanie zaczyna się od zwrotu do rozmówcy — nie doklejamy przed nim wtrąceń ani gwarowych „Panie,”. */
+const ADRES = /^(trenerze|panie|pani|szefie|szefowo|coach|trener|prezesie|doktorze)(?!\p{L})/iu;
+
 /** Akcent regionalny — rzadko i lekko (nie karykatura). */
 export function gwara(t: string, os: Osobowosc, r: Los): string {
   if (!os.gwara || os.gwaraSila <= 0.05) return t;
   const g = GWARY[os.gwara];
   let out = t;
   for (const [re, zam] of g.podmiany) if (czy(r, os.gwaraSila * 0.55)) out = out.replace(re, () => wez(r, zam));
-  if (t.length > 30 && czy(r, os.gwaraSila * 0.12) && !/^[(*„]/.test(out)) { const w = wez(r, g.wstep); if (w) out = w + out.charAt(0).toLowerCase() + out.slice(1); }
+  if (t.length > 30 && czy(r, os.gwaraSila * 0.12) && !/^[(*„]/.test(out) && !ADRES.test(out) && !/(?<!\p{L})(trenerze|panie|pani|szefie|szefowo|coach)(?!\p{L})/iu.test(out.slice(0, 40))) { const w = wez(r, g.wstep); if (w) out = w + out.charAt(0).toLowerCase() + out.slice(1); }
   if (czy(r, os.gwaraSila * 0.15)) { const k = wez(r, g.koniec); if (k) out = out.replace(/[.!]$/, "") + k; }
   return out;
 }
@@ -36,7 +39,7 @@ export function wtracenia(t: string, os: Osobowosc, r: Los): string {
   const zd = t.split(/(?<=[.!?])\s+/);
   const i = zd.length > 1 && czy(r, 0.5) ? 1 + Math.floor(r() * (zd.length - 1)) : 0;
   const z = zd[i];
-  if (!z || z.length < 12) return t;
+  if (!z || z.length < 12 || ADRES.test(z)) return t;
   zd[i] = w.charAt(0).toUpperCase() + w.slice(1) + ", " + z.charAt(0).toLowerCase() + z.slice(1);
   return zd.join(" ");
 }

@@ -4,7 +4,7 @@
 // Same widoki — żadnej logiki gry. Bez backdropFilter (wydajność iOS Safari).
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import { CZCIONKA, K, KOLOR_POZ, plyta3D, st, web } from "./styl";
+import { animWejscie, CZCIONKA, K, KOLOR_POZ, plyta3D, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { IkonaLubEmoji } from "./Ikona";
 
@@ -88,7 +88,7 @@ export function Sekcja({ tytul, ikona, prawy, children, styl, akcent = M.akcent2
   tytul: string; ikona?: string; prawy?: ReactNode; children?: ReactNode; styl?: object; akcent?: string; bezOdstepu?: boolean;
 }) {
   return (
-    <View style={[st.karta, { padding: 0, overflow: "hidden" }, styl]}>
+    <View style={[st.karta, { padding: 0, overflow: "hidden" }, animWejscie, styl]}>
       <View style={[st.wiersz, { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: "rgba(255,255,255,0.025)", gap: 8 }]}>
         <View style={{ width: 3, height: 16, borderRadius: 2, backgroundColor: akcent }} />
         {ikona ? <IkonaLubEmoji znak={ikona} rozmiar={17} kolor={akcent} /> : null}
@@ -127,7 +127,7 @@ export function SiatkaKafli({ kafle, kolumny = 3, styl }: { kafle: Kafel[]; kolu
 /** Pusty stan: ikona w kółku, tytuł i podpowiedź, co zrobić. */
 export function PustyStan({ ikona, tytul, podpowiedz, maly }: { ikona: string; tytul: string; podpowiedz?: string; maly?: boolean }) {
   return (
-    <View style={{ alignItems: "center", paddingVertical: maly ? 10 : 18, paddingHorizontal: 12 }}>
+    <View style={{ alignItems: "center", paddingVertical: maly ? 10 : 18, paddingHorizontal: 12, ...animWejscie }}>
       <View style={{ width: maly ? 40 : 52, height: maly ? 40 : 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: K.liniaMocna, marginBottom: 8 }}>
         <IkonaLubEmoji znak={ikona} rozmiar={maly ? 20 : 26} kolor="#b9c8da" />
       </View>

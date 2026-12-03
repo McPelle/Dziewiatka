@@ -43,7 +43,10 @@ function buduj() {
   const dist = path.join(WY, "dist");
   log("• kompilacja strony (expo export + build-strona) →", STRONA);
   fs.rmSync(dist, { recursive: true, force: true });
-  execSync(`npx expo export --platform web --output-dir ${dist}`, { cwd: GRA, stdio: "ignore", timeout: 1500000 });
+  for (let proba = 1; ; proba++) { // przy braku pamięci (kilka kompilacji naraz) bundler bywa ubijany — ponowienie
+    try { execSync(`npx expo export --platform web --output-dir ${dist}`, { cwd: GRA, stdio: "ignore", timeout: 1500000 }); break; }
+    catch (e) { if (proba >= 3) throw e; log(`  kompilacja nieudana (${e.status ?? e.signal}), ponawiam…`); fs.rmSync(dist, { recursive: true, force: true }); }
+  }
   // --webp: pełne przekodowanie obrazów jak w wydaniu (pierwszy raz ~20 min); domyślnie kopia build-strona bez WebP (test lokalny)
   let skrypt = path.join(GRA, "scripts/build-strona.mjs");
   if (!flaga("--webp")) {

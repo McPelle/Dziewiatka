@@ -14,7 +14,38 @@ npx tsx scripts/rozmowy/probka.ts --konferencje 6 # same konferencje prasowe (dz
 npx tsx scripts/rozmowy/probka.ts --ta-sama 200   # 200 rozmów w IDENTYCZNEJ sytuacji + statystyki powtórek
 npx tsx scripts/rozmowy/probka.ts --stres 10000   # test nasycenia na 10 000 rozmów
 npx tsx scripts/rozmowy/probka.ts --rozmiar       # szacunek przestrzeni kombinacji szablonów
+npx tsx scripts/rozmowy/probka.ts --przyklady     # v2: 10 rozmów z różnymi zawodnikami (tematy własne, drzewo, pamięć) + sztab + 3 konferencje
+npx tsx scripts/rozmowy/probka.ts --masowo 100000 # v2: test 100 000 rozmów i konferencji (otwarcia, zdania, kształty, krzywa nasycenia)
 ```
+
+## Studio rozmów v2 — charakter, tematy własne, drzewo, konferencje
+
+* **Charakter z DNA** (`charakter.ts`): na osobowość (temperament, ambicja, ego, lojalność, humor, gwara) nakłada się sposób mówienia
+  (konkretny / gawędziarz / żartowniś / ironista / filozof / nerwus / cichy — zmienia długość i formę kwestii), dwa osobiste powiedzonka
+  (rama × maksyma), pasje, marzenie, lęk, przyjaciel i konflikt w szatni, sprawy prywatne z biografii (`z.bio`: dziecko, ślub, studia,
+  praca, tęsknota, oferta pracy za granicą…). Prawdziwi zawodnicy (`z.realny`) — tylko sport i szatnia, bez wymyślonego życia prywatnego.
+* **Pasje** (`pasje.ts`, moduł czysty): ~25 pasji (wędkarstwo, studia, warsztat, gry, pies, kuchnia, muzyka, działka, gołębie, grzyby,
+  żużel, żagle, góry, rower, książki, kolekcja, budowa domu, nauka polskiego, szkółka, pasieka, taniec, fotografia…) i tematy ról
+  (firma prezesa, dawne czasy klubu, inwestycja w obiekt, wnuki, dyżury lekarza, kursy sztabu, logistyka kierownika, kilometry skauta).
+  Wagi z wieku, regionu (żużel, morze, góry, Śląsk), szczebla i narodowości; szczegóły z DNA (ryba, kierunek studiów, imię psa).
+  Pierwsza pasja trafia też do biografii (`generatorKarier/biografia.ts`, 1 linia) — życiorys i rozmowy mówią to samo.
+* **Tematy własne** (`tematyOsobiste.ts`): menu różne dla każdej osoby (grupy: sport / szatnia / jego sprawy / prywatnie i pasje),
+  etykiety z detalem („🎣 Wędkowanie — sandacze”, „⚡ Spięcie z Jakubem Rutkowskim”), zwierzenia (lęk, rozstanie, utrata pracy)
+  dopiero przy zaufaniu — w UI podpowiedź „🔒”.
+* **Drzewo dynamiczne** (`definicje.ts`: `DefOpcji.dalej` → `DefWezla`, w `silnik.ts` etap „watek”, do 4 poziomów): ciekawość →
+  anegdota → pytanie zwrotne / korzyść / bliscy; marzenie → plan; lęk → „jak to się objawia”; konflikt → „ale on pierwszy zaczął”.
+  Po dobrze przyjętej odpowiedzi rozmówca czasem sam schodzi na sprawy osobiste.
+* **Pamięć** (`pamiec.ts`, pola opcjonalne v2 — stare zapisy działają): `t` etap wątku, `f` fakty (zaproszenie, dotrzymane słowo,
+  żart, zbycie, wsparcie marzenia), `rel` relacje w szatni zmienione rozmowami (pogodzenie), `dz` pamięć dziennikarzy, `obK` deklaracje
+  trenera z konferencji. Kolejna rozmowa o tym samym = nowina zamiast wstępu, przypomnienie obietnicy, „tylko bez żartów jak ostatnio”.
+* **Konferencje v2** (`konferencja.ts`, `engine/konferencje.ts`): dziennikarze z DNA (styl zależny od wieku, opis charakteru,
+  kompozycyjne fikcyjne redakcje, gość konferencji), 3–6 różnych wątków (forma, skład, rywal, kontuzje, transfery, sytuacja klubu,
+  sprawy lokalne, młodzież), dziennikarze nie pytają co tydzień o to samo, wracają do Twoich słów („Pamiętam pana słowa sprzed
+  dwóch tygodni: …”) i rozliczają deklaracje z faktami (tabela, wynik), dopytują przy unikach; scena otwarcia i zamknięcie zależne
+  od szczebla i wyniku; nagłówki z odpowiedzi. `zapamietajOdpowiedzKonf` wołane w `Konferencja.tsx` przed `odpowiedzKonferencja`.
+* **UI**: `Rozmowa.tsx` — karta charakteru (cechy, sposób mówienia, powiedzonko, pasje, marzenie, kumpel/konflikt, liczba rozmów,
+  tematy ukryte) i menu w grupach; `Konferencja.tsx` — scena, charakter dziennikarza, „📒 pamięta Twoje słowa”, intonacja głosu
+  wg stylu dziennikarza. Emocje kwestii → mimika 3D (`Rozmowa3D` prop `mina`) i intonacja (`mow`).
 
 Format wydruku: `· narracja sceny`, `NAZWISKO (mowa ciała) 😠emocja: „kwestia”`, `[wchodzi w słowo]` — przerwanie,
 `↳ tłumacz/sens` — cudzoziemiec, `opcje:` — odpowiedzi trenera z tonem, `⇒` — bilans skutków rozmowy.

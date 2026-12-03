@@ -110,7 +110,7 @@ const Podpisy = memo(function Podpisy({ woj, z, zFit, przeszkody }: { woj: strin
     const s = polska && z >= 0.75 ? n.toUpperCase() : SKROT_WOJ[n] ?? n.toUpperCase();
     dodaj(`w${n}`, polska ? 2 : 7, g.l[0], g.l[1], s, polska ? 9.5 : 9, polska ? "rgba(232,240,252,0.66)" : "rgba(170,188,212,0.6)", { letterSpacing: px(1.6), fontWeight: "800", fontStyle: polska ? "normal" : "italic" });
   }
-  if (!polska) for (const p of PODOKREGI[woj] ?? []) dodaj(`p${p.n}`, 3, p.l[0], p.l[1], `PODOKRĘG ${p.n.toUpperCase()}`, 8.5, "rgba(255,240,200,0.78)", { letterSpacing: px(1.4), fontWeight: "800" });
+  if (!polska) for (const p of PODOKREGI[woj] ?? []) dodaj(`p${p.n}`, 3, p.l[0], p.l[1], p.t === "strefa" ? p.n.toUpperCase() : `PODOKRĘG ${p.n.toUpperCase()}`, 8.5, "rgba(255,240,200,0.78)", { letterSpacing: px(1.4), fontWeight: "800" });
   for (const r of RZEKI) {
     if (!r.l) continue;
     if ((r.r <= 2 && z < 0.5) || (r.r === 3 && z < 1.5) || (r.r >= 4 && z < 2) || !wWoj(r.l[0], r.l[1])) continue;
@@ -541,10 +541,10 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
         <Legenda znak={<Kreska kolor="#3f86cf" />} t="rzeka" />
         <Legenda znak={<View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: "#fff6dc", borderWidth: 1, borderColor: "#081221" }} />} t="miasto woj." />
         <Legenda znak={<Text style={{ color: "#f3e6c4", fontSize: 10 }}>▲</Text>} t="szczyt" />
-        {(PODOKREGI[woj]?.length ?? 0) > 0 && <Legenda znak={<Kreska kolor="rgba(255,255,255,0.6)" dash />} t="granica podokręgu ZPN" />}
+        {(PODOKREGI[woj]?.length ?? 0) > 0 && <Legenda znak={<Kreska kolor="rgba(255,255,255,0.6)" dash />} t={PODOKREGI[woj]?.[0]?.t === "strefa" ? "granica stref grup" : "granica podokręgu ZPN"} />}
         <Pressable onPress={() => setRelacje(!relacje)}><Legenda znak={<Text style={{ fontSize: 11 }}>{relacje ? "☑" : "☐"}</Text>} t="zgody / kosy kibiców" /></Pressable>
       </View>
-      {(PODOKREGI[woj]?.length ?? 0) > 0 && <Text style={[st.maly, { fontSize: 10.5, marginTop: 4 }]}>Podokręgi ZPN odwzorowane z powiatów wg siedzib klubów lig podokręgów (przybliżenie; powiaty mieszane bez przydziału).</Text>}
+      {(PODOKREGI[woj]?.length ?? 0) > 0 && <Text style={[st.maly, { fontSize: 10.5, marginTop: 4 }]}>{PODOKREGI[woj]?.[0]?.t === "strefa" ? "Strefy terytorialne grup (ZPN bez podokręgów w nazwach lig) odwzorowane z powiatów wg siedzib klubów — B → A → okręgówka jak w przydziale grup (przybliżenie; powiaty mieszane bez przydziału)." : "Podokręgi ZPN odwzorowane z powiatów wg siedzib klubów lig podokręgów (przybliżenie; powiaty mieszane bez przydziału)."}</Text>}
 
       {rywaleLista.length > 0 && <Text style={[st.naglowek, { marginTop: 14 }]}>Twoja liga — odległości od stadionu</Text>}
       {rywaleLista.map(({ p, d }) => (

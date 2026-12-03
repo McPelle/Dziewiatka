@@ -55,7 +55,10 @@ const warstwaTla = (u: string) => `linear-gradient(180deg, rgba(5,8,14,0.25) 0%,
 if (W && typeof document !== "undefined" && !document.getElementById("dz-tlo")) {
   const el = document.createElement("style"); el.id = "dz-tlo";
   const pion = TLO_PION || TLO_POZIOM, poziom = TLO_POZIOM || TLO_PION;
-  el.textContent = pion ? `:root{--dz-tlo:${warstwaTla(pion)}}@media (orientation: landscape){:root{--dz-tlo:${warstwaTla(poziom)}}}` : "";
+  el.textContent = (pion ? `:root{--dz-tlo:${warstwaTla(pion)}}@media (orientation: landscape){:root{--dz-tlo:${warstwaTla(poziom)}}}` : "")
+    // studio graficzne: cyfry o stałej szerokości w całym interfejsie (tabele, budżet, oceny nie „skaczą” przy zmianie wartości),
+    // wygładzanie fontów jak w natywnych aplikacjach iOS
+    + "*{font-variant-numeric:tabular-nums!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}";
   document.head.appendChild(el);
 }
 const tloObraz = () => (W ? `var(--dz-tlo, ${G.tlo})` : G.tlo);
@@ -71,6 +74,9 @@ const cienMalego = "0 3px 0 rgba(0,0,0,0.45), 0 6px 12px rgba(0,0,0,0.35), inset
 export const plyta3D = web({ backgroundImage: G.karta, boxShadow: "0 4px 0 rgba(0,0,0,0.4), 0 10px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.09)" });
 export const szklo3D = web({ backgroundImage: G.szklo, boxShadow: "0 3px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14)" });
 export const ikona3D = web({ backgroundImage: G.ciemny, boxShadow: "0 3px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18), 0 0 10px rgba(255,206,71,0.12)" });
+/** Wejście elementu (web, CSS przez react-native-web): krótkie wyłonienie z uniesieniem o 8 px — karty sekcji, puste stany.
+ *  Tylko opacity/transform (kompozytor GPU), raz przy zamontowaniu; bez opóźnień, żeby nic nie „czekało” na animację. */
+export const animWejscie = web({ animationKeyframes: [{ from: { opacity: 0, transform: [{ translateY: 8 }] }, to: { opacity: 1, transform: [{ translateY: 0 }] } }], animationDuration: "320ms", animationTimingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)", animationFillMode: "both" });
 export const pasek3D = web({ boxShadow: "inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06)" });
 
 export const st = StyleSheet.create({

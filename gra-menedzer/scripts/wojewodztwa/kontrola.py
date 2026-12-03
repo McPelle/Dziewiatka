@@ -10,8 +10,9 @@ poprawki pewne i mechaniczne wykryte weryfikatorem spójności (scripts/spojnosc
    Herb bez przezroczystego tła (≥ 3 kryte rogi) też jest zgłaszany jako zaślepka (gra pokaże herb generowany).
 2. Barwy: opis z karty 90minut.pl („żółto-zielono-czarne”) ma pierwszeństwo przed kolorami z futbolowo.pl, gdy się
    nie zgadzają (futbolowo podaje kolory strony, na której wisi profil — np. profil klubu na stronie innego klubu).
-3. Pojemność: obiekt „ten sam co inny klub” z pojemnością nierealną dla szczebla (klasa A/B/C > 8 000, okręgowa
-   > 15 000) — pojemność usunięta (amatorski klub gra na bocznym boisku, nie na stadionie głównym).
+3. Pojemność nierealna dla szczebla (klasa A/B/C > 8 000, okręgowa > 15 000 — np. szkółka grająca przy dużym
+   stadionie) — pojemność usunięta (amatorski klub gra na bocznym boisku, nie na stadionie głównym).
+4. Drużyna (ten sam id źródła) w dwóch grupach — zostaje w grupie, w której rozegrała mecze.
 """
 import argparse, hashlib, json, os, re, sys
 from collections import defaultdict
@@ -85,10 +86,26 @@ def main():
     zm_p = 0
     for fid, c in m["kluby"].items():
         lim = LIMIT.get(kat.get(fid, ""))
-        if lim and (c.get("pojemnosc") or 0) > lim and str(c.get("pojemnoscZ", "")).startswith("ten sam obiekt"):
+        if lim and (c.get("pojemnosc") or 0) > lim:
             c["pojemnosc"] = None; c["pojemnoscZ"] = None; zm_p += 1
+    # 4. ta sama drużyna (ten sam id) w dwóch grupach — zostaje grupa, w której drużyna rozegrała mecze (druga to
+    #    pozostałość tabeli źródła z 0 meczów, np. wycofana drużyna)
+    st = wczytaj_json(os.path.join(d, "struktura.json"))
+    mecze = {(f"{l['katalog']}/{l['grupa']}", t["id"]): t.get("mecze", 0) for l in st["ligi"] for t in l["druzyny"]}
+    gdzie = defaultdict(list)
+    for kl_, l in m["ligi"].items():
+        for f in l["druzyny"]:
+            gdzie[f].append(kl_)
+    dubl = 0
+    for f, gr in gdzie.items():
+        if len(gr) < 2:
+            continue
+        zostaw = max(gr, key=lambda g: mecze.get((g, f), 0))
+        for g in gr:
+            if g != zostaw and mecze.get((g, f), 0) == 0:
+                m["ligi"][g]["druzyny"].remove(f); m["ligi"][g]["liczba"] = len(m["ligi"][g]["druzyny"]); dubl += 1
     zapisz_json(os.path.join(d, "model.json"), m); zapisz_json(os.path.join(d, "herby.json"), hw)
-    log(f"kontrola: herby-zaślepki {len(usun)}, barwy 90minut zamiast futbolowo {zm_b}, pojemność nierealna usunięta {zm_p}")
+    log(f"kontrola: herby-zaślepki {len(usun)}, barwy 90minut zamiast futbolowo {zm_b}, pojemność nierealna usunięta {zm_p}, drużyna w dwóch grupach {dubl}")
 
 
 if __name__ == "__main__":

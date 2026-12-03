@@ -5,7 +5,8 @@
 //
 // PRAWDZIWI ZAWODNICY (z.realny): tylko neutralne, nieosobiste elementy — ścieżka klubowa z danych gry, występy
 // w reprezentacjach z danych, ogólne ciekawostki boiskowe. Bez miejscowości, rodziny, pracy, zdrowia, plotek.
-import { haszDna, losDna } from "../dna";
+import { dnaOsoby, haszDna, losDna } from "../dna";
+import { infoZKotwicy, zdaniePasjiBio } from "../generatorRozmow/pasje";
 import { AGENCI_REAL, AGENCJE_REAL } from "../../data/agenci";
 import { profilAgenta } from "../generatorRynku/agenci";
 import { ETYKIETA_POZ } from "../../data/pozycje";
@@ -420,7 +421,9 @@ function sekcjaCiekawostki(s: StanGry, z: Zawodnik, kot: KotwicaBio, ix: IndeksM
       if (kot.wj === "śląskie") hobby.push("Po dziadku przejął gołębie — hoduje je do dziś.");
     }
     if (!polak(z)) hobby.push("W polskiej kuchni zakochał się od pierwszego pieroga.", "Uczy kolegów z drużyny swojej muzyki — w autokarze leci jego playlista.");
-    kand.push(wez(r, hobby));
+    const h = wez(r, hobby);
+    // spójność z rozmowami: pasja z charakteru osoby (generatorRozmow/pasje — te same tematy rozmów w grze)
+    kand.push(zdaniePasjiBio(z.dna ?? dnaOsoby("zawodnik", z.id), infoZKotwicy(kot, polak(z))) ?? h);
   }
   if (!kand.length) return null;
   // stałe tasowanie z ziarna — 2–3 ciekawostki

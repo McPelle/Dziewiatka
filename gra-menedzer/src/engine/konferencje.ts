@@ -4,13 +4,13 @@
 // Treść pytań, dziennikarze (fikcyjne redakcje), nagłówki i dopytania: generatorRozmow/konferencja.ts.
 import { jestDerby } from "./derby";
 import { szansa, tasuj, wybierz } from "./losuj";
-import { pytanieWyniku, ubierzKonferencje, type Dziennikarz, type PytanieKonfG } from "./generatorRozmow/konferencja";
+import { ostatnioPytane, pytanieWyniku, ubierzKonferencje, watkiDodatkowe, type Dziennikarz, type PytanieKonfG } from "./generatorRozmow/konferencja";
 import { tabelaLigi } from "./swiat";
 import type { StanGry, Wynik } from "./types";
 import { jezykZawodnika, NAZWA_JEZYKA, polski, tlumaczDla } from "./jezyki";
 
 export interface OpcjaKonf { tekst: string; morale: number; zarzad: number; kibice?: number; motywacja?: number; zawodnik?: { id: string; morale: number }; odzew: string; naglowek?: string; unik?: boolean; dopytanie?: PytanieKonf }
-export interface PytanieKonf { kontekst: string; pytanie: string; opcje: OpcjaKonf[]; dziennikarz?: Dziennikarz; dopytanieNr?: number }
+export interface PytanieKonf { kontekst: string; pytanie: string; opcje: OpcjaKonf[]; dziennikarz?: Dziennikarz; dopytanieNr?: number; scena?: string; wspomnienie?: string }
 
 /** Pakiet konferencji po „ubraniu” przez generator: redakcja = redakcja pierwszego pytającego (tylko fikcyjne tytuły). */
 function pakiet(s: StanGry, typ: "przed" | "po", pyt: PytanieKonf[], d: { rywalId?: string } = {}): { media: string; pytania: PytanieKonf[] } {
@@ -87,7 +87,7 @@ export function konferencjaPrzed(s: StanGry, rywalId: string, puchar: boolean): 
       { tekst: "Niech mówią — my gramy swoje.", morale: 2, zarzad: 0, motywacja: 0.01, odzew: "Pewność siebie udzieliła się szatni." },
       { tekst: "Zobaczymy, czy będzie taki pewny po meczu.", morale: 2, zarzad: -1, kibice: 2, motywacja: 0.02, odzew: "Wojna słowna! Media mają nagłówek." } ] },
   ] as PytanieKonf[]));
-  return pakiet(s, "przed", tasuj(pyt).slice(0, 4), { rywalId });
+  return pakiet(s, "przed", mieszajWatki(s, tasuj(pyt), watki(s, "przed", { rywalId }), moj.poziom), { rywalId });
 }
 
 /** Pytania POMECZOWE: wynik (z puli szablonów) + sędzia + zawodnik meczu / najsłabszy + kibice. */
@@ -110,7 +110,7 @@ export function konferencjaPo(s: StanGry, w: Wynik, moje: number, ich: number, p
   if (worst && oceny.length > 5 && oceny[oceny.length - 1].ocena < 5.5 && moje <= ich) pyt.push({ kontekst: "Słaby występ", pytanie: `${worst.imie} ${worst.nazwisko} miał bardzo słaby dzień. Straci miejsce w składzie?`, opcje: [
     { tekst: "Każdy ma gorszy mecz — dalej w niego wierzę.", morale: 1, zarzad: 0, zawodnik: { id: worst.id, morale: 6 }, odzew: `${worst.nazwisko} poczuł wsparcie.` },
     { tekst: "Porozmawiamy w cztery oczy, nie przez media.", morale: 1, zarzad: 1, odzew: "Profesjonalnie." },
-    { tekst: "Tak grać nie można. Wyciągnę konsekwencje.", morale: -1, zarzad: 1, zawodnik: { id: worst.id, morale: -8 }, odzew: `Publiczna krytyka zabolała ${worst.nazwisko}.` } ] });
+    { tekst: "Tak grać nie można. Wyciągnę konsekwencje.", morale: -1, zarzad: 1, zawodnik: { id: worst.id, morale: -8 }, odzew: `Publiczna krytyka — ${worst.nazwisko} wyszedł z sali ze spuszczoną głową.` } ] });
   // zadymy / oprawy po meczu u siebie
   const zab = s.ostatnieZabezpieczenie;
   const zadyma = zab?.incydenty?.find((i) => i.typ !== "oprawa");
@@ -129,5 +129,24 @@ export function konferencjaPo(s: StanGry, w: Wynik, moje: number, ich: number, p
       { tekst: "Regeneracja i pełna koncentracja na następnym rywalu.", morale: 1, zarzad: 1, motywacja: 0.01, odzew: "Profesjonalizm." },
       { tekst: "Najpierw chwila radości / oddechu — potem praca.", morale: 2, zarzad: 0, odzew: "Szatnia złapała oddech." } ] },
   ] as PytanieKonf[]));
-  return pakiet(s, "po", pyt.slice(0, 4), { rywalId: w.dom === s.mojKlub ? w.gosc : w.dom });
+  const [pierwsze, ...reszta] = pyt;
+  return pakiet(s, "po", [pierwsze, ...mieszajWatki(s, reszta, watki(s, "po", { rywalId: w.dom === s.mojKlub ? w.gosc : w.dom }), s.kluby[s.mojKlub]?.poziom ?? 6, 1)], { rywalId: w.dom === s.mojKlub ? w.gosc : w.dom });
+}
+
+/** v2: wątki dodatkowe z generatora (transfery, sytuacja klubu, sprawy lokalne, skład, młodzież, forma). */
+function watki(s: StanGry, typ: "przed" | "po", d: { rywalId?: string }): PytanieKonf[] {
+  try { return watkiDodatkowe(s, typ, d) as PytanieKonf[]; } catch (e) { console.warn("Wątki konferencji — pomijam", e); return []; }
+}
+/** v2: kilka różnych wątków na konferencję (bez dwóch pytań o to samo), 3–6 pytań zależnie od szczebla. */
+function mieszajWatki(s: StanGry, baza: PytanieKonf[], dodatkowe: PytanieKonf[], poziom: number, juz = 0): PytanieKonf[] {
+  const ile = (poziom <= 3 ? 5 : poziom <= 5 ? 4 : 3) + (szansa(0.5) ? 1 : 0) - juz;
+  const wybrane: PytanieKonf[] = [];
+  const watek = (p: PytanieKonf) => p.kontekst.replace(/^(Przed|Po) /, "").replace(/ (z faworytem|z outsiderem)$/, "");
+  const ogolne = new Set(["Cel sezonu", "Kibice", "Rywal", "Następny mecz"]);
+  let swieze: Set<string> = new Set(); try { swieze = ostatnioPytane(s); } catch { /* */ }
+  const nowe = (p: PytanieKonf) => !swieze.has(p.kontekst);
+  const pula0 = [...baza.filter((p) => !ogolne.has(p.kontekst)), ...tasuj(dodatkowe), ...baza.filter((p) => ogolne.has(p.kontekst))];
+  const pula = [...pula0.filter(nowe), ...pula0.filter((p) => !nowe(p))]; // o to samo co tydzień nie pytają
+  for (const p of pula) { if (wybrane.length >= ile) break; if (!wybrane.some((x) => watek(x) === watek(p))) wybrane.push(p); }
+  return tasuj(wybrane.slice(0, -1)).concat(wybrane.slice(-1));
 }

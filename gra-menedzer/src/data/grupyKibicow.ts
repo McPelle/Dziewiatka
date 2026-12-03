@@ -564,7 +564,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Unia Skierniewice",
    "Unia Tarnów",
    "Warta Sieradz",
-   "ŁKS Łomża"
+   "ŁKS Łomża",
+   "Broń Radom"
   ]
  },
  "Zagłębie Lubin": {
@@ -688,7 +689,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Zagłębie Lubin",
    "Zagłębie Sosnowiec",
    "ŁKS Łódź",
-   "Świt Nowy Dwór Mazowiecki"
+   "Świt Nowy Dwór Mazowiecki",
+   "MKS Ciechanów",
+   "Narew Ostrołęka"
   ]
  },
  "Pogoń Szczecin": {
@@ -819,7 +822,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Wisła Płock",
    "Zawisza Bydgoszcz",
    "ŁKS Łódź",
-   "Śląsk Wrocław"
+   "Śląsk Wrocław",
+   "Powiślanka Lipsko"
   ]
  },
  "Korona Kielce": {
@@ -1650,7 +1654,13 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Unia Tarnów",
    "Zagłębie Sosnowiec",
    "ŁKS Łódź",
-   "Śląsk Wrocław"
+   "Śląsk Wrocław",
+   "Victoria Sulejówek",
+   "GKP Targówek",
+   "MKS Ciechanów",
+   "Mazur Radzymin",
+   "Nadnarwianka Pułtusk",
+   "Narew Ostrołęka"
   ]
  },
  "Ruch Chorzów": {
@@ -4977,6 +4987,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Górnik Łęczna",
    "Jagiellonia Białystok",
    "Wisła Płock"
+  ],
+  "zgody": [
+   "MKS Ciechanów"
   ]
  },
  "Tur Bielsk Podlaski": {

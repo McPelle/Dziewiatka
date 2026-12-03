@@ -104,6 +104,15 @@ def main():
                         para.add(k2)
                         kb["relacje"].append({"a": klub, "b": y2, "typ": typ, "nazwa": f"{ {'zgoda': 'Zgoda', 'uklad': 'Układ', 'kosa': 'Kosa'}[typ]} {klub} – {y2}"})
             kb["grupy"][klub] = {k: v2 for k, v2 in g.items() if v2}
+        # symetria: druga strona relacji bez danych ręcznych dostaje wpis lustrzany (zgoda/układ ↔ zgoda, kosa ↔ kosa)
+        for r in kb["relacje"]:
+            for x, y in ((r["a"], r["b"]), (r["b"], r["a"])):
+                if x in maja or x not in w_grze.values():
+                    continue
+                sek = "kosy" if r["typ"] == "kosa" else "zgody"
+                lst = kb["grupy"].setdefault(x, {}).setdefault(sek, [])
+                if y not in lst:
+                    lst.append(y)
         kb["zrodla"] = [z for z in kb.get("zrodla", []) if not z.startswith("stadionowioprawcy")] + [f"stadionowioprawcy.net (karty ekip): {v['url']}" for v in so.values()]
         kb["pominiete"] = pom
         zapisz_json(os.path.join(d, "kibice.json"), kb)

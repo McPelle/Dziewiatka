@@ -6,13 +6,15 @@ import { haszDna, plecZImienia } from "../dna";
 import { polski, rozumienie, tlumaczDla, jezykZawodnika, wypowiedz, type Kat } from "../jezyki";
 import type { StanGry, Zawodnik } from "../types";
 import { pauzaEmocji } from "./emocje";
-import type { Ctx, DefOpcji, DefTematu } from "./definicje";
+import type { Ctx, DefOpcji, DefTematu, DefWezla } from "./definicje";
+import { charakterDla, MARZENIA, SPOSOB_OPIS } from "./charakter";
+import { GRAM_OSOBISTE, TEMATY_OSOBISTE, tematyUkryte } from "./tematyOsobiste";
 import { Generator, pamiecGlobalna, popraw, type Gramatyka, type WartoscSlotu } from "./gramatyka";
 import { slotyKontekstu, zbudujKontekst, type Kontekst } from "./kontekst";
 import { czy, losGry, losZ, tasujL, wazone, wez, type Los } from "./los";
 import { imieP, klubP, ksywka, nazwiskoP, odmL, rozbierzKlub, slownie, zdrobnienie } from "./odmiana";
 import {
-  czyKsztaltSwiezy, dodajEcho, ile, kiedy, kolNr, ksztalt, otwarcieZbytPodobne, pamiecOsoby, swiezeEcha, zapamietaj,
+  czyKsztaltSwiezy, dodajEcho, dodajFakt, ile, kiedy, kolNr, ksztalt, otwarcieZbytPodobne, pamiecOsoby, swiezeEcha, usunFakt, zaliczTemat, zapamietaj, zmienRelacje,
   zapewnijPamiecRozmow, zapiszKsztalt, zapiszOtwarcie, zmienSympatie, zmienSzatnie, sympatia, type Echo,
 } from "./pamiec";
 import { biernikPani, gwara, intencjaZEmocji, lamanyPolski, naKobiete, naPania, polamPolski, przeklenstwo, wtracenia, zawahania } from "./styl";
@@ -21,7 +23,7 @@ import { GRAM_ZAWODNIK, TEMATY_ZAWODNIK } from "./tematyZawodnik";
 import type { Bilans, Emocja, Kwestia, Odbior, OpcjaDialogu, Rozmowca, Scena, Skutki, TonOdp, Wezel } from "./typy";
 import { GODZINY, MIEJSCA, POWITANIA, PRZERYWACZE, REJESTRY, SMALLTALK, WSPOLNE, ZAMKNIECIA, type Miejsce, type TypPowitania, type TypZamkniecia } from "./wspolne";
 
-export const WSZYSTKIE_TEMATY: DefTematu[] = [...TEMATY_ZAWODNIK, ...TEMATY_SZTAB];
+export const WSZYSTKIE_TEMATY: DefTematu[] = [...TEMATY_ZAWODNIK, ...TEMATY_SZTAB, ...TEMATY_OSOBISTE];
 const tematPoId = (id: string) => WSZYSTKIE_TEMATY.find((t) => t.id === id);
 
 const cl = (v: number, a = 0, b = 100) => Math.max(a, Math.min(b, v));
@@ -30,7 +32,7 @@ const cl = (v: number, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const cacheGram = new Map<string, Gramatyka>();
 function gramatykaDla(rej: keyof typeof REJESTRY): Gramatyka {
   let g = cacheGram.get(rej);
-  if (!g) { g = { ...WSPOLNE, ...SMALLTALK, ...PRZERYWACZE, ...GRAM_ZAWODNIK, ...GRAM_SZTAB, ...DIALOG, ...REJESTRY[rej] }; cacheGram.set(rej, g); }
+  if (!g) { g = { ...WSPOLNE, ...SMALLTALK, ...PRZERYWACZE, ...GRAM_ZAWODNIK, ...GRAM_SZTAB, ...GRAM_OSOBISTE, ...DIALOG, ...REJESTRY[rej] }; cacheGram.set(rej, g); }
   return g;
 }
 
@@ -122,6 +124,12 @@ function slotyRozmowy(s: StanGry, r: Rozmowca, kx: Kontekst, cel: Record<string,
     });
   }
   if (cel.srKond) o.srKond = cel.srKond;
+  // v2: szczegóły tematów własnych (s_*) i osoby z relacji w szatni (kumpel / wrog)
+  for (const [k, v] of Object.entries(cel)) if (k.startsWith("s_")) o[k] = v;
+  for (const pref of ["kumpel", "wrog"] as const) {
+    const x = cel[pref] ? s.zawodnicy[cel[pref]] : undefined;
+    if (x) { Object.assign(o, slotyOsoby(pref, x)); o["z" + pref.charAt(0).toUpperCase() + pref.slice(1) + "N"] = () => { const n = imieP(x.imie, "N"), m = nazwiskoP(x.nazwisko, "N"); return n && m ? zZ(`${n} ${m}`) : null; }; }
+  }
   return o;
 }
 
@@ -157,7 +165,7 @@ function wypowiedzNpc(c: Ctx, szablony: readonly string[], emocja: Emocja, o: { 
     const og = c.gN.jedno([o.ogon === "fakt" ? "#ogonFaktu#" : "#ogonReakcji#"], "ogon");
     if (og) raw = popraw(raw + " " + og);
   }
-  if (raw == null) return null;
+  if (raw == null || !raw.trim()) return null;
   let rawE = raw;
   const tag = rawE.match(/^~(\p{L}+)~\s*/u);
   if (tag) { emocja = tag[1] as Emocja; rawE = rawE.slice(tag[0].length); }
@@ -171,6 +179,7 @@ function wypowiedzNpc(c: Ctx, szablony: readonly string[], emocja: Emocja, o: { 
     if (tekst === przedW) tekst = zawahania(tekst, emocja, os, c.los);
     tekst = przeklenstwo(tekst, emocja, os, c.los, c.publicznie);
     tekst = popraw(tekst);
+    tekst = stylCharakteru(c, tekst, emocja);
   }
   if (c.gN.pa === "K") tekst = naPania(biernikPani(tekst));
   if (c.r.plec === "K") tekst = naKobiete(tekst);
@@ -187,6 +196,21 @@ function wypowiedzNpc(c: Ctx, szablony: readonly string[], emocja: Emocja, o: { 
     }
   }
   return k;
+}
+/** v2: sposób mówienia z charakteru (konkretny skraca, gawędziarz robi dygresje, nerwus podnosi głos, żartowniś dorzuca uśmiech) i osobiste powiedzonka. */
+function stylCharakteru(c: Ctx, t: string, e: Emocja): string {
+  if (c.r.rola === "dziennikarz" || c.r.rola === "agent") return t;
+  let ch; try { ch = charakterDla(c.s, c.r); } catch { return t; }
+  const zd = t.split(/(?<=[.!?…])\s+/);
+  // konkretny / cichy: długie wypowiedzi skraca (bez wstępu — zostaje sedno: pierwsze i dwa ostatnie zdania)
+  if ((ch.sposob === "konkretny" || ch.sposob === "cichy") && zd.length >= 4 && czy(c.los, ch.sposob === "cichy" ? 0.6 : 0.45)) t = [zd[0], ...zd.slice(-2)].join(" ");
+  if (ch.sposob === "cichy" && czy(c.los, 0.3)) t = t.replace(/,\s/, "… ");
+  if (ch.sposob === "gawedziarz" && t.length > 50 && !t.includes("?") && !/(?<!\p{L})Ale(?!\p{L})/u.test(t) && czy(c.los, 0.14)) { const d = c.gN.jedno(["#dygresja#"], "dyg"); if (d) t = t + " " + d; }
+  if (ch.sposob === "nerwus" && (e === "zlosc" || e === "frustracja" || e === "niepokoj") && czy(c.los, 0.45)) t = t.replace(/\.(\s|$)/, "!$1");
+  if (ch.sposob === "ironista" && (e === "chlod" || e === "rozczarowanie") && czy(c.los, 0.3)) t = wez(c.los, ["No pięknie. ", "Ależ oczywiście. ", "Jasne, jasne. "]) + t;
+  if (!c.powUz && t.length > 25 && e !== "zlosc" && czy(c.los, 0.05 + c.r.os.gadatliwosc * 0.08)) { const p = c.gN.rozwin(wez(c.los, ch.powiedzonka)); if (p) { t = t + " " + p; c.powUz = true; } }
+  if (ch.sposob === "zartownis" && emocjaWalencja(e) >= 0 && !/[😄😆]/u.test(t) && czy(c.los, 0.18)) t = t + " 😄";
+  return popraw(t);
 }
 const emocjaWalencja = (e: Emocja) => (["radosc", "duma", "ulga", "wdziecznosc", "rozbawienie", "determinacja"].includes(e) ? 1 : ["neutralna", "zaskoczenie"].includes(e) ? 0 : -1);
 
@@ -268,7 +292,7 @@ function emocjaReakcji(ton: TonOdp, o: Odbior, os: Rozmowca["os"], los: Los): Em
 }
 
 // ——— sesja ———
-export type Etap = "glowny" | "eskalacja" | "dopytanie" | "poboczny" | "koniec";
+export type Etap = "glowny" | "eskalacja" | "dopytanie" | "poboczny" | "watek" | "koniec";
 export interface Sesja {
   id: string;
   r: Rozmowca;
@@ -305,11 +329,21 @@ function odswiezSloty(c: Ctx) {
 }
 
 /** Tematy dostępne dla rozmówcy (do listy w UI), posortowane wg pilności. */
-export function tematyDostepne(s: StanGry, r: Rozmowca, cel: Record<string, string> = {}): { id: string; etykieta: string; ikona: string; pilnosc: number }[] {
+export function tematyDostepne(s: StanGry, r: Rozmowca, cel: Record<string, string> = {}): { id: string; etykieta: string; ikona: string; pilnosc: number; grupa: "sport" | "prywatne" | "szatnia" | "praca" }[] {
   zapewnijPamiecRozmow(s);
   const c = nowyCtx(s, r, losZ(r.klucz + kolNr(s)), { ...cel });
   return WSZYSTKIE_TEMATY.filter((t) => t.role.includes(r.rola)).filter((t) => { try { return t.dostepny(c); } catch { return false; } })
-    .map((t) => ({ id: t.id, etykieta: t.etykieta, ikona: t.ikona, pilnosc: t.pilnosc(c) })).sort((a, b) => b.pilnosc - a.pilnosc);
+    .map((t) => { let et = t.etykieta; try { if (t.etykietaF) { t.dostepny(c); et = t.etykietaF(c); } } catch { /* */ } return { id: t.id, etykieta: et, ikona: t.ikona, pilnosc: t.pilnosc(c), grupa: t.grupa ?? "sport" }; }).sort((a, b) => b.pilnosc - a.pilnosc);
+}
+
+/** v2: karta charakteru rozmówcy (UI) + tematy ukryte (zwierzenia przy zaufaniu). */
+export function kartaRozmowcy(s: StanGry, r: Rozmowca): { cechy: string[]; sposob: string; powiedzonko?: string; pasje: string[]; marzenie?: string; lek?: string; przyjaciel?: string; konflikt?: string; ukryte: string[]; rozmow: number } {
+  const c = nowyCtx(s, r, losZ(r.klucz + ":karta"), {});
+  const ch = charakterDla(s, r);
+  const zw = (id?: string) => { const x = id ? s.zawodnicy[id] : undefined; return x ? `${x.imie} ${x.nazwisko}` : undefined; };
+  const pas = ch.pasje.map((p) => { const t = tematPoId("p:" + p.id); if (!t) return p.id; try { t.dostepny(c); return `${t.ikona} ${t.etykietaF ? t.etykietaF(c).replace(/ · .*$/, "") : t.etykieta}`; } catch { return t.etykieta; } });
+  const pw = ch.powiedzonka[0] ? c.gN.rozwin(ch.powiedzonka[0]) ?? undefined : undefined;
+  return { cechy: ch.cechy, sposob: SPOSOB_OPIS[ch.sposob], powiedzonko: pw ? popraw(pw) : undefined, pasje: pas, marzenie: MARZENIA.find((m) => m.id === ch.marzenie)?.nazwa, lek: undefined, przyjaciel: zw(ch.przyjaciel), konflikt: zw(ch.konflikt), ukryte: tematyUkryte(s, r, c), rozmow: c.po.n ?? 0 };
 }
 
 function wybierzMiejsce(c: Ctx, wyklucz: Set<string>, wymus?: string): Miejsce {
@@ -353,18 +387,41 @@ function kwestieEcha(c: Ctx): { k: Kwestia | null; e?: Echo } {
   return { k: wypowiedzNpc(c, ["#" + sym + "#"], em), e };
 }
 
-function instancjaOpcji(c: Ctx, t: DefTematu): OpcjaDialogu[] {
-  const dost = t.opcje.filter((o) => !o.warunek || o.warunek(c));
+function instancjaOpcji(c: Ctx, t: DefTematu): OpcjaDialogu[] { return instancjaOpcjiZ(c, t.id, t.opcje); }
+function instancjaOpcjiZ(c: Ctx, pref: string, lista: readonly DefOpcji[]): OpcjaDialogu[] {
+  const dost = lista.filter((o) => { try { return !o.warunek || o.warunek(c); } catch { return false; } });
   // maks. 4 opcje, różne tony, kolejność losowa (inny „układ” odpowiedzi za każdym razem)
   let wyb = tasujL(c.los, dost);
-  const priorytet = wyb.filter((o) => o.akcja === "przeprosiny");
-  wyb = [...priorytet, ...wyb.filter((o) => o.akcja !== "przeprosiny")].slice(0, 4);
+  const priorytet = wyb.filter((o) => o.akcja === "przeprosiny" || o.id === "dotrzymaj");
+  wyb = [...priorytet, ...wyb.filter((o) => !priorytet.includes(o))].slice(0, 4);
   const out: OpcjaDialogu[] = [];
+  c.defy = {};
   for (const o of wyb) {
-    const tk = c.gT.jedno(o.t, "opt:" + t.id + o.id);
-    if (tk) out.push({ id: t.id + ":" + o.id, ton: o.ton, tekst: formalnaK(c, c.gT.pm === "K" ? naKobiete(didaskalia(tk).tekst) : didaskalia(tk).tekst), skutki: o.sk, akcja: o.akcja, uwaga: o.uwaga });
+    const tk = c.gT.jedno(o.t, "opt:" + pref + o.id);
+    if (!tk) continue;
+    const id = pref + ":" + o.id;
+    c.defy[id] = o;
+    out.push({ id, ton: o.ton, tekst: formalnaK(c, c.gT.pm === "K" ? naKobiete(didaskalia(tk).tekst) : didaskalia(tk).tekst), skutki: o.sk, akcja: o.akcja, uwaga: o.uwaga });
   }
   return out;
+}
+
+/** v2: zejście w głąb drzewa (węzeł dynamiczny zależny od odpowiedzi i pamięci). */
+function wejdzWWezel(ses: Sesja, w: DefWezla, nowe: Kwestia[]): void {
+  const c = ses.c;
+  c.wezel = w; c.glebokosc = (c.glebokosc ?? 0) + 1;
+  const k = wypowiedzNpc(c, w.npc, w.emocja); if (k) nowe.push(k);
+  if (w.npc2) { const k2 = wypowiedzNpc(c, w.npc2, w.emocja); if (k2 && k2.tekst.trim()) nowe.push(k2); }
+  const opcje = instancjaOpcjiZ(c, `${ses.plan[ses.idx]}~${w.id}`, w.opcje);
+  ses.ksztaltCz.push("w:" + w.id);
+  if (!opcje.length) { c.wezel = undefined; c.glebokosc = 0; nastepnyLubKoniec(ses, nowe); return; }
+  ses.etap = "watek"; ses.wezel = { kwestie: nowe, opcje };
+}
+/** v2: fakt z rozmowy w pamięci osoby (zaproszenie, dotrzymane słowo, żart, zbycie, wsparcie…). */
+function zapiszFakt(c: Ctx, tematId: string, f: string): void {
+  if (f === "dotrzymane") usunFakt(c.po, tematId, "zapr");
+  usunFakt(c.po, tematId, f);
+  dodajFakt(c.po, tematId, kolNr(c.s), f);
 }
 
 /** Rozpocznij rozmowę. Zwraca sesję z pierwszym węzłem (kwestie otwarcia + opcje odpowiedzi). */
@@ -519,6 +576,14 @@ function zastosujAkcje(ses: Sesja, akcja: string | undefined, odbior: Odbior): v
     case "intensywnosc_intensywny": s.treningIntensywnosc = "intensywny"; u("Intensywność treningu: intensywna."); break;
     case "obserwuj": if (cz) { s.obserwowani = [...new Set([...(s.obserwowani ?? []), cz.id])]; u(`${cz.imie} ${cz.nazwisko} na liście obserwowanych.`); } break;
     case "motywacja": u("Analiza na odprawie: lekka premia motywacyjna na mecz."); break;
+    // ——— v2: akcje tematów osobistych ———
+    case "wolne": if (z && ok) { z.kondycja = Math.min(100, (z.kondycja ?? 80) + 8); u("Dzień wolny: kondycja +8 (opuści jeden trening)."); } break;
+    case "praca_pomoc": if (ok) { zapamietaj(s, c.r.klucz, "obietnica", "praca"); u("🤞 Obiecałeś pomoc w sprawie pracy — zawodnik to zapamięta."); } break;
+    case "wizyta_rodziny": if (ok) { const k = s.kluby[s.mojKlub]; if (k) k.kasa -= 800; ses.bilans.kasa -= 800; u("Klub opłaci przyjazd rodziny (−800 zł)."); } break;
+    case "kumpel_morale": { const x = c.cel.kumpel ? s.zawodnicy[c.cel.kumpel] : undefined; if (x && ok) { x.morale = cl(x.morale + 3); u(`${x.nazwisko}: morale +3 (kumpel go pociągnie).`); } break; }
+    case "pogodzenie": { const x = c.cel.wrog ? s.zawodnicy[c.cel.wrog] : undefined; if (x && ok) { zmienRelacje(s, c.r.klucz, "z:" + x.id, odbior === "przyjal" ? 45 : 28); x.morale = cl(x.morale + 2); if (z) z.morale = cl(z.morale + 2); zmienSzatnie(s, 1.5); u(`${z ? z.nazwisko + " i " : ""}${x.nazwisko} podali sobie ręce — konflikt wygaszony.`); } break; }
+    case "sami_wyjasnijcie": { const x = c.cel.wrog ? s.zawodnicy[c.cel.wrog] : undefined; if (x) { zmienRelacje(s, c.r.klucz, "z:" + x.id, ok ? 15 : 5); u(`Spór z kolegą (${x.nazwisko}): mają się dogadać sami.`); } break; }
+    case "biore_strone": { const x = c.cel.wrog ? s.zawodnicy[c.cel.wrog] : undefined; if (x) { zmienRelacje(s, c.r.klucz, "z:" + x.id, -10); x.morale = cl(x.morale - 4); x.relacja = cl((x.relacja ?? 60) - 3); u(`${x.nazwisko}: morale −4, zaufanie −3 (wziąłeś stronę kolegi).`); } break; }
     case "prosba_kasa": if (odbior === "przyjal" && s.zarzad >= 55) { const k = s.kluby[s.mojKlub]; const kw = Math.round(5000 * [20, 10, 5, 3, 1.6, 1, 0.6, 0.4, 0.3][Math.min(8, (k?.poziom ?? 6) - 1)]); if (k) k.kasa += kw; ses.bilans.kasa += kw; u(`Prezes dorzucił do budżetu ${kw.toLocaleString("pl-PL")} zł.`); } break;
   }
 }
@@ -564,8 +629,15 @@ export function odpowiedzWRozmowie(s: StanGry, ses: Sesja, opcjaId: string): Kwe
     const rk = reakcja ?? [odbior === "przyjal" ? "#krotkaZgoda#" : odbior === "chlodno" ? "#krotkiChlod#" : "#krotkiZal#"];
     const k = wypowiedzNpc(c, odbior === "eskalacja" ? (t?.eskalacja ?? [["prezes", "agent", "dziennikarz"].includes(c.r.rola) ? "#eskalacjaOf#" : "#eskalacjaOgolna#"]) : rk, em, { przerywa, ogon: odbior === "przyjal" ? "reakcja" : undefined });
     if (k) nowe.push(k);
+    // v2: pamięć wątku i fakty; drzewo dynamiczne
+    const def = c.defy?.[op.id];
+    if (t) zaliczTemat(c.po, t.id);
+    if (def?.fakt && odbior !== "eskalacja") zapiszFakt(c, t?.id ?? "", def.fakt);
+    let nast: DefWezla | null = null;
+    if (odbior !== "eskalacja" && def?.dalej) { try { nast = def.dalej(c, odbior); } catch { nast = null; } }
     // dalszy przebieg
     if (odbior === "eskalacja") { ses.etap = "eskalacja"; ses.wezel = { kwestie: nowe, opcje: opcjeEskalacji(c, t) }; }
+    else if (nast) wejdzWWezel(ses, nast, nowe);
     else if (odbior === "chlodno" && t?.dopytanie && op.ton !== "obietnica" && c.r.os.ambicja > 0.45 && czy(c.los, 0.75) && ses.etap === "glowny") {
       const d = wypowiedzNpc(c, t.dopytanie, "niepewnosc"); if (d) nowe.push(d);
       ses.etap = "dopytanie"; ses.wezel = { kwestie: nowe, opcje: opcjeDopytania(c, t) };
@@ -587,6 +659,21 @@ export function odpowiedzWRozmowie(s: StanGry, ses: Sesja, opcjaId: string): Kwe
     }
     ses.plan = ses.plan.slice(0, ses.idx + 1); // po awanturze nie ma wątków pobocznych
     nastepnyLubKoniec(ses, nowe);
+  } else if (ses.etap === "watek" && c.wezel) {
+    const w = c.wezel; const def = c.defy?.[op.id];
+    const tt = t ? { ...t, powaga: w.powaga ?? 0.3 } : undefined;
+    let { odbior } = ocenOdbior(c, tt, op.ton);
+    if (odbior === "eskalacja") odbior = "odrzucil";
+    ses.ostatniOdbior = odbior;
+    zastosujSkutki(ses, op.skutki, odbior, op.ton);
+    zastosujAkcje(ses, op.akcja, odbior);
+    if (def?.fakt) zapiszFakt(c, t?.id ?? "", def.fakt);
+    const rk = w.reakcje[`${op.ton}.${odbior}`] ?? w.reakcje[odbior] ?? [odbior === "przyjal" ? "#krotkaZgoda#" : odbior === "chlodno" ? "#krotkiChlod#" : "#krotkiZal#"];
+    const k = wypowiedzNpc(c, rk, emocjaReakcji(op.ton, odbior, c.r.os, c.los)); if (k) nowe.push(k);
+    let nast: DefWezla | null = null;
+    if (def?.dalej && (c.glebokosc ?? 0) < 4) { try { nast = def.dalej(c, odbior); } catch { nast = null; } }
+    if (nast) wejdzWWezel(ses, nast, nowe);
+    else { c.wezel = undefined; c.glebokosc = 0; nastepnyLubKoniec(ses, nowe); }
   } else if (ses.etap === "dopytanie") {
     let odb: Odbior = "chlodno";
     if (op.id === "dop:konkret") { odb = "przyjal"; zastosujAkcje(ses, op.akcja, "przyjal"); const k = wypowiedzNpc(c, ["#poKonkret#"], "ulga"); if (k) nowe.push(k); }
@@ -628,6 +715,11 @@ function opcjeDopytania(c: Ctx, t: DefTematu): OpcjaDialogu[] {
 
 function nastepnyLubKoniec(ses: Sesja, nowe: Kwestia[]) {
   const c = ses.c;
+  // v2: rozmowa może zejść na sprawy osobiste — po dobrze przyjętej odpowiedzi rozmówca sam się otwiera
+  if (ses.idx + 1 >= ses.plan.length && ses.ostatniOdbior === "przyjal" && c.r.rola !== "agent" && c.r.rola !== "dziennikarz" && !ses.plan.some((id) => /^(p:|pr:|rel_|rodzina|marzenie|lek)/.test(id)) && czy(c.los, 0.18 + c.r.os.gadatliwosc * 0.18)) {
+    const kand = TEMATY_OSOBISTE.filter((t) => t.role.includes(c.r.rola) && !ses.plan.includes(t.id) && (() => { try { return t.dostepny(c); } catch { return false; } })());
+    if (kand.length) { const t = wazone(c.los, kand, (x) => 0.1 + x.pilnosc(c)); ses.plan.push(t.id); ses.ksztaltCz.push("zwrot:" + t.id); }
+  }
   if (ses.idx + 1 < ses.plan.length && ses.ostatniOdbior !== "eskalacja") {
     ses.idx++;
     const t = tematPoId(ses.plan[ses.idx])!;
@@ -638,7 +730,7 @@ function nastepnyLubKoniec(ses: Sesja, nowe: Kwestia[]) {
     const otw = wypowiedzNpc(c, t.npcZaczyna, t.emocja(c));
     const opcje = ok && otw ? instancjaOpcji(c, t) : [];
     if (ok && otw && opcje.length) {
-      if (wst && c.r.os.polski >= 80) { otw.tekst = popraw(wst.tekst + " " + (otw.tekst.charAt(0).toLowerCase() + otw.tekst.slice(1))); if (otw.tlumaczenie) otw.tlumaczenie = popraw(wst.tekst + " " + otw.tlumaczenie); }
+      if (wst && c.r.os.polski >= 80) { const nazwa = /^\p{Lu}[\p{Ll}'-]+ \p{Lu}/u.test(otw.tekst); otw.tekst = popraw(wst.tekst + " " + (nazwa ? otw.tekst : otw.tekst.charAt(0).toLowerCase() + otw.tekst.slice(1))); if (otw.tlumaczenie) otw.tlumaczenie = popraw(wst.tekst + " " + otw.tlumaczenie); }
       nowe.push(otw);
       ses.etap = "poboczny";
       ses.wezel = { kwestie: nowe, opcje };

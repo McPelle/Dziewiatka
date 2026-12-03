@@ -102,8 +102,8 @@ const GLSL_SWIATLO = /* glsl */ `
 uniform vec3 uKlucz, uWypel, uKontra, uKontra2;
 vec3 swiatloSkory(vec3 n, vec3 v, vec3 alb, float spec, float rough, float ao, float sss){
   vec3 L[4]; L[0] = normalize(uKlucz); L[1] = normalize(uWypel); L[2] = normalize(uKontra); L[3] = normalize(uKontra2);
-  vec3 K[4]; K[0] = vec3(1.36, 1.19, 1.03); K[1] = vec3(0.12, 0.135, 0.18); K[2] = vec3(0.8, 0.85, 0.95); K[3] = vec3(0.45, 0.48, 0.55);
-  vec3 w = vec3(0.32, 0.12, 0.07) * sss;
+  vec3 K[4]; K[0] = vec3(1.36, 1.18, 1.0); K[1] = vec3(0.12, 0.135, 0.18); K[2] = vec3(0.8, 0.85, 0.95); K[3] = vec3(0.45, 0.48, 0.55);
+  vec3 w = vec3(0.4, 0.14, 0.07) * sss; // rozpraszanie podpowierzchniowe: czerwień „przebija” w strefie przejścia światło/cień
   vec3 dif = vec3(0.0), sp = vec3(0.0);
   for (int i = 0; i < 4; i++) {
     float d = dot(n, L[i]);
@@ -162,6 +162,8 @@ void main(){
   float ciem = smoothstep(0.25, 0.06, dot(baza, vec3(0.3, 0.55, 0.15)));
   baza *= mix(vec3(1.0), vec3(0.86, 0.8, 0.72), clamp(uOpal, 0.0, 1.0)) * mix(vec3(1.0), vec3(1.08, 1.1, 1.12), clamp(-uOpal, 0.0, 1.0));
   vec3 alb = baza * mix(det, vec3(dot(det, vec3(0.33))) * vec3(1.02, 0.99, 0.97), ciem * 0.55);
+  // żywsza skóra (krew pod naskórkiem): lekko więcej nasycenia w jasnych karnacjach — mniej „woskowej” bieli
+  alb = max(mix(vec3(dot(alb, vec3(0.3, 0.55, 0.15))), alb, 1.0 + 0.16 * (1.0 - ciem)), 0.0);
   float wS = smoothstep(26.0, 45.0, uWiek) * (1.0 - smoothstep(50.0, 66.0, uWiek)), wO = smoothstep(45.0, 72.0, uWiek);
   float starzenie = ((tb.r - 0.5) * wS + (tb.g - 0.5) * wO * 1.3) / 1.2 * 2.2 * (0.5 + uZmarszczki * 0.6);
   alb *= exp(starzenie * smoothstep(-0.125, -0.095, p.y));

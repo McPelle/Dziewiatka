@@ -121,10 +121,39 @@ export function koniecPrzerwyZimowej(s: StanGry, liczbaKolejek: number): boolean
 // Wartości wg typowych terminarzy PZPN/ZPN (Ekstraklasa startuje pod koniec lipca, klasy A/B pod koniec sierpnia;
 // runda wiosenna: Ekstraklasa koniec stycznia/luty, niższe ligi marzec–kwiecień). Urlop i przygotowania liczone w dniach.
 export interface KalSzczebla { startJesien: [number, number]; startWiosna: [number, number]; urlopLato: number; urlopZima: number; przygLato: number; przygZima: number; /** liga pauzuje w oknach FIFA (Ekstraklasa) */ przerwyFifa?: boolean }
-// Realne terminarze 2026/27 (PZPN B1L/B2L/B3L, ekstraklasa.org, ramowe terminarze K-PZPN i ZZPN; MZPN i Pomorski ZPN —
-// wiosna wg 2025/26). Urlop + przygotowania = przerwa między ostatnią a pierwszą kolejką danej rundy.
+// Realne terminarze 2026/27 (PZPN B1L/B2L/B3L, ekstraklasa.org, ramowe terminarze ZPN i terminarze grup z regiowyniki.pl —
+// gdy wiosna 2027 nie jest jeszcze opublikowana, przyjęty typowy rytm szczebla). Urlop + przygotowania = przerwa między ostatnią a pierwszą kolejką danej rundy.
 const KAL: { re: RegExp; k: KalSzczebla }[] = [
   ...KAL_GEN, // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+  // Urlop + przygotowania w czterech blokach niżej dopasowane tak, by okres zaczynał się nie wcześniej niż ostatnia kolejka rundy
+  // w rytmie gry (kolejka co tydzień; najliczniejsza grupa szczebla) — scripts/audyt-wojewodztw (kalendarz_regio.py).
+  // Kujawsko-Pomorski ZPN — jesień 2026 wg terminarzy regiowyniki.pl (IV liga 8.08 → 21.11, okręgowa 14–15.08, klasy A i B 22.08),
+  // wiosna 2027 wg ramowego terminarza K-PZPN (kpzpn.pl, TERMINARZ-SENIORZY-2027.pdf): IV liga 6–7.03, okręgowa 13–14.03,
+  // klasa A 20–21.03, klasa B 3–4.04 (gr. 1 i 3; gr. 2 i 4 od 10–11.04, gr. 5 od 13–14.03); koniec IV ligi 12–13.06.
+  { re: /iv liga kujawsko-pomorska/i, k: { startJesien: [8, 8], startWiosna: [3, 6], urlopLato: 12, urlopZima: 47, przygLato: 30, przygZima: 50 } },
+  { re: /okręgowa — kujawsko-pomorska/i, k: { startJesien: [8, 15], startWiosna: [3, 13], urlopLato: 26, urlopZima: 63, przygLato: 30, przygZima: 48 } },
+  { re: /^klasa a — (bydgoszcz|toruń|włocławek)/i, k: { startJesien: [8, 22], startWiosna: [3, 20], urlopLato: 42, urlopZima: 74, przygLato: 28, przygZima: 45 } },
+  { re: /^klasa b — (bydgoszcz|toruń|włocławek)/i, k: { startJesien: [8, 22], startWiosna: [4, 3], urlopLato: 28, urlopZima: 97, przygLato: 28, przygZima: 42 } },
+  // Małopolski ZPN — terminarze 2026/27 z regiowyniki.pl (scripts/audyt-wojewodztw/kalendarz_regio.py): IV liga 6.08 → 14.11, wiosna 13.03;
+  // V liga 8.08, wiosna 13.03; okręgówki 14–15.08 → 7.11, wiosna 20.03 (Kraków I–III); klasy A od 15.08 (wiosna 20.03 — Wieliczka),
+  // klasy B od 15–22.08 (wiosna 20.03–3.04 — Wieliczka, Myślenice, Limanowa; przyjęto 27.03).
+  { re: /iv liga .*małopolska/i, k: { startJesien: [8, 6], startWiosna: [3, 13], urlopLato: 10, urlopZima: 56, przygLato: 23, przygZima: 50 } },
+  { re: /^v liga \((wschód|zachód)\)/i, k: { startJesien: [8, 8], startWiosna: [3, 13], urlopLato: 19, urlopZima: 68, przygLato: 30, przygZima: 50 } },
+  { re: /^klasa okręgowa \(/i, k: { startJesien: [8, 15], startWiosna: [3, 20], urlopLato: 19, urlopZima: 70, przygLato: 30, przygZima: 48 } },
+  { re: /^klasa a \(/i, k: { startJesien: [8, 15], startWiosna: [3, 20], urlopLato: 35, urlopZima: 87, przygLato: 28, przygZima: 45 } },
+  { re: /^klasa b \(/i, k: { startJesien: [8, 22], startWiosna: [3, 27], urlopLato: 10, urlopZima: 62, przygLato: 25, przygZima: 42 } },
+  // Pomorski ZPN — jesień 2026 z terminarzy regiowyniki.pl: IV liga 8.08 → 21.11, V liga (okręgowa) 21–22.08, klasa A 22.08, klasa B 29.08
+  // (wiosna 2027 jeszcze nieopublikowana — typowy rytm szczebla).
+  { re: /^iv liga pomorska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 11, urlopZima: 48, przygLato: 30, przygZima: 50 } },
+  { re: /^v liga pomorska/i, k: { startJesien: [8, 22], startWiosna: [3, 14], urlopLato: 32, urlopZima: 57, przygLato: 30, przygZima: 48 } },
+  { re: /^klasa a pomorska/i, k: { startJesien: [8, 22], startWiosna: [3, 21], urlopLato: 41, urlopZima: 81, przygLato: 28, przygZima: 45 } },
+  { re: /^klasa b pomorska/i, k: { startJesien: [8, 29], startWiosna: [3, 28], urlopLato: 41, urlopZima: 84, przygLato: 28, przygZima: 42 } },
+  // Zachodniopomorski ZPN — terminarze 2026/27 z regiowyniki.pl: IV liga 15.08 → 21.11, wiosna 6.03; okręgowe 15.08; klasy A 22.08;
+  // klasy B 29.08 (wiosna 3.04 — gr. VIII); wiosna okręgowych i klas A jeszcze nieopublikowana — typowy rytm szczebla.
+  { re: /iv liga zachodniopomorska/i, k: { startJesien: [8, 15], startWiosna: [3, 6], urlopLato: 33, urlopZima: 54, przygLato: 30, przygZima: 50 } },
+  { re: /okręgowa zachodniopomorska/i, k: { startJesien: [8, 15], startWiosna: [3, 14], urlopLato: 25, urlopZima: 64, przygLato: 30, przygZima: 48 } },
+  { re: /klasa a zachodniopomorska/i, k: { startJesien: [8, 22], startWiosna: [3, 21], urlopLato: 41, urlopZima: 75, przygLato: 28, przygZima: 45 } },
+  { re: /klasa b zachodniopomorska/i, k: { startJesien: [8, 29], startWiosna: [4, 3], urlopLato: 49, urlopZima: 98, przygLato: 28, przygZima: 42 } },
   // Warmińsko-Mazurski ZPN — ramowy kalendarz 2026/27 (wmzpn.pl): IV liga i okręgówka 1–2.08 → 14–15.11, wiosna od 6–7.03,
   // koniec 12–13.06; klasa A 15–16.08 → 14–15.11, wiosna od 20–21.03; klasa B 15–16.08 → 24–25.10, wiosna od 3–4.04.
   { re: /iv liga warmińsko|okręgowa — warmińsko/i, k: { startJesien: [8, 1], startWiosna: [3, 6], urlopLato: 21, urlopZima: 60, przygLato: 28, przygZima: 51 } },

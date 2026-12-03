@@ -6,8 +6,8 @@ import type { ImageSourcePropType } from "react-native";
 
 /** Nowe pliki herbów (klucz → plik). Herby podmienione w miejscu zachowują swoje dotychczasowe klucze z herby.ts. */
 export const HERBY_ORYG: Record<string, ImageSourcePropType> = {
-};
-
-/** Nazwa drużyny (jak w danych gry) → klucz herbu; rezerwy dziedziczą herb pierwszej drużyny (ui/Herb.tsx). */
-export const HERB_NAZWY_ORYG: Record<string, string> = {
+  "or-czapla-kryry": require("../../assets/herby/oryginaly/czapla-kryry.png"),
+  "or-gks-waganiec": require("../../assets/herby/oryginaly/gks-waganiec.png"),
+  "or-glks-mietkow": require("../../assets/herby/oryginaly/glks-mietkow.png"),
+  "or-lzs-koscieliska": require("../../assets/herby/oryginaly/lzs-koscieliska.png"),
 };

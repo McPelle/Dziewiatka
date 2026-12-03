@@ -67,7 +67,7 @@ function grupuj(us) {
 }
 
 // ———————————————————————————————————————— sesja przeglądarki dla jednego rozmiaru
-async function sesja(szer, wys, nazwaSekcji, cialo) {
+async function sesjaRaz(szer, wys, nazwaSekcji, cialo) {
   const rozmiar = `${szer}x${wys}`;
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
   const kontekst = await b.newContext({ viewport: { width: szer, height: wys }, deviceScaleFactor: DPR, isMobile: true, hasTouch: true, locale: "pl-PL", timezoneId: "Europe/Warsaw" });
@@ -76,6 +76,7 @@ async function sesja(szer, wys, nazwaSekcji, cialo) {
   p.on("console", (m) => { if (m.type() === "error") konsola.push(m.text().replace(/\s+/g, " ").slice(0, 240)); });
   p.on("pageerror", (e) => konsola.push("pageerror: " + String(e.message).slice(0, 240)));
   p.on("dialog", (d) => d.accept().catch(() => {}));
+  let padla = false; p.on("crash", () => { padla = true; });
   fs.mkdirSync(path.join(WY, rozmiar), { recursive: true });
   let nr = 0;
   const czekaj = (ms) => p.waitForTimeout(SZYBKO ? Math.round(ms * 0.6) : ms);
@@ -170,8 +171,29 @@ async function sesja(szer, wys, nazwaSekcji, cialo) {
   };
   log(`▶ ${nazwaSekcji} @ ${rozmiar}`);
   try { await cialo(ctx); }
-  catch (e) { nawigacja.push({ rozmiar, krok: nazwaSekcji, blad: "wyjątek: " + e.message.split("\n")[0].slice(0, 200) }); log("  ✖", e.message.split("\n")[0]); try { await ctx.zrzut("awaria", "stan ekranu po wyjątku"); } catch { /* */ } }
-  await b.close();
+  catch (e) {
+    if (/crashed|Target closed|has been closed/i.test(e.message)) { log("  ✖ awaria przeglądarki:", e.message.split("\n")[0]); await b.close().catch(() => {}); return false; }
+    nawigacja.push({ rozmiar, krok: nazwaSekcji, blad: "wyjątek: " + e.message.split("\n")[0].slice(0, 200) }); log("  ✖", e.message.split("\n")[0]); try { await ctx.zrzut("awaria", "stan ekranu po wyjątku"); } catch { /* */ }
+  }
+  await b.close().catch(() => {});
+  if (padla) { log("  ✖ karta przeglądarki padła w trakcie sekcji"); return false; }
+  return true;
+}
+
+/** Wolna pamięć (MB) z /proc/meminfo — na przeciążonej maszynie (kilka buildów naraz) karta Chromium pada z braku pamięci. */
+const wolnaPamiec = () => { try { return +(/MemAvailable:\s+(\d+)/.exec(fs.readFileSync("/proc/meminfo", "utf8"))[1]) / 1024; } catch { return Infinity; } };
+
+/** Sesja z ponowieniem: czeka na wolną pamięć, a po awarii karty (OOM) powtarza sekcję od zera (do 3 razy). */
+async function sesja(szer, wys, nazwaSekcji, cialo) {
+  const rozmiar = `${szer}x${wys}`;
+  for (let proba = 1; proba <= 6; proba++) {
+    for (let t = 0; t < 240 && wolnaPamiec() < 3000; t++) { if (t % 12 === 0) log(`  … czekam na wolną pamięć (${Math.round(wolnaPamiec())} MB)`); await new Promise((r) => setTimeout(r, 5000)); }
+    const n0 = rekordy.length, nn0 = nawigacja.length;
+    if (await sesjaRaz(szer, wys, nazwaSekcji, cialo)) return;
+    rekordy.splice(n0); nawigacja.splice(nn0); // zrzuty z nieudanej próby odrzucamy (pliki zostaną nadpisane)
+    log(`  ↻ ponawiam ${nazwaSekcji} @ ${rozmiar} (próba ${proba + 1})`);
+  }
+  nawigacja.push({ rozmiar, krok: nazwaSekcji, blad: "awaria przeglądarki (brak pamięci?) — 6 prób nieudanych" });
 }
 
 // ———————————————————————————————————————— sekcje
