@@ -244,18 +244,18 @@ void main(){
   float brodka = smoothstep(0.031, 0.016, ax + (szum(p * 300.0) - 0.5) * 0.008) * smoothstep(-0.072, -0.085, p.y) * step(-0.14, p.y) * smoothstep(-0.05, -0.03, p.z);
   float z = 0.0, gest = 0.0;
   if (zs < 0.5) { z = 0.0; }
-  else if (zs < 1.5) { z = region; gest = 0.42; }
+  else if (zs < 1.5) { z = region; gest = 0.68; }
   else if (zs < 2.5) { z = region; gest = 0.7 + 0.2 * uZar.y; }
   else if (zs < 3.5) { z = region; gest = 0.95; }
   else if (zs < 4.5) { z = max(brodka, wasy) * smoothstep(1.0, 1.15, usta); gest = 0.85; }
-  else if (zs < 5.5) { z = max(region * 0.35, wasyK * smoothstep(1.0, 1.12, usta)); gest = mix(0.42, 0.97, wasyK); }
+  else if (zs < 5.5) { float wm = wasy * smoothstep(1.0, 1.1, usta); z = max(region * 0.4, wm); gest = mix(0.5, 0.97, wm); }
   else { z = wasy * smoothstep(1.0, 1.1, usta); gest = 0.85; }
   float kropki = mix(0.55, 1.0, szum(p * 420.0 + 7.0)) * mix(0.7, 1.0, szum(p * 140.0));
   float pokrycieZ = z * mix(kropki * gest, kropki, smoothstep(0.75, 0.95, gest));
   float cienGol = region * (uZar.w > 0.5 ? 0.0 : max(uZar.z, uMakijaz > 0.0 ? 0.0 : 0.3)) * (zs < 0.5 ? 1.0 : 0.4) * (1.0 - ciem);
   alb *= mix(vec3(1.0), vec3(0.88, 0.9, 0.92), cienGol * 0.45);
-  vec3 kZar = mix(mix(alb * vec3(0.62, 0.64, 0.68), kWl, smoothstep(0.35, 0.9, gest)) * (0.75 + 0.5 * szB), siwy * (0.9 + 0.2 * szB), clamp(uSiwizna * 1.25, 0.0, 1.0));
-  alb = mix(alb, kZar, pokrycieZ * mix(0.55, 0.95, smoothstep(0.5, 0.9, gest)));
+  vec3 kZar = mix(mix(alb * vec3(0.5, 0.52, 0.56), kWl, smoothstep(0.35, 0.9, gest)) * (0.75 + 0.5 * szB), siwy * (0.9 + 0.2 * szB), clamp(uSiwizna * 1.25, 0.0, 1.0));
+  alb = mix(alb, kZar, pokrycieZ * mix(0.75, 0.95, smoothstep(0.5, 0.9, gest)));
   // ——— włosy na głowie ———
   vec3 q = p - vec3(0.0, 0.012, -0.072); float r = length(q);
   float el = asin(clamp(q.y / r, -1.0, 1.0)), az = abs(atan(q.x, q.z));

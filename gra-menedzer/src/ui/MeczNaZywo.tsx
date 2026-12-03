@@ -34,6 +34,7 @@ import { czyWyciszony, gwizdek, startDzwieku, stopDzwieku, wycisz } from "./thre
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiek/dzwiekMeczu";
 import { dzwiekMinuty, startZMeczu } from "./dzwiek/relacja";
 import { dzwiek3DNowy } from "./dzwiek/zgodnosc";
+import { wlaczDzwiekPrzestrzenny } from "./leniwe/dzwiekPrzestrzenny";
 import { glosDostepny, glosWlaczony, mow, plecZImienia, ustawGlos, zamilknij } from "./three/glos";
 import { liczba, dec, zl } from "./format";
 import { potwierdz } from "./okna";
@@ -219,7 +220,10 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
     odswiez();
   };
   // dźwięk meczu: widok 2D (i 3D po podpięciu nakładki) — nowy silnik src/ui/dzwiek; przy zmianie widoku przełączenie silników
-  const startNowego = () => { stopDzwieku(); dzwiekMeczu.start(startZMeczu(s, para[0], para[1], ust.widzowie, ust.pogoda, ust.noc)); };
+  const startNowego = () => {
+    stopDzwieku(); dzwiekMeczu.start(startZMeczu(s, para[0], para[1], ust.widzowie, ust.pogoda, ust.noc));
+    wlaczDzwiekPrzestrzenny(s, m, { widzow: ust.pusto ? 0 : ust.widzowie, pogoda: ust.pogoda, godz: ust.godz, noc: ust.noc, wid3D: !bez3D }); // dźwięk przestrzenny (leniwie)
+  };
   useEffect(() => { if (startTxt) return; if ((bez3D || dzwiek3DNowy()) && !dzwiekMeczu.aktywny) startNowego(); else if (!bez3D && !dzwiek3DNowy() && dzwiekMeczu.aktywny) { dzwiekMeczu.stop(); startDzwieku(ust.widzowie / Math.max(1, kd.pojemnosc)); } }, [bez3D]);
   useEffect(() => () => dzwiekMeczu.stop(), []);
   // widok 2D: zegar meczu bez silnika 3D

@@ -145,7 +145,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 9; // 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
+const WERSJA = 10; // 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {

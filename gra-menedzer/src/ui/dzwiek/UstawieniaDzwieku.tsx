@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { CZCIONKA, K, st } from "../styl";
+import { WARSTWY_OPCJI, glosnoscWarstwy, przestrzenWlaczona, przyciszanie, subskrybujPrzestrzen, trybPrzestrzeni, ustawGlosnoscWarstwy, ustawPrzestrzen, ustawPrzyciszanie, ustawTrybPrzestrzeni, type TrybUstawien } from "./przestrzen/ustawienia";
 import { glosnoscMeczu, glosnoscTrybun, subskrybujDzwiekMeczu, ustawGlosnoscMeczu, ustawGlosnoscTrybun, ustawWyciszenieMeczu, wyciszonyMecz, zagrajProbe } from "./dzwiekMeczu";
 
 const POZ = [0, 0.2, 0.4, 0.6, 0.8, 1];
@@ -17,9 +18,18 @@ function Suwak({ et, v, ustaw }: { et: string; v: number; ustaw: (x: number) => 
   );
 }
 
+function Chip({ et, akt, f }: { et: string; akt: boolean; f: () => void }) {
+  return (
+    <Pressable onPress={f} accessibilityRole="button" accessibilityState={{ selected: akt }} style={[st.chip, { paddingVertical: 5, paddingHorizontal: 10 }, akt && st.chipAktywny]}>
+      <Text style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: akt ? "800" : "500", fontFamily: CZCIONKA }}>{et}</Text>
+    </Pressable>
+  );
+}
+
 export function UstawieniaDzwieku({ kompakt }: { kompakt?: boolean }) {
   const [, setT] = useState(0);
   useEffect(() => subskrybujDzwiekMeczu(() => setT((x) => x + 1)), []);
+  useEffect(() => subskrybujPrzestrzen(() => setT((x) => x + 1)), []);
   if (Platform.OS !== "web") return null;
   const wyc = wyciszonyMecz();
   return (
@@ -31,6 +41,13 @@ export function UstawieniaDzwieku({ kompakt }: { kompakt?: boolean }) {
       </Pressable>
       <Suwak et="Ogólna" v={glosnoscMeczu()} ustaw={ustawGlosnoscMeczu} />
       <Suwak et="Trybuny" v={glosnoscTrybun()} ustaw={ustawGlosnoscTrybun} />
+      {WARSTWY_OPCJI.map(({ w, et }) => <Suwak key={w} et={et} v={glosnoscWarstwy(w)} ustaw={(x) => ustawGlosnoscWarstwy(w, x)} />)}
+      <Text style={[st.maly, { marginTop: 10 }]}>Dźwięk przestrzenny: trybuny, młyn, klatka gości, ławki i sędzia słychać z ich miejsca względem kamery; pogłos zależy od stadionu i pogody.</Text>
+      <View style={[st.wiersz, { gap: 6, marginTop: 6, flexWrap: "wrap" }]}>
+        <Chip et={przestrzenWlaczona() ? "Przestrzeń: wł." : "Przestrzeń: wył."} akt={przestrzenWlaczona()} f={() => ustawPrzestrzen(!przestrzenWlaczona())} />
+        {(([["auto", "Auto"], ["hrtf", "Słuchawki (HRTF)"], ["stereo", "Stereo"], ["mono", "Mono"]]) as [TrybUstawien, string][]).map(([t, et]) => <Chip key={t} et={et} akt={trybPrzestrzeni() === t} f={() => ustawTrybPrzestrzeni(t)} />)}
+        <Chip et="Przyciszaj pod głos" akt={przyciszanie()} f={() => ustawPrzyciszanie(!przyciszanie())} />
+      </View>
       {!kompakt && (
         <View style={[st.wiersz, { gap: 6, marginTop: 10, flexWrap: "wrap" }]}>
           {([["📣 Gwizdek", () => zagrajProbe("gwizdek", { rodzaj: "przewinienie" })], ["⚽ Strzał", () => zagrajProbe("kopniecie", { rodzaj: "strzal" })], ["🥅 Słupek", () => zagrajProbe("odbicie", { powierzchnia: "slupek" })], ["🗣 Trener", () => zagrajProbe("okrzykTrenera")]] as [string, () => void][]).map(([t, f]) => (

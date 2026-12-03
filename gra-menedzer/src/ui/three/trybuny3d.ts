@@ -214,6 +214,8 @@ export function dopasujDoPojemnosci(ks: KsztaltStadionu, poj: number): KsztaltSt
   const pojemnoscBoku = (st: Strona, t: TrybunaKsztalt) => dlugoscRzedu(k, st, Math.min(1, t.d ?? 1)) * 2 * limBoku(t);
   // 1) istniejące trybuny na pełną długość boku (OSM często łapie tylko środkowy fragment)
   for (const b of planTrybun(k, poj)) { const t = tryb[b.st]!; if (b.rzedy > limBoku(t)) t.d = Math.min(1, (t.d ?? 1) * (b.rzedy / limBoku(t)) * 1.05); }
+  const pojemnoscWszystkich = () => (Object.keys(tryb) as Strona[]).reduce((a, st) => a + pojemnoscBoku(st, tryb[st]!), 0);
+  if (pojemnoscWszystkich() < pojB) for (const st of Object.keys(tryb) as Strona[]) tryb[st]!.d = 1; // razem i tak za mało → wszystkie na pełny bok
   // 2) brakujące boki: naprzeciw istniejących, potem za bramkami
   const kolejne = (): Strona | undefined => {
     for (const st of STRONY_KOLEJNOSC) if (tryb[st] && !tryb[PRZECIWNA[st]]) return PRZECIWNA[st];

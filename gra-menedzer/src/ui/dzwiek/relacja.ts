@@ -27,17 +27,22 @@ export function startZMeczu(s: StanGry, domId: string, goscId: string, widzow: n
 /** Dźwięki jednej minuty meczu (wołać po krokMinuty). `czasMs` — ile trwa minuta na ekranie. */
 export function dzwiekMinuty(s: StanGry, m: MeczLive, czasMs: number, o: { boisko: boolean; pozniej: (f: () => void, ms: number) => void }) {
   if (!dzwiekMeczu.aktywny) return;
+  dzwiekMeczu.ustawMinute(m.min);
   const sek = m.sekwencja ?? [], los = new Los(`${m.dom.klubId}|${m.min}|${m.polowa}|${m.gd}:${m.gg}`);
   const krok = sek.length > 1 ? Math.min(900, (czasMs * 0.85) / (sek.length - 1)) : 0;
   const pan = (x: number) => Math.max(-0.9, Math.min(0.9, (x - 50) / 55));
   const domZaw = new Set([...m.dom.naBoisku, ...m.dom.zagrali]);
   const nazw = (id?: string) => (id && s.zawodnicy[id]?.nazwisko) || "";
   let napiecie = 0.15;
+  const wynik = m.gd - m.gg, ak = (r: Parameters<typeof dzwiekMeczu.akcja>[0], nasi: boolean) => dzwiekMeczu.akcja(r, { nasi, wynik, min: m.min, derby: !!m.bezp?.derby });
+  const STRZALY = new Set(["strzal", "obrona", "slupek", "gol"]);
   sek.forEach((p, i) => {
     const t = i * krok, x = pan(p.x), blisko = Math.abs(p.x - 50) / 50;
     napiecie = Math.max(napiecie, blisko > 0.6 ? (blisko - 0.6) * 2 : 0);
-    const z = p.zdarzenie;
+    const z = p.zdarzenie, poKarnym = sek[i - 1]?.zdarzenie === "karny", nasi = p.x > 50;
     o.pozniej(() => {
+      // okazja: piłka tuż przed strzałem pod bramką — trybuny się podrywają („uuu” / „ooo”)
+      if (i > 0 && !z && STRZALY.has(sek[i + 1]?.zdarzenie ?? "") && Math.abs(p.x - 50) > 30) ak("okazja", nasi);
       if (o.boisko) {
         if (i > 0 && (!z || z === "aut")) dzwiekMeczu.zdarzenie("kopniecie", { rodzaj: (p.h ?? 0) > 1.6 ? "glowka" : los.szansa(0.15) ? "wybicie" : "podanie", sila: 0.35 + los.f() * 0.4, x, odleglosc: 18 + los.f() * 20 });
         if ((p.hk ?? 0) > 1 && !z && los.szansa(0.5)) o.pozniej(() => dzwiekMeczu.zdarzenie("odbicie", { powierzchnia: "murawa", sila: 0.4, x }), krok * 0.6);
@@ -45,14 +50,15 @@ export function dzwiekMinuty(s: StanGry, m: MeczLive, czasMs: number, o: { boisk
         if (i > 0 && !z && los.szansa(0.12)) dzwiekMeczu.zdarzenie("okrzykZawodnika", { klucz: sek[i + 1]?.nosnik ?? p.nosnik, tekst: los.szansa(0.4) && nazw(p.nosnik) ? nazw(p.nosnik) : undefined, x });
       }
       switch (z) {
-        case "strzal": if (o.boisko) dzwiekMeczu.zdarzenie("kopniecie", { rodzaj: "strzal", sila: 0.9 + los.f() * 0.3, x }); o.pozniej(() => dzwiekMeczu.zdarzenie("pudlo", { sila: 0.8 }), 450); break;
-        case "obrona": if (o.boisko) { dzwiekMeczu.zdarzenie("kopniecie", { rodzaj: "strzal", sila: 1, x }); o.pozniej(() => dzwiekMeczu.zdarzenie("odbicie", { powierzchnia: "rekawice", sila: 0.9, x, odleglosc: 45 }), 260); } o.pozniej(() => dzwiekMeczu.zdarzenie("obrona"), 300); break;
-        case "slupek": if (o.boisko) { dzwiekMeczu.zdarzenie("kopniecie", { rodzaj: "strzal", sila: 1, x }); o.pozniej(() => dzwiekMeczu.zdarzenie("odbicie", { powierzchnia: los.szansa(0.3) ? "poprzeczka" : "slupek", sila: 1, x, odleglosc: 45 }), 280); } o.pozniej(() => dzwiekMeczu.zdarzenie("pudlo", { sila: 1 }), 450); break;
+        case "strzal": if (o.boisko) dzwiekMeczu.zdarzenie("kopniecie", { rodzaj: "strzal", sila: 0.9 + los.f() * 0.3, x }); if (!poKarnym) o.pozniej(() => ak("strzalObok", nasi), 450); break;
+        case "obrona": if (o.boisko) { dzwiekMeczu.zdarzenie("kopniecie", { rodzaj: "strzal", sila: 1, x }); o.pozniej(() => dzwiekMeczu.zdarzenie("odbicie", { powierzchnia: "rekawice", sila: 0.9, x, odleglosc: 45 }), 260); } if (!poKarnym) o.pozniej(() => ak("obrona", nasi), 300); break;
+        case "slupek": if (o.boisko) { dzwiekMeczu.zdarzenie("kopniecie", { rodzaj: "strzal", sila: 1, x }); o.pozniej(() => dzwiekMeczu.zdarzenie("odbicie", { powierzchnia: los.szansa(0.3) ? "poprzeczka" : "slupek", sila: 1, x, odleglosc: 45 }), 280); } o.pozniej(() => ak("slupek", nasi), 450); break;
         case "gol": if (o.boisko) { dzwiekMeczu.zdarzenie("kopniecie", { rodzaj: "strzal", sila: 1.1, x }); o.pozniej(() => dzwiekMeczu.zdarzenie("odbicie", { powierzchnia: "siatka", sila: 1, x, odleglosc: 45 }), 300); } break;
-        case "faul": dzwiekMeczu.zdarzenie("gwizdek", { rodzaj: "przewinienie" }); if (p.nosnik && domZaw.has(p.nosnik)) o.pozniej(() => dzwiekMeczu.zdarzenie("gwizdy", { sila: 0.6 }), 300); break;
+        case "faul": ak("faul", !!p.nosnik && domZaw.has(p.nosnik)); break; // fauluje gość → gwizdy; gwizdek przeciw nam → pomruk
         case "spalony": dzwiekMeczu.zdarzenie("gwizdek", { rodzaj: "krotki" }); break;
-        case "rozny": case "wolny": dzwiekMeczu.zdarzenie("gwizdek", { rodzaj: "krotki" }); break;
-        case "karny": dzwiekMeczu.zdarzenie("gwizdek", { rodzaj: "karny" }); o.pozniej(() => dzwiekMeczu.zdarzenie("uuu", { sila: 1 }), 900); break;
+        case "rozny": ak("rozny", nasi); break;
+        case "wolny": dzwiekMeczu.zdarzenie("gwizdek", { rodzaj: "krotki" }); break;
+        case "karny": ak("karny", nasi); o.pozniej(() => ak("karnyStrzal", nasi), krok * 0.45); break; // gwizdek, wrzawa, potem cisza przed strzałem
       }
     }, t);
   });
@@ -60,11 +66,13 @@ export function dzwiekMinuty(s: StanGry, m: MeczLive, czasMs: number, o: { boisk
   const w = m.wazne, tKon = Math.max(0, (sek.length - 1) * krok);
   if (w) o.pozniej(() => {
     switch (w.typ) {
-      case "gol": dzwiekMeczu.zdarzenie(w.strona === "dom" ? "gol" : "golGosci"); dzwiekMeczu.zdarzenie("gwizdek", { rodzaj: "krotki" }); break;
-      case "przerwa": dzwiekMeczu.zdarzenie("gwizdek", { rodzaj: "podwojny" }); o.pozniej(() => dzwiekMeczu.zdarzenie("oklaski", { sek: 4 }), 2200); break;
-      case "koniec": dzwiekMeczu.zdarzenie("gwizdek", { rodzaj: "potrojny" }); o.pozniej(() => dzwiekMeczu.zdarzenie(m.gd >= m.gg ? "oklaski" : "gwizdy", { sek: 6 }), 2600); break;
-      case "czerwona": dzwiekMeczu.zdarzenie("gwizdek", { rodzaj: "przewinienie" }); if (w.strona === "dom") o.pozniej(() => dzwiekMeczu.zdarzenie("gwizdy", { sila: 1 }), 400); break;
-      case "karny": dzwiekMeczu.zdarzenie("uuu"); break;
+      case "gol": ak("gol", w.strona === "dom"); dzwiekMeczu.zdarzenie("gwizdek", { rodzaj: "krotki" }); break;
+      case "przerwa": ak("przerwa", true); break;
+      case "koniec": ak("koniec", true); break;
+      case "czerwona": ak("czerwona", w.strona === "dom"); break;
+      case "uraz": ak("kontuzja", w.strona === "dom"); break;
+      case "var": if (/nieuznan|anulowan/i.test(w.tekst)) ak("nieuznany", w.strona === "dom"); break; // radość ucięta, gwizdy na sędziego
+      case "karny": if (/obronion|zmarnowan/i.test(w.tekst)) ak("karnyPudlo", w.strona === "dom"); else dzwiekMeczu.zdarzenie("uuu"); break;
     }
   }, tKon + 200);
   // emocja trybun: wynik gospodarzy, napięcie pod bramką, końcówka
