@@ -20,3 +20,4 @@ export { BIOGRAMY, sztabKadry, wiekOsoby, ZRODLO_SZTABU, type Biogram, type Czlo
 export { REGULAMINY, regulaminDla, type Regulamin } from "./regulaminy";
 export { powolaniNaDzien, powolaniaPolskie, naKadrze, rejestrujPowolania, kwalifikujeSieDoPolski, opisPowolania, type PowolanieInfo } from "./powolaniaApi";
 export { emblematRozgrywek } from "./emblematy";
+export { budowaKadrowicza, posturaKadrowicza } from "./budowaKadry";

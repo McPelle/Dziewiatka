@@ -4,7 +4,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Image, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { KADRY, KATEGORIE, KOMPLETY_2026, emblematRozgrywek, SCIEZKA_PZPN, SZTABY, dataSlownie, kandydaci, ocenaKandydata, meczeRozgrywek, moznaProwadzic, odrzucOfertePZPN, przyjmijOfertePZPN, rezygnujZKadry,
+import { KADRY, KATEGORIE, KOMPLETY_2026, budowaKadrowicza, emblematRozgrywek, SCIEZKA_PZPN, SZTABY, dataSlownie, kandydaci, ocenaKandydata, meczeRozgrywek, moznaProwadzic, odrzucOfertePZPN, przyjmijOfertePZPN, rezygnujZKadry,
   selekcjoner, stanReprezentacji, tabelaGrupy, ustawPowolania, type Kat, type MeczR } from "../../engine/generatorReprezentacji";
 import { dataGry } from "../../engine/extranet";
 import { IkonaLubEmoji } from "../Ikona";
@@ -120,7 +120,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
         <Text style={[st.maly, { fontWeight: "900" }]}>{{ BR: "Bramkarze", OBR: "Obrońcy", POM: "Pomocnicy", NAP: "Napastnicy" }[poz]}</Text>
         {zg.powolani!.filter((p) => p.poz === poz && !p.rez).map((p) => { const zw = zg.zwolnieni?.find((x) => x.id === p.id); return (
           <Pressable key={p.id} onPress={() => s.zawodnicy[p.id] && setProfil(p.id)} style={{ minHeight: 36, justifyContent: "center" }}>
-            <Text style={[st.tekst, { fontSize: 13.5, color: moj(p.id) ? M.akcent : K.tekst, textDecorationLine: zw ? "line-through" : "none" }]}>{nazwa(p.id)}{zg.kapitan === p.id ? " (k)" : ""} <Text style={st.maly}>· {klub(p.id)}{zw ? ` · ${zw.powod}` : ""}</Text></Text>
+            <Text style={[st.tekst, { fontSize: 13.5, color: moj(p.id) ? M.akcent : K.tekst, textDecorationLine: zw ? "line-through" : "none" }]}>{nazwa(p.id)}{zg.kapitan === p.id ? " (k)" : ""} <Text style={st.maly}>· {klub(p.id)}{st0.poza[p.id] ? (() => { const b = budowaKadrowicza(st0.poza[p.id], rJ); return ` · ${b.wzrost} cm, ${Math.round(b.waga)} kg`; })() : ""}{zw ? ` · ${zw.powod}` : ""}</Text></Text>
           </Pressable>); })}
       </View>)}
       {zg && <Text style={[st.maly, { marginTop: 8 }]}>Rezerwowi: {zg.powolani!.filter((p) => p.rez).map((p) => nazwa(p.id)).join(", ") || "—"}</Text>}
