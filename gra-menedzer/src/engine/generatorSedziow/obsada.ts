@@ -192,9 +192,9 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
     uzyte.add(pelne(x)); return osobaRealna(x);
   };
   const miasta = new Set([kd?.miasto, kg?.miasto].filter(Boolean) as string[]);
-  const wybierzGen = (klasy: KlasaSedziego[], rola: "glowny" | "asystent" | "dowolna", okreg?: string): OsobaObsady | undefined => {
+  const wybierzGen = (klasy: KlasaSedziego[], rola: "glowny" | "asystent" | "dowolna", okreg?: string, przejscia: readonly number[] = [0, 1]): OsobaObsady | undefined => {
     // dwa przejścia: najpierw wolni (bez odsuniętych i bez niedawnych arbitrów drużyny gracza) w całym łańcuchu klas, potem ktokolwiek wolny
-    for (const pass of [0, 1]) for (const kl of klasy) {
+    for (const pass of przejscia) for (const kl of klasy) {
       const baza = aktywni(k).filter((o) => o.klasa === kl && (rola === "dowolna" || o.rola === rola) && !uzyte.has(pelne(o)) && !miasta.has(o.okreg));
       const wolne = baza.filter((o) => !zakaz.has(pelne(o)) && !niedawno.has(pelne(o)));
       const zOkregu = okreg ? wolne.filter((o) => o.okreg === okreg || !o.okreg) : [];
@@ -234,8 +234,11 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
     // IV liga: także sędziowie z uprawnieniami wyższych lig (np. lista 4 Ligi Podkarpackiej 2026/27) — tu: łańcuch od III ligi ZPN
     // brak wolnych w klasie (wiele meczów tego dnia) — sędzia z wyższej klasy (prowadzi też niższe mecze), potem niższej
     const wyzsze = (od: KlasaSedziego) => (["3liga", "4liga", "okregowa", "A", "B"] as KlasaSedziego[]).slice(0, ["3liga", "4liga", "okregowa", "A", "B"].indexOf(od)).reverse();
-    glowny = wybierzGen(kl === "4liga" ? ["4liga", "3liga", "okregowa", "A"] : [...lancuch(kl).slice(0, 1), ...wyzsze(kl), ...lancuch(kl).slice(1)], "glowny", okreg)
-      ?? wybierzGen(kl === "4liga" ? ["4liga", "3liga", "okregowa", "A"] : [...lancuch(kl), ...wyzsze(kl)], "dowolna", okreg);
+    const klG: KlasaSedziego[] = kl === "4liga" ? ["4liga", "3liga", "okregowa", "A"] : [...lancuch(kl).slice(0, 1), ...wyzsze(kl), ...lancuch(kl).slice(1)];
+    const klD: KlasaSedziego[] = kl === "4liga" ? ["4liga", "3liga", "okregowa", "A"] : [...lancuch(kl), ...wyzsze(kl)];
+    // najpierw każdy wolny i nie-niedawny (główny, potem dowolna rola), dopiero potem dopuszczamy niedawnego arbitra drużyny gracza
+    glowny = wybierzGen(klG, "glowny", okreg, [0]) ?? wybierzGen(klD, "dowolna", okreg, [0])
+      ?? wybierzGen(klG, "glowny", okreg, [1]) ?? wybierzGen(klD, "dowolna", okreg, [1]);
     if (sklad.mozliwiKlubowi) spoleczni = moj ? tylkoSedziaGlowny(s, poziom) : (hashTekst(`${klucz}|spoleczni`) % 1000) / 1000 < (sz === "C" ? 0.85 : sz === "B" ? 0.6 : 0.2);
     if (!spoleczni) {
       const klA: KlasaSedziego[] = kl === "3liga" ? ["3liga", "4liga"] : kl === "4liga" ? ["4liga", "okregowa"] : kl === "okregowa" ? ["okregowa", "A"] : ["B", "A"];
