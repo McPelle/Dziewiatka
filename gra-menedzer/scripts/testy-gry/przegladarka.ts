@@ -89,14 +89,18 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
     // nakładki (samouczek, prezentacje, komunikaty) przykrywają ekran — zamykamy je przed kliknięciem
     const zamknijNakladki = async () => {
       for (let i = 0; i < 4; i++) {
+        const konf = strona.getByText(/^Odmów dalszych odpowiedzi/).first(); // oczekująca konferencja prasowa
+        if (await konf.isVisible().catch(() => false)) { await konf.click({ timeout: 2000 }).catch(() => {}); await strona.waitForTimeout(400); continue; }
         const n = strona.getByText(/^(Pomiń samouczek|Zamknij|Rozumiem|OK|✕)$/).last();
         if (!(await n.isVisible().catch(() => false))) return;
         await n.click({ timeout: 2000 }).catch(() => {}); await strona.waitForTimeout(300);
       }
     };
     const kliknijTekst = async (re: RegExp | string, timeout = 8000) => { await zamknijNakladki(); const l = strona.getByText(re).first(); await l.waitFor({ state: "visible", timeout }); await l.click({ timeout }); await strona.waitForTimeout(300); };
+    // zakładka dolnego paska — ostatnie wystąpienie tekstu (ten sam napis bywa nagłówkiem sekcji, np. „Klub” w Centrum klubu)
+    const zakladka = async (z: string) => { await zamknijNakladki(); const l = strona.getByText(new RegExp(`^${z}$`)).last(); await l.waitFor({ state: "visible", timeout: 8000 }); await l.click({ timeout: 8000 }); await strona.waitForTimeout(400); };
     const zakladki = async (prefiks: string) => {
-      for (const z of ["Skład", "Tabela", "Mecze", "Transfery", "Więcej", "Klub"]) await krok(`${prefiks}: ${z}`, async () => { await kliknijTekst(new RegExp(`^${z}$`)); });
+      for (const z of ["Skład", "Tabela", "Mecze", "Transfery", "Więcej", "Klub"]) await krok(`${prefiks}: ${z}`, async () => { await zakladka(z); });
     };
 
     // ——— 1. Menu i nowa kariera przez UI ———
@@ -106,8 +110,8 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
     await krok("start kariery", async () => { await strona.getByText("Wybierz ›").nth(3).click(); await strona.getByText(/^Skład$/).first().waitFor({ timeout: 60000 }); });
     await zakladki("kariera UI");
     await krok("Więcej — pozycje menu", async () => {
-      await kliknijTekst(/^Więcej$/);
-      const pozycje = (await strona.locator('[role="button"]').allInnerTexts() as string[]).map((t: string) => t.split("\n").find((x: string) => x.trim().length > 2)?.trim() ?? "").filter((t: string) => t && !/^(Klub|Skład|Tabela|Mecze|Transfery|Więcej)$/.test(t)).slice(0, 14);
+      await zakladka("Więcej");
+      const pozycje = (await strona.locator('div[tabindex="0"]').allInnerTexts() as string[]).map((t: string) => t.split("\n").find((x: string) => x.trim().length > 2)?.trim() ?? "").filter((t: string) => t && !/^(Klub|Skład|Tabela|Mecze|Transfery|Więcej|Menu|Nowa|‹ Menu)$/.test(t) && !/zapis/i.test(t)).slice(0, 14);
       const odwiedzone: string[] = [];
       for (const p of pozycje) {
         ekran = `Więcej › ${p}`;
@@ -117,18 +121,18 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
           await strona.keyboard.press("Escape").catch(() => {});
           const zamknij = strona.getByText(/^(✕|Zamknij|‹ Wstecz|Wróć)$/).first();
           if (await zamknij.isVisible().catch(() => false)) await zamknij.click({ timeout: 2000 }).catch(() => {});
-          await kliknijTekst(/^Więcej$/, 4000).catch(() => {});
+          await zakladka("Więcej").catch(() => {});
         } catch { /* pozycja niedostępna — dalej */ }
       }
       return `odwiedzone: ${odwiedzone.join(", ")}`;
     });
     await krok("kalendarz — 14 × Dalej", async () => {
-      await kliknijTekst(/^Klub$/);
+      await zakladka("Klub");
       let mecze = 0;
       for (let i = 0; i < 14; i++) {
         await zamknijNakladki();
         const b = strona.getByText(/^(Dalej ›|⚽ Rozegraj mecz ›|🏆 Rozegraj mecz pucharowy ›)/).first();
-        if (!(await b.isVisible().catch(() => false))) { await strona.keyboard.press("Escape").catch(() => {}); await kliknijTekst(/^Klub$/, 3000).catch(() => {}); continue; }
+        if (!(await b.isVisible().catch(() => false))) { await strona.keyboard.press("Escape").catch(() => {}); await zakladka("Klub").catch(() => {}); continue; }
         const t = await b.innerText(); if (/Rozegraj/.test(t)) mecze++;
         await b.click({ timeout: 10000 }); await strona.waitForTimeout(500);
       }

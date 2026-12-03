@@ -39,7 +39,7 @@ for (const w of WOJ_GEN) {
         const m = tab.findIndex((x) => x.klubId === g.mojKlub) + 1;
         opis += ` sezon ${g.sezon}: ${m}/${tab.length} (${dni} dni)`;
         if (!g.koniecSezonu && !g.zwolniony) { ok = false; opis += " NIE ZAKOŃCZONY"; }
-        if (!g.zwolniony) { nowySezon(g); opis += ` → ${nazwaLigi(mojaLiga(g).nazwa)}`; }
+        if (!g.zwolniony) { nowySezon(g); ustawAutoBadania(g, true); dalejDzien(g); opis += ` → ${nazwaLigi(mojaLiga(g).nazwa)}`; } // pierwszy dzień nowego sezonu: zapewnijDna nadaje DNA nowym osobom
       }
     } catch (e) { ok = false; console.log("  BŁĄD", e); }
     // DNA: każda osoba (zawodnicy, sztaby, trener gracza) ma unikalne DNA; sędziowie regionu wygenerowani dla tego ZPN
