@@ -45,7 +45,7 @@ export function policzEtapy(b: Bezp): Record<Rozg, Partial<Record<Etap, number>>
   for (const [r, e] of KOLEJNOSC) {
     if (e === "LP") continue;
     const n = c[r][e] ?? 0; const pol = Math.floor(n / 2);
-    const z = ZW[r][e]; if (z) c[r][z] = (c[r][z] ?? 0) + pol;
+    const z = ZW[r][e]; if (z) c[r][z] = (c[r][z] ?? 0) + Math.ceil(n / 2); // nieparzysta liczba: najwyżej notowany ma wolny los
     const p = PR[r][e]; if (p) c[p[0]][p[1]] = (c[p[0]][p[1]] ?? 0) + pol;
   }
   return c;
@@ -177,7 +177,12 @@ function losujGotowe(sz: SezonUefa, r: Rozg, d: string): boolean {
   const R = (e: string) => rng(sz.ziarno, sz.rok, "losowanie", r, e);
   for (const e of ["Q1", "Q2M", "Q2L", "Q3M", "Q3L", "POM", "POL"] as Etap[]) {
     const n = st.liczby[e] ?? 0; if (!n || st.losowano[e]) continue;
-    const w = st.wejscia[e] ?? []; if (w.length < n) continue;
+    let w = st.wejscia[e] ?? []; if (w.length < n) continue;
+    if (w.length % 2 === 1) { // wolny los dla najwyżej notowanej drużyny (etap złożony z przepływów, bez możliwości przesunięcia)
+      const naj = [...w].sort((a, b) => sz.uczestnicy[b].wsp - sz.uczestnicy[a].wsp || a.localeCompare(b))[0];
+      w = w.filter((x) => x !== naj); (st.wejscia[ZW[r][e]!] ??= []).push(naj);
+      wpis(sz, d, `🎟 ${nz(sz, naj)} — wolny los w ${NAZWA_R_DOP_[r]} (${nazwaEtapu(r, e)}): nieparzysta liczba drużyn, awans najwyżej notowanej.`, r, polski(naj));
+    }
     const pary = losujEliminacje(w.map((k) => ({ k, kraj: sz.uczestnicy[k].kraj, wsp: sz.uczestnicy[k].wsp })), R(e));
     const daty = datyEtapu(r, e, sz.rok)!;
     st.pary[e] = pary.map(([a, b], i) => nowaPara(sz, r, e, i, a, b, daty, godzinaEliminacji(hasz(`${a}|${b}`))));
@@ -291,6 +296,14 @@ export function tekstWyniku(m: MeczU): string {
   if (m.gd == null) return "–";
   return `${m.gd}:${m.gg}${m.dg ? " po dogr." : ""}${m.k ? ` (k. ${m.k[0]}:${m.k[1]})` : ""}`;
 }
+/** Wynik dwumeczu z perspektywy drużyny `a` (np. „3:2 (2:1, 1:1 po dogr.)”). */
+export function wynikPary(sz: SezonUefa, p: ParaU): string {
+  if (!p.mecze.length) return p.w ?? "–";
+  const ms = p.mecze.map((id) => sz.mecze[id]).filter(Boolean); let a = 0, b = 0;
+  for (const m of ms) { if (m.gd == null) continue; if (m.d === p.a) { a += m.gd; b += m.gg!; } else { a += m.gg!; b += m.gd; } }
+  const ost = ms[ms.length - 1];
+  return ms.length === 1 ? tekstWyniku(ms[0]) : `${a}:${b} (${ms.map((m) => `${m.gd ?? "–"}:${m.gg ?? "–"}`).join(", ")}${ost?.dg ? ", po dogr." : ""}${ost?.k ? `, k. ${ost.k[0]}:${ost.k[1]}` : ""})`;
+}
 /** Zwycięzca pary (suma bramek, dogrywka, karne). */
 export function zwyciezcaPary(sz: SezonUefa, p: ParaU): string | undefined {
   const ms = p.mecze.map((id) => sz.mecze[id]); if (ms.some((m) => m.gd == null)) return undefined;
@@ -303,6 +316,9 @@ export function zwyciezcaPary(sz: SezonUefa, p: ParaU): string | undefined {
 function rozstrzygnij(sz: SezonUefa, p: ParaU, d: string) {
   const zw = zwyciezcaPary(sz, p)!; const pr = zw === p.a ? p.b : p.a; p.zw = zw; p.pr = pr;
   const { r, e } = p; const st = sz.rozg[r];
+  p.w = wynikPary(sz, p);
+  // zapis gry: mecze eliminacji bez polskich klubów zostają tylko jako wynik dwumeczu (oszczędność miejsca)
+  if (czyElim(e) && !sledzony(p.a, sz) && !sledzony(p.b, sz)) { for (const id of p.mecze) delete sz.mecze[id]; p.mecze = []; }
   if (czyElim(e)) {
     // premie za rozegrane rundy eliminacji LM/LE (I–III)
     if (r !== "LK" && !e.startsWith("PO")) for (const k of [zw, pr]) premia(sz, k, `${NAZWA_R[r]} — ${nazwaEtapu(r, e)}`, PREMIE.rundaElim, d);
@@ -357,6 +373,8 @@ function zamknijFazeLigowa(sz: SezonUefa, r: Rozg, d: string) {
   const st = sz.rozg[r]; if (st.ranking || !st.lpMecze?.length) return;
   if (st.lpMecze.some((id) => sz.mecze[id]?.gd == null)) return;
   const t = tabelaLP(sz, r); st.tabela = t; st.ranking = t.map((x) => x.k);
+  // zapis gry: po fazie ligowej zostają mecze polskich klubów (tabela 1–36 jest zapisana)
+  st.lpMecze = st.lpMecze.filter((id) => { const m = sz.mecze[id]; if (m && (sledzony(m.d, sz) || sledzony(m.g, sz))) return true; delete sz.mecze[id]; return false; });
   t.forEach((x, i) => {
     const miejsce = i + 1; const b = bonusFazyLigowej(r, miejsce); pkt(sz, x.k, b, b);
     premia(sz, x.k, `${NAZWA_R[r]} — ${miejsce}. miejsce w fazie ligowej`, premiaMiejsca(r, miejsce), d);

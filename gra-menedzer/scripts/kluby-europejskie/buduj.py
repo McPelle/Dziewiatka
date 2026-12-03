@@ -158,8 +158,8 @@ def zawodnik(g, k):
         im, nz = (t.get("firstName", {}).get("EN") or "").strip(), (t.get("lastName", {}).get("EN") or "").strip()
         if not nz:
             im, nz = podziel(z["internationalName"])
-        elif not im and " " in nz and g.get("art") is None and n(nz) == n(z["internationalName"]):
-            pass  # przydomek piłkarski (np. „Nuno Mendes”) — zostaje w całości jako nazwisko boiskowe
+        elif not im and " " in nz:
+            im, nz = podziel(nz)  # UEFA podaje całość w nazwisku (np. „Arda Güler”) — imię + nazwisko jak w danych polskich
     else:
         im, nz = podziel(re.sub(r"\s*\(.*?\)", "", g["nazwa"]))
     r = {"imie": im, "nazwisko": nz}
@@ -379,6 +379,16 @@ for k in L:
         BRAKI["stadion"].append(kid)
 
 
+_otwarte = []
+
+
+def atom(sciezka):
+    """Zapis atomowy (plik tymczasowy + os.replace) — bundler nigdy nie widzi połowy pliku."""
+    f = open(sciezka + ".tmp", "w", encoding="utf-8")
+    _otwarte.append((f, sciezka))
+    return f
+
+
 def ts(o):
     return json.dumps(o, ensure_ascii=False, separators=(",", ":"))
 
@@ -392,7 +402,7 @@ for r in UZUP:
     if "kadra" in r:
         KADRY[r["id"]] = [[z["imie"], z["nazwisko"], z.get("dataUr", ""), z.get("kraj", ""), z["pozycja"], z.get("pozycjaSzczegolowa", ""),
                            z.get("numer", 0), z.get("wzrost", 0), z.get("waga", 0)] for z in r.pop("kadra")]
-with open(os.path.join(D, "uzupelnienia.ts"), "w", encoding="utf-8") as f:
+with atom(os.path.join(D, "uzupelnienia.ts")) as f:
     f.write(NAGL + "// Klucz = `id` z baza.ts (kluby spoza bazy — z nazwą i krajem). Format: typy.ts (UzupelnienieKlubu). Kadry: kadry.ts,\n"
             "// kariery: historia.ts, szczegóły: szczegoly.ts — ładowane leniwie przez src/engine/klubyEuropejskieRealne.\n")
     f.write('import type { UzupelnienieKlubu } from "./typy";\n\n')
@@ -400,7 +410,7 @@ with open(os.path.join(D, "uzupelnienia.ts"), "w", encoding="utf-8") as f:
     for r in UZUP:
         f.write("  " + ts(r) + ",\n")
     f.write("];\n")
-with open(os.path.join(D, "kadry.ts"), "w", encoding="utf-8") as f:
+with atom(os.path.join(D, "kadry.ts")) as f:
     f.write(NAGL + "// Kadry 2026/27: [imię, nazwisko, data ur., kraj, pozycja, poz. szczegółowa, numer, wzrost cm, waga kg] (puste = \"\"/0).\n"
             "// Wartości rynkowe: brak publicznego źródła dostępnego bez blokad — pole puste. Ładowane leniwie.\n")
     f.write('import type { WierszKadryEuro } from "./typyRealne";\n\n')
@@ -408,7 +418,7 @@ with open(os.path.join(D, "kadry.ts"), "w", encoding="utf-8") as f:
     for kid, w in KADRY.items():
         f.write(f"  {json.dumps(kid)}: " + ts(w) + ",\n")
     f.write("};\n")
-with open(os.path.join(D, "szczegoly.ts"), "w", encoding="utf-8") as f:
+with atom(os.path.join(D, "szczegoly.ts")) as f:
     f.write(NAGL + "// Szczegóły spoza wspólnego formatu: udział w pucharach 2026/27, współczynnik UEFA, położenie stadionu (lat/lon),\n"
             "// otwarcie, przydomki, sztab, parametry strojów z infoboksu (nakładki Commons), układ obiektu z OSM. Ładowane leniwie.\n")
     f.write('import type { SzczegolyKlubuEuro } from "./typyRealne";\n\n')
@@ -416,7 +426,7 @@ with open(os.path.join(D, "szczegoly.ts"), "w", encoding="utf-8") as f:
     for kid, sz in SZCZ.items():
         f.write(f"  {json.dumps(kid)}: " + ts(sz) + ",\n")
     f.write("};\n")
-with open(os.path.join(D, "historia.ts"), "w", encoding="utf-8") as f:
+with atom(os.path.join(D, "historia.ts")) as f:
     f.write(NAGL + "// Kariera klubowa (h) i reprezentacyjna (r) zawodników: klucz „id klubu|nazwisko|data ur.”. Ładowane leniwie (podgląd).\n")
     f.write('import type { HistoriaZawodnikaEuro } from "./typyRealne";\n\n')
     f.write("export const HISTORIA: Record<string, HistoriaZawodnikaEuro> = {\n")
@@ -426,13 +436,15 @@ with open(os.path.join(D, "historia.ts"), "w", encoding="utf-8") as f:
         f.write(f"  {json.dumps(kl, ensure_ascii=False)}: " + ts({"h": zw(h["h"]), **({"r": zw(h["r"])} if h.get("r") else {})}) + ",\n")
     f.write("};\n")
 ot = {kid: v["ot"] for kid, v in OSM.items() if v.get("ot")}
-with open(os.path.join(D, "otoczenie.ts"), "w", encoding="utf-8") as f:
+with atom(os.path.join(D, "otoczenie.ts")) as f:
     f.write("// Otoczenie stadionów klubów europejskich z OpenStreetMap (© autorzy OpenStreetMap, ODbL) — ten sam format binarny co\n"
             "// src/data/otoczenieOsm.ts (koder scripts/stadiony/koduj.py). WYGENEROWANE: scripts/kluby-europejskie/osm.py + buduj.py. Leniwie.\n")
     f.write("export const OTOCZENIE_EURO: Record<string, string> = {\n")
     for kid, b in ot.items():
         f.write(f"  {json.dumps(kid)}: {json.dumps(b)},\n")
     f.write("};\n")
+for f, sc in _otwarte:
+    os.replace(sc + ".tmp", sc)
 json.dump([{"id": kid, "lat": sz["lat"], "lon": sz["lon"]} for kid, sz in SZCZ.items() if "lat" in sz], open(f"{B}/osm_wej.json", "w"))
 json.dump({"kluby": len(UZUP), "zawodnicy": sum(len(v) for v in KADRY.values()), "historia": len(HIST), "osm": len(ot),
            "braki": {a: b for a, b in BRAKI.items()}}, open(f"{B}/raport_buduj.json", "w"), ensure_ascii=False, indent=1)

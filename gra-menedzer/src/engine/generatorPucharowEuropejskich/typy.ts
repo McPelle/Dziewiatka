@@ -41,7 +41,7 @@ export interface MeczU {
   pirotechnika?: number; // kara UEFA (€) dla gospodarza/gościa — tylko mecze polskich klubów
 }
 
-export interface ParaU { id: string; r: Rozg; e: Etap; a: string; b: string; mecze: string[]; zw?: string; pr?: string; rozst?: string }
+export interface ParaU { id: string; r: Rozg; e: Etap; a: string; b: string; mecze: string[]; zw?: string; pr?: string; rozst?: string; w?: string } // w — wynik dwumeczu (gdy mecze usunięte z zapisu)
 
 export interface WierszLP { k: string; m: number; z: number; r: number; p: number; bz: number; bs: number; bw: number; zw: number; pkt: number }
 
