@@ -93,7 +93,7 @@ def main():
             if brak_kit and len(x.get("kity") or {}) < 2:   # szukamy dalej, aż jakaś wersja poda komplet domowy i wyjazdowy
                 kk = kity(p)
                 if len(kk) > max(len(a.get("kity") or {}), len(x.get("kity") or {})):
-                    x["kity"] = kk; uzyte = True
+                    x["kity"] = kk; x["kityZrodlo"] = url; uzyte = True
             if brak_st and "stadion" not in x:
                 for pole in STADION:
                     v = wt.czysc(p.get(pole, "")).strip()

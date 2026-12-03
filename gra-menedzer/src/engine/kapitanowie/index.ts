@@ -139,6 +139,15 @@ export function opaskaNaBoisku(s: StanGry, klubId: string, naBoisku: string[]): 
     .sort((a, b) => b.w - a.w || a.id.localeCompare(b.id))[0]?.id ?? null;
 }
 
+/** W trakcie meczu (zmiana / czerwona kartka / uraz kapitana): opaskę zakłada zawodnik z NAJWIĘKSZYM PRZYWÓDZTWEM (atrybut prz)
+ *  spośród zostających na boisku (decyzja gracza); remis — wyżej w hierarchii klubu, potem ocena kapitańska. */
+export function opaskaPoPrzywodztwie(s: StanGry, klubId: string, naBoisku: string[]): string | null {
+  const h = hierarchiaKapitanow(s, klubId);
+  const r = (id: string) => { const i = h.indexOf(id); return i < 0 ? 9 : i; };
+  return naBoisku.filter((id) => s.zawodnicy[id]).map((id) => { const z = s.zawodnicy[id]; return { id, p: z.atrybuty?.prz ?? (z.umiej * 0.5 + z.wiek), r: r(id), w: ocenaKapitanska(s, z, klubId).wynik }; })
+    .sort((a, b) => b.p - a.p || a.r - b.r || b.w - a.w || a.id.localeCompare(b.id))[0]?.id ?? null;
+}
+
 /** Zawodnik z pola do rozmów z sędzią, gdy kapitanem na boisku jest bramkarz (protokół „tylko kapitan”). */
 export function rozmowcaZSedzia(s: StanGry, klubId: string, naBoisku: string[], opaska: string | null): string | null {
   if (!opaska || s.zawodnicy[opaska]?.poz !== "BR") return opaska;
@@ -149,7 +158,7 @@ export interface ZespolZOpaska { klubId: string; naBoisku: string[]; opaska?: st
 /** Po zejściu zawodnika (zmiana / czerwona / uraz): jeśli nosił opaskę — przechodzi na następnego. Zwraca tekst komentarza albo null. */
 export function przekazanieOpaski(s: StanGry, z: ZespolZOpaska, schodzi: string, powod: "zmiana" | "czerwona" | "uraz", klucz = ""): string | null {
   if (z.opaska && z.opaska !== schodzi && z.naBoisku.includes(z.opaska)) return null;
-  const nowy = opaskaNaBoisku(s, z.klubId, z.naBoisku); const stary = z.opaska; z.opaska = nowy ?? undefined;
+  const nowy = opaskaPoPrzywodztwie(s, z.klubId, z.naBoisku.filter((id) => id !== schodzi)); const stary = z.opaska; z.opaska = nowy ?? undefined;
   if (!nowy || !stary || nowy === stary) return null;
   const r = rolaKapitana(s, z.klubId, nowy); const kto = r >= 1 ? `${NAZWA_ROLI[r].toLowerCase()} ${krotko(s.zawodnicy[nowy])}` : krotko(s.zawodnicy[nowy]);
   const st = krotko(s.zawodnicy[stary]); const stD = formy(s.zawodnicy[stary]).D; const kl = `${klucz}|${schodzi}|${nowy}`;

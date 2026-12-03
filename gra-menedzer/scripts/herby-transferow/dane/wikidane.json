@@ -64592,14 +64592,18 @@
 "wariant": "Vaasan Palloseura"
 },
 "Valadares Gaia F.C.": {
-"barwy": [],
+"barwy": [
+"#ffff00",
+"#0000ff"
+],
 "enwiki": "Valadares_Gaia_F.C.",
 "kraj": "Portugalia",
 "logo": "",
 "q": "Q18469955",
 "rok": 2011,
 "typ": "Q28140340",
-"wariant": "Valadares Gaia FC"
+"wariant": "Valadares Gaia FC",
+"zrodloBarw": "enwiki"
 },
 "Valencia B": {
 "barwy": [
@@ -64742,14 +64746,17 @@
 "wariant": "Valmiera"
 },
 "Valmiera FC": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "Valmiera_FC",
 "kraj": "Łotwa",
 "logo": "ValmieraFC-Logo.png",
 "q": "Q2038822",
 "rok": 1996,
 "typ": "Q476028",
-"wariant": "Valmiera FC"
+"wariant": "Valmiera FC",
+"zrodloBarw": "enwiki"
 },
 "Valmiera FC 2": {
 "barwy": [],
@@ -64762,14 +64769,17 @@
 "wariant": "Valmiera FC"
 },
 "Valmieras FK": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "Valmiera_FC",
 "kraj": "Łotwa",
 "logo": "ValmieraFC-Logo.png",
 "q": "Q2038822",
 "rok": 1996,
 "typ": "Q476028",
-"wariant": "Valmieras FK"
+"wariant": "Valmieras FK",
+"zrodloBarw": "enwiki"
 },
 "Valour FC": {
 "barwy": [
@@ -64786,14 +64796,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Valur (men's football)": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "Valur_(men's_football)",
 "kraj": "Islandia",
 "logo": "",
 "q": "Q597715",
 "rok": 1911,
 "typ": "Q476028",
-"wariant": "Valur men's football"
+"wariant": "Valur men's football",
+"zrodloBarw": "enwiki"
 },
 "Valur men's football": {
 "barwy": [
@@ -64810,14 +64824,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Vancouver FC": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "Vancouver_FC",
 "kraj": "Kanada",
 "logo": "",
 "q": "Q115104762",
 "rok": 2022,
 "typ": "Q476028",
-"wariant": "Vancouver FC"
+"wariant": "Vancouver FC",
+"zrodloBarw": "enwiki"
 },
 "Vancouver Whitecaps FC": {
 "barwy": [
@@ -64921,14 +64938,18 @@
 "q": ""
 },
 "Vasalunds IF": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#000000"
+],
 "enwiki": "Vasalund_IF",
 "kraj": "Szwecja",
 "logo": "",
 "q": "Q602918",
 "rok": 1934,
 "typ": "Q476028",
-"wariant": "Vasalunds IF"
+"wariant": "Vasalunds IF",
+"zrodloBarw": "enwiki"
 },
 "Vasas Budapeszt": {
 "barwy": [
@@ -64952,6 +64973,7 @@
 },
 "Vaughan Azzurri": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Vaughan_Azzurri",
 "kraj": "Kanada",
 "logo": "",
@@ -65112,6 +65134,7 @@
 },
 "Veszprém FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Veszprém",
 "kraj": "Węgry",
 "logo": "",
@@ -65155,6 +65178,7 @@
 },
 "VfL 08 Vichttal": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "VfL_08_Vichttal",
 "kraj": "Niemcy",
 "logo": "VfL 08 Vichttal Logo.svg",
@@ -65281,6 +65305,7 @@
 },
 "Vicenza Calcio": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Vicenza_Calcio",
 "kraj": "Włochy",
 "logo": "",
@@ -65305,24 +65330,32 @@
 "q": ""
 },
 "Videoton FC": {
-"barwy": [],
+"barwy": [
+"#000060",
+"#ef0000"
+],
 "enwiki": "Videoton_FC_Fehérvár",
 "kraj": "Węgry",
 "logo": "",
 "q": "Q326811",
 "rok": 1941,
 "typ": "Q476028",
-"wariant": "Videoton FC"
+"wariant": "Videoton FC",
+"zrodloBarw": "enwiki"
 },
 "Videoton FC Fehérvár": {
-"barwy": [],
+"barwy": [
+"#000060",
+"#ef0000"
+],
 "enwiki": "Videoton_FC_Fehérvár",
 "kraj": "Węgry",
 "logo": "",
 "q": "Q326811",
 "rok": 1941,
 "typ": "Q476028",
-"wariant": "Videoton FC Fehérvár"
+"wariant": "Videoton FC Fehérvár",
+"zrodloBarw": "enwiki"
 },
 "Viikingit Helsinki": {
 "barwy": [
@@ -65379,6 +65412,7 @@
 },
 "Viitorul-Pandurii Târgu Jiu": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "ACS_Viitorul_Târgu_Jiu",
 "kraj": "Rumunia",
 "logo": "",
@@ -65472,6 +65506,7 @@
 },
 "Vilaverdense FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Vilaverdense_F.C.",
 "kraj": "Portugalia",
 "logo": "",
@@ -65522,6 +65557,7 @@
 },
 "Village Superstars FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Village_Superstars_FC",
 "kraj": "Saint Kitts i Nevis",
 "logo": "",
@@ -65627,14 +65663,17 @@
 "q": ""
 },
 "Vissel Kobe": {
-"barwy": [],
+"barwy": [
+"#5f0101"
+],
 "enwiki": "Vissel_Kobe",
 "kraj": "Japonia",
 "logo": "",
 "q": "Q844271",
 "rok": 1966,
 "typ": "Q476028",
-"wariant": "Vissel Kobe"
+"wariant": "Vissel Kobe",
+"zrodloBarw": "enwiki"
 },
 "Vitesse Arnhem": {
 "barwy": [
@@ -65785,6 +65824,7 @@
 },
 "Vitória de Sernache": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "G.D._Vitória_de_Sernache",
 "kraj": "Portugalia",
 "logo": "",
@@ -65850,14 +65890,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Vora FK": {
-"barwy": [],
+"barwy": [
+"#fe0000",
+"#87cefa"
+],
 "enwiki": "Vora_FK",
 "kraj": "Albania",
 "logo": "",
 "q": "Q13384986",
 "rok": 2011,
 "typ": "Q476028",
-"wariant": "Vora FK"
+"wariant": "Vora FK",
+"zrodloBarw": "enwiki"
 },
 "Vrigstads IF": {
 "q": ""
@@ -65962,6 +66006,7 @@
 },
 "Växjö United FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Växjö_United_FC",
 "kraj": "Szwecja",
 "logo": "",
@@ -66033,14 +66078,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Víkingur Gøta": {
-"barwy": [],
+"barwy": [
+"#83bef4",
+"#000000"
+],
 "enwiki": "Víkingur_Gøta",
 "kraj": "Wyspy Owcze",
 "logo": "",
 "q": "Q3543925",
 "rok": 2008,
 "typ": "Q476028",
-"wariant": "Víkingur Gøta"
+"wariant": "Víkingur Gøta",
+"zrodloBarw": "enwiki"
 },
 "Vólos NPS": {
 "barwy": [
@@ -66266,14 +66315,17 @@
 "q": ""
 },
 "Waterford F.C.": {
-"barwy": [],
+"barwy": [
+"#0044ff"
+],
 "enwiki": "Waterford_F.C._(women)",
 "kraj": "",
 "logo": "",
 "q": "Q139408496",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "Waterford F.C."
+"wariant": "Waterford F.C.",
+"zrodloBarw": "enwiki"
 },
 "Waterford FC": {
 "q": ""
@@ -66340,14 +66392,18 @@
 "wariant": "Wawel Wirek"
 },
 "Wealdstone F.C.": {
-"barwy": [],
+"barwy": [
+"#004add",
+"#ffffff"
+],
 "enwiki": "Wealdstone_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q9437",
 "rok": 1899,
 "typ": "Q476028",
-"wariant": "Wealdstone F.C."
+"wariant": "Wealdstone F.C.",
+"zrodloBarw": "enwiki"
 },
 "Welling United F.C.": {
 "barwy": [
@@ -66389,14 +66445,18 @@
 "wariant": "Wellington Phoenix FC"
 },
 "Wellington United": {
-"barwy": [],
+"barwy": [
+"#ff6600",
+"#0000ff"
+],
 "enwiki": "Wellington_United_AFC",
 "kraj": "Nowa Zelandia",
 "logo": "",
 "q": "Q2043422",
 "rok": 1954,
 "typ": "Q476028",
-"wariant": "Wellington United"
+"wariant": "Wellington United",
+"zrodloBarw": "enwiki"
 },
 "Welshpool Town F.C.": {
 "barwy": [
@@ -66468,6 +66528,7 @@
 },
 "West African Football Academy": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "West_African_Football_Academy",
 "kraj": "Ghana",
 "logo": "West African Football Academy logo.png",
@@ -66514,6 +66575,7 @@
 },
 "West Didsbury & Chorlton A.F.C.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "West_Didsbury_&_Chorlton_A.F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
@@ -66639,14 +66701,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Whyteleafe F.C.": {
-"barwy": [],
+"barwy": [
+"#007a53",
+"#ffffff"
+],
 "enwiki": "Whyteleafe_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q5213451",
 "rok": 1946,
 "typ": "Q476028",
-"wariant": "Whyteleafe F.C."
+"wariant": "Whyteleafe F.C.",
+"zrodloBarw": "enwiki"
 },
 "Wichniarek Poznań": {
 "q": ""
@@ -67042,6 +67108,7 @@
 },
 "Wuhan FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Wuhan_Yangtze_River_F.C.",
 "kraj": "Chińska Republika Ludowa",
 "logo": "",
@@ -67134,14 +67201,18 @@
 "wariant": "Wydad Casablanca"
 },
 "Wythenshawe Town F.C.": {
-"barwy": [],
+"barwy": [
+"#0000ff",
+"#4169e1"
+],
 "enwiki": "Wythenshawe_Town_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q54818184",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "Wythenshawe Town F.C."
+"wariant": "Wythenshawe Town F.C.",
+"zrodloBarw": "enwiki"
 },
 "Wyzwolenie Chorzów": {
 "q": ""
@@ -67200,14 +67271,17 @@
 "zrodloBarw": "dbpedia"
 },
 "YSCC Yokohama": {
-"barwy": [],
+"barwy": [
+"#5bd3e5"
+],
 "enwiki": "YSCC_Yokohama",
 "kraj": "Japonia",
 "logo": "",
 "q": "Q8054646",
 "rok": 1986,
 "typ": "Q476028",
-"wariant": "YSCC Yokohama"
+"wariant": "YSCC Yokohama",
+"zrodloBarw": "enwiki"
 },
 "Yale Bulldogs": {
 "q": ""
@@ -67248,6 +67322,7 @@
 },
 "Yeelen Olympique": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Yeelen_Olympique",
 "kraj": "Mali",
 "logo": "",
@@ -67271,24 +67346,30 @@
 "zrodloBarw": "dbpedia"
 },
 "Yeovil Town F.C.": {
-"barwy": [],
+"barwy": [
+"#164126"
+],
 "enwiki": "Yeovil_Town_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q19651",
 "rok": 1895,
 "typ": "Q476028",
-"wariant": "Yeovil Town F.C."
+"wariant": "Yeovil Town F.C.",
+"zrodloBarw": "enwiki"
 },
 "Yeovil Town FC": {
-"barwy": [],
+"barwy": [
+"#164126"
+],
 "enwiki": "Yeovil_Town_F.C.",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q19651",
 "rok": 1895,
 "typ": "Q476028",
-"wariant": "Yeovil Town FC"
+"wariant": "Yeovil Town FC",
+"zrodloBarw": "enwiki"
 },
 "Yeşil Bursa": {
 "q": ""
@@ -67335,14 +67416,17 @@
 "wariant": "York City F.C."
 },
 "York United FC": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "Inter_Toronto_FC",
 "kraj": "Kanada",
 "logo": "",
 "q": "Q53590124",
 "rok": 2018,
 "typ": "Q476028",
-"wariant": "York United FC"
+"wariant": "York United FC",
+"zrodloBarw": "enwiki"
 },
 "Young African Promises": {
 "q": ""
@@ -67513,14 +67597,18 @@
 "q": ""
 },
 "Zamora CF": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#000000"
+],
 "enwiki": "Zamora_CF",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q544120",
 "rok": 1969,
 "typ": "Q476028",
-"wariant": "Zamora CF"
+"wariant": "Zamora CF",
+"zrodloBarw": "enwiki"
 },
 "Zamudio SD": {
 "barwy": [
@@ -67705,14 +67793,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Zwiazda-BDU Mińsk": {
-"barwy": [],
+"barwy": [
+"#ff6600"
+],
 "enwiki": "FC_SKA-1938_Minsk",
 "kraj": "Białoruś",
 "logo": "",
 "q": "Q3091283",
 "rok": 1996,
 "typ": "Q476028",
-"wariant": "Zwiazda-BDU Mińsk"
+"wariant": "Zwiazda-BDU Mińsk",
+"zrodloBarw": "enwiki"
 },
 "Zébra Élites Charleroi": {
 "q": ""
@@ -68301,14 +68392,17 @@
 "zrodloBarw": "dbpedia"
 },
 "Íþróttabandalag Vestmannaeyja": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "ÍBV_(men's_football)",
 "kraj": "Islandia",
 "logo": "",
 "q": "Q291716",
 "rok": 1903,
 "typ": "Q476028",
-"wariant": "Íþróttabandalag Vestmannaeyja"
+"wariant": "Íþróttabandalag Vestmannaeyja",
+"zrodloBarw": "enwiki"
 },
 "Íþróttafélagið Grótta": {
 "barwy": [
@@ -68402,14 +68496,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Ølstykke FC": {
-"barwy": [],
+"barwy": [
+"#fff000",
+"#0d51bd"
+],
 "enwiki": "Ølstykke_FC_(women)",
 "kraj": "",
 "logo": "",
 "q": "Q141783408",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "Ølstykke FC"
+"wariant": "Ølstykke FC",
+"zrodloBarw": "enwiki"
 },
 "Újpest FC": {
 "barwy": [
@@ -68506,6 +68604,7 @@
 },
 "İstanbulspor": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "İstanbulspor",
 "kraj": "Turcja",
 "logo": "",
@@ -68516,6 +68615,7 @@
 },
 "İstanbulspor A.Ş.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "İstanbulspor",
 "kraj": "Turcja",
 "logo": "",
@@ -68740,6 +68840,7 @@
 },
 "ŠK 1923 Gabčíkovo": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "ŠK_1923_Gabčíkovo",
 "kraj": "Słowacja",
 "logo": "",
@@ -68850,6 +68951,7 @@
 },
 "Știința Poli Timișoara": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "SSU_Politehnica_Timișoara",
 "kraj": "Rumunia",
 "logo": "",

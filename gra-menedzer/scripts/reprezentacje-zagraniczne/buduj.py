@@ -174,6 +174,16 @@ WYN = [(r"\bChampions\b", "mistrzostwo"), (r"\bWinners\b", "zwycięstwo"), (r"\b
        (r"\bSilver medal\b", "srebrny medal"), (r"\bBronze medal\b", "brązowy medal"), (r"\bLeague [A-D]\b", lambda m: "Dywizja " + m.group(0)[-1]), (r"\bfinals?\b", "finał")]
 
 
+def stan_pl(s):
+    """Stan kadry („17 November 2026”, „the 2025–2026”, „{{as of|…}}”) → po polsku; nieznany zapis angielski → pomijamy."""
+    s = re.sub(r"^\s*(?:the|as of|correct as of)\s+", "", s or "", flags=re.I).strip()
+    m = re.fullmatch(r"(\d{4})\s*[–/-]\s*(\d{2,4})(?:\s+season)?", s)
+    if m:
+        return f"sezon {m.group(1)}/{m.group(2)[-2:]}"
+    s = pl_tekst(s)
+    return s if s and not re.search(r"[A-Za-z]{3,}", re.sub("|".join(MIES.values()), "", s)) else None
+
+
 def pl_tekst(s):
     if not s:
         return s
@@ -402,7 +412,7 @@ for kod, k in P.items():
         d = kats[kat]
         iw, zr_iw = (IW.get(kod) or {}) if kat == "A" else {}, []
         if iw.get("kity") and len(iw["kity"]) > len(d.get("kity") or {}):
-            d = dict(d, kity=iw["kity"]); zr_iw += iw["zrodla"][:1]
+            d = dict(d, kity=iw["kity"]); zr_iw += [iw.get("kityZrodlo") or iw["zrodla"][0]]
         if iw.get("trener") and not d.get("trener"):
             d = dict(d, trener=iw["trener"]); zr_iw += [u for u in iw["zrodla"] if u not in zr_iw][-1:]
         st_w, st_u = stadiony(kod, kat, d), u_stadiony(kod, kat)
@@ -441,7 +451,8 @@ for kod, k in P.items():
         if d.get("powolanie"):
             x["powolanie"] = powolanie_pl(d["powolanie"])   # powolania.py: szablony po polsku
         if d.get("stanKadry"):
-            x["stan"] = pl_tekst(re.sub(r"\{\{\s*as of\s*\|\s*(\d{4})(?:\|(\d{1,2}))?(?:\|(\d{1,2}))?.*", lambda m: " ".join(g for g in (m.group(3), list(MIES)[int(m.group(2)) - 1] if m.group(2) else None, m.group(1)) if g), d["stanKadry"], flags=re.I))
+            if sp_ := stan_pl(re.sub(r"\{\{\s*as of\s*\|\s*(\d{4})(?:\|(\d{1,2}))?(?:\|(\d{1,2}))?.*", lambda m: " ".join(g for g in (m.group(3), list(MIES)[int(m.group(2)) - 1] if m.group(2) else None, m.group(1)) if g), d["stanKadry"], flags=re.I)):
+                x["stan"] = sp_
         for nr, st in (d.get("kity") or {}).items():
             c = komplet(f"{kod}:{kat}", st, nr)
             if c:
