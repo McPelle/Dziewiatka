@@ -427,7 +427,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
 }`);
     };
-    matTryb.customProgramCacheKey = () => "trybuna-krzesla"; }
+    matTryb.customProgramCacheKey = () => "trybuna-krzesla"; matTryb.userData.shaderDlaLamberta = true; }
   const zrodla: MiejscaKibicow[] = [];
   let tryb: Trybuny3D | undefined;
   if (poj < 150) {
@@ -801,7 +801,12 @@ export function uproscMaterialy(obj: THREE.Object3D) {
     const mesh = o as THREE.Mesh; const m = mesh.material as THREE.Material | THREE.Material[] | undefined;
     if (!m || Array.isArray(m) || !(m instanceof THREE.MeshStandardMaterial)) return;
     let n = cache.get(m);
-    if (!n) { n = new THREE.MeshLambertMaterial({ color: m.color, vertexColors: m.vertexColors, map: m.map, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, emissiveMap: m.emissiveMap, depthWrite: m.depthWrite }); cache.set(m, n); }
+    if (!n) {
+      n = new THREE.MeshLambertMaterial({ color: m.color, vertexColors: m.vertexColors, map: m.map, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, emissiveMap: m.emissiveMap, depthWrite: m.depthWrite });
+      // trybuny: rzędy krzesełek / beton / blacha nakładane w shaderze działają i w Lambercie — bez tego na telefonie trybuna była gładkim szarym klockiem
+      if (m.userData.shaderDlaLamberta) { n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = () => m.customProgramCacheKey() + "-lambert"; }
+      cache.set(m, n);
+    }
     mesh.material = n;
   });
 }

@@ -2,8 +2,7 @@ import { Text, View } from "react-native";
 import { aktywniSponsorzy, producentStrojow } from "../engine/sezon";
 import type { Klub, StanGry } from "../engine/types";
 import { barwyKlubu, barwyWyjazdowe, hashNazwy, odcien } from "./barwy";
-import { Herb, kluczHerbu } from "./Herb";
-import { HERBY } from "../data/herby";
+import { Herb, uriHerbu } from "./Herb";
 import { Platform } from "react-native";
 import { webglDostepny } from "./leniwe/stroj3d";
 import { sponsorzyStroju, type SponsorzyStroju } from "./sponsorzyStroju";
@@ -11,13 +10,9 @@ import { LogoMarki } from "./LogoMarki";
 import { K, st, web } from "./styl";
 
 import { kity, type Kit } from "./strojeDane";
-import { naszywkaLigi, StrojSvg, uriZasobu } from "./StrojSvg";
+import { naszywkaLigi, StrojSvg } from "./StrojSvg";
 
-/** Obraz herbu klubu (uri) — na stroje 3D (herb wtopiony w tkaninę). */
-export function uriHerbu(klub: Klub): string | null {
-  if (klub.herbWlasny) return klub.herbWlasny;
-  const k = kluczHerbu(klub); return (k && uriZasobu(HERBY[k])) || null;
-}
+export { uriHerbu };
 export { kity };
 
 /** Komplet (grafika SVG: koszulka z rękawami i kołnierzem, spodenki, getry) z naszywką ligi, herbem, producentem i sponsorem. */

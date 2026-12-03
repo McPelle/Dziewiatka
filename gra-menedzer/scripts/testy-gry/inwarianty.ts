@@ -130,7 +130,11 @@ export const INWARIANTY: Inwariant[] = [
         if (n < 4) out.push(`${l.nazwa}: tylko ${n} drużyn`);
         else if (centralna(i) && /Ekstraklasa|Liga/.test(l.nazwa) && n !== 18 && tryb !== "runda") out.push(`${l.nazwa}: ${n} drużyn (liga centralna PZPN — 18)`);
         else if (!centralna(i) && !klasaZmienna(l.nazwa) && Math.abs(n - st) > 1) out.push(`${l.nazwa}: ${n} drużyn (na starcie ${st}; liga o stałej liczebności)`);
-        else if (klasaZmienna(l.nazwa) && (n < Math.max(6, st - 4) || n > st + 4)) out.push(`${l.nazwa}: ${n} drużyn (na starcie ${st})`);
+        else if (klasaZmienna(l.nazwa)) {
+          // Typowa liczebność klas A/B/C może się zmienić decyzją ZPN (generatorEpoki → s.rozmiaryStart) — wtedy liczy się nowa.
+          const typ = s.rozmiaryStart?.[i] ?? st, lo = Math.min(st, typ), hi = Math.max(st, typ);
+          if (n < Math.max(6, lo - 4) || n > hi + 4) out.push(`${l.nazwa}: ${n} drużyn (na starcie ${st}, typowa wg ZPN ${typ})`);
+        }
       });
       return out;
     },

@@ -15,10 +15,11 @@ A = np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])  # ASF (X lewo, Y góra, Z pr
 # nazwa wzorca: (próba, od [s], do [s], kierunek odniesienia, opis)
 #   kierunek: 'start' — średni kierunek bioder w pierwszych 0,3 s; 'stopa:r' — kierunek prędkości prawej stopy w chwili
 #   jej maksimum (strzał: piłka leci „do przodu” postaci); 'ruch' — średni kierunek przemieszczenia bioder.
+#   Strzały: okno zaczyna się 0,43 s przed maksimum prędkości stopy (kontakt) — tyle, ile gra czeka na kontakt (Mecz3D: zamach).
 OKNA = {
-    'strzal_10_02': ('10_02', 2.15, 3.85, 'stopa:r', 'strzał podbiciem (wykonawca A)'),
-    'strzal_10_05': ('10_05', 1.65, 3.35, 'stopa:r', 'strzał podbiciem (wykonawca A, próba 2 — szybszy rozbieg)'),
-    'strzal_11_01': ('11_01', 2.60, 4.30, 'stopa:r', 'strzał podbiciem (wykonawca B)'),
+    'strzal_10_02': ('10_02', 2.47, 3.57, 'stopa:r', 'strzał podbiciem (wykonawca A)'),
+    'strzal_10_05': ('10_05', 2.04, 3.14, 'stopa:r', 'strzał podbiciem (wykonawca A, próba 2 — szybszy rozbieg)'),
+    'strzal_11_01': ('11_01', 2.94, 4.04, 'stopa:r', 'strzał podbiciem (wykonawca B)'),
     'wstawanie_brzuch': ('140_01', 0.90, 4.80, 'start', 'wstawanie z leżenia na brzuchu'),
     'wstawanie_plecy': ('140_08', 1.30, 5.60, 'start', 'wstawanie z leżenia na plecach'),
     'lawka_wstaje': ('113_15', 3.80, 6.10, 'start', 'wstawanie z siedzenia'),

@@ -104,6 +104,20 @@ export const WERYFIKACJE: Record<string, Weryfikacja[]> = {
     { mech: "awanseSpadki", granica: "V>OKR", awans: 1, baraz: { format: "turniej", dogrywka: false }, url: "https://malopolskizpn.pl/wp-content/uploads/2026/06/2026_06_11-Komunikat-Wydzial-Gier-nr-22-2025-2026-Malopolska.pdf", dokument: "Komunikat WG MZPN nr 22/2025-26 (cytuje § 21 ust. 1.4 regulaminu 2025/26)", paragraf: "pkt II", pobrano: "2026-12-02",
       uwagi: "Źródło dotyczy sezonu 2025/26 (regulaminu 2026/27 MZPN nie udało się pobrać — strona za wyzwaniem Cloudflare). 4 wicemistrzów regionu: półfinały 1–4, 2–3 i finał, remis → od razu karne." },
   ],
+  wielkopolskie: [
+    { mech: "licencjeTrenerskie", url: "https://wielkopolskizpn.pl/files/document/491/regulamin-rozgrywek-seniorow-iv-ligi-klas-nizszych-oraz-klas-mlodziezowych-na-sezon-20262027-2934.pdf", dokument: "Regulamin rozgrywek seniorów IV ligi, klas niższych oraz klas młodzieżowych WZPN 2026/2027 (uchw. VIII/93/2026)", paragraf: "§ 14 ust. 1", pobrano: "2026-12-03",
+      wartosci: { IV: "B", OKR: "B", A: "C", B: "C" }, uwagi: "IV liga, Piąta liga (V: UEFA B — w licencje.ts), okręgowa — UEFA B; klasa A — Grassroots C / UEFA C; klasa B — UEFA C lub Animator Piłki Nożnej PZPN (w grze licencja C)." },
+    { mech: "zmianyLiga", url: "https://wielkopolskizpn.pl/files/document/491/regulamin-rozgrywek-seniorow-iv-ligi-klas-nizszych-oraz-klas-mlodziezowych-na-sezon-20262027-2934.pdf", dokument: "Regulamin rozgrywek seniorów IV ligi, klas niższych oraz klas młodzieżowych WZPN 2026/2027 (uchw. VIII/93/2026)", paragraf: "§ 28 ust. 8", pobrano: "2026-12-03",
+      wartosci: { IV: 9, V: 9, OKR: 9, A: 9, B: 9 }, uwagi: "Klasa C „Oldbojów” — zmiany powrotne." },
+    { mech: "mlodziezowiec", url: "https://wielkopolskizpn.pl/files/document/491/regulamin-rozgrywek-seniorow-iv-ligi-klas-nizszych-oraz-klas-mlodziezowych-na-sezon-20262027-2934.pdf", dokument: "Regulamin rozgrywek seniorów IV ligi, klas niższych oraz klas młodzieżowych WZPN 2026/2027 (uchw. VIII/93/2026)", paragraf: "§ 10 ust. 1–2", pobrano: "2026-12-03",
+      wartosci: { IV: 1, V: 1, OKR: 0, A: 0, B: 0 }, uwagi: "Obywatel polski lub szkolony w klubie PZPN, rocznik 2006 i młodsi; przez cały mecz." },
+  ],
+  lubelskie: [
+    { mech: "licencjeTrenerskie", url: "https://lzpn.pl/wp-content/uploads/2026/08/REGULAMIN-SENIORSKICH-ROZGRYWEK-MISTRZOWSKICH-LZPN-W-S.-2026-27-2.pdf", dokument: "Regulamin seniorskich rozgrywek mistrzowskich LZPN 2026/2027 — załącznik (skrócone przepisy gry)", paragraf: "pkt 12", pobrano: "2026-12-03",
+      wartosci: { IV: "A", OKR: "B", A: "C", B: "C" }, uwagi: "Klasa B — także uprawnienia animatora (w grze licencja C)." },
+    { mech: "zmianyLiga", url: "https://lzpn.pl/wp-content/uploads/2026/08/REGULAMIN-SENIORSKICH-ROZGRYWEK-MISTRZOWSKICH-LZPN-W-S.-2026-27-2.pdf", dokument: "Regulamin seniorskich rozgrywek mistrzowskich LZPN 2026/2027 — załącznik (skrócone przepisy gry)", paragraf: "pkt 13", pobrano: "2026-12-03",
+      wartosci: { IV: 7, OKR: 7, A: 7, B: 9 } },
+  ],
 };
 
 /** Poprawki: co zmieniono w grze (tylko 10 „ręcznych” województw, tylko z potwierdzonym źródłem) albo co zostaje do zrobienia. */

@@ -4017,6 +4017,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Unia Oświęcim"
   ],
   "kosy": [
+   "Jarota Jarocin",
+   "GKS Sompolno",
    "Lech Poznań",
    "Górnik Konin",
    "Motor Lublin",

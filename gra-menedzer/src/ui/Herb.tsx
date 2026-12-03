@@ -6,6 +6,13 @@ import { barwyKlubu } from "../data/barwy";
 import { rokZalozenia } from "../data/zalozenie";
 import { HerbGenerowany } from "./HerbGen";
 import type { Klub } from "../engine/types";
+import { uriZasobu } from "./uriZasobu";
+
+/** Obraz herbu klubu (uri) — do tekstur 3D (herb wtopiony w tkaninę stroju). */
+export function uriHerbu(klub: Pick<Klub, "nazwa" | "herb" | "herbWlasny">): string | null {
+  if (klub.herbWlasny) return klub.herbWlasny;
+  const k = kluczHerbu(klub); return (k && uriZasobu(HERBY[k])) || null;
+}
 
 const REZERWA = /\s+(II|III|IV|2|3)(?=\s|\/|$)/;
 /** Nazwa pierwszej drużyny dla zespołu rezerw („Arka II Gdynia” → „Arka Gdynia”, „Cracovia II” → „Cracovia”). */

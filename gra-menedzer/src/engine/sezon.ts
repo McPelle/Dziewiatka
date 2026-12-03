@@ -2377,8 +2377,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const typowaOst = s.rozmiaryStart?.[ost] ?? tabele[ost].length;
     let docel = tabele[ost].length;
     if (klasaZmienna(s.ligi[ost].nazwa) && szansa(0.4)) docel += szansa(0.5) ? 1 : -1; // nowe zgłoszenia / wycofania
-    // Dolna granica: 8 drużyn, ale nie więcej niż typowa liczebność grupy (są grupy klasy B po 6 zespołów — nie rosną sztucznie).
-    docel = Math.max(Math.max(Math.min(8, typowaOst), typowaOst - 2), Math.min(Math.max(16, typowaOst), typowaOst + 2, docel));
+    docel = Math.max(Math.max(8, typowaOst - 2), Math.min(Math.max(16, typowaOst), typowaOst + 2, docel));
     let lista = nowe[ost].filter((id) => !wGore[ost].includes(id));
     // Nadmiar odpada z DOŁU tabeli tej ligi (nie spadkowicze, którzy właśnie do niej trafili) — jak wycofania/degradacje w ZPN.
     const kolejnoscOst = tabele[ost];
@@ -2444,19 +2443,6 @@ function nowySezonWlasciwy(s: StanGry) {
           if (nast) { nowe[i + 1] = nowe[i + 1].filter((x) => x !== nast); nowe[i] = [...nowe[i], nast]; s.kluby[nast].poziom = i + 1; s.kluby[nast].renoma = Math.min(1, s.kluby[nast].renoma + 0.05); }
         }
       }
-    }
-  }
-  // Najniższa liga po przesunięciach rezerw: twardy limit typowa+2 (nadmiar z dołu starej tabeli, potem najmłodsze zgłoszenia;
-  // rezerwy przesunięte przepisem i Twój klub zostają) — bez tego mała grupa klasy B potrafiła urosnąć z 6 do 13 drużyn.
-  {
-    const ost = s.ligi.length - 1;
-    const limit = (s.rozmiaryStart?.[ost] ?? tabele[ost].length) + 2;
-    const kandydaci = [...[...tabele[ost]].reverse(), ...[...nowe[ost]].reverse()];
-    for (const id of kandydaci) {
-      if (nowe[ost].length <= limit) break;
-      if (!nowe[ost].includes(id) || id === s.mojKlub || s.kluby[id]?.rezerwaDla) continue;
-      nowe[ost] = nowe[ost].filter((x) => x !== id);
-      if (!wychodza.includes(id)) wychodza.push(id);
     }
   }
   for (const id of wychodza) opuscPiramide(s, id);

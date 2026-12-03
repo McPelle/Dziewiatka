@@ -20,7 +20,7 @@ export const KURSY: Record<Exclude<Licencja, "C">, { koszt: number; tygodnie: nu
 const LIC_ZPN: Partial<Record<string, Partial<Record<TypLigi, Licencja>>>> = {
   KP: { IV: "A", OKR: "B", A: "C", B: "C" },
   WM: { IV: "B", OKR: "B", A: "C" },
-  // WZPN: Regulamin rozgrywek seniorów 2026/27 (IV liga, Piąta liga, okręgowa UEFA B; klasa A Grassroots C/UEFA C; klasa B UEFA C/Animator)
+  // WZPN: Regulamin rozgrywek seniorów 2026/27 § 14 ust. 1 (IV liga, Piąta liga, okręgowa UEFA B; klasa A Grassroots C/UEFA C; klasa B UEFA C/Animator)
   WLKP: { IV: "B", V: "B", OKR: "B", A: "C", B: "C" },
   // LZPN: Regulamin seniorskich rozgrywek 2026/27, zał. 2A pkt 12 (IV liga UEFA A, okręgowa UEFA B, klasy A i B UEFA C / animator)
   LUBL: { IV: "A", OKR: "B", A: "C", B: "C" },

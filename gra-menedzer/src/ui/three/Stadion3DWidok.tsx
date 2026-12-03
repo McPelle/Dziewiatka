@@ -1,7 +1,7 @@
 // Stadion 3D do oglądania: w zakładce klubu (obracanie palcem, widać trwające budowy) i jako tło menu
 // (wolno krążąca kamera, pora dnia wg zegara w telefonie, lekki ruch obrazu przy przechylaniu telefonu).
 import { useEffect, useRef, useState } from "react";
-import { dzisiaj } from "../../engine/dzien";
+import { warunkiWidokuStadionu } from "./warunkiWidoku";
 import { TloStadion } from "../TloStadion";
 import { Text, View } from "react-native";
 import * as THREE from "three";
@@ -18,7 +18,8 @@ export const jestIOS = () => typeof navigator !== "undefined" && (/iPhone|iPad|i
 export const lekkaGrafika = () => { if (typeof window === "undefined") return false; const v = window.localStorage?.getItem("dz_lekka"); return v === "1" || (v === null && jestIOS()); };
 export const grafika3D = () => typeof window !== "undefined" && !!window.WebGLRenderingContext && window.localStorage?.getItem("dz_3d") !== "0";
 
-export function Stadion3DWidok({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub: Klub; tlo?: boolean; wysokosc?: number; noc?: boolean }) {
+/** `s` — stan gry, gdy to klub gracza (budowy, sponsorzy); `swiat` — stan gry przy oglądaniu cudzego klubu (data, pogoda, pora roku). */
+export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: StanGry | null; swiat?: StanGry | null; klub: Klub; tlo?: boolean; wysokosc?: number; noc?: boolean }) {
   const host = useRef<any>(null);
   const [awaria, setAwaria] = useState<false | string>(false); // 3D nie ruszyło → rysunek 2D zamiast czarnego tła
   const [proba, setProba] = useState(0);
@@ -41,27 +42,26 @@ export function Stadion3DWidok({ s, klub, tlo, wysokosc, noc }: { s: StanGry | n
     etap.current = "tworzenie grafiki";
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: !lekka, failIfMajorPerformanceCaveat: false }); } catch (e) { setAwaria("brak WebGL: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
+    try { renderer = new THREE.WebGLRenderer({ antialias: !lekka || !tlo, failIfMajorPerformanceCaveat: false }); } // mały podgląd w zakładce klubu: wygładzanie krawędzi także na telefonie (tani przy ~360×260) catch (e) { setAwaria("brak WebGL: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
     let klatki = 0, zEfektami = !lekka;
     try { const gl = renderer.getContext(); const dbg = gl.getExtension("WEBGL_debug_renderer_info"); info.current.gpu = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).slice(0, 28) + (renderer.capabilities.isWebGL2 ? " ·GL2" : " ·GL1"); } catch { /* */ }
     const strata = (e: Event) => { e.preventDefault(); setTimeout(() => setProba((p) => p + 1), 800); }; // iPhone wyłączył grafikę → start od nowa
     renderer.domElement.addEventListener("webglcontextlost", strata);
     const straznik = setTimeout(() => { if (klatki === 0) setAwaria("grafika nie ruszyła w 30 s"); }, 30000);
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 240;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : tlo ? 1.5 : 2)); renderer.setSize(W(), H());
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tlo ? (lekka ? 1 : 1.5) : 2)); // podgląd klubu: ostry obraz na ekranach Retina (dawniej 1× → poszarpane piksele) renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !tlo && !lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
     if (tlo) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" });
     el.appendChild(renderer.domElement);
-    const godz = new Date().getHours();
-    const jestNoc = noc ?? (godz >= 19 || godz < 6); const jestWieczor = noc === undefined && godz >= 17 && godz < 19;
+    const stan = s ?? swiat ?? null;
+    const war = warunkiWidokuStadionu(stan, klub, { noc }); // pora roku i aura z daty gry + generatora pogody (nie z zegara telefonu)
+    const jestNoc = war.noc, jestWieczor = war.wieczor;
     const scena = new THREE.Scene();
     swiatla(scena, jestNoc, false, lekka, jestWieczor);
-    let dataGry = new Date(); try { if (s) dataGry = dzisiaj(s).data; } catch { /* brak kalendarza */ }
-    const mies = dataGry.getMonth() + 1; // pora roku z daty gry, nie z zegara telefonu
     etap.current = "budowa stadionu";
     let stad: ReturnType<typeof zbudujStadion>;
-    try { stad = zbudujStadion(s, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: mies === 12 || mies <= 2 ? dataGry.getDate() % 3 === 0 : false, deszcz: false, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka: lekka || !!tlo, budowy: s?.budowy }); } catch (e) { clearTimeout(straznik); renderer.dispose(); renderer.domElement.remove(); setAwaria("budowa sceny: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
+    try { stad = zbudujStadion(stan, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: war.snieg, deszcz: war.deszcz, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka: lekka || !!tlo, budowy: s?.budowy }); } catch (e) { clearTimeout(straznik); renderer.dispose(); renderer.domElement.remove(); setAwaria("budowa sceny: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
     if (lekka) { uproscMaterialy(stad.grupa); renderer.shadowMap.enabled = false; }
     scena.add(stad.grupa);
     const cam = new THREE.PerspectiveCamera(40, W() / H(), 0.5, 1000);
@@ -106,7 +106,7 @@ export function Stadion3DWidok({ s, klub, tlo, wysokosc, noc }: { s: StanGry | n
       window.removeEventListener("pointermove", ruch); window.removeEventListener("pointerup", gora);
       zwolnijWidok(renderer, scena, composer);
     };
-  }, [klub.id, klub.pojemnosc, s?.budowy?.length, noc, tlo, proba, awaria, start]);
+  }, [klub.id, klub.pojemnosc, s?.budowy?.length, noc, tlo, proba, awaria, start, !!(s ?? swiat)]);
   if (awaria) return tlo ? <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}><TloStadion /><Text style={{ position: "absolute", left: 6, bottom: 4, color: "rgba(255,255,255,0.55)", fontSize: 9 }}>3D: {awaria}</Text></View> : <View style={{ width: "100%", height: wysokosc ?? 260, borderRadius: 10, overflow: "hidden" }}><TloStadion /></View>;
   if (tlo) return (
     <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}>

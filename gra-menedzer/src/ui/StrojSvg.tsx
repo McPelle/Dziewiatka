@@ -5,6 +5,8 @@ import { useEffect, useId, useState } from "react";
 import { Image, Platform, View } from "react-native";
 import { stroj3d, stroj3dZPamieci, webglDostepny, type OpcjeStroju3D } from "./leniwe/stroj3d";
 import type { SponsorzyStroju } from "./sponsorzyStroju";
+import { uriZasobu } from "./uriZasobu";
+export { uriZasobu } from "./uriZasobu";
 import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, LinearGradient, Path, Pattern, Rect, Stop, Text as SvgText } from "react-native-svg";
 
 export type WzorStroju = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
@@ -238,15 +240,6 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
       )}
     </Svg>
   );
-}
-
-/** Adres obrazka z require() / { uri } / { default } (web) — do tekstur 3D. */
-export function uriZasobu(src: unknown): string | undefined {
-  if (!src) return undefined;
-  if (typeof src === "string") return src;
-  if (typeof src === "number") { try { const r = (Image as unknown as { resolveAssetSource?: (n: number) => { uri?: string } | null }).resolveAssetSource?.(src); return r?.uri; } catch { return undefined; } }
-  const o = src as { uri?: string; default?: unknown };
-  return o.uri ?? (o.default != null ? uriZasobu(o.default) : undefined);
 }
 
 const stroje3d = Platform.OS === "web";

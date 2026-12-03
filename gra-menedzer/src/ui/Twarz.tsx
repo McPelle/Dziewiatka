@@ -55,7 +55,7 @@ const mix = (a: string, b: string, t: number) => {
 const portrety3d = Platform.OS === "web";
 function usePortret3d(o: OsobaTwarzy | null): string | null {
   const [obraz, setObraz] = useState<string | null>(() => (o ? portret3dZPamieci(o) : null));
-  const klucz = o ? `${o.przezroczyste ? "t" : ""}|${o.dna}|${o.seed}|${o.wiek}|${o.kraj}|${o.rola}|${o.nastroj}|${o.cechy?.skora}|${o.cechy?.wlosy}|${o.cechy?.stylWlosow}|${o.cechy?.zarost}` : "";
+  const klucz = o ? `${o.przezroczyste ? "t" : ""}|${o.dna}|${o.seed}|${o.wiek}|${o.kraj}|${o.rola}|${o.nastroj}|${o.cechy?.skora}|${o.cechy?.wlosy}|${o.cechy?.stylWlosow}|${o.cechy?.zarost}|${o.stroj ? JSON.stringify(o.stroj).length + o.stroj.baza + o.stroj.dodatek + (o.stroj.wzor ?? "") + (o.stroj.sponsor ?? "") : ""}` : "";
   useEffect(() => {
     if (!o) { setObraz(null); return; }
     const z = portret3dZPamieci(o); setObraz(z);
@@ -67,15 +67,19 @@ function usePortret3d(o: OsobaTwarzy | null): string | null {
   return obraz;
 }
 
-export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki }: {
-  seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: "jednolity" | "pasy" | "rekaw";
+export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb }: {
+  seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: string;
+  /** portret 3D: sponsor na piersi koszulki i herb klubu (uri) */ sponsor?: string; herb?: string | null;
   /** DNA wyglądu (engine/dna.ts) — klucz unikalności twarzy; brak → z napisu seed */
   dna?: number; rola?: RolaOsoby; /** −1..1 — mina na portrecie */ nastroj?: number;
   /** sama postać (głowa z szyją) na przezroczystym tle — bez medalionu i koszulki (np. zdjęcie drużyny) */ bezRamki?: boolean;
 }) {
   if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) jersey = "#1f7a43";
-  const uzyj3d = portrety3d && !zdjecie && !cechy?.wektor && webglDostepny();
-  const osoba: OsobaTwarzy = { seed: seed || "?", dna, wiek, kraj, rola, nastroj, cechy: cechy ?? undefined, przezroczyste: bezRamki || undefined };
+  // portret 3D także dla twarzy z kreatora (cechy.wektor): kreator przekazuje karnację, kolor włosów, fryzurę i zarost
+  const uzyj3d = portrety3d && !zdjecie && webglDostepny();
+  const kolDod = dodatek && /^#[0-9a-fA-F]{6}$/.test(dodatek) ? dodatek : mix(jersey, "#ffffff", 0.55);
+  const osoba: OsobaTwarzy = { seed: seed || "?", dna, wiek, kraj, rola, nastroj, cechy: cechy ?? undefined, przezroczyste: bezRamki || undefined,
+    stroj: bezRamki ? undefined : { baza: jersey, dodatek: kolDod, wzor: wzor ?? "jednolity", ...(sponsor ? { sponsor } : {}), ...(herb ? { herb } : {}) } };
   // rejestr: sceny 3D znające tylko DNA (trener na konferencji) biorą stąd imię, wiek i kraj — ta sama twarz co na portrecie
   if (!zdjecie && !cechy?.wektor) zapamietajOsobe({ ...osoba, dna: dnaTwarzy(osoba), nastroj: undefined, przezroczyste: undefined });
   const obraz3d = usePortret3d(uzyj3d ? osoba : null);
@@ -130,6 +134,16 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
       </G>
     );
   };
+  if (obraz3d && !bezRamki) { // portret 3D z koszulką (kołnierz na szyi, barwy i wzór stroju) — bez nakładki SVG
+    return (
+      <View style={ramka}>
+        <Image source={{ uri: obraz3d }} style={{ position: "absolute", left: 0, top: 0, width: R, height: R }} resizeMode="cover" />
+        {Platform.OS === "web" && R >= 30 ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width: R, height: R, borderRadius: R / 2,
+          ...web({ boxShadow: `inset 0 ${-R * 0.06}px ${R * 0.16}px rgba(0,0,0,0.38), inset 0 ${Math.max(1, R * 0.02)}px 0 rgba(255,255,255,0.22)`, backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 38%)" }) }} /> : null}
+      </View>
+    );
+  }
+  if (obraz3d && bezRamki) return <View style={{ width: R, height: R }}><Image source={{ uri: obraz3d }} style={{ position: "absolute", left: 0, top: 0, width: R, height: R }} resizeMode="cover" /></View>;
   if (portret && bezRamki) { // bez medalionu: przezroczyste tło (portret 3D albo portret z puli — oba mają alfę)
     return (
       <View style={{ width: R, height: R }}>

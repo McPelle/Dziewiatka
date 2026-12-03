@@ -311,11 +311,11 @@ def radosc_taniec():
 
 def katalog_pilkarz(styl, sfx):
     k = Kat(styl, sfx)
-    k.a('strzalWewnetrzna', 26, strzal_wewnetrzna(), 'strzal', 'strzał wewnętrzną częścią stopy (plasowany): rotacja zewnętrzna biodra, krótki zamach', kontakt=0.46)
-    k.a('strzalWolej', 30, strzal_wolej(), 'strzal', 'wolej z boku: przechył tułowia od nogi kopiącej, biodro odwiedzione, zamach po łuku', kontakt=0.48)
+    k.a('strzalWewnetrzna', 28, strzal_wewnetrzna(), 'strzal', 'strzał wewnętrzną częścią stopy (plasowany): rotacja zewnętrzna biodra, krótki zamach', kontakt=0.46)
+    k.a('strzalWolej', 27, strzal_wolej(), 'strzal', 'wolej z boku: przechył tułowia od nogi kopiącej, biodro odwiedzione, zamach po łuku', kontakt=0.48)
     p, f = przewrotka(1.5); kk = k.a('strzalPrzewrotka', 45, p, 'strzal', 'przewrotka: nożyce, tułów odchylony ~100°, lądowanie na plecach', nadpisz=f, kontakt=0.36, slizg_dozwolony=True); kk.lezy = True; kk.prog_skoku = 70
-    k.a('podanieKrotkie', 20, podanie_krotkie(), 'podanie', 'krótkie podanie wewnętrzną częścią stopy', kontakt=0.48)
-    k.a('podanieDlugie', 32, podanie_dlugie(), 'podanie', 'długie podanie (przerzut): odchylenie, kontakt pod piłką, wysokie wybrzmienie', kontakt=0.48)
+    k.a('podanieKrotkie', 25, podanie_krotkie(), 'podanie', 'krótkie podanie wewnętrzną częścią stopy', kontakt=0.48)
+    k.a('podanieDlugie', 26, podanie_dlugie(), 'podanie', 'długie podanie (przerzut): odchylenie, kontakt pod piłką, wysokie wybrzmienie', kontakt=0.48)
     k.a('przyjecieUda', 28, przyjecie_uda(), 'przyjecie', 'przyjęcie udem: udo poziomo, amortyzacja w dół', kontakt=0.36)
     k.a('przyjecieKlatki', 30, przyjecie_klatki(), 'przyjecie', 'przyjęcie klatką: odchylenie, ręce w bok, cofnięcie klatki w chwili kontaktu', kontakt=0.40)
     p, f = przyjecie_glowa(1.0); k.a('przyjecieGlowa', 30, p, 'przyjecie', 'przyjęcie głową: wspięcie/wyskok, amortyzacja szyją, piłka w dół', nadpisz=f, kontakt=0.46)

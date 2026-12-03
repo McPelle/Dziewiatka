@@ -106,6 +106,7 @@ export interface ParametryTwarzy {
   zarost: number; // 0 gładko, 1 kilkudniowy, 2 krótka broda, 3 pełna broda, 4 kozia bródka, 5 wąsy + kilkudniowy, 6 wąsy
   zarostDl: number; // 0..1 długość/gęstość brody
   zarostCien: number; // 0..1 sinienie po goleniu
+  /** wybór „Bez zarostu” w kreatorze — gładko ogolony (bez sinienia po goleniu) */ gladko?: boolean;
   brwiGrub: number; brwiLuk: number; brwiKat: number; brwiGest: number; brwiPrzerwa: number;
   okulary: number; // 0 brak, 1 cienkie metalowe, 2 grube oprawki, 3 prostokątne
   kolorOkularow: [number, number, number];
@@ -225,10 +226,21 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   // ——— włosy ———
   let wl: [number, number, number];
   if (znane?.wlosy && /^#[0-9a-fA-F]{6}$/.test(znane.wlosy)) wl = hex(znane.wlosy);
-  else if (o.cechy?.wlosy != null && Number.isFinite(o.cechy.wlosy)) wl = hex(KOLORY_WLOSOW[Math.abs(Math.floor(o.cechy.wlosy)) % 7]);
+  else if (o.cechy?.wlosy != null && Number.isFinite(o.cechy.wlosy)) wl = hex(KOLORY_WLOSOW[Math.abs(Math.floor(o.cechy.wlosy)) % KOLORY_WLOSOW.length]); // wybór z kreatora — cała paleta (także siwe i platyna)
   else if (ciemna > 0.5 || azjata) wl = hex(KOLORY_WLOSOW[(h >>> 3) % 2]);
   else if (POLUDNIE.test(kraj)) wl = hex(KOLORY_WLOSOW[(h >>> 3) % 3]);
   else { const t = R2(); wl = hex(KOLORY_WLOSOW[t < 0.08 ? 0 : t < 0.3 ? 1 : t < 0.55 ? 2 : t < 0.75 ? 3 : t < 0.88 ? 4 : t < 0.96 ? 5 : 6]); if (R2() < 0.04) wl = [0.55, 0.25, 0.12]; }
+  // kolor włosów wyraźnie odróżnialny od skóry (blond / siwe na jasnej karnacji nie może zlać się z czołem):
+  // gdy jasności są zbyt bliskie — włosy ciemniejsze i bardziej nasycone (złocisty blond, popielaty siwy)
+  {
+    const lum = (c: number[]) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+    const lh = lum(wl), ls = lum(skora);
+    if (Math.abs(lh - ls) < 0.2) {
+      const cel = clamp(ls - 0.22, 0.03, 1), k = clamp(cel / Math.max(0.02, lh), 0.45, 1);
+      const sr = (wl[0] + wl[1] + wl[2]) / 3;
+      wl = [0, 1, 2].map((i) => clamp((sr + (wl[i] - sr) * 1.3) * k, 0, 1)) as [number, number, number];
+    }
+  }
   const startSiwizny = 38 + R2() * 22 - (R2() < 0.1 ? 8 : 0);
   const siwizna = clamp((wiek - startSiwizny) / (20 + R2() * 25), 0, 1) * (K ? 0.45 : 1); // kobiety częściej farbują
   // genetyka łysienia (ok. połowa mężczyzn łysieje w jakimś stopniu do 50 r.ż.)
@@ -272,11 +284,13 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   else if (zapis != null && Number.isFinite(zapis)) zarost = [0, 1, 2, 5][Math.abs(Math.floor(zapis)) % 4];
   else if (R3() < 0.7) zarost = [0, 1, 1, 2, 3, [4, 5, 6][Math.floor(zr * 3)]][D.zarost % 6];
   else zarost = zr < 0.34 ? 0 : zr < 0.62 ? 1 : zr < 0.76 ? 2 : zr < 0.83 ? 3 : zr < 0.9 ? 4 : zr < 0.96 ? 5 : 6;
-  if (azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
-  if (wiek < 20 && zarost >= 2) zarost = 1;
+  const wybrany = zapis != null && Number.isFinite(zapis) && znane?.zarost == null; // wybór gracza w kreatorze — bez korekt losowych
+  if (!wybrany && azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
+  if (!wybrany && wiek < 20 && zarost >= 2) zarost = 1;
   if (rola === "sedzia" || rola === "policjant") zarost = zarost >= 3 ? 1 : zarost;
   const zarostDl = clamp(0.3 + R3() * 0.7, 0, 1) * ss(16, 24, wiek);
-  const zarostCien = jasna > 0.5 ? 0.25 + R3() * 0.5 : 0.15;
+  const gladko = wybrany && zarost === 0;
+  const zarostCien = gladko ? 0 : jasna > 0.5 ? 0.25 + R3() * 0.5 : 0.15;
   // ——— brwi ———
   const brwiGrub = clamp(0.35 + g(R3) * 0.8 + ciemna * 0.1, 0.25, 1.2) * (K ? 0.55 : 1), brwiLuk = (R3() - 0.4) * 0.8 + (K ? 0.35 : 0), brwiKat = (R3() - 0.5) * 0.6;
   const brwiGest = clamp(0.55 + R3() * 0.45 - ss(55, 80, wiek) * 0.2, 0.4, 1), brwiPrzerwa = 0.006 + R3() * 0.01;
@@ -299,7 +313,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   Object.assign(morfy, morfyMimiki(mimPortret, em));
   return {
     wersja: WERSJA, plec, fryzura3d: fryzura3d(fryzura, lysina, zakola, Rf), wiek, morfy, skora, rumieniec: 0.2 + R3() * 0.6 * jasna, opalenizna, piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
-    wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien,
+    wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien, gladko,
     brwiGrub, brwiLuk, brwiKat, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, kolorOpaski: KOL_OP[Math.floor(Ro() * 4)],
     odchylenie: fryzura === 11 || fryzura === 15 || fryzura === 6 ? ((h & 1) ? 0.26 : -0.26) : ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28 /* kucyk/kok widoczny z boku */, mimika, ziarno: (h % 9973) / 9973,
   };

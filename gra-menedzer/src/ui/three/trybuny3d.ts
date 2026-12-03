@@ -167,13 +167,96 @@ export interface Trybuny3D {
   gora: number; // najwyższy punkt konstrukcji
 }
 
+// ——— dopasowanie kształtu do pojemności ———
+// Dane z OSM (scripts/stadiony → src/data/stadionyOsm.ts) znają tylko te trybuny, które ktoś narysował na mapie — często
+// jedną krótką trybunę główną, a pojemność klubu (prawdziwa albo po rozbudowie w grze) bywa wielokrotnie większa.
+// Bez dopasowania całe np. 7 500 miejsc lądowało na 46-metrowym odcinku: 40 rzędów, 17-metrowy „klocek" z gołą ścianą.
+// Zasada: najpierw wydłużamy trybuny, które są (do pełnego boku), potem dokładamy brakujące boki (naprzeciw, za bramkami),
+// a dopiero przy bardzo dużych pojemnościach — drugi poziom. Liczba rzędów nie przekracza limitu realnego dla obiektu.
+/** Rozsądny limit rzędów jednego poziomu dla obiektu o danej pojemności. */
+export const limitRzedow = (poj: number) => (poj < 1500 ? 12 : poj < 5000 ? 18 : poj < 12000 ? 24 : poj < 25000 ? 30 : 36);
+const STRONY_KOLEJNOSC: Strona[] = ["S", "N", "W", "E"];
+const PRZECIWNA: Record<Strona, Strona> = { S: "N", N: "S", W: "E", E: "W" };
+/** Długość (m) rzędu trybuny na danym boku — ta sama geometria co w zbudujTrybuny. */
+export function dlugoscRzedu(ks: KsztaltStadionu, st: Strona, d: number): number {
+  const bieznia = !!ks.bieznia, front = bieznia ? BIEZ_R + BIEZ_W + 1.6 : st === "S" || st === "N" ? SZ / 2 + 6 : DL / 2 + 6;
+  if (bieznia && (st === "W" || st === "E")) return Math.PI * d * (front + 8);
+  return (st === "S" || st === "N" ? (bieznia ? 2 * BIEZ_A : DL + 4) : SZ + 4) * d;
+}
+export interface PlanBoku { st: Strona; d: number; miejsca: number; rzedy: number; n1: number; n2: number }
+/** Rozkład pojemności na boki (rzędy dolne/górne) — wspólny dla budowy 3D i audytu (scripts/stadiony/audyt_widoku.ts). */
+export function planTrybun(ks: KsztaltStadionu, poj: number): PlanBoku[] {
+  const boki = (Object.keys(ks.trybuny) as Strona[]).filter((b) => (ks.trybuny[b]?.u ?? 0) > 0);
+  const sumaU = boki.reduce((a, b) => a + ks.trybuny[b]!.u, 0) || 1;
+  const naRogi = ks.narozniki && !ks.bieznia ? 0.1 : 0;
+  return boki.map((st) => {
+    const t = ks.trybuny[st]!, d = Math.max(0.1, Math.min(1, t.d ?? 1));
+    const m = (poj * (1 - naRogi) * t.u) / sumaU;
+    const rzedy = Math.max(2, Math.round(m / (dlugoscRzedu(ks, st, d) * 2)));
+    let n1 = rzedy, n2 = 0;
+    if ((t.p ?? 1) === 2 && rzedy >= 14) { n1 = Math.min(26, Math.round(rzedy * 0.55)); n2 = Math.min(24, Math.max(6, rzedy - n1)); }
+    else n1 = Math.min(t.p === 2 ? 26 : 40, rzedy);
+    if ((t.p ?? 1) === 2 && rzedy < 14) { n1 = Math.min(26, Math.max(8, Math.round(rzedy * 0.6))); n2 = 6; }
+    return { st, d, miejsca: Math.round(m), rzedy, n1, n2 };
+  });
+}
+/** Kształt dopasowany do pojemności (nie zmienia wejścia; gdy wszystko się mieści — zwraca to samo). */
+export function dopasujDoPojemnosci(ks: KsztaltStadionu, poj: number): KsztaltStadionu {
+  if (poj < 150) return ks;
+  const lim = limitRzedow(poj);
+  const limBoku = (t: TrybunaKsztalt) => ((t.p ?? 1) === 2 ? 26 + 24 : lim);
+  const przekracza = (k: KsztaltStadionu) => planTrybun(k, poj).some((b) => b.rzedy > limBoku(k.trybuny[b.st]!) + 0.5);
+  if (!przekracza(ks)) return ks;
+  const tryb: Partial<Record<Strona, TrybunaKsztalt>> = {};
+  for (const st of Object.keys(ks.trybuny) as Strona[]) if ((ks.trybuny[st]?.u ?? 0) > 0) tryb[st] = { ...ks.trybuny[st]! };
+  const k: KsztaltStadionu = { ...ks, trybuny: tryb };
+  const naRogi = ks.narozniki && !ks.bieznia ? 0.1 : 0, pojB = poj * (1 - naRogi);
+  const pojemnoscBoku = (st: Strona, t: TrybunaKsztalt) => dlugoscRzedu(k, st, Math.min(1, t.d ?? 1)) * 2 * limBoku(t);
+  // 1) istniejące trybuny na pełną długość boku (OSM często łapie tylko środkowy fragment)
+  for (const b of planTrybun(k, poj)) { const t = tryb[b.st]!; if (b.rzedy > limBoku(t)) t.d = Math.min(1, (t.d ?? 1) * (b.rzedy / limBoku(t)) * 1.05); }
+  // 2) brakujące boki: naprzeciw istniejących, potem za bramkami
+  const kolejne = (): Strona | undefined => {
+    for (const st of STRONY_KOLEJNOSC) if (tryb[st] && !tryb[PRZECIWNA[st]]) return PRZECIWNA[st];
+    return STRONY_KOLEJNOSC.find((st) => !tryb[st]);
+  };
+  const rozdziel = () => {
+    // istniejące (z danych) — zapełnione do limitu, w proporcji do pierwotnych wag; reszta na dołożone, wg długości
+    const zDanych = (Object.keys(tryb) as Strona[]).filter((st) => ks.trybuny[st]);
+    const nowe = (Object.keys(tryb) as Strona[]).filter((st) => !ks.trybuny[st]);
+    const capD = zDanych.reduce((a, st) => a + pojemnoscBoku(st, tryb[st]!), 0);
+    const naDane = Math.min(pojB, capD), reszta = pojB - naDane;
+    const sumaU = zDanych.reduce((a, st) => a + ks.trybuny[st]!.u, 0) || 1;
+    // wagi danych: proporcjonalnie do pierwotnych, ale nie ponad pojemność boku (nadmiar przelewa się na inne)
+    let pula = naDane; const przydz: Partial<Record<Strona, number>> = {}; let wolne = [...zDanych];
+    for (let it = 0; it < 4 && wolne.length && pula > 1; it++) {
+      const su = wolne.reduce((a, st) => a + ks.trybuny[st]!.u, 0) || sumaU; const dalej: Strona[] = []; let rozd = 0;
+      for (const st of wolne) { const chce = (pula * ks.trybuny[st]!.u) / su, cap = pojemnoscBoku(st, tryb[st]!) - (przydz[st] ?? 0); const da = Math.min(chce, cap); przydz[st] = (przydz[st] ?? 0) + da; rozd += da; if (chce < cap) dalej.push(st); }
+      pula -= rozd; wolne = dalej;
+    }
+    const capN = nowe.reduce((a, st) => a + pojemnoscBoku(st, tryb[st]!), 0) || 1;
+    for (const st of nowe) przydz[st] = (reszta * pojemnoscBoku(st, tryb[st]!)) / capN;
+    for (const st of Object.keys(tryb) as Strona[]) tryb[st]!.u = Math.max(1, przydz[st] ?? 1) / pojB;
+  };
+  rozdziel();
+  for (let i = 0; i < 4 && przekracza(k); i++) {
+    const st = kolejne(); if (!st) break;
+    const zaBramka = st === "W" || st === "E";
+    tryb[st] = { u: 0.1, d: zaBramka ? (ks.bieznia ? 0.55 : 0.85) : 1, dach: false };
+    rozdziel();
+  }
+  // 3) bardzo duże pojemności: drugi poziom na długich bokach
+  if (przekracza(k)) { for (const st of ["S", "N"] as Strona[]) if (tryb[st]) tryb[st]!.p = 2; for (const st of ["W", "E"] as Strona[]) if (tryb[st] && przekracza(k)) tryb[st]!.p = 2; }
+  return k;
+}
+
 /** Ukrywanie części siatki zależnie od kamery (bez przebudowy sceny): drawRange w onBeforeRender. */
 function ukrywana(m: THREE.Mesh, warunek: (cam: THREE.Camera) => boolean) {
   m.onBeforeRender = (_r, _s, cam, geom) => { geom.setDrawRange(0, warunek(cam) ? 0 : Infinity); };
   m.onBeforeShadow = (_r, _o, _c, _sc, geom) => { geom.setDrawRange(0, Infinity); }; // cień dachu zostaje na murawie
 }
 
-export function zbudujTrybuny(ks: KsztaltStadionu, poj: number, mat: THREE.Material, o: OpcjeTrybun, ziarno: number): Trybuny3D {
+export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Material, o: OpcjeTrybun, ziarno: number): Trybuny3D {
+  const ks = dopasujDoPojemnosci(ksWe, poj); // trybuny z mapy często mieszczą ułamek pojemności klubu — patrz wyżej
   const grupa = new THREE.Group();
   const bieznia = ks.bieznia;
   const strony: Partial<Record<Strona, number>> = {};
@@ -188,29 +271,20 @@ export function zbudujTrybuny(ks: KsztaltStadionu, poj: number, mat: THREE.Mater
   const L_SN = bieznia ? 2 * BIEZ_A : DL + 4, L_WE = SZ + 4;
   const F_SN = bieznia ? BIEZ_R + BIEZ_W + 1.6 : SZ / 2 + 6, F_WE = bieznia ? F_SN : DL / 2 + 6;
   const boki = (Object.keys(ks.trybuny) as Strona[]).filter((b) => (ks.trybuny[b]?.u ?? 0) > 0);
-  const sumaU = boki.reduce((a, b) => a + ks.trybuny[b]!.u, 0) || 1;
   const narozniki = !!ks.narozniki && !bieznia;
-  const naRogi = narozniki ? 0.1 : 0;
   interface Bok { st: Strona; t: TrybunaKsztalt; n1: number; n2: number; prz: Przekroj; s: Sciezka; L: number; front: number; yDach: number }
   const lista: Bok[] = [];
   const kmDla = (t: TrybunaKsztalt) => {
     const kw = t.k ? paletaMiejsc(t.k, t.k, ks.wzor ?? "sektory", ziarno + 7) : kolBazowy;
     return (nr: number, p: 0 | 1) => (k: number) => kw(k, nr, p);
   };
+  const plan = planTrybun(ks, poj);
   for (const st of boki) {
     const t = ks.trybuny[st]!;
-    const d = Math.max(0.1, Math.min(1, t.d ?? 1));
+    const { d, n1, n2 } = plan.find((p) => p.st === st)!;
     const lukowa = !!bieznia && (st === "W" || st === "E");
     const front = st === "S" || st === "N" ? F_SN : F_WE;
     const L = lukowa ? Math.PI * d : (st === "S" || st === "N" ? L_SN : L_WE) * d;
-    const dlugoscM = lukowa ? Math.PI * d * (front + 8) : L;
-    const m = (poj * (1 - naRogi) * t.u) / sumaU;
-    let rzedy = Math.max(2, Math.round(m / (dlugoscM * 2)));
-    let n1 = rzedy, n2 = 0;
-    if ((t.p ?? 1) === 2 && rzedy >= 14) { n1 = Math.min(26, Math.round(rzedy * 0.55)); n2 = Math.min(24, Math.max(6, rzedy - n1)); }
-    else n1 = Math.min(t.p === 2 ? 26 : 40, rzedy);
-    if ((t.p ?? 1) === 2 && rzedy < 14) { n1 = Math.min(26, Math.max(8, Math.round(rzedy * 0.6))); n2 = 6; }
-    rzedy = n1 + n2;
     const prz = przekroj(n1, n2, t.stara ? 0.6 : o.y0, kmDla(t), c, !!t.stara);
     let s: Sciezka;
     if (lukowa) { const srodek = st === "E" ? Math.PI / 2 : Math.PI * 1.5; s = luk(st === "E" ? BIEZ_A : -BIEZ_A, 0, front, srodek - L / 2, srodek + L / 2); }

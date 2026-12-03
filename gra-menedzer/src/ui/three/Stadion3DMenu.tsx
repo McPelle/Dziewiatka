@@ -2,7 +2,7 @@
 // Stadion 3D do oglądania: w zakładce klubu (obracanie palcem, widać trwające budowy) i jako tło menu
 // (wolno krążąca kamera, pora dnia wg zegara w telefonie, lekki ruch obrazu przy przechylaniu telefonu).
 import { zwolnijWidok } from "./sprzatanie";
-import { dzisiaj } from "../../engine/dzien";
+import { warunkiWidokuStadionu } from "./warunkiWidoku";
 import { useEffect, useRef } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
@@ -29,18 +29,15 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     renderer.shadowMap.enabled = false; // tło menu: bez cieni — błyskawiczne przygotowanie grafiki na iPhonie renderer.toneMapping = THREE.ACESFilmicToneMapping;
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" });
     el.appendChild(renderer.domElement);
-    const godz = new Date().getHours();
-    const jestNoc = noc ?? (godz >= 19 || godz < 6); const jestWieczor = noc === undefined && godz >= 17 && godz < 19;
+    const war = warunkiWidokuStadionu(s, klub, { noc }); // pora roku i aura z daty gry + generatora pogody
+    const jestNoc = war.noc, jestWieczor = war.wieczor;
     const scena = new THREE.Scene();
     // lekkie światło (bez reflektorów-spotów i cieni): kilka prostych shaderów zamiast kilkunastu ciężkich
     scena.background = teksturaNieba(jestNoc ? "noc" : jestWieczor ? "wieczor" : "dzien", false);
     scena.fog = new THREE.Fog(jestNoc ? 0x1b2a4d : jestWieczor ? 0xe9a273 : 0xc4def3, 160, 560);
     scena.add(new THREE.HemisphereLight(jestNoc ? 0x8a9ac8 : jestWieczor ? 0xffc79a : 0xdfeeff, jestNoc ? 0x1a2a1a : jestWieczor ? 0x4a3a2a : 0x445533, jestNoc ? 1.1 : jestWieczor ? 1.0 : 1.3));
     { const sl = new THREE.DirectionalLight(jestNoc ? 0xfff4dd : jestWieczor ? 0xffa35a : 0xfff2d8, jestNoc ? 1.4 : 2.2); if (jestWieczor) sl.position.set(120, 32, 70); else sl.position.set(60, 80, 45); scena.add(sl); }
-    // pora roku z DATY GRY (nie z zegara telefonu) — wcześniej w grudniu stadion we wrześniu gry był zasypany śniegiem
-    let dataGry = new Date(); try { if (s) dataGry = dzisiaj(s).data; } catch { /* brak kalendarza — zegar */ }
-    const mies = dataGry.getMonth() + 1;
-    const stad = zbudujStadion(s, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: mies === 12 || mies <= 2 ? dataGry.getDate() % 3 === 0 : false, deszcz: false, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka, budowy: s?.budowy });
+    const stad = zbudujStadion(s, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: war.snieg, deszcz: war.deszcz, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka, budowy: s?.budowy });
     // materiały „lekkie" (Lambert): wygląd prawie ten sam, a iPhone przygotowuje je w ułamku sekundy
     const cache = new Map<THREE.Material, THREE.Material>();
     stad.grupa.traverse((o) => {

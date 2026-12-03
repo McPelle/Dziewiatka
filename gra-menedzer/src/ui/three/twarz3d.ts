@@ -135,7 +135,7 @@ uniform vec3 uSkora, uWlosy, uOpaska;
 uniform float uWiek, uSiwizna, uRum, uOpal, uPiegi, uPlamy, uZmarszczki, uWory, uZiarno, uCien, uMakijaz, uObciecie;
 uniform vec4 uFr;   // fryzura, dlugosc, gestosc, boki
 uniform vec4 uLin;  // linia, zakola, lysina, opaska
-uniform vec4 uZar;  // styl zarostu, dlugosc, cien po goleniu, -
+uniform vec4 uZar;  // styl zarostu, dlugosc, cien po goleniu, gładko (wybór „Bez zarostu”)
 uniform vec4 uBrwi; // grubosc, luk, kat, gestosc
 uniform float uBrwiPrz;
 uniform vec4 uPiep[6];
@@ -252,7 +252,7 @@ void main(){
   else { z = wasy * smoothstep(1.0, 1.1, usta); gest = 0.85; }
   float kropki = mix(0.55, 1.0, szum(p * 420.0 + 7.0)) * mix(0.7, 1.0, szum(p * 140.0));
   float pokrycieZ = z * mix(kropki * gest, kropki, smoothstep(0.75, 0.95, gest));
-  float cienGol = region * max(uZar.z, uMakijaz > 0.0 ? 0.0 : 0.3) * (zs < 0.5 ? 1.0 : 0.4) * (1.0 - ciem);
+  float cienGol = region * (uZar.w > 0.5 ? 0.0 : max(uZar.z, uMakijaz > 0.0 ? 0.0 : 0.3)) * (zs < 0.5 ? 1.0 : 0.4) * (1.0 - ciem);
   alb *= mix(vec3(1.0), vec3(0.88, 0.9, 0.92), cienGol * 0.45);
   vec3 kZar = mix(mix(alb * vec3(0.62, 0.64, 0.68), kWl, smoothstep(0.35, 0.9, gest)) * (0.75 + 0.5 * szB), siwy * (0.9 + 0.2 * szB), clamp(uSiwizna * 1.25, 0.0, 1.0));
   alb = mix(alb, kZar, pokrycieZ * mix(0.55, 0.95, smoothstep(0.5, 0.9, gest)));
@@ -347,7 +347,7 @@ void main(){ vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
 const KOL_GLSL = /* glsl */ `
 float kolnierzY(vec3 p, float typ){
   float kat = atan(p.x, p.z + 0.075);
-  float y = -0.19 + 0.032 * (1.0 - cos(kat)) * 0.5 - 0.006 * exp(-kat * kat * 9.0);
+  float y = -0.168 + 0.03 * (1.0 - cos(kat)) * 0.5 - 0.008 * exp(-kat * kat * 9.0);
   if (typ > 0.5 && typ < 1.5) y -= 0.04 * exp(-kat * kat * 14.0);
   return y;
 }`;
@@ -522,7 +522,7 @@ function zbuduj(): Silnik | null {
 }
 
 interface KoszulkaSiatka { mesh: THREE.Mesh; geo: THREE.BufferGeometry; pos: Float32Array; nor: Float32Array; v: Uint32Array; mat: THREE.ShaderMaterial; plotno: HTMLCanvasElement; tex: THREE.CanvasTexture; klucz: string }
-const kolY = (x: number, y: number, z: number) => { void y; const k = Math.atan2(x, z + 0.075); return -0.19 + 0.032 * (1 - Math.cos(k)) * 0.5 - 0.006 * Math.exp(-k * k * 9); };
+const kolY = (x: number, y: number, z: number) => { void y; const k = Math.atan2(x, z + 0.075); return -0.168 + 0.03 * (1 - Math.cos(k)) * 0.5 - 0.008 * Math.exp(-k * k * 9); };
 /** Koszulka portretu: trójkąty skóry poniżej dekoltu (z zapasem na wycięcie V), własne wierzchołki (odsuwane po normalnej przy każdym renderze). */
 function zbudujKoszulke(d: GlowaDane): KoszulkaSiatka {
   const B = d.base, nSk = d.grupy[0][1];
@@ -544,7 +544,7 @@ function zbudujKoszulke(d: GlowaDane): KoszulkaSiatka {
   const splot = new THREE.Texture(); splot.wrapS = splot.wrapT = THREE.RepeatWrapping; splot.colorSpace = THREE.NoColorSpace;
   const im = new Image(); im.onload = () => { splot.image = im; splot.needsUpdate = true; }; im.src = TK_KOSZULKA_N;
   const mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS_KOSZULKA, side: THREE.DoubleSide,
-    uniforms: { tWzor: { value: tex }, tSplot: { value: splot }, uDod: { value: new THREE.Color() }, uKolTyp: { value: 0 }, uDY: { value: 1.744 }, ...uniSwiatla() } });
+    uniforms: { tWzor: { value: tex }, tSplot: { value: splot }, uDod: { value: new THREE.Color() }, uKolTyp: { value: 0 }, uDY: { value: 1.73 }, ...uniSwiatla() } });
   const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.visible = false;
   return { mesh, geo, pos, nor, v, mat, plotno, tex, klucz: "" };
 }
@@ -626,7 +626,7 @@ export function ustawMaterialSkory(m: THREE.ShaderMaterial, p: ParametryTwarzy) 
   u.uZmarszczki.value = p.zmarszczki; u.uWory.value = p.wory; u.uZiarno.value = p.ziarno;
   (u.uFr.value as THREE.Vector4).set(p.fryzura, p.dlugosc, p.gestosc, p.boki);
   (u.uLin.value as THREE.Vector4).set(p.linia, p.zakola, p.lysina, p.opaska);
-  (u.uZar.value as THREE.Vector4).set(p.zarost, p.zarostDl, p.zarostCien, 0);
+  (u.uZar.value as THREE.Vector4).set(p.zarost, p.zarostDl, p.zarostCien, p.gladko ? 1 : 0);
   (u.uBrwi.value as THREE.Vector4).set(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiGest); u.uBrwiPrz.value = p.brwiPrzerwa;
   const R = losowyZ(p.ziarno);
   (u.uPiep.value as THREE.Vector4[]).forEach((v, i) => {
@@ -684,7 +684,7 @@ function renderuj(o: OsobaTwarzy): string | null {
     }
   }
   // kamera: lekko z boku, w górze kadru czubek głowy, na dole ramiona w koszulce z kołnierzem
-  const a = p.odchylenie, cel = new THREE.Vector3(0, bezTla ? -0.036 : -0.052, -0.04), odl = bezTla ? 1.04 : 1.12;
+  const a = p.odchylenie, cel = new THREE.Vector3(0, bezTla ? -0.036 : -0.062, -0.04), odl = bezTla ? 1.04 : 1.2;
   s.kamera.position.set(cel.x + Math.sin(a) * odl, cel.y + 0.035, cel.z + Math.cos(a) * odl); s.kamera.lookAt(cel); s.kamera.updateMatrixWorld();
   // tryb bez tła (zdjęcie drużyny): przezroczyste tło, obcięta szyja (bez gołych ramion), PNG/WebP z alfą
   const bez = bezTla;
