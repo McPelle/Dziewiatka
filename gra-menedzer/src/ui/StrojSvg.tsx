@@ -10,9 +10,11 @@ export { uriZasobu } from "./uriZasobu";
 import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, LinearGradient, Path, Pattern, Rect, Stop, Text as SvgText } from "react-native-svg";
 
 export type WzorStroju = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
-export interface StrojRysunek { baza: string; dodatek: string; wzor: string; wzorSvg?: string; spodenki?: string; getry?: string }
+export interface StrojRysunek { baza: string; dodatek: string; wzor: string; wzorSvg?: string; spodenki?: string; getry?: string; /** krój kołnierza z danych ("okragly" | "v" | "polo" | "stojka"); brak — dobierany */ kolnierz?: string }
 
 const rgb = (h: string) => { const x = h.replace("#", ""); const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x.slice(0, 6); return [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) || 0); };
+/** Krój kołnierza z danych kompletu → krój rysowany (jak wzorStroju.normalizujKolnierz; tu bez importu — 3D ładuje się leniwie). */
+const normalizujKolnierz = (k: string | undefined): "okragly" | "V" | "polo" | undefined => { const x = (k ?? "").toLowerCase(); return x === "v" ? "V" : x === "polo" || x === "stojka" ? "polo" : x === "okragly" ? "okragly" : undefined; };
 const jasny = (h: string) => { const [r, g, b] = rgb(h); return (r * 299 + g * 587 + b * 114) / 1000 > 150; };
 
 // Kontury (viewBox 0 0 100 150): koszulka 0–78, spodenki 80–113, getry 115–150
@@ -64,7 +66,7 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
   const napis = jasny(b) ? "#151515" : "#ffffff";
   const odcienCiemny = "rgba(0,0,0,0.45)";
   // krój kołnierza stały dla kompletu (deterministyczny z kolorów): okrągły / V / polo; bramkarz — okrągły
-  const kolnierz: "okragly" | "V" | "polo" = bramkarz ? "okragly" : (["okragly", "V", "polo", "okragly", "V"] as const)[(rgb(b).reduce((x, y) => x + y, 0) + rgb(d)[1] * 3) % 5];
+  const kolnierz: "okragly" | "V" | "polo" = normalizujKolnierz(kit.kolnierz) ?? (bramkarz ? "okragly" : (["okragly", "V", "polo", "okragly", "V"] as const)[(rgb(b).reduce((x, y) => x + y, 0) + rgb(d)[1] * 3) % 5]);
   const roznica = (x: string, y: string) => { const [r1, g1, b1] = rgb(x), [r2, g2, b2] = rgb(y); return Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2); };
   /** wzór pod napisami (pasy, obręcze, szarfa, połówki, szachownica) — numer i nazwisko dostają obwódkę jak nadruk klubowy */
   const wzorzysty = wz !== "jednolity" && wz !== "rekaw";
@@ -255,7 +257,7 @@ export function StrojSvg(p: PropsStroju) {
     baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzorSvg ?? kit.wzor, spodenki: kit.spodenki, getry: kit.getry, bramkarz: p.bramkarz, tylkoKoszulka, tyl: p.tyl,
     numer: p.numer, nazwisko: p.nazwisko, herb: p.herb ?? null, skora: p.skora,
     sponsorzy: p.sponsorzy ?? (p.sponsor ? { piers: p.sponsor } : undefined),
-    naszywki: p.naszywki, edycja: p.edycja, opaski: p.opaski,
+    naszywki: p.naszywki, edycja: p.edycja, opaski: p.opaski, kolnierz: kit.kolnierz,
     naszywka: p.naszywka ? (() => { const u = uriZasobu(p.naszywka!.logo); return u ? { uri: u, tlo: p.naszywka!.tlo, obwodka: p.naszywka!.obwodka, prop: p.naszywka!.prop, promien: p.naszywka!.promien } : null; })() : null,
   } : null;
   const klucz = o ? JSON.stringify(o) : "";

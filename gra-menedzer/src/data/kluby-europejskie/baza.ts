@@ -425,6 +425,18 @@ export const KLUBY_BAZA: WierszBazy[] = [
   ["SVN-aluminij", "Aluminij", "Aluminij", "SVN", [-1, -1, -1, -1, -1], 52],
   ["ISL-vestri", "Vestri", "Vestri", "ISL", [-1, -1, -1, -1, -1], 48],
   ["CZE-hradec-kralove", "Hradec Králové", "Hradec Králové", "CZE", [-1, -1, -1, -1, -1], 63],
+  ["ESP-getafe", "Getafe CF", "Getafe CF", "ESP", [-1, -1, -1, -1, -1], 72],
+  ["SUI-sion", "FC Sion", "FC Sion", "SUI", [-1, -1, -1, -1, -1], 63],
+  ["ISR-h-tel-aviv", "Hapoel Tel Awiw", "Hapoel Tel Awiw", "ISR", [-1, -1, -1, -1, -1], 60],
+  ["SWE-gais", "GAIS", "GAIS", "SWE", [-1, -1, -1, -1, -1], 58],
+  ["SWE-ifk-goteborg", "IFK Göteborg", "IFK Göteborg", "SWE", [-1, -1, -1, -1, -1], 59],
+  ["SRB-z-pancevo", "Železničar Pančevo", "Železničar Pančevo", "SRB", [-1, -1, -1, -1, -1], 55],
+  ["UKR-lnz-cherkasy", "ŁNZ Czerkasy", "ŁNZ Czerkasy", "UKR", [-1, -1, -1, -1, -1], 56],
+  ["MLT-valletta", "Valletta FC", "Valletta FC", "MLT", [-1, -1, -1, -1, -1], 46],
+  ["KAZ-elimai", "Jelimaj Semej", "Jelimaj Semej", "KAZ", [-1, -1, -1, -1, -1], 52],
+  ["ALB-elbasani", "AF Elbasani", "AF Elbasani", "ALB", [-1, -1, -1, -1, -1], 47],
+  ["MNE-petrovac", "OFK Petrovac", "OFK Petrovac", "MNE", [-1, -1, -1, -1, -1], 46],
+  ["LUX-mondorf", "US Mondorf-les-Bains", "US Mondorf-les-Bains", "LUX", [-1, -1, -1, -1, -1], 43],
 ];
 /** Punkty UEFA polskich klubów 2021/22–2025/26 (nazwy jak w grze) — do współczynnika klubowego (rozstawienia). */
 export const PUNKTY_POLSKICH: Record<string, [number, number, number, number, number]> = {

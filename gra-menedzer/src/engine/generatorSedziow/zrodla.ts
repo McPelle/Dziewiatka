@@ -17,6 +17,8 @@ export const ZRODLA_SEDZIOW: Zrodlo[] = [
   { temat: "KS Śl. ZPN", url: "https://ks.slzpn.pl/iv-liga/", co: "sędziowie i asystenci III/IV/V ligi i okręgówki, obserwatorzy (ks.slzpn.pl)" },
   { temat: "Podkarpacki ZPN", url: "https://podkarpackizpn.pl/poznalismy-liste-sedziow-4-ligi-podkarpackiej-na-sezon-2026-2027/", co: "lista sędziów IV ligi podkarpackiej 2026/27" },
   { temat: "Wielkopolski ZPN", url: "https://wielkopolskizpn.pl/files/document/499/lista-sedziow-iv-liga-202627-2902.pdf", co: "listy sędziów IV, V ligi, okręgówki, A i B klasy 2026/27 (z podziałem na okręgi)" },
+  { temat: "KS Lubelskiego ZPN", url: "https://kolegium.lzpn.pl/sedziowie/szczebel-regionalny/", co: "IV liga 2026/27 wg komisji + listy komisji Lublin (PDF), Biała Podlaska (XLSX), Chełm i Zamość (DOCX) — okręgówka, A, B, niesklasyfikowani, kursy" },
+  { temat: "WS Łódź (ŁZPN)", url: "https://ws.lzpn.org/wp-content/uploads/2026/08/Komunikat-2_2026.pdf", co: "komunikat nr 2/2026 — sędziowie WS Łódź 2026/27: IV liga, okręgówka, A, B, sędziowie próbni; obserwatorzy" },
   { temat: "MZPN Podhale", url: "https://pppn.nowytarg.pl/listy-sedziow", co: "listy sędziów i obserwatorów Podokręgu Nowy Targ" },
   // ——— UEFA ———
   { temat: "kategorie UEFA", url: "https://editorial.uefa.com/resources/02a6-20d1efc980ef-11e3602a0c71-1000/20260608_circular_2026_34_en.zip", co: "okólnik UEFA 34/2026 — kategorie sędziów (Elite/First/Second) od 1.07.2026 — data/sedziowieUefa.ts" },

@@ -284,7 +284,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       const k = br ? stroje[sd].br : stroje[sd].pole, c = document.createElement("canvas");
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       pt = { tex, gotowe: { value: 0 } }; projekty.set(kl, pt); const p0 = pt;
-      void malujProjekt(projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: naszywkiSd[sd], edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: smSd[sd].opaski(kap) }), 256, c)
+      void malujProjekt(projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: naszywkiSd[sd], edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: smSd[sd].opaski(kap) }), 256, c)
         .then(() => { tex.needsUpdate = true; p0.gotowe.value = 1; }).catch(() => undefined);
       return pt;
     };

@@ -99,7 +99,7 @@ RAPORT GENERATORA — podkarpackie (sezon 2026/2027)
    rok założenia                 175/535  (32%)
    artykuł Wikipedii              30/535  (5%)
    barwy (Wikipedia)             169/535  (31%)
-   barwy z herbu                 338/535  (63%)
+   barwy z herbu                 356/535  (66%)
    komplety strojów               17/535  (3%)
    przydomek                      15/535  (2%)
    herb                          526/535  (98%)
@@ -137,18 +137,18 @@ RAPORT GENERATORA — podkarpackie (sezon 2026/2027)
    BRAK: Zasady awansów klas A/B: pobrano uchwałę Podokręgu Rzeszów (2026/27) i zasady Krosno/Dębica 2025/26; Jarosław i Stalowa Wola — brak opublikowanych PDF (przydział grup wg nazwy podokręgu i położenia klubów).
    BRAK: Nagrody za mistrzostwa lig — brak potwierdzonych źródeł (tylko nagrody PP wg regulaminu).
 
-6. STADIONY 3D (OSM, scripts/stadiony): 437/535 klubów z prawdziwym otoczeniem
+6. STADIONY 3D (OSM, scripts/stadiony): 442/535 klubów z prawdziwym otoczeniem
 
 7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)
    pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski święto | podkarpackie
    herb                      99%    99%   100%    99%    99%   100%    88%   100%    99%    99%     0%  |   98%
    rok założenia             60%    83%    79%    91%    60%    81%    62%    76%    90%    65%     0%  |   32%
    pojemność                 99%    77%    99%    76%    59%    97%    69%    96%    99%    84%     0%  |   31%
-   barwy                     61%    86%    65%    98%    59%    71%    74%    73%    91%    58%     0%  |   94%
+   barwy                     61%    86%    65%    98%    59%    71%    74%    73%    91%    58%     0%  |   98%
    stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%     0%  |    3%
    przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%     0%  |    2%
    kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    10%    17%    10%     6%     1%  |    2%
-   stadion 3D (OSM)          82%    78%    70%    55%    77%    66%    52%    72%    78%    86%    67%  |   58%
+   stadion 3D (OSM)          84%    80%    71%    56%    77%    66%    53%    72%    80%    87%    71%  |   59%
    (barwy w nowym: Wikipedia/futbolowo + dominujące kolory herbu; liczba klubów: dolnoś 592, kujaws 199, lubusk 226, małopo 387, opolsk 265, podlas 71, pomors 272, warmiń 159, zachod 271, śląski 544, święto 106; nowe 535)
 
 BŁĘDY KRYTYCZNE: 0

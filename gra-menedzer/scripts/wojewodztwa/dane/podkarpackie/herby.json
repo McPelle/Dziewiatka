@@ -3248,11 +3248,15 @@
  "1029": {
   "status": "nowy",
   "klucz": "1029",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1029.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/4/e/76e156c9cdf582b2fb93b2a51139f37f3e1832.png",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
-  ]
+   "#f01010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1029.jpg",
+  "zrodloTyp": "futbolowo",
+  "strona": "https://jodlaprzychojec.futbolowo.pl/club/2563",
+  "opis": "futbolowo.pl: KS Podwolina (klub 2563, tabela ligi na jodlaprzychojec.futbolowo.pl) — ten sam znak co regiowyniki 100 px (podobieństwo 0.97), 300 px"
  },
  "6043": {
   "status": "nowy",

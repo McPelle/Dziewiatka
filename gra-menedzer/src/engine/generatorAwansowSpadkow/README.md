@@ -30,7 +30,9 @@ regulamin do `ZRODLA_ZPN` (tester zgłosi brak).
 - **IV liga → 3. Liga**: mistrz awansuje, wicemistrzowie 4 województw grupy grają półfinały i finał (VI/85); licencja na 3. Ligę
   w procesie nadzwyczajnym (System licencyjny 2026/27 pkt 3.6) — w grze także dla klubu gracza z IV ligi.
 - **Niżej**: wg regulaminów ZPN/podokręgów (`regulyZpn.ts`) — awans bezpośredni, baraże (mecz/dwumecz/turniej, z drużyną ligi wyższej),
-  minimum spadków; kaskada spadków zależnych; rezerwy zawsze klasę niżej niż I zespół (IX/140 § 2 ust. 7–8 — także w najniższej
+  minimum spadków; baraże warunkowe grup równoległych (`barazUtrzymania`, np. OZPN: 13. drużyny obu grup okręgówki grają dwumecz
+  o utrzymanie tylko przy nieparzystej łącznej liczbie spadkowiczów); kaskada spadków zależnych (nadwyżka spadkowiczów ponad minimum + 2
+  trafia do grup równoległych, nie spycha górnej połowy tabeli); rezerwy zawsze klasę niżej niż I zespół (IX/140 § 2 ust. 7–8 — także w najniższej
   klasie: rezerwy schodzą poza symulację), wycofanie (§ 19), uzupełnianie (XII/183).
 
 ## Tester

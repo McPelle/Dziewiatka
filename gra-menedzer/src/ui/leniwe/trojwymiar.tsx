@@ -35,7 +35,9 @@ export const Stadion3DMenu = leniwy<Props<typeof Menu.Stadion3DMenu>>(() => impo
 export const Biuro3D = leniwy<Props<typeof Biuro.Biuro3D>>(() => import("../three/Biuro3D").then((m) => m.Biuro3D), { zastepczy: () => <TloStadion />, opoznij: 600 });
 
 // ——— mecz, szatnia, rozgrzewka/trening ———
-export const Mecz3D = leniwy<Props<typeof Mecz.Mecz3D>>(() => import("../three/Mecz3D").then((m) => m.Mecz3D), {
+// prawdziwe otoczenie stadionów rywali zagranicznych (puchary, reprezentacje) — wczytywane razem ze sceną (osobny kawałek)
+const zagraniczne = () => import("../three/otoczenieZagraniczne").then((m) => m.przygotujOtoczenieZagraniczne()).catch(() => undefined);
+export const Mecz3D = leniwy<Props<typeof Mecz.Mecz3D>>(() => Promise.all([import("../three/Mecz3D"), zagraniczne()]).then(([m]) => m.Mecz3D), {
   zastepczy: () => <Wczytywanie wysokosc={260} napis="Wczytywanie stadionu 3D…" />,
   naBlad: (p) => p.onBlad?.(), // brak kawałka (offline bez pamięci) → mecz w 2D, jak przy awarii WebGL
 });
@@ -43,7 +45,7 @@ export const Szatnia3D = leniwy<Props<typeof Szatnia.Szatnia3D>>(() => import(".
 export const Cwiczenia3D = leniwy<Props<typeof Cwiczenia.Cwiczenia3D>>(() => import("../three/Cwiczenia3D").then((m) => m.Cwiczenia3D), { zastepczy: (p) => <Wczytywanie wysokosc={p.wysokosc} /> });
 
 // ——— klub: stadion i baza treningowa ———
-export const Stadion3DWidok = leniwy<Props<typeof Widok.Stadion3DWidok>>(() => import("../three/Stadion3DWidok").then((m) => m.Stadion3DWidok), { zastepczy: (p) => <Wczytywanie wysokosc={p.wysokosc} /> });
+export const Stadion3DWidok = leniwy<Props<typeof Widok.Stadion3DWidok>>(() => Promise.all([import("../three/Stadion3DWidok"), zagraniczne()]).then(([m]) => m.Stadion3DWidok), { zastepczy: (p) => <Wczytywanie wysokosc={p.wysokosc} /> });
 export const BazaTreningowa3D = leniwy<Props<typeof Baza.BazaTreningowa3D>>(() => import("../three/BazaTreningowa3D").then((m) => m.BazaTreningowa3D), { zastepczy: (p) => <Wczytywanie wysokosc={p.wysokosc} /> });
 export const LegendaBazy = leniwy<Props<typeof Baza.LegendaBazy>>(() => import("../three/BazaTreningowa3D").then((m) => m.LegendaBazy));
 

@@ -4,6 +4,7 @@
 // (kalendarz LE/LK 2026/27), FINALY (gospodarze finałów 2027–2029). Patrz zrodla.ts.
 import type { Etap, Rozg } from "./typy";
 import { dodajDni, iso, zIso } from "./los";
+import { oknaFifa } from "../kalendarz";
 
 type Daty = Partial<Record<Etap, string[]>>; // dwumecz: [1. mecz, rewanż]; faza ligowa: kolejki 1..8; finał: [data]
 const LM_2026: Daty = {
@@ -37,7 +38,19 @@ export function przesunDate(d2026: string, rok: number): string {
 
 /** Daty etapu (lub undefined, gdy etap nie istnieje w rozgrywkach). */
 export function datyEtapu(r: Rozg, e: Etap, rok: number): string[] | undefined {
-  const d = BAZA[r][e]; return d?.map((x) => przesunDate(x, rok));
+  const d = BAZA[r][e]; if (!d || rok === 2026 || e === "F") return d?.map((x) => przesunDate(x, rok));
+  // kolejne sezony: termin nie może wypaść w oknie reprezentacji FIFA (kalendarz.ts: oknaFifa — ten sam model co ligi gry);
+  // wtedy kolejka/mecz przechodzi o tydzień, a następne terminy etapu zachowują odstęp ≥ 6 dni
+  const okna = oknaFifa(rok).map(([a, b]) => [iso(a), iso(b)]);
+  const wOknie = (x: string) => okna.some(([a, b]) => x >= a && x <= b);
+  const out: string[] = [];
+  for (const x of d) {
+    let y = przesunDate(x, rok);
+    const prev = out[out.length - 1]; if (prev && y < dodajDni(prev, 6)) y = dodajDni(prev, 7);
+    while (wOknie(y)) y = dodajDni(y, 7);
+    out.push(y);
+  }
+  return out;
 }
 /** Etapy rozgrywek w kolejności (eliminacje → faza ligowa → puchar). */
 export function etapyRozgrywek(r: Rozg): Etap[] {

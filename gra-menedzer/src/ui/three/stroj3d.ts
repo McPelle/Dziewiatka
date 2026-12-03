@@ -20,7 +20,7 @@ export type { OpcjeStroju3D } from "./wzorStroju";
 
 export function kluczStroju(o: OpcjeStroju3D): string {
   return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? (o.rozlozoneRece ? 2 : 1) : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.numer ?? "", o.nazwisko ?? "",
-    (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, o.naszywka?.uri.slice(-32) ?? "", kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : ""].join("|");
+    (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, o.naszywka?.uri.slice(-32) ?? "", kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : "", o.kolnierz ?? ""].join("|");
 }
 
 /** Klucz układu naszywek (zmiana rozgrywek/sponsora ligi = nowy obraz). */

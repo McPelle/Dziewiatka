@@ -11,6 +11,7 @@ export interface MeczS {
   dw?: string; // dwumecz: klucz pary (rewanż rozstrzyga)
   pl?: string; // id meczu w generatorReprezentacji (Polska)
   real?: 1; // wynik rzeczywisty
+  bezR?: 1; // poza rankingiem (np. mecz Polski symulowany tylko w świecie — prawdziwy wynik Polski liczy generator PZPN)
   st?: string; w?: number; // stadion, widzów (rzeczywiste)
   g?: string[]; // strzelcy (zawodnicy gry powołani przez federacje / Polacy z generatora PZPN)
 }
@@ -50,5 +51,7 @@ export interface StanSwiata {
   bilans: Record<string, number[]>; // para „AAA|BBB” (alfabetycznie): [mecze, wygrane A, remisy, wygrane B, gole A, gole B]
   rekordy?: { frekwencja?: [number, string]; najwyzej?: [string, string] };
   tydz?: { t: number; ile: number }; // limit wiadomości tygodniowo
+  utw: Record<string, 1>; // utworzone wpisy katalogu (także te, które nie powstały — np. Finalissima bez mistrzów)
+  wnioski?: { data: string; mecz: string; ile: number; zgoda: boolean }[]; // wnioski o przełożenie (art. 18 regulaminu 1./2./3. ligi)
   n: number;
 }

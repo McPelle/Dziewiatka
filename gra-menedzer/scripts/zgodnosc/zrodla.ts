@@ -171,4 +171,7 @@ export const POPRAWKI: Poprawka[] = [
   { woj: "wszystkie", mech: "symulacja", plik: "src/engine/sezon.ts (nowySezonWlasciwy — bilans spadków, LICZEBNOSC_STALA)", stan: "wprowadzona",
     opis: "Kaskada spadków zależnych w jednej grupie ścieżki (np. Klasa A Warszawa II: spadek z 6.–9. miejsca przy 14 drużynach — testy gry): spadkowicze z ligi wyżej ponad regulaminowe minimum + 2 trafiają do grup równoległych tej klasy (podział na grupy przez ZPN), zamiast spychać drużyny z górnej połowy tabeli.",
     zrodlo: "regulaminy ZPN 2026/27 — spadki zależne i podział na grupy wg kryterium terytorialnego (np. MZPN, LZPN § 21)" },
+  { woj: "opolskie", mech: "baraze", plik: "src/engine/regulyZpn.ts (OPO:OKR>A, barazUtrzymania), src/engine/sezon.ts (nowySezonWlasciwy, strefyTabeli), generatorAwansowSpadkow", stan: "wprowadzona",
+    opis: "13. drużyny obu grup klasy okręgowej grają dwumecz o utrzymanie (dogrywka i karne) tylko, gdy łączna liczba spadkowiczów z okręgówek jest nieparzysta (spadli z IV ligi + 8 awansujących z klasy A − 4 awansujących do IV ligi); przegrany spada — wcześniej opisany w tekście, nierozgrywany.",
+    zrodlo: "Regulamin rozgrywek OZPN 2026/27 (pilkaopolska.pl), § 21 — zgłoszenie agenta województwa opolskiego" },
 ];

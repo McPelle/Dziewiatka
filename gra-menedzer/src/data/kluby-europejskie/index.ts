@@ -9,6 +9,8 @@ export type { KlubEuropejski, UzupelnienieKlubu, ZawodnikKlubuEuro, StrojeEuro, 
 export { KRAJE_UEFA_DANE, RANKING_2025, PIERWSZY_SEZON_DANYCH, type KrajUefa } from "./kraje";
 export { OBSADA_2026, OBROCY_2026, type ObsadaKraju } from "./sezon2026";
 
+/** Id w danych agenta „prawdziwe kluby europejskie” (uzupelnienia/kadry/historia) różne od id z rankingu (baza.ts). */
+export const ALIASY_DANYCH: Record<string, string> = { "LVA-rfs-riga": "LVA-rfs", "FRO-hb-torshavn": "FRO-h-boltfelag", "ALB-dinamo-tirana": "ALB-dinamo-city" };
 let cache: KlubEuropejski[] | null = null;
 /** Wszystkie kluby zagraniczne (bez polskich — te są w świecie gry). */
 export function klubyEuropejskie(): KlubEuropejski[] {
@@ -19,8 +21,10 @@ export function klubyEuropejskie(): KlubEuropejski[] {
     const e = euro.get(nazwa);
     const k: KlubEuropejski = { id, nazwa, nazwaUefa, kraj, punkty, sila: e?.sila ?? sila };
     if (e) { k.miasto = e.miasto; k.stadion = e.stadion; k.pojemnosc = e.pojemnosc; k.zalozony = e.zalozony; k.barwy = [e.kolor, e.kolor2]; k.zrodla = ["https://www.wikipedia.org (data/europa-kluby.ts)"]; }
-    const u = uz.get(id);
-    return u ? { ...k, ...u, id, punkty } : k;
+    const u = uz.get(id) ?? uz.get(ALIASY_DANYCH[id]);
+    if (!u) return k;
+    const { nazwa: nU, ...reszta } = u; // w części rekordów „nazwa” to URL artykułu — nazwa zostaje z bazy
+    return { ...k, ...reszta, ...(nU && !/^https?:/.test(nU) ? { nazwa: nU } : {}), id, punkty };
   });
   return cache;
 }

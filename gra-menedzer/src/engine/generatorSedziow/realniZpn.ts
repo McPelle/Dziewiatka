@@ -28,7 +28,7 @@ export const realniZpnWczytani = () => DANE !== null;
 void wczytajRealnychZpn();
 
 /** Wersja wstrzykniętych list (zmiana = ponowne dopisanie brakujących osób w starych zapisach). */
-export const WERSJA_REALNYCH = "2026/27-1";
+export const WERSJA_REALNYCH = "2026/27-2"; // -2: + Lubelski ZPN (4 komisje), WS Łódź (ŁZPN)
 
 /** Lista prawdziwych sędziów danego ZPN (undefined — brak publicznej listy albo dane jeszcze niewczytane). */
 export const realniDlaZpn = (kod: string): SedziaZpnReal[] | undefined => DANE?.REALNI_ZPN[kod];

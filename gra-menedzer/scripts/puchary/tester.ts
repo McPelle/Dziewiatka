@@ -13,7 +13,11 @@ import { dateKolejki, kalendarzSzczebla, oknaFifa, rokJesieni } from "../../src/
 import { sezonPucharow, zdobywcaPP, finalistaPP } from "../../src/engine/generatorPucharow/kraj";
 import { iso, tekstWyniku, KODY_ZPN } from "../../src/engine/generatorPucharow/model";
 import { oknaSts } from "../../src/engine/generatorPucharow/terminy";
-import { wszystkieZrodla } from "../../src/engine/generatorPucharow/zrodla";
+import { wszystkieZrodla, SUPERPUCHARY_SPRAWDZONE } from "../../src/engine/generatorPucharow/zrodla";
+import { kadraDruzyny, strzelcyMeczu, krolowieStrzelcow } from "../../src/engine/generatorPucharow/kadry";
+import { godzinaPucharu, oprawaMeczuGracza } from "../../src/engine/generatorPucharow/oprawa";
+import { kopciuszek, pogromcy, premieRund, paryLosowania, ranga } from "../../src/engine/generatorPucharow/smaczki";
+import { meczPucharuGracza } from "../../src/engine/puchar";
 import type { StanGry } from "../../src/engine/types";
 import { rozpocznijKariere } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
@@ -81,6 +85,28 @@ function sprawdzSezon(s: StanGry, sezon: number, opis: string) {
   // Superpuchar
   if (!sp.superpuchar.rundy.length && r === 2026) blad("Superpuchar 2026: brak meczu"); else if (sp.superpuchar.rundy.length) ok(`Superpuchar: ${sp.superpuchar.rundy.map((x) => `${x.nazwa} ${x.data}: ${x.mecze[0]?.wynikTekst ?? (x.mecze[0] ? `${x.mecze[0].dom.nazwa} ${tekstWyniku(x.mecze[0])} ${x.mecze[0].gosc.nazwa}` : "?")}`).join(" | ")}`);
   if (sp.superpucharyRegionalne.some((x) => x.kod !== "SP-DOL")) blad("Superpuchar regionalny poza Dolnym Śląskiem (nie istnieje w źródłach)");
+  // kadry i strzelcy: liczba strzelców = liczba goli, kadry z DNA, deterministyczne
+  { let zle = 0, gole = 0, bezKadry = 0; const wsz = [...sts.rundy, ...sp.wojewodzkie.flatMap((w) => w.rundy)].flatMap((x) => x.mecze);
+    for (const m of wsz) { if (m.zKariery || m.walkower) continue; const g = strzelcyMeczu(s, m, sezon); gole += g.length;
+      if (g.filter((x) => x.strona === "dom").length !== m.gd || g.filter((x) => x.strona === "gosc").length !== m.gg) zle++;
+      if (g.some((x) => x.min < 1 || x.min > (m.dogrywka ? 120 : 90))) zle++; }
+    for (const m of sts.rundy[1]?.mecze ?? []) for (const d of [m.dom, m.gosc]) { const k = kadraDruzyny(s, d, sezon); if (k.length < 11 || k.some((z) => !z.dna)) bezKadry++; }
+    if (zle) blad(`strzelcy: ${zle} meczów z liczbą strzelców ≠ goli / minuta poza meczem`); else ok(`strzelcy: ${gole} goli w ${wsz.length} meczach — każdy z autorem (kadry z DNA)`);
+    if (bezKadry) blad(`kadry: ${bezKadry} drużyn I rundy STS PP bez pełnej kadry z DNA`);
+    const krol = krolowieStrzelcow(s, sts.rundy.flatMap((x) => x.mecze), 3, sezon); if (krol[0]) ok(`król strzelców STS PP: ${krol.map((k) => `${k.kto} (${k.klub}) ${k.gole}`).join(", ")}`); }
+  // oprawa: godziny, światła, przeniesienia (bez dubli obiektu w jednym dniu), premie, smaczki
+  { let bezGodz = 0, ciemno = 0; const dzien = new Map<string, number>(); let prz = 0;
+    for (const rd of sts.rundy) for (const m of rd.mecze) { if (m.zKariery) continue; if (!m.godz) bezGodz++;
+      const k = m.dom.id ? s.kluby[m.dom.id] : undefined; if (k && !(k.oswietlenie ?? k.poziom <= 3) && m.swiatla) ciemno++;
+      if (m.przeniesiony) { prz++; const kl = `${m.data}|${m.obiekt}`; dzien.set(kl, (dzien.get(kl) ?? 0) + 1); } }
+    const dubel = [...dzien.values()].some((n) => n > 1);
+    if (bezGodz) blad(`oprawa: ${bezGodz} meczów STS PP bez godziny`); if (ciemno) blad(`oprawa: ${ciemno} meczów „przy świetle” u gospodarza bez oświetlenia`);
+    if (dubel) blad("oprawa: dwa przeniesione mecze na tym samym stadionie tego samego dnia"); else ok(`oprawa: godziny wszystkich meczów, światła zgodne z obiektami, przeniesione mecze: ${prz}`);
+    const pr = premieRund(sts); if (pr.length !== sts.rundy.length || pr[1]?.premia !== 15000) blad(`premie rund: ${JSON.stringify(pr.slice(0, 2))}`);
+    const kop = sts.rundy.map((_, i) => kopciuszek(sts, i)).filter(Boolean); const pg = pogromcy(sts);
+    ok(`smaczki: Kopciuszkowie ${kop.map((k) => `${k!.d.nazwa}(${k!.d.klasa})`).slice(0, 4).join(", ")}${pg[0] ? ` · pogromca ${pg[0].d.nazwa}: ${pg[0].ofiary.map((o) => o.nazwa).join(", ")}` : ""}`);
+    for (const [i, x] of kop.entries()) if (x && ranga(x.d) < 4) blad(`Kopciuszek ${i} z klasy ${x.d.klasa}`);
+    const pl = paryLosowania(s, sts, 2, "—"); if (pl.length !== sts.rundy[2].mecze.length) blad(`losowanie: ${pl.length} par ≠ ${sts.rundy[2].mecze.length}`); }
   if (arg("--pokaz")) {
     for (const rd of sts.rundy) log(`    ${rd.nazwa} ${rd.daty?.join("/") ?? rd.data}: ${rd.mecze.slice(0, 6).map((m) => `${m.dom.nazwa}(${m.dom.klasa}) ${tekstWyniku(m)} ${m.gosc.nazwa}(${m.gosc.klasa})`).join(" · ")}${rd.mecze.length > 6 ? " …" : ""}`);
     for (const w of sp.wojewodzkie) log(`    ${w.kod} ${w.uczestnikow} druż., ${w.rundy.length} rund: ${w.zwyciezca?.nazwa} (${w.zwyciezca?.klasa}) — ${w.finalista?.nazwa ?? "?"} · ${w.rundy[w.rundy.length - 1]?.data}`);
@@ -113,6 +139,12 @@ for (const { sc, opis } of SCEN) {
   if (zw25?.nazwa !== "Górnik Zabrze" || fin25?.nazwa !== "Raków Częstochowa") blad(`API zdobywcaPP/finalistaPP 2025/26: ${zw25?.nazwa}/${fin25?.nazwa}`);
   if (!zdobywcaPP(s, s.sezon)) blad("API zdobywcaPP(s, sezon) bez wyniku");
 }
+// regionalne superpuchary: przegląd źródeł dla wszystkich 16 ZPN, rozgrywany tylko potwierdzony
+{ const brak = KODY_ZPN.filter((k) => !SUPERPUCHARY_SPRAWDZONE[k]); const sa = Object.entries(SUPERPUCHARY_SPRAWDZONE).filter(([, v]) => v.jest).map(([k]) => k);
+  if (brak.length) blad(`superpuchary regionalne: brak wpisu przeglądu dla ${brak.join(", ")}`); else ok(`superpuchary regionalne: 16/16 ZPN sprawdzonych, potwierdzone: ${sa.join(", ")}`); }
+// godziny: bez świateł w listopadzie mecz przed zmrokiem, TV pod światłami wieczorem, finał 16:00
+{ const a = godzinaPucharu("2026-11-25", false, false), b = godzinaPucharu("2026-11-25", true, true, false, 1), c = godzinaPucharu("2027-05-02", true, true, true);
+  if (a.noc || a.godz > "13:30" || !b.noc || b.godz < "18:00" || c.godz !== "16:00") blad(`godziny: ${JSON.stringify([a, b, c])}`); else ok(`godziny: listopad bez świateł ${a.godz}, TV pod światłami ${b.godz}, finał ${c.godz}`); }
 // źródła
 const zr = wszystkieZrodla(); const bezUrl = zr.filter((z) => !/^https?:\/\//.test(z.url));
 if (bezUrl.length) blad(`${bezUrl.length} źródeł bez adresu URL`); else ok(`${zr.length} źródeł z adresami URL; PP ZPN z regulaminem: ${KODY_ZPN.length}`);
@@ -121,8 +153,12 @@ if (arg("--kariera")) for (const poziom of [2, 6]) {
   ustawZiarno(99 + poziom);
   const s = nowaGra("Tester", SCIEZKI[0]); const l = s.ligi[poziom - 1]; rozpocznijKariere(s, l.kluby[2]);
   log(`\n▶ Kariera: ${s.kluby[s.mojKlub].nazwa} (${l.nazwa}) — start w pucharze: ${s.puchar?.nazwaRundy}, harmonogram ${JSON.stringify(s.puchar?.harmonogram)}`);
-  const RE = /STS Puchar Polski —|Finały Pucharu Polski na szczeblu ZPN|Finał STS Pucharu|Superpuchar/; const zebrane = new Set<string>();
-  let d = 0; const t0 = performance.now(); while (!s.koniecSezonu && d++ < 520) { dalejDzien(s); for (const w of s.wiadomosci.slice(0, 10)) if (RE.test(w.tekst)) zebrane.add(w.tekst); }
+  const RE = /STS Puchar Polski —|STS PP —|Finały Pucharu Polski na szczeblu ZPN|Finał STS Pucharu|Superpuchar/; const zebrane = new Set<string>();
+  const opr = { n: 0, zle: 0, przyklad: "" }; const widziane = new Set<string>();
+  let d = 0; const t0 = performance.now(); while (!s.koniecSezonu && d++ < 520) {
+    const mp = (s.dzien ?? 0) >= 0 && s.puchar && !["odpadl", "zakonczony"].includes(s.puchar.faza) ? (() => { try { return meczPucharuGracza(s); } catch { return null; } })() : null;
+    if (mp && !widziane.has(mp.nazwa)) { widziane.add(mp.nazwa); opr.n++; const o = mp.oprawa; if (!o?.godz || (/STS/.test(mp.nazwa) && !o.transmisja)) opr.zle++; else if (!opr.przyklad || /STS/.test(mp.nazwa)) opr.przyklad = `${mp.nazwa}: ${o.godz}${o.noc ? " 💡" : ""}, ${o.transmisja ?? "bez transmisji"}${o.obiekt ? `, ${o.obiekt}` : ""}`; }
+    dalejDzien(s); for (const w of s.wiadomosci.slice(0, 10)) if (RE.test(w.tekst)) zebrane.add(w.tekst); }
   const zap = (s as StanGry & { pucharyKraju?: Record<number, { zpn: Record<string, unknown>; sts?: { zw: string } }> }).pucharyKraju?.[rokJesieni(s.sezon)];
   const nZpn = Object.keys(zap?.zpn ?? {}).length;
   if (nZpn !== 16) blad(`kariera: zapis zdobywców PP ZPN ${nZpn}/16`); else ok("kariera: 16 zdobywców PP ZPN zapisanych w s.pucharyKraju");
@@ -130,6 +166,7 @@ if (arg("--kariera")) for (const poziom of [2, 6]) {
   const news = [...zebrane].map((tekst) => ({ tekst }));
   if (news.length < 1) uwaga(`kariera: brak wiadomości o pucharach kraju`); else ok(`kariera: ${news.length} wiadomości o pucharach kraju, ${d} dni w ${Math.round((performance.now() - t0) / 1000)} s`);
   if (arg("--pokaz")) for (const w of news) log(`     · ${w.tekst.slice(0, 260)}`);
+  if (!opr.n) uwaga("kariera: brak meczu pucharowego z oprawą"); else if (opr.zle) blad(`kariera: oprawa meczu gracza bez godziny/transmisji (${opr.zle}/${opr.n})`); else ok(`kariera: oprawa ${opr.n} meczów pucharowych gracza — ${opr.przyklad}`);
   const nazwy = (s.puchar?.historia ?? []).map((h) => h.nazwa);
   if (nazwy.some((n) => /1\/32/.test(n))) blad("kariera: nazwa rundy „1/32” (od 2026/27: I runda)");
 }

@@ -32,7 +32,10 @@ poziomLigi(nazwa), jednostkiLigi(nazwa), wojLigiDanych(nazwa), klubZDanych(nazwa
 ```
 
 `k` to klub gry (`Klub`) albo klub z danych (`{ nazwa, miasto }`). `wGrze: false` — **grupa wirtualna**: podokręg ma tę
-klasę w rzeczywistości, ale gra nie ma jej w danych (np. klasa A PPN Wadowice) — klub schodzi do niej poza symulacją.
+klasę w rzeczywistości, ale gra nie ma jej w danych — klub schodzi do niej poza symulacją. Od 12.2026 w 16 województwach
+nie ma już żadnej (brakujące klasy A/B podokręgów MZPN dodał `scripts/przynaleznosc/mzpn_grupy.py`, niżej). Jednostka bez
+niższej klasy w rzeczywistości (`najnizszaKlasa` w `podzial.ts`, np. PPN Gorlice — tylko klasa A) kończy linię bez grupy
+wirtualnej.
 
 ### Dla `generatorAwansowSpadkow` i silnika sezonu
 
@@ -81,4 +84,10 @@ npx tsx scripts/przynaleznosc/analiza.ts [--bez-symulacji] [--sezony 5] [--sciez
 `analiza.ts` sprawdza każdy klub (ZPN, podokręg, gmina, linia przez ligę 2026/27, ścieżki skrajne w dół i w górę: obce
 województwo, obcy podokręg, obca grupa 3. Ligi, niejednoznaczność) i symuluje 5 sezonów silnikiem na ścieżkach 16 województw
 (żaden klub nie zmienia województwa/podokręgu, każdy klub IV ligi i niżej gra w grupie ze swojej linii). Cel: 0 niezgodności.
+Brakujące grupy podokręgów MZPN (klasy A i B PPN Kraków III, Wieliczka, Olkusz, Oświęcim, Wadowice I/II, Nowy Sącz,
+Podhale, Brzesko, Tarnów IV/V; prawdziwe składy 2026/27 z regiowyniki.pl, herby regiowyniki → assets/herby, miejscowości
+z Nominatim sprawdzone w powiatach PPN) generuje `python3 -I scripts/przynaleznosc/mzpn_grupy.py --cache <kat> --powiaty
+$P/powiaty.json` → `src/data/malopolskaPpn.ts`; `src/data/malopolska.ts` buduje z nich ścieżki (okręgówka ścieżki-rodzica →
+klasa A → klasa B). Potem stadiony: `python3 scripts/stadiony/buduj.py --kluby …` i pipeline przynależności od `zrzut.ts`.
+
 Nowe województwo/ścieżka: wystarczy dopisać jednostki i reguły do `podzial.ts` i przebudować dane (`buduj.ts`).

@@ -16,7 +16,7 @@ mnożniki silnika o średniej ≈ 1 (kartki, presja gospodarze/goście, rzuty ka
 | `wyglad.ts` | twarz/postura z `profilWygladu(dna, "sedzia")` + ruch arbitra (dystans od akcji, bieg tyłem, sprint, gest korzyści, kartka, gwizdek) |
 | `zapowiedz.ts` | zapowiedź obsady (skład, asystenci klubowi, VAR w centrum VAR PZPN, ryczałty), wstęp do relacji na żywo, karta sędziego |
 | **studio sędziów (2026/27)** | |
-| `realniZpn.ts` | PRAWDZIWI sędziowie kolegiów ZPN z publicznych list (leniwie: `data/sedziowieZpnRealni.ts`) — ZZPN 331, Śl. ZPN 172, Wlkp. ZPN 534, Podkarpacki (IV liga) 15, MZPN/Podhale 56 + obserwatorzy; dopisywani do kadry (też w starych zapisach, `k.realni`) |
+| `realniZpn.ts` | PRAWDZIWI sędziowie kolegiów ZPN z publicznych list (leniwie: `data/sedziowieZpnRealni.ts`) — ZZPN 331, Śl. ZPN 172, Wlkp. ZPN 534, Lubelski 367 (4 komisje), ŁZPN/WS Łódź 208, Podkarpacki (IV liga) 15, MZPN/Podhale 56 + obserwatorzy; dopisywani do kadry (też w starych zapisach, `k.realni`) |
 | `zasady.ts` | skład obsady wg rozgrywek ZE ŹRÓDŁAMI (`skladObsady`, `rundaPP`) |
 | `uefa.ts` | LM/LE/LK: realni sędziowie UEFA 2026/27 (leniwie: `data/sedziowieUefa.ts`), neutralność, zespół z jednej federacji, VAR wg rozgrywek, terminy LM 2026/27, delegacje Polaków (wiadomości) |
 | `stroje.ts` | komplety sędziów: UEFA 2025–27 (źródło), KS PZPN i ZPN (model, oznaczone), naszywki — własne emblematy, wybór kontrastowy, dres asystenta klubowego |
@@ -47,7 +47,7 @@ Postanowienia PZPN do Przepisów Gry 2026/27 art. 6 pkt 10):
   samego dnia (0 pt, 1 sob, 2 nd, 3 pn — wspólna skala, bo osoby z list KS bywają też na listach ZPN); szczebel centralny i III liga —
   sędzia główny spoza ZPN obu drużyn. Brak wolnych asystentów w A/B/C → asystenci klubowi (realna praktyka).
 * Realni (listy KS PZPN i listy kolegiów ZPN): styl neutralny, bez błędów, słabych ocen, spadków, kar i końca kariery.
-  ZPN bez publicznych list w grze (pozostałe 11 ZPN i MZPN poza Podhalem) — osoby GENEROWANE z DNA,
+  ZPN bez publicznych list w grze (DOL, KP, LUB, MAZ, OPO, POD, POM, ŚW, WM — sprawdzone 3.12.2026: listy niepublikowane albo tylko nazwiska w obsadach (K-P ZPN); ŁZPN poza WS Łódź, MZPN poza Podhalem) — osoby GENEROWANE z DNA,
   wizytówka mówi „osoba generowana — kolegium nie publikuje listy”. Wiek i staż realnych ZPN — model (listy go nie podają).
 * UEFA: kategorie z okólnika 34/2026 (291 sędziów); asystenci — z zespołów MŚ 2026, polscy — „asystent FIFA” z list KS, VAR —
   MŚ 2026 / polscy „VAR FIFA”; pozostali asystenci — generowani (DNA, typowe nazwiska kraju, „gen.”). Przydział kategorii do faz — model.

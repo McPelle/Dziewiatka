@@ -402,13 +402,13 @@ export function rozstrzygnij(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR)
         if (!wygr) { wynik = "Ćwierćfinał Ligi Narodów przegrany w dwumeczu."; st.ln = { dywizja: "A" }; break; }
         const ryw = r.wazone(UEFA.filter((x) => x !== "Polska" && x !== m1.dom && x !== m1.gosc), (d) => Math.exp(-Math.abs(silaKraju(d) - 86) / 2.5)) ?? "Hiszpania";
         const pf = oknaSezonu(roz.sezon)[3].dni[0];
-        meczPL(st, roz, pf, ryw, "Polska", "Final Four LN — półfinał (teren neutralny)", { pucharowy: true, miejsce: "Final Four Ligi Narodów" });
+        meczPL(st, roz, pf, ryw, "Polska", "Final Four LN — półfinał (teren neutralny)", { pucharowy: true, neutralny: true, miejsce: "Final Four Ligi Narodów" });
         zgrupowaniaDla(st, roz); return `Ćwierćfinał wygrany — Polska w Final Four Ligi Narodów ${rokF}!`;
       }
       if (mecze.length === 3) {
         const m = mecze[2]; const w = wygrPoj(m);
         const ryw = r.wazone(UEFA.filter((x) => x !== "Polska" && x !== m.dom && x !== m.gosc), (d) => Math.exp(-Math.abs(silaKraju(d) - 86) / 2.5)) ?? "Francja";
-        meczPL(st, roz, plusDni(m.data, 4), "Polska", ryw, w ? "Final Four LN — finał" : "Final Four LN — mecz o 3. miejsce", { pucharowy: true, miejsce: "Final Four Ligi Narodów" });
+        meczPL(st, roz, plusDni(m.data, 4), "Polska", ryw, w ? "Final Four LN — finał" : "Final Four LN — mecz o 3. miejsce", { pucharowy: true, neutralny: true, miejsce: "Final Four Ligi Narodów" });
         zgrupowaniaDla(st, roz); return w ? "Półfinał wygrany — Polska w finale Ligi Narodów!" : "Półfinał przegrany — mecz o 3. miejsce.";
       }
       const fin = mecze[3]; const w = wygrPoj(fin); const final = fin.faza.includes("finał") && !fin.faza.includes("3.");

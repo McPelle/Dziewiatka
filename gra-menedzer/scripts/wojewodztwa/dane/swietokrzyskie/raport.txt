@@ -40,24 +40,23 @@ RAPORT GENERATORA — świętokrzyskie (sezon 2026/2027)
    Świętokrzyskie — Sandomierz                   IV liga świętokrzyska → Klasa okręgowa — świętokrzyska → Klasa A — świętokrzyska (Sandomierz) → Klasa B — świętokrzyska (Sandomierz)
 
 5. REGULAMINY I KONFIGURACJA
-   ZPN: ŚZPN: puchar — regulamin PP ŚZPN 2025/26 §5 (obowiązkowo III/IV liga i okręgowa, 1 zawodnik spoza UE na boisku, bez obowiązku młodzieżowca), §10 (do półfinałów od razu karne, finał — dogrywka); baraże o okręgówkę — kom. 24/2024-25 (dogrywka i karne, 5 zmian, 1 młodzieżowiec). Młodzieżowcy/zmiany/spoza UE w lidze 2026/27 — PRZYJĘTO wg baraży 2024/25 (regulamin 2026/27 niedostępny).
+   ZPN: Regulamin Rozgrywek IV liga i niższe ŚZPN 2026/27 (https://szpnkielce.pl/wp-content/uploads/2026/07/Regulamin-Rozgrywek-IV-liga-i-nizsze-sezon-2026-2027.pdf): § 8 ust. 1 (młodzieżowcy przez cały mecz: IV liga 2, okręgowa 2, klasa A 1, klasa B brak; rocznik 2006+), § 7 ust. 3 (na boisku tylko 1 zawodnik spoza UE, nie dotyczy obywateli Ukrainy), § 10 ust. 16a (wymiana 7 zawodników, w przerwie i ≤ 5 przerwach w grze). Puchar: Regulamin PP ŚZPN 2026/27 art. 2 (obowiązkowo III/IV liga i okręgowa), § 7 (do półfinałów od razu karne, finał — dogrywka), 7 zmian; baraże — dogrywka i karne.
    reguły awansów: IV>OKR, OKR>A, A>B
-   BRAK: Regulamin rozgrywek ŚZPN 2026/27 (młodzieżowiec, zmiany, limit spoza UE, dokładne spadki) — niedostępny bez obchodzenia Cloudflare; wartości przyjęte i opisane w zpn.zrodlo.
    BRAK: Strona szpnkielce.pl wyświetla wyzwanie anty-botowe — użyto tylko bezpośrednich plików PDF i publicznego API wpisów WordPress.
-   BRAK: 90minut.pl — brak połączenia z sieci generatora (nieużyte).
+   BRAK: Regulamin PP ŚZPN 2026/27 opublikowany jako skan (PDF bez warstwy tekstowej) — odczytany OCR (tesseract), sprawdzone ręcznie: uczestnicy, dogrywka, zmiany, nagrody.
 
-6. STADIONY 3D (OSM, scripts/stadiony): 87/106 klubów z prawdziwym otoczeniem
+6. STADIONY 3D (OSM, scripts/stadiony): 91/106 klubów z prawdziwym otoczeniem
 
 7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)
    pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski | świętokrzysk
    herb                      99%    99%   100%    99%    99%   100%    88%   100%    99%    99%  |   97%
    rok założenia             60%    83%    79%    91%    60%    81%    62%    76%    90%    65%  |   41%
-   pojemność                 99%    75%    99%    76%    59%    97%    68%    95%    99%    77%  |   54%
+   pojemność                 99%    77%    99%    76%    59%    97%    69%    96%    99%    84%  |   54%
    barwy                     61%    86%    65%    98%    59%    71%    74%    73%    91%    58%  |   97%
    stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%  |    9%
    przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%  |    7%
    kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    10%    17%    10%     6%  |    7%
-   stadion 3D (OSM)          82%    78%    70%    55%    77%    66%    52%    72%    78%    86%  |   67%
+   stadion 3D (OSM)          84%    80%    71%    56%    77%    66%    53%    72%    80%    87%  |   71%
    (barwy w nowym: Wikipedia/futbolowo + dominujące kolory herbu; liczba klubów: dolnoś 592, kujaws 199, lubusk 226, małopo 387, opolsk 265, podlas 71, pomors 272, warmiń 159, zachod 271, śląski 544; nowe 106)
 
 BŁĘDY KRYTYCZNE: 0

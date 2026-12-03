@@ -188,7 +188,7 @@ const KADRY_REALNE = new Map<string, import("../../data/kluby-europejskie/typy")
 const kadraWToku = new Set<string>();
 function wczytajKadre(k: string) {
   if (KADRY_REALNE.has(k) || kadraWToku.has(k)) return; kadraWToku.add(k);
-  import("../klubyEuropejskieRealne").then((m) => m.kadraKlubuEuro(k)).then((l) => { KADRY_REALNE.set(k, l); }, () => { KADRY_REALNE.set(k, []); });
+  Promise.all([import("../klubyEuropejskieRealne"), import("../../data/kluby-europejskie")]).then(([m, d]) => m.kadraKlubuEuro(d.ALIASY_DANYCH[k] ?? k)).then((l) => { KADRY_REALNE.set(k, l); }, () => { KADRY_REALNE.set(k, []); });
 }
 /** Kluby-gości dla najbliższych meczów klubu gracza (potrzebne do meczu na żywo). Prawdziwa kadra wczytywana w tle;
  *  gdy nie zdąży (≤ 2 dni do meczu) — skład generowany z puli imion federacji. */

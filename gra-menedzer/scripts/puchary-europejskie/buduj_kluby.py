@@ -50,7 +50,18 @@ POLSKIE = {"Bayern München": "Bayern Monachium", "Real Madrid": "Real Madryt", 
 DODATKOWE = [("Como 1907", "ITA", 79), ("NEC Nijmegen", "NED", 71), ("FC Thun", "SUI", 64), ("Mjällby AIF", "SWE", 62),
              ("Atert Bissen", "LUX", 45), ("ML Witebsk", "BLR", 51),
              ("AFC Bournemouth", "ENG", 76), ("Sunderland", "ENG", 73), ("Torreense", "POR", 58), ("Sint-Truiden", "BEL", 67),
-             ("OFI Kreta", "GRE", 62), ("Aluminij", "SVN", 52), ("Vestri", "ISL", 48), ("Hradec Králové", "CZE", 63)]
+             ("OFI Kreta", "GRE", 62), ("Aluminij", "SVN", 52), ("Vestri", "ISL", 48), ("Hradec Králové", "CZE", 63),
+             # kluby 2026/27 spoza rankingu kassiesa — id jak w danych agenta „prawdziwe kluby europejskie” (uzupelnienia.ts,
+             # `${kraj}-${slug nazwy UEFA}`); siła — model (poziom ligi i wynik sezonu 2025/26). Źródła: zgłoszenia UEFA 2026/27
+             # (comp.uefa.com) i en.wikipedia.org (2026–27 UEFA Europa/Conference League) — URL-e w uzupelnienia.ts → zrodla.
+             ("Getafe CF", "ESP", 72, "ESP-getafe"), ("FC Sion", "SUI", 63, "SUI-sion"), ("Hapoel Tel Awiw", "ISR", 60, "ISR-h-tel-aviv"),
+             ("GAIS", "SWE", 58, "SWE-gais"), ("IFK Göteborg", "SWE", 59, "SWE-ifk-goteborg"),
+             ("Železničar Pančevo", "SRB", 55, "SRB-z-pancevo"), ("ŁNZ Czerkasy", "UKR", 56, "UKR-lnz-cherkasy"),
+             ("Valletta FC", "MLT", 46, "MLT-valletta"), ("Jelimaj Semej", "KAZ", 52, "KAZ-elimai"),
+             ("AF Elbasani", "ALB", 47, "ALB-elbasani"), ("OFK Petrovac", "MNE", 46, "MNE-petrovac"),
+             ("US Mondorf-les-Bains", "LUX", 43, "LUX-mondorf")]
+# RFS (LVA-rfs), HB Tórshavn (FRO-h-boltfelag) i Dinamo City (ALB-dinamo-city) są już w rankingu pod innymi id —
+# aliasy danych: src/data/kluby-europejskie/index.ts (ALIASY_DANYCH), bez duplikatów klubów.
 
 
 def slug(t: str) -> str:
@@ -80,8 +91,8 @@ def main():
         sila = max(40, min(92, round(sila)))
         nazwa = POLSKIE.get(c[2], c[2])
         wiersze.append((f"{kraj}-{slug(c[2])}", nazwa, c[2], kraj, pkt, sila))
-    for n, kraj, sila in DODATKOWE:
-        wiersze.append((f"{kraj}-{slug(n)}", n, n, kraj, [-1.0] * 5, sila))
+    for n, kraj, sila, *id_ in DODATKOWE:
+        wiersze.append((id_[0] if id_ else f"{kraj}-{slug(n)}", n, n, kraj, [-1.0] * 5, sila))
     out = ["// WYGENEROWANE: scripts/puchary-europejskie/buduj_kluby.py — nie edytować ręcznie (format: typy.ts, README.md).",
            "// Źródło: ranking klubowy UEFA 2026 (punkty sezonów 2021/22–2025/26) — https://kassiesa.net/uefa/data/method5/trank2026.html",
            "// (zgodny z https://www.uefa.com/nationalassociations/uefarankings/club/). Siła = MODEL gry (wzór w buduj_kluby.py).",

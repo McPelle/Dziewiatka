@@ -9,7 +9,7 @@ import { STROJE_KLUBOW } from "../data/stroje";
 export type Wzor = "jednolity" | "pasy" | "rekaw";
 /** Komplet. `wzor` (3 wzory) czyta też portret (Twarz.tsx); `wzorSvg` to bogatszy wzór grafiki stroju (StrojSvg.tsx), a
  *  `spodenki`/`getry` — kolory z danych strojów (gdy brak: spodenki w drugim kolorze, getry w kolorze koszulki). */
-export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: "poziome" | "szarfa" | "polowki"; spodenki?: string; getry?: string }
+export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: "poziome" | "szarfa" | "polowki"; spodenki?: string; getry?: string; /** krój kołnierza z danych ("okragly" | "v" | "polo" | "stojka"); brak — dobierany */ kolnierz?: string }
 
 // Paleta typowych barw bramkarskich (producenci co sezon: neon, zieleń, róż, czerń, pomarańcz, fiolet, turkus, szarość…)
 const PALETA_BR: [string, string][] = [["#1b8a3a", "#0c3d1a"], ["#f1c40f", "#1a1a1a"], ["#d81b60", "#ffffff"], ["#111111", "#f1c40f"], ["#ff7a00", "#1a1a1a"], ["#6a1b9a", "#e1bee7"], ["#00a5a8", "#003d3e"], ["#7f8c8d", "#212121"], ["#c6ff00", "#1a1a1a"], ["#1565c0", "#bbdefb"], ["#b71c1c", "#ffcdd2"], ["#ff4081", "#1a1a1a"], ["#004d40", "#a7ffeb"], ["#ffffff", "#111111"]];
@@ -64,8 +64,8 @@ export function kity(klub: Klub): { pole: Kit[]; bramkarz: Kit[] } {
   return { pole, bramkarz: strojeBramkarza(klub.nazwa, dom, wyj) };
 }
 
-function kolorySpodenek(r: { spodenki?: string; getry?: string }): Pick<Kit, "spodenki" | "getry"> {
-  return { ...(r.spodenki ? { spodenki: r.spodenki } : {}), ...(r.getry ? { getry: r.getry } : {}) };
+function kolorySpodenek(r: { spodenki?: string; getry?: string; kolnierz?: string }): Pick<Kit, "spodenki" | "getry" | "kolnierz"> {
+  return { ...(r.spodenki ? { spodenki: r.spodenki } : {}), ...(r.getry ? { getry: r.getry } : {}), ...(r.kolnierz ? { kolnierz: r.kolnierz } : {}) };
 }
 
 const rgb = (hex: string) => { const h = hex.replace("#", ""); const v = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };

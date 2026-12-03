@@ -311,19 +311,13 @@ NAGL = "// WYGENEROWANE przez scripts/reprezentacje-zagraniczne/buduj.py — nie
 js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
 with open(f"{D}/kraje.ts", "w", encoding="utf-8") as f:
     f.write(NAGL + "// Reprezentacje rywali: federacja, ranking FIFA, historia, bilans z Polską, sztaby, stadiony, stroje, emblemat (ładowane LENIWIE).\n")
-    f.write('import type { ReprezentacjaZ } from "./typy";\n\nexport const REPREZENTACJE: Record<string, ReprezentacjaZ> = {\n')
-    for kraj, r in wynik.items():
-        f.write(f"  {js(kraj)}: {js(r)},\n")
-    f.write("};\n")
+    f.write('import type { ReprezentacjaZ } from "./typy";\n\n')
+    f.write("// dane jako JSON (szybsze dla kompilatora TypeScript i parsera JS niż wielki literał obiektu)\n")
+    f.write("export const REPREZENTACJE: Record<string, ReprezentacjaZ> = JSON.parse(" + js(js(wynik)) + ");\n")
 with open(f"{D}/kadry.ts", "w", encoding="utf-8") as f:
     f.write(NAGL + "// Kadry reprezentacji rywali (en.wikipedia „Current squad” + Wikidane: wzrost/waga). Wiersz: WierszZ (typy.ts). Ładowane LENIWIE.\n")
-    f.write('import type { KatZ, WierszZ } from "./typy";\n\nexport const KADRY_Z: Record<string, Partial<Record<KatZ, WierszZ[]>>> = {\n')
-    for kraj, kk in kadry.items():
-        f.write(f"  {js(kraj)}: {{\n")
-        for kat, w in kk.items():
-            f.write(f"    {kat}: [\n" + "".join(f"      {js(x)},\n" for x in w) + "    ],\n")
-        f.write("  },\n")
-    f.write("};\n")
+    f.write('import type { KatZ, WierszZ } from "./typy";\n\n')
+    f.write("export const KADRY_Z: Record<string, Partial<Record<KatZ, WierszZ[]>>> = JSON.parse(" + js(js(kadry)) + ");\n")
 with open(f"{D}/flagi.ts", "w", encoding="utf-8") as f:
     f.write(NAGL + "// Flagi państwowe (SVG z Wikimedia Commons — symbole państwowe, domena publiczna; źródło pliku: REPREZENTACJE[kraj].flaga). Ładowane LENIWIE.\n")
     f.write("export const FLAGI: Record<string, string> = {\n" + "".join(f"  {js(k)}: {js(v)},\n" for k, v in flagi.items()) + "};\n")

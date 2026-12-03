@@ -179,8 +179,82 @@ def wielkopolska():
             if s in ("KALISZ", "KONIN", "LESZNO", "PIŁA", "POZNAŃ"): okreg = TYTUL(s); continue
             for o in osoby_z_linii([s]): dodaj("WLKP", o, kl, "glowny", z, okreg=okreg, szczebel=sz)
 
+def _ni(txt, kolejnosc):
+    """Osoba z linii listy: kolejnosc „ni” (NAZWISKO Imię) albo „in” (Imię Nazwisko); dopisek „awans/spadek” lub „*” (awans)."""
+    t = txt.replace("\uf0b7", "").replace("•", "").strip()
+    t = re.sub(r"^\d+\s*[.|]?\s*\|?\s*", "", t).strip()
+    t = t.split("|")[0].strip()
+    d = None
+    m = re.search(r"\s*(-\s*)?(awans|spadek)\b.*$", t, re.I)
+    if m: d = m.group(2).lower(); t = t[:m.start()].strip()
+    if t.endswith("*"): d = d or "awans"; t = t.rstrip("*").strip()
+    cz = t.split()
+    if len(cz) < 2 or not all(re.match(r"^[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż\-']+$", c) for c in cz): return None
+    if kolejnosc == "ni": nazw, imie = cz[:-1], cz[-1]
+    else: imie, nazw = cz[0], cz[1:]
+    f = lambda w: "-".join(x[:1].upper() + x[1:].lower() for x in w.split("-"))
+    return {"imie": f(imie), "nazwisko": " ".join(f(x) for x in nazw), "dop": d}
+
+def lubelskie():
+    z = zrodlo("https://kolegium.lzpn.pl/sedziowie/szczebel-regionalny/", "KS Lubelskiego ZPN — sędziowie IV ligi 2026/27 (wg komisji sędziowskich)")
+    okr = None
+    for l in czytaj("lzpn_iv_liga_2026_27.txt").splitlines()[2:]:
+        m = re.match(r"KOMISJA SĘDZIOWSKA (.+)", l.strip())
+        if m: okr = TYTUL(m.group(1).strip()); continue
+        o = _ni(l, "ni")
+        if o and okr: dodaj("LUBL", o, "4liga", "glowny", z, okreg=okr)
+    sekcje = {"KLASA OKRĘGOWA": "okregowa", "KLASA A": "A", "KLASA B": "B", "KLASA O": "okregowa"}
+    def lista(plik, url, opis, okreg, kol, extra):
+        z = zrodlo(url, opis); kl = None; sz = None
+        for l in czytaj(plik).splitlines():
+            u = re.sub(r"^LP\.\s*", "", l.strip().upper()).rstrip(":").strip()
+            u = re.sub(r"\s+UWAGI$", "", u)
+            if not u: continue
+            hit = next((v for k, v in sekcje.items() if u.startswith(k) or u.startswith("SĘDZIOWIE " + k)), None)
+            if hit: kl, sz = hit, None; continue
+            e = next((v for k, v in extra.items() if u.startswith(k)), None)
+            if e is not None: kl, sz = e; continue
+            if kl is None: continue
+            o = _ni(l, kol)
+            if not o: continue
+            if kl == "obs": obserwator("LUBL", o, z, okreg=okreg)
+            elif kl == "asy": dodaj("LUBL", o, "B", "asystent", z, okreg=okreg, szczebel="asystent bezklasowy")
+            else: dodaj("LUBL", o, kl, "glowny", z, okreg=okreg, szczebel=sz)
+    lista("lzpn_lublin_2026_27.txt", "https://kolegium.lzpn.pl/wp-content/uploads/2026/07/LISTA-SEDZIOW-2026.27-v-16.07.26.pdf", "KS LZPN — lista sędziów Komisji Sędziowskiej Lublin 2026/27 (stan 16.07.2026)", "Lublin", "ni",
+          {"NIESKLASYFIKOWANI": ("B", "niesklasyfikowany"), "PODGRUPA KURS": ("B", "po kursie")})
+    lista("lzpn_chelm_2026_27.txt", "https://kolegium.lzpn.pl/wp-content/uploads/2026/07/Sedziowie-i-obserwatorzy-KS-LZPN-–-oddzial-Chelm-na-sezon-2026-20271.docx", "KS LZPN — sędziowie oddziału Chełm 2026/27", "Chełm", "in",
+          {"ASYSTENCI": ("asy", None)})
+    lista("lzpn_zamosc_2026_27.txt", "https://kolegium.lzpn.pl/wp-content/uploads/2026/07/wstepne-uprawnienia-26_27-komisja-zamosc-.docx", "KS LZPN — uprawnienia sędziów Komisji Zamość 2026/27 (runda jesienna)", "Zamość", "ni",
+          {"NIESKLASYFIKOWANI": ("B", "niesklasyfikowany / senior")})
+    lista("lzpn_biala_podlaska_2026_27.txt", "https://kolegium.lzpn.pl/wp-content/uploads/2026/07/LISTA_sedziow_oks_biala_podlaska-2026_2027-awanse_.xlsx", "KS LZPN — lista sędziów Komisji Biała Podlaska 2026/27", "Biała Podlaska", "ni",
+          {"SĘDZIOWIE KLASA B": ("B", None), "SĘDZIOWIE SENIORZY": ("obs", None), "SĘDZIOWIE KURS": (None, None), "LP": None})
+
+def lodzkie():
+    z = zrodlo("https://ws.lzpn.org/wp-content/uploads/2026/08/Komunikat-2_2026.pdf", "Wydział Sędziowski ŁZPN w Łodzi — komunikat nr 2/2026: sędziowie WS Łódź na sezon 2026/27")
+    tekst = czytaj("ws_lzpn_komunikat_2_2026.txt")
+    i = tekst.find("VI. SĘDZIE I SĘDZIOWIE WS ŁÓDŹ"); j = tekst.find("Futsal", i)
+    kl = None; sz = None
+    for l in tekst[i:j].splitlines():
+        u = l.strip().upper()
+        if not u or re.match(r"^\d+$", u): continue
+        if "SZCZEBLA CENTRALNEGO" in u or "TOP AMATOR C" in u: kl = None; continue
+        if "IV LIGA" in u: kl, sz = "4liga", None; continue
+        if "LIGA OKRĘGOWA" in u: kl, sz = "okregowa", None; continue
+        if "A-KLASA" in u: kl, sz = "A", None; continue
+        if "B-KLASA" in u: kl, sz = "B", None; continue
+        if "PRÓBNI" in u: kl, sz = "B", "sędzia próbny"; continue
+        if u.startswith("GRUPA"): continue
+        if kl:
+            o = _ni(l.replace("•", "").replace("\uf0b7", ""), "ni")
+            if o: dodaj("LOD", o, kl, "glowny", z, okreg="Łódź", szczebel=sz)
+    k = tekst.find("OBSERWATORZY SZCZEBLA CENTRALNEGO"); kk = tekst.find("VI. SĘDZIE", k)
+    for l in tekst[k:kk].splitlines():
+        if re.search(r"[A-ZĄĆĘŁŃÓŚŹŻ]{4,}", l) and not re.search(r"[a-ząćęłńóśźż]", l.split()[0] if l.split() else "x") and l.strip().isupper(): continue
+        o = _ni(l, "ni")
+        if o and not re.search(r"Na wniosek|uprawnienia|obserwacji", l): obserwator("LOD", o, z, okreg="Łódź")
+
 def zpn():
-    zzpn(); slzpn(); podkarpacie(); podhale(); wielkopolska()
+    zzpn(); slzpn(); podkarpacie(); podhale(); wielkopolska(); lubelskie(); lodzkie()
     # bez duplikatów w obrębie ZPN (ta sama osoba na dwóch listach: zostaje wyższa klasa / rola główny)
     rank = {"3liga": 0, "4liga": 1, "okregowa": 2, "A": 3, "B": 4}
     for k, lst in REAL.items():

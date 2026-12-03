@@ -34,6 +34,12 @@ export interface OpcjeStroju3D {
   herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju; naszywki?: NaszywkiProjektu;
   /** kolor skóry — postać z rękami i nogami (zdjęcie drużyny) */ skora?: string;
   edycja?: EdycjaProjektu; opaski?: OpaskiProjektu;
+  /** krój kołnierza z danych kompletu (kluby europejskie, reprezentacje: "okragly" | "v" | "polo" | "stojka"); brak — gra dobiera sama */ kolnierz?: string;
+}
+/** Krój kołnierza z danych → krój rysowany (stójka ≈ polo bez wyłogów: wyższy ściągacz). */
+export function normalizujKolnierz(k: string | undefined): "okragly" | "V" | "polo" | undefined {
+  const x = (k ?? "").toLowerCase();
+  return x === "v" ? "V" : x === "polo" || x === "stojka" ? "polo" : x === "okragly" ? "okragly" : undefined;
 }
 const rgbK = (h: string) => { const x = h.replace("#", ""); const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x.slice(0, 6); const n = parseInt(f, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const ok = (h: unknown, d: string) => (typeof h === "string" && /^#[0-9a-fA-F]{3,8}$/.test(h) ? h : d);
@@ -45,7 +51,7 @@ export function projektZOpcji(o: OpcjeStroju3D): ProjektStroju {
   const baza = ok(o.baza, "#1f7a43"), dodatek = ok(o.dodatek, "#ffffff");
   return {
     baza, dodatek, wzor: o.edycja?.wzor ?? ((o.wzor as WzorProjektu) || "jednolity"), spodenki: ok(o.spodenki, o.bramkarz ? baza : dodatek), getry: ok(o.getry, baza),
-    bramkarz: o.bramkarz, kolnierz: o.edycja?.kolnierz && !o.bramkarz ? o.edycja.kolnierz : kolnierzStroju(baza, dodatek, o.bramkarz), numer: o.numer != null && o.numer !== "" ? String(o.numer) : undefined,
+    bramkarz: o.bramkarz, kolnierz: o.edycja?.kolnierz && !o.bramkarz ? o.edycja.kolnierz : normalizujKolnierz(o.kolnierz) ?? kolnierzStroju(baza, dodatek, o.bramkarz), numer: o.numer != null && o.numer !== "" ? String(o.numer) : undefined,
     nazwisko: o.nazwisko, herb: o.herb ?? null, naszywka: o.naszywka ?? null, sponsorzy: o.sponsorzy, naszywki: o.naszywki, edycja: o.edycja, opaski: o.opaski,
   };
 }
