@@ -114,7 +114,9 @@ export function nazwaFikcyjna(n: string): boolean {
   const i = n.indexOf(" "); if (i < 0) return false;
   _miejsc ??= new Set(MIEJSCOWOSCI as readonly string[]);
   if (RDZEN.has(n.slice(0, i)) && _miejsc.has(n.slice(i + 1))) return true;
-  const m = n.match(PREFIKS_GEN); return !!m && RDZEN_GEN.has(m[2]);
+  // „GLKS Piast Kocmyrzów”: polski skrót + nazwa + miejscowość, nieznany w żadnych danych (tu trafia dopiero po wszystkich
+  // próbach) — lokalny klub amatorski z generatora; rdzenie znanych generatorów (RDZEN_GEN) albo dowolny rdzeń z wielkiej litery
+  const m = n.match(PREFIKS_GEN); return !!m && (RDZEN_GEN.has(m[2]) || /^\p{Lu}\p{Ll}+$/u.test(m[2]));
 }
 
 /** Herb dla nazwy klubu. `rodzajBrak` — co pokazać, gdy klubu nie ma (z typu transferu). */
