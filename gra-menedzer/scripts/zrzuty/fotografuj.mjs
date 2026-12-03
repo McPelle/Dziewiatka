@@ -341,7 +341,7 @@ const KAMERY = [["Reżyser", "rezyser"], ["TV", "tv"], ["Zza bramki", "zza_bramk
 const SCENARIUSZE = [
   { id: "ekstraklasa_dzien", liga: "PKO BP Ekstraklasa", dom: "Lech Poznań", gosc: "Legia Warszawa", warunki: { noc: false, wieczor: false, pogoda: "slonce" } },
   { id: "ekstraklasa_noc", liga: "PKO BP Ekstraklasa", dom: "Górnik Zabrze", gosc: "Raków Częstochowa", warunki: { noc: true, wieczor: false, pogoda: "slonce" } },
-  { id: "klasaB_deszcz", woj: "Śląskie", liga: "Klasa B", warunki: { noc: false, wieczor: false, pogoda: "deszcz" } },
+  { id: "klasaB_deszcz", woj: "Śląskie", liga: "Klasa B", ligaWzor: /^Klasa B/, warunki: { noc: false, wieczor: false, pogoda: "deszcz" } },
 ];
 
 async function sekcjaMecz3D(c, sc) {
@@ -349,7 +349,7 @@ async function sekcjaMecz3D(c, sc) {
   await c.warunki(sc.warunki);
   await c.klik("Szybki mecz");
   if (sc.woj) await c.klik(sc.woj, { dokladnie: true });
-  if (sc.liga) await c.klik(sc.liga, { dokladnie: !sc.liga.startsWith("PKO") });
+  if (sc.liga) await c.klik(sc.ligaWzor ? c.p.getByText(sc.ligaWzor) : sc.liga, { dokladnie: !sc.liga.startsWith("PKO") }); // chipy lig: „Klasa B Bytom” itd.
   await c.czekaj(1500);
   if (sc.dom) { await c.klik(sc.dom, { dokladnie: true }); await c.klik(sc.gosc, { dokladnie: true }); }
   else { // dwa pierwsze kluby z listy ligi

@@ -44,8 +44,8 @@ function funkcjaRoli(rola: RolaZycia, sz: SzczebelZycia, wl: string, plec: "M" |
     case "bezpieczenstwo": return "kierownik ds. bezpieczeństwa";
     case "ksiegowa": return K ? "księgowa (biuro rachunkowe)" : "księgowy (biuro rachunkowe)";
     case "trener": return "pierwszy trener";
-    case "asystent": return "asystent trenera"; case "bramkarzy": return "trener bramkarzy"; case "fizjo": return K ? "fizjoterapeutka" : "fizjoterapeuta";
-    case "kondycja": return "trener przygotowania fizycznego"; case "analityk": return K ? "analityczka" : "analityk"; case "skaut": return "skaut";
+    case "asystent": return K ? "asystentka trenera" : "asystent trenera"; case "bramkarzy": return K ? "trenerka bramkarzy" : "trener bramkarzy"; case "fizjo": return K ? "fizjoterapeutka" : "fizjoterapeuta";
+    case "kondycja": return K ? "trenerka przygotowania fizycznego" : "trener przygotowania fizycznego"; case "analityk": return K ? "analityczka" : "analityk"; case "skaut": return "skaut";
     case "lekarz": return sz === "elita" || sz === "centralny" ? (K ? "lekarka klubowa" : "lekarz klubowy") : K ? "pani doktor z przychodni (pomaga klubowi)" : "lekarz z przychodni (pomaga klubowi)";
     case "masazysta": return "masażysta"; case "kitman": return "kierownik magazynu sprzętu";
     case "kierownik": return sz === "elita" ? "team manager (kierownik drużyny)" : K ? "kierowniczka drużyny" : "kierownik drużyny";
@@ -76,12 +76,14 @@ function skladSzczebla(sz: SzczebelZycia, wl: string, los: Los): Partial<Record<
     case "gminny": return { wiceprezes: 1, skarbnik: 1, sekretarz: los.szansa(0.7) ? 1 : 0, czlonekZarzadu: los.int(1, 2), dzialacz: los.int(2, 3), wolontariusz: los.int(2, 4), trenerMlodziezy: los.int(0, 1) };
   }
 }
-const KOBIETY: Partial<Record<RolaZycia, number>> = { skarbnik: 0.45, sekretarz: 0.5, czlonekZarzadu: 0.25, rzecznik: 0.45, dzialacz: 0.2, wolontariusz: 0.35, trenerMlodziezy: 0.15, dyrektorAkademii: 0.15, wiceprezes: 0.15, radaNadzorcza: 0.2, ksiegowa: 1 };
-const WIEK: Partial<Record<RolaZycia, [number, number]>> = { wiceprezes: [38, 66], skarbnik: [34, 68], sekretarz: [28, 64], czlonekZarzadu: [30, 70], radaNadzorcza: [45, 70], dyrektorSportowy: [36, 58], rzecznik: [24, 42], dyrektorAkademii: [32, 60], bezpieczenstwo: [38, 62], dzialacz: [40, 78], wolontariusz: [16, 70], trenerMlodziezy: [22, 55] };
+const KOBIETY: Partial<Record<RolaZycia, number>> = { fizjo: 0.35, lekarz: 0.4, analityk: 0.15,  skarbnik: 0.45, sekretarz: 0.5, czlonekZarzadu: 0.25, rzecznik: 0.45, dzialacz: 0.2, wolontariusz: 0.35, trenerMlodziezy: 0.15, dyrektorAkademii: 0.15, wiceprezes: 0.15, radaNadzorcza: 0.2, ksiegowa: 1 };
+const WIEK: Partial<Record<RolaZycia, [number, number]>> = { asystent: [29, 58], bramkarzy: [32, 60], fizjo: [25, 50], kondycja: [27, 50], analityk: [24, 42], skaut: [30, 66],  wiceprezes: [38, 66], skarbnik: [34, 68], sekretarz: [28, 64], czlonekZarzadu: [30, 70], radaNadzorcza: [45, 70], dyrektorSportowy: [36, 58], rzecznik: [24, 42], dyrektorAkademii: [32, 60], bezpieczenstwo: [38, 62], dzialacz: [40, 78], wolontariusz: [16, 70], trenerMlodziezy: [22, 55] };
 
 /** Zawody „społeczników” (niższe ligi): kim są na co dzień. */
 const ZAWODY_SPOLECZNIKOW = ["sołtys", "radny gminy", "emerytowany nauczyciel", "właściciel sklepu spożywczego", "pracownik urzędu gminy", "kierowca w PKS-ie", "strażak OSP", "pracownik gminnego ośrodka kultury", "księgowa w spółdzielni", "rolnik", "przedsiębiorca budowlany", "emeryt kolejarz", "nauczycielka w podstawówce", "listonosz", "mechanik", "elektryk", "pracownik zakładu komunalnego", "sprzedawca w hurtowni", "uczeń technikum", "studentka zaocznie"];
 
+/** Zawody kobiet (społeczniczki w małych klubach). */
+const ZAWODY_K = ["emerytka", "nauczycielka w podstawówce", "księgowa w spółdzielni", "sprzedawczyni", "pielęgniarka", "fryzjerka", "rolniczka", "listonoszka", "kucharka w szkolnej stołówce", "pracownica urzędu gminy", "krawcowa", "kasjerka w markecie", "piekarka", "sołtyska", "bibliotekarka"];
 /** Kluczowe słowa „konika” i „słabostki” wg roli (z DNA wybierany jeden). */
 const KONIK: Partial<Record<RolaZycia | "inna", string[]>> = {
   prezes: ["nowa trybuna, o której mówi od lat", "dobre relacje z gminą", "awans „za jego kadencji”", "porządek w papierach licencyjnych", "pozyskanie sponsora z prawdziwego zdarzenia"],
@@ -158,7 +160,7 @@ function osobaZRozmow(s: StanGry, k: Klub, rola: "prezes" | "kierownik" | "lekar
   return {
     id: `${rola}:${k.id}`, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, wiek, rola, grupa: GRUPA[rola], funkcja: funkcjaRoli(rola, sz, wl, o.plec),
     dna: o.dna, od: s.sezon - new Los("zycie-od", k.id, rola).int(1, rola === "kierownik" ? 22 : 12),
-    zawod: sz === "gminny" || sz === "regionalny" ? (rola === "prezes" ? new Los("zycie-zaw", k.id, rola).z(["przedsiębiorca", "właściciel firmy transportowej", "właściciel hurtowni", "rolnik z dużym gospodarstwem", "emerytowany dyrektor szkoły", "radny powiatu"]) : rola === "kierownik" ? new Los("zycie-zaw", k.id, rola).z(["kierowca", "emeryt", "magazynier", "pracownik urzędu gminy", "konserwator w szkole"]) : undefined) : undefined,
+    zawod: sz === "gminny" || sz === "regionalny" ? (rola === "prezes" ? new Los("zycie-zaw", k.id, rola).z(o.plec === "K" ? ["przedsiębiorczyni", "właścicielka sklepu", "dyrektorka szkoły", "radna powiatu", "właścicielka biura rachunkowego"] : ["przedsiębiorca", "właściciel firmy transportowej", "właściciel hurtowni", "rolnik z dużym gospodarstwem", "emerytowany dyrektor szkoły", "radny powiatu", "właściciel tartaku", "przedsiębiorca budowlany", "właściciel stacji paliw"]) : rola === "kierownik" ? new Los("zycie-zaw", k.id, rola).z(["kierowca", "emeryt", "magazynier", "pracownik urzędu gminy", "konserwator w szkole"]) : undefined) : undefined,
     potocznie: potocznieOsoby(o, rola, los, sz), charakter: dopasujPlec(charakterZycia(s, rola, o.dna, wiek, k.poziom), o.plec), zrodlo: "rozmowy",
   };
 }
@@ -177,14 +179,21 @@ export function osobyKlubu(s: StanGry, klubId: string, st?: StanZyciaKlubu | nul
   const sztabKlucz = moj ? Object.values(k.sztab ?? {}).map((p) => p?.id ?? p?.nazwisko).join(",") : "";
   const klucz = `${klubId}|${k.poziom}|${s.sezon}|${k.wlasciciel ?? ""}|${JSON.stringify(zm)}|${sztabKlucz}|${moj ? s.trener : `${k.trenerImie}${k.trenerNazwisko}`}`;
   let mapa = _cache.get(s); if (!mapa) { mapa = new Map(); _cache.set(s, mapa); }
-  const z = mapa.get(klucz); if (z) return z;
-  const wynik = zbuduj(s, k, zm);
-  if (mapa.size > 64) mapa.clear();
-  mapa.set(klucz, wynik);
+  let wynik = mapa.get(klucz);
+  if (!wynik) { wynik = zbuduj(s, k, zm); if (mapa.size > 64) mapa.clear(); mapa.set(klucz, wynik); }
+  // DNA poprawione przez strażnika unikalności (zapewnijDna — kolizja z inną osobą) ma pierwszeństwo
+  if (moj && st?.osoby?.length) {
+    const dnaZ = new Map(st.osoby.map((o) => [o.id, o.dna]));
+    if (wynik.some((o) => dnaZ.has(o.id) && dnaZ.get(o.id) !== o.dna)) return wynik.map((o) => (dnaZ.has(o.id) && dnaZ.get(o.id) !== o.dna ? { ...o, dna: dnaZ.get(o.id)! } : o));
+  }
   return wynik;
 }
 
 function zbuduj(s: StanGry, k: Klub, zm: Record<string, string>): OsobaKlubu[] {
+  uzyteNazwiska = new Set();
+  try { return zbudujWlasciwie(s, k, zm); } finally { uzyteNazwiska = null; }
+}
+function zbudujWlasciwie(s: StanGry, k: Klub, zm: Record<string, string>): OsobaKlubu[] {
   const sz = szczebelZycia(k.poziom);
   const wl = wlascicielKlubu(k);
   const out: OsobaKlubu[] = [];
@@ -215,10 +224,7 @@ function zbuduj(s: StanGry, k: Klub, zm: Record<string, string>): OsobaKlubu[] {
       out.push({ id: `p:${p.id ?? `${p.imie}|${p.nazwisko}`}`, imie: p.imie, nazwisko: p.nazwisko, plec, wiek: p.wiek ?? 45, rola, grupa: "sztab", funkcja: funkcjaRoli(rola, sz, wl, plec), dna, potocznie: `${plec === "K" ? "pani" : "pan"} ${p.nazwisko}`, charakter: dopasujPlec(charakterZycia(s, rola, dna, p.wiek ?? 45, k.poziom), plec), zrodlo: "sztab" });
     }
   } else if (k.id !== s.mojKlub) {
-    for (const rola of roleDlaPoziomu(k.poziom)) {
-      const o = osobaZKlucza(`${rola}:${k.id}`, rola === "fizjo" ? 0.35 : 0.08);
-      out.push({ id: `${rola}:${k.id}`, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, wiek: o.wiek, rola, grupa: "sztab", funkcja: funkcjaRoli(rola, sz, wl, o.plec), dna: o.dna, potocznie: `${o.plec === "K" ? "pani" : "pan"} ${o.nazwisko}`, charakter: dopasujPlec(charakterZycia(s, rola, o.dna, o.wiek, k.poziom), o.plec), zrodlo: "zycie" });
-    }
+    for (const rola of roleDlaPoziomu(k.poziom)) out.push(nowa(s, k, rola, 0, sz, wl, f.woj, zm));
   }
   out.push(osobaZRozmow(s, k, "kierownik", sz, wl));
   if (sz !== "gminny" || new Los("zycie-lek", k.id).szansa(0.5)) out.push(osobaZRozmow(s, k, "lekarz", sz, wl));
@@ -229,8 +235,8 @@ function zbuduj(s: StanGry, k: Klub, zm: Record<string, string>): OsobaKlubu[] {
       const wiek = Math.max(18, s.sezon - p.osoba.rokUr);
       out.push({
         id: p.osoba.id, imie: p.osoba.imie, nazwisko: p.osoba.nazwisko, plec: p.osoba.plec, wiek, rola, grupa: GRUPA[rola], funkcja: funkcjaRoli(rola, sz, wl, p.osoba.plec),
-        dna: p.osoba.dna, od: p.od, potocznie: potocznieSwiata(p.osoba), charakter: dopasujPlec(charakterZycia(s, rola, p.osoba.dna, wiek, k.poziom), p.osoba.plec), zrodlo: "kronika",
-        zawod: sz === "gminny" || sz === "regionalny" ? new Los("zycie-zaw", p.osoba.id).z([...(ZAWODY_REGION[f.woj ?? ""] ?? []), ...ZAWODY, "emeryt", "emerytka"].filter((z) => p.osoba.plec === "K" ? !/górnik|hutnik|sztygar|kowal|baca|drwal/.test(z) : z !== "emerytka")) : undefined,
+        dna: p.osoba.dna, od: p.od, potocznie: sz === "elita" || sz === "centralny" ? `${p.osoba.plec === "K" ? "pani" : "pan"} ${p.osoba.nazwisko}` : potocznieSwiata(p.osoba), charakter: dopasujPlec(charakterZycia(s, rola, p.osoba.dna, wiek, k.poziom), p.osoba.plec), zrodlo: "kronika",
+        zawod: sz === "gminny" || sz === "regionalny" ? new Los("zycie-zaw", p.osoba.id).z(p.osoba.plec === "K" ? ZAWODY_K : [...(ZAWODY_REGION[f.woj ?? ""] ?? []), ...ZAWODY, "emeryt"]) : undefined,
       });
     }
   } catch { /* kronika niedostępna (np. bardzo stary zapis) — gospodarz z generatora poniżej */ }
@@ -242,17 +248,22 @@ function zbuduj(s: StanGry, k: Klub, zm: Record<string, string>): OsobaKlubu[] {
   return out;
 }
 
+let uzyteNazwiska: Set<string> | null = null;
+const rdzenNazw = (n: string) => n.replace(/ska$/, "ski").replace(/cka$/, "cki").replace(/dzka$/, "dzki").replace(/na$/, "ny");
 function nowa(s: StanGry, k: Klub, rola: RolaZycia, i: number, sz: SzczebelZycia, wl: string, woj: string | undefined, zm: Record<string, string>): OsobaKlubu {
   const id = zm[`${rola}:${i}`] ?? `${k.id}:zycie:${rola}:${i}`;
   const los = new Los("zycie", id);
   const [a, b] = WIEK[rola] ?? [35, 68];
   const wiek = los.int(a, b);
   const plec = los.szansa(KOBIETY[rola] ?? 0.08) ? "K" : "M";
-  const o = nowaOsoba(los, id, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto });
+  let o = nowaOsoba(los, id, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto });
+  for (let p = 0; p < 4 && uzyteNazwiska?.has(rdzenNazw(o.nazwisko)); p++) o = nowaOsoba(los, `${id}#${p}`, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto });
+  uzyteNazwiska?.add(rdzenNazw(o.nazwisko));
+  o = { ...o, dna: haszDna(`swiat:${id}`) }; // DNA zawsze z trwałego klucza osoby
   const gm = sz === "gminny" || sz === "regionalny" || sz === "trzecia";
   let zawod: string | undefined;
   if (gm && rola !== "ksiegowa") {
-    const pula = [...ZAWODY_SPOLECZNIKOW, ...(ZAWODY_REGION[woj ?? ""] ?? []), ...ZAWODY].filter((z) => (plec === "K" ? !/górnik|hutnik|sztygar|kowal|baca|drwal|strażak|kolejarz|tokarz|spawacz|murarz/.test(z) : !/nauczycielka|studentka|księgowa/.test(z)));
+    const pula = plec === "K" ? [...ZAWODY_K, "radna gminy", "studentka zaocznie"] : [...ZAWODY_SPOLECZNIKOW, ...(ZAWODY_REGION[woj ?? ""] ?? []), ...ZAWODY].filter((z) => !/nauczycielka|studentka|księgowa/.test(z));
     zawod = wiek < 20 ? (plec === "K" ? "uczennica liceum" : "uczeń technikum") : wiek >= 67 ? (plec === "K" ? "emerytka" : "emeryt") : los.z(pula);
   }
   return {

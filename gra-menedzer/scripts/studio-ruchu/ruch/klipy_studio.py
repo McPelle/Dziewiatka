@@ -25,10 +25,10 @@ def katalog(styl, nazwa_stylu):
     M('zmianaKierunkuP', 'zmiana_p', 'drybling', 'bieg ze zmianą kierunku w prawo (mocap)')
     M('hamowanieNagle', 'hamowanie_nagle', 'lokomocja', 'nagłe zatrzymanie z truchtu (mocap)')
     # —— pojedynki: wstawanie po upadku
-    k = M('wstawanieBrzuch', 'wstawanie_brzuch', 'pojedynek', 'wstawanie z leżenia na brzuchu (mocap)', slizg_dozwolony=True); k.lezy = True
-    k = M('wstawaniePlecy', 'wstawanie_plecy', 'pojedynek', 'wstawanie z leżenia na plecach (mocap)', slizg_dozwolony=True); k.lezy = True
+    k = M('wstawanieBrzuch', 'wstawanie_brzuch', 'pojedynek', 'wstawanie z leżenia na brzuchu (mocap, tempo ×1,6 — piłkarz wstaje szybko)', slizg_dozwolony=True, tempo=1.6); k.lezy = True
+    k = M('wstawaniePlecy', 'wstawanie_plecy', 'pojedynek', 'wstawanie z leżenia na plecach (mocap, tempo ×1,6)', slizg_dozwolony=True, tempo=1.6); k.lezy = True
     # —— ławka, trener
-    M('lawkaWstaje', 'lawka_wstaje', 'lawka', 'wstawanie z ławki (mocap)')
+    M('lawkaWstaje', 'lawka_wstaje', 'lawka', 'wstawanie z ławki (mocap)', tempo=1.15)
     M('trenerZlosc', 'zlosc', 'lawka', 'trener/rezerwowy: gestykulacja ze złością (mocap)')
     # —— cieszynki
     M('radoscGwiazda', 'gwiazda', 'cieszynka', 'cieszynka: gwiazda (mocap)', slizg_dozwolony=True)

@@ -288,7 +288,8 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   if (!wybrany && azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
   if (!wybrany && wiek < 20 && zarost >= 2) zarost = 1;
   if (rola === "sedzia" || rola === "policjant") zarost = zarost >= 3 ? 1 : zarost;
-  const zarostDl = clamp(0.3 + R3() * 0.7, 0, 1) * ss(16, 24, wiek);
+  // wybór z kreatora („Broda”, „Wąsy”) ma być wyraźnie widoczny także u 18–19-latka
+  const zarostDl = Math.max(clamp(0.3 + R3() * 0.7, 0, 1) * ss(16, 24, wiek), wybrany && zarost >= 2 ? 0.75 : 0);
   const gladko = wybrany && zarost === 0;
   const zarostCien = gladko ? 0 : jasna > 0.5 ? 0.25 + R3() * 0.5 : 0.15;
   // ——— brwi ———

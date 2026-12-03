@@ -35,6 +35,7 @@ import { PucharEkran } from "./PucharEkran";
 import { PrzegladLig } from "./PrzegladLig";
 import { Encyklopedia } from "./Encyklopedia";
 import { AutorzyZdjec } from "./AutorzyZdjec";
+import { ZycieKlubu } from "./ZycieKlubu";
 import { CZCIONKA, cien, G, K, st, szklo3D, web } from "./styl";
 import { M } from "./motyw";
 import { KafelIkony, IkonaLubEmoji } from "./Ikona";
@@ -51,6 +52,7 @@ const WPISY: Wpis[] = [
   { key: "finanse", ikona: "💰", nazwa: "Finanse", opis: "Budżet, wpływy i koszty", grupa: "Klub", tryb: "modal" },
   { key: "muzyka", ikona: "🎧", nazwa: "Muzyka", opis: "Soundtrack, głośność i dźwięk meczu", grupa: "Klub", tryb: "inline" },
   { key: "historiaTr", ikona: "🔄", nazwa: "Historia transferów", opis: "Przyszli i odeszli — sezon po sezonie", grupa: "Klub", tryb: "inline" },
+  { key: "zycie", ikona: "👥", nazwa: "Życie klubu", opis: "Ludzie, sprawy dnia, zebrania i decyzje", grupa: "Klub", tryb: "inline" },
   { key: "sponsorzy", ikona: "🤝", nazwa: "Sponsorzy", opis: "Umowy, patroni i naming", grupa: "Klub", tryb: "inline" },
   { key: "sklep", ikona: "🛍", nazwa: "Sklep klubowy", opis: "Szaliki, koszulki, ceny i sprzedaż", grupa: "Klub", tryb: "inline" },
   { key: "karty", ikona: "🃏", nazwa: "Album kart", opis: "Karty kadry i karty specjalne", grupa: "Zespół", tryb: "inline" },
@@ -92,6 +94,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {inlineOtwarte === "karty" && <AlbumKart s={s} />}
           {inlineOtwarte === "stroje" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
           {inlineOtwarte === "puchar" && <PucharEkran s={s} odswiez={odswiez} />}
+          {inlineOtwarte === "zycie" && <ZycieKlubu s={s} odswiez={odswiez} />}
         </View>
       </View>
     );

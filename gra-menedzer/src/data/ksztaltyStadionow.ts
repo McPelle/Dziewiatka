@@ -47,6 +47,8 @@ export interface KsztaltStadionu {
   otoczenie?: "metropolia" | "miasto" | "wies";
   /** krótki opis obiektu */
   opis: string;
+  /** kształt opracowany ręcznie (KSZTALTY_STADIONOW) — dopasowanie do pojemności (trybuny3d) rusza go tylko, gdy miejsca się nie mieszczą */
+  reczny?: boolean;
 }
 
 // pomocnicze: pełna zamknięta misa (4 trybuny + narożniki, pełny dach)
@@ -457,5 +459,6 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
 
 /** Kształt stadionu klubu (rezerwy „X II" grające na stadionie pierwszego zespołu — bez dopasowania). */
 export function ksztaltStadionu(nazwa: string): KsztaltStadionu | undefined {
-  return KSZTALTY_STADIONOW[nazwa] ?? KSZTALTY_OSM[nazwa];
+  const r = KSZTALTY_STADIONOW[nazwa];
+  return r ? { ...r, reczny: true } : KSZTALTY_OSM[nazwa];
 }

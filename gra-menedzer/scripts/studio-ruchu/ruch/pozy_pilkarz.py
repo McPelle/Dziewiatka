@@ -309,8 +309,28 @@ def radosc_taniec():
             (1.0, dict(pz=-0.10, proll=8, s_roll=-10, px=0.04, L_abd=-30, R_abd=20, L_sw=-20, R_sw=20, L_pitch=15, R_pitch=0, h_roll=6))]
 
 
+def prowadzenie(nazwa, styl):
+    """Prowadzenie piłki (pętla lokomocji): krótszy i częstszy krok niż w truchcie (kontrola piłki co 2 kroki), niżej środek masy,
+    szerzej ręce, wzrok na piłkę i przed siebie na przemian. v_proj = 2,6 m/s (gra skaluje tempo jak trucht)."""
+    from chod import RODZAJE, Chod, plan_cykliczny
+    from szkielet import Q, X, Z
+    R = dict(RODZAJE['trucht']); R.update(v=2.6, kad=182, duty=0.40, dz0=-0.07, lean=10, rece=22, lokiec=70, wymach=0.15, szer=0.075, lad=-2)
+    plan, klatki, T, tc = plan_cykliczny(R, styl)
+    c = Chod(nazwa, R, styl, plan, klatki, T, tc); c.v_proj = R['v']
+    stara = c.poza
+    def poza(sz, t, dt):
+        r = stara(sz, t, dt)
+        fi = (t / c.T) % 1.0
+        sz.wzgledny('neck_01', Q((X, 10 + 8 * math.cos(2 * math.pi * fi))))  # zerka na piłkę co cykl
+        for st, sg in (('l', 1), ('r', -1)): sz.wzgledny('clavicle_' + st, Q((Z, sg * 4)))
+        return r
+    c.poza = poza; c.opis = f'prowadzenie piłki: v={R["v"]} m/s, krótszy krok, wzrok na piłkę'
+    return c
+
+
 def katalog_pilkarz(styl, sfx):
     k = Kat(styl, sfx)
+    c = prowadzenie('prowadzenie' + sfx, styl); c.grupa = 'drybling'; k.K.append(c)
     k.a('strzalWewnetrzna', 28, strzal_wewnetrzna(), 'strzal', 'strzał wewnętrzną częścią stopy (plasowany): rotacja zewnętrzna biodra, krótki zamach', kontakt=0.46)
     k.a('strzalWolej', 27, strzal_wolej(), 'strzal', 'wolej z boku: przechył tułowia od nogi kopiącej, biodro odwiedzione, zamach po łuku', kontakt=0.48)
     p, f = przewrotka(1.5); kk = k.a('strzalPrzewrotka', 45, p, 'strzal', 'przewrotka: nożyce, tułów odchylony ~100°, lądowanie na plecach', nadpisz=f, kontakt=0.36, slizg_dozwolony=True); kk.lezy = True; kk.prog_skoku = 70

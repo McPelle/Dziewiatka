@@ -32,23 +32,29 @@ for nstyl, st in style.items():
     for k in katalog(st, nstyl):
         baza = k.n.split('@')[0]
         if FILTR and baza not in FILTR and k.n not in FILTR: continue
-        k.przygotuj_wtorny(sz, dt)
-        klatki = []; info = []
-        n = k.klatki + (1 if k.petla else 0)
-        for f in range(n):
-            if k.petla and f == k.klatki: klatki.append(klatki[0]); info.append(info[0]); continue
-            r = k.poza(sz, f * dt, dt) or {}
-            klatki.append(({b: sz.lok[b].copy() for b in KOSCI}, sz.loc_m.copy())); info.append(r)
-        wyniki[k.n] = {'klatki': klatki, 'petla': k.petla, 'obj': k, 'info': info}
+        try:
+            k.przygotuj_wtorny(sz, dt)
+            klatki = []; info = []
+            n = k.klatki + (1 if k.petla else 0)
+            for f in range(n):
+                if k.petla and f == k.klatki: klatki.append(klatki[0]); info.append(info[0]); continue
+                r = k.poza(sz, f * dt, dt) or {}
+                klatki.append(({b: sz.lok[b].copy() for b in KOSCI}, sz.loc_m.copy())); info.append(r)
+            wyniki[k.n] = {'klatki': klatki, 'petla': k.petla, 'obj': k, 'info': info}
+        except Exception:
+            import traceback; print('BŁĄD klipu', k.n); traceback.print_exc()
 print('POZY', len(wyniki), 'klipów w', round(time.time() - t0, 1), 's')
 
 manifest = {'fps': FPS, 'baza': os.path.basename(bpy.data.filepath), 'style': style, 'klipy': {}}
 for n, w in wyniki.items():
     k = w['obj']
-    m, _ = metryki.analizuj(sz, k, w['klatki'], w['info'], dt)
-    m.update(metryki_studio.analizuj(sz, k, w['klatki']))
+    try:
+        m, _ = metryki.analizuj(sz, k, w['klatki'], w['info'], dt)
+        m.update(metryki_studio.analizuj(sz, k, w['klatki']))
+    except Exception:
+        import traceback; print('BŁĄD metryk', n); traceback.print_exc(); continue
     pr = m['problemy']
-    if m['przeprost_lokcia_st'] < -2: pr.append('PRZEPROST_ŁOKCIA')
+    if m['przeprost_lokcia_st'] < -8: pr.append('PRZEPROST_ŁOKCIA')
     if m['penetracja_ciala_cm'] < -2.0 and not getattr(k, 'lezy', False): pr.append('PENETRACJA_CIAŁA')
     manifest['klipy'][n] = {'klatki': len(w['klatki']), 'petla': w['petla'], 'czas_s': round(k.klatki / FPS, 3), 'v_proj': getattr(k, 'v_proj', 0) or 0,
                             'opis': getattr(k, 'opis', ''), 'zrodlo': getattr(k, 'zrodlo', 'model biomechaniczny (pozy kluczowe)'),

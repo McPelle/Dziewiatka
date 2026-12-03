@@ -32,6 +32,12 @@ export interface ParametryZdarzenia {
   /** Fragment prawdziwej przyśpiewki klubu do zaśpiewania (doping). */
   przyspiewka?: string;
   powtorzen?: number;
+  /** Styl gwizdka sędziego (przestrzen/sedzia.ts — z DNA i stylu sędziowania). */
+  styl?: { f: number; dl: number; sila: number; atak: number; drobne: number };
+  /** Ucięcie odtwarzania po tylu sekundach (np. radość z gola przerwana chorągiewką) — stosuje silnik na żywo. */
+  ucin?: number;
+  /** Skąd słychać (scenariusz reakcji): sektory gospodarzy, klatka gości, cały stadion, boisko, sędzia. */
+  skad?: "dom" | "gosci" | "wszyscy" | "boisko" | "sedzia";
 }
 export interface Wygenerowany { s: Stereo; poglos: number; trybuny: boolean }
 
@@ -52,8 +58,8 @@ export function* wygenerujP(typ: TypZdarzenia, par: ParametryZdarzenia, p: Profi
   };
   switch (typ) {
     case "gwizdek": {
-      const f = new Los(`sedzia:${par.klucz ?? p.klucz}`).od(2650, 3300);
-      return mono(gwizdek((par.rodzaj as RodzajGwizdka) ?? "krotki", los, sr, f), par.odleglosc ?? 22, 0.55);
+      const f = par.styl?.f ?? new Los(`sedzia:${par.klucz ?? p.klucz}`).od(2650, 3300);
+      return mono(gwizdek((par.rodzaj as RodzajGwizdka) ?? "krotki", los, sr, f, par.styl), par.odleglosc ?? 22, 0.55);
     }
     case "kopniecie": return mono(kopniecie(S, (par.rodzaj as RodzajKopniecia) ?? "podanie", los, sr), par.odleglosc ?? 18, 0.3);
     case "odbicie": {

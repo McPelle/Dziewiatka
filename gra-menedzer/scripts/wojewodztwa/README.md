@@ -48,6 +48,11 @@ Etapy dodatkowe (osobne moduły, uruchamiane ręcznie — nie zmieniają rdzenia
 | `herby_zpn.py --woj X` | po `herby` | oryginalne herby z oficjalnej bazy herbów związku (pole `bazaHerbow` w konfiguracji, np. wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn); tylko jednoznaczne dopasowania, bez szkółek/UKS |
 | `herby_wiki.py --woj X` | po `herby`, `herbyzpn`, `wiki` | herb z infoboksu artykułu pl.wikipedia (Special:FilePath, 512 px) + herb regiowyniki z `idMeczowe` |
 | `herby_tlo.py --woj X` | po wszystkich etapach herbów | kontrola kanału alfa: herby-„kwadraty” z jednolitym kolorowym tłem → tło usunięte (ten sam proces wytnij/256 px); kwadratowe z natury wypisane do kontroli |
+| `kibice_symetria.py --woj X` | po `kibice` (i `kibice_so.py --scal`), przed `ts` | listy zgód/kos: nazwa bez roku („KKS Kalisz”) → nazwa klubu w grze („KKS 1925 Kalisz”); relacja zwrotna dopisana u drugiego klubu z wpisem w `kibice.json` (wpisy ręczne `grupyKibicow.ts` bez zmian) |
+| `wiki_dodatkowe.py --woj X` | po `wiki` | „wiki+”: artykuły pl.wikipedia dla klubów bez dopasowania — tytuły z kategorii (głęb. 2) i tytuły bezpośrednie (`?action=raw`: pełna nazwa, bez formy prawnej, „(piłka nożna)”); ścisłe dopasowanie słów + miejscowość w tytule/infoboksie; zapis do `wiki.json` (`"dopasowanie": "wiki+"`) |
+| `kibice_so.py --woj X --scal` | po `kibice`, przed `model` | pola strukturalne kart ekip stadionowioprawcy.net (zgody/układy/kosy/grupy → flagi); tylko relacje z klubami w grze, odbicie symetryczne; kluby z wpisem ręcznym w `grupyKibicow.ts` pomijane (lista `pominiete`) |
+| `minut90.py --woj X` / `--scal` | pobranie raz; `--scal` po KAŻDYM `model` | karty klubów 90minut.pl (http, ISO-8859-2): rok założenia, barwy, pojemność, wymiary boiska — tylko braki; dopasowanie grup i drużyn po słowach (bez form prawnych, rezerwy osobno, próg 0,55) |
+| `kontrola.py --woj X` | po `minut90.py --scal`, przed `ts` | herby-zaślepki (ten sam plik u ≥ 3 klubów, kryte rogi), barwy 90minut > futbolowo przy niezgodności, pojemność nierealna dla szczebla, ta sama drużyna w dwóch grupach |
 
 ## Konfiguracja województwa (`konfig/<woj>.json`)
 

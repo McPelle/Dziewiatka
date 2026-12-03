@@ -3,6 +3,7 @@
 //   import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun } from "../dzwiek/zgodnosc";
 // oraz ustawieniem DZWIEK_3D_NOWY = true (MeczNaZywo startuje wtedy nowy silnik także w widoku 3D).
 import { dzwiekMeczu, ustawWyciszenieMeczu, wyciszonyMecz } from "./dzwiekMeczu";
+export { ustawKamereDzwieku } from "../leniwe/dzwiekPrzestrzenny";
 
 /** Czy widok 3D używa nowego silnika (włączyć razem z podmianą importu w Mecz3D.tsx). */
 export const DZWIEK_3D_NOWY = true;
@@ -13,7 +14,8 @@ export function startDzwieku(frekwencja: number) { if (!dzwiekMeczu.aktywny) dzw
 export const stopDzwieku = () => dzwiekMeczu.stop();
 export const wycisz = (w: boolean) => ustawWyciszenieMeczu(w);
 export const czyWyciszony = () => wyciszonyMecz();
-export const napiecie = (n: number, _pan?: number) => dzwiekMeczu.napiecie(n);
+/** Napięcie akcji 0–1 i pozycja piłki wzdłuż boiska (−1…1; Mecz3D podaje bx/52) — piłka dla dźwięku przestrzennego. */
+export const napiecie = (n: number, pan?: number) => { dzwiekMeczu.napiecie(n); if (pan != null && Number.isFinite(pan)) dzwiekMeczu.ustawPilke(pan); };
 export function gwizdek(dlugi = false, ile = 1) { dzwiekMeczu.zdarzenie("gwizdek", { rodzaj: ile >= 3 ? "potrojny" : ile === 2 ? "podwojny" : dlugi ? "dlugi" : "krotki" }); }
 export function kopniecie(sila = 1) { dzwiekMeczu.zdarzenie("kopniecie", { rodzaj: sila >= 0.8 ? "strzal" : sila >= 0.35 ? "podanie" : "przyjecie", sila: Math.max(0.2, sila) }); }
 export function reakcjaTrybun(typ: "gol" | "zawod" | "ooo", przyspiewka = false, sila = 1) {

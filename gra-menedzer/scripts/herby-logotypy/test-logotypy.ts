@@ -32,16 +32,22 @@ const gen = fs.readFileSync(path.join(__dirname, "../../src/ui/logaLigGen.ts"), 
 const dokl = new Map([...gen.matchAll(/^  ("(?:[^"\\]|\\.)*"): \{ src: require\("\.\.\/\.\.\/(assets\/ligi\/[^"]+)"\)/gm)].map((m) => [JSON.parse(m[1]) as string, m[2]]));
 const wzory = [...gen.matchAll(/^  \[\/(.*)\/, \{ src: require\("\.\.\/\.\.\/(assets\/ligi\/[^"]+)"\)/gm)].map((m) => [new RegExp(m[1]), m[2]] as const);
 const emblemat = (n: string) => dokl.get(n) ?? wzory.find(([w]) => w.test(n))?.[1];
-const naWoj: Record<string, { e: number; z: number; zLista: string[] }> = {};
+// kategorie: emblemat ligi (oryginalny emblemat rozgrywek), znak podokręgu (organizator grupy), znak ZPN (gdy emblemat ligi publicznie nie istnieje)
+const naWoj: Record<string, { e: number; p: number; z: number; zLista: string[] }> = {};
 const bezPliku: string[] = [];
 for (const n of ligi) {
-  if (!/IV liga|V liga|okręg|Klasa [ABC]/i.test(n)) continue; // tylko szczeble wojewódzkie
-  const w = (wojLigi(n) ?? ["?"]).join("/");
-  const r = (naWoj[w] ??= { e: 0, z: 0, zLista: [] });
+  if (!/IV liga|V liga|okręg|Klasa [ABC]/i.test(n) || !wojLigi(n)) continue; // tylko szczeble wojewódzkie
+  const w = wojLigi(n)!.join("/");
+  const r = (naWoj[w] ??= { e: 0, p: 0, z: 0, zLista: [] });
   const e = emblemat(n);
-  if (e) { r.e++; if (!fs.existsSync(path.join(__dirname, "../..", e))) bezPliku.push(`${n} → ${e}`); } else { r.z++; r.zLista.push(`${n} → ${kluczLogoLigi(n)}`); }
+  if (e && !fs.existsSync(path.join(__dirname, "../..", e))) bezPliku.push(`${n} → ${e}`);
+  const k = e ? path.basename(e, ".png") : kluczLogoLigi(n) ?? "";
+  if (/_pod_/.test(k)) r.p++;
+  else if (/^zpn/.test(k)) { r.z++; r.zLista.push(`${n} → ${k}`); }
+  else r.e++;
 }
-console.log(`\nemblematy lig: ${dokl.size} nazw dokładnych, ${wzory.length} wzorów`);
-for (const [w, r] of Object.entries(naWoj).sort()) console.log(`${w.padEnd(22)} emblemat oryginalny: ${String(r.e).padStart(3)}  znak ZPN/inne logo: ${String(r.z).padStart(3)}`);
+console.log(`\nemblematy lig z generatora: ${dokl.size} nazw dokładnych, ${wzory.length} wzorów`);
+console.log(`${"województwo".padEnd(22)} emblemat ligi  znak podokręgu  znak ZPN`);
+for (const [w, r] of Object.entries(naWoj).sort()) console.log(`${w.padEnd(22)} ${String(r.e).padStart(13)}  ${String(r.p).padStart(14)}  ${String(r.z).padStart(8)}`);
 if (process.argv.includes("--lista")) for (const [w, r] of Object.entries(naWoj).sort()) for (const x of r.zLista) console.log(`  [${w}] ${x}`);
 if (bezPliku.length) { console.log("BŁĄD — emblemat bez pliku:", bezPliku); process.exit(1); }

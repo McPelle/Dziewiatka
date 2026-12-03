@@ -131,6 +131,7 @@ export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; k
     for (const o of Array.isArray(grupa) ? grupa : []) if (o && o.dna == null) { o.dna = dnaSedziego(o); n++; }
   odwiedz((s as { kadraSedziow?: unknown }).kadraSedziow, 0); // sędziowie kolegium ZPN (engine/generatorSedziow) — DNA z ziarna, tu tylko pilnowanie unikalności
   odwiedz((s as { dyscyplina?: { osoby?: unknown } }).dyscyplina?.osoby, 0); // składy orzekające (generatorDyscypliny) — DNA z trwałego id
+  odwiedz((s as { zycieKlubu?: { osoby?: unknown } }).zycieKlubu?.osoby, 0); // ludzie klubu gracza (generatorZyciaKlubu) — DNA z trwałego id
   if (s.trenerDna == null) { s.trenerDna = noweDna(); n++; }
   // trenerzy klubów (AI): trwałe id osoby + DNA z niego — nowy trener w klubie = nowa twarz, chód i charakter
   for (const k of Object.values(s.kluby ?? {}) as { trenerImie?: string; trenerNazwisko?: string; trenerKraj?: string; trenerId?: string; trenerDna?: number }[]) {

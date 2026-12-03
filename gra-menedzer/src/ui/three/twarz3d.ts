@@ -244,11 +244,11 @@ void main(){
   float brodka = smoothstep(0.031, 0.016, ax + (szum(p * 300.0) - 0.5) * 0.008) * smoothstep(-0.072, -0.085, p.y) * step(-0.14, p.y) * smoothstep(-0.05, -0.03, p.z);
   float z = 0.0, gest = 0.0;
   if (zs < 0.5) { z = 0.0; }
-  else if (zs < 1.5) { z = region; gest = 0.3; }
+  else if (zs < 1.5) { z = region; gest = 0.42; }
   else if (zs < 2.5) { z = region; gest = 0.7 + 0.2 * uZar.y; }
   else if (zs < 3.5) { z = region; gest = 0.95; }
   else if (zs < 4.5) { z = max(brodka, wasy) * smoothstep(1.0, 1.15, usta); gest = 0.85; }
-  else if (zs < 5.5) { z = max(region * 0.45, wasyK * smoothstep(1.0, 1.12, usta)); gest = 0.8; }
+  else if (zs < 5.5) { z = max(region * 0.35, wasyK * smoothstep(1.0, 1.12, usta)); gest = mix(0.42, 0.97, wasyK); }
   else { z = wasy * smoothstep(1.0, 1.1, usta); gest = 0.85; }
   float kropki = mix(0.55, 1.0, szum(p * 420.0 + 7.0)) * mix(0.7, 1.0, szum(p * 140.0));
   float pokrycieZ = z * mix(kropki * gest, kropki, smoothstep(0.75, 0.95, gest));
@@ -377,7 +377,7 @@ void main(){
   vec3 tn = texture2D(tSplot, vec2(p.x, p.y) * 34.0).xyz * 2.0 - 1.0;
   float f1 = szum(p * vec3(28.0, 16.0, 28.0)) - 0.5, f2 = szum(p * vec3(28.0, 16.0, 28.0) + 9.0) - 0.5;
   n = normalize(n + vec3(tn.xy * 0.22, 0.0) + vec3(f1, f2 * 0.6, 0.0) * 0.35 * (1.0 - sc));
-  float ao = mix(0.55, 1.0, smoothstep(-0.03, -0.004, d)) * (gl_FrontFacing ? 1.0 : 0.35); // cień pod kołnierzem i wnętrze
+  float ao = mix(0.55, 1.0, smoothstep(-0.03, -0.004, d)) * (gl_FrontFacing ? 1.0 : 0.35) * mix(0.72, 1.0, smoothstep(0.21, 0.1, abs(p.x))); // cień pod kołnierzem, wnętrze, bryła barków
   if (!gl_FrontFacing) n = -n;
   vec3 kol = swiatloSkory(n, v, alb, 0.12, 0.85, ao, 0.0);
   gl_FragColor = vec4(tonuj(kol), 1.0);

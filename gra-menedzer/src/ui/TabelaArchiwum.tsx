@@ -4,8 +4,9 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { nazwaGrupyArchiwum, ZRODLO_ARCHIWUM, type GrupaArchiwum } from "../data/archiwum";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { Ikona } from "./Ikona";
 
-const ZNAK: Record<string, string> = { A: "⬆️", S: "⬇️" };
+const ZNAK: Record<string, { z: string; k: string }> = { A: { z: "▲", k: K.zielony }, S: { z: "▼", k: K.czerwony } };
 
 export function TabelaArchiwum({ grupa, wyrozniona, onClose }: { grupa: GrupaArchiwum | null; wyrozniona?: string; onClose: () => void }) {
   return (
@@ -14,8 +15,8 @@ export function TabelaArchiwum({ grupa, wyrozniona, onClose }: { grupa: GrupaArc
         <View style={[st.arkusz, { maxHeight: "94%" }]}>
           {grupa ? (
             <ScrollView contentContainerStyle={{ padding: 16 }}>
-              <Text style={st.naglowek}>📜 {nazwaGrupyArchiwum(grupa)}</Text>
-              <Text style={[st.maly, { marginBottom: 8 }]}>Tabela końcowa — prawdziwe dane ({ZRODLO_ARCHIWUM}). ⬆️/⬇️ — szczebel w następnym sezonie wg archiwum.</Text>
+              <View style={[st.wiersz, { gap: 6, marginBottom: 4 }]}><Ikona nazwa="slupki" rozmiar={20} /><Text style={[st.naglowek, { marginBottom: 0, flex: 1 }]}>{nazwaGrupyArchiwum(grupa)}</Text></View>
+              <Text style={[st.maly, { marginBottom: 8 }]}>Tabela końcowa — prawdziwe dane ({ZRODLO_ARCHIWUM}). ▲/▼ — szczebel w następnym sezonie wg archiwum.</Text>
               <View style={[st.wiersz, { paddingVertical: 3 }]}>
                 <Text style={[st.maly, { width: 24 }]}>#</Text>
                 <Text style={[st.maly, { flex: 1 }]}>Drużyna</Text>
@@ -30,7 +31,7 @@ export function TabelaArchiwum({ grupa, wyrozniona, onClose }: { grupa: GrupaArc
                   <View key={`${w.miejsce}-${w.nazwa}`} style={[st.wiersz, { paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia, backgroundColor: tlo }]}>
                     <Text style={{ width: 24, color: K.szary, fontWeight: "800" }}>{w.miejsce}.</Text>
                     <Text style={[st.tekst, { flex: 1, fontSize: 13.5, fontWeight: moj ? "900" : "500", color: moj ? M.akcent : K.tekst }]} numberOfLines={1}>
-                      {w.nazwa}{w.klubGry && w.klubGry !== w.nazwa ? <Text style={{ color: K.szary, fontSize: 11 }}> ({w.klubGry})</Text> : null}{ZNAK[w.wynik] ? ` ${ZNAK[w.wynik]}` : ""}
+                      {w.nazwa}{w.klubGry && w.klubGry !== w.nazwa ? <Text style={{ color: K.szary, fontSize: 11 }}> ({w.klubGry})</Text> : null}{ZNAK[w.wynik] ? <Text style={{ color: ZNAK[w.wynik].k, fontSize: 11 }}> {ZNAK[w.wynik].z}</Text> : null}
                     </Text>
                     <Text style={[st.maly, { width: 30, textAlign: "right" }]}>{w.m ?? "—"}</Text>
                     <Text style={[st.maly, { width: 54, textAlign: "right" }]}>{w.bz != null ? `${w.bz}:${w.bs}` : "—"}</Text>

@@ -9,9 +9,9 @@ cd gra-menedzer
 python3 scripts/herby-logotypy/pokrycie.py [woj …] [--braki] [--json plik]   # % drużyn z oryginalnym herbem, per liga; lista braków
 python3 scripts/herby-logotypy/herby_dobierz.py [--woj …] [--sucho --podglad KATALOG] [--ulepsz]
 python3 scripts/herby-logotypy/arkusz.py KATALOG arkusz.png                   # podgląd wyciętych herbów (kontrola wzrokowa)
-python3 scripts/herby-logotypy/logotypy.py [--podglad]                        # znaki 6 ZPN → assets/ligi/zpn_*.png + emblematy lig MZPN → assets/ligi/maz_*.png, src/ui/logaLigGen.ts
+python3 scripts/herby-logotypy/logotypy.py [--podglad]                        # znaki 6 ZPN → assets/ligi/zpn_*.png + emblematy lig (tabela EMBLEMATY) → assets/ligi/{maz,wlkp,swk,sla_pod,pkr_pod}_*.png, src/ui/logaLigGen.ts
 python3 scripts/herby-logotypy/arkusz_kontrolny.py KATALOG [woj …]            # arkusz WSZYSTKICH drużyn (herb jak w grze; czerwona ramka = brak, żółta = 100 px)
-npx tsx scripts/herby-logotypy/test-logotypy.ts                               # dobór logo dla każdej ligi w danych gry
+npx tsx scripts/herby-logotypy/test-logotypy.ts [--lista]                     # dobór logo dla każdej ligi; tabela województwo × emblemat ligi / znak podokręgu / znak ZPN
 ```
 
 Po dopisaniu herbów pliki gry odświeża pipeline województw: `python3 scripts/wojewodztwa/generuj.py --woj <woj> --od model`
@@ -51,8 +51,20 @@ po nazwach sponsorskich: Decathlon, MetaLaser/REDBOX/PROTON, Macron 4. Liga). Li
 województwach nie mają publicznych logotypów w jakości gry (WZPN: znak „LIGA IV” tylko ~55 px w grafice MetaLaser) —
 pokazujemy znak związku, jak wcześniej dla podlaskiego/lubuskiego. Naszywek ligowych IV ligi i niżej gra nie rysuje (realia).
 
-Emblematy poszczególnych grup Mazowieckiego ZPN (Decathlon IV/V liga, okręgówki, klasy A i B z ich sponsorami — pliki
-z mzpn.pl) trafiają do `src/ui/logaLigGen.ts`; `LogoLigi.tsx` sprawdza ten słownik (po nazwie ligi) przed znakiem związku.
+## Emblematy lig (tabela `EMBLEMATY` w `logotypy.py` → `src/ui/logaLigGen.ts`)
+
+`LOGA_LIG_GEN` — dokładna nazwa ligi w grze; `LOGA_LIG_WZORY` — wyrażenie regularne (jeden emblemat na szczebel/podokręg).
+`LogoLigi.tsx` sprawdza oba przed kluczami z `logoKlucz.ts` (szerokie emblematy ograniczone do 1,6× wysokości).
+
+- mazowieckie: każda grupa osobno — Decathlon IV/V liga (mzpn.pl 2025), KEEZA okręgówki/A/B (pakiety ZIP mzpn.pl 2026/03);
+  B Warszawa VIII nie ma pliku w pakiecie → znak MZPN;
+- wielkopolskie: MetaLaser IV, REDBOX V i okręgowa, PROTON A i B (wielkopolskizpn.pl/logotypy-rozgrywek, wersje na ciemne tło);
+- świętokrzyskie: KEEZA 4 liga / okręgowa / A / B (szpnkielce.pl, 2025-08);
+- śląskie: klasy A/B/C — znak podokręgu Śl. ZPN (slzpn.pl, 150 px), Żywiec — własne emblematy klas;
+- podkarpackie: okręgówki i klasy A/B — znaki podokręgów Rzeszów/Dębica/Jarosław/Krosno/Stalowa Wola z wektorowej
+  „rodziny znaków” Podkarpackiego ZPN (podkarpackizpn.pl/logo/, PDF, str. 3: prostokąt tła usuwany w SVG, render 1000 dpi).
+
+Pliki archiwów i dużych PNG są pobierane raz (pamięć `_PAMIEC`); strony z wyzwaniem anty-botowym są odrzucane.
 
 ## Zasady
 

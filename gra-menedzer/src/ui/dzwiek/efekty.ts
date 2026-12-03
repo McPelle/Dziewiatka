@@ -19,8 +19,14 @@ function wzorGwizdka(r: RodzajGwizdka, los: Los): [number, number, number][] {
   }
 }
 /** Gwizdek z kulką (typu „Thunderer”): ton ~2,6–3,4 kHz, kulka daje nieregularny warkot 25–50 Hz (AM+FM), oddech i „chuch” ataku. */
-export function gwizdek(rodzaj: RodzajGwizdka, los: Los, sr: number, fSedziego?: number): Float32Array {
-  const wz = wzorGwizdka(rodzaj, los);
+export function gwizdek(rodzaj: RodzajGwizdka, los: Los, sr: number, fSedziego?: number, styl?: { dl: number; sila: number; atak: number; drobne: number }): Float32Array {
+  // styl sędziego (przestrzen/sedzia.ts): dłuższe dmuchnięcia u surowych, krótkie „pyk” u puszczających grę, siła, atak
+  const mnD = styl ? styl.dl * (rodzaj === "krotki" ? styl.drobne : 1) : 1, mnS = styl?.sila ?? 1;
+  const surowy = wzorGwizdka(rodzaj, los), wz: [number, number, number][] = [];
+  for (let i = 0; i < surowy.length; i++) {
+    const [t0, d, sl] = surowy[i], przerwa = i ? t0 - surowy[i - 1][0] - surowy[i - 1][1] : 0;
+    wz.push([i ? wz[i - 1][0] + wz[i - 1][1] + przerwa : 0, d * mnD, Math.min(1.15, sl * mnS)]);
+  }
   const f0 = fSedziego ?? los.od(2650, 3300);
   const end = wz[wz.length - 1][0] + wz[wz.length - 1][1] + 0.15;
   const n = Math.ceil(end * sr), out = new Float32Array(n);
@@ -28,7 +34,7 @@ export function gwizdek(rodzaj: RodzajGwizdka, los: Los, sr: number, fSedziego?:
   for (const [t0, dur, sila] of wz) {
     const s0 = Math.floor(t0 * sr), sN = Math.ceil((dur + 0.08) * sr);
     const dK = new Dryf(los.pod(`k${t0}`), sr, 9), dP = new Dryf(los.pod(`p${t0}`), sr, 3);
-    const at = los.od(0.012, 0.03), rel = los.od(0.03, 0.06);
+    const at = los.od(0.012, 0.03) / (styl?.atak ?? 1), rel = los.od(0.03, 0.06);
     let faza = 0, fazaK = los.f(), glebK = los.od(0.5, 0.9);
     const kulkaHz = los.od(28, 44);
     for (let i = 0; i < sN && s0 + i < n; i++) {

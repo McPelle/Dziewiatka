@@ -4,7 +4,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { Atrybuty, AtrybutKlucz, Cecha, KontraktTyp, Noga, Pozycja, PozycjaSzczegolowa, StanGry, TwarzCechy, Zawodnik } from "../engine/types";
-import { domyslneCechy, LICZBA, SKORY, Twarz, WLOSY } from "./Twarz";
+import { domyslneCechy, SKORY, Twarz, WLOSY } from "./Twarz";
+import { strojPortretu } from "./strojeDane";
+import { sponsorzyStroju } from "./sponsorzyStroju";
+import { uriHerbu } from "./Herb";
 import { nowyZawodnik, zakresUmiej, zmienNumer } from "../engine/swiat";
 import { generujAtrybuty, kluczoweAtryby, overall, SKILL } from "../engine/atrybuty";
 import { ETYKIETA_POZ, KAT_POZ } from "../data/pozycje";
@@ -15,8 +18,10 @@ import { M } from "./motyw";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGI: [Noga, string][] = [["prawa", "Prawa"], ["lewa", "Lewa"], ["obie", "Obie nogi"]];
-const STYLE = ["Krótkie", "Bardzo krótkie", "Z przedziałkiem", "Łysy", "Kręcone"];
-const ZAROST = ["Bez zarostu", "Broda"];
+const STYLE = ["Krótkie", "Bardzo krótkie", "Z przedziałkiem", "Łysy", "Kręcone", "Średnie zaczesane"];
+const ZAROST = ["Bez zarostu", "Kilkudniowy", "Broda", "Wąsy"];
+/** Cechy twarzy w zakresie kreatora: style 6 i 7 (dawne duplikaty) → odpowiedniki z listy, zarost 0–3. */
+const wKreatorze = (t: TwarzCechy): TwarzCechy => ({ ...t, stylWlosow: [0, 1, 2, 3, 4, 5, 2, 1][Math.abs(Math.floor(t.stylWlosow || 0)) % 8], zarost: Math.abs(Math.floor(t.zarost || 0)) % 4 });
 const KRAJE = ["Polska", ...NARODOWOSCI.map((n) => n.kraj).filter((k, i, a) => a.indexOf(k) === i).sort((a, b) => a.localeCompare(b, "pl"))];
 const POZ_SZ: PozycjaSzczegolowa[] = ["BR", "LO", "SO", "PO", "LWA", "PWA", "DP", "SP", "LP", "PP", "OP", "LS", "PS", "NAP", "DN"];
 const ATR_NAZWA: Record<AtrybutKlucz, string> = { br: "🧤 Bramkarstwo", obr: "🛡 Obrona", czy: "🧠 Czytanie gry", pod: "🎯 Podania", dry: "🪄 Drybling", str: "⚽ Strzał", szy: "⚡ Szybkość", fiz: "💪 Fizyczność", prz: "🫅 Przywództwo" };
@@ -93,7 +98,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     setDodatkowe(z.pozycjeDodatkowe ?? []); setNoga(z.noga); setWiek(String(z.wiek)); setWzrost(z.wzrost ? String(z.wzrost) : "");
     setNumer(String(z.numer || "")); setAtr(z.atrybuty ?? generujAtrybuty(z.poz, z.umiej, z.wiek)); setPotencjal(String(Math.round(z.potencjal)));
     setCechyZ(z.cechy ?? []); setKontraktDo(String(z.kontraktDo)); setKontraktTyp(z.kontraktTyp); setPensja(String(z.pensja ?? 0));
-    setWychowanek(!!z.wychowanek); setZdjecie(z.zdjecie); setTwarz(z.twarz ?? domyslneCechy(z.imie + z.nazwisko, z.kraj));
+    setWychowanek(!!z.wychowanek); setZdjecie(z.zdjecie); setTwarz(wKreatorze(z.twarz ?? domyslneCechy(z.imie + z.nazwisko, z.kraj)));
     setTryb(z.zdjecie ? "zdjecie" : "kreator"); setKraj(z.kraj ?? "Polska");
   }, [zawodnikId, szkic]);
 
@@ -149,9 +154,13 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     odswiez(); onClose();
   };
 
+  // portret w stroju klubu zawodnika (kreator: klub gracza) — ta sama koszulka 3D co w grze
+  const klubP = s.kluby[z?.klubId ?? s.mojKlub];
+  const kitP = strojPortretu(s, { id: z?.id ?? "nowy", klubId: klubP?.id, poz: KAT_POZ[pozS] });
+  const strojP = { jersey: kitP.baza, dodatek: kitP.dodatek, wzor: kitP.wzorSvg ?? kitP.wzor, sponsor: klubP ? sponsorzyStroju(s, klubP).piers : undefined, herb: klubP ? uriHerbu(klubP) : null };
   const Karta = () => (
     <View style={[st.karta, { marginHorizontal: 0, flexDirection: "row", gap: 12, alignItems: "center", borderColor: KOLOR_POZ[poz] }]}>
-      <Twarz seed={imie + nazwisko} rozmiar={70} zdjecie={tryb === "zdjecie" ? zdjecie : undefined} cechy={twarz} kraj={kraj} />
+      <Twarz seed={imie + nazwisko} rozmiar={70} zdjecie={tryb === "zdjecie" ? zdjecie : undefined} cechy={twarz} kraj={kraj} wiek={liczba(wiek, 15, 45, 0) || undefined} {...strojP} />
       <View style={{ flex: 1 }}>
         <Text style={[st.tytul, { fontSize: 18 }]} numberOfLines={1}>{imie || "Imię"} {nazwisko || "Nazwisko"}</Text>
         <Text style={st.maly}>{ETYKIETA_POZ[pozS]} · {liczba(wiek, 15, 45, 0) || "?"} l. · {kraj}{wzrost ? ` · ${wzrost} cm` : ""}</Text>
@@ -207,7 +216,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                 </View>
                 <View style={[st.wiersz, { gap: 14, alignItems: "flex-start", marginTop: 10 }]}>
                   <View style={{ alignItems: "center", gap: 4 }}>
-                    <Twarz seed={imie + nazwisko} rozmiar={110} zdjecie={tryb === "zdjecie" ? zdjecie : undefined} cechy={twarz} kraj={kraj} />
+                    <Twarz seed={imie + nazwisko} rozmiar={110} zdjecie={tryb === "zdjecie" ? zdjecie : undefined} cechy={twarz} kraj={kraj} wiek={liczba(wiek, 15, 45, 0) || undefined} {...strojP} />
                     <Text style={[st.maly, { fontSize: 10.5 }]}>podgląd</Text>
                   </View>
                   {tryb === "kreator" ? (
@@ -217,10 +226,10 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                       <Text style={[st.maly, { fontWeight: "800" }]}>Kolor włosów</Text>
                       <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{WLOSY.map((c, i) => <Pressable key={c} onPress={() => setTwarz({ ...twarz, wektor: true, wlosy: i })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, borderWidth: twarz.wlosy === i ? 3 : 1, borderColor: twarz.wlosy === i ? M.akcent : K.liniaMocna }} />)}</View>
                       <Text style={[st.maly, { fontWeight: "800" }]}>Fryzura</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{STYLE.slice(0, LICZBA.style).map((n, i) => <Chip key={n} akt={twarz.stylWlosow === i} t={n} onP={() => setTwarz({ ...twarz, wektor: true, stylWlosow: i })} />)}</View>
+                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{STYLE.map((n, i) => <Chip key={n} akt={twarz.stylWlosow === i} t={n} onP={() => setTwarz({ ...twarz, wektor: true, stylWlosow: i })} />)}</View>
                       <Text style={[st.maly, { fontWeight: "800" }]}>Zarost</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{ZAROST.slice(0, LICZBA.zarost).map((n, i) => <Chip key={n} akt={twarz.zarost === i} t={n} onP={() => setTwarz({ ...twarz, wektor: true, zarost: i })} />)}</View>
-                      <Pressable onPress={() => setTwarz({ ...domyslneCechy(imie + nazwisko + Math.random(), kraj), wektor: true })} style={[st.przyciskMaly, { alignSelf: "flex-start" }]}><Text style={st.przyciskMalyTekst}>🎲 Losuj twarz</Text></Pressable>
+                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{ZAROST.map((n, i) => <Chip key={n} akt={twarz.zarost === i} t={n} onP={() => setTwarz({ ...twarz, wektor: true, zarost: i })} />)}</View>
+                      <Pressable onPress={() => setTwarz(wKreatorze({ ...domyslneCechy(imie + nazwisko + Math.random(), kraj), wektor: true }))} style={[st.przyciskMaly, { alignSelf: "flex-start" }]}><Text style={st.przyciskMalyTekst}>🎲 Losuj twarz</Text></Pressable>
                     </View>
                   ) : (
                     <View style={{ flex: 1, gap: 8 }}>

@@ -36,6 +36,7 @@ npx tsx scripts/wydajnosc/profilSilnika.ts --zakres start --profil /tmp/s.cpupro
 | `--profil` | profil CPU (CDP) nowej kariery, dni i ekranów → `profil.cpuprofile` + ranking funkcji |
 | `--bez-3d` / `--bez-sezonow` | pomija mecz 3D / przebieg 3 sezonów headless |
 | `--scenariusz KOD` | kariera headless (format `scripts/testy-gry`), domyślnie `20261203:slaskie-b-bytom:4:istniejacy:kariera:0` |
+| `--gra KATALOG` | kopia gry dla przebiegu headless (np. migawka kodu „przed”) |
 
 Wyniki: `$SCRATCH/wydajnosc/historia.json` (wszystkie pomiary), `ostatni.json`, `audyt3d/raport.html`, `profil.cpuprofile`
 (`$SCRATCH` = katalog roboczy sesji albo `$WYDAJNOSC_TMP`). **Kod wyjścia 3 = alarm**: któraś metryka pogorszyła się o

@@ -10,8 +10,8 @@ import { BETON_TEX, BLACHA_TEX } from "./zasoby/konstrukcje";
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
-import { podzialTrybun } from "../WidokStadionu";
-import { ksztaltStadionu, type KsztaltStadionu, type TrybunaKsztalt } from "../../data/ksztaltyStadionow";
+import { ksztaltOgolny, ksztaltZDachami } from "./ksztaltTrybun";
+import { ksztaltStadionu } from "../../data/ksztaltyStadionow";
 import { DL, SZ, Geo, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
 import { dodajDetale, dnaStadionu, lokalneFirmy, paletaBand } from "./detaleStadionu";
@@ -321,26 +321,6 @@ export function zuzycieMurawy(s: StanGry, klub: Klub, nisko: boolean, mokro: boo
   const odrost = (s.kolejka ?? 0) > (liga?.terminarz.length ?? 30) / 2 ? 0.55 : 1; // runda wiosenna: murawa po zimie częściowo odrośnięta
   const typ = klub.murawa === "podgrzewana" ? 0.35 : klub.murawa === "sztuczna" ? 0.1 : nisko ? 1 : 0.65;
   return Math.min(0.85, (mecze * 0.07 * odrost + (mokro ? 0.08 : 0)) * typ);
-}
-
-/** Typowy stadion (kluby bez prawdziwego kształtu): trybuny wg pojemności — jak dotąd (podzialTrybun). */
-function ksztaltOgolny(klub: Klub, kol1: string, kol2: string): KsztaltStadionu {
-  const { strony, narozniki } = podzialTrybun(klub.pojemnosc);
-  const trybuny: Partial<Record<Strona, TrybunaKsztalt>> = {};
-  for (const st of Object.keys(strony) as Strona[]) {
-    const m = strony[st]!, pelna = st === "S" || st === "N" ? DL + 4 : SZ + 4;
-    const dl = m < 1200 ? Math.min(pelna, 12 + m * 0.05) : pelna;
-    trybuny[st] = { u: m, d: dl / pelna, p: klub.pojemnosc >= 20000 && (st === "S" || st === "N") ? 2 : 1, stara: klub.poziom >= 6 };
-  }
-  return { trybuny, narozniki: narozniki > 0, krzeselka: [kol1, kol2], wzor: "pasy", opis: "typowy stadion wg pojemności" };
-}
-/** Dachy: z kształtu stadionu + rozbudowa zadaszenia w obiektach klubu (1 = główna, 2 = wzdłuż boiska, 3+ = wszystkie). */
-function ksztaltZDachami(ks: KsztaltStadionu, klub: Klub): KsztaltStadionu {
-  const zad = klub.obiekty?.zadaszenie ?? 0;
-  const zadaszone: Strona[] = zad >= 3 ? ["S", "N", "W", "E"] : zad === 2 ? ["S", "N"] : zad === 1 ? ["S"] : [];
-  const trybuny: Partial<Record<Strona, TrybunaKsztalt>> = {};
-  for (const st of Object.keys(ks.trybuny) as Strona[]) trybuny[st] = { ...ks.trybuny[st]!, dach: !!ks.trybuny[st]!.dach || zadaszone.includes(st) };
-  return { ...ks, trybuny };
 }
 
 /** Buduje cały stadion z otoczeniem. */

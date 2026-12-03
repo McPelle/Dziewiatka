@@ -159,7 +159,24 @@ async function przegladarka(wynik, szczegoly, URL) {
   wynik.sterta_kariera_mb = await sterta();
   if (!(await p.evaluate(() => !!window.__dz?.stan()))) throw new Error("brak haka window.__dz — kompilacja bez src/ui/pomiarWydajnosci.ts (przebuduj)");
 
-  // 3) okres przygotowawczy + N dni (jak przycisk „Dalej”: dalejDzien + odświeżenie widoku)
+  // 3) zakładki (dotknięcie paska) zaraz po starcie kariery (później konferencje/rozmowy zasłaniają pasek) — Event Timing:
+  //    od wejścia do namalowania klatki po obsłudze
+  console.log("• ekrany");
+  const ekrany = {};
+  for (const z of ["Skład", "Tabela", "Mecze", "Transfery", "Więcej", "Klub", "Skład", "Tabela", "Mecze", "Transfery", "Więcej", "Klub"]) {
+    const od = await p.evaluate(() => performance.now());
+    try { await p.getByText(z, { exact: true }).last().click({ timeout: 30000 }); }
+    catch (e) { console.log("  brak zakładki", z, String(e.message).split("\n").slice(0, 3).join(" | ")); await p.screenshot({ path: path.join(WY, "brak_zakladki.png") }).catch(() => {}); continue; }
+    await czekaj(1200);
+    const ms = await p.evaluate((od) => { const e = window.__wyd.zdarzenia.filter((x) => x[1] >= od && /pointer|click|mouse|touch/.test(x[0])); return e.length ? Math.max(...e.map((x) => x[2])) : 16; }, od);
+    (ekrany[z] ||= []).push(ms);
+  }
+  szczegoly.ekrany = Object.fromEntries(Object.entries(ekrany).map(([k, v]) => [k, Math.round(Math.min(...v))]));
+  const ek = Object.values(szczegoly.ekrany);
+  wynik.ekrany_sr_ms = Math.round(sr(ek)); wynik.ekrany_max_ms = Math.max(...ek);
+  console.log("  ", JSON.stringify(szczegoly.ekrany));
+  await zamknijFaze("ekrany");
+  // 4) okres przygotowawczy + N dni (jak przycisk „Dalej”: dalejDzien + odświeżenie widoku)
   console.log("• okres przygotowawczy");
   const okres = await p.evaluate(async () => {
     const D = window.__dz, s = D.stan(); let n = 0; const t0 = performance.now();
@@ -197,21 +214,6 @@ async function przegladarka(wynik, szczegoly, URL) {
   await zamknijFaze("dni");
   wynik.sterta_dni_mb = await sterta();
 
-  // 4) zakładki (dotknięcie paska) — Event Timing: od wejścia do namalowania klatki po obsłudze
-  console.log("• ekrany");
-  const ekrany = {};
-  for (const z of ["Skład", "Tabela", "Mecze", "Transfery", "Więcej", "Klub", "Skład", "Tabela", "Mecze", "Transfery", "Więcej", "Klub"]) {
-    const od = await p.evaluate(() => performance.now());
-    try { await p.getByText(z, { exact: true }).last().click({ timeout: 30000 }); } catch { console.log("  brak zakładki", z); continue; }
-    await czekaj(1200);
-    const ms = await p.evaluate((od) => { const e = window.__wyd.zdarzenia.filter((x) => x[1] >= od && /pointer|click|mouse|touch/.test(x[0])); return e.length ? Math.max(...e.map((x) => x[2])) : 16; }, od);
-    (ekrany[z] ||= []).push(ms);
-  }
-  szczegoly.ekrany = Object.fromEntries(Object.entries(ekrany).map(([k, v]) => [k, Math.round(Math.min(...v))]));
-  const ek = Object.values(szczegoly.ekrany);
-  wynik.ekrany_sr_ms = Math.round(sr(ek)); wynik.ekrany_max_ms = Math.max(...ek);
-  console.log("  ", JSON.stringify(szczegoly.ekrany));
-  await zamknijFaze("ekrany");
   szczegoly.fazy = fazy;
   wynik.dlugie_n = Object.values(fazy).reduce((a, f) => a + f.dlugie_n, 0); wynik.dlugie_ms = Object.values(fazy).reduce((a, f) => a + f.dlugie_ms, 0);
   if (profil) {
@@ -267,7 +269,8 @@ async function mecz3d(wynik, szczegoly, URL) {
 function sezony(wynik, szczegoly) {
   const kod = arg("--scenariusz", "20261203:slaskie-b-bytom:4:istniejacy:kariera:0");
   console.log("• 3 sezony headless (scripts/testy-gry/kariera.ts", kod + ")");
-  const r = spawnSync("npx", ["tsx", "scripts/testy-gry/kariera.ts", kod, JSON.stringify({ sezony: 3, szybko: true })], { cwd: GRA, encoding: "utf8", timeout: 3600000, maxBuffer: 1 << 28 });
+  // --gra KATALOG: inna kopia gry (np. migawka kodu „przed” do porównania)
+  const r = spawnSync("npx", ["tsx", "scripts/testy-gry/kariera.ts", kod, JSON.stringify({ sezony: 3, szybko: true })], { cwd: path.resolve(arg("--gra", GRA)), encoding: "utf8", timeout: 3600000, maxBuffer: 1 << 28 });
   const l = (r.stdout || "").split("\n").find((x) => x.startsWith("@@") && x.includes('"wynik"'));
   if (!l) { szczegoly.sezony_blad = (r.stderr || "").slice(-600); console.log("  błąd przebiegu headless"); return; }
   const w = JSON.parse(l.slice(2)).wynik;

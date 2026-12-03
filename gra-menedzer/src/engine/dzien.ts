@@ -27,6 +27,7 @@ import { mnoznikSesji } from "./treningLive";
 import type { StanGry, Zawodnik } from "./types";
 import { tydzienKursu } from "./licencje";
 import { rezyserDnia, decyzjeRezysera } from "./generatorWydarzen";
+import { decyzjeZycia, zycieKlubuDnia } from "./generatorZyciaKlubu";
 import { dzienTreningowy, generatorTreninguAktywny } from "./generatorTreningu/rozliczenie";
 import { opisDniaBezTreningu } from "./generatorTreningu/plan";
 
@@ -137,6 +138,7 @@ export function dalejDzien(s: StanGry): boolean {
   przetworzNegocjacje(s); dzienRynku(s); pzpnDzien(s); // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
   postepBudow(s); // budowy na stadionie idą dzień po dniu
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
+  zycieKlubuDnia(s); // studio życia klubu: ludzie, sprawy dnia, zebrania, decyzje (generatorZyciaKlubu/)
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).
   const pol = Math.ceil(ileKolejek(s) / 2);
   if (!s.okres && s.kolejka === pol && (s.dzien ?? 0) === 0 && s.zimaSezon !== s.sezon) { s.zimaSezon = s.sezon; rozpocznijOkres(s, "zima"); }
@@ -256,7 +258,7 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
       if (!o.mecze && d.typ === "mecz") { w.powod = "⚽ Dzień meczu — zagraj na żywo albo rozegraj sam."; break; }
       if (!o.mecze && d.typ === "puchar" && meczPucharuGracza(s) && !s.meczLivePuchar) { w.powod = "🏆 Mecz pucharowy Twojej drużyny — zagraj na żywo albo przejdź dalej."; break; }
     }
-    const k0 = kontuzjowani(), of0 = s.oferty.length, ot0 = (s.ofertyTrenera ?? []).length, n0 = czekajace(), okres0 = !!s.okres, dec0 = decyzjeRezysera(s).length;
+    const k0 = kontuzjowani(), of0 = s.oferty.length, ot0 = (s.ofertyTrenera ?? []).length, n0 = czekajace(), okres0 = !!s.okres, dec0 = decyzjeRezysera(s).length, dz0 = decyzjeZycia(s).length;
     const dzien = s.okres ? null : dzisiaj(s);
     const mecz = dalejDzien(s);
     w.dni++; if (mecz) w.mecze++;
@@ -266,6 +268,7 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
     if (o.stopOferta && (s.ofertyTrenera ?? []).length > ot0) { w.powod = "📞 Oferta pracy dla Ciebie od innego klubu."; break; }
     if (o.stopNegocjacje && czekajace() > n0) { w.powod = "✉️ Negocjacje czekają na Twoją decyzję."; break; }
     if (o.stopNegocjacje && decyzjeRezysera(s).length > dec0) { w.powod = `📌 ${decyzjeRezysera(s).at(-1)?.decyzja.tytul ?? "Sprawa"} — czeka na Twoją decyzję (karta „Do decyzji” w zakładce Klub).`; break; }
+    if (o.stopNegocjacje && decyzjeZycia(s).length > dz0) { w.powod = `📌 ${decyzjeZycia(s).at(-1)?.decyzja.tytul ?? "Sprawa klubu"} — czeka na Twoją decyzję (Więcej → Życie klubu).`; break; }
     if (o.stopOkres && okres0 !== !!s.okres) { w.powod = s.okres ? "❄️ Przerwa w rozgrywkach — zaczyna się okres przygotowawczy." : "🏟 Koniec przygotowań — startują rozgrywki!"; break; }
     if (mecz && !o.mecze) break;
     void dzien;

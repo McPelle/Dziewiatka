@@ -86,7 +86,9 @@ export interface StanZyciaKlubu {
   nastroj: number;             // atmosfera w klubie (0–100), wolno dryfuje
   zarzad?: Record<string, string>;   // rola → id osoby po wyborach (nowi ludzie w zarządzie)
   kadencja?: number;           // numer kadencji zarządu (rośnie po wyborach)
-  dziennik: { d: number; data: string; kody: string[] }[]; // ostatnie dni (kody spraw) — do UI i testów
+  dziennik: { d: number; data: string; kody: string[]; t?: string }[]; // ostatnie dni (kody spraw + najważniejsza sprawa) — UI, „Tydzień w klubie”
+  /** Ludzie klubu gracza z DNA (migawka do strażnika unikalności zapewnijDna — osoby z innych modułów, np. sztab, pominięte). */
+  osoby?: { id: string; imie: string; nazwisko: string; rola: string; dna: number }[];
   ostatnieWiesci?: number;     // licznikDni ostatniej wiadomości „z okolicy”
 }
 

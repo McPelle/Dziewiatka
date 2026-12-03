@@ -37,12 +37,12 @@ class PlanMocap:
 
 class KlipMocap:
     def __init__(self, nazwa, wzorzec, styl=None, opis='', lustro=False, petla=False, przytnij=None, w_miejscu=1.0, slizg_dozwolony=False,
-                 koniec_stoi=True):
+                 koniec_stoi=True, tempo=1.0):
         w = json.load(open(os.path.join(KAT, wzorzec + '.json')))
         kl = w['klatki']
         if przytnij: kl = kl[przytnij[0]:przytnij[1]]
         self.w = w; self.src = kl; self.n = nazwa; self.s = styl or {}; self.lustro = lustro; self.petla = petla
-        self.tempo = self.s.get('kadencja', 1.0)
+        self.tempo = self.s.get('kadencja', 1.0) * tempo  # tempo > 1: szybciej niż w nagraniu (np. wstawanie piłkarza w meczu)
         self.klatki = max(8, round((len(kl) - 1) / self.tempo)); self.T = self.klatki / 30.0
         self.opis = opis or w.get('opis', '')
         self.zrodlo = f"{w['zrodlo']} ({w['atrybucja']})"

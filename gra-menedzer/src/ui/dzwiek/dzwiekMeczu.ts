@@ -14,6 +14,8 @@ import { wykonajZlecenie, type DoWorkera, type Wynik, type ZWorkera, type Zlecen
 import { KOD_WORKERA } from "./workerKod";
 import { PRZYSPIEWKI } from "../../data/przyspiewki";
 import { doGlosu } from "../../engine/przyspiewki";
+import type { HakPrzestrzeni, PozycjaZdarzenia } from "./przestrzen/hak";
+import { reakcjaNaAkcje, type KontekstReakcji, type RodzajAkcji } from "./przestrzen/reakcje";
 
 // ——— ustawienia (localStorage) ———
 const LS = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -29,7 +31,7 @@ export function ustawGlosnoscTrybun(v: number) { zapiszLS("dzwiekMeczuTrybuny", 
 export function ustawWyciszenieMeczu(v: boolean) { zapiszLS("dzwiekMeczuWyciszony", v ? "1" : "0"); dzwiekMeczu.odswiezGlosnosc(); powiadom(); }
 
 /** Parametry startu meczu. */
-export interface StartDzwieku extends WejscieStadionu { widzow: number; emocja?: number; pogoda?: KodPogody; sedzia?: string; gospodarz?: string; gosc?: string }
+export interface StartDzwieku extends WejscieStadionu { widzow: number; emocja?: number; pogoda?: KodPogody; sedzia?: string; gospodarz?: string; gosc?: string; /** Kibice gości (klatka). */ gosciKibicow?: number }
 
 const SR_TLUM = 22050, SR_EF = 44100;
 const CIEZKIE: TypZdarzenia[] = ["gol", "golGosci", "pudlo", "uuu", "obrona", "gwizdy", "buczenie", "oklaski", "doping"];
@@ -37,7 +39,7 @@ const PULA: Partial<Record<TypZdarzenia, number>> = { gol: 2, pudlo: 1, uuu: 1, 
 const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 interface Zadanie { z: Zlecenie; gotowe: (w: Wynik) => void; prio: number; epoka: number; gen?: Praca<Wynik> }
-interface Petla { src: AudioBufferSourceNode; g: GainNode }
+interface Petla { src: AudioBufferSourceNode; g: GainNode; cel: AudioNode; sw?: GainNode; rodzaj: "gwar" | "pogoda" | "otoczenie" }
 
 class DzwiekMeczu {
   private ctx: AudioContext | null = null;
@@ -54,6 +56,9 @@ class DzwiekMeczu {
   private gospodarz = ""; private miasto = ""; private sedzia = ""; private dziala = false;
   private odblokowanie: (() => void) | null = null;
   private stat = { glownyMs: 0, maxMs: 0, zlecen: 0, wynikow: 0 };
+  /** Silnik przestrzenny (ładowany leniwie — przestrzen/index.ts) i jego hak. */
+  private hak: HakPrzestrzeni | null = null; private wyjscieDo: AudioNode | null = null;
+  private ciszaT: GainNode | null = null;
   /** Diagnostyka: czas pracy dźwięku na głównym wątku (ms), najdłuższy pojedynczy kawałek, czy działają workery. */
   statystyki() { return { ...this.stat, workery: !!this.workery, kolejkaGlowna: this.zadania.length, czeka: this.czekaja.size }; }
   private licz_(t0: number) { const d = teraz() - t0; this.stat.glownyMs += d; if (d > this.stat.maxMs) this.stat.maxMs = d; }
@@ -72,16 +77,17 @@ class DzwiekMeczu {
       const c = this.ctx!;
       this.p = profilStadionu(u); this.widzow = Math.max(0, Math.round(u.widzow)); this.emocja = this.emocjaCel = u.emocja ?? 0.2;
       this.gospodarz = u.gospodarz ?? u.nazwaKlubu ?? ""; this.miasto = u.miasto ?? ""; this.sedzia = u.sedzia ?? u.klucz;
+      this.gosci = Math.max(0, Math.round(u.gosciKibicow ?? 0));
       this.licz = {}; this.pula.clear(); this.wToku.clear(); this.ostatnie.clear();
       this.losAuto = new Los(`${u.klucz}|auto`);
       // łańcuch: [trybuny + boisko + pogłos] → przytłumienie (śnieg/mgła) → kompresor → głośność → wyjście
       this.wyj = c.createGain(); this.komp = c.createDynamicsCompressor(); this.komp.threshold.value = -14; this.komp.ratio.value = 3; this.komp.attack.value = 0.01; this.komp.release.value = 0.25;
       this.przytl = c.createBiquadFilter(); this.przytl.type = "lowpass"; this.przytl.frequency.value = 18000;
       const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 45; // bez dudnienia poniżej słyszalnego basu
-      this.przytl.connect(hp); hp.connect(this.komp); this.komp.connect(this.wyj); this.wyj.connect(c.destination);
-      this.trybuny = c.createGain(); this.boisko = c.createGain(); this.trybuny.connect(this.przytl); this.boisko.connect(this.przytl);
+      this.przytl.connect(hp); hp.connect(this.komp); this.komp.connect(this.wyj); this.wyj.connect(this.wyjscieDo ?? c.destination);
+      this.trybuny = c.createGain(); this.boisko = c.createGain(); this.ciszaT = c.createGain(); this.trybuny.connect(this.ciszaT); this.ciszaT.connect(this.przytl); this.boisko.connect(this.przytl);
       this.poglos = c.createConvolver(); this.poglos.normalize = false; this.wysylka = c.createGain(); this.wysylka.gain.value = POZIOMY.poglos;
-      this.zlec({ r: "ir", p: this.p, zap: this.widzow / this.p.pojemnosc, sr: SR_TLUM }, (w) => { if (this.poglos) this.poglos.buffer = this.bufor(w); }, 0, true);
+      this.przebudujPoglos();
       this.wysylka.connect(this.poglos); this.poglos.connect(this.przytl);
       this.dziala = true; this.odswiezGlosnosc();
       // kolejność pracy w tle: gwar spokojny → gol → reszta puli → gwar wrzący → pogoda/otoczenie
@@ -90,7 +96,7 @@ class DzwiekMeczu {
       this.zbudujGwar(0.85, "B");
       for (const t of Object.keys(PULA) as TypZdarzenia[]) if (t !== "gol") this.dopelnijPule(t);
       this.ustawPogode(u.pogoda ?? "slonce");
-      if (this.p.okolica.ptaki + this.p.okolica.ruch > 0) this.zlec({ r: "otoczenie", o: { ...this.p.okolica, ptaki: u.pogoda === "deszcz" || u.pogoda === "snieg" || u.pogoda === "sztorm" ? 0 : this.p.okolica.ptaki }, sek: 24, ziarno: `${u.klucz}|otoczenie`, sr: SR_TLUM }, (w) => { this.otocz = this.petla(w, POZIOMY.otoczenie * (1 - skalaTlumu(this.widzow).masa * 0.8), this.trybuny!); }, 5);
+      if (this.p.okolica.ptaki + this.p.okolica.ruch > 0) this.zlec({ r: "otoczenie", o: { ...this.p.okolica, ptaki: u.pogoda === "deszcz" || u.pogoda === "snieg" || u.pogoda === "sztorm" ? 0 : this.p.okolica.ptaki }, sek: 24, ziarno: `${u.klucz}|otoczenie`, sr: SR_TLUM }, (w) => { this.otocz = this.petla(w, POZIOMY.otoczenie * (1 - skalaTlumu(this.widzow).masa * 0.8), "otoczenie"); }, 5);
       this.nastOkrzyk = c.currentTime + 3; this.nastDoping = c.currentTime + this.losAuto.od(20, 50);
       this.auto = setInterval(() => this.tik(), 250);
       if (typeof document !== "undefined") document.addEventListener("visibilitychange", this.widocznosc);
@@ -108,6 +114,7 @@ class DzwiekMeczu {
     try { this.wyj?.disconnect(); } catch { /* */ }
     this.wyj = this.komp = this.przytl = this.trybuny = this.boisko = this.poglos = this.wysylka = null;
     if (typeof document !== "undefined") document.removeEventListener("visibilitychange", this.widocznosc);
+    try { this.hak?.stop(); } catch { /* */ } this.hak = null; this.wyjscieDo = null; this.ciszaT = null;
     try { if (this.ctx && this.ctx.state === "running") void this.ctx.suspend(); } catch { /* */ }
   }
 
@@ -135,15 +142,21 @@ class DzwiekMeczu {
     if (typ === "gol") { this.emocjaCel = 1; this.nastDoping = Math.min(this.nastDoping, t + 6); }
     if (typ === "golGosci") this.emocjaCel = Math.max(0.1, this.emocjaCel - 0.3);
     if (typ === "doping" && !par.tekst) par = { ...par, tekst: this.gospodarz, miasto: this.miasto };
+    if (typ === "gwizdek" && !par.klucz) par = { ...par, klucz: this.sedzia };
+    // przestrzeń: pozycja ustalana w chwili zdarzenia; źródło punktowe syntezowane w środku panoramy (kierunek daje PannerNode)
+    let poz: PozycjaZdarzenia | null = null;
+    try { if (this.hak?.parametry) par = this.hak.parametry(typ, par); } catch { /* */ }
+    try { poz = this.hak?.pozycja(typ, par) ?? null; } catch { poz = null; }
+    const ucin = par.ucin;
+    if (poz && "punkt" in poz) par = { ...par, x: 0 };
     if (CIEZKIE.includes(typ)) {
       const lista = this.pula.get(typ);
-      if (lista?.length && (!par.tekst || par.tekst === this.gospodarz) && par.udzial == null) { this.graj(lista.shift()!, par.sila); this.dopelnijPule(typ); return; }
-      this.zlec({ r: "zdarzenie", typ, par, p: this.p, widzow: this.widzow, licznik: this.nast(typ), sr: SR_TLUM }, (w) => this.graj(w), 0);
+      if (lista?.length && (!par.tekst || par.tekst === this.gospodarz) && par.udzial == null && par.sek == null) { this.graj(lista.shift()!, par.sila, poz, ucin); this.dopelnijPule(typ); return; }
+      this.zlec({ r: "zdarzenie", typ, par, p: this.p, widzow: this.widzow, licznik: this.nast(typ), sr: SR_TLUM }, (w) => this.graj(w, 1, poz, ucin), 0);
       return;
     }
-    if (typ === "okrzykKibica") { this.zlec({ r: "zdarzenie", typ, par, p: this.p, widzow: this.widzow, licznik: this.nast(typ), sr: SR_TLUM }, (w) => this.graj(w), 8); return; }
-    if (typ === "gwizdek" && !par.klucz) par = { ...par, klucz: this.sedzia };
-    this.zlec({ r: "zdarzenie", typ, par, p: this.p, widzow: this.widzow, licznik: this.nast(typ), sr: SR_EF }, (w) => this.graj(w), 0, true);
+    if (typ === "okrzykKibica") { this.zlec({ r: "zdarzenie", typ, par, p: this.p, widzow: this.widzow, licznik: this.nast(typ), sr: SR_TLUM }, (w) => this.graj(w, 1, poz), 8); return; }
+    this.zlec({ r: "zdarzenie", typ, par, p: this.p, widzow: this.widzow, licznik: this.nast(typ), sr: SR_EF }, (w) => this.graj(w, 1, poz), 0, true);
   }
 
   /** Pogoda: deszcz/wichura (krople + szum), wiatr (porywy, flagi), śnieg i mgła (przytłumienie). */
@@ -154,9 +167,61 @@ class DzwiekMeczu {
     this.przytl.frequency.setTargetAtTime(kod === "snieg" ? 6000 : kod === "mgla" ? 9000 : 18000, this.ctx.currentTime, 1);
     const p = this.p, los = new Los(`${p.klucz}|pogoda|${kod}`);
     const z = `${p.klucz}|pogoda|${kod}`; void los;
-    if (kod === "deszcz" || kod === "sztorm") this.zlec({ r: "deszcz", I: (kod === "sztorm" ? 1.2 : 0.6) * sila, dach: p.dach, sek: 9, ziarno: `${z}|d`, sr: SR_TLUM }, (w) => { this.pogoda.push(this.petla(w, POZIOMY.pogoda, this.boisko!)); }, 2);
-    if (kod === "wiatr" || kod === "sztorm" || kod === "snieg" || kod === "mroz") this.zlec({ r: "wiatr", W: (kod === "sztorm" ? 1.2 : kod === "wiatr" ? 0.75 : 0.35) * sila, sek: 14, ziarno: `${z}|w`, sr: SR_TLUM }, (w) => { this.pogoda.push(this.petla(w, POZIOMY.pogoda, this.boisko!)); }, 2);
+    if (kod === "deszcz" || kod === "sztorm") this.zlec({ r: "deszcz", I: (kod === "sztorm" ? 1.2 : 0.6) * sila, dach: p.dach, sek: 9, ziarno: `${z}|d`, sr: SR_TLUM }, (w) => { this.pogoda.push(this.petla(w, POZIOMY.pogoda, "pogoda")); }, 2);
+    if (kod === "wiatr" || kod === "sztorm" || kod === "snieg" || kod === "mroz") this.zlec({ r: "wiatr", W: (kod === "sztorm" ? 1.2 : kod === "wiatr" ? 0.75 : 0.35) * sila, sek: 14, ziarno: `${z}|w`, sr: SR_TLUM }, (w) => { this.pogoda.push(this.petla(w, POZIOMY.pogoda, "pogoda")); }, 2);
   }
+
+  // ——— API dla silnika przestrzennego (przestrzen/index.ts) i relacji ———
+  /** Wpina silnik przestrzenny: wyjście przez jego master (ducking, limiter, mono), pętle i zdarzenia przez PannerNode. */
+  podlaczHak(h: HakPrzestrzeni, wyjscie: AudioNode | null) {
+    this.hak = h; this.wyjscieDo = wyjscie;
+    if (this.wyj && this.ctx) { try { this.wyj.disconnect(); } catch { /* */ } this.wyj.connect(wyjscie ?? this.ctx.destination); }
+    for (const l of [this.bedA, this.bedB, this.otocz, ...this.pogoda]) if (l) this.przepnij(l);
+    this.przebudujPoglos();
+  }
+  private przepnij(l: Petla) {
+    const cel = this.celPetli(l.rodzaj); if (cel === l.cel) return;
+    try { l.g.disconnect(); } catch { /* */ } l.g.connect(cel); if (l.sw) l.g.connect(l.sw); l.cel = cel;
+  }
+  /** Odpowiedź impulsowa stadionu (z poprawką pogody, gdy jest silnik przestrzenny). */
+  przebudujPoglos() {
+    if (!this.p) return;
+    const zap = this.widzow / this.p.pojemnosc;
+    let p = this.p; try { p = this.hak?.profilIR?.(this.p, zap) ?? this.p; } catch { /* */ }
+    this.zlec({ r: "ir", p, zap, sr: SR_TLUM }, (w) => { if (this.poglos) this.poglos.buffer = this.bufor(w); }, 0, true);
+  }
+  /** Synteza w workerze dla modułów zewnętrznych (doping rytmiczny, otoczenie). */
+  zlecSynteze(z: Zlecenie, gotowe: (w: Wynik) => void, prio = 6) { if (this.dziala) this.zlec(z, gotowe, prio); }
+  buforZ(w: Wynik): AudioBuffer | null { return this.ctx ? this.bufor(w) : null; }
+  get kontekst(): AudioContext | null { return this.ctx; }
+  get profil(): ProfilStadionu | null { return this.p; }
+  get liczbaWidzow() { return this.widzow; }
+  get emocjaTrybun() { return this.emocja; }
+  /** Szyny warstw (dla silnika przestrzennego): trybuny (przed ciszą/pogłosem), boisko. */
+  get szyny() { return this.trybuny && this.boisko ? { trybuny: this.trybuny, boisko: this.boisko } : null; }
+  /** Minuta meczu (dla harmonogramu otoczenia w silniku przestrzennym). */
+  ustawMinute(min: number) { try { this.hak?.minuta_?.(min); } catch { /* */ } }
+  /** Pozycja piłki z widoku 3D/relacji (x wzdłuż boiska −1…1). */
+  ustawPilke(x: number, z?: number) { try { this.hak?.pilka(x, z); } catch { /* */ } }
+  /** Cisza trybun (np. przed strzałem z karnego): przyciszenie o `db` na `sek`. */
+  cisza(db: number, sek: number) {
+    if (!this.ctx || !this.ciszaT) return;
+    const t = this.ctx.currentTime, g = this.ciszaT.gain;
+    g.cancelScheduledValues(t); g.setTargetAtTime(Math.pow(10, db / 20), t, 0.2); g.setTargetAtTime(1, t + sek, 0.15);
+  }
+  /** Reakcja dźwiękowa na akcję (scenariusz z przestrzen/reakcje.ts): okazja, gol, nieuznany gol, faul, karny… */
+  akcja(rodzaj: RodzajAkcji, k: Omit<KontekstReakcji, "widzow" | "gosci"> & { gosci?: number }) {
+    if (!this.dziala || !this.ctx) return;
+    const sc = reakcjaNaAkcje(rodzaj, { ...k, widzow: this.widzow, gosci: k.gosci ?? this.gosci }, `${this.p?.klucz}|${this.nast(`akcja:${rodzaj}`)}`);
+    if (sc.emocja != null) this.emocjaCel = Math.max(this.emocjaCel, sc.emocja);
+    if (sc.cisza) setTimeout(() => this.cisza(sc.cisza!.db, sc.cisza!.sek), sc.cisza.od * 1000);
+    for (const kr of sc.kroki) {
+      const f = () => this.zdarzenie(kr.typ, { ...kr.par, skad: kr.skad });
+      if (kr.t <= 0.01) f(); else setTimeout(f, kr.t * 1000);
+    }
+  }
+  /** Liczba kibiców gości (do reakcji klatki). */
+  gosci = 0;
 
   odswiezGlosnosc() {
     if (!this.ctx || !this.wyj) return;
@@ -168,7 +233,10 @@ class DzwiekMeczu {
   // ——— wnętrze ———
   private widocznosc = () => {
     if (!this.ctx || !this.dziala) return;
-    if (document.hidden) void this.ctx.suspend().catch(() => undefined); else void this.ctx.resume().catch(() => undefined);
+    // karta w tle: najpierw płynne wyciszenie (bez trzasku), potem wstrzymanie kontekstu (zero CPU)
+    const c = this.ctx;
+    if (document.hidden) { this.wyj?.gain.setTargetAtTime(0, c.currentTime, 0.05); setTimeout(() => { if (document.hidden && c.state === "running") void c.suspend().catch(() => undefined); }, 350); }
+    else { void c.resume().then(() => this.odswiezGlosnosc()).catch(() => undefined); }
   };
   /** Wznowienie po pierwszym geście (gdy start() padł poza gestem i kontekst jest wstrzymany). */
   private odblokuj() {
@@ -179,24 +247,29 @@ class DzwiekMeczu {
   }
   private nast(typ: string) { return (this.licz[typ] = (this.licz[typ] ?? 0) + 1); }
   private bufor(s: { l: Float32Array; r: Float32Array; sr: number }): AudioBuffer { const b = this.ctx!.createBuffer(2, s.l.length, s.sr); b.copyToChannel(s.l as Float32Array<ArrayBuffer>, 0); b.copyToChannel(s.r as Float32Array<ArrayBuffer>, 1); return b; }
-  private graj(w: Wynik, sila = 1) {
+  private graj(w: Wynik, sila = 1, poz: PozycjaZdarzenia | null = null, ucin?: number) {
     if (!this.ctx || !this.trybuny || !this.boisko || !this.wysylka) return;
     const c = this.ctx, src = c.createBufferSource(), g = c.createGain(), sk = skalaTlumu(this.widzow);
     src.buffer = this.bufor(w);
     g.gain.value = (w.trybuny ? POZIOMY.trybuny * sk.glosnosc : POZIOMY.boisko) * zakres(sila, 0.1, 1.5);
-    const cel = w.trybuny ? this.trybuny : this.boisko;
+    let we: { wezel: AudioNode; zwolnij: () => void } | null = null;
+    try { we = poz ? this.hak?.wejscie(poz) ?? null : null; } catch { we = null; }
+    const cel = we?.wezel ?? (w.trybuny ? this.trybuny : this.boisko);
     src.connect(g); g.connect(cel);
     const sw = c.createGain(); sw.gain.value = w.poglos; g.connect(sw); sw.connect(this.wysylka);
-    src.onended = () => { try { g.disconnect(); sw.disconnect(); } catch { /* */ } };
+    src.onended = () => { try { g.disconnect(); sw.disconnect(); } catch { /* */ } we?.zwolnij(); };
     src.start();
+    if (ucin != null && ucin > 0) { g.gain.setTargetAtTime(0, c.currentTime + ucin, 0.22); try { src.stop(c.currentTime + ucin + 1.5); } catch { /* */ } }
   }
-  private petla(s: Wynik, poziom: number, cel: AudioNode, wyslij = 0): Petla {
-    const c = this.ctx!, src = c.createBufferSource(), g = c.createGain();
+  private celPetli(rodzaj: Petla["rodzaj"]): AudioNode { let n: AudioNode | null = null; try { n = this.hak?.wejsciePetli(rodzaj) ?? null; } catch { n = null; } return n ?? (rodzaj === "gwar" ? this.trybuny! : rodzaj === "otoczenie" ? this.trybuny! : this.boisko!); }
+  private petla(s: Wynik, poziom: number, rodzaj: Petla["rodzaj"], wyslij = 0): Petla {
+    const c = this.ctx!, src = c.createBufferSource(), g = c.createGain(), cel = this.celPetli(rodzaj);
     src.buffer = this.bufor(s); src.loop = true; // pętla przenikana już w workerze
     g.gain.value = 0; g.gain.setTargetAtTime(poziom, c.currentTime, 1.2);
-    src.connect(g); g.connect(cel); if (wyslij > 0 && this.wysylka) { const sw = c.createGain(); sw.gain.value = wyslij; g.connect(sw); sw.connect(this.wysylka); }
+    let sw: GainNode | undefined;
+    src.connect(g); g.connect(cel); if (wyslij > 0 && this.wysylka) { sw = c.createGain(); sw.gain.value = wyslij; g.connect(sw); sw.connect(this.wysylka); }
     src.start(c.currentTime, (s.l.length / s.sr) * (this.losAuto?.f() ?? 0) * 0.5);
-    return { src, g };
+    return { src, g, cel, sw, rodzaj };
   }
   private zbudujGwar(e: number, ktory: "A" | "B") {
     if (!this.p) return;
@@ -205,7 +278,7 @@ class DzwiekMeczu {
       if (!this.dziala || !this.trybuny) return;
       const stara = ktory === "A" ? this.bedA : this.bedB;
       if (stara && this.ctx) { stara.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.6); try { stara.src.stop(this.ctx.currentTime + 3); } catch { /* */ } }
-      const l = this.petla(s, 0, this.trybuny, 0.35);
+      const l = this.petla(s, 0, "gwar", 0.35);
       if (ktory === "A") this.bedA = l; else this.bedB = l;
       this.mieszajGwar(true);
     }, ktory === "A" ? 0 : 3);
@@ -302,6 +375,7 @@ class DzwiekMeczu {
     this.emocja += (this.emocjaCel - this.emocja) * 0.08;
     this.emocjaCel += (0.25 - this.emocjaCel) * 0.01; // po akcji trybuny wracają do „normy”
     this.mieszajGwar();
+    try { this.hak?.tik?.(t); } catch { /* */ }
     if (this.widzow > 0 && t >= this.nastOkrzyk) {
       this.zdarzenie("okrzykKibica", { x: L.z() * 0.9, sila: 0.7 + 0.3 * this.emocja });
       const czest = this.widzow < 300 ? 0.1 + 0.15 * this.emocja : 0.05 + 0.08 * this.emocja;

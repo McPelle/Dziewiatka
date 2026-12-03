@@ -1,0 +1,278 @@
+AUDYT WOJEWÓDZTW (teraz)
+
+STADIONY (ze źródła / nazwa własna / pojemność / oba):
+  dolnośląskie          593  100% / 85% / 99% / 99%
+  kujawsko-pomorskie    199  98% / 84% / 75% / 74%
+  lubelskie             250  99% / 74% / 73% / 72%
+  lubuskie              226  100% / 80% / 99% / 99%
+  łódzkie               315  99% / 79% / 73% / 73%
+  małopolskie           387  95% / 91% / 76% / 73%
+  mazowieckie           450  100% / 62% / 95% / 95%
+  opolskie              265  97% / 80% / 48% / 47%
+  podkarpackie          535  87% / 81% / 30% / 30%
+  podlaskie              71  97% / 48% / 97% / 94%
+  pomorskie             272  90% / 81% / 74% / 69%
+  śląskie               544  100% / 93% / 78% / 78%
+  świętokrzyskie        106  94% / 85% / 52% / 52%
+  warmińsko-mazurskie   159  98% / 47% / 96% / 94%
+  wielkopolskie         463  100% / 79% / 98% / 98%
+  zachodniopomorskie    271  96% / 76% / 100% / 96%
+
+RÓŻNICE MECHANIZMÓW:
+  • puchary podokręgów: brak/niepełne w łódzkie
+  • superpuchar ZPN: brak/niepełne w lubelskie, łódzkie, mazowieckie, wielkopolskie
+  • plebiscyty: brak/niepełne w łódzkie
+  • kibice: kluby z relacjami: wyraźnie poniżej najlepszego (32%) — lubelskie 6%, łódzkie 4%, opolskie 5%, podkarpackie 2%, wielkopolskie 5%
+  • stadion z nazwą własną: wyraźnie poniżej najlepszego (93%) — mazowieckie 62%, podlaskie 48%, warmińsko-mazurskie 47%
+  • pojemność ze źródła: wyraźnie poniżej najlepszego (100%) — lubelskie 73%, łódzkie 73%, opolskie 48%, podkarpackie 30%, pomorskie 74%, świętokrzyskie 52%
+  • rok założenia: wyraźnie poniżej najlepszego (96%) — dolnośląskie 70%, lubelskie 52%, łódzkie 35%, mazowieckie 42%, opolskie 69%, podkarpackie 34%, świętokrzyskie 48%, wielkopolskie 38%
+  • barwy prawdziwe: wyraźnie poniżej najlepszego (99%) — dolnośląskie 58%, łódzkie 71%, opolskie 64%, podkarpackie 32%, świętokrzyskie 36%, wielkopolskie 66%
+
+SPRAWDZONE BRAKI (nie dotyczy / nie znaleziono):
+  ◦ puchary podokręgów — kujawsko-pomorskie: nie-dotyczy (Puchar Polski ZPN bez finałów podokręgów — podokręgi Toruń i Włocławek wyłaniają po 4 drużyny do 1/8 finału, bez finału podokręgu (Regulamin WPP K-PZPN 2026/27 pkt 3.11, 5.2)) — https://kpzpn.pl/wp-content/uploads/2026/06/Rozgrywki-o-Puchar-Polski.pdf
+  ◦ puchary podokręgów — opolskie: nie-znaleziono (etap terytorialny (6 regionów, po 1 zwycięzcy — uchw. 73/NK/2025) istnieje, ale trofeów/nagród regionów nie potwierdzono: pilkaopolska.pl niedostępna (HTTP 503, 03.12.2026))
+  ◦ puchary podokręgów — podlaskie: nie-dotyczy (Puchar Polski ZPN bez finałów podokręgów — jeden cykl wojewódzki bez etapu podokręgów (Regulamin PP Podlaskiego ZPN 2026/27)) — https://podlaskizpn.org/wp-content/uploads/2026/07/Regulamin-rozgrywek-Pucharu-Polski-na-sezon-2026-2027-poprawkiRakowski-.pdf
+  ◦ puchary podokręgów — pomorskie: nie-dotyczy (Puchar Polski ZPN bez finałów podokręgów — etap terytorialny wyłania kwoty do 1/8 (Gdańsk 10, Słupsk 4, Malbork 2), bez finału podokręgu (Regulamin PP Pomorskiego ZPN 2026/27)) — https://storage.sbmsvc.com/pomorski-zpn/documents/2._Regulamin_rozgrywek_w_pi%C5%82k%C4%99_no%C5%BCn%C4%85_o_Puchar_Polski_Pomorskiego_ZPN_na_sezon__2VhuzIX.pdf
+  ◦ puchary podokręgów — świętokrzyskie: nie-dotyczy (Puchar Polski ZPN bez finałów podokręgów — rundy I–IV w drabince wojewódzkiej (Regulamin PP ŚZPN 2025/26 §5–§10)) — https://szpnkielce.pl/wp-content/uploads/2025/08/Projekt-Regulaminu-Pucharu-Polski-SZPN-2025-2026-z-dn-28.07.2025.pdf
+  ◦ puchary podokręgów — warmińsko-mazurskie: nie-dotyczy (Puchar Polski ZPN bez finałów podokręgów — rundy w grupach terytorialnych, bez podokręgów (Regulamin WPP WMZPN 2026/27))
+  ◦ puchary podokręgów — zachodniopomorskie: nie-dotyczy (Puchar Polski ZPN bez finałów podokręgów — rundy z losowaniem terytorialnym w drabince wojewódzkiej (Regulamin PP ZZPN 2026/27)) — https://zzpn.pl/images/WGiE/regulaminy/2026_2027/REGULAMIN_ROZGRYWEK_O_PUCHAR_POLSKI_2026__2027_v1.pdf
+  ◦ superpuchar ZPN — kujawsko-pomorskie: nie-znaleziono (regionalnego Superpucharu nie znaleziono (wyszukiwarka kpzpn.pl: tylko Superpuchar Polski / futsal))
+  ◦ superpuchar ZPN — lubuskie: nie-znaleziono (regionalnego Superpucharu nie znaleziono (wyszukiwarka lubuskizpn.pl: tylko Superpuchar Polski / futsal))
+  ◦ superpuchar ZPN — małopolskie: nie-znaleziono (brak w danych i w wyszukiwarce malopolskizpn.pl (strona zwraca stronę zastępczą))
+  ◦ superpuchar ZPN — opolskie: nie-znaleziono (pilkaopolska.pl niedostępna (HTTP 503))
+  ◦ superpuchar ZPN — podkarpackie: nie-znaleziono (regionalnego Superpucharu nie znaleziono (wyszukiwarka podkarpackizpn.pl: tylko Superpuchar Polski / futsal))
+  ◦ superpuchar ZPN — podlaskie: nie-znaleziono (regionalnego Superpucharu nie znaleziono (podlaskizpn.org: tylko Superpuchar Polski i „Superpuchar Podlaskiej Ligi Piłkarskiej” — amatorskiej ligi pod patronatem ZPN))
+  ◦ superpuchar ZPN — pomorskie: nie-znaleziono (pomorskifutbol.pl bez wyszukiwarki; brak relacji w wynikach wyszukiwania)
+  ◦ superpuchar ZPN — śląskie: nie-znaleziono (regionalnego Superpucharu nie znaleziono (wyszukiwarka slzpn.pl: tylko Superpuchar Polski / futsal))
+  ◦ superpuchar ZPN — świętokrzyskie: nie-znaleziono (strona ŚZPN za wyzwaniem anty-botowym; brak w wynikach wyszukiwania)
+  ◦ superpuchar ZPN — warmińsko-mazurskie: nie-znaleziono (regionalnego Superpucharu nie znaleziono (wyszukiwarka wmzpn.pl: tylko Superpuchar Polski / futsal))
+  ◦ superpuchar ZPN — zachodniopomorskie: nie-znaleziono (regionalnego Superpucharu nie znaleziono (wyszukiwarka zzpn.pl: tylko Superpuchar Polski / futsal))
+  ◦ plebiscyty — dolnośląskie: nie-znaleziono (plebiscytu piłkarskiego ZPN nie znaleziono (dzpn.pl: „plebiscyt”, „gala” — tylko gala 80-lecia DZPN); plebiscyty wielosportowe mediów pominięte (zasada: bez prawdziwych mediów))
+  ◦ plebiscyty — kujawsko-pomorskie: nie-znaleziono (plebiscytu piłkarskiego ZPN nie znaleziono (kpzpn.pl); plebiscyty wielosportowe mediów pominięte (zasada: bez prawdziwych mediów))
+  ◦ plebiscyty — opolskie: nie-znaleziono (plebiscytu piłkarskiego ZPN nie znaleziono (pilkaopolska.pl niedostępna, HTTP 503); plebiscyty wielosportowe mediów pominięte (zasada: bez prawdziwych mediów))
+  ◦ plebiscyty — podlaskie: nie-znaleziono (plebiscytu piłkarskiego ZPN nie znaleziono (podlaskizpn.org); plebiscyty wielosportowe mediów pominięte (zasada: bez prawdziwych mediów))
+  ◦ plebiscyty — pomorskie: nie-znaleziono (plebiscytu piłkarskiego ZPN nie znaleziono (pomorskifutbol.pl bez wyszukiwarki); plebiscyty wielosportowe mediów pominięte (zasada: bez prawdziwych mediów))
+  ◦ plebiscyty — śląskie: nie-znaleziono (plebiscytu piłkarskiego ZPN nie znaleziono (slzpn.pl); plebiscyty wielosportowe mediów pominięte (zasada: bez prawdziwych mediów))
+  ◦ plebiscyty — świętokrzyskie: nie-znaleziono (plebiscytu piłkarskiego ZPN nie znaleziono („Świętokrzyskie Gwiazdy Sportu” — wielosportowy, organizują media); plebiscyty wielosportowe mediów pominięte (zasada: bez prawdziwych mediów))
+  ◦ plebiscyty — zachodniopomorskie: nie-znaleziono (plebiscytu piłkarskiego ZPN nie znaleziono (zzpn.pl; plebiscyty Urzędu Marszałkowskiego i dziennika są wielosportowe); plebiscyty wielosportowe mediów pominięte (zasada: bez prawdziwych mediów))
+  ◦ baraże — lubuskie: nie-dotyczy (Regulamin rozgrywek LZPN 2026/27 art. 17 § 20: awanse bezpośrednie (najlepsi wicemistrzowie wg bilansu), baraż tylko PZPN o III ligę dla wicemistrza IV ligi (obsługiwany centralnie)) — https://lubuskizpn.pl/wp-content/uploads/2022/03/Regulamin-IV-ligi-i-nizsz.klas-rozgr.Sezon-2026-2027.pdf
+  ◦ baraże — opolskie: nie-znaleziono (wpis OZPN:OKR>A opisuje dwumecz 13. drużyn grup okręgowych o utrzymanie (§ 21) — nie potwierdzono ponownie (pilkaopolska.pl HTTP 503); silnik nie ma typu baraż międzygrupowy o utrzymanie (hak: engine/sezon.ts barazZpn))
+
+Braki wg województwa (brak/klubów):
+  dolnośląskie         stroje bramkarza    587/593
+  dolnośląskie         stroje (komplety)   569/593
+  podkarpackie         stroje bramkarza    532/535
+  śląskie              stroje bramkarza    529/544
+  podkarpackie         stroje (komplety)   518/535
+  śląskie              stroje (komplety)   503/544
+  wielkopolskie        stroje bramkarza    463/463
+  wielkopolskie        otoczenie OSM       463/463
+  mazowieckie          stroje bramkarza    443/450
+  wielkopolskie        stroje (komplety)   428/463
+  mazowieckie          stroje (komplety)   402/450
+  małopolskie          stroje bramkarza    377/387
+  podkarpackie         pojemność           374/535
+  małopolskie          stroje (komplety)   368/387
+  podkarpackie         barwy prawdziwe     365/535
+  podkarpackie         rok założenia       354/535
+  łódzkie              stroje bramkarza    314/315
+  łódzkie              stroje (komplety)   285/315
+  wielkopolskie        rok założenia       285/463
+  mazowieckie          rok założenia       260/450
+  opolskie             stroje bramkarza    260/265
+  pomorskie            stroje bramkarza    259/272
+  zachodniopomorskie   stroje bramkarza    259/271
+  lubelskie            otoczenie OSM       250/250
+  dolnośląskie         barwy prawdziwe     249/593
+  opolskie             stroje (komplety)   248/265
+  lubelskie            stroje bramkarza    247/250
+  pomorskie            stroje (komplety)   242/272
+  zachodniopomorskie   stroje (komplety)   240/271
+  lubelskie            stroje (komplety)   238/250
+  lubuskie             stroje bramkarza    225/226
+  lubuskie             stroje (komplety)   204/226
+  łódzkie              rok założenia       204/315
+  kujawsko-pomorskie   stroje bramkarza    186/199
+  dolnośląskie         rok założenia       179/593
+  kujawsko-pomorskie   stroje (komplety)   173/199
+  wielkopolskie        barwy prawdziwe     158/463
+  warmińsko-mazurskie  stroje bramkarza    146/159
+  małopolskie          otoczenie OSM       145/387
+  śląskie              barwy prawdziwe     142/544
+  opolskie             pojemność           139/265
+  warmińsko-mazurskie  stroje (komplety)   131/159
+  śląskie              pojemność           120/544
+  lubelskie            rok założenia       119/250
+  świętokrzyskie       stroje bramkarza    105/106
+  mazowieckie          barwy prawdziwe     103/450
+  śląskie              rok założenia        99/544
+  podkarpackie         otoczenie OSM        98/535
+  opolskie             barwy prawdziwe      96/265
+  świętokrzyskie       stroje (komplety)    96/106
+  łódzkie              barwy prawdziwe      91/315
+  małopolskie          pojemność            91/387
+  łódzkie              pojemność            86/315
+  pomorskie            otoczenie OSM        85/272
+  opolskie             rok założenia        83/265
+  podkarpackie         stadion              70/535
+  podkarpackie         adres                70/535
+  pomorskie            pojemność            70/272
+  lubelskie            pojemność            68/250
+  świętokrzyskie       barwy prawdziwe      68/106
+  podlaskie            stroje bramkarza     67/71
+  podlaskie            stroje (komplety)    57/71
+  pomorskie            rok założenia        57/272
+  świętokrzyskie       rok założenia        55/106
+  mazowieckie          otoczenie OSM        54/450
+  świętokrzyskie       pojemność            51/106
+  kujawsko-pomorskie   pojemność            49/199
+  lubuskie             barwy prawdziwe      49/226
+  dolnośląskie         otoczenie OSM        48/593
+  zachodniopomorskie   otoczenie OSM        46/271
+  lubelskie            barwy prawdziwe      41/250
+  wielkopolskie        herb oryginalny      39/463
+  śląskie              otoczenie OSM        37/544
+  pomorskie            barwy prawdziwe      35/272
+  pomorskie            adres                33/272
+  kujawsko-pomorskie   rok założenia        32/199
+  łódzkie              otoczenie OSM        31/315
+  kujawsko-pomorskie   otoczenie OSM        30/199
+  lubuskie             otoczenie OSM        30/226
+  małopolskie          adres                28/387
+  pomorskie            stadion              27/272
+  opolskie             otoczenie OSM        25/265
+  mazowieckie          pojemność            24/450
+  warmińsko-mazurskie  otoczenie OSM        24/159
+  kujawsko-pomorskie   barwy prawdziwe      21/199
+  małopolskie          rok założenia        21/387
+  świętokrzyskie       otoczenie OSM        19/106
+  zachodniopomorskie   barwy prawdziwe      19/271
+  małopolskie          stadion              18/387
+  kujawsko-pomorskie   adres                17/199
+  łódzkie              herb oryginalny      16/315
+  podlaskie            otoczenie OSM        16/71
+  warmińsko-mazurskie  barwy prawdziwe      16/159
+  lubuskie             rok założenia        15/226
+  podkarpackie         herb oryginalny      11/535
+  podlaskie            barwy prawdziwe      11/71
+  warmińsko-mazurskie  rok założenia        11/159
+  zachodniopomorskie   rok założenia        11/271
+  zachodniopomorskie   stadion              11/271
+  zachodniopomorskie   adres                11/271
+  opolskie             stadion               9/265
+  opolskie             adres                 9/265
+  warmińsko-mazurskie  pojemność             7/159
+  wielkopolskie        pojemność             7/463
+  świętokrzyskie       stadion               6/106
+  świętokrzyskie       adres                 6/106
+  małopolskie          barwy prawdziwe       5/387
+  kujawsko-pomorskie   stadion               4/199
+  łódzkie              stadion               4/315
+  łódzkie              adres                 4/315
+  podlaskie            rok założenia         4/71
+  dolnośląskie         pojemność             3/593
+  mazowieckie          herb oryginalny       3/450
+  świętokrzyskie       herb oryginalny       3/106
+  warmińsko-mazurskie  stadion               3/159
+  warmińsko-mazurskie  adres                 3/159
+  dolnośląskie         herb oryginalny       2/593
+  lubelskie            stadion               2/250
+  lubelskie            adres                 2/250
+  lubuskie             pojemność             2/226
+  łódzkie              współrzędne           2/315
+  mazowieckie          współrzędne           2/450
+  podlaskie            stadion               2/71
+  podlaskie            adres                 2/71
+  podlaskie            pojemność             2/71
+  śląskie              herb oryginalny       2/544
+  dolnośląskie         współrzędne           1/593
+  kujawsko-pomorskie   herb oryginalny       1/199
+  lubelskie            herb oryginalny       1/250
+  mazowieckie          stadion               1/450
+  mazowieckie          adres                 1/450
+  opolskie             herb oryginalny       1/265
+  śląskie              współrzędne           1/544
+  wielkopolskie        współrzędne           1/463
+  zachodniopomorskie   pojemność             1/271
+
+Największe braki liga × pole:
+  dolnośląskie — Klasa B — dolnośląska (Jelenia Góra 4): barwy prawdziwe 14/14
+  łódzkie — Klasa A — łódzka (gr. V): rok założenia 14/15
+  podkarpackie — Klasa okręgowa — podkarpacka (Rzeszów): barwy prawdziwe 14/16
+  podkarpackie — Klasa B — podkarpacka (Jarosław III (Przeworsk)): pojemność 14/14
+  podkarpackie — Klasa A — podkarpacka (Dębica): barwy prawdziwe 13/14
+  podkarpackie — Klasa A — podkarpacka (Rzeszów III (Mielec)): barwy prawdziwe 13/14
+  podkarpackie — Klasa B — podkarpacka (Jarosław I): barwy prawdziwe 13/14
+  podkarpackie — Klasa B — podkarpacka (Jarosław II (Przemyśl)): rok założenia 13/14
+  podkarpackie — Klasa B — podkarpacka (Krosno III): pojemność 13/13
+  podkarpackie — Klasa B — podkarpacka (Stalowa Wola II): rok założenia 13/14
+  wielkopolskie — Klasa okręgowa — wielkopolska (gr. V): rok założenia 13/16
+  wielkopolskie — Klasa A — wielkopolska (gr. V): rok założenia 13/14
+  mazowieckie — Klasa okręgowa — mazowiecka (Siedlce): rok założenia 12/16
+  mazowieckie — Klasa A — mazowiecka (Warszawa I): rok założenia 12/14
+  mazowieckie — Klasa B — mazowiecka (Warszawa I): rok założenia 12/12
+  mazowieckie — Klasa B — mazowiecka (Warszawa III): rok założenia 12/14
+  opolskie — Klasa B — opolska gr. 9: pojemność 12/13
+  podkarpackie — Klasa okręgowa — podkarpacka (Rzeszów): rok założenia 12/16
+  podkarpackie — Klasa A — podkarpacka (Dębica): rok założenia 12/14
+  podkarpackie — Klasa A — podkarpacka (Jarosław III (Przeworsk)): pojemność 12/14
+  podkarpackie — Klasa A — podkarpacka (Krosno I): pojemność 12/15
+  podkarpackie — Klasa A — podkarpacka (Stalowa Wola I): pojemność 12/14
+  podkarpackie — Klasa B — podkarpacka (Jarosław I): rok założenia 12/14
+  podkarpackie — Klasa B — podkarpacka (Jarosław II (Przemyśl)): pojemność 12/14
+  podkarpackie — Klasa B — podkarpacka (Jarosław II (Przemyśl)): barwy prawdziwe 12/14
+  podkarpackie — Klasa B — podkarpacka (Jarosław III (Przeworsk)): barwy prawdziwe 12/14
+  podkarpackie — Klasa B — podkarpacka (Krosno V): pojemność 12/12
+  podkarpackie — Klasa B — podkarpacka (Rzeszów VI (Mielec)): rok założenia 12/12
+  podkarpackie — Klasa B — podkarpacka (Rzeszów VI (Mielec)): pojemność 12/12
+  podkarpackie — Klasa B — podkarpacka (Rzeszów VI (Mielec)): barwy prawdziwe 12/12
+  podkarpackie — Klasa B — podkarpacka (Stalowa Wola I): rok założenia 12/14
+  podkarpackie — Klasa B — podkarpacka (Stalowa Wola I): barwy prawdziwe 12/14
+  podkarpackie — Klasa B — podkarpacka (Stalowa Wola II): pojemność 12/14
+  podkarpackie — Klasa B — podkarpacka (Stalowa Wola II): barwy prawdziwe 12/14
+  podkarpackie — Klasa B — podkarpacka (Stalowa Wola III): pojemność 12/13
+  śląskie — Klasa B — śląska (Lubliniec): pojemność 12/13
+  wielkopolskie — Klasa okręgowa — wielkopolska (gr. IV): rok założenia 12/16
+  wielkopolskie — Klasa A — wielkopolska (gr. IX): rok założenia 12/14
+  dolnośląskie — Klasa B — dolnośląska (Jelenia Góra 5): rok założenia 11/13
+  łódzkie — Klasa okręgowa — łódzka (Łódź): rok założenia 11/15
+  mazowieckie — Klasa A — mazowiecka (Radom I): rok założenia 11/14
+  mazowieckie — Klasa A — mazowiecka (Siedlce): rok założenia 11/14
+  opolskie — Klasa B — opolska gr. 1: pojemność 11/12
+  opolskie — Klasa B — opolska gr. 3: pojemność 11/11
+  opolskie — Klasa B — opolska gr. 4: pojemność 11/12
+  podkarpackie — Klasa okręgowa — podkarpacka (Dębica): barwy prawdziwe 11/16
+  podkarpackie — Klasa okręgowa — podkarpacka (Krosno): rok założenia 11/16
+  podkarpackie — Klasa A — podkarpacka (Jarosław I): barwy prawdziwe 11/14
+  podkarpackie — Klasa A — podkarpacka (Krosno III): pojemność 11/13
+  podkarpackie — Klasa A — podkarpacka (Stalowa Wola II): pojemność 11/14
+  podkarpackie — Klasa B — podkarpacka (Jarosław I): pojemność 11/14
+  podkarpackie — Klasa B — podkarpacka (Jarosław III (Przeworsk)): rok założenia 11/14
+  podkarpackie — Klasa B — podkarpacka (Krosno I): pojemność 11/12
+  podkarpackie — Klasa B — podkarpacka (Krosno II): pojemność 11/14
+  podkarpackie — Klasa B — podkarpacka (Krosno IV): pojemność 11/13
+  podkarpackie — Klasa B — podkarpacka (Krosno V): rok założenia 11/12
+  podkarpackie — Klasa B — podkarpacka (Rzeszów IV (Łańcut)): barwy prawdziwe 11/13
+  podkarpackie — Klasa B — podkarpacka (Rzeszów V (Mielec)): rok założenia 11/12
+  podkarpackie — Klasa B — podkarpacka (Rzeszów V (Mielec)): pojemność 11/12
+  podkarpackie — Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa)): pojemność 11/13
+  podkarpackie — Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa)): barwy prawdziwe 11/13
+  podkarpackie — Klasa B — podkarpacka (Stalowa Wola I): pojemność 11/14
+  świętokrzyskie — Klasa okręgowa — świętokrzyska: barwy prawdziwe 11/16
+  świętokrzyskie — Klasa B — świętokrzyska (Sandomierz): pojemność 11/14
+  świętokrzyskie — Klasa B — świętokrzyska (Sandomierz): barwy prawdziwe 11/14
+  wielkopolskie — Klasa B — wielkopolska (gr. IV): rok założenia 11/14
+  wielkopolskie — Klasa B — wielkopolska (gr. IX): rok założenia 11/13
+  wielkopolskie — Klasa B — wielkopolska (gr. V): rok założenia 11/12
+  wielkopolskie — Klasa B — wielkopolska (gr. VI): rok założenia 11/14
+  wielkopolskie — Klasa B — wielkopolska (gr. XIV): rok założenia 11/14
+  dolnośląskie — Klasa B — dolnośląska (Wrocław 4): barwy prawdziwe 10/14
+  lubelskie — Klasa B — lubelska (Biała Podlaska II): rok założenia 10/12
+  lubelskie — Klasa B — lubelska (Zamość I): rok założenia 10/10
+  łódzkie — Klasa A — łódzka (gr. I): rok założenia 10/14
+  łódzkie — Klasa A — łódzka (gr. V): barwy prawdziwe 10/15
+  łódzkie — Klasa A — łódzka (gr. VI): rok założenia 10/14
+  łódzkie — Klasa B — łódzka (gr. II): rok założenia 10/13
+  łódzkie — Klasa B — łódzka (gr. IV): rok założenia 10/13
+  łódzkie — Klasa B — łódzka (gr. VI): rok założenia 10/10
+  mazowieckie — Klasa okręgowa — mazowiecka (Radom): rok założenia 10/16

@@ -75,7 +75,7 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
   let ekran = "start";
   const zrzuty = path.join(op.wyjscie, "zrzuty"); fs.mkdirSync(zrzuty, { recursive: true });
   try {
-    const kontekst = await przegl.newContext({ viewport: { width: 414, height: 860 }, deviceScaleFactor: 1, locale: "pl-PL" });
+    const kontekst = await przegl.newContext({ viewport: { width: 414, height: 860 }, deviceScaleFactor: 1, locale: "pl-PL", serviceWorkers: "block" }); // sw.js strony po instalacji przeładowuje kartę — test klikałby w znikające ekrany
     const strona = await kontekst.newPage();
     strona.on("pageerror", (e: Error) => wynik.bledy.push({ ekran, tekst: `${e.message}\n${(e.stack ?? "").split("\n").slice(1, 6).join("\n")}` }));
     strona.on("console", (m: { type(): string; text(): string }) => { if (m.type() === "error" && !/favicon|Failed to load resource.*(mp3|ogg|woff)/i.test(m.text())) wynik.bledy.push({ ekran, tekst: `console.error: ${m.text().slice(0, 600)}` }); });

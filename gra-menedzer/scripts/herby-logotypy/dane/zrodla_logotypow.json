@@ -66,194 +66,696 @@
   "uwagi": "znak ŁZPN z papieru firmowego związku (obraz 1786×301 w dokumentach lzpn.org); wycięte białe koło pod znakiem (pasy nagłówka poza kołem usunięte); logo w nagłówku lzpn.org ma tylko 63 px wysokości"
  },
  "_ligi": {
-  "IV liga mazowiecka": {
-   "plik": "assets/ligi/maz_iv-liga-mazowiecka.png",
-   "klucz": "maz_iv-liga-mazowiecka",
+  "maz_iv": {
+   "plik": "assets/ligi/maz_iv.png",
    "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2025/08/4-liga-scaled.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.562
+   "strona": "https://www.mzpn.pl/pobierz/logo-decathlon-4-liga-mazowiecka/",
+   "ligi": [
+    "IV liga mazowiecka"
+   ],
+   "rozmiar": [
+    289,
+    512
+   ],
+   "proporcja": 0.564
   },
-  "V liga — mazowiecka (gr. I)": {
-   "plik": "assets/ligi/maz_v-liga-gr-i.png",
-   "klucz": "maz_v-liga-gr-i",
+  "maz_v1": {
+   "plik": "assets/ligi/maz_v1.png",
    "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-5Liga-1-sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.562
-  },
-  "V liga — mazowiecka (gr. II)": {
-   "plik": "assets/ligi/maz_v-liga-gr-ii.png",
-   "klucz": "maz_v-liga-gr-ii",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-5Liga-2-sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/",
+   "ligi": [
+    "V liga — mazowiecka (gr. I)"
+   ],
+   "rozmiar": [
+    287,
+    512
+   ],
    "proporcja": 0.561
   },
-  "Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka)": {
-   "plik": "assets/ligi/maz_klasa-okregowa-ciechanow-ostroleka.png",
-   "klucz": "maz_klasa-okregowa-ciechanow-ostroleka",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Okregowa-Ciechanow-Ostroleka_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.506
+  "maz_v2": {
+   "plik": "assets/ligi/maz_v2.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-5Liga-2-sponsor.png",
+   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/",
+   "ligi": [
+    "V liga — mazowiecka (gr. II)"
+   ],
+   "rozmiar": [
+    287,
+    512
+   ],
+   "proporcja": 0.561
   },
-  "Klasa okręgowa — mazowiecka (Płock)": {
-   "plik": "assets/ligi/maz_klasa-okregowa-plock.png",
-   "klucz": "maz_klasa-okregowa-plock",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Plock_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.545
-  },
-  "Klasa okręgowa — mazowiecka (Radom)": {
-   "plik": "assets/ligi/maz_klasa-okregowa-radom.png",
-   "klucz": "maz_klasa-okregowa-radom",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Radom_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.545
-  },
-  "Klasa okręgowa — mazowiecka (Siedlce)": {
-   "plik": "assets/ligi/maz_klasa-okregowa-siedlce.png",
-   "klucz": "maz_klasa-okregowa-siedlce",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Siedlce_sponsor-1.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.545
-  },
-  "Klasa okręgowa — mazowiecka (Warszawa I)": {
-   "plik": "assets/ligi/maz_klasa-okregowa-warszawa-i.png",
-   "klucz": "maz_klasa-okregowa-warszawa-i",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Warszawa1_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.504
-  },
-  "Klasa okręgowa — mazowiecka (Warszawa II)": {
-   "plik": "assets/ligi/maz_klasa-okregowa-warszawa-ii.png",
-   "klucz": "maz_klasa-okregowa-warszawa-ii",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-Warszawa2_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.506
-  },
-  "Klasa A — mazowiecka (Ciechanów-Ostrołęka)": {
-   "plik": "assets/ligi/maz_klasa-a-ciechanow-ostroleka.png",
-   "klucz": "maz_klasa-a-ciechanow-ostroleka",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Ciechanow-Ostroleka_sponsor-1.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+  "maz_okr_ciechanow-ostroleka": {
+   "plik": "assets/ligi/maz_okr_ciechanow-ostroleka.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-LO.zip → LO Ciechanow Ostroleka.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
    "proporcja": 0.562
   },
-  "Klasa A — mazowiecka (Płock)": {
-   "plik": "assets/ligi/maz_klasa-a-plock.png",
-   "klucz": "maz_klasa-a-plock",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Plock_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.594
-  },
-  "Klasa A — mazowiecka (Radom I)": {
-   "plik": "assets/ligi/maz_klasa-a-radom-i.png",
-   "klucz": "maz_klasa-a-radom-i",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Radom1_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+  "maz_okr_plock": {
+   "plik": "assets/ligi/maz_okr_plock.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-LO.zip → LO Plock.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa okręgowa — mazowiecka (Płock)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
    "proporcja": 0.562
   },
-  "Klasa A — mazowiecka (Radom II)": {
-   "plik": "assets/ligi/maz_klasa-a-radom-ii.png",
-   "klucz": "maz_klasa-a-radom-ii",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Radom2_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
+  "maz_okr_radom": {
+   "plik": "assets/ligi/maz_okr_radom.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-LO.zip → LO Radom.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa okręgowa — mazowiecka (Radom)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
    "proporcja": 0.562
   },
-  "Klasa A — mazowiecka (Siedlce)": {
-   "plik": "assets/ligi/maz_klasa-a-siedlce.png",
-   "klucz": "maz_klasa-a-siedlce",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Siedlce_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.594
+  "maz_okr_siedlce": {
+   "plik": "assets/ligi/maz_okr_siedlce.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-LO.zip → LO Siedlce.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa okręgowa — mazowiecka (Siedlce)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
   },
-  "Klasa A — mazowiecka (Warszawa I)": {
-   "plik": "assets/ligi/maz_klasa-a-warszawa-i.png",
-   "klucz": "maz_klasa-a-warszawa-i",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Warszawa1_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.557
+  "maz_okr_warszawa-i": {
+   "plik": "assets/ligi/maz_okr_warszawa-i.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-LO.zip → LO Warszawa I.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa okręgowa — mazowiecka (Warszawa I)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
   },
-  "Klasa A — mazowiecka (Warszawa II)": {
-   "plik": "assets/ligi/maz_klasa-a-warszawa-ii.png",
-   "klucz": "maz_klasa-a-warszawa-ii",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Warszawa2_sponsor-1.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.557
+  "maz_okr_warszawa-ii": {
+   "plik": "assets/ligi/maz_okr_warszawa-ii.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-LO.zip → LO Warszawa II.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa okręgowa — mazowiecka (Warszawa II)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
   },
-  "Klasa A — mazowiecka (Warszawa III)": {
-   "plik": "assets/ligi/maz_klasa-a-warszawa-iii.png",
-   "klucz": "maz_klasa-a-warszawa-iii",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Warszawa3_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.555
+  "maz_a_ciechanow-ostroleka": {
+   "plik": "assets/ligi/maz_a_ciechanow-ostroleka.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-A-klasa-.zip → A klasa Ciechanow Ostroleka.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa A — mazowiecka (Ciechanów-Ostrołęka)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
   },
-  "Klasa A — mazowiecka (Warszawa IV)": {
-   "plik": "assets/ligi/maz_klasa-a-warszawa-iv.png",
-   "klucz": "maz_klasa-a-warszawa-iv",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaA-Warszawa4_sponsor-1.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.557
+  "maz_a_plock": {
+   "plik": "assets/ligi/maz_a_plock.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-A-klasa-.zip → A klasa Plock.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa A — mazowiecka (Płock)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
   },
-  "Klasa B — mazowiecka (Płock)": {
-   "plik": "assets/ligi/maz_klasa-b-plock.png",
-   "klucz": "maz_klasa-b-plock",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Plock_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.594
+  "maz_a_radom-i": {
+   "plik": "assets/ligi/maz_a_radom-i.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-A-klasa-.zip → A Klasa Radom I.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa A — mazowiecka (Radom I)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
   },
-  "Klasa B — mazowiecka (Radom I)": {
-   "plik": "assets/ligi/maz_klasa-b-radom-i.png",
-   "klucz": "maz_klasa-b-radom-i",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Radom1_sponsor-1.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.557
+  "maz_a_radom-ii": {
+   "plik": "assets/ligi/maz_a_radom-ii.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-A-klasa-.zip → A Klasa Radom II.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa A — mazowiecka (Radom II)"
+   ],
+   "rozmiar": [
+    287,
+    512
+   ],
+   "proporcja": 0.561
   },
-  "Klasa B — mazowiecka (Radom II)": {
-   "plik": "assets/ligi/maz_klasa-b-radom-ii.png",
-   "klucz": "maz_klasa-b-radom-ii",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Radom2_sponsor-1.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.557
+  "maz_a_siedlce": {
+   "plik": "assets/ligi/maz_a_siedlce.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-A-klasa-.zip → A Klasa Siedlce.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa A — mazowiecka (Siedlce)"
+   ],
+   "rozmiar": [
+    287,
+    512
+   ],
+   "proporcja": 0.561
   },
-  "Klasa B — mazowiecka (Warszawa I)": {
-   "plik": "assets/ligi/maz_klasa-b-warszawa-i.png",
-   "klucz": "maz_klasa-b-warszawa-i",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa1_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.557
+  "maz_a_warszawa-i": {
+   "plik": "assets/ligi/maz_a_warszawa-i.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-A-klasa-.zip → A Klasa Warszawa I.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa A — mazowiecka (Warszawa I)"
+   ],
+   "rozmiar": [
+    287,
+    512
+   ],
+   "proporcja": 0.561
   },
-  "Klasa B — mazowiecka (Warszawa II)": {
-   "plik": "assets/ligi/maz_klasa-b-warszawa-ii.png",
-   "klucz": "maz_klasa-b-warszawa-ii",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa2_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.557
+  "maz_a_warszawa-ii": {
+   "plik": "assets/ligi/maz_a_warszawa-ii.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-A-klasa-.zip → A Klasa Warszawa II.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa A — mazowiecka (Warszawa II)"
+   ],
+   "rozmiar": [
+    287,
+    512
+   ],
+   "proporcja": 0.561
   },
-  "Klasa B — mazowiecka (Warszawa III)": {
-   "plik": "assets/ligi/maz_klasa-b-warszawa-iii.png",
-   "klucz": "maz_klasa-b-warszawa-iii",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa3_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.557
+  "maz_a_warszawa-iii": {
+   "plik": "assets/ligi/maz_a_warszawa-iii.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-A-klasa-.zip → A Klasa Warszawa III.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa A — mazowiecka (Warszawa III)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
   },
-  "Klasa B — mazowiecka (Warszawa IV)": {
-   "plik": "assets/ligi/maz_klasa-b-warszawa-iv.png",
-   "klucz": "maz_klasa-b-warszawa-iv",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa4_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.557
+  "maz_a_warszawa-iv": {
+   "plik": "assets/ligi/maz_a_warszawa-iv.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-A-klasa-.zip → A Klasa Warszawa IV.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa A — mazowiecka (Warszawa IV)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
   },
-  "Klasa B — mazowiecka (Warszawa V)": {
-   "plik": "assets/ligi/maz_klasa-b-warszawa-v.png",
-   "klucz": "maz_klasa-b-warszawa-v",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa5_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.557
+  "maz_b_ciechanow": {
+   "plik": "assets/ligi/maz_b_ciechanow.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B Klasa Ciechanow.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Ciechanów)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
   },
-  "Klasa B — mazowiecka (Warszawa VI)": {
-   "plik": "assets/ligi/maz_klasa-b-warszawa-vi.png",
-   "klucz": "maz_klasa-b-warszawa-vi",
-   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-KlasaB-Warszawa6_sponsor.png",
-   "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)",
-   "proporcja": 0.557
+  "maz_b_ostroleka": {
+   "plik": "assets/ligi/maz_b_ostroleka.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B klasa Ostroleka.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Ostrołęka)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_plock": {
+   "plik": "assets/ligi/maz_b_plock.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B Klasa Plock.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Płock)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_radom-i": {
+   "plik": "assets/ligi/maz_b_radom-i.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B Klasa Radom I.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Radom I)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_radom-ii": {
+   "plik": "assets/ligi/maz_b_radom-ii.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B Klasa Radom II.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Radom II)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_siedlce-i": {
+   "plik": "assets/ligi/maz_b_siedlce-i.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B Klasa Siedlce I.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Siedlce I)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_siedlce-ii": {
+   "plik": "assets/ligi/maz_b_siedlce-ii.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B Klasa Siedlce II.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Siedlce II)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_warszawa-i": {
+   "plik": "assets/ligi/maz_b_warszawa-i.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B klasa Warszawa I.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Warszawa I)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_warszawa-ii": {
+   "plik": "assets/ligi/maz_b_warszawa-ii.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B klasa Warszawa II.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Warszawa II)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_warszawa-iii": {
+   "plik": "assets/ligi/maz_b_warszawa-iii.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B Klasa Warszawa III.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Warszawa III)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_warszawa-iv": {
+   "plik": "assets/ligi/maz_b_warszawa-iv.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B Klasa Warszawa IV.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Warszawa IV)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_warszawa-v": {
+   "plik": "assets/ligi/maz_b_warszawa-v.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B Klasa Warszawa V.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Warszawa V)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_warszawa-vi": {
+   "plik": "assets/ligi/maz_b_warszawa-vi.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B Klasa Warszawa VI.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Warszawa VI)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "maz_b_warszawa-vii": {
+   "plik": "assets/ligi/maz_b_warszawa-vii.png",
+   "zrodlo": "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-B-klasa.zip → B Klasa Warszawa VII.png",
+   "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/",
+   "ligi": [
+    "Klasa B — mazowiecka (Warszawa VII)"
+   ],
+   "rozmiar": [
+    288,
+    512
+   ],
+   "proporcja": 0.562
+  },
+  "wlkp_iv": {
+   "plik": "assets/ligi/wlkp_iv.png",
+   "zrodlo": "https://wielkopolskizpn.pl/files/document/507/logo-podstawowe-ciemne-tlo-png-2980.png",
+   "strona": "https://wielkopolskizpn.pl/logotypy-rozgrywek",
+   "ligi": "^IV liga wielkopolska",
+   "rozmiar": [
+    512,
+    136
+   ],
+   "proporcja": 3.765
+  },
+  "wlkp_v": {
+   "plik": "assets/ligi/wlkp_v.png",
+   "zrodlo": "https://wielkopolskizpn.pl/files/document/316/logo-podstawowe-ciemne-png-1329.png",
+   "strona": "https://wielkopolskizpn.pl/logotypy-rozgrywek",
+   "ligi": "^V liga — wielkopolska",
+   "rozmiar": [
+    512,
+    145
+   ],
+   "proporcja": 3.531
+  },
+  "wlkp_okr": {
+   "plik": "assets/ligi/wlkp_okr.png",
+   "zrodlo": "https://wielkopolskizpn.pl/files/document/317/logo-podstawowe-ciemne-tlo-png-1338.png",
+   "strona": "https://wielkopolskizpn.pl/logotypy-rozgrywek",
+   "ligi": "^Klasa okręgowa — wielkopolska",
+   "rozmiar": [
+    512,
+    145
+   ],
+   "proporcja": 3.531
+  },
+  "wlkp_a": {
+   "plik": "assets/ligi/wlkp_a.png",
+   "zrodlo": "https://wielkopolskizpn.pl/files/document/318/logo-podstawowe-png-1345.png",
+   "strona": "https://wielkopolskizpn.pl/logotypy-rozgrywek",
+   "ligi": "^Klasa A — wielkopolska",
+   "rozmiar": [
+    512,
+    147
+   ],
+   "proporcja": 3.483
+  },
+  "wlkp_b": {
+   "plik": "assets/ligi/wlkp_b.png",
+   "zrodlo": "https://wielkopolskizpn.pl/files/document/319/logo-podstawowe-ciemne-tlo-png-1356.png",
+   "strona": "https://wielkopolskizpn.pl/logotypy-rozgrywek",
+   "ligi": "^Klasa B — wielkopolska",
+   "rozmiar": [
+    512,
+    147
+   ],
+   "proporcja": 3.483
+  },
+  "swk_iv": {
+   "plik": "assets/ligi/swk_iv.png",
+   "zrodlo": "https://szpnkielce.pl/wp-content/uploads/2025/08/keeza-4-liga-kolor.jpg",
+   "strona": "https://szpnkielce.pl/nowosci/tak-prezentuja-sie-logotypy-wszystkich-rozgrywek-seniorskich-szpn-na-sezon-2025-2026/",
+   "ligi": "^IV liga świętokrzyska",
+   "rozmiar": [
+    392,
+    512
+   ],
+   "proporcja": 0.766
+  },
+  "swk_okr": {
+   "plik": "assets/ligi/swk_okr.png",
+   "zrodlo": "https://szpnkielce.pl/wp-content/uploads/2025/08/keeza-klasa-okregowa-kolor.jpg",
+   "strona": "https://szpnkielce.pl/nowosci/tak-prezentuja-sie-logotypy-wszystkich-rozgrywek-seniorskich-szpn-na-sezon-2025-2026/",
+   "ligi": "^Klasa okręgowa — świętokrzyska",
+   "rozmiar": [
+    385,
+    512
+   ],
+   "proporcja": 0.752
+  },
+  "swk_a": {
+   "plik": "assets/ligi/swk_a.png",
+   "zrodlo": "https://szpnkielce.pl/wp-content/uploads/2025/08/keeza-A-klasa-kolor.jpg",
+   "strona": "https://szpnkielce.pl/nowosci/tak-prezentuja-sie-logotypy-wszystkich-rozgrywek-seniorskich-szpn-na-sezon-2025-2026/",
+   "ligi": "^Klasa A — świętokrzyska",
+   "rozmiar": [
+    419,
+    512
+   ],
+   "proporcja": 0.818
+  },
+  "swk_b": {
+   "plik": "assets/ligi/swk_b.png",
+   "zrodlo": "https://szpnkielce.pl/wp-content/uploads/2025/08/keeza-B-klasa-kolor.jpg",
+   "strona": "https://szpnkielce.pl/nowosci/tak-prezentuja-sie-logotypy-wszystkich-rozgrywek-seniorskich-szpn-na-sezon-2025-2026/",
+   "ligi": "^Klasa B — świętokrzyska",
+   "rozmiar": [
+    419,
+    512
+   ],
+   "proporcja": 0.818
+  },
+  "sla_pod_bb": {
+   "plik": "assets/ligi/sla_pod_bb.png",
+   "zrodlo": "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-bb.png",
+   "strona": "https://slzpn.pl/",
+   "ligi": "^Klasa [ABC] — śląska \\((Bielsko\\-Biała)\\)$",
+   "rozmiar": [
+    130,
+    145
+   ],
+   "proporcja": 0.897
+  },
+  "sla_pod_byt": {
+   "plik": "assets/ligi/sla_pod_byt.png",
+   "zrodlo": "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-byt.png",
+   "strona": "https://slzpn.pl/",
+   "ligi": "^Klasa [ABC] — śląska \\((Bytom)\\)$",
+   "rozmiar": [
+    146,
+    146
+   ],
+   "proporcja": 1.0
+  },
+  "sla_pod_cz": {
+   "plik": "assets/ligi/sla_pod_cz.png",
+   "zrodlo": "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-cz.png",
+   "strona": "https://slzpn.pl/",
+   "ligi": "^Klasa [ABC] — śląska \\((Częstochowa\\ 1|Częstochowa\\ 2)\\)$",
+   "rozmiar": [
+    116,
+    143
+   ],
+   "proporcja": 0.811
+  },
+  "sla_pod_kat": {
+   "plik": "assets/ligi/sla_pod_kat.png",
+   "zrodlo": "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-kat.png",
+   "strona": "https://slzpn.pl/",
+   "ligi": "^Klasa [ABC] — śląska \\((Katowice)\\)$",
+   "rozmiar": [
+    135,
+    148
+   ],
+   "proporcja": 0.912
+  },
+  "sla_pod_lub": {
+   "plik": "assets/ligi/sla_pod_lub.png",
+   "zrodlo": "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-lub.png",
+   "strona": "https://slzpn.pl/",
+   "ligi": "^Klasa [ABC] — śląska \\((Lubliniec)\\)$",
+   "rozmiar": [
+    131,
+    150
+   ],
+   "proporcja": 0.873
+  },
+  "sla_pod_rac": {
+   "plik": "assets/ligi/sla_pod_rac.png",
+   "zrodlo": "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-rac.png",
+   "strona": "https://slzpn.pl/",
+   "ligi": "^Klasa [ABC] — śląska \\((Racibórz|Racibórz\\ 1|Racibórz\\ 2)\\)$",
+   "rozmiar": [
+    135,
+    150
+   ],
+   "proporcja": 0.9
+  },
+  "sla_pod_ryb": {
+   "plik": "assets/ligi/sla_pod_ryb.png",
+   "zrodlo": "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-ryb.png",
+   "strona": "https://slzpn.pl/",
+   "ligi": "^Klasa [ABC] — śląska \\((Rybnik\\ 1|Rybnik\\ 2)\\)$",
+   "rozmiar": [
+    103,
+    144
+   ],
+   "proporcja": 0.715
+  },
+  "sla_pod_sko": {
+   "plik": "assets/ligi/sla_pod_sko.png",
+   "zrodlo": "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-sko.png",
+   "strona": "https://slzpn.pl/",
+   "ligi": "^Klasa [ABC] — śląska \\((Skoczów)\\)$",
+   "rozmiar": [
+    109,
+    147
+   ],
+   "proporcja": 0.741
+  },
+  "sla_pod_sos": {
+   "plik": "assets/ligi/sla_pod_sos.png",
+   "zrodlo": "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-sos.png",
+   "strona": "https://slzpn.pl/",
+   "ligi": "^Klasa [ABC] — śląska \\((Sosnowiec)\\)$",
+   "rozmiar": [
+    137,
+    145
+   ],
+   "proporcja": 0.945
+  },
+  "sla_pod_ty": {
+   "plik": "assets/ligi/sla_pod_ty.png",
+   "zrodlo": "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-ty.png",
+   "strona": "https://slzpn.pl/",
+   "ligi": "^Klasa [ABC] — śląska \\((Tychy)\\)$",
+   "rozmiar": [
+    123,
+    149
+   ],
+   "proporcja": 0.826
+  },
+  "sla_pod_zab": {
+   "plik": "assets/ligi/sla_pod_zab.png",
+   "zrodlo": "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-zab.png",
+   "strona": "https://slzpn.pl/",
+   "ligi": "^Klasa [ABC] — śląska \\((Zabrze)\\)$",
+   "rozmiar": [
+    382,
+    512
+   ],
+   "proporcja": 0.746
+  },
+  "pkr_pod_rzeszow": {
+   "plik": "assets/ligi/pkr_pod_rzeszow.png",
+   "zrodlo": "https://podkarpackizpn.pl/wp-content/uploads/2023/01/Podkarpacki-ZPN-rodzina-znakow-2022-09-28.pdf",
+   "strona": "https://podkarpackizpn.pl/logo/",
+   "ligi": "^(Klasa okręgowa|Klasa [AB]) — podkarpacka \\(Rzeszów[ )]",
+   "rozmiar": [
+    486,
+    512
+   ],
+   "proporcja": 0.949
+  },
+  "pkr_pod_debica": {
+   "plik": "assets/ligi/pkr_pod_debica.png",
+   "zrodlo": "https://podkarpackizpn.pl/wp-content/uploads/2023/01/Podkarpacki-ZPN-rodzina-znakow-2022-09-28.pdf",
+   "strona": "https://podkarpackizpn.pl/logo/",
+   "ligi": "^(Klasa okręgowa|Klasa [AB]) — podkarpacka \\(Dębica[ )]",
+   "rozmiar": [
+    478,
+    512
+   ],
+   "proporcja": 0.934
+  },
+  "pkr_pod_jaroslaw": {
+   "plik": "assets/ligi/pkr_pod_jaroslaw.png",
+   "zrodlo": "https://podkarpackizpn.pl/wp-content/uploads/2023/01/Podkarpacki-ZPN-rodzina-znakow-2022-09-28.pdf",
+   "strona": "https://podkarpackizpn.pl/logo/",
+   "ligi": "^(Klasa okręgowa|Klasa [AB]) — podkarpacka \\(Jarosław[ )]",
+   "rozmiar": [
+    487,
+    512
+   ],
+   "proporcja": 0.951
+  },
+  "pkr_pod_krosno": {
+   "plik": "assets/ligi/pkr_pod_krosno.png",
+   "zrodlo": "https://podkarpackizpn.pl/wp-content/uploads/2023/01/Podkarpacki-ZPN-rodzina-znakow-2022-09-28.pdf",
+   "strona": "https://podkarpackizpn.pl/logo/",
+   "ligi": "^(Klasa okręgowa|Klasa [AB]) — podkarpacka \\(Krosno[ )]",
+   "rozmiar": [
+    486,
+    512
+   ],
+   "proporcja": 0.949
+  },
+  "pkr_pod_stalowa-wola": {
+   "plik": "assets/ligi/pkr_pod_stalowa-wola.png",
+   "zrodlo": "https://podkarpackizpn.pl/wp-content/uploads/2023/01/Podkarpacki-ZPN-rodzina-znakow-2022-09-28.pdf",
+   "strona": "https://podkarpackizpn.pl/logo/",
+   "ligi": "^(Klasa okręgowa|Klasa [AB]) — podkarpacka \\(Stalowa Wola[ )]",
+   "rozmiar": [
+    486,
+    512
+   ],
+   "proporcja": 0.949
   }
  }
 }

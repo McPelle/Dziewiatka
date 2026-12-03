@@ -379,6 +379,26 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
     const L = dlugosc(r.p), krok = g === "topola" ? 9 : 11 + H(h, 3, 123) * 4, off = r.szer / 2 + (r.chodnik ? 2.8 : 2.4);
     for (let s = 4; s < L; s += krok) { const q = naLamanej(r.p, s); for (const side of r.chodnik === 1 ? [-r.stronaChodnika] : [1, -1]) { const x = q.x - q.tz * side * off, z = q.z + q.tx * side * off; if (Math.hypot(x, z) > 295 || wStrefie(x, z, 3)) continue; if (S.get(x, z) & FL.MIESZK && wies) continue; dodajDrzewo(x, z, g, 0.9 + H(x, z, 124) * 0.3); } }
   }
+  // zadrzewienia na niezmapowanych terenach: OSM rzadko ma drzewa poza miastami i parkami — bez tego tereny przemysłowe,
+  // nieużytki i łąki wokół wielu obiektów były gołą, jednolitą zielenią. Kępy (samosiejki brzóz, topole, wierzby, sosny)
+  // na siatce ~36 m tam, gdzie nic nie stoi, i szpaler drzew za ogrodzeniem obiektu (typowy dla gminnych stadionów).
+  { const zajete = FL.BUD | FL.DROGA | FL.WODA | FL.LAS | FL.SPORT | FL.STREFA | FL.TOR | FL.MIESZK | FL.ROLNE | FL.PODWORKO;
+    const gatunekKepy = (h: number): Gatunek => wazony<Gatunek>(wies ? [["brzoza", 2], ["wierzba", 1.2], ["glowiasta", 0.6], ["sosna", 1.2], ["dab", 0.6], ["topola", 0.6]] : [["brzoza", 2.5], ["topola", 1.2], ["klon", 1], ["wierzba", 0.8], ["sosna", 0.6], ["lipa", 0.6]], h);
+    let kepy = 0;
+    for (let gx = -282; gx <= 282; gx += 36) for (let gz = -282; gz <= 282; gz += 36) {
+      if (drzewa.length >= LIM) break;
+      const x = gx + (H(gx, gz, 130) - 0.5) * 24, z = gz + (H(gz, gx, 131) - 0.5) * 24;
+      if (S.get(x, z) & zajete || wStrefie(x, z, 22) || Math.hypot(x, z) > 290) continue;
+      if (H(x, z, 132) > (S.get(x, z) & FL.PRZEM ? 0.3 : 0.55)) continue;
+      const g = gatunekKepy(H(x, z, 133)), n = 3 + Math.floor(H(x, z, 134) * (lek ? 6 : 11)), rr = 5 + H(x, z, 135) * 9;
+      for (let i = 0; i < n; i++) { const a = H(i, x, 136) * Math.PI * 2, r = Math.sqrt(H(z, i, 137)) * rr; if (dodajDrzewo(x + Math.cos(a) * r, z + Math.sin(a) * r, H(i, z, 138) < 0.2 ? gatunekKepy(H(z, i, 139)) : g, 0.6 + H(x + i, z, 140) * 0.6)) kepy++; }
+    }
+    if (H(1, 2, 141) < 0.7) { // szpaler za ogrodzeniem obiektu (od strony bez zabudowy)
+      const g: Gatunek = wazony<Gatunek>([["topola", 2], ["lipa", 2], ["klon", 1.5], ["brzoza", 1], ["swierk", 0.8]], H(3, 4, 142)), krok = g === "topola" ? 7 : 9, m = 9;
+      const obw: P2[] = [[-strefa.hx - m, -strefa.hz - m], [strefa.hx + m, -strefa.hz - m], [strefa.hx + m, strefa.hz + m], [-strefa.hx - m, strefa.hz + m]];
+      for (let i = 0; i < 4; i++) { const [ax, az] = obw[i], [bx, bz] = obw[(i + 1) % 4], L = Math.hypot(bx - ax, bz - az); for (let s2 = krok / 2; s2 < L; s2 += krok) { const x = ax + ((bx - ax) * s2) / L, z = az + ((bz - az) * s2) / L; if (!(S.get(x, z) & (FL.MIESZK | FL.PRZEM | FL.PODWORKO)) && dodajDrzewo(x, z, g, 0.9 + H(x, z, 143) * 0.25)) kepy++; } }
+    }
+    licz("drzewa_kepy", kepy); }
   licz("drzewa", drzewa.length);
   // ——— latarnie, słupy, linie energetyczne ———
   const lampy: Lampa[] = [], slupy: Slup[] = [], przewody: Przewod[] = [];

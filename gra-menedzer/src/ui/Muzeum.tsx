@@ -20,6 +20,7 @@ import { ListaNagrod, ListaTrofeow } from "./Trofea";
 import { Gablota3D } from "./three/Trofea3D";
 import { grafika3D } from "./three/Stadion3DWidok";
 import { wojKlubu } from "../engine/regiony";
+import { SkrotArchiwum } from "./SkrotArchiwum";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -205,6 +206,9 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
                 );
               })}
             </View>
+
+            {/* przed karierą: prawdziwe archiwum sezonów (90minut.pl) — sekcja znika, gdy klub nie ma danych */}
+            <SkrotArchiwum s={s} klub={klub} odstep={16} />
 
             {rekordy && (rekordy.najlepszeMiejsce || rekordy.topStrzelec || rekordy.najwieksza || rekordy.rekordFrekwencji) && (
               <View style={{ marginTop: 16 }}>

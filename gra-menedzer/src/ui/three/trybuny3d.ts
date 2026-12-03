@@ -203,7 +203,7 @@ export function planTrybun(ks: KsztaltStadionu, poj: number): PlanBoku[] {
 /** Kształt dopasowany do pojemności (nie zmienia wejścia; gdy wszystko się mieści — zwraca to samo). */
 export function dopasujDoPojemnosci(ks: KsztaltStadionu, poj: number): KsztaltStadionu {
   if (poj < 150) return ks;
-  const lim = limitRzedow(poj);
+  const lim = ks.reczny ? 40 : limitRzedow(poj); // ręczne kształty prawdziwych stadionów: tylko gdy pojemność się nie mieści
   const limBoku = (t: TrybunaKsztalt) => ((t.p ?? 1) === 2 ? 26 + 24 : lim);
   const przekracza = (k: KsztaltStadionu) => planTrybun(k, poj).some((b) => b.rzedy > limBoku(k.trybuny[b.st]!) + 0.5);
   if (!przekracza(ks)) return ks;

@@ -42,7 +42,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
     etap.current = "tworzenie grafiki";
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: !lekka || !tlo, failIfMajorPerformanceCaveat: false }); } // mały podgląd w zakładce klubu: wygładzanie krawędzi także na telefonie (tani przy ~360×260) catch (e) { setAwaria("brak WebGL: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
+    try { renderer = new THREE.WebGLRenderer({ antialias: !lekka || !tlo, failIfMajorPerformanceCaveat: false }); } catch (e) { setAwaria("brak WebGL: " + String((e as Error)?.message ?? e).slice(0, 60)); return; } // mały podgląd w zakładce klubu: wygładzanie krawędzi także na telefonie (tani przy ~360×260)
     let klatki = 0, zEfektami = !lekka;
     try { const gl = renderer.getContext(); const dbg = gl.getExtension("WEBGL_debug_renderer_info"); info.current.gpu = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).slice(0, 28) + (renderer.capabilities.isWebGL2 ? " ·GL2" : " ·GL1"); } catch { /* */ }
     const strata = (e: Event) => { e.preventDefault(); setTimeout(() => setProba((p) => p + 1), 800); }; // iPhone wyłączył grafikę → start od nowa

@@ -19,6 +19,7 @@ export function ladujRuchStudio(): Promise<boolean> {
   if (klipy) return Promise.resolve(true);
   if (ladowanie) return ladowanie;
   ladowanie = import("./zasoby/ruchStudioKlipy").then((m) => new Promise<boolean>((ok) => {
+    if (!m.RUCH_STUDIO_GLB) { ok(false); return; } // paczka jeszcze nie wygenerowana — zostają dotychczasowe klipy
     try {
       const bin = atob(m.RUCH_STUDIO_GLB); const buf = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
@@ -77,7 +78,7 @@ export function klipStudia(r: Rig, poza: string, klip: string | undefined, lustr
     st.wst = undefined; st.klip = undefined; st.poza = poza; // koniec wstawania: z powrotem lokomocja (albo nowa poza sceny)
     if (poza !== "lezy") return undefined;
   }
-  if (poza === st.poza && st.klip && (r.jednorazowa === st.klip || petle.has(st.klip))) return st.klip;
+  if (poza === st.poza) { if (!st.klip) return undefined; if (r.jednorazowa === st.klip || petle.has(st.klip)) return st.klip; }
   const poprzedni = st.poza, lezal = st.klip && LEZACE.has(st.klip.split("@")[0]) ? st.klip.split("@")[0] : undefined;
   st.poza = poza; st.n++;
   const seed = Math.floor((r.styl?.faza ?? 0) * 1e5) ^ ((r.styl?.cieszynka ?? 0) << 8);

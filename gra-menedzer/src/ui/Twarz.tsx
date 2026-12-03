@@ -186,14 +186,14 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
           <LinearGradient id={`${id}szyja`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={cien} /><Stop offset="1" stopColor={skora} /></LinearGradient>
         </Defs>
         <Rect x={0} y={0} width={100} height={100} fill={`url(#${id}tlo)`} />
+        {/* szyja z cieniem pod brodą — POD koszulką: kołnierz obejmuje szyję */}
+        <Path d={`M${cx - 8},${top + dlug - 6} L${cx - 10},76 Q${cx},82 ${cx + 10},76 L${cx + 8},${top + dlug - 6} Z`} fill={`url(#${id}szyja)`} />
         {/* ramiona i koszulka z kołnierzykiem */}
         <Path d={`M8,104 Q10,78 30,74 L42,70 L58,70 L70,74 Q90,78 92,104 Z`} fill={`url(#${id}kosz)`} />
         {wzor === "pasy" && dodatek && [22, 38, 62, 78].map((x) => <Path key={`p${x}`} d={`M${x - 4},${x < 50 ? 76 : 73} L${x + 4},${x < 50 ? 73 : 76} L${x + 5},104 L${x - 5},104 Z`} fill={dodatek} opacity={0.92} />)}
         {wzor === "rekaw" && dodatek && <><Path d="M8,104 Q10,80 22,76 L26,104 Z" fill={dodatek} /><Path d="M92,104 Q90,80 78,76 L74,104 Z" fill={dodatek} /></>}
         <Path d={`M42,70 L50,80 L58,70`} fill={kark} />
         <Path d={`M40,70 L50,83 L60,70`} stroke={dodatek && /^#[0-9a-fA-F]{6}$/.test(dodatek) ? dodatek : mix(jersey, "#ffffff", 0.55)} strokeWidth={2} fill="none" />
-        {/* szyja z cieniem pod brodą */}
-        <Path d={`M${cx - 8},${top + dlug - 6} L${cx - 9},71 Q${cx},76 ${cx + 9},71 L${cx + 8},${top + dlug - 6} Z`} fill={`url(#${id}szyja)`} />
         {/* uszy */}
         <Ellipse cx={cx - szer / 2 - 1} cy={oczyY + 3} rx={3.2} ry={5.5} fill={cien} />
         <Ellipse cx={cx + szer / 2 + 1} cy={oczyY + 3} rx={3.2} ry={5.5} fill={skora} />
@@ -239,6 +239,8 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
 
 import type { StanGry, Zawodnik } from "../engine/types";
 import { strojPortretu } from "./strojeDane";
+import { sponsorzyStroju } from "./sponsorzyStroju";
+import { uriHerbu } from "./Herb";
 /** Nastrój na portrecie: morale (0–100) i forma (−5..+5) → −1..1. */
 export function nastrojZawodnika(z: Zawodnik): number {
   const m = Number.isFinite(z.morale) ? (z.morale - 50) / 50 : 0, f = Number.isFinite(z.forma) ? z.forma / 5 : 0;
@@ -247,6 +249,9 @@ export function nastrojZawodnika(z: Zawodnik): number {
 /** Portret zawodnika w aktualnym stroju klubu (bramkarz — bramkarskim; bez klubu — treningowym). */
 export function TwarzZawodnika({ s, z, rozmiar }: { s: StanGry; z: Zawodnik; rozmiar?: number }) {
   const k = strojPortretu(s, z);
-  return <Twarz seed={z.imie + z.nazwisko} rozmiar={rozmiar} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} jersey={k.baza} dodatek={k.dodatek} wzor={k.wzor}
+  const klub = z.klubId ? s.kluby[z.klubId] : undefined, treningowy = k.nazwa === "treningowy";
+  // portret 3D: koszulka meczowa ze sponsorem z przodu i herbem (strój treningowy — bez nich)
+  const sponsor = klub && !treningowy ? sponsorzyStroju(s, klub).piers : undefined, herb = klub && !treningowy ? uriHerbu(klub) : null;
+  return <Twarz seed={z.imie + z.nazwisko} rozmiar={rozmiar} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} jersey={k.baza} dodatek={k.dodatek} wzor={k.wzorSvg ?? k.wzor} sponsor={sponsor} herb={herb}
     dna={z.dna ?? dnaOsoby("zawodnik", z.id)} rola={z.poz === "BR" ? "bramkarz" : z.wiek < 19 ? "junior" : "zawodnik"} nastroj={nastrojZawodnika(z)} />;
 }

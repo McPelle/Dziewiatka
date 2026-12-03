@@ -4,7 +4,7 @@
 #    (ważne w upadkach, paradach, wślizgach, wstawaniu);
 #  • zakres miednicy w pionie i największa prędkość dłoni/stopy (kontrola dynamiki: strzał ~15–20 m/s stopy, rzut ~12–15 m/s dłoni).
 import math
-from mathutils import Vector
+from mathutils import Vector, Quaternion
 from szkielet import PODLOGA
 
 PROMIEN = {'calf_l': 0.05, 'calf_r': 0.05, 'lowerarm_l': 0.035, 'lowerarm_r': 0.035, 'hand_l': 0.02, 'hand_r': 0.02,
@@ -21,7 +21,7 @@ def analizuj(sz, k, klatki):
         S0 = sz.rest['upperarm_' + st].translation; E0 = sz.rest['lowerarm_' + st].translation; W0 = sz.rest['hand_' + st].translation
         n0[st] = (E0 - S0).cross(W0 - E0)
     for i, (lok, loc) in enumerate(klatki):
-        sz.lok = dict(lok); sz.loc_m = loc; sz._M = None
+        sz.lok = dict(lok); sz.lok.setdefault('Root', Quaternion()); sz.loc_m = loc; sz._M = None
         pts = {}
         for st in 'lr':
             Sh = sz.pozycja('upperarm_' + st); E = sz.pozycja('lowerarm_' + st); W = sz.pozycja('hand_' + st)

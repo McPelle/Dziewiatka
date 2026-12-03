@@ -1,0 +1,60 @@
+// Tester paczki studia ruchu w grze: npx tsx scripts/studio-ruchu/test_klipy.ts
+// Ładuje src/ui/three/zasoby/ruchStudioKlipy.ts tak jak gra (GLTFLoader), sprawdza klipy (ścieżki, długości, NaN, warianty stylu)
+// i wybór klipów z DNA (klipStudia) na sztucznym rigu dla 400 osób: rozkład technik strzału, zwodów i cieszynek.
+import * as THREE from "three";
+import { ladujRuchStudio, klipStudia, klipyStudia, kontaktKlipu } from "../../src/ui/three/ruchStudio";
+import { stylZDna, type Rig } from "../../src/ui/three/pilkarzModel";
+import { RUCH_STUDIO_GRUPY, RUCH_STUDIO_PETLE } from "../../src/ui/three/zasoby/ruchStudioKlipy";
+
+const KOSCI = ["Root", "pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r", "ball_l", "ball_r"];
+
+function sztucznyRig(dna: number, gk = false): Rig {
+  const korzen = new THREE.Object3D(); for (const n of KOSCI) { const b = new THREE.Bone(); b.name = n; korzen.add(b); }
+  const g = new THREE.Group(); g.add(korzen); if (gk) g.userData.bramkarzCzujny = false;
+  const mixer = new THREE.AnimationMixer(korzen);
+  return { korzen, mixer, akcje: {}, lustro: false, kosci: {}, ost: 0, tempo: 1, postawa: [], g, styl: stylZDna(dna) } as unknown as Rig;
+}
+
+async function main() {
+  const ok = await ladujRuchStudio();
+  if (!ok) { console.error("BŁĄD: paczka się nie wczytała"); process.exit(1); }
+  const nazwy = klipyStudia();
+  console.log(`Klipy studia (styl neutralny): ${nazwy.length}; zapętlone: ${RUCH_STUDIO_PETLE.length}`);
+  for (const [gr, lista] of Object.entries(RUCH_STUDIO_GRUPY)) console.log(`  ${gr.padEnd(10)} ${lista.join(", ")}`);
+  // próbkowanie wszystkich klipów: każdy kanał skończony, czas > 0
+  const r0 = sztucznyRig(1); let bledy = 0, warianty = 0;
+  const mod = await import("../../src/ui/three/zasoby/ruchStudioKlipy");
+  const bin = Buffer.from(mod.RUCH_STUDIO_GLB, "base64");
+  console.log(`Paczka: ${(bin.length / 1024).toFixed(0)} KB glb, ${(mod.RUCH_STUDIO_GLB.length / 1024).toFixed(0)} KB base64 (fragment ładowany leniwie)`);
+  for (const n of nazwy) {
+    for (const sfx of ["", "@dynamiczny", "@oszczedny"]) {
+      const r = sztucznyRig(7);
+      const a = (klipStudia as unknown as (r: Rig, p: string, k: string | undefined, l: boolean, v: number) => string | undefined)(r, n, undefined, false, 0);
+      if (!a) { console.log("  brak akcji dla", n); bledy++; break; }
+      const nm = n + sfx; void nm; warianty++;
+      const akc = r.akcje[a]; akc.play();
+      for (let t = 0; t < 3; t++) { r.mixer.update(0.2); for (const k of KOSCI) { const b = r.korzen.getObjectByName(k)!; if (![b.quaternion.x, b.quaternion.w, b.position.x].every(Number.isFinite)) { console.log("  NaN w", a, k); bledy++; } } }
+      break;
+    }
+  }
+  void r0; void warianty;
+  // wybór z DNA
+  const licz = (poza: string, gk = false, ud: Record<string, unknown> = {}) => {
+    const h: Record<string, number> = {};
+    for (let d = 1; d <= 400; d++) { const r = sztucznyRig(d * 2654435761 >>> 0, gk); Object.assign(r.g!.userData, ud); const k = klipStudia(r, poza, undefined, d % 2 === 0, 0) ?? "(dotychczasowy)"; h[k] = (h[k] ?? 0) + 1; }
+    return Object.entries(h).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ");
+  };
+  console.log("\nWybór z DNA (400 osób):");
+  for (const [p, gk, ud] of [["strzal", false, {}], ["strzal", true, {}], ["podanie", false, {}], ["wybicie", true, {}], ["zwod", false, {}], ["radosc", false, {}], ["lezy", false, {}], ["rzut", true, { paradaWysoka: true }], ["strzal", false, { typStrzalu: "wolej" }], ["sedziaKartka", false, {}]] as [string, boolean, Record<string, unknown>][])
+    console.log(`  ${(p + (gk ? " (bramkarz)" : "") + (Object.keys(ud).length ? " " + JSON.stringify(ud) : "")).padEnd(40)} ${licz(p, gk, ud)}`);
+  // stałość wyboru w trakcie pozy i wstawanie po upadku
+  const r = sztucznyRig(99);
+  const a1 = klipStudia(r, "strzal", undefined, false, 0); r.jednorazowa = a1; const a2 = klipStudia(r, "strzal", undefined, false, 0);
+  console.log(`\nStałość: ${a1} → ${a2} ${a1 === a2 ? "OK" : "BŁĄD"}`); if (a1 !== a2) bledy++;
+  const u = klipStudia(r, "lezy", undefined, false, 0); r.jednorazowa = u; r.akcje[u!].play(); r.mixer.update(0.5);
+  const w = klipStudia(r, "stoi", undefined, false, 0); console.log(`Upadek → wstawanie: ${u} → ${w} ${w?.startsWith("wstawanie") ? "OK" : "BŁĄD"}`); if (!w?.startsWith("wstawanie")) bledy++;
+  console.log(`Kontakt z piłką: strzalPodbicie ${kontaktKlipu("strzalPodbicie")} s, podanieKrotkie ${kontaktKlipu("podanieKrotkie")} s, bramkarzWyrzut ${kontaktKlipu("bramkarzWyrzut")} s (gra: 0,43 / 0,40 / 0,42)`);
+  console.log(bledy ? `\nBŁĘDY: ${bledy}` : "\nWszystko OK");
+  process.exit(bledy ? 1 : 0);
+}
+void main();

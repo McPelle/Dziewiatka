@@ -9,6 +9,7 @@ import { K, st } from "./styl";
 import { M } from "./motyw";
 import { Twarz } from "./Twarz";
 import { TabelaArchiwum } from "./TabelaArchiwum";
+import { SkrotArchiwum } from "./SkrotArchiwum";
 import type { GrupaArchiwum } from "../data/archiwum";
 
 type Zakladka = "kronika" | "historia" | "legendy" | "rywale" | "ludzie" | "tradycje";
@@ -63,8 +64,10 @@ export function KronikaKlubu({ s, klub }: { s: StanGry; klub: Klub }) {
               <Text style={[st.maly, { flex: 1, color: K.tekst }]}>{x.tekst}{x.zrodlo === "kronika" ? <Fikcja /> : x.zrodlo === "gra" ? <Text style={{ color: K.szary, fontSize: 10.5 }}> · w grze</Text> : x.zrodlo === "archiwum" ? <Archiwum /> : null}</Text>
             </View>
           ))}
-          {h.sezony.length ? <Text style={[st.naglowek, { marginTop: 10 }]}>Sezony</Text> : null}
-          {h.sezony.slice(0, 20).map((x) => {
+          {/* prawdziwe archiwum sezonów (90minut.pl) — ten sam skrót co w Muzeum; poniżej tylko sezony gry i kroniki */}
+          <SkrotArchiwum s={s} klub={klub} tytul="Archiwum sezonów (90minut.pl)" ile={6} odstep={10} />
+          {h.sezony.some((x) => x.zrodlo !== "archiwum") ? <Text style={[st.naglowek, { marginTop: 10 }]}>Sezony</Text> : null}
+          {h.sezony.filter((x) => x.zrodlo !== "archiwum").slice(0, 20).map((x) => {
             const wiersz = (
               <Text style={[st.maly, { paddingVertical: 1 }]}>
                 {x.sezon}/{String((x.sezon + 1) % 100).padStart(2, "0")} · {x.zrodlo === "archiwum" && x.tabela?.grupa ? `${x.liga} (${x.tabela.grupa})` : x.liga} · {x.miejsce}. miejsce{x.druzyn ? `/${x.druzyn}` : ""}{x.pkt != null ? ` · ${x.pkt} pkt` : ""}{x.bz != null ? ` · ${x.bz}:${x.bs}` : ""}{x.wynik === "awans" ? " ⬆️" : x.wynik === "spadek" ? " ⬇️" : x.wynik === "mistrz" ? " 🏆" : ""}{x.zrodlo === "kronika" ? <Fikcja /> : x.zrodlo === "archiwum" ? <Archiwum /> : null}
@@ -73,10 +76,9 @@ export function KronikaKlubu({ s, klub }: { s: StanGry; klub: Klub }) {
             );
             return x.tabela ? <Pressable key={x.sezon} onPress={() => setTabela({ g: x.tabela!, n: x.nazwaWTabeli })}>{wiersz}</Pressable> : <View key={x.sezon}>{wiersz}</View>;
           })}
-          {h.sezony.some((x) => x.zrodlo === "archiwum") ? <Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>Sezony oznaczone „90minut.pl” to prawdziwe tabele końcowe (archiwum sezonów) — dotknij, by zobaczyć całą tabelę.</Text> : null}
           {h.sezony.some((x) => x.zrodlo === "kronika") ? <Text style={[st.maly, { fontSize: 11, marginTop: 4, fontStyle: "italic" }]}>Sezony sprzed startu gry to symulacja wsteczna kroniki gry — nie są to dane historyczne.</Text> : null}
-          {h.rekordy.length ? <Text style={[st.naglowek, { marginTop: 10 }]}>Rekordy</Text> : null}
-          {h.rekordy.map((r, i) => <Text key={i} style={[st.maly, { paddingVertical: 1 }]}>🏅 {r.etykieta}: <Text style={{ color: K.tekst, fontWeight: "800" }}>{r.wartosc}</Text>{r.kto ? ` — ${r.kto}` : ""}{r.zrodlo === "kronika" ? <Fikcja /> : r.zrodlo === "archiwum" ? <Archiwum /> : null}</Text>)}
+          {h.rekordy.some((r) => r.zrodlo !== "archiwum") ? <Text style={[st.naglowek, { marginTop: 10 }]}>Rekordy</Text> : null}
+          {h.rekordy.filter((r) => r.zrodlo !== "archiwum").map((r, i) => <Text key={i} style={[st.maly, { paddingVertical: 1 }]}>🏅 {r.etykieta}: <Text style={{ color: K.tekst, fontWeight: "800" }}>{r.wartosc}</Text>{r.kto ? ` — ${r.kto}` : ""}{r.zrodlo === "kronika" ? <Fikcja /> : r.zrodlo === "archiwum" ? <Archiwum /> : null}</Text>)}
         </>)}
 
         {zakl === "legendy" && (<>
