@@ -58,7 +58,7 @@ function statyczne(): Map<string, Druzyna[]> {
         const kod = i === 3 ? kodWoj(wojKlubu({ nazwa: k.nazwa, miasto: k.miasto })) : kodSc;
         if (!kod) continue;
         dodaj(kod, { klucz: `n:${k.nazwa}`, nazwa: k.nazwa, miasto: k.miasto, woj: ZPN[kod].woj, kod, poziom, klasa: klasaZLigi(l.nazwa, poziom),
-          okreg: i === 3 ? undefined : okregDruzyny(kod, k.nazwa, k.miasto, l.nazwa), rezerwa: jestRezerwaNazwa(k.nazwa), sila: silaDruzyny(k.nazwa, poziom) });
+          okreg: okregDruzyny(kod, k.nazwa, k.miasto, l.nazwa), rezerwa: jestRezerwaNazwa(k.nazwa), sila: silaDruzyny(k.nazwa, poziom) });
       }
     });
   }
@@ -74,7 +74,7 @@ export function druzynyWojewodztwa(s: StanGry, kod: string): Druzyna[] {
   const zywe = (id: string, poziom: number, liga: string): Druzyna => {
     const k = s.kluby[id];
     return { klucz: id, id, nazwa: k.nazwa, miasto: k.miasto, woj: ZPN[kod as KodZpn]?.woj, kod, poziom, klasa: klasaZLigi(liga, poziom),
-      okreg: poziom > 4 ? okregDruzyny(kod, k.nazwa, k.miasto, liga) : undefined, rezerwa: !!k.rezerwaDla || jestRezerwaNazwa(k.nazwa), sila: silaDruzyny(k.nazwa, poziom) };
+      okreg: okregDruzyny(kod, k.nazwa, k.miasto, liga), rezerwa: !!k.rezerwaDla || jestRezerwaNazwa(k.nazwa), sila: silaDruzyny(k.nazwa, poziom) };
   };
   const nazwyZywe = new Set(Object.values(s.kluby).filter((k) => k.poziom >= 4 && !k.pozaLiga).map((k) => k.nazwa));
   const out: Druzyna[] = [];

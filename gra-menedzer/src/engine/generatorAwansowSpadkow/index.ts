@@ -188,12 +188,13 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
     p.inne = { ...INNE_ZPN, licencja: `Licencja na 3. Ligę — proces nadzwyczajny: wniosek do 5 dni od wezwania po sezonie (System licencyjny 2026/27 pkt 3.6). ${licAwans(4)}` };
     p.zrodla.push(PZPN.vi85, { ...PZPN.regulamin123, paragraf: "art. 1 ust. 3, art. 11 III" }, { ...PZPN.licencje, paragraf: "pkt 3.6" });
   } else if (rGora) {
-    p.awans = [`${rGora.opis}`];
+    p.awans = [`Awans (do: ${wyzsza}) — bezpośrednio ${rGora.awans === 1 ? "mistrz grupy" : rGora.awans ? `miejsca 1.–${rGora.awans}.` : "przez grupę finałową/baraż"}${rGora.baraz ? ` + baraż (${rGora.baraz.format === "dwumecz" ? "dwumecz" : rGora.baraz.format === "turniej" ? "turniej barażowy" : "mecz"})` : ""}. Regulamin: ${rGora.opis}`];
     if (rGora.baraz && !rGora.baraz.vsWyzsza) p.baraze.oAwans = etapyZpn(rGora, wyzsza, rGora.baraz);
     if (rGora.baraz?.vsWyzsza) p.baraze.oAwans = etapyZpn(rGora, wyzsza, rGora.baraz);
   } else if (wyzsza) p.awans = [`Awans do ${wyzsza} wg regulaminu ${zpn.skrot} (silnik: wymiana ścieżki).`];
   if (rDol) {
-    const sp = `Spadek: co najmniej ${rDol.spadekMin} ${rDol.spadekMin === 1 ? "drużyna" : rDol.spadekMin < 5 ? "drużyny" : "drużyn"} do ${nizsza}${n ? ` (bazowo ${n - rDol.spadekMin + 1}.–${n}. miejsce)` : ""}.`;
+    const k = rDol.spadekMin;
+    const sp = `Spadek (do: ${nizsza}) — obowiązkowo ${k ? `co najmniej ${k === 1 ? "ostatnia drużyna" : `${k} ostatnie drużyny`}${n && k > 1 ? ` (${n - k + 1}.–${n}.)` : ""}` : "tylko w ramach spadków zależnych"}. Regulamin: ${rDol.opis}`;
     p.spadek = [sp, "Spadki zależne: liczba spadkowiczów rośnie o każdego spadkowicza z ligi wyższej z tego okręgu i maleje, gdy z ligi awansuje więcej drużyn (kaskada do najniższej klasy) — liga zachowuje regulaminową liczebność."];
     if (rDol.baraz?.vsWyzsza) p.baraze.oUtrzymanie = etapyZpn(rDol, nazwa, rDol.baraz).slice(-1).map((e) => ({ ...e, etap: "Baraż o utrzymanie" }));
   } else if (nizsza) p.spadek = [`Spadek do ${nizsza} wg regulaminu ${zpn.skrot}.`];

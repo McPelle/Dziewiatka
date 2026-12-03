@@ -79,7 +79,7 @@ async function przebieg(b, sc, wariant) {
     if (!ma) bledy.push("brak uchwytu __studio");
     await klik("TV", { limit: 20000 }); await czekaj(7000);
     st.zrzuty.tv = await zrzut("01_tv");
-    if (wariant === "po") {
+    if (wariant === "po" && !process.argv.includes("--pomiar")) {
       // ujęcie szerokie z trybuny (niebo, maszty, trybuna naprzeciw) i niskie przy linii (murawa, krople, kałuże)
       if (ma) { await p.evaluate(() => window.__studio.ujecie([0, 26, 92], [0, 8, -40], 12)); await czekaj(5000); st.zrzuty.szeroko = await zrzut("02_szeroko"); }
       if (ma) { await p.evaluate(() => window.__studio.ujecie([-30, 1.6, 30], [-12, 1.0, 10], 12)); await czekaj(5000); st.zrzuty.nisko = await zrzut("03_nisko"); }
@@ -88,9 +88,11 @@ async function przebieg(b, sc, wariant) {
       await klik("TV", { limit: 15000 }); await czekaj(3000);
     }
     if (ma) {
+      // pomiar w STAŁYM ujęciu (ta sama kamera w obu wariantach — reżyser nie zmienia kadru między „przed” i „po”)
+      await p.evaluate(() => window.__studio.ujecie([0, 24, 78], [0, 0, 0], 120)); await czekaj(5000);
       st.perf = await p.evaluate(() => window.__studio.perf());
-      const pomiary = []; for (let i = 0; i < 3; i++) { pomiary.push(await p.evaluate(() => window.__studio.pomiar(4))); await czekaj(800); }
-      pomiary.sort((a, b) => a.ms - b.ms); st.pomiar = pomiary[1]; // mediana z 3
+      const pomiary = []; for (let i = 0; i < 5; i++) { pomiary.push(await p.evaluate(() => window.__studio.pomiar(4))); await czekaj(800); }
+      pomiary.sort((a, b) => a.ms - b.ms); st.pomiar = pomiary[2]; // mediana z 5
       await p.evaluate(() => window.__studio.reset()); await czekaj(6000);
       const cz = await p.evaluate(() => window.__studio.czasyKlatek()); const v = cz.filter((x) => x > 0 && x < 3000);
       st.fps = v.length ? +(1000 / (v.reduce((a, b2) => a + b2, 0) / v.length)).toFixed(1) : null;

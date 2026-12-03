@@ -1521,7 +1521,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       else if (tryb === "tv" || tryb === "auto") { // kamera TV: stały punkt na trybunie głównej, panorama za piłką i zoom wg odległości
         // obraz TV na małym boisku (bez trybuny, drzewa i płoty za linią): kamera na rusztowaniu tuż za linią, szerszy obiektyw
         if (tvRusztowanie) camPoz.set(0, 9, SZ / 2 + 13); else camPoz.set(0, 24, SZ / 2 + 46); camCel.set(bx * 0.92, 0, bz * 0.45);
-        const fovCel = tvRusztowanie ? 30 + Math.min(12, Math.abs(bx) * 0.12) : (tvObraz ? 19 : 22) + Math.min(tvObraz ? 10 : 12, Math.abs(bx) * 0.08); // obraz TV: ciaśniej (~40 m szerokości kadru jak w transmisji) if (Math.abs(cam.fov - fovCel) > 0.05) { cam.fov += (fovCel - cam.fov) * Math.min(1, dtReal * 2); cam.updateProjectionMatrix(); }
+        const fovCel = tvRusztowanie ? 30 + Math.min(12, Math.abs(bx) * 0.12) : (tvObraz ? 19 : 22) + Math.min(tvObraz ? 10 : 12, Math.abs(bx) * 0.08); if (Math.abs(cam.fov - fovCel) > 0.05) { cam.fov += (fovCel - cam.fov) * Math.min(1, dtReal * 2); cam.updateProjectionMatrix(); } // obraz TV: ciaśniej (~40 m szerokości kadru jak w transmisji)
       }
       else if (tryb === "bramka") { const sd = Math.sign(bx || 1); camPoz.set(sd * (DL / 2 + 20), 12, bz * 0.3 + 12); camCel.set(bx * 0.8, 1, bz * 0.6); } // ponad tablicą wyników za bramką
       else if (tryb === "obrot") { camPoz.set(bx + Math.cos(katObr) * 16, wysObr, bz + Math.sin(katObr) * 16); camCel.set(bx, 0.8, bz); }

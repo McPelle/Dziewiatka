@@ -33,6 +33,7 @@ export interface MeczPuch {
   neutralny?: boolean;
   obiekt?: string;
   zKariery?: boolean;       // mecz rozegrany przez silnik gry (droga gracza) — nie symulowany przez generator
+  wynikTekst?: string;      // wynik zapisany przez silnik gry
 }
 
 export interface RundaPuch {

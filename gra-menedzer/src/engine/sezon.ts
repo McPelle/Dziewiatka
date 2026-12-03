@@ -2508,6 +2508,18 @@ function nowySezonWlasciwy(s: StanGry) {
       nowe[ost] = nowe[ost].filter((x) => x !== ofiara); if (!wychodza.includes(ofiara)) wychodza.push(ofiara);
     }
   }
+  // generatorAwansowSpadkow: IX/140 § 2 ust. 7–8 także w najniższej klasie ścieżki — rezerwy, których pierwszy zespół spadł do tej
+  // samej grupy, schodzą klasę niżej (klasa C / inna grupa podokręgu — poza symulacją); miejsce zajmuje nowe zgłoszenie z okręgu.
+  {
+    const ost = s.ligi.length - 1;
+    const rez = nowe[ost].filter((id) => { const k = s.kluby[id]; return !!k?.rezerwaDla && id !== s.mojKlub && nowe[ost].includes(k.rezerwaDla); });
+    if (rez.length) {
+      nowe[ost] = nowe[ost].filter((x) => !rez.includes(x));
+      for (const id of rez) { if (!wychodza.includes(id)) wychodza.push(id); wiadomosc(s, `⚖ ${s.kluby[id].nazwa} schodzi klasę niżej — pierwszy zespół gra w ${dopKlubu(s.ligi[ost].nazwa)} (PZPN IX/140 § 2 ust. 7–8: dwa zespoły klubu nie mogą grać w jednej klasie).`); }
+      const typowa = s.rozmiaryStart?.[ost] ?? tabele[ost].length;
+      if (LICZEBNOSC_STALA && nowe[ost].length < typowa) nowe[ost] = nowe[ost].concat(uzupelnijLige(s, ost, typowa - nowe[ost].length));
+    }
+  }
   for (const id of wychodza) opuscPiramide(s, id);
   // rywale z baraży spoza symulacji, którzy nie awansowali — wracają do swoich rozgrywek (kadra nie jest już potrzebna)
   for (const id of s.barazeGracza?.sezon === s.sezon ? s.barazeGracza.tymczasowi ?? [] : []) if (s.kluby[id]?.pozaPiramida) opuscPiramide(s, id);

@@ -285,8 +285,8 @@ def wczytaj_otoczenie():
     if os.path.exists(PLIK_OT):
         for m in re.finditer(r'^  ("(?:[^"\\]|\\.)*"): "([A-Za-z0-9+/=]*)",$', open(PLIK_OT, encoding='utf-8').read(), re.M): wyn[json.loads(m.group(1))] = m.group(2)
     return wyn
-def zapisz_otoczenie(wyn):
-    with open(PLIK_OT, 'w', encoding='utf-8') as o:
+def zapisz_otoczenie(wyn):  # zapis atomowy (plik tymczasowy + os.replace) — gra/bundler nigdy nie widzi połowy pliku
+    with open(PLIK_OT + '.tmp', 'w', encoding='utf-8') as o:
         o.write('// Prawdziwe otoczenie stadionów z OpenStreetMap (dane otwarte ODbL, © autorzy OpenStreetMap): budynki, drzewa, lasy, użytki,\n'
                 '// drogi, tory, parkingi, boiska obok, ogrodzenia, wody — w metrach względem środka boiska (x wzdłuż boiska).\n'
                 '// Format binarny (varint, delty, kwantyzacja) w base64, dekodowany leniwie dla jednego klubu (src/ui/three/otoczenieDane.ts).\n'
@@ -294,6 +294,7 @@ def zapisz_otoczenie(wyn):
         o.write('export const OTOCZENIE_OSM: Record<string, string> = {\n')
         for k in sorted(wyn): o.write(f'  {json.dumps(k, ensure_ascii=False)}: "{wyn[k]}",\n')
         o.write('};\n')
+    os.replace(PLIK_OT + '.tmp', PLIK_OT)
 NAW = {'artificial_turf': 'sztuczna', 'artificial': 'sztuczna', 'grass': 'naturalna', '': None}
 def zapisz_ksztalty(W):
     """Układ obiektów (dane/obiekty.json) → src/data/stadionyOsm.ts (KSZTALTY_OSM + OBIEKTY_OSM) — jak dawny osm_do_gry.py."""
@@ -319,10 +320,11 @@ def zapisz_ksztalty(W):
         opis = f"Boisko {b['dl']}×{b['sz']} m" + (f", murawa {naw}" if naw else "") + "; trybuny: " + ", ".join(f"{nazwy[k]}{' (zadaszona)' if x.get('dach') else ''}" for k, x in trybuny.items()) + ("; bieżnia lekkoatletyczna" if v.get('bieznia') else "") + "."
         ks[n] = {'trybuny': trybuny, **({'bieznia': 'lekkoatletyczna'} if v.get('bieznia') else {}), 'opis': opis}
     body = lambda d: ''.join(f'  {json.dumps(k, ensure_ascii=False)}: {json.dumps(x, ensure_ascii=False)},\n' for k, x in sorted(d.items()))
-    open(PLIK_KS, 'w', encoding='utf-8').write(
+    open(PLIK_KS + '.tmp', 'w', encoding='utf-8').write(
         "// Układ obiektów klubów odwzorowany z OpenStreetMap (dane otwarte ODbL, © autorzy OpenStreetMap): wymiary boiska, nawierzchnia,\n"
         "// położenie i zadaszenie trybun, bieżnia, maszty oświetleniowe. WYGENEROWANE: python3 scripts/stadiony/buduj.py — nie edytować ręcznie.\n"
         "import type { KsztaltStadionu } from './ksztaltyStadionow';\n"
         "export const KSZTALTY_OSM: Record<string, KsztaltStadionu> = {\n" + body(ks) + "};\n"
         "export const OBIEKTY_OSM: Record<string, { murawa?: 'naturalna' | 'sztuczna'; oswietlenie?: boolean; boisko?: [number, number]; bieznia?: boolean }> = {\n" + body(obiekty) + "};\n")
+    os.replace(PLIK_KS + '.tmp', PLIK_KS)
     return len(ks), len(obiekty)
