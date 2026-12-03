@@ -98,17 +98,54 @@ export function przydzielSloty(s: StanGry, sklad: string[], formacja: string, re
   const n = dost.length;
   const e = dost.map(efektywna);
   const D = dopasowaniaSlotow(dost, sloty);
-  const pary = Array.from({ length: sloty.length * n }, (_, k) => k);
-  pary.sort((a, b) => D[b] - D[a] || e[b % n] - e[a % n]);
   const wynik: { slot: PozycjaSzczegolowa; id: string | null; dopas: number }[] = sloty.map((slot) => ({ slot, id: null, dopas: 0 }));
-  const uzyci = new Set<string>();
-  for (const k of pary) {
-    const i = (k / n) | 0, z = dost[k - i * n];
-    if (wynik[i].id || uzyci.has(z.id)) continue;
-    wynik[i] = { slot: sloty[i], id: z.id, dopas: D[k] };
-    uzyci.add(z.id);
-  }
+  const zachl = new Zachlanny(dost, sloty.length, D, Float64Array.from(e));
+  zachl.przebieg(false, (i, j) => { wynik[i] = { slot: sloty[i], id: dost[j].id, dopas: D[i * n + j] }; });
   return wynik;
+}
+/** Przydział zachłanny par (slot i, zawodnik j) w kolejności: wartość W[i·n + j] malejąco, potem (opcjonalnie) e[j] malejąco,
+ *  remis — wcześniejsza para (slot po slocie). Wynik jak stabilne sortowanie listy par i przejście po kolei z pominięciem
+ *  zajętych slotów/zawodników — kolejny przydział to zawsze pierwsza wolna para tej kolejności, więc wystarczy ją znaleźć
+ *  (11 przeszukań zamiast sortowania setek par przy każdym meczu). Wartość nieskończona/NaN → dawne sortowanie (te same porównania). */
+class Zachlanny {
+  readonly n: number; readonly grp: Int32Array; readonly zajety: Uint8Array; readonly slotZajety: Uint8Array;
+  private kolejnosc: number[] | null = null;
+  constructor(readonly zaw: Zawodnik[], readonly nS: number, readonly W: Float64Array, readonly e?: Float64Array) {
+    const n = (this.n = zaw.length);
+    const pierwszy = new Map<string, number>(); // ten sam zawodnik na liście dwa razy = jedno „użycie” (jak zbiór id)
+    this.grp = new Int32Array(n); for (let j = 0; j < n; j++) { const id = zaw[j].id; let g = pierwszy.get(id); if (g == null) pierwszy.set(id, (g = j)); this.grp[j] = g; }
+    this.zajety = new Uint8Array(n); this.slotZajety = new Uint8Array(nS);
+    let skonczone = true; for (let k = 0; k < W.length && skonczone; k++) skonczone = Number.isFinite(W[k]);
+    if (e) for (let j = 0; j < n && skonczone; j++) skonczone = Number.isFinite(e[j]);
+    if (!skonczone) { const k0 = Array.from({ length: W.length }, (_, k) => k); this.kolejnosc = e ? k0.sort((a, b) => W[b] - W[a] || e[b % n] - e[a % n]) : k0.sort((a, b) => W[b] - W[a]); }
+  }
+  zajmij(i: number, j: number) { this.slotZajety[i] = 1; this.zajety[this.grp[j]] = 1; }
+  zwolnij(j: number) { this.zajety[this.grp[j]] = 0; }
+  wolny(j: number) { return !this.zajety[this.grp[j]]; }
+  /** Przydziela pary po kolei (tylkoNieujemne — pomija pary o wartości < 0), aż nie będzie wolnej pary. */
+  przebieg(tylkoNieujemne: boolean, wstaw: (i: number, j: number) => void) {
+    const { n, nS, W, e, grp, zajety, slotZajety } = this;
+    if (this.kolejnosc) {
+      for (const k of this.kolejnosc) { const i = (k / n) | 0, j = k - i * n; if (slotZajety[i] || zajety[grp[j]] || (tylkoNieujemne && W[k] < 0)) continue; this.zajmij(i, j); wstaw(i, j); }
+      return;
+    }
+    for (;;) {
+      let best = -1, bv = 0, be = 0;
+      for (let i = 0; i < nS; i++) {
+        if (slotZajety[i]) continue;
+        const o = i * n;
+        for (let j = 0; j < n; j++) {
+          if (zajety[grp[j]]) continue;
+          const v = W[o + j];
+          if (tylkoNieujemne && v < 0) continue;
+          if (best < 0 || v > bv || (e && v === bv && e[j] > be)) { best = o + j; bv = v; if (e) be = e[j]; }
+        }
+      }
+      if (best < 0) return;
+      const i = (best / n) | 0, j = best - i * n;
+      this.zajmij(i, j); wstaw(i, j);
+    }
+  }
 }
 /** Macierz dopasowań D[i·n + j] = dopasowanieDoSlotu(zawodnicy[j], sloty[i]); powtórzony rodzaj slotu (np. dwóch ŚO) liczony raz. */
 function dopasowaniaSlotow(zawodnicy: Zawodnik[], sloty: PozycjaSzczegolowa[]): Float64Array {
@@ -169,24 +206,22 @@ export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkow
   const W = new Float64Array(sloty.length * n);
   sloty.forEach((slot, i) => { for (let j = 0; j < n; j++) W[i * n + j] = ((kadra[j].poz === "BR") !== (slot === "BR") ? -1000 : 0) + ocena[j] * D[i * n + j]; });
   // Przydział: najpierw najcenniejsze pary (zawodnik, slot); bramkarza na bramkę i nikogo z pola na bramkę.
-  const pary = Array.from({ length: sloty.length * n }, (_, k) => k);
-  pary.sort((a, b) => W[b] - W[a]);
   const sklad: (string | null)[] = sloty.map(() => null);
   const skladJ = new Int32Array(sloty.length).fill(-1); // indeks zawodnika w kadrze na slocie
-  const uzyci = new Set<string>();
-  const wstaw = (i: number, j: number) => { sklad[i] = kadra[j].id; skladJ[i] = j; uzyci.add(kadra[j].id); };
-  for (const k of pary) { const i = (k / n) | 0, j = k - i * n; if (sklad[i] || uzyci.has(kadra[j].id) || W[k] < 0) continue; wstaw(i, j); }
-  for (const k of pary) { const i = (k / n) | 0, j = k - i * n; if (sklad[i] || uzyci.has(kadra[j].id)) continue; wstaw(i, j); } // awaryjnie (brak bramkarza / zawodników z pola)
+  const zachl = new Zachlanny(kadra, sloty.length, W);
+  const wstaw = (i: number, j: number) => { sklad[i] = kadra[j].id; skladJ[i] = j; zachl.zajmij(i, j); };
+  zachl.przebieg(true, wstaw);
+  zachl.przebieg(false, wstaw); // awaryjnie (brak bramkarza / zawodników z pola)
   // Przepis PZPN: wymagana LICZBA młodzieżowców (U-21) na boisku wg szczebla — wymiana z najmniejszą stratą.
   const pz = s.kluby[klubId].poziom; const wymog = wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
   const mlody = kadra.map((z) => liczySieJakoMlodziezowiec(z, pz, s.sciezka));
   const ile = () => { let c = 0; for (let i = 0; i < sloty.length; i++) if (sklad[i] && mlody[skladJ[i]]) c++; return c; };
-  const zamien = (i: number, j: number) => { uzyci.delete(sklad[i]!); wstaw(i, j); };
+  const zamien = (i: number, j: number) => { zachl.zwolnij(skladJ[i]); wstaw(i, j); };
   while (ile() < wymog) {
     let best: { i: number; j: number; strata: number } | null = null;
     for (let j = 0; j < n; j++) {
       const z = kadra[j];
-      if (uzyci.has(z.id) || !mlody[j]) continue;
+      if (!zachl.wolny(j) || !mlody[j]) continue;
       for (let i = 0; i < sloty.length; i++) {
         if (!sklad[i] || (z.poz === "BR") !== (sloty[i] === "BR")) continue; // bramkarz tylko za bramkarza, z pola tylko w polu
         if (mlody[skladJ[i]]) continue;
@@ -207,7 +242,7 @@ export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkow
     const bezZapasuMlodych = ile() <= wymog; // skład nie zmienia się w trakcie szukania
     for (let j = 0; j < n; j++) {
       const z = kadra[j];
-      if (uzyci.has(z.id) || !ue[j]) continue;
+      if (!zachl.wolny(j) || !ue[j]) continue;
       for (let i = 0; i < sloty.length; i++) {
         if (!sklad[i] || ue[skladJ[i]] || (z.poz === "BR") !== (sloty[i] === "BR")) continue;
         // nie łam przepisu o młodzieżowcu: młodzieżowca spoza UE zastąp tylko młodzieżowcem (gdy bez niego zabraknie wymaganej liczby)

@@ -4,7 +4,7 @@
 // Kolejność ważności: aktualna relacja z sieci (stan 2026) > dane ręczne/generatora województw; relacja oznaczona jako
 // „była” (zerwana zgoda, wygasła kosa) usuwa z gry parę tego samego typu i trafia do RELACJE_BYLE (opis w UI i na meczu).
 // Rezerwy dziedziczą relacje pierwszej drużyny (REZERWY_SIECI: rezerwa → pierwsza drużyna, z list klubów gry).
-import { RELACJE_SIECI, RELACJE_ZAGRANICZNE, DERBY_SIECI, REZERWY_SIECI, type RelacjaSieci } from "./relacjeKibicowSiec";
+import { RELACJE_SIECI, RELACJE_ZAGRANICZNE, DERBY_SIECI, REZERWY_SIECI, ALIASY_SIECI, type RelacjaSieci } from "./relacjeKibicowSiec";
 
 export { RELACJE_SIECI, RELACJE_ZAGRANICZNE, DERBY_SIECI, type RelacjaSieci };
 type Typ = "zgoda" | "uklad" | "kosa";
@@ -20,8 +20,19 @@ function nazwaRelacji(r: RelacjaSieci): string {
   return r.nazwa ?? `${ETYKIETA[r.typ]} ${r.a} – ${r.b}${r.od ? ` [od ${r.od}]` : ""}`;
 }
 
+/** Nazwy klubów w danych relacji → nazwy w grze („KKS Kalisz” → „KKS 1925 Kalisz”); pary z klubem zagranicznym
+ * (przeniesione do RELACJE_ZAGRANICZNE) usunięte z listy par. Dla DERBY / PRZYJAZNIE / RELACJE_KIBICOW. */
+export function stosujNazwy<T extends { a: string; b: string }>(lista: T[]): void {
+  for (let i = lista.length - 1; i >= 0; i--) {
+    const x = lista[i], a = ALIASY_SIECI[x.a] ?? x.a, b = ALIASY_SIECI[x.b] ?? x.b;
+    if (a === "" || b === "" || a === b) { lista.splice(i, 1); continue; }
+    if (a !== x.a || b !== x.b) lista[i] = { ...x, a, b };
+  }
+}
+
 /** Relacje gry (RELACJE_KIBICOW): byłe usunięte, typy z sieci nadpisują stare, nowe dopisane, rezerwy dziedziczą. */
 export function stosujRelacje<T extends { a: string; b: string; typ: Typ; nazwa?: string }>(lista: T[]): void {
+  stosujNazwy(lista);
   const akt = new Map(AKTUALNE.map((r) => [para(r.a, r.b), r] as const));
   const byle = new Set(RELACJE_BYLE.filter((r) => !akt.has(para(r.a, r.b))).map((r) => para(r.a, r.b) + "\n" + r.typ));
   const juz = new Set<string>();
@@ -55,6 +66,10 @@ export function stosujGrupy(rec: Record<string, { zgody?: string[]; kosy?: strin
   const wyrzuc = (g: { zgody?: string[]; kosy?: string[] }, pole: "zgody" | "kosy", inny: string) => {
     if (g[pole]) g[pole] = g[pole]!.filter((x) => bezDopisku(x) !== inny);
   };
+  for (const g of Object.values(rec)) for (const pole of ["zgody", "kosy"] as const) if (g[pole]) {
+    const l = g[pole]!.map((x) => { const y = ALIASY_SIECI[bezDopisku(x)]; return y === undefined ? x : y; }).filter((x) => x !== "");
+    g[pole] = [...new Set(l)];
+  }
   for (const r of RELACJE_BYLE) {
     if (akt.has(para(r.a, r.b))) continue;
     const pole = r.typ === "kosa" ? "kosy" : "zgody";
@@ -72,6 +87,7 @@ export function stosujGrupy(rec: Record<string, { zgody?: string[]; kosy?: strin
 
 /** Przyjaźnie z derby.ts: para, która wg sieci jest dziś kosą albo byłą zgodą, przestaje być meczem przyjaźni. */
 export function stosujPrzyjaznie<T extends { a: string; b: string }>(lista: T[]): void {
+  stosujNazwy(lista);
   const akt = new Map(AKTUALNE.map((r) => [para(r.a, r.b), r] as const));
   const byla = new Set(RELACJE_BYLE.filter((r) => r.typ !== "kosa").map((r) => para(r.a, r.b)));
   for (let i = lista.length - 1; i >= 0; i--) {
