@@ -45,3 +45,16 @@ npx tsx scripts/kibice/flagi/test.ts                              # kontrola dan
 - 3D (`Mecz3D.tsx`): `flagaMesh(..., f?: Flaga)` rysuje teksturę generatorem `rysujFlage` w proporcji `proporcjaFlagi`
   (płot młyna, barierka trybuny głównej, płot klatki gości, flagi gości przy wspólnym dopingu). Flagi na kijach: do 8 prawdziwych
   flag w młynie (najpierw odczytane jako „kij”, potem ekipy/grupy; rozstawione po obrysie młyna) i 2 w klatce gości.
+- Symbol `herb`: generator rysuje plik herbu klubu z `assets/herby` (ten sam co w grze: `HERBY[kluczHerbu(klub)]`) —
+  3D `naHerbFlagi` (odrysowanie tekstury po wczytaniu), 2D `FlagaRys herb=…`; bez pliku herbu — uproszczona tarcza w barwach.
+- Kamera „🚩 Trybuna kibiców” (`kamera: "trybuna"`) i automatyczny przelot wzdłuż młyna (przed meczem, w przerwie, po bramce
+  nad sektorem strzelca) — flagi na kijach i płot w kadrze; zrzut: `scripts/zrzuty/fotografuj.mjs` (kamera `trybuna_kibicow`).
+
+## Kroje pisma (pole `font`)
+
+- `gotyk` (Pirata One), `pedzel` (Caveat Brush), `skrypt` (Kaushan Script) — fonty SIL OFL 1.1 z github.com/google/fonts,
+  licencje w `fonty/OFL-*.txt`. Podzbiór łaciński + polskie znaki (pyftsubset → WOFF), nazwy wewnętrzne zmienione na
+  FlagaGotyk/FlagaPedzel/FlagaSkrypt (Reserved Font Names OFL). `python3 -I fonty.py` → `src/ui/zasoby/fontyFlag.ts`
+  (base64, ładowany leniwie przez `flagaRysunek.wczytajFontyFlag`, poza paczką startową). Brak `font` = Arial Bold.
+- Krój wybierany według zdjęcia: `odczyt_font.py <plik.json>` (`[{klub, t, font}]`) dopisuje `font` do `dane/odczyt.json`
+  i „| krój: …” do opisu wyglądu; potem `zapisz.py`.

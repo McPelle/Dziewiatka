@@ -1,7 +1,8 @@
 // Most generatora pucharów z silnikiem gry (engine/puchar.ts): skład STS PP wg regulaminu, kluby-goście (zdobywcy PP ZPN
 // i drużyny spoza świata gry), schemat rundy wstępnej, koszyki I rundy, zwycięzcy innych podokręgów i terminy rund (kolejki).
 import { dateKolejki, kalendarzSzczebla, rokJesieni } from "../kalendarz";
-import { generujStadion, nadajNumery, noweId, nowyZawodnik } from "../swiat";
+import { chronieniZawodnicy, generujStadion, nadajNumery, noweId, nowyZawodnik } from "../swiat";
+import { kadraDruzyny } from "./kadry";
 import { zpnSciezki } from "../zpn";
 import type { Klub, StanGry } from "../types";
 import { skladSts, type SkladSts } from "./centralny";
@@ -48,16 +49,30 @@ export function klubDlaDruzyny(s: StanGry, d: Druzyna): string {
     obiekty: { gastronomia: 0, parking: 0, sklep: 0 } } as Klub;
   (k as Klub & { goscPP?: number }).goscPP = s.sezon;
   s.kluby[id] = k;
-  for (const [poz, n] of [["BR", 2], ["OBR", 6], ["POM", 6], ["NAP", 4]] as const) for (let j = 0; j < n; j++) { const z = nowyZawodnik(s, poziom, poz); z.klubId = id; k.zawodnicy.push(z.id); }
+  // kadra = te same osoby co w drabinkach generatora (kadry.ts: DNA, nazwiska, numery) — III liga i niżej wyłącznie generowani
+  for (const zp of kadraDruzyny(s, { ...d, id: undefined })) {
+    const z = nowyZawodnik(s, poziom, zp.poz); z.klubId = id; z.imie = zp.imie; z.nazwisko = zp.nazwisko; z.dna = zp.dna; if (zp.nr) z.numer = zp.nr;
+    if (zp.realny && poziom <= 3) z.realny = true;
+    k.zawodnicy.push(z.id);
+  }
   nadajNumery(s, k);
   return id;
 }
-/** Usuwa kluby-gości z poprzednich sezonów (z ich zawodnikami), których nie ma w bieżących pucharach. */
+/** Utrwala drużynę generatora w świecie gry (podgląd, skauting, transfer) i zwraca id zawodnika z kadry pucharowej. */
+export function zawodnikZKadry(s: StanGry, d: Druzyna, z: { dna: number; nazwisko: string; id?: string }): string | undefined {
+  if (z.id && s.zawodnicy[z.id]) return z.id;
+  const k = s.kluby[klubDlaDruzyny(s, d)];
+  return k?.zawodnicy.find((id) => s.zawodnicy[id]?.dna === z.dna) ?? k?.zawodnicy.find((id) => s.zawodnicy[id]?.nazwisko === z.nazwisko);
+}
+/** Usuwa kluby-gości z poprzednich sezonów (z ich zawodnikami), których nie ma w bieżących pucharach. Zostają goście,
+ *  których zawodników gracz obserwuje / negocjuje / ma w raportach skautów (swiat.ts chronieniZawodnicy). */
 export function sprzatnijGosci(s: StanGry, zostaw: Set<string>) {
   const wLigach = new Set(s.ligi.flatMap((l) => l.kluby));
+  const chron = chronieniZawodnicy(s);
   for (const [id, k] of Object.entries(s.kluby)) {
     const g = (k as Klub & { goscPP?: number }).goscPP; if (g == null || g === s.sezon || zostaw.has(id) || id === s.mojKlub) continue;
     if (!k.pozaPiramida || wLigach.has(id)) { delete (k as Klub & { goscPP?: number }).goscPP; continue; } // gość awansował do piramidy (sezon.ts) — zostaje
+    if (k.zawodnicy.some((z) => chron.has(z))) continue; // gracz interesuje się zawodnikiem — klub zostaje w świecie
     if (s.zawodnicy && Object.values(s.trofeaKlubow ?? {}).length && (s.trofeaKlubow?.[id]?.length ?? 0) > 0) continue; // ma trofea w historii — zostaje (archiwum)
     for (const z of k.zawodnicy) if (s.zawodnicy[z]?.klubId === id && !s.wolni.includes(z)) delete s.zawodnicy[z];
     delete s.kluby[id];

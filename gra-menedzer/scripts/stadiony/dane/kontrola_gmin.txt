@@ -1,0 +1,32 @@
+Kontrola: stadion dalej niż 25 km od gminy klubu (2026-12-03 19:21)
+usunięty (290 km od gminy Opole, stara lokalizacja obiekt „nominatim”): Odra Opole
+poprawiony (339 km → 0 km od gminy Busko-Zdrój, adres_boisko): AKS 1947 Busko Zdrój
+poprawiony (146 km → 0 km od gminy Mińsk Mazowiecki, nazwa_osm): Mazovia Mińsk Mazowiecki
+poprawiony (258 km → 0 km od gminy Legnica, nazwa_osm): Miedź II Legnica
+poprawiony (195 km → 0 km od gminy Morawica, nazwa_osm): Moravia Morawica
+poprawiony (529 km → 0 km od gminy Bytom Odrzański, adres_boisko): Odra Bytom Odrzański
+poprawiony (26 km → 0 km od gminy Wrocław, nazwa_osm): Ślęza Wrocław
+poprawiony (181 km → 0 km od gminy Nowy Dwór Mazowiecki, nazwa_osm): Świt Nowy Dwór Mazowiecki
+poprawiony (299 km → 0 km od gminy Kostrzyn nad Odrą, adres_boisko): Celuloza Kostrzyn nad Odrą
+zostaje (90 km od gminy Iława — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): GKS Wikielec
+zostaje (40 km od gminy Przemyśl — lokalizacja potwierdzona v2: nazwa_osm; do sprawdzenia gmina w przynależności): Czuwaj Przemyśl
+zostaje (97 km od gminy Puławy — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Hetman Gołąb
+usunięty (41 km od gminy Trzebownisko, stara lokalizacja adres „Stobierna 1, Stobierna”): KS Stobierna
+poprawiony (52 km → 0 km od gminy Trzebownisko, adres_boisko): KS Zaczernie
+zostaje (51 km od gminy Brody — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Kamienna Brody
+poprawiony (122 km → 0 km od gminy Ostaszewo, ulica_bez_boiska): Mady Ostaszewo
+zostaje (50 km od gminy Kamienna Góra — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Olimpia Kamienna Góra
+zostaje (27 km od gminy Wrocław — lokalizacja potwierdzona v2: nazwa_osm; do sprawdzenia gmina w przynależności): Orzeł Pawłowice
+zostaje (103 km od gminy Adamów — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Sokół Adamów
+zostaje (57 km od gminy Białe Błota — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Spójnia Białe Błota
+zostaje (64 km od gminy Czarny Dunajec — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Wisła Czarny Dunajec
+zostaje (41 km od gminy Biała — lokalizacja potwierdzona v2: nazwa_osm; do sprawdzenia gmina w przynależności): GLKS Biała
+zostaje (79 km od gminy Zalesie — lokalizacja potwierdzona v2: adres_bez_boiska; do sprawdzenia gmina w przynależności): LZS Dobryń
+usunięty (41 km od gminy Trzebownisko, stara lokalizacja adres „Stobierna 1, Stobierna”): Stobierna-Krzywe Stobierna
+zostaje (27 km od gminy Wrocław — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Wratislavia Wrocław
+zostaje (35 km od gminy Gilowice — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Beskid Gilowice
+poprawiony (75 km → 0 km od gminy Iwierzyce, nazwa_osm): KS Bystrzyca
+zostaje (27 km od gminy Wrocław — lokalizacja potwierdzona v2: nazwa_osm; do sprawdzenia gmina w przynależności): Orzeł II Pawłowice
+usunięty (142 km od gminy Narol, stara lokalizacja adres „Wola Wielka 142a”): Tanew Wola Wielka
+zostaje (27 km od gminy Wrocław — lokalizacja potwierdzona v2: nazwa_osm; do sprawdzenia gmina w przynależności): Vamos II Wrocław
+usunięty (76 km od gminy Trzebownisko, stara lokalizacja adres „Łukawiec 248A”): ŁKS Łukawiec

@@ -1,9 +1,9 @@
 // Ekran „Świat reprezentacji” (ładowany leniwie z ekranu Reprezentacji): wszystkie rozgrywki FIFA i konfederacji (tabele, drabinki,
-// zasady ze źródłami), ranking FIFA mężczyzn (formuła SUM) i kobiet, terminarz świata, archiwum zwycięzców, powołania zawodników
+// zasady, historia i ciekawostki; źródła wyłącznie w kodzie — zasada gry: bez źródeł w UI), ranking FIFA mężczyzn (formuła SUM) i kobiet, terminarz świata, archiwum zwycięzców, powołania zawodników
 // gry przez inne federacje, ciekawostki (hymny, bilans Polski, KWR, Narodowy, Arłamów, przynależność). Wyniki rzeczywiste
 // z przyszłości (względem daty gry) są ukryte.
 import { useMemo, useState, type ReactNode } from "react";
-import { Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import { dataGry } from "../../engine/extranet";
 import { emblematRozgrywek } from "../../engine/generatorReprezentacji";
@@ -36,7 +36,6 @@ const Kraj = ({ kod, pl }: { kod: string; pl?: boolean }) => <View style={[st.wi
   <FlagaKraju kraj={nazwaRz(kod)} kod={kod} wys={14} />
   <Text style={[st.tekst, { fontSize: 13.5, fontWeight: pl ? "900" : "400", color: pl ? M.akcent : K.tekst, flexShrink: 1 }]} numberOfLines={1}>{nazwaKraju(kod)}</Text>
 </View>;
-const Zrodla = ({ u }: { u: string[] }) => <View style={{ marginTop: 6 }}>{u.filter(Boolean).map((x) => <Text key={x} onPress={() => Linking.openURL(x)} style={[st.maly, { fontSize: 11.5, color: K.niebieski }]} numberOfLines={1}>Źródło: {x}</Text>)}</View>;
 
 export function SwiatReprezentacji({ s }: { s: StanGry }) {
   const [zak, setZak] = useState<Zak>("rozgrywki");
@@ -57,7 +56,7 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
         <Text style={[st.tekst, { fontSize: 14, fontWeight: "800", minWidth: 54, textAlign: "center" }]}>{zn ? `${m.ga}:${m.gb}` : "–:–"}</Text>
         <View style={{ flex: 1, alignItems: "flex-end" }}><Kraj kod={m.b} pl={m.b === "POL"} /></View>
       </View>
-      <Text style={[st.maly, { fontSize: 11.5 }]}>{dataSlownie(m.d)} · {m.f}{zn && m.dg ? " · po dogrywce" : ""}{zn && m.k ? ` · karne ${m.k[0]}:${m.k[1]}` : ""}{m.real ? " · wynik rzeczywisty" : ""}{m.st ? ` · ${m.st}` : ""}{m.w ? ` · widzów: ${m.w.toLocaleString("pl-PL")}` : ""}{pl && m.pl ? " · mecz kadry PZPN" : ""}</Text>
+      <Text style={[st.maly, { fontSize: 11.5 }]}>{dataSlownie(m.d)} · {m.f}{zn && m.dg ? " · po dogrywce" : ""}{zn && m.k ? ` · karne ${m.k[0]}:${m.k[1]}` : ""}{m.st ? ` · ${m.st}` : ""}{m.w ? ` · widzów: ${m.w.toLocaleString("pl-PL")}` : ""}{pl && m.pl ? " · mecz kadry PZPN" : ""}</Text>
       {e && otw === klucz ? <MeczSwiata s={s} e={e} m={m} dzis={dzis} /> : null}
     </Pressable>;
   };
@@ -101,7 +100,6 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
         <Text style={[st.maly, { fontSize: 11.5, color: K.szary, marginTop: 4 }]}>Dotknij meczu: stroje z naszywką rozgrywek, sędziowie, stadion w 3D, pogoda i światło.</Text>
         <Naglowek ikona="📜" t="Regulamin, historia i ciekawostki" />
         {e.zasady.map((z, i) => <Text key={i} style={[st.maly, { fontSize: 12, marginTop: 2 }]}>• {z}</Text>)}
-        <Zrodla u={e.zrodla} />
       </View>;
     }
   } else if (zak === "ranking") {
@@ -144,7 +142,7 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
     const rywale = Object.keys(sw.bilans).filter((k) => k.includes("POL")).map((k) => k.replace("POL", "").replace("|", "")).slice(0, 30);
     tresc = <>
       <View style={st.karta}><Naglowek ikona="💡" t="Ciekawostki i przepisy" />
-        {FAKTY.map((f, i) => <View key={i} style={{ marginBottom: 6 }}><Text style={[st.tekst, { fontSize: 13.5 }]}>{f.t}</Text><Zrodla u={[f.url]} /></View>)}
+        {FAKTY.map((f, i) => <View key={i} style={{ marginBottom: 6 }}><Text style={[st.tekst, { fontSize: 13.5 }]}>{f.t}</Text></View>)}
         <Text style={[st.maly, { fontWeight: "800", marginTop: 6 }]}>Przynależność reprezentacyjna (FIFA)</Text>
         {PRZYNALEZNOSC.map((t, i) => <Text key={i} style={[st.maly, { fontSize: 12.5 }]}>{t}</Text>)}
       </View>

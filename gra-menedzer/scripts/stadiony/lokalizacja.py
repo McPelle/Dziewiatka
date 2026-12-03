@@ -431,6 +431,12 @@ def podejrzany(k, lat, lon):
     sg = srodek_gminy(k)
     if sg:
         d = odl(sg[0], sg[1], lat, lon)
+        if d > PROG_GMINY and k.get('powiat'):  # imienniczka gminy? — drugie podejście z powiatem
+            pw = k['powiat'] if k['powiat'][:1].isupper() else f"powiat {k['powiat']}"
+            r = [x for x in siec.nominatim(f"gmina {k['gmina']}, {pw}", None, okno=0, limit=5)
+                 if x.get('class') in ('boundary', 'place') and norm(k['gmina']) in norm(x.get('name', '') or x['display_name'].split(',')[0])
+                 and (not k['powiat'][:1].islower() or norm(k['powiat']) in norm(x.get('display_name', '')))]
+            if r: d = min(odl(float(x['lat']), float(x['lon']), lat, lon) for x in r)
         return d if d > PROG_GMINY else None
     if k.get('gps'):
         d = odl(k['gps'][0], k['gps'][1], lat, lon)

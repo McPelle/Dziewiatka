@@ -17,7 +17,7 @@ import { ZASADY_MECZU, pauzaZaZolta, varWMeczu, wymaganaKategoria } from "../../
 import { finalSezonu, datyEtapu } from "../../src/engine/generatorPucharowEuropejskich/terminy";
 import { ZRODLA_UEFA } from "../../src/engine/generatorPucharowEuropejskich/zrodla";
 import { klubyEuropejskie } from "../../src/data/kluby-europejskie";
-import { dateKolejki, kalendarzSzczebla, oknaFifa } from "../../src/engine/kalendarz";
+import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, oknaFifa } from "../../src/engine/kalendarz";
 import type { HistoriaUefa, MeczU, Rozg, SezonUefa, Etap } from "../../src/engine/generatorPucharowEuropejskich/typy";
 
 const argv = process.argv.slice(2);
@@ -267,7 +267,7 @@ async function czescB() {
   const bot = new Bot(4242);
   const kasa0 = s.kluby[lech.id].kasa;
   const pelny = argv.includes("--pelny");
-  let dniGry = 0, meczeDniaUefa = 0, wyjatki: string[] = [];
+  let dniGry = 0, meczeDniaUefa = 0, wyjatki: string[] = []; const ligaDaty: string[] = [];
   const t1 = performance.now();
   const dzis = () => (s.okres ? dataOkresu(s) : dataGry(s));
   while (dniGry < 520) {
@@ -275,6 +275,7 @@ async function czescB() {
     if (!pelny && iso >= "2026-12-20") break;
     if (s.koniecSezonu) break;
     if (meczUefaDnia(s, d)) meczeDniaUefa++;
+    if (!s.okres && !s.koniecSezonu && (s.dzien ?? 0) === dzienMeczuTygodnia(s) && s.ligi[0].terminarz[s.kolejka]?.some(([a, b]) => a === lech.id || b === lech.id)) ligaDaty.push(iso);
     bot.dzien(s); for (const b of bot.bledy.splice(0)) wyjatki.push(`${b.akcja}: ${b.komunikat}`);
     try { dalejDzien(s); } catch (e) { wyjatki.push((e as Error).stack?.split("\n").slice(0, 4).join(" | ") ?? String(e)); if (wyjatki.length > 10) break; }
     dniGry++;
@@ -294,10 +295,14 @@ async function czescB() {
   sprawdz(mojeRozegrane.every((m) => !!m.sedzia), "zagraniczni sędziowie (generatorSedziow) w meczach gracza", mojeRozegrane.filter((m) => !m.sedzia).map((m) => m.id));
   sprawdz(mojeRozegrane.filter((m) => m.d === k).every((m) => !!m.obiekt && (m.widzowie ?? 0) > 0), "stadion (kat. UEFA / zastępczy) i widzowie w meczach u siebie");
   // terminy gracza vs mecze ligowe gracza
-  const ligaD = new Set<string>(); const liga = s.ligi[0];
-  for (let kol = 0; kol < liga.terminarz.length; kol++) if (liga.terminarz[kol].some(([a, b]) => a === lech.id || b === lech.id)) { const d = dateKolejki(s.sezon, liga.terminarz.length, kol, kalendarzSzczebla(liga.nazwa, 1)); for (const o of [0, 1]) { const x = new Date(d); x.setDate(x.getDate() + o); ligaD.add(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`); } }
-  const kol = Object.values(sz.mecze).filter((m) => (m.d === k || m.g === k) && ligaD.has(m.data));
-  sprawdz(kol.length === 0, "mecze UEFA gracza nie kolidują z kolejkami Ekstraklasy", kol.map((m) => m.data));
+  // mecze ligowe gracza — prawdziwe daty (dzień meczu w tygodniu, z przełożeniami z powodu pucharów)
+  const euroD = Object.values(sz.mecze).filter((m) => m.d === k || m.g === k).map((m) => m.data);
+  const zaBlisko = ligaDaty.filter((d) => euroD.some((e) => Math.abs(dni(e, d)) < 2));
+  sprawdz(ligaDaty.length >= 10 && zaBlisko.length === 0, "mecze ligowe gracza ≥ 2 dni od meczów UEFA (przełożenia jak w Ekstraklasie)", { liga: ligaDaty.length, zaBlisko });
+  const ndz = ligaDaty.filter((d) => euroD.some((e) => dni(e, d) === 3 && dzienTyg(e) === 4));
+  console.log(`  przełożenia: ${Object.keys(sz.przelozenia ?? {}).length} (np. czwartek UEFA → niedziela liga: ${ndz.slice(0, 4).join(", ")})`);
+  sprawdz(Object.keys(sz.przelozenia ?? {}).length > 0 || !euroD.some((e) => dzienTyg(e) === 4), "przełożenia meczów ligowych zapisane i ogłoszone", sz.przelozenia);
+  sprawdz(!Object.keys(sz.przelozenia ?? {}).length || (sz.przelozeniaOgl ?? []).length > 0, "przełożenia ogłoszone w wiadomościach (organizator ligi, wniosek klubu)", sz.przelozeniaOgl);
   // goście z DNA
   const goscie = Object.values(sz.goscie ?? {}).map((id) => s.kluby[id]).filter(Boolean);
   sprawdz(goscie.length > 0, "kluby-goście (rywale zagraniczni) w świecie gry", Object.keys(sz.goscie ?? {}).length);

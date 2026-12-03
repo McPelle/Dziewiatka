@@ -8,6 +8,7 @@
 // Aktualizacja (mruganie, płynne przejścia) dzieje się sama w onBeforeRender głowy — nie trzeba nic wołać co klatkę.
 import * as THREE from "three";
 import { zbudujOkulary } from "./twarz3d";
+import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { morfyMimiki, parametryTwarzy, uzupelnijOsobe, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 
 export type { EmocjaTwarzy, OsobaTwarzy } from "./twarzParametry";
@@ -291,8 +292,9 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     nm.color.copy(skoraPlaska); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; }
     nowe.push(nm); m.material = nm;
   }
+  let foto = false; try { foto = nalozWizerunekNaModel(root, osoba); } catch { foto = false; } // zdjęcie z generatora wizerunku (src/ui/wizerunek)
   // okulary — jak na portrecie (trener, prezes, dziennikarz…): przyczepione do kości głowy, w miejscu oczu modelu
-  if (p.okulary > 0) {
+  if (p.okulary > 0 && !foto) {
     const glowa = root.getObjectByName("head");
     if (glowa) {
       const ok = zbudujOkulary(p.okulary); (ok.userData.mat as THREE.MeshStandardMaterial).color.setRGB(p.kolorOkularow[0], p.kolorOkularow[1], p.kolorOkularow[2]);

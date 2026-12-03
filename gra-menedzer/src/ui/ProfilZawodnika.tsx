@@ -28,6 +28,10 @@ import { EdytorZawodnika } from "./EdytorZawodnika";
 import { Rozmowa } from "./leniwe/trojwymiar"; // rozmowa 3D ładowana przy pierwszym otwarciu
 import { StrojZawodnika } from "./Stroje";
 import { Twarz, TwarzZawodnika } from "./Twarz";
+import { klubPoNazwie, pierwszaDruzyna } from "./strojOsoby";
+import { kity } from "./strojeDane";
+import { StrojSvg } from "./StrojSvg";
+import { Herb } from "./Herb";
 import { TekstZIkona } from "./Ikona";
 import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";
 import { M, akcentA } from "./motyw";
@@ -477,9 +481,14 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                       const lata = obecny ? `${w.od}–teraz` : w.od === w.do ? `${w.od}` : `${w.od}–${w.do}`;
                       return (
                         <View key={i} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
+                          {(() => { // miniatury: herb i koszulka klubu (stroje 3D — StrojSvg; numer z pamięci koszulek zawodnika)
+                            const kl = klubPoNazwie(s, w.klub); if (!kl) return <View style={{ width: 46 }} />;
+                            const kp = pierwszaDruzyna(s, kl); const kt = kity(kp); const nr = z.koszulka?.numery?.[kl.id];
+                            return <View style={[st.wiersz, { width: 46, gap: 2, marginRight: 6 }]}><Herb klub={kp} rozmiar={18} />{i < 10 ? <StrojSvg kit={z.poz === "BR" ? kt.bramkarz[0] : kt.pole[0]} szer={24} tylkoKoszulka tyl={!!nr} numer={nr} bramkarz={z.poz === "BR"} /> : null}</View>;
+                          })()}
                           <View style={{ flex: 1, marginRight: 8 }}>
                             <Text style={[st.tekst, { fontSize: 14, fontWeight: obecny ? "700" : "400", color: obecny ? K.tekst : K.szary }]} numberOfLines={1}>
-                              {obecny ? "▸ " : "• "}{w.klub}
+                              {obecny ? "▸ " : "• "}{w.klub}{z.kariera.slice(0, i).some((x) => x.klub === w.klub) && !w.wypozyczenie ? "  ↩ powrót" : ""}
                             </Text>
                             <Text style={st.maly}>{lata}{w.wypozyczenie ? " · wypożyczenie" : ""}</Text>
                           </View>

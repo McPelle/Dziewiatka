@@ -36,7 +36,7 @@ import { Scouting } from "./Scouting";
 import { Sztab } from "./Sztab";
 import { WidokKlubu } from "./WidokKlubu";
 import { Herb } from "./Herb";
-import { Twarz } from "./Twarz";
+import { TwarzSztabu } from "./Twarz";
 import { wybierzZdjecie } from "./zdjecie";
 import { K, pasek3D, st, web, CZCIONKA } from "./styl";
 import { M, koloryMotywu, akcentA } from "./motyw";
@@ -141,7 +141,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
 
       <View style={[st.karta, { marginTop: 8 }]}>
         <Pressable style={[st.wiersz, { alignItems: "center" }]} onPress={() => setKariera(true)}>
-          <Twarz seed={s.trenerSeed ?? s.trener} rozmiar={56} zdjecie={s.trenerZdjecie} jersey="#2b2f45"  rola="trener" dna={s.trenerDna} />
+          <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} rozmiar={56} zdjecie={s.trenerZdjecie} rola="trener" dna={s.trenerDna} />
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={[st.tekst, { fontWeight: "800", fontSize: 17 }]} numberOfLines={1}>{s.trener}</Text>
             {s.trenerLicencja ? <View style={{ marginTop: 1 }}><TekstZIkona tekst={`🎓 Licencja UEFA ${s.trenerLicencja}`} styl={{ color: M.akcent, fontWeight: "700", fontSize: 14 }} kolorIkony={M.akcent} /></View> : null}

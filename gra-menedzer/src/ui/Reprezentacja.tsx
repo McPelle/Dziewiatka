@@ -35,7 +35,7 @@ export function Reprezentacja({ s }: { s: StanGry }) {
         {legendy.map((z, i) => (
           <Pressable key={z.id} onPress={() => setProfil(z.id)} style={[st.wiersz, { minHeight: 48, gap: 10, paddingVertical: 4, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
             <Text style={{ width: 22, color: i < 3 ? M.akcent : K.szary, fontWeight: "900", fontSize: 13 }}>{i + 1}.</Text>
-            <TwarzZawodnika s={s} z={z} rozmiar={32} />
+            <TwarzZawodnika s={s} z={z} rozmiar={32} kontekst={{ rodzaj: "kadra", kraj: "Polska", kat: "A" }} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[st.tekst, { fontSize: 14, fontWeight: "700" }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
               <View style={[st.wiersz, { gap: 5, marginTop: 2 }]}>

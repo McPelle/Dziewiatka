@@ -1,50 +1,66 @@
-Stan: 2026-12-03 18:10
+Stan: 2026-12-03 19:21
 Klubów w grze: 5497
-Z prawdziwym otoczeniem (OSM): 4548 (własne dane: 4546; rezerwy na obiekcie pierwszej drużyny: 2)
-Z układem obiektu (OSM): 3810 (kształty trybun: 873, wpisy obiektów: 3810)
-Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 5
+Z prawdziwym otoczeniem (OSM): 4543 (własne dane: 4541; rezerwy na obiekcie pierwszej drużyny: 2)
+Z układem obiektu (OSM): 3817 (kształty trybun: 873, wpisy obiektów: 3817)
+Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 6
 Rozmiar danych otoczenia: 10.69 MB (base64)
 
-Sposób lokalizacji: adres: 3153, obiekt: 832, obiekt2: 228, adres2: 141, miejscowosc2: 62, adres_boisko: 26, miejscowosc: 25, —: 20, abceo+osm: 20, nazwa_osm: 15, klub: 8, boisko_miejscowosci: 6, boisko_miejscowosci_wybor: 5, adres_bez_boiska: 3, rezerwy: 2, miejscowosc_bez_boiska: 2
+Sposób lokalizacji: adres: 3146, obiekt: 823, obiekt2: 228, adres2: 141, miejscowosc2: 62, adres_boisko: 30, miejscowosc: 25, nazwa_osm: 21, —: 20, abceo+osm: 20, klub: 8, boisko_miejscowosci: 6, boisko_miejscowosci_wybor: 5, adres_bez_boiska: 3, rezerwy: 2, miejscowosc_bez_boiska: 2, ulica_bez_boiska: 1
 
 województwo             kluby  otoczenie   układ   brak
-dolnośląskie              604        564     503     40
+dolnośląskie              604        564     504     40
 kujawsko-pomorskie        203        178     164     25
 lubelskie                 256        231     190     25
-lubuskie                  231        203     165     28
-mazowieckie               465        414     336     51
+lubuskie                  231        203     167     28
+mazowieckie               465        414     338     51
 małopolskie               664        259     225    405
-opolskie                  269        245     209     24
-podkarpackie              544        451     321     93
+opolskie                  269        244     209     25
+podkarpackie              544        447     322     97
 podlaskie                  76         60      48     16
-pomorskie                 278        208     158     70
+pomorskie                 278        208     157     70
 warmińsko-mazurskie       161        138     117     23
 wielkopolskie             474        450     368     24
 zachodniopomorskie        277        234     220     43
 łódzkie                   323        292     229     31
 śląskie                   558        522     479     36
-świętokrzyskie            114         99      78     15
+świętokrzyskie            114         99      80     15
 
 szczebel                kluby  otoczenie   układ   brak
 1                          18         18       5      0
-2                          18         18       7      0
+2                          18         17       7      1
 3                          18         18       4      0
-4                          72         72      33      0
-5                         275        269     247      6
-6                         682        662     577     20
-7                        1479       1292    1104    187
-8                        2130       1637    1357    493
+4                          72         72      39      0
+5                         275        269     248      6
+6                         682        661     576     21
+7                        1479       1291    1104    188
+8                        2130       1635    1358    495
 9                         774        533     449    241
 10                         31         29      27      2
 
-Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (5):
+Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (6):
   miejscowosc_bez_boiska: Korona Piaski
   adres_bez_boiska: LKS Wierzchowiska
+  ulica_bez_boiska: Mady Ostaszewo
   adres_bez_boiska: Pogoń Cieszków
   adres_bez_boiska: Relax Ryjewo
   miejscowosc_bez_boiska: Start Lisie Jamy
-Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (0):
-Nieznalezione / błędy (949) — w grze dostają otoczenie proceduralne z DNA stadionu:
+Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (15):
+  35 km: Beskid Gilowice (gm. Gilowice)
+  40 km: Czuwaj Przemyśl (gm. Przemyśl)
+  90 km: GKS Wikielec (gm. Iława)
+  41 km: GLKS Biała (gm. Biała)
+  97 km: Hetman Gołąb (gm. Puławy)
+  51 km: Kamienna Brody (gm. Brody)
+  79 km: LZS Dobryń (gm. Zalesie)
+  50 km: Olimpia Kamienna Góra (gm. Kamienna Góra)
+  27 km: Orzeł II Pawłowice (gm. Wrocław)
+  27 km: Orzeł Pawłowice (gm. Wrocław)
+  103 km: Sokół Adamów (gm. Adamów)
+  57 km: Spójnia Białe Błota (gm. Białe Błota)
+  27 km: Vamos II Wrocław (gm. Wrocław)
+  64 km: Wisła Czarny Dunajec (gm. Czarny Dunajec)
+  27 km: Wratislavia Wrocław (gm. Wrocław)
+Nieznalezione / błędy (954) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak: AM Cracovia
   brak_lokalizacji: AMII Nowosolna II Łódź
   brak_lokalizacji: AMII Nowosolna Łódź
@@ -370,6 +386,7 @@ Nieznalezione / błędy (949) — w grze dostają otoczenie proceduralne z DNA s
   brak: KS Rożnowa
   brak: KS Ryglice
   brak: KS Rzepiennik Strzyżewski
+  brak_lokalizacji: KS Stobierna
   brak_lokalizacji: KS Szyk
   brak_lokalizacji: KS Sękowo
   brak: KS Tarnowiec
@@ -551,6 +568,7 @@ Nieznalezione / błędy (949) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Novi/Rzezawianka Rzezawa
   brak_lokalizacji: Nysa Trzebiel
   brak_lokalizacji: Odra Kotowice
+  brak_lokalizacji: Odra Opole
   brak_lokalizacji: Odra Szczecin
   brak_lokalizacji: Ogniwo Sopot
   brak_lokalizacji: Ogniwo Wierzbica
@@ -798,6 +816,7 @@ Nieznalezione / błędy (949) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Start Mrzezino
   brak_lokalizacji: Start Świątkowice
   brak_lokalizacji: Starówka Stara Wieś
+  brak_lokalizacji: Stobierna-Krzywe Stobierna
   brak_lokalizacji: Stomil II Olsztyn
   brak_lokalizacji: Stradomka Skrzydlna
   brak_lokalizacji: Strażak Goszcza
@@ -827,6 +846,7 @@ Nieznalezione / błędy (949) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: TS Jodłowa
   brak_lokalizacji: Talent II Warszawa
   brak_lokalizacji: Talent Przyłęk
+  brak_lokalizacji: Tanew Wola Wielka
   brak_lokalizacji: Tarant Wójcin
   brak: Targowianka Targowisko
   brak_lokalizacji: Tarnavia Tarnawa
@@ -981,6 +1001,7 @@ Nieznalezione / błędy (949) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Złotsan Kuryłówka
   brak_lokalizacji: ŁDK II Łosice
   brak_lokalizacji: ŁKS II Łochów
+  brak_lokalizacji: ŁKS Łukawiec
   brak_lokalizacji: Łazowianka Łazy (Podkarpackie)
   brak_lokalizacji: Łokietek II Brześć Kujawski
   brak: Łęgi Nowa Biała

@@ -19,6 +19,11 @@ export interface Druzyna {
   opis?: string;          // drużyny niezrzeszone: kto to jest
 }
 
+/** Zawodnik kadry pucharowej (kadry.ts): osoba z DNA; `id` — gdy istnieje w s.zawodnicy (klub świata gry / utrwalony gość). */
+export interface ZawodnikPP { imie: string; nazwisko: string; poz: "BR" | "OBR" | "POM" | "NAP"; nr: number; dna: number; q: number; id?: string; realny?: boolean }
+/** Gol meczu symulowanego ze składami (model.ts zagraj): minuta, strona, strzelec (nazwisko z kadry), karny/samobój. */
+export interface GolPP { min: number; strona: "dom" | "gosc"; kto: string; nr?: number; id?: string; karny?: boolean; samoboj?: boolean }
+
 export interface MeczPuch {
   id: string;
   data: string;            // RRRR-MM-DD
@@ -36,6 +41,7 @@ export interface MeczPuch {
   swiatla?: boolean;        // mecz przy sztucznym oświetleniu (regulamin PP: min. 800 lx, światła 60 min przed meczem)
   przeniesiony?: boolean;   // przeniesiony na większy obiekt z licencją (regulamin PP pkt 13.5–13.6)
   komplet?: boolean;        // nadkomplet — frekwencja ograniczona pojemnością stadionu
+  gole?: GolPP[];           // strzelcy — wynik symulacji ze składami (zagraj z kadrami)
   zKariery?: boolean;       // mecz rozegrany przez silnik gry (droga gracza) — nie symulowany przez generator
   wynikTekst?: string;      // wynik zapisany przez silnik gry
 }

@@ -237,20 +237,30 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
   );
 }
 
-import { strojPortretu } from "./strojeDane";
-import { sponsorzyStroju } from "./sponsorzyStroju";
+import { herbZKluczem, strojSztabu, strojZawodnikaTeraz, type KontekstStroju, type StrojOsoby } from "./strojOsoby";
+import { herbKadryUri } from "../engine/generatorReprezentacji/stroje";
 import { uriHerbu } from "./Herb";
 /** Nastrój na portrecie: morale (0–100) i forma (−5..+5) → −1..1. */
 export function nastrojZawodnika(z: Zawodnik): number {
   const m = Number.isFinite(z.morale) ? (z.morale - 50) / 50 : 0, f = Number.isFinite(z.forma) ? z.forma / 5 : 0;
   return Math.max(-1, Math.min(1, m * 0.7 + f * 0.3));
 }
-/** Portret zawodnika w aktualnym stroju klubu (bramkarz — bramkarskim; bez klubu — treningowym). */
-export function TwarzZawodnika({ s, z, rozmiar }: { s: StanGry; z: Zawodnik; rozmiar?: number }) {
-  const k = strojPortretu(s, z);
-  const klub = z.klubId ? s.kluby[z.klubId] : undefined, treningowy = k.nazwa === "treningowy";
-  // portret 3D: koszulka meczowa ze sponsorem z przodu i herbem (strój treningowy — bez nich)
-  const sponsor = klub && !treningowy ? sponsorzyStroju(s, klub).piers : undefined, herb = klub && !treningowy ? uriHerbu(klub) : null;
-  return <Twarz seed={z.imie + z.nazwisko} rozmiar={rozmiar} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} jersey={k.baza} dodatek={k.dodatek} wzor={k.wzorSvg ?? k.wzor} sponsor={sponsor} herb={herb}
+/** Właściwości stroju dla <Twarz> (barwy, wzór, sponsor, herb z kluczem pamięci: klub + sezon) — z bieżącego stanu gry. */
+export function propsStroju(s: Pick<StanGry, "sezon">, st: StrojOsoby): { jersey: string; dodatek: string; wzor: string; sponsor?: string; herb: string | null } {
+  const herb = st.herbUri === "kadra" ? herbKadryUri() : st.herbKlubu && st.klubStroju ? herbZKluczem(uriHerbu(st.klubStroju), st, s.sezon) : null;
+  return { jersey: st.kit.baza, dodatek: st.kit.dodatek, wzor: st.kit.wzorSvg ?? st.kit.wzor, ...(st.sponsor ? { sponsor: st.sponsor } : {}), herb };
+}
+/** Portret zawodnika w stroju AKTUALNEGO klubu, liczonym przy każdym renderze (strojOsoby.ts): po transferze, wypożyczeniu
+ *  (barwy klubu wypożyczającego), wolnym transferze i powrocie sam zmienia barwy. Rezerwy — strój pierwszej drużyny, junior
+ *  akademii — strój akademii, wolny zawodnik — neutralny treningowy, weteran bez klubu — cywilny; `kontekst` kadra — strój reprezentacji. */
+export function TwarzZawodnika({ s, z, rozmiar, kontekst }: { s: StanGry; z: Zawodnik; rozmiar?: number; kontekst?: KontekstStroju }) {
+  const st = strojZawodnikaTeraz(s, z, kontekst);
+  return <Twarz key={st.klucz} seed={z.imie + z.nazwisko} rozmiar={rozmiar} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} {...propsStroju(s, st)}
     dna={z.dna ?? dnaOsoby("zawodnik", z.id)} rola={z.poz === "BR" ? "bramkarz" : z.wiek < 19 ? "junior" : "zawodnik"} nastroj={nastrojZawodnika(z)} />;
+}
+/** Portret trenera / członka sztabu / prezesa w stroju sztabu klubu (po zmianie klubu — nowe barwy). */
+export function TwarzSztabu({ s, klubId, osobaId, rozmiar, rola = "sztab", ...reszta }: { s: StanGry; klubId: string | null | undefined; osobaId: string; rozmiar?: number; rola?: "trener" | "sztab" | "prezes" }
+  & Pick<Parameters<typeof Twarz>[0], "seed" | "zdjecie" | "dna" | "wiek" | "kraj" | "nastroj">) {
+  const st = strojSztabu(s, klubId, osobaId, rola);
+  return <Twarz key={st.klucz} rozmiar={rozmiar} rola={rola === "prezes" ? "prezes" : rola === "trener" ? "trener" : "sztab"} {...reszta} {...propsStroju(s, st)} />;
 }

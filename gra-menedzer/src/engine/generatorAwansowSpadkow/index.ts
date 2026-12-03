@@ -182,8 +182,8 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
     p.awans = [`1. miejsce — awans do 3. Ligi${g ? ` gr. ${g}` : ""} (VI/85; ${zr?.dokument ?? "regulamin ZPN"}).`,
       `2. miejsce — baraże wicemistrzów 4. lig województw grupy${g ? ` ${g} (${GRUPY_III_LIGI[g].join(", ")})` : ""} o 1 miejsce w 3. Lidze (VI/85).`];
     p.baraze.oAwans = [
-      { etap: "Półfinały", uczestnicy: "wicemistrzowie 4. lig 4 województw grupy 3. Ligi", format: "mecz", gospodarz: "pary i gospodarze losowani", remis: "dogrywka 2×15, potem rzuty karne" },
-      { etap: "Finał", uczestnicy: "zwycięzcy półfinałów", format: "mecz", gospodarz: "losowanie", remis: "dogrywka 2×15, potem rzuty karne" },
+      { etap: "I etap (półfinały)", uczestnicy: "wicemistrzowie 4. lig 4 województw grupy 3. Ligi (z licencją na 3. Ligę; przy kilku grupach 4. ligi w województwie uczestnika wyłania WZPN) — 2 pary, po 1 meczu (VI/85 art. 6 ust. 1–2, 4–5)", format: "mecz", gospodarz: "układ par i gospodarzy — losowanie (art. 6 ust. 2c)", remis: "dogrywka, potem rzuty karne (VI/78 art. 7 — 6. zmiana i 4. przerwa w dogrywce meczu barażowego)" },
+      { etap: "II etap (finał)", uczestnicy: "zwycięzcy I etapu — 1 mecz; zwycięzca gra w 3. Lidze (art. 6 ust. 3–4). Baraże prowadzi WZPN właściwy dla grupy 3. Ligi, prowadzący jej procedurę licencyjną", format: "mecz", gospodarz: "losowanie (art. 6 ust. 4b)", remis: "dogrywka, potem rzuty karne" },
     ];
     p.inne = { ...INNE_ZPN, licencja: `Licencja na 3. Ligę — proces nadzwyczajny: wniosek do 5 dni od wezwania po sezonie (System licencyjny 2026/27 pkt 3.6). ${licAwans(4)}` };
     p.zrodla.push(PZPN.vi85, { ...PZPN.regulamin123, paragraf: "art. 1 ust. 3, art. 11 III" }, { ...PZPN.licencje, paragraf: "pkt 3.6" });

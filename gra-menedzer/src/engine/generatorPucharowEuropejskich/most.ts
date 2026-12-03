@@ -42,6 +42,6 @@ export function kontekstMeczuUefa(s: StanGry, data: Date): { rozgrywki: Rozg; na
 }
 /** Zasady zmian w meczu UEFA (meczNaZywo.zasadyZmian): 5 zmian w 3 przerwach, 12 rezerwowych (Regulamin LM art. 55–56). */
 export function zasadyZmianUefa(s: StanGry): { limit: number; okna: number; powrotne: boolean; lawka: number; opis: string } | null {
-  return (s as { _uefaNaZywo?: boolean })._uefaNaZywo ? { limit: 5, okna: 3, powrotne: false, lawka: 12, opis: "UEFA: 5 zmian w maks. 3 przerwach (+1 w dogrywce), 23 zawodników w protokole — Regulamin LM art. 55–56" } : null;
+  return (s as { _uefaNaZywo?: boolean })._uefaNaZywo ? { limit: 5, okna: 3, powrotne: false, lawka: 12, opis: "UEFA: 5 zmian w maks. 3 przerwach (+1 w dogrywce), 23 zawodników w protokole" } : null;
 }
 export function ustawMeczUefaNaZywo(s: StanGry, tak: boolean) { const x = s as { _uefaNaZywo?: boolean }; if (tak) x._uefaNaZywo = true; else delete x._uefaNaZywo; }

@@ -4,6 +4,7 @@
 import { jestDerby } from "./derby";
 import { jezykZawodnika, NAZWA_JEZYKA, polski, tlumaczDla, wypowiedz, type Kat } from "./jezyki";
 import type { Klub, StanGry, Zawodnik } from "./types";
+import { dopKlubu } from "./odmiana";
 
 export type KtoMowi = "prezes" | "trener" | "zawodnik" | "tlumacz" | "dziennikarz" | "kibic" | "narrator";
 export interface LiniaPrezentacji { kto: KtoMowi; tekst: string; tlumaczenie?: string; glos?: string; akcja?: "podpis" | "zonglerka" | "herb" | "szalik" | "flesz" | "selfie" }
@@ -35,7 +36,8 @@ export function scenariuszPrezentacji(s: StanGry, z: Zawodnik, kwota?: number): 
   out.push({ kto: "prezes", tekst: `Szanowni Państwo, z ogromną radością przedstawiam nowego zawodnika ${k.nazwa}: ${z.imie} ${przekret ?? z.nazwisko}!` });
   if (przekret) out.push({ kto: "narrator", tekst: `😅 Sala w śmiech — prezes poprawia się: „${z.nazwisko}, oczywiście ${z.nazwisko}!”` });
   if (rekord) out.push({ kto: "prezes", tekst: `To największy transfer w historii naszego klubu. Pokazujemy, że ${k.miasto} myśli poważnie o przyszłości.` });
-  if (wychowanek) out.push({ kto: "prezes", tekst: `Szczególna chwila — ${z.imie} wraca do domu. Wychowanek, który zna każdy kąt tego stadionu.` });
+  if (wychowanek) out.push({ kto: "prezes", tekst: z.wychowanek === k.nazwa ? `Szczególna chwila — ${z.imie} wraca do domu. Wychowanek, który zna każdy kąt tego stadionu.`
+    : `Szczególna chwila — ${z.imie} już u nas grał. Wraca, bo — jak sam mówi — niedokończone sprawy trzeba dokończyć.` });
   out.push({ kto: "narrator", tekst: `🖊 ${z.imie} ${z.nazwisko} podpisuje kontrakt przy stoliku — błyskają flesze.`, akcja: "podpis" });
   // trener
   const rola = z.poz === "BR" ? "da nam spokój w bramce" : z.poz === "OBR" ? "uszczelni obronę" : z.poz === "POM" ? "doda jakości w środku pola" : "da nam bramki";
@@ -46,7 +48,12 @@ export function scenariuszPrezentacji(s: StanGry, z: Zawodnik, kwota?: number): 
   if (pochodzi && !wychowanek) out.push({ kto: "dziennikarz", tekst: `Pytanie z sali: dlaczego zamienił Pan ${pochodzi} na ${k.nazwa}?` });
   if (pochodzi && !wychowanek) zaw("Trener przekonał mnie swoim pomysłem na grę. Czułem, że to dobry krok.", "postaram");
   // numer
-  const nr = z.numer ?? 0; const powod = POWODY_NUMERU[nr] ?? (nr ? `${nr}? Był wolny, a ja nie jestem przesądny.` : "Numer wybiorę po rozmowie z kitmanem.");
+  const nr = z.numer ?? 0; const wyb = z.koszulka?.wybor?.klubId === k.id ? z.koszulka.wybor : undefined; // engine/koszulkaTransferu
+  const powod = wyb?.powod === "powrot" ? `To mój numer. Grałem tu z nim i cieszę się, że na mnie czekał.`
+    : wyb?.powod === "wariant" && wyb.preferowany && wyb.zajetyPrzez ? `Chciałem ${wyb.preferowany}, ale nosi go ${wyb.zajetyPrzez}. Nie będę nikomu zabierał — biorę ${nr}, ulubiona cyfra została.`
+    : wyb?.powod === "wariant" && wyb.preferowany ? `${wyb.preferowany} jest zastrzeżony po legendzie klubu. Szacunek — biorę ${nr}.`
+    : wyb?.powod === "komplet" && wyb.preferowany ? `Grałem z ${wyb.preferowany}, ale tu jest jeden komplet do 22. Kierownik dał mi ${nr} i tyle.`
+    : POWODY_NUMERU[nr] ?? (nr ? `${nr}? Był wolny, a ja nie jestem przesądny.` : "Numer wybiorę po rozmowie z kitmanem.");
   out.push({ kto: "dziennikarz", tekst: `Dlaczego numer ${nr || "jeszcze nieznany"}?` });
   zaw(powod, "ok");
   // derby
@@ -61,4 +68,17 @@ export function scenariuszPrezentacji(s: StanGry, z: Zawodnik, kwota?: number): 
   out.push({ kto: "narrator", tekst: `❤️ ${z.imie} całuje herb na koszulce, unosi szalik nad głowę — zdjęcie, które jutro będzie w każdej gazecie.`, akcja: "herb" });
   if (Math.random() < 0.6) out.push({ kto: "narrator", tekst: "🤳 Selfie z dziećmi z akademii, autografy na piłkach i koszulkach.", akcja: "selfie" });
   return out;
+}
+
+/** Wiadomość „Oficjalnie” po przyjściu zawodnika do Twojego klubu: pozowanie z koszulką nowego klubu (numer, nazwisko,
+ *  wypożyczenie / powrót / wolny transfer). Wołane z UI przy wykryciu nowego zawodnika w kadrze (Prezentacja.tsx nowiWKlubie). */
+export function wiadomoscPrezentacji(s: StanGry, z: Zawodnik | undefined): string | null {
+  const k = s.kluby[s.mojKlub]; if (!z || !k) return null;
+  const kar = z.kariera ?? [];
+  const powrot = kar.slice(0, -1).some((w) => w.klub === k.nazwa);
+  const wyp = !!z.macierzysty && z.macierzysty !== k.id ? s.kluby[z.macierzysty] : undefined;
+  const skad = kar.filter((w) => w.klub !== k.nazwa).slice(-1)[0]?.klub;
+  const jak = wyp ? `wypożyczony z ${dopKlubu(wyp.nazwa)}` : powrot ? "wraca do klubu" : skad ? `przychodzi z ${dopKlubu(skad)}` : "dołącza do kadry";
+  const nr = z.numer ? ` z numerem ${z.numer}` : "";
+  return `📸 Oficjalnie: ${z.imie} ${z.nazwisko} (${z.poz}, ${z.wiek} l.) ${jak}. Pozuje przed ścianką w koszulce ${dopKlubu(k.nazwa)}${nr} — zdjęcia już w klubowych mediach.`;
 }

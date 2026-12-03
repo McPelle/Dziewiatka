@@ -129,7 +129,7 @@ function wiadomoscKlubu(s: StanGry, sw: StanSwiata, nowe: Pow[], co: string) {
   const moi = nowe.filter((p) => s.zawodnicy[p.id]?.klubId === s.mojKlub); if (!moi.length) return;
   const txt = moi.map((p) => { const z = s.zawodnicy[p.id]; const pod = podrozKadry(p.kraj); return `${z.imie} ${z.nazwisko} — ${nazwaKraju(p.kraj)}${p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`} (${pod.km.toLocaleString("pl-PL")} km${pod.strefy ? `, ${pod.strefy} h różnicy czasu` : ""})`; });
   const ob = moi.some((p) => p.ob); const mlodz = moi.some((p) => !p.ob);
-  wiadS(s, sw, `Powołania do reprezentacji (${co}): ${txt.join("; ")}. ${ob ? "Kadry A: obowiązek zwolnienia (zał. 1 RSTP FIFA) — zawodnicy opuszczają treningi i mecze klubu na czas zgrupowania." : ""}${mlodz ? " Kadry młodzieżowe: zwolnienie nieobowiązkowe — klub wyraził zgodę." : ""}`.trim(), true);
+  wiadS(s, sw, `Powołania do reprezentacji (${co}): ${txt.join("; ")}. ${ob ? "Kadry A: obowiązek zwolnienia (przepisy FIFA) — zawodnicy opuszczają treningi i mecze klubu na czas zgrupowania." : ""}${mlodz ? " Kadry młodzieżowe: zwolnienie nieobowiązkowe — klub wyraził zgodę." : ""}`.trim(), true);
 }
 
 /** Powrót ze zgrupowania (dzień po `do`): mecze w kadrze, zmęczenie podróżą, ryzyko urazu, świadczenia dla klubu, prestiż. */
@@ -206,8 +206,8 @@ export function wniosekOPrzelozenie(s: StanGry, dataMeczu: Date): void {
   if (zgoda) {
     for (const p of pow) if (/^powołanie/.test(s.niedostepni[p.zawodnikId] ?? "")) delete s.niedostepni[p.zawodnikId];
     (s as { zaleglosc?: number }).zaleglosc = ((s as { zaleglosc?: number }).zaleglosc ?? 0) + 1;
-    wiadS(s, sw, `Wniosek o przełożenie meczu (art. 18 regulaminu rozgrywek — powołani: ${nazwy}) — organ prowadzący rozgrywki WYRAZIŁ ZGODĘ. Mecz w terminie rezerwowym, reprezentanci zagrają po powrocie ze zgrupowania.`, true);
-  } else wiadS(s, sw, `Wniosek o przełożenie meczu (art. 18 regulaminu rozgrywek — powołani: ${nazwy}) — organ prowadzący rozgrywki ODMÓWIŁ (zgoda nie jest obowiązkowa). Gracie bez reprezentantów.`, true);
+    wiadS(s, sw, `Wniosek o przełożenie meczu (powołani: ${nazwy}) — organ prowadzący rozgrywki WYRAZIŁ ZGODĘ. Mecz w terminie rezerwowym, reprezentanci zagrają po powrocie ze zgrupowania.`, true);
+  } else wiadS(s, sw, `Wniosek o przełożenie meczu (powołani: ${nazwy}) — organ prowadzący rozgrywki ODMÓWIŁ (zgoda nie jest obowiązkowa). Gracie bez reprezentantów.`, true);
 }
 
 /** Zawodnicy KLUBÓW AI powołani (PZPN i inne federacje, obowiązkowo) w dniu meczu swojej ligi — niedostępni (s.niedostepni jest

@@ -44,9 +44,12 @@ export function naszywkaProjektu(n: Naszywka): NaszywkaProjektu | null {
 /** Zestaw naszywek meczu → układ na koszulce (prawy rękaw: góra→dół; lewy; śliniak; plecy nad nazwiskiem; nad herbem). */
 export function naszywkiProjektu(nm: NaszywkiMeczu): NaszywkiProjektu {
   const w: NaszywkiProjektu = { prawy: [], lewy: [], nadHerbem: [] };
+  let glowna: NaszywkaProjektu | null = null;
   for (const n of nm.naszywki) {
     const p = naszywkaProjektu(n); if (!p) continue;
-    if (n.miejsce === "rekawPrawy") w.prawy.unshift(p); else if (n.miejsce === "rekawPrawyPod") w.prawy.push(p);
+    // prawy rękaw: DOKŁADNIE jedna naszywka rozgrywek (pierwsza wygrywa); pod nią tylko inny znak (kampania UEFA), nigdy duplikat
+    if (n.miejsce === "rekawPrawy") { if (!glowna) { glowna = p; w.prawy.unshift(p); } }
+    else if (n.miejsce === "rekawPrawyPod") { if (!w.prawy.some((x) => x.uri === p.uri) && w.prawy.length < 2) w.prawy.push(p); }
     else if (n.miejsce === "rekawLewy") w.lewy.push(p); else if (n.miejsce === "sliniak") w.sliniak = p;
     else if (n.miejsce === "plecyNadNazwiskiem") w.plecy = p; else w.nadHerbem.push(p);
   }

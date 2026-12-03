@@ -31,7 +31,7 @@ export const FAKTY: { t: string; url: string }[] = [
   { t: "Arłamów (Bieszczady) — obozy kadry przed EURO 2016 (24–30.05.2016) i MŚ 2018 (28.05–7.06.2018); najwyżej położone pełnowymiarowe boisko w Polsce.", url: zrodlo("arlamow") },
   { t: "Ranking FIFA liczony formułą SUM: P = P(przed) + I·(W − We); waga I od 5 (towarzyski poza oknem) do 60 (MŚ od ćwierćfinału).", url: zrodlo("rankingFormula") },
   { t: "Zawodnik może zmienić federację raz: najwyżej 3 mecze oficjalne kadry A przed 21. urodzinami, co najmniej 3 lata od ostatniego, bez turnieju finałowego.", url: zrodlo("kwalifikowalnosc") },
-  { t: "Klub musi zwolnić zawodnika do kadry A w oknie FIFA i na turniej finałowy (zał. 1 RSTP); zwolnienie do kadr młodzieżowych nie jest obowiązkowe.", url: zrodlo("rstp") },
+  { t: "Klub musi zwolnić zawodnika do kadry A w oknie FIFA i na turniej finałowy; zwolnienie do kadr młodzieżowych nie jest obowiązkowe.", url: zrodlo("rstp") },
   { t: "Program FIFA Club Benefits 2026: 355 mln USD — 100 mln za eliminacje, 250 mln za turniej (min. ok. 5000 USD za zawodnika za dzień), niezależnie od minut na boisku.", url: zrodlo("clubBenefitsFifa") },
   { t: "UEFA Club Benefits: EURO 2024 — 233 mln € dla 901 klubów; cykl EURO 2028 — 240 mln € (104 mln za LN i eliminacje, 140 mln za EURO).", url: zrodlo("clubBenefitsUefa") },
 ];

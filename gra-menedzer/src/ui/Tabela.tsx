@@ -48,7 +48,7 @@ export function Tabela({ s }: { s: StanGry }) {
             return (
               <Pressable key={l.poziom} onPress={() => setPoziom(l.poziom)}
                 style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: ak ? M.akcent : K.linia, backgroundColor: ak ? "rgba(255,196,0,0.16)" : "rgba(255,255,255,0.04)" }}>
-                <LogoLigi nazwa={l.nazwa} poziom={l.poziom} rozmiar={20} />
+                <LogoLigi nazwa={l.nazwa} poziom={l.poziom} rozmiar={16} plakietka />
                 <Text style={{ color: ak ? M.akcent : K.tekst, fontWeight: ak ? "900" : "700", fontSize: 13 }}>{nazwaLigi(l.nazwa)}</Text>
               </Pressable>
             );
@@ -69,7 +69,7 @@ export function Tabela({ s }: { s: StanGry }) {
 
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
         <View style={[st.wiersz, { gap: 10, paddingHorizontal: 14, paddingTop: 8 }]}>
-          <LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={34} />
+          <LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={28} plakietka />
           <Text style={[st.tytul, { fontSize: 17, flex: 1 }]} numberOfLines={2}>{nazwaLigi(liga.nazwa)}</Text>
           {widok === "tabela" && (
             <Pressable onPress={() => setPelna((x) => !x)} accessibilityLabel="Przełącz kolumny tabeli" style={[st.przyciskMaly, { minHeight: 40, justifyContent: "center", marginBottom: 0, paddingHorizontal: 10 }]}>

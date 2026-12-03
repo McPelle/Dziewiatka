@@ -61,7 +61,7 @@ function Europa({ s }: { s: StanGry }) {
   return (
     <View style={st.karta}>
       <View style={[st.wiersz, { alignItems: "center", gap: 10 }]}>
-        <LogoLigi nazwa={NAZWA_ROZGRYWEK[e.rozgrywki]} rozmiar={42} />
+        <LogoLigi nazwa={NAZWA_ROZGRYWEK[e.rozgrywki]} rozmiar={36} plakietka />
         <Text style={st.naglowek}>{NAZWA_ROZGRYWEK[e.rozgrywki]}</Text>
       </View>
       <Text style={[st.tytul, { color: naglowek, fontSize: 18, marginTop: 4 }]}>{status}</Text>
@@ -259,7 +259,7 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
     <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 30 }}>
       {s.superpuchar && (
         <View style={[st.karta, st.wiersz, { gap: 12, alignItems: "center" }]}>
-          <LogoLigi nazwa="Superpuchar Polski" rozmiar={58} />
+          <LogoLigi nazwa="Superpuchar Polski" rozmiar={48} plakietka />
           <View style={{ flex: 1 }}>
             <Text style={st.naglowek}>Superpuchar Polski {s.superpuchar.sezon}</Text>
             <Text style={[st.tekst, { fontWeight: "800" }]}>🏆 {s.superpuchar.zwyciezca}</Text>
@@ -277,7 +277,7 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
       <EuropejskiePuchary s={s} widoczny={uefa} onClose={() => setUefa(false)} />
       <View style={st.karta}>
         <View style={[st.wiersz, { gap: 12 }]}>
-          <LogoLigi nazwa={p.faza === "glowny" || p.faza === "zdobyty" ? "Puchar Polski" : pucharRegion(s).nom} rozmiar={p.faza === "glowny" || p.faza === "zdobyty" ? 56 : 40} />
+          <LogoLigi nazwa={p.faza === "glowny" || p.faza === "zdobyty" ? "Puchar Polski" : pucharRegion(s).nom} rozmiar={p.faza === "glowny" || p.faza === "zdobyty" ? 46 : 34} plakietka />
           <View style={{ flex: 1 }}>
             <Text style={st.naglowek}>{p.faza === "glowny" || p.faza === "zdobyty" ? "STS Puchar Polski" : pucharRegion(s).nom}</Text>
             <Text style={[st.tytul, { color: kolor }]}>{etapPucharu(s)}</Text>
@@ -333,10 +333,10 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
       {p.ostatniMecz && <Relacja s={s} w={p.ostatniMecz} />}
 
       <Pressable onPress={() => setKraj(true)} accessibilityRole="button" style={[st.karta, st.wiersz, { gap: 10, alignItems: "center", borderColor: M.akcent, borderWidth: 1 }]}>
-        <LogoLigi nazwa="Puchar Polski" rozmiar={34} />
+        <LogoLigi nazwa="Puchar Polski" rozmiar={28} plakietka />
         <View style={{ flex: 1 }}>
           <Text style={[st.tekst, { fontWeight: "800" }]}>🇵🇱 Puchary w całej Polsce</Text>
-          <Text style={st.maly}>16 × PP ZPN, STS Puchar Polski, Superpuchar — drabinki, terminy, regulaminy ze źródłami, archiwum zdobywców</Text>
+          <Text style={st.maly}>16 × PP ZPN, STS Puchar Polski, Superpuchar — drabinki, terminy, regulaminy, archiwum zdobywców</Text>
         </View>
         <Text style={[st.tekst, { color: M.akcent }]}>›</Text>
       </Pressable>

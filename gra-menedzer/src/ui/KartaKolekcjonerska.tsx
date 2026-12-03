@@ -6,9 +6,9 @@ import { INFO_SPECJALNEJ, koloryKarty, NAZWA_RANGI, rangaKarty, rzadkaKarta, sze
 import type { StanGry, Zawodnik } from "../engine/types";
 import { narodowoscKraju } from "../data/narodowosci";
 import { SKROT_POZ } from "../data/pozycje";
-import { barwyKlubu } from "./barwy";
+import { strojZawodnikaTeraz } from "./strojOsoby";
 import { Herb } from "./Herb";
-import { Twarz, dnaOsoby } from "./Twarz";
+import { Twarz, dnaOsoby, nastrojZawodnika, propsStroju } from "./Twarz";
 import { CZCIONKA } from "./styl";
 
 const SKROT_KAT: Record<string, string> = { BR: "BR", OBR: "OBR", POM: "POM", NAP: "NAP" };
@@ -31,7 +31,8 @@ export function KartaKolekcjonerska({ zawodnik: z, s, specjalna, szerokosc = 150
   const flaga = narodowoscKraju(z.kraj)?.flaga ?? "🇵🇱";
   const poz = z.pozS ? SKROT_POZ[z.pozS] : SKROT_KAT[z.poz];
   const atr = szescAtrybutow({ poz: z.poz, umiej, atrybuty: specjalna?.atrybuty ?? z.atrybuty });
-  const jersey = klub ? barwyKlubu(klub.nazwa)[0] : "#1f7a43";
+  // strój z bieżącego stanu (karta specjalna z innego klubu — barwy tamtego klubu): strojOsoby.ts
+  const stroj = strojZawodnikaTeraz(s, { ...z, klubId: klub ? klubId : z.klubId });
   const etykieta = typ ? INFO_SPECJALNEJ[typ].nazwa : `${NAZWA_RANGI[rangaKarty(umiej)]}${rzadkaKarta(umiej) ? " rzadka" : ""}`;
   const blysk = typ === "legenda" || typ === "miesiaca" || (!typ && rzadkaKarta(umiej));
   const tekst = { color: kol.tekst, fontFamily: CZCIONKA } as const;
@@ -63,7 +64,7 @@ export function KartaKolekcjonerska({ zawodnik: z, s, specjalna, szerokosc = 150
 
       {/* twarz */}
       <View style={{ position: "absolute", left: (W - 72 * f) / 2 + 6 * f, top: 16 * f }}>
-        <Twarz seed={z.imie + z.nazwisko} rozmiar={72 * f} zdjecie={z.zdjecie} cechy={z.twarz} jersey={jersey} kraj={z.kraj} wiek={z.wiek} dna={z.dna ?? dnaOsoby("zawodnik", z.id)} />
+        <Twarz key={stroj.klucz} seed={z.imie + z.nazwisko} rozmiar={72 * f} zdjecie={z.zdjecie} cechy={z.twarz} {...propsStroju(s, stroj)} kraj={z.kraj} wiek={z.wiek} dna={z.dna ?? dnaOsoby("zawodnik", z.id)} rola={z.poz === "BR" ? "bramkarz" : z.wiek < 19 ? "junior" : "zawodnik"} nastroj={nastrojZawodnika(z)} />
       </View>
 
       {/* nazwisko */}

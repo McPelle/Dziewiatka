@@ -1,6 +1,7 @@
 // Puchar Polski na szczeblu ZPN (16 województw) — etap I w podokręgach/strefach/delegaturach albo jedna drabinka,
 // warstwy wejścia klas (od najniższej), kwoty awansu z podokręgów, etap II z nazwami rund z regulaminu, gospodarz — niższa klasa,
 // dogrywka/karne wg regulaminu, walkowery, drużyny niezrzeszone i rezerwy. Regulaminy: engine/ppZpn.ts (PP_ZPN, z konfigów województw).
+import { dostawcaKadr } from "./kadry";
 import { ZPN, type KodZpn } from "../zpn";
 import { kwotaOkregu } from "../ppZpn";
 import { nagrodyZpnKod } from "../../data/nagrodyZpn";
@@ -66,7 +67,7 @@ export function pucharWojewodzki(s: StanGry, kod: string, sezon: number, ziarno:
       alive = [...wolni, ...graja.map(([a]) => a)]; // tymczasowo — zwycięzców ustala symulacja niżej (zastępujemy po rozegraniu)
       // rozegranie od razu (deterministyczne) — potrzebne do kolejnych losowań
       const nr = plan.length - 1; const mecze: MeczPuch[] = [];
-      for (const [d, gs] of graja) mecze.push(zagraj(`${kod}|${sezon}|${g}|${nr}|${d.klucz}|${gs.klucz}`, d, gs, "", { dogrywka: reg.dogI, ziarno, walkowery: true }));
+      for (const [d, gs] of graja) mecze.push(zagraj(`${kod}|${sezon}|${g}|${nr}|${d.klucz}|${gs.klucz}`, d, gs, "", { dogrywka: reg.dogI, ziarno, walkowery: true, kadra: dostawcaKadr(s, sezon) }));
       const zw = new Set(mecze.map((m) => m.zwyciezca));
       alive = [...wolni, ...graja.flat().filter((x) => zw.has(x.klucz))];
       (meczeGrupy.get(g) ?? meczeGrupy.set(g, []).get(g)!).push(mecze);
@@ -113,7 +114,7 @@ export function pucharWojewodzki(s: StanGry, kod: string, sezon: number, ziarno:
     const { graja, wolni } = losuj(pole, Math.min(mecze, Math.floor(pole.length / 2)), r2);
     const dog = nr >= 0 && nr >= reg.dogIIod || (reg.dogIIod === 0 && k < elim);
     const neutr = final && NEUTRALNY_FINAL.has(kod);
-    const wyn = graja.map(([d, g]) => zagraj(`${kod}|${sezon}|II|${k}|${d.klucz}|${g.klucz}`, d, g, daty[ileI + k], { dogrywka: dog, ziarno, neutralny: neutr, obiekt: neutr ? "stadion wyznaczony przez Zarząd związku" : undefined }));
+    const wyn = graja.map(([d, g]) => zagraj(`${kod}|${sezon}|II|${k}|${d.klucz}|${g.klucz}`, d, g, daty[ileI + k], { dogrywka: dog, ziarno, kadra: dostawcaKadr(s, sezon), neutralny: neutr, obiekt: neutr ? "stadion wyznaczony przez Zarząd związku" : undefined }));
     if (final) for (const m of wyn) m.widzowie = Math.round(m.widzowie * 2.5 / 10) * 10;
     const zw = new Set(wyn.map((m) => m.zwyciezca));
     rundy.push({ nazwa, etap: "woj", data: daty[ileI + k], wchodza: k === 0 ? [...odII, ...(obronca ? [obronca] : [])].map((d) => d.klucz) : [], wolnyLos: wolni.map((d) => d.klucz), mecze: wyn, dogrywka: dog });

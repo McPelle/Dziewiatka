@@ -2,6 +2,7 @@
 // Droga gracza (mecze rozegrane przez silnik gry — engine/puchar.ts) nadpisuje symulację: w jego ZPN i w STS PP pokazujemy
 // rundy z s.puchar.historia, a zdobywców z s.puchar.zdobywcaRegion / zdobywcaGlowny. Zapis kraju (s.pucharyKraju) trzyma
 // zwycięzców sezonów (archiwum gry + wejście do STS PP kolejnego sezonu) — stare zapisy działają bez niego (liczymy na nowo).
+import { dostawcaKadr } from "./kadry";
 import { rokJesieni } from "../kalendarz";
 import { ZPN, zpnSciezki, type KodZpn } from "../zpn";
 import { pucharyWojewodztwa } from "../../data/archiwum/index";
@@ -97,7 +98,7 @@ function superpucharyRegionalne(s: StanGry, sezon: number, woj: Rozgrywki[]): Ro
   let rywal = dpp.zwyciezca; if (rywal && mistrz && rywal.nazwa === mistrz.nazwa) rywal = dpp.finalista;
   if (mistrz && rywal) {
     const data = `${rokJesieni(sezon) + 1}-07-24`;
-    const m = zagraj(`SPDOL|${sezon}`, mistrz, rywal, data, { dogrywka: false, ziarno: ziarnoPucharow(s) });
+    const m = zagraj(`SPDOL|${sezon}`, mistrz, rywal, data, { dogrywka: false, ziarno: ziarnoPucharow(s), kadra: dostawcaKadr(s, sezon) });
     rundy.push({ nazwa: `Superpuchar Dolnego Śląska ${rokJesieni(sezon) + 1} (termin szacunkowy)`, etap: "superpuchar", data, wchodza: [], wolnyLos: [], dogrywka: false, mecze: [m] });
   }
   return [{ kod: "SP-DOL", nazwa: "Superpuchar Dolnego Śląska", organizator: "Dolnośląski ZPN", rundy, uczestnikow: 2,

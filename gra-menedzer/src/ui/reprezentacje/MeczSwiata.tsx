@@ -66,10 +66,10 @@ export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS;
     <View style={{ marginTop: 6, padding: 8, borderRadius: 8, backgroundColor: K.karta2 }}>
       <Text style={[st.maly, { fontWeight: "800" }]}>{e.nazwa}</Text>
       <Text style={st.maly}>
-        {m.n ? `Teren neutralny${e.gosp?.length ? ` — gospodarz turnieju: ${e.gosp.map(nazwaKraju).join(", ")}` : ""} (stadion turnieju nieprzypisany w grze)` : stadion ? `${stadion.nazwa}${stadion.miasto ? `, ${stadion.miasto}` : ""}${stadion.pojemnosc ? ` (${stadion.pojemnosc.toLocaleString("pl-PL")} miejsc)` : ""}` : `Mecz u siebie: ${nazwaKraju(m.a)} (brak stadionu w źródłach)`}
+        {m.n ? `Teren neutralny${e.gosp?.length ? ` — gospodarz turnieju: ${e.gosp.map(nazwaKraju).join(", ")}` : ""} (stadion turnieju nieprzypisany w grze)` : stadion ? `${stadion.nazwa}${stadion.miasto ? `, ${stadion.miasto}` : ""}${stadion.pojemnosc ? ` (${stadion.pojemnosc.toLocaleString("pl-PL")} miejsc)` : ""}` : `Mecz u siebie: ${nazwaKraju(m.a)} (stadion nieprzypisany)`}
       </Text>
-      {sw ? <Text style={st.maly}>Światło dzienne w dniu meczu: wschód {sw[0]}, zachód {sw[1]} (czas UTC, z położenia stadionu)</Text> : null}
-      {pogoda ? <Text style={st.maly}>Pogoda (generator pogody, klimat Polski): {pogoda}</Text> : null}
+      {sw ? <Text style={st.maly}>Światło dzienne w dniu meczu: wschód {sw[0]}, zachód {sw[1]} (czas UTC)</Text> : null}
+      {pogoda ? <Text style={st.maly}>Pogoda: {pogoda}</Text> : null}
       {stroje ? (
         <View style={[st.wiersz, { justifyContent: "center", gap: 12, marginTop: 6 }]}>
           {([[m.a, stroje.dom], [m.b, stroje.gosc]] as const).map(([k, kit]) => (
@@ -81,8 +81,8 @@ export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS;
         </View>
       ) : <Text style={[st.maly, { color: K.szary }]}>Stroje: brak kompletów jednej z drużyn w danych kadr.</Text>}
       {stroje?.uwagi?.map((u, i) => <Text key={i} style={[st.maly, { color: K.szary }]}>{u}</Text>)}
-      {obsada ? <Text style={[st.maly, { marginTop: 4 }]}>Sędziowie (lista UEFA, kraj neutralny — {obsada.kraj}): {opisObsadyUefa(obsada)}</Text>
-        : <Text style={[st.maly, { color: K.szary, marginTop: 4 }]}>{uefa ? "Sędziowie: wczytywanie listy UEFA…" : "Sędziowie: obsada z listy FIFA konfederacji — gra ma tylko listę UEFA (brak danych do obsady)."}</Text>}
+      {obsada ? <Text style={[st.maly, { marginTop: 4 }]}>Sędziowie (z kraju neutralnego — {obsada.kraj}): {opisObsadyUefa(obsada)}</Text>
+        : <Text style={[st.maly, { color: K.szary, marginTop: 4 }]}>{uefa ? "Sędziowie: wczytywanie obsady…" : "Sędziowie: obsada wyznaczana przez konfederację tuż przed meczem."}</Text>}
       {stadion && dane.a && kat ? (
         <View style={{ height: 200, borderRadius: 8, overflow: "hidden", marginTop: 6 }}>
           <Stadion3DWidok s={null} swiat={s} klub={klubStadionu(dane.a, kat, stadion)} wysokosc={200} noc={wieczor(sw, stadion.lon)} />

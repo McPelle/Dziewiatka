@@ -135,7 +135,7 @@ function Drabinka({ roz, moj, s }: { roz: Rozgrywki; moj: string; s: StanGry }) 
   return (
     <View style={st.karta}>
       <View style={[st.wiersz, { gap: 12, alignItems: "center" }]}>
-        <LogoLigi nazwa={roz.logo ?? roz.nazwa} rozmiar={48} />
+        <LogoLigi nazwa={roz.logo ?? roz.nazwa} rozmiar={40} plakietka />
         <View style={{ flex: 1 }}>
           <Text style={st.naglowek}>{roz.nazwa}</Text>
           <Text style={st.maly}>{roz.organizator} · {roz.uczestnikow} drużyn</Text>
@@ -242,7 +242,7 @@ export function PucharyKraju({ s, widoczny, onClose }: { s: StanGry; widoczny: b
         <View style={[st.arkusz, { maxHeight: "94%" }]}>
           <ScrollView contentContainerStyle={{ padding: 12 }} stickyHeaderIndices={[1]}>
             <View style={[st.wiersz, { gap: 10, alignItems: "center" }]}>
-              <LogoLigi nazwa="Puchar Polski" rozmiar={44} />
+              <LogoLigi nazwa="Puchar Polski" rozmiar={36} plakietka />
               <View style={{ flex: 1 }}>
                 <Text style={st.tytul}>Puchary w Polsce</Text>
                 <Text style={st.maly}>Podokręgi → 16 × Puchar Polski ZPN → STS Puchar Polski → Superpuchar. Wyniki innych drużyn — symulacja z ziarna kariery; mecze Twojego klubu — z gry.</Text>

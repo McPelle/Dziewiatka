@@ -97,7 +97,7 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
   const Wiersz = ({ tytul, pod, onPress, herb, zlote, liga }: { tytul: string; pod?: string; onPress: () => void; herb?: Klub; zlote?: boolean; liga?: LigaKat }) => (
     <Pressable onPress={onPress} style={[st.karta, st.wiersz, { marginHorizontal: 0, marginTop: 6, paddingVertical: 10, minHeight: 56, borderColor: zlote ? M.akcent : K.linia, borderWidth: zlote ? 1 : 0 }]}>
       {herb ? <View style={{ marginRight: 10 }}><Herb klub={herb} rozmiar={32} /></View> : null}
-      {liga ? <View style={{ marginRight: 10, width: 40, alignItems: "center" }}><LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={28} maxSzer={40} znak /></View> : null}
+      {liga ? <View style={{ marginRight: 10, width: 40, alignItems: "center" }}><LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={22} maxSzer={32} znak plakietka /></View> : null}
       <View style={{ flex: 1 }}>
         <Text style={{ color: K.tekst, fontWeight: "800", fontSize: 14.5, fontFamily: CZCIONKA }} numberOfLines={1}>{tytul}</Text>
         {pod ? <Text style={st.maly} numberOfLines={1}>{pod}</Text> : null}

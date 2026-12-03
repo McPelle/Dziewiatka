@@ -2,7 +2,7 @@
 // losowania, premie UEFA, ranking federacji i lista dostępu dla Polski, historia, źródła. Ładowany WYŁĄCZNIE leniwie
 // (import() z PucharEkran) — razem z silnikiem i danymi 420 klubów. Emblematy rozgrywek własne (logo UEFA jest chronione).
 import { useEffect, useMemo, useState } from "react";
-import { Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import type { Etap, Rozg, SezonUefa } from "../engine/generatorPucharowEuropejskich/typy";
 import { NAZWA_R, nazwaEtapu, tabelaDostepu } from "../engine/generatorPucharowEuropejskich/dostep";
@@ -10,7 +10,6 @@ import { ROZG, tabelaLP, wynikPary, tekstWyniku, rywaleLP, doszedl, wspSezonuKra
 import { rankingDlaSezonu, wspKraju5, KRAJE, wspSezonowyKraju } from "../engine/generatorPucharowEuropejskich/wspolczynniki";
 import { PREMIE, fmtEur, zl } from "../engine/generatorPucharowEuropejskich/premie";
 import { datyEtapu, finalSezonu } from "../engine/generatorPucharowEuropejskich/terminy";
-import { ZRODLA_UEFA } from "../engine/generatorPucharowEuropejskich/zrodla";
 import { opisPrzepisow } from "../engine/generatorPucharowEuropejskich/regulamin";
 import { historia, dzienUefa } from "../engine/generatorPucharowEuropejskich/gra";
 import { EmblematRozgrywek } from "./HerbEuro";
@@ -19,8 +18,8 @@ import { dataOkresu } from "../engine/okres";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 
-type Zakl = "droga" | "elim" | "liga" | "drabinka" | "losowania" | "premie" | "ranking" | "historia" | "zrodla";
-const ZAKL: [Zakl, string][] = [["droga", "Nasza droga"], ["elim", "Eliminacje"], ["liga", "Faza ligowa"], ["drabinka", "Drabinka"], ["losowania", "Losowania"], ["premie", "Premie"], ["ranking", "Ranking UEFA"], ["historia", "Historia"], ["zrodla", "Źródła"]];
+type Zakl = "droga" | "elim" | "liga" | "drabinka" | "losowania" | "premie" | "ranking" | "historia";
+const ZAKL: [Zakl, string][] = [["droga", "Nasza droga"], ["elim", "Eliminacje"], ["liga", "Faza ligowa"], ["drabinka", "Drabinka"], ["losowania", "Losowania"], ["premie", "Premie"], ["ranking", "Ranking UEFA"], ["historia", "Historia"]];
 const dt = (t?: string) => (t ? `${t.slice(8)}.${t.slice(5, 7)}.${t.slice(0, 4)}` : "—");
 const ETAPY_EL: Etap[] = ["Q1", "Q2M", "Q2L", "Q3M", "Q3L", "POM", "POL"];
 
@@ -44,7 +43,7 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
               <EmblematRozgrywek rozgrywki="LM" rozmiar={40} /><EmblematRozgrywek rozgrywki="LE" rozmiar={34} /><EmblematRozgrywek rozgrywki="LK" rozmiar={30} />
               <View style={{ flex: 1 }}>
                 <Text style={st.tytul}>Europejskie puchary {sz ? `${sz.rok}/${String(sz.rok + 1).slice(2)}` : ""}</Text>
-                <Text style={st.maly}>Liga Mistrzów · Liga Europy · Liga Konferencji — format od 2024/25, lista dostępu wg rankingu federacji, premie UEFA, współczynniki liczone z wyników gry.</Text>
+                <Text style={st.maly}>Liga Mistrzów · Liga Europy · Liga Konferencji — eliminacje, faza ligowa 36 drużyn, drabinka, premie UEFA i ranking federacji.</Text>
               </View>
               <Pressable onPress={onClose} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>✕</Text></Pressable>
             </View>
@@ -71,7 +70,7 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
             {!sz ? <Text style={[st.maly, { marginTop: 12 }]}>Sezon pucharów europejskich ruszy z pierwszym dniem kalendarza (losowanie I rundy eliminacji w czerwcu).</Text> :
               tab === "droga" ? <Droga s={s} sz={sz} /> : tab === "elim" ? <Eliminacje sz={sz} r={r} moj={sz.mojKlub} /> : tab === "liga" ? <FazaLigowa sz={sz} r={r} moj={sz.mojKlub} /> :
               tab === "drabinka" ? <Drabinka sz={sz} r={r} moj={sz.mojKlub} /> : tab === "losowania" ? <Losowania sz={sz} r={r} /> : tab === "premie" ? <Premie sz={sz} /> :
-              tab === "ranking" ? <Ranking s={s} sz={sz} /> : tab === "historia" ? <Historia s={s} /> : <Zrodla />}
+              tab === "ranking" ? <Ranking s={s} sz={sz} /> : <Historia s={s} />}
           </ScrollView>
         </View>
       </View>
@@ -139,7 +138,7 @@ function Eliminacje({ sz, r, moj }: { sz: SezonUefa; r: Rozg; moj?: string }) {
           {st0.pary[e]?.length ? st0.pary[e]!.map((p) => <Para key={p.id} sz={sz} p={p} moj={moj} />) : <Text style={st.maly}>Losowanie, gdy znani będą wszyscy uczestnicy ({(st0.wejscia[e] ?? []).length}/{st0.liczby[e]}).</Text>}
         </View>
       ))}
-      {sz.przesuniecia.length > 0 && <><Naglowek t="↕ Przesunięcia listy dostępu (art. 3)" />{sz.przesuniecia.map((t, i) => <Text key={i} style={st.maly}>• {t}</Text>)}</>}
+      {sz.przesuniecia.length > 0 && <><Naglowek t="↕ Przesunięcia listy dostępu" />{sz.przesuniecia.map((t, i) => <Text key={i} style={st.maly}>• {t}</Text>)}</>}
     </View>
   );
 }
@@ -173,7 +172,7 @@ function Drabinka({ sz, r, moj }: { sz: SezonUefa; r: Rozg; moj?: string }) {
     <View>
       {(["KPO", "R16", "QF", "SF", "F"] as Etap[]).map((e) => (
         <View key={e}>
-          <Naglowek t={`${nazwaEtapu(r, e)} · ${dt(datyEtapu(r, e, sz.rok)?.[0])}${e !== "F" ? ` / ${dt(datyEtapu(r, e, sz.rok)?.[1])}` : ` · ${f.stadion}, ${f.miasto}${f.pewny ? "" : " (gospodarz — model gry)"}`}`} />
+          <Naglowek t={`${nazwaEtapu(r, e)} · ${dt(datyEtapu(r, e, sz.rok)?.[0])}${e !== "F" ? ` / ${dt(datyEtapu(r, e, sz.rok)?.[1])}` : ` · ${f.stadion}, ${f.miasto}`}`} />
           {st0.pary[e]?.length ? st0.pary[e]!.map((p) => <Para key={p.id} sz={sz} p={p} moj={moj} />) : <Text style={st.maly}>—</Text>}
         </View>
       ))}
@@ -199,7 +198,7 @@ function Premie({ sz }: { sz: SezonUefa }) {
   const pl = Object.entries(sz.premie).filter(([k]) => k.startsWith("pl:"));
   return (
     <View>
-      <Naglowek t="💶 Premie polskich klubów (UEFA, okólnik 48/2026)" />
+      <Naglowek t="💶 Premie UEFA polskich klubów" />
       {pl.length ? pl.map(([k, l]) => { const sum = l.reduce((a, p) => a + p.eur, 0); return (
         <View key={k} style={{ marginTop: 4 }}>
           <Text style={[st.tekst, { fontWeight: "800", color: k === sz.mojKlub ? M.akcent : K.tekst }]}>{sz.uczestnicy[k]?.nazwa}: {fmtEur(sum)} ≈ {zl(sum).toLocaleString("pl-PL")} zł{k === sz.mojKlub ? " (wpłacone do kasy)" : ""}</Text>
@@ -224,7 +223,7 @@ function Ranking({ s, sz }: { s: StanGry; sz: SezonUefa }) {
   return (
     <View>
       <Naglowek t={`Ranking federacji — lista dostępu ${sz.rok}/${String(sz.rok + 1).slice(2)}: Polska ${sz.ranking.indexOf("POL") + 1}.`} />
-      <Text style={st.maly}>{sz.rankingZrodlo}. Okres odniesienia: ranking z końca sezonu N-2 wyznacza listę dostępu sezonu N (Annex D.2).</Text>
+      <Text style={st.maly}>O miejscach w pucharach decyduje ranking federacji sprzed dwóch sezonów (5 ostatnich sezonów, liczone także wyniki w grze).</Text>
       {tabelaDostepu(sz.ranking.indexOf("POL") + 1).map((x, i) => <Text key={i} style={st.maly}>• {x.kto} → {x.opis}</Text>)}
       <Text style={[st.maly, { marginTop: 4 }]}>Przydział po przesunięciach: {sz.przydzialPL.map((p) => `${p.nazwa} (${p.opis}) — ${NAZWA_R[p.r]}, ${nazwaEtapu(p.r, p.e)}`).join("; ")}</Text>
       <Naglowek t={`Następny sezon ${sz.rok + 1}/${String(sz.rok + 2).slice(2)}: Polska ${pl(nast)}. · prognoza ${sz.rok + 2}/${String(sz.rok + 3).slice(2)}: ${pl(prog)}.`} />
@@ -255,19 +254,6 @@ function Historia({ s }: { s: StanGry }) {
           {Object.entries(h.finaly?.[y] ?? {}).map(([r, f]) => <Text key={r} style={st.maly}>🏆 {NAZWA_R[r as Rozg]}: {f!.zw} (finał z {f!.fin}, {f!.wynik} — {f!.miejsce})</Text>)}
           {h.polska[y].druzyny.map((d, i) => <Text key={i} style={st.maly}>🇵🇱 {d.nazwa}: start {NAZWA_R[d.r]}, {nazwaEtapu(d.r, d.e)} → {d.doszedl}</Text>)}
         </View>
-      ))}
-    </View>
-  );
-}
-function Zrodla() {
-  return (
-    <View>
-      <Naglowek t="Źródła (regulaminy, lista dostępu, premie, rankingi)" />
-      {ZRODLA_UEFA.map((z) => (
-        <Pressable key={z.klucz} onPress={() => { Linking.openURL(z.url.startsWith("http") ? z.url : "https://www.uefa.com").catch(() => {}); }} style={{ paddingVertical: 3 }}>
-          <Text style={st.maly}><Text style={{ fontWeight: "800" }}>{z.klucz}</Text> ({z.pewnosc}) — {z.opis}</Text>
-          <Text style={[st.maly, { color: K.niebieski, fontSize: 11 }]} numberOfLines={1}>{z.url}</Text>
-        </Pressable>
       ))}
     </View>
   );

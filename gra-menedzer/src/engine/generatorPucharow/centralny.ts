@@ -5,6 +5,7 @@
 // • 1/16: 27 zwycięzców + 5 drużyn UEFA, jeden koszyk; od I rundy gospodarz — drużyna z niższej klasy (sezon bieżący), równe — pierwsza wylosowana;
 // • finał 2 maja na PGE Narodowym, formalny gospodarz — zwycięzca pierwszej pary półfinałowej (pkt 10.2–10.3);
 // • remis → dogrywka 2×15 i karne (12.1); 5 zmian, szósta w dogrywce (12.2); kartki 12.4–12.10; nagrody 14.1–14.5.
+import { dostawcaKadr } from "./kadry";
 import { tabeleArchiwum, pucharyWojewodztwa } from "../../data/archiwum/index";
 import { PREMIE_PP_CENTRALNY } from "../../data/nagrodyCentralne";
 import { ZPN, type KodZpn } from "../zpn";
@@ -91,7 +92,7 @@ export function stsPP(s: StanGry, sezon: number, ziarno: number, sklad: SkladSts
   const gr = (i: number, pary: [Druzyna, Druzyna][], wchodza: Druzyna[], wolni: Druzyna[] = []): Druzyna[] => {
     const d = dni(i); const fin = i === 6;
     const mecze: MeczPuch[] = pary.map(([a, b], n) => {
-      const m = zagraj(`STS|${sezon}|${i}|${a.klucz}|${b.klucz}`, a, b, d[n % d.length], { dogrywka: true, ziarno, neutralny: fin, obiekt: fin ? "PGE Narodowy, Warszawa" : undefined });
+      const m = zagraj(`STS|${sezon}|${i}|${a.klucz}|${b.klucz}`, a, b, d[n % d.length], { dogrywka: true, ziarno, kadra: dostawcaKadr(s, sezon), neutralny: fin, obiekt: fin ? "PGE Narodowy, Warszawa" : undefined });
       m.transmisja = transmisja(i, n, pary.length);
       if (fin) m.widzowie = 44000 + Math.round(rng(ziarno, "fin", sezon)() * 9000 / 10) * 10; // finały 2023–2026: 44,7–51,2 tys. (encyklopedia)
       else if (i >= 4) m.widzowie = Math.round(m.widzowie * 1.8 / 10) * 10;

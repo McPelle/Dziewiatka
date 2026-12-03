@@ -205,7 +205,6 @@ function NaglowekKlubu({ s, onMenu, onNowa }: { s: StanGry; onMenu: () => void; 
       <View style={{ alignItems: "center" }}>
         <View style={{ borderRadius: 12, padding: 3, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(255,255,255,0.18)", ...web({ boxShadow: `0 0 16px ${mot.akcent}55` }) }}>
           <Herb klub={klub} rozmiar={36} />
-          {liga?.nazwa ? <View style={{ position: "absolute", right: -9, bottom: -7, borderRadius: 7, backgroundColor: "rgba(6,10,17,0.92)", padding: 1.5, borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}><LogoLigi nazwa={liga.nazwa} poziom={klub.poziom} rozmiar={15} znak /></View> : null}
         </View>
         {rok ? <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 8.5, fontWeight: "800", letterSpacing: 0.6, marginTop: 2, fontFamily: CZCIONKA }}>EST. {rok}</Text> : null}
       </View>
@@ -219,6 +218,8 @@ function NaglowekKlubu({ s, onMenu, onNowa }: { s: StanGry; onMenu: () => void; 
       </View>
       {/* drugi rząd: pełna nazwa ligi + kolejka/sezon i budżet — nic się nie ucina */}
       <View style={[st.wiersz, { marginTop: 7, gap: 8 }]}>
+        {/* emblemat ligi jako plakietka z generatora kontrastu (scripts/loga-lig/kontrast.py) — nigdy nie zlewa się z tłem, nie zasłania herbu */}
+        {liga?.nazwa ? <LogoLigi nazwa={liga.nazwa} poziom={klub.poziom} rozmiar={22} maxSzer={44} znak plakietka /> : null}
         <View style={{ flex: 1 }}>
           <Text numberOfLines={2} style={{ color: "rgba(255,255,255,0.85)", fontSize: 11.5, fontWeight: "800", lineHeight: 15, fontFamily: CZCIONKA }}>{liga?.nazwa ? nazwaLigi(liga.nazwa) : "Liga"}</Text>
           <Text numberOfLines={1} style={{ color: "rgba(255,255,255,0.6)", fontSize: 10.5, fontWeight: "700", fontFamily: CZCIONKA }}>kolejka {kol}/{ile} · sezon {s.sezon}/{String((s.sezon + 1) % 100).padStart(2, "0")}</Text>

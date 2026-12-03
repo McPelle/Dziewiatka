@@ -63,8 +63,10 @@ export function naszywkiSponsoraLigi(r: Rozgrywki, o: { niepelnoletni?: boolean 
   const out: Naszywka[] = [];
   if (o.niepelnoletni) uwagi.push(`Zawodnik niepełnoletni: bez logotypu sponsora tytularnego (${sp.sponsor}) — Podręcznik 2025/26 art. 6 ust. 22.`);
   else out.push({ id: `sliniak:${sp.sponsor}`, nazwa: `Śliniak — ${sp.sponsor}`, emblemat: emb, miejsce: "sliniak", maxCm2: 96, styl: { obwodka: "#9d0f1b", promien: 0.5 }, pewnosc: "V", zrodla: z, uwaga: "przód pod kołnierzykiem, centralnie; pola ochronne wokół śliniaczka" });
-  if (r.poziom === 2 && !o.niepelnoletni) { // 1. Liga: sponsor rozgrywek pod logotypem ligi na prawym rękawie i nad nazwiskiem
-    out.push({ id: `rekawPod:${sp.sponsor}`, nazwa: `Sponsor rozgrywek (prawy rękaw) — ${sp.sponsor}`, emblemat: emb, miejsce: "rekawPrawyPod", maxCm2: 64, styl: { obwodka: "#9d0f1b", promien: 0.5 }, pewnosc: "V", zrodla: z });
+  if (r.poziom === 2 && !o.niepelnoletni) { // 1. Liga: sponsor rozgrywek nad nazwiskiem; na prawym rękawie JEDNA naszywka —
+    // logotyp „Betclic 1. Liga” już zawiera markę sponsora, więc drugi znak pod nim (regulamin dopuszcza ≤64 cm²) wyglądał jak
+    // zdublowana naszywka ligi — gra naszywa tylko jedną (zgłoszenie z ekranu Stroje).
+    uwagi.push(`${sp.sponsor}: marka sponsora rozgrywek w naszywce ligi na prawym rękawie — bez drugiego znaku pod nią.`);
     out.push({ id: `plecy:${sp.sponsor}`, nazwa: `Sponsor rozgrywek (nad nazwiskiem) — ${sp.sponsor}`, emblemat: emb, miejsce: "plecyNadNazwiskiem", maxCm2: 80, styl: { obwodka: "#9d0f1b", promien: 0.5 }, pewnosc: "V", zrodla: z });
   }
   return { naszywki: out, uwagi };

@@ -7,8 +7,8 @@ export interface ZrodloPrzepisu { dokument: string; paragraf?: string; url?: str
 export const PZPN = {
   regulamin123: { dokument: "Regulamin Rozgrywek o Mistrzostwo 1. Ligi, 2. Ligi i 3. Ligi 2026/2027 (uchwała Zarządu PZPN nr VI/78 z 14.05.2026)",
     url: "https://pzpn.pl/public/system/files/site_content/635/7380-Regulamin%201.%20Ligi%202.%20Ligi%20i%203.%20Ligi%20na%20sezon%202026-2027.pdf" },
-  vi85: { dokument: "Uchwała Zarządu PZPN nr VI/85 z 7.06.2024 (awans z 4. ligi do 3. Ligi, baraże wicemistrzów)",
-    url: "https://malopolskizpn.pl/wp-content/uploads/2024/06/Uchwala-VI.85-z-7-czerwca-2024-r.pdf" },
+  vi85: { dokument: "Uchwała Zarządu PZPN nr VI/85 z 7.06.2024 w sprawie zasad spadków klubów 2. Ligi, awansów i spadków klubów 3. Ligi i awansów klubów 4. Ligi od sezonu 2024/2025 (tekst w sprawozdaniu z posiedzenia Zarządu PZPN nr VI/2024, s. 85–86)",
+    paragraf: "art. 5–6", url: "https://www.pzpn.pl/public/system/files/site_content/635/6125-Sprawozdanie%20z%20posiedzenia%20Zarz%C4%85du%20VI.%202024.pdf" },
   ix140: { dokument: "Uchwała Zarządu PZPN nr IX/140 z 3 i 7.07.2008 w sprawie organizacji rozgrywek w piłkę nożną (tekst jednolity)",
     url: "https://www.pzpn.pl/public/system/files/site_content/635/3761-Uchwa%C5%82a%20nr%20IX.140%20z%20dnia%203%20i%207%2007.2008%20-%20organizacja%20rozgrywek%20w%20pi%C5%82k%C4%99%20no%C5%BCn%C4%85%20tj.%2004-11-2020.pdf" },
   xii183: { dokument: "Uchwała Zarządu PZPN nr XII/183 z 6.12.2019 w sprawie zasad uzupełniania klas rozgrywkowych" },

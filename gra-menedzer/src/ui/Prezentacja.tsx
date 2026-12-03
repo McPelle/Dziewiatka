@@ -10,7 +10,8 @@ import { Prezentacja3D } from "./leniwe/trojwymiar";
 import { grafika3D } from "./leniwe/grafika";
 import type { StanGry } from "../engine/types";
 import { kity } from "./strojeDane";
-import { Twarz, dnaOsoby } from "./Twarz";
+import { TwarzZawodnika } from "./Twarz";
+import { wiadomoscPrezentacji } from "../engine/prezentacja";
 import { Herb } from "./Herb";
 import { mow, zamilknij } from "./three/glos";
 import { CZCIONKA, K, st } from "./styl";
@@ -22,6 +23,8 @@ export function nowiWKlubie(s: StanGry): string[] {
   if (!s.znaniZawodnicy) { s.znaniZawodnicy = [...kadra]; return []; }
   const znani = new Set(s.znaniZawodnicy);
   const nowi = kadra.filter((id) => !znani.has(id) && s.zawodnicy[id]).sort((a, b) => s.zawodnicy[b].umiej - s.zawodnicy[a].umiej);
+  // wiadomość „Oficjalnie: …” — pozowanie z koszulką nowego klubu (numer, komplet, powrót) — engine/prezentacja.ts
+  for (const id of nowi.slice(0, 3)) { const tekst = wiadomoscPrezentacji(s, s.zawodnicy[id]); if (tekst && !s.wiadomosci.slice(0, 8).some((w) => w.tekst === tekst)) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); s.wiadomosci = s.wiadomosci.slice(0, 60); } }
   if (nowi.length > 3) { s.znaniZawodnicy = [...s.znaniZawodnicy, ...nowi.slice(3)]; return nowi.slice(0, 3); } // przy masowych zmianach — prezentujemy 3 najlepszych
   return nowi;
 }
@@ -54,7 +57,7 @@ export function Prezentacja({ s, id, onClose }: { s: StanGry; id: string; onClos
           <StrojSvg kit={z.poz === "BR" ? kity(k).bramkarz[0] : kit} szer={52} tylkoKoszulka tyl bramkarz={z.poz === "BR"} numer={z.numer || "?"} nazwisko={z.nazwisko} sponsorzy={sponsorzyStroju(s, k)} herb={uriHerbu(k)} />
         </View>
         {Platform.OS === "web" && grafika3D() ? <Prezentacja3D s={s} klub={k} z={z} mowi={akt && nr < linie.length ? (akt.kto === "tlumacz" ? "zawodnik" : akt.kto) : null} akcja={akt?.akcja} />
-          : <Twarz seed={z.imie + z.nazwisko} rozmiar={70} zdjecie={z.zdjecie} cechy={z.twarz} kraj={z.kraj} wiek={z.wiek} jersey={kit.baza} dna={z.dna ?? dnaOsoby("zawodnik", z.id)} nastroj={0.8} />}
+          : <TwarzZawodnika s={s} z={z} rozmiar={70} />}
         <View style={[st.karta, { marginHorizontal: 0, marginTop: 10 }]}>
           {widoczne.map((l, i) => (
             <View key={i} style={{ marginVertical: 3, opacity: i === widoczne.length - 1 ? 1 : 0.6 }}>

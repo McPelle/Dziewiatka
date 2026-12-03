@@ -11,7 +11,7 @@ import { EMOJI, Ikona } from "./Ikona";
 import { PustyStan, Sekcja, SiatkaKafli, WierszKarta, Zakladki } from "./komponenty";
 import { akcentA, M } from "./motyw";
 import { CZCIONKA, K, st } from "./styl";
-import { Twarz } from "./Twarz";
+import { Twarz, TwarzSztabu } from "./Twarz";
 
 type Zakl = "dzis" | "ludzie" | "relacje" | "terminy" | "pamiec";
 const info = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Decyzja podjęta", t));
@@ -25,8 +25,11 @@ const em = (n: string) => Object.keys(EMOJI).find((k) => EMOJI[k] === n) ?? n;
 const kolorSympatii = (v: number) => (v >= 65 ? K.zielony : v <= 35 ? K.czerwony : K.szary);
 const KOLOR_REL: Record<string, string> = { przyjazn: K.zielony, wspolpraca: "#7fd8a8", neutralna: K.szary, chlod: "#f0b45a", konflikt: K.czerwony };
 
-function Portret({ o, r = 38 }: { o: OsobaKlubu; r?: number }) {
-  return <Twarz seed={`${o.imie} ${o.nazwisko}`} dna={o.dna} rola={rolaTwarzy(o)} wiek={o.wiek} rozmiar={r} jersey="#2a2f3a" />;
+function Portret({ o, r = 38, s }: { o: OsobaKlubu; r?: number; s?: StanGry }) {
+  // sztab, trener i prezes — w stroju sztabu bieżącego klubu (strojOsoby.ts); pozostali — po cywilnemu
+  const rola = rolaTwarzy(o);
+  if (s && (rola === "trener" || rola === "sztab" || rola === "prezes")) return <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={o.id} seed={`${o.imie} ${o.nazwisko}`} dna={o.dna} rola={rola} wiek={o.wiek} rozmiar={r} />;
+  return <Twarz seed={`${o.imie} ${o.nazwisko}`} dna={o.dna} rola={rola} wiek={o.wiek} rozmiar={r} jersey="#2a2f3a" />;
 }
 
 function WierszSprawy({ p }: { p: SprawaDnia }) {
@@ -121,7 +124,7 @@ export function ZycieKlubu({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
               const otw = rozwin === o.id;
               return (
                 <View key={o.id}>
-                  <WierszKarta onPress={() => setRozwin(otw ? null : o.id)} wyrozniony={otw} lewy={<Portret o={o} />}
+                  <WierszKarta onPress={() => setRozwin(otw ? null : o.id)} wyrozniony={otw} lewy={<Portret o={o} s={s} />}
                     tytul={`${o.imie} ${o.nazwisko}`} meta={`${o.funkcja} · ${o.wiek} l.${o.zawod ? ` · ${o.zawod}` : ""}`}
                     prawy={o.sympatia != null ? <View style={{ alignItems: "flex-end" }}><Ikona nazwa="serce" rozmiar={14} kolor={kolorSympatii(o.sympatia)} /><Text style={{ color: kolorSympatii(o.sympatia), fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>{o.sympatia}</Text></View> : undefined} />
                   {otw && (

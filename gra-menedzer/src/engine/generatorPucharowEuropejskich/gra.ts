@@ -4,7 +4,7 @@
 // pirotechnika, premie do kasy klubu gracza, prasa/konferencja/archiwum, widok s.europa dla starego UI.
 // Moduł ładowany LENIWIE przez most.ts (import()).
 import type { Europa, EuroRywal, Klub, StanGry, Wynik } from "../types";
-import { dateKolejki, kalendarzSzczebla, rokJesieni } from "../kalendarz";
+import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, rokJesieni } from "../kalendarz";
 import { generujStadion, nadajNumery, noweId, nowyZawodnik, silaKlubu } from "../swiat";
 import { autoSklad, meczZeScenariusza, zagrajMecz } from "../mecz";
 import { generujAtrybuty, overall } from "../atrybuty";
@@ -62,11 +62,11 @@ export function nowySezonGry(s: StanGry, rok: number, dzis: string): SezonUefa {
   sz.pozno = dzis > `${rok}-07-06` && !!s.europa && !s.europa.zGeneratora; // stary zapis w trakcie eliminacji — ten sezon gra stary moduł
   const miejsce = sz.ranking.indexOf("POL") + 1;
   const bez = tabela.slice(0, 6).filter((x) => x.licencja === false).map((x) => x.nazwa);
-  wiad(s, `📋 Lista dostępu UEFA ${rok}/${String(rok + 1).slice(2)} — Polska ${miejsce}. w rankingu federacji (${sz.rankingZrodlo}): ${przydzialPL.map((p) => `${p.nazwa} — ${NAZWA_R[p.r]}, ${nazwaEtapu(p.r, p.e)}`).join("; ")}.${bez.length ? ` Bez licencji UEFA: ${bez.join(", ")} — miejsce przechodzi na kolejną drużynę.` : ""}`);
+  wiad(s, `📋 Lista dostępu UEFA ${rok}/${String(rok + 1).slice(2)} — Polska ${miejsce}. w rankingu federacji: ${przydzialPL.map((p) => `${p.nazwa} — ${NAZWA_R[p.r]}, ${nazwaEtapu(p.r, p.e)}`).join("; ")}.${bez.length ? ` Bez licencji UEFA: ${bez.join(", ")} — miejsce przechodzi na kolejną drużynę.` : ""}`);
   const moj = przydzialPL.find((p) => p.k === KLUCZ(s.mojKlub));
   if (moj && !sz.pozno) {
     wiad(s, `🌍 Gramy w Europie! ${NAZWA_R[moj.r]} — start: ${nazwaEtapu(moj.r, moj.e)} (${moj.opis}). Zgłoszenie kadry (lista A: maks. 25, min. 8 szkolonych lokalnie) przygotuje asystent.`);
-    if (s.trenerLicencja && s.trenerLicencja !== "PRO") wiad(s, "🎓 Regulamin UEFA (art. 6.01b) wymaga od pierwszego trenera licencji UEFA Pro — w protokole meczowym jako pierwszy trener figuruje członek sztabu z licencją Pro, dopóki jej nie zdobędziesz.");
+    if (s.trenerLicencja && s.trenerLicencja !== "PRO") wiad(s, "🎓 UEFA wymaga od pierwszego trenera licencji UEFA Pro — w protokole meczowym jako pierwszy trener figuruje członek sztabu z licencją Pro, dopóki jej nie zdobędziesz.");
   }
   return sz;
 }
@@ -82,8 +82,19 @@ export function dzienUefa(s: StanGry, data: Date) {
   sz.mojKlub = !sz.pozno && sz.uczestnicy[mk] ? mk : undefined;
   if (sz.mojKlub) zgloszenia(s, sz, dzis);
   przetworzDo(sz, dzis, silnikGry(s));
-  if (sz.mojKlub) przygotujGosci(s, sz, dzis);
+  if (sz.mojKlub) { przygotujGosci(s, sz, dzis); ogloszPrzelozenie(s, sz); }
   ksieguj(s, sz); doWiadomosci(s, sz); synchronizujEuropa(s, sz);
+}
+/** Przełożenie meczu ligowego z powodu pucharów (kalendarz.ts: dzienMeczuTygodnia) — komunikat organizatora ligi. */
+function ogloszPrzelozenie(s: StanGry, sz: SezonUefa) {
+  if (s.okres || s.koniecSezonu) return;
+  const dm = dzienMeczuTygodnia(s); const kl = `${s.sezon}:${s.kolejka}`;
+  if (sz.przelozenia?.[kl] == null || (sz.przelozeniaOgl ??= []).includes(kl)) return;
+  sz.przelozeniaOgl.push(kl);
+  const lg = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1]; const para = lg?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
+  const ryw = para ? s.kluby[para[0] === s.mojKlub ? para[1] : para[0]]?.nazwa : undefined;
+  const org = lg?.poziom === 1 ? "Ekstraklasa SA" : "PZPN (Departament Rozgrywek Krajowych)";
+  wiad(s, `📅 ${org} uwzględniła wniosek klubu: mecz ${s.kolejka + 1}. kolejki${ryw ? ` z ${ryw}` : ""} przełożony na ${dm === 6 ? "niedzielę" : "sobotę"} z powodu meczu w europejskich pucharach. Pozostałe mecze kolejki bez zmian.`);
 }
 
 /** Domknięcie sezonu (finały po końcu ligi), zapis do historii, sprzątanie klubów-gości. */
@@ -274,7 +285,7 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
     if (e.typ === "czerwona") { kart.pauza[e.zawodnikId] = (kart.pauza[e.zawodnikId] ?? 0) + 1; wiad(s, `🟥 ${z?.imie} ${z?.nazwisko}: czerwona kartka w meczu UEFA — pauza w najbliższym meczu europejskim (Komisja Dyscyplinarna UEFA może ją wydłużyć).`); continue; }
     if (e.typ !== "zolta") continue;
     const n = (kart.zolte[e.zawodnikId] = (kart.zolte[e.zawodnikId] ?? 0) + 1);
-    if (pauzaZaZolta(n, ligowa)) { kart.pauza[e.zawodnikId] = (kart.pauza[e.zawodnikId] ?? 0) + 1; wiad(s, `🟨 ${z?.imie} ${z?.nazwisko}: ${n}. żółta kartka w rozgrywkach UEFA — pauza w najbliższym meczu europejskim (art. 63).`); }
+    if (pauzaZaZolta(n, ligowa)) { kart.pauza[e.zawodnikId] = (kart.pauza[e.zawodnikId] ?? 0) + 1; wiad(s, `🟨 ${z?.imie} ${z?.nazwisko}: ${n}. żółta kartka w rozgrywkach UEFA — pauza w najbliższym meczu europejskim.`); }
   }
   // obsada UEFA (generatorSedziow) zamiast krajowej
   const o = sedziaUefa(sz, m); if (o) w = { ...w, sedzia: { ...o.wynik, var: varWMeczu(m.r, m.e) } };
