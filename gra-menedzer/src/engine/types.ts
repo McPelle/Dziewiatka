@@ -483,6 +483,7 @@ export interface Europa {
   pktLigowe?: number; // punkty zdobyte w fazie ligowej
   miejsceLigowe?: number; // miejsce w tabeli fazy ligowej (1–36)
   sciezka?: { nazwa: string; przeciwnik: string; wynik: string; awans: boolean; uSiebie: boolean; dane?: EuroRywal; sedzia?: string }[];
+  zGeneratora?: boolean; // widok tworzony przez generatorPucharowEuropejskich (stary rundaEuropy nie gra)
 }
 
 export interface StanGry {
@@ -537,6 +538,9 @@ export interface StanGry {
   naukaJezykaTrenera?: string; // język, którego trener gracza aktualnie się uczy (kurs)
   treningLive?: import("./treningLive").SesjaTreningu; // trening obejrzany na żywo — rozliczany w raporcie dnia
   meczLiveSparing?: import("./meczNaZywo").MeczLive; // sparing obejrzany na żywo — wynik przejmuje rozliczenie sparingu
+  meczLiveUefa?: import("./meczNaZywo").MeczLive; // mecz UEFA obejrzany na żywo — rozlicza go generatorPucharowEuropejskich
+  uefa?: import("./generatorPucharowEuropejskich/typy").SezonUefa; // bieżący sezon LM/LE/LK (generatorPucharowEuropejskich)
+  uefaHist?: import("./generatorPucharowEuropejskich/typy").HistoriaUefa; // współczynniki, zwycięzcy, polskie kluby w Europie
   meczLivePuchar?: import("./meczNaZywo").MeczLive; // mecz pucharowy obejrzany na żywo — rozliczany z rundą pucharu
   meczLive?: import("./meczNaZywo").MeczLive; // mecz obejrzany na żywo — czeka na rozliczenie w kolejce
   przetarg?: import("./budowy").Przetarg; // otwarty przetarg na budowę
