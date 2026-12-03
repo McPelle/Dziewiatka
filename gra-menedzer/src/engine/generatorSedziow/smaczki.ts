@@ -33,10 +33,14 @@ const generowany = (o: SedziaGen | undefined): o is SedziaGen => !!o && o.real =
 export function smaczkiPoMeczu(s: StanGry, w: Wynik, kolejka: number, oc: OcenaObserwatora, o: SedziaGen | undefined) {
   const k = kadraSedziow(s);
   const glowny = w.sedzia?.glowny ?? "?";
-  // 1) obserwator i jego ocena
-  if (oc.real) wiad(s, `📋 Obserwator na meczu (${glowny}): ocena to dokument wewnętrzny kolegium — bez komentarza publicznego.`);
+  // 1) obserwator i jego ocena — do skrzynki tylko ocena skrajna (≤ 7,8 / ≥ 8,6) albo mecz z kontrowersją (karny, czerwona, VAR);
+  //    pozostałe zostają w historii (k.moje → widok meczu, `kartaObserwatora`)
+  const z = w.zdarzenia ?? [];
+  const kontrowersja = z.some((e) => e.typ === "karny" || e.typ === "czerwona" || e.typ === "var");
+  if (!kontrowersja && (oc.real || (oc.ocena > 7.8 && oc.ocena < 8.6))) { /* tylko historia */ }
+  else if (oc.real) wiad(s, `📋 Obserwator na meczu (${glowny}): ocena to dokument wewnętrzny kolegium — bez komentarza publicznego.`);
   else {
-    const obs = oc.obserwator && !oc.obserwator.includes("(obserwator kolegium") ? oc.obserwator : `obserwator kolegium ${daneZpnKadry(k).skrot}`;
+    const obs = oc.obserwator ?? `obserwator kolegium ${daneZpnKadry(k).skrot}`;
     wiad(s, `📋 Ocena obserwatora — ${glowny}: ${String(oc.ocena).replace(".", ",")} (${oc.etykieta}). Obserwował: ${obs}. Uwagi: ${oc.uwagi.join("; ") || "bez uwag"}.`);
   }
   if (!generowany(o)) return;
@@ -94,4 +98,15 @@ export function komunikatEgzaminow(s: StanGry, k: KadraSedziow, wyniki: Map<stri
   const test = gen.filter((o) => !wyniki.get(o.id)!.test), egz = gen.filter((o) => !wyniki.get(o.id)!.egz);
   const imiona = (a: SedziaGen[]) => a.slice(0, 3).map(pelne).join(", ") + (a.length > 3 ? ` i ${a.length - 3} innych` : "");
   wiad(s, `🏃 Kolegium Sędziów ${daneZpnKadry(k).dop} — egzaminy po sezonie ${sezonTxt(sezon)}: test kondycyjny wg FIFA (6 × 40 m sprintu, bieg interwałowy 40 × 75 m biegu / 25 m marszu) i egzamin z Przepisów Gry. Przystąpiło ${gen.length}. Test niezaliczony (także w poprawce): ${test.length ? imiona(test) : "nikt"}. Egzamin niezdany: ${egz.length ? imiona(egz) : "nikt"}.`);
+}
+
+/** Karta obserwatora z historii (widok meczu): ocena, opis, uwagi — dla Twoich meczów z obsadą kolegium. */
+export function kartaObserwatora(s: StanGry, w: Pick<Wynik, "dom" | "gosc" | "sedzia">): string | undefined {
+  const g = w.sedzia?.glowny; if (!g) return undefined;
+  const klucz = `${w.dom}-${w.gosc}`;
+  const moje = (s as unknown as { kadraSedziow?: KadraSedziow }).kadraSedziow?.moje ?? []; // tylko odczyt (render)
+  const m = [...moje].reverse().find((x) => x.mecz === klucz && x.glowny === g);
+  if (!m) return undefined;
+  if (m.ocena == null) return "📋 Obserwator: ocena — dokument wewnętrzny kolegium";
+  return `📋 Obserwator${m.obserwator ? ` (${m.obserwator})` : ""}: ${String(m.ocena).replace(".", ",")} — ${m.etykieta ?? ""}${m.uwagi?.length ? `. ${m.uwagi.join("; ")}` : ""}`;
 }

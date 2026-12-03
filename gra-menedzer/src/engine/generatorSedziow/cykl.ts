@@ -32,7 +32,8 @@ export function sedziowiePoKolejce(s: StanGry, w: Wynik | undefined, kolejka: nu
   const z = w.zdarzenia ?? [];
   const oc = ocenaObserwatora(s, w, kolejka);
   k.moje.push({ sezon: s.sezon, kolejka, glowny: w.sedzia.glowny, rywal: s.kluby[dom ? w.gosc : w.dom]?.nazwa ?? "?", ocena: oc.real ? undefined : oc.ocena,
-    wynik: my > oni ? "W" : my < oni ? "P" : "R", zolte: z.filter((e) => e.typ === "zolta").length, czerwone: z.filter((e) => e.typ === "czerwona").length, karne: z.filter((e) => e.typ === "karny").length });
+    wynik: my > oni ? "W" : my < oni ? "P" : "R", zolte: z.filter((e) => e.typ === "zolta").length, czerwone: z.filter((e) => e.typ === "czerwona").length, karne: z.filter((e) => e.typ === "karny").length,
+    mecz: `${w.dom}-${w.gosc}`, etykieta: oc.etykieta, uwagi: oc.uwagi, obserwator: oc.real ? undefined : oc.obserwator, var: z.filter((e) => e.typ === "var").length });
   k.moje = k.moje.slice(-80);
   const o = sedziaPoNazwie(s, w.sedzia.glowny);
   try { smaczkiPoMeczu(s, w, kolejka, oc, o); } catch { /* j.w. */ }

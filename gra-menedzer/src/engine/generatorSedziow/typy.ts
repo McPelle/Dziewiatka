@@ -44,7 +44,11 @@ export interface SedziaGen {
   zawieszonyDo?: { s: number; k: number; powod: string };
 }
 
-export interface MeczSedziego { sezon: number; kolejka: number; glowny: string; rywal: string; ocena?: number; wynik: "W" | "R" | "P"; zolte: number; czerwone: number; karne: number }
+export interface MeczSedziego {
+  sezon: number; kolejka: number; glowny: string; rywal: string; ocena?: number; wynik: "W" | "R" | "P"; zolte: number; czerwone: number; karne: number;
+  /** klucz meczu `${dom}-${gosc}` (widok meczu) i karta obserwatora (historia; do skrzynki trafia tylko ocena skrajna / kontrowersja) */
+  mecz?: string; etykieta?: string; uwagi?: string[]; obserwator?: string; var?: number;
+}
 
 export interface KadraSedziow {
   wersja: 1;

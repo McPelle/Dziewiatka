@@ -25,11 +25,12 @@ export function ocenaWystepu(dna: number, st: { konsekwencja: number; pozycja: n
   return Math.round(Math.max(7.3, Math.min(8.8, v)) * 10) / 10;
 }
 
-/** Obserwator meczu: emerytowany sędzia kolegium (jeśli jest) albo osoba z kolegium (fikcyjna, deterministyczna). */
+/** Obserwator meczu: emerytowany sędzia kolegium (jeśli jest) albo osoba z kolegium (fikcyjna, deterministyczna).
+ *  Gdy kolegium ma publiczną listę obserwatorów — bez nazwiska: prawdziwa osoba nie może firmować oceny wymyślonej przez grę. */
 function obserwator(s: StanGry, ziarno: string): string {
   const k = kadraSedziow(s);
   const real = obserwatorRealny(k.zpn, podokregGracza(s, daneZpnKadry(k).okregi), ziarno); // prawdziwa lista obserwatorów kolegium (jeśli publiczna)
-  if (real) return `${real} (obserwator kolegium ${daneZpnKadry(k).skrot})`;
+  if (real) return `obserwator kolegium ${daneZpnKadry(k).skrot}`;
   const byli = Object.values(k.osoby).filter((o) => o.obserwator);
   const los = new Los(k.ziarno, "obserwator", ziarno);
   if (byli.length && los.szansa(0.7)) { const o = los.z(byli); return `${o.imie} ${o.nazwisko} (były sędzia ${DOP_KLASY[o.hist?.[o.hist.length - 1]?.k ?? o.klasa]})`; }

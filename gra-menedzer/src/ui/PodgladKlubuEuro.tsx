@@ -156,7 +156,7 @@ function Stroje({ k, komplety }: { k: KlubEuroPelny; komplety: KompletGry[] }) {
         ))}
       </View>
       <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>
-        Komplety z pola: kolory, wzór i kołnierz wg oryginałów (infoboks en.wikipedii, grafiki Commons) — bez logotypów producentów.
+        Komplety z pola: kolory, wzór i kołnierz wg oryginałów (infoboksy Wikipedii — en i inne wersje językowe, artykuły sezonowe 2026/27, grafiki Commons) — bez logotypów producentów.
         {realneBr.length ? "Stroje bramkarskie: wg artykułu sezonu 2026/27 (en.wikipedia)." : "Stroje bramkarskie: brak publicznych danych — dobrane przez generator gry (kontrast z kompletami drużyny)."} Sponsorzy: marki fikcyjne.
       </Text>
     </View>

@@ -4,6 +4,7 @@ import { mojaLiga } from "../engine/sezon";
 import type { StanGry, Wynik } from "../engine/types";
 import { Herb } from "./Herb";
 import { daneKs } from "../data/sedziowie";
+import { kartaObserwatora } from "../engine/generatorSedziow/smaczki";
 import { CZCIONKA, K, KOLOR_POZ, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { PlakietkaPoz } from "./komponenty";
@@ -147,6 +148,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
               VAR: {w.sedzia.varSedzia ?? "tak"}{w.sedzia.avar ? ` · AVAR: ${w.sedzia.avarSedzia ?? "tak"}` : ""}
             </Text>
           )}
+          {(() => { let t: string | undefined; try { t = kartaObserwatora(s, w); } catch { t = undefined; } return t ? <Text style={[st.maly, { textAlign: "center", color: K.szary, marginTop: 2 }]}>{t}</Text> : null; })() /* studio sędziów: historia ocen obserwatora */}
         </View>
       )}
       {w.staty && (
