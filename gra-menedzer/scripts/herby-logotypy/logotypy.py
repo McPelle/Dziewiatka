@@ -9,7 +9,7 @@ Obróbka: plik z przezroczystością → kadrowanie do kanału alfa; plik/strona
 od krawędzi co przy herbach (scripts/wojewodztwa/herby.py: wytnij). Skalowanie z premultiplikacją alfy, maks. 512 px.
 Logotypy są znakami związków (użytek prywatny w grze hobbystycznej, jak dotychczasowe logo lig w assets/ligi).
 """
-import io, json, os, subprocess, sys, tempfile
+import io, json, os, re, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image
 
@@ -123,42 +123,63 @@ def zrob(klucz, p):
     raise ValueError(p["typ"])
 
 
-# ——— logotypy poszczególnych lig (nazwa ligi w grze → oficjalny emblemat rozgrywek) ———
-# Mazowiecki ZPN publikuje emblemat KAŻDEJ grupy (sponsor tytularny + szczebel + podokręg): mzpn.pl/logo-2 i artykuł
-# „Wszystkie mazowieckie ligi z nowymi emblematami” (pliki aktualizowane o sponsorów: Decathlon IV/V liga, KEEZA klasy).
-# Grupy, których emblemat ma inny podział niż tabela 2026/27 (klasa B Ciechanów/Ostrołęka, Siedlce I/II, Warszawa VII/VIII),
-# nie dostają cudzego emblematu — pokazują znak MZPN.
+# ——— emblematy poszczególnych lig (nazwa ligi w grze → oficjalny emblemat rozgrywek) ———
+# Źródło: plik ("url"), plik z archiwum ZIP ("url" + "zip": nazwa pliku w archiwum) albo pobrany wcześniej zwykłym żądaniem
+# (strony za wyzwaniem anty-botowym: "lokalny" w dane/cache_reczne — tylko pliki pobrane bez obchodzenia blokad).
+# "dokladnie": nazwy lig w grze; "wzor": wyrażenie regularne na nazwę ligi (jeden emblemat na cały szczebel).
 _MZ = "https://www.mzpn.pl/wp-content/uploads/2022/07/MazowieckiZPN-"
-LIGI = {
-    "IV liga mazowiecka": "https://www.mzpn.pl/wp-content/uploads/2025/08/4-liga-scaled.png",
-    "V liga — mazowiecka (gr. I)": _MZ + "5Liga-1-sponsor.png",
-    "V liga — mazowiecka (gr. II)": _MZ + "5Liga-2-sponsor.png",
-    "Klasa okręgowa — mazowiecka (Ciechanów-Ostrołęka)": _MZ + "Okregowa-Ciechanow-Ostroleka_sponsor.png",
-    "Klasa okręgowa — mazowiecka (Płock)": _MZ + "Plock_sponsor.png",
-    "Klasa okręgowa — mazowiecka (Radom)": _MZ + "Radom_sponsor.png",
-    "Klasa okręgowa — mazowiecka (Siedlce)": _MZ + "Siedlce_sponsor-1.png",
-    "Klasa okręgowa — mazowiecka (Warszawa I)": _MZ + "Warszawa1_sponsor.png",
-    "Klasa okręgowa — mazowiecka (Warszawa II)": _MZ + "Warszawa2_sponsor.png",
-    "Klasa A — mazowiecka (Ciechanów-Ostrołęka)": _MZ + "KlasaA-Ciechanow-Ostroleka_sponsor-1.png",
-    "Klasa A — mazowiecka (Płock)": _MZ + "KlasaA-Plock_sponsor.png",
-    "Klasa A — mazowiecka (Radom I)": _MZ + "KlasaA-Radom1_sponsor.png",
-    "Klasa A — mazowiecka (Radom II)": _MZ + "KlasaA-Radom2_sponsor.png",
-    "Klasa A — mazowiecka (Siedlce)": _MZ + "KlasaA-Siedlce_sponsor.png",
-    "Klasa A — mazowiecka (Warszawa I)": _MZ + "KlasaA-Warszawa1_sponsor.png",
-    "Klasa A — mazowiecka (Warszawa II)": _MZ + "KlasaA-Warszawa2_sponsor-1.png",
-    "Klasa A — mazowiecka (Warszawa III)": _MZ + "KlasaA-Warszawa3_sponsor.png",
-    "Klasa A — mazowiecka (Warszawa IV)": _MZ + "KlasaA-Warszawa4_sponsor-1.png",
-    "Klasa B — mazowiecka (Płock)": _MZ + "KlasaB-Plock_sponsor.png",
-    "Klasa B — mazowiecka (Radom I)": _MZ + "KlasaB-Radom1_sponsor-1.png",
-    "Klasa B — mazowiecka (Radom II)": _MZ + "KlasaB-Radom2_sponsor-1.png",
-    **{f"Klasa B — mazowiecka (Warszawa {r})": _MZ + f"KlasaB-Warszawa{i}_sponsor.png" for i, r in enumerate(["I", "II", "III", "IV", "V", "VI"], 1)},
-}
-ZRODLO_LIGI = "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/ (oraz https://www.mzpn.pl/logo-2/)"
+_MZK = "https://www.mzpn.pl/wp-content/uploads/2026/03/Logo-Keeza-"
+_MZ_GR = {"Ciechanów-Ostrołęka": "Ciechanow Ostroleka", "Płock": "Plock", "Radom": "Radom", "Radom I": "Radom I", "Radom II": "Radom II",
+          "Siedlce": "Siedlce", "Siedlce I": "Siedlce I", "Siedlce II": "Siedlce II", "Ciechanów": "Ciechanow", "Ostrołęka": "Ostroleka",
+          **{f"Warszawa {r}": f"Warszawa {r}" for r in ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]}}
+_MZ_A = {"Ciechanów-Ostrołęka": "A klasa Ciechanow Ostroleka", "Płock": "A klasa Plock", **{g: f"A Klasa {_MZ_GR[g]}" for g in ["Radom I", "Radom II", "Siedlce", "Warszawa I", "Warszawa II", "Warszawa III", "Warszawa IV"]}}
+_MZ_B = {"Ciechanów": "B Klasa Ciechanow", "Ostrołęka": "B klasa Ostroleka", "Płock": "B Klasa Plock", "Radom I": "B Klasa Radom I", "Radom II": "B Klasa Radom II",
+         "Siedlce I": "B Klasa Siedlce I", "Siedlce II": "B Klasa Siedlce II", "Warszawa I": "B klasa Warszawa I", "Warszawa II": "B klasa Warszawa II",
+         **{f"Warszawa {r}": f"B Klasa Warszawa {r}" for r in ["III", "IV", "V", "VI", "VII"]}}
+_WZ = "https://wielkopolskizpn.pl/files/document/"
+_SW = "https://szpnkielce.pl/wp-content/uploads/2025/08/"
+_SL = "https://slzpn.pl/wp-content/uploads/2024/12/pod-logo-"
+_SL_POD = {"Bytom": "byt", "Częstochowa 1": "cz", "Częstochowa 2": "cz", "Lubliniec": "lub", "Rybnik 1": "ryb", "Rybnik 2": "ryb", "Katowice": "kat",
+           "Sosnowiec": "sos", "Bielsko-Biała": "bb", "Tychy": "ty", "Skoczów": "sko", "Zabrze": "zab", "Racibórz": "rac", "Racibórz 1": "rac", "Racibórz 2": "rac"}
+
+EMBLEMATY = [
+    # MAZOWIECKIE — mzpn.pl: Decathlon IV/V liga (2025), KEEZA okręgówki/A/B (pakiety ZIP 2026/03: „Keeza z nowym logo”)
+    {"woj": "maz", "klucz": "maz_iv", "dokladnie": ["IV liga mazowiecka"], "url": "https://www.mzpn.pl/wp-content/uploads/2025/08/4-liga-scaled.png", "naroznik": True,
+     "strona": "https://www.mzpn.pl/pobierz/logo-decathlon-4-liga-mazowiecka/"},
+    {"woj": "maz", "klucz": "maz_v1", "dokladnie": ["V liga — mazowiecka (gr. I)"], "url": _MZ + "5Liga-1-sponsor.png", "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/"},
+    {"woj": "maz", "klucz": "maz_v2", "dokladnie": ["V liga — mazowiecka (gr. II)"], "url": _MZ + "5Liga-2-sponsor.png", "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/"},
+    *[{"woj": "maz", "klucz": "maz_okr_" + slug_(g), "dokladnie": [f"Klasa okręgowa — mazowiecka ({g})"], "url": _MZK + "LO.zip", "zip": f"LO {_MZ_GR[g]}.png",
+       "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/"} for g in ["Ciechanów-Ostrołęka", "Płock", "Radom", "Siedlce", "Warszawa I", "Warszawa II"]],
+    *[{"woj": "maz", "klucz": "maz_a_" + slug_(g), "dokladnie": [f"Klasa A — mazowiecka ({g})"], "url": _MZK + "A-klasa-.zip", "zip": f"{v}.png",
+       "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/"} for g, v in _MZ_A.items()],
+    *[{"woj": "maz", "klucz": "maz_b_" + slug_(g), "dokladnie": [f"Klasa B — mazowiecka ({g})"], "url": _MZK + "B-klasa.zip", "zip": f"{v}.png",
+       "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/"} for g, v in _MZ_B.items()],
+    # WIELKOPOLSKIE — wielkopolskizpn.pl/logotypy-rozgrywek (wersje na ciemne tło)
+    {"woj": "wlkp", "klucz": "wlkp_iv", "wzor": r"^IV liga wielkopolska", "url": _WZ + "507/logo-podstawowe-ciemne-tlo-png-2980.png", "strona": "https://wielkopolskizpn.pl/logotypy-rozgrywek"},
+    {"woj": "wlkp", "klucz": "wlkp_v", "wzor": r"^V liga — wielkopolska", "url": _WZ + "316/logo-podstawowe-ciemne-png-1329.png", "strona": "https://wielkopolskizpn.pl/logotypy-rozgrywek"},
+    {"woj": "wlkp", "klucz": "wlkp_okr", "wzor": r"^Klasa okręgowa — wielkopolska", "url": _WZ + "317/logo-podstawowe-ciemne-tlo-png-1338.png", "strona": "https://wielkopolskizpn.pl/logotypy-rozgrywek"},
+    {"woj": "wlkp", "klucz": "wlkp_a", "wzor": r"^Klasa A — wielkopolska", "url": _WZ + "318/logo-podstawowe-png-1345.png", "strona": "https://wielkopolskizpn.pl/logotypy-rozgrywek"},
+    {"woj": "wlkp", "klucz": "wlkp_b", "wzor": r"^Klasa B — wielkopolska", "url": _WZ + "319/logo-podstawowe-ciemne-tlo-png-1356.png", "strona": "https://wielkopolskizpn.pl/logotypy-rozgrywek"},
+    # ŚWIĘTOKRZYSKIE — szpnkielce.pl „Tak prezentują się logotypy wszystkich rozgrywek seniorskich ŚZPN” (KEEZA, umowa 2025–2027)
+    {"woj": "swk", "klucz": "swk_iv", "wzor": r"^IV liga świętokrzyska", "url": _SW + "keeza-4-liga-kolor.jpg", "strona": "https://szpnkielce.pl/nowosci/tak-prezentuja-sie-logotypy-wszystkich-rozgrywek-seniorskich-szpn-na-sezon-2025-2026/"},
+    {"woj": "swk", "klucz": "swk_okr", "wzor": r"^Klasa okręgowa — świętokrzyska", "url": _SW + "keeza-klasa-okregowa-kolor.jpg", "strona": "https://szpnkielce.pl/nowosci/tak-prezentuja-sie-logotypy-wszystkich-rozgrywek-seniorskich-szpn-na-sezon-2025-2026/"},
+    {"woj": "swk", "klucz": "swk_a", "wzor": r"^Klasa A — świętokrzyska", "url": _SW + "keeza-A-klasa-kolor.jpg", "strona": "https://szpnkielce.pl/nowosci/tak-prezentuja-sie-logotypy-wszystkich-rozgrywek-seniorskich-szpn-na-sezon-2025-2026/"},
+    {"woj": "swk", "klucz": "swk_b", "wzor": r"^Klasa B — świętokrzyska", "url": _SW + "keeza-B-klasa-kolor.jpg", "strona": "https://szpnkielce.pl/nowosci/tak-prezentuja-sie-logotypy-wszystkich-rozgrywek-seniorskich-szpn-na-sezon-2025-2026/"},
+    # ŚLĄSKIE — klasy A/B/C prowadzą podokręgi Śl. ZPN: znak podokręgu (slzpn.pl, 150 px — największa publiczna wersja);
+    # Żywiec ma własne emblematy klas (aZyw/bZyw), okręgówki łączą podokręgi → znak Śl. ZPN
+    *[{"woj": "sla", "klucz": "sla_pod_" + k, "wzor": r"^Klasa [ABC] — śląska \((" + "|".join(re.escape(g) for g, kk in _SL_POD.items() if kk == k) + r")\)$",
+       "url": _SL + k + ".png", "strona": "https://slzpn.pl/"} for k in sorted(set(_SL_POD.values()))],
+]
+ZRODLO_LIGI = "patrz pole „strona” przy każdym emblemacie"
+
+
+def slug_(s):
+    from wspolne import slug
+    return slug(s)
 
 
 def popraw_naroznik(im: Image.Image) -> Image.Image:
-    """Emblemat IV ligi (plik 2025) ma nieprzezroczysty lewy dolny róg — kanał alfa rogu = lustro prawego dolnego
-    (emblemat jest symetrycznym zaokrąglonym prostokątem)."""
+    """Emblemat IV ligi MZPN (plik 2025) ma nieprzezroczysty lewy dolny róg — kanał alfa rogu = lustro prawego dolnego."""
     a = np.array(im.convert("RGBA"))
     h, w = a.shape[:2]
     k = int(0.12 * w)
@@ -166,29 +187,55 @@ def popraw_naroznik(im: Image.Image) -> Image.Image:
     return Image.fromarray(a, "RGBA")
 
 
-def ligi(woj_plik="maz"):
-    from wspolne import slug
+def _bajty(e):
+    b = pobierz(e["url"], CACHE, binarny=True)
+    if not b:
+        return None
+    if b[:2] == b"<!" or b[:5].lower() == b"<html":
+        return None  # strona wyzwania anty-botowego — nie obchodzimy
+    if e.get("zip"):
+        import zipfile
+        with zipfile.ZipFile(io.BytesIO(b)) as z:
+            nazwy = {n.split("/")[-1]: n for n in z.namelist() if "__MACOSX" not in n}
+            if e["zip"] not in nazwy:
+                return None
+            return z.read(nazwy[e["zip"]])
+    return b
+
+
+def ligi():
     wyn = {}
-    for nazwa, url in LIGI.items():
-        b = pobierz(url, CACHE, binarny=True)
+    w = ["// WYGENEROWANE przez scripts/herby-logotypy/logotypy.py — oficjalne emblematy lig (źródła: scripts/herby-logotypy/dane/zrodla_logotypow.json).",
+         "// LOGA_LIG_GEN: dokładna nazwa ligi w grze; LOGA_LIG_WZORY: wzór nazwy (jeden emblemat dla całego szczebla województwa).",
+         'import type { ImageSourcePropType } from "react-native";', "", "export const LOGA_LIG_GEN: Record<string, { src: ImageSourcePropType; prop: number }> = {"]
+    wz = ["export const LOGA_LIG_WZORY: [RegExp, { src: ImageSourcePropType; prop: number }][] = ["]
+    for e in EMBLEMATY:
+        b = _bajty(e)
         if not b:
-            log(f"  ! {nazwa}: nie pobrano {url}"); continue
+            log(f"  ! {e['klucz']}: brak pliku {e['url']} {e.get('zip', '')}"); continue
         im = Image.open(io.BytesIO(b)).convert("RGBA")
-        if "4-liga-scaled" in url:
+        if e.get("naroznik"):
             im = popraw_naroznik(im)
-        im = kadruj_alfa(im)
-        klucz = f"{woj_plik}_" + slug(nazwa.split("—")[0] + " " + (nazwa.split("(")[1].rstrip(")") if "(" in nazwa else ""))
-        im.save(os.path.join(WYJ, klucz + ".png"), optimize=True)
-        wyn[nazwa] = {"plik": f"assets/ligi/{klucz}.png", "klucz": klucz, "zrodlo": url, "strona": ZRODLO_LIGI, "proporcja": round(im.width / im.height, 3)}
-        log(f"  {nazwa} → {klucz}.png {im.size}")
-    # moduł gry: nazwa ligi → obraz + proporcja (LogoLigi.tsx sprawdza go przed logo związku)
-    w = ["// WYGENEROWANE przez scripts/herby-logotypy/logotypy.py — oficjalne emblematy poszczególnych lig (źródła: scripts/herby-logotypy/dane/zrodla_logotypow.json).",
-         'import type { ImageSourcePropType } from "react-native";', "",
-         "export const LOGA_LIG_GEN: Record<string, { src: ImageSourcePropType; prop: number }> = {"]
-    for nazwa, v in wyn.items():
-        w.append(f'  {json.dumps(nazwa, ensure_ascii=False)}: {{ src: require("../../{v["plik"]}"), prop: {v["proporcja"]} }},')
-    w.append("};")
-    open(os.path.join(GRA, "src/ui/logaLigGen.ts"), "w", encoding="utf-8").write("\n".join(w) + "\n")
+        a = np.array(im)
+        if (a[..., 3] < 250).mean() > 0.05:
+            if max(im.size) > 2400:  # pliki drukarskie (np. 3640×6579) — najpierw zmniejszyć
+                s = 2400 / max(im.size); im = _premul(im, (round(im.width * s), round(im.height * s)))
+            im = kadruj_alfa(im)
+        else:
+            im = z_bialego(b)
+        plik = f"assets/ligi/{e['klucz']}.png"
+        im.save(os.path.join(GRA, plik), optimize=True)
+        prop = round(im.width / im.height, 3)
+        wyn[e["klucz"]] = {"plik": plik, "zrodlo": e["url"] + (f" → {e['zip']}" if e.get("zip") else ""), "strona": e.get("strona"),
+                           "ligi": e.get("dokladnie") or e.get("wzor"), "rozmiar": list(im.size), "proporcja": prop}
+        req = f'{{ src: require("../../{plik}"), prop: {prop} }}'
+        for n in e.get("dokladnie", []):
+            w.append(f"  {json.dumps(n, ensure_ascii=False)}: {req},")
+        if e.get("wzor"):
+            wz.append(f"  [/{e['wzor']}/, {req}],")
+        log(f"  {e['klucz']}: {im.size}")
+    w.append("};"); wz.append("];")
+    open(os.path.join(GRA, "src/ui/logaLigGen.ts"), "w", encoding="utf-8").write("\n".join(w + [""] + wz) + "\n")
     return wyn
 
 

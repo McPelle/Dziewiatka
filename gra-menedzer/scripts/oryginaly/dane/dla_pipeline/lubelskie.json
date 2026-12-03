@@ -3,7 +3,25 @@
  "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
  "herby": [
   {
-   "id": "67",
+   "id": null,
+   "nazwa": "Avia II Świdnik",
+   "liga": "IV liga lubelska",
+   "klucz": "255",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 122,
+    "przezroczyste": 0.356,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 247.0
+   }
+  },
+  {
+   "id": null,
    "nazwa": "Victoria Łukowa/Chmielek",
    "liga": "IV liga lubelska",
    "klucz": "67",
@@ -21,25 +39,43 @@
    }
   },
   {
-   "id": "7",
-   "nazwa": "Włodawianka Włodawa",
-   "liga": "Klasa okręgowa — lubelska (Chełm)",
-   "klucz": "7",
+   "id": null,
+   "nazwa": "Górnik II Łęczna",
+   "liga": "IV liga lubelska",
+   "klucz": "267",
    "status": "oryginalny",
    "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~80 px)"
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
    ],
    "duplikatZ": [],
    "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.245,
+    "bok": 122,
+    "przezroczyste": 0.538,
     "biala_obwodka": 0.0,
-    "efektywna": 80,
-    "ostrosc": 64.7
+    "efektywna": 112,
+    "ostrosc": 375.0
    }
   },
   {
-   "id": "25",
+   "id": null,
+   "nazwa": "Podlasie II Biała Podlaska",
+   "liga": "Klasa okręgowa — lubelska (Biała Podlaska)",
+   "klucz": "254",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 122,
+    "przezroczyste": 0.431,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 331.2
+   }
+  },
+  {
+   "id": null,
    "nazwa": "LZS Dobryń",
    "liga": "Klasa A — lubelska (Biała Podlaska)",
    "klucz": "25",
@@ -57,79 +93,7 @@
    }
   },
   {
-   "id": "18",
-   "nazwa": "Victoria Żmudź",
-   "liga": "Klasa A — lubelska (Chełm)",
-   "klucz": "18",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.159,
-    "biala_obwodka": 0.215,
-    "efektywna": 128,
-    "ostrosc": 374.4
-   }
-  },
-  {
-   "id": "42",
-   "nazwa": "Tatran Kraśniczyn",
-   "liga": "Klasa A — lubelska (Chełm)",
-   "klucz": "42",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~112 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.257,
-    "biala_obwodka": 0.081,
-    "efektywna": 112,
-    "ostrosc": 204.1
-   }
-  },
-  {
-   "id": "46",
-   "nazwa": "Start Krasnystaw",
-   "liga": "Klasa A — lubelska (Chełm)",
-   "klucz": "46",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.323,
-    "biala_obwodka": 0.0,
-    "efektywna": 128,
-    "ostrosc": 1240.1
-   }
-  },
-  {
-   "id": "73",
-   "nazwa": "Unia Hrubieszów",
-   "liga": "Klasa A — lubelska (Zamość)",
-   "klucz": "73",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.23,
-    "biala_obwodka": 0.071,
-    "efektywna": 128,
-    "ostrosc": 430.6
-   }
-  },
-  {
-   "id": "189",
+   "id": null,
    "nazwa": "Bór Dąbie",
    "liga": "Klasa B — lubelska (Biała Podlaska II)",
    "klucz": "189",
@@ -147,7 +111,7 @@
    }
   },
   {
-   "id": "192",
+   "id": null,
    "nazwa": "Orlęta Gołaszyn",
    "liga": "Klasa B — lubelska (Biała Podlaska II)",
    "klucz": "192",
@@ -165,7 +129,7 @@
    }
   },
   {
-   "id": "196",
+   "id": null,
    "nazwa": "Gręzovia Gręzówka",
    "liga": "Klasa B — lubelska (Biała Podlaska II)",
    "klucz": "196",
@@ -183,7 +147,97 @@
    }
   },
   {
-   "id": "9518",
+   "id": null,
+   "nazwa": "Chełmianka II Chełm",
+   "liga": "Klasa okręgowa — lubelska (Chełm)",
+   "klucz": "247",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 121,
+    "przezroczyste": 0.356,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 525.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Włodawianka Włodawa",
+   "liga": "Klasa okręgowa — lubelska (Chełm)",
+   "klucz": "7",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~80 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.245,
+    "biala_obwodka": 0.0,
+    "efektywna": 80,
+    "ostrosc": 64.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Victoria Żmudź",
+   "liga": "Klasa A — lubelska (Chełm)",
+   "klucz": "18",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.159,
+    "biala_obwodka": 0.215,
+    "efektywna": 128,
+    "ostrosc": 374.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Tatran Kraśniczyn",
+   "liga": "Klasa A — lubelska (Chełm)",
+   "klucz": "42",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.257,
+    "biala_obwodka": 0.081,
+    "efektywna": 112,
+    "ostrosc": 204.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Start Krasnystaw",
+   "liga": "Klasa A — lubelska (Chełm)",
+   "klucz": "46",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.323,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 1240.1
+   }
+  },
+  {
+   "id": null,
    "nazwa": "KS Bezek",
    "liga": "Klasa B — lubelska (Chełm)",
    "klucz": "9518",
@@ -201,7 +255,7 @@
    }
   },
   {
-   "id": "5982",
+   "id": null,
    "nazwa": "Unia Bełżyce",
    "liga": "Klasa B — lubelska (Lublin II)",
    "klucz": "5982",
@@ -219,7 +273,7 @@
    }
   },
   {
-   "id": "9896",
+   "id": null,
    "nazwa": "Perełki Puławy",
    "liga": "Klasa B — lubelska (Lublin III)",
    "klucz": "9896",
@@ -277,7 +331,43 @@
    }
   },
   {
-   "id": "167",
+   "id": null,
+   "nazwa": "Avia III Świdnik",
+   "liga": "Klasa B — lubelska (Lublin IV)",
+   "klucz": "255",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 122,
+    "przezroczyste": 0.356,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 247.0
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Unia Hrubieszów",
+   "liga": "Klasa A — lubelska (Zamość)",
+   "klucz": "73",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.23,
+    "biala_obwodka": 0.071,
+    "efektywna": 128,
+    "ostrosc": 430.6
+   }
+  },
+  {
+   "id": null,
    "nazwa": "Orion Dereźnia",
    "liga": "Klasa B — lubelska (Zamość I)",
    "klucz": "167",
@@ -295,7 +385,7 @@
    }
   },
   {
-   "id": "236",
+   "id": null,
    "nazwa": "Delta Nielisz",
    "liga": "Klasa B — lubelska (Zamość I)",
    "klucz": "236",
@@ -313,7 +403,7 @@
    }
   },
   {
-   "id": "177",
+   "id": null,
    "nazwa": "GKS Tarnawatka",
    "liga": "Klasa B — lubelska (Zamość II)",
    "klucz": "177",
@@ -331,7 +421,7 @@
    }
   },
   {
-   "id": "74",
+   "id": null,
    "nazwa": "Płomień Spartan Nieledew",
    "liga": "Klasa B — lubelska (Zamość II)",
    "klucz": "74",
@@ -349,7 +439,7 @@
    }
   },
   {
-   "id": "9951",
+   "id": null,
    "nazwa": "Unia II Hrubieszów",
    "liga": "Klasa B — lubelska (Zamość II)",
    "klucz": "73",
@@ -379,7 +469,7 @@
   },
   {
    "woj": "lubelskie",
-   "poziom": 7,
+   "poziom": 6,
    "nazwa": "Klasa okręgowa — lubelska (Biała Podlaska)",
    "oficjalna": "Klasa okręgowa Biała Podlaska",
    "sponsor": null,
@@ -388,30 +478,6 @@
   {
    "woj": "lubelskie",
    "poziom": 7,
-   "nazwa": "Klasa okręgowa — lubelska (Chełm)",
-   "oficjalna": "Klasa okręgowa Chełm",
-   "sponsor": null,
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "lubelskie",
-   "poziom": 7,
-   "nazwa": "Klasa okręgowa — lubelska (Lublin)",
-   "oficjalna": "Klasa okręgowa Lublin",
-   "sponsor": null,
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "lubelskie",
-   "poziom": 7,
-   "nazwa": "Klasa okręgowa — lubelska (Zamość)",
-   "oficjalna": "Klasa okręgowa Zamość",
-   "sponsor": null,
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "lubelskie",
-   "poziom": 8,
    "nazwa": "Klasa A — lubelska (Biała Podlaska)",
    "oficjalna": "Klasa A Biała Podlaska",
    "sponsor": null,
@@ -420,6 +486,30 @@
   {
    "woj": "lubelskie",
    "poziom": 8,
+   "nazwa": "Klasa B — lubelska (Biała Podlaska I)",
+   "oficjalna": "Klasa B Biała Podlaska, grupa 1",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 8,
+   "nazwa": "Klasa B — lubelska (Biała Podlaska II)",
+   "oficjalna": "Klasa B Biała Podlaska, grupa 2",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — lubelska (Chełm)",
+   "oficjalna": "Klasa okręgowa Chełm",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 7,
    "nazwa": "Klasa A — lubelska (Chełm)",
    "oficjalna": "Klasa A Chełm",
    "sponsor": null,
@@ -428,6 +518,22 @@
   {
    "woj": "lubelskie",
    "poziom": 8,
+   "nazwa": "Klasa B — lubelska (Chełm)",
+   "oficjalna": "Klasa B Chełm",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — lubelska (Lublin)",
+   "oficjalna": "Klasa okręgowa Lublin",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 7,
    "nazwa": "Klasa A — lubelska (Lublin I)",
    "oficjalna": "Klasa A Lublin, grupa 1",
    "sponsor": null,
@@ -436,6 +542,22 @@
   {
    "woj": "lubelskie",
    "poziom": 8,
+   "nazwa": "Klasa B — lubelska (Lublin I)",
+   "oficjalna": "Klasa B Lublin, grupa 1",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 8,
+   "nazwa": "Klasa B — lubelska (Lublin II)",
+   "oficjalna": "Klasa B Lublin, grupa 2",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 7,
    "nazwa": "Klasa A — lubelska (Lublin II)",
    "oficjalna": "Klasa A Lublin, grupa 2",
    "sponsor": null,
@@ -444,6 +566,14 @@
   {
    "woj": "lubelskie",
    "poziom": 8,
+   "nazwa": "Klasa B — lubelska (Lublin III)",
+   "oficjalna": "Klasa B Lublin, grupa 3",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 7,
    "nazwa": "Klasa A — lubelska (Lublin III)",
    "oficjalna": "Klasa A Lublin, grupa 3",
    "sponsor": null,
@@ -452,62 +582,6 @@
   {
    "woj": "lubelskie",
    "poziom": 8,
-   "nazwa": "Klasa A — lubelska (Zamość)",
-   "oficjalna": "Klasa A Zamość",
-   "sponsor": null,
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "lubelskie",
-   "poziom": 9,
-   "nazwa": "Klasa B — lubelska (Biała Podlaska I)",
-   "oficjalna": "Klasa B Biała Podlaska, grupa 1",
-   "sponsor": null,
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "lubelskie",
-   "poziom": 9,
-   "nazwa": "Klasa B — lubelska (Biała Podlaska II)",
-   "oficjalna": "Klasa B Biała Podlaska, grupa 2",
-   "sponsor": null,
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "lubelskie",
-   "poziom": 9,
-   "nazwa": "Klasa B — lubelska (Chełm)",
-   "oficjalna": "Klasa B Chełm",
-   "sponsor": null,
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "lubelskie",
-   "poziom": 9,
-   "nazwa": "Klasa B — lubelska (Lublin I)",
-   "oficjalna": "Klasa B Lublin, grupa 1",
-   "sponsor": null,
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "lubelskie",
-   "poziom": 9,
-   "nazwa": "Klasa B — lubelska (Lublin II)",
-   "oficjalna": "Klasa B Lublin, grupa 2",
-   "sponsor": null,
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "lubelskie",
-   "poziom": 9,
-   "nazwa": "Klasa B — lubelska (Lublin III)",
-   "oficjalna": "Klasa B Lublin, grupa 3",
-   "sponsor": null,
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "lubelskie",
-   "poziom": 9,
    "nazwa": "Klasa B — lubelska (Lublin IV)",
    "oficjalna": "Klasa B Lublin, grupa 4",
    "sponsor": null,
@@ -515,7 +589,23 @@
   },
   {
    "woj": "lubelskie",
-   "poziom": 9,
+   "poziom": 6,
+   "nazwa": "Klasa okręgowa — lubelska (Zamość)",
+   "oficjalna": "Klasa okręgowa Zamość",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 7,
+   "nazwa": "Klasa A — lubelska (Zamość)",
+   "oficjalna": "Klasa A Zamość",
+   "sponsor": null,
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "lubelskie",
+   "poziom": 8,
    "nazwa": "Klasa B — lubelska (Zamość I)",
    "oficjalna": "Klasa B Zamość, grupa 1",
    "sponsor": null,
@@ -523,7 +613,7 @@
   },
   {
    "woj": "lubelskie",
-   "poziom": 9,
+   "poziom": 8,
    "nazwa": "Klasa B — lubelska (Zamość II)",
    "oficjalna": "Klasa B Zamość, grupa 2",
    "sponsor": null,

@@ -1,0 +1,80 @@
+RAPORT GENERATORA — lubelskie (sezon 2026/2027)
+Źródło struktury: regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lubelskie/
+
+1. GRUPY (liczba drużyn: gra / źródło)
+   IV liga lubelska                                         16 / 16 
+   Klasa okręgowa — lubelska (Biała Podlaska)               16 / 16 
+   Klasa okręgowa — lubelska (Chełm)                        14 / 14 
+   Klasa okręgowa — lubelska (Lublin)                       14 / 14 
+   Klasa okręgowa — lubelska (Zamość)                       16 / 16 
+   Klasa A — lubelska (Biała Podlaska)                      15 / 15 
+   Klasa A — lubelska (Chełm)                               13 / 13   (terminarz: 77 meczów, oczekiwano 78 lub 156)
+   Klasa A — lubelska (Lublin I)                            14 / 14   (terminarz: 89 meczów, oczekiwano 91 lub 182)
+   Klasa A — lubelska (Lublin II)                           14 / 14 
+   Klasa A — lubelska (Lublin III)                          14 / 14 
+   Klasa A — lubelska (Zamość)                              14 / 14   (terminarz: 89 meczów, oczekiwano 91 lub 182)
+   Klasa B — lubelska (Biała Podlaska I)                     6 / 6    (terminarz: 28 meczów, oczekiwano 15 lub 30)
+   Klasa B — lubelska (Biała Podlaska II)                   12 / 12 
+   Klasa B — lubelska (Chełm)                               10 / 10   (terminarz: 44 meczów, oczekiwano 45 lub 90)
+   Klasa B — lubelska (Lublin I)                            10 / 10 
+   Klasa B — lubelska (Lublin II)                           11 / 11 
+   Klasa B — lubelska (Lublin III)                          10 / 10   (terminarz: 44 meczów, oczekiwano 45 lub 90)
+   Klasa B — lubelska (Lublin IV)                           11 / 11   (terminarz: 54 meczów, oczekiwano 55 lub 110)
+   Klasa B — lubelska (Zamość I)                            10 / 10   (terminarz: 44 meczów, oczekiwano 45 lub 90)
+   Klasa B — lubelska (Zamość II)                           10 / 10   (terminarz: 44 meczów, oczekiwano 45 lub 90)
+   puchary ZPN/podokręgów w źródle: Lubelski_ZPN, OZPN_Biala_Podlaska, OZPN_Chelm, OZPN_Lublin, OZPN_Zamosc
+
+2. DUPLIKATY: nazwy 0 []; klub w kilku grupach 0 []
+   kolizje z klubami innych województw (doprecyzowano nazwą miejscowości): 0
+
+3. KOMPLETNOŚĆ (250 klubów)
+   miejscowość                   250/250  (100%)
+   współrzędne miejscowości      248/250  (99%)
+   stadion (nazwa)               248/250  (99%)
+   adres obiektu                 248/250  (99%)
+   pojemność                     182/250  (72%)
+   wymiary boiska                164/250  (65%)
+   rok założenia                 126/250  (50%)
+   artykuł Wikipedii              29/250  (11%)
+   barwy (Wikipedia)             209/250  (83%)
+   barwy z herbu                 134/250  (53%)
+   komplety strojów               12/250  (4%)
+   przydomek                      21/250  (8%)
+   herb                          250/250  (100%)
+   BEZ miejscowości: —
+   bez współrzędnych: ['Victoria Żmudź', 'Ar-Tig Huta-Dąbrowa']
+   bez herbu: []
+   bez stadionu w protokołach: ['Krzczonovia Krzczonów', 'Sokół Zwierzyniec']
+
+4. ŚCIEŻKI KARIERY (9)
+   Lubelskie — Biała Podlaska I                  IV liga lubelska → Klasa okręgowa — lubelska (Biała Podlaska) → Klasa A — lubelska (Biała Podlaska) → Klasa B — lubelska (Biała Podlaska I)
+   Lubelskie — Biała Podlaska II                 IV liga lubelska → Klasa okręgowa — lubelska (Biała Podlaska) → Klasa A — lubelska (Biała Podlaska) → Klasa B — lubelska (Biała Podlaska II)
+   Lubelskie — Chełm                             IV liga lubelska → Klasa okręgowa — lubelska (Chełm) → Klasa A — lubelska (Chełm) → Klasa B — lubelska (Chełm)
+   Lubelskie — Lublin I                          IV liga lubelska → Klasa okręgowa — lubelska (Lublin) → Klasa A — lubelska (Lublin I) → Klasa B — lubelska (Lublin I)
+   Lubelskie — Lublin II                         IV liga lubelska → Klasa okręgowa — lubelska (Lublin) → Klasa A — lubelska (Lublin I) → Klasa B — lubelska (Lublin II)
+   Lubelskie — Lublin III                        IV liga lubelska → Klasa okręgowa — lubelska (Lublin) → Klasa A — lubelska (Lublin II) → Klasa B — lubelska (Lublin III)
+   Lubelskie — Lublin IV                         IV liga lubelska → Klasa okręgowa — lubelska (Lublin) → Klasa A — lubelska (Lublin III) → Klasa B — lubelska (Lublin IV)
+   Lubelskie — Zamość I                          IV liga lubelska → Klasa okręgowa — lubelska (Zamość) → Klasa A — lubelska (Zamość) → Klasa B — lubelska (Zamość I)
+   Lubelskie — Zamość II                         IV liga lubelska → Klasa okręgowa — lubelska (Zamość) → Klasa A — lubelska (Zamość) → Klasa B — lubelska (Zamość II)
+
+5. REGULAMINY I KONFIGURACJA
+   ZPN: LZPN 2026/27: Regulamin seniorskich rozgrywek mistrzowskich LZPN 2026/27 (lzpn.pl/regulaminy), zał. 2: młodzieżowiec (obywatel polski, rocznik 2005 i młodsi) — IV liga 1, okręgowa 1, A 1, B 0; cudzoziemcy spoza UE na boisku — IV, okręgowa, A po 2, B 1; zał. 2A: zmiany — IV liga 7, okręgowa i A 7, B 9; zał. 7 pkt 9 — baraże: remis → od razu karne; Regulamin PP LZPN § 3.7 — do finałów LZPN/Oddziałów karne, od finałów stref do finału wojewódzkiego dogrywka.
+   reguły awansów: IV>OKR, OKR>A, A>B
+   BRAK: Wysokość nagród finansowych za finały PP LZPN/Oddziałów — ustala Zarząd LZPN (kwot nie opublikowano w regulaminie).
+   BRAK: Strona new.lzpn.pl niedostępna — użyto lzpn.pl (regulaminy 2026/27).
+
+6. STADIONY 3D (OSM, scripts/stadiony): 0/250 klubów z prawdziwym otoczeniem
+
+7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)
+   pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski święto | lubelskie
+   herb                      99%    98%   100%    99%    99%   100%   100%   100%    99%    99%     0%  |  100%
+   rok założenia             58%    83%    79%    91%    58%    81%    68%    76%    90%    65%     0%  |   50%
+   pojemność                 99%    75%    99%    76%    47%    97%    74%    95%    99%    77%     0%  |   72%
+   barwy                     46%    86%    65%    98%    54%    71%    81%    73%    91%    58%     0%  |  100%
+   stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%     0%  |    4%
+   przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%     0%  |    8%
+   kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    11%    17%    10%     6%     1%  |    5%
+   stadion 3D (OSM)          82%    78%    70%    55%    77%    66%    58%    72%    78%    86%    67%  |    0%
+   (barwy w nowym: Wikipedia/futbolowo + dominujące kolory herbu; liczba klubów: dolnoś 592, kujaws 199, lubusk 226, małopo 387, opolsk 265, podlas 71, pomors 272, warmiń 159, zachod 271, śląski 544, święto 106; nowe 250)
+
+BŁĘDY KRYTYCZNE: 0

@@ -130,16 +130,6 @@
   },
   {
    "id": null,
-   "nazwa": "TS Jodłowa",
-   "liga": "Klasa B — podkarpacka (Dębica II)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
    "nazwa": "Dąb Żdżary",
    "liga": "Klasa B — podkarpacka (Dębica II)",
    "klucz": "1231",
@@ -370,16 +360,6 @@
   },
   {
    "id": null,
-   "nazwa": "Cresovia Kalników",
-   "liga": "Klasa B — podkarpacka (Jarosław II (Przemyśl))",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
    "nazwa": "KS Pełnatycze",
    "liga": "Klasa B — podkarpacka (Jarosław III (Przeworsk))",
    "klucz": null,
@@ -405,16 +385,6 @@
     "efektywna": 128,
     "ostrosc": 407.6
    }
-  },
-  {
-   "id": null,
-   "nazwa": "Błękitni Maćkówka",
-   "liga": "Klasa B — podkarpacka (Jarosław III (Przeworsk))",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
   },
   {
    "id": null,
@@ -490,26 +460,6 @@
   },
   {
    "id": null,
-   "nazwa": "ULKS Czerteż",
-   "liga": "Klasa B — podkarpacka (Krosno I)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
-   "nazwa": "San Mrzygłód",
-   "liga": "Klasa B — podkarpacka (Krosno I)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
    "nazwa": "LKS Skołyszyn",
    "liga": "Klasa A — podkarpacka (Krosno III)",
    "klucz": "989",
@@ -525,16 +475,6 @@
     "efektywna": 128,
     "ostrosc": 300.0
    }
-  },
-  {
-   "id": null,
-   "nazwa": "GKS Zarzecze-Dębowiec",
-   "liga": "Klasa A — podkarpacka (Krosno III)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
   },
   {
    "id": null,
@@ -571,16 +511,6 @@
     "efektywna": 128,
     "ostrosc": 301.9
    }
-  },
-  {
-   "id": null,
-   "nazwa": "Piastovia Miejsce Piastowe",
-   "liga": "Klasa B — podkarpacka (Krosno IV)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
   },
   {
    "id": null,
@@ -627,36 +557,6 @@
     "efektywna": 128,
     "ostrosc": 305.4
    }
-  },
-  {
-   "id": null,
-   "nazwa": "GKS II Zarzecze-Dębowiec",
-   "liga": "Klasa B — podkarpacka (Krosno V)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
-   "nazwa": "Jasiołka Hankówka-Brzyszczki",
-   "liga": "Klasa B — podkarpacka (Krosno V)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
-   "nazwa": "Dragon Glinik Nowy",
-   "liga": "Klasa B — podkarpacka (Krosno V)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
   },
   {
    "id": null,
@@ -770,16 +670,6 @@
    "id": null,
    "nazwa": "AP Wisłok Strzyżów",
    "liga": "Klasa B — podkarpacka (Rzeszów II (Strzyżów))",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
-   "nazwa": "KS Pawłokoma",
-   "liga": "Klasa A — podkarpacka (Rzeszów II (Łańcut))",
    "klucz": null,
    "status": "generowany",
    "uwagi": [],
@@ -942,16 +832,6 @@
   },
   {
    "id": null,
-   "nazwa": "Potok Dobrynin",
-   "liga": "Klasa A — podkarpacka (Rzeszów III (Mielec))",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
    "nazwa": "Pitmark Jaślany",
    "liga": "Klasa B — podkarpacka (Rzeszów V (Mielec))",
    "klucz": "1148",
@@ -972,31 +852,19 @@
    "id": null,
    "nazwa": "Janovia Janowiec",
    "liga": "Klasa B — podkarpacka (Rzeszów VI (Mielec))",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
+   "klucz": "7866",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
    "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
-   "nazwa": "KS Zgórsko",
-   "liga": "Klasa B — podkarpacka (Rzeszów VI (Mielec))",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": null,
-   "nazwa": "KS SMP Tuszyma",
-   "liga": "Klasa B — podkarpacka (Rzeszów VI (Mielec))",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.414,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 567.9
+   }
   },
   {
    "id": null,
@@ -1014,26 +882,6 @@
     "biala_obwodka": 0.073,
     "efektywna": 128,
     "ostrosc": 449.6
-   }
-  },
-  {
-   "id": null,
-   "nazwa": "Błękitni Komorów",
-   "liga": "Klasa B — podkarpacka (Rzeszów VII (Kolbuszowa))",
-   "klucz": "6062",
-   "status": "oryginalny",
-   "uwagi": [
-    "zdublowany z: Błękitni Komorów (k. Świdnicy)"
-   ],
-   "duplikatZ": [
-    "Błękitni Komorów (k. Świdnicy)"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.415,
-    "biala_obwodka": 0.373,
-    "efektywna": 224,
-    "ostrosc": 3093.6
    }
   },
   {
@@ -1071,16 +919,6 @@
     "efektywna": 128,
     "ostrosc": 287.4
    }
-  },
-  {
-   "id": null,
-   "nazwa": "KP Zarzecze",
-   "liga": "Klasa A — podkarpacka (Stalowa Wola I)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
   },
   {
    "id": null,
@@ -1163,16 +1001,6 @@
     "efektywna": 192,
     "ostrosc": 1266.7
    }
-  },
-  {
-   "id": null,
-   "nazwa": "OKS Mokrzyszów",
-   "liga": "Klasa B — podkarpacka (Stalowa Wola I)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
   },
   {
    "id": null,

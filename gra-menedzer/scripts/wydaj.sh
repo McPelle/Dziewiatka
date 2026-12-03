@@ -1,6 +1,7 @@
 #!/bin/bash
 # użycie: wydaj.sh "opis commita"
 set -e
+exec 9>/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/build.lock; flock 9  # kolejka buildów (jak bramka_strona.sh)
 cd /home/user/Dziewiatka/gra-menedzer
 pgrep -f "stadiony/buduj.py" >/dev/null || python3 scripts/stadiony/buduj.py --brakujace --max-minut 15 || true  # stadiony i otoczenie nowych klubów z OSM (przyrostowo; błąd sieci nie blokuje wydania)
 python3 scripts/ikony/ikony.py || true  # ikony aplikacji z aktualnego logo (zmiana logo = nowa ikona u wszystkich)

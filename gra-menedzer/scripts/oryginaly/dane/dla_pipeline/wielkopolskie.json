@@ -3,7 +3,7 @@
  "opis": "Wyniki scripts/oryginaly/sprawdz.py — do wykorzystania przez scripts/wojewodztwa (herby, nazwy, ligi).",
  "herby": [
   {
-   "id": "3603",
+   "id": null,
    "nazwa": "Obra Zbąszyń",
    "liga": "V liga — wielkopolska (gr. I)",
    "klucz": "3603",
@@ -21,97 +21,7 @@
    }
   },
   {
-   "id": "8966",
-   "nazwa": "Pompa Team Jarosławiec",
-   "liga": "V liga — wielkopolska (gr. II)",
-   "klucz": "8966",
-   "status": "oryginalny",
-   "uwagi": [
-    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.397,
-    "biala_obwodka": 1.0,
-    "efektywna": 256,
-    "ostrosc": 9740.4
-   }
-  },
-  {
-   "id": "8765",
-   "nazwa": "Unia II Swarzędz",
-   "liga": "V liga — wielkopolska (gr. II)",
-   "klucz": "8765",
-   "status": "oryginalny",
-   "uwagi": [
-    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.311,
-    "biala_obwodka": 1.0,
-    "efektywna": 160,
-    "ostrosc": 1653.0
-   }
-  },
-  {
-   "id": "3710",
-   "nazwa": "SKS 13 Poznań",
-   "liga": "V liga — wielkopolska (gr. II)",
-   "klucz": "3710",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.267,
-    "biala_obwodka": 0.021,
-    "efektywna": 128,
-    "ostrosc": 584.2
-   }
-  },
-  {
-   "id": "9369",
-   "nazwa": "Polonia 1912 II/Dąb Zaborowo",
-   "liga": "V liga — wielkopolska (gr. III)",
-   "klucz": "9369",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.51,
-    "biala_obwodka": 0.0,
-    "efektywna": 128,
-    "ostrosc": 1566.9
-   }
-  },
-  {
-   "id": "7376",
-   "nazwa": "KKS II Kalisz",
-   "liga": "V liga — wielkopolska (gr. III)",
-   "klucz": "7376",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.336,
-    "biala_obwodka": 0.077,
-    "efektywna": 128,
-    "ostrosc": 404.7
-   }
-  },
-  {
-   "id": "6805",
+   "id": null,
    "nazwa": "Drawa Krzyż Wielkopolski",
    "liga": "Klasa okręgowa — wielkopolska (gr. I)",
    "klucz": "6805",
@@ -129,275 +39,7 @@
    }
   },
   {
-   "id": "9677",
-   "nazwa": "Lampart Poznań",
-   "liga": "Klasa okręgowa — wielkopolska (gr. III)",
-   "klucz": "9677",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "6980",
-   "nazwa": "Las Kuczków",
-   "liga": "Klasa okręgowa — wielkopolska (gr. V)",
-   "klucz": "6980",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "1477",
-   "nazwa": "Czarni Dobrzyca",
-   "liga": "Klasa okręgowa — wielkopolska (gr. V)",
-   "klucz": "1477",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 242,
-    "przezroczyste": 0.22,
-    "biala_obwodka": 0.0,
-    "efektywna": 128,
-    "ostrosc": 349.7
-   }
-  },
-  {
-   "id": "3908",
-   "nazwa": "KS Rogaszyce",
-   "liga": "Klasa okręgowa — wielkopolska (gr. V)",
-   "klucz": "3908",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "3798",
-   "nazwa": "Masovia Kraszewice",
-   "liga": "Klasa okręgowa — wielkopolska (gr. V)",
-   "klucz": "3798",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "3656",
-   "nazwa": "GKS Sompolno",
-   "liga": "Klasa okręgowa — wielkopolska (gr. VI)",
-   "klucz": "3656",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~112 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.144,
-    "biala_obwodka": 0.0,
-    "efektywna": 112,
-    "ostrosc": 380.8
-   }
-  },
-  {
-   "id": "7476",
+   "id": null,
    "nazwa": "Iskra Czernice",
    "liga": "Klasa A — wielkopolska (gr. I)",
    "klucz": "7476",
@@ -415,694 +57,7 @@
    }
   },
   {
-   "id": "9511",
-   "nazwa": "Kamile Dobrojewo",
-   "liga": "Klasa A — wielkopolska (gr. II)",
-   "klucz": "9511",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "9166",
-   "nazwa": "KS Rogoźno",
-   "liga": "Klasa A — wielkopolska (gr. II)",
-   "klucz": "9166",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "8769",
-   "nazwa": "Old Boys Sady/Pluton Przeźmierowo",
-   "liga": "Klasa A — wielkopolska (gr. III)",
-   "klucz": "8769",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "8080",
-   "nazwa": "Huragan Podrzewie",
-   "liga": "Klasa A — wielkopolska (gr. III)",
-   "klucz": "8080",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "9676",
-   "nazwa": "Okoń Skrzynki",
-   "liga": "Klasa A — wielkopolska (gr. III)",
-   "klucz": "9676",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "9084",
-   "nazwa": "GES Poznań",
-   "liga": "Klasa A — wielkopolska (gr. IV)",
-   "klucz": "9084",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~112 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.263,
-    "biala_obwodka": 0.003,
-    "efektywna": 112,
-    "ostrosc": 254.9
-   }
-  },
-  {
-   "id": "3616",
-   "nazwa": "TPS Winogrady",
-   "liga": "Klasa A — wielkopolska (gr. IV)",
-   "klucz": "3616",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)",
-    "zdublowany z: TPS Winogrady Poznań"
-   ],
-   "duplikatZ": [
-    "TPS Winogrady Poznań"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.268,
-    "biala_obwodka": 0.079,
-    "efektywna": 128,
-    "ostrosc": 530.8
-   }
-  },
-  {
-   "id": "8474",
-   "nazwa": "Kosynier Sokołowo",
-   "liga": "Klasa A — wielkopolska (gr. IV)",
-   "klucz": "8474",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~80 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.59,
-    "biala_obwodka": 0.0,
-    "efektywna": 80,
-    "ostrosc": 10.8
-   }
-  },
-  {
-   "id": "3833",
-   "nazwa": "Huragan Michorzewo",
-   "liga": "Klasa A — wielkopolska (gr. V)",
-   "klucz": "3833",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "3680",
-   "nazwa": "SSG Kamieniec",
-   "liga": "Klasa A — wielkopolska (gr. V)",
-   "klucz": "3680",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.261,
-    "biala_obwodka": 0.104,
-    "efektywna": 128,
-    "ostrosc": 514.4
-   }
-  },
-  {
-   "id": "3826",
-   "nazwa": "Błędno Nądnia",
-   "liga": "Klasa A — wielkopolska (gr. V)",
-   "klucz": "3826",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.322,
-    "biala_obwodka": 0.053,
-    "efektywna": 128,
-    "ostrosc": 447.6
-   }
-  },
-  {
-   "id": "3896",
-   "nazwa": "Iskra Długie Stare",
-   "liga": "Klasa A — wielkopolska (gr. VI)",
-   "klucz": "3896",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.213,
-    "biala_obwodka": 0.0,
-    "efektywna": 128,
-    "ostrosc": 497.9
-   }
-  },
-  {
-   "id": "6475",
-   "nazwa": "Błękitni Chruszczyny",
-   "liga": "Klasa A — wielkopolska (gr. VIII)",
-   "klucz": "6475",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Dąb Bolewice"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "3795",
-   "nazwa": "Sokół Świba",
-   "liga": "Klasa A — wielkopolska (gr. IX)",
-   "klucz": "3795",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "3816",
-   "nazwa": "Tarchalanka Tarchały Wielkie",
-   "liga": "Klasa A — wielkopolska (gr. IX)",
-   "klucz": "3816",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "3581",
-   "nazwa": "Orzeł Mroczeń",
-   "liga": "Klasa A — wielkopolska (gr. IX)",
-   "klucz": "3581",
-   "status": "oryginalny",
-   "uwagi": [
-    "biała obwódka? 91% (do obejrzenia — bywa elementem herbu)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.371,
-    "biala_obwodka": 0.907,
-    "efektywna": 256,
-    "ostrosc": 3918.8
-   }
-  },
-  {
-   "id": "3803",
-   "nazwa": "Victoria Laski",
-   "liga": "Klasa A — wielkopolska (gr. IX)",
-   "klucz": "3803",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~112 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.211,
-    "biala_obwodka": 0.013,
-    "efektywna": 112,
-    "ostrosc": 298.8
-   }
-  },
-  {
-   "id": "3913",
-   "nazwa": "Lilia Mikstat",
-   "liga": "Klasa A — wielkopolska (gr. IX)",
-   "klucz": "3913",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.149,
-    "biala_obwodka": 0.025,
-    "efektywna": 128,
-    "ostrosc": 525.6
-   }
-  },
-  {
-   "id": "3878",
+   "id": null,
    "nazwa": "Legion Krępsko",
    "liga": "Klasa B — wielkopolska (gr. I)",
    "klucz": "3878",
@@ -1120,7 +75,7 @@
    }
   },
   {
-   "id": "3724",
+   "id": null,
    "nazwa": "Krajna Sławianowo",
    "liga": "Klasa B — wielkopolska (gr. I)",
    "klucz": "3724",
@@ -1178,7 +133,7 @@
    }
   },
   {
-   "id": "9164",
+   "id": null,
    "nazwa": "Huragan Jastrowie",
    "liga": "Klasa B — wielkopolska (gr. I)",
    "klucz": "9164",
@@ -1236,7 +191,7 @@
    }
   },
   {
-   "id": "9504",
+   "id": null,
    "nazwa": "Piast Zalesie",
    "liga": "Klasa B — wielkopolska (gr. I)",
    "klucz": "9504",
@@ -1294,25 +249,123 @@
    }
   },
   {
-   "id": "6826",
-   "nazwa": "Noteć II Dziembowo",
-   "liga": "Klasa B — wielkopolska (gr. II)",
-   "klucz": "6826",
+   "id": null,
+   "nazwa": "Kamile Dobrojewo",
+   "liga": "Klasa A — wielkopolska (gr. II)",
+   "klucz": "9511",
    "status": "oryginalny",
    "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
    ],
-   "duplikatZ": [],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
    "jakosc": {
     "bok": 256,
-    "przezroczyste": 0.279,
-    "biala_obwodka": 0.179,
-    "efektywna": 128,
-    "ostrosc": 393.5
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
    }
   },
   {
-   "id": "7971",
+   "id": null,
+   "nazwa": "KS Rogoźno",
+   "liga": "Klasa A — wielkopolska (gr. II)",
+   "klucz": "9166",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
    "nazwa": "LKS Piotrowo",
    "liga": "Klasa B — wielkopolska (gr. III)",
    "klucz": "7971",
@@ -1370,7 +423,7 @@
    }
   },
   {
-   "id": "9245",
+   "id": null,
    "nazwa": "AS Wronki",
    "liga": "Klasa B — wielkopolska (gr. III)",
    "klucz": "9245",
@@ -1428,7 +481,213 @@
    }
   },
   {
-   "id": "9584",
+   "id": null,
+   "nazwa": "Pompa Team Jarosławiec",
+   "liga": "V liga — wielkopolska (gr. II)",
+   "klucz": "8966",
+   "status": "oryginalny",
+   "uwagi": [
+    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.397,
+    "biala_obwodka": 1.0,
+    "efektywna": 256,
+    "ostrosc": 9740.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Unia II Swarzędz",
+   "liga": "V liga — wielkopolska (gr. II)",
+   "klucz": "pom-unia-swarzedz",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 122,
+    "przezroczyste": 0.432,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 584.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "SKS 13 Poznań",
+   "liga": "V liga — wielkopolska (gr. II)",
+   "klucz": "3710",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.267,
+    "biala_obwodka": 0.021,
+    "efektywna": 128,
+    "ostrosc": 584.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Lampart Poznań",
+   "liga": "Klasa okręgowa — wielkopolska (gr. III)",
+   "klucz": "9677",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Huragan Michorzewo",
+   "liga": "Klasa A — wielkopolska (gr. V)",
+   "klucz": "3833",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "SSG Kamieniec",
+   "liga": "Klasa A — wielkopolska (gr. V)",
+   "klucz": "3680",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.261,
+    "biala_obwodka": 0.104,
+    "efektywna": 128,
+    "ostrosc": 514.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Błędno Nądnia",
+   "liga": "Klasa A — wielkopolska (gr. V)",
+   "klucz": "3826",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.322,
+    "biala_obwodka": 0.053,
+    "efektywna": 128,
+    "ostrosc": 447.6
+   }
+  },
+  {
+   "id": null,
    "nazwa": "Obra II Zbąszyń",
    "liga": "Klasa B — wielkopolska (gr. IV)",
    "klucz": "3603",
@@ -1446,7 +705,7 @@
    }
   },
   {
-   "id": "3683",
+   "id": null,
    "nazwa": "Dąb Bolewice",
    "liga": "Klasa B — wielkopolska (gr. IV)",
    "klucz": "3683",
@@ -1504,7 +763,7 @@
    }
   },
   {
-   "id": "3829",
+   "id": null,
    "nazwa": "LZS Wąsowo",
    "liga": "Klasa B — wielkopolska (gr. IV)",
    "klucz": "3829",
@@ -1562,136 +821,10 @@
    }
   },
   {
-   "id": "9967",
-   "nazwa": "Poznańska 13 II Poznań",
-   "liga": "Klasa B — wielkopolska (gr. V)",
-   "klucz": null,
-   "status": "generowany",
-   "uwagi": [],
-   "duplikatZ": [],
-   "jakosc": null
-  },
-  {
-   "id": "9514",
-   "nazwa": "Skorpion Rożnowo",
-   "liga": "Klasa B — wielkopolska (gr. V)",
-   "klucz": "9514",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "9168",
-   "nazwa": "Talenty Poznań",
-   "liga": "Klasa B — wielkopolska (gr. V)",
-   "klucz": "9168",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "8414",
-   "nazwa": "Korona Zakrzewo",
-   "liga": "Klasa B — wielkopolska (gr. V)",
-   "klucz": "8414",
+   "id": null,
+   "nazwa": "Polonia 1912 II/Dąb Zaborowo",
+   "liga": "V liga — wielkopolska (gr. III)",
+   "klucz": "9369",
    "status": "oryginalny",
    "uwagi": [
     "niska rozdzielczość źródła (efektywnie ~128 px)"
@@ -1699,345 +832,17 @@
    "duplikatZ": [],
    "jakosc": {
     "bok": 256,
-    "przezroczyste": 0.279,
-    "biala_obwodka": 0.36,
-    "efektywna": 128,
-    "ostrosc": 371.6
-   }
-  },
-  {
-   "id": "9010",
-   "nazwa": "Sparta Kluczewo",
-   "liga": "Klasa B — wielkopolska (gr. V)",
-   "klucz": "9010",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "7488",
-   "nazwa": "TPS II Winogrady Poznań",
-   "liga": "Klasa B — wielkopolska (gr. V)",
-   "klucz": "7488",
-   "status": "oryginalny",
-   "uwagi": [
-    "zdublowany z: TPS Winogrady"
-   ],
-   "duplikatZ": [
-    "TPS Winogrady"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.281,
-    "biala_obwodka": 0.0,
-    "efektywna": 192,
-    "ostrosc": 1694.1
-   }
-  },
-  {
-   "id": "3703",
-   "nazwa": "Maratończyk Brzeźno",
-   "liga": "Klasa B — wielkopolska (gr. VI)",
-   "klucz": "3703",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.542,
+    "przezroczyste": 0.51,
     "biala_obwodka": 0.0,
     "efektywna": 128,
-    "ostrosc": 1519.2
+    "ostrosc": 1566.9
    }
   },
   {
-   "id": "9522",
-   "nazwa": "Karamba Czerwonak",
-   "liga": "Klasa B — wielkopolska (gr. VI)",
-   "klucz": "9522",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "9971",
-   "nazwa": "Sueños Dorados Kórnik",
-   "liga": "Klasa B — wielkopolska (gr. VII)",
-   "klucz": "9971",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "9972",
-   "nazwa": "Future Puszczykowo",
-   "liga": "Klasa B — wielkopolska (gr. VII)",
-   "klucz": "9972",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Leśnik Świętno",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "3887",
-   "nazwa": "Leśnik Świętno",
-   "liga": "Klasa B — wielkopolska (gr. VIII)",
-   "klucz": "3887",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)",
-    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
-   ],
-   "duplikatZ": [
-    "AS Wronki",
-    "Błysk Daniszyn",
-    "Błyskawica Szczurawice",
-    "Błękitni Chruszczyny",
-    "Dąb Bolewice",
-    "Future Puszczykowo",
-    "Huragan Jastrowie",
-    "Huragan Michorzewo",
-    "Huragan Podrzewie",
-    "Igliczna Cisew",
-    "Iskra Wonieść",
-    "KS Dąbie",
-    "KS Kamień",
-    "KS Rogaszyce",
-    "KS Rogoźno",
-    "Kamile Dobrojewo",
-    "Karamba Czerwonak",
-    "Krajna Sławianowo",
-    "LKS Gorzyce Małe",
-    "LKS Piotrowo",
-    "LZS Wąsowo",
-    "Lampart Gostyń",
-    "Lampart Poznań",
-    "Las Kuczków",
-    "Masovia Kraszewice",
-    "Okoń Skrzynki",
-    "Old Boys Sady/Pluton Przeźmierowo",
-    "Olimpia Stary Lubosz",
-    "Perełki Puławy",
-    "Piast Zalesie",
-    "Rzemieślnik Mąkoszyce",
-    "Skorpion Rożnowo",
-    "Sokół Świba",
-    "Sparta Kluczewo",
-    "Sueños Dorados Kórnik",
-    "Talenty Poznań",
-    "Tarchalanka Tarchały Wielkie",
-    "Unia Blizanów"
-   ],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.305,
-    "biala_obwodka": 0.01,
-    "efektywna": 96,
-    "ostrosc": 180.8
-   }
-  },
-  {
-   "id": "7474",
-   "nazwa": "Brenewia II Wijewo",
-   "liga": "Klasa B — wielkopolska (gr. VIII)",
-   "klucz": "7474",
+   "id": null,
+   "nazwa": "KKS II Kalisz",
+   "liga": "V liga — wielkopolska (gr. III)",
+   "klucz": "7376",
    "status": "oryginalny",
    "uwagi": [
     "niska rozdzielczość źródła (efektywnie ~128 px)"
@@ -2045,17 +850,17 @@
    "duplikatZ": [],
    "jakosc": {
     "bok": 256,
-    "przezroczyste": 0.316,
-    "biala_obwodka": 0.212,
+    "przezroczyste": 0.336,
+    "biala_obwodka": 0.077,
     "efektywna": 128,
-    "ostrosc": 1000.8
+    "ostrosc": 404.7
    }
   },
   {
-   "id": "9014",
-   "nazwa": "Helios II Bucz",
-   "liga": "Klasa B — wielkopolska (gr. VIII)",
-   "klucz": "9014",
+   "id": null,
+   "nazwa": "Iskra Długie Stare",
+   "liga": "Klasa A — wielkopolska (gr. VI)",
+   "klucz": "3896",
    "status": "oryginalny",
    "uwagi": [
     "niska rozdzielczość źródła (efektywnie ~128 px)"
@@ -2063,14 +868,14 @@
    "duplikatZ": [],
    "jakosc": {
     "bok": 256,
-    "przezroczyste": 0.338,
-    "biala_obwodka": 0.048,
+    "przezroczyste": 0.213,
+    "biala_obwodka": 0.0,
     "efektywna": 128,
-    "ostrosc": 316.5
+    "ostrosc": 497.9
    }
   },
   {
-   "id": "3651",
+   "id": null,
    "nazwa": "Olimpia Stary Lubosz",
    "liga": "Klasa B — wielkopolska (gr. IX)",
    "klucz": "3651",
@@ -2128,7 +933,7 @@
    }
   },
   {
-   "id": "9335",
+   "id": null,
    "nazwa": "Iskra Wonieść",
    "liga": "Klasa B — wielkopolska (gr. IX)",
    "klucz": "9335",
@@ -2186,7 +991,1032 @@
    }
   },
   {
-   "id": "9975",
+   "id": null,
+   "nazwa": "Old Boys Sady/Pluton Przeźmierowo",
+   "liga": "Klasa A — wielkopolska (gr. III)",
+   "klucz": "8769",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Huragan Podrzewie",
+   "liga": "Klasa A — wielkopolska (gr. III)",
+   "klucz": "8080",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Okoń Skrzynki",
+   "liga": "Klasa A — wielkopolska (gr. III)",
+   "klucz": "9676",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Poznańska 13 II Poznań",
+   "liga": "Klasa B — wielkopolska (gr. V)",
+   "klucz": null,
+   "status": "generowany",
+   "uwagi": [],
+   "duplikatZ": [],
+   "jakosc": null
+  },
+  {
+   "id": null,
+   "nazwa": "Skorpion Rożnowo",
+   "liga": "Klasa B — wielkopolska (gr. V)",
+   "klucz": "9514",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Talenty Poznań",
+   "liga": "Klasa B — wielkopolska (gr. V)",
+   "klucz": "9168",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Korona Zakrzewo",
+   "liga": "Klasa B — wielkopolska (gr. V)",
+   "klucz": "8414",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.279,
+    "biala_obwodka": 0.36,
+    "efektywna": 128,
+    "ostrosc": 371.6
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Sparta Kluczewo",
+   "liga": "Klasa B — wielkopolska (gr. V)",
+   "klucz": "9010",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "TPS II Winogrady Poznań",
+   "liga": "Klasa B — wielkopolska (gr. V)",
+   "klucz": "7488",
+   "status": "oryginalny",
+   "uwagi": [
+    "zdublowany z: TPS Winogrady"
+   ],
+   "duplikatZ": [
+    "TPS Winogrady"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.281,
+    "biala_obwodka": 0.0,
+    "efektywna": 192,
+    "ostrosc": 1694.1
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "GES Poznań",
+   "liga": "Klasa A — wielkopolska (gr. IV)",
+   "klucz": "9084",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.263,
+    "biala_obwodka": 0.003,
+    "efektywna": 112,
+    "ostrosc": 254.9
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Kotwica II Kórnik",
+   "liga": "Klasa A — wielkopolska (gr. IV)",
+   "klucz": "pom-kotwica-kornik",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 175,
+    "przezroczyste": 0.268,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 196.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "TPS Winogrady",
+   "liga": "Klasa A — wielkopolska (gr. IV)",
+   "klucz": "3616",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)",
+    "zdublowany z: TPS Winogrady Poznań"
+   ],
+   "duplikatZ": [
+    "TPS Winogrady Poznań"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.268,
+    "biala_obwodka": 0.079,
+    "efektywna": 128,
+    "ostrosc": 530.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Victoria II Września",
+   "liga": "Klasa A — wielkopolska (gr. IV)",
+   "klucz": "pom-victoria-wrzesnia",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 122,
+    "przezroczyste": 0.429,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 241.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Kosynier Sokołowo",
+   "liga": "Klasa A — wielkopolska (gr. IV)",
+   "klucz": "8474",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~80 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.59,
+    "biala_obwodka": 0.0,
+    "efektywna": 80,
+    "ostrosc": 10.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Maratończyk Brzeźno",
+   "liga": "Klasa B — wielkopolska (gr. VI)",
+   "klucz": "3703",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.542,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 1519.2
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Karamba Czerwonak",
+   "liga": "Klasa B — wielkopolska (gr. VI)",
+   "klucz": "9522",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Pompa Team II Jarosławiec",
+   "liga": "Klasa B — wielkopolska (gr. VII)",
+   "klucz": "8966",
+   "status": "oryginalny",
+   "uwagi": [
+    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.397,
+    "biala_obwodka": 1.0,
+    "efektywna": 256,
+    "ostrosc": 9740.4
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Sueños Dorados Kórnik",
+   "liga": "Klasa B — wielkopolska (gr. VII)",
+   "klucz": "9971",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Lipno II Stęszew",
+   "liga": "Klasa B — wielkopolska (gr. VII)",
+   "klucz": "pom-lipno-steszew",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 122,
+    "przezroczyste": 0.284,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 526.5
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Future Puszczykowo",
+   "liga": "Klasa B — wielkopolska (gr. VII)",
+   "klucz": "9972",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Leśnik Świętno",
+   "liga": "Klasa B — wielkopolska (gr. VIII)",
+   "klucz": "3887",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Las Kuczków",
+   "liga": "Klasa okręgowa — wielkopolska (gr. V)",
+   "klucz": "6980",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Czarni Dobrzyca",
+   "liga": "Klasa okręgowa — wielkopolska (gr. V)",
+   "klucz": "1477",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 242,
+    "przezroczyste": 0.22,
+    "biala_obwodka": 0.0,
+    "efektywna": 128,
+    "ostrosc": 349.7
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "KS Rogaszyce",
+   "liga": "Klasa okręgowa — wielkopolska (gr. V)",
+   "klucz": "3908",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Masovia Kraszewice",
+   "liga": "Klasa okręgowa — wielkopolska (gr. V)",
+   "klucz": "3798",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Błękitni Chruszczyny",
+   "liga": "Klasa A — wielkopolska (gr. VIII)",
+   "klucz": "6475",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Dąb Bolewice"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
    "nazwa": "Lampart Gostyń",
    "liga": "Klasa B — wielkopolska (gr. X)",
    "klucz": "9975",
@@ -2244,7 +2074,25 @@
    }
   },
   {
-   "id": "3784",
+   "id": null,
+   "nazwa": "GKS Sompolno",
+   "liga": "Klasa okręgowa — wielkopolska (gr. VI)",
+   "klucz": "3656",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.144,
+    "biala_obwodka": 0.0,
+    "efektywna": 112,
+    "ostrosc": 380.8
+   }
+  },
+  {
+   "id": null,
    "nazwa": "Warta Rumin",
    "liga": "Klasa B — wielkopolska (gr. XI)",
    "klucz": "3784",
@@ -2262,7 +2110,7 @@
    }
   },
   {
-   "id": "9980",
+   "id": null,
    "nazwa": "KS Dąbie",
    "liga": "Klasa B — wielkopolska (gr. XII)",
    "klucz": "9980",
@@ -2320,7 +2168,7 @@
    }
   },
   {
-   "id": "6818",
+   "id": null,
    "nazwa": "KS Mostki",
    "liga": "Klasa B — wielkopolska (gr. XII)",
    "klucz": "6818",
@@ -2338,7 +2186,7 @@
    }
   },
   {
-   "id": "9559",
+   "id": null,
    "nazwa": "Igliczna Cisew",
    "liga": "Klasa B — wielkopolska (gr. XII)",
    "klucz": "9559",
@@ -2396,7 +2244,7 @@
    }
   },
   {
-   "id": "9981",
+   "id": null,
    "nazwa": "Unia Blizanów",
    "liga": "Klasa B — wielkopolska (gr. XIII)",
    "klucz": "9981",
@@ -2454,7 +2302,7 @@
    }
   },
   {
-   "id": "3926",
+   "id": null,
    "nazwa": "Wicher Mycielin",
    "liga": "Klasa B — wielkopolska (gr. XIII)",
    "klucz": "3926",
@@ -2472,7 +2320,7 @@
    }
   },
   {
-   "id": "6810",
+   "id": null,
    "nazwa": "KS Kamień",
    "liga": "Klasa B — wielkopolska (gr. XIII)",
    "klucz": "6810",
@@ -2530,7 +2378,177 @@
    }
   },
   {
-   "id": "3942",
+   "id": null,
+   "nazwa": "Sokół Świba",
+   "liga": "Klasa A — wielkopolska (gr. IX)",
+   "klucz": "3795",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Tarchalanka Tarchały Wielkie",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Tarchalanka Tarchały Wielkie",
+   "liga": "Klasa A — wielkopolska (gr. IX)",
+   "klucz": "3816",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~96 px)",
+    "zdublowany z: AS Wronki, Błysk Daniszyn, Błyskawica Szczurawice, Błękitni Chruszczyny"
+   ],
+   "duplikatZ": [
+    "AS Wronki",
+    "Błysk Daniszyn",
+    "Błyskawica Szczurawice",
+    "Błękitni Chruszczyny",
+    "Dąb Bolewice",
+    "Future Puszczykowo",
+    "Huragan Jastrowie",
+    "Huragan Michorzewo",
+    "Huragan Podrzewie",
+    "Igliczna Cisew",
+    "Iskra Wonieść",
+    "KS Dąbie",
+    "KS Kamień",
+    "KS Rogaszyce",
+    "KS Rogoźno",
+    "Kamile Dobrojewo",
+    "Karamba Czerwonak",
+    "Krajna Sławianowo",
+    "LKS Gorzyce Małe",
+    "LKS Piotrowo",
+    "LZS Wąsowo",
+    "Lampart Gostyń",
+    "Lampart Poznań",
+    "Las Kuczków",
+    "Leśnik Świętno",
+    "Masovia Kraszewice",
+    "Okoń Skrzynki",
+    "Old Boys Sady/Pluton Przeźmierowo",
+    "Olimpia Stary Lubosz",
+    "Perełki Puławy",
+    "Piast Zalesie",
+    "Rzemieślnik Mąkoszyce",
+    "Skorpion Rożnowo",
+    "Sokół Świba",
+    "Sparta Kluczewo",
+    "Sueños Dorados Kórnik",
+    "Talenty Poznań",
+    "Unia Blizanów"
+   ],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.305,
+    "biala_obwodka": 0.01,
+    "efektywna": 96,
+    "ostrosc": 180.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Orzeł Mroczeń",
+   "liga": "Klasa A — wielkopolska (gr. IX)",
+   "klucz": "3581",
+   "status": "oryginalny",
+   "uwagi": [
+    "biała obwódka? 91% (do obejrzenia — bywa elementem herbu)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.371,
+    "biala_obwodka": 0.907,
+    "efektywna": 256,
+    "ostrosc": 3918.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Victoria Laski",
+   "liga": "Klasa A — wielkopolska (gr. IX)",
+   "klucz": "3803",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~112 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.211,
+    "biala_obwodka": 0.013,
+    "efektywna": 112,
+    "ostrosc": 298.8
+   }
+  },
+  {
+   "id": null,
+   "nazwa": "Lilia Mikstat",
+   "liga": "Klasa A — wielkopolska (gr. IX)",
+   "klucz": "3913",
+   "status": "oryginalny",
+   "uwagi": [
+    "niska rozdzielczość źródła (efektywnie ~128 px)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.149,
+    "biala_obwodka": 0.025,
+    "efektywna": 128,
+    "ostrosc": 525.6
+   }
+  },
+  {
+   "id": null,
    "nazwa": "Błysk Daniszyn",
    "liga": "Klasa B — wielkopolska (gr. XIV)",
    "klucz": "3942",
@@ -2588,7 +2606,7 @@
    }
   },
   {
-   "id": "3921",
+   "id": null,
    "nazwa": "LKS Gorzyce Małe",
    "liga": "Klasa B — wielkopolska (gr. XIV)",
    "klucz": "3921",
@@ -2646,7 +2664,7 @@
    }
   },
   {
-   "id": "9592",
+   "id": null,
    "nazwa": "Błyskawica Szczurawice",
    "liga": "Klasa B — wielkopolska (gr. XIV)",
    "klucz": "9592",
@@ -2704,7 +2722,7 @@
    }
   },
   {
-   "id": "8778",
+   "id": null,
    "nazwa": "Rzemieślnik Mąkoszyce",
    "liga": "Klasa B — wielkopolska (gr. XIV)",
    "klucz": "8778",
@@ -2768,18 +2786,18 @@
    "woj": "wielkopolskie",
    "liga": "Klasa B — wielkopolska (gr. XII)",
    "krotka": "Tur Turek",
-   "skrot": null,
+   "skrot": "TT",
    "status": "wariant",
    "wariant": "Tur 1921 II Turek",
    "zrodlo": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_B/wielkopolska_XII/",
-   "przydomek": null
+   "przydomek": "Tur Turek"
   },
   {
    "nazwa": "OKS 1926 II Ostrów Wielkopolski",
    "woj": "wielkopolskie",
    "liga": "Klasa B — wielkopolska (gr. XIV)",
    "krotka": "1926 Ostrów Wielkopolski",
-   "skrot": null,
+   "skrot": "OOW",
    "status": "wariant",
    "wariant": "OKS 1926 Ostrów Wielkopolski",
    "zrodlo": "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Wielkopolskie/Klasa_okregowa/wielkopolska_V/",
@@ -2799,256 +2817,256 @@
    "woj": "wielkopolskie",
    "poziom": 6,
    "nazwa": "V liga — wielkopolska (gr. I)",
-   "oficjalna": "REDBOX V Liga, grupa {nr}",
-   "sponsor": "REDBOX nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 6,
-   "nazwa": "V liga — wielkopolska (gr. II)",
-   "oficjalna": "REDBOX V Liga, grupa {nr}",
-   "sponsor": "REDBOX nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 6,
-   "nazwa": "V liga — wielkopolska (gr. III)",
-   "oficjalna": "REDBOX V Liga, grupa {nr}",
-   "sponsor": "REDBOX nr",
+   "oficjalna": "REDBOX V Liga, grupa 1",
+   "sponsor": "REDBOX",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 7,
    "nazwa": "Klasa okręgowa — wielkopolska (gr. I)",
-   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
-   "sponsor": "REDBOX nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 7,
-   "nazwa": "Klasa okręgowa — wielkopolska (gr. II)",
-   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
-   "sponsor": "REDBOX nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 7,
-   "nazwa": "Klasa okręgowa — wielkopolska (gr. III)",
-   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
-   "sponsor": "REDBOX nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 7,
-   "nazwa": "Klasa okręgowa — wielkopolska (gr. IV)",
-   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
-   "sponsor": "REDBOX nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 7,
-   "nazwa": "Klasa okręgowa — wielkopolska (gr. V)",
-   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
-   "sponsor": "REDBOX nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 7,
-   "nazwa": "Klasa okręgowa — wielkopolska (gr. VI)",
-   "oficjalna": "REDBOX Klasa Okręgowa, grupa {nr}",
-   "sponsor": "REDBOX nr",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa 1",
+   "sponsor": "REDBOX",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 8,
    "nazwa": "Klasa A — wielkopolska (gr. I)",
-   "oficjalna": "PROTON A Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 8,
-   "nazwa": "Klasa A — wielkopolska (gr. II)",
-   "oficjalna": "PROTON A Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 8,
-   "nazwa": "Klasa A — wielkopolska (gr. III)",
-   "oficjalna": "PROTON A Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 8,
-   "nazwa": "Klasa A — wielkopolska (gr. IV)",
-   "oficjalna": "PROTON A Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 8,
-   "nazwa": "Klasa A — wielkopolska (gr. V)",
-   "oficjalna": "PROTON A Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 8,
-   "nazwa": "Klasa A — wielkopolska (gr. VI)",
-   "oficjalna": "PROTON A Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 8,
-   "nazwa": "Klasa A — wielkopolska (gr. VII)",
-   "oficjalna": "PROTON A Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 8,
-   "nazwa": "Klasa A — wielkopolska (gr. VIII)",
-   "oficjalna": "PROTON A Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 8,
-   "nazwa": "Klasa A — wielkopolska (gr. IX)",
-   "oficjalna": "PROTON A Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "oficjalna": "PROTON A Klasa, grupa 1",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 9,
    "nazwa": "Klasa B — wielkopolska (gr. I)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "oficjalna": "PROTON B Klasa, grupa 1",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 9,
    "nazwa": "Klasa B — wielkopolska (gr. II)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "oficjalna": "PROTON B Klasa, grupa 2",
+   "sponsor": "PROTON",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — wielkopolska (gr. II)",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa 2",
+   "sponsor": "REDBOX",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — wielkopolska (gr. II)",
+   "oficjalna": "PROTON A Klasa, grupa 2",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 9,
    "nazwa": "Klasa B — wielkopolska (gr. III)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "oficjalna": "PROTON B Klasa, grupa 3",
+   "sponsor": "PROTON",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 6,
+   "nazwa": "V liga — wielkopolska (gr. II)",
+   "oficjalna": "REDBOX V Liga, grupa 2",
+   "sponsor": "REDBOX",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — wielkopolska (gr. III)",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa 3",
+   "sponsor": "REDBOX",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — wielkopolska (gr. V)",
+   "oficjalna": "PROTON A Klasa, grupa 5",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 9,
    "nazwa": "Klasa B — wielkopolska (gr. IV)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "oficjalna": "PROTON B Klasa, grupa 4",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
-   "poziom": 9,
-   "nazwa": "Klasa B — wielkopolska (gr. V)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "poziom": 6,
+   "nazwa": "V liga — wielkopolska (gr. III)",
+   "oficjalna": "REDBOX V Liga, grupa 3",
+   "sponsor": "REDBOX",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
-   "poziom": 9,
-   "nazwa": "Klasa B — wielkopolska (gr. VI)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — wielkopolska (gr. IV)",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa 4",
+   "sponsor": "REDBOX",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
-   "poziom": 9,
-   "nazwa": "Klasa B — wielkopolska (gr. VII)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
-   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
-  },
-  {
-   "woj": "wielkopolskie",
-   "poziom": 9,
-   "nazwa": "Klasa B — wielkopolska (gr. VIII)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "poziom": 8,
+   "nazwa": "Klasa A — wielkopolska (gr. VI)",
+   "oficjalna": "PROTON A Klasa, grupa 6",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 9,
    "nazwa": "Klasa B — wielkopolska (gr. IX)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "oficjalna": "PROTON B Klasa, grupa 9",
+   "sponsor": "PROTON",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — wielkopolska (gr. III)",
+   "oficjalna": "PROTON A Klasa, grupa 3",
+   "sponsor": "PROTON",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — wielkopolska (gr. V)",
+   "oficjalna": "PROTON B Klasa, grupa 5",
+   "sponsor": "PROTON",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — wielkopolska (gr. IV)",
+   "oficjalna": "PROTON A Klasa, grupa 4",
+   "sponsor": "PROTON",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — wielkopolska (gr. VI)",
+   "oficjalna": "PROTON B Klasa, grupa 6",
+   "sponsor": "PROTON",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — wielkopolska (gr. VII)",
+   "oficjalna": "PROTON B Klasa, grupa 7",
+   "sponsor": "PROTON",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 9,
+   "nazwa": "Klasa B — wielkopolska (gr. VIII)",
+   "oficjalna": "PROTON B Klasa, grupa 8",
+   "sponsor": "PROTON",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — wielkopolska (gr. V)",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa 5",
+   "sponsor": "REDBOX",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — wielkopolska (gr. VIII)",
+   "oficjalna": "PROTON A Klasa, grupa 8",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 9,
    "nazwa": "Klasa B — wielkopolska (gr. X)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "oficjalna": "PROTON B Klasa, grupa 10",
+   "sponsor": "PROTON",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 7,
+   "nazwa": "Klasa okręgowa — wielkopolska (gr. VI)",
+   "oficjalna": "REDBOX Klasa Okręgowa, grupa 6",
+   "sponsor": "REDBOX",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — wielkopolska (gr. VII)",
+   "oficjalna": "PROTON A Klasa, grupa 7",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 9,
    "nazwa": "Klasa B — wielkopolska (gr. XI)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "oficjalna": "PROTON B Klasa, grupa 11",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 9,
    "nazwa": "Klasa B — wielkopolska (gr. XII)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "oficjalna": "PROTON B Klasa, grupa 12",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 9,
    "nazwa": "Klasa B — wielkopolska (gr. XIII)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "oficjalna": "PROTON B Klasa, grupa 13",
+   "sponsor": "PROTON",
+   "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
+  },
+  {
+   "woj": "wielkopolskie",
+   "poziom": 8,
+   "nazwa": "Klasa A — wielkopolska (gr. IX)",
+   "oficjalna": "PROTON A Klasa, grupa 9",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   },
   {
    "woj": "wielkopolskie",
    "poziom": 9,
    "nazwa": "Klasa B — wielkopolska (gr. XIV)",
-   "oficjalna": "PROTON B Klasa, grupa {nr}",
-   "sponsor": "PROTON nr",
+   "oficjalna": "PROTON B Klasa, grupa 14",
+   "sponsor": "PROTON",
    "status": "z konfiguracji generatora (źródło w konfig/<woj>.json)"
   }
  ]

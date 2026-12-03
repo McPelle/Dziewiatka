@@ -2830,5 +2830,189 @@
    "wymiary": "92 x 54 m",
    "oswietlenie": "brak"
   }
+ },
+ "172": {
+  "id": "6049",
+  "nazwa90": "Tarpan Korchów",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6049&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "170": {
+  "id": "890",
+  "nazwa90": "Cosmos Józefów",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=890&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 4000,
+   "wymiary": "103 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "167": {
+  "id": "1318",
+  "nazwa90": "Orion Dereźnia (Dereźnia Solska)",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1318&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "162": {
+  "id": "6047",
+  "nazwa90": "Perła Deszkowice",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6047&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1494": {
+  "id": "4731",
+  "nazwa90": "Alwa Brody Małe",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4731&id_sezon=109",
+   "barwy": "zielono-żółto-niebieskie",
+   "wymiary": "102 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9951": {
+  "id": "6054",
+  "nazwa90": "Unia II Hrubieszów",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6054&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 5000,
+   "wymiary": "105 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9309": {
+  "id": "26847",
+  "nazwa90": "Potok II Sitno",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26847&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "74": {
+  "id": "1417",
+  "nazwa90": "Płomień Spartan Nieledew",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1417&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "pojemnosc": 800,
+   "wymiary": "105 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "66": {
+  "id": "1368",
+  "nazwa90": "Ostoja Skierbieszów",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1368&id_sezon=109",
+   "barwy": "żółto-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "532": {
+  "id": "6051",
+  "nazwa90": "Ruch Machnów Nowy",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6051&id_sezon=109",
+   "rok": 1999,
+   "zalozenie": "12 sierpnia 1999",
+   "barwy": "czerwono-czarne",
+   "pojemnosc": 1500,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "530": {
+  "id": "764",
+  "nazwa90": "Granica Lubycza Królewska",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=764&id_sezon=109",
+   "rok": 1976,
+   "zalozenie": "4 czerwca 1976",
+   "barwy": "Niebiesko-zielono-czerwone",
+   "pojemnosc": 720,
+   "wymiary": "97 x 64 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "525": {
+  "id": "4737",
+  "nazwa90": "Szyszła Tarnoszyn",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4737&id_sezon=109",
+   "rok": 1993,
+   "zalozenie": "1 sierpnia 1993",
+   "barwy": "zielono-białe-czarne",
+   "pojemnosc": 300,
+   "wymiary": "89 x 57 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "237": {
+  "id": "4736",
+  "nazwa90": "Orion Jacnia",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4736&id_sezon=109",
+   "barwy": "czerwone",
+   "pojemnosc": 200,
+   "wymiary": "98 x 57 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "177": {
+  "id": "1685",
+  "nazwa90": "GKS Tarnawatka",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1685&id_sezon=109",
+   "barwy": "czarno-żółte",
+   "pojemnosc": 200,
+   "wymiary": "120 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "175": {
+  "id": "7372",
+  "nazwa90": "Perła Telatyn",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7372&id_sezon=109",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
  }
 }

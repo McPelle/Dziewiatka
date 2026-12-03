@@ -145,11 +145,11 @@
   "nazwyOficjalne": {
     "IV": "Decathlon IV Liga Mazowiecka",
     "V": "Decathlon V Liga Mazowiecka, gr. {nr}",
-    "OKR": "KEEZA Liga Okręgowa — {et}",
-    "A": "KEEZA A Klasa — {et}",
-    "B": "KEEZA B Klasa — {et}"
+    "OKR": "Keeza Liga Okręgowa ({et})",
+    "A": "Keeza Klasa A ({et})",
+    "B": "Keeza Klasa B ({et})"
   },
-  "nazwyOficjalneZrodlo": "mzpn.pl: „Ruszyły Decathlon IV i V Liga Mazowiecka” (11.08.2026), „Pogoń Słupia … Płockiej KEEZA A Klasy” (31.08.2026), „Keeza z nowym logo … sponsor tytularny lig okręgowych oraz Keeza Klasy A i B” (26.03.2026)",
+  "nazwyOficjalneZrodlo": "mzpn.pl „Wiosna na boiskach – wracają rozgrywki…” (13.03.2026): Decathlon IV Liga Mazowiecka, Decathlon V Liga, „Keeza Liga Okręgowa (Warszawa I)”, „Keeza Klasa A (Radom I)”, „Keeza Klasa B (Ostrołęka)”; „Keeza z nowym logo” (26.03.2026: sponsor tytularny LO oraz Keeza Klasy A i B we wszystkich delegaturach); 90minut.pl 2026/27. Starsze nazwy (Tymex Liga Okręgowa Radom 2023/24, emblematy Wosztyl/Canyon) — nieaktualne.",
   "pp": {
     "obow": [
       "III",

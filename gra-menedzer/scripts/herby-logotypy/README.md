@@ -9,7 +9,8 @@ cd gra-menedzer
 python3 scripts/herby-logotypy/pokrycie.py [woj …] [--braki] [--json plik]   # % drużyn z oryginalnym herbem, per liga; lista braków
 python3 scripts/herby-logotypy/herby_dobierz.py [--woj …] [--sucho --podglad KATALOG] [--ulepsz]
 python3 scripts/herby-logotypy/arkusz.py KATALOG arkusz.png                   # podgląd wyciętych herbów (kontrola wzrokowa)
-python3 scripts/herby-logotypy/logotypy.py [--podglad]                        # znaki 6 ZPN → assets/ligi/zpn_*.png
+python3 scripts/herby-logotypy/logotypy.py [--podglad]                        # znaki 6 ZPN → assets/ligi/zpn_*.png + emblematy lig MZPN → assets/ligi/maz_*.png, src/ui/logaLigGen.ts
+python3 scripts/herby-logotypy/arkusz_kontrolny.py KATALOG [woj …]            # arkusz WSZYSTKICH drużyn (herb jak w grze; czerwona ramka = brak, żółta = 100 px)
 npx tsx scripts/herby-logotypy/test-logotypy.ts                               # dobór logo dla każdej ligi w danych gry
 ```
 
@@ -24,7 +25,13 @@ Po dopisaniu herbów pliki gry odświeża pipeline województw: `python3 scripts
 2. Wyszukiwarka futbolowo.pl (publiczne pole „Znajdź stronę swojego klubu”, `futbolowo.pl/search/<nazwa>`): tylko
    trafienie o identycznym zbiorze słów nazwy (bez form prawnych KS/LKS/…; „AP” = akademia, nie jest pomijane),
    co najmniej 2 słowa (sama nazwa miejscowości bywa niejednoznaczna). Plik herbu z magazynu futbolowo (300 px).
-3. Herb z profilu futbolowo.pl zebranego przez etap `futbolowo` (gdy etap `herby` go nie przetworzył).
+3. bazaherbow.pl — publiczna baza herbów (głównie Podkarpacie; indeks z list województw, plik w pełnej rozdzielczości
+   z wp-content/uploads, bez /download/ i /dlm_uploads/ zablokowanych w robots.txt), dopasowanie jak w pkt 2.
+4. Herb z profilu futbolowo.pl zebranego przez etap `futbolowo` (gdy etap `herby` go nie przetworzył).
+
+Wpis ręczny z `"zastap": true` podmienia istniejący herb (np. kafelek z niewyciętym tłem, zdjęcie stadionu z infoboksu
+Wikipedii, herb gminy zamiast herbu klubu); `"obrobka": "grabcut"` (+ opcjonalnie `"ramka"` w ułamkach) — tło niebiałe
+i niejednolite usuwane OpenCV GrabCut (`scripts/oryginaly/wytnij_tlo.py`); każdy taki wynik obejrzany na arkuszu.
 
 `--ulepsz`: herb z tabeli regiowyniki.pl (100 px) zamieniany na plik z futbolowo.pl tylko, gdy to ten sam znak:
 `podobienstwo.py` (korelacja obrazów po wyrównaniu kadru, te same proporcje ±8%) ≥ 0,6 — kalibracja: ten sam herb
@@ -43,6 +50,9 @@ Tylko oficjalne strony/dokumenty związków. Podpięte w `src/ui/LogoLigi.tsx` +
 po nazwach sponsorskich: Decathlon, MetaLaser/REDBOX/PROTON, Macron 4. Liga). Ligi ze sponsorem tytularnym w tych
 województwach nie mają publicznych logotypów w jakości gry (WZPN: znak „LIGA IV” tylko ~55 px w grafice MetaLaser) —
 pokazujemy znak związku, jak wcześniej dla podlaskiego/lubuskiego. Naszywek ligowych IV ligi i niżej gra nie rysuje (realia).
+
+Emblematy poszczególnych grup Mazowieckiego ZPN (Decathlon IV/V liga, okręgówki, klasy A i B z ich sponsorami — pliki
+z mzpn.pl) trafiają do `src/ui/logaLigGen.ts`; `LogoLigi.tsx` sprawdza ten słownik (po nazwie ligi) przed znakiem związku.
 
 ## Zasady
 

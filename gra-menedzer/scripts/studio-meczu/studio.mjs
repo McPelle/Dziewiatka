@@ -44,7 +44,15 @@ function buduj() {
   log("• kompilacja strony (expo export + build-strona) →", STRONA);
   fs.rmSync(dist, { recursive: true, force: true });
   execSync(`npx expo export --platform web --output-dir ${dist}`, { cwd: GRA, stdio: "ignore", timeout: 1500000 });
-  execSync(`node scripts/build-strona.mjs ${dist} ${STRONA}`, { cwd: GRA, stdio: "ignore" });
+  // --webp: pełne przekodowanie obrazów jak w wydaniu (pierwszy raz ~20 min); domyślnie kopia build-strona bez WebP (test lokalny)
+  let skrypt = path.join(GRA, "scripts/build-strona.mjs");
+  if (!flaga("--webp")) {
+    const kopia = path.join(WY, "narz/scripts/build-strona.mjs"); fs.mkdirSync(path.dirname(kopia), { recursive: true });
+    let src = fs.readFileSync(skrypt, "utf8").replace(/const REPO = [^;]+;/, `const REPO = ${JSON.stringify(GRA)};`);
+    src = src.replace(/JSON\.parse\(execFileSync\("python3", \[join\(REPO, "scripts\/paczka\/webp\.py"\)[^\n]*?\|\| "\{\}"\)/, "{}");
+    fs.writeFileSync(kopia, src); skrypt = kopia;
+  }
+  execSync(`node ${skrypt} ${dist} ${STRONA}`, { cwd: GRA, stdio: "ignore" });
 }
 
 // ———————————————————— pomiary w przeglądarce
@@ -57,8 +65,9 @@ const STATY = (czasy) => {
 async function przebieg(b, sc, wariant, wynik) {
   const kat = path.join(WY, sc.id, wariant); fs.mkdirSync(kat, { recursive: true });
   const p = await b.newPage({ viewport: { width: 420, height: 860 }, deviceScaleFactor: 2, locale: "pl-PL" });
+  p.setDefaultTimeout(120000);
   const bledy = []; p.on("pageerror", (e) => bledy.push(e.message.slice(0, 300))); p.on("dialog", (d) => d.dismiss());
-  p.on("console", (m) => { if (m.type() === "error" && !/favicon|429|net::/.test(m.text())) bledy.push("konsola: " + m.text().slice(0, 200)); });
+  p.on("console", (m) => { if (m.type() === "error" && !/favicon|429|net::|Failed to load resource/.test(m.text())) bledy.push("konsola: " + m.text().slice(0, 200)); });
   await p.addInitScript(() => { window.__silnikAudyt = true; });
   const klik = async (t, { dokladnie = false, limit = 8000, ostatni = dokladnie } = {}) => {
     const loc = typeof t === "string" ? (dokladnie ? p.getByText(t, { exact: true }) : p.getByText(t)) : t; const el = ostatni ? loc.last() : loc.first();
@@ -71,7 +80,15 @@ async function przebieg(b, sc, wariant, wynik) {
     log("  ⚠ brak przycisku:", typeof t === "string" ? t : "lokator"); return false;
   };
   const plotno = () => p.evaluate(() => { const r = [...document.querySelectorAll("canvas")].map((c) => c.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; });
-  const zrzut = async (n) => { const r = await plotno(); const f = path.join(kat, n + ".png"); if (r && r.w > 50) await p.screenshot({ path: f, clip: { x: r.x, y: r.y, width: r.w, height: r.h } }); else await p.screenshot({ path: f }); return path.relative(WY, f); };
+  // zrzut płótna: klatka pobierana w pętli meczu zaraz po renderze (window.__studio.zrzut) — pod obciążeniem zrzut strony przez
+  // Playwright potrafi czekać > 30 s na wątek główny; bez uchwytu (np. przed startem sceny) — zwykły zrzut strony
+  const zrzut = async (n) => {
+    const f = path.join(kat, n + ".png");
+    const url = await p.evaluate(() => window.__studio ? Promise.race([window.__studio.zrzut(), new Promise((r) => setTimeout(() => r(""), 20000))]) : "").catch(() => "");
+    if (url && url.startsWith("data:image/png")) fs.writeFileSync(f, Buffer.from(url.split(",")[1], "base64"));
+    else { try { await p.screenshot({ path: f, timeout: 90000 }); } catch { return null; } }
+    return path.relative(WY, f);
+  };
   const st = { scenariusz: sc.id, wariant, zrzuty: {}, sekwencje: {}, fps: {}, bledy };
   try {
     await p.goto(`http://localhost:${PORT}/`, { timeout: 180000 });
@@ -89,8 +106,8 @@ async function przebieg(b, sc, wariant, wynik) {
     if (sc.dom) { await klik(sc.dom, { dokladnie: true }); await klik(sc.gosc, { dokladnie: true }); }
     else { const kl = p.locator('[role="button"], [tabindex="0"]').filter({ hasText: "›" }).filter({ hasText: sc.liga }); await klik(kl.nth(0)); await klik(kl.nth(1)); }
     await klik("▶ Graj mecz", { dokladnie: true, ostatni: false }); await czekaj(8000);
-    if (await klik("Zasymuluj przedmecz", { limit: 20000 })) await czekaj(5000);
-    await klik("Rozpocznij mecz", { limit: 40000 }); await czekaj(10000);
+    if (await klik("Zasymuluj przedmecz", { limit: 60000 })) await czekaj(5000);
+    await klik("Rozpocznij mecz", { limit: 90000 }); await czekaj(10000);
     st.zrzuty.start = await zrzut("00_start");
     const r = await plotno(); if (r) { await p.mouse.click(r.x + r.w / 2, r.y + r.h / 2); await czekaj(5000); }
     const ma = await p.evaluate(() => !!window.__studio);

@@ -1,6 +1,6 @@
 # Przekodowanie obrazów PNG w katalogu (rekurencyjnie) do prawdziwych plików .webp (z przezroczystością) — dla strony (PWA).
 # Plik .png zostaje zastąpiony plikiem .webp tylko wtedy, gdy jest mniejszy. Wypisuje JSON {stara_ścieżka_względna: nowa}.
-# Jakość 90, metoda 6, kanał alfa bezstratnie — na ekranie iPhone'a nieodróżnialne od PNG (herby ≤ 384 px).
+# Jakość 90, metoda 4, kanał alfa bezstratnie — na ekranie iPhone'a nieodróżnialne od PNG (herby ≤ 384 px).
 # Wyniki są w pamięci podręcznej po skrócie SHA-1 pliku (domyślnie ~/.cache/dziewiatka/webp, zmienna DZ_WEBP_CACHE):
 # kolejne wydania przekodowują tylko nowe/zmienione obrazy (pierwsze ~20 min, następne kilka sekund).
 # Użycie: python3 scripts/paczka/webp.py <katalog> [--jakosc 90]
@@ -13,13 +13,16 @@ def jeden(p):
     if b[:4] == b'RIFF' and b[8:12] == b'WEBP':  # już WebP pod nazwą .png (herby_webp.py)
         w = b
     else:
-        k = os.path.join(CACHE, hashlib.sha1(b).hexdigest() + f'-q{JAKOSC}.webp')
+        h = hashlib.sha1(b).hexdigest()
+        k = os.path.join(CACHE, h + f'-q{JAKOSC}-m4.webp')
+        k6 = os.path.join(CACHE, h + f'-q{JAKOSC}.webp')  # starsze wpisy (metoda 6) też są dobre
+        if os.path.exists(k6): k = k6
         if os.path.exists(k):
             w = open(k, 'rb').read()
         else:
             try:
                 im = Image.open(io.BytesIO(b)); im.load()
-                bb = io.BytesIO(); im.save(bb, 'WEBP', quality=JAKOSC, method=6, alpha_quality=100); w = bb.getvalue()
+                bb = io.BytesIO(); im.save(bb, 'WEBP', quality=JAKOSC, method=4, alpha_quality=100); w = bb.getvalue()  # metoda 4: kilka razy szybciej niż 6, rozmiar +2–3%
             except Exception:
                 w = b''  # nie da się przekodować — zapamiętaj jako „zostaw PNG”
             try:
