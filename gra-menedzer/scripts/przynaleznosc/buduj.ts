@@ -75,7 +75,6 @@ function wybierzGmine(k: Klub, preferowana?: (terc: string) => boolean): { terc:
   if (wWoj.length) return { terc: wWoj[0].terc, zr: wWoj[0].zr, uwagi: [] };
   const najb = g.kand.find((c) => c.zr === "najblizsza");
   const obce = g.kand.filter((c) => c.zr !== "najblizsza");
-  if (najb && (najb.odl ?? 99) < 3) return { terc: najb.terc, zr: "przy granicy", uwagi: [`obiekt ${(najb.odl ?? 0).toFixed(1)} km za granicą województwa w uproszczonych granicach — gmina najbliższa`] };
   if (obce.length) return { terc: obce[0].terc, zr: obce[0].zr, uwagi: [`gmina w woj. ${obce[0].woj} — klub gra w ZPN woj. ${k.woj} (wg źródła)`] };
   return najb ? { terc: najb.terc, zr: "najbliższa", uwagi: ["położenie niepewne — najbliższa gmina województwa"] } : null;
 }

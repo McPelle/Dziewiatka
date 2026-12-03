@@ -76,7 +76,7 @@ export const PODZIAL_ZPN: PodzialZpn[] = [
     ],
     reguly: [
       { rodzaje: ["A", "B"], wzor: /— Bydgoszcz\b/, jednostki: ["KP/Bydgoszcz"] },
-      { rodzaje: ["A", "B"], wzor: /— Toruń\b/, jednostki: ["KP/Toruń"] },
+      { rodzaje: ["A", "B"], wzor: /— Toruń(?![\p{L}])/u, jednostki: ["KP/Toruń"] },
       { rodzaje: ["A", "B"], wzor: /— Włocławek\b/, jednostki: ["KP/Włocławek"] },
     ],
     zrodla: ["https://kpzpn.pl", `${RW}/Kujawsko-Pomorskie/`],
@@ -94,7 +94,7 @@ export const PODZIAL_ZPN: PodzialZpn[] = [
       { rodzaje: NIZSZE, wzor: /\(Lublin\b/, jednostki: ["LUBL/Lublin"] },
       { rodzaje: NIZSZE, wzor: /\(Biała Podlaska\b/, jednostki: ["LUBL/Biała Podlaska"] },
       { rodzaje: NIZSZE, wzor: /\(Chełm\b/, jednostki: ["LUBL/Chełm"] },
-      { rodzaje: NIZSZE, wzor: /\(Zamość\b/, jednostki: ["LUBL/Zamość"] },
+      { rodzaje: NIZSZE, wzor: /\(Zamość(?![\p{L}])/u, jednostki: ["LUBL/Zamość"] },
     ],
     zrodla: ["https://www.lzpn.pl/regulaminy", `${RW}/Lubelskie/`],
     opis: "4 okręgi (Lublin, Biała Podlaska, Chełm, Zamość): każdy ma klasę okręgową, A i B; klasa B awansuje do klasy A swojego okręgu (zał. 7 LZPN).",
