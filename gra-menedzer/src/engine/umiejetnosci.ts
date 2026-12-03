@@ -282,7 +282,7 @@ export function wyprowadzDetale(z: Zawodnik): Float64Array {
     if (k === "sila" || k === "wytrz" || k === "skocz") o += sk * 0.8;
     if (k === "prac") o += sk * 0.5;
     // budowa ciała
-    if (k === "glow") o += 2.2 * h; if (k === "skocz") o += 1.5 * h; if (k === "sila") o += 1.6 * h;
+    if (k === "glow") o += (wplywBudowy() ? 3.4 : 2.2) * h; if (k === "skocz") o += 1.5 * h; if (k === "sila") o += 1.6 * h; // budowa: wzrost wyraźnie pod główki
     if (k === "przed" || k === "chwyt") o += 1.5 * h;
     if (k === "zwin") o -= 1.6 * h; if (k === "przysp") o -= 1.0 * h; if (k === "rown") o -= 0.8 * h; if (k === "dryb") o -= 0.6 * h;
     // masa i tusza: krępy = silny w starciach i stabilny, „szczypiorek” = zwinny, ale przegrywa bark w bark; nadwaga męczy

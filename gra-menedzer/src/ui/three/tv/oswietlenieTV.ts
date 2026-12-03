@@ -151,7 +151,7 @@ export function oswietlenieTV(scena: THREE.Scene, sw: SwiatlaSceny, o: OpcjeOswi
       const g = cw[i]; if (!g.length) { sp.intensity *= 0.6 * lux; return; }
       const c = g.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(g.length);
       sp.position.copy(c); sp.target.position.set(-c.x * 0.3, 0, -c.z * 0.3); sp.distance = 260; sp.angle = 0.82;
-      sp.intensity = (o.noc ? 850 : 380) * lux * Math.min(1.2, 0.8 + g.length * 0.1);
+      sp.intensity = (o.noc ? 850 : 380) * lux * Math.min(1.2, 0.8 + g.length * 0.1) * (o.pogoda === "snieg" ? 0.6 : 1); // śnieg odbija ~3× więcej niż murawa — bez prześwietlenia
     });
   }
   // poświata naświetlaczy: chmura punktów (1 wywołanie), barwa HDR > 1 — łapie ją bloom; w dzień tylko przy zmierzchu

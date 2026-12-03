@@ -4381,7 +4381,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
   ],
-  "stadion": null
+  "stadion": "Kompleks Boisk Sportowych",
+  "idMeczowe": "0",
+  "stadionId": "5014",
+  "miejscowoscStadionu": "Chorkówka",
+  "ulica": "175",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299290/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "5996": {
   "id": "5996",
@@ -4425,7 +4431,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy Guzikówka Krosno",
+  "idMeczowe": "0",
+  "stadionId": "5010",
+  "miejscowoscStadionu": "Krosno",
+  "ulica": "Adama Ostaszewskiego 7",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301548/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "5992": {
   "id": "5992",
@@ -4541,7 +4553,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
   ],
-  "stadion": null
+  "stadion": "Stadion GKS Zarzecze-Dębowiec",
+  "idMeczowe": "0",
+  "stadionId": "4103",
+  "miejscowoscStadionu": "Dębowiec",
+  "ulica": "55",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297137/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1350": {
   "id": "1350",
@@ -4549,7 +4567,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
   ],
-  "stadion": null
+  "stadion": "Onion Arena LKS Warzyce",
+  "idMeczowe": "0",
+  "stadionId": "5025",
+  "miejscowoscStadionu": "Warzyce",
+  "ulica": "bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294279/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1351": {
   "id": "1351",
@@ -4557,7 +4581,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
   ],
-  "stadion": null
+  "stadion": "Legendarny Stadion Piłkarski w Błażkowej",
+  "idMeczowe": "0",
+  "stadionId": "5023",
+  "miejscowoscStadionu": "Błażkowa",
+  "ulica": "bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294685/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1288": {
   "id": "1288",
@@ -4565,7 +4595,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
   ],
-  "stadion": null
+  "stadion": "Boisko i szatnia klubu Jasiołka Hankówka - Brzyszczki",
+  "idMeczowe": "0",
+  "stadionId": "5024",
+  "miejscowoscStadionu": "Jasło",
+  "ulica": "Rzemieślnicza bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294673/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1278": {
   "id": "1278",
@@ -4573,7 +4609,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_V/"
   ],
-  "stadion": null
+  "stadion": "Dragon Nowy Glinik Stadion",
+  "idMeczowe": "0",
+  "stadionId": "5019",
+  "miejscowoscStadionu": "Nowy Glinik",
+  "ulica": "153",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297930/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "10021": {
   "id": "10021",
@@ -4581,7 +4623,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie",
+  "idMeczowe": "0",
+  "stadionId": "5583",
+  "miejscowoscStadionu": "ARŁAMÓW",
+  "ulica": "1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/277429/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1331": {
   "id": "1331",
@@ -4589,7 +4637,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
   ],
-  "stadion": null
+  "stadion": "Stadion T.S. Biało-Czerwoni Kaszyce",
+  "idMeczowe": "0",
+  "stadionId": "5034",
+  "miejscowoscStadionu": "Kaszyce k Jaroslawia",
+  "ulica": "188",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301931/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1321": {
   "id": "1321",
@@ -4645,7 +4699,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
   ],
-  "stadion": null
+  "stadion": "Boisko WKS Wiar Sierakośce",
+  "idMeczowe": "0",
+  "stadionId": "5288",
+  "miejscowoscStadionu": "Sierakośce",
+  "ulica": "60",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302923/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1328": {
   "id": "1328",
@@ -4665,7 +4725,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
   ],
-  "stadion": null
+  "stadion": "Stadion KS Czuwaj",
+  "idMeczowe": "0",
+  "stadionId": "2819",
+  "miejscowoscStadionu": "Przemyśl",
+  "ulica": "22 Stycznia 6",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/277423/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1326": {
   "id": "1326",
@@ -4673,7 +4739,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy w Walawie",
+  "idMeczowe": "0",
+  "stadionId": "5038",
+  "miejscowoscStadionu": "Walawa",
+  "ulica": "bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302460/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1318": {
   "id": "1318",
@@ -4705,7 +4777,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
   ],
-  "stadion": null
+  "stadion": "Stadion LKS Cresovia Kalników",
+  "idMeczowe": "0",
+  "stadionId": "4396",
+  "miejscowoscStadionu": "Kalników",
+  "ulica": "-",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301262/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1323": {
   "id": "1323",
@@ -4713,7 +4791,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przemysl__Jaroslaw_II_/"
   ],
-  "stadion": null
+  "stadion": "Stadion Rada Orzechowce",
+  "idMeczowe": "0",
+  "stadionId": "5035",
+  "miejscowoscStadionu": "Orzechowce",
+  "ulica": "bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299744/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1182": {
   "id": "1182",
@@ -4825,7 +4909,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
   ],
-  "stadion": null
+  "stadion": "STADION PEŁNATYCZE",
+  "idMeczowe": "0",
+  "stadionId": "5046",
+  "miejscowoscStadionu": "Pełnatycze",
+  "ulica": "18",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302871/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1191": {
   "id": "1191",
@@ -4857,7 +4947,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
   ],
-  "stadion": null
+  "stadion": "Stadion LKS Błękitni Maćkówka",
+  "idMeczowe": "0",
+  "stadionId": "5043",
+  "miejscowoscStadionu": "Maćkówka",
+  "ulica": "bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301950/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6730": {
   "id": "6730",
@@ -4865,7 +4961,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Przeworsk__Jaroslaw_III_/"
   ],
-  "stadion": null
+  "stadion": "Stadion \"Wojak Kramarzówka\"",
+  "idMeczowe": "0",
+  "stadionId": "4924",
+  "miejscowoscStadionu": "Kramarzówka",
+  "ulica": "101 b",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302665/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1108": {
   "id": "1108",
@@ -4921,7 +5023,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Lubaczow__Jaroslaw_IV_/"
   ],
-  "stadion": null
+  "stadion": "Boisko LKS Roztocze",
+  "idMeczowe": "0",
+  "stadionId": "1940",
+  "miejscowoscStadionu": "Ruda Różaniecka",
+  "ulica": "-",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/291653/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1311": {
   "id": "1311",
@@ -5037,7 +5145,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "2502",
+  "miejscowoscStadionu": "Tyczyn",
+  "ulica": "Cicha 5",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304019/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6115": {
   "id": "6115",
@@ -5081,7 +5195,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion KS Przybyszówka",
+  "idMeczowe": "8618",
+  "stadionId": "2509",
+  "miejscowoscStadionu": "Rzeszów",
+  "ulica": "Ks. Józefa Czyża 51",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/277599/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6136": {
   "id": "6136",
@@ -5137,7 +5257,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_II__Strzyzow_/"
   ],
-  "stadion": null
+  "stadion": "Miejski Stadion Sportowy \"Wisłok Strzyżów\"",
+  "idMeczowe": "0",
+  "stadionId": "413",
+  "miejscowoscStadionu": "Strzyżów",
+  "ulica": "1-go Maja 6",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286141/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1202": {
   "id": "1202",
@@ -5241,7 +5367,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_III__Lancut_/"
   ],
-  "stadion": null
+  "stadion": "Boisko piłkarskie",
+  "idMeczowe": "0",
+  "stadionId": "5598",
+  "miejscowoscStadionu": "Nowy Borek",
+  "ulica": "331",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/278173/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1158": {
   "id": "1158",
@@ -5285,7 +5417,8 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_III__Lancut_/"
   ],
-  "stadion": null
+  "stadion": null,
+  "idMeczowe": "6119"
  },
  "6124": {
   "id": "6124",
@@ -5341,7 +5474,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_IV__Lancut_/"
   ],
-  "stadion": null
+  "stadion": "Stadion KS Terliczka",
+  "idMeczowe": "0",
+  "stadionId": "5079",
+  "miejscowoscStadionu": "Terliczka",
+  "ulica": "bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/283904/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6104": {
   "id": "6104",
@@ -5517,7 +5656,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
   ],
-  "stadion": null
+  "stadion": "Stadion LKS Victoria",
+  "idMeczowe": "0",
+  "stadionId": "998",
+  "miejscowoscStadionu": "Czermin",
+  "ulica": "333",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295955/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6094": {
   "id": "6094",
@@ -5573,7 +5718,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_V__Mielec_/"
   ],
-  "stadion": null
+  "stadion": "Stadion LKS Jawor",
+  "idMeczowe": "0",
+  "stadionId": "559",
+  "miejscowoscStadionu": "Krzemienica",
+  "ulica": "617A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300748/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6093": {
   "id": "6093",
@@ -5613,7 +5764,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
   ],
-  "stadion": null
+  "stadion": "Boisko LKS Janovia Janowiec",
+  "idMeczowe": "0",
+  "stadionId": "4116",
+  "miejscowoscStadionu": "Janowiec",
+  "ulica": "66",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298289/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9461": {
   "id": "9461",
@@ -5621,7 +5778,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
   ],
-  "stadion": null
+  "stadion": "Stadion LKS Piast",
+  "idMeczowe": "0",
+  "stadionId": "5492",
+  "miejscowoscStadionu": "Wadowice Górne",
+  "ulica": "124a",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301545/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1229": {
   "id": "1229",
@@ -5653,7 +5816,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
   ],
-  "stadion": null
+  "stadion": "Boisko KS Atut",
+  "idMeczowe": "0",
+  "stadionId": "1623",
+  "miejscowoscStadionu": "Podborze",
+  "ulica": "124c",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296720/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8134": {
   "id": "8134",
@@ -5661,7 +5830,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
   ],
-  "stadion": null
+  "stadion": "Stadion LKS Goleszów",
+  "idMeczowe": "0",
+  "stadionId": "5103",
+  "miejscowoscStadionu": "Goleszów",
+  "ulica": "Sportowa 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298124/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7638": {
   "id": "7638",
@@ -5669,7 +5844,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
   ],
-  "stadion": null
+  "stadion": "KLUB SPORTOWY ZGÓRSKO",
+  "idMeczowe": "0",
+  "stadionId": "5108",
+  "miejscowoscStadionu": "ZGÓRSKO",
+  "ulica": "68",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297318/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8682": {
   "id": "8682",
@@ -5677,7 +5858,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe w Tuszymie",
+  "idMeczowe": "0",
+  "stadionId": "5109",
+  "miejscowoscStadionu": "Tuszyma",
+  "ulica": "482",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302290/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6733": {
   "id": "6733",
@@ -5697,7 +5884,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Rzeszow_VI__Mielec_/"
   ],
-  "stadion": null
+  "stadion": "Boisko LKS Apollo Dulcza Mała",
+  "idMeczowe": "0",
+  "stadionId": "5105",
+  "miejscowoscStadionu": "Dulcza Mała",
+  "ulica": "bn",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297925/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6070": {
   "id": "6070",
@@ -5921,7 +6114,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion Słowianina Grębów",
+  "idMeczowe": "0",
+  "stadionId": "1947",
+  "miejscowoscStadionu": "Grębów",
+  "ulica": "Dolańskich 7",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/285521/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "10026": {
   "id": "10026",
@@ -5929,7 +6128,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "5522",
+  "miejscowoscStadionu": "Baranów Sandomierski",
+  "ulica": "Mickiewicza 4",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299756/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6063": {
   "id": "6063",
@@ -6009,7 +6214,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion LZS Olimpia",
+  "idMeczowe": "0",
+  "stadionId": "2587",
+  "miejscowoscStadionu": "Pysznica",
+  "ulica": "Kręta 11",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301275/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6045": {
   "id": "6045",
@@ -6029,7 +6240,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion LZS Olimpia",
+  "idMeczowe": "0",
+  "stadionId": "2587",
+  "miejscowoscStadionu": "Pysznica",
+  "ulica": "Kręta 11",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286685/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "1115": {
   "id": "1115",
@@ -6145,7 +6362,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion Sportowy Bojanów",
+  "idMeczowe": "0",
+  "stadionId": "5116",
+  "miejscowoscStadionu": "Bojanów",
+  "ulica": "Parkowa 10",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298878/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6037": {
   "id": "6037",
@@ -6177,7 +6400,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
   ],
-  "stadion": null
+  "stadion": "LKS Atlantic Chałupki Dębniańskie",
+  "idMeczowe": "0",
+  "stadionId": "5130",
+  "miejscowoscStadionu": "Chałupki Dębniańskie",
+  "ulica": "105",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/301814/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6150": {
   "id": "6150",
@@ -6293,7 +6522,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Stalowa_Wola_III/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe Tanew Harasiuki",
+  "idMeczowe": "0",
+  "stadionId": "5135",
+  "miejscowoscStadionu": "Harasiuki",
+  "ulica": "111A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/299546/Pilka_Nozna/Podkarpackie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6032": {
   "id": "6032",

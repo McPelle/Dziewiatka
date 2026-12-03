@@ -17,7 +17,7 @@ const OSOBY: Os[] = [
   { opis: "BR 198", rola: "bramkarz", rb: "bramkarz", wzrost: 198, kol: "#1fa34a" },
   { opis: "sędzia", rola: "sedzia", rb: "sedzia", kol: "#f2c230" },
   { opis: "kibic", rola: "kibic", rb: "kibic", wzrost: 176, waga: 104, cywil: true, kol: "#3d5a8a" },
-  { opis: "ochrona", rola: "steward", rb: "porzadkowy", cywil: true, kol: "#ff8a00" },
+  { opis: "ochrona 188/104", rola: "steward", rb: "porzadkowy", wzrost: 188, waga: 104, cywil: true, kol: "#ff8a00" },
 ];
 
 export async function start() {
@@ -35,7 +35,7 @@ export async function start() {
   const sl = new THREE.DirectionalLight(0xffffff, 1.6); sl.position.set(3, 6, 8); scena.add(sl);
   // podłoga i miara (co 10 cm, grubsze 160/180/200)
   const pod = new THREE.Mesh(new THREE.PlaneGeometry(40, 10), new THREE.MeshLambertMaterial({ color: 0x4f7a3e })); pod.rotation.x = -Math.PI / 2; scena.add(pod);
-  const odst = widok === "bok" ? 0.6 : 0.66, x0 = -((OSOBY.length - 1) * odst) / 2;
+  const odst = 0.7, x0 = -((OSOBY.length - 1) * odst) / 2;
   for (let cm = 150; cm <= 210; cm += 10) {
     const gr = cm % 20 === 0 ? 0.008 : 0.003;
     const l = new THREE.Mesh(new THREE.BoxGeometry(OSOBY.length * odst + 0.6, gr, 0.002), new THREE.MeshBasicMaterial({ color: cm === 180 ? 0xffffff : 0x223344 }));
@@ -51,12 +51,16 @@ export async function start() {
     if (widok === "bok") p.g.rotation.y = Math.PI / 2;
     if (widok === "tyl") p.g.rotation.y = Math.PI;
     scena.add(p.g); postacie.push(p);
+    // znacznik wzrostu (cm) za postacią — kontrola na zrzucie
+    const zn = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.006, 0.002), new THREE.MeshBasicMaterial({ color: 0xff2020 })); zn.position.set(p.g.position.x, budowa.wzrost / 100, -0.5); scena.add(zn);
     const s = p.g.userData.sylwetka as Sylwetka | undefined;
     etykiety.push(`${o.opis}<br>${opisBudowy(budowa, o.rb === "zawodnik" || o.rb === "bramkarz")}<br>k=${s?.k.toFixed(3)} szer=${s?.szer.toFixed(2)} bezwł=${s?.bezwl.toFixed(2)}`);
   });
   // kamera z daleka (teleobiektyw) — proporcje bez zniekształceń perspektywy
-  const cam = new THREE.PerspectiveCamera(2.35, W / H, 1, 200);
-  cam.position.set(0, 1.02, 58); cam.lookAt(0, 1.02, 0);
+  const cam = new THREE.PerspectiveCamera(widok === "blisko" ? 2.2 : 3.6, W / H, 1, 200);
+  const cx = widok === "blisko" ? x0 + 2 * odst : 0; cam.position.set(cx, 1.12, 58); cam.lookAt(cx, 1.12, 0);
+  if (widok === "blisko") { cam.position.set(cx + 20, 1.6, 54); cam.lookAt(cx, 1.05, 0); }
+  if (widok.startsWith("jeden")) { const i = +(par.get("i") ?? 0), x = x0 + i * odst; cam.fov = 1.1; cam.updateProjectionMatrix(); cam.position.set(x + 8, 1.2, 57); cam.lookAt(x, 0.85, 0); }
   // animacja: stanie (pozy) albo bieg / główka
   const t0 = performance.now();
   for (let k = 0; k < 40; k++) {
@@ -75,7 +79,8 @@ export async function start() {
   const div = document.createElement("div"); div.style.cssText = `display:grid;grid-template-columns:repeat(${OSOBY.length},1fr);width:${W}px;text-align:center;font-size:11px`;
   div.innerHTML = etykiety.map((e, i) => `<div>${e}<br>czubek głowy ${pomiary[i]} cm</div>`).join("");
   document.body.appendChild(div);
-  (window as unknown as { wynik: unknown }).wynik = { ms, pomiary };
+  const r0 = postacie[0].rig; const wagi = r0 ? Object.fromEntries(Object.entries(r0.akcje).filter(([, a]) => a.getEffectiveWeight() > 0.01).map(([n, a]) => [n, +a.getEffectiveWeight().toFixed(2)])) : {};
+  (window as unknown as { wynik: unknown }).wynik = { ms, pomiary, wagi, gen: r0?.gen, faza: r0?.faza, jedn: r0?.jednorazowa, poza: postacie[0].poza, vAkt: r0?.vAkt, tr: r0?.akcje.trucht?.weight, trE: r0?.akcje.trucht?.enabled, trR: r0?.akcje.trucht?.isRunning(), klipy: r0 ? Object.keys(r0.akcje).length : 0 };
   (window as unknown as { gotowe: boolean }).gotowe = true;
 }
 start();

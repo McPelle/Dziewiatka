@@ -9,7 +9,7 @@
 import type { Klub, Pracownik, SedziaOsoba, StanGry, Zawodnik } from "./types";
 import { budowaOsoby, czynnikiFizyczne, posturaZCiala, wplywBudowy, type BudowaCiala, type RolaBudowy } from "./budowa";
 import { budowaRealna, liczbaBudowRealnych } from "../data/budowaRealna";
-import { dnaTla, haszDna, kluczDna, losDna, plecZImienia, type RolaOsoby } from "./dna";
+import { dnaTla, haszDna, losDna, plecZImienia, type RolaOsoby } from "./dna";
 
 const pl = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 const klamra = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -94,11 +94,15 @@ function realnyZawodnik(s: StanGry, z: Zawodnik) {
  * Prawdziwe dane (assets/budowa-realna) nadpisują wygenerowane, gdy pliki się powiększą (wersja = liczba wpisów).
  * Wołane: nowa gra, wczytanie zapisu (migracja), co dzień (nowe osoby). Zwraca liczbę uzupełnionych osób.
  */
-export function zapewnijBudowe(s: StanGry): number {
+export function zapewnijBudowe(s: StanGry, o: { przelicz?: boolean } = {}): number {
   if (!wplywBudowy()) return 0; // laboratorium „przed”
   let n = 0;
   const wersja = liczbaBudowRealnych();
   const nowaWersja = (s.budowaWersja ?? -1) !== wersja;
+  // Nowe osoby (nowa gra, juniorzy, regeny, wolni) mają umiejętności wyliczone jeszcze bez budowy (wartość rynkowa przy
+  // tworzeniu) — po nadaniu wzrostu/wagi wyprowadzamy je ponownie (OVR i atrybuty grup bez zmian). Stare zapisy (pierwsza
+  // migracja: brak budowaWersja) zachowują swoje wytrenowane umiejętności.
+  const przelicz = o.przelicz ?? s.budowaWersja != null;
   for (const z of Object.values(s.zawodnicy ?? {})) {
     if (!z) continue;
     if (z.wzrost != null && z.waga != null && z.wagaMeczowa != null && !(nowaWersja && z.realny)) continue;
@@ -106,8 +110,10 @@ export function zapewnijBudowe(s: StanGry): number {
     if (real?.w && z.wzrost !== real.w) z.wzrost = real.w;
     if (real?.k && (z.wagaMeczowa == null || nowaWersja)) { const d = (z.waga ?? real.k) - (z.wagaMeczowa ?? real.k); z.wagaMeczowa = real.k; z.waga = Math.round((real.k + d) * 10) / 10; }
     if (z.wzrost != null && z.waga != null && z.wagaMeczowa != null) continue;
+    const swiezy = z.wzrost == null || z.waga == null;
     const b = budowaZawodnika(z, poziomZawodnika(s, z));
     z.wzrost ??= b.wzrost; z.waga ??= b.waga; z.wagaMeczowa ??= z.waga; n++;
+    if (swiezy && przelicz && z.at && (o.przelicz || !(z.meczeKariera ?? 0))) delete z.at; // umiejętności z budową (leniwie: umiejetnosci.detale)
   }
   for (const k of Object.values(s.kluby ?? {})) {
     if (!k) continue;
@@ -288,6 +294,4 @@ export function wagaGlowkiBudowy(z: Zawodnik, rozny: boolean): number {
   return klamra(1 + h * (rozny ? 0.16 : 0.11), 0.6, 1.5);
 }
 
-/** Klucz DNA trenera AI (re-eksport wygody dla UI). */
-export const kluczTrenera = (id: string) => kluczDna("trener", id);
 export type { RolaBudowy };

@@ -52,6 +52,7 @@ Etapy dodatkowe (osobne moduły, uruchamiane ręcznie — nie zmieniają rdzenia
 | `wiki_dodatkowe.py --woj X` | po `wiki` | „wiki+”: artykuły pl.wikipedia dla klubów bez dopasowania — tytuły z kategorii (głęb. 2) i tytuły bezpośrednie (`?action=raw`: pełna nazwa, bez formy prawnej, „(piłka nożna)”); ścisłe dopasowanie słów + miejscowość w tytule/infoboksie; zapis do `wiki.json` (`"dopasowanie": "wiki+"`) |
 | `kibice_so.py --woj X --scal` | po `kibice`, przed `model` | pola strukturalne kart ekip stadionowioprawcy.net (zgody/układy/kosy/grupy → flagi); tylko relacje z klubami w grze, odbicie symetryczne; kluby z wpisem ręcznym w `grupyKibicow.ts` pomijane (lista `pominiete`) |
 | `minut90.py --woj X` / `--scal` | pobranie raz; `--scal` po KAŻDYM `model` | karty klubów 90minut.pl (http, ISO-8859-2): rok założenia, barwy, pojemność, wymiary boiska — tylko braki; dopasowanie grup i drużyn po słowach (bez form prawnych, rezerwy osobno, próg 0,55) |
+| `abceo.py --woj X` / `--scal` / `--herby` / `--stadiony` | pobranie raz; `--scal` po `minut90.py --scal` | katalog futbolowe.abceo.pl (województwo → powiaty → gminy → karty klubów): rok założenia, barwy (opis), pojemność (tylko gdy adres obiektu = ulica z protokołu), herb (PNG z przezroczystością, klubom z zaślepką/bez herbu), położenie stadionu → najbliższe boisko OSM ≤ 250 m dla klubów bez lokalizacji w `scripts/stadiony/dane/obiekty.json` (potem `buduj.py --woj X --ponow`); tylko braki, pary jednoznaczne (nazwa poza miejscowością + miejscowość/gmina), rok w nazwie klubu („OKS 1926”) musi się zgadzać |
 | `kontrola.py --woj X` | po `minut90.py --scal`, przed `ts` | herby-zaślepki (ten sam plik u ≥ 3 klubów, kryte rogi), barwy 90minut > futbolowo przy niezgodności, pojemność nierealna dla szczebla, ta sama drużyna w dwóch grupach |
 
 ## Konfiguracja województwa (`konfig/<woj>.json`)
@@ -67,7 +68,7 @@ Regulaminy (wpisywać tylko ze źródeł; czego nie ma — opisać w `braki`, wt
 `engine/ppZpn.ts`), `zmianyTab`, `zmianyPuchar`, `nazwyOficjalne` (po szczeblu `IV/OKR/A/B` lub kluczu grupy
 `Klasa_A/Kielce_I`, `{et}` = etykieta grupy), `media`, `branze`, `gwara`, `sasiad`.
 Ręczne poprawki danych: `nazwyFutbolowo` (nazwa w tabeli → nazwa na futbolowo), `kibiceRecznie` (grupy/derby/afiliacje ze źródłami), `tabeleZpn` (klucz grupy → URL oficjalnego terminarza ZPN, bez rozszerzenia), `przypisanie` (`"Klasa_B/X": "Klasa_A/Y"` — przydział grupy wg regulaminu), `etykiety`,
-`nazwy` (nazwa źródłowa → nazwa w grze), `miasta` (nazwa klubu → miejscowość), `pominGrupy`.
+`nazwy` (nazwa źródłowa → nazwa w grze), `miasta` (nazwa klubu → miejscowość), `pominGrupy`, `podokregi` (klucz grupy najniższej klasy → podokręg ZPN, gdy nazwy grup są tylko numerami — nazwa ścieżki „<Prefiks> — <podokręg> / klasa B gr. III” i podokręgi na mapie; źródło w `podokregiZrodlo`, np. Puchar Polski podokręgów z kart 90minut.pl/regiowyniki).
 
 ## Pliki gry tworzone przez etap `ts`
 

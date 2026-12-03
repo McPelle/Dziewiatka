@@ -93,17 +93,34 @@ export function przydzielSloty(s: StanGry, sklad: string[], formacja: string, re
     return sloty.map((slot, i) => { const z = s.zawodnicy[sklad[i]]; return { slot, id: z ? z.id : null, dopas: z ? dopasowanieDoSlotu(z, slot) : 0 }; });
   }
   const dost = sklad.map((id) => s.zawodnicy[id]).filter(Boolean);
-  const pary: { i: number; z: Zawodnik; d: number; e: number }[] = [];
-  sloty.forEach((slot, i) => { for (const z of dost) pary.push({ i, z, d: dopasowanieDoSlotu(z, slot), e: efektywna(z) }); });
-  pary.sort((a, b) => b.d - a.d || b.e - a.e);
+  // pary (slot i, zawodnik j) jako indeksy k = i·n + j (kolejność jak lista par slot po slocie); dopasowanie liczone raz
+  // na rodzaj slotu, siła raz na zawodnika — to samo sortowanie stabilne co na obiektach par, bez tysięcy alokacji na mecz
+  const n = dost.length;
+  const e = dost.map(efektywna);
+  const D = dopasowaniaSlotow(dost, sloty);
+  const pary = Array.from({ length: sloty.length * n }, (_, k) => k);
+  pary.sort((a, b) => D[b] - D[a] || e[b % n] - e[a % n]);
   const wynik: { slot: PozycjaSzczegolowa; id: string | null; dopas: number }[] = sloty.map((slot) => ({ slot, id: null, dopas: 0 }));
   const uzyci = new Set<string>();
-  for (const p of pary) {
-    if (wynik[p.i].id || uzyci.has(p.z.id)) continue;
-    wynik[p.i] = { slot: sloty[p.i], id: p.z.id, dopas: p.d };
-    uzyci.add(p.z.id);
+  for (const k of pary) {
+    const i = (k / n) | 0, z = dost[k - i * n];
+    if (wynik[i].id || uzyci.has(z.id)) continue;
+    wynik[i] = { slot: sloty[i], id: z.id, dopas: D[k] };
+    uzyci.add(z.id);
   }
   return wynik;
+}
+/** Macierz dopasowań D[i·n + j] = dopasowanieDoSlotu(zawodnicy[j], sloty[i]); powtórzony rodzaj slotu (np. dwóch ŚO) liczony raz. */
+function dopasowaniaSlotow(zawodnicy: Zawodnik[], sloty: PozycjaSzczegolowa[]): Float64Array {
+  const n = zawodnicy.length, D = new Float64Array(sloty.length * n);
+  const pierwszy = new Map<PozycjaSzczegolowa, number>();
+  sloty.forEach((slot, i) => {
+    const p = pierwszy.get(slot);
+    if (p != null) { D.copyWithin(i * n, p * n, p * n + n); return; }
+    pierwszy.set(slot, i);
+    for (let j = 0; j < n; j++) D[i * n + j] = dopasowanieDoSlotu(zawodnicy[j], slot);
+  });
+  return D;
 }
 /** Efektywny OVR zawodnika na danej pozycji (do UI): OVR × dopasowanie. */
 export function ovrNaPozycji(z: Zawodnik, slot: PozycjaSzczegolowa): number {
@@ -143,53 +160,64 @@ export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkow
   const sloty = FORMACJE_SLOTY[formacja] ?? FORMACJE_SLOTY["4-4-2"];
   const pula = dodatkowi?.length ? [...new Set([...s.kluby[klubId].zawodnicy, ...dodatkowi])] : s.kluby[klubId].zawodnicy;
   const kadra = pula.map((id) => s.zawodnicy[id]).filter((z) => z && dostepny(s, z));
+  // Wartości liczone raz (stan zawodników nie zmienia się w trakcie doboru): ocena na mecz per zawodnik, dopasowanie per rodzaj
+  // slotu, wartość pary W[i·n + j]; młodzieżowiec / spoza UE per zawodnik. Wynik identyczny jak przy liczeniu w pętlach.
+  const n = kadra.length;
+  const ocena = kadra.map(ocenaNaMecz);
+  const D = dopasowaniaSlotow(kadra, sloty);
   // Twarda zasada: bramkarz tylko w bramce, zawodnik z pola nigdy w bramce (wyjątek: brak dostępnych zawodników danego typu).
-  const wart = (z: Zawodnik, slot: PozycjaSzczegolowa) => ((z.poz === "BR") !== (slot === "BR") ? -1000 : 0) + ocenaNaMecz(z) * dopasowanieDoSlotu(z, slot);
+  const W = new Float64Array(sloty.length * n);
+  sloty.forEach((slot, i) => { for (let j = 0; j < n; j++) W[i * n + j] = ((kadra[j].poz === "BR") !== (slot === "BR") ? -1000 : 0) + ocena[j] * D[i * n + j]; });
   // Przydział: najpierw najcenniejsze pary (zawodnik, slot); bramkarza na bramkę i nikogo z pola na bramkę.
-  const pary: { i: number; z: Zawodnik; v: number }[] = [];
-  sloty.forEach((slot, i) => { for (const z of kadra) pary.push({ i, z, v: wart(z, slot) }); });
-  pary.sort((a, b) => b.v - a.v);
+  const pary = Array.from({ length: sloty.length * n }, (_, k) => k);
+  pary.sort((a, b) => W[b] - W[a]);
   const sklad: (string | null)[] = sloty.map(() => null);
+  const skladJ = new Int32Array(sloty.length).fill(-1); // indeks zawodnika w kadrze na slocie
   const uzyci = new Set<string>();
-  for (const p of pary) { if (sklad[p.i] || uzyci.has(p.z.id) || p.v < 0) continue; sklad[p.i] = p.z.id; uzyci.add(p.z.id); }
-  for (const p of pary) { if (sklad[p.i] || uzyci.has(p.z.id)) continue; sklad[p.i] = p.z.id; uzyci.add(p.z.id); } // awaryjnie (brak bramkarza / zawodników z pola)
+  const wstaw = (i: number, j: number) => { sklad[i] = kadra[j].id; skladJ[i] = j; uzyci.add(kadra[j].id); };
+  for (const k of pary) { const i = (k / n) | 0, j = k - i * n; if (sklad[i] || uzyci.has(kadra[j].id) || W[k] < 0) continue; wstaw(i, j); }
+  for (const k of pary) { const i = (k / n) | 0, j = k - i * n; if (sklad[i] || uzyci.has(kadra[j].id)) continue; wstaw(i, j); } // awaryjnie (brak bramkarza / zawodników z pola)
   // Przepis PZPN: wymagana LICZBA młodzieżowców (U-21) na boisku wg szczebla — wymiana z najmniejszą stratą.
   const pz = s.kluby[klubId].poziom; const wymog = wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
-  const ile = () => sklad.filter((id) => id && liczySieJakoMlodziezowiec(s.zawodnicy[id], pz, s.sciezka)).length;
+  const mlody = kadra.map((z) => liczySieJakoMlodziezowiec(z, pz, s.sciezka));
+  const ile = () => { let c = 0; for (let i = 0; i < sloty.length; i++) if (sklad[i] && mlody[skladJ[i]]) c++; return c; };
+  const zamien = (i: number, j: number) => { uzyci.delete(sklad[i]!); wstaw(i, j); };
   while (ile() < wymog) {
-    let best: { i: number; z: Zawodnik; strata: number } | null = null;
-    for (const z of kadra) {
-      if (uzyci.has(z.id) || !liczySieJakoMlodziezowiec(z, pz, s.sciezka)) continue;
-      sklad.forEach((id, i) => {
-        if (!id || (z.poz === "BR") !== (sloty[i] === "BR")) return; // bramkarz tylko za bramkarza, z pola tylko w polu
-        const obecny = s.zawodnicy[id];
-        if (liczySieJakoMlodziezowiec(obecny, pz, s.sciezka)) return;
-        const strata = wart(obecny, sloty[i]) - wart(z, sloty[i]);
-        if (!best || strata < best.strata) best = { i, z, strata };
-      });
+    let best: { i: number; j: number; strata: number } | null = null;
+    for (let j = 0; j < n; j++) {
+      const z = kadra[j];
+      if (uzyci.has(z.id) || !mlody[j]) continue;
+      for (let i = 0; i < sloty.length; i++) {
+        if (!sklad[i] || (z.poz === "BR") !== (sloty[i] === "BR")) continue; // bramkarz tylko za bramkarza, z pola tylko w polu
+        if (mlody[skladJ[i]]) continue;
+        const strata = W[i * n + skladJ[i]] - W[i * n + j];
+        if (!best || strata < best.strata) best = { i, j, strata };
+      }
     }
     if (!best) break;
-    const b = best as { i: number; z: Zawodnik };
-    uzyci.delete(sklad[b.i]!); sklad[b.i] = b.z.id; uzyci.add(b.z.id);
+    zamien(best.i, best.j);
   }
   // Przepis PZPN o cudzoziemcach: nie więcej niż limit zawodników spoza UE na boisku.
   const limit = limitSpozaUE(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
-  const spoza = () => sklad.filter((id) => id && !czyUE(s.zawodnicy[id]) && !(pz >= 5 && s.zawodnicy[id].kraj === "Ukraina")).length;
+  const ue = kadra.map(czyUE);
+  const liczony = kadra.map((z, j) => !ue[j] && !(pz >= 5 && z.kraj === "Ukraina"));
+  const spoza = () => { let c = 0; for (let i = 0; i < sloty.length; i++) if (sklad[i] && liczony[skladJ[i]]) c++; return c; };
   while (spoza() > limit) {
-    let best: { i: number; z: Zawodnik; strata: number } | null = null;
-    for (const z of kadra) {
-      if (uzyci.has(z.id) || !czyUE(z)) continue;
-      sklad.forEach((id, i) => {
-        if (!id || czyUE(s.zawodnicy[id]) || (z.poz === "BR") !== (sloty[i] === "BR")) return;
+    let best: { i: number; j: number; strata: number } | null = null;
+    const bezZapasuMlodych = ile() <= wymog; // skład nie zmienia się w trakcie szukania
+    for (let j = 0; j < n; j++) {
+      const z = kadra[j];
+      if (uzyci.has(z.id) || !ue[j]) continue;
+      for (let i = 0; i < sloty.length; i++) {
+        if (!sklad[i] || ue[skladJ[i]] || (z.poz === "BR") !== (sloty[i] === "BR")) continue;
         // nie łam przepisu o młodzieżowcu: młodzieżowca spoza UE zastąp tylko młodzieżowcem (gdy bez niego zabraknie wymaganej liczby)
-        if (liczySieJakoMlodziezowiec(s.zawodnicy[id], pz, s.sciezka) && !liczySieJakoMlodziezowiec(z, pz, s.sciezka) && ile() <= wymog) return;
-        const strata = wart(s.zawodnicy[id], sloty[i]) - wart(z, sloty[i]);
-        if (!best || strata < best.strata) best = { i, z, strata };
-      });
+        if (mlody[skladJ[i]] && !mlody[j] && bezZapasuMlodych) continue;
+        const strata = W[i * n + skladJ[i]] - W[i * n + j];
+        if (!best || strata < best.strata) best = { i, j, strata };
+      }
     }
     if (!best) break;
-    const b = best as { i: number; z: Zawodnik };
-    uzyci.delete(sklad[b.i]!); sklad[b.i] = b.z.id; uzyci.add(b.z.id);
+    zamien(best.i, best.j);
   }
   return sklad.filter(Boolean) as string[];
 }

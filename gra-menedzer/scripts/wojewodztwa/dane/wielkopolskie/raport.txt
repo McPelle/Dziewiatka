@@ -50,7 +50,7 @@ RAPORT GENERATORA — wielkopolskie (sezon 2026/2027)
    rok założenia                 235/463  (50%)
    artykuł Wikipedii              57/463  (12%)
    barwy (Wikipedia)             313/463  (67%)
-   barwy z herbu                 310/463  (66%)
+   barwy z herbu                 278/463  (60%)
    komplety strojów               35/463  (7%)
    przydomek                      36/463  (7%)
    herb                          430/463  (92%)
@@ -81,14 +81,14 @@ RAPORT GENERATORA — wielkopolskie (sezon 2026/2027)
    BRAK: Nagrody finansowe w PP WZPN i za mistrzostwa lig — regulaminy ich nie określają (brak źródła).
    BRAK: Kwota awansów ze stref do etapu wojewódzkiego — z losowania 2026/27 (po 1 zwycięzcy strefy); regulamin nie podaje liczby.
 
-6. STADIONY 3D (OSM, scripts/stadiony): 417/463 klubów z prawdziwym otoczeniem
+6. STADIONY 3D (OSM, scripts/stadiony): 438/463 klubów z prawdziwym otoczeniem
 
 7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)
    pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski święto | wielkopolski
    herb                      99%    99%   100%    99%    99%   100%    88%   100%    99%    99%     0%  |   92%
    rok założenia             58%    83%    79%    91%    58%    81%    62%    76%    90%    65%     0%  |   50%
    pojemność                 99%    75%    99%    76%    47%    97%    68%    95%    99%    77%     0%  |   98%
-   barwy                     46%    86%    65%    98%    54%    71%    74%    73%    91%    58%     0%  |   99%
+   barwy                     46%    86%    65%    98%    54%    71%    74%    73%    91%    58%     0%  |   93%
    stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%     0%  |    7%
    przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%     0%  |    7%
    kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    10%    17%    10%     6%     1%  |    3%

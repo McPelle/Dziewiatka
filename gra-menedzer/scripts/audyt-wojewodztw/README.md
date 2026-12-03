@@ -43,4 +43,5 @@ profilu; odrzucone artykuły o innym klubie i niewiarygodne pojemności). Wpisy 
 - Kolumna „kalendarz szczebli” liczy tylko kalendarze regionalne (wpisy przed domyślnymi kalendarzami szczebli).
 - Podokręgi na mapie: `scripts/mapa/buduj_mape.py` — gdy nazwy lig nie niosą podokręgu („gr. 1”, „grupa II”), mapa pokazuje
   strefy terytorialne grup klasy okręgowej (albo klasy A, gdy okręgówka jest jedna) wg przydziału grup na ścieżkach (`t: "strefa"`);
-  okręgówka z podokręgiem w nazwie („— łódzka (Łódź)”) daje podokręg. Działa samo dla nowych województw.
+  okręgówka z podokręgiem w nazwie („— łódzka (Łódź)”) daje podokręg. Gdy nazwy ścieżek niosą podokręg („Wielkopolskie — Piła / klasa B gr. I”, konfig
+  generatora `podokregi`), mapa pokazuje prawdziwe podokręgi ZPN (powiat graniczny — większość klubów, bez dziur). Działa samo dla nowych województw.

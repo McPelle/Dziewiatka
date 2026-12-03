@@ -21,9 +21,9 @@ const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftsha
 for (const w of widoki) {
   const p = await b.newPage({ viewport: { width: 1600, height: 860 }, deviceScaleFactor: 1 });
   const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("console", (m) => m.type() === "error" && bledy.push(m.text()));
-  await p.goto("file://" + html + "?widok=" + w);
+  const [w0, i0] = w.split(":"); await p.goto("file://" + html + "?widok=" + w0 + "&i=" + (i0 ?? 0));
   await p.waitForFunction(() => window.gotowe === true, null, { timeout: 240000 });
-  const out = path.join(TMP, `szereg_${w}.png`);
+  const out = path.join(TMP, `szereg_${w.replace(":", "_")}.png`);
   await p.screenshot({ path: out, fullPage: true });
   console.log(out, JSON.stringify(await p.evaluate(() => window.wynik)), bledy.length ? "\nBŁĘDY: " + bledy.slice(0, 5).join(" | ") : "");
   await p.close();

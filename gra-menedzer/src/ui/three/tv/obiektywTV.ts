@@ -32,9 +32,9 @@ function mapaKropel(snieg: boolean, ziarno = 7): THREE.CanvasTexture {
   const img = g.createImageData(N, N), d = img.data;
   for (let i = 0; i < N * N; i++) { d[i * 4] = 128; d[i * 4 + 1] = 128; d[i * 4 + 2] = 0; d[i * 4 + 3] = 255; }
   let los = ziarno >>> 0; const r = () => ((los = (Math.imul(los ^ (los >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0) / 4294967296);
-  const ile = snieg ? 70 : 140;
+  const ile = snieg ? 28 : 140; // śnieg na szkle: pojedyncze płatki (gęsty „biały szum” psuł czytelność)
   for (let k = 0; k < ile; k++) {
-    const cx = r() * N, cy = r() * N, R = snieg ? 3 + r() * 7 : 2.5 + Math.pow(r(), 2.2) * 16, el = snieg ? 1 : 1 + r() * 0.35, wiek = Math.floor(r() * 250) + 5;
+    const cx = r() * N, cy = r() * N, R = snieg ? 2 + r() * 3.5 : 2.5 + Math.pow(r(), 2.2) * 16, el = snieg ? 1 : 1 + r() * 0.35, wiek = Math.floor(r() * 250) + 5;
     for (let y = Math.floor(cy - R * el - 1); y <= cy + R * el + 1; y++) for (let x = Math.floor(cx - R - 1); x <= cx + R + 1; x++) {
       const dx = (x - cx) / R, dy = (y - cy) / (R * el), q = dx * dx + dy * dy; if (q > 1) continue;
       const X = ((x % N) + N) % N, Y = ((y % N) + N) % N, o = (Y * N + X) * 4;
@@ -100,7 +100,7 @@ const SHADER = {
         c = vec3(texture2D(tDiffuse, st + ab).r, texture2D(tDiffuse, st).g, texture2D(tDiffuse, st - ab).b);
       }
       // krople: rozproszenie i odblask (jaśniejsza krawędź), płatki śniegu — mleczna biel
-      if (maska > 0.0) { c = mix(c, c * 1.06 + 0.035, maska * 0.55); c = mix(c, vec3(0.93, 0.95, 0.98), maska * uSnieg * 0.75); }
+      if (maska > 0.0) { c = mix(c, c * 1.06 + 0.035, maska * 0.55); c = mix(c, vec3(0.93, 0.95, 0.98), maska * uSnieg * 0.4); }
       // grading: lift/gamma/gain → kontrast → nasycenie
       c = max(vec3(0.0), c * uGain + uLift * (1.0 - c));
       c = pow(c, 1.0 / uGamma);

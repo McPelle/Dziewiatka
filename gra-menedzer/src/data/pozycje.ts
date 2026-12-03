@@ -97,9 +97,8 @@ export function dopasPozycji(z: PozycjaSzczegolowa, na: PozycjaSzczegolowa): num
 }
 /** Dopasowanie ZAWODNIKA do slotu: najlepsza z jego pozycji (podstawowa + wyuczone), z korektą za nogę na bokach. */
 export function dopasowanieDoSlotu(z: { poz: Pozycja; pozS?: PozycjaSzczegolowa; pozycjeDodatkowe?: PozycjaSzczegolowa[]; noga?: "prawa" | "lewa" | "obie" }, slot: PozycjaSzczegolowa): number {
-  const pozycje = [z.pozS ?? POZ_WAGI[z.poz][0][0], ...(z.pozycjeDodatkowe ?? [])];
-  let best = 0;
-  for (const p of pozycje) best = Math.max(best, dopasPozycji(p, slot));
+  let best = Math.max(0, dopasPozycji(z.pozS ?? POZ_WAGI[z.poz][0][0], slot)); // podstawowa, potem wyuczone (bez tablicy pomocniczej — wołane setki razy na mecz)
+  if (z.pozycjeDodatkowe) for (const p of z.pozycjeDodatkowe) best = Math.max(best, dopasPozycji(p, slot));
   if (best < 1 && z.noga && z.noga !== "obie") {
     // poza swoją pozycją na boku: „słaba" noga do boku linii dokłada minus (lewa strona — lewonożni naturalni)
     if (LEWE.has(slot) && z.noga === "prawa") best *= 0.95;

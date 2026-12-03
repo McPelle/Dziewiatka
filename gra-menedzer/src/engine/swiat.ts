@@ -753,7 +753,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
   generujPuleSedziow(s); // kadra sędziowska: realni centralni + generowani regionalni (wg PZPN)
   zasiejRejestr(s); // prawdziwe transfery z letniego okna sezonu startowego
   zapewnijDna(s); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
-  zapewnijBudowe(s); // wzrost i waga każdej osoby (prawdziwe dane → DNA) — PRZED umiejętnościami (główki, siła, zwinność)
+  zapewnijBudowe(s, { przelicz: true }); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
   zapewnijUmiejetnosci(s); // umiejętności szczegółowe (FM) — z atrybutów, pozycji, wieku, wzrostu/wagi, cech i DNA
   return s;
 }

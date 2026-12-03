@@ -35,6 +35,28 @@ const leniwe = wszystkieJs.filter((f) => !startowe.includes(f));
 // 2) Assety (herby, logotypy) — te same ścieżki co w bundlu (/assets/...), PNG → WebP.
 if (existsSync(join(DIST, "assets"))) cpSync(join(DIST, "assets"), join(OUT, "assets"), { recursive: true });
 if (existsSync(join(REPO, "public3d"))) cpSync(join(REPO, "public3d"), join(OUT, "3d"), { recursive: true }); // modele/tekstury 3D
+// 2a) Każdy asset wskazany w JS musi istnieć: herb podmieniony w trakcie `expo export` daje w bundlu inny hash niż plik
+//     w dist (→ 404 i puste miejsce zamiast herbu). Brakujący plik bierzemy ze źródła (assets/… po nazwie bazowej, bez hasha),
+//     a gdy go nie ma — z pliku o tej samej nazwie bazowej w dist. Bez żadnego źródła build się przerywa z listą braków.
+{
+  const odw = new Set();
+  for (const f of wszystkieJs) for (const m of readFileSync(join(DIST, JS_URL, f), "utf8").matchAll(/["'`](\/assets\/[^"'`?#]+?\.[A-Za-z0-9]{2,5})["'`]/g)) odw.add(m[1]);
+  const braki = [], naprawione = [];
+  for (const u of odw) {
+    const cel = join(OUT, u.slice(1));
+    if (existsSync(cel)) continue;
+    const kat = dirname(u.slice(1)), plik = u.slice(u.lastIndexOf("/") + 1);
+    const mm = plik.match(/^(.*)\.([0-9a-f]{32})\.([A-Za-z0-9]+)$/);
+    const baza = mm ? mm[1] : plik.replace(/\.[^.]+$/, ""), ext = mm ? mm[3] : plik.slice(plik.lastIndexOf(".") + 1);
+    const zrodlo = join(REPO, kat.replace(/^assets\/?/, ""), `${baza}.${ext}`); // /assets/assets/herby/x.<hash>.png → <repo>/assets/herby/x.png
+    let skad = existsSync(zrodlo) ? zrodlo : null;
+    if (!skad && existsSync(join(OUT, kat))) { const sib = readdirSync(join(OUT, kat)).find((x) => x.startsWith(baza + ".") && x.endsWith("." + ext) && x.slice(baza.length + 1, -ext.length - 1).match(/^[0-9a-f]{32}$/)); if (sib) skad = join(OUT, kat, sib); }
+    if (!skad) { braki.push(u); continue; }
+    mkdirSync(dirname(cel), { recursive: true }); cpSync(skad, cel); naprawione.push(u);
+  }
+  if (naprawione.length) console.error(`Assety: ${naprawione.length} plików wskazanych w JS brakowało w eksporcie (podmienione w trakcie expo export) — skopiowane ze źródła, np. ${naprawione.slice(0, 3).join(", ")}`);
+  if (braki.length) { console.error(`BŁĄD: ${braki.length} assetów wskazanych w JS nie istnieje ani w eksporcie, ani w źródłach:\n  ${braki.slice(0, 30).join("\n  ")}`); process.exit(2); }
+}
 let mapaWebp = {};
 if (existsSync(join(OUT, "assets")) && !process.env.BEZ_WEBP) {
   mapaWebp = JSON.parse(execFileSync("python3", [join(REPO, "scripts/paczka/webp.py"), join(OUT, "assets")], { stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 28 }).toString().trim() || "{}");

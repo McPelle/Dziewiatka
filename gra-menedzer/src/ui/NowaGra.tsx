@@ -10,7 +10,7 @@ import { ustawTryb, type TrybGry } from "../engine/tryby";
 import type { StanGry } from "../engine/types";
 import { OcenaOVR } from "./komponenty";
 import { Herb } from "./Herb";
-import { LogoLigi } from "./LogoLigi";
+import { LogoLigi, nazwaLogoSzczebla } from "./LogoLigi";
 import Svg, { Path } from "react-native-svg";
 import { kontur } from "../data/granice";
 import { KreatorKlubu } from "./KreatorKlubu";
@@ -291,7 +291,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
         <Pasek tytul={woj.label} pod={`Wybierz szczebel (IV liga → ${najnizsza(woj.label)})`} onBack={() => setWidok({ typ: "root" })} />
         <ScrollView contentContainerStyle={{ padding: 10, paddingBottom: 26 }}>
           {poziomy.map((p) => (
-            <Pozycja key={p.label} herb={<View style={{ width: 46, height: 38, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={`${p.label} ${woj.label}`} rozmiar={30} maxSzer={46} /></View>} tytul={p.label} pod={p.grupy.length > 1 ? grupyTxt(p.grupy.length) : nazwaLigi(p.grupy[0].nazwa)}
+            <Pozycja key={p.label} herb={<View style={{ width: 46, height: 38, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={nazwaLogoSzczebla(p.grupy.map((g) => g.nazwa), `${p.label} ${woj.label}`)} rozmiar={30} maxSzer={46} /></View>} tytul={p.label} pod={p.grupy.length > 1 ? grupyTxt(p.grupy.length) : nazwaLigi(p.grupy[0].nazwa)}
               onPress={() => p.grupy.length > 1 ? setWidok({ typ: "wojLevel", wi: widok.wi, label: p.label, grupy: p.grupy }) : otworzKluby(p.grupy[0].sciezkaId, p.grupy[0].idx, p.grupy[0].nazwa, { typ: "woj", wi: widok.wi })} />
           ))}
         </ScrollView>
@@ -307,7 +307,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
         <Pasek tytul={`${woj.label} · ${widok.label}`} pod="Wybierz grupę" onBack={() => setWidok({ typ: "woj", wi: widok.wi })} />
         <ScrollView contentContainerStyle={{ padding: 10, paddingBottom: 26 }}>
           {widok.grupy.map((g) => (
-            <Pozycja key={g.nazwa} tytul={nazwaLigi(g.nazwa)} onPress={() => otworzKluby(g.sciezkaId, g.idx, g.nazwa, { typ: "wojLevel", wi: widok.wi, label: widok.label, grupy: widok.grupy })} />
+            <Pozycja key={g.nazwa} herb={<View style={{ width: 46, height: 38, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={g.nazwa} rozmiar={30} maxSzer={46} /></View>} tytul={nazwaLigi(g.nazwa)} onPress={() => otworzKluby(g.sciezkaId, g.idx, g.nazwa, { typ: "wojLevel", wi: widok.wi, label: widok.label, grupy: widok.grupy })} />
           ))}
         </ScrollView>
       </View>

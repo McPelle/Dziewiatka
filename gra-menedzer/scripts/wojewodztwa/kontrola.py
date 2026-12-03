@@ -70,6 +70,17 @@ def main():
         h = c.get("herb")
         if h and h not in reczne and not os.path.exists(os.path.join(GRA, "assets/herby", f"{h}.png")) and not os.path.exists(os.path.join(GRA, "assets/herby", f"{h}.webp")):
             c.pop("herb", None); c.pop("herbZ", None)
+    # 1b. „barwy z herbu” tylko z prawdziwego herbu: po usunięciu zaślepki (szare „?” → #303030/#707070) kolory obrazu
+    #     zastępczego nie są barwami klubu — gra dobierze barwy jak dla klubu bez danych. Rezerwy: kolory herbu 1. drużyny.
+    po_n = {c["nazwaZrodlo"]: c for c in m["kluby"].values()}
+    bez_bh = 0
+    for c in m["kluby"].values():
+        if not c.get("barwyHerbu"):
+            continue
+        baza = po_n.get(REZ.sub("", c["nazwaZrodlo"]))
+        if c.get("herb") or (baza is not None and baza is not c and baza.get("herb")):
+            continue
+        c.pop("barwyHerbu", None); bez_bh += 1
     # 2. barwy: 90minut > futbolowo przy niezgodności
     from generuj import barwy_z_opisu
     zm_b = 0
@@ -105,7 +116,7 @@ def main():
             if g != zostaw and mecze.get((g, f), 0) == 0:
                 m["ligi"][g]["druzyny"].remove(f); m["ligi"][g]["liczba"] = len(m["ligi"][g]["druzyny"]); dubl += 1
     zapisz_json(os.path.join(d, "model.json"), m); zapisz_json(os.path.join(d, "herby.json"), hw)
-    log(f"kontrola: herby-zaślepki {len(usun)}, barwy 90minut zamiast futbolowo {zm_b}, pojemność nierealna usunięta {zm_p}, drużyna w dwóch grupach {dubl}")
+    log(f"kontrola: herby-zaślepki {len(usun)}, barwy z herbu-zaślepki usunięte {bez_bh}, barwy 90minut zamiast futbolowo {zm_b}, pojemność nierealna usunięta {zm_p}, drużyna w dwóch grupach {dubl}")
 
 
 if __name__ == "__main__":

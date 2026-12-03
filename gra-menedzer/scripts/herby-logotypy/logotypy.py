@@ -220,6 +220,16 @@ def _pdf_wektor(b: bytes, w: dict) -> Image.Image:
     return wyc.crop(wyc.getbbox())
 
 
+def zapisz_png(im: Image.Image, cel: str) -> None:
+    """Zapis atomowy (tymczasowy plik + rename) i tylko przy zmianie treści: trwający `expo export` nie złapie połowy pliku,
+    a niezmieniony emblemat zachowuje hash assetu w paczce (bez 404 przy budowie w trakcie odświeżania logotypów)."""
+    bb = io.BytesIO(); im.save(bb, "PNG", optimize=True); b = bb.getvalue()
+    if os.path.exists(cel) and open(cel, "rb").read() == b:
+        return
+    t = f"{cel}.{os.getpid()}.tmp"
+    open(t, "wb").write(b); os.replace(t, cel)
+
+
 _PAMIEC = {}
 
 
@@ -249,20 +259,26 @@ def ligi():
     wz = ["export const LOGA_LIG_WZORY: [RegExp, { src: ImageSourcePropType; prop: number }][] = ["]
     for e in EMBLEMATY:
         b = _bajty(e)
-        if not b:
-            log(f"  ! {e['klucz']}: brak pliku {e['url']} {e.get('zip', '')}"); continue
-        im = _pdf_wektor(b, e["pdf_wektor"]) if e.get("pdf_wektor") else Image.open(io.BytesIO(b)).convert("RGBA")
-        if e.get("naroznik"):
-            im = popraw_naroznik(im)
-        a = np.array(im)
-        if (a[..., 3] < 250).mean() > 0.05:
-            if max(im.size) > 2400:  # pliki drukarskie (np. 3640×6579) — najpierw zmniejszyć
-                s = 2400 / max(im.size); im = _premul(im, (round(im.width * s), round(im.height * s)))
-            im = kadruj_alfa(im)
-        else:
-            im = z_bialego(b)
         plik = f"assets/ligi/{e['klucz']}.png"
-        im.save(os.path.join(GRA, plik), optimize=True)
+        if not b:
+            # źródło chwilowo niedostępne: zostaje emblemat pobrany wcześniej (liga nie traci logo w logaLigGen.ts)
+            if not os.path.exists(os.path.join(GRA, plik)):
+                log(f"  ! {e['klucz']}: brak pliku {e['url']} {e.get('zip', '')}"); continue
+            log(f"  ~ {e['klucz']}: źródło niedostępne — zostaje {plik}")
+            im = Image.open(os.path.join(GRA, plik)).convert("RGBA"); b = None
+        else:
+            im = _pdf_wektor(b, e["pdf_wektor"]) if e.get("pdf_wektor") else Image.open(io.BytesIO(b)).convert("RGBA")
+        if b is not None:
+            if e.get("naroznik"):
+                im = popraw_naroznik(im)
+            a = np.array(im)
+            if (a[..., 3] < 250).mean() > 0.05:
+                if max(im.size) > 2400:  # pliki drukarskie (np. 3640×6579) — najpierw zmniejszyć
+                    s = 2400 / max(im.size); im = _premul(im, (round(im.width * s), round(im.height * s)))
+                im = kadruj_alfa(im)
+            else:
+                im = z_bialego(b)
+            zapisz_png(im, os.path.join(GRA, plik))
         prop = round(im.width / im.height, 3)
         wyn[e["klucz"]] = {"plik": plik, "zrodlo": e["url"] + (f" → {e['zip']}" if e.get("zip") else ""), "strona": e.get("strona"),
                            "ligi": e.get("dokladnie") or e.get("wzor"), "rozmiar": list(im.size), "proporcja": prop}
@@ -275,8 +291,10 @@ def ligi():
     w.append("};"); wz.append("];")
     # zapis atomowy (plik tymczasowy + rename): build/metro nie złapie połowy pliku bez LOGA_LIG_WZORY
     cel = os.path.join(GRA, "src/ui/logaLigGen.ts")
-    open(cel + ".tmp", "w", encoding="utf-8").write("\n".join(w + [""] + wz) + "\n")
-    os.replace(cel + ".tmp", cel)
+    tresc = "\n".join(w + [""] + wz) + "\n"
+    if not (os.path.exists(cel) and open(cel, encoding="utf-8").read() == tresc):  # bez zmian — metro nie przebudowuje
+        open(cel + ".tmp", "w", encoding="utf-8").write(tresc)
+        os.replace(cel + ".tmp", cel)
     return wyn
 
 
@@ -290,13 +308,14 @@ def main():
         except Exception as e:  # noqa: BLE001
             log(f"  ! {k}: {e}"); continue
         plik = os.path.join(WYJ, k + ".png")
-        im.save(plik, optimize=True)
+        zapisz_png(im, plik)
         zr[k] = {"nazwa": p["nazwa"], "plik": f"assets/ligi/{k}.png", "zrodlo": p["url"], "rozmiar": list(im.size),
                  "proporcja": round(im.width / im.height, 3), "uwagi": p.get("uwagi", "")}
         gotowe.append((k, im))
         log(f"  {k}: {im.size} ← {p['url']}")
     zr["_ligi"] = ligi()
-    json.dump(zr, open(os.path.join(TU, "dane", "zrodla_logotypow.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    cel = os.path.join(TU, "dane", "zrodla_logotypow.json")
+    json.dump(zr, open(cel + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(cel + ".tmp", cel)
     if "--podglad" in sys.argv and gotowe:
         c = Image.new("RGBA", (220 * len(gotowe), 220), (14, 29, 69, 255))
         for i, (_, im) in enumerate(gotowe):

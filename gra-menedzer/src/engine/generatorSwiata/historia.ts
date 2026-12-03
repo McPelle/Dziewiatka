@@ -326,16 +326,37 @@ export function rekordyArchiwum(lista: SezonHistorii[]): RekordKlubu[] {
   return out;
 }
 
+// Część stała historii (media, legendy, ludzie klubu, tradycje, sezony, puchary i rekordy z archiwum) zależy tylko od faktów
+// klubu, ziarna świata, szczebla startowego, rozegranych sezonów (i dla klubu gracza — jego historii i kariery trenera),
+// a nie od kolejki: liczona raz na taki zestaw danych. Co kolejkę przeliczane jest tylko to, co naprawdę się zmienia
+// (rywalizacje z bilansem, rekordy obecnej kadry, rekord wygranej, trofea, wstęp) — treść identyczna jak przy pełnym liczeniu.
+interface CzescStala { media: MediaKlubu; legendy: Legenda[]; postacie: Postac[]; tradycje: Tradycja[]; sezony: SezonHistorii[]; puchary: ReturnType<typeof pucharyKlubu>; rekordyArch: RekordKlubu[] }
+const _stale = new WeakMap<object, Map<string, CzescStala>>();
+function czescStala(s: StanGry, k: Klub, f: FaktyKlubu): CzescStala {
+  const st = stanSwiata(s);
+  const moj = k.id === s.mojKlub;
+  const klucz = [st.ziarno, st.startSezon, k.id, k.poziom, poziomStartowy(s, k.id), s.sezon, st.meta.sez[k.id]?.length ?? 0, s.ligi.map((l) => l.nazwa).join("/"),
+    JSON.stringify(f), moj ? JSON.stringify([s.historia ?? null, s.trenerKariera ?? null]) : ""].join("\u0001");
+  let mapa = _stale.get(s);
+  if (!mapa) { mapa = new Map(); _stale.set(s, mapa); }
+  const z = mapa.get(klucz);
+  if (z) return z;
+  const media = mediaKlubu(s, f);
+  const legendy = legendyKlubu(s, k, f);
+  const postacie = postacieKlubu(s, k, f);
+  const tradycje = tradycjeKlubu(s, k, f, legendy);
+  const sezony = sezonyKlubu(s, k, f);
+  const c: CzescStala = { media, legendy, postacie, tradycje, sezony, puchary: f.wlasny ? [] : pucharyKlubu(k.nazwa, f.woj), rekordyArch: rekordyArchiwum(sezony) };
+  mapa.set(klucz, c);
+  return c;
+}
+
 function generujHistorie(s: StanGry, k: Klub): HistoriaKlubu {
   const st = stanSwiata(s);
   const f = faktyKlubu(s, k);
-  const media = mediaKlubu(s, f);
+  const { media, legendy, postacie, tradycje, sezony, puchary, rekordyArch } = czescStala(s, k, f);
   const los = new Los(st.ziarno, "historia", k.id);
-  const legendy = legendyKlubu(s, k, f);
-  const postacie = postacieKlubu(s, k, f);
   const rywalizacje = rywalizacjeKlubu(s, k, f);
-  const tradycje = tradycjeKlubu(s, k, f, legendy);
-  const sezony = sezonyKlubu(s, k, f);
 
   // ——— Kalendarium ———
   const kal: WpisKalendarium[] = [];
@@ -353,7 +374,7 @@ function generujHistorie(s: StanGry, k: Klub): HistoriaKlubu {
     }
   }
   for (const x of sezony.filter((x) => x.zrodlo === "archiwum" && (x.wynik !== "utrzymanie" || x.miejsce === 1))) kal.push({ rok: x.sezon + 1, tekst: tekstSezonuArchiwum(x), zrodlo: "archiwum" });
-  if (!f.wlasny) for (const p of pucharyKlubu(k.nazwa, f.woj)) if (p.rok < st.startSezon) kal.push({ rok: p.rok + 1, tekst: `Puchar Polski na szczeblu ${p.woj === "centralne" ? "centralnym" : "ZPN"} (sezon ${sez(p.rok)}) — w finale ${p.wynik.replace(/(\d+)-(\d+)/g, "$1:$2")} z ${narzKlubu(p.finalista)}.`, zrodlo: "archiwum" });
+  for (const p of puchary) if (p.rok < st.startSezon) kal.push({ rok: p.rok + 1, tekst: `Puchar Polski na szczeblu ${p.woj === "centralne" ? "centralnym" : "ZPN"} (sezon ${sez(p.rok)}) — w finale ${p.wynik.replace(/(\d+)-(\d+)/g, "$1:$2")} z ${narzKlubu(p.finalista)}.`, zrodlo: "archiwum" });
   for (const t of s.trofeaKlubow?.[k.id] ?? []) if (!t.juniorzy) kal.push({ rok: t.sezon + 1, tekst: `${t.nazwa} (${t.rozgrywki}).`, zrodlo: "gra" });
   for (const x of sezony.filter((x) => x.zrodlo === "gra" && x.wynik !== "utrzymanie")) kal.push({ rok: x.sezon + 1, tekst: `${x.wynik === "mistrz" ? `Mistrzostwo ${dopLigi(x.liga)}` : x.wynik === "awans" ? `Awans z ${dopLigi(x.liga)}` : `Spadek z ${dopLigi(x.liga)}`} — ${x.miejsce}. miejsce (sezon ${sez(x.sezon)}).`, zrodlo: "gra" });
   if (f.zalozony) {
@@ -362,10 +383,11 @@ function generujHistorie(s: StanGry, k: Klub): HistoriaKlubu {
     if (nast - lat <= 6) kal.push({ rok: f.zalozony + nast, tekst: `${nazwaRocznicy(nast)} klubu — jubileusz w przygotowaniu.`, zrodlo: "fakt" });
   }
   kal.sort((a, b) => a.rok - b.rok);
-  const kalU = kal.filter((x, i) => kal.findIndex((y) => y.rok === x.rok && y.tekst === x.tekst) === i);
+  const bylo = new Set<string>(); // pierwsze wystąpienie pary (rok, tekst) — jak findIndex, bez przeglądu kwadratowego
+  const kalU = kal.filter((x) => { const kl = `${x.rok}\n${x.tekst}`; if (bylo.has(kl)) return false; bylo.add(kl); return true; });
 
   // ——— Rekordy ———
-  const rekordy: RekordKlubu[] = [...rekordyArchiwum(sezony)];
+  const rekordy: RekordKlubu[] = [...rekordyArch];
   const rekM = legendy.find((l) => l.tytul === "rekordzista występów");
   const rekG = [...legendy].sort((a, b) => b.gole - a.gole)[0];
   if (rekM) rekordy.push({ etykieta: "Najwięcej występów", wartosc: String(rekM.mecze), kto: pelne(rekM.osoba), zrodlo: "kronika" });

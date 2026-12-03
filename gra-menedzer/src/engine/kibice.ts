@@ -40,8 +40,20 @@ export function akcjeKibicow(s: StanGry, kd: Klub, kg: Klub, derby: boolean, ryz
   // oflagowanie płotu: flagi dzielnic, fanklubów, grup; młyn z gniazdowym
   const kd0 = kulturaTrybun(s, kd), kg0 = kulturaTrybun(s, kg);
   if (kd0.flagi.length >= 3) out.push({ min: 0, sektor: "gospodarzy", tekst: `🚩 Płot obwieszony flagami (${kd0.flagi.length}): ${kd0.flagi.slice(1, 5).map((f) => `„${f.tekst}”`).join(", ")}… ${kd0.gniazdowy ? `W ${kd0.mlyn.toLowerCase()} gniazdowy z megafonem i bęben.` : ""}` });
-  if (goscie && kg0.flagi.length >= 1) { const ek = kg0.flagi.filter((f) => f.typ === "ekipa"); const fl = [...ek, ...kg0.flagi.filter((f) => f.typ !== "ekipa").slice(0, Math.max(1, 3 - ek.length))]; out.push({ min: 0, sektor: "gosci", tekst: `🚩 W klatce gości zawisły flagi ${dopKlubu(kg.nazwa)}: ${fl.map((f) => `„${f.tekst}”`).join(", ")}${ek.length ? " — ekipa jak zawsze na wyjeździe" : ""}.` }); }
-  if (derby && szansa(0.12)) {
+  // Skala wyjazdu: „klatka” (wydzielony, ogrodzony sektor) jest na stadionach lig centralnych i imprez masowych; w klasie B
+  // kilku kibiców gości stoi za barierką przy linii — bez sektora, sektorówek i krzesełek do wyrywania.
+  const sk = sektorGosci(s, kd, derby);
+  const malaGrupa = gosciWidzow < 40, bezKlatki = !sk.klatka;
+  if (goscie && kg0.flagi.length >= 1) {
+    const ek = kg0.flagi.filter((f) => f.typ === "ekipa"); const fl = [...ek, ...kg0.flagi.filter((f) => f.typ !== "ekipa").slice(0, Math.max(1, 3 - ek.length))];
+    if (malaGrupa || bezKlatki) {
+      const ilu = gosciWidzow <= 4 ? "Garstka kibiców" : gosciWidzow < 10 ? "Kilku kibiców" : gosciWidzow < 20 ? "Kilkunastu kibiców" : gosciWidzow < 30 ? "Dwudziestu kilku kibiców" : gosciWidzow < 100 ? "Kilkudziesięciu kibiców" : `Ok. ${Math.round(gosciWidzow / 10) * 10} kibiców`;
+      const garstka = gosciWidzow <= 4; // „garstka” — rodzaj żeński; liczebniki („kilku”, „kilkunastu”) — forma nijaka
+      const gdzie = bezKlatki ? wybierz(["stoi za barierką przy linii", garstka ? "zajęła miejsce przy płocie za bramką" : "zajęło miejsce przy płocie za bramką", garstka ? "stanęła przy barierce obok ławki gości" : "stanęło przy barierce obok ławki gości", "stoi w rogu przy chorągiewce, z dala od miejscowych"]) : garstka ? "zajęła skrawek pustego sektora gości" : "zajęło skrawek pustego sektora gości";
+      out.push({ min: 0, sektor: "gosci", tekst: `🚩 ${ilu} ${dopKlubu(kg.nazwa)} ${gdzie}${fl.length ? `; na barierce zawisła flaga „${fl[0].tekst}”` : ""}.` });
+    } else out.push({ min: 0, sektor: "gosci", tekst: `🚩 W klatce gości zawisły flagi ${dopKlubu(kg.nazwa)}: ${fl.map((f) => `„${f.tekst}”`).join(", ")}${ek.length ? " — ekipa jak zawsze na wyjeździe" : ""}.` });
+  }
+  if (derby && !bezKlatki && !malaGrupa && szansa(0.12)) {
     const kto = szansa(0.5) ? "gosci" : "gospodarzy";
     const fl = (kto === "gosci" ? kd0 : kg0).flagi.find((f) => f.typ === "dzielnica" || f.typ === "fanklub") ?? (kto === "gosci" ? kd0 : kg0).flagi[0];
     out.push({ min: losInt(10, 40), sektor: kto, tekst: `🚩 Sensacja na trybunach: w sektorze ${kto === "gosci" ? "gości" : "gospodarzy"} wywieszono do góry nogami flagę „${fl.tekst}”, skradzioną kibicom ${kto === "gosci" ? kd.nazwa : kg.nazwa}. Drugi sektor wrze — według niepisanych zasad grupa, która straciła flagę, musi ją zwinąć na zawsze.`, transparent: `${fl.tekst} — DO GÓRY NOGAMI`, doping: kto === "gospodarzy" ? 2 : -2 });
@@ -49,6 +61,9 @@ export function akcjeKibicow(s: StanGry, kd: Klub, kg: Klub, derby: boolean, ryz
   // duży katalog zachowań kibiców (przed meczem, w trakcie, po; trybuna, klatka, dach, murawa, parking, miasto, dworzec)
   const ctx: Ctx = { D, G, miastoD: kd.miasto, miastoG: kg.miasto, teren: T, flagaD: kd0.flagi.find((f) => f.typ === "dzielnica" || f.typ === "fanklub")?.tekst ?? D, flagaG: kg0.flagi.find((f) => f.typ === "dzielnica" || f.typ === "fanklub")?.tekst ?? G, mlyn: kd0.mlyn };
   for (const { wzor, min, sektor } of losujAkcje({ dom: Math.min(1, kd0.pirotechnika / 0.9), gosc: Math.min(1, kg0.pirotechnika / 0.9) }, derby, ryzyko, goscie, ctx)) {
+    // bez ogrodzonego sektora albo z garstką gości: odpadają akcje „klatki” i sektora gości (sektorówka, krzesełka, siatka…)
+    if ((bezKlatki || malaGrupa) && (wzor.miejsce === "klatka" || /klatk|sektor\S* gości/i.test(wzor.tekst(ctx)))) continue;
+    if (malaGrupa && sektor === "gosci" && (wzor.miejsce === "dworzec" || wzor.miejsce === "miasto")) continue; // garstka nie oblepia miasta i nie jedzie „specjalem”
     out.push({ min, sektor, tekst: wzor.tekst(ctx), transparent: wzor.transparent?.(ctx), kara: wzor.kara, szkody: wzor.szkody, opoznienie: wzor.opoznienie, doping: wzor.doping,
       zatrzymani: wzor.zatrzymani ? losInt(wzor.zatrzymani[0], wzor.zatrzymani[1]) : undefined, wizual: wzor.wizual });
   }

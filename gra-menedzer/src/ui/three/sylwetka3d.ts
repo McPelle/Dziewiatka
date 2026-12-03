@@ -128,5 +128,21 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
   return syl;
 }
 
+const _qw = new THREE.Quaternion(), _os = new THREE.Vector3();
+/** Korekta postawy z sylwetki (dokładana co klatkę po mikserze, jak maniera osoby): u masywnych i z brzuszkiem ramiona
+ *  lekko odwiedzione — ręce opierają się o bok zamiast przenikać przez tułów. Wołać zaraz po nalozSylwetke (poza spoczynkowa). */
+export function postawaSylwetki(korzen: THREE.Object3D, s: Sylwetka): [THREE.Object3D, THREE.Quaternion][] {
+  const tl = Math.max(0, (s.budowa.bmi - 24.5) / 7);
+  const kat = Math.max(0, Math.min(0.22, (s.szer - 1) * 0.45 + tl * 0.08));
+  if (kat < 0.01) return [];
+  const wynik: [THREE.Object3D, THREE.Quaternion][] = [];
+  for (const [n, zn] of [["upperarm_l", 1], ["upperarm_r", -1]] as const) {
+    const b = korzen.getObjectByName(n); if (!b) continue;
+    b.getWorldQuaternion(_qw); _os.set(0, 0, 1).applyQuaternion(_qw.invert()); // oś „przód” w układzie kości
+    wynik.push([b, new THREE.Quaternion().setFromAxisAngle(_os.normalize(), kat * zn)]);
+  }
+  return wynik;
+}
+
 /** Sylwetka postaci (lub undefined dla postaci proceduralnej). */
 export const sylwetka = (g: THREE.Object3D | undefined): Sylwetka | undefined => g?.userData.sylwetka as Sylwetka | undefined;

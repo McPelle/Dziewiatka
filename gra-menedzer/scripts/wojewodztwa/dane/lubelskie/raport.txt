@@ -37,7 +37,7 @@ RAPORT GENERATORA — lubelskie (sezon 2026/2027)
    rok założenia                 176/250  (70%)
    artykuł Wikipedii              29/250  (11%)
    barwy (Wikipedia)             214/250  (85%)
-   barwy z herbu                 134/250  (53%)
+   barwy z herbu                 133/250  (53%)
    komplety strojów               12/250  (4%)
    przydomek                      21/250  (8%)
    herb                          249/250  (99%)
@@ -70,7 +70,7 @@ RAPORT GENERATORA — lubelskie (sezon 2026/2027)
    herb                      99%    99%   100%    99%    99%   100%    88%   100%    99%    99%     0%  |   99%
    rok założenia             58%    83%    79%    91%    58%    81%    62%    76%    90%    65%     0%  |   70%
    pojemność                 99%    75%    99%    76%    47%    97%    68%    95%    99%    77%     0%  |   72%
-   barwy                     46%    86%    65%    98%    54%    71%    74%    73%    91%    58%     0%  |  100%
+   barwy                     46%    86%    65%    98%    54%    71%    74%    73%    91%    58%     0%  |   99%
    stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%     0%  |    4%
    przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%     0%  |    8%
    kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    10%    17%    10%     6%     1%  |    5%

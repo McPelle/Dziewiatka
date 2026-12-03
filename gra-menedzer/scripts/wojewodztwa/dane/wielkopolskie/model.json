@@ -4989,8 +4989,8 @@
    "wiki": null,
    "herb": "3713",
    "barwyHerbu": [
-    "#101010",
-    "#10b090"
+    "#10b090",
+    "#f0f0f0"
    ]
   },
   "6984": {
@@ -6128,11 +6128,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3676": {
    "id": "3676",
@@ -6845,11 +6841,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3802": {
    "id": "3802",
@@ -6921,7 +6913,7 @@
    "herb": "3806",
    "barwyHerbu": [
     "#f0f0f0",
-    "#305090"
+    "#1090d0"
    ]
   },
   "1477": {
@@ -6972,10 +6964,6 @@
    "przydomek": null,
    "wiki": null,
    "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ],
    "barwy": [
     "#0057b8",
     "#ffffff"
@@ -7060,8 +7048,8 @@
    "wiki": null,
    "herb": "3798",
    "barwyHerbu": [
-    "#303030",
-    "#707070"
+    "#1010f0",
+    "#f0f010"
    ],
    "barwy": [
     "#0057b8",
@@ -8044,11 +8032,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "8078": {
    "id": "8078",
@@ -8229,8 +8213,8 @@
    "wiki": null,
    "herb": "9166",
    "barwyHerbu": [
-    "#303030",
-    "#707070"
+    "#f01030",
+    "#301030"
    ]
   },
   "3729": {
@@ -8484,8 +8468,8 @@
    "wiki": null,
    "herb": "8769",
    "barwyHerbu": [
-    "#303030",
-    "#707070"
+    "#307050",
+    "#101030"
    ]
   },
   "3862": {
@@ -8560,11 +8544,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "9676": {
    "id": "9676",
@@ -8584,11 +8564,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "6834": {
    "id": "6834",
@@ -8665,7 +8641,7 @@
    "herb": "3684",
    "barwyHerbu": [
     "#101010",
-    "#d0f0f0"
+    "#f01010"
    ],
    "barwy": [
     "#000000",
@@ -9195,8 +9171,8 @@
    "wiki": null,
    "herb": "3833",
    "barwyHerbu": [
-    "#303030",
-    "#707070"
+    "#f0f0f0",
+    "#101010"
    ]
   },
   "3745": {
@@ -9407,8 +9383,8 @@
    "wiki": null,
    "herb": "3823",
    "barwyHerbu": [
-    "#f0f0d0",
-    "#d0d0b0"
+    "#b01030",
+    "#50b030"
    ]
   },
   "3888": {
@@ -10267,7 +10243,7 @@
    "herb": "3790",
    "barwyHerbu": [
     "#f0f0f0",
-    "#d0d0d0"
+    "#f01010"
    ]
   },
   "3818": {
@@ -10424,8 +10400,8 @@
    "wiki": null,
    "herb": "6809",
    "barwyHerbu": [
-    "#303030",
-    "#101010"
+    "#101010",
+    "#103050"
    ]
   },
   "3807": {
@@ -10641,8 +10617,8 @@
    "wiki": null,
    "herb": "6475",
    "barwyHerbu": [
-    "#303030",
-    "#707070"
+    "#f0f0f0",
+    "#10b0d0"
    ]
   },
   "3795": {
@@ -10664,10 +10640,6 @@
    "przydomek": null,
    "wiki": null,
    "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ],
    "barwy": [
     "#ffffff",
     "#d7141a"
@@ -10767,8 +10739,8 @@
    "wiki": null,
    "herb": "3816",
    "barwyHerbu": [
-    "#303030",
-    "#707070"
+    "#f0f0f0",
+    "#109030"
    ]
   },
   "1473": {
@@ -11235,11 +11207,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3884": {
    "id": "3884",
@@ -11312,11 +11280,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "9506": {
    "id": "9506",
@@ -11360,11 +11324,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3875": {
    "id": "3875",
@@ -11731,11 +11691,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "9245": {
    "id": "9245",
@@ -11755,11 +11711,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3604": {
    "id": "3604",
@@ -12182,11 +12134,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3689": {
    "id": "3689",
@@ -12388,10 +12336,6 @@
    "przydomek": null,
    "wiki": null,
    "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ],
    "barwy": [
     "#ffd700",
     "#000000"
@@ -12489,11 +12433,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "9168": {
    "id": "9168",
@@ -12513,11 +12453,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3690": {
    "id": "3690",
@@ -12674,11 +12610,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "7488": {
    "id": "7488",
@@ -12848,11 +12780,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "7972": {
    "id": "7972",
@@ -13170,11 +13098,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "9970": {
    "id": "9970",
@@ -13425,11 +13349,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3670": {
    "id": "3670",
@@ -13602,11 +13522,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3748": {
    "id": "3748",
@@ -13712,8 +13628,8 @@
    "wiki": null,
    "herb": "7474",
    "barwyHerbu": [
-    "#f0f010",
-    "#101090"
+    "#101010",
+    "#f0f010"
    ],
    "barwy": [
     "#0057b8",
@@ -13764,8 +13680,8 @@
    "wiki": null,
    "herb": "3890",
    "barwyHerbu": [
-    "#d0d0d0",
-    "#b0b0b0"
+    "#101030",
+    "#f0f0f0"
    ]
   },
   "7205": {
@@ -14043,10 +13959,6 @@
    "przydomek": null,
    "wiki": null,
    "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ],
    "barwy": [
     "#ffffff",
     "#1b8a3a"
@@ -14097,10 +14009,6 @@
    "przydomek": null,
    "wiki": null,
    "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ],
    "barwy": [
     "#ffffff",
     "#d7141a"
@@ -14268,11 +14176,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3809": {
    "id": "3809",
@@ -14744,11 +14648,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3669": {
    "id": "3669",
@@ -14951,11 +14851,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "8771": {
    "id": "8771",
@@ -15000,11 +14896,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "6812": {
    "id": "6812",
@@ -15253,11 +15145,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "1474": {
    "id": "1474",
@@ -15335,11 +15223,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3921": {
    "id": "3921",
@@ -15359,11 +15243,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "3805": {
    "id": "3805",
@@ -15510,11 +15390,11 @@
    "przydomek": null,
    "wiki": null,
    "herb": "9982",
-   "nazwaZ": "nazwa jak 1. zespół (OKS 1926 Ostrów Wielkopolski) + II",
    "barwyHerbu": [
     "#f0f0f0",
-    "#305090"
-   ]
+    "#1090d0"
+   ],
+   "nazwaZ": "nazwa jak 1. zespół (OKS 1926 Ostrów Wielkopolski) + II"
   },
   "3922": {
    "id": "3922",
@@ -15608,11 +15488,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   },
   "8778": {
    "id": "8778",
@@ -15632,11 +15508,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null,
-   "barwyHerbu": [
-    "#303030",
-    "#707070"
-   ]
+   "herb": null
   }
  },
  "puchary": [
