@@ -412,8 +412,9 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
 function zapewnijBramkarza(s: StanGry) {
   const mk = s.kluby[s.mojKlub]; if (!mk || s.taktyka.sklad.length === 0) return;
   if (s.taktyka.sklad.some((id) => s.zawodnicy[id]?.poz === "BR")) return;
-  if (mk.zawodnicy.some((id) => { const z = s.zawodnicy[id]; return z?.poz === "BR" && dostepny(s, z); })) { // bramkarz jest — asystent układa od nowa
-    s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); s.taktyka.reczneSloty = true; return;
+  if (mk.zawodnicy.some((id) => { const z = s.zawodnicy[id]; return z?.poz === "BR" && dostepny(s, z); })) { // bramkarz jest — asystent (tryb auto) układa od nowa; ręczny skład gracza zostaje
+    if (s.taktyka.auto) { s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); s.taktyka.reczneSloty = true; }
+    return;
   }
   const wstaw = (id: string) => {
     const sk = s.taktyka.sklad; // ze slotami — pierwszy slot każdej formacji to BR; bez slotów — za najsłabszego

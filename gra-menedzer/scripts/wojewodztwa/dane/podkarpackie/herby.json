@@ -844,7 +844,9 @@
   "kolory": [
    "#101010",
    "#109010"
-  ]
+  ],
+  "obrobka": "alfa",
+  "uwaga": "plik bazaherbow.pl ma własną przezroczystość — wycięcie bieli od krawędzi przebijało białe pole tarczy; użyty kanał alfa pliku (kadrowanie, premultiplikacja, 256 px)"
  },
  "6158": {
   "status": "nowy",
@@ -3232,10 +3234,13 @@
   "zrodloTyp": "reczne",
   "strona": "https://lazy-lazowianka.futbolowo.pl/club/38549",
   "opis": "futbolowo.pl: LKS Munina (klub 38549, B Klasa Jarosław 2026/27); ten sam znak co Delin Munina w bazaherbow.pl (poprzednia nazwa), napis LKS MUNINA",
+  "obrobka": "obrys",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/3/c/17ee5811f185bf1e9dba26d02fa7b40482e2e3.png",
   "kolory": [
-   "#f0f0f0",
-   "#105090"
-  ]
+   "#105090",
+   "#f0f0f0"
+  ],
+  "uwaga": "tło pliku (niebiesko-biała tekstura) usunięte zalaniem od krawędzi do czarnego obrysu tarczy; wynik obejrzany na arkuszu"
  },
  "1248": {
   "status": "nowy",

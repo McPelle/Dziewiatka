@@ -1,4 +1,5 @@
 import { GRUPY_KIBICOW_GEN, uzupelnij } from "./wojewodztwaGenDane";
+import { stosujGrupy } from "./kibiceSiec";
 // Prawdziwe grupy kibicowskie (ultras, ekipy, fankluby), nazwy trybun i zgody — tylko potwierdzone w źródłach
 // (Wikipedia, prasa, serwisy kibicowskie, m.in. stadionowioprawcy.net). Używane WYŁĄCZNIE do flag na płotach i opisu
 // trybun; incydenty w grze nigdy nie są przypisywane konkretnej grupie — zawsze „kibicom klubu".
@@ -7229,3 +7230,4 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
  }
 };
 uzupelnij(GRUPY_KIBICOW, GRUPY_KIBICOW_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+stosujGrupy(GRUPY_KIBICOW); // listy zgód/kos wg relacji z całego kraju (scripts/kibice): byłe usunięte, aktualne dopisane

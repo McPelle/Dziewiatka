@@ -195,7 +195,8 @@ import { parametryTwarzy } from "./twarzParametry";
 import { kolorSkory3D, kolorWlosow3D, lysyModel } from "./twarzModelu";
 import type { Zawodnik } from "../../engine/types";
 import { dnaOsoby } from "../../engine/dna";
-import { budowaOsoby, type BudowaCiala } from "../../engine/budowa";
+import type { BudowaCiala } from "../../engine/budowa";
+import { budowaZawodnika } from "../../engine/budowaGra";
 import { um } from "../../engine/umiejetnosci";
 /** Kolor skóry i włosów 3D zgodny z portretem zawodnika w grze (karnacja wg kraju). */
 export function wyglad3D(z?: Zawodnik, ctx: { poziom?: number } = {}): { budowa?: BudowaCiala; skocz?: number;  twarzOs?: OsobaTwarzy; dna?: number; rola?: "zawodnik" | "bramkarz"; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean } {
@@ -204,9 +205,9 @@ export function wyglad3D(z?: Zawodnik, ctx: { poziom?: number } = {}): { budowa?
   const twarzOs: OsobaTwarzy = { dna: dnaOsoby("zawodnik", z.id, z.dna), seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: z.poz === "BR" ? "bramkarz" : "zawodnik", cechy: z.twarz };
   const p = parametryTwarzy(twarzOs);
   const hex = (c: THREE.Color) => "#" + c.getHexString(THREE.SRGBColorSpace);
-  // budowa ciała (wzrost/waga/BMI/somatotyp) — te same liczby co w profilu zawodnika; poziom ligi, gdy scena go zna
+  // budowa ciała (wzrost/waga/BMI/somatotyp) — te same liczby co w profilu zawodnika (engine/budowaGra); poziom ligi, gdy scena go zna
   let budowa: BudowaCiala | undefined, skocz: number | undefined;
-  try { budowa = budowaOsoby({ ...z, dna: twarzOs.dna }, z.poz === "BR" ? "bramkarz" : "zawodnik", { wiek: z.wiek, pozycja: z.pozS ?? z.poz, kraj: z.kraj, poziom: ctx.poziom }); } catch { budowa = undefined; }
+  try { budowa = budowaZawodnika(z, ctx.poziom); } catch { budowa = undefined; }
   try { skocz = um(z, "skocz"); } catch { skocz = undefined; }
   return { budowa, skocz, twarzOs, dna: twarzOs.dna, rola: twarzOs.rola as "zawodnik" | "bramkarz", osoba: z.id, skora: hex(kolorSkory3D(p)), wlosy: hex(kolorWlosow3D(p)), lysy: lysyModel(p),
     styl: [0, 1, 2, 3, 4, 2, 2, 2][p.fryzura] ?? 0, zarost: p.zarost >= 2 && p.zarost <= 4, siwy: false /* siwizna już w kolorze włosów */ };

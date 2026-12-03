@@ -14,7 +14,7 @@ export { generujOprawe, NAZWA_RODZAJU_GEN, type OpcjeOprawy } from "./oprawa";
 export { okazjeMeczu, meczeDomowe } from "./okazje";
 export { atmosferaMeczu, type StanTrybun } from "./atmosfera";
 export { wyjazdKibicow } from "./wyjazd";
-export { relacjaMeczu, zgodyKlubu, kosyKlubu } from "./relacje";
+export { relacjaMeczu, zgodyKlubu, kosyKlubu, relacjeKlubuOpis } from "./relacje";
 export { doping, realnaPrzyspiewka, przyspiewkiKlubu, filtrPrzyspiewek } from "./doping";
 export { wpisyPrzedmeczowe, kibiceNaMinute, kibicePoMeczu, linijkaKomentatora, pogodaZeStanu } from "./relacja";
 export { tozsamosc, MOTYWY_REGIONU } from "./tozsamosc";

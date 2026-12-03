@@ -2,6 +2,7 @@
 // (z twarzami i mimiką), trener na środku gestykuluje; reakcja drużyny na mowę (radość / spokój / zwieszone głowy).
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
+import { budowaTreneraGracza } from "../../engine/budowaGra";
 import * as THREE from "three";
 import { uproscMaterialy } from "./stadion3d";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -149,7 +150,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       if (przerwa) rekwizyty(p, i, m, k.baza);
     });
     // trener na środku
-    const trener = stworzPostac({ dna: s.trenerDna, rola: "trener", osoba: "trener-moj", twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
+    const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(0, 0, 0.6); trener.g.rotation.y = Math.PI; scena.add(trener.g);
     // przerwa: tablica taktyczna na stojaku i bidon, który trener kopie przy ochrzanie
     let kopany: THREE.Group | null = null; const kopV = new THREE.Vector3(); let kopniety = false;

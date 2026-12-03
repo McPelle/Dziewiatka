@@ -2688,6 +2688,56 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Rolnik Lasocice": 500, // http://www.90minut.pl/skarb.php?id_klub=7909&id_sezon=109
   "UKS Karnków": 600, // http://www.90minut.pl/skarb.php?id_klub=10965&id_sezon=109
   "Widawa Wilków": 300, // http://www.90minut.pl/skarb.php?id_klub=18271&id_sezon=109
+  "Amator Rudziniec": 400, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-lks-amator/stadion-114073.html
+  "Brama Olsztyn": 100, // ten sam obiekt co „Naki Olsztyn” (Boisko UKS Naki, Juliana Tuwima 22, Olsztyn — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Naki Olsztyn”
+  "Czarni II Kozłowa Góra": 250, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-mosir-koz%2526%2523322owa-g%25F3ra/stadion-55183.html
+  "Feniks Łasin": 200, // ten sam obiekt co „Piast Łasin” (Boisko piłkarskie, Tysiąclecia 3, Łasin — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Piast Łasin”
+  "GKS III Katowice": 1000, // ten sam obiekt co „Podlesianka Katowice” (Ośrodek Sportowy Kolejarz, Alfreda 1, Katowice — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Podlesianka Katowice”
+  "Harpagan Gliwice": 200, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-w-smolnicy/stadion-114075.html
+  "Ikar II Odporyszów": 500, // ten sam obiekt co „Ikar Odporyszów” (Stadion LKS Ikar, Jana Pawła II 5, Odporyszów — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Ikar Odporyszów”
+  "Iskra Połomia": 200, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-ul-s%25C5%2582oneczna/stadion-114109.html
+  "KS 1947 Wielopole": 250, // ten sam obiekt co „KS Wielopole” (Boisko piłkarskie ,,OSP Wielopole", Podleśna 21B, Rybnik — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „KS Wielopole”
+  "KS Zabrze-Grzybowice": 250, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-grzybowicki-ks-zabrze/stadion-89283.html
+  "Korona Bargłówka": 100, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-ul-kopani%25C5%2584ska/stadion-114076.html
+  "LKS II Bujaków": 600, // ten sam obiekt co „LKS Bujaków” (Boisko LKS 45 Bujaków, Szkolna 3a, Bujaków — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „LKS Bujaków”
+  "Leśnik Łącza": 300, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-le%25C5%259Bnika/stadion-114070.html
+  "Lotnik II Kościelec": 1000, // ten sam obiekt co „Lotnik Kościelec” (Boisko LKS Lotnik, Wolności 98, Kościelec — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Lotnik Kościelec”
+  "Naprzód II Żernica": 1130, // ten sam obiekt co „Naprzód Żernica” (Boisko LKS Naprzód, Górnicza 35, Żernica — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Naprzód Żernica”
+  "Naprzód Wieszowa": 400, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/naprz%25C3%25B3d-arena/stadion-114080.html
+  "Olimpia Pławniowice": 400, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-w-p%25C5%2582awniowicach/stadion-114071.html
+  "Olza II Pogwizdów": 570, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-w-pogwizdowie/stadion-114003.html
+  "Orlik II Przodkowo": 580, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski-przodkowo/stadion-16707.html
+  "Orlęta II Reda": 800, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-moksir/stadion-4792.html
+  "Orzeł Biały II Piekary Śląskie": 2000, // ten sam obiekt co „Orzeł Biały Piekary Śląskie” (Boisko KS Orzeł Biały, Zofii Nałkowskiej 20, Piekary Śląskie — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Orzeł Biały Piekary Śląskie”
+  "Orzeł Koty": 200, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-w-kotach/stadion-114110.html
+  "Orzeł Zabłocie": 300, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-w-zab%25C5%2582ociu/stadion-114124.html
+  "Pilica II Koniecpol": 1000, // ten sam obiekt co „Pilica Koniecpol” (Stadion Miejski, Chrząstowska 55, Koniecpol — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Pilica Koniecpol”
+  "Pogoń II Prabuty": 2000, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/miejski-stadion-sportowy-w-prabutach/stadion-82511.html
+  "Pogoń Ziemięcice": 800, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-w-ziemi%25C4%2599cicach/stadion-114072.html
+  "Promień II Glinica": 200, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-w-glinica/stadion-56591.html
+  "Promyk Golasowice": 300, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-w-golasowicach/stadion-114130.html
+  "Rekord II Bielsko-Biała": 2000, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-bts-rekord/stadion-11534.html
+  "Rekord III Bielsko-Biała": 2000, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-bts-rekord/stadion-11534.html
+  "Rozbark II Bytom": 2000, // ten sam obiekt co „Rozbark Bytom” (Stadion GKS Rozbark, Juliana Tuwima 43, Bytom — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Rozbark Bytom”
+  "Ruch III Chorzów": 350, // ten sam obiekt co „UKS Ruch Chorzów” (Kompleks Boisk „Kresy”, Wolności 139, Chorzów — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „UKS Ruch Chorzów”
+  "Silesia II Miechowice": 200, // ten sam obiekt co „Silesia Miechowice” (Stadion KS Silesia Miechowice, Dzierżonia 21, Bytom — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Silesia Miechowice”
+  "Sparta II Lubliniec": 2000, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-lubliniec/stadion-22054.html
+  "Sparta II Sycewice": 700, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-szkolny-w-sycewicach/stadion-73576.html
+  "Sparta II Szczekociny": 1000, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski-w-szczekocinach/stadion-56555.html
+  "Start Kleszczów": 200, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-ul-brzozowa/stadion-114077.html
+  "Stilon II Gorzów Wielkopolski": 200, // ten sam obiekt co „Maksymilian Gorzów Wielkopolski” (Stadion OSiR, Olimpijska 1, Gorzów Wielkopolski — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Maksymilian Gorzów Wielkopolski”
+  "Stradom II Częstochowa": 960, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-stradom-w-cz%2526%2523281stochowa/stadion-56553.html
+  "Tempo II Paniówki": 250, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-tempo-pani%25C3%25B3wki/stadion-75234.html
+  "Tylko Lechia II Gdańsk": 250, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-mosir-w-gda%25C5%2584sku-obok/stadion-99493.html
+  "Tytan Mrocza": 1000, // ten sam obiekt co „Tarpan Mrocza” (Stadion Miejski, Sportowa 1, Mrocza — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Tarpan Mrocza”
+  "Tęcza Zendek": 150, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-jasionek/stadion-114079.html
+  "UKS Warszowice": 250, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-w-warszowicach/stadion-114129.html
+  "Unia II Kalety": 200, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski-w-kaletach/stadion-56574.html
+  "Unia II Solec Kujawski": 2000, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-osir/stadion-4716.html
+  "Unia II Strzybnica": 1500, // ten sam obiekt co „Unia Strzybnica” (Boisko UKS Unia, Armii Krajowej 24, Tarnowskie Góry — protokoły regiowyniki.pl); pojemność ze źródła przy wpisie „Unia Strzybnica”
+  "Unia II Wąbrzeźno": 3000, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski-w-wae%2585brze%25C5%25BAnie/stadion-66432.html
+  "Walka II Zabrze": 350, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-gks-walka-makoszowy-obok/stadion-75264.html
+  "Zieloni II Żarki": 700, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski-%2526%2523379arki/stadion-24886.html
 };
 
 /** Prawdziwa pojemność stadionu klubu (jeśli udokumentowana). */

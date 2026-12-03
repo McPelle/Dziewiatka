@@ -176,7 +176,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "GKS II Drwinia": { stadion: "Stadion GKS Drwinia", adres: "Grobla 146, 32-709 Drwinia" },
   "GKS II Kołbacz": { stadion: "Stadion Sportowy", adres: "Anny Jagiellonki, 74-106 Kołbacz" },
   "GKS II Kołbaskowo/Przecław": { stadion: "Stadion SKF Zryw", adres: "Kołbaskowo 87g, 72-001" },
-  "GKS II Żukowo": { adres: "Gdańska 48, 83-330 Żukowo" },
+  "GKS II Żukowo": { stadion: "Stadion w Żukowie", adres: "Gdańska 48, 83-330 Żukowo" }, // stadion: https://regiowyniki.pl/mecz/303771/Pilka_Nozna/Pomorskie/Klasa_B/
   "GKS Kołbacz": { stadion: "Stadion Sportowy", adres: "Anny Jagiellonki, 74-106 Kołbacz" },
   "GKS Kołbaskowo/Przecław": { stadion: "Stadion SKF Zryw", adres: "Kołbaskowo 87g, 72-001" },
   "GKS Kołczygłowy": { stadion: "Stadion Piłkarski", adres: "ul. 22 Lipca 3, 77-140 Kołczygłowy" },
@@ -386,12 +386,12 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "LKS Szaflary": { stadion: "Stadion LKS Szaflary", adres: "Suskiego 164b, Szaflary" },
   "LKS Szymbark": { stadion: "Stadion Piłkarski W Szymbarku-im. Kazimierza Szury", adres: "Szymbark 703" },
   "LKS Uście Gorlickie": { stadion: "Boisko LKS Uście Gorlickie", adres: "Uście Gorlickie 296" },
-  "LKS Waplewo Wielkie": { adres: "Waplewo Wielkie, 82-410 Stary Targ" },
+  "LKS Waplewo Wielkie": { stadion: "Stadion LKS Waplewo Wielkie", adres: "Waplewo Wielkie, 82-410 Stary Targ" }, // stadion: https://regiowyniki.pl/mecz/303605/Pilka_Nozna/Pomorskie/Klasa_B/
   "LKS Wietrzychowice": { stadion: "Stadion LKS Wietrzychowice", adres: "Wietrzychowice 38" },
   "LKS Wójtowa": { stadion: "Stadion Piłkarski LKS Wójtowa", adres: "Wójtowa 54" },
   "LKS Zagórzany": { stadion: "Stadion LKS Zagórzany", adres: "Zagórzany 713" },
   "LKS Ładna": { stadion: "Boisko LKS Ładna", adres: "Ładna 49a, 33-156 Skrzyszów" },
-  "LKS Łebunia": { adres: "Łebunia 22, 84-312 Cewice" },
+  "LKS Łebunia": { stadion: "Stadion Gminny w Cewicach", adres: "Łebunia 22, 84-312 Cewice" }, // stadion: https://www.europlan-online.de/stadion-gminny-w-cewicach/stadion-82513.html
   "LKS Łużna": { stadion: "Stadion Sportowy", adres: "Łużna 623" },
   "LKS Łęka": { stadion: "LKS ŁĘKA STADION", adres: "Łęka 50, 33-322 Korzenna" },
   "LKS Śledziejowice": { stadion: "Stadion LKS Śledziejowice", adres: "Niedzielskich 28, Śledziejowice" },
@@ -636,7 +636,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Płomień Limanowa": { stadion: "Boisko LKS Płomień", adres: "Michała Dudka 12, Limanowa" },
   "Płomień Myślino": { stadion: "Stadion Gminny Myślino", adres: "Myślino 2, 78-120" },
   "Raba Dobczyce": { stadion: "Stadion KS Raba", adres: "Podgórska 3, Dobczyce" },
-  "Raba II Książnice": { adres: "Książnice 3, 32-013 Niegowić" },
+  "Raba II Książnice": { stadion: "Boisko LKS Raba Książnice", adres: "Książnice 3, 32-013 Niegowić" }, // stadion: https://regiowyniki.pl/mecz/301649/Pilka_Nozna/Malopolskie/Klasa_B/
   "Raba Książnice": { stadion: "Boisko LKS Raba Książnice", adres: "Książnice 3, 32-013 Niegowić" }, // stadion: https://regiowyniki.pl/mecz/301637/Pilka_Nozna/Malopolskie/Klasa_A/
   "Radew Białogórzyno": { stadion: "Boisko LZS Radew", adres: "Białogórzyno 71, 78-200" },
   "Radowia Radowo Małe": { stadion: "Boisko LKS Radowia", adres: "Radowo Małe 96, 72-314" },
@@ -796,7 +796,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Unia Gniewkowo": { stadion: "Stadion Miejski im. Mariana Teppera", adres: "Parkowa 2b, Gniewkowo" },
   "Unia II Dolice": { stadion: "Stadion Gminny", adres: "stadion ul. Kolejowa; klub ul. Ogrodowa 16, 73-115 Dolice" },
   "Unia II Gniewkowo": { stadion: "Stadion Miejski im. Mariana Teppera", adres: "Parkowa 2b, Gniewkowo" },
-  "Unia II Tarnów": { adres: "ul. Traugutta 5a, 33-101 Tarnów" },
+  "Unia II Tarnów": { stadion: "Stadion Sportowy TOSiR", adres: "ul. Traugutta 5a, 33-101 Tarnów" }, // stadion: https://regiowyniki.pl/mecz/299629/Pilka_Nozna/Malopolskie/Liga_okregowa/
   "Unia Klawkowo": { stadion: "Boisko Unia Klawkowo", adres: "Dębowa (Boisko przy ul. Leśnej) 3, Klawkowo" },
   "Unia Leszcze": { stadion: "Boisko sportowe KS Unia Leszcze", adres: "Jerzyce 1, Leszcze" },
   "Unia Niedomice": { stadion: "KS ŚKS Unia Niedomice", adres: "Osiedle 30, Niedomice" },
@@ -808,7 +808,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Unison Machowino": { stadion: "Boisko KS Unison" },
   "Uran Łukowica": { stadion: "Stadion w Świdniku", adres: "Łukowica 22" },
   "Urania Udorpie": { stadion: "Boisko sportowe KS Urania Udorpie", adres: "Orla 6, Udorpie" },
-  "Victoria 1918 II Jaworzno": { adres: "Celników 3, 43-608 Jaworzno" },
+  "Victoria 1918 II Jaworzno": { stadion: "Stadion GKS Victorii Jaworzno w Jaworznie - Jeleniu", adres: "Celników 3, 43-608 Jaworzno" }, // stadion: https://regiowyniki.pl/mecz/301523/Pilka_Nozna/Malopolskie/Klasa_B/
   "Victoria 1918 Jaworzno": { stadion: "Stadion Miejski w Jaworznie", adres: "ul. Krakowska 8, 43-600 Jaworzno" },
   "Victoria Czernikowo": { stadion: "Stadion Gminny", adres: "Gimnazjalna 1, Czernikowo" },
   "Victoria Dąbrówka": { stadion: "Stadion Victoria Dąbrówka", adres: "Dąbrówka 36B, Dąbrówka" },
@@ -946,7 +946,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Żelki Żelkowo": { stadion: "Stadion Sportowy w Żelkowie", adres: "Żelkowo 26, Żelkowo" },
   "Żubr Gawłówek": { stadion: "Boisko piłkarskie", adres: "Gawłówek 63, 32-708 Dziewin" },
   "Żuraw Krzeszów": { stadion: "Boisko LKS Żuraw", adres: "Krzeszów 82A" },
-  "Żuławy II Nowy Dwór Gdański": { adres: "Warszawska 22, 82-100 Nowy Dwór Gdański" },
+  "Żuławy II Nowy Dwór Gdański": { stadion: "Stadion Miejski w Nowym Dworze Gdańskim", adres: "Warszawska 22, 82-100 Nowy Dwór Gdański" }, // stadion: https://www.europlan-online.de/stadion-miejski-w-nowy-dw%25C3%25B3r-gda%25C5%2584ski/stadion-79338.html
   // audyt danych klubów (runda 10 woj.)
   "Orzeł Szlichtyngowa": {stadion: "Boisko w Szlichtyngowej", adres: "Szkolna 1, 67-407 Szlichtyngowa"},
   "Pomorzanin Toruń": {stadion: "Stadion Miejski im. Grzegorza Duneckiego", adres: "ul. Gen. J. Bema 23/29, 87-100 Toruń"},
@@ -1046,6 +1046,12 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Sparta Łubianka": { stadion: "Boisko sportowe", adres: "św. Andrzeja Boboli, Pigża" }, // https://regiowyniki.pl/mecz/300164/Pilka_Nozna/Kujawsko-Pomorskie/Klasa_B/
   "Sęp Droginia": { stadion: "LKS Sęp Droginia", adres: "Droginia 314, Myślenice" }, // https://regiowyniki.pl/mecz/300496/Pilka_Nozna/Malopolskie/Klasa_B/
   "Zryw Królówka": { stadion: "Boisko LKS Naprzód", adres: "23, Sobolów" }, // https://regiowyniki.pl/mecz/301064/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Arka II Gdynia": { stadion: "Narodowy Stadion Rugby", adres: "Kazimierza Górskiego 10, Gdynia" }, // https://regiowyniki.pl/mecz/305502/Pilka_Nozna/Pomorskie/4_Liga/
+  "Jurand Lasowice Wielkie": { stadion: "Boisko LKS Jurand", adres: "117, Lasowice Wielkie" }, // https://regiowyniki.pl/mecz/305161/Pilka_Nozna/Pomorskie/Klasa_A/
+  "LKS II Niedźwiedź": { stadion: "Stadion LKS Niedźwiedź", adres: "3A, Niedźwiedź" }, // https://regiowyniki.pl/mecz/299325/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Lew II Lębork": { stadion: "Stadion Miejski w Lęborku — boczne boisko", adres: "Kusocińskiego 56, 84-300 Lębork" }, // https://www.europlan-online.de/stadion-miejski-w-l%25C4%2599borku-obok/stadion-99968.html
+  "Tylko Lechia Gdańsk": { stadion: "Stadion MOSiR — boczne boisko", adres: "ul. Traugutta 29, 80-221 Gdańsk" }, // https://www.europlan-online.de/stadion-mosir-w-gda%25C5%2584sku-obok/stadion-99493.html
+  "Tylko Lechia II Gdańsk": { stadion: "Stadion MOSiR — boczne boisko", adres: "ul. Traugutta 29, 80-221 Gdańsk" }, // https://www.europlan-online.de/stadion-mosir-w-gda%25C5%2584sku-obok/stadion-99493.html
 };
 
 export function nalozRegionalne(kluby: KlubDane[]): void {

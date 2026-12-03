@@ -5828,5 +5828,602 @@
    "barwy": "niebiesko-pomarańczowe",
    "oswietlenie": "brak"
   }
+ },
+ "7638": {
+  "id": "21650",
+  "nazwa90": "KS Zgórsko",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21650&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7633": {
+  "id": "21700",
+  "nazwa90": "Apollo Dulcza Mała",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21700&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7393": {
+  "id": "20760",
+  "nazwa90": "Sprint Żarówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20760&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "6993": {
+  "id": "19933",
+  "nazwa90": "Hetman Dąbrówka Wisłocka",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19933&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6733": {
+  "id": "18032",
+  "nazwa90": "LKS Wierzchowiny",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18032&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1229": {
+  "id": "8807",
+  "nazwa90": "Jamnica Dulcza Wielka",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VI - Mielec",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8807&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 300,
+   "wymiary": "105 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "962": {
+  "id": "7271",
+  "nazwa90": "Raniżovia Raniżów",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7271&id_sezon=109",
+   "rok": 1952,
+   "zalozenie": "24 października 1952",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 800,
+   "wymiary": "107 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "7394": {
+  "id": "1866",
+  "nazwa90": "Zryw Dzikowiec",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1866&id_sezon=109",
+   "barwy": "zielono-czarne",
+   "pojemnosc": 400,
+   "wymiary": "106 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6154": {
+  "id": "7268",
+  "nazwa90": "Ostrovia Ostrowy Baranowskie",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7268&id_sezon=109",
+   "barwy": "zielono-czarne",
+   "pojemnosc": 150,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6078": {
+  "id": "7276",
+  "nazwa90": "Kolbuszowianka II Kolbuszowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7276&id_sezon=109",
+   "barwy": "zielono-biało-czerwone",
+   "wymiary": "110 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6070": {
+  "id": "9256",
+  "nazwa90": "Vigor Trzęsówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9256&id_sezon=109",
+   "barwy": "niebiesko-żółte",
+   "oswietlenie": "brak"
+  }
+ },
+ "6062": {
+  "id": "9483",
+  "nazwa90": "Błękitni Komorów (k. Kolbuszowej)",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9483&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "6060": {
+  "id": "8429",
+  "nazwa90": "Ceramika Hadykówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8429&id_sezon=109",
+   "rok": 2002,
+   "zalozenie": "30 września 2002",
+   "barwy": "czerwono-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "6059": {
+  "id": "8842",
+  "nazwa90": "LZS Krzątka",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8842&id_sezon=109",
+   "rok": 2001,
+   "zalozenie": "24 października 2001",
+   "barwy": "żółto-zielone",
+   "pojemnosc": 400,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "1150": {
+  "id": "7266",
+  "nazwa90": "Marmury Przyłęk",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7266&id_sezon=109",
+   "pojemnosc": 2000,
+   "wymiary": "96 x 46 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1147": {
+  "id": "8078",
+  "nazwa90": "Wilga Widełka",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8078&id_sezon=109",
+   "barwy": "zielono-czarne",
+   "pojemnosc": 300,
+   "wymiary": "105 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1140": {
+  "id": "7594",
+  "nazwa90": "LKS Hucina",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7594&id_sezon=109",
+   "wymiary": "120 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1114": {
+  "id": "6726",
+  "nazwa90": "Korona Majdan Królewski",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6726&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1042": {
+  "id": "7294",
+  "nazwa90": "Huragan Przedbórz",
+  "grupa90": "Klasa B 2026/2027, grupa: Rzeszów VII - Kolbuszowa",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7294&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "wymiary": "102 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6145": {
+  "id": "11820",
+  "nazwa90": "Transdźwig Stale",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11820&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 300,
+   "wymiary": "110 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6068": {
+  "id": "9479",
+  "nazwa90": "Płomień Chmielów",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9479&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6065": {
+  "id": "9480",
+  "nazwa90": "LZS Cygany",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9480&id_sezon=109",
+   "barwy": "czarno-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "6064": {
+  "id": "6738",
+  "nazwa90": "Łęg Kopcie",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6738&id_sezon=109",
+   "barwy": "czarno-niebieskie",
+   "wymiary": "110 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6063": {
+  "id": "6715",
+  "nazwa90": "Wspólnota Serbinów (Tarnobrzeg)",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6715&id_sezon=109",
+   "barwy": "zielono-czarne",
+   "pojemnosc": 800,
+   "wymiary": "90 x 45 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1122": {
+  "id": "9481",
+  "nazwa90": "Kolejarz Knapy",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9481&id_sezon=109",
+   "barwy": "biało-niebieske",
+   "pojemnosc": 400,
+   "wymiary": "100 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1112": {
+  "id": "9004",
+  "nazwa90": "Unia Skowierzyn",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9004&id_sezon=109",
+   "barwy": "żółto-czarno-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "1111": {
+  "id": "9003",
+  "nazwa90": "Sokół Sokolniki (k. Stalowej Woli)",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9003&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "102 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1033": {
+  "id": "8428",
+  "nazwa90": "Strzelec Dąbrowica",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8428&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 800,
+   "wymiary": "95 x 60 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "1031": {
+  "id": "8484",
+  "nazwa90": "San Wrzawy",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8484&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "98 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "10027": {
+  "id": "28506",
+  "nazwa90": "Słowianin II Grębów",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28506&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "10026": {
+  "id": "28505",
+  "nazwa90": "GAS Baranów Sandomierski",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28505&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6148": {
+  "id": "1044",
+  "nazwa90": "Iskra Sobów (Tarnobrzeg)",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola I",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1044&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 600,
+   "wymiary": "102 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "8054": {
+  "id": "23210",
+  "nazwa90": "Herosi Krzaki-Słomiana",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23210&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6736": {
+  "id": "10565",
+  "nazwa90": "Korona Bojanów",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10565&id_sezon=109",
+   "barwy": "niebiesko-czarne",
+   "pojemnosc": 300,
+   "wymiary": "102 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6146": {
+  "id": "860",
+  "nazwa90": "LZS Turbia",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=860&id_sezon=109",
+   "barwy": "bialo-niebieskie",
+   "pojemnosc": 700,
+   "wymiary": "104 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6056": {
+  "id": "9005",
+  "nazwa90": "Huragan Zdziechowice",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9005&id_sezon=109",
+   "rok": 1952,
+   "zalozenie": "4 maja 1952",
+   "barwy": "czerwono-zielono-niebieskie",
+   "pojemnosc": 2000,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6050": {
+  "id": "2430",
+  "nazwa90": "LZS Wola Rzeczycka",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2430&id_sezon=109",
+   "rok": 1946,
+   "zalozenie": "3 lipca 1946",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 200,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6045": {
+  "id": "16221",
+  "nazwa90": "Orzeł Glinianka",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16221&id_sezon=109",
+   "barwy": "czerwono-białe",
+   "pojemnosc": 500,
+   "wymiary": "98 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6044": {
+  "id": "11822",
+  "nazwa90": "WKS Kurzyna",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11822&id_sezon=109",
+   "barwy": "czarno-białe",
+   "pojemnosc": 250,
+   "wymiary": "105 x 67 m",
+   "oswietlenie": "100 lx"
+  }
+ },
+ "6037": {
+  "id": "6718",
+  "nazwa90": "Jutrzenka Kopki",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6718&id_sezon=109",
+   "rok": 1950,
+   "zalozenie": "21 lipca 1950",
+   "barwy": "niebiesko-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6036": {
+  "id": "9491",
+  "nazwa90": "KS Jarocin",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9491&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "1133": {
+  "id": "8489",
+  "nazwa90": "LZS Przędzel",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8489&id_sezon=109",
+   "barwy": "zielono-czarne",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "1125": {
+  "id": "9006",
+  "nazwa90": "LZS Rzeczyca Długa",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9006&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1115": {
+  "id": "6737",
+  "nazwa90": "Sanna Zaklików",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6737&id_sezon=109",
+   "barwy": "czerwono-żółte",
+   "pojemnosc": 200,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1022": {
+  "id": "1361",
+  "nazwa90": "Orzeł Rudnik nad Sanem",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1361&id_sezon=109",
+   "barwy": "czarno-czerwone",
+   "pojemnosc": 2500,
+   "wymiary": "103 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "10028": {
+  "id": "28507",
+  "nazwa90": "Olimpia II Pysznica",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28507&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9053": {
+  "id": "7564",
+  "nazwa90": "Atlantic Chałupki Dębniańskie",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7564&id_sezon=109",
+   "pojemnosc": 100,
+   "wymiary": "98 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6725": {
+  "id": "8479",
+  "nazwa90": "Ceramika Harasiuki",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8479&id_sezon=109",
+   "barwy": "pomarańczowe",
+   "pojemnosc": 1200,
+   "wymiary": "90 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6150": {
+  "id": "9493",
+  "nazwa90": "Staromieszczanka Stare Miasto",
+  "grupa90": "Klasa B 2026/2027, grupa: Stalowa Wola III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9493&id_sezon=109",
+   "oswietlenie": "brak"
+  }
  }
 }

@@ -2,6 +2,7 @@
 // z numerem; flesze fotoreporterów; kto mówi — gestykuluje; akcje: podpis, szalik w górę, całowanie herbu, żonglerka.
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
+import { budowaTreneraGracza } from "../../engine/budowaGra";
 import * as THREE from "three";
 import type { Klub, StanGry, Zawodnik } from "../../engine/types";
 import type { KtoMowi } from "../../engine/prezentacja";
@@ -48,7 +49,7 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
     const kontrakt = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.01, 0.4), new THREE.MeshLambertMaterial({ color: 0xf5f5f5 })); kontrakt.position.set(0, 0.83, 0.6); scena.add(kontrakt);
     // postacie
     const prezes = stworzPostac({ twarz: true, koszulka: "#3b3f46", spodenki: "#2a2d33", getry: "#2a2d33", nr: 0, seed: 777, lysy: true, model: true, cywil: true } as any);
-    const trener = stworzPostac({ dna: s.trenerDna, rola: "trener", osoba: "trener-moj", twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
+    const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
     const zaw = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko, seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true });
     if (zaw.rig) { const k = zaw.g.scale.y; stol.position.y *= k; kontrakt.position.y *= k; obrus.scale.y = k; obrus.position.y *= k; } // prawdziwy wzrost (sylwetka3d): stół do podpisu na wysokość zawodnika
     const ustaw = (p: Postac, x: number) => { p.g.position.set(x, 0, 0); scena.add(p.g); };

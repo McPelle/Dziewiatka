@@ -36,6 +36,7 @@ import { dnaTreneraKlubu } from "../engine/generatorAkcji/trenerAI";
 import { Sponsorzy } from "./Sponsorzy";
 import { Bezpieczenstwo } from "./Bezpieczenstwo";
 import { kulturaTrybun } from "../engine/flagi";
+import { relacjeKlubuOpis } from "../engine/generatorKibicow/relacje";
 import { opisSankcji } from "../engine/bezpieczenstwo";
 import { Stroje } from "./Stroje";
 import { K, KOLOR_POZ, st } from "./styl";
@@ -184,7 +185,13 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                   <Text style={st.naglowek}>📣 Kibice</Text>
                   <Text style={st.maly}>🥁 {kt.mlyn}{kt.gniazdowy ? " · gniazdowy z megafonem, bęben" : ""}</Text>
                   {kt.grupy.length ? <Text style={st.maly}>👥 Grupy: {kt.grupy.join(" · ")}</Text> : null}
-                  {kt.zgody?.length ? <Text style={st.maly}>🤝 Zgody: {kt.zgody.join(", ")}</Text> : null}
+                  {(() => { const rk = relacjeKlubuOpis(s, klub); const zg = [...new Set([...rk.zgody, ...(kt.zgody ?? [])])]; return (<>
+                    {zg.length ? <Text style={st.maly}>🤝 Zgody: {zg.join(", ")}</Text> : null}
+                    {rk.uklady.length ? <Text style={st.maly}>🤝 Układy: {rk.uklady.join(", ")}</Text> : null}
+                    {rk.kosy.length ? <Text style={st.maly}>⚔️ Kosy: {rk.kosy.join(", ")}</Text> : null}
+                    {rk.byle.length ? <Text style={st.maly}>🕰️ Dawniej: {rk.byle.join(", ")}</Text> : null}
+                    {rk.zagraniczne.length ? <Text style={st.maly}>🌍 Za granicą: {rk.zagraniczne.join(", ")}</Text> : null}
+                  </>); })()}
                   <Text style={[st.maly, { marginTop: 4 }]}>🚩 Flagi na płocie ({kt.flagi.length}):</Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 3 }}>
                     {kt.flagi.map((f, i) => <View key={i} style={{ backgroundColor: f.kolory[0], borderColor: f.kolory[1], borderWidth: 2, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: jasnyKolor(f.kolory[0]) ? "#0b1622" : "#fff", fontSize: 10.5, fontWeight: "800", textShadowColor: jasnyKolor(f.kolory[0]) ? "transparent" : "#000", textShadowRadius: 2 }}>{f.tekst}</Text></View>)}

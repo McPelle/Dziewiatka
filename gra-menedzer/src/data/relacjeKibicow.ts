@@ -1,4 +1,5 @@
 import { RELACJE_KIBICOW_GEN, dolozPary } from "./wojewodztwaGenDane";
+import { stosujRelacje } from "./kibiceSiec";
 // Relacje kibicowskie (zgody, układy, kosy) — tylko potwierdzone w źródłach (stadionowioprawcy.net, Wikipedia, prasa).
 // Kosa = mecz podwyższonego ryzyka; zgoda/układ = mecz przyjaźni (wspólne oprawy, wymiana szalików).
 export interface RelacjaKibicow { a: string; b: string; typ: "zgoda" | "uklad" | "kosa"; nazwa?: string }
@@ -4031,3 +4032,4 @@ export const RELACJE_KIBICOW: RelacjaKibicow[] = [
 
 ];
 dolozPary(RELACJE_KIBICOW, RELACJE_KIBICOW_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+stosujRelacje(RELACJE_KIBICOW); // Relacje z całego kraju (scripts/kibice, stan 2026): byłe usunięte, nowe dopisane, rezerwy dziedziczą
