@@ -1,0 +1,11 @@
+ARCHIWUM SEZONÓW — raport pokrycia (źródło: 90minut.pl; sezony 2022/23–2025/26)
+
+== dolnośląskie: 78.8 kB; kluby gry dopasowane 557/604
+   2022/23:  567 drużyn — IV liga ×2, Klasa okręgowa ×4, Klasa A ×13, Klasa B ×22 | PP ZPN: Miedź II Legnica
+   2023/24:  568 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×13, Klasa B ×23 | PP ZPN: Barycz Sułów
+   2024/25:  583 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×13, Klasa B ×23 | PP ZPN: Miedź II Legnica
+   2025/26:  590 drużyn — IV liga ×1, Klasa okręgowa ×4, Klasa A ×13, Klasa B ×24 | PP ZPN: Górnik Polkowice
+   niedopasowane kluby gry (47): Athletic Wrocław, BKS Bolesławiec, Barycz III Sułów, Chrobry Głogów, Czarni II Lwówek Śląski, Feniks Krośnice, GAP Ślęza Borów, Gmina II Miękinia, Granit Rogoźnica, Górnik Polkowice, KS II Maciejowa, KS Kurów, KS Świerzna, Konfeks II Legnica, Kwarc Pisarzowice, LZS Break Farm Roztocznik, LZS Budziszów Wielki, Legsad Kościelec, Miedź III Legnica, Miedź Legnica, Nysa II Kłodzko, Orzeł Goczałków, Orzeł II Prusice, Orzeł Szlichtyngowa, PFA Wrocław, Parasol II Wrocław, Piast II Nowa Ruda, Piast II Rzeczyca, Piławianka II Piława Górna, Podgrodzie Raciborowice, Polonia-Stal II Świdnica, Rataj II Paszowice, Rycerz II Legnickie Pole, Sparta II Stary Waliszów, Start Bychowo, Start Młyńsko, Tartak Wrocław, UKS Gminy Miękinia, Vamos II Wrocław, WKS II Wierzbice, Wilk Długołęka, Włókniarz II Mirsk, Zagłębie II Lubin, Zagłębie Lubin, Śląsk II Wrocław, Śląsk Wrocław, Ślęza Wrocław
+
+Razem: 79 kB danych gry. Niejednoznaczne pary pominięte: 1
+  dolnośląskie: BKS Bolesławiec ↔ BKS Bobrzanie Bolesławiec (ocena 0.7, niejednoznaczne — pominięte)

@@ -292,7 +292,9 @@ function ocen(w: Woj): RaportWoj {
     const zr = zrodloPola(re);
     const c = kom(!wGrze ? "brak" : zr.przyjete ? "bez źródła" : "OK", `${fmtSz(v)}${m === "mlodziezowiec" && z?.mlodziezowiecPolak ? " (tylko obywatel polski)" : ""}`, zr.z);
     if (!wGrze) c.uwagi = [`wartości z konfiguracji generatora${zr.przyjete ? " — PRZYJĘTE, bez potwierdzonego regulaminu" : ""}`];
+    if (m === "mlodziezowiec" && /V = 0 TYMCZASOWO/.test(blok)) { c.uwagi = [...(c.uwagi ?? []), "V liga: wartość TYMCZASOWA, bez źródła (regulamin V ligi — skan nieodczytany)"]; }
     zweryfikuj(c, werDla(w, m), (x) => { if (x.mech !== m) return null; const r = Object.entries(x.wartosci).filter(([k, val]) => v[k] !== val).map(([k, val]) => `${k}: gra ${v[k]}, regulamin ${val}`); return r.length ? r.join("; ") : null; });
+    if (m === "mlodziezowiec" && /V = 0 TYMCZASOWO/.test(blok) && c.status === "OK") { c.status = "bez źródła"; c.opis += " (V liga — tymczasowo)"; }
     K[m] = c;
   }
   // Zmiany w lidze: zmiany.ts (mecze symulowane, asystent) vs zpn.ts (mecz na żywo) vs źródło

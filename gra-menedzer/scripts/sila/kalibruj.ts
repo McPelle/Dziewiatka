@@ -52,17 +52,57 @@ function wczytajTabele(): TabelaReal[] {
     execFileSync("python3", [path.join(TU, "pobierz.py"), ...(opt("--odswiez") ? ["--odswiez-biezacy"] : [])], { stdio: "inherit" });
   }
   const d = JSON.parse(fs.readFileSync(PLIK_TABEL, "utf8")) as { ligi: TabelaReal[] };
-  // Archiwum sezonów (scripts/archiwum — osobny moduł): jeśli jest w formacie {sezon, woj, tier, grupa, druzyny[]}, dołącz.
-  const arch = path.resolve(TU, "../archiwum/dane/tabele.json");
-  if (fs.existsSync(arch)) {
-    try {
-      const a = JSON.parse(fs.readFileSync(arch, "utf8")) as { ligi?: TabelaReal[] };
-      const juz = new Set(d.ligi.map((l) => `${l.sezon}|${l.woj}|${l.tier}|${l.grupa}`));
-      const nowe = (a.ligi ?? []).filter((l) => l?.druzyny?.length && !juz.has(`${l.sezon}|${l.woj}|${l.tier}|${l.grupa}`));
-      if (nowe.length) { d.ligi.push(...nowe); console.error(`+ archiwum: ${nowe.length} tabel`); }
-    } catch { /* inny format archiwum — pomijamy */ }
-  }
+  const arch = wczytajArchiwum(d.ligi);
+  if (arch.length) console.error(`+ archiwum sezonów (scripts/archiwum, 90minut.pl): ${arch.length} tabel`);
+  d.ligi.push(...arch);
   return d.ligi.filter((l) => l.druzyny.length >= 6);
+}
+
+/** Archiwum sezonów (scripts/archiwum/dane/<woj>/<rok>.json — tabele końcowe z 90minut.pl, osobny moduł). Tabele grup, które
+ *  mamy już z regiowyniki, służą tylko do połączenia tożsamości drużyn (para nazw w tej samej grupie i sezonie →
+ *  identyfikator regiowyniki); pozostałe (starsze sezony, grupy przekierowane przez regiowyniki) dołączamy. */
+function wczytajArchiwum(rw: TabelaReal[]): TabelaReal[] {
+  const kat = path.resolve(TU, "../archiwum/dane");
+  if (!fs.existsSync(kat)) return [];
+  const SLUG: Record<string, string> = Object.fromEntries(Object.keys(WOJ_NAZWA).map((w) => [bezOgonkow(WOJ_NAZWA[w]).toLowerCase(), w]));
+  const TIER: Record<string, string> = { E: "E", "1": "1L", "2": "2L", "3": "3L", IV: "IV", V: "V", OKR: "OKR", A: "A", B: "B", C: "C" };
+  const out: TabelaReal[] = [];
+  for (const dir of fs.readdirSync(kat)) {
+    const woj = dir === "centralne" ? "Polska" : SLUG[dir];
+    if (!woj || !fs.statSync(path.join(kat, dir)).isDirectory()) continue;
+    for (const f of fs.readdirSync(path.join(kat, dir)).filter((x) => /^\d{4}\.json$/.test(x))) {
+      try {
+        const a = JSON.parse(fs.readFileSync(path.join(kat, dir, f), "utf8")) as { rok: number; grupy: { kod: string; liga: string; grupa: string; wiersze: { poz: number; nazwa: string; id: number; m: number; pkt: number; z: number; r: number; p: number; bz: number; bs: number }[] }[] };
+        const rok = a.rok ?? Number(f.slice(0, 4));
+        for (const g of a.grupy ?? []) {
+          const tier = TIER[g.kod]; if (!tier || !g.wiersze?.length) continue;
+          const rz = tier === "3L" ? /\b(IV|III|II|I)\b/.exec(g.grupa ?? "")?.[1] : undefined;
+          out.push({ sezon: `${rok}/${rok + 1}`, woj, tier, grupa: rz ? `grupa_${rz}` : `90:${g.grupa}`, url: "90minut.pl", tytul: `${g.liga} ${g.grupa}`,
+            druzyny: g.wiersze.map((w) => ({ id: `a${w.id}`, nazwa: w.nazwa, poz: w.poz, pkt: w.pkt, m: w.m, w: w.z, r: w.r, p: w.p, bz: w.bz, bs: w.bs })) });
+        }
+      } catch { /* plik w trakcie zapisu / inny format */ }
+    }
+  }
+  // łączenie tożsamości i usuwanie dubli
+  const mapaId = new Map<string, string>();
+  const dubel = new Set<TabelaReal>();
+  for (const a of out) {
+    let best: { r: TabelaReal; pary: [string, string][] } | undefined;
+    for (const r of rw) {
+      if (r.sezon !== a.sezon || r.tier !== a.tier || (r.woj !== a.woj && a.woj !== "Polska")) continue;
+      const pary: [string, string][] = []; const uz = new Set<string>();
+      for (const da of a.druzyny) {
+        let b: [number, Druzyna] | undefined;
+        for (const dr of r.druzyny) { if (uz.has(dr.id)) continue; const p = podob(da.nazwa, dr.nazwa); if (p >= 0.5 && (!b || p > b[0])) b = [p, dr]; }
+        if (b) { pary.push([da.id, b[1].id]); uz.add(b[1].id); }
+      }
+      if (pary.length >= Math.max(3, a.druzyny.length * 0.5) && (!best || pary.length > best.pary.length)) best = { r, pary };
+    }
+    if (best) { dubel.add(a); for (const [x, y] of best.pary) if (!mapaId.has(x)) mapaId.set(x, y); }
+  }
+  const zostaja = out.filter((a) => !dubel.has(a));
+  for (const a of zostaja) for (const d of a.druzyny) d.id = mapaId.get(d.id) ?? d.id;
+  return zostaja;
 }
 
 // ═══════════════════════════════ 2. MODEL SIŁY ═══════════════════════════════

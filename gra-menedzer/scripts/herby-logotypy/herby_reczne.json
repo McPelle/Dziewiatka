@@ -1,6 +1,51 @@
 {
  "_opis": "Źródła herbów znalezione ręcznie (tylko publiczne strony). woj → id drużyny (regiowyniki) → url (plik herbu), strona (gdzie opublikowany jako herb klubu), opis. pominFutbolowo: profil z futbolowo.json należy do innego klubu.",
  "podkarpackie": {
-  "1032": {"pominFutbolowo": true, "powod": "futbolowo.json przypisało profil GKS Zarzecze (klub 38476, inny klub niż KP Zarzecze)"}
+  "1032": {
+   "pominFutbolowo": true,
+   "powod": "futbolowo.json przypisało profil GKS Zarzecze (klub 38476, inny klub niż KP Zarzecze)"
+  },
+  "1276": {
+   "url": "https://static.futbolowo.pl/assets/300/f/2/b66ca3da7c6aae5a9a1b0d676bd0476ebcdc6b.jpg",
+   "strona": "https://ulksczertez.futbolowo.pl/club/19200",
+   "opis": "futbolowo.pl: ULKS Czerteż (klub 19200, Sanok)"
+  },
+  "zpn-oks-mokrzyszow": {
+   "url": "https://static.futbolowo.pl/assets/300/5/3/3a2af46bc99ae5b26dfadeca7466f98a68f8fa.png",
+   "strona": "https://oksjuniorzy.futbolowo.pl/club/645",
+   "opis": "futbolowo.pl: OKS Mokrzyszów (klub 645, Tarnobrzeg, zał. 1948)"
+  }
+ },
+ "wielkopolskie": {
+  "6834": {
+   "url": "https://static.futbolowo.pl/assets/300/9/2/861365392d2070a7836dbf531bc3c5e04b798c.jpg",
+   "strona": "https://lksbaborowko.futbolowo.pl/club/5113",
+   "opis": "futbolowo.pl: LKS Baborówko (klub 5113) — jedyna miejscowość Baborówko (gm. Szamotuły)"
+  },
+  "6812": {
+   "url": "https://static.futbolowo.pl/assets/300/3/7/33903728227de42873a40c192aa4f9279fee51.png",
+   "strona": "https://radliczyce.futbolowo.pl/club/9709",
+   "opis": "futbolowo.pl: RKS Radliczyce (klub 9709, miejscowość Radliczyce)"
+  },
+  "7488": {
+   "url": "https://static.futbolowo.pl/assets/300/d/c/988b02e7c7891541045907cbdb52525434cae1.png",
+   "strona": "https://tpswinogrady.futbolowo.pl/club/3987",
+   "opis": "futbolowo.pl: OTPS Winogrady Poznań (klub 3987; tabela strony = grupa poznańska) — herb klubu dla jego drugiej drużyny"
+  },
+  "9369": {
+   "url": "https://wielkopolskizpn.pl/files/document/314/kp-polonia-1912-leszno-ii-dab-zaborowo-png-2037.png",
+   "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+   "opis": "Baza Herbów Wielkopolskiego ZPN: „KP Polonia 1912 Leszno II Dąb Zaborowo (PNG)”"
+  },
+  "3903": {
+   "url": "https://wielkopolskizpn.pl/files/document/314/lzs-mikorzyn-png-wesja-kolorowa-1909.png",
+   "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+   "opis": "Baza Herbów Wielkopolskiego ZPN: „LZS Mikorzyn (PNG) - wersja kolorowa” (etap herbyzpn pominął przez dopisek w tytule)"
+  },
+  "9968": {
+   "url": "https://wielkopolskizpn.pl/files/document/314/wiara-lecha-poznan-png-1816.png",
+   "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+   "opis": "Baza Herbów Wielkopolskiego ZPN: „Wiara Lecha Poznań (PNG)” — druga drużyna Wiary Lecha (współpraca z AZS UAM)"
+  }
  }
 }

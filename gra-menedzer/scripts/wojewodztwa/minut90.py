@@ -101,7 +101,7 @@ def pobierz_wszystko(woj, kf):
     ligi = []
     for tx, h in linki(ind):
         if "2026/2027" in tx and "/liga/" in h:
-            kat = next((k for p, k in KAT if tx.startswith(p)), None)
+            kat = next((k for p, k in KAT if re.search(r"(^|\s)" + re.escape(p) + r"\b", tx, re.I)), None)
             if kat:
                 ligi.append({"etykieta": tx, "kat": kat, "url": B + h})
     for l in ligi:

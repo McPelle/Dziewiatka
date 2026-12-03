@@ -25,6 +25,7 @@ DECYZJE = os.path.join(DANE, "decyzje_herbow.json")       # {tożsamość: "tak"
 ZRODLA = os.path.join(DANE, "herby_zrodla.json")           # klucz herbu → {klub, zrodlo, licencja, typ, data, tryb}
 KANDYDACI = os.path.join(DANE, "kandydaci")
 TS = os.path.join(GRA, "src/data/herbyOryginaly.ts")
+WERSJA = 2  # zmiana logiki szukania → ponowne przejście (sieć z pamięci podręcznej)
 KRYTYCZNE = ("generowany", "pusty", "tło", "niska", "zdublowany")
 
 
@@ -61,7 +62,7 @@ def szukaj(cel_map, log=print):
     os.makedirs(KANDYDACI, exist_ok=True)
     tytuly_woj = {}
     for i, (t, c) in enumerate(sorted(cel_map.items(), key=lambda x: (x[1]["woj"], x[0]))):
-        if t in prop and prop[t].get("kandydat") is not None and prop[t].get("uwagi") == c["uwagi"]:
+        if t in prop and prop[t].get("wersja") == WERSJA and prop[t].get("uwagi") == c["uwagi"]:
             continue
         w = c["woj"]
         if w not in tytuly_woj:
@@ -82,7 +83,14 @@ def szukaj(cel_map, log=print):
             k = _kand(z["bajty"], z)
             if k:
                 kand.append(k)
-        wpis = {**{x: c[x] for x in ("nazwa", "miasto", "woj", "druzyny", "klucz", "uwagi")}, "plik": c["plik"], "artykul": art[0] if art else None,
+        if not kand and any(x.startswith(("generowany", "pusty")) for x in c["uwagi"]):
+            for n in [c["nazwa"]] + c["druzyny"]:
+                z = zrodla.herb_regiowyniki(n, w)
+                if z:
+                    k = _kand(z["bajty"], z)
+                    if k:
+                        kand.append(k); break
+        wpis = {**{x: c[x] for x in ("nazwa", "miasto", "woj", "druzyny", "klucz", "uwagi")}, "plik": c["plik"], "artykul": art[0] if art else None, "wersja": WERSJA,
                 "kandydat": None}
         if kand:
             obecny = hj.ocena(c["plik"]) if c.get("plik") and os.path.exists(c["plik"]) else None

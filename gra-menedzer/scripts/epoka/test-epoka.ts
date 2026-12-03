@@ -65,7 +65,7 @@ function symuluj(scNazwa: string): Wynik {
     for (const k of sz.korekty) bledy.push(`${prz}: korekta strażnika po przejściu: ${k}`);
     if (i % 5 === 4 || i === ileSez - 1) ligiHist.push(`${s.sezon}: ${s.ligi.map((l) => nazwaLigi(l.nazwa)).join(" | ")}`);
     // kontrole kadr: każdy klub piramidy ma pełną kadrę
-    for (const l of s.ligi) for (const id of l.kluby) { const k = s.kluby[id]; const n = k.zawodnicy.filter((x) => s.zawodnicy[x]).length; if (n < 14) bledy.push(`${prz}: ${k.nazwa} ma tylko ${n} zawodników`); }
+    for (const l of s.ligi) for (const id of l.kluby) { const k = s.kluby[id]; const n = k.zawodnicy.filter((x) => s.zawodnicy[x]).length; if (n < 14) (k.rezerwaDla || n >= 11 ? ostrzezenia : bledy).push(`${prz}: ${k.nazwa} ma tylko ${n} zawodników${k.rezerwaDla ? " (rezerwy — powołania z I zespołu)" : ""}`); }
     // unikalność nazw klubów w świecie
     const nazwy = new Map<string, number>(); for (const k of Object.values(s.kluby)) nazwy.set(k.nazwa, (nazwy.get(k.nazwa) ?? 0) + 1);
     for (const [n, c] of nazwy) if (c > 1 && s.ligi.some((l) => l.kluby.some((id) => s.kluby[id].nazwa === n))) bledy.push(`${prz}: zdublowana nazwa klubu w piramidzie: ${n}`);

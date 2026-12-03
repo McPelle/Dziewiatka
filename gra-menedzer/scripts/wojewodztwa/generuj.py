@@ -627,7 +627,7 @@ def etap_model(woj, kf, odswiez=False):
         wm = (wczytaj_json(P(woj, "wikimiasta.json"), {}) or {}).get(fid) or {}
         if not w.get("rokZalozenia") and wm.get("rok"):
             w["rokZalozenia"] = wm["rok"]; w["rokZ"] = f"pl.wikipedia: {wm['artykul']} („{wm['cytat'][:80]}…”)"
-        if not w.get("rokZalozenia") and fb.get("rok") and 1890 <= fb["rok"] < 2009 and not fb.get("data", "").startswith("01.01."):
+        if not w.get("rokZalozenia") and fb.get("rok") and 1890 <= fb["rok"] < 2009:
             w["rokZalozenia"] = fb["rok"]; w["rokZ"] = "futbolowo.pl: " + fb["url"]
         ep_ = (wczytaj_json(P(woj, "europlan.json"), {}) or {}).get(fid) or {}
         if re.search(r"\s(II|III|IV)(\s|$)", k["nazwaZrodlo"]) and ep_.get("klub") and not re.search(r"\b(II|III|IV)\b", ep_["klub"]):

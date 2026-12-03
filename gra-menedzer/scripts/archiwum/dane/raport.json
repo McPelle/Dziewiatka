@@ -1,0 +1,113 @@
+{
+ "lata": [
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "woj": {
+  "dolnośląskie": {
+   "pliku_kB": 78.8,
+   "sezony": {
+    "2022": {
+     "grupy": {
+      "5:IV liga": 2,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 13,
+      "8:Klasa B": 22
+     },
+     "druzyn": 567,
+     "puchar": "Miedź II Legnica",
+     "braki": []
+    },
+    "2023": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 13,
+      "8:Klasa B": 23
+     },
+     "druzyn": 568,
+     "puchar": "Barycz Sułów",
+     "braki": []
+    },
+    "2024": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 13,
+      "8:Klasa B": 23
+     },
+     "druzyn": 583,
+     "puchar": "Miedź II Legnica",
+     "braki": []
+    },
+    "2025": {
+     "grupy": {
+      "5:IV liga": 1,
+      "6:Klasa okręgowa": 4,
+      "7:Klasa A": 13,
+      "8:Klasa B": 24
+     },
+     "druzyn": 590,
+     "puchar": "Górnik Polkowice",
+     "braki": []
+    }
+   },
+   "kluby_gry": 604,
+   "dopasowane": 557,
+   "niedopasowane": [
+    "Athletic Wrocław",
+    "BKS Bolesławiec",
+    "Barycz III Sułów",
+    "Chrobry Głogów",
+    "Czarni II Lwówek Śląski",
+    "Feniks Krośnice",
+    "GAP Ślęza Borów",
+    "Gmina II Miękinia",
+    "Granit Rogoźnica",
+    "Górnik Polkowice",
+    "KS II Maciejowa",
+    "KS Kurów",
+    "KS Świerzna",
+    "Konfeks II Legnica",
+    "Kwarc Pisarzowice",
+    "LZS Break Farm Roztocznik",
+    "LZS Budziszów Wielki",
+    "Legsad Kościelec",
+    "Miedź III Legnica",
+    "Miedź Legnica",
+    "Nysa II Kłodzko",
+    "Orzeł Goczałków",
+    "Orzeł II Prusice",
+    "Orzeł Szlichtyngowa",
+    "PFA Wrocław",
+    "Parasol II Wrocław",
+    "Piast II Nowa Ruda",
+    "Piast II Rzeczyca",
+    "Piławianka II Piława Górna",
+    "Podgrodzie Raciborowice",
+    "Polonia-Stal II Świdnica",
+    "Rataj II Paszowice",
+    "Rycerz II Legnickie Pole",
+    "Sparta II Stary Waliszów",
+    "Start Bychowo",
+    "Start Młyńsko",
+    "Tartak Wrocław",
+    "UKS Gminy Miękinia",
+    "Vamos II Wrocław",
+    "WKS II Wierzbice",
+    "Wilk Długołęka",
+    "Włókniarz II Mirsk",
+    "Zagłębie II Lubin",
+    "Zagłębie Lubin",
+    "Śląsk II Wrocław",
+    "Śląsk Wrocław",
+    "Ślęza Wrocław"
+   ]
+  }
+ },
+ "niejednoznaczne": [
+  "dolnośląskie: BKS Bolesławiec ↔ BKS Bobrzanie Bolesławiec (ocena 0.7, niejednoznaczne — pominięte)"
+ ]
+}

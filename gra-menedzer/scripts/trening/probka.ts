@@ -3,6 +3,7 @@
 //   npx tsx scripts/trening/probka.ts --poziom 1,9 --tygodnie 3   → wybrane szczeble, kilka tygodni
 //   npx tsx scripts/trening/probka.ts --stres 40          → 40 tygodni na szczebel: różnorodność nazw, frekwencja, przeniesienia, urazy
 //   npx tsx scripts/trening/probka.ts --determinizm       → ten sam dzień dwa razy z tego samego stanu → identyczny raport
+//   --okres      okres przygotowawczy (od powrotu z urlopu)
 //   --kolejka N  start od kolejki N (inna pora roku)       --klub K  numer klubu w lidze
 import { rozpocznijKariere, zagrajKolejke } from "../../src/engine/sezon"; // najpierw sezon (kolejność inicjalizacji modułów)
 import { nowaGra } from "../../src/engine/swiat";
@@ -29,7 +30,7 @@ const kopia = (): StanGry => structuredClone(baza);
 function stanNa(poziom: number, kolejka: number): StanGry | null {
   const s = kopia();
   const liga = s.ligi[poziom - 1]; if (!liga?.kluby.length) return null;
-  cisza(() => { rozpocznijKariere(s, liga.kluby[nrKlubu % liga.kluby.length]); s.okres = undefined; for (let i = 0; i < kolejka; i++) zagrajKolejke(s); s.konferencja = undefined; s.dzien = 0; });
+  cisza(() => { rozpocznijKariere(s, liga.kluby[nrKlubu % liga.kluby.length]); if (!process.argv.includes("--okres")) { s.okres = undefined; } else return; for (let i = 0; i < kolejka; i++) zagrajKolejke(s); s.konferencja = undefined; s.dzien = 0; });
   return s;
 }
 

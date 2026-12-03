@@ -1,0 +1,320 @@
+{
+ "blekitni koscielec": {
+  "nazwa": "Błękitni Kościelec",
+  "miasto": "Kościelec",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Błękitni II Kościelec"
+  ],
+  "klucz": "nowy-dol-legsad-koscielec",
+  "uwagi": [
+   "zdublowany z: Legsad Kościelec"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-legsad-koscielec.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "blekitni koskowice": {
+  "nazwa": "Błękitni Koskowice",
+  "miasto": "Koskowice",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Błękitni Koskowice"
+  ],
+  "klucz": "nowy4-blekitni-koskowice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-blekitni-koskowice.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "czernica jezow sudecki": {
+  "nazwa": "GLKS Jeżów Sudecki-Czernica",
+  "miasto": "Czernica",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "GLKS Jeżów Sudecki-Czernica"
+  ],
+  "klucz": "aw-2641",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/aw-2641.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "dab dobroszyce": {
+  "nazwa": "Dąb Dobroszyce",
+  "miasto": "Dobroszyce",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Dąb Dobroszyce"
+  ],
+  "klucz": "aw-2971",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/aw-2971.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "dolna iskra jaszkowa": {
+  "nazwa": "Iskra Jaszkowa Dolna",
+  "miasto": "Jaszkowa Dolna",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Iskra Jaszkowa Dolna"
+  ],
+  "klucz": "nowy-dol-iskra-jaszkowa-dolna",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-iskra-jaszkowa-dolna.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "feniks plawna": {
+  "nazwa": "Feniks Pławna",
+  "miasto": "Pławna",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Feniks Pławna"
+  ],
+  "klucz": "nowy-feniks-plawna",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-feniks-plawna.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "gmina miekinia": {
+  "nazwa": "Gmina Miękinia",
+  "miasto": "Miękinia",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Gmina II Miękinia"
+  ],
+  "klucz": "nowy-dol-uks-gminy-miekinia",
+  "uwagi": [
+   "zdublowany z: UKS Gminy Miękinia"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-uks-gminy-miekinia.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "gminy miekinia": {
+  "nazwa": "UKS Gminy Miękinia",
+  "miasto": "Miękinia",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "UKS Gminy Miękinia"
+  ],
+  "klucz": "nowy-dol-uks-gminy-miekinia",
+  "uwagi": [
+   "zdublowany z: Gmina Miękinia"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-uks-gminy-miekinia.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "gornik lubin": {
+  "nazwa": "Górnik Lubin",
+  "miasto": "Lubin",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Górnik Lubin"
+  ],
+  "klucz": "aw-3095",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/aw-3095.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "gornik miasto nowe walbrzych": {
+  "nazwa": "Górnik Nowe Miasto Wałbrzych",
+  "miasto": "Wałbrzych",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Górnik Nowe Miasto Wałbrzych"
+  ],
+  "klucz": "nowy-dol-gornik-nowe-miasto-walbrzych",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-gornik-nowe-miasto-walbrzych.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "iskra kochlice": {
+  "nazwa": "Iskra Kochlice",
+  "miasto": "Kochlice",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Iskra Kochlice",
+   "Iskra II Kochlice"
+  ],
+  "klucz": "nowy-dol-iskra-kochlice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-iskra-kochlice.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "jelcz moto olawa": {
+  "nazwa": "Moto Jelcz Oława",
+  "miasto": "Oława",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Moto Jelcz Oława",
+   "Moto Jelcz II Oława"
+  ],
+  "klucz": "nowy-dol-moto-jelcz-olawa",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-moto-jelcz-olawa.png",
+  "artykul": "Moto Jelcz Oława",
+  "kandydat": {}
+ },
+ "klebanowice zryw": {
+  "nazwa": "Zryw Kłębanowice",
+  "miasto": "Kłębanowice",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Zryw Kłębanowice"
+  ],
+  "klucz": "nowy-dol-zryw-klebanowice",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~96 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-zryw-klebanowice.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "koscielec legsad": {
+  "nazwa": "Legsad Kościelec",
+  "miasto": "Kościelec",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Legsad Kościelec"
+  ],
+  "klucz": "nowy-dol-legsad-koscielec",
+  "uwagi": [
+   "zdublowany z: Błękitni Kościelec"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-legsad-koscielec.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "krosnowice orleta": {
+  "nazwa": "Orlęta Krosnowice",
+  "miasto": "Krosnowice",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Orlęta II Krosnowice",
+   "Orlęta Krosnowice"
+  ],
+  "klucz": "nowy-dol-orleta-krosnowice",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-orleta-krosnowice.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "mala plomien wisznia": {
+  "nazwa": "Płomień Wisznia Mała",
+  "miasto": "Wisznia Mała",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Płomień Wisznia Mała"
+  ],
+  "klucz": "nowy4-plomien-wisznia-mala",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~112 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-plomien-wisznia-mala.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "mietkow": {
+  "nazwa": "GLKS Mietków",
+  "miasto": "Mietków",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "GLKS Mietków"
+  ],
+  "klucz": null,
+  "uwagi": [
+   "generowany"
+  ],
+  "plik": null,
+  "artykul": null,
+  "kandydat": {}
+ },
+ "perla potoczek": {
+  "nazwa": "Perła Potoczek",
+  "miasto": "Potoczek",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Perła Potoczek"
+  ],
+  "klucz": "nowy4-perla-potoczek",
+  "uwagi": [
+   "niska rozdzielczość źródła (efektywnie ~128 px)"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy4-perla-potoczek.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "piast wroclaw zerniki": {
+  "nazwa": "Piast Żerniki-Wrocław",
+  "miasto": "Wrocław",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Piast Żerniki-Wrocław"
+  ],
+  "klucz": "nowy-dol-piast-zerniki-wroclaw",
+  "uwagi": [
+   "zdublowany z: Piast Żerniki"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-piast-zerniki-wroclaw.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "piast zerniki": {
+  "nazwa": "Piast Żerniki",
+  "miasto": "Wrocław",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "Piast II Żerniki"
+  ],
+  "klucz": "nowy-dol-piast-zerniki-wroclaw",
+  "uwagi": [
+   "zdublowany z: Piast Żerniki-Wrocław"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-piast-zerniki-wroclaw.png",
+  "artykul": null,
+  "kandydat": {}
+ },
+ "polanica zdroj": {
+  "nazwa": "KS Polanica-Zdrój",
+  "miasto": "Polanica-Zdrój",
+  "woj": "dolnośląskie",
+  "druzyny": [
+   "KS Polanica-Zdrój"
+  ],
+  "klucz": "nowy-dol-ks-polanica-zdroj",
+  "uwagi": [
+   "tło niewycięte"
+  ],
+  "plik": "/home/user/Dziewiatka/gra-menedzer/assets/herby/nowy-dol-ks-polanica-zdroj.png",
+  "artykul": null,
+  "kandydat": {}
+ }
+}

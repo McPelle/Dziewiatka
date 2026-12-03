@@ -128,7 +128,12 @@
  "433": {
   "status": "nowy",
   "klucz": "433",
-  "zrodlo": "https://static.regiowyniki.pl/flags/433.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/1/5/c114d08086e4cac9499af3e7e4d7be0f05af05.gif",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://wiernamalogoszcz.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Wierna Małogoszcz”",
+  "podobienstwo": 0.999,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/433.jpg",
   "kolory": [
    "#d03010",
    "#f0f010"
@@ -137,7 +142,12 @@
  "428": {
   "status": "nowy",
   "klucz": "428",
-  "zrodlo": "https://static.regiowyniki.pl/flags/428.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/d/d1457a7a3a52e848237050f75cf0978734ae1e.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://granat.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Granat Skarżysko-Kamienna”",
+  "podobienstwo": 0.908,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/428.jpg",
   "kolory": [
    "#f0f0f0",
    "#301070"
@@ -227,7 +237,12 @@
  "430": {
   "status": "nowy",
   "klucz": "430",
-  "zrodlo": "https://static.regiowyniki.pl/flags/430.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/6/8/6dc6387990b82da7ccbf2cfc9f49d6c9404928.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://wisla-sandomierz.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Wisła Sandomierz”",
+  "podobienstwo": 0.748,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/430.jpg",
   "kolory": [
    "#f0f0f0",
    "#1070b0"
@@ -362,10 +377,15 @@
  "5208": {
   "status": "nowy",
   "klucz": "5208",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5208.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/b/ad02bca7af9ca0d4c9c96e10889fa607934994.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lks1950skalatumlin.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Skała Tumlin”",
+  "podobienstwo": 0.976,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/5208.jpg",
   "kolory": [
    "#d0d0d0",
-   "#509070"
+   "#f0f0f0"
   ]
  },
  "5296": {
@@ -380,7 +400,11 @@
  "5248": {
   "status": "nowy",
   "klucz": "5248",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5248.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/2/55e5055a6ac622c6138e85f0fecf14d71afa7c.gif",
+  "zrodloTyp": "futbolowo",
+  "strona": "https://granatborki.futbolowo.pl/club/2647",
+  "podobienstwo": 0.937,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/5248.jpg",
   "kolory": [
    "#f0d030",
    "#f0f0f0"
@@ -407,7 +431,12 @@
  "6670": {
   "status": "nowy",
   "klucz": "6670",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6670.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/150/f/c/1850923226af9a0929f511e6b438dfb3cbb443.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://granatborki.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Granat Borki”",
+  "podobienstwo": 0.975,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6670.jpg",
   "kolory": [
    "#103070",
    "#b0b0b0"
@@ -464,10 +493,15 @@
  "5240": {
   "status": "nowy",
   "klucz": "5240",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5240.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/1/2/8c109cd5e7de5704e445c0ea3bcabb2c937074.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://bucovia.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Bucovia Bukowa”",
+  "podobienstwo": 0.976,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/5240.jpg",
   "kolory": [
    "#f0f0f0",
-   "#f0b0b0"
+   "#f0d0d0"
   ]
  },
  "5273": {
@@ -797,7 +831,12 @@
  "6301": {
   "status": "nowy",
   "klucz": "6301",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6301.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/1/5/c114d08086e4cac9499af3e7e4d7be0f05af05.gif",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://wiernamalogoszcz.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Wierna Małogoszcz”",
+  "podobienstwo": 0.997,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6301.jpg",
   "kolory": [
    "#d03010",
    "#f0f010"
@@ -815,7 +854,12 @@
  "5222": {
   "status": "nowy",
   "klucz": "5222",
-  "zrodlo": "https://static.regiowyniki.pl/flags/5222.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/a/8e5f01e5d0c37d99365adc0794f2ad0e5954a2.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://ksmaroljacentow.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Marol Jacentów”",
+  "podobienstwo": 0.911,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/5222.jpg",
   "kolory": [
    "#f0f0f0",
    "#109010"

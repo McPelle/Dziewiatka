@@ -9,7 +9,7 @@
  *  - wejście pojedynczego modułu (tryb --pelny): każdy moduł src/engine i src/data osobno jako pierwszy —
  *    wykrywa cykle, które wywrócą grę, gdy ktoś zmieni kolejność importów lub doda leniwe ładowanie.
  */
-import { spawnSync } from "child_process";
+import { spawn } from "child_process";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
@@ -71,31 +71,44 @@ export interface WynikStartu { ok: boolean; wejscie: string; blad?: string; typ?
 const ZASOBY_LOADER: Record<string, esbuild.Loader> = Object.fromEntries(
   ["png", "jpg", "jpeg", "gif", "webp", "svg", "glb", "gltf", "mp3", "wav", "ogg", "m4a", "ttf", "otf", "woff", "woff2", "bin", "hdr", "ktx2", "mp4", "html"].map(r => ["." + r, "empty" as esbuild.Loader]));
 
+const OPCJE_BUDOWY: esbuild.BuildOptions = {
+  bundle: true, format: "esm", platform: "node", write: true, outExtension: { ".js": ".mjs" },
+  plugins: [atrapaPlugin], loader: ZASOBY_LOADER, logLevel: "silent", target: "node20",
+  banner: { js: BANER }, define: { __DEV__: "false", "process.env.NODE_ENV": '"production"' },
+  jsx: "automatic", sourcemap: "linked",
+};
+const bladBudowy = (e: any) => (e.errors ?? []).slice(0, 5).map((x: any) => `${x.location?.file ?? ""}:${x.location?.line ?? ""} ${x.text}`).join("\n") || String(e);
+
+function uruchom(plikWy: string, nazwa: string, t0: number): Promise<WynikStartu> {
+  return new Promise(res => {
+    const kod = `import(${JSON.stringify("file://" + plikWy)}).then(() => { console.log("__STRAZNIK_OK__"); setTimeout(() => process.exit(0), 50); }, e => { console.log("__STRAZNIK_BLAD__" + JSON.stringify({ n: e && e.name, m: e && e.message, s: e && e.stack })); process.exit(3); })`;
+    const p = spawn(process.execPath, ["--enable-source-maps", "--stack-trace-limit=30", "-e", kod], { stdio: ["ignore", "pipe", "pipe"] });
+    let wy = "";
+    p.stdout.on("data", d => { wy += d; }); p.stderr.on("data", d => { wy += d; });
+    const zegar = setTimeout(() => p.kill("SIGKILL"), 90000);
+    p.on("close", (_kod, sygnal) => {
+      clearTimeout(zegar);
+      if (wy.includes("__STRAZNIK_OK__")) return res({ ok: true, wejscie: nazwa, ms: Date.now() - t0 });
+      const mm = wy.match(/__STRAZNIK_BLAD__(.*)/);
+      if (mm) {
+        const e = JSON.parse(mm[1]);
+        const stos = String(e.s ?? "").split("\n").filter((l: string) => /src\/|App\.tsx/.test(l)).slice(0, 8).map((l: string) => l.trim().replace(KORZEN + "/", "")).join("\n");
+        return res({ ok: false, wejscie: nazwa, typ: e.n, blad: e.m, tdz: e.n === "ReferenceError" && /before initialization/.test(e.m), stos, ms: Date.now() - t0 });
+      }
+      res({ ok: false, wejscie: nazwa, typ: sygnal ? "przekroczony czas / zabity (" + sygnal + ")" : "proces", blad: wy.slice(-1500), ms: Date.now() - t0 });
+    });
+  });
+}
+
 async function pakujIUruchom(kodWejscia: string, nazwa: string, katalog: string): Promise<WynikStartu> {
   const t0 = Date.now();
   const plikWy = path.join(katalog, nazwa.replace(/[^a-z0-9]+/gi, "_") + ".mjs");
   try {
-    await esbuild.build({
-      stdin: { contents: kodWejscia, resolveDir: KORZEN, loader: "ts", sourcefile: "wejscie-straznika.ts" }, bundle: true, format: "esm", platform: "node", outfile: plikWy, write: true,
-      plugins: [atrapaPlugin], loader: ZASOBY_LOADER, logLevel: "silent", target: "node20",
-      banner: { js: BANER }, define: { __DEV__: "false", "process.env.NODE_ENV": '"production"' },
-      jsx: "automatic", sourcemap: "inline",
-    });
+    await esbuild.build({ ...OPCJE_BUDOWY, outExtension: undefined, stdin: { contents: kodWejscia, resolveDir: KORZEN, loader: "ts", sourcefile: "wejscie-straznika.ts" }, outfile: plikWy });
   } catch (e: any) {
-    return { ok: false, wejscie: nazwa, typ: "budowanie", blad: (e.errors ?? []).slice(0, 5).map((x: any) => `${x.location?.file ?? ""}:${x.location?.line ?? ""} ${x.text}`).join("\n") || String(e), ms: Date.now() - t0 };
+    return { ok: false, wejscie: nazwa, typ: "budowanie", blad: bladBudowy(e), ms: Date.now() - t0 };
   }
-  const r = spawnSync(process.execPath, ["--enable-source-maps", "--stack-trace-limit=30", "-e",
-    `import(${JSON.stringify("file://" + plikWy)}).then(() => { console.log("__STRAZNIK_OK__"); setTimeout(() => process.exit(0), 50); }, e => { console.log("__STRAZNIK_BLAD__" + JSON.stringify({ n: e && e.name, m: e && e.message, s: e && e.stack })); process.exit(3); })`],
-    { encoding: "utf8", timeout: 60000, maxBuffer: 64 * 1024 * 1024 });
-  const wy = (r.stdout ?? "") + "\n" + (r.stderr ?? "");
-  if (wy.includes("__STRAZNIK_OK__")) return { ok: true, wejscie: nazwa, ms: Date.now() - t0 };
-  const mm = wy.match(/__STRAZNIK_BLAD__(.*)/);
-  if (mm) {
-    const e = JSON.parse(mm[1]);
-    const stos = String(e.s ?? "").split("\n").filter((l: string) => /src\/|App\.tsx/.test(l)).slice(0, 8).map((l: string) => l.trim().replace(KORZEN + "/", "")).join("\n");
-    return { ok: false, wejscie: nazwa, typ: e.n, blad: e.m, tdz: e.n === "ReferenceError" && /before initialization/.test(e.m), stos, ms: Date.now() - t0 };
-  }
-  return { ok: false, wejscie: nazwa, typ: r.signal ? "przekroczony czas" : "proces", blad: wy.slice(-1500), ms: Date.now() - t0 };
+  return uruchom(plikWy, nazwa, t0);
 }
 
 /** Kolejność importów z App.tsx (bez pakietów). */
@@ -111,13 +124,18 @@ export async function testStartuApp(katalog: string): Promise<WynikStartu> {
   return pakujIUruchom(kod, "App", katalog);
 }
 
-export async function testStartuModulow(pliki: string[], katalog: string, rownolegle = 6): Promise<WynikStartu[]> {
+export async function testStartuModulow(pliki: string[], katalog: string, rownolegle = 3): Promise<WynikStartu[]> {
+  // jedna budowa esbuild z wieloma wejściami (każde to osobna paczka — moduł ładowany jako pierwszy)
+  const t0 = Date.now();
+  const wej = pliki.map((p, i) => ({ in: path.join(KORZEN, p), out: "m" + i }));
+  try { await esbuild.build({ ...OPCJE_BUDOWY, entryPoints: wej, outdir: katalog }); }
+  catch (e: any) { return [{ ok: false, wejscie: "(budowa wszystkich modułów)", typ: "budowanie", blad: bladBudowy(e), ms: Date.now() - t0 }]; }
   const wyniki: WynikStartu[] = [];
   let i = 0;
   const pracownik = async () => {
     while (i < pliki.length) {
-      const p = pliki[i++];
-      wyniki.push(await pakujIUruchom(`import ${JSON.stringify("./" + p.replace(/\.tsx?$/, ""))};\n`, p, katalog));
+      const k = i++;
+      wyniki.push(await uruchom(path.join(katalog, "m" + k + ".mjs"), pliki[k], Date.now()));
     }
   };
   await Promise.all(Array.from({ length: rownolegle }, pracownik));

@@ -1,413 +1,610 @@
 {
- "8006": {
-  "id": "6669",
-  "nazwa90": "Narew II Ostrołęka",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+ "7590": {
+  "id": "21597",
+  "nazwa90": "Talent Warszawa",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=6669&id_sezon=109",
-   "barwy": "niebiesko-czerwone",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21597&id_sezon=109",
    "oswietlenie": "brak"
   }
  },
- "761": {
-  "id": "11777",
-  "nazwa90": "Opia Opinogóra",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+ "7285": {
+  "id": "783",
+  "nazwa90": "Polonia II Warszawa",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=11777&id_sezon=109",
-   "barwy": "zielono-biało-czarne",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=783&id_sezon=109",
+   "barwy": "czarno-biało-czerwono-czarne",
    "pojemnosc": 400,
-   "wymiary": "90 x 45 m",
+   "wymiary": "90 x 60 m",
    "oswietlenie": "brak"
   }
  },
- "755": {
-  "id": "2703",
-  "nazwa90": "Konopianka Konopki",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+ "586": {
+  "id": "282",
+  "nazwa90": "Podlasie Sokołów Podlaski",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=2703&id_sezon=109",
-   "barwy": "niebiesko-białe",
-   "pojemnosc": 100,
-   "wymiary": "95 x 58 m",
-   "oswietlenie": "brak"
-  }
- },
- "754": {
-  "id": "1125",
-  "nazwa90": "Kurpik Kadzidło",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=1125&id_sezon=109",
-   "barwy": "zielono-żółte",
-   "pojemnosc": 1000,
-   "wymiary": "98 x 64 m",
-   "oswietlenie": "200 lx"
-  }
- },
- "751": {
-  "id": "4819",
-  "nazwa90": "Rzekunianka Rzekuń",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=4819&id_sezon=109",
-   "barwy": "niebieskie",
-   "pojemnosc": 200,
-   "oswietlenie": "brak"
-  }
- },
- "7201": {
-  "id": "10704",
-  "nazwa90": "ULKS Ołdaki",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=10704&id_sezon=109",
-   "barwy": "żółto-biało-czarne",
-   "wymiary": "100 x 62 m",
-   "oswietlenie": "brak"
-  }
- },
- "6233": {
-  "id": "18014",
-  "nazwa90": "Mławianka II Mława",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=18014&id_sezon=109",
-   "oswietlenie": "brak"
-  }
- },
- "550": {
-  "id": "965",
-  "nazwa90": "GKS Strzegowo",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=965&id_sezon=109",
-   "barwy": "biało-niebieskie",
-   "pojemnosc": 1000,
-   "wymiary": "103 x 63 m",
-   "oswietlenie": "brak"
-  }
- },
- "545": {
-  "id": "1111",
-  "nazwa90": "Kryształ Glinojeck",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=1111&id_sezon=109",
-   "barwy": "żółto-niebiesko-czerwone",
-   "pojemnosc": 658,
-   "wymiary": "105 x 70 m",
-   "oswietlenie": "brak"
-  }
- },
- "543": {
-  "id": "1872",
-  "nazwa90": "Żbik Nasielsk",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=1872&id_sezon=109",
-   "rok": 1964,
-   "zalozenie": "6 stycznia 1964",
-   "barwy": "zielono-czerwone",
-   "pojemnosc": 2000,
-   "wymiary": "103 x 65 m",
-   "oswietlenie": "brak"
-  }
- },
- "541": {
-  "id": "7448",
-  "nazwa90": "Korona Szydłowo",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=7448&id_sezon=109",
-   "barwy": "żółto-niebieskie",
-   "pojemnosc": 500,
-   "wymiary": "98 x 60 m",
-   "oswietlenie": "brak"
-  }
- },
- "539": {
-  "id": "1244",
-  "nazwa90": "MKS Ciechanów",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=1244&id_sezon=109",
-   "barwy": "zielono-biało-czerwone",
-   "pojemnosc": 2500,
-   "wymiary": "110 x 65 m",
-   "oswietlenie": "brak"
-  }
- },
- "537": {
-  "id": "4281",
-  "nazwa90": "Orzeł Sypniewo",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=4281&id_sezon=109",
-   "barwy": "żółto-czerwone",
-   "pojemnosc": 2000,
+   "url": "http://www.90minut.pl/skarb.php?id_klub=282&id_sezon=109",
+   "barwy": "zielono-żółto-czarne",
+   "pojemnosc": 575,
    "wymiary": "105 x 65 m",
    "oswietlenie": "brak"
   }
  },
- "535": {
-  "id": "2730",
-  "nazwa90": "Mazowsze Jednorożec",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
+ "568": {
+  "id": "2767",
+  "nazwa90": "Oskar Przysucha",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=2730&id_sezon=109",
-   "barwy": "żółto-zielone",
-   "pojemnosc": 3000,
-   "wymiary": "105 x 65 m",
-   "oswietlenie": "brak"
-  }
- },
- "501": {
-  "id": "1807",
-  "nazwa90": "Wkra Żuromin",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=1807&id_sezon=109",
-   "rok": 1968,
-   "zalozenie": "20 października 1968",
-   "barwy": "zielono-czerwone",
-   "pojemnosc": 2000,
-   "wymiary": "105 x 69 m",
-   "oswietlenie": "brak"
-  }
- },
- "500": {
-  "id": "1370",
-  "nazwa90": "Ostrovia Ostrów Mazowiecka",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Ciechanów-Ostrołęka",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=1370&id_sezon=109",
-   "rok": 1924,
-   "zalozenie": "24 kwietnia 1924",
-   "barwy": "żółto-zielone",
-   "pojemnosc": 600,
-   "wymiary": "102 x 68 m",
-   "oswietlenie": "brak"
-  }
- },
- "728": {
-  "id": "2911",
-  "nazwa90": "Centrum Radom",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=2911&id_sezon=109",
-   "rok": 1999,
-   "zalozenie": "29 października 1999",
-   "barwy": "zielone-czarne",
-   "pojemnosc": 300,
-   "wymiary": "94 x 66 m",
-   "oswietlenie": "brak"
-  }
- },
- "724": {
-  "id": "16242",
-  "nazwa90": "Energia II Kozienice",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=16242&id_sezon=109",
-   "oswietlenie": "brak"
-  }
- },
- "700": {
-  "id": "2854",
-  "nazwa90": "Zodiak Sucha",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=2854&id_sezon=109",
-   "barwy": "niebiesko-czarne",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2767&id_sezon=109",
+   "barwy": "czerwono-czarne",
    "pojemnosc": 800,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "544": {
+  "id": "1215",
+  "nazwa90": "Makowianka Maków Mazowiecki",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1215&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 1000,
+   "wymiary": "110 x 75 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "520": {
+  "id": "2829",
+  "nazwa90": "Victoria Sulejówek",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2829&id_sezon=109",
+   "barwy": "żółto-niebiesko-białe",
+   "pojemnosc": 1240,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "600 lx"
+  }
+ },
+ "518": {
+  "id": "1266",
+  "nazwa90": "Mszczonowianka Mszczonów",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1266&id_sezon=109",
+   "barwy": "czerwono-biało-zielone",
+   "pojemnosc": 500,
+   "wymiary": "106 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "494": {
+  "id": "1252",
+  "nazwa90": "MKS Przasnysz",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1252&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 5000,
+   "wymiary": "101 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "493": {
+  "id": "1270",
+  "nazwa90": "Nadnarwianka Pułtusk",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1270&id_sezon=109",
+   "barwy": "niebiesko-żółto-czerwone",
+   "pojemnosc": 1500,
+   "wymiary": "102 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "490": {
+  "id": "1117",
+  "nazwa90": "KS Łomianki",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1117&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 1000,
+   "oswietlenie": "brak"
+  }
+ },
+ "4276": {
+  "id": "20114",
+  "nazwa90": "MKS Piaseczno",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20114&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 2000,
+   "oswietlenie": "brak"
+  }
+ },
+ "425": {
+  "id": "124",
+  "nazwa90": "Hutnik Warszawa",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=124&id_sezon=109",
+   "rok": 1957,
+   "zalozenie": "21 kwietnia 1957",
+   "barwy": "czarno-pomarańczowe",
+   "pojemnosc": 1390,
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "385": {
+  "id": "845",
+  "nazwa90": "Błonianka Błonie",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=845&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 320,
+   "wymiary": "100 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "380": {
+  "id": "203",
+  "nazwa90": "Mazur Karczew",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=203&id_sezon=109",
+   "barwy": "czerwono-biało-zielone",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "376": {
+  "id": "32",
+  "nazwa90": "Broń Radom",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=32&id_sezon=109",
+   "rok": 1926,
+   "zalozenie": "21 marca 1926",
+   "barwy": "biało-czerwono-niebieskie",
+   "pojemnosc": 4066,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "2000 lx"
+  }
+ },
+ "371": {
+  "id": "12330",
+  "nazwa90": "Ursus Warszawa",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12330&id_sezon=109",
+   "barwy": "pomarańczowo-biało-niebieskie",
+   "pojemnosc": 1500,
    "wymiary": "105 x 68 m",
    "oswietlenie": "brak"
   }
  },
- "698": {
-  "id": "2722",
-  "nazwa90": "LKS Promna",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+ "369": {
+  "id": "216",
+  "nazwa90": "Legionovia Legionowo",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=2722&id_sezon=109",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=216&id_sezon=109",
+   "barwy": "biało-żółto-czerwone",
+   "pojemnosc": 1730,
+   "oswietlenie": "brak"
+  }
+ },
+ "514": {
+  "id": "16241",
+  "nazwa90": "Energia Kozienice",
+  "grupa90": "Decathlon IV liga 2026/2027, grupa: mazowiecka",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16241&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 5000,
+   "wymiary": "103 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "744": {
+  "id": "966",
+  "nazwa90": "Gladiator Słoszewo",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=966&id_sezon=109",
+   "barwy": "biało-niebieskie",
    "pojemnosc": 200,
-   "wymiary": "100 x 65 m",
+   "wymiary": "89 x 62 m",
    "oswietlenie": "brak"
   }
  },
- "6613": {
-  "id": "18962",
-  "nazwa90": "KS Stromiec",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+ "630": {
+  "id": "2744",
+  "nazwa90": "Naprzód Zielonki",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=18962&id_sezon=109",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2744&id_sezon=109",
+   "rok": 1979,
+   "zalozenie": "29 lipca 1979",
    "barwy": "biało-zielone",
-   "pojemnosc": 200,
-   "wymiary": "105 x 56 m",
+   "pojemnosc": 500,
+   "oswietlenie": "130 lx"
+  }
+ },
+ "6211": {
+  "id": "18737",
+  "nazwa90": "Białe Orły Warszawa",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18737&id_sezon=109",
    "oswietlenie": "brak"
   }
  },
- "6210": {
-  "id": "14169",
-  "nazwa90": "Młodzik 18 Radom",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+ "616": {
+  "id": "2768",
+  "nazwa90": "Ożarowianka Ożarów Mazowiecki",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=14169&id_sezon=109",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2768&id_sezon=109",
+   "barwy": "niebiesko-żółte",
+   "pojemnosc": 500,
+   "wymiary": "107 x 75 m",
    "oswietlenie": "brak"
   }
  },
- "582": {
-  "id": "10031",
-  "nazwa90": "Gracja Tczów",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+ "609": {
+  "id": "2747",
+  "nazwa90": "Sokół Serock",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=10031&id_sezon=109",
-   "barwy": "biało-czerwono-czarne",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2747&id_sezon=109",
+   "barwy": "niebiesko-żółto-biało-czerwone",
+   "pojemnosc": 466,
+   "wymiary": "90 x 57 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "605": {
+  "id": "8021",
+  "nazwa90": "Marcovia Marki",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8021&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "602": {
+  "id": "1780",
+  "nazwa90": "Wicher Kobyłka",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1780&id_sezon=109",
+   "barwy": "niebiesko-biało-niebieskie",
+   "pojemnosc": 750,
+   "wymiary": "100 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "600": {
+  "id": "63",
+  "nazwa90": "Drukarz Warszawa",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=63&id_sezon=109",
+   "barwy": "niebiesko-biało-czarne",
    "pojemnosc": 1000,
-   "wymiary": "100 x 60 m",
+   "wymiary": "106 x 70 m",
    "oswietlenie": "brak"
   }
  },
- "581": {
-  "id": "2689",
-  "nazwa90": "Iłżanka Kazanów",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+ "513": {
+  "id": "2861",
+  "nazwa90": "Znicz II Pruszków",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=2689&id_sezon=109",
-   "barwy": "biało-zielone",
-   "pojemnosc": 1000,
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2861&id_sezon=109",
+   "barwy": "żółto-czerwone",
+   "pojemnosc": 2500,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "2000 lx"
+  }
+ },
+ "506": {
+  "id": "769",
+  "nazwa90": "Kasztelan Sierpc",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=769&id_sezon=109",
+   "barwy": "czerwono-czarno-białe",
+   "pojemnosc": 500,
    "wymiary": "102 x 60 m",
    "oswietlenie": "brak"
   }
  },
- "579": {
-  "id": "2756",
-  "nazwa90": "Oronka Orońsko",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+ "502": {
+  "id": "836",
+  "nazwa90": "Błękitni Gąbin",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=2756&id_sezon=109",
-   "barwy": "żółto-czerwono-niebieskie",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=836&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 400,
+   "wymiary": "105 x 63 m",
    "oswietlenie": "brak"
   }
  },
- "570": {
-  "id": "1124",
-  "nazwa90": "KS Warka",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+ "498": {
+  "id": "774",
+  "nazwa90": "Narew Ostrołęka",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=1124&id_sezon=109",
-   "barwy": "zielono-żółto-niebieskie",
-   "pojemnosc": 905,
-   "wymiary": "101 x 71 m",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=774&id_sezon=109",
+   "rok": 1962,
+   "zalozenie": "27 lipca 1962",
+   "barwy": "niebiesko-czerwone",
+   "pojemnosc": 5000,
+   "wymiary": "100 x 70 m",
    "oswietlenie": "brak"
   }
  },
- "569": {
-  "id": "2806",
-  "nazwa90": "Sokół Przytyk",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+ "496": {
+  "id": "865",
+  "nazwa90": "Bug Wyszków",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=2806&id_sezon=109",
-   "barwy": "zielono-czerwono-żółte",
-   "pojemnosc": 1000,
-   "wymiary": "105 x 75 m",
-   "oswietlenie": "330 lx"
-  }
- },
- "517": {
-  "id": "1671",
-  "nazwa90": "Szydłowianka Szydłowiec",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=1671&id_sezon=109",
-   "barwy": "niebiesko-białe",
-   "pojemnosc": 1000,
-   "wymiary": "102 x 62 m",
-   "oswietlenie": "brak"
-  }
- },
- "515": {
-  "id": "1226",
-  "nazwa90": "Mazowsze Grójec",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=1226&id_sezon=109",
-   "barwy": "żółto-niebieskie",
-   "pojemnosc": 2000,
-   "wymiary": "102 x 70 m",
-   "oswietlenie": "brak"
-  }
- },
- "507": {
-  "id": "1458",
-  "nazwa90": "Polonia Iłża",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
-  "dopasowanie": 1.0,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=1458&id_sezon=109",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=865&id_sezon=109",
    "rok": 1922,
-   "zalozenie": "13 sierpnia 1922",
-   "barwy": "biało-zielone",
-   "pojemnosc": 2555,
-   "wymiary": "96 x 65 m",
+   "zalozenie": "8 kwietnia 1922",
+   "barwy": "zielono-biało-niebieskie",
+   "pojemnosc": 521,
+   "wymiary": "117 x 74 m",
+   "oswietlenie": "500 lx"
+  }
+ },
+ "492": {
+  "id": "1028",
+  "nazwa90": "Huragan Wołomin",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1028&id_sezon=109",
+   "barwy": "czarno-białe",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 62 m",
    "oswietlenie": "brak"
   }
  },
- "4300": {
-  "id": "16897",
-  "nazwa90": "Królewscy Jedlnia",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+ "4307": {
+  "id": "16907",
+  "nazwa90": "PAF Płońsk",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=16897&id_sezon=109",
-   "rok": 2011,
-   "zalozenie": "26 lutego 2011",
-   "barwy": "zielono-purpurowo-złote",
-   "pojemnosc": 500,
-   "wymiary": "105 x 65 m",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16907&id_sezon=109",
+   "pojemnosc": 1000,
+   "wymiary": "110 x 55 m",
    "oswietlenie": "brak"
   }
  },
- "381": {
-  "id": "261",
-  "nazwa90": "Orzeł Wierzbica",
-  "grupa90": "Liga okręgowa 2026/2027, grupa: Radom",
+ "6866": {
+  "id": "19851",
+  "nazwa90": "Escola Varsovia Warszawa",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka I",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19851&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8071": {
+  "id": "23308",
+  "nazwa90": "Champion Warszawa",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
   "dopasowanie": 1.0,
   "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=261&id_sezon=109",
-   "barwy": "niebiesko-białe",
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23308&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "729": {
+  "id": "2922",
+  "nazwa90": "Radomiak II Radom",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2922&id_sezon=109",
+   "barwy": "zielono-białe",
+   "pojemnosc": 10000,
+   "oswietlenie": "brak"
+  }
+ },
+ "710": {
+  "id": "25186",
+  "nazwa90": "Drogowiec Jedlińsk",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25186&id_sezon=109",
    "pojemnosc": 2000,
-   "wymiary": "105 x 78 m",
+   "wymiary": "103 x 78 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "688": {
+  "id": "16254",
+  "nazwa90": "Wektra Zbuczyn",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16254&id_sezon=109",
+   "wymiary": "103 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "626": {
+  "id": "12679",
+  "nazwa90": "Ursus II Warszawa",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12679&id_sezon=109",
+   "barwy": "pomarańczowo-biało-niebieskie",
+   "pojemnosc": 1500,
+   "oswietlenie": "brak"
+  }
+ },
+ "623": {
+  "id": "2721",
+  "nazwa90": "LKS Chlebnia",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2721&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "pojemnosc": 500,
+   "wymiary": "104 x 60 m",
+   "oswietlenie": "1450 lx"
+  }
+ },
+ "617": {
+  "id": "2866",
+  "nazwa90": "Perła Złotokłos",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2866&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "pojemnosc": 2000,
+   "wymiary": "100 x 70 m",
+   "oswietlenie": "75 lx"
+  }
+ },
+ "588": {
+  "id": "2822",
+  "nazwa90": "Tygrys Huta Mińska",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2822&id_sezon=109",
+   "barwy": "żółto-granatowe",
+   "pojemnosc": 100,
+   "oswietlenie": "brak"
+  }
+ },
+ "573": {
+  "id": "2696",
+  "nazwa90": "Jodła Jedlnia-Letnisko",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2696&id_sezon=109",
+   "rok": 1949,
+   "zalozenie": "12 grudnia 1949",
+   "barwy": "czerwono-zielone",
+   "pojemnosc": 500,
+   "wymiary": "95 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "572": {
+  "id": "321",
+  "nazwa90": "Powiślanka Lipsko",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=321&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 5000,
+   "oswietlenie": "brak"
+  }
+ },
+ "571": {
+  "id": "323",
+  "nazwa90": "Proch Pionki",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=323&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 5000,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "522": {
+  "id": "277",
+  "nazwa90": "Pilica Białobrzegi",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=277&id_sezon=109",
+   "rok": 1922,
+   "zalozenie": "21 lipca 1922",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 5000,
+   "wymiary": "101 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "521": {
+  "id": "1875",
+  "nazwa90": "Żyrardowianka Żyrardów",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1875&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 700,
+   "oswietlenie": "brak"
+  }
+ },
+ "516": {
+  "id": "1057",
+  "nazwa90": "Józefovia Józefów",
+  "grupa90": "Decathlon V liga 2026/2027, grupa: mazowiecka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1057&id_sezon=109",
+   "barwy": "zielono-biało-czerwone",
+   "pojemnosc": 499,
+   "wymiary": "96 x 58 m",
    "oswietlenie": "brak"
   }
  }

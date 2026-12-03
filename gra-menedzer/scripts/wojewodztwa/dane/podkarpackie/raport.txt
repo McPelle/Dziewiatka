@@ -92,21 +92,21 @@ RAPORT GENERATORA — podkarpackie (sezon 2026/2027)
 3. KOMPLETNOŚĆ (535 klubów)
    miejscowość                   535/535  (100%)
    współrzędne miejscowości      535/535  (100%)
-   stadion (nazwa)               466/535  (87%)
-   adres obiektu                 466/535  (87%)
-   pojemność                     163/535  (30%)
+   stadion (nazwa)               465/535  (86%)
+   adres obiektu                 465/535  (86%)
+   pojemność                     161/535  (30%)
    wymiary boiska                 93/535  (17%)
-   rok założenia                 182/535  (34%)
+   rok założenia                 133/535  (24%)
    artykuł Wikipedii              30/535  (5%)
    barwy (Wikipedia)             169/535  (31%)
-   barwy z herbu                 326/535  (60%)
-   komplety strojów               20/535  (3%)
+   barwy z herbu                 338/535  (63%)
+   komplety strojów               17/535  (3%)
    przydomek                      15/535  (2%)
-   herb                          495/535  (92%)
+   herb                          507/535  (94%)
    BEZ miejscowości: —
    bez współrzędnych: —
-   bez herbu: ['AP Wisłok Strzyżów', 'Apollo Dulcza Mała', 'Błękitni Maćkówka', 'Cresovia Kalników', 'DAP Dębica', 'Dragon Glinik Nowy', 'Ekoball II Sanok', 'GAS Baranów Sandomierski', 'GKS II Zarzecze-Dębowiec', 'GKS Trzebownisko/KS Stobierna II', 'GKS Zarzecze-Dębowiec', 'Herosi Krzaki-Słomiana', 'Janovia Janowiec', 'Jasiołka Hankówka-Brzyszczki', 'KS Pawłokoma', 'KS Pełnatycze', 'KS SMP Tuszyma', 'KS Zgórsko', 'Korona Bojanów', 'LKS Miękisz Nowy', 'LKS Munina', 'LKS Olszynka', 'Madras Goleszów', 'OKS Mokrzyszów', 'Olimpia Boratyn', 'Pasja Krosno', 'Piast Nowosielce', 'Piastovia Miejsce Piastowe', 'Potok Dobrynin', 'Rada Orzechowce', 'Roztocze Ruda Różaniecka', 'San Mrzygłód', 'Sanovia Michałówka', 'TS Jodłowa', 'ULKS Czerteż', 'Walawianka Walawa', 'Wesoła Zadąbrowie', 'Wiar Sierakośce', 'Wojak Kramarzówka', 'Łazowianka Łazy (Podkarpackie)']
-   bez stadionu w protokołach: ['Apollo Dulcza Mała', 'Atlantic Chałupki Dębniańskie', 'Atut II Podborze', 'Błażowianka II Błażowa', 'Błyskawica Rozbórz', 'Błękitni Maćkówka', 'Ceramika Harasiuki', 'Cresovia Kalników', 'Czardasz Osiek Jasielski', 'Dragon Glinik Nowy', 'GAS Baranów Sandomierski', 'GKS Groble', 'GKS II Zarzecze-Dębowiec', 'GKS Trzebownisko/KS Stobierna II', 'GKS Zarzecze-Dębowiec', 'Gabry Łukowe', 'Grabniak Hucisko', 'Grom Krzemienica', 'Herosi Krzaki-Słomiana', 'Iwonka II Iwonicz', 'JKS Jasionów', 'Janovia Janowiec', 'Jasiołka Hankówka-Brzyszczki', 'Jasiołka Jaśliska', 'Jasiołka Świerzowa', 'Jutrzenka Jaćmierz', 'KS II Arłamów', 'KS Pawłokoma', 'KS Pełnatycze', 'KS SMP Tuszyma', 'KS Zgórsko', 'Korona Bojanów', 'LKS Golcowa', 'LKS II Pustków', 'LKS Miękisz Nowy', 'LKS Munina', 'LKS Odrzechowa', 'LKS Olszynka', 'LKS Płowce/Stróże Małe', 'LKS Warzyce', 'Madras Goleszów', 'Nafta Chorkówka', 'Olimpia Boratyn', 'Olimpia II Pysznica', 'Orkan Markowce', 'Pasja Krosno', 'Piast II Wadowice Górne', 'Piast Nowosielce', 'Piastovia Miejsce Piastowe', 'Pogórze Husów', 'Potok Dobrynin', 'Rada Orzechowce', 'Roztocze Ruda Różaniecka', 'San Mrzygłód', 'Sanovia Michałówka', 'Santos Piwoda', 'Słowianin II Grębów', 'TS Jodłowa', 'Tytan Konieczkowa', 'ULKS Czerteż', 'Victoria II Czermin', 'Walawianka Walawa', 'Wesoła Zadąbrowie', 'Wiar Sierakośce', 'Wisłoka Borowa', 'Wisłoka Błażkowa', 'Wojak Kramarzówka', 'Zalew Myczkowce', 'Zgoda II Zarszyn']
+   bez herbu: ['AP Wisłok Strzyżów', 'Błękitni Maćkówka', 'Cresovia Kalników', 'Dragon Glinik Nowy', 'GAS Baranów Sandomierski', 'GKS II Zarzecze-Dębowiec', 'GKS Trzebownisko/KS Stobierna II', 'GKS Zarzecze-Dębowiec', 'Janovia Janowiec', 'Jasiołka Hankówka-Brzyszczki', 'KP Zarzecze', 'KS Pawłokoma', 'KS Pełnatycze', 'KS SMP Tuszyma', 'KS Zgórsko', 'Korona Bojanów', 'LKS Munina', 'LKS Olszynka', 'OKS Mokrzyszów', 'Olimpia Boratyn', 'Pasja Krosno', 'Piastovia Miejsce Piastowe', 'Potok Dobrynin', 'San Mrzygłód', 'TS Jodłowa', 'ULKS Czerteż', 'Wiar Sierakośce', 'Łazowianka Łazy (Podkarpackie)']
+   bez stadionu w protokołach: ['AP Wisłok Strzyżów', 'Apollo Dulcza Mała', 'Atlantic Chałupki Dębniańskie', 'Atut II Podborze', 'Błażowianka II Błażowa', 'Błyskawica Rozbórz', 'Błękitni Maćkówka', 'Ceramika Harasiuki', 'Cresovia Kalników', 'Czardasz Osiek Jasielski', 'Dragon Glinik Nowy', 'GAS Baranów Sandomierski', 'GKS Groble', 'GKS II Zarzecze-Dębowiec', 'GKS Trzebownisko/KS Stobierna II', 'GKS Zarzecze-Dębowiec', 'Gabry Łukowe', 'Grabniak Hucisko', 'Grom Krzemienica', 'Herosi Krzaki-Słomiana', 'Iwonka II Iwonicz', 'JKS Jasionów', 'Janovia Janowiec', 'Jasiołka Hankówka-Brzyszczki', 'Jasiołka Jaśliska', 'Jasiołka Świerzowa', 'Jutrzenka Jaćmierz', 'KS II Arłamów', 'KS Pawłokoma', 'KS Pełnatycze', 'KS SMP Tuszyma', 'KS Zgórsko', 'Korona Bojanów', 'LKS Golcowa', 'LKS II Pustków', 'LKS Miękisz Nowy', 'LKS Munina', 'LKS Odrzechowa', 'LKS Olszynka', 'LKS Płowce/Stróże Małe', 'LKS Warzyce', 'Madras Goleszów', 'Nafta Chorkówka', 'Olimpia Boratyn', 'Olimpia II Pysznica', 'Orkan Markowce', 'Pasja Krosno', 'Piast II Wadowice Górne', 'Piast Nowosielce', 'Piastovia Miejsce Piastowe', 'Pogórze Husów', 'Potok Dobrynin', 'Rada Orzechowce', 'Roztocze Ruda Różaniecka', 'San Mrzygłód', 'Sanovia Michałówka', 'Santos Piwoda', 'Słowianin II Grębów', 'TS Jodłowa', 'Tytan Konieczkowa', 'ULKS Czerteż', 'Victoria II Czermin', 'Walawianka Walawa', 'Wesoła Zadąbrowie', 'Wiar Sierakośce', 'Wisłoka Borowa', 'Wisłoka Błażkowa', 'Wojak Kramarzówka', 'Zalew Myczkowce', 'Zgoda II Zarszyn']
 
 4. ŚCIEŻKI KARIERY (21)
    Podkarpackie — Dębica I                       IV liga podkarpacka → Klasa okręgowa — podkarpacka (Dębica) → Klasa A — podkarpacka (Dębica) → Klasa B — podkarpacka (Dębica I)
@@ -134,21 +134,21 @@ RAPORT GENERATORA — podkarpackie (sezon 2026/2027)
 5. REGULAMINY I KONFIGURACJA
    ZPN: Regulamin Rozgrywek Podkarpackiego ZPN 2026/27: § 17 (młodzieżowiec — obywatel polski lub szkolony w PZPN, rocznik 2006+: IV liga i okręgowa po 1), § 16 (spoza UE: IV liga 3, niższe 2), wymiany seniorów — 8 zawodników; baraże o IV ligę — mecze, dogrywka i karne. Dogrywka w pucharze — regulamin PP nie analizowany (przyjęto: finał). Puchar: etap podokręgów — remis → od razu karne; półfinały i finał wojewódzki — dogrywka i karne (Regulamin WPP 2026/27, pkt 4.2–4.3).
    reguły awansów: IV>OKR, OKR>A, A>B
-   BRAK: Zasady awansów klas A/B — uchwały podokręgów (częściowo w PDF podokręgów, niepobierane automatycznie).
-   BRAK: Regulamin PP Podkarpackiego ZPN 2026/27 — nie analizowany: struktura pucharu z regiowyniki.pl (podokręgi → etap wojewódzki).
+   BRAK: Zasady awansów klas A/B: pobrano uchwałę Podokręgu Rzeszów (2026/27) i zasady Krosno/Dębica 2025/26; Jarosław i Stalowa Wola — brak opublikowanych PDF (przydział grup wg nazwy podokręgu i położenia klubów).
+   BRAK: Nagrody za mistrzostwa lig — brak potwierdzonych źródeł (tylko nagrody PP wg regulaminu).
 
-6. STADIONY 3D (OSM, scripts/stadiony): 0/535 klubów z prawdziwym otoczeniem
+6. STADIONY 3D (OSM, scripts/stadiony): 436/535 klubów z prawdziwym otoczeniem
 
 7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)
    pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski święto | podkarpackie
-   herb                      99%   100%   100%   100%    99%   100%   100%   100%   100%    99%     0%  |   92%
-   rok założenia             58%    83%    79%    91%    58%    81%    68%    76%    90%    65%     0%  |   34%
+   herb                      99%    98%   100%    99%    99%   100%   100%   100%    99%    99%     0%  |   94%
+   rok założenia             58%    83%    79%    91%    58%    81%    68%    76%    90%    65%     0%  |   24%
    pojemność                 99%    75%    99%    76%    47%    97%    74%    95%    99%    77%     0%  |   30%
-   barwy                     46%    86%    65%    98%    54%    71%    81%    73%    91%    58%     0%  |   92%
+   barwy                     46%    86%    65%    98%    54%    71%    81%    73%    91%    58%     0%  |   94%
    stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%     0%  |    3%
    przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%     0%  |    2%
    kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    11%    17%    10%     6%     1%  |    2%
-   stadion 3D (OSM)          82%    78%    70%    55%    77%    66%    58%    72%    79%    86%    67%  |    0%
+   stadion 3D (OSM)          82%    78%    70%    55%    77%    66%    58%    72%    79%    86%    67%  |   58%
    (barwy w nowym: Wikipedia/futbolowo + dominujące kolory herbu; liczba klubów: dolnoś 592, kujaws 199, lubusk 226, małopo 387, opolsk 265, podlas 71, pomors 272, warmiń 159, zachod 271, śląski 544, święto 106; nowe 535)
 
 BŁĘDY KRYTYCZNE: 0

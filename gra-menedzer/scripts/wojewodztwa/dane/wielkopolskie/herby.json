@@ -588,7 +588,16 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/1/1d1d239a7412efa037b24b362b158625465656.png"
  },
  "9369": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9369",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-polonia-1912-leszno-ii-dab-zaborowo-png-2037.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+  "opis": "Baza Herbów Wielkopolskiego ZPN: „KP Polonia 1912 Leszno II Dąb Zaborowo (PNG)”",
+  "kolory": [
+   "#f0f0f0",
+   "#105050"
+  ]
  },
  "3800": {
   "status": "nowy",
@@ -1980,7 +1989,16 @@
   "status": "brak"
  },
  "6834": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "6834",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/2/861365392d2070a7836dbf531bc3c5e04b798c.jpg",
+  "zrodloTyp": "reczne",
+  "strona": "https://lksbaborowko.futbolowo.pl/club/5113",
+  "opis": "futbolowo.pl: LKS Baborówko (klub 5113) — jedyna miejscowość Baborówko (gm. Szamotuły)",
+  "kolory": [
+   "#101010",
+   "#d01010"
+  ]
  },
  "3709": {
   "status": "nowy",
@@ -2740,7 +2758,16 @@
   ]
  },
  "3903": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3903",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-mikorzyn-png-wesja-kolorowa-1909.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+  "opis": "Baza Herbów Wielkopolskiego ZPN: „LZS Mikorzyn (PNG) - wersja kolorowa” (etap herbyzpn pominął przez dopisek w tytule)",
+  "kolory": [
+   "#109010",
+   "#101010"
+  ]
  },
  "3801": {
   "status": "nowy",
@@ -3329,7 +3356,16 @@
   "status": "brak"
  },
  "7488": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "7488",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/d/c/988b02e7c7891541045907cbdb52525434cae1.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://tpswinogrady.futbolowo.pl/club/3987",
+  "opis": "futbolowo.pl: OTPS Winogrady Poznań (klub 3987; tabela strony = grupa poznańska) — herb klubu dla jego drugiej drużyny",
+  "kolory": [
+   "#101010",
+   "#303030"
+  ]
  },
  "9580": {
   "status": "nowy",
@@ -3428,7 +3464,16 @@
   ]
  },
  "9968": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9968",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/wiara-lecha-poznan-png-1816.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+  "opis": "Baza Herbów Wielkopolskiego ZPN: „Wiara Lecha Poznań (PNG)” — druga drużyna Wiary Lecha (współpraca z AZS UAM)",
+  "kolory": [
+   "#f0f0f0",
+   "#1070b0"
+  ]
  },
  "3868": {
   "status": "nowy",
@@ -4089,7 +4134,16 @@
   "status": "brak"
  },
  "6812": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "6812",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/7/33903728227de42873a40c192aa4f9279fee51.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://radliczyce.futbolowo.pl/club/9709",
+  "opis": "futbolowo.pl: RKS Radliczyce (klub 9709, miejscowość Radliczyce)",
+  "kolory": [
+   "#f0f0f0",
+   "#109010"
+  ]
  },
  "3924": {
   "status": "nowy",

@@ -51,6 +51,19 @@ const rekordy = []; const nawigacja = [];
 const T0 = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0).padStart(4)} s]`, ...a);
 
+/** Ucięte teksty w tej samej kolumnie (ta sama lewa krawędź i szerokość — wiersze listy) łączy w jedną uwagę „N×”. */
+function grupuj(us) {
+  const out = [], grupy = new Map();
+  for (const u of us) {
+    if (u.typ !== "obciety" || !u.rect) { out.push(u); continue; }
+    const k = `${u.rect.x}|${u.rect.w}`; const g = grupy.get(k);
+    if (g) { g.n++; continue; }
+    const nowy = { ...u, n: 1 }; grupy.set(k, nowy); out.push(nowy);
+  }
+  for (const u of out) if (u.n > 1) { u.opis = `${u.n}× ${u.opis} (ta sama kolumna listy)`; }
+  return out;
+}
+
 // ———————————————————————————————————————— sesja przeglądarki dla jednego rozmiaru
 async function sesja(szer, wys, nazwaSekcji, cialo) {
   const rozmiar = `${szer}x${wys}`;
@@ -77,7 +90,7 @@ async function sesja(szer, wys, nazwaSekcji, cialo) {
       if (opc.scena3d) scena3d = await p.evaluate(() => { const c = [...document.querySelectorAll("canvas")].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 100 && r.height > 100).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return c ? { x: c.left, y: c.top, w: c.width, h: c.height } : null; }).catch(() => null);
       try { await p.screenshot({ path: path.join(WY, plik), timeout: 60000 }); }
       catch (e) { nawigacja.push({ rozmiar, krok: nazwa, blad: "zrzut: " + e.message.slice(0, 120) }); return; }
-      const usterki = kontrola.usterki.filter((u) => !(opc.pomin ?? []).includes(u.typ));
+      const usterki = grupuj(kontrola.usterki.filter((u) => !(opc.pomin ?? []).includes(u.typ)));
       rekordy.push({ plik, nazwa: `${nazwaSekcji} / ${nazwa}`, sekcja: nazwaSekcji, opis, rozmiar, szer, usterki, konsola: [...new Set(konsola)].slice(0, 8), scena3d });
       konsola = [];
       log(`  📸 ${plik}${usterki.length ? `  (${usterki.length} uwag)` : ""}`);
@@ -105,13 +118,15 @@ async function sesja(szer, wys, nazwaSekcji, cialo) {
         const el = ostatni ? loc.last() : loc.first();
         try { await el.waitFor({ state: "visible", timeout: limit }); } catch { continue; }
         try { await el.scrollIntoViewIfNeeded({ timeout: 4000 }); } catch { /* */ }
-        try { await el.click({ timeout: 5000 }); await czekaj(pauza); return true; } catch { /* niestabilny */ }
-        try { const bb = await el.boundingBox(); if (bb) { await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await czekaj(pauza); return true; } } catch { /* */ }
+        try { await el.click({ timeout: 5000 }); await czekaj(pauza); await ctx.wyrownaj(); return true; } catch { /* niestabilny */ }
+        try { const bb = await el.boundingBox(); if (bb) { await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await czekaj(pauza); await ctx.wyrownaj(); return true; } } catch { /* */ }
         await p.waitForTimeout(800);
       }
       if (!opc.cicho) { nawigacja.push({ rozmiar, krok: nazwaSekcji, blad: `brak przycisku „${typeof tekst === "string" ? tekst : "lokator"}”` }); log("  ⚠ brak:", typeof tekst === "string" ? tekst : "lokator"); }
       return false;
     },
+    /** scrollIntoView potrafi przewinąć w poziomie kontener z overflow:hidden (przesunięty cały ekran) — cofamy to */
+    wyrownaj: () => p.evaluate(() => { for (const e of document.querySelectorAll("div")) if (e.scrollLeft > 0 && getComputedStyle(e).overflowX === "hidden") e.scrollLeft = 0; }).catch(() => {}),
     widac: async (tekst, dokladnie = false) => { try { return await (dokladnie ? p.getByText(tekst, { exact: true }) : p.getByText(tekst)).first().isVisible(); } catch { return false; } },
     oknaOtwarte: () => p.evaluate(() => [...document.querySelectorAll('[aria-modal="true"]')].filter((e) => e.getBoundingClientRect().height > 10).length).catch(() => 0),
     /** zamyka wierzchnie okno: Escape (onRequestClose), potem ✕ / Zamknij / Wstecz */
@@ -212,7 +227,8 @@ async function sekcjaKariera(c) {
   if (await c.klik("🔍 Scouting rywala", { cicho: true })) { await c.przewin("scouting_rywala", "Scouting rywala", 3); await c.zamknij(); }
   await c.klik("⏩ Do meczu", { cicho: true }); await c.czekaj(3000); await zamknijWyskakujace(c, "przed_meczem");
   if (await c.widac("Konferencja") || await c.widac("konferencja")) await c.zrzut("konferencja_przed", "Konferencja przedmeczowa", { pauza: 3000 });
-  await c.klik("⏩ Symuluj", { cicho: true }); await c.czekaj(5000);
+  // pierwszy mecz — szybko (bez transmisji), potem konferencja / podsumowanie
+  await c.klik("Rozegraj mecz ›", { limit: 8000 }); await c.czekaj(6000);
   await zamknijWyskakujace(c, "po_meczu");
   await c.przewin("klub_po_meczu", "Klub po 1. kolejce", 4);
   if (await c.widac("Decyzje") || await c.widac("decyzj")) await c.zrzutPrzy("ecyzj", "decyzje", "Decyzje na pulpicie");
@@ -226,6 +242,7 @@ async function sekcjaKariera(c) {
     if (await c.klik("Zasymuluj przedmecz", { cicho: true, limit: 30000 })) await c.czekaj(3000);
     await c.klik("Rozpocznij mecz", { limit: 40000 }); await c.czekaj(9000);
     await c.zrzut("mecz_3d_kariera", "Mecz 3D w karierze", { scena3d: true });
+    await c.klik("⚙", { dokladnie: true, limit: 20000 });
     if (await c.klik("🗺 Widok 2D", { limit: 20000 })) { await c.czekaj(4000); await c.przewin("mecz_2d", "Mecz — widok 2D", 3); }
     for (const t of ["Statystyki", "Składy", "Taktyka"]) if (await c.klik(t, { cicho: true, limit: 3000 })) await c.zrzut("mecz_2d_" + t.toLowerCase(), "Mecz 2D — " + t);
   }
@@ -327,6 +344,7 @@ async function sekcjaMecz3D(c, sc) {
     await c.zrzut("kamera_" + n, `${sc.id} — kamera ${t}`, { scena3d: true });
   }
   await c.klik("TV", { cicho: true, limit: 10000 });
+  await c.klik("⚙", { dokladnie: true, cicho: true, limit: 10000 });
   if (await c.klik("🗺 Widok 2D", { cicho: true, limit: 15000 })) { await c.czekaj(3000); await c.zrzut("widok_2d", sc.id + " — widok 2D"); }
 }
 

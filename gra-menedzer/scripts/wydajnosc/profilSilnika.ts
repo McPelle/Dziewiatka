@@ -1,5 +1,5 @@
 // Profil silnika bez przeglądarki: start kariery + okres przygotowawczy + N dni + (opcjonalnie) przejście sezonu.
-//   npx tsx scripts/wydajnosc/profilSilnika.ts [--dni 60] [--sezon] [--scenariusz kod] [--profil plik.cpuprofile]
+//   npx tsx scripts/wydajnosc/profilSilnika.ts [--dni 60] [--sezon] [--scenariusz kod] [--profil plik.cpuprofile] [--zakres dni|start|wszystko]
 // Czasy poszczególnych etapów; z --profil zapisuje profil CPU (node:inspector) i drukuje ranking funkcji (czas własny / całkowity).
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze (zaślepki react-native/AsyncStorage)
 import { performance } from "node:perf_hooks";
@@ -16,6 +16,7 @@ const arg = (n: string, d?: string) => { const i = process.argv.indexOf(n); retu
 const DNI = Number(arg("--dni", "60"));
 const kod = arg("--scenariusz", "20261203:slaskie-b-bytom:4:istniejacy:kariera:0")!;
 const plikProfilu = arg("--profil");
+const ZAKRES = arg("--zakres", "dni"); // co profilować: dni (okres + N dni + zapis), start (nowa kariera), wszystko
 
 const sesja = new Session();
 const wyslij = <T>(m: string, p?: object) => new Promise<T>((ok, zle) => sesja.post(m, p ?? {}, (e, r) => (e ? zle(e) : ok(r as T))));
@@ -39,11 +40,14 @@ function ranking(pr: { nodes: Wezel[]; samples: number[]; timeDeltas: number[] }
 }
 
 (async () => {
-  if (plikProfilu) { sesja.connect(); await wyslij("Profiler.enable"); await wyslij("Profiler.setSamplingInterval", { interval: 200 }); await wyslij("Profiler.start"); }
+  if (plikProfilu) { sesja.connect(); await wyslij("Profiler.enable"); await wyslij("Profiler.setSamplingInterval", { interval: 200 }); }
+  if (plikProfilu && ZAKRES !== "dni") await wyslij("Profiler.start");
   const sc = zKodu(kod);
   let t = performance.now();
   const s: StanGry = startKariery(sc);
   const czasy: Record<string, number> = { start_kariery: performance.now() - t };
+  if (plikProfilu && ZAKRES === "dni") await wyslij("Profiler.start");
+  if (plikProfilu && ZAKRES === "start") { const { profile } = await wyslij<{ profile: { nodes: Wezel[]; samples: number[]; timeDeltas: number[] } }>("Profiler.stop"); fs.writeFileSync(plikProfilu, JSON.stringify(profile)); ranking(profile); }
   t = performance.now(); let n = 0; while (s.okres && n < 150) { dalejDzien(s); n++; } czasy[`okres_${n}_dni`] = performance.now() - t;
   const dni: number[] = [];
   for (let i = 0; i < DNI && !s.koniecSezonu; i++) { const t0 = performance.now(); dalejDzien(s); dni.push(performance.now() - t0); }
@@ -56,7 +60,7 @@ function ranking(pr: { nodes: Wezel[]; samples: number[]; timeDeltas: number[] }
   }
   const liczby = { zawodnikow: Object.keys(s.zawodnicy).length, klubow: Object.keys(s.kluby).length, lig: s.ligi.length };
   console.log(JSON.stringify({ kod, liczby, czasy: Object.fromEntries(Object.entries(czasy).map(([k, v]) => [k, Math.round(v)])) }));
-  if (plikProfilu) {
+  if (plikProfilu && ZAKRES !== "start") {
     const { profile } = await wyslij<{ profile: { nodes: Wezel[]; samples: number[]; timeDeltas: number[] } }>("Profiler.stop");
     fs.writeFileSync(plikProfilu, JSON.stringify(profile)); ranking(profile);
   }

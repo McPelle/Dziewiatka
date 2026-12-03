@@ -97,7 +97,6 @@ function sprawdzDuplikaty(g: Graf) {
   for (const m of g.moduly.values()) {
     for (const d of m.duplikaty) dodaj("BŁĄD", "duplikat", `${m.plik}: „${d.nazwa}” zadeklarowane ${d.linie.length}× (przestrzeń ${d.przestrzen}) w liniach ${d.linie.join(", ")}`);
     for (const d of m.zdublowaneEksporty) dodaj("BŁĄD", "duplikat", `${m.plik}: eksport „${d.nazwa}” ${d.linie.length}× (linie ${d.linie.join(", ")})`);
-    for (const d of m.zdublowaneImporty) dodaj("UWAGA", "duplikat", `${m.plik}: moduł „${d.spec}” importowany ${d.linie.length}× (linie ${d.linie.join(", ")}) — prawdopodobnie ślad równoległej edycji`);
     if (m.znacznikiKonfliktu.length) dodaj("BŁĄD", "konflikt", `${m.plik}: znaczniki konfliktu gita w liniach ${m.znacznikiKonfliktu.slice(0, 10).join(", ")}`);
     // export * z dwóch modułów z tą samą nazwą → nazwa po cichu znika (ESM)
     if (m.gwiazdki.length > 1) {
@@ -107,6 +106,8 @@ function sprawdzDuplikaty(g: Graf) {
       for (const [n, z] of zrodla) if (z.length > 1 && !wlasne.has(n)) dodaj("BŁĄD", "duplikat", `${m.plik}: „${n}” przychodzi z wielu „export *” (${z.join(", ")}) — w ESM taka nazwa jest niejednoznaczna i znika`);
     }
   }
+  const dupImp = [...g.moduly.values()].flatMap(m => m.zdublowaneImporty.map(d => `${m.plik}: „${d.spec}” w liniach ${d.linie.join(", ")}`));
+  if (dupImp.length) dodaj("INFO", "duplikat", `${dupImp.length}× ten sam moduł importowany kilkoma instrukcjami w jednym pliku (ślad równoległych dopisków — warto scalić)`, dupImp.slice(0, 30));
   // ta sama nazwa wartości eksportowana z wielu modułów (informacyjnie — mylące importy)
   const nazwy = new Map<string, string[]>();
   for (const m of g.moduly.values()) for (const e of m.eksporty) if (!e.z && e.rodzaj !== "typ" && e.nazwa !== "default" && e.rodzaj !== "reeksport") nazwy.set(e.nazwa, [...(nazwy.get(e.nazwa) ?? []), m.plik]);
@@ -172,16 +173,27 @@ function generatoryPlikow(): Map<string, string[]> {
       if (!/\.(ts|mjs|js|py|sh)$/.test(w.name)) continue;
       let t: string; try { t = fs.readFileSync(p, "utf8"); } catch { continue; }
       if (t.length > 3_000_000 || !/writeFileSync|write_text|open\([^)]*["']w|>\s*["']?[\w./$-]*src\//.test(t)) continue;
-      for (const mm of t.matchAll(/src\/(?:data|engine|ui)\/[\w/.\-ąćęłńóśźż]+\.(?:tsx?|json)/g)) {
-        const plik = mm[0];
-        // tylko gdy ścieżka pojawia się blisko operacji zapisu
-        const okno = t.slice(Math.max(0, mm.index! - 600), mm.index! + 600);
-        if (!/writeFileSync|write_text|open\(|>\s/.test(okno)) continue;
-        const kto = path.relative(KORZEN, p);
-        const lista = wynik.get(plik) ?? [];
-        if (!lista.includes(kto)) lista.push(kto);
-        wynik.set(plik, lista);
-      }
+      const linieT = t.split("\n");
+      const ZAPIS = /writeFileSync|write_text|writeFile\(|open\([^)]*["'][wa]["']|>\s*["']?[\w./$-]*src\//;
+      linieT.forEach((l, nr) => {
+        for (const mm of l.matchAll(/src\/(?:data|engine|ui)\/[\w/.\-ąćęłńóśźż]+\.(?:tsx?|json)/g)) {
+          let pisze = ZAPIS.test(l);
+          if (!pisze) {
+            // ścieżka przypisana do zmiennej, a zmienna użyta w operacji zapisu
+            const zm = l.match(/(?:const|let|var)?\s*([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*[^=]/);
+            if (zm) {
+              const v = zm[1].replace(/[$]/g, "\\$");
+              const re = new RegExp(`(writeFileSync|writeFile|write_text|open)\\(\\s*${v}\\b|\\b${v}\\.write_text|open\\(\\s*${v}\\s*,\\s*["'][wa]`);
+              pisze = linieT.some((x, i) => i !== nr && re.test(x));
+            }
+          }
+          if (!pisze) continue;
+          const kto = path.relative(KORZEN, p);
+          const lista = wynik.get(mm[0]) ?? [];
+          if (!lista.includes(kto)) lista.push(kto);
+          wynik.set(mm[0], lista);
+        }
+      });
     }
   };
   try { idz(path.join(KORZEN, "scripts")); } catch { /* */ }
@@ -197,8 +209,7 @@ function sprawdzRownolegle(g: Graf) {
   const zmiany = new Map<string, { stan: string; plus: number; minus: number; fragmenty: number }>();
   for (const l of status.split("\n").filter(Boolean)) {
     const stan = l.slice(0, 2).trim(); let p = l.slice(3); if (p.includes(" -> ")) p = p.split(" -> ")[1];
-    p = p.replace(/^"|"$/g, "");
-    // git status w podkatalogu podaje ścieżki względem katalogu bieżącego
+    p = bezPrefiksu(p.replace(/^"|"$/g, "")); // porcelain podaje ścieżki od korzenia repozytorium
     zmiany.set(p, { stan, plus: 0, minus: 0, fragmenty: 0 });
   }
   for (const l of numstat.split("\n").filter(Boolean)) {

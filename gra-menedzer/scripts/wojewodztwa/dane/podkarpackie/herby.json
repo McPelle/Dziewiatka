@@ -2,9 +2,14 @@
  "953": {
   "status": "nowy",
   "klucz": "953",
-  "zrodlo": "https://static.regiowyniki.pl/flags/953.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/d/f/f866f7ebd11473dedbd28ecb7234eb286e2d54.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://igloopol2003.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Igloopol Dębica”",
+  "podobienstwo": 0.974,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/953.jpg",
   "kolory": [
-   "#f0f0f0",
+   "#f0f0d0",
    "#d03030"
   ]
  },
@@ -47,10 +52,15 @@
  "1010": {
   "status": "nowy",
   "klucz": "1010",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1010.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/6/0/95c4d836117acced12196a40bcd2c0242cb96e.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://zksstal-rz.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „ZKS Stal Rzeszów”",
+  "podobienstwo": 0.814,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1010.jpg",
   "kolory": [
-   "#1090b0",
-   "#f0f0f0"
+   "#f0f0f0",
+   "#1090d0"
   ]
  },
  "299": {
@@ -65,25 +75,40 @@
  "1019": {
   "status": "nowy",
   "klucz": "1019",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1019.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/f/39a3ab4f2824a235ac525cb3eb0c05dad0930d.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://sokolnisko-js.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Sokół Nisko”",
+  "podobienstwo": 0.985,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1019.jpg",
   "kolory": [
-   "#105050",
-   "#d03050"
+   "#d03050",
+   "#107050"
   ]
  },
  "939": {
   "status": "nowy",
   "klucz": "939",
-  "zrodlo": "https://static.regiowyniki.pl/flags/939.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/b/0/28e98ea04a94d68185279ff60a34d710b858a9.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://sokol1960.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Sokół Sieniawa”",
+  "podobienstwo": 0.988,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/939.jpg",
   "kolory": [
    "#103090",
-   "#103070"
+   "#101010"
   ]
  },
  "940": {
   "status": "nowy",
   "klucz": "940",
-  "zrodlo": "https://static.regiowyniki.pl/flags/940.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/7/56215a9dce3acc75b9a67d7d5bdcfd68fc872d.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://rzemieslnikpilzno.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Legion Pilzno”",
+  "podobienstwo": 0.993,
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/940.jpg",
   "kolory": [
    "#b01010",
    "#701010"
@@ -2844,7 +2869,16 @@
   ]
  },
  "1276": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "1276",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/2/b66ca3da7c6aae5a9a1b0d676bd0476ebcdc6b.jpg",
+  "zrodloTyp": "reczne",
+  "strona": "https://ulksczertez.futbolowo.pl/club/19200",
+  "opis": "futbolowo.pl: ULKS Czerteż (klub 19200, Sanok)",
+  "kolory": [
+   "#f0f0f0",
+   "#d0f0f0"
+  ]
  },
  "1277": {
   "status": "nowy",
@@ -4656,6 +4690,18 @@
   "kolory": [
    "#101010",
    "#701010"
+  ]
+ },
+ "zpn-oks-mokrzyszow": {
+  "status": "nowy",
+  "klucz": "zpn-oks-mokrzyszow",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/3/3a2af46bc99ae5b26dfadeca7466f98a68f8fa.png",
+  "zrodloTyp": "reczne",
+  "strona": "https://oksjuniorzy.futbolowo.pl/club/645",
+  "opis": "futbolowo.pl: OKS Mokrzyszów (klub 645, Tarnobrzeg, zał. 1948)",
+  "kolory": [
+   "#f0f0f0",
+   "#101010"
   ]
  }
 }

@@ -17,7 +17,7 @@ import { STROJE_KLUBOW } from "../../src/data/stroje";
 const KORZEN = join(__dirname, "../..");
 const czytaj = (p: string) => readFileSync(join(KORZEN, p), "utf8");
 const PLIK_HERBU: Record<string, string> = {};
-for (const f of ["src/data/herby.ts", "src/data/herbyGen.ts"])
+for (const f of ["src/data/herby.ts", "src/data/herbyGen.ts", "src/data/herbyOryginaly.ts"])
   for (const m of czytaj(f).matchAll(/"([^"]+)":\s*require\("([^"]+)"\)/g)) PLIK_HERBU[m[1]] = join(KORZEN, "src/data", m[2]);
 const jest = (k?: string) => !!k && !!PLIK_HERBU[k] && existsSync(PLIK_HERBU[k]);
 const REZERWA = /\s+(II|III|IV|2|3)(?=\s|\/|$)/;
@@ -31,7 +31,7 @@ function klucz(nazwa: string, herb?: string): { klucz?: string; jak: string } {
 }
 // Źródła herbów zapisane w komentarzach (konwencja gry: `"Nazwa": "klucz", // URL` w herbyNazwy.ts).
 const ZRODLO_HERBU: Record<string, string> = {};
-for (const m of czytaj("src/data/herbyNazwy.ts").matchAll(/"([^"]+)":\s*"([^"]+)",\s*\/\/\s*(\S.*)$/gm)) ZRODLO_HERBU[m[2]] = m[3].trim();
+for (const f of ["src/data/herbyNazwy.ts", "src/data/herbyOryginaly.ts"]) for (const m of czytaj(f).matchAll(/"([^"]+)":\s*"([^"]+)",\s*\/\/\s*(\S.*)$/gm)) ZRODLO_HERBU[m[2]] = m[3].trim();
 
 const kluby: object[] = [];
 const ligi: object[] = [];

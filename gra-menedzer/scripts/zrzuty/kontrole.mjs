@@ -147,7 +147,7 @@ export const KONTROLE = (opcje) => {
   for (const svg of korzen.querySelectorAll("svg")) {
     const r = svg.getBoundingClientRect();
     if (r.width < 30 || r.height < 30 || r.bottom <= 0 || r.top >= H) continue;
-    if (!svg.querySelector("path, circle, ellipse, rect, polygon, image, g *")) wynik.push({ typ: "pusty_obraz", opis: "pusty rysunek SVG (portret/grafika bez treści)", rect: prost(r) });
+    if (!svg.querySelector("path, circle, ellipse, rect, polygon, polyline, line, image, text, use, g *")) wynik.push({ typ: "pusty_obraz", opis: "pusty rysunek SVG (portret/grafika bez treści)", rect: prost(r) });
   }
   // płótna 2D/WebGL o zerowym rozmiarze bufora
   for (const c of korzen.querySelectorAll("canvas")) {

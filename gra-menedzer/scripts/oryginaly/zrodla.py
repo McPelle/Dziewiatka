@@ -194,3 +194,36 @@ def przygotuj(b):
 def zapisz_png(im, sciezka):
     os.makedirs(os.path.dirname(sciezka), exist_ok=True)
     herbylib.zapisz(im, sciezka)
+
+
+_REGIO_TAB: dict = {}
+
+
+def tabele_regio(woj):
+    """{norm(nazwa drużyny): (nazwa, id, url grupy)} z tabel wszystkich grup województwa (kalendarz 2026/27 regiowyniki.pl)."""
+    import regio
+    from nazwy import SLUG_REGIO
+    if woj not in _REGIO_TAB:
+        out = {}
+        for g in regio.indeks(SLUG_REGIO[woj], CACHE):
+            if g["kat"] == "PP":
+                continue
+            t = pobierz(g["url"])
+            for d in (regio._tabela(t) if t else []):
+                out.setdefault(norm(d["nazwa"]), (d["nazwa"], d["id"], g["url"]))
+        _REGIO_TAB[woj] = out
+    return _REGIO_TAB[woj]
+
+
+def herb_regiowyniki(nazwa, woj):
+    """Herb z tabeli ligi regiowyniki.pl (flags/<id>.jpg, 100 px) — dla klubów bez żadnego herbu; zaślepki odrzucane."""
+    import regio
+    from collections import Counter
+    z = tabele_regio(woj).get(norm(nazwa))
+    if not z:
+        return None
+    u = regio.herb_url(z[1])
+    b = pobierz(u, binarny=True)
+    if not b or herbylib.jest_zaslepka(b, Counter()):
+        return None
+    return {"bajty": b, "url": u, "zrodlo": f"{u} (tabela {z[2]})", "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze", "typ": "regiowyniki"}

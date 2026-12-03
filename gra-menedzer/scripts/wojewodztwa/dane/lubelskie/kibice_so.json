@@ -1,0 +1,119 @@
+{
+ "Avia Świdnik": {
+  "url": "https://stadionowioprawcy.net/ekipy/avia-swidnik/",
+  "nazwa": "Avia Świdnik",
+  "uklady": [
+   "Łada Biłgoraj"
+  ],
+  "kosy": [
+   "Motor Lublin",
+   "Górnik Łęczna",
+   "Chełmianka Chełm",
+   "Orlęta Radzyń Podlaski",
+   "Hetman Zamość"
+  ],
+  "grupy": [
+   "Naughty By Nature (h)",
+   "Ultras Lotnicy (u)"
+  ],
+  "rok": 1952,
+  "barwy": "żółto-niebieskie"
+ },
+ "Chełmianka Chełm": {
+  "url": "https://stadionowioprawcy.net/ekipy/chelmianka-chelm/",
+  "nazwa": "Chełmianka Chełm",
+  "zgody": [
+   "Górnik Łęczna"
+  ],
+  "kosy": [
+   "Hetman Zamość",
+   "Avia Świdnik",
+   "Łada Biłgoraj",
+   "Widzew Łódź",
+   "Unia Hrubieszów"
+  ],
+  "grupy": [
+   "YFC’06 - Young Fighters Clan’06 (h)",
+   "Robotnicy (h)",
+   "Spiryt Brigade"
+  ],
+  "rok": 1955,
+  "barwy": "biało-zielone"
+ },
+ "Górnik Łęczna": {
+  "url": "https://stadionowioprawcy.net/ekipy/gornik-leczna/",
+  "nazwa": "Górnik Łęczna",
+  "zgody": [
+   "Chełmianka Chełm"
+  ],
+  "kosy": [
+   "Avia Świdnik",
+   "Stal Stalowa Wola"
+  ],
+  "grupy": [
+   "Eastsiders’04 (u)"
+  ],
+  "rok": 1979,
+  "barwy": "zielono-czarne"
+ },
+ "Orlęta Radzyń Podlaski": {
+  "url": "https://stadionowioprawcy.net/ekipy/orleta-radzyn-podlaski/",
+  "nazwa": "Orlęta Radzyń Podlaski",
+  "zgody": [
+   "–"
+  ],
+  "uklady": [
+   "–"
+  ],
+  "kosy": [
+   "AZS Podlasie Biała Podlaska",
+   "Avia Świdnik",
+   "Orlęta Łuków"
+  ],
+  "rok": 1924,
+  "barwy": "biało-zielone"
+ },
+ "Wisła Puławy": {
+  "url": "https://stadionowioprawcy.net/ekipy/wisla-pulawy/",
+  "nazwa": "Wisła Puławy",
+  "zgody": [
+   "Pogoń Siedlce",
+   "Fan Club Legii Warszawa"
+  ],
+  "kosy": [
+   "Motor Lublin",
+   "Chełmianka Chełm",
+   "Górnik Łęczna"
+  ],
+  "grupy": [
+   "Crazy Fans’03 (h)",
+   "Zachodnia Strona Miasta"
+  ],
+  "rok": 1923,
+  "barwy": "biało-niebieskie"
+ },
+ "Łada Biłgoraj": {
+  "url": "https://stadionowioprawcy.net/ekipy/lada-bilgoraj/",
+  "nazwa": "Łada Biłgoraj",
+  "zgody": [
+   "Stal Stalowa Wola"
+  ],
+  "uklady": [
+   "Stal Rzeszów",
+   "Karpaty Krosno",
+   "Polonia Przemyśl"
+  ],
+  "kosy": [
+   "Hetman Zamość",
+   "Motor Lublin",
+   "Chełmianka Chełm",
+   "Górnik Łęczna"
+  ],
+  "grupy": [
+   "ŁBH - Łada Biłgoraj Hooligans (h)",
+   "Swans Team'06 (u)"
+  ],
+  "rok": 1945,
+  "barwy": "biało-niebieskie"
+ }
+}

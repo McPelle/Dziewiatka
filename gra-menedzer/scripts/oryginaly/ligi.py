@@ -35,7 +35,7 @@ OGOLNE = set("""iv v liga ligi klasa klasy a b c okregowa okregowe okregowych gr
 def sponsor(oficjalna: str, wewnetrzna: str) -> str:
     miejsca = set(norm(re.sub(r"[()—–-]", " ", wewnetrzna)).split())
     sl = [w for w in re.findall(r"[\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ.&-]+", oficjalna)
-          if norm(w) and norm(w) not in OGOLNE and norm(w) not in miejsca and not re.fullmatch(r"\d+\.?", w)]
+          if norm(w) and not set(norm(w).split()) <= (OGOLNE | miejsca) and not re.fullmatch(r"\d+\.?", w)]
     sl = [w for w in sl if norm(w) not in {"a-klasa", "b-klasa", "c-klasa", "a klasa", "b klasa"}]
     return " ".join(sl).strip(" .\"„”")
 

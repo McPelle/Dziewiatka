@@ -65,7 +65,7 @@ for (const [woj, sc] of lista) {
     const m = z.tal?.m ? ix.poNazwie.get(z.tal.m) : undefined;
     if (!z.tal) blad(`${z.imie} ${z.nazwisko} bez kotwicy talentu`);
     if (m?.lat && pk) odl.push(km(m, pk));
-    if (m?.woj && m.woj !== wojKlubu(k)) obce++;
+    if (m?.woj && m.woj !== wojKlubu(k)) { obce++; out(`  (uwaga: ${z.imie} ${z.nazwisko} — ${m.nazwa}, woj. ${m.woj}, ${f1(pk ? km(m, pk) : 0)} km)`); }
   }
   out(`  miejscowości: mediana ${f1(kw(odl, 0.5))} km, maks ${f1(Math.max(0, ...odl))} km; spoza województwa: ${obce}`);
   if (obce > jun.length * 0.15) blad(`za dużo miejscowości spoza województwa (${obce})`);
@@ -85,7 +85,7 @@ for (const [woj, sc] of lista) {
   }
   // determinizm rocznika
   const a = JSON.stringify(rocznikKlubu(s, k, s.sezon - 9));
-  const s2 = nowaGra("Tester", sc); const k2 = s2.kluby[k.id];
+  const s2 = nowaGra("Tester", sc); const k2 = Object.values(s2.kluby).find((x) => x.nazwa === k.nazwa && x.miasto === k.miasto);
   const b = k2 ? JSON.stringify(rocznikKlubu(s2, k2, s2.sezon - 9)) : "";
   if (a !== b) blad("rocznik niedeterministyczny między dwiema grami tego samego regionu"); else out("  ✔ rocznik deterministyczny (dwie gry → ten sam rocznik)");
   // biografia: sekcja „Droga przez akademię” zastępuje ogólną
@@ -112,7 +112,7 @@ for (const [woj, sc] of lista) {
       potB.push(z.potencjal); ovB.push(z.umiej); if (z.tal?.pr) per++; prof[z.tal!.rw]++;
       delete s.zawodnicy[z.id];
     }
-    out(`  ${String(p).padStart(8)} | ${f1(sr(potA))} → ${f1(sr(potB))} | ${kw(potA, 0.9)} → ${kw(potB, 0.9)} | ${kw(potA, 0.99)} → ${kw(potB, 0.99)} | ${f1(sr(ovA))} → ${f1(sr(ovB))} | ${(100 * per / ROZKLAD).toFixed(1)}% | ${Math.round(100 * prof.w / ROZKLAD)}/${Math.round(100 * prof.n / ROZKLAD)}/${Math.round(100 * prof.p / ROZKLAD)}%`);
+    out(`  ${String(p).padStart(8)} | ${f1(sr(potA))} → ${f1(sr(potB))} | ${Math.round(kw(potA, 0.9))} → ${Math.round(kw(potB, 0.9))} | ${Math.round(kw(potA, 0.99))} → ${Math.round(kw(potB, 0.99))} | ${f1(sr(ovA))} → ${f1(sr(ovB))} | ${(100 * per / ROZKLAD).toFixed(1)}% | ${Math.round(100 * prof.w / ROZKLAD)}/${Math.round(100 * prof.n / ROZKLAD)}/${Math.round(100 * prof.p / ROZKLAD)}%`);
     if (Math.abs(sr(potB) - sr(potA)) > 1.2) blad(`dryf potencjału na szczeblu ${p}: ${f1(sr(potB) - sr(potA))}`);
     if (Math.abs(sr(ovB) - sr(ovA)) > 0.8) blad(`dryf OVR na szczeblu ${p}: ${f1(sr(ovB) - sr(ovA))}`);
   }

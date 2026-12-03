@@ -14,7 +14,8 @@ Obróbka: ten sam proces co w grze (scripts/wojewodztwa/herby.py: wytnij — bia
 alfy, 256 px, PNG assets/herby/<id>.png); SVG → Inkscape. Zaślepki/jednolite obrazy odrzucane.
 Zapis: dopisuje pojedyncze wpisy do dane/<woj>/herby.json (czyta plik tuż przed zapisem; cudzych wpisów nie zmienia):
   {"status": "nowy", "klucz": id, "zrodlo": URL pliku, "zrodloTyp": "futbolowo"|"reczne", "strona": URL strony, "opis": …, "kolory": …}
-Domyślnie tylko drużyny BEZ herbu; --ulepsz: także herby z tabeli regiowyniki.pl (100 px), gdy jest źródło ręczne lepszej jakości.
+Domyślnie tylko drużyny BEZ herbu; --ulepsz: także herby z tabeli regiowyniki.pl (100 px) → ostrzejszy plik z futbolowo.pl, TYLKO gdy to ten sam znak
+(podobieństwo z obecnym plikiem ≥ PROG_PODOBIENSTWA, podobienstwo.py), albo źródło ręczne.
 """
 import argparse, io, json, os, re, subprocess, sys, tempfile
 from collections import Counter
@@ -26,6 +27,7 @@ import herby as herbylib  # noqa: E402
 import pokrycie  # noqa: E402
 
 RECZNE = os.path.join(TU, "herby_reczne.json")
+PROG_PODOBIENSTWA = 0.6  # kalibracja: ten sam herb z regiowyniki/futbolowo 0,8–1,0; różne kluby ≤ 0,16
 
 
 def svg_png(b: bytes):
@@ -159,7 +161,8 @@ def main():
         nowe = Counter()
         for x in stan:
             fid = x["id"]
-            if x["jakosc"] and not (a.ulepsz and x["jakosc"] == "100px" and fid in r and not x["zrodlo"].startswith("herb pierwszej")):
+            ulepsz = bool(x["jakosc"])
+            if x["jakosc"] and not (a.ulepsz and x["jakosc"] == "100px" and not x["zrodlo"].startswith("herb pierwszej")):
                 continue
             kand = []
             if (r.get(fid) or {}).get("url"):
@@ -171,6 +174,8 @@ def main():
                         kand.append((u.replace("/assets/500/", f"/assets/{roz}/"), {"zrodloTyp": "futbolowo-szukaj", "strona": strona, "opis": f"futbolowo.pl: klub „{nz}”"}))
             for u in ([] if (r.get(fid) or {}).get("pominFutbolowo") else (fw.get(fid) or {}).get("herb", [])):
                 kand.append((u, {"zrodloTyp": "futbolowo", "strona": (fw.get(fid) or {}).get("url")}))
+            if ulepsz:  # zamiana ma sens tylko na plik większy niż 100 px
+                kand = [(u, m) for u, m in kand if not re.search(r"/assets/(45|70|130)/", u)]
             for u, meta in kand:
                 b = pobierz(u, c, binarny=True)
                 if not b:
@@ -181,6 +186,14 @@ def main():
                     log(f"  ! {x['nazwa']}: {e}"); im = None
                 if im is None:
                     log(f"  ! {x['nazwa']}: obraz odrzucony (zaślepka/brak herbu) {u}"); continue
+                if ulepsz and meta["zrodloTyp"] != "reczne":  # zamiana herbu 100 px: tylko gdy to TEN SAM znak (porównanie z obecnym plikiem gry)
+                    from PIL import Image
+                    from podobienstwo import podobienstwo
+                    stary = Image.open(os.path.join(GRA, "assets/herby", f"{fid}.png"))
+                    pod = podobienstwo(stary, im)
+                    if pod < PROG_PODOBIENSTWA:
+                        log(f"  ~ {x['nazwa']}: inny znak niż obecny herb (podobieństwo {pod:.2f}) — bez zmian {u}"); break
+                    meta = {**meta, "podobienstwo": round(pod, 3)}
                 log(f"  + {woj} [{fid}] {x['nazwa']} ← {u}")
                 if a.sucho and a.podglad:
                     os.makedirs(a.podglad, exist_ok=True)

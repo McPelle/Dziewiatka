@@ -12,5 +12,74 @@
  "zachodniopomorskie|keeza|iv lig/4 lig/4. lig/i liga slaska": {},
  "zachodniopomorskie|keeza|okregow/iii liga slaska": {},
  "zachodniopomorskie|keeza|klasa a/a klasa/a klasy/klasy a": {},
- "zachodniopomorskie|keeza|klasa b/b klasa/b klasy/klasy b": {}
+ "zachodniopomorskie|keeza|klasa b/b klasa/b klasy/klasy b": {},
+ "kujawsko-pomorskie|unisport k pzpn|iv lig/4 lig/4. lig/i liga slaska": {},
+ "kujawsko-pomorskie|k pzpn|okregow/iii liga slaska": {
+  "url": "https://kpzpn.pl/category/aktualnosci/",
+  "fragment": "adkow w rozgrywkach mlodziezowych po rundzie jesiennej wydzial gier i ewidencji k pzpn przedstawia komunikat dotyczacy spadkow po rundzie jesiennej w rozgrywkach mlodziezowych w okregu bydgoskim komun"
+ },
+ "warmińsko-mazurskie|superscore|iv lig/4 lig/4. lig/i liga slaska": {
+  "url": "https://wmzpn.pl/?s=Superscore",
+  "fragment": "superscore wyniki wyszukiwania wmzpn pl glowna wejdz do gry zwiazek kontakt biuro zarzad komisja rewizyjna komisje wmzpn"
+ },
+ "podlaskie|bank spoldzielczy bielsk podlaski|iv lig/4 lig/4. lig/i liga slaska": {},
+ "lubuskie|keeza|iv lig/4 lig/4. lig/i liga slaska": {
+  "url": "https://lubuskizpn.pl/?s=KEEZA",
+  "fragment": "keeza wyniki wyszukiwania lubuski zwiazek pilki noznej facebook instagram youtube strona glowna zwiazek zarzad lzpn wydz"
+ },
+ "lubuskie|keeza|okregow/iii liga slaska": {
+  "url": "https://lubuskizpn.pl/?s=KEEZA",
+  "fragment": "keeza wyniki wyszukiwania lubuski zwiazek pilki noznej facebook instagram youtube strona glowna zwiazek zarzad lzpn wydz"
+ },
+ "lubuskie|keeza|klasa a/a klasa/a klasy/klasy a": {
+  "url": "https://lubuskizpn.pl/?s=KEEZA",
+  "fragment": "keeza wyniki wyszukiwania lubuski zwiazek pilki noznej facebook instagram youtube strona glowna zwiazek zarzad lzpn wydz"
+ },
+ "dolnośląskie|koleje dolnoslaskie|iv lig/4 lig/4. lig/i liga slaska": {
+  "url": "https://dzpn.pl/?s=Koleje",
+  "fragment": "a regions cup wiadomosci dokumenty do pobrania organy zwiazku sedziowie kontakt koleje dolnoslaskie iv liga a wiec gdzie dojedziemy pociagami na mecz utworzone przez andrzej padniewski mar 6 2026 wiad"
+ },
+ "dolnośląskie|jako|okregow/iii liga slaska": {
+  "url": "https://dzpn.pl/?s=JAKO",
+  "fragment": "przeszukaj wyniki dla frazy jako dolnoslaski zwiazek pilki noznej obserwuj obserwuj obserwuj obserwuj obserwuj obserwuj kontakt strona glowna wiadom"
+ },
+ "dolnośląskie|decathlon|klasa a/a klasa/a klasy/klasy a": {
+  "url": "https://dzpn.pl/2026/08/24/jako-klasa-okregowa-kazda-liga-z-partnerem-tytularnym/",
+  "fragment": "olnoslaski futbol kluby stana do rywalizacji w rozgrywkach jako klas okregowych decathlon a klasy i keeza b klasy dolny slask pelen jest pasjonatow pilki noznej w blisko 700 klubach zrzeszonych jest p"
+ },
+ "dolnośląskie|keeza|klasa b/b klasa/b klasy/klasy b": {
+  "url": "https://dzpn.pl/2026/08/24/jako-klasa-okregowa-kazda-liga-z-partnerem-tytularnym/",
+  "fragment": "uby stana do rywalizacji w rozgrywkach jako klas okregowych decathlon a klasy i keeza b klasy dolny slask pelen jest pasjonatow pilki noznej w blisko 700 klubach zrzeszonych jest ponad 40 tysiecy osob"
+ },
+ "śląskie|interhall|iv lig/4 lig/4. lig/i liga slaska": {},
+ "śląskie|bytom zabrze|v lig/5 lig/ii liga slaska": {
+  "url": "https://slzpn.pl/?s=Bytom-Zabrze",
+  "fragment": "search results for bytom zabrze slzpn slaski zpn organizacja struktura organizacyjna uchwaly zarzadu slaskiego zpn historia kolegium sedzio"
+ },
+ "śląskie|czestochowa lubliniec|v lig/5 lig/ii liga slaska": {},
+ "śląskie|raciborz rybnik|v lig/5 lig/ii liga slaska": {},
+ "śląskie|katowice sosnowiec|iv lig/4 lig/4. lig/i liga slaska": {},
+ "śląskie|keeza|klasa a/a klasa/a klasy/klasy a": {},
+ "śląskie|keeza|klasa b/b klasa/b klasy/klasy b": {},
+ "śląskie|bielsko biala tychy|v lig/5 lig/ii liga slaska": {},
+ "śląskie|bielsko biala|klasa a/a klasa/a klasy/klasy a": {},
+ "śląskie|bielsko biala|klasa b/b klasa/b klasy/klasy b": {},
+ "śląskie|skoczow zywiec|v lig/5 lig/ii liga slaska": {},
+ "śląskie|instal max|klasa a/a klasa/a klasy/klasy a": {},
+ "śląskie|instal max|klasa b/b klasa/b klasy/klasy b": {
+  "url": "https://slzpn.pl/?s=Instal",
+  "fragment": "lerie wideo sklep kontakt follow follow follow follow follow results for instal instal max program klub paz 7 2025 instal max sponsorem tytularnym na sezon 2025 2026 lis 28 2024 z najwieksza przyjemno"
+ },
+ "śląskie|majer|klasa a/a klasa/a klasy/klasy a": {
+  "url": "https://slzpn.pl/?s=Majer",
+  "fragment": "search results for majer slzpn slaski zpn organizacja struktura organizacyjna uchwaly zarzadu slaskiego zpn historia kolegium sedziow polit"
+ },
+ "śląskie|eurotech|klasa b/b klasa/b klasy/klasy b": {
+  "url": "https://slzpn.pl/?s=Eurotech",
+  "fragment": "search results for eurotech slzpn slaski zpn organizacja struktura organizacyjna uchwaly zarzadu slaskiego zpn historia kolegium sedziow po"
+ },
+ "śląskie|eurokan|klasa c/c klasa/c klasy/klasy c": {
+  "url": "https://slzpn.pl/?s=Eurokan",
+  "fragment": "search results for eurokan slzpn slaski zpn organizacja struktura organizacyjna uchwaly zarzadu slaskiego zpn historia kolegium sedziow pol"
+ }
 }

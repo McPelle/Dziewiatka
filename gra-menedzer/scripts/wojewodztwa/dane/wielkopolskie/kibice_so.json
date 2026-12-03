@@ -1,0 +1,111 @@
+{
+ "GKS Sompolno": {
+  "url": "https://stadionowioprawcy.net/ekipy/gks-sompolno/",
+  "nazwa": "GKS Sompolno",
+  "kosy": [
+   "KKS Kalisz",
+   "Nielba Wągrowiec",
+   "Błękitni Mąkolno",
+   "Polonia Chodzież"
+  ],
+  "grupy": [
+   "SB'12 - Sao Boys (u/h)"
+  ],
+  "rok": 1954,
+  "barwy": "biało-niebieskie"
+ },
+ "Górnik Konin": {
+  "url": "https://stadionowioprawcy.net/ekipy/gornik-konin/",
+  "nazwa": "Górnik Konin",
+  "zgody": [
+   "Ostrovia Ostrów Wielkopolski"
+  ],
+  "uklady": [
+   "Gwardia Koszalin",
+   "Włocłavia Włocławek"
+  ],
+  "kosy": [
+   "KKS Kalisz",
+   "Kotwica Kołobrzeg"
+  ],
+  "grupy": [
+   "HGK – Hooligans Górnik Konin (h)",
+   "Ultras Konin (u)"
+  ],
+  "rok": 1957,
+  "barwy": "biało-niebieskie"
+ },
+ "Jarota Jarocin": {
+  "url": "https://stadionowioprawcy.net/ekipy/jarota-jarocin/",
+  "nazwa": "Jarota Jarocin",
+  "zgody": [
+   "LKS Czarnylas",
+   "GKS Jaraczewo"
+  ],
+  "uklady": [
+   "Astra Krotoszyn"
+  ],
+  "kosy": [
+   "KKS Kalisz",
+   "Start Gniezno",
+   "Nielba Wągrowiec",
+   "Obra Kościan",
+   "Piast Kobylin",
+   "Polonia Chodzież",
+   "Noteć Czarnków"
+  ],
+  "grupy": [
+   "Young Boys (h)",
+   "JF'24 - Jarota Fanatics'24 (u)"
+  ],
+  "rok": 1998,
+  "barwy": "żółto-czerwono-niebieskie"
+ },
+ "Nielba Wągrowiec": {
+  "url": "https://stadionowioprawcy.net/ekipy/nielba-wagrowiec/",
+  "nazwa": "Nielba Wągrowiec",
+  "zgody": [
+   "Polonia Chodzież",
+   "Noteć Czarnków"
+  ],
+  "kosy": [
+   "Jarota Jarocin",
+   "LKS Czarnylas"
+  ],
+  "grupy": [
+   "CZK'12 - Chłopcy z Kościuszki (h)",
+   "Ultras Nielba (u)"
+  ],
+  "rok": 1925,
+  "barwy": "żółto-czarne"
+ },
+ "Polonia Chodzież": {
+  "url": "https://stadionowioprawcy.net/ekipy/polonia-chodziez/",
+  "nazwa": "Polonia Chodzież",
+  "zgody": [
+   "Nielba Wągrowiec",
+   "Noteć Czarnków"
+  ],
+  "uklady": [
+   "Polonia Piła"
+  ],
+  "kosy": [
+   "Pogoń Łobżenica",
+   "Grom Nowy Staw"
+  ],
+  "grupy": [
+   "Ultras Polonia (u/h)"
+  ],
+  "rok": 1924,
+  "barwy": "niebiesko-czerwono-żółte"
+ },
+ "Warta Poznań": {
+  "url": "https://stadionowioprawcy.net/ekipy/warta-poznan/",
+  "nazwa": "Warta Poznań",
+  "grupy": [
+   "Ultras Warta (u)"
+  ],
+  "rok": 1912,
+  "barwy": "zielono-białe"
+ }
+}

@@ -12,7 +12,7 @@ import json, os, re, sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wojewodztwa"))
-from wspolne import DANE, GRA, wczytaj_json
+from wspolne import DANE, GRA, slug, wczytaj_json
 
 WOJ = ["swietokrzyskie", "podkarpackie", "mazowieckie", "lodzkie", "wielkopolskie", "lubelskie"]
 REZ = re.compile(r"\s+(II|III|IV)(?=\s|/|$)")
@@ -61,7 +61,7 @@ def stan(woj):
                         "jakosc": r[0] if r else None, "zrodlo": r[1] if r else None})
     for g, lst in (kf.get("dodatkoweDruzyny") or {}).items():
         for dd in lst:
-            fid = "zpn-" + re.sub(r"[^a-z0-9]+", "-", dd["nazwa"].lower())
+            fid = "zpn-" + slug(dd["nazwa"])  # jak generuj.py (etap model)
             r = ma(fid, dd["nazwa"])
             wyn.append({"woj": woj, "liga": g.split("/")[0], "grupa": g, "id": fid, "nazwa": dd["nazwa"], "jakosc": r[0] if r else None, "zrodlo": r[1] if r else None})
     return wyn

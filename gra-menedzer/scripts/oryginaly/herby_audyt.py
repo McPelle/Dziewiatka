@@ -10,7 +10,7 @@ import json, os
 from collections import defaultdict
 
 import herby_jakosc as hj
-from gra import DANE, tozsamosc
+from gra import DANE, norm, tozsamosc
 
 CACHE = os.path.join(DANE, "oceny_herbow.json")
 
@@ -60,7 +60,7 @@ def audyt(kluby: list[dict]) -> list[dict]:
     nazwy_po_pliku = defaultdict(set)
     for k in kluby:
         if k.get("plik"):
-            nazwy_po_pliku[k["plik"]].add(k.get("pierwsza") or k["nazwa"])
+            nazwy_po_pliku[k["plik"]].add((k.get("pierwsza") or k["nazwa"], norm(k.get("miasto") or ""), bool(k.get("pierwsza"))))
     for k in kluby:
         u = []
         k["status"] = "oryginalny" if k.get("plik") else "generowany"
@@ -70,10 +70,14 @@ def audyt(kluby: list[dict]) -> list[dict]:
             u += hj.slaby(o)
             ja = tozsamosc(k["nazwa"])
             dup = set()
+            mia, rez = norm(k.get("miasto") or ""), bool(k.get("pierwsza"))
             for p in {k["plik"]} | podobne[k["plik"]]:
-                for n in nazwy_po_pliku[p]:
-                    if tozsamosc(n) != ja:
-                        dup.add(n)
+                for n, m2, rez2 in nazwy_po_pliku[p]:
+                    if tozsamosc(n) == ja:
+                        continue
+                    if m2 == mia and (rez or rez2):
+                        continue  # rezerwy tego samego klubu pod inną (np. sponsorską) nazwą — ten sam herb jest poprawny
+                    dup.add(n)
             if dup:
                 k["duplikatZ"] = sorted(dup)
                 u.append("zdublowany z: " + ", ".join(sorted(dup)[:4]))
