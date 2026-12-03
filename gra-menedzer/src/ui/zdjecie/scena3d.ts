@@ -1,0 +1,216 @@
+// Zdjęcie drużyny w 3D — JEDNA scena i JEDEN renderer na całe zdjęcie (zamiast osobnego renderu stroju i portretu dla każdej
+// osoby, które szły kolejką po jednym). Postacie z tego samego modelu co mecz (pilkarzModel → stworzPostac): twarz z DNA
+// (twarzModelu), wzrost i sylwetka z budowy ciała (sylwetka3d), komplet z projektu stroju (wzorStroju.malujProjekt — herb,
+// sponsorzy, naszywki ligi, opaska kapitana), bramkarze w prawdziwych strojach bramkarskich klubu, sztab w strojach klubowych
+// (każda funkcja inaczej), pozy z klipów modelu: górny rząd na podeście z rękami za plecami, środkowy stoi, pierwszy siedzi na ławce.
+// Wynik: jeden obraz WebP/JPEG (Blob) — UI trzyma go w pamięci i IndexedDB (zdjecie3d.ts), kolejne otwarcia są natychmiastowe.
+import * as THREE from "three";
+import { ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilkarzModel";
+import { stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { kolorNapisow, malujProjekt, projektZOpcji, RZUT } from "../three/wzorStroju";
+import { zwolnijWidok } from "../three/sprzatanie";
+import { PILKA_TEX } from "../three/zasoby/pilka";
+import { dnaOsoby } from "../../engine/dna";
+import type { Kit } from "../strojeDane";
+import type { FunkcjaSztabu, MiejsceNaZdjeciu, WejscieZdjecia3D, WynikZdjecia3D } from "./typy";
+
+const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+const klatka = () => new Promise<void>((ok) => (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame(() => ok()) : setTimeout(ok, 0)));
+const hasz = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const mieszaj = (a: string, b: string, t: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
+const jasnosc = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11; };
+
+// ——— komplety: projekt drużyny malowany RAZ na rodzaj (pole / bramkarz / kapitan), numery dorysowane na kopii płótna ———
+const R = 256; // panel tekstury (płótno 512 px): zdjęcie ma ~60 px na osobę — wystarczy z zapasem
+const panelK = RZUT.koszulka, panelS = RZUT.spodenki;
+function napisNa(g: CanvasRenderingContext2D, t: string, x: number, y: number, wys: number, panel: { x0: number; y1: number; s: number }, oy: number, kol: string, obw: string | null) {
+  const px = ((x - panel.x0) / panel.s) * R, py = oy + ((panel.y1 - y) / panel.s) * R, H = (wys / panel.s) * R;
+  g.save(); g.font = `900 ${H}px 'Arial Black', 'Helvetica Neue', Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  if (obw) { g.lineWidth = Math.max(1.5, H * 0.12); g.strokeStyle = obw; g.lineJoin = "round"; g.strokeText(t, px, py); }
+  g.fillStyle = kol; g.fillText(t, px, py); g.restore();
+}
+
+interface Komplet { k: Kit; baza: string; dodatek: string; spodenki: string; getry: string; plotno: HTMLCanvasElement; wzorzysty: boolean }
+async function komplet(we: WejscieZdjecia3D, br: boolean, kap: boolean): Promise<Komplet> {
+  const k = br ? we.bramkarz : we.pole;
+  const p = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzorSvg ?? k.wzor ?? "jednolity", spodenki: k.spodenki, getry: k.getry, kolnierz: k.kolnierz, bramkarz: br,
+    herb: we.herb, sponsorzy: we.sponsorzy, naszywki: we.naszywki, edycja: br ? undefined : we.edycja, opaski: kap ? we.opaskaKapitana : undefined });
+  const plotno = document.createElement("canvas");
+  try { await malujProjekt(p, R, plotno); } catch { plotno.width = plotno.height = 2 * R; }
+  return { k, baza: p.baza, dodatek: p.dodatek, spodenki: p.spodenki, getry: p.getry, plotno, wzorzysty: p.wzor !== "jednolity" && p.wzor !== "rekaw" };
+}
+/** Projekt konkretnego zawodnika: kopia płótna drużyny + numer na piersi (pod sponsorem) i na prawej nogawce spodenek. */
+function projektZawodnika(km: Komplet, numer: number): ProjektTekstura {
+  const c = document.createElement("canvas"); c.width = c.height = 2 * R;
+  const g = c.getContext("2d")!; g.drawImage(km.plotno, 0, 0);
+  if (numer > 0) {
+    const kol = kolorNapisow({ baza: km.baza }), obw = km.wzorzysty ? (jasnosc(kol) > 0.5 ? "#151515" : "#ffffff") : null;
+    napisNa(g, String(numer), 0, 1.205, 0.095, panelK, 0, kol, obw);
+    napisNa(g, String(numer), -0.1, 0.86, 0.1, panelS, R, kolorNapisow({ baza: km.spodenki }), null);
+  }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  return { tex, gotowe: { value: 1 } };
+}
+
+// ——— stroje sztabu: komplety treningowe/wyjściowe klubu, inne dla każdej funkcji (rozpoznawalne na zdjęciu) ———
+function strojSztabu(f: FunkcjaSztabu, we: WejscieZdjecia3D): { koszulka: string; dodatek: string; wzor: "jednolity" | "rekaw" | "pasy"; spodenki: string; getry: string } {
+  const [k1, k2] = we.kolory;
+  const ciemny = jasnosc(k1) > 0.6 ? mieszaj(k2, "#000000", 0.35) : mieszaj(k1, "#000000", 0.45);
+  const spodnie = "#1b1f29";
+  switch (f) {
+    case "trener": return { koszulka: ciemny, dodatek: k1 === "#ffffff" ? k2 : k1, wzor: "jednolity", spodenki: spodnie, getry: "#111111" }; // kurtka klubowa (ciemna, wyłogi w barwach)
+    case "asystent": return { koszulka: k1, dodatek: k2, wzor: "rekaw", spodenki: spodnie, getry: "#111111" }; // dres klubowy: barwa główna, rękawy w drugiej
+    case "bramkarzy": return { koszulka: we.bramkarz.baza, dodatek: we.bramkarz.dodatek, wzor: "rekaw", spodenki: spodnie, getry: "#111111" }; // komplet treningowy bramkarzy
+    case "kondycja": return { koszulka: k2, dodatek: k1, wzor: "rekaw", spodenki: mieszaj(k1, "#000000", 0.5), getry: "#111111" };
+    case "fizjo": return { koszulka: "#f3f4f6", dodatek: k1, wzor: "jednolity", spodenki: mieszaj(k1, "#000000", 0.55), getry: "#111111" }; // sztab medyczny — jasny
+    default: return { koszulka: "#596170", dodatek: k1, wzor: "jednolity", spodenki: spodnie, getry: "#111111" };
+  }
+}
+
+// ——— tło: trybuna w barwach klubu z banerem (herb, nazwa, sezon), bandy, murawa w pasy ———
+function obraz(uri: string | null): Promise<HTMLImageElement | null> {
+  if (!uri) return Promise.resolve(null);
+  return new Promise((ok) => { const im = new Image(); const t = setTimeout(() => ok(null), 2500); im.onload = () => { clearTimeout(t); ok(im); }; im.onerror = () => { clearTimeout(t); ok(null); }; im.src = uri; });
+}
+function teksturaTrybuny(we: WejscieZdjecia3D, herb: HTMLImageElement | null, sz: number, wy: number): THREE.CanvasTexture {
+  const c = document.createElement("canvas"); c.width = 1536; c.height = Math.round(1536 * wy / sz); const g = c.getContext("2d")!;
+  const W = c.width, H = c.height, [k1, k2] = we.kolory;
+  g.fillStyle = "#9cc7e8"; g.fillRect(0, 0, W, H * 0.08);
+  g.fillStyle = "#2b2f36"; g.fillRect(0, H * 0.06, W, H * 0.06); // dach
+  const y0 = H * 0.12, rz = Math.max(10, Math.round(H / 34));
+  for (let y = y0, i = 0; y < H; y += rz, i++) { g.fillStyle = i % 2 ? mieszaj(k1, "#000000", 0.14) : k1; g.fillRect(0, y, W, rz * 0.72); g.fillStyle = mieszaj(k2 === k1 ? "#000000" : k2, "#000000", 0.4); g.fillRect(0, y + rz * 0.72, W, rz * 0.28); }
+  g.fillStyle = "rgba(70,76,86,0.9)"; for (const x of [0.1, 0.3, 0.7, 0.9]) g.fillRect(W * x - 10, y0, 20, H);
+  // baner z herbem
+  const bw = W * 0.56, bh = H * 0.2, bx = (W - bw) / 2, by = H * 0.16;
+  g.fillStyle = mieszaj(k1, "#000000", 0.2); g.fillRect(bx, by, bw, bh); g.lineWidth = 8; g.strokeStyle = k2 === k1 ? "#ffffff" : k2; g.strokeRect(bx + 4, by + 4, bw - 8, bh - 8);
+  let tx = bx + bw * 0.06;
+  if (herb) { const s = bh * 0.8, a = herb.naturalWidth / Math.max(1, herb.naturalHeight); const w = a > 1 ? s : s * a, h = a > 1 ? s / a : s; g.drawImage(herb, tx + (s - w) / 2, by + (bh - h) / 2, w, h); tx += s + bw * 0.03; }
+  const kolT = jasnosc(mieszaj(k1, "#000000", 0.2)) > 0.6 ? "#111111" : "#ffffff";
+  const maxW = bx + bw - tx - bw * 0.04;
+  const linia = (t: string, rozm: number, y: number, kol: string) => { g.font = `900 ${rozm}px 'Arial Black', Arial, sans-serif`; g.fillStyle = kol; g.textBaseline = "middle"; const w = g.measureText(t).width; g.save(); g.translate(tx, y); if (w > maxW) g.scale(maxW / w, 1); g.fillText(t, 0, 0); g.restore(); };
+  linia(we.klubNazwa.toLocaleUpperCase("pl-PL"), bh * 0.32, by + bh * 0.38, kolT);
+  linia(`SEZON ${we.podpisSezonu}${we.podpisLigi ? " · " + we.podpisLigi : ""}`, bh * 0.16, by + bh * 0.72, mieszaj(kolT, k1, 0.25));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function teksturaMurawy(): THREE.CanvasTexture {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 16; const g = c.getContext("2d")!;
+  g.fillStyle = "#2f8f46"; g.fillRect(0, 0, 256, 16); g.fillStyle = "#29803f"; g.fillRect(128, 0, 128, 16);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+
+// ——— pozy: klip z modelu ustawiony od razu (bez przenikania — jedna klatka zdjęcia) ———
+function poza(p: Postac, klip: string, faza: number) {
+  const r = p.rig; if (!r) return;
+  const a = r.akcje[klip]; if (!a) return;
+  for (const [n, x] of Object.entries(r.akcje)) if (n !== klip) { x.stop(); x.setEffectiveWeight(0); }
+  a.reset(); a.enabled = true; a.setEffectiveWeight(1); a.timeScale = 1; a.play(); a.time = faza * a.getClip().duration;
+  r.jednorazowa = klip === "stoi" ? undefined : klip;
+}
+/** Ręce za plecami (górny rząd): kierunek ramion w układzie postaci — nakładany przez klatkaRig na tę klatkę. */
+function rekeZaPlecami(p: Postac) { const r = p.rig; if (!r) return; r.cele = { r: new THREE.Vector3(-0.1, -1, -0.42), l: new THREE.Vector3(0.1, -1, -0.42), rp: new THREE.Vector3(0.55, -0.35, -0.5), lp: new THREE.Vector3(-0.55, -0.35, -0.5), wr: 0.9, wl: 0.9 }; }
+
+const RAKIWICE = ["#f2f2f2", "#c6ff00", "#ff4fa0", "#111111", "#ff7a00"];
+
+/** Renderuje zdjęcie drużyny. null — brak WebGL / modelu. */
+export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdjecia3D | null> {
+  const czasy: Record<string, number> = {}; let t = teraz(); const odc = (n: string) => { const x = teraz(); czasy[n] = Math.round(x - t); t = x; };
+  const [ok, herb] = await Promise.all([ladujModele(), obraz(we.herb)]);
+  if (!ok) return null;
+  odc("modele");
+  // komplety drużyny (równolegle): pole, bramkarz, kapitan z opaską
+  const kapitanJest = [...we.tyl, ...we.srodek, ...we.przod].some((m) => m.typ === "zawodnik" && m.o.kapitan);
+  const [kPole, kBr, kKap] = await Promise.all([komplet(we, false, false), komplet(we, true, false), kapitanJest && we.opaskaKapitana ? komplet(we, false, true) : Promise.resolve(null)]);
+  odc("stroje");
+
+  let renderer: THREE.WebGLRenderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }); } catch { return null; }
+  renderer.setPixelRatio(1); renderer.setSize(we.szer, we.wys, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const scena = new THREE.Scene();
+  try {
+    scena.add(new THREE.HemisphereLight(0xe8f0ff, 0x45603a, 1.25));
+    const slonce = new THREE.DirectionalLight(0xfff1dc, 2.1); slonce.position.set(-3, 7, 9); scena.add(slonce);
+    const lampa = new THREE.DirectionalLight(0xffffff, 0.9); lampa.position.set(2.5, 2, 10); scena.add(lampa); // błysk fotografa: twarze bez głębokich cieni
+
+    // ——— rzędy: pozycje, staffaż (ludzie z różnych rzędów między sobą), wysokości ———
+    const SP = 0.6, SP_PRZOD = 0.66;
+    const RZ = { tyl: { z: -0.78, y: 0.44 }, srodek: { z: -0.08, y: 0 }, przod: { z: 0.72, y: 0 } };
+    const xRzedu = (n: number, sp: number, prz: number) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * sp + prz);
+    const nP = we.przod.length, nS = we.srodek.length, nT = we.tyl.length;
+    const przS = (nS - nP) % 2 === 0 ? SP / 2 : 0, przT = (nT - nS) % 2 === 0 ? (przS ? 0 : SP / 2) : przS;
+    const pozycje: { m: MiejsceNaZdjeciu; x: number; rzad: "tyl" | "srodek" | "przod" }[] = [
+      ...xRzedu(nT, SP, przT).map((x, i) => ({ m: we.tyl[i], x, rzad: "tyl" as const })),
+      ...xRzedu(nS, SP, przS).map((x, i) => ({ m: we.srodek[i], x, rzad: "srodek" as const })),
+      ...xRzedu(nP, SP_PRZOD, 0).map((x, i) => ({ m: we.przod[i], x, rzad: "przod" as const })),
+    ];
+    const polSzer = Math.max(...pozycje.map((p) => Math.abs(p.x)), 1) + 0.42;
+
+    // ——— postacie (w kawałkach po kilka — interfejs nie zamarza na telefonie) ———
+    const postacie: { p: Postac; rzad: string; stoiSztab: boolean }[] = [];
+    let n = 0;
+    for (const { m, x, rzad } of pozycje) {
+      let p: Postac;
+      const siedzi = rzad === "przod";
+      if (m.typ === "zawodnik") {
+        const o = m.o, br = o.poz === "BR", z = m.z;
+        const w = z ? wyglad3D(z, { poziom: we.poziom }) : (() => { const dna = dnaOsoby("zawodnik", o.id); return { dna, osoba: o.id, rola: br ? "bramkarz" as const : "zawodnik" as const, twarzOs: { dna, seed: o.imie + o.nazwisko, kraj: o.kraj, rola: br ? "bramkarz" : "zawodnik", cechy: o.twarz } }; })();
+        const km = br ? kBr : o.kapitan && kKap ? kKap : kPole;
+        const h = hasz(o.id);
+        p = stworzPostac({ ...w, koszulka: km.baza, dodatek: km.dodatek, wzor: km.k.wzor, spodenki: km.spodenki, getry: km.getry, nr: 0, nazwisko: o.nazwisko, seed: h % 997, model: true,
+          projekt: projektZawodnika(km, o.numer), sponsor: we.sponsorzy?.piers, sponsorzy: we.sponsorzy, dlugiRekaw: br, rekawiczki: br ? RAKIWICE[h % RAKIWICE.length] : undefined });
+      } else {
+        const s = m.p, ub = strojSztabu(s.funkcja, we);
+        p = stworzPostac({ ...ub, dna: s.dna, budowa: s.budowa, rola: s.funkcja === "trener" ? "trener" : "sztab", osoba: s.klucz, nr: 0, seed: hasz(s.klucz) % 997, model: true, cywil: true, dlugiRekaw: true,
+          twarzOs: { dna: s.dna, seed: `${s.imie} ${s.nazwisko}`.trim(), wiek: s.wiek, kraj: s.kraj, rola: s.funkcja === "trener" ? "trener" : "sztab" } });
+      }
+      const r = RZ[rzad as keyof typeof RZ], k = p.g.scale.y || 1;
+      p.g.position.set(x, siedzi ? Math.max(0, 0.46 - WYS_SIEDZISKA * k) : r.y, r.z + (siedzi ? 0 : ((hasz(String(x)) % 7) - 3) * 0.008));
+      p.g.rotation.y = -x * 0.025; // lekko w stronę obiektywu (fotograf stoi pośrodku)
+      const h = hasz(`${x}|${rzad}`) / 4294967296;
+      if (siedzi) poza(p, "siedzi", 0.2 + h * 0.2);
+      else poza(p, "stoi", h);
+      p.twarzM?.ustawEmocje({ radosc: 0.3 + h * 0.35 }, 0.05); // „uśmiech do zdjęcia”, każdy trochę inaczej
+      if (p.rig && m.typ === "sztab" && !siedzi) p.rig.maniera = true; // sztab stoi po swojemu (poza cywilna z DNA: ręce za plecami / na biodrach)
+      scena.add(p.g); postacie.push({ p, rzad, stoiSztab: m.typ === "sztab" && !siedzi });
+      if (++n % 6 === 0) await klatka();
+    }
+    odc("postacie");
+
+    // ——— ławka, podest, piłka kapitana, tło, murawa ———
+    const drewno = new THREE.MeshStandardMaterial({ color: 0xd9d2c2, roughness: 0.8 });
+    const lawka = new THREE.Mesh(new THREE.BoxGeometry(nP * SP_PRZOD + 0.5, 0.06, 0.42), drewno); lawka.position.set(0, 0.43, RZ.przod.z - 0.02); scena.add(lawka);
+    for (const sx of [-1, 1]) for (let i = 0; i <= Math.ceil(nP / 3); i++) { const nog = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.36), new THREE.MeshStandardMaterial({ color: 0x6e6a62 })); nog.position.set(sx * (i * SP_PRZOD * 3 * 0.5 + 0.1), 0.2, RZ.przod.z - 0.02); if (Math.abs(nog.position.x) < nP * SP_PRZOD / 2) scena.add(nog); }
+    const podest = new THREE.Mesh(new THREE.BoxGeometry(nT * SP + 1.2, RZ.tyl.y, 0.75), new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: 0.9 })); podest.position.set(przT, RZ.tyl.y / 2, RZ.tyl.z); scena.add(podest);
+    const kap = pozycje.find((q) => q.m.typ === "zawodnik" && q.m.o.kapitan && q.rzad === "przod");
+    if (kap) { const tp = new THREE.TextureLoader().load(PILKA_TEX); tp.colorSpace = THREE.SRGBColorSpace; const pil = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({ map: tp, roughness: 0.5 })); pil.position.set(kap.x, 0.11, RZ.przod.z + 0.52); pil.rotation.set(0.4, 0.8, 0); scena.add(pil); }
+
+    // kamera: teleobiektyw z kilku metrów, lekko z góry — wszystkie trzy rzędy widoczne
+    const aspekt = we.szer / we.wys, fov = 26;
+    const cam = new THREE.PerspectiveCamera(fov, aspekt, 0.5, 80);
+    const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspekt);
+    const D = polSzer / Math.tan(hfov / 2) + RZ.przod.z;
+    cam.position.set(0, 1.62, D); cam.lookAt(0, 1.0, 0); cam.updateMatrixWorld();
+    const zTla = -3.2, odlTla = D - zTla;
+    const wysTla = 2 * odlTla * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * 1.25, szerTla = wysTla * aspekt * 1.1;
+    const tlo = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, wysTla), new THREE.MeshBasicMaterial({ map: teksturaTrybuny(we, herb, szerTla, wysTla), toneMapped: false }));
+    tlo.position.set(0, 0.55 + wysTla / 2, zTla); scena.add(tlo);
+    const bandy = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, 0.6), new THREE.MeshBasicMaterial({ color: 0x15171c, toneMapped: false })); bandy.position.set(0, 0.3, zTla + 0.05); scena.add(bandy);
+    const tm = teksturaMurawy(); tm.repeat.set(szerTla / 5, 1);
+    const murawa = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, D + 6), new THREE.MeshStandardMaterial({ map: tm, roughness: 1 })); murawa.rotation.x = -Math.PI / 2; murawa.position.set(0, 0, zTla + (D + 6) / 2); scena.add(murawa);
+
+    // ——— kompilacja shaderów (równolegle, jeśli przeglądarka umie) i jedna klatka ———
+    try { if (renderer.compileAsync) await renderer.compileAsync(scena, cam); else renderer.compile(scena, cam); } catch { /* skompiluje się przy renderze */ }
+    odc("shadery");
+    await klatka(); // mimika (uśmiech) dochodzi w czasie — co najmniej jedna klatka od stworzenia ostatniej postaci
+    for (const q of postacie) if (q.rzad === "tyl" && !q.stoiSztab) rekeZaPlecami(q.p);
+    renderer.render(scena, cam);
+    odc("render");
+    const blob = await new Promise<Blob | null>((ok) => { try { renderer.domElement.toBlob((b) => ok(b), "image/webp", 0.88); } catch { ok(null); } });
+    const wynik = blob && blob.type === "image/webp" ? blob : await new Promise<Blob | null>((ok) => { try { renderer.domElement.toBlob((b) => ok(b), "image/jpeg", 0.9); } catch { ok(null); } });
+    odc("eksport");
+    if (!wynik) return null;
+    return { uri: URL.createObjectURL(wynik), czasy, blob: wynik };
+  } finally {
+    zwolnijWidok(renderer, scena);
+  }
+}

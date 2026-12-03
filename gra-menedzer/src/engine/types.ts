@@ -135,6 +135,7 @@ export interface Zawodnik {
   pochodzenie?: string; // miasto pochodzenia (wychowankowie akademii — miasto z województwa klubu) (B2)
   bio?: import("./generatorKarier/typy").KotwicaBio; // kotwica biografii + wydarzenia z życia (engine/generatorKarier)
   tal?: import("./generatorTalentow/typy").KotwicaTalentu; // talent z akademii: profil rozwoju, pochodzenie, szkółka, perełka, wydarzenia (engine/generatorTalentow)
+  koszulka?: import("./koszulkaTransferu").KoszulkaZawodnika; // numery noszone w klubach + ostatni wybór numeru po transferze (engine/koszulkaTransferu)
 }
 
 /** Cechy generowanego awatara (indeksy do palet w Twarz.tsx). */

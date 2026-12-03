@@ -591,6 +591,7 @@ function wpisConmebolMl(o: { id: string; nazwa: string; skrot: string; kat: KatS
     dalej: (c, e) => {
       if (e.etap === "grupy") {
         const ile = o.fin / 2; const fin = Array.from({ length: ile }, (_, i) => rankingMiejsca(e.grupy, e.mecze, i + 1).map((w) => w.d)).flat();
+        for (const x of e.grupy) x.f = "Grupa"; // tabele grup tylko z meczów fazy grupowej
         const g: GrupaS = { n: "finałowa", d: fin, f: "Faza finałowa" }; e.grupy.push(g);
         const od = plus(e.mecze.reduce((x, m) => (m.d > x ? m.d : x), ""), 4);
         terminarzGrupy(e, g, Array.from({ length: fin.length - 1 }, (_, k) => plus(od, k * 3)), c.los(`fin|${e.id}`), { neutral: true, gosp: e.gosp, etykieta: "Faza" });
@@ -608,10 +609,12 @@ function utworzFifaSeries(c: Ctx, rok: number): Edycja | null {
     zasady: ["Turniej zaproszeniowy FIFA w marcowym oknie lat parzystych (od 2024): mini-turnieje po cztery drużyny z różnych konfederacji w jednym miejscu; FIFA finansuje udział.", "Każda drużyna rozgrywa dwa mecze; mecze liczą się do rankingu jak towarzyskie w oknie (I = 10).", "W grze: uczestnicy losowani spośród drużyn bez meczów o punkty w tym oknie (bez czołowej trzydziestki rankingu), gospodarz serii — pierwsza wylosowana drużyna."],
     zrodla: zrodla("fifaSeries") });
   const zaj = new Set(Object.values(c.sw.edycje).filter((x) => x.kat === "A").flatMap((x) => x.mecze.filter((m) => m.d >= plus(o.od, -3) && m.d <= plus(o.do, 3)).flatMap((m) => [m.a, m.b])));
+  // drużyny, które mogą jeszcze zagrać o punkty w tym oknie (eliminacje w toku, kandydaci do baraży międzykontynentalnych)
+  for (const x of Object.values(c.sw.edycje)) if (x.kat === "A" && x.def !== "tow") { if (x.stan !== "koniec" && x.mecze.some((m) => m.d >= o.od)) x.grupy.forEach((g) => g.d.forEach((k) => zaj.add(k))); (x.inne?.baraz ?? []).forEach((k) => zaj.add(k)); }
   const r = c.los(`fseries|${rok}`);
   const top = new Set(Object.entries(c.sw.pkt).sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k]) => k));
   const pule: Record<string, string[]> = {};
-  for (const k of ["UEFA", "CONMEBOL", "AFC", "CAF", "CONCACAF", "OFC"] as Konf[]) pule[k] = r.tasuj(krajeKonf(k, (x) => pkt(c, x), true).filter((x) => !zaj.has(x) && !top.has(x)));
+  for (const k of ["UEFA", "CONMEBOL", "AFC", "CAF", "CONCACAF", "OFC"] as Konf[]) pule[k] = r.tasuj(krajeKonf(k, (x) => pkt(c, x), true).filter((x) => !zaj.has(x) && !top.has(x) && PO_KODZIE[x]?.fifa));
   for (let i = 0; i < 6; i++) {
     const konf = r.tasuj(Object.keys(pule).filter((k) => pule[k].length)).slice(0, 4); if (konf.length < 4) break;
     const d = konf.map((k) => pule[k].shift()!); const g: GrupaS = { n: `${i + 1}`, d }; e.grupy.push(g);

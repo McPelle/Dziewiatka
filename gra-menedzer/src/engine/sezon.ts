@@ -34,6 +34,7 @@ import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
 import { docelowaLiga, inneGrupyJednostki, zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci";
 import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpadkow/liczebnosc";
+import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
 import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
@@ -1221,6 +1222,7 @@ export function zagrajKolejke(s: StanGry) {
       return w;
     });
     liga.wyniki[r] = wyniki;
+    for (const m of poKolejceLigi(s, liga, r)) wiadomosc(s, m); // generatorAwansowSpadkow: walkowery i skreślenia (klasy A–C)
     { const mw = wyniki.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub); if (mw && !mw.walkower) poMeczuWydzial(s, mw, s.ligi.indexOf(liga), r); } // walkower (z własnej winy) nie podlega protestowi // ocena sędziego, ew. protest
     // Passa drużyn: wygrana przedłuża serię dodatnią, porażka ujemną, remis zeruje.
     for (const w of wyniki) {
@@ -1892,6 +1894,7 @@ function barazZpn(s: StanGry, reg: RegulaGranicy, i: number, gorna: string[], do
       const moj = idA === s.mojKlub ? wygrA : !wygrA;
       wiadomosc(s, `⚽ Baraż (${bz.format === "dwumecz" ? "dwumecz" : bz.format === "turniej" ? "turniej barażowy" : "mecz"}${bz.dogrywka ? "" : ", remis → od razu karne"}): ${nazwaA} ${tekst} ${nazwaB} — ${moj ? "awans dalej!" : "odpadacie."}`);
     }
+    dziennikBaraz(s, { liga: s.ligi[i]?.nazwa ?? "", etap: bz.vsWyzsza ? "baraż z drużyną ligi wyższej" : `baraż o awans (${bz.format})`, dom: nazwaA, gosc: nazwaB, wynik: tekst, zwyciezca: wygrA ? nazwaA : nazwaB, gracza: idA === s.mojKlub || idB === s.mojKlub });
     return wygrA;
   };
   if (bz.vsWyzsza) {
@@ -2404,6 +2407,7 @@ function nowySezonWlasciwy(s: StanGry) {
         const sa = silaKlubu(s, id), sb = silaWirtualna(s, gorna.slice(bu.miejsce - 2, bu.miejsce + 1));
         const wyg = bu.format === "dwumecz" ? dwumecz(sa, sb) : (() => { const r = rozstrzygnij(sa, sb, { dogrywka: bu.dogrywka }); return { zwyciezcaA: r.zwyciezca === "dom", tekst: r.tekst }; })();
         if (!wyg.zwyciezcaA) spadaja = [...spadaja, id];
+        dziennikBaraz(s, { liga: s.ligi[i].nazwa, etap: `baraż o utrzymanie ${bu.miejsce}. drużyn grup`, dom: s.kluby[id].nazwa, gosc: `${bu.miejsce}. drużyna drugiej grupy`, wynik: wyg.tekst, zwyciezca: wyg.zwyciezcaA ? s.kluby[id].nazwa : `${bu.miejsce}. drużyna drugiej grupy`, gracza: id === s.mojKlub });
         if (id === s.mojKlub) wiadomosc(s, `⚽ Baraż o utrzymanie ${bu.miejsce}. drużyn grup (${bu.format}, nieparzysta liczba spadkowiczów — regulamin OZPN): ${s.kluby[id].nazwa} ${wyg.tekst} ${bu.miejsce}. drużyna drugiej grupy — ${wyg.zwyciezcaA ? "utrzymanie!" : "spadek."}`);
       }
     }

@@ -33,4 +33,4 @@ export interface WejscieZdjecia3D {
   tyl: MiejsceNaZdjeciu[]; srodek: MiejsceNaZdjeciu[]; przod: MiejsceNaZdjeciu[];
 }
 
-export interface WynikZdjecia3D { uri: string; czasy: Record<string, number> }
+export interface WynikZdjecia3D { uri: string; czasy: Record<string, number>; blob?: Blob }

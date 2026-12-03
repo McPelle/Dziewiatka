@@ -56,7 +56,7 @@ import { dnaTreneraKlubu } from "../../engine/generatorAkcji/trenerAI";
 import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
 import type { KompletSedziego } from "../../engine/generatorSedziow/stroje";
 import { parametryKlubowegoAsystenta3d, parametrySedziego3d } from "./strojSedziego3d";
-import { CZAS_ROZGRZEWKI, gestRozgrzewkiIK, gestStudia, planRozgrzewki, stanRozgrzewki } from "./sedziowie3d"; // studio sędziów: gesty IFAB ze studia ruchu, rozgrzewka
+import { gestStudia } from "./sedziowie3d"; // studio sędziów: gesty IFAB z klipów studia ruchu (rozgrzewka sędziów — Cwiczenia3D)
 import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ustawKamereDzwieku } from "../dzwiek/zgodnosc";
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot" | "trybuna";
@@ -380,8 +380,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const torba = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.18), new THREE.MeshLambertMaterial({ color: 0xc81818 })); wDloni(fizjo, 1, torba, 0.12);
     fizjo.g.visible = false; scena.add(fizjo.g);
     // wyjście z tunelu (tylko na początku meczu), mur przy rzucie wolnym
-    let wyjscie = m.min === 0 && !m.koniec && !studio?.bezWyjscia ? 10 + CZAS_ROZGRZEWKI : 0; // > 10 — rozgrzewka zespołu sędziowskiego (sedziowie3d.ts)
-    const planRozgrz = planRozgrzewki(obsSedz?.glowny.dna ?? 1); let startRozgrz: THREE.Vector3[] | null = null;
+    let wyjscie = m.min === 0 && !m.koniec && !studio?.bezWyjscia ? 10 : 0;
     // stałe fragmenty jako sceny (karny, rożny, aut): gra stoi, zawodnicy ustawiają się, potem wykonanie; opóźnienie wznowienia po aucie/wybiciu
     const spray = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false })); spray.rotation.x = -Math.PI / 2; spray.position.y = 0.025; spray.visible = false; scena.add(spray);
     let staly: { typ: "karny" | "rozny" | "aut"; t: number; poz: THREE.Vector3; atak?: "dom" | "gosc"; wyk?: string } | null = null, koniecOpozn = 0, sprayT = 0;
@@ -924,21 +923,6 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         if (celebracja <= 0) {
           if (!m.karne && startPowtorki()) { /* powtórka także w trybie lekkim (bez głębi ostrości) */ } else { if (!m.karne) rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); }
         }
-      } else if (wyjscie > 10) {
-        // ——— rozgrzewka zespołu sędziowskiego (sedziowie3d.ts): trucht, bieg bokiem, ćwiczenia, przyspieszenie; drużyny czekają w tunelu ———
-        wyjscie -= dt; const tR = CZAS_ROZGRZEWKI - Math.max(0, wyjscie - 10);
-        for (const [ids, str] of [[m.dom.naBoisku, -1], [m.gosc.naBoisku, 1]] as const) ids.forEach((id, i) => { const p = postac(id, str < 0 ? "dom" : "gosc"); p.g.position.set(str * 0.7, 0, SZ / 2 + 3 + i * 1.1); anim(p, 0, dt); });
-        const pozostali = [...asystenci, techniczny]; startRozgrz ??= pozostali.map((p) => p.g.position.clone());
-        const zespol = [sedzia, ...(spoleczni ? [] : asystenci), ...(techniczny.g.visible ? [techniczny] : [])]; // klubowi asystenci nie rozgrzewają się z sędzią
-        const r = stanRozgrzewki(planRozgrz, tR);
-        zespol.forEach((p, i) => {
-          const cel = tmp.set(r.x, 0, SZ / 2 - 6 + (i - (zespol.length - 1) / 2) * 1.6); const d = p.g.position.distanceTo(cel);
-          p.g.position.lerp(cel, Math.min(1, dt * (d > 4 ? 1.5 : 6))); p.g.rotation.y = r.rotY;
-          anim(p, r.k.rodzaj === "bokiem" ? Math.min(r.v, 2) : r.v, dt);
-          const klip = r.klip?.startsWith("BiegBokiem") ? (p === sedzia ? "sedzia" : "asystent") + r.klip : r.klip;
-          if (!(klip && gestStudia(p, klip, 0.25))) gestRozgrzewkiIK(p, r.k.rodzaj, czas);
-        });
-        if (wyjscie <= 10) pozostali.forEach((p, i) => { const st0 = startRozgrz?.[i]; if (st0) p.g.position.copy(st0); }); // na wyjście — asystenci i techniczny na swoje miejsca
       } else if (wyjscie > 0) {
         // ——— wyjście z tunelu: sędziowie na czele, drużyny parami, ustawienie przy linii środkowej, potem na pozycje ———
         wyjscie -= dt; emD = Math.max(emD, 0.45); emG = Math.max(emG, 0.45);

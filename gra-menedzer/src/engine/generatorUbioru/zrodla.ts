@@ -30,6 +30,41 @@ export const ZRODLA_UBIORU = {
     url: "https://www.thestar.com.my/sport/football/2025/12/09/soccer-world-cup-matches-to-have-mandatory-hydration-breaks-in-each-half",
     fragment: "3-minutowa przerwa na schłodzenie; dotychczasowy próg WBGT 32°C (zalecane 27–32°C)",
   },
+  ifab1_9: {
+    tytul: "IFAB — Przepisy gry 2025/26, Przepis 1.9 (Strefa techniczna)",
+    url: "https://www.theifab.com/laws/latest/the-field-of-play/",
+    fragment: "strefa 1 m po bokach ławki i do 1 m od linii bocznej; liczbę osób w strefie określa regulamin rozgrywek; tylko jedna osoba naraz może przekazywać wskazówki taktyczne ze strefy; osoby w strefie pozostają w niej (z wyjątkami) i zachowują się odpowiedzialnie",
+  },
+  ifab5: {
+    tytul: "IFAB — Przepisy gry 2025/26, Przepis 5.3 (Sędzia: kary dla osób funkcyjnych)",
+    url: "https://www.theifab.com/laws/latest/the-referee/",
+    fragment: "sędzia napomina żółtą albo wyklucza czerwoną kartką osoby funkcyjne zachowujące się nieodpowiedzialnie (kartki dla sztabu od 2019/20); gdy sprawcy nie da się wskazać, karę dostaje najwyższy rangą trener w strefie; wykluczony członek sztabu medycznego może zostać, gdy drużyna nie ma innej osoby medycznej",
+  },
+  ifab4_5: {
+    tytul: "IFAB — Przepisy gry 2025/26, Przepis 4.5 (Elektroniczne środki komunikacji)",
+    url: "https://www.theifab.com/laws/latest/the-players-equipment/",
+    fragment: "osoby funkcyjne mogą używać komunikacji elektronicznej w sprawach zdrowia i bezpieczeństwa zawodników albo taktyki/szkolenia — tylko małe, przenośne urządzenia (mikrofon, słuchawki, telefon, tablet, laptop)",
+  },
+  uefaLM57: {
+    tytul: "UEFA — Regulamin Ligi Mistrzów 2026/27, art. 57 (Strefa zawodów)",
+    url: "https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Article-57-Competition-area-Online",
+    fragment: "57.01 na ławce 15 osób funkcyjnych i 12 rezerwowych z protokołu (razem 27); rezerwowi i lekarz drużyny siedzą na ławce; 57.03 rozgrzewka do 5 rezerwowych naraz (sędzia może ograniczyć do 3), może dołączyć trener przygotowania fizycznego; 57.05 komunikacja elektroniczna wg IFAB, nigdy w sprawach decyzji sędziowskich",
+  },
+  uefa44: {
+    tytul: "UEFA Equipment Regulations 2026 — art. 44–45 (odzież niemeczowa: kurtki, dresy)",
+    url: "https://rfef.es/sites/default/files/pdf/circulares/Circ_81_con_anexos_-_Equipment.pdf",
+    fragment: "44.02 herb drużyny ≤100 cm² na przodzie; 44.14 inicjały zawodników i sztabu albo numery ≤7,5 cm; 9.01/9.05 wyraźny kontrast barw drużyn, bramkarzy i sędziów",
+  },
+  ekstraklasa29: {
+    tytul: "Regulamin Rozgrywek Ekstraklasy (ost. wersja pobrana: 2020/21), art. 29 (Ławka rezerwowych, strefa techniczna)",
+    url: "https://www.pzpn.pl/public/system/files/site_content/635/3569-Regulamin%20Ekstraklasa%202020.2021.pdf",
+    fragment: "29.1 na ławce 9 rezerwowych + trener pierwszego zespołu + 6 oficjalnych przedstawicieli (asystent, lekarz, trener bramkarzy, trener przygotowania fizycznego, II asystent, kierownik drużyny, fizjoterapeuta, masażysta, II masażysta, sprzętowy); 29.2 za zgodą sędziego +3 miejsca; 29.3 rozgrzewka: co do zasady 3 rezerwowych naraz, do 7 jeśli miejsce pozwala, plus jeden trener",
+  },
+  pzpnLigi123: {
+    tytul: "PZPN — Regulamin 1. Ligi, 2. Ligi i 3. Ligi 2025/26, art. 6",
+    url: "https://pzpn.pl/public/system/files/site_content/635/6576-Regulamin%201.%20Ligi%202.%20Ligi%20i%203.%20Ligi%20na%20sezon%202025-2026.pdf",
+    fragment: "ust. 3 w protokole maks. 20 zawodników; ust. 5 (1. i 2. Liga) ≤9 rezerwowych + trener + 6 oficjalnych przedstawicieli (lista a–j), za zgodą sędziego +5 miejsc poza strefą; ust. 6 (3. Liga) 9 rezerwowych + 7 przedstawicieli, w tym trener, asystent, kierownik, lekarz, masażysta; wszyscy z profilem w Extranecie PZPN",
+  },
 } as const;
 export type KluczZrodlaUbioru = keyof typeof ZRODLA_UBIORU;
 export const zrodloUbioru = (k: KluczZrodlaUbioru) => `${ZRODLA_UBIORU[k].tytul} — ${ZRODLA_UBIORU[k].url}`;

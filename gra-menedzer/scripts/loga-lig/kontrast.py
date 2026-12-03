@@ -20,7 +20,7 @@ Klucz wpisu = nazwa pliku bez .png. Mapy nazwa ligi / wzór / klucz zasobu → p
 więc runtime nie wymaga ręcznego dopisywania niczego.
 """
 import json, os, re, sys
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 TU = os.path.dirname(os.path.abspath(__file__))
 GRA = os.path.dirname(os.path.dirname(TU))
@@ -53,23 +53,37 @@ def hex2rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def kolory(sciezka):
-    """Dominujące kolory widocznych pikseli: [(rgb, udział)], malejąco."""
-    im = Image.open(sciezka).convert("RGBA")
-    im.thumbnail((160, 160))
-    px = [p[:3] for p in im.getdata() if p[3] >= 128]
+def _paleta(px, n=8):
     if not px:
         return []
     pas = Image.new("RGB", (len(px), 1)); pas.putdata(px)
-    q = pas.quantize(colors=8, method=Image.Quantize.MEDIANCUT)
-    pal = q.getpalette()[:24]
-    licz = sorted(q.getcolors(), reverse=True)
-    n = len(px)
-    return [(tuple(pal[i * 3:i * 3 + 3]), c / n) for c, i in licz]
+    q = pas.quantize(colors=n, method=Image.Quantize.MEDIANCUT)
+    pal = q.getpalette()[:n * 3]
+    return [(tuple(pal[i * 3:i * 3 + 3]), c / len(px)) for c, i in sorted(q.getcolors(), reverse=True)]
 
 
-def dobierz(kol):
-    dom = [(c, u) for c, u in kol if u >= UDZIAL] or kol[:1]
+def kolory(sciezka):
+    """(kolory wszystkich widocznych pikseli, kolory SYLWETKI) — [(rgb, udział)] malejąco.
+    Sylwetka = pierścień ~3 px przy krawędzi kanału alfa (to ona oddziela logo od tła plakietki); logo bez przezroczystości
+    (prostokąt) → ramka obrazka."""
+    im = Image.open(sciezka).convert("RGBA")
+    im.thumbnail((160, 160))
+    w, h = im.size
+    a = im.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
+    wn = a.filter(ImageFilter.MinFilter(7))  # erozja o 3 px
+    rgb = list(im.convert("RGB").getdata()); al = list(a.getdata()); er = list(wn.getdata())
+    px = [rgb[i] for i in range(len(rgb)) if al[i]]
+    if px and len(px) > 0.97 * len(rgb):  # brak przezroczystości: krawędź = ramka obrazka
+        kr = [rgb[y * w + x] for y in range(h) for x in range(w) if x < 3 or y < 3 or x >= w - 3 or y >= h - 3]
+    else:
+        kr = [rgb[i] for i in range(len(rgb)) if al[i] and not er[i]]
+    return _paleta(px), _paleta(kr, 6)
+
+
+def dobierz(kk):
+    kol, kr = kk
+    # kolory dominujące = sylwetka (udział ≥ 6 % pierścienia) + duże plamy wnętrza (≥ 25 %): to one muszą odcinać się od tła
+    dom = [(c, u) for c, u in kr if u >= UDZIAL] + [(c, u) for c, u in kol if u >= 0.25] or kol[:1]
     if not dom:
         return {"tlo": KANDYDACI[0][0], "obrys": "rgba(15,26,46,0.55)", "k": 0, "jasne": True}
     srednia = sum(lum(c) * u for c, u in kol) / max(1e-9, sum(u for _, u in kol))
@@ -77,10 +91,10 @@ def dobierz(kol):
     for i, (h, jasne) in enumerate(KANDYDACI):
         t = hex2rgb(h)
         mn = min(kontrast(c, t) for c, _ in dom)
-        pok = sum(u for c, u in kol if kontrast(c, t) >= PROG)
+        pok = (sum(u for c, u in kol if kontrast(c, t) >= PROG) + sum(u for c, u in kr if kontrast(c, t) >= PROG)) / 2
         # preferencja naturalna: ciemne logo → jasne tło i odwrotnie (lekki bonus, rozstrzyga remisy)
         pref = 0.15 if jasne == (srednia < 0.35) else 0
-        wyniki.append((min(mn, 7) + pref + pok * 0.5, mn, pok, -i, h, jasne))
+        wyniki.append((pok * 2 + min(mn, 7) / 7 + pref, mn, pok, -i, h, jasne))  # pokrycie najważniejsze, potem minimum
     wyniki.sort(reverse=True)
     _, mn, pok, _, h, jasne = wyniki[0]
     # wśród jasnych/ciemnych zostaje miękka barwa (kość słoniowa / granat), jeśli też spełnia próg
