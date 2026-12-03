@@ -62,7 +62,7 @@ def _profile(lista_url: str, wzorzec: str, kadra, parser):
     out = []
     for link in sorted(set(re.findall(wzorzec, h))):
         url = urllib.parse.urljoin(lista_url, link)
-        if not (set(_slug(url.rstrip("/").split("/")[-1].split("~")[0]).split("-")) & nazw):
+        if not (set(_slug(urllib.parse.urlsplit(url).path.split("~")[0]).split("-")) & nazw):
             continue
         p = siec.pobierz(url)
         NIEPARSOWANE.append(url)
@@ -104,7 +104,7 @@ def gornik_leczna(kadra):
 
 def sokol_kleczew(kadra):
     def parse(t):
-        m = re.search(r"\| (?:\d+ \| )?[A-Za-zł]+ \| ([^|]+) \| ([^|]+) \| DATA URODZENIA \| (\d{2}\.\d{2}\.\d{4}) \| WZROST I WAGA \| (?:(\d{3}) ?cm)? ?/? ?(?:(\d{2,3}) ?kg)?", t)
+        m = re.search(r"\| (?:\d+ \| )?(?:Bramkarz|Obrońca|Pomocnik|Napastnik) \| ([^|]+) \| ([^|]+) \| DATA URODZENIA \| (\d{2}\.\d{2}\.\d{4}) \| WZROST I WAGA \| (?:(\d{3}) ?cm)? ?/? ?(?:(\d{2,3}) ?kg)?", t)
         if not m:
             return None
         return {"nazwa": f"{m[1]} {m[2]}", "data": m[3], "wiek": None, "w": _int(m, 4), "k": _int(m, 5)}
@@ -114,9 +114,13 @@ def sokol_kleczew(kadra):
 def sandecja(kadra):
     def parse(t):
         m = re.search(r"\| (\w[^|]*?) \| Data urodzenia \| (\d{2})-(\d{2})-(\d{4})[^|]*\|.*?Wzrost i waga \| (?:(\d{3}) cm /)? ?(?:(\d{2,3}) kg)?", t)
-        if not m:
-            return None
-        return {"nazwa": m[1], "data": f"{m[2]}.{m[3]}.{m[4]}", "wiek": None, "w": _int(m, 5), "k": _int(m, 6)}
+        if m:
+            return {"nazwa": m[1], "data": f"{m[2]}.{m[3]}.{m[4]}", "wiek": None, "w": _int(m, 5), "k": _int(m, 6)}
+        # profil bez daty urodzenia → dopasowanie po pełnym imieniu i nazwisku (w obrębie kadry klubu)
+        m = re.search(r"\| \d+ \| (\w[^|]*?) \| (?:[A-Z]{2} \| )?Wzrost i waga \| (?:(\d{3}) cm /)? ?(?:(\d{2,3}) kg)?", t)
+        if m:
+            return {"nazwa": m[1], "data": None, "wiek": None, "w": _int(m, 2), "k": _int(m, 3)}
+        return None
     return _profile("https://sandecja.pl/Druzyny/Pierwsza-Druzyna", r'href="((?:https://sandecja\.pl)?/Druzyny/Pierwsza-Druzyna/[^"]+~t\d+)"', kadra, parse)
 
 

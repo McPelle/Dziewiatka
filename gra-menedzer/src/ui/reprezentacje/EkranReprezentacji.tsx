@@ -1,7 +1,7 @@
 // Ekran „Reprezentacje” (ładowany leniwie z Wiecej.tsx): kadry PZPN od A do U-15 — sztaby i roczniki, terminarz z wynikami,
 // tabele grup, powołani na zgrupowania, ranking FIFA, historia i archiwum, ścieżka szkolenia PZPN (kadry wojewódzkie)
 // oraz tryb selekcjonera (oferta PZPN, ręczne powołania). Dane: engine/generatorReprezentacji.
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import { KADRY, KATEGORIE, SCIEZKA_PZPN, SZTABY, dataSlownie, kandydaci, ocenaKandydata, meczeRozgrywek, moznaProwadzic, odrzucOferte, przyjmijOferte, rezygnujZKadry,
@@ -55,7 +55,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
 
   const rozgKat = useMemo(() => Object.values(st0.rozgrywki).filter((r) => r.kat === kat).sort((a, b) => (a.stan === "koniec" ? 1 : 0) - (b.stan === "koniec" ? 1 : 0) || b.sezon - a.sezon), [st0, kat, zak]);
 
-  let tresc: JSX.Element;
+  let tresc: ReactNode;
   if (zak === "kadry") {
     const d = KADRY[kat]; const sz = SZTABY[kat]; const r = d.rocznik(rJ);
     tresc = <View style={st.karta}>
