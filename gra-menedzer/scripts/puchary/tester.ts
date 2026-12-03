@@ -14,9 +14,13 @@ import { sezonPucharow, zdobywcaPP, finalistaPP } from "../../src/engine/generat
 import { iso, tekstWyniku, KODY_ZPN } from "../../src/engine/generatorPucharow/model";
 import { oknaSts } from "../../src/engine/generatorPucharow/terminy";
 import { wszystkieZrodla, SUPERPUCHARY_SPRAWDZONE } from "../../src/engine/generatorPucharow/zrodla";
-import { kadraDruzyny, strzelcyMeczu, krolowieStrzelcow } from "../../src/engine/generatorPucharow/kadry";
+import { kadraDruzyny, strzelcyMeczu, krolowieStrzelcow, dostawcaKadr } from "../../src/engine/generatorPucharow/kadry";
+import { zagraj } from "../../src/engine/generatorPucharow/model";
+import { stadionNeutralny } from "../../src/engine/generatorPucharow/stadionFinalu";
+import { ksztaltStadionu } from "../../src/data/ksztaltyStadionow";
+import { superpucharGracza, zalegtySuperpuchar, zaplanujSuperpuchar } from "../../src/engine/superpucharNaZywo";
 import { godzinaPucharu, oprawaMeczuGracza } from "../../src/engine/generatorPucharow/oprawa";
-import { kopciuszek, pogromcy, premieRund, paryLosowania, ranga } from "../../src/engine/generatorPucharow/smaczki";
+import { kopciuszek, pucharowyKopciuszek, pogromcy, premieRund, paryLosowania, ranga } from "../../src/engine/generatorPucharow/smaczki";
 import { meczPucharuGracza, losowanieNaZywo } from "../../src/engine/puchar";
 import { losujPary, losowanieRundy } from "../../src/engine/generatorPucharow/losowanie";
 import { zawodnikZKadry } from "../../src/engine/generatorPucharow/silnik";
@@ -153,6 +157,33 @@ for (const { sc, opis } of SCEN) {
   const zle = w.pary.filter(([a, b]) => (a.zpn && b.zpn) || (b.zpn && !a.zpn)).length + w.pary.filter(([a, b]) => !a.zpn && !b.zpn && b.k > a.k).length;
   const w2 = losujPary(pole.slice(0, 7), r, { klasa: (x) => x.k });
   if (zle || w.pary.length !== 10 || w2.pary.length !== 3 || w2.wolny === undefined) blad(`losowanie: koszyki/gospodarze/wolny los (${zle} błędnych par)`); else ok("losowanie: koszyk I → gospodarz z rywalem z koszyka II, jeden koszyk → gospodarz niższa klasa, wolny los przy nieparzystej liczbie"); }
+// regulamin pkt 3 — kilka drużyn jednego klubu: rozłączne kadry, po odpadnięciu ≤ 3 zawodników przechodzi do drużyny, która gra dalej
+{ const s = nowaGra("Tester", SCIEZKI[0]); const sp = sezonPucharow(s, s.sezon); const wzor = sp.wojewodzkie[0].rundy[0].mecze[0].dom;
+  const I = { ...wzor, id: undefined, klucz: "n:Testowy KS", nazwa: "Testowy KS", poziom: 8, klasa: "A" as const, sila: 40 };
+  const II = { ...I, klucz: "n:Testowy KS II", nazwa: "Testowy KS II", poziom: 9, klasa: "B" as const, sila: 30 };
+  const R = { ...I, klucz: "n:Rywal", nazwa: "Rywal", sila: 90 };
+  const kad = dostawcaKadr(s, s.sezon);
+  const a1 = zagraj("t3|1", I, { ...R, klucz: "n:Rywal2", nazwa: "Rywal Drugi", sila: 5 }, "", { dogrywka: false, ziarno: 1, kadra: kad });
+  const zI = new Set(kad(I).slice(0, 14).map((z) => z.dna));
+  const kII = kad(II); const kolizja = kII.filter((z) => zI.has(z.dna)).length;
+  let przeg = 0; for (let n = 0; n < 40 && !przeg; n++) { const m = zagraj(`t3|2|${n}`, II, R, "", { dogrywka: false, ziarno: n, kadra: kad }); if (m.zwyciezca === R.klucz) przeg++; }
+  const pr = kad.przesuniecia(); const zII = new Set(kII.slice(0, 14).map((z) => z.dna)); const wI = kad(I).filter((z) => zII.has(z.dna)).length;
+  if (kolizja || !a1 || (przeg && (pr.length !== 1 || pr[0].ile > 3 || wI > 3 || wI < 1))) blad(`pkt 3: kolizje ${kolizja}, przesunięcia ${JSON.stringify(pr)}, w I drużynie z rezerw ${wI}`);
+  else ok(`pkt 3 (drużyny jednego klubu): kadry rozłączne, po odpadnięciu rezerw ${wI} zawodników (≤ 3) w I drużynie`);
+  const kop = pucharowyKopciuszek(sp.sts); ok(`pucharowy Kopciuszek STS PP: ${kop ? `${kop.d.nazwa} (${kop.d.klasa}) — ${kop.runda}, wyeliminował ${kop.ofiary.length}` : "brak (żadna drużyna III ligi i niżej nie wygrała 2 rund)"}`);
+  const neu = stadionNeutralny({ puchar: { obiekt: "PGE Narodowy, Warszawa" } }, s.kluby[s.ligi[0].kluby[0]]);
+  if (!neu || neu.nazwa !== "PGE Narodowy" || neu.pojemnosc < 50000 || !ksztaltStadionu("PGE Narodowy")) blad("finał: brak stadionu PGE Narodowy dla 3D"); else ok("finał STS PP w 3D: PGE Narodowy (kształt misy, 58 tys.)");
+  // Superpuchar z udziałem gracza: odłożony do lipca, rozstrzygany na żywo albo — po terminie — przez silnik
+  const [ms, pp] = s.ligi[0].kluby; s.mojKlub = ms; zaplanujSuperpuchar(s, ms, pp);
+  const dz = new Date(s.superpucharMecz!.data + "T12:00:00");
+  const przed = new Date(dz); przed.setDate(przed.getDate() - 1);
+  (s as { okres?: unknown }).okres = { rodzaj: "lato" };
+  const a0 = superpucharGracza(s, przed), a2 = superpucharGracza(s, dz);
+  const po = new Date(dz); po.setDate(po.getDate() + 5); const tr0 = (s.trofeaKlubow?.[ms] ?? []).length + (s.trofeaKlubow?.[pp] ?? []).length;
+  zalegtySuperpuchar(s, po); (s as { okres?: unknown }).okres = undefined;
+  const tr1 = (s.trofeaKlubow?.[ms] ?? []).length + (s.trofeaKlubow?.[pp] ?? []).length;
+  if (a0 || !a2 || s.superpucharMecz || !s.superpuchar || tr1 <= tr0) blad(`Superpuchar na żywo: przed ${!!a0}, w dniu ${!!a2}, po terminie ${JSON.stringify(s.superpuchar)}`);
+  else ok(`Superpuchar z udziałem gracza: mecz na żywo ${s.superpuchar.zwyciezca === s.kluby[ms].nazwa ? "(mistrz)" : "(zdobywca PP)"} w dniu ${dz.toISOString().slice(0, 10)}, po terminie rozstrzyga silnik: ${s.superpuchar.zwyciezca} ${s.superpuchar.wynik}`); }
 // regionalne superpuchary: przegląd źródeł dla wszystkich 16 ZPN, rozgrywany tylko potwierdzony
 { const brak = KODY_ZPN.filter((k) => !SUPERPUCHARY_SPRAWDZONE[k]); const sa = Object.entries(SUPERPUCHARY_SPRAWDZONE).filter(([, v]) => v.jest).map(([k]) => k);
   if (brak.length) blad(`superpuchary regionalne: brak wpisu przeglądu dla ${brak.join(", ")}`); else ok(`superpuchary regionalne: 16/16 ZPN sprawdzonych, potwierdzone: ${sa.join(", ")}`); }

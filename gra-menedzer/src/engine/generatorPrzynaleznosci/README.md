@@ -90,4 +90,10 @@ z Nominatim sprawdzone w powiatach PPN) generuje `python3 -I scripts/przynalezno
 $P/powiaty.json` → `src/data/malopolskaPpn.ts`; `src/data/malopolska.ts` buduje z nich ścieżki (okręgówka ścieżki-rodzica →
 klasa A → klasa B). Potem stadiony: `python3 scripts/stadiony/buduj.py --kluby …` i pipeline przynależności od `zrzut.ts`.
 
+Kontrola kompletności grup (czy w 2026/27 są grupy IV liga → klasa C, których gra nie ma): `python3 -I
+scripts/przynaleznosc/przeglad_regiowyniki.py $P/zrzut.json <kat>` i `przeglad_90minut.py` (oba źródła: lista grup każdego
+województwa, liczba drużyn, ile jest w grze). Stan 12.2026: 400 grup w obu źródłach, wszystkie w grze (Śląsk: klasa C
+Racibórz „mistrzowska/dolna” to druga faza tych samych drużyn); dopisany jedyny brakujący klub — Zawisza Sulechów (klasa A
+Kraków I).
+
 Nowe województwo/ścieżka: wystarczy dopisać jednostki i reguły do `podzial.ts` i przebudować dane (`buduj.ts`).

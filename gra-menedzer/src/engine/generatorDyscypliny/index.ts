@@ -263,7 +263,7 @@ function protesty(c: Ctx): string[] {
       const kwota = zaokr(skalaKar(ob.poziom) * 0.25); ob.kasa -= kwota;
       dodaj(c, { organ, podmiot: "klub", klubId: ob.id, osobaId: `wo:${s.sezon}:${p.kolejka}:${w.dom}:${w.gosc}`, osoba: ob.nazwa, moje: false, pewne: NIEUPRAWNIONY.pewne, kwota,
         tresc: `${organ === "KO" ? "uchylić uchwałę Wydziału Gier i " : ""}uwzględnić protest ${sk.nazwa}: ${p.powod} — zawody ${s.kluby[w.dom]?.nazwa} – ${s.kluby[w.gosc]?.nazwa} (${przed}) zweryfikować jako walkower ${w.gd}:${w.gg}; kara pieniężna ${zl(kwota)} dla ${ob.nazwa}; opłata protestowa zwrócona`,
-        podstawa: `${NIEUPRAWNIONY.zrodlo.split(" — ")[0]}; regulamin rozgrywek` });
+        podstawa: "Regulamin Dyscyplinarny PZPN — wystawienie zawodnika nieuprawnionego; regulamin rozgrywek" }); // NIEUPRAWNIONY.zrodlo
       out.push(`📋 ${organ === "KO" ? c.org.odwolawczy : c.org.wydzialGier}: protest ${sk.nazwa} UWZGLĘDNIONY — mecz z ${ob.nazwa} (${przed}) zweryfikowany jako walkower ${w.dom === p.skarzacy ? "3:0" : "0:3"}. Tabela się zmienia.`);
     } else {
       const odwola = p.etap === "WG" && p.zasadny && los.szansa(0.55);

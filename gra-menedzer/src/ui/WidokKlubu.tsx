@@ -46,6 +46,7 @@ import { K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
 import { BudowaInfo } from "./BudowaInfo";
 import { budowaTreneraGracza, budowaTreneraKlubu } from "../engine/budowaGra";
+import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 
 const STADIONY = STADIONY_JSON as Record<string, { stadion?: string; pojemnosc?: number; adres?: string; pelna?: string; rok?: number }>;
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -158,7 +159,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                   <View style={{ marginTop: 8 }}>
                     <Text style={st.maly}>Kariera trenerska:</Text>
                     {klub.trenerHistoria.map((h, i) => (
-                      <Text key={i} style={[st.maly, { paddingVertical: 1 }]}>• {h.klub} ({h.od}{h.do ? `–${h.do}` : "–teraz"})</Text>
+                      <View key={i} style={[st.wiersz, { paddingVertical: 1, gap: 5 }]}><HerbKlubuNazwa s={s} nazwa={h.klub} rozmiar={13} /><Text style={st.maly}>{h.klub} ({h.od}{h.do ? `–${h.do}` : "–teraz"})</Text></View>
                     ))}
                   </View>
                 ) : null}

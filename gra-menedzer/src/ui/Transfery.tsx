@@ -22,6 +22,7 @@ import { OcenaOVR, PlakietkaPoz, PustyStan } from "./komponenty";
 import { Herb } from "./Herb";
 import { Ikona } from "./Ikona";
 import { dzwiekUI } from "./muzyka";
+import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfer", t));
 
@@ -135,9 +136,10 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             if (!z || (!o.zagr && !s.kluby[o.klubId])) return null; // oferta za zawodnika, który już odszedł / klub usunięty
             const kl = klauzuleOferty(o);
             return (
-              <View key={i} style={[st.wiersz, { paddingVertical: 6 }]}>
+              <View key={i} style={[st.wiersz, { paddingVertical: 6, gap: 6 }]}>
+                <HerbKlubuNazwa s={s} nazwa={o.zagr ?? s.kluby[o.klubId]?.nazwa} rozmiar={18} />
                 <Text style={[st.maly, { flex: 1, color: K.tekst }]}>
-                  {o.zagr ? `🌍 ${o.zagr}` : `${oferentOferty(s, o)} (${s.ligi[s.kluby[o.klubId].poziom - 1]?.nazwa ?? ""})`}: {z.imie} {z.nazwisko} ({Math.floor(z.umiej)}) — {o.typ === "wypozyczenie" ? `🔁 wypożyczenie, pokrywa ${o.procPensji ?? 50}% pensji` : `za ${zl(o.kwota)}`}{kl ? ` ${kl}` : ""}{o.licytacja ? " · 🔨 licytacja" : ""}{(z.wystawiony ?? 0) > 0 ? " · wystawiony" : ""}{o.waznaDo != null ? ` · ważna do ${o.waznaDo + 1}. kol.` : ""}
+                  {o.zagr ? `${o.zagr}` : `${oferentOferty(s, o)} (${s.ligi[s.kluby[o.klubId].poziom - 1]?.nazwa ?? ""})`}: {z.imie} {z.nazwisko} ({Math.floor(z.umiej)}) — {o.typ === "wypozyczenie" ? `🔁 wypożyczenie, pokrywa ${o.procPensji ?? 50}% pensji` : `za ${zl(o.kwota)}`}{kl ? ` ${kl}` : ""}{o.licytacja ? " · 🔨 licytacja" : ""}{(z.wystawiony ?? 0) > 0 ? " · wystawiony" : ""}{o.waznaDo != null ? ` · ważna do ${o.waznaDo + 1}. kol.` : ""}
                 </Text>
                 <View style={{ gap: 4 }}>
                   <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przyjmijOferteRynku(s, i); dzwiekUI("kasa"); odswiez(); if (b) komunikat(b); }}>

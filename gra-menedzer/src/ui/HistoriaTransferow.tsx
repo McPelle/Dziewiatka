@@ -5,7 +5,8 @@ import { Pressable, Text, View } from "react-native";
 import { zl } from "./format";
 import { IKONA_TYPU, ileTransferow, OPIS_TYPU, sezonyTransferow, transferyKlubu, type TypTransferu, type WpisTransferu } from "../engine/rejestrTransferow";
 import type { Klub, StanGry } from "../engine/types";
-import { Herb } from "./Herb";
+import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
+import { rodzajBrakuZTypu } from "./herbZNazwy";
 import { K, st } from "./styl";
 import { PustyStan } from "./komponenty";
 
@@ -27,12 +28,10 @@ export function HistoriaTransferow({ s, klub, onZawodnik }: { s: StanGry; klub: 
   const P = f(przyszli), O = f(odeszli);
   const wydane = przyszli.reduce((a, x) => a + (x.k ?? 0), 0);
   const zarobione = odeszli.reduce((a, x) => a + (x.k ?? 0), 0);
-  const klubPo = (nazwa?: string) => (nazwa ? Object.values(s.kluby).find((k) => k.nazwa === nazwa) : undefined);
   const etykieta = `${sezon}/${String((sezon + 1) % 100).padStart(2, "0")}`;
 
   const Wiersz = ({ w, kierunek }: { w: WpisTransferu; kierunek: "in" | "out" }) => {
     const inny = kierunek === "in" ? w.od : w.do;
-    const kInny = klubPo(inny);
     const zaw = s.zawodnicy[w.z];
     return (
       <Pressable disabled={!zaw || !onZawodnik} onPress={() => zaw && onZawodnik?.(w.z)} style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia, gap: 8 }]}>
@@ -40,7 +39,7 @@ export function HistoriaTransferow({ s, klub, onZawodnik }: { s: StanGry; klub: 
         <View style={{ flex: 1 }}>
           <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "700" }]} numberOfLines={1}>{w.n} <Text style={st.maly}>· {w.p} · {w.w} l. · OVR {w.u}</Text></Text>
           <View style={[st.wiersz, { gap: 5, marginTop: 1 }]}>
-            {kInny ? <Herb klub={kInny} rozmiar={14} /> : null}
+            <HerbKlubuNazwa s={s} nazwa={inny} rozmiar={14} brak={rodzajBrakuZTypu(w.t, kierunek)} />
             <Text style={[st.maly, { flex: 1 }]} numberOfLines={2}>
               {kierunek === "in" ? (inny ? `z: ${inny}` : w.t === "akademia" ? "z: własna akademia" : w.t === "nowy" ? "z: niższe ligi / bez klubu" : "z: bez klubu") : (inny ? `do: ${inny}` : "do: bez klubu")}
               {" · "}{OPIS_TYPU[w.t]}{w.d ? ` · ${w.d.startsWith(w.o === "Z" ? "zima" : "lato") ? w.d : `${w.o === "Z" ? "zima" : "lato"}, ${w.d}`}` : ""}

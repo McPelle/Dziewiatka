@@ -17,7 +17,7 @@ import { stanRynku } from "../../src/engine/generatorRynku";
 import { TRENERZY } from "../../src/data/trenerzy";
 import { HISTORIA } from "../../src/data/kluby-europejskie/historia";
 import { SZCZEGOLY } from "../../src/data/kluby-europejskie/szczegoly";
-import { herbDlaNazwy, rodzajBrakuZTypu, type ZrodloHerbu } from "../../src/ui/herbKlubuNazwa";
+import { herbDlaNazwy, rodzajBrakuZTypu, type ZrodloHerbu } from "../../src/ui/herbZNazwy";
 import type { StanGry } from "../../src/engine/types";
 
 console.log = ((o) => (...a: unknown[]) => { if (typeof a[0] === "string" && a[0].startsWith("§")) o(String(a[0]).slice(1), ...a.slice(1)); })(console.log);

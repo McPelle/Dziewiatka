@@ -9,6 +9,7 @@ import { historiaZawodnikaEuro, kompletyBramkarzy, kompletyPola, rolaPl, wczytaj
 import { KRAJE_UEFA_DANE } from "../data/kluby-europejskie/kraje";
 import { rozmiescUmowy, umowyKlubu, zasadyReklam } from "../engine/generatorReklamStroju";
 import { HerbEuro } from "./HerbEuro";
+import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { StrojSvg } from "./StrojSvg";
 import { kity } from "./strojeDane";
 import { Twarz } from "./Twarz";
@@ -34,9 +35,12 @@ function Kariera({ klubId, z }: { klubId: string; z: ZawodnikEuro }) {
   if (h === undefined) return <ActivityIndicator style={{ margin: 6 }} />;
   if (!h) return <Text style={[st.maly, { color: K.szary, marginLeft: 44 }]}>Brak informacji o wcześniejszych klubach tego zawodnika.</Text>;
   const wiersz = (w: HistoriaZawodnikaEuro["h"][number], i: number) => (
-    <Text key={i} style={[st.maly, { marginLeft: 44 }]}>
-      {w[1] || "?"}–{w[2] || "obecnie"} · {w[0]}{w[3] >= 0 ? ` · ${w[3]} m.` : ""}{w[4] >= 0 ? ` · ${w[4]} gol.` : ""}
-    </Text>
+    <View key={i} style={[st.wiersz, { marginLeft: 44, gap: 5 }]}>
+      <HerbKlubuNazwa nazwa={w[0]} rozmiar={13} />
+      <Text style={[st.maly, { flex: 1 }]}>
+        {w[1] || "?"}–{w[2] || "obecnie"} · {w[0]}{w[3] >= 0 ? ` · ${w[3]} m.` : ""}{w[4] >= 0 ? ` · ${w[4]} gol.` : ""}
+      </Text>
+    </View>
   );
   return (
     <View style={{ paddingVertical: 4 }}>
@@ -58,8 +62,8 @@ function WierszZawodnika({ k, z, kit }: { k: KlubEuroPelny; z: ZawodnikEuro; kit
           <Text style={[st.tekst, { fontWeight: "700" }]} numberOfLines={1}>{z.imie} {z.nazwisko}{z.kapitan ? " (K)" : ""}</Text>
           <Text style={st.maly} numberOfLines={1}>
             {z.kraj ?? "—"} · {z.wiek != null ? `${z.wiek} l. (${dataPl(z.dataUr)})` : "data ur. —"}{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? ` · ${z.waga} kg` : ""}
-            {z.wypozyczonyZ ? ` · wyp. z: ${z.wypozyczonyZ}` : ""}
           </Text>
+          {z.wypozyczonyZ ? <View style={[st.wiersz, { gap: 4 }]}><Text style={st.maly}>wyp. z:</Text><HerbKlubuNazwa nazwa={z.wypozyczonyZ} rozmiar={12} /><Text style={st.maly} numberOfLines={1}>{z.wypozyczonyZ}</Text></View> : null}
         </View>
         <PlakietkaPoz poz={z.pozycja} etykieta={z.pozycjaSzczegolowa} maly />
       </Pressable>

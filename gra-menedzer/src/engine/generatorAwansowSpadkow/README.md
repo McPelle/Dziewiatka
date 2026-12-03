@@ -14,6 +14,8 @@ mówi, ILE i KTO awansuje/spada/gra baraże (silnik: `sezon.ts` → `nowySezon`,
 |---|---|
 | `index.ts` | `przepisyLigi(s, poziom)`, `przepisyNaSciezce(nazwyLig, sciezka, poziom, rozmiar)`, `opisZasadLigi`, `szczebelLigi` |
 | `zrodla.ts` | dokumenty PZPN (VI/78, VI/85, IX/140, XII/183, Regulamin Ekstraklasy, System licencyjny 2026/27), regulaminy 16 ZPN (`ZRODLA_ZPN`), grupy 3. Ligi (`GRUPY_III_LIGI`, `grupaIIILigi`) |
+| `wydarzenia.ts` | wydarzenia w trakcie sezonu: walkowery (losowe w klasach A–C, z własnej winy), skreślenie po 3 walkowerach z własnej winy (anulowanie wyników przed półmetkiem / walkowery dla rywali po nim, kara finansowa), dziennik baraży (`zapiszBaraz`, `dziennikBarazy` — dogrywka/karne), `poKolejceLigi` (hak w sezon.ts po zapisie kolejki), `medaleLigi`, `terminyBarazy` |
+| `tekst.ts` | `naturalnie()` — tekst dla gracza bez numerów uchwał, artykułów, URL-i i „źródeł”; `dopLigi()` — dopełniacz nazwy ligi |
 | `liczebnosc.ts` | `LICZEBNOSC_STALA` (grupy nie „pływają” ±1–2 co sezon), `liczebnoscRegulaminowa` — używane w `sezon.ts` i `generatorEpoki/ligi.ts` |
 
 Reguły liczbowe granic IV liga → najniższa klasa są w `engine/regulyZpn.ts` (10 województw „ręcznych”) i `data/wojewodztwaGen.ts`
@@ -47,4 +49,14 @@ Opisuje wszystkie ligi wszystkich ścieżek 16 województw (brak reguły/źród�
 ligi, brak duplikatów, kluby w swoim województwie, poziom klubu = szczebel ligi, rezerwy niżej niż I zespół, bezpośrednie awanse
 i minimum spadków wg regulaminu. Wynik: `przepisy.md` (tabela 16 województw × szczeble z zasadami i źródłami) i `wynik.json`.
 
-UI: `src/ui/ZasadyLigi.tsx` pod tabelą ligi (`Tabela.tsx`) — awans/spadek, ścieżka baraży, kryteria, licencja, nagrody, źródła.
+UI (bez źródeł — opis naturalny, źródła tylko w `zrodla.ts`, komentarzach i raportach testera): `src/ui/ZasadyLigi.tsx` pod tabelą ligi
+(`Tabela.tsx`) — awans/spadek, ścieżka baraży, dziennik baraży (dogrywka/karne), kryteria, licencja, nagrody; terminy i wyniki baraży
+w kalendarzu (`KalendarzMiesiac.tsx`); po rozegraniu wszystkich kolejek karta „Dekoracja po sezonie” (`src/ui/CeremoniaMistrza.tsx`)
+ze sceną 3D `src/ui/three/CeremoniaMistrzostwa3D.tsx`: drużyna w strojach ze Studia strojów 3D (z sponsorami), działacz związku
+zawiesza medale (wstążki w barwach klubu), kapitan unosi puchar (poza „trzymaSzal”), reszta cieszy się klipami Studia ruchu, konfetti,
+sztuczne ognie i flesze; bez WebGL — sama lista medali.
+
+Kontrola tekstów UI: `npx tsx scripts/przepisy-rozgrywek/tekst-ui.ts` (każdy tekst `przepisyLigi` bez znaczników źródeł; wynik 0).
+
+Weryfikacja: VI/85 art. 5–6 (baraże wicemistrzów IV lig) przeczytana w sprawozdaniu z posiedzenia Zarządu PZPN VI/2024;
+walkowery/wycofania zgodne z VI/78 art. 12 i regulaminami ZPN (np. ZZPN 2025/26 § 15 — 3 mecze z własnej winy, reguła 50%).

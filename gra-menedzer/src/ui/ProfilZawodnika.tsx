@@ -31,6 +31,7 @@ import { Twarz, TwarzZawodnika } from "./Twarz";
 import { klubPoNazwie, pierwszaDruzyna } from "./strojOsoby";
 import { kity } from "./strojeDane";
 import { StrojSvg } from "./StrojSvg";
+import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { Herb } from "./Herb";
 import { TekstZIkona } from "./Ikona";
 import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";
@@ -482,7 +483,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                       return (
                         <View key={i} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
                           {(() => { // miniatury: herb i koszulka klubu (stroje 3D — StrojSvg; numer z pamięci koszulek zawodnika)
-                            const kl = klubPoNazwie(s, w.klub); if (!kl) return <View style={{ width: 46 }} />;
+                            const kl = klubPoNazwie(s, w.klub); if (!kl) return <View style={[st.wiersz, { width: 46, gap: 2, marginRight: 6 }]}><HerbKlubuNazwa s={s} nazwa={w.klub} rozmiar={18} /></View>; // klub spoza świata gry (zagranica, historia) — herb z nazwy
                             const kp = pierwszaDruzyna(s, kl); const kt = kity(kp); const nr = z.koszulka?.numery?.[kl.id];
                             return <View style={[st.wiersz, { width: 46, gap: 2, marginRight: 6 }]}><Herb klub={kp} rozmiar={18} />{i < 10 ? <StrojSvg kit={z.poz === "BR" ? kt.bramkarz[0] : kt.pole[0]} szer={24} tylkoKoszulka tyl={!!nr} numer={nr} bramkarz={z.poz === "BR"} /> : null}</View>;
                           })()}

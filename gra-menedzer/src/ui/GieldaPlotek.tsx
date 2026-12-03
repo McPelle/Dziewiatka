@@ -5,6 +5,7 @@ import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { zl } from "./format";
+import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 
 const gwiazdki = (w = 2) => "★".repeat(Math.max(1, Math.min(5, w))) + "☆".repeat(5 - Math.max(1, Math.min(5, w)));
 
@@ -39,9 +40,11 @@ export function GieldaPlotek({ s }: { s: StanGry }) {
             </View>
           )) : <Text style={st.maly}>Cisza na rynku — plotki pojawiają się głównie w oknach transferowych.</Text>)}
           {zakl === "zagranica" && ((st0?.zagr ?? []).length ? [...(st0?.zagr ?? [])].reverse().slice(0, 25).map((x, i) => (
-            <Text key={i} style={[st.maly, { paddingVertical: 2 }]}>
-              {x.t === "wyjazd" ? "🌍" : x.t === "przyjazd" ? "🛬" : x.t === "emigracja" ? "✈️" : "🏠"} {x.s}/{String((x.s + 1) % 100).padStart(2, "0")} · {x.n}: {x.od} → {x.do}{x.kw > 0 ? ` (${zl(x.kw)})` : ""}
-            </Text>
+            <View key={i} style={[st.wiersz, { paddingVertical: 2, gap: 4, flexWrap: "wrap" }]}>
+              <Text style={st.maly}>{x.t === "wyjazd" ? "🌍" : x.t === "przyjazd" ? "🛬" : x.t === "emigracja" ? "✈️" : "🏠"} {x.s}/{String((x.s + 1) % 100).padStart(2, "0")} · {x.n}:</Text>
+              <HerbKlubuNazwa s={s} nazwa={x.od} rozmiar={13} /><Text style={st.maly}>{x.od} →</Text>
+              <HerbKlubuNazwa s={s} nazwa={x.do} rozmiar={13} brak={x.t === "emigracja" ? "praca" : "bezKlubu"} /><Text style={st.maly}>{x.do}{x.kw > 0 ? ` (${zl(x.kw)})` : ""}</Text>
+            </View>
           )) : <Text style={st.maly}>Brak ruchów zagranicznych w tym sezonie.</Text>)}
           {zakl === "amatorzy" && ZASADY_AMATORA.map((t, i) => <Text key={i} style={[st.maly, { paddingVertical: 2 }]}>• {t}</Text>)}
         </View>

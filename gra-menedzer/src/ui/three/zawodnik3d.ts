@@ -227,9 +227,9 @@ export type PozaZdjecia = "stoi" | "rekeZaPlecami" | "rekeNaBiodrach" | "rekeSkr
  *  Siedzenie: siedzisko na wysokości WYS_SIEDZISKA × skala postaci (p.g.scale.y), jak w Rozmowa3D/Konferencja3D.
  *  Kolejne klatki (onBeforeRender → klatkaRig) animują dalej spokojne oddychanie i mikroruchy tej pozy. */
 export function ustawPozeZdjecia(p: Postac, poza: PozaZdjecia, faza = 0) {
-  const r = p.rig;
+  const r = p.rig, y0 = p.g.position.y; // animuj() zeruje wysokość — postać na podeście/ławce zostaje na swoim miejscu
   const klip = poza === "rekeZaPlecami" || poza === "rekeNaBiodrach" ? "stoi" : poza;
-  if (!r) { if (klip === "stoi") { p.poza = "stoi"; p.pozaT = 0; animuj(p, 0, 0); } else grajPoze(p, klip, 0, faza); return; }
+  if (!r) { if (klip === "stoi") { p.poza = "stoi"; p.pozaT = 0; animuj(p, 0, 0); } else grajPoze(p, klip, 0, faza); p.g.position.y = y0; return; }
   r.rece = poza === "rekeZaPlecami" ? "zaPlecami" : poza === "rekeNaBiodrach" ? "biodra" : undefined;
   if (klip === "stoi") idzModel(p, 0, 0.016); else grajPoze(p, klip, 0.016, faza);
   // bez przenikania: docelowy klip z wagą 1, pozostałe wyłączone — pierwsza klatka już w pozie
@@ -239,6 +239,7 @@ export function ustawPozeZdjecia(p: Postac, poza: PozaZdjecia, faza = 0) {
     if (a === cel) { a.enabled = true; a.play(); a.setEffectiveWeight(1); a.time = (faza % 1) * a.getClip().duration; }
     else if (n !== klip) a.setEffectiveWeight(0);
   }
+  p.g.position.y = y0;
   r.ost = performance.now() / 1000; r.dtZal = 0; klatkaRig(r);
   p.g.updateMatrixWorld(true);
 }

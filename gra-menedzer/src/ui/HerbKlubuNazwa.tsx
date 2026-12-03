@@ -1,5 +1,5 @@
 // Herb klubu PO NAZWIE — jedyny komponent do herbu przy klubie z transferu, historii kariery, wiadomości, rynku,
-// wypożyczenia czy kadry rywala (strażnik: scripts/straznik/sprawdz.ts, reguła „herb-nazwy”). Logika: ui/herbKlubuNazwa.ts.
+// wypożyczenia czy kadry rywala (strażnik: scripts/straznik/sprawdz.ts, reguła „herb-nazwy”). Logika: ui/herbZNazwy.ts.
 // Klub bez herbu nie zostawia dziury: kluby spoza świata gry dostają emblemat gry w prawdziwych barwach (jak HerbEuro),
 // a brak klubu (wolny agent, akademia, koniec kontraktu, wyjazd do pracy) — ikonę ze studia graficznego.
 import { View } from "react-native";
@@ -8,7 +8,7 @@ import { Herb } from "./Herb";
 import { HerbGenerowany } from "./HerbGen";
 import { Ikona } from "./Ikona";
 import { barwyKlubu } from "../data/barwy";
-import { herbDlaNazwy, type RodzajBezKlubu } from "./herbKlubuNazwa";
+import { herbDlaNazwy, type RodzajBezKlubu } from "./herbZNazwy";
 import { K } from "./styl";
 
 const IKONA_BRAKU: Record<RodzajBezKlubu, string> = {

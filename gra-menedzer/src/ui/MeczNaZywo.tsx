@@ -181,6 +181,12 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
   const [glosno, setGlosno] = useState(!czyWyciszony() && !wyciszonyMecz());
   const [glosKom, setGlosKom] = useState(glosWlaczony());
   const [startTxt, setStartTxt] = useState(() => m.min === 0);
+  useEffect(() => { // motyw przedmeczowy UEFA (własna kompozycja gry, ui/hymnUefa.ts — leniwie) przy wyjściu drużyn; cichnie z pierwszym gwizdkiem
+    if (!startTxt || !puchar || !/^Liga (Mistrzów|Europy|Konferencji) — /.test(puchar.nazwa) || wyciszonyMecz() || czyWyciszony()) return;
+    let stop: (() => void) | undefined, zyje = true;
+    void import("./hymnUefa").then((h) => { const r = h.rozgZNazwy(puchar.nazwa); if (r) setTimeout(() => { if (zyje) stop = h.zagrajMotyw(r); }, 40); }, () => {});
+    return () => { zyje = false; stop?.(); };
+  }, [startTxt]);
   const [przed, setPrzed] = useState(() => m.min === 0 && !m.przedmecz?.gotowe);
   const [wyborStroju, setWyborStroju] = useState<[number, number]>(() => { const st0 = dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"); return para[0] === s.mojKlub ? st0.wyborDom : st0.wyborGosc; });
   const stroje = useMemo(() => zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc", wyborStroju), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, puchar?.nazwa), [wyborStroju]); // studio sędziów: komplet z rozgrywek

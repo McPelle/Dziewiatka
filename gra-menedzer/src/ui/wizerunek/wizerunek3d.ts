@@ -31,7 +31,7 @@ const Y_OCZU = -0.0032;
 const Y_SRODKA = Y_OCZU - (KADR.cy - KADR.oczy) * BOK; // środek owalu w układzie twarzy
 
 const GLSL_FOTO = /* glsl */ `
-uniform sampler2D uFoto; uniform float uFotoSila;
+uniform sampler2D uFoto; uniform float uFotoSila; uniform vec3 uFotoSk;
 vec3 fotoTwarzy(vec3 alb){
   vec3 p = vTw;
   vec2 uv = vec2(${(0.5).toFixed(4)} + p.x / ${BOK.toFixed(5)}, ${(1 - KADR.cy).toFixed(4)} + (p.y - (${Y_SRODKA.toFixed(5)})) / ${BOK.toFixed(5)});
@@ -45,6 +45,8 @@ vec3 fotoTwarzy(vec3 alb){
   // miękkie wtopienie: przy brzegu owalu jasność zdjęcia zbliżona do skóry modelu (bez „wklejonej” krawędzi)
   float jf = dot(f, vec3(0.2126, 0.7152, 0.0722)), ja = dot(alb, vec3(0.2126, 0.7152, 0.0722));
   float brzeg = smoothstep(0.55, 1.0, length(d));
+  // przy brzegu owalu tylko skóra ze zdjęcia: tło, kołnierz i włosy na skraju kadru ustępują skórze modelu (dopasowanej do zdjęcia)
+  w *= mix(1.0, 1.0 - smoothstep(0.12, 0.35, distance(sqrt(max(f, 0.0)), sqrt(uFotoSk))), smoothstep(0.35, 0.8, length(d)));
   f = mix(f, f * (ja / max(jf, 1e-3)), brzeg * 0.6);
   return mix(alb, f, w);
 }
@@ -67,7 +69,7 @@ export function nalozWizerunekNaModel(root: THREE.Object3D, osoba: { dna?: numbe
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     for (const mat of mats) {
       if (!mat?.userData?.twarz || mat.userData.foto) continue;
-      const uni = { uFoto: { value: tex }, uFotoSila: { value: 1 } };
+      const uni = { uFoto: { value: tex }, uFotoSila: { value: 1 }, uFotoSk: { value: new THREE.Color(w.skora) } }; // Color(hex) → liniowy (jak tekstura sRGB po dekodowaniu)
       mat.userData.foto = uni;
       const stary = mat.onBeforeCompile, staryKlucz = mat.customProgramCacheKey;
       mat.onBeforeCompile = function (sh, r) {

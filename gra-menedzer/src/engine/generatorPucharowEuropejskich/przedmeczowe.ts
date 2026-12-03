@@ -42,7 +42,7 @@ export function przedMeczemUefa(s: StanGry, sz: SezonUefa, dzis: string, wiad: (
     if (m.gd != null) continue;
     const bilety = `${m.id}:b`, md1 = `${m.id}:md1`;
     if (!zrobione.includes(bilety) && dzis >= dodajDni(m.data, -10) && dzis < m.data) { zrobione.push(bilety); wiad(tekstBiletow(s, sz, m)); }
-    if (!zrobione.includes(md1) && dzis === dodajDni(m.data, -1)) { zrobione.push(md1); for (const t of tekstyMD1(s, sz, m)) wiad(t); }
+    if (!zrobione.includes(md1) && dzis >= dodajDni(m.data, -2) && dzis < m.data) { zrobione.push(md1); for (const t of tekstyMD1(s, sz, m)) wiad(t); }
   }
   if (zrobione.length > 400) zrobione.splice(0, zrobione.length - 400);
 }
