@@ -136,7 +136,31 @@
  },
  "518": {},
  "7590": {},
- "376": {},
+ "376": {
+  "rokZalozenia": 1926,
+  "barwy": "biało-czerwono-niebieskie",
+  "przydomek": "„Broniarze”",
+  "stadion": "Stadion MOSiR",
+  "stadionArtykul": "Stadion Miejski w Radomiu",
+  "stroje": [
+   {
+    "lewareka": "FF0000",
+    "koszulka": "FF0000",
+    "prawareka": "FF0000",
+    "spodenki": "FF0000",
+    "skarpety": "FF0000"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "artykul": "Broń Radom",
+  "dopasowanie": "wiki+"
+ },
  "568": {},
  "385": {
   "rokZalozenia": 1917,
@@ -316,7 +340,29 @@
  "602": {},
  "506": {},
  "516": {},
- "512": {},
+ "512": {
+  "rokZalozenia": 1922,
+  "barwy": "czerwono-niebiesko-czarne",
+  "stadion": "Ośrodek Sportu i Rekreacji w Garwolinie",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FF0000",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FF0000"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "FFFFFF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "artykul": "Wilga Garwolin",
+  "dopasowanie": "wiki+"
+ },
  "522": {},
  "521": {
   "rokZalozenia": 1923,
@@ -939,7 +985,29 @@
  "9447": {},
  "850": {},
  "601": {},
- "847": {},
+ "847": {
+  "rokZalozenia": 1922,
+  "barwy": "czerwono-niebiesko-czarne",
+  "stadion": "Ośrodek Sportu i Rekreacji w Garwolinie",
+  "stroje": [
+   {
+    "lewareka": "FFFFFF",
+    "koszulka": "FF0000",
+    "prawareka": "FFFFFF",
+    "spodenki": "FFFFFF",
+    "skarpety": "FF0000"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "FFFFFF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "FFFFFF"
+   }
+  ],
+  "artykul": "Wilga Garwolin",
+  "dopasowanie": "wiki+"
+ },
  "9419": {},
  "849": {},
  "852": {},

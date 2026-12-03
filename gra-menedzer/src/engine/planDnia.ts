@@ -10,6 +10,7 @@ import { silaKlubu } from "./swiat";
 import { odlegloscDrogowa } from "../data/miasta";
 import { badaniaCalejKadry } from "./extranet";
 import type { Intensywnosc, StanGry, Trening } from "./types";
+import { generatorTreninguAktywny } from "./generatorTreningu/rozliczenie"; // urazy treningowe liczy generator (na sesję)
 
 export type RodzajAkt = "trening" | "regeneracja" | "wolne" | "wideo" | "sparing" | "integracja" | "zarzad" | "kibice" | "badania";
 export interface Aktywnosc { rodzaj: RodzajAkt; fokus?: Trening; intens?: Intensywnosc; rywal?: string; rywalId?: string; uSiebie?: boolean; graja?: "rezerwowi" | "mieszany" | "pierwszy"; oplata?: number }
@@ -80,7 +81,7 @@ export function wykonajAktywnosc(s: StanGry, a: Aktywnosc, trening: () => string
       // intensywność: zmęczenie i ryzyko urazu na zajęciach
       const zm = a.intens === "intensywny" ? 5 : a.intens === "lekki" ? 0 : 2;
       for (const z of zdrowi) z.kondycja = Math.max(35, z.kondycja - zm);
-      if (a.intens === "intensywny") for (const z of zdrowi) if (szansa(0.008 * (z.podatnosc ?? 1))) { z.kontuzja = losInt(1, 2); w.push(`🤕 Mocny trening: ${z.imie} ${z.nazwisko} naciągnął mięsień — ${z.kontuzja} kol. przerwy.`); }
+      if (a.intens === "intensywny" && !generatorTreninguAktywny()) for (const z of zdrowi) if (szansa(0.008 * (z.podatnosc ?? 1))) { z.kontuzja = losInt(1, 2); w.push(`🤕 Mocny trening: ${z.imie} ${z.nazwisko} naciągnął mięsień — ${z.kontuzja} kol. przerwy.`); }
       if (a.intens === "lekki") w.push("Lekkie zajęcia — mniejszy przyrost, ale świeże nogi.");
       return w;
     }

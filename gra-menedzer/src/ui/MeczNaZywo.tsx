@@ -51,7 +51,7 @@ function warunki(s: StanGry, domId: string, goscId: string, puchar?: boolean): U
   const noc = maOswietlenie(k) && gm.wieczor;
   const zima = mies === 12 || mies <= 2, jesien = mies >= 10 && mies <= 11;
   const pr = (domId === s.mojKlub || goscId === s.mojKlub) ? pogodaWDniuMeczu(s, k.miasto, s.kolejka, s.ligi[k.poziom - 1]?.terminarz.length ?? 30) : undefined; // ta sama pogoda co w prognozie i w wyniku
-  const zPrognozy: Ustawienia3D["pogoda"] | undefined = pr?.kod ? (pr.kod === "snieg" || pr.kod === "mroz" ? "snieg" : pr.kod === "deszcz" || pr.kod === "sztorm" ? "deszcz" : pr.kod === "mgla" ? "mgla" : "slonce") : undefined;
+  const zPrognozy: Ustawienia3D["pogoda"] | undefined = pr?.widok3d ?? (pr?.kod ? (pr.kod === "snieg" || pr.kod === "mroz" ? "snieg" : pr.kod === "deszcz" || pr.kod === "sztorm" ? "deszcz" : pr.kod === "mgla" ? "mgla" : "slonce") : undefined);
   const pogoda: Ustawienia3D["pogoda"] = zPrognozy ?? (zima && h % 3 === 0 ? "snieg" : (jesien || mies === 3 || mies === 4) && h % 4 === 1 ? "deszcz" : jesien && h % 9 === 2 ? "mgla" : h % 11 === 3 ? "deszcz" : "slonce");
   const pusto = domId === s.mojKlub && (s.zakazTrybun ?? 0) > 0; // kara ZPN: mecz przy pustych trybunach
   const wielkiPuchar = !!puchar && s.kluby[goscId].poziom < k.poziom; // gość z wyższej ligi w pucharze — komplet
@@ -61,7 +61,10 @@ function warunki(s: StanGry, domId: string, goscId: string, puchar?: boolean): U
   const ZACHOD = [15.9, 16.8, 17.7, 19.6, 20.4, 21.0, 20.9, 20.1, 19.0, 17.9, 16.0, 15.5];
   const hm = gm.godz.split(":").map(Number), godzF = (hm[0] || 0) + (hm[1] || 0) / 60, zach = ZACHOD[mies - 1];
   const wieczor = !noc && godzF >= zach - 2.5;
-  return { noc, wieczor, pogoda, widzowie, lekka, derby: !!jestDerby(s, domId, goscId), pusto, godz: gm.godz };
+  const w: Ustawienia3D = { noc, wieczor, pogoda, widzowie, lekka, derby: !!jestDerby(s, domId, goscId), pusto, godz: gm.godz };
+  // kontrola wizualna (scripts/zrzuty): localStorage „dz_zrzuty_warunki” = {"noc":true,"pogoda":"deszcz",...} nadpisuje porę i pogodę
+  try { const t = typeof window !== "undefined" ? window.localStorage?.getItem("dz_zrzuty_warunki") : null; if (t) Object.assign(w, JSON.parse(t)); } catch { /* brak */ }
+  return w;
 }
 
 const KLUCZ_LIVE = "dz_mecz_live";

@@ -1,0 +1,208 @@
+// Plan finansowy klubu na sezon — unikalna, realna struktura przychodów i kosztów wg szczebla.
+//
+// Model (dla każdego klubu, deterministycznie z ziarna klub+sezon i żywego stanu gry):
+//  1. Typowy budżet szczebla = fundusz płac średniaka (kadra × PENSJA_BAZA × kolejki) + typowe koszty pozapłacowe + margines.
+//  2. Klub dostaje własną zamożność: pozycja w lidze wg renomy, trwała „zasobność” (hasz klubu), drobne wahanie sezonowe,
+//     wielkość gminy, model własności (inwestor bywa hojny).
+//  3. Wpływy meczowe (bilety, catering, sklepik) i prawa TV szacowane z frekwencji/szczebla — reszta budżetu to wpływy
+//     pozameczowe, dzielone wg modelu własności: dotacja gminy/miasta (rośnie z wielkością gminy, dzielona między kluby
+//     miasta), sponsorzy (wymyślone firmy, umowy 1–4 sezony), właściciel/inwestor/akcjonariusze, „inne” (składki, 1,5%
+//     podatku, wynajem obiektu, opłaty szkółki).
+//  4. Koszty: pensje (realne poziomy; niżej ryczałty i zwroty kosztów), sztab, obiekt, sędziowie i delegaci, wyjazdy,
+//     licencja i opłaty związkowe, młodzież, administracja.
+import type { Klub, StanGry, WlasnoscKlubu } from "../types";
+import { BILET, WIDZOWIE, tabelaLigi } from "../swiat";
+import { haszDna } from "../dna";
+import { Los } from "../generatorSwiata/los";
+import { gminaKlubu, samorzadNazwa } from "./gminy";
+import { firmaDuza, firmaLokalna } from "./firmy";
+import { KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA, PRAWA_TV, zPoziomu } from "./stawki";
+import type { BudzetKlubu, KodKosztu, KodPrzychodu, Pozycja, UmowaSponsorska } from "./typy";
+
+const u01 = (klucz: string) => (haszDna(klucz) % 100000) / 100000;
+const ogr = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+/** „Ludzka” kwota w planie: tysiące wyżej, setki niżej. */
+export const zaokrPlan = (x: number) => (x >= 1_000_000 ? Math.round(x / 10_000) * 10_000 : x >= 50_000 ? Math.round(x / 1000) * 1000 : x >= 5000 ? Math.round(x / 100) * 100 : Math.round(x / 10) * 10);
+
+/** Model własności — zapisany w klubie albo deterministyczny z hasza (rozkład jak ustalWlasciciela w sezon.ts). */
+export function wlascicielKlubu(k: Klub): WlasnoscKlubu {
+  if (k.wlasciciel) return k.wlasciciel;
+  const a = u01(`wl1:${k.id}`), b = u01(`wl2:${k.id}`), p = k.poziom;
+  if (p <= 2) return a < 0.5 ? "spolka" : "inwestor";
+  if (p <= 4) return a < 0.4 ? "inwestor" : b < 0.5 ? "spolka" : "samorzad";
+  if (p <= 6) return a < 0.5 ? "samorzad" : b < 0.5 ? "stowarzyszenie" : "spolka";
+  return a < 0.6 ? "samorzad" : "stowarzyszenie";
+}
+
+/** Udziały wpływów pozameczowych wg właściciela: [dotacja, sponsorzy, właściciel, inne]. */
+const UDZIALY: Record<WlasnoscKlubu, [number, number, number, number]> = {
+  samorzad: [0.56, 0.26, 0.08, 0.10],
+  stowarzyszenie: [0.40, 0.34, 0.08, 0.18],
+  inwestor: [0.14, 0.30, 0.50, 0.06],
+  spolka: [0.16, 0.48, 0.30, 0.06],
+};
+/** Ile ponad plan właściciel może dołożyć w sezonie (pokrycie bieżącej luki) — wielokrotność planowanej dopłaty + część budżetu. */
+const LIMIT_DOPLAT: Record<WlasnoscKlubu, number> = { inwestor: 0.30, spolka: 0.20, samorzad: 0.16, stowarzyszenie: 0.08 };
+
+/** Catering/bufet i sklepik (zł na widza na mecz) — u klubów AI w całości w planie; klub gracza ma własne systemy. */
+const CATERING_WIDZ = [9, 7, 6, 5, 4.5, 4, 3.5, 3, 3];
+const SKLEPIK_WIDZ = [4, 2.5, 1.5, 1, 0.7, 0.5, 0.35, 0.25, 0.2];
+
+const PULA_TV_ESA = 301_000_000;
+/** Prawa TV na sezon: Ekstraklasa wg zasad podziału ESA (jak sezon.ts), wyżej ryczałt PZPN, niżej brak. */
+export function prawaTV(s: StanGry, k: Klub): number {
+  if (k.poziom !== 1) return zPoziomu(PRAWA_TV, k.poziom);
+  const liga = s.ligi[0]; if (!liga?.kluby.includes(k.id)) return PRAWA_TV[0];
+  const n = liga.kluby.length || 18; const tab = tabelaLigi(s, liga);
+  const sumR = liga.kluby.reduce((a, id) => a + Math.max(0.05, s.kluby[id]?.renoma ?? 0.5), 0) || 1;
+  const msc = Math.max(1, tab.findIndex((w) => w.klubId === k.id) + 1 || n);
+  return PULA_TV_ESA * 0.5 / n + PULA_TV_ESA * 0.335 * (n + 1 - msc) / ((n * (n + 1)) / 2) + PULA_TV_ESA * 0.14 * Math.max(0.05, k.renoma) / sumR;
+}
+
+/** Fundusz płac (zł/sezon) z bieżącej kadry. */
+export const placeKlubu = (s: StanGry, k: Klub) => k.zawodnicy.reduce((a, id) => a + (s.zawodnicy[id]?.pensja ?? 0), 0);
+export const kolejekKlubu = (s: StanGry, k: Klub) => Math.max(1, s.ligi[k.poziom - 1]?.terminarz.length ?? 30);
+
+const NAZWY_KOSZTOW: Record<KodKosztu, (p: number) => string> = {
+  pensje: (p) => p <= 3 ? "Kontrakty zawodników" : p === 4 ? "Kontrakty i umowy cywilnoprawne zawodników" : p <= 6 ? "Ryczałty zawodników" : "Zwroty kosztów dojazdu i premie meczowe",
+  sztab: (p) => p <= 3 ? "Sztab szkoleniowy i medyczny" : p <= 5 ? "Trenerzy, fizjoterapeuta, kierownik drużyny" : "Trener (ryczałt) i kierownik drużyny",
+  obiekt: (p) => p <= 3 ? "Stadion: dzierżawa, murawa, media, ochrona" : p <= 6 ? "Obiekt: murawa, media, sprzątanie" : "Boisko: koszenie, wapno, prąd, woda",
+  sedziowie: (p) => p <= 4 ? "Sędziowie, delegaci, służby porządkowe" : "Opłaty za obsadę sędziowską i delegata",
+  wyjazdy: (p) => p <= 3 ? "Wyjazdy, noclegi, obozy" : p <= 6 ? "Autokar na wyjazdy" : "Dojazdy na mecze (busy, paliwo)",
+  licencja: (p) => p <= 4 ? "Licencja, opłaty PZPN, ubezpieczenia, badania" : "Opłaty ZPN, ubezpieczenie zawodników, badania",
+  mlodziez: (p) => p <= 3 ? "Akademia" : p <= 6 ? "Grupy młodzieżowe" : "Trampkarze i orliki",
+  administracja: (p) => p <= 3 ? "Biuro, księgowość, marketing" : p <= 6 ? "Księgowość i biuro" : "Księgowość, opłaty bankowe",
+};
+
+interface Pamiec { sezon: number; plany: Map<string, BudzetKlubu>; pasma: Map<number, [number, number]> }
+const PAMIEC = new WeakMap<StanGry, Pamiec>();
+function pamiec(s: StanGry): Pamiec {
+  let p = PAMIEC.get(s);
+  if (!p || p.sezon !== s.sezon) {
+    p = { sezon: s.sezon, plany: new Map(), pasma: new Map() };
+    for (const l of s.ligi) {
+      const r = l.kluby.map((id) => s.kluby[id]?.renoma).filter((x): x is number => typeof x === "number");
+      if (r.length) p.pasma.set(l.poziom, [Math.min(...r), Math.max(...r)]);
+    }
+    PAMIEC.set(s, p);
+  }
+  return p;
+}
+/** Unieważnia zapamiętane plany (np. po migracji zapisu albo zmianie właściciela). */
+export function odswiezBudzety(s: StanGry) { PAMIEC.delete(s); }
+
+const IMIONA_WL = ["Andrzej", "Krzysztof", "Tomasz", "Marek", "Paweł", "Grzegorz", "Jacek", "Dariusz", "Rafał", "Zbigniew", "Mariusz", "Robert", "Janusz", "Wojciech"];
+const NAZW_WL = ["Wilk", "Sobczak", "Ryba", "Gajewski", "Kubacki", "Lewandowicz", "Pasternak", "Zalewski", "Borowiec", "Nawrot", "Grabowiecki", "Kmita", "Piątek", "Stachura"];
+
+/** Plan finansowy klubu na bieżący sezon (zapamiętany w obrębie sezonu). */
+export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
+  const pm = pamiec(s);
+  const klucz = `${k.id}|${k.poziom}`;
+  const juz = pm.plany.get(klucz); if (juz) return juz;
+  const p = Math.max(1, k.poziom), kolejek = kolejekKlubu(s, k), dom = kolejek / 2;
+  const wl = wlascicielKlubu(k);
+  const gmina = gminaKlubu(k.miasto);
+  const los = new Los("finanse", k.id, s.sezon);
+
+  // — zamożność klubu —
+  const [rMin, rMax] = pm.pasma.get(p) ?? [k.renoma - 0.05, k.renoma + 0.05];
+  const relR = ogr((k.renoma - rMin) / Math.max(0.02, rMax - rMin), 0, 1);
+  const trwala = 0.86 + 0.32 * u01(`zasobnosc:${k.id}`);                   // „bogate miasteczko” vs biedny klub — stałe
+  const wahanie = 0.95 + 0.1 * los.f();                                      // sezon lepszy/gorszy u sponsorów
+  const hojnyInwestor = wl === "inwestor" ? 1 + 0.35 * u01(`inwestor:${k.id}`) : 1;
+  const zamoznosc = ogr((0.82 + 0.36 * relR) * trwala * wahanie * hojnyInwestor, 0.6, 1.6);
+
+  // — typowy budżet szczebla —
+  const placeTyp = zPoziomu(KADRA_TYP, p) * zPoziomu(PENSJA_BAZA, p) * kolejek;
+  const kTyp = zPoziomu(KOSZTY_TYP, p);
+  const skalaNizej = p > KOSZTY_TYP.length ? Math.pow(0.85, p - KOSZTY_TYP.length) : 1;
+  const kosztyTyp = kTyp.reduce((a, x) => a + x, 0) * skalaNizej;
+  const budzetTyp = (placeTyp + kosztyTyp) * (1 + zPoziomu(MARGINES, p));
+  const budzet = budzetTyp * zamoznosc;
+
+  // — wpływy meczowe i TV (plan) —
+  const widz = Math.min(Math.max(50, k.pojemnosc || 0) * 0.92, zPoziomu(WIDZOWIE, p) * (0.6 + 0.8 * k.renoma));
+  const bilety = widz * zPoziomu(BILET, p) * dom;
+  const catering = widz * zPoziomu(CATERING_WIDZ, p) * dom;
+  const sklepik = widz * zPoziomu(SKLEPIK_WIDZ, p) * dom;
+  const tv = prawaTV(s, k);
+  const reszta = Math.max(budzet * 0.15, budzet - bilety - catering - sklepik - tv);
+
+  // — podział wpływów pozameczowych —
+  const [uD, uS, uW, uI] = UDZIALY[wl];
+  const klubowMiasta = Object.values(s.kluby).filter((x) => x.miasto === k.miasto && !x.rezerwaDla && !x.pozaLiga && x.poziom <= p + 2).length || 1;
+  const gminaF = p <= 3
+    ? ogr(Math.pow(gmina.tys / 120, 0.3), 0.55, 1.7) / Math.sqrt(Math.max(1, klubowMiasta - 1) * 0.5 + 1)
+    : ogr(Math.pow(gmina.tys / 10, 0.22), 0.75, 1.6) / Math.sqrt(Math.max(1, klubowMiasta) * 0.6 + 0.4);
+  const dotacja = Math.min(reszta * 0.82, reszta * uD * gminaF * (p >= 6 ? 1.15 : 1) * (0.9 + 0.2 * los.f()));
+  const pozostale = reszta - dotacja, sumaUdz = uS + uW + uI;
+  const sponsorzyKw = pozostale * uS / sumaUdz;
+  const wlasciciel = pozostale * uW / sumaUdz;
+  const inne = pozostale * uI / sumaUdz;
+  const gotowosc = 0.62 + 0.38 * u01(`gotowosc:${k.id}:${Math.floor(s.sezon / 3)}`); // zmienia się co ~3 sezony (zmiana zarządu)
+  const limitDoplat = wlasciciel * (1.3 + gotowosc) + budzet * LIMIT_DOPLAT[wl];
+
+  // — sponsorzy: wymyślone firmy, umowy na 1–4 sezony (slot = rola umowy) —
+  const sponsorzy: UmowaSponsorska[] = [];
+  const ileSlotow = p <= 2 ? 6 : p <= 4 ? 5 : p <= 6 ? 4 : 3;
+  const wagi = Array.from({ length: ileSlotow }, (_, i) => (i === 0 ? (p <= 4 ? 3.2 : 1.8) : 1) * (0.6 + 0.8 * u01(`wsp:${k.id}:${i}`)));
+  const sw = wagi.reduce((a, x) => a + x, 0);
+  for (let i = 0; i < ileSlotow; i++) {
+    const dl = 1 + (haszDna(`dl:${k.id}:${i}`) % 4); const przes = haszDna(`prz:${k.id}:${i}`) % dl;
+    const epoka = Math.floor((s.sezon + przes) / dl);
+    const duza = i === 0 && p <= 4;
+    const f = duza ? firmaDuza(k.id, i, epoka) : firmaLokalna(k.id, i, epoka);
+    const rola = i === 0 ? (p <= 4 ? "sponsor strategiczny" : "sponsor główny") : p <= 3 ? ["partner techniczny", "partner medyczny", "sponsor stadionu", "partner klubu", "dostawca"][i - 1] ?? "partner klubu" : "sponsor lokalny";
+    sponsorzy.push({ nazwa: f.nazwa, branza: f.branza, kwota: zaokrPlan(sponsorzyKw * wagi[i] / sw), doSezonu: (epoka + 1) * dl - przes - 1, rola });
+  }
+
+  // — koszty —
+  const fK = Math.pow(zamoznosc, 0.85);
+  const placeTeraz = placeKlubu(s, k) * kolejek;
+  const koszty: Pozycja<KodKosztu>[] = [{ kod: "pensje", nazwa: NAZWY_KOSZTOW.pensje(p), kwota: zaokrPlan(placeTeraz) }];
+  KOD_KOSZTU.forEach((kod, i) => {
+    let x = kTyp[i] * skalaNizej * fK * (0.9 + 0.2 * new Los("koszt", k.id, kod, s.sezon).f());
+    if (kod === "obiekt" && wl === "samorzad") x *= 0.65;                          // obiekt gminny/MOSiR — symboliczna dzierżawa
+    if (kod === "obiekt") x *= ogr(Math.pow((k.pojemnosc || 500) / Math.max(200, zPoziomu(WIDZOWIE, p) * 3), 0.2), 0.8, 1.3);
+    if (kod === "mlodziez") x *= 0.6 + 0.15 * (k.akademia ?? 2);
+    koszty.push({ kod, nazwa: NAZWY_KOSZTOW[kod](p), kwota: zaokrPlan(x) });
+  });
+  const kosztyPozaplacowe = koszty.slice(1).reduce((a, x) => a + x.kwota, 0);
+
+  // — przychody (pozycje planu) —
+  const sam = samorzadNazwa(gmina);
+  const osoba = new Los("wlasciciel", k.id);
+  const opisWlasciciela = wl === "inwestor" ? `właściciel: ${osoba.z(IMIONA_WL)} ${osoba.z(NAZW_WL)} (${firmaDuza(k.id, "wlasciciel").branza})`
+    : wl === "spolka" ? `spółka akcyjna (akcjonariusze: ${p <= 3 ? "inwestorzy prywatni i miasto" : "lokalni przedsiębiorcy"})`
+    : wl === "samorzad" ? `${p <= 4 ? "spółka miejska" : "klub gminny"} — ${sam}`
+    : "stowarzyszenie kultury fizycznej (zarząd społeczny)";
+  const przychody: Pozycja<KodPrzychodu>[] = [
+    { kod: "dotacja", nazwa: p <= 3 ? `Umowa promocyjna — ${sam}` : `Dotacja — ${sam}`, kwota: zaokrPlan(dotacja), opis: p <= 3 ? "promocja miasta na koszulkach i stadionie" : "konkurs na upowszechnianie kultury fizycznej" },
+    { kod: "sponsorzy", nazwa: `Sponsorzy (${sponsorzy.length} umów)`, kwota: sponsorzy.reduce((a, x) => a + x.kwota, 0) },
+    { kod: "wlasciciel", nazwa: wl === "inwestor" ? "Dopłaty właściciela" : wl === "spolka" ? "Dokapitalizowanie przez akcjonariuszy" : wl === "samorzad" ? "Dopłaty z budżetu gminy (właściciel)" : "Darowizny członków zarządu", kwota: zaokrPlan(wlasciciel), opis: `w razie potrzeby do ${zaokrPlan(limitDoplat).toLocaleString("pl-PL")} zł` },
+    { kod: "bilety", nazwa: p <= 5 ? "Bilety i karnety" : "Bilety (cegiełki na mecz)", kwota: zaokrPlan(bilety) },
+    { kod: "catering", nazwa: p <= 4 ? "Catering i loże w dniu meczu" : "Bufet / grill (dzierżawa)", kwota: zaokrPlan(catering) },
+    { kod: "sklepik", nazwa: p <= 4 ? "Sklep klubowy i gadżety" : "Sklepik: szaliki i koszulki", kwota: zaokrPlan(sklepik) },
+    ...(tv > 0 ? [{ kod: "tv" as const, nazwa: p === 1 ? "Prawa TV (podział Ekstraklasy SA)" : p <= 3 ? "Prawa TV i wpływy centralne (PZPN)" : "Transmisje i dotacja PZPN", kwota: zaokrPlan(tv) }] : []),
+    { kod: "inne", nazwa: wl === "stowarzyszenie" ? "Składki członków, 1,5% podatku, zbiórki" : p <= 4 ? "Wynajem obiektu, obozy, szkółka" : "Opłaty szkółki, festyny, wynajem boiska", kwota: zaokrPlan(inne) },
+    { kod: "nagrody", nazwa: "Nagrody i premie za wyniki", kwota: 0, opis: "wg miejsca w tabeli i pucharu" },
+    { kod: "transfery", nazwa: "Saldo transferów", kwota: 0, opis: "poza planem — sprzedaże i ekwiwalenty" },
+  ];
+
+  const b: BudzetKlubu = {
+    klubId: k.id, sezon: s.sezon, poziom: p, gmina, wlasciciel: wl, opisWlasciciela, zamoznosc: Math.round(zamoznosc * 100) / 100,
+    przychody, koszty, sponsorzy,
+    przychodyRazem: przychody.reduce((a, x) => a + x.kwota, 0),
+    kosztyRazem: koszty.reduce((a, x) => a + x.kwota, 0),
+    limitDoplat: zaokrPlan(limitDoplat), gotowosc: Math.round(gotowosc * 100) / 100,
+    stale: { dotacja: przychody[0].kwota, sponsorzy: przychody[1].kwota, catering: przychody[4].kwota, sklepik: przychody[5].kwota, inne: przychody.find((x) => x.kod === "inne")!.kwota },
+    kosztyPozaplacowe, biletyPlan: zaokrPlan(bilety), tvPlan: tv,
+  };
+  pm.plany.set(klucz, b);
+  return b;
+}
+
+/** Fundusz płac typowego klubu szczebla na sezon (do progów i korekt płac AI). */
+export function placeTypowe(s: StanGry, k: Klub): number {
+  return zPoziomu(KADRA_TYP, k.poziom) * zPoziomu(PENSJA_BAZA, k.poziom) * kolejekKlubu(s, k);
+}

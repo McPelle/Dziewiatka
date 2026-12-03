@@ -1,0 +1,102 @@
+// Ligi w epoce: sponsorzy tytularni rozgrywek (wygasają, przychodzą nowi — wymyśleni), nazwy handlowe (NAZWY_EPOKI →
+// nazwaLigi() w całym UI), decyzje ZPN o liczebności grup klas A/B/C (wg zasad: grupy 12–16 drużyn) i rejestr reorganizacji.
+// Struktura piramidy (liczba szczebli, nazwy wewnętrzne lig) NIE zmienia się — silnik rozpoznaje szczeble po nazwach.
+import { NAZWY_EPOKI, NAZWY_OFICJALNE } from "../../data/nazwyLigOficjalne";
+import { Los } from "../generatorSwiata/los";
+import { wojLigi } from "../regiony";
+import type { StanGry } from "../types";
+import { bezSponsora, nazwaZeSponsorem, sponsorKrajowy, sponsorLigiRegionalnej } from "./nazwy";
+import { zapiszZmiane, type StanEpoki } from "./stan";
+
+const DANE = "__dane__"; // sponsor z danych gry (2026/27) — nazwa oficjalna bez zmian
+
+/** Rodzina sponsorska ligi: Ekstraklasa / ligi PZPN (1.–3. Liga) / IV liga województwa / pozostałe ligi ZPN województwa. */
+export function rodzinaSponsorska(s: StanGry, i: number): string {
+  const n = s.ligi[i]?.nazwa ?? "";
+  if (i === 0) return "E";
+  const w = wojLigi(n);
+  if (i <= 3 || !w || w.length !== 1) return "L";
+  return i === 4 ? `IV|${w[0]}` : `ZPN|${w[0]}`;
+}
+
+const oficjalna = (n: string) => NAZWY_OFICJALNE[n] ?? n;
+const maSponsoraWDanych = (n: string) => bezSponsora(oficjalna(n)) !== oficjalna(n);
+
+/** Długość umowy sponsora tytularnego (sezony) wg rangi. */
+function dlugoscUmowy(los: Los, rodzina: string): number { return rodzina === "E" || rodzina === "L" ? los.int(3, 6) : los.int(2, 5); }
+
+/** Raz na sezon: wygasanie umów sponsorów tytularnych i nowe umowy. Zwraca opisy zmian (do kroniki/wiadomości). */
+export function sponsorzyLig(s: StanGry, e: StanEpoki, ziarno: number): { rodzina: string; liga: string; z: string; na: string }[] {
+  const out: { rodzina: string; liga: string; z: string; na: string }[] = [];
+  const widziane = new Set<string>();
+  for (let i = 0; i < s.ligi.length; i++) {
+    const rodz = rodzinaSponsorska(s, i);
+    if (widziane.has(rodz)) continue; widziane.add(rodz);
+    const n = s.ligi[i].nazwa;
+    let u = e.ligi[rodz];
+    if (!u) { // pierwsze zobaczenie: umowa z danych (jeśli liga ma sponsora) trwa jeszcze 1–4 sezony
+      const los = new Los(ziarno, "sponsorLigiStart", rodz);
+      u = e.ligi[rodz] = { sponsor: maSponsoraWDanych(n) ? DANE : null, od: e.startSezon, do: e.startSezon + los.int(1, 4) };
+    }
+    if (s.sezon <= u.do) continue;
+    const los = new Los(ziarno, "sponsorLigi", rodz, s.sezon);
+    const szansa = rodz === "E" ? 0.95 : rodz === "L" ? 0.85 : rodz.startsWith("IV") ? 0.7 : 0.55;
+    const przed = nazwaLigiEpoki(s, e, i);
+    const miasto = s.kluby[s.ligi[i].kluby[0]]?.miasto;
+    const nowy = los.szansa(szansa) ? (rodz === "E" || rodz === "L" ? sponsorKrajowy(los) : sponsorLigiRegionalnej(los, rodz.startsWith("IV") ? undefined : miasto)) : null;
+    // przedłużenie z obecnym sponsorem (bywa) — tylko gdy był wymyślony
+    const przedluz = u.sponsor && u.sponsor !== DANE && los.szansa(0.3);
+    e.ligi[rodz] = { sponsor: przedluz ? u.sponsor : nowy, od: s.sezon, do: s.sezon + (nowy || przedluz ? dlugoscUmowy(los, rodz) : los.int(1, 2)) - 1 };
+    odtworzNazwyLig(s);
+    const po = nazwaLigiEpoki(s, e, i);
+    if (przed !== po) {
+      out.push({ rodzina: rodz, liga: n, z: przed, na: po });
+      zapiszZmiane(e, { s: s.sezon, r: "sponsorLigi", t: `${przed} → ${po}` });
+    }
+  }
+  return out;
+}
+
+/** Wyświetlana nazwa ligi `i` w bieżącym sezonie epoki. */
+export function nazwaLigiEpoki(s: StanGry, e: StanEpoki, i: number): string {
+  const n = s.ligi[i]?.nazwa ?? "";
+  const u = e.ligi[rodzinaSponsorska(s, i)];
+  if (!u || u.sponsor === DANE) return oficjalna(n);
+  return nazwaZeSponsorem(bezSponsora(oficjalna(n)), u.sponsor);
+}
+
+/** Odtwarza rejestr nazw handlowych (po wczytaniu zapisu i po każdej zmianie) — nazwaLigi() w UI pokazuje nazwę epoki. */
+export function odtworzNazwyLig(s: StanGry): void {
+  for (const k of Object.keys(NAZWY_EPOKI)) delete NAZWY_EPOKI[k];
+  const e = (s as { epoka?: StanEpoki }).epoka; if (!e) return;
+  for (let i = 0; i < s.ligi.length; i++) {
+    const u = e.ligi[rodzinaSponsorska(s, i)];
+    if (!u || u.sponsor === DANE) continue;
+    NAZWY_EPOKI[s.ligi[i].nazwa] = nazwaZeSponsorem(bezSponsora(oficjalna(s.ligi[i].nazwa)), u.sponsor);
+  }
+}
+
+const klasaZmienna = (n: string) => /klasa (a|b|c)\b/i.test(n) && !/okręgow/i.test(n);
+
+/** Decyzje ZPN o liczebności grup klas A/B/C (komunikaty wydziałów gier: grupy 12–16 drużyn). Zmienia typową liczebność
+ *  grupy (s.rozmiaryStart) — silnik dopełnia/zmniejsza grupę przy najbliższych awansach i spadkach. */
+export function liczebnoscGrup(s: StanGry, e: StanEpoki, ziarno: number): { liga: string; z: number; na: number }[] {
+  const out: { liga: string; z: number; na: number }[] = [];
+  if (!s.rozmiaryStart) return out;
+  const ost = s.ligi.length - 1;
+  for (let i = 5; i < s.ligi.length; i++) {
+    const n = s.ligi[i].nazwa; if (!klasaZmienna(n)) continue;
+    const ile = s.ligi[i].kluby.length, typ = s.rozmiaryStart[i] ?? ile;
+    const los = new Los(ziarno, "grupy", n, s.sezon);
+    let na = typ;
+    if (ile <= 10 && typ < 14 && los.szansa(0.5)) na = 14;                      // za mała grupa — ZPN łączy/uzupełnia (min. 12)
+    else if (i === ost && ile >= 16 && typ > 14 && los.szansa(0.35)) na = 14;    // przerośnięta najniższa grupa — podział
+    else if (i === ost && ile <= 12 && typ <= 12 && los.szansa(0.08)) na = typ + 2; // napływ nowych zgłoszeń
+    if (na !== typ) {
+      s.rozmiaryStart[i] = na;
+      out.push({ liga: n, z: typ, na });
+      zapiszZmiane(e, { s: s.sezon, r: "rozmiarGrup", t: `${oficjalna(n)}: typowa liczebność ${typ} → ${na}` });
+    }
+  }
+  return out;
+}

@@ -252,7 +252,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
               <Pressable onPress={() => wybierz(widok.sciezkaId, item)} style={({ pressed }) => [st.karta, st.wiersz, { marginTop: 8, paddingVertical: 12, opacity: pressed ? 0.85 : 1 }]}>
                 <Herb klub={k} rozmiar={38} />
                 <View style={{ flex: 1, minWidth: 0, marginLeft: 12 }}>
-                  <Text style={{ color: K.tekst, fontSize: 15.5, fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={1}>{k.nazwa}</Text>
+                  <Text style={{ color: K.tekst, fontSize: k.nazwa.length > 18 ? 14 : 15.5, lineHeight: k.nazwa.length > 18 ? 17 : undefined, fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={2}>{k.nazwa}</Text>
                   <Text style={st.maly} numberOfLines={1}>📍 {k.miasto}</Text>
                 </View>
                 <View style={{ marginHorizontal: 10 }}><OcenaOVR v={silaKlubu(sw, item)} rozmiar={36} /></View>

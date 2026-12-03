@@ -299,7 +299,7 @@ export function miastoMs(m: string): string | null {
   if (!m) return null;
   if (MIASTA_MS[m]) return MIASTA_MS[m];
   if (/\s/.test(m)) return null;
-  if (/ów$/.test(m)) return m + "ie";
+  if (/ów$/.test(m)) return m.slice(0, -2) + "owie"; // Lubaczów → Lubaczowie (ó → o)
   if (/(ice|yce)$/.test(m)) return m.slice(0, -1) + "ach";
   if (/ki$/.test(m)) return m.slice(0, -1) + "ach"; // Zielonki → Zielonkach
   if (/ń$/.test(m)) return m.slice(0, -1) + "niu";

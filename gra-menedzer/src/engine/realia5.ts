@@ -716,7 +716,7 @@ export function nieobecnosciListy2o(s: StanGry, n: number): string[] {
     p.grypa = s.sezon; const ile = losInt(2, 4);
     const chorzy = [...zdrowi].sort(() => Math.random() - 0.5).slice(0, ile);
     for (const x of chorzy) { s.niedostepni[x.id] = "grypa sezonowa (gorączka)"; x.kondycja = Math.max(50, x.kondycja - 10); }
-    out.push(`🤒 Grypa w szatni: ${chorzy.map((x) => `${x.imie[0]}. ${x.nazwisko}`).join(", ")} — z gorączką, nie zagrają w tej kolejce. Lekarz zaleca szczepienia przed kolejnym sezonem.`);
+    out.push(`🤒 Grypa w szatni: ${chorzy.map((x) => `${x.imie ? `${x.imie[0]}. ` : ""}${x.nazwisko}`).join(", ")} — z gorączką, nie zagrają w tej kolejce. Lekarz zaleca szczepienia przed kolejnym sezonem.`);
   } else if (p.kwar !== s.sezon && zdrowi.length > 18 && szansa(0.004)) {
     p.kwar = s.sezon; const chorzy = [...zdrowi].sort(() => Math.random() - 0.5).slice(0, 3);
     for (const x of chorzy) s.niedostepni[x.id] = "izolacja (choroba zakaźna)";

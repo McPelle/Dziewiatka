@@ -132,6 +132,7 @@ export interface Zawodnik {
   zgranie?: number; // chemia/zgranie z drużyną 0–100 (nowy transfer startuje nisko, rośnie z meczami); brak = zgrany skład (C3)
   pochodzenie?: string; // miasto pochodzenia (wychowankowie akademii — miasto z województwa klubu) (B2)
   bio?: import("./generatorKarier/typy").KotwicaBio; // kotwica biografii + wydarzenia z życia (engine/generatorKarier)
+  tal?: import("./generatorTalentow/typy").KotwicaTalentu; // talent z akademii: profil rozwoju, pochodzenie, szkółka, perełka, wydarzenia (engine/generatorTalentow)
 }
 
 /** Cechy generowanego awatara (indeksy do palet w Twarz.tsx). */
@@ -238,6 +239,8 @@ export interface Klub {
   /** Sankcje stadionowe (liczba najbliższych meczów): zakaz wyjazdowy kibiców, zamknięty sektor gości / trybuna gospodarzy / stadion. */
   sankcje?: { zakazWyjazdowy?: number; sektorGosciZamkniety?: number; trybunaZamknieta?: number; stadionZamkniety?: number; zakazyStadionowe?: number };
   trenerPolski?: number; // znajomość polskiego przez trenera-cudzoziemca 0–100
+  trenerId?: string; // trwałe id trenera klubu (imię nazwisko [|kraj]) — DNA idzie za osobą (engine/generatorAkcji/trenerAI.ts)
+  trenerDna?: number; // DNA trenera klubu (engine/dna.ts, rola „trener”): wygląd, mimika, chód, charakter i styl taktyczny
   trenerPensja?: number; // zł/kolejkę
 }
 
@@ -263,6 +266,8 @@ export interface Zdarzenie {
   zawodnikId: string;
   za?: string; // przy zmianie: zawodnik schodzący z boiska
   opis: string;
+  /** Gol meczu tła: krótki kod akcji (engine/generatorAkcji/tla.ts) — pełny opis składany leniwie. */
+  akcja?: string;
 }
 
 export interface Liga {
@@ -323,6 +328,10 @@ export interface Oferta {
   waznaDo?: number; // kolejka, do której oferta jest ważna
   odDnia?: number; // licznikDni złożenia oferty — ważność także w dniach (okres przygotowawczy, gdy kolejka stoi)
   kontra?: boolean; // już złożono kontrofertę
+  odsprzedazProc?: number; // generatorRynku: % od następnego transferu zastrzeżony dla Twojego klubu (sell-on)
+  bonus?: { kwota: number; war: "mecze" | "awans"; prog?: number }; // generatorRynku: bonus warunkowy z umowy
+  zagr?: string; // generatorRynku: oferta klubu zagranicznego (opis; klubId = "")
+  licytacja?: string; // generatorRynku: id licytacji, z której pochodzi oferta
 }
 
 export interface Historia {
@@ -489,6 +498,7 @@ export interface StanGry {
   relacjeDyn?: { a: string; b: string; typ: "zgoda" | "uklad" | "kosa"; od: number }[]; // relacje kibicowskie zmienione w trakcie gry
   znaniZawodnicy?: string[]; // kadra przy ostatniej prezentacji (do wykrywania nowych)
   prognoza?: import("./pogoda").Prognoza; // prognoza pogody na mecz tej kolejki
+  ziarnoPogody?: string; // ziarno generatora pogody (engine/generatorPogody) — stała historia pogody kariery
   wedrujacaOprawa?: import("./oprawy").WedrujacaOprawa; // biało-czerwona oprawa z orłami krążąca po klubach
   trudnosc?: string; // poziom trudności: latwy | normalny | trudny | legendarny
   osiagniecia?: Record<string, number>; // id osiągnięcia → sezon odblokowania
@@ -502,6 +512,7 @@ export interface StanGry {
   extranet?: import("./extranet").StanExtranetu; // Extranet PZPN: karty zawodników, badania lekarskie, ITC
   zgloszenie?: import("./zgloszenie").StanZgloszenia; // zgłoszenie drużyny do rozgrywek (opłata wpisowa, wycofania)
   kartyKolekcja?: import("./karty").StanKart; // karty kolekcjonerskie: zdobyte karty specjalne
+  ekonomia?: import("./generatorFinansow/typy").StanEkonomii; // generatorFinansow: wersja modelu finansów (migracja) + zatwierdzony plan klubu gracza na sezon
   sklepKlubowy?: import("./sklep").StanSklepu; // sklep klubowy: projekt szalika/koszulki, ceny, statystyki sezonów
   budzetSezonu?: import("./budzetZarzadu").BudzetSezonu; // budżet sezonu uzgodniony z zarządem + rozliczenia kwartalne
   wydzial?: import("./wydzialGier").StanWydzialu; // protesty, oceny sędziów, zaległości płacowe / Izba PZPN
@@ -550,6 +561,7 @@ export interface StanGry {
   tvRegion?: { sezon: number; kolejka: number; dom: string; gosc: string; stacja: string }; // mecz kolejki w TVP3 (region)
   programKlub?: { sezon: number; zlozony: boolean }; // wniosek do Programu „KLUB" MSiT
   raportRywala?: { klubId: string; sezon: number; kolejka: number; tekst: string[] }; // analiza najbliższego rywala (bonus taktyczny)
+  talenty?: import("./generatorTalentow/typy").StanTalentow; // generator talentów: liczniki wirtualnych roczników akademii (engine/generatorTalentow)
   odkryci?: string[]; // id odkrytych talentów (bezklubowi, obserwowani — watchlista skauta)
   sciezka: string; // nazwa ścieżki (region)
   wymiana: number[]; // [i] = ile drużyn awansuje z poziomu i+2 do i+1 (= ile spada)
@@ -579,6 +591,7 @@ export interface StanGry {
   xiHistoria?: XIKolejki[]; // archiwum jedenastek kolejek z sezonu
   konferencja?: Konferencja;
   motywacjaMeczu?: number;
+  rynekGen?: import("./generatorRynku/typy").StanRynku; // generator rynku: licytacje, plotki, bonusy, wyjazdy za granicę
   negocjacje?: import("./transfery").Negocjacja[]; // transfery w toku (etapy rozłożone w dniach)
   licznikDni?: number; // licznik dni gry (kalendarz)
   obserwowani?: string[]; // lista obserwowanych zawodników
@@ -619,15 +632,17 @@ export interface StanGry {
   miesiacLigi?: Record<string, { sezon: number; snap: Record<string, number>; ostatni: string }>; // migawki do nagród miesięcznych lig centralnych
   plebiscytRok?: number; // rok, za który rozstrzygnięto plebiscyt „Piłki Nożnej”
   miesiacSnapshot?: Record<string, number>; // migawka dorobku zawodników do wyboru Zawodnika Miesiąca
+  pamiecTreningu?: import("./generatorTreningu/typy").PamiecTreningu; // generator treningów: ostatnie konflikty na treningu (ciągłość) i licznik wyróżnień
   pamiecRozmow?: import("./generatorRozmow/pamiec").StanRozmow; // pamięć rozmów: obietnice, pochwały, awantury, echa w szatni i prasie, kształty rozmów (unikalność)
   kapitan: string | null; // id kapitana
+  epoka?: import("./generatorEpoki/stan").StanEpoki; // generator historii alternatywnej: sponsorzy lig/klubów, Galeria Sław epoki, rekordy, statystyki zmian świata
   transmisja?: import("./generatorTransmisji/typy").PamiecTransmisji; // pamięć fraz komentatorów między meczami (bez powtórek)
   sponsorzy: Sponsor[]; // sponsorzy klubu gracza (główny, techniczny, stadionowy)
 }
 
 /** Role w sztabie szkoleniowym. */
 /** Jeden sędzia w kadrze świata: imię/nazwisko, klasa uprawnień (szczebel PZPN), region kolegium, odznaka FIFA. */
-export interface SedziaOsoba { imie: string; nazwisko: string; klasa: string; region: "centralny" | "pomorskie" | "malopolskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "warminsko-mazurskie" | "podlaskie" | "lubuskie" | "opolskie" | "dolnoslaskie" | "slaskie" | RegionZpnGen; fifa?: boolean; }
+export interface SedziaOsoba { imie: string; nazwisko: string; klasa: string; region: "centralny" | "pomorskie" | "malopolskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "warminsko-mazurskie" | "podlaskie" | "lubuskie" | "opolskie" | "dolnoslaskie" | "slaskie" | RegionZpnGen; fifa?: boolean; dna?: number; } // dna: dnaSedziego() — trwałe (imię+nazwisko+okręg)
 /** Kadra sędziowska świata. Szczebel centralny = realni (Ekstraklasa/I/II liga + Puchar Polski); region = generowani (III liga→B klasa + puchary wojewódzkie). */
 export interface Sedziowie {
   ekstraklasa: SedziaOsoba[]; // sędziowie główni Ekstraklasy (realni)

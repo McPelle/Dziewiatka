@@ -16,7 +16,8 @@ def etap_walidacja(woj, kf, odswiez=False):
     R.append("1. GRUPY (liczba drużyn: gra / źródło)")
     zr = {f"{l['katalog']}/{l['grupa']}": l for l in st["ligi"]}
     for k, l in m["ligi"].items():
-        n_zr = zr[k]["liczba"]; n_gra = len(l["druzyny"])
+        dod = len((kf.get("dodatkoweDruzyny") or {}).get(k, []))
+        n_zr = zr[k]["liczba"] + dod; n_gra = len(l["druzyny"])
         mecze = zr[k].get("mecze"); oczek = n_zr * (n_zr - 1) if n_zr else 0
         uw = "" if n_gra == n_zr else "  <-- NIEZGODNE"
         if mecze is not None and oczek and mecze not in (oczek, oczek // 2):
@@ -33,8 +34,11 @@ def etap_walidacja(woj, kf, odswiez=False):
                 if tx:
                     s = _html.unescape(re.sub(r"<[^>]+>", "|", tx)); s = re.sub(r"\|\s*\|+", "|", s)
                     dr = set()
-                    for a, b in re.findall(r"\|\d+\|([^|]+)\| - \|([^|]+)\|", s):
-                        dr.add(a.strip()); dr.add(b.strip())
+                    for a, b in re.findall(r"\|\d+\|([^|]+)\|\s*-\s*\|([^|]+)\|", s):
+                        for x in (a, b):
+                            x = x.strip()
+                            if x and not re.match(r"Pauza:", x, re.I) and not re.fullmatch(r"[_\-\s]+", x):
+                                dr.add(x.lower())  # drużyny z meczami; „Pauza: X” bez meczów = drużyna wycofana
                     dr.discard("pauza"); dr.discard("PAUZA")
                     n_zpn, uzyty = len(dr), url + suf
                     break

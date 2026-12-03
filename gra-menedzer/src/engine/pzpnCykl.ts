@@ -3,6 +3,7 @@
 import { aktualizujExtranet, powodNieuprawnienia } from "./extranet";
 import { autoSklad, dostepny, skladZPlanu } from "./mecz";
 import { obsadaPoMeczu } from "./obsadaSedziowska";
+import { sedziowiePoKolejce } from "./generatorSedziow/cykl";
 import { zgloszeniePoKolejce, zgloszeniePrzedKolejka } from "./zgloszenie";
 import type { StanGry } from "./types";
 
@@ -40,5 +41,6 @@ export function pzpnPoKolejce(s: StanGry) {
   const liga = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 0) - 1];
   const w = liga?.wyniki[r]?.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub);
   obsadaPoMeczu(s, w, (t) => wiad(s, t));
+  sedziowiePoKolejce(s, w, r); // generator sędziów: historia obsad (rotacja, bilans z arbitrem), ocena do rankingu kolegium
   zgloszeniePoKolejce(s);
 }

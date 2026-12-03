@@ -32,6 +32,17 @@ export function kluczDna(rola: RolaOsoby, id: string): string { return `${rola =
 /** DNA osoby o trwałym id (zawodnik/junior: id zawodnika; trener: id trenera; sztab: id członka; sędzia: id lub „Imię Nazwisko|region”). */
 export function dnaOsoby(rola: RolaOsoby, id: string, zapisane?: number): number { return zapisane != null ? zapisane >>> 0 : haszDna(kluczDna(rola, id)); }
 
+/** DNA trenera klubu AI — jedno źródło dla UI (WidokKlubu) i 3D (Mecz3D); z osoby (imię, nazwisko, kraj), więc trener
+ *  zmieniający klub zachowuje twarz. Bez znanego trenera — z id klubu. */
+export function dnaTreneraKlubu(k: { id: string; trenerImie?: string; trenerNazwisko?: string; trenerKraj?: string }): number {
+  const osoba = `${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}`.trim();
+  return dnaOsoby("trener", osoba ? `${osoba}|${k.trenerKraj ?? "Polska"}` : `klub:${k.id}`);
+}
+/** DNA sędziego z puli świata (s.sedziowie) — trwały klucz imię+nazwisko+okręg (kolegium/klasa); centralni jak w generatorSedziow/obsada. */
+export function dnaSedziego(o: { imie: string; nazwisko: string; region?: string; klasa?: string }): number {
+  return dnaOsoby("sedzia", `${o.imie} ${o.nazwisko}|${o.region === "centralny" ? "centralny" : o.klasa ?? o.region ?? ""}`);
+}
+
 /** DNA postaci bez trwałego id (kibic, steward, policjant, osoba w tle) — z kontekstu sceny. */
 export function dnaTla(rola: RolaOsoby, kontekst: string, nr: number): number { return haszDna(`${rola}:${kontekst}:${nr}`); }
 
@@ -121,6 +132,14 @@ export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; k
     for (const v of Object.values(o)) if (v && typeof v === "object") odwiedz(v, gl + 1);
   };
   odwiedz(s.juniorzy, 0);
+  odwiedz((s as { kadraSedziow?: unknown }).kadraSedziow, 0); // sędziowie kolegium ZPN (engine/generatorSedziow) — DNA z ziarna, tu tylko pilnowanie unikalności
+  odwiedz((s as { dyscyplina?: { osoby?: unknown } }).dyscyplina?.osoby, 0); // składy orzekające (generatorDyscypliny) — DNA z trwałego id
   if (s.trenerDna == null) { s.trenerDna = noweDna(); n++; }
+  // trenerzy klubów (AI): trwałe id osoby + DNA z niego — nowy trener w klubie = nowa twarz, chód i charakter
+  for (const k of Object.values(s.kluby ?? {}) as { trenerImie?: string; trenerNazwisko?: string; trenerKraj?: string; trenerId?: string; trenerDna?: number }[]) {
+    if (!k?.trenerNazwisko) continue;
+    const id = `${(k.trenerImie ?? "").trim()} ${k.trenerNazwisko.trim()}`.trim() + (k.trenerKraj && k.trenerKraj !== "Polska" ? `|${k.trenerKraj}` : "");
+    if (k.trenerId !== id || k.trenerDna == null) { k.trenerId = id; k.trenerDna = haszDna(kluczDna("trener", id)); n++; }
+  }
   return n;
 }

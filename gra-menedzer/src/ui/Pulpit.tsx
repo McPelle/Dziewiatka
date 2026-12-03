@@ -261,6 +261,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
                     <Text style={st.maly}>Styl gry rywala: <Text style={{ color: K.tekst, fontWeight: "700" }}>{stylRywala(s, rywalId)}</Text></Text>
                     {seriaR !== 0 && <Text style={[st.maly, { color: seriaR > 0 ? K.zielony : K.czerwony }]}>Passa rywala: {seriaR > 0 ? `🔥 ${odm(seriaR, "zwycięstwo", "zwycięstwa", "zwycięstw")} z rzędu` : `🥶 ${odm(-seriaR, "porażka", "porażki", "porażek")} z rzędu`}</Text>}
                     <Text style={st.maly}>Prognoza u gospodarza ({s.kluby[gospodarz].miasto}): {pog.ikona} {pog.nazwa}, {prog.temp}°C · pewność {prog.pewnosc}%{pog.gole < 1 ? " — trudne warunki" : ""}</Text>
+                    {prog.szczegoly ? <Text style={st.maly}>{prog.szczegoly}</Text> : null}
                     <Text style={st.maly}>Mecze w tym sezonie: {h2h.length ? h2h.join(", ") : "jeszcze nie graliście"}</Text>
                     <Text style={[st.maly, { marginTop: 4 }]}>Kluczowi zawodnicy rywala:</Text>
                     {kluczowi.map((z) => (

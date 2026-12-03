@@ -9,8 +9,9 @@ import { pojemnoscKlubu } from "../data/pojemnosci";
 import { przypiszTrenera } from "../data/trenerzy";
 import { obsadzSztabKlubu, odswiezRynekSztabu } from "./sztab";
 import { generujPuleSedziow } from "../data/sedziowie";
-import { losujAgentaReal } from "../data/agenci";
+import { nowyAgent } from "./generatorRynku/agenci";
 import { klubDoKariery } from "./generatorKarier/klubyKariery";
+import { miastoMs } from "./generatorRozmow/odmiana"; // tylko odczyt (miejscownik miejscowości) — bez importów, bez cykli
 import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA, NAZWISKA_KASZUBSKIE, NAZWISKA_GORALSKIE, PRZEDROSTKI, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE } from "../data/nazwy";
 import ROSTERY_JSON from "../../assets/rostery.json";
 import ROSTERY_POZ_JSON from "../../assets/rostery-poz.json";
@@ -103,14 +104,14 @@ const UMIEJ = [
 export const zakresUmiej = (poziom: number) => UMIEJ[Math.min(poziom, UMIEJ.length) - 1];
 
 // Ekonomia poziomu (zł).
-export const SPONSOR_SEZON = [12_000_000, 2_500_000, 700_000, 220_000, 70_000, 30_000, 14_000, 8_000, 5_000, 3_500, 2_500, 1_800];
 export const WIDZOWIE = [11000, 3500, 1500, 600, 300, 180, 100, 60, 40, 30, 25, 20];
 export const BILET = [45, 30, 20, 15, 10, 10, 8, 5, 5, 5, 5, 5];
-// zł za kolejkę dla średniaka — ok. 55% przychodów klubu idzie na pensje
-export const PENSJA_BAZA = [16000, 3300, 900, 280, 100, 50, 25, 12, 8, 6, 5, 4];
+// SPONSOR_SEZON (skala sponsoringu), PENSJA_BAZA (zł za kolejkę dla średniaka) i KASA_START — po reformie finansów
+// w generatorFinansow/stawki.ts (realne pensje od Ekstraklasy do klasy C, przychody zbilansowane planem budżetu klubu).
+export { KASA_START, PENSJA_BAZA, SPONSOR_SEZON } from "./generatorFinansow/stawki";
+import { KASA_START, PENSJA_BAZA } from "./generatorFinansow/stawki";
 // Premia za awans DO poziomu (indeks 0 = awans do Ekstraklasy).
 export const PREMIA_AWANS = [4_000_000, 1_000_000, 250_000, 60_000, 20_000, 8_000, 3_000, 1_000, 800, 600, 0, 0];
-export const KASA_START = [6_000_000, 1_500_000, 400_000, 120_000, 40_000, 15_000, 6_000, 3_000, 1_500, 1_200, 900, 700];
 
 export function pensjaDla(umiej: number, poziom: number): number {
   const [a, b] = zakresUmiej(poziom);
@@ -213,7 +214,7 @@ export function nowyZawodnik(s: StanGry, poziom: number, poz: Pozycja, opcje: { 
   z.pensja = pensjaDla(z.umiej, poziom);
   // Klauzula wykupu: tylko zawodowcy (poziom 1–3), ok. 45% z nich; 1,5–2,8× wartości rynkowej.
   if (poziom <= 3 && szansa(0.45)) z.klauzula = Math.max(10000, Math.round((wartosc(z) * los(1.5, 2.8)) / 1000) * 1000);
-  if (maAgenta(poziom)) z.agent = losujAgenta(poziom);
+  if (maAgenta(poziom)) z.agent = losujAgenta(poziom, zpnSciezki(s.sciezka).woj);
   z.dna = noweDna(); // unikalny wygląd i ruch (twarz, mimika, postura, chód) — każda nowa osoba inna
   s.zawodnicy[z.id] = z;
   return z;
@@ -249,11 +250,18 @@ const POJEMNOSC: [number, number][] = [
 ];
 const STADION_PRZYM = ["Miejski", "Sportowy", "Ludowy", "im. Sportowców"];
 
+/** „Stadion Miejski w Strzyżowie” — miejscownik pewny albo null (nigdy „w Strzyżów”; ó→o: Lubaczów → w Lubaczowie). */
+export function nazwaStadionuMiejskiego(miasto: string): string | null {
+  const ms = miastoMs(miasto)?.replace(/ówie$/, "owie");
+  return ms ? `Stadion Miejski ${/^[WwFf][^aeiouyąęó]/.test(ms) ? "we" : "w"} ${ms}` : null;
+}
+
 /** Generuje nazwę i pojemność stadionu (realistycznie wg poziomu i renomy). Edytowalne w grze. */
 export function generujStadion(miasto: string, poziom: number, renoma: number): { stadion: string; pojemnosc: number } {
   const [a, b] = POJEMNOSC[Math.min(poziom, POJEMNOSC.length) - 1];
   const pojemnosc = Math.round((a + (b - a) * renoma * los(0.7, 1.1)) / 50) * 50;
-  const stadion = szansa(0.5) ? `Stadion Miejski w ${miasto}` : `Stadion ${wybierz(STADION_PRZYM)}`;
+  const miejski = nazwaStadionuMiejskiego(miasto);
+  const stadion = szansa(0.5) && miejski ? miejski : `Stadion ${wybierz(STADION_PRZYM)}`;
   return { stadion, pojemnosc: Math.max(a, Math.min(b, pojemnosc)) };
 }
 
@@ -282,9 +290,10 @@ const PULA_AGENTOW: string[] = (() => {
 })();
 
 export const LICZBA_AGENTOW = PULA_AGENTOW.length;
-/** Losowy agent zawodnika. Szczebel zawodowy (poziom ≤ 3: Ekstraklasa/I/II liga) → REALNY agent/agencja; niżej generowany. */
-export function losujAgenta(poziom?: number): string {
-  return poziom != null && poziom <= 3 ? losujAgentaReal() : wybierz(PULA_AGENTOW);
+/** Losowy agent zawodnika — wyłącznie WYMYŚLONY (generatorRynku/agenci.ts): szczebel centralny — ogólnopolskie agencje
+ *  (mała pula, wielu klientów), niżej — agenci regionalni wg województwa. Stara pula PULA_AGENTOW zostaje dla zgodności. */
+export function losujAgenta(poziom?: number, woj?: string): string {
+  return nowyAgent(poziom, woj);
 }
 
 /** Czy zawodnik na danym poziomie ma agenta (profesjonaliści zawsze, półprof. czasem, amatorzy rzadko). */
@@ -603,6 +612,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
     sponsorzy: [],
   };
   const zajete = new Set<string>();
+  const realniJuz = new Set<string>(); // prawdziwa osoba (imię, nazwisko, data ur.) tylko w jednym klubie — kadry rezerw w źródłach dublują 1. zespół
   for (let poziom = 1; poziom <= sciezka.ligi.length; poziom++) {
     const dane = sciezka.ligi[poziom - 1];
     const prawdziwe = dane?.kluby ?? [];
@@ -678,6 +688,9 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
         const wartosci = pelny.map((w) => w[8]).filter((v) => v > 0).sort((a, b) => a - b);
         const mediana = wartosci.length ? wartosci[Math.floor(wartosci.length / 2)] : 0;
         for (const [imie, nazw, pozS, dataUr, numer, kraj, noga, kDo, wart, wzrost] of pelny) {
+          const osoba = `${imie}|${nazw}|${dataUr ?? ""}`;
+          if (dataUr && realniJuz.has(osoba)) continue; // już w kadrze wyższego zespołu tego klubu
+          realniJuz.add(osoba);
           const kat = KAT_POZ[pozS];
           const wiek = dataUr ? wiekNaStartSezonu(dataUr, s.sezon) : undefined;
           const z = nowyZawodnik(s, poziom, kat, { wiek: wiek !== undefined ? Math.max(15, wiek) : undefined });

@@ -1,14 +1,16 @@
-import { kontrofertaZa, odrzucOferteZa, przelaczWypozyczenie } from "../engine/rynekGracza";
+import { przelaczWypozyczenie } from "../engine/rynekGracza";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { dopKlubu, narzKlubu, narzOsoby } from "../engine/odmiana";
 import { przelaczObserwowanego, wypozyczZWykupem, zlozOferte } from "../engine/transfery";
 import { NegocjacjePanel } from "./NegocjacjePanel";
+import { GieldaPlotek } from "./GieldaPlotek";
+import { klauzuleOferty, kontrofertaRynku, odrzucOferteRynku, oferentOferty, przyjmijOferteRynku } from "../engine/generatorRynku";
 import { TwarzZawodnika } from "./Twarz";
 import { useState } from "react";
 import { Alert, FlatList, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { zl } from "./format";
 import { POZYCJE } from "../engine/mecz";
-import { bilansKolejki, cenaKupna, cenaWywolawcza, ffpStan, kup, latDoKonca, negocjujTransfer, oknoInfo, oknoOtwarte, oplataWypozyczenia, pensjaPoTransferze, przedluzKontrakt, przyjmijOferte, rynek, rynekWypozyczen, statusOkna, sugerowanaCenaSprzedazy, wypozyczDoSiebie, wystawNaSprzedaz, zadaniePlacowe, zakonczWypozyczenieTeraz, zdejmijZeSprzedazy } from "../engine/sezon";
+import { bilansKolejki, cenaKupna, cenaWywolawcza, ffpStan, kup, latDoKonca, negocjujTransfer, oknoInfo, oknoOtwarte, oplataWypozyczenia, pensjaPoTransferze, przedluzKontrakt, rynek, rynekWypozyczen, statusOkna, sugerowanaCenaSprzedazy, wypozyczDoSiebie, wystawNaSprzedaz, zadaniePlacowe, zakonczWypozyczenieTeraz, zdejmijZeSprzedazy } from "../engine/sezon";
 import { ileTestowanych, limitTestow, mozeTesty, odeslijZTestow, podpiszZTestow, raportTestu, rynekTestow, wezNaTesty, odrzucKandydata, odrzucWszystkichKandydatow } from "../engine/testy";
 import { dataKontraktu, NAZWA_KONTRAKTU, wartosc } from "../engine/swiat";
 import { KAT_POZ, SKROT_POZ, ETYKIETA_POZ } from "../data/pozycje";
@@ -116,23 +118,25 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const Naglowek = (
     <View>
       <NegocjacjePanel s={s} odswiez={odswiez} />
+      <GieldaPlotek s={s} />
       {s.oferty.length > 0 && (
         <View style={st.karta}>
           <Text style={st.naglowek}>📨 Oferty za Twoich zawodników</Text>
           {s.oferty.map((o, i) => {
             const z = s.zawodnicy[o.zawodnikId];
-            if (!z || !s.kluby[o.klubId]) return null; // oferta za zawodnika, który już odszedł / klub usunięty
+            if (!z || (!o.zagr && !s.kluby[o.klubId])) return null; // oferta za zawodnika, który już odszedł / klub usunięty
+            const kl = klauzuleOferty(o);
             return (
               <View key={i} style={[st.wiersz, { paddingVertical: 6 }]}>
                 <Text style={[st.maly, { flex: 1, color: K.tekst }]}>
-                  {s.kluby[o.klubId].nazwa} ({s.ligi[s.kluby[o.klubId].poziom - 1]?.nazwa ?? ""}): {z.imie} {z.nazwisko} ({Math.floor(z.umiej)}) — {o.typ === "wypozyczenie" ? `🔁 wypożyczenie, pokrywa ${o.procPensji ?? 50}% pensji` : `za ${zl(o.kwota)}`}{(z.wystawiony ?? 0) > 0 ? " · wystawiony" : ""}{o.waznaDo != null ? ` · ważna do ${o.waznaDo + 1}. kol.` : ""}
+                  {o.zagr ? `🌍 ${o.zagr}` : `${oferentOferty(s, o)} (${s.ligi[s.kluby[o.klubId].poziom - 1]?.nazwa ?? ""})`}: {z.imie} {z.nazwisko} ({Math.floor(z.umiej)}) — {o.typ === "wypozyczenie" ? `🔁 wypożyczenie, pokrywa ${o.procPensji ?? 50}% pensji` : `za ${zl(o.kwota)}`}{kl ? ` ${kl}` : ""}{o.licytacja ? " · 🔨 licytacja" : ""}{(z.wystawiony ?? 0) > 0 ? " · wystawiony" : ""}{o.waznaDo != null ? ` · ważna do ${o.waznaDo + 1}. kol.` : ""}
                 </Text>
                 <View style={{ gap: 4 }}>
-                  <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przyjmijOferte(s, i); dzwiekUI("kasa"); odswiez(); if (b) komunikat(b); }}>
+                  <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przyjmijOferteRynku(s, i); dzwiekUI("kasa"); odswiez(); if (b) komunikat(b); }}>
                     <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>{o.typ === "wypozyczenie" ? "Wypożycz" : "Sprzedaj"}</Text>
                   </Pressable>
-                  <Pressable style={st.przyciskMaly} onPress={() => { komunikat(kontrofertaZa(s, i)); odswiez(); }}><Text style={st.przyciskMalyTekst}>Kontroferta</Text></Pressable>
-                  <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { komunikat(odrzucOferteZa(s, i)); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Odrzuć</Text></Pressable>
+                  <Pressable style={st.przyciskMaly} onPress={() => { komunikat(kontrofertaRynku(s, i)); odswiez(); }}><Text style={st.przyciskMalyTekst}>Kontroferta</Text></Pressable>
+                  <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { komunikat(odrzucOferteRynku(s, i)); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Odrzuć</Text></Pressable>
                 </View>
               </View>
             );

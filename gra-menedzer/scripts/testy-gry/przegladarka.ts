@@ -86,7 +86,15 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
         wynik.ekrany.push({ nazwa, ok: wynik.bledy.length === bledyPrzed, ms: Date.now() - t, uwagi: uw || undefined, zrzut });
       } catch (e) { wynik.ekrany.push({ nazwa, ok: false, ms: Date.now() - t, uwagi: (e as Error).message.split("\n")[0].slice(0, 300) }); }
     };
-    const kliknijTekst = async (re: RegExp | string, timeout = 8000) => { const l = strona.getByText(re).first(); await l.waitFor({ state: "visible", timeout }); await l.click(); await strona.waitForTimeout(300); };
+    // nakładki (samouczek, prezentacje, komunikaty) przykrywają ekran — zamykamy je przed kliknięciem
+    const zamknijNakladki = async () => {
+      for (let i = 0; i < 4; i++) {
+        const n = strona.getByText(/^(Pomiń samouczek|Zamknij|Rozumiem|OK|✕)$/).last();
+        if (!(await n.isVisible().catch(() => false))) return;
+        await n.click({ timeout: 2000 }).catch(() => {}); await strona.waitForTimeout(300);
+      }
+    };
+    const kliknijTekst = async (re: RegExp | string, timeout = 8000) => { await zamknijNakladki(); const l = strona.getByText(re).first(); await l.waitFor({ state: "visible", timeout }); await l.click({ timeout }); await strona.waitForTimeout(300); };
     const zakladki = async (prefiks: string) => {
       for (const z of ["Skład", "Tabela", "Mecze", "Transfery", "Więcej", "Klub"]) await krok(`${prefiks}: ${z}`, async () => { await kliknijTekst(new RegExp(`^${z}$`)); });
     };
@@ -118,10 +126,11 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
       await kliknijTekst(/^Klub$/);
       let mecze = 0;
       for (let i = 0; i < 14; i++) {
+        await zamknijNakladki();
         const b = strona.getByText(/^(Dalej ›|⚽ Rozegraj mecz ›|🏆 Rozegraj mecz pucharowy ›)/).first();
         if (!(await b.isVisible().catch(() => false))) { await strona.keyboard.press("Escape").catch(() => {}); await kliknijTekst(/^Klub$/, 3000).catch(() => {}); continue; }
         const t = await b.innerText(); if (/Rozegraj/.test(t)) mecze++;
-        await b.click(); await strona.waitForTimeout(500);
+        await b.click({ timeout: 10000 }); await strona.waitForTimeout(500);
       }
       return `meczów: ${mecze}`;
     });
@@ -142,7 +151,7 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
     });
     await zakladki("wczytany zapis");
     await krok("wczytany zapis — 7 × Dalej", async () => {
-      for (let i = 0; i < 7; i++) { const b = strona.getByText(/^(Dalej ›|⚽ Rozegraj mecz ›)/).first(); if (!(await b.isVisible().catch(() => false))) break; await b.click(); await strona.waitForTimeout(500); }
+      for (let i = 0; i < 7; i++) { await zamknijNakladki(); const b = strona.getByText(/^(Dalej ›|⚽ Rozegraj mecz ›)/).first(); if (!(await b.isVisible().catch(() => false))) break; await b.click({ timeout: 10000 }); await strona.waitForTimeout(500); }
     });
     await kontekst.close();
   } finally {

@@ -19,6 +19,8 @@ export const CWICZENIA: Record<Cwiczenie, { nazwa: string; ikona: string; opis: 
 export interface SesjaTreningu {
   klucz: string; intens: Intensywnosc; bloki: Cwiczenie[];
   wyroznieni: string[]; zdjeci: string[]; wpisy: string[];
+  /** z generatora treningów: pełne nazwy, cele i minuty bloków (bloki = animacje 3D) */
+  nazwy?: string[]; cele?: string[]; minuty?: number[];
 }
 export interface ZdarzenieTr { id: string; tekst: string; opcje: { nazwa: string; skutek: () => string }[] }
 

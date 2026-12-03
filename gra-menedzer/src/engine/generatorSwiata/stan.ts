@@ -5,7 +5,7 @@ import type { StanGry } from "../types";
 export type TypWpisu =
   | "wynik" | "pogrom" | "derby" | "seria" | "seriaP" | "lider" | "rocznica" | "jubileuszM" | "jubileuszG" | "jubileuszK"
   | "powrot" | "transfer" | "odejscie" | "rekordM" | "rekordG" | "rekordW" | "debiut" | "trener" | "awans" | "spadek" | "mistrz"
-  | "tradycja";
+  | "tradycja" | "epoka"; // „epoka” — zdarzenia historii alternatywnej świata (engine/generatorEpoki/teksty.ts)
 
 /** Zwięzły wpis kroniki: tekst (nagłówek, lead, medium) powstaje z (ziarno, wpis) — zawsze ten sam. */
 export interface WpisKroniki {

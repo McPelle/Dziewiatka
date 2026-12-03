@@ -131,6 +131,7 @@ export function grajKariere(sc: Scenariusz, op: Opcje, puls: (o: unknown) => voi
       // ——— koniec sezonu ———
       sprawdz("koniec"); sprawdz("tydzien");
       bot.koniecSezonu(s);
+      if (process.env.TESTY_GRY_ZRZUT) { const fs = require("node:fs") as typeof import("node:fs"); fs.mkdirSync(process.env.TESTY_GRY_ZRZUT, { recursive: true }); fs.writeFileSync(`${process.env.TESTY_GRY_ZRZUT}/${sc.ziarno}-${s.sezon}-przed-nowySezon.json`, JSON.stringify(s)); } // zrzut do debugowania przejścia sezonu
       const przed = migawka(s);
       const t1 = performance.now();
       try { nowySezon(s); }

@@ -9,6 +9,7 @@ import { poziomSztabu } from "./sztab";
 import { NARODOWOSCI, narodowoscKraju } from "../data/narodowosci";
 import { IMIONA, NAZWISKA } from "../data/nazwy";
 import type { StanGry, Zawodnik } from "./types";
+import { profilujTalent } from "./generatorTalentow";
 
 import { ETYKIETA_POZ, KAT_POZ, POZ_WAGI } from "../data/pozycje";
 import { DEF_UM, mocneSlabe, um } from "./umiejetnosci";
@@ -105,6 +106,7 @@ function talent(s: StanGry, region: RegionSkaut, lvl: number): Zawodnik {
   z.potencjal = Math.min(94, Math.max(z.potencjal, Math.round(z.umiej + los(14, 26) + lvl * 2)));
   z.klubId = null; z.kontraktTyp = "amator"; z.pensja = 0; z.kariera = []; z.numer = 0;
   z.kontuzja = 0; z.zawieszenie = 0;
+  if (!kraje) profilujTalent(s, z, region === "Moje województwo" ? s.kluby[s.mojKlub] : undefined, "skaut"); // generatorTalentow: miejscowość, szkółka/UKS, profil rozwoju
   return z;
 }
 

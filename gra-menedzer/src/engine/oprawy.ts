@@ -7,6 +7,7 @@ import { rokZalozenia } from "../data/zalozenie";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { barwyKlubu } from "../data/barwy";
 import type { Klub, StanGry } from "./types";
+import { planOprawGen, pogodaZeStanu } from "./generatorKibicow";
 
 export type RodzajOprawy = "sektorowka" | "kartoniada" | "flagi_na_kijach" | "folie" | "transparent_malowany" | "dwupoziomowa" | "szaliki" | "pirotechniczna";
 export type UkladBarw = "pasy_pion" | "pasy_poziom" | "szachownica" | "ukos" | "promienie" | "srodek" | "fale";
@@ -163,22 +164,13 @@ export interface PokazOprawy { o: Oprawa; min: number; sektor: "gospodarzy" | "g
  * Plan opraw na mecz — mocne sceny robią kilka-kilkanaście opraw w sezonie; derby i podwyższone ryzyko: 2–4 oprawy
  * na mecz (wyjście drużyn, start 2. połowy, w trakcie), zgody: wspólne oprawy obu sektorów. Każda oprawa inna.
  */
-export function planOpraw(s: StanGry, kd: Klub, kg: Klub, o: { derby: string | null; zgoda: string | null; puchar?: boolean; gosci: number; silaD: number; silaG: number }): PokazOprawy[] {
-  const out: PokazOprawy[] = [];
-  const okD = okazjaOprawy(s, kd, o.derby, s.kolejka, kg, o.zgoda, o.puchar);
-  const okG = o.gosci > 0 ? (o.derby ? `derby: ${o.derby} (wyjazd)` : o.zgoda ? `zgoda: ${o.zgoda}` : (o.puchar || kd.poziom < kg.poziom) ? `wielki mecz z ${narzKlubu(kd.nazwa)}` : null) : null;
-  // ile opraw: derby 2–4 u gospodarzy, zgoda 1–2 każdej stronie, wielki mecz 1–2, zwykły — zależnie od siły sceny
-  const ileD = !okD ? 0 : o.derby ? 2 + Math.floor(Math.random() * 3) : o.zgoda ? 1 + Math.floor(Math.random() * 2) : okD.startsWith("wielki") ? (o.puchar ? 2 : 1) + (Math.random() < o.silaD ? 1 : 0) : Math.random() < 0.3 + o.silaD * 0.5 ? 1 : 0; // puchar z silniejszym — 2–3 oprawy
-  const ileG = !okG ? 0 : o.derby ? 1 + Math.floor(Math.random() * 2) : o.zgoda ? 1 + Math.floor(Math.random() * 2) : Math.random() < o.silaG * 0.7 ? 1 : 0;
-  // zwykłe mecze: mocne sceny (Ekstraklasa, I liga, kluby z tradycją) też pokazują oprawy kilka-kilkanaście razy w sezonie
-  const zwykla = !okD && Math.random() < o.silaD * 0.45 ? "mecz ligowy — oprawa grup" : null;
-  const minuty = [0, 46, 30 + Math.floor(Math.random() * 10), 70 + Math.floor(Math.random() * 10)];
+export function planOpraw(s: StanGry, kd: Klub, kg: Klub, o: { derby: string | null; zgoda: string | null; puchar?: boolean; gosci: number; silaD: number; silaG: number; widzowie?: number; pogoda?: string }): PokazOprawy[] {
+  // Oprawy składa generator kibiców (engine/generatorKibicow): okazje z żywego stanu gry (derby/kosa, zgoda, jubileusz,
+  // awans, pożegnanie legendy…), siła sceny, liczba kibiców i pogoda; hasła bez wulgaryzmów; pełny opis warstw dla 3D (o.render).
+  const out: PokazOprawy[] = planOprawGen(s, kd, kg, { ...o, pogoda: o.pogoda ?? pogodaZeStanu(s, kd.miasto) });
   // wędrująca oprawa z orłami — jeśli akurat jest u gospodarza i jeszcze jej nie pokazali
   const w = s.wedrujacaOprawa;
-  if (w && w.klub === kd.nazwa && !w.pokazana) { w.pokazana = true; out.push({ o: OPRAWA_ORLY(kd), min: 0, sektor: "gospodarzy" }); minuty.shift(); }
-  for (let i = 0; i < ileD; i++) out.push({ o: nowaOprawa(s, kd, okD!, kg, o.silaD), min: minuty[i] ?? 60, sektor: "gospodarzy" });
-  if (zwykla) out.push({ o: nowaOprawa(s, kd, zwykla, kg, o.silaD), min: Math.random() < 0.6 ? 0 : 46, sektor: "gospodarzy" });
-  for (let i = 0; i < ileG; i++) out.push({ o: nowaOprawa(s, kg, okG!, kd, o.silaG), min: [1, 47, 65][i] ?? 75, sektor: "gosci" });
+  if (w && w.klub === kd.nazwa && !w.pokazana) { w.pokazana = true; for (const p of out) if (p.sektor === "gospodarzy" && p.min === 0) p.min = 3; out.unshift({ o: OPRAWA_ORLY(kd), min: 0, sektor: "gospodarzy" }); }
   return out.sort((a, b) => a.min - b.min);
 }
 

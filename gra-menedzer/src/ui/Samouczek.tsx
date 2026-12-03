@@ -4,9 +4,13 @@ import { Modal, Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
+import { SCIEZKI } from "../data/sciezki";
+
+/** Liczba województw w grze (z danych ścieżek — nowe województwa wchodzą automatycznie; bez „Losowego regionu”). */
+const LICZBA_WOJ = new Set(SCIEZKI.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size;
 
 const KROKI: [string, string, string][] = [
-  ["👋", "Witaj, trenerze!", "Prowadzisz polski klub — od klasy C po Ekstraklasę, w 10 województwach. Grasz dzień po dniu: treningi, mecze, transfery, budowy, kibice, media."],
+  ["👋", "Witaj, trenerze!", `Prowadzisz polski klub — od klasy C po Ekstraklasę, w ${LICZBA_WOJ} województwach. Grasz dzień po dniu: treningi, mecze, transfery, budowy, kibice, media.`],
   ["📅", "Kalendarz jak w Football Managerze", "Pasek tygodnia na pulpicie i 📅 Miesiąc. Dotknij dnia, by zaplanować zajęcia (trening, odnowa, wideo, sparing, integracja…). Widok roku i kolejne sezony — dotknij nazwy miesiąca."],
   ["🏋", "Trening — na żywo albo symulacja", "W dzień treningu wybierz 📺 Trening na żywo: boisko 3D, cały sztab, ćwiczenia, intensywność, pochwały i decyzje. Albo po prostu „Dalej” — sztab poprowadzi zajęcia."],
   ["⏳", "Przed meczem", "📺 Na żywo → szatnia (przebranie, rozmowy), rozgrzewka 3D, Twoja mowa — albo „Zasymuluj przedmecz”. Potem wyjście z tunelu i mecz w 3D."],

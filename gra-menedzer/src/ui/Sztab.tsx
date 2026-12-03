@@ -153,7 +153,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
 
             <Text style={[st.naglowek, { marginTop: 12 }]}>Licencja i języki</Text>
             {/* licencja trenerska UEFA */}
-            {(() => { const cel = nastepnaLicencja(s); const wym = wymaganaLicencja(s.kluby[s.mojKlub].poziom, s.ligi[s.kluby[s.mojKlub].poziom - 1]?.nazwa); const k = cel ? KURSY[cel] : null; return (
+            {(() => { const cel = nastepnaLicencja(s); const wym = wymaganaLicencja(s.kluby[s.mojKlub].poziom, s.ligi[s.kluby[s.mojKlub].poziom - 1]?.nazwa, s.sciezka); const k = cel ? KURSY[cel] : null; return (
               <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10 }]}>
                 <Text style={st.naglowek}>🎓 Licencja trenerska UEFA</Text>
                 <Text style={st.maly}>Masz: <Text style={{ color: K.tekst, fontWeight: "800" }}>UEFA {s.trenerLicencja ?? "C"}</Text> · Twoja liga wymaga: UEFA {wym} · dorobek: {punktyDorobku(s)} pkt</Text>

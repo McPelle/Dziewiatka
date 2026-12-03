@@ -2,29 +2,35 @@
  "368": {
   "status": "nowy",
   "klucz": "368",
-  "zrodlo": "https://static.regiowyniki.pl/flags/368.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-gornik-konin-png-1044.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#7090b0"
-  ]
+   "#1050b0",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/368.jpg"
  },
  "1475": {
   "status": "nowy",
   "klucz": "1475",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1475.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-pogon-nowe-skalmierzyce-png-1076.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#301050"
-  ]
+   "#101050"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1475.jpg"
  },
  "3567": {
   "status": "nowy",
   "klucz": "3567",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/9/3bdaa61fcfebf8cd07fef3d5e14ad72759eb28.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-mieszko-gniezno-png-1484.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#1070b0"
-  ]
+   "#1070b0",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/9/3bdaa61fcfebf8cd07fef3d5e14ad72759eb28.png"
  },
  "3728": {
   "status": "nowy",
@@ -38,56 +44,68 @@
  "3613": {
   "status": "nowy",
   "klucz": "3613",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3613.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-piast-kobylnica-png-1188.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#105090",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3613.jpg"
  },
  "3584": {
   "status": "nowy",
   "klucz": "3584",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3584.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-obra-1912-koscian-png-1004.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#d03030",
-   "#f0f0f0"
-  ]
+   "#f0f0f0",
+   "#1090d0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3584.jpg"
  },
  "3660": {
   "status": "nowy",
   "klucz": "3660",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/a/1b2a1fe659b6a7bdb38987df8adfc00e7dd2c8.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/fc-polonia-golina-png-951.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#1090d0"
-  ]
+   "#301010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/a/1b2a1fe659b6a7bdb38987df8adfc00e7dd2c8.jpg"
  },
  "3639": {
   "status": "nowy",
   "klucz": "3639",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/e/a034ec7109163fd05882a53cf9493b5ab5c44b.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-kania-gostyn-png-1207.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#d0f0f0"
-  ]
+   "#103070"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/e/a034ec7109163fd05882a53cf9493b5ab5c44b.jpg"
  },
  "3631": {
   "status": "nowy",
   "klucz": "3631",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3631.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/chks-polonia-chodziez-png-946.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0d010",
    "#f01030"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3631.jpg"
  },
  "360": {
   "status": "nowy",
   "klucz": "360",
-  "zrodlo": "https://static.regiowyniki.pl/flags/360.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-polonia-1912-leszno-png-2036.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#f0f0d0"
-  ]
+   "#d03030"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/360.jpg"
  },
  "3592": {
   "status": "nowy",
@@ -101,47 +119,57 @@
  "3612": {
   "status": "nowy",
   "klucz": "3612",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3612.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/sks-warta-srem-png-1281.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#301070"
-  ]
+   "#3090b0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3612.jpg"
  },
  "1470": {
   "status": "nowy",
   "klucz": "1470",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1470.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kks-astra-krotoszyn-jpg-1013.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#103070"
-  ]
+   "#303050"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1470.jpg"
  },
  "3865": {
   "status": "nowy",
   "klucz": "3865",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3865.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ssnc-meblorz-swarzedz-jpg-1278.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f01010",
+   "#f03030",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3865.jpg"
  },
  "3573": {
   "status": "nowy",
   "klucz": "3573",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3573.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mgks-huragan-pobiedziska-png-1199.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#d03010",
+   "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3573.jpg"
  },
  "359": {
   "status": "nowy",
   "klucz": "359",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/d/34231a3c5eaa8fcf7aa7972de5070ceb110324.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-nielba-wagrowiec-jpg-1209.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f010",
    "#303010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/d/34231a3c5eaa8fcf7aa7972de5070ceb110324.png"
  },
  "355": {
   "status": "nowy",
@@ -155,83 +183,90 @@
  "3859": {
   "status": "nowy",
   "klucz": "3859",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/7/5c83aab00cac4d9e476202c69c710d92f7864c.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-avia-kamionki-png-1027.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#1090d0",
-   "#1090b0"
-  ]
+   "#1070d0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/7/5c83aab00cac4d9e476202c69c710d92f7864c.png"
  },
  "3565": {
   "status": "nowy",
   "klucz": "3565",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3565.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/warta-miedzychod-png-1309.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
-  ]
- },
- "7384": {
-  "status": "nowy",
-  "klucz": "7384",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7384.jpg",
-  "kolory": [
-   "#109050",
-   "#109030"
-  ]
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3565.jpg"
  },
  "3623": {
   "status": "nowy",
   "klucz": "3623",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/d/8a0f520a926626e17a533421e84c0541417237.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-welna-skoki-png-1108.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#107010"
-  ]
+   "#105010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/d/8a0f520a926626e17a533421e84c0541417237.png"
  },
  "7271": {
   "status": "nowy",
   "klucz": "7271",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7271.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-pila-jpg-1006.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
    "#f01010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/7271.jpg"
  },
  "366": {
   "status": "nowy",
   "klucz": "366",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/1/0082ca0caa28341677c6e1dfeeff0741ca130d.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-lubuszanin-trzcianka-png-1897.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#70b0f0",
+   "#b0d0f0",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/1/0082ca0caa28341677c6e1dfeeff0741ca130d.jpg"
  },
  "3726": {
   "status": "nowy",
   "klucz": "3726",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/6/033768fd4e0c8f2c25aad09a63774971f1b0c3.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-zamek-golancz-jpg-979.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#1010d0",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/6/033768fd4e0c8f2c25aad09a63774971f1b0c3.png"
  },
  "3566": {
   "status": "nowy",
   "klucz": "3566",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3566.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-sparta-oborniki-png-1223.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#50b050",
-   "#f0f0f0"
-  ]
+   "#10b050",
+   "#d0d0d0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3566.jpg"
  },
  "3570": {
   "status": "nowy",
   "klucz": "3570",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/e/0618eedc6d86f61b6645b6afa8f3d64a2dd995.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-tarnovia-tarnowo-podgorne-png-976.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#50b050",
-   "#d0b070"
-  ]
+   "#f0f0f0",
+   "#50b030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/e/0618eedc6d86f61b6645b6afa8f3d64a2dd995.png"
  },
  "3606": {
   "status": "nowy",
@@ -245,29 +280,35 @@
  "3624": {
   "status": "nowy",
   "klucz": "3624",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/d/904c203a0853b3362da400d7ad3e33b6d67799.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mlks-hydropex-sparta-zlotow-jpg-1230.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#305090",
-   "#b01030"
-  ]
+   "#d03030",
+   "#105090"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/d/904c203a0853b3362da400d7ad3e33b6d67799.jpg"
  },
  "3603": {
   "status": "nowy",
   "klucz": "3603",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3603.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-obra-zbaszyn-jpg-1060.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#d03010",
-   "#f0f0f0"
-  ]
+   "#101010",
+   "#b01010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3603.jpg"
  },
  "3625": {
   "status": "nowy",
   "klucz": "3625",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/c/b3f8de6db412daf854c86ae74dcb7eafdf3407.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-polonia-jastrowie-jpg-1218.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/c/b3f8de6db412daf854c86ae74dcb7eafdf3407.jpg"
  },
  "3632": {
   "status": "nowy",
@@ -281,11 +322,13 @@
  "3598": {
   "status": "nowy",
   "klucz": "3598",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3598.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-sparta-szamotuly-png-1225.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#301070"
-  ]
+   "#f01030"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3598.jpg"
  },
  "3688": {
   "status": "nowy",
@@ -299,38 +342,46 @@
  "3720": {
   "status": "nowy",
   "klucz": "3720",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3720.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-notec-dziembowo-jpg-1178.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#303030",
    "#1090d0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3720.jpg"
  },
  "7382": {
   "status": "nowy",
   "klucz": "7382",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/c/4da938f2830d54182e553b058a441b63272023.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/uks-srem-jpg-1302.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#309030",
-   "#f0f0f0"
-  ]
+   "#109010",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/c/4da938f2830d54182e553b058a441b63272023.jpg"
  },
  "3699": {
   "status": "nowy",
   "klucz": "3699",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3699.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/wiara-lecha-poznan-png-1816.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
-  ]
+   "#1070b0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3699.jpg"
  },
  "3614": {
   "status": "nowy",
   "klucz": "3614",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/3/1330e41d48bfef1edec25c645a37eaa7f25177.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/tms-stella-lubon-jpg-1283.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0b010",
-   "#101010"
-  ]
+   "#101010",
+   "#f0b010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/3/1330e41d48bfef1edec25c645a37eaa7f25177.jpg"
  },
  "3704": {
   "status": "nowy",
@@ -344,20 +395,24 @@
  "3662": {
   "status": "nowy",
   "klucz": "3662",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/b/46a5eb2713e30ac30bf6b12c22fade4c1c47e4.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-wilki-wilczyn-jpg-1742.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#1090d0",
-   "#f0f010"
-  ]
+   "#f0f010",
+   "#10b0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/b/46a5eb2713e30ac30bf6b12c22fade4c1c47e4.png"
  },
  "8966": {
   "status": "nowy",
   "klucz": "8966",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8966.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/orkan-pompa-team-jaroslawiec-png-1926.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
-   "#f0f0f0"
-  ]
+   "#f0f010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8966.jpg"
  },
  "8765": {
   "status": "nowy",
@@ -380,29 +435,35 @@
  "3609": {
   "status": "nowy",
   "klucz": "3609",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/0/867dce4f06a93c4226b1fee5978defe6e79603.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-klos-zaniemysl-png-1051.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#303050",
-   "#d0d0d0"
-  ]
+   "#f0f0f0",
+   "#1090f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/0/867dce4f06a93c4226b1fee5978defe6e79603.png"
  },
  "3587": {
   "status": "nowy",
   "klucz": "3587",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3587.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-olimpia-kolo-jpeg-1214.jpeg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#b09070"
-  ]
+   "#d0b030"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3587.jpg"
  },
  "3591": {
   "status": "nowy",
   "klucz": "3591",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/f/3412fec8c5e793a25c3388b48ce11ee423eef2.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/skp-slupca-jpg-1265.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#1070b0"
-  ]
+   "#3070b0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/f/3412fec8c5e793a25c3388b48ce11ee423eef2.png"
  },
  "3569": {
   "status": "nowy",
@@ -416,11 +477,13 @@
  "3666": {
   "status": "nowy",
   "klucz": "3666",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/2/d99b187b55f45268f7dfae685e0bb97fef1786.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mgks-tulisia-tuliszkow-png-1200.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#1090d0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/2/d99b187b55f45268f7dfae685e0bb97fef1786.png"
  },
  "3710": {
   "status": "nowy",
@@ -434,11 +497,13 @@
  "3667": {
   "status": "nowy",
   "klucz": "3667",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3667.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-polanin-strzalkowo-jpg-1078.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3667.jpg"
  },
  "3658": {
   "status": "nowy",
@@ -452,38 +517,46 @@
  "399": {
   "status": "nowy",
   "klucz": "399",
-  "zrodlo": "https://static.regiowyniki.pl/flags/399.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/jks-jarota-jarocin-jpg-994.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#301070",
-   "#301050"
-  ]
+   "#101030",
+   "#f0f010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/399.jpg"
  },
  "3778": {
   "status": "nowy",
   "klucz": "3778",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/3/f8b04d0ce1fa5f4880236723f9ad11bf87ff23.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-orzel-kaweczyn-jpg-967.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f01010",
-   "#d01010"
-  ]
+   "#d01010",
+   "#70b030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/3/f8b04d0ce1fa5f4880236723f9ad11bf87ff23.png"
  },
  "3765": {
   "status": "nowy",
   "klucz": "3765",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/7/9c9d65eb00d4ece6cad9c202a9682f0f565545.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-korona-piaski-png-1130.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#305090",
-   "#105090"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/7/9c9d65eb00d4ece6cad9c202a9682f0f565545.png"
  },
  "3946": {
   "status": "nowy",
   "klucz": "3946",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3946.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-centra-1946-ostrow-wielkopolski-jpg-1002.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#1070d0"
-  ]
+   "#505090"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3946.jpg"
  },
  "3804": {
   "status": "nowy",
@@ -506,11 +579,13 @@
  "3642": {
   "status": "nowy",
   "klucz": "3642",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/1/1d1d239a7412efa037b24b362b158625465656.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-rawia-welbet-rawicz-jpg-1007.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#f03030"
-  ]
+   "#303030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/1/1d1d239a7412efa037b24b362b158625465656.png"
  },
  "9369": {
   "status": "brak"
@@ -518,11 +593,13 @@
  "3800": {
   "status": "nowy",
   "klucz": "3800",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/e/6f78b18bdc2cc32c04b3d8642fe71f8e7194e9.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-zawisza-leka-opatowska-jpg-1146.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#305090",
    "#f0f010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/e/6f78b18bdc2cc32c04b3d8642fe71f8e7194e9.png"
  },
  "7376": {
   "status": "nowy",
@@ -536,20 +613,24 @@
  "1482": {
   "status": "nowy",
   "klucz": "1482",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/2/36ef126ed5e78e83d3fc934a1944c101e8806c.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-sokol-bralin-png-1137.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#101010"
-  ]
+   "#101010",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/2/36ef126ed5e78e83d3fc934a1944c101e8806c.jpg"
  },
  "1478": {
   "status": "nowy",
   "klucz": "1478",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1478.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kkp-polonia-1908-marcinki-kepno-png-997.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#105090",
-   "#f0f0f0"
-  ]
+   "#f07010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1478.jpg"
  },
  "3758": {
   "status": "nowy",
@@ -572,29 +653,35 @@
  "3580": {
   "status": "nowy",
   "klucz": "3580",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/5/8945dc368e5d7918ae26c76e41aa6e3e33e1cd.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-dabroczanka-pepowo-png-1123.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#109010",
-   "#f03010"
-  ]
+   "#109050",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/5/8945dc368e5d7918ae26c76e41aa6e3e33e1cd.png"
  },
  "3898": {
   "status": "nowy",
   "klucz": "3898",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/7/db69bcaf2f3756a7847b8b62c8e9a9eadeeaa1.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/korona-wilkowice-jpg-1023.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#109010",
-   "#101010"
-  ]
+   "#f0d010",
+   "#301030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/7/db69bcaf2f3756a7847b8b62c8e9a9eadeeaa1.png"
  },
  "3713": {
   "status": "nowy",
   "klucz": "3713",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/4/7bfd731b21d3617c02f4c00524dbaf269e4edc.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/sokol-koscierzyn-wielki-jpeg-1270.jpeg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#30b090",
-   "#b0b070"
-  ]
+   "#101010",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/4/7bfd731b21d3617c02f4c00524dbaf269e4edc.jpg"
  },
  "6984": {
   "status": "nowy",
@@ -608,56 +695,68 @@
  "3715": {
   "status": "nowy",
   "klucz": "3715",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/3/a/b576593171a4e36be6c2d3c26f56bfa9a709ea.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/tsk-orzel-osiek-nad-notecia-jpg-1501.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#30b0f0",
-   "#103030"
-  ]
+   "#10b0f0",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/3/a/b576593171a4e36be6c2d3c26f56bfa9a709ea.jpg"
  },
  "3633": {
   "status": "nowy",
   "klucz": "3633",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/5/d236000e6beacc9dc64b9cc7155db0603a3e7a.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-unia-wapno-png-1140.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
    "#f0b010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/5/d236000e6beacc9dc64b9cc7155db0603a3e7a.png"
  },
  "3568": {
   "status": "nowy",
   "klucz": "3568",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/4/31215f72f2307758577a06286d992ae76f6836.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-lesnik-margonin-png-1054.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/4/31215f72f2307758577a06286d992ae76f6836.jpg"
  },
  "3634": {
   "status": "nowy",
   "klucz": "3634",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/0/46b80d4af80fb52dff0335c17cfd3daf186510.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-pogon-lobzenica-png-1074.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f01010",
-   "#f0d0b0"
-  ]
+   "#f0f0f0",
+   "#f03010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/0/46b80d4af80fb52dff0335c17cfd3daf186510.jpg"
  },
  "3722": {
   "status": "nowy",
   "klucz": "3722",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/0/1155b12fb4a21830fa1a19cd9a4a00e2df68c9.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/notec-miasteczko-krajenskie-png-1406.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#105090",
-   "#f0f0f0"
-  ]
+   "#f0f0f0",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/0/1155b12fb4a21830fa1a19cd9a4a00e2df68c9.png"
  },
  "3635": {
   "status": "nowy",
   "klucz": "3635",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/2/3f415915a39d870a672d66f7bb81f6f1c116b5.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-sokol-szamocin-png-1093.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f03030",
-   "#d03030"
-  ]
+   "#109010",
+   "#707030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/2/3f415915a39d870a672d66f7bb81f6f1c116b5.jpg"
  },
  "3622": {
   "status": "nowy",
@@ -671,29 +770,35 @@
  "3730": {
   "status": "nowy",
   "klucz": "3730",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3730.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-unia-ujscie-jpg-1009.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#d0d0d0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3730.jpg"
  },
  "3727": {
   "status": "nowy",
   "klucz": "3727",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/2/b2f466cbff5a5785598845b9cea1e5c3621b2e.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-notec-rosko-jpg-1179.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#107030"
-  ]
+   "#105030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/2/b2f466cbff5a5785598845b9cea1e5c3621b2e.jpg"
  },
  "3571": {
   "status": "nowy",
   "klucz": "3571",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/1/b528c5955bee43b9255108ad9569659a73cdce.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-iskra-szydlowo-png-960.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0d010",
-   "#101030"
-  ]
+   "#f0f010",
+   "#303030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/1/b528c5955bee43b9255108ad9569659a73cdce.jpg"
  },
  "9006": {
   "status": "nowy",
@@ -707,20 +812,24 @@
  "3637": {
   "status": "nowy",
   "klucz": "3637",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3637.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-iskra-krajenka-jpg-1172.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f01010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3637.jpg"
  },
  "3627": {
   "status": "nowy",
   "klucz": "3627",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/6/6ee9506439ef1279d98c9c9d8e574eb3d8c130.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/glks-wysoka-jpg-985.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#d03030",
+   "#f03030",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/6/6ee9506439ef1279d98c9c9d8e574eb3d8c130.jpg"
  },
  "6805": {
   "status": "nowy",
@@ -734,29 +843,35 @@
  "3867": {
   "status": "nowy",
   "klucz": "3867",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/e/f4279e07c0f55261a0118ccd2fb95b96502d20.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/antares-zalasewo-png-wersja-podstawowa-1666.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#5050b0"
-  ]
+   "#3070b0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/e/f4279e07c0f55261a0118ccd2fb95b96502d20.png"
  },
  "3698": {
   "status": "nowy",
   "klucz": "3698",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/9/1080d0eaf460dca4aada33110954a38a9ba658.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-concordia-murowana-goslina-png-1204.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f01030",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/9/1080d0eaf460dca4aada33110954a38a9ba658.jpg"
  },
  "6807": {
   "status": "nowy",
   "klucz": "6807",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/c/ae85d6b821e4d99b90bd8d01c6ab5e697f93b6.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/uks-lider-swarzedz-png-1296.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#f0f0d0"
-  ]
+   "#f01010",
+   "#f07010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/c/ae85d6b821e4d99b90bd8d01c6ab5e697f93b6.jpg"
  },
  "3619": {
   "status": "nowy",
@@ -770,65 +885,79 @@
  "3621": {
   "status": "nowy",
   "klucz": "3621",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/d/5f5dabf7d51f7ad1617de0cb515f2683efac98.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/tms-suchary-suchy-las-png-1285.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#1010f0",
-   "#f0d030"
-  ]
+   "#1070d0",
+   "#f0d010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/d/5f5dabf7d51f7ad1617de0cb515f2683efac98.jpg"
  },
  "3858": {
   "status": "nowy",
   "klucz": "3858",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/7/b86a5d83cec064023daf2ab22b3b7526894aa2.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-clescevia-kleszczewo-png-1036.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
-   "#f0f0f0"
-  ]
+   "#f0f010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/7/b86a5d83cec064023daf2ab22b3b7526894aa2.png"
  },
  "3835": {
   "status": "nowy",
   "klucz": "3835",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/5/28f944da74df845369c9055679744a052f7de4.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-warta-wartoslaw-png-1195.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f09070",
-   "#f0f0f0"
-  ]
+   "#903030",
+   "#907050"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/5/28f944da74df845369c9055679744a052f7de4.jpg"
  },
  "6830": {
   "status": "nowy",
   "klucz": "6830",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/6/3a34c8dcb52d483ffaa0da0604d8eda9f51c9d.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-sokol-miescisko-jpg-1089.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#909090",
-   "#b0b0b0"
-  ]
+   "#f0f0f0",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/6/3a34c8dcb52d483ffaa0da0604d8eda9f51c9d.jpg"
  },
  "3856": {
   "status": "nowy",
   "klucz": "3856",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/b/43b155bd7701e4414df94dc56181167474ee44.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-lipa-jpg-1131.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#10b010",
    "#101090"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/b/43b155bd7701e4414df94dc56181167474ee44.png"
  },
  "3851": {
   "status": "nowy",
   "klucz": "3851",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/e/0f4e0df55a8ef2e5d9013f57d6b7472a53f9ca.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/uks-zloci-zlotkowo-jpg-1306.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#1010f0",
-   "#f0f0f0"
-  ]
+   "#101030",
+   "#f0b030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/e/0f4e0df55a8ef2e5d9013f57d6b7472a53f9ca.jpg"
  },
  "7103": {
   "status": "nowy",
   "klucz": "7103",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/4/9a7d4df9c1f1c21a2846c25b196346fe00a631.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ap-blekitni-owinska-jpg-929.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#303050",
    "#1070b0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/4/9a7d4df9c1f1c21a2846c25b196346fe00a631.png"
  },
  "3691": {
   "status": "nowy",
@@ -842,38 +971,46 @@
  "8083": {
   "status": "nowy",
   "klucz": "8083",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8083.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-koziolek-poznan-png-1053.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
    "#f0f010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8083.jpg"
  },
  "3695": {
   "status": "nowy",
   "klucz": "3695",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/6/3ed7bfd4897a1b96481775ae150e38116976c6.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-rzemieslnik-kwilcz-png-974.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101050"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/6/3ed7bfd4897a1b96481775ae150e38116976c6.png"
  },
  "3707": {
   "status": "nowy",
   "klucz": "3707",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/a/f96697508bfc9ef12e5afef403cee6b0e6df57.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-przemyslaw-poznan-jpg-1219.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#d0d0d0",
-   "#707070"
-  ]
+   "#f0f0f0",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/a/f96697508bfc9ef12e5afef403cee6b0e6df57.png"
  },
  "6835": {
   "status": "nowy",
   "klucz": "6835",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/c/19476a3c6b32b72d18b535688633437471cda8.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-otorowo-jpg-1185.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#301030",
    "#50b050"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/c/19476a3c6b32b72d18b535688633437471cda8.jpg"
  },
  "6478": {
   "status": "nowy",
@@ -887,29 +1024,35 @@
  "3646": {
   "status": "nowy",
   "klucz": "3646",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/4/6485b2172b1e5f3885e5a327cf19264dd95743.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mlks-orkan-chorzemin-jpg-1235.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#101090"
-  ]
+   "#103070"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/4/6485b2172b1e5f3885e5a327cf19264dd95743.jpg"
  },
  "3595": {
   "status": "nowy",
   "klucz": "3595",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/f/568fd156416b386afd799421b952a8aebff94d.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-wielkopolska-komorniki-png-1141.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#10b030",
-   "#d0d030"
-  ]
+   "#109030",
+   "#b09070"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/f/568fd156416b386afd799421b952a8aebff94d.jpg"
  },
  "3605": {
   "status": "nowy",
   "klucz": "3605",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/4/2441be5d23aec679f768535f0b4e2e0234d004.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-patria-buk-png-1217.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#30f010"
-  ]
+   "#f0b010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/4/2441be5d23aec679f768535f0b4e2e0234d004.jpg"
  },
  "3864": {
   "status": "nowy",
@@ -923,47 +1066,57 @@
  "3746": {
   "status": "nowy",
   "klucz": "3746",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/6/a0307745c84a0e995bfdbbdfa5fe080498327d.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/cks-helios-czempin-png-947.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#1090d0",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/6/a0307745c84a0e995bfdbbdfa5fe080498327d.png"
  },
  "3846": {
   "status": "nowy",
   "klucz": "3846",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/3/a751f42f89227a91d5aea8f1145722ecd4a603.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-canarinhos-skorzewo-png-1035.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#1070b0",
-   "#f0f030"
-  ]
+   "#101030",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/3/a751f42f89227a91d5aea8f1145722ecd4a603.png"
  },
  "3596": {
   "status": "nowy",
   "klucz": "3596",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/2/3e62ad94bb570e4b67047bc0a327fc8e35482a.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/orkan-konarzewo-jpg-1246.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#301070"
-  ]
+   "#f07010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/2/3e62ad94bb570e4b67047bc0a327fc8e35482a.jpg"
  },
  "3744": {
   "status": "nowy",
   "klucz": "3744",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/a/cda191593ab6bbeafc7ae843c8f08630496fb3.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-dab-keblowo-png-1121.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#3050d0",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/a/cda191593ab6bbeafc7ae843c8f08630496fb3.jpg"
  },
  "3575": {
   "status": "nowy",
   "klucz": "3575",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/8/f0594398815702d2c31a41ac91ed48762df12e.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-1920-mosina-jpg-1024.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#10b0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/8/f0594398815702d2c31a41ac91ed48762df12e.png"
  },
  "9677": {
   "status": "brak"
@@ -971,38 +1124,46 @@
  "3676": {
   "status": "nowy",
   "klucz": "3676",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3676.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-promien-opalenica-png-1082.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#103070"
-  ]
+   "#301070"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3676.jpg"
  },
  "3671": {
   "status": "nowy",
   "klucz": "3671",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/c/24d956506b3c7a0625e1b984ff273937cf1b25.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ts-orzel-granowo-png-1291.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#101010",
-   "#f01010"
-  ]
+   "#30b0f0",
+   "#d0d0d0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/c/24d956506b3c7a0625e1b984ff273937cf1b25.jpg"
  },
  "3601": {
   "status": "nowy",
   "klucz": "3601",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/f/b48c56b8e6fa89db55ffcce13ddacdb74937c9.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-spojnia-strykowo-png-1194.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f010",
-   "#1010b0"
-  ]
+   "#f0f030",
+   "#105090"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/f/b48c56b8e6fa89db55ffcce13ddacdb74937c9.jpg"
  },
  "3682": {
   "status": "nowy",
   "klucz": "3682",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/6/1dbd62a67f5deb17a3b42ed7c135feaa687724.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/nks-niepruszewo-png-1239.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#105050",
-   "#103050"
-  ]
+   "#f0f0f0",
+   "#103070"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/6/1dbd62a67f5deb17a3b42ed7c135feaa687724.jpg"
  },
  "3602": {
   "status": "nowy",
@@ -1016,47 +1177,57 @@
  "1468": {
   "status": "nowy",
   "klucz": "1468",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/8/f39968a72b1a02b486d45037c31117d68ef7a9.gif",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ap-bialy-orzel-kozmin-wielkopolski-png-923.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#d0d0f0",
-   "#303090"
-  ]
+   "#f0f0f0",
+   "#90b0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/8/f39968a72b1a02b486d45037c31117d68ef7a9.gif"
  },
  "3757": {
   "status": "nowy",
   "klucz": "3757",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/6/877494d8636638fd61cef4f16950d4dca5e821.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ruch-bojanowo-jpeg-1262.jpeg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f010",
-   "#b0d010"
-  ]
+   "#309010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/6/877494d8636638fd61cef4f16950d4dca5e821.png"
  },
  "3647": {
   "status": "nowy",
   "klucz": "3647",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3647.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/rydzyniak-rydzyna-jpg-1263.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3647.jpg"
  },
  "3756": {
   "status": "nowy",
   "klucz": "3756",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3756.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/luks-stare-bojanowo-png-1316.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#907030",
-   "#503010"
-  ]
+   "#f0f030",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3756.jpg"
  },
  "3588": {
   "status": "nowy",
   "klucz": "3588",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/7/40a19d719f4f014a83fe21d8993883441729b0.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/pks-racot-png-1251.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#305070",
-   "#f0f0f0"
-  ]
+   "#f0f0f0",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/7/40a19d719f4f014a83fe21d8993883441729b0.jpg"
  },
  "3653": {
   "status": "nowy",
@@ -1070,20 +1241,24 @@
  "3640": {
   "status": "nowy",
   "klucz": "3640",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/0/dded704bb765cb30fd51b13af710e417b4cdde.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-pogon-smigiel-jpg-1077.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
-  ]
+   "#d0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/0/dded704bb765cb30fd51b13af710e417b4cdde.png"
  },
  "7473": {
   "status": "nowy",
   "klucz": "7473",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/4/e46c69260dd95faab7d996014c592139628f47.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mts-pawlowice-jpg-1238.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/4/e46c69260dd95faab7d996014c592139628f47.jpg"
  },
  "6822": {
   "status": "nowy",
@@ -1097,74 +1272,90 @@
  "3938": {
   "status": "nowy",
   "klucz": "3938",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3938.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-cielcza-png-1159.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#b0b0d0"
-  ]
+   "#305090",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3938.jpg"
  },
  "3895": {
   "status": "nowy",
   "klucz": "3895",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3895.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-blekitni-kakolewo-png-1028.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#70d0f0",
-   "#70b0d0"
-  ]
+   "#101010",
+   "#1050b0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3895.jpg"
  },
  "3742": {
   "status": "nowy",
   "klucz": "3742",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3742.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/sks-helios-bucz-png-1964.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#101030",
-   "#103070"
-  ]
+   "#10b0f0",
+   "#1090f0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3742.jpg"
  },
  "3645": {
   "status": "nowy",
   "klucz": "3645",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/e/243f1489c4daa025a563af46f767b7c20d9578.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-wisla-borek-wielkopolski-jpg-1143.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#109050",
-   "#f0f0f0"
-  ]
+   "#109030",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/e/243f1489c4daa025a563af46f767b7c20d9578.jpg"
  },
  "3751": {
   "status": "nowy",
   "klucz": "3751",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/d/2b807ee57a3cf345ec4d9525ced31dc9968165.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/brenewia-wijewo-jpg-943.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f010",
-   "#101090"
-  ]
+   "#101010",
+   "#f0f010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/d/2b807ee57a3cf345ec4d9525ced31dc9968165.jpg"
  },
  "7648": {
   "status": "nowy",
   "klucz": "7648",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7648.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-jaraczewo-jpg-962.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f010",
-   "#d0d030"
-  ]
+   "#b0b030"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/7648.jpg"
  },
  "3708": {
   "status": "nowy",
   "klucz": "3708",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3708.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-zawisza-dolsk-png-1145.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#303010",
+   "#303030",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3708.jpg"
  },
  "3907": {
   "status": "nowy",
   "klucz": "3907",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/3/6f8192715036fa080559cc894f58876d6ec143.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-plomien-opatow-png-1190.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#101010"
-  ]
+   "#f01010",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/3/6f8192715036fa080559cc894f58876d6ec143.jpg"
  },
  "3582": {
   "status": "nowy",
@@ -1178,11 +1369,13 @@
  "1469": {
   "status": "nowy",
   "klucz": "1469",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/6/521f74d26d31e4b8a4191605db668e1063751a.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-stal-pleszew-png-1100.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#b09010",
-   "#907010"
-  ]
+   "#f0f010",
+   "#f0d010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/6/521f74d26d31e4b8a4191605db668e1063751a.jpg"
  },
  "1481": {
   "status": "nowy",
@@ -1196,11 +1389,13 @@
  "3940": {
   "status": "nowy",
   "klucz": "3940",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3940.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-ogniwo-lakociny-png-1133.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#303030"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3940.jpg"
  },
  "6980": {
   "status": "brak"
@@ -1208,11 +1403,13 @@
  "3802": {
   "status": "nowy",
   "klucz": "3802",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3802.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-slupia-jpg-1008.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
-  ]
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3802.jpg"
  },
  "3799": {
   "status": "nowy",
@@ -1226,11 +1423,13 @@
  "3806": {
   "status": "nowy",
   "klucz": "3806",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3806.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-centra-1946-ostrow-wielkopolski-jpg-1002.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#303050"
-  ]
+   "#505090"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3806.jpg"
  },
  "1477": {
   "status": "nowy",
@@ -1256,11 +1455,13 @@
  "1483": {
   "status": "nowy",
   "klucz": "1483",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/7/403b9cef35ec2165f03df53167bc657b1d6dfa.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-piast-czekanow-jpg-1134.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#101010",
-   "#f09010"
-  ]
+   "#f0f0f0",
+   "#303030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/7/403b9cef35ec2165f03df53167bc657b1d6dfa.jpg"
  },
  "3798": {
   "status": "brak"
@@ -1277,38 +1478,46 @@
  "3941": {
   "status": "nowy",
   "klucz": "3941",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3941.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-huragan-szczury-jpg-1049.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f050",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3941.jpg"
  },
  "3817": {
   "status": "nowy",
   "klucz": "3817",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/6/3cee3ce0171bea50c715149ab9432efae97d9c.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/cks-zbiersk-png-948.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#109010"
-  ]
+   "#303030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/6/3cee3ce0171bea50c715149ab9432efae97d9c.jpg"
  },
  "402": {
   "status": "nowy",
   "klucz": "402",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/d/eea48f4e11986c01a9aa9d67d670eb19d0a249.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mgks-tur-1921-turek-png-1201.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f010",
    "#109030"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/d/eea48f4e11986c01a9aa9d67d670eb19d0a249.png"
  },
  "1479": {
   "status": "nowy",
   "klucz": "1479",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1479.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-opatowek-jpg-1005.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
-  ]
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1479.jpg"
  },
  "3783": {
   "status": "brak"
@@ -1316,11 +1525,13 @@
  "3788": {
   "status": "nowy",
   "klucz": "3788",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3788.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-czarni-ostrowite-jpg-1161.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
-   "#307010"
-  ]
+   "#f0f010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3788.jpg"
  },
  "3779": {
   "status": "nowy",
@@ -1343,38 +1554,46 @@
  "8767": {
   "status": "nowy",
   "klucz": "8767",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/d/62bb9d77249f9908dd03e9fb60344c572e10ed.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-blekitni-psary-polskie-png-1030.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#305090",
-   "#305070"
-  ]
+   "#10b0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/d/62bb9d77249f9908dd03e9fb60344c572e10ed.jpg"
  },
  "3785": {
   "status": "nowy",
   "klucz": "3785",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/3/e/a6960c006a1cba3a75215655dbd881bc9eb120.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-zjednoczeni-rychwal-jpg-1149.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#105090",
-   "#f0f0f0"
-  ]
+   "#103090",
+   "#f0f070"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/3/e/a6960c006a1cba3a75215655dbd881bc9eb120.jpg"
  },
  "3656": {
   "status": "nowy",
   "klucz": "3656",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/a/a2c5137ffb7a350083ef12cc5e7eef15f026c9.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-sompolno-png-975.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f01010",
+   "#f03030",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/a/a2c5137ffb7a350083ef12cc5e7eef15f026c9.jpg"
  },
  "8100": {
   "status": "nowy",
   "klucz": "8100",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/f/24cbf29a66def2fc4a7982c72b880150d77444.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/zks-orly-zagorow-jpg-1745.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f03030",
-   "#f0f0f0"
-  ]
+   "#b01010",
+   "#901010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/f/24cbf29a66def2fc4a7982c72b880150d77444.jpg"
  },
  "3655": {
   "status": "nowy",
@@ -1388,20 +1607,24 @@
  "1480": {
   "status": "nowy",
   "klucz": "1480",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/c/2869c8075fdf13b5ba752f7ad99df93980e2e0.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gos-zieloni-kozminek-jpg-987.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
-   "#f0f0f0"
-  ]
+   "#109030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/c/2869c8075fdf13b5ba752f7ad99df93980e2e0.jpg"
  },
  "3787": {
   "status": "nowy",
   "klucz": "3787",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3787.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mluks-strazak-lichen-stary-png-2154.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
-   "#b0b0b0"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3787.jpg"
  },
  "3819": {
   "status": "nowy",
@@ -1424,11 +1647,13 @@
  "3626": {
   "status": "nowy",
   "klucz": "3626",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/c/5c09737dc6b155877f5c38560eab8fc439cdea.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mlks-wlokniarz-okonek-jpg-1236.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#50b030"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/c/5c09737dc6b155877f5c38560eab8fc439cdea.png"
  },
  "3719": {
   "status": "nowy",
@@ -1451,20 +1676,24 @@
  "3872": {
   "status": "nowy",
   "klucz": "3872",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/a/03dc7b393ea7b611e36e91d84899fd779ae0cf.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-blekitni-kuznica-czarnkowska-png-1029.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#107090",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/a/03dc7b393ea7b611e36e91d84899fd779ae0cf.jpg"
  },
  "3712": {
   "status": "nowy",
   "klucz": "3712",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/f/813cde7829d5cc1c860e42450a4ca5bd04b753.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/glks-zryw-sypniewo-png-986.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#107010"
-  ]
+   "#f0f0b0",
+   "#f0d090"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/f/813cde7829d5cc1c860e42450a4ca5bd04b753.jpg"
  },
  "9163": {
   "status": "nowy",
@@ -1478,20 +1707,24 @@
  "3721": {
   "status": "nowy",
   "klucz": "3721",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/a/a411d8395fc13eba4b5635bd6444011f89d0b7.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/glks-stella-bialosliwie-png-984.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#101010",
-   "#f01010"
-  ]
+   "#f01010",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/a/a411d8395fc13eba4b5635bd6444011f89d0b7.jpg"
  },
  "3723": {
   "status": "nowy",
   "klucz": "3723",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/b/423cd5b41371a55fe14bfa8751765982b60ccd.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-blyskawica-niezychowo-png-1031.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#d03030"
-  ]
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/b/423cd5b41371a55fe14bfa8751765982b60ccd.png"
  },
  "3735": {
   "status": "nowy",
@@ -1514,29 +1747,35 @@
  "3717": {
   "status": "nowy",
   "klucz": "3717",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3717.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-zjednoczeni-1963-kaczory-jpg-1012.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#303010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3717.jpg"
  },
  "3725": {
   "status": "nowy",
   "klucz": "3725",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/a/18a98022146cbdf6d9d7ccec6b672f01982fbc.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/iskra-badecz-jpg-993.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#50b0f0",
-   "#90d0f0"
-  ]
+   "#3090f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/a/18a98022146cbdf6d9d7ccec6b672f01982fbc.jpg"
  },
  "7476": {
   "status": "nowy",
   "klucz": "7476",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/b/b/bf2025902711cbdeda558152cd308ea23250f8.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-iskra-czernice-jpg-1171.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#b09090",
-   "#909090"
-  ]
+   "#f0f0f0",
+   "#b0d030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/b/bf2025902711cbdeda558152cd308ea23250f8.jpg"
  },
  "9170": {
   "status": "nowy",
@@ -1559,11 +1798,13 @@
  "3733": {
   "status": "nowy",
   "klucz": "3733",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/4/57579fd6dbd87d1886e84c2d599b8650a48634.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-fortuna-wielen-png-1206.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f010",
-   "#f0d010"
-  ]
+   "#303070",
+   "#103070"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/4/57579fd6dbd87d1886e84c2d599b8650a48634.jpg"
  },
  "9511": {
   "status": "brak"
@@ -1578,16 +1819,25 @@
   ]
  },
  "6985": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "6985",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-golnica-ryczywol-jpg-1043.jpg",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#303030",
+   "#f01030"
+  ]
  },
  "3687": {
   "status": "nowy",
   "klucz": "3687",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3687.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-orkan-objezierze-png-1062.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0d050",
-   "#f0f0f0"
-  ]
+   "#f0f0f0",
+   "#107010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3687.jpg"
  },
  "3839": {
   "status": "nowy",
@@ -1601,20 +1851,24 @@
  "3739": {
   "status": "nowy",
   "klucz": "3739",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/0/4e88dbb0fc4b739174e195468d46619c32a55a.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/wks-iskra-wyszyny-jpg-1311.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/0/4e88dbb0fc4b739174e195468d46619c32a55a.jpg"
  },
  "3736": {
   "status": "nowy",
   "klucz": "3736",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/8/3100b61dd2256880da7837f38d81f922f4e40a.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-gryf-zofiowo-png-1167.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/8/3100b61dd2256880da7837f38d81f922f4e40a.jpg"
  },
  "9166": {
   "status": "brak"
@@ -1622,11 +1876,13 @@
  "3729": {
   "status": "nowy",
   "klucz": "3729",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/3/6/1a9815e10e68b65d76a5a5eefd737ed454b4f4.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-radwan-lubasz-jpg-970.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#1090d0",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/3/6/1a9815e10e68b65d76a5a5eefd737ed454b4f4.jpg"
  },
  "3636": {
   "status": "nowy",
@@ -1649,11 +1905,13 @@
  "3617": {
   "status": "nowy",
   "klucz": "3617",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/8/e8502b72fb6bc5759a06f2a457195de6c79fd2.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-las-puszczykowo-jpg-1898.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#f0f050"
-  ]
+   "#70b030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/8/e8502b72fb6bc5759a06f2a457195de6c79fd2.png"
  },
  "3828": {
   "status": "nowy",
@@ -1665,7 +1923,14 @@
   ]
  },
  "3692": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3692",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-rokita-rokietnica-png-973.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
  },
  "3579": {
   "status": "nowy",
@@ -1691,11 +1956,13 @@
  "3862": {
   "status": "nowy",
   "klucz": "3862",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/9/2674cc4ea9f1c71eb4e6b4c20f8573c1fc644d.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-lotnik-1997-poznan-png-1058.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#1070b0",
+   "#f03030",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/9/2674cc4ea9f1c71eb4e6b4c20f8573c1fc644d.png"
  },
  "3848": {
   "status": "nowy",
@@ -1727,20 +1994,24 @@
  "3684": {
   "status": "nowy",
   "klucz": "3684",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3684.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kks-czarni-kazmierz-jpg-1015.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
-   "#f01010"
-  ]
+   "#d0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3684.jpg"
  },
  "387": {
   "status": "nowy",
   "klucz": "387",
-  "zrodlo": "https://static.regiowyniki.pl/flags/387.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-dopiewo-png-956.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#105070",
-   "#103050"
-  ]
+   "#103070",
+   "#305090"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/387.jpg"
  },
  "9084": {
   "status": "nowy",
@@ -1799,11 +2070,13 @@
  "3663": {
   "status": "nowy",
   "klucz": "3663",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/2/2/cda9704d9c86a1e82745cb5e352383b8d98643.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/nks-plomien-nekla-png-2302.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#1070b0",
-   "#f0d010"
-  ]
+   "#f0f0f0",
+   "#103050"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/2/2/cda9704d9c86a1e82745cb5e352383b8d98643.jpg"
  },
  "7970": {
   "status": "nowy",
@@ -1817,11 +2090,13 @@
  "3861": {
   "status": "nowy",
   "klucz": "3861",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3861.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-fara-pelikan-zydowo-png-1040.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#f03010"
-  ]
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3861.jpg"
  },
  "8474": {
   "status": "nowy",
@@ -1850,29 +2125,35 @@
  "3576": {
   "status": "nowy",
   "klucz": "3576",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3576.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-zjednoczeni-trzemeszno-jpg-1111.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f03030",
-   "#309030"
-  ]
+   "#10b050",
+   "#f07050"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3576.jpg"
  },
  "3705": {
   "status": "nowy",
   "klucz": "3705",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/5/b42fd962752368c7a27ab3e2779e1be0fe2a05.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-pogon-ksiaz-wielkopolski-jpg-1071.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f03030",
+   "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/5/b42fd962752368c7a27ab3e2779e1be0fe2a05.png"
  },
  "3589": {
   "status": "nowy",
   "klucz": "3589",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/d/92790bb8b16a3322bcc50b8ec65e4b1a2be826.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-grom-wolsztyn-png-1047.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#101030",
-   "#b01030"
-  ]
+   "#f01010",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/d/92790bb8b16a3322bcc50b8ec65e4b1a2be826.png"
  },
  "3673": {
   "status": "nowy",
@@ -1898,14 +2179,23 @@
  "3753": {
   "status": "nowy",
   "klucz": "3753",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/4/3871d35c260945ad5823ee5b15e082780df1da.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-gwiazda-siedlec-png-2042.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#101010",
-   "#1050b0"
-  ]
+   "#1090f0",
+   "#f01010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/4/3871d35c260945ad5823ee5b15e082780df1da.jpg"
  },
  "8768": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "8768",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ap-osir-lwowek-933.jpg",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#105090",
+   "#f0f0f0"
+  ]
  },
  "3680": {
   "status": "nowy",
@@ -1919,11 +2209,13 @@
  "3577": {
   "status": "nowy",
   "klucz": "3577",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3577.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-plomien-przyprostynia-jpg-1070.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#3090b0"
-  ]
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3577.jpg"
  },
  "3889": {
   "status": "nowy",
@@ -1937,11 +2229,13 @@
  "3674": {
   "status": "nowy",
   "klucz": "3674",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3674.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-huragan-lomnica-jpg-1170.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#1070d0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3674.jpg"
  },
  "3823": {
   "status": "nowy",
@@ -2000,20 +2294,24 @@
  "3743": {
   "status": "nowy",
   "klucz": "3743",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/6/4c4b80c90db216efd04d556236975d4cc59ced.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/promien-krzywin-png-1254.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#d0d0d0",
-   "#f0f0f0"
-  ]
+   "#f0f0f0",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/6/4c4b80c90db216efd04d556236975d4cc59ced.png"
  },
  "3649": {
   "status": "nowy",
   "klucz": "3649",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/8/cce825538bfbf41a1cdc173d24afde8c04048c.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/uks-sokol-kaszczor-jpg-1300.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f01010",
+   "#f03030",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/8/cce825538bfbf41a1cdc173d24afde8c04048c.jpg"
  },
  "9587": {
   "status": "brak"
@@ -2021,44 +2319,66 @@
  "3652": {
   "status": "nowy",
   "klucz": "3652",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/e/8f3e6a78ba769d921c5b951932da61e8ba658d.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-zjednoczeni-pudliszki-png-kolor-1147.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/e/8f3e6a78ba769d921c5b951932da61e8ba658d.png"
  },
  "3755": {
   "status": "nowy",
   "klucz": "3755",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/9/105b450fe2e21bd35ab3050235d387767737c3.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-sokol-chwalkowo-jpg-1088.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/9/105b450fe2e21bd35ab3050235d387767737c3.png"
  },
  "8108": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "8108",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-splawie-png-1098.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#b0d0d0",
+   "#90d0d0"
+  ]
  },
  "3747": {
   "status": "nowy",
   "klucz": "3747",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/f/84c78553b221a1ece7729369ab4e32a4e85fce.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/uks-grom-czacz-jpg-1294.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#1010f0",
-   "#f0d010"
-  ]
+   "#1030b0",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/f/84c78553b221a1ece7729369ab4e32a4e85fce.png"
  },
  "3754": {
   "status": "nowy",
   "klucz": "3754",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/4/38f947c2e5b2303cc425d2e86689ad1e615728.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/sarnowianka-sarnowa-jpg-1264.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#909090"
-  ]
+   "#303030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/4/38f947c2e5b2303cc425d2e86689ad1e615728.png"
  },
  "3741": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3741",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-rywal-ewmar-kurza-gora-jpg-1191.jpg",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#103050",
+   "#d01030"
+  ]
  },
  "3761": {
   "status": "nowy",
@@ -2079,7 +2399,14 @@
   ]
  },
  "8773": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "8773",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/uks-sporting-przemet-png-1301.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#303050",
+   "#101030"
+  ]
  },
  "9015": {
   "status": "nowy",
@@ -2102,11 +2429,13 @@
  "3654": {
   "status": "nowy",
   "klucz": "3654",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/2/cb2d01bf4306e776016ecf4f9f70cfc7546216.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-kasztelania-brudzew-png-1803.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#1090d0"
-  ]
+   "#1070b0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/2/cb2d01bf4306e776016ecf4f9f70cfc7546216.png"
  },
  "9135": {
   "status": "nowy",
@@ -2120,11 +2449,13 @@
  "6817": {
   "status": "nowy",
   "klucz": "6817",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/2/d2710167a07e398eb3f4c672ecefc4f77c17bd.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-piast-grodziec-png-968.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#f01030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/2/d2710167a07e398eb3f4c672ecefc4f77c17bd.jpg"
  },
  "8478": {
   "status": "nowy",
@@ -2147,11 +2478,13 @@
  "3770": {
   "status": "nowy",
   "klucz": "3770",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/6/5/e261ef0ee1722ac3723632d658a027b7c460ce.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/baszta-przedecz-jpg-1966.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#f03030"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/5/e261ef0ee1722ac3723632d658a027b7c460ce.png"
  },
  "3661": {
   "status": "nowy",
@@ -2165,20 +2498,24 @@
  "3772": {
   "status": "nowy",
   "klucz": "3772",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/5/8ecbfbd376054100b12643439d93d9459db026.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-osiek-wielki-jpg-2002.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#303030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/5/8ecbfbd376054100b12643439d93d9459db026.png"
  },
  "3774": {
   "status": "nowy",
   "klucz": "3774",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/7/14d53a3ed54ed71c386add8e38ee46df33354b.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lmks-czarni-brzezno-png-1151.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#303030"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/7/14d53a3ed54ed71c386add8e38ee46df33354b.png"
  },
  "3776": {
   "status": "nowy",
@@ -2192,20 +2529,24 @@
  "3773": {
   "status": "nowy",
   "klucz": "3773",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/6/b5d5d11e1552d6a8894a47a7bc4d64206a3c71.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-grom-malanow-jpg-1447.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f030",
-   "#f0d030"
-  ]
+   "#f0f010",
+   "#109030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/6/b5d5d11e1552d6a8894a47a7bc4d64206a3c71.jpg"
  },
  "3790": {
   "status": "nowy",
   "klucz": "3790",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/6/8d26003d66619904788a3d074b639edd7b3b2b.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-warta-pyzdry-png-1228.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#f03010"
-  ]
+   "#d0d0d0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/6/8d26003d66619904788a3d074b639edd7b3b2b.jpg"
  },
  "3818": {
   "status": "nowy",
@@ -2219,29 +2560,35 @@
  "3812": {
   "status": "nowy",
   "klucz": "3812",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/5/141d66cbd2ea81241393008bccdc17141f9890.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-iskra-prosna-sieroszewice-png-959.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#507050",
-   "#305030"
-  ]
+   "#f0d030",
+   "#d0b010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/5/141d66cbd2ea81241393008bccdc17141f9890.jpg"
  },
  "3814": {
   "status": "nowy",
   "klucz": "3814",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3814.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-victoria-skarszew-jpg-wersja-podstawowa-2496.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#f0f0d0"
-  ]
+   "#1070b0",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3814.jpg"
  },
  "397": {
   "status": "nowy",
   "klucz": "397",
-  "zrodlo": "https://static.regiowyniki.pl/flags/397.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-calisia-kalisz-png-wersja-podstawowa-2321.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#1070b0"
-  ]
+   "#1090d0",
+   "#d0b070"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/397.jpg"
  },
  "3933": {
   "status": "nowy",
@@ -2255,20 +2602,24 @@
  "6809": {
   "status": "nowy",
   "klucz": "6809",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6809.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gladiatorzy-pieruszyce-jpg-2021.jpeg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#1050b0",
-   "#d0d0d0"
-  ]
+   "#303030",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6809.jpg"
  },
  "3807": {
   "status": "nowy",
   "klucz": "3807",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3807.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-prosna-kalisz-png-1987.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#d03010",
+   "#d03030",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3807.jpg"
  },
  "7965": {
   "status": "nowy",
@@ -2280,16 +2631,25 @@
   ]
  },
  "3914": {
-  "status": "brak"
- },
- "367": {
   "status": "nowy",
-  "klucz": "367",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/2/7299a09e85fb666228a2f176b5f5d4308bc1a7.jpg",
+  "klucz": "3914",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-czarni-wierzbno-jpg-1120.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
    "#f0f0f0"
   ]
+ },
+ "367": {
+  "status": "nowy",
+  "klucz": "367",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-piast-kobylin-png-1069.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#d03030",
+   "#109050"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/2/7299a09e85fb666228a2f176b5f5d4308bc1a7.jpg"
  },
  "7206": {
   "status": "nowy",
@@ -2303,20 +2663,24 @@
  "3810": {
   "status": "nowy",
   "klucz": "3810",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/7/cc9ee4657f0affb162c0cef0de246858da907e.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-zerkow-jpg-980.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#d03010",
    "#f0f010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/7/cc9ee4657f0affb162c0cef0de246858da907e.jpg"
  },
  "3918": {
   "status": "nowy",
   "klucz": "3918",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3918.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/puks-sokoly-droszew-png-2300.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#f05050"
-  ]
+   "#1090d0",
+   "#f03030"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3918.jpg"
  },
  "6475": {
   "status": "brak"
@@ -2390,11 +2754,13 @@
  "3581": {
   "status": "nowy",
   "klucz": "3581",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/f/a/bd47781d40ae0efd5351d018fc95a07fd1dfa3.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-orzel-mroczen-png-1184.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#1050d0"
-  ]
+   "#105090",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/f/a/bd47781d40ae0efd5351d018fc95a07fd1dfa3.jpg"
  },
  "3803": {
   "status": "nowy",
@@ -2415,16 +2781,25 @@
   ]
  },
  "8101": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "8101",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-bonikowia-bonikow-png-1407.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#f0f0f0",
+   "#101010"
+  ]
  },
  "3718": {
   "status": "nowy",
   "klucz": "3718",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/b/7d97511857f919b978060f32dbaa853136b3e7.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-jednosc-zakrzewo-png-1127.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f01010",
-   "#f0f0f0"
-  ]
+   "#f03050"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/b/7d97511857f919b978060f32dbaa853136b3e7.jpg"
  },
  "3878": {
   "status": "zaslepka"
@@ -2444,11 +2819,13 @@
  "3886": {
   "status": "nowy",
   "klucz": "3886",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/8/7c4f7d11a9d6fdf41072e9712dd869ba2097ef.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gts-lipka-png-991.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#10b030",
+   "#f0f010",
    "#f0d010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/8/7c4f7d11a9d6fdf41072e9712dd869ba2097ef.png"
  },
  "9510": {
   "status": "zaslepka"
@@ -2496,7 +2873,14 @@
   "status": "brak"
  },
  "9506": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9506",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/orzel-stawnica-jpg-2381.jpg",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
  },
  "9504": {
   "status": "brak"
@@ -2504,14 +2888,23 @@
  "3875": {
   "status": "nowy",
   "klucz": "3875",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3875.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-blyskawica-bronislawki-jpg-1117.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f010",
-   "#f0f0f0"
-  ]
+   "#101010",
+   "#f0d010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3875.jpg"
  },
  "9633": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9633",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-huragan-gosciejewo-jpg-2495.jpg",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#1070b0",
+   "#f0f0f0"
+  ]
  },
  "3732": {
   "status": "nowy",
@@ -2534,20 +2927,24 @@
  "3629": {
   "status": "nowy",
   "klucz": "3629",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/c/d/62a2b52437be36816b7b51b72946fed17a4479.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/glks-sokol-damaslawek-png-983.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#105090",
-   "#f0d010"
-  ]
+   "#303090",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/c/d/62a2b52437be36816b7b51b72946fed17a4479.jpg"
  },
  "3731": {
   "status": "nowy",
   "klucz": "3731",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/7/80e31369bcfa606010d43b133aaaee5d1cbaec.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-huragan-mlynkowo-png-1048.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
-   "#109050"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/7/80e31369bcfa606010d43b133aaaee5d1cbaec.jpg"
  },
  "3874": {
   "status": "brak"
@@ -2573,11 +2970,13 @@
  "3714": {
   "status": "nowy",
   "klucz": "3714",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3714.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-orkan-smilowo-jpg-1180.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#707070"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3714.jpg"
  },
  "7974": {
   "status": "nowy",
@@ -2591,11 +2990,13 @@
  "3871": {
   "status": "nowy",
   "klucz": "3871",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3871.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-lesni-zawada-jpg-2055.jpeg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#103010",
-   "#b0b0b0"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3871.jpg"
  },
  "7378": {
   "status": "nowy",
@@ -2615,14 +3016,23 @@
  "3604": {
   "status": "nowy",
   "klucz": "3604",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3604.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/sks-warta-sierakow-jpg-1268.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#1090d0"
-  ]
+   "#d0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3604.jpg"
  },
  "9009": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9009",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/srodmiescie-wronki-png-2004.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#b01030",
+   "#f0f0f0"
+  ]
  },
  "6828": {
   "status": "nowy",
@@ -2634,10 +3044,24 @@
   ]
  },
  "9008": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9008",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gorka-wronki-png-2005.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#f0f0f0",
+   "#507090"
+  ]
  },
  "7381": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "7381",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/scs-plomien-chrzypsko-wielkie-png-1806.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#1050b0",
+   "#f0f010"
+  ]
  },
  "6829": {
   "status": "nowy",
@@ -2658,7 +3082,14 @@
   ]
  },
  "6989": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "6989",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-grom-binino-png-2382.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#101010",
+   "#d09030"
+  ]
  },
  "3737": {
   "status": "brak"
@@ -2666,11 +3097,13 @@
  "3869": {
   "status": "nowy",
   "klucz": "3869",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/d/807709ff4136c7954b8333eb564127b3e36fdf.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-lzs-tarzani-wrzeszczyna-jpeg-1210.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#10f090",
-   "#10f070"
-  ]
+   "#d03010",
+   "#70d050"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/d/807709ff4136c7954b8333eb564127b3e36fdf.jpg"
  },
  "3694": {
   "status": "nowy",
@@ -2684,14 +3117,23 @@
  "3849": {
   "status": "nowy",
   "klucz": "3849",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3849.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/hks-odlew-poznan-jpg-1560.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3849.jpg"
  },
  "3830": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3830",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-sam-jastrzebsko-stare-png-1084.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#f0f0f0",
+   "#303030"
+  ]
  },
  "3832": {
   "status": "nowy",
@@ -2709,25 +3151,36 @@
   "status": "brak"
  },
  "3689": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3689",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-gaj-wielki-png-1042.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#f0f0f0",
+   "#101010"
+  ]
  },
  "3824": {
   "status": "nowy",
   "klucz": "3824",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3824.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-borusja-boruja-koscielna-jpg-1118.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#50d0f0",
+   "#70d0f0",
    "#f0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3824.jpg"
  },
  "3594": {
   "status": "nowy",
   "klucz": "3594",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3594.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-sokol-duszniki-jpg-1138.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#101010",
-   "#f0f0f0"
-  ]
+   "#f0f0f0",
+   "#309070"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3594.jpg"
  },
  "3844": {
   "status": "brak"
@@ -2735,11 +3188,13 @@
  "3837": {
   "status": "nowy",
   "klucz": "3837",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3837.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-orzel-lowyn-png-1664.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#505050",
-   "#101030"
-  ]
+   "#f0f0f0",
+   "#303030"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3837.jpg"
  },
  "9965": {
   "status": "brak"
@@ -2750,14 +3205,23 @@
  "3678": {
   "status": "nowy",
   "klucz": "3678",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/c/534248894fcf8ccc29606e27f25ef7d13eec8e.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-korona-bukowiec-png-1744.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
    "#f0d010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/c/534248894fcf8ccc29606e27f25ef7d13eec8e.jpg"
  },
  "3842": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3842",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/grom-zebowo-png-1558.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#101090",
+   "#101070"
+  ]
  },
  "9967": {
   "status": "brak"
@@ -2778,7 +3242,14 @@
   ]
  },
  "9513": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9513",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-olympique-poznan-png-1061.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#f0f0f0",
+   "#d09010"
+  ]
  },
  "9583": {
   "status": "nowy",
@@ -2808,7 +3279,14 @@
   "status": "brak"
  },
  "9580": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9580",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-grom-gasawy-jpg-1472.jpg",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#303030",
+   "#f0f010"
+  ]
  },
  "9966": {
   "status": "brak"
@@ -2826,7 +3304,14 @@
   ]
  },
  "6832": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "6832",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-uchorowo-png-1106.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#f0f0f0",
+   "#3050d0"
+  ]
  },
  "9522": {
   "status": "brak"
@@ -2843,20 +3328,24 @@
  "3620": {
   "status": "nowy",
   "klucz": "3620",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/9/1/1faf7ecca559f6ee45bed84fabf0a8edc1cf4e.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-lechita-klecko-jpg-964.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0d010",
    "#d0f0f0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/9/1/1faf7ecca559f6ee45bed84fabf0a8edc1cf4e.png"
  },
  "7973": {
   "status": "nowy",
   "klucz": "7973",
-  "zrodlo": "https://static.regiowyniki.pl/flags/7973.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-falkowo-jpg-1039.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#301070"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/7973.jpg"
  },
  "3857": {
   "status": "nowy",
@@ -2891,11 +3380,13 @@
  "3615": {
   "status": "nowy",
   "klucz": "3615",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3615.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-lopuchowo-png-1783.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#d0d0d0"
-  ]
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3615.jpg"
  },
  "3863": {
   "status": "nowy",
@@ -2909,11 +3400,13 @@
  "3702": {
   "status": "nowy",
   "klucz": "3702",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/8/a9b339e98d461399f81b392936ec4e1c21bb16.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-czarni-czerniejewo-jpg-1119.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/8/a9b339e98d461399f81b392936ec4e1c21bb16.png"
  },
  "9126": {
   "status": "nowy",
@@ -2948,11 +3441,13 @@
  "9219": {
   "status": "nowy",
   "klucz": "9219",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/7/27d4fcb80e177a7335cb3d9bd729f4c48bbcc3.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-grom-plewiska-jpg-1045.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#103070",
-   "#b0d0f0"
-  ]
+   "#303090",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/7/27d4fcb80e177a7335cb3d9bd729f4c48bbcc3.jpg"
  },
  "9969": {
   "status": "nowy",
@@ -2993,11 +3488,13 @@
  "3843": {
   "status": "nowy",
   "klucz": "3843",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/5/fde68a0a9bd96873b6ed864cef01775638595d.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-orly-plewiska-svg-1065.svg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#d01010",
-   "#101070"
-  ]
+   "#101050"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/5/fde68a0a9bd96873b6ed864cef01775638595d.png"
  },
  "9972": {
   "status": "brak"
@@ -3050,11 +3547,13 @@
  "3827": {
   "status": "nowy",
   "klucz": "3827",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/e/4d4a6ef1a0e058818296faf93e987872b0f5fe.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-piast-jablonna-png-1135.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#b01010",
-   "#103070"
-  ]
+   "#f0f0f0",
+   "#d03030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/e/4d4a6ef1a0e058818296faf93e987872b0f5fe.png"
  },
  "3887": {
   "status": "brak"
@@ -3107,20 +3606,24 @@
  "3890": {
   "status": "nowy",
   "klucz": "3890",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3890.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-czantoria-goscieszyn-jpg-1160.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#101030",
-   "#101010"
-  ]
+   "#d0d0d0",
+   "#b0b0b0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3890.jpg"
  },
  "7205": {
   "status": "nowy",
   "klucz": "7205",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/d/0ccd076a8bd18af8c8af01662c31ef3e250b0f.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/pks-piast-poniec-jpg-1248.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f03030",
    "#105090"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/d/0ccd076a8bd18af8c8af01662c31ef3e250b0f.png"
  },
  "8106": {
   "status": "nowy",
@@ -3159,7 +3662,14 @@
   ]
  },
  "9974": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9974",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/uks-as-czempin-jpg-1293.jpg",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#30b030",
+   "#f0f010"
+  ]
  },
  "7172": {
   "status": "nowy",
@@ -3173,14 +3683,23 @@
  "9131": {
   "status": "nowy",
   "klucz": "9131",
-  "zrodlo": "https://static.regiowyniki.pl/flags/9131.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/luks-orzel-lipno-jpg-1155.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#d03010",
-   "#f0d010"
-  ]
+   "#f0f010",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/9131.jpg"
  },
  "9585": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9585",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-klos-garzyn-jpg-2499.jpg",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#101010",
+   "#b0b050"
+  ]
  },
  "8103": {
   "status": "nowy",
@@ -3227,14 +3746,23 @@
  "6476": {
   "status": "nowy",
   "klucz": "6476",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/3/e7a162ed557d7ea4292d7a25e9bf0f73a3e647.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-grom-golina-png-1162.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#b01010",
+   "#901010",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/3/e7a162ed557d7ea4292d7a25e9bf0f73a3e647.png"
  },
  "9338": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9338",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/luks-szkaradowo-jpg-1750.jpeg",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
  },
  "9976": {
   "status": "nowy",
@@ -3263,11 +3791,13 @@
  "3760": {
   "status": "nowy",
   "klucz": "3760",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/2/75ab8cb9202d521346f953c3abefc24c441e0e.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/luks-awdaniec-pakoslaw-jpg-1154.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/2/75ab8cb9202d521346f953c3abefc24c441e0e.png"
  },
  "7968": {
   "status": "nowy",
@@ -3281,47 +3811,54 @@
  "3767": {
   "status": "nowy",
   "klucz": "3767",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/d/67e80c750470f6a66318baf62426ee5325d0cb.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-grom-czeluscin-png-1781.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#101010"
-  ]
+   "#f0d050",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/d/67e80c750470f6a66318baf62426ee5325d0cb.jpg"
  },
  "3780": {
   "status": "nowy",
   "klucz": "3780",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/a/c/df83904f3cbe3b586b3d779afd0202bae890fd.jpg",
-  "kolory": [
-   "#309030",
-   "#d0f0d0"
-  ]
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-sparta-sklejka-orzechowo-png-1315.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": null,
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/a/c/df83904f3cbe3b586b3d779afd0202bae890fd.jpg"
  },
  "8439": {
   "status": "nowy",
   "klucz": "8439",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/b/2327aa3795e1cdebb1ec9ed0480c89a5fee5b6.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-zjednoczeni-wrzesnia-jpg-1410.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#303070",
    "#303050"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/b/2327aa3795e1cdebb1ec9ed0480c89a5fee5b6.jpg"
  },
  "3657": {
   "status": "nowy",
   "klucz": "3657",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/7/0bd496e39387f3c16bfb8186e1da9e7bd18407.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lgks-hetman-orchowo-png-1115.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#d03030",
-   "#d01010"
-  ]
+   "#d0b050"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/7/0bd496e39387f3c16bfb8186e1da9e7bd18407.png"
  },
  "3611": {
   "status": "nowy",
   "klucz": "3611",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/3/4/df8a8b17e9d7a1d1d46b3e29e2962dc904a752.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/glks-pelikan-niechanowo-png-982.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#101010"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/3/4/df8a8b17e9d7a1d1d46b3e29e2962dc904a752.png"
  },
  "9588": {
   "status": "nowy",
@@ -3344,11 +3881,13 @@
  "3784": {
   "status": "nowy",
   "klucz": "3784",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/9/44fedfae6ae8ef682ab9aa58c37493c5a04a67.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-warta-rumin-jpeg-1107.jpeg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
    "#d0d0d0"
-  ]
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/9/44fedfae6ae8ef682ab9aa58c37493c5a04a67.jpg"
  },
  "9978": {
   "status": "nowy",
@@ -3371,11 +3910,13 @@
  "9134": {
   "status": "nowy",
   "klucz": "9134",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/0/1/d4b660dcdf8b26c207872ac66a819c465c86a2.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/orion-skulsk-png-1245.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#b0b0b0",
-   "#305050"
-  ]
+   "#101010",
+   "#103090"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/1/d4b660dcdf8b26c207872ac66a819c465c86a2.jpg"
  },
  "9977": {
   "status": "nowy",
@@ -3389,11 +3930,13 @@
  "3665": {
   "status": "nowy",
   "klucz": "3665",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3665.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/mks-sparta-konin-png-1220.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#f0f0f0",
-   "#301070"
-  ]
+   "#f03030"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3665.jpg"
  },
  "9980": {
   "status": "brak"
@@ -3401,11 +3944,13 @@
  "3669": {
   "status": "nowy",
   "klucz": "3669",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/4/0812bb707749dc3965b496ab67710105ef3cac.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-wicher-dobra-png-1110.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
    "#101010",
-   "#109050"
-  ]
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/4/0812bb707749dc3965b496ab67710105ef3cac.png"
  },
  "7170": {
   "status": "nowy",
@@ -3428,11 +3973,13 @@
  "6818": {
   "status": "nowy",
   "klucz": "6818",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/d/7/c0bd59a3c82d8861787407b5faa40a04d3f229.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-mostki-png-2380.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#b01010",
-   "#901010"
-  ]
+   "#701010",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/7/c0bd59a3c82d8861787407b5faa40a04d3f229.jpg"
  },
  "3775": {
   "status": "brak"
@@ -3476,11 +4023,13 @@
  "3924": {
   "status": "nowy",
   "klucz": "3924",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3924.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-szczyt-szczytniki-jpg-1101.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#101070"
-  ]
+   "#303070",
+   "#d03030"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3924.jpg"
  },
  "3939": {
   "status": "nowy",
@@ -3501,16 +4050,25 @@
   ]
  },
  "3929": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3929",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ks-dragon-dzierzbin-png-1409.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
  },
  "3815": {
   "status": "nowy",
   "klucz": "3815",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3815.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/ts-liskowiak-liskow-jpg-1557.jpg",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f010",
-   "#307010"
-  ]
+   "#303030",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3815.jpg"
  },
  "3813": {
   "status": "nowy",
@@ -3554,11 +4112,13 @@
  "3792": {
   "status": "nowy",
   "klucz": "3792",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/4/7c4f05373e8189eda07c89c2981561fdca0338.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lks-czarnylas-png-1665.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#701010",
-   "#501010"
-  ]
+   "#901010",
+   "#701010"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/4/7c4f05373e8189eda07c89c2981561fdca0338.jpg"
  },
  "3942": {
   "status": "brak"
@@ -3569,17 +4129,26 @@
  "3805": {
   "status": "nowy",
   "klucz": "3805",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/4/ffaad7e53a91d67f298654449dcc317223b03d.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/lzs-siedlikow-png-1193.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#f0f0f0",
-   "#101010"
-  ]
+   "#301010",
+   "#f0f0f0"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/4/ffaad7e53a91d67f298654449dcc317223b03d.png"
  },
  "3905": {
   "status": "brak"
  },
  "3934": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3934",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/gks-zawisza-sosnie-png-1780.png",
+  "zrodloTyp": "bazaZpn",
+  "kolory": [
+   "#101010",
+   "#d0b030"
+  ]
  },
  "1472": {
   "status": "nowy",
@@ -3593,11 +4162,13 @@
  "1471": {
   "status": "nowy",
   "klucz": "1471",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/7/3/212d27be6e0abfbddd0bf53eb236418f8a37ed.png",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/glks-barycz-jankow-przygodzki-png-981.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#b01010",
-   "#107010"
-  ]
+   "#b03030",
+   "#507030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/3/212d27be6e0abfbddd0bf53eb236418f8a37ed.png"
  },
  "9982": {
   "status": "brak"
@@ -3623,16 +4194,27 @@
  "3910": {
   "status": "nowy",
   "klucz": "3910",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/4/f/075821e418275b1d82389fe073f473d7cb0042.jpg",
+  "zrodlo": "https://wielkopolskizpn.pl/files/document/314/kp-wielkopolanin-siemianice-png-1011.png",
+  "zrodloTyp": "bazaZpn",
   "kolory": [
-   "#b0b0b0",
-   "#305070"
-  ]
+   "#10b0f0",
+   "#303030"
+  ],
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/4/f/075821e418275b1d82389fe073f473d7cb0042.jpg"
  },
  "9592": {
   "status": "brak"
  },
  "8778": {
   "status": "brak"
+ },
+ "7384": {
+  "status": "nowy",
+  "klucz": "7384",
+  "zrodlo": "https://static.regiowyniki.pl/flags/7384.jpg",
+  "kolory": [
+   "#109050",
+   "#109030"
+  ]
  }
 }

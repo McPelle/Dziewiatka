@@ -146,7 +146,7 @@ const MS_TRUDNE = /(owa|ewa|ska|cka|zka|na|ra|ia|ja)$/;
 
 function slowoMs(w: string): string | null {
   if (MS[w]) return MS[w];
-  if (/ów$/.test(w)) return w + "ie";
+  if (/ów$/.test(w)) return w.slice(0, -2) + "owie"; // Lubaczów → Lubaczowie (ó → o)
   if (/(ice|yce)$/.test(w)) return w.slice(0, -1) + "ach";
   if (/(ki|ny|ry|wy|ty|dy|ły)$/.test(w)) return null; // liczba mnoga różnie
   if (/ń$/.test(w)) return w.slice(0, -1) + "niu";

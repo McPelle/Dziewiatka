@@ -1,0 +1,132 @@
+// Kibic 3D (bliski poziom szczegółu tłumu): prosta bryła z ok. 200 trójkątów — buty, łydki, uda, biodra, tułów (kurtka/koszulka),
+// ramiona, przedramiona, dłonie, szyja, głowa. Trzy pozy w jednej siatce (atrybuty): siedzi / stoi / ręce w górze — mieszane
+// w shaderze tymi samymi sygnałami co sylwetki z atlasu (emocje, doping w takt, młyn, fala, latarki, sektor gości).
+// Wygląd z DNA miejsca (hasz pozycji): karnacja, włosy (łysi, siwi…), czapka, spodnie, buty; góra = kolor instancji (barwy klubu,
+// kurtki). Oświetlenie Lamberta z normalnymi bryły — koniec „kartonowych” sylwetek z bliska. Dalej od kamery: atlas (impostor).
+import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+
+type V3 = [number, number, number];
+interface Czesc { cz: number; geo: () => THREE.BufferGeometry; pozy: [V3, V3, V3]; obr?: [V3, V3, V3] }
+const SK = 0.84, PODLOGA = -0.56; // skala do wysokości ~1,5 m (zgodnie z sylwetkami atlasu) i poziom stóp względem punktu miejsca
+
+const box = (w: number, h: number, d: number) => () => new THREE.BoxGeometry(w, h, d);
+const L = (x: number, s: number): number => x * s;
+/** części (współrzędne w metrach „prawdziwego” człowieka 1,8 m, podłoga = 0, +Z = przodem do boiska) */
+function czesci(): Czesc[] {
+  const c: Czesc[] = [];
+  for (const s of [-1, 1]) {
+    c.push({ cz: 3, geo: box(0.1, 0.08, 0.26), pozy: [[L(0.1, s), 0.04, 0.45], [L(0.1, s), 0.04, 0.05], [L(0.1, s), 0.04, 0.05]] }); // but
+    c.push({ cz: 2, geo: box(0.11, 0.44, 0.12), pozy: [[L(0.1, s), 0.27, 0.38], [L(0.1, s), 0.3, 0], [L(0.1, s), 0.3, 0]] }); // łydka
+    c.push({ cz: 2, geo: box(0.14, 0.42, 0.15), pozy: [[L(0.1, s), 0.5, 0.17], [L(0.1, s), 0.73, 0], [L(0.1, s), 0.73, 0]], obr: [[-Math.PI / 2, 0, 0], [0, 0, 0], [0, 0, 0]] }); // udo
+    c.push({ cz: 1, geo: box(0.1, 0.3, 0.11), pozy: [[L(0.26, s), 0.93, -0.06], [L(0.27, s), 1.4, 0], [L(0.36, s), 1.72, 0]], obr: [[0.15, 0, 0], [0, 0, 0], [0, 0, L(-0.35, s) * -1]] }); // ramię
+    c.push({ cz: 1, geo: box(0.09, 0.28, 0.1), pozy: [[L(0.25, s), 0.74, 0.1], [L(0.27, s), 1.12, 0.02], [L(0.44, s), 1.98, 0.02]], obr: [[-1.35, 0, 0], [0, 0, 0], [0, 0, L(-0.3, s) * -1]] }); // przedramię
+    c.push({ cz: 5, geo: box(0.08, 0.1, 0.06), pozy: [[L(0.24, s), 0.71, 0.28], [L(0.27, s), 0.93, 0.03], [L(0.49, s), 2.17, 0.02]] }); // dłoń
+  }
+  c.push({ cz: 2, geo: box(0.34, 0.16, 0.22), pozy: [[0, 0.5, -0.04], [0, 0.98, 0], [0, 0.98, 0]] }); // biodra
+  c.push({ cz: 1, geo: box(0.42, 0.52, 0.25), pozy: [[0, 0.83, -0.08], [0, 1.31, 0], [0, 1.31, 0]], obr: [[-0.1, 0, 0], [0, 0, 0], [0, 0, 0]] }); // tułów
+  c.push({ cz: 0, geo: box(0.1, 0.07, 0.1), pozy: [[0, 1.11, -0.11], [0, 1.6, 0], [0, 1.6, 0]] }); // szyja
+  c.push({ cz: 4, geo: () => new THREE.SphereGeometry(0.115, 8, 6).scale(0.95, 1.12, 1.05), pozy: [[0, 1.24, -0.11], [0, 1.73, 0], [0, 1.73, 0.01]] }); // głowa
+  return c;
+}
+
+let _geo: THREE.BufferGeometry | null = null;
+/** Wspólna geometria kibica (pozy w atrybutach: position = siedzi, aP1/aN1 = stoi, aP2/aN2 = ręce w górze, aCz = część). */
+export function geometriaKibica3D(): THREE.BufferGeometry {
+  if (_geo) return _geo;
+  const czesciGeo: THREE.BufferGeometry[] = [];
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), skala = new THREE.Vector3(SK, SK, SK);
+  for (const c of czesci()) {
+    const pozy = [0, 1, 2].map((k) => {
+      const g = c.geo(); const [x, y, z] = c.pozy[k]; const o = c.obr?.[k] ?? [0, 0, 0]; // indeksowane (pudełka: 24 wierzchołki, głowa: sfera)
+      q.setFromEuler(e.set(o[0], o[1], o[2])); m.compose(new THREE.Vector3(x * SK, y * SK + PODLOGA, z * SK), q, skala); g.applyMatrix4(m); return g;
+    });
+    const g = pozy[0]; const n = g.getAttribute("position").count;
+    g.setAttribute("aP1", pozy[1].getAttribute("position").clone()); g.setAttribute("aN1", pozy[1].getAttribute("normal").clone());
+    g.setAttribute("aP2", pozy[2].getAttribute("position").clone()); g.setAttribute("aN2", pozy[2].getAttribute("normal").clone());
+    g.setAttribute("aCz", new THREE.BufferAttribute(new Float32Array(n).fill(c.cz), 1));
+    g.deleteAttribute("uv");
+    czesciGeo.push(g);
+  }
+  _geo = mergeGeometries(czesciGeo)!;
+  _geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2);
+  return _geo;
+}
+
+/** Wspólny ruch kibica (siedzi/wstaje, skoki, kołysanie, doping, fala) — ten sam co sylwetek z atlasu. Wejście: aProg (próg wstawania, < 0 = młyn), aGosc, aDna, uniformy U_KIB. */
+export const GLSL_RUCH = /* glsl */ `
+float mlyn = aProg < 0.0 ? 1.0 : 0.0; vGosc = aGosc;
+float em = mix(uEmocje, uEmocjeG, aGosc);
+float dop = mix(uDoping, uDopingG, aGosc);
+float wstal = max(max(mlyn, aGosc * step(0.15, dop)), step(abs(aProg), min(1.0, em * 1.7 + uOch * 0.9) - 0.0001));
+// aDna (z profilWygladu kibica): x = wygląd/odcień, y = tempo ruchu, z = nerwowość (amplituda, mikroruchy), w = styl reakcji
+float ind = aDna.x; vInd = ind;
+float fz = aDna.x * 37.0 + aDna.w * 11.0;
+float amp = 0.45 + aDna.z * 1.0, tem = aDna.y;
+float rytm = max(0.0, sin(6.28318 * uTakt * uCzas + aGosc * 1.3 + aDna.w * 0.5 - 0.25)); // każdy trochę inaczej trafia w takt
+float skok = mlyn * max(0.0, sin(uCzas * 6.5 * tem + fz)) * 0.28 * amp * (1.0 - dop * 0.7) + (mlyn + wstal * 0.5) * dop * rytm * 0.26 * amp
+  + wstal * step(0.6, em) * max(0.0, sin(uCzas * 9.0 * tem + fz * 1.7)) * 0.45 * em * amp;
+float kol = sin(uCzas * (0.7 + ind) + fz) * (0.02 + 0.05 * wstal * em + 0.04 * mlyn) * (0.5 + ind) + dop * 0.05 * sin(3.14159 * uTakt * uCzas + aGosc) * (mlyn + wstal)
+  + uGwizdy * 0.02 * sin(uCzas * 17.0 + fz) + aDna.z * 0.012 * sin(uCzas * (2.0 + aDna.y * 3.0) + fz); // nerwowi się wiercą
+vLat = uLatarki * step(fract(ind * 5.3), 0.33);
+`;
+
+const U_LOD = { value: 0 };
+/**
+ * Materiał kibica 3D. `U` = wspólne uniformy ruchu tłumu (U_KIB ze stadionu). Instancje dalej niż `uLod` m od kamery są
+ * zwijane (rysuje je impostor z atlasu). Uniform `lod` ustawiać w onBeforeRender siatki.
+ */
+export function materialKibica3D(U: Record<string, { value: number }>): { mat: THREE.MeshLambertMaterial; lod: { value: number } } {
+  const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  m.onBeforeCompile = (sh) => {
+    for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
+    sh.uniforms.uLod = U_LOD;
+    const un = Object.keys(U).map((k) => `uniform float ${k};`).join(" ");
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", `#include <common>
+attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aP1; attribute vec3 aN1; attribute vec3 aP2; attribute vec3 aN2; attribute float aCz;
+${un} uniform float uLod; varying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl;`)
+      .replace("#include <beginnormal_vertex>", `${GLSL_RUCH}
+// ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
+float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) + vLat, 0.0, 1.0);
+vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
+vCz = aCz; vNl = objectNormal;`)
+      .replace("#include <begin_vertex>", `vec3 transformed = mix(mix(position, aP1, wstal), aP2, rece * wstal);
+vYl = transformed.y;
+transformed.x += kol * (transformed.y + 0.5);
+transformed.y += skok;
+#ifdef USE_INSTANCING
+vec4 wpK = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+vDna = fract(sin(dot(floor(wpK.xz * 2.0), vec2(12.9898, 78.233))) * 43758.5453);
+float dK = abs(mod(atan(wpK.x, wpK.z) - uCzas * 1.1 + 3.14159, 6.28318) - 3.14159);
+float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0.4 * (1.0 - wstal));
+if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // dalej: impostor z atlasu (granica rozmyta per kibic — bez widocznego szwu)
+#endif`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }")
+      .replace("#include <color_fragment>", `#include <color_fragment>
+// wygląd z DNA miejsca
+float d1 = vDna, d2 = fract(vDna * 7.13 + vInd), d3 = fract(vDna * 13.7 + 0.31), d4 = fract(vInd * 5.9 + vDna * 3.1);
+vec3 skora = lin(d1 < 0.3 ? vec3(0.96, 0.8, 0.69) : d1 < 0.6 ? vec3(0.9, 0.72, 0.58) : d1 < 0.82 ? vec3(0.8, 0.6, 0.46) : d1 < 0.94 ? vec3(0.62, 0.44, 0.32) : vec3(0.42, 0.29, 0.21));
+vec3 wlosy = lin(d2 < 0.28 ? vec3(0.08, 0.07, 0.06) : d2 < 0.55 ? vec3(0.22, 0.15, 0.1) : d2 < 0.7 ? vec3(0.42, 0.3, 0.18) : d2 < 0.8 ? vec3(0.75, 0.62, 0.4) : d2 < 0.9 ? vec3(0.62, 0.62, 0.6) : skora * 1.0);
+bool czapka = d3 < 0.27;
+vec3 kolCzapki = d3 < 0.12 ? vColor : lin(vec3(0.12, 0.13, 0.15));
+vec3 spodnie = lin(d4 < 0.45 ? vec3(0.2, 0.27, 0.42) : d4 < 0.75 ? vec3(0.09, 0.09, 0.1) : d4 < 0.9 ? vec3(0.32, 0.33, 0.35) : vec3(0.55, 0.48, 0.36));
+vec3 buty = d2 > 0.6 ? lin(vec3(0.85)) : lin(vec3(0.08));
+vec3 c = vColor; // góra: koszulka/kurtka (barwy klubu, sektor gości)
+if (vCz < 0.5) c = skora;
+else if (vCz < 1.5) c = vColor * (0.9 + 0.2 * d4);
+else if (vCz < 2.5) c = spodnie;
+else if (vCz < 3.5) c = buty;
+else if (vCz < 4.5) { // głowa: włosy z tyłu i na czubku (albo czapka), twarz z przodu
+  float wl = step(0.35, vNl.y) + step(vNl.z, -0.25) * step(0.0, vNl.y + 0.35);
+  c = mix(skora, czapka ? kolCzapki : wlosy, clamp(wl, 0.0, 1.0));
+  if (czapka && vNl.y > -0.1) c = kolCzapki;
+} else c = skora; // dłonie
+c *= (0.72 + 0.28 * clamp((vYl + 0.56) / 1.3, 0.0, 1.0)) * 1.12; // okluzja: nogi i dół sylwetki w cieniu rzędu przed nimi
+diffuseColor.rgb = c;`)
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * step(4.5, vCz) * 3.0; // latarka telefonu w uniesionej dłoni");
+  };
+  m.customProgramCacheKey = () => "kibic3d";
+  return { mat: m, lod: U_LOD };
+}

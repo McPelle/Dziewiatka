@@ -183,7 +183,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                   {kt.zgody?.length ? <Text style={st.maly}>🤝 Zgody: {kt.zgody.join(", ")}</Text> : null}
                   <Text style={[st.maly, { marginTop: 4 }]}>🚩 Flagi na płocie ({kt.flagi.length}):</Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 3 }}>
-                    {kt.flagi.map((f, i) => <View key={i} style={{ backgroundColor: f.kolory[0], borderColor: f.kolory[1], borderWidth: 2, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: "#fff", fontSize: 10.5, fontWeight: "800", textShadowColor: "#000", textShadowRadius: 2 }}>{f.tekst}</Text></View>)}
+                    {kt.flagi.map((f, i) => <View key={i} style={{ backgroundColor: f.kolory[0], borderColor: f.kolory[1], borderWidth: 2, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 2 }}><Text style={{ color: jasnyKolor(f.kolory[0]) ? "#0b1622" : "#fff", fontSize: 10.5, fontWeight: "800", textShadowColor: jasnyKolor(f.kolory[0]) ? "transparent" : "#000", textShadowRadius: 2 }}>{f.tekst}</Text></View>)}
                   </View>
                   <Text style={[st.maly, { marginTop: 4 }]}>🎆 Opraw pokazanych przez kibiców: {(s.oprawyUzyte?.[klub.nazwa] ?? []).length} (żadna się nie powtarza)</Text>
                   {sank.map((t, i) => <Text key={i} style={[st.maly, { color: K.czerwony }]}>{t}</Text>)}
@@ -331,4 +331,12 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
     </Modal>
     {!onZawodnik && <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={odsw} />}
   </>);
+}
+
+/** Jasne tło flagi (biel, żółć) → ciemny napis; inaczej biały napis był nieczytelny na białej fladze. */
+function jasnyKolor(k: string): boolean {
+  const h = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec((k || "").trim()); if (!h) return /^(white|yellow|gold)$/i.test(k);
+  const x = h[1].length === 3 ? h[1].split("").map((c) => c + c).join("") : h[1];
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 165;
 }

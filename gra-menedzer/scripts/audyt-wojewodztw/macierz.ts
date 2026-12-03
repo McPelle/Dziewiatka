@@ -59,7 +59,7 @@ const bezRez = (n: string) => n.replace(/\s+(II|III|IV|2)\b/g, "").replace(/\s+/
 
 // ——— Liczba drużyn wg źródła: komentarz „(16) — URL” nad `export const X: KlubDane[]` w plikach województw ———
 const ZRODLO_LIGI: Record<string, number> = {}; // nazwa ligi → liczba drużyn wg komentarza
-const PLIKI_WOJ = ["malopolska", "pomorskie", "zachodniopomorskie", "kujawsko-pomorskie", "warminsko-mazurskie", "podlaskie", "lubuskie", "opolskie", "dolnoslaskie", "slaskie", "swietokrzyskie", "podkarpackie", "iii-liga-gr1", "iii-liga-gr3"];
+const PLIKI_WOJ = ["malopolska", "pomorskie", "zachodniopomorskie", "kujawsko-pomorskie", "warminsko-mazurskie", "podlaskie", "lubuskie", "opolskie", "dolnoslaskie", "slaskie", "swietokrzyskie", "podkarpackie", "mazowieckie", "lodzkie", "iii-liga-gr1", "iii-liga-gr3"];
 for (const p of PLIKI_WOJ) {
   const f = join(KORZEN, "src/data", p + ".ts");
   if (!existsSync(f)) continue;

@@ -21,7 +21,7 @@ export function dorobekTrenera(s: StanGry): number {
 
 /** Ma licencję wymaganą przez PZPN/ZPN do prowadzenia drużyny w lidze klubu? */
 export function licencjaPozwala(s: StanGry, k: Klub): boolean {
-  const wym = wymaganaLicencja(k.poziom, s.ligi[k.poziom - 1]?.nazwa);
+  const wym = wymaganaLicencja(k.poziom, s.ligi[k.poziom - 1]?.nazwa, s.sciezka);
   return LIC_RANGA[s.trenerLicencja ?? "C"] >= LIC_RANGA[wym];
 }
 
@@ -110,7 +110,7 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   const o = s.ofertyTrenera?.[idx]; if (!o) return "Oferta wygasła.";
   const klub = s.kluby[o.klubId]; if (!klub) return "Klub już niedostępny.";
   if (o.obecny) { s.ofertyTrenera = []; s.trenerPensja = o.pensja; if (o.lata) s.trenerKontraktDo = s.sezon + o.lata - 1; wiadomosc(s, `✍️ Zostajesz w ${narzKlubu(klub.nazwa)} — nowa umowa ${zl(o.pensja)}/sezon.`); return null; }
-  if (!licencjaPozwala(s, klub)) return `${klub.nazwa}: wymagana licencja UEFA ${wymaganaLicencja(klub.poziom, s.ligi[klub.poziom - 1]?.nazwa)} — PZPN nie zatwierdzi umowy.`;
+  if (!licencjaPozwala(s, klub)) return `${klub.nazwa}: wymagana licencja UEFA ${wymaganaLicencja(klub.poziom, s.ligi[klub.poziom - 1]?.nazwa, s.sciezka)} — PZPN nie zatwierdzi umowy.`;
   const stary = s.kluby[s.mojKlub];
   if (o.kiedy === "teraz") {
     if (o.odstepne) { stary.kasa += o.odstepne; wiadomosc(s, `💼 ${klub.nazwa} zapłacił ${dopKlubu(stary.nazwa)} ${zl(o.odstepne)} odstępnego za rozwiązanie Twojej umowy.`); }

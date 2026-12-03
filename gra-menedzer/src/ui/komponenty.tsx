@@ -101,6 +101,11 @@ export function Sekcja({ tytul, ikona, prawy, children, styl, akcent = M.akcent2
 
 /** Siatka kafli ze statystykami (2–4 w rzędzie). */
 export type Kafel = { etykieta: string; wartosc: string | number; kolor?: string; ikona?: string; pod?: string };
+/** Rozmiar liczby w kafelku: adjustsFontSizeToFit nie działa na webie — długie wartości („+19 363 702 zł”) zmniejszamy sami (iPhone 390 px). */
+function rozmiarWartosci(t: string, kolumny: number): number {
+  const baza = kolumny >= 4 ? 16 : 19, miesci = kolumny >= 4 ? 6 : kolumny === 3 ? 8 : 11;
+  return t.length <= miesci ? baza : Math.max(11, Math.floor((baza * miesci) / t.length * 10) / 10);
+}
 export function SiatkaKafli({ kafle, kolumny = 3, styl }: { kafle: Kafel[]; kolumny?: number; styl?: object }) {
   const szer = `${100 / kolumny}%` as const;
   return (
@@ -108,7 +113,7 @@ export function SiatkaKafli({ kafle, kolumny = 3, styl }: { kafle: Kafel[]; kolu
       {kafle.map((k, i) => (
         <View key={i} style={{ width: szer as unknown as number, padding: 4 }}>
           <View style={{ backgroundColor: "rgba(255,255,255,0.045)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", minHeight: 66, justifyContent: "center", ...plyta3D }}>
-            <Text style={{ color: k.kolor ?? K.tekst, fontSize: kolumny >= 4 ? 16 : 19, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1} adjustsFontSizeToFit>{k.ikona ? `${k.ikona} ` : ""}{k.wartosc}</Text>
+            <Text style={{ color: k.kolor ?? K.tekst, fontSize: rozmiarWartosci(`${k.ikona ? k.ikona + " " : ""}${k.wartosc}`, kolumny), fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1} adjustsFontSizeToFit>{k.ikona ? `${k.ikona} ` : ""}{k.wartosc}</Text>
             <Text style={{ color: K.szary, fontSize: kolumny >= 4 ? 9.5 : 10.5, fontWeight: "800", letterSpacing: kolumny >= 4 ? 0.2 : 0.8, textTransform: "uppercase", marginTop: 3, textAlign: "center", fontFamily: CZCIONKA }} numberOfLines={1}>{k.etykieta}</Text>
             {k.pod ? <Text style={{ color: K.szary, fontSize: 11, marginTop: 1, fontFamily: CZCIONKA }} numberOfLines={1}>{k.pod}</Text> : null}
           </View>

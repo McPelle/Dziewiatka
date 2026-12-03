@@ -45,7 +45,7 @@ export function OfertyPracyKarta({ s, odswiez }: { s: StanGry; odswiez: () => vo
               💰 {zl(o.pensja)}/sezon · 📄 {o.lata ?? 1} {(o.lata ?? 1) === 1 ? "sezon" : "sezony"} · {o.kiedy === "teraz" ? "⚡ od razu (w trakcie sezonu)" : "🗓 od nowego sezonu"}
               {o.odstepne ? ` · odstępne ${zl(o.odstepne)} (płaci ${kl.nazwa})` : ""}{o.wazneDo != null ? ` · ważna do ${o.wazneDo + 1}. kolejki` : ""}
             </Text>
-            {!licOk && <Text style={[st.maly, { color: K.czerwony, marginTop: 2 }]}>⚠ Wymagana licencja UEFA {wymaganaLicencja(kl.poziom, liga?.nazwa)} — PZPN nie zatwierdzi umowy.</Text>}
+            {!licOk && <Text style={[st.maly, { color: K.czerwony, marginTop: 2 }]}>⚠ Wymagana licencja UEFA {wymaganaLicencja(kl.poziom, liga?.nazwa, s.sciezka)} — PZPN nie zatwierdzi umowy.</Text>}
             <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 8 }]}>
               <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => potwierdz("Zmiana klubu", o.obecny ? `Podpisać nową umowę z ${narzKlubu(kl.nazwa)}?` : `Przyjąć ofertę ${dopKlubu(kl.nazwa)} i odejść z ${dopKlubu(moj.nazwa)}${o.kiedy === "teraz" ? " w trakcie sezonu" : " po sezonie"}?`, () => { const b = przyjmijOferte(s, i); info(b ?? (o.obecny ? "Nowa umowa podpisana." : `Jesteś trenerem ${dopKlubu(kl.nazwa)}.`)); odswiez(); }, "Przyjmij")}>
                 <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>✅ Przyjmij</Text>

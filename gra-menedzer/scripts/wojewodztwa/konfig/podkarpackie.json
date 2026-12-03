@@ -307,5 +307,23 @@
       "pl.wikipedia: Igloopol Dębica, sekcja „Derby Dębicy” (kibice obu klubów zwaśnieni)",
       "en.wikipedia: Polonia Przemyśl — kibice sympatyzują z Wisłą Kraków; największy rywal: Czuwaj Przemyśl (derby)"
     ]
+  },
+  "miasta": {
+    "GKS Zarzecze-Dębowiec": "Dębowiec",
+    "GKS II Zarzecze-Dębowiec": "Dębowiec",
+    "Jasiołka Hankówka-Brzyszczki": "Hankówka",
+    "Herosi Krzaki-Słomiana": "Krzaki",
+    "LKS Manasterz (k. Jarosławia)": "Manasterz"
+  },
+  "dodatkoweDruzyny": {
+    "Klasa_B/Stalowa_Wola_I": [
+      {
+        "nazwa": "OKS Mokrzyszów",
+        "miasto": "Tarnobrzeg",
+        "stadion": "OKS Mokrzyszów",
+        "adres": "Siewna 1, Tarnobrzeg",
+        "zrodlo": "terminarz Podkarpackiego ZPN (Stalowa Wola, klasa B gr. 1) — brak w regiowyniki.pl"
+      }
+    ]
   }
 }

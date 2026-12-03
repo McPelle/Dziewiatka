@@ -1,0 +1,191 @@
+// Generator opraw: rodzaj (wg siły sceny, liczby kibiców w sektorze, pogody i okazji), motyw (herb, rok założenia,
+// przydomek, miasto, region, nazwa klubu, legenda), hasło (hasla.ts), układ barw i pełny opis warstw dla renderera 3D.
+// Każda oprawa ma podpis zapamiętywany w s.oprawyUzyte — klub nigdy nie pokazuje dwa razy tej samej.
+import { barwyKlubu } from "../../data/barwy";
+import type { RodzajOprawy, UkladBarw } from "../oprawy";
+import type { Klub, StanGry } from "../types";
+import { haslo, slotyKlubu } from "./hasla";
+import { Los } from "./los";
+import { barwyMsc, czysc, kolorM, lp } from "./tekst";
+import { tozsamosc, type Motyw, type TozsamoscKlubu } from "./tozsamosc";
+import type { Okazja, OprawaGen, OprawaRender, WarstwaOprawy } from "./typy";
+
+const duzaL = (t: string) => t[0].toUpperCase() + t.slice(1);
+export const NAZWA_RODZAJU_GEN: Record<RodzajOprawy, string> = {
+  sektorowka: "sektorówka", kartoniada: "kartoniada", flagi_na_kijach: "flagi na kijach", folie: "folie w barwach", transparent_malowany: "malowany transparent",
+  dwupoziomowa: "oprawa dwupoziomowa", szaliki: "choreografia z szalikami", pirotechniczna: "pokaz pirotechniczny",
+};
+const UKLADY: UkladBarw[] = ["pasy_pion", "pasy_poziom", "szachownica", "ukos", "promienie", "srodek", "fale"];
+/** Układ barw: [mianownik, dopełniacz]. */
+const OPIS_UKLADU: Record<UkladBarw, [string, string]> = { pasy_pion: ["pionowe pasy", "pionowych pasów"], pasy_poziom: ["poziome pasy", "poziomych pasów"], szachownica: ["szachownica", "szachownicy"], ukos: ["ukośne pasy", "ukośnych pasów"], promienie: ["promienie od środka", "promieni rozchodzących się od środka"], srodek: ["szeroki pas przez środek", "szerokiego pasa przez środek"], fale: ["fale", "fal"] };
+
+export interface OpcjeOprawy {
+  sektor: "gospodarzy" | "gosci"; kibice: number; /* ilu kibiców w sektorze */ pogoda?: string; rywal: Klub; okazja: Okazja; tenSamOsrodek?: boolean; licznik?: number; budzet?: number /* 0–1 */;
+}
+
+/** Ile „stać” scenę na daną formę oprawy (wagi rodzajów). */
+function wagiRodzajow(tz: TozsamoscKlubu, o: OpcjeOprawy): [RodzajOprawy, number][] {
+  const n = o.kibice, sila = tz.sila, gosc = o.sektor === "gosci";
+  const duza = ["derby", "jubileusz", "pozegnanie_legendy", "awans", "mistrzostwo", "zgoda"].includes(o.okazja.typ);
+  const mokro = o.pogoda === "deszcz" || o.pogoda === "sztorm" || o.pogoda === "snieg", wiatr = o.pogoda === "wiatr" || o.pogoda === "sztorm";
+  const w: [RodzajOprawy, number][] = [
+    ["transparent_malowany", 3 + (sila < 0.2 ? 4 : 0)],
+    ["szaliki", 2 + (o.pogoda === "mroz" || o.pogoda === "snieg" ? 2 : 0)],
+    ["flagi_na_kijach", n >= 25 ? 2.5 : 0.5],
+    ["folie", n >= 150 && sila > 0.2 ? 2 * (wiatr ? 0.4 : 1) : 0],
+    ["kartoniada", n >= (gosc ? 250 : 300) && sila > 0.25 && !gosc ? 2.5 * (mokro ? 0.35 : 1) : 0],
+    ["sektorowka", n >= (gosc ? 150 : 350) && sila > (gosc ? 0.35 : 0.28) ? (duza ? 4 : 2.5) * (wiatr ? 0.6 : 1) : 0],
+    ["dwupoziomowa", n >= 1500 && sila > 0.55 && duza && !gosc ? 2.5 : 0],
+    ["pirotechniczna", sila > 0.15 ? (gosc ? 1.6 : 1) * (o.okazja.typ === "derby" ? 1.8 : o.okazja.typ === "pamiec" || o.okazja.typ === "pozegnanie_legendy" ? 0.2 : 0.7) * Math.min(1, sila * 1.5) : 0.1],
+  ];
+  return w;
+}
+
+/** Motyw dopasowany do okazji. */
+function motywOkazji(L: Los, tz: TozsamoscKlubu, ok: Okazja, rywal: Klub): Motyw {
+  const z = (emoji: string, opis: string, ksztalt: Motyw["ksztalt"], zrodlo: Motyw["zrodlo"] = "okazja"): Motyw => ({ emoji, opis, ksztalt, zrodlo });
+  const pierw = (zr: Motyw["zrodlo"]) => tz.motywy.filter((m) => m.zrodlo === zr);
+  switch (ok.typ) {
+    case "jubileusz": return L.jeden([z("🎂", `wielka liczba „${ok.lat}” i tort ze świeczkami w barwach`, "liczba"), z("📅", `daty „${tz.rok}–${tz.rok! + ok.lat!}” nad herbem`, "liczba"), ...pierw("herb")]);
+    case "pozegnanie_legendy": return L.jeden([z("👕", ok.legenda?.numer ? `koszulka z numerem ${ok.legenda.numer} i nazwiskiem ${ok.legenda.nazwisko}` : `koszulka z nazwiskiem ${ok.legenda?.nazwisko}`, "postac", "legenda"), z("🧑", `portret legendy (${ok.legenda?.imie} ${ok.legenda?.nazwisko}) w kapitańskiej opasce`, "postac", "legenda")]);
+    case "awans": case "mistrzostwo": return L.jeden([z("🏆", "puchar uniesiony nad głowami piłkarzy", "puchar"), z("📈", "strzała w górę przez szczeble ligowej tabeli", "gwiazda"), z("⭐", "gwiazda nad herbem", "gwiazda")]);
+    case "pamiec": return z("🕯", "znicz i puste krzesełko w młynie", "znicz");
+    case "zgoda": return L.jeden([z("🤝", `splecione szaliki obu klubów (${tz.K} i ${rywal.nazwa.split(" ")[0]})`, "szalik"), z("🫂", "dwóch kibiców w barwach obu klubów, ramię w ramię", "postac")]);
+    case "koniec_sezonu": return L.jeden([z("🙌", "kibice z rękami w górze — „Dziękujemy”", "postac"), ...pierw("herb")]);
+    default: {
+      const wagi: [Motyw, number][] = tz.motywy.map((m) => [m, m.zrodlo === "herb" ? 3 : m.zrodlo === "rok" ? 2 : m.zrodlo === "przydomek" ? 2 : m.zrodlo === "nazwa" ? 2.5 : m.zrodlo === "miasto" ? 1.5 : m.zrodlo === "region" ? 1 : 0.6]);
+      return L.wazony(wagi);
+    }
+  }
+}
+
+const kontrast = (hex: string) => { const h = hex.replace("#", "").padEnd(6, "0"); const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return r * 0.3 + g * 0.59 + b * 0.11 > 150 ? "#111111" : "#ffffff"; };
+
+/** Warstwy płótna dla renderera. */
+function warstwy(L: Los, rodzaj: RodzajOprawy, uklad: UkladBarw, kol: string[], motyw: Motyw, glowne: string, tz: TozsamoscKlubu, ok: Okazja, kibice: number): { w: WarstwaOprawy[]; animacja: OprawaRender["animacja"] } {
+  const w: WarstwaOprawy[] = [];
+  const tekstKol = kontrast(kol[0]);
+  const czcionka = L.jeden(["blok", "blok", "gotyk", "szablon", "pismo"] as const);
+  const motywW = (x: number, y: number, r: number): WarstwaOprawy => motyw.ksztalt === "herb" ? { typ: "herb", x, y, rozmiar: r } : motyw.ksztalt === "liczba" && (ok.lat || tz.rok) ? { typ: "liczba", tekst: String(ok.typ === "jubileusz" ? ok.lat : tz.rok), x, y, wys: r, kolor: kol[1], obrys: tekstKol } : { typ: "motyw", ksztalt: motyw.ksztalt, emoji: motyw.emoji, opis: motyw.opis, x, y, rozmiar: r, kolor: kol[1], obrys: tekstKol };
+  switch (rodzaj) {
+    case "kartoniada": {
+      const kolumny = Math.max(20, Math.min(90, Math.round(Math.sqrt(kibice) * 1.6))), wiersze = Math.max(8, Math.min(30, Math.round(kolumny / 3)));
+      const wzor = motyw.ksztalt === "liczba" ? "liczba" : motyw.ksztalt === "herb" ? "herb" : motyw.ksztalt === "serce" ? "serce" : L.jeden(["pasy", "napis", "szachownica", "napis"] as const);
+      w.push({ typ: "kartony", kolumny, wiersze, wzor, kolory: kol, tekst: wzor === "napis" ? (tz.K.length <= 10 ? tz.K.toUpperCase() : (tz.przydomek ?? tz.K).toUpperCase().slice(0, 12)) : wzor === "liczba" ? String(ok.lat ?? tz.rok ?? "") : undefined });
+      return { w, animacja: "podnies" };
+    }
+    case "folie": w.push({ typ: "tlo", uklad, kolory: kol }, { typ: "folie", kolory: kol, blysk: L.zakres(0.3, 0.9) }, { typ: "napis", tekst: glowne, x: 0.5, y: 0.5, wys: 0.18, kolor: tekstKol, tlo: "rgba(0,0,0,0.35)", czcionka }); return { w, animacja: "faluj" };
+    case "flagi_na_kijach": w.push({ typ: "flagi", ile: Math.max(6, Math.min(400, Math.round(kibice / 5))), kolory: kol, machanie: L.zakres(0.5, 1) }); return { w, animacja: "machaj" };
+    case "szaliki": w.push({ typ: "szaliki", kolory: kol, uklad: L.jeden(["rozpiete", "kreci", "w_gorze"] as const) }); return { w, animacja: "machaj" };
+    case "transparent_malowany": w.push({ typ: "tlo", uklad: L.jeden(["srodek", "pasy_poziom", "srodek"] as const), kolory: kol }, { typ: "napis", tekst: glowne, x: 0.5, y: 0.5, wys: 0.42, kolor: tekstKol, czcionka: L.jeden(["pismo", "szablon", "blok"] as const) }); return { w, animacja: "statyczna" };
+    case "dwupoziomowa": {
+      w.push({ typ: "tlo", uklad, kolory: kol }, motywW(0.5, 0.33, 0.55), { typ: "napis", tekst: glowne, x: 0.5, y: 0.68, wys: 0.12, kolor: tekstKol, tlo: "rgba(0,0,0,0.3)", czcionka });
+      w.push({ typ: "kartony", kolumny: 60, wiersze: 10, wzor: L.jeden(["pasy", "szachownica"] as const), kolory: kol });
+      return { w, animacja: "rozwin_od_dolu" };
+    }
+    case "pirotechniczna": w.push({ typ: "tlo", uklad: "srodek", kolory: ["#151515", kol[0]] }, { typ: "napis", tekst: glowne, x: 0.5, y: 0.5, wys: 0.3, kolor: "#ffffff", czcionka: "szablon" }); return { w, animacja: "statyczna" };
+    default: { // sektorówka
+      const uk = L.jeden(["srodek", "lewo", "dwa"] as const);
+      w.push({ typ: "tlo", uklad, kolory: kol });
+      if (uk === "srodek") w.push(motywW(0.5, 0.45, 0.7));
+      else if (uk === "lewo") w.push(motywW(0.17, 0.5, 0.75));
+      else w.push(motywW(0.13, 0.5, 0.6), motywW(0.87, 0.5, 0.6));
+      w.push({ typ: "napis", tekst: glowne, x: uk === "lewo" ? 0.6 : 0.5, y: uk === "srodek" ? 0.86 : 0.5, wys: uk === "srodek" ? 0.11 : 0.18, kolor: tekstKol, tlo: "rgba(0,0,0,0.35)", czcionka });
+      return { w, animacja: "rozwin_od_dolu" };
+    }
+  }
+}
+
+/** Krótka etykieta okazji do nawiasu w relacji. */
+export function etykieta(ok: Okazja): string {
+  switch (ok.typ) {
+    case "derby": return /ryzyka|kosa|zerwana/i.test(ok.opis) ? "mecz podwyższonego ryzyka" : /^Derby/.test(ok.opis) ? ok.opis.replace(/\s*\(wyjazd\)$/, "") : "derby";
+    case "zgoda": return "mecz przyjaźni";
+    case "jubileusz": return ok.lat ? `${ok.lat}-lecie klubu` : "jubileusz klubu";
+    case "awans": return "świętowanie awansu";
+    case "mistrzostwo": return "fetowanie mistrzostwa";
+    case "pozegnanie_legendy": return ok.legenda ? `pożegnanie: ${ok.legenda.imie} ${ok.legenda.nazwisko}` : "pożegnanie legendy";
+    case "pamiec": return "pamięci zmarłego kibica";
+    case "start_sezonu": return "pierwszy mecz sezonu";
+    case "koniec_sezonu": return "ostatni mecz sezonu u siebie";
+    case "puchar": return "mecz pucharowy";
+    case "wielki_mecz": return "wielki mecz";
+    default: return ok.opis;
+  }
+}
+
+/** Zdanie do relacji o oprawie (różne konstrukcje). */
+function opisOprawy(L: Los, rodzaj: RodzajOprawy, uklad: UkladBarw, kol: string[], motyw: Motyw, glowne: string, pas: string | undefined, pir: OprawaRender["pirotechnika"], ok: Okazja, kibice: number, gosc: boolean): string {
+  const b = barwyMsc(kol); // „bordowo-złotych”
+  const h = `„${glowne}”`;
+  const m = motyw.opis;
+  const [uM, uD] = OPIS_UKLADU[uklad];
+  const gdzie = gosc ? "klatką gości" : "młynem", sek = gosc ? "klatka" : "trybuna";
+  const tworzy: Record<RodzajOprawy, string[]> = {
+    sektorowka: [`Nad ${gdzie} rozwija się sektorówka w ${b} barwach — na tle ${uD} motyw: ${m}; hasło ${h}`, `Sektorówka przykrywa ${gosc ? "sektor gości" : "cały młyn"}: ${m}, pod spodem ${h}`, `Z dołu trybuny ${gosc ? "goście wciągają" : "kibice wciągają"} ogromne płótno w ${b} barwach (${uM}) — ${m} i napis ${h}`],
+    kartoniada: [`Kartoniada na ${kibice >= 2000 ? "kilka tysięcy" : "kilkaset"} kartonów w ${b} barwach (${uM}) — na środku: ${m}`, `Na sygnał gniazdowego ${sek} podnosi kartony w ${b} barwach; na kartonach: ${m}`, `Kartoniada: ${uM} w ${b} barwach, a w środku ${m}`],
+    flagi_na_kijach: [`Las flag na kijach w ${b} barwach — cały sektor faluje`, `Kilkaset flag na kijach w ${b} barwach, nad nimi transparent ${h}`, `Flagi na kijach w górę — ${sek} mieni się ${b.replace(/ych$/, "ymi").replace(/ich$/, "imi")} barwami`],
+    folie: [`Folie w ${b} barwach migoczą w świetle, przez środek transparent ${h}`, `${duzaL(sek)} przykryta foliami (${uM} w ${b} barwach), hasło ${h}`],
+    transparent_malowany: [`Ręcznie malowany transparent: ${h}`, `Na płocie zawisa nowy, malowany przez kibiców transparent ${h}`, `Chłopaki rozwijają na barierce transparent ${h} — widać, że malowany po nocach`],
+    dwupoziomowa: [`Oprawa dwupoziomowa: u góry sektorówka (${m}), u dołu kartoniada w ${b} barwach i napis ${h}`, `Dwa piętra oprawy — sektorówka z motywem (${m}), pod nią kartony w ${b} barwach; hasło ${h}`],
+    szaliki: [`Szaliki rozpięte nad głowami — ${gosc ? "cała klatka" : "cała trybuna"} w ${b} barwach`, `Choreografia z szalikami: kręcą się nad głowami, ${sek} śpiewa ${h}`],
+    pirotechniczna: [`Pokaz pirotechniczny: ${pir?.race ?? 0} ${lp(pir?.race ?? 0, "raca", "race", "rac")} naraz, dym w ${b} barwach, transparent ${h}`, `${duzaL(sek)} znika w czerwonym blasku rac i świec dymnych, na płocie ${h}`],
+  };
+  let t = L.jeden(tworzy[rodzaj]);
+  if (pas && rodzaj !== "transparent_malowany") t += L.jeden([`; pod spodem transparent „${pas}”`, `, a na dole pas „${pas}”`]);
+  if (pir && rodzaj !== "pirotechniczna") t += L.jeden([`. Na koniec ${pir.race} ${lp(pir.race, "raca", "race", "rac")}${pir.stroboskopy ? " i stroboskopy" : ""}`, `. Gdy płótno opada, odpalone zostają race (${pir.race})${pir.dym ? ` i ${pir.dym} dym` : ""}`]);
+  const ok2 = ok.typ === "prezentacja" ? "" : ` (${etykieta(ok)})`;
+  return czysc(`${t}${ok2}.`);
+}
+
+/** Nowa oprawa klubu — deterministyczna z ziarna (klub, sezon, kolejka, licznik opraw) i NIEPOWTARZALNA (podpis w s.oprawyUzyte). */
+export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
+  const uzyteL = ((s.oprawyUzyte ??= {})[k.nazwa] ??= []);
+  const uzyte = new Set(uzyteL);
+  const tz = tozsamosc(s, k), rtz = tozsamosc(s, o.rywal);
+  const L0 = new Los(`oprawa:${k.id}:${s.sezon}:${s.kolejka}:${o.sektor}:${o.licznik ?? 0}:${uzyteL.length}`);
+  const sl = slotyKlubu(s, k, tz, o.rywal, rtz, o.okazja);
+  const kolKlubu = tz.barwy;
+  let wynik: OprawaGen | undefined;
+  for (let proba = 0; proba < 40 && !wynik; proba++) {
+    const L = L0.pod(String(proba));
+    const rodzaj = L.wazony(wagiRodzajow(tz, o));
+    const motyw = motywOkazji(L, tz, o.okazja, o.rywal);
+    const uklad = L.jeden(UKLADY);
+    const odwr = L.szansa(0.4);
+    let kol: string[] = odwr ? [kolKlubu[1], kolKlubu[0]] : [kolKlubu[0], kolKlubu[1]];
+    if (o.okazja.typ === "zgoda") kol = [kolKlubu[0], barwyKlubu(o.rywal.nazwa)[0], kolKlubu[1]];
+    if (o.okazja.typ === "pamiec") kol = ["#111111", kolKlubu[0]];
+    if (L.szansa(0.15) && o.okazja.typ !== "zgoda") kol = [...kol, kol[0] === "#ffffff" ? "#111111" : "#ffffff"]; // trzeci kolor (biel/czerń) dla kontrastu
+    const derbyDoc = o.okazja.typ === "derby";
+    const h = haslo(L, o.okazja, sl, { wyjazd: o.sektor === "gosci", tenSamOsrodek: o.tenSamOsrodek, docinki: derbyDoc, pas: ["sektorowka", "kartoniada", "dwupoziomowa", "flagi_na_kijach", "szaliki"].includes(rodzaj) && L.szansa(0.6), uzyte: new Set(uzyteL.map((x) => x.split("|")[2])) });
+    const pirSzansa = rodzaj === "pirotechniczna" ? 1 : tz.sila * (derbyDoc ? 0.55 : o.okazja.typ === "jubileusz" || o.okazja.typ === "awans" || o.okazja.typ === "mistrzostwo" ? 0.45 : o.okazja.typ === "pamiec" ? 0.05 : 0.2);
+    const pir: OprawaRender["pirotechnika"] = L.szansa(pirSzansa) ? { race: Math.max(4, Math.round(Math.min(o.kibice, 6000) / L.int(25, 60))), stroboskopy: tz.sila > 0.4 && L.szansa(0.5), dym: L.szansa(0.5) ? kolorM(kol[0]) : undefined, moment: rodzaj === "pirotechniczna" ? "start" : "koniec", czas: L.int(25, 70) } : undefined;
+    const { w, animacja } = warstwy(L, rodzaj, uklad, kol, motyw, h.glowne, tz, o.okazja, o.kibice);
+    const podpis = `${rodzaj}|${motyw.opis}|${h.glowne}|${uklad}|${kol.join(",")}|${h.pas ?? ""}`;
+    if (uzyte.has(podpis)) continue;
+    const gosc = o.sektor === "gosci";
+    const render: OprawaRender = {
+      wersja: 1, miejsce: gosc ? "klatka" : rodzaj === "transparent_malowany" ? "mlyn_srodek" : rodzaj === "dwupoziomowa" ? "cala_trybuna" : "mlyn",
+      szer: gosc ? Math.min(20, 6 + Math.sqrt(o.kibice) * 0.5) : rodzaj === "transparent_malowany" ? Math.min(30, 8 + h.glowne.length * 0.4) : Math.min(70, 12 + Math.sqrt(o.kibice) * 0.9),
+      wys: gosc ? 3.2 : rodzaj === "dwupoziomowa" ? 13 : rodzaj === "transparent_malowany" ? 1.6 : 9,
+      warstwy: w, pasDolny: h.pas ? { tekst: h.pas, kolor: kontrast(kol[1]), tlo: kol[1] } : undefined, pirotechnika: pir, animacja,
+      czas: rodzaj === "transparent_malowany" ? 1500 : rodzaj === "pirotechniczna" ? (pir?.czas ?? 40) : L.int(90, 240), podpis,
+    };
+    wynik = {
+      id: podpis, klub: k.nazwa, rodzaj, motyw: `${motyw.emoji} ${motyw.opis}`, haslo: h.glowne, uklad, okazja: o.okazja.opis, kolory: [kol[0], kol[1]], herb: motyw.ksztalt === "herb",
+      sezon: s.sezon, pirotechnika: !!pir, obrazliwa: false, rywalKolory: o.okazja.typ === "zgoda" ? barwyKlubu(o.rywal.nazwa) : undefined,
+      opis: opisOprawy(L, rodzaj, uklad, kol, motyw, h.glowne, h.pas, pir, o.okazja, o.kibice, gosc),
+      render, okazje: [o.okazja.typ], docinka: h.docinka || undefined, pasDolny: h.pas, motywy: [motyw],
+    };
+  }
+  if (!wynik) { // awaryjnie (setki opraw tego klubu): numerowany malowany transparent
+    const n = uzyteL.length + 1, kol = [kolKlubu[0], kolKlubu[1]];
+    const tekst = `${tz.K} — oprawa nr ${n}`;
+    wynik = { id: `nr${n}|${k.nazwa}`, klub: k.nazwa, rodzaj: "transparent_malowany", motyw: "🧣 kibic z szalikiem nad głową", haslo: tekst, uklad: "srodek", okazja: o.okazja.opis, kolory: [kol[0], kol[1]], herb: false, sezon: s.sezon, pirotechnika: false,
+      opis: `Malowany transparent „${tekst}”.`, okazje: [o.okazja.typ], motywy: [], render: { wersja: 1, miejsce: "mlyn_srodek", szer: 14, wys: 1.6, warstwy: [{ typ: "tlo", uklad: "srodek", kolory: kol }, { typ: "napis", tekst, x: 0.5, y: 0.5, wys: 0.42, kolor: "#ffffff", czcionka: "pismo" }], animacja: "statyczna", czas: 1500, podpis: `nr${n}` } };
+  }
+  uzyteL.push(wynik.id);
+  if (uzyteL.length > 400) s.oprawyUzyte[k.nazwa] = uzyteL.slice(-400);
+  return wynik;
+}

@@ -1,0 +1,185 @@
+// Kluby zagraniczne na rynku — tak jak reszta gry: PRAWDZIWE kluby europejskie wyłącznie z danych gry (europa-kluby.ts,
+// te same co w pucharach), a poza tym opisowo („klub z zaplecza ligi niemieckiej”), bez wymyślania nazw.
+//  • wyjazdy: najlepsi z Ekstraklasy / I ligi sprzedawani za granicę (kwota z rynkowej wartości × długość kontraktu;
+//    pieniądze spoza świata gry), wychowanek → wkład solidarnościowy FIFA dla klubu-wychowawcy,
+//  • przyjazdy: kluby szczebla centralnego biorą cudzoziemców (wolnych albo za niewielkie kwoty),
+//  • emigracja zarobkowa w niższych ligach: amator wyjeżdża do pracy (Niemcy, Holandia, Anglia…) i gra tam w okręgówce;
+//    po roku–dwóch część wraca i szuka klubu (lista wolnych).
+import { EURO_NIZSZE, EURO_SREDNIE, EURO_TOP, type EuroKlub } from "../../data/europa-kluby";
+import { losujNarodowosc } from "../../data/narodowosci";
+import { IMIONA, NAZWISKA } from "../../data/nazwy";
+import { chronieniZawodnicy, KADRA, kontraktTyp, koniecUmowy, dlugoscKontraktu, nadajNumerNowemu, nowyZawodnik, pensjaDla, przejscieDoKlubu, wartosc, zakresUmiej } from "../swiat";
+import { cenaKupna } from "../sezon";
+import { zapiszTransfer } from "../rejestrTransferow";
+import { dopKlubu } from "../odmiana";
+import { zl } from "../losuj";
+import { KALIBRACJA, zSzczebla } from "../kalibracja";
+import type { Rng } from "./los";
+import { stanRynku } from "./stan";
+import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
+
+export const KRAJ_DOP: Record<string, string> = {
+  Hiszpania: "Hiszpanii", Anglia: "Anglii", Niemcy: "Niemiec", Włochy: "Włoch", Francja: "Francji", Portugalia: "Portugalii", Holandia: "Holandii",
+  Szkocja: "Szkocji", Turcja: "Turcji", Belgia: "Belgii", Grecja: "Grecji", Bułgaria: "Bułgarii", Czechy: "Czech", Serbia: "Serbii", Chorwacja: "Chorwacji",
+  Norwegia: "Norwegii", Azerbejdżan: "Azerbejdżanu", Austria: "Austrii", Rumunia: "Rumunii", Kazachstan: "Kazachstanu", Cypr: "Cypru", Węgry: "Węgier",
+  Słowacja: "Słowacji", Dania: "Danii", Szwecja: "Szwecji", Szwajcaria: "Szwajcarii", USA: "USA", Irlandia: "Irlandii", Ukraina: "Ukrainy",
+  Brazylia: "Brazylii", Argentyna: "Argentyny", Nigeria: "Nigerii", Senegal: "Senegalu", Litwa: "Litwy", Słowenia: "Słowenii",
+};
+const LIGA_PRZYM: Record<string, string> = {
+  Hiszpania: "hiszpańskiej", Anglia: "angielskiej", Niemcy: "niemieckiej", Włochy: "włoskiej", Francja: "francuskiej", Portugalia: "portugalskiej",
+  Holandia: "holenderskiej", Szkocja: "szkockiej", Turcja: "tureckiej", Belgia: "belgijskiej", Grecja: "greckiej", Bułgaria: "bułgarskiej", Czechy: "czeskiej",
+  Serbia: "serbskiej", Chorwacja: "chorwackiej", Norwegia: "norweskiej", Austria: "austriackiej", Rumunia: "rumuńskiej", Kazachstan: "kazachskiej",
+  Cypr: "cypryjskiej", Węgry: "węgierskiej", Słowacja: "słowackiej", Dania: "duńskiej", Szwecja: "szwedzkiej", Szwajcaria: "szwajcarskiej",
+  USA: "amerykańskiej", Ukraina: "ukraińskiej", Brazylia: "brazylijskiej", Argentyna: "argentyńskiej", Nigeria: "nigeryjskiej", Senegal: "senegalskiej",
+  Litwa: "litewskiej", Słowenia: "słoweńskiej", Azerbejdżan: "azerskiej",
+};
+/** Kierunek zagraniczny: klub z danych gry albo opis („klub z zaplecza ligi niemieckiej”). */
+export interface Kierunek { nazwa: string; kraj: string; realny: boolean }
+
+const BEZ_KRAJOW = new Set(["Izrael"]); // poza polityką — tych kierunków generator nie używa
+const pula = (t: EuroKlub[]) => t.filter((k) => !BEZ_KRAJOW.has(k.kraj));
+const OPISY_SREDNIE: [string, string][] = [ // [kraj, opis]
+  ["Niemcy", "klub z zaplecza ligi niemieckiej"], ["Niemcy", "beniaminek ligi niemieckiej"], ["Włochy", "klub z zaplecza ligi włoskiej"], ["Włochy", "klub ze środka tabeli ligi włoskiej"],
+  ["Belgia", "klub z ligi belgijskiej"], ["Holandia", "klub z ligi holenderskiej"], ["Turcja", "klub ze środka tabeli ligi tureckiej"], ["Anglia", "klub z zaplecza ligi angielskiej"],
+  ["Francja", "klub z ligi francuskiej"], ["Dania", "klub z ligi duńskiej"], ["Szwajcaria", "klub z ligi szwajcarskiej"], ["USA", "klub z ligi amerykańskiej"],
+  ["Hiszpania", "klub z zaplecza ligi hiszpańskiej"], ["Portugalia", "klub ze środka tabeli ligi portugalskiej"], ["Austria", "klub z ligi austriackiej"],
+];
+const OPISY_EGZOTYKA: [string, string][] = [
+  ["Cypr", "klub z ligi cypryjskiej"], ["Kazachstan", "klub z ligi kazachskiej"], ["Grecja", "klub z ligi greckiej"], ["Węgry", "klub z ligi węgierskiej"],
+  ["Słowacja", "klub z ligi słowackiej"], ["Rumunia", "klub z ligi rumuńskiej"], ["Bułgaria", "klub z ligi bułgarskiej"], ["Czechy", "klub ze środka tabeli ligi czeskiej"],
+  ["Azerbejdżan", "klub z ligi azerskiej"], ["Szwecja", "klub z ligi szwedzkiej"], ["Norwegia", "klub z ligi norweskiej"], ["Słowenia", "klub z ligi słoweńskiej"],
+];
+
+/** Dokąd realnie wyjeżdża zawodnik z danym OVR i wiekiem (silniejszy i młodszy → mocniejszy kierunek). */
+export function kierunekWyjazdu(z: Zawodnik, r: Rng): Kierunek {
+  const u = z.umiej + (z.wiek <= 22 ? 3 : 0) - (z.wiek >= 30 ? 4 : 0);
+  if (u >= 84 && r.szansa(0.5)) { const k = r.wybierz(pula(r.szansa(0.25) ? EURO_TOP : EURO_SREDNIE)); return { nazwa: k.nazwa, kraj: k.kraj, realny: true }; }
+  if (u >= 78) {
+    if (r.szansa(0.45)) { const k = r.wybierz(pula(r.szansa(0.3) ? EURO_SREDNIE : EURO_NIZSZE)); return { nazwa: k.nazwa, kraj: k.kraj, realny: true }; }
+    const [kraj, nazwa] = r.wybierz(OPISY_SREDNIE); return { nazwa, kraj, realny: false };
+  }
+  if (u >= 72 && r.szansa(0.6)) {
+    if (r.szansa(0.25)) { const k = r.wybierz(pula(EURO_NIZSZE)); return { nazwa: k.nazwa, kraj: k.kraj, realny: true }; }
+    const [kraj, nazwa] = r.wybierz(OPISY_SREDNIE); return { nazwa, kraj, realny: false };
+  }
+  const [kraj, nazwa] = r.wybierz(OPISY_EGZOTYKA); return { nazwa, kraj, realny: false };
+}
+/** Etykieta klubu zagranicznego w rejestrze: „Sparta Praga (Czechy)” / „klub z ligi cypryjskiej”. */
+export const etykietaZagr = (k: Kierunek) => (k.realny ? `${k.nazwa} (${k.kraj})` : k.nazwa);
+/** „do Sparty Praga” / „do klubu z ligi cypryjskiej” — opis kierunku w zdaniu. */
+export function doKierunku(k: Kierunek): string {
+  if (!k.realny) return `do ${k.nazwa.replace(/^klub /, "klubu ").replace(/^beniaminek /, "beniaminka ")}`;
+  const d = dopKlubu(k.nazwa);
+  return d !== k.nazwa ? `do ${d}` : `do ${KRAJ_DOP[k.kraj] ?? k.kraj} — nowy klub: ${k.nazwa}`;
+}
+
+/** Kwota sprzedaży za granicę (zł): wartość rynkowa × efekt kontraktu; pieniądze spoza świata gry (bez mnożnika szczebla). */
+export function kwotaZagraniczna(s: StanGry, z: Zawodnik, k: Kierunek, r: Rng): number {
+  const baza = z.klubId ? cenaKupna(s, z.id) : 0;
+  const mn = k.realny ? 1.05 + r.f() * 0.35 : 0.75 + r.f() * 0.4;
+  return Math.round(baza * mn / 10_000) * 10_000;
+}
+
+/** Kandydaci do wyjazdu: szczebel centralny, czołówka ligi (bez wypożyczonych i chronionych). */
+export function kandydaciWyjazdu(s: StanGry): Zawodnik[] {
+  const chron = chronieniZawodnicy(s);
+  const out: Zawodnik[] = [];
+  for (const k of Object.values(s.kluby)) {
+    if (k.poziom > 2 || k.pozaLiga || k.pozaPiramida || k.wycofany || k.rezerwaDla || k.zawodnicy.length <= 18) continue;
+    const prog = k.poziom === 1 ? zakresUmiej(1)[1] - 7 : zakresUmiej(2)[1] - 1;
+    for (const id of k.zawodnicy) {
+      const z = s.zawodnicy[id];
+      if (!z || z.macierzysty || z.przyszlyKlub || chron.has(id) || z.umiej < prog || z.wiek > 31) continue;
+      out.push(z);
+    }
+  }
+  return out;
+}
+
+/** Wykonanie sprzedaży za granicę (klub AI): kasa, rejestr, wkład solidarnościowy, zawodnik opuszcza świat gry. */
+export function wyjazdZaGranice(s: StanGry, z: Zawodnik, k: Kierunek, kwota: number): string {
+  const klub = z.klubId ? s.kluby[z.klubId] : undefined;
+  if (!klub) return "";
+  klub.kasa += kwota;
+  klub.zawodnicy = klub.zawodnicy.filter((x) => x !== z.id);
+  zapiszTransfer(s, z, klub.nazwa, etykietaZagr(k), "kupno", kwota || undefined);
+  if (s.kapitan === z.id) s.kapitan = null;
+  // R009 / RSTP FIFA zał. 5: wkład solidarnościowy 5% przy transferze międzynarodowym — część dla klubu-wychowawcy
+  // (gra: wychowanek z UEFA „homegrown” = ~3 sezony w wieku 15–21 → 1,5% kwoty), gdy to inny klub niż sprzedający.
+  let solid = "";
+  if (z.wychowanek && z.wychowanek !== klub.nazwa && kwota > 0) {
+    const w = Object.values(s.kluby).find((x) => x.nazwa === z.wychowanek);
+    if (w) { const kw = Math.round(kwota * 0.015 / 100) * 100; w.kasa += kw; klub.kasa -= kw; solid = w.id === s.mojKlub ? ` Wkład solidarnościowy FIFA dla Was (wychowanek): ${zl(kw)}.` : ""; }
+  }
+  stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: klub.nazwa, do: etykietaZagr(k), kraj: k.kraj, s: s.sezon, kw: kwota, t: "wyjazd" });
+  przytnijZagr(s);
+  z.klubId = null; s.wolni = s.wolni.filter((x) => x !== z.id);
+  delete s.zawodnicy[z.id]; // poza światem gry (jak zakończenie kariery) — historia zostaje w rejestrze transferów
+  return solid;
+}
+
+function przytnijZagr(s: StanGry) { const st = stanRynku(s); if (st.zagr.length > 80) st.zagr = st.zagr.slice(-80); }
+
+const POZ_MIN: Record<Pozycja, number> = { BR: 2, OBR: 6, POM: 6, NAP: 3 };
+/** Przyjazd cudzoziemca do klubu szczebla centralnego (wolny albo za niewielką kwotę). */
+export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null {
+  const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+  const brak = (Object.keys(POZ_MIN) as Pozycja[]).find((p) => kadra.filter((z) => z.poz === p).length < POZ_MIN[p]) ?? r.wybierz(KADRA);
+  const z = nowyZawodnik(s, k.poziom, brak);
+  if (!z.kraj || z.kraj === "Polska") {
+    const n = losujNarodowosc((a, b) => a + r.f() * (b - a));
+    z.kraj = n.kraj; if (n.imiona.length) z.imie = r.wybierz(n.imiona); if (n.nazwiska.length) z.nazwisko = r.wybierz(n.nazwiska);
+  }
+  const zKlubu = r.szansa(0.45);
+  const kw = zKlubu ? Math.round(wartosc(z) * (0.25 + r.f() * 0.35) * zSzczebla(KALIBRACJA.cenaTransferuAI, k.poziom) / 1000) * 1000 : 0;
+  if (kw > k.kasa * 0.5) return null;
+  const skad = `klub z ligi ${LIGA_PRZYM[z.kraj!] ?? "zagranicznej"}`;
+  z.kariera = [{ klub: skad, od: s.sezon - r.int(1, 3), do: s.sezon, mecze: r.int(10, 60), gole: z.poz === "NAP" ? r.int(3, 20) : r.int(0, 5) }];
+  k.kasa -= kw;
+  z.klubId = k.id; k.zawodnicy.push(z.id);
+  z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
+  przejscieDoKlubu(s, z, k.nazwa); zapiszTransfer(s, z, `${skad} (${z.kraj})`, k.nazwa, kw > 0 ? "kupno" : "wolny", kw || undefined);
+  nadajNumerNowemu(s, k, z);
+  stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: `${skad} (${z.kraj})`, do: k.nazwa, kraj: z.kraj!, s: s.sezon, kw, t: "przyjazd" });
+  przytnijZagr(s);
+  return z;
+}
+
+// ——— Emigracja zarobkowa (niższe ligi) ———
+const EMIGRACJA: [string, string, string][] = [ // [kraj, „gdzie”, kraj do rejestru]
+  ["w Niemczech", "pod Dortmundem", "Niemcy"], ["w Niemczech", "w Zagłębiu Ruhry", "Niemcy"], ["w Niemczech", "pod Hamburgiem", "Niemcy"], ["w Niemczech", "w Bawarii", "Niemcy"],
+  ["w Holandii", "pod Rotterdamem", "Holandia"], ["w Holandii", "w okolicach Venlo", "Holandia"], ["w Holandii", "pod Eindhoven", "Holandia"],
+  ["w Anglii", "pod Londynem", "Anglia"], ["w Anglii", "w okolicach Birmingham", "Anglia"], ["w Szkocji", "w Edynburgu", "Szkocja"],
+  ["w Norwegii", "pod Oslo", "Norwegia"], ["w Irlandii", "w Dublinie", "Irlandia"], ["w Belgii", "pod Antwerpią", "Belgia"], ["w Danii", "pod Kopenhagą", "Dania"],
+];
+const PRACA = ["na budowie", "w magazynie", "w firmie transportowej", "przy montażu okien", "w szklarniach", "na produkcji", "w warsztacie samochodowym", "w firmie wykończeniowej"];
+
+/** Amator wyjeżdża do pracy za granicę (zwykle zimą albo latem) — znika z kadry i ze świata gry. */
+export function emigracja(s: StanGry, z: Zawodnik, r: Rng): string | null {
+  const k = z.klubId ? s.kluby[z.klubId] : undefined;
+  if (!k) return null;
+  const [gdzieKraj, gdzie, kraj] = r.wybierz(EMIGRACJA);
+  const praca = r.wybierz(PRACA);
+  k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
+  zapiszTransfer(s, z, k.nazwa, `wyjazd do pracy (${kraj})`, "rozwiazanie");
+  stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: k.nazwa, do: `${gdzieKraj}, ${gdzie}`, kraj, s: s.sezon, kw: 0, t: "emigracja" });
+  przytnijZagr(s);
+  const t = `✈️ ${z.imie} ${z.nazwisko} (${z.wiek} l.) wyjeżdża do pracy ${gdzieKraj} — ${praca} ${gdzie}. ${r.wybierz(["Pogra tam w miejscowej okręgówce.", "Mówi, że wróci „jak odłoży na mieszkanie”.", "Kartę zawodnika zostawia w klubie — „może kiedyś wrócę”.", "Prezes macha ręką: „Nie on pierwszy, nie ostatni”."])}`;
+  if (s.kapitan === z.id) s.kapitan = null;
+  if (k.id === s.mojKlub) { s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); }
+  z.klubId = null; delete s.zawodnicy[z.id];
+  return t;
+}
+
+/** Powrót z emigracji: doświadczony amator wraca do kraju i szuka klubu (trafia na listę wolnych). */
+export function powrotZEmigracji(s: StanGry, poziom: number, r: Rng): Zawodnik {
+  const z = nowyZawodnik(s, poziom, r.wybierz(KADRA), { wiek: r.int(24, 33) });
+  if (z.kraj && z.kraj !== "Polska") { z.imie = r.wybierz(IMIONA); z.nazwisko = r.wybierz(NAZWISKA); }
+  delete z.kraj; delete z.agent;
+  const [, gdzie, kraj] = r.wybierz(EMIGRACJA);
+  z.kariera = [{ klub: `amatorski klub ${gdzie} (${kraj})`, od: s.sezon - r.int(1, 3), do: s.sezon, mecze: r.int(8, 40), gole: z.poz === "NAP" ? r.int(2, 15) : r.int(0, 4) }];
+  z.klubId = null; if (!s.wolni.includes(z.id)) s.wolni.push(z.id);
+  stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: `amatorski klub ${gdzie}`, do: "bez klubu (szuka drużyny)", kraj, s: s.sezon, kw: 0, t: "powrot" });
+  przytnijZagr(s);
+  return z;
+}

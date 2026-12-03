@@ -4,6 +4,7 @@ import { odlegloscDrogowa } from "../data/miasta";
 import { mediaRegionu } from "./region";
 import { losInt, szansa, wybierz } from "./losuj";
 import type { StanGry, Wynik } from "./types";
+import { poMeczuSpolecznosc } from "./generatorSpolecznosci";
 
 export interface Artykul { sezon: number; kolejka: number; gazeta: string; tytul: string; lead: string; ocena: number; gwiazda?: string }
 export interface Wpis { sezon: number; kolejka: number; autor: string; tekst: string; serca: number }
@@ -78,14 +79,8 @@ export function poMeczu(s: StanGry, w: Wynik, derby: string | null) {
   // archiwum meczów klubu (bilans z rywalami, rekordy)
   (s.archiwumMeczow ??= []).push({ sezon: s.sezon, kolejka: s.kolejka, rywal: rywal, dom, my, oni, strzelcy: strzelcy.map((id) => s.zawodnicy[id]?.nazwisko ?? "") });
   if (s.archiwumMeczow.length > 600) s.archiwumMeczow = s.archiwumMeczow.slice(-600);
-  // kibice w sieci
-  const NICKI = ["Kibol_od_zawsze", "Ultras1922", "Pani Krysia", "TrenerZKanapy", "BiałoNiebiescy", "Stary_Kibic", "Sektor_C", "Młody_Gniewny", "TatoNaTrybunach", "Ekspert_z_osiedla", "Gosia_kibicuje", "Pan Zdzisław"];
-  const posty = roz > 0
-    ? [`Brawo chłopaki!!! ${my}:${oni} 💪`, `${gwiazda ? gwiazda.nazwisko + " — klasa sama w sobie" : "Cała drużyna na 10"} 🔥`, "Trener wie, co robi. W końcu!", `Na następny mecz zabieram całą rodzinę ⚽`, roz >= 3 ? "To był koncert, a nie mecz 🎶" : "Męczyli się, ale są 3 punkty"]
-    : roz === 0 ? ["Remis… bez szału.", "Gdzie były zmiany?!", "Punkt to punkt, szanujemy.", "Sędzia znowu przeciwko nam 🙄"]
-    : ["Trener out!!!", "Wstyd. Po prostu wstyd.", "Kto ustawiał ten skład?!", roz <= -3 ? "Takiego wstydu dawno nie było 😡" : "Szkoda, było blisko.", "Czas na zmiany w klubie."];
-  const wpisy: Wpis[] = Array.from({ length: losInt(2, 4) }, () => ({ sezon: s.sezon, kolejka: s.kolejka, autor: wybierz(NICKI), tekst: wybierz(posty), serca: losInt(2, roz > 0 ? 180 : 60) }));
-  s.social = [...wpisy, ...(s.social ?? [])].slice(0, 60);
+  // kibice w sieci — generator mediów społecznościowych (engine/generatorSpolecznosci): wpisy do s.social + lekki wpływ
+  try { const info = poMeczuSpolecznosc(s, w); if (info) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: info }); } catch { /* sieć milczy */ }
 }
 
 /** Dotacja z gminy na start sezonu (kluby amatorskie żyją z gminy) — zależy od szczebla, wyników i zaufania kibiców. */

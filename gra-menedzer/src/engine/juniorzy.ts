@@ -9,6 +9,7 @@ import { los, losInt, szansa, wybierz } from "./losuj";
 import { koniecUmowy, nadajNumerNowemu, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, zakresUmiej } from "./swiat";
 import { rozwinAtrybuty } from "./atrybuty";
 import type { Klub, StanGry, Zawodnik } from "./types";
+import { komunikatOdkrycia, mnoznikRozwojuTalentu, profilujTalent, tydzienTalentow } from "./generatorTalentow";
 
 export const LIMIT_JUNIOROW = 30; // akademia musi obsadzić dwa zespoły: U-19 i U-17
 
@@ -42,10 +43,10 @@ export function czyJunior(s: StanGry, id: string): boolean {
 }
 
 /** Generuje surowego, bardzo młodego adepta (bezklubowego) dla akademii klubu. */
-function adept(s: StanGry, k: Klub): Zawodnik {
+function adept(s: StanGry, k: Klub, wiekZadany?: number, wejscie: "start" | "ulica" = "ulica"): Zawodnik {
   const poz = wybierz(KADRA);
   const z = nowyZawodnik(s, Math.min(9, k.poziom + 1), poz, { mlody: true }); // jakość blisko szczebla klubu
-  const wiek = szansa(0.4) ? losInt(14, 16) : losInt(16, 18);
+  const wiek = wiekZadany ?? (szansa(0.4) ? losInt(14, 16) : losInt(16, 18));
   const roznica = Math.max(0, 17 - wiek);
   if (roznica > 0) rozwinAtrybuty(z, -roznica * 1.5); // młodszy = surowszy (łagodniej)
   z.wiek = wiek;
@@ -60,7 +61,8 @@ function adept(s: StanGry, k: Klub): Zawodnik {
   z.zawieszenie = 0;
   z.kariera = [{ klub: k.nazwa, od: s.sezon, do: null, mecze: 0, gole: 0 }];
   z.wychowanek = k.nazwa; // adept Twojej akademii = wychowanek klubu
-  z.pochodzenie = miastoRegionu(s, k); // wychowanek pochodzi z miasta w województwie klubu (B2)
+  profilujTalent(s, z, k, wejscie); // generatorTalentow: chłopiec z rocznika akademii — miejscowość, szkółka, profil rozwoju, perełka
+  z.pochodzenie ??= miastoRegionu(s, k); // wychowanek pochodzi z miasta w województwie klubu (B2)
   return z;
 }
 
@@ -79,13 +81,13 @@ function miastoRegionu(s: StanGry, k: Klub): string {
 export function naborUlicy(s: StanGry): void {
   const k = s.kluby[s.mojKlub];
   k.juniorzy ??= [];
+  tydzienTalentow(s); // generatorTalentow: turnieje roczników, debiuty wychowanków, plotki o perełkach z regionu
   if (k.juniorzy.length >= LIMIT_JUNIOROW) return;
   const aN = poziomAkad(k) / 5;
   if (!szansa(0.04 + aN * 0.08)) return; // ~5–12%/tydz. zależnie od akademii
   const z = adept(s, k);
   k.juniorzy.push(z.id);
-  const ocena = z.potencjal - z.umiej >= 22 && z.potencjal >= 60 ? " — wygląda na duży talent! 🌟" : z.potencjal - z.umiej >= 14 && z.potencjal >= 45 ? " — obiecujący" : "";
-  wiadomosc(s, `⚽ Skaut akademii wypatrzył na okolicznych boiskach ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, pot. ${Math.floor(z.potencjal)})${ocena}. Dołącza do U-21.`);
+  wiadomosc(s, komunikatOdkrycia(s, z)); // kanał: turniej, polecenie trenera szkolnego, orlik, UKS…
 }
 
 /** Co tydzień: rozwój juniorów (szybki, przyspieszany akademią). */
@@ -98,7 +100,7 @@ export function rozwojJuniorow(s: StanGry): void {
     z.kondycja = 100;
     if (z.kontuzja > 0) z.kontuzja--;
     if (z.umiej < z.potencjal) {
-      const mn = (z.wiek <= 17 ? 0.26 : 0.18) * (0.9 + aN * 0.7); // gra U-21 + szkolenie = szybko
+      const mn = (z.wiek <= 17 ? 0.26 : 0.18) * (0.9 + aN * 0.7) * mnoznikRozwojuTalentu(z); // gra U-21 + szkolenie = szybko; profil talentu (wczesny/późny)
       rozwinAtrybuty(z, mn * los(0.5, 1.5));
     }
   }
@@ -165,7 +167,7 @@ export function juniorzyNowySezon(s: StanGry): void {
     if (!z) { k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id); continue; }
     if ((z as { _nabor?: number })._nabor === s.sezon) continue; // nabór z tego lata — wiek już aktualny
     z.wiek++;
-    rozwinAtrybuty(z, z.wiek <= 18 ? los(2, 5) : los(0, 2));
+    rozwinAtrybuty(z, (z.wiek <= 18 ? los(2, 5) : los(0, 2)) * mnoznikRozwojuTalentu(z));
     if (z.wiek > 19) {
       k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
       const prog = zakresUmiej(k.poziom)[0];
@@ -191,8 +193,7 @@ export function zasiejAkademie(s: StanGry): void {
   if (k.juniorzy.length > 0) return;
   const ilu = 14 + Math.round(poziomAkad(k) * 1.2);
   for (let i = 0; i < ilu; i++) {
-    const z = adept(s, k);
-    z.wiek = losInt(14, 19); // pełne spektrum wieku akademii
+    const z = adept(s, k, losInt(14, 19), "start"); // pełne spektrum wieku akademii
     k.juniorzy.push(z.id);
   }
 }

@@ -23,7 +23,7 @@
 // • „z zagranicy" = cudzoziemiec, którego poprzedni klub w karierze nie jest klubem z polskiej piramidy gry
 //   (albo bez historii klubowej w Polsce);
 // • zasady dotyczą tylko Twojego klubu (kluby AI pilnują dokumentów same).
-import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
+import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla } from "./kalendarz";
 import { losInt, szansa, zl } from "./losuj";
 import type { StanGry, Zawodnik } from "./types";
 
@@ -53,7 +53,7 @@ export function dataGry(s: StanGry): Date {
   const lg = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
   const n = Math.max(1, lg?.terminarz.length ?? 30);
   const d = dateKolejki(s.sezon, n, Math.min(s.kolejka, n - 1), kalendarzSzczebla(lg?.nazwa ?? "", lg?.poziom ?? 1));
-  d.setDate(d.getDate() - 5 + Math.min(6, s.dzien ?? 0) + (s.koniecSezonu ? 7 : 0));
+  d.setDate(d.getDate() - (s.kolejka < n ? dzienMeczuTygodnia(s) : 5) + Math.min(6, s.dzien ?? 0) + (s.koniecSezonu ? 7 : 0)); // poniedziałek = mecz − dzień meczu (sobota/niedziela), jak planTygodnia
   return d;
 }
 export const nrDnia = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);

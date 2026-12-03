@@ -1,0 +1,130 @@
+// Warunki umów transferowych klubów AI (kwota zgodna z kalibracją + klauzule) i ich wykonanie:
+//  • kwota: cena rynkowa z efektem długości kontraktu (sezon.ts → cenaKupna: ostatni rok umowy ≈ 10–20% wartości,
+//    długi kontrakt ≈ 105–130%) × mnożnik szczebla kupującego z kalibracji (KALIBRACJA.cenaTransferuAI),
+//  • amator: bez kwoty transferowej — zgoda klubu (deklaracja gry) + ekwiwalent za wyszkolenie albo „porozumienie”,
+//  • klauzule: % od następnego transferu (sell-on), raty, bonus za występy / awans, klauzula odstępnego w nowym kontrakcie,
+//  • wypożyczenia AI z opcją / obowiązkiem wykupu (rozliczane po sezonie).
+import { KALIBRACJA, zSzczebla } from "../kalibracja";
+import { cenaKupna, wyplacOdsprzedaz, wiadomosc } from "../sezon";
+import { dlugoscKontraktu, koniecUmowy, kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu, wartosc } from "../swiat";
+import { zapiszTransfer, type TypTransferu } from "../rejestrTransferow";
+import { dopKlubu } from "../odmiana";
+import { zl } from "../losuj";
+import { jestAmatorem, zgodaNaZmiane } from "./amatorzy";
+import { profilAgenta } from "./agenci";
+import { stanRynku, wiesc } from "./stan";
+import type { Rng } from "./los";
+import type { Klub, StanGry, Zawodnik } from "../types";
+
+export interface WarunkiAI {
+  kwota: number;
+  typ: TypTransferu;          // kupno / ekwiwalent / wolny (zgoda bez kwoty)
+  ods?: number;               // % od następnego transferu
+  raty?: number;
+  bonus?: { kwota: number; war: "mecze" | "awans"; prog?: number };
+  opis?: string;              // np. powód zgody amatora
+}
+
+/** Kwota „bazowa” za zawodnika między klubami AI (przed licytacją). 0 = bez kwoty (amator / wolny). */
+export function kwotaAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Klub): number {
+  if (!z.klubId || jestAmatorem(z)) return 0;
+  const weteranNizej = kupiec.poziom > sprzedajacy.poziom && z.wiek >= 31 ? 0.6 : 1;
+  return Math.round(cenaKupna(s, z.id) * weteranNizej * zSzczebla(KALIBRACJA.cenaTransferuAI, kupiec.poziom) / 100) * 100;
+}
+
+/** Pełne warunki umowy AI↔AI (null = klub amatora nie zgodził się na odejście). `presja` > 1 — licytacja podbiła cenę. */
+export function warunkiAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Klub, r: Rng, presja = 1): WarunkiAI | null {
+  if (jestAmatorem(z)) {
+    const d = zgodaNaZmiane(s, z, kupiec, r);
+    if (!d.zgoda) return null;
+    if (d.ekwiwalent > 0) return { kwota: d.ekwiwalent, typ: "ekwiwalent", opis: d.powod };
+    return { kwota: d.porozumienie, typ: d.porozumienie > 0 ? "kupno" : "wolny", opis: d.powod };
+  }
+  const kwota = Math.round(kwotaAI(s, z, sprzedajacy, kupiec) * presja / 100) * 100;
+  const w: WarunkiAI = { kwota, typ: kwota > 0 ? "kupno" : "wolny" };
+  if (kwota <= 0) return w;
+  // sell-on: klub niższy/równy sprzedaje młodego wyżej — zastrzega sobie część przyszłego zysku
+  if (z.wiek <= 23 && sprzedajacy.poziom >= kupiec.poziom && r.szansa(0.45)) w.ods = r.wybierz([10, 10, 15, 15, 20, 25]);
+  else if (r.szansa(0.08)) w.ods = r.wybierz([5, 10]);
+  // raty: większe kwoty na szczeblu centralnym
+  if (kwota >= 250_000 && kupiec.poziom <= 2 && r.szansa(0.5)) w.raty = r.int(2, 3);
+  // bonus warunkowy (występy / awans kupującego)
+  if (kwota >= 15_000 && r.szansa(0.3)) {
+    const awans = kupiec.poziom > 1 && r.szansa(0.4);
+    w.bonus = { kwota: Math.round(kwota * (0.1 + r.f() * 0.25) / 100) * 100, war: awans ? "awans" : "mecze", ...(awans ? {} : { prog: r.int(12, 22) }) };
+  }
+  return w;
+}
+
+/** Wykonanie transferu definitywnego między klubami AI (kasa, raty, klauzule, kadra, rejestr, kontrakt, numer). */
+export function wykonajTransferAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Klub, w: WarunkiAI, r: Rng): void {
+  const raty = Math.max(1, w.raty ?? 1);
+  const teraz = raty > 1 ? Math.ceil(w.kwota / raty / 100) * 100 : w.kwota;
+  kupiec.kasa -= teraz; sprzedajacy.kasa += w.kwota;
+  if (raty > 1) kupiec.raty = [...(kupiec.raty ?? []), { kwota: Math.round((w.kwota - teraz) / (raty - 1) / 100) * 100, sezonow: raty - 1 }];
+  if (w.kwota > 0) wyplacOdsprzedaz(s, z, w.kwota, sprzedajacy.id); // stara klauzula sell-on (np. dla klubu-wychowawcy)
+  if (w.ods) z.odsprzedaz = { klubId: sprzedajacy.id, proc: w.ods };
+  // agent bierze swoje od klubu sprzedającego (jeśli tak pracuje) — pieniądze wypływają ze świata klubów
+  if (z.agent && w.kwota > 0) { const p = profilAgenta(z.agent).prowizjaKlub; if (p > 0) sprzedajacy.kasa -= Math.round(w.kwota * p / 100 / 100) * 100; }
+  if (w.bonus) stanRynku(s).bon.push({ z: z.id, dla: sprzedajacy.id, pl: kupiec.id, kw: w.bonus.kwota, war: w.bonus.war, prog: w.bonus.prog, pz: kupiec.poziom, do: (s.koniecSezonu ? s.sezon + 1 : s.sezon) + (w.bonus.war === "awans" ? 1 : 0) });
+  sprzedajacy.zawodnicy = sprzedajacy.zawodnicy.filter((x) => x !== z.id);
+  z.klubId = kupiec.id; if (!kupiec.zawodnicy.includes(z.id)) kupiec.zawodnicy.push(z.id);
+  przejscieDoKlubu(s, z, kupiec.nazwa); zapiszTransfer(s, z, sprzedajacy.nazwa, kupiec.nazwa, w.typ, w.kwota || undefined);
+  z.pensja = pensjaDla(z.umiej, kupiec.poziom);
+  z.kontraktTyp = kontraktTyp(kupiec.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek);
+  // nowy kontrakt = nowa klauzula odstępnego (stara przepada); tylko zawodowcy
+  if (kupiec.poziom <= 3 && r.szansa(0.45)) z.klauzula = Math.max(10_000, Math.round(wartosc(z) * (1.5 + r.f() * 1.3) / 1000) * 1000); else delete z.klauzula;
+  z.wystawiony = undefined; z.prosiOTransfer = false;
+  nadajNumerNowemu(s, kupiec, z);
+}
+
+/** Opcja / obowiązek wykupu przy wypożyczeniu AI→AI (dorosły zawodnik, kupujący stać na wykup). */
+export function opcjaWykupuAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Klub, r: Rng): void {
+  if (z.wiek < 19 || jestAmatorem(z) || kupiec.poziom > sprzedajacy.poziom + 1 || !r.szansa(0.35)) return;
+  const kw = Math.round(kwotaAI(s, z, sprzedajacy, kupiec) * (0.8 + r.f() * 0.5) / 100) * 100;
+  if (kw <= 0 || kupiec.kasa < kw * 0.6) return;
+  z.wykup = { kwota: kw, obowiazek: r.szansa(0.25), klubId: sprzedajacy.id };
+}
+
+/** Po sezonie (przed powrotami z wypożyczeń): kluby AI korzystają z opcji wykupu (dobry sezon + pieniądze) albo
+ *  wykonują obowiązek wykupu. Także wypożyczeni OD gracza z opcją wykupu. Wołane z sezon.ts (nowySezonWlasciwy). */
+export function rozliczWykupyAI(s: StanGry, r: Rng): string[] {
+  const out: string[] = [];
+  for (const z of Object.values(s.zawodnicy)) {
+    if (!z.wykup || !z.macierzysty || !z.klubId || z.klubId === s.mojKlub) continue; // wykup gracza — zakonczWypozyczenia
+    const kupiec = s.kluby[z.klubId], wlasciciel = s.kluby[z.wykup.klubId];
+    if (!kupiec || !wlasciciel) { z.wykup = undefined; continue; }
+    const kol = Math.max(1, s.ligi[kupiec.poziom - 1]?.terminarz.length ?? 30);
+    const gral = (z.mecze ?? 0) / kol;
+    const chce = z.wykup.obowiazek || (gral >= 0.45 && r.szansa(0.7)) || (gral >= 0.25 && r.szansa(0.3));
+    const kw = z.wykup.kwota;
+    if (!chce || kupiec.kasa < kw) { z.wykup = undefined; continue; }
+    kupiec.kasa -= kw; wlasciciel.kasa += kw;
+    z.macierzysty = undefined; z.wypozyczenieDo = undefined; z.juniorMacierzysty = undefined;
+    if (z.pensjaPelna) { z.pensja = Math.max(pensjaDla(z.umiej, kupiec.poziom), Math.min(z.pensjaPelna, z.pensja * 1.3)); z.pensjaPelna = undefined; z.doplataMacierzystego = undefined; }
+    z.kontraktDo = koniecUmowy({ sezon: s.sezon + 1 }, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek);
+    zapiszTransfer(s, z, wlasciciel.nazwa, kupiec.nazwa, "kupno", kw);
+    const ob = z.wykup.obowiazek; z.wykup = undefined;
+    const t = `🔁 ${kupiec.nazwa} ${ob ? "wykupuje (obowiązek z umowy)" : "korzysta z opcji wykupu"} ${z.imie} ${z.nazwisko} z ${dopKlubu(wlasciciel.nazwa)} za ${zl(kw)}.`;
+    if (wlasciciel.id === s.mojKlub) wiadomosc(s, `${t} Pieniądze trafiają do Waszej kasy.`); else out.push(t);
+  }
+  return out;
+}
+
+/** Bonusy z umów transferowych: wypłata po spełnieniu warunku, wygaśnięcie po terminie. Codziennie (tanio) + po sezonie. */
+export function rozliczBonusy(s: StanGry, poSezonie = false): void {
+  const st = stanRynku(s); if (!st.bon.length) return;
+  st.bon = st.bon.filter((b) => {
+    const z = s.zawodnicy[b.z], pl = s.kluby[b.pl], dla = s.kluby[b.dla];
+    if (!pl || !dla) return false;
+    const spelniony = b.war === "awans" ? pl.poziom < b.pz : poSezonie && s.sezon === b.do && !!z && z.klubId === pl.id && (z.mecze ?? 0) >= (b.prog ?? 15);
+    if (spelniony) {
+      pl.kasa -= b.kw; dla.kasa += b.kw;
+      const co = b.war === "awans" ? `awans ${dopKlubu(pl.nazwa)}` : `${b.prog ?? 15} występów ${z ? `${z.imie} ${z.nazwisko}` : "zawodnika"}`;
+      if (dla.id === s.mojKlub) wiesc(s, "g", `💰 Bonus z umowy transferowej: ${co} — ${pl.nazwa} przelewa ${zl(b.kw)}.`, true);
+      if (pl.id === s.mojKlub) wiesc(s, "g", `💸 Bonus z umowy transferowej dla ${dopKlubu(dla.nazwa)} (${co}): ${zl(b.kw)}.`, true);
+      return false;
+    }
+    return b.war === "mecze" ? !(poSezonie && s.sezon >= b.do) : s.sezon <= b.do; // występy liczone w pierwszym sezonie po transferze
+  });
+}

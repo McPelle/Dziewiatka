@@ -9,6 +9,7 @@
 import type { StanGry, Wynik, Zawodnik } from "./types";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { autoSklad, zagrajMecz } from "./mecz";
+import { ocenaObserwatora } from "./generatorSedziow/oceny";
 
 const los = Math.random;
 const pick = <T,>(a: T[]) => a[Math.floor(los() * a.length)];
@@ -42,12 +43,8 @@ export function poMeczuWydzial(s: StanGry, w: Wynik, ligaIdx: number, kolejka: n
   const rywalId = dom ? w.gosc : w.dom; const rywal = s.kluby[rywalId]; if (!rywal) return;
   // ocena sędziego
   if (w.sedzia?.glowny) {
-    const kontrow = (w.zdarzenia ?? []).filter((z) => z.typ === "karny" || z.typ === "czerwona").length;
-    const ocena = Math.round((8.3 - kontrow * 0.25 + (los() - 0.5) * 1.4 - (w.sedzia.asystenci?.length ? 0 : 0.3)) * 10) / 10;
-    const uwagi: string[] = [];
-    if (ocena < 7.6) uwagi.push(pick(["niekonsekwencja w karaniu kartkami", "błąd przy spalonym przed golem", "nieodgwizdany ewidentny rzut karny", "zbyt pobłażliwy dla brutalnych fauli", "zła pozycja przy kluczowej sytuacji"]));
-    if (ocena >= 8.4) uwagi.push("bardzo dobra kontrola meczu");
-    if (!w.sedzia.asystenci?.length) uwagi.push("brak asystentów — na liniach przedstawiciele klubów");
+    // ocena obserwatora z generatora sędziów (profil i forma arbitra, przebieg meczu); realni sędziowie KS PZPN — neutralnie, bez uwag
+    const { ocena, uwagi } = ocenaObserwatora(s, w, kolejka);
     W.sedziowie.unshift({ kolejka, sedzia: w.sedzia.glowny, rywal: rywal.nazwa, ocena: Math.max(5.8, Math.min(9.2, ocena)), uwagi });
     W.sedziowie = W.sedziowie.slice(0, 12);
   }
@@ -58,7 +55,7 @@ export function poMeczuWydzial(s: StanGry, w: Wynik, ligaIdx: number, kolejka: n
   const kadra = rywal.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   const z = kadra.length ? pick(kadra) : null; if (!z) return;
   // #44 błąd techniczny sędziego (naruszenie przepisów gry, nie ocena sytuacji) — uwzględniony protest = powtórzenie meczu
-  const techniczny = w.sedzia?.glowny && los() < 0.25;
+  const techniczny = w.sedzia?.glowny && !w.sedzia.real && los() < 0.25; // realnym sędziom (KS PZPN) gra nie przypisuje błędów
   const pw = techniczny ? pick([{ p: "dopuścił do zmiany ponad limit regulaminowy", pr: 0.8 }, { p: "zakończył mecz przed upływem regulaminowego czasu gry", pr: 0.75 }, { p: "nie zarządził powtórzenia rzutu karnego mimo naruszenia przepisów przez bramkarza", pr: 0.4 }]) : pick(POWODY);
   const dowody = Math.round((0.35 + los() * 0.6) * 100) / 100;
   const o: OkazjaProtestu = { id: `pr${s.sezon}_${kolejka}`, kolejka, liga: ligaIdx, rywal: rywalId, dom, wynik: `${my}:${oni}`, zawodnik: techniczny ? `sędzia ${w.sedzia!.glowny}` : `${z.imie} ${z.nazwisko}`, powod: pw.p, dowody, prawda: los() < pw.pr * (0.5 + dowody / 2), wazneDo: s.kolejka + 2, status: "mozliwy", oplata: oplataProtestu(mk.poziom) };

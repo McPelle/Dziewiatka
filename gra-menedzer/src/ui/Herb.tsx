@@ -1,4 +1,4 @@
-import { Image, View } from "react-native";
+import { Image, Platform, View } from "react-native";
 import { HERBY } from "../data/herby";
 import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
 import { barwyKlubu } from "../data/barwy";
@@ -33,7 +33,8 @@ export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?
   if (zrodlo) {
     // Herb bez tła (wycięty, przezroczysty) — delikatna jasna poświata dla czytelności na ciemnym tle, bez pudełka.
     return (
-      <View style={[{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }, bezPoswiaty ? null : { shadowColor: "#ffffff", shadowOpacity: 0.55, shadowRadius: 3, shadowOffset: { width: 0, height: 0 } }]}>
+      // na webie box-shadow rysował jasny kwadrat wokół pola herbu — tam poświata idzie po kształcie (drop-shadow wg kanału alfa)
+      <View style={[{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }, bezPoswiaty ? null : Platform.OS === "web" ? ({ filter: "drop-shadow(0 0 1.5px rgba(255,255,255,0.45))" } as object) : { shadowColor: "#ffffff", shadowOpacity: 0.55, shadowRadius: 3, shadowOffset: { width: 0, height: 0 } }]}>
         <Image source={zrodlo} style={{ width: "100%", height: "100%" }} resizeMode="contain" />
       </View>
     );

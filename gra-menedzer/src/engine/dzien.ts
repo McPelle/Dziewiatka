@@ -14,18 +14,21 @@ import { dataGry, nrDnia } from "./extranet";
 import { postepBudow } from "./budowy";
 import { KATALOG, kluczDnia, opisAkt, wykonajAktywnosc } from "./planDnia";
 import { godzinaMeczu } from "./zywySwiat";
-import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
+import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla } from "./kalendarz";
 import { moznaPuchar, rundaPucharu, rundaPucharuAI } from "./puchar";
 import { generujKonferencje } from "./sezon";
 import { ileKolejek, kontekstTreningu, rozwojTreningowy, zagrajKolejke } from "./sezon";
 import { ETYKIETA_ATRYB } from "./atrybuty";
 import { dataOkresu, dzienOkresu, nazwaDnia, rozpocznijOkres } from "./okres";
 import { czekaNaCiebie, przetworzNegocjacje } from "./transfery";
+import { dzienRynku } from "./generatorRynku"; // generator rynku: licytacje, plotki, zagranica, bonusy (bez spamu)
 import { meczPucharuGracza } from "./puchar";
 import { mnoznikSesji } from "./treningLive";
 import type { StanGry, Zawodnik } from "./types";
 import { tydzienKursu } from "./licencje";
 import { rezyserDnia, decyzjeRezysera } from "./generatorWydarzen";
+import { dzienTreningowy, generatorTreninguAktywny } from "./generatorTreningu/rozliczenie";
+import { opisDniaBezTreningu } from "./generatorTreningu/plan";
 
 export type TypDnia = "regeneracja" | "trening" | "puchar" | "odprawa" | "mecz" | "wolne";
 export interface Dzien { idx: number; nazwa: string; data: Date; typ: TypDnia; tytul: string; ikona: string; akt?: import("./planDnia").Aktywnosc }
@@ -35,13 +38,7 @@ export const fmtData = (d: Date) => `${d.getDate()} ${MIES[d.getMonth()]} ${d.ge
 
 /** Dzień meczu ligowego Twojej drużyny w tym tygodniu (5 = sobota, 6 = niedziela): wyższe ligi — sobota/niedziela
  *  wg kolejki, niższe — wg gospodarza (kluby mają swoje stałe terminy). */
-export function dzienMeczu(s: StanGry): number {
-  const liga = s.ligi[s.kluby[s.mojKlub].poziom - 1];
-  const para = liga?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
-  if (!para) return 5;
-  let h = 0; for (const c of para[0]) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return (h + (liga.poziom <= 3 ? s.kolejka : 0)) % 2 === 0 ? 5 : 6;
-}
+export function dzienMeczu(s: StanGry): number { return dzienMeczuTygodnia(s); }
 /** Plan bieżącego tygodnia (7 dni). */
 export function planTygodnia(s: StanGry): Dzien[] {
   const mecz = dzienMeczu(s);
@@ -77,6 +74,7 @@ function zapiszRaport(s: StanGry, d: Dzien, wpisy: string[]) {
 
 /** Trening jednego dnia: 1/3 tygodnia, raport kto co poprawił, urazy, wyróżnieni. */
 function treningDnia(s: StanGry, d: Dzien): string[] {
+  if (generatorTreninguAktywny()) return dzienTreningowy(s, d, planTygodnia(s)); // generator treningów (engine/generatorTreningu)
   const kadra = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.kontuzja === 0);
   const przed = new Map(kadra.map((z) => [z.id, { u: z.umiej, a: { ...(z.atrybuty ?? {}) } as Record<string, number>, k: z.kontuzja }]));
   const komunikaty: string[] = [];
@@ -98,7 +96,7 @@ function treningDnia(s: StanGry, d: Dzien): string[] {
   const wpisy: string[] = [live ? `📺 Byłeś na zajęciach: ${live.bloki.length} ćwiczeń · intensywność ${live.intens} · rozwój ×${mn.toFixed(2)}${live.wyroznieni.length ? ` · indywidualnie: ${live.wyroznieni.map((id) => s.zawodnicy[id]?.nazwisko).join(", ")}` : ""}` : `Fokus: ${(({ ogolny: "ogólny", atak: "atak", obrona: "obrona", mlodziez: "młodzież", kondycja: "kondycja", stale: "stałe fragmenty", technika: "technika", zgranie: "zgranie", wykonczenie: "wykończenie", podania: "podania", drybling: "drybling", szybkosc: "szybkość", fizycznosc: "fizyczność", czytanie: "czytanie gry", bramkarski: "bramkarski" }) as Record<string, string>)[s.trening] ?? s.trening} · intensywność: ${s.treningIntensywnosc ?? "normalna"} · na zajęciach ${kadra.length} zawodników.`, ...(live?.wpisy ?? [])];
   for (const x of zmiany.slice(0, 6)) {
     const atr = x.atr.slice(0, 2).map((a) => `${ETYKIETA_ATRYB[a.k as keyof typeof ETYKIETA_ATRYB] ?? a.k} +${a.d.toFixed(1)}`).join(", ");
-    wpisy.push(`📈 ${x.z.imie[0]}. ${x.z.nazwisko}: OVR ${x.z.umiej.toFixed(1)} (+${x.du.toFixed(2)})${atr ? ` · ${atr}` : ""}`);
+    wpisy.push(`📈 ${x.z.imie ? `${x.z.imie[0]}. ` : ""}${x.z.nazwisko}: OVR ${x.z.umiej.toFixed(1)} (+${x.du.toFixed(2)})${atr ? ` · ${atr}` : ""}`);
   }
   if (!zmiany.length) wpisy.push("Bez wyraźnych postępów — zawodnicy blisko swojego sufitu albo słaby fokus.");
   // Wyróżnieni / słabsi na treningu (forma + morale + losowość) — lekko wpływa na morale.
@@ -136,7 +134,7 @@ export function dalejDzien(s: StanGry): boolean {
   s.licznikDni = (s.licznikDni ?? 0) + 1;
   wydarzeniaZycia(s); // generatorKarier: wydarzenia z życia zawodników (lekko na morale/formę)
   ofertyRynkuGracza(s, true); // oferty za wystawionych także w okresie przygotowawczym (okno transferowe)
-  przetworzNegocjacje(s); pzpnDzien(s); // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
+  przetworzNegocjacje(s); dzienRynku(s); pzpnDzien(s); // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
   postepBudow(s); // budowy na stadionie idą dzień po dniu
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).
@@ -147,11 +145,13 @@ export function dalejDzien(s: StanGry): boolean {
     const dzO = dataOkresu(s);
     const r = dzienOkresu(s);
     if (r) zapiszRaport(s, { idx: 0, nazwa: nazwaDnia(dzO), data: dzO, typ: "wolne", tytul: r.tytul, ikona: r.ikona }, r.wpisy);
-    else if (!s.okres) {
-      // koniec okresu przygotowawczego: tydzień meczowy rusza od następnego dnia (bez cofania kalendarza)
+    if (!s.okres) {
+      // koniec okresu przygotowawczego: tydzień meczowy rusza od następnego dnia (bez cofania kalendarza).
+      // testy-gry: okres kończy się zwykle W TRAKCIE dnia z raportem (r) — wtedy dzO już minął i tydzień rusza od dzO+1;
+      // wcześniej poprawka działała tylko bez raportu, więc kalendarz cofał się do poniedziałku (dni powtarzane 2×).
       const dz0 = s.dzien; s.dzien = 0; const pon = dataGry(s);
-      const roz = nrDnia(dzO) - nrDnia(pon);
-      s.dzien = roz > 0 ? Math.min(5, roz) : (dz0 ?? 0);
+      const nast = nrDnia(dzO) - nrDnia(pon) + (r ? 1 : 0);
+      s.dzien = nast > 0 ? Math.min(dzienMeczu(s), nast) : (dz0 ?? 0);
     }
     return s.relacjaPuchar?.licznik === s.licznikDni; // sparing rozegrany dziś — pokaż relację
   }
@@ -162,11 +162,24 @@ export function dalejDzien(s: StanGry): boolean {
     if (s.meczLive) { s.meczLive = undefined; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: "⚠ Mecz obejrzany na żywo nie został zaliczony — decyzja wydziału gier (walkower / przełożenie). Sprawdź wiadomości." }); }
     zapiszRaport(s, d, ["Mecz rozegrany — szczegóły w relacji i wiadomościach."]);
     s.dzien = 0; // nowy tydzień zaczyna się od poniedziałku (kolejna kolejka)
+    // Ostatni mecz rundy jesiennej → przerwa zimowa zaczyna się od razu (urlop od następnego dnia). Wcześniej kalendarz
+    // pokazywał najpierw tydzień wiosennej kolejki (marzec), a dni między ostatnim meczem a startem okresu znikały.
+    if (!s.okres && !s.koniecSezonu && s.kolejka === Math.ceil(ileKolejek(s) / 2) && s.zimaSezon !== s.sezon) {
+      s.zimaSezon = s.sezon; rozpocznijOkres(s, "zima");
+      const o = s.okres as { start: string; dniUrlopu: number } | undefined;
+      if (o) { const nast = new Date(d.data); nast.setDate(nast.getDate() + 1); const luka = nrDnia(new Date(o.start)) - nrDnia(nast);
+        if (luka > 0) { o.start = nast.toISOString(); o.dniUrlopu += luka; } // przerwa dłuższa: urlop od dnia po meczu
+        else if (luka < 0) { // runda jesienna skończyła się później niż typowy start przerwy: okres krótszy (najpierw urlop, min. 3 dni), bez cofania kalendarza
+          const o2 = o as { start: string; dniUrlopu: number; dniPrzygotowan: number }; let zbyt = -luka;
+          const zU = Math.min(zbyt, Math.max(0, o2.dniUrlopu - 3)); o2.dniUrlopu -= zU; zbyt -= zU;
+          o2.dniPrzygotowan = Math.max(7, o2.dniPrzygotowan - zbyt); o2.start = nast.toISOString();
+        } }
+    }
     return true;
   }
   let wpisy: string[] = [];
   if (d.akt) { wpisy = wykonajAktywnosc(s, d.akt, () => treningDnia(s, d)); if (d.akt.rodzaj !== "trening") s.treningiDni = Math.min(3, (s.treningiDni ?? 0) + 1); } // dzień bez treningu nie „dolicza się" przy meczu
-  else if (d.typ === "regeneracja") wpisy = raportMedyczny(s);
+  else if (d.typ === "regeneracja") wpisy = [...(generatorTreninguAktywny() ? opisDniaBezTreningu(s, d, planTygodnia(s)) : []), ...raportMedyczny(s)];
   else if (d.typ === "trening") wpisy = treningDnia(s, d);
   else if (d.typ === "puchar" && moznaPuchar(s) && s.puchar && s.puchar.grano !== s.sezon * 100 + s.kolejka) {
     // Mecz pucharowy rozgrywany w swoim dniu (środa) — jak mecz ligowy: szybka symulacja albo wcześniej obejrzany na żywo.
@@ -185,7 +198,7 @@ export function dalejDzien(s: StanGry): boolean {
   }
   else if (d.typ === "puchar" && rundaPucharuAI(s)) wpisy = ["🏆 Kolejna runda pucharu (bez naszego udziału) — wyniki w zakładce Puchary."];
   else if (d.typ === "puchar") wpisy = s.meczLivePuchar ? [`🏆 Mecz pucharowy obejrzany na żywo: ${s.kluby[s.meczLivePuchar.dom.klubId]?.nazwa} ${s.meczLivePuchar.gd}:${s.meczLivePuchar.gg} ${s.kluby[s.meczLivePuchar.gosc.klubId]?.nazwa}${s.meczLivePuchar.karne ? ` (karne ${s.meczLivePuchar.karne.d.filter(Boolean).length}:${s.meczLivePuchar.karne.g.filter(Boolean).length})` : ""} — wynik trafi do drabinki razem z kolejką.`] : ["Mecz pucharowy zostanie rozegrany w ramach tej kolejki — wynik w wiadomościach po weekendzie."];
-  else if (d.typ === "odprawa") wpisy = [`Skład na mecz: ${s.taktyka.sklad.length}/11 · formacja ${s.taktyka.formacja} · nastawienie ${({ autobus: "autobus", obronne: "obronne", zrownowazone: "zrównoważone", ofensywne: "ofensywne" } as Record<string, string>)[s.taktyka.nastawienie] ?? s.taktyka.nastawienie}.`, s.taktyka.auto ? "Asystent ustawi skład automatycznie." : "Skład ustawiony ręcznie — sprawdź go przed meczem."];
+  else if (d.typ === "odprawa") wpisy = [...(generatorTreninguAktywny() ? opisDniaBezTreningu(s, d, planTygodnia(s)) : []), `Skład na mecz: ${s.taktyka.sklad.length}/11 · formacja ${s.taktyka.formacja} · nastawienie ${({ autobus: "autobus", obronne: "obronne", zrownowazone: "zrównoważone", ofensywne: "ofensywne" } as Record<string, string>)[s.taktyka.nastawienie] ?? s.taktyka.nastawienie}.`, s.taktyka.auto ? "Asystent ustawi skład automatycznie." : "Skład ustawiony ręcznie — sprawdź go przed meczem."];
   else wpisy = ["Spokojny dzień w klubie."];
   zapiszRaport(s, d, wpisy);
   s.dzien = (s.dzien ?? 0) + 1;

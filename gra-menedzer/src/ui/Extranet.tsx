@@ -73,7 +73,7 @@ export function Extranet({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       {k.poziom <= 3 && <Text style={[st.maly, { color: K.zielony }]}>Dział medyczny klubu odnawia badania automatycznie (10 dni przed wygaśnięciem).</Text>}
       {wiersze.map(({ z: zaw, k: karta, powod, dniBadan, koszt }) => (
         <View key={zaw.id} style={[st.wiersz, { paddingVertical: 3, borderBottomWidth: 1, borderBottomColor: K.linia }]}>
-          <Text style={[st.tekst, { flex: 1, fontSize: 13 }]}>{zaw.numer ? `${zaw.numer}. ` : ""}{zaw.imie[0]}. {zaw.nazwisko}{zaw.kraj && zaw.kraj !== "Polska" ? ` (${zaw.kraj})` : ""} · {zaw.wiek} l.</Text>
+          <Text style={[st.tekst, { flex: 1, fontSize: 13 }]}>{zaw.numer ? `${zaw.numer}. ` : ""}{zaw.imie ? `${zaw.imie[0]}. ` : ""}{zaw.nazwisko}{zaw.kraj && zaw.kraj !== "Polska" ? ` (${zaw.kraj})` : ""} · {zaw.wiek} l.</Text>
           <View style={{ flex: 1.4 }}>
             <Text style={[st.maly, { fontSize: 11, color: powod ? K.czerwony : dniBadan <= 14 ? M.akcent : K.szary }]}>
               {powod ? OPIS_POWODU[powod].replace("📋 Extranet: ", "⛔ ") : "✅ uprawniony"}

@@ -10,6 +10,8 @@ import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3,
 import { aktualizujExtranet } from "./extranet";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { ogloszenieReorganizacji, zastosujReorganizacje } from "./reorganizacja";
+import { epokaPoSezonie, miejscowosciOkregu, migawkaEpoki, nadajTozsamosc, nazwaNowegoKlubu, skrotKlubu } from "./generatorEpoki";
+import { stanSwiata } from "./generatorSwiata/stan";
 import { zakazTransferow } from "./wydzialGier";
 import { pzpnPoKolejce, pzpnPrzedKolejka, pzpnPrzedSkladem } from "./pzpnCykl";
 import { aktualizujKronike } from "./dziennik";
@@ -19,6 +21,7 @@ import { tydzienKart } from "./karty";
 import { wydarzeniaSezonowe } from "./wydarzeniaKlubu";
 import { kwartalZarzadu } from "./budzetZarzadu";
 import { poMeczuWydzial, tydzienWydzialu } from "./wydzialGier";
+import { migawkaDyscypliny, tydzienDyscypliny } from "./generatorDyscypliny";
 import { sprawdzWyzwanieKolejka, sprawdzWyzwanieSezon } from "./wyzwania";
 import { dotacjaGminy, kosztBusa, poMeczu, wyjazdBusem } from "./zywySwiat";
 import { mediaRegionu, realiaNizszychLig, transmisjaRegionalna, tydzienRegionu } from "./region";
@@ -36,16 +39,19 @@ import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
 import { nrZespolu, powolaniaAI, zespolyKlubu } from "./rezerwy";
 import { konferencjaPo, konferencjaPrzed } from "./konferencje";
 import { autoSklad, raportAsystenta, skladZPlanu, dostepny, FORMACJE, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
-import { pogodaMeczu, pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
+import { pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
+import { pogodaMeczuKlubu } from "./generatorPogody";
 import { rozwinAtrybuty } from "./atrybuty";
 import { losujUraz, nadajUraz, synchronizujUrazy } from "./urazy";
 import { bonusRegeneracji, kosztSztabuNaKolejke, modRozwoj, modRozwojBR, obsadzSztabKlubu, sztabNowySezon } from "./sztab";
 import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";
 import { obsadaMiedzynarodowa, obsadaMeczu } from "../data/sedziowie";
+import { rozliczSezonSedziow } from "./generatorSedziow/cykl";
 import { prestizKlubu } from "../data/renoma";
 import { dojrzewanieTalentow, zakonczMisjeJesliCzas, skautingNowySezon } from "./skauting";
 import { autoFokus, kontuzjaTreningowa, mnoznikFokus, treningGracza, zmeczenieIntensywnosci } from "./trening";
 import { juniorzyNowySezon, naborAkademiiDoJuniorow, naborUlicy, rozwojJuniorow, zasiejAkademie, promujJuniora } from "./juniorzy";
+import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from "./generatorTalentow";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka } from "./ligaJuniorow";
 import { dateKolejki, kalendarzSzczebla, oknoTransferowe, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
@@ -70,6 +76,8 @@ import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { kulturaTrybun, noweFlagiTydzien } from "./flagi";
 import type { GraczXI, Historia, Klub, Konferencja, Wynik, Liga, Nastawienie, Sponsor, SponsorTyp, StanGry, WlasnoscKlubu, WpisTrenera, Zawodnik } from "./types";
 import { zpnSciezki, zpnGracza } from "./zpn";
+import { koniecSezonuRynku, prowizjaAgentaDla, transferRynkuAI, wiescRynku, wypozyczenieRynkuAI } from "./generatorRynku";
+import { karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, wplywyKolejkiGracza, wplywyStaleGracza } from "./generatorFinansow";
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
 function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, kolejkaNr: number) {
@@ -892,6 +900,7 @@ export function zagrajKolejke(s: StanGry) {
   zawieszeniPrzed = new Set(); kontuzjowaniPrzed = new Set();
   for (const l of s.ligi) for (const [a, b] of l.terminarz[r] ?? []) for (const kid of [a, b]) for (const zid of s.kluby[kid]?.zawodnicy ?? []) { const z = s.zawodnicy[zid]; if (z && z.zawieszenie > 0) zawieszeniPrzed.add(zid); }
   for (const z of Object.values(s.zawodnicy)) if (z.kontuzja > 0) kontuzjowaniPrzed.add(z.id);
+  migawkaDyscypliny(s); // generatorDyscypliny: żółte/pauzy ligi przed meczami (różnica po kolejce = nowe kary)
   { const mk = s.kluby[s.mojKlub]; if (mk && (mk.rezerwaDla || mk.rezerwaId)) {
     (s.ostatnieSklady ??= {})[s.mojKlub] = [...s.taktyka.sklad];
     if (mk.rezerwaDla) for (const id of s.taktyka.sklad) { const z = s.zawodnicy[id]; if (z) z.meczeRezerwy = (z.meczeRezerwy ?? 0) + 1; }
@@ -954,14 +963,20 @@ export function zagrajKolejke(s: StanGry) {
       // Derby / mecz podwyższonego ryzyka ściąga kibiców z całego obozu zgód → komplet; zgoda też pełne trybuny.
       const bonusFrek = derbyNazwa ? 0.85 : przyjaznNazwa ? 0.65 : 0;
       const kd = s.kluby[dom];
-      let pog = moj ? pogodaWDniuMeczu(s, kd.miasto, s.kolejka, liga.terminarz.length) : pogodaMeczu(kd.miasto, s.kolejka, liga.terminarz.length); // Twój mecz: zgodnie z prognozą (czasem się myli)
+      let pog = moj ? pogodaWDniuMeczu(s, kd.miasto, s.kolejka, liga.terminarz.length) : pogodaMeczuKlubu(s, dom); // generator pogody: klimat miejsca + data + boisko (Twój mecz: ta sama aura co w prognozie/na żywo)
       if (moj && s.prognoza?.zmiana) wiadomosc(s, `🌦 Prognoza się nie sprawdziła: zamiast „${s.prognoza.p.nazwa}” w ${kd.miasto} — ${pog.nazwa}.`);
       // Rodzaj murawy gospodarza (fallback wg szczebla dla starszych zapisów).
       const murawa = kd.murawa ?? (kd.poziom <= 2 ? "podgrzewana" : kd.poziom <= 4 ? "naturalna" : "sztuczna");
-      const mrozSnieg = pog.nazwa === "Śnieżyca" || pog.nazwa === "Mróz";
-      // Przełożenie przy śnieżycy/mrozie/wichurze (mój mecz) — TYLKO na naturalnej murawie bez podgrzewania (zamarza/grząsko).
-      // Boisko podgrzewane (Ekstraklasa/I liga) i sztuczna murawa (niższe ligi) pozwalają grać mimo zimy.
-      if (moj && pog.frek <= 0.72 && murawa === "naturalna" && szansa(0.32)) {
+      const mrozSnieg = pog.kod === "snieg" || pog.kod === "mroz";
+      // Generator pogody i boisk: decyzja sędziego po kontroli boiska (zalane / zmrożone / zaśnieżone), mgła, wichura;
+      // termin zastępczy wyznacza organ prowadzący rozgrywki. Mecz odrabiany w środku tygodnia (zaległość → zmęczenie).
+      if (moj && pog.odbywa === false) {
+        wiadomosc(s, `${/mgła/.test(pog.decyzja ?? "") ? "🌫" : /wiatr|Burza/i.test(pog.decyzja ?? "") ? "🌪" : /śnieg|zmroż|lód|oblodz/i.test(pog.decyzja ?? "") ? "❄️" : "🌧"} Mecz w ${kd.miasto} nie odbył się w terminie. ${pog.decyzja ?? ""}`);
+        pog = { nazwa: "Termin rezerwowy", ikona: "🗓️", gole: 1, frek: 0.95, atut: 1 };
+        s.zaleglosc = (s.zaleglosc ?? 0) + 1;
+      } else if (moj && pog.odbywa === true && (pog.naSztucznej || pog.opoznienie || pog.przerwy || (pog.kodBoiska && !/^(dobra|idealna|mokra)$/.test(pog.kodBoiska)))) {
+        wiadomosc(s, `🌦 Warunki w ${kd.miasto}: ${pog.opis ?? pog.nazwa}.${pog.decyzja ? ` ${pog.decyzja}` : ""}${pog.przerwy ? ` Sędzia zarządził: ${pog.przerwy.join("; ")}.` : ""}`);
+      } else if (moj && pog.odbywa == null && pog.frek <= 0.72 && murawa === "naturalna" && szansa(0.32)) { // stare zapisy (pogoda bez generatora)
         wiadomosc(s, `❄️ Mecz przełożony z powodu aury (${pog.nazwa}) — naturalna murawa nie nadaje się do gry, termin rezerwowy w środku tygodnia.`);
         pog = { nazwa: "Termin rezerwowy", ikona: "🗓️", gole: 1, frek: 0.95, atut: 1 };
         s.zaleglosc = (s.zaleglosc ?? 0) + 1; // zaległy mecz spycha terminarz → kumulacja zmęczenia w kolejnej kolejce
@@ -977,7 +992,7 @@ export function zagrajKolejke(s: StanGry) {
       let terminWieczorny = false;
       if (moj && kd.id === s.mojKlub && maOswietlenie(kd) && kd.poziom <= 4 && pog.nazwa !== "Termin rezerwowy" && (derbyNazwa ? szansa(0.6) : szansa(0.22))) terminWieczorny = true;
       if (moj && kd.id === s.mojKlub && !maOswietlenie(kd) && kd.poziom <= 3 && szansa(0.3)) wiadomosc(s, `🕒 Brak masztów oświetleniowych — mecz w terminie popołudniowym (transmisje wolą prime time). Rozważ inwestycję w oświetlenie.`);
-      if (moj && kd.poziom >= 7 && mrozSnieg) wiadomosc(s, `🏟 Mecz przeniesiony na orlik/halę w ${kd.miasto} — zimą najniższe klasy grają na sztucznej nawierzchni, bez przekładania.`);
+      if (moj && kd.poziom >= 7 && mrozSnieg && pog.odbywa == null) wiadomosc(s, `🏟 Mecz przeniesiony na orlik/halę w ${kd.miasto} — zimą najniższe klasy grają na sztucznej nawierzchni, bez przekładania.`);
       let widzowie = frekwencja(s, dom, gosc, bonusFrek);
       // Dobra passa gospodarza przyciąga kibiców (do +12% przy serii 4+), zła lekko zniechęca.
       { const se = kd.seria ?? 0; if (se > 0) widzowie = Math.round(widzowie * (1 + Math.min(0.12, se * 0.03))); else if (se <= -3) widzowie = Math.round(widzowie * 0.93); }
@@ -1050,10 +1065,11 @@ export function zagrajKolejke(s: StanGry) {
       // derby innych klubów też bywają gorące — sankcje działają w całym świecie gry (np. zakaz wyjazdowy rywala)
       if (!moj && derbyNazwa && widzowie > 0 && szansa(0.12)) { const i = losujIncydent(losInt(5, 88), undefined, true); nalozSankcje(s, i.sektor === "gosci" ? kg : kd, kd, [i], true); }
       const incLive = moj && s.meczLive?.koniec ? s.meczLive.incydenty : undefined;
-      const w = zagrajMecz(s, druz(dom, gosc), druz(gosc, dom), moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole });
+      const w = zagrajMecz(s, druz(dom, gosc), druz(gosc, dom), moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje });
       if (moj) {
         { const bus = wyjazdBusem(s, dom); if (bus) wiadomosc(s, bus); }
         poMeczu(s, w, derbyNazwa ?? null);
+        if (pog.zmeczenie) for (const id of skladMoj) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(30, z.kondycja - pog.zmeczenie); } // upał / ciężkie boisko (generator pogody)
         if (w.dom === s.mojKlub) for (const t of rozliczBezpieczenstwo(s, kd, kg, widzowie, !!derbyNazwa, incLive)) wiadomosc(s, t);
         else for (const t of rozliczWyjazd(s, kd, s.kluby[s.mojKlub], gosci, !!derbyNazwa)) wiadomosc(s, t); // nasi kibice w klatce gości
         // oprawy (kilka na derbach / zgodach / wielkich meczach; każda inna, nigdy się nie powtarza)
@@ -1210,6 +1226,7 @@ export function zagrajKolejke(s: StanGry) {
   for (const w of wydarzeniaSezonowe(s, r, ileKolejek(s))) wiadomosc(s, w);
   { const t = ogloszenieReorganizacji(s, r, ileKolejek(s)); if (t) wiadomosc(s, t); } // opłatek, plebiscyt, gala ZPN
   tydzienWydzialu(s); // Wydział Gier, Kolegium Sędziów, Izba PZPN (zaległości płacowe)
+  for (const w of tydzienDyscypliny(s, r)) wiadomosc(s, w); // generatorDyscypliny: komunikaty WD/WG/KO, kary, protesty, odwołania
   { const t = tydzienZgod(s, s.kluby[s.mojKlub]); if (t) wiadomosc(s, t); }
   { const t = tydzienLicencji(s); if (t) wiadomosc(s, t); } // kurs UEFA, egzamin, wymogi licencyjne ligi // życie zgód: jubileusze, zerwania, nowe układy
   for (const w of tydzienRegionu(s, r, ileKolejek(s))) wiadomosc(s, w);
@@ -1397,7 +1414,7 @@ function treningMn(freq: number): number {
 }
 
 // Przychody z praw TV/transmisji na sezon wg szczebla (tylko ligi profesjonalne; niżej amatorzy bez TV).
-const PRAWA_TV = [15_000_000, 3_000_000, 800_000, 250_000, 0, 0, 0, 0, 0, 0, 0, 0];
+// (PRAWA_TV — generatorFinansow/stawki.ts)
 
 // Prawa TV Ekstraklasy wg zasad podziału ESA (rozliczenie 2025/26: pula ok. 301 mln zł — 50% po równo, 33,5% za miejsce w tabeli, 14% ranking historyczny).
 const PULA_TV_ESA = 301_000_000;
@@ -1415,11 +1432,10 @@ function tvEkstraklasy(s: StanGry): Map<string, number> {
 
 /** SIL-003: wpływy (sponsor, TV) i pensje klubu AI za jedną kolejkę jego ligi — wołane z tydzien() i przy dograwaniu
  *  kolejek dłuższych lig w nowySezon (dzięki temu każdy klub dostaje i płaci dokładnie roczną kwotę). */
-function finanseKolejkiAI(s: StanGry, k: Klub, kolejek: number, tvE: Map<string, number>) {
+function finanseKolejkiAI(s: StanGry, k: Klub, kolejek: number, tvE: Map<string, number>, bezMeczu = false) {
   if (k.id === s.mojKlub) return;
-  k.kasa += SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6) / kolejek;
-  k.kasa += (k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)) / kolejek;
-  for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (z) k.kasa -= z.pensja; }
+  // generatorFinansow: plan budżetu klubu (dotacja, sponsorzy, właściciel, bufet, sklepik, koszty pozapłacowe) + pensje kadry
+  rozliczKolejkeAI(s, k, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0), bezMeczu);
 }
 function tydzien(s: StanGry) {
   const tvE = tvEkstraklasy(s);
@@ -1429,8 +1445,7 @@ function tydzien(s: StanGry) {
     if (k.id !== s.mojKlub && s.kolejka >= kolejek) continue; // SIL-003: liga klubu skończyła już sezon — roczne kwoty dzielone na JEGO liczbę kolejek
     finanseKolejkiAI(s, k, kolejek, tvE);
     if (k.id !== s.mojKlub) continue;
-    k.kasa += SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6) / kolejek;
-    k.kasa += (k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)) / kolejek; // prawa TV (Ekstraklasa wg podziału ESA, niżej ryczałt)
+    k.kasa += wplywyKolejkiGracza(s, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)); // generatorFinansow: dotacja, stali partnerzy, dopłata właściciela + prawa TV
     // #127 Niższe ligi (okręgówka i niżej): amatorzy bez stałej pensji — „dieta” za występ w meczu, reszta tylko zwrot kosztów dojazdu
     const zaMecz = k.id === s.mojKlub && k.poziom >= 6;
     for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (!z) continue; k.kasa -= zaMecz && z.kontraktTyp === "amator" && !s.taktyka.sklad.includes(id) ? Math.round(z.pensja * 0.3) : z.pensja; }
@@ -1721,10 +1736,10 @@ function superpucharPolski(s: StanGry, ekstraklasa: string[]) {
 /** Kary finansowe PZPN (B1): kluby z utrzymującym się zadłużeniem dostają ujemne punkty na nowy sezon — jak w polskim futbolu.
  * Próg zależny od szczebla; po uregulowaniu finansów kara cofnięta. Odejmowana w tabelaLigi (nie schodzi poniżej 0 pkt). */
 function karyFinansowe(s: StanGry) {
+  przelomSezonuFinanse(s); // generatorFinansow: klauzule spadkowe w kontraktach AI, oddłużanie klubów przez gminy/właścicieli
   for (const k of Object.values(s.kluby)) {
-    const prog = (SPONSOR_SEZON[k.poziom - 1] ?? 200000) * 0.6;
     const poprz = k.karaPunktowa ?? 0;
-    const kara = k.kasa < -prog * 2.2 ? 9 : k.kasa < -prog * 1.1 ? 6 : k.kasa < -prog * 0.45 ? 3 : 0;
+    const kara = karaZaDlug(s, k); // generatorFinansow: próg względem rocznego budżetu klubu (−20% / −40% / −70%)
     k.karaPunktowa = kara;
     if (k.id === s.mojKlub) {
       if (kara && kara !== poprz) wiadomosc(s, `⚖️ PZPN: za zadłużenie klubu nałożono ${kara} pkt ujemnych na nowy sezon. Ureguluj finanse, by uniknąć kolejnych sankcji.`);
@@ -1765,6 +1780,7 @@ export function rozwojTreningowy(s: StanGry, z: Zawodnik, frac: number,
   let bazaDelta = 0;
   if (z.umiej < z.potencjal) {
     let mn = (z.wiek <= 20 ? 0.18 : z.wiek <= 24 ? 0.1 : 0.04) * (c.graWRezerwach ? 1.4 : 1) * treningMn(c.freq) * KALIBRACJA.rozwojTreningowy * (z.wiek <= 20 ? KALIBRACJA.rozwojWiek.do20 : z.wiek <= 24 ? KALIBRACJA.rozwojWiek.do24 : 1); // kalibracja: realne tempo rozwoju (engine/kalibracja.ts)
+    if (z.tal) mn *= mnoznikRozwojuTalentu(z); // generatorTalentow: profil wczesny/późny + pracowitość (średnio neutralne)
     if (c.moj) {
       mn *= mnoznikFokus(s, z); // fokus (ogólny/gra/umiejętność/młodzież) + intensywność
       if (z.wiek <= 21) mn *= 1.3 + c.aMoj * 0.5; // akademia przyspiesza juniorów
@@ -2034,20 +2050,21 @@ function wprowadzKlub(s: StanGry, d: { nazwa: string; skrot: string; miasto: str
   nadajNumery(s, k);
   return id;
 }
-const ZALOZENIA = ["AP", "UKS", "LKS", "KS", "GKS", "FC", "Akademia Piłkarska", "Orlik", "Sparta", "Victoria", "Zryw", "Start", "Iskra", "Błękitni", "Olimpia", "Polonia"];
 /** Zakłada nowy klub w najniższej lidze (miejscowość z okręgu, w której nie ma jeszcze klubu o tej nazwie). */
 function zalozNowyKlub(s: StanGry, ost: number): string | null {
-  const miasta = [...new Set(s.ligi.slice(Math.max(0, ost - 2)).flatMap((l) => l.kluby).map((id) => s.kluby[id]?.miasto).filter(Boolean))] as string[];
+  // generatorEpoki: miejscowości z okręgu tej grupy (dane gry, także nowe województwa) i nazwa realistyczna dla regionu
+  const okreg = miejscowosciOkregu(s, ost);
+  const miasta = okreg.length ? okreg : [...new Set(s.ligi.slice(Math.max(0, ost - 2)).flatMap((l) => l.kluby).map((id) => s.kluby[id]?.miasto).filter(Boolean))] as string[];
   if (!miasta.length) return null;
+  const woj = wojLigi(s.ligi[ost].nazwa)?.[0];
   for (let p = 0; p < 10; p++) {
     const miasto = wybierz(miasta);
-    const rdzen = wybierz(ZALOZENIA);
-    const nazwa = rdzen === "Orlik" ? `UKS Orlik ${miasto}` : `${rdzen} ${miasto}`;
-    if (Object.values(s.kluby).some((k) => k.nazwa === nazwa)) continue;
-    { const w = wojKlubu({ nazwa, miasto: "" }); const wl = wojLigi(s.ligi[ost].nazwa)?.[0]; if (w && wl && w !== wl) continue; } // nazwa zajęta przez realny klub z innego województwa
-    const id = wprowadzKlub(s, { nazwa, skrot: nazwa.split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase(), miasto, stadion: `Boisko w ${miasto}` }, ost + 1);
+    const { nazwa } = nazwaNowegoKlubu(s, stanSwiata(s).ziarno, miasto, woj, s.sezon + 1, p + Object.keys(s.kluby).length);
+    if (Object.values(s.kluby).some((k) => k.nazwa === nazwa) || wprowadzoneTeraz.has(nazwa)) continue;
+    const id = wprowadzKlub(s, { nazwa, skrot: skrotKlubu(nazwa), miasto, stadion: /^(UKS|AP|Akademia)|Academy/.test(nazwa) ? `Orlik w ${miasto}` : `Boisko w ${miasto}` }, ost + 1);
     const k = s.kluby[id];
     k.prawdziwy = false; k.zalozony = s.sezon + 1; k.renoma = 0.05; k.kasa = Math.round(k.kasa * 0.5); k.pojemnosc = 100;
+    nadajTozsamosc(s, k, s.sezon + 1); // barwy, herb, przydomek z DNA klubu (spójne z nazwą)
     wiadomosc(s, `🆕 Nowy klub: ${nazwa} (założony ${s.sezon + 1}) — zgłoszony do rozgrywek ${s.ligi[ost].nazwa}, zaczyna od najniższej klasy.`);
     return id;
   }
@@ -2077,16 +2094,21 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
   const out: string[] = [];
   for (const d of tasuj(kandydaci).slice(0, ile)) { out.push(wprowadzKlub(s, d, ost + 1)); wprowadzoneTeraz.add(d.nazwa); }
   while (out.length < ile) {
-    const miasto = s.kluby[s.ligi[ost].kluby[out.length % s.ligi[ost].kluby.length]]?.miasto ?? "Gmina";
+    const okreg = miejscowosciOkregu(s, ost);
+    const miasto = okreg.length ? okreg[(s.sezon * 7 + out.length * 13 + Object.keys(s.kluby).length) % okreg.length] : s.kluby[s.ligi[ost].kluby[out.length % s.ligi[ost].kluby.length]]?.miasto ?? "Gmina";
     const zajete = new Set([...Object.values(s.kluby).map((k) => k.nazwa), ...wprowadzoneTeraz]);
-    let nazwaN = `${wybierz(RDZEN_AMATOR)} ${miasto}`; for (let p = 0; p < 20 && zajete.has(nazwaN); p++) nazwaN = `${wybierz(RDZEN_AMATOR)} ${miasto}`;
+    let nazwaN = nazwaNowegoKlubu(s, stanSwiata(s).ziarno, miasto, wojLigi(nazwa)?.[0], s.sezon + 1, out.length).nazwa;
+    for (let p = 1; p < 20 && zajete.has(nazwaN); p++) nazwaN = nazwaNowegoKlubu(s, stanSwiata(s).ziarno, miasto, wojLigi(nazwa)?.[0], s.sezon + 1, out.length + p * 31).nazwa;
     if (zajete.has(nazwaN)) nazwaN = `${wybierz(RDZEN_AMATOR)} ${miasto} ${s.sezon % 100}`;
-    out.push(wprowadzKlub(s, { nazwa: nazwaN, skrot: "NOW", miasto }, ost + 1));
+    const idN = wprowadzKlub(s, { nazwa: nazwaN, skrot: skrotKlubu(nazwaN), miasto }, ost + 1);
+    const kN = s.kluby[idN]; kN.prawdziwy = false; kN.zalozony ??= s.sezon + 1; nadajTozsamosc(s, kN, s.sezon + 1);
+    out.push(idN);
   }
   return out;
 }
 
 export function nowySezon(s: StanGry) {
+  try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { nowySezonWlasciwy(s); } finally { for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie
@@ -2157,7 +2179,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const r = s.kolejka;
     for (const liga of s.ligi) {
       if (r >= liga.terminarz.length) continue;
-      for (const id of liga.kluby) { const k = s.kluby[id]; if (k && !k.pozaPiramida && !k.pozaLiga && !k.wycofany) finanseKolejkiAI(s, k, Math.max(1, liga.terminarz.length), tvDogr); } // SIL-003
+      for (const id of liga.kluby) { const k = s.kluby[id]; if (k && !k.pozaPiramida && !k.pozaLiga && !k.wycofany) finanseKolejkiAI(s, k, Math.max(1, liga.terminarz.length), tvDogr, true); } // SIL-003 (bez meczu w kalendarzu — bilety z planu)
       liga.wyniki[r] = liga.terminarz[r].map(([dom, gosc]) =>
         zagrajMecz(
           s,
@@ -2170,7 +2192,9 @@ function nowySezonWlasciwy(s: StanGry) {
     s.kolejka++;
   }
 
+  koniecSezonuRynku(s); // generatorRynku: wykupy z wypożyczeń AI, bonusy z umów (przed zerowaniem statystyk)
   const tabele = s.ligi.map((l) => tabelaLigi(s, l).map((w) => w.klubId));
+  const migEpoki = migawkaEpoki(s, tabele); // generator epoki: stan świata na koniec sezonu (porównanie po przejściu)
   // STS Puchar Polski 2026/27 (uchwała PZPN VI/79): runda wejścia zależy od miejsca w POPRZEDNIM sezonie — zapamiętujemy tabele końcowe
   (s as unknown as { _ppPoprz?: { e: string[]; l1: string[]; l2: string[]; sezon: number } })._ppPoprz = { e: tabele[0] ?? [], l1: tabele[1] ?? [], l2: tabele[2] ?? [], sezon: s.sezon };
   const mojPoziom = s.kluby[s.mojKlub].poziom;
@@ -2271,7 +2295,9 @@ function nowySezonWlasciwy(s: StanGry) {
       : i === 2 && spadajaPZPN !== null ? [...awanseZRodzenstwa(s, i, 1, 0, wirtPZPN), ...wirtPZPN] // mistrzowie pozostałych grup III ligi + zwycięzcy baraży spoza symulacji
       : [...awanseZRodzenstwa(s, i, reg ? reg.awans : n, bz?.wirtualnychZwyciezcow ?? 0), ...wirtPZPN];
     // Ilu musi spaść, by liga zachowała rozmiar: przybywają awansujący + zgodni regionalnie z góry, ubywają awansujący wyżej.
-    let ileSpada = Math.max(0, Math.min(gorna.length - 2, awansuja.length + wirtualni.length + zGory[i].length - wGore[i].length - (klasaZmienna(s.ligi[i].nazwa) ? 0 : ileWycofanych)));
+    // Baraż z drużyną ligi wyższej (WMZPN zał. 7 pkt 6–7): miejsce barażowe jest „zajęte” niezależnie od wyniku — gdy spadkowicz
+    // obroni się w barażu (uratowani), liczy się jak przybysz, inaczej liga rosłaby o jedną drużynę (raport scripts/zgodnosc).
+    let ileSpada = Math.max(0, Math.min(gorna.length - 2, awansuja.length + wirtualni.length + (bz?.uratowani?.length ?? 0) + zGory[i].length - wGore[i].length - (klasaZmienna(s.ligi[i].nazwa) ? 0 : ileWycofanych)));
     // Klasy okręgowe/A/B/C: liczebność grup realnie waha się co sezon (wycofania, nowe zgłoszenia, spadki zależne) — ±1.
     if (klasaZmienna(s.ligi[i].nazwa)) {
       const d = szansa(0.3) ? (szansa(0.5) ? 1 : -1) : 0;
@@ -2694,6 +2720,7 @@ function nowySezonWlasciwy(s: StanGry) {
       z.potencjal = Math.min(96, z.potencjal + Math.round(aN * 9) + (talent ? losInt(8, 18) : 0));
       z.klubId = k.id;
       z.kariera = [{ klub: k.nazwa, od: s.sezon, do: null, mecze: 0, gole: 0 }]; // wychowanek — pierwszy etap
+      profilujTalent(s, z, k, "nabor"); // generatorTalentow: rocznik, miejscowość, szkółka, profil rozwoju, perełka
       if (k.id === s.mojKlub) {
         // Twoja akademia zasila zespół U-21 (nie od razu pierwszy skład).
         (z as { _nabor?: number })._nabor = s.sezon; naborAkademiiDoJuniorow(s, z);
@@ -2751,6 +2778,7 @@ function nowySezonWlasciwy(s: StanGry) {
     }
     if (koniec.size) { s.wolni = s.wolni.filter((x) => !koniec.has(x)); if (s.testRynek) s.testRynek = s.testRynek.filter((x) => !koniec.has(x)); for (const id of koniec) delete s.zawodnicy[id]; } }
   juniorzyNowySezon(s);   // juniorzy U-21 starzeją się; absolwenci awansują albo odchodzą
+  rocznyPrzegladTalentow(s); // generatorTalentow: przekwalifikowania, kadra wojewódzka, skoki wzrostowe, roczniki akademii
   for (const k of Object.values(s.kluby)) k.seria = 0; // nowy sezon — passa od zera
   s.mlodziezoweWystepy = 0; // licznik młodzieżowca od nowa
   s.miesiacSnapshot = {};    // Zawodnik Miesiąca liczony od nowa
@@ -2827,6 +2855,7 @@ function nowySezonWlasciwy(s: StanGry) {
   } else {
     wiadomosc(s, `Sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}: ${s.ligi[nowyPoziom - 1].nazwa}. Cel zarządu: ${s.cel}.`);
   }
+  epokaPoSezonie(s, migEpoki); // historia alternatywna świata: nazwy, sponsorzy lig, stadiony, trenerzy, sędziowie, legendy, strażnik piramidy
   przygotujKolejke(s);
   aktualizujKronike(s);
 }
@@ -2913,18 +2942,12 @@ export function rynekAI(s: StanGry, skala = 1) {
     for (const z of kandydaci) { forma = realnyTransfer(s, z, seller, buyer); if (forma) { kand = z; break; } }
     if (!kand || !forma) continue;
     if (forma === "wypozyczenie") { wypozyczenieAI(s, kand, seller, buyer); continue; }
-    const cena = Math.round(wartosc(kand) * (buyer.poziom > seller.poziom && kand.wiek >= 31 ? 0.6 : 1) * zSzczebla(KALIBRACJA.cenaTransferuAI, buyer.poziom) / 100) * 100; // kalibracja: realne kwoty wg szczebla kupującego
-    if (buyer.kasa < cena) continue;
-    buyer.kasa -= cena; seller.kasa += cena;
-    wyplacOdsprzedaz(s, kand, cena, seller.id); // klauzula odsprzedaży: % z dalszego transferu wraca do klubu-wychowawcy
-    seller.zawodnicy = seller.zawodnicy.filter((x) => x !== kand.id);
-    kand.klubId = buyer.id; buyer.zawodnicy.push(kand.id);
-    przejscieDoKlubu(s, kand, buyer.nazwa); zapiszTransfer(s, kand, seller.nazwa, buyer.nazwa, "kupno", cena);
-    kand.pensja = pensjaDla(kand.umiej, buyer.poziom);
-    kand.kontraktTyp = kontraktTyp(buyer.poziom); kand.kontraktDo = koniecUmowy(s, dlugoscKontraktu(buyer.poziom, false, kand.wiek), kand.wiek);
-    nadajNumerNowemu(s, buyer, kand);
-    // Głośniejszy transfer (wyższa kwota) trafia do wiadomości jako koloryt rynku.
-    if (cena >= 400000) wiadomosc(s, `💬 Transfer: ${kand.imie} ${kand.nazwisko} (${Math.floor(kand.umiej)}) z ${narzKlubu(seller.nazwa)} do ${dopKlubu(buyer.nazwa)} za ${zl(cena)}.`);
+    // generatorRynku: kwota wg kalibracji i długości kontraktu (efekt Bosmana), klauzule (sell-on, raty, bonusy, odstępne),
+    // amator — zgoda klubu (deklaracja gry PZPN) + ekwiwalent zamiast kwoty transferowej. null = do transferu nie dochodzi.
+    const cena = transferRynkuAI(s, kand, seller, buyer);
+    if (cena == null) continue;
+    // Głośniejszy transfer (wyższa kwota) trafia do wiadomości jako koloryt rynku — przez budżet wiadomości (bez spamu).
+    if (cena >= 400000) wiescRynku(s, `💬 Transfer: ${kand.imie} ${kand.nazwisko} (${Math.floor(kand.umiej)}) z ${narzKlubu(seller.nazwa)} do ${dopKlubu(buyer.nazwa)} za ${zl(cena)}.`, [seller, buyer]);
   }
   // Wolni transferzy — kilka klubów AI dobiera z rynku wolnych.
   const ileWolnych = losInt(3, 8); // SIL-064: liczba podpisań losowana raz
@@ -2953,6 +2976,7 @@ function wypozyczenieAI(s: StanGry, z: Zawodnik, seller: Klub, buyer: Klub) {
   z.pensjaPelna = z.pensja; z.pensja = Math.min(z.pensja, pensjaDla(z.umiej, buyer.poziom)); // resztę dopłaca klub macierzysty
   zapiszTransfer(s, z, seller.nazwa, buyer.nazwa, "wypozyczenie");
   nadajNumerNowemu(s, buyer, z);
+  wypozyczenieRynkuAI(s, z, seller, buyer); // generatorRynku: część wypożyczeń z opcją / obowiązkiem wykupu
   if (seller.poziom <= 2 && szansa(0.4)) wiadomosc(s, `🔁 Wypożyczenie: ${z.imie} ${z.nazwisko} (${z.wiek} l.) z ${dopKlubu(seller.nazwa)} do ${dopKlubu(buyer.nazwa)} — na rok, żeby się ograć.`);
 }
 
@@ -2989,7 +3013,7 @@ function powrotyWeteranow(s: StanGry, kluby: Klub[]) {
 export function bilansKolejki(s: StanGry, dodatkowaPensja = 0) {
   const k = s.kluby[s.mojKlub];
   const kolejek = s.ligi[k.poziom - 1].terminarz.length;
-  const sponsor = (SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6)) / kolejek + przychodSponsorow(s) / kolejek;
+  const sponsor = wplywyStaleGracza(s) / kolejek + przychodSponsorow(s) / kolejek; // plan budżetu (generatorFinansow) + umowy sponsorskie
   const bilety = (WIDZOWIE[k.poziom - 1] * (0.6 + k.renoma * 0.8) * BILET[k.poziom - 1]) / 2;
   const doplaty = Object.values(s.zawodnicy).reduce((a, z) => a + (z.macierzysty === k.id && z.klubId !== k.id ? (z.doplataMacierzystego ?? 0) : 0), 0);
   const pensje = k.zawodnicy.reduce((a, id) => a + s.zawodnicy[id].pensja, 0) + doplaty + dodatkowaPensja;
@@ -3928,7 +3952,7 @@ export function ffpStan(s: StanGry) {
   const place = k.zawodnicy.reduce((a, id) => a + (s.zawodnicy[id]?.pensja ?? 0), 0) * kolejek;
   // przychody jak w Finansach: sponsor ligi + umowy sponsorskie + prawa TV + bilety (co drugi mecz u siebie)
   const bilety = (WIDZOWIE[k.poziom - 1] * (0.6 + k.renoma * 0.8) * BILET[k.poziom - 1]) / 2 * kolejek;
-  const przychod = SPONSOR_SEZON[k.poziom - 1] * (0.7 + k.renoma * 0.6) + przychodSponsorow(s) + (k.poziom === 1 ? (tvEkstraklasy(s).get(k.id) ?? PRAWA_TV[0]) : (PRAWA_TV[k.poziom - 1] ?? 0)) + bilety;
+  const przychod = wplywyStaleGracza(s) + przychodSponsorow(s) + (k.poziom === 1 ? (tvEkstraklasy(s).get(k.id) ?? PRAWA_TV[0]) : (PRAWA_TV[k.poziom - 1] ?? 0)) + bilety;
   const ratio = przychod > 0 ? place / przychod : 99;
   return { place, przychod, ratio, przekroczony: ratio > 1.3 };
 }
@@ -4011,7 +4035,7 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
 
   // ——— Budżet ———
   const dlug = Math.max(1, o.lata);
-  const prowizja = z.agent ? prowizjaAgenta(o.pensja, dlug) : 0;
+  const prowizja = z.agent ? prowizjaAgentaDla(z.agent, o.pensja, dlug) : 0; // generatorRynku: stawka wg profilu agenta
   const premia = wolny ? (o.premia ?? premiaPodpisu(o.pensja)) : (o.premia ?? 0);
   const terazKwota = z.klubId && z.kontraktTyp !== "amator" ? Math.ceil(o.kwota / raty / 100) * 100 : 0;
   const terazRazem = terazKwota + premia + prowizja;

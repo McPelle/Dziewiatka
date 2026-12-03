@@ -18,7 +18,7 @@ export type Moment = "dzien" | "tydzien" | "koniec" | "przejscie" | "wczytanie";
 /** Migawka stanu (przed nowySezon albo przed zapisem) — tylko to, czego potrzebują inwarianty. */
 export interface Migawka {
   sezon: number; kolejka: number; dzien: number; mojKlub: string; zwolniony: boolean;
-  ligi: { nazwa: string; kluby: string[]; tabela: string[]; strefy: ReturnType<typeof strefyTabeli> }[];
+  ligi: { nazwa: string; kluby: string[]; tabela: string[]; kompletna: boolean; strefy: ReturnType<typeof strefyTabeli> }[];
   poziomKlubu: Record<string, number>;
   kluby: Set<string>; zawodnikow: number; historia: number;
   kasa: Record<string, number>;
@@ -43,7 +43,7 @@ const legalniePoza = (s: StanGry, id: string) => { const k = s.kluby[id]; return
 export function migawka(s: StanGry): Migawka {
   return {
     sezon: s.sezon, kolejka: s.kolejka, dzien: s.dzien ?? 0, mojKlub: s.mojKlub, zwolniony: !!s.zwolniony,
-    ligi: s.ligi.map((l, i) => { const tabela = tabelaLigi(s, l).map((w) => w.klubId); return { nazwa: l.nazwa, kluby: [...l.kluby], tabela, strefy: strefyTabeli(s, i + 1, tabela.length) }; }),
+    ligi: s.ligi.map((l, i) => { const tabela = tabelaLigi(s, l).map((w) => w.klubId); return { nazwa: l.nazwa, kluby: [...l.kluby], tabela, kompletna: l.terminarz.every((_, r) => !!l.wyniki[r]), strefy: strefyTabeli(s, i + 1, tabela.length) }; }),
     poziomKlubu: Object.fromEntries(Object.values(s.kluby).map((k) => [k.id, k.poziom])),
     kluby: new Set(Object.keys(s.kluby)), zawodnikow: Object.keys(s.zawodnicy).length, historia: s.historia?.length ?? 0,
     kasa: Object.fromEntries(Object.values(s.kluby).map((k) => [k.id, k.kasa])),
@@ -214,9 +214,13 @@ export const INWARIANTY: Inwariant[] = [
         const roznica = t - pop;
         const iso = d.toISOString().slice(0, 10);
         if (roznica < 0) out.push(`kalendarz cofa się o ${-roznica} dni (→ ${iso}, kolejka ${s.kolejka}, okres: ${s.okres?.rodzaj ?? "-"})`);
-        else if (roznica > 3 && !(popOkres && !s.okres)) out.push(`dziura w kalendarzu: ${roznica} dni (→ ${iso}, kolejka ${s.kolejka}, okres: ${s.okres?.rodzaj ?? "-"})`);
+        else if (roznica > 3 && !(popOkres && !s.okres)) {
+          // między tygodniami kolejek (przerwa reprezentacyjna, terminarz szczebla) dni nie są symulowane — ostrzeżenie; w środku tygodnia — błąd
+          const miedzyKolejkami = pamiec.kolejka !== s.kolejka;
+          out.push(`${miedzyKolejkami ? "[ostrzeżenie] przerwa między kolejkami bez symulowanych dni" : "dziura w kalendarzu"}: ${roznica} dni (→ ${iso}, kolejka ${s.kolejka}, okres: ${s.okres?.rodzaj ?? "-"})`);
+        }
       }
-      pamiec.t = t; pamiec.sezon = s.sezon; pamiec.okres = !!s.okres;
+      pamiec.t = t; pamiec.sezon = s.sezon; pamiec.okres = !!s.okres; pamiec.kolejka = s.kolejka;
       return out;
     },
   },
@@ -247,8 +251,18 @@ export const INWARIANTY: Inwariant[] = [
     sprawdz: ({ s, przed }) => {
       if (!przed) return [];
       const out: string[] = [];
+      // Tabele końcowe: liga dłuższa niż Twoja dogrywa kolejki w nowySezon — wtedy migawka jest nieaktualna. Dla lig 1–3
+      // silnik zapamiętuje tabele końcowe (_ppPoprz), pozostałe niekompletne ligi pomijamy.
+      const pp = (s as unknown as { _ppPoprz?: { e: string[]; l1: string[]; l2: string[]; sezon: number } })._ppPoprz;
+      const koncowa = (i: number): Migawka["ligi"][number] | null => {
+        const l = przed.ligi[i];
+        if (l.kompletna) return l;
+        const t = pp && pp.sezon === przed.sezon ? [pp.e, pp.l1, pp.l2][i] : undefined;
+        return t?.length ? { ...l, tabela: t } : null;
+      };
       for (let i = 0; i < przed.ligi.length - 1; i++) {
-        const g: Migawka["ligi"][number] = przed.ligi[i], d: Migawka["ligi"][number] = przed.ligi[i + 1];
+        const g0 = koncowa(i), d0 = koncowa(i + 1); if (!g0 || !d0) continue;
+        const g: Migawka["ligi"][number] = g0, d: Migawka["ligi"][number] = d0;
         const nG = g.tabela.length, nD = d.tabela.length;
         const poz = (id: string) => s.kluby[id]?.poziom;
         // awansowali z ligi niżej (i+1) do i

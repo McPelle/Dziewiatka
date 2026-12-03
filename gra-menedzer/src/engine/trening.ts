@@ -202,9 +202,15 @@ export function treningGracza(s: StanGry, z: Zawodnik, baza: number, frac = 1): 
   return msg;
 }
 
+// Generator treningów (engine/generatorTreningu) liczy urazy treningowe Twojej kadry sam — na każdą sesję, wg kalibracji.
+// Na czas jego rozliczenia tygodniowa „drobna kontuzja treningowa” jest wyłączona (żeby nie liczyć urazów podwójnie).
+let wGeneratorze = false;
+export function przezGenerator<T>(f: () => T): T { const b = wGeneratorze; wGeneratorze = true; try { return f(); } finally { wGeneratorze = b; } }
+export const urazyZGeneratora = () => wGeneratorze;
+
 /** Szansa drobnej kontuzji treningowej w tygodniu (rośnie z intensywnością, maleje z fizjo). */
 export function kontuzjaTreningowa(s: StanGry, z: Zawodnik): number {
-  if (z.kontuzja > 0) return 0;
+  if (z.kontuzja > 0 || wGeneratorze) return 0;
   return 0.006 * intensywnosc(s).kontuzja * modKontuzja(s) * (z.wiek >= 30 ? 1.4 : 1);
 }
 

@@ -1,6 +1,7 @@
 import { Image, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { mojaLiga } from "../engine/sezon";
+import { SCIEZKI } from "../data/sciezki";
 import type { StanGry } from "../engine/types";
 import { HerbGry, PlakietkaBeta } from "./Grafika";
 import { Herb } from "./Herb";
@@ -128,7 +129,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
 
         {stan && <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", marginTop: 12, opacity: 0.8, fontFamily: CZCIONKA }}>Nowa kariera nadpisze obecny autozapis (zapisy w „Wczytaj grę” zostają).</Text>}
         <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 22, opacity: 0.55, fontFamily: CZCIONKA }}>
-          wersja beta · 10 województw · od klasy C po Ekstraklasę{Platform.OS === "web" && (window as any).__WERSJA ? ` · v.${(window as any).__WERSJA}` : ""}{Platform.OS === "web" && !grafika3D() ? " · 3D wyłączone w Więcej → Grafika" : ""}
+          wersja beta · {new Set(SCIEZKI.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size} województw · od klasy C po Ekstraklasę{Platform.OS === "web" && (window as any).__WERSJA ? ` · v.${(window as any).__WERSJA}` : ""}{Platform.OS === "web" && !grafika3D() ? " · 3D wyłączone w Więcej → Grafika" : ""}
         </Text>
       </ScrollView>
     </View>

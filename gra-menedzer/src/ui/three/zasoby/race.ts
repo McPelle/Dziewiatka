@@ -39,7 +39,7 @@ export function stworzRace(pozycje: Float32Array, lekka: boolean): Race {
   const K = lekka ? 3 : 6, nd = n * K, pd = new Float32Array(nd * 3), wiek = new Float32Array(nd);
   for (let i = 0; i < nd; i++) wiek[i] = (i % K) / K;
   const gd = new THREE.BufferGeometry(); gd.setAttribute("position", new THREE.BufferAttribute(pd, 3));
-  const mD = new THREE.PointsMaterial({ map: dymT(), size: 3.2, color: 0xd8c9c4, transparent: true, opacity: 0, depthWrite: false });
+  const mD = new THREE.PointsMaterial({ map: dymT(), size: 6, color: 0xcbbfba, transparent: true, opacity: 0, depthWrite: false });
   const dym = new THREE.Points(gd, mD); dym.frustumCulled = false; grupa.add(dym);
   let swiatlo: THREE.PointLight | undefined;
   if (!lekka) { swiatlo = new THREE.PointLight(0xff4a1a, 0, 28, 2); grupa.add(swiatlo); }
@@ -59,7 +59,7 @@ export function stworzRace(pozycje: Float32Array, lekka: boolean): Race {
     }
     for (let r = 0; r < n; r++) { sx += pp.getX(r); sy += pp.getY(r); sz += pp.getZ(r); }
     pa.needsUpdate = true;
-    mD.opacity = 0.55 * gestosc; mD.size = 3.2 + gestosc * 2;
+    mD.opacity = 0.26 * gestosc; mD.size = 6 + gestosc * 3.5; // duże, rzadkie kłęby zlewają się w chmurę (nie „śnieżki”)
     if (swiatlo) { swiatlo.position.set(sx / Math.max(1, n), sy / Math.max(1, n) + 1, sz / Math.max(1, n)); swiatlo.intensity = aktywne ? 60 * mig : 0; }
   };
   return { punkty, grupa, aktualizuj };

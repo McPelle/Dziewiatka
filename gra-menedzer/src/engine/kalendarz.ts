@@ -174,3 +174,14 @@ export function okresyDlaPoziomu(s: StanGry, poziom: number, rodzaj: "lato" | "z
   const start = new Date(startRundy); start.setDate(start.getDate() - urlop - przyg);
   return { start, urlop, przygotowania: przyg };
 }
+
+/** Dzień meczu ligowego Twojej drużyny w tygodniu kolejki (5 = sobota, 6 = niedziela): wyższe ligi — sobota/niedziela
+ *  wg kolejki, niższe — wg gospodarza (kluby mają swoje stałe terminy). Wspólne dla planu tygodnia (dzien.ts) i daty
+ *  gry (extranet.ts) — wcześniej data gry zakładała zawsze sobotę i przy meczach niedzielnych była przesunięta o dzień. */
+export function dzienMeczuTygodnia(s: StanGry): number {
+  const liga = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
+  const para = liga?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
+  if (!para) return 5;
+  let h = 0; for (const c of para[0]) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return (h + (liga.poziom <= 3 ? s.kolejka : 0)) % 2 === 0 ? 5 : 6;
+}

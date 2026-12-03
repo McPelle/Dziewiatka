@@ -109,7 +109,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
           let gd = 0, gg = 0;
           return zdarz.map((z, i) => {
             const zaw = s.zawodnicy[z.zawodnikId];
-            const nazw = zaw ? `${zaw.imie[0]}. ${zaw.nazwisko}` : "—";
+            const nazw = zaw ? `${zaw.imie ? `${zaw.imie[0]}. ` : ""}${zaw.nazwisko}` : "—";
             const lewo = z.klubId === w.dom;
             const ikona = { gol: "⚽", samoboj: "⚽", var: "📺", kontuzja: "🚑", zolta: "🟨", czerwona: "🟥", zawieszenie: "⛔", zmiana: "🔄", karny: "🎯" }[z.typ] ?? "•";
             if (z.typ === "gol" || z.typ === "samoboj") { if (lewo) gd++; else gg++; }

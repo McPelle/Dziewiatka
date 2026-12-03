@@ -1,7 +1,8 @@
 // Licencje trenerskie UEFA (C → B → A → PRO): doświadczenie daje prawo zapisu, licencję zdobywa się na płatnym kursie
 // (kilka miesięcy, egzamin). Liga wymaga odpowiedniej licencji — bez niej: prowadzenie warunkowe w trakcie kursu albo kara.
 import type { StanGry } from "./types";
-import { typLigi } from "./regulyZpn";
+import { typLigi, type TypLigi } from "./regulyZpn";
+import { zpnZnany } from "./zpn";
 
 export type Licencja = "C" | "B" | "A" | "PRO";
 const RANGA: Record<Licencja, number> = { C: 0, B: 1, A: 2, PRO: 3 };
@@ -12,8 +13,19 @@ export const KURSY: Record<Exclude<Licencja, "C">, { koszt: number; tygodnie: nu
 };
 /** Wymagana licencja wg typu ligi (uchwały PZPN/ZPN): Ekstraklasa, I liga — UEFA Pro; II i III liga — UEFA A;
  *  IV liga — UEFA B; V liga / okręgówka — UEFA B; klasy A, B, C — UEFA C. Typ z nazwy ligi (numer szczebla różni się między województwami). */
-export function wymaganaLicencja(poziom: number, nazwaLigi?: string): Licencja {
+/** Wymagania wojewódzkich ZPN, gdy regulamin 2026/27 podaje je wprost (tabela „skrócone przepisy gry”, pkt 12) — mają
+ *  pierwszeństwo przed wartościami ogólnymi. K-PZPN: Załącznik nr 5 do Regulaminu 2026/27 (IV liga UEFA A, okręgowa UEFA B,
+ *  klasy A i B Grassroots C ≈ C w grze); WMZPN: Regulaminy rozgrywek 2026/27 (IV liga i okręgowa UEFA B, klasa A UEFA C).
+ *  Raport zgodności: scripts/zgodnosc. */
+const LIC_ZPN: Partial<Record<string, Partial<Record<TypLigi, Licencja>>>> = {
+  KP: { IV: "A", OKR: "B", A: "C", B: "C" },
+  WM: { IV: "B", OKR: "B", A: "C" },
+};
+export function wymaganaLicencja(poziom: number, nazwaLigi?: string, sciezka?: string): Licencja {
   const typ = nazwaLigi ? typLigi(nazwaLigi) : null;
+  const zpn = typ && poziom >= 5 ? zpnZnany(sciezka) : undefined;
+  const wg = zpn ? LIC_ZPN[zpn.kod]?.[typ!] : undefined;
+  if (wg) return wg;
   if (typ === "A" || typ === "B" || typ === "C") return "C";
   if (typ === "IV" || typ === "V" || typ === "OKR") return "B";
   return poziom <= 2 ? "PRO" : poziom <= 4 ? "A" : poziom <= 6 ? "B" : "C";
@@ -45,7 +57,7 @@ export function tydzienKursu(s: StanGry): string | null {
 export function tydzienLicencji(s: StanGry): string | null {
   const klub = s.kluby[s.mojKlub]; if (!klub) return null;
   if (s.kursLicencji) return tydzienKursu(s);
-  const wym = wymaganaLicencja(klub.poziom, s.ligi[klub.poziom - 1]?.nazwa), ma = (s.trenerLicencja ?? "C") as Licencja;
+  const wym = wymaganaLicencja(klub.poziom, s.ligi[klub.poziom - 1]?.nazwa, s.sciezka), ma = (s.trenerLicencja ?? "C") as Licencja;
   // Ważność licencji: 3 lata, przedłużenie po doszkalaniu (konferencja szkoleniowa) — po wygaśnięciu jak brak licencji
   const od = (s.trenerLicencjaOd ??= s.sezon);
   if (s.sezon > od + 3) {

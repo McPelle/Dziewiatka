@@ -198,7 +198,17 @@ export const NAGRODY_ZPN: Record<string, NagrodyZpn> = {
   wielkopolskie: brak("wielkopolskie", "Wielkopolski ZPN"),
   lodzkie: brak("łódzkie", "Łódzki ZPN"),
   lubelskie: brak("lubelskie", "Lubelski ZPN"),
-  podkarpackie: brak("podkarpackie", "Podkarpacki ZPN"),
+  // Podkarpackie — w grze od generatora województw (scripts/wojewodztwa); nagrody wg Regulaminu WPP 2026/27 (pkt 7).
+  podkarpackie: {
+    woj: "podkarpackie", zpn: "Podkarpacki ZPN", kod: "PKR", status: "czesciowe",
+    ligi: [],
+    pucharWoj: { nazwa: "Wojewódzki Puchar Polski Podkarpackiego ZPN", model3d: "zpn", trofeumOpis: "Puchar dla zwycięzcy i 30 pamiątkowych medali dla obu finalistów (wygląd trofeum nieustalony — model ogólny ZPN).",
+      medaleZwyciezca: 30, medaleFinalista: 30, premiaZwyciezca: 40_000, premiaFinalista: 10_000, pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://podkarpackizpn.pl/wp-content/uploads/2026/08/Regulamin-Rozgrywek-sezon-2026-2027-v10.08.pdf", opis: "Regulamin WPP 2026/27, pkt 7.1–7.2 (nagrody PZPN 40 000 / 10 000 zł netto, medale 30 szt.)" }] },
+    podokregi: [{ wzor: ".*", nazwa: "Puchar Polski na szczeblu podokręgu", model3d: "zpn", opis: "Etap I w podokręgach Jarosław, Krosno, Rzeszów-Dębica i Stalowa Wola; finaliści mogą otrzymać nagrody finansowe podokręgu (pkt 6.3).", pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://podkarpackizpn.pl/wp-content/uploads/2026/08/Regulamin-Rozgrywek-sezon-2026-2027-v10.08.pdf", opis: "Regulamin WPP 2026/27, pkt 1.1, 6.1–6.3" }] }],
+    uwagi: "Nagrody za mistrzostwa lig — brak potwierdzonych źródeł.",
+  },
   // Świętokrzyskie — w grze od generatora województw (scripts/wojewodztwa); nagrody PP wg regulaminu ŚZPN 2025/26 (wersja 2026/27 niedostępna).
   swietokrzyskie: {
     woj: "świętokrzyskie", zpn: "Świętokrzyski ZPN", kod: "SWK", status: "czesciowe",

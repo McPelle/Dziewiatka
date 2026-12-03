@@ -74,6 +74,7 @@ export function PierscienOVR({ ovr, potencjal, rozmiar = 86, klucz = "" }: { ovr
   );
 }
 
+const BOK_RADARU = 44;
 /** Radar umiejętności: wielokąt (wartości 0–100) na siatce co 20, etykiety osi z wartościami; opcjonalna nakładka. */
 export function RadarUmiejetnosci({ osie, wartosci, porownanie, kolor, rozmiar = 230, podpisPorownania, maly, klucz = "" }: {
   osie: string[]; wartosci: number[]; porownanie?: number[] | null; kolor?: string; rozmiar?: number; podpisPorownania?: string; maly?: boolean; klucz?: string;
@@ -88,7 +89,8 @@ export function RadarUmiejetnosci({ osie, wartosci, porownanie, kolor, rozmiar =
   const wiel = (vals: number[], k = 1) => vals.map((v, i) => pkt(i, v * k).join(",")).join(" ");
   return (
     <View style={{ alignItems: "center" }}>
-      <Svg width={W} height={W}>
+      {/* boczne marginesy na etykiety osi (np. „Gra nogami”, „Szybkość”) — viewBox skaluje radar do szerokości karty */}
+      <Svg width={maly ? W : "100%"} height={W} viewBox={maly ? undefined : `${-BOK_RADARU} 0 ${W + 2 * BOK_RADARU} ${W}`} style={maly ? undefined : { maxWidth: W + 2 * BOK_RADARU }}>
         <Defs>
           <RadialGradient id={`gRad${klucz}`} cx="50%" cy="50%" r="50%">
             <Stop offset="0" stopColor={kol} stopOpacity="0.15" />
@@ -112,8 +114,8 @@ export function RadarUmiejetnosci({ osie, wartosci, porownanie, kolor, rozmiar =
           const dx = anchor === "start" ? -6 : anchor === "end" ? 6 : 0;
           return (
             <G key={o}>
-              <SvgText x={x + dx} y={y - 2} fill="#c9d6e4" fontSize={10} fontWeight="700" textAnchor={anchor}>{o}</SvgText>
-              <SvgText x={x + dx} y={y + 10} fill={kolorOceny(wartosci[i])} fontSize={11} fontWeight="900" textAnchor={anchor}>{Math.round(wartosci[i])}</SvgText>
+              <SvgText x={x + dx} y={y - 2} fill="#c9d6e4" fontSize={10} fontWeight="700" textAnchor={anchor} fontFamily={CZCIONKA}>{o}</SvgText>
+              <SvgText x={x + dx} y={y + 10} fill={kolorOceny(wartosci[i])} fontSize={11} fontWeight="900" textAnchor={anchor} fontFamily={CZCIONKA}>{Math.round(wartosci[i])}</SvgText>
             </G>
           );
         })}

@@ -1,0 +1,228 @@
+// GENERATOR RYNKU TRANSFEROWEGO — żywy rynek w całym świecie gry (Ekstraklasa → klasa B, wszystkie województwa).
+// Rozbudowuje istniejące moduły (transfery.ts, rynekRealia.ts, rynekGracza.ts, rejestrTransferow.ts, sezon.ts: rynekAI),
+// zamiast je dublować:
+//   agenci.ts     — wymyśleni agenci i agencje: osobowość, interes, prowizje, przecieki
+//   amatorzy.ts   — zmiana klubu amatora wg PZPN (deklaracja gry, zgoda klubu, ekwiwalent, wypożyczenie)
+//   umowy.ts      — kwoty AI zgodne z kalibracją + klauzule (sell-on, raty, bonusy, odstępne), wykupy z wypożyczeń
+//   licytacje.ts  — kilka klubów o jednego zawodnika (także o zawodników gracza)
+//   plotki.ts     — plotki prawdziwe i fałszywe, potwierdzenia i dementi, presja plotek w negocjacjach
+//   zagranica.ts  — wyjazdy za granicę, cudzoziemcy, emigracja zarobkowa amatorów i powroty
+//   okna.ts       — okna transferowe wg daty kalendarza dla każdego szczebla
+//   stan.ts       — stan w zapisie, budżet wiadomości (bez spamu), migracja starych zapisów
+import { chronieniZawodnicy } from "../swiat";
+import { zapiszTransfer } from "../rejestrTransferow";
+import { oknoOtwarte, przyjmijOferte, wiadomosc, wyplacOdsprzedaz } from "../sezon";
+import { kontrofertaZa, odrzucOferteZa } from "../rynekGracza";
+import { KALIBRACJA, zSzczebla } from "../kalibracja";
+import { dopKlubu } from "../odmiana";
+import { zl } from "../losuj";
+import { losRynku, type Rng } from "./los";
+import { migrujRynek, stanRynku, wiesc } from "./stan";
+import { noweLicytacjeDnia, postepLicytacji } from "./licytacje";
+import { dementujStare, dodajPlotke, tekstPrzecieku, tekstZainteresowania, zrodloPlotki } from "./plotki";
+import { doKierunku, emigracja, etykietaZagr, kandydaciWyjazdu, kierunekWyjazdu, kwotaZagraniczna, powrotZEmigracji, przyjazdZZagranicy, wyjazdZaGranice } from "./zagranica";
+import { koncowkaOkna, oknoSzczebla } from "./okna";
+import { opcjaWykupuAI, rozliczBonusy, rozliczWykupyAI, warunkiAI, wykonajTransferAI } from "./umowy";
+import { profilAgenta } from "./agenci";
+import { cenaKupna } from "../sezon";
+import type { StanGry, Zawodnik } from "../types";
+
+export { profilAgenta, nowyAgent, prowizjaAgentaDla, stylNegocjacji, agencjaAgenta } from "./agenci";
+export { deklaracjaWazna, zgodaNaZmiane, ZASADY_AMATORA, jestAmatorem } from "./amatorzy";
+export { presjaPlotek } from "./plotki";
+export { oknoSzczebla } from "./okna";
+export { migrujRynek, stanRynku } from "./stan";
+export { warunkiAI, wykonajTransferAI, opcjaWykupuAI };
+export type { Plotka, Licytacja, ProfilAgenta, StanRynku } from "./typy";
+
+/** Los dla haków w sezon.ts (rynekAI, wypożyczenia AI) — deterministyczny, z licznikiem rynku. */
+export const losAI = (s: StanGry, ctx: string): Rng => losRynku(s, stanRynku(s), ctx);
+
+const PRZEDZIAL_MOJA = (s: StanGry) => s.kluby[s.mojKlub]?.poziom ?? 1;
+
+/** Codzienny krok rynku (wołany z dzien.ts → dalejDzien). */
+export function dzienRynku(s: StanGry): void {
+  const st = stanRynku(s);
+  const dzis = s.licznikDni ?? 0;
+  if (st.dz === dzis) return; st.dz = dzis;
+  rozliczBonusy(s);
+  postepLicytacji(s);
+  noweLicytacjeDnia(s);
+  zagranicaDnia(s);
+  falszywePlotkiDnia(s);
+  opcjeWykupuWOfertach(s);
+  dementujStare(s, losRynku(s, st, "dementi"));
+}
+
+/** Po sezonie (sezon.ts → nowySezonWlasciwy, po ostatniej kolejce, zanim wyzerują się statystyki). */
+export function koniecSezonuRynku(s: StanGry): void {
+  const st = stanRynku(s);
+  for (const t of rozliczWykupyAI(s, losRynku(s, st, "wykupy")).slice(0, 2)) wiesc(s, "sw", t);
+  rozliczBonusy(s, true);
+  st.pl = st.pl.filter((p) => p.s >= s.sezon - 1);
+  for (const l of st.lic) if (l.faza !== "koniec") { l.faza = "koniec"; l.wyn = "zostaje"; }
+}
+
+function zagranicaDnia(s: StanGry): void {
+  const st = stanRynku(s);
+  const r = losRynku(s, st, "zagranica");
+  const moj = s.kluby[s.mojKlub];
+  // 1) wyjazdy z Ekstraklasy / I ligi (~12–15 na sezon)
+  if ((oknoSzczebla(s, 1) || oknoSzczebla(s, 2)) && r.szansa(0.13 + (koncowkaOkna(s, 1) ? 0.15 : 0))) {
+    const kand = kandydaciWyjazdu(s).filter((z) => !!oknoSzczebla(s, s.kluby[z.klubId!]!.poziom));
+    const z = r.wazone(kand, (x) => Math.max(0.2, x.umiej - 70) * (x.wiek <= 24 ? 1.6 : 1) * (x.prosiOTransfer ? 1.5 : 1));
+    if (z) {
+      const k = kierunekWyjazdu(z, r);
+      const kw = kwotaZagraniczna(s, z, k, r);
+      if (z.klubId === s.mojKlub) {
+        if (!s.oferty.some((o) => o.zawodnikId === z.id) && kw > 0) {
+          s.oferty.push({ zawodnikId: z.id, klubId: "", zagr: etykietaZagr(k), kwota: kw, waznaDo: s.kolejka + 2, odDnia: s.licznikDni });
+          wiesc(s, "g", `🌍 Oferta z zagranicy: ${etykietaZagr(k)} chce ${z.imie} ${z.nazwisko} — ${zl(kw)}. Decyzja w zakładce Transfery.`, true);
+        }
+      } else {
+        const od = s.kluby[z.klubId!]!;
+        const { zr, w } = zrodloPlotki(1, r, true);
+        dodajPlotke(s, { z: z.id, t: `${z.imie} ${z.nazwisko} wyjeżdża ${doKierunku(k)}. ${od.nazwa} zarobi ${kw > 0 ? `${zl(kw)}` : "niewiele — kończył mu się kontrakt"}.`, zr, p: true, st: "potw", w });
+        const solid = wyjazdZaGranice(s, z, k, kw);
+        const t = `🌍 ${z.imie} ${z.nazwisko} (${Math.floor(z.umiej)}) odchodzi z ${dopKlubu(od.nazwa)} ${doKierunku(k)}${kw > 0 ? ` za ${zl(kw)}` : " (koniec kontraktu)"}.${solid}`;
+        if (solid) wiadomosc(s, t); else if (od.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", t); else wiesc(s, "sw", t);
+      }
+    }
+  }
+  // 2) przyjazdy cudzoziemców (szczebel centralny)
+  if (r.szansa(0.12)) {
+    const kl = Object.values(s.kluby).filter((k) => k.poziom <= 3 && k.id !== s.mojKlub && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany
+      && !!oknoSzczebla(s, k.poziom) && k.zawodnicy.length < zSzczebla(KALIBRACJA.kadraAI, k.poziom) + 1 && k.kasa > 0);
+    const k = r.wazone(kl, (x) => 4 - x.poziom);
+    if (k) { const z = przyjazdZZagranicy(s, k, r); if (z && k.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", `🛬 ${k.nazwa} sprowadza ${z.imie} ${z.nazwisko} (${z.kraj}, ${z.wiek} l.) — ${z.kariera[0]?.klub ?? "z zagranicy"}.`); }
+  }
+  // 3) emigracja zarobkowa (okręgówka i niżej, okna amatorskie) i powroty
+  if (oknoSzczebla(s, 6) && r.szansa(0.18)) {
+    const chron = chronieniZawodnicy(s);
+    const kl = Object.values(s.kluby).filter((k) => k.poziom >= 6 && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany && k.zawodnicy.length >= 17);
+    const k = r.wazone(kl, (x) => (x.id === s.mojKlub ? 0.3 : 1));
+    const kand = k ? k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.wiek >= 20 && z.wiek <= 32 && !z.macierzysty && !chron.has(z.id) && s.kapitan !== z.id) : [];
+    const z = r.wazone(kand, (x) => (x.prosiOTransfer ? 2 : 1) * (x.morale < 50 ? 1.5 : 1));
+    if (z && k) {
+      const t = emigracja(s, z, r);
+      if (t && k.id === s.mojKlub) wiesc(s, "g", t, true);
+    }
+  }
+  if (oknoSzczebla(s, 6) && r.szansa(0.08)) {
+    const poz = s.ligi.map((l) => l.poziom).filter((p) => p >= 6);
+    if (poz.length) powrotZEmigracji(s, r.wybierz(poz), r);
+  }
+  void moj;
+}
+
+/** Fałszywe plotki: przecieki agentów (przed rozmowami o kontrakcie) i medialne „kaczki”. */
+function falszywePlotkiDnia(s: StanGry): void {
+  const st = stanRynku(s);
+  const r = losRynku(s, st, "kaczki");
+  if (!r.szansa(0.3)) return;
+  const mojP = PRZEDZIAL_MOJA(s);
+  // kandydaci: zawodnicy z agentem z szczebla gracza ±1 (to, co czyta gracz); częściej z końcówką kontraktu
+  const kl = Object.values(s.kluby).filter((k) => Math.abs(k.poziom - mojP) <= 1 && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida);
+  const k = r.wybierz(kl); if (!k) return;
+  const kand = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.agent);
+  const z = r.wazone(kand, (x) => profilAgenta(x.agent!).plotkarz * (x.kontraktDo <= s.sezon + 1 ? 2 : 1) * (1 + Math.max(0, x.umiej - 50) / 20));
+  if (!z) return;
+  if (st.pl.some((p) => p.z === z.id && !p.st)) return;
+  let t: string;
+  if (r.szansa(profilAgenta(z.agent!).plotkarz)) t = tekstPrzecieku(s, z, r).t;
+  else {
+    const wyzej = Object.values(s.kluby).filter((x) => x.poziom < k.poziom && x.poziom >= k.poziom - 1 && !x.rezerwaDla && !x.pozaLiga);
+    const kk = r.wybierz(wyzej.length ? wyzej : kl.filter((x) => x.id !== k.id)); if (!kk) return;
+    t = tekstZainteresowania(s, z, kk, r, false, "sondaz");
+  }
+  const { zr, w } = zrodloPlotki(k.poziom, r, false);
+  const moj = z.klubId === s.mojKlub;
+  dodajPlotke(s, { z: z.id, t, zr, p: false, w, ...(moj ? { moj: true } : {}) });
+  if (moj) { wiesc(s, "g", `🗞 ${zr[0].toUpperCase()}${zr.slice(1)}: ${t}`); if (z.morale > 30 && r.szansa(0.4)) z.morale = Math.max(0, z.morale - 2); } // „głowa gdzie indziej”
+}
+
+/** Część ofert wypożyczenia za zawodników gracza przychodzi z opcją wykupu (decyzja kupującego po sezonie). */
+function opcjeWykupuWOfertach(s: StanGry): void {
+  const r = losRynku(s, stanRynku(s), "opcje");
+  for (const o of s.oferty) {
+    if (o.typ !== "wypozyczenie" || o.opcjaWykupu != null) continue;
+    const z = s.zawodnicy[o.zawodnikId]; const k = s.kluby[o.klubId];
+    if (!z || !k || z.kontraktTyp === "amator" || z.wiek < 19 || !r.szansa(0.3)) { o.opcjaWykupu = 0; continue; }
+    o.opcjaWykupu = Math.max(500, Math.round(cenaKupna(s, z.id) * zSzczebla(KALIBRACJA.cenaTransferuAI, k.poziom) * (0.9 + r.f() * 0.4) / 100) * 100);
+  }
+}
+
+// ——— Decyzje gracza w sprawie ofert (UI: Transfery) ———
+
+/** Przyjęcie oferty z rynku: zwykła (sezon.przyjmijOferte) + klauzule (sell-on, bonus, opcja wykupu) albo oferta zagraniczna. */
+export function przyjmijOferteRynku(s: StanGry, idx: number): string | null {
+  const o = s.oferty[idx]; if (!o) return "Oferta wygasła.";
+  const z = s.zawodnicy[o.zawodnikId]; const moj = s.kluby[s.mojKlub];
+  if (o.zagr) {
+    if (!z || z.klubId !== moj.id) { s.oferty.splice(idx, 1); return "Oferta nieaktualna."; }
+    if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte — sprzedaż możliwa w następnym oknie.";
+    if (moj.zawodnicy.length <= 14) return "Za mała kadra, żeby sprzedawać (min 14).";
+    wyplacOdsprzedaz(s, z, o.kwota, moj.id);
+    moj.kasa += o.kwota; moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id);
+    s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null;
+    zapiszTransfer(s, z, moj.nazwa, o.zagr, "kupno", o.kwota);
+    stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: moj.nazwa, do: o.zagr, kraj: o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", s: s.sezon, kw: o.kwota, t: "wyjazd" });
+    s.oferty = s.oferty.filter((x) => x.zawodnikId !== z.id);
+    wiadomosc(s, `🌍 Sprzedano ${z.imie} ${z.nazwisko} za granicę — ${o.zagr}, ${zl(o.kwota)}.`);
+    z.klubId = null; delete s.zawodnicy[z.id];
+    return null;
+  }
+  const ods = o.odsprzedazProc, bonus = o.bonus, opcja = o.typ === "wypozyczenie" ? o.opcjaWykupu : 0, kupiec = o.klubId;
+  const b = przyjmijOferte(s, idx);
+  if (b || !z) return b;
+  if (ods && (!z.odsprzedaz || z.odsprzedaz.proc < ods)) { z.odsprzedaz = { klubId: moj.id, proc: ods }; wiadomosc(s, `📄 W umowie: ${ods}% od następnego transferu ${z.imie} ${z.nazwisko} trafi do Was.`); }
+  if (bonus) stanRynku(s).bon.push({ z: z.id, dla: moj.id, pl: kupiec, kw: bonus.kwota, war: bonus.war, prog: bonus.prog, pz: s.kluby[kupiec]?.poziom ?? 9, do: (s.koniecSezonu ? s.sezon + 1 : s.sezon) + (bonus.war === "awans" ? 1 : 0) });
+  if (opcja && opcja > 0) { z.wykup = { kwota: opcja, obowiazek: false, klubId: moj.id }; wiadomosc(s, `🔁 ${s.kluby[kupiec]?.nazwa} ma opcję wykupu ${z.imie} ${z.nazwisko} po sezonie za ${zl(opcja)}.`); }
+  return null;
+}
+export function kontrofertaRynku(s: StanGry, idx: number): string {
+  const o = s.oferty[idx]; if (!o) return "Oferta wygasła.";
+  if (!o.zagr) return kontrofertaZa(s, idx);
+  if (o.kontra) return `${o.zagr}: to ostatnie słowo klubu.`;
+  o.kontra = true;
+  const r = losRynku(s, stanRynku(s), `kontra|${o.zawodnikId}`);
+  const x = r.f();
+  if (x < 0.5) { o.kwota = Math.round(o.kwota * (1.08 + r.f() * 0.1) / 10_000) * 10_000; o.waznaDo = s.kolejka + 1; o.odDnia = s.licznikDni; return `${o.zagr} podnosi ofertę do ${zl(o.kwota)}.`; }
+  if (x < 0.8) return `${o.zagr}: „${zl(o.kwota)} to nasza ostateczna propozycja”.`;
+  s.oferty.splice(idx, 1); return `${o.zagr} wycofuje ofertę — za drogo.`;
+}
+export function odrzucOferteRynku(s: StanGry, idx: number): string {
+  const o = s.oferty[idx]; if (!o) return "Oferta wygasła.";
+  if (!o.zagr) return odrzucOferteZa(s, idx);
+  s.oferty.splice(idx, 1);
+  const z = s.zawodnicy[o.zawodnikId];
+  if (z) z.morale = Math.max(0, z.morale - (z.prosiOTransfer ? 8 : 4)); // wyjazd za granicę to marzenie — odmowa boli
+  return `Oferta odrzucona (${o.zagr}).${z ? ` ${z.imie} ${z.nazwisko} liczył na wyjazd — morale spada.` : ""}`;
+}
+/** Nazwa oferenta do UI (klub z gry albo zagraniczny). */
+export const oferentOferty = (s: StanGry, o: { klubId: string; zagr?: string }) => o.zagr ?? s.kluby[o.klubId]?.nazwa ?? "klub";
+/** Klauzule oferty jako tekst do UI. */
+export function klauzuleOferty(o: { odsprzedazProc?: number; bonus?: { kwota: number; war: "mecze" | "awans"; prog?: number }; opcjaWykupu?: number; typ?: string }): string {
+  return [o.odsprzedazProc ? `+${o.odsprzedazProc}% od następnego transferu` : "", o.bonus ? `+ bonus ${zl(o.bonus.kwota)} (${o.bonus.war === "awans" ? "za awans kupującego" : `po ${o.bonus.prog ?? 15} występach`})` : "",
+    o.typ === "wypozyczenie" && o.opcjaWykupu ? `opcja wykupu ${zl(o.opcjaWykupu)}` : ""].filter(Boolean).join(" · ");
+}
+
+/** Hak dla sezon.ts → rynekAI: warunki + wykonanie transferu AI (zwraca kwotę albo null, gdy do transferu nie dochodzi). */
+export function transferRynkuAI(s: StanGry, z: Zawodnik, sprzedajacy: import("../types").Klub, kupiec: import("../types").Klub): number | null {
+  const r = losAI(s, "rynekAI");
+  const w = warunkiAI(s, z, sprzedajacy, kupiec, r);
+  if (!w) return null;
+  if (kupiec.kasa < w.kwota / Math.max(1, w.raty ?? 1)) return null;
+  wykonajTransferAI(s, z, sprzedajacy, kupiec, w, r);
+  return w.kwota;
+}
+/** Hak dla sezon.ts → wypozyczenieAI: opcja / obowiązek wykupu. */
+export function wypozyczenieRynkuAI(s: StanGry, z: Zawodnik, sprzedajacy: import("../types").Klub, kupiec: import("../types").Klub): void {
+  opcjaWykupuAI(s, z, sprzedajacy, kupiec, losAI(s, "wypAI"));
+}
+/** Wiadomość z rynku AI przez budżet (zamiast bezpośredniego wiadomosc w sezon.ts). */
+export function wiescRynku(s: StanGry, tekst: string, kluby: (import("../types").Klub | undefined)[]): void {
+  const p = PRZEDZIAL_MOJA(s);
+  wiesc(s, kluby.some((k) => k?.poziom === p) ? "l" : "sw", tekst);
+}
+export { migrujRynek as migracjaRynku };

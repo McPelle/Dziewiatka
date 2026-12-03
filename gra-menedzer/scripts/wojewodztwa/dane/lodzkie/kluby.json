@@ -2341,7 +2341,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion MOSiR",
+  "idMeczowe": "0",
+  "stadionId": "1210",
+  "miejscowoscStadionu": "Zgierz",
+  "ulica": "Wschodnia 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295353/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9569": {
   "id": "9569",
@@ -2373,7 +2379,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko w Lesie Miejskim",
+  "idMeczowe": "0",
+  "stadionId": "5552",
+  "miejscowoscStadionu": "Ozorków",
+  "ulica": "Leśna 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294180/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7689": {
   "id": "7689",
@@ -2393,7 +2405,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_I/"
   ],
-  "stadion": null
+  "stadion": "Piłkarski Ośrodek Treningowy UMŁ",
+  "idMeczowe": "0",
+  "stadionId": "1321",
+  "miejscowoscStadionu": "Łódź",
+  "ulica": "Minerska 19",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/296415/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9912": {
   "id": "9912",
@@ -2401,7 +2419,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko LKS Sazan",
+  "idMeczowe": "0",
+  "stadionId": "2414",
+  "miejscowoscStadionu": "Pęczniew",
+  "ulica": "Sportowa 5",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286697/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9911": {
   "id": "9911",
@@ -2409,7 +2433,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion MKS Metalowiec",
+  "idMeczowe": "0",
+  "stadionId": "2300",
+  "miejscowoscStadionu": "Łódź",
+  "ulica": "Jachowicza 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286695/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4256": {
   "id": "4256",
@@ -2429,7 +2459,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "2912",
+  "miejscowoscStadionu": "Krośniewice",
+  "ulica": "Kolejowa -",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/282643/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4115": {
   "id": "4115",
@@ -2653,7 +2689,8 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_III/"
   ],
-  "stadion": null
+  "stadion": null,
+  "idMeczowe": "0"
  },
  "8447": {
   "id": "8447",
@@ -2757,7 +2794,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_IV/"
   ],
-  "stadion": null
+  "stadion": "Boisko GLKS Inter",
+  "idMeczowe": "0",
+  "stadionId": "2922",
+  "miejscowoscStadionu": "Sławno",
+  "ulica": "Zielona 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/280962/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4219": {
   "id": "4219",
@@ -2765,7 +2808,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion LKS Błysk Aleksandrów",
+  "idMeczowe": "0",
+  "stadionId": "5447",
+  "miejscowoscStadionu": "Aleksandrów",
+  "ulica": "",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/304540/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4220": {
   "id": "4220",
@@ -2821,7 +2870,8 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_IV/"
   ],
-  "stadion": null
+  "stadion": null,
+  "idMeczowe": "0"
  },
  "4210": {
   "id": "4210",
@@ -2973,7 +3023,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_V/"
   ],
-  "stadion": null
+  "stadion": "Boisko KSG Grocholice",
+  "idMeczowe": "0",
+  "stadionId": "2917",
+  "miejscowoscStadionu": "Bełchatów",
+  "ulica": "Poręby 6",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/281135/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4004": {
   "id": "4004",
@@ -3077,7 +3133,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_VI/"
   ],
-  "stadion": null
+  "stadion": "Stadion Gminny",
+  "idMeczowe": "0",
+  "stadionId": "2942",
+  "miejscowoscStadionu": "Brzeźnio",
+  "ulica": "Szkolna 2",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/282474/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4169": {
   "id": "4169",
@@ -3157,7 +3219,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_VII/"
   ],
-  "stadion": null
+  "stadion": "Stadion Gminny w Burzeninie",
+  "idMeczowe": "0",
+  "stadionId": "5448",
+  "miejscowoscStadionu": "Burzenin",
+  "ulica": "Spacerowa 9",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297757/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8384": {
   "id": "8384",
@@ -3165,7 +3233,8 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_VII/"
   ],
-  "stadion": null
+  "stadion": null,
+  "idMeczowe": "8384"
  },
  "8046": {
   "id": "8046",
@@ -3209,7 +3278,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_VIII/"
   ],
-  "stadion": null
+  "stadion": "Stadion GLKS Warta",
+  "idMeczowe": "0",
+  "stadionId": "2416",
+  "miejscowoscStadionu": "Osjaków",
+  "ulica": "Wieluńska 26",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/293595/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6935": {
   "id": "6935",
@@ -3253,7 +3328,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_VIII/"
   ],
-  "stadion": null
+  "stadion": "Boisko LKS Masłowice",
+  "idMeczowe": "0",
+  "stadionId": "2960",
+  "miejscowoscStadionu": "Masłowice",
+  "ulica": "Sportowa 8",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/295327/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4197": {
   "id": "4197",
@@ -3297,7 +3378,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_VIII/"
   ],
-  "stadion": null
+  "stadion": "Boisko Orion Olewin",
+  "idMeczowe": "0",
+  "stadionId": "3169",
+  "miejscowoscStadionu": "Olewin",
+  "ulica": "98-300",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/282623/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9241": {
   "id": "9241",
@@ -3329,7 +3416,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_IX/"
   ],
-  "stadion": null
+  "stadion": "Boisko KKS Kurów",
+  "idMeczowe": "0",
+  "stadionId": "2959",
+  "miejscowoscStadionu": "Kurów",
+  "ulica": "Wieluńska 11",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297851/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4185": {
   "id": "4185",
@@ -3361,7 +3454,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_IX/"
   ],
-  "stadion": null
+  "stadion": "Boisko Gminne w Ożarowie",
+  "idMeczowe": "0",
+  "stadionId": "4313",
+  "miejscowoscStadionu": "Ożarów",
+  "ulica": "1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/294883/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4062": {
   "id": "4062",
@@ -3381,7 +3480,8 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_IX/"
   ],
-  "stadion": null
+  "stadion": null,
+  "idMeczowe": "0"
  },
  "8947": {
   "id": "8947",
@@ -3413,7 +3513,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_X/"
   ],
-  "stadion": null
+  "stadion": "Boisko KS Zjednoczeni",
+  "idMeczowe": "0",
+  "stadionId": "2923",
+  "miejscowoscStadionu": "Budziszewice",
+  "ulica": "Józefów Stary -",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297811/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4142": {
   "id": "4142",
@@ -3445,7 +3551,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_X/"
   ],
-  "stadion": null
+  "stadion": "Boisko GLKS Wołucza",
+  "idMeczowe": "0",
+  "stadionId": "2145",
+  "miejscowoscStadionu": "Wołucza",
+  "ulica": "14",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/282434/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4145": {
   "id": "4145",
@@ -3465,7 +3577,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_X/"
   ],
-  "stadion": null
+  "stadion": "Boisko sportowe Gałkówek-Kolonia",
+  "idMeczowe": "0",
+  "stadionId": "5444",
+  "miejscowoscStadionu": "Gałkówek-Kolonia",
+  "ulica": "38",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/300721/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9935": {
   "id": "9935",
@@ -3473,7 +3591,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_X/"
   ],
-  "stadion": null
+  "stadion": "Boisko MGKS Białka",
+  "idMeczowe": "9935",
+  "stadionId": "596",
+  "miejscowoscStadionu": "Biała Rawska",
+  "ulica": "Polna 40",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/282073/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4038": {
   "id": "4038",
@@ -3517,7 +3641,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_XI/"
   ],
-  "stadion": null
+  "stadion": "Boisko Gminne",
+  "idMeczowe": "0",
+  "stadionId": "1784",
+  "miejscowoscStadionu": "Domaniewice",
+  "ulica": "Główna 13",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/297024/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9079": {
   "id": "9079",
@@ -3537,7 +3667,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_XI/"
   ],
-  "stadion": null
+  "stadion": "Boisko GLKS Laktoza",
+  "idMeczowe": "0",
+  "stadionId": "2152",
+  "miejscowoscStadionu": "Łyszkowice",
+  "ulica": "Cmentarna 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/298060/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "10060": {
   "id": "10060",
@@ -3617,7 +3753,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_XII/"
   ],
-  "stadion": null
+  "stadion": "Boisko LKS Sokół",
+  "idMeczowe": "0",
+  "stadionId": "2319",
+  "miejscowoscStadionu": "Popów Głowieński",
+  "ulica": "-",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286980/Pilka_Nozna/Lodzkie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "4151": {
   "id": "4151",
@@ -3685,6 +3827,7 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Lodzkie/Klasa_B/lodzka_XII/"
   ],
-  "stadion": null
+  "stadion": null,
+  "idMeczowe": "6566"
  }
 }

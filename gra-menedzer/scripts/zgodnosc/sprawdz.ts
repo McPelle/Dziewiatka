@@ -224,7 +224,7 @@ function symuluj(sc: Sciezka, ziarno: number): WynikSym {
       for (let i = 4; i + 1 < s.ligi.length; i++) {
         const r = reg[i]; if (!r) continue;
         // jak silnik (PZPN IX/140): rezerwy awansują najwyżej do ligi niżej niż pierwszy zespół (i nie wyżej niż II liga)
-        const dolnaT = przed[i + 1].filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && ((i + 1) <= (poziomPrzed.get(k.rezerwaDla) ?? 99) || i + 1 <= 2)); });
+        const dolnaT = przed[i + 1].filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && ((i + 1) <= Math.min(poziomPrzed.get(k.rezerwaDla) ?? 99, s.kluby[k.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)); }); // także gdy I zespół właśnie spadł do tej ligi
         const bezp = dolnaT.slice(0, r.awans);
         const awF = przed[i + 1].filter((id) => po[i].has(id)).length;
         const wszedzie = new Set(s.ligi.flatMap((l) => l.kluby));

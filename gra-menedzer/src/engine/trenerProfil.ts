@@ -53,7 +53,7 @@ export function uprawnieniaLicencji(s: StanGry): { szczebel: string; ok: boolean
 export function stanLicencji(s: StanGry): { waznaDo: number; wymaganaTeraz: Licencja; spelnia: boolean; obcokrajowiec: boolean } {
   const od = (s.trenerLicencjaOd ??= s.sezon);
   const klub = s.kluby[s.mojKlub];
-  const wym = wymaganaLicencja(klub?.poziom ?? 9, s.ligi[(klub?.poziom ?? 1) - 1]?.nazwa);
+  const wym = wymaganaLicencja(klub?.poziom ?? 9, s.ligi[(klub?.poziom ?? 1) - 1]?.nazwa, s.sciezka);
   const ma = (s.trenerLicencja ?? "C") as Licencja;
   return { waznaDo: od + 3, wymaganaTeraz: wym, spelnia: RANGA[ma] >= RANGA[wym], obcokrajowiec: !!s.trenerNarodowosc };
 }

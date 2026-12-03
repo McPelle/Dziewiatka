@@ -107,4 +107,13 @@ export const POPRAWKI: Poprawka[] = [
   { woj: "dolnośląskie", mech: "awanseSpadki", plik: "src/engine/regulyZpn.ts (DOL:IV>OKR)", stan: "wprowadzona",
     opis: "Obowiązkowe minimum spadków z IV ligi to 3 (nie 5): przy awansie wicemistrza do III ligi i braku spadkowiczów z III ligi utrzymują się 14. i 15. Wcześniej gra przy „pustym” roku dopychała dodatkowe awanse z okręgówek zamiast utrzymywać 14./15. drużynę.",
     zrodlo: "Regulamin rozgrywek DZPN 2026/27 v1.3, § 29 ust. 1 lit. d" },
+  { woj: "warmińsko-mazurskie", mech: "symulacja", plik: "src/engine/sezon.ts (nowySezonWlasciwy — ileSpada)", stan: "wprowadzona",
+    opis: "Baraż z drużyną ligi wyższej („pierwszySpadkowy”): gdy spadkowicz obronił się w barażu, silnik zdejmował go ze spadających, ale nie liczył zajętego miejsca barażowego — IV liga i okręgówka W-M rosły o 1 drużynę na sezon (16→17→18→19 w symulacji). Miejsce barażowe liczone teraz jak przybysz; liczebność stała (16).",
+    zrodlo: "Regulaminy rozgrywek WMZPN 2026/27, zał. 7 pkt 2–3 i 6–7 (IV liga i grupy okręgówki po 16 drużyn)" },
+  { woj: "małopolskie", mech: "zmianyLiga", plik: "src/engine/zmiany.ts (TAB.MZPN) ↔ src/engine/zpn.ts (MZPN.zmiany)", stan: "do zrobienia",
+    opis: "Mecz na żywo: IV liga 7, klasa B 7; mecz symulowany i asystent: IV liga 5, klasa B — zmiany powrotne (MZPN 2025/26). Regulaminu MZPN 2026/27 nie udało się pobrać (malopolskizpn.pl za wyzwaniem Cloudflare) — nie poprawiono.",
+    zrodlo: "brak potwierdzenia (potrzebny Regulamin rozgrywek IV ligi i niższych klas MZPN 2026/27)" },
+  { woj: "opolskie", mech: "zmianyLiga", plik: "src/engine/zmiany.ts (TAB.OPO) ↔ src/engine/zpn.ts (OPO.zmiany)", stan: "do zrobienia",
+    opis: "zpn.ts (Uchwała OZPN 14/2026 § 22): IV i okręgowa 6, A 7, B powrotne; zmiany.ts: „przyjęto” 5/7/7/7. Wartość z zpn.ts ma źródło w kodzie, ale dokumentu nie dało się pobrać (pilkaopolska.pl nieosiągalna) — nie poprawiono.",
+    zrodlo: "brak potwierdzenia" },
 ];

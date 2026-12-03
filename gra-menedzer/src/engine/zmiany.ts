@@ -7,7 +7,8 @@
 // • Kujawsko-Pomorski ZPN 2026/27 (Załącznik nr 5): IV liga 5; okręgowa, A, B — 7 (w przerwie + maks. 3 inne przerwy).
 // • Małopolski ZPN 2025/26: IV liga 5, V liga 7, okręgowa i niższe 7; klasa B — pilotażowo zmiany powrotne (aneksy podokręgów).
 // • Zachodniopomorski ZPN 2025/26: IV liga, okręgowa, A — 7; klasa B — wymiany powrotne.
-// • Warmińsko-Mazurski ZPN 2025/26: IV liga 7 (przerwa + maks. 4 inne przerwy); okręgowa, A — 7; B — zmiany powrotne.
+// • Warmińsko-Mazurski ZPN 2026/27 (Regulaminy rozgrywek, lipiec 2026, pkt 13): IV liga 7 (przerwa + maks. 4 inne przerwy);
+//   okręgowa, A — 9 (przerwa + maks. 5 innych przerw); B — zmiany powrotne.
 // • Podlaski ZPN 2025/26: IV liga 5, okręgowa 6, A 6; 7 rezerwowych w niższych klasach.
 // • Lubuski ZPN 2025/26: IV liga, okręgowa, A — 6; klasa B — zmiany powrotne; protokół maks. 20 (9 rezerwowych).
 // • Śląski ZPN 2025/26: IV liga 7, w II połowie maks. 4; klasy A/B (np. Podokręg Skoczów) 7, przerwa + maks. 4 przerwy;
@@ -28,7 +29,7 @@ const TAB: Record<string, { IV: Wpis; V?: Wpis; OKR: Wpis; A: Wpis; B: Wpis; C?:
   KP: { IV: 5, OKR: 7, A: 7, B: 7, zrodlo: "Kujawsko-Pomorski ZPN 2026/27, zał. 5" },
   MZPN: { IV: 5, V: 7, OKR: 7, A: 7, B: "P", C: "P", zrodlo: "Małopolski ZPN 2025/26" },
   ZZPN: { IV: 7, OKR: 7, A: 7, B: "P", zrodlo: "Zachodniopomorski ZPN 2025/26" },
-  WM: { IV: 7, OKR: 7, A: 7, B: "P", okienka: 4, zrodlo: "Warmińsko-Mazurski ZPN 2025/26" },
+  WM: { IV: 7, OKR: 9, A: 9, B: "P", okienka: 4, zrodlo: "Warmińsko-Mazurski ZPN 2026/27 (skrócone przepisy gry, pkt 13)" }, // okręgowa i A: przerwa + maks. 5 innych przerw (silnik: jedna wartość okienek — 4 jak w IV lidze)
   POD: { IV: 5, OKR: 6, A: 6, B: 6, rez: 7, zrodlo: "Podlaski ZPN 2025/26" },
   LUB: { IV: 6, OKR: 6, A: 6, B: "P", zrodlo: "Lubuski ZPN 2025/26" },
   SLA: { IV: 7, V: 7, OKR: 7, A: 7, B: 7, C: "P", okienka: 4, maxIIpolIV: 4, zrodlo: "Śląski ZPN 2025/26" },

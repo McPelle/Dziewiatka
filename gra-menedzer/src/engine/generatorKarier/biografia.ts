@@ -7,6 +7,7 @@
 // w reprezentacjach z danych, ogólne ciekawostki boiskowe. Bez miejscowości, rodziny, pracy, zdrowia, plotek.
 import { haszDna, losDna } from "../dna";
 import { AGENCI_REAL, AGENCJE_REAL } from "../../data/agenci";
+import { profilAgenta } from "../generatorRynku/agenci";
 import { ETYKIETA_POZ } from "../../data/pozycje";
 import { um } from "../umiejetnosci";
 import { wojKlubu } from "../regiony";
@@ -15,6 +16,7 @@ import type { Biografia, KotwicaBio, SekcjaBio } from "./typy";
 import { indeksMiejsc, klubZMiejscowosci, km, najblizszaAkademia, polozenieKlubu, wMiejscowosci, wybierzMiejscowosc, zKraju, type IndeksMiejsc } from "./miejsca";
 import { stanRodziny, OPIS_ZYCIA } from "./zycie";
 import { uregulujKarieryFikcyjne } from "./klubyKariery";
+import { sekcjaTalentu } from "../generatorTalentow/opis"; // talenty z akademii: historia od pierwszych treningów (generatorTalentow)
 
 type R = () => number;
 export const losB = (x: number, klucz: string): R => losDna(haszDna(`${x}|${klucz}`));
@@ -353,7 +355,7 @@ function sekcjaAgent(s: StanGry, z: Zawodnik, kot: KotwicaBio): SekcjaBio | null
   if (z.agent) {
     if (REALNI.has(z.agent)) t.push(`Reprezentuje go: ${z.agent}.`); // prawdziwa agencja/osoba — bez dopowiadania czegokolwiek
     else if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+ [A-ZŁŚŻŹĆ][a-ząćęłńóśźż-]+$/.test(z.agent) && !AGENCJA_ANG.test(z.agent)) {
-      t.push(`Jego sprawami zajmuje się ${z.agent} (${wymyslonaAgencja(z.agent, woj)}).`);
+      t.push(`Jego sprawami zajmuje się ${z.agent} (${profilAgenta(z.agent).agencja}).`); // ta sama agencja co na rynku (generatorRynku)
       t.push(wez(r, ["Agencja prowadzi głównie zawodników z regionu i kilku trenerów.", "Agent zna wszystkich prezesów w okolicy — i każdy prezes zna jego numer.", "Agent bywa na meczach rzadko, ale zawsze wtedy, gdy na trybunach jest skaut.", "Z agentem zna się jeszcze ze szkoły — współpraca bardziej na zaufanie niż na papierze."]));
     } else t.push(`Reprezentuje go agencja ${z.agent}.`);
   } else if (z.kontraktTyp !== "zawodowy") {
@@ -476,7 +478,7 @@ export function biografiaZawodnika(s: StanGry, z: Zawodnik, ix?: IndeksMiejsc): 
   if (z.realny) return biografiaRealna(s, z, kot);
   ix ??= indeksMiejsc(s);
   const sekcje = [
-    sekcjaPochodzenie(s, z, kot, ix), sekcjaJuniorzy(s, z, kot), sekcjaDroga(s, z, kot), sekcjaPozaBoiskiem(s, z, kot),
+    sekcjaPochodzenie(s, z, kot, ix), (z.tal ? sekcjaTalentu(s, z) : null) ?? sekcjaJuniorzy(s, z, kot), sekcjaDroga(s, z, kot), sekcjaPozaBoiskiem(s, z, kot),
     sekcjaRodzina(s, z, kot), sekcjaZdrowie(s, z, kot), sekcjaAgent(s, z, kot), sekcjaCharakter(s, z, kot),
     sekcjaCiekawostki(s, z, kot, ix, false), sekcjaPlotki(s, z, kot), sekcjaZycie(z, kot),
   ].filter((x): x is SekcjaBio => !!x && x.tekst.length > 0);

@@ -96,6 +96,15 @@ export interface Pogoda {
   frek: number; // mnożnik frekwencji — <1 = mniej kibiców
   atut: number; // mnożnik atutu własnego boiska — <1 = pogoda zrównuje szanse
   kod?: string;
+  // ——— szczegóły z generatora pogody i boisk (engine/generatorPogody) — opcjonalne, stare zapisy ich nie mają ———
+  temp?: number; // °C w godzinie meczu
+  opis?: string; // jednozdaniowy opis aury i boiska
+  widok3d?: "slonce" | "deszcz" | "snieg" | "mgla"; // opcja pogody dla sceny 3D (Ustawienia3D.pogoda)
+  boisko?: string; kodBoiska?: string; // stan boiska
+  kontuzje?: number; // mnożnik ryzyka kontuzji (silnik meczu)
+  zmeczenie?: number; // dodatkowy ubytek kondycji po meczu
+  odbywa?: boolean; naSztucznej?: boolean; decyzja?: string; // decyzja sędziego (przełożenie / zmiana obiektu)
+  przerwy?: string[]; opoznienie?: number; // przerwy burzowe / na schłodzenie, opóźnione rozpoczęcie (mgła)
 }
 
 type Kod = "slonce" | "pochmurno" | "wiatr" | "deszcz" | "sztorm" | "snieg" | "mroz" | "mgla" | "upal";
@@ -156,10 +165,23 @@ export function pogodaMeczu(miastoGospodarza: string, kolejka?: number, liczbaKo
 
 // ——— prognoza pogody (jedna na kolejkę dla Twojego meczu; czasem się nie sprawdza) ———
 import type { StanGry } from "./types";
+import { prognozaGen, pogodaWDniuGen } from "./generatorPogody";
+/** Przełącznik generatora pogody (laboratorium porównuje „przed" i „po"). */
+let GEN = true;
+export const ustawGeneratorPogody = (wl: boolean) => { GEN = wl; };
 const TEMP: Record<string, [number, number]> = { upal: [29, 35], slonce: [14, 26], pochmurno: [8, 18], wiatr: [6, 15], deszcz: [5, 14], sztorm: [3, 11], snieg: [-6, 1], mroz: [-12, -2], mgla: [2, 9] };
-export interface Prognoza { sezon: number; kolejka: number; miasto: string; p: Pogoda; pewnosc: number; temp: number; final?: Pogoda; zmiana?: boolean }
-/** Prognoza na mecz tej kolejki (stała dla tej kolejki i miasta). */
+export interface Prognoza {
+  sezon: number; kolejka: number; miasto: string; p: Pogoda; pewnosc: number; temp: number; final?: Pogoda; zmiana?: boolean;
+  // generator pogody: dzień wydania prognozy (odświeżana codziennie), ryzyko przełożenia %, opis, gospodarz, final z generatora
+  wydana?: number; ryzyko?: number; szczegoly?: string; dom?: string; finalGen?: boolean;
+}
+/** Prognoza na mecz tej kolejki — z generatora pogody (klimat miejsca, data meczu, ciągłość dzień po dniu); odświeżana co dzień. */
 export function prognozaMeczu(s: StanGry, miasto: string, kolejka: number, liczba: number): Prognoza {
+  if (GEN) return prognozaGen(s, miasto, kolejka);
+  return prognozaMeczuDawna(s, miasto, kolejka, liczba);
+}
+/** Dawna prognoza (losowa wg numeru kolejki) — zostawiona do porównań w laboratorium (scripts/pogoda). */
+export function prognozaMeczuDawna(s: StanGry, miasto: string, kolejka: number, liczba: number): Prognoza {
   const x = s.prognoza;
   if (x && x.sezon === s.sezon && x.kolejka === kolejka && x.miasto === miasto) return x;
   const p = pogodaMeczu(miasto, kolejka, liczba); const t = TEMP[p.kod ?? "pochmurno"] ?? [8, 18];
@@ -168,7 +190,8 @@ export function prognozaMeczu(s: StanGry, miasto: string, kolejka: number, liczb
 }
 /** Pogoda w dniu meczu: zwykle jak w prognozie, czasem prognoza się myli. Ustalona raz (mecz na żywo i wynik spójne). */
 export function pogodaWDniuMeczu(s: StanGry, miasto: string, kolejka: number, liczba: number): Pogoda {
-  const x = prognozaMeczu(s, miasto, kolejka, liczba);
+  if (GEN) return pogodaWDniuGen(s, miasto, kolejka);
+  const x = prognozaMeczuDawna(s, miasto, kolejka, liczba);
   if (!x.final) { const traf = Math.random() * 100 < x.pewnosc; x.final = traf ? x.p : pogodaMeczu(miasto, kolejka, liczba); x.zmiana = !traf && x.final.kod !== x.p.kod; }
   return x.final;
 }

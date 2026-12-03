@@ -1,0 +1,103 @@
+// Oceny obserwatorów (kolegium ZPN) — deterministyczne z profilu sędziego, jego dyspozycji i przebiegu meczu.
+// Skala jak w ocenach obserwatorów kolegiów (uproszczona): ~8,3 = występ zgodny z oczekiwaniami; 8,6+ bardzo dobry;
+// 7,8–7,9 — istotny błąd; poniżej 7,8 — błędy z wpływem na wynik. Krok 0,1.
+// REALNI sędziowie: oceny KS PZPN są dokumentem wewnętrznym — gra nie wymyśla im uwag ani błędów (neutralna ocena,
+// bez komentarza; skarga klubu nie może zostać „uznana”).
+import { haszDna, losDna } from "../dna";
+import { Los } from "../generatorSwiata/los";
+import { nowaOsoba } from "../generatorSwiata/osoby";
+import type { StanGry, Wynik } from "../types";
+import { daneZpnKadry, kadraSedziow, sedziaPoNazwie, trendSedziego } from "./kadra";
+import { osobaGen, osobaRealna, type OpcjeObsady } from "./obsada";
+import { formaSedziego, stylZDna } from "./styl";
+import { DOP_KLASY, type OsobaObsady, type SedziaGen } from "./typy";
+
+export interface OcenaObserwatora { ocena: number; uwagi: string[]; etykieta: string; obserwator?: string; real: boolean }
+
+export const etykietaOceny = (o: number) => o >= 8.6 ? "bardzo dobra" : o >= 8.3 ? "zgodna z oczekiwaniami" : o >= 8.0 ? "poprawna, z uwagami" : o >= 7.8 ? "poniżej oczekiwań" : "słaba";
+
+/** Ocena pojedynczego występu (bez kontekstu meczu) — do rozliczenia sezonu i testera. */
+export function ocenaWystepu(dna: number, st: { konsekwencja: number; pozycja: number; kondycja: number; odpornosc: number }, forma: number, ziarno: string, presja = 0.3): number {
+  const r = losDna(haszDna(`ocena:${dna}:${ziarno}`));
+  const v = 8.25 + (st.konsekwencja - 0.5) * 0.45 + forma * 0.18 + (st.pozycja - 0.5) * 0.15 + (st.kondycja - 0.5) * 0.1
+    - Math.max(0, presja - 0.5) * Math.max(0, 0.45 - st.odpornosc) * 0.8 + (r() + r() - 1) * 0.28;
+  return Math.round(Math.max(7.3, Math.min(8.8, v)) * 10) / 10;
+}
+
+/** Obserwator meczu: emerytowany sędzia kolegium (jeśli jest) albo osoba z kolegium (fikcyjna, deterministyczna). */
+function obserwator(s: StanGry, ziarno: string): string {
+  const k = kadraSedziow(s);
+  const byli = Object.values(k.osoby).filter((o) => o.obserwator);
+  const los = new Los(k.ziarno, "obserwator", ziarno);
+  if (byli.length && los.szansa(0.7)) { const o = los.z(byli); return `${o.imie} ${o.nazwisko} (były sędzia ${DOP_KLASY[o.hist?.[o.hist.length - 1]?.k ?? o.klasa]})`; }
+  const zpn = daneZpnKadry(k);
+  const o = nowaOsoba(los, `obserwator:${k.zpn}:${los.int(0, 40)}`, { rokUr: s.sezon - los.int(48, 68), woj: zpn.woj });
+  return `${o.imie} ${o.nazwisko}`;
+}
+
+/** Osoba z obsady wyniku (po imieniu i nazwisku): realna z list KS PZPN albo z kadry kolegium. */
+export function osobaZWyniku(s: StanGry, w: Wynik): OsobaObsady | undefined {
+  const n = w.sedzia?.glowny; if (!n) return undefined;
+  if (w.sedzia?.real) { const [imie, ...r] = n.split(" "); return osobaRealna({ imie, nazwisko: r.join(" ") }); }
+  const o = sedziaPoNazwie(s, n); return o ? osobaGen(o) : undefined;
+}
+
+/** Ocena obserwatora po meczu (deterministyczna — ta sama przy każdym wywołaniu). `kolejka` = kolejka meczu. */
+export function ocenaObserwatora(s: StanGry, w: Wynik, kolejka: number, opts: OpcjeObsady = {}): OcenaObserwatora {
+  const g = osobaZWyniku(s, w);
+  const klucz = `${s.sezon}|${kolejka}|${w.dom}|${w.gosc}`;
+  const z = w.zdarzenia ?? [];
+  const czerwone = z.filter((e) => e.typ === "czerwona").length, karne = z.filter((e) => e.typ === "karny").length;
+  if (!g || g.real) {
+    const r = losDna(haszDna(`ocena-ks:${g?.dna ?? 0}:${klucz}`));
+    const ocena = Math.round((8.2 + r() * 0.35) * 10) / 10;
+    return { ocena, uwagi: [g ? "ocena obserwatora KS PZPN — dokument wewnętrzny kolegium, bez komentarza publicznego" : "ocena obserwatora — bez uwag"], etykieta: etykietaOceny(ocena), real: true };
+  }
+  const forma = formaSedziego(g.dna, s.sezon, kolejka, false, trendSedziego(g.gen));
+  const spoleczni = !(w.sedzia?.asystenci.length) || !!w.sedzia?.asystenci.some((a) => a.includes("asystent społeczny"));
+  const ob = { klucz, spoleczni, profil: { forma } };
+  const presja = opts.derby ? 1 : opts.puchar ? 0.55 : 0.3;
+  let ocena = ocenaWystepu(g.dna, g.styl, ob.profil.forma, ob.klucz, presja);
+  const los = new Los(g.dna, "uwagi", ob.klucz);
+  const uwagi: string[] = [];
+  // przebieg meczu: dużo decyzji „na krawędzi” obciąża niekonsekwentnego arbitra
+  if (czerwone + karne >= 2 && g.styl.konsekwencja < 0.45) { ocena -= 0.2; uwagi.push(los.z(["chaos w ocenie przewinień w drugiej połowie", "różna miara przy podobnych faulach", "niekonsekwencja w karaniu kartkami"])); }
+  if (ob.spoleczni) uwagi.push("brak asystentów z obsady — spalone oceniane samodzielnie");
+  const st = g.styl;
+  const plus: [number, string[]][] = [
+    [st.konsekwencja, ["konsekwentny przez cały mecz", "jednolita linia w karaniu", "pewny w decyzjach dyscyplinarnych"]],
+    [st.pozycja, ["dobre ustawianie się przy stałych fragmentach", "blisko akcji w kluczowych momentach", "właściwa pozycja przy sytuacjach w polu karnym"]],
+    [st.przepuszczanie, ["trafnie stosowana korzyść", "płynne prowadzenie zawodów"]],
+    [st.komunikacja, ["dobra komunikacja z zawodnikami", "spokojnie rozładowywał spięcia"]],
+    [st.kondycja, ["bardzo dobre przygotowanie fizyczne", "w końcówce wciąż przy akcji"]],
+  ];
+  const minus: [number, string[]][] = [
+    [st.konsekwencja, ["niekonsekwencja w karaniu kartkami", "różna miara dla obu drużyn"]],
+    [st.pozycja, ["zła pozycja przy sytuacji w polu karnym", "za daleko od akcji przy faulach w środku pola"]],
+    [st.przepuszczanie, ["zbyt częste przerywanie gry", "korzyść przerywana za wcześnie"]],
+    [st.odpornosc, ["uległ presji ławek w końcówce", "dał się wciągnąć w dyskusje"]],
+    [st.kondycja, ["w końcówce spóźniony za akcją", "braki kondycyjne w drugiej połowie"]],
+  ];
+  const najlepsze = [...plus].sort((a, b) => b[0] - a[0])[0], najgorsze = [...minus].sort((a, b) => a[0] - b[0])[0];
+  ocena = Math.round(Math.max(7.3, Math.min(8.8, ocena)) * 10) / 10;
+  if (ocena >= 8.3) uwagi.unshift(los.z(najlepsze[1]));
+  if (ocena < 8.3) uwagi.push(los.z(najgorsze[1]));
+  if (ocena >= 8.6) uwagi.unshift("bardzo dobra kontrola meczu");
+  return { ocena, uwagi: [...new Set(uwagi)].slice(0, 3), etykieta: etykietaOceny(ocena), obserwator: obserwator(s, ob.klucz), real: false };
+}
+
+/** Średnia ocen sezonu sędziego: realne oceny z Twoich meczów + model pozostałych meczów (stała liczba wg klasy). */
+export function sredniaSezonu(o: SedziaGen, sezon: number): { sr: number; m: number } {
+  const los = new Los(o.dna, "sezon-sedziego", sezon);
+  const ile = o.klasa === "3liga" ? los.int(10, 16) : o.klasa === "4liga" ? los.int(12, 20) : los.int(14, 24);
+  let suma = o.oc?.[0] ?? 0, n = o.oc?.[1] ?? 0;
+  // obserwowana jest część meczów (w niższych klasach rzadziej) — tyle ocen trafia do rankingu
+  const obserwowane = Math.max(3, Math.round(ile * (o.klasa === "3liga" || o.klasa === "4liga" ? 0.6 : 0.35)));
+  for (let i = 0; i < obserwowane; i++) {
+    const forma = Math.sin(i * 0.9 + los.f() * 6) * 0.3 + (los.f() * 2 - 1) * 0.3;
+    suma += ocenaWystepu(o.dna, stylGen(o), forma, `${sezon}:${i}`); n++;
+  }
+  return { sr: Math.round((suma / Math.max(1, n)) * 100) / 100, m: ile + (o.oc?.[1] ?? 0) };
+}
+const stylGen = (o: SedziaGen) => stylZDna(o.dna, false);
+

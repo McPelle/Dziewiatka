@@ -3250,7 +3250,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "zgody": [
    "Arka Gdynia",
    "Gryf Wejherowo",
-   "Kaszubia Kościerzyna"
+   "Kaszubia Kościerzyna",
+   "Piast Człuchów"
   ],
   "kosy": [
    "Energetyk Gryfino",
@@ -3503,7 +3504,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Notecianka Pakość",
    "Unia Janikowo",
    "Polonia Warszawa",
-   "Zawisza Bydgoszcz"
+   "Zawisza Bydgoszcz",
+   "Unia Gniewkowo"
   ]
  },
  "Włocłavia Włocławek": {
@@ -3545,6 +3547,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "FANKLUB Nicwałd",
    "FANKLUB Wałdowo Szlacheckie",
    "FANKLUB Węgrowo"
+  ],
+  "kosy": [
+   "Zawisza Bydgoszcz"
   ]
  },
  "Legia Chełmża": {
@@ -3619,6 +3624,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "chuligani": [
    "Młoda Banda"
+  ],
+  "zgody": [
+   "Bytovia Bytów"
   ]
  },
  "Kaszubia Kościerzyna": {
@@ -3706,6 +3714,9 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "FANKLUB Łysomice",
    "FANKLUB Pigża",
    "FANKLUB Osiek"
+  ],
+  "kosy": [
+   "Elana Toruń"
   ]
  },
  "Glinik Gorlice": {
@@ -3716,7 +3727,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Młoda Banda'19"
   ],
   "zgody": [
-   "Karpaty Krosno"
+   "Karpaty Krosno",
+   "Kolejarz Stróże"
   ],
   "kosy": [
    "Beskid Andrychów",
@@ -3911,7 +3923,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Flota Świnoujście",
    "Gwardia Koszalin",
    "Sarmata Dobra",
-   "Vineta Wolin"
+   "Vineta Wolin",
+   "Sparta Gryfice"
   ],
   "zgody": [
    "Chrobry Drzonowo",

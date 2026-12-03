@@ -1,10 +1,15 @@
 import { ZMIANY_NAZW_SPONSOROW } from "../engine/sezon";
+import { migrujRynek } from "../engine/generatorRynku";
 import { pamiecTransmisji } from "../engine/generatorTransmisji";
 import { stanRezysera } from "../engine/generatorWydarzen";
+import { stanDyscypliny } from "../engine/generatorDyscypliny";
 import { zapewnijKronikeSwiata } from "../engine/generatorSwiata";
+import { zapewnijEpoke } from "../engine/generatorEpoki";
 import { zapewnijDna } from "../engine/dna";
+import { kadraSedziow } from "../engine/generatorSedziow/kadra";
 import { zapewnijPamiecRozmow } from "../engine/generatorRozmow/pamiec";
 import { uregulujKarieryFikcyjne, zapewnijBiografie } from "../engine/generatorKarier";
+import { zapewnijTalenty } from "../engine/generatorTalentow";
 import { zapewnijUmiejetnosci } from "../engine/umiejetnosci";
 import { migrujTaktyke } from "../engine/taktyka";
 import { zasiejRejestr } from "../engine/rejestrTransferow";
@@ -12,9 +17,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { aktualizujTypyKontraktow, wartoscKontraktuTrenera } from "../engine/sezon";
 import { zarejestrujBarwy } from "../engine/wlasnyKlub";
-import { losujAgenta, maAgenta, odswiezKarieryRealne } from "../engine/swiat";
+import { losujAgenta, maAgenta, nazwaStadionuMiejskiego, odswiezKarieryRealne } from "../engine/swiat";
 import { trenerzyGenerowaniNizej } from "../data/trenerzy";
 import type { StanGry } from "../engine/types";
+import { migrujEkonomie } from "../engine/generatorFinansow";
 
 const KLUCZ = "menedzer-zapis-1";
 
@@ -192,6 +198,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("trenerzy", () => trenerzyGenerowaniNizej(s)); // od III ligi w dół trenerzy wygenerowani
   krok("kariery realne", () => odswiezKarieryRealne(s)); // prawdziwe historie zawodników (Ekstraklasa → II liga) także w starych zapisach
   krok("barwy", () => zarejestrujBarwy(s));          // barwy klubów stworzonych przez gracza
+  krok("ekonomia", () => { migrujEkonomie(s); }); // generatorFinansow: realne pensje i budżety (stare zapisy — przeliczenie pensji, kasy, umów); PRZED „kontrakty”
   krok("kontrakty", () => aktualizujTypyKontraktow(s));
   krok("umiejetnosci", () => { zapewnijUmiejetnosci(s); }); // umiejętności szczegółowe (FM) — stare zapisy: wyprowadzone z atrybutów, OVR bez zmian
   krok("taktyka", () => { migrujTaktyke(s); }); // własne formacje (siatka slotów), nowe instrukcje zespołowe ze starego „stylu ataku”
@@ -199,10 +206,16 @@ function przygotuj(s: StanGry): StanGry {
   krok("rezyser", () => { stanRezysera(s); }); // reżyser wydarzeń: stare zapisy dostają pusty stan (napięcie, pamięć, cooldowny)
   krok("transmisja", () => { pamiecTransmisji(s); }); // generatorTransmisji: pamięć fraz komentatorów (stare zapisy — pusta)
   krok("rozmowy", () => { zapewnijPamiecRozmow(s); }); // pamięć rozmów (obietnice, echa, kształty) — stare zapisy dostają pustą pamięć + przeniesione obietnice
+  krok("dyscyplina", () => { stanDyscypliny(s); }); // generatorDyscypliny: stare zapisy — pusty stan (komunikaty, orzeczenia, składy orzekające)
+  krok("sedziowie", () => { kadraSedziow(s); }); // generator sędziów: kadra kolegium ZPN (stare zapisy — tworzona z ziarna kariery); PRZED „dna”
   krok("dna", () => { zapewnijDna(s as any); }); // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
+  krok("talenty", () => { zapewnijTalenty(s); }); // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
   krok("biografie", () => { zapewnijBiografie(s); }); // generatorKarier: biografie zawodników (stare zapisy)
   krok("kariery regionalne", () => { uregulujKarieryFikcyjne(s); }); // generatorKarier: fikcyjne kluby spoza regionu → prawdziwe kluby z regionu
-  krok("kronika świata", () => { zapewnijKronikeSwiata(s); }); // generator świata: ziarno historii klubów + kronika (stare zapisy)
+  krok("kronika świata", () => { zapewnijKronikeSwiata(s); });
+  krok("rynek", () => { migrujRynek(s); }); // generatorRynku: stan rynku (licytacje, plotki, bonusy) + wymyśleni agenci zamiast prawdziwych // generator świata: ziarno historii klubów + kronika (stare zapisy)
+  krok("stadion miejscownik", () => { for (const k of Object.values(s.kluby ?? {})) if (k?.stadion === `Stadion Miejski w ${k.miasto}`) k.stadion = nazwaStadionuMiejskiego(k.miasto) ?? "Stadion Miejski"; }); // scripts/spojnosc: „w Strzyżów” → „w Strzyżowie”
+  krok("epoka", () => { zapewnijEpoke(s); }); // generator epoki: sponsorzy lig (nazwy handlowe), barwy klubów założonych w trakcie gry (stare zapisy — pusty stan)
   return s;
 }
 

@@ -156,7 +156,7 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
             </View>
             {zSt.map((z, i) => (
               <Pressable key={z.id} onPress={() => otworz(z.id)} style={[st.wiersz, { paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
-                <Text style={[st.tekst, { flex: 1, fontSize: 13 }]} numberOfLines={1}>{i === 0 && z.jun!.g > 0 ? "👟 " : ""}{z.imie[0]}. {z.nazwisko}</Text>
+                <Text style={[st.tekst, { flex: 1, fontSize: 13 }]} numberOfLines={1}>{i === 0 && z.jun!.g > 0 ? "👟 " : ""}{z.imie ? `${z.imie[0]}. ` : ""}{z.nazwisko}</Text>
                 <Text style={[st.maly, { width: 34, textAlign: "center" }]}>{z.jun!.m}</Text>
                 <Text style={[st.tekst, { width: 34, textAlign: "center", fontWeight: "800" }]}>{z.jun!.g}</Text>
                 <Text style={[st.maly, { width: 34, textAlign: "center" }]}>{z.jun!.a}</Text>

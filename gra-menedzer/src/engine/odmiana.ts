@@ -19,6 +19,14 @@ const SLOWNIK: Record<string, [string, string]> = {
   Jeziorak: ["Jezioraka", "Jeziorakiem"], Chrobry: ["Chrobrego", "Chrobrym"], Wybrzeże: ["Wybrzeża", "Wybrzeżem"], Karpaty: ["Karpat", "Karpatami"],
   Zenit: ["Zenitu", "Zenitem"], Gryf: ["Gryfa", "Gryfem"], Bałtyk: ["Bałtyku", "Bałtykiem"], Radomiak: ["Radomiaka", "Radomiakiem"], Rekord: ["Rekordu", "Rekordem"],
   Wieczysta: ["Wieczystej", "Wieczystą"], Puszcza: ["Puszczy", "Puszczą"], Termalica: ["Termaliki", "Termaliką"], Garbarnia: ["Garbarni", "Garbarnią"], Granica: ["Granicy", "Granicą"],
+  Płomień: ["Płomienia", "Płomieniem"], Promień: ["Promienia", "Promieniem"], Wicher: ["Wichru", "Wichrem"], Strzelec: ["Strzelca", "Strzelcem"],
+  Żbik: ["Żbika", "Żbikiem"], Żubr: ["Żubra", "Żubrem"], Tur: ["Tura", "Turem"], Orlęta: ["Orląt", "Orlętami"], Sztorm: ["Sztormu", "Sztormem"],
+  Jantar: ["Jantaru", "Jantarem"], Halny: ["Halnego", "Halnym"], Kujawiak: ["Kujawiaka", "Kujawiakiem"], Kormoran: ["Kormorana", "Kormoranem"],
+  Lubuszanin: ["Lubuszanina", "Lubuszaninem"], Pomorzanin: ["Pomorzanina", "Pomorzaninem"], Sztygar: ["Sztygara", "Sztygarem"], Granit: ["Granitu", "Granitem"],
+  Naprzód: ["Naprzodu", "Naprzodem"], Rozwój: ["Rozwoju", "Rozwojem"], Strażak: ["Strażaka", "Strażakiem"], Krakus: ["Krakusa", "Krakusem"], Jordan: ["Jordanu", "Jordanem"],
+  Dunajec: ["Dunajca", "Dunajcem"], Gorce: ["Gorców", "Gorcami"], Sudety: ["Sudetów", "Sudetami"], Karkonosze: ["Karkonoszy", "Karkonoszami"], Kaszuby: ["Kaszub", "Kaszubami"],
+  Mamry: ["Mamr", "Mamrami"], Talent: ["Talentu", "Talentem"], Progres: ["Progresu", "Progresem"], Gol: ["Gola", "Golem"], Junior: ["Juniora", "Juniorem"],
+  Supraśl: ["Supraśla", "Supraślem"], Bug: ["Bugu", "Bugiem"], San: ["Sanu", "Sanem"], Wisłok: ["Wisłoka", "Wisłokiem"], Tanew: ["Tanwi", "Tanwią"], Wieprz: ["Wieprza", "Wieprzem"], Legion: ["Legionu", "Legionem"], Ner: ["Neru", "Nerem"], Świt: ["Świtu", "Świtem"], Granat: ["Granatu", "Granatem"],
   Tatry: ["Tatr", "Tatrami"], Beskid: ["Beskidu", "Beskidem"], Pomorze: ["Pomorza", "Pomorzem"], Mazur: ["Mazura", "Mazurem"], Zawisza: ["Zawiszy", "Zawiszą"],
 };
 

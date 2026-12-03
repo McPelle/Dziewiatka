@@ -6,6 +6,7 @@ import type { StanGry } from "../types";
 import { historiaKlubu } from "./historia";
 import { Los } from "./los";
 import { stanSwiata, type WpisKroniki } from "./stan";
+import { tekstEpoki } from "../generatorEpoki/teksty";
 
 export interface TekstWpisu { ikona: string; medium: string; naglowek: string; lead: string; kiedy: string }
 
@@ -103,6 +104,7 @@ function cytat(s: StanGry, los: Los, klubId: string, nastroj: keyof typeof CYTAT
 
 /** Tekst wpisu (deterministyczny). `n` = licznik unikalności (zmienia dobór klocków). */
 export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
+  if (w.t === "epoka") return tekstEpoki(s, w); // zdarzenia epoki: nowe kluby, nazwy, stadiony, legendy (generatorEpoki)
   const st = stanSwiata(s);
   const los = new Los(st.ziarno, "tekst", w.k, w.s, w.kol, w.t, JSON.stringify(w.d), w.n);
   const d = w.d as Record<string, string | number | undefined>;

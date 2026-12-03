@@ -10,6 +10,7 @@ import { kulturaTrybun } from "./flagi";
 import { losujAkcje, type Ctx } from "./akcjeKatalog";
 import { jestPrzyjazn } from "./derby";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
+import { wyjazdKibicow } from "./generatorKibicow";
 
 export interface AkcjaKibicow { min: number; tekst: string; sektor: "gospodarzy" | "gosci"; transparent?: string; kara?: number; doping?: number; szkody?: number; opoznienie?: number; zatrzymani?: number; wizual?: import("./akcjeKatalog").Wizual }
 
@@ -102,14 +103,9 @@ export function wsparcieKibicow(s: StanGry, klub: Klub, miastoMeczu: string, der
 // ——— dojazdy na wyjazdy i życie zgód ———
 /** Opis wyjazdu kibiców (środek transportu, eskorta, spotkania ze zgodami na trasie). */
 export function dojazdKibicow(s: StanGry, gosc: Klub, gospodarz: Klub, ilu: number, derby: boolean): string | null {
-  if (ilu <= 0) return null;
-  const d = odlegloscDrogowa(gosc.miasto, gospodarz.miasto, gosc.woj, gospodarz.woj);
-  const srodek = ilu >= 1200 && d > 120 ? "pociągiem specjalnym" : ilu >= 300 ? `kolumną ${Math.ceil(ilu / 50)} autokarów` : ilu >= 60 ? `${Math.ceil(ilu / 9)} busami` : "prywatnymi autami";
-  const eskorta = derby || ilu >= 300 ? " pod eskortą policji (radiowozy z przodu i z tyłu, przystanek tylko na wyznaczonej stacji)" : "";
-  const zgodaNaTrasie = wsparcieKibicow(s, gosc, gospodarz.miasto, false).find((k) => odlegloscDrogowa(k.miasto, gospodarz.miasto, k.woj, gospodarz.woj) < d);
-  const extra = zgodaNaTrasie ? ` Po drodze dosiadają się kibice ${dopKlubu(zgodaNaTrasie.nazwa)} — wspólny przejazd zgody.` : "";
-  const smaczek = d > 400 ? " Wyjazd na drugi koniec Polski — wyjazd sezonu, kilkanaście godzin w trasie." : d < 40 ? " Część kibiców przyszła pieszo, zwartą grupą." : "";
-  return `🚌 Kibice ${dopKlubu(gosc.nazwa)} (${ilu.toLocaleString("pl")}) przyjechali ${srodek}${eskorta}.${extra}${smaczek}`;
+  if (ilu <= 0) return null; void derby;
+  // opis wyjazdu składa generator kibiców (odległość, liga, zgody/kosy, transport, eskorta) — engine/generatorKibicow/wyjazd.ts
+  return wyjazdKibicow(s, gosc, gospodarz, { liczba: ilu }).opis;
 }
 
 /** Tydzień życia zgód: jubileusze, wspólne akcje, rzadko zerwanie zgody lub zawarcie nowej (dynamiczne relacje). */

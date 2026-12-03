@@ -7,11 +7,12 @@ import { narodowoscKraju } from "../data/narodowosci";
 // rejestracja w Extranecie PZPN → zawodnik w klubie. Dodatkowo: ekwiwalent za wyszkolenie (U-23), umowa wstępna
 // z zawodnikiem, któremu wygasa kontrakt (wolny transfer latem), wypożyczenia z opcją / obowiązkiem wykupu, obserwowani.
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
-import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, prowizjaAgenta, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
+import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
 import { koniecUmowy, wartosc } from "./swiat";
 import { zmienTypOstatniego } from "./rejestrTransferow";
 import { wiekMinimalny } from "./skauting";
 import { typLigi } from "./regulyZpn";
+import { deklaracjaWazna, losAI, presjaPlotek, profilAgenta, prowizjaAgentaDla, stylNegocjacji, zgodaNaZmiane } from "./generatorRynku";
 import type { StanGry, Zawodnik } from "./types";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
@@ -37,8 +38,7 @@ const nazwa = (s: StanGry, z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
 
 /** Charakter agenta (stały dla danego nazwiska): rzetelny, szybki, twardy negocjator albo „przeciągacz". */
 export function typAgenta(agent?: string): "rzetelny" | "szybki" | "twardy" | "przeciaga" | null {
-  if (!agent) return null; let h = 0; for (let i = 0; i < agent.length; i++) h = (h * 31 + agent.charCodeAt(i)) >>> 0;
-  return (["rzetelny", "szybki", "twardy", "przeciaga"] as const)[h % 4];
+  return stylNegocjacji(agent); // generatorRynku/agenci.ts: pełny profil (osobowość, agencja, prowizja) → 4 style negocjacji
 }
 const OPIS_AGENTA = { rzetelny: "rzetelny, dotrzymuje słowa", szybki: "działa szybko", twardy: "twardy negocjator — wyśrubowane żądania", przeciaga: "przeciąga rozmowy" } as const;
 
@@ -78,7 +78,8 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
   if (opcje.wstepna && z.klubId && latDoKonca(s, z) === 0 && s.kolejka < Math.ceil((s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30) / 2)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej — art. 18 ust. 3 RSTP FIFA).";
   if (opcje.wstepna && !(z.klubId && latDoKonca(s, z) === 0)) return "Umowę wstępną można zawrzeć tylko z zawodnikiem, któremu kontrakt kończy się po tym sezonie.";
-  const doKlubu = !!z.klubId && z.kontraktTyp !== "amator" && !opcje.wstepna;
+  // PZPN (uchwała o statusie zawodników): amator z ważną deklaracją gry — najpierw zgoda klubu macierzystego.
+  const doKlubu = !!z.klubId && (z.kontraktTyp !== "amator" || deklaracjaWazna(s, z)) && !opcje.wstepna;
   const n: Negocjacja = {
     id: `n${Date.now().toString(36)}${losInt(0, 999)}`, zawodnikId: zId, klubSprzedajacy: z.klubId ?? undefined,
     etap: doKlubu ? "klub" : "zawodnik", odpowiedz: dzienGry(s) + (doKlubu ? losInt(1, 3) : 1), oferta, rundyKlub: 0, rundyZaw: 0,
@@ -98,7 +99,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   }
   n.dziennik.push(doKlubu ? `Oferta ${zl(oferta.kwota)} wysłana do ${dopKlubu(s.kluby[z.klubId!].nazwa)} — odpowiedź za ${n.odpowiedz - dzienGry(s)} dni.`
     : opcje.wstepna ? `Rozmowy o umowie wstępnej z ${narzOsoby(z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}).` : `Rozmowy z ${narzOsoby(z)} — ${z.agent ? `agent ${z.agent}` : "bez agenta"} przedstawi oczekiwania jutro.`);
-  if (ta) n.dziennik.push(`🕴 Agent ${z.agent}: ${OPIS_AGENTA[ta]}.`);
+  if (ta) { const pa = profilAgenta(z.agent!); n.dziennik.push(`🕴 Agent ${z.agent} (${pa.agencja}): ${pa.opis}; prowizja ${pa.prowizja}% wartości kontraktu.`); void OPIS_AGENTA; }
   (s.negocjacje ??= []).push(n);
   return null;
 }
@@ -114,6 +115,7 @@ export function zlozPrzedluzenie(s: StanGry, zId: string): string | null {
   // Lojalność i morale obniżają żądania, obecna niska pensja kluczowego zawodnika — podnosi; „profesjonalista” twardo negocjuje.
   let mn = 1 + (w.rola === "kluczowy" ? 0.12 : 0) - (z.cechy?.includes("lojalny") ? 0.1 : 0) - (z.morale >= 75 ? 0.05 : 0) + (z.morale < 45 ? 0.1 : 0) + (z.agent ? 0.06 : 0);
   if (z.wychowanek === s.kluby[s.mojKlub].nazwa) mn -= 0.06;
+  mn *= presjaPlotek(s, z) * (z.agent ? profilAgenta(z.agent).chciwosc : 1) / (z.agent ? 1.06 : 1); // generatorRynku: plotki i charakter agenta
   w.pensja = Math.max(z.pensja, Math.round((w.pensja * mn) / 10) * 10);
   const n: Negocjacja = { id: `n${Date.now().toString(36)}${losInt(0, 999)}`, zawodnikId: zId, etap: "zawodnik", odpowiedz: dzienGry(s) + 1, oferta: { kwota: 0, pensja: w.pensja, lata: w.lata } as OfertaTransferu, rundyKlub: 0, rundyZaw: 0, zadania: w, przedluzenie: true, dziennik: [] };
   n.dziennik.push(`Rozmowy o przedłużeniu umowy z ${narzOsoby(z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}) — oczekiwania jutro.`);
@@ -176,6 +178,14 @@ export function przetworzNegocjacje(s: StanGry) {
     if (n.etap === "klub") {
       const stary = z.klubId ? s.kluby[z.klubId] : undefined;
       if (!stary) { n.etap = "zawodnik"; n.zadania = zadaniaKontraktowe(s, z); continue; }
+      if (z.kontraktTyp === "amator") { // generatorRynku/amatorzy.ts: zgoda na zmianę klubu (bez kwoty transferowej)
+        const d = zgodaNaZmiane(s, z, s.kluby[s.mojKlub], losAI(s, `zgoda|${n.id}`)); n.rundyKlub++;
+        if (d.zgoda) { n.etap = "zawodnik"; n.zadania = zadaniaKontraktowe(s, z); n.odpowiedz = dzis + 1;
+          if (d.porozumienie > 0) { s.kluby[s.mojKlub].kasa -= d.porozumienie; stary.kasa += d.porozumienie; }
+          n.dziennik.push(`✅ ${stary.nazwa}: ${d.powod}.`); wiad(s, `✅ ${stary.nazwa} zgadza się na odejście amatora ${dopOsoby(z)} — ${d.powod}.`); }
+        else { n.etap = "zerwana"; n.dziennik.push(`❌ ${d.powod}.`); wiad(s, `❌ ${d.powod}.`); }
+        continue;
+      }
       const ask = cenaWywolawcza(s, z.id) * (n.rundyKlub > 0 && szansa(0.15) ? 1.1 : 1);
       const eff = n.oferta.kwota * (1 + (n.oferta.odsprzedazProc ?? 0) / 200) * (1 - Math.max(0, (n.oferta.ratySezony ?? 1) - 1) * 0.04);
       n.rundyKlub++;
@@ -208,7 +218,7 @@ export function przetworzNegocjacje(s: StanGry) {
       if (ocena >= 0.98) {
         if (n.przedluzenie && (z.klubId !== s.mojKlub || z.macierzysty)) { n.etap = "zerwana"; n.dziennik.push("❌ Zawodnik nie jest już w klubie — rozmowy o przedłużeniu nieaktualne."); continue; }
         if (n.przedluzenie) { // przedłużenie: bez badań i rejestracji — nowa umowa od razu
-          const moj = s.kluby[s.mojKlub]; const prow = z.agent ? prowizjaAgenta(p.pensja, p.lata) : 0; // SIL-029: jeden wzór prowizji
+          const moj = s.kluby[s.mojKlub]; const prow = z.agent ? prowizjaAgentaDla(z.agent, p.pensja, p.lata) : 0; // SIL-029 + generatorRynku: stawka wg profilu agenta
           if (moj.kasa < p.premia + prow) { n.etap = "zerwana"; n.dziennik.push(`❌ Brak środków na premię za podpis${prow ? " i prowizję agenta" : ""} (${zl(p.premia + prow)}).`); continue; }
           moj.kasa -= p.premia + prow; z.pensja = p.pensja; z.kontraktDo = koniecUmowy(s, p.lata, z.wiek); z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
           z.klauzula = moj.poziom <= 4 ? p.klauzula || undefined : undefined; // amatorzy (V liga i niżej) nie mają klauzul odstępnego

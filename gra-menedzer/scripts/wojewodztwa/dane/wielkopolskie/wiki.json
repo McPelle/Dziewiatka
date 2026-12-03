@@ -125,7 +125,30 @@
   ],
   "artykul": "Polonia Chodzież"
  },
- "360": {},
+ "360": {
+  "rokZalozenia": 1912,
+  "barwy": "biało-czerwone",
+  "przydomek": "Biało-Czerwoni",
+  "stadion": "Polonii przy ul. Strzeleckiej",
+  "stroje": [
+   {
+    "lewareka": "ff0000",
+    "koszulka": "ff0000",
+    "prawareka": "ff0000",
+    "spodenki": "ff0000",
+    "skarpety": "ff0000"
+   },
+   {
+    "lewareka": "0000FF",
+    "koszulka": "0000FF",
+    "prawareka": "0000FF",
+    "spodenki": "0000FF",
+    "skarpety": "0000FF"
+   }
+  ],
+  "artykul": "Polonia 1912 Leszno",
+  "dopasowanie": "wiki+"
+ },
  "3592": {},
  "3612": {
   "rokZalozenia": 1921,
@@ -243,7 +266,13 @@
  },
  "3570": {},
  "3606": {},
- "3624": {},
+ "3624": {
+  "rokZalozenia": 1928,
+  "barwy": "granatowo-czerwono-złote",
+  "stadion": "Stadion Miejski; ul. Wioślarska",
+  "artykul": "Sparta Złotów",
+  "dopasowanie": "wiki+"
+ },
  "3603": {},
  "3625": {
   "rokZalozenia": 1958,
@@ -696,7 +725,13 @@
  "8451": {},
  "3872": {},
  "3712": {},
- "9163": {},
+ "9163": {
+  "rokZalozenia": 1928,
+  "barwy": "granatowo-czerwono-złote",
+  "stadion": "Stadion Miejski; ul. Wioślarska",
+  "artykul": "Sparta Złotów",
+  "dopasowanie": "wiki+"
+ },
  "3721": {},
  "3723": {},
  "3735": {},

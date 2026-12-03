@@ -575,6 +575,10 @@ def etap_model(woj, kf, odswiez=False):
         g = gw.get(fid) or {}
         nazwa = kf.get("nazwy", {}).get(k["nazwaZrodlo"], k["nazwaZrodlo"]).strip()
         miasto = kf.get("miasta", {}).get(k["nazwaZrodlo"]) or g.get("miasto") or k.get("miejscowoscStadionu") or ""
+        if miasto and (miasto != g.get("miasto") or not g.get("lat")):
+            gg = geo.szukaj(miasto, kf["woj"], cache(woj))  # ręczna miejscowość z konfiguracji → współrzędne OSM
+            if gg:
+                g = {**g, "miasto": miasto, "lat": gg["lat"], "lon": gg["lon"]}
         kolizja = obce.get(nazwa)
         if kolizja or nazwa in uzyte_nazwy:
             nazwa = f"{nazwa} ({miasto})" if miasto and miasto not in nazwa else f"{nazwa} ({kf['etykieta']})"
@@ -606,6 +610,22 @@ def etap_model(woj, kf, odswiez=False):
             "wymiary": s.get("wymiary") if re.search(r"\d", s.get("wymiary") or "") else None, "rok": w.get("rokZalozenia"), "przydomek": w.get("przydomek"), "wiki": w.get("artykul"),
             "herb": (hw.get(fid) or {}).get("klucz"), **({k2: v for k2, v in (sw.get(fid) or {}).items()}),
         }
+    # drużyny brakujące w regiowyniki, a obecne w oficjalnym terminarzu ZPN (konfiguracja „dodatkoweDruzyny”)
+    for g_kl, lst in (kf.get("dodatkoweDruzyny") or {}).items():
+        l = next((x for x in grupy if f"{x['katalog']}/{x['grupa']}" == g_kl), None)
+        if not l:
+            continue
+        for d in lst:
+            fid = "zpn-" + slug(d["nazwa"])
+            gg = geo.szukaj(d["miasto"], kf["woj"], cache(woj)) or {}
+            kluby[fid] = {"id": fid, "nazwa": d["nazwa"], "nazwaZrodlo": d["nazwa"], "kolizja": False, "miasto": d["miasto"],
+                          "lat": gg.get("lat"), "lon": gg.get("lon"), "stadion": d.get("stadion"), "adres": d.get("adres"),
+                          "pojemnosc": None, "pojemnoscZ": None, "wymiary": None, "rok": None, "przydomek": None, "wiki": None,
+                          "herb": None, "zrodlo": d.get("zrodlo")}
+            kl.setdefault(fid, {"nazwaZrodlo": d["nazwa"]})
+            if not any(t_["id"] == fid for t_ in l["druzyny"]):
+                l["druzyny"].append({"id": fid, "nazwa": d["nazwa"]})
+            l["liczba"] = len(l["druzyny"])
     # ten sam obiekt (id obiektu z protokołów regiowyniki) → ta sama pojemność (np. rezerwy na stadionie pierwszej drużyny)
     po_obiekcie = {}
     for fid, c in kluby.items():

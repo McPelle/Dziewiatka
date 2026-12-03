@@ -109,6 +109,11 @@ def main():
                 niejedn += 1; log(f"  ? {nz}: niejednoznaczne {[po_tok[x][0]['tytul'] for x in pas][:4]}"); continue
         if not kand:
             continue
+        # szkółki/akademie/UKS (inne podmioty niż klub seniorski) — tylko gdy nazwa drużyny też je zawiera
+        mlodziez = r"^(UKS|AP|APR|SMS|AKADEMIA|ACADEMY|SZKÓŁKA|SZKOLKA|FUNDACJA)\b"
+        kand = [p for p in kand if not re.search(mlodziez, p["tytul"], re.I) or re.search(mlodziez, nz, re.I)]
+        if not kand:
+            continue
         kand = sorted(kand, key=lambda p: (p["alt"], PRIORYTET[p["ext"]]))
         im = None
         for p in kand:

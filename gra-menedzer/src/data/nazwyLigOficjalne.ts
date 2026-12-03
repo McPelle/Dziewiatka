@@ -231,8 +231,11 @@ export const NAZWY_OFICJALNE: Record<string, string> = {
  "Klasa C — śląska (Racibórz 2)": "Klasa C Racibórz, gr. 2",
 };
 
+/** Nazwy handlowe rozgrywek w trakcie kariery (nowi sponsorzy tytularni — engine/generatorEpoki/ligi.ts; odtwarzane z zapisu). */
+export const NAZWY_EPOKI: Record<string, string> = {};
+
 /** Oficjalna nazwa rozgrywek do wyświetlenia (gdy brak — nazwa z danych gry). */
 export function nazwaLigi(nazwa: string | undefined): string {
   if (!nazwa) return "";
-  return NAZWY_OFICJALNE[nazwa] ?? nazwa;
+  return NAZWY_EPOKI[nazwa] ?? NAZWY_OFICJALNE[nazwa] ?? nazwa;
 }
