@@ -38,6 +38,7 @@ import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { kolorOceny, Sekcja, SiatkaKafli } from "./komponenty";
 import { BiografiaZawodnika } from "./BiografiaZawodnika";
+import { HistoriaKariery, KarieraReprezentacyjna } from "./HistoriaKariery";
 import { BudowaInfo, opisSylwetkiDlugi } from "./BudowaInfo";
 import { budowaZawodnika, nadwaga } from "../engine/budowaGra";
 
@@ -459,56 +460,9 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               <BiografiaZawodnika s={s} z={z} />
               <WykresRozwoju z={z} />
 
-              {z.kadry?.length ? <>
-                <Text style={[st.naglowek, { marginTop: 16 }]}>Reprezentacje</Text>
-                {z.kadry.map((k, i) => (
-                  <View key={i} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 3, borderTopWidth: 1, borderTopColor: K.linia }]}>
-                    <Text style={[st.tekst, { fontSize: 13.5, flex: 1 }]} numberOfLines={1}>{k.druzyna} <Text style={st.maly}>{k.od ?? ""}{k.do === null ? "–teraz" : k.do && k.do !== k.od ? `–${k.do}` : ""}</Text></Text>
-                    <Text style={[st.tekst, { fontSize: 13 }]}>{k.mecze} mecz.{z.poz !== "BR" ? ` · ${k.gole} gol.` : ""}</Text>
-                  </View>
-                ))}
-              </> : null}
+              <KarieraReprezentacyjna z={z} />
               <View style={{ marginTop: 16 }}><NagrodyZawodnika z={z} /></View>
-              <Text style={[st.naglowek, { marginTop: 16 }]}>Historia kariery</Text>
-              {(() => {
-                let sumM = 0, sumG = 0;
-                return (
-                  <>
-                    {z.kariera.map((w, i) => {
-                      const obecny = w.do === null;
-                      const m = w.mecze + (obecny ? z.mecze : 0);
-                      const g = w.gole + (obecny ? z.gole : 0);
-                      sumM += m; sumG += g;
-                      const lata = obecny ? `${w.od}–teraz` : w.od === w.do ? `${w.od}` : `${w.od}–${w.do}`;
-                      return (
-                        <View key={i} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
-                          {(() => { // miniatury: herb i koszulka klubu (stroje 3D — StrojSvg; numer z pamięci koszulek zawodnika)
-                            const kl = klubPoNazwie(s, w.klub); if (!kl) return <View style={[st.wiersz, { width: 46, gap: 2, marginRight: 6 }]}><HerbKlubuNazwa s={s} nazwa={w.klub} rozmiar={18} /></View>; // klub spoza świata gry (zagranica, historia) — herb z nazwy
-                            const kp = pierwszaDruzyna(s, kl); const kt = kity(kp); const nr = z.koszulka?.numery?.[kl.id];
-                            return <View style={[st.wiersz, { width: 46, gap: 2, marginRight: 6 }]}><Herb klub={kp} rozmiar={18} />{i < 10 ? <StrojSvg kit={z.poz === "BR" ? kt.bramkarz[0] : kt.pole[0]} szer={24} tylkoKoszulka tyl={!!nr} numer={nr} bramkarz={z.poz === "BR"} /> : null}</View>;
-                          })()}
-                          <View style={{ flex: 1, marginRight: 8 }}>
-                            <Text style={[st.tekst, { fontSize: 14, fontWeight: obecny ? "700" : "400", color: obecny ? K.tekst : K.szary }]} numberOfLines={1}>
-                              {obecny ? "▸ " : "• "}{w.klub}{z.kariera.slice(0, i).some((x) => x.klub === w.klub) && !w.wypozyczenie ? "  ↩ powrót" : ""}
-                            </Text>
-                            <Text style={st.maly}>{lata}{w.wypozyczenie ? " · wypożyczenie" : ""}</Text>
-                          </View>
-                          <Text style={[st.tekst, { fontSize: 13, color: obecny ? K.tekst : K.szary }]}>
-                            {m} {m === 1 ? "mecz" : "mecz."}{z.poz !== "BR" ? ` · ${odm(g, "gol", "gole", "goli")}` : ""}
-                          </Text>
-                        </View>
-                      );
-                    })}
-                    {z.kariera.length > 1 && (
-                      <View style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 6, borderTopWidth: 2, borderTopColor: K.linia, marginTop: 2 }]}>
-                        <Text style={[st.tekst, { fontWeight: "800" }]}>Łącznie w karierze</Text>
-                        <Text style={[st.tekst, { fontWeight: "800" }]}>{sumM} mecz.{z.poz !== "BR" ? ` · ${sumG} gol.` : ""}</Text>
-                      </View>
-                    )}
-                    {z.kariera.length === 0 && <Text style={st.maly}>Wychowanek klubu — zaczyna karierę.</Text>}
-                  </>
-                );
-              })()}
+              <HistoriaKariery s={s} z={z} />
 
               {mojKlubowicz && (
                 <Pressable style={[st.przyciskMaly, { marginTop: 16, alignItems: "center", borderColor: s.kapitan === z.id ? M.akcent : K.linia }]}

@@ -282,6 +282,7 @@ export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvas
     const X = (th: number) => ox + (0.5 + f * th / (2 * Math.PI)) * R, Y = (t: number) => t * ky;
     g.save(); g.beginPath(); g.rect(ox, 0, R, R); g.clip();
     tloRekawa(g, p, ox, R, ky, strona);
+    if ((globalThis as { DBG_REKAW?: boolean }).DBG_REKAW) for (let i = 0; i < 26; i++) { g.fillStyle = `hsla(${i * 40},90%,50%,0.85)`; g.fillRect(ox, i * 0.02 * ky, R / 2, 0.02 * ky); g.fillStyle = "#000"; g.font = `${0.015 * ky}px Arial`; g.fillText(String(i * 2), ox + R * 0.55, (i + 0.8) * 0.02 * ky); } // DBG
     for (const e of L) await malujElement(g, e, { X, Y, kx, ky, ox, R, f, nasz, kolorRekawa: kolorRekawaProjektu(p) });
     g.restore();
   }
