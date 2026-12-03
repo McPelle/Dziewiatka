@@ -98,8 +98,10 @@ export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik", plec?: 
     },
     detale: {
       piegi: r() < 0.18 ? r() : 0, pieprzyki: Math.floor(r() * 4), blizna: r() < 0.07 ? r() : 0, nosLamany: r() < (sportowiec ? 0.08 : 0.04),
-      okulary: !grajacy && r() < (rola === "trener" || rola === "prezes" || rola === "dziennikarz" ? 0.35 : 0.15),
-      kolczyk: grajacy && r() < 0.08, opaska: grajacy && r() < 0.06,
+      // ten sam strumień losowań dla każdej roli (piłkarz → trener/działacz to ta sama osoba: fryzura, zarost i geny łysienia bez zmian);
+      // okulary z osobnego strumienia DNA (generator starzenia: spójna osoba przez całe życie)
+      okulary: !grajacy && losDna(((dna >>> 0) ^ 0x0c0ffee1) >>> 0)() < (rola === "trener" || rola === "prezes" || rola === "dziennikarz" ? 0.35 : 0.15),
+      kolczyk: r() < 0.08 && grajacy, opaska: r() < 0.06 && grajacy,
       fryzura: Math.floor(r() * 12), zarost: Math.floor(r() * 6), lysienieGen: r(),
     },
     zwyczaje: { cieszynka: Math.floor(r() * 8), rytual: Math.floor(r() * 6), reakcja: Math.floor(r() * 4), stanie: Math.floor(r() * 5), getry: r() < 0.25 ? 1 : 0, rekawy: r() < 0.2 ? 1 : 0 },

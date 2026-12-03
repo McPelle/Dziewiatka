@@ -46,6 +46,24 @@ def fam(n: str) -> str:
     return " ".join(sorted(m90.norm(rodzina(n)).split()))
 
 
+STOP = {"fc", "sc", "sv", "bv", "vfb", "vfl", "ks", "mks", "gks", "cf", "ac", "afc", "cd", "ud", "sd", "rcd", "fk", "nk", "hnk", "sk",
+        "tsv", "fsv", "club", "de", "the", "calcio", "ss", "as", "us", "if", "bk", "ik", "aik", "fotbal", "futbol", "football",
+        "sad", "cp", "kp", "ssa", "spolka", "akcyjna", "osp", "bvb", "rsc", "kv", "kaa", "krc", "pfc", "ofk", "sv", "e.v", "ev"}
+
+
+def tokeny(f: str) -> frozenset:
+    return frozenset(t for t in re.sub(r"[().,'\-]", " ", f).split() if t not in STOP and not t.isdigit() and len(t) > 1)
+
+
+def zgodne(a: str, b: str) -> bool:
+    """Ta sama rodzina klubu mimo różnych zapisów źródeł („BV Borussia 1909 II (Dortmund)” = „Borussia Dortmund II”):
+    zbiór znaczących słów jednej nazwy zawiera się w drugiej (a nie samo wspólne słowo: Wisła Kraków ≠ Wisła Płock)."""
+    if a == b:
+        return True
+    ta, tb = tokeny(a), tokeny(b)
+    return bool(ta) and bool(tb) and (ta <= tb or tb <= ta)
+
+
 def rezerwy(n: str) -> bool:
     return bool(re.search(r"^Jong\s|\s(II|III|2|B|Castilla|Atl[eè]tic|Reserves|Akatemia)(\s|$)", n or "", re.I))
 
@@ -72,8 +90,8 @@ def segmenty_90(k: dict):
         if w["dop"] == "juniorzy":
             jun.append((nazwa, w["rok"]))
             continue
-        if not w["rok"]:
-            continue
+        if not w["rok"] or not re.search(r"\w", nazwa) or re.fullmatch(r"(?i)(bez klubu|wolny zawodnik|brak klubu|zawieszony)", nazwa):
+            continue  # „-” = bez klubu (przerwa w karierze), nie etap
         sl = [2 * w["rok"]] if w["runda"] == "j" else [2 * w["rok"] + 1] if w["runda"] == "w" else [2 * w["rok"], 2 * w["rok"] + 1]
         rz = w["dop"] in ("ME", "rezerwy", "PE") or rezerwy(nazwa)
         for s in sl:
@@ -115,7 +133,7 @@ def oznacz_wypozyczenia(segs, akademia, jawne):
     for s in segs:
         od, do = slot_rok(s["sloty"][0]), slot_rok(s["sloty"][-1])
         for f, a, b in jawne:
-            if f == s["f"] and a is not None and a <= do + 1 and (b if b is not None else 9999) >= od - 1 and krotki(s) is not None:
+            if zgodne(f, s["f"]) and a is not None and a <= do + 1 and (b if b is not None else 9999) >= od - 1 and krotki(s) is not None:
                 s["wyp"] = True
     # 2) wzorzec A → (krótkie B…) → A
     for i in range(n):
@@ -203,8 +221,8 @@ def wiki_dorobek(wk: dict | None, f: str, od: int, do: int | None, wyp: bool = F
         m = g = rm = rg = 0
         traf = False
         for r in ib["kluby"]:
-            if r.get("m") is None or fam(r.get("klub", "")) != f:
-                if not (r.get("m") is not None and fam(r.get("tekst", "")) == f):
+            if r.get("m") is None or not zgodne(fam(r.get("klub", "")), f):
+                if not (r.get("m") is not None and zgodne(fam(r.get("tekst", "")), f)):
                     continue
             a, b = r["od"], r["do"] if r["do"] is not None else 9999
             if a is None or a > (do if do is not None else 9999) + 1 or b < od - 1:
@@ -376,8 +394,8 @@ def main():
                     nowe = []
                     for s in segs:
                         start = slot_rok(s["sloty"][0])
-                        rz = [x for x in ib["kluby"] if fam(x.get("klub") or x.get("tekst")) == s["f"] and not x.get("pod") and not x.get("wyp") and x["od"] is not None and x["od"] > start]
-                        wy = [x for x in ib["kluby"] if fam(x.get("klub") or x.get("tekst")) == s["f"] and x.get("wyp") and x["od"] is not None and x["od"] <= start]
+                        rz = [x for x in ib["kluby"] if zgodne(fam(x.get("klub") or x.get("tekst")), s["f"]) and not x.get("pod") and not x.get("wyp") and x["od"] is not None and x["od"] > start]
+                        wy = [x for x in ib["kluby"] if zgodne(fam(x.get("klub") or x.get("tekst")), s["f"]) and x.get("wyp") and x["od"] is not None and x["od"] <= start]
                         if wy and rz:
                             gr = min(x["od"] for x in rz)
                             a = [sl for sl in s["sloty"] if sl // 2 < gr]

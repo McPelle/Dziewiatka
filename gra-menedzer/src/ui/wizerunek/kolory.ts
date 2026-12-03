@@ -38,6 +38,13 @@ export function najblizszyIndeks(kolor: [number, number, number], paleta: readon
   return best;
 }
 
+/** Odległość barwy od odcinka a–b w RGB (piksele będące mieszanką dwóch barw). */
+function odcinek(p: [number, number, number], a: [number, number, number], b: [number, number, number]): number {
+  const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+  const l2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1, tt = Math.max(0, Math.min(1, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / l2));
+  // tylko „prawdziwe” mieszaniny (środek odcinka) — barwy tuż przy skórze (blond) czy tle rozstrzygają inne progi
+  return tt < 0.2 || tt > 0.8 ? Infinity : Math.hypot(ap[0] - ab[0] * tt, ap[1] - ab[1] * tt, ap[2] - ab[2] * tt);
+}
 /** Czy piksel wygląda na skórę (reguła RGB Kovača/Peera, poszerzona dla ciemnej karnacji i półcienia). */
 function skoraPiksel(r: number, g: number, b: number): boolean {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
@@ -72,6 +79,7 @@ export function analizujKolory(px: ArrayLike<number>, w: number, h: number): Kol
   // włosy: pas od góry kadru do linii włosów (nad owalem twarzy) i skronie
   const wl: [number, number, number, number][] = [];
   const gornaTwarzy = KADR.cy - KADR.ry;
+  let nSrodek = 0, wSrodek = 0;
   // tło: górne narożniki kadru (poza owalem i włosami) — piksele podobne do tła nie są włosami
   const tlo: [number, number, number, number][] = [];
   for (let y = 0; y < Math.max(1, Math.floor(h * 0.08)); y++) for (const x0 of [0, w - Math.max(1, Math.floor(w * 0.08))]) for (let x = x0; x < x0 + Math.max(1, Math.floor(w * 0.08)); x++) { const p = pik(x, y); tlo.push([p[0], p[1], p[2], 0]); }
@@ -81,15 +89,25 @@ export function analizujKolory(px: ArrayLike<number>, w: number, h: number): Kol
     const pas = v > gornaTwarzy - 0.12 && v < gornaTwarzy + 0.06 && Math.abs(u - 0.5) < KADR.rx * 0.95;
     const skron = v > gornaTwarzy && v < KADR.oczy && Math.abs(Math.abs(u - 0.5) - KADR.rx * 1.02) < 0.04;
     if (!pas && !skron) continue;
+    const srodek = v > gornaTwarzy - 0.05 && v < gornaTwarzy + 0.03 && Math.abs(u - 0.5) < KADR.rx * 0.6; // nad środkiem czoła
+    if (srodek) nSrodek++;
     const p = pik(x, y);
     if (odlegloscBarw(p, sk) < 30) continue; // to jeszcze skóra (czoło, łysina); blond bywa blisko skóry — próg ciasny
     if (odlegloscBarw(p, tloK) < 60) continue; // tło za głową
+    if (tlo.length && odcinek(p, sk, tloK) < 22) continue; // brzeg twarzy: mieszanina skóry i tła (miniatura, kompresja), nie włosy
     const jas = 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2];
-    wl.push([p[0], p[1], p[2], jas]);
+    wl.push([p[0], p[1], p[2], jas]); if (srodek) wSrodek++;
   }
-  const maloWlosow = wl.length < (w * h) * 0.004;
-  const wlK: [number, number, number] = maloWlosow ? [sk[0] * 0.55, sk[1] * 0.5, sk[2] * 0.48] : srednia(wl);
-  const ob = obrysWlosow(pik, w, h, sk, wlK, tloK, maloWlosow);
+  const maloWlosow = wSrodek < nSrodek * 0.25; // nad środkiem czoła skóra albo tło → łysy/ogolony (brzegi po bokach to mieszanina, nie włosy)
+  // łysy/ogolony: kolor włosów z zarostu (broda, wąsy) — piksele dolnej części owalu wyraźnie inne niż skóra i tło
+  const zar: [number, number, number, number][] = [];
+  if (maloWlosow) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x / w, v = y / h; if (v < KADR.cy + KADR.ry * 0.2 || v > KADR.cy + KADR.ry * 1.0 || Math.abs(u - 0.5) > KADR.rx * 0.8) continue;
+    const p = pik(x, y); if (odlegloscBarw(p, sk) < 60 || odlegloscBarw(p, tloK) < 60) continue;
+    zar.push([p[0], p[1], p[2], 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2]]);
+  }
+  const wlK: [number, number, number] = !maloWlosow ? srednia(wl) : zar.length > (w * h) * 0.01 ? srednia(zar) : [sk[0] * 0.55, sk[1] * 0.5, sk[2] * 0.48];
+  const ob = obrysWlosow(pik, w, h, sk, wlK, tloK, maloWlosow && zar.length <= (w * h) * 0.01);
   return {
     ...ob,
     skora: naHex(...sk), wlosy: naHex(...wlK),

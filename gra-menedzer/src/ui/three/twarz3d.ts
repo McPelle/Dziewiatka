@@ -140,6 +140,8 @@ uniform vec4 uBrwi; // grubosc, luk, kat, gestosc
 uniform float uBrwiPrz;
 uniform vec4 uPiep[6];
 uniform vec4 uBlizna;
+uniform vec4 uStarz;  // generator starzenia: siwizna zarostu, siwizna brwi, zmarszczki czoła, kurze łapki
+uniform vec4 uStarz2; // bruzdy nosowo-wargowe, lwia zmarszczka, zmarszczki wokół ust, szyja
 varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv;
 ${GLSL_SZUM}
 ${GLSL_SWIATLO}
@@ -195,7 +197,13 @@ void main(){
   float kurze = smoothstep(0.016, 0.0, abs(length(vec2(ax - 0.05, p.y)) - 0.009)) * pow(abs(sin(atan(p.y, ax - 0.05) * 7.0 + szum(p * 200.0))), 4.0) * smoothstep(0.044, 0.05, ax) * twarz;
   vec2 b0 = vec2(0.018, -0.038), b1 = vec2(0.033, -0.078); vec2 pa = vec2(ax, p.y) - b0, ba = b1 - b0; float hh = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
   float bruzda = smoothstep(0.004, 0.0, length(pa - ba * hh)) * twarz;
-  alb *= 1.0 - (czolo * linieCz * 0.22 * smoothstep(0.3, 1.0, zm) + kurze * 0.25 * smoothstep(0.35, 1.0, zm) + bruzda * (0.1 + 0.25 * zm));
+  // generator starzenia: każdy region osobno (czoło, kurze łapki, bruzdy, lwia zmarszczka, okolice ust, szyja) — przyciemnienie
+  // w zagłębieniu + wypukłość (mapa wysokości → zaburzenie normalnej niżej), więc zmarszczki łapią światło jak prawdziwe fałdy
+  float lwia = smoothstep(0.0045, 0.0, abs(ax - 0.0045 - 0.0015 * sin(p.y * 300.0))) * smoothstep(0.008, 0.016, p.y) * smoothstep(0.036, 0.024, p.y) * twarz;
+  float ustaZm = smoothstep(0.004, 0.0, abs(fract(ax / 0.0042 + szum(p * 150.0) * 0.6) - 0.5) * 0.0042) * smoothstep(0.03, 0.012, ax) * smoothstep(-0.07, -0.062, p.y) * smoothstep(-0.05, -0.058, p.y) * twarz;
+  float szyjaZm = pow(abs(sin((p.y + szum(p * 40.0) * 0.006) * 6.2832 / 0.014)), 8.0) * smoothstep(-0.125, -0.145, p.y) * smoothstep(-0.2, -0.16, p.y) * smoothstep(0.05, 0.02, ax);
+  float glebZm = czolo * linieCz * uStarz.z + kurze * uStarz.w * 0.9 + bruzda * (0.15 + 0.85 * uStarz2.x) + lwia * uStarz2.y * 0.8 + ustaZm * uStarz2.z * 0.7 + szyjaZm * uStarz2.w * 0.7;
+  alb *= 1.0 - (czolo * linieCz * 0.13 * uStarz.z + kurze * 0.24 * uStarz.w + bruzda * (0.06 + 0.24 * uStarz2.x) + lwia * 0.16 * uStarz2.y + ustaZm * 0.12 * uStarz2.z + szyjaZm * 0.12 * uStarz2.w);
   // piegi, przebarwienia, pieprzyki, blizna
   float piegiR = smoothstep(0.0, 0.05, p.z + 0.02) * (exp(-pow(length(vec2(ax - 0.025, p.y + 0.025)) / 0.035, 2.0)) + 0.3);
   float pg = smoothstep(0.55, 0.8, szum(p * 520.0 + uZiarno * 50.0)) * piegiR * uPiegi;
@@ -225,7 +233,7 @@ void main(){
   vec3 kWl = pow(uWlosy, vec3(2.2));
   vec3 siwy = vec3(0.55, 0.54, 0.52);
   // brwi zawsze ciemniejsze od skóry (blondyn też ma widoczne brwi), z cieniem pod łukiem brwiowym
-  vec3 kBrwi = mix(min(kWl * 0.7, alb * 0.42), siwy * 0.8, uSiwizna * 0.45);
+  vec3 kBrwi = mix(min(kWl * 0.7, alb * 0.42), siwy * 0.8, uStarz.y * 0.8); // brwi siwieją najpóźniej (generator starzenia)
   float brMiek = smoothstep(grub * 2.4, grub * 0.6, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * smoothstep(-0.03, -0.005, p.z);
   alb *= 1.0 - brMiek * 0.12; // delikatny podkład (gęstość brwi bez „naklejki”)
   alb = mix(alb, kBrwi, br * 0.82);
@@ -254,7 +262,10 @@ void main(){
   float pokrycieZ = z * mix(kropki * gest, kropki, smoothstep(0.75, 0.95, gest));
   float cienGol = region * (uZar.w > 0.5 ? 0.0 : max(uZar.z, uMakijaz > 0.0 ? 0.0 : 0.3)) * (zs < 0.5 ? 1.0 : 0.4) * (1.0 - ciem);
   alb *= mix(vec3(1.0), vec3(0.88, 0.9, 0.92), cienGol * 0.45);
-  vec3 kZar = mix(mix(alb * vec3(0.5, 0.52, 0.56), kWl, smoothstep(0.35, 0.9, gest)) * (0.75 + 0.5 * szB), siwy * (0.9 + 0.2 * szB), clamp(uSiwizna * 1.25, 0.0, 1.0));
+  vec3 kZar = mix(mix(alb * vec3(0.5, 0.52, 0.56), kWl, smoothstep(0.35, 0.9, gest)) * (0.75 + 0.5 * szB), siwy * (0.9 + 0.2 * szB), 0.0);
+  // siwienie zarostu „sól z pieprzem”: pojedyncze włoski siwieją (próg z szumu), krótki zarost miesza się ze skórą — bez białej maski
+  float siwZ = smoothstep(1.0 - uStarz.x - 0.12, 1.0 - uStarz.x + 0.12, szum(p * vec3(760.0, 760.0, 300.0) + 5.3));
+  kZar = mix(kZar, mix(alb * 0.92, siwy * (0.9 + 0.2 * szB), 0.5 + 0.5 * smoothstep(0.72, 0.95, gest)), siwZ); // broda siwieje zwykle wcześniej niż włosy
   alb = mix(alb, kZar, pokrycieZ * mix(0.75, 0.95, smoothstep(0.5, 0.9, gest)));
   // ——— włosy na głowie ———
   vec3 q = p - vec3(0.0, 0.012, -0.072); float r = length(q);
@@ -295,6 +306,13 @@ void main(){
   // mikrodetal skóry: drobna nierówność normalnej i połysku (pory, nierówności) — mniej „plastiku”
   float por = szum(p * 520.0 + 11.0) - 0.5, por2 = szum(p * 520.0 + 37.0) - 0.5;
   n = normalize(n + (vec3(por, por2, 0.0) * 0.12 + vec3(szum(p * 160.0) - 0.5, szum(p * 160.0 + 5.0) - 0.5, 0.0) * 0.06) * (1.0 - pokrycie));
+  { // zmarszczki jako mapa wysokości (bump z pochodnych ekranowych): fałd po stronie cienia ciemnieje, po stronie światła jaśnieje
+    float hZm = -glebZm * (1.0 - pokrycie) * (1.0 - pokrycieZ * 0.8) * 0.00035; // głębokość fałdu ~0,35 mm
+    vec3 dpx = dFdx(vW), dpy = dFdy(vW); float dhx = dFdx(hZm), dhy = dFdy(hZm);
+    vec3 r1 = cross(dpy, n), r2 = cross(n, dpx); float det = dot(dpx, r1);
+    vec3 grad = sign(det) * (dhx * r1 + dhy * r2);
+    if (abs(det) > 1e-14) n = normalize(abs(det) * n - grad);
+  }
   float spec = mix(0.24 + tz * 0.2, 0.1, max(pokrycie, pokrycieZ * 0.8)) * (1.0 - op * 0.7) * (0.75 + 0.5 * szum(p * 300.0));
   float rough = mix(0.55 - tz * 0.12, 0.85, max(pokrycie, pokrycieZ));
   vec3 kol = swiatloSkory(n, v, alb, spec, rough, ao, 1.0 - max(pokrycie, op) * 0.7);
@@ -470,6 +488,7 @@ export function materialSkory(): THREE.ShaderMaterial {
       uWory: { value: 0 }, uZiarno: { value: 0 }, uCien: { value: 0 }, uMakijaz: { value: 0 }, uObciecie: { value: -1 },
       uFr: { value: new THREE.Vector4() }, uLin: { value: new THREE.Vector4() }, uZar: { value: new THREE.Vector4() }, uBrwi: { value: new THREE.Vector4() }, uBrwiPrz: { value: 0.01 },
       uPiep: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uBlizna: { value: new THREE.Vector4() },
+      uStarz: { value: new THREE.Vector4() }, uStarz2: { value: new THREE.Vector4() },
       ...uniSwiatla(),
     },
   });
@@ -624,6 +643,9 @@ export function ustawMaterialSkory(m: THREE.ShaderMaterial, p: ParametryTwarzy) 
   u.uWiek.value = p.wiek; u.uSiwizna.value = p.siwizna; u.uRum.value = p.rumieniec; u.uOpal.value = p.opalenizna; u.uPiegi.value = p.piegi; u.uPlamy.value = p.plamy;
   u.uMakijaz.value = p.plec === "K" ? 0.35 + p.ziarno * 0.5 : 0;
   u.uZmarszczki.value = p.zmarszczki; u.uWory.value = p.wory; u.uZiarno.value = p.ziarno;
+  { const a = p.starzenie, z = p.zmarszczki; // generator starzenia (starsze parametry bez pola — przybliżenie z dawnych wartości)
+    (u.uStarz.value as THREE.Vector4).set(a?.siwZarostu ?? Math.min(1, p.siwizna * 1.25), a?.siwBrwi ?? p.siwizna * 0.55, a?.czolo ?? z * 0.7, a?.kurze ?? z * 0.6);
+    (u.uStarz2.value as THREE.Vector4).set(a?.bruzdy ?? z * 0.7, a?.lwia ?? z * 0.4, a?.usta ?? z * 0.2, a?.szyja ?? z * 0.4); }
   (u.uFr.value as THREE.Vector4).set(p.fryzura, p.dlugosc, p.gestosc, p.boki);
   (u.uLin.value as THREE.Vector4).set(p.linia, p.zakola, p.lysina, p.opaska);
   (u.uZar.value as THREE.Vector4).set(p.zarost, p.zarostDl, p.zarostCien, p.gladko ? 1 : 0);

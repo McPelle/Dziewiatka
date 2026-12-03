@@ -106,7 +106,7 @@ const RDZEN = new Set(["Orzeł", "Sokół", "Victoria", "Pogoń", "Start", "Unia
 const RDZEN_GEN = new Set(["Zryw", "Orzeł", "Sokół", "Iskra", "Płomień", "Grom", "Burza", "Błękitni", "Zieloni", "Promień", "Victoria", "Strażak", "Plon", "Kłos",
   "Zorza", "Dąb", "Jastrząb", "Granit", "Orlik", "Tęcza", "Sokolik", "Talent", "Junior", "Huragan", "Błyskawica", "Gol", "Olimpijczyk", "Start", "Żaczek", "Delfin",
   "Szkółka", "Lider", "Naprzód", "Czarni", "Orlęta", "Mistrz", "Wicher", "Lwiątka", "Dryblerzy"]);
-const PREFIKS_GEN = /^(GUKS|LKS|LZS|MKS|GKS|UKS|KS|SKS|AP|ULKS|MULKS|GLKS)\s+(\S+)\s+\p{Lu}/u;
+const PREFIKS_GEN = /^(GUKS|LKS|LZS|MKS|GKS|UKS|KS|SKS|AP|ULKS|MULKS|GLKS|LUKS|TS|KP|OKS|RKS|WKS|GTS|ZKS|KKS|MLKS|GKP)\s+(\S+)\s+\p{Lu}/u;
 let _miejsc: Set<string> | null = null;
 /** Nazwa ze starego generatora karier („Piast Pcim”: rdzeń + miejscowość) — klub fikcyjny, bez prawdziwego herbu
  *  (jak generatorKarier/klubyKariery.ts: fikcyjnyKlub). */
@@ -123,13 +123,13 @@ export function nazwaFikcyjna(n: string): boolean {
 export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: string | undefined | null, rodzajBrak: RodzajBezKlubu = "bezKlubu"): ZrodloHerbu {
   let n = (nazwa ?? "").trim();
   if (!n) return { typ: "bez", rodzaj: rodzajBrak };
-  let kraj: string | undefined;
+  let kraj: string | undefined, zapas: string | undefined;
   const m = n.match(KRAJ_NAWIAS);
   if (m) {
     const w = m[1].trim(), przed = n.slice(0, m.index).trim();
     if (narodowoscKraju(w)) { n = przed; kraj = w; }                                     // „Real Madryt (Hiszpania)”
     else if (/^\p{Ll}/u.test(w) || /ekstraklasa|\bME\b|^u-?\d/i.test(w) || !przed) n = przed || w; // opis małą literą (asystent, tymczasowo…) / drużyna
-    else n = `${przed} ${w}`;                                                             // „HNK Hajduk (Split)” → „HNK Hajduk Split”
+    else { n = `${przed} ${w}`; zapas = przed; }                                                             // „HNK Hajduk (Split)” → „HNK Hajduk Split”
   }
   if (!zlozNazwe(n)) return { typ: "bez", rodzaj: rodzajBrak };                           // „-”, „?” w danych = brak klubu
   if (/^reprezentacja\b|\bnational\b.*\bteam\b|^kadra\b|^państwo\s/i.test(n) || narodowoscKraju(n)) return { typ: "bez", rodzaj: "reprezentacja", kraj: kraj ?? n };
@@ -161,6 +161,7 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
     return undefined;
   })();
   if (wynik) return wynik;
+  if (zapas) { const h = herbDlaNazwy(s, zapas, rodzajBrak); if (h.typ !== "nieznany") return h; } // „Astana (Kazachstan)” → „Astana”
   const baza = n.replace(/\s+(II|III|IV|B|2)(?=\s|$)/, "").trim();
   if (nazwaFikcyjna(baza)) { const [t, a] = barwyKlubu(baza); return { typ: "barwy", nazwa: baza, barwy: [t, a], zagraniczny: false, fikcyjny: true }; }
   const b = BARWY_KLUBOW[n] ?? BARWY_KLUBOW[baza] ?? (alias ? BARWY_KLUBOW[alias] : undefined);

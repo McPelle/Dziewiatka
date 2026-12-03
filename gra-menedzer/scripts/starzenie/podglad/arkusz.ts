@@ -24,14 +24,16 @@ export async function start() {
   const dnaPrzes = +(par.get("przes") ?? 0);
   document.body.style.cssText = "margin:0;background:#0b1220;padding:6px;font:11px system-ui;color:#9db0c6";
   const tab = document.createElement("table"); tab.style.borderSpacing = "4px"; document.body.appendChild(tab);
-  const nag = document.createElement("tr"); nag.innerHTML = `<td></td>` + WIEKI.map((w) => `<td style="text-align:center;font-weight:bold">${w} lat</td>`).join(""); tab.appendChild(nag);
-  for (const o of OSOBY) {
+  const wieki = par.get("wieki")?.split(",").map(Number) ?? WIEKI;
+  const nag = document.createElement("tr"); nag.innerHTML = `<td></td>` + wieki.map((w) => `<td style="text-align:center;font-weight:bold">${w} lat</td>`).join(""); tab.appendChild(nag);
+  const wybor = par.get("osoby")?.split(",").map(Number);
+  for (const o of OSOBY.filter((_, i) => !wybor || wybor.includes(i))) {
     const dna = dnaOsoby("zawodnik", o.id + (dnaPrzes ? ":" + dnaPrzes : ""));
     const tr = document.createElement("tr");
     const td0 = document.createElement("td"); td0.style.cssText = "width:120px;vertical-align:middle"; tr.appendChild(td0);
     const S70 = starzenieTwarzy(dna, 70, { plec: o.plec ?? "M" });
     td0.innerHTML = `<b>${o.seed}</b><br>${o.opis}<br>siw. od ${S70.geny.startSiwienia.toFixed(0)} l.<br>Norwood maks. ${S70.geny.norwoodMaks.toFixed(1)}${S70.geny.palenie > 0 ? "<br>palacz" : ""}`;
-    for (const wiek of WIEKI) {
+    for (const wiek of wieki) {
       const rola = rolaWZyciu(wiek, o.rolaDorosla);
       const url = await portret3dTeraz({ dna, seed: o.seed, wiek, kraj: o.kraj, rola, plec: o.plec });
       const S = starzenieTwarzy(dna, wiek, { plec: o.plec ?? "M" });

@@ -75,6 +75,77 @@ def pobierz_wikidata(woj, kf):
     log(f"wikidata: {len(out)} klubów ({wd}); rok {sum(1 for e in out.values() if e.get('rok'))}, barwy ≥2 {sum(1 for e in out.values() if len(e['kolory']) >= 2)}, pojemność {sum(1 for e in out.values() if e.get('pojemnosc'))}")
 
 
+# ——— artykuły o miejscowościach (pl.wikipedia, sekcja o sporcie) — wzorce, których nie łapie etap „wikimiasta” ———
+WZ_ROK = [r"\bod\s+(?:roku\s+)?((?:18|19|20)\d\d)\b[^.]{0,60}?\bdziała", r"\bsięga\w*\s+(?:roku\s+)?((?:18|19|20)\d\d)\b",
+          r"\bzałożon\w*[^.]{0,40}?\b((?:18|19|20)\d\d)\b", r"\bpowsta\w*[^.]{0,40}?\b((?:18|19|20)\d\d)\b",
+          r"\b((?:18|19|20)\d\d)\s*(?:r\.|roku)?\s*(?:założono|powstał|utworzono)", r"\bistnieje\s+od\s+(?:roku\s+)?((?:18|19|20)\d\d)\b"]
+WZ_POJ = r"(?:stadion|boisk|trybun)\w*[^.]{0,80}?\b(\d{2,3}(?:[  ]?\d{3})?)\s+(?:miejsc|widzów|krzeseł|osób)"
+
+
+def _artykul_wsi(wk, mi, slowa, woj_przym, c):
+    """Artykuł o miejscowości klubu: wprost albo — przy stronie ujednoznaczniającej — jedyna pozycja z tego województwa,
+    a gdy jest ich kilka: jedyna, której artykuł wymienia nazwę klubu."""
+    r = wk.raw(mi, c)
+    if not r:
+        return None, None
+    if "jednoznacznienie" not in r:
+        return (mi, r) if woj_przym in r else (None, None)
+    kand = []
+    for linia in r.splitlines():
+        mt = re.match(r"\*\s*\[\[([^\]|]+)", linia.strip())
+        if mt and woj_przym in linia:
+            kand.append(mt.group(1))
+    tr = []
+    for tyt in dict.fromkeys(kand):
+        tx = wk.raw(tyt, c)
+        if tx and "jednoznacznienie" not in tx and (len(kand) == 1 or all(s in norm(wk._czysc(tx)) for s in slowa)):
+            tr.append((tyt, tx))
+    return tr[0] if len(tr) == 1 else (None, None)
+
+
+def pobierz_wsie(woj, kf):
+    """Dla klubów bez roku/pojemności: zdanie artykułu o miejscowości z wyróżnikiem nazwy klubu (słowa poza miejscowością
+    i formą prawną, wszystkie) + słowo „klub/drużyna/piłk/LKS” + wzorzec roku/pojemności. Jeden wynik na klub, inaczej pomijany."""
+    import wiki as wk
+    d = katalog_woj(woj); c = os.path.join(d, "cache")
+    m = wczytaj_json(os.path.join(d, "model.json"))
+    woj_przym = kf["woj"][:-2]  # „podkarpack”, „świętokrzysk”
+    out = {}
+    for fid, k in m["kluby"].items():
+        if REZ.search(k["nazwaZrodlo"]) or (k.get("rok") and k.get("pojemnosc")):
+            continue
+        mi = k.get("miasto")
+        if not mi:
+            continue
+        slowa = sorted(tok(k["nazwaZrodlo"]) - tok(mi))
+        if not slowa:
+            continue
+        tyt, tx = _artykul_wsi(wk, mi, slowa, woj_przym, c)
+        if not tx:
+            continue
+        s = wk._czysc(tx).replace("&nbsp;", " ")
+        lata, poj = set(), set()
+        for zd in re.split(r"(?<=[.;])\s+|\n+", s):
+            if len(zd) > 400 or not re.search(r"klub|drużyn|piłk|LKS|GKS|zespół", zd, re.I):
+                continue
+            if not all(x in norm(zd).split() for x in slowa):
+                continue
+            for wz in WZ_ROK:
+                for g in re.findall(wz, zd, re.I):
+                    lata.add((int(g), zd.strip()[:240]))
+            for g in re.findall(WZ_POJ, zd, re.I):
+                poj.add((int(re.sub(r"\D", "", g)), zd.strip()[:240]))
+        e = {"artykul": tyt, "url": "https://pl.wikipedia.org/wiki/" + urllib.parse.quote(tyt.replace(" ", "_"))}
+        if len({x[0] for x in lata}) == 1:
+            e["rok"], e["cytat"] = next(iter(lata))
+        if len({x[0] for x in poj}) == 1:
+            e["pojemnosc"], e["cytatPoj"] = next(iter(poj))
+        if "rok" in e or "pojemnosc" in e:
+            out[fid] = e
+    zapisz_json(os.path.join(d, "wikiwsie.json"), out)
+    log(f"wikiwsie: rok {sum(1 for e in out.values() if 'rok' in e)}, pojemność {sum(1 for e in out.values() if 'pojemnosc' in e)}")
+
+
 def dopasuj_wikidata(m, wd):
     """fid → wpis Wikidata: wszystkie słowa nazwy klubu (bez form prawnych) w nazwie elementu i miejscowość klubu
     w nazwie elementu albo w jego P131; dokładnie jeden kandydat, a element nie pasuje do innego klubu."""
@@ -127,6 +198,25 @@ def zastosuj(woj):
                 for pole in ("rok", "barwy"):
                     if po[b].get(pole) and not c.get(pole):
                         c[pole] = po[b][pole]
+    # artykuły o miejscowościach (dane/<woj>/wikiwsie.json)
+    from kontrola import LIMIT as _LIM
+    kat0 = {f: l["kat"] for l in m["ligi"].values() for f in l["druzyny"]}
+    licz["rokWies"] = licz["pojWies"] = 0
+    for fid, e in wczytaj_json(os.path.join(d, "wikiwsie.json"), {}).items():
+        c = m["kluby"].get(fid)
+        if not c:
+            continue
+        rn = re.search(r"\b(18[89]\d|19\d\d|20[0-2]\d)\b", c["nazwaZrodlo"])
+        if not c.get("rok") and e.get("rok") and 1880 <= e["rok"] <= 2026 and (not rn or int(rn.group(1)) == e["rok"]):
+            c["rok"] = e["rok"]; c["rokZ"] = f"pl.wikipedia, artykuł „{e['artykul']}”: {e['url']} („{e['cytat']}”)"; licz["rokWies"] += 1
+        lim = _LIM.get(kat0.get(fid, "")) or 60000
+        if not c.get("pojemnosc") and e.get("pojemnosc") and 30 <= e["pojemnosc"] <= lim:
+            c["pojemnosc"] = e["pojemnosc"]; c["pojemnoscZ"] = f"pl.wikipedia, artykuł „{e['artykul']}”: {e['url']} („{e['cytatPoj']}”)"; licz["pojWies"] += 1
+    po = {x["nazwaZrodlo"]: x for x in m["kluby"].values()}
+    for c in m["kluby"].values():
+        b = REZ.sub("", c["nazwaZrodlo"])
+        if b != c["nazwaZrodlo"] and po.get(b) and po[b].get("rok") and not c.get("rok"):
+            c["rok"] = po[b]["rok"]; c["rokZ"] = po[b].get("rokZ")
     # nazwa własna obiektu z karty futbolowe.abceo.pl — tylko gdy obecna nazwa jest ogólna („Stadion Miejski”, „Boisko”)
     # albo jej brak, adres stadionu na karcie zawiera ulicę/numer z protokołu (ten sam obiekt), a nazwa z karty nie jest ogólna
     licz["stadionAbceo"] = 0
@@ -167,10 +257,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--woj", required=True)
     ap.add_argument("--wikidata", action="store_true")
+    ap.add_argument("--wsie", action="store_true", help="artykuły o miejscowościach → dane/<woj>/wikiwsie.json")
     a = ap.parse_args()
     kf = konfig(a.woj)
     if a.wikidata:
         pobierz_wikidata(a.woj, kf)
+    elif a.wsie:
+        pobierz_wsie(a.woj, kf)
     else:
         zastosuj(a.woj)
 

@@ -1,0 +1,35 @@
+// Strój 360° — warstwa React nad sceną three.js (kawałek leniwy: importowany WYŁĄCZNIE przez import() z Stroj360.tsx).
+import { useEffect, useRef } from "react";
+import { View } from "react-native";
+import { Widok360, webgl360, type Komplet3D } from "./scena360";
+import type { Api360 } from "./typy";
+
+export interface PropsWidoku360 {
+  komplet: Komplet3D; pelny: boolean;
+  /** uchwyt sterowania (reset, kadry) — null przy odmontowaniu */ api?: (a: Api360 | null) => void;
+  onStan?: (s: "gotowy" | "blad") => void; onDotyk?: () => void;
+}
+
+export function Widok360Scena({ komplet, pelny, api, onStan, onDotyk }: PropsWidoku360) {
+  const host = useRef<View>(null);
+  const widok = useRef<Widok360 | null>(null);
+  const cb = useRef({ onStan, onDotyk, api }); cb.current = { onStan, onDotyk, api };
+  useEffect(() => {
+    const el = host.current as unknown as HTMLElement | null;
+    if (!el || typeof document === "undefined" || !webgl360()) { cb.current.onStan?.("blad"); return; }
+    const w = new Widok360(el, { pelny });
+    w.onDotyk = () => cb.current.onDotyk?.();
+    w.onGotowy = (ok) => cb.current.onStan?.(ok ? "gotowy" : "blad");
+    widok.current = w;
+    cb.current.api?.({ reset: () => w.reset(), pokaz: (c) => w.pokaz(c), ustaw: (k, z) => w.ustaw(k, z) });
+    return () => { cb.current.api?.(null); widok.current = null; w.zniszcz(); };
+  }, [pelny]);
+  const klucz = JSON.stringify([komplet.stroj, komplet.tryb, komplet.pogoda, komplet.zawodnik?.id, komplet.osoba, komplet.poziom]);
+  useEffect(() => {
+    const w = widok.current; if (!w) return;
+    let zyje = true;
+    void w.ustawKomplet(komplet).then((ok) => { if (zyje && !ok && widok.current === w) { /* nowszy komplet w drodze albo brak modelu */ } }, () => zyje && cb.current.onStan?.("blad"));
+    return () => { zyje = false; };
+  }, [klucz]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <View ref={host} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }} />;
+}

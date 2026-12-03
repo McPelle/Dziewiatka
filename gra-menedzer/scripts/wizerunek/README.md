@@ -29,3 +29,17 @@ z obrazem TV — dotychczasowe `lawkaTV`).
 ## Testy
 - `npx tsx scripts/wizerunek/tester.ts` — kolory, zapis/odczyt klucza, eksport/import, test statyczny (wszystkie portrety przez API, hak 3D, brak react-native w 3D, brak sieci).
 - Zrzuty 3D z syntetycznym zdjęciem (rysunek, nie prawdziwa osoba): harness esbuild + Playwright w scratchpad `wiz_h/` → `scratchpad/wizerunek/`.
+
+## Fryzura i zarost z obrysu (kolory.ts → `stylIdx`, `zarostIdx`)
+Maska włosów (piksele bliżej koloru włosów niż skóry i tła; mieszaniny skóra–tło na brzegu odrzucane) → pokrycie nad czołem,
+wysokość włosów nad owalem (objętość), włosy po bokach poniżej oczu (długie), skóra w kątach czoła (zakola), zarost na brodzie i nad wargą.
+Wynik → `TwarzCechy.stylWlosow` (0 krótka, 1 bardzo krótka, 2 średnia, 3 łysy/ogolony — także mocne zakola przy krótkich, 4 objętość, 5 dłuższa)
+i `zarost` (0–3) → model 3D (`twarzParametry`) i portret. Łysy: kolor włosów z zarostu.
+
+## Natywnie bez canvasu (jpegMaly.ts)
+Mały dekoder JPEG baseline (Huffman, tylko DC → obraz 1/8) liczy kolory, fryzurę i zarost z base64 zwróconego przez systemowy wybór zdjęcia.
+Bez nowych zależności natywnych (expo-image-manipulator nie jest w projekcie). Progresywny JPEG → kolory domyślne.
+Wzorce testowe: `wzorce/*.jpg` (syntetyczne rysunki z PIL, nie prawdziwe osoby).
+
+## Plansze transmisji (MeczNaZywo.tsx)
+Portrety przez `TwarzZawodnika` → Twarz → API wizerunku: zakładka Składy, belka zmiany/kartki, napis GOOOL! (strzelec).

@@ -1,0 +1,19 @@
+{
+ "_opis": "Kluby sprawdzone we wszystkich źródłach pobierania bez opublikowanych barw — emblemat gry z nazwy jest dla nich świadomym wynikiem (scripts/herby-transferow/tester.ts nie blokuje bramki).",
+ "FC Felgueiras": "sprawdzone 03.12.2026: Wikidane (P6364 brak), DBpedia (brak dbp:body), infoboks en.wikipedia (brak body1) — barw nie opublikowano",
+ "SC Oțelul Galați": "sprawdzone 03.12.2026: Wikidane (P6364 brak), DBpedia (brak dbp:body), infoboks en.wikipedia (brak body1) — barw nie opublikowano",
+ "UD Santarém": "sprawdzone 03.12.2026: Wikidane (P6364 brak), DBpedia (brak dbp:body), infoboks en.wikipedia (brak body1) — barw nie opublikowano",
+ "Guédiawaye FC": "sprawdzone 03.12.2026: Wikidane (P6364 brak), DBpedia (brak dbp:body), infoboks en.wikipedia (brak body1) — barw nie opublikowano",
+ "Ripensia Timișoara": "sprawdzone 03.12.2026: Wikidane (P6364 brak), DBpedia (brak dbp:body), infoboks en.wikipedia (brak body1) — barw nie opublikowano",
+ "ENY Digenís Ýpsona": "sprawdzone 03.12.2026: brak elementu klubu w Wikidanych pod tą nazwą (pl/en/de/es/it/fr/pt/nl/tr/hr), brak w danych gry i klubów europejskich",
+ "Arsenał Oczaków": "sprawdzone 03.12.2026: brak elementu klubu w Wikidanych pod tą nazwą (pl/en/de/es/it/fr/pt/nl/tr/hr), brak w danych gry i klubów europejskich",
+ "Serikspor Futbol": "sprawdzone 03.12.2026: brak elementu klubu w Wikidanych pod tą nazwą (pl/en/de/es/it/fr/pt/nl/tr/hr), brak w danych gry i klubów europejskich",
+ "BKMA Erewan": "sprawdzone 03.12.2026: brak elementu klubu w Wikidanych pod tą nazwą (pl/en/de/es/it/fr/pt/nl/tr/hr), brak w danych gry i klubów europejskich",
+ "Wołyń Łuck": "sprawdzone 03.12.2026: brak elementu klubu w Wikidanych pod tą nazwą (pl/en/de/es/it/fr/pt/nl/tr/hr), brak w danych gry i klubów europejskich",
+ "FK Pohronie Žiar nad Hronom/Dolná Ždaňa": "sprawdzone 03.12.2026: brak elementu klubu w Wikidanych pod tą nazwą (pl/en/de/es/it/fr/pt/nl/tr/hr), brak w danych gry i klubów europejskich",
+ "MŠK Považská Bystrica": "sprawdzone 03.12.2026: brak elementu klubu w Wikidanych pod tą nazwą (pl/en/de/es/it/fr/pt/nl/tr/hr), brak w danych gry i klubów europejskich",
+ "Escola Varsovia Warszawa": "sprawdzone 03.12.2026: brak elementu klubu w Wikidanych pod tą nazwą (pl/en/de/es/it/fr/pt/nl/tr/hr), brak w danych gry i klubów europejskich",
+ "Nola 1925 SSD": "sprawdzone 03.12.2026: brak elementu klubu w Wikidanych pod tą nazwą (pl/en/de/es/it/fr/pt/nl/tr/hr), brak w danych gry i klubów europejskich",
+ "Poznańska 13 Poznań": "sprawdzone 03.12.2026: brak elementu klubu w Wikidanych pod tą nazwą (pl/en/de/es/it/fr/pt/nl/tr/hr), brak w danych gry i klubów europejskich",
+ "AP Reissa Poznań": "sprawdzone 03.12.2026: brak elementu klubu w Wikidanych pod tą nazwą (pl/en/de/es/it/fr/pt/nl/tr/hr), brak w danych gry i klubów europejskich"
+}

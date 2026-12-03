@@ -2,7 +2,9 @@
 // i wzorem (jednolity, pasy pionowe, obręcze, rękawy w drugim kolorze, szarfa, połówki, szachownica), spodenki z lampasem,
 // getry z wywinięciem i korkami. Bramkarz — długie rękawy, łokciówki i rękawice. Kolory zgodnie z danymi strojów (strojeDane.ts).
 import { useEffect, useId, useState } from "react";
-import { Image, Platform, View } from "react-native";
+import { Image, Platform, Pressable, View } from "react-native";
+import { leniwy } from "./leniwe/leniwy";
+import type { Opcje360 } from "./stroj360/typy";
 import { stroj3d, stroj3dZPamieci, webglDostepny, type OpcjeStroju3D } from "./leniwe/stroj3d";
 import type { SponsorzyStroju } from "./sponsorzyStroju";
 import { uriZasobu } from "./uriZasobu";
@@ -49,7 +51,8 @@ export interface PropsStroju { kit: StrojRysunek; szer?: number; bramkarz?: bool
   /** (3D) pełny układ naszywek meczu (ui/naszywkiObraz.ts: strojMeczu) — zastępuje `naszywka` */ naszywki?: import("./three/wzorStroju").NaszywkiProjektu;
   /** (3D) edycja okolicznościowa (generatorBrandinguLig/edycje) */ edycja?: import("./three/wzorStroju").EdycjaProjektu;
   /** (3D) opaski: kapitańska, żałobna */ opaski?: import("./three/wzorStroju").OpaskiProjektu;
-  /** wymuś grafikę wektorową (bez 3D) */ plaski?: boolean }
+  /** wymuś grafikę wektorową (bez 3D) */ plaski?: boolean;
+  /** dotknięcie otwiera okno „Strój 360°” (obrót palcem/myszą); obiekt — dodatkowe opcje (komplety do przełączania, zawodnik, tytuł) */ podglad360?: boolean | Partial<Opcje360> }
 
 /** Grafika wektorowa kompletu (zapas bez WebGL i do pierwszego wyrenderowania stroju 3D). */
 export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, nazwisko, naszywka, sponsor, skora }: PropsStroju) {
@@ -249,9 +252,32 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
 }
 
 const stroje3d = Platform.OS === "web";
+// okno 360° (stroj360/Stroj360.tsx) — osobny kawałek, pobierany przy pierwszym otwarciu (bez cyklu importów i bez three.js w paczce startowej)
+const Okno360 = leniwy<{ widoczny: boolean; onZamknij: () => void; opcje: Opcje360 }>(() => import("./stroj360/Stroj360").then((m) => m.Okno360), { ladujGdy: (x) => x.widoczny });
+/** Opcje okna 360° z właściwości miniatury (ten sam komplet i nadruki). */
+export function opcje360ZMiniatury(p: PropsStroju): Opcje360 {
+  const extra = typeof p.podglad360 === "object" ? p.podglad360 : {};
+  const kit = p.kit as StrojRysunek & { nazwa?: string };
+  return { komplety: [{ etykieta: kit.nazwa ?? (p.bramkarz ? "Bramkarski" : "Komplet"), kit, bramkarz: p.bramkarz }], numer: p.numer, nazwisko: p.nazwisko, herb: p.herb ?? null,
+    sponsorzy: p.sponsorzy ?? (p.sponsor ? { piers: p.sponsor } : undefined), naszywka: p.naszywka, naszywki: p.naszywki, edycja: p.edycja, opaski: p.opaski, ...extra };
+}
+function StrojZPodgladem360(p: PropsStroju) {
+  const [okno, setOkno] = useState(false);
+  return (
+    <>
+      <Pressable onPress={() => setOkno(true)} accessibilityRole="imagebutton" accessibilityLabel="Obejrzyj strój w 360°" style={Platform.OS === "web" ? ({ cursor: "zoom-in" } as object) : undefined}>
+        <StrojSvgObraz {...p} />
+      </Pressable>
+      {okno ? <Okno360 widoczny onZamknij={() => setOkno(false)} opcje={opcje360ZMiniatury(p)} /> : null}
+    </>
+  );
+}
+
 /** Komplet meczowy: render 3D (stroj3d.ts — tkanina, fałdy, nadruki wtopione w materiał; pamięć podręczna obrazów),
- *  a do czasu wyrenderowania i bez WebGL — grafika wektorowa (StrojSvgPlaski). Te same właściwości co dawniej. */
-export function StrojSvg(p: PropsStroju) {
+ *  a do czasu wyrenderowania i bez WebGL — grafika wektorowa (StrojSvgPlaski). Te same właściwości co dawniej.
+ *  Z `podglad360` miniatura jest przyciskiem: dotknięcie otwiera obrót 360°. */
+export function StrojSvg(p: PropsStroju) { return p.podglad360 ? <StrojZPodgladem360 {...p} /> : <StrojSvgObraz {...p} />; }
+function StrojSvgObraz(p: PropsStroju) {
   const { kit, szer = 60, tylkoKoszulka } = p;
   const uzyj = stroje3d && !p.plaski && webglDostepny();
   const o: OpcjeStroju3D | null = uzyj ? {

@@ -4,6 +4,7 @@
 // Czysty TypeScript (bez three.js). Wszystkie przesunięcia bitowe — `>>>` (liczby bez znaku).
 import { CECHY_REALNYCH, type CechyRealne } from "../../data/cechyRealnych";
 import { haszDna, plecZImienia, profilWygladu, type ProfilWygladu, type RolaOsoby } from "../../engine/dna";
+import { plecTla, starzenieTwarzy, wiekDomyslny, wiekZRejestru, zapamietajWiek, type StarzenieTwarzy } from "../../engine/generatorStarzenia"; // generator starzenia: siwienie, Norwood, zmarszczki, dojrzewanie
 export type { RolaOsoby } from "../../engine/dna";
 
 export interface OsobaTwarzy {
@@ -116,6 +117,8 @@ export interface ParametryTwarzy {
   odchylenie: number; // obrót głowy na portrecie (rad)
   mimika: StylMimiki;
   ziarno: number; // dla szumów w shaderze (pieprzyki, piegi)
+  /** generator starzenia (engine/generatorStarzenia): siwizna brody i brwi osobno, zmarszczki wg regionów, opadanie, koloryt */
+  starzenie?: { siwZarostu: number; siwBrwi: number; czolo: number; kurze: number; bruzdy: number; lwia: number; usta: number; szyja: number; norwood: number };
 }
 
 export interface EmocjaTwarzy { radosc?: number; zlosc?: number; smutek?: number; zdziwienie?: number; zmeczenie?: number; krzyk?: number; skupienie?: number }
@@ -145,7 +148,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 10; // 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
+const WERSJA = 11; // 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
@@ -156,9 +159,12 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const znane: CechyRealne | undefined = o.seed ? CECHY_REALNYCH[normNazwy(o.seed)] : undefined;
   const kraj = o.kraj || "Polska";
   const rola: RolaOsoby = o.rola ?? ((o.wiek ?? 25) < 19 ? "junior" : "zawodnik");
-  const wiek = clamp(o.wiek ?? (18 + (h % 20)), 14, 85);
+  // wiek: z danych osoby, z rejestru (inna scena znała wiek tego DNA) albo typowy dla roli z DNA (generator starzenia)
+  const wiek = clamp(o.wiek ?? wiekZRejestru(dna) ?? wiekDomyslny(dna, rola), 14, 85);
+  if (o.wiek != null) zapamietajWiek(dna, wiek);
   const gracz = rola === "zawodnik" || rola === "junior" || rola === "bramkarz";
-  const plec: "M" | "K" = o.plec ?? (gracz ? "M" : plecZImienia(o.seed || ""));
+  const tlo = (rola === "kibic" || rola === "steward" || rola === "policjant") && !/\s/.test((o.seed || "").trim()); // osoba tła bez imienia — płeć jak ciało (budowaGra.osobaTla)
+  const plec: "M" | "K" = o.plec ?? (gracz ? "M" : tlo ? plecTla(dna, rola as "kibic" | "steward" | "policjant") : plecZImienia(o.seed || ""));
   const K = plec === "K";
   const prof: ProfilWygladu = profilWygladu(dna, rola, plec);
   const D = prof.detale;
@@ -180,9 +186,14 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   // pochodzenie (kształt): afrykańskie rysy dla ciemnej karnacji, azjatyckie dla krajów Azji Wschodniej
   const afr = ciemna * (0.55 + R2() * 0.45);
   const opalenizna = (R2() - 0.4) * (gracz ? 0.55 : 0.4); // gracze więcej na słońcu
+  const S: StarzenieTwarzy = starzenieTwarzy(dna, wiek, { plec, rola, ciemna, mimika: prof.mimika.intensywnosc, pochodzenie: afr > 0.5 ? "afryka" : azjata ? "azja" : POLUDNIE.test(kraj) ? "poludnie" : "europa" });
   // odcień: część osób ma cieplejszą / bardziej różową / oliwkową skórę
   const odc = R2();
   skora = odc < 0.3 ? [skora[0] * 1.02, skora[1] * 0.985, skora[2] * 0.97] : odc > 0.75 ? [skora[0] * 0.985, skora[1] * 1.0, skora[2] * 0.95] : skora;
+  { // koloryt starzejącej się skóry: lekka utrata nasycenia (starość), ziemisty/żółtawy odcień u palaczy
+    const l = skora[0] * 0.3 + skora[1] * 0.55 + skora[2] * 0.15, d = S.skora.desaturacja, zl = S.skora.zolkniecie * 0.05;
+    skora = [clamp(skora[0] + (l - skora[0]) * d, 0, 1), clamp(skora[1] + (l - skora[1]) * d - zl * 0.2, 0, 1), clamp(skora[2] + (l - skora[2]) * d - zl, 0, 1)];
+  }
   // ——— morfy tożsamości ———
   const morfy: Record<string, number> = {};
   // 32 parametry kształtu z profilu DNA (0..1, ~normalne) → pierwsze 32 morfy; pozostałe z generatora DNA
@@ -196,8 +207,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const tuszaWiek = Math.max(0, wiek - 30) / 30 * (0.3 + R() * 0.7) * (gracz ? 0.3 : 1);
   morfy.waga = clamp(tusza0 + tuszaWiek, 0, 1.2); morfy.chudy = clamp(-tusza0 * 1.5, 0, 1) * (gracz ? 1 : 0.6);
   morfy.tusza = clamp(morfy.tusza + morfy.waga * 0.4, -0.5, 1.1);
-  morfy.mlody = clamp((24 - wiek) / 8, 0, 1) * 0.5;
-  morfy.stary = clamp((wiek - 28) / 45, 0, 1) * 1.1;
+  morfy.mlody = 0; morfy.stary = 0; // wiek: przyrosty z generatora starzenia (po morfach płci, niżej)
   morfy.afryka = afr; morfy.azja = azjata;
   morfy.oczy_wiel = clamp(morfy.oczy_wiel - 0.15, -0.8, 0.5); // mniejsze oczy (mniej „lalkowato”)
   if (K) { // kobieta: baza żeńska MakeHuman + delikatniejsza żuchwa, mniejszy nos, pełniejsze usta
@@ -210,17 +220,19 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     morfy.szczeka = Math.min(morfy.szczeka, 0.05); morfy.broda_szer = Math.min(morfy.broda_szer, 0.05); morfy.glowa_szer = Math.min(morfy.glowa_szer, 0.1); morfy.policzki = Math.min(morfy.policzki, 0.15);
     morfy.glowa_kwadr = 0; morfy.broda_dl = clamp(morfy.broda_dl - 0.2, -0.6, 0.3); morfy.nos_szer = Math.min(morfy.nos_szer, 0.1); morfy.uszy_wiel = Math.min(morfy.uszy_wiel, 0);
   }
+  // starzenie i dojrzewanie (generator starzenia): stary/młody, opadanie policzków i powiek, cieńsze usta, dłuższe uszy i nos
+  for (const [k, d] of Object.entries(S.morfy)) morfy[k] = clamp((morfy[k] ?? 0) + d * (K && (k === "uszy_wiel" || k === "nos_dl") ? 0.7 : 1), -1.2, 1.3);
   // ——— blizny, smaczki ———
   const blizna = D.nosLamany ? 3 : D.blizna > 0 ? [1, 2, 4][Math.floor(D.blizna * 3) % 3] : 0;
   if (blizna === 3) { morfy.nos_garb = clamp(morfy.nos_garb + 0.5, -1, 1.2); morfy.nos_luk = clamp(morfy.nos_luk + 0.4, -1, 1); }
   const jasna = 1 - ss(1.5, 3.5, sk);
   const piegi = jasna * (D.piegi > 0 ? 0.3 + D.piegi * 0.7 : 0) * (1 - ss(40, 65, wiek) * 0.5);
   const pieprzyki = D.pieprzyki + (R3() < 0.3 ? Math.floor(R3() * 3) : 0);
-  const plamy = ss(48, 75, wiek) * (0.4 + R3() * 0.6) * (0.5 + jasna * 0.5);
+  const plamy = S.plamy * (0.8 + R3() * 0.4); // plamy soczewicowate: wiek skóry, słońce, karnacja (generator starzenia)
   const genyZmarszczek = 0.6 + R3() * 0.8 - ciemna * 0.25;
-  const zmarszczki = clamp(ss(24, 70, wiek) * genyZmarszczek * (1 + clamp(opalenizna, 0, 1) * 0.4), 0, 1.4);
-  const wory = clamp(R3() * 0.5 + ss(30, 70, wiek) * 0.5, 0, 1);
-  morfy.oczy_wory = clamp(morfy.oczy_wory + ss(35, 70, wiek) * 0.6 * genyZmarszczek, -0.3, 1.1);
+  const zmarszczki = S.zmarszczkiOgolne; void genyZmarszczek; // palenie, słońce, melanina i geny — generator starzenia
+  const wory = clamp(R3() * 0.35 + S.wory * 0.65, 0, 1);
+  // (worki pod oczami z wiekiem: morf oczy_wory z generatora starzenia — wyżej)
   // ——— oczy ———
   const oczy = hex(ciemna > 0.5 || azjata ? KOLORY_OCZU[(h >>> 5) % 2 === 0 ? 0 : 5] : KOLORY_OCZU[(h >>> 5) % KOLORY_OCZU.length]);
   // ——— włosy ———
@@ -242,7 +254,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     }
   }
   const startSiwizny = 38 + R2() * 22 - (R2() < 0.1 ? 8 : 0);
-  const siwizna = clamp((wiek - startSiwizny) / (20 + R2() * 25), 0, 1) * (K ? 0.45 : 1); // kobiety częściej farbują
+  R2(); void startSiwizny; const siwizna = S.siwizna; // siwienie z genów (początek, tempo; kobiety zwykle farbują do ~60–75 lat)
   // genetyka łysienia (ok. połowa mężczyzn łysieje w jakimś stopniu do 50 r.ż.)
   const geny = D.lysienieGen;
   const startLys = 20 + geny * 45;
@@ -250,6 +262,8 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   let zakola = clamp(postep * (0.5 + R2() * 0.6) + (R2() < 0.3 ? 0.15 : 0) * ss(18, 30, wiek), 0, 1);
   let lysina = geny < 0.35 ? clamp((wiek - startLys - 6) / 20, 0, 1) * (0.5 + R2() * 0.5) : 0;
   let linia = 0.04 * (R2() - 0.4) + postep * 0.12 * (0.5 + R2());
+  void zakola; void lysina; // (losowania zostają — stały strumień dla dalszych cech)
+  { const wl = ((h >>> 13) % 1000) / 1000; zakola = S.zakola; lysina = S.lysina; linia = 0.035 * (wl - 0.4) + S.linia; } // Norwood z genów (część nigdy nie łysieje)
   if (K) { zakola = 0; lysina = 0; linia = 0.02 * (R2() - 0.5); }
   if (znane?.lysy != null) { zakola = clamp(znane.lysy * 1.1, 0, 1); lysina = znane.lysy > 0.5 ? (znane.lysy - 0.4) * 1.4 : 0; linia = znane.lysy * 0.18; }
   // fryzura: zmienia się rzadko (raz na ok. 6 lat, „epoka” z hasza)
@@ -273,12 +287,12 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   }
   if (lysina > 0.55 && (fryzura === 2 || fryzura === 7) && R2() < 0.7) { fryzura = R2() < 0.5 ? 3 : 1; dlugosc = fryzura === 3 ? 0 : 0.5; }
   const boki = fryzura === 2 ? 0.2 + Rf() * 0.4 : fryzura === 1 || fryzura === 3 ? 0.6 : fryzura === 0 ? 0.55 + Rf() * 0.35 : 1;
-  const gestosc = clamp(1 - postep * 0.35 * (geny < 0.5 ? 1 : 0.4), 0.45, 1);
+  const gestosc = S.gestosc; void geny; // przerzedzenie z generatora starzenia
   // ——— zarost ———
   let zarost: number;
   const zr = R3();
   const zapis = o.cechy?.zarost;
-  if (wiek < 17) zarost = 0;
+  if (S.zarost < 0.12) zarost = 0; // zarost pojawia się z dojrzewaniem (wiek z genów 14,5–21)
   else if (K) zarost = 0;
   else if (znane?.zarost != null) zarost = [0, 1, 2, 3][clamp(Math.round(znane.zarost), 0, 3)];
   else if (zapis != null && Number.isFinite(zapis)) zarost = [0, 1, 2, 5][Math.abs(Math.floor(zapis)) % 4];
@@ -286,10 +300,10 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   else zarost = zr < 0.34 ? 0 : zr < 0.62 ? 1 : zr < 0.76 ? 2 : zr < 0.83 ? 3 : zr < 0.9 ? 4 : zr < 0.96 ? 5 : 6;
   const wybrany = zapis != null && Number.isFinite(zapis) && znane?.zarost == null; // wybór gracza w kreatorze — bez korekt losowych
   if (!wybrany && azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
-  if (!wybrany && wiek < 20 && zarost >= 2) zarost = 1;
+  if (!wybrany && S.zarost < 0.6 && zarost >= 2) zarost = 1;
   if (rola === "sedzia" || rola === "policjant") zarost = zarost >= 3 ? 1 : zarost;
   // wybór z kreatora („Broda”, „Wąsy”) ma być wyraźnie widoczny także u 18–19-latka
-  const zarostDl = Math.max(clamp(0.3 + R3() * 0.7, 0, 1) * ss(16, 24, wiek), wybrany && zarost >= 2 ? 0.75 : 0);
+  const zarostDl = Math.max(clamp(0.3 + R3() * 0.7, 0, 1) * S.zarost, wybrany && zarost >= 2 ? 0.75 : 0);
   const gladko = wybrany && zarost === 0;
   const zarostCien = gladko ? 0 : jasna > 0.5 ? 0.25 + R3() * 0.5 : 0.15;
   // ——— brwi ———
@@ -313,10 +327,11 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const mimPortret = { ...mimika, intensywnosc: mimika.intensywnosc * 0.7, neutralUsta: mimika.neutralUsta * 0.6, neutralBrwi: mimika.neutralBrwi * 0.6 };
   Object.assign(morfy, morfyMimiki(mimPortret, em));
   return {
-    wersja: WERSJA, plec, fryzura3d: fryzura3d(fryzura, lysina, zakola, Rf), wiek, morfy, skora, rumieniec: 0.2 + R3() * 0.6 * jasna, opalenizna, piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
+    wersja: WERSJA, plec, fryzura3d: fryzura3d(fryzura, lysina, zakola, Rf), wiek, morfy, skora, rumieniec: 0.2 + R3() * 0.6 * jasna + S.skora.rumien, opalenizna, piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
     wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien, gladko,
     brwiGrub, brwiLuk, brwiKat, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, kolorOpaski: KOL_OP[Math.floor(Ro() * 4)],
     odchylenie: fryzura === 11 || fryzura === 15 || fryzura === 6 ? ((h & 1) ? 0.26 : -0.26) : ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28 /* kucyk/kok widoczny z boku */, mimika, ziarno: (h % 9973) / 9973,
+    starzenie: { siwZarostu: S.siwiznaZarostu, siwBrwi: S.siwiznaBrwi, czolo: S.zmarszczki.czolo, kurze: S.zmarszczki.kurze, bruzdy: S.zmarszczki.bruzdy, lwia: S.zmarszczki.lwia, usta: S.zmarszczki.usta, szyja: S.zmarszczki.szyja, norwood: S.norwood },
   };
 }
 

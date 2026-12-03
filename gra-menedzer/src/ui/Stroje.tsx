@@ -11,6 +11,7 @@ import { K, st, web } from "./styl";
 
 import { kity, type Kit } from "./strojeDane";
 import { naszywkaLigi, StrojSvg } from "./StrojSvg";
+import { Stroj360, type Komplet360 } from "./stroj360/Stroj360";
 import { strojMeczu } from "./naszywkiObraz";
 import { NAZWA_MIEJSCA } from "../engine/generatorReklamStroju";
 import type { EdycjaProjektu, NaszywkiProjektu, OpaskiProjektu } from "./three/wzorStroju";
@@ -31,7 +32,7 @@ function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl, 
       <View style={{ width: W, height: W * 1.5 }}>
         <StrojSvg kit={kit} szer={W} bramkarz={bramkarz} tyl={tyl} numer={tyl ? (numer && numer > 0 ? numer : bramkarz ? 1 : 10) : undefined}
           nazwisko={tyl ? nazwisko : undefined} sponsor={tyl ? undefined : sponsor ?? skrot} naszywka={naszywkaLigi(klub.poziom)}
-          sponsorzy={sponsorzy} naszywki={naszywki} herb={uriHerbu(klub)} edycja={edycja} opaski={opaski} />
+          sponsorzy={sponsorzy} naszywki={naszywki} herb={uriHerbu(klub)} edycja={edycja} opaski={opaski} podglad360={{ tytul: `${klub.nazwa} — ${podpis ?? kit.nazwa}` }} />
         {!tyl && !w3d && (
           <>
             {/* herb klubu na lewej piersi zawodnika (na rysunku po prawej), logo producenta po drugiej stronie — naszyte/nadrukowane:
@@ -49,11 +50,12 @@ function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl, 
 /** Koszulka konkretnego zawodnika — strój domowy klubu z jego numerem i nazwiskiem. */
 export function StrojZawodnika({ s, klub, numer, nazwisko, bramkarz }: { s: StanGry; klub: Klub; numer?: number; nazwisko?: string; bramkarz?: boolean }) {
   const k = kity(klub);
-  const kit = bramkarz ? k.bramkarz[0] : k.pole[0];
-  const moj = klub.id === s.mojKlub;
-  const sponsorGlowny = moj ? aktywniSponsorzy(s).find((sp) => sp.typ === "glowny")?.nazwa : undefined;
-  const producent = moj ? producentStrojow(s) : undefined;
-  return <Koszulka kit={kit} klub={klub} sponsor={sponsorGlowny} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} numer={numer} nazwisko={nazwisko ? nazwiskoNaKoszulce(nazwisko) : undefined} tyl bramkarz={bramkarz} sponsorzy={sponsorzyStroju(s, klub)} naszywki={strojMeczu(s, null, klub.id, { bezEdycji: true }).projekt} />;
+  // podgląd 360° wprost w profilu: ta sama postać co w meczu (twarz, karnacja i sylwetka z DNA), komplety zawodnika (bramkarz — bramkarskie)
+  const z = (klub.zawodnicy ?? []).map((id) => s.zawodnicy[id]).find((x) => x && x.nazwisko === nazwisko && (x.numer ?? 0) === (numer ?? 0));
+  const sez = `${s.sezon}/${String(s.sezon + 1).slice(2)}`;
+  const komplety: Komplet360[] = (bramkarz ? k.bramkarz : k.pole).map((kt) => ({ etykieta: `${kt.nazwa.replace(/^BR /, "")} ${sez}`, kit: kt, bramkarz }));
+  return <Stroj360 komplety={komplety} kompakt szer={104} wys={156} numer={numer || undefined} nazwisko={nazwisko ? nazwiskoNaKoszulce(nazwisko) : undefined} herb={uriHerbu(klub)}
+    sponsorzy={sponsorzyStroju(s, klub)} naszywki={strojMeczu(s, null, klub.id, { bezEdycji: true }).projekt} zawodnik={z} poziom={klub.poziom} tytul={`${nazwisko ?? ""} — stroje ${klub.nazwa} ${sez}`} />;
 }
 
 /** Wersje stroju w podglądzie: ligowa / pucharowa / UEFA (naszywki i reklamy wg regulaminu danych rozgrywek). */
@@ -97,7 +99,10 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
         ))}
       </View>
       <Text style={[st.maly, { marginTop: 4 }]}>{sm.naszywki.rozgrywki.nazwa}: {sm.naszywki.naszywki.length ? sm.naszywki.naszywki.map((n) => n.nazwa).join(" · ") : sm.naszywki.brak}</Text>
-      <Text style={[st.naglowek, { marginTop: 4 }]}>Stroje zawodnika</Text>
+      <Text style={[st.naglowek, { marginTop: 6 }]}>Strój 360°</Text>
+      <Stroj360 komplety={[...kit.pole.map((kt) => ({ etykieta: kt.nazwa, kit: kt, numer: 10 })), ...kit.bramkarz.map((kt) => ({ etykieta: kt.nazwa, kit: kt, bramkarz: true, numer: 1 }))]}
+        szer={320} wys={420} herb={uriHerbu(klub)} sponsorzy={sponzy} naszywki={sm.projekt} osoba={`manekin:${klub.id}`} poziom={klub.poziom} tytul={`${klub.nazwa} — stroje ${s.sezon}/${String(s.sezon + 1).slice(2)}`} style={{ alignSelf: "center", maxWidth: "100%" }} />
+      <Text style={[st.naglowek, { marginTop: 8 }]}>Stroje zawodnika</Text>
       {rzad(kit.pole)}
       <Text style={[st.naglowek, { marginTop: 8 }]}>Stroje bramkarza</Text>
       {rzad(kit.bramkarz, true)}

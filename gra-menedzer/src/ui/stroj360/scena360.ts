@@ -1,0 +1,394 @@
+// Strój 360° — scena three.js (kawałek ładowany leniwie: Stroj360 → import("./Widok360") → ten plik).
+// Postać z TEGO SAMEGO modelu co mecz (pilkarzModel → zawodnik3d.stworzPostac): twarz i karnacja z DNA zawodnika, wzrost i sylwetka
+// z budowy ciała, poza „stoi” ze studia ruchu (oddech, mikroruchy). Komplet z projektu stroju (wzorStroju.malujProjekt: wzór, kołnierz,
+// herb, producent, sponsorzy, nazwisko i numer na plecach, numer i herb na spodenkach) i osobnej tekstury rękawów (malujRekawy:
+// naszywki ligi/UEFA, sponsor rękawa, opaski) — ten sam projekt co w Studiu strojów 3D (stroj3d.ts) i na zdjęciu drużyny.
+// Tryb „sam strój”: ta sama siatka bez ciała (niewidzialny manekin, widać wnętrze kołnierza, rękawów i nogawek), jak zdjęcie produktowe.
+// Wydajność: JEDEN wspólny WebGLRenderer dla wszystkich podglądów 360° (stos właścicieli — okno nad profilem przejmuje kontekst,
+// a podgląd pod spodem pokazuje ostatnią klatkę jako obraz), pętla tylko gdy coś się rusza i widok jest na ekranie, kontekst
+// zwalniany kilkanaście sekund po zamknięciu ostatniego podglądu (iOS ma twardy limit kontekstów i pamięci).
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { ladujModelPilkarza } from "../three/pilkarzModel";
+import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy, type OpcjeStroju3D } from "../three/wzorStroju";
+import { nalozTkanine } from "../three/zasoby/tkaniny";
+import { zwolnijScene } from "../three/sprzatanie";
+import type { Cel360, Pogoda360, Tryb360 } from "./typy";
+import type { Zawodnik } from "../../engine/types";
+
+// ————————————————————————————— wspólny renderer —————————————————————————————
+interface Wspolny { r: THREE.WebGLRenderer; env: THREE.Texture }
+let wspolny: Wspolny | null = null, brakWebgl = false, zwolnienie: ReturnType<typeof setTimeout> | null = null;
+const stos: Widok360[] = []; // właściciele kontekstu (ostatni = aktywny)
+
+export function webgl360(): boolean {
+  if (brakWebgl) return false;
+  if (wspolny) return true;
+  if (typeof document === "undefined") return false;
+  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2") ?? c.getContext("webgl"); if (!g) { brakWebgl = true; return false; } (g.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); return true; } catch { brakWebgl = true; return false; }
+}
+
+function renderer(): Wspolny | null {
+  if (zwolnienie) { clearTimeout(zwolnienie); zwolnienie = null; }
+  if (wspolny) return wspolny;
+  if (!webgl360()) return null;
+  try {
+    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "default" });
+    r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05;
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.setClearColor(0x000000, 0);
+    Object.assign(r.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "inherit", outline: "none" });
+    r.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); const w = wspolny; wspolny = null; try { w?.r.dispose(); } catch { /* nic */ } for (const v of stos) v.utrataKontekstu(); });
+    const pm = new THREE.PMREMGenerator(r); const env = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
+    wspolny = { r, env };
+    return wspolny;
+  } catch { brakWebgl = true; return null; }
+}
+/** Zwolnienie kontekstu po zamknięciu ostatniego podglądu (z opóźnieniem — szybkie ponowne otwarcie nie tworzy go od nowa). */
+function planujZwolnienie() {
+  if (zwolnienie) clearTimeout(zwolnienie);
+  zwolnienie = setTimeout(() => {
+    zwolnienie = null; if (stos.length || !wspolny) return;
+    const w = wspolny; wspolny = null;
+    try { w.env.dispose(); w.r.renderLists.dispose(); w.r.dispose(); w.r.forceContextLoss(); w.r.domElement.remove(); } catch { /* nic */ }
+  }, 15000);
+}
+
+// ————————————————————————————— statystyki (pomiary, testy) —————————————————————————————
+interface Statystyki { widoki: number; aktywny: number; fps: number; klatki: number; msKlatki: number; kat: number; zoom: number; pochyl: number; tryb: string; gotowy: boolean; pamiec?: { geometrie: number; tekstury: number }; wywolania?: number; trojkaty?: number }
+const staty: Statystyki = { widoki: 0, aktywny: 0, fps: 0, klatki: 0, msKlatki: 0, kat: 0, zoom: 1, pochyl: 0, tryb: "", gotowy: false };
+if (typeof window !== "undefined") (window as unknown as { __stroj360?: unknown }).__stroj360 = {
+  staty,
+  /** do testów: ustawia kąt (stopnie) i przybliżenie aktywnego podglądu */
+  ustaw: (katSt: number, zoom = 1) => stos[stos.length - 1]?.ustaw((katSt * Math.PI) / 180, zoom),
+  pokaz: (c: Cel360) => stos[stos.length - 1]?.pokaz(c),
+};
+
+// ————————————————————————————— materiały trybu „sam strój” —————————————————————————————
+/** Getry bez ciała: ściągacz i pasek pod kolanem w kolorze dodatku, wnętrze w cieniu (jak stroj3d.ts). */
+function materialGetrow(kolor: string, trim: string): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+  const uT = { value: new THREE.Color(trim) };
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTrim = uT;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYG;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvYG = position.y;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYG; uniform vec3 uTrim;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\nif (vYG > 0.472 || (vYG > 0.43 && vYG < 0.445)) diffuseColor.rgb = uTrim;\nif (!gl_FrontFacing) diffuseColor.rgb *= 0.35;");
+  };
+  m.customProgramCacheKey = () => "stroj360-getry";
+  nalozTkanine(m, "getry", { faldy: 0.6 });
+  return m;
+}
+/** Koszulka/spodenki modelu bez ciała: obie strony tkaniny (wnętrze ciemniejsze), nad gładkim dekoltem — brak materiału
+ *  (model ma tam poszarpane cięcie siatki, które z postacią przykrywa kolor skóry). Dopisek do łańcucha onBeforeCompile. */
+function bezCiala(m: THREE.Material, kosz: boolean) {
+  if ((m.userData as { bezCiala?: boolean }).bezCiala) return;
+  m.userData.bezCiala = true; m.side = THREE.DoubleSide;
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    prev.call(m, sh, r);
+    if (kosz) sh.fragmentShader = sh.fragmentShader.replace("diffuseColor.rgb = mix(diffuseColor.rgb, uSk, smoothstep(-0.0005, 0.0015, d));", "if (d > 0.0008) discard;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <alphamap_fragment>", "#include <alphamap_fragment>\nif (!gl_FrontFacing) diffuseColor.rgb *= 0.38;");
+  };
+  m.customProgramCacheKey = () => `${prevKey.call(m)}|bezCiala${kosz ? "K" : ""}`;
+  m.needsUpdate = true;
+}
+
+// ————————————————————————————— widok —————————————————————————————
+export interface Komplet3D { stroj: OpcjeStroju3D; tryb: Tryb360; pogoda: Pogoda360; zawodnik?: Zawodnik; poziom?: number; osoba?: string }
+const PI2 = Math.PI * 2;
+const hasz = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const tlumienie = (x: number, cel: number, k: number, dt: number) => cel + (x - cel) * Math.exp(-k * dt);
+const ogr = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+
+/** Punkty kadrów (układ modelu w pozie spoczynkowej, przodem do +Z; lewa strona zawodnika = +x), kąt obrotnicy i przybliżenie. */
+const CELE: Record<Cel360, { p: [number, number, number]; kat: number; zoom: number }> = {
+  przod: { p: [0, 0, 0], kat: 0, zoom: 1 },
+  herb: { p: [0.088, 1.455, 0.13], kat: -0.3, zoom: 4.2 }, // lewa pierś
+  rekaw: { p: [-0.29, 1.43, 0.02], kat: 1.25, zoom: 4 }, // prawy rękaw: naszywka rozgrywek
+  plecy: { p: [0, 1.42, -0.14], kat: Math.PI, zoom: 2.6 }, // nazwisko i numer
+  spodenki: { p: [-0.02, 0.88, 0.12], kat: 0.15, zoom: 3.2 }, // numer na prawej nogawce, herb na lewej
+  korki: { p: [0, 0.16, 0.06], kat: 0.55, zoom: 3.4 },
+};
+
+export class Widok360 {
+  private scena = new THREE.Scene();
+  private kamera = new THREE.PerspectiveCamera(26, 1, 0.05, 30);
+  private obrotnica = new THREE.Group();
+  private klucz!: THREE.DirectionalLight;
+  private postac: Postac | null = null;
+  private tekstury: THREE.Texture[] = [];
+  private zdjecie: HTMLImageElement;
+  private raf = 0; private ost = 0; private widoczny = true; private aktywny = false; private zniszczony = false;
+  private io?: IntersectionObserver; private ro?: ResizeObserver;
+  private wysP = 1.85; private skala = 1; private gotowy = false; private wersja = 0;
+  // stan kamery/obrotnicy
+  kat = 0; pochyl = 0.06; zoom = 1; private v = 0; private auto = true; private trzyma = false;
+  private cel: { kat: number; zoom: number; pochyl: number; t: THREE.Vector3 } | null = null;
+  private tgt = new THREE.Vector3(); // przesunięcie celu kamery od osi (kadr na herb, rękaw…)
+  private cy = 0; // wysokość celu kamery
+  // dotyk
+  private wsk = new Map<number, { x: number; y: number }>();
+  private ostX = 0; private ostY = 0; private ostT = 0; private pinchD = 0; private tapT = 0; private tapXY = [0, 0]; private ruszyl = 0;
+  private fpsT = 0; private fpsN = 0; private pomin = false; private tryb: Tryb360 = "postac";
+  onDotyk?: () => void; onGotowy?: (ok: boolean) => void;
+
+  constructor(private host: HTMLElement, private o: { pelny: boolean }) {
+    staty.widoki++;
+    this.zdjecie = document.createElement("img");
+    Object.assign(this.zdjecie.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none", display: "none" });
+    host.appendChild(this.zdjecie);
+    host.style.touchAction = o.pelny ? "none" : "pan-y";
+    host.style.cursor = "grab";
+    this.scena.add(this.obrotnica);
+    // oświetlenie studyjne: klucz z lewej-góry (rzuca cień), wypełnienie z prawej, kontra od tyłu (obrys tkaniny), półsfera
+    const kl = new THREE.DirectionalLight(0xfff4e6, 2.2); kl.position.set(-1.6, 3.2, 2.4); kl.castShadow = true;
+    kl.shadow.mapSize.set(1024, 1024); kl.shadow.camera.left = -1.1; kl.shadow.camera.right = 1.1; kl.shadow.camera.top = 2.2; kl.shadow.camera.bottom = -0.4; kl.shadow.camera.near = 0.5; kl.shadow.camera.far = 8; kl.shadow.bias = -0.0008; kl.shadow.normalBias = 0.02; kl.shadow.radius = 4;
+    this.scena.add(kl); this.scena.add(kl.target); kl.target.position.set(0, 0.9, 0); this.klucz = kl;
+    const sw = (x: number, y: number, z: number, c: number, i: number) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); this.scena.add(l); };
+    sw(2.0, 1.4, 1.8, 0xdfe8ff, 0.75); sw(0.4, 2.2, -2.6, 0xffffff, 1.35); sw(-2.2, 0.8, -1.2, 0xffe9d0, 0.45);
+    this.scena.add(new THREE.HemisphereLight(0xe4ebf5, 0x2c3038, 0.55));
+    // podłoga: sam cień (tło robi gradient w barwach klubu pod przezroczystym płótnem)
+    const pod = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.ShadowMaterial({ opacity: 0.38, transparent: true }));
+    pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; this.scena.add(pod);
+    this.podpnijDotyk();
+    if (typeof IntersectionObserver !== "undefined") { this.io = new IntersectionObserver((e) => { this.widoczny = e.some((x) => x.isIntersecting); if (this.widoczny) this.budz(); }, { threshold: 0.02 }); this.io.observe(host); }
+    if (typeof ResizeObserver !== "undefined") { this.ro = new ResizeObserver(() => { this.dopasuj(); this.budz(); }); this.ro.observe(host); }
+    document.addEventListener("visibilitychange", this.naWidocznosc);
+    stos.push(this); this.przejmij();
+  }
+
+  // ——— kontekst ———
+  private przejmij() {
+    const poprz = stos[stos.length - 2];
+    if (poprz && poprz.aktywny) poprz.oddaj();
+    const w = renderer(); if (!w) { this.onGotowy?.(false); return; }
+    this.aktywny = true; staty.aktywny = stos.length;
+    this.scena.environment = w.env; this.scena.environmentIntensity = 0.5;
+    this.host.appendChild(w.r.domElement);
+    this.zdjecie.style.display = "none";
+    this.dopasuj(); this.budz();
+  }
+  /** Oddaje kontekst innemu podglądowi: zostaje ostatnia klatka jako obraz. */
+  private oddaj() {
+    const w = wspolny;
+    if (w && this.gotowy) { try { this.rysuj(w.r); this.zdjecie.src = w.r.domElement.toDataURL("image/png"); this.zdjecie.style.display = "block"; } catch { /* nic */ } }
+    this.aktywny = false; if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
+  }
+  utrataKontekstu() { this.aktywny = false; if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; if (stos[stos.length - 1] === this) setTimeout(() => { if (!this.zniszczony && stos[stos.length - 1] === this) this.przejmij(); }, 300); }
+  private naWidocznosc = () => { if (document.visibilityState === "visible") this.budz(); };
+
+  private dopasuj() {
+    const w = wspolny; if (!w || !this.aktywny) return;
+    const W = Math.max(40, this.host.clientWidth), H = Math.max(60, this.host.clientHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, this.o.pelny ? 2 : 2.5);
+    w.r.setPixelRatio(dpr); w.r.setSize(W, H, false); this.kamera.aspect = W / H; this.kamera.updateProjectionMatrix();
+  }
+
+  // ——— komplet ———
+  async ustawKomplet(k: Komplet3D): Promise<boolean> {
+    const nr = ++this.wersja;
+    const okModel = await ladujModelPilkarza();
+    if (this.zniszczony || nr !== this.wersja) return false;
+    const p = projektZOpcji(k.stroj);
+    const mobilny = typeof navigator !== "undefined" && ((navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+    const R = this.o.pelny && !mobilny ? 1024 : 768;
+    const plotno = document.createElement("canvas"), plotnoR = document.createElement("canvas");
+    try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR); } catch { /* projekt z kolorów */ }
+    if (this.zniszczony || nr !== this.wersja) return false;
+    const tex = new THREE.CanvasTexture(plotno); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const texR = new THREE.CanvasTexture(plotnoR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 8;
+    const sam = k.tryb === "stroj", br = !!p.bramkarz, zima = k.pogoda === "zima";
+    const w = k.zawodnik ? wyglad3D(k.zawodnik, { poziom: k.poziom }) : { osoba: k.osoba ?? `manekin:${p.baza}${p.dodatek}`, rola: br ? ("bramkarz" as const) : ("zawodnik" as const) };
+    const seed = hasz(k.zawodnik?.id ?? k.osoba ?? p.baza) % 997;
+    let post: Postac;
+    try {
+      post = stworzPostac({ ...w, bezTwarzy: sam, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
+        projekt: { tex, gotowe: { value: 1 } }, dlugiRekaw: br, rekawiczki: br ? p.dodatek : zima ? "#16181d" : undefined, termo: zima && !br ? kolorRekawaProjektu(p) : undefined });
+    } catch { this.onGotowy?.(false); return false; }
+    // rękawy z osobnej tekstury: naszywki ligi/UEFA, sponsor rękawa, opaski — ostre przy zbliżeniu
+    const kosz = post.rig?.stroj.kosz;
+    if (kosz) wlaczRekawy(kosz, texR, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
+    if (sam && post.rig) {
+      const trimG = p.getry.toLowerCase() === p.dodatek.toLowerCase() ? p.baza : p.dodatek;
+      const getry = materialGetrow(p.getry, trimG);
+      post.g.traverse((x) => {
+        const m = x as THREE.Mesh; const cz = m.userData?.czesc as string | undefined;
+        if (!m.isMesh) return;
+        if (!cz) { if (!(m.geometry instanceof THREE.CircleGeometry)) m.visible = false; return; } // dodatki postaci (numer z tyłu itp.)
+        if (cz === "Skora" || cz === "Wlosy" || cz === "Lajkry" || cz === "Skarpety" || ((cz === "Przedramie" || cz === "Dlonie") && !br)) m.visible = false;
+        else if (cz === "Koszulka" || cz === "Przedramie") bezCiala(m.material as THREE.Material, true);
+        else if (cz === "Spodenki") bezCiala(m.material as THREE.Material, false);
+        else if (cz === "Getry") m.material = getry;
+      });
+    }
+    // poza: spokojne stanie (studio ruchu) — bez pozy T/A już w pierwszej klatce; dalej oddech i mikroruchy z klipu
+    try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); } catch { /* postać proceduralna */ }
+    post.g.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && m.userData?.czesc) m.castShadow = true; });
+    // stara postać → zwolnienie (geometrie modelu są współdzielone; dispose zwalnia tylko bufory GPU)
+    if (this.postac) { this.obrotnica.remove(this.postac.g); try { zwolnijScene(this.postac.g); } catch { /* nic */ } }
+    for (const t of this.tekstury) t.dispose();
+    this.tekstury = [tex, texR];
+    this.postac = post; this.obrotnica.add(post.g);
+    post.g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(post.g);
+    this.wysP = ogr(box.max.y - Math.min(0, box.min.y), 1.4, 2.2); this.skala = post.g.scale.y || 1;
+    if (!this.gotowy) { this.cy = this.cyDomyslne(); }
+    this.gotowy = true; this.tryb = k.tryb; staty.gotowy = true; staty.tryb = k.tryb;
+    this.onGotowy?.(true); this.budz();
+    return true;
+  }
+
+  // ——— sterowanie ———
+  private cyDomyslne() { return this.wysP * 0.5; }
+  private odlDomyslna() {
+    const pol = Math.tan(((this.kamera.fov / 2) * Math.PI) / 180);
+    const polWys = Math.max(this.wysP * 0.56, 0.62 / Math.max(0.3, this.kamera.aspect)); // cała postać + rozpiętość ramion
+    return polWys / pol;
+  }
+  reset() { this.cel = { kat: Math.round(this.kat / PI2) * PI2, zoom: 1, pochyl: 0.06, t: new THREE.Vector3(0, this.cyDomyslne(), 0) }; this.v = 0; this.budz(); }
+  ustaw(kat: number, zoom = 1) { this.auto = false; this.v = 0; this.cel = null; this.kat = kat; this.zoom = ogr(zoom, 0.8, 6); this.tgt.set(0, 0, 0); this.cy = this.cyDomyslne(); this.budz(); }
+  pokaz(c: Cel360) {
+    this.auto = false; this.v = 0;
+    if (c === "przod") { this.reset(); return; }
+    const d = CELE[c]; const s = this.skala;
+    // najbliższy obrót do kąta kadru (bez kręcenia kilku pełnych obrotów)
+    const k = this.kat + Math.atan2(Math.sin(d.kat - this.kat), Math.cos(d.kat - this.kat));
+    const pt = new THREE.Vector3(d.p[0] * s, d.p[1] * s, d.p[2] * s).applyAxisAngle(new THREE.Vector3(0, 1, 0), d.kat);
+    this.cel = { kat: k, zoom: d.zoom, pochyl: c === "korki" ? 0.25 : 0.04, t: new THREE.Vector3(pt.x, pt.y, pt.z) };
+    this.budz();
+  }
+  private dotknal() { if (this.auto || this.cel) { this.auto = false; this.cel = null; } this.onDotyk?.(); }
+  private zoomuj(f: number, sy?: number) {
+    const z0 = this.zoom, z1 = ogr(z0 * f, 0.8, 6);
+    if (sy != null) { // przybliżenie w stronę palca/kursora (pionowo): punkt pod palcem zostaje pod palcem
+      const H = Math.max(60, this.host.clientHeight);
+      const widH = 2 * Math.tan(((this.kamera.fov / 2) * Math.PI) / 180) * (this.odlDomyslna() / z0);
+      const yW = this.cy + (0.5 - sy / H) * widH;
+      this.cy = yW + (this.cy - yW) * (z0 / z1);
+    }
+    this.zoom = z1; this.ogrCy(); this.budz();
+  }
+  private ogrCy() {
+    if (this.zoom <= 1.02) { this.cy = tlumienie(this.cy, this.cyDomyslne(), 8, 0.05); }
+    this.cy = ogr(this.cy, this.wysP * 0.06, this.wysP * 0.97);
+  }
+
+  private podpnijDotyk() {
+    const h = this.host;
+    const xy = (e: PointerEvent) => { const r = h.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    h.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      this.dotknal(); this.trzyma = true; this.v = 0; this.ruszyl = 0;
+      try { h.setPointerCapture(e.pointerId); } catch { /* nic */ }
+      const p = xy(e); this.wsk.set(e.pointerId, p); this.ostX = p.x; this.ostY = p.y; this.ostT = performance.now();
+      if (this.wsk.size === 2) { const [a, b] = [...this.wsk.values()]; this.pinchD = Math.hypot(a.x - b.x, a.y - b.y); }
+      h.style.cursor = "grabbing"; this.budz();
+    });
+    h.addEventListener("pointermove", (e) => {
+      if (!this.wsk.has(e.pointerId)) return;
+      const p = xy(e); this.wsk.set(e.pointerId, p);
+      const W = Math.max(40, h.clientWidth), H = Math.max(60, h.clientHeight);
+      if (this.wsk.size >= 2) { // szczypanie: przybliżenie
+        const [a, b] = [...this.wsk.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (this.pinchD > 0 && d > 0) this.zoomuj(d / this.pinchD, (a.y + b.y) / 2);
+        this.pinchD = d; this.ruszyl += 10; e.preventDefault(); return;
+      }
+      const t = performance.now(), dt = Math.max(1, t - this.ostT) / 1000;
+      const dx = p.x - this.ostX, dy = p.y - this.ostY; this.ostX = p.x; this.ostY = p.y; this.ostT = t; this.ruszyl += Math.abs(dx) + Math.abs(dy);
+      const dk = (dx / W) * PI2 * 0.85; // pełna szerokość widoku ≈ 300°
+      this.kat += dk; this.v = 0.6 * this.v + 0.4 * (dk / dt);
+      this.tgt.multiplyScalar(0.9); // obrót wraca kadr na oś postaci
+      if (this.zoom > 1.25) { // przybliżony: pionowy ruch przesuwa kadr (od korków po kołnierz)
+        const widH = 2 * Math.tan(((this.kamera.fov / 2) * Math.PI) / 180) * (this.odlDomyslna() / this.zoom);
+        this.cy += (dy / H) * widH; this.ogrCy();
+      } else this.pochyl = ogr(this.pochyl + (dy / H) * 1.1, -0.18, 0.5); // lekkie pochylenie z ograniczeniem
+      this.budz();
+    });
+    const koniec = (e: PointerEvent) => {
+      if (!this.wsk.has(e.pointerId)) return;
+      this.wsk.delete(e.pointerId); if (this.wsk.size) { const [a] = [...this.wsk.values()]; this.ostX = a.x; this.ostY = a.y; this.pinchD = 0; return; }
+      this.trzyma = false; h.style.cursor = "grab";
+      if (performance.now() - this.ostT > 90) this.v = 0; // palec stał przed puszczeniem — bez rzutu
+      this.v = ogr(this.v, -14, 14);
+      // podwójne stuknięcie (dotyk) = reset
+      if (e.type === "pointerup" && this.ruszyl < 8) {
+        const t = performance.now(), p = xy(e);
+        if (t - this.tapT < 320 && Math.hypot(p.x - this.tapXY[0], p.y - this.tapXY[1]) < 30) { this.tapT = 0; this.reset(); } else { this.tapT = t; this.tapXY = [p.x, p.y]; }
+      }
+      this.budz();
+    };
+    h.addEventListener("pointerup", koniec); h.addEventListener("pointercancel", koniec); h.addEventListener("lostpointercapture", koniec as EventListener);
+    h.addEventListener("dblclick", (e) => { e.preventDefault(); if (performance.now() - this.tapT > 400) this.reset(); });
+    h.addEventListener("wheel", (e) => {
+      if (!this.o.pelny && !e.ctrlKey && this.zoom <= 1.01 && e.deltaY > 0) return; // w profilu kółko przewija stronę, dopóki nie przybliżono
+      e.preventDefault(); this.dotknal();
+      const r = h.getBoundingClientRect(); this.zoomuj(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)), e.clientY - r.top);
+    }, { passive: false });
+    h.tabIndex = 0;
+    h.addEventListener("keydown", (e) => { // klawiatura (dostępność): strzałki obracają, +/− przybliżają, 0 — reset
+      const k = e.key; if (k === "ArrowLeft") this.kat -= 0.26; else if (k === "ArrowRight") this.kat += 0.26; else if (k === "+" || k === "=") this.zoomuj(1.25); else if (k === "-") this.zoomuj(0.8); else if (k === "0") this.reset(); else return;
+      e.preventDefault(); this.dotknal(); this.budz();
+    });
+  }
+
+  // ——— pętla ———
+  budz() { if (!this.raf && this.aktywny && !this.zniszczony) { this.ost = performance.now(); this.raf = requestAnimationFrame(this.klatka); } }
+  private klatka = (t: number) => {
+    this.raf = 0;
+    const w = wspolny;
+    if (!w || !this.aktywny || this.zniszczony || !this.widoczny || document.visibilityState === "hidden") return; // niewidoczny — pętla stoi
+    if (!this.gotowy) return; // komplet się maluje — ustawKomplet obudzi pętlę
+    const dt = Math.min(0.05, Math.max(0.001, (t - this.ost) / 1000)); this.ost = t;
+    let ruch = this.trzyma;
+    if (this.cel) { // płynny przejazd do kadru (reset, herb, plecy…)
+      const c = this.cel;
+      this.kat = tlumienie(this.kat, c.kat, 7, dt); this.zoom = tlumienie(this.zoom, c.zoom, 7, dt); this.pochyl = tlumienie(this.pochyl, c.pochyl, 7, dt);
+      this.cy = tlumienie(this.cy, c.t.y, 7, dt); this.tgt.x = tlumienie(this.tgt.x, c.t.x, 7, dt); this.tgt.z = tlumienie(this.tgt.z, c.t.z, 7, dt);
+      if (Math.abs(this.kat - c.kat) < 0.002 && Math.abs(this.zoom - c.zoom) < 0.003 && Math.abs(this.cy - c.t.y) < 0.002) this.cel = null;
+      ruch = true;
+    } else if (!this.trzyma) {
+      if (Math.abs(this.v) > 0.02) { this.kat += this.v * dt; this.v *= Math.exp(-2.6 * dt); ruch = true; } // bezwładność
+      else if (this.auto) { this.kat += 0.38 * dt; ruch = true; } // delikatny obrót w spoczynku — do pierwszego dotknięcia
+      if (this.zoom <= 1.02 && Math.abs(this.cy - this.cyDomyslne()) > 0.002) { this.cy = tlumienie(this.cy, this.cyDomyslne(), 6, dt); ruch = true; }
+    }
+    // postać oddycha (klip „stoi”): w spoczynku ~30 kl./s zamiast 60 — oszczędność baterii; sam strój bez ruchu — pętla staje
+    const animuje = !!this.postac?.rig && this.tryb !== "stroj";
+    if (!ruch && !animuje) { this.rysuj(w.r); this.liczFps(t); return; }
+    this.raf = requestAnimationFrame(this.klatka);
+    if (!ruch && animuje) { this.pomin = !this.pomin; if (this.pomin) return; }
+    this.rysuj(w.r); this.liczFps(t);
+  };
+  private liczFps(t: number) {
+    this.fpsN++; staty.klatki++;
+    if (t - this.fpsT > 1000) { staty.fps = Math.round((this.fpsN * 1000) / (t - this.fpsT)); this.fpsN = 0; this.fpsT = t; }
+  }
+  private rysuj(r: THREE.WebGLRenderer) {
+    const t0 = performance.now();
+    this.obrotnica.rotation.y = this.kat;
+    const d = this.odlDomyslna() / this.zoom;
+    const cel = new THREE.Vector3(this.tgt.x, this.cy, this.tgt.z);
+    this.kamera.position.set(cel.x, cel.y + Math.sin(this.pochyl) * d, cel.z + Math.cos(this.pochyl) * d);
+    this.kamera.near = Math.max(0.02, d * 0.1); this.kamera.updateProjectionMatrix();
+    this.kamera.lookAt(cel);
+    r.render(this.scena, this.kamera);
+    staty.msKlatki = Math.round((performance.now() - t0) * 10) / 10; staty.kat = this.kat; staty.zoom = this.zoom; staty.pochyl = this.pochyl;
+    staty.pamiec = { geometrie: r.info.memory.geometries, tekstury: r.info.memory.textures }; staty.wywolania = r.info.render.calls; staty.trojkaty = r.info.render.triangles;
+  }
+
+  zniszcz() {
+    if (this.zniszczony) return; this.zniszczony = true; staty.widoki--;
+    if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
+    this.io?.disconnect(); this.ro?.disconnect(); document.removeEventListener("visibilitychange", this.naWidocznosc);
+    const i = stos.indexOf(this); const bylAktywny = i === stos.length - 1; if (i >= 0) stos.splice(i, 1);
+    if (wspolny && wspolny.r.domElement.parentElement === this.host) this.host.removeChild(wspolny.r.domElement);
+    this.scena.environment = null; // otoczenie (PMREM) należy do wspólnego renderera
+    try { zwolnijScene(this.scena); } catch { /* nic */ }
+    for (const t of this.tekstury) t.dispose(); this.tekstury = [];
+    this.postac = null;
+    staty.aktywny = stos.length;
+    if (bylAktywny && stos.length) stos[stos.length - 1].przejmij(); // okno zamknięte — podgląd pod spodem wraca do 3D
+    if (!stos.length) { planujZwolnienie(); staty.gotowy = false; }
+  }
+}

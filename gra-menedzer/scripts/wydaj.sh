@@ -6,6 +6,7 @@ cd /home/user/Dziewiatka/gra-menedzer
 pgrep -f "stadiony/buduj.py" >/dev/null || python3 scripts/stadiony/buduj.py --brakujace --max-minut 15 || true  # stadiony i otoczenie nowych klubów z OSM (przyrostowo; błąd sieci nie blokuje wydania)
 python3 scripts/ikony/ikony.py || true  # ikony aplikacji z aktualnego logo (zmiana logo = nowa ikona u wszystkich)
 npx tsc --noEmit
+npx tsx scripts/herby-transferow/tester.ts > /tmp/herby_transferow_wydanie.log 2>&1 || { echo "BRAMKA: klub bez herbu na liście transferów (scripts/herby-transferow/tester.ts, log /tmp/herby_transferow_wydanie.log) — wydanie przerwane"; exit 1; }
 rm -rf dist && timeout 580 npx expo export --platform web >/dev/null 2>&1
 node scripts/build-strona.mjs dist ../strona | tail -1
 S=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad

@@ -13014,6 +13014,7 @@
 },
 "FC Felgueiras": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "F.C._Felgueiras",
 "kraj": "Portugalia",
 "logo": "",
@@ -14655,14 +14656,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Vizela": {
-"barwy": [],
+"barwy": [
+"#66d2fd",
+"#000066"
+],
 "enwiki": "F.C._Vizela",
 "kraj": "Portugalia",
 "logo": "",
 "q": "Q1387855",
 "rok": 1939,
 "typ": "Q476028",
-"wariant": "FC Vizela"
+"wariant": "FC Vizela",
+"zrodloBarw": "enwiki"
 },
 "FC Vlašim": {
 "q": ""
@@ -15045,14 +15050,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Arsenal Česká Lípa": {
-"barwy": [],
+"barwy": [
+"#3399ff"
+],
 "enwiki": "FK_Arsenal_Česká_Lípa",
 "kraj": "Czechy",
 "logo": "Arsenal ČL3 (cropped).JPG",
 "q": "Q1165253",
 "rok": 1927,
 "typ": "Q476028",
-"wariant": "FK Arsenal Česká Lípa"
+"wariant": "FK Arsenal Česká Lípa",
+"zrodloBarw": "enwiki"
 },
 "FK Atyrau": {
 "barwy": [
@@ -19041,6 +19049,7 @@
 },
 "Guédiawaye FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "Guédiawaye_FC",
 "kraj": "Senegal",
 "logo": "",
@@ -22965,14 +22974,18 @@
 "wariant": "Kowel-Wołyń Kowel"
 },
 "Kozármisleny SE": {
-"barwy": [],
+"barwy": [
+"#40d0ff",
+"#ffffff"
+],
 "enwiki": "Kozármisleny_FC",
 "kraj": "Węgry",
 "logo": "",
 "q": "Q610881",
 "rok": 1989,
 "typ": "Q476028",
-"wariant": "Kozármisleny SE"
+"wariant": "Kozármisleny SE",
+"zrodloBarw": "enwiki"
 },
 "Kołos Kowaliwka": {
 "barwy": [
@@ -30749,14 +30762,18 @@
 "wariant": "RFC Seraing"
 },
 "RFC Tournai": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
 "enwiki": "RFC_Tournai",
 "kraj": "Belgia",
 "logo": "",
 "q": "Q942909",
 "rok": 1902,
 "typ": "Q476028",
-"wariant": "RFC Tournai"
+"wariant": "RFC Tournai",
+"zrodloBarw": "enwiki"
 },
 "RFK Grafičar Belgrad": {
 "barwy": [
@@ -31787,6 +31804,7 @@
 },
 "Ripensia Timișoara": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Ripensia_Timișoara",
 "kraj": "Rumunia",
 "logo": "",
@@ -32603,6 +32621,7 @@
 },
 "SC Oțelul Galați": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "ASC_Oțelul_Galați",
 "kraj": "Rumunia",
 "logo": "",
@@ -38353,6 +38372,7 @@
 },
 "UD Santarém": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "União_de_Santarém",
 "kraj": "Portugalia",
 "logo": "",

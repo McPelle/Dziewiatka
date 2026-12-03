@@ -103,7 +103,7 @@ for plik, turniej in ZRODLA:
     for kd, n, rola in lista:
         kd = ALIAS.get(kd, kd)
         if kd not in KONF or len(n) < 4 or not re.search(r"[a-ząćęłńóśźż]", n): continue
-        k = (kd, n)
+        k = (kd, re.sub(r"[^a-z]", "", __import__("unicodedata").normalize("NFD", n).lower()))  # „Al Ali” = „Al-Ali”, „Dos” = „dos”
         if k in wszyscy:
             if rola == "S": wszyscy[k][2] = "S"
             if turniej not in wszyscy[k][4]: wszyscy[k][4].append(turniej)

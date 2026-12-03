@@ -482,7 +482,7 @@ export function przejscieDoKlubu(s: StanGry, z: Zawodnik, klubNazwa: string) {
   }
   if (o) {
     naliczSezonDoKariery(z, s.sezon);
-    o.do = Math.max(o.od, s.sezon);
+    if (!naWyp || o.wypozyczenie) o.do = Math.max(o.od, s.sezon); // na wypożyczenie: etap właściciela trwa
   }
   // nowy etap własny zamyka wszystkie otwarte (także etap właściciela po wykupie/transferze z wypożyczenia);
   // nowe wypożyczenie zamyka tylko inne wypożyczenia — etap właściciela trwa
