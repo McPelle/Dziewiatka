@@ -175,7 +175,7 @@ function raportHtml(wyniki) {
   if (!fs.existsSync(path.join(STRONA, "index.html"))) { console.error("Brak builda strony:", STRONA, "— uruchom z --buduj albo podaj --strona"); process.exit(2); }
   const srv = spawn("python3", ["-m", "http.server", String(PORT)], { cwd: STRONA, stdio: "ignore" });
   await czekaj(1500);
-  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const uruchom = () => chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const wybrane = arg("--scenariusze") ? arg("--scenariusze").split(",") : SCENARIUSZE.map((s) => s.id);
   const warianty = (arg("--warianty") ?? "przed,po").split(",");
   const wyniki = [];
@@ -183,13 +183,15 @@ function raportHtml(wyniki) {
   try {
     for (const sc of SCENARIUSZE) if (wybrane.includes(sc.id)) for (const w of warianty) {
       for (let proba = 1; proba <= 3; proba++) { // przy braku pamięci w kontenerze karta bywa ubijana (Target crashed) — ponowienie
-        await przebieg(b, sc, w, wyniki); const ost = wyniki[wyniki.length - 1];
+        const b = await uruchom(); // osobna przeglądarka na przebieg (ubita karta nie psuje kolejnych)
+        try { await przebieg(b, sc, w, wyniki); } catch (e) { wyniki.push({ scenariusz: sc.id, wariant: w, zrzuty: {}, sekwencje: {}, fps: {}, bledy: ["wyjątek: " + e.message.slice(0, 200)] }); }
+        await b.close().catch(() => {}); const ost = wyniki[wyniki.length - 1];
         if (!ost.bledy.some((x) => /crashed|Target closed/i.test(x)) || proba === 3) break;
         log(`  karta ubita (${sc.id}/${w}), ponawiam…`); wyniki.pop(); await czekaj(20000);
       }
       fs.writeFileSync(plikJ, JSON.stringify(wyniki, null, 1)); fs.writeFileSync(path.join(WY, "raport.html"), raportHtml(wyniki));
     }
-  } finally { await b.close(); srv.kill(); }
+  } finally { srv.kill(); }
   log("• raport:", path.join(WY, "raport.html"));
   const zle = wyniki.filter((w) => w.bledy.some((x) => !x.startsWith("konsola"))); process.exit(zle.length ? 1 : 0);
 })();
