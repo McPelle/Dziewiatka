@@ -1,9 +1,45 @@
-Stan: 2026-12-03 15:28
+Stan: 2026-12-03 16:23
 Klubów w grze: 5231
-Z prawdziwym otoczeniem (OSM): 4489
-Z układem obiektu (OSM): 3758
-Rozmiar danych otoczenia: 10.53 MB (base64)
-Nieznalezione / błędy (743) — w grze dostają otoczenie proceduralne z DNA stadionu:
+Z prawdziwym otoczeniem (OSM): 4496 (własne dane: 4494; rezerwy na obiekcie pierwszej drużyny: 2)
+Z układem obiektu (OSM): 3762 (kształty trybun: 854, wpisy obiektów: 3762)
+Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 1
+Rozmiar danych otoczenia: 10.54 MB (base64)
+
+Sposób lokalizacji: adres: 3153, obiekt: 832, obiekt2: 228, adres2: 141, miejscowosc2: 62, miejscowosc: 25, —: 20, abceo+osm: 20, klub: 8, rezerwy: 2, adres_boisko: 2, nazwa_osm: 1, miejscowosc_bez_boiska: 1, boisko_miejscowosci: 1
+
+województwo             kluby  otoczenie   układ   brak
+dolnośląskie              604        556     496     48
+kujawsko-pomorskie        203        173     159     30
+lubelskie                 256        220     180     36
+lubuskie                  231        201     163     30
+mazowieckie               465        411     333     54
+małopolskie               398        255     221    143
+opolskie                  269        245     209     24
+podkarpackie              544        446     317     98
+podlaskie                  76         59      47     17
+pomorskie                 278        204     154     74
+warmińsko-mazurskie       161        137     116     24
+wielkopolskie             474        449     368     25
+zachodniopomorskie        277        231     217     46
+łódzkie                   323        292     229     31
+śląskie                   558        522     479     36
+świętokrzyskie            114         95      74     19
+
+szczebel                kluby  otoczenie   układ   brak
+1                          18         18       5      0
+2                          18         18       7      0
+3                          18         18       4      0
+4                          72         70      31      2
+5                         275        263     241     12
+6                         682        631     549     51
+7                        1479       1279    1092    200
+8                        1990       1637    1357    353
+9                         648        533     449    115
+10                         31         29      27      2
+
+Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (1):
+  miejscowosc_bez_boiska: Barton Barcino
+Nieznalezione / błędy (735) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak_lokalizacji: AMII Nowosolna II Łódź
   brak_lokalizacji: AMII Nowosolna Łódź
   brak_lokalizacji: AP Cassubian Bolszewo
@@ -13,7 +49,6 @@ Nieznalezione / błędy (743) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: AP Team Gliwice
   brak_lokalizacji: AP Żaki Szczecin
   brak_lokalizacji: AS Nowy Dwór Gdański
-  brak_lokalizacji: Agra Zawada (k. Opola)
   brak_lokalizacji: Agricola Klimontów
   brak_lokalizacji: Agro-Chmiel Ujeździec
   brak_lokalizacji: Ajaks Częstochowa
@@ -37,12 +72,10 @@ Nieznalezione / błędy (743) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: BKS Bogucin
   brak_lokalizacji: Babia Góra Sucha Beskidzka
   brak_lokalizacji: Barciczanka Barcice
-  brak_lokalizacji: Barton Barcino
   brak_lokalizacji: Bazalt Piotrowice
   brak_lokalizacji: Bazalt Sulików
   brak_lokalizacji: Bałtyk Gostyń
   brak_lokalizacji: Bałtyk Sztutowo
-  brak_lokalizacji: Beskid Gilowice
   brak_lokalizacji: Biała Gwiazda Krasice
   brak_lokalizacji: Białe Orły Warszawa
   brak_lokalizacji: Bibiczanka Bibice
@@ -75,7 +108,6 @@ Nieznalezione / błędy (743) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Ceramika Muchówka
   brak_lokalizacji: Chełmianka Gdańsk
   brak_lokalizacji: Chełminianka Chełmno
-  brak_lokalizacji: Chojniczanka II Chojnice
   brak_lokalizacji: Chojniczanka III Chojnice
   brak_lokalizacji: Chrobry Drzonowo
   brak_lokalizacji: Cisowianka Drzewce
@@ -202,7 +234,6 @@ Nieznalezione / błędy (743) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Hubal Linów
   brak_lokalizacji: Huragan Przedbórz
   brak_lokalizacji: Husaria Łapczyca
-  brak_lokalizacji: Hutnik II Kraków
   brak_lokalizacji: Hutnik Tur
   brak_lokalizacji: Igliczna Cisew
   brak_lokalizacji: Instal Michałów
@@ -497,7 +528,6 @@ Nieznalezione / błędy (743) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Polonia Markusy
   brak_lokalizacji: Polonia Przemyśl
   brak_lokalizacji: Polonia Raczki
-  brak_lokalizacji: Polonia Warszawa
   brak_lokalizacji: Polonia Środa Śląska
   brak_lokalizacji: Pomorzanin Gdynia
   brak_lokalizacji: Portowiec Gdańsk
@@ -647,7 +677,6 @@ Nieznalezione / błędy (743) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Unia II Skierniewice
   brak_lokalizacji: Unia Klawkowo
   brak_lokalizacji: Unia Leszcze
-  brak_lokalizacji: Unia Miłoradzice
   brak_lokalizacji: Unia Oświęcim
   brak_lokalizacji: Unia Raszowa-Daniec
   brak_lokalizacji: Unia Susz
@@ -689,7 +718,6 @@ Nieznalezione / błędy (743) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Wilkowianka II Wilków
   brak_lokalizacji: Wilkowianka Wilków
   brak_lokalizacji: Wisła Borusowa
-  brak_lokalizacji: Wisła Czarny Dunajec
   brak_lokalizacji: Wisła Jabłonna
   brak_lokalizacji: Wisła Korzeniewo
   brak_lokalizacji: Wisła Nowy Duninów

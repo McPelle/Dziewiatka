@@ -139,7 +139,7 @@ export function sezonPucharow(s: StanGry, sezon = s.sezon): SezonPucharow {
     // terminy: rundy okręgu gracza i etapu wojewódzkiego z kalendarza ZPN (wyrównane do końca)
     const daty = w.rundy.filter((r) => r.etap === "woj" || r.okreg === okreg).map((r) => r.data);
     kar.forEach((r, i) => { r.data = daty[i - (kar.length - daty.length)] ?? daty[0] ?? ""; });
-    return { ...w, rundy: [...inne, ...kar], zwyciezca: zw ?? (p.faza === "regionalny" ? undefined : w.zwyciezca && !zw ? undefined : undefined) };
+    return { ...w, rundy: [...inne, ...kar], zwyciezca: zw, finalista: undefined };
   });
   let sts = baza.sts;
   const karG = rundyZKariery(s, "glowny");
