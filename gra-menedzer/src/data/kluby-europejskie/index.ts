@@ -2,6 +2,7 @@
 // założenia) + uzupełnienia agenta danych (uzupelnienia.ts). Moduł ładowany LENIWIE razem z generatorem pucharów europejskich.
 import { EURO_WSZYSTKIE } from "../europa-kluby";
 import { KLUBY_BAZA } from "./baza";
+export { PUNKTY_POLSKICH } from "./baza";
 import { UZUPELNIENIA } from "./uzupelnienia";
 import type { KlubEuropejski } from "./typy";
 export type { KlubEuropejski, UzupelnienieKlubu, ZawodnikKlubuEuro, StrojeEuro, KompletEuro, OsobaKlubuEuro } from "./typy";

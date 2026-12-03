@@ -9,7 +9,7 @@
 //  • migrujReprezentacje(s)        — ui/zapis.ts (stare zapisy)
 export { stanReprezentacji, reprezentacjeDo, reprezentacjeDnia, reprezentacjeNowySezon, naKadrzePrzedSkladem, migrujReprezentacje, ustawReprezentacje, reprezentacjeAktywne,
   sluchaczeReprezentacji, miejsceRankingu, LIMIT_TYG_R, selekcjoner } from "./studio";
-export { przyjmijOferte, odrzucOferte, rezygnujZKadry, ustawPowolania, moznaProwadzic, tematyKadry } from "./selekcjoner";
+export { przyjmijOfertePZPN, odrzucOfertePZPN, rezygnujZKadry, ustawPowolania, moznaProwadzic, tematyKadry } from "./selekcjoner";
 export { kandydaci, ocenaKandydata } from "./pula";
 export { tabelaGrupy, meczeRozgrywek, oknaSezonu, dataSlownie, dataKrotko } from "./rozgrywki";
 export { KADRY, SZTABY, SCIEZKA_PZPN, PREZES_PZPN } from "./dane";

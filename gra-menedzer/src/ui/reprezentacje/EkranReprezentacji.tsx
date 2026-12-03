@@ -4,7 +4,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { KADRY, KATEGORIE, SCIEZKA_PZPN, SZTABY, dataSlownie, kandydaci, ocenaKandydata, meczeRozgrywek, moznaProwadzic, odrzucOferte, przyjmijOferte, rezygnujZKadry,
+import { KADRY, KATEGORIE, SCIEZKA_PZPN, SZTABY, dataSlownie, kandydaci, ocenaKandydata, meczeRozgrywek, moznaProwadzic, odrzucOfertePZPN, przyjmijOfertePZPN, rezygnujZKadry,
   selekcjoner, stanReprezentacji, tabelaGrupy, ustawPowolania, type Kat, type MeczR } from "../../engine/generatorReprezentacji";
 import { dataGry } from "../../engine/extranet";
 import { IkonaLubEmoji } from "../Ikona";
@@ -160,8 +160,8 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
         <Text style={st.tekst}>Oferta PZPN: {KADRY[o.kat].pelna} (ważna do {dataSlownie(o.wazna)})</Text>
         <Text style={st.maly}>{o.powod} Cele: {o.cele.join("; ")}</Text>
         <View style={[st.wiersz, { gap: 8, marginTop: 6 }]}>
-          <Pressable style={st.przyciskMaly} onPress={() => odsw(przyjmijOferte(s, st0))}><Text style={st.przyciskMalyTekst}>Przyjmuję</Text></Pressable>
-          <Pressable style={st.przyciskMaly} onPress={() => odsw(odrzucOferte(s, st0))}><Text style={st.przyciskMalyTekst}>Odmawiam</Text></Pressable>
+          <Pressable style={st.przyciskMaly} onPress={() => odsw(przyjmijOfertePZPN(s, st0))}><Text style={st.przyciskMalyTekst}>Przyjmuję</Text></Pressable>
+          <Pressable style={st.przyciskMaly} onPress={() => odsw(odrzucOfertePZPN(s, st0))}><Text style={st.przyciskMalyTekst}>Odmawiam</Text></Pressable>
         </View>
       </View>}
       {g ? <View>

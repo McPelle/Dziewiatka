@@ -81,7 +81,7 @@ export function decyzjePZPN(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR):
 
 /** Zmiana sezonu: rotacja trenerów kadr młodzieżowych, wygasanie ofert. */
 export function sezonSelekcjonera(s: StanGry, st: StanReprezentacji): string | null {
-  if (st.oferta && st.oferta.wazna < `${st.sezon}-07-01`) odrzucOferte(s, st);
+  if (st.oferta && st.oferta.wazna < `${st.sezon}-07-01`) odrzucOfertePZPN(s, st);
   const r = losStaly(s, `rotacja|${st.sezon}`);
   for (const kat of ["U20", "U19", "U18", "U17", "U16", "U15"] as Kat[]) {
     if (st.gracz?.kat === kat) continue;
@@ -91,14 +91,14 @@ export function sezonSelekcjonera(s: StanGry, st: StanReprezentacji): string | n
 }
 
 /** Gracz przyjmuje ofertę PZPN. */
-export function przyjmijOferte(s: StanGry, st: StanReprezentacji): string | null {
+export function przyjmijOfertePZPN(s: StanGry, st: StanReprezentacji): string | null {
   const o = st.oferta; if (!o) return null;
   st.oferta = undefined;
   st.gracz = { kat: o.kat, od: isoD(dataGry(s)), cele: o.cele, mecze: 0, w: 0, r: 0, p: 0, ocena: 60, reczne: {} };
   (st.selekcjonerzy ??= {})[o.kat] = s.trener || "Ty";
   return `✍ Zostajesz selekcjonerem kadry ${KADRY[o.kat].nazwa}! Cele PZPN: ${o.cele.join("; ")}.`;
 }
-export function odrzucOferte(s: StanGry, st: StanReprezentacji): string | null {
+export function odrzucOfertePZPN(s: StanGry, st: StanReprezentacji): string | null {
   const o = st.oferta; if (!o) return null;
   st.oferta = undefined;
   const nowy = nowyNazwisko(s, o.kat, o.data); (st.selekcjonerzy ??= {})[o.kat] = nowy;

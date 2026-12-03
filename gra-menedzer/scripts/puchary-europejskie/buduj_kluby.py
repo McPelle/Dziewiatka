@@ -58,15 +58,22 @@ def slug(t: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
 
 
+PL = {"Legia Warsaw": "Legia Warszawa", "Lech Poznan": "Lech Poznań", "Raków Czestochowa": "Raków Częstochowa",
+      "Jagiellonia Bialystok": "Jagiellonia Białystok", "Wisla Kraków": "Wisła Kraków", "Slask Wroclaw": "Śląsk Wrocław",
+      "Pogon Szczecin": "Pogoń Szczecin", "Lechia Gdansk": "Lechia Gdańsk"}
+
+
 def main():
     wiersze = []
+    polskie = []
     for linia in open(os.path.join(TU, "zrodla", "kassiesa_trank2026.tsv"), encoding="utf-8"):
         c = linia.rstrip("\n").split("\t")
         if len(c) < 10 or c[3] not in KOD:
             continue
         kraj = KOD[c[3]]
-        if kraj == "POL":
-            continue  # polskie kluby są w świecie gry (sila z kadr)
+        if kraj == "POL":  # polskie kluby są w świecie gry (siła z kadr) — tu tylko ich punkty UEFA
+            polskie.append((PL.get(c[2], c[2]), [float(x) if x else -1.0 for x in c[4:9]]))
+            continue
         pkt = [float(x) if x else -1.0 for x in c[4:9]]
         p5 = sum(x for x in pkt if x > 0)
         sila = 28.25 + 6.02 * math.log(1 + p5) + 6.47 * math.log(1 + W5[kraj])
@@ -85,6 +92,11 @@ def main():
         pk = ", ".join(("%g" % x) for x in p)
         out.append(f'  ["{i}", "{n}", "{o}", "{k}", [{pk}], {s}],')
     out.append("];")
+    out.append("/** Punkty UEFA polskich klubów 2021/22–2025/26 (nazwy jak w grze) — do współczynnika klubowego (rozstawienia). */")
+    out.append("export const PUNKTY_POLSKICH: Record<string, [number, number, number, number, number]> = {")
+    for n, p in polskie:
+        out.append(f'  "{n}": [{", ".join(("%g" % x) for x in p)}],')
+    out.append("};")
     open(WY, "w", encoding="utf-8").write("\n".join(out) + "\n")
     print(f"zapisano {len(wiersze)} klubów → {WY}")
 

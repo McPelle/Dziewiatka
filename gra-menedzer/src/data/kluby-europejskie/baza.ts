@@ -426,3 +426,14 @@ export const KLUBY_BAZA: WierszBazy[] = [
   ["ISL-vestri", "Vestri", "Vestri", "ISL", [-1, -1, -1, -1, -1], 48],
   ["CZE-hradec-kralove", "Hradec Králové", "Hradec Králové", "CZE", [-1, -1, -1, -1, -1], 63],
 ];
+/** Punkty UEFA polskich klubów 2021/22–2025/26 (nazwy jak w grze) — do współczynnika klubowego (rozstawienia). */
+export const PUNKTY_POLSKICH: Record<string, [number, number, number, number, number]> = {
+  "Legia Warszawa": [4, -1, 9, 15.5, 4],
+  "Lech Poznań": [-1, 14, 2, -1, 11.25],
+  "Raków Częstochowa": [2.5, 2.5, 3, -1, 14.25],
+  "Jagiellonia Białystok": [-1, -1, -1, 14, 8],
+  "Wisła Kraków": [-1, -1, -1, 2.5, -1],
+  "Śląsk Wrocław": [2, -1, -1, 2, -1],
+  "Pogoń Szczecin": [1.5, 1.5, 2, -1, -1],
+  "Lechia Gdańsk": [-1, 1.5, -1, -1, -1],
+};

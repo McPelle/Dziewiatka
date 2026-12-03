@@ -17,8 +17,6 @@ export const dataKrotko = (t: string) => { const d = zIso(t); return `${d.getDat
 
 /** Ziarno kariery — stałe dla zapisu (wygląd trenera / pierwszy klub), więc ta sama kariera = te same losowania i wyniki. */
 export const ziarno = (s: StanGry) => String((s as { trenerSeed?: string }).trenerSeed ?? `${s.trener ?? ""}|${s.startPoziom ?? ""}`);
-/** Los z licznikiem (kolejne zdarzenia różne). */
-export function losR(s: StanGry, st: StanReprezentacji, kontekst: string): Rng { st.n = (st.n + 1) >>> 0; return rng(`repr|${ziarno(s)}|${kontekst}|${st.n}`); }
 /** Los stały dla rzeczy (mecz, losowanie) — niezależny od kolejności przetwarzania. */
 export const losStaly = (s: StanGry, klucz: string): Rng => rng(`repr-s|${ziarno(s)}|${klucz}`);
 
@@ -61,8 +59,6 @@ export function nowyMecz(st: StanReprezentacji, roz: RozgrywkiR, m: Omit<MeczR, 
 }
 
 // ——— symulacja wyniku ———
-/** Siła drużyny w kategorii; Polska — z powołanej kadry (polskaSila), rywale — z tabeli krajów. */
-export function silaDruzyny(n: string, kat: Kat, polska?: number): number { return n === "Polska" && polska != null ? polska : mlodziezowaSila(n, kat); }
 
 /** Wynik meczu z siły (Poisson). Atut własnego boiska ~0,3 gola; mecz na neutralnym terenie bez atutu. */
 export function symulujWynik(r: Rng, sD: number, sG: number, neutralny = false, pucharowy = false): { gd: number; gg: number; karne?: [number, number]; dogrywka?: boolean } {
@@ -116,7 +112,6 @@ export function miejsce(st: StanReprezentacji, roz: RozgrywkiR, druzyna: string)
   return tabelaGrupy(st, roz, g).findIndex((x) => x.d === druzyna) + 1;
 }
 export function meczeRozgrywek(st: StanReprezentacji, roz: RozgrywkiR): MeczR[] { return roz.mecze.map((id) => st.mecze[id]).filter(Boolean).sort((a, b) => a.data.localeCompare(b.data)); }
-export const rozegrane = (st: StanReprezentacji, roz: RozgrywkiR) => meczeRozgrywek(st, roz).every((m) => m.gd != null);
 
 /** Szybka symulacja grupy bez zapisywania meczów (pozostałe grupy eliminacji / turnieju) — zwraca kolejność. */
 export function szybkaGrupa(r: Rng, druzyny: string[], kat: Kat, dwumecz: boolean): string[] { return szybkaGrupaPkt(r, druzyny, kat, dwumecz).map((x) => x[0]); }

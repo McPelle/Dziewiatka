@@ -59,6 +59,4 @@ export function kadraZRecznego(s: StanGry, st: StanReprezentacji, zg: Zgrupowani
   return ids.map((id) => map.get(id)).filter((k): k is Kandydat => !!k && !k.kontuzja).slice(0, KADRY[zg.kat].kadra).map((k) => ({ id: k.id, poz: k.poz, klub: k.klub }));
 }
 
-/** Czy klub musi zwolnić zawodnika (zał. 1 RSTP FIFA) — okno FIFA / turniej finałowy, albo klub polski (uchwała PZPN). */
-export function obowiazekZwolnienia(zg: ZgrupowanieR, klubPolski: boolean): boolean { return zg.obowiazkowe || klubPolski; }
 export type { Kat };
