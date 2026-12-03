@@ -2,7 +2,7 @@ AUDYT WOJEWÓDZTW (teraz)
 
 STADIONY (ze źródła / nazwa własna / pojemność / oba):
   dolnośląskie          593  100% / 85% / 99% / 99%
-  kujawsko-pomorskie    199  98% / 84% / 75% / 74%
+  kujawsko-pomorskie    198  98% / 84% / 75% / 74%
   lubelskie             250  99% / 74% / 73% / 72%
   lubuskie              226  100% / 80% / 99% / 99%
   łódzkie               315  99% / 79% / 73% / 73%
@@ -11,7 +11,7 @@ STADIONY (ze źródła / nazwa własna / pojemność / oba):
   opolskie              265  97% / 80% / 48% / 47%
   podkarpackie          535  87% / 81% / 30% / 30%
   podlaskie              71  97% / 48% / 97% / 94%
-  pomorskie             272  90% / 81% / 74% / 69%
+  pomorskie             272  90% / 81% / 74% / 70%
   śląskie               544  100% / 93% / 78% / 78%
   świętokrzyskie        106  94% / 85% / 52% / 52%
   warmińsko-mazurskie   159  98% / 47% / 96% / 94%
@@ -66,7 +66,6 @@ Braki wg województwa (brak/klubów):
   podkarpackie         stroje (komplety)   518/535
   śląskie              stroje (komplety)   503/544
   wielkopolskie        stroje bramkarza    463/463
-  wielkopolskie        otoczenie OSM       463/463
   mazowieckie          stroje bramkarza    443/450
   wielkopolskie        stroje (komplety)   428/463
   mazowieckie          stroje (komplety)   402/450
@@ -82,7 +81,6 @@ Braki wg województwa (brak/klubów):
   opolskie             stroje bramkarza    260/265
   pomorskie            stroje bramkarza    259/272
   zachodniopomorskie   stroje bramkarza    259/271
-  lubelskie            otoczenie OSM       250/250
   dolnośląskie         barwy prawdziwe     249/593
   opolskie             stroje (komplety)   248/265
   lubelskie            stroje bramkarza    247/250
@@ -92,9 +90,9 @@ Braki wg województwa (brak/klubów):
   lubuskie             stroje bramkarza    225/226
   lubuskie             stroje (komplety)   204/226
   łódzkie              rok założenia       204/315
-  kujawsko-pomorskie   stroje bramkarza    186/199
+  kujawsko-pomorskie   stroje bramkarza    185/198
   dolnośląskie         rok założenia       179/593
-  kujawsko-pomorskie   stroje (komplety)   173/199
+  kujawsko-pomorskie   stroje (komplety)   172/198
   wielkopolskie        barwy prawdziwe     158/463
   warmińsko-mazurskie  stroje bramkarza    146/159
   małopolskie          otoczenie OSM       145/387
@@ -111,6 +109,7 @@ Braki wg województwa (brak/klubów):
   świętokrzyskie       stroje (komplety)    96/106
   łódzkie              barwy prawdziwe      91/315
   małopolskie          pojemność            91/387
+  lubelskie            otoczenie OSM        87/250
   łódzkie              pojemność            86/315
   pomorskie            otoczenie OSM        85/272
   opolskie             rok założenia        83/265
@@ -120,35 +119,36 @@ Braki wg województwa (brak/klubów):
   lubelskie            pojemność            68/250
   świętokrzyskie       barwy prawdziwe      68/106
   podlaskie            stroje bramkarza     67/71
+  pomorskie            rok założenia        58/272
   podlaskie            stroje (komplety)    57/71
-  pomorskie            rok założenia        57/272
   świętokrzyskie       rok założenia        55/106
   mazowieckie          otoczenie OSM        54/450
   świętokrzyskie       pojemność            51/106
-  kujawsko-pomorskie   pojemność            49/199
+  kujawsko-pomorskie   pojemność            49/198
   lubuskie             barwy prawdziwe      49/226
   dolnośląskie         otoczenie OSM        48/593
+  wielkopolskie        otoczenie OSM        46/463
   zachodniopomorskie   otoczenie OSM        46/271
   lubelskie            barwy prawdziwe      41/250
   wielkopolskie        herb oryginalny      39/463
+  pomorskie            barwy prawdziwe      37/272
   śląskie              otoczenie OSM        37/544
-  pomorskie            barwy prawdziwe      35/272
   pomorskie            adres                33/272
-  kujawsko-pomorskie   rok założenia        32/199
+  kujawsko-pomorskie   rok założenia        31/198
   łódzkie              otoczenie OSM        31/315
-  kujawsko-pomorskie   otoczenie OSM        30/199
+  kujawsko-pomorskie   otoczenie OSM        30/198
   lubuskie             otoczenie OSM        30/226
   małopolskie          adres                28/387
-  pomorskie            stadion              27/272
+  pomorskie            stadion              26/272
   opolskie             otoczenie OSM        25/265
   mazowieckie          pojemność            24/450
   warmińsko-mazurskie  otoczenie OSM        24/159
-  kujawsko-pomorskie   barwy prawdziwe      21/199
+  kujawsko-pomorskie   barwy prawdziwe      21/198
   małopolskie          rok założenia        21/387
   świętokrzyskie       otoczenie OSM        19/106
   zachodniopomorskie   barwy prawdziwe      19/271
   małopolskie          stadion              18/387
-  kujawsko-pomorskie   adres                17/199
+  kujawsko-pomorskie   adres                17/198
   łódzkie              herb oryginalny      16/315
   podlaskie            otoczenie OSM        16/71
   warmińsko-mazurskie  barwy prawdziwe      16/159
@@ -166,7 +166,7 @@ Braki wg województwa (brak/klubów):
   świętokrzyskie       stadion               6/106
   świętokrzyskie       adres                 6/106
   małopolskie          barwy prawdziwe       5/387
-  kujawsko-pomorskie   stadion               4/199
+  kujawsko-pomorskie   stadion               4/198
   łódzkie              stadion               4/315
   łódzkie              adres                 4/315
   podlaskie            rok założenia         4/71
@@ -175,7 +175,6 @@ Braki wg województwa (brak/klubów):
   świętokrzyskie       herb oryginalny       3/106
   warmińsko-mazurskie  stadion               3/159
   warmińsko-mazurskie  adres                 3/159
-  dolnośląskie         herb oryginalny       2/593
   lubelskie            stadion               2/250
   lubelskie            adres                 2/250
   lubuskie             pojemność             2/226
@@ -184,13 +183,12 @@ Braki wg województwa (brak/klubów):
   podlaskie            stadion               2/71
   podlaskie            adres                 2/71
   podlaskie            pojemność             2/71
-  śląskie              herb oryginalny       2/544
+  dolnośląskie         herb oryginalny       1/593
   dolnośląskie         współrzędne           1/593
-  kujawsko-pomorskie   herb oryginalny       1/199
   lubelskie            herb oryginalny       1/250
   mazowieckie          stadion               1/450
   mazowieckie          adres                 1/450
-  opolskie             herb oryginalny       1/265
+  śląskie              herb oryginalny       1/544
   śląskie              współrzędne           1/544
   wielkopolskie        współrzędne           1/463
   zachodniopomorskie   pojemność             1/271

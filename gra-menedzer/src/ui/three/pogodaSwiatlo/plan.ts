@@ -95,7 +95,7 @@ export function planPogodySwiatla(w: WejsciePlanu): PlanPogodySwiatla {
 
   // ——— zachmurzenie ———
   const zGenZachm = d ? d.zachm : 0.3 + losDnia(dna, 1) * 0.3;
-  const zachm = pogoda === "deszcz" ? Math.max(0.86, zGenZachm) : pogoda === "snieg" ? Math.max(0.9, zGenZachm) : pogoda === "mgla" ? 1 : Math.min(0.72, zGenZachm);
+  const zachm = pogoda === "deszcz" ? Math.max(0.86, zGenZachm) : pogoda === "snieg" ? Math.max(0.9, zGenZachm) : pogoda === "mgla" ? 1 : zGenZachm <= 0.6 ? zGenZachm : 0.42 + (zGenZachm - 0.6) * 0.4; // „słońce” z warunków meczu: najwyżej przejaśnienia
 
   // ——— opad ———
   let opad: PlanPogodySwiatla["opad"] = { rodzaj: "brak", natezenie: 0, mzawka: false };
@@ -139,6 +139,7 @@ export function planPogodySwiatla(w: WejsciePlanu): PlanPogodySwiatla {
   const mokreKody = new Set(["mokra", "miekka", "ciezka", "blotnista", "kaluze", "zalana", "rozmarzajaca"]);
   let mokro = pogoda === "deszcz" ? 0.55 + opad.natezenie * 0.45 : sb && mokreKody.has(sb.kod) ? 0.45 : pogoda === "mgla" ? 0.25 : 0;
   if (pogoda === "snieg" && !sniegNaPlycie) mokro = 0.3;
+  if (pogoda === "slonce") mokro *= 0.6; // po porannym deszczu murawa przesycha do meczu
   const kaluze = (sb ? sb.kod === "kaluze" || sb.kod === "zalana" || (sb.kod === "blotnista" && opad.natezenie > 0.5) : false) || (pogoda === "deszcz" && opad.natezenie > 0.75 && pr.drenaz < 0.7);
   const szron = !sniegNaPlycie && temp <= 1 && pogoda !== "deszcz" && (wysSt < 10 || pogoda === "mgla") ? ogr(0.35 + (1 - temp) * 0.08) : 0;
 
@@ -161,7 +162,7 @@ export function planPogodySwiatla(w: WejsciePlanu): PlanPogodySwiatla {
     pogoda === "slonce" ? (zachm < 0.3 ? "pogodnie" : "przejaśnienia") : pogoda === "deszcz" ? (opad.mzawka ? "mżawka" : opad.natezenie > 0.8 ? "ulewa" : "deszcz") : pogoda === "snieg" ? (opad.natezenie > 0.8 ? "śnieżyca" : "śnieg") : "mgła",
     `zachm. ${Math.round(zachm * 100)}%`, `wiatr ${Math.round(kmh)} km/h (porywy ${Math.round(porywy)}) z ${Math.round(zKierunku)}°`,
     gestosc > 0 ? `mgła ${dolina ? "w dolinie " : ""}${Math.round(gestosc * 100)}% (widać ~${widocznosc} m)` : "",
-    `murawa: ${sb?.nazwa ?? "—"}${kaluze ? ", kałuże" : ""}${odsniezona ? ", odśnieżona" : ""}${sniegWokol ? `, śnieg wokół${pokrywaCm ? ` ${pokrywaCm} cm` : ""}` : ""}`,
+    `murawa: ${pogoda === "deszcz" && !(sb && mokreKody.has(sb.kod)) ? "mokra murawa" : sb?.nazwa ?? "—"}${kaluze ? ", kałuże" : ""}${odsniezona ? ", odśnieżona" : ""}${sniegWokol ? `, śnieg wokół${pokrywaCm ? ` ${pokrywaCm} cm` : ""}` : ""}`,
     obiektMa ? (wlaczone ? "jupitery włączone" : "jupitery wyłączone") : "brak masztów — dzienne światło",
   ].filter(Boolean).join(" · ");
 

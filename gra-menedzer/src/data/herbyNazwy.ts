@@ -276,7 +276,7 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Krupiński Suszec": "nowy-sla-krupinski-suszec",
   "LKS Gardawice": "nowy-sla-lks-gardawice",
   "Znicz Jankowice": "nowy-sla-znicz-jankowice",
-  "Siódemka Tychy": "nowy-sla-siodemka-tychy",
+  "Siódemka Tychy": "nowy-sla-siodemka-tychy", // https://futbolowe.abceo.pl/klub/siodemka-tychy — herb klubu „Siódemka Tychy” (wcześniej logo akademii „Akademia Młodych Mistrzów”)
   "Stal Chełm Śląski": "nowy-sla-stal-chelm-slaski",
   "APN SMS Tychy": "nowy-sla-apn-sms-tychy",
   "Polonia Międzyrzecze": "nowy-sla-polonia-miedzyrzecze",

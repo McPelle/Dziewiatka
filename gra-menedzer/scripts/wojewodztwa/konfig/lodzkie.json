@@ -102,9 +102,9 @@
     2
   ],
   "nazwyOficjalne": {
-    "OKR": "Klasa Okręgowa grupa {nr} ({et})",
-    "A": "Klasa A grupa {nr} (ŁZPN)",
-    "B": "Klasa B grupa {nr} (ŁZPN)",
+    "OKR": "Klasa okręgowa \"Decathlon\" Grupa {nr} ({et})",
+    "A": "Klasa A \"Decathlon\" Grupa {nr} (ŁZPN)",
+    "B": "Klasa B Grupa {nr} (ŁZPN)",
     "IV": "IV Liga (ŁZPN)"
   },
   "etykiety": {},
@@ -132,7 +132,7 @@
   "braki": [
     "Szczegóły rund PP ŁZPN (§7: „zostaną przedstawione w późniejszym terminie”) — nieopublikowane; struktura z terminarzy regiowyniki.pl."
   ],
-  "nazwyOficjalneZrodlo": "Aneks nr 1 do RR ŁZPN 2026/27 (uchwała XXVI/9/2026) § 2: IV Liga, Klasa Okręgowa grupa 1–4, Klasa A grupa 1–8, Klasa B grupa 1–12",
+  "nazwyOficjalneZrodlo": "lzpn.org/terminarze-i-tabele/ (sekcja „Seniorzy 2026/2027”, odczyt 03.12.2026): „IV Liga”, „Klasa okręgowa \"Decathlon\" Grupa 1–4”, „Klasa A \"Decathlon\" Grupa 1–8”, „Klasa B Grupa 1–12” — https://lzpn.org/terminarze-i-tabele/ ; IV liga bez sponsora tytularnego w 2026/27 („IV Liga \"Betcris\"” tylko w sekcji Seniorzy 2024/2025; Betcris pozostaje wyłącznie banerem na stronie ŁZPN); Aneks nr 1 do RR ŁZPN 2026/27 (uchwała XXVI/9/2026) § 2",
   "zmianyPuchar": {
     "limit": 7,
     "dogr": 0,

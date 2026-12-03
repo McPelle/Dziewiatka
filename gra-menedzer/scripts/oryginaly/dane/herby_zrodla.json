@@ -1655,5 +1655,23 @@
   "tryb": "nowy plik",
   "plik": "assets/herby/oryginaly/iskra-szemud.png",
   "data": "2026-12-03"
+ },
+ "nowy-sla-siodemka-tychy": {
+  "klub": "Siódemka Tychy",
+  "druzyny": [
+   "Siódemka Tychy",
+   "Siódemka II Tychy"
+  ],
+  "woj": "śląskie",
+  "zrodlo": "https://futbolowe.abceo.pl/klub/siodemka-tychy (herb https://futbolowe.abceo.pl/images/kluby/siodemka-tychy.png); ten sam znak z napisem SIÓDEMKA TYCHY w tabeli klasy A Tychy 2026/27: https://static.regiowyniki.pl/flags/4744.jpg",
+  "url": "https://futbolowe.abceo.pl/images/kluby/siodemka-tychy.png",
+  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze",
+  "typ": "abceo",
+  "tryb": "podmiana pliku w miejscu",
+  "powod": [
+   "poprzedni plik: logo akademii (Akademia Młodych Mistrzów), nie herb klubu seniorów"
+  ],
+  "plik": "assets/herby/nowy-sla-siodemka-tychy.png",
+  "data": "2026-12-03"
  }
 }

@@ -7,7 +7,7 @@
 import type * as THREE from "three";
 
 export interface UstawieniaStudia { tv?: boolean; data?: string; godz?: string; jakosc?: number; /** bez wyjścia z tunelu */ bezWyjscia?: boolean; /** maks. krok czasu sceny [s] (domyślnie 0,05) */ dtMaks?: number;
-  /** studio pogody i światła: nadpisanie nawierzchni / oświetlenia obiektu (zrzuty scenariuszy) */ pogodaSwiatlo?: { murawa?: "podgrzewana" | "naturalna" | "sztuczna"; oswietlenie?: boolean } }
+  /** studio pogody i światła: nadpisanie nawierzchni / oświetlenia obiektu (zrzuty scenariuszy) */ pogodaSwiatlo?: { murawa?: "podgrzewana" | "naturalna" | "sztuczna"; oswietlenie?: boolean; /** wyłącz studio (pomiar „przed”) */ wylacz?: boolean } }
 
 export const ustawieniaStudia = (): UstawieniaStudia | null => {
   try { const t = typeof window !== "undefined" ? window.localStorage?.getItem("dz_studio") : null; return t ? JSON.parse(t) as UstawieniaStudia : null; } catch { return null; }
