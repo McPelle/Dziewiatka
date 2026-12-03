@@ -25,7 +25,7 @@ export const WM_IV: KlubDane[] = [
   k("Naki Olsztyn", "Olsztyn", "NO", "Boisko UKS Naki", "Juliana Tuwima 22, Olsztyn"),
   k("Mamry Giżycko", "Giżycko", "MG", "Stadion MOSiR w Giżycku", "Moniuszki 5, Giżycko"), // stadion: https://www.europlan-online.de/stadion-miejski-o%2526%2523347rodek-sportu-i-rekreacji/stadion-19725.html
   k("Zatoka Braniewo", "Braniewo", "ZB", "Stadion im. Czesława Staszczyńskiego", "Botaniczna 4, Braniewo"),
-  k("Polonia Pasłęk", "Pasłęk", "PP", "Stadion Miejski", "Kraszewskiego 2, Pasłęk"),
+  k("Polonia Pasłęk", "Pasłęk", "PP", "Stadion Miejski w Pasłęku im. Jana Pawła II", "Kraszewskiego 2, Pasłęk"), // stadion: https://stadiumdb.com/stadiums/pol/stadion_polonii_paslek
 ];
 
 // Klasa Okręgowa Grupa 1 (16) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Warminsko-Mazurskie/Klasa_okregowa/warminsko-mazurska_I/
@@ -37,7 +37,7 @@ export const WM_OKR_1: KlubDane[] = [
   k("Olimpia Olsztynek", "Olsztynek", "OO", "Stadion Miejski w Olsztynku", "Zajęcza 2, Olsztynek"), // stadion: https://www.europlan-online.de/stadion-miejski-w-olsztynku/stadion-11554.html
   k("Orzeł Janowiec Kościelny", "Janowiec Kościelny", "OJK", "Stadion LKS Orzeł", "Kuce 3, Janowiec Kościelny"),
   k("GKS Stawiguda", "Stawiguda", "GS", "Stadion Gminny w Stawigudzie", "Olsztyńska 10, Stawiguda"), // stadion: https://www.europlan-online.de/stadion-gminny-w-stawigudzie/stadion-78970.html
-  k("Czarni Olecko", "Olecko", "CO", "Stadion MOSiR", "Parkowa 1, Olecko"),
+  k("Czarni Olecko", "Olecko", "CO", "Stadion Miejski w Olecku", "Parkowa 1, Olecko"), // stadion: https://stadiumdb.com/stadiums/pol/stadion_miejski_w_olecku
   k("Stomil II Olsztyn", "Olsztyn", "SO3"),
   k("Victoria Bartoszyce", "Bartoszyce", "VB", "Stadion Miejski im. Kazimierza Górskiego", "Sportowa 23, Bartoszyce"),
   k("Orzeł Czerwonka", "Czerwonka", "OC", "Stadion Wiejski w Czerwonce", "96, Czerwonka"), // stadion: https://www.europlan-online.de/stadion-wiejski-w-czerwonce/stadion-79246.html
@@ -90,7 +90,7 @@ export const WM_A_1: KlubDane[] = [
 export const WM_A_2: KlubDane[] = [
   k("Sokół II Ostróda", "Ostróda", "SO4", "Boisko Miejskie", "Plebiscytowa 50, Ostróda"),
   k("Pomowiec Gronowo Elbląskie", "Gronowo Elbląskie", "PGE", "Boisko GLKS Pomowiec", "Osiedlowa 6, Gronowo Elbląskie"),
-  k("Polonia II Pasłęk", "Pasłęk", "PP3", "Stadion Miejski", "Kraszewskiego 2, Pasłęk"),
+  k("Polonia II Pasłęk", "Pasłęk", "PP3", "Stadion Miejski w Pasłęku im. Jana Pawła II", "Kraszewskiego 2, Pasłęk"), // stadion: https://stadiumdb.com/stadiums/pol/stadion_polonii_paslek
   k("Syrena Młynary", "Młynary", "SM", "Stadion Miejski w Młynarach", "Dworcowa, Młynary"), // stadion: https://www.europlan-online.de/stadion-miejski-w-m%25C5%2582ynarach/stadion-78866.html
   k("Ewingi Zalewo", "Zalewo", "EZ", "Stadion Miejski w Zalewie", "Targowa 5, Zalewo"), // stadion: https://www.europlan-online.de/stadion-miejski-w-zalewie/stadion-78834.html
   k("Agat Jegłownik", "Jegłownik", "AJ", "Boisko LKS Agat", "Nogatu 15, Jegłownik"),

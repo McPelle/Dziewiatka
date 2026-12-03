@@ -151,15 +151,15 @@
    "strona": "https://bazaherbow.pl/",
    "opis": "bazaherbow.pl — ten sam herb bez tła (zamiast pliku z tłem), wybrany po obejrzeniu"
   },
-  "1258": {
-   "url": "https://static.futbolowo.pl/assets/300/2/e/dcd9f95e4b5c7f9480d8b2a9f833c56c8533a2.png",
-   "strona": "https://lazy-lazowianka.futbolowo.pl/",
-   "opis": "futbolowo.pl: Łazowianka Łazy (k. Jarosławia) — strona klubu, B Klasa Jarosław 2026/27 (z LKS Munina, Olimpia Boratyn)"
-  },
   "10016": {
    "url": "https://static.futbolowo.pl/assets/300/3/c/17ee5811f185bf1e9dba26d02fa7b40482e2e3.png",
    "strona": "https://lazy-lazowianka.futbolowo.pl/club/38549",
    "opis": "futbolowo.pl: LKS Munina (klub 38549, B Klasa Jarosław 2026/27); ten sam znak co Delin Munina w bazaherbow.pl (poprzednia nazwa), napis LKS MUNINA"
+  },
+  "1258": {
+   "url": "https://static.futbolowo.pl/assets/300/2/e/dcd9f95e4b5c7f9480d8b2a9f833c56c8533a2.png",
+   "strona": "https://lazy-lazowianka.futbolowo.pl/",
+   "opis": "futbolowo.pl: Łazowianka Łazy (k. Jarosławia) — strona klubu, B Klasa Jarosław 2026/27 (z LKS Munina, Olimpia Boratyn). UWAGA: wyszukiwarka futbolowo daje Łazowiankę Łazy (1923) z Łaz k. Zawiercia (B Klasa Sosnowiec) — inny klub"
   }
  },
  "wielkopolskie": {

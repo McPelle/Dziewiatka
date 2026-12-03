@@ -1220,11 +1220,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           } else if (u.br && trzymaj > 0 && murIds.length && p.rig) gest(p, Math.sign(bz - p.g.position.z) * k > 0 ? 1 : 0, [Math.sign(bz - p.g.position.z) * 0.6, 0.35, 0.7]); // bramkarz ustawia mur
         }
         if (gkNurek) { gkNurek.t -= dtg || dt * 0.3; if (gkNurek.t <= 0) gkNurek = null; }
-        // separacja: zawodnicy nie przenikają się (min. ~0,9 m), poza zawodnikiem przy piłce
+        // separacja: zawodnicy nie przenikają się (min. ~0,9 m — więcej dla masywnych), poza zawodnikiem przy piłce
         { const lista = ukladCache.map((u) => postacie.get(u.id)!).filter((p) => p && p !== lezacy);
           for (let i = 0; i < lista.length; i++) for (let j = i + 1; j < lista.length; j++) {
             const a = lista[i].g.position, b = lista[j].g.position, dx = b.x - a.x, dz = b.z - a.z, d2 = dx * dx + dz * dz;
-            if (d2 > 0.81 || d2 < 1e-6) continue; const d = Math.sqrt(d2), push = (0.9 - d) * 0.5 * Math.min(1, dt * 8) / d;
+            const dm = ((lista[i].g.userData.sylwetka?.promien ?? 0.3) + (lista[j].g.userData.sylwetka?.promien ?? 0.3)) * 1.5; // obrys z budowy ciała (sylwetka3d): masywni dalej
+            if (d2 > dm * dm || d2 < 1e-6) continue; const d = Math.sqrt(d2), push = (dm - d) * 0.5 * Math.min(1, dt * 8) / d;
             a.x -= dx * push; a.z -= dz * push; b.x += dx * push; b.z += dz * push;
           } }
         // zawodnicy, którzy zeszli z boiska (zmiana, czerwona), schodzą do ławki; nowi rezerwowi z ławki wstają

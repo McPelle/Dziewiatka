@@ -12,18 +12,18 @@ export const DOL_IV: KlubDane[] = [
   k("Lechia Dzierżoniów", "Dzierżoniów", "LD", "Stadion im. Jerzego Michałowicza", "Wrocławska 47, Dzierżoniów"),
   k("Piast Żmigród", "Żmigród", "PŻ", "Stadion OSiR", "Sportowa 13, Żmigród"),
   k("Chrobry II Głogów", "Głogów", "CG", "Stadion Miejski Chrobry Głogów - boisko boczne", "Wita Stwosza 3, Głogów"),
-  k("Górnik Złotoryja", "Złotoryja", "GZ", "Stadion Miejski", "Sportowa 7, Złotoryja"),
+  k("Górnik Złotoryja", "Złotoryja", "GZ", "Stadion ZKS Górnik Złotoryja", "Sportowa 7, Złotoryja"), // stadion: OSM https://www.openstreetmap.org/way/193530863
   k("GKS Raciborowice", "Raciborowice Górne", "GR", "Stadion GKS Cement", "Raciborowice Górne 196d"),
-  k("Orzeł Ząbkowice Śląskie", "Ząbkowice Śląskie", "OZŚ", "Stadion OSiR", "Kusocińskiego 17, Ząbkowice Śląskie"),
+  k("Orzeł Ząbkowice Śląskie", "Ząbkowice Śląskie", "OZŚ", "Stadion OSiR w Ząbkowicach Śląskich", "Kusocińskiego 17, Ząbkowice Śląskie"), // stadion: https://pl.wikipedia.org/wiki/Orzeł_Ząbkowice_Śląskie
   k("GKS Mirków/Długołęka", "Mirków", "GMD", "Boisko GKS Mirków", "Kiełczowska, Mirków"),
   k("AKS Strzegom", "Strzegom", "AS", "Stadion OSiR", "Mickiewicza 2, Strzegom"),
   k("Błyskawica Gać", "Gać", "BG", "Boisko LKS Błyskawica", "Gać 8a"),
   k("Polonia Środa Śląska", "Środa Śląska", "PŚŚ", "Stadion Miejski", "Konstytucji 3-go Maja 4, Środa Śląska"),
   k("WKS Wierzbice", "Wierzbice", "WW", "Boisko WKS Wierzbice", "Tarnopolska 21, Wierzbice"),
-  k("Moto Jelcz Oława", "Oława", "MJO", "Stadion Miejski", "Sportowa 1, Oława"),
+  k("Moto Jelcz Oława", "Oława", "MJO", "Stadion Oławskiego Centrum Kultury Fizycznej", "Sportowa 1, Oława"), // stadion: https://pl.wikipedia.org/wiki/Moto_Jelcz_Oława
   k("Polonia Bielany Wrocławskie", "Bielany Wrocławskie", "PBW", "Obiekt Sportowo-rekreacyjny", "Przystankowa 4, Bielany Wrocławskie"),
   k("Piast Nowa Ruda", "Nowa Ruda", "PNR", "Stadion CTS", "Kłodzka 16, Nowa Ruda - Słupiec"),
-  k("Odra Ścinawa", "Ścinawa", "OŚ", "Stadion Miejski", "Sportowa 16, Ścinawa"),
+  k("Odra Ścinawa", "Ścinawa", "OŚ", "Stadion MKS Odra Ścinawa", "Sportowa 16, Ścinawa"), // stadion: OSM https://www.openstreetmap.org/way/1216794597
   k("Iskra Księginice", "Księginice", "IK", "Stadion LKS Iskra", "Księginice 46A"),
   k("Prochowiczanka Prochowice", "Prochowice", "PP", "Stadion Miejski", "II Armii Wojska Polskiego 21, Prochowice"),
   k("Polonia-Stal Świdnica", "Świdnica", "PSŚ", "Stadion OSiR", "Śląska 35, Świdnica"),
@@ -33,7 +33,7 @@ export const DOL_IV: KlubDane[] = [
 export const DOL_OKR_WROCLAW: KlubDane[] = [
   k("Barycz II Sułów", "Sułów", "BS", "Stadion LKS Barycz", "Polna 2, Sułów"),
   k("Orzeł Pawłowice", "Wrocław", "OP", "MCS Pawłowice", "Pawłowicka 25, Wrocław"),
-  k("Rokita 1946 Brzeg Dolny", "Brzeg Dolny", "R1BD", "Stadion Miejski", "Kolejowa 1, Brzeg Dolny"),
+  k("Rokita 1946 Brzeg Dolny", "Brzeg Dolny", "R1BD", "Stadion Miejski w Brzegu Dolnym", "Kolejowa 1, Brzeg Dolny"), // stadion: OSM https://www.openstreetmap.org/way/243606536
   k("KS Żórawina", "Żórawina", "KŻ", "Stadion KS Żórawina", "Wrocławska 1a, Żórawina"),
   k("Piast II Żmigród", "Żmigród", "PŻ2", "Stadion OSiR", "Sportowa 13, Żmigród"),
   k("ZKS Polar Wrocław", "Wrocław", "ZPW", "Stadion Miejski", "Niepodległości 6, Wrocław"),
@@ -43,7 +43,7 @@ export const DOL_OKR_WROCLAW: KlubDane[] = [
   k("Orzeł Marszowice", "Marszowice", "OM", "Boisko LKS Orzeł", "Marszowice"),
   k("Błysk Kuźniczysko", "Kuźniczysko", "BK", "Boisko LKS Błysk", "Kuźniczysko"),
   k("Piast Żerniki-Wrocław", "Wrocław", "PŻW", "Stadion OLKS Piast", "Osiniecka 9, Wrocław"),
-  k("Polonia Trzebnica", "Trzebnica", "PT", "Stadion Miejski", "Sportowa 1, Trzebnica"),
+  k("Polonia Trzebnica", "Trzebnica", "PT", "Stadion Miejski „Fair Play Arena”", "Sportowa 1, Trzebnica"), // stadion: OSM https://www.openstreetmap.org/way/1321687896
   k("MKP Wołów", "Wołów", "MW", "Stadion Miejski im. Ryszarda Janeckiego", "Trzebnicka 6, Wołów"),
   k("KS Łozina", "Łozina", "KŁ", "Stadion KS Łozina", "Oleśnicka 26, Łozina"),
   k("Zorza Wilkszyn", "Wilkszyn", "ZW", "Boisko sportowe", "Sportowa 1, Wilkszyn"),
@@ -51,14 +51,14 @@ export const DOL_OKR_WROCLAW: KlubDane[] = [
 
 // JAKO Klasa Okręgowa – Legnica (16) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Dolnoslaskie/Klasa_okregowa/Legnica/
 export const DOL_OKR_LEGNICA: KlubDane[] = [
-  k("Jaworzanka 1946 Jawor", "Jawor", "J1J", "Stadion Miejski", "Parkowa 8, Jawor"),
+  k("Jaworzanka 1946 Jawor", "Jawor", "J1J", "Stadion Miejski w Jaworze", "Parkowa 8, Jawor"), // stadion: https://pl.wikipedia.org/wiki/Jaworzanka_Jawor
   k("Sparta Grębocice", "Grębocice", "SG", "Stadion KS Sparta", "Szkolna 5, Grębocice"),
   k("Iskra Kochlice", "Kochlice", "IK2", "Stadion KS Iskra", "Sportowa 19, Kochlice"),
   k("Górnik II Polkowice", "Polkowice", "GP", "Stadion KS-u Polkowice", "Kopalniana 4, Polkowice"),
-  k("Sparta Rudna", "Rudna", "SR", "Stadion Gminny", "Polkowicka 23, Rudna"),
+  k("Sparta Rudna", "Rudna", "SR", "Stadion Gminny w Rudnej", "Polkowicka 23, Rudna"), // stadion: OSM https://www.openstreetmap.org/way/611203332
   k("Sokół Jerzmanowa", "Jerzmanowa", "SJ", "Stadion GKS Sokół", "Lipowa 6, Jerzmanowa"),
   k("Gwardia Białołęka", "Białołęka", "GB", "Boisko KS Gwardia", "Białołęka 27"),
-  k("Chojnowianka Chojnów", "Chojnów", "CC", "Stadion Miejski", "Małachowskiego 1, Chojnów"),
+  k("Chojnowianka Chojnów", "Chojnów", "CC", "Stadion Miejski w Chojnowie", "Małachowskiego 1, Chojnów"), // stadion: https://pl.wikipedia.org/wiki/Chojnowianka_Chojnów
   k("Unia Szklary Górne", "Szklary Górne", "USG", "Boisko KS Unia", "Szklary Górne 56d"),
   k("Wilkowianka Wilków", "Wilków", "WW2", "Stadion Wilkowianki Wilków", "Leśna, Wilków-Osiedle"),
   k("Zryw Kłębanowice", "Kłębanowice", "ZK", "Boisko KS Zryw", "Kłębanowice"),
@@ -81,7 +81,7 @@ export const DOL_OKR_WALBRZYCH: KlubDane[] = [
   k("Skałki Stolec", "Stolec", "SS2", "Boisko LZS Skałki", "Stolec 74"),
   k("Sparta Ziębice", "Ziębice", "SZ", "Stadion Miejski", "Sportowa 4, Ziębice"),
   k("MKS Szczawno Zdrój", "Szczawno-Zdrój", "MSZ", "Boisko MOSiR", "Topolowa 5, Szczawno-Zdrój"),
-  k("Nysa Kłodzko", "Kłodzko", "NK", "Stadion OSiR", "Kusocińskiego 2, Kłodzko"),
+  k("Nysa Kłodzko", "Kłodzko", "NK", "Stadion Ośrodka Sportu i Rekreacji w Kłodzku", "Kusocińskiego 2, Kłodzko"), // stadion: https://pl.wikipedia.org/wiki/Nysa_Kłodzko
   k("Zieloni Mokrzeszów", "Mokrzeszów", "ZM2", "Stadion Wiejski", "Mokrzeszów 37"),
   k("Lechia II Dzierżoniów", "Dzierżoniów", "LD2", "Stadion im. Jerzego Michałowicza", "Wrocławska 47, Dzierżoniów"),
   k("Szczyt Boguszów-Gorce", "Boguszów-Gorce", "SBG", "Stadion OSiR Szczyt", "Kusocińskiego 1, Boguszów-Gorce"),
@@ -98,11 +98,11 @@ export const DOL_OKR_JELENIAGORA: KlubDane[] = [
   k("BKS Bolesławiec", "Bolesławiec", "BB2", "Stadion Miejski", "Spółdzielcza 2, Bolesławiec"),
   k("Olimpia Kamienna Góra", "Kamienna Góra", "OKG", "Stadion KKS Olimpia", "Piotra Ściegiennego 12 27, Kamienna Góra"),
   k("Orzeł Wojcieszów", "Wojcieszów", "OW", "Stadion Orzeł Wojcieszów", "Nadrzeczna 2, Wojcieszów"),
-  k("Łużyce Lubań", "Lubań", "ŁL", "Stadion Miejski", "Ludowa 2, Lubań"),
+  k("Łużyce Lubań", "Lubań", "ŁL", "Stadion Miejski w Lubaniu", "Ludowa 2, Lubań"), // stadion: https://pl.wikipedia.org/wiki/Łużyce_Lubań
   k("Włókniarz Mirsk", "Mirsk", "WM", "Stadion Miejski", "Adama Mickiewicza 27, Mirsk"),
   k("Włókniarz Leśna", "Leśna", "WL", "Stadion MGKS Włókniarz", "Sienkiewicza 60A, Leśna"),
   k("Chrobry Nowogrodziec", "Nowogrodziec", "CN", "Stadion Miejski", "Juliusza Słowackiego 1b, Nowogrodziec"),
-  k("Nysa Zgorzelec", "Zgorzelec", "NZ", "Stadion Miejski", "Maratońska 1, Zgorzelec"),
+  k("Nysa Zgorzelec", "Zgorzelec", "NZ", "Stadion Miejski im. Józefa Wiatrowskiego", "Maratońska 1, Zgorzelec"), // stadion: https://pl.wikipedia.org/wiki/Nysa_Zgorzelec
   k("LZS Kościelnik", "Kościelnik", "LK", "Boisko LZS Kościelnik", "Kościelnik 40, Lubań"),
   k("Olimpia Kowary", "Kowary", "OK", "Stadion Miejski", "Karkonoska 14, Kowary"),
   k("Górnik Węgliniec", "Węgliniec", "GW2", "Stadion Miejski", "Tadeusza Kościuszki 1, Węgliniec"),
@@ -134,10 +134,10 @@ export const DOL_A_WROCLAW2: KlubDane[] = [
   k("LKS Krzyżanowice", "Krzyżanowice", "LK2", "Boisko piłkarskie LKS Krzyżanowice", "Dworcowa 12a, Krzyżanowice"),
   k("Ślęza II Wrocław", "Wrocław", "ŚW", "Centrum Piłkarskie Ślęza", "Kłokczycka 5, Wrocław"),
   k("Wratislavia Wrocław", "Wrocław", "WW3", "Stadion MKP Wratislavia", "Gitarowa 1, Wrocław"),
-  k("Bór Oborniki Śląskie", "Oborniki Śląskie", "BOŚ", "Stadion Miejski", "Wolności 16, Oborniki Śląskie"),
+  k("Bór Oborniki Śląskie", "Oborniki Śląskie", "BOŚ", "Stadion Miejski KP Bór Oborniki", "Wolności 16, Oborniki Śląskie"), // stadion: OSM https://www.openstreetmap.org/way/1041445610
   k("Barycz Milicz", "Milicz", "BM", "Stadion Miejski", "Powstańców Wielkopolskich 5, Milicz"),
   k("Dolpasz Skokowa", "Skokowa", "DS2", "Boisko LKS Dolpasz", "Prusicka 8, Skokowa"),
-  k("Polonia II Trzebnica", "Trzebnica", "PT2", "Stadion Miejski", "Sportowa 1, Trzebnica"),
+  k("Polonia II Trzebnica", "Trzebnica", "PT2", "Stadion Miejski „Fair Play Arena”", "Sportowa 1, Trzebnica"), // stadion: OSM https://www.openstreetmap.org/way/1321687896
   k("Sparta Wszemirów", "Wszemirów", "SW", "Stadion ULKS Sparta", "Wszemirów 101"),
   k("Vamos Wrocław", "Wrocław", "VW", "Stadion Oławka", "Na Niskich Łąkach 8, Wrocław"),
   k("Wiwa Goszcz", "Goszcz", "WG2", "Boisko KS Wiwa", "Twardogórska 16, Goszcz"),
@@ -151,13 +151,13 @@ export const DOL_A_WROCLAW2: KlubDane[] = [
 
 // Decathlon Klasa A – Wrocław, grupa III (16) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Dolnoslaskie/Klasa_A/Wroclaw_III/
 export const DOL_A_WROCLAW3: KlubDane[] = [
-  k("Pogoń Oleśnica", "Oleśnica", "PO", "Stadion Miejski", "Brzozowa 5, Oleśnica"),
+  k("Pogoń Oleśnica", "Oleśnica", "PO", "Stadion Miejski im. Mirosława Mularczyka", "Brzozowa 5, Oleśnica"), // stadion: https://pl.wikipedia.org/wiki/Pogoń_Oleśnica
   k("Czarni Jelcz-Laskowice", "Jelcz-Laskowice", "CJL", "Stadion MKS Czarni", "Bolesława Świętochowskiego 2a, Jelcz-Laskowice"),
   k("Perła Węgrów", "Węgrów", "PW3", "Boisko piłkarskie", "Kukurydziana, Węgrów"),
   k("Czarni Chrząstawa", "Chrząstawa Mała", "CC2", "Boisko piłkarskie", "Wrocławska, Chrząstawa Mała"),
   k("Dąb Dobroszyce", "Dobroszyce", "DD", "Stadion Dąb Dobroszyce", "Kolejowa, Dobroszyce"),
   k("Sokół Marcinkowice", "Marcinkowice", "SM", "Boisko KS Sokół", "Sportowa 20, Marcinkowice"),
-  k("AP Oleśnica", "Oleśnica", "AO", "Stadion Miejski", "Brzozowa 5, Oleśnica"),
+  k("AP Oleśnica", "Oleśnica", "AO", "Stadion Miejski im. Mirosława Mularczyka", "Brzozowa 5, Oleśnica"), // stadion: https://pl.wikipedia.org/wiki/Pogoń_Oleśnica (ten sam obiekt, Brzozowa 5)
   k("KS Boguszyce Osiedle", "Boguszyce", "KBO", "Boisko do piłki nożnej", "Boguszyce 141"),
   k("LZS Zbytowa", "Zbytowa", "LZ", "Boisko Sportowe w Zbytowej", "Zbytowa 13"),
   k("Skra Wojnowice", "Wojnowice", "SW3", "Wojnowice Arena", "Główna 15a, Wojnowice"),
@@ -179,7 +179,7 @@ export const DOL_A_WROCLAW4: KlubDane[] = [
   k("Ślęża Sobótka", "Sobótka", "ŚS", "Stadion Miejski", "al. św. Anny 12, Sobótka"),
   k("LZS Stary Śleszów", "Stary Śleszów", "LSŚ", "Boisko sportowe Stary Śleszów", "Ślężna 5B, Stary Śleszów"),
   k("Zorza Zabardowice", "Zabardowice", "ZZ", "Boisko Zorzy Zabardowice", "Bażantowa, Zabardowice"),
-  k("Moto Jelcz II Oława", "Oława", "MJO2", "Stadion Miejski", "Sportowa 1, Oława"),
+  k("Moto Jelcz II Oława", "Oława", "MJO2", "Stadion Oławskiego Centrum Kultury Fizycznej", "Sportowa 1, Oława"), // stadion: https://pl.wikipedia.org/wiki/Moto_Jelcz_Oława
   k("Brochów Wrocław", "Wrocław", "BW", "Boisko KS Brochów", "Wiaduktowa 5, Wrocław"),
   k("MKS Siechnice", "Siechnice", "MS", "Stadion OSiR", "Księżnej Anny z Przemyślidów 6, Siechnice"),
   k("Polonia Jaszowice", "Jaszowice", "PJ", "Boisko LKS Polonia", "Sportowa 1, Jaszowice"),
@@ -218,7 +218,7 @@ export const DOL_A_LEGNICA2: KlubDane[] = [
   k("Iskra II Kochlice", "Kochlice", "IK3", "Stadion KS Iskra", "Sportowa 19, Kochlice"),
   k("Czarni Rokitki", "Rokitki", "CR", "Boisko LZS Czarni", "Szkolna, Rokitki"),
   k("KS Kłopotów-Osiek", "Kłopotów", "KKO", "Boisko Piłkarskie", "Kłopotów 26"),
-  k("Chojnowianka II Chojnów", "Chojnów", "CC3", "Stadion Miejski", "Małachowskiego 1, Chojnów"),
+  k("Chojnowianka II Chojnów", "Chojnów", "CC3", "Stadion Miejski w Chojnowie", "Małachowskiego 1, Chojnów"), // stadion: https://pl.wikipedia.org/wiki/Chojnowianka_Chojnów
   k("Platan Siedlce", "Siedlce", "PS", "Stadion sportowy Platan Siedlce", "Parkowa 6, Siedlce"),
   k("Dąb Stowarzyszenie Siedliska", "Siedliska", "DSS", "Boisko LZS Dąb-Stowarzyszenie", "Siedliska"),
   k("Odra Malczyce", "Malczyce", "OM2", "Stadion LKS Odra Malczyce", "Polna 36, Malczyce"),
@@ -236,11 +236,11 @@ export const DOL_A_LEGNICA3: KlubDane[] = [
   k("Rodło Granowice", "Granowice", "RG", "Boisko Sportowe Rodło Granowice", "Granowice 21A"),
   k("Orzeł Zagrodno", "Zagrodno", "OZ", "Boisko KS Orzeł", "Zagrodno 52b"),
   k("Legsad Kościelec", "Kościelec", "LK3", "Boisko GLKS Legsad", "Janowice Duże"),
-  k("Jaworzanka 1946 II Jawor", "Jawor", "J1J2", "Stadion Miejski", "Parkowa 8, Jawor"),
+  k("Jaworzanka 1946 II Jawor", "Jawor", "J1J2", "Stadion Miejski w Jaworze", "Parkowa 8, Jawor"), // stadion: https://pl.wikipedia.org/wiki/Jaworzanka_Jawor
   k("Bazalt Piotrowice", "Piotrowice", "BP", "Boisko Męcinka", "Chełmiec 27"),
   k("Cicha Woda Tyniec Legnicki", "Tyniec Legnicki", "CWTL", "Boisko Sportowe Tyniec Legnicki", "Tyniec Legnicki"),
   k("Park Targoszyn", "Targoszyn", "PT3", "Stadion piłkarski klubu Park Targoszyn", "Targoszyn 104"),
-  k("Górnik II Złotoryja", "Złotoryja", "GZ2", "Stadion Miejski", "Sportowa 7, Złotoryja"),
+  k("Górnik II Złotoryja", "Złotoryja", "GZ2", "Stadion ZKS Górnik Złotoryja", "Sportowa 7, Złotoryja"), // stadion: OSM https://www.openstreetmap.org/way/193530863
   k("LZS Lipa", "Lipa", "LL", "Boisko LZS Lipa", "Lipa Jaworska 69"),
   k("Rataj Paszowice", "Paszowice", "RP", "Boisko Sportowe w Paszowicach", "Paszowice 137"),
   k("Wilki Różana", "Różana", "WR", "Boisko Sportowe Wilki Arena", "Różana 56"),
@@ -277,7 +277,7 @@ export const DOL_A_WALBRZYCH2: KlubDane[] = [
   k("Kłos Lutomia", "Lutomia Górna", "KL2", "Boisko LKS Kłos", "Lutomia Górna 5"),
   k("Ślęża Ciepłowody", "Ciepłowody", "ŚC", "Boisko LKS Ślęża", "Sportowa 7, Ciepłowody"),
   k("Zamek II Kamieniec Ząbkowicki", "Kamieniec Ząbkowicki", "ZKZ2", "Stadion GLKS Zamek", "Złotostocka 7, Kamieniec Ząbkowicki"),
-  k("Pogoń Pieszyce", "Pieszyce", "PP2", "Stadion Miejski", "Władysława Hermana 4, Pieszyce"),
+  k("Pogoń Pieszyce", "Pieszyce", "PP2", "Stadion Miejski w Pieszycach", "Władysława Hermana 4, Pieszyce"), // stadion: https://pl.wikipedia.org/wiki/Pogoń_Pieszyce
   k("LKS Dobrocin", "Dobrocin", "LD3", "Boisko LKS Dobrocin", "Kościuszki 14a, Dobrocin"),
   k("Cukrownik Pszenno", "Pszenno", "CP", "Boisko LKS Cukrownik", "Kolejowa 1, Pszenno"),
   k("STEP Tąpadła-Wiry", "Wiry", "STW", "Boisko Sportowe", "Wiry 10C"),
@@ -290,7 +290,7 @@ export const DOL_A_WALBRZYCH2: KlubDane[] = [
 
 // Decathlon Klasa A – Wałbrzych, grupa III (16) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Dolnoslaskie/Klasa_A/Walbrzych_III/
 export const DOL_A_WALBRZYCH3: KlubDane[] = [
-  k("Kryształ Stronie Śląskie", "Stronie Śląskie", "KSŚ", "Stadion Miejski", "Sportowa 3, Stronie Śląskie"),
+  k("Kryształ Stronie Śląskie", "Stronie Śląskie", "KSŚ", "Stadion Kryształu", "Sportowa 3, Stronie Śląskie"), // stadion: https://pl.wikipedia.org/wiki/Kryształ_Stronie_Śląskie
   k("Burza Dzikowiec", "Dzikowiec", "BD", "LZS Arena", "Dzikowiec 143"),
   k("Polonia Bystrzyca Kłodzka", "Bystrzyca Kłodzka", "PBK", "Stadion Miejski", "Mickiewicza 14, Bystrzyca Kłodzka"),
   k("Zjednoczeni Ścinawka Średnia", "Ścinawka Średnia", "ZŚŚ", "Zespół Sportowo-Rekreacyjny", "Mickiewicza 1, Ścinawka Średnia"),
@@ -315,7 +315,7 @@ export const DOL_A_JELENIAGORA1: KlubDane[] = [
   k("Pogoń Świerzawa", "Świerzawa", "PŚ", "Stadion KS Pogoń", "Kusocińskiego, Świerzawa"),
   k("Lotnik Jeżów Sudecki", "Jeżów Sudecki", "LJS", "Boisko Gminne", "Sportowa 13, Jeżów Sudecki"),
   k("Orzeł Lubawka", "Lubawka", "OL2", "Stadion MKS Orzeł", "Przyjaciół Żołnierza 6a, Lubawka"),
-  k("Lechia Piechowice", "Piechowice", "LP", "Stadion Miejski", "Jeleniogórska 3, Piechowice"),
+  k("Lechia Piechowice", "Piechowice", "LP", "Stadion Piechowickiego Klubu Sportowego Lechia Piechowice", "Jeleniogórska 3, Piechowice"), // stadion: OSM https://www.openstreetmap.org/way/615630617
   k("Włókniarz Chełmsko Śląskie", "Chełmsko Śląskie", "WCŚ", "Boisko w Błażejowie", "Błażejów 162"),
   k("KS Maciejowa", "Maciejowa", "KM3", "Boisko KS Maciejowa", "Kaczawska, Maciejowa"),
   k("Orzeł Mysłakowice", "Mysłakowice", "OM3", "Stadion KS Orzeł", "Śląska 7/9, Mysłakowice"),
@@ -333,11 +333,11 @@ export const DOL_A_JELENIAGORA2: KlubDane[] = [
   k("Czarni Lwówek Śląski", "Lwówek Śląski", "CLŚ", "Stadion LKS Czarni", "Tadeusza Kościuszki 3, Lwówek Śląski"),
   k("Fatma Pobiedna", "Pobiedna", "FP", "Boisko LZS Fatma Pobiedna", "Strzelecka 15A, Pobiedna"),
   k("Cosmos Radzimów", "Radzimów", "CR2", "Boisko KS Cosmos", "Radzimów"),
-  k("Łużyce II Lubań", "Lubań", "ŁL2", "Stadion Miejski", "Ludowa 2, Lubań"),
+  k("Łużyce II Lubań", "Lubań", "ŁL2", "Stadion Miejski w Lubaniu", "Ludowa 2, Lubań"), // stadion: https://pl.wikipedia.org/wiki/Łużyce_Lubań
   k("Błękitni Studniska Dolne", "Studniska Dolne", "BSD", "Boisko im. Młodego Piłkarza w Studniskach Dolnych", "Studniska Dolne 170"),
   k("LZS Korona Radostów", "Radostów Średni", "LKR", "Boisko LZS Radostów Średni", "Radostów Średni"),
   k("Piast Zawidów", "Zawidów", "PZ", "Stadion Miejski w Zawidowie", "Wilcza 14, Zawidów"),
-  k("Nysa II Zgorzelec", "Zgorzelec", "NZ2", "Stadion Miejski", "Maratońska 1, Zgorzelec"),
+  k("Nysa II Zgorzelec", "Zgorzelec", "NZ2", "Stadion Miejski im. Józefa Wiatrowskiego", "Maratońska 1, Zgorzelec"), // stadion: https://pl.wikipedia.org/wiki/Nysa_Zgorzelec
   k("Iskra Łagów (k. Zgorzelca)", "Łagów", "IŁZ", "Stadion KS Iskra", "Sportowa 1, Łagów"),
   k("GLKS Jeżów Sudecki-Czernica", "Czernica", "GJSC", "Boisko piłkarskie w Czernicy", "Czernica 88A"),
   k("Zryw Ubocze", "Ubocze", "ZU", "Boisko Zrywu Ubocze", "Ubocze"),
@@ -363,7 +363,7 @@ export const DOL_A_JELENIAGORA3: KlubDane[] = [
 // Keeza Klasa B – Wrocław, grupa I (13) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Dolnoslaskie/Klasa_B/Wroclaw_I/
 export const DOL_B_WROCLAW1: KlubDane[] = [
   k("Bresna Brzeźno", "Brzeźno", "BB3", "Boisko KS Bresna", "Brzeźno"),
-  k("KS Brzeg Dolny", "Brzeg Dolny", "KBD", "Stadion Miejski", "Kolejowa 1, Brzeg Dolny"),
+  k("KS Brzeg Dolny", "Brzeg Dolny", "KBD", "Stadion Miejski w Brzegu Dolnym", "Kolejowa 1, Brzeg Dolny"), // stadion: OSM https://www.openstreetmap.org/way/243606536
   k("Kometa Krzelów", "Krzelów", "KK2", "Stadion Kometa Krzelów", "Krzelów"),
   k("KS Piotrkowice", "Piotrkowice", "KP", "Boisko KS Piotrkowice", "Piotrkowice 16C"),
   k("Pogoń Wińsko", "Wińsko", "PW6", "Boisko sportowe Pogoń Wińsko", "Wińsko"),
@@ -411,7 +411,7 @@ export const DOL_B_WROCLAW3: KlubDane[] = [
   k("Sokół Sokołowice", "Sokołowice", "SS4", "Boisko Piłkarskie SOKÓŁ Sokołowice", "Sokołowice 40"),
   k("Polonia Grabowno Wielkie", "Grabowno Wielkie", "PGW", "Boisko sportowe Grabowno Wielkie", "Grabowno Wielkie 139"),
   k("Orzeł II Pawłowice", "Wrocław", "OP4", "MCS Pawłowice", "Pawłowicka 25, Wrocław"),
-  k("AP II Oleśnica", "Oleśnica", "AO2", "Stadion Miejski", "Brzozowa 5, Oleśnica"),
+  k("AP II Oleśnica", "Oleśnica", "AO2", "Stadion Miejski im. Mirosława Mularczyka", "Brzozowa 5, Oleśnica"), // stadion: https://pl.wikipedia.org/wiki/Pogoń_Oleśnica (ten sam obiekt, Brzozowa 5)
 ];
 
 // Keeza Klasa B – Wrocław, grupa IV (14) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Dolnoslaskie/Klasa_B/Wroclaw_IV/
@@ -540,7 +540,7 @@ export const DOL_B_LEGNICA2: KlubDane[] = [
   k("Zadzior Buczyna", "Buczyna", "ZB", "Boisko Buczyna", "Buczyna 27B"),
   k("Kryształ Chocianowiec", "Chocianowiec", "KC", "Boisko sportowe w Chocianowcu", "Chocianowiec"),
   k("Skarpa Orsk", "Orsk", "SO", "Stadion Wiejski w Orsku", "Orsk"),
-  k("Sparta II Rudna", "Rudna", "SR2", "Stadion Gminny", "Polkowicka 23, Rudna"),
+  k("Sparta II Rudna", "Rudna", "SR2", "Stadion Gminny w Rudnej", "Polkowicka 23, Rudna"), // stadion: OSM https://www.openstreetmap.org/way/611203332
   k("Stal II Chocianów", "Chocianów", "SC2", "Stadion Miejski", "Ratuszowa 18, Chocianów"),
   k("Relaks Szklary Dolne", "Szklary Dolne", "RSD", "Boisko Piłkarskie - RELAKS ARENA", "Szklary Dolne 48"),
   k("Victoria Parchów", "Parchów", "VP", "Boisko Victoria Parchów", "Parchów 44c"),
@@ -657,7 +657,7 @@ export const DOL_B_WALBRZYCH4: KlubDane[] = [
   k("Piast II Nowa Ruda", "Nowa Ruda", "PNR2", "Stadion CTS", "Kłodzka 16, Nowa Ruda - Słupiec"),
   k("KS Ludwikowice", "Ludwikowice", "KL4", "Stadion Sportowy", "Olimpijska 24, Jugów"),
   k("Błękitni Niedźwiedź", "Niedźwiedź", "BN", "Boisko LZS Błękitni", "Niedźwiedź"),
-  k("Nysa II Kłodzko", "Kłodzko", "NK4", "Stadion OSiR", "Kusocińskiego 2, Kłodzko"),
+  k("Nysa II Kłodzko", "Kłodzko", "NK4", "Stadion Ośrodka Sportu i Rekreacji w Kłodzku", "Kusocińskiego 2, Kłodzko"), // stadion: https://pl.wikipedia.org/wiki/Nysa_Kłodzko
   k("Inter Ożary", "Ożary", "IO", "Boisko KS Inter", "Ożary 34b"),
   k("Znicz Lubnów", "Lubnów", "ZL2", "Stadion Wiejski", "Lubnów 124"),
   k("Czarni Braszowice", "Braszowice", "CB2", "Czarni Braszowice", "Braszowice 6"),
@@ -673,7 +673,7 @@ export const DOL_B_WALBRZYCH5: KlubDane[] = [
   k("Łomniczanka Stara Łomnica", "Stara Łomnica", "ŁSŁ", "Boisko LKS Łomniczanka", "Stara Łomnica 77"),
   k("Hutnik Szczytna", "Szczytna", "HS", "Stadion Miejski", "Sienkiewicza 1c, Szczytna"),
   k("Czermna Kudowa Zdrój", "Kudowa-Zdrój", "CKZ", "Stadion LUKS Czermna", "Kościuszki 90, Kudowa-Zdrój (Czermna)"),
-  k("Kryształ II Stronie Śląskie", "Stronie Śląskie", "KSŚ2", "Stadion Miejski", "Sportowa 3, Stronie Śląskie"),
+  k("Kryształ II Stronie Śląskie", "Stronie Śląskie", "KSŚ2", "Stadion Kryształu", "Sportowa 3, Stronie Śląskie"), // stadion: https://pl.wikipedia.org/wiki/Kryształ_Stronie_Śląskie
   k("Zamek Gorzanów", "Gorzanów", "ZG2", "Boisko LKS Zamek", "Kłodzka 8, Gorzanów"),
   k("Lechia Ołdrzychowice", "Ołdrzychowice Kłodzkie", "LO3", "Stadion KS Ołdrzychowice", "Sportowa 10, Ołdrzychowice Kłodzkie"),
   k("Iskra Jaszkowa Dolna", "Jaszkowa Dolna", "IJD", "Stadion LKS Iskra", "Jaszkowa Dolna"),

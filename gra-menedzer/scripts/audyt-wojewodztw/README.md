@@ -12,6 +12,16 @@ python3 -I scripts/audyt-wojewodztw/uzupelnij.py <katalog_wyjścia>/macierz-<ety
 python3 -I scripts/audyt-wojewodztw/scal.py <katalog_roboczy>/propozycje.json --sucho
 ```
 
+Etapy dodatkowe (ten sam format `propozycje.json`, ten sam przegląd i `scal.py`; moduły pobierania z `scripts/wojewodztwa`
+tylko importowane). Każdy etap zapisuje do własnego katalogu roboczego, jeśli działają równolegle (wspólny plik byłby nadpisywany):
+
+```bash
+# 90minut.pl — karty „Skarb – O klubie”: rok założenia, pojemność, barwy (opolskie=7, dolnośląskie=16 w INDEKS_90)
+python3 -I scripts/audyt-wojewodztw/minut90_audyt.py <macierz.json> <katalog_roboczy> --woj opolskie,dolnośląskie
+# europlan-online.de — pojemność wg związku i nazwa obiektu (pole stadionNazwa — tylko do ręcznego przeglądu)
+python3 -I scripts/audyt-wojewodztw/europlan_audyt.py <macierz.json> <katalog_roboczy2> --woj opolskie,dolnośląskie
+```
+
 ## Co liczy macierz
 
 Dla każdego województwa i każdej ligi/grupy (IV liga → klasa C; III liga osobno jako szczebel centralny):

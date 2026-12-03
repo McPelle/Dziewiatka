@@ -63,6 +63,19 @@ function nalozSkale(korzen: THREE.Object3D, cel: Record<string, V3>) {
   idz(korzen, [1, 1, 1]);
 }
 
+/** Parametry sylwetki bez siatki (cień, kolizje, bezwładność, wyskok) — `k` = skala postaci (bez niej: wzrost / model). */
+export function parametrySylwetki(b: BudowaCiala, k = (b.wzrost / 100 + PODESZWA) / KORONA_MODELU, skocz?: number): Sylwetka {
+  const bmi = b.bmi, w = Math.max(0.8, Math.min(1.42, Math.sqrt(bmi / (BMI_MODELU * k))));
+  const tluszcz = Math.max(0, Math.min(1.3, (bmi - 24.5) / 7)) * (b.somatotyp === "endomorfik" ? 1 : 0.55);
+  return {
+    budowa: b, k, szer: w,
+    promien: 0.3 * k * w * (1 + 0.15 * tluszcz),
+    bezwl: Math.max(0.8, Math.min(1.6, Math.pow(b.waga / 78, 0.7) * (1 + Math.max(0, bmi - 25) * 0.04))),
+    // klip „glowka” ma własny wyskok ~0,4 m (przeciętny skoczek); tu różnica: skoczni wyżej, ciężcy i z brzuszkiem niżej
+    skok: Math.max(-0.18, Math.min(0.15, ((skocz ?? 55) - 55) / 45 * 0.13 - Math.max(0, bmi - 24) * 0.025)),
+  };
+}
+
 /** Budowa osoby do 3D: podana wprost (scena zna zawodnika i ligę) albo z DNA i roli (kibic, steward, sędzia…). */
 export function budowaDo3D(o: { budowa?: BudowaCiala; dna?: number; rola?: RolaOsoby; osoba?: string; seed?: number; cywil?: boolean }, h0: number): BudowaCiala {
   if (o.budowa) return o.budowa;
@@ -117,14 +130,7 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
     k = H / korona;
   }
   g.scale.setScalar(k);
-  const w = Math.max(0.8, Math.min(1.42, Math.sqrt(bmi / (BMI_MODELU * k))));
-  const syl: Sylwetka = {
-    budowa: b, k, szer: w,
-    promien: 0.3 * k * w * (1 + 0.15 * tluszcz),
-    bezwl: Math.max(0.8, Math.min(1.6, Math.pow(b.waga / 78, 0.7) * (1 + Math.max(0, bmi - 25) * 0.04))),
-    // klip „glowka” ma własny wyskok ~0,4 m (przeciętny skoczek); tu różnica: skoczni wyżej, ciężcy i z brzuszkiem niżej
-    skok: Math.max(-0.18, Math.min(0.15, ((skocz ?? 55) - 55) / 45 * 0.13 - Math.max(0, bmi - 24) * 0.025)),
-  };
+  const syl = parametrySylwetki(b, k, skocz);
   g.userData.sylwetka = syl;
   return syl;
 }

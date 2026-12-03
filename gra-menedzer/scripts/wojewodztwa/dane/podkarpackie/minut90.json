@@ -4081,5 +4081,563 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=12059&id_sezon=109",
    "oswietlenie": "brak"
   }
+ },
+ "6741": {
+  "id": "7223",
+  "nazwa90": "Jutrzenka Jaćmierz",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7223&id_sezon=109",
+   "pojemnosc": 300,
+   "wymiary": "90 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6010": {
+  "id": "17017",
+  "nazwa90": "Orły Jabłonka",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17017&id_sezon=109",
+   "rok": 2008,
+   "zalozenie": "5 sierpnia 2008",
+   "oswietlenie": "brak"
+  }
+ },
+ "6008": {
+  "id": "7114",
+  "nazwa90": "Orkan Markowce",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7114&id_sezon=109",
+   "barwy": "czarno-żółte",
+   "pojemnosc": 1000,
+   "wymiary": "104 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6004": {
+  "id": "7115",
+  "nazwa90": "Victoria Niebocko",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7115&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6003": {
+  "id": "7219",
+  "nazwa90": "Zryw Dydnia",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7219&id_sezon=109",
+   "barwy": "żółto-zielono-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "97 x 57 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6002": {
+  "id": "7220",
+  "nazwa90": "LKS Hłudno",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7220&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 400,
+   "wymiary": "98 x 54 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5999": {
+  "id": "10712",
+  "nazwa90": "LKS Wesoła",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10712&id_sezon=109",
+   "rok": 2006,
+   "zalozenie": "1 kwietnia 2006",
+   "barwy": "czerwono-niebiesko-zielone",
+   "pojemnosc": 500,
+   "wymiary": "90 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5997": {
+  "id": "14402",
+  "nazwa90": "LKS Odrzechowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14402&id_sezon=109",
+   "rok": 2009,
+   "zalozenie": "14 października 2009",
+   "pojemnosc": 200,
+   "wymiary": "90 x 52 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1267": {
+  "id": "7107",
+  "nazwa90": "LKS Golcowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7107&id_sezon=109",
+   "barwy": "niebiesko-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "1076": {
+  "id": "7106",
+  "nazwa90": "Bukowianka Bukowsko",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7106&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1073": {
+  "id": "1338",
+  "nazwa90": "Orzeł Bażanówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1338&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "10018": {
+  "id": "28525",
+  "nazwa90": "Zgoda II Zarszyn",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28525&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6743": {
+  "id": "18096",
+  "nazwa90": "Iskra Wróblik Szlachecki",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18096&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6163": {
+  "id": "6915",
+  "nazwa90": "Wisłok Krościenko Wyżne",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6915&id_sezon=109",
+   "rok": 1992,
+   "zalozenie": "2 grudnia 1992",
+   "pojemnosc": 500,
+   "wymiary": "98 x 57 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6019": {
+  "id": "10714",
+  "nazwa90": "Orzeł Milcza",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10714&id_sezon=109",
+   "barwy": "biało-czerwono-zielone",
+   "pojemnosc": 500,
+   "wymiary": "105 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6018": {
+  "id": "7122",
+  "nazwa90": "Cisy Jabłonica Polska",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7122&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 400,
+   "wymiary": "98 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5998": {
+  "id": "7103",
+  "nazwa90": "LKS Trześniów",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7103&id_sezon=109",
+   "pojemnosc": 1000,
+   "wymiary": "97 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5990": {
+  "id": "14401",
+  "nazwa90": "Iskra Iskrzynia",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14401&id_sezon=109",
+   "barwy": "biało-niebiesko-czerwone",
+   "pojemnosc": 300,
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5988": {
+  "id": "7123",
+  "nazwa90": "Orzeł Pustyny",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7123&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1303": {
+  "id": "7221",
+  "nazwa90": "LKS Głębokie",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7221&id_sezon=109",
+   "rok": 1960,
+   "zalozenie": "1 stycznia 1960",
+   "barwy": "czerwono-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "1302": {
+  "id": "11838",
+  "nazwa90": "Florian Rymanów Zdrój",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11838&id_sezon=109",
+   "barwy": "biało-czerwono-niebieskie",
+   "pojemnosc": 450,
+   "wymiary": "102 x 53 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1300": {
+  "id": "7233",
+  "nazwa90": "Jasiołka Jaśliska",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7233&id_sezon=109",
+   "rok": 1974,
+   "zalozenie": "25 stycznia 1974",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 450,
+   "wymiary": "90 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1294": {
+  "id": "7104",
+  "nazwa90": "JKS Jasionów",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7104&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1075": {
+  "id": "7121",
+  "nazwa90": "Błękitni Jasienica Rosielna",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7121&id_sezon=109",
+   "pojemnosc": 400,
+   "oswietlenie": "brak"
+  }
+ },
+ "1085": {
+  "id": "8596",
+  "nazwa90": "LKS Kombornia",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno III",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8596&id_sezon=109",
+   "wymiary": "95 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "8694": {
+  "id": "25071",
+  "nazwa90": "Pasja Krosno",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25071&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7630": {
+  "id": "21623",
+  "nazwa90": "Piastovia Miejsce Piastowe",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21623&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "wymiary": "102 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5996": {
+  "id": "7239",
+  "nazwa90": "Iwełka Iwla",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7239&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "wymiary": "93 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5992": {
+  "id": "16082",
+  "nazwa90": "Rotar Węglówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16082&id_sezon=109",
+   "rok": 2011,
+   "zalozenie": "3 lipca 2011",
+   "barwy": "czerwono-zielone",
+   "pojemnosc": 550,
+   "wymiary": "90 x 44 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5985": {
+  "id": "7245",
+  "nazwa90": "LKS Brzezówka (k. Krosna)",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7245&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5983": {
+  "id": "7126",
+  "nazwa90": "Nurt Potok",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7126&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 600,
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1352": {
+  "id": "8597",
+  "nazwa90": "LKS Łęki Strzyżowskie",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8597&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 450,
+   "wymiary": "104 x 55 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1304": {
+  "id": "7229",
+  "nazwa90": "Nafta Chorkówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7229&id_sezon=109",
+   "rok": 2003,
+   "zalozenie": "29 maja 2003",
+   "barwy": "biało-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "1295": {
+  "id": "10098",
+  "nazwa90": "Huragan Jasionka",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10098&id_sezon=109",
+   "rok": 2003,
+   "zalozenie": "13 października 2003",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 300,
+   "wymiary": "100 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1283": {
+  "id": "7230",
+  "nazwa90": "Rędzinianka Wojaszówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7230&id_sezon=109",
+   "barwy": "niebiesko-żółte",
+   "wymiary": "100 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1093": {
+  "id": "6907",
+  "nazwa90": "Victoria Kobylany",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6907&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 1500,
+   "oswietlenie": "brak"
+  }
+ },
+ "1088": {
+  "id": "7127",
+  "nazwa90": "Orzeł Faliszówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7127&id_sezon=109",
+   "rok": 1979,
+   "zalozenie": "20 maja 1979",
+   "barwy": "biało-czerwono-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "106 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "10019": {
+  "id": "28526",
+  "nazwa90": "Iwonka II Iwonicz",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28526&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7636": {
+  "id": "21634",
+  "nazwa90": "Orły Pstrągówka",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21634&id_sezon=109",
+   "rok": 2018,
+   "zalozenie": "27 maja 2018",
+   "oswietlenie": "brak"
+  }
+ },
+ "5984": {
+  "id": "7249",
+  "nazwa90": "Jasiołka Szebnie",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7249&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "92 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1357": {
+  "id": "6909",
+  "nazwa90": "Standart Święcany",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6909&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "98 x 69 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1351": {
+  "id": "15174",
+  "nazwa90": "Wisłoka Błażkowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15174&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1350": {
+  "id": "7246",
+  "nazwa90": "LKS Warzyce",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7246&id_sezon=109",
+   "rok": 1994,
+   "zalozenie": "3 grudnia 1994",
+   "barwy": "żółto-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "1347": {
+  "id": "7232",
+  "nazwa90": "Tajfun Łubno Szlacheckie",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7232&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1290": {
+  "id": "7234",
+  "nazwa90": "Zorza 03 Łubienko",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7234&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "1288": {
+  "id": "12056",
+  "nazwa90": "Jasiołka Hankówka-Brzyszczki",
+  "grupa90": "Klasa B 2026/2027, grupa: Krosno V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12056&id_sezon=109",
+   "oswietlenie": "brak"
+  }
  }
 }
