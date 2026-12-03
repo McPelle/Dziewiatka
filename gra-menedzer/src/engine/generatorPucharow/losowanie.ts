@@ -48,11 +48,14 @@ export function losowanieRundy(s: StanGry, faza: string, runda: number): Losowan
 }
 
 /** Losowanie całej rundy silnika gry (ids klubów) — raz; kolejne wywołania zwracają zapisane. */
-export function losujRundeSilnika(s: StanGry, faza: "glowny" | "regionalny", runda: number, pole: string[], o: { koszykI?: (id: string) => boolean; schemat?: [string, string][]; final?: boolean }): LosowanieRundy {
-  const juz = losowanieRundy(s, faza, runda); if (juz) return juz;
+export function losujRundeSilnika(s: StanGry, faza: "glowny" | "regionalny", runda: number, pole: string[], o: { koszykI?: (id: string) => boolean; schemat?: [string, string][]; final?: boolean; z?: string }): LosowanieRundy {
+  const juz = losowanieRundy(s, faza, runda);
+  // zapisane losowanie tej rundy obejmuje drużynę, której dotyczy pytanie (o.z) — zwracamy je; inaczej (np. wcześniejszy mecz
+  // dochodzących pod tym samym numerem rundy etapu ZPN) losujemy rundę od nowa z pełnym polem
+  if (juz && (!o.z || juz.wolny === o.z || juz.pary.some((x) => x.includes(o.z!)))) return juz;
   const unik = [...new Set(pole)].filter((id) => s.kluby[id]);
   const r = losDna(haszDna(`losowanie:${ziarnoPucharow(s)}:${kluczLos(s, faza, runda)}:${[...unik].sort().join(",")}`));
-  const w = losujPary(unik, r, { klasa: (id) => (s.kluby[id]?.pozaLiga ? 99 : s.kluby[id]?.poziom ?? 9), ...o });
+  const { z: _z, ...oL } = o; const w = losujPary(unik, r, { klasa: (id) => (s.kluby[id]?.pozaLiga ? 99 : s.kluby[id]?.poziom ?? 9), ...oL });
   const l: LosowanieRundy = { klucz: kluczLos(s, faza, runda), pary: w.pary, wolny: w.wolny, koszyki: w.koszyki.map((k) => ({ nazwa: k.nazwa, ile: k.druzyny.length })), dzien: s.licznikDni };
   if (s.puchar) (s.puchar as ZLos).losowanie = l;
   return l;

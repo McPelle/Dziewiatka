@@ -352,10 +352,10 @@ function gospodarzNizszy(s: StanGry, a: string, b: string): [string, string] { c
 
 /** Losowanie całej rundy w silniku (generatorPucharow/losowanie.ts): schemat rundy wstępnej, koszyki I rundy STS PP,
  *  od 1/16 i w PP ZPN jeden koszyk; zapisane w p.losowanie — z niego para gracza i wszystkie pozostałe mecze rundy. */
-function losowanieSilnika(s: StanGry, faza: string, runda: number, pole: string[]): LosowanieRundy | undefined {
+function losowanieSilnika(s: StanGry, faza: string, runda: number, pole: string[], z?: string): LosowanieRundy | undefined {
   if (!zGeneratora(s) || (faza !== "glowny" && faza !== "regionalny")) return undefined;
   const gl = faza === "glowny";
-  return losujRundeSilnika(s, faza, runda, pole, { schemat: gl && runda === 0 ? schematWstepnej(s) : undefined, koszykI: gl && runda === 1 ? (id) => zdobywcaZpnWStsPP(s, id) : undefined, final: gl && runda === NAZWY_GLOWNY.length - 1 });
+  return losujRundeSilnika(s, faza, runda, pole, { schemat: gl && runda === 0 ? schematWstepnej(s) : undefined, koszykI: gl && runda === 1 ? (id) => zdobywcaZpnWStsPP(s, id) : undefined, final: gl && runda === NAZWY_GLOWNY.length - 1, z });
 }
 /** Losowanie na żywo (UI): losuje teraz rundę, w której gra klub gracza (zapis jak w dniu meczu). */
 export function losowanieNaZywo(s: StanGry): { los: LosowanieRundy; nazwa: string } | null {
@@ -694,7 +694,7 @@ function losowanieMojegoMeczu(s: StanGry, p: Puchar): { rywal: string; uSiebie: 
   if (n && n.sezon === s.sezon && n.kolejka === s.kolejka && n.runda === p.runda && n.faza === p.faza && s.kluby[n.rywal]) return n;
   const rywal0 = losujRywala(s, p.faza as "regionalny" | "glowny", p.runda); // przygotowanie pola rundy (dochodzący, etap ZPN)
   const finalG = p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1;
-  { const los = losowanieRundy(s, p.faza, p.runda) ?? losowanieSilnika(s, p.faza, p.runda, [s.mojKlub, ...(p.pole ?? [])]);
+  { const los = losowanieSilnika(s, p.faza, p.runda, [s.mojKlub, ...(p.pole ?? [])], s.mojKlub); // zapisane albo nowe (gdy zapis nie obejmuje klubu gracza)
     const para = los?.pary.find((x) => x.includes(s.mojKlub));
     if (para && s.kluby[para[0]] && s.kluby[para[1]]) { // para z losowania całej rundy (koszyki i gospodarz wg regulaminu)
       p.najblizszy = { sezon: s.sezon, kolejka: s.kolejka, runda: p.runda, faza: p.faza, rywal: para[0] === s.mojKlub ? para[1] : para[0], uSiebie: !finalG && para[0] === s.mojKlub };

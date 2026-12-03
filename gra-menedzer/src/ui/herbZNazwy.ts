@@ -15,6 +15,7 @@ import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
 import { BARWY_KLUBOW, BARWY_WLASNE, barwyKlubu } from "../data/barwy";
 import { ALIASY_KLUBOW, KLUBY_SPOZA_SWIATA } from "../data/herbyZagraniczne";
 import { MIEJSCOWOSCI } from "../data/nazwy";
+import { narodowoscKraju } from "../data/narodowosci";
 import type { Klub, StanGry } from "../engine/types";
 
 export type RodzajBezKlubu = "akademia" | "bezKlubu" | "nizsze" | "zagranica" | "praca" | "koniecKariery" | "reprezentacja";
@@ -28,10 +29,10 @@ export type ZrodloHerbu =
 const ZNAKI: Record<string, string> = { ł: "l", ø: "o", æ: "ae", ß: "ss", đ: "d", ı: "i", þ: "th", ð: "d", œ: "oe", ŀ: "l", ħ: "h" };
 /** „FK Bodø/Glimt” → „fk bodo glimt”: małe litery, bez diakrytyków i interpunkcji. */
 export function zlozNazwe(n: string): string {
-  return n.toLowerCase().replace(/\bu[- ]?(\d\d)\b/g, "u$1").replace(/[łøæßđıþðœŀħ]/g, (c) => ZNAKI[c] ?? c).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  return n.toLowerCase().replace(/\[\[|\]\]/g, "").replace(/\b(?:u|under)[- ]?(\d\d)\b/g, "u$1").replace(/[łøæßđıþðœŀħ]/g, (c) => ZNAKI[c] ?? c).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ").trim();
 }
-const REZ = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19", "u20", "u21", "u23", "castilla", "atletic", "jong", "reserves", "res", "am", "primavera", "juniorzy", "mlodziez"]);
+const REZ = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19", "u20", "u21", "u23", "castilla", "atletic", "jong", "reserves", "res", "am", "primavera", "juniorzy", "mlodziez", "academy", "akademia", "juvenil", "youth", "talang", "a"]);
 const OGOLNE = new Set(["fc", "fk", "sk", "sc", "cf", "cd", "ud", "sd", "ac", "as", "us", "if", "bk", "nk", "hnk", "afc", "ss", "kv", "kvc", "rc", "sv", "vfl", "vfb", "tsv", "ks", "mks", "klub", "club", "calcio", "futbol", "football", "fotball", "fodbold", "fotboll", "de", "cp", "sfp", "gfs", "pfc", "ofk", "fsv", "sp", "spvgg", "1", "f", "c", "ik", "ff", "aik", "kf", "sv", "sa", "ssd", "srl", "spa", "the", "royal", "real",
   "lks", "gks", "mlks", "ulks", "glks", "lzs", "kks", "uks", "rks", "wks", "oks", "ts", "kp", "aks", "gwks", "mgks", "mzks", "gts", "kts", "sks", "wts"]);
 /** Klucz z nazwy bez znaczników rezerw (II, B, U-21, Castilla, Jong…). */
@@ -116,7 +117,7 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   let kraj: string | undefined;
   const m = n.match(KRAJ_NAWIAS);
   if (m) { n = n.slice(0, m.index).trim(); kraj = /^[A-ZŁŚŻŹĆ][\p{L} -]+$/u.test(m[1]) && !/asystent|trener|junior|rezerw|wyp/i.test(m[1]) ? m[1] : undefined; }
-  if (/^reprezentacja\b|\bnational\b.*\bteam\b|^kadra\b/i.test(n)) return { typ: "bez", rodzaj: "reprezentacja", kraj };
+  if (/^reprezentacja\b|\bnational\b.*\bteam\b|^kadra\b|^państwo\s/i.test(n) || narodowoscKraju(n)) return { typ: "bez", rodzaj: "reprezentacja", kraj: kraj ?? n };
   if (OPIS.test(n)) {
     if (/^wyjazd do pracy/i.test(n)) return { typ: "bez", rodzaj: "praca", kraj };
     if (/akademia/i.test(n)) return { typ: "bez", rodzaj: "akademia" };
