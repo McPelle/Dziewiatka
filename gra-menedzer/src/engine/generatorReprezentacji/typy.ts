@@ -59,7 +59,7 @@ export interface RozgrywkiR {
   start?: [string, number, number, number, number, number, number][]; // tabela startowa (mecze rozegrane przed startem gry)
 }
 
-export type RodzajR = "LN" | "LN_BARAZ" | "EL_EURO" | "EL_MS" | "BARAZ" | "EURO" | "MS" | "EL_U21" | "BARAZ_U21" | "ME_U21" | "EL_U20" | "MS_U20"
+export type RodzajR = "LN" | "LN_BARAZ" | "LN_KO" | "EL_EURO" | "EL_MS" | "BARAZ" | "EURO" | "MS" | "EL_U21" | "BARAZ_U21" | "ME_U21" | "EL_U20" | "MS_U20"
   | "U19_R2" | "U19_R3" | "ME_U19" | "U17_R1" | "U17_R2" | "ME_U17" | "MS_U17" | "SYRENKA" | "TOW";
 
 /** Kadrowicz spoza ligowego świata gry: Polak w klubie zagranicznym (prawdziwy kadrowicz) albo junior z akademii (wirtualny). */

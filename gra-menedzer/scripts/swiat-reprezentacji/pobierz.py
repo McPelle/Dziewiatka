@@ -29,8 +29,10 @@ PL = ["Reprezentacja Polski w piłce nożnej mężczyzn", "Klub Wybitnego Reprez
       "Arłamów (hotel)", "Piłkarz Roku (plebiscyt „Piłki Nożnej”)", "Mazurek Dąbrowskiego", "Lista selekcjonerów reprezentacji Polski w piłce nożnej mężczyzn",
       "Mecze reprezentacji Polski w piłce nożnej mężczyzn", "Rekordziści reprezentacji Polski w piłce nożnej"]
 arg = sys.argv[1:]
+if arg:
+    EN = [a for a in arg if not a.startswith("pl:")]; PL = [a[3:] for a in arg if a.startswith("pl:")]
 for host, lista in (("en.wikipedia.org", EN), ("pl.wikipedia.org", PL)):
-    lista = [t for t in (arg or lista) if (t in EN) == (host.startswith("en")) or arg]
+    if not lista: continue
     w = wiki.wikitekst(lista, host)
     for t in lista:
         if t not in w: print("BRAK", host, t); continue
@@ -38,4 +40,3 @@ for host, lista in (("en.wikipedia.org", EN), ("pl.wikipedia.org", PL)):
         p = os.path.join(B, (host[:2] + "_" + t).replace("/", "_").replace(" ", "_") + ".txt")
         open(p, "w").write(f"# {tyt} https://{host}/wiki/{tyt.replace(' ', '_')}\n" + tx)
         print("OK", host, t, "→", tyt, len(tx))
-    if arg: break

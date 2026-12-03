@@ -60,6 +60,12 @@ function meczPL(st: StanReprezentacji, roz: RozgrywkiR, data: string, dom: strin
 // ——— Sezon 2026/27: prawdziwe dane ———
 const ZASADY_LN = ["Dywizja B, grupa czterozespołowa, mecz i rewanż (6 kolejek, wrzesień–listopad 2026).", "1. miejsce — awans do Dywizji A; 2. — baraż o Dywizję A (marzec 2027); 3. — utrzymanie; 4. — baraż o utrzymanie z wiceliderem Dywizji C.",
   "Kartki: zawieszenie po 3. żółtej (i 5., 7.…); niezrealizowane żółte wygasają po fazie ligowej.", "Kadra meczowa: 23 zawodników, 5 zmian w 3 przerwach (+ przerwa).", "Miejsce w Lidze Narodów ustala koszyk w losowaniu eliminacji EURO 2028."];
+const ZASADY_DYW: Record<string, string> = {
+  A: "1. i 2. miejsce — ćwierćfinał (dwumecz, marzec 2027) i Final Four (czerwiec); dwie najsłabsze 3. drużyny i dwie najlepsze 4. — baraż o utrzymanie; dwie najsłabsze 4. — spadek do B.",
+  B: "1. miejsce — awans do Dywizji A; 2. — baraż o Dywizję A (marzec 2027); 3. — utrzymanie; 4. — baraż o utrzymanie z wiceliderem Dywizji C.",
+  C: "1. miejsce — awans do Dywizji B; 2. — baraż o Dywizję B z ostatnim zespołem Dywizji B; w edycji 2026/27 bez spadków z Dywizji C.",
+  D: "Wszystkie drużyny Dywizji D awansują do Dywizji C (od 2028/29 trzy dywizje po 18 drużyn).",
+};
 const ZASADY_EURO = ["12 grup (6 czterozespołowych z ćwierćfinalistami Ligi Narodów, 6 pięciozespołowych), mecz i rewanż, marzec–listopad 2027.",
   "Awans: zwycięzcy grup i 8 najlepszych drużyn z 2. miejsc; baraże (marzec 2028) o pozostałe miejsca; 2 miejsca zarezerwowane dla gospodarzy (Anglia, Szkocja, Walia, Irlandia) bez awansu.",
   "Kryteria: punkty → mecze bezpośrednie → bilans → bramki → bilans ogólny…; w rankingu drugich miejsc pomija się mecze z 5. drużyną.", "Żółte kartki: pauza po 3., 5., 7.…; wygasają po fazie grupowej.", "Turniej finałowy: 24 drużyny, kadry 26-osobowe."];
@@ -148,7 +154,7 @@ function utworzLN(s: StanGry, st: StanReprezentacji, rJ: number, r: Rng) {
   const koszyki = [pula.slice(0, 4), pula.slice(4, 8), pula.slice(8, 12), pula.slice(12, 16)];
   const grupa = ["Polska", ...koszyki.filter((_, i) => i !== 1).map((k) => r.wybierz(k))];
   const roz = rozgrywki(st, { id: `ln${rJ + 1}`, kat: "A", typ: "liga-narodow", rodzaj: "LN", rok: rJ + 1, sezon: rJ, nazwa: `Liga Narodów UEFA ${rJ}/${String(rJ + 1).slice(2)} — Dywizja ${dyw}`, skrot: "Liga Narodów", dywizja: dyw,
-    grupy: [{ nazwa: `${dyw}${r.int(1, 4)}`, druzyny: grupa }], zasady: ZASADY_LN.map((t) => t.replace("Dywizja B", `Dywizja ${dyw}`).replace(/2026|2027/g, (y) => String(Number(y) + rJ - 2026))) });
+    grupy: [{ nazwa: `${dyw}${r.int(1, 4)}`, druzyny: grupa }], zasady: ZASADY_LN.map((t) => t.replace("Dywizja B", `Dywizja ${dyw}`).replace(/^1\. miejsce.*$/, ZASADY_DYW[dyw] ?? "$&").replace(/2026|2027/g, (y) => String(Number(y) + rJ - 2026))) });
   const okna = oknaSezonu(rJ); const daty = [...okna[0].dni, ...okna[1].dni];
   kolejkiKolowe(grupa, true, r).forEach((rd, i) => rd.forEach(([a, b]) => meczPL(st, roz, daty[i], a, b, `Liga Narodów ${roz.grupy[0].nazwa} — ${i + 1}. kolejka`, { miejsce: a === "Polska" ? stadionPL(s, "A", r) : undefined })));
   roz.stan = "trwa"; zgrupowaniaDla(st, roz);
@@ -370,13 +376,44 @@ export function rozstrzygnij(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR)
   const pkt = g ? tabelaGrupy(st, roz, g).find((x) => x.d === "Polska")?.pkt ?? 0 : 0;
   let wynik = "";
   switch (roz.rodzaj) {
-    case "LN": {
+    case "LN": { // regulamin LN 2026/27 + system awansów/spadków UEFA z 15.09.2026 (regulaminy.ts: ln2627, lnAwanse)
       const dyw = roz.dywizja ?? "B"; const gora = { A: "A", B: "A", C: "B", D: "C" }[dyw]!, dol = { A: "B", B: "C", C: "D", D: "D" }[dyw]!;
-      if (msc === 1) { st.ln = { dywizja: dyw === "A" ? "A" : gora }; wynik = dyw === "A" ? "1. miejsce — ćwierćfinał Ligi Narodów (marzec)." : `1. miejsce — awans do Dywizji ${gora}!`; }
-      else if (msc === 4 && dyw !== "D") { wynik = `4. miejsce — baraż o utrzymanie (marzec).`; barazLN(s, st, roz, "utrzymanie", r); }
-      else if (msc === 2 && dyw !== "A") { wynik = `2. miejsce — baraż o Dywizję ${gora} (marzec).`; barazLN(s, st, roz, "awans", r); }
-      else wynik = `${msc}. miejsce — Polska zostaje w Dywizji ${dyw}${dyw === "A" && msc === 4 ? " (baraż)" : ""}.`;
-      void dol; break;
+      if (dyw === "D") { st.ln = { dywizja: "C" }; wynik = `${msc}. miejsce — cała Dywizja D awansuje do Dywizji C (ostatnia edycja z Dywizją D).`; }
+      else if (dyw === "A" && msc <= 2) { wynik = `${msc}. miejsce — ćwierćfinał Ligi Narodów (dwumecz w marcu, rewanż u zwycięzcy grupy).`; koLN(s, st, roz, msc, r); }
+      else if (msc === 1) { st.ln = { dywizja: gora }; wynik = `1. miejsce — awans do Dywizji ${gora}!`; }
+      else if (dyw === "A" && msc === 3) { // dwie najsłabsze trzecie drużyny A → baraż z wiceliderem B
+        if (pkt < 7) { wynik = `3. miejsce (${pkt} pkt — wśród dwóch najsłabszych trzecich) — baraż o utrzymanie w Dywizji A (marzec).`; barazLN(s, st, roz, "utrzymanie", r); }
+        else wynik = `3. miejsce — utrzymanie w Dywizji A.`;
+      } else if (dyw === "A" && msc === 4) { // dwie najsłabsze czwarte — spadek, dwie najlepsze — baraż
+        if (pkt >= 4) { wynik = `4. miejsce (${pkt} pkt — wśród dwóch najlepszych czwartych) — baraż o utrzymanie (marzec).`; barazLN(s, st, roz, "utrzymanie", r); }
+        else { st.ln = { dywizja: dol }; wynik = `4. miejsce — bezpośredni spadek do Dywizji ${dol}.`; }
+      } else if (msc === 4 && dyw === "B") { wynik = `4. miejsce — baraż o utrzymanie z wiceliderem Dywizji C (marzec).`; barazLN(s, st, roz, "utrzymanie", r); }
+      else if (msc === 2) { wynik = `2. miejsce — baraż o Dywizję ${gora} (marzec).`; barazLN(s, st, roz, "awans", r); }
+      else wynik = `${msc}. miejsce — Polska zostaje w Dywizji ${dyw}${dyw === "C" && msc === 4 ? " (w edycji 2026/27 brak spadków z Dywizji C)" : ""}.`;
+      break;
+    }
+    case "LN_KO": { // ćwierćfinał (dwumecz) → Final Four (półfinał, finał / mecz o 3. miejsce)
+      const pl = (m: MeczR) => (m.dom === "Polska" ? m.gd! : m.gg!), ry = (m: MeczR) => (m.dom === "Polska" ? m.gg! : m.gd!);
+      const wygrPoj = (m: MeczR) => (m.karne ? (m.dom === "Polska" ? m.karne[0] > m.karne[1] : m.karne[1] > m.karne[0]) : pl(m) > ry(m));
+      const rokF = roz.rok;
+      if (mecze.length === 2) {
+        const [m1, m2] = mecze; const bil = pl(m1) + pl(m2) - ry(m1) - ry(m2);
+        const wygr = bil > 0 || (bil === 0 && wygrPoj(m2));
+        if (!wygr) { wynik = "Ćwierćfinał Ligi Narodów przegrany w dwumeczu."; st.ln = { dywizja: "A" }; break; }
+        const ryw = r.wazone(UEFA.filter((x) => x !== "Polska" && x !== m1.dom && x !== m1.gosc), (d) => Math.exp(-Math.abs(silaKraju(d) - 86) / 2.5)) ?? "Hiszpania";
+        const pf = oknaSezonu(roz.sezon)[3].dni[0];
+        meczPL(st, roz, pf, ryw, "Polska", "Final Four LN — półfinał (teren neutralny)", { pucharowy: true, miejsce: "Final Four Ligi Narodów" });
+        zgrupowaniaDla(st, roz); return `Ćwierćfinał wygrany — Polska w Final Four Ligi Narodów ${rokF}!`;
+      }
+      if (mecze.length === 3) {
+        const m = mecze[2]; const w = wygrPoj(m);
+        const ryw = r.wazone(UEFA.filter((x) => x !== "Polska" && x !== m.dom && x !== m.gosc), (d) => Math.exp(-Math.abs(silaKraju(d) - 86) / 2.5)) ?? "Francja";
+        meczPL(st, roz, plusDni(m.data, 4), "Polska", ryw, w ? "Final Four LN — finał" : "Final Four LN — mecz o 3. miejsce", { pucharowy: true, miejsce: "Final Four Ligi Narodów" });
+        zgrupowaniaDla(st, roz); return w ? "Półfinał wygrany — Polska w finale Ligi Narodów!" : "Półfinał przegrany — mecz o 3. miejsce.";
+      }
+      const fin = mecze[3]; const w = wygrPoj(fin); const final = fin.faza.includes("finał") && !fin.faza.includes("3.");
+      wynik = final ? (w ? `🏆 Polska wygrywa Ligę Narodów ${rokF}!` : `Finał Ligi Narodów przegrany — 2. miejsce.`) : (w ? "3. miejsce w Lidze Narodów." : "4. miejsce w Lidze Narodów.");
+      st.ln = { dywizja: "A" }; break;
     }
     case "LN_BARAZ": {
       const [m1, m2] = mecze; const pl = (m: MeczR) => (m.dom === "Polska" ? m.gd! : m.gg!), ryw = (m: MeczR) => (m.dom === "Polska" ? m.gg! : m.gd!);
@@ -466,6 +503,16 @@ function barazLN(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR, cel: "awans
   meczPL(st, b, w.dni[0], plDomPierwszy ? "Polska" : ryw, plDomPierwszy ? ryw : "Polska", "baraż LN — 1. mecz", { miejsce: plDomPierwszy ? stadionPL(s, "A", r) : undefined });
   meczPL(st, b, w.dni[1], plDomPierwszy ? ryw : "Polska", plDomPierwszy ? "Polska" : ryw, "baraż LN — rewanż", { pucharowy: true, miejsce: plDomPierwszy ? undefined : stadionPL(s, "A", r) });
   b.stan = "trwa"; zgrupowaniaDla(st, b);
+}
+/** LN Dywizja A: ćwierćfinał — dwumecz w marcu ze zwycięzcą/wiceliderem innej grupy (rewanż u zwycięzcy grupy). */
+function koLN(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR, msc: number, r: Rng) {
+  const rJ = roz.sezon; const ryw = r.wazone(UEFA.filter((x) => x !== "Polska" && !roz.grupy[0].druzyny.includes(x)), (d) => Math.exp(-Math.abs(silaKraju(d) - 86) / 2.5)) ?? "Niemcy";
+  const k = rozgrywki(st, { id: `lnko${roz.rok}`, kat: "A", typ: "baraze", rodzaj: "LN_KO", rok: roz.rok, sezon: rJ, nazwa: `Liga Narodów ${rJ}/${String(rJ + 1).slice(2)} — faza pucharowa`, skrot: "LN — faza pucharowa", dywizja: "A",
+    zasady: ["Ćwierćfinał: dwumecz w marcu, zwycięzca grupy gra rewanż u siebie; remis w dwumeczu — dogrywka i karne (bez reguły bramek wyjazdowych).", "Final Four (czerwiec): półfinały (pary losowane), finał i mecz o 3. miejsce; gospodarz wybierany przez Komitet Wykonawczy UEFA."] });
+  const w = oknaSezonu(rJ)[2]; const plRewanz = msc === 1;
+  meczPL(st, k, w.dni[0], plRewanz ? ryw : "Polska", plRewanz ? "Polska" : ryw, "ćwierćfinał LN — 1. mecz", { miejsce: plRewanz ? undefined : stadionPL(s, "A", r) });
+  meczPL(st, k, w.dni[1], plRewanz ? "Polska" : ryw, plRewanz ? ryw : "Polska", "ćwierćfinał LN — rewanż", { pucharowy: true, miejsce: plRewanz ? stadionPL(s, "A", r) : undefined });
+  k.stan = "trwa"; zgrupowaniaDla(st, k);
 }
 function barazA(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR, r: Rng) {
   const ryw = r.wazone(UEFA.filter((x) => x !== "Polska" && !roz.grupy.find((g) => g.druzyny.includes("Polska"))!.druzyny.includes(x)), (d) => Math.exp(-Math.abs(silaKraju(d) - 78) / 3)) ?? "Albania";

@@ -160,7 +160,7 @@ def raport(kluby, obiekty, status, razem_ot, rozm, ks, ob_n):
         o = obiekty.get(n, {})
         return bool(o.get('dziedziczy')) and gra_znajdzie_rezerwy(n, o['dziedziczy']) and o['dziedziczy'] in ma_ot
     def uklad(n): return 'boisko' in obiekty.get(n, {})
-    nazwy = {k['nazwa'] for k in kluby}
+    nazwy = {k['nazwa'] for k in kluby}; po_n = {k['nazwa']: k for k in kluby}
     brak = sorted(k['nazwa'] for k in kluby if not otoczenie(k['nazwa']))
     w = [f'Stan: {time.strftime("%Y-%m-%d %H:%M")}', f'Klubów w grze: {len(kluby)}',
          f'Z prawdziwym otoczeniem (OSM): {sum(otoczenie(k["nazwa"]) for k in kluby)} (własne dane: {razem_ot}; rezerwy na obiekcie pierwszej drużyny: {sum(1 for k in kluby if otoczenie(k["nazwa"]) and k["nazwa"] not in ma_ot)})',
@@ -177,10 +177,60 @@ def raport(kluby, obiekty, status, razem_ot, rozm, ks, ob_n):
     prof = sorted(k['nazwa'] for k in kluby if obiekty.get(k['nazwa'], {}).get('profil') and otoczenie(k['nazwa']))
     w.append(f'Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) ({len(prof)}):')
     w += [f'  {obiekty[n].get("typ")}: {n}' for n in prof]
+    gn = sorted(k['nazwa'] for k in kluby if obiekty.get(k['nazwa'], {}).get('gmina_niezgodna'))
+    w.append(f'Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu ({len(gn)}):')
+    w += [f'  {obiekty[n]["gmina_niezgodna"]} km: {n} (gm. {po_n[n].get("gmina", "?")})' for n in gn]
     w.append(f'Nieznalezione / błędy ({len(brak)}) — w grze dostają otoczenie proceduralne z DNA stadionu:')
     w += [f'  {status.get(k, "brak")}: {k}' for k in brak]
     tmp = os.path.join(DANE, 'raport.txt.tmp'); open(tmp, 'w', encoding='utf-8').write('\n'.join(w) + '\n'); os.replace(tmp, os.path.join(DANE, 'raport.txt'))
     return len(brak)
+
+SLABE_TYPY = {'obiekt', 'obiekt2', 'adres', 'adres2', 'klub', 'miejscowosc', 'miejscowosc2', 'abceo+osm'}  # lokalizacja v1 i starsze
+def kontrola(kluby, obiekty, status, a):
+    """Stadion dalej niż ~25 km od gminy klubu (generatorPrzynaleznosci → przynaleznoscKlubu) = podejrzany. Dla każdego
+    podejrzanego lokalizacja v2: wynik bliżej gminy albo niezależnie potwierdzony (nazwa/adres) zastępuje stary; stary
+    z v1 bez potwierdzenia jest usuwany (klub wraca do „nieznalezionych”). Wynik: dane/kontrola_gmin.txt."""
+    ile = lokalizacja.kluby_w_miejscowosci(kluby); po = {k['nazwa']: k for k in kluby}
+    ot = koduj.wczytaj_otoczenie(); wiersze = []; zmiany = 0
+    for k in sorted(kluby, key=lambda k: (k['poziom'], k['nazwa'])):
+        n = k['nazwa']; o = obiekty.get(n)
+        if os.path.exists(os.path.join(DANE, 'STOP')): break
+        if not o or 'lat' not in o or o.get('dziedziczy'): continue
+        d = lokalizacja.podejrzany(k, o['lat'], o['lon'])
+        if d is None: continue
+        z = lokalizacja.lokalizuj(k, ile.get(n, 1))
+        if z == 'blad_sieci': wiersze.append(f'błąd sieci: {n}'); continue
+        dz = lokalizacja.podejrzany(k, z['lat'], z['lon']) if z else None
+        blisko_starego = z and _odl((z['lat'], z['lon']), (o['lat'], o['lon'])) < 2500
+        if z and (dz is None or z.get('pewnosc') == 'pewna' or blisko_starego):
+            if blisko_starego:
+                wiersze.append(f'zostaje ({d / 1000:.0f} km od gminy {k.get("gmina")} — lokalizacja potwierdzona v2: {z["typ"]}; do sprawdzenia gmina w przynależności): {n}')
+                o['gmina_niezgodna'] = round(d / 1000); continue
+            wiersze.append(f'poprawiony ({d / 1000:.0f} km → {(dz or 0) / 1000:.0f} km od gminy {k.get("gmina")}, {z["typ"]}){" — gmina do sprawdzenia" if dz else ""}: {n}')
+            obiekty[n] = {}; nowy = True
+        elif o.get('typ') in SLABE_TYPY or not o.get('typ'):
+            wiersze.append(f'usunięty ({d / 1000:.0f} km od gminy {k.get("gmina")}, stara lokalizacja {o.get("typ")} „{o.get("zapytanie", "")}”): {n}')
+            obiekty.pop(n, None); status[n] = 'brak_lokalizacji'; nowy = False
+        else:
+            wiersze.append(f'zostaje ({d / 1000:.0f} km od gminy {k.get("gmina")}, {o.get("typ")}; v2 nic lepszego; gmina do sprawdzenia): {n}')
+            o['gmina_niezgodna'] = round(d / 1000); continue
+        raw = os.path.join(RAW, klucz(n) + '.json')
+        if os.path.exists(raw): os.remove(raw)
+        ot.pop(n, None); zmiany += 1
+        if nowy:
+            st = przetworz_klub(k, obiekty, status, ile.get(n, 1), a.zrodlo if a.zrodlo != 'mieszane' else 'api', True, po)
+            status[n] = st
+            if st != 'ok': obiekty.pop(n, None)
+        log(wiersze[-1])
+    koduj.zapisz_otoczenie(ot)  # bez usuniętych wpisów; nowe dopisze koduj_wszystko z pamięci podręcznej
+    zapisz_json(P_STATUS, status); zapisz_json(P_OBIEKTY, obiekty)
+    nazwy = {k['nazwa'] for k in kluby}
+    n_, razem, rozm = koduj_wszystko(nazwy); ks, ob = koduj.zapisz_ksztalty({k: v for k, v in obiekty.items() if k in nazwy})
+    raport(kluby, obiekty, status, razem, rozm, ks, ob)
+    tmp = os.path.join(DANE, 'kontrola_gmin.txt.tmp')
+    open(tmp, 'w', encoding='utf-8').write(f'Kontrola: stadion dalej niż {lokalizacja.PROG_GMINY // 1000} km od gminy klubu ({time.strftime("%Y-%m-%d %H:%M")})\n' + '\n'.join(wiersze) + '\n')
+    os.replace(tmp, os.path.join(DANE, 'kontrola_gmin.txt'))
+    log(f'kontrola: podejrzanych {len(wiersze)}, zmienionych {zmiany} (dane/kontrola_gmin.txt)')
 
 def main():
     ap = argparse.ArgumentParser(description='Stadiony i otoczenie z OpenStreetMap → zasoby gry')
@@ -191,6 +241,7 @@ def main():
     g.add_argument('--koduj', action='store_true', help='bez sieci: przekoduj pamięć podręczną i zapisz zasoby gry')
     g.add_argument('--popraw-uklad', action='store_true', help='kluby z otoczeniem, ale bez narysowanego boiska: szukaj boiska lokalizacją v2')
     g.add_argument('--kluby', nargs='+', help='tylko wskazane kluby (nazwy jak w grze)')
+    g.add_argument('--kontrola', action='store_true', help='stadiony dalej niż 25 km od gminy klubu (przynależność TERYT): zlokalizuj ponownie (v2)')
     ap.add_argument('--odswiez', action='store_true', help='pobierz ponownie także kluby, które mają dane')
     ap.add_argument('--ponow', action='store_true', help='spróbuj ponownie klubów oznaczonych jako nieznalezione')
     ap.add_argument('--max-minut', type=float, default=0, help='limit czasu (po nim kończy bieżące kluby i zapisuje)')
@@ -203,6 +254,8 @@ def main():
         n, razem, rozm = koduj_wszystko(nazwy); ks, ob = koduj.zapisz_ksztalty({k: v for k, v in obiekty.items() if k in nazwy})
         raport(kluby, obiekty, status, razem, rozm, ks, ob)
         log(f'przekodowano {n}; otoczenie: {razem} klubów, {rozm / 1e6:.2f} MB; kształty: {ks}, obiekty: {ob}'); return
+    if a.kontrola:
+        kontrola(kluby, obiekty, status, a); return
     maja = set(koduj.wczytaj_otoczenie()); _maja.update(maja)
     ile = lokalizacja.kluby_w_miejscowosci(kluby)
     if a.woj: wybor = [k for k in kluby if k['woj'] == a.woj]
