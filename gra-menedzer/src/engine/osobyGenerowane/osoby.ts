@@ -22,14 +22,15 @@ export const klubGenerowany = (k: Pick<Klub, "poziom"> | undefined) => !!k && k.
  * Wiek seniora wg klasy rozgrywek (realia polskich niższych lig): III liga — dużo młodzieżowców (obowiązek gry
  * młodzieżowca, rezerwy klubów zawodowych), mało 33+; IV liga — podobnie, nieco starsza; V liga / okręgówka — szerzej;
  * klasy A–C — od 16-latków z juniorów po „oldbojów” po czterdziestce, którzy grają dla miejscowości.
- * `r` = los z [0,1). Średnia: III liga ~24, IV ~25, okręgówka ~26, klasy A–C ~27 lat (poprzednio jednolicie 18–34, śr. 26).
+ * `r` = los z [0,1). Średnia: III liga ~25, IV ~26, okręgówka ~26,5, klasy A–C ~28 lat (poprzednio jednolicie 18–34, śr. 26).
  */
 export function wiekWgKlasy(poziom: number, r: () => number): number {
+  // (złagodzone po laboratorium: mniej 17–19-latków z dużym zapasem potencjału — bez dodatkowego dryfu OVR lig)
   const kubly: [number, number, number][] =
-    poziom <= 4 ? [[17, 19, 0.2], [20, 23, 0.35], [24, 28, 0.28], [29, 32, 0.12], [33, 35, 0.05]]
-    : poziom === 5 ? [[17, 19, 0.17], [20, 23, 0.3], [24, 28, 0.28], [29, 32, 0.16], [33, 36, 0.09]]
-    : poziom <= 7 ? [[17, 19, 0.15], [20, 23, 0.26], [24, 28, 0.27], [29, 32, 0.18], [33, 37, 0.14]]
-    : [[16, 19, 0.14], [20, 23, 0.23], [24, 28, 0.25], [29, 33, 0.2], [34, 40, 0.18]];
+    poziom <= 4 ? [[17, 19, 0.12], [20, 23, 0.32], [24, 28, 0.32], [29, 32, 0.17], [33, 35, 0.07]]
+    : poziom === 5 ? [[17, 19, 0.11], [20, 23, 0.28], [24, 28, 0.31], [29, 32, 0.19], [33, 36, 0.11]]
+    : poziom <= 7 ? [[17, 19, 0.1], [20, 23, 0.25], [24, 28, 0.3], [29, 32, 0.2], [33, 37, 0.15]]
+    : [[16, 19, 0.1], [20, 23, 0.22], [24, 28, 0.27], [29, 33, 0.21], [34, 40, 0.2]];
   let x = r();
   for (const [a, b, w] of kubly) { if (x < w) return a + Math.floor(r() * (b - a + 1)); x -= w; }
   const [a, b] = kubly[kubly.length - 1];

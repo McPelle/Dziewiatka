@@ -239,8 +239,12 @@ async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
   // postać (zdjęcie drużyny): kadr jak StrojSvg — górna krawędź barków przy 3% wysokości, szerokość ~ rękawy; komplet: od korków po kołnierz
   const wys = tylko ? (p.bramkarz && !rece ? 0.95 : 0.76) : o.skora ? 1.2 : 1.5, yC = tylko ? 1.66 - wys * 0.47 : o.skora ? 1.665 - wys * 0.47 : 0.925;
   const odl = (wys / 2) / Math.tan((s.kamera.fov / 2) * Math.PI / 180) * (o.skora ? 1 : 1.04);
-  const kat = o.widok ? (o.widok === "lewy" ? 1.15 : -1.15) : (o.tyl ? Math.PI : 0) + (o.tyl ? -0.2 : o.skora ? 0.12 : 0.2), dyK = o.skora ? 0.02 : 0.12;
-  s.kamera.position.set(Math.sin(kat) * odl, yC + dyK, Math.cos(kat) * odl); s.kamera.lookAt(0, yC, 0); s.kamera.updateProjectionMatrix();
+  const kat = (o.tyl ? Math.PI : 0) + (o.tyl ? -0.2 : o.skora ? 0.12 : 0.2), dyK = o.skora ? 0.02 : 0.12;
+  if (o.widok) { // zbliżenie rękawa (podgląd naszywek, sponsora, opaski): kamera od zewnątrz-przodu, cel na środku rękawa
+    const sx = o.widok === "lewy" ? 1 : -1, cel = rece ? new THREE.Vector3(sx * 0.24, 1.36, 0.03) : new THREE.Vector3(sx * 0.31, 1.43, 0.02);
+    const kier = new THREE.Vector3(sx * 0.8, 0.25, 0.75).normalize();
+    s.kamera.position.copy(cel).addScaledVector(kier, 1.3); s.kamera.lookAt(cel); s.kamera.updateProjectionMatrix();
+  } else { s.kamera.position.set(Math.sin(kat) * odl, yC + dyK, Math.cos(kat) * odl); s.kamera.lookAt(0, yC, 0); s.kamera.updateProjectionMatrix(); }
   s.renderer.setClearColor(0x000000, 0); s.renderer.clear();
   s.grupa.updateMatrixWorld(true);
   s.renderer.render(s.scena, s.kamera);

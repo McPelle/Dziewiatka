@@ -17,6 +17,8 @@ import type { Biografia, KotwicaBio, SekcjaBio } from "./typy";
 import { indeksMiejsc, klubZMiejscowosci, km, najblizszaAkademia, polozenieKlubu, wMiejscowosci, wybierzMiejscowosc, zKraju, type IndeksMiejsc } from "./miejsca";
 import { stanRodziny, OPIS_ZYCIA } from "./zycie";
 import { uregulujKarieryFikcyjne } from "./klubyKariery";
+import { opisSciezki } from "./sciezka";
+import { klubyJuniorskie } from "./realne";
 import { WOJ_GEN } from "../../data/wojewodztwaGen";
 import { sekcjaTalentu } from "../generatorTalentow/opis"; // talenty z akademii: historia od pierwszych treningów (generatorTalentow)
 
@@ -464,12 +466,11 @@ function biografiaRealna(s: StanGry, z: Zawodnik, kot: KotwicaBio): Biografia {
   const kar = z.kariera ?? [];
   const t: string[] = [];
   if (kar.length) {
-    t.push(`${kar.map((w) => `${w.klub} (${w.od}${w.do === null ? "–" : w.do && w.do !== w.od ? `–${w.do}` : ""}${w.wypozyczenie ? ", wyp." : ""})`).join(" → ")}.`);
-    const m = kar.reduce((a, w) => a + w.mecze, 0) + z.mecze, g = kar.reduce((a, w) => a + w.gole, 0) + z.gole;
-    if (m > 0) t.push(`Łącznie (dane klubowe + gra): ${ileL(m, "mecz", "mecze", "meczów")}${z.poz !== "BR" ? `, ${ileL(g, "gol", "gole", "goli")}` : ""}.`);
+    // spójna ścieżka (generatorKarier/sciezka.ts): wypożyczenia przy klubie-właścicielu, rezerwy w ramach klubu, sumy bez dublowania
+    t.push(...opisSciezki(kar, { juniorzy: klubyJuniorskie(z).map((j) => j[0]), biezacy: { mecze: z.mecze, gole: z.gole }, bramkarz: z.poz === "BR" }));
   } else t.push("Brak danych o wcześniejszych klubach.");
   sekcje.push({ klucz: "droga", ikona: "🛤", tytul: "Ścieżka klubowa", tekst: t });
-  if (z.kadry?.length) sekcje.push({ klucz: "kadra", ikona: "🏟", tytul: "Reprezentacje", tekst: z.kadry.map((k) => `${k.druzyna}: ${ileL(k.mecze, "mecz", "mecze", "meczów")}${z.poz !== "BR" && k.gole ? `, ${ileL(k.gole, "gol", "gole", "goli")}` : ""}.`) });
+  if (z.kadry?.length) sekcje.push({ klucz: "kadra", ikona: "🏟", tytul: "Reprezentacje", tekst: z.kadry.map((k) => `${k.druzyna}: ${ileL(k.mecze, "mecz", "mecze", "meczów")}${z.poz !== "BR" && k.gole ? `, ${ileL(k.gole, "gol", "gole", "goli")}` : ""}${k.debiut ? `; debiut ${k.debiut.replace(/ vs (.+)$/, " (rywal: $1)")}` : ""}${k.turnieje?.length ? `; turnieje: ${k.turnieje.join(", ")}` : ""}.`) });
   const c = sekcjaCiekawostki(s, z, kot, null, true);
   if (c) sekcje.push(c);
   sekcje.push({ klucz: "uwaga", ikona: "ℹ️", tytul: "Informacja", tekst: ["Prawdziwy zawodnik — pokazujemy tylko dane sportowe. Gra nie dopisuje mu życiorysu prywatnego."] });

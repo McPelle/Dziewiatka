@@ -222,3 +222,28 @@ export function uporzadkujKariery(s: Pick<StanGry, "sezon" | "kluby" | "zawodnic
   }
   return n;
 }
+
+const lataEtapu = (w: WpisKariery) => (w.do === null ? `od ${w.od}` : w.do !== w.od ? `${w.od}–${w.do}` : `${w.od}`);
+const odmM = (n: number) => `${n} ${n === 1 ? "mecz" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "mecze" : "meczów"}`;
+const odmG = (n: number) => `${n} ${n === 1 ? "gol" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "gole" : "goli"}`;
+
+/** Ścieżka klubowa słownie (biografia): juniorzy → etapy własne z wypożyczeniami i rezerwami → sumy (bez podwójnego liczenia). */
+export function opisSciezki(k: WpisKariery[], opcje: { juniorzy?: string[]; biezacy?: { mecze: number; gole: number }; bramkarz?: boolean } = {}): string[] {
+  const t: string[] = [];
+  if (opcje.juniorzy?.length) t.push(`Juniorzy: ${opcje.juniorzy.join(", ")}.`);
+  const wl = k.filter((w) => !w.wypozyczenie);
+  const czesci = wl.map((w) => {
+    const wyp = k.filter((x) => x.wypozyczenie && (x.z ? tenSamKlub(x.z, w.klub) : false) && x.od >= w.od && (w.do === null || x.od <= w.do));
+    const dop: string[] = [];
+    if (w.rez?.mecze) dop.push(`także rezerwy`);
+    if (wyp.length) dop.push(`${wyp.length === 1 ? "wypożyczenie" : "wypożyczenia"}: ${wyp.map((x) => `${x.klub} ${lataEtapu(x)}`).join(", ")}`);
+    return `${w.klub} (${lataEtapu(w)}${dop.length ? `; ${dop.join("; ")}` : ""})`;
+  });
+  // wypożyczenia bez przypisanego właściciela na liście (np. sprzed pierwszego etapu własnego)
+  const luzem = k.filter((x) => x.wypozyczenie && !wl.some((w) => x.z && tenSamKlub(x.z, w.klub) && x.od >= w.od && (w.do === null || x.od <= w.do)));
+  for (const x of luzem) czesci.push(`${x.klub} (${lataEtapu(x)}; wypożyczenie${x.z ? ` z ${x.z}` : ""})`);
+  if (czesci.length) t.push(`${czesci.join(" → ")}.`);
+  const s = sumyKariery(k, opcje.biezacy);
+  if (s.mecze > 0) t.push(`Łącznie w lidze: ${odmM(s.mecze)}${s.nieznane ? "+" : ""}${opcje.bramkarz ? (s.czysteKonta ? `, ${s.czysteKonta} czystych kont` : "") : `, ${odmG(s.gole)}`}${s.rezMecze ? `; w rezerwach ${odmM(s.rezMecze)}` : ""}.`);
+  return t;
+}
