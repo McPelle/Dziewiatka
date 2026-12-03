@@ -59,6 +59,31 @@ def z_de(tx):
     return cm(liczba(param(tx, ["Größe", "Grösse"]))), None
 
 
+def kariera_en(tx):
+    """Kariera seniorska z infoboksu en (years1/clubs1/caps1/goals1 …): [klub, od, do(0 = nadal), mecze(-1), gole(-1)]."""
+    from parsuj import czysc, link
+    out = []
+    for i in range(1, 40):
+        lata, klub = param(tx, [f"years{i}"]), param(tx, [f"clubs{i}"])
+        if not klub:
+            if i > 3:
+                break
+            continue
+        m = re.findall(r"\d{4}", lata or "")
+        if not m:
+            continue
+        od, do = int(m[0]), (int(m[1]) if len(m) > 1 else (0 if re.search(r"[–-]\s*$", czysc(lata or "")) else int(m[0])))
+        nazwa = link(klub)[1] or czysc(klub)
+        nazwa = re.sub(r"\s*\((?:loan|wypożyczenie)\)", " (wyp.)", czysc(nazwa).replace("→", "")).strip()
+        nazwa = re.sub(r"\[\[|\]\]", "", nazwa).strip()  # link obcięty na „|” (param() kończy na pionowej kresce)
+        def n(x):
+            x = re.sub(r"[^\d]", "", czysc(x or "").split("(")[0])
+            return int(x) if x else -1
+        if nazwa:
+            out.append([nazwa, od, do, n(param(tx, [f"caps{i}"])), n(param(tx, [f"goals{i}"]))])
+    return out
+
+
 PARS = {"en": z_en, "it": z_it, "es": z_es, "de": z_de}
 
 if __name__ == "__main__":
@@ -81,8 +106,8 @@ if __name__ == "__main__":
         d = wiki.api({"action": "wbgetentities", "ids": "|".join(potrz[i:i + 50]), "props": "sitelinks"}, "www.wikidata.org")
         for q, e in d.get("entities", {}).items():
             sl[q] = {s[:-4]: v["title"] for s, v in e.get("sitelinks", {}).items() if s[:-4] in JEZ and s.endswith("wiki")}
-    wyn = {}
-    for j in JEZ:
+    wyn, kar = {}, {}
+    for j in (sys.argv[sys.argv.index("--jezyki") + 1].split(",") if "--jezyki" in sys.argv else JEZ):
         tyt = {}
         for q in potrz:
             o = wyn.get(q, {})
@@ -93,6 +118,10 @@ if __name__ == "__main__":
         for t, (cel, tx, _) in w.items():
             q = tyt[t]
             h, m = PARS[j](tx[:8000])
+            if j == "en":
+                kr = kariera_en(tx[:15000])
+                if kr:
+                    kar[q] = {"h": kr, "zr": f"https://en.wikipedia.org/wiki/" + cel.replace(" ", "_")}
             o = wyn.setdefault(q, {"zr": []})
             uzyte = False
             if h and not o.get("wzrost"):
@@ -103,6 +132,9 @@ if __name__ == "__main__":
                 o["zr"].append(f"https://{j}.wikipedia.org/wiki/" + cel.replace(" ", "_")); n += 1
         print(j, "artykułów", len(tyt), "z danymi", n, flush=True)
         json.dump({q: o for q, o in wyn.items() if o.get("wzrost") or o.get("waga")}, open(f"{B}/wzrost_wiki.json", "w"), ensure_ascii=False)
+        if kar:
+            json.dump(kar, open(f"{B}/kariera_wiki.json", "w"), ensure_ascii=False)
+            print("kariery z infoboksów en:", len(kar), flush=True)
     wyn = {q: o for q, o in wyn.items() if o.get("wzrost") or o.get("waga")}
     json.dump(wyn, open(f"{B}/wzrost_wiki.json", "w"), ensure_ascii=False)
     print("razem osób z nowym wzrostem/wagą:", len(wyn), "wzrost", sum(1 for o in wyn.values() if o.get("wzrost")), "waga", sum(1 for o in wyn.values() if o.get("waga")))

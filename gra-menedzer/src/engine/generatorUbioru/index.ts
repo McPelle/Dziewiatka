@@ -67,8 +67,8 @@ export function kolorRekawa(st: StrojUbioru): string { return st.wzor === "rekaw
 export function kolorLajkr(st: StrojUbioru): string { return st.spodenkiDol ?? st.spodenki; }
 /** Kolor widocznej skarpety pod getrem bez stopy: UEFA — kolor dolnej części getra (42.01c.ii), poza UEFA — biała antypoślizgowa. */
 export function kolorSkarpety(st: StrojUbioru, w: Pick<WarunkiUbioru, "organizator">): { kolor: string; zasada: string } {
-  if (w.organizator === "UEFA") return { kolor: st.getryDol ?? st.getry, zasada: `UEFA: widoczna skarpeta w kolorze dolnej części getra — ${zrodloUbioru("uefa42")}` };
-  return { kolor: BIALA_SKARPETA, zasada: "biała skarpeta antypoślizgowa (PZPN/IFAB nie określają koloru widocznej skarpety pod getrem bez stopy)" };
+  if (w.organizator === "UEFA") return { kolor: st.getryDol ?? st.getry, zasada: "w pucharach europejskich widoczna skarpeta w kolorze dolnej części getra" }; // UEFA Equipment Regulations art. 42.01
+  return { kolor: BIALA_SKARPETA, zasada: "biała skarpeta antypoślizgowa pod getrem bez stopy" }; // PZPN/IFAB nie określają koloru widocznej skarpety pod getrem bez stopy
 }
 
 /** Typ zawodnika (stały): ~12% „zmarzluchów” (długi rękaw / termo już od ~15°C), ~10% „twardzieli” (warstwy dopiero w mrozie). */
@@ -120,7 +120,7 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   const pWarstwy = upal ? 0 : T0 < 0 ? 1 : T0 < 5 ? 0.9 : T0 < 10 ? 0.4 : T0 < 14 ? 0.08 : 0;
   if (br) { rekaw = !upal && (T0 < 22 || u(osoba, "brRekaw") < 0.35) && u(osoba, "brRekaw") < 0.85 ? "dlugi" : "krotki"; if (rekaw === "krotki" && pWarstwy > 0 && u(osoba, "warstwa") < pWarstwy) termo = { kolor: kr }; }
   else if (u(osoba, "warstwa") < pWarstwy) { if (u(osoba, "dlugiCzyTermo") < 0.45) rekaw = "dlugi"; else termo = { kolor: kr }; }
-  if (termo) uwagi.push(`koszulka termoaktywna w kolorze rękawa (${kr}) — IFAB 4.3`);
+  if (termo) uwagi.push(`koszulka termoaktywna w kolorze rękawa (${kr})`); // IFAB 4.3
   // ——— lajkry: krótkie u części zawodników zawsze (wygoda/mięśnie), dłuższe w chłodzie ———
   let lajkry: Ubior["lajkry"] = null;
   const kl = kolorLajkr(st);
@@ -132,7 +132,7 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   }
   // ——— bramkarz: spodnie dresowe w mrozie (IFAB 4.4) ———
   const spodnieBramkarza = br && !upal && T0 < 3 && u(osoba, "brSpodnie") < 0.45 ? { kolor: kl } : null;
-  if (spodnieBramkarza) { lajkry = null; uwagi.push("bramkarz w spodniach dresowych — IFAB 4.4"); }
+  if (spodnieBramkarza) { lajkry = null; uwagi.push("bramkarz w spodniach dresowych"); } // IFAB 4.4
   // ——— rękawiczki ———
   let rekawiczki: Ubior["rekawiczki"] = null;
   if (br && rola !== "rezerwowyBramkarz") rekawiczki = { kolor: ["#f2f2f2", "#c6ff00", "#ff4fa0", "#111111", "#1e88e5", "#ff6d00"][h32(osoba.id) % 6], bramkarskie: true };
@@ -193,7 +193,7 @@ export function kontrolaUbioru(druzyna: { id: string; nazwisko?: string; ubior: 
   if (!zbyt.length && zWarstwami.length && h32(`${kl}:kontrola:${nazwaDruzyny}`) % 14 === 0) {
     const x = zWarstwami[h32(`${kl}:kto`) % zWarstwami.length];
     const czego = x.ubior.termo ? "czarnej koszulce termoaktywnej pod rękawem w innym kolorze" : "legginsach w kolorze innym niż spodenki";
-    out.push({ kto: "sedzia", zawodnikId: x.id, tekst: `Sędzia przy kontroli w tunelu: ${x.nazwisko ?? "zawodnik"} wyszedł w ${czego} — musi się przebrać (IFAB 4.3/4.6). Kierownik drużyny przynosi przepisową z torby.`, zrodlo: zrodloUbioru("ifab4") });
+    out.push({ kto: "sedzia", zawodnikId: x.id, tekst: `Sędzia przy kontroli w tunelu: ${x.nazwisko ?? "zawodnik"} wyszedł w ${czego} — musi się przebrać. Kierownik drużyny przynosi przepisową z torby.`, zrodlo: zrodloUbioru("ifab4") });
   } else if (!zbyt.length) {
     const ileT = druzyna.filter((x) => x.ubior.termo || x.ubior.koszulka.rekaw === "dlugi").length, ileL = druzyna.filter((x) => x.ubior.lajkry && x.ubior.lajkry.dlugosc !== "krotkie").length;
     out.push({ kto: "kierownik", tekst: `Kierownik drużyny: sędzia sprawdził sprzęt — wszystko przepisowo${ileT ? `, ${ileT} z długim rękawem/termo w kolorze rękawa` : ""}${ileL ? `, ${ileL} w dłuższych lajkrach w kolorze spodenek` : ""}, getry bez stopy, ${w.organizator === "UEFA" ? "skarpety w kolorze getrów (UEFA)" : "białe skarpety antypoślizgowe"}.`, zrodlo: zrodloUbioru("ifab4") });

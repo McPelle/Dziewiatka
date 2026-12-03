@@ -119,14 +119,14 @@ export const KALIBRACJA: KalibracjaSilnika = {
     treningAINaSesje: 0.006,
   },
   rozwojTreningowy: 0.55,
-  naborAIOszczebel: [0.5, 1, 1, 1, 1, 1, 1, 2, 2], // ułamek = szansa na szczebel głębiej; Ekstraklasa: połowa naboru z własnego szczebla (bez tego OVR ligi spadał ~2 pkt w 3 sezony — brak dopływu z góry); klasy B i C: o dwa szczeble niżej (wcześniej 1 wszędzie)
+  naborAIOszczebel: [0.35, 1, 1, 1, 1, 1, 1, 2, 2], // ułamek = szansa na szczebel głębiej; Ekstraklasa: ~2/3 naboru z własnego szczebla (bez tego OVR ligi spadał ~2 pkt w 3 sezony — brak dopływu z góry); klasy B i C: o dwa szczeble niżej (wcześniej 1 wszędzie)
   rozwojWiek: { do20: 0.65, do24: 0.85 },
   spadekWiekowy33: 5,
   porzucenieAmatorow: { odPoziomu: 5, szansa: 0.6 },
   rozrzutKlubowGeneratora: 3,
   percentylBezWyceny: [0.12, 0.25, 0.42],
   exodusPoSpadku: 0.6,
-  exodusProg: [1, 1, 0.5, 0.55, 0.55, 0.65, 0.5, 0.7, 0.7],
+  exodusProg: [1, 1, 0.5, 0.45, 0.55, 0.65, 0.5, 0.7, 0.7],
   cenaTransferuAI: [1, 0.3, 0.15, 0.15, 0.12, 0.06, 0.05, 0.05, 0.05],
   kadraAI: [24, 23, 22, 21, 20, 19, 19, 18, 18],
 };

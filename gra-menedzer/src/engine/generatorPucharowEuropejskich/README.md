@@ -26,7 +26,7 @@ w komentarzach plików.
 | `kadra.ts` | zgłoszenie UEFA: lista A (25, w tym 8 szkolonych lokalnie, z nich maks. 4 w federacji) i lista B (ur. od 1.01 roku sezonu − 21), terminy zgłoszeń |
 | `gra.ts` | most ze światem gry: tworzenie sezonu z tabel Ekstraklasy i z `zdobywcaPP` (generatorPucharow), licencja, mecze gracza, kluby-goście, stadion, sędzia, pirotechnika, premie do kasy, wiadomości, konferencje, archiwum |
 | `skladyZastepcze.ts` | składy zastępcze (23 zawodników, deterministycznie) dla klubów bez prawdziwej kadry — pule nazwisk z `narodowosci` albo z prawdziwych kadr kraju |
-| `przedmeczowe.ts` | smaczki przed meczem gracza: bilety dla kibiców gości (D-10: pula 5% pojemności, cena maks. LM 50 € / LE 35 € / LK 20 €, finał — pula UEFA dla finalisty, zakaz wyjazdowy / recydywa pirotechniczna → brak puli), MD-1: przyjazd rywala lub nasz wylot czarterem z lotniska miasta klubu, oficjalny trening (15 min dla mediów), konferencja prasowa UEFA w dwóch językach (PL/EN) |
+| `przedmeczowe.ts` | smaczki przed meczem gracza: bilety dla kibiców gości (D-10: pula 5% pojemności, cena maks. LM 50 € / LE 35 € / LK 20 €, finał — pula UEFA dla finalisty ok. 28–30% biletów jak w finałach 2024–2026, zakaz wyjazdowy / recydywa pirotechniczna → brak puli), MD-1: przyjazd rywala lub nasz wylot czarterem z lotniska miasta klubu, godzinny oficjalny trening gości na stadionie (media: cały albo pierwsze lub ostatnie 15 min), konferencja prasowa UEFA w dwóch językach (PL/EN) |
 | `most.ts` | **jedyny moduł ładowany statycznie** (dzien.ts, UI): `uefaDzien`, `meczUefaDnia`, `kontekstMeczuUefa`, `zasadyZmianUefa`, `zaladujUefa` |
 | `index.ts` | publiczne API (tylko przez `import()`) |
 

@@ -104,7 +104,7 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
     const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(3.9, 0.3, 0.3); trener.g.rotation.y = -0.5; scena.add(trener.g);
     // przedstawiciel związku (dekoruje medalami) — osoba z trwałym id, z którego wynika DNA
-    const dzialacz = stworzPostac({ osoba: `dzialacz-zpn-${klub.id}`, twarz: true, koszulka: "#2a2d33", spodenki: "#2a2d33", getry: "#2a2d33", nr: 0, seed: 4242, model: true, cywil: true, siwy: true });
+    const dzialacz = stworzPostac({ osoba: `dzialacz-zpn-${klub.id}`, rola: "prezes", twarz: true, koszulka: "#2a2d33", spodenki: "#2a2d33", getry: "#2a2d33", nr: 0, seed: 4242, model: true, cywil: true, siwy: true });
     dzialacz.g.position.set(-4.2, 0.3, 0.6); scena.add(dzialacz.g);
     // medale (pojawiają się po kolei) i puchar
     const medale = zaw.map(() => { const m = medal(kolor, kit.dodatek ?? "#ffffff"); m.visible = false; scena.add(m); return m; });

@@ -1,0 +1,34 @@
+# Generator starzenia — wszystkie postacie w grze
+
+Kod: `src/engine/generatorStarzenia/` (czysty TypeScript, deterministyczny z DNA osoby i jej wieku w dniu gry).
+
+| moduł | co robi |
+|---|---|
+| `geny.ts` | geny starzenia z osobnego strumienia DNA (niezależne od roli): początek i tempo siwienia, maks. stopień Norwooda, łysienie od czubka/od czoła, przerzedzenie, palenie (~28% M / 18% K), słońce, tycie po karierze, opadanie tkanek, postawa, opóźnienie dojrzewania, wiek pojawienia się zarostu, farbowanie (kobiety) |
+| `twarz.ts` | twarz i włosy w danym wieku: siwizna głowy / zarostu (wcześniej, „sól z pieprzem”) / brwi (najpóźniej), Norwood → zakola, linia, łysina, gęstość; „wiek skóry” (palenie, słońce, melanina); zmarszczki osobno: czoło, kurze łapki, bruzdy nosowo-wargowe, lwia, wokół ust, szyja; worki, plamy soczewicowate, koloryt; morfy: stary/młody, opadające policzki i powieki, cieńsze usta, dłuższe uszy i nos; dojrzewanie rysów 14→23 |
+| `cialo.ts` | kifoza, głowa do przodu, wolniejszy i krótszy krok, mniejszy wymach, domieszka klipów „@zmeczony” (studio ruchu); przyrost BMI po karierze |
+| `czas.ts` | wiek w dniu gry z daty urodzenia, przedział wieku (klucz pamięci), droga życia junior → zawodnik → trener/sztab, portret z epoki (`osobaWEpoce`) |
+| `tlo.ts` | wiek osób bez danych (`wiekDomyslny` wg roli), osoby tła (`wiekTla`, `plecTla` — te same co `budowaGra.osobaTla`), GLSL tłumu |
+| `wizerunek.ts` | zdjęcie gracza: włosy ze zdjęcia nie siwieją/nie łysieją z DNA; opcja „Postarzaj model 3D ze zdjęcia” (Więcej → Grafika, domyślnie wył.) — starzenie od wyglądu ze zdjęcia, punkt zerowy = wiek przy wgraniu |
+| `rejestr.ts` | DNA → wiek (sceny bez stanu gry, modele ciała) |
+| `typy.ts` | katalog wszystkich typów postaci i ich drogi przez generator |
+
+Podpięcie: `ui/three/twarzParametry.ts` (parametryTwarzy — portrety 2D/3D i twarze modeli we wszystkich scenach), `ui/three/twarz3d.ts`
+(shader: `uStarz`, `uStarz2` — regiony zmarszczek jako mapa wysokości/bump, siwizna brody i brwi), `ui/three/pilkarzModel.ts`
+(`stylZDna(dna, rola, wiek)` — postawa i chód; `OpcjeModelu.wiek`), `engine/budowaGra.ts` (`osobaTla`), `ui/three/zasoby/kibic3d.ts`
+(tłum: siwizna i łysiny wg wieku z DNA miejsca), `engine/dna.ts` (profil wyglądu z jednego strumienia dla każdej roli — piłkarz,
+który zostaje trenerem, ma tę samą fryzurę, zarost i geny), `ui/Wiecej.tsx` (ustawienie). Klucz portretu: `WERSJA` 11 + pełne lata.
+
+## Uruchomienie
+
+```bash
+cd gra-menedzer
+npx tsx scripts/starzenie/tester.ts                    # reguły: determinizm, monotoniczność, brak skoków, juniorzy, statystyki, każdy typ postaci, wydajność
+node scripts/starzenie/arkusz.mjs <nazwa> [--sz 256] [--osoby 0,3] [--wieki 25,50,70]   # arkusz portretów 8 osób × 14…70 lat
+node scripts/starzenie/sylwetki.mjs bok|przod|chod     # ciało i chód tej samej osoby 14…85 lat + czas klatki
+node scripts/starzenie/tlum.mjs                         # tłum na trybunie wg wieku (kompilacja shadera kibic3d)
+```
+Wyniki: `scratchpad/starzenie/` (albo `$STARZENIE_TMP`).
+
+Realia (źródła w komentarzach kodu): siwienie Tobin & Paus 2001, Panhard i in. 2012; łysienie Rhodes i in. 1998 (ok. 16% mężczyzn 18–29 i 53%
+w 40–49 z umiarkowanym/rozległym); fotostarzenie i palenie (Kadunce 1991, Guyuron 2009); chód Hollman 2011; palenie w Polsce (GIS/CBOS).

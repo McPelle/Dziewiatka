@@ -39,11 +39,11 @@ export function regulaminLawki(r: RozgrywkiLawki): RegulaminLawki {
   const z = (k: KluczZrodlaUbioru) => zrodloUbioru(k);
   switch (r) {
     case "uefa": return { rozgrywki: r, rezerwowych: 12, osobFunkcyjnych: 15, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 5, rozgrzewkaMaks: 5, trenerRozgrzewki: "trener przygotowania fizycznego z protokołu", tablica: true, tablet: true, zrodlo: z("uefaLM57"), pewnosc: "wysoka", uwagi: ["sędzia może ograniczyć rozgrzewkę do 3 na drużynę", "rezerwowi i lekarz drużyny siedzą na ławce", "znaczniki bez fluorescencyjnej żółci i pomarańczu"] };
-    case "reprezentacja": return { rozgrywki: r, rezerwowych: 12, osobFunkcyjnych: 15, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 5, rozgrzewkaMaks: 5, trenerRozgrzewki: "trener przygotowania fizycznego", tablica: true, tablet: true, zrodlo: z("uefaLM57"), pewnosc: "srednia", uwagi: ["mecze reprezentacji: przyjęto limity UEFA jak w rozgrywkach klubowych (EURO/LN mają własne regulaminy)"] };
-    case "ekstraklasa": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 3, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 7, trenerRozgrzewki: "jeden z trenerów wpisanych do protokołu", tablica: true, tablet: true, zrodlo: z("ekstraklasa29"), pewnosc: "srednia", uwagi: ["regulamin Ekstraklasy pobrany w wersji 2020/21 — liczby takie same jak w regulaminie 1. i 2. Ligi 2025/26 (9 + trener + 6)"] };
-    case "1liga": case "2liga": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 5, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 7, trenerRozgrzewki: "jeden z trenerów wpisanych do protokołu", tablica: true, tablet: r === "1liga", zrodlo: z("pzpnLigi123"), pewnosc: "wysoka", uwagi: ["rozgrzewka 3–7 jak w Ekstraklasie (regulamin 1.–3. Ligi nie podaje liczby — ustala sędzia na odprawie)"] };
+    case "reprezentacja": return { rozgrywki: r, rezerwowych: 12, osobFunkcyjnych: 15, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 5, rozgrzewkaMaks: 5, trenerRozgrzewki: "trener przygotowania fizycznego", tablica: true, tablet: true, zrodlo: z("uefaLM57"), pewnosc: "srednia", uwagi: ["mecze reprezentacji: limity jak w pucharach europejskich"] }; // EURO/LN mają własne regulaminy — przyjęto limity UEFA klubowe
+    case "ekstraklasa": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 3, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 7, trenerRozgrzewki: "jeden z trenerów wpisanych do protokołu", tablica: true, tablet: true, zrodlo: z("ekstraklasa29"), pewnosc: "srednia", uwagi: ["9 rezerwowych, trener i 6 osób funkcyjnych"] }; // regulamin Ekstraklasy 2020/21 art. 29 = regulamin 1./2. Ligi 2025/26 art. 6
+    case "1liga": case "2liga": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 5, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 7, trenerRozgrzewki: "jeden z trenerów wpisanych do protokołu", tablica: true, tablet: r === "1liga", zrodlo: z("pzpnLigi123"), pewnosc: "wysoka", uwagi: ["liczbę rozgrzewających ustala sędzia na odprawie przedmeczowej"] }; // regulamin 1.–3. Ligi nie podaje liczby — przyjęto 3–7 jak w Ekstraklasie
     case "3liga": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 5, trenerRozgrzewki: "trener lub asystent", tablica: false, tablet: false, zrodlo: z("pzpnLigi123"), pewnosc: "wysoka", uwagi: ["III liga bez sędziego technicznego — zmiany sygnalizuje sędzia asystent / główny"] };
-    case "zpn": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 9, trenerRozgrzewki: "zwykle nikt — rezerwowi sami za bramką", tablica: false, tablet: false, zrodlo: z("zpnLubuski"), pewnosc: "srednia", uwagi: ["regulaminy wojewódzkich ZPN różnią się — przyjęto wzór Lubuskiego ZPN 2025/26 (9 + 7)"] };
+    case "zpn": return { rozgrywki: r, rezerwowych: 9, osobFunkcyjnych: 7, dodatkoweMiejsca: 0, rozgrzewkaNaraz: 3, rozgrzewkaMaks: 9, trenerRozgrzewki: "zwykle nikt — rezerwowi sami za bramką", tablica: false, tablet: false, zrodlo: z("zpnLubuski"), pewnosc: "srednia", uwagi: ["9 rezerwowych i 7 osób funkcyjnych"] }; // regulaminy wojewódzkich ZPN różnią się — wzór: Lubuski ZPN 2025/26 (9 + 7)
     default: return { rozgrywki: "sparing", rezerwowych: 14, osobFunkcyjnych: 8, dodatkoweMiejsca: 4, rozgrzewkaNaraz: 6, rozgrzewkaMaks: 14, trenerRozgrzewki: "trener przygotowania fizycznego", tablica: false, tablet: false, zrodlo: "sparing — limity ustalają kluby i sędzia przed meczem", pewnosc: "niska", uwagi: ["w sparingach często zmiany hokejowe i szersze ławki"] };
   }
 }
@@ -122,7 +122,7 @@ export function ubiorSztabu(osoba: OsobaUbioru, rola: RolaSztabuLawki, w: Warunk
   if (rola === "trener") {
     if (zawodowe && x < 0.62) { // garnitur (krawat albo bez), w zimnie płaszcz na garnitur
       const plaszcz = chlodno && y < 0.8;
-      ub = { ...baza(plaszcz ? "plaszcz" : upal ? "polo" : "garnitur", ["#1c1f26", "#2b2f38", "#14161b", "#3a3530"][h32(osoba.id) % 4]), herb: !plaszcz && upal, spodnie: "#1c1f26" };
+      ub = !plaszcz && upal ? baza("polo") : { ...baza(plaszcz ? "plaszcz" : "garnitur", ["#1c1f26", "#2b2f38", "#14161b", "#3a3530"][h32(osoba.id) % 4]), herb: false, spodnie: "#1c1f26" };
       if (!plaszcz && !upal && u(osoba.id, "krawat") < 0.45) ub.krawat = kolory.dodatek;
     } else if (zawodowe && x < 0.8) ub = baza(zimno ? "kurtkaSztabu" : upal ? "polo" : "bluzaSztabu");
     else ub = baza(zimno || deszcz ? "kurtkaSztabu" : upal ? "polo" : "dres");
@@ -136,9 +136,9 @@ export function ubiorSztabu(osoba: OsobaUbioru, rola: RolaSztabuLawki, w: Warunk
   else if (rola === "kierownik") { ub = baza(chlodno || deszcz ? "kurtkaSztabu" : "polo"); ub.akcesoria = ["notatnik"]; }
   else if (rola === "sprzetowy") { ub = baza(chlodno ? "kurtkaSztabu" : "dres"); ub.akcesoria = ["bidony"]; }
   else { ub = baza(zimno || deszcz ? "kurtkaSztabu" : upal ? "polo" : "dres"); if (rola === "asystent" && u(osoba.id, "notes") < 0.6) ub.akcesoria = reg.tablet && u(osoba.id, "tab") < 0.4 ? ["tablet"] : ["notatnik"]; }
-  if (deszcz && (rola === "trener" || rola === "kierownik") && ub.gora !== "plaszcz" && ub.gora !== "kurtkaSztabu" && ub.gora !== "kurtkaMedyczna") ub.gora = "kurtkaSztabu";
+  if (deszcz && (rola === "trener" || rola === "kierownik") && ub.gora !== "plaszcz" && ub.gora !== "kurtkaSztabu" && ub.gora !== "kurtkaMedyczna") { ub.gora = "kurtkaSztabu"; ub.kolor = kolory.kolor; ub.herb = true; delete ub.krawat; }
   if (T < -2 && rola !== "trener") ub.akcesoria.push("koc");
-  if (ub.gora === "kamizelkaMedyczna" || ub.gora === "kurtkaMedyczna") ub.zrodla = [...zr, "oznaczenie personelu medycznego: praktyka rozgrywek (UEFA wymaga, by lekarz drużyny siedział na ławce — art. 57.01); przepisu o kolorze kamizelki nie znaleziono"];
+  if (ub.gora === "kamizelkaMedyczna" || ub.gora === "kurtkaMedyczna") ub.zrodla = [...zr]; // oznaczenie personelu medycznego: praktyka (UEFA art. 57.01 — lekarz na ławce); przepisu o kolorze kamizelki nie znaleziono
   return ub;
 }
 

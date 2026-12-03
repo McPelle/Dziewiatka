@@ -3,6 +3,7 @@
 //   --sezony <n>                        ile rozliczeń sezonu kolegium (awanse/spadki) wykonać (domyślnie 3)
 //   --pokaz <n>                         ile województw wypisać szczegółowo (domyślnie 2)
 //   --cicho                             tylko kontrole i statystyki
+//   --ziarno <n>                        ziarno losowania świata (domyślnie 1; test jest powtarzalny)
 import { nowaGra } from "../../src/engine/swiat";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { rozpocznijKariere } from "../../src/engine/sezon";
@@ -18,6 +19,9 @@ import { wczytajRealnychZpn } from "../../src/engine/generatorSedziow/realniZpn"
 import { wczytajSedziowUefa } from "../../src/engine/generatorSedziow/uefa";
 
 console.warn = () => {};
+// Świat gry (nowaGra) losuje przez Math.random — test ma być powtarzalny: ziarno z --ziarno (domyślnie 1), mulberry32.
+{ const i = process.argv.indexOf("--ziarno"); let z = (i >= 0 ? Number(process.argv[i + 1]) : 1) >>> 0;
+  Math.random = () => { z = (z + 0x6d2b79f5) >>> 0; let t = z; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 void (async () => { await wczytajRealnychZpn(); await wczytajSedziowUefa(); // listy kolegiów ZPN i UEFA (leniwe kawałki)
 const arg = (n: string, d?: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] ?? "" : d; };
 const cicho = process.argv.includes("--cicho");

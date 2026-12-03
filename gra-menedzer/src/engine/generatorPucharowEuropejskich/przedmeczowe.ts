@@ -1,11 +1,12 @@
-// Otoczenie meczu UEFA klubu gracza (smaczki z realiów pucharów, kompozycyjnie i deterministycznie z ziarna sezonu):
-//  • D-10 — bilety dla kibiców gości: pula min. 5% pojemności stadionu (regulaminy rozgrywek UEFA, rozdział o biletach),
-//    cena maksymalna dla kibiców gości: LM 50 €, LE 35 €, LK 20 € (decyzja UEFA z 2.09.2024 — progi od sezonu 2025/26,
-//    https://www.uefa.com/news-media/news/0291-1bc23dc1c2a0-e94b3c009a2a-1000--uefa-announces-reduced-ticket-prices-caps-for-visiting-f/);
-//    finały poza progiem — pula UEFA dla finalisty (ok. 1/4 pojemności). Zakaz wyjazdowy (s.kluby[].sankcje.zakazWyjazdowy —
-//    istniejący mechanizm sankcji stadionowych) albo recydywa pirotechniczna w tym sezonie → brak puli dla kibiców gości.
-//  • MD-1 — przyjazd rywala (goście muszą być na miejscu co najmniej dobę przed meczem), oficjalny trening na stadionie meczu
-//    (pierwsze 15 minut otwarte dla mediów), obowiązkowa konferencja prasowa UEFA (trener + zawodnik) z tłumaczeniem PL/EN.
+// Otoczenie meczu UEFA klubu gracza (smaczki z realiów pucharów, kompozycyjnie i deterministycznie z ziarna sezonu).
+// Źródła w zrodla.ts (klucze w nawiasach):
+//  • D-10 — bilety dla kibiców gości: min. 5% pojemności UEFA stadionu (BILETY_GOSCI), cena maks. LM 50 €, LE 35 €, LK 20 €
+//    (CENY_GOSCI); finał — pula UEFA dla każdego finalisty ok. 28–30% biletów finału (PULE_FINALOW: 2024–2026).
+//    Zakaz wyjazdowy (s.kluby[].sankcje.zakazWyjazdowy — istniejący mechanizm sankcji) albo recydywa pirotechniczna
+//    w tym sezonie → brak puli dla kibiców gości (model gry).
+//  • MD-1 — przyjazd najpóźniej wieczorem dzień przed meczem, z czasem na obowiązki medialne; goście trenują godzinę na
+//    stadionie meczu (PRZYJAZD_TRENING); trening otwarty dla mediów: cały albo pierwsze lub ostatnie 15 minut, konferencja
+//    dzień przed meczem — trener i co najmniej jeden zawodnik, obowiązkowe tłumaczenie symultaniczne (MEDIA_MD1).
 // Bez nowych osób (nie trzeba DNA): wypowiadają się istniejące postaci (trener gracza, kapitan / najlepszy zawodnik).
 // Teksty widoczne dla gracza bez źródeł i numerów artykułów (zasada gry) — źródła tylko w tym komentarzu.
 import type { StanGry } from "../types";
@@ -63,7 +64,7 @@ export function tekstBiletow(s: StanGry, sz: SezonUefa, m: MeczU): string {
   const R = rng(sz.ziarno, m.id, "bilety"); const moj = s.kluby[s.mojKlub]; const uSiebie = m.d === sz.mojKlub;
   const ryw = sz.uczestnicy[uSiebie ? m.g : m.d]; const etap = nazwaEtapu(m.r, m.e); const cena = CENA_MAX_GOSCIE[m.r];
   if (m.e === "F") {
-    const poj = m.widzowie ?? 60000; const pula = Math.round((poj * (0.23 + R() * 0.04)) / 100) * 100;
+    const poj = m.widzowie ?? 60000; const pula = Math.round((poj * (0.28 + R() * 0.02)) / 100) * 100; // PULE_FINALOW
     const chetni = Math.round(pula * (2.5 + R() * 4));
     return `🎟️ Finał ${NAZWA[m.r]}: ${moj?.nazwa ?? "klub"} otrzymał od UEFA pulę ${pula.toLocaleString("pl-PL")} biletów dla swoich kibiców. Wnioski złożyło ${chetni.toLocaleString("pl-PL")} osób — o przydziale decyduje losowanie wśród posiadaczy karnetów i członków klubu.`;
   }
@@ -101,17 +102,19 @@ export function tekstyMD1(s: StanGry, sz: SezonUefa, m: MeczU): string[] {
   const R = rng(sz.ziarno, m.id, "md1"); const moj = s.kluby[s.mojKlub]; const uSiebie = m.d === sz.mojKlub;
   const rywK = uSiebie ? m.g : m.d; const ryw = sz.uczestnicy[rywK]; const rywN = ryw?.nazwa ?? "rywal";
   const gdzie = uSiebie ? moj?.miasto ?? "" : miasto(s, sz, m.d); const obiekt = m.e === "F" ? m.obiekt ?? "stadion finału" : uSiebie ? moj?.stadion ?? "nasz stadion" : (m.obiekt ?? klubPoId(m.d)?.stadion ?? "stadion rywala").replace(/[Gg]mina /, "");
-  const godzT = w(R, ["18:00", "18:30", "19:00", "19:45", "20:00"]); const godzK = w(R, ["17:00", "17:15", "17:45", "18:15"]);
+  const godzT = w(R, ["18:00", "18:30", "19:00", "19:45", "20:00"]);
+  const media = w(R, ["pierwsze 15 minut otwarte dla mediów, potem zajęcia zamknięte", "ostatnie 15 minut otwarte dla mediów, wcześniej zajęcia zamknięte", "cały trening otwarty dla mediów"]); // MEDIA_MD1: wybór klubu
+  const godzK = w(R, ["17:00", "17:15", "17:45", "18:15"]);
   const out: string[] = [];
-  if (m.e === "F") out.push(`✈️ Obie drużyny są już na miejscu finału (${obiekt}). Oficjalny trening na stadionie finału o ${godzT} — pierwsze 15 minut otwarte dla mediów, później za zamkniętymi drzwiami.`);
+  if (m.e === "F") out.push(`✈️ Obie drużyny są już na miejscu finału (${obiekt}). Oficjalny trening na stadionie finału o ${godzT} — ${media}.`);
   else if (uSiebie) {
     const jak = w(R, ["przylecieli czarterem", "przylecieli rejsem czarterowym", "dotarli autokarem z lotniska"]);
     const hotel = w(R, ["w hotelu w centrum", "w hotelu pod miastem", "w hotelu przy stadionie"]);
     const detal = w(R, ["Przywieźli własnego kucharza i ponad tonę sprzętu.", "Przy wyjściu z lotniska czekało kilkudziesięciu kibiców gości.", "Na płycie lotniska przywitali ich przedstawiciele naszego klubu.", "Kierownik drużyny od razu sprawdził szatnię gości i stan murawy."]);
-    out.push(`✈️ Piłkarze ${rywN} ${jak} ${doMiasta(gdzie)} i zameldowali się ${hotel}. ${detal} O ${godzT} oficjalny trening gości na stadionie meczu (${obiekt}) — pierwsze 15 minut dostępne dla fotoreporterów i kamer.`);
+    out.push(`✈️ Piłkarze ${rywN} ${jak} ${doMiasta(gdzie)} i zameldowali się ${hotel}. ${detal} O ${godzT} godzinny oficjalny trening gości na stadionie meczu (${obiekt}) — ${media}.`);
   } else {
     const lot = lotnisko(moj?.miasto ?? "");
-    out.push(`✈️ Wylot ${lot} ${doMiasta(gdzie)}. Na pokładzie ${18 + Math.floor(R() * 6)} zawodników z listy A, sztab, lekarze i delegacja zarządu. O ${godzT} oficjalny trening na stadionie meczu (${obiekt}) — 15 minut dla mediów, potem zajęcia zamknięte. Delegat UEFA zatwierdził stroje i kolejność wyjścia na rozgrzewkę.`);
+    out.push(`✈️ Wylot ${lot} ${doMiasta(gdzie)}. Na pokładzie ${18 + Math.floor(R() * 6)} zawodników z listy A, sztab, lekarze i delegacja zarządu. O ${godzT} godzinny oficjalny trening na stadionie meczu (${obiekt}) — ${media}. Delegat UEFA zatwierdził stroje i kolejność wyjścia na rozgrzewkę.`);
   }
   // konferencja (trener + zawodnik), tłumaczenie PL/EN
   const zaw = (s.kapitan && s.zawodnicy[s.kapitan]) || [...(moj?.zawodnicy ?? [])].map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => (b.umiej ?? 0) - (a.umiej ?? 0))[0];

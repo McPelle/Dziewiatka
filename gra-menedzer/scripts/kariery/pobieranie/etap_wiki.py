@@ -4,6 +4,7 @@
 „(loan)”; reprezentacje: kadra/lata/mecze/gole, nationalteam/caps/goals).
 
   python3 scripts/kariery/pobieranie/etap_wiki.py [--offline]
+  python3 scripts/kariery/pobieranie/etap_wiki.py --rozstrzygnij   # tylko niejednoznaczne: wybór po klubie z gry w P54
 
 Zapytania zbiorcze: SPARQL po 40 dat urodzenia / 60 osób, Wikipedia po 40 tytułów (szanujemy limity Wikimedia).
 Wynik: scripts/kariery/.dane/wiki.json  { klucz gry: {qid, p54: [...], pl: {tytul, tekst}, en: {...}} }
@@ -140,7 +141,43 @@ def tytul(url):
     return unquote(url.rsplit("/wiki/", 1)[1]).replace("_", " ") if url else None
 
 
+def _slowa(n: str) -> frozenset:
+    stop = {"fc", "sc", "ks", "mks", "gks", "sk", "fk", "cf", "ac", "club", "de", "ii", "sa"}
+    return frozenset(x for x in re.sub(r"[().,'\-]", " ", m90.norm(n)).split() if x not in stop and not x.isdigit() and len(x) > 1)
+
+
+def rozstrzygnij():
+    """Niejednoznaczne (kilka osób w Wikidanych o tym nazwisku i dacie urodzenia — zwykle zdublowane elementy):
+    wybór jedynego kandydata, który w P54 ma klub zawodnika z gry. Bez trafienia — zostaje niejednoznaczne (raport)."""
+    p = os.path.join(DANE, "wiki.json")
+    wyn = json.load(open(p, encoding="utf-8"))
+    osoby = osoby_gry()
+    amb = {k: x["niejednoznaczne"] for k, x in wyn.items() if x.get("niejednoznaczne")}
+    kar = kariery_p54(sorted({q for lista in amb.values() for q in lista}))
+    wybrane = {}
+    for k, lista in amb.items():
+        kl = _slowa(osoby.get(k, {}).get("klub", ""))
+        pas = [q for q in lista if kl and any((lambda s: s and (s <= kl or kl <= s))(_slowa(e.get("pl") or e.get("en") or "")) for e in kar.get(q, {}).get("p54", []))]
+        if not pas:  # zdublowany element bez danych (bez P54 i artykułów) obok pełnego — wybór pełnego
+            pelne = [q for q in lista if kar.get(q, {}).get("p54") or kar.get(q, {}).get("plw") or kar.get(q, {}).get("enw")]
+            if len(pelne) == 1 and all(q in kar for q in lista):
+                pas = pelne
+        siec.log(f"[wiki] {k}: kandydaci {lista} → {pas or 'bez rozstrzygnięcia'}")
+        if len(pas) == 1:
+            wybrane[k] = pas[0]
+    pl = wikiteksty([tytul(kar[q]["plw"]) for q in wybrane.values() if kar.get(q, {}).get("plw")], "pl")
+    en = wikiteksty([tytul(kar[q]["enw"]) for q in wybrane.values() if kar.get(q, {}).get("enw")], "en")
+    for k, q in wybrane.items():
+        o = kar[q]
+        tp, te = tytul(o.get("plw")), tytul(o.get("enw"))
+        wyn[k] = {"qid": q, "p54": o.get("p54", []), "pl": {"t": tp, "x": pl.get(tp)} if tp else None, "en": {"t": te, "x": en.get(te)} if te else None}
+    json.dump(wyn, open(p, "w", encoding="utf-8"), ensure_ascii=False)
+    siec.log(f"[wiki] rozstrzygniętych {len(wybrane)}/{len(amb)}; {siec.STAT}")
+
+
 def main():
+    if "--rozstrzygnij" in sys.argv:
+        return rozstrzygnij()
     p = os.path.join(DANE, "wiki.json")
     stare = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
     osoby = osoby_gry()

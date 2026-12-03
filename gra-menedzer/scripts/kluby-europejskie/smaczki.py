@@ -174,7 +174,7 @@ if __name__ == "__main__":
     osobne = {}
     for t, (cel, tx, _) in art.items():
         q = pl[t]
-        m = re.search(r"\{\{\s*(?:osobny artykuł|Zobacz też|Główny artykuł)\s*\|\s*([^}|]*w europejskich pucharach[^}|]*)", tx, re.I)
+        m = re.search(r"\{\{\s*(?:osobny artykuł|Zobacz też|Główny artykuł)\s*\|\s*([^}|]*w (?:europejskich pucharach|pucharach europejskich|rozgrywkach międzynarodowych|rozgrywkach europejskich)[^}|]*)", tx, re.I)
         osobne[(m.group(1).strip() if m else f"{cel} w europejskich pucharach")] = q
         s = sukcesy_pl(tx)
         if s:

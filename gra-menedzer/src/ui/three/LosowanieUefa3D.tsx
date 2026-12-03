@@ -94,13 +94,13 @@ export function LosowanieUefa3D(p: LosowanieUefa3DProps) {
     });
     // osoby (DNA z trwałego id)
     const garnitur = { koszulka: "#1b1f2a", spodenki: "#1b1f2a", getry: "#111111", nr: 0, model: true, cywil: true, twarz: true } as const;
-    const prowadzaca = stworzPostac({ ...garnitur, osoba: `uefa-prowadzaca-${p.rok}`, seed: 701, koszulka: "#3a1d3a" });
+    const prowadzaca = stworzPostac({ ...garnitur, osoba: `uefa-prowadzaca-${p.rok}`, rola: "dziennikarz", twarzOs: { seed: `uefa-prowadzaca-${p.rok}`, rola: "dziennikarz", plec: "K" }, seed: 701, koszulka: "#3a1d3a" });
     prowadzaca.g.position.set(-4.8, 0.25, 0.2); prowadzaca.g.rotation.y = 0.5; scena.add(prowadzaca.g);
     const pulpit = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.1, 0.45), new THREE.MeshStandardMaterial({ color: 0x20283a, metalness: 0.5, roughness: 0.3 })); pulpit.position.set(-4.4, 0.8, 0.6); scena.add(pulpit);
-    const dyrektor = stworzPostac({ ...garnitur, osoba: "uefa-dyrektor-rozgrywek", seed: 702, siwy: true });
+    const dyrektor = stworzPostac({ ...garnitur, osoba: "uefa-dyrektor-rozgrywek", rola: "prezes", seed: 702, siwy: true });
     dyrektor.g.position.set(4.6, 0.25, 0.1); dyrektor.g.rotation.y = -0.45; scena.add(dyrektor.g);
     const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 0.25), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x223355 })); wDloni(dyrektor, 1, tablet, 0.06);
-    const ambasador = stworzPostac({ ...garnitur, osoba: `uefa-ambasador-${p.rozg}-${p.rok}`, seed: 703, koszulka: "#2a2f3a" });
+    const ambasador = stworzPostac({ ...garnitur, osoba: `uefa-ambasador-${p.rozg}-${p.rok}`, rola: "inna", seed: 703, koszulka: "#2a2f3a" });
     ambasador.g.position.set(3.2, 0.25, 1.4); scena.add(ambasador.g);
     // kula w dłoni: dwie połówki + karteczka
     const kulaR = new THREE.Group(); const pol = new THREE.SphereGeometry(0.06, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);

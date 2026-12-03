@@ -331,7 +331,7 @@ async function czescB() {
   const przyj = [...wsz].reverse().filter((t) => t.startsWith("✈️"));
   sprawdz(bil.every((t) => /5% pojemności|pulę|zakaz|sektor gości/.test(t)) && bil.every((t) => !/(\d+) €/.test(t) || Number(/(\d+) €/.exec(t)![1]) <= 50), "bilety dla kibiców gości: pula 5% i cena ≤ limitu UEFA", bil.filter((t) => !/5% pojemności|pulę|zakaz|sektor gości/.test(t) || Number(/(\d+) €/.exec(t)?.[1] ?? 0) > 50).slice(0, 3));
   sprawdz(konf.length > 0 && konf.every((t) => /“[^”]+”/.test(t) && /„[^”]+”/.test(t)), "konferencja UEFA w dwóch językach (PL/EN)", konf.slice(0, 1));
-  sprawdz(przyj.length > 0 && przyj.every((t) => /15 minut/.test(t)), "przyjazd / wylot i oficjalny trening (15 min dla mediów)", przyj.slice(0, 1));
+  sprawdz(przyj.length > 0 && przyj.every((t) => /15 minut|cały trening otwarty/.test(t)), "przyjazd / wylot i oficjalny trening (media: cały / pierwsze lub ostatnie 15 min)", przyj.slice(0, 1));
   for (const t of [bil[0], przyj[0], konf[0]].filter(Boolean)) console.log(`  » ${t}`);
   sprawdz(!wsz.some((t) => /https?:|art\. ?\d|źródło|potwierdzone/i.test(t)), "wiadomości bez źródeł, URL-i i numerów artykułów", wsz.filter((t) => /https?:|art\. ?\d|źródło/i.test(t)).slice(0, 2));
   // goście z DNA

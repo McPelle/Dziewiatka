@@ -92,8 +92,9 @@ if __name__ == "__main__":
                     continue
                 s = sezon_kodu(kk[nr], k["kraj3"])
                 s1 = sezon_kodu(kk.get("1", {}), k["kraj3"])
-                if s == "2026/27" or (s == "" and s1 == "2026/27"):
-                    k["kit"][nr] = dict(kk[nr], _sezon="2026/27", _zrodlo=f"https://{j}.wikipedia.org/wiki/" + cel.replace(" ", "_"))
+                bez_strojow = not any(n in k["kit"] for n in "123")
+                if s == "2026/27" or (s == "" and s1 == "2026/27") or (bez_strojow and s == "" and s1 == ""):  # klub bez żadnych strojów: aktualny infoboks bez oznaczenia sezonu
+                    k["kit"][nr] = dict(kk[nr], _sezon="2026/27" if s == "2026/27" or s1 == "2026/27" else "", _zrodlo=f"https://{j}.wikipedia.org/wiki/" + cel.replace(" ", "_"))
                     dod[nr] += 1
                     zrodla[f"{k['qid']}|{nr}"] = k["kit"][nr]["_zrodlo"]
                     break

@@ -82,7 +82,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     const sc = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 3.6), new THREE.MeshStandardMaterial({ map: scianka(klub, sponsorzy, () => {}), roughness: 0.6 }));
     sc.position.set(0, 2.2, -3.0); scena.add(sc);
     const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit.baza, dodatek: strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", model: true, cywil: true });
-    const rzecznik = stworzPostac({ koszulka: k1, dodatek: k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", model: true, cywil: true });
+    const rzecznik = stworzPostac({ rola: "dziennikarz", koszulka: k1, dodatek: k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", model: true, cywil: true });
     const mdl = !!trener.rig && !!rzecznik.rig;
     // prawdziwy wzrost (sylwetka3d): krzesło dopasowane do osoby — przedramiona na blacie, nogi schowane za obrusem
     const dyStol = (q: Postac) => (q.rig ? (1 - q.g.scale.y) * WYS_BLATU : 0);
@@ -118,7 +118,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     const ilu = lekka ? 8 : 14;
     for (let i = 0; i < ilu; i++) {
       const rz = Math.floor(i / 5), kol = i % 5;
-      const p = stworzPostac({ koszulka: ubrania[i % ubrania.length], dodatek: ubrania[(i + 3) % ubrania.length], spodenki: "#25282e", getry: "#25282e", nr: 0, seed: 50 + i * 13, wzor: "jednolity", model: mdl, cywil: true });
+      const p = stworzPostac({ rola: "dziennikarz", koszulka: ubrania[i % ubrania.length], dodatek: ubrania[(i + 3) % ubrania.length], spodenki: "#25282e", getry: "#25282e", nr: 0, seed: 50 + i * 13, wzor: "jednolity", model: mdl, cywil: true });
       p.g.position.set(-2.6 + kol * 1.3 + (rz % 2) * 0.4, 0, 1.6 + rz * 1.3); p.g.rotation.y = Math.PI; if (p.rig) { p.poza = "sluchaSiedzi"; p.pozaT = 1; } else siedz(p); scena.add(p.g);
       const krzeslo = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x8c1d1d })); krzeslo.position.set(p.g.position.x, p.rig ? WYS_SIEDZISKA * p.g.scale.y - 0.03 : 0.48, p.g.position.z + 0.05); scena.add(krzeslo);
       const aparat = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.1), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0 }));

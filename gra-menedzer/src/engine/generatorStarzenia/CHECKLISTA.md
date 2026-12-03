@@ -1,0 +1,16 @@
+# CHECKLISTA — generator starzenia
+- [x] Geny starzenia z DNA (osobny strumień, niezależny od roli) — ta sama osoba przez całe życie.
+- [x] Siwienie: skronie → całość, broda wcześniej (sól z pieprzem), brwi najpóźniej; część zachowuje pigment; kobiety farbują do ~60–75 l.
+- [x] Łysienie wg skali Norwooda (część nigdy), od czoła albo od czubka; przerzedzenie (kobiety: rozlane, bez zakoli).
+- [x] Zmarszczki wg regionów (czoło, kurze łapki, bruzdy, lwia, usta — palacze, szyja) jako mapa wysokości w shaderze portretu.
+- [x] Opadanie policzków i powiek, cieńsze usta, dłuższe uszy i nos, worki, plamy soczewicowate, koloryt (palacze, starość).
+- [x] Dojrzewanie juniorów: rysy (morf „młody”), zarost od 14,5–21 l., wzrost/masa (engine/budowa.ts).
+- [x] Ciało: kifoza, wolniejszy krótszy krok, cięższy chód (studio ruchu @zmeczony); czynni zawodnicy bez zmian (mecz bez wpływu).
+- [x] Osoby bez wieku: wiek typowy dla roli z DNA; osoby tła (kibic, steward, policja) — ten sam wiek twarzy, ciała i tłumu.
+- [x] Tłum na trybunach: siwizna/łysiny wg wieku z DNA miejsca; dzieci bez siwych/łysych wariantów.
+- [x] Zdjęcie gracza: bez siwienia/łysienia z DNA; opcja „Postarzaj model 3D ze zdjęcia” (punkt zerowy = wiek przy wgraniu).
+- [x] Klucz portretu: pełne lata (odświeżenie po urodzinach/sezonie), WERSJA 11.
+- [x] Role postaci bez roli w scenach (prezes w prezentacji, rzecznik/dziennikarze na konferencji, działacz na ceremonii, UEFA, sztab na treningu).
+- [ ] Muzeum/legendy: portret z epoki — `osobaWEpoce(o, rokTeraz, rokEpoki)` gotowe; hak w src/ui/Muzeum.tsx (plik agenta nagród).
+- [ ] Mecz3D: asystenci klubowi (`dnaTla("inna", …)`) i postacie na dachu/kukła bez `rola` — hak: dodać `rola: "inna"` / `rola: "kibic"` w stworzPostac.
+- [ ] Fotoreporterzy/robotnicy (detaleStadionu.ts: sylwetki-płaszczyzny z atlasu) — bez twarzy; wiek z `wiekDomyslny(dna, "inna")`, gdy dostaną model 3D.

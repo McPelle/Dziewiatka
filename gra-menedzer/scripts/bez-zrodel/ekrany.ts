@@ -56,9 +56,10 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
     p.on("pageerror", (e: Error) => bledy.push(e.message)); p.on("dialog", (d: { accept(): Promise<void> }) => d.accept().catch(() => {}));
   };
   await nowaStrona();
-  const zapisz = () => fs.writeFileSync(path.join(WY, "ekrany.json"), JSON.stringify({ odwiedzone, wyniki, bledy }, null, 1));
+  const zapisz = () => fs.writeFileSync(path.join(WY, "ekrany.json"), JSON.stringify({ odwiedzone, wyniki, bledy, pominiete }, null, 1));
   const wyniki: { ekran: string; rodzaj: string; linia: string }[] = []; const odwiedzone: string[] = [];
   const widziane = new Set<string>();
+  const pominiete: string[] = []; // pozycje „Więcej”, do których test nie dotarł (pokrycie — cisza ≠ sukces)
   const skanuj = async (ekran: string) => {
     const t: string = await p.evaluate(() => document.body.innerText).catch(() => "");
     odwiedzone.push(ekran);
@@ -95,7 +96,7 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
     }).catch(() => []);
     let n = 0;
     for (const t of kandydaci) {
-      if (n >= ile || NIE_KLIKAJ.test(t.replace(/^[^\p{L}‹✕]+/u, ""))) continue;
+      if (n >= ile || !/[\p{L}\d]/u.test(t) || NIE_KLIKAJ.test(t.replace(/^[^\p{L}‹✕]+/u, ""))) continue; // same symbole (⟲, ＋) = akcje, nie zakładki
       const el = p.getByText(t, { exact: true }).first();
       if (!(await el.isVisible().catch(() => false))) continue;
       await el.click({ timeout: 2500 }).catch(() => {}); await p.waitForTimeout(450); n++;
@@ -130,8 +131,12 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
       if (p.isClosed()) await wznow(etap);
       try {
       await zakladka("Więcej");
-      const el = p.getByText(poz, { exact: true }).first();
-      if (!(await el.isVisible().catch(() => false))) continue;
+      let el = p.getByText(poz, { exact: true }).first();
+      if (!(await el.isVisible().catch(() => false))) { // utknęliśmy w podekranie (np. edytor stroju) — zamknij, a w ostateczności wznów kartę
+        await zamknijModal(); await zakladka("Więcej"); el = p.getByText(poz, { exact: true }).first();
+        if (!(await el.isVisible().catch(() => false))) { await wznow(etap); await zakladka("Więcej"); el = p.getByText(poz, { exact: true }).first(); }
+        if (!(await el.isVisible().catch(() => false))) { pominiete.push(`${etap}: ${poz}`); console.log(`  ! nie znaleziono pozycji „${poz}” (${etap})`); continue; }
+      }
       await el.click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(1200);
       await skanuj(`${etap}: Więcej › ${poz}`);
       const duze = poz === "Reprezentacje" || poz === "Puchar" || poz === "Encyklopedia";
@@ -156,7 +161,9 @@ const NIE_KLIKAJ = /^(Zamknij|‹|✕|Wstecz|Wróć|Menu|Dalej|Rozegraj|Sprzedaj
   zapisz();
   console.log(`Ekrany odwiedzone: ${odwiedzone.length} (zapis: ${path.join(WY, "ekrany.json")})`);
   if (bledy.length) console.log(`Błędy strony: ${bledy.slice(0, 5).join(" | ")}`);
-  console.log(`BEZ ŹRÓDEŁ (ekrany, tryb ${PELNY ? "pełny" : "szybki"}): ${wyniki.length} trafień, błędów strony: ${bledy.length}.`);
+  if (pominiete.length) console.log(`Pominięte pozycje „Więcej”: ${pominiete.join(", ")}`);
+  const zaMalo = pominiete.length > 3; // pojedyncze pozycje bywają ukryte (np. zależne od klubu); więcej = test nie przeszedł ekranów
+  console.log(`BEZ ŹRÓDEŁ (ekrany, tryb ${PELNY ? "pełny" : "szybki"}): ${wyniki.length} trafień, błędów strony: ${bledy.length}, ekranów: ${odwiedzone.length}, pominiętych pozycji: ${pominiete.length}.`);
   await b.close();
-  process.exit(wyniki.length || bledy.length ? 1 : 0);
+  process.exit(wyniki.length || bledy.length || zaMalo ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(3); });

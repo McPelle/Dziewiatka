@@ -33,7 +33,7 @@ def _j(n):
     return json.load(open(f"{B}/{n}")) if os.path.exists(f"{B}/{n}") else {}
 
 
-SM, TJ, WW = _j("smaczki.json"), _j("trenerzy_jezyki.json"), _j("wzrost_wiki.json")  # smaczki.py, kity_jezyki.py, wzrost.py
+SM, TJ, WW, KAR = _j("smaczki.json"), _j("trenerzy_jezyki.json"), _j("wzrost_wiki.json"), _j("kariera_wiki.json")  # smaczki.py, kity_jezyki.py, wzrost.py
 OSM = json.load(open(f"{B}/osm_euro.json")) if os.path.exists(f"{B}/osm_euro.json") else {}
 baza_txt = open(os.path.join(D, "baza.ts"), encoding="utf-8").read()
 BAZA = {r[0]: r for r in re.findall(r'\["([^"]+)", "([^"]+)", "([^"]+)", "([A-Z]{3})"', baza_txt)}
@@ -199,6 +199,10 @@ def zawodnik(g, k):
     if q:
         zr.append(q)
     hist, kadry = kariera(q)
+    ke = KAR.get(q or "", {}).get("h") or []  # infoboks en (lata, kluby, mecze, gole) — pełniejszy niż P54, gdy ma więcej wpisów
+    if len(ke) > len(hist):
+        hist = [dict({"klub": w[0], "od": w[1]}, **({"do": w[2]} if w[2] else {}), **({"mecze": w[3]} if w[3] >= 0 else {}), **({"gole": w[4]} if w[4] >= 0 else {}))
+                for w in ke]
     return r, hist, kadry, zr, (g.get("uwagi") or "")
 
 
@@ -265,6 +269,10 @@ def mecz_pl(x):
             "rywal": rywal, "wyniki": wyn, "kolumny": x["kolumny"]}
 
 
+# stadiony brakujące w en.wikipedii i Wikidanych — z infoboksu Wikipedii w języku kraju (źródło w krotce)
+STADION_JEZ = {"Q12760457": ("SRC Mladost", 1200, "Pančevo", "https://sr.wikipedia.org/wiki/ФК_Железничар_Панчево")}
+
+
 # ——— budowa ———
 UZUP, SZCZ, HIST, BRAKI = [], {}, {}, collections.defaultdict(list)
 for k in L:
@@ -289,6 +297,9 @@ for k in L:
         nazwa_st = s["stL"]
     if nazwa_st:
         rec["stadion"] = nazwa_st.split(";")[0].strip()
+    if "stadion" not in rec and k["qid"] in STADION_JEZ:  # brak w en/Wikidanych → infoboks w języku kraju
+        rec["stadion"], _poj, rec["miasto"], _zr = STADION_JEZ[k["qid"]]
+        ib = dict(ib, capacity=str(_poj))
     poj = liczba(ib.get("capacity"))
     if not poj and s and s.get("caps"):
         poj = int(max(s["caps"]))
@@ -398,7 +409,9 @@ for k in L:
         sz["przydomki"] = [x.strip() for x in nick.split(";") if x.strip()][:4]
     sztab = []
     for x in k["sztab"]:
-        if x["rola"].startswith("{|") or x["nazwa"].lower() in ("name", "position"):
+        # tylko sztab pierwszej drużyny: bez znaczników tabel, drużyn młodzieżowych, rezerw, kobiet i akademii
+        if (re.search(r"\{\||wikitable|is the current|women|ladies|\bu-?\d\d|under-\d\d|reserve|academy|youth|emerging", x["rola"], re.I)
+                or x["nazwa"].lower() in ("name", "position")):
             continue
         for nm in x["nazwa"].split(";"):
             o = osoba_z(nm.strip(), x.get("art") if ";" not in x["nazwa"] else None)

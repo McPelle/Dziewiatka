@@ -63,7 +63,7 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
       zaw.push({ id, p, br, cel: new THREE.Vector3(), bieg: 6, znacznik: zn, grupa: gi, i, cien: p.g.children.find((c) => (c as THREE.Mesh).geometry instanceof THREE.CircleGeometry) as THREE.Mesh | undefined });
     }));
     // sztab: trener (Ty), asystent, trener bramkarzy, trener przygotowania fizycznego
-    const dres = (seed: number, kol: string) => { const t = stworzPostac({ koszulka: kol, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed, model: true, cywil: true }); scena.add(t.g); return t; };
+    const dres = (seed: number, kol: string) => { const t = stworzPostac({ rola: "sztab", koszulka: kol, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed, model: true, cywil: true }); scena.add(t.g); return t; };
     const sztab = grupy.map((gr) => ({ trener: dres(21 + gr.strona, "#1d2536"), asystent: dres(55 + gr.strona, "#33415c"), tbr: dres(70 + gr.strona, "#2a4a3a"), kond: dres(90 + gr.strona, "#4a2a2a") }));
     sztab.forEach((sz) => { const tab = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.02), new THREE.MeshLambertMaterial({ color: 0xf4f4f4 })); tab.position.set(0, -0.45, 0.12); tab.rotation.x = -0.6; sz.asystent.ramiona[0].add(tab); });
     // zespół sędziowski: rozgrzewa się razem przy dalszej linii bocznej, w okolicy linii środkowej (trucht, bokiem, ćwiczenia, przyspieszenia)
