@@ -692,7 +692,7 @@ export function meczPucharuGracza(s: StanGry): { para: [string, string]; nazwa: 
   const nazwa = `${p.faza === "glowny" ? "STS Puchar Polski" : "Puchar Polski (ZPN)"} — ${nazwyFazy[Math.min(p.runda, nazwyFazy.length - 1)]}`;
   const para: [string, string] = uSiebie ? [s.mojKlub, rywal] : [rywal, s.mojKlub];
   let oprawa: OprawaMeczu | undefined; // oprawa TV rundy, godzina (światła), przeniesienie stadionu — generatorPucharow/oprawa.ts
-  try { if (zGeneratora(s)) { const r = Math.min(p.runda, nazwyFazy.length - 1); oprawa = oprawaMeczuGracza(s, para[0], para[1], { faza: p.faza as "regionalny" | "glowny", runda: p.runda, nazwaRundy: nazwyFazy[r], ostatnia: r === nazwyFazy.length - 1, data: dataGry(s), woj: wojKlubu(s, s.mojKlub) }); } } catch { /* oprawa opcjonalna */ }
+  try { if (zGeneratora(s)) { const r = Math.min(p.runda, nazwyFazy.length - 1); oprawa = oprawaMeczuGracza(s, para[0], para[1], { faza: p.faza as "regionalny" | "glowny", runda: p.runda, nazwaRundy: nazwyFazy[r], ostatnia: r === nazwyFazy.length - 1, data: dataGry(s), woj: wojKlubu(s.kluby[s.mojKlub]) }); } } catch { /* oprawa opcjonalna */ }
   return { para, nazwa, dogrywka: p.faza === "glowny" || dogrywkaWRundzie(s, p.runda), neutralny: p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1, oprawa };
 }
 

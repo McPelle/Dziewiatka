@@ -12,11 +12,19 @@ export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; 
 /** Układ naszywek meczu (ui/naszywkiObraz.ts ← generatorNaszywek/generatorBrandinguLig): prawy rękaw góra→dół, lewy rękaw,
  *  śliniak (przód pod kołnierzykiem), plecy nad nazwiskiem (1. Liga), małe oznaczenia nad herbem (jubileusz, 11.11). */
 export interface NaszywkiProjektu { prawy: NaszywkaProjektu[]; lewy: NaszywkaProjektu[]; sliniak?: NaszywkaProjektu; plecy?: NaszywkaProjektu; nadHerbem: NaszywkaProjektu[] }
+/** Edycja okolicznościowa (generatorBrandinguLig/edycje.ts → ProjektEdycji): obszycia, napisy, herb jubileuszowy, logo charytatywne. */
+export interface EdycjaProjektu {
+  wzor?: WzorProjektu; kolnierz?: "okragly" | "V" | "polo"; kolorKolnierza?: string; mankiety?: string[]; napisKark?: string; flagaKark?: boolean;
+  herbJubileuszowy?: { od: number; do: number; kolor: string }; piersCharytatywna?: string; kolorNapisow?: string;
+}
+/** Opaski na rękawach: kapitana (lewy rękaw) i czarna żałobna (lewy; u kapitana — prawy). */
+export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string }; zaloba?: boolean }
 export interface ProjektStroju {
   baza: string; dodatek: string; wzor: WzorProjektu; spodenki: string; getry: string;
   bramkarz?: boolean; kolnierz: "okragly" | "V" | "polo";
   numer?: string; nazwisko?: string; herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju;
   /** pełny układ naszywek meczu (zastępuje `naszywka`) */ naszywki?: NaszywkiProjektu;
+  edycja?: EdycjaProjektu; opaski?: OpaskiProjektu;
 }
 
 /** Opcje kompletu (strój 3D i koszulka portretu). */
@@ -25,6 +33,7 @@ export interface OpcjeStroju3D {
   bramkarz?: boolean; /** bramkarz w pozie A siatki (dawny wygląd) — domyślnie ręce wzdłuż tułowia */ rozlozoneRece?: boolean; tylkoKoszulka?: boolean; tyl?: boolean; numer?: number | string; nazwisko?: string;
   herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju; naszywki?: NaszywkiProjektu;
   /** kolor skóry — postać z rękami i nogami (zdjęcie drużyny) */ skora?: string;
+  edycja?: EdycjaProjektu; opaski?: OpaskiProjektu;
 }
 const rgbK = (h: string) => { const x = h.replace("#", ""); const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x.slice(0, 6); const n = parseInt(f, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const ok = (h: unknown, d: string) => (typeof h === "string" && /^#[0-9a-fA-F]{3,8}$/.test(h) ? h : d);
@@ -35,9 +44,9 @@ export function kolnierzStroju(baza: string, dodatek: string, bramkarz?: boolean
 export function projektZOpcji(o: OpcjeStroju3D): ProjektStroju {
   const baza = ok(o.baza, "#1f7a43"), dodatek = ok(o.dodatek, "#ffffff");
   return {
-    baza, dodatek, wzor: (o.wzor as WzorProjektu) || "jednolity", spodenki: ok(o.spodenki, o.bramkarz ? baza : dodatek), getry: ok(o.getry, baza),
-    bramkarz: o.bramkarz, kolnierz: kolnierzStroju(baza, dodatek, o.bramkarz), numer: o.numer != null && o.numer !== "" ? String(o.numer) : undefined,
-    nazwisko: o.nazwisko, herb: o.herb ?? null, naszywka: o.naszywka ?? null, sponsorzy: o.sponsorzy, naszywki: o.naszywki,
+    baza, dodatek, wzor: o.edycja?.wzor ?? ((o.wzor as WzorProjektu) || "jednolity"), spodenki: ok(o.spodenki, o.bramkarz ? baza : dodatek), getry: ok(o.getry, baza),
+    bramkarz: o.bramkarz, kolnierz: o.edycja?.kolnierz && !o.bramkarz ? o.edycja.kolnierz : kolnierzStroju(baza, dodatek, o.bramkarz), numer: o.numer != null && o.numer !== "" ? String(o.numer) : undefined,
+    nazwisko: o.nazwisko, herb: o.herb ?? null, naszywka: o.naszywka ?? null, sponsorzy: o.sponsorzy, naszywki: o.naszywki, edycja: o.edycja, opaski: o.opaski,
   };
 }
 
@@ -128,6 +137,35 @@ async function naszywkaNa(P: Panel, n: NaszywkaProjektu, cx: number, cy: number,
   zaokr(); g.lineWidth = Math.max(1, H * 0.05); g.strokeStyle = n.obwodka; g.stroke(); g.restore();
 }
 
+// ——— rękaw: oś ramienia w pozie spoczynkowej siatki (kości upperarm → lowerarm → hand), lewy rękaw zawodnika = +x ———
+const BARK = [0.21, 1.516] as const, LOKIEC = [0.395, 1.304] as const, DLON = [0.54, 1.165] as const;
+/** Pas w poprzek rękawa (obręcz: ten sam pas na panelu przodu i tyłu) — `t0..t1` metry wzdłuż osi od barku (krótki rękaw ≈ do 0,14);
+ *  `przedramie` — liczone od łokcia (długi rękaw bramkarza). */
+function pasRekawa(P: Panel, strona: 1 | -1, t0: number, t1: number, kolor: string, przedramie = false) {
+  const [a, b] = przedramie ? [LOKIEC, DLON] : [BARK, LOKIEC];
+  const dx = (b[0] - a[0]) * strona, dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, pol = 0.085;
+  const ax = a[0] * strona, ay = a[1];
+  const pkt = [[t0, -pol], [t1, -pol], [t1, pol], [t0, pol]].map(([t, n]) => [ax + ux * t + nx * n, ay + uy * t + ny * n]);
+  const { g } = P; g.save(); g.beginPath(); g.moveTo(px(P, pkt[0][0]), py(P, pkt[0][1])); for (const q of pkt.slice(1)) g.lineTo(px(P, q[0]), py(P, q[1])); g.closePath(); g.fillStyle = kolor; g.fill(); g.restore();
+  return { cx: ax + ux * (t0 + t1) / 2, cy: ay + uy * (t0 + t1) / 2, kat: Math.atan2(uy, ux) };
+}
+/** Opaska (kapitańska / żałobna) na rękawie: pas z obwódką i literą „C” na przodzie. */
+function opaskaNa(P: Panel, strona: 1 | -1, kolor: string, napisO: string, obw?: string) {
+  const t0 = 0.1, t1 = 0.126;
+  if (obw) pasRekawa(P, strona, t0 - 0.004, t1 + 0.004, obw);
+  const c = pasRekawa(P, strona, t0, t1, kolor);
+  if (napisO && !P.tyl) { const { g } = P; g.save(); g.translate(px(P, c.cx), py(P, c.cy)); g.rotate(-(c.kat + Math.PI / 2)); g.font = `900 ${m2p(P, 0.02)}px Arial Black, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = jasnosc(kolor) > 0.55 ? "#151515" : "#ffffff"; g.fillText(napisO, 0, 0); g.restore(); }
+}
+/** Herb jubileuszowy: złoty wieniec (liście laurowe) wokół herbu i lata pod nim (UEFA 14.04: łącznie ≤100 cm²). */
+function wieniec(P: Panel, cx: number, cy: number, kolor: string, od: number, doR: number) {
+  const { g } = P; const R = m2p(P, 0.056);
+  g.save(); g.translate(px(P, cx), py(P, cy)); g.strokeStyle = kolor; g.fillStyle = kolor; g.lineWidth = Math.max(1, R * 0.06);
+  for (const st of [-1, 1]) { g.beginPath(); g.arc(0, 0, R, Math.PI / 2 + st * 0.35, Math.PI / 2 + st * 2.6, st < 0); g.stroke();
+    for (let i = 0; i < 7; i++) { const a = Math.PI / 2 + st * (0.55 + i * 0.3); g.save(); g.translate(Math.cos(a) * R, Math.sin(a) * R); g.rotate(a + st * 0.9); g.beginPath(); g.ellipse(0, 0, R * 0.16, R * 0.06, 0, 0, Math.PI * 2); g.fill(); g.restore(); } }
+  g.font = `900 ${R * 0.36}px Arial Black, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(`${od}`, -R * 0.62, R * 1.12); g.fillText(`${doR}`, R * 0.62, R * 1.12);
+  g.restore();
+}
+
 /** Maluje cały projekt stroju. `R` — bok jednego panelu w pikselach (płótno 2R × 2R). */
 export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanvasElement): Promise<HTMLCanvasElement> {
   const c = plotno ?? document.createElement("canvas"); c.width = c.height = 2 * R;
@@ -136,18 +174,27 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   const przod: Panel = { g, R, ox: 0, oy: 0, x0: K.x0, y1: K.y1, s: K.s, tyl: false };
   const tyl: Panel = { g, R, ox: R, oy: 0, x0: K.x0, y1: K.y1, s: K.s, tyl: true };
   wzorKoszulki(przod, p); wzorKoszulki(tyl, p);
+  const ed = p.edycja ?? {};
+  // mankiety edycji (obszycie: 1–2 paski przy brzegu rękawa; bramkarz — przy nadgarstku)
+  if (ed.mankiety?.length) for (const P of [przod, tyl]) for (const st of [1, -1] as const) ed.mankiety.slice(0, 2).forEach((k, i) => p.bramkarz ? pasRekawa(P, st, 0.14 + i * 0.012, 0.152 + i * 0.012, k, true) : pasRekawa(P, st, 0.112 + i * 0.012, 0.124 + i * 0.012, k));
+  // opaski: kapitańska na lewym rękawie (+x), żałobna na lewym (u kapitana — na prawym)
+  for (const P of [przod, tyl]) {
+    if (p.opaski?.kapitan) opaskaNa(P, 1, p.opaski.kapitan.kolor, p.opaski.kapitan.napis, p.opaski.kapitan.obwodka);
+    if (p.opaski?.zaloba) opaskaNa(P, p.opaski.kapitan ? -1 : 1, "#111111", "");
+  }
   const sp = p.sponsorzy ?? {};
-  const kolN = kolorNapisow(p);
+  const kolN = ed.kolorNapisow && roznica(ed.kolorNapisow, p.baza) > 200 ? ed.kolorNapisow : kolorNapisow(p); // numer kontrastowy (Podręcznik art. 6 ust. 12)
   const wzorzysty = p.wzor !== "jednolity" && p.wzor !== "rekaw";
   const obwNapisu = wzorzysty ? (jasnosc(kolN) > 0.5 ? "#151515" : "#ffffff") : roznica(p.dodatek, p.baza) > 200 && roznica(p.dodatek, kolN) > 200 ? p.dodatek : null;
   // ——— przód: herb (lewa pierś zawodnika = +x), producent (prawa pierś), sponsor główny, naszywka ligi (prawy rękaw = −x), sponsor rękawa (lewy) ———
   if (p.herb) { const im = await obraz(p.herb); if (im) { const s = m2p(przod, 0.085), a = im.naturalWidth / Math.max(1, im.naturalHeight); const w = a > 1 ? s : s * a, h = a > 1 ? s / a : s; g.drawImage(im, px(przod, 0.088) - w / 2, py(przod, 1.455) - h / 2, w, h); } }
+  if (ed.herbJubileuszowy) wieniec(przod, 0.088, 1.455, ed.herbJubileuszowy.kolor, ed.herbJubileuszowy.od, ed.herbJubileuszowy.do);
   if (sp.producent) {
     const kol = kolorNadruku(p.baza);
     const im = await obraz(uriLogo(sp.producent, { uklad: "znak", mono: kol }));
     if (im) { const s = m2p(przod, 0.045); g.drawImage(im, px(przod, -0.088) - s / 2, py(przod, 1.465) - s / 2, s, s); }
   }
-  await nadruk(przod, sp.piers, p.baza, 0, p.kolnierz === "V" ? 1.325 : 1.34, 0.27, 0.105, "poziomy", wzorzysty);
+  await nadruk(przod, ed.piersCharytatywna ?? sp.piers, p.baza, 0, p.kolnierz === "V" ? 1.325 : 1.34, 0.27, 0.105, "poziomy", wzorzysty);
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
   // prawy rękaw (−x): naszywka rozgrywek, pod nią druga (sponsor rozgrywek 1. Ligi / kampania UEFA) — mniejsza
   for (const [i, n] of nzw.prawy.slice(0, 2).entries()) await naszywkaNa(przod, n, -0.275, i ? 1.41 : nzw.prawy.length > 1 ? 1.482 : 1.47, i ? 0.048 : nzw.prawy.length > 1 ? 0.062 : 0.072);
@@ -159,8 +206,12 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   const kolRekawa = p.wzor === "rekaw" || p.wzor === "polowki" ? p.dodatek : p.baza;
   await nadruk(przod, sp.rekaw, kolRekawa, 0.275, nzw.lewy.length ? 1.415 : 1.475, 0.09, nzw.lewy.length ? 0.04 : 0.05, "napis");
   // ——— tył: kark, sponsor nad nazwiskiem, nazwisko, numer, sponsor pod numerem ———
-  await nadruk(tyl, sp.kark, p.baza, 0, 1.592, 0.08, 0.022, "napis", wzorzysty);
-  if (p.nazwisko) napis(tyl, p.nazwisko.toUpperCase(), 0, 1.5, 0.05, 0.3, kolN, wzorzysty ? obwNapisu : null, 0.16);
+  if (ed.napisKark || ed.flagaKark) { // edycja: hasło / lata / flaga na karku zamiast sponsora karku
+    const fx = ed.napisKark ? -0.075 : 0;
+    if (ed.flagaKark) { g.fillStyle = "#ffffff"; g.fillRect(px(tyl, fx + 0.016), py(tyl, 1.6), m2p(tyl, 0.032), m2p(tyl, 0.01)); g.fillStyle = "#d4213d"; g.fillRect(px(tyl, fx + 0.016), py(tyl, 1.59), m2p(tyl, 0.032), m2p(tyl, 0.01)); }
+    if (ed.napisKark) napis(tyl, ed.napisKark, ed.flagaKark ? 0.02 : 0, 1.59, 0.017, ed.flagaKark ? 0.12 : 0.15, ed.kolorKolnierza && roznica(ed.kolorKolnierza, p.baza) > 160 ? ed.kolorKolnierza : kolN, null);
+  } else await nadruk(tyl, sp.kark, p.baza, 0, 1.592, 0.08, 0.022, "napis", wzorzysty);
+  if (p.nazwisko) napis(tyl, p.nazwisko.toLocaleUpperCase("pl-PL"), 0, 1.5, 0.05, 0.3, kolN, wzorzysty ? obwNapisu : null, 0.16);
   await nadruk(tyl, sp.plecyGora, p.baza, 0, p.nazwisko ? 1.552 : 1.53, 0.17, 0.034, "napis", wzorzysty);
   if (nzw.plecy) await naszywkaNa(tyl, nzw.plecy, 0, p.nazwisko ? 1.552 : 1.53, 0.032); // 1. Liga: sponsor rozgrywek nad nazwiskiem
   if (p.numer) napis(tyl, p.numer, 0, 1.335, 0.2, 0.3, kolN, obwNapisu, 0.13);
@@ -175,7 +226,10 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
     g.fillStyle = "rgba(0,0,0,0.18)"; g.fillRect(P.ox, py(P, 1.02), R, m2p(P, 0.022)); // pas (gumka)
   }
   const kolS = jasnosc(p.spodenki) > 0.58 ? "#151515" : "#ffffff";
-  if (p.numer) napis(sPrz, p.numer, -0.1, 0.845, 0.055, 0.08, kolS, null);
-  await nadruk(sPrz, sp.spodenki, p.spodenki, 0.1, 0.85, 0.09, 0.03, "napis");
+  // numer na przedniej części PRAWEJ nogawki 10–12 cm (Podręcznik art. 6 ust. 11; UEFA 10.05: 10–15 cm), bez logotypów (art. 6 ust. 27)
+  if (p.numer) napis(sPrz, p.numer, -0.1, 0.86, 0.105, 0.1, ed.kolorNapisow && roznica(ed.kolorNapisow, p.spodenki) > 200 ? ed.kolorNapisow : kolS, null);
+  // herb na LEWEJ nogawce (art. 6 ust. 19), sponsor spodenek pod nim
+  if (p.herb) { const im = await obraz(p.herb); if (im) { const s2 = m2p(sPrz, 0.045), a = im.naturalWidth / Math.max(1, im.naturalHeight); const w = a > 1 ? s2 : s2 * a, h = a > 1 ? s2 / a : s2; g.drawImage(im, px(sPrz, 0.1) - w / 2, py(sPrz, 0.93) - h / 2, w, h); } }
+  await nadruk(sPrz, sp.spodenki, p.spodenki, 0.1, p.herb ? 0.86 : 0.85, 0.09, 0.03, "napis");
   return c;
 }

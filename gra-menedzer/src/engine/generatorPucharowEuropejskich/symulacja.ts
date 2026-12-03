@@ -4,13 +4,12 @@
 // ŹRÓDŁA: REG_LM art. 3–4 (lista dostępu, przesunięcia), 13–19 (losowania, faza ligowa), 18 (kryteria tabeli), 19–22 (faza pucharowa),
 // ANNEX_D (współczynniki), OKOLNIK_PREMIE (premie). Szczegóły w README.md.
 import type { Etap, MeczU, ParaU, Rozg, SezonUefa, StanRozg, Uczestnik, WierszLP } from "./typy";
-import { dodajDni, poisson, rng } from "./los";
+import { dodajDni, hasz, poisson, rng } from "./los";
 import { dataKolejkiLP, datyEtapu, dzienDwumeczu, godzinaEliminacji, godzinaPucharowa } from "./terminy";
 import { koszyki, kolejkiMeczow, losujEliminacje, losujFazeLigowa, paryKPO, paryR16 } from "./losowania";
 import { MINIMUM_FAZY, bonusFazyLigowej, bonusRundy, czyElim, punktyMeczu, punktyOdpadnieciaLK } from "./wspolczynniki";
 import { PREMIA_ETAPU, PREMIE, premiaFilaru, premiaMiejsca, rundaElim } from "./premie";
 import { NAZWA_R, nazwaEtapu } from "./dostep";
-import { hasz } from "./los";
 
 export const ROZG: Rozg[] = ["LM", "LE", "LK"];
 /** Dokąd idą zwycięzcy etapu eliminacji. */
