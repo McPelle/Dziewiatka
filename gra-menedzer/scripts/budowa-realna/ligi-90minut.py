@@ -23,7 +23,7 @@ Uruchomienie (z katalogu gra-menedzer):
   --bez-wiki        druga runda bez Wikipedii
 Raport pokrycia: scripts/budowa-realna/.cache/raport-ligi.txt (i na stdout).
 """
-import hashlib, json, os, re, sys, time, unicodedata, urllib.request, urllib.error
+import hashlib, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request, urllib.error
 from difflib import SequenceMatcher
 
 KAT = os.path.dirname(os.path.abspath(__file__))
@@ -69,8 +69,8 @@ def ekstraklasa_mod():
 
 
 def uzupelnij(r, klub, szukaj_90):
-    """Druga runda dla zawodnika bez danych: wyszukiwarka 90minut (gdy nie było go w kadrze sezonu) i Wikipedia pl/en.
-    Zwraca listę kandydatów {zr, w, k, url} — każdy po zgodnej dacie urodzenia i nazwisku (logika z ekstraklasa.py)."""
+    """Druga runda dla zawodnika bez danych: wyszukiwarka 90minut (tylko gdy nie było go w kadrze sezonu)
+    + Wikipedia z wcześniej pobranej paczki (WIKI). Każdy kandydat po zgodnej dacie urodzenia i nazwisku."""
     e = ekstraklasa_mod()
     d = e.data_z(r[3]) if r[3] else None
     if not d:
@@ -79,12 +79,52 @@ def uzupelnij(r, klub, szukaj_90):
          "klucz": f"{r[0]} {r[1]}|{r[3]}", "kand": []}
     if szukaj_90:
         e.zrodlo_90minut(z)
-    if not BEZ_WIKI:
-        for jez in ("pl", "en"):
-            if any(c["w"] for c in z["kand"]) and any(c["k"] for c in z["kand"]):
-                break
-            e.zrodlo_wiki(z, jez)
+    for jez in ("pl", "en"):
+        for tytul, tx in WIKI.get((jez, f"{r[0]} {r[1]}"), []):
+            if e._wiki_data(tx, jez) != d or not e.pasuje_nazwisko(z, tytul):
+                continue
+            w, k = e._wiki_budowa(tx, jez)
+            url = f"https://{jez}.wikipedia.org/wiki/" + urllib.parse.quote(tytul.replace(" ", "_"))
+            e.przypisz([z], d, tytul, w, k, url, "wiki-" + jez)
+            break
     return z["kand"]
+
+
+WIKI: dict = {}
+
+
+def wiki_paczka(nazwiska):
+    """Wikipedia pl/en: artykuły o DOKŁADNYCH tytułach „Imię Nazwisko” i „Imię Nazwisko (piłkarz)” /
+    „(footballer)” — po 50 tytułów w jednym zapytaniu API (zamiast wyszukiwania per zawodnik; szanuje limity)."""
+    if BEZ_WIKI or not nazwiska:
+        return
+    e = ekstraklasa_mod()
+    for jez, dop in (("pl", " (piłkarz)"), ("en", " (footballer)")):
+        tyt = {}
+        for n in nazwiska:
+            for t in (n, n + dop):
+                tyt[t] = n
+        lista = sorted(tyt)
+        for i in range(0, len(lista), 50):
+            r = e.wiki_api(jez, {"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main",
+                                 "titles": "|".join(lista[i:i + 50]), "redirects": "1"})
+            if not r:
+                continue
+            q = r.get("query", {})
+            mapa = {t: t for t in lista[i:i + 50]}
+            for x in q.get("normalized", []):
+                mapa[x["to"]] = mapa.get(x["from"], x["from"])
+            for x in q.get("redirects", []):
+                mapa[x["to"]] = mapa.get(x["from"], x["from"])
+            for pg in q.get("pages", []):
+                try:
+                    tx = pg["revisions"][0]["slots"]["main"]["content"]
+                except (KeyError, IndexError, TypeError):
+                    continue
+                zrodlowy = mapa.get(pg["title"], pg["title"])
+                n = tyt.get(zrodlowy)
+                if n:
+                    WIKI.setdefault((jez, n), []).append((pg["title"], tx))
 TYLKO = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--klub=")), None)
 _ostatni = [0.0]
 
@@ -275,6 +315,8 @@ def main():
             n_w = n_k = 0
             braki = []
             zrodla = {}
+            if UZUPELNIJ:
+                wiki_paczka([f"{r[0]} {r[1]}" for r in kadra])
             for r in kadra:
                 imie, nazw, data = r[0], r[1], r[3]
                 pelne = f"{imie} {nazw}".strip()

@@ -118,6 +118,7 @@ function symuluj(sc: Sciezka, ziarno: number): Sym {
       const poziomPrzed = new Map(Object.values(s.kluby).map((k) => [k.id, k.poziom]));
       nowySezon(s);
       const tag = `sezon ${se + 1}`;
+      if (process.env.DBGT) process.stderr.write(`FLOW ${tag} ` + s.ligi.map((l, i) => { const pz = przed[i]; const up = pz.filter((id) => (s.kluby[id]?.poziom ?? 99) < i + 1).length; const dn = pz.filter((id) => (s.kluby[id]?.poziom ?? 0) > i + 1 && !s.kluby[id]?.pozaPiramida).length; const out = pz.filter((id) => s.kluby[id]?.pozaPiramida).length; return `${i + 1}:${l.nazwa.slice(0, 22)} ↑${up} ↓${dn} x${out} (${pz.length}→${l.kluby.length})`; }).join('\n  ') + '\n');
       const po = s.ligi.map((l) => new Set(l.kluby));
       wyn.rozmiary.push(s.ligi.map((l) => l.kluby.length).join("/"));
       // liczebność stała (każda liga, każdy szczebel)
