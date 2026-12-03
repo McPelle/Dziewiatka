@@ -42,7 +42,10 @@ import { dataGry } from "../../engine/extranet";
 import { jestDerby } from "../../engine/derby";
 import { stadionNeutralny } from "../../engine/generatorPucharow/stadionFinalu";
 import { okazjeMeczu } from "../../engine/generatorKibicow/okazje";
-import { malujProjekt, projektZOpcji } from "./wzorStroju";
+import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "./wzorStroju";
+import { ubiorZawodnika, wierzchRezerwowego, kolorZnacznika, przerwaNaSchlodzenie, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
+import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch } from "../ubior3d";
+import { pogodaUbioruMeczu } from "./pogodaSwiatlo";
 import type { ProjektTekstura } from "./pilkarzModel";
 import { ustawMurawe } from "./zasoby/murawa";
 import { planMeczu, studioPogodySwiatla } from "./pogodaSwiatlo";
@@ -251,14 +254,15 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const paraTV = osw && gPary > 0.05 ? paraZUst(gPary) : undefined; if (paraTV) scena.add(paraTV.punkty);
     const para = mroz && !osw ? new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(26 * 3), 3)), new THREE.PointsMaterial({ color: 0xf4f7fa, size: 0.32, transparent: true, opacity: 0.22, depthWrite: false })) : undefined;
     if (para) { para.frustumCulled = false; scena.add(para); }
-    const ubiorPogodowy = (id: string, br: boolean, baza: string, dodatek: string) => {
-      let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-      const p = (h % 100) / 100, q = ((h >>> 7) % 100) / 100;
-      const termo = (zimno && p < 0.65) || (chlodno && p < 0.22) ? (q < 0.5 ? baza : q < 0.8 ? "#111111" : dodatek) : undefined;
-      const rekawiczki = br ? ["#f2f2f2", "#c6ff00", "#ff4fa0", "#111111"][h % 4] : (zimno && q < 0.4) || (chlodno && q < 0.08) ? "#111111" : undefined;
-      // długi rękaw: większość bramkarzy, a w chłodne dni część zawodników z pola (zamiast termoaktywnej pod spodem)
-      const dlugiRekaw = br ? q < 0.75 : (zimno && q > 0.7) || (chlodno && q > 0.85);
-      return { termo: dlugiRekaw ? undefined : termo, rekawiczki, dlugiRekaw };
+    // ubiór z generatora ubioru (engine/generatorUbioru — jedno źródło w całej grze): pogoda meczu (pogodaUbioruMeczu — ta sama co
+    // w scenie, prognozie i relacji), organizator (UEFA: skarpety w kolorze getrów), osoba (preferencje, wiek) — deterministycznie
+    let pogUb: ReturnType<typeof pogodaUbioruMeczu> | undefined; try { pogUb = pogodaUbioruMeczu(s, kdS, dataMeczu, studio?.godz ?? ust.godz, ust.pogoda as never); } catch { pogUb = undefined; }
+    const ubiory = new Map<string, Ubior>(); let warUb: WarunkiUbioru | undefined;
+    const warunkiUb = (): WarunkiUbioru => (warUb ??= warunkiUbioru(pogUb ?? (osw ? { temp: osw.temp } : undefined), organizatorUbioru(smSd.dom.naszywki.rozgrywki), `${m.dom.klubId}-${m.gosc.klubId}`, { temp: zimno ? 2 : chlodno ? 8 : 16, opad: ust.pogoda === "deszcz" ? "deszcz" : ust.pogoda === "snieg" ? "snieg" : null }));
+    const ubiorPogodowy = (id: string, br: boolean, baza: string, dodatek: string, sd: "dom" | "gosc" = "dom") => {
+      const z = s.zawodnicy[id], k = br ? stroje[sd].br : stroje[sd].pole;
+      const ub = ubiorZawodnika({ id, wiek: z?.wiek, dna: z?.dna }, warunkiUb(), strojUbioru({ baza, dodatek, wzor: k.wzor, spodenki: k.dodatek, getry: k.baza }), br ? "bramkarz" : "pole");
+      ubiory.set(id, ub); return opcjeModeluUbioru(ub);
     };
     // stan strojów (tkaniny PBR): brud rośnie z minutą, błoto przy deszczu (więcej w niższych ligach i na łysej murawie), przemoczenie w deszczu
     const stanStrojow = () => {
@@ -285,15 +289,18 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     // kapitan: klub gracza — wybrany kapitan; rywal — najstarszy z wyjściowej jedenastki
     const kapitanSd = { dom: "", gosc: "" };
     for (const sd of ["dom", "gosc"] as const) { const zz = m[sd]; kapitanSd[sd] = zz.klubId === s.mojKlub && s.kapitan && zz.start.includes(s.kapitan) ? s.kapitan : [...zz.start].sort((a, b) => (s.zawodnicy[b]?.wiek ?? 0) - (s.zawodnicy[a]?.wiek ?? 0) || a.localeCompare(b))[0] ?? ""; }
-    const projekty = new Map<string, ProjektTekstura>();
+    const projekty = new Map<string, ProjektTekstura>(); const rekawyTex = new Map<string, THREE.Texture>();
     const projektDruzyny = (sd: "dom" | "gosc", br: boolean, kap = false): ProjektTekstura | undefined => {
       if (ust.lekka || typeof document === "undefined") return undefined;
       const kl = `${sd}|${br}|${kap}`; let pt = projekty.get(kl); if (pt) return pt;
       const k = br ? stroje[sd].br : stroje[sd].pole, c = document.createElement("canvas");
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       pt = { tex, gotowe: { value: 0 } }; projekty.set(kl, pt); const p0 = pt;
-      void malujProjekt(projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: naszywkiSd[sd], edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: smSd[sd].opaski(kap) }), 256, c)
-        .then(() => { tex.needsUpdate = true; p0.gotowe.value = 1; }).catch(() => undefined);
+      // rękawy: osobna tekstura (naszywka rozgrywek, sponsor rękawa, opaska kapitana — wzorStroju.malujRekawy), wspólna dla drużyny
+      const cR = document.createElement("canvas"), texR = new THREE.CanvasTexture(cR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 4; rekawyTex.set(kl, texR);
+      const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: naszywkiSd[sd], edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: smSd[sd].opaski(kap) });
+      void Promise.all([malujProjekt(pr, 256, c, { rekawy: "osobno" }), malujRekawy(pr, 256, cR)])
+        .then(() => { tex.needsUpdate = true; texR.needsUpdate = true; p0.gotowe.value = 1; }).catch(() => undefined);
       return pt;
     };
     const postac = (id: string, sd: "dom" | "gosc") => {
@@ -302,7 +309,9 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         const z = s.zawodnicy[id];
         const br = z?.poz === "BR";
         const k = br ? stroje[sd].br : stroje[sd].pole;
-        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd]), ...ubiorPogodowy(id, br, k.baza, k.dodatek) });
+        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd]), ...ubiorPogodowy(id, br, k.baza, k.dodatek, sd) });
+        { const pt = projektDruzyny(sd, br, id === kapitanSd[sd]), tR = rekawyTex.get(`${sd}|${br}|${id === kapitanSd[sd]}`); if (pt && tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
+        { const ub = ubiory.get(id); if (ub) warstwyPoUtworzeniu(p.rig, ub); }
         if (ust.lekka && !p.rig) uproscMaterialy(p.g);
         if (ust.noc) p.g.traverse((o) => (o.castShadow = false)); // w nocy cienie od masztów (cienie4) zamiast cienia z góry
         if (p.rig) p.rig.stopyIK = true; // stopy bez ślizgania w staniu i wolnym ruchu
@@ -353,10 +362,13 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
       p.g.visible = true; p.g.position.set((sd === "dom" ? -12 : 6) + i * 0.85, p.rig ? 0 : -0.38, SZ / 2 + 2.6); p.g.rotation.y = Math.PI; p.g.userData.sd = sd; p.g.userData.lawkaI = i;
       if (!p.rig) { p.uda.forEach((u) => (u.rotation.x = -1.45)); p.lydki.forEach((l) => (l.rotation.x = 1.45)); } else { p.poza = "siedzi"; p.pozaT = 1; }
       lawkowiSet.add(p);
+      // ławka: parka / kurtka / bluza / bezrękawnik w barwach klubu wg pogody (generator ubioru); w upale sama koszulka meczowa
+      { const id = [...postacie].find(([, x]) => x === p)?.[0]; const k = stroje[sd].pole; if (id && p.rig) nalozWierzch(p.rig, wierzchRezerwowego({ id, wiek: s.zawodnicy[id]?.wiek }, warunkiUb(), strojUbioru({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor })), ust.lekka); }
     };
     const rozgrzewka = new Set<Postac>(); let rozgrzewkaStart = false; // rezerwowi rozgrzewający się przy linii (2. połowa)
     const wstanZLawki = (p: Postac) => { // rezerwowy wchodzi: wstaje, prostuje nogi, zostaje zwykłym zawodnikiem
       if (!lawkowiSet.delete(p) && !rozgrzewka.delete(p)) return;
+      zdejmijWierzch(p.rig); // wchodzący zdejmuje kurtkę albo znacznik
       p.g.position.y = 0; p.poza = "stoi"; p.pozaT = 0; p.uda.forEach((u) => (u.rotation.x = 0)); p.lydki.forEach((l) => (l.rotation.x = 0)); p.tulow.rotation.x = 0;
       p.g.position.set(0, 0, SZ / 2 + 0.6); p.g.visible = true; // wejście przy linii środkowej (strefa zmian)
     };
@@ -705,8 +717,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       const bok = new THREE.Vector3(-n.z, 0, n.x), dl = ob ? Math.min(40, Math.max(10, Math.abs(n.x) > 0.5 ? ob.max.z - ob.min.z : ob.max.x - ob.min.x)) : 18;
       const gl = ob ? (Math.abs(n.x) > 0.5 ? ob.max.x - ob.min.x : ob.max.z - ob.min.z) : 6, h = ob ? ob.max.y - ob.min.y : 4;
       const przes = (t - 0.5) * dl * 0.7;
-      camPoz.copy(c).addScaledVector(n, gl / 2 + 11).addScaledVector(bok, przes); camPoz.y = c.y + 2.2 + h * 0.25;
-      camCel.copy(c).addScaledVector(n, gl * 0.15).addScaledVector(bok, przes * 0.8); camCel.y = c.y + 1.6 + h * 0.3;
+      // kamera nad boiskiem, wyżej niż płot i transparenty — w kadrze młyn z flagami na kijach, płot u dołu kadru
+      camPoz.copy(c).addScaledVector(n, gl / 2 + 20).addScaledVector(bok, przes); camPoz.y = c.y + 5 + h * 0.55;
+      camCel.copy(c).addScaledVector(n, -gl * 0.05).addScaledVector(bok, przes * 0.8); camCel.y = c.y + 1.5 + h * 0.4;
     };
     const PX = (x: number) => kierStron() * WX(x), PZ = (y: number) => kierStron() * WZ(y);
     // stan odtwarzania
@@ -1484,7 +1497,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       // rozgrzewka: od 55. minuty po dwóch rezerwowych z każdej drużyny truchta przy linii, przy chorągiewce rożnej
       if (!rozgrzewkaStart && m.polowa === 2 && m.min >= 55 && !m.koniec) {
         rozgrzewkaStart = true;
-        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < 2 && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; } }
+        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < 2 && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; const k = stroje[sd].pole; nalozWierzch(p.rig, { rodzaj: "znacznik", kolor: kolorZnacznika(strojUbioru({ baza: k.baza, dodatek: k.dodatek }), warunkiUb()), dodatek: "#ffffff", herb: false, dlugi: false, rekaw: "brak" }, ust.lekka); } }
       }
       { let j = 0; for (const p of rozgrzewka) { j++;
         const sdX = p.g.userData.sd === "dom" ? -1 : 1, cel = tmp.set(sdX * (DL / 2 - 9 + Math.sin(czas * 0.22 + j * 1.3) * 6), 0, SZ / 2 + 2.3 + (j % 2) * 0.8);

@@ -13,19 +13,56 @@ import m90, siec  # noqa: E402
 
 DANE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".dane")
 LIMIT = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--limit=")), "0"))
+# --czesc=i/n: i-ta z n rozłącznych części (dwa procesy naraz = dwa połączenia z serwisem; każdy z własnym odstępem)
+CZ = next((a.split("=")[1] for a in sys.argv if a.startswith("--czesc=")), "0/1")
+CZ_I, CZ_N = (int(x) for x in CZ.split("/"))
+WSZYSTKO = "--wszystko" in sys.argv
+
+
+def potrzebne(k: dict, kadrowicz: bool) -> list[int]:
+    """Sezony, których strony występów są potrzebne: brak liczb ligowych w karierze (I–III liga, zagranica),
+    bramkarze (czyste konta), sezon 2026/27 tylko u reprezentantów (odjęcie meczów kadry po starcie gry)."""
+    rok_m = {}
+    for w in k["wiersze"]:
+        if w["rok"] and w["dop"] != "juniorzy":
+            rok_m.setdefault(w["rok"], []).append(w["m"])
+    out = []
+    for ids in k["sezony_wyst"]:
+        s = m90.rok_sezonu_90(ids)
+        if s >= 2026:
+            if kadrowicz or WSZYSTKO:
+                out.append(ids)
+            continue
+        ms = rok_m.get(s, [])
+        if WSZYSTKO or k.get("bramkarz") or not ms or any(m is None for m in ms):
+            out.append(ids)
+    return out
 
 
 def main():
     kar = json.load(open(os.path.join(DANE, "m90.json"), encoding="utf-8"))
     p = os.path.join(DANE, "m90_wystepy.json")
+    if CZ_N > 1:
+        p = p.replace(".json", f"_{CZ_I}.json")
     wyn = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    kadr = set()
+    try:
+        for pl in json.load(open(os.path.join(DANE, "reprezentanci.json"), encoding="utf-8")).values():
+            kadr.add(str(pl.get("id90")))
+    except (OSError, ValueError):
+        pass
     n = 0
-    for klucz, k in kar.items():
-        if klucz in wyn and len(wyn[klucz]) >= len(k["sezony_wyst"]):
+    for nr, (klucz, k) in enumerate(kar.items()):
+        if nr % CZ_N != CZ_I:
             continue
-        sez = {}
+        lista = potrzebne(k, k["id"] in kadr)
+        if klucz in wyn and all(str(m90.rok_sezonu_90(i)) in wyn[klucz] for i in lista):
+            continue
+        sez = dict(wyn.get(klucz, {}))
         kompletne = True
-        for ids in k["sezony_wyst"]:
+        for ids in lista:
+            if str(m90.rok_sezonu_90(ids)) in sez:
+                continue
             w = m90.wystepy(k["id"], ids, k.get("bramkarz", False))
             if w is None:
                 kompletne = False

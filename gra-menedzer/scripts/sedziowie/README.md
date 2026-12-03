@@ -16,7 +16,7 @@ mnożniki silnika o średniej ≈ 1 (kartki, presja gospodarze/goście, rzuty ka
 | `wyglad.ts` | twarz/postura z `profilWygladu(dna, "sedzia")` + ruch arbitra (dystans od akcji, bieg tyłem, sprint, gest korzyści, kartka, gwizdek) |
 | `zapowiedz.ts` | zapowiedź obsady (skład, asystenci klubowi, VAR w centrum VAR PZPN, ryczałty), wstęp do relacji na żywo, karta sędziego |
 | **studio sędziów (2026/27)** | |
-| `realniZpn.ts` | PRAWDZIWI sędziowie kolegiów ZPN z publicznych list (leniwie: `data/sedziowieZpnRealni.ts`) — ZZPN 331, Śl. ZPN 172, Wlkp. ZPN 534, Lubelski 367 (4 komisje), ŁZPN/WS Łódź 208, Podkarpacki (IV liga) 15, MZPN/Podhale 56 + obserwatorzy; dopisywani do kadry (też w starych zapisach, `k.realni`) |
+| `realniZpn.ts` | PRAWDZIWI sędziowie kolegiów ZPN z publicznych list (leniwie: `data/sedziowieZpnRealni.ts`) — ZZPN 331, Śl. ZPN 172, Wlkp. ZPN 534, Lubelski 367 (4 komisje), ŁZPN/WS Łódź 208, Podkarpacki (IV liga) 15, MZPN/Podhale 56, Pomorski 105, WMZPN 78, K-PZPN 28 (trzy ostatnie z OBSAD meczów) + obserwatorzy; dopisywani do kadry (też w starych zapisach, `k.realni`) |
 | `zasady.ts` | skład obsady wg rozgrywek ZE ŹRÓDŁAMI (`skladObsady`, `rundaPP`) |
 | `uefa.ts` | LM/LE/LK: realni sędziowie UEFA 2026/27 (leniwie: `data/sedziowieUefa.ts`), neutralność, zespół z jednej federacji, VAR wg rozgrywek, terminy LM 2026/27, delegacje Polaków (wiadomości) |
 | `stroje.ts` | komplety sędziów: UEFA 2025–27 (źródło), KS PZPN i ZPN (model, oznaczone), naszywki — własne emblematy, wybór kontrastowy, dres asystenta klubowego |
@@ -96,9 +96,31 @@ npx tsx scripts/sedziowie/kalibracja.ts --mecze 3000 --na-zywo 300   # przed/po 
 * `cykl.ts` → `smaczki.ts`: ocena obserwatora po Twoim meczu (realni: „dokument wewnętrzny”; prawdziwy obserwator z listy nie jest
   podpisywany pod fikcyjną ocenę), Extranet kolegium — sędzia kolejki (generowani, ocena ≥ 8,5), klasyfikacja po rundzie +
   nabór na zimowy kurs, debiut po awansie / po kursie, mecz pożegnalny przed granicą wieku, komunikat egzaminów (test FIFA
-  6×40 m + 40×75/25 m, Przepisy Gry). Granice wieku: Konwencja Sędziowska § 41 (uchwała VII/94): III liga 45, klasy ZPN — model 50;
+  6×40 m + 40×75/25 m, Przepisy Gry). Granice wieku: Konwencja Sędziowska § 41 (uchwała VII/94): III liga 45, klasy ZPN — wg uchwał ZPN (`wiek.ts`);
   osiągnięcie granicy = koniec kariery po sezonie. Debiutów w Ekstraklasie realnych sędziów gra nie wymyśla (listy KS nie podają
   debiutów; generowani z III ligi odchodzą na listę szczebla centralnego).
+
+### Etap 3 (3.12): obsady → realni, limity wieku, obserwator anonimowy, studio ruchu
+* **ZPN bez publicznych list** — sędziowie z obsad meczów (tylko osoby, które prowadziły mecz jako główni; klasa = najwyższa
+  obsada): `zrodla/pobierz_obsady_kp.py` (XLS kpzpn.pl) + `zrodla/imiona_kp.py` (imię tylko z publicznego źródła, w kontekście
+  sędziowskim, bez osób z list KS PZPN), `zrodla/pobierz_obsady_wm.py` (xlsx/pdf wmzpn.pl, jesień 2025/26 — „Imię Nazwisko
+  (miejscowość)”), `zrodla/pobierz_obsady_pom.py` (PDF pomorski-zpn.pl: nazwiska + imię z listy licencji 2022/23, tylko
+  jednoznaczne; przy imiennikach wymagany inicjał), `zrodla/pobierz_90minut.py` (sędziowie III ligi z protokołów + debiuty
+  w Ekstraklasie), `zrodla/sedziowie_z_wpisow.py` (WordPress REST dowolnego ZPN). `buduj_dane.py` składa wszystko
+  (`WERSJA_REALNYCH` = „2026/27-3” — stare zapisy dostają nowych realnych przy najbliższym `kadraSedziow`).
+* **Limity wieku** — `wiek.ts` (`limitWieku(o, zpn)`): III liga 45 (Konwencja § 41); ZPN wg uchwał/zasad zarządów KS
+  (Wlkp. IV liga 42, okręgowa 50, A 52, B 60, asystent IV ligi 47; WMZPN 45/48/55/55; DZPN IV liga bez limitu, asystent 47;
+  K-PZPN i MZPN — bez limitu; pozostałe — model 50). `null` = bez limitu. Używane w `kadra.ts` (wiek nowych) i `cykl.ts`
+  (koniec kariery), `smaczki.ts` (mecz pożegnalny). Źródła tylko w komentarzach.
+* **Obserwator** — ocena nigdy nie jest podpisana prawdziwym nazwiskiem („obserwator kolegium X”). Do skrzynki trafia tylko ocena
+  skrajna (≤ 7,8 albo ≥ 8,6) lub z meczu z kontrowersją (karny, czerwona, VAR); każda ocena zostaje w historii
+  (`MeczSedziego`: `mecz`, `etykieta`, `uwagi`, `obserwator`, `var`) i jest widoczna w relacji meczu (`kartaObserwatora(s, w)`
+  w `ui/Terminarz.tsx`).
+* **Studio ruchu** — nowe klipy sędziów w `scripts/studio-ruchu/ruch/pozy_sedzia.py` (pośredni, rożny, od bramki, VAR
+  słuchawka/ekran, asystent: spalony/wrzut/zmiana/karny, rozgrzewka: krążenia, skłony ze skrętem, wymachy). `src/ui/three/sedziowie3d.ts`:
+  `gestStudia(p, klip)` (gdy klipu nie ma w paczce — zwraca false i działa stary gest IK), `planRozgrzewki`/`stanRozgrzewki`/
+  `zespolRozgrzewki` — rozgrzewka trójki sędziów przed meczem w `Cwiczenia3D` (prop `sedziowieMeczu`, podany z `PrzedMeczem`).
+  Paczkę klipów (`node scripts/studio-ruchu/studio.mjs pakuj`) uruchamia właściciel Studia ruchu.
 
 ### Haki DO ZROBIENIA
 * Transmisja/komentarz: nazwiska są w `Wynik.sedzia` i `sedziaNaZywo(s,m).obsada`; `opisStatystyk(statystykiSedziow(s).find(...))`

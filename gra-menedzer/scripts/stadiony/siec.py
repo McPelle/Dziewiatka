@@ -36,7 +36,7 @@ def _nom_wspolny():
         fcntl.flock(f, fcntl.LOCK_EX)
         try:
             f.seek(0); t = float(f.read() or 0); d = time.time() - t
-            if d < 1.2: time.sleep(1.2 - d)
+            if d < 1.6: time.sleep(1.6 - d)
             yield
         finally:
             f.seek(0); f.truncate(); f.write(str(time.time())); f.flush(); fcntl.flock(f, fcntl.LOCK_UN)

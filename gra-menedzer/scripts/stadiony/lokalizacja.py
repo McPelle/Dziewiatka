@@ -108,7 +108,9 @@ node["place"~"^({'|'.join(MIEJSCA)})$"]({b});
                     g = [x for x in e['geometry'] if x]
                     e['bounds'] = {'minlat': min(x['lat'] for x in g), 'maxlat': max(x['lat'] for x in g), 'minlon': min(x['lon'] for x in g), 'maxlon': max(x['lon'] for x in g)}
             tmp = pc + '.tmp'; json.dump(el, open(tmp, 'w', encoding='utf-8'), separators=(',', ':')); os.replace(tmp, pc)
-        with _kafle_lock: _kafle_mem[key] = el
+        with _kafle_lock:
+            _kafle_mem[key] = el
+            while len(_kafle_mem) > 10: _kafle_mem.pop(next(iter(_kafle_mem)))  # pamięć: ostatnie kafle (1° ≈ 20–40 MB w Pythonie)
         return el
 def elementy_obszaru(s, w, n, e):
     wyn = {}
@@ -222,6 +224,14 @@ def punkt_miejscowosci(k, miasto, blisko):
             if gps: r.sort(key=lambda x: odl(gps[0], gps[1], float(x['lat']), float(x['lon'])))
             hp = (float(r[0]['lat']), float(r[0]['lon']))
     ref = hp or gps
+    if ref and not blisko:  # szybka droga bez Nominatim: węzły miejscowości z kafli OSM (gps poprawiony już środkiem gminy)
+        s_, w_, n_, e_ = siec.bbox(ref[0], ref[1], 12000); el = elementy_obszaru(s_, w_, n_, e_) or []
+        nm = norm(miasto); bonus = {'city': 8000, 'town': 6000, 'village': 1000}
+        tu = sorted(((odl(ref[0], ref[1], e['lat'], e['lon']) - bonus.get(e['tags'].get('place'), 0), e) for e in el
+                     if e['type'] == 'node' and e.get('tags', {}).get('place') in MIEJSCA and norm(e['tags'].get('name', '')) == nm
+                     and odl(ref[0], ref[1], e['lat'], e['lon']) < 12000), key=lambda x: x[0])
+        if tu and (len(tu) == 1 or tu[1][0] - tu[0][0] > 2500):
+            e = tu[0][1]; return e['lat'], e['lon'], e['tags']['place']
     def ocena(x):  # niżej = lepiej; miasto/miasteczko wygrywa z przysiółkiem o tej samej nazwie (współrzędne z gry bywają imiennika)
         dn = norm(x.get('display_name', '')); s = 0
         t = x.get('type', '') if x.get('class') == 'place' else ('town' if x.get('place_rank', 30) <= 16 else 'village')

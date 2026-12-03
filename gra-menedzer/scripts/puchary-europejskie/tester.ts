@@ -285,7 +285,7 @@ async function czescB() {
   const bot = new Bot(4242);
   const kasa0 = s.kluby[lech.id].kasa;
   const pelny = argv.includes("--pelny");
-  let dniGry = 0, meczeDniaUefa = 0, wyjatki: string[] = []; const ligaDaty: string[] = [];
+  let dniGry = 0, meczeDniaUefa = 0, wyjatki: string[] = []; const ligaDaty: string[] = []; const wszystkie = new Set<string>();
   const t1 = performance.now();
   const dzis = () => (s.okres ? dataOkresu(s) : dataGry(s));
   while (dniGry < 520) {
@@ -296,7 +296,7 @@ async function czescB() {
     if (!s.okres && !s.koniecSezonu && (s.dzien ?? 0) === dzienMeczuTygodnia(s) && s.ligi[0].terminarz[s.kolejka]?.some(([a, b]) => a === lech.id || b === lech.id)) ligaDaty.push(iso);
     bot.dzien(s); for (const b of bot.bledy.splice(0)) wyjatki.push(`${b.akcja}: ${b.komunikat}`);
     try { dalejDzien(s); } catch (e) { wyjatki.push((e as Error).stack?.split("\n").slice(0, 4).join(" | ") ?? String(e)); if (wyjatki.length > 10) break; }
-    dniGry++;
+    dniGry++; for (const w of s.wiadomosci.slice(0, 20)) wszystkie.add(w.tekst);
     if (dniGry % 3 === 0) await new Promise((r) => setTimeout(r, 0)); // jak w UI: leniwe wczytanie prawdziwych kadr rywali w tle
   }
   const sz = s.uefa;
@@ -321,6 +321,19 @@ async function czescB() {
   console.log(`  przełożenia: ${Object.keys(sz.przelozenia ?? {}).length} (np. czwartek UEFA → niedziela liga: ${ndz.slice(0, 4).join(", ")})`);
   sprawdz(Object.keys(sz.przelozenia ?? {}).length > 0 || !euroD.some((e) => dzienTyg(e) === 4), "przełożenia meczów ligowych zapisane i ogłoszone", sz.przelozenia);
   sprawdz(!Object.keys(sz.przelozenia ?? {}).length || (sz.przelozeniaOgl ?? []).length > 0, "przełożenia ogłoszone w wiadomościach (organizator ligi, wniosek klubu)", sz.przelozeniaOgl);
+  // smaczki przedmeczowe: bilety (pula 5%, limit ceny), MD-1 (przyjazd, trening, konferencja PL/EN)
+  const wsz = [...wszystkie].reverse();
+  const zap = sz.zapowiedzi ?? [];
+  const graneMoje = mojeRozegrane.filter((m) => m.data >= "2026-07-10");
+  sprawdz(graneMoje.every((m) => zap.includes(`${m.id}:b`) && zap.includes(`${m.id}:md1`)), "komunikaty przedmeczowe dla każdego meczu gracza (bilety D-10, MD-1)", graneMoje.filter((m) => !zap.includes(`${m.id}:md1`)).map((m) => m.id));
+  const bil = [...wsz].reverse().filter((t) => t.startsWith("🎟️"));
+  const konf = [...wsz].reverse().filter((t) => t.startsWith("🎙️ Konferencja prasowa UEFA"));
+  const przyj = [...wsz].reverse().filter((t) => t.startsWith("✈️"));
+  sprawdz(bil.every((t) => /5% pojemności|pulę|zakaz|sektor gości/.test(t)) && bil.every((t) => !/(\d+) €/.test(t) || Number(/(\d+) €/.exec(t)![1]) <= 50), "bilety dla kibiców gości: pula 5% i cena ≤ limitu UEFA", bil.slice(0, 2));
+  sprawdz(konf.length > 0 && konf.every((t) => /“[^”]+”/.test(t) && /„[^”]+”/.test(t)), "konferencja UEFA w dwóch językach (PL/EN)", konf.slice(0, 1));
+  sprawdz(przyj.length > 0 && przyj.every((t) => /15 minut/.test(t)), "przyjazd / wylot i oficjalny trening (15 min dla mediów)", przyj.slice(0, 1));
+  for (const t of [bil[0], przyj[0], konf[0]].filter(Boolean)) console.log(`  » ${t}`);
+  sprawdz(!wsz.some((t) => /https?:|art\. ?\d|źródło|potwierdzone/i.test(t)), "wiadomości bez źródeł, URL-i i numerów artykułów", wsz.filter((t) => /https?:|art\. ?\d|źródło/i.test(t)).slice(0, 2));
   // goście z DNA
   const goscie = Object.values(sz.goscie ?? {}).map((id) => s.kluby[id]).filter(Boolean);
   sprawdz(goscie.length > 0, "kluby-goście (rywale zagraniczni) w świecie gry", Object.keys(sz.goscie ?? {}).length);

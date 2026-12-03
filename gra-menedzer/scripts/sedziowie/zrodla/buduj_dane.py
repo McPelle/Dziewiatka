@@ -277,6 +277,14 @@ def warminsko_mazurskie():
         if not kl or mg < 1: continue
         dodaj("WM", {"imie": imie, "nazwisko": nazw}, kl, "glowny", z, okreg=miasto if miasto in ("Olsztyn", "Elbląg", "Ełk") else None)
 
+def pomorskie():
+    # Brak imiennej listy KS Pomorskiego ZPN — nazwiska z komunikatów obsad (jesień 2026), imiona z listy licencji 2022/23
+    # (pobierz_obsady_pom.py; tylko jednoznaczne dopasowania). Podokręg nieznany → pula całego ZPN.
+    z = zrodlo("https://www.pomorski-zpn.pl/obsady-s%C4%99dziowskie/", "Pomorski ZPN — komunikaty obsad sędziów 2026/27 + lista licencji sędziów 2022/23")
+    for w in _tsv("pomorski_sedziowie_2026_27.tsv"):
+        if not w[2] or int(w[3] or 0) < 1: continue
+        dodaj("POM", {"imie": w[0], "nazwisko": w[1]}, w[2], "glowny", z)
+
 # okręg z protokołu 90minut → ZPN w grze (III liga: sędziowie główni ZPN prowadzący mecze III ligi)
 OKREG_ZPN = {"Bydgoszcz": "KP", "Toruń": "KP", "Włocławek": "KP", "Inowrocław": "KP", "Grudziądz": "KP", "Kujawsko-Pomorski": "KP",
              "Olsztyn": "WM", "Elbląg": "WM", "Ełk": "WM", "Warmińsko-Mazurski": "WM", "Gdańsk": "POM", "Słupsk": "POM", "Pomorski": "POM",
@@ -297,7 +305,7 @@ def iii_liga_90minut(kody):
         dodaj(kod, {"imie": cz[0], "nazwisko": " ".join(cz[1:])}, "3liga", "glowny", z, okreg=None if w[2].strip().endswith("ki") else w[2].strip())
 
 def zpn():
-    zzpn(); slzpn(); podkarpacie(); podhale(); wielkopolska(); lubelskie(); lodzkie(); kujawsko_pomorskie(); warminsko_mazurskie()
+    zzpn(); slzpn(); podkarpacie(); podhale(); wielkopolska(); lubelskie(); lodzkie(); kujawsko_pomorskie(); warminsko_mazurskie(); pomorskie()
     iii_liga_90minut({"KP", "WM", "POM", "POD", "LUB", "OPO", "DOL", "SWK", "MAZ"})
     # bez duplikatów w obrębie ZPN (ta sama osoba na dwóch listach: zostaje wyższa klasa / rola główny)
     rank = {"3liga": 0, "4liga": 1, "okregowa": 2, "A": 3, "B": 4}

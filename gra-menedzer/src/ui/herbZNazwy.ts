@@ -35,7 +35,7 @@ const REZ = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19",
 const OGOLNE = new Set(["fc", "fk", "sk", "sc", "cf", "cd", "ud", "sd", "ac", "as", "us", "if", "bk", "nk", "hnk", "afc", "ss", "kv", "kvc", "rc", "sv", "vfl", "vfb", "tsv", "ks", "mks", "klub", "club", "calcio", "futbol", "football", "fotball", "fodbold", "fotboll", "de", "cp", "sfp", "gfs", "pfc", "ofk", "fsv", "sp", "spvgg", "1", "f", "c", "ik", "ff", "aik", "kf", "sv", "sa", "ssd", "srl", "spa", "the", "royal", "real",
   "lks", "gks", "mlks", "ulks", "glks", "lzs", "kks", "uks", "rks", "wks", "oks", "ts", "kp", "aks", "gwks", "mgks", "mzks", "gts", "kts", "sks", "wts"]);
 /** Klucz z nazwy bez znaczników rezerw (II, B, U-21, Castilla, Jong…). */
-export function bezRezerwKlucz(k: string): string { return k.split(" ").filter((t) => !REZ.has(t)).join(" "); }
+export function bezRezerwKlucz(k: string): string { return k.split(" ").filter((t, i) => !REZ.has(t) || (i === 0 && t !== "jong")).join(" "); } // „B 1903”, „C…” na początku to nie rezerwy
 /** Klucz luźny: bez rezerw, bez ogólnych skrótów (FC, FK, KS…) i bez roku w nazwie — do klubów zagranicznych i aliasów. */
 export function luznyKlucz(k: string): string {
   const t = bezRezerwKlucz(k).split(" ").filter((x) => x && !OGOLNE.has(x) && !/^(18|19|20)\d\d$/.test(x));
@@ -62,6 +62,7 @@ function statyczne() {
   const niejedn = new Set<string>();
   for (const w of KLUBY_SPOZA_SWIATA) {
     const k = zlozNazwe(w[0]); if (!spoza.has(k)) spoza.set(k, w);
+    if (bezRezerwKlucz(k) !== k) continue; // rezerwy („Juventus U-23”) nie wchodzą do klucza luźnego — dziedziczą po pierwszej drużynie
     const l = luznyKlucz(k); const b = spozaLuz.get(l);
     if (b && b[0] !== w[0] && (b[1] !== w[1] || b[2] !== w[2])) niejedn.add(l); else if (!b) spozaLuz.set(l, w);
   }
@@ -85,7 +86,7 @@ const _prefiksy = new WeakMap<Indeks, Map<string, string>>();
 /** Nazwa bez miejscowości („Chojniczanka”, „Jagiellonia II”) → jedyny klub, którego nazwa tak się zaczyna. */
 function poPrefiksie(ix: Indeks, k: string): string | undefined {
   let c = _prefiksy.get(ix); if (!c) { c = new Map(); _prefiksy.set(ix, c); }
-  const r = bezRezerwKlucz(k); if (!r) return undefined;
+  const r = bezRezerwKlucz(k); if (r.length < 6) return undefined; // „psv”, „sad” — za krótkie, by zgadywać
   if (c.has(r)) return c.get(r) || undefined;
   let traf = ""; const p = r + " ";
   for (const [kk, cel] of ix.rez) if (kk.startsWith(p)) { if (traf && traf !== cel) { traf = ""; break; } traf = cel; }

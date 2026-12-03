@@ -13,7 +13,7 @@ w komentarzach plików.
 
 | plik | co robi |
 |---|---|
-| `zrodla.ts` | źródła (URL-e) |
+| `zrodla.ts` | źródła (URL-e) — tylko dla skryptów i komentarzy, nigdy w UI |
 | `typy.ts` | `SezonUefa` (stan w zapisie: `s.uefa`), `HistoriaUefa` (`s.uefaHist`), `MeczU`, `ParaU`, `Etap`, `Rozg` |
 | `dostep.ts` | lista dostępu: `miejscaLigowe(n)`, `miejscePucharu(n)`, `przydzielFederacji(n, tabela, zdobywcaPP, {obroncy, eps, bezLigi})`, `tabelaDostepu(n)` |
 | `terminy.ts` | kalendarz 2026/27 (wszystkie etapy) i `przesunDate` (kolejne lata, ten sam dzień tygodnia), godziny 18:45/21:00, finały 2027–2029 |
@@ -25,6 +25,8 @@ w komentarzach plików.
 | `symulacja.ts` | `utworzSezon`, `przetworzDo(sz, data, silnik)` (idempotentne, dzień po dniu), balans etapów, tabela fazy ligowej, rozstrzygnięcia, premie i punkty |
 | `kadra.ts` | zgłoszenie UEFA: lista A (25, w tym 8 szkolonych lokalnie, z nich maks. 4 w federacji) i lista B (ur. od 1.01 roku sezonu − 21), terminy zgłoszeń |
 | `gra.ts` | most ze światem gry: tworzenie sezonu z tabel Ekstraklasy i z `zdobywcaPP` (generatorPucharow), licencja, mecze gracza, kluby-goście, stadion, sędzia, pirotechnika, premie do kasy, wiadomości, konferencje, archiwum |
+| `skladyZastepcze.ts` | składy zastępcze (23 zawodników, deterministycznie) dla klubów bez prawdziwej kadry — pule nazwisk z `narodowosci` albo z prawdziwych kadr kraju |
+| `przedmeczowe.ts` | smaczki przed meczem gracza: bilety dla kibiców gości (D-10: pula 5% pojemności, cena maks. LM 50 € / LE 35 € / LK 20 €, finał — pula UEFA dla finalisty, zakaz wyjazdowy / recydywa pirotechniczna → brak puli), MD-1: przyjazd rywala lub nasz wylot czarterem z lotniska miasta klubu, oficjalny trening (15 min dla mediów), konferencja prasowa UEFA w dwóch językach (PL/EN) |
 | `most.ts` | **jedyny moduł ładowany statycznie** (dzien.ts, UI): `uefaDzien`, `meczUefaDnia`, `kontekstMeczuUefa`, `zasadyZmianUefa`, `zaladujUefa` |
 | `index.ts` | publiczne API (tylko przez `import()`) |
 
@@ -140,39 +142,63 @@ Zasady danych:
 * **Rozgrywki meczu** (naszywki, stroje, transmisja): `kontekstMeczuUefa(s, data)` zwraca `{ rozgrywki: "LM"|"LE"|"LK",
   nazwa, etap, neutralny, godz }`, a `meczUefaDnia(s, data).m.r` daje to samo.
 * **UI.** Puchar → „⭐ Europejskie puchary” (leniwy `src/ui/EuropejskiePuchary.tsx`) ma zakładki: nasza droga, eliminacje,
-  faza ligowa 36, drabinka, losowania z koszykami, premie, ranking UEFA i lista dostępu (z prognozą), historia, źródła.
+  faza ligowa 36, drabinka, strzelcy (od fazy ligowej), losowania z koszykami (przycisk „🎥 3D”), premie, ranking UEFA
+  i lista dostępu (z prognozą), historia. Bez źródeł, URL-i i numerów artykułów (źródła tylko w kodzie i skryptach).
   Emblematy rozgrywek są własne (`EmblematRozgrywek`), a nazwy rozgrywek prawdziwe.
+* **Losowanie w 3D** (`src/ui/three/LosowanieUefa3D.tsx`, leniwie): gala fazy ligowej w Monako, losowania par w Nyonie.
+  Ekran LED w barwach rozgrywek, szklane misy z kulami (po jednej na koszyk), prowadząca, dyrektor rozgrywek z tabletem
+  i ambasador (trwałe id → DNA), który wyjmuje i otwiera kule (rekwizyt w dłoni modelu, Studio ruchu). Bez WebGL — lista.
+* **Motyw przedmeczowy** (`src/ui/hymnUefa.ts`, leniwie z `MeczNaZywo`): WŁASNE, oryginalne kompozycje gry (nie hymn UEFA)
+  — LM chór D-dur 3/4, LE blacha B-dur, LK smyczki G-dur — syntezowane na wspólnym DSP (`ui/dzwiek/dsp`) z pogłosem,
+  grane przy wyjściu drużyn, cichną z pierwszym gwizdkiem; respektują wyciszenie meczu.
+* **Przekładanie meczów ligi** (`kalendarz.ts: przelozenieZPowoduPucharow`, jak w Ekstraklasie SA na wniosek klubu):
+  mecz UEFA w czwartek/piątek → mecz ligowy klubu z soboty na niedzielę; mecz UEFA we wtorek następnego tygodnia →
+  z niedzieli na sobotę. Przekładany jest tylko mecz klubu grającego w pucharach (pozostałe mecze kolejki bez zmian),
+  decyzja zapisana w `s.uefa.przelozenia["sezon:kolejka"]` i ogłoszona w wiadomościach. Data gry liczy się od prawdziwego
+  poniedziałku tygodnia (`poniedzialekTygodnia`); stare zapisy dostają migrację `migrujKalendarz` (`s.wersjaKalendarza = 2`)
+  z komunikatem „📅 Kalendarz uporządkowany…”.
+* **Mecze po zakończeniu ligi** (finały LM/LE/LK, przełom maja i czerwca): karta `src/ui/FinalUefaPoSezonie.tsx` na pulpicie
+  „Koniec sezonu” — „📺 Na żywo” (MeczNaZywo z zasadami UEFA, dogrywka i karne) albo „⏩ Rozegraj”; `most.ts:
+  meczeUefaPoSezonie` / `rozegrajUefaPoSezonie`.
+* **Mecze klubów zagranicznych** grają ze składami: hak `Silnik.kadra` — prawdziwe kadry (`data/kluby-europejskie/kadry`,
+  wczytywane leniwie), a bez kadry — skład zastępczy. Strzelców przydziela `przypiszStrzelcow` (wagi pozycji, 4% samobójów)
+  z osobnego strumienia losowości (wynik nie zależy od tego, czy kadry zdążyły się wczytać). Klasyfikacja strzelców
+  od fazy ligowej (`sz.strzelcy`), strzelcy meczów polskich klubów w `m.strz`.
 * **Stare zapisy.** Bez `s.uefa` sezon tworzy się przy pierwszym dniu. Jeśli sezon zaczął się po 6.07 przy istniejącym
   starym `s.europa`, ustawiane jest `sz.pozno`: klub gracza rozgrywa model, bez premii, a stary widok zostaje do końca
   sezonu.
 
-## Tester
+## Tester i laboratorium
 
 ```bash
-npx tsx scripts/puchary-europejskie/tester.ts            # silnik: 3 sezony + kariera Lecha do grudnia (~1 min)
-npx tsx scripts/puchary-europejskie/tester.ts --bez-gry  # tylko silnik (~3 s)
+npx tsx scripts/puchary-europejskie/tester.ts            # silnik: 3 sezony + kariera Lecha do grudnia (~2 min)
+npx tsx scripts/puchary-europejskie/tester.ts --bez-gry  # tylko silnik (~5 s)
 npx tsx scripts/puchary-europejskie/tester.ts --pelny    # kariera przez cały sezon + przejście do 2027/28
+npx tsx scripts/puchary-europejskie/laboratorium.ts --ziarno 7     # dryf ekonomii: ten sam świat z UEFA i bez (9 metryk)
+npx tsx scripts/puchary-europejskie/laboratorium.ts --lab --sezony 2 --poziom 1   # pełne laboratorium z załadowanym UEFA
 ```
 
 Tester sprawdza:
 - listę dostępu (15. i 12. miejsce), przesunięcia, licencję i obrońców;
 - liczby drużyn i par na każdym etapie oraz 36 w fazie ligowej;
 - losowanie fazy ligowej (koszyki, federacje, dom/wyjazd) i tabelę 36 drużyn;
-- terminy (wt/śr/czw, weekendy Ekstraklasy, okna FIFA, 2 dni przerwy);
+- terminy (wt/śr/czw, weekendy Ekstraklasy, okna FIFA także od 2027/28, 2 dni przerwy);
 - przepisy (dogrywka i karne tylko w rewanżu lub finale, bez goli na wyjeździe) i premie;
+- strzelców (> 90% goli od fazy ligowej przypisanych, zgodność ze stanem meczu);
 - zmianę współczynnika, która zmienia przydział, oraz determinizm;
-- w grze: mecze gracza silnikiem gry, sędziów, stadion, gości z DNA i prawdziwą kadrą, premie w kasie, zapis i odczyt.
+- w grze: mecze gracza silnikiem gry, mecze ligowe ≥ 2 dni od UEFA (przełożenia zapisane i ogłoszone), sędziów,
+  stadion, gości z DNA i prawdziwą kadrą, bilety (pula 5%, limit ceny), MD-1 (przyjazd, trening, konferencja PL/EN),
+  brak źródeł/URL-i w wiadomościach, premie w kasie, zapis i odczyt.
 
-## Ograniczenia
+Laboratorium porównuje sezon bez silnika UEFA (stary moduł `europa`) i z nim: kasa klubów AI, mediana pensji, OVR ligi,
+liczba klubów i zawodników, brak klubów-gości po sezonie, premie klubu gracza. Ziarna 7 i 11: bez dryfu.
 
-- Mecze AI między klubami zagranicznymi rozgrywa model Poissona z siły (`MODEL_SILY`), bez składów.
-- Ligi zagraniczne od 2027/28 są symulowane.
-- Mecze ligowe w grze mają stały dzień kolejki (`kalendarz.ts`). Pojedyncze mecze Ekstraklasy nie są przekładane z powodu
-  pucharów (w realu czwartek w Europie oznacza ligę w niedzielę). Mecze UEFA są zawsze wt–czw, więc do kolejki zostają
-  co najmniej 2 dni. Od 2027/28 start rund jest wyrównany do dnia tygodnia z 2026/27, żeby kolejki nie wypadały
-  we wtorek ani w środę.
-- Finały rozgrywane po zakończeniu sezonu ligowego gry (LM w czerwcu) rozstrzyga model przy przejściu sezonu, a nie mecz
-  na żywo.
+## Ograniczenia (faktyczne)
+
+- Ligi zagraniczne od 2027/28 są symulowane (prawdziwe tabele istnieją tylko do 2025/26).
+- Przełożenie na poniedziałek: model tygodnia gry ma 7 dni (pon–nd, `s.dzien` 0–6), a mecz kolejki jest w tym samym
+  tygodniu co plan — najpóźniejszy dzień to niedziela. Przy meczu UEFA w czwartek niedziela daje 3 dni przerwy
+  (jak przy większości realnych przełożeń Ekstraklasy), więc poniedziałek nie jest potrzebny do uniknięcia kolizji.
 - Losowania rund pucharowych odbywają się w dniu, w którym znani są wszyscy uczestnicy, a nie w realnych datach losowań.
-- Mecze zagraniczne eliminacji i fazy ligowej są usuwane z zapisu po rozstrzygnięciu. Zostają wyniki par i tabela 1–36.
-  Sezon zajmuje w zapisie ok. 180 KB.
+- Mecze zagraniczne eliminacji i fazy ligowej są usuwane z zapisu po rozstrzygnięciu. Zostają wyniki par, tabela 1–36
+  i klasyfikacja strzelców. Sezon zajmuje w zapisie ok. 180 KB.
