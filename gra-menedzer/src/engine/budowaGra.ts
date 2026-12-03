@@ -94,7 +94,7 @@ function realnyZawodnik(s: StanGry, z: Zawodnik) {
  * Prawdziwe dane (assets/budowa-realna) nadpisują wygenerowane, gdy pliki się powiększą (wersja = liczba wpisów).
  * Wołane: nowa gra, wczytanie zapisu (migracja), co dzień (nowe osoby). Zwraca liczbę uzupełnionych osób.
  */
-export function zapewnijBudowe(s: StanGry, o: { przelicz?: boolean } = {}): number {
+export function zapewnijBudowe(s: StanGry, o: { przelicz?: boolean; lista?: (Zawodnik | undefined)[] } = {}): number {
   if (!wplywBudowy()) return 0; // laboratorium „przed”
   let n = 0;
   const wersja = liczbaBudowRealnych();
@@ -103,7 +103,7 @@ export function zapewnijBudowe(s: StanGry, o: { przelicz?: boolean } = {}): numb
   // tworzeniu) — po nadaniu wzrostu/wagi wyprowadzamy je ponownie (OVR i atrybuty grup bez zmian). Stare zapisy (pierwsza
   // migracja: brak budowaWersja) zachowują swoje wytrenowane umiejętności.
   const przelicz = o.przelicz ?? s.budowaWersja != null;
-  for (const z of Object.values(s.zawodnicy ?? {})) {
+  for (const z of o.lista ?? Object.values(s.zawodnicy ?? {})) { // lista: gotowe Object.values(s.zawodnicy) z dalejDzien
     if (!z) continue;
     if (z.wzrost != null && z.waga != null && z.wagaMeczowa != null && !(nowaWersja && z.realny)) continue;
     const real = realnyZawodnik(s, z);

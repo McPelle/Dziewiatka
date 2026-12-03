@@ -113,8 +113,8 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
           <Text style={[st.naglowek, { marginTop: 8 }]}>Edycje specjalne {s.sezon}/{String(s.sezon + 1).slice(2)}</Text>
           <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "space-around" }]}>
             {katalog.map(({ edycja }) => (
-              <Koszulka key={edycja.rodzaj} kit={edycja.projekt.wzor ? { ...kit.pole[0], wzor: edycja.projekt.wzor as Kit["wzor"], wzorSvg: undefined } : kit.pole[0]} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")}
-                sponsorzy={sponzy} naszywki={sm.projekt} edycja={edycja.projekt as EdycjaProjektu} podpis={edycja.nazwa} tyl={!!edycja.projekt.napisKark && !edycja.projekt.herbJubileuszowy && !edycja.projekt.piersCharytatywna} numer={10} nazwisko={moj ? undefined : undefined} />
+              <Koszulka key={edycja.rodzaj} kit={kit.pole[0]} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")}
+                sponsorzy={sponzy} naszywki={sm.projekt} edycja={edycja.projekt as EdycjaProjektu} podpis={edycja.nazwa} tyl={!!edycja.projekt.napisKark && !edycja.projekt.herbJubileuszowy && !edycja.projekt.piersCharytatywna} numer={10} />
             ))}
           </View>
           {katalog.map(({ edycja, kiedy }) => (

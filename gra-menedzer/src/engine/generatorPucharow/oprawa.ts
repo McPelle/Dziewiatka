@@ -9,6 +9,7 @@
 import { haszDna } from "../dna";
 import type { Klub, StanGry } from "../types";
 import { zIso } from "./model";
+import { PREMIE_PP_CENTRALNY } from "../../data/nagrodyCentralne";
 import type { Druzyna, MeczPuch, Rozgrywki } from "./typy";
 
 const ZACHOD = [15.9, 16.8, 17.7, 19.6, 20.4, 21.0, 20.9, 20.1, 19.0, 17.9, 16.0, 15.5]; // zachód słońca (Polska, czas lokalny)
@@ -54,7 +55,7 @@ export interface OprawaMeczu {
   transmisja?: string; medium?: "tv" | "region" | "stream"; format?: string;
   godz: string; noc: boolean; obiekt?: string; pojemnosc?: number; widzowie?: number; opis: string[]; premia?: number; runda: string;
 }
-const PREMIE = [0, 15_000, 45_000, 90_000, 190_000, 380_000, 1_000_000];
+const PREMIE = (r: number) => (r >= 6 ? PREMIE_PP_CENTRALNY.finalista : PREMIE_PP_CENTRALNY.przegranyWRundzie[r] ?? 0); // pkt 14 regulaminu (data/nagrodyCentralne.ts)
 
 /** Oprawa meczu klubu gracza (przekazywana do MeczNaZywo → transmisja, 3D, nagłówek). */
 export function oprawaMeczuGracza(s: StanGry, domId: string, goscId: string, o: { faza: "regionalny" | "glowny"; runda: number; nazwaRundy: string; ostatnia: boolean; data: Date; kodZpn?: string; woj?: string }): OprawaMeczu {
@@ -67,8 +68,8 @@ export function oprawaMeczuGracza(s: StanGry, domId: string, goscId: string, o: 
     else if (o.runda >= 3 || minP === 1 || ziarno % 3 === 0) { transmisja = "Kanał Stadion"; medium = "tv"; format = `STS Puchar Polski — ${o.nazwaRundy}, transmisja na żywo`; }
     else { transmisja = "Związkowa platforma wideo"; medium = "stream"; format = `STS Puchar Polski — ${o.nazwaRundy}, transmisja internetowa związku`; }
     opis.push(`📺 ${transmisja}${medium === "tv" ? " — mecz pokazywany w telewizji" : ""}.`);
-    const premia = PREMIE[Math.min(o.runda, 6)];
-    if (premia) opis.push(`💰 Premia PZPN za grę w tej rundzie: ${premia.toLocaleString("pl-PL")} zł (dla przegranego; zwycięzca gra o więcej).`);
+    const premia = PREMIE(o.runda);
+    if (premia) opis.push(`💰 Premia PZPN za grę w tej rundzie: ${premia.toLocaleString("pl-PL")} zł (tyle dostaje przegrany tej rundy — zwycięzca gra o wyższą stawkę).`);
   } else if (o.ostatnia) {
     transmisja = `Pasmo ${o.woj ? o.woj[0].toUpperCase() + o.woj.slice(1) : "Regionalne"}`; medium = "region"; format = `finał ${o.nazwaRundy} — regionalna telewizja`;
     opis.push(`📺 Finał pokazuje ${transmisja}.`);
@@ -87,5 +88,5 @@ export function oprawaMeczuGracza(s: StanGry, domId: string, goscId: string, o: 
     }
     if (!widzowie && kd.pojemnosc) { widzowie = Math.min(kd.pojemnosc, popyt); if (popyt >= kd.pojemnosc) opis.push(`🎟 Komplet: ${kd.pojemnosc.toLocaleString("pl-PL")} widzów — przyjazd ${kg.nazwa} to święto w ${kd.miasto}.`); }
   }
-  return { transmisja, medium, format, godz: gz.godz, noc: gz.noc, obiekt, pojemnosc, widzowie, opis, premia: o.faza === "glowny" ? PREMIE[Math.min(o.runda, 6)] : undefined, runda: o.nazwaRundy };
+  return { transmisja, medium, format, godz: gz.godz, noc: gz.noc, obiekt, pojemnosc, widzowie, opis, premia: o.faza === "glowny" ? PREMIE(o.runda) : undefined, runda: o.nazwaRundy };
 }

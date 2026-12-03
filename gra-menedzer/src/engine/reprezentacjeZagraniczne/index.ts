@@ -1,0 +1,113 @@
+// Prawdziwe reprezentacje rywali Polski (55 federacji UEFA + uczestnicy MŚ 2026), kategorie A, U-21 … U-15 — dostęp do danych
+// zebranych przez scripts/reprezentacje-zagraniczne (README tamże): federacja, selekcjoner, sztab, kadra (imię, nazwisko, data ur.,
+// klub, pozycja, wzrost/waga z Wikidanych), ranking FIFA, historia (turnieje, rekordziści, bilans z Polską), stadiony domowe
+// (+ otoczenie OSM), stroje 2026 (komplety z pola z infoboksów en.wikipedii; bramkarskie — generator gry), flaga (SVG z Commons,
+// domena publiczna), emblemat (własny rysunek gry). Format zgodny z generatorem reprezentacji (klucz = nazwa kraju jak w
+// generatorReprezentacji/kraje.ts, kategorie jak Kat). Wszystko ŁADOWANE LENIWIE (import()); wyjątek: mały, synchroniczny
+// spis stadionów domowych (stadiony.ts) — dla terminarza generatora. Każda osoba ma trwałe id → DNA (engine/dna.ts: dnaOsoby).
+import { dnaOsoby } from "../dna";
+import type { KadraZ, KatZ, OsobaZ, ReprezentacjaZ, WierszZ } from "../../data/reprezentacje-zagraniczne/typy";
+import { STADIONY_RYWALI } from "../../data/reprezentacje-zagraniczne/stadiony";
+import { kompletDoGry, type KompletGry } from "../klubyEuropejskieRealne";
+
+export type { KadraZ, KatZ, OsobaZ, ReprezentacjaZ, WierszZ, KompletGry };
+export type { BilansZ, EmblematZ, StadionZ, TurniejZ } from "../../data/reprezentacje-zagraniczne/typy";
+
+/** Zawodnik reprezentacji rywala: dane realne + trwałe id i DNA wyglądu. */
+export interface ZawodnikZ {
+  id: string; dna: number; nr?: number; poz?: "BR" | "OBR" | "POM" | "NAP"; imie: string; nazwisko: string; dataUr?: string; wiek?: number;
+  klub?: string; klubKraj?: string; wzrost?: number; waga?: number; mecze?: number; gole?: number; kapitan?: boolean;
+}
+export interface OsobaPelnaZ extends OsobaZ { id: string; dna: number }
+export interface KadraPelnaZ extends KadraZ { kat: KatZ; zawodnicy: ZawodnikZ[]; ludzie: OsobaPelnaZ[] }
+export interface ReprezentacjaPelnaZ extends Omit<ReprezentacjaZ, "kategorie"> { kategorie: Partial<Record<KatZ, KadraPelnaZ>> }
+
+export const KATEGORIE_Z: KatZ[] = ["A", "U21", "U20", "U19", "U18", "U17", "U16", "U15"];
+export const NAZWA_KAT: Record<KatZ, string> = { A: "Kadra A", U21: "U-21", U20: "U-20", U19: "U-19", U18: "U-18", U17: "U-17", U16: "U-16", U15: "U-15" };
+
+/** Wiek w dniu `dzis` (RRRR-MM-DD). */
+export function wiekZ(dataUr: string | undefined, dzis: string): number | undefined {
+  if (!dataUr || !/^\d{4}-\d{2}-\d{2}$/.test(dataUr)) return undefined;
+  const [r, m, d] = dataUr.split("-").map(Number), [R, M, D] = dzis.split("-").map(Number);
+  return R - r - (M < m || (M === m && D < d) ? 1 : 0);
+}
+
+let krajeP: Promise<Record<string, ReprezentacjaZ>> | null = null;
+let kadryP: Promise<Record<string, Partial<Record<KatZ, WierszZ[]>>>> | null = null;
+let flagiP: Promise<Record<string, string>> | null = null;
+let krajeTeraz: Record<string, ReprezentacjaZ> | null = null;
+const kraje = () => (krajeP ??= import("../../data/reprezentacje-zagraniczne/kraje").then((m) => (krajeTeraz = m.REPREZENTACJE)));
+const kadry = () => (kadryP ??= import("../../data/reprezentacje-zagraniczne/kadry").then((m) => m.KADRY_Z));
+const flagi = () => (flagiP ??= import("../../data/reprezentacje-zagraniczne/flagi").then((m) => m.FLAGI));
+
+/** Lista krajów z danymi (nazwy jak w grze). */
+export async function krajeZ(): Promise<string[]> { return Object.keys(await kraje()); }
+/** Dane reprezentacji bez kadr (federacja, ranking, historia, stroje, stadiony, emblemat). */
+export async function reprezentacjaZ(kraj: string): Promise<ReprezentacjaZ | null> { return (await kraje())[kraj] ?? null; }
+/** Wersja synchroniczna — po wcześniejszym wczytaniu (`reprezentacjaZ`/`wczytajReprezentacjeZ`), inaczej null. */
+export function reprezentacjaZTeraz(kraj: string): ReprezentacjaZ | null { return krajeTeraz?.[kraj] ?? null; }
+
+/** Trwałe id osoby reprezentacji zagranicznej (podstawa DNA). */
+export const idOsobyZ = (kraj: string, kat: string, o: { nazwisko: string; imie?: string; dataUr?: string }) => `repz:${kraj}:${kat}:${o.nazwisko}:${o.dataUr || o.imie || ""}`;
+
+function zawodnik(kraj: string, kat: KatZ, w: WierszZ, dzis: string): ZawodnikZ {
+  const [nr, poz, imie, nazwisko, dataUr, klub, klubKraj, wzrost, waga, mecze, gole, kap] = w;
+  const id = idOsobyZ(kraj, kat, { nazwisko, imie, dataUr });
+  return { id, dna: dnaOsoby(poz === "BR" ? "bramkarz" : "zawodnik", id), imie, nazwisko,
+    ...(nr ? { nr } : {}), ...(poz ? { poz } : {}), ...(dataUr ? { dataUr, wiek: wiekZ(dataUr, dzis) } : {}), ...(klub ? { klub } : {}), ...(klubKraj ? { klubKraj } : {}),
+    ...(wzrost ? { wzrost } : {}), ...(waga ? { waga } : {}), ...(mecze >= 0 ? { mecze } : {}), ...(gole >= 0 ? { gole } : {}), ...(kap ? { kapitan: true } : {}) };
+}
+
+/** Zawodnicy kadry `kat` kraju (prawdziwi, z DNA). Brak w źródłach = pusta lista. */
+export async function zawodnicyZ(kraj: string, kat: KatZ, dzis = "2026-12-03"): Promise<ZawodnikZ[]> {
+  return ((await kadry())[kraj]?.[kat] ?? []).map((w) => zawodnik(kraj, kat, w, dzis));
+}
+
+/** Pełna reprezentacja: dane + kadry wszystkich kategorii + ludzie (trener, sztab) z DNA. */
+export async function wczytajReprezentacjeZ(kraj: string, dzis = "2026-12-03"): Promise<ReprezentacjaPelnaZ | null> {
+  const [k, kd] = await Promise.all([kraje(), kadry()]);
+  const r = k[kraj]; if (!r) return null;
+  const kategorie: Partial<Record<KatZ, KadraPelnaZ>> = {};
+  for (const kat of KATEGORIE_Z) {
+    const x = r.kategorie[kat]; if (!x) continue;
+    const ludzie: OsobaPelnaZ[] = [];
+    for (const o of [...(x.trener ? [x.trener] : []), ...x.sztab]) {
+      const id = idOsobyZ(kraj, kat, o); if (ludzie.some((l) => l.id === id)) continue;
+      ludzie.push({ ...o, id, dna: dnaOsoby(o === x.trener ? "trener" : "sztab", id) });
+    }
+    kategorie[kat] = { ...x, kat, zawodnicy: (kd[kraj]?.[kat] ?? []).map((w) => zawodnik(kraj, kat, w, dzis)), ludzie };
+  }
+  return { ...r, kategorie };
+}
+
+/** Flaga państwowa (SVG, domena publiczna — Wikimedia Commons) albo null. */
+export async function flagaSvg(kraj: string): Promise<string | null> { return (await flagi())[kraj] ?? null; }
+
+/** Otoczenie stadionu z OSM (format binarny jak src/data/otoczenieOsm.ts) — do sceny 3D. */
+export async function otoczenieStadionuZ(id: string): Promise<string | null> {
+  return (await import("../../data/reprezentacje-zagraniczne/otoczenie")).OTOCZENIE_Z[id] ?? null;
+}
+
+/** Główny stadion domowy kadry (SYNCHRONICZNIE — mały spis stadiony.ts): „Nazwa, Miasto” albo undefined.
+ *  Dla generatora reprezentacji: miejsce meczów domowych rywala. Młodzieżówki bez własnego źródła → brak (nie zgadujemy). */
+export function stadionRywala(kraj: string, kat: KatZ | string): string | undefined {
+  const s = STADIONY_RYWALI[kraj]?.[kat as KatZ];
+  return s?.[0];
+}
+/** Wszystkie znane stadiony domowe kadry (sync). */
+export function stadionyRywala(kraj: string, kat: KatZ | string): string[] { return STADIONY_RYWALI[kraj]?.[kat as KatZ] ?? []; }
+
+/** Komplety z pola kadry (domowy/wyjazdowy/trzeci) w formacie generatora strojów 3D; brak → stroje kadry A (ta sama federacja
+ *  i producent — młodzieżówki grają w kompletach seniorów; oznaczone w nazwie). */
+export function kompletyZ(r: ReprezentacjaZ, kat: KatZ): KompletGry[] {
+  const nazwa = { domowy: "Domowy", wyjazdowy: "Wyjazdowy", trzeci: "Trzeci" } as const;
+  const wlasne = r.kategorie[kat]?.pole ?? [];
+  const src = wlasne.length ? wlasne : r.kategorie.A?.pole ?? [];
+  return src.map((c) => kompletDoGry(c, `${nazwa[c.rodzaj]}${c.sezon ? ` ${c.sezon}` : ""}${!wlasne.length && kat !== "A" ? " (jak kadra A)" : ""}`));
+}
+
+/** Pokrycie danych (tester, raport). */
+export async function pokrycieZ() {
+  const [k, kd, fl] = await Promise.all([kraje(), kadry(), flagi()]);
+  return { kraje: k, kadry: kd, flagi: fl };
+}
