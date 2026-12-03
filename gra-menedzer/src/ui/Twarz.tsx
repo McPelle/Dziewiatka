@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Image, Platform, View } from "react-native";
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
-import type { TwarzCechy } from "../engine/types";
+import type { StanGry, TwarzCechy, Zawodnik } from "../engine/types";
 import { hashNazwy } from "./barwy";
 import { web } from "./styl";
 import { PORTRETY, PORTRETY_RASY, PORTRETY_WIEK } from "./zasoby/portrety";
@@ -237,7 +237,6 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
   );
 }
 
-import type { StanGry, Zawodnik } from "../engine/types";
 import { strojPortretu } from "./strojeDane";
 import { sponsorzyStroju } from "./sponsorzyStroju";
 import { uriHerbu } from "./Herb";

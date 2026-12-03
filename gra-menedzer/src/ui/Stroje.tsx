@@ -1,9 +1,8 @@
-import { Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 import { aktywniSponsorzy, producentStrojow } from "../engine/sezon";
 import type { Klub, StanGry } from "../engine/types";
 import { barwyKlubu, barwyWyjazdowe, hashNazwy, odcien } from "./barwy";
 import { Herb, uriHerbu } from "./Herb";
-import { Platform } from "react-native";
 import { webglDostepny } from "./leniwe/stroj3d";
 import { sponsorzyStroju, type SponsorzyStroju } from "./sponsorzyStroju";
 import { LogoMarki } from "./LogoMarki";

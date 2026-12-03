@@ -146,7 +146,11 @@ export class GrafPrzestrzenny {
   }
 
   /** Przyciszenie pod komentarz/głos (ducking): atak ~80 ms, powrót ~0,6 s. */
-  przycisz(wl: boolean, db = -9) { this.duck.gain.setTargetAtTime(wl ? Math.pow(10, db / 20) : 1, this.ctx.currentTime, wl ? 0.03 : 0.25); }
+  przycisz(wl: boolean, db = -9, za = 0) {
+    if (wl === this.przyciszony && za === 0) return; this.przyciszony = wl;
+    this.duck.gain.setTargetAtTime(wl ? Math.pow(10, db / 20) : 1, this.ctx.currentTime + za, wl ? 0.03 : 0.25);
+  }
+  private przyciszony = false;
   /** Cisza trybun (np. przed strzałem z karnego) — tylko trybuny i doping. */
   ciszaTrybun(db: number, sek: number, od = 0) {
     const t = this.ctx.currentTime + od, g = this.cisza.gain;

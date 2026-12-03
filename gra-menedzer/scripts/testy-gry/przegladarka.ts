@@ -89,7 +89,14 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
         const zrzut = path.join(zrzuty, `${String(wynik.ekrany.length + 1).padStart(2, "0")}-${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40)}.png`);
         await strona.screenshot({ path: zrzut }).catch(() => {});
         wynik.ekrany.push({ nazwa, ok: wynik.bledy.length === bledyPrzed, ms: Date.now() - t, uwagi: uw || undefined, zrzut });
-      } catch (e) { wynik.ekrany.push({ nazwa, ok: false, ms: Date.now() - t, uwagi: (e as Error).message.split("\n")[0].slice(0, 300) }); }
+      } catch (e) {
+        // zrzut także przy porażce + ostatnie linie logu Playwrighta (np. „<div> intercepts pointer events” — co zasłania przycisk)
+        const zrzut = path.join(zrzuty, `${String(wynik.ekrany.length + 1).padStart(2, "0")}-BLAD-${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40)}.png`);
+        await strona.screenshot({ path: zrzut }).catch(() => {});
+        const linie = (e as Error).message.split("\n").map((x) => x.replace(/\x1b\[[0-9;]*m/g, "").trim()).filter(Boolean);
+        const powod = linie.filter((x) => /intercepts|not stable|not visible|not enabled|detached|outside/.test(x)).slice(-1)[0];
+        wynik.ekrany.push({ nazwa, ok: false, ms: Date.now() - t, uwagi: (linie[0] + (powod ? ` — ${powod}` : "")).slice(0, 400), zrzut });
+      }
     };
     // nakładki (samouczek, prezentacje, komunikaty) przykrywają ekran — zamykamy je przed kliknięciem
     const zamknijNakladki = async () => {
