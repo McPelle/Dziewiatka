@@ -635,7 +635,7 @@ function katalogRegionalny(add: (w: Wpis) => void, rokDo: number) {
     }));
     if (rok % 4 === 3) add(turniejDyn(`pnau23-${rok}`, `${rok}-09-01`, (c, r) => {
       const ucz = wgSily(c, "CAF", 8, r, [], 150, "U23");
-      return { ucz, d: T({ id: `pnau23-${rok}`, nazwa: `Puchar Narodów Afryki U-23 ${rok}`, skrot: "PNA U-23", kat: "U23", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-10-25`, 16, "U23"), grup: 2, ko: KO8, mecz3: 13, I: [0, 0], orient: true,
+      return { ucz, d: T({ id: `pnau23-${rok}`, nazwa: `Puchar Narodów Afryki U-23 ${rok}`, skrot: "PNA U-23", kat: "U23", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-10-25`, 16, "U23"), grup: 2, ko: [["półfinał", 11], ["finał", 15]], mecz3: 14, I: [0, 0], orient: true,
         zasady: ["8 drużyn (eliminacje w tle), 2 grupy po 4, półfinały, mecz o 3. miejsce, finał.", rok === 2027 ? "Turniej kwalifikacyjny do IO 2028: dwie najlepsze drużyny jadą do Los Angeles (FIFA i MKOl zmniejszyły liczbę miejsc CAF z trzech do dwóch)." : "Turniej kwalifikacyjny do igrzysk olimpijskich (co cztery lata).", "Historia: od 2011; po jednym tytule Gabon, Maroko (obrońca, 2023), Egipt i Nigeria."], zrodla: zrodla("pnaU23", "io2028") }) };
     }));
     if (rok % 2 === 1) add(turniejDyn(`pnau20-${rok}`, `${rok}-03-01`, (c, r) => {
@@ -654,9 +654,9 @@ function katalogRegionalny(add: (w: Wpis) => void, rokDo: number) {
       return { ucz, d: T({ id: `cosafa${rok}`, nazwa: `Puchar COSAFA ${rok}`, skrot: "COSAFA", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-06-20`, 16), grup: 3, wych: 1, trzecie: 1, ko: KO8, I: I5, bezUzup: true, zwol: "brak", orient: true,
         zasady: ["Coroczny turniej Rady Federacji Afryki Południowej (COSAFA) — od 1997 (poprzednik od 1983); poza kalendarzem FIFA, często z rezerwowymi składami.", "W grze: 12 drużyn, 3 grupy po 4; zwycięzcy grup + najlepsza druga drużyna → półfinały, finał.", "Historia: rekordzista Zambia (7 tytułów), Zimbabwe 6; obrońca — Angola (5. tytuł)."], zrodla: zrodla("cosafa") }) };
     }));
-    if (rok % 2 === 1) add(turniejDyn(`cecafa${rok}`, `${rok}-10-15`, (c, r) => {
+    if (rok % 2 === 1) add(turniejDyn(`cecafa${rok}`, `${rok}-11-05`, (c, r) => {
       const ucz = zListy(c, REG.CECAFA, 11, r, [], 150);
-      return { ucz, d: T({ id: `cecafa${rok}`, nazwa: `Puchar CECAFA ${rok}`, skrot: "CECAFA", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-11-25`, 16), grup: 3, wych: 1, trzecie: 1, ko: KO8, mecz3: 13, I: I5, bezUzup: true, zwol: "brak", orient: true,
+      return { ucz, d: T({ id: `cecafa${rok}`, nazwa: `Puchar CECAFA ${rok}`, skrot: "CECAFA", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-11-25`, 16), grup: 3, wych: 1, trzecie: 1, ko: [["półfinał", 11], ["finał", 15]], mecz3: 14, I: I5, bezUzup: true, zwol: "brak", orient: true,
         zasady: ["Najstarszy turniej piłkarski Afryki: Gossage Cup (1926–1966), East and Central African Senior Challenge Cup (1967–1971), od 1973 — Puchar CECAFA.", "W grze: 11 członków FIFA (Zanzibar nie jest członkiem FIFA — pominięty), 3 grupy; zwycięzcy + najlepsza druga → półfinały, mecz o 3. miejsce, finał; termin orientacyjny.", "Historia: Uganda — 40 tytułów (z Gossage Cup) i obrońca."], zrodla: zrodla("cecafa") }) };
     }));
     if (rok % 2 === 1 && rok >= 2029) add(turniejDyn(`wafu${rok}`, `${rok}-05-15`, (c, r) => {

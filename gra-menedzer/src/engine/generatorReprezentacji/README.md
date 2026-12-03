@@ -25,6 +25,7 @@ Wszystko jest deterministyczne z ziarna kariery i nie używa `Math.random`.
 | `sztabOsoby.ts` | biogramy sztabów (data/miejsce urodzenia, kariera zawodnicza i trenerska) z Wikipedii; osoby bez biogramu — tylko funkcja z PZPN |
 | `regulaminy.ts` | regulaminy UEFA/FIFA wszystkich rozgrywek Polski (zasady, uproszczenia gry, URL, pewność) |
 | `powolaniaApi.ts`, `rejestrPowolan.ts` | wspólne API powołań (PZPN + inne federacje), szczegóły niżej |
+| `budowaKadry.ts`, `wzrostRealny.ts` | budowa ciała kadrowiczów spoza ligi przez generator budowy (`engine/budowa.ts`); wzrost 74 prawdziwych kadrowiczów z Wikipedii — generator pobierający `scripts/reprezentacje/dane/wzrost.py` (uczciwy UA, pauza 1,2 s, cache `dane/cache/`, poza repo) |
 | `index.ts` | publiczne API |
 
 Szczegóły trzech plików:
