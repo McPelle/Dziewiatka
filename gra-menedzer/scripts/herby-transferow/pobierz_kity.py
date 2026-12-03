@@ -2,7 +2,9 @@
 parametry {{Infobox football club}}: body1 (koszulka), shorts1 (spodenki), leftarm1/socks1 (zapas na barwę dodatkową).
 Tylko kody kolorów (fakt), bez kopiowania grafik.
 
-  python3 -I scripts/herby-transferow/pobierz_kity.py     → dopisuje "barwy" (i "zrodloBarw": "enwiki") w dane/wikidane.json
+  python3 -I scripts/herby-transferow/pobierz_kity.py [braki.json] [--tytuly] [--ponow]  → dopisuje "barwy" (i "zrodloBarw": "enwiki") w dane/wikidane.json
+  --tytuly: nazwy bez klubu w Wikidanych traktowane jak tytuły artykułów en.wikipedii (kariery z en.wikipedii: „St Mirren F.C.”),
+            przyjmowane tylko z {{Infobox football club}}; --ponow: ponowny odczyt oznaczonych bezKitu (z pamięci podręcznej).
 
 Zasady: jeden artykuł na zapytanie (sekcja 0, index.php?action=raw), uczciwy User-Agent, odstęp ≥ 2 s, pamięć podręczna .dane/cache, przy 429
 czekamy (Retry-After / 60 s) i ponawiamy; po 5 kolejnych odmowach kończymy (dane częściowe zostają zapisane).
@@ -74,21 +76,37 @@ def kolor(w: str, p: str) -> str | None:
 
 def main():
     d = json.load(open(PLIK))
-    do = [(n, v["enwiki"]) for n, v in d.items() if v.get("q") and not v.get("barwy") and v.get("enwiki") and not v.get("bezKitu")]
+    ponow = "--ponow" in sys.argv  # ponowny odczyt artykułów oznaczonych bezKitu (z pamięci podręcznej) po zmianie parsera
+    sys.argv = [x for x in sys.argv if x != "--ponow"]
+    do = [(n, v["enwiki"]) for n, v in d.items() if v.get("q") and not v.get("barwy") and v.get("enwiki") and (ponow or not v.get("bezKitu"))]
+    tytuly = "--tytuly" in sys.argv  # nazwy bez artykułu w Wikidanych traktujemy jak tytuły en.wikipedii (kariery z en.wikipedii)
+    sys.argv = [x for x in sys.argv if x != "--tytuly"]
     if len(sys.argv) > 1:  # tylko nazwy z pliku (np. braki rejestru transferów — najpierw to, co blokuje bramkę)
-        tylko = set(json.load(open(sys.argv[1])))
+        lista = json.load(open(sys.argv[1])); tylko = set(lista)
         do = [x for x in do if x[0] in tylko]
+        if tytuly:
+            for n in lista:
+                v = d.get(n) or {}
+                if v.get("barwy") or v.get("enwiki") or v.get("bezTytulu") or n.startswith(":"):
+                    continue
+                d.setdefault(n, {"q": ""}); do.append((n, re.sub(r"\s*\((?:wyp\.|asystent)[^)]*\)$", "", n)))
     log(f"do sprawdzenia {len(do)} artykułów")
     try:
         for i, (n, t) in enumerate(do):
             r = wikitekst(t)
             if r is None:
                 continue
+            if not d[n].get("q") and not re.search(r"\{\{\s*Infobox (?:football|soccer)", r, re.I):
+                d[n]["bezTytulu"] = True; continue  # tytuł zgadnięty z nazwy — tylko artykuł klubu piłkarskiego
             w = r
             b = kolor(w, "body1"); s = kolor(w, "shorts1"); a = kolor(w, "leftarm1"); so = kolor(w, "socks1")
+            if not b:  # koszulka narysowana nakładką wzoru (body1 puste) — barwa z rękawów / getr (np. US Boulogne: getry FF3232)
+                b = a or kolor(w, "rightarm1") or so
             if b:
                 drugi = next((x for x in (s, a, so) if x and x != b), None)
                 d[n]["barwy"] = [b] + ([drugi] if drugi else []); d[n]["zrodloBarw"] = "enwiki"
+            elif not d[n].get("q"):
+                d[n]["bezTytulu"] = True
             else:
                 d[n]["bezKitu"] = True
             if i % 50 == 49:

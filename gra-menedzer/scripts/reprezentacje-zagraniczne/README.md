@@ -94,13 +94,30 @@ cd scripts/reprezentacje-zagraniczne
 python3 -I pobierz.py        # wikitekst artykułów (cache, limit zapytań)
 python3 -I parsuj.py         # → .dane/parsed.json, kluby_wiki.json, ranking.json
 python3 -I wikidane.py       # → .dane/wikidane.json
-python3 -I flagi.py          # → .dane/flagi/*.svg
+python3 -I flagi.py          # → .dane/flagi/*.svg (Commons; przy 429 Special:FilePath, zapas flagcdn.com)
+python3 -I herby.py          # → assets/herby/reprezentacje/<KOD>.png (uefa.com, infoboks, Wikidata P154, inne wersje językowe; bez flag)
+python3 -I inne_wiki.py      # luki kadry A (stroje, stadion, selekcjoner) z fr/it/es/pt/de/ar/ru.wikipedii → .dane/inne_wiki.json
+                             #   wejście: .dane/braki_a.json (lista luk po poprzednim buduj.py)
 python3 -I uefa.py           # → .dane/uefa_*.json
 KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/kity.py && KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/kity_klas.py   # grafiki strojów (Commons) → kity_klas.json
 python3 -I buduj.py          # → src/data/reprezentacje-zagraniczne/*.ts + .dane/osm_wej.json
 KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/osm.py .dane/osm_wej.json 50   # otoczenie OSM (limit minut)
 python3 -I buduj.py          # ponownie, z otoczeniem
 ```
+
+## Teksty po polsku
+
+`powolania.py` tłumaczy zdania o ostatnim powołaniu („The following players were called up for…”) szablonami:
+rodzaj (mecze towarzyskie, rozgrywki, turniej, zgrupowanie, szeroka kadra), nazwa rozgrywek ze słownika,
+rywale po polsku, daty z polskimi miesiącami. Elementu, którego nie da się przetłumaczyć, nie pokazujemy.
+`python3 -I powolania.py` sprawdza wszystkie opisy (0 angielskich słów). Stan kadry: `stan_pl` w `buduj.py`.
+
+## Stroje — zasady
+
+Komplet domowy i wyjazdowy z infoboksu en.wikipedii, a przy braku z innych wersji językowych (te same pola szablonu
+Football kit; es: `color_cuerpo…`, pt: `corpo…`). Trzeci tylko, gdy istnieje w źródle — inaczej mecz wybiera
+komplet z reguły kontrastu. Kraj bez żadnego stroju w źródłach dostałby komplet domowy w barwach flagi
+(`zBarwNarodowych`, oznaczony w nazwie) — obecnie nie dotyczy żadnego kraju. Kolor rękawów → `rekawy` (wygląd 3D).
 
 ## Tester
 
