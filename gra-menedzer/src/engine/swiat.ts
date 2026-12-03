@@ -22,7 +22,7 @@ import ROSTERY_PELNE_JSON from "../../assets/rostery-pelne.json";
 import KARIERY_STARE from "../../assets/kariery-realne.json"; // dawna baza — tylko do migracji starych zapisów (odjęcie jej liczb)
 import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr — tylko do migracji (dorobek z gry = różnica)
 import { karieraZDanych, kadryZDanych, WERSJA_KARIER_REALNYCH } from "./generatorKarier/realne";
-import { naprawKariere, tenSamKlub, uporzadkujKariery } from "./generatorKarier/sciezka";
+import { naprawKariere, tenSamKlub, toRezerwy, uporzadkujKariery } from "./generatorKarier/sciezka";
 
 const ROSTERY = ROSTERY_JSON as unknown as Record<string, [string, string][]>;
 // Realne składy z pozycjami (herb → [imię, nazwisko, kategoria BR/OBR/POM/NAP]); źródło: Wikipedia.
@@ -424,10 +424,15 @@ export function wpisKarieryOtwarty(z: Zawodnik): WpisKariery | undefined {
   return undefined;
 }
 
-/** Dolicza statystyki sezonu do obecnego etapu kariery. */
-export function naliczSezonDoKariery(z: Zawodnik, sezon?: number) {
+/** Dolicza statystyki sezonu do obecnego etapu kariery. `klubGry` — klub, w którym zagrał: zespół rezerw w etapie
+ *  pierwszego zespołu → mecze idą do `rez` (sciezka.ts, R5). */
+export function naliczSezonDoKariery(z: Zawodnik, sezon?: number, klubGry?: string) {
   const o = wpisKarieryOtwarty(z);
   if (!o) return;
+  if (klubGry && toRezerwy(klubGry) && !toRezerwy(o.klub) && tenSamKlub(klubGry, o.klub)) {
+    o.rez = { mecze: (o.rez?.mecze ?? 0) + z.mecze + (z.meczeRezerwy ?? 0), gole: (o.rez?.gole ?? 0) + z.gole };
+    return;
+  }
   o.mecze += z.mecze; o.gole += z.gole;
   if (z.poz === "BR" && z.czysteKonta) o.ck = (o.ck ?? 0) + z.czysteKonta;
   if (z.meczeRezerwy) o.rez = { mecze: (o.rez?.mecze ?? 0) + z.meczeRezerwy, gole: o.rez?.gole ?? 0 };
@@ -441,6 +446,15 @@ export function naliczSezonDoKariery(z: Zawodnik, sezon?: number) {
 export function przejscieDoKlubu(s: StanGry, z: Zawodnik, klubNazwa: string) {
   const o = wpisKarieryOtwarty(z);
   if (o?.klub === klubNazwa) return; // już tu jest
+  if (o && !o.wypozyczenie && tenSamKlub(o.klub, klubNazwa) && !(z.macierzysty && z.klubId && z.macierzysty !== z.klubId && !tenSamKlub(s.kluby[z.macierzysty]?.nazwa ?? "", klubNazwa))) {
+    // pierwszy zespół ↔ rezerwy tego samego klubu: ten sam etap (sciezka.ts, R5) — dotychczasowy dorobek do właściwej rubryki
+    naliczSezonDoKariery(z, s.sezon, toRezerwy(klubNazwa) ? undefined : toRezerwy(o.klub) ? undefined : `${o.klub} II`);
+    if (toRezerwy(o.klub) && !toRezerwy(klubNazwa)) { o.rez = { mecze: (o.rez?.mecze ?? 0) + o.mecze, gole: (o.rez?.gole ?? 0) + o.gole }; o.mecze = 0; o.gole = 0; delete o.ck; o.klub = klubNazwa; }
+    z.mecze = 0; z.gole = 0; z.asysty = 0; z.czysteKonta = 0;
+    const kl = z.klubId ? s.kluby[z.klubId] : undefined;
+    if (kl && kl.nazwa === klubNazwa) nadajNumerNowemu(s, kl, z);
+    return;
+  }
   { // engine/koszulkaTransferu: ciekawostka „powrót” (do klubu, w którym już grał) — Twój klub albo szczebel centralny
     const p = ciekawostkaPowrotu(s, z, klubNazwa); const cel = z.klubId ? s.kluby[z.klubId] : undefined;
     if (p && cel && cel.nazwa === klubNazwa && (cel.id === s.mojKlub || z.macierzysty === s.mojKlub || cel.poziom <= 2)) wiadomoscKoszulki(s, p);

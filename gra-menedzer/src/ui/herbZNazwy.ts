@@ -126,7 +126,7 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   if (m) {
     const w = m[1].trim(), przed = n.slice(0, m.index).trim();
     if (narodowoscKraju(w)) { n = przed; kraj = w; }                                     // „Real Madryt (Hiszpania)”
-    else if (/asystent|trener|junior|rezerw|wyp|kobiet|ekstraklasa|\bME\b|^u-?\d/i.test(w) || !przed) n = przed || w; // rola / drużyna
+    else if (/^\p{Ll}/u.test(w) || /ekstraklasa|\bME\b|^u-?\d/i.test(w) || !przed) n = przed || w; // opis małą literą (asystent, tymczasowo…) / drużyna
     else n = `${przed} ${w}`;                                                             // „HNK Hajduk (Split)” → „HNK Hajduk Split”
   }
   if (!zlozNazwe(n)) return { typ: "bez", rodzaj: rodzajBrak };                           // „-”, „?” w danych = brak klubu

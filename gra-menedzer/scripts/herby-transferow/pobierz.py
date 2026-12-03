@@ -67,7 +67,12 @@ def esc(s: str) -> str:
 
 def warianty(n: str) -> list[str]:
     n = re.sub(r"\s*\((asystent|trener)[^)]*\)$", "", n).strip()
+    m = re.match(r"^(.*?)\s*\(([^()]+)\)$", n)
+    if m and not re.search(r"asystent|trener|kobiet|ME$", m.group(2)):
+        n = f"{m.group(1)} {m.group(2)}"  # „HNK Hajduk (Split)” → „HNK Hajduk Split”
     w = [n]
+    if m:
+        w.append(m.group(1))
     b = REZ.sub("", n).strip()
     if b != n:
         w.append(b)
@@ -79,7 +84,7 @@ def warianty(n: str) -> list[str]:
     return list(dict.fromkeys(w))
 
 
-JEZYKI = ["pl", "en"]  # nazwy w karierach to etykiety pl/en z Wikidanych (P54)
+JEZYKI = os.environ.get("JEZYKI", "pl,en,de,es,it,fr,pt,nl,tr,hr").split(",")  # etykiety pl/en (P54) + oficjalne nazwy w językach klubów
 PARTIA = int(os.environ.get("PARTIA", "80"))
 
 

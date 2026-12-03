@@ -1,5 +1,5 @@
 #!/bin/bash
-# BRAMKA PRZED WYDANIEM — jedna komenda: tsc + strażnik + build testowy + test startu w przeglądarce.
+# BRAMKA PRZED WYDANIEM — jedna komenda: tsc + strażnik + herby transferów + build testowy + test startu w przeglądarce.
 #   bash scripts/straznik/bramka.sh [--pelny] [--bez-budowania]
 #     --pelny          strażnik ładuje dodatkowo każdy moduł engine/data osobno (wolniej, ~1–2 min)
 #     --bez-budowania  pomija build Expo i test w przeglądarce (bramka NIEPEŁNA — nie wydawać!)
@@ -40,6 +40,10 @@ krok() { # krok "nazwa" komenda...
 krok tsc timeout 900 npx tsc --noEmit -p .
 krok straznik npx tsx scripts/straznik/sprawdz.ts --cicho $PELNY
 sed -n '/^PODSUMOWANIE/p' "$LOG/straznik.log"
+# herb przy każdym klubie z transferu / historii (scripts/herby-transferow/tester.ts): dziura albo klub bez danych herbu
+# w rejestrze transferów (lista „Przyszli / Odeszli”, start + jeden zasymulowany sezon) zamyka bramkę
+krok herby_transferow timeout 900 npx tsx scripts/herby-transferow/tester.ts
+sed -n '/^PODSUMOWANIE/p' "$LOG/herby_transferow.log"
 if [ "$BUDOWANIE" = 1 ]; then
   if [ -f "$STRONA" ]; then
     krok build_strony_i_start bash "$STRONA"

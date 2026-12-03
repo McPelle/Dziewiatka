@@ -420,6 +420,10 @@ def main():
                         wl = next((x for x in reversed(etapy) if not x["wyp"] and x["f"] == e["wl_f"] and x["od"] <= e["od"]), None)
                         if wl and wl["do"] is not None and e["do"] is not None and wl["do"] < e["do"]:
                             wl["do"] = e["do"]
+                        if not wl:  # wypożyczenie z akademii przed pierwszym seniorskim etapem → kontrakt od początku wypożyczenia
+                            wl = next((x for x in etapy if not x["wyp"] and x["f"] == e["wl_f"] and x["od"] > e["od"]), None)
+                            if wl:
+                                wl["od"] = e["od"]
                 # obecny klub: etap obejmujący sezon 2026/27 w klubie z gry → otwarty
                 for e in etapy:
                     if max(e["sl"]) >= 2 * START and e["sl"][-1] == ostatni_sl and (e["f"] == fam(klub)):

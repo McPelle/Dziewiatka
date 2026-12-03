@@ -93,9 +93,10 @@ export function sprawdzKariere(k: WpisKariery[], ctx: KontekstKariery): Naruszen
   if (otwL.length > 1) n.push({ kod: "R6", opis: `${otwL.length} otwarte wypożyczenia` });
   if (ctx.obecnyKlub !== undefined) {
     const otw = k.filter((w) => w.do === null);
-    const ok = ctx.obecnyKlub === "" ? otw.length === 0 : otw.some((w) => w.klub === ctx.obecnyKlub);
+    // obecny klub albo jego rezerwy/pierwszy zespół (ta sama rodzina — jeden etap, gra w rezerwach idzie do `rez`)
+    const ok = ctx.obecnyKlub === "" ? otw.length === 0 : otw.some((w) => tenSamKlub(w.klub, ctx.obecnyKlub!));
     if (!ok) n.push({ kod: "R6", opis: ctx.obecnyKlub ? `brak otwartego etapu w obecnym klubie (${ctx.obecnyKlub})` : "otwarty etap u zawodnika bez klubu" });
-    if (ctx.obecnyKlub && otw.some((w) => w.klub !== ctx.obecnyKlub && !(ctx.macierzysty && tenSamKlub(w.klub, ctx.macierzysty))))
+    if (ctx.obecnyKlub && otw.some((w) => !tenSamKlub(w.klub, ctx.obecnyKlub!) && !(ctx.macierzysty && tenSamKlub(w.klub, ctx.macierzysty))))
       n.push({ kod: "R6", opis: "otwarty etap w klubie innym niż obecny/macierzysty" });
   }
   return n;
@@ -180,14 +181,17 @@ export function naprawKariere(wej: WpisKariery[], ctx: KontekstKariery): WpisKar
   // obecny klub: dokładnie jeden otwarty etap w obecnym klubie (albo wypożyczenie + otwarty właściciel)
   if (ctx.obecnyKlub !== undefined) {
     const akt = ctx.obecnyKlub;
-    for (const w of k) if (w.do === null && w.klub !== akt && !(ctx.macierzysty && tenSamKlub(w.klub, ctx.macierzysty) && !w.wypozyczenie)) w.do = Math.max(w.od, S);
+    for (const w of k) if (w.do === null && !(akt && tenSamKlub(w.klub, akt)) && !(ctx.macierzysty && tenSamKlub(w.klub, ctx.macierzysty) && !w.wypozyczenie)) w.do = Math.max(w.od, S);
     const wl = k.filter((w) => !w.wypozyczenie);
     for (let j = 0; j < wl.length - 1; j++) if (wl[j].do === null) wl[j].do = Math.max(wl[j].od, Math.min(S, wl[j + 1].od));
-    if (akt && !k.some((w) => w.do === null && w.klub === akt)) {
+    if (akt && !k.some((w) => w.do === null && tenSamKlub(w.klub, akt))) {
       const ost = wl[wl.length - 1];
       const naWyp = !!ctx.macierzysty && !tenSamKlub(ctx.macierzysty, akt);
       const od = Math.max(...k.map((w) => w.do ?? w.od), S - 0);
-      k.push({ klub: akt, od: Math.min(S, od), do: null, mecze: 0, gole: 0, ...(naWyp ? { wypozyczenie: true, z: ctx.macierzysty } : {}) });
+      if (!naWyp && ost && tenSamKlub(ost.klub, akt)) { // ten sam klub (pierwszy zespół ↔ rezerwy) → etap trwa dalej
+        ost.do = null;
+        if (toRezerwy(ost.klub) && !toRezerwy(akt)) { ost.rez = { mecze: (ost.rez?.mecze ?? 0) + ost.mecze, gole: (ost.rez?.gole ?? 0) + ost.gole }; ost.klub = akt; ost.mecze = 0; ost.gole = 0; delete ost.ck; }
+      } else k.push({ klub: akt, od: Math.min(S, od), do: null, mecze: 0, gole: 0, ...(naWyp ? { wypozyczenie: true, z: ctx.macierzysty } : {}) });
       if (naWyp && ost && ost.do === null && !tenSamKlub(ost.klub, ctx.macierzysty!)) ost.do = Math.max(ost.od, S);
     }
     if (!akt) for (const w of k) if (w.do === null) w.do = Math.max(w.od, S);
