@@ -116,7 +116,7 @@ export function utworzSezon(w: WejscieSezonu): SezonUefa {
 }
 
 // ——————————————————————— PRZETWARZANIE DZIEŃ PO DNIU ———————————————————————
-export interface WynikU { gd: number; gg: number; dg?: boolean; k?: [number, number]; zolte?: [number, number]; czerwone?: [number, number]; widzowie?: number; sedzia?: string; obiekt?: string; pirotechnika?: number }
+export interface WynikU { strz?: [number, 0 | 1, string][]; gd: number; gg: number; dg?: boolean; k?: [number, number]; zolte?: [number, number]; czerwone?: [number, number]; widzowie?: number; sedzia?: string; obiekt?: string; pirotechnika?: number }
 export interface Kontekst { para?: ParaU; decydujacy: boolean; agregat?: [number, number]; neutralny: boolean } // agregat — przed meczem: [gospodarz, gość]
 export interface Silnik {
   /** Mecz klubu gracza (lub inny wymagający świata gry) — zwraca wynik albo undefined (symulacja modelem). */
@@ -125,6 +125,43 @@ export interface Silnik {
   poMeczu?: (m: MeczU, sz: SezonUefa) => void;
   /** Siła drużyny w dniu meczu (polskie kluby — z kadry gry). */
   sila?: (k: string, sz: SezonUefa) => number | undefined;
+  /** Kadra drużyny do składu meczowego i strzelców (polskie — zawodnicy gry, zagraniczne — prawdziwe kadry; brak — bez strzelców). */
+  kadra?: (k: string, sz: SezonUefa) => ZawodnikSkladu[] | undefined;
+}
+export interface ZawodnikSkladu { n: string; poz: "BR" | "OBR" | "POM" | "NAP"; nr?: number }
+/** Statystyka strzelców (jak oficjalna UEFA — od fazy ligowej; eliminacje osobno): klucz „klub|nazwisko” → gole. */
+const WAGA_GOLA: Record<ZawodnikSkladu["poz"], number> = { BR: 0.01, OBR: 0.7, POM: 2.2, NAP: 5 };
+/** Skład wyjściowy z kadry (deterministycznie z ziarna meczu): 1 BR, 4 OBR, 3–4 POM, 2–3 NAP; rotacja wg kolejności kadry. */
+export function skladMeczu(kadra: ZawodnikSkladu[], R: () => number): ZawodnikSkladu[] {
+  const po = (p: ZawodnikSkladu["poz"]) => kadra.filter((z) => z.poz === p);
+  const wybierz = (l: ZawodnikSkladu[], n: number) => { const pula = l.slice(0, Math.max(n, Math.min(l.length, n + 2))); const out: ZawodnikSkladu[] = []; const kop = [...pula];
+    while (out.length < n && kop.length) { const i = Math.floor(R() * R() * kop.length); out.push(kop.splice(i, 1)[0]); } return out; }
+  const nap = R() < 0.5 ? 2 : 3;
+  return [...wybierz(po("BR"), 1), ...wybierz(po("OBR"), 4), ...wybierz(po("POM"), 10 - 4 - nap), ...wybierz(po("NAP"), nap)];
+}
+function przypiszStrzelcow(sz: SezonUefa, m: MeczU, s: Silnik) {
+  if (!s.kadra || m.gd == null) return;
+  const R = rng(sz.ziarno, m.id, "strzelcy"); // osobny strumień — wyniki nie zależą od dostępności kadr
+  const strz: [number, 0 | 1, string][] = [];
+  const minuty = (n: number, dg: boolean) => Array.from({ length: n }, () => 1 + Math.floor(R() * (dg ? 120 : 93))).sort((a, b) => a - b);
+  for (const [strona, k, gole] of [[0, m.d, m.gd], [1, m.g, m.gg!]] as [0 | 1, string, number][]) {
+    if (!gole) continue;
+    const kad = s.kadra(k, sz); if (!kad?.length) continue;
+    const xi = skladMeczu(kad, R); if (!xi.length) continue;
+    const suma = xi.reduce((a, z) => a + WAGA_GOLA[z.poz], 0);
+    for (const min of minuty(gole, !!m.dg)) {
+      if (R() < 0.04) { strz.push([min, strona, "samobójczy"]); continue; }
+      let x = R() * suma; const z = xi.find((y) => (x -= WAGA_GOLA[y.poz]) <= 0) ?? xi[xi.length - 1];
+      strz.push([min, strona, z.n]);
+      if (!czyElim(m.e)) { const kl = `${k}|${z.n}`; const t = ((sz.strzelcy ??= {})[m.r] ??= {}); t[kl] = (t[kl] ?? 0) + 1; }
+    }
+  }
+  if (strz.length) m.strz = strz.sort((a, b) => a[0] - b[0]);
+}
+/** Najlepsi strzelcy rozgrywek (od fazy ligowej, jak statystyki UEFA). */
+export function krolowieStrzelcow(sz: SezonUefa, r: Rozg, ile = 20): { k: string; nazwa: string; klub: string; gole: number }[] {
+  return Object.entries(sz.strzelcy?.[r] ?? {}).map(([kl, g]) => { const i = kl.lastIndexOf("|"); const k = kl.slice(0, i); return { k, nazwa: kl.slice(i + 1), klub: sz.uczestnicy[k]?.nazwa ?? k, gole: g }; })
+    .sort((a, b) => b.gole - a.gole || a.nazwa.localeCompare(b.nazwa)).slice(0, ile);
 }
 const sledzony = (k: string, sz: SezonUefa) => k.startsWith("pl:") || k === sz.mojKlub;
 function premia(sz: SezonUefa, k: string, za: string, eur: number, data: string) {
@@ -280,6 +317,8 @@ function zagraj(sz: SezonUefa, m: MeczU, s: Silnik) {
   Object.assign(m, { gd: w.gd, gg: w.gg }, w.dg ? { dg: true } : {}, w.k ? { k: w.k } : {}, w.zolte ? { zolte: w.zolte } : {}, w.czerwone ? { czerwone: w.czerwone } : {},
     w.widzowie ? { widzowie: w.widzowie } : {}, w.sedzia ? { sedzia: w.sedzia } : {}, w.obiekt ? { obiekt: w.obiekt } : {}, w.pirotechnika ? { pirotechnika: w.pirotechnika } : {});
   if (sz.mojKlub && (m.d === sz.mojKlub || m.g === sz.mojKlub)) m.gracz = true;
+  if (w.strz) { m.strz = w.strz; if (!czyElim(m.e)) for (const [, st0, n] of w.strz) if (n !== "samobójczy") { const kk = st0 ? m.g : m.d; const t0 = ((sz.strzelcy ??= {})[m.r] ??= {}); t0[`${kk}|${n}`] = (t0[`${kk}|${n}`] ?? 0) + 1; } }
+  else przypiszStrzelcow(sz, m, s);
   s.poMeczu?.(m, sz);
   // punkty (rzuty karne nie zmieniają wyniku dla współczynnika — mecz kończy się remisem)
   const wd: 0 | 0.5 | 1 = m.gd! > m.gg! ? 1 : m.gd === m.gg ? 0.5 : 0; const wg = (1 - wd) as 0 | 0.5 | 1;

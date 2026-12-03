@@ -2408,7 +2408,7 @@ function nowySezonWlasciwy(s: StanGry) {
         const wyg = bu.format === "dwumecz" ? dwumecz(sa, sb) : (() => { const r = rozstrzygnij(sa, sb, { dogrywka: bu.dogrywka }); return { zwyciezcaA: r.zwyciezca === "dom", tekst: r.tekst }; })();
         if (!wyg.zwyciezcaA) spadaja = [...spadaja, id];
         dziennikBaraz(s, { liga: s.ligi[i].nazwa, etap: `baraż o utrzymanie ${bu.miejsce}. drużyn grup`, dom: s.kluby[id].nazwa, gosc: `${bu.miejsce}. drużyna drugiej grupy`, wynik: wyg.tekst, zwyciezca: wyg.zwyciezcaA ? s.kluby[id].nazwa : `${bu.miejsce}. drużyna drugiej grupy`, gracza: id === s.mojKlub });
-        if (id === s.mojKlub) wiadomosc(s, `⚽ Baraż o utrzymanie ${bu.miejsce}. drużyn grup (${bu.format}, nieparzysta liczba spadkowiczów — regulamin OZPN): ${s.kluby[id].nazwa} ${wyg.tekst} ${bu.miejsce}. drużyna drugiej grupy — ${wyg.zwyciezcaA ? "utrzymanie!" : "spadek."}`);
+        if (id === s.mojKlub) wiadomosc(s, `⚽ Baraż o utrzymanie ${bu.miejsce}. drużyn grup (${bu.format === "dwumecz" ? "dwumecz" : "mecz"} — z okręgówek spada w tym roku nieparzysta liczba drużyn): ${s.kluby[id].nazwa} ${wyg.tekst} ${bu.miejsce}. drużyna drugiej grupy — ${wyg.zwyciezcaA ? "utrzymanie!" : "spadek."}`);
       }
     }
     // Spadki zależne: gdy obowiązkowych spadkowiczów jest więcej, niż wynika z bilansu (mniej drużyn z regionu spadło z ligi wyżej),
@@ -2442,7 +2442,7 @@ function nowySezonWlasciwy(s: StanGry) {
         // Gra w swoim województwie (poza symulacją), a trener kończy pracę i szuka nowego klubu.
         s.kluby[id].pozaPiramida = true;
         const cel = docelowaLiga(s.kluby[id], i + 2); // generatorPrzynaleznosci: grupa klubu na szczeblu niżej
-        s.wypadlZPiramidy = `${s.kluby[id].nazwa} spada do ${cel ? `${cel.nazwa} (${cel.powod})` : `rozgrywek swojego województwa${wojKlubu(s.kluby[id]) ? ` (woj. ${wojKlubu(s.kluby[id])})` : ""}`} — nie do ${nazwaD}`;
+        s.wypadlZPiramidy = `${s.kluby[id].nazwa} spada do ${cel ? dopKlubu(cel.nazwa) : `rozgrywek swojego województwa${wojKlubu(s.kluby[id]) ? ` (woj. ${wojKlubu(s.kluby[id])})` : ""}`} — nie do ${nazwaD}`;
       } else wychodza.push(id);
     }
     zGory[i + 1] = doDolnej;
@@ -2598,10 +2598,10 @@ function nowySezonWlasciwy(s: StanGry) {
       for (const id of rez) {
         if (id === s.mojKlub) { // Twoje rezerwy schodzą do klasy, której gra nie rozgrywa — jak spadek do ligi innego okręgu
           s.kluby[id].pozaPiramida = true;
-          s.wypadlZPiramidy = `${s.kluby[id].nazwa} schodzi klasę niżej — pierwszy zespół spadł do ${dopKlubu(s.ligi[ost].nazwa)} (PZPN IX/140 § 2 ust. 7–8)`;
+          s.wypadlZPiramidy = `${s.kluby[id].nazwa} schodzi klasę niżej — pierwszy zespół spadł do ${dopKlubu(s.ligi[ost].nazwa)}, a dwa zespoły jednego klubu nie mogą grać w tej samej klasie`;
           continue;
         }
-        if (!wychodza.includes(id)) wychodza.push(id); wiadomosc(s, `⚖ ${s.kluby[id].nazwa} schodzi klasę niżej — pierwszy zespół gra w ${dopKlubu(s.ligi[ost].nazwa)} (PZPN IX/140 § 2 ust. 7–8: dwa zespoły klubu nie mogą grać w jednej klasie).`); }
+        if (!wychodza.includes(id)) wychodza.push(id); wiadomosc(s, `⚖ ${s.kluby[id].nazwa} schodzi klasę niżej — pierwszy zespół gra w ${dopKlubu(s.ligi[ost].nazwa)} (dwa zespoły klubu nie mogą grać w jednej klasie).`); }
       const typowa = s.rozmiaryStart?.[ost] ?? tabele[ost].length;
       if (LICZEBNOSC_STALA && nowe[ost].length < typowa) nowe[ost] = nowe[ost].concat(uzupelnijLige(s, ost, typowa - nowe[ost].length));
     }

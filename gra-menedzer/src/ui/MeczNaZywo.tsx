@@ -245,7 +245,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
     if (startTxt) {
       setStartTxt(false); if (bez3D || dzwiek3DNowy()) startNowego(); else startDzwieku(ust.widzowie / Math.max(1, kd.pojemnosc));
       for (const u of stroje.uwagi) m.komentarz.unshift({ min: "0'", typ: "info", tekst: u });
-      if (stroje.kolizja) { const kara = [5000, 3000, 2000, 1000, 500, 300, 200, 150, 100][Math.min(8, kg.poziom - 1)]; kg.kasa -= kara; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Kolizja strojów — ${kg.nazwa} ukarany kwotą ${zl(kara)} (§ 13 ust. 2 uchwały PZPN IX/140).` }); }
+      if (stroje.kolizja) { const kara = [5000, 3000, 2000, 1000, 500, 300, 200, 150, 100][Math.min(8, kg.poziom - 1)]; kg.kasa -= kara; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Kolizja strojów — ${kg.nazwa} ukarany kwotą ${zl(kara)} — gość musiał zagrać w stroju zlewającym się z gospodarzem.` }); }
       m.komentarz.unshift({ min: "0'", typ: "info", tekst: `👕 Stroje: ${kd.nazwa} — ${stroje.dom.pole.nazwa.toLowerCase()}, ${kg.nazwa} — ${stroje.gosc.pole.nazwa.toLowerCase()}. Sędzia w kolorze: ${stroje.sedzia.nazwa}.` });
     }
   };
@@ -564,7 +564,7 @@ function WyborStrojow({ s, para, wybor, setWybor, stroje }: { s: StanGry; para: 
   return (
     <View style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]}>
       <Text style={st.naglowek}>👕 Stroje na mecz</Text>
-      <Text style={[st.maly, { marginBottom: 6 }]}>{strona === "dom" ? "Jesteś gospodarzem — grasz w wybranych barwach, gość musi się dostosować (§ 13 ust. 1 uchwały PZPN IX/140)." : `Grasz na wyjeździe — gospodarz (${rywal.nazwa}) wystąpi w stroju „${rw.pole.nazwa.toLowerCase()}”. Komplety zlewające się z nim są zablokowane.`}</Text>
+      <Text style={[st.maly, { marginBottom: 6 }]}>{strona === "dom" ? "Jesteś gospodarzem — grasz w wybranych barwach, gość musi się dostosować." : `Grasz na wyjeździe — gospodarz (${rywal.nazwa}) wystąpi w stroju „${rw.pole.nazwa.toLowerCase()}”. Komplety zlewające się z nim są zablokowane.`}</Text>
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Zawodnicy z pola</Text>
       <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>{k.pole.map((kit, i) => <Probka key={i} k={kit} wybrany={wybor[0] === i} blokada={dost.pole[i]} on={() => setWybor([i, wybor[1]])} />)}</View>
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Bramkarz</Text>

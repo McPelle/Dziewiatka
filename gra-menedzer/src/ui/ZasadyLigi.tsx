@@ -1,7 +1,7 @@
 // Zasady ligi 2026/27 pod tabelą: awans, spadek (także spadki zależne), ścieżka baraży, kolejność przy równej liczbie punktów,
-// rezerwy, wycofanie, walkower, licencja, nagrody — z cytatem źródła (generatorAwansowSpadkow). Rozwijane, żeby nie zasłaniać tabeli.
+// rezerwy, wycofanie, walkower, licencja, nagrody — opisane naturalnie, bez źródeł (generatorAwansowSpadkow). Rozwijane.
 import { useState } from "react";
-import { Linking, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { przepisyLigi, type EtapBarazu } from "../engine/generatorAwansowSpadkow";
 import { dziennikBarazy, terminyBarazy } from "../engine/generatorAwansowSpadkow/wydarzenia";
@@ -97,17 +97,9 @@ export function ZasadyLigi({ s, poziom }: { s: StanGry; poziom: number }) {
           <Akapit t="Licencja i uzupełnianie lig" w={[p.inne.licencja, p.inne.uzupelnianie]} />
           <Akapit t="Rezerwy, wycofanie, walkower, kary" w={[p.inne.rezerwy, p.inne.wycofanie, p.inne.walkower, p.inne.kary]} />
           <Akapit t="Nagrody" w={p.nagrody} />
-          <View style={{ marginTop: 10, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 6 }}>
-            <Text style={[st.maly, { fontWeight: "800" }]}>Źródła</Text>
-            {p.zrodla.map((z, i) => (
-              <Pressable key={i} disabled={!z.url} onPress={() => z.url && Linking.openURL(z.url)} style={{ paddingVertical: 3 }}>
-                <Text style={[st.maly, { fontSize: 11.5, color: z.url ? M.akcent : K.szary }]}>„{z.dokument}”{z.paragraf ? `, ${z.paragraf}` : ""}</Text>
-              </Pressable>
-            ))}
-          </View>
         </>
       ) : (
-        <Text style={[st.maly, { fontSize: 11.5, marginTop: 6 }]}>Dotknij nagłówka: ścieżka baraży, kryteria przy równej liczbie punktów, licencje, nagrody i źródła.</Text>
+        <Text style={[st.maly, { fontSize: 11.5, marginTop: 6 }]}>Dotknij nagłówka: ścieżka baraży, wyniki baraży, kolejność przy równej liczbie punktów, licencje i nagrody.</Text>
       )}
     </View>
   );

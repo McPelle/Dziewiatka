@@ -5,9 +5,9 @@
 // (każda funkcja inaczej), pozy z klipów modelu: górny rząd na podeście z rękami za plecami, środkowy stoi, pierwszy siedzi na ławce.
 // Wynik: jeden obraz WebP/JPEG (Blob) — UI trzyma go w pamięci i IndexedDB (zdjecie3d.ts), kolejne otwarcia są natychmiastowe.
 import * as THREE from "three";
-import { klatkaRig, ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilkarzModel";
+import { ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilkarzModel";
 import { polSzerokosci, UKLAD } from "./opis";
-import { stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { kolorNapisow, malujProjekt, projektZOpcji, RZUT } from "../three/wzorStroju";
 import { zwolnijWidok } from "../three/sprzatanie";
 import { PILKA_TEX } from "../three/zasoby/pilka";
@@ -98,17 +98,6 @@ function teksturaMurawy(): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
-// ——— pozy: klip z modelu ustawiony od razu (bez przenikania — jedna klatka zdjęcia) ———
-function poza(p: Postac, klip: string, faza: number) {
-  const r = p.rig; if (!r) return;
-  const a = r.akcje[klip]; if (!a) return;
-  for (const [n, x] of Object.entries(r.akcje)) if (n !== klip) { x.stop(); x.setEffectiveWeight(0); }
-  a.reset(); a.enabled = true; a.setEffectiveWeight(1); a.timeScale = 1; a.play(); a.time = faza * a.getClip().duration;
-  r.jednorazowa = klip === "stoi" ? undefined : klip;
-}
-/** Ręce za plecami (górny rząd): kierunek ramion w układzie postaci — nakładany przez klatkaRig na tę klatkę. */
-function rekeZaPlecami(p: Postac) { const r = p.rig; if (!r) return; r.cele = { r: new THREE.Vector3(-0.1, -1, -0.42), l: new THREE.Vector3(0.1, -1, -0.42), rp: new THREE.Vector3(0.55, -0.35, -0.5), lp: new THREE.Vector3(-0.55, -0.35, -0.5), wr: 0.9, wl: 0.9 }; }
-
 const RAKIWICE = ["#f2f2f2", "#c6ff00", "#ff4fa0", "#111111", "#ff7a00"];
 
 /** Renderuje zdjęcie drużyny. null — brak WebGL / modelu. */
@@ -167,10 +156,10 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
       p.g.position.set(x, siedzi ? Math.max(0, 0.46 - WYS_SIEDZISKA * k) : r.y, r.z + (siedzi ? 0 : ((hasz(String(x)) % 7) - 3) * 0.008));
       p.g.rotation.y = -x * 0.025; // lekko w stronę obiektywu (fotograf stoi pośrodku)
       const h = hasz(`${x}|${rzad}`) / 4294967296;
-      if (siedzi) poza(p, "siedzi", 0.2 + h * 0.2);
-      else poza(p, "stoi", h);
+      // pozy (studio ruchu: ustawPozeZdjecia — od razu, bez pozy T): górny rząd ręce za plecami, środkowy stoi, pierwszy siedzi;
+      // sztab stojący po swojemu (z DNA: ręce za plecami albo na biodrach)
+      ustawPozeZdjecia(p, siedzi ? "siedzi" : rzad === "tyl" ? "rekeZaPlecami" : m.typ === "sztab" ? (hasz(m.p.klucz) % 2 ? "rekeNaBiodrach" : "rekeZaPlecami") : "stoi", siedzi ? 0.2 + h * 0.2 : h);
       p.twarzM?.ustawEmocje({ radosc: 0.3 + h * 0.35 }, 0.05); // „uśmiech do zdjęcia”, każdy trochę inaczej
-      if (p.rig && m.typ === "sztab" && !siedzi) p.rig.maniera = true; // sztab stoi po swojemu (poza cywilna z DNA: ręce za plecami / na biodrach)
       scena.add(p.g); postacie.push({ p, rzad, stoiSztab: m.typ === "sztab" && !siedzi });
       if (++n % 6 === 0) await klatka();
     }
@@ -210,7 +199,6 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
     try { if (renderer.compileAsync) await renderer.compileAsync(scena, cam); else renderer.compile(scena, cam); } catch { /* skompiluje się przy renderze */ }
     odc("shadery");
     await klatka(); // mimika (uśmiech) dochodzi w czasie — co najmniej jedna klatka od stworzenia ostatniej postaci
-    for (const q of postacie) { if (q.rzad === "tyl" && !q.stoiSztab) rekeZaPlecami(q.p); if (q.p.rig) klatkaRig(q.p.rig); } // poza teraz (bez kamery: dalekie postacie nie pomijają klatki miksera)
     renderer.render(scena, cam);
     odc("render");
     // JPEG: kodowanie kilka razy szybsze od WebP (Safari i tak nie koduje WebP), zdjęcie bez przezroczystości

@@ -83,7 +83,7 @@ export function poKolejceLigi(s: StanGry, liga: Liga, r: number): string[] {
     if (jesien) for (const kol of liga.wyniki) for (const x of kol ?? []) if (x.dom === winny || x.gosc === winny) { x.gd = 0; x.gg = 0; x.walkower = true; x.anulowany = true; }
     const kara = liga.poziom === 2 ? 8000 : liga.poziom <= 4 ? 5000 : 0;
     if (kara && s.kluby[winny]) s.kluby[winny].kasa -= kara;
-    if (moja) out.push(`⛔ ${liga.poziom <= 4 ? "DRK PZPN" : "Wydział Gier"}: ${s.kluby[winny]?.nazwa ?? winny} nie rozegrał z własnej winy trzeciego meczu — drużyna wyeliminowana z rozgrywek (${liga.nazwa})${kara ? `, kara ${kara.toLocaleString("pl")} zł i degradacja o dwie klasy` : ""}. ${jesien ? "Rozegrała mniej niż połowę spotkań — wszystkie wyniki z jej udziałem anulowane." : "Rozegrała co najmniej połowę spotkań — wyniki z boiska zostają, pozostałe mecze to walkowery dla rywali."} (Regulamin 1./2./3. Ligi VI/78 art. 12 ust. 3–4; regulaminy ZPN).`);
+    if (moja) out.push(`⛔ ${liga.poziom <= 4 ? "DRK PZPN" : "Wydział Gier"}: ${s.kluby[winny]?.nazwa ?? winny} nie rozegrał z własnej winy trzeciego meczu — drużyna wyeliminowana z rozgrywek (${liga.nazwa})${kara ? `, kara ${kara.toLocaleString("pl")} zł i degradacja o dwie klasy` : ""}. ${jesien ? "Rozegrała mniej niż połowę spotkań — wszystkie wyniki z jej udziałem anulowane." : "Rozegrała co najmniej połowę spotkań — wyniki z boiska zostają, pozostałe mecze to walkowery dla rywali."}`);
   }
   return out;
 }

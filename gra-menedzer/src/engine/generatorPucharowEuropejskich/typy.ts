@@ -38,6 +38,7 @@ export interface MeczU {
   sedzia?: string;      // obsada (mecze gracza i polskich klubów)
   widzowie?: number;
   zolte?: [number, number]; czerwone?: [number, number];
+  strz?: [number, 0 | 1, string][]; // strzelcy: [minuta, 0 gospodarz / 1 gość, nazwisko] (mecze polskich klubów zostają w zapisie)
   pirotechnika?: number; // kara UEFA (€) dla gospodarza/gościa — tylko mecze polskich klubów
 }
 
@@ -92,6 +93,7 @@ export interface SezonUefa {
   kartki?: { zolte: Record<string, number>; pauza: Record<string, number>; z?: string[] }; // osobna ewidencja kartek UEFA (zawodnicy gracza); z — wykonane zerowania
   goscie?: Record<string, string>;     // klucz klubu zagranicznego → id klubu-gościa w s.kluby (rywale klubu gracza)
   przelozeniaOgl?: string[];           // przełożenia ogłoszone w wiadomościach
+  strzelcy?: Partial<Record<Rozg, Record<string, number>>>; // „klucz klubu|zawodnik” → gole od fazy ligowej (klasyfikacja strzelców UEFA)
   przelozenia?: Record<string, number>; // „sezon:kolejka” → dzień meczu ligowego gracza (5 sobota, 6 niedziela) po przełożeniu z powodu pucharów
 }
 

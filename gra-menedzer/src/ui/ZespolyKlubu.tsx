@@ -18,7 +18,7 @@ export function ZespolyKlubu({ s, odswiez }: { s: StanGry; odswiez: () => void }
     <View style={[st.karta, { marginHorizontal: 0, marginTop: 12 }]}>
       <Text style={st.naglowek}>🔁 Zespoły klubu — powołania na mecz</Text>
       <Text style={[st.maly, { marginBottom: 6 }]}>
-        Zasady PZPN (uchwała IX/140 §4): w górę bez ograniczeń. W dół — klub z drużyną w Ekstraklasie/I/II lidze: do 22 lat bez limitu, starsi do 450 min w rundzie w wyższym zespole; klub z III ligi i niżej: kto rozegrał 2/3 meczów wyższego zespołu, nie zagra w niższym{/^Pomorskie/.test(s.sciezka ?? "") ? " (Pomorski ZPN: do 21 lat zwolnieni)" : ""}. Zasada 48 h: powołany nie zagra w tej kolejce w swoim zespole.
+        Zasady PZPN: w górę bez ograniczeń. W dół — klub z drużyną w Ekstraklasie/I/II lidze: do 22 lat bez limitu, starsi do 450 min w rundzie w wyższym zespole; klub z III ligi i niżej: kto rozegrał 2/3 meczów wyższego zespołu, nie zagra w niższym{/^Pomorskie/.test(s.sciezka ?? "") ? " (Pomorski ZPN: do 21 lat zwolnieni)" : ""}. Zasada 48 h: powołany nie zagra w tej kolejce w swoim zespole.
       </Text>
       {grupy.map(({ zespol, zawodnicy }) => (
         <View key={zespol.id} style={{ marginTop: 8 }}>

@@ -21,7 +21,8 @@ import type { HistoriaUefa, MeczU, Rozg, SezonUefa } from "./typy";
 import { dodajDni, hasz, iso, poisson, rng } from "./los";
 import { NAZWA_R, nazwaEtapu } from "./dostep";
 import { obsadaSezonu, klubPoId, type PolskiKandydat } from "./obsada";
-import { doszedl, lambdy, przetworzDo, utworzSezon, ROZG, rywaleLP, tabelaLP, tekstWyniku, wspSezonuKraju, wynikPary, type Kontekst, type Silnik, type WynikU } from "./symulacja";
+import { doszedl, lambdy, przetworzDo, utworzSezon, ROZG, rywaleLP, tabelaLP, tekstWyniku, wspSezonuKraju, wynikPary, type Kontekst, type Silnik, type WynikU, type ZawodnikSkladu } from "./symulacja";
+import { ALIASY_DANYCH } from "../../data/kluby-europejskie";
 import { KRAJE } from "./wspolczynniki";
 import { MIN_MIEJSC, kategoriaStadionu, karaPirotechnika, pauzaZaZolta, varWMeczu, wymaganaKategoria, ZASADY_MECZU } from "./regulamin";
 import { fmtEur, zl } from "./premie";
@@ -77,6 +78,7 @@ export function dzienUefa(s: StanGry, data: Date) {
   const rok = rokJesieni(s.sezon); const dzis = iso(data);
   if (s.uefa && s.uefa.rok !== rok) { if (s.uefa.rok < rok) domknijSezon(s, s.uefa); s.uefa = undefined; }
   if (!s.uefa) s.uefa = nowySezonGry(s, rok, dzis);
+  void wczytajKadryEuro();
   const sz = s.uefa;
   const mk = KLUCZ(s.mojKlub);
   sz.mojKlub = !sz.pozno && sz.uczestnicy[mk] ? mk : undefined;
@@ -122,7 +124,23 @@ function silnikGry(s: StanGry): Silnik {
     graj: (m, sz, k) => (sz.mojKlub && (m.d === sz.mojKlub || m.g === sz.mojKlub) && s.kluby[s.mojKlub] ? grajGracza(s, sz, m, k) : undefined),
     sila: (k) => { const id = idGry(k); return id && s.kluby[id] ? silaKlubu(s, id) : undefined; },
     poMeczu: (m, sz) => { if (m.d.startsWith("pl:") || m.g.startsWith("pl:")) otoczenie(s, sz, m); },
+    kadra: (k, sz) => kadraDoSkladu(s, sz, k),
   };
+}
+const imieN = (imie: string | undefined, nazwisko: string) => (imie ? `${imie[0]}. ${nazwisko}` : nazwisko);
+/** Kadra do składu i strzelców: polskie kluby i kluby-goście — zawodnicy świata gry; zagraniczne — prawdziwe kadry (leniwie). */
+function kadraDoSkladu(s: StanGry, sz: SezonUefa, k: string): ZawodnikSkladu[] | undefined {
+  const id = idGry(k) ?? sz.goscie?.[k];
+  if (id && s.kluby[id]) return s.kluby[id].zawodnicy.map((x) => s.zawodnicy[x]).filter((z) => z && !(z.kontuzja > 0))
+    .sort((a, b) => (b.umiej ?? 0) - (a.umiej ?? 0)).map((z) => ({ n: imieN(z.imie, z.nazwisko), poz: z.pozycja as ZawodnikSkladu["poz"], ...(z.numer ? { nr: z.numer } : {}) }));
+  const w = kadryWszystkie?.[k] ?? kadryWszystkie?.[ALIASY_DANYCH[k]];
+  return w?.length ? w.map(([imie, nazwisko, , , poz, , nr]) => ({ n: imieN(imie, nazwisko), poz, ...(nr ? { nr } : {}) })) : undefined;
+}
+/** Wszystkie prawdziwe kadry (data/kluby-europejskie/kadry.ts — ładowane w tle przy pierwszym dniu sezonu UEFA). */
+let kadryWszystkie: Record<string, import("../../data/kluby-europejskie/typyRealne").WierszKadryEuro[]> | null = null;
+let kadryObietnica: Promise<unknown> | null = null;
+export function wczytajKadryEuro(): Promise<unknown> {
+  return (kadryObietnica ??= import("../../data/kluby-europejskie/kadry").then((m) => { kadryWszystkie = m.KADRY; }, () => { kadryObietnica = null; }));
 }
 const nazwaDlaSedziow = (r: Rozg, m: MeczU) => (m.e === "F" ? "Finał" : m.e === "LP" ? "Faza ligowa" : m.e === "POM" || m.e === "POL" ? "Runda play-off eliminacji" : m.e.startsWith("Q") ? `${m.e[1]}. runda eliminacji` : nazwaEtapu(r, m.e));
 function sedziaUefa(sz: SezonUefa, m: MeczU) {
@@ -199,7 +217,7 @@ const KADRY_REALNE = new Map<string, import("../../data/kluby-europejskie/typy")
 const kadraWToku = new Set<string>();
 function wczytajKadre(k: string) {
   if (KADRY_REALNE.has(k) || kadraWToku.has(k)) return; kadraWToku.add(k);
-  Promise.all([import("../klubyEuropejskieRealne"), import("../../data/kluby-europejskie")]).then(([m, d]) => m.kadraKlubuEuro(d.ALIASY_DANYCH[k] ?? k)).then((l) => { KADRY_REALNE.set(k, l); }, () => { KADRY_REALNE.set(k, []); });
+  import("../klubyEuropejskieRealne").then((m) => m.kadraKlubuEuro(ALIASY_DANYCH[k] ?? k)).then((l) => { KADRY_REALNE.set(k, l); }, () => { KADRY_REALNE.set(k, []); });
 }
 /** Kluby-gości dla najbliższych meczów klubu gracza (potrzebne do meczu na żywo). Prawdziwa kadra wczytywana w tle;
  *  gdy nie zdąży (≤ 2 dni do meczu) — skład generowany z puli imion federacji. */
@@ -303,7 +321,9 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   const rywN = sz.uczestnicy[rk]?.nazwa ?? s.kluby[rywId]?.nazwa;
   wiad(s, `⭐ ${NAZWA_R[m.r]} (${etapTxt}): ${s.kluby[domId].nazwa} — ${s.kluby[goscId].nazwa} ${w.gd}:${w.gg}${dg ? " po dogrywce" : ""}${kk ? ` (karne ${kk[0]}:${kk[1]})` : ""}${liveOk ? " — obejrzany na żywo" : ""}.${sedziaTxt ? ` Sędzia: ${sedziaTxt}.` : ""}`);
   void rywN;
-  return { gd: w.gd, gg: w.gg, ...(dg ? { dg } : {}), ...(kk ? { k: kk } : {}), zolte: zol, czerwone: cz, ...(sedziaTxt ? { sedzia: sedziaTxt } : {}) };
+  const strz: [number, 0 | 1, string][] = [];
+  for (const e of w.zdarzenia ?? []) if (e.typ === "gol" || e.typ === "samoboj") { const z = s.zawodnicy[e.zawodnikId]; const strona: 0 | 1 = e.klubId === domId ? 0 : 1; strz.push([e.min, strona, e.typ === "samoboj" || !z ? "samobójczy" : imieN(z.imie, z.nazwisko)]); }
+  return { gd: w.gd, gg: w.gg, ...(dg ? { dg } : {}), ...(kk ? { k: kk } : {}), zolte: zol, czerwone: cz, ...(sedziaTxt ? { sedzia: sedziaTxt } : {}), ...(strz.length ? { strz } : {}) };
 }
 
 // ——————————————————————— premie, wiadomości, widok s.europa ———————————————————————

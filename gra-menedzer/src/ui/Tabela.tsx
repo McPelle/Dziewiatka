@@ -152,7 +152,7 @@ export function Tabela({ s }: { s: StanGry }) {
               strefy.awans ? `Zielone: awans bezpośredni (${strefy.awans})` : "",
               strefy.barazA ? `niebieskie: baraż o awans (${strefy.barazA[0] === strefy.barazA[1] ? strefy.barazA[0] : `${strefy.barazA[0]}–${strefy.barazA[1]}`}. miejsce)` : "",
               strefy.barazU ? `pomarańczowe: baraż o utrzymanie z ${s.ligi[poziom] ? `drużyną z niższej ligi (${nazwaLigi(s.ligi[poziom].nazwa)})` : "drużyną z niższej ligi"} (${strefy.barazU[0] === strefy.barazU[1] ? strefy.barazU[0] : `${strefy.barazU[0]}–${strefy.barazU[1]}`}.)` : "",
-              strefy.spadek ? `czerwone: spadek (${strefy.spadek}${poziom === 4 && /3\.? ?Liga/i.test(liga.nazwa) ? " bazowo — liczba zależy od spadkowiczów z 2. Ligi, VI/78 art. 11 III ust. 4" : ""})` : "",
+              strefy.spadek ? `czerwone: spadek (${strefy.spadek}${poziom === 4 && /3\.? ?Liga/i.test(liga.nazwa) ? " bazowo — rośnie o spadkowiczów z 2. Ligi z województw tej grupy" : ""})` : "",
             ].filter(Boolean).join(" · ")}</Text>
             <ZasadyLigi s={s} poziom={poziom} />
             <View style={st.karta}>

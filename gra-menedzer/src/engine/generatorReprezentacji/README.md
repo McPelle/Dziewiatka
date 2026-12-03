@@ -119,8 +119,12 @@ rejestrujStrojeRywali((kraj, kat) => ({ dom: { baza, spodenki, getry }, wyj: {..
 
 - Komplety 2026 (dostawca 2009–2026; od 2027 nowy dostawca, projekty nieopublikowane — do ich publikacji gra używa 2026): domowy biały,
   czerwony dekolt V, czerwone panele boczne, czerwone spodenki, białe getry; wyjazdowy ciemnoczerwony (Noble Red) z jaśniejszym wzorem,
-  spodenki i getry czerwone. Trzeciego kompletu w cyklu 2026 nie było. Bramkarski 1 — zielony z żółtym zygzakiem (pewność NV);
-  bramkarskie 2 i 3 — brak publicznych danych, komplety zastępcze oznaczone w UI.
+  spodenki i getry czerwone. Trzeciego kompletu w cyklu 2026 nie było — gra dodaje „Rezerwowy (cały biały)” (nawiązanie do 1982
+  i 2014–2015), zakładany tylko przy braku kontrastu. Bramkarski 1 — zielony z żółtym zygzakiem (pewność NV);
+  bramkarskie 2 (czarny) i 3 (pomarańczowy) — brak publicznych danych, komplety gry.
+- ŻADNYCH ŹRÓDEŁ W UI: gracz widzi tylko `opis` (naturalny tekst: „Biała koszulka…, czerwone spodenki, białe getry”).
+  `zrodla`, `pewnosc`, `uwaga`, `producent`, `ograniczenia` to pola wewnętrzne — nie renderować. Tester skanuje `src/ui/reprezentacje/*.tsx`
+  i teksty modułu (URL, wikipedia, infobox, kody _pol…, „art. N”, RSTP, „potwierdzone”, „źródło”).
 - Kadry młodzieżowe: te same wzory (infoboksy Wikipedii U-21 i U-17), pozostałe — przyjęte (NV).
 - Rysowane generatorem strojów 3D (`ui/StrojSvg` → `ui/three/stroj3d.ts`), herb: `herbKadryUri()` (własny SVG), bez znaku producenta
   i bez reklam (zasady reklam: `generatorReklamStroju`, rodzaj „reprezentacja”), naszywka rozgrywek z `generatorNaszywek` (LN, el. EURO, el. MŚ).

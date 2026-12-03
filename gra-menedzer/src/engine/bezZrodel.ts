@@ -9,19 +9,35 @@
 
 const SERWISY = "90minut|regiowyniki|łączy ?nas ?piłka|laczynaspilka|kassiesa|transfermarkt|openstreetmap|\\bOSM\\b|rsssf|worldfootball|eu-football|national-football-teams|soccerway|flashscore|footballdatabase|stadionowioprawcy|wikipedi\\w*|wikidan\\w*|wikidat\\w*|wikimedi\\w*|\\bCommons\\b|en\\.wiki\\w*|infobo[kx]\\w*";
 const DOMENA = "(?:https?:\\/\\/\\S+|\\bwww\\.\\S+|\\b(?!R-GOL\\.com)[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9-]+)*\\.(?:com\\.pl|org\\.pl|pl|com|org|net|eu)\\b(?:\\/\\S*)?)";
-const ARTYKUL = "(?:\\b(?:UEFA|FIFA|PZPN|RSTP)\\s+)?\\bart\\.\\s*\\d[\\w.¹²]*(?:\\s*(?:[IVX]+|§\\s*\\d[\\d.–-]*|ust\\.\\s*[\\d–-]+\\w*|pkt\\.?\\s*[\\d.]+\\w*|lit\\.\\s*\\w+)|\\s*[,–-]\\s*\\d[\\w.]*)*(?:\\s+(?:RSTP(?:\\s+FIFA)?|Regulaminu[^,.;)]*|Podręcznika[^,.;)]*|FIFA|UEFA))?";
+const ARTYKUL = "(?:\\b(?:UEFA|FIFA|PZPN|RSTP|u\\.w\\.t\\.p\\.a\\.|ustawa \\w+)[\\s,]+)?\\bart\\.\\s*\\d[\\w.¹²]*(?:\\/\\d+)?(?:\\s*(?:[IVX]+(?:\\s*[–-]\\s*[IVX]+)?\\b|§\\s*\\d[\\d.–-]*|ust\\.\\s*[\\d–-]+\\w*|pkt\\.?\\s*[\\d.]+\\w*|lit\\.\\s*\\w+)|\\s*[,–-]\\s*(?:\\d[\\w.]*|[IVX]+\\b))*(?:\\s+(?:RSTP(?:\\s+FIFA)?|Regulaminu[^,.;)]*|Podręcznika[^,.;)]*|FIFA|UEFA))?";
 const PARAGRAF = "§\\s*\\d[\\d.–-]*\\w*(?:\\s*ust\\.\\s*[\\d–-]+\\w*)*(?:\\s+uchwały\\s+(?:PZPN\\s+)?[IVXL]{1,6}\\/\\d{1,4})?";
+const NR_UEFA = "\\b(?:UEFA|FIFA)\\s+\\d{1,2}\\.\\d{2}\\w*(?:\\s*[–\\/-]\\s*\\d+(?:\\.\\d+)?)?";
 const UCHWALA = "(?:\\b(?:uchwał[aąyi]|Uchwała)\\s+(?:nr\\s+)?(?:PZPN\\s+|Zarządu\\s+\\S+\\s+)?)?\\b(?:\\d+\\/)?[IVXL]{1,6}\\/\\d{1,4}(?:\\/\\d{4})?\\b";
 
 /** Czy fragment jest przypisem / źródłem (do wycięcia w całości). */
 const PRZYPIS = new RegExp([
   "źródł|zrodl", "\\bwg\\s+(?:" + SERWISY + "|" + DOMENA + "|infoboxu|źródła|danych|oryginał\\w*|artykułu)", SERWISY, DOMENA,
-  "\\bart\\.\\s*\\d", "§", "\\bust\\.\\s*\\d", "\\bpkt\\.?\\s*\\d", UCHWALA, "\\bAneks\\w*\\s+nr", "\\bzał\\.\\s*\\d",
+  "\\bart\\.\\s*\\d", "§", NR_UEFA, "\\bust\\.\\s*\\d", "\\bpkt\\.?\\s*\\d", UCHWALA, "\\bAneks\\w*\\s+nr", "\\bzał\\.\\s*\\d",
   "potwierdz", "wyszukiwark", "nie znaleziono", "\\bRSTP\\b", "Podręcznik\\w*\\s+(?:PZPN|\\d)", "Regulamin\\w*\\s+(?:Rozgrywek\\s+)?\\S*ZPN\\s+\\d{4}", "(?:^|\\s)_[a-z]{2,}\\d+\\w*",
 ].join("|"), "i");
 
 /** Zdania, które są notatką z researchu, a nie treścią gry — usuwane w całości. */
 const NOTATKA = /źródł|zrodl|wyszukiwark|nie znaleziono|\bpotwierdzon|infobo|wikipedi|wikidan|serwer nie wysyła|certyfikat\w* pośredni/i;
+
+/** Gołe przypisy w tekście (bez nawiasów): „— art. 6 ust. 3”, „§ 13 ust. 1”, „uchwała IX/140”, „wg pzpn.pl”, URL-e. */
+function czyscPrzypisy(t: string): string {
+  t = t.replace(new RegExp(`\\s*[,;—–-]?\\s*\\bwg\\s+(?:${SERWISY}|${DOMENA})(?:\\s*\\([^)]*\\))?`, "gi"), "");
+  t = t.replace(new RegExp(`\\s*[—–-]\\s*(?:${ARTYKUL}|${PARAGRAF}|${NR_UEFA})(?=\\s*[.;,)]|\\s*$)`, "gi"), "");
+  t = t.replace(new RegExp(`(?:\\s*,)?\\s*(?:${ARTYKUL})(?:\\s*:)?`, "gi"), "");
+  t = t.replace(new RegExp(`\\s*${PARAGRAF}`, "g"), "");
+  t = t.replace(new RegExp(`(?:\\s*,)?\\s*${NR_UEFA}`, "g"), "");
+  t = t.replace(new RegExp(`(?:\\s*,)?\\s*${UCHWALA}`, "g"), "");
+  t = t.replace(new RegExp(`\\s*${DOMENA}`, "gi"), "");
+  return t.replace(/^[\s,;:—–-]+|[\s,;:—–-]+$/g, "");
+}
+
+/** Co zostaje z nawiasu po wycięciu przypisu i nie niesie treści („(PZPN)”, „(Podręcznik)”, „(IV)”, „(jak)”). */
+const RESZTKA = /^(?:[IVX]+(?:\s*[–-]\s*[IVX]+)?|lit\.\s*\w+|jak|i|w|\/\d+|PZPN|UEFA|FIFA|ZPN|PLP|RSTP|Podręcznik\w*(?:\s+PZPN)?|Regulamin\w*(?:\s+[\d./ ]+\w*(?:\s+Ligi)?)?|ustawa\s+\w+|u\.w\.t\.p\.a\.|nie reguluj\w*|zał\.?\s*\d*)$/i;
 
 function czyscNawiasy(t: string): string {
   // od najbardziej zagnieżdżonych: (…) i […]
@@ -30,8 +46,8 @@ function czyscNawiasy(t: string): string {
     poprz = t;
     t = t.replace(/\s*([(\[])([^()[\]]*)([)\]])/g, (cale, o: string, w: string, z: string) => {
       const czesci = w.split(/\s*;\s*/);
-      const zostaw = czesci.filter((c) => !PRZYPIS.test(c));
-      if (zostaw.length === czesci.length) return cale.replace(/[([]/, o === "(" ? "\u0001" : "\u0003").replace(/[)\]]$/, z === ")" ? "\u0002" : "\u0004");
+      const zostaw = czesci.map((c) => (PRZYPIS.test(c) ? czyscPrzypisy(c) : c)).filter((c) => c && !PRZYPIS.test(c) && /[\p{L}\d]{2}/u.test(c) && !RESZTKA.test(c));
+      if (zostaw.length === czesci.length && zostaw.every((c, i) => c === czesci[i])) return cale.replace(/[([]/, o === "(" ? "\u0001" : "\u0003").replace(/[)\]]$/, z === ")" ? "\u0002" : "\u0004");
       const s = zostaw.join("; ").trim();
       return s ? ` ${o === "(" ? "\u0001" : "\u0003"}${s}${z === ")" ? "\u0002" : "\u0004"}` : "";
     });
@@ -46,16 +62,14 @@ export function bezZrodel(tekst: string | undefined | null): string {
   if (!PRZYPIS.test(t) && !/\{\{|<ref/i.test(t)) return t;
   t = t.replace(/<ref[^>]*>[\s\S]*?<\/ref>|<ref[^>]*\/>/gi, "").replace(/\{\{[^{}]*\}\}/g, "").replace(/\[https?:[^\]]*\]/g, "");
   t = czyscNawiasy(t);
-  // gołe przypisy poza nawiasami
-  t = t.replace(new RegExp(`\\s*[,;—–-]?\\s*\\bwg\\s+(?:${SERWISY}|${DOMENA})(?:\\s*\\([^)]*\\))?`, "gi"), "");
-  t = t.replace(new RegExp(`\\s*[—–-]\\s*(?:${ARTYKUL}|${PARAGRAF})(?=\\s*[.;,)]|\\s*$)`, "g"), "");
-  t = t.replace(new RegExp(`(?:\\s*,)?\\s*(?:${ARTYKUL})`, "g"), "");
-  t = t.replace(new RegExp(`\\s*${PARAGRAF}`, "g"), "");
-  t = t.replace(new RegExp(`(?:\\s*,)?\\s*${UCHWALA}`, "g"), "");
-  t = t.replace(new RegExp(`\\s*${DOMENA}`, "gi"), "");
-  t = t.replace(new RegExp(`\\s*\\b(?:${SERWISY})\\b`, "gi"), "");
-  // zdania-notatki z researchu
+  // zdania-notatki z researchu (po wycięciu nawiasów, żeby nie tracić zdań z przypisem w nawiasie)
   t = t.split(/(?<=[.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„"])/).filter((z) => !NOTATKA.test(z)).join(" ");
+  // gołe przypisy poza nawiasami
+  const zKropka = /\.\s*$/.test(t);
+  t = czyscPrzypisy(t);
+  t = t.replace(new RegExp(`\\s*\\b(?:${SERWISY})\\b`, "gi"), "");
+  if (zKropka && t && !/[.!?…)"”]$/.test(t)) t += ".";
+  if (/^[a-ząćęłńóśźż]/.test(t) && /^\s*(?:art\.|§)/i.test(tekst)) t = t[0].toUpperCase() + t.slice(1);
   // porządki po wycięciach
   return t
     .replace(/\(\s*[,;:—–-]?\s*\)|\[\s*\]/g, "")
