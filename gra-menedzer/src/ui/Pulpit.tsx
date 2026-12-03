@@ -206,7 +206,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           {/* zapowiedź jak w transmisji: gospodarz — VS — gość */}
           {(() => { const dom = s.kluby[para![0]], gosc = s.kluby[para![1]]; const blok = (k: typeof dom, moj: boolean) => (
             <View style={{ flex: 1, alignItems: "center" }}>
-              <View style={{ padding: 6, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: moj ? "rgba(30,230,143,0.6)" : "rgba(255,255,255,0.14)", ...web({ boxShadow: moj ? "0 0 18px rgba(30,230,143,0.35)" : "0 6px 16px rgba(0,0,0,0.4)" }) }}><Herb klub={k} rozmiar={62} /></View>
+              <View style={{ padding: 6, ...web({ filter: moj ? "drop-shadow(0 0 7px rgba(30,230,143,0.55))" : "drop-shadow(0 5px 7px rgba(0,0,0,0.45))" }) }}><Herb klub={k} rozmiar={62} /></View>{/* herb bez kafelka — „mój” klub: zielona poświata po kształcie herbu */}
               <Text numberOfLines={2} style={{ color: K.tekst, fontWeight: "900", fontSize: 13.5, textAlign: "center", marginTop: 6, textTransform: "uppercase", letterSpacing: 0.3, fontFamily: CZCIONKA }}>{k.nazwa}</Text>
             </View>);
             return (

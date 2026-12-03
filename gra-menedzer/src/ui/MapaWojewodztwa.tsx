@@ -466,11 +466,11 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
             return (
               <View key={p.id} style={{ position: "absolute", left: z.sx - z.r, top: z.sy - z.r, width: d, height: d }}>
                 {mj && <Animated.View pointerEvents="none" style={{ position: "absolute", left: -d * 0.35, top: -d * 0.35, width: d * 1.7, height: d * 1.7, borderRadius: d, borderWidth: 3, borderColor: barwa1, opacity: puls.interpolate({ inputRange: [0, 1], outputRange: [0.85, 0] }), transform: [{ scale: puls.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.25] }) }] }} />}
-                <Pressable onPress={() => wybierz(p)} accessibilityLabel={p.k.nazwa} {...({ dataSet: { znacznik: "1" } } as object)} style={{ width: d, height: d, borderRadius: z.r, alignItems: "center", justifyContent: "center",
-                  backgroundColor: mj ? barwa1 : "rgba(9,17,31,0.88)", borderWidth: mj ? 3 : sel ? 2.5 : ryw ? 2.2 : 1.6,
-                  borderColor: mj ? barwa2 : sel ? "#ffffff" : ryw ? akcent : derby.has(p.id) ? "#ff4d4d" : KOLOR_KAT[p.kat],
-                  ...web({ boxShadow: mj ? `0 0 0 2px #081221, 0 0 16px ${akcent}, 0 4px 10px rgba(0,0,0,0.6)` : ryw ? `0 0 0 1px #081221, 0 0 10px ${akcent}99, 0 3px 8px rgba(0,0,0,0.55)` : "0 2px 6px rgba(0,0,0,0.55)" }) }}>
-                  <Herb klub={p.k} rozmiar={d * (mj ? 0.68 : 0.72)} />
+                <Pressable onPress={() => wybierz(p)} accessibilityLabel={p.k.nazwa} {...({ dataSet: { znacznik: "1" } } as object)} style={{ width: d, height: d, alignItems: "center", justifyContent: "center",
+                  // herb BEZ krążka/kafelka: kategoria, rywal, derby, zaznaczenie i mój klub — kolorowa poświata po kształcie herbu
+                  ...web({ filter: (() => { const kol = mj ? barwa1 : sel ? "#ffffff" : ryw ? akcent : derby.has(p.id) ? "#ff4d4d" : KOLOR_KAT[p.kat]; const r0 = mj ? 2.4 : sel ? 2 : ryw ? 1.8 : 1.3;
+                    return `drop-shadow(0 0 ${r0}px ${kol}) drop-shadow(0 0 ${r0}px ${kol})${mj ? ` drop-shadow(0 0 8px ${akcent})` : ""} drop-shadow(0 2px 3px rgba(0,0,0,0.6))`; })() }) }}>
+                  <Herb klub={p.k} rozmiar={d * (mj ? 0.92 : 0.9)} />
                 </Pressable>
                 {p.dokl === "miejscowość" && r.z > zFit * 2.2 ? <View pointerEvents="none" style={{ position: "absolute", right: -2, bottom: -2, width: 7, height: 7, borderRadius: 4, backgroundColor: "#9db0c6", borderWidth: 1, borderColor: "#081221" }} /> : null}
               </View>);

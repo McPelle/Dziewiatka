@@ -58,7 +58,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 26, flexGrow: 1, justifyContent: "center" }}>
         {klub ? (
           <Pressable onPress={naKontynuuj} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", opacity: pressed ? 0.96 : 1, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: "0 6px 0 #9c6a07, 0 16px 30px rgba(0,0,0,0.5), 0 0 24px rgba(255,206,71,0.35), inset 0 2px 0 rgba(255,255,255,0.75)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
-            <View style={{ borderRadius: 10, backgroundColor: "rgba(0,0,0,0.12)", padding: 3 }}><Herb klub={klub} rozmiar={36} /></View>
+            <View style={{ padding: 3 }}><Herb klub={klub} rozmiar={36} /></View>
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={{ color: K.naZlocie, fontSize: 11.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", fontFamily: CZCIONKA }}>Kontynuuj karierę</Text>
               <Text numberOfLines={1} style={{ color: K.naZlocie, fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>{klub.nazwa}</Text>

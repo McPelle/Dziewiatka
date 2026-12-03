@@ -5,6 +5,7 @@
 //   npx tsx scripts/swiat-reprezentacji/tester.ts --gra 1     # pełna gra (dalejDzien) przez 1 sezon: przerwy ligowe w oknach FIFA,
 //                                                             # powołani nie grają w klubie, wnioski o przełożenie (I–III liga)
 //   npx tsx scripts/swiat-reprezentacji/tester.ts --gra 1 --liga 2  # jw., Twój klub w I lidze (wnioski o przełożenie, art. 18)
+//   npx tsx scripts/swiat-reprezentacji/tester.ts --gra 1 --ziarno 7 # jw., powtarzalnie (Math.random z ziarna)
 //   npx tsx scripts/swiat-reprezentacji/tester.ts --pokaz ms2030   # wypisz edycję (grupy, drabinka)
 //
 // Sprawdza: liczby drużyn i podział miejsc konfederacji w turniejach, formułę SUM (przykład FIFA 1300/1500 → 1317/1483),
@@ -25,6 +26,9 @@ const opt = (n: string, d?: string) => { const i = argv.indexOf(`--${n}`); retur
 const LATA = Number(opt("lata", "4")); const LIGA = Number(opt("liga", "1")); const GRA = Number(opt("gra", "0")); const POKAZ = opt("pokaz");
 console.warn = () => {};
 process.env.SWIAT_DEBUG = "1";
+// --ziarno Z: deterministyczna losowość silnika (mulberry32 zamiast Math.random) — powtarzalny przebieg pełnej gry
+const ZIARNO = opt("ziarno");
+if (ZIARNO !== undefined) { let a = Number(ZIARNO) >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const bledy: string[] = []; const uwagi: string[] = [];
 const ok = (w: boolean, t: string) => { if (!w) bledy.push(t); };
 const nowyStan = (): StanGry => { const s = nowaGra("Tester"); rozpocznijKariere(s, (s.ligi.find((l) => l.poziom === LIGA) ?? s.ligi[0]).kluby[3]); return s; };
@@ -58,9 +62,10 @@ if (GRA > 0) {
       s.zarzad = Math.max(s.zarzad, 70); s.zwolniony = false; ustawAutoBadania(s, true);
       const k0 = s.kolejka; const mecze0: Record<string, number> = {}; for (const z of Object.values(s.zawodnicy)) mecze0[z.id] = z.mecze;
       // powołania znane w chwili rozgrywania kolejki (gra rozgrywa kolejkę wszystkich lig naraz — w dniu kalendarza Twojej ligi;
-      // powołanie ogłoszone później nie może jeszcze wyłączyć zawodnika)
+      // powołanie ogłoszone później nie może jeszcze wyłączyć zawodnika). Tylko powołania wiążące (obowiązkowe, nie lista rezerwowa,
+      // bez zwolnienia) — zawodnik z listy rezerwowej U-19 dopisany potem do kadry U-20 to powołanie „ogłoszone później”, nie błąd.
       const znane = new Map<string, Set<string>>();
-      for (const l of s.ligi) { if (!l.terminarz?.length || k0 >= l.terminarz.length) continue; const d = iso(dateKolejki(s.sezon, l.terminarz.length, k0, kalendarzSzczebla(l.nazwa, l.poziom))); if (!znane.has(d)) znane.set(d, new Set(powolaniNaDzien(s, d).map((p) => p.zawodnikId))); }
+      for (const l of s.ligi) { if (!l.terminarz?.length || k0 >= l.terminarz.length) continue; const d = iso(dateKolejki(s.sezon, l.terminarz.length, k0, kalendarzSzczebla(l.nazwa, l.poziom))); if (!znane.has(d)) znane.set(d, new Set(powolaniNaDzien(s, d).filter((p) => p.obowiazkowe && !p.rezerwowy && !p.zwolniony).map((p) => p.zawodnikId))); }
       const t = isoZNr(nrDnia(dataGry(s)));
       try { dalejDzien(s); } catch (e) { bledy.push(`dalejDzien ${t}: ${(e as Error).stack?.split("\n").slice(0, 5).join(" | ")}`); break; }
       if (s.kolejka === k0) continue;
@@ -76,7 +81,7 @@ if (GRA > 0) {
         for (const p of powolaniNaDzien(s, d)) {
           if (p.rezerwowy || p.zwolniony || !p.obowiazkowe) continue; const z = s.zawodnicy[p.zawodnikId]; if (!z || !l.kluby.includes(z.klubId ?? "")) continue;
           if (z.klubId === s.mojKlub && zgoda) continue; sprawdzonych++;
-          if (z.mecze > (mecze0[z.id] ?? 0)) { if (znane.get(d)?.has(z.id) || z.klubId === s.mojKlub) grali.push(`${d} ${z.nazwisko} (${p.kraj} ${p.kat}, poziom ${l.poziom})`); else pozniej++; }
+          if (z.mecze > (mecze0[z.id] ?? 0)) { if (znane.get(d)?.has(z.id) || z.klubId === s.mojKlub) grali.push(`${d} ${z.nazwisko} (${p.kraj} ${p.kat}, poziom ${l.poziom}${z.klubId === s.mojKlub ? ", Twój klub" : ""}; niedostępny: ${s.niedostepni[z.id] ?? "—"}; w XI gracza: ${s.taktyka.sklad.includes(z.id) ? "tak" : "nie"}; zgrupowanie ${p.od}–${p.do})`); else pozniej++; }
         }
       }
     }

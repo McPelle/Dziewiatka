@@ -153,11 +153,11 @@ EMBLEMATY = [
      "strona": "https://www.mzpn.pl/pobierz/logo-decathlon-4-liga-mazowiecka/"},
     {"woj": "maz", "klucz": "maz_v1", "dokladnie": ["V liga — mazowiecka (gr. I)"], "url": _MZ + "5Liga-1-sponsor.png", "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/"},
     {"woj": "maz", "klucz": "maz_v2", "dokladnie": ["V liga — mazowiecka (gr. II)"], "url": _MZ + "5Liga-2-sponsor.png", "strona": "https://www.mzpn.pl/wszystkie-mazowieckie-ligi-z-nowymi-emblematami/"},
-    *[{"woj": "maz", "klucz": "maz_okr_" + slug_(g), "dokladnie": [f"Klasa okręgowa — mazowiecka ({g})"], "url": _MZK + "LO.zip", "zip": f"LO {_MZ_GR[g]}.png",
+    *[{"woj": "maz", "klucz": "maz_okr_" + slug_(g), "dokladnie": [f"Klasa okręgowa — mazowiecka ({g})"], "url": _MZK + "LO.zip", "zip": f"LO {_MZ_GR[g]}.png", "bialeTlo": True,
        "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/"} for g in ["Ciechanów-Ostrołęka", "Płock", "Radom", "Siedlce", "Warszawa I", "Warszawa II"]],
-    *[{"woj": "maz", "klucz": "maz_a_" + slug_(g), "dokladnie": [f"Klasa A — mazowiecka ({g})"], "url": _MZK + "A-klasa-.zip", "zip": f"{v}.png",
+    *[{"woj": "maz", "klucz": "maz_a_" + slug_(g), "dokladnie": [f"Klasa A — mazowiecka ({g})"], "url": _MZK + "A-klasa-.zip", "zip": f"{v}.png", "bialeTlo": True,
        "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/"} for g, v in _MZ_A.items()],
-    *[{"woj": "maz", "klucz": "maz_b_" + slug_(g), "dokladnie": [f"Klasa B — mazowiecka ({g})"], "url": _MZK + "B-klasa.zip", "zip": f"{v}.png",
+    *[{"woj": "maz", "klucz": "maz_b_" + slug_(g), "dokladnie": [f"Klasa B — mazowiecka ({g})"], "url": _MZK + "B-klasa.zip", "zip": f"{v}.png", "bialeTlo": True,
        "strona": "https://www.mzpn.pl/keeza-z-nowym-logo-aktualizacja-identyfikacji-wizualnej-rozgrywek-mzpn/"} for g, v in _MZ_B.items()],
     # WIELKOPOLSKIE — wielkopolskizpn.pl/logotypy-rozgrywek (wersje na ciemne tło)
     {"woj": "wlkp", "klucz": "wlkp_iv", "wzor": r"^IV liga wielkopolska", "url": _WZ + "507/logo-podstawowe-ciemne-tlo-png-2980.png", "strona": "https://wielkopolskizpn.pl/logotypy-rozgrywek"},
@@ -297,6 +297,10 @@ def ligi():
         if b is not None:
             if e.get("naroznik"):
                 im = popraw_naroznik(im)
+            if e.get("bialeTlo"):  # emblemat na białej karcie (Keeza MZPN: okręgówka, A, B) — karta to tło, jak w IV/V lidze MZPN
+                if max(im.size) > 1600:  # zalewanie tła w Pythonie — najpierw rozsądny rozmiar (wynik i tak ≤ MAKS)
+                    s = 1600 / max(im.size); im = _premul(im, (round(im.width * s), round(im.height * s)))
+                im = z_bialego(do_bajtow(im))
             a = np.array(im)
             if (a[..., 3] < 250).mean() > 0.05:
                 if max(im.size) > 2400:  # pliki drukarskie (np. 3640×6579) — najpierw zmniejszyć

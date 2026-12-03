@@ -1,0 +1,91 @@
+{
+"Czarni-Góral Żywiec": {
+"barwy": [
+"#e30613",
+"#0057b8"
+],
+"karta": "czarni-goral-zywiec",
+"opis": "czerwono-czarno-niebieskie",
+"rok": 2001
+},
+"Fablok Chrzanów": {
+"barwy": [
+"#ffffff",
+"#0057b8"
+],
+"karta": "fablok-chrzanow",
+"opis": "biało-niebiesko-żółte"
+},
+"Kosa Konstancin (Konstancin-Jeziorna)": {
+"barwy": [
+"#ffffff",
+"#e30613"
+],
+"karta": "kosa-konstancin-konstancin-jeziorna",
+"opis": "biało-czerwone",
+"rok": 2001
+},
+"LKS Marcinowice": {
+"karta": "lks-marcinowice",
+"rok": 2011
+},
+"Ner Poddębice": {
+"barwy": [
+"#ffffff",
+"#008a3e",
+"#e30613"
+],
+"karta": "ner-poddebice",
+"opis": "biało-zielono-czerwone",
+"rok": 1958
+},
+"Pogoń 1945 Staszów": {
+"barwy": [
+"#ffd700",
+"#008a3e"
+],
+"karta": "pogon-1945-staszow",
+"opis": "żółto-zielono-czarne",
+"rok": 2005
+},
+"Syrena Zbąszynek": {
+"barwy": [
+"#14213d",
+"#e30613"
+],
+"karta": "syrena-zbaszynek",
+"opis": "granatowo-biało-czerwone",
+"rok": 1945
+},
+"Słowianin Wolibórz": {
+"karta": "slowianin-woliborz",
+"rok": 1946
+},
+"Słowik Olkusz": {
+"karta": "slowik-olkusz"
+},
+"Warmia Olsztyn": {
+"barwy": [
+"#800020",
+"#14213d"
+],
+"karta": "warmia-olsztyn",
+"opis": "bordowo-granatowo-białe"
+},
+"Zaborze Zabrze": {
+"barwy": [
+"#ffffff",
+"#008a3e"
+],
+"karta": "zaborze-zabrze",
+"opis": "biało-zielone"
+},
+"ŁAF Łódź": {
+"barwy": [
+"#000000",
+"#e30613"
+],
+"karta": "laf-lodz",
+"opis": "czarno-czerwone"
+}
+}

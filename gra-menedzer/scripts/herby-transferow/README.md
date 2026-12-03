@@ -12,7 +12,16 @@ klubach zagranicznych („Bodø/Glimt”), klubach spoza wybranego regionu i naz
   2. plik herbu po nazwie (`data/herbyNazwy.ts`, wszystkie województwa — także kluby spoza regionu kariery),
   3. normalizacja: diakrytyki, wielkość liter, interpunkcja, `[[…]]`, „(Split)” → „Split”, „(asystent)” → pominięte,
      znaczniki rezerw (II, III, B, 2, U-19, Castilla, Jong, Primavera…), rok w nazwie, prefiksy (FC, FK, KS, MKS, LKS…),
-     nazwa bez miejscowości („Chojniczanka” → jedyny klub o tym początku), aliasy (`dane/aliasy.json`),
+     nazwa bez miejscowości („Chojniczanka” → jedyny klub o tym początku), aliasy (`dane/aliasy.json`), kropki w skrótach
+     („U.S. Salernitana” = „US Salernitana”), pełne nazwy oficjalne („Koninklijke …”, „… Kulübü”, greckie „AO/AE/APS/GS …”),
+  3a. **warianty nazwy** (`wariantyNazwy`): szkoły i akademie klubów → herb klubu macierzystego („SI Arka Gdynia”, „SSM Wisła
+     Płock”, „APN GKS Tychy”, „MOSP Jagiellonia Białystok”, „MSPN Górnik Zabrze”, „UKS SMS Stal Mielec”, „AP ŁKS Łódź”,
+     „KSZO Junior Ostrowiec Świętokrzyski”, „Zagłębie Lubin Future”), dawne nazwy miast i polskie egzonimy („Stargard
+     Szczeciński” → „Stargard”, „Zurych” → „Zürich”), człony sponsorskie i łączone („Pogoń-Ekolog Zduńska Wola”,
+     „Finishparkiet Drwęca …”, „Chojniczanka II/Jantar Pawłowo” — tylko gdy wynikiem jest polski herb), rok w środku nazwy,
+     dopisane miasto („1.FC Slovácko Uherské Hradiště” → „1. FC Slovácko”, tylko dokładnie),
+  3b. kluby z regionów ładowanych leniwie (klasy A/B Małopolski) — `HERBY_DODATKOWE` w `data/herbyZagraniczne.ts`,
+     plik herbu ma pierwszeństwo przed emblematem, gdy to ten sam klub („Odra Wodzisław Śląski” ↔ „WTS Odra …”),
   4. kluby spoza świata (`data/herbyZagraniczne.ts`, ~2,5 tys.) → **emblemat gry w prawdziwych barwach klubu**
      (ten sam generator co `HerbEuro` w pucharach — zasada projektu dla klubów zagranicznych, `data/europa-kluby.ts`),
   5. barwy z danych gry (`data/barwy.ts`), kluby wymyślone przez generatory („LKS Zieloni Mucharz”) — emblemat w barwach,
@@ -54,11 +63,17 @@ transferów** (lista z zgłoszenia użytkownika).
 npx tsx scripts/herby-transferow/tester.ts --bez-symulacji --braki /tmp/braki.json
 python3 -I scripts/herby-transferow/pobierz.py /tmp/braki.json     # Wikidane (CC0): P6364 barwy, P571 rok, P154 logo (nazwa pliku), artykuł enwiki
 python3 -I scripts/herby-transferow/pobierz_dbpedia.py             # zapas: barwy kompletów z infoboksu enwiki przez DBpedia
-python3 -I scripts/herby-transferow/pobierz_kity.py                # zapas: body1/shorts1 z infoboksu en.wikipedia (wolno — limity API)
+python3 -I scripts/herby-transferow/pobierz_kity.py braki.json     # zapas: body1/shorts1 z infoboksu en.wikipedia (index.php?action=raw)
+python3 -I scripts/herby-transferow/pobierz_plwiki.py braki.json   # infoboks pl.wikipedii: barwy (colorbox / słowa „biało-zielone”) → dane/plwiki.json
+npx tsx scripts/herby-transferow/sprawdz_nazwy.ts braki.json --nieznane --zapisz-nieznane reszta.json   # szybki podgląd resolvera bez świata
 npx tsx scripts/herby-transferow/buduj.ts                          # → src/data/herbyZagraniczne.ts
 ```
 
 - `dane/wikidane.json` — wynik pobierania (nazwa → Q, barwy, rok, kraj, logo, enwiki, źródło barw).
+- `dane/plwiki.json` — barwy z infoboksu pl.wikipedii (nazwa → barwy, rok, artykuł, sposób odczytu). Kolejność w `buduj.ts`:
+  ręczne → europa-kluby → kluby europejskie → Wikidane P6364 → pl.wikipedia → komplety en.wikipedii/DBpedii.
+- Wikimedia ogranicza wspólny adres IP (429): skrypty czekają Retry-After, ale nie krócej niż 5, 10, 20… s, i przerywają
+  po serii odmów (dane częściowe zapisane, pamięć podręczna zostaje — wystarczy uruchomić ponownie).
 - `dane/aliasy.json` — ręczne aliasy (tylko ten sam klub: inna pisownia, skrót, nazwa historyczna/sponsorska).
 - `dane/reczne.json` — ręczne barwy `[nazwa, barwa, barwa2, rok, źródło]` (źródło tylko tutaj, nigdy w grze).
 - Pamięć podręczna pobrań: `.dane/` (poza repo). Uczciwy User-Agent, odstępy, Retry-After; blokad nie obchodzimy.

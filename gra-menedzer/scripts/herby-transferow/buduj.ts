@@ -62,6 +62,8 @@ for (const [n, v] of Object.entries(wd)) if (v.barwy?.length && zWdOf(v as { zro
 const pl = czytaj<Record<string, { barwy?: string[]; rok?: number }>>(join(KAT, "dane/plwiki.json"), {});
 let zPl = 0;
 for (const [n, v] of Object.entries(pl)) if (v.barwy?.length) { const przed = wyn.size; dodaj(n, v.barwy[0], v.barwy[1], v.rok || wd[n]?.rok); if (wyn.size > przed) zPl++; }
+// 4b') katalog futbolowe.abceo.pl (pobierz_abceo.py) — polskie kluby spoza danych gry, barwy z opisu karty
+for (const [n, v] of Object.entries(czytaj<Record<string, { barwy?: string[]; rok?: number }>>(join(KAT, "dane/abceo.json"), {}))) if (v.barwy?.length) { const przed = wyn.size; dodaj(n, v.barwy[0], v.barwy[1], v.rok); if (wyn.size > przed) zPl++; }
 for (const [n, v] of Object.entries(wd)) if (v.barwy?.length) { const przed = wyn.size; dodaj(n, v.barwy[0], v.barwy[1], v.rok); if (wyn.size > przed) zWd++; }
 // Kluby z danych regionu (Małopolska: ligi okręgowe i klasy PPN ładowane leniwie) z kluczem herbu — nazwa → plik herbu,
 // gdy nie ma ich w data/herbyNazwy.ts (np. „Soła Oświęcim” z klasy A, „Bolesław Bukowno”).
@@ -90,4 +92,4 @@ ${Object.entries(aliasy).sort((a, b) => a[0].localeCompare(b[0], "pl")).map(([a,
 };
 `;
 writeFileSync(join(GRA, "src/data/herbyZagraniczne.ts"), tekst);
-console.log(`src/data/herbyZagraniczne.ts: klubów ${lista.length} (z Wikidanych ${zWd}, z pl.wikipedii ${zPl}), herbów dodatkowych ${Object.keys(herbyDod).length}, aliasów ${Object.keys(aliasy).length}, ${(tekst.length / 1024).toFixed(0)} KB`);
+console.log(`src/data/herbyZagraniczne.ts: klubów ${lista.length} (z Wikidanych ${zWd}, z pl.wikipedii/abceo ${zPl}), herbów dodatkowych ${Object.keys(herbyDod).length}, aliasów ${Object.keys(aliasy).length}, ${(tekst.length / 1024).toFixed(0)} KB`);

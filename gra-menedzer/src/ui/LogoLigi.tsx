@@ -75,27 +75,15 @@ export function nazwaLogoSzczebla(grupy: string[], zapas: string): string {
   const z0 = znak(grupy[0]);
   return z0 != null && grupy.every((n) => znak(n) === z0) ? grupy[0] : zapas;
 }
-/** Plakietka logo: tło i obrys z generatora kontrastu (scripts/loga-lig/kontrast.py → src/data/kontrastLogoLig.ts), żeby emblemat
- *  NIGDY nie zlewał się z tłem interfejsu. `plakietka`: true = zaokrąglony kafelek, "kolo" = okrągła odznaka (np. róg herbu). */
-const BEZ_TLA = true;
+/** Emblemat ligi/ZPN/pucharu zawsze BEZ TŁA (decyzja gracza: jak oryginały wycięte z tła — bez kafelka, obrysu i cienia-pudełka).
+ *  Prop `plakietka` (true / "kolo") zostaje dla zgodności wywołań, ale włącza wyłącznie kontrast: cienką poświatę wokół sylwetki
+ *  (halo z generatora kontrastu scripts/loga-lig/kontrast.py → src/data/kontrastLogoLig.ts; logo bez wpisu — pomiar w przeglądarce).
+ *  Strażnik (scripts/herby-audyt-tla/regula.ts, reguła „herb-tlo”) blokuje ponowne dodanie tła za emblematem. */
 export type RodzajPlakietki = boolean | "kolo";
-function Plakietka({ plik, src, rodzaj, szer, wys, rozmiar, cien, children }: { plik?: string; src: unknown; rodzaj: RodzajPlakietki; szer: number; wys: number; rozmiar: number; cien?: boolean; children: (halo?: string, hs?: number) => ReactNode }) {
+function Plakietka({ plik, src, rodzaj, children }: { plik?: string; src: unknown; rodzaj: RodzajPlakietki; szer?: number; wys?: number; rozmiar?: number; cien?: boolean; children: (halo?: string, hs?: number) => ReactNode }) {
   const k = useKontrastLogo(plik, src, !!rodzaj);
   if (!rodzaj) return <>{children()}</>;
-  // Decyzja gracza: emblematy lig i ZPN zawsze BEZ TŁA (jak oryginały wycięte z tła). Kontrast z tłem interfejsu daje tylko
-  // cienka poświata wokół sylwetki (halo z generatora kontrastu; logo ciemne → jasna poświata). Kafelek poniżej nieużywany.
-  // halo/hs liczy scripts/loga-lig/kontrast.py względem ciemnego UI (sylwetka < 3:1 z granatem) — logo bez wpisu: pomiar w przeglądarce
-  if (BEZ_TLA) return <>{children(k.halo, k.hs)}</>;
-  const pad = Math.max(2, Math.round(rozmiar * 0.16));
-  const kolo = rodzaj === "kolo";
-  const bok = kolo ? Math.max(szer, wys) * 1.18 + pad * 2 : 0; // koło mieści prostokąt logo (przekątna ≈ 1,2 × dłuższy bok dla logo ~kwadratowych)
-  return (
-    <View style={[{ alignItems: "center", justifyContent: "center", backgroundColor: k.tlo, borderWidth: Math.max(1, rozmiar / 22), borderColor: k.obrys },
-      kolo ? { width: bok, height: bok, borderRadius: bok / 2 } : { paddingHorizontal: pad, paddingVertical: pad * 0.8, borderRadius: Math.max(4, rozmiar * 0.26) },
-      cien === false ? null : web({ boxShadow: k.jasne ? "0 1px 4px rgba(0,0,0,0.55)" : "0 1px 4px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.10)" })]}>
-      {children(k.halo, k.hs)}
-    </View>
-  );
+  return <>{children(k.halo, k.hs)}</>;
 }
 // poświata: (hs + 1) warstw drop-shadow 0,7 px — im ciemniejsza sylwetka, tym wyraźniejszy jasny kontur
 const stylHalo = (halo?: string, hs = 1) => (halo ? web({ filter: Array.from({ length: Math.min(2, hs + 1) }, () => `drop-shadow(0 0 0.7px ${halo})`).join(" ") }) : null);

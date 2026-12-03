@@ -1,0 +1,577 @@
+{
+ "Lech Poznań": {
+  "en": {
+   "1": "Mikael Ishak",
+   "2": "Radosław Murawski"
+  },
+  "pl": {
+   "1": "Mikael Ishak",
+   "2": "Radosław Murawski",
+   "3": "Antoni Kozubal"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Lech Poznań",
+   "https://pl.wikipedia.org/wiki/Lech Poznań"
+  ]
+ },
+ "Górnik Zabrze": {
+  "en": {
+   "1": "Erik Janža"
+  },
+  "pl": {
+   "1": "Erik Janža"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Górnik Zabrze",
+   "https://pl.wikipedia.org/wiki/Górnik Zabrze"
+  ]
+ },
+ "Jagiellonia Białystok": {
+  "en": {
+   "1": "Taras Romanczuk"
+  },
+  "pl": {
+   "1": "Taras Romanczuk"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Jagiellonia Białystok",
+   "https://pl.wikipedia.org/wiki/Jagiellonia Białystok"
+  ]
+ },
+ "Raków Częstochowa": {
+  "en": {
+   "2": "Stratos Svarnas",
+   "1": "Fran Tudor"
+  },
+  "pl": {
+   "1": "Fran Tudor"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Raków Częstochowa",
+   "https://pl.wikipedia.org/wiki/Raków Częstochowa"
+  ]
+ },
+ "GKS Katowice": {
+  "en": {
+   "1": "Arkadiusz Jędrych"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/GKS Katowice",
+   "https://pl.wikipedia.org/wiki/GKS Katowice"
+  ]
+ },
+ "Legia Warszawa": {
+  "en": {
+   "2": "Rafał Augustyniak",
+   "3": "Paweł Wszołek",
+   "1": "Bartosz Kapustka"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Legia Warsaw",
+   "https://pl.wikipedia.org/wiki/Legia Warszawa"
+  ]
+ },
+ "Zagłębie Lubin": {
+  "en": {
+   "1": "Damian Dąbrowski"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Zagłębie Lubin",
+   "https://pl.wikipedia.org/wiki/Zagłębie Lubin"
+  ]
+ },
+ "Wisła Płock": {
+  "en": {
+   "1": "Łukasz Sekulski"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Wisła Płock",
+   "https://pl.wikipedia.org/wiki/Wisła Płock"
+  ]
+ },
+ "Pogoń Szczecin": {
+  "en": {
+   "1": "Kamil Grosicki"
+  },
+  "pl": {
+   "1": "Kamil Grosicki",
+   "2": "Patryk Dziczek"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Pogoń Szczecin",
+   "https://pl.wikipedia.org/wiki/Pogoń Szczecin"
+  ]
+ },
+ "Radomiak Radom": {
+  "en": {
+   "1": "Rafał Wolski"
+  },
+  "pl": {
+   "1": "Rafał Wolski"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Radomiak Radom",
+   "https://pl.wikipedia.org/wiki/Radomiak Radom"
+  ]
+ },
+ "Korona Kielce": {
+  "en": {
+   "3": "Dawid Błanik",
+   "2": "Nono",
+   "1": "Mariusz Stępiński"
+  },
+  "pl": {
+   "1": "Nono",
+   "2": "Mariusz Stępiński"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Korona Kielce",
+   "https://pl.wikipedia.org/wiki/Korona Kielce"
+  ]
+ },
+ "Motor Lublin": {
+  "en": {
+   "2": "Ivo Rodrigues",
+   "1": "Karol Czubak"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Motor Lublin",
+   "https://pl.wikipedia.org/wiki/Motor Lublin"
+  ]
+ },
+ "Cracovia": {
+  "en": {},
+  "pl": {
+   "1": "Otar Kakabadze"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/MKS Cracovia",
+   "https://pl.wikipedia.org/wiki/Cracovia (piłka nożna)"
+  ]
+ },
+ "Widzew Łódź": {
+  "en": {
+   "2": "Bartłomiej Drągowski",
+   "1": "Juljan Shehu"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Widzew Łódź",
+   "https://pl.wikipedia.org/wiki/Widzew Łódź"
+  ]
+ },
+ "Piast Gliwice": {
+  "en": {
+   "1": "Jakub Czerwiński"
+  },
+  "pl": {
+   "1": "Jakub Czerwiński"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Piast Gliwice",
+   "https://pl.wikipedia.org/wiki/Piast Gliwice"
+  ]
+ },
+ "Wisła Kraków": {
+  "en": {
+   "1": "Alan Uryga",
+   "2": "Ángel Rodado",
+   "3": "Kacper Duda"
+  },
+  "pl": {
+   "1": "Alan Uryga",
+   "2": "Ángel Rodado"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Wisła Kraków",
+   "https://pl.wikipedia.org/wiki/Wisła Kraków"
+  ]
+ },
+ "Śląsk Wrocław": {
+  "en": {
+   "1": "Piotr Samiec-Talar"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Śląsk Wrocław",
+   "https://pl.wikipedia.org/wiki/Śląsk Wrocław"
+  ]
+ },
+ "Wieczysta Kraków": {
+  "en": {
+   "1": "Mikkel Maigaard"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Wieczysta Kraków",
+   "https://pl.wikipedia.org/wiki/Wieczysta Kraków"
+  ]
+ },
+ "Chrobry Głogów": {
+  "en": {
+   "1": "Robert Mandrysz"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Chrobry Głogów",
+   "https://pl.wikipedia.org/wiki/Chrobry Głogów"
+  ]
+ },
+ "ŁKS Łódź": {
+  "en": {
+   "1": "Sebastian Rudol"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/ŁKS Łódź",
+   "https://pl.wikipedia.org/wiki/ŁKS Łódź"
+  ]
+ },
+ "Polonia Warszawa": {
+  "en": {
+   "1": "Mateusz Kuchta"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Polonia Warsaw",
+   "https://pl.wikipedia.org/wiki/Polonia Warszawa"
+  ]
+ },
+ "Ruch Chorzów": {
+  "en": {
+   "1": "Szymon Szymański"
+  },
+  "pl": {
+   "1": "Szymon Szymański"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Ruch Chorzów",
+   "https://pl.wikipedia.org/wiki/Ruch Chorzów"
+  ]
+ },
+ "Miedź Legnica": {
+  "en": {
+   "1": "Mateusz Grudziński"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Miedź Legnica",
+   "https://pl.wikipedia.org/wiki/Miedź Legnica"
+  ]
+ },
+ "Puszcza Niepołomice": {
+  "en": {
+   "1": "Konrad Stępień"
+  },
+  "pl": {
+   "1": "Jakub Serafin"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Puszcza Niepołomice",
+   "https://pl.wikipedia.org/wiki/Puszcza Niepołomice"
+  ]
+ },
+ "Polonia Bytom": {
+  "en": {
+   "1": "Kamil Wojtyra"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Polonia Bytom",
+   "https://pl.wikipedia.org/wiki/Polonia Bytom"
+  ]
+ },
+ "Pogoń Grodzisk Mazowiecki": {
+  "en": {
+   "1": "Damian Jaroń"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Pogoń Grodzisk Mazowiecki",
+   "https://pl.wikipedia.org/wiki/Pogoń Grodzisk Mazowiecki"
+  ]
+ },
+ "Odra Opole": {
+  "en": {
+   "1": "Jiří Piroch"
+  },
+  "pl": {
+   "1": "Mateusz Kamiński"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Odra Opole",
+   "https://pl.wikipedia.org/wiki/Odra Opole"
+  ]
+ },
+ "Stal Rzeszów": {
+  "en": {},
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Stal Rzeszów",
+   "https://pl.wikipedia.org/wiki/Stal Rzeszów"
+  ]
+ },
+ "Stal Mielec": {
+  "en": {
+   "1": "Maciej Domański",
+   "2": "Piotr Wlazło",
+   "3": "Krystian Getinger"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Stal Mielec",
+   "https://pl.wikipedia.org/wiki/Stal Mielec"
+  ]
+ },
+ "Pogoń Siedlce": {
+  "en": {
+   "1": "Damian Szuprytowski"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/MKP Pogoń Siedlce",
+   "https://pl.wikipedia.org/wiki/Pogoń Siedlce"
+  ]
+ },
+ "Lechia Gdańsk": {
+  "en": {
+   "1": "Rifet Kapić"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Lechia Gdańsk",
+   "https://pl.wikipedia.org/wiki/Lechia Gdańsk"
+  ]
+ },
+ "Arka Gdynia": {
+  "en": {
+   "1": "Vladislavs Gutkovskis"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Arka Gdynia",
+   "https://pl.wikipedia.org/wiki/Arka Gdynia"
+  ]
+ },
+ "Bruk-Bet Termalica Nieciecza": {
+  "en": {
+   "1": "Kamil Zapolnik"
+  },
+  "pl": {
+   "1": "Artem Putiwcew"
+  },
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Bruk-Bet Termalica Nieciecza",
+   "https://pl.wikipedia.org/wiki/Bruk-Bet Termalica Nieciecza"
+  ]
+ },
+ "Unia Skierniewice": {
+  "en": {
+   "1": "Mateusz Stępień"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Unia Skierniewice",
+   "https://pl.wikipedia.org/wiki/Unia Skierniewice"
+  ]
+ },
+ "Warta Poznań": {
+  "en": {
+   "1": "Leo Przybylak"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Warta Poznań",
+   "https://pl.wikipedia.org/wiki/Warta Poznań"
+  ]
+ },
+ "Podbeskidzie Bielsko-Biała": {
+  "en": {
+   "1": "Konrad Forenc"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Podbeskidzie Bielsko-Biała",
+   "https://pl.wikipedia.org/wiki/Podbeskidzie Bielsko-Biała"
+  ]
+ },
+ "Olimpia Grudziądz": {
+  "en": {
+   "1": "Dominik Frelek"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Olimpia Grudziądz",
+   "https://pl.wikipedia.org/wiki/Olimpia Grudziądz"
+  ]
+ },
+ "Śląsk II Wrocław": {
+  "en": {},
+  "pl": {},
+  "zrodla": [
+   null,
+   null
+  ]
+ },
+ "Sandecja Nowy Sącz": {
+  "en": {
+   "1": "Kamil Słaby"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Sandecja Nowy Sącz",
+   "https://pl.wikipedia.org/wiki/Sandecja Nowy Sącz"
+  ]
+ },
+ "Podhale Nowy Targ": {
+  "en": {},
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Podhale Nowy Targ",
+   "https://pl.wikipedia.org/wiki/Podhale Nowy Targ (piłka nożna)"
+  ]
+ },
+ "Chojniczanka Chojnice": {
+  "en": {
+   "1": "Valērijs Šabala"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Chojniczanka Chojnice",
+   "https://pl.wikipedia.org/wiki/Chojniczanka Chojnice"
+  ]
+ },
+ "Rekord Bielsko-Biała": {
+  "en": {},
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Rekord Bielsko-Biała",
+   "https://pl.wikipedia.org/wiki/Rekord Bielsko-Biała"
+  ]
+ },
+ "Stal Stalowa Wola": {
+  "en": {
+   "1": "Łukasz Furtak"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Stal Stalowa Wola",
+   "https://pl.wikipedia.org/wiki/Stal Stalowa Wola"
+  ]
+ },
+ "Hutnik Kraków": {
+  "en": {
+   "1": "Dawid Burka"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Hutnik Kraków",
+   "https://pl.wikipedia.org/wiki/Hutnik Kraków"
+  ]
+ },
+ "Świt Szczecin": {
+  "en": {
+   "1": "Kacper Wojdak"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Świt Szczecin",
+   "https://pl.wikipedia.org/wiki/Świt Szczecin"
+  ]
+ },
+ "Resovia": {
+  "en": {},
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Resovia (football)",
+   "https://pl.wikipedia.org/wiki/Resovia (piłka nożna)"
+  ]
+ },
+ "Sokół Kleczew": {
+  "en": {
+   "2": "Adrian Lis",
+   "1": "Jan Andrzejewski"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Sokół Kleczew",
+   "https://pl.wikipedia.org/wiki/Sokół Kleczew"
+  ]
+ },
+ "Górnik Łęczna": {
+  "en": {
+   "1": "Paweł Jaroszyński"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Górnik Łęczna",
+   "https://pl.wikipedia.org/wiki/Górnik Łęczna"
+  ]
+ },
+ "Znicz Pruszków": {
+  "en": {
+   "1": "Jarosław Jach"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Znicz Pruszków",
+   "https://pl.wikipedia.org/wiki/Znicz Pruszków"
+  ]
+ },
+ "GKS Tychy": {
+  "en": {
+   "2": "Damian Kądzior",
+   "1": "Igor Łasicki"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/GKS Tychy",
+   "https://pl.wikipedia.org/wiki/GKS Tychy"
+  ]
+ },
+ "Legia II Warszawa": {
+  "en": {},
+  "pl": {},
+  "zrodla": [
+   null,
+   null
+  ]
+ },
+ "Zawisza Bydgoszcz": {
+  "en": {
+   "1": "Maciej Kona"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Zawisza Bydgoszcz",
+   "https://pl.wikipedia.org/wiki/Zawisza Bydgoszcz"
+  ]
+ },
+ "Lechia Zielona Góra": {
+  "en": {
+   "1": "Jakub Bursztyn"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Lechia Zielona Góra",
+   "https://pl.wikipedia.org/wiki/Lechia Zielona Góra"
+  ]
+ },
+ "Avia Świdnik": {
+  "en": {
+   "3": "Rafał Kursa",
+   "1": "Wojciech Kalinowski",
+   "2": "Damian Zbozień"
+  },
+  "pl": {},
+  "zrodla": [
+   "https://en.wikipedia.org/wiki/Avia Świdnik",
+   "https://pl.wikipedia.org/wiki/Avia Świdnik"
+  ]
+ }
+}

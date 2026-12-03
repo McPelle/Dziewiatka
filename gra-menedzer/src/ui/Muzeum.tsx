@@ -36,7 +36,7 @@ const WYNIK: Record<string, { t: string; k: string }> = {
 function Koszulka({ numer, nazwisko, sezon, kol1, kol2 }: { numer: number; nazwisko?: string; sezon: number; kol1: string; kol2: string }) {
   return (
     <View style={{ width: 92, alignItems: "center", marginRight: 10, marginBottom: 10, padding: 6, borderRadius: 8, backgroundColor: "#1d1a14", borderWidth: 2, borderColor: "#8a6d2f" }}>
-      <StrojSvg kit={{ baza: kol1, dodatek: kol2, wzor: "jednolity" }} szer={76} tylkoKoszulka tyl numer={numer} nazwisko={nazwisko} />
+      <StrojSvg kit={{ baza: kol1, dodatek: kol2, wzor: "jednolity" }} szer={76} tylkoKoszulka tyl numer={numer} nazwisko={nazwisko} podglad360={{ tytul: `${nazwisko ?? ""} — nr ${numer}` }} />
       <Text style={[st.maly, { fontSize: 10.5, color: "#e8d9a8", marginTop: 3 }]}>od {sezTxt(sezon)}</Text>
     </View>
   );

@@ -33,7 +33,7 @@ export function zlozNazwe(n: string): string {
     .replace(/[^a-z0-9]+/g, " ").trim();
 }
 const REZ = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19", "u20", "u21", "u23", "castilla", "atletic", "jong", "reserves", "res", "am", "primavera", "juniorzy", "mlodziez", "academy", "akademia", "juvenil", "youth", "talang", "a"]);
-const OGOLNE = new Set(["cks", "mzks", "fc", "fk", "sk", "sc", "cf", "cd", "ud", "sd", "ac", "as", "us", "if", "bk", "nk", "hnk", "afc", "ss", "kv", "kvc", "rc", "sv", "vfl", "vfb", "tsv", "ks", "mks", "klub", "club", "calcio", "futbol", "football", "fotball", "fodbold", "fotboll", "de", "cp", "sfp", "gfs", "pfc", "ofk", "fsv", "sp", "spvgg", "1", "f", "c", "ik", "ff", "aik", "kf", "sv", "sa", "ssd", "srl", "spa", "the", "royal", "real",
+const OGOLNE = new Set(["cks", "mzks", "kulubu", "koninklijke", "ao", "ae", "aps", "gs", "ags", "pae", "mgs", "asd", "polisportiva", "vbv", "dvv", "kvv", "cs", "csm", "acs", "kfc", "rsc", "tsg", "fc", "fk", "sk", "sc", "cf", "cd", "ud", "sd", "ac", "as", "us", "if", "bk", "nk", "hnk", "afc", "ss", "kv", "kvc", "rc", "sv", "vfl", "vfb", "tsv", "ks", "mks", "klub", "club", "calcio", "futbol", "football", "fotball", "fodbold", "fotboll", "de", "cp", "sfp", "gfs", "pfc", "ofk", "fsv", "sp", "spvgg", "1", "f", "c", "ik", "ff", "aik", "kf", "sv", "sa", "ssd", "srl", "spa", "the", "royal", "real",
   "lks", "gks", "mlks", "ulks", "glks", "lzs", "kks", "uks", "rks", "wks", "oks", "ts", "kp", "aks", "gwks", "mgks", "mzks", "gts", "kts", "sks", "wts"]);
 /** Klucz z nazwy bez znaczników rezerw (II, B, U-21, Castilla, Jong…). */
 export function bezRezerwKlucz(k: string): string { return k.split(" ").filter((t, i) => !REZ.has(t) || (i === 0 && t !== "jong")).join(" "); } // „B 1903”, „C…” na początku to nie rezerwy
@@ -144,10 +144,11 @@ const MIASTA: [RegExp, string][] = [
 ];
 /** Warianty nazwy do ponownej próby: [nazwa, czy wolno szukać luźno]. Kolejność: akademia → klub macierzysty, miasto,
  *  człony łączone („Pogoń-Ekolog”, „Wulkan/MKS”), nazwa sponsorska na początku („Finishparkiet Drwęca …”, „Mieszko Piast …”). */
-export function wariantyNazwy(n: string): [string, boolean, boolean][] {
-  const w: [string, boolean, boolean][] = []; const byl = new Set([n]);
+export function wariantyNazwy(n: string): [string, boolean, boolean, boolean][] {
+  const w: [string, boolean, boolean, boolean][] = []; const byl = new Set([n]);
   /** luz — wolno szukać luźno (bez FC/KS, po początku nazwy); pl — przyjmujemy tylko klub ze świata / plik herbu (polskie kluby) */
-  const dodajW = (v: string, luz: boolean, pl = false) => { v = v.replace(/\s+/g, " ").trim(); if (v.split(" ").length >= 2 && !byl.has(v)) { byl.add(v); w.push([v, luz, pl]); } };
+  /** obciety — wariant bez członu nazwy (pierwszego słowa / miasta) — nie do luźnego dopasowania barw */
+  const dodajW = (v: string, luz: boolean, pl = false, obciety = false) => { v = v.replace(/\s+/g, " ").trim(); if (v.split(" ").length >= 2 && !byl.has(v)) { byl.add(v); w.push([v, luz, pl, obciety]); } };
   let m = n; for (const [re, z] of MIASTA) m = m.replace(re, z);
   dodajW(m, true);
   for (const baza of [n, m]) {
@@ -164,7 +165,7 @@ export function wariantyNazwy(n: string): [string, boolean, boolean][] {
     if (/^\p{Lu}[\p{L}]+-\p{Lu}[\p{L}]+$/u.test(t[0]) && t.length >= 2) {      // „Pogoń-Ekolog Zduńska Wola”, „Czarni-Góral Żywiec”
       for (const c of t[0].split("-")) dodajW(`${c} ${t.slice(1).join(" ")}`, false, true);
     }
-    if (t.length >= 3) dodajW(t.slice(1).join(" "), false, true);                // „Finishparkiet Drwęca Nowe Miasto Lubawskie”
+    if (t.length >= 3) dodajW(t.slice(1).join(" "), false, true, true);                // „Finishparkiet Drwęca Nowe Miasto Lubawskie”
     const bezRoku = baza.replace(/\s+(?:18|19|20)\d\d(?=\s|$)/u, "");
     if (bezRoku !== baza) dodajW(bezRoku, false, true);                         // „Narew 1962 Ostrołęka”
   }
@@ -173,10 +174,32 @@ export function wariantyNazwy(n: string): [string, boolean, boolean][] {
     for (let k = 1; k <= 2 && t.length - k >= 2; k++) {
       if (!/^\p{Lu}/u.test(t[t.length - k])) break;
       const r = t.slice(0, -k).join(" ");
-      if (luznyKlucz(zlozNazwe(r)).split(" ").some((x) => x.length >= 4)) dodajW(r, false); // tylko dokładnie (bez „Santos de …” → „Santos”)
+      if (luznyKlucz(zlozNazwe(r)).split(" ").some((x) => x.length >= 4)) dodajW(r, false, false, true); // tylko dokładnie (bez „Santos de …” → „Santos”)
     }
   }
   return w;
+}
+
+let _barwyLuz: Map<string, string> | null = null, _miasta: Set<string> | null = null;
+/** Klucz to sama nazwa miejscowości („zielona gora”) — nie identyfikuje klubu. */
+function miasto(k: string): boolean {
+  _miasta ??= new Set((MIEJSCOWOSCI as readonly string[]).map((m) => zlozNazwe(m)));
+  return _miasta.has(k) || /^(?:[a-z]+ )?(?:gora|slaski|slaska|mazowiecki|mazowiecka|wielkopolski|wielkopolska|gornicza|zdroj|odra|odrze|lubawskie|podlaski|podlaska|kujawski|kujawska|swietokrzyski)$/.test(k);
+}
+/** Klub z data/barwy.ts (świat gry + województwa z generatora) po kluczu luźnym — także bez pierwszego członu nazwy
+ *  („Olimpia Pogoń Staszów” → „pogon staszow”). Klucze niejednoznaczne są pomijane. */
+function barwyLuzno(n: string): string | undefined {
+  if (!_barwyLuz) {
+    const m = new Map<string, string>();
+    const wstaw = (k: string, cel: string) => { if (!k || !k.includes(" ")) return; const b = m.get(k); m.set(k, b === undefined || b === cel ? cel : ""); };
+    for (const nazwa of Object.keys(BARWY_KLUBOW)) {
+      const k = luznyKlucz(zlozNazwe(nazwa)); wstaw(k, nazwa);
+      const t = k.split(" "); if (t.length >= 3 && !miasto(t.slice(1).join(" "))) wstaw(t.slice(1).join(" "), nazwa);
+    }
+    _barwyLuz = m;
+  }
+  const k = luznyKlucz(zlozNazwe(n)); if (miasto(k)) return undefined;
+  const r = _barwyLuz.get(k); return r || undefined;
 }
 
 /** Herb dla nazwy klubu. `rodzajBrak` — co pokazać, gdy klubu nie ma (z typu transferu). */
@@ -236,6 +259,11 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   if (nazwaFikcyjna(baza)) { const [t, a] = barwyKlubu(baza); return { typ: "barwy", nazwa: baza, barwy: [t, a], zagraniczny: false, fikcyjny: true }; }
   const b = BARWY_KLUBOW[n] ?? BARWY_KLUBOW[baza] ?? (alias ? BARWY_KLUBOW[alias] : undefined);
   if (b) return { typ: "barwy", nazwa: BARWY_KLUBOW[n] ? n : baza, barwy: b, zagraniczny: false };
+  // prawdziwe barwy klubu z danych gry pod pełniejszą nazwą („Pogoń 1945 Staszów” → „Olimpia Pogoń Staszów”, „MKS Oława”)
+  for (const v of [n, ...wariantyNazwy(n).filter((x) => !x[3]).map((x) => x[0])]) {
+    const bn = barwyLuzno(v);
+    if (bn) return { typ: "barwy", nazwa: bn, barwy: BARWY_KLUBOW[bn], zagraniczny: false };
+  }
   return { typ: "nieznany", nazwa: baza || n };
 }
 

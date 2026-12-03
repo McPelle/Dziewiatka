@@ -51,8 +51,8 @@ def wikitekst(tytul: str, glebokosc: int = 0) -> str | None:
                 if e.code in (429, 503):
                     odmowy += 1
                     ra = e.headers.get("Retry-After", "") if getattr(e, "headers", None) else ""
-                    cz = int(ra) if str(ra).isdigit() else 60
-                    log(f"[limit] {e.code} — czekam {cz} s ({odmowy}/5)"); time.sleep(min(cz, 180)); continue
+                    cz = max(int(ra) if str(ra).isdigit() else 0, 5 * 2 ** (odmowy - 1))  # wspólny adres IP — czekamy coraz dłużej
+                    log(f"[limit] {e.code} — czekam {min(cz, 300)} s ({odmowy}/5)"); time.sleep(min(cz, 300)); continue
                 log(f"[błąd] {e.code} {tytul}"); return None
             except Exception as e:  # noqa
                 odmowy += 1; log(f"[błąd] {e}"); time.sleep(15)

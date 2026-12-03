@@ -53,7 +53,7 @@ export function StrojZawodnika({ s, klub, numer, nazwisko, bramkarz }: { s: Stan
   // podgląd 360° wprost w profilu: ta sama postać co w meczu (twarz, karnacja i sylwetka z DNA), komplety zawodnika (bramkarz — bramkarskie)
   const z = (klub.zawodnicy ?? []).map((id) => s.zawodnicy[id]).find((x) => x && x.nazwisko === nazwisko && (x.numer ?? 0) === (numer ?? 0));
   const sez = `${s.sezon}/${String(s.sezon + 1).slice(2)}`;
-  const komplety: Komplet360[] = (bramkarz ? k.bramkarz : k.pole).map((kt) => ({ etykieta: /\d{4}/.test(kt.nazwa) ? kt.nazwa : `${kt.nazwa.replace(/^BR /, "")} ${sez}`, kit: kt, bramkarz }));
+  const komplety: Komplet360[] = (bramkarz ? k.bramkarz : k.pole).map((kt) => ({ etykieta: /\d{4}/.test(kt.nazwa) ? kt.nazwa : `${kt.nazwa.replace(/^BR\s*/, "Bramkarski ")} ${sez}`, kit: kt, bramkarz }));
   return <Stroj360 komplety={komplety} kompakt szer={104} wys={156} numer={numer || undefined} nazwisko={nazwisko ? nazwiskoNaKoszulce(nazwisko) : undefined} herb={uriHerbu(klub)}
     sponsorzy={sponsorzyStroju(s, klub)} naszywki={strojMeczu(s, null, klub.id, { bezEdycji: true }).projekt} zawodnik={z} poziom={klub.poziom} tytul={`${nazwisko ?? ""} — stroje ${klub.nazwa} ${sez}`} />;
 }
