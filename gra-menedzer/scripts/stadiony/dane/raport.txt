@@ -1,4 +1,4 @@
-Stan: 2026-12-03 23:29
+Stan: 2026-12-03 23:33
 Klubów w grze: 5498
 Z prawdziwym otoczeniem (OSM): 5411 (własne dane: 5312; rezerwy na obiekcie pierwszej drużyny: 99)
 Z układem obiektu (OSM): 4402 (kształty trybun: 990, wpisy obiektów: 4402)
@@ -308,10 +308,11 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (270):
   miejscowosc_bez_boiska: Świt Osielec
   miejscowosc_bez_boiska: Żarek Barwałd Górny
   adres_bez_boiska: Żubr Gawłówek
-Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (30):
+Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (35):
   35 km: Beskid Gilowice (gm. Gilowice)
   40 km: Czuwaj II Przemyśl (gm. Markowa)
   40 km: Czuwaj Przemyśl (gm. Przemyśl)
+  45 km: GKS Pokrzywnica (gm. Goworowo)
   90 km: GKS Wikielec (gm. Iława)
   41 km: GLKS Biała (gm. Biała)
   100 km: Grab Janówka (gm. Zbójna)
@@ -319,15 +320,19 @@ Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do 
   97 km: Hetman Gołąb (gm. Puławy)
   97 km: Hetman II Gołąb (gm. Rejowiec Fabryczny)
   25 km: Instal Michałów (gm. Sadowie)
+  120 km: Jedność Zakrzewo (gm. Dopiewo)
+  28 km: KS Sękowo (gm. Nowy Tomyśl)
   51 km: Kamienna Brody (gm. Brody)
   79 km: LZS Dobryń (gm. Zalesie)
   41 km: LZS Zawada (gm. Głogówek)
+  74 km: Maratończyk Brzeźno (gm. Krzymów)
   50 km: Olimpia Kamienna Góra (gm. Kamienna Góra)
   27 km: Orzeł II Pawłowice (gm. Wrocław)
   27 km: Orzeł Pawłowice (gm. Wrocław)
   46 km: Piast Miłocice (gm. Przeworno)
   103 km: Sokół Adamów (gm. Adamów)
   50 km: Sowianka Sowno (gm. Stargard)
+  103 km: Sparta Nowa Wieś (gm. Lyski)
   37 km: Spartan Marszowice (gm. Oława)
   57 km: Spójnia Białe Błota (gm. Białe Błota)
   49 km: Tarant Wójcin (gm. Żnin)

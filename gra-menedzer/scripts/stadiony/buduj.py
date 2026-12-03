@@ -203,13 +203,16 @@ def kontrola(kluby, obiekty, status, a):
         except siec.NominatimNiedostepny: wiersze.append(f'Nominatim niedostępny — pominięty: {n}'); continue
         if z == 'blad_sieci': wiersze.append(f'błąd sieci: {n}'); continue
         dz = lokalizacja.podejrzany(k, z['lat'], z['lon']) if z else None
+        if (not z or dz) and lokalizacja.gps_gminy(k):  # współrzędne z gry mogą wskazywać imiennika — szukaj wokół gminy
+            z2 = lokalizacja.lokalizuj(dict(k, _wg_gminy=True), ile.get(n, 1))
+            if z2 and z2 != 'blad_sieci' and lokalizacja.podejrzany(k, z2['lat'], z2['lon']) is None: z, dz = z2, None
         blisko_starego = z and _odl((z['lat'], z['lon']), (o['lat'], o['lon'])) < 2500
         if z and (dz is None or dz < d - 2000 or blisko_starego):  # nowa lokalizacja musi być bliżej gminy (albo potwierdzać starą)
             if blisko_starego:
                 wiersze.append(f'zostaje ({d / 1000:.0f} km od gminy {k.get("gmina")} — lokalizacja potwierdzona v2: {z["typ"]}; do sprawdzenia gmina w przynależności): {n}')
                 o['gmina_niezgodna'] = round(d / 1000); continue
             wiersze.append(f'poprawiony ({d / 1000:.0f} km → {(dz or 0) / 1000:.0f} km od gminy {k.get("gmina")}, {z["typ"]}){" — gmina do sprawdzenia" if dz else ""}: {n}')
-            obiekty[n] = {}; nowy = True
+            obiekty[n] = dict(z); nowy = True  # gotowa lokalizacja (także ta „wokół gminy”)
         elif o.get('typ') in SLABE_TYPY or not o.get('typ'):
             wiersze.append(f'usunięty ({d / 1000:.0f} km od gminy {k.get("gmina")}, stara lokalizacja {o.get("typ")} „{o.get("zapytanie", "")}”): {n}')
             obiekty.pop(n, None); status[n] = 'brak_lokalizacji'; nowy = False

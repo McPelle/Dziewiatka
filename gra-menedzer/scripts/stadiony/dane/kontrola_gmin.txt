@@ -1,13 +1,17 @@
-Kontrola: stadion dalej niż 25 km od gminy klubu (2026-12-03 23:28)
+Kontrola: stadion dalej niż 25 km od gminy klubu (2026-12-03 23:33)
 zostaje (100 km od gminy Zbójna — lokalizacja potwierdzona v2: stadion_w_miejscowosci; do sprawdzenia gmina w przynależności): Grab Janówka
 zostaje (25 km od gminy Sadowie — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Instal Michałów
 zostaje (50 km od gminy Stargard — lokalizacja potwierdzona v2: miejscowosc_bez_boiska; do sprawdzenia gmina w przynależności): Sowianka Sowno
 zostaje (32 km od gminy Pionki — lokalizacja potwierdzona v2: nazwa_osm; do sprawdzenia gmina w przynależności): Zodiak Sucha
 zostaje (67 km od gminy Gawłuszowice — lokalizacja potwierdzona v2: nazwa_osm; do sprawdzenia gmina w przynależności): Grom Krzemienica
 zostaje (41 km od gminy Głogówek — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): LZS Zawada
-poprawiony (28 km → 31 km od gminy Puszczykowo, nazwa_osm) — gmina do sprawdzenia: Las Puszczykowo
 zostaje (46 km od gminy Przeworno — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Piast Miłocice
 zostaje (37 km od gminy Oława — lokalizacja potwierdzona v2: nazwa_osm; do sprawdzenia gmina w przynależności): Spartan Marszowice
 zostaje (49 km od gminy Żnin — lokalizacja potwierdzona v2: boisko_miejscowosci; do sprawdzenia gmina w przynależności): Tarant Wójcin
 zostaje (45 km od gminy Zapolice — lokalizacja potwierdzona v2: adres_bez_boiska; do sprawdzenia gmina w przynależności): Victoria Woźniki
 zostaje (160 km od gminy Radzanów — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Wkra Radzanów
+zostaje (45 km od gminy Goworowo — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): GKS Pokrzywnica
+zostaje (120 km od gminy Dopiewo — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): Jedność Zakrzewo
+zostaje (28 km od gminy Nowy Tomyśl — lokalizacja potwierdzona v2: adres_boisko; do sprawdzenia gmina w przynależności): KS Sękowo
+zostaje (74 km od gminy Krzymów — lokalizacja potwierdzona v2: nazwa_osm; do sprawdzenia gmina w przynależności): Maratończyk Brzeźno
+zostaje (103 km od gminy Lyski — lokalizacja potwierdzona v2: nazwa_osm; do sprawdzenia gmina w przynależności): Sparta Nowa Wieś

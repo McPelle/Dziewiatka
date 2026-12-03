@@ -127,8 +127,8 @@ def z_url(url):
         return None
 
 
-def plik_z_wikitekstu(tx):
-    m = re.search(r"\|\s*(?:Badge|badge|logo|Logo|emblème|escudo|Escudo|logotipo|Wappen|Logo federacji|herb|شعار|Эмблема|эмблема)\s*=\s*(?:\[\[(?:File|Image|Fichier|Archivo|Datei|Plik|Ficheiro|ملف|Файл):)?([^|\]\n]+\.(?:svg|png|jpg|jpeg|gif))", tx or "", re.I)
+def plik_z_wikitekstu(tx, federacja=False):
+    m = re.search(r"\|\s*(?:" + ("image|Image|" if federacja else "") + r"Badge|badge|logo|Logo|emblème|escudo|Escudo|logotipo|Wappen|Logo federacji|herb|شعار|Эмблема|эмблема)\s*=\s*(?:\[\[(?:File|Image|Fichier|Archivo|Datei|Plik|Ficheiro|ملف|Файл):)?([^|\]\n]+\.(?:svg|png|jpg|jpeg|gif))", tx or "", re.I)
     f = m.group(1).strip() if m else None
     return None if f and re.match(r"(Flag|Flagge|Drapeau|Bandera|Bandeira|Flaga)[ _]", f, re.I) else f
 
@@ -159,6 +159,23 @@ def kandydaci(k):
                     yield {**i, "zrodlo": f"Wikidata {q} P154 (Commons)"}
         except (KeyError, TypeError):
             pass
+    # artykuł federacji (en + inne wersje językowe przez sitelinki): logo z infoboksu związku
+    if q:
+        d = wiki.pobierz("https://www.wikidata.org/wiki/Special:EntityData/%s.json" % q)
+        try:
+            slf = d["entities"][q]["sitelinks"]
+        except (KeyError, TypeError):
+            slf = {}
+        for jez in ("en", "fr", "de", "es", "it", "pt"):
+            t = (slf.get(f"{jez}wiki") or {}).get("title")
+            if not t:
+                continue
+            host = f"{jez}.wikipedia.org"
+            f3 = plik_z_wikitekstu((wiki.wikitekst([t], host).get(t) or (None, ""))[1], federacja=True)
+            if f3:
+                i = plik_info(f3, host)
+                if i and i["url"]:
+                    yield {**i, "zrodlo": f"{jez}.wikipedia (infoboks federacji: {t})"}
     # inne wersje językowe: artykuł reprezentacji przez sitelinki elementu Wikidanych
     qa = (ART.get(k["art"]) or {}).get("qid")
     if qa:

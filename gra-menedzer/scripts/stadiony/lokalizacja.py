@@ -342,7 +342,8 @@ def gps_gminy(k):
 def lokalizuj(k, ile_w_miescie):
     """Lokalizacja v2 (opis na górze pliku). ile_w_miescie — z kluby_w_miejscowosci (różne kluby w tej miejscowości)."""
     gg = gps_gminy(k)  # gmina z przynależności (TERYT) poprawia współrzędne z gry, gdy te wskazują imiennika
-    if gg and (not k.get('gps') or odl(gg[0], gg[1], k['gps'][0], k['gps'][1]) > 15000):
+    if gg and k.get('_wg_gminy'): k = dict(k, gps=list(gg))  # kontrola: szukaj wokół gminy z przynależności
+    elif gg and (not k.get('gps') or odl(gg[0], gg[1], k['gps'][0], k['gps'][1]) > 15000):
         g0 = k.get('gps'); nm = norm(miejscowosc(k)[0]); tu = False
         if g0:  # współrzędne z gry trafiają w miejscowość o tej nazwie (węzeł OSM ≤3 km) — zostają, wątpliwa jest raczej gmina
             s_, w_, n_, e_ = siec.bbox(g0[0], g0[1], 3000)
