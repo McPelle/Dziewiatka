@@ -2284,11 +2284,15 @@
  "9419": {
   "status": "nowy",
   "klucz": "9419",
-  "zrodlo": "https://static.regiowyniki.pl/flags/9419.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/6/feb09b363b962b5e9968cd7d54d6b84a121788.jpg",
   "kolory": [
    "#f0f0f0",
-   "#101010"
-  ]
+   "#507050"
+  ],
+  "zrodloTyp": "futbolowo",
+  "strona": "https://interwarszawa.futbolowo.pl/club/33912",
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/9419.jpg",
+  "opis": "futbolowo.pl: Targówek 1953 Warszawa (klub 33912, strona interwarszawa.futbolowo.pl) — ten sam znak co regiowyniki 100 px (podobieństwo 0.97, ocena na oko), 300 px"
  },
  "849": {
   "status": "nowy",
@@ -3893,11 +3897,15 @@
  "672": {
   "status": "nowy",
   "klucz": "672",
-  "zrodlo": "https://static.regiowyniki.pl/flags/672.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/6/feb09b363b962b5e9968cd7d54d6b84a121788.jpg",
   "kolory": [
    "#f0f0f0",
-   "#b09070"
-  ]
+   "#507050"
+  ],
+  "zrodloTyp": "futbolowo",
+  "strona": "https://interwarszawa.futbolowo.pl/club/33912",
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/672.jpg",
+  "opis": "futbolowo.pl: Targówek 1953 Warszawa (klub 33912, strona interwarszawa.futbolowo.pl) — ten sam znak co regiowyniki 100 px (podobieństwo 0.98, ocena na oko), 300 px"
  },
  "660": {
   "status": "nowy",

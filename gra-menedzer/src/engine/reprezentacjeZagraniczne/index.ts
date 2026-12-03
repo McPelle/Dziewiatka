@@ -109,7 +109,7 @@ export function kompletyZ(r: ReprezentacjaZ, kat: KatZ): KompletGry[] {
   const nazwa = { domowy: "Domowy", wyjazdowy: "Wyjazdowy", trzeci: "Trzeci" } as const;
   const wlasne = r.kategorie[kat]?.pole ?? [];
   const src = wlasne.length ? wlasne : r.kategorie.A?.pole ?? [];
-  return src.map((c) => kompletDoGry(c, `${nazwa[c.rodzaj]}${c.sezon ? ` ${c.sezon}` : ""}${!wlasne.length && kat !== "A" ? " (jak kadra A)" : ""}`));
+  return src.map((c) => kompletDoGry(c, `${nazwa[c.rodzaj]}${c.sezon ? ` ${c.sezon}` : ""}${c.zBarwNarodowych ? " (barwy narodowe)" : ""}${!wlasne.length && kat !== "A" ? " (jak kadra A)" : ""}`));
 }
 
 /** Pokrycie danych (tester, raport). */

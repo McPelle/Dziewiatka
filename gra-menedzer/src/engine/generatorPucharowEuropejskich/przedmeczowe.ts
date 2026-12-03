@@ -30,6 +30,7 @@ const NAZWA_EN: Record<Rozg, string> = { LM: "Champions League", LE: "Europa Lea
 
 const DALEKO = ["ISL", "KAZ", "AZE", "ARM", "GEO", "CYP", "ISR", "POR", "ESP", "FRO", "MLT", "IRL", "NIR", "SCO", "WAL", "ENG", "TUR", "GIB", "AND"];
 const loty = (n: number) => (n === 1 ? "lot czarterowy" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? `${n} loty czarterowe` : `${n} lotów czarterowych`);
+const bilety = (n: number) => `${n.toLocaleString("pl-PL")} ${n === 1 ? "bilet" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "bilety" : "biletów"}`;
 const w = <T,>(R: Rng, t: readonly T[]): T => t[Math.floor(R() * t.length) % t.length];
 const idGry = (k: string) => (k.startsWith("pl:") ? k.slice(3) : undefined);
 
@@ -86,7 +87,7 @@ export function tekstBiletow(s: StanGry, sz: SezonUefa, m: MeczU): string {
   const popyt = pula * (0.35 + (zaufanie / 100) * 0.9 + (["LP", "KPO", "R16", "QF", "SF"].includes(m.e) ? 0.6 : 0) - (daleko ? 0.35 : 0) + R() * 0.5);
   const sprzedane = Math.min(pula, Math.max(40, Math.round(popyt)));
   const czarter = sprzedane > 400 && R() < 0.6 ? ` Stowarzyszenie kibiców organizuje ${loty(Math.max(1, Math.round(sprzedane / 180)))}${daleko ? "" : " i autokary"}.` : daleko ? " Większość jedzie z przesiadkami — część przez okoliczne lotniska." : " Kibice jadą autokarami i pociągiem.";
-  return `🎟️ ${etap} ${NAZWA[m.r]}: pula dla naszych kibiców na wyjeździe${miasto(s, sz, m.d) ? ` (${miasto(s, sz, m.d)})` : ""} — ${pula.toLocaleString("pl-PL")} biletów (5% pojemności), cena maks. ${cena} €. ${sprzedane >= pula ? "Wyprzedane w kilka godzin." : `Sprzedano ${sprzedane.toLocaleString("pl-PL")}.`}${czarter} Bilety imienne — tylko dla osób z kartą kibica klubu.`;
+  return `🎟️ ${etap} ${NAZWA[m.r]}: pula dla naszych kibiców na wyjeździe${miasto(s, sz, m.d) ? ` (${miasto(s, sz, m.d)})` : ""} — ${bilety(pula)} (5% pojemności), cena maks. ${cena} €. ${sprzedane >= pula ? "Wyprzedane w kilka godzin." : `Sprzedano ${sprzedane.toLocaleString("pl-PL")}.`}${czarter} Bilety imienne — tylko dla osób z kartą kibica klubu.`;
 }
 
 const LOTNISKA: [RegExp, string][] = [[/Poznań|Grodzisk|Wronki/, "z Ławicy"], [/Warszawa|Płock|Radom|Pruszków|Grodzisk Maz/, "z Okęcia"], [/Kraków|Niepołomice|Nowy Sącz|Tarnów/, "z Balic"],

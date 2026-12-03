@@ -271,11 +271,15 @@
  "961": {
   "status": "nowy",
   "klucz": "961",
-  "zrodlo": "https://static.regiowyniki.pl/flags/961.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/4/6a22dcee41726af23977ea4f90193c23f6df29.jpg",
   "kolory": [
    "#f0f0f0",
-   "#1090d0"
-  ]
+   "#303090"
+  ],
+  "zrodloTyp": "futbolowo",
+  "strona": "https://ranizoviaranizow.futbolowo.pl/club/9154",
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/961.jpg",
+  "opis": "futbolowo.pl: Chemik Pustków (klub 9154, strona ranizoviaranizow.futbolowo.pl) — ten sam znak co regiowyniki 100 px (podobieństwo 0.79, ocena na oko), 300 px"
  },
  "6087": {
   "status": "nowy",
@@ -1998,11 +2002,15 @@
  "1275": {
   "status": "nowy",
   "klucz": "1275",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1275.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/3/02a4b3ad6607bdfaadbab49340845979f9b5a5.jpg",
   "kolory": [
    "#101010",
    "#f0f0f0"
-  ]
+  ],
+  "zrodloTyp": "futbolowo",
+  "strona": "https://lkspisarowce.futbolowo.pl/club/33715",
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1275.jpg",
+  "opis": "futbolowo.pl: GKS Górnik Grabownica (klub 33715, strona lkspisarowce.futbolowo.pl) — ten sam znak co regiowyniki 100 px (podobieństwo 0.96, ocena na oko), 300 px"
  },
  "942": {
   "status": "nowy",
@@ -2952,11 +2960,15 @@
  "6167": {
   "status": "nowy",
   "klucz": "6167",
-  "zrodlo": "https://static.regiowyniki.pl/flags/6167.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/d/1/43196199491d4b6ee13a855b10370b06784423.png",
   "kolory": [
    "#301010",
-   "#101010"
-  ]
+   "#d03030"
+  ],
+  "zrodloTyp": "futbolowo",
+  "strona": "https://lzskrzatka.futbolowo.pl/club/2714",
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6167.jpg",
+  "opis": "futbolowo.pl: OKS Wielowieś (klub 2714, strona lzskrzatka.futbolowo.pl) — ten sam znak co regiowyniki 100 px (podobieństwo 0.94, ocena na oko), 300 px"
  },
  "1118": {
   "status": "nowy",
@@ -4815,11 +4827,15 @@
  "1200": {
   "status": "nowy",
   "klucz": "1200",
-  "zrodlo": "https://static.regiowyniki.pl/flags/1200.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/b/2/cc9443aa103236747ea04ba51e9c416d8d5017.gif",
   "kolory": [
    "#101010",
    "#f01010"
-  ]
+  ],
+  "zrodloTyp": "futbolowo",
+  "strona": "https://czarni-czudec.futbolowo.pl/club/2227",
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/1200.jpg",
+  "opis": "futbolowo.pl: Herman Hermanowa (klub 2227, strona czarni-czudec.futbolowo.pl) — ten sam znak co regiowyniki 100 px (podobieństwo 0.92, ocena na oko), 300 px"
  },
  "1197": {
   "status": "nowy",

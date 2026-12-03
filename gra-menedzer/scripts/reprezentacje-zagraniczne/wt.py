@@ -49,6 +49,7 @@ def czysc(s):
     s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
     s = re.sub(r"<br\s*/?>", "; ", s)
     for _ in range(4):
+        s = re.sub(r"\{\{\s*(?:ill|interlanguage link|illm)\s*\|([^{}|]*)(?:\|[^{}]*)?\}\}", r"\1", s, flags=re.I)
         s = re.sub(r"\{\{\s*(?:nowrap|lang|small|nobold|transl|lang-[a-z]+)\s*\|(?:[a-z-]+\|)?([^{}|]*)(?:\|[^{}]*)?\}\}", r"\1", s, flags=re.I)
         s = re.sub(r"\{\{\s*(?:start date and age|start date|birth date and age|birth date)\s*\|(?:df=\w+\|)?(?:mf=\w+\|)?(\d{4})[^{}]*\}\}", r"\1", s, flags=re.I)
         s = re.sub(r"\{\{[^{}]*\}\}", "", s)

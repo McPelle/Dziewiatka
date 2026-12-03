@@ -20,7 +20,6 @@ import { Platform } from "react-native";
 import { aktualizujTypyKontraktow, wartoscKontraktuTrenera } from "../engine/sezon";
 import { zarejestrujBarwy } from "../engine/wlasnyKlub";
 import { losujAgenta, maAgenta, nazwaStadionuMiejskiego, odswiezKarieryRealne } from "../engine/swiat";
-import { trenerzyGenerowaniNizej } from "../data/trenerzy";
 import { odrealnijNizsze } from "../engine/osobyGenerowane";
 import type { StanGry } from "../engine/types";
 import { migrujEkonomie } from "../engine/generatorFinansow";
@@ -215,9 +214,8 @@ function przygotuj(s: StanGry): StanGry {
   krok("trener", () => migrujTrenera(s));
   krok("nazwy lig", () => { for (const l of s.ligi ?? []) l.nazwa = l.nazwa.replace(/^Betclic ([12]) Liga$/, "Betclic $1. Liga"); }); // jednolite nazwy lig centralnych (drzewo awansów PZPN)
   krok("rejestr", () => zasiejRejestr(s)); // historia transferów (stary zapis — ruchy z okna startowego)
-  krok("trenerzy", () => trenerzyGenerowaniNizej(s)); // od III ligi w dół trenerzy wygenerowani
   krok("kariery realne", () => odswiezKarieryRealne(s)); // prawdziwe historie zawodników (Ekstraklasa → II liga) także w starych zapisach
-  krok("osoby generowane", () => { odrealnijNizsze(s, "migracja"); }); // III liga i niżej: prawdziwe osoby → generowane (kupieni przez gracza / z historią — zostają, z nową tożsamością); PRZED „dna”
+  krok("osoby generowane", () => { odrealnijNizsze(s, "migracja"); }); // III liga i niżej: osoby z dawnych danych niższych lig (rostery, trenerzy) → generowane; osób z E–II ligi nie rusza (zastępuje dawny krok „trenerzy”); PRZED „dna”
   krok("barwy", () => zarejestrujBarwy(s));          // barwy klubów stworzonych przez gracza
   krok("ekonomia", () => { migrujEkonomie(s); }); // generatorFinansow: realne pensje i budżety (stare zapisy — przeliczenie pensji, kasy, umów); PRZED „kontrakty”
   krok("kontrakty", () => aktualizujTypyKontraktow(s));

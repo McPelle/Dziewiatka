@@ -43,7 +43,7 @@ import { jestDerby } from "../../engine/derby";
 import { stadionNeutralny } from "../../engine/generatorPucharow/stadionFinalu";
 import { okazjeMeczu } from "../../engine/generatorKibicow/okazje";
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "./wzorStroju";
-import { ubiorZawodnika, wierzchRezerwowego, kolorZnacznika, przerwaNaSchlodzenie, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
+import { ubiorZawodnika, wierzchRezerwowego, znacznikiMeczu, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
 import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch } from "../ubior3d";
 import { pogodaUbioruMeczu } from "./pogodaSwiatlo";
 import type { ProjektTekstura } from "./pilkarzModel";
@@ -1497,7 +1497,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       // rozgrzewka: od 55. minuty po dwóch rezerwowych z każdej drużyny truchta przy linii, przy chorągiewce rożnej
       if (!rozgrzewkaStart && m.polowa === 2 && m.min >= 55 && !m.koniec) {
         rozgrzewkaStart = true;
-        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < 2 && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; const k = stroje[sd].pole; nalozWierzch(p.rig, { rodzaj: "znacznik", kolor: kolorZnacznika(strojUbioru({ baza: k.baza, dodatek: k.dodatek }), warunkiUb()), dodatek: "#ffffff", herb: false, dlugi: false, rekaw: "brak" }, ust.lekka); } }
+        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < 2 && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; const zn = znacznikiMeczu(strojUbioru(stroje.dom.pole), strojUbioru(stroje.gosc.pole), [stroje.dom.br.baza, stroje.gosc.br.baza], warunkiUb().organizator); nalozWierzch(p.rig, { rodzaj: "znacznik", kolor: zn[sd], dodatek: "#ffffff", herb: false, dlugi: false, rekaw: "brak" }, ust.lekka); } }
       }
       { let j = 0; for (const p of rozgrzewka) { j++;
         const sdX = p.g.userData.sd === "dom" ? -1 : 1, cel = tmp.set(sdX * (DL / 2 - 9 + Math.sin(czas * 0.22 + j * 1.3) * 6), 0, SZ / 2 + 2.3 + (j % 2) * 0.8);

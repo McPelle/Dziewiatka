@@ -13,6 +13,7 @@ KITY = json.load(open(f"{B}/kity_klas.json")) if os.path.exists(f"{B}/kity_klas.
 RANK = json.load(open(f"{B}/ranking.json"))
 FL = json.load(open(f"{B}/flagi.json")) if os.path.exists(f"{B}/flagi.json") else {}
 OSM = json.load(open(f"{B}/osm_euro.json")) if os.path.exists(f"{B}/osm_euro.json") else {}  # wynik scripts/kluby-europejskie/osm.py uruchomionego z KE_DANE=.dane
+IW = json.load(open(f"{B}/inne_wiki.json")) if os.path.exists(f"{B}/inne_wiki.json") else {}   # inne_wiki.py: braki z es/fr/pt/it/de/ar/ru.wikipedii
 EMB = json.load(open(os.path.join(TU, "emblematy.json"))) if os.path.exists(os.path.join(TU, "emblematy.json")) else {}
 D = os.path.join(GRA, "src", "data", "reprezentacje-zagraniczne")
 
@@ -251,6 +252,28 @@ def nazwa_stadionu(s):
     return n, False
 
 
+def kolory_flagi(kod):
+    """Dwie dominujące barwy flagi (render 120 px, kwantyzacja) — strój zastępczy kraju bez żadnego stroju w źródłach."""
+    import subprocess, tempfile
+    from PIL import Image
+    sv = f"{B}/flagi/{kod}.svg"
+    if not os.path.exists(sv):
+        return None
+    with tempfile.TemporaryDirectory() as t:
+        p = os.path.join(t, "f.png")
+        subprocess.run(["inkscape", sv, "-w", "120", "-o", p], capture_output=True, timeout=120)
+        if not os.path.exists(p):
+            return None
+        im = Image.open(p).convert("RGB").quantize(6).convert("RGB")
+    licz = sorted(im.getcolors(10000), reverse=True)
+    out = []
+    for _, c in licz:
+        h = "#%02x%02x%02x" % c
+        if all(sum(abs(c[i] - int(o[1 + 2 * i:3 + 2 * i], 16)) for i in range(3)) > 90 for o in out):
+            out.append(h)
+    return out[:3]
+
+
 def stadiony(kod, kat, d):
     out, widz = [], set()
     kand = list(WD["druzyny"].get(d.get("qid") or "", []))
@@ -374,7 +397,18 @@ for kod, k in P.items():
             kats[kat_] = {"url": "https://www.uefa.com", "sztab": [], "kadra": [], "turnieje": {}}
     for kat in [c for c in ("A", "U21", "U20", "U19", "U18", "U17", "U16", "U15") if c in kats]:
         d = kats[kat]
+        iw, zr_iw = (IW.get(kod) or {}) if kat == "A" else {}, []
+        if iw.get("kity") and len(iw["kity"]) > len(d.get("kity") or {}):
+            d = dict(d, kity=iw["kity"]); zr_iw += iw["zrodla"][:1]
+        if iw.get("trener") and not d.get("trener"):
+            d = dict(d, trener=iw["trener"]); zr_iw += [u for u in iw["zrodla"] if u not in zr_iw][-1:]
         st_w, st_u = stadiony(kod, kat, d), u_stadiony(kod, kat)
+        if kat == "A" and not st_w and iw.get("stadion"):
+            sw = iw.get("stadionWD") or {}
+            n = nazwa_stadionu(sw)[0] if sw else None
+            st_w = [dict({"id": sw["id"], "nazwa": n, "zrodlo": f"https://www.wikidata.org/wiki/{sw['id']}"},
+                         **{k_: v_ for k_, v_ in (("miasto", miasto_c(sw["miasto"]) if sw.get("miasto") else None), ("pojemnosc", sw.get("pojemnosc")), ("lat", sw.get("lat")), ("lon", sw.get("lon"))) if v_ is not None})] if n else \
+                   ([{"nazwa": iw["stadion"], "zrodlo": iw["zrodla"][-1] if iw["zrodla"] else d["url"]}] if not MARKI.search(iw["stadion"]) else [])
         # młodzieżówki: najpierw obiekty z rzeczywistych meczów UEFA (zwykle mniejsze), kadra A: najpierw stadion narodowy z Wikidata
         st_all = (st_u + st_w) if kat != "A" else (st_w + st_u)
         st_ok, nazwy = [], set()
@@ -409,6 +443,12 @@ for kod, k in P.items():
             c = komplet(f"{kod}:{kat}", st, nr)
             if c:
                 x["pole"].append(c); staty["kity"] += 1
+        x["zrodla"] += [u for u in zr_iw if u not in x["zrodla"]]
+        if kat == "A" and not x["pole"] and (kf := kolory_flagi(kod)):
+            # brak jakiegokolwiek stroju w źródłach → komplet domowy w barwach narodowych (flaga), oznaczony; wyjazdowy wybiera reguła kontrastu
+            x["pole"].append({"koszulka": kf[0], "spodenki": kf[1] if len(kf) > 1 else kf[0], "getry": kf[0], **({"kolor2": kf[1]} if len(kf) > 1 else {}),
+                              "rodzaj": "domowy", "zBarwNarodowych": True})
+            x["zrodla"].append(f"https://commons.wikimedia.org/wiki/File:{FL[kod]['plik'].replace(' ', '_')} (barwy flagi)" if kod in FL else "barwy flagi")
         x["zrodla"] += sorted({s["zrodlo"].split(" ")[0] for s in x["stadiony"] if s["zrodlo"].startswith("https://www.wikidata")})
         if any(s["id"].startswith("uefa:") for s in x["stadiony"] if s.get("id")):
             x["zrodla"].append("https://match.uefa.com/v5/matches (stadiony meczów domowych)")

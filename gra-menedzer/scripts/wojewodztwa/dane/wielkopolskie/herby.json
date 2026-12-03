@@ -4030,11 +4030,15 @@
  "3593": {
   "status": "nowy",
   "klucz": "3593",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3593.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/3/2/0da85fb5c391dab7883dba7de6e0bd5ef58356.png",
   "kolory": [
-   "#301070",
+   "#101030",
    "#f0f010"
-  ]
+  ],
+  "zrodloTyp": "futbolowo",
+  "strona": "https://ckszbiersk.futbolowo.pl/club/34327",
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3593.jpg",
+  "opis": "futbolowo.pl: Jarota II Witaszyce (klub 34327, strona ckszbiersk.futbolowo.pl) — ten sam znak co regiowyniki 100 px (podobieństwo 0.90, ocena na oko), 300 px"
  },
  "6476": {
   "status": "nowy",

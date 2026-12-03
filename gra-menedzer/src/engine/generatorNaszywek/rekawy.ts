@@ -155,3 +155,10 @@ export function sprawdzPlan(p: PlanRekawow, w: WejscieRekawow, o: { R: number; m
   if (w.kapitan && !p.lewy.some((e) => e.typ === "opaska")) bl.push({ strona: "lewy", opis: "brak opaski kapitana" });
   return bl;
 }
+
+/** Wejście planu z naszywek generatora (silnik/tester; UI liczy to samo z obrazów w wzorStroju.wejscieRekawow):
+ *  prawy — naszywka rozgrywek i znak pod nią, lewy — naszywka lewego rękawa. */
+export function wejscieZNaszywek(nm: { naszywki: { id: string; miejsce: string; emblemat: unknown }[] }, o: Omit<WejscieRekawow, "prawy" | "lewy">, klucz: (n: never) => string): WejscieRekawow {
+  const el = (m: string) => nm.naszywki.filter((n) => n.miejsce === m).map((n) => ({ klucz: klucz(n as never), prop: 1 }));
+  return { ...o, prawy: [...el("rekawPrawy").slice(0, 1), ...el("rekawPrawyPod").slice(0, 1)], lewy: el("rekawLewy").slice(0, 1) };
+}

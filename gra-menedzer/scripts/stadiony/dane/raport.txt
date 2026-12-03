@@ -1,26 +1,26 @@
-Stan: 2026-12-03 20:28
+Stan: 2026-12-03 20:59
 Klubów w grze: 5497
-Z prawdziwym otoczeniem (OSM): 4917 (własne dane: 4915; rezerwy na obiekcie pierwszej drużyny: 2)
-Z układem obiektu (OSM): 4121 (kształty trybun: 928, wpisy obiektów: 4121)
-Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 65
-Rozmiar danych otoczenia: 11.57 MB (base64)
+Z prawdziwym otoczeniem (OSM): 4936 (własne dane: 4934; rezerwy na obiekcie pierwszej drużyny: 2)
+Z układem obiektu (OSM): 4137 (kształty trybun: 934, wpisy obiektów: 4137)
+Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 67
+Rozmiar danych otoczenia: 11.62 MB (base64)
 
-Sposób lokalizacji: adres: 3146, obiekt: 833, obiekt2: 228, adres2: 141, nazwa_osm: 135, adres_boisko: 120, boisko_miejscowosci: 86, miejscowosc2: 62, miejscowosc_bez_boiska: 37, adres_bez_boiska: 25, miejscowosc: 25, —: 20, abceo+osm: 20, boisko_miejscowosci_wybor: 18, klub: 8, stadion_w_miejscowosci: 5, ulica_bez_boiska: 4, rezerwy: 2, miejscowosc_adresu_bez_boiska: 2
+Sposób lokalizacji: adres: 3146, obiekt: 833, obiekt2: 228, adres2: 141, nazwa_osm: 139, adres_boisko: 130, boisko_miejscowosci: 89, miejscowosc2: 62, miejscowosc_bez_boiska: 37, adres_bez_boiska: 27, miejscowosc: 25, —: 20, abceo+osm: 20, boisko_miejscowosci_wybor: 18, klub: 8, stadion_w_miejscowosci: 5, ulica_bez_boiska: 4, rezerwy: 2, miejscowosc_adresu_bez_boiska: 2
 
 województwo             kluby  otoczenie   układ   brak
 dolnośląskie              604        580     518     24
-kujawsko-pomorskie        203        190     171     13
-lubelskie                 256        234     192     22
-lubuskie                  231        215     172     16
-mazowieckie               465        434     355     31
-małopolskie               664        408     357    256
-opolskie                  269        249     214     20
-podkarpackie              544        479     352     65
+kujawsko-pomorskie        203        191     172     12
+lubelskie                 256        235     193     21
+lubuskie                  231        216     172     15
+mazowieckie               465        435     356     30
+małopolskie               664        418     366    246
+opolskie                  269        251     215     18
+podkarpackie              544        481     354     63
 podlaskie                  76         69      56      7
 pomorskie                 278        245     184     33
 warmińsko-mazurskie       161        152     127      9
 wielkopolskie             474        457     373     17
-zachodniopomorskie        277        255     238     22
+zachodniopomorskie        277        256     239     21
 łódzkie                   323        304     232     19
 śląskie                   558        541     496     17
 świętokrzyskie            114        105      84      9
@@ -30,14 +30,14 @@ szczebel                kluby  otoczenie   układ   brak
 2                          18         18       8      0
 3                          18         18       4      0
 4                          72         72      39      0
-5                         275        270     249      5
-6                         682        665     579     17
-7                        1479       1384    1180     95
+5                         275        271     250      4
+6                         682        668     582     14
+7                        1479       1399    1192     80
 8                        2130       1846    1525    284
 9                         774        597     505    177
 10                         31         29      27      2
 
-Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (65):
+Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (67):
   miejscowosc_bez_boiska: Armia Żelków
   adres_bez_boiska: Ava Grądy
   miejscowosc_bez_boiska: Barton Barcino
@@ -80,9 +80,11 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (65):
   miejscowosc_bez_boiska: Mościenko Sienno
   miejscowosc_bez_boiska: Nysa Trzebiel
   adres_bez_boiska: Ogniwo Sopot
+  adres_bez_boiska: Ogrodnik Chróścina Nyska
   adres_bez_boiska: Oldboys Kwidzyn
   ulica_bez_boiska: Olimpia Huta Stara
   adres_bez_boiska: Orkan Niedźwiedź
+  adres_bez_boiska: Orzeł Cikowice
   adres_bez_boiska: Osa Ząbrowo
   adres_bez_boiska: Pogoń Cieszków
   miejscowosc_bez_boiska: Polesie Białków
@@ -119,12 +121,11 @@ Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do 
   27 km: Vamos II Wrocław (gm. Wrocław)
   64 km: Wisła Czarny Dunajec (gm. Czarny Dunajec)
   27 km: Wratislavia Wrocław (gm. Wrocław)
-Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA stadionu:
+Nieznalezione / błędy (561) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak_lokalizacji: AMII Nowosolna II Łódź
   brak_lokalizacji: AMII Nowosolna Łódź
   brak_lokalizacji: AP Cassubian Bolszewo
   brak_lokalizacji: AP FFK Warszawa
-  brak_lokalizacji: AP Żaki Szczecin
   brak_lokalizacji: AS Nowy Dwór Gdański
   brak_lokalizacji: ATP Binczarowa
   brak_lokalizacji: Agro-Chmiel Ujeździec
@@ -142,7 +143,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Atlantic Chałupki Dębniańskie
   brak_lokalizacji: Atut II Podborze
   brak: Babia Góra II Lipnica Wielka
-  brak_lokalizacji: Babia Góra Sucha Beskidzka
   brak_lokalizacji: Bazalt Piotrowice
   brak_lokalizacji: Biali Biały Dunajec
   brak: Bieżanowianka II Kraków
@@ -179,7 +179,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Dromader Chrząstów
   brak: Dunajec II Zbylitowska Góra
   brak_lokalizacji: Dunajec Ostrowsko
-  brak_lokalizacji: Dunajec Zbylitowska Góra
   brak_lokalizacji: Dynastia Gniew
   brak_lokalizacji: Dziecanovia Dziekanowice
   brak_lokalizacji: Dąb II Dębowa Kłoda
@@ -232,7 +231,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Górnik Wierzbinek
   brak_lokalizacji: Górzanka Nawojowa Góra
   brak: Halniak II Maków Podhalański
-  brak_lokalizacji: Harnaś Tymbark
   brak_lokalizacji: Harpagan Gliwice
   brak_lokalizacji: Hart Tęgoborze
   brak_lokalizacji: Hattrick Białystok
@@ -240,7 +238,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Herosi Krzaki-Słomiana
   brak_lokalizacji: Hetman Dłużec
   brak_lokalizacji: Hetman II Gołąb
-  brak_lokalizacji: Hetman Żółkiewka
   brak_lokalizacji: Hot Boys Wolbrom
   brak_lokalizacji: Hubal Chlewiska
   brak_lokalizacji: Hubal Linów
@@ -279,7 +276,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: KKS II Koluszki
   brak_lokalizacji: KS 25 Kokoszyce
   brak_lokalizacji: KS 67 Stars Rawa Mazowiecka
-  brak_lokalizacji: KS Bodzanów-Nowy Świętów
   brak_lokalizacji: KS Bratucice
   brak_lokalizacji: KS Bystra (k. Wadowic)
   brak_lokalizacji: KS Chabówka
@@ -337,9 +333,7 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: LKS II Wierzchowiska
   brak: LKS II Śledziejowice
   brak_lokalizacji: LKS Jezioro Żywieckie Zarzecze
-  brak_lokalizacji: LKS Jodłownik
   brak_lokalizacji: LKS Kamionka
-  brak_lokalizacji: LKS Kobylanka
   brak_lokalizacji: LKS Manasterz (k. Jarosławia)
   brak_lokalizacji: LKS Mogilany
   brak_lokalizacji: LKS Mszalnica-Kamionka Wielka
@@ -358,7 +352,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: LKS Uszew
   brak_lokalizacji: LKS Warzyce
   brak_lokalizacji: LKS Wojnowice
-  brak_lokalizacji: LKS Zagórzany
   brak_lokalizacji: LKS Zgłobice
   brak: LUKS II Skrzyszów
   brak_lokalizacji: LZS Cygany
@@ -411,7 +404,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Noteć Inowrocław
   brak_lokalizacji: Novi/Rzezawianka Rzezawa
   brak_lokalizacji: Odra Szczecin
-  brak_lokalizacji: Ogrodnik Chróścina Nyska
   brak_lokalizacji: Ogrodnik II Chróścina Nyska/Czarnolas
   brak_lokalizacji: Okręt II Szczecin
   brak_lokalizacji: Olimpia Boratyn
@@ -425,7 +417,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Opatkowianka Opatkowice
   brak: Orawa II Jabłonka
   brak_lokalizacji: Orlik Szczurowa
-  brak_lokalizacji: Orzeł Cikowice
   brak_lokalizacji: Orzeł Gołubie
   brak: Orzeł II Dębno
   brak_lokalizacji: Orzeł II Unin
@@ -483,7 +474,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Polonia Kłyż
   brak_lokalizacji: Polonia Luszowice
   brak_lokalizacji: Polonia Markusy
-  brak_lokalizacji: Polonia Przemyśl
   brak_lokalizacji: Polonia Raczki
   brak_lokalizacji: Pomorzanin Gdynia
   brak_lokalizacji: Potok Więckowice
@@ -541,7 +531,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Sokół Borzęta
   brak_lokalizacji: Sokół Chorągwica
   brak_lokalizacji: Sokół II Popów
-  brak_lokalizacji: Sokół Maszkienice
   brak_lokalizacji: Sokół Przytkowice
   brak_lokalizacji: Sokół Rykoszyn
   brak_lokalizacji: Solar Władysławowo
@@ -561,7 +550,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Sporting Leźno
   brak_lokalizacji: Sprint Wierzchowiska
   brak: Spółdzielca II Grabno
-  brak_lokalizacji: Stal Gorzyce
   brak_lokalizacji: Stal Grobniki
   brak_lokalizacji: Stal II Sulęcin
   brak_lokalizacji: Start Brzezie
@@ -646,13 +634,11 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak: Wielmożanka II Wielmoża
   brak_lokalizacji: Wieniec Gowino
   brak: Wierchy Lasek
-  brak_lokalizacji: Wierchy Pasierbiec
   brak_lokalizacji: Wierna II Małogoszcz
   brak_lokalizacji: Wierzbowianka Wierzbno
   brak_lokalizacji: Wierzyca Stara Kiszewa
   brak_lokalizacji: Wikliniarz Woźniki
   brak_lokalizacji: Wilga Golkowice
-  brak_lokalizacji: Wilga Koźmice Wielkie
   brak_lokalizacji: Wilkowianka II Wilków
   brak_lokalizacji: Wisła Borusowa
   brak: Wisła II Czarny Dunajec
@@ -670,7 +656,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Zacisze Trześń
   brak_lokalizacji: Zagłębiak Tucznawa
   brak_lokalizacji: Zamczysko Marcinkowice
-  brak_lokalizacji: Zamek Zamek Bierzgłowski
   brak: Zaskawianka Zaskawie (Wadowice)
   brak_lokalizacji: Zatoka Gdańsk
   brak_lokalizacji: Zawrat Bukowina Tatrzańska
@@ -680,8 +665,6 @@ Nieznalezione / błędy (580) — w grze dostają otoczenie proceduralne z DNA s
   brak_lokalizacji: Zieloni Zalesie
   brak_lokalizacji: Zieloni Łagów
   brak_lokalizacji: Zielonka Wrząsowice
-  brak_lokalizacji: Zodiak Sucha
-  brak_lokalizacji: Zorza Grzmiąca
   brak_lokalizacji: Zryw Królówka
   brak: Zryw Lanckorona
   brak_lokalizacji: Zryw Szarów

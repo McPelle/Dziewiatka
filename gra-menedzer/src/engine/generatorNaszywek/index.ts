@@ -6,3 +6,5 @@ export * from "./typy";
 export { naszywkaMeczu, naszywkiDlaRozgrywek, naszywkaRekawa, type OpcjeNaszywek, type StanNaszywek } from "./naszywki";
 export { rozgrywkiMeczu, ligaKlubuWSezonie, fazaUefaZNazwy } from "./rozgrywki";
 export { ZRODLA, zrodlo, type KluczZrodla } from "./zrodla";
+export { deduplikujNaszywki, kluczObrazuNaszywki, POJEMNOSC_MIEJSC } from "./naszywki";
+export { planRekawow, sprawdzPlan, opaskaNaRekaw, kontrast, wejscieZNaszywek, wierszeSponsora, REKAW, type PlanRekawow, type WejscieRekawow, type ElementRekawa } from "./rekawy";

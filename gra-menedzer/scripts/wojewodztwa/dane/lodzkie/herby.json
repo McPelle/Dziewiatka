@@ -886,11 +886,15 @@
  "4104": {
   "status": "nowy",
   "klucz": "4104",
-  "zrodlo": "https://static.regiowyniki.pl/flags/4104.jpg",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/8/6/e6ffe98cce8ae82e6139e26bdd225bc586c2ae.png",
   "kolory": [
    "#f0f0f0",
-   "#1090d0"
-  ]
+   "#f0f010"
+  ],
+  "zrodloTyp": "futbolowo",
+  "strona": "https://magnatsierpow.futbolowo.pl/club/10613",
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/4104.jpg",
+  "opis": "futbolowo.pl: Ostrovia Ostrowy (klub 10613, strona magnatsierpow.futbolowo.pl) — ten sam znak co regiowyniki 100 px (podobieństwo 0.99, ocena na oko), 300 px"
  },
  "4228": {
   "status": "nowy",

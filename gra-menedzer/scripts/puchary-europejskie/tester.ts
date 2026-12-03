@@ -326,10 +326,10 @@ async function czescB() {
   const zap = sz.zapowiedzi ?? [];
   const graneMoje = mojeRozegrane.filter((m) => m.data >= "2026-07-10");
   sprawdz(graneMoje.every((m) => zap.includes(`${m.id}:b`) && zap.includes(`${m.id}:md1`)), "komunikaty przedmeczowe dla każdego meczu gracza (bilety D-10, MD-1)", graneMoje.filter((m) => !zap.includes(`${m.id}:md1`)).map((m) => m.id));
-  const bil = [...wsz].reverse().filter((t) => t.startsWith("🎟️"));
+  const bil = [...wsz].reverse().filter((t) => t.startsWith("🎟️") && /Lig[iy] (Mistrzów|Europy|Konferencji)/.test(t));
   const konf = [...wsz].reverse().filter((t) => t.startsWith("🎙️ Konferencja prasowa UEFA"));
   const przyj = [...wsz].reverse().filter((t) => t.startsWith("✈️"));
-  sprawdz(bil.every((t) => /5% pojemności|pulę|zakaz|sektor gości/.test(t)) && bil.every((t) => !/(\d+) €/.test(t) || Number(/(\d+) €/.exec(t)![1]) <= 50), "bilety dla kibiców gości: pula 5% i cena ≤ limitu UEFA", bil.slice(0, 2));
+  sprawdz(bil.every((t) => /5% pojemności|pulę|zakaz|sektor gości/.test(t)) && bil.every((t) => !/(\d+) €/.test(t) || Number(/(\d+) €/.exec(t)![1]) <= 50), "bilety dla kibiców gości: pula 5% i cena ≤ limitu UEFA", bil.filter((t) => !/5% pojemności|pulę|zakaz|sektor gości/.test(t) || Number(/(\d+) €/.exec(t)?.[1] ?? 0) > 50).slice(0, 3));
   sprawdz(konf.length > 0 && konf.every((t) => /“[^”]+”/.test(t) && /„[^”]+”/.test(t)), "konferencja UEFA w dwóch językach (PL/EN)", konf.slice(0, 1));
   sprawdz(przyj.length > 0 && przyj.every((t) => /15 minut/.test(t)), "przyjazd / wylot i oficjalny trening (15 min dla mediów)", przyj.slice(0, 1));
   for (const t of [bil[0], przyj[0], konf[0]].filter(Boolean)) console.log(`  » ${t}`);

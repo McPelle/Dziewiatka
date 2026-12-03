@@ -38,7 +38,7 @@ import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpad
 import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
-import { odrealnijNizsze } from "./osobyGenerowane";
+import { odrealnijKluby } from "./osobyGenerowane/straz";
 import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
 import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
 import { rozliczObietnice } from "./rozmowy";
@@ -417,6 +417,8 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   wiadomosc(s, `Witaj w klubie ${k.nazwa}! Cel zarządu: „${s.cel}”. Budżet: ${zl(k.kasa)}.`);
   wiadomosc(s, `🏷 Właściciel klubu: ${opisWlasciciela(w)}${w === "inwestor" ? " — pieniądze są, ale inwestor patrzy na wyniki." : w === "stowarzyszenie" ? " — kasy mało, ale kibice stoją za Wami murem." : w === "samorzad" ? " — stabilna dotacja, bez wielkich ambicji." : " — profesjonalne zarządzanie i stabilne wpływy."}`);
   if (s.celDlugo) wiadomosc(s, `🎯 Długofalowy cel zarządu: ${s.celDlugo.opis}.`);
+  // start kariery: osoby wygenerowane przy starcie (akademie, puchary, sztab) w III lidze i niżej — bez imion i nazwisk prawdziwych osób
+  if (poczatek && !(s.historia ?? []).length) odrealnijKluby(s, "start"); // tylko pierwszy start (nie zmiana klubu w trakcie kariery)
 }
 
 /** Skład Twojego zespołu bez dostępnego bramkarza w kadrze: asystent powołuje zmiennika-bramkarza z innego zespołu klubu
@@ -2180,7 +2182,6 @@ export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   try { nowySezonWlasciwy(s); } finally { for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
-  try { odrealnijNizsze(s, "sezon"); } catch { /* osobyGenerowane: spadkowicze z 2. Ligi, transfery AI i trenerzy z rynku — III liga i niżej tylko osoby generowane */ }
   try { komunikatNaszywek(s); } catch { /* generatorBrandinguLig: „Nowe naszywki ligowe na koszulkach” po awansie/spadku/zmianie sponsora ligi */ }
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie

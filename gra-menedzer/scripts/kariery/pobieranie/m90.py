@@ -135,7 +135,7 @@ def kariera(pid: str) -> dict | None:
         kraj = re.search(r'<img[^>]*title="([^"]*)"', tds[1])
         kl = re.search(r'id_klub=(\d+)[^"]*"[^>]*>(.*?)</a>', tds[1], re.S)
         nazwa = txt(kl.group(2)) if kl else txt(tds[1])
-        dop = re.search(r"\((juniorzy|ME|rezerwy|PE)\)\s*$", nazwa)
+        dop = re.search(r"\(\s*(juniorzy|ME|rezerwy|PE)\s*\)\s*$", nazwa)
         if dop:
             nazwa = nazwa[: dop.start()].strip()
         mecze, gole = txt(tds[2]), txt(tds[3])

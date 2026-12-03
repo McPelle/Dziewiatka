@@ -112,5 +112,36 @@ def main():
     print("uzupełnienia", len(wyn))
 
 
+def stadiony_wd():
+    """Stadion z artykułu w innej wersji językowej → Wikidane (nazwa en/pl, pojemność, miejscowość, współrzędne)."""
+    import urllib.parse
+    wyn = json.load(open(f"{B}/inne_wiki.json"))
+    for kod, x in wyn.items():
+        art = x.get("stadionArt") or ""
+        if "@" not in art or not art.split("@")[0]:
+            continue
+        t, jez = art.rsplit("@", 1)
+        lit = '"' + t.replace("\\", "\\\\").replace('"', '\\"') + '"@' + jez
+        zap = """SELECT ?st ?nazwa ?npl ?poj ?miasto ?coord WHERE { ?a schema:about ?st; schema:isPartOf <https://%s.wikipedia.org/>; schema:name %s.
+          OPTIONAL { ?st rdfs:label ?nazwa FILTER(lang(?nazwa)="en") } OPTIONAL { ?st rdfs:label ?npl FILTER(lang(?npl)="pl") }
+          OPTIONAL { ?st wdt:P1083 ?poj } OPTIONAL { ?st wdt:P131 ?m . ?m rdfs:label ?miasto FILTER(lang(?miasto)="en") } OPTIONAL { ?st wdt:P625 ?coord } }""" % (jez, lit)
+        d = wiki.pobierz("https://query.wikidata.org/sparql", dane=urllib.parse.urlencode({"query": zap, "format": "json"}))
+        for r in d["results"]["bindings"]:
+            g = lambda k: r[k]["value"] if k in r else None
+            s = x.setdefault("stadionWD", {"id": g("st").rsplit("/", 1)[1]})
+            for k_ in ("nazwa", "npl", "miasto"):
+                if g(k_):
+                    s[k_] = g(k_)
+            if g("poj"):
+                s["pojemnosc"] = max(s.get("pojemnosc", 0), int(float(g("poj"))))
+            if g("coord"):
+                lon, lat = g("coord").replace("Point(", "").rstrip(")").split()
+                s["lat"], s["lon"] = round(float(lat), 6), round(float(lon), 6)
+        print(kod, x.get("stadionWD"), flush=True)
+    json.dump(wyn, open(f"{B}/inne_wiki.json", "w"), ensure_ascii=False, indent=0)
+
+
 if __name__ == "__main__":
-    main()
+    if "--stadiony" not in sys.argv:
+        main()
+    stadiony_wd()

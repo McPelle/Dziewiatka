@@ -70,18 +70,18 @@ RAPORT GENERATORA — łódzkie (sezon 2026/2027)
    reguły awansów: IV>OKR, OKR>A, A>B
    BRAK: Szczegóły rund PP ŁZPN (§7: „zostaną przedstawione w późniejszym terminie”) — nieopublikowane; struktura z terminarzy regiowyniki.pl.
 
-6. STADIONY 3D (OSM, scripts/stadiony): 284/315 klubów z prawdziwym otoczeniem
+6. STADIONY 3D (OSM, scripts/stadiony): 296/315 klubów z prawdziwym otoczeniem
 
 7. PORÓWNANIE Z ISTNIEJĄCYMI WOJEWÓDZTWAMI (% klubów IV liga → najniższa klasa)
    pole                    dolnoś kujaws lubusk małopo opolsk podlas pomors warmiń zachod śląski święto | łódzkie
    herb                      99%    99%   100%    99%    99%   100%    88%   100%    99%    99%     0%  |   94%
    rok założenia             60%    83%    79%    91%    60%    81%    62%    76%    90%    65%     0%  |   27%
-   pojemność                 99%    75%    99%    76%    59%    97%    68%    95%    99%    77%     0%  |   66%
+   pojemność                 99%    77%    99%    76%    59%    97%    69%    96%    99%    84%     0%  |   66%
    barwy                     61%    86%    65%    98%    59%    71%    74%    73%    91%    58%     0%  |   99%
    stroje (komplety)          2%     7%     4%     3%     3%     9%     4%    10%     5%     4%     0%  |    9%
    przydomek                  3%    11%     8%     4%     2%     8%     5%    10%     3%     5%     0%  |    8%
    kibice (grupy/relacje)     5%    16%     9%     6%     3%    18%    10%    17%    10%     6%     1%  |    4%
-   stadion 3D (OSM)          82%    78%    70%    55%    77%    66%    52%    72%    78%    86%    67%  |   71%
+   stadion 3D (OSM)          86%    84%    73%    71%    79%    77%    63%    79%    87%    90%    75%  |   72%
    (barwy w nowym: Wikipedia/futbolowo + dominujące kolory herbu; liczba klubów: dolnoś 592, kujaws 199, lubusk 226, małopo 387, opolsk 265, podlas 71, pomors 272, warmiń 159, zachod 271, śląski 544, święto 106; nowe 315)
 
 BŁĘDY KRYTYCZNE: 0

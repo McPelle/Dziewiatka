@@ -204,7 +204,7 @@ export interface TrenerWolny {
   wiek?: number;
   historia: WpisHistorii[]; // spell w ostatnim klubie na początku
   kraj?: string; polski?: number; // trener-cudzoziemiec
-  real?: boolean; // prawdziwa osoba (z danych E–II liga) — może wrócić tylko do Ekstraklasy, 1. lub 2. Ligi
+  real?: boolean; // prawdziwa osoba (z danych E–II liga) — zatrudniona gdziekolwiek zostaje prawdziwa (trenerReal)
 }
 
 /** Uwalnia obecnego trenera klubu na rynek (dopisuje jego spell w tym klubie do historii). Nie obsadza wakatu. */
@@ -234,8 +234,7 @@ export function obsadzWakat(s: StanGry, klub: Klub): void {
   zasilRynekTrenerow(s);
   // cudzoziemiec bez polskiego w amatorskim klubie to rzadkość; w Ekstraklasie — codzienność
   const pasuje = (t: TrenerWolny) => !t.kraj ? Math.random() > SZANSA_OBCEGO[Math.min(8, klub.poziom - 1)] * 1.5 : Math.random() < SZANSA_OBCEGO[Math.min(8, klub.poziom - 1)] * 2.5 && (klub.poziom < 6 || (t.polski ?? 0) >= 40);
-  // prawdziwy trener (z danych E–II liga) nie trafia do klubu III ligi i niżej (tam wyłącznie osoby generowane)
-  const i = s.trenerzyWolni.findIndex((t) => RANGA_LIC[t.licencja] >= wymog - 1 && (t.wiek ?? 50) < 64 && !swiezoZtego(t) && !(t.real && klub.poziom > 3) && pasuje(t));
+  const i = s.trenerzyWolni.findIndex((t) => RANGA_LIC[t.licencja] >= wymog - 1 && (t.wiek ?? 50) < 64 && !swiezoZtego(t) && pasuje(t));
   let imie: string, nazwisko: string, licencja: "C" | "B" | "A" | "PRO", wiek: number, historia: WpisHistorii[];
   let kraj: string | undefined, polski: number | undefined, real = false;
   if (i >= 0) {
@@ -256,7 +255,7 @@ export function obsadzWakat(s: StanGry, klub: Klub): void {
   klub.trenerLicencja = licencja;
   klub.trenerWiek = wiek;
   klub.trenerOd = s.sezon;
-  klub.trenerReal = real; // prawdziwy trener z rynku zostaje prawdziwą osobą (tylko kluby Ekstraklasy, 1. i 2. Ligi)
+  klub.trenerReal = real; // prawdziwy trener z rynku zostaje prawdziwą osobą (także w niższej lidze — jak w rzeczywistości)
   klub.trenerKontraktTyp = kontraktTypPoziom(klub.poziom);
   klub.trenerKontraktDo = s.sezon + dlugoscKontraktuTrenera(klub.poziom);
   klub.trenerHistoria = historia;

@@ -39,5 +39,25 @@ export function realneOsoby(): Set<string> {
   return z;
 }
 
+let _wyzsze: Set<string> | null = null;
+/** Osoby z danych Ekstraklasy, 1. i 2. Ligi (pełne rostery, rostery z pozycjami, kariery i kadry realne, budowa-realna,
+ *  trenerzy z data/trenerzy.ts). Reszta indeksu to dawne rostery klubów niższych lig (assets/rostery.json). */
+export function realneWyzsze(): Set<string> {
+  if (_wyzsze) return _wyzsze;
+  const z = new Set<string>();
+  for (const rek of [ROSTERY_POZ, ROSTERY_PELNE] as unknown[]) for (const lista of Object.values(rek as Record<string, unknown[]>))
+    for (const w of Array.isArray(lista) ? lista : []) if (Array.isArray(w) && typeof w[0] === "string" && typeof w[1] === "string") z.add(kluczOsoby(w[0], w[1]));
+  for (const rek of [KARIERY, KADRY, B_E, B_1, B_2, B_T] as unknown[]) for (const k of Object.keys(rek as object)) z.add(kluczOsoby(k.split("|")[0], ""));
+  for (const t of Object.values(TRENERZY)) z.add(kluczOsoby(t.imie, t.nazwisko));
+  z.delete("");
+  _wyzsze = z;
+  return z;
+}
+/** Osoba z danych klubów III ligi i niżej (tylko dawne rostery niższych lig; nie z Ekstraklasy–2. Ligi). */
+export const czyOsobaDanychNizszych = (imie: string | undefined, nazwisko: string | undefined) => {
+  const k = kluczOsoby(imie, nazwisko);
+  return realneOsoby().has(k) && !realneWyzsze().has(k);
+};
+
 /** Czy imię i nazwisko należą do prawdziwej osoby z danych gry. */
 export const czyRealnaOsoba = (imie: string | undefined, nazwisko: string | undefined) => realneOsoby().has(kluczOsoby(imie, nazwisko));

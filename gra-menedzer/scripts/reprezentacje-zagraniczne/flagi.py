@@ -32,7 +32,12 @@ for k in kraje():
                 with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": wiki.UA}), timeout=60) as r:
                     open(cel, "wb").write(r.read())
             except urllib.error.HTTPError as e:
-                print("brak", k["kod"], nazwa, e.code); continue
+                try:   # upload.wikimedia.org odmawia (429) → ten sam plik przez commons.wikimedia.org/wiki/Special:FilePath
+                    time.sleep(2)
+                    with urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/wiki/Special:FilePath/" + urllib.parse.quote(f), headers={"User-Agent": wiki.UA}), timeout=60) as r:
+                        open(cel, "wb").write(r.read())
+                except urllib.error.HTTPError:
+                    print("brak", k["kod"], nazwa, e.code); continue
         wyn[k["kod"]] = {"plik": nazwa, "url": url, "strona": "https://commons.wikimedia.org/wiki/File:" + f}
         break
 # zapas, gdy Commons odmawia (429) albo pliku brak: Flagpedia/flagcdn.com — wektorowe flagi państwowe (domena publiczna)
