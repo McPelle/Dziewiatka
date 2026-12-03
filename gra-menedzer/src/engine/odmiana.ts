@@ -78,12 +78,39 @@ function odmienImie(w: string, i: 0 | 1): string {
   if (/[bcćdfhjlłmnńprsśtwzźż]$/.test(w)) return i === 0 ? w + "a" : w + "em";
   return w;
 }
+/** Nazwiska nieregularne (ruchome e z wymianą, ą→ę): [dopełniacz, narzędnik]. */
+const NAZW_WYJ: Record<string, [string, string]> = {
+  Dąb: ["Dęba", "Dębem"], Gołąb: ["Gołębia", "Gołębiem"], Jastrząb: ["Jastrzębia", "Jastrzębiem"], Ząb: ["Zęba", "Zębem"], Lew: ["Lwa", "Lwem"],
+  Wróbel: ["Wróbla", "Wróblem"], Węgiel: ["Węgla", "Węglem"], Kozioł: ["Kozła", "Kozłem"], Kocioł: ["Kotła", "Kotłem"], Kowal: ["Kowala", "Kowalem"],
+  Kwiecień: ["Kwietnia", "Kwietniem"], Pierścień: ["Pierścienia", "Pierścieniem"], Jeleń: ["Jelenia", "Jeleniem"], Kisiel: ["Kisiela", "Kisielem"],
+  Szczygieł: ["Szczygła", "Szczygłem"], Wieprzek: ["Wieprzka", "Wieprzkiem"], Owies: ["Owsa", "Owsem"], Pies: ["Psa", "Psem"], Mech: ["Mchu", "Mchem"],
+};
+const MIEKCZ: Record<string, string> = { s: "ś", z: "ź", c: "ć", n: "ń", dz: "dź" };
+/** Ruchome e w nazwiskach: -ień, -ieł/-eł, -iec/-ec. null — wzorzec nie pasuje. */
+function ruchomeE(w: string): { d: string; n: string } | null {
+  let m = /^(.*[^aeiouyąęól])ień$/.exec(w); // Stępień → Stępnia, Grzesień → Grześnia
+  if (m) { const r = m[1].replace(/(dz|[szcn])$/, (x) => MIEKCZ[x] ?? x) + "n"; return { d: r + "ia", n: r + "iem" }; }
+  m = /^(.*[^aeiouyąęó])i?eł$/.exec(w); // Kozieł → Kozła, Orzeł → Orła, Gaweł → Gawła
+  if (m && w.length > 3) return { d: m[1] + "ła", n: m[1] + "łem" };
+  m = /^(.*[^aeiouyąęó])iec$/.exec(w); // Kosiec → Kośca, Marciniec → Marcińca
+  if (m) { const r = m[1].replace(/(dz|[szcn])$/, (x) => MIEKCZ[x] ?? x); return { d: r + "ca", n: r + "cem" }; }
+  m = /^(.*[^aeiouyąęó])ec$/.exec(w); // Kowalec → Kowalca, Szwec → Szwca
+  if (m && w.length > 3) return { d: m[1] + "ca", n: m[1] + "cem" };
+  return null;
+}
 function odmienNazwisko(w: string, i: 0 | 1): string {
   if (w.includes("-")) return w.split("-").map((x) => odmienNazwisko(x, i)).join("-");
   if (!/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+$/.test(w)) return w;
   if (/(ski|cki|dzki)$/.test(w)) return i === 0 ? w.slice(0, -1) + "iego" : w + "m";
-  if (/(ny|ty|ry|wy|ły)$/.test(w) && w.length > 5) return w; // przymiotnikowe (Wesoły, Bury) — pomijamy
-  if (/(ec|eł|ąb|ęb|ew|ieć)$/.test(w) || /ó[^aeiouyąęó]$/.test(w)) return w; // ruchome e / wymiany ó→o (Kozieł, Mróz…) — bez ryzyka
+  if (NAZW_WYJ[w]) return NAZW_WYJ[w][i];
+  if (/[^aeiouyąęó][yi]$/.test(w) && w.length > 3) return i === 0 ? w.slice(0, -1) + (/[kg]i$/.test(w) ? "iego" : "ego") : w + "m"; // przymiotnikowe: Wesoły → Wesołego, Długi → Długiego
+  // ruchome e: Stępień → Stępnia, Grzesień → Grześnia, Kozieł → Kozła, Orzeł → Orła, Kowalec → Kowalca, Kosiec → Kośca
+  { const r = ruchomeE(w); if (r) return i === 0 ? r.d : r.n; }
+  if (/(ew|ąb|ęb)$/.test(w)) return w; // Lew, Dąb… (pewne formy tylko ze słownika NAZW_WYJ)
+  if (/ó[zżrsbdgłnt]$/.test(w) && !/ów$/.test(w)) { const rdz = w.slice(0, -2) + "o" + w.slice(-1); return i === 0 ? rdz + "a" : rdz + (/[kg]$/.test(rdz) ? "iem" : "em"); } // Mróz → Mroza, Sokół → Sokoła
+  if (/ó.$/.test(w)) return w; // pozostałe wymiany ó→o — bez ryzyka
+  // miękkie zakończenia: Kmieć → Kmiecia, Łabędź → Łabędzia, Jeleń → Jelenia, Gąś → Gąsia
+  { const m = /(dź|ć|ń|ś|ź)$/.exec(w); if (m) { const rdz = w.slice(0, -m[1].length) + ({ "dź": "dzi", "ć": "ci", "ń": "ni", "ś": "si", "ź": "zi" } as Record<string, string>)[m[1]]; return i === 0 ? rdz + "a" : rdz + "em"; } }
   if (/ia$/.test(w)) return i === 0 ? w.slice(0, -1) : w.slice(0, -1) + "ą"; // Kandzia → Kandzi, Kandzią
   if (/[kg]a$/.test(w)) return i === 0 ? w.slice(0, -1) + "i" : w.slice(0, -1) + "ą"; // Kamińska? (żeńskie -ska wyżej), Wilga → Wilgi
   if (/[lj]a$/.test(w)) return i === 0 ? w.slice(0, -1) + "i" : w.slice(0, -1) + "ą"; // Kubala → Kubali
