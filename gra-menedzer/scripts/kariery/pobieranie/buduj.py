@@ -602,7 +602,13 @@ def main():
                     x["w"] = 1
                     if e.get("wl_f"):
                         wl = next((y for y in etapy if not y["wyp"] and zgodne(y["f"], e["wl_f"])), None)
-                        x["z"] = wl["k"] if wl else nazwa(e["wl_f"], e["wl_f"])
+                        if wl:
+                            x["z"] = wl["k"]
+                        else:  # właściciel spoza etapów: nazwa z gry albo z infoboksu/Wikidanych (nie klucz rodziny)
+                            alt = next((r.get("tekst") or r.get("klub") for jz in ("pl", "en") for r in (wk.get("ib_" + jz) or {}).get("kluby", [])
+                                        if zgodne(fam(r.get("klub") or r.get("tekst") or ""), e["wl_f"])), None) \
+                                or next((r.get("pl") or r.get("en") for r in wk.get("p54", []) if zgodne(fam(r.get("pl") or r.get("en") or ""), e["wl_f"])), None)
+                            x["z"] = nazwa_gry.get(e["wl_f"]) or najnowsza.get(e["wl_f"], (0, None))[1] or alt or e["wl_f"].title()
                 if e.get("r"):
                     x["r"] = e["r"]
                 if e.get("cz"):
