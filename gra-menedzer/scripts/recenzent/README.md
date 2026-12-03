@@ -21,7 +21,7 @@ node scripts/recenzent/recenzuj.mjs --zrzuty <katalog przebiegu scripts/zrzuty> 
 2. **Przejście gry w Playwright** — `scripts/zrzuty/fotografuj.mjs --url …` (iPhone 390×844 i 430×932, DPR 2): menu,
    nowa kariera, każdy ekran kariery, „Więcej” i kafelki, profil zawodnika, rozmowa 3D, konferencja, mecz 3D ze
    wszystkich kamer (Ekstraklasa dzień, Ekstraklasa noc, klasa B w deszczu), widok 2D, stadion, mapa, trofea.
-   Do tego `kariery.mjs` — **kariery w kilku województwach i ligach** (1. Liga, mazowiecka IV liga, małopolska
+   Do tego `kariery.mjs` — **kariery w kilku województwach i ligach** (1. Liga, łódzka IV liga, małopolska
    okręgówka, pomorska klasa A, podkarpacka klasa B): wybór klubu, pulpit, skład, profil, tabela, terminarz, mapa.
 3. **Metryki obrazu** (`metryki.mjs`, liczone w Chromium): ostrość (laplasjan), kontrast, jasność, nasycenie, udział
    pustych bloków, zieleń murawy i czerń w scenie 3D, dHash (odcisk obrazu), miniatury JPEG. **Płynność**: generator

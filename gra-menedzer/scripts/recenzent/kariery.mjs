@@ -9,7 +9,7 @@ const wolnaPamiec = () => { try { return +(/MemAvailable:\s+(\d+)/.exec(fs.readF
 
 export const KARIERY = [
   { id: "1liga", opis: "Betclic 1. Liga", kroki: [/^Betclic 1\. Liga$/] },
-  { id: "mazowieckie_iv", opis: "Mazowieckie — IV liga", kroki: ["Mazowieckie", "IV liga"] },
+  { id: "lodzkie_iv", opis: "Łódzkie — IV liga", kroki: ["Łódzkie", "IV liga"] },
   { id: "malopolskie_okregowa", opis: "Małopolskie — klasa okręgowa", kroki: ["Małopolskie", "Klasa okręgowa"] },
   { id: "pomorskie_a", opis: "Pomorskie — klasa A", kroki: ["Pomorskie", "Klasa A"] },
   { id: "podkarpackie_b", opis: "Podkarpackie — klasa B", kroki: ["Podkarpackie", "Klasa B"] },
