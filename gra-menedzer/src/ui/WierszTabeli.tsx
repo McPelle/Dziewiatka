@@ -1,0 +1,42 @@
+// Jeden wspólny wiersz tabeli ligowej — ten sam wygląd na pulpicie („Tabela wokół Ciebie”) i w zakładce Tabela:
+// numer miejsca z kropką, herb (bez tła), nazwa klubu, szary dopisek „N m · G:G”, punkty po prawej;
+// własny klub podświetlony (tło akcentu, pogrubiona nazwa, punkty w kolorze akcentu).
+// Strefy (awans/baraże/spadek) pokazujemy dyskretnie: cienki pasek przy lewej krawędzi i kolor numeru miejsca.
+import type { ReactNode } from "react";
+import { Pressable, Text, View } from "react-native";
+import type { WierszTabeli as Wiersz } from "../engine/swiat";
+import type { Klub } from "../engine/types";
+import { Herb } from "./Herb";
+import { K, st } from "./styl";
+import { M, akcentA } from "./motyw";
+
+/** Kolory stref tabeli — wspólne dla wiersza i legendy. */
+export const KOLOR_STREFY = { awans: K.zielony, barazA: "#7fd0ff", barazU: "#ffb347", spadek: K.czerwony } as const;
+export type Strefa = keyof typeof KOLOR_STREFY;
+
+export function WierszTabeli({ klub, w, nr, ja, strefa, onPress, kolumny }: {
+  klub: Klub; w: Wiersz; nr: number; ja: boolean;
+  /** strefa miejsca — cienki pasek przy krawędzi + kolor numeru */
+  strefa?: Strefa | null;
+  onPress?: () => void;
+  /** opcjonalne dodatkowe kolumny (widok „pełna”) — zastępują szary dopisek „N m · G:G” */
+  kolumny?: ReactNode;
+}) {
+  const kolor = strefa ? KOLOR_STREFY[strefa] : null;
+  const tresc = (
+    <>
+      {kolor ? <View style={{ position: "absolute", left: 0, top: 4, bottom: 4, width: 3, borderRadius: 2, backgroundColor: kolor }} /> : null}
+      <Text style={{ color: kolor ?? K.szary, width: 22, fontWeight: "800" }}>{nr}.</Text>
+      <Herb klub={klub} rozmiar={20} />
+      <Text style={[st.tekst, { flex: 1, minWidth: 0, fontSize: 13, fontWeight: ja ? "900" : "500" }]} numberOfLines={1}>
+        {klub?.nazwa}{klub?.karaPunktowa ? ` (−${klub.karaPunktowa} pkt)` : ""}
+      </Text>
+      {kolumny ?? <Text style={[st.maly, { fontSize: 12 }]}>{w.m} m · {w.bz}:{w.bs}</Text>}
+      <Text style={{ color: ja ? M.akcent : K.tekst, fontWeight: "900", width: 30, textAlign: "right" }}>{w.pkt}</Text>
+    </>
+  );
+  const styl = [st.wiersz, { gap: 8, paddingVertical: 4, paddingHorizontal: 6, borderRadius: 8, backgroundColor: ja ? akcentA(0.14) : "transparent", overflow: "hidden" as const }];
+  return onPress
+    ? <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${nr}. ${klub?.nazwa ?? ""}, ${w.pkt} pkt`} style={[...styl, { minHeight: 32 }]}>{tresc}</Pressable>
+    : <View style={styl}>{tresc}</View>;
+}

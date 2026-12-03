@@ -30,7 +30,7 @@ export function Tabela({ s }: { s: StanGry }) {
   const [xiIdx, setXiIdx] = useState<number | null>(null);
   const [pelna, setPelna] = useState(false); // widok kolumn: skrót (M, +/−, forma, pkt) albo pełny (OVR, W, R, P, bramki)
   // pasek lig: od razu przewinięty do ligi wybranej (np. własnej IV ligi), żeby nie trzeba było jej szukać za Ekstraklasą
-  const pasekLig = useRef<ScrollView>(null), pozycjeLig = useRef<Record<number, number>>({}), przewinieto = useRef(false);
+  const pasekLig = useRef<{ scrollTo: (o: { x: number; animated?: boolean }) => void } | null>(null), pozycjeLig = useRef<Record<number, number>>({}), przewinieto = useRef(false);
   useEffect(() => { const x = pozycjeLig.current[poziom]; if (x != null) pasekLig.current?.scrollTo({ x: Math.max(0, x - 12), animated: true }); }, [poziom]);
   const liga = s.ligi[poziom - 1];
   const tabela = tabelaLigi(s, liga);
@@ -46,7 +46,7 @@ export function Tabela({ s }: { s: StanGry }) {
     <View style={st.ekran}>
       {/* wybór ligi — osobny pasek z logo ligi */}
       <View style={{ flexShrink: 0, backgroundColor: "rgba(0,0,0,0.25)", borderBottomWidth: 1, borderBottomColor: K.linia }}>
-        <ScrollView ref={pasekLig} horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, height: 58, minHeight: 58 }} contentContainerStyle={{ paddingHorizontal: 12, height: 58, gap: 8, alignItems: "center" }}>
+        <ScrollView ref={pasekLig as never} horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, height: 58, minHeight: 58 }} contentContainerStyle={{ paddingHorizontal: 12, height: 58, gap: 8, alignItems: "center" }}>
           {s.ligi.map((l) => {
             const ak = l.poziom === poziom;
             return (
