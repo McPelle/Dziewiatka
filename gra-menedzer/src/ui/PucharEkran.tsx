@@ -21,16 +21,24 @@ import { leniwy } from "./leniwe/leniwy";
 // Puchary kraju (generatorPucharow): wszystkie drabinki sezonu, terminarz, regulaminy ze źródłami, archiwum — kawałek ładowany leniwie
 const PucharyKraju = leniwy(() => import("./PucharyKraju").then((m) => m.PucharyKraju), { ladujGdy: (p: { widoczny: boolean }) => p.widoczny });
 
-/** Karta z prawdziwymi danymi europejskiego rywala (bez herbu — oryginalny emblemat). */
+// Podgląd prawdziwego klubu europejskiego (skład, sztab, stadion, stroje 3D, dane) — kawałek i dane ładowane leniwie
+const PodgladKlubuEuro = leniwy(() => import("./PodgladKlubuEuro").then((m) => m.PodgladKlubuEuro));
+
+/** Karta z prawdziwymi danymi europejskiego rywala (bez herbu — oryginalny emblemat); dotknięcie — pełny podgląd klubu. */
 function KartaRywala({ r }: { r: EuroRywal }) {
+  const [podglad, setPodglad] = useState(false);
   return (
-    <View style={[st.wiersz, { alignItems: "center", gap: 10, marginTop: 8, padding: 8, borderWidth: 1, borderColor: K.linia, borderRadius: 8 }]}>
-      <HerbEuro rywal={r} rozmiar={40} />
-      <View style={{ flex: 1 }}>
-        <Text style={[st.tekst, { fontWeight: "800" }]} numberOfLines={1}>{r.nazwa}</Text>
-        <Text style={st.maly} numberOfLines={1}>{r.miasto}, {r.kraj} · zał. {r.zalozony}</Text>
-        <Text style={st.maly} numberOfLines={1}>🏟 {r.stadion} ({liczba(r.pojemnosc)})</Text>
-      </View>
+    <View style={{ marginTop: 8, padding: 8, borderWidth: 1, borderColor: K.linia, borderRadius: 8 }}>
+      <Pressable onPress={() => setPodglad(!podglad)} style={[st.wiersz, { alignItems: "center", gap: 10 }]}>
+        <HerbEuro rywal={r} rozmiar={40} />
+        <View style={{ flex: 1 }}>
+          <Text style={[st.tekst, { fontWeight: "800" }]} numberOfLines={1}>{r.nazwa}</Text>
+          <Text style={st.maly} numberOfLines={1}>{r.miasto}, {r.kraj} · zał. {r.zalozony}</Text>
+          <Text style={st.maly} numberOfLines={1}>🏟 {r.stadion} ({liczba(r.pojemnosc)})</Text>
+        </View>
+        <Text style={[st.maly, { color: K.akcent }]}>{podglad ? "zwiń" : "skład ›"}</Text>
+      </Pressable>
+      {podglad ? <PodgladKlubuEuro nazwa={r.nazwa} /> : null}
     </View>
   );
 }

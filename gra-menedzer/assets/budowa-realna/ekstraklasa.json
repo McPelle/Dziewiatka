@@ -325,6 +325,10 @@
   "k": 75,
   "zk": "http://www.90minut.pl/kariera.php?id=51561"
  },
+ "Bogdan Racovițan|06.06.2000": {
+  "w": 187,
+  "zw": "https://en.wikipedia.org/wiki/Bogdan_Racovi%C8%9Ban"
+ },
  "Borja Galán|26.04.1993": {
   "w": 182,
   "zw": "http://www.90minut.pl/kariera.php?id=46711",
@@ -458,6 +462,10 @@
   "zw": "http://www.90minut.pl/kariera.php?id=51073",
   "k": 85,
   "zk": "http://www.90minut.pl/kariera.php?id=51073"
+ },
+ "Darko Churlinov|11.07.2000": {
+  "w": 180,
+  "zw": "https://en.wikipedia.org/wiki/Darko_Churlinov"
  },
  "David Colina|19.07.2000": {
   "w": 174,
@@ -747,6 +755,10 @@
   "k": 73,
   "zk": "http://www.90minut.pl/kariera.php?id=41735"
  },
+ "Gleb Kuchko|03.06.2005": {
+  "w": 183,
+  "zw": "https://en.wikipedia.org/wiki/Gleb_Kuchko"
+ },
  "Grzegorz Tomasiewicz|05.05.1996": {
   "w": 167,
   "zw": "http://www.90minut.pl/kariera.php?id=25049",
@@ -816,6 +828,14 @@
   "zw": "https://www.zaglebie.com/Druzyna/igor-orlikowski_t15275",
   "k": 80,
   "zk": "https://www.zaglebie.com/Druzyna/igor-orlikowski_t15275"
+ },
+ "Ilya Shkurin|17.08.1999": {
+  "w": 188,
+  "zw": "https://en.wikipedia.org/wiki/Ilya_Shkurin"
+ },
+ "Ioan Vermeșan|18.10.2006": {
+  "w": 185,
+  "zw": "https://en.wikipedia.org/wiki/Ioan_Verme%C8%99an"
  },
  "Irodotos Christodoulou|01.05.2002": {
   "w": 183,
@@ -1026,6 +1046,10 @@
   "zw": "http://www.90minut.pl/kariera.php?id=51125",
   "k": 76,
   "zk": "http://www.90minut.pl/kariera.php?id=51125"
+ },
+ "Josema|06.06.1996": {
+  "w": 182,
+  "zw": "https://en.wikipedia.org/wiki/Josema_%28footballer%2C_born_1996%29"
  },
  "Josip Corluka|03.03.1995": {
   "w": 184,
@@ -1405,6 +1429,10 @@
   "k": 78,
   "zk": "http://www.90minut.pl/kariera.php?id=32399"
  },
+ "Makan Aïko|07.01.2001": {
+  "w": 180,
+  "zw": "https://en.wikipedia.org/wiki/Makan_A%C3%AFko"
+ },
  "Maksym Khlan|27.01.2003": {
   "w": 170,
   "zw": "https://www.gornikzabrze.pl/druzyny/druzyna-i/zawodnicy-i-sztab/maksym-khlan",
@@ -1623,6 +1651,10 @@
   "k": 88,
   "zk": "https://kswieczysta.com/kadra"
  },
+ "Mateusz Kowalczyk|16.04.2004": {
+  "w": 180,
+  "zw": "https://en.wikipedia.org/wiki/Mateusz_Kowalczyk_%28footballer%29"
+ },
  "Mateusz Lauryn|28.03.2008": {
   "w": 187,
   "zw": "https://legia.com/players/mateusz-lauryn",
@@ -1799,6 +1831,10 @@
   "k": 65,
   "zk": "https://cracovia.pl/players/mohamed-berte/326"
  },
+ "Mor Ndiaye|22.11.2000": {
+  "w": 185,
+  "zw": "https://en.wikipedia.org/wiki/Mor_Ndiaye"
+ },
  "Morgan Faßbender|18.10.1998": {
   "w": 188,
   "zw": "http://www.90minut.pl/kariera.php?id=47209",
@@ -1934,6 +1970,10 @@
   "zw": "http://www.90minut.pl/kariera.php?id=48809",
   "k": 71,
   "zk": "http://www.90minut.pl/kariera.php?id=48809"
+ },
+ "Patrik Wålemark|14.10.2001": {
+  "w": 184,
+  "zw": "https://pl.wikipedia.org/wiki/Patrik_W%C3%A5lemark"
  },
  "Patryk Dziczek|25.03.1998": {
   "w": 182,
@@ -2149,11 +2189,19 @@
   "k": 85,
   "zk": "http://www.90minut.pl/kariera.php?id=51071"
  },
+ "Robert Deziel Jr.|30.06.2005": {
+  "w": 186,
+  "zw": "https://en.wikipedia.org/wiki/Robert_Deziel_Jr."
+ },
  "Roberto Alves|08.06.1997": {
   "w": 180,
   "zw": "http://www.90minut.pl/kariera.php?id=45212",
   "k": 72,
   "zk": "http://www.90minut.pl/kariera.php?id=45212"
+ },
+ "Rodrigo Conceição|02.01.2000": {
+  "w": 175,
+  "zw": "https://pl.wikipedia.org/wiki/Rodrigo_Concei%C3%A7%C3%A3o"
  },
  "Roman Yakuba|23.04.2001": {
   "w": 191,
@@ -2406,6 +2454,10 @@
   "zw": "http://www.90minut.pl/kariera.php?id=42084",
   "k": 77,
   "zk": "http://www.90minut.pl/kariera.php?id=42084"
+ },
+ "Vahan Bichakhchyan|09.07.1999": {
+  "w": 172,
+  "zw": "https://en.wikipedia.org/wiki/Vahan_Bichakhchyan"
  },
  "Valentin Cojocaru|01.10.1995": {
   "w": 195,

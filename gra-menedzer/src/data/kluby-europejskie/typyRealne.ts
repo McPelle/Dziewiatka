@@ -34,6 +34,6 @@ export interface SzczegolyKlubuEuro {
   uwagiKadry?: Record<string, { wypozyczonyZ?: string; kapitan?: boolean }>;
   kity?: Record<string, KitInfoboksu>;
   /** układ obiektu z OSM (scripts/stadiony/analiza.py): wymiary boiska, trybuny, bieżnia, maszty */
-  uklad?: { boisko?: { dl: number; sz: number; nawierzchnia?: string; osm?: number }; trybuny?: { bok: string; d: number; pole: number; dach?: boolean }[]; bieznia?: boolean; maszty?: number };
+  uklad?: { boisko?: { dl: number; sz: number; nawierzchnia?: string; kat?: number; osm?: string | number }; trybuny?: { bok: string; d: number; pole: number; dach?: boolean }[]; bieznia?: boolean; maszty?: number };
   zrodla: { dane: string; wikidane: string; stroje: string[] };
 }

@@ -49,7 +49,8 @@ export interface StanRozg {
   r: Rozg;
   wejscia: Partial<Record<Etap, string[]>>;   // drużyny w etapie (bezpośrednie + przechodzące) — po losowaniu kompletne
   pary: Partial<Record<Etap, ParaU[]>>;
-  losowano: Partial<Record<Etap, string>>;   // data losowania (oficjalna) dla etapów już rozlosowanych
+  losowano: Partial<Record<Etap, string>>;   // data losowania w grze (gdy znani wszyscy uczestnicy etapu)
+  liczby: Partial<Record<Etap, number>>;      // planowana liczba drużyn w etapie (po przesunięciach listy dostępu)
   koszyki?: string[][];                      // faza ligowa
   lpMecze?: string[];
   tabela?: WierszLP[];
@@ -83,6 +84,9 @@ export interface SezonUefa {
   przetworzono?: string;               // ostatni przetworzony dzień
   gotowy?: boolean;                    // sezon zakończony (finały rozegrane)
   mojKlub?: string;                    // klucz klubu gracza w tym sezonie (jeśli gra)
+  przesuniecia: string[];              // przesunięcia listy dostępu (obrońcy tytułów, nieparzyste liczby drużyn) — do UI/testów
+  wyplacono?: number;                  // ile premii klubu gracza zaksięgowano już w kasie
+  kartki?: { zolte: Record<string, number>; pauza: Record<string, number> }; // osobna ewidencja kartek UEFA (zawodnicy gracza)
 }
 
 /** Historia między sezonami (s.uefaHist): współczynniki sezonowe federacji i punkty klubów, zwycięzcy, Polska. */

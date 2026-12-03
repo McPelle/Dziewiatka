@@ -132,11 +132,13 @@ function symuluj(sc: Sciezka, ziarno: number): Sym {
       // regulamin ZPN: bezpośrednie awanse i minimum spadków
       for (let i = 4; i + 1 < s.ligi.length; i++) {
         const r = reg[i]; if (!r) continue;
-        const dolnaT = przed[i + 1].filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && ((i + 1) <= Math.max(poziomPrzed.get(k.rezerwaDla) ?? 0, s.kluby[k.rezerwaDla]?.poziom ?? 0)) /* I zespół przed lub po przejściu (spadł w tym samym sezonie) */); });
+        // poziom I zespołu w chwili rozstrzygania granicy i (silnik idzie od góry: awans I zespołu z poziomu L rozstrzyga granica L-2,
+        // spadek — granica L-1; wcześniejsze granice są już zastosowane)
+        const poziomWChwili = (id: string, gr: number): number => { const a = poziomPrzed.get(id) ?? 99, b = s.kluby[id]?.poziom ?? 99; return (b < a && a - 2 < gr) || (b > a && a - 1 < gr) ? b : a; };
+        const dolnaT = przed[i + 1].filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && (i + 1) <= poziomWChwili(k.rezerwaDla, i)); });
         const bezp = dolnaT.slice(0, r.awans);
         const wszedzie = new Set(wsz);
         const nieAw = bezp.filter((id) => !po[i].has(id) && wszedzie.has(id) && !s.kluby[id]?.wycofany && !(s.kluby[id]?.rezerwaDla && po[i].has(s.kluby[id].rezerwaDla!)));
-        if (nieAw.length && process.env.DBGT) for (const id of nieAw) { const k = s.kluby[id]; process.stderr.write(`NIEAW ${k.nazwa} rez=${k.rezerwaDla ? s.kluby[k.rezerwaDla]?.nazwa + '@' + s.kluby[k.rezerwaDla]?.poziom + '/' + poziomPrzed.get(k.rezerwaDla) + (s.kluby[k.rezerwaDla]?.pozaPiramida ? 'P' : '') : '-'} poz=${k.poziom} liga=${s.ligi.findIndex((l) => l.kluby.includes(id)) + 1} poza=${!!k.pozaPiramida} aw=${przed[i + 1].filter((x) => po[i].has(x)).map((x) => s.kluby[x]?.nazwa).join(',')} msg=${JSON.stringify((s as any).wiadomosci?.filter?.((w: any) => JSON.stringify(w).includes("Prószków")) ?? (s as any).skrzynka?.filter?.((w: any) => JSON.stringify(w).includes("Prószków")))} top=${przed[i + 1].slice(0, 4).map((x) => s.kluby[x]?.nazwa).join(',')}\n`); }
         if (nieAw.length) wyn.bledy.push(`${tag}: ${s.ligi[i + 1].nazwa} — miejsce premiowane awansem bez awansu: ${nieAw.map((id) => s.kluby[id]?.nazwa).join(", ")}`);
         const spadli = przed[i].filter((id) => !po[i].has(id) && !po[i - 1]?.has(id) && (wszedzie.has(id) || !s.kluby[id]?.wycofany)).length; // wycofany = nie spadkowicz, chyba że gra niżej
         if (spadli < r.spadekMin && r.baraz?.vsWyzsza !== "pierwszySpadkowy") wyn.bledy.push(`${tag}: ${s.ligi[i].nazwa} — spadło ${spadli} < minimum ${r.spadekMin} (odeszli: ${przed[i].filter((id) => !po[i].has(id)).map((id) => `${s.kluby[id]?.nazwa} → ${s.ligi.findIndex((l) => l.kluby.includes(id)) + 1}${s.kluby[id]?.wycofany ? " wycofany" : ""}${s.kluby[id]?.pozaPiramida ? " poza" : ""}`).join(", ")})`);

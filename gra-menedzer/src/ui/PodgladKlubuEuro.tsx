@@ -124,7 +124,7 @@ function Stadion({ k }: { k: KlubEuroPelny }) {
 function Stroje({ k, komplety }: { k: KlubEuroPelny; komplety: KompletGry[] }) {
   // sponsorzy: fikcyjne marki z generatora reklam gry (deterministycznie z klubu), rozmieszczone wg zasad UEFA (pierś + rękaw)
   const sponsorzy = useMemo(() => rozmiescUmowy(umowyKlubu(null, { id: k.id, nazwa: k.nazwa, poziom: 1 }),
-    zasadyReklam({ rodzaj: "uefa", nazwa: "", poziom: 1, organizator: "UEFA", sezon: 2026, fazaUefa: "liga" } as Parameters<typeof zasadyReklam>[0])).naKoszulce, [k.id]);
+    zasadyReklam({ rodzaj: "uefa", nazwa: "", poziom: 1, organizator: "UEFA", sezon: 2026, fazaUefa: "ligowa" })).naKoszulce, [k.id]);
   const dom = komplety[0]?.baza ?? k.barwy?.[0] ?? "#ffffff", wyj = komplety[1]?.baza ?? k.barwy?.[1] ?? "#111111";
   const br = useMemo(() => kity({ nazwa: k.nazwa } as Klub).bramkarz, [k.nazwa, dom, wyj]);
   const kapitan = k.zawodnicy.find((z) => z.kapitan) ?? k.zawodnicy.find((z) => z.pozycja !== "BR");

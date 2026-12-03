@@ -351,7 +351,7 @@ function losujRywala(s: StanGry, faza: "regionalny" | "glowny", runda: number): 
   const moj = s.mojKlub;
   const mojPoziom = s.kluby[moj].poziom;
   // Rywal pochodzi z pola uczestników wciąż w grze (pełne losowanie par), jeśli jest dostępne.
-  let poleAkt = (s.puchar?.pole ?? []).filter((id) => id !== moj && (faza === "regionalny" || !jestRezerwa(s, id)));
+  let poleAkt = (s.puchar?.pole ?? []).filter((id) => id !== moj && (faza === "regionalny" || zGeneratora(s) || !jestRezerwa(s, id))); // STS PP 2026/27: rezerwy dopuszczone (pkt 3)
   if (faza === "glowny" && s.puchar) { // I runda: dochodzą Ekstraklasa i 1. liga (1–14); 1/16: kluby z pucharów UEFA (uchwała VI/79)
     const grali = new Set((s.puchar.historia ?? []).flatMap((h) => h.pary.flatMap((x) => [x.dom, x.gosc])));
     const doch = kandydaciCentralni(s).filter((id) => id !== moj && startCentralny(s, id) === runda && !poleAkt.includes(id) && !grali.has(id));
