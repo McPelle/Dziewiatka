@@ -43,7 +43,7 @@ function wiadomosciRundy(s: StanGry, roz: Rozgrywki, r: RundaPuch): string[] {
     if (fin && r.mecze[0]) { const m = r.mecze[0];
       return [`🏆 Finał STS Pucharu Polski (PGE Narodowy, ${m.widzowie ? `${m.widzowie.toLocaleString("pl-PL")} widzów` : "komplet"}): ${wynik(m)}. ${zw(m).nazwa} zdobywa Puchar Polski — 5 mln zł premii PZPN i miejsce w eliminacjach Ligi Europy UEFA.`]; }
     const n = niespodzianka(r); const mojeIdzie = r.mecze.some((m) => m.zKariery);
-    const ileTv = r.mecze.filter((m) => m.transmisja && !/stream/.test(m.transmisja)).length;
+    const ileTv = r.mecze.filter((m) => m.transmisja === "Kanał Stadion").length; // telewizja (platforma wideo i streamy klubowe — osobno)
     return [`🏆 STS Puchar Polski — ${r.nazwa}: rozegrano ${r.mecze.length} ${r.mecze.length === 1 ? "mecz" : r.mecze.length < 5 ? "mecze" : "meczów"}${ileTv ? ` (${ileTv} w telewizji)` : ""}.${n ? ` Niespodzianka dnia: ${wynik(n)}.` : ""}${mojeIdzie ? "" : " Drabinka — zakładka Puchary."}`];
   }
   if (roz.kod === "SP") return r.mecze[0]?.zKariery && r.mecze[0].id.endsWith("przed") && rokJesieni(s.sezon) === 2026 ? [`🏆 STS Superpuchar Polski ${r.nazwa.replace(/\D+/g, "")}: ${wynik(r.mecze[0])} (16.07.2026). Patera Superpucharu na otwarcie sezonu.`] : []; // dalsze — rozgrywa silnik (sezon.ts), bez dubla
@@ -84,7 +84,7 @@ export function pucharyKrajuDzien(s: StanGry, dzis: Date) {
     const dataF = ost.data || iso(finalZpn(w.kod, s.sezon));
     if (dataF > d && !(w.kod === mojKod && s.puchar?.zdobywcaRegion) && !(koncowka && (w.kod !== mojKod || s.puchar?.fazaGry !== "regionalny"))) continue;
     if (!juz) { zapis.zpn[w.kod] = { zw: w.zwyciezca.nazwa, ...(w.finalista ? { fin: w.finalista.nazwa } : {}) };
-      if (w.kod !== mojKod && (dataF > od || koncowka)) finaly.push(`${ZPN[w.kod as KodZpn].woj}: ${w.zwyciezca.nazwa}${ost.mecze[0] && !ost.mecze[0].zKariery ? ` (${tekstWyniku(ost.mecze[0], ost.mecze[0].zwyciezca === ost.mecze[0].dom.klucz ? "dom" : "gosc")})` : ""}`); }
+      if (w.kod !== mojKod && (dataF > od || koncowka)) finaly.push(`${ZPN[w.kod as KodZpn].woj}: ${w.zwyciezca.nazwa}${ost.mecze[0] && !ost.mecze[0].zKariery ? `, w finale ${tekstWyniku(ost.mecze[0], ost.mecze[0].zwyciezca === ost.mecze[0].dom.klucz ? "dom" : "gosc")}` : ""}`); }
   }
   if (finaly.length) nowe.push(`🏆 Finały Pucharu Polski na szczeblu ZPN — zdobywcy (zagrają w I rundzie STS PP ${r + 1}/${String((r + 2) % 100).padStart(2, "0")}, premia PZPN 50 tys. zł): ${finaly.join(" · ")}.`);
   // STS PP: rundy rozstrzygnięte w (od, dziś]

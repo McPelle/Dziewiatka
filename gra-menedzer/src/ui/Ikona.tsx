@@ -97,7 +97,7 @@ export const EMOJI: Record<string, keyof typeof IKONY> = {
   "📌": "pinezka", "📍": "pinezka", "📐": "ekierka", "🧭": "kompas", "🤖": "robot", "🗣": "megafon", "📣": "megafon", "📢": "megafon", "🕸": "radar", "🏋": "hantel", "💪": "hantel",
   "🎟": "bilet", "🎫": "bilet", "©": "copyright", "🚑": "krzyz", "🩺": "krzyz", "🔍": "lupa", "🔎": "lupa", "⭐": "gwiazda", "🌟": "gwiazda", "📰": "gazeta", "🗞": "gazeta",
   "📋": "schowek", "⚙": "zebatka", "🛠": "zebatka", "🗺": "mapa", "🎙": "mikrofon", "🎤": "mikrofon", "⚠": "ostrzezenie", "✅": "zaznacz", "✔": "zaznacz", "🏠": "dom", "🏡": "dom",
-  "💾": "dyskietka", "⚡": "blyskawica", "🚩": "flaga", "🏁": "flaga", "❤": "serce", "🔥": "ogien", "🏥": "szpital", "🧤": "rekawica", "🕐": "zegar", "⏰": "zegar", "🚌": "autobus", "📏": "wzrost", "⚖": "waga",
+  "💾": "dyskietka", "⚡": "blyskawica", "🚩": "flaga", "🏁": "flaga", "🇵🇱": "flaga", "❤": "serce", "🔥": "ogien", "🏥": "szpital", "🧤": "rekawica", "🕐": "zegar", "⏰": "zegar", "🚌": "autobus", "📏": "wzrost", "⚖": "waga",
 };
 
 const norm = (z: string) => z.replace(/[︎️]/g, "").trim();

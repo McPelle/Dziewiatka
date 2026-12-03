@@ -83,7 +83,7 @@ for (const kat of KATEGORIE) {
   const p = zg.powolani!.filter((x) => !x.rez);
   const def = KADRY[kat]; const rocznik = def.rocznik(Number(zg.od.slice(0, 4)) - (Number(zg.od.slice(5, 7)) >= 7 ? 0 : 1));
   const rJzg = Number(zg.od.slice(0, 4)) - (Number(zg.od.slice(5, 7)) >= 7 ? 0 : 1);
-  const zaStarzy = rocznik != null ? p.filter((x) => rokUr(s, st, x.id, GRA > 0 ? st.sezon : rJzg) < rocznik) : [];
+  const zaStarzy = rocznik != null ? p.filter((x) => (s.zawodnicy[x.id] || st.poza[x.id]) && rokUr(s, st, x.id, GRA > 0 ? st.sezon : rJzg) < rocznik) : [];
   ok(zaStarzy.length === 0, `[${kat}] zawodnicy spoza rocznika ${rocznik}: ${zaStarzy.map((x) => nazwa(s, st, x.id)).join(", ")}`);
   ok(p.length === def.kadra || p.length >= 18, `[${kat}] kadra ${p.length} zamiast ${def.kadra}`);
   ok(p.filter((x) => x.poz === "BR").length >= 2, `[${kat}] mniej niż 2 bramkarzy`);

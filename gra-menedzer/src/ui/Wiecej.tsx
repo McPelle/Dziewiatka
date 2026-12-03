@@ -39,6 +39,9 @@ import { ZycieKlubu } from "./ZycieKlubu";
 import { CZCIONKA, cien, G, K, st, szklo3D, web } from "./styl";
 import { M } from "./motyw";
 import { KafelIkony, IkonaLubEmoji } from "./Ikona";
+import { leniwy } from "./leniwe/leniwy";
+// Reprezentacje: kawałek ładowany przy pierwszym otwarciu (generatorReprezentacji + ekran)
+const EkranReprezentacji = leniwy(() => import("./reprezentacje/EkranReprezentacji").then((m) => m.EkranReprezentacji));
 
 // Hub „Więcej” — pełne menu wszystkich działów klubu. Karty pogrupowane, z ikoną i krótkim opisem.
 type Tryb = "modal" | "inline";
@@ -62,6 +65,7 @@ const WPISY: Wpis[] = [
   { key: "klub", ikona: "🏟", nazwa: "Mój klub", opis: "Stadion, infrastruktura, dane", grupa: "Klub", tryb: "modal" },
   { key: "kariera", ikona: "📈", nazwa: "Kariera trenera", opis: "Historia, trofea i licencja", grupa: "Klub", tryb: "modal" },
   { key: "puchar", ikona: "🏆", nazwa: "Puchar", opis: "Drabinka i wyniki pucharów", grupa: "Rozgrywki", tryb: "inline" },
+  { key: "reprezentacje", ikona: "🇵🇱", nazwa: "Reprezentacje", opis: "Kadry PZPN od A do U-15: terminarz, tabele, powołani, ranking FIFA", grupa: "Rozgrywki", tryb: "inline" },
   { key: "ligi", ikona: "🌍", nazwa: "Wszystkie ligi", opis: "Każda liga, klub i zawodnik", grupa: "Rozgrywki", tryb: "modal" },
   { key: "encyklopedia", ikona: "📚", nazwa: "Encyklopedia", opis: "Historia polskiej piłki, kadra, rekordy", grupa: "Rozgrywki", tryb: "modal" },
   { key: "autorzy", ikona: "📷", nazwa: "Autorzy zdjęć i źródła", opis: "Zdjęcia na wolnych licencjach, mapy: © OpenStreetMap, PRG GUGiK, Natural Earth", grupa: "Rozgrywki", tryb: "modal" },
@@ -95,6 +99,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {inlineOtwarte === "stroje" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
           {inlineOtwarte === "puchar" && <PucharEkran s={s} odswiez={odswiez} />}
           {inlineOtwarte === "zycie" && <ZycieKlubu s={s} odswiez={odswiez} />}
+          {inlineOtwarte === "reprezentacje" && <EkranReprezentacji s={s} odswiez={odswiez} />}
         </View>
       </View>
     );

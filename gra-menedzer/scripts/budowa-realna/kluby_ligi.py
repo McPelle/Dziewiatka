@@ -52,6 +52,9 @@ def podbeskidzie(_kadra):
     return out
 
 
+NIEPARSOWANE: list[str] = []  # profile pobrane, ale bez rozpoznanych danych (do raportu/diagnozy)
+
+
 def _profile(lista_url: str, wzorzec: str, kadra, parser):
     """Pobiera listę, wybiera profile, których slug zawiera nazwisko z kadry gry, i parsuje każdy."""
     h = siec.pobierz(lista_url) or ""
@@ -62,8 +65,11 @@ def _profile(lista_url: str, wzorzec: str, kadra, parser):
         if not (set(_slug(url.rstrip("/").split("/")[-1].split("~")[0]).split("-")) & nazw):
             continue
         p = siec.pobierz(url)
+        NIEPARSOWANE.append(url)
         if p:
             r = parser(_tekst(p))
+            if r:
+                NIEPARSOWANE.pop()
             if r:
                 r["url"] = url
                 out.append(r)
@@ -93,7 +99,7 @@ def gornik_leczna(kadra):
         if not m:
             return None
         return {"nazwa": m[1], "data": f"{m[6]}.{m[5]}.{m[4]}", "wiek": None, "w": _int(m, 2), "k": _int(m, 3)}
-    return _profile("https://gornikleczna.pl/players", r'href="(https://gornikleczna\.pl/players/[a-z0-9-]+/\d+)"', kadra, parse)
+    return _profile("https://gornikleczna.pl/players/23", r'href="(https://gornikleczna\.pl/players/[a-z0-9-]+/\d+)"', kadra, parse)
 
 
 def sokol_kleczew(kadra):
@@ -121,7 +127,7 @@ def arka(kadra):
         if not m:
             return None
         return {"nazwa": m[1].strip(), "data": None, "wiek": int(m[2]), "w": int(m[3]), "k": int(m[4])}
-    return _profile("https://arka.gdynia.pl/druzyny/pierwszy-zespol-1-liga",
+    return _profile("https://arka.gdynia.pl/",
                     r'href="((?:https://arka\.gdynia\.pl)?/druzyny/pierwszy-zespol-1-liga/[a-z0-9-]+)"', kadra, parse)
 
 
