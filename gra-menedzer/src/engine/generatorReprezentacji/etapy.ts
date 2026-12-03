@@ -496,7 +496,9 @@ export function rozstrzygnij(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR)
 
 function barazLN(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR, cel: "awans" | "utrzymanie", r: Rng) {
   const dyw = roz.dywizja ?? "B"; const rJ = roz.sezon;
-  const ryw = r.wazone(UEFA.filter((x) => x !== "Polska" && !roz.grupy[0].druzyny.includes(x)), (d) => Math.exp(-Math.abs(silaKraju(d) - (cel === "awans" ? 81 : 75)) / 2.5)) ?? "Węgry";
+  // rywal z sąsiedniej dywizji: o awans — drużyna z dywizji wyższej, o utrzymanie — z niższej (siła wg typowego poziomu dywizji)
+  const cl = (cel === "awans" ? { A: 86, B: 82, C: 76, D: 70 } : { A: 80, B: 74, C: 68, D: 64 })[dyw as "A" | "B" | "C" | "D"] ?? 78;
+  const ryw = r.wazone(UEFA.filter((x) => x !== "Polska" && !roz.grupy[0].druzyny.includes(x)), (d) => Math.exp(-Math.abs(silaKraju(d) - cl) / 2.5)) ?? "Węgry";
   const b = rozgrywki(st, { id: `lnb${roz.rok}`, kat: "A", typ: "baraze", rodzaj: "LN_BARAZ", rok: roz.rok, sezon: rJ, nazwa: `Liga Narodów — baraż o ${cel} (Dywizja ${dyw})`, skrot: "baraż LN", dywizja: dyw, zasady: ["Dwumecz; rewanż u drużyny z wyższej dywizji. Remis w dwumeczu — dogrywka i karne."] });
   const w = oknaSezonu(rJ)[2];
   const plDomPierwszy = cel === "awans";

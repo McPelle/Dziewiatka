@@ -145,6 +145,57 @@
   ],
   "Beskid Andrychów": [
    {
+    "t": "BESKID",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d4202a"
+    ],
+    "n": "#111111",
+    "u": "ramka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/beskid-andrychow-unia-oswiecim-26-05-2021/",
+    "data_zrodla": "26.05.2021",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2021/05/191117244_118566867056004_6818249384801289206_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "KSBSG",
+    "typ": "grupa",
+    "k": [
+     "#d4202a",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/beskid-andrychow-unia-oswiecim-26-05-2021/",
+    "data_zrodla": "26.05.2021",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2021/05/191117244_118566867056004_6818249384801289206_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "UB",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#d4202a"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/beskid-andrychow-unia-oswiecim-26-05-2021/",
+    "data_zrodla": "26.05.2021",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2021/05/191117244_118566867056004_6818249384801289206_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
     "t": "Ultras Beskid'08",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/beskid-andrychow/",
@@ -295,20 +346,39 @@
   ],
   "Chełmianka Chełm": [
    {
-    "t": "YFC’06 - Young Fighters Clan’06",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/chelmianka-chelm/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-03",
+    "t": "Chełmianka",
+    "typ": "klub",
     "k": [
-     "#111111",
-     "#ffffff"
+     "#ffffff",
+     "#d4202a"
     ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "n": "#111111",
+    "u": "ramka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/chelmianka-chelm-azs-podlasie-12-11-2023/",
+    "data_zrodla": "12.11.2023",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2023/11/GKS_3292.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    },
    {
-    "t": "Robotnicy",
+    "t": "ROBOTNICY",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/chelmianka-chelm-azs-podlasie-12-11-2023/",
+    "data_zrodla": "12.11.2023",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2023/11/GKS_3292.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "YFC’06 - Young Fighters Clan’06",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/chelmianka-chelm/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -659,6 +729,39 @@
   ],
   "Flota Świnoujście": [
    {
+    "t": "WEST COAST",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/flota-swinoujscie-elana-torun-07-10-2023/",
+    "data_zrodla": "07.10.2023",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2023/10/358157143_671716528385351_2713627821390623000_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "MKS",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fa3"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/flota-swinoujscie-elana-torun-07-10-2023/",
+    "data_zrodla": "07.10.2023",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2023/10/358157143_671716528385351_2713627821390623000_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
     "t": "Brygada Uznam",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/flota-swinoujscie/",
@@ -717,6 +820,23 @@
    }
   ],
   "GKS Bełchatów": [
+   {
+    "t": "Bełchatowianie",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/gks-belchatow-kks-kalisz-16-10-2021/",
+    "data_zrodla": "16.10.2021",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2021/10/245537988_1779411905588298_4736081940820535545_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "Valiant Boys",
     "typ": "ekipa",
@@ -1058,6 +1178,84 @@
    }
   ],
   "Górnik Konin": [
+   {
+    "t": "ZATORZE KONIN",
+    "typ": "dzielnica",
+    "k": [
+     "#1f3f9a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/gornik-konin-dyskobolia-grodzisk-wielkopolski-08-10-2022/",
+    "data_zrodla": "08.10.2022",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2022/10/Gornik-Konin-Dyskobolia-Grodzisk-Wielkopolski-08.10.2022-8.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "GÓRNIK",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#2a5bd7"
+    ],
+    "n": "#111111",
+    "u": "ramka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/gornik-konin-dyskobolia-grodzisk-wielkopolski-08-10-2022/",
+    "data_zrodla": "08.10.2022",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2022/10/Gornik-Konin-Dyskobolia-Grodzisk-Wielkopolski-08.10.2022-1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "KONIN",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#2a5bd7"
+    ],
+    "n": "#111111",
+    "u": "ramka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/gornik-konin-dyskobolia-grodzisk-wielkopolski-08-10-2022/",
+    "data_zrodla": "08.10.2022",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2022/10/Gornik-Konin-Dyskobolia-Grodzisk-Wielkopolski-08.10.2022-1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "HGK",
+    "typ": "ekipa",
+    "k": [
+     "#1c2f7a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/gornik-konin-dyskobolia-grodzisk-wielkopolski-08-10-2022/",
+    "data_zrodla": "08.10.2022",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2022/10/Gornik-Konin-Dyskobolia-Grodzisk-Wielkopolski-08.10.2022-1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "WEST",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/gornik-konin-dyskobolia-grodzisk-wielkopolski-08-10-2022/",
+    "data_zrodla": "08.10.2022",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2022/10/Gornik-Konin-Dyskobolia-Grodzisk-Wielkopolski-08.10.2022-1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "HGK – Hooligans Górnik Konin",
     "typ": "ekipa",
@@ -1703,6 +1901,24 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („bordowo-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Kolejarz Stróże": [
+   {
+    "t": "KOLEJARZ",
+    "typ": "klub",
+    "k": [
+     "#2a3f9a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/pp-kolejarz-stroze-grybovia-grybow-15-09-2021/",
+    "data_zrodla": "15.09.2021",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2021/09/614245c7d8a04_o_large.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ],
   "Korona Kielce": [
    {
     "t": "YBH’01 – Young Boys Hooligans",
@@ -2337,6 +2553,58 @@
     ],
     "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Moto Jelcz Oława": [
+   {
+    "t": "1946",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#2a3f9a"
+    ],
+    "n": "#2a3f9a",
+    "u": "obszycie",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/moto-jelcz-olawa-gornik-walbrzych-01-10-2022/",
+    "data_zrodla": "01.10.2022",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2022/10/Moto-Jelcz-Olawa-%E2%80%93-Gornik-Walbrzych-01.10.2022-66.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "MOTO JELCZ NIGDY NIE ZGINIE",
+    "typ": "haslo",
+    "k": [
+     "#1f6a3a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/moto-jelcz-olawa-gornik-walbrzych-01-10-2022/",
+    "data_zrodla": "01.10.2022",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2022/10/Moto-Jelcz-Olawa-%E2%80%93-Gornik-Walbrzych-01.10.2022-66.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "OŁAWA",
+    "typ": "klub",
+    "k": [
+     "#1f6a3a",
+     "#d4202a"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/moto-jelcz-olawa-gornik-walbrzych-01-10-2022/",
+    "data_zrodla": "01.10.2022",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2022/10/Moto-Jelcz-Olawa-%E2%80%93-Gornik-Walbrzych-01.10.2022-66.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    }
   ],
   "Motor Lubawa": [
@@ -4093,6 +4361,37 @@
   ],
   "Stomil Olsztyn": [
    {
+    "t": "STOMIL Duma Warmii OLSZTYN",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/stomil-olsztyn-olimpia-elblag-11-03-2023/",
+    "data_zrodla": "11.03.2023",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2023/03/Stomil-Olsztyn-Olimpia-Elblag-11.03.2023-12-1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "CHCEMY ZWYCIĘSTWA",
+    "typ": "haslo",
+    "k": [
+     "#ffffff",
+     "#2a6fd0"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/stomil-olsztyn-olimpia-elblag-11-03-2023/",
+    "data_zrodla": "11.03.2023",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2023/03/Stomil-Olsztyn-Olimpia-Elblag-11.03.2023-7-1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
     "t": "Denaturat Boys",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/stomil-olsztyn/",
@@ -4219,6 +4518,23 @@
    }
   ],
   "Unia Tarnów": [
+   {
+    "t": "MOŚCICE",
+    "typ": "dzielnica",
+    "k": [
+     "#111111",
+     "#2a5bd7"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/unia-tarnow-wisloka-debica-16-10-2021/",
+    "data_zrodla": "16.10.2021",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2021/10/Unia-Tarn%C3%B3w-%E2%80%93-Wis%C5%82oka-D%C4%99bica-16.10.2021-13.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "UTSC - Unia Tarnów Sportowe Charaktery",
     "typ": "ekipa",
@@ -4367,6 +4683,37 @@
    }
   ],
   "Wigry Suwałki": [
+   {
+    "t": "ULTRAS WIGRY",
+    "typ": "grupa",
+    "k": [
+     "#2a5bd7"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "kij",
+    "zrodlo": "https://stadionowioprawcy.net/wigry-suwalki-lks-lomza-24-09-2022/",
+    "data_zrodla": "24.09.2022",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2022/09/309051258_457367343083618_5927779374995981998_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "FORZA WIGRY",
+    "typ": "haslo",
+    "k": [
+     "#ffffff",
+     "#1f4fa3"
+    ],
+    "n": "#1f4fa3",
+    "u": "obszycie",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/wigry-suwalki-lks-lomza-24-09-2022/",
+    "data_zrodla": "24.09.2022",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2022/09/309051258_457367343083618_5927779374995981998_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "Vis Maior'99",
     "typ": "ekipa",

@@ -52,6 +52,23 @@ export const ZRODLA_PP_ZPN: Record<string, ZrodloPP[]> = {
   SWK: [{ url: "https://szpnkielce.pl/wp-content/uploads/2026/08/Regulamin-Rozgrywek-Pucharu-Polski-na-szczeblu-SZPN-sezon-2026-2027.pdf", opis: "Regulamin PP ŚZPN 2026/27 (skan): drabinka wojewódzka, karne do półfinałów, 15 000 / 10 000 / 3 000 zł", pewnosc: "potwierdzone" }],
 };
 
+/** Regionalne Superpuchary — ponowny przegląd źródeł (03.12.2026): wyszukiwarki stron ZPN (WordPress wp-json/?s=), wyszukiwarka
+ *  internetowa, scripts/audyt-wojewodztw/sprawdzone.ts. Gra rozgrywa WYŁĄCZNIE potwierdzone (DOL); reszty nie wymyśla. */
+export const SUPERPUCHARY_SPRAWDZONE: Record<string, { jest: boolean; opis: string }> = {
+  DOL: { jest: true, opis: "Superpuchar Dolnego Śląska (mistrz IV ligi vs zdobywca JAXAN DPP) — dzpn.pl, 25.07.2026 Barycz Sułów" },
+  MAZ: { jest: false, opis: "mzpn.pl: wyszukiwarka „superpuchar” — tylko krajowy Superpuchar" },
+  LUBL: { jest: false, opis: "lzpn.pl: wyszukiwarka bez wyników" },
+  SLA: { jest: false, opis: "slzpn.pl: „Dwa superpuchary…” — to futsalowy Superpuchar Polski, nie regionalny w piłce 11-osobowej" },
+  WLKP: { jest: false, opis: "wielkopolskizpn.pl: 0 wzmianek" },
+  POM: { jest: false, opis: "pomorskifutbol.pl: 0 wzmianek" },
+  ZZPN: { jest: false, opis: "zzpn.pl: 0 wzmianek" },
+  POD: { jest: false, opis: "tylko amatorski „Superpuchar Podlaskiej Ligi Piłkarskiej” (nie ZPN)" },
+  MZPN: { jest: false, opis: "malopolskizpn.pl za Cloudflare; wyszukiwarka internetowa — brak; audyt województw — brak" },
+  LOD: { jest: false, opis: "lodzkizpn.pl: pusta odpowiedź; wyszukiwarka internetowa — brak" },
+  KP: { jest: false, opis: "audyt województw — brak" }, LUB: { jest: false, opis: "audyt województw — brak" }, PKR: { jest: false, opis: "audyt województw — brak" },
+  WM: { jest: false, opis: "audyt województw — brak" }, OPO: { jest: false, opis: "audyt województw — brak" }, SWK: { jest: false, opis: "audyt województw — brak" },
+};
+
 /** Wszystkie źródła (do ekranu zasad i README). */
 export function wszystkieZrodla(): ZrodloPP[] {
   return [REG_PZPN, TERMINARZ_PZPN, WYNIKI_PP_2627, SUPERPUCHAR_2026, SUPERPUCHAR_ZASADY, SUPERPUCHAR_NAGRODY, TV_PRZETARG, TV_2627, UEFA_DOSTEP, HISTORIA_PP, OKNA_FIFA, ...Object.values(ZRODLA_PP_ZPN).flat()];

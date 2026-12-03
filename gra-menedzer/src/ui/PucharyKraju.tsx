@@ -185,7 +185,7 @@ function NaszaDroga({ sp, s, moj }: { sp: SezonPucharow; s: StanGry; moj: string
         {mecze.map(({ roz, r, m }) => (
           <View key={m.id} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 4 }}>
             <Text style={[st.maly, { fontWeight: "800" }]}>{roz.nazwa} — {r.nazwa} · {dataPl(r.data)}</Text>
-            <Mecz m={m} moj={moj} />
+            <Mecz m={m} moj={moj} s={s} />
           </View>
         ))}
       </View>
@@ -284,6 +284,12 @@ export function PucharyKraju({ s, widoczny, onClose }: { s: StanGry; widoczny: b
                 <ListaArchiwum tytul="🏆 Finały Pucharu Polski" lista={finalyPP(s)} />
                 <View style={st.karta}><Text style={st.naglowek}>Najwięcej Pucharów Polski</Text>{liczbaTrofeowPP(s).slice(0, 8).map((x) => <Text key={x.klub} style={st.maly}>{x.klub} — {x.ile}</Text>)}</View>
                 <ListaArchiwum tytul="🏆 Superpuchar Polski" lista={historiaSuperpucharu(s)} max={15} />
+                {Object.keys(rekordyFrekwencji(s)).length > 0 && (
+                  <View style={st.karta}>
+                    <Text style={st.naglowek}>🎟 Rekordy frekwencji — kluby z III ligi i niżej w STS PP</Text>
+                    {Object.entries(rekordyFrekwencji(s)).sort((a, b) => b[1].w - a[1].w).slice(0, 12).map(([k, x]) => <Text key={k} style={st.maly}>{k} — {x.w.toLocaleString("pl-PL")} widzów ({x.rywal}, {x.runda}, {x.rok}/{String((x.rok + 1) % 100).padStart(2, "0")})</Text>)}
+                  </View>
+                )}
                 <ListaArchiwum tytul={`🏆 Puchar Polski ZPN — ${kod}`} lista={zdobywcyZpn(s, kod)} />
                 <View style={st.karta}>{zrodlaArchiwum().map((u) => <Pressable key={u} onPress={() => otworz(u)}><Text style={[st.maly, { color: K.niebieski }]} numberOfLines={1}>{u}</Text></Pressable>)}</View>
               </View>

@@ -132,7 +132,7 @@ export const NAGRODY_IND_CENTRALNE: Partial<Record<KodNagrodyInd, NagrodaIndKata
 export const POMINIETE_CENTRALNE: { nazwa: string; powod: string }[] = [
   { nazwa: "Puchar Ekstraklasy", powod: "Rozgrywki nie istnieją w sezonie 2026/27 (ostatnia edycja 2008/09); brak informacji o powrocie." },
   { nazwa: "Trener Miesiąca PKO BP Ekstraklasy", powod: "Potwierdzony historycznie (2017), brak potwierdzenia, że jest przyznawany w 2026/27." },
-  { nazwa: "Gol Sezonu", powod: "Nie jest nagrodą ligi — przyznają ją nadawcy TV (np. TVP), bez stałego regulaminu." },
+  { nazwa: "Gol Sezonu", powod: "Nie jest nagrodą ligi — przyznają ją nadawcy TV, bez stałego regulaminu." },
   { nazwa: "Numer Sezonu", powod: "Wyróżnienie marketingowe sponsora za wyczyn statystyczny — nie modelujemy." },
   { nazwa: "Piłkarz Roku / Piłkarka Roku („Piłka Nożna”)", powod: "Laureaci to zwykle reprezentanci grający za granicą — poza symulacją gry." },
   { nazwa: "Nagrody sezonu Betclic 1./2./3. Ligi (gala)", powod: "Nie znaleziono potwierdzenia gali ani kategorii za 2025/26." },

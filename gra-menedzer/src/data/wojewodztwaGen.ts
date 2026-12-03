@@ -250,12 +250,12 @@ export const NAZWY_GEN: Record<string, string> = {
 };
 
 export const MEDIA_GEN: Record<string, { gazeta: string; tv: string; radio: string; portal: string }> = {
-  LOD: {"gazeta": "Dziennik Łódzki", "tv": "TVP3 Łódź", "radio": "Radio Łódź", "portal": "dzienniklodzki.pl"},
-  LUBL: {"gazeta": "Dziennik Wschodni", "tv": "TVP3 Lublin", "radio": "Radio Lublin", "portal": "dziennikwschodni.pl"},
-  MAZ: {"gazeta": "Tygodnik Siedlecki", "tv": "TVP3 Warszawa", "radio": "Polskie Radio RDC", "portal": "tygodniksiedlecki.com"},
-  PKR: {"gazeta": "Nowiny", "tv": "TVP3 Rzeszów", "radio": "Polskie Radio Rzeszów", "portal": "nowiny24.pl"},
-  SWK: {"gazeta": "Echo Dnia", "tv": "TVP3 Kielce", "radio": "Radio Kielce", "portal": "echodnia.eu"},
-  WLKP: {"gazeta": "Głos Wielkopolski", "tv": "TVP3 Poznań", "radio": "Radio Poznań", "portal": "gloswielkopolski.pl"},
+  LOD: {"gazeta": "Łódzka Szpula", "tv": "Telewizja Fabryczna", "radio": "Radio Bawełna", "portal": "szpulagol.pl"},
+  LUBL: {"gazeta": "Lubelski Zwiastun", "tv": "Telewizja Nadbystrzycka", "radio": "Radio Koziołek", "portal": "zwiastunsportu.pl"},
+  MAZ: {"gazeta": "Mazowiecki Obserwator Boisk", "tv": "Telewizja Syrenka", "radio": "Radio Wiślana Fala", "portal": "syrenkagol.pl"},
+  PKR: {"gazeta": "Karpacki Posłaniec", "tv": "Telewizja Bieszczadzka", "radio": "Radio Połonina", "portal": "karpackigol.pl"},
+  SWK: {"gazeta": "Gazeta spod Łysicy", "tv": "Telewizja Łysogórska", "radio": "Radio Kadzielnia", "portal": "lysicagol.pl"},
+  WLKP: {"gazeta": "Gazeta Bamberska", "tv": "Telewizja Warciańska", "radio": "Radio Pyra", "portal": "pyragol.pl"},
 };
 export const BRANZE_GEN: Record<string, string[]> = {
   LOD: ["zakład włókienniczy", "kopalnia węgla brunatnego", "elektrownia", "przetwórnia owoców", "producent AGD", "firma logistyczna"],

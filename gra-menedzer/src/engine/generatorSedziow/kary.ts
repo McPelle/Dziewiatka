@@ -52,3 +52,14 @@ export function przerwaPoOcenie(s: StanGry, o: SedziaGen, ocena: number, kolejka
   o.zawieszonyDo = { s: s.sezon, k: kolejka + 1 + n, powod: `przerwa w obsadach po ocenie ${ocena.toFixed(1)} (decyzja kolegium)` };
   return n;
 }
+
+const O3 = /(stronnicz|kupion|ustawi|złodziej|skandal.*(sędzi|arbitr)|(sędzi|arbitr).*(oszuk|złodziej)|okradzi|okradł)/i;
+const O2 = /(skandal|wypaczy|kompromitac|haniebn|fatalne sędziow|sędzia zabrał|zabrał nam)/i;
+const O1 = /(przesadził|słabszy dzień|nie popisał|pomylił|błąd sędziego|źle ocenił|sędzia się pomylił|arbiter się pomylił)/i;
+const NIE = /(nie komentuj|sędzia miał rację|słuszn|nasza lekcja|kontrolować emocje|szanuj)/i;
+/** Ostrość wypowiedzi o sędzim (0 — brak krytyki). Kontekst „Sędzia” albo wzmianka o sędzim/arbitrze w odpowiedzi. */
+export function ostroscKrytyki(kontekst: string | undefined, tekst: string): 0 | Ostrosc {
+  const oSedzi = kontekst === "Sędzia" || /sędzi|arbitr|gwizd/i.test(tekst);
+  if (!oSedzi || NIE.test(tekst)) return 0;
+  return O3.test(tekst) ? 3 : O2.test(tekst) ? 2 : O1.test(tekst) ? 1 : 0;
+}

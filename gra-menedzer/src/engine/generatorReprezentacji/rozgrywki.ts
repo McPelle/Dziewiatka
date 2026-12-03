@@ -61,14 +61,16 @@ export function nowyMecz(st: StanReprezentacji, roz: RozgrywkiR, m: Omit<MeczR, 
 // ——— symulacja wyniku ———
 
 /** Wynik meczu z siły (Poisson). Atut własnego boiska ~0,3 gola; mecz na neutralnym terenie bez atutu. */
-export function symulujWynik(r: Rng, sD: number, sG: number, neutralny = false, pucharowy = false): { gd: number; gg: number; karne?: [number, number]; dogrywka?: boolean } {
+export function symulujWynik(r: Rng, sD: number, sG: number, neutralny = false, pucharowy = false, pierwszy?: { gd: number; gg: number }): { gd: number; gg: number; karne?: [number, number]; dogrywka?: boolean } {
   const atut = neutralny ? 0 : 1.6;
   const lamD = 1.28 * Math.exp((sD + atut - sG) / 13.5), lamG = 1.08 * Math.exp((sG - sD - atut) / 13.5);
   const pois = (l: number) => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r.f(); } while (p > L); return Math.min(8, k - 1); };
   let gd = pois(lamD), gg = pois(lamG);
-  if (!pucharowy || gd !== gg) return { gd, gg };
+  // rewanż dwumeczu: rozstrzyga suma bramek (gospodarz rewanżu był gościem 1. meczu); dogrywka i karne tylko przy remisie w dwumeczu
+  const remis = () => (pierwszy ? gd + pierwszy.gg === gg + pierwszy.gd : gd === gg);
+  if (!pucharowy || !remis()) return { gd, gg };
   gd += pois(lamD / 3); gg += pois(lamG / 3);
-  if (gd !== gg) return { gd, gg, dogrywka: true };
+  if (!remis()) return { gd, gg, dogrywka: true };
   let a = 0, b = 0; for (let i = 0; i < 5; i++) { if (r.szansa(0.76)) a++; if (r.szansa(0.76)) b++; }
   while (a === b) { const x = r.szansa(0.75), y = r.szansa(0.75); a += x ? 1 : 0; b += y ? 1 : 0; }
   return { gd, gg, karne: [a, b], dogrywka: true };
@@ -145,4 +147,12 @@ export function losujGrupy(r: Rng, koszyki: string[][], ileGrup: number, warunek
   const grupy: string[][] = Array.from({ length: ileGrup }, () => []);
   for (const k of koszyki) r.tasuj(k).forEach((d, i) => grupy[i % ileGrup].push(d));
   return grupy;
+}
+
+/** Pierwszy mecz dwumeczu (te same drużyny z odwróconymi rolami, te same rozgrywki, wcześniej) — dla rewanżu z `pucharowy`. */
+export function pierwszyMecz(st: StanReprezentacji, m: MeczR): { gd: number; gg: number } | undefined {
+  if (!m.pucharowy) return undefined;
+  const roz = st.rozgrywki[m.roz]; if (!roz) return undefined;
+  const p = roz.mecze.map((id) => st.mecze[id]).find((x) => x && x.id !== m.id && x.dom === m.gosc && x.gosc === m.dom && x.data < m.data && x.gd != null && !x.pucharowy);
+  return p ? { gd: p.gd!, gg: p.gg! } : undefined;
 }

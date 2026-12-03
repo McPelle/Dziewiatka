@@ -48,6 +48,13 @@ function przytnijKlipy(g: GLTF) {
   for (const c of g.animations) c.tracks = c.tracks.filter((t) => !t.name.endsWith(".scale") && (!t.name.endsWith(".position") || /^(Root|pelvis)\./.test(t.name)));
 }
 
+/** Model cywila (kurtka) miał własną pozę „stoi” z rozkraczonymi nogami (uda w pozie A) i ugiętymi kolanami — sylwetka
+ *  pochylona do przodu. Szkielet jest ten sam (nazwy i poza spoczynkowa kości), więc cywil stoi klipem „stoi” piłkarza. */
+function zastapStanieCywila(c: GLTF, p: GLTF) {
+  const st = p.animations.find((a) => a.name === "stoi"); const i = c.animations.findIndex((a) => a.name === "stoi");
+  if (st && i >= 0) c.animations[i] = st.clone();
+}
+
 /** Wczytuje model raz na całą grę (base64 w paczce — działa offline i w aplikacji PWA). */
 export function ladujModelPilkarza(): Promise<boolean> {
   if (gltf) return Promise.resolve(true);
@@ -58,7 +65,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
         przytnijKlipy(g); gltf = g; ok(true);
-        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
+        try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapStanieCywila(c, g); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
       }, () => ok(false));
     } catch { ok(false); }
   });

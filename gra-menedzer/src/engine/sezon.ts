@@ -52,6 +52,7 @@ import { bonusRegeneracji, kosztSztabuNaKolejke, modRozwoj, modRozwojBR, obsadzS
 import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";
 import { obsadaMiedzynarodowa, obsadaMeczu } from "../data/sedziowie";
 import { rozliczSezonSedziow } from "./generatorSedziow/cykl";
+import { karaZaKrytyke, ostroscKrytyki } from "./generatorSedziow/kary";
 import { prestizKlubu } from "../data/renoma";
 import { dojrzewanieTalentow, zakonczMisjeJesliCzas, skautingNowySezon } from "./skauting";
 import { autoFokus, kontuzjaTreningowa, mnoznikFokus, treningGracza, zmeczenieIntensywnosci } from "./trening";
@@ -753,6 +754,8 @@ export function odpowiedzKonferencja(s: StanGry, idx: number) {
     if (o.zawodnik && s.zawodnicy[o.zawodnik.id]) { const z = s.zawodnicy[o.zawodnik.id]; z.morale = Math.max(0, Math.min(100, z.morale + o.zawodnik.morale)); }
     const red = k.dziennikarz?.redakcja ?? k.media;
     wiadomosc(s, `🎙 ${red ? red + ": " : ""}${o.naglowek ? `„${o.naglowek}” — ` : ""}${o.odzew}`);
+    // studio sędziów: publiczna krytyka sędziego → organ dyscyplinarny (upomnienie / nagana / kara pieniężna — generatorSedziow/kary.ts)
+    { const ost = ostroscKrytyki(k.kontekst, o.tekst); if (ost) karaZaKrytyke(s, { kto: `trener ${s.kluby[s.mojKlub]?.nazwa ?? ""}`.trim(), klubId: s.mojKlub, ostrosc: ost, klucz: `${s.sezon}:${s.kolejka}:${k.typ ?? "konf"}` }); }
   } else if (idx < 0 && k.typ) {
     s.zarzad = Math.max(0, s.zarzad - 1);
     wiadomosc(s, "🎙 Odmówiłeś odpowiedzi na pytania dziennikarzy — media niezadowolone, zarząd też (−1).");

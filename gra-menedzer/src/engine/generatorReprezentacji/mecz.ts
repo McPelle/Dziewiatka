@@ -6,7 +6,7 @@ import type { StanGry, Zawodnik } from "../types";
 import { KADRY } from "./dane";
 import { mlodziezowaSila } from "./kraje";
 import { umiejPoza, type Poz } from "./pula";
-import { losStaly, nrIso, symulujWynik, zIso } from "./rozgrywki";
+import { losStaly, nrIso, pierwszyMecz, symulujWynik, zIso } from "./rozgrywki";
 import type { Kat, KadrowiczPoza, MeczR, RozgrywkiR, StanReprezentacji, ZgrupowanieR } from "./typy";
 
 export interface OsobaK { id: string; imie: string; nazwisko: string; poz: Poz; umiej: number; forma: number; z?: Zawodnik; p?: KadrowiczPoza }
@@ -63,7 +63,7 @@ export function rozegrajMeczPolski(s: StanGry, st: StanReprezentacji, roz: Rozgr
   const plDom = m.dom === "Polska";
   if (m.gd == null) {
     const sD = plDom ? sPL : mlodziezowaSila(m.dom, kat), sG = plDom ? mlodziezowaSila(m.gosc, kat) : sPL;
-    const w = symulujWynik(r, sD, sG, !!m.neutralny, !!m.pucharowy);
+    const w = symulujWynik(r, sD, sG, !!m.neutralny, !!m.pucharowy, pierwszyMecz(st, m));
     m.gd = w.gd; m.gg = w.gg; if (w.karne) m.karne = w.karne;
   }
   // zmiany: 3–5 z ławki (w młodszych kadrach więcej)
