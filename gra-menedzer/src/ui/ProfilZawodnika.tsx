@@ -28,6 +28,7 @@ import { EdytorZawodnika } from "./EdytorZawodnika";
 import { Rozmowa } from "./leniwe/trojwymiar"; // rozmowa 3D ładowana przy pierwszym otwarciu
 import { StrojZawodnika } from "./Stroje";
 import { Twarz, TwarzZawodnika } from "./Twarz";
+import { TekstZIkona } from "./Ikona";
 import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { kolorOceny, Sekcja, SiatkaKafli } from "./komponenty";
@@ -195,13 +196,36 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
         <View style={[st.arkusz, { maxHeight: "88%" }]}>
           {z && (
             <ScrollView contentContainerStyle={{ padding: 18 }}>
-              <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "flex-start", gap: 10, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
+              {/* nagłówek profilu (studio graficzne): duży portret w obręczy w barwach klubu, nazwisko, pozycja i OVR obok,
+                  szczegóły (urodzenie, język, cechy) na pełnej szerokości karty — bez ściśniętej kolumny tekstu */}
+              <View style={[{ padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
                 web({ backgroundImage: `linear-gradient(135deg, ${(z.klubId && s.kluby[z.klubId] ? barwyKlubu(s.kluby[z.klubId].nazwa)[0] : "#1f7a43")}88 0%, rgba(0,0,0,0) 55%), ${G.karta}`, boxShadow: "0 14px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.15)" })]}>
-                <TwarzZawodnika s={s} z={z} rozmiar={64} />
-                <View style={{ flex: 1 }}>
-                  <Text style={st.tytul}>#{z.numer || "—"} {z.imie} {z.nazwisko}</Text>
-                  <Text style={[st.maly, { marginTop: 2 }]}>
+                <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "flex-start", gap: 10 }]}>
+                <View style={{ alignItems: "center" }}>
+                  <View style={[{ padding: 3, borderRadius: 50, borderWidth: 2, borderColor: (z.klubId && s.kluby[z.klubId] ? barwyKlubu(s.kluby[z.klubId].nazwa)[0] : K.liniaMocna) }, web({ boxShadow: "0 8px 18px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.18)" })]}>
+                    <TwarzZawodnika s={s} z={z} rozmiar={84} />
+                  </View>
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[st.tytul, { fontSize: 20, lineHeight: 24 }]}>{z.imie} <Text style={{ fontWeight: "900" }}>{z.nazwisko}</Text></Text>
+                  <Text style={[st.maly, { marginTop: 3 }]}>
                     <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "700" }}>{etykietaPoz(z.poz, z.pozS)}</Text>{z.pozycjeDodatkowe?.length ? <Text style={{ color: K.niebieski }}> (też: {z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")})</Text> : null} · {narodowoscKraju(z.kraj)?.flaga ?? "🇵🇱"} {z.kraj ?? "Polska"}{z.kraj && !narodowoscKraju(z.kraj)?.ue ? " (spoza UE)" : ""} · noga {NOGA_NAZWA[z.noga]}
+                  </Text>
+                  <View style={[st.wiersz, { marginTop: 8, gap: 10, alignItems: "center", flexWrap: "wrap" }]}>
+                    <PierscienOVR ovr={z.umiej} potencjal={z.potencjal} rozmiar={72} klucz={z.id} />
+                    {(() => { // OVR na innych pozycjach (z umiejętności) — gdzie jeszcze mógłby grać
+                      const inne = (z.pozycjeDodatkowe ?? []).map((p) => [p, ovrNaPozycjiZ(z, p)] as const);
+                      return inne.length ? <Text style={[st.maly, { fontSize: 11 }]}>{inne.map(([p, v]) => `${SKROT_POZ[p]} ${Math.floor(v)}`).join(" · ")}</Text> : null;
+                    })()}
+                  </View>
+                </View>
+                {z.klubId && s.kluby[z.klubId] && (
+                  <StrojZawodnika s={s} klub={s.kluby[z.klubId]} numer={z.numer} nazwisko={z.nazwisko} bramkarz={z.poz === "BR"} />
+                )}
+                </View>
+                <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: K.linia }}>
+                  <Text style={[st.maly, { marginTop: 0 }]}>
+                    {z.numer ? <Text style={{ color: K.tekst, fontWeight: "900" }}>#{z.numer} · </Text> : null}ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({odm(z.wiek, "rok", "lata", "lat")}){z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
                   </Text>
                   {z.kraj && z.kraj !== "Polska" && (
                     <View style={{ marginTop: 4 }}>
@@ -209,16 +233,6 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                       <View style={{ height: 4, backgroundColor: K.karta2, borderRadius: 2, marginTop: 3, width: 160 }}><View style={{ width: `${Math.round(polski(z))}%`, height: 4, backgroundColor: polski(z) >= 80 ? K.zielony : polski(z) >= 55 ? M.akcent : K.czerwony, borderRadius: 2 }} /></View>
                     </View>
                   )}
-                  <Text style={[st.maly, { marginTop: 2 }]}>
-                    🎂 ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({odm(z.wiek, "rok", "lata", "lat")}){z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
-                  </Text>
-                  <View style={[st.wiersz, { marginTop: 10, gap: 10, alignItems: "center", flexWrap: "wrap" }]}>
-                    <PierscienOVR ovr={z.umiej} potencjal={z.potencjal} rozmiar={84} klucz={z.id} />
-                    {(() => { // OVR na innych pozycjach (z umiejętności) — gdzie jeszcze mógłby grać
-                      const inne = (z.pozycjeDodatkowe ?? []).map((p) => [p, ovrNaPozycjiZ(z, p)] as const);
-                      return inne.length ? <Text style={[st.maly, { fontSize: 11 }]}>{inne.map(([p, v]) => `${SKROT_POZ[p]} ${Math.floor(v)}`).join(" · ")}</Text> : null;
-                    })()}
-                  </View>
                   {z.cechy && z.cechy.length > 0 && (
                     <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 6 }]}>
                       {z.cechy.map((c) => (
@@ -229,19 +243,16 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                     </View>
                   )}
                 </View>
-                {z.klubId && s.kluby[z.klubId] && (
-                  <StrojZawodnika s={s} klub={s.kluby[z.klubId]} numer={z.numer} nazwisko={z.nazwisko} bramkarz={z.poz === "BR"} />
-                )}
               </View>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
                 {mojKlubowicz && (
                   <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.zielony }]} onPress={() => setRozmowa(true)}>
-                    <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>💬 Porozmawiaj</Text>
+                    <TekstZIkona tekst="💬 Porozmawiaj" styl={[st.przyciskMalyTekst, { color: K.zielony }]} kolorIkony={K.zielony} />
                   </Pressable>
                 )}
                 {mojKlubowicz && (
                   <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: M.akcent }]} onPress={() => setNumerOkno(true)}>
-                    <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>👕 Numer {z.numer || "—"}</Text>
+                    <TekstZIkona tekst={`👕 Numer ${z.numer || "—"}`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
                   </Pressable>
                 )}
                 <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.niebieski }]} onPress={() => setEdycja(true)}>

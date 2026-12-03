@@ -152,3 +152,14 @@ def wykoncz(im, maska, piorko=1.0, wypelnij=True, wyspy=0.01):
     mg = max(1, round(max(out.size) * 0.02))
     c = Image.new("RGBA", (out.width + 2 * mg, out.height + 2 * mg), (0, 0, 0, 0)); c.paste(out, (mg, mg))
     return c
+
+
+def otoczka(maska):
+    """Otoczka wypukła maski — dla wypukłych tarcz, w których element w kolorze tła styka się z ramką (np. czarny pas)."""
+    import cv2
+    m = _najwieksza(maska, 0.05).astype(np.uint8)
+    pts = cv2.findNonZero(m)
+    out = np.zeros_like(m)
+    if pts is not None:
+        cv2.fillConvexPoly(out, cv2.convexHull(pts), 1)
+    return out.astype(bool)

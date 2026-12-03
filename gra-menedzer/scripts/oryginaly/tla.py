@@ -63,6 +63,9 @@ def wykonaj(nazwa, p):
         if not os.path.exists(kop):
             os.makedirs(KOPIE, exist_ok=True); shutil.copy2(g, kop)
         src, opis = Image.open(kop).convert("RGBA"), "obecny plik (kopia sprzed zmiany)"
+    bb = src.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    if bb:
+        src = src.crop(bb)  # przezroczysta ramka pliku źródłowego (np. futbolowo) → tło zaczyna się od krawędzi kadru
     if m == "gc":
         maska = wt.grabcut(src, 0.01, ramka=p.get("ramka"))
     elif m == "zal":
@@ -73,6 +76,8 @@ def wykonaj(nazwa, p):
         maska = wt.biel(src, p.get("prog", 226))
     else:
         raise ValueError(m)
+    if p.get("otoczka"):
+        maska = wt.otoczka(maska)
     return wt.wykoncz(src, maska, wyspy=p.get("wyspy", 0.01)), opis
 
 

@@ -34,6 +34,7 @@ import { Wiecej } from "./src/ui/Wiecej";
 import { usunZapis, wczytaj, zapisz } from "./src/ui/zapis";
 import { podlaczPomiar } from "./src/ui/pomiarWydajnosci";
 import { nazwaLigi } from "./src/data/nazwyLigOficjalne";
+import "./src/engine/generatorSpolecznosci"; // rejestruje hak „po meczu” (wpisy kibiców w sieci) w zywySwiat.hakiPoMeczu
 
 type Zakladka = "pulpit" | "sklad" | "tabela" | "mecze" | "transfery" | "wiecej";
 type Ekran = "szybki" | "wyzwania" | "menu" | "nowa" | "gra" | "wczytaj";

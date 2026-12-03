@@ -1,11 +1,8 @@
 {
  "_opis": "Herby wklejone jako prostokąt z tłem (lista koordynatora, 81 plików) — przepis wycięcia po ocenie wzrokowej arkuszy (scripts/oryginaly/tla.py). metoda: gc (GrabCut), zal (zalewanie od ramki, tol), kolor (tło w kolorze), biel, kandydat (lepszy plik ze źródła, już przezroczysty), zostaw (prostokąt jest częścią znaku). zrodlo: plik źródłowy pipeline'u (wyższa rozdzielczość) albo obecny plik.",
  "3896.png": {
-  "metoda": "kandydat",
-  "url": "https://futbolowe.abceo.pl/images/kluby/iskra-dlugie-stare.png",
-  "typ": "abceo",
-  "zrodlo": "https://futbolowe.abceo.pl/klub/iskra-dlugie-stare (herb https://futbolowe.abceo.pl/images/kluby/iskra-dlugie-stare.png)",
-  "licencja": "herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze"
+  "metoda": "zostaw",
+  "powod": "już wycięty przez agenta 6 województw (03.12), wynik poprawny; alternatywa abceo w kand."
  },
  "nowy-sla-piast-pawlow.png": {
   "metoda": "zostaw",
@@ -36,10 +33,22 @@
   "tol": 90
  },
  "691.png": {
-  "metoda": "gc"
+  "metoda": "kolor",
+  "rgb": [
+   235,
+   205,
+   40
+  ],
+  "tol": 160
  },
  "7305.png": {
-  "metoda": "gc"
+  "metoda": "kolor",
+  "rgb": [
+   235,
+   205,
+   40
+  ],
+  "tol": 160
  },
  "7201.png": {
   "metoda": "gc"
@@ -49,7 +58,13 @@
   "tol": 30
  },
  "1303.png": {
-  "metoda": "gc"
+  "metoda": "gc",
+  "ramka": [
+   0.08,
+   0.06,
+   0.92,
+   0.94
+  ]
  },
  "556.png": {
   "metoda": "gc"
@@ -152,7 +167,8 @@
   "tol": 30
  },
  "7474.png": {
-  "metoda": "gc"
+  "metoda": "zal",
+  "tol": 30
  },
  "3739.png": {
   "metoda": "zostaw",
@@ -202,15 +218,26 @@
   "metoda": "gc"
  },
  "nowy-opo-sokol-boguchwalow.png": {
-  "metoda": "zal",
-  "tol": 30
+  "metoda": "kolor",
+  "rgb": [
+   0,
+   0,
+   0
+  ],
+  "tol": 70
  },
  "8005.png": {
   "metoda": "biel"
  },
  "496.png": {
-  "metoda": "zal",
-  "tol": 30
+  "metoda": "kolor",
+  "rgb": [
+   0,
+   0,
+   0
+  ],
+  "tol": 90,
+  "otoczka": true
  },
  "5752.png": {
   "metoda": "gc"
@@ -282,10 +309,12 @@
   "metoda": "biel"
  },
  "9844.png": {
-  "metoda": "biel"
+  "metoda": "zal",
+  "tol": 30
  },
  "598.png": {
-  "metoda": "biel"
+  "metoda": "zal",
+  "tol": 30
  },
  "1213.png": {
   "metoda": "zostaw",

@@ -2329,5 +2329,830 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=7654&id_sezon=109",
    "oswietlenie": "brak"
   }
+ },
+ "387": {
+  "id": "14960",
+  "nazwa90": "GKS Dopiewo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14960&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "110 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3862": {
+  "id": "5425",
+  "nazwa90": "Lotnik-1997 Poznań",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5425&id_sezon=109",
+   "rok": 1997,
+   "zalozenie": "17 lutego 1997",
+   "barwy": "czerwono-niebieskie",
+   "pojemnosc": 300,
+   "wymiary": "100 x 54 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3848": {
+  "id": "11902",
+  "nazwa90": "KS Kąsinowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11902&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3828": {
+  "id": "7643",
+  "nazwa90": "Patria II Buk",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7643&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3709": {
+  "id": "8569",
+  "nazwa90": "Poznań FC",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8569&id_sezon=109",
+   "rok": 2004,
+   "zalozenie": "14 lutego 2004",
+   "barwy": "niebiesko-czarne",
+   "pojemnosc": 400,
+   "oswietlenie": "brak"
+  }
+ },
+ "3692": {
+  "id": "6796",
+  "nazwa90": "Rokita Rokietnica",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6796&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "3684": {
+  "id": "11757",
+  "nazwa90": "Czarni Kaźmierz",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11757&id_sezon=109",
+   "barwy": "czarno-czerwone",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "3617": {
+  "id": "2976",
+  "nazwa90": "Las Puszczykowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2976&id_sezon=109",
+   "rok": 1975,
+   "zalozenie": "25 lutego 1975",
+   "barwy": "żółto-zielono-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3579": {
+  "id": "356",
+  "nazwa90": "Sokół Pniewy",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=356&id_sezon=109",
+   "barwy": "niebiesko-czerwono-niebieskie",
+   "pojemnosc": 6000,
+   "wymiary": "101 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9084": {
+  "id": "25782",
+  "nazwa90": "GES Poznań",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25782&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8766": {
+  "id": "25121",
+  "nazwa90": "Meblorz II Swarzędz",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25121&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8474": {
+  "id": "148",
+  "nazwa90": "Kosynier Sokołowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=148&id_sezon=109",
+   "barwy": "biało-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "8471": {
+  "id": "24327",
+  "nazwa90": "Kotwica II Kórnik",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24327&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7970": {
+  "id": "6555",
+  "nazwa90": "Mieszko II Gniezno",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6555&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "7716": {
+  "id": "19958",
+  "nazwa90": "WKS Owieczki",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19958&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7480": {
+  "id": "26548",
+  "nazwa90": "Polonia III Środa Wielkopolska",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26548&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6986": {
+  "id": "7636",
+  "nazwa90": "Piast Łubowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7636&id_sezon=109",
+   "rok": 1997,
+   "zalozenie": "13 listopada 1997",
+   "oswietlenie": "brak"
+  }
+ },
+ "6801": {
+  "id": "2411",
+  "nazwa90": "Victoria II Września",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2411&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 2500,
+   "oswietlenie": "brak"
+  }
+ },
+ "3861": {
+  "id": "2982",
+  "nazwa90": "Fara Pelikan Żydowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2982&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3705": {
+  "id": "286",
+  "nazwa90": "Pogoń Książ Wielkopolski",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=286&id_sezon=109",
+   "pojemnosc": 1000,
+   "oswietlenie": "brak"
+  }
+ },
+ "3616": {
+  "id": "3210",
+  "nazwa90": "TPS Winogrady (Poznań)",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=3210&id_sezon=109",
+   "barwy": "zielono-żółto-czarne",
+   "pojemnosc": 200,
+   "oswietlenie": "brak"
+  }
+ },
+ "3576": {
+  "id": "1857",
+  "nazwa90": "Zjednoczeni Trzemeszno",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1857&id_sezon=109",
+   "rok": 1978,
+   "zalozenie": "24 sierpnia 1978",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 800,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3663": {
+  "id": "27742",
+  "nazwa90": "NKS Płomień Nekla",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska IV",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27742&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8768": {
+  "id": "25116",
+  "nazwa90": "OSiR Lwówek",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25116&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3892": {
+  "id": "8519",
+  "nazwa90": "Sokół-Orkan Chobienice",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8519&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3889": {
+  "id": "8501",
+  "nazwa90": "Tęcza Tuchorza",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8501&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3888": {
+  "id": "8515",
+  "nazwa90": "Błyskawica Jaromierz",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8515&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3833": {
+  "id": "6792",
+  "nazwa90": "Huragan Michorzewo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6792&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3826": {
+  "id": "6787",
+  "nazwa90": "Błędno Nądnia",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6787&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "wymiary": "94 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3823": {
+  "id": "16064",
+  "nazwa90": "Ogrol Sielinko",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16064&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3753": {
+  "id": "6867",
+  "nazwa90": "Gwiazda Siedlec",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6867&id_sezon=109",
+   "barwy": "niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "3745": {
+  "id": "1861",
+  "nazwa90": "Znicz Obra",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1861&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 500,
+   "wymiary": "102 x 75 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3680": {
+  "id": "7658",
+  "nazwa90": "SSG Kamieniec",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7658&id_sezon=109",
+   "pojemnosc": 300,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3674": {
+  "id": "7662",
+  "nazwa90": "Huragan Łomnica",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7662&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "wymiary": "100 x 49 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3673": {
+  "id": "6794",
+  "nazwa90": "Wicher Strzyżewo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6794&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3589": {
+  "id": "105",
+  "nazwa90": "Grom Wolsztyn",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=105&id_sezon=109",
+   "barwy": "niebiesko-czerwone",
+   "pojemnosc": 600,
+   "wymiary": "102 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3577": {
+  "id": "7664",
+  "nazwa90": "Płomień Przyprostynia",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7664&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "9587": {
+  "id": "3329",
+  "nazwa90": "Korona Czernina",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=3329&id_sezon=109",
+   "wymiary": "105 x 78 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "8774": {
+  "id": "25147",
+  "nazwa90": "Kania II Gostyń",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25147&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8773": {
+  "id": "8499",
+  "nazwa90": "Sporting Przemęt",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8499&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8422": {
+  "id": "5966",
+  "nazwa90": "Obra II Kościan",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5966&id_sezon=109",
+   "rok": 1912,
+   "zalozenie": "18 maja 1912",
+   "barwy": "czerwono-biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "8108": {
+  "id": "22470",
+  "nazwa90": "KS Spławie",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=22470&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3896": {
+  "id": "8512",
+  "nazwa90": "Iskra Długie Stare",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8512&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3761": {
+  "id": "12942",
+  "nazwa90": "GKS Krzemieniewo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12942&id_sezon=109",
+   "pojemnosc": 260,
+   "oswietlenie": "brak"
+  }
+ },
+ "3755": {
+  "id": "8522",
+  "nazwa90": "Sokół Chwałkowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8522&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3754": {
+  "id": "8057",
+  "nazwa90": "Sarnowianka Sarnowa (Rawicz)",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8057&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3747": {
+  "id": "7846",
+  "nazwa90": "Grom Czacz",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7846&id_sezon=109",
+   "rok": 1959,
+   "zalozenie": "1 maja 1959",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3743": {
+  "id": "8513",
+  "nazwa90": "Promień Krzywiń",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8513&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3741": {
+  "id": "3287",
+  "nazwa90": "Rywal Kurza Góra",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=3287&id_sezon=109",
+   "barwy": "niebiesko-czarne",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
+  }
+ },
+ "3652": {
+  "id": "1854",
+  "nazwa90": "Zjednoczeni Pudliszki",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1854&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3649": {
+  "id": "8516",
+  "nazwa90": "Sokół Kaszczor",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8516&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9135": {
+  "id": "26731",
+  "nazwa90": "Polonia II Golina",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26731&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9015": {
+  "id": "25824",
+  "nazwa90": "Orzeł II Kawęczyn",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25824&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8478": {
+  "id": "10762",
+  "nazwa90": "Błękitni Helenów",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10762&id_sezon=109",
+   "barwy": "błękitno-czarne",
+   "wymiary": "95 x 72 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6817": {
+  "id": "19166",
+  "nazwa90": "Piast Grodziec",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19166&id_sezon=109",
+   "rok": 2015,
+   "zalozenie": "9 lutego 2015",
+   "barwy": "czarno-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "3790": {
+  "id": "16267",
+  "nazwa90": "Warta Pyzdry",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16267&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3786": {
+  "id": "2418",
+  "nazwa90": "Orlik Miłosław",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2418&id_sezon=109",
+   "barwy": "niebiesko-biało-czarne",
+   "pojemnosc": 1000,
+   "wymiary": "110 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3776": {
+  "id": "1272",
+  "nazwa90": "Nałęcz Babiak",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1272&id_sezon=109",
+   "barwy": "czerwono-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "3774": {
+  "id": "2405",
+  "nazwa90": "Czarni Brzeźno",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2405&id_sezon=109",
+   "barwy": "czarno-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "3773": {
+  "id": "11936",
+  "nazwa90": "Grom Malanów",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11936&id_sezon=109",
+   "barwy": "pomarańczowo-czerwone",
+   "pojemnosc": 196,
+   "wymiary": "105 x 75 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3772": {
+  "id": "15554",
+  "nazwa90": "GKS Osiek Wielki",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15554&id_sezon=109",
+   "barwy": "zielono-białe",
+   "wymiary": "84 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3770": {
+  "id": "11935",
+  "nazwa90": "Baszta Przedecz",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11935&id_sezon=109",
+   "barwy": "czerwono-białe",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "3668": {
+  "id": "980",
+  "nazwa90": "Górnik Kłodawa",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=980&id_sezon=109",
+   "barwy": "czarno-zielone",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3661": {
+  "id": "2408",
+  "nazwa90": "Warta Kramsk",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2408&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "3654": {
+  "id": "2415",
+  "nazwa90": "Kasztelania Brudzew",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2415&id_sezon=109",
+   "rok": 1995,
+   "zalozenie": "28 grudnia 1995",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 300,
+   "wymiary": "106 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "7965": {
+  "id": "13663",
+  "nazwa90": "Stal II Pleszew",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13663&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7206": {
+  "id": "20200",
+  "nazwa90": "Dąbroczanka II Pępowo",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20200&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6809": {
+  "id": "19181",
+  "nazwa90": "Gladiatorzy Pieruszyce",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19181&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6475": {
+  "id": "18193",
+  "nazwa90": "Błękitni Chruszczyny",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18193&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3933": {
+  "id": "12840",
+  "nazwa90": "Sokół Chwaliszew",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12840&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3918": {
+  "id": "2447",
+  "nazwa90": "Sokoły Droszew",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2447&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3914": {
+  "id": "916",
+  "nazwa90": "Czarni Wierzbno",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=916&id_sezon=109",
+   "barwy": "czerwono-zielone",
+   "wymiary": "106 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3818": {
+  "id": "2452",
+  "nazwa90": "Raszkowianka Raszków",
+  "grupa90": "Klasa A Proton 2026/2027, grupa: wielkopolska VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2452&id_sezon=109",
+   "oswietlenie": "brak"
+  }
  }
 }
