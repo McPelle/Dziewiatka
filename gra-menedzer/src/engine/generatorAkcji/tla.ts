@@ -1,6 +1,7 @@
 // Mecze tła (zwykła symulacja engine/mecz.ts): przy golu zapisujemy tylko KRÓTKI kod akcji (kilkanaście bajtów w zapisie),
 // a pełny opis składamy leniwie przy wyświetlaniu — deterministycznie z ziarna (mecz, minuta, strzelec, kod).
-// Format kodu: „budowa[@asystentId][!b]” lub „rozny:wariant[@wykonawcaId]”, „wolny:wariant[!b]”, „karny:wariant”.
+// Format kodu: „budowa[~s|~g|~d][@asystentId][!b]” lub „rozny:wariant[@wykonawcaId]”, „wolny:wariant[!b]”, „karny:wariant”.
+// ~s sam na sam, ~g główka, ~d z dystansu (mecze tła: główka/dystans wynikają z Zdarzenie.opis; mecze na żywo zapisują je w kodzie).
 import type { Nastawienie, StanGry, Wynik, Zawodnik, Zdarzenie } from "../types";
 import { aktorzyZDruzyny, budujAkcje, NAZWA_BUDOWY, type Budowa, type Finisz } from "./akcje";
 import { komentarzBledu, opisBleduBramkarza, szansaBleduBramkarza } from "./bramkarze";
@@ -34,13 +35,28 @@ export function kodAkcjiGola(s: StanGry, g: GolTla): string {
   return `${P.budowa}${finisz === "samnasam" ? "~s" : ""}${g.asystent ? `@${g.asystent.id}` : ""}${blad ? "!b" : ""}`;
 }
 
-interface Kod { rodzaj: string; wariant?: string; asystent?: string; blad: boolean; samnasam: boolean }
-function czytajKod(k: string): Kod {
+/** Kod akcji gola z meczu NA ŻYWO (meczNaZywo → ScenGol.akcja → meczZeScenariusza → Zdarzenie.akcja). */
+export function kodAkcjiNaZywo(a: { rodzaj: "zGry"; budowa: Budowa; finisz: Finisz; asystent?: string; blad?: boolean } | { rodzaj: "rozny" | "wolny" | "karny"; wariant: string; asystent?: string; blad?: boolean }): string {
+  const as = a.asystent ? `@${a.asystent}` : "", b = a.blad ? "!b" : "";
+  if (a.rodzaj === "zGry") return `${a.budowa}${({ samnasam: "~s", glowka: "~g", dalekie: "~d", pole: "" } as Record<Finisz, string>)[a.finisz]}${as}${b}`;
+  return `${a.rodzaj}:${a.wariant}${a.rodzaj === "rozny" ? as : ""}${a.rodzaj === "wolny" ? b : ""}`;
+}
+/** Krótki opis sposobu (Zdarzenie.opis gola) z kodu — ten sam słownik co mecze tła. */
+export function opisSposobuZKodu(kod: string | undefined): string {
+  if (!kod) return "";
+  const k = czytajKod(kod);
+  return k.rodzaj === "karny" ? "rzut karny" : k.rodzaj === "wolny" ? "rzut wolny" : k.rodzaj === "rozny" ? "główką po rzucie rożnym" : k.finisz === "glowka" ? "główką" : k.finisz === "dalekie" ? "strzał z dystansu" : "";
+}
+
+export interface Kod { rodzaj: string; wariant?: string; asystent?: string; blad: boolean; samnasam: boolean; finisz?: Finisz }
+/** Rozbiór kodu akcji (do transmisji, relacji, etykiet). */
+export function czytajKod(k: string): Kod {
   const blad = k.includes("!b"); k = k.replace("!b", "");
-  const samnasam = k.includes("~s"); k = k.replace("~s", "");
+  const fm = /~([sgd])/.exec(k); k = k.replace(/~[sgd]/, "");
+  const finisz: Finisz | undefined = fm ? ({ s: "samnasam", g: "glowka", d: "dalekie" } as Record<string, Finisz>)[fm[1]] : undefined;
   const [glowna, asystent] = k.split("@");
   const [rodzaj, wariant] = glowna.split(":");
-  return { rodzaj, wariant, asystent, blad, samnasam };
+  return { rodzaj, wariant, asystent, blad, samnasam: finisz === "samnasam", finisz };
 }
 
 /** Krótka etykieta akcji (np. do listy zdarzeń): „kontratak”, „rzut rożny na bliższy słupek”. */
@@ -69,7 +85,7 @@ export function opisGolaTla(s: StanGry, w: Wynik, z: Zdarzenie): string | null {
   let t: string;
   if (k.rodzaj === "wolny") t = tekstGolaZWolnego(L, (k.wariant ?? "nadMurem") as WariantWolnego, formy(st)).replace(/^⚽ GOL z rzutu wolnego! (?:(\p{Lu})(?!\.))?/u, (_, x?: string) => "Rzut wolny: " + (x ? x.toLowerCase() : ""));
   else {
-    const finisz: Finisz = z.opis.includes("główk") ? "glowka" : z.opis.includes("dystans") ? "dalekie" : k.samnasam ? "samnasam" : "pole";
+    const finisz: Finisz = k.finisz ?? (z.opis.includes("główk") ? "glowka" : z.opis.includes("dystans") ? "dalekie" : "pole");
     const kadra = (s.kluby[z.klubId]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean);
     const rywale = (s.kluby[rywal]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter((x) => x && x.poz === "OBR");
     const akt = aktorzyZDruzyny(kadra, L, { strzelec: st, asystent: as, rywal: rywale.length ? L.wez(rywale) : undefined, rywalBramkarz: br });

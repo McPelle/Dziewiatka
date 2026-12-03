@@ -3097,7 +3097,7 @@ const NAGRODA_LIGA = [8_000_000, 2_000_000, 600_000, 200_000, 80_000, 35_000, 15
 // ——— Sponsorzy ———
 /** Dawne nazwy sponsorów zbyt podobne do prawdziwych firm → wyraźnie wymyślone (migracja starych zapisów). */
 export const ZMIANY_NAZW_SPONSOROW: Record<string, string> = {"BudimexPro": "Cegłomur", "PolMlek": "Mleczna Dolina", "StalExport": "Stalwal", "GazPolska": "GazoTerm", "InterCar": "Motozbyt", "TeleKom": "Telesfera", "MaxBet": "TypGol", "GrandBet": "KuponPlus", "AutoStar": "Autokomis Bystry", "NaftaPol": "Paliwex", "ProBank": "Kasa Gminna", "EnerGo": "Prądex", "LechPol": "Polanex", "RadioMałopolska": "Radio Sąsiad", "BankSpółdz": "Kasa Spółdzielcza Zgoda", "FortBank": "Skarbiec Lokalny", "SolidBet": "Typer Gola"};
-const SPONSORZY_NAZWY = [
+export const SPONSORZY_NAZWY = [
   "Tarnobud", "KuponPlus", "EuroTrans", "Mleczna Dolina", "StalPol", "AgroMax", "BudEko", "KrakStal", "GórTrans", "TatraSport",
   "MałopolEnergia", "WiślanBank", "NowBud", "CarpatOil", "EkoFarm", "SilesiaStal", "PolTrans", "DomBud", "Skarbiec Lokalny",
   "WawelGaz", "BeskidPlus", "Paliwex", "MostStal", "ZłotyKłos", "TechnoBud", "PiastInvest", "Polanex", "ArkaLogistic",
@@ -3108,7 +3108,7 @@ const SPONSORZY_NAZWY = [
   "TurystykaBeskid", "HoteleKarpaty", "SklepySport", "Telesfera", "DomMedia", "Radio Sąsiad", "GazetaLok", "PortalSport", "Kasa Spółdzielcza Zgoda",
 ]; // ponad 60 fikcyjnych sponsorów (firmy dające pieniądze klubowi)
 // Fikcyjne marki sportowe (dostawcy strojów) — bez znaków towarowych.
-const PRODUCENCI = [
+export const PRODUCENCI = [
   "Kolos", "Sportivo", "Vigor", "Aero", "Pulsar", "Atleta", "Rexon", "Volt", "Kadar", "Orkan", "Rapid", "Zenit",
   "Primo", "Falcon", "Olimp", "Strefa", "Taurus", "Nord", "Legio", "Victor", "Arena", "Kondor", "Spark", "Furia",
   "Impuls", "Dynamo", "Tytan", "Grom", "Fenix", "Kometa", "Sprinter", "Maraton", "Gladiator", "Atom", "Lider", "Mistral",
@@ -3165,7 +3165,7 @@ const DOTACJE = (miasto: string) => [
   `Dotacja — Gmina ${miasto}`, `Dotacja — Urząd Miasta ${miasto}`, `Budżet Gminy ${miasto}`,
   `OSiR ${miasto}`, `Gminny Fundusz Sportu`, `Urząd Gminy ${miasto}`,
 ];
-const LOKALNI = [
+export const LOKALNI = [
   "Piekarnia Gminna", "Delikatesy u Zbyszka", "Stacja Paliw", "Hurtownia Bud-Mat", "Transport-Sped",
   "Zakład Mięsny", "Stolarnia", "Market Spożywczy", "Apteka pod Lipą", "Firma Remontowa",
   "Ubojnia Drobiu", "Skup Złomu", "Kwiaciarnia Róża", "Pizzeria Roma", "Warsztat Samochodowy",
