@@ -4,7 +4,7 @@ Tylko kody kolorów (fakt), bez kopiowania grafik.
 
   python3 -I scripts/herby-transferow/pobierz_kity.py     → dopisuje "barwy" (i "zrodloBarw": "enwiki") w dane/wikidane.json
 
-Zasady: jeden artykuł na zapytanie (sekcja 0), uczciwy User-Agent, odstęp ≥ 2 s, pamięć podręczna .dane/cache, przy 429
+Zasady: jeden artykuł na zapytanie (sekcja 0, index.php?action=raw), uczciwy User-Agent, odstęp ≥ 2 s, pamięć podręczna .dane/cache, przy 429
 czekamy (Retry-After / 60 s) i ponawiamy; po 5 kolejnych odmowach kończymy (dane częściowe zostają zapisane).
 """
 from __future__ import annotations
@@ -23,37 +23,48 @@ def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
 
-def wikitekst(tytul: str) -> str | None:
-    url = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "prop": "revisions", "rvprop": "content", "rvslots": "main", "rvsection": "0", "redirects": "1", "titles": tytul})
+def wikitekst(tytul: str, glebokosc: int = 0) -> str | None:
+    """Sekcja 0 artykułu (wikitekst) przez index.php?action=raw — zwykły odczyt źródła strony (API bywa ograniczane
+    dla wspólnego adresu IP); przekierowania „#REDIRECT [[X]]” śledzimy raz."""
+    url = "https://en.wikipedia.org/w/index.php?" + urllib.parse.urlencode({"title": tytul.replace(" ", "_"), "action": "raw", "section": "0"})
     plik = os.path.join(CACHE, hashlib.sha1(url.encode()).hexdigest() + ".gz")
     if os.path.exists(plik):
         with gzip.open(plik, "rb") as f:
-            return f.read().decode()
-    odmowy = 0
-    while odmowy < 5:
-        dt = time.time() - _ost[0]
-        if dt < ODSTEP:
-            time.sleep(ODSTEP - dt)
-        _ost[0] = time.time()
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=40) as r:
-                b = r.read()
-            if b.startswith(b"You are making too many"):
-                raise urllib.error.HTTPError(url, 429, "limit", {}, None)  # type: ignore[arg-type]
-            os.makedirs(CACHE, exist_ok=True)
-            with gzip.open(plik, "wb") as f:
-                f.write(b)
-            return b.decode()
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 503):
-                odmowy += 1
-                ra = (e.headers or {}).get("Retry-After", "") if hasattr(e, "headers") and e.headers else ""
-                cz = int(ra) if str(ra).isdigit() else 60
-                log(f"[limit] {e.code} — czekam {cz} s ({odmowy}/5)"); time.sleep(min(cz, 180)); continue
-            log(f"[błąd] {e.code} {tytul}"); return None
-        except Exception as e:  # noqa
-            odmowy += 1; log(f"[błąd] {e}"); time.sleep(15)
-    raise SystemExit("limit Wikipedii — przerwano (dane częściowe zapisane)")
+            b = f.read().decode()
+    else:
+        b = None
+        odmowy = 0
+        while odmowy < 5 and b is None:
+            dt = time.time() - _ost[0]
+            if dt < ODSTEP:
+                time.sleep(ODSTEP - dt)
+            _ost[0] = time.time()
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=40) as r:
+                    b = r.read().decode()
+                if b.startswith("You are making too many"):
+                    b = None
+                    raise urllib.error.HTTPError(url, 429, "limit", {}, None)  # type: ignore[arg-type]
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    b = ""; break
+                if e.code in (429, 503):
+                    odmowy += 1
+                    ra = e.headers.get("Retry-After", "") if getattr(e, "headers", None) else ""
+                    cz = int(ra) if str(ra).isdigit() else 60
+                    log(f"[limit] {e.code} — czekam {cz} s ({odmowy}/5)"); time.sleep(min(cz, 180)); continue
+                log(f"[błąd] {e.code} {tytul}"); return None
+            except Exception as e:  # noqa
+                odmowy += 1; log(f"[błąd] {e}"); time.sleep(15)
+        if b is None:
+            raise SystemExit("limit Wikipedii — przerwano (dane częściowe zapisane)")
+        os.makedirs(CACHE, exist_ok=True)
+        with gzip.open(plik, "wb") as f:
+            f.write(b.encode())
+    m = re.match(r"\s*#REDIRECT\s*\[\[([^\]|#]+)", b, re.I)
+    if m and glebokosc == 0:
+        return wikitekst(m.group(1).strip(), 1)
+    return b
 
 
 def kolor(w: str, p: str) -> str | None:
@@ -71,13 +82,9 @@ def main():
     try:
         for i, (n, t) in enumerate(do):
             r = wikitekst(t)
-            if not r:
+            if r is None:
                 continue
-            try:
-                strony = json.loads(r)["query"]["pages"]
-                w = next(iter(strony.values()))["revisions"][0]["slots"]["main"]["*"]
-            except Exception:  # noqa
-                d[n]["bezKitu"] = True; continue
+            w = r
             b = kolor(w, "body1"); s = kolor(w, "shorts1"); a = kolor(w, "leftarm1"); so = kolor(w, "socks1")
             if b:
                 drugi = next((x for x in (s, a, so) if x and x != b), None)

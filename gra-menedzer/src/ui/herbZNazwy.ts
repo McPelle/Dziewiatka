@@ -119,6 +119,55 @@ export function nazwaFikcyjna(n: string): boolean {
   const m = n.match(PREFIKS_GEN); return !!m && (RDZEN_GEN.has(m[2]) || /^\p{Lu}\p{Ll}+$/u.test(m[2]));
 }
 
+/** Przedrostki szkół i akademii prowadzonych przez kluby (lub z nimi stowarzyszonych): „SI Arka Gdynia” (Szkółka/Sportowa
+ *  Inicjatywa), „SSM Wisła Płock”, „APN GKS Tychy”, „MOSP Jagiellonia Białystok”, „MSPN Górnik Zabrze”, „UKS SMS Stal Mielec”,
+ *  „AP ŁKS Łódź”, „FA Sandecja Nowy Sącz”, „SPSCh Widzew Łódź” — po zdjęciu zostaje nazwa klubu macierzystego. */
+const AKAD_PRZED = /^(?:(?:SI|SSM|SMS|SMP|APN|AP|AMSPN|MSPN|MOSP|PN|OAPN|WAPN|ŻAPN|SPSCh|FA|UKS|MUKS|UMKS|KS|Akademia(?:\s+Piłkarska)?|Szkółka(?:\s+Piłkarska)?|Szkoła\s+Mistrzostwa\s+Sportowego)\s+)+/u;
+/** Znaczniki drużyn młodzieżowych w środku/na końcu nazwy: „KSZO Junior Ostrowiec Świętokrzyski”, „Zagłębie Lubin Future”. */
+const AKAD_SROD = /\s+(?:Junior|Juniors|Future|Academy|Akademia|Młodzież)(?=\s|$)/gu;
+/** Dawne nazwy miast, pisownia bez łącznika i polskie egzonimy (nazwa w danych → nazwa w herbach / Wikidanych). */
+const MIASTA: [RegExp, string][] = [
+  [/\bStargard Szczeciński\b/u, "Stargard"], [/\bJastrzębie Zdrój\b/u, "Jastrzębie-Zdrój"], [/\bKrynica Zdrój\b/u, "Krynica-Zdrój"],
+  [/\bKudowa Zdrój\b/u, "Kudowa-Zdrój"], [/\bPolanica Zdrój\b/u, "Polanica-Zdrój"], [/\bSzczawno Zdrój\b/u, "Szczawno-Zdrój"],
+  [/\bKędzierzyn Koźle\b/u, "Kędzierzyn-Koźle"], [/\bBielsko Biała\b/u, "Bielsko-Biała"], [/\bGorzów Wlkp\.?/u, "Gorzów Wielkopolski"],
+  [/\bGrodzisk Wlkp\.?/u, "Grodzisk Wielkopolski"], [/\bOstrów Wlkp\.?/u, "Ostrów Wielkopolski"], [/\bDąbrowa Górn\.?(?=\s|$)/u, "Dąbrowa Górnicza"],
+  [/\bZurych\b/u, "Zürich"], [/\bBukareszt\b/u, "Bucureşti"], [/\bZagrzeb\b/u, "Zagreb"], [/\bBelgrad\b/u, "Beograd"],
+  [/\bDniepropietrowsk\b/u, "Dnipro"], [/\bKijów\b/u, "Kyiv"], [/\bCharków\b/u, "Kharkiv"], [/\bLwów\b/u, "Lviv"], [/\bMoskwa\b/u, "Moscow"],
+  [/\bSaloniki\b/u, "Thessaloniki"], [/\bAteny\b/u, "Athens"], [/\bPraga\b/u, "Praha"], [/\bWiedeń\b/u, "Wien"], [/\bMonachium\b/u, "München"],
+  [/\bMediolan\b/u, "Milan"], [/\bTuryn\b/u, "Torino"], [/\bRzym\b/u, "Roma"], [/\bNeapol\b/u, "Napoli"], [/\bGenua\b/u, "Genoa"],
+  [/\bMińsk\b(?! Mazowiecki)/u, "Minsk"], [/\bMariupol\b/u, "Mariupol"], [/\bOdessa\b/u, "Odesa"], [/\bDonieck\b/u, "Donetsk"],
+  [/\bLizbona\b/u, "Lisboa"], [/\bSewilla\b/u, "Sevilla"], [/\bWalencja\b/u, "Valencia"], [/\bKolonia\b/u, "Köln"], [/\bBruksela\b/u, "Bruxelles"],
+  [/\bAntwerpia\b/u, "Antwerp"], [/\bKopenhaga\b/u, "København"], [/\bSztokholm\b/u, "Stockholm"], [/\bBazylea\b/u, "Basel"], [/\bGenewa\b/u, "Genève"],
+  [/\bLucerna\b/u, "Luzern"], [/\bJanina\b/u, "Ioannina"], [/\bStambuł\b/u, "İstanbul"], [/\bTbilisi\b/u, "Tbilisi"], [/\bWilno\b/u, "Vilnius"],
+];
+/** Warianty nazwy do ponownej próby: [nazwa, czy wolno szukać luźno]. Kolejność: akademia → klub macierzysty, miasto,
+ *  człony łączone („Pogoń-Ekolog”, „Wulkan/MKS”), nazwa sponsorska na początku („Finishparkiet Drwęca …”, „Mieszko Piast …”). */
+export function wariantyNazwy(n: string): [string, boolean][] {
+  const w: [string, boolean][] = []; const byl = new Set([n]);
+  const dodajW = (v: string, luz: boolean) => { v = v.replace(/\s+/g, " ").trim(); if (v.split(" ").length >= 2 && !byl.has(v)) { byl.add(v); w.push([v, luz]); } };
+  let m = n; for (const [re, z] of MIASTA) m = m.replace(re, z);
+  dodajW(m, true);
+  for (const baza of [n, m]) {
+    const a = baza.replace(AKAD_PRZED, "").replace(AKAD_SROD, "");
+    if (a !== baza) dodajW(a, true);
+  }
+  for (const baza of [...new Set([n, m])]) {
+    const t = baza.split(" ");
+    if (baza.includes("/")) {                                              // „Wulkan/MKS Oława”, „Chojniczanka II/Jantar Pawłowo”
+      const cz = baza.split("/"); const ost = cz[cz.length - 1].trim().split(" ");
+      for (const c of cz) dodajW(c, false);
+      for (const c of cz.slice(0, -1)) dodajW(`${c.trim()} ${ost.slice(1).join(" ")}`, false);
+    }
+    if (/^\p{Lu}[\p{L}]+-\p{Lu}[\p{L}]+$/u.test(t[0]) && t.length >= 2) {      // „Pogoń-Ekolog Zduńska Wola”, „Czarni-Góral Żywiec”
+      for (const c of t[0].split("-")) dodajW(`${c} ${t.slice(1).join(" ")}`, false);
+    }
+    if (t.length >= 3) dodajW(t.slice(1).join(" "), false);                // „Finishparkiet Drwęca Nowe Miasto Lubawskie”
+    const bezRoku = baza.replace(/\s+(?:18|19|20)\d\d(?=\s|$)/u, "");
+    if (bezRoku !== baza) dodajW(bezRoku, false);                          // „Narew 1962 Ostrołęka”
+  }
+  return w;
+}
+
 /** Herb dla nazwy klubu. `rodzajBrak` — co pokazać, gdy klubu nie ma (z typu transferu). */
 export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: string | undefined | null, rodzajBrak: RodzajBezKlubu = "bezKlubu"): ZrodloHerbu {
   let n = (nazwa ?? "").trim();
@@ -150,18 +199,26 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
     if (z) return { typ: "barwy", nazwa: z[0], barwy: [z[1], z[2]], ...(z[3] ? { rok: z[3] } : {}), zagraniczny: true };
     return undefined;
   };
-  const alias = st.aliasy.get(zlozNazwe(n)) ?? st.aliasy.get(bezRezerwKlucz(zlozNazwe(n)));
-  const wynik = proba(n) ?? (alias ? proba(alias) : undefined) ?? (() => {
-    // luźno: bez prefiksów FC/KS…, bez roku; najpierw świat i pliki herbów, potem kluby spoza świata
-    const k = zlozNazwe(n);
-    if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, true); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl } as ZrodloHerbu; }
-    const h = szukaj(st.herb, k, true); if (h) return { typ: "plik", klucz: HERB_PO_NAZWIE[h], nazwa: h } as ZrodloHerbu;
+  // luźno: bez prefiksów FC/KS…, bez roku; najpierw świat i pliki herbów, potem kluby spoza świata
+  const luzno = (nn: string): ZrodloHerbu | undefined => {
+    const k = zlozNazwe(nn); if (!k) return undefined;
+    if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, true); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl }; }
+    const h = szukaj(st.herb, k, true); if (h) return { typ: "plik", klucz: HERB_PO_NAZWIE[h], nazwa: h };
     const z = st.spozaLuz.get(luznyKlucz(k));
-    if (z) return { typ: "barwy", nazwa: z[0], barwy: [z[1], z[2]], ...(z[3] ? { rok: z[3] } : {}), zagraniczny: true } as ZrodloHerbu;
+    if (z) return { typ: "barwy", nazwa: z[0], barwy: [z[1], z[2]], ...(z[3] ? { rok: z[3] } : {}), zagraniczny: true };
     return undefined;
-  })();
+  };
+  const aliasDla = (nn: string) => st.aliasy.get(zlozNazwe(nn)) ?? st.aliasy.get(bezRezerwKlucz(zlozNazwe(nn)));
+  const alias = aliasDla(n);
+  const wynik = proba(n) ?? (alias ? proba(alias) ?? luzno(alias) : undefined) ?? luzno(n);
   if (wynik) return wynik;
   if (zapas) { const h = herbDlaNazwy(s, zapas, rodzajBrak); if (h.typ !== "nieznany") return h; } // „Astana (Kazachstan)” → „Astana”
+  // szkoła / akademia klubu, nazwa sponsorska lub łączona, dawna nazwa miasta, polski egzonim → klub macierzysty / właściwy
+  for (const [v, luz] of wariantyNazwy(n)) {
+    const a = aliasDla(v);
+    const h = proba(v) ?? (a ? proba(a) ?? luzno(a) : undefined) ?? (luz ? luzno(v) : undefined);
+    if (h) return h;
+  }
   const baza = n.replace(/\s+(II|III|IV|B|2)(?=\s|$)/, "").trim();
   if (nazwaFikcyjna(baza)) { const [t, a] = barwyKlubu(baza); return { typ: "barwy", nazwa: baza, barwy: [t, a], zagraniczny: false, fikcyjny: true }; }
   const b = BARWY_KLUBOW[n] ?? BARWY_KLUBOW[baza] ?? (alias ? BARWY_KLUBOW[alias] : undefined);
