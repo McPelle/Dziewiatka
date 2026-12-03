@@ -1,0 +1,415 @@
+{
+ "8805": {
+  "id": "21102",
+  "nazwa90": "KKP Korona Kielce",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21102&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7250": {
+  "id": "10669",
+  "nazwa90": "Korona III Kielce",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10669&id_sezon=109",
+   "rok": 1973,
+   "zalozenie": "10 lipca 1973",
+   "barwy": "żółto-czerwone",
+   "pojemnosc": 6000,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "300 lx"
+  }
+ },
+ "5283": {
+  "id": "1898",
+  "nazwa90": "GKS Nowiny (Sitkówka-Nowiny)",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1898&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "107 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5282": {
+  "id": "963",
+  "nazwa90": "GKS Rudki",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=963&id_sezon=109",
+   "barwy": "zielono-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "101 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5281": {
+  "id": "6368",
+  "nazwa90": "Neptun Końskie",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6368&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 1200,
+   "wymiary": "100 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5270": {
+  "id": "1918",
+  "nazwa90": "Wicher Miedziana Góra",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1918&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 600,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5265": {
+  "id": "1946",
+  "nazwa90": "Victoria Skalbmierz",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1946&id_sezon=109",
+   "barwy": "zielono-żółto-czerwone",
+   "pojemnosc": 400,
+   "wymiary": "98 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5256": {
+  "id": "1300",
+  "nazwa90": "OKS Opatów",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1300&id_sezon=109",
+   "barwy": "szaro-biało-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "98 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5217": {
+  "id": "11789",
+  "nazwa90": "Arka Pawłów",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11789&id_sezon=109",
+   "rok": 2002,
+   "zalozenie": "4 lipca 2002",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 1500,
+   "wymiary": "100 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5213": {
+  "id": "257",
+  "nazwa90": "Orlęta Kielce",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=257&id_sezon=109",
+   "rok": 1950,
+   "zalozenie": "1 czerwca 1950",
+   "barwy": "zielono-czerwono-czarne",
+   "pojemnosc": 500,
+   "wymiary": "103 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5209": {
+  "id": "1953",
+  "nazwa90": "Klimontowianka Klimontów",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1953&id_sezon=109",
+   "barwy": "czerwono-zielone",
+   "pojemnosc": 500,
+   "wymiary": "105 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5207": {
+  "id": "1598",
+  "nazwa90": "Sparta Kazimierza Wielka",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1598&id_sezon=109",
+   "rok": 1927,
+   "zalozenie": "29 kwietnia 1927",
+   "barwy": "czerwono-niebiesko-białe",
+   "pojemnosc": 800,
+   "wymiary": "103 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5206": {
+  "id": "4",
+  "nazwa90": "Alit Ożarów",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4&id_sezon=109",
+   "rok": 1980,
+   "zalozenie": "12 sierpnia 1980",
+   "barwy": "biało-granatowe",
+   "pojemnosc": 5000,
+   "oswietlenie": "brak"
+  }
+ },
+ "5205": {
+  "id": "778",
+  "nazwa90": "Spartakus Daleszyce",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=778&id_sezon=109",
+   "barwy": "czerwono-granatowe",
+   "pojemnosc": 600,
+   "oswietlenie": "brak"
+  }
+ },
+ "5202": {
+  "id": "1019",
+  "nazwa90": "Hetman Włoszczowa",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1019&id_sezon=109",
+   "barwy": "pomarańczowo-bordowe",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5201": {
+  "id": "1335",
+  "nazwa90": "Orlicz Suchedniów",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1335&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 947,
+   "wymiary": "102 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "433": {
+  "id": "1789",
+  "nazwa90": "Wierna Małogoszcz",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1789&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 1400,
+   "wymiary": "106 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "428": {
+  "id": "102",
+  "nazwa90": "Granat Skarżysko-Kamienna",
+  "grupa90": "IV liga 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=102&id_sezon=109",
+   "rok": 1928,
+   "zalozenie": "22 maja 1928",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 5000,
+   "wymiary": "104 x 71 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "8431": {
+  "id": "21762",
+  "nazwa90": "Star II Starachowice",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21762&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5964": {
+  "id": "235",
+  "nazwa90": "Nida Pińczów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=235&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 3000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5295": {
+  "id": "4072",
+  "nazwa90": "Kamienna Brody",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4072&id_sezon=109",
+   "rok": 1993,
+   "zalozenie": "3 września 1993",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 250,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5291": {
+  "id": "1844",
+  "nazwa90": "Zenit Chmielnik",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1844&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "107 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5290": {
+  "id": "1933",
+  "nazwa90": "Astra Piekoszów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1933&id_sezon=109",
+   "rok": 1974,
+   "zalozenie": "1 kwietnia 1974",
+   "barwy": "zielono-czerwone",
+   "wymiary": "110 x 75 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5289": {
+  "id": "1952",
+  "nazwa90": "LZS Samborzec",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1952&id_sezon=109",
+   "barwy": "zielono-białe",
+   "pojemnosc": 400,
+   "oswietlenie": "brak"
+  }
+ },
+ "5277": {
+  "id": "10667",
+  "nazwa90": "Victoria Mniów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10667&id_sezon=109",
+   "rok": 2003,
+   "zalozenie": "18 maja 2003",
+   "barwy": "biało-zielone",
+   "pojemnosc": 610,
+   "wymiary": "103 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5271": {
+  "id": "12730",
+  "nazwa90": "GKS Górno",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12730&id_sezon=109",
+   "barwy": "biało-czerwono-zielone",
+   "pojemnosc": 500,
+   "wymiary": "90 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5237": {
+  "id": "1372",
+  "nazwa90": "Partyzant Wodzisław",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1372&id_sezon=109",
+   "rok": 1929,
+   "zalozenie": "28 lipca 1929",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "102 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5204": {
+  "id": "1725",
+  "nazwa90": "Unia Sędziszów",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1725&id_sezon=109",
+   "barwy": "granatowo-białe",
+   "pojemnosc": 1000,
+   "wymiary": "110 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5203": {
+  "id": "1936",
+  "nazwa90": "Partyzant Radoszyce",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1936&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 504,
+   "wymiary": "105 x 75 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "430": {
+  "id": "425",
+  "nazwa90": "Wisła Sandomierz",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=425&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 2219,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "427": {
+  "id": "1213",
+  "nazwa90": "Łysica Bodzentyn",
+  "grupa90": "Klasa okręgowa 2026/2027, grupa: świętokrzyska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1213&id_sezon=109",
+   "barwy": "żółto-czarno-zielone",
+   "pojemnosc": 500,
+   "wymiary": "102 x 68 m",
+   "oswietlenie": "brak"
+  }
+ }
+}

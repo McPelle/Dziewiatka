@@ -72,15 +72,16 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
     const zaw: Postac = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor === "pasy" ? "jednolity" : kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true });
     const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
     const mdl = !!zaw.rig; // model z Blendera: biurko i krzesła na wysokość klipów (postacie przy stole w skali 1)
-    for (const q of [zaw, trener]) if (q.rig) q.g.scale.multiplyScalar(1 / q.g.scale.y);
-    const BY = mdl ? WYS_BLATU - 0.04 : 0.78, dB = BY - 0.78, SY = mdl ? WYS_SIEDZISKA - 0.03 : 0.48, KZ = mdl ? 0.86 : 0.95;
+    // prawdziwy wzrost (sylwetka3d): biurko na wysokość trenera, krzesła na wysokość siedzących
+    const kZ = zaw.rig ? zaw.g.scale.y : 1, kT = trener.rig ? trener.g.scale.y : 1;
+    const BY = mdl ? WYS_BLATU * kT - 0.04 : 0.78, dB = BY - 0.78, SY0 = mdl ? WYS_SIEDZISKA : 0.51, KZ = mdl ? 0.86 : 0.95;
     // biurko, laptop, krzesła
     const biurko = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 1.0), drewno); biurko.position.set(0, BY, 0); biurko.castShadow = true; biurko.receiveShadow = true; scena.add(biurko);
     for (const [x, zz] of [[-0.9, -0.42], [0.9, -0.42], [-0.9, 0.42], [0.9, 0.42]]) { const n = new THREE.Mesh(new THREE.BoxGeometry(0.06, BY, 0.06), drewno); n.position.set(x, BY / 2, zz); scena.add(n); }
     const laptop = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.02, 0.28), new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.7 })); laptop.position.set(0.45, 0.83 + dB, 0.15); scena.add(laptop);
     const ekran = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.24), new THREE.MeshStandardMaterial({ color: 0x223355, emissive: new THREE.Color(0x335588), emissiveIntensity: 0.8 })); ekran.position.set(0.45, 0.96 + dB, 0.02); ekran.rotation.x = -0.2; scena.add(ekran);
     const kubek = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.1, 12), new THREE.MeshStandardMaterial({ color: kit.baza })); kubek.position.set(-0.5, 0.87 + dB, 0.1); scena.add(kubek);
-    const krzeslo = (zz: number) => { const k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x222222 })); k.position.set(zz > 0 && mdl ? 0.45 : 0, SY, zz); scena.add(k); const opar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.06), new THREE.MeshStandardMaterial({ color: 0x222222 })); opar.position.set(zz > 0 && mdl ? 0.45 : 0, SY + 0.32, zz + Math.sign(zz) * 0.25); scena.add(opar); };
+    const krzeslo = (zz: number) => { const SY = SY0 * (zz > 0 ? kT : kZ) - 0.03; const k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x222222 })); k.position.set(zz > 0 && mdl ? 0.45 : 0, SY, zz); scena.add(k); const opar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.06), new THREE.MeshStandardMaterial({ color: 0x222222 })); opar.position.set(zz > 0 && mdl ? 0.45 : 0, SY + 0.32, zz + Math.sign(zz) * 0.25); scena.add(opar); };
     krzeslo(-KZ); krzeslo(KZ);
     if (zaw.rig) { zaw.g.position.set(0, 0, -0.8); zaw.poza = "sluchaSiedzi"; zaw.pozaT = 1; }
     else { zaw.g.position.set(0, -0.38 + 0.3, -0.95); zaw.uda.forEach((u) => (u.rotation.x = -1.45)); zaw.lydki.forEach((l) => (l.rotation.x = 1.45)); }

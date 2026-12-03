@@ -1,0 +1,320 @@
+{
+ "Brzozovia Brzozów": {
+  "url": "https://stadionowioprawcy.net/ekipy/brzozovia-brzozow/",
+  "nazwa": "Brzozovia Brzozów",
+  "kosy": [
+   "Orzeł Przeworsk",
+   "Sanovia Lesko",
+   "Sokół Nisko"
+  ],
+  "grupy": [
+   "Brzozowscy Fanatycy (u)"
+  ],
+  "rok": 1953,
+  "barwy": "biało-czerwono-zielone"
+ },
+ "Czuwaj Przemyśl": {
+  "url": "https://stadionowioprawcy.net/ekipy/czuwaj-przemysl/",
+  "nazwa": "Czuwaj Przemyśl",
+  "zgody": [
+   "Zagłębie Sosnowiec",
+   "MKS Radymno"
+  ],
+  "kosy": [
+   "Stal Rzeszów",
+   "Wisła Kraków",
+   "Karpaty Krosno",
+   "Polonia Przemyśl"
+  ],
+  "grupy": [
+   "Zasańscy Wojownicy (h)",
+   "Ultras Group Zasanie (u)"
+  ],
+  "rok": 1918,
+  "barwy": "biało-żółto-czerwone"
+ },
+ "Igloopol Dębica": {
+  "url": "https://stadionowioprawcy.net/ekipy/igloopol-debica/",
+  "nazwa": "Igloopol Dębica",
+  "kosy": [
+   "Wisłoka Dębica",
+   "Siarka Tarnobrzeg",
+   "Resovia Rzeszów",
+   "Stal Sanok",
+   "JKS Jarosław",
+   "Czarni Jasło"
+  ],
+  "grupy": [
+   "Brygada Morsy (h)",
+   "Ultras Morsy’06 (u)"
+  ],
+  "rok": 1978,
+  "barwy": "biało-niebieskie"
+ },
+ "Karpaty Krosno": {
+  "url": "https://stadionowioprawcy.net/ekipy/karpaty-krosno/",
+  "nazwa": "Karpaty Krosno",
+  "zgody": [
+   "Stal Rzeszów",
+   "Glinik Gorlice"
+  ],
+  "uklady": [
+   "Stal Stalowa Wola",
+   "Łada Biłgoraj"
+  ],
+  "kosy": [
+   "Resovia Rzeszów",
+   "JKS Jarosław",
+   "Wisłoka Dębica",
+   "Unia Tarnów",
+   "Stal Sanok",
+   "Czarni Jasło",
+   "Unia Nowa Sarzyna"
+  ],
+  "grupy": [
+   "Chuligani Miasta Szkła (h)"
+  ],
+  "rok": 1928,
+  "barwy": "biało-niebieskie"
+ },
+ "MKS Radymno": {
+  "url": "https://stadionowioprawcy.net/ekipy/mks-radymno/",
+  "nazwa": "MKS Radymno",
+  "zgody": [
+   "Czuwaj Przemyśl"
+  ],
+  "kosy": [
+   "Polonia Przemyśl",
+   "JKS Jarosław"
+  ],
+  "grupy": [
+   "Ultras Radka (u)"
+  ],
+  "rok": 1934,
+  "barwy": "biało-niebieskie"
+ },
+ "Orzeł Przeworsk": {
+  "url": "https://stadionowioprawcy.net/ekipy/orzel-przeworsk/",
+  "nazwa": "Orzeł Przeworsk",
+  "kosy": [
+   "JKS Jarosław",
+   "Wisłoka Dębica",
+   "Unia Nowa Sarzyna",
+   "Czuwaj Przemyśl",
+   "MKS Radymno",
+   "Stal Sanok",
+   "Sokół Sieniawa"
+  ],
+  "grupy": [
+   "MPOP'07 - Młode Pokolenie Orzeł Przeworsk (h)",
+   "MWOP - Młoda Wiara Orzeł Przeworsk"
+  ],
+  "rok": 1945,
+  "barwy": "biało-czerwono-białe"
+ },
+ "Pogoń Leżajsk": {
+  "url": "https://stadionowioprawcy.net/ekipy/pogon-lezajsk/",
+  "nazwa": "Pogoń Leżajsk",
+  "kosy": [
+   "Unia Nowa Sarzyna",
+   "Resovia Rzeszów",
+   "Siarka Tarnobrzeg",
+   "JKS Jarosław",
+   "Wisłoka Dębica"
+  ],
+  "grupy": [
+   "Bootboys (h)"
+  ],
+  "rok": 1962,
+  "barwy": "niebiesko-żółto-czerwone"
+ },
+ "Polonia Przemyśl": {
+  "url": "https://stadionowioprawcy.net/ekipy/polonia-przemysl/",
+  "nazwa": "Polonia Przemyśl",
+  "zgody": [
+   "Stal Stalowa Wola",
+   "Łada Biłgoraj"
+  ],
+  "uklady": [
+   "Stal Rzeszów",
+   "Karpaty Krosno"
+  ],
+  "kosy": [
+   "Czuwaj Przemyśl",
+   "JKS Jarosław",
+   "Resovia Rzeszów",
+   "Siarka Tarnobrzeg",
+   "Wisłoka Dębica",
+   "RKS Radomsko",
+   "Stal Sanok"
+  ],
+  "grupy": [
+   "Przemyskie Bractwo (h)"
+  ],
+  "rok": 1909,
+  "barwy": "biało-czerwono-niebieskie"
+ },
+ "Siarka Tarnobrzeg": {
+  "url": "https://stadionowioprawcy.net/ekipy/siarka-tarnobrzeg/",
+  "nazwa": "Siarka Tarnobrzeg",
+  "zgody": [
+   "Wisła Sandomierz",
+   "Wisłoka Dębica"
+  ],
+  "kosy": [
+   "Stal Stalowa Wola",
+   "Stal Mielec",
+   "Stal Rzeszów",
+   "Karpaty Krosno"
+  ],
+  "grupy": [
+   "STH – Siarka Tarnobrzeg Hooligans (h)",
+   "Ultras Group Siarka (u)"
+  ],
+  "rok": 1957,
+  "barwy": "zielono-czarno-żółte"
+ },
+ "Sokół Nisko": {
+  "url": "https://stadionowioprawcy.net/ekipy/sokol-nisko/",
+  "nazwa": "Sokół Nisko",
+  "zgody": [
+   "Stal Nowa Dęba",
+   "KP Zarzecze"
+  ],
+  "kosy": [
+   "Siarka Tarnobrzeg",
+   "Pogoń Leżajsk",
+   "Czarni Jasło",
+   "Wisłoka Dębica",
+   "Resovia Rzeszów",
+   "Kolbuszowianka Kolbuszowa"
+  ],
+  "grupy": [
+   "Elita z Ulicy (h)"
+  ],
+  "rok": 1919,
+  "barwy": "czerwono-zielone"
+ },
+ "Sokół Sieniawa": {
+  "url": "https://stadionowioprawcy.net/ekipy/sokol-sieniawa/",
+  "nazwa": "Sokół Sieniawa",
+  "kosy": [
+   "Orzeł Przeworsk",
+   "MKS Kanczuga"
+  ],
+  "grupy": [
+   "DC'08 - Dzielne Chłopaki'08",
+   "MWS - Młoda Wiara Sokół"
+  ],
+  "rok": 1960,
+  "barwy": "biało-niebieskie"
+ },
+ "Stal Gorzyce": {
+  "url": "https://stadionowioprawcy.net/ekipy/stal-gorzyce/",
+  "nazwa": "Stal Gorzyce",
+  "kosy": [
+   "Wisła Sandomierz",
+   "Siarka Tarnobrzeg",
+   "Unia Nowa Sarzyna",
+   "KSZO Ostrowiec Świętokrzyski"
+  ],
+  "grupy": [
+   "Young Bandits’99 (h)",
+   "UltraStal’03 (u)"
+  ],
+  "rok": 1951,
+  "barwy": "biało-niebieskie"
+ },
+ "Stal Mielec": {
+  "url": "https://stadionowioprawcy.net/ekipy/stal-mielec/",
+  "nazwa": "Stal Mielec",
+  "zgody": [
+   "Sandecja Nowy Sącz",
+   "Czarni Jasło"
+  ],
+  "kosy": [
+   "Siarka Tarnobrzeg",
+   "Stal Stalowa Wola",
+   "Wisłoka Dębica",
+   "Stal Rzeszów",
+   "Karpaty Krosno"
+  ],
+  "grupy": [
+   "USM’08 – Ultras Stal Mielec (u)"
+  ],
+  "rok": 1939,
+  "barwy": "biało-niebieskie"
+ },
+ "Stal Rzeszów": {
+  "url": "https://stadionowioprawcy.net/ekipy/stal-rzeszow/",
+  "nazwa": "Stal Rzeszów",
+  "zgody": [
+   "Karpaty Krosno"
+  ],
+  "uklady": [
+   "Stal Stalowa Wola",
+   "Łada Biłgoraj",
+   "FC VSS Košice",
+   "Polonia Przemyśl"
+  ],
+  "kosy": [
+   "Resovia Rzeszów",
+   "Motor Lublin",
+   "Stal Mielec",
+   "Wisłoka Dębica",
+   "ŁKS Łódź",
+   "JKS Jarosław",
+   "Siarka Tarnobrzeg",
+   "Czuwaj Przemyśl",
+   "Stal Sanok"
+  ],
+  "grupy": [
+   "Wojownicy z ulicy’03 (h)",
+   "Thieves Gang Hooligans’02 (h)",
+   "Elite Ultras Group’04 (u)"
+  ],
+  "rok": 1944,
+  "barwy": "biało-niebieskie"
+ },
+ "Stal Stalowa Wola": {
+  "url": "https://stadionowioprawcy.net/ekipy/stal-stalowa-wola/",
+  "nazwa": "Stal Stalowa Wola",
+  "zgody": [
+   "GKS Jastrzębie",
+   "Łada Biłgoraj",
+   "Inter Mediolan – Curva Nord Milano"
+  ],
+  "uklady": [
+   "Stal Rzeszów",
+   "Polonia Przemyśl"
+  ],
+  "kosy": [
+   "Motor Lublin",
+   "Korona Kielce",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Hutnik Kraków",
+   "Stal Mielec",
+   "Górnik Łęczna",
+   "Chełmianka Chełm",
+   "Siarka Tarnobrzeg"
+  ],
+  "grupy": [
+   "STF - Stalówka The Firm (h)",
+   "Ultras Stalówka (u)"
+  ],
+  "rok": 1938,
+  "barwy": "zielono-czarne"
+ },
+ "Unia Nowa Sarzyna": {
+  "url": "https://stadionowioprawcy.net/ekipy/unia-nowa-sarzyna/",
+  "nazwa": "Unia Nowa Sarzyna",
+  "zgody": [
+   "JKS Jarosław"
+  ],
+  "kosy": [
+   "Pogoń Leżajsk"
+  ],
+  "rok": 1951,
+  "barwy": "czerwono-biało-niebieskie"
+ }
+}

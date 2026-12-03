@@ -1,0 +1,118 @@
+{
+ "Czarni Połaniec": {
+  "url": "https://stadionowioprawcy.net/ekipy/czarni-polaniec/",
+  "nazwa": "Czarni Połaniec",
+  "kosy": [
+   "Pogoń Staszów",
+   "Star Starachowice"
+  ],
+  "rok": 1948,
+  "barwy": "żółto-czarne"
+ },
+ "Granat Skarżysko-Kamienna": {
+  "url": "https://stadionowioprawcy.net/ekipy/granat-skarzysko-kamienna/",
+  "nazwa": "Granat Skarżysko-Kamienna",
+  "zgody": [
+   "Star Starachowice",
+   "Ceramika Opoczno"
+  ],
+  "kosy": [
+   "KSZO Ostrowiec Świętokrzyski",
+   "Korona Kielce",
+   "Naprzód Jędrzejów",
+   "Wisła Sandomierz",
+   "Hetman Włoszczowa"
+  ],
+  "grupy": [
+   "EGWGR'16 - Emigranci Granatu Wspierają Granat Razem"
+  ],
+  "rok": 1928,
+  "barwy": "niebiesko-biało-czerwone"
+ },
+ "KSZO Ostrowiec Świętokrzyski": {
+  "url": "https://stadionowioprawcy.net/ekipy/kszo-ostrowiec-swietokrzyski/",
+  "nazwa": "KSZO Ostrowiec Świętokrzyski",
+  "zgody": [
+   "Lech Poznań",
+   "Arka Gdynia"
+  ],
+  "uklady": [
+   "Wisła Sandomierz",
+   "Powiślanka Lipsko"
+  ],
+  "kosy": [
+   "Korona Kielce",
+   "Stal Stalowa Wola",
+   "Radomiak Radom",
+   "Hutnik Kraków"
+  ],
+  "grupy": [
+   "Świętokrzyscy Rozbójnicy (h)"
+  ],
+  "rok": 1929,
+  "barwy": "pomarańczowo-czarne"
+ },
+ "Korona Kielce": {
+  "url": "https://stadionowioprawcy.net/ekipy/korona-kielce/",
+  "nazwa": "Korona Kielce",
+  "uklady": [
+   "Naprzód Jędrzejów"
+  ],
+  "kosy": [
+   "KSZO Ostrowiec Świętokrzyski",
+   "Widzew Łódź",
+   "Wisła Kraków",
+   "Radomiak Radom",
+   "Legia Warszawa"
+  ],
+  "grupy": [
+   "YBH’01 – Young Boys Hooligans (h)",
+   "Ultrasi ’04 (u)"
+  ],
+  "rok": 1973,
+  "barwy": "żółto-czerwone"
+ },
+ "Star Starachowice": {
+  "url": "https://stadionowioprawcy.net/ekipy/star-starachowice/",
+  "nazwa": "Star Starachowice",
+  "zgody": [
+   "Granat Skarżysko-Kamienna"
+  ],
+  "kosy": [
+   "Korona Kielce",
+   "KSZO Ostrowiec Świętokrzyski",
+   "Wisła Sandomierz"
+  ],
+  "grupy": [
+   "Młody Star (h)",
+   "Wiara Stara (u)"
+  ],
+  "rok": 1926,
+  "barwy": "zielono-czarne"
+ },
+ "Wisła Sandomierz": {
+  "url": "https://stadionowioprawcy.net/ekipy/wisla-sandomierz/",
+  "nazwa": "Wisła Sandomierz",
+  "zgody": [
+   "Siarka Tarnobrzeg",
+   "GKS Bełchatów",
+   "Diósgyőri VTK"
+  ],
+  "uklady": [
+   "KSZO Ostrowiec Świętokrzyski"
+  ],
+  "kosy": [
+   "Korona Kielce",
+   "Stal Stalowa Wola",
+   "Stal Gorzyce",
+   "Pogoń Staszów",
+   "Star Starachowice"
+  ],
+  "grupy": [
+   "Obrońcy Siedmiu Wzgórz (h)",
+   "Młode Pokolenie"
+  ],
+  "rok": 1925,
+  "barwy": "niebiesko-biało-czerwone"
+ }
+}

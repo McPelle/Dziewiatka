@@ -83,7 +83,8 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: "#1d2536", dodatek: "#e8e8e8", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", model: true, cywil: true });
     const rzecznik = stworzPostac({ koszulka: k1, dodatek: k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", model: true, cywil: true });
     const mdl = !!trener.rig && !!rzecznik.rig;
-    for (const q of [trener, rzecznik]) if (q.rig) q.g.scale.multiplyScalar(1 / q.g.scale.y); // skala 1: przedramiona dokładnie na blacie
+    // prawdziwy wzrost (sylwetka3d): krzesło dopasowane do osoby — przedramiona na blacie, nogi schowane za obrusem
+    const dyStol = (q: Postac) => (q.rig ? (1 - q.g.scale.y) * WYS_BLATU : 0);
     const dS = mdl ? 0.3 + WYS_BLATU - 1.195 : 0; // model: stół na wysokość siedzącego (blat 0,76 m nad podestem)
     // podest i stół z obrusem w barwach klubu
     const podest = new THREE.Mesh(new THREE.BoxGeometry(6, 0.3, 2.6), new THREE.MeshStandardMaterial({ color: 0x1d2026 })); podest.position.set(0, 0.15, -1.6); podest.receiveShadow = true; scena.add(podest);
@@ -100,10 +101,10 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     // trener (garnitur) i rzecznik klubu — siedzą za stołem
     const siedz = (p: Postac) => { p.uda.forEach((u) => (u.rotation.x = -1.45)); p.lydki.forEach((l) => (l.rotation.x = 1.45)); p.g.position.y = -0.38; };
     // model: siedzą na krzesłach na podeście (y ustawiane co klatkę), przedramiona na blacie
-    const krzesloPodest = (x: number) => { const k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); k.position.set(x, 0.3 + WYS_SIEDZISKA - 0.03, -1.78); scena.add(k); const o = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.06), new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); o.position.set(x, 0.3 + WYS_SIEDZISKA + 0.3, -2.03); scena.add(o); };
+    const krzesloPodest = (x: number, q?: Postac) => { const dy = q ? dyStol(q) + WYS_SIEDZISKA * (q.g.scale.y - 1) : 0; const k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); k.position.set(x, 0.3 + dy + WYS_SIEDZISKA - 0.03, -1.78); scena.add(k); const o = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.06), new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); o.position.set(x, 0.3 + dy + WYS_SIEDZISKA + 0.3, -2.03); scena.add(o); };
     const krawat = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.02), new THREE.MeshStandardMaterial({ color: k1 }));
     if (mdl) {
-      for (const [q, x] of [[trener, -0.75], [rzecznik, 0.75]] as const) { q.g.position.set(x, 0.3, -1.7); q.poza = "przyStole"; q.pozaT = 1; scena.add(q.g); krzesloPodest(x); }
+      for (const [q, x] of [[trener, -0.75], [rzecznik, 0.75]] as const) { q.g.position.set(x, 0.3 + dyStol(q), -1.7); q.poza = "przyStole"; q.pozaT = 1; scena.add(q.g); krzesloPodest(x, q); }
       krawat.scale.set(0.9, 0.85, 1); krawat.position.set(0, 1.36, 0.155); krawat.rotation.x = -0.12; przyczep(trener.g, trener.rig, "spine_03", krawat);
     } else {
       trener.g.position.set(-0.75, 0.3, -1.65); scena.add(trener.g); siedz(trener);
@@ -159,8 +160,8 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
       // trener: gesty przy odpowiedzi, oddech, lekkie kiwanie głową; po porażce zgarbiony
       gest = Math.max(0, gest - dt);
       if (mdl) { // model: przy stole; odpowiedź — gesty prawą ręką; po porażce przy stole spokojniej
-        grajPoze(trener, gest > 0 ? "mowiPrzyStole" : "przyStole", dt); trener.g.position.y = 0.3; skretGlowy(trener, gest > 0 ? Math.sin(t * 1.5) * 0.15 : Math.sin(t * 0.4) * 0.05);
-        grajPoze(rzecznik, "przyStole", dt, 0.5); rzecznik.g.position.y = 0.3; skretGlowy(rzecznik, -0.35 + Math.sin(t * 0.5) * 0.05);
+        grajPoze(trener, gest > 0 ? "mowiPrzyStole" : "przyStole", dt); trener.g.position.y = 0.3 + dyStol(trener); skretGlowy(trener, gest > 0 ? Math.sin(t * 1.5) * 0.15 : Math.sin(t * 0.4) * 0.05);
+        grajPoze(rzecznik, "przyStole", dt, 0.5); rzecznik.g.position.y = 0.3 + dyStol(rzecznik); skretGlowy(rzecznik, -0.35 + Math.sin(t * 0.5) * 0.05);
       }
       const [r1, r2] = trener.ramiona;
       r1.rotation.x = -0.9 - (gest > 0 ? Math.abs(Math.sin(t * 4)) * 0.6 : 0); r2.rotation.x = -0.9 - (gest > 0 ? Math.abs(Math.sin(t * 3 + 1)) * 0.4 : 0);

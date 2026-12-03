@@ -11,7 +11,7 @@ import { dopKlubu, narzKlubu } from "./odmiana";
 import { autoSklad, zagrajMecz } from "./mecz";
 import { ocenaObserwatora } from "./generatorSedziow/oceny";
 
-const los = Math.random;
+const los = () => Math.random(); // przez odwołanie przy KAŻDYM losowaniu: referencja pobrana przy imporcie omijała ziarno (testy-gry/srodowisko, zLosem) — niedeterminizm
 const pick = <T,>(a: T[]) => a[Math.floor(los() * a.length)];
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 const msg = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); };

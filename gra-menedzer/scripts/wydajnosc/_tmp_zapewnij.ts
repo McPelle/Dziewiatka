@@ -21,3 +21,8 @@ ustawZiarno(0);
   let t = performance.now(); for (let i = 0; i < N; i++) for (const z of Object.values(s.zawodnicy)) detale(z); console.log("detale only", ((performance.now() - t) / N).toFixed(3));
   t = performance.now(); let x = 0; for (let i = 0; i < N; i++) for (const z of Object.values(s.zawodnicy)) if (z.bio) x++; console.log("values loop", ((performance.now() - t) / N).toFixed(3));
 }
+{
+  let t = performance.now(); let x = 0; for (let i = 0; i < N; i++) x += Object.values(s.zawodnicy).length; console.log("values only", ((performance.now() - t) / N).toFixed(3));
+  t = performance.now(); for (let i = 0; i < N; i++) x += Object.keys(s.zawodnicy).length; console.log("keys only", ((performance.now() - t) / N).toFixed(3));
+  t = performance.now(); for (let i = 0; i < N; i++) for (const k in s.zawodnicy) x++; console.log("for in", ((performance.now() - t) / N).toFixed(3));
+}
