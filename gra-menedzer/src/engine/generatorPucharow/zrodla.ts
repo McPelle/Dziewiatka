@@ -24,7 +24,7 @@ export const HISTORIA_PP: ZrodloPP = { url: "https://www.90minut.pl/strona.php?i
 export const OKNA_FIFA: ZrodloPP = { url: "https://inside.fifa.com/legal/football-regulations/international-match-calendar", opis: "Międzynarodowy kalendarz meczowy FIFA 2026–2030 (okna wrzesień/październik, listopad, marzec) — engine/kalendarz.ts oknaFifa", pewnosc: "potwierdzone" };
 
 /** Regulaminy PP na szczeblu ZPN 2026/27 (etap I → zdobywca do STS PP 2027/28) + finały 2025/26 (terminy, trofea). Klucz = KodZpn. */
-export const ZRODLA_ZPN: Record<string, ZrodloPP[]> = {
+export const ZRODLA_PP_ZPN: Record<string, ZrodloPP[]> = {
   POM: [{ url: "https://storage.sbmsvc.com/pomorski-zpn/documents/2._Regulamin_rozgrywek_w_pi%C5%82k%C4%99_no%C5%BCn%C4%85_o_Puchar_Polski_Pomorskiego_ZPN_na_sezon__2VhuzIX.pdf", opis: "Regulamin PP Pomorskiego ZPN 2026/27 (etap terytorialny: Gdańsk 10, Słupsk 4, Malbork 2 do 1/8; dogrywka i karne)", pewnosc: "potwierdzone" }],
   KP: [{ url: "https://kpzpn.pl/wp-content/uploads/2026/06/Rozgrywki-o-Puchar-Polski.pdf", opis: "Regulamin WPP K-PZPN 2026/27 (do 1/8: 8 Bydgoszcz, 4 Toruń, 4 Włocławek; obrońca od 1/8; przed 1/8 karne)", pewnosc: "potwierdzone" },
     { url: "https://kpzpn.pl/2026/06/10/chemik-moderator-bydgoszcz-triumfatorem-pucharu-polski-na-szczeblu-k-pzpn/", opis: "Finał 2025/26 — 10.06.2026", pewnosc: "potwierdzone" }],
@@ -54,5 +54,5 @@ export const ZRODLA_ZPN: Record<string, ZrodloPP[]> = {
 
 /** Wszystkie źródła (do ekranu zasad i README). */
 export function wszystkieZrodla(): ZrodloPP[] {
-  return [REG_PZPN, TERMINARZ_PZPN, WYNIKI_PP_2627, SUPERPUCHAR_2026, SUPERPUCHAR_ZASADY, SUPERPUCHAR_NAGRODY, TV_PRZETARG, TV_2627, UEFA_DOSTEP, HISTORIA_PP, OKNA_FIFA, ...Object.values(ZRODLA_ZPN).flat()];
+  return [REG_PZPN, TERMINARZ_PZPN, WYNIKI_PP_2627, SUPERPUCHAR_2026, SUPERPUCHAR_ZASADY, SUPERPUCHAR_NAGRODY, TV_PRZETARG, TV_2627, UEFA_DOSTEP, HISTORIA_PP, OKNA_FIFA, ...Object.values(ZRODLA_PP_ZPN).flat()];
 }

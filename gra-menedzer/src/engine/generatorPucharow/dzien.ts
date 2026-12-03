@@ -9,6 +9,7 @@ import type { StanGry } from "../types";
 import { KODY_ZPN, iso, tekstWyniku } from "./model";
 import { finalZpn, oknaSts, dataSuperpucharu } from "./terminy";
 import { sezonPucharow, zapisKraju } from "./kraj";
+import { generatorWylaczony } from "./silnik";
 import type { MeczPuch, Rozgrywki, RundaPuch } from "./typy";
 
 type Kursor = { sezon: number; do: string };
@@ -53,6 +54,7 @@ function wiadomosciRundy(s: StanGry, roz: Rozgrywki, r: RundaPuch): string[] {
 
 /** Wołane raz dziennie (engine/dzien.ts) z datą dnia gry. */
 export function pucharyKrajuDzien(s: StanGry, dzis: Date) {
+  if (generatorWylaczony()) return;
   const d = iso(dzis); const k = kursor(s);
   if (!k.pucharyKursor || k.pucharyKursor.sezon !== s.sezon) { // nowa kariera / stary zapis / nowy sezon — bez zalewu zaległych wiadomości
     const pierwszy = !k.pucharyKursor; k.pucharyKursor = { sezon: s.sezon, do: pierwszy ? d : `${rokJesieni(s.sezon)}-07-01` };

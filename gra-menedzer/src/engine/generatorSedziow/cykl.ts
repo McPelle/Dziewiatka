@@ -78,6 +78,10 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
       const w = wyniki.get(o.id)!;
       if (!w.test || !w.egz || w.sr < 8.25) continue;
       if (kl === "3liga") { if (o.rola === "glowny" && wiekSedziego(o, sezon) <= 36 && w.sr >= 8.45) { zmiany.push({ o, d: "centralny" }); ruchomi.add(o.id); } continue; }
+      // klasa wyżej wypełniona prawdziwymi z listy kolegium — brak wolnego miejsca (awans tylko na wakat)
+      const wyzej = KLASY[idx - 1], zpnA = daneZpnKadry(k), okrA = perOkreg(wyzej) ? o.okreg : undefined;
+      const realWyzej = aktywni(k).filter((x) => x.real != null && x.klasa === wyzej && x.rola === o.rola && (!okrA || x.okreg === okrA || x.okreg === "")).length;
+      if (realWyzej >= docelowo(zpnA, wyzej, o.rola, okrA)) continue;
       zmiany.push({ o, d: "awans" }); ruchomi.add(o.id);
     }
     // spadki (najsłabsza średnia albo niezaliczony test / egzamin); klasa B — bez spadku
@@ -124,7 +128,7 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
       spadki.push(`${o.imie} ${o.nazwisko} (${kolegium(k, o)}, śr. ${sr.toFixed(2).replace(".", ",")}): ${NAZWA_KLASY[kl]} → ${NAZWA_KLASY[o.klasa]}`);
     }
   }
-  for (const o of aktywni(k)) if (!zmiany.some((z) => z.o === o)) { const w = wyniki.get(o.id)!; (o.hist ??= []).push({ s: sezon, k: o.klasa, sr: w.sr, m: w.m, d: "utrzymanie" }); }
+  for (const o of aktywni(k)) if (o.real == null && !zmiany.some((z) => z.o === o)) { const w = wyniki.get(o.id)!; (o.hist ??= []).push({ s: sezon, k: o.klasa, sr: w.sr, m: w.m, d: "utrzymanie" }); }
   for (const o of Object.values(k.osoby)) { o.oc = undefined; if (o.hist && o.hist.length > 3) o.hist = o.hist.slice(-3); }
   // 4) porządki w zapisie: byli sędziowie (nie-obserwatorzy) po 2 sezonach znikają; obserwatorów najwyżej 30
   for (const o of Object.values(k.osoby)) if (o.koniec != null && !o.obserwator && sezon - o.koniec > 1) delete k.osoby[o.id];

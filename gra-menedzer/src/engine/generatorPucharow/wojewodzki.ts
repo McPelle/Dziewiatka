@@ -8,7 +8,7 @@ import { PREMIE_PP_CENTRALNY } from "../../data/nagrodyCentralne";
 import type { StanGry } from "../types";
 import { datyRundZpn } from "./terminy";
 import { druzynyWojewodztwa, niezrzeszeni, zgloszona, regZpn, rng, zagraj, gospodarz, iso } from "./model";
-import { ZRODLA_ZPN, REG_PZPN } from "./zrodla";
+import { ZRODLA_PP_ZPN, REG_PZPN } from "./zrodla";
 import type { Druzyna, MeczPuch, Rozgrywki, RundaPuch } from "./typy";
 
 const RZ = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -125,7 +125,7 @@ export function pucharWojewodzki(s: StanGry, kod: string, sezon: number, ziarno:
   return {
     kod, nazwa: nazwaP, organizator: z?.mian ?? kod, logo: nazwaP, rundy, zwyciezca: pole.length === 1 ? pole[0] : undefined, finalista, uczestnikow: uczestnicy.length, podokregi,
     zasady: zasadyWoj(kod),
-    zrodla: [...(ZRODLA_ZPN[kod] ?? []), REG_PZPN],
+    zrodla: [...(ZRODLA_PP_ZPN[kod] ?? []), REG_PZPN],
     nagrody: [
       { za: "zdobywca", kwota: nag?.premiaZwyciezca ?? PREMIE_PP_CENTRALNY.zdobywcaWzpn, rzecz: nag?.trofeumOpis },
       { za: "finalista", kwota: nag?.premiaFinalista ?? PREMIE_PP_CENTRALNY.finalistaWzpn, rzecz: nag?.inneFinalista ?? (nag?.medaleFinalista ? "medale" : undefined) },

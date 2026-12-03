@@ -86,7 +86,7 @@ Koszt: cała symulacja kraju ~0,3–0,4 s przy pierwszym wywołaniu (pamięć po
 | Wielkopolski | PP WZPN | 5 stref (poznańska, kaliska, konińska, leszczyńska, pilska): NZ/C/B, A, okręgowa, V liga | + IV, III od 1/16 → finał | karne, finał z dogrywką | 9.06, neutralny | wielkopolskizpn.pl regulamin PP 2026/27 |
 | Zachodniopomorski | PP ZZPN | rundy terytorialne: B, A, okręgowa | + IV, III; 1/8 → finał | karne, finał z dogrywką | 2.06 | zzpn.pl REGULAMIN_ROZGRYWEK_O_PUCHAR_POLSKI_2026__2027_v1.pdf |
 
-Pełne adresy: `zrodla.ts` (`ZRODLA_ZPN`) i `engine/ppZpn.ts` (`PP_ZPN[kod].zrodlo` — cytaty paragrafów).
+Pełne adresy: `zrodla.ts` (`ZRODLA_PP_ZPN`) i `engine/ppZpn.ts` (`PP_ZPN[kod].zrodlo` — cytaty paragrafów).
 Klasy obowiązkowe/dobrowolne (zgłoszenia), drużyny niezrzeszone, liczba zmian i kwoty podokręgów — `engine/ppZpn.ts`.
 Finały PP ZPN przesunięte na środę; finały w terminach finałów 2025/26 danego ZPN.
 

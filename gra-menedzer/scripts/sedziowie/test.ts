@@ -14,8 +14,11 @@ import {
   kartaSedziego, wygladSedziego, NAZWA_KLASY, KLASY, profilMeczowy, osobaRealna, stylZDna,
 } from "../../src/engine/generatorSedziow";
 import { KS_PZPN } from "../../src/data/sedziowieKs";
+import { wczytajRealnychZpn } from "../../src/engine/generatorSedziow/realniZpn";
+import { wczytajSedziowUefa } from "../../src/engine/generatorSedziow/uefa";
 
 console.warn = () => {};
+void (async () => { await wczytajRealnychZpn(); await wczytajSedziowUefa(); // listy kolegiów ZPN i UEFA (leniwe kawałki)
 const arg = (n: string, d?: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] ?? "" : d; };
 const cicho = process.argv.includes("--cicho");
 const ileSez = Number(arg("sezony", "3")), ilePokaz = Number(arg("pokaz", "2"));
@@ -76,7 +79,8 @@ for (const sc of sciezki) {
     const ob2 = obsadaNaMecz(JSON.parse(JSON.stringify(s)), para[0], para[1]);
     if (ob.wynik.glowny !== ob2.wynik.glowny || ob.asystenci.length !== ob2.asystenci.length) bledy.push(`${sc.nazwa}: obsada niedeterministyczna (${liga.nazwa})`);
     if (liga.poziom <= 3 && !ob.glowny.real) bledy.push(`${liga.nazwa}: szczebel centralny bez realnego sędziego`);
-    if (liga.poziom >= 4 && ob.glowny.real) bledy.push(`${liga.nazwa}: realny sędzia poniżej II ligi`);
+    // realni poniżej II ligi: III liga — TopAmator C z list KS PZPN; IV liga i niżej — tylko z publicznych list kolegiów ZPN (gen.real)
+    if (liga.poziom >= 4 && ob.glowny.real && ob.szczebel !== "3liga" && ob.glowny.gen?.real == null) bledy.push(`${liga.nazwa}: realny sędzia KS PZPN poniżej III ligi`);
     const wszyscy = [ob.glowny, ...ob.asystenci, ...(ob.techniczny ? [ob.techniczny] : [])].map((o) => `${o.imie} ${o.nazwisko}`);
     if (new Set(wszyscy).size !== wszyscy.length) bledy.push(`${liga.nazwa}: ta sama osoba dwa razy w obsadzie`);
     const karta = kartaSedziego(s, ob.glowny);
@@ -146,3 +150,4 @@ for (const sc of sciezki) {
 
 console.log(bledy.length ? `\n❌ BŁĘDY (${bledy.length}):\n${[...new Set(bledy)].slice(0, 40).map((b) => "  • " + b).join("\n")}` : "\n✅ Kontrole OK");
 process.exit(bledy.length ? 1 : 0);
+})();

@@ -2349,7 +2349,20 @@ function nowySezonWlasciwy(s: StanGry) {
     // Ilu musi spaść, by liga zachowała rozmiar: przybywają awansujący + zgodni regionalnie z góry, ubywają awansujący wyżej.
     // Baraż z drużyną ligi wyższej (WMZPN zał. 7 pkt 6–7): miejsce barażowe jest „zajęte” niezależnie od wyniku — gdy spadkowicz
     // obroni się w barażu (uratowani), liczy się jak przybysz, inaczej liga rosłaby o jedną drużynę (raport scripts/zgodnosc).
-    const bilansSurowy = awansuja.length + wirtualni.length + (bz?.uratowani?.length ?? 0) + zGory[i].length - wGore[i].length - (klasaZmienna(s.ligi[i].nazwa) ? 0 : ileWycofanych);
+    let bilansSurowy = awansuja.length + wirtualni.length + (bz?.uratowani?.length ?? 0) + zGory[i].length - wGore[i].length - (klasaZmienna(s.ligi[i].nazwa) ? 0 : ileWycofanych);
+    // generatorAwansowSpadkow: kaskada spadków zależnych w JEDNEJ grupie ścieżki (wszyscy spadkowicze z ligi wyżej trafiają tu, a
+    // realnie ZPN rozdziela ich na kilka grup klasy niższej przy podziale na grupy) — nadwyżkę ponad regulaminowe minimum + 2
+    // kierujemy do grup równoległych, zamiast spychać drużyny z górnej połowy tabeli (inwariant testów gry „SPADEK z górnej połowy").
+    if (LICZEBNOSC_STALA && reg && i >= 4) {
+      const limit = Math.min(gorna.length - 2, Math.max(reg.spadekMin, 1) + 2);
+      for (const id of [...zGory[i]].reverse()) {
+        if (bilansSurowy <= limit) break;
+        if (id === s.mojKlub) continue;
+        zGory[i] = zGory[i].filter((x) => x !== id); nowe[i] = nowe[i].filter((x) => x !== id);
+        if (!wychodza.includes(id)) wychodza.push(id);
+        bilansSurowy--;
+      }
+    }
     let ileSpada = Math.max(0, Math.min(gorna.length - 2, bilansSurowy));
     // Klasy okręgowe/A/B/C: liczebność grup realnie waha się co sezon (wycofania, nowe zgłoszenia, spadki zależne) — ±1.
     if (klasaZmienna(s.ligi[i].nazwa) && !LICZEBNOSC_STALA) { // generatorAwansowSpadkow: liczebność stała wg regulaminu

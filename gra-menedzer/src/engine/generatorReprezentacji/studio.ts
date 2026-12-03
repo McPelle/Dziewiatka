@@ -1,7 +1,7 @@
 // Studio reprezentacji: stan w zapisie, przetwarzanie kalendarza kadr dzień po dniu (zadania → powołania → mecze →
 // rozstrzygnięcia → koniec zgrupowań), wiadomości z limitem tygodniowym, skutki dla klubu gracza (zmęczenie, morale,
 // urazy, prestiż, świadczenia FIFA/UEFA za turnieje), ranking FIFA (formuła SUM), archiwum i migracja starych zapisów.
-// Determinizm: wszystkie losowania z ziarna kariery + id meczu / zgrupowania (rozgrywki.ts: losStaly/losR).
+// Determinizm: wszystkie losowania z ziarna kariery + id meczu / zgrupowania (rozgrywki.ts: losStaly).
 import { dnaOsoby } from "../dna";
 import { nrDnia, dataGry } from "../extranet";
 import { stanRynku } from "../generatorRynku/stan";

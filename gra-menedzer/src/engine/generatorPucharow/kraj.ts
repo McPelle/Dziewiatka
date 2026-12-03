@@ -10,7 +10,7 @@ import { KODY_ZPN, ziarnoPucharow, zagraj, iso, druzynyWojewodztwa } from "./mod
 import { pucharWojewodzki } from "./wojewodzki";
 import { skladSts, stsPP, zdobywcyZpnArchiwum, druzynaZNazwy, tabelePoprzednie } from "./centralny";
 import { dataSuperpucharu, RUNDY_STS } from "./terminy";
-import { SUPERPUCHAR_2026, SUPERPUCHAR_ZASADY, SUPERPUCHAR_NAGRODY, ZRODLA_ZPN } from "./zrodla";
+import { SUPERPUCHAR_2026, SUPERPUCHAR_ZASADY, SUPERPUCHAR_NAGRODY, ZRODLA_PP_ZPN } from "./zrodla";
 import type { Druzyna, MeczPuch, Rozgrywki, RundaPuch, SezonPucharow } from "./typy";
 
 /** Zapis kraju w stanie gry (małe: same nazwy zwycięzców). */
@@ -100,7 +100,7 @@ function superpucharyRegionalne(s: StanGry, sezon: number, woj: Rozgrywki[]): Ro
   }
   return [{ kod: "SP-DOL", nazwa: "Superpuchar Dolnego Śląska", organizator: "Dolnośląski ZPN", rundy, uczestnikow: 2,
     zasady: ["Mistrz IV ligi dolnośląskiej kontra zdobywca JAXAN Dolnośląskiego Pucharu Polski, koniec lipca.", "Patera w prostokątnej ramie i medale dla zawodników.", "Pozostałe ZPN: regionalnego Superpucharu nie znaleziono w źródłach (audyt 03.12.2026) — gra go nie wymyśla."],
-    zrodla: (ZRODLA_ZPN.DOL ?? []).filter((z) => /super/i.test(z.url)), nagrody: [{ za: "zdobywca", rzecz: "patera + medale" }] }];
+    zrodla: (ZRODLA_PP_ZPN.DOL ?? []).filter((z) => /super/i.test(z.url)), nagrody: [{ za: "zdobywca", rzecz: "patera + medale" }] }];
 }
 
 // ——— nakładka kariery: mecze silnika gry ———

@@ -119,7 +119,9 @@ export function uzupelnijKadre(s: StanGry, k: KadraSedziow, sezon: number, start
     const per = perOkreg(klasa);
     for (const okreg of per ? okregi : [undefined]) {
       const ileCel = docelowo(zpn, klasa, rola, okreg); if (!ileCel) continue;
-      const obecni = aktywni(k).filter((o) => o.klasa === klasa && o.rola === rola && (!okreg || o.okreg === okreg)).length;
+      // prawdziwi z list bez podanego kolegium (okreg "") obsługują cały ZPN — liczą się proporcjonalnie do każdego kolegium
+      const bezOkr = okreg ? aktywni(k).filter((o) => o.klasa === klasa && o.rola === rola && o.okreg === "").length : 0;
+      const obecni = aktywni(k).filter((o) => o.klasa === klasa && o.rola === rola && (!okreg || o.okreg === okreg)).length + Math.floor(bezOkr / okregi.length);
       for (let j = obecni; j < ileCel; j++) {
         // poza startem: klasa B — absolwenci kursu; wyżej — najlepszy kandydat z klasy niżej (z tego samego kolegium)
         if (!start && klasa !== "B") {

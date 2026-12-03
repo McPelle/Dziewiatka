@@ -64,3 +64,30 @@ python3 scripts/budowa-realna/wzrost_trenerzy_sedziowie.py trenerzy    # tylko t
   `assets/budowa-realna/sedziowie.json` (`Imię Nazwisko|sedzia`). Wpisy z polem `"r": true` (ręczne) nie są nadpisywane.
 - Cache: `scripts/budowa-realna/.cache/trenerzy-sedziowie/` + dziennik decyzji `trenerzy.log.json`, `sedziowie.log.json`.
 - transfermarkt.pl odpowiada 405 na zapytania skryptu, worldreferee.com i worldfootball.net — 403: pominięte (bez obchodzenia).
+
+## I liga i II liga — `ligi-90minut.py` (+ `kluby_ligi.py`)
+
+```
+python3 scripts/budowa-realna/ligi-90minut.py                     # pełny przebieg (z pamięcią podręczną)
+python3 scripts/budowa-realna/ligi-90minut.py --odswiez           # pobierz od nowa listy kadr 90minut (transfery)
+python3 scripts/budowa-realna/ligi-90minut.py --klub="Odra Opole" # jeden klub (reszta pliku bez zmian)
+python3 scripts/budowa-realna/ligi-90minut.py --bez-uzupelnien    # bez drugiej rundy (wyszukiwarka 90minut + Wikipedia)
+python3 scripts/budowa-realna/ligi-90minut.py --bez-wiki          # druga runda bez Wikipedii
+```
+
+Kluby = poziomy 2 i 3 w `src/data/kluby.ts` (`KLUBY_PRAWDZIWE[2]`, `[3]`), kadry z `assets/rostery-pelne.json`.
+Wyjście: `assets/budowa-realna/i-liga.json`, `assets/budowa-realna/ii-liga.json`; raport pokrycia (per klub, braki,
+sprzeczne źródła, różnice ≥ 3 cm względem rosteru gry) w `scripts/budowa-realna/.cache/raport-ligi.txt`.
+
+Źródła w kolejności pierwszeństwa (osobno dla wzrostu i wagi; pierwsze niepuste wygrywa, sprzeczności ≥ 3 cm w raporcie):
+1. **Oficjalne strony klubów** z danymi w HTML (`kluby_ligi.py`): tspodbeskidzie.pl, stalrzeszow.pl, gornikleczna.pl,
+   sokolkleczew.pl, sandecja.pl, arka.gdynia.pl (tam tylko wiek → dopasowanie imię+nazwisko+wiek ±1).
+2. **90minut.pl** — kadra sezonu 2026/27 (`kadra.php`, runda jesienna i wiosenna) → karta zawodnika „Wzrost / waga”;
+   dla zawodników spoza kadry — wyszukiwarka 90minut (funkcje z `ekstraklasa.py`).
+3. **Wikipedia pl/en** — tylko artykuły o dokładnym tytule „Imię Nazwisko” / „… (piłkarz)” / „… (footballer)”, pobierane
+   paczkami po 50 tytułów; data urodzenia w infoboksie musi się zgadzać.
+4. **stalstalowawola.pl** (strona kibiców Stali Stalowa Wola, nieoficjalna) — tylko gdy nic wyżej nie dało wyniku.
+
+Dopasowanie: ta sama data urodzenia + zbliżone imię/nazwisko (z uwzględnieniem transliteracji). Wartości spoza
+150–215 cm / 50–120 kg są odrzucane. Pamięć podręczna: `.cache/90minut/` (karty i kadry 90minut) i `cache/` (`siec.py`).
+Pominięte strony klubów (brak danych w HTML, 403, niedostępne) — lista w nagłówku `kluby_ligi.py`.

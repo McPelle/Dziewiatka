@@ -12,8 +12,11 @@ import { datyRundZpn, kolejkiDlaDat, oknaSts, srodaTygodnia } from "./terminy";
 import type { Druzyna } from "./typy";
 
 const cache = new Map<string, SkladSts | null>();
+/** Laboratorium „przed” (porównanie dryfu): PUCHARY_WYLACZ=1 — silnik gry wraca do dawnego pucharu. */
+export const generatorWylaczony = () => typeof process !== "undefined" && !!process.env?.PUCHARY_WYLACZ;
 /** Skład STS PP bieżącego sezonu (null, gdy brak tabel poprzedniego sezonu — wtedy silnik zostaje przy dawnym podziale). */
 export function skladBiezacy(s: StanGry): SkladSts | null {
+  if (generatorWylaczony()) return null;
   const k = `${ziarnoPucharow(s)}|${s.sezon}|${s.mojKlub}`; if (cache.has(k)) return cache.get(k)!;
   let out: SkladSts | null = null;
   try {
@@ -95,6 +98,7 @@ export const zdobywcaZpnWStsPP = (s: StanGry, id: string) => !!skladBiezacy(s)?.
 
 /** Zwycięzcy pozostałych podokręgów/stref (etap I) regionu gracza wg generatora → kluby gry (goście, gdy spoza świata gry). */
 export function awansZInnychOkregow(s: StanGry, mojOkreg: string | undefined): string[] {
+  if (generatorWylaczony()) return [];
   const kod = zpnSciezki(s.sciezka).kod;
   const w = pucharWojewodzki(s, kod, s.sezon, ziarnoPucharow(s), { obronca: (s as unknown as { _ppObronca?: string })._ppObronca ? s.kluby[(s as unknown as { _ppObronca: string })._ppObronca]?.nazwa : undefined });
   const pierwsza = w.rundy.find((r) => r.etap === "woj" && w.rundy.some((x) => x.etap === "podokreg"));
@@ -108,6 +112,7 @@ export function awansZInnychOkregow(s: StanGry, mojOkreg: string | undefined): s
 
 /** Kolejki ligowe gracza dla rund pucharu wg realnych terminów (STS PP — terminarz PZPN; PP ZPN — kalendarz związku). */
 export function harmonogramWgDat(s: StanGry, centralny: boolean, start: number, ile: number, ileI: number): number[] | null {
+  if (generatorWylaczony()) return null;
   const poziom = s.kluby[s.mojKlub]?.poziom ?? 1; const liga = s.ligi[poziom - 1]; if (!liga) return null;
   const kolejek = liga.terminarz.length; if (kolejek < ile + 1) return null;
   const kal = kalendarzSzczebla(liga.nazwa, poziom);
