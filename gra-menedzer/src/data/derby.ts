@@ -699,4 +699,7 @@ export const AFILIACJE: Record<string, string> = {
 dolozPary(DERBY, DERBY_GEN); uzupelnij(AFILIACJE, AFILIACJE_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
 /** Przyjaźnie przed relacjami z sieci — wejście dla scripts/kibice. */
 export const PRZYJAZNIE_BAZA: readonly ParaDerbowa[] = PRZYJAZNIE.slice();
-stosujNazwy(DERBY); dolozPary(DERBY, DERBY_SIECI); stosujPrzyjaznie(PRZYJAZNIE); stosujAfiliacje(AFILIACJE); // derby i aktualność przyjaźni wg relacji z całego kraju (scripts/kibice)
+stosujNazwy(DERBY);
+/** Derby przed dopisaniem derby z sieci — wejście dla scripts/kibice (bez sprzężenia zwrotnego). */
+export const DERBY_BAZA: readonly ParaDerbowa[] = DERBY.slice();
+dolozPary(DERBY, DERBY_SIECI); stosujPrzyjaznie(PRZYJAZNIE); stosujAfiliacje(AFILIACJE); // derby i aktualność przyjaźni wg relacji z całego kraju (scripts/kibice)

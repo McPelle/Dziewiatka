@@ -26958,7 +26958,7 @@
   "pomorskie": {
    "kluby": 272,
    "zRelacjami": 75,
-   "zDerby": 28,
+   "zDerby": 27,
    "szczeble": {
     "IV liga": [
      18,
@@ -27069,7 +27069,7 @@
   "lubuskie": {
    "kluby": 226,
    "zRelacjami": 44,
-   "zDerby": 4,
+   "zDerby": 6,
    "szczeble": {
     "IV liga": [
      17,
@@ -27215,7 +27215,7 @@
   "mazowieckie": {
    "kluby": 450,
    "zRelacjami": 58,
-   "zDerby": 1,
+   "zDerby": 0,
    "szczeble": {
     "IV liga": [
      18,
@@ -46120,22 +46120,6 @@
    {
     "a": "Polonia Przemyśl",
     "b": "Czuwaj Przemyśl"
-   },
-   {
-    "a": "Broń Radom",
-    "b": "Radomiak Radom"
-   },
-   {
-    "a": "Centrum Pelplin",
-    "b": "Wierzyca Pelplin"
-   },
-   {
-    "a": "Garbarnia Kraków",
-    "b": "Wisła Kraków"
-   },
-   {
-    "a": "Motor Lublin",
-    "b": "Stal Stalowa Wola"
    }
   ],
   "afiliacje": {

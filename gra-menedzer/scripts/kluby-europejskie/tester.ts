@@ -22,7 +22,7 @@ async function main() {
     const numery = new Map<number, number>();
     for (const [im, nz, dob, kraj, poz, , nr, h, w] of kd) {
       st.zaw++;
-      if (dob) { st.dob++; const wiek = wiekNaDzien(dob, "2026-12-03")!; if (wiek < 15 || wiek > 45) bledy.push(`${id}: ${im} ${nz} — wiek ${wiek}`); }
+      if (dob) { st.dob++; const wiek = wiekNaDzien(dob, "2026-12-03")!; if (wiek < 15 || wiek > 50) bledy.push(`${id}: ${im} ${nz} — wiek ${wiek}`); else if (wiek > 42) ostrz.push(`${id}: ${im} ${nz} — wiek ${wiek} (wg zgłoszenia UEFA)`); }
       if (h) st.wzrost++; if (w) st.waga++; if (kraj) st.kraj++;
       if (nr) { st.numer++; numery.set(nr, (numery.get(nr) ?? 0) + 1); }
       if (!["BR", "OBR", "POM", "NAP"].includes(poz)) bledy.push(`${id}: ${nz} — pozycja ${poz}`);

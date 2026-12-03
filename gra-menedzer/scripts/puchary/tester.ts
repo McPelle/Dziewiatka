@@ -69,6 +69,7 @@ function sprawdzSezon(s: StanGry, sezon: number, opis: string) {
     for (const d of rd.daty ?? [rd.data]) if (fifa(d)) blad(`STS PP ${rd.nazwa}: ${d} w oknie FIFA`);
     if (i < 6) for (const d of rd.daty ?? [rd.data]) { const dz = new Date(d + "T12:00:00").getDay(); if (dz === 0 || dz === 6 || dz === 5 || dz === 1) blad(`STS PP ${rd.nazwa}: ${d} poza wt–czw`); }
   });
+  for (const rd of sts.rundy) { const ile = new Map<string, number>(); for (const m of rd.mecze) for (const n of [m.dom.nazwa, m.gosc.nazwa]) ile.set(n, (ile.get(n) ?? 0) + 1); for (const [n, k] of ile) if (k > 1) blad(`STS PP ${rd.nazwa}: ${n} gra ${k}×`); }
   // kolizje z meczami ligowymi szczebla centralnego (kolejki w weekendy; środy-kolejki — ostrzeżenie)
   const kolizje: string[] = [];
   for (const l of s.ligi.filter((x) => x.poziom <= 3)) {

@@ -62,15 +62,14 @@ export const NAZWA_R_DOP: Record<Rozg, string> = { LM: "Ligi Mistrzów", LE: "Li
 export interface KandydatFederacji { k: string; nazwa: string; licencja?: boolean }
 export interface WynikPrzydzialu { k: string; nazwa: string; poz: Pozycja; r: Rozg; e: Etap; opis: string }
 
-/** Przydział miejsc w federacji: tabela ligowa (kolejność), zdobywca pucharu, wykluczeni (obrońcy tytułów, którzy grają w LM —
- *  `obronca`: klucz → czy dostał miejsce w LM z ligi; jeśli nie, federacja traci najniższe miejsce). */
+/** Przydział miejsc w federacji: tabela ligowa (kolejność), zdobywca pucharu, obrońcy tytułów z tej federacji (grają z osobnego miejsca). */
 export function przydzielFederacji(n: number, tabela: KandydatFederacji[], zdobywcaPucharu: KandydatFederacji | undefined, o: { eps?: boolean; bezLigi?: boolean; obroncy?: Set<string> } = {}): WynikPrzydzialu[] {
   const liga = o.bezLigi ? [] : miejscaLigowe(n, o.eps);
   const puchar = miejscePucharu(n);
   const zajete = new Set<string>();
   const out: WynikPrzydzialu[] = [];
   const ok = (x: KandydatFederacji) => x.licencja !== false && !zajete.has(x.k);
-  const lista = tabela.filter((x) => x.licencja !== false || true);
+  const lista = tabela;
   // 1) miejsca LM z ligi (po kolei)
   let i = 0;
   const nastepny = (): { x: KandydatFederacji; poz: number } | undefined => {
@@ -85,15 +84,9 @@ export function przydzielFederacji(n: number, tabela: KandydatFederacji[], zdoby
   else if (!o.bezLigi) { const t = nastepny(); if (t) { zajete.add(t.x.k); out.push({ k: t.x.k, nazwa: t.x.nazwa, poz: Math.min(7, t.poz) as Pozycja, r: puchar.r, e: puchar.e, opis: `${opisPoz(t.poz)} (miejsce zdobywcy pucharu${zdobywcaPucharu ? ` — ${zdobywcaPucharu.nazwa} gra wyżej / bez licencji` : ""})` }); } }
   // 3) pozostałe miejsca ligowe (LE, LK) — kolejne drużyny (zdobywca pucharu i drużyny bez licencji pomijane)
   for (const m of liga.filter((x) => x.r !== "LM")) { const t = nastepny(); if (!t) break; zajete.add(t.x.k); out.push({ k: t.x.k, nazwa: t.x.nazwa, poz: Math.min(7, t.poz) as Pozycja, r: m.r, e: m.e, opis: opisPoz(t.poz) }); }
-  // obrońcy tytułu LM/LE grają w fazie ligowej LM (symulacja.ts); jeśli z ligi mieli LE/LK — federacja traci najniższe miejsce
-  if (o.obroncy?.size) {
-    for (const k of o.obroncy) {
-      const j = out.findIndex((x) => x.k === k);
-      if (j < 0) { out.pop(); continue; } // obrońca spoza miejsc — federacja traci ostatnie miejsce (art. 3.03)
-      if (out[j].r === "LM") continue; // wolne miejsce w fazie ligowej — przesunięcia w symulacji
-      out.splice(j, 1); // obrońca nie zajmuje miejsca LE/LK; jego federacja ma o jedno mniej (art. 3.03)
-    }
-  }
+  // obrońcy tytułów dostają osobne miejsce (LM i LE → faza ligowa LM, LK → faza ligowa LE); ich miejsce krajowe zostaje wolne
+  // i wypełniają je przesunięcia UEFA (symulacja.ts — zbalansuj), a nie kolejna drużyna ligi
+  if (o.obroncy?.size) for (const k of o.obroncy) { const j = out.findIndex((x) => x.k === k); if (j >= 0) out.splice(j, 1); }
   return out;
 }
 

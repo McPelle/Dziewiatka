@@ -251,6 +251,17 @@ def main():
                     else:
                         dowod(x, y, zr="wiki", typ=typ, stan="byla" if byla else "aktualna", od=od, do=do, url=v["url"], odczyt=wk["odczyt"], sekcja=sek["naglowek"])
 
+    # ——— uzupełnienie: derby zweryfikowane ręcznie (wiki_uzupelnienie.json, z URL i datą odczytu) ———
+    pu = os.path.join(TU, "wiki_uzupelnienie.json")
+    if os.path.exists(pu):
+        uz = json.load(open(pu, encoding="utf-8"))
+        for d in uz.get("derby", []):
+            a, b = dop(d["a"]), dop(d["b"])
+            if a and b:
+                dowod(a, b, zr="wiki", typ="derby", stan="aktualna", url=d["url"], odczyt=uz["odczyt"], sekcja=d.get("sekcja"))
+            else:
+                raport.append(f"UZUPEŁNIENIE: {d['a']} – {d['b']}: klubu nie ma w grze")
+
     # ——— decyzja per para ———
     rel, derby, zrodla = [], [], {}
     for p, lst in sorted(ev.items()):

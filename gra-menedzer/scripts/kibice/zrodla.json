@@ -8,7 +8,7 @@
   "uklady": 42,
   "kosy": 605,
   "byle_brak_na_kartach": 140,
-  "derby": 4,
+  "derby": 5,
   "zagraniczne": 32,
   "aliasy_nazw": 75,
   "kart_SO_w_grze": 165,
@@ -14585,6 +14585,17 @@
     "url": "https://pl.wikipedia.org/wiki/Garbarnia_Krak%C3%B3w",
     "odczyt": "2026-12-03",
     "sekcja": "[[Derby Krakowa w piłce nożnej#Małe derby Krakowa|„Małe derby” Krakowa]] (6 września 1964)"
+   }
+  ],
+  "Klon Babimost | Polonia Nowe Kramsko": [
+   {
+    "strona": "Klon Babimost",
+    "zr": "wiki",
+    "typ": "derby",
+    "stan": "aktualna",
+    "url": "https://pl.wikipedia.org/wiki/Klon_Babimost",
+    "odczyt": "2026-12-03",
+    "sekcja": "Historia (lokalne derby powiatu wolsztyńskiego)"
    }
   ],
   "Motor Lublin | Stal Stalowa Wola": [

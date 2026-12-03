@@ -989,6 +989,7 @@ export const DERBY_SIECI: { a: string; b: string; nazwa: string }[] = [
  {"a": "Broń Radom", "b": "Radomiak Radom", "nazwa": "Derby Broń Radom – Radomiak Radom"},
  {"a": "Centrum Pelplin", "b": "Wierzyca Pelplin", "nazwa": "Derby Centrum Pelplin – Wierzyca Pelplin"},
  {"a": "Garbarnia Kraków", "b": "Wisła Kraków", "nazwa": "Derby Garbarnia Kraków – Wisła Kraków"},
+ {"a": "Klon Babimost", "b": "Polonia Nowe Kramsko", "nazwa": "Derby Klon Babimost – Polonia Nowe Kramsko"},
  {"a": "Motor Lublin", "b": "Stal Stalowa Wola", "nazwa": "Derby Motor Lublin – Stal Stalowa Wola"},
 ];
 /** Rezerwy → pierwsza drużyna (dziedziczenie relacji). */

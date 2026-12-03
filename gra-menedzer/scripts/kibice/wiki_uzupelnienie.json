@@ -1,0 +1,7 @@
+{
+  "opis": "Relacje zweryfikowane ręcznie z surowych sekcji pl.wikipedia zebranych przez audyt 8 województw (aud8/kib_wiki.json). Pozostałe tamtejsze trafienia to szum (słowo „zgoda” w innym znaczeniu, Puchar Przyjaźni, tabele sezonów) — pominięte.",
+  "odczyt": "2026-12-03",
+  "derby": [
+    {"a": "Klon Babimost", "b": "Polonia Nowe Kramsko", "url": "https://pl.wikipedia.org/wiki/Klon_Babimost", "sekcja": "Historia (lokalne derby powiatu wolsztyńskiego)"}
+  ]
+}
