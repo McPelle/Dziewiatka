@@ -185,14 +185,24 @@ TURN = {"world cup": "Mistrzostwa świata", "regional cup": None, "2ndregional c
         "uefau18champ": "Mistrzostwa Europy U-18", "uefau16champ": "Mistrzostwa Europy U-16"}
 REG = {"European Championship": "Mistrzostwa Europy", "UEFA European Championship": "Mistrzostwa Europy", "Copa América": "Copa América", "Africa Cup of Nations": "Puchar Narodów Afryki",
        "AFC Asian Cup": "Puchar Azji", "Asian Cup": "Puchar Azji", "CONCACAF Gold Cup": "Złoty Puchar CONCACAF", "Gold Cup": "Złoty Puchar CONCACAF", "OFC Nations Cup": "Puchar Narodów Oceanii",
-       "CONCACAF Championship": "Mistrzostwa CONCACAF"}
+       "CONCACAF Championship": "Mistrzostwa CONCACAF", "UEFA Nations League": "Liga Narodów UEFA (turniej finałowy)", "CONCACAF Nations League": "Liga Narodów CONCACAF (turniej finałowy)",
+       "Arab Cup": "Puchar Arabski", "FIFA Arab Cup": "Puchar Arabski", "African Nations Championship": "Mistrzostwa Afryki (CHAN)", "Caribbean Cup": "Puchar Karaibów",
+       "Copa Centroamericana": "Puchar Ameryki Środkowej", "Gulf Cup": "Puchar Zatoki Perskiej", "Arabian Gulf Cup": "Puchar Zatoki Perskiej", "AFF Championship": "Mistrzostwa ASEAN",
+       "ASEAN Championship": "Mistrzostwa ASEAN", "SAFF Championship": "Mistrzostwa SAFF", "EAFF Championship": "Mistrzostwa Azji Wschodniej", "COSAFA Cup": "Puchar COSAFA",
+       "CECAFA Cup": "Puchar CECAFA", "WAFF Championship": "Mistrzostwa WAFF", "Pacific Games": "Igrzyska Pacyfiku", "CAFA Nations Cup": "Puchar Narodów CAFA"}
 
 
-def turnieje(t):
+def turnieje(t, konf="UEFA"):
     out = []
     reg = REG.get((t.get("regional_name") or {}).get("nazwa", ""), (t.get("regional_name") or {}).get("nazwa"))
+    reg2 = REG.get((t.get("regional_name2") or {}).get("nazwa", ""), (t.get("regional_name2") or {}).get("nazwa"))
     for k, v in t.items():
-        if k == "regional_name":
+        if k in ("regional_name", "regional_name2"):
+            continue
+        if k.lower().replace(" ", "") == "2ndregionalcup":
+            out.append({"nazwa": reg2 or ("Liga Narodów UEFA (turniej finałowy)" if konf == "UEFA" else "Druga impreza kontynentalna"),
+                        **({"udzialy": pl_tekst(v["apps"])} if v.get("apps") else {}), **({"pierwszy": pl_tekst(v["first"])} if v.get("first") else {}),
+                        **({"najlepszy": pl_tekst(v["best"])} if v.get("best") else {})})
             continue
         kl = k.lower().replace(" ", "").replace("-", "")
         nazwa = TURN.get(k.lower()) or TURN.get(kl) or (reg if k.lower() == "regional cup" else None)
@@ -376,7 +386,7 @@ for kod, k in P.items():
             if kl in nazwy or any(abs(s_.get("lat", 99) - o.get("lat", -99)) < 0.004 and abs(s_.get("lon", 99) - o.get("lon", -99)) < 0.004 for o in st_ok):
                 continue
             nazwy.add(kl); st_ok.append(s_)
-        x = {"sztab": [], "stadiony": st_ok[:6], "pole": [], "turnieje": turnieje(d.get("turnieje") or {}), "zawodnikow": 0, "zrodla": [d["url"]]}
+        x = {"sztab": [], "stadiony": st_ok[:6], "pole": [], "turnieje": turnieje(d.get("turnieje") or {}, k["konf"]), "zawodnikow": 0, "zrodla": [d["url"]]}
         if d.get("trener"):
             tr = re.split(r";", d["trener"])[0].strip()
             if not re.search(r"team \d{4}", tr, re.I):

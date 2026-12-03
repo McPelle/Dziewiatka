@@ -124,7 +124,7 @@ export function kulturaTrybun(s: StanGry, k: Klub, kolory: [string, string] = ba
     for (const f of wg("ekipa")) dodaj(f);
     for (const g of real?.chuligani ?? []) dodaj({ tekst: g.toUpperCase(), typ: "ekipa", kolory: ["#0b0b0b", kolory[0]], realna: true });
     for (const f of wg("klub")) dodaj(f);
-    if (!wg("klub").length) dodaj({ tekst: k.nazwa.toUpperCase(), typ: "klub", kolory });
+    // bez dopisanej flagi z nazwą klubu — na płocie tylko flagi ze źródeł
     for (const f of [...wg("grupa"), ...wg("haslo"), ...wg("dzielnica")]) dodaj(f);
     for (const g of [...(real?.ultras ?? []), ...(real?.flagi ?? [])]) dodaj({ tekst: g.toUpperCase(), typ: "grupa", kolory: ["#111111", kolory[0]], realna: true });
     for (const f of wg("fanklub")) dodaj(f);

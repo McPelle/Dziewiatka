@@ -36,4 +36,20 @@ export interface SzczegolyKlubuEuro {
   /** układ obiektu z OSM (scripts/stadiony/analiza.py): wymiary boiska, trybuny, bieżnia, maszty */
   uklad?: { boisko?: { dl: number; sz: number; nawierzchnia?: string; kat?: number; osm?: string | number }; trybuny?: { bok: string; d: number; pole: number; dach?: boolean }[]; bieznia?: boolean; maszty?: number };
   zrodla: { dane: string; wikidane: string; stroje: string[] };
+  /** smaczki z Wikipedii (pl/en) — każdy zbiór ze źródłem w `smaczki.zrodla` */
+  smaczki?: SmaczkiKlubuEuro;
+}
+
+/** Dwumecz / mecz z polskim klubem w pucharach (z perspektywy klubu zagranicznego: kolumny wg tabeli źródła, np. dom · wyjazd · dwumecz). */
+export interface MeczZPolskaEuro { sezon: string; rozgrywki: string; runda: string; rywal: string; wyniki: string[]; kolumny: string[] }
+
+export interface SmaczkiKlubuEuro {
+  meczeZPolska?: MeczZPolskaEuro[];
+  /** trofea i finały europejskie/światowe (pl.wikipedia: szablon „Trofea międzynarodowe” / sekcja Sukcesy) */
+  sukcesyEuropa?: string[];
+  /** znani zawodnicy / legendy (sekcje „Znani piłkarze”, „Notable players”, „Hall of fame”, rekordy) */
+  legendy?: string[];
+  /** infoboks artykułu stadionu (en.wikipedia) */
+  stadion?: { przydomek?: string; rekordFrekwencji?: string; otwarcie?: string; architekt?: string; nawierzchnia?: string; dawneNazwy?: string };
+  zrodla: string[];
 }

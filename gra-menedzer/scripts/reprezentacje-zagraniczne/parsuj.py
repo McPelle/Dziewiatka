@@ -122,6 +122,8 @@ def turnieje(p):
             out.setdefault(nazwa, {})[m.group(2)] = wt.czysc(v)
     if "regional name" in p:
         out["regional_name"] = {"nazwa": wt.czysc(p["regional name"])}
+    if "2ndregional name" in p:
+        out["regional_name2"] = {"nazwa": wt.czysc(p["2ndregional name"])}
     return {k: v for k, v in out.items() if v}
 
 

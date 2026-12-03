@@ -1769,5 +1769,541 @@
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
    }
   ]
+ },
+ "Olimpia Zambrów": {
+  "flagi": [
+   {
+    "t": "ZAMBROWSKI STYL",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/olimpia-zambrow-lks-lomza-24-11-2018/",
+    "data_zrodla": "24.11.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/46743034_1978083642276573_8557851847723843584_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Świt Nowy Dwór Mazowiecki": {
+  "flagi": [
+   {
+    "t": "Straszny Dwór",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/swit-nowy-dwor-mazowiecki-polonia-warszawa-03-11-2018/",
+    "data_zrodla": "03.11.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/45496770_2006874012705763_4387886349353484288_o.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "NOWODWORSKA KANADA",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff",
+     "#1f7a3a"
+    ],
+    "n": "#1f7a3a",
+    "u": "obszycie",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/swit-nowy-dwor-mazowiecki-polonia-warszawa-03-11-2018/",
+    "data_zrodla": "03.11.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/45565118_2006873789372452_3102575634648399872_o.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Ekoball Stal Sanok": {
+  "flagi": [
+   {
+    "t": "Ludzie ze Stali",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/stal-sanok-igloopol-debica-23-09-2017/",
+    "data_zrodla": "23.09.2017",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2017/09/S1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Gryf Wejherowo": {
+  "flagi": [
+   {
+    "t": "WZGÓRZE WOLNOŚCI 1",
+    "typ": "haslo",
+    "k": [
+     "#111111",
+     "#f2c21b"
+    ],
+    "n": "#f2c21b",
+    "u": "ramka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/gryf-wejherowo-ruch-chorzow-14-04-2019/",
+    "data_zrodla": "14.04.2019",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/04/g1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "Gryf Wejherowo",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#f2c21b"
+    ],
+    "n": "#f2c21b",
+    "u": "obszycie",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/gryf-wejherowo-ruch-chorzow-14-04-2019/",
+    "data_zrodla": "14.04.2019",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/04/g1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "WEJHEROWSKI KLUB SPORTOWY „GRYF”",
+    "typ": "klub",
+    "k": [
+     "#f2c21b"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "sektorowka",
+    "zrodlo": "https://stadionowioprawcy.net/gryf-wejherowo-ruch-chorzow-14-04-2019/",
+    "data_zrodla": "14.04.2019",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/04/g3.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Gwardia Koszalin": {
+  "flagi": [
+   {
+    "t": "GWARDIA",
+    "typ": "klub",
+    "k": [
+     "#d4202a",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/gwardia-koszalin-kotwica-kolobrzeg-24-11-2018/",
+    "data_zrodla": "24.11.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/gwardiakotwica25.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "KOSZALIN",
+    "typ": "klub",
+    "k": [
+     "#2a8fb0"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/gwardia-koszalin-kotwica-kolobrzeg-24-11-2018/",
+    "data_zrodla": "24.11.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/gwardiakotwica25.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Meblorz Swarzędz": {
+  "flagi": [
+   {
+    "t": "SWARZĘDZCY PIROMANI",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#d4202a"
+    ],
+    "n": "#1a3a2a",
+    "u": "obszycie",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/pp-meblorz-swarzedz-druzyna-wiary-lecha-26-09-2018/",
+    "data_zrodla": "26.09.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/09/1-DSC_6508.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "MEBLORZ SWARZĘDZ",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2c21b",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/pp-meblorz-swarzedz-druzyna-wiary-lecha-26-09-2018/",
+    "data_zrodla": "26.09.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/09/1-DSC_6508.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Nielba Wągrowiec": {
+  "flagi": [
+   {
+    "t": "MKS",
+    "typ": "klub",
+    "k": [
+     "#f2c21b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "ukos",
+    "ks": "kij",
+    "zrodlo": "https://stadionowioprawcy.net/nielba-wagrowiec-jarota-jarocin-09-11-2019/",
+    "data_zrodla": "09.11.2019",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/11/Nielba-W%C4%85growiec-Jarota-Jarocin-09.11.2019-4.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Ostrovia 1909 Ostrów Wielkopolski": {
+  "flagi": [
+   {
+    "t": "OSTRÓW WLKP",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d4202a"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "ks": "plot",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/ostrovia-ostrow-olimpia-kolo-10-11-2018/",
+    "data_zrodla": "10.11.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/45788024_1946925205345318_2563501408720519168_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "Republika Ostrowska",
+    "typ": "grupa",
+    "k": [
+     "#c8102e"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/ostrovia-ostrow-olimpia-kolo-10-11-2018/",
+    "data_zrodla": "10.11.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/45814598_1946925402011965_2224638539289591808_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Polonia Przemyśl": {
+  "flagi": [
+   {
+    "t": "POLONIA PRZEMYŚL",
+    "typ": "klub",
+    "k": [
+     "#1f3f9a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/polonia-przemysl-stal-sanok-07-04-2018/",
+    "data_zrodla": "07.04.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/04/30226109_1841543255896527_1716594975333941248_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "PRZEMYSKIE BRACTWO",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/polonia-przemysl-stal-sanok-07-04-2018/",
+    "data_zrodla": "07.04.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/04/30226109_1841543255896527_1716594975333941248_n.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Brzozovia Brzozów": {
+  "flagi": [
+   {
+    "t": "Brzozoviacy",
+    "typ": "grupa",
+    "k": [
+     "#f08a1a",
+     "#1f7a3a"
+    ],
+    "n": "#111111",
+    "u": "szachownica",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/brzozovia-brzozow-czarni-jaslo-11-08-2019/",
+    "data_zrodla": "11.08.2019",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/08/Brzozovia-Brzoz%C3%B3w-Czarni-Jas%C5%82o11.08.2019-4.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "BRZOZOWSCY PIROMANIACY",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/brzozovia-brzozow-czarni-jaslo-11-08-2019/",
+    "data_zrodla": "11.08.2019",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/08/Brzozovia-Brzoz%C3%B3w-Czarni-Jas%C5%82o11.08.2019-19.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Bug Wyszków": {
+  "flagi": [
+   {
+    "t": "MZKS BUG WYSZKÓW",
+    "typ": "klub",
+    "k": [
+     "#1f7a3a",
+     "#2a3f9a"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/bug-wyszkow-mazur-radzymin-30-09-2018/",
+    "data_zrodla": "30.09.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/10/42967008_1906075832775614_7586641651972440064_o.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "ODDANI BARWOM",
+    "typ": "haslo",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/bug-wyszkow-mazur-radzymin-30-09-2018/",
+    "data_zrodla": "30.09.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/10/42906169_1906075822775615_7692034600318533632_o.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Drwęca Nowe Miasto Lubawskie": {
+  "flagi": [
+   {
+    "t": "DRWĘCA",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#2a5bd7"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/drweca-nowe-miasto-lubawskie-polonia-warszawa-24-03-2018/",
+    "data_zrodla": "24.03.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/03/5-5.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "1919",
+    "typ": "klub",
+    "k": [
+     "#2a5bd7",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/drweca-nowe-miasto-lubawskie-polonia-warszawa-24-03-2018/",
+    "data_zrodla": "24.03.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/03/5-5.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Garbarnia Kraków": {
+  "flagi": [
+   {
+    "t": "GARBARNIA PANY",
+    "typ": "haslo",
+    "k": [
+     "#7a2e1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/garbarnia-krakow-gks-belchatow-25-11-2017/",
+    "data_zrodla": "25.11.2017",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2017/11/10-4.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Jarota Jarocin": {
+  "flagi": [
+   {
+    "t": "JAROTA POŁUDNIE",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2c21b",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/jarota-jarocin-kks-kalisz-26-08-2018/",
+    "data_zrodla": "26.08.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/08/jarota-jarocin-przegrywa-z-kks-em-kalisz_558131_3.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Okocimski KS Brzesko": {
+  "flagi": [
+   {
+    "t": "OKS",
+    "typ": "klub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f7a3a",
+    "u": "gladka",
+    "ks": "kij",
+    "zrodlo": "https://stadionowioprawcy.net/okocimski-ks-brzesko-tarnovia-tarnow-16-03-2019/",
+    "data_zrodla": "16.03.2019",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/03/Okocimski-Brzesko-%E2%80%93-Tarnovia-Tarn%C3%B3w-16.03.2019-34.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Tarnovia Tarnów": {
+  "flagi": [
+   {
+    "t": "Tarnovia",
+    "typ": "klub",
+    "k": [
+     "#d4202a",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/tarnovia-tarnow-okocimski-ks-brzesko-21-09-2019/",
+    "data_zrodla": "21.09.2019",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/09/Tarnovia-Tarn%C3%B3w-Okocimski-KS-Brzesko-21.09.2019-6.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "Pogoń Miechów": {
+  "flagi": [
+   {
+    "t": "POGOŃ MIECHÓW",
+    "typ": "klub",
+    "k": [
+     "#1c2f7a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/pogon-miechow-piliczanka-pilica-18-08-2018/",
+    "data_zrodla": "18.08.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/08/35.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
+ },
+ "WTS Odra Wodzisław Śląski": {
+  "flagi": [
+   {
+    "t": "MKS ODRA",
+    "typ": "klub",
+    "k": [
+     "#1f4fa3",
+     "#c8102e"
+    ],
+    "n": "#f2c21b",
+    "u": "pasy_pion",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/odra-wodzislaw-polonia-marklowice-03-11-2018/",
+    "data_zrodla": "03.11.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/3a.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "Odra Wodzisław",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "sektorowka",
+    "zrodlo": "https://stadionowioprawcy.net/odra-wodzislaw-polonia-marklowice-03-11-2018/",
+    "data_zrodla": "03.11.2018",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/2-4.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   }
+  ]
  }
 }

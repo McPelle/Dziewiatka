@@ -5,7 +5,8 @@
 // naszywka rozgrywek (generatorNaszywek). Ładowany LENIWIE (EkranReprezentacji → modal). Dane: engine/reprezentacjeZagraniczne.
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "react-native";
-import type { StanGry } from "../../engine/types";
+import type { Klub, StanGry } from "../../engine/types";
+import { Stadion3DWidok } from "../leniwe/trojwymiar";
 import { dataGry } from "../../engine/extranet";
 import { KATEGORIE_Z, NAZWA_KAT, kompletyZ, reprezentacjaZ, wczytajReprezentacjeZ, type KatZ, type KompletGry, type ReprezentacjaPelnaZ, type ReprezentacjaZ, type ZawodnikZ } from "../../engine/reprezentacjeZagraniczne";
 import { stanReprezentacji, dataSlownie, kompletNaMecz, type Kat, type KompletR, type MeczR } from "../../engine/generatorReprezentacji";
@@ -91,11 +92,22 @@ function Sztab({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
   );
 }
 
-function Stadion({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
+/** Stadion kadry jako „klub” dla sceny 3D (stadion3d + prawdziwe otoczenie OSM zarejestrowane pod nazwą kraju / „kraj U21”). */
+function klubStadionu(r: ReprezentacjaPelnaZ, kat: KatZ, s: { nazwa: string; miasto?: string; pojemnosc?: number }): Klub {
+  const k = kompletyZ(r as unknown as ReprezentacjaZ, kat)[0];
+  return { id: `repz-stadion:${r.kod}:${kat}`, nazwa: kat === "A" ? r.kraj : `${r.kraj} ${kat}`, skrot: r.kod, miasto: s.miasto ?? r.kraj, poziom: 1, renoma: 0.8, kasa: 0,
+    zawodnicy: [], prawdziwy: true, stadion: s.nazwa, pojemnosc: s.pojemnosc ?? 10000, adres: "", murawa: "naturalna",
+    obiekty: { gastronomia: 2, parking: 2, sklep: 1 }, ...(k ? { barwyWlasne: [k.baza, k.dodatek] as [string, string] } : {}) } as Klub;
+}
+
+function Stadion({ s: stan, r, kat }: { s: StanGry; r: ReprezentacjaPelnaZ; kat: KatZ }) {
   const l = r.kategorie[kat]?.stadiony ?? [];
   if (!l.length) return <Text style={[st.maly, { marginTop: 8 }]}>Brak w źródłach stadionu domowego kadry {NAZWA_KAT[kat]} — mecze domowe bez przypisanego obiektu.</Text>;
   return (
     <View style={{ marginTop: 6 }}>
+      <View style={{ height: 240, borderRadius: 8, overflow: "hidden", marginBottom: 8 }}>
+        <Stadion3DWidok s={null} swiat={stan} klub={klubStadionu(r, kat, l[0])} wysokosc={240} />
+      </View>
       {l.map((s, i) => (
         <View key={i} style={{ marginBottom: 8 }}>
           <WierszDanych pierwszy etyk={i === 0 ? "Główny stadion" : "Także"} wart={s.nazwa} />
@@ -271,7 +283,7 @@ export function PodgladReprezentacji({ s, kraj, katStart = "A" }: { s: StanGry; 
       {nast ? <NajblizszyMecz s={s} r={r as unknown as ReprezentacjaZ} m={nast} kat={kat} pol={pol} /> : null}
       {z === "kadra" && <Kadra r={r} kat={kat} kit={kit} />}
       {z === "sztab" && <Sztab r={r} kat={kat} />}
-      {z === "stadion" && <Stadion r={r} kat={kat} />}
+      {z === "stadion" && <Stadion s={s} r={r} kat={kat} />}
       {z === "stroje" && <Stroje r={r} kat={kat} kapitan={kapitan} bramkarz={bramkarz} naszywki={naszywki} />}
       {z === "historia" && <Historia r={r} kat={kat} mecze={mecze} />}
       {z === "dane" && <Dane r={r} kat={kat} />}

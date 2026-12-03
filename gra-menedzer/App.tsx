@@ -7,7 +7,7 @@ import { ActivityIndicator, Animated, Image, PanResponder, Platform, Pressable, 
 import { zl } from "./src/engine/losuj";
 import { ileKolejek, mojaLiga } from "./src/engine/sezon";
 import type { StanGry } from "./src/engine/types";
-import { HerbGry, PlakietkaBeta } from "./src/ui/Grafika";
+import { HerbGry } from "./src/ui/Grafika";
 import { Herb } from "./src/ui/Herb";
 import { MenuGlowne } from "./src/ui/MenuGlowne";
 import { TerazGra } from "./src/ui/Odtwarzacz";
@@ -175,7 +175,6 @@ function HeroStart({ onWstecz }: { onWstecz?: () => void }) {
           <Text style={{ color: "#fff", fontWeight: "900", fontSize: 20, letterSpacing: 0.5, fontFamily: CZCIONKA }}>DZIEWIĄTKA</Text>
           <Text style={{ color: K.akcent, fontSize: 10.5, fontWeight: "800", letterSpacing: 3, textTransform: "uppercase", fontFamily: CZCIONKA }}>Nowa kariera</Text>
         </View>
-        <PlakietkaBeta />
       </View>
     </View>
   );

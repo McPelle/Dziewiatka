@@ -39,11 +39,3 @@ export function Emblemat({ rozmiar = 54 }: { rozmiar?: number }) {
   );
 }
 
-// Plakietka BETA (złota).
-export function PlakietkaBeta() {
-  return (
-    <View style={{ backgroundColor: K.akcent, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 3 }}>
-      <Text style={{ color: K.naZlocie, fontSize: 10.5, fontWeight: "900", letterSpacing: 1.5, fontFamily: CZCIONKA }}>BETA</Text>
-    </View>
-  );
-}

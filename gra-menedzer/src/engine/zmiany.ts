@@ -14,7 +14,8 @@
 // • Lubuski ZPN 2025/26: IV liga, okręgowa, A — 6; klasa B — zmiany powrotne; protokół maks. 20 (9 rezerwowych).
 // • Śląski ZPN 2025/26: IV liga 7, w II połowie maks. 4; klasy A/B (np. Podokręg Skoczów) 7, przerwa + maks. 4 przerwy;
 //   część podokręgów (np. Tychy) — zmiany powrotne w niższych klasach; klasa C — zmiany powrotne.
-// • Opolski ZPN — regulaminu nie udało się pobrać (strona niedostępna z serwera gry): przyjęto typowy układ IV 5, niżej 7.
+// • Opolski ZPN 2026/27 (Regulamin Rozgrywek, uchwała 14/2026, § 22 — odczytany przez agenta województwa, zpn.ts): IV liga i okręgowa 6,
+//   klasa A 7, klasa B — zmiany powrotne.
 import { typLigi } from "./regulyZpn";
 import { zpnSciezki } from "./zpn";
 import type { StanGry } from "./types";
@@ -34,7 +35,7 @@ const TAB: Record<string, { IV: Wpis; V?: Wpis; OKR: Wpis; A: Wpis; B: Wpis; C?:
   POD: { IV: 5, OKR: 6, A: 6, B: 6, rez: 7, zrodlo: "Podlaski ZPN 2025/26" },
   LUB: { IV: 6, OKR: 6, A: 6, B: "P", zrodlo: "Lubuski ZPN 2025/26" },
   SLA: { IV: 7, V: 7, OKR: 7, A: 7, B: 7, C: "P", okienka: 4, maxIIpolIV: 4, zrodlo: "Śląski ZPN 2025/26" },
-  OPO: { IV: 5, OKR: 7, A: 7, B: 7, zrodlo: "Opolski ZPN — przyjęto (regulamin niedostępny)" },
+  OPO: { IV: 6, OKR: 6, A: 7, B: "P", zrodlo: "Regulamin Rozgrywek OZPN 2026/27 (uchwała 14/2026), § 22 — jak zpn.ts" },
 };
 
 // Puchar Polski na szczeblu ZPN — zmiany wg regulaminów pucharowych 2026/27 (dogrywka: +1 tam, gdzie regulamin to przewiduje).

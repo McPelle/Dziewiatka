@@ -32,7 +32,7 @@ import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
-import { inneGrupyJednostki, zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci";
+import { docelowaLiga, inneGrupyJednostki, zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci";
 import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpadkow/liczebnosc";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
@@ -2362,11 +2362,18 @@ function nowySezonWlasciwy(s: StanGry) {
     // generatorAwansowSpadkow: kaskada spadków zależnych w JEDNEJ grupie ścieżki (wszyscy spadkowicze z ligi wyżej trafiają tu, a
     // realnie ZPN rozdziela ich na kilka grup klasy niższej przy podziale na grupy) — nadwyżkę ponad regulaminowe minimum + 2
     // kierujemy do grup równoległych, zamiast spychać drużyny z górnej połowy tabeli (inwariant testów gry „SPADEK z górnej połowy").
-    if (LICZEBNOSC_STALA && reg && i >= 4) {
+    // Przypisanie terytorialne (generatorPrzynaleznosci): do grupy równoległej przechodzi tylko klub, który ma inną grupę TEJ klasy
+    // w SWOIM podokręgu/jednostce (inneGrupyJednostki) z wolnym miejscem — najpierw kluby z grupą wskazaną nazwą jednostki.
+    if (LICZEBNOSC_STALA && reg && i >= 4 && bilansSurowy > Math.min(gorna.length - 2, Math.max(reg.spadekMin, 1) + 2)) {
       const limit = Math.min(gorna.length - 2, Math.max(reg.spadekMin, 1) + 2);
-      for (const id of [...zGory[i]].reverse()) {
+      const dodane = new Map<string, number>();
+      const kand = [...zGory[i]].reverse().filter((id) => id !== s.mojKlub && !!s.kluby[id])
+        .map((id) => ({ id, gr: inneGrupyJednostki(s.kluby[id], s.ligi[i].nazwa) })).filter((x) => x.gr.length);
+      for (const { id, gr } of kand) {
         if (bilansSurowy <= limit) break;
-        if (id === s.mojKlub) continue;
+        const g = gr.find((x) => x.kluby + (dodane.get(x.nazwa) ?? 0) < (maksGrupyZpn(x.nazwa) ?? 18));
+        if (!g) continue;
+        dodane.set(g.nazwa, (dodane.get(g.nazwa) ?? 0) + 1);
         zGory[i] = zGory[i].filter((x) => x !== id); nowe[i] = nowe[i].filter((x) => x !== id);
         if (!wychodza.includes(id)) wychodza.push(id);
         bilansSurowy--;
@@ -2430,7 +2437,8 @@ function nowySezonWlasciwy(s: StanGry) {
         // Twój klub spada do ligi INNEGO województwa/podokręgu niż ta w grze — nigdy nie trafia do obcej grupy.
         // Gra w swoim województwie (poza symulacją), a trener kończy pracę i szuka nowego klubu.
         s.kluby[id].pozaPiramida = true;
-        s.wypadlZPiramidy = `${s.kluby[id].nazwa} spada do rozgrywek swojego województwa${wojKlubu(s.kluby[id]) ? ` (woj. ${wojKlubu(s.kluby[id])})` : ""} — nie do ${nazwaD}`;
+        const cel = docelowaLiga(s.kluby[id], i + 2); // generatorPrzynaleznosci: grupa klubu na szczeblu niżej
+        s.wypadlZPiramidy = `${s.kluby[id].nazwa} spada do ${cel ? `${cel.nazwa} (${cel.powod})` : `rozgrywek swojego województwa${wojKlubu(s.kluby[id]) ? ` (woj. ${wojKlubu(s.kluby[id])})` : ""}`} — nie do ${nazwaD}`;
       } else wychodza.push(id);
     }
     zGory[i + 1] = doDolnej;

@@ -120,6 +120,10 @@ export function kompletyPola(st: StrojeEuro | undefined): KompletGry[] {
   return ([["domowy", "Domowy"], ["wyjazdowy", "Wyjazdowy"], ["trzeci", "Trzeci"]] as const)
     .filter(([k]) => st[k]).map(([k, n]) => kompletDoGry(st[k]!, (st[k]!.opis ?? n + s)));
 }
+/** Stroje bramkarskie — realne (artykuł sezonowy en.wikipedii), gdy źródło je podaje; inaczej pusto (podgląd bierze wtedy generator gry). */
+export function kompletyBramkarzy(st: StrojeEuro | undefined): KompletGry[] {
+  return (st?.bramkarz ?? []).map((c, i) => kompletDoGry(c, c.opis ?? `Bramkarski${i ? ` (${i + 1})` : ""}`));
+}
 
 const ROLE: Record<string, string> = {
   "head coach": "Trener", manager: "Trener", "assistant coach": "Asystent trenera", "assistant manager": "Asystent trenera", "assistant head coach": "Asystent trenera",

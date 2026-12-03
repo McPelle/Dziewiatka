@@ -48,12 +48,20 @@ export interface DefTurnieju {
   gosp: string[]; konfLimit?: boolean; rozdziel?: string[][]; zasady: string[]; zrodla: string[]; orient?: boolean; lustro?: string; miejsce?: string;
   /** stałe grupy (prawdziwe losowanie) */
   grupyStale?: Record<string, string[]>;
+  /** bez uzupełniania drużynami spoza listy (turnieje regionalne o zamkniętym składzie) */
+  bezUzup?: boolean;
+  /** mecze grupowe u siebie i na wyjeździe (np. Mistrzostwa ASEAN: 2 mecze u siebie, 2 na wyjeździe) */
+  uSiebie?: boolean;
+  /** faza pucharowa dwumeczami (ASEAN: półfinały i finał) */
+  koDw?: boolean;
+  /** dni między kolejkami grupy (domyślnie 4) */
+  dniKol?: number;
 }
 /** Utworzenie turnieju: koszyki wg siły (gospodarze w koszyku 1), losowanie, terminarz grup. */
 export function utworzTurniej(c: Ctx, d: DefTurnieju, uczestnicy: string[]): Edycja {
   const r = c.los(`turniej|${d.id}`);
   const e = nowaEdycja({ id: d.id, def: d.def, nazwa: d.nazwa, skrot: d.skrot, kat: d.kat, konf: d.konf, rok: d.rok, I: d.I, gosp: d.gosp, zasady: d.zasady, zrodla: d.zrodla, orient: d.orient,
-    par: { grup: d.grup, wych: d.wych, trzecie: d.trzecie, start: d.start, ko: d.ko.map(([n, o]) => [n, plus(d.start, o)] as [string, string]), mecz3: d.mecz3 != null, lustro: d.lustro, neutral: true, miejsce: d.miejsce } });
+    par: { grup: d.grup, wych: d.wych, trzecie: d.trzecie, start: d.start, ko: d.ko.map(([n, o]) => [n, plus(d.start, o)] as [string, string]), mecz3: d.mecz3 != null, lustro: d.lustro, neutral: !d.uSiebie, miejsce: d.miejsce, dw: d.koDw || undefined } });
   if (d.mecz3 != null) e.par!.ko!.splice(e.par!.ko!.length - 1, 0, ["mecz o 3. miejsce", plus(d.start, d.mecz3)]);
   const sila = (k: string) => (d.kat === "K" ? c.sw.pktK[k] ?? 1000 : pkt(c, k));
   let ucz = [...new Set(uczestnicy)];
@@ -77,8 +85,9 @@ export function utworzTurniej(c: Ctx, d: DefTurnieju, uczestnicy: string[]): Edy
   e.losowanie = { data: c.dzis, koszyki: [] };
   e.grupy.forEach((g, gi) => {
     if (pl && g.d.includes("POL")) { lustroGrupy(e, g, pl.mecze); return; }
-    const daty = [0, 1, 2].map((k) => plus(d.start, k * 4 + (gi % Math.min(4, d.grup))));
-    terminarzGrupy(e, g, daty, r, { neutral: true, gosp: d.gosp });
+    const rund = g.d.length % 2 ? g.d.length : g.d.length - 1; const co = d.dniKol ?? 4;
+    const daty = Array.from({ length: rund }, (_, k) => plus(d.start, k * co + (gi % Math.min(co, d.grup))));
+    terminarzGrupy(e, g, daty, r, d.uSiebie ? {} : { neutral: true, gosp: d.gosp });
   });
   return e;
 }
@@ -106,7 +115,14 @@ export function rundaKO(c: Ctx, e: Edycja, i: number, pary: [string, string][]) 
   const [nazwa, data] = e.par!.ko![i];
   dopasujPolske(c, e, pary, data);
   e.etap = `ko${i}`;
+  if (e.par!.dw) { pary.forEach(([a, b], j) => dwumecz(e, a, b, plus(data, j % 2), plus(data, 3 + (j % 2)), nazwa, `${nazwa}|${j}`)); return; }
   pary.forEach(([a, b], j) => mecz(e, { d: plus(data, j % 2), a, b, f: nazwa, ko: 1, n: e.gosp?.includes(a) ? undefined : 1 }));
+}
+/** Zwycięzcy rundy (mecz lub dwumecz) w kolejności par. */
+function zwycRundy(e: Edycja, nazwa: string): string[] {
+  const m = e.mecze.filter((x) => x.f === nazwa);
+  if (!m.some((x) => x.dw)) return m.map((x) => zwyciezca(x)!).filter(Boolean);
+  return [...new Set(m.map((x) => x.dw!))].map((k) => zwyciezcaDwumeczu(e, k)!).filter(Boolean);
 }
 /** Generator PZPN zna rywala Polski w fazie pucharowej — przestaw parę tak, by Polska grała z tym samym rywalem. */
 function dopasujPolske(c: Ctx, e: Edycja, pary: [string, string][], data: string) {
@@ -125,15 +141,15 @@ export function dalejKO(c: Ctx, e: Edycja): boolean {
   const i = Number(e.etap.slice(2)); const ko = e.par!.ko!;
   const [nazwa] = ko[i]; const mecze = e.mecze.filter((m) => m.f === nazwa);
   if (nazwa === "finał" || i >= ko.length - 1) {
-    const f = e.mecze.find((m) => m.f === "finał") ?? mecze[0];
-    e.mistrz = zwyciezca(f); e.finalista = e.mistrz === f.a ? f.b : f.a;
+    const f = e.mecze.filter((m) => m.f === nazwa).pop() ?? mecze[0];
+    e.mistrz = zwycRundy(e, nazwa)[0] ?? zwyciezca(f); e.finalista = e.mistrz === f.a ? f.b : f.a;
     const m3 = e.mecze.find((m) => m.f === "mecz o 3. miejsce"); if (m3) e.trzeci = zwyciezca(m3);
     e.stan = "koniec"; return true;
   }
-  const zw = mecze.map((m) => zwyciezca(m)!).filter(Boolean);
+  const zw = zwycRundy(e, nazwa);
   const nast = ko[i + 1][0];
   if (nast === "mecz o 3. miejsce") {
-    const prz = mecze.map((m) => (zwyciezca(m) === m.a ? m.b : m.a));
+    const prz = mecze.filter((m) => !m.dw || m.ko).map((m) => (zw.includes(m.a) ? m.b : m.a));
     rundaKO(c, e, i + 1, [[prz[0], prz[1]]]);
     const [, dF] = ko[i + 2]; mecz(e, { d: dF, a: zw[0], b: zw[1], f: "finał", ko: 1, n: e.gosp?.includes(zw[0]) ? undefined : 1 });
     e.etap = `ko${i + 2}`; return false;
