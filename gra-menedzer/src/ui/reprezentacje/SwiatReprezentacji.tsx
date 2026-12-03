@@ -9,7 +9,7 @@ import { dataGry } from "../../engine/extranet";
 import { emblematRozgrywek } from "../../engine/generatorReprezentacji";
 import type { RodzajR } from "../../engine/generatorReprezentacji/typy";
 import {
-  FAKTY, NAZWA_KONF, PO_KODZIE, PRZYNALEZNOSC, bilansZPolska, dataSlownie, edycjeSwiata, hymnKraju, nazwaKraju, podrozKadry, rankingSwiata,
+  FAKTY, NAZWA_KONF, PO_KODZIE, nazwaRz, PRZYNALEZNOSC, bilansZPolska, dataSlownie, edycjeSwiata, hymnKraju, nazwaKraju, podrozKadry, rankingSwiata,
   stanSwiata, tabelaGrupyS, terminarzSwiata, wynikZnany, type Edycja, type MeczS,
 } from "../../engine/generatorSwiataReprezentacji";
 import { IkonaLubEmoji } from "../Ikona";
@@ -32,7 +32,7 @@ function Naglowek({ ikona, t }: { ikona: string; t: string }) {
   return <View style={[st.wiersz, { gap: 8, marginBottom: 6 }]}><IkonaLubEmoji znak={ikona} rozmiar={18} /><Text style={st.naglowek}>{t}</Text></View>;
 }
 const Kraj = ({ kod, pl }: { kod: string; pl?: boolean }) => <View style={[st.wiersz, { gap: 6, flexShrink: 1 }]}>
-  <FlagaKraju kraj={nazwaKraju(kod)} kod={kod} wys={14} />
+  <FlagaKraju kraj={nazwaRz(kod)} kod={kod} wys={14} />
   <Text style={[st.tekst, { fontSize: 13.5, fontWeight: pl ? "900" : "400", color: pl ? M.akcent : K.tekst, flexShrink: 1 }]} numberOfLines={1}>{nazwaKraju(kod)}</Text>
 </View>;
 const Zrodla = ({ u }: { u: string[] }) => <View style={{ marginTop: 6 }}>{u.filter(Boolean).map((x) => <Text key={x} onPress={() => Linking.openURL(x)} style={[st.maly, { fontSize: 11.5, color: K.niebieski }]} numberOfLines={1}>Źródło: {x}</Text>)}</View>;
@@ -128,7 +128,7 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
     tresc = <View style={st.karta}><Naglowek ikona="📋" t="Zawodnicy z polskich lig w kadrach innych federacji" />
       <Text style={[st.maly, { marginBottom: 6 }]}>Powołanie zależy od siły kraju (ranking FIFA) — reprezentant Bahamów może grać nawet w IV lidze. Kadry A: obowiązkowe zwolnienie w oknach FIFA i na turnieje (zał. 1 RSTP), kadry młodzieżowe — za zgodą klubu.</Text>
       {lista.length ? lista.map((p, i) => { const z = s.zawodnicy[p.id]; if (!z) return null; const pod = podrozKadry(p.kraj); const moj = z.klubId === s.mojKlub; return <View key={i} style={{ paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }}>
-        <View style={[st.wiersz, { gap: 6 }]}><FlagaKraju kraj={nazwaKraju(p.kraj)} kod={p.kraj} wys={14} /><Text style={[st.tekst, { fontSize: 13.5, color: moj ? M.akcent : K.tekst, flex: 1 }]} numberOfLines={1}>{z.imie} {z.nazwisko} <Text style={st.maly}>· {z.klubId ? s.kluby[z.klubId]?.nazwa : "—"}</Text></Text></View>
+        <View style={[st.wiersz, { gap: 6 }]}><FlagaKraju kraj={nazwaRz(p.kraj)} kod={p.kraj} wys={14} /><Text style={[st.tekst, { fontSize: 13.5, color: moj ? M.akcent : K.tekst, flex: 1 }]} numberOfLines={1}>{z.imie} {z.nazwisko} <Text style={st.maly}>· {z.klubId ? s.kluby[z.klubId]?.nazwa : "—"}</Text></Text></View>
         <Text style={[st.maly, { fontSize: 11.5 }]}>{nazwaKraju(p.kraj)}{p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`} · {dataSlownie(p.od)} – {dataSlownie(p.do)} · {pod.km.toLocaleString("pl-PL")} km{pod.strefy ? `, ${pod.strefy} h różnicy czasu` : ""}{p.ob ? " · obowiązkowe" : " · za zgodą klubu"}</Text>
       </View>; }) : <PustyStan maly ikona="📋" tytul="Brak bieżących powołań" podpowiedz="Federacje ogłaszają powołania ok. 10 dni przed oknem FIFA." />}
     </View>;

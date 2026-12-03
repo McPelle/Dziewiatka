@@ -165,7 +165,7 @@ const G: Record<string, GrupaPpn> = {
     { nazwa: "Borowik Bachowice", skrot: "BB", miasto: "Bachowice", herb: "5542" },
     { nazwa: "Sosnowianka Stanisław Dolny", skrot: "SSD", miasto: "Stanisław Dolny", herb: "5860" },
     { nazwa: "Wikliniarz Woźniki", skrot: "WW", miasto: "Woźniki", herb: "5309" },
-    { nazwa: "Znicz Sułkowice Bolęcina", skrot: "ZSB", miasto: "Sułkowice-Bolęcina", herb: "5648" },
+    { nazwa: "Znicz Sułkowice Bolęcina", skrot: "ZSB", miasto: "Sułkowice (gm. Andrychów)", herb: "5648" },
     { nazwa: "Amator Babica", skrot: "AB", miasto: "Babica", herb: "5550" },
   ] },
   "Klasa B (Wadowice II)": { nazwa: "Klasa B (Wadowice II)", zrodlo: "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Malopolskie/Klasa_B/Wadowice_II/", kluby: [
@@ -477,6 +477,7 @@ export const MIASTA_PPN: Record<string, [number, number]> = {
   "Stryszów": [49.8251, 19.6261],
   "Stróże (pow. tarnowski)": [49.8409, 20.7556],
   "Sufczyn": [49.9593, 20.7529],
+  "Sułkowice (gm. Andrychów)": [49.8263, 19.3596],
   "Sułków": [49.9927, 20.1053],
   "Sułoszowa": [50.2672, 19.733],
   "Swoszowice": [49.9886, 19.9541],

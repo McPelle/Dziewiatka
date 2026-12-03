@@ -33,11 +33,16 @@ const PO_NAZWIE: Record<string, string> = Object.fromEntries(KRAJE_SWIATA.map((k
 export { RANKING_DATA };
 
 /** Kod FIFA z nazwy w grze („Polska”, „DR Konga”, „Côte d'Ivoire”) albo z kodu. */
+/** Nazwy i kody używane przez moduł reprezentacji zagranicznych (scripts/reprezentacje-zagraniczne/kraje_rz.py), gdy inne niż tu. */
+const NAZWY_RZ: Record<string, string> = { COD: "DR Konga", TPE: "Tajwan" };
+const KODY_RZ: Record<string, string> = { KVX: "KOS", SIN: "SGP", "DR Konga": "COD", Tajwan: "TPE" };
 export function kodKraju(n: string | undefined): string | undefined {
   if (!n) return undefined;
   if (PO_KODZIE[n]) return n;
-  return PO_NAZWIE[n] ?? ALIASY_KRAJOW[n];
+  return PO_NAZWIE[n] ?? ALIASY_KRAJOW[n] ?? KODY_RZ[n];
 }
+/** Nazwa kraju w danych reprezentacji zagranicznych (flagi, kadry, stroje — reprezentacjeZagraniczne). */
+export const nazwaRz = (kod: string) => NAZWY_RZ[kod] ?? nazwaKraju(kod);
 export const nazwaKraju = (kod: string) => PO_KODZIE[kod]?.n ?? HISTORYCZNE[kod] ?? kod;
 export const dopKraju = (kod: string) => KRAJ_PL[nazwaKraju(kod)]?.dop ?? PO_KODZIE[kod]?.dop ?? nazwaKraju(kod);
 /** Reprezentacje historyczne (archiwum finałów). */

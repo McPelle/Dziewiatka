@@ -31,7 +31,7 @@ import { Terminarz } from "./src/ui/Terminarz";
 import { Transfery } from "./src/ui/Transfery";
 import { WczytajGre } from "./src/ui/WczytajGre";
 import { Wiecej } from "./src/ui/Wiecej";
-import { usunZapis, wczytaj, zapisz } from "./src/ui/zapis";
+import { usunZapis, wczytaj, wczytajDaneGry, zapisz } from "./src/ui/zapis";
 import { podlaczPomiar } from "./src/ui/pomiarWydajnosci";
 import { nazwaLigi } from "./src/data/nazwyLigOficjalne";
 import "./src/engine/generatorSpolecznosci"; // rejestruje hak „po meczu” (wpisy kibiców w sieci) w zywySwiat.hakiPoMeczu
@@ -65,11 +65,14 @@ export default function App() {
   const czasZapisu = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [czekaNaZapis, setCzekaNaZapis] = useState(false);
+  // dane gry w osobnych częściach paczki (przynależność, flagi) — silnik ich potrzebuje przed nową grą/wczytaniem
+  const [daneGotowe, setDaneGotowe] = useState(false);
+  useEffect(() => { let k = false; const sprobuj = () => wczytajDaneGry().then(() => { if (!k) setDaneGotowe(true); }, () => { if (!k) setTimeout(sprobuj, 2000); }); sprobuj(); return () => { k = true; }; }, []);
   // zapis wczytuje się w tle — menu jest od razu gotowe do klikania
   useEffect(() => {
     // wczytanie zapisu w tle; gdy pamięć telefonu nie odpowiada — ponowna próba, a menu i tak działa
     let koniec = false;
-    const zTimeoutem = () => Promise.race([wczytaj(), new Promise<"czas">((r) => setTimeout(() => r("czas"), 7000))]);
+    const zTimeoutem = () => Promise.race([wczytaj().catch(() => "czas" as const), new Promise<"czas">((r) => setTimeout(() => r("czas"), 7000))]);
     const t = setTimeout(async () => {
       let w = await zTimeoutem();
       if (w === "czas") w = await zTimeoutem();
@@ -108,6 +111,7 @@ export default function App() {
   useEffect(() => { zastosujMotyw(klubKariery); });
 
   if (laduje && ekran !== "menu") return <EkranLadowania tekst="Wczytywanie kariery…" />;
+  if (!daneGotowe && ekran !== "menu" && ekran !== "gra") return <EkranLadowania tekst="Wczytywanie danych gry…" />;
   if (wczytywanie) return <EkranWczytywania />;
 
   return (

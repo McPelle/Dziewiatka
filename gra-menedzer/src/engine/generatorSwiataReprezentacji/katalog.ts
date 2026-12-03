@@ -401,17 +401,30 @@ function dalejConcacaf(c: Ctx, e: Edycja) {
 
 // AFC (rundy 1–2 w tle: do rundy 3 wchodzi 18 najwyżej notowanych), runda 3: 3 grupy po 6 (2 pierwsze → MŚ), runda 4: 2 grupy po 3 (zwycięzcy → MŚ), runda 5: baraż.
 function utworzAfc(c: Ctx, rok: number): Edycja {
-  const ucz = wgSily(c, "AFC", 18, c.los(`afc-r12|${rok}`), [], 40);
-  const e = elimGrupowe(c, { id: `elms${rok}-afc`, nazwa: `Eliminacje MŚ ${rok} (AFC)`, skrot: `el. MŚ ${rok}`, konf: "AFC", rok, druzyny: ucz, grup: 3, od: `${rok - 2}-09-01`, do: `${rok - 1}-06-30`,
-    zasady: ["Struktura jak w eliminacjach MŚ 2026 (AFC): rundy 1–2 (w grze w tle — do rundy 3 wchodzi 18 najwyżej notowanych po rozstrzygnięciach).", "Runda 3: 3 grupy po 6, mecz i rewanż — dwie pierwsze drużyny awansują na MŚ.",
-      "Runda 4: drużyny z miejsc 3–4 w dwóch grupach po 3 (turniej) — zwycięzcy awansują; runda 5: wicemistrzowie grup — dwumecz o baraż międzykontynentalny.", "Waga w rankingu FIFA: I = 25."],
+  // runda 1 (w tle): 22 najniżej notowane w parach → 11 zwycięzców (wg siły z czynnikiem losowym); runda 2: 36 drużyn, 9 grup po 4
+  const r = c.los(`afc-r1|${rok}`); const wszystkie = krajeKonf("AFC", (k) => pkt(c, k));
+  const top = wszystkie.slice(0, Math.max(0, wszystkie.length - 22)); const r1 = wszystkie.slice(top.length);
+  const zw1: string[] = []; for (let i = 0; i < r1.length / 2; i++) { const a = r1[i], b = r1[r1.length - 1 - i]; if (!b || a === b) { zw1.push(a); continue; } zw1.push(pkt(c, a) + (r.f() - 0.5) * 240 >= pkt(c, b) ? a : b); }
+  const ucz = [...top, ...zw1].slice(0, 36);
+  const e = elimGrupowe(c, { id: `elms${rok}-afc`, nazwa: `Eliminacje MŚ ${rok} (AFC)`, skrot: `el. MŚ ${rok}`, konf: "AFC", rok, druzyny: ucz, grup: 9, od: `${rok - 3}-11-01`, do: `${rok - 2}-06-30`,
+    zasady: ["Struktura eliminacji MŚ 2026 w strefie AFC (format 2030 nieogłoszony — orientacyjnie): runda 1 — 22 najniżej notowane drużyny w parach (w grze rozstrzygnięta w tle wg siły).",
+      "Runda 2: 36 drużyn, 9 grup po 4 (mecz i rewanż) — dwie pierwsze → runda 3 (i awans do Pucharu Azji).", "Runda 3: 3 grupy po 6, mecz i rewanż — dwie pierwsze drużyny awansują na MŚ.",
+      "Runda 4: drużyny z miejsc 3–4 w dwóch grupach po 3 (turniej w jednym kraju) — zwycięzcy awansują; runda 5: wicemistrzowie grup — dwumecz o baraż międzykontynentalny.", "Waga w rankingu FIFA: I = 25."],
     zrodla: zrodla("ms2030", "ms2026Miejsca"), bezp: 2, baraz: 0 });
-  e.def = "afc"; e.etap = "r3"; return e;
+  e.grupy.forEach((g) => { const st = g.n; g.n = `R2-${st}`; for (const m of e.mecze) if (m.f.startsWith(`Grupa ${st} —`)) m.f = m.f.replace(`Grupa ${st} —`, `Runda 2, grupa ${st} —`); });
+  e.def = "afc"; e.etap = "r2"; return e;
 }
 function dalejAfc(c: Ctx, e: Edycja) {
   const r = c.los(`${e.id}|${e.etap}`); const rok = e.rok;
+  if (e.etap === "r2") {
+    const g2 = e.grupy.filter((g) => g.n.startsWith("R2"));
+    const d = [...rankingMiejsca(g2, e.mecze, 1), ...rankingMiejsca(g2, e.mecze, 2)].map((x) => x.d).sort((a, b) => pkt(c, b) - pkt(c, a));
+    const gr = losujGrupy(r, koszyki(d, 3), 3, {}); const daty = dniOdDo(`${rok - 2}-09-01`, `${rok - 1}-06-30`, "inne");
+    gr.forEach((g, i) => { const grupa = { n: `R3-${LITERY[i]}`, d: g }; e.grupy.push(grupa); terminarzGrupy(e, grupa, daty, r, { dwumecz: true, etykieta: "Runda 3, grupa" }); });
+    e.etap = "r3"; return;
+  }
   if (e.etap === "r3") {
-    const gr3 = e.grupy.filter((g) => !g.n.startsWith("R4"));
+    const gr3 = e.grupy.filter((g) => g.n.startsWith("R3"));
     e.awans = [...rankingMiejsca(gr3, e.mecze, 1), ...rankingMiejsca(gr3, e.mecze, 2)].map((x) => x.d);
     const d = [...rankingMiejsca(gr3, e.mecze, 3), ...rankingMiejsca(gr3, e.mecze, 4)].map((x) => x.d).sort((a, b) => pkt(c, b) - pkt(c, a));
     const gr = losujGrupy(r, koszyki(d, 2), 2, {}); const okt = okna(rok - 1).find((o) => o.mecze === 4)!; const dd = dniOkna(okt, "inne");
@@ -552,7 +565,7 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
   add({ id: "elms2030-concacaf", data: "2027-08-01", utworz: (c) => utworzConcacaf2030(c, 2030), dalej: dalejConcacaf });
   add({ id: "elms2030-conmebol", data: "2027-08-01", utworz: (c) => utworzConmebol(c, 2030, ["ARG", "PAR", "URU"]), dalej: (_c, e) => dalejConmebol(e) });
   add({ id: "elms2030-caf", data: "2028-02-01", utworz: (c) => utworzCaf(c, 2030, ["MAR"]), dalej: dalejCaf });
-  add({ id: "elms2030-afc", data: "2028-08-01", utworz: (c) => utworzAfc(c, 2030), dalej: dalejAfc });
+  add({ id: "elms2030-afc", data: "2027-10-15", utworz: (c) => utworzAfc(c, 2030), dalej: dalejAfc });
   add({ id: "elms2030-ofc", data: "2029-02-01", utworz: (c) => utworzOfc(c, 2030), dalej: dalejOfc });
   add({ id: "elms2030-uefa", data: "2029-07-01", utworz: (c) => elimUefaLigi(c, "elms2030-uefa", 2030, "Eliminacje MŚ 2030 (UEFA)", "MŚ 2030", ["ESP", "POR"], MIEJSCA_MS.UEFA, "2029-09-01"), dalej: dalejUefaLigi });
   add({ id: "ic2030", data: "2029-12-01", utworz: (c) => utworzIC(c, 2030), dalej: (_c, e) => dalejIC(e) });
@@ -586,7 +599,7 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
       add({ id: `elms${ms}-concacaf`, data: `${ms - 3}-08-01`, utworz: (c) => utworzConcacaf2030(c, ms), dalej: dalejConcacaf });
       add({ id: `elms${ms}-conmebol`, data: `${ms - 3}-08-01`, utworz: (c) => utworzConmebol(c, ms, []), dalej: (_c, e) => dalejConmebol(e) });
       add({ id: `elms${ms}-caf`, data: `${ms - 2}-02-01`, utworz: (c) => utworzCaf(c, ms, []), dalej: dalejCaf });
-      add({ id: `elms${ms}-afc`, data: `${ms - 2}-08-01`, utworz: (c) => utworzAfc(c, ms), dalej: dalejAfc });
+      add({ id: `elms${ms}-afc`, data: `${ms - 3}-10-15`, utworz: (c) => utworzAfc(c, ms), dalej: dalejAfc });
       add({ id: `elms${ms}-ofc`, data: `${ms - 1}-02-01`, utworz: (c) => utworzOfc(c, ms), dalej: dalejOfc });
       add({ id: `elms${ms}-uefa`, data: `${ms - 1}-07-01`, utworz: (c) => elimUefaLigi(c, `elms${ms}-uefa`, ms, `Eliminacje MŚ ${ms} (UEFA)`, `MŚ ${ms}`, [], MIEJSCA_MS.UEFA, `${ms - 1}-09-01`), dalej: dalejUefaLigi });
       add({ id: `ic${ms}`, data: `${ms - 1}-12-01`, utworz: (c) => utworzIC(c, ms), dalej: (_c, e) => dalejIC(e) });

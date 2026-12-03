@@ -82,6 +82,8 @@ KRAJ_KOD.update({"NLD": "Holandia", "DEU": "Niemcy", "PRT": "Portugalia", "CHE":
                  "KSA": "Arabia Saudyjska", "UAE": "Zjednoczone Emiraty Arabskie", "QAT": "Katar", "CHN": "Chiny", "Germany": "Niemcy", "Netherlands": "Holandia"})
 RANK_ALIAS = {"United States": "USA", "Iran": "IR Iran", "Ivory Coast": "Côte d'Ivoire", "South Korea": "Korea Republic", "Turkey": "Türkiye", "DR Congo": "Congo DR",
               "Czech Republic": "Czechia", "Cape Verde": "Cabo Verde", "New Zealand": "Aotearoa New Zealand"}
+from kraje_rz import RANKING_NAZWA  # noqa: E402
+RANK_ALIAS.update(RANKING_NAZWA)
 
 ROLE = {"head coach": "Selekcjoner", "manager": "Selekcjoner", "coach": "Trener", "assistant coach": "Asystent selekcjonera", "assistant coaches": "Asystent selekcjonera",
         "assistant manager": "Asystent selekcjonera", "assistant head coach": "Asystent selekcjonera", "assistant": "Asystent", "assistants": "Asystent",
@@ -422,6 +424,7 @@ with open(f"{D}/kadry.ts", "w", encoding="utf-8") as f:
 with open(f"{D}/flagi.ts", "w", encoding="utf-8") as f:
     f.write(NAGL + "// Flagi państwowe (SVG z Wikimedia Commons — symbole państwowe, domena publiczna; źródło pliku: REPREZENTACJE[kraj].flaga). Ładowane LENIWIE.\n")
     f.write("export const FLAGI: Record<string, string> = {\n" + "".join(f"  {js(k)}: {js(v)},\n" for k, v in flagi.items()) + "};\n")
+    f.write("/** kod FIFA → nazwa kraju (klucz FLAGI) — dla wywołań po kodzie (generator świata reprezentacji). */\nexport const FLAGI_KOD: Record<string, string> = " + js({r["kod"]: r["kraj"] for r in wynik.values() if r["kraj"] in flagi}) + ";\n")
 with open(f"{D}/stadiony.ts", "w", encoding="utf-8") as f:
     f.write(NAGL + "// Mały, SYNCHRONICZNY spis stadionów domowych kadr rywali (kraj → kategoria → [„Nazwa, Miasto”…]) — dla terminarza generatora\n"
             "// reprezentacji (miejsce meczów domowych rywala). Źródło: mecze domowe UEFA (match.uefa.com), Wikidane P115, infoboks en.wikipedii (szczegóły w kraje.ts).\n")

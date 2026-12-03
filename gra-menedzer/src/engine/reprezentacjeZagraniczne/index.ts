@@ -39,7 +39,7 @@ let flagiP: Promise<Record<string, string>> | null = null;
 let krajeTeraz: Record<string, ReprezentacjaZ> | null = null;
 const kraje = () => (krajeP ??= import("../../data/reprezentacje-zagraniczne/kraje").then((m) => (krajeTeraz = m.REPREZENTACJE)));
 const kadry = () => (kadryP ??= import("../../data/reprezentacje-zagraniczne/kadry").then((m) => m.KADRY_Z));
-const flagi = () => (flagiP ??= import("../../data/reprezentacje-zagraniczne/flagi").then((m) => m.FLAGI));
+const flagi = () => (flagiP ??= import("../../data/reprezentacje-zagraniczne/flagi").then((m) => { const f: Record<string, string> = { ...m.FLAGI }; for (const [kod, n] of Object.entries(m.FLAGI_KOD)) if (m.FLAGI[n]) f[kod] = m.FLAGI[n]; return f; }));
 
 /** Lista krajów z danymi (nazwy jak w grze). */
 export async function krajeZ(): Promise<string[]> { return Object.keys(await kraje()); }
@@ -82,7 +82,8 @@ export async function wczytajReprezentacjeZ(kraj: string, dzis = "2026-12-03"): 
 }
 
 /** Flaga państwowa (SVG, domena publiczna — Wikimedia Commons) albo null. */
-export async function flagaSvg(kraj: string): Promise<string | null> { return (await flagi())[kraj] ?? null; }
+/** Flaga po nazwie kraju (PL) albo kodzie FIFA (np. „CIV”). */
+export async function flagaSvg(kraj: string, kod?: string): Promise<string | null> { const f = await flagi(); return f[kraj] ?? (kod ? f[kod] : undefined) ?? null; }
 
 /** Otoczenie stadionu z OSM (format binarny jak src/data/otoczenieOsm.ts) — do sceny 3D. */
 export async function otoczenieStadionuZ(id: string): Promise<string | null> {

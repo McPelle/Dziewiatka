@@ -10,7 +10,7 @@ import type { Edycja, MeczS } from "./typy";
 
 export { stanSwiata, swiatDo, swiatReprezentacjiDnia, ustawSwiat, sluchaczeSwiata, wagaMeczu, wpisy, LIMIT_TYG_S } from "./stan";
 export { poMeczu, PRZYKLAD_FIFA, WAGI, oczekiwany, tabelaRankingu, miejsca } from "./ranking";
-export { PO_KODZIE, KRAJE_SWIATA, KONFEDERACJE, NAZWA_KONF, nazwaKraju, dopKraju, kodKraju, silaZPunktow, RANKING_DATA, type Konf, type KrajSwiat } from "./kraje";
+export { PO_KODZIE, KRAJE_SWIATA, KONFEDERACJE, NAZWA_KONF, nazwaKraju, nazwaRz, dopKraju, kodKraju, silaZPunktow, RANKING_DATA, type Konf, type KrajSwiat } from "./kraje";
 export { oknoDnia, okna, isoZNr, zIso, plus, dataSlownie, dataKr, OKNA_REALNE, type OknoFifa } from "./kalendarz";
 export { ZRODLA_SWIATA, zrodlo } from "./zrodla";
 export { powolaniaSwiata, progPowolania, podrozKadry, SWIADCZENIA, wniosekOPrzelozenie, powolaniWInnychKlubach } from "./powolania";

@@ -14,7 +14,7 @@ export function FlagaKraju({ kraj, wys = 18, kod }: { kraj: string; wys?: number
   useEffect(() => {
     if (pamiec.has(kraj)) { setSvg(pamiec.get(kraj)); return; }
     let ok = true;
-    flagaSvg(kraj).then((x) => { pamiec.set(kraj, x); if (ok) setSvg(x); }, () => ok && setSvg(null));
+    flagaSvg(kraj, kod).then((x) => { pamiec.set(kraj, x); if (ok) setSvg(x); }, () => ok && setSvg(null));
     return () => { ok = false; };
   }, [kraj]);
   if (!svg) return (
