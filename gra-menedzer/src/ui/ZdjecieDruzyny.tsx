@@ -149,7 +149,7 @@ export function ZdjecieDruzyny({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie:
   const H = Math.round(W * proporcjaZdjecia(we.tyl.length, we.srodek.length, we.przod.length));
   const ramka = { width: W, height: H, borderRadius: 6, overflow: "hidden" as const, backgroundColor: "#0b1a10", borderWidth: 3, borderColor: "#f4efe3" };
   return (
-    <View style={ramka} dataSet={{ zdjecie3d: obraz ? "gotowe" : "szkic" }}>
+    <View style={ramka} {...({ dataSet: { zdjecie3d: obraz ? "gotowe" : "szkic" } } as object)}>
       {obraz
         ? <Image source={{ uri: obraz }} style={{ width: W - 6, height: H - 6 }} resizeMode="cover" accessibilityLabel={`Zdjęcie drużyny ${zdjecie.klubNazwa}, sezon ${sezTxt(zdjecie.sezon)}`} />
         : (

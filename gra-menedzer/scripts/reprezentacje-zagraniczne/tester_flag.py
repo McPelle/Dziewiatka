@@ -33,7 +33,7 @@ def render(svg, w, h, tmp, nazwa):
 
 def jak_w_grze(svg, w, h):
     """Jak SvgXml width/height: stały rozmiar na korzeniu (viewBox zostaje, jeśli jest)."""
-    return re.sub(r"<svg\b", f'<svg width="{w}" height="{h}" preserveAspectRatio="xMidYMid meet"', re.sub(r'(<svg\b[^>]*?)\s(?:width|height)="[^"]*"', r"\1", re.sub(r'(<svg\b[^>]*?)\s(?:width|height)="[^"]*"', r"\1", svg, 1), 1), 1)
+    return re.sub(r"<svg\b", f'<svg width="{w}" height="{h}" preserveAspectRatio="xMidYMid meet"', re.sub(r'(<svg\b[^>]*?)\s(?:width|height)="[^"]*"', r"\1", re.sub(r'(<svg\b[^>]*?)\s(?:width|height)="[^"]*"', r"\1", svg, count=1), count=1), count=1)
 
 
 def kolory(im):

@@ -6,7 +6,7 @@
 Sprawdzenie wzrokowe i liczbowe: tester_flag.py (render oryginału vs render po normalizacji, w rozmiarze jak w grze)."""
 import re
 
-_JED = re.compile(r"^\s*([\d.]+)\s*(px|pt|mm|cm|in)?\s*$")
+_JED = re.compile(r"^\s*([\d.]+(?:e[+-]?\d+)?)\s*(px|pt|mm|cm|in)?\s*$", re.I)
 
 
 def _liczba(v):
@@ -74,7 +74,7 @@ def normalizuj(sv):
     sv = re.sub(r'(\s)xlink:href="([^"]*)"', r'\1href="\2" xlink:href="\2"', sv)
     if "xlink:href" in sv and "xmlns:xlink" not in sv[:500]:
         sv = sv.replace("<svg", '<svg xmlns:xlink="http://www.w3.org/1999/xlink"', 1)
-    sv = re.sub(r"(\d+\.\d{3})\d+", r"\1", sv)  # precyzja 3 miejsc — bez widocznej różnicy
+    # (bez zaokrąglania liczb: pliki ze skalą typu scale(0.00296) tracą wtedy kształt — Chorwacja)
     return re.sub(r">\s+<", "><", sv).strip()
 
 
