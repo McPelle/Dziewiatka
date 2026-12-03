@@ -188,6 +188,21 @@ const kolejnosc = (s: StanGry, ids: string[], sezon: number, rnd: () => number):
   if (sezon % 3 === 1) return r.sort((a, b) => (s.kluby[a]?.renoma ?? 0) - (s.kluby[b]?.renoma ?? 0)); // „odwrócona” — faworyci spadają
   for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; // losowa (ziarno)
 };
+/** Śledzenie zmiany liczebności ligi `i`: kto odszedł i dokąd (awans, spadek, wycofanie, fuzja, rezerwy, poza piramidę), kto przyszedł. */
+function sledz(s: StanGry, i: number, przed: string[][], po: Set<string>[], wiad: string[]): string {
+  const nm = (id: string) => s.kluby[id]?.nazwa ?? id;
+  const powod = (id: string): string => {
+    const n = nm(id); const w = wiad.find((x) => x.includes(n) && /wycofa|fuzj|przesunięty|dwa zespoły|spada do rozgrywek swojego|trafiają do lig swoich/i.test(x));
+    if (po[i - 1]?.has(id)) return "awans"; if (po[i + 1]?.has(id)) return "spadek";
+    const gdzie = po.findIndex((x) => x.has(id)); if (gdzie >= 0) return `inna liga (${gdzie + 1}. poziom)`;
+    if (s.kluby[id]?.wycofany) return "wycofanie z rozgrywek";
+    if (w) return /fuzj/i.test(w) ? "fuzja" : /przesunięty|dwa zespoły/i.test(w) ? "rezerwy przesunięte (IX/140)" : /wycofa/i.test(w) ? "wycofanie" : "spadek do ligi innego podokręgu/województwa (poza symulacją)";
+    return "poza piramidą (spadek do innej grupy regionu)";
+  };
+  const odeszli = przed[i].filter((id) => !po[i].has(id)); const przyszli = [...po[i]].filter((id) => !przed[i].includes(id));
+  const skad = (id: string) => (przed[i + 1]?.includes(id) ? "z ligi niżej" : przed[i - 1]?.includes(id) ? "z ligi wyżej" : "spoza symulacji/rodzeństwo");
+  return `odeszli: ${odeszli.map((id) => `${nm(id)} [${powod(id)}]`).join(", ") || "—"}; przyszli: ${przyszli.map((id) => `${nm(id)} [${skad(id)}]`).join(", ") || "—"}`;
+}
 function symuluj(sc: Sciezka, ziarno: number): WynikSym {
   const orygRandom = Math.random; const rnd = mulberry32(ziarno); Math.random = rnd;
   const wyn: WynikSym = { sciezka: sc.nazwa, sezony: 0, bledy: [], ostrzezenia: [], granice: [], rozmiary: [] };
@@ -205,7 +220,9 @@ function symuluj(sc: Sciezka, ziarno: number): WynikSym {
       const rozmPrzed = s.ligi.map((l) => l.kluby.length);
       const reg = s.ligi.map((_, i) => (i >= 4 && i + 1 < s.ligi.length ? regulaGranicy(s, i) : null));
       const poziomPrzed = new Map(Object.values(s.kluby).map((k) => [k.id, k.poziom]));
+      const wiadPrzed = s.wiadomosci.length; const wiad0 = s.wiadomosci[0];
       nowySezon(s); wyn.sezony++;
+      const noweWiad = (() => { const k = wiad0 ? s.wiadomosci.indexOf(wiad0) : -1; return (k >= 0 ? s.wiadomosci.slice(0, k) : s.wiadomosci.slice(0, Math.max(0, s.wiadomosci.length - wiadPrzed + 40))).map((w) => w.tekst); })();
       const po = s.ligi.map((l) => new Set(l.kluby));
       // 1) duplikaty i obce województwa
       const wszystkie = s.ligi.flatMap((l) => l.kluby); const dup = wszystkie.filter((x, i) => wszystkie.indexOf(x) !== i);
@@ -216,7 +233,7 @@ function symuluj(sc: Sciezka, ziarno: number): WynikSym {
         const t = typLigi(l.nazwa); const zm = t === "A" || t === "B" || t === "C";
         const d = l.kluby.length - rozmPrzed[i];
         if (i === 0 || !rozmPrzed[i]) return;
-        if (!zm && d !== 0) wyn.ostrzezenia.push(`sezon ${se + 1}: ${l.nazwa} ${rozmPrzed[i]} → ${l.kluby.length} drużyn (liga o stałej liczebności)`);
+        if (!zm && d !== 0) wyn.ostrzezenia.push(`sezon ${se + 1}: ${l.nazwa} ${rozmPrzed[i]} → ${l.kluby.length} drużyn (liga o stałej liczebności) — ${sledz(s, i, przed, po, noweWiad)}`);
         if (zm && (Math.abs(d) > 3 || l.kluby.length < 8)) wyn.ostrzezenia.push(`sezon ${se + 1}: ${l.nazwa} ${rozmPrzed[i]} → ${l.kluby.length} drużyn`);
       });
       wyn.rozmiary.push(s.ligi.slice(4).map((l) => l.kluby.length).join("/"));

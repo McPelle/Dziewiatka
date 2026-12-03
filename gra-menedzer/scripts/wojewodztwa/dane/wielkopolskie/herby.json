@@ -2314,7 +2314,16 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/6/8/cce825538bfbf41a1cdc173d24afde8c04048c.jpg"
  },
  "9587": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9587",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/b/0b10e94d09f65df4f102e0d66710847c1b8dd8.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lzskoronaczernina.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Korona Czernina”",
+  "kolory": [
+   "#f0f0f0",
+   "#f05030"
+  ]
  },
  "3652": {
   "status": "nowy",
@@ -2689,7 +2698,16 @@
   "status": "brak"
  },
  "7711": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "7711",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/0/a37440d40eaa7ef2d900cdc269c184c70eec2c.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lksdabdebnica.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Dąb Dębnica”",
+  "kolory": [
+   "#30b030",
+   "#107030"
+  ]
  },
  "1476": {
   "status": "nowy",
@@ -2802,7 +2820,15 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/b/7d97511857f919b978060f32dbaa853136b3e7.jpg"
  },
  "3878": {
-  "status": "zaslepka"
+  "status": "nowy",
+  "klucz": "3878",
+  "zrodlo": "https://static.futbolowo.pl/assets/130/3/f/ddcb04b5d3bf1cb23b56c57854e6469afce7b7.jpg",
+  "zrodloTyp": "futbolowo",
+  "strona": "https://zelgniewo.futbolowo.pl/club/14653",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
  },
  "3877": {
   "status": "nowy",
@@ -2947,7 +2973,16 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/0/7/80e31369bcfa606010d43b133aaaee5d1cbaec.jpg"
  },
  "3874": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3874",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/3/eb932ef008c4d69a06fcabf4379d84b12f0eb3.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://ksgebice.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „KS Sokół Gębice”",
+  "kolory": [
+   "#f0d010",
+   "#107030"
+  ]
  },
  "9509": {
   "status": "nowy",
@@ -3092,7 +3127,16 @@
   ]
  },
  "3737": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3737",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/d/809f71c83dcb678cc0d1e54d4814e5e747d389.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://sokoldrawsko.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Sokół Drawsko”",
+  "kolory": [
+   "#101070",
+   "#101050"
+  ]
  },
  "3869": {
   "status": "nowy",
@@ -3183,7 +3227,16 @@
   "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3594.jpg"
  },
  "3844": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3844",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/e/effb25c7c375a9eb1f80a818a793c459698095.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lksspartabrody.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Sparta Brody”",
+  "kolory": [
+   "#1070b0",
+   "#f0f0f0"
+  ]
  },
  "3837": {
   "status": "nowy",
@@ -3292,7 +3345,16 @@
   "status": "brak"
  },
  "3703": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3703",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/d/7/6291a7244c90f7ebf0511dc4662d346b0b7409.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://maratonczykbrzezno.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Maratończyk Brzeźno”",
+  "kolory": [
+   "#1090b0",
+   "#101010"
+  ]
  },
  "3706": {
   "status": "nowy",
@@ -3982,7 +4044,16 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/d/7/c0bd59a3c82d8861787407b5faa40a04d3f229.jpg"
  },
  "3775": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3775",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/9/5/cc03ea724ebccccd1120ae47536805bafcff14.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://wierzbinek-gornik.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Górnik Wierzbinek”",
+  "kolory": [
+   "#10b030",
+   "#f0f0f0"
+  ]
  },
  "3777": {
   "status": "nowy",
@@ -4138,7 +4209,16 @@
   "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/7/4/ffaad7e53a91d67f298654449dcc317223b03d.png"
  },
  "3905": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "3905",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/8/3484c02ee3e5c9aa170ef346ef09172f8ddb4c.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://zryw-kierzno.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Zryw Kierzno”",
+  "kolory": [
+   "#1010f0",
+   "#f0f0f0"
+  ]
  },
  "3934": {
   "status": "nowy",

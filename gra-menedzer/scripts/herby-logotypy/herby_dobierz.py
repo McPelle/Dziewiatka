@@ -44,11 +44,50 @@ def obrob(b: bytes, url: str):
         im = Image.open(io.BytesIO(b)).convert("RGBA"); bio = io.BytesIO(); im.save(bio, "PNG"); b = bio.getvalue()
     if herbylib.jest_zaslepka(b, Counter()):
         return None
-    return herbylib.wytnij(b)
+    return herbylib.wytnij(tlo_jednolite_na_biale(b))
+
+
+def tlo_jednolite_na_biale(b: bytes) -> bytes:
+    """Herb na jednolitym, NIEbiałym kwadracie (np. czarne tło pliku): tło połączone z krawędzią (kolor krawędzi ± 28)
+    → przezroczyste; dalej to samo wycinanie co w grze. Białe tło i obrazy z przezroczystością — bez zmian."""
+    import numpy as np
+    from collections import deque
+    from PIL import Image
+    im = Image.open(io.BytesIO(b)).convert("RGBA")
+    a = np.array(im).astype(int)
+    if (a[..., 3] < 250).mean() > 0.02:
+        return b
+    kraw = np.concatenate([a[0, :, :3], a[-1, :, :3], a[:, 0, :3], a[:, -1, :3]])
+    if kraw.std(0).max() > 12 or kraw.mean() > 215:
+        return b
+    kol = kraw.mean(0)
+    h, w = a.shape[:2]
+    blisko = (np.abs(a[..., :3] - kol).max(-1) <= 28)
+    tlo = np.zeros((h, w), bool); dq = deque()
+    for y in range(h):
+        for x in (0, w - 1):
+            if blisko[y, x] and not tlo[y, x]: tlo[y, x] = True; dq.append((y, x))
+    for x in range(w):
+        for y in (0, h - 1):
+            if blisko[y, x] and not tlo[y, x]: tlo[y, x] = True; dq.append((y, x))
+    while dq:
+        y, x = dq.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < h and 0 <= nx < w and blisko[ny, nx] and not tlo[ny, nx]:
+                tlo[ny, nx] = True; dq.append((ny, nx))
+    a[tlo, 3] = 0  # tło przezroczyste (kolor zostaje ciemny, więc białe napisy przy krawędzi nie znikną przy wycinaniu bieli)
+    # półtony na granicy tła (wygładzanie) — częściowa przezroczystość wg odległości od koloru tła
+    gr = np.zeros_like(tlo); gr[1:] |= tlo[:-1]; gr[:-1] |= tlo[1:]; gr[:, 1:] |= tlo[:, :-1]; gr[:, :-1] |= tlo[:, 1:]
+    gr &= ~tlo
+    odl = np.abs(a[..., :3] - kol).max(-1)
+    a[gr, 3] = np.clip(odl[gr] * 255 // 90, 40, 255)
+    bio = io.BytesIO(); Image.fromarray(a.astype("uint8"), "RGBA").save(bio, "PNG")
+    return bio.getvalue()
 
 
 FORMY = {"ks", "lks", "gks", "mks", "kks", "uks", "luks", "lzs", "glks", "mlks", "ulks", "sks", "oks", "zks", "gzs", "rks", "kp", "fc", "tks",
-         "mkks", "akp", "aks", "ts", "gls", "mgks", "klks", "lkss", "ssr", "kts", "sts", "mluks", "glzs", "ap", "kkp", "mkp", "pks", "wks", "gss"}
+         "mkks", "akp", "aks", "ts", "gls", "mgks", "klks", "lkss", "ssr", "kts", "sts", "mluks", "glzs", "ap", "kkp", "mkp", "pks", "wks", "gss", "mts", "ulks", "gks", "lkp", "mgts"} - {"ap"}  # AP = akademia (inny podmiot niż klub)
 _PL = str.maketrans("ąćęłńóśźż", "acelnoszz")
 
 
@@ -59,7 +98,8 @@ def tokeny(n: str):
 
 
 def futbolowo_szukaj(nazwa: str, cache: str):
-    """[(url herbu 500 px, url strony klubu, nazwa na futbolowo)] — tylko jednoznaczne trafienia o identycznym zbiorze słów."""
+    """[(url herbu 500 px, url strony klubu, nazwa na futbolowo)] — tylko trafienia o identycznym zbiorze słów (≥ 2 słowa:
+    sama nazwa miejscowości bywa niejednoznaczna — takie kluby sprawdzane ręcznie, herby_reczne.json)."""
     import urllib.parse
     tk = tokeny(nazwa)
     if len(tk) < 2:
@@ -83,11 +123,17 @@ def futbolowo_szukaj(nazwa: str, cache: str):
         sites = r.get("sites") or []
         strona = f"https://{sites[0]['domain']}.{sites[0].get('suffix', 'futbolowo.pl')}/" if sites else None
         traf.append((a, strona, r.get("name")))
-    return traf if len({x[0] for x in traf}) == 1 else []
+    # kilka wpisów o tej samej nazwie (np. strona seniorów i drugiej drużyny tego samego klubu) — pierwszy wg wyszukiwarki
+    return traf[:1]
 
 
 def zapisz_wpis(woj, fid, wpis, im):
-    herbylib.zapisz(im, os.path.join(GRA, "assets/herby", f"{fid}.png"))
+    plik = os.path.join(GRA, "assets/herby", f"{fid}.png")
+    if os.path.exists(plik):  # plik o tym id już jest (np. z wcześniejszej rundy) — kopia przed nadpisaniem
+        import shutil
+        os.makedirs(os.path.join(TU, "dane", "kopie"), exist_ok=True)
+        shutil.copy2(plik, os.path.join(TU, "dane", "kopie", f"{fid}.png"))
+    herbylib.zapisz(im, plik)
     p = os.path.join(DANE, woj, "herby.json")
     hw = wczytaj_json(p, {})  # świeży odczyt — pipeline województw może pracować równolegle
     stary = hw.get(fid) or {}
@@ -102,6 +148,7 @@ def main():
     ap.add_argument("--woj", nargs="*", default=pokrycie.WOJ)
     ap.add_argument("--sucho", action="store_true")
     ap.add_argument("--ulepsz", action="store_true")
+    ap.add_argument("--podglad", help="katalog: przy --sucho zapisz tam wycięte herby (kontrola wzrokowa przed zapisem do gry)")
     a = ap.parse_args()
     rec = wczytaj_json(RECZNE, {})
     for woj in a.woj:
@@ -115,15 +162,15 @@ def main():
             if x["jakosc"] and not (a.ulepsz and x["jakosc"] == "100px" and fid in r and not x["zrodlo"].startswith("herb pierwszej")):
                 continue
             kand = []
-            if fid in r and r[fid].get("url"):
+            if (r.get(fid) or {}).get("url"):
                 e = r[fid]
                 kand.append((e["url"], {"zrodloTyp": "reczne", "strona": e.get("strona"), "opis": e.get("opis")}))
-            for u in (fw.get(fid) or {}).get("herb", []):
-                kand.append((u, {"zrodloTyp": "futbolowo", "strona": (fw.get(fid) or {}).get("url")}))
-            if not kand or (fid not in r):
+            if not (r.get(fid) or {}).get("url"):
                 for u, strona, nz in futbolowo_szukaj(x["nazwa"], c)[:1]:
                     for roz in ("500", "300", "150"):  # największy dostępny rozmiar pliku herbu
                         kand.append((u.replace("/assets/500/", f"/assets/{roz}/"), {"zrodloTyp": "futbolowo-szukaj", "strona": strona, "opis": f"futbolowo.pl: klub „{nz}”"}))
+            for u in ([] if (r.get(fid) or {}).get("pominFutbolowo") else (fw.get(fid) or {}).get("herb", [])):
+                kand.append((u, {"zrodloTyp": "futbolowo", "strona": (fw.get(fid) or {}).get("url")}))
             for u, meta in kand:
                 b = pobierz(u, c, binarny=True)
                 if not b:
@@ -135,6 +182,9 @@ def main():
                 if im is None:
                     log(f"  ! {x['nazwa']}: obraz odrzucony (zaślepka/brak herbu) {u}"); continue
                 log(f"  + {woj} [{fid}] {x['nazwa']} ← {u}")
+                if a.sucho and a.podglad:
+                    os.makedirs(a.podglad, exist_ok=True)
+                    im.save(os.path.join(a.podglad, f"{woj}__{fid}__{re.sub(r'[^A-Za-z0-9]+', '_', x['nazwa'])}.png"))
                 if not a.sucho:
                     zapisz_wpis(woj, fid, {"zrodlo": u, **{k: v for k, v in meta.items() if v}}, im)
                 nowe[meta["zrodloTyp"]] += 1

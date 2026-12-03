@@ -72,7 +72,7 @@ import { zapewnijUmiejetnosci } from "./umiejetnosci";
 import { KAT_POZ, POZ_WAGI } from "../data/pozycje";
 import { losujNarodowosc, NARODOWOSCI } from "../data/narodowosci";
 import type { Cecha, Klub, KontraktTyp, Liga, Pozycja, PozycjaSzczegolowa, StanGry, WpisKariery, Zawodnik } from "./types";
-import { szczebelRegionalny, zpnSciezki } from "./zpn";
+import { jestVLiga, szczebelRegionalny, zpnSciezki } from "./zpn";
 
 export const LICZBA_POZIOMOW = LIGI_NAZWY.length;
 
@@ -578,6 +578,7 @@ export function terminarz(kluby: string[]): [string, string][][] {
 }
 
 import { SCIEZKA_DOMYSLNA } from "../data/sciezkaDomyslna";
+import { dostrojSileLigi } from "./silaKlubow";
 export { SCIEZKA_DOMYSLNA };
 
 export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): StanGry {
@@ -743,6 +744,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
     }
     const liga: Liga = { poziom, nazwa: dane?.nazwa ?? LIGI_NAZWY[poziom - 1], kluby: ids, terminarz: terminarz(ids), wyniki: [] };
     s.ligi.push(liga);
+    dostrojSileLigi(s, liga, pensjaDla); // faworyci i outsiderzy wg prawdziwych wyników (scripts/sila, data/silaKlubow.ts)
   }
   uzupelnijWolnych(s);
   polaczRezerwy(s);
@@ -805,7 +807,9 @@ export function wymogMlodziezowca(poziom: number, sciezka?: string, nazwaLigi = 
   if (poziom <= 1) return 0;
   if (poziom === 2) return 1;
   if (poziom <= 4) return 2;
-  return zpnSciezki(sciezka).mlodziezowcy[szczebelRegionalny(nazwaLigi, poziom)];
+  const m = zpnSciezki(sciezka).mlodziezowcy;
+  if (poziom > 5 && m.V !== undefined && jestVLiga(nazwaLigi)) return m.V; // V liga — własny wymóg ZPN (nie jak okręgowa)
+  return m[szczebelRegionalny(nazwaLigi, poziom)];
 }
 
 /** SIL-087: zawodnicy, do których odwołują się listy gracza (aktywne negocjacje, obserwowani, raporty skautów, odkryte

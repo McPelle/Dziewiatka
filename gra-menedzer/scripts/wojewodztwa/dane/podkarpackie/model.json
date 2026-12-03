@@ -3683,7 +3683,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/219/informacje/Stadion_Miejski/",
    "wymiary": "104 x 66",
-   "rok": 1944,
+   "rok": null,
    "przydomek": "Stalowcy, Żurawie, biało-niebiescy, Duma Rzeszowa, ZKS, Rzeszowska Elita",
    "wiki": "Stal Rzeszów (piłka nożna)",
    "herb": "1010",
@@ -3744,14 +3744,6 @@
      "wzor": "jednolity",
      "spodenki": "#ffffff",
      "getry": "#ffffff"
-    },
-    {
-     "nazwa": "Wyjazdowy",
-     "baza": "#ab0634",
-     "dodatek": "#ab0634",
-     "wzor": "jednolity",
-     "spodenki": "#ab0634",
-     "getry": "#ab0634"
     }
    ],
    "strojeZ": "pl.wikipedia (infoboks): Izolator Boguchwała"
@@ -3862,14 +3854,6 @@
      "wzor": "jednolity",
      "spodenki": "#000000",
      "getry": "#000000"
-    },
-    {
-     "nazwa": "Wyjazdowy",
-     "baza": "#800080",
-     "dodatek": "#800080",
-     "wzor": "jednolity",
-     "spodenki": "#800080",
-     "getry": "#000000"
     }
    ],
    "strojeZ": "pl.wikipedia (infoboks): Czarni 1910 Jasło"
@@ -3889,7 +3873,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski-w-lubaczowie/stadion-77899.html",
    "wymiary": null,
-   "rok": 2003,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "9020",
@@ -3947,14 +3931,6 @@
    ],
    "barwyZ": "pl.wikipedia: Polonia Przemyśl (piłka nożna) („biało-czerwono-niebieskie”; odcienie przybliżone wg opisu)",
    "stroje": [
-    {
-     "nazwa": "Domowy",
-     "baza": "#0000ff",
-     "dodatek": "#0000ff",
-     "wzor": "jednolity",
-     "spodenki": "#0000ff",
-     "getry": "#0000ff"
-    },
     {
      "nazwa": "Wyjazdowy",
      "baza": "#ffffff",
@@ -4078,7 +4054,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-mosir/stadion-4743.html",
    "wymiary": null,
-   "rok": 1939,
+   "rok": null,
    "przydomek": "Chłopcy ze stali, Biało-Niebiescy, widelce",
    "wiki": "Stal Mielec (piłka nożna)",
    "herb": "1142",
@@ -4522,26 +4498,7 @@
     "#ffffff",
     "#ffd700"
    ],
-   "barwyZ": "pl.wikipedia: Czuwaj Przemyśl (piłka nożna) („biało-żółto-czerwone”; odcienie przybliżone wg opisu)",
-   "stroje": [
-    {
-     "nazwa": "Domowy",
-     "baza": "#46322b",
-     "dodatek": "#46322b",
-     "wzor": "jednolity",
-     "spodenki": "#46322b",
-     "getry": "#46322b"
-    },
-    {
-     "nazwa": "Wyjazdowy",
-     "baza": "#ca0000",
-     "dodatek": "#ca0000",
-     "wzor": "jednolity",
-     "spodenki": "#ca0000",
-     "getry": "#ca0000"
-    }
-   ],
-   "strojeZ": "pl.wikipedia (infoboks): Czuwaj Przemyśl (piłka nożna)"
+   "barwyZ": "pl.wikipedia: Czuwaj Przemyśl (piłka nożna) („biało-żółto-czerwone”; odcienie przybliżone wg opisu)"
   },
   "297": {
    "id": "297",
@@ -4607,7 +4564,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1945,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1195",
@@ -4877,7 +4834,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1995,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1324",
@@ -5051,7 +5008,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "9249",
+   "barwyHerbu": [
+    "#10f010",
+    "#f0f0f0"
+   ]
   },
   "992": {
    "id": "992",
@@ -5304,8 +5265,8 @@
    "nazwaZrodlo": "KS Stobierna",
    "kolizja": false,
    "miasto": "Stobierna",
-   "lat": 50.0299,
-   "lon": 21.4884,
+   "lat": 50.1357,
+   "lon": 22.0671,
    "stadion": "Stadion w Stobiernej",
    "adres": "Stobierna 1, Stobierna",
    "pojemnosc": null,
@@ -5313,7 +5274,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1948,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1006",
@@ -5449,8 +5410,8 @@
    "nazwaZrodlo": "KS Zaczernie",
    "kolizja": false,
    "miasto": "Zaczernie",
-   "lat": 50.0525,
-   "lon": 21.3384,
+   "lat": 50.093,
+   "lon": 21.996,
    "stadion": "Stadion KS Zaczernie",
    "adres": "Zaczernie 797",
    "pojemnosc": 500,
@@ -5773,7 +5734,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-stali-mosir-stalowa-wola/stadion-93191.html",
    "wymiary": null,
-   "rok": 1938,
+   "rok": null,
    "przydomek": "Stalówka, Hutnicy",
    "wiki": "Stal Stalowa Wola (piłka nożna)",
    "herb": "6144",
@@ -5984,7 +5945,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/Stadion+Miejski+Tarnobrzeg+/stadion-4736.html",
    "wymiary": null,
-   "rok": 1957,
+   "rok": null,
    "przydomek": "Siarkowcy, Żółci",
    "wiki": "Siarka Tarnobrzeg (piłka nożna)",
    "herb": "6143",
@@ -6061,18 +6022,7 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "pl.wikipedia: Stal Gorzyce („biało-niebieskie”; odcienie przybliżone wg opisu)",
-   "stroje": [
-    {
-     "nazwa": "Domowy",
-     "baza": "#0000ff",
-     "dodatek": "#0000ff",
-     "wzor": "jednolity",
-     "spodenki": "#0000ff",
-     "getry": "#0000ff"
-    }
-   ],
-   "strojeZ": "pl.wikipedia (infoboks): Stal Gorzyce"
+   "barwyZ": "pl.wikipedia: Stal Gorzyce („biało-niebieskie”; odcienie przybliżone wg opisu)"
   },
   "1117": {
    "id": "1117",
@@ -6104,8 +6054,8 @@
    "nazwaZrodlo": "Czarni Lipa",
    "kolizja": false,
    "miasto": "Lipa",
-   "lat": 49.6978,
-   "lon": 22.3818,
+   "lat": 50.6937,
+   "lon": 22.0638,
    "stadion": "Stadion Czarni Lipa",
    "adres": "Szkolna, Lipa",
    "pojemnosc": null,
@@ -6190,7 +6140,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "9253",
+   "barwyHerbu": [
+    "#d07030",
+    "#f0f0f0"
+   ]
   },
   "1216": {
    "id": "1216",
@@ -6314,7 +6268,7 @@
   },
   "8396": {
    "id": "8396",
-   "nazwa": "Legion II Pilzno",
+   "nazwa": "KS Legion II Pilzno",
    "nazwaZrodlo": "Legion II Pilzno",
    "kolizja": false,
    "miasto": "Pilzno",
@@ -6334,7 +6288,8 @@
    "barwyHerbu": [
     "#b01010",
     "#701010"
-   ]
+   ],
+   "nazwaZ": "nazwa jak 1. zespół (KS Legion Pilzno) + II"
   },
   "1047": {
    "id": "1047",
@@ -6713,7 +6668,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 2008,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1251",
@@ -6834,7 +6789,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1947,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1181",
@@ -7193,7 +7148,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1948,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1188",
@@ -7486,7 +7441,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/678/informacje/Alabaster_Arena/",
    "wymiary": "105 x 6",
-   "rok": 1976,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1337",
@@ -7538,7 +7493,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "980",
+   "barwyHerbu": [
+    "#f0f0f0",
+    "#1070b0"
+   ]
   },
   "1098": {
    "id": "1098",
@@ -7579,7 +7538,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/450/informacje/Ursus_Arena/",
    "wymiary": "105 x 68",
-   "rok": 1959,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1109",
@@ -7652,7 +7611,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/1802/informacje/Stadion_Miejski/",
    "wymiary": "105 x 7",
-   "rok": 1953,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1099",
@@ -7799,7 +7758,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1947,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1306",
@@ -7971,7 +7930,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-pi%2526%2523322karski-w-pisarowcach/stadion-19575.html",
    "wymiary": null,
-   "rok": 1950,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "985",
@@ -8056,8 +8015,8 @@
    "nazwaZrodlo": "Szarotka Nowosielce",
    "kolizja": false,
    "miasto": "Nowosielce",
-   "lat": 50.0586,
-   "lon": 22.4024,
+   "lat": 49.5651,
+   "lon": 22.0759,
    "stadion": "Stadion LKS Szarotka Nowosielce",
    "adres": "Heleny Gniewosz 104, Nowosielce",
    "pojemnosc": null,
@@ -8065,7 +8024,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1951,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1080",
@@ -8229,14 +8188,6 @@
      "dodatek": "#0000ff",
      "wzor": "jednolity",
      "spodenki": "#0000ff"
-    },
-    {
-     "nazwa": "Wyjazdowy",
-     "baza": "#ff0000",
-     "dodatek": "#000000",
-     "wzor": "jednolity",
-     "spodenki": "#000000",
-     "getry": "#000000"
     }
    ],
    "strojeZ": "pl.wikipedia (infoboks): Karpaty Krosno (piłka nożna)"
@@ -8281,7 +8232,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-w-g%25C3%25B3rkach/stadion-87044.html",
    "wymiary": null,
-   "rok": 1947,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1305",
@@ -8306,7 +8257,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1996,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6006",
@@ -8355,7 +8306,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-lks-burza-rogi/stadion-79477.html",
    "wymiary": null,
-   "rok": 1951,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "999",
@@ -8478,7 +8429,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1971,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1292",
@@ -8648,7 +8599,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1868,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1083",
@@ -8672,7 +8623,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1973,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1284",
@@ -8716,7 +8667,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1950,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "5986",
@@ -8781,14 +8732,6 @@
      "dodatek": "#000000",
      "wzor": "jednolity",
      "spodenki": "#000000",
-     "getry": "#000000"
-    },
-    {
-     "nazwa": "Wyjazdowy",
-     "baza": "#800080",
-     "dodatek": "#800080",
-     "wzor": "jednolity",
-     "spodenki": "#800080",
      "getry": "#000000"
     }
    ],
@@ -9102,7 +9045,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/734/informacje/Stadion_LKS_Trzebownisko/",
    "wymiary": null,
-   "rok": 1946,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1015",
@@ -9192,8 +9135,8 @@
    "nazwaZrodlo": "Trzcianka Trzciana",
    "kolizja": false,
    "miasto": "Trzciana",
-   "lat": 50.3017,
-   "lon": 21.3419,
+   "lat": 50.0721,
+   "lon": 21.8394,
    "stadion": "Stadion w Trzcianie",
    "adres": "Trzciana 192A",
    "pojemnosc": null,
@@ -9225,7 +9168,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/podkarpackie-centrum-lekkiej-atletyki/stadion-97025.html",
    "wymiary": null,
-   "rok": 1910,
+   "rok": null,
    "przydomek": "Malta, Sovia, Pasy, Reska, RR",
    "wiki": "Resovia (piłka nożna)",
    "herb": "943",
@@ -9319,7 +9262,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/688/informacje/Stadion_w_Dynovie/",
    "wymiary": "100 x 7",
-   "rok": 1947,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1005",
@@ -9344,7 +9287,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/769/informacje/Stadion_sportowy/",
    "wymiary": null,
-   "rok": 1999,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1153",
@@ -9457,8 +9400,8 @@
    "nazwaZrodlo": "Stobierna-Krzywe Stobierna",
    "kolizja": false,
    "miasto": "Stobierna",
-   "lat": 50.0299,
-   "lon": 21.4884,
+   "lat": 50.1357,
+   "lon": 22.0671,
    "stadion": "Stadion w Stobiernej",
    "adres": "Stobierna 1, Stobierna",
    "pojemnosc": null,
@@ -9695,8 +9638,8 @@
    "nazwaZrodlo": "Błękitni Siedlanka",
    "kolizja": false,
    "miasto": "Siedlanka",
-   "lat": 50.2709,
-   "lon": 22.4252,
+   "lat": 50.2589,
+   "lon": 21.6749,
    "stadion": "Stadion LKS Błękitni",
    "adres": "Siedlanka 192a",
    "pojemnosc": null,
@@ -10037,7 +9980,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1993,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1110",
@@ -10089,11 +10032,7 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": "1032",
-   "barwyHerbu": [
-    "#f0f0f0",
-    "#d0f0f0"
-   ]
+   "herb": null
   },
   "6048": {
    "id": "6048",
@@ -10208,7 +10147,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1994,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6061",
@@ -10721,8 +10660,8 @@
    "nazwaZrodlo": "KS Bystrzyca",
    "kolizja": false,
    "miasto": "Olchowa",
-   "lat": 50.0673,
-   "lon": 22.8108,
+   "lat": 50.0554,
+   "lon": 21.7599,
    "stadion": "Stadion LKS Olchovia",
    "adres": "Olchowa 92",
    "pojemnosc": 150,
@@ -11235,7 +11174,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1167",
+   "barwyHerbu": [
+    "#101010",
+    "#f0f0f0"
+   ]
   },
   "1242": {
    "id": "1242",
@@ -11392,7 +11335,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 2004,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1248",
@@ -11440,7 +11383,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1062",
+   "barwyHerbu": [
+    "#f0f0f0",
+    "#d0f0f0"
+   ]
   },
   "10017": {
    "id": "10017",
@@ -11477,7 +11424,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1951,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6007",
@@ -11525,7 +11472,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1982,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6009",
@@ -11729,7 +11676,7 @@
    "miasto": "Polańczyk",
    "lat": 49.3721,
    "lon": 22.4298,
-   "stadion": "Stadion Osir w Polańczyk",
+   "stadion": "Stadion Osir w Polańczyku",
    "adres": "Bieszczadzka 17, 38-610 Polańczyk",
    "pojemnosc": 200,
    "oswietlenie": "nein",
@@ -11809,7 +11756,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1969,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6002",
@@ -11858,7 +11805,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1999,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6004",
@@ -11883,7 +11830,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 2000,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1267",
@@ -11948,8 +11895,8 @@
    "nazwaZrodlo": "Zgoda II Zarszyn",
    "kolizja": false,
    "miasto": "Zarszyn",
-   "lat": 49.5598,
-   "lon": 21.5201,
+   "lat": 49.5832,
+   "lon": 22.015,
    "stadion": null,
    "adres": null,
    "pojemnosc": null,
@@ -12056,7 +12003,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/estadio-ka%25C5%25BAmierz-bernab%25C3%25A9u/stadion-86381.html",
    "wymiary": null,
-   "rok": 1975,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6003",
@@ -12081,7 +12028,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 2008,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6010",
@@ -12154,7 +12101,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1960,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1303",
@@ -12228,7 +12175,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1980,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1075",
@@ -12590,7 +12537,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1972,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "5996",
@@ -12805,7 +12752,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1968,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1285",
@@ -13206,25 +13153,6 @@
     "#ffd700"
    ],
    "barwyZ": "pl.wikipedia: Czuwaj Przemyśl (piłka nożna) („biało-żółto-czerwone”; odcienie przybliżone wg opisu)",
-   "stroje": [
-    {
-     "nazwa": "Domowy",
-     "baza": "#46322b",
-     "dodatek": "#46322b",
-     "wzor": "jednolity",
-     "spodenki": "#46322b",
-     "getry": "#46322b"
-    },
-    {
-     "nazwa": "Wyjazdowy",
-     "baza": "#ca0000",
-     "dodatek": "#ca0000",
-     "wzor": "jednolity",
-     "spodenki": "#ca0000",
-     "getry": "#ca0000"
-    }
-   ],
-   "strojeZ": "pl.wikipedia (infoboks): Czuwaj Przemyśl (piłka nożna)",
    "herbZ": "herb pierwszej drużyny (Czuwaj Przemyśl)"
   },
   "1326": {
@@ -13245,7 +13173,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1326",
+   "barwyHerbu": [
+    "#101010",
+    "#f0f0f0"
+   ]
   },
   "1318": {
    "id": "1318",
@@ -13333,7 +13265,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1323",
+   "barwyHerbu": [
+    "#1010b0",
+    "#101090"
+   ]
   },
   "1182": {
    "id": "1182",
@@ -13401,7 +13337,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1194",
+   "barwyHerbu": [
+    "#30b010",
+    "#f0f0f0"
+   ]
   },
   "1244": {
    "id": "1244",
@@ -13655,7 +13595,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "6730",
+   "barwyHerbu": [
+    "#101010",
+    "#f0f0f0"
+   ]
   },
   "1108": {
    "id": "1108",
@@ -13735,8 +13679,8 @@
    "nazwaZrodlo": "Tanew Wola Wielka",
    "kolizja": false,
    "miasto": "Wola Wielka",
-   "lat": 50.0811,
-   "lon": 21.3423,
+   "lat": 50.3096,
+   "lon": 23.3938,
    "stadion": "Boisko LKS Tanew",
    "adres": "Wola Wielka 142a",
    "pojemnosc": 400,
@@ -13771,7 +13715,11 @@
    "rok": 1983,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "1104",
+   "barwyHerbu": [
+    "#f0f0f0",
+    "#d0d0d0"
+   ]
   },
   "1311": {
    "id": "1311",
@@ -13860,7 +13808,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Podkarpackie/1801/informacje/Boisko_Sportowe_w_Zalesiu/",
    "wymiary": "95 x 55",
-   "rok": 1993,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1312",
@@ -13981,7 +13929,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 2002,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6137",
@@ -14128,7 +14076,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski/stadion-4693.html",
    "wymiary": null,
-   "rok": 1972,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6136",
@@ -14219,12 +14167,12 @@
    "miasto": "Strzyżów",
    "lat": 49.8702,
    "lon": 21.7856,
-   "stadion": "Stadion Pojemność Strzyżów",
-   "adres": "1 Maja 6, 38-100 Strzyżów",
-   "pojemnosc": 1000,
-   "oswietlenie": "nein",
-   "nawierzchnia": "Naturrasen",
-   "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-strzy%2526%2523380%25F3w/stadion-21982.html",
+   "stadion": null,
+   "adres": null,
+   "pojemnosc": null,
+   "oswietlenie": null,
+   "nawierzchnia": null,
+   "pojemnoscZ": null,
    "wymiary": null,
    "rok": null,
    "przydomek": null,
@@ -14246,7 +14194,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1999,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1202",
@@ -14309,8 +14257,8 @@
    "nazwaZrodlo": "Sokół Grodzisko",
    "kolizja": false,
    "miasto": "Grodzisko",
-   "lat": 49.914,
-   "lon": 22.6067,
+   "lat": 49.9145,
+   "lon": 21.7192,
    "stadion": "PSK \"Sokół\" Grodzisko",
    "adres": "Grodzisko 163 brak, Grodzisko",
    "pojemnosc": 100,
@@ -14649,8 +14597,8 @@
    "nazwaZrodlo": "GKS Trzebownisko/KS Stobierna II",
    "kolizja": false,
    "miasto": "Stobierna",
-   "lat": 50.0299,
-   "lon": 21.4884,
+   "lat": 50.1357,
+   "lon": 22.0671,
    "stadion": null,
    "adres": null,
    "pojemnosc": null,
@@ -14813,8 +14761,8 @@
    "nazwaZrodlo": "ŁKS Łukawiec",
    "kolizja": false,
    "miasto": "Łukawiec",
-   "lat": 50.0766,
-   "lon": 23.1182,
+   "lat": 50.1052,
+   "lon": 22.1015,
    "stadion": "Stadion Wiejski",
    "adres": "Łukawiec 248A",
    "pojemnosc": 300,
@@ -14847,7 +14795,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-szarotka-rogozno/stadion-84960.html",
    "wymiary": null,
-   "rok": 1948,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "1160",
@@ -15357,7 +15305,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "8134",
+   "barwyHerbu": [
+    "#d01030",
+    "#f0f0f0"
+   ]
   },
   "7638": {
    "id": "7638",
@@ -15441,7 +15393,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "7633",
+   "barwyHerbu": [
+    "#f01010",
+    "#d01010"
+   ]
   },
   "6070": {
    "id": "6070",
@@ -15747,7 +15703,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1983,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6154",
@@ -16085,7 +16041,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "8054",
+   "barwyHerbu": [
+    "#101010",
+    "#f0f0f0"
+   ]
   },
   "6045": {
    "id": "6045",
@@ -16102,7 +16062,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1945,
+   "rok": null,
    "przydomek": null,
    "wiki": null,
    "herb": "6045",
@@ -16655,10 +16615,10 @@
    "lon": 22.3551,
    "stadion": "Boisko PUKS",
    "adres": "Jelna 142a",
-   "pojemnosc": 500,
-   "oswietlenie": "nein",
-   "nawierzchnia": "Naturrasen",
-   "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-parafialny/stadion-86998.html",
+   "pojemnosc": null,
+   "oswietlenie": null,
+   "nawierzchnia": null,
+   "pojemnoscZ": null,
    "wymiary": null,
    "rok": null,
    "przydomek": null,

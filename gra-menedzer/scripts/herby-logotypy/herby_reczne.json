@@ -1,1 +1,6 @@
-{}
+{
+ "_opis": "Źródła herbów znalezione ręcznie (tylko publiczne strony). woj → id drużyny (regiowyniki) → url (plik herbu), strona (gdzie opublikowany jako herb klubu), opis. pominFutbolowo: profil z futbolowo.json należy do innego klubu.",
+ "podkarpackie": {
+  "1032": {"pominFutbolowo": true, "powod": "futbolowo.json przypisało profil GKS Zarzecze (klub 38476, inny klub niż KP Zarzecze)"}
+ }
+}

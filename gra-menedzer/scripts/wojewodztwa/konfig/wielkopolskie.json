@@ -34,6 +34,7 @@
     ],
     "mlodziezowcy": {
       "IV": 1,
+      "V": 1,
       "OKR": 0,
       "A": 0,
       "B": 0
@@ -64,8 +65,8 @@
   "reguly": {
     "IV>V": {
       "awans": 1,
-      "spadekMin": 2,
-      "opis": "Mistrzowie 3 grup Piątej ligi awansują; wicemistrzowie i najniżej sklasyfikowany nie spadający zespół IV ligi grają dwustopniowy baraż (półfinał i finał, gospodarzem czwartoligowiec lub lepszy bilans) o 1 miejsce; z IV ligi spadają 17.–18. + po 1 za każdego wielkopolskiego spadkowicza z 3. ligi (zał. 1 WZPN 2026/27, I–II).",
+      "spadekMin": 1,
+      "opis": "Mistrzowie 3 grup Piątej ligi awansują; wicemistrzowie i najniżej sklasyfikowany nie spadający zespół IV ligi grają dwustopniowy baraż (półfinał i finał, gospodarzem czwartoligowiec lub lepszy bilans) o 1 miejsce; z IV ligi spadają 17.–18. — o 1 mniej, gdy wicemistrz wygra baraż o 3. ligę, i o 1 więcej za każdego wielkopolskiego spadkowicza z 3. ligi (zał. 1 WZPN 2026/27, I.3–4).",
       "baraz": {
         "od": 2,
         "do": 2,

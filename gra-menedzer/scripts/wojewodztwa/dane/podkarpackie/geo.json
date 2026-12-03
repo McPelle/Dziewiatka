@@ -535,11 +535,12 @@
  },
  "1006": {
   "miasto": "Stobierna",
-  "lat": 50.0299,
-  "lon": 21.4884,
+  "lat": 50.1357,
+  "lon": 22.0671,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "1004": {
   "miasto": "Rakszawa",
@@ -584,11 +585,12 @@
  },
  "1017": {
   "miasto": "Zaczernie",
-  "lat": 50.0525,
-  "lon": 21.3384,
+  "lat": 50.093,
+  "lon": 21.996,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "6161": {
   "miasto": "Jasionka",
@@ -781,11 +783,12 @@
  },
  "6147": {
   "miasto": "Lipa",
-  "lat": 49.6978,
-  "lon": 22.3818,
+  "lat": 50.6937,
+  "lon": 22.0638,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "1121": {
   "miasto": "Kotowa Wola",
@@ -1421,11 +1424,12 @@
  },
  "1080": {
   "miasto": "Nowosielce",
-  "lat": 50.0586,
-  "lon": 22.4024,
+  "lat": 49.5651,
+  "lon": 22.0759,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "1069": {
   "miasto": "Izdebki",
@@ -1781,11 +1785,12 @@
  },
  "6132": {
   "miasto": "Trzciana",
-  "lat": 50.3017,
-  "lon": 21.3419,
+  "lat": 50.0721,
+  "lon": 21.8394,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "943": {
   "miasto": "Rzeszów",
@@ -1864,11 +1869,12 @@
  },
  "6108": {
   "miasto": "Stobierna",
-  "lat": 50.0299,
-  "lon": 21.4884,
+  "lat": 50.1357,
+  "lon": 22.0671,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "1152": {
   "miasto": "Krzemienica",
@@ -1946,11 +1952,12 @@
  },
  "6072": {
   "miasto": "Siedlanka",
-  "lat": 50.2709,
-  "lon": 22.4252,
+  "lat": 50.2589,
+  "lon": 21.6749,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "6091": {
   "miasto": "Wola Chorzelowska",
@@ -2288,11 +2295,12 @@
  },
  "7387": {
   "miasto": "Olchowa",
-  "lat": 50.0673,
-  "lon": 22.8108,
+  "lat": 50.0554,
+  "lon": 21.7599,
   "zrodlo": "obiekt",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "1211": {
   "miasto": "Brzeźnica",
@@ -2715,11 +2723,12 @@
  },
  "10018": {
   "miasto": "Zarszyn",
-  "lat": 49.5598,
-  "lon": 21.5201,
+  "lat": 49.5832,
+  "lon": 22.015,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "5997": {
   "miasto": "Odrzechowa",
@@ -3315,11 +3324,12 @@
  },
  "1315": {
   "miasto": "Wola Wielka",
-  "lat": 50.0811,
-  "lon": 21.3423,
+  "lat": 50.3096,
+  "lon": 23.3938,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "1104": {
   "miasto": "Ruda Różaniecka",
@@ -3510,11 +3520,12 @@
  },
  "1209": {
   "miasto": "Grodzisko",
-  "lat": 49.914,
-  "lon": 22.6067,
+  "lat": 49.9145,
+  "lon": 21.7192,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "6322": {
   "miasto": "Połomia",
@@ -3626,11 +3637,12 @@
  },
  "10047": {
   "miasto": "Stobierna",
-  "lat": 50.0299,
-  "lon": 21.4884,
+  "lat": 50.1357,
+  "lon": 22.0671,
   "zrodlo": "nazwa klubu",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "6104": {
   "miasto": "Kosina",
@@ -3682,11 +3694,12 @@
  },
  "1161": {
   "miasto": "Łukawiec",
-  "lat": 50.0766,
-  "lon": 23.1182,
+  "lat": 50.1052,
+  "lon": 22.1015,
   "zrodlo": "obiekt=nazwa",
   "powiat": "",
-  "niejednoznaczne": false
+  "niejednoznaczne": false,
+  "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"
  },
  "1160": {
   "miasto": "Rogóżno",

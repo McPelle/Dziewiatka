@@ -1388,17 +1388,7 @@
   "url": "https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-strzy%2526%2523380%25F3w/stadion-21982.html"
  },
  "6126": {},
- "10022": {
-  "pojemnosc": 1000,
-  "siedzace": null,
-  "nawierzchnia": "Naturrasen",
-  "biezn": "vorhanden, ungenutzt",
-  "oswietlenie": "nein",
-  "obiekt": "Stadion Pojemność Strzyżów",
-  "adres": "1 Maja 6, 38-100 Strzyżów",
-  "klub": "MKS Wisłok Strzyżów",
-  "url": "https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-strzy%2526%2523380%25F3w/stadion-21982.html"
- },
+ "10022": {},
  "1202": {},
  "6127": {},
  "6128": {},
@@ -1540,17 +1530,7 @@
  "1131": {},
  "1135": {},
  "6033": {},
- "1128": {
-  "pojemnosc": 500,
-  "siedzace": null,
-  "nawierzchnia": "Naturrasen",
-  "biezn": "nicht vorhanden",
-  "oswietlenie": "nein",
-  "obiekt": "Stadion Parafialny",
-  "adres": "Jelna 142A, 37-310 Jelna",
-  "klub": "Parafialny Uczniowski KS Francesco Jelna",
-  "url": "https://www.europlan-online.de/stadion-parafialny/stadion-86998.html"
- },
+ "1128": {},
  "6725": {},
  "6032": {}
 }

@@ -495,7 +495,16 @@
   ]
  },
  "9249": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9249",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/5/4dd29c7f5c03ff5934368f37af8dac3a2debe1.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://ekoball1998.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Ekoball Sanok”",
+  "kolory": [
+   "#10f010",
+   "#f0f0f0"
+  ]
  },
  "992": {
   "status": "nowy",
@@ -885,7 +894,16 @@
   ]
  },
  "9253": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9253",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/b/f/61449d9034b8d33dde3aa960ad9bc474018a79.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://dapjuniorzy.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „DAP Dębica”",
+  "kolory": [
+   "#d07030",
+   "#f0f0f0"
+  ]
  },
  "1216": {
   "status": "nowy",
@@ -1341,6 +1359,8 @@
   "status": "nowy",
   "klucz": "8731",
   "zrodlo": "https://static.futbolowo.pl/assets/300/1/2/bef280b51330894c7b28fad1653e53138ddfab.jpg",
+  "zrodloTyp": "futbolowo",
+  "strona": "https://huragangniewczyna.futbolowo.pl/club/38476",
   "kolory": [
    "#f0f0f0",
    "#d0f0f0"
@@ -1374,7 +1394,16 @@
   ]
  },
  "980": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "980",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/e/b/44d0962b9c6389d5808eb4ea94ccd67a0c53de.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lksmiekisz-nowy.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „LKS Miękisz Nowy”",
+  "kolory": [
+   "#f0f0f0",
+   "#1070b0"
+  ]
  },
  "1098": {
   "status": "nowy",
@@ -2268,13 +2297,8 @@
   ]
  },
  "1032": {
-  "status": "nowy",
-  "klucz": "1032",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/1/2/bef280b51330894c7b28fad1653e53138ddfab.jpg",
-  "kolory": [
-   "#f0f0f0",
-   "#d0f0f0"
-  ]
+  "status": "brak",
+  "uwaga": "futbolowo.json przypisało profil GKS Zarzecze (inny klub) — odrzucone (herby-logotypy)"
  },
  "6048": {
   "status": "nowy",
@@ -2679,7 +2703,16 @@
   ]
  },
  "1167": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "1167",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/2/c/463d8e840413cc1b3ea0eec69722941f56e49f.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://wesolaz.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „LKS Wesoła Zadąbrowie”",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
  },
  "1242": {
   "status": "nowy",
@@ -2742,7 +2775,16 @@
   "status": "brak"
  },
  "1062": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "1062",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/c/0/ae282b5b780f90ef4f97a1243db26b312bcabc.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lkssanovia.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Sanovia Michałówka”",
+  "kolory": [
+   "#f0f0f0",
+   "#d0f0f0"
+  ]
  },
  "10017": {
   "status": "brak"
@@ -2823,7 +2865,16 @@
   ]
  },
  "8501": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "8501",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/d/0552e1aa21aca341909f93e4a5c21046138616.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://mtssanmrzyglod.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „MTS San Mrzygłód”",
+  "kolory": [
+   "#10b050",
+   "#303030"
+  ]
  },
  "1274": {
   "status": "nowy",
@@ -3333,7 +3384,16 @@
   "status": "brak"
  },
  "1326": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "1326",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/7/8e3ec66486d77bd0fee3ec14fe98e1a0a63218.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://walawa1993.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Walawianka Walawa”",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
  },
  "1318": {
   "status": "nowy",
@@ -3354,10 +3414,28 @@
   ]
  },
  "1332": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "1332",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/5/7/ac9e4baed8a68ed85e3ddcfd3a15b111310557.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lkscresoviakalnikow.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „LKS Cresovia Kalników”",
+  "kolory": [
+   "#103070",
+   "#10f010"
+  ]
  },
  "1323": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "1323",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/9/3d0da588c131b208672ab7d18310928e4ce722.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://radaorzechowce.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Rada Orzechowce”",
+  "kolory": [
+   "#1010b0",
+   "#101090"
+  ]
  },
  "1182": {
   "status": "nowy",
@@ -3378,7 +3456,16 @@
   ]
  },
  "1194": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "1194",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/b/7041790188d46d4ce3ed15124a6c9efdf2759d.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://piastnowosielcejuniorzy.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Piast Nowosielce”",
+  "kolory": [
+   "#30b010",
+   "#f0f0f0"
+  ]
  },
  "1244": {
   "status": "nowy",
@@ -3456,10 +3543,28 @@
   ]
  },
  "1338": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "1338",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/0/44d3821053cb66d22a6cdae10ba93ba017cc1c.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://blekitnimackowkaa.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Błękitni Maćkówka”",
+  "kolory": [
+   "#90d0f0",
+   "#101010"
+  ]
  },
  "6730": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "6730",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/9/e2538245ecfabf2cab7a4b20329d2c15729577.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://wojakkramarzowka.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Wojak Kramarzówka”",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
  },
  "1108": {
   "status": "nowy",
@@ -3498,7 +3603,16 @@
   ]
  },
  "1104": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "1104",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/f/a/535dde05fdf75cf8e88680e78cf784035f43f1.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://rudaroztoczerks.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Roztocze Ruda Różaniecka”",
+  "kolory": [
+   "#f0f0f0",
+   "#d0d0d0"
+  ]
  },
  "1311": {
   "status": "nowy",
@@ -4044,7 +4158,16 @@
   "status": "brak"
  },
  "8134": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "8134",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/a/9/67071df85936b9257810eec7efb272887743c8.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://madrasgoleszow1.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Madras Goleszów”",
+  "kolory": [
+   "#d01030",
+   "#f0f0f0"
+  ]
  },
  "7638": {
   "status": "brak"
@@ -4062,7 +4185,16 @@
   ]
  },
  "7633": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "7633",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/0/4/b5e1815b45897dff7ed68400c94f033065e0b0.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://lksapollodulczamala.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „Apollo Dulcza Mała”",
+  "kolory": [
+   "#f01010",
+   "#d01010"
+  ]
  },
  "6070": {
   "status": "nowy",
@@ -4293,7 +4425,16 @@
   ]
  },
  "8054": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "8054",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/d/e/c4880790c9008ed32411832e8bfa844012b41e.jpg",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://ksherosi.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „KS Herosi Krzaki-Słomiana”",
+  "kolory": [
+   "#101010",
+   "#f0f0f0"
+  ]
  },
  "6045": {
   "status": "nowy",

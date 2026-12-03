@@ -61,8 +61,8 @@
   "reguly": {
     "IV>OKR": {
       "awans": 1,
-      "spadekMin": 5,
-      "opis": "Mistrzowie 5 okręgówek (podokręgów) awansują + zwycięzca baraży 4 najlepszych wicemistrzów (półfinały 1–4, 2–3 i finał, jeden mecz, dogrywka i karne); z IV ligi spadają 14.–18. (Regulamin PZPN Rzeszów 2026/27, IV liga ust. 6).",
+      "spadekMin": 4,
+      "opis": "Mistrzowie 5 okręgówek (podokręgów) awansują + zwycięzca baraży 4 najlepszych wicemistrzów (półfinały 1–4, 2–3 i finał, jeden mecz, dogrywka i karne); z IV ligi spadają bazowo 14.–18., a liczba spadkowiczów rośnie o spadki z III ligi i maleje przy awansie wicemistrza przez baraże PZPN — co najmniej 15.–18. (Regulamin Podkarpackiego ZPN 2026/27, IV liga ust. 6 pkt 2–3).",
       "baraz": {
         "od": 2,
         "do": 2,
@@ -75,7 +75,7 @@
     "OKR>A": {
       "awans": 1,
       "spadekMin": 3,
-      "opis": "Mistrzowie grup klasy A awansują do okręgówki swojego podokręgu (Krosno: 1 z grupy; Rzeszów: 1.–2.); z okręgówki spadają 14.–16.",
+      "opis": "Mistrzowie grup klasy A awansują do okręgówki swojego podokręgu (Krosno: 1 z grupy; Rzeszów: 1.–2.); z okręgówki spadają 14.–16. (Rzeszów: uchwała podokręgu pkt 6; liczba może wzrosnąć przy spadkach z IV ligi).",
       "podokregi": [
         {
           "wzor": "Rzeszów",
@@ -135,8 +135,8 @@
   ],
   "sasiad": "Ukraina",
   "braki": [
-    "Zasady awansów klas A/B — uchwały podokręgów (częściowo w PDF podokręgów, niepobierane automatycznie).",
-    "Regulamin PP Podkarpackiego ZPN 2026/27 — nie analizowany: struktura pucharu z regiowyniki.pl (podokręgi → etap wojewódzki)."
+    "Zasady awansów klas A/B: pobrano uchwałę Podokręgu Rzeszów (2026/27) i zasady Krosno/Dębica 2025/26; Jarosław i Stalowa Wola — brak opublikowanych PDF (przydział grup wg nazwy podokręgu i położenia klubów).",
+    "Nagrody za mistrzostwa lig — brak potwierdzonych źródeł (tylko nagrody PP wg regulaminu)."
   ],
   "tabeleZpn": {
     "Klasa_okregowa/Debica": "https://podkarpackizpn.pl/wp-content/uploads/2026/08/Debica_-Klasa-okregowa",
@@ -305,8 +305,22 @@
     },
     "zrodla": [
       "pl.wikipedia: Igloopol Dębica, sekcja „Derby Dębicy” (kibice obu klubów zwaśnieni)",
-      "en.wikipedia: Polonia Przemyśl — kibice sympatyzują z Wisłą Kraków; największy rywal: Czuwaj Przemyśl (derby)"
-    ]
+      "en.wikipedia: Polonia Przemyśl — kibice sympatyzują z Wisłą Kraków; największy rywal: Czuwaj Przemyśl (derby)",
+      "Polonia Przemyśl — zgoda ze Stalą Rzeszów: symetria wpisu Stali Rzeszów w danych gry (grupyKibicow.ts)"
+    ],
+    "grupy": {
+      "Polonia Przemyśl": {
+        "zgody": [
+          "Stal Stalowa Wola",
+          "Stal Rzeszów"
+        ],
+        "kosy": [
+          "Hutnik Kraków",
+          "Resovia",
+          "JKS 1909 Jarosław"
+        ]
+      }
+    }
   },
   "miasta": {
     "GKS Zarzecze-Dębowiec": "Dębowiec",

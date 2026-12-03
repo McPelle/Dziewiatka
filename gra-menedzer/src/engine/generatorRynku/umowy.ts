@@ -32,7 +32,9 @@ export function kwotaAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Klub
   // Efekt długości kontraktu (sezon.ts → cenaKupna: 0,1–1,3 wartości) łagodzony do 0,6–1,4 — mnożnik szczebla z kalibracji
   // był dostrojony do samej wartości rynkowej, a w niższych ligach większość umów kończy się w ciągu roku (laboratorium przed/po).
   const w = Math.max(1, wartosc(z)), wsp = cenaKupna(s, z.id) / w;
-  return Math.round(w * (0.5 + 0.5 * wsp / 0.75) * weteranNizej * zSzczebla(KALIBRACJA.cenaTransferuAI, kupiec.poziom) / 100) * 100;
+  const kw = Math.round(w * (0.5 + 0.5 * wsp / 0.75) * weteranNizej * zSzczebla(KALIBRACJA.cenaTransferuAI, kupiec.poziom) / 100) * 100;
+  // klub amatorski (okręgówka i niżej) nie płaci „ligowych” kwot — najwyżej kilka tysięcy (budżet z gminy i od sponsora)
+  return kupiec.poziom >= 6 ? Math.min(kw, Math.round(3000 * (0.6 + kupiec.renoma) / 100) * 100) : kw;
 }
 
 /** Pełne warunki umowy AI↔AI (null = klub amatora nie zgodził się na odejście). `presja` > 1 — licytacja podbiła cenę. */

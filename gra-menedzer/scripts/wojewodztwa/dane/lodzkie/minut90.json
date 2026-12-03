@@ -8,7 +8,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=79&id_sezon=109",
    "rok": 1977,
    "zalozenie": "26 listopada 1977",
-   "barwy": "biało-zielono-czarne"
+   "barwy": "biało-zielono-czarne",
+   "pojemnosc": 5238,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "2000 lx"
   }
  },
  "8045": {
@@ -18,7 +21,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=941&id_sezon=109",
-   "barwy": "Adres: Wojsławice 101, 98-220 Zduńska Wola",
    "oswietlenie": "brak"
   }
  },
@@ -29,7 +31,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=22453&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -40,7 +41,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=19840&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -53,7 +53,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=333&id_sezon=109",
    "rok": 1979,
    "zalozenie": "25 sierpnia 1979",
-   "barwy": "żółto-niebieskie"
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 8000,
+   "wymiary": "104 x 74 m",
+   "oswietlenie": "brak"
   }
  },
  "4125": {
@@ -63,7 +66,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=437&id_sezon=109",
-   "barwy": "niebiesko-biało-zielone"
+   "barwy": "niebiesko-biało-zielone",
+   "pojemnosc": 6000,
+   "oswietlenie": "brak"
   }
  },
  "4036": {
@@ -84,7 +89,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4543&id_sezon=109",
-   "barwy": "czerwono-czarne"
+   "barwy": "czerwono-czarne",
+   "pojemnosc": 1000,
+   "wymiary": "90 x 45 m",
+   "oswietlenie": "brak"
   }
  },
  "3997": {
@@ -94,7 +102,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=37&id_sezon=109",
-   "barwy": "czerwono-biało-czerwone"
+   "barwy": "czerwono-biało-czerwone",
+   "pojemnosc": 4700,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "3985": {
@@ -118,7 +129,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4036&id_sezon=109",
-   "barwy": "Adres: Tuszyńska 99, Wiśniowa Góra (klub); Rokicińska 450 (stadion)",
    "oswietlenie": "brak"
   }
  },
@@ -129,7 +139,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1623&id_sezon=109",
-   "barwy": "żółto-niebiesko-białe"
+   "barwy": "żółto-niebiesko-białe",
+   "pojemnosc": 2000,
+   "wymiary": "108 x 60 m",
+   "oswietlenie": "brak"
   }
  },
  "3968": {
@@ -139,7 +152,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1355&id_sezon=109",
-   "barwy": "biało-niebiesko-czerwone"
+   "barwy": "biało-niebiesko-czerwone",
+   "pojemnosc": 600,
+   "wymiary": "90 x 55 m",
+   "oswietlenie": "brak"
   }
  },
  "3953": {
@@ -149,7 +165,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=31&id_sezon=109",
-   "barwy": "czarno-białe"
+   "barwy": "czarno-białe",
+   "pojemnosc": 2000,
+   "oswietlenie": "brak"
   }
  },
  "3951": {
@@ -161,7 +179,9 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=49&id_sezon=109",
    "rok": 1909,
    "zalozenie": "22 maja 1909",
-   "barwy": "biało-czerwone"
+   "barwy": "biało-czerwone",
+   "pojemnosc": 1000,
+   "oswietlenie": "brak"
   }
  },
  "3949": {
@@ -171,7 +191,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1856&id_sezon=109",
-   "barwy": "żółto-niebieskie"
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "100 x 61 m",
+   "oswietlenie": "brak"
   }
  },
  "375": {
@@ -183,7 +206,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=18098&id_sezon=109",
    "rok": 2014,
    "zalozenie": "30 czerwca 2014",
-   "barwy": "żółto-niebieskie"
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 3500,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "370": {
@@ -193,7 +219,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1574&id_sezon=109",
-   "barwy": "zielono-białe"
+   "barwy": "zielono-białe",
+   "pojemnosc": 2000,
+   "wymiary": "104 x 70 m",
+   "oswietlenie": "brak"
   }
  },
  "8940": {
@@ -203,7 +232,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=25803&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -214,7 +242,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=24920&id_sezon=109",
-   "barwy": "Adres: Obywatelska 128/152/11, 94-104 Łódź-Polesie",
    "oswietlenie": "brak"
   }
  },
@@ -225,7 +252,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=24234&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -236,7 +262,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=23324&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -247,7 +272,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=19886&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -260,7 +284,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=8113&id_sezon=109",
    "rok": 1946,
    "zalozenie": "1 września 1946",
-   "barwy": "niebiesko-biało-zielone"
+   "barwy": "niebiesko-biało-zielone",
+   "pojemnosc": 600,
+   "wymiary": "102 x 67 m",
+   "oswietlenie": "brak"
   }
  },
  "4249": {
@@ -270,7 +297,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=15988&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -281,7 +307,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1039&id_sezon=109",
-   "barwy": "czerwono-zielono-czerwone"
+   "barwy": "czerwono-zielono-czerwone",
+   "pojemnosc": 800,
+   "wymiary": "98 x 60 m",
+   "oswietlenie": "brak"
   }
  },
  "4126": {
@@ -291,7 +320,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=959&id_sezon=109",
-   "barwy": "niebiesko-białe"
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 150,
+   "wymiary": "120 x 55 m",
+   "oswietlenie": "brak"
   }
  },
  "4109": {
@@ -301,7 +333,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=35&id_sezon=109",
-   "barwy": "niebiesko-białe"
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 700,
+   "oswietlenie": "brak"
   }
  },
  "3976": {
@@ -311,7 +345,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4318&id_sezon=109",
-   "barwy": "niebiesko-czerwono-zielone"
+   "barwy": "niebiesko-czerwono-zielone",
+   "pojemnosc": 200,
+   "wymiary": "110 x 60 m",
+   "oswietlenie": "brak"
   }
  },
  "3975": {
@@ -323,7 +360,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=326&id_sezon=109",
    "rok": 1906,
    "zalozenie": "26 maja 1906",
-   "barwy": "biało-fioletowe"
+   "barwy": "biało-fioletowe",
+   "pojemnosc": 5000,
+   "wymiary": "104 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "383": {
@@ -335,7 +375,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=1839&id_sezon=109",
    "rok": 1946,
    "zalozenie": "5 maja 1946",
-   "barwy": "błękitno-białe"
+   "barwy": "błękitno-białe",
+   "pojemnosc": 564,
+   "wymiary": "105 x 67 m",
+   "oswietlenie": "300 lx"
   }
  },
  "3959": {
@@ -345,7 +388,10 @@
   "dopasowanie": 0.67,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1277&id_sezon=109",
-   "barwy": "biało-zielono-czerwone"
+   "barwy": "biało-zielono-czerwone",
+   "pojemnosc": 4000,
+   "wymiary": "106 x 64 m",
+   "oswietlenie": "brak"
   }
  },
  "8752": {
@@ -355,7 +401,6 @@
   "dopasowanie": "eliminacja",
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=25078&id_sezon=109",
-   "barwy": "Adres: Odrowąża 1, 91-134 Łódź",
    "oswietlenie": "brak"
   }
  },
@@ -366,7 +411,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=26948&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -377,7 +421,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=874&id_sezon=109",
-   "barwy": "czerwono-białe"
+   "barwy": "czerwono-białe",
+   "pojemnosc": 5000,
+   "oswietlenie": "brak"
   }
  },
  "6906": {
@@ -387,7 +433,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=12057&id_sezon=109",
-   "barwy": "Adres: Nowowiejska 5/7, 97-200 Tomaszów Mazowiecki",
    "oswietlenie": "brak"
   }
  },
@@ -398,7 +443,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1630&id_sezon=109",
-   "barwy": "żółto-niebieskie"
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "103 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "4088": {
@@ -419,7 +467,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1666&id_sezon=109",
-   "barwy": "biało-czerwone"
+   "barwy": "biało-czerwone",
+   "pojemnosc": 800,
+   "wymiary": "97 x 47 m",
+   "oswietlenie": "brak"
   }
  },
  "3992": {
@@ -440,7 +491,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4354&id_sezon=109",
-   "barwy": "niebiesko-zielone"
+   "barwy": "niebiesko-zielone",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "3986": {
@@ -461,7 +515,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1817&id_sezon=109",
-   "barwy": "granatowo-biało-granatowe"
+   "barwy": "granatowo-biało-granatowe",
+   "pojemnosc": 1500,
+   "oswietlenie": "brak"
   }
  },
  "382": {
@@ -471,7 +527,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1820&id_sezon=109",
-   "barwy": "niebiesko-biało-zielone"
+   "barwy": "niebiesko-biało-zielone",
+   "pojemnosc": 1000,
+   "wymiary": "106 x 86 m",
+   "oswietlenie": "brak"
   }
  },
  "373": {
@@ -483,7 +542,9 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=1316&id_sezon=109",
    "rok": 1992,
    "zalozenie": "7 stycznia 1992",
-   "barwy": "zielono-żółte"
+   "barwy": "zielono-żółte",
+   "pojemnosc": 2000,
+   "oswietlenie": "brak"
   }
  },
  "1467": {
@@ -504,30 +565,7 @@
   "dopasowanie": 0.67,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=25567&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
-  }
- },
- "3988": {
-  "id": "4350",
-  "nazwa90": "Gerlach Drzewica",
-  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
-  "dopasowanie": 0.6,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=4350&id_sezon=109",
-   "barwy": "żółto-niebieskie"
-  }
- },
- "4206": {
-  "id": "16049",
-  "nazwa90": "EBE SPN Bełchatów",
-  "grupa90": "Klasa okręgowa 2026/2027, grupa: Piotrków Trybunalski",
-  "dopasowanie": "eliminacja",
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=16049&id_sezon=109",
-   "rok": 2011,
-   "zalozenie": "15 listopada 2011",
-   "barwy": "biało-zielono-czarne"
   }
  },
  "8385": {
@@ -537,7 +575,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=24319&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -548,7 +585,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=21754&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -559,7 +595,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=23535&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -570,7 +605,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=8420&id_sezon=109",
-   "barwy": "biało-zielone"
+   "barwy": "biało-zielone",
+   "pojemnosc": 2000,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
   }
  },
  "4170": {
@@ -582,7 +620,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=15182&id_sezon=109",
    "rok": 1993,
    "zalozenie": "1 maja 1993",
-   "barwy": "pomarańczowo-czarne"
+   "barwy": "pomarańczowo-czarne",
+   "pojemnosc": 500,
+   "wymiary": "92 x 57 m",
+   "oswietlenie": "brak"
   }
  },
  "4166": {
@@ -603,7 +644,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1314&id_sezon=109",
-   "barwy": "zielono-czerwono-niebiesko-białe"
+   "barwy": "zielono-czerwono-niebiesko-białe",
+   "pojemnosc": 1500,
+   "wymiary": "106 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "4009": {
@@ -613,7 +657,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1496&id_sezon=109",
-   "barwy": "zielono-czarno-czerwone"
+   "barwy": "zielono-czarno-czerwone",
+   "pojemnosc": 3000,
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
   }
  },
  "4008": {
@@ -623,7 +670,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4047&id_sezon=109",
-   "barwy": "czerwono-zielone"
+   "barwy": "czerwono-zielone",
+   "pojemnosc": 1000,
+   "wymiary": "100 x 50 m",
+   "oswietlenie": "brak"
   }
  },
  "4005": {
@@ -633,7 +683,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=14478&id_sezon=109",
-   "barwy": "niebiesko-biało-czerwone"
+   "barwy": "niebiesko-biało-czerwone",
+   "wymiary": "110 x 55 m",
+   "oswietlenie": "brak"
   }
  },
  "4000": {
@@ -645,7 +697,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=1380&id_sezon=109",
    "rok": 1948,
    "zalozenie": "15 grudnia 1948",
-   "barwy": "czerwono-biało-czerwone"
+   "barwy": "czerwono-biało-czerwone",
+   "pojemnosc": 304,
+   "wymiary": "102 x 72 m",
+   "oswietlenie": "brak"
   }
  },
  "3963": {
@@ -655,7 +710,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=812&id_sezon=109",
-   "barwy": "niebiesko-białe"
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
   }
  },
  "3961": {
@@ -665,7 +722,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1838&id_sezon=109",
-   "barwy": "biało-niebieskie"
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1200,
+   "wymiary": "105 x 71 m",
+   "oswietlenie": "brak"
   }
  },
  "3958": {
@@ -677,7 +737,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=1765&id_sezon=109",
    "rok": 1965,
    "zalozenie": "6 kwietnia 1965",
-   "barwy": "czarno-żółte"
+   "barwy": "czarno-żółte",
+   "pojemnosc": 500,
+   "wymiary": "100 x 68 m",
+   "oswietlenie": "100 lx"
   }
  },
  "3957": {
@@ -687,7 +750,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=299&id_sezon=109",
-   "barwy": "żółto-zielono-czarne"
+   "barwy": "żółto-zielono-czarne",
+   "pojemnosc": 2200,
+   "oswietlenie": "brak"
   }
  },
  "3954": {
@@ -699,7 +764,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=1064&id_sezon=109",
    "rok": 1925,
    "zalozenie": "11 marca 1925",
-   "barwy": "niebiesko-biało-czerwono-zielone"
+   "barwy": "niebiesko-biało-czerwono-zielone",
+   "pojemnosc": 3000,
+   "wymiary": "106 x 67 m",
+   "oswietlenie": "brak"
   }
  },
  "8944": {
@@ -709,7 +777,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=25688&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -731,7 +798,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1155&id_sezon=109",
-   "barwy": "Adres: Główna 183, 95-041 Gałkówek"
+   "pojemnosc": 500,
+   "wymiary": "98 x 64 m",
+   "oswietlenie": "brak"
   }
  },
  "4112": {
@@ -741,7 +810,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1805&id_sezon=109",
-   "barwy": "biało-czerwone"
+   "barwy": "biało-czerwone",
+   "pojemnosc": 170,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
   }
  },
  "4027": {
@@ -751,7 +823,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4211&id_sezon=109",
-   "barwy": "biało-czerwone"
+   "barwy": "biało-czerwone",
+   "pojemnosc": 1650,
+   "wymiary": "103 x 55 m",
+   "oswietlenie": "brak"
   }
  },
  "4022": {
@@ -761,7 +836,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1422&id_sezon=109",
-   "barwy": "czerwono-zielono-żółte"
+   "barwy": "czerwono-zielono-żółte",
+   "pojemnosc": 220,
+   "wymiary": "94 x 63 m",
+   "oswietlenie": "brak"
   }
  },
  "4021": {
@@ -771,7 +849,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=9867&id_sezon=109",
-   "barwy": "biało-niebieskie"
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "100 x 69 m",
+   "oswietlenie": "brak"
   }
  },
  "4019": {
@@ -781,7 +862,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4138&id_sezon=109",
-   "barwy": "biało-czerwone"
+   "barwy": "biało-czerwone",
+   "pojemnosc": 300,
+   "wymiary": "105 x 62 m",
+   "oswietlenie": "brak"
   }
  },
  "4017": {
@@ -791,7 +875,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1301&id_sezon=109",
-   "barwy": "żółto-zielone"
+   "barwy": "żółto-zielone",
+   "pojemnosc": 200,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
   }
  },
  "4016": {
@@ -801,7 +888,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4142&id_sezon=109",
-   "barwy": "żółto-niebieskie"
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 144,
+   "wymiary": "96 x 60 m",
+   "oswietlenie": "1000 lx"
   }
  },
  "4015": {
@@ -811,7 +901,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=12824&id_sezon=109",
-   "barwy": "biało-niebiesko-czerwone"
+   "barwy": "biało-niebiesko-czerwone",
+   "pojemnosc": 100,
+   "wymiary": "112 x 62 m",
+   "oswietlenie": "brak"
   }
  },
  "3972": {
@@ -821,7 +914,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1076&id_sezon=109",
-   "barwy": "biało-niebiesko-czerwone"
+   "barwy": "biało-niebiesko-czerwone",
+   "pojemnosc": 3000,
+   "wymiary": "102 x 70 m",
+   "oswietlenie": "brak"
   }
  },
  "3966": {
@@ -831,7 +927,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1638&id_sezon=109",
-   "barwy": "czarno-czerwone"
+   "barwy": "czarno-czerwone",
+   "pojemnosc": 700,
+   "wymiary": "110 x 70 m",
+   "oswietlenie": "brak"
   }
  },
  "3964": {
@@ -841,7 +940,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=202&id_sezon=109",
-   "barwy": "biało-niebieskie"
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 3000,
+   "oswietlenie": "brak"
   }
  },
  "3950": {
@@ -851,7 +952,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1783&id_sezon=109",
-   "barwy": "zielono-żółte"
+   "barwy": "zielono-żółte",
+   "pojemnosc": 300,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
   }
  },
  "1465": {
@@ -861,7 +965,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4043&id_sezon=109",
-   "barwy": "biało-niebieskie"
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 3000,
+   "oswietlenie": "brak"
   }
  },
  "9238": {
@@ -871,7 +977,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=26784&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -882,7 +987,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=23151&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -893,7 +997,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=21091&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -906,7 +1009,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=19125&id_sezon=109",
    "rok": 2016,
    "zalozenie": "14 lipca 2016",
-   "barwy": "żółto-niebieskie"
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 3500,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "4254": {
@@ -918,7 +1024,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=10608&id_sezon=109",
    "rok": 2006,
    "zalozenie": "26 maja 2006",
-   "barwy": "żółto-zielone"
+   "barwy": "żółto-zielone",
+   "pojemnosc": 500,
+   "wymiary": "92 x 47 m",
+   "oswietlenie": "brak"
   }
  },
  "4242": {
@@ -951,7 +1060,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=7406&id_sezon=109",
-   "barwy": "niebiesko-białe"
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 100,
+   "wymiary": "105 x 60 m",
+   "oswietlenie": "brak"
   }
  },
  "4113": {
@@ -963,7 +1075,9 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=10607&id_sezon=109",
    "rok": 2006,
    "zalozenie": "1 czerwca 2006",
-   "barwy": "błękitno-białe"
+   "barwy": "błękitno-białe",
+   "pojemnosc": 1000,
+   "oswietlenie": "brak"
   }
  },
  "4106": {
@@ -973,7 +1087,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=21385&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -996,7 +1109,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4295&id_sezon=109",
-   "barwy": "Adres: Sierpów 48, 95-035 Ozorków",
    "oswietlenie": "brak"
   }
  },
@@ -1007,17 +1119,19 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=17505&id_sezon=109",
-   "barwy": "żółto-niebieskie"
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 800,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "300 lx"
   }
  },
  "9913": {
   "id": "20956",
   "nazwa90": "Ner II Poddębice",
   "grupa90": "Klasa A 2026/2027, grupa: łódzka I",
-  "dopasowanie": 0.5,
+  "dopasowanie": "eliminacja",
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=20956&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1028,7 +1142,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=25689&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1039,7 +1152,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=12246&id_sezon=109",
-   "barwy": "niebiesko-biało-zielone"
+   "barwy": "niebiesko-biało-zielone",
+   "pojemnosc": 6000,
+   "oswietlenie": "brak"
   }
  },
  "6918": {
@@ -1062,7 +1177,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=207&id_sezon=109",
    "rok": 1946,
    "zalozenie": "16 lipca 1946",
-   "barwy": "biało-czerwone"
+   "barwy": "biało-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "106 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "6564": {
@@ -1072,7 +1190,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=8895&id_sezon=109",
-   "barwy": "niebiesko-czerwone"
+   "barwy": "niebiesko-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "102 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "4255": {
@@ -1084,7 +1205,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=8114&id_sezon=109",
    "rok": 1996,
    "zalozenie": "12 grudnia 1996",
-   "barwy": "niebiesko-biało-czarne"
+   "barwy": "niebiesko-biało-czarne",
+   "pojemnosc": 500,
+   "wymiary": "100 x 68 m",
+   "oswietlenie": "99 lx"
   }
  },
  "4251": {
@@ -1096,7 +1220,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=4300&id_sezon=109",
    "rok": 1999,
    "zalozenie": "2 czerwca 1999",
-   "barwy": "niebiesko-żółte"
+   "barwy": "niebiesko-żółte",
+   "pojemnosc": 300,
+   "wymiary": "100 x 54 m",
+   "oswietlenie": "brak"
   }
  },
  "4134": {
@@ -1106,7 +1233,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4310&id_sezon=109",
-   "barwy": "zielono-białe"
+   "barwy": "zielono-białe",
+   "wymiary": "110 x 63 m",
+   "oswietlenie": "brak"
   }
  },
  "4128": {
@@ -1116,7 +1245,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1050&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1127,7 +1255,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4053&id_sezon=109",
-   "barwy": "niebiesko-czerwone"
+   "barwy": "niebiesko-czerwone",
+   "pojemnosc": 464,
+   "wymiary": "96 x 60 m",
+   "oswietlenie": "brak"
   }
  },
  "4043": {
@@ -1137,7 +1268,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1750&id_sezon=109",
-   "barwy": "zielono-żółto-niebieskie"
+   "barwy": "zielono-żółto-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "101 x 63 m",
+   "oswietlenie": "brak"
   }
  },
  "3981": {
@@ -1149,7 +1283,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=6566&id_sezon=109",
    "rok": 1947,
    "zalozenie": "5 maja 1947",
-   "barwy": "błękitno-białe"
+   "barwy": "błękitno-białe",
+   "pojemnosc": 564,
+   "wymiary": "105 x 67 m",
+   "oswietlenie": "900 lx"
   }
  },
  "3978": {
@@ -1170,7 +1307,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=435&id_sezon=109",
-   "barwy": "biało-zielone"
+   "barwy": "biało-zielone",
+   "pojemnosc": 500,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "9571": {
@@ -1180,7 +1320,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=27697&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1191,7 +1330,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=25834&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1202,7 +1340,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=20873&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1236,7 +1373,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=6917&id_sezon=109",
-   "barwy": "niebiesko-biało-niebieskie"
+   "barwy": "niebiesko-biało-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
   }
  },
  "4097": {
@@ -1246,7 +1386,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=16266&id_sezon=109",
-   "barwy": "bordo-zielono-białe"
+   "barwy": "bordo-zielono-białe",
+   "pojemnosc": 800,
+   "wymiary": "110 x 65 m",
+   "oswietlenie": "brak"
   }
  },
  "4093": {
@@ -1269,7 +1412,9 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=15149&id_sezon=109",
    "rok": 2011,
    "zalozenie": "20 marca 2011",
-   "barwy": "biało-czerwone"
+   "barwy": "biało-czerwone",
+   "wymiary": "92 x 52 m",
+   "oswietlenie": "brak"
   }
  },
  "4089": {
@@ -1279,7 +1424,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4325&id_sezon=109",
-   "barwy": "zielono-czerwone"
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 600,
+   "wymiary": "100 x 66 m",
+   "oswietlenie": "brak"
   }
  },
  "3984": {
@@ -1289,7 +1437,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=3044&id_sezon=109",
-   "barwy": "zielono-czerwone"
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 150,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "3952": {
@@ -1299,7 +1450,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=10478&id_sezon=109",
-   "barwy": "Adres: Wielka Wola 14, 26-333 Paradyż"
+   "pojemnosc": 1500,
+   "wymiary": "98 x 64 m",
+   "oswietlenie": "brak"
   }
  },
  "9300": {
@@ -1309,7 +1462,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=26786&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1320,7 +1472,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=24262&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1331,7 +1482,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=22527&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1355,7 +1505,8 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=8443&id_sezon=109",
-   "barwy": "Adres: Wola Wiązowa, 97-438 Rusiec"
+   "pojemnosc": 100,
+   "oswietlenie": "brak"
   }
  },
  "4085": {
@@ -1376,7 +1527,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4035&id_sezon=109",
-   "barwy": "zielono-czarne"
+   "barwy": "zielono-czarne",
+   "pojemnosc": 800,
+   "wymiary": "103 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "4082": {
@@ -1386,7 +1540,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4034&id_sezon=109",
-   "barwy": "czerwono-zielone"
+   "barwy": "czerwono-zielone",
+   "pojemnosc": 750,
+   "wymiary": "102 x 65 m",
+   "oswietlenie": "brak"
   }
  },
  "4081": {
@@ -1396,7 +1553,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=9142&id_sezon=109",
-   "barwy": "zielono-żółte"
+   "barwy": "zielono-żółte",
+   "pojemnosc": 344,
+   "wymiary": "100 x 56 m",
+   "oswietlenie": "brak"
   }
  },
  "4079": {
@@ -1417,7 +1577,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=15026&id_sezon=109",
-   "barwy": "biało-niebieskie"
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1000,
+   "oswietlenie": "brak"
   }
  },
  "3998": {
@@ -1449,7 +1611,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1401&id_sezon=109",
-   "barwy": "żółto-czerwone"
+   "barwy": "żółto-czerwone",
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
   }
  },
  "9576": {
@@ -1459,7 +1623,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=27764&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1470,7 +1633,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=26822&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1481,7 +1643,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=19869&id_sezon=109",
-   "barwy": "niebiesko-białe"
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 500,
+   "oswietlenie": "brak"
   }
  },
  "6491": {
@@ -1503,7 +1667,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=18397&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1514,7 +1677,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=17214&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1525,7 +1687,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4525&id_sezon=109",
-   "barwy": "Adres: Leszczyn 9, 98-270 Złoczew",
    "oswietlenie": "brak"
   }
  },
@@ -1536,7 +1697,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4573&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1559,7 +1719,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=26994&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1570,7 +1729,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4550&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1583,39 +1741,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=1142&id_sezon=109",
    "rok": 1950,
    "zalozenie": "26 marca 1950",
-   "barwy": "czerwono-czarne"
-  }
- },
- "4046": {
-  "id": "6921",
-  "nazwa90": "GKS Goszczanów",
-  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
-  "dopasowanie": 0.6,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=6921&id_sezon=109",
-   "barwy": "biało-niebieskie"
-  }
- },
- "4044": {
-  "id": "9698",
-  "nazwa90": "Sommer Zapole",
-  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
-  "dopasowanie": 0.6,
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=9698&id_sezon=109",
-   "barwy": "żółto-czarne"
-  }
- },
- "4012": {
-  "id": "4548",
-  "nazwa90": "Widavia Widawa",
-  "grupa90": "Klasa A 2026/2027, grupa: łódzka V",
-  "dopasowanie": "eliminacja",
-  "karta": {
-   "url": "http://www.90minut.pl/skarb.php?id_klub=4548&id_sezon=109",
-   "rok": 2002,
-   "zalozenie": "15 lipca 2002",
-   "barwy": "niebiesko-czerwono-zielone"
+   "barwy": "czerwono-czarne",
+   "pojemnosc": 200,
+   "wymiary": "100 x 52 m",
+   "oswietlenie": "brak"
   }
  },
  "6578": {
@@ -1625,7 +1754,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=8418&id_sezon=109",
-   "barwy": "czerwono-zielone"
+   "barwy": "czerwono-zielone",
+   "pojemnosc": 550,
+   "wymiary": "98 x 67 m",
+   "oswietlenie": "brak"
   }
  },
  "4203": {
@@ -1635,7 +1767,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=8643&id_sezon=109",
-   "barwy": "żółto-zielono-białe"
+   "barwy": "żółto-zielono-białe",
+   "pojemnosc": 2000,
+   "wymiary": "90 x 50 m",
+   "oswietlenie": "brak"
   }
  },
  "4202": {
@@ -1656,7 +1791,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=7420&id_sezon=109",
-   "barwy": "czerwono-niebieskie"
+   "barwy": "czerwono-niebieskie",
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
   }
  },
  "4190": {
@@ -1666,7 +1803,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4549&id_sezon=109",
-   "barwy": "Adres: Staw 24, 98-310 Czarnożyły",
    "oswietlenie": "brak"
   }
  },
@@ -1677,7 +1813,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4563&id_sezon=109",
-   "barwy": "czerwono-czarno-białe"
+   "barwy": "czerwono-czarno-białe",
+   "pojemnosc": 300,
+   "wymiary": "98 x 60 m",
+   "oswietlenie": "brak"
   }
  },
  "4072": {
@@ -1687,7 +1826,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4554&id_sezon=109",
-   "barwy": "zielono-biało-czerwone"
+   "barwy": "zielono-biało-czerwone",
+   "pojemnosc": 100,
+   "oswietlenie": "600 lx"
   }
  },
  "4069": {
@@ -1697,7 +1838,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4558&id_sezon=109",
-   "barwy": "Adres: 98-350 Biała",
    "oswietlenie": "brak"
   }
  },
@@ -1708,7 +1848,7 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4568&id_sezon=109",
-   "barwy": "Adres: Szkolna 79, 98-324 Wierzchlas"
+   "oswietlenie": "brak"
   }
  },
  "4064": {
@@ -1720,7 +1860,10 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=4557&id_sezon=109",
    "rok": 2000,
    "zalozenie": "15 lipca 2000",
-   "barwy": "czarno-żółto-niebieskie"
+   "barwy": "czarno-żółto-niebieskie",
+   "pojemnosc": 300,
+   "wymiary": "110 x 68 m",
+   "oswietlenie": "brak"
   }
  },
  "4063": {
@@ -1730,7 +1873,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=10769&id_sezon=109",
-   "barwy": "biało-zielone"
+   "barwy": "biało-zielone",
+   "pojemnosc": 270,
+   "wymiary": "102 x 61 m",
+   "oswietlenie": "brak"
   }
  },
  "4014": {
@@ -1740,7 +1886,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4575&id_sezon=109",
-   "barwy": "Adres: Łąkowa 2, 98-432 Łubnice",
    "oswietlenie": "brak"
   }
  },
@@ -1751,7 +1896,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4565&id_sezon=109",
-   "barwy": "Adres: Częstochowska 14, 98-337 Strzelce Wielkie",
    "oswietlenie": "brak"
   }
  },
@@ -1762,7 +1906,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4537&id_sezon=109",
-   "barwy": "czarno-biało-czerwone"
+   "barwy": "czarno-biało-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "96 x 58 m",
+   "oswietlenie": "brak"
   }
  },
  "9657": {
@@ -1772,7 +1919,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=27865&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1783,7 +1929,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=25105&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1794,7 +1939,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=13014&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1805,7 +1949,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4140&id_sezon=109",
-   "barwy": "żółto-niebieskie"
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "95 x 55 m",
+   "oswietlenie": "brak"
   }
  },
  "4148": {
@@ -1815,7 +1962,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4051&id_sezon=109",
-   "barwy": "Adres: Jamno 104, 99-400 Łowicz",
    "oswietlenie": "brak"
   }
  },
@@ -1826,7 +1972,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4292&id_sezon=109",
-   "barwy": "Adres:"
+   "pojemnosc": 1000,
+   "wymiary": "108 x 65 m",
+   "oswietlenie": "brak"
   }
  },
  "4120": {
@@ -1836,7 +1984,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4290&id_sezon=109",
-   "barwy": "Adres: Popów, 95-015 Głowno",
    "oswietlenie": "brak"
   }
  },
@@ -1847,7 +1994,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4288&id_sezon=109",
-   "barwy": "Adres: Plac Łukasińskiego 4, 95-010 Stryków (klub); Brzezińska 24 (stadion)",
    "oswietlenie": "brak"
   }
  },
@@ -1860,7 +2006,9 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=8188&id_sezon=109",
    "rok": 2002,
    "zalozenie": "23 sierpnia 2002",
-   "barwy": "czarno-biało-czerwone"
+   "barwy": "czarno-biało-czerwone",
+   "pojemnosc": 200,
+   "oswietlenie": "brak"
   }
  },
  "4040": {
@@ -1870,7 +2018,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4151&id_sezon=109",
-   "barwy": "żółto-czarne"
+   "barwy": "żółto-czarne",
+   "pojemnosc": 300,
+   "wymiary": "102 x 56 m",
+   "oswietlenie": "brak"
   }
  },
  "4024": {
@@ -1880,7 +2031,9 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=898&id_sezon=109",
-   "barwy": "Adres: Bednary-Wieś 58, 99-416 Bednary"
+   "pojemnosc": 600,
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
   }
  },
  "4018": {
@@ -1890,7 +2043,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1375&id_sezon=109",
-   "barwy": "biało-zielone"
+   "barwy": "biało-zielone",
+   "pojemnosc": 4000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
   }
  },
  "6909": {
@@ -1908,12 +2064,14 @@
   "id": "15990",
   "nazwa90": "MKS Żychlin",
   "grupa90": "Klasa A 2026/2027, grupa: łódzka VII",
-  "dopasowanie": 0.6,
+  "dopasowanie": "eliminacja",
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=15990&id_sezon=109",
    "rok": 2015,
    "zalozenie": "27 lipca 2015",
-   "barwy": "biało-czarne"
+   "barwy": "biało-czarne",
+   "wymiary": "95 x 59 m",
+   "oswietlenie": "brak"
   }
  },
  "9239": {
@@ -1923,7 +2081,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=26820&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1934,7 +2091,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=824&id_sezon=109",
-   "barwy": "Adres: Wojska Polskiego 9, 96-230 Biała Rawska",
    "oswietlenie": "brak"
   }
  },
@@ -1957,7 +2113,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=16953&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1979,7 +2134,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=12828&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -1990,7 +2144,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4214&id_sezon=109",
-   "barwy": "niebiesko-biało-czerwone"
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 200,
+   "wymiary": "96 x 66 m",
+   "oswietlenie": "brak"
   }
  },
  "4037": {
@@ -2000,7 +2157,8 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4143&id_sezon=109",
-   "barwy": "czarno-żółto-zielone"
+   "barwy": "czarno-żółto-zielone",
+   "oswietlenie": "brak"
   }
  },
  "4035": {
@@ -2010,7 +2168,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1553&id_sezon=109",
-   "barwy": "niebiesko-żółte"
+   "barwy": "niebiesko-żółte",
+   "pojemnosc": 400,
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "zainstalowane"
   }
  },
  "4034": {
@@ -2020,7 +2181,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4137&id_sezon=109",
-   "barwy": "żółto-zielone"
+   "barwy": "żółto-zielone",
+   "pojemnosc": 300,
+   "wymiary": "120 x 70 m",
+   "oswietlenie": "brak"
   }
  },
  "4033": {
@@ -2030,7 +2194,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4148&id_sezon=109",
-   "barwy": "Adres: Regnów 68, 96-232 Regnów",
    "oswietlenie": "brak"
   }
  },
@@ -2041,7 +2204,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=1214&id_sezon=109",
-   "barwy": "zielono-białe"
+   "barwy": "zielono-białe",
+   "pojemnosc": 300,
+   "wymiary": "106 x 60 m",
+   "oswietlenie": "brak"
   }
  },
  "4023": {
@@ -2051,7 +2217,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=11888&id_sezon=109",
-   "barwy": "Adres: Kwiatowa 1, 95-047 Jeżów",
    "oswietlenie": "brak"
   }
  },
@@ -2064,7 +2229,6 @@
    "url": "http://www.90minut.pl/skarb.php?id_klub=4210&id_sezon=109",
    "rok": 2001,
    "zalozenie": "16 kwietnia 2001",
-   "barwy": "Adres: Słupia 133, 96-128 Słupia",
    "oswietlenie": "brak"
   }
  },
@@ -2075,7 +2239,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=28555&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -2086,7 +2249,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=28554&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -2097,7 +2259,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=28553&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -2108,7 +2269,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=27761&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -2119,7 +2279,10 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=4037&id_sezon=109",
-   "barwy": "niebiesko-żółto-białe"
+   "barwy": "niebiesko-żółto-białe",
+   "pojemnosc": 1500,
+   "wymiary": "105 x 60 m",
+   "oswietlenie": "brak"
   }
  },
  "9565": {
@@ -2129,7 +2292,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=27760&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -2140,7 +2302,6 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=26818&id_sezon=109",
-   "barwy": "Adres:",
    "oswietlenie": "brak"
   }
  },
@@ -2151,7 +2312,1274 @@
   "dopasowanie": 1.0,
   "karta": {
    "url": "http://www.90minut.pl/skarb.php?id_klub=24235&id_sezon=109",
-   "barwy": "Adres:",
+   "oswietlenie": "brak"
+  }
+ },
+ "7689": {
+  "id": "1813",
+  "nazwa90": "Włókniarz II Konstantynów Łódzki",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1813&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4256": {
+  "id": "15195",
+  "nazwa90": "Ner Łódzki Łódź",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka I",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15195&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "4243": {
+  "id": "4294",
+  "nazwa90": "Start Szczawin",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4294&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4239": {
+  "id": "4296",
+  "nazwa90": "Sokół Skromnica",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4296&id_sezon=109",
+   "barwy": "niebiesko-czarne",
+   "pojemnosc": 100,
+   "wymiary": "90 x 48 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4237": {
+  "id": "17062",
+  "nazwa90": "LKS Modlna",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17062&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4236": {
+  "id": "17063",
+  "nazwa90": "Grom Powodów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17063&id_sezon=109",
+   "rok": 2012,
+   "zalozenie": "28 września 2012",
+   "barwy": "czerwono-biało-granatowe",
+   "oswietlenie": "brak"
+  }
+ },
+ "4235": {
+  "id": "15986",
+  "nazwa90": "Iskra Góra Świętej Małgorzaty",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15986&id_sezon=109",
+   "barwy": "czerwono-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "4232": {
+  "id": "4291",
+  "nazwa90": "Zryw Śliwniki",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4291&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4124": {
+  "id": "1216",
+  "nazwa90": "Malina Piątek",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1216&id_sezon=109",
+   "barwy": "niebiesko-zielone",
+   "pojemnosc": 500,
+   "wymiary": "95 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4123": {
+  "id": "4298",
+  "nazwa90": "LKS Dąbrówka",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4298&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4115": {
+  "id": "981",
+  "nazwa90": "Górnik Łęczyca",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=981&id_sezon=109",
+   "barwy": "zielono-czarne",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4110": {
+  "id": "4309",
+  "nazwa90": "GKS Byszew",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4309&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "4108": {
+  "id": "5417",
+  "nazwa90": "LKS Świnice Warckie",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=5417&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 200,
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4102": {
+  "id": "4304",
+  "nazwa90": "Victoria Grabów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4304&id_sezon=109",
+   "barwy": "fioletowo-żółte",
+   "pojemnosc": 100,
+   "oswietlenie": "brak"
+  }
+ },
+ "10061": {
+  "id": "1109",
+  "nazwa90": "Krośniewianka Krośniewice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka II",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1109&id_sezon=109",
+   "barwy": "biało-wiśniowe",
+   "pojemnosc": 500,
+   "wymiary": "100 x 62 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9918": {
+  "id": "8196",
+  "nazwa90": "Miazga Brójce",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8196&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8447": {
+  "id": "24236",
+  "nazwa90": "Unia Wzniesień Łódzkich Plichtów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24236&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7344": {
+  "id": "4314",
+  "nazwa90": "Sokół Lutomiersk",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4314&id_sezon=109",
+   "barwy": "zielono-biało-zielone",
+   "pojemnosc": 500,
+   "wymiary": "108 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "7099": {
+  "id": "4299",
+  "nazwa90": "Błękitni Ciosny",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4299&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6567": {
+  "id": "17061",
+  "nazwa90": "KKS II Koluszki",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17061&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4241": {
+  "id": "15196",
+  "nazwa90": "Powstaniec Dobra",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15196&id_sezon=109",
+   "barwy": "czerwono-złote",
+   "oswietlenie": "brak"
+  }
+ },
+ "3970": {
+  "id": "4038",
+  "nazwa90": "Polonia Andrzejów (Łódź)",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4038&id_sezon=109",
+   "barwy": "zielono-biało-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "92 x 61 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9042": {
+  "id": "18399",
+  "nazwa90": "Ner Łódzki II Łódź",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka III",
+  "dopasowanie": 0.75,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=18399&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7852": {
+  "id": "22457",
+  "nazwa90": "Nowosolna II Łódź",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka III",
+  "dopasowanie": 0.75,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=22457&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9939": {
+  "id": "28565",
+  "nazwa90": "Inter Gomulin",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28565&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9938": {
+  "id": "28564",
+  "nazwa90": "Inter II Sławno",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28564&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9573": {
+  "id": "11830",
+  "nazwa90": "Concordia II Piotrków Trybunalski",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11830&id_sezon=109",
+   "barwy": "czerwono-biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "9572": {
+  "id": "27698",
+  "nazwa90": "Stal II Niewiadów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27698&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4223": {
+  "id": "4328",
+  "nazwa90": "Zjednoczeni Budziszewice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4328&id_sezon=109",
+   "barwy": "czerwono-czarno-czerwone",
+   "pojemnosc": 200,
+   "wymiary": "101 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4220": {
+  "id": "6920",
+  "nazwa90": "LKS Czarnocin (k. Piotrkowa Trybunalskiego)",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6920&id_sezon=109",
+   "barwy": "biało-zielone",
+   "pojemnosc": 200,
+   "oswietlenie": "brak"
+  }
+ },
+ "4219": {
+  "id": "4320",
+  "nazwa90": "Błysk Aleksandrów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4320&id_sezon=109",
+   "barwy": "czarno-czerwono-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "4096": {
+  "id": "4345",
+  "nazwa90": "Tęcza Janków",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4345&id_sezon=109",
+   "barwy": "czerwono-żółto-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "4092": {
+  "id": "6919",
+  "nazwa90": "Pionier Baby",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6919&id_sezon=109",
+   "rok": 1951,
+   "zalozenie": "9 maja 1951",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "96 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4091": {
+  "id": "4351",
+  "nazwa90": "Polonia Rokiciny",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4351&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4083": {
+  "id": "25986",
+  "nazwa90": "Luciąża Przygłów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25986&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3989": {
+  "id": "1160",
+  "nazwa90": "KS Mniszków",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1160&id_sezon=109",
+   "wymiary": "110 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4095": {
+  "id": "9685",
+  "nazwa90": "LKS Januszewice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IV",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9685&id_sezon=109",
+   "barwy": "biało-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "9937": {
+  "id": "28501",
+  "nazwa90": "Sokół Kaszewice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28501&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9045": {
+  "id": "25981",
+  "nazwa90": "Polonia II Gorzędów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25981&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9044": {
+  "id": "25835",
+  "nazwa90": "LUKS II Gomunice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25835&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8140": {
+  "id": "13581",
+  "nazwa90": "Czartoria Ręczno",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13581&id_sezon=109",
+   "barwy": "zielono-czarne",
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "7696": {
+  "id": "12928",
+  "nazwa90": "Włókniarz II Zelów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12928&id_sezon=109",
+   "barwy": "niebiesko-biało-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "4221": {
+  "id": "4321",
+  "nazwa90": "Motor Bujniczki",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4321&id_sezon=109",
+   "barwy": "zielono-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "4216": {
+  "id": "13721",
+  "nazwa90": "Victoria Woźniki",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=13721&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4212": {
+  "id": "9979",
+  "nazwa90": "KS Grocholice (Bełchatów)",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9979&id_sezon=109",
+   "rok": 1994,
+   "zalozenie": "12 kwietnia 1994",
+   "barwy": "biało-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "4211": {
+  "id": "12927",
+  "nazwa90": "Świt II Kamieńsk",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12927&id_sezon=109",
+   "barwy": "niebiesko-zielone",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4210": {
+  "id": "14289",
+  "nazwa90": "LKS Dobryszyce",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14289&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4207": {
+  "id": "1756",
+  "nazwa90": "VIS Gidle",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1756&id_sezon=109",
+   "barwy": "niebiesko-czerwone",
+   "pojemnosc": 126,
+   "wymiary": "103 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4087": {
+  "id": "4347",
+  "nazwa90": "Ruch Chrzanowice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4347&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "3962": {
+  "id": "4033",
+  "nazwa90": "LKS Mierzyn",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka V",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4033&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "8710": {
+  "id": "25101",
+  "nazwa90": "Hetman Sieradz",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25101&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6583": {
+  "id": "4530",
+  "nazwa90": "Zryw Brzeźnio",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4530&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6581": {
+  "id": "19155",
+  "nazwa90": "MUKS Wróblew",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19155&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "4177": {
+  "id": "12971",
+  "nazwa90": "Inter Woźniki (Sieradz)",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12971&id_sezon=109",
+   "pojemnosc": 50,
+   "wymiary": "95 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4169": {
+  "id": "19874",
+  "nazwa90": "LKS Kamienna",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19874&id_sezon=109",
+   "barwy": "zielono-żółto-niebieskie",
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4167": {
+  "id": "4046",
+  "nazwa90": "LKS Kalinowa",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4046&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "4165": {
+  "id": "4532",
+  "nazwa90": "LZS Pyszków",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4532&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4045": {
+  "id": "4527",
+  "nazwa90": "LKS Chojne",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4527&id_sezon=109",
+   "barwy": "błękitne",
+   "pojemnosc": 1200,
+   "oswietlenie": "brak"
+  }
+ },
+ "4007": {
+  "id": "4533",
+  "nazwa90": "LZS Brąszewice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4533&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4004": {
+  "id": "9848",
+  "nazwa90": "LKS Kobierzycko",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9848&id_sezon=109",
+   "barwy": "niebiesko-czarne",
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9575": {
+  "id": "27699",
+  "nazwa90": "Talent Burzenin",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27699&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8713": {
+  "id": "24335",
+  "nazwa90": "KS Rębieskie",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24335&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8384": {
+  "id": "11921",
+  "nazwa90": "Orkan II Buczek",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11921&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "pojemnosc": 100,
+   "wymiary": "90 x 45 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "8046": {
+  "id": "23228",
+  "nazwa90": "UKS Wiewiórczyn",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23228&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6229": {
+  "id": "19870",
+  "nazwa90": "Amatorzy Zapolice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19870&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4252": {
+  "id": "4287",
+  "nazwa90": "Pisia Zygry",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4287&id_sezon=109",
+   "barwy": "niebiesko-żółte",
+   "pojemnosc": 150,
+   "oswietlenie": "brak"
+  }
+ },
+ "4179": {
+  "id": "4542",
+  "nazwa90": "LZS Chrząstawa",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4542&id_sezon=109",
+   "rok": 1980,
+   "zalozenie": "13 czerwca 1980",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "4178": {
+  "id": "7414",
+  "nazwa90": "Victoria II Szadek",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7414&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4059": {
+  "id": "4054",
+  "nazwa90": "RKS Rychłocice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4054&id_sezon=109",
+   "barwy": "zielono-czarne",
+   "wymiary": "100 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4051": {
+  "id": "8573",
+  "nazwa90": "Rokita Rokitnica",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8573&id_sezon=109",
+   "barwy": "granatowo-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "9936": {
+  "id": "28566",
+  "nazwa90": "Orion II Olewin",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28566&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9243": {
+  "id": "26824",
+  "nazwa90": "Warta II Osjaków",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26824&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6935": {
+  "id": "12082",
+  "nazwa90": "Zawisza II Pajęczno",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12082&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6561": {
+  "id": "10818",
+  "nazwa90": "Warta II Działoszyn",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10818&id_sezon=109",
+   "barwy": "czarno-żółte",
+   "pojemnosc": 2000,
+   "wymiary": "100 x 68 m",
+   "oswietlenie": "100 lx"
+  }
+ },
+ "4197": {
+  "id": "11939",
+  "nazwa90": "KS Kraszkowice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11939&id_sezon=109",
+   "barwy": "biało-czerwono-czarne",
+   "pojemnosc": 150,
+   "wymiary": "105 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4195": {
+  "id": "4572",
+  "nazwa90": "Zryw Ożegów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4572&id_sezon=109",
+   "barwy": "bordowo-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "4191": {
+  "id": "4561",
+  "nazwa90": "Piast Ruda",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4561&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4181": {
+  "id": "8417",
+  "nazwa90": "LZS Pątnów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8417&id_sezon=109",
+   "barwy": "niebiesko-biało-żółte",
+   "pojemnosc": 800,
+   "wymiary": "110 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4061": {
+  "id": "4538",
+  "nazwa90": "GKS Siemkowice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka VIII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4538&id_sezon=109",
+   "barwy": "czarno-żółto-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "9241": {
+  "id": "26787",
+  "nazwa90": "Mogre Mokrsko",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IX",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26787&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9240": {
+  "id": "26821",
+  "nazwa90": "KS Ożarów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IX",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26821&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8947": {
+  "id": "11917",
+  "nazwa90": "KS Sokolniki",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IX",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11917&id_sezon=109",
+   "barwy": "niebiesko-granatowe",
+   "oswietlenie": "brak"
+  }
+ },
+ "4185": {
+  "id": "11915",
+  "nazwa90": "LZS Młynisko",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IX",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=11915&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4184": {
+  "id": "4553",
+  "nazwa90": "Zryw Wójcin",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IX",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4553&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4182": {
+  "id": "4560",
+  "nazwa90": "Start Świątkowice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IX",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4560&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4073": {
+  "id": "4552",
+  "nazwa90": "Jaga Lututów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IX",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4552&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "wymiary": "99 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4065": {
+  "id": "4574",
+  "nazwa90": "LZS Kurów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IX",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4574&id_sezon=109",
+   "pojemnosc": 100,
+   "wymiary": "100 x 52 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4062": {
+  "id": "4562",
+  "nazwa90": "LZS Masłowice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka IX",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4562&id_sezon=109",
+   "pojemnosc": 350,
+   "oswietlenie": "brak"
+  }
+ },
+ "9935": {
+  "id": "9878",
+  "nazwa90": "Białka II Biała Rawska",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka X",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9878&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9934": {
+  "id": "28567",
+  "nazwa90": "KS 67 Stars Rawa Mazowiecka",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka X",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28567&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9570": {
+  "id": "27694",
+  "nazwa90": "KS Jordanów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka X",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27694&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9303": {
+  "id": "26788",
+  "nazwa90": "Sercovia Koluszki",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka X",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26788&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8138": {
+  "id": "23383",
+  "nazwa90": "Start II Brzeziny",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka X",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23383&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4145": {
+  "id": "6938",
+  "nazwa90": "Wola Wola Chojnata",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka X",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6938&id_sezon=109",
+   "barwy": "bordowo-błękitne",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4142": {
+  "id": "16911",
+  "nazwa90": "Korona Stary Dwór",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka X",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16911&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4138": {
+  "id": "4219",
+  "nazwa90": "Victoria Chrząszczew",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka X",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4219&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "4038": {
+  "id": "1570",
+  "nazwa90": "Sobpol Konopnica",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka X",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1570&id_sezon=109",
+   "barwy": "bordowo-granatowe",
+   "oswietlenie": "brak"
+  }
+ },
+ "3977": {
+  "id": "1438",
+  "nazwa90": "Pogoń Rogów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka X",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1438&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 500,
+   "wymiary": "99 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9578": {
+  "id": "27765",
+  "nazwa90": "Naprzód II Jamno",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27765&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9577": {
+  "id": "16026",
+  "nazwa90": "Laktoza II Łyszkowice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16026&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9311": {
+  "id": "26828",
+  "nazwa90": "Kalina Domaniewice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26828&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9079": {
+  "id": "26036",
+  "nazwa90": "Pogoń II Bełchów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26036&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4152": {
+  "id": "9869",
+  "nazwa90": "Victoria Zabostów Duży",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9869&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4028": {
+  "id": "6916",
+  "nazwa90": "Rawka Bolimów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6916&id_sezon=109",
+   "barwy": "niebiesko-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "3955": {
+  "id": "1353",
+  "nazwa90": "Orzeł Nieborów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1353&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "105 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "10060": {
+  "id": "28733",
+  "nazwa90": "Widok II Skierniewice",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XI",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28733&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9993": {
+  "id": "28592",
+  "nazwa90": "Sokół II Popów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28592&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8717": {
+  "id": "25106",
+  "nazwa90": "Olimpia II Chąśno",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25106&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8386": {
+  "id": "24128",
+  "nazwa90": "Fair Play Kutno",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24128&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "4231": {
+  "id": "14647",
+  "nazwa90": "Olimpia Oporów",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=14647&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 200,
+   "oswietlenie": "brak"
+  }
+ },
+ "4155": {
+  "id": "4149",
+  "nazwa90": "Kopernik Kiernozia",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4149&id_sezon=109",
+   "barwy": "żółto-zielone",
+   "oswietlenie": "brak"
+  }
+ },
+ "4151": {
+  "id": "4145",
+  "nazwa90": "Start Złaków Borowy",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4145&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "wymiary": "100 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4026": {
+  "id": "4139",
+  "nazwa90": "Astra Zduny",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XII",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4139&id_sezon=109",
+   "rok": 1998,
+   "zalozenie": "13 stycznia 1998",
+   "barwy": "biało-granatowe",
+   "pojemnosc": 300,
+   "wymiary": "100 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "4156": {
+  "id": "26037",
+  "nazwa90": "Fenix Boczki Chełmońskie",
+  "grupa90": "Klasa B 2026/2027, grupa: łódzka XII",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=26037&id_sezon=109",
    "oswietlenie": "brak"
   }
  }

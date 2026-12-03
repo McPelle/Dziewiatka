@@ -35,6 +35,7 @@
     ],
     "mlodziezowcy": {
       "IV": 2,
+      "V": 1,
       "OKR": 1,
       "A": 0,
       "B": 0
@@ -42,12 +43,14 @@
     "mlodziezowiecPolak": true,
     "spozaUE": {
       "IV": 3,
+      "V": 3,
       "OKR": 3,
       "A": 3,
       "B": 3
     },
     "zmiany": {
       "IV": 7,
+      "V": 7,
       "OKR": 7,
       "A": 7,
       "B": 7

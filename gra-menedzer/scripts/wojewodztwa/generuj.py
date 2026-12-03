@@ -169,6 +169,18 @@ def etap_geo(woj, kf, odswiez=False):
                 r = geo.szukaj(v["miasto"], wn, c, sr)
                 if r:
                     v.update({"lat": r["lat"], "lon": r["lon"], "niejednoznaczne": False, "rozstrzygniete": "najbliżej środka grupy"})
+    # trzecia runda: klub daleko od reszty grupy (>40 km od mediany) — ta sama nazwa wsi gdzie indziej w województwie
+    for l in st["ligi"]:
+        pts = sorted([(gw[t_["id"]]["lat"], gw[t_["id"]]["lon"]) for t_ in l["druzyny"] if (gw.get(t_["id"]) or {}).get("lat")])
+        if len(pts) < 4:
+            continue
+        med = [sorted(p[0] for p in pts)[len(pts) // 2], sorted(p[1] for p in pts)[len(pts) // 2]]
+        for t_ in l["druzyny"]:
+            v = gw.get(t_["id"]) or {}
+            if v.get("lat") and v.get("miasto") and geo.km(med, [v["lat"], v["lon"]]) > 40:
+                r = geo.szukaj(v["miasto"], wn, c, med)
+                if r and geo.km(med, [r["lat"], r["lon"]]) < geo.km(med, [v["lat"], v["lon"]]) - 15:
+                    v.update({"lat": r["lat"], "lon": r["lon"], "rozstrzygniete": "bliżej grupy (ta sama nazwa wsi)"})
     zapisz_json(P(woj, "geo.json"), gw)
     ok = sum(1 for v in gw.values() if v.get("lat"))
     log(f"geo: {ok}/{len(kl)} klubów z miejscowością i współrzędnymi")
@@ -247,7 +259,7 @@ def etap_wikimiasta(woj, kf, odswiez=False):
             elif not all(w in zn.split() or any(x.startswith(w[:5]) for x in zn.split()) for w in slowa[:2]):
                 continue
             r1 = re.search(r"(?:założ\w*|powsta\w*|utworzon\w*|zarejestrowan\w*)\D{0,60}?\b(19[0-9]\d|20[01]\d)\b|\b(19[0-9]\d|20[01]\d)\b\D{0,30}?(?:założ\w*|powsta\w*)", zd)
-            if r1 and "rok" not in wynik:
+            if r1 and "rok" not in wynik and int(r1.group(1) or r1.group(2)) >= 1890:
                 wynik["rok"] = int(r1.group(1) or r1.group(2)); wynik["cytat"] = zd[:240]
         if wynik:
             wynik["artykul"] = miasto
@@ -326,7 +338,7 @@ def etap_europlan(woj, kf, odswiez=False):
             if not (fb.klucz(miasto) and pre(mt) <= pre(ich)):
                 continue
             reszta = {w for w in ich if w[:5] not in pre(mt)}
-            if (nasz and pre(nasz) & pre(reszta)) or (not nasz and not reszta):
+            if (nasz and pre(nasz) <= pre(reszta)) or (not nasz and not reszta):  # wszystkie wyróżniki naszej nazwy (KKP ≠ Korona Kielce)
                 traf = r; break
         if not traf:
             out[fid] = {}; continue
@@ -428,7 +440,7 @@ def etap_herby(woj, kf, odswiez=False):
     licz = Counter(hashlib.md5(b).hexdigest() for lst in kand.values() for _, b in lst)
     ist = istniejace_herby()
     for fid, k in kl.items():
-        if fid in hw and hw[fid].get("status") in ("nowy", "istnieje"):
+        if fid in hw and hw[fid].get("status") in ("nowy", "istnieje", "duplikat"):
             continue
         plik = os.path.join(GRA, "assets/herby", f"{fid}.png")
         if fid in ist:
@@ -447,6 +459,18 @@ def etap_herby(woj, kf, odswiez=False):
             hw[fid] = {"status": "brak" if not kand.get(fid) else "zaslepka"}; continue
         herbylib.zapisz(wynik[1], plik)
         hw[fid] = {"status": "nowy", "klucz": fid, "zrodlo": wynik[0], "kolory": herbylib.dominujace(wynik[1])}
+    # ten sam obraz herbu u różnych klubów (poza rezerwami tego samego klubu) = błąd źródła → bez herbu
+    md = {}
+    for fid, v in hw.items():
+        if v.get("status") == "nowy":
+            pl = os.path.join(GRA, "assets/herby", f"{v['klucz']}.png")
+            if os.path.exists(pl):
+                md.setdefault(hashlib.md5(open(pl, "rb").read()).hexdigest(), []).append(fid)
+    rdzen = lambda n: re.sub(r"\s+(II|III|IV)(?=\s|$)", "", n)
+    for h_, fids in md.items():
+        if len({rdzen(kl[f]["nazwaZrodlo"]) for f in fids}) > 1:
+            for f in fids:
+                hw[f] = {"status": "duplikat", "opis": "ten sam obraz u różnych klubów: " + ", ".join(kl[x]["nazwaZrodlo"] for x in fids)}
     zapisz_json(P(woj, "herby.json"), hw)
     cnt = Counter(v["status"] for v in hw.values())
     zr = Counter("futbolowo" if "futbolowo" in v.get("zrodlo", "") else "regiowyniki" for v in hw.values() if v["status"] == "nowy")
@@ -499,6 +523,12 @@ def etap_stroje(woj, kf, odswiez=False):
             if _hex(s.get("spodenki", "")): st["spodenki"] = _hex(s["spodenki"])
             if _hex(s.get("skarpety", "")): st["getry"] = _hex(s["skarpety"])
             stroje.append(st)
+        def bliski(a, b):
+            x = [int(a[i:i + 2], 16) for i in (1, 3, 5)]; y = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+            return sum(abs(x[i] - y[i]) for i in range(3)) < 150
+        barwy_ = r.get("barwy") or (w.get("barwyHex") or [])[:2]
+        if barwy_:  # komplet bez żadnej z barw klubu = błędnie odczytany szablon stroju → pomijamy
+            stroje = [s_ for s_ in stroje if any(bliski(s_["baza"], b) or bliski(s_["dodatek"], b) for b in barwy_)]
         if stroje:
             r["stroje"] = stroje; r["strojeZ"] = "pl.wikipedia (infoboks): " + w["artykul"]
         f = (fbw.get(fid) or {})
@@ -597,7 +627,7 @@ def etap_model(woj, kf, odswiez=False):
         wm = (wczytaj_json(P(woj, "wikimiasta.json"), {}) or {}).get(fid) or {}
         if not w.get("rokZalozenia") and wm.get("rok"):
             w["rokZalozenia"] = wm["rok"]; w["rokZ"] = f"pl.wikipedia: {wm['artykul']} („{wm['cytat'][:80]}…”)"
-        if not w.get("rokZalozenia") and fb.get("rok") and fb["rok"] < 2009:
+        if not w.get("rokZalozenia") and fb.get("rok") and 1890 <= fb["rok"] < 2009 and not fb.get("data", "").startswith("01.01."):
             w["rokZalozenia"] = fb["rok"]; w["rokZ"] = "futbolowo.pl: " + fb["url"]
         ep_ = (wczytaj_json(P(woj, "europlan.json"), {}) or {}).get(fid) or {}
         if re.search(r"\s(II|III|IV)(\s|$)", k["nazwaZrodlo"]) and ep_.get("klub") and not re.search(r"\b(II|III|IV)\b", ep_["klub"]):
@@ -637,21 +667,52 @@ def etap_model(woj, kf, odswiez=False):
         if not c.get("pojemnosc") and sid in po_obiekcie:
             c["pojemnosc"], z0 = po_obiekcie[sid]
             c["pojemnoscZ"] = f"ten sam obiekt co inny klub ({z0})"
-    # drużyny rezerw („Neptun II Końskie”) dziedziczą herb, barwy i rok założenia pierwszej drużyny (ten sam klub)
+    # drużyny rezerw („Neptun II Końskie”) dziedziczą herb, barwy i rok założenia pierwszej drużyny (ten sam klub);
+    # nazwa rezerw = nazwa pierwszego zespołu + „II” („Legion II Pilzno” → „KS Legion II Pilzno”, gdy 1. zespół to „KS Legion Pilzno”)
+    import futbolowo as _fb
     po_nazwie = {c["nazwaZrodlo"]: c for c in kluby.values()}
+    po_kluczu = {}
     for c in kluby.values():
-        baza = re.sub(r"\s+(II|III|IV)(?=\s|$)", "", c["nazwaZrodlo"])
-        if baza == c["nazwaZrodlo"]:
+        if not re.search(r"\s(II|III|IV)(\s|$)", c["nazwaZrodlo"]):
+            po_kluczu.setdefault(_fb.klucz(c["nazwaZrodlo"]), []).append(c)
+    for c in kluby.values():
+        m_ = re.search(r"\s(II|III|IV)(?=\s|$)", c["nazwaZrodlo"])
+        if not m_:
             continue
+        baza = re.sub(r"\s+(II|III|IV)(?=\s|$)", "", c["nazwaZrodlo"])
         p1 = po_nazwie.get(baza)
+        if not p1 and len(po_kluczu.get(_fb.klucz(baza), [])) == 1:
+            p1 = po_kluczu[_fb.klucz(baza)][0]
+            rz = m_.group(1); n1 = p1["nazwaZrodlo"]
+            mia = c.get("miasto") or ""
+            nowa = (n1[: n1.rfind(mia)].rstrip() + f" {rz} " + mia) if mia and n1.endswith(mia) else f"{n1} {rz}"
+            if nowa not in {x["nazwa"] for x in kluby.values()}:
+                c["nazwa"] = nowa; c["nazwaZ"] = f"nazwa jak 1. zespół ({n1}) + {rz}"
+        c["rok"] = p1.get("rok") if p1 else None  # rok założenia tylko po pierwszym zespole (ten sam klub)
         gra = zr["kluby"].get(baza) or {}
         if not c.get("herb"):
             h = (p1 or {}).get("herb") or gra.get("herb")
             if h:
                 c["herb"] = h; c["herbZ"] = f"herb pierwszej drużyny ({baza})"
-        for pole in ("rok", "barwy", "barwyHerbu", "stroje", "przydomek"):
+        for pole in ("barwy", "barwyHerbu", "stroje", "przydomek"):
             if p1 and p1.get(pole) and not c.get(pole):
                 c[pole] = p1[pole]
+    # nazwa obiektu „… w <Miejscowość>” — zawsze miejscownik (odmiana jak w grze); gdy niepewna — bez miejscowości
+    mianowniki = sorted({mm.group(1) for c in kluby.values() if c.get("stadion") for mm in [re.search(r"\bwe? ([A-ZŁŚŻŹĆ][\wąćęłńóśźż-]*(?: [A-ZŁŚŻŹĆ][\wąćęłńóśźż-]*)?)\s*$", c["stadion"])] if mm})
+    if mianowniki:
+        import tempfile
+        wej = tempfile.mktemp(suffix=".json"); wyj = tempfile.mktemp(suffix=".json")
+        json.dump(mianowniki, open(wej, "w", encoding="utf-8"), ensure_ascii=False)
+        subprocess.run(["npx", "tsx", os.path.join(KATALOG, "odmiana.ts"), wej, wyj], cwd=GRA, check=True)
+        ms = json.load(open(wyj, encoding="utf-8"))
+        miasta_kl = {c["miasto"] for c in kluby.values()}
+        for c in kluby.values():
+            st_ = c.get("stadion") or ""
+            mm = re.search(r"\b(we?) ([A-ZŁŚŻŹĆ][\wąćęłńóśźż-]*(?: [A-ZŁŚŻŹĆ][\wąćęłńóśźż-]*)?)\s*$", st_)
+            if not mm or mm.group(2) not in miasta_kl:
+                continue  # już w miejscowniku (np. „w Zarzeczu”) albo nie nazwa miejscowości
+            f_ = ms.get(mm.group(2))
+            c["stadion"] = (st_[: mm.start()] + ("we " if re.match(r"[WwFf][^aeiouyąęó]", f_) else "w ") + f_) if f_ else st_[: mm.start()].rstrip(" ,-")
     # centroidy grup
     def centr(l):
         pts = [(kluby[t["id"]]["lat"], kluby[t["id"]]["lon"]) for t in l["druzyny"] if kluby[t["id"]].get("lat")]

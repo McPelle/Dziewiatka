@@ -54,7 +54,7 @@ def podob(a, b):
     if rez(ta) != rez(tb):
         return 0.0
     j = len(ta & tb) / len(ta | tb)
-    if ta <= tb or tb <= ta:
+    if (ta <= tb or tb <= ta) and min(len(ta), len(tb)) >= 2:
         j = max(j, 0.6)
     return j
 
@@ -64,20 +64,20 @@ def karta(id_klub, c):
     t = strona(url, c)
     if not t:
         return None
-    s = html.unescape(re.sub(r"<[^>]+>", "\n", re.sub(r"<br\s*/?>", "\n", t)))
+    wiersze = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", w))).strip() for w in re.findall(r"<td[^>]*>(.*?)</td>", t, re.S)]
+    pole = lambda n: next((w[len(n):].strip() for w in wiersze if w.startswith(n)), "")
+    s = "\n".join(wiersze)
     out = {"url": url}
-    m = re.search(r"Data założenia:\s*([^\n]*)", s)
-    if m:
-        r = re.search(r"\b(18[89]\d|19\d\d|20[0-2]\d)\b", m.group(1))
-        if r and 1880 <= int(r.group(1)) <= 2026:
-            out["rok"] = int(r.group(1)); out["zalozenie"] = m.group(1).strip()[:80]
-    m = re.search(r"Barwy:\s*([^\n]*)", s)
-    if m and m.group(1).strip():
-        out["barwy"] = m.group(1).strip()[:80]
-    m = re.search(r"Stadion:\s*([^\n]*)", s)
-    if m:
-        st = m.group(1)
-        p = re.search(r"pojemność\s*-\s*([\d  .]+)\s*miejsc", st)
+    z = pole("Data założenia:")
+    r = re.search(r"\b(18[89]\d|19\d\d|20[0-2]\d)\b", z)
+    if r and 1880 <= int(r.group(1)) <= 2026:
+        out["rok"] = int(r.group(1)); out["zalozenie"] = z[:80]
+    b = pole("Barwy:")
+    if b and not b.startswith(("Adres", "telefon", "WWW")):
+        out["barwy"] = b[:80]
+    st = pole("Stadion:")
+    if st:
+        p = re.search(r"pojemność\s*-\s*([\d  .]+?)\s*miejsc", st)
         if p:
             v = int(re.sub(r"\D", "", p.group(1)) or 0)
             if 50 <= v <= 60000:
@@ -123,17 +123,16 @@ def pobierz_wszystko(woj, kf):
         oceny = sorted(((podob(n, x), fid, x) for fid, n in nasze.items() for x in wolne), reverse=True)
         uz_f, uz_x = set(), set()
         for sc, fid, x in oceny:
-            if sc < 0.5 or fid in uz_f or x in uz_x:
+            if sc < 0.55 or fid in uz_f or x in uz_x:
                 continue
             pary[fid] = {"id": wolne[x], "nazwa90": x, "grupa90": best["etykieta"], "dopasowanie": round(sc, 2)}
             uz_f.add(fid); uz_x.add(x)
         rf = [f for f in nasze if f not in uz_f]; rx = [x for x in wolne if x not in uz_x]
-        if len(rf) == 1 and len(rx) == 1 and len(wolne) == len(nasze):
+        rz = lambda n: bool(re.search(r"\b(II|III|IV)\b", n))
+        if len(rf) == 1 and len(rx) == 1 and len(wolne) == len(nasze) and rz(nasze[rf[0]]) == rz(rx[0]):
             pary[rf[0]] = {"id": wolne[rx[0]], "nazwa90": rx[0], "grupa90": best["etykieta"], "dopasowanie": "eliminacja"}
     out = wczytaj_json(os.path.join(d, "minut90.json"), {})
     for fid, p in pary.items():
-        if out.get(fid, {}).get("id") == p["id"] and "karta" in out[fid]:
-            continue
         out[fid] = {**p, "karta": karta(p["id"], c) or {}}
         zapisz_json(os.path.join(d, "minut90.json"), out)
     zapisz_json(os.path.join(d, "minut90.json"), out)

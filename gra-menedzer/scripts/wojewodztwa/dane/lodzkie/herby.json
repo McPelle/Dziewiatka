@@ -36,7 +36,16 @@
   ]
  },
  "6908": {
-  "status": "zaslepka"
+  "status": "nowy",
+  "klucz": "6908",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/3/477189553293ffe2674bd45985f841f81165d9.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://akssmslodz2005.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „AKS SMS Łódź”",
+  "kolory": [
+   "#f0f0f0",
+   "#5070b0"
+  ]
  },
  "4125": {
   "status": "nowy",
@@ -250,7 +259,16 @@
   ]
  },
  "8253": {
-  "status": "zaslepka"
+  "status": "nowy",
+  "klucz": "8253",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/3/477189553293ffe2674bd45985f841f81165d9.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://akssmslodz2005.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „AKS SMS Łódź”",
+  "kolory": [
+   "#f0f0f0",
+   "#5070b0"
+  ]
  },
  "8388": {
   "status": "nowy",
@@ -959,7 +977,16 @@
   ]
  },
  "8941": {
-  "status": "zaslepka"
+  "status": "nowy",
+  "klucz": "8941",
+  "zrodlo": "https://static.futbolowo.pl/assets/300/7/3/477189553293ffe2674bd45985f841f81165d9.png",
+  "zrodloTyp": "futbolowo-szukaj",
+  "strona": "https://akssmslodz2005.futbolowo.pl/",
+  "opis": "futbolowo.pl: klub „AKS SMS Łódź”",
+  "kolory": [
+   "#f0f0f0",
+   "#5070b0"
+  ]
  },
  "4043": {
   "status": "nowy",

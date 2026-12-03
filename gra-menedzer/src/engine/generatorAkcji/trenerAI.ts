@@ -108,6 +108,7 @@ export function charakterTrenera(s: StanGry, klubId: string): CharakterTrenera {
   const cecha = OPIS_TEMP[temperament][Math.floor(r() * 3)];
   const opis = `${OPIS_STYLU[style[0]][Math.floor(r() * 3)]}, ${cecha}`;
   const ch: CharakterTrenera = { klubId, id: idTrenera(k ?? {}) ?? `klub:${klubId}`, dna, nazwisko, styl: style[0], styl2: style[1], ryzyko, temperament, elastycznosc, ofensywaOd, obronaOd, zmianyPrzesun, przerwaMn, opis, cecha };
+  if ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.AKCJE_NEUTRAL) Object.assign(ch, { ofensywaOd: 65, obronaOd: 78, zmianyPrzesun: 0, przerwaMn: 1, ryzyko: 0.5 }); // TEMP_AB
   if (CACHE.size > 4000) CACHE.clear();
   CACHE.set(klucz, ch);
   return ch;

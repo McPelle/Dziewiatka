@@ -77,26 +77,26 @@
   "url": "https://www.europlan-online.de/stadion-miejski/stadion-12509.html"
  },
  "5256": {
-  "pojemnosc": 1000,
-  "siedzace": null,
-  "nawierzchnia": "Naturrasen",
-  "biezn": "vorhanden",
-  "oswietlenie": "nein",
-  "obiekt": "Stadion Miejski w Opatowie",
-  "adres": "Partyzantów 44, 27-500 Opatów",
-  "klub": "OKS Opatów",
-  "url": "https://www.europlan-online.de/stadion-miejski-w-opatowie/stadion-51257.html"
- },
- "8805": {
-  "pojemnosc": 15700,
+  "pojemnosc": 550,
   "siedzace": null,
   "nawierzchnia": "Naturrasen",
   "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion Miejski w Opatówekie",
+  "adres": "Ogrodowa 69, 62-860 Opatówek",
+  "klub": "KS Opatówek",
+  "url": "https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-opat%25F3wek/stadion-24848.html"
+ },
+ "8805": {
+  "pojemnosc": 500,
+  "siedzace": null,
+  "nawierzchnia": "Kunstrasen",
+  "biezn": "vorhanden",
   "oswietlenie": "ja",
-  "obiekt": "Exbud Arena",
-  "adres": "ul. Ściegiennego 8, 25-033 Kielce",
-  "klub": "MKS Korona Kielce",
-  "url": "https://www.europlan-online.de/kolporter-arena/stadion-3618.html"
+  "obiekt": "Stadion Politechniki Kieleckiej ZOOSIR",
+  "adres": "Aleja 1000-lecia Państwa Polskiego 13, 25-314 Kielce",
+  "klub": "KKP Korona Kielce",
+  "url": "https://www.europlan-online.de/stadion-politechniki-kieleckiej-zoosir/stadion-80181.html"
  },
  "5282": {
   "pojemnosc": 500,
@@ -109,17 +109,7 @@
   "klub": "GKS Rudki",
   "url": "https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-rudki/stadion-27960.html"
  },
- "5209": {
-  "pojemnosc": 500,
-  "siedzace": null,
-  "nawierzchnia": "Naturrasen",
-  "biezn": "teilweise vorhanden",
-  "oswietlenie": "nein",
-  "obiekt": "Stadion w Klimontów",
-  "adres": "Zysmana 9, Klimontów",
-  "klub": "LKS Klimontowianka Klimontów",
-  "url": "https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-klimont%25F3w/stadion-25793.html"
- },
+ "5209": {},
  "5206": {
   "pojemnosc": 5000,
   "siedzace": null,
@@ -242,17 +232,7 @@
   "url": "https://www.europlan-online.de/stadion-gminny-g%25C3%25B3rno/stadion-83542.html"
  },
  "1489": {},
- "9863": {
-  "pojemnosc": 2000,
-  "siedzace": null,
-  "nawierzchnia": "Naturrasen",
-  "biezn": "vorhanden",
-  "oswietlenie": "nein",
-  "obiekt": "Stadion Miejski ul. Koszarowa",
-  "adres": "Koszarowa 7, 28-200 Staszów",
-  "klub": "MKS Pogoń 1945 Staszów",
-  "url": "https://www.europlan-online.de/stadion-miejski-stasz%25F3w/stadion-19508.html"
- },
+ "9863": {},
  "5204": {
   "pojemnosc": 1000,
   "siedzace": null,
@@ -392,17 +372,7 @@
  "5280": {},
  "5276": {},
  "5240": {},
- "5273": {
-  "pojemnosc": 500,
-  "siedzace": null,
-  "nawierzchnia": "Naturrasen",
-  "biezn": "nicht vorhanden",
-  "oswietlenie": "nein",
-  "obiekt": "Stadion Piaskowianki Piaski",
-  "adres": "Piaski 173a, 28-300 Jędrzejów",
-  "klub": "LKS Piaskowianka Piaski",
-  "url": "https://www.europlan-online.de/stadion-piaskowianki-piaski/stadion-79308.html"
- },
+ "5273": {},
  "5285": {},
  "5269": {},
  "5244": {
@@ -585,17 +555,7 @@
  "5222": {},
  "5210": {},
  "5267": {},
- "9618": {
-  "pojemnosc": 500,
-  "siedzace": null,
-  "nawierzchnia": "Naturrasen",
-  "biezn": "teilweise vorhanden",
-  "oswietlenie": "nein",
-  "obiekt": "Stadion w Klimontów",
-  "adres": "Zysmana 9, Klimontów",
-  "klub": "LKS Klimontowianka Klimontów",
-  "url": "https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-klimont%25F3w/stadion-25793.html"
- },
+ "9618": {},
  "5233": {},
  "10045": {
   "pojemnosc": 8000,
@@ -609,17 +569,7 @@
   "url": "https://www.europlan-online.de/miejski-stadion-sportowy/stadion-3600.html"
  },
  "9283": {},
- "5257": {
-  "pojemnosc": 800,
-  "siedzace": null,
-  "nawierzchnia": "Naturrasen",
-  "biezn": "nicht vorhanden",
-  "oswietlenie": "nein",
-  "obiekt": "Stadion Koprzywnica",
-  "adres": "Sportowa 35, 27-660 Koprzywnica",
-  "klub": "KS Koprzywianka Koprzywnica",
-  "url": "https://www.europlan-online.de/stadion-koprzywnica/stadion-92593.html"
- },
+ "5257": {},
  "5261": {},
  "6305": {
   "pojemnosc": 600,

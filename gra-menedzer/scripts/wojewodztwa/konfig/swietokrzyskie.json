@@ -61,8 +61,8 @@
   "reguly": {
     "IV>OKR": {
       "awans": 1,
-      "spadekMin": 3,
-      "opis": "Mistrz Świętokrzyskiej Klasy Okręgowej awansuje do KEEZA 4 Ligi (jedna grupa okręgowa); liczba spadkowiczów zależna od spadków z III ligi gr. IV (regulamin 2026/27 niedostępny)."
+      "spadekMin": 0,
+      "opis": "Mistrz Świętokrzyskiej Klasy Okręgowej awansuje do KEEZA 4 Ligi (jedna grupa okręgowa); liczba spadkowiczów z IV ligi zależy od spadków z III ligi gr. IV i awansu wicemistrza przez baraże PZPN (tak, by liga liczyła 18 drużyn; regulamin ŚZPN 2026/27 niedostępny)."
     },
     "OKR>A": {
       "awans": 1,

@@ -72,7 +72,15 @@
     "OKR>A": {
       "awans": 1,
       "spadekMin": 3,
-      "opis": "Mistrzowie 8 grup klasy A awansują; z okręgówki spadają 14.–16.; gdy okręgówki liczyłyby < 64 drużyn — baraże wicemistrzów klasy A (Aneks nr 1 § 3 ust. 6–7, § 4)."
+      "opis": "Mistrzowie 8 grup klasy A awansują; z okręgówki spadają 14.–16.; gdy okręgówki liczyłyby < 64 drużyn — baraże wicemistrzów klasy A (Aneks nr 1 § 3 ust. 6–7, § 4; zasady baraży ustala WGiE ŁZPN — w grze przyjęto dwumecze 8 wicemistrzów o 4 miejsca, co domyka bilans 4×16).",
+      "baraz": {
+        "od": 2,
+        "do": 2,
+        "format": "dwumecz",
+        "dogrywka": true,
+        "uczestnikow": 8,
+        "awansuje": 4
+      }
     },
     "A>B": {
       "awans": 1,

@@ -20,7 +20,7 @@ export interface DaneZpn {
   pucharKrotki: string;        // potoczna nazwa pucharu wojewódzkiego
   okregi: string[];            // podokręgi / kolegia sędziowskie
   /** Wymagana liczba młodzieżowców (rocznik 2006 i młodsi w 2026/27) przez cały mecz — regulaminy ZPN 2026/27. */
-  mlodziezowcy: { IV: number; OKR: number; A: number; B: number };
+  mlodziezowcy: { IV: number; OKR: number; A: number; B: number; /** V liga (gdzie jest osobnym szczeblem: Śl. ZPN, Mazowiecki, Wielkopolski) — brak = jak okręgowa */ V?: number };
   /** Młodzieżowiec musi być obywatelem polskim. */
   mlodziezowiecPolak?: boolean;
   /** Limit zawodników spoza UE/EOG jednocześnie na boisku (99 = bez limitu; Ukraińcy nie są liczeni). */
@@ -97,7 +97,9 @@ export const ZPN: Record<KodZpn, DaneZpn> = {
     // uchw. PZPN XI/200); zmiany 7 (maks. 4 w II połowie); puchar: 12 zwycięzców podokręgów → 4 rundy wojewódzkie, finał 8.06.2027 —
     // bez dogrywki (od razu karne); baraż wiceliderów V ligi o IV ligę — dwumecz, bez dogrywki. 12 podokręgów.
     // Regulamin IV ligi 2026/27 (uchw. 42/26/Z, § o młodzieżowcach): młodzieżowiec — wyłącznie obywatel polski (jeden może być z rocznika 2005).
-    okregi: ["Bielsko-Biała", "Bytom", "Częstochowa", "Katowice", "Lubliniec", "Racibórz", "Rybnik", "Skoczów", "Sosnowiec", "Tychy", "Zabrze", "Żywiec"], mlodziezowcy: { IV: 2, OKR: 0, A: 0, B: 0 }, mlodziezowiecPolak: true, spozaUE: { IV: 2, OKR: 2, A: 3, B: 3 }, zmiany: { IV: 7, OKR: 7, A: 7, B: 7 }, dogrywkaPuchar: "nigdy", dogrywkaBaraz: false, barazDwumecz: true, rundyWojewodzkie: ["I runda etapu wojewódzkiego", "Ćwierćfinał", "Półfinał", "Finał"], // 12 zwycięzców podokręgów → 4 rundy, finał 8.06.2027
+    // V liga: V = 0 TYMCZASOWO, bez potwierdzonego źródła — wyżej zapisano „V liga 1” (uchw. 43/26/Z), ale regulamin V ligi to skan,
+    // którego nie udało się odczytać (raport scripts/zgodnosc). Do zmiany na wartość z dokumentu po weryfikacji.
+    okregi: ["Bielsko-Biała", "Bytom", "Częstochowa", "Katowice", "Lubliniec", "Racibórz", "Rybnik", "Skoczów", "Sosnowiec", "Tychy", "Zabrze", "Żywiec"], mlodziezowcy: { IV: 2, V: 0, OKR: 0, A: 0, B: 0 }, mlodziezowiecPolak: true, spozaUE: { IV: 2, OKR: 2, A: 3, B: 3 }, zmiany: { IV: 7, OKR: 7, A: 7, B: 7 }, dogrywkaPuchar: "nigdy", dogrywkaBaraz: false, barazDwumecz: true, rundyWojewodzkie: ["I runda etapu wojewódzkiego", "Ćwierćfinał", "Półfinał", "Finał"], // 12 zwycięzców podokręgów → 4 rundy, finał 8.06.2027
   },
   POM: {
     kod: "POM", region: "pomorskie", woj: "pomorskie", prefiksy: ["Pomorskie"], wzorLigi: /pomor/i,
@@ -140,6 +142,8 @@ export function podokregSciezki(sciezka: string | undefined): string {
   if (i < 0) return "";
   return r.slice(i + 3).replace(/\s+[IVX]+$/, "").split(" / ")[0].trim();
 }
+/** V liga jako osobny szczebel (nie „V liga pomorska”, która jest klasą okręgową Pomorskiego ZPN). */
+export const jestVLiga = (nazwaLigi: string): boolean => /^(V|Piąta|5\.) ?liga\b/i.test(nazwaLigi) && !/pomorsk/i.test(nazwaLigi);
 /** Szczebel regionalny ligi z nazwy (IV liga → klasa B). */
 export function szczebelRegionalny(nazwaLigi: string, poziom: number): "IV" | "OKR" | "A" | "B" {
   if (poziom === 5) return "IV";

@@ -89,8 +89,8 @@
   "reguly": {
     "IV>OKR": {
       "awans": 1,
-      "spadekMin": 4,
-      "opis": "Mistrzowie 4 klas okręgowych (Lublin, Biała Podlaska, Chełm, Zamość) awansują; 4 wicemistrzów gra po losowaniu dwustopniowy baraż (półfinał, finał; remis → karne) o 1 miejsce; z Macron 4. Ligi spadają 13.–16. (liczba zależna od spadków z 3. ligi) (zał. 7 LZPN 2026/27).",
+      "spadekMin": 3,
+      "opis": "Mistrzowie 4 klas okręgowych (Lublin, Biała Podlaska, Chełm, Zamość) awansują; 4 wicemistrzów gra po losowaniu dwustopniowy baraż (półfinał, finał; remis → karne) o 1 miejsce; z Macron 4. Ligi spadają 13.–16. (tyle, by liga liczyła 16 drużyn: o 1 mniej przy awansie wicemistrza do 3. ligi, więcej przy spadkach lubelskich klubów z 3. ligi) (zał. 7 LZPN 2026/27).",
       "baraz": {
         "od": 2,
         "do": 2,

@@ -38,14 +38,6 @@
     "wzor": "jednolity",
     "spodenki": "#0000ff",
     "getry": "#ffff00"
-   },
-   {
-    "nazwa": "Wyjazdowy",
-    "baza": "#00aa00",
-    "dodatek": "#000000",
-    "wzor": "jednolity",
-    "spodenki": "#000000",
-    "getry": "#00aa00"
    }
   ],
   "strojeZ": "pl.wikipedia (infoboks): Neptun Końskie"
@@ -174,14 +166,6 @@
     "wzor": "jednolity",
     "spodenki": "#0000ff",
     "getry": "#0000ff"
-   },
-   {
-    "nazwa": "Wyjazdowy",
-    "baza": "#faf231",
-    "dodatek": "#000000",
-    "wzor": "jednolity",
-    "spodenki": "#000000",
-    "getry": "#000000"
    }
   ],
   "strojeZ": "pl.wikipedia (infoboks): Orlicz Suchedniów"
@@ -577,14 +561,6 @@
     "wzor": "jednolity",
     "spodenki": "#0000ff",
     "getry": "#0000ff"
-   },
-   {
-    "nazwa": "Wyjazdowy",
-    "baza": "#faf231",
-    "dodatek": "#000000",
-    "wzor": "jednolity",
-    "spodenki": "#000000",
-    "getry": "#000000"
    }
   ],
   "strojeZ": "pl.wikipedia (infoboks): Orlicz Suchedniów"
@@ -610,14 +586,6 @@
     "wzor": "jednolity",
     "spodenki": "#0000ff",
     "getry": "#ffff00"
-   },
-   {
-    "nazwa": "Wyjazdowy",
-    "baza": "#00aa00",
-    "dodatek": "#000000",
-    "wzor": "jednolity",
-    "spodenki": "#000000",
-    "getry": "#00aa00"
    }
   ],
   "strojeZ": "pl.wikipedia (infoboks): Neptun Końskie"

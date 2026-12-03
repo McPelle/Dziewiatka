@@ -11,6 +11,7 @@ import { dopKlubu, dopOsoby, narzKlubu, narzOsoby } from "../odmiana";
 import { odm } from "../losuj";
 import type { Klub, Pozycja, StanGry } from "../types";
 import { wspolrzedneMiasta, odlegloscMiast } from "../../data/miasta";
+import { archiwumKlubu, archiwumObejmuje, pucharyKlubu, ZRODLO_ARCHIWUM, type SezonArchiwum } from "../../data/archiwum";
 import { branzaRegionu, faktyKlubu, mediaKlubu, nazwaRocznicy, ogolnaNazwaLigi, type FaktyKlubu, type MediaKlubu } from "./fakty";
 import { Los } from "./los";
 import { nowaOsoba, pelne, potocznie, type OsobaSwiata } from "./osoby";
@@ -20,7 +21,8 @@ import {
   SUFIKSY_FIRM, UROCZYSTOSCI, ZAWODY, ZAWODY_REGION, type RolaPostaci,
 } from "./slowniki";
 
-export type Zrodlo = "fakt" | "gra" | "kronika";
+/** fakt — dane gry; archiwum — prawdziwe tabele końcowe (src/data/archiwum, 90minut.pl); gra — rozegrane w grze; kronika — fikcja. */
+export type Zrodlo = "fakt" | "archiwum" | "gra" | "kronika";
 
 export interface Legenda {
   osoba: OsobaSwiata; poz: Pozycja; przydomek?: string; od: number; do: number; mecze: number; gole: number;
@@ -33,7 +35,11 @@ export interface Rywalizacja {
 }
 export interface Tradycja { ikona: string; nazwa: string; opis: string; zrodlo: "kronika" }
 export interface WpisKalendarium { rok: number; tekst: string; zrodlo: Zrodlo }
-export interface SezonHistorii { sezon: number; liga: string; miejsce: number; druzyn: number; wynik: "awans" | "spadek" | "utrzymanie" | "mistrz"; zrodlo: "gra" | "kronika" }
+export interface SezonHistorii {
+  sezon: number; liga: string; miejsce: number; druzyn: number; wynik: "awans" | "spadek" | "utrzymanie" | "mistrz"; zrodlo: "archiwum" | "gra" | "kronika";
+  /** tylko archiwum: punkty, bramki, mecze, pełna nazwa grupy, nazwa w tabeli źródła, czy wynik (awans/spadek) jest potwierdzony */
+  pkt?: number; bz?: number; bs?: number; m?: number; grupa?: string; nazwaWTabeli?: string; wynikPewny?: boolean; poziom?: number;
+}
 export interface RekordKlubu { etykieta: string; wartosc: string; kto?: string; zrodlo: Zrodlo }
 
 export interface HistoriaKlubu {
@@ -244,26 +250,68 @@ export function sezonyKlubu(s: StanGry, k: Klub, f = faktyKlubu(s, k)): SezonHis
     if (!(s.trenerKariera ?? []).some((e) => e.klub === k.nazwa && e.od <= h.sezon && (e.do == null || e.do >= h.sezon))) continue;
     out.push({ sezon: h.sezon, liga: ogolnaNazwaLigi(h.liga, k.poziom), miejsce: h.miejsce, druzyn: 0, wynik: h.wynik, zrodlo: "gra" });
   }
-  // 2) symulacja wsteczna (kronika gry) — tylko kluby niższych lig, nigdy szczebel centralny
+  // 2) prawdziwe sezony sprzed startu gry (archiwum tabel końcowych) — także kluby centralne
   const pStart = poziomStartowy(s, k.id);
+  const real = f.wlasny ? new Map<number, SezonHistorii>() : sezonyArchiwum(k, f.woj, st.startSezon, pStart);
+  for (const x of real.values()) if (!out.some((y) => y.sezon === x.sezon)) out.push(x);
+  const lataReal = [...real.keys()];
+  const najstarszy = lataReal.length ? Math.min(...lataReal) : Infinity;
+  // 3) symulacja wsteczna (kronika gry) — tylko kluby niższych lig, nigdy szczebel centralny; fikcja tylko tam, gdzie brak
+  //    danych: nie w sezonach z archiwum klubu ani w lukach między nimi; starsze sezony startują z prawdziwego szczebla
   const maxPoz = s.ligi.length;
   if (!f.centralny && !f.wlasny && pStart >= 5) {
     const los = new Los(st.ziarno, "sezony", k.id);
     const od = Math.max((f.zalozony ?? st.startSezon - 30) + 1, st.startSezon - los.int(8, 14));
     let poz = pStart;
     for (let se = st.startSezon - 1; se >= od; se--) {
+      const r = real.get(se);
+      if (r) { poz = Math.min(maxPoz, Math.max(5, r.poziom ?? poz)); continue; }
+      if (se > najstarszy) continue; // luka w archiwum klubu (liga poza źródłem / brak gry) — nie zmyślamy
+      if (!lataReal.length && archiwumObejmuje(f.woj, se) && pStart <= 6) continue; // IV liga / okręgówka są w źródle w całości — brak klubu = nie grał tam; nie zmyślamy
       // poz = poziom w sezonie se+1; losujemy, co wydarzyło się w sezonie se
       const n = poz >= 7 ? los.int(11, 14) : los.int(14, 16);
-      const r = los.f();
+      const rr = los.f();
       let wynik: SezonHistorii["wynik"] = "utrzymanie", miejsce: number, pozSe = poz;
-      if (r < 0.13 && poz + 1 <= maxPoz) { pozSe = poz + 1; wynik = los.szansa(0.6) ? "mistrz" : "awans"; miejsce = wynik === "mistrz" ? 1 : 2; }
-      else if (r < 0.24 && poz - 1 >= 5) { pozSe = poz - 1; wynik = "spadek"; miejsce = n - los.int(0, 1); }
+      if (rr < 0.13 && poz + 1 <= maxPoz) { pozSe = poz + 1; wynik = los.szansa(0.6) ? "mistrz" : "awans"; miejsce = wynik === "mistrz" ? 1 : 2; }
+      else if (rr < 0.24 && poz - 1 >= 5) { pozSe = poz - 1; wynik = "spadek"; miejsce = n - los.int(0, 1); }
       else miejsce = los.int(3, n - 2);
       out.push({ sezon: se, liga: ogolnaNazwaLigi(s.ligi[pozSe - 1]?.nazwa, pozSe), miejsce, druzyn: n, wynik, zrodlo: "kronika" });
       poz = pozSe;
     }
   }
   return out.sort((a, b) => b.sezon - a.sezon);
+}
+
+/** Prawdziwe sezony klubu (archiwum) przed startem gry: rok → wpis. Wynik: awans/spadek z szczebla w sezonie następnym
+ *  (archiwum), dla ostatniego sezonu — z szczebla klubu na starcie gry; „mistrz” = 1. miejsce w tabeli końcowej. */
+export function sezonyArchiwum(k: Pick<Klub, "nazwa">, woj: string | undefined, startSezon: number, pStart?: number): Map<number, SezonHistorii> {
+  const out = new Map<number, SezonHistorii>();
+  for (const a of archiwumKlubu(k.nazwa, woj)) {
+    if (a.rok >= startSezon) continue;
+    let w: "A" | "S" | "U" | "" = a.wynik === "?" ? "" : a.wynik;
+    if (a.wynik === "?" && pStart != null && a.rok === startSezon - 1) w = pStart < a.poziom ? "A" : pStart > a.poziom ? "S" : "U";
+    const wynik: SezonHistorii["wynik"] = a.miejsce === 1 && (w === "A" || a.poziom === 1 || a.strefa === "awans") ? "mistrz" : w === "A" ? "awans" : w === "S" ? "spadek" : "utrzymanie";
+    out.set(a.rok, { sezon: a.rok, liga: a.liga.replace(/^Klasa /, "klasa ").replace(/^Liga okręgowa$/, "liga okręgowa"), miejsce: a.miejsce, druzyn: a.druzyn, wynik, zrodlo: "archiwum",
+      pkt: a.pkt, bz: a.bz, bs: a.bs, m: a.m, grupa: a.nazwaPelna, nazwaWTabeli: a.nazwaWTabeli, wynikPewny: w !== "" || a.miejsce === 1, poziom: a.poziom });
+  }
+  return out;
+}
+
+/** Rekordy klubu z archiwum prawdziwych tabel (najwyższe miejsce/szczebel, najwięcej punktów i goli w sezonie). */
+export function rekordyArchiwum(sez: SezonHistorii[]): RekordKlubu[] {
+  const r = sez.filter((x) => x.zrodlo === "archiwum");
+  if (!r.length) return [];
+  const out: RekordKlubu[] = [];
+  const od = Math.min(...r.map((x) => x.sezon));
+  const naj = [...r].sort((a, b) => (a.poziom ?? 9) - (b.poziom ?? 9) || a.miejsce - b.miejsce || b.sezon - a.sezon)[0];
+  out.push({ etykieta: `Najwyżej w tabeli (archiwum od ${sez(od)})`, wartosc: `${naj.miejsce}. miejsce`, kto: `${naj.grupa ?? naj.liga}`, zrodlo: "archiwum" });
+  const pk = r.filter((x) => x.pkt != null).sort((a, b) => b.pkt! - a.pkt! || b.sezon - a.sezon)[0];
+  if (pk) out.push({ etykieta: "Najwięcej punktów w sezonie", wartosc: String(pk.pkt), kto: `${pk.grupa ?? pk.liga}${pk.m ? `, ${pk.m} meczów` : ""}`, zrodlo: "archiwum" });
+  const gl = r.filter((x) => x.bz != null).sort((a, b) => b.bz! - a.bz! || b.sezon - a.sezon)[0];
+  if (gl) out.push({ etykieta: "Najwięcej goli w sezonie", wartosc: String(gl.bz), kto: `${gl.grupa ?? gl.liga} (bilans ${gl.bz}:${gl.bs})`, zrodlo: "archiwum" });
+  const bil = r.filter((x) => x.bz != null && x.bs != null).sort((a, b) => (b.bz! - b.bs!) - (a.bz! - a.bs!) || b.sezon - a.sezon)[0];
+  if (bil && bil !== gl) out.push({ etykieta: "Najlepszy bilans bramek", wartosc: `${bil.bz! - bil.bs! > 0 ? "+" : ""}${bil.bz! - bil.bs!}`, kto: `${bil.grupa ?? bil.liga} (${bil.bz}:${bil.bs})`, zrodlo: "archiwum" });
+  return out;
 }
 
 function generujHistorie(s: StanGry, k: Klub): HistoriaKlubu {
@@ -292,6 +340,8 @@ function generujHistorie(s: StanGry, k: Klub): HistoriaKlubu {
       kal.push({ rok, tekst: tekst.charAt(0).toUpperCase() + tekst.slice(1) + ".", zrodlo: "kronika" });
     }
   }
+  for (const x of sezony.filter((x) => x.zrodlo === "archiwum" && (x.wynik !== "utrzymanie" || x.miejsce === 1))) kal.push({ rok: x.sezon + 1, tekst: x.wynik === "spadek" ? `Spadek — ${x.miejsce}. miejsce w tabeli: ${x.grupa ?? x.liga}.` : x.wynik === "mistrz" ? `Mistrzostwo: ${x.grupa ?? x.liga} (${x.pkt ?? "?"} pkt).` : x.wynik === "awans" ? `Awans z ${x.miejsce}. miejsca: ${x.grupa ?? x.liga}.` : `1. miejsce: ${x.grupa ?? x.liga}.`, zrodlo: "archiwum" });
+  if (!f.wlasny) for (const p of pucharyKlubu(k.nazwa, f.woj)) if (p.rok < st.startSezon) kal.push({ rok: p.rok + 1, tekst: `Puchar Polski na szczeblu ZPN (${sez(p.rok)}) — finał: ${p.zwyciezca} – ${p.finalista} ${p.wynik}.`, zrodlo: "archiwum" });
   for (const t of s.trofeaKlubow?.[k.id] ?? []) if (!t.juniorzy) kal.push({ rok: t.sezon + 1, tekst: `${t.nazwa} (${t.rozgrywki}).`, zrodlo: "gra" });
   for (const x of sezony.filter((x) => x.zrodlo === "gra" && x.wynik !== "utrzymanie")) kal.push({ rok: x.sezon + 1, tekst: `${x.wynik === "mistrz" ? `Mistrzostwo ${dopLigi(x.liga)}` : x.wynik === "awans" ? `Awans z ${dopLigi(x.liga)}` : `Spadek z ${dopLigi(x.liga)}`} — ${x.miejsce}. miejsce (sezon ${sez(x.sezon)}).`, zrodlo: "gra" });
   if (f.zalozony) {
@@ -303,7 +353,7 @@ function generujHistorie(s: StanGry, k: Klub): HistoriaKlubu {
   const kalU = kal.filter((x, i) => kal.findIndex((y) => y.rok === x.rok && y.tekst === x.tekst) === i);
 
   // ——— Rekordy ———
-  const rekordy: RekordKlubu[] = [];
+  const rekordy: RekordKlubu[] = [...rekordyArchiwum(sezony)];
   const rekM = legendy.find((l) => l.tytul === "rekordzista występów");
   const rekG = [...legendy].sort((a, b) => b.gole - a.gole)[0];
   if (rekM) rekordy.push({ etykieta: "Najwięcej występów", wartosc: String(rekM.mecze), kto: pelne(rekM.osoba), zrodlo: "kronika" });

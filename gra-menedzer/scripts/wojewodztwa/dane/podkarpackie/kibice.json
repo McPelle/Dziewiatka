@@ -20,7 +20,8 @@
   },
   "Polonia Przemyśl": {
    "zgody": [
-    "Stal Stalowa Wola"
+    "Stal Stalowa Wola",
+    "Stal Rzeszów"
    ],
    "kosy": [
     "Hutnik Kraków",
@@ -168,30 +169,31 @@
  },
  "zrodla": [
   "relacje: dane kibiców klubów innych województw w grze (grupyKibicow.ts / relacjeKibicow.ts)",
-  "derby: pl.wikipedia — Siarka Tarnobrzeg (piłka nożna)",
   "derby: pl.wikipedia — Karpaty Krosno (piłka nożna)",
-  "derby: pl.wikipedia — Polonia Przemyśl (piłka nożna)",
-  "derby: pl.wikipedia — Czuwaj Przemyśl (piłka nożna)",
-  "derby: pl.wikipedia — Stal Gorzyce",
-  "derby: pl.wikipedia — Stal Nowa Dęba",
-  "derby: pl.wikipedia — Czarni 1910 Jasło",
-  "derby: pl.wikipedia — Stal Łańcut",
-  "derby: pl.wikipedia — Orzeł Przeworsk",
-  "derby: pl.wikipedia — Igloopol Dębica",
-  "derby: pl.wikipedia — Sokół Sieniawa",
-  "derby: pl.wikipedia — Stal Rzeszów (piłka nożna)",
-  "derby: pl.wikipedia — Pogoń Leżajsk",
-  "derby: pl.wikipedia — Żurawianka Żurawica",
   "derby: pl.wikipedia — Sokół Nisko",
-  "derby: pl.wikipedia — MKS Kańczuga",
-  "derby: pl.wikipedia — Sanovia Lesko",
+  "derby: pl.wikipedia — Czarni 1910 Jasło",
+  "derby: pl.wikipedia — Orzeł Przeworsk",
   "derby: pl.wikipedia — Izolator Boguchwała",
   "derby: pl.wikipedia — Lechia Sędziszów Małopolski",
-  "derby: pl.wikipedia — Resovia (piłka nożna)",
-  "derby: pl.wikipedia — Stal Stalowa Wola (piłka nożna)",
-  "derby: pl.wikipedia — Unia Nowa Sarzyna",
+  "derby: pl.wikipedia — Sanovia Lesko",
+  "derby: pl.wikipedia — Pogoń Leżajsk",
+  "derby: pl.wikipedia — Polonia Przemyśl (piłka nożna)",
+  "derby: pl.wikipedia — Stal Gorzyce",
+  "derby: pl.wikipedia — Stal Łańcut",
   "derby: pl.wikipedia — Stal Mielec (piłka nożna)",
+  "derby: pl.wikipedia — MKS Kańczuga",
+  "derby: pl.wikipedia — Igloopol Dębica",
+  "derby: pl.wikipedia — Unia Nowa Sarzyna",
+  "derby: pl.wikipedia — Stal Nowa Dęba",
+  "derby: pl.wikipedia — Siarka Tarnobrzeg (piłka nożna)",
+  "derby: pl.wikipedia — Żurawianka Żurawica",
+  "derby: pl.wikipedia — Czuwaj Przemyśl (piłka nożna)",
+  "derby: pl.wikipedia — Stal Rzeszów (piłka nożna)",
+  "derby: pl.wikipedia — Resovia (piłka nożna)",
+  "derby: pl.wikipedia — Sokół Sieniawa",
+  "derby: pl.wikipedia — Stal Stalowa Wola (piłka nożna)",
   "pl.wikipedia: Igloopol Dębica, sekcja „Derby Dębicy” (kibice obu klubów zwaśnieni)",
-  "en.wikipedia: Polonia Przemyśl — kibice sympatyzują z Wisłą Kraków; największy rywal: Czuwaj Przemyśl (derby)"
+  "en.wikipedia: Polonia Przemyśl — kibice sympatyzują z Wisłą Kraków; największy rywal: Czuwaj Przemyśl (derby)",
+  "Polonia Przemyśl — zgoda ze Stalą Rzeszów: symetria wpisu Stali Rzeszów w danych gry (grupyKibicow.ts)"
  ]
 }
