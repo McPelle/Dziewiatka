@@ -252,9 +252,10 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   r.mixer.update(dt);
   if (r.zapK && r.zapQ) for (let i = 0; i < r.zapK.length; i++) r.zapQ[i].copy(r.zapK[i].quaternion); // wynik miksera — do przywrócenia
   r.czasW = (r.czasW ?? 0) + dt;
-  // wyskok do główki: skoczność i waga osoby (sylwetka3d) — szczyt w chwili kontaktu (~0,33 s klipu); korzeń nie ma ścieżek klipu
-  { const j = r.jednorazowa, a = j && /^glowka/.test(j) ? r.akcje[j] : undefined, sk = r.syl?.skok ?? 0;
-    r.korzen.position.y = a && sk > 0 ? sk * Math.sin(Math.PI * Math.min(1, a.time / 0.66)) : 0; }
+  // wyskok do główki: skoczność i waga osoby (sylwetka3d) dodane do lotu z klipu (oderwanie ~0,40 s, lądowanie ~0,97 s);
+  // korzeń sceny nie ma ścieżek klipu, więc przesunięcie nie kumuluje się
+  { const j = r.jednorazowa, a = j && /^glowka/.test(j) ? r.akcje[j] : undefined, sk = r.syl?.skok ?? 0, tl = a ? (a.time - 0.4) / 0.57 : -1;
+    r.korzen.position.y = sk && tl > 0 && tl < 1 ? sk * Math.sin(Math.PI * tl) : 0; }
   const st = r.styl, kk = r.kosci;
   if (st) {
     // fazy klipów: bieg (trucht/sprint) i stanie — offsety modulowane fazą kroku

@@ -9,10 +9,10 @@ import type { Sylwetka } from "../../../src/ui/three/sylwetka3d";
 
 type Os = { opis: string; rola: RolaOsoby; rb: RolaBudowy; wzrost?: number; waga?: number; cywil?: boolean; kol: string; poziom?: number; skocz?: number };
 const OSOBY: Os[] = [
-  { opis: "160/80", rola: "zawodnik", rb: "zawodnik", wzrost: 160, waga: 80, kol: "#c8102e", poziom: 8 },
+  { opis: "160/80", rola: "zawodnik", rb: "zawodnik", wzrost: 160, waga: 80, kol: "#c8102e", poziom: 8, skocz: 30 },
   { opis: "165/58", rola: "zawodnik", rb: "zawodnik", wzrost: 165, waga: 58, kol: "#c8102e" },
   { opis: "180/75", rola: "zawodnik", rb: "zawodnik", wzrost: 180, waga: 75, kol: "#c8102e" },
-  { opis: "193/72", rola: "zawodnik", rb: "zawodnik", wzrost: 193, waga: 72, kol: "#c8102e" },
+  { opis: "193/72", rola: "zawodnik", rb: "zawodnik", wzrost: 193, waga: 72, kol: "#c8102e", skocz: 88 },
   { opis: "195/95", rola: "zawodnik", rb: "zawodnik", wzrost: 195, waga: 95, kol: "#c8102e" },
   { opis: "BR 198", rola: "bramkarz", rb: "bramkarz", wzrost: 198, kol: "#1fa34a" },
   { opis: "sędzia", rola: "sedzia", rb: "sedzia", kol: "#f2c230" },
@@ -54,7 +54,7 @@ export async function start() {
     // znacznik wzrostu (cm) za postacią — kontrola na zrzucie
     const zn = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.006, 0.002), new THREE.MeshBasicMaterial({ color: 0xff2020 })); zn.position.set(p.g.position.x, budowa.wzrost / 100, -0.5); scena.add(zn);
     const s = p.g.userData.sylwetka as Sylwetka | undefined;
-    etykiety.push(`${o.opis}<br>${opisBudowy(budowa, o.rb === "zawodnik" || o.rb === "bramkarz")}<br>k=${s?.k.toFixed(3)} szer=${s?.szer.toFixed(2)} bezwł=${s?.bezwl.toFixed(2)}`);
+    etykiety.push(`${o.opis}<br>${opisBudowy(budowa, o.rb === "zawodnik" || o.rb === "bramkarz")}<br>k=${s?.k.toFixed(3)} szer=${s?.szer.toFixed(2)} bezwł=${s?.bezwl.toFixed(2)} wyskok+${Math.round((s?.skok ?? 0) * (s?.k ?? 1) * 100)} cm`);
   });
   // kamera z daleka (teleobiektyw) — proporcje bez zniekształceń perspektywy
   const cam = new THREE.PerspectiveCamera(widok === "blisko" ? 2.2 : 3.6, W / H, 1, 200);
@@ -63,7 +63,8 @@ export async function start() {
   if (widok.startsWith("jeden")) { const i = +(par.get("i") ?? 0), x = x0 + i * odst; cam.fov = 1.1; cam.updateProjectionMatrix(); cam.position.set(x + 8, 1.2, 57); cam.lookAt(x, 0.85, 0); }
   // animacja: stanie (pozy) albo bieg / główka
   const t0 = performance.now();
-  for (let k = 0; k < 40; k++) {
+  const ileKl = widok === "glowka" ? 5 : 40;
+  for (let k = 0; k < ileKl; k++) {
     for (const p of postacie) {
       if (widok === "bieg") { p.g.position.z += 0.05; p.g.rotation.y = Math.PI / 2; }
       animuj(p, widok === "bieg" ? 3.2 : 0, 1 / 30);

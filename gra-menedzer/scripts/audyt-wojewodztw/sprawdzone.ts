@@ -20,7 +20,9 @@ export const SPRAWDZONE: Record<string, Record<string, Sprawdzone>> = {
     opolskie: { status: "nie-znaleziono", powod: "etap terytorialny (6 regionów, po 1 zwycięzcy — uchw. 73/NK/2025) istnieje, ale trofeów/nagród regionów nie potwierdzono: pilkaopolska.pl niedostępna (HTTP 503, 03.12.2026)" },
   },
   "superpuchar ZPN": {
-    "kujawsko-pomorskie": SP("kpzpn.pl"), lubuskie: SP("lubuskizpn.pl"), podkarpackie: SP("podkarpackizpn.pl"), podlaskie: { status: "nie-znaleziono", powod: "regionalnego Superpucharu nie znaleziono (podlaskizpn.org: tylko Superpuchar Polski i „Superpuchar Podlaskiej Ligi Piłkarskiej” — amatorskiej ligi pod patronatem ZPN)" },
+    "kujawsko-pomorskie": { status: "nie-znaleziono", powod: "regionalnego Superpucharu nie znaleziono — ponownie 03.12.2026: wyszukiwarka wpisów kpzpn.pl (wp-json) „superpuchar”, „super puchar”, „superpucharu” — tylko Superpuchar Polski (futsal kobiet, sędziowie, bilety); pl.wikipedia — brak", zrodlo: "https://kpzpn.pl/wp-json/wp/v2/posts?search=superpuchar" },
+    lubuskie: { status: "nie-znaleziono", powod: "regionalnego Superpucharu nie znaleziono — ponownie 03.12.2026: wyszukiwarka wpisów lubuskizpn.pl (wp-json) „superpuchar”, „super puchar”, „superpucharu” — tylko Superpuchar Polski i Puchar Prezesa LZPN (młodzież); pl.wikipedia — brak", zrodlo: "https://lubuskizpn.pl/wp-json/wp/v2/posts?search=superpuchar" },
+    podkarpackie: SP("podkarpackizpn.pl"), podlaskie: { status: "nie-znaleziono", powod: "regionalnego Superpucharu nie znaleziono (podlaskizpn.org: tylko Superpuchar Polski i „Superpuchar Podlaskiej Ligi Piłkarskiej” — amatorskiej ligi pod patronatem ZPN)" },
     "śląskie": SP("slzpn.pl"), "warmińsko-mazurskie": SP("wmzpn.pl"), zachodniopomorskie: SP("zzpn.pl"),
     "małopolskie": { status: "nie-znaleziono", powod: "brak w danych i w wyszukiwarce malopolskizpn.pl (strona zwraca stronę zastępczą)" },
     pomorskie: { status: "nie-znaleziono", powod: "pomorskifutbol.pl bez wyszukiwarki; brak relacji w wynikach wyszukiwania" },

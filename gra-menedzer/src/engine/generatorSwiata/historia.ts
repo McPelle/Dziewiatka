@@ -384,7 +384,7 @@ function generujHistorie(s: StanGry, k: Klub): HistoriaKlubu {
   }
   kal.sort((a, b) => a.rok - b.rok);
   const bylo = new Set<string>(); // pierwsze wystąpienie pary (rok, tekst) — jak findIndex, bez przeglądu kwadratowego
-  const kalU = kal.filter((x) => { const kl = `${x.rok}\n${x.tekst}`; if (bylo.has(kl)) return false; bylo.add(kl); return true; });
+  const kalU = kal.filter((x) => { if (x.rok !== x.rok) return false; /* NaN: findIndex nie znajdował nawet siebie */ const kl = `${x.rok}\n${x.tekst}`; if (bylo.has(kl)) return false; bylo.add(kl); return true; });
 
   // ——— Rekordy ———
   const rekordy: RekordKlubu[] = [...rekordyArch];

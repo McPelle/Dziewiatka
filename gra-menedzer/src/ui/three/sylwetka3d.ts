@@ -41,7 +41,7 @@ export interface Sylwetka {
   /** poprzeczny mnożnik masy (1 = model bazowy) */ szer: number;
   /** promień obrysu ciała w poziomie [m] — cień, kolizje, odstęp w murze */ promien: number;
   /** bezwładność: ciężsi wolniej przyspieszają i hamują (1 = 78 kg) */ bezwl: number;
-  /** dodatkowy wyskok do główki [m] (skoczność, waga) */ skok: number;
+  /** różnica wyskoku do główki względem klipu [m, w skali modelu] (skoczność, waga) */ skok: number;
 }
 
 type V3 = [number, number, number];
@@ -122,7 +122,8 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
     budowa: b, k, szer: w,
     promien: 0.3 * k * w * (1 + 0.15 * tluszcz),
     bezwl: Math.max(0.8, Math.min(1.6, Math.pow(b.waga / 78, 0.7) * (1 + Math.max(0, bmi - 25) * 0.04))),
-    skok: Math.max(0, Math.min(0.32, 0.05 + ((skocz ?? 50) - 45) / 55 * 0.2 - Math.max(0, bmi - 24) * 0.02)),
+    // klip „glowka” ma własny wyskok ~0,4 m (przeciętny skoczek); tu różnica: skoczni wyżej, ciężcy i z brzuszkiem niżej
+    skok: Math.max(-0.18, Math.min(0.15, ((skocz ?? 55) - 55) / 45 * 0.13 - Math.max(0, bmi - 24) * 0.025)),
   };
   g.userData.sylwetka = syl;
   return syl;
