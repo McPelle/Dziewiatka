@@ -55,6 +55,81 @@ def spalony():
             (0.60, dict(**ramie('r', -40, -50, 2), s_yaw=-10, h_yaw=-25)), (0.88, dict(**ramie('r', -42, -52, 2))), (1.0, koniec())]
 
 
+
+# ——— studio sędziów (3.12): pozostałe sygnały IFAB (Przepisy Gry, „Sygnały sędziego i sędziów asystentów”) i rozgrzewka ———
+# Uwaga do osi (z póz wyżej): abd 52 = ręka swobodnie, ok. −35 = poziomo w bok, −150…−165 = pionowo w górę; sw −75…−80 = w przód.
+
+def posredni():
+    """Rzut wolny pośredni: ręka pionowo nad głową — trzymana do wykonania i dotknięcia piłki przez innego zawodnika."""
+    return [(0.0, dict()), (0.15, dict(**ramie('r', -158, -10, 3), h_pitch=-4)), (0.90, dict(**ramie('r', -160, -9, 3))), (1.0, koniec())]
+
+
+def rozny():
+    """Rzut rożny: ręka skośnie w górę w kierunku chorągiewki rożnej."""
+    return [(0.0, dict()), (0.20, dict(**ramie('r', -95, -35, 3), s_yaw=-8, h_yaw=-14)), (0.80, dict(**ramie('r', -97, -36, 3))), (1.0, koniec())]
+
+
+def od_bramki():
+    """Rzut od bramki: ręka wskazuje pole bramkowe (lekko w dół, w przód)."""
+    return [(0.0, dict()), (0.20, dict(**ramie('r', -2, -72, 3), s_yaw=-12, h_yaw=-16, h_pitch=6)), (0.80, dict(**ramie('r', -4, -73, 3))), (1.0, koniec())]
+
+
+def var_sprawdzenie():
+    """„Check” VAR: palec przy słuchawce (ucho), druga ręka wyciągnięta przed siebie — wstrzymanie gry."""
+    return [(0.0, dict()), (0.20, dict(**ramie('l', -80, -5, 140, 20), **ramie('r', -12, -80, 6), h_yaw=8)),
+            (0.85, dict(**ramie('l', -82, -5, 142, 20), **ramie('r', -14, -78, 6))), (1.0, koniec())]
+
+
+def var_ekran():
+    """Weryfikacja VAR / OFR: obiema rękami „rysuje” zarys ekranu telewizora (prostokąt)."""
+    return [(0.0, dict()),
+            (0.15, dict(**ramie('l', -60, -72, 30), **ramie('r', -60, -72, 30), h_pitch=-2)),   # dłonie razem na wysokości oczu
+            (0.40, dict(**ramie('l', -55, -38, 25), **ramie('r', -55, -38, 25))),               # rozsuwa poziomo
+            (0.62, dict(**ramie('l', -15, -40, 25), **ramie('r', -15, -40, 25))),               # w dół (boki ekranu)
+            (0.84, dict(**ramie('l', -18, -70, 30), **ramie('r', -18, -70, 30))),               # do środka (dolna krawędź)
+            (1.0, koniec())]
+
+
+def asystent_kierunek(abd, sw):
+    return [(0.0, dict()), (0.20, dict(**ramie('r', abd, sw, 2), h_yaw=-12)), (0.85, dict(**ramie('r', abd - 2, sw, 2))), (1.0, koniec())]
+
+
+def asystent_zmiana():
+    """Zmiana zawodnika: chorągiewka trzymana oburącz poziomo nad głową."""
+    return [(0.0, dict()), (0.22, dict(**ramie('l', -162, -6, 38), **ramie('r', -162, -6, 38), h_pitch=-4)),
+            (0.85, dict(**ramie('l', -164, -6, 36), **ramie('r', -164, -6, 36))), (1.0, koniec())]
+
+
+def asystent_karny():
+    """Rzut karny (asystent bez łączności): chorągiewka poziomo w poprzek klatki piersiowej."""
+    return [(0.0, dict()), (0.25, dict(**ramie('r', 20, -55, 118, 10), **ramie('l', 30, -40, 100), h_yaw=-10)),
+            (0.85, dict(**ramie('r', 20, -56, 120, 10))), (1.0, koniec())]
+
+
+def rozgrzewka_krazenia():
+    """Rozgrzewka (pętla): krążenia ramion w przód — obie ręce, pełny obrót barku."""
+    return [(0.0, dict(**ramie('l', 52, 0, 10), **ramie('r', 52, 0, 10))),
+            (0.25, dict(**ramie('l', -20, -82, 8), **ramie('r', -20, -82, 8))),
+            (0.50, dict(**ramie('l', -150, -10, 6), **ramie('r', -150, -10, 6), h_pitch=-3)),
+            (0.75, dict(**ramie('l', 10, 40, 8), **ramie('r', 10, 40, 8))),
+            (1.0, dict(**ramie('l', 52, 0, 10), **ramie('r', 52, 0, 10)))]
+
+
+def rozgrzewka_skretoskl():
+    """Rozgrzewka (pętla): skręty tułowia z łokciami w bok."""
+    rece = dict(**ramie('l', -35, -15, 95), **ramie('r', -35, -15, 95))
+    return [(0.0, dict(rece)), (0.25, dict(rece, s_yaw=32, h_yaw=18, pyaw=6)), (0.5, dict(rece, s_yaw=0, h_yaw=0, pyaw=0)),
+            (0.75, dict(rece, s_yaw=-32, h_yaw=-18, pyaw=-6)), (1.0, dict(rece, s_yaw=0, h_yaw=0, pyaw=0))]
+
+
+def rozgrzewka_wymachy():
+    """Rozgrzewka (pętla): wymachy prawej nogi przód–tył, lewa ręka w bok dla równowagi."""
+    b = dict(**ramie('l', -30, 0, 10), **ramie('r', 40, 0, 20))
+    return [(0.0, dict(b, R_gy=-0.13, R_lift=0.0)), (0.25, dict(R_gy=-0.48, R_lift=0.34, R_pitch=-8, s_pitch=-4)),
+            (0.5, dict(R_gy=-0.10, R_lift=0.06, R_pitch=0, s_pitch=2)), (0.75, dict(R_gy=0.28, R_lift=0.16, R_pitch=20, s_pitch=6)),
+            (1.0, dict(R_gy=-0.13, R_lift=0.0, R_pitch=0, s_pitch=2))]
+
+
 def lawka_radosc(T):
     pozy = [(0.0, dict(SIEDZI)),
             (0.20, dict(pz=-0.42, ppitch=24, s_pitch=24, L_gy=-0.34, R_gy=-0.34, L_abd=30, R_abd=30, L_sw=10, R_sw=10, h_pitch=-10)),
@@ -121,6 +196,19 @@ def katalog_sedzia_lawka(styl, sfx):
     k.a('sedziaKorzysc', 45, korzysc(), 'sedzia', 'sędzia: korzyść — obie ręce do przodu')
     k.a('asystentChoragiewka', 50, chorag_gora(), 'sedzia', 'asystent: chorągiewka pionowo w górę')
     k.a('asystentSpalony', 60, spalony(), 'sedzia', 'asystent: spalony — chorągiewka w górę, potem poziomo (środek boiska)')
+    k.a('sedziaPosredni', 60, posredni(), 'sedzia', 'sędzia: rzut wolny pośredni — ręka pionowo nad głową')
+    k.a('sedziaRozny', 40, rozny(), 'sedzia', 'sędzia: rzut rożny — ręka skośnie w górę ku chorągiewce')
+    k.a('sedziaOdBramki', 40, od_bramki(), 'sedzia', 'sędzia: rzut od bramki — wskazanie pola bramkowego')
+    k.a('sedziaVarSluchawka', 60, var_sprawdzenie(), 'sedzia', 'sędzia: sprawdzenie VAR — palec przy słuchawce, ręka wstrzymuje grę')
+    k.a('sedziaVarEkran', 50, var_ekran(), 'sedzia', 'sędzia: weryfikacja VAR — zarys ekranu obiema rękami')
+    k.a('asystentWrzut', 50, asystent_kierunek(-80, -8), 'sedzia', 'asystent: rzut z autu — chorągiewka skośnie w górę w kierunku ataku', lustrzane=True)
+    k.a('asystentRozny', 50, asystent_kierunek(8, -10), 'sedzia', 'asystent: rzut rożny — chorągiewka skośnie w dół ku chorągiewce rożnej')
+    k.a('asystentOdBramki', 50, asystent_kierunek(-35, -60), 'sedzia', 'asystent: rzut od bramki — chorągiewka poziomo ku polu bramkowemu')
+    k.a('asystentZmiana', 60, asystent_zmiana(), 'sedzia', 'asystent: zmiana zawodnika — chorągiewka oburącz nad głową')
+    k.a('asystentKarny', 60, asystent_karny(), 'sedzia', 'asystent: rzut karny — chorągiewka w poprzek klatki piersiowej')
+    k.a('sedziaRozgrzewkaKrazenia', 40, rozgrzewka_krazenia(), 'sedzia', 'rozgrzewka sędziów (pętla): krążenia ramion', petla=True)
+    k.a('sedziaRozgrzewkaSkrety', 48, rozgrzewka_skretoskl(), 'sedzia', 'rozgrzewka sędziów (pętla): skręty tułowia', petla=True)
+    k.a('sedziaRozgrzewkaWymachy', 40, rozgrzewka_wymachy(), 'sedzia', 'rozgrzewka sędziów (pętla): wymachy nóg przód–tył', petla=True)
     p, f = lawka_radosc(1.5); k.a('lawkaRadosc', 45, p, 'lawka', 'ławka: zerwanie się z ławki, wyskok, ręce w górę', nadpisz=f)
     k.a('lawkaZaGlowe', 50, za_glowe(), 'lawka', 'ławka/trener: złapanie się za głowę (niewykorzystana sytuacja)')
     k.a('lawkaNerwy', 48, siedzi_nerwy(), 'lawka', 'ławka: nerwowe siedzenie (pętla) — łokcie na kolanach, podryg nogi', petla=True)
