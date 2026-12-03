@@ -77,6 +77,15 @@ def obrobka(im):
     return im.resize((max(1, round(w * s)), max(1, round(h * s))), Image.LANCZOS)
 
 
+def bialy(im):
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+    m = a[..., 3] > 128
+    if m.sum() < 50:
+        return True
+    rgb = a[..., :3][m]
+    return float((rgb.min(axis=1) > 200).mean()) > 0.85
+
+
 def z_url(url):
     import urllib.request, urllib.error
     import hashlib
@@ -117,7 +126,8 @@ def z_url(url):
 
 def plik_z_wikitekstu(tx):
     m = re.search(r"\|\s*(?:Badge|badge|logo|Logo|emblème|escudo|Escudo|logotipo|Wappen|Logo federacji|herb|شعار|Эмблема|эмблема)\s*=\s*(?:\[\[(?:File|Image|Fichier|Archivo|Datei|Plik|Ficheiro|ملف|Файл):)?([^|\]\n]+\.(?:svg|png|jpg|jpeg|gif))", tx or "", re.I)
-    return m.group(1).strip() if m else None
+    f = m.group(1).strip() if m else None
+    return None if f and re.match(r"(Flag|Flagge|Drapeau|Bandera|Bandeira|Flaga)[ _]", f, re.I) else f
 
 
 def kandydaci(k):
@@ -128,6 +138,8 @@ def kandydaci(k):
                "licencja": "logo federacji członkowskiej (znak towarowy federacji; wektor z uefa.com)", "zrodlo": "uefa.com"}
     a = (P.get(kod) or {}).get("kat", {}).get("A", {})
     f = re.sub(r"^(File|Image):", "", a.get("herb") or plik_z_wikitekstu((ART.get(k["art"]) or {}).get("tekst")) or "", flags=re.I).strip()
+    if re.match(r"(Flag|Flagge|Drapeau|Bandera)[ _]", f, re.I):
+        f = ""  # flaga państwowa w infoboksie zamiast herbu federacji — pomijamy
     if f:
         i = plik_info(f)
         if i and i["url"]:
@@ -186,6 +198,8 @@ def main():
                 im = obrobka(im)
                 if im.size[0] < 24 or im.size[1] < 24:
                     continue
+                if bialy(im) and c["zrodlo"] == "uefa.com":
+                    continue  # biała wersja znaku (na ciemne tło) — szukamy kolorowej w kolejnych źródłach
                 im.save(cel, optimize=True)
                 META[kod] = {"plik": f"assets/herby/reprezentacje/{kod}.png", "zrodlo": c["zrodlo"], "url": c["url"], "strona": c.get("strona"), "licencja": c.get("licencja") or ""}
                 zrobione = True
