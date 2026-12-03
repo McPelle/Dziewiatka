@@ -155,6 +155,11 @@ export interface WpisKariery {
   mecze: number;
   gole: number;
   wypozyczenie?: boolean; // wypożyczenie (prawdziwa kariera)
+  z?: string; // klub-właściciel przy wypożyczeniu (generatorKarier/sciezka.ts — reguły spójności)
+  rez?: { mecze: number; gole: number }; // gra w rezerwach TEGO SAMEGO klubu w tym okresie (to nie wypożyczenie; liczone osobno)
+  ck?: number; // czyste konta (bramkarze)
+  bezStat?: boolean; // statystyki etapu nieznane (brak danych) — UI pokazuje „–”, nie zero
+  sez?: [number, number, number, number?][]; // sezony rozegrane w grze w tym etapie: [sezon, mecze, gole, czyste konta]
 }
 
 export type Noga = "prawa" | "lewa" | "obie";
