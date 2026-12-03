@@ -22,3 +22,17 @@ export function naturalnie(t: string): string {
     .trim();
   return x;
 }
+
+/** Dopełniacz nazwy ligi do zdań typu „awans do …”: „Klasa A — dolnośląska (Wrocław 1)” → „klasy A — dolnośląskiej (Wrocław 1)”,
+ *  „IV liga śląska” → „IV ligi śląskiej”, „Betclic 3. Liga, gr. I” → „3. Ligi, gr. I”, „PKO BP Ekstraklasa” → „Ekstraklasy”. */
+export function dopLigi(nazwa: string): string {
+  const przym = (w: string) => (/[kg]a$/.test(w) ? w.slice(0, -1) + "iej" : /a$/.test(w) ? w.slice(0, -1) + "ej" : w);
+  let x = nazwa.replace(/^(PKO BP |Betclic )/, "");
+  x = x.replace(/^Ekstraklasa/, "Ekstraklasy")
+    .replace(/^(\d\.) Liga/, "$1 Ligi")
+    .replace(/^([IV]+) liga/, "$1 ligi")
+    .replace(/^Klasa okręgowa/, "klasy okręgowej")
+    .replace(/^Klasa ([ABC])\b/, "klasy $1");
+  // pierwszy przymiotnik regionu (po głowie nazwy, przed nawiasem): „— dolnośląska”, „śląska”, „zachodniopomorska — grupa IV”
+  return x.replace(/^((?:klasy okręgowej|klasy [ABC]|[IV]+ ligi)(?: —)? )([a-ząćęłńóśźż-]+a)\b/, (_m, a: string, b: string) => a + przym(b));
+}

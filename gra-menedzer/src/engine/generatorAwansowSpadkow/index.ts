@@ -8,7 +8,7 @@
 // Deterministyczny (bez losowania), czysty (nie zmienia stanu). Ile i KTO awansuje/spada liczy silnik (sezon.ts nowySezon,
 // strefyTabeli); do której GRUPY trafia klub — generatorPrzynaleznosci (osobny agent). Nowe województwo z generatora województw
 // dostaje opis automatycznie (reguły REGULY_GEN, ZPN_GEN), wystarczy wpis źródła w ZRODLA_ZPN.
-import { naturalnie } from "./tekst";
+import { dopLigi, naturalnie } from "./tekst";
 import type { StanGry } from "../types";
 import { regulaGranicy, typLigi, type RegulaGranicy, type BarazRegionalny } from "../regulyZpn";
 import { zpnSciezki, podokregSciezki } from "../zpn";
@@ -189,13 +189,13 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
     p.inne = { ...INNE_ZPN, licencja: `Licencja na 3. Ligę — proces nadzwyczajny: wniosek do 5 dni od wezwania po sezonie (System licencyjny 2026/27 pkt 3.6). ${licAwans(4)}` };
     p.zrodla.push(PZPN.vi85, { ...PZPN.regulamin123, paragraf: "art. 1 ust. 3, art. 11 III" }, { ...PZPN.licencje, paragraf: "pkt 3.6" });
   } else if (rGora) {
-    p.awans = [`Do ${wyzsza} ${rGora.awans === 1 ? "awansuje bezpośrednio mistrz grupy" : rGora.awans ? `awansują bezpośrednio drużyny z miejsc 1.–${rGora.awans}.` : "awans wyłania grupa finałowa albo baraż"}${rGora.baraz ? `, a o kolejne miejsce gra się ${rGora.baraz.format === "dwumecz" ? "dwumecz barażowy" : rGora.baraz.format === "turniej" ? "turniej barażowy" : "mecz barażowy"}` : ""}. ${rGora.opis}`];
+    p.awans = [`Do ${dopLigi(wyzsza)} ${rGora.awans === 1 ? "awansuje bezpośrednio mistrz grupy" : rGora.awans ? `awansują bezpośrednio drużyny z miejsc 1.–${rGora.awans}.` : "awans wyłania grupa finałowa albo baraż"}${rGora.baraz ? `, a o kolejne miejsce gra się ${rGora.baraz.format === "dwumecz" ? "dwumecz barażowy" : rGora.baraz.format === "turniej" ? "turniej barażowy" : "mecz barażowy"}` : ""}. ${rGora.opis}`];
     if (rGora.baraz && !rGora.baraz.vsWyzsza) p.baraze.oAwans = etapyZpn(rGora, wyzsza, rGora.baraz);
     if (rGora.baraz?.vsWyzsza) p.baraze.oAwans = etapyZpn(rGora, wyzsza, rGora.baraz);
   } else if (wyzsza) p.awans = [`Awans do ${wyzsza} wg regulaminu ${zpn.skrot} (silnik: wymiana ścieżki).`];
   if (rDol) {
     const k = rDol.spadekMin;
-    const sp = k ? `Do ${nizsza} spada${k === 1 ? " co najmniej ostatnia drużyna" : `ją co najmniej ${k} ostatnie drużyny${n ? ` (${n - k + 1}.–${n}.)` : ""}`}. ${rDol.opis}` : `Do ${nizsza} spada się tylko wtedy, gdy z ligi wyżej spadnie więcej drużyn z okręgu. ${rDol.opis}`;
+    const sp = k ? `Do ${dopLigi(nizsza)} spada${k === 1 ? " co najmniej ostatnia drużyna" : `ją co najmniej ${k} ostatnie drużyny${n ? ` (${n - k + 1}.–${n}.)` : ""}`}. ${rDol.opis}` : `Do ${dopLigi(nizsza)} spada się tylko wtedy, gdy z ligi wyżej spadnie więcej drużyn z okręgu. ${rDol.opis}`;
     p.spadek = [sp, "Spadki zależne: liczba spadkowiczów rośnie o każdego spadkowicza z ligi wyższej z tego okręgu i maleje, gdy z ligi awansuje więcej drużyn (kaskada do najniższej klasy) — liga zachowuje regulaminową liczebność."];
     if (rDol.baraz?.vsWyzsza) p.baraze.oUtrzymanie = etapyZpn(rDol, nazwa, rDol.baraz).slice(-1).map((e) => ({ ...e, etap: "Baraż o utrzymanie" }));
     const bu = rDol.barazUtrzymania;

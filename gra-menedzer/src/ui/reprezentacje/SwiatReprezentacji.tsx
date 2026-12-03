@@ -132,7 +132,7 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
   } else if (zak === "powolania") {
     const lista = sw.powolania.filter((p) => p.do >= dzis).sort((a, b) => a.od.localeCompare(b.od)).slice(0, 80);
     tresc = <View style={st.karta}><Naglowek ikona="📋" t="Zawodnicy z polskich lig w kadrach innych federacji" />
-      <Text style={[st.maly, { marginBottom: 6 }]}>Powołanie zależy od siły kraju (ranking FIFA) — reprezentant Bahamów może grać nawet w IV lidze. Kadry A: obowiązkowe zwolnienie w oknach FIFA i na turnieje (zał. 1 RSTP), kadry młodzieżowe — za zgodą klubu.</Text>
+      <Text style={[st.maly, { marginBottom: 6 }]}>Powołanie zależy od siły kraju (ranking FIFA) — reprezentant Bahamów może grać nawet w IV lidze. Kadry A: obowiązkowe zwolnienie w oknach FIFA i na turnieje, kadry młodzieżowe — za zgodą klubu.</Text>
       {lista.length ? lista.map((p, i) => { const z = s.zawodnicy[p.id]; if (!z) return null; const pod = podrozKadry(p.kraj); const moj = z.klubId === s.mojKlub; return <View key={i} style={{ paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }}>
         <View style={[st.wiersz, { gap: 6 }]}><FlagaKraju kraj={nazwaRz(p.kraj)} kod={p.kraj} wys={14} /><Text style={[st.tekst, { fontSize: 13.5, color: moj ? M.akcent : K.tekst, flex: 1 }]} numberOfLines={1}>{z.imie} {z.nazwisko} <Text style={st.maly}>· {z.klubId ? s.kluby[z.klubId]?.nazwa : "—"}</Text></Text></View>
         <Text style={[st.maly, { fontSize: 11.5 }]}>{nazwaKraju(p.kraj)}{p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`} · {dataSlownie(p.od)} – {dataSlownie(p.do)} · {pod.km.toLocaleString("pl-PL")} km{pod.strefy ? `, ${pod.strefy} h różnicy czasu` : ""}{p.ob ? " · obowiązkowe" : " · za zgodą klubu"}</Text>
