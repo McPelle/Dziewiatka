@@ -1627,5 +1627,33 @@
   ],
   "plik": "assets/herby/oryginaly/czapla-kryry.png",
   "data": "2026-12-03"
+ },
+ "or-as-kolbudy": {
+  "klub": "AS Kolbudy",
+  "druzyny": [
+   "AS Kolbudy"
+  ],
+  "woj": "pomorskie",
+  "zrodlo": "https://static.regiowyniki.pl/flags/1373.jpg (tabela https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Pomorskie/Klasa_okregowa/Gdansk_I/)",
+  "url": "https://static.regiowyniki.pl/flags/1373.jpg",
+  "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze",
+  "typ": "regiowyniki",
+  "tryb": "nowy plik",
+  "plik": "assets/herby/oryginaly/as-kolbudy.png",
+  "data": "2026-12-03"
+ },
+ "or-iskra-szemud": {
+  "klub": "Iskra Szemud",
+  "druzyny": [
+   "Iskra Szemud"
+  ],
+  "woj": "pomorskie",
+  "zrodlo": "https://static.regiowyniki.pl/flags/8991.jpg (tabela https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Pomorskie/Klasa_B/Gdansk_II/)",
+  "url": "https://static.regiowyniki.pl/flags/8991.jpg",
+  "licencja": "herb z tabeli regiowyniki.pl — jak dotychczas w grze",
+  "typ": "regiowyniki",
+  "tryb": "nowy plik",
+  "plik": "assets/herby/oryginaly/iskra-szemud.png",
+  "data": "2026-12-03"
  }
 }

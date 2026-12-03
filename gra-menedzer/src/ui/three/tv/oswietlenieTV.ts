@@ -12,6 +12,8 @@ export type PogodaTV = "slonce" | "deszcz" | "snieg" | "mgla";
 export interface OpcjeOswietlenia {
   data: Date; godz: number; klucz: string; noc: boolean; wieczor: boolean; pogoda: PogodaTV; lekka: boolean;
   /** głowice masztów / reflektory dachu ze stadionu (stad.reflektory) */ reflektory: THREE.Object3D[]; poziom: number;
+  /** studio pogody i światła (pogodaSwiatlo/): położenie miasta klubu, zachmurzenie z generatora pogody, limit mapy cieni (telefon 1024) */
+  lat?: number; lon?: number; zachm?: number; cienMaks?: number;
 }
 export interface OswietlenieTV {
   slonce: PolozenieSlonca; pora: Pora; temp: number; pochmurno: number; wilgoc: number;
@@ -94,12 +96,12 @@ export function mglaWarstwy(scena: THREE.Scene, gestosc: number, kolor: THREE.Co
 }
 
 export function oswietlenieTV(scena: THREE.Scene, sw: SwiatlaSceny, o: OpcjeOswietlenia): OswietlenieTV {
-  const slonce = polozenieSlonca(o.data, o.godz, orientacjaBoiska(o.klucz));
+  const slonce = polozenieSlonca(o.data, o.godz, orientacjaBoiska(o.klucz), o.lat, o.lon);
   let pora = poraZeSlonca(slonce.wys);
   if (pora === "noc" && !o.noc) pora = "zmierzch"; // bez jupiterów gra nie planuje meczu po zmroku — najwyżej szarówka
   const temp = temperaturaMeczu(o.data, o.godz, o.pogoda);
   const losChmur = (hasz(`${o.klucz}:${o.data.toDateString()}`) % 1000) / 1000;
-  const pochmurno = o.pogoda === "deszcz" ? 0.92 : o.pogoda === "snieg" ? 0.88 : o.pogoda === "mgla" ? 0.8 : losChmur * losChmur * 0.45;
+  const pochmurno = o.zachm != null ? Math.max(0, Math.min(1, o.zachm)) : o.pogoda === "deszcz" ? 0.92 : o.pogoda === "snieg" ? 0.88 : o.pogoda === "mgla" ? 0.8 : losChmur * losChmur * 0.45;
   // wilgotność powietrza widoczna w wiązkach jupiterów: opady i mgła mocno, chłodny wieczór lekko, ciepła pogodna noc prawie wcale
   const wilgoc = o.pogoda === "mgla" ? 1 : o.pogoda === "deszcz" ? 0.8 : o.pogoda === "snieg" ? 0.7 : temp < 8 ? 0.35 : 0.15;
   const wys = slonce.wys, ponad = Math.max(0, Math.sin(wys));
@@ -163,12 +165,12 @@ export function oswietlenieTV(scena: THREE.Scene, sw: SwiatlaSceny, o: OpcjeOswi
     ? mglaWarstwy(scena, o.pogoda === "mgla" ? 0.32 : o.pogoda === "deszcz" ? 0.12 : 0.1, (scena.fog as THREE.Fog | null)?.color ?? new THREE.Color(0xb9c2c8)) : undefined;
 
   // ——— kaskada cieni ———
-  let polAkt = 0, mapa = o.lekka ? 1024 : 2048, klatka = 0;
+  let polAkt = 0, mapa = Math.min(o.cienMaks ?? 2048, o.lekka ? 1024 : 2048), klatka = 0;
   const _c = new THREE.Vector3(), _kier = new THREE.Vector3();
   const ustawMape = (n: number) => { if (s.shadow.mapSize.x === n) return; s.shadow.mapSize.set(n, n); s.shadow.map?.dispose(); s.shadow.map = null as unknown as THREE.WebGLRenderTarget; };
   ustawMape(mapa);
   const ustawJakosc = (j: number) => {
-    mapa = o.lekka ? 1024 : j >= 2 ? 2048 : 1024; ustawMape(mapa);
+    mapa = Math.min(o.cienMaks ?? 2048, o.lekka ? 1024 : j >= 2 ? 2048 : 1024); ustawMape(mapa);
     if (wiazkiM) wiazkiM.visible = j >= 2;
     if (mgla) mgla.grupa.visible = j >= 1;
   };

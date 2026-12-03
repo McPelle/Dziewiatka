@@ -37,6 +37,7 @@ import { ulepszObraz } from "./jakoscObrazu";
 import { ustawStanStroju } from "./zasoby/tkaniny";
 import { sponsorKoszulki } from "./zasoby/sponsorKlubu";
 import { ustawMurawe } from "./zasoby/murawa";
+import { planMeczu, studioPogodySwiatla } from "./pogodaSwiatlo";
 import { pozycjeRac, stworzRace, type Race } from "./zasoby/race";
 import { czytelnaZObuStron, ulozNaTrybunie } from "./zasoby/naTrybunie";
 import { flagiOprawy, meshOprawy } from "./zasoby/oprawaRender";
@@ -110,8 +111,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     cv.addEventListener("webglcontextlost", strataKontekstu);
     const scena = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(34, W() / H(), 0.5, 900); cam.position.set(0, 30, SZ / 2 + 52); cam.lookAt(0, 0, 0);
-    const godzMeczu = parseInt((ust.godz ?? "").split(":")[0], 10); const wieczor = ust.wieczor ?? (!ust.noc && godzMeczu >= 17);
-    const swS = swiatla(scena, ust.noc, ust.pogoda === "mgla", ust.lekka, wieczor);
+    const godzMeczu = parseInt((ust.godz ?? "").split(":")[0], 10); let wieczor = ust.wieczor ?? (!ust.noc && godzMeczu >= 17);
     // studio obrazu meczu (scripts/studio-meczu): obraz „TV” (światło z daty gry, obiektyw, ruch wtórny, reżyseria) albo „przed” do porównań;
     // data GRY (nie zegar urządzenia) — pora roku, słońce, temperatura; studio może ją nadpisać na potrzeby zrzutów
     const studio = ustawieniaStudia(), tvObraz = studio?.tv !== false;
@@ -122,6 +122,10 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     const testS = typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__ ? (window as any).__mecz3dStadion as string | undefined : undefined;
     const kdS = (testS && Object.values(s.kluby).find((k) => k.nazwa.includes(testS))) || kd;
     if (kdS !== kd) { ust = { ...ust, widzowie: (window as any).__mecz3dWidzowie ?? Math.round(kdS.pojemnosc * 0.9), derby: true, wieczor: true }; m.sektorGosci = 1200; }
+    // studio pogody i światła (pogodaSwiatlo/): plan z daty gry, godziny, miasta klubu i generatora pogody — śnieg tylko zimą, jupitery tylko z masztami
+    const pogPlan = tvObraz ? planMeczu(s, kdS, dataMeczu, studio?.godz ?? ust.godz, { pogoda: ust.pogoda, noc: ust.noc, lekka: ust.lekka, telefon: typeof navigator !== "undefined" && /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? ""), nadpisz: studio?.pogodaSwiatlo }) : undefined;
+    if (pogPlan) { ust = { ...ust, pogoda: pogPlan.pogoda }; if (pogPlan.jupitery.wlaczone && !ust.noc) wieczor = true; }
+    const swS = swiatla(scena, ust.noc, ust.pogoda === "mgla", ust.lekka, wieczor);
     const stad = zbudujStadion(s, kdS, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", widzowie: ust.widzowie, lekka: ust.lekka, budowy: m.dom.klubId === s.mojKlub ? s.budowy : undefined,
       // duże stadiony: kibice gości w sektorze trybuny (osobne reakcje); małe boiska: „klatka” gości niżej
       goscie: !ust.pusto && kdS.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek], ile: Math.min(900, m.sektorGosci ?? 300) } : undefined });
@@ -129,7 +133,9 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     if (ust.lekka) uproscMaterialy(stad.grupa);
     scena.add(stad.grupa);
     // oświetlenie fizyczne: słońce z daty gry i godziny meczu, jupitery w miejscu masztów, wiązki w wilgotnym powietrzu, kaskada cieni
-    const osw: OswietlenieTV | undefined = tvObraz ? oswietlenieTV(scena, swS, { data: dataMeczu, godz: godzinaDziesietna(studio?.godz ?? ust.godz), klucz: kdS.nazwa, noc: ust.noc, wieczor, pogoda: ust.pogoda, lekka: ust.lekka, reflektory: stad.reflektory, poziom: kdS.poziom }) : undefined;
+    const osw: OswietlenieTV | undefined = tvObraz ? oswietlenieTV(scena, swS, { data: dataMeczu, godz: godzinaDziesietna(studio?.godz ?? ust.godz), klucz: kdS.nazwa, noc: ust.noc, wieczor, pogoda: ust.pogoda, lekka: ust.lekka, reflektory: stad.reflektory, poziom: kdS.poziom,
+      ...(pogPlan ? { lat: pogPlan.lat, lon: pogPlan.lon, zachm: pogPlan.zachm, cienMaks: pogPlan.profil.cienMaks } : {}) }) : undefined;
+    const pogStudio = pogPlan ? studioPogodySwiatla({ scena, renderer, sw: swS, plan: pogPlan, stad, lekka: ust.lekka }) : undefined; // niebo z chmurami, opady, wiatr, mgła, murawa, jupitery, ekspozycja
     // post-processing: bloom (reflektory, bandy LED), głębia ostrości przy zbliżeniach
     // MSAA na render targetach (WebGL2) — bez tego antialias renderera nie działa w łańcuchu efektów (poszarpane linie i słupki)
     const composer = !ust.lekka && renderer.capabilities.isWebGL2 ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: 4 })) : new EffectComposer(renderer);
@@ -147,7 +153,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     // pogoda
     // opady animowane w shaderze (bufor statyczny, czas jako uniform) — bez przesuwania tysięcy punktów na CPU co klatkę
     let opadyU: { value: number } | null = null;
-    if (ust.pogoda === "deszcz" || ust.pogoda === "snieg") {
+    if (!pogStudio && (ust.pogoda === "deszcz" || ust.pogoda === "snieg")) {
       const snieg = ust.pogoda === "snieg", n = snieg ? (ust.lekka ? 1500 : 5000) : (ust.lekka ? 1800 : 6000), naK = snieg ? 1 : 2;
       const pos = new Float32Array(n * naK * 3), baza = new Float32Array(n * naK), los = new Float32Array(n * naK);
       for (let i = 0; i < n; i++) {
@@ -1537,6 +1543,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (bokeh.enabled) { const u = bokeh.uniforms as any; u.focus.value = cam.position.distanceTo(tryb === "lawkaTV" || tryb === "trybunaTV" ? celKamery : pilka.position); u.aperture.value = tryb === "szyna" ? 0.0003 : 0.00012; }
       // obraz TV: kaskada cieni wokół kadru, ruch kamery na ekranie (rozmycie panoramy), czas obiektywu
       if (osw) osw.aktualizuj(celKamery, tryb === "gora" ? 75 : zblizenie || tryb === "zawodnik" ? 18 : tryb === "bramka" ? 38 : 40, czas, jakosc, cam);
+      pogStudio?.aktualizuj(czas, cam, celKamery);
       if (obiektyw) {
         cam.updateMatrixWorld(); _ruchK.set(0, 0);
         if (srodekOk && !ciecie) { _ndc.copy(_srodekPop).project(cam); _ruchK.set(-_ndc.x * 0.5, -_ndc.y * 0.5).multiplyScalar(dtReal > 0 ? Math.min(1, (1 / 30) / dtReal) : 1); } // przesunięcie punktu ze środka poprzedniej klatki (na 1/30 s)
@@ -1586,10 +1593,11 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       bloom.enabled = jakosc >= 2 && (ust.noc || wieczor);
       renderer.shadowMap.enabled = !ust.lekka && jakosc >= 1;
       for (const mm of materialyMurawy) ustawMurawe(mm, { proste: jakosc <= 1 }); // murawa PBR: przy niskim FPS jedna skala darni, mniej szumu
-      osw?.ustawJakosc(jakosc); obiektyw?.jakosc(jakosc); // obraz TV: mapa cieni 2048/1024, wiązki i mgła, rozmycie ruchu i krople
+      osw?.ustawJakosc(jakosc); obiektyw?.jakosc(jakosc); pogStudio?.ustawJakosc(jakosc); // obraz TV: mapa cieni 2048/1024, wiązki i mgła, rozmycie ruchu i krople
       obiektyw?.rozmiar(W() * renderer.getPixelRatio(), H() * renderer.getPixelRatio());
     };
 
+    pogStudio?.podlaczWiatr(scena); // flagi kibiców i siatki bramek na wietrze (przed kompilacją shaderów)
     bloom.enabled = ust.noc || wieczor; // w dzień bloom prawie niewidoczny — szkoda pełnego łańcucha mip
     if (tvObraz || studio?.jakosc != null) ustawJakosc(); // poziom startowy (telefon 2 / studio) + efekty obrazu TV wg poziomu
     const wersjaRef = { current: wersja };

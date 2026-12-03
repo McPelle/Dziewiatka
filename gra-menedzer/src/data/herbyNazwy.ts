@@ -1784,11 +1784,11 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Wembley Mosty": "nowy-wembley-mosty",
   "Orzeł Osowo": "nowy-orzel-osowo",
   "Remus Mirachowo": "nowy-remus-mirachowo",
-  "KS Dziemiany": "nowy-ks-dziemiany",
-  "LZS Więckowy": "nowy-lzs-wieckowy",
-  "SPZZ Przejazdowo": "nowy-spzz-przejazdowo",
+  "Kaliszanka Dziemiany": "nowy-ks-dziemiany",
+  "KS Więckowy": "nowy-lzs-wieckowy",
+  "SPZŻ GTS Przejazdowo": "nowy-spzz-przejazdowo",
   "GTS Rotmanka": "nowy-gts-rotmanka",
-  "Jastrząb Domatowo": "nowy-jastrzab-domatowo",
+  "LZS Domatowo": "nowy-jastrzab-domatowo",
   "Feniks Mechowo": "nowy-feniks-mechowo",
   "Zabełcze Nowy Sącz": "nowy-zabelcze-nowy-sacz",
   "Płomień Cholerzyn": "nowy-plomien-cholerzyn",
@@ -1939,13 +1939,13 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "JSS Toruń": "nowy-jss-torun",
   "Żelki Żelkowo": "nowy-zelki-zelkowo",
   "Wda Czarna Woda": "nowy-wda-czarna-woda",
-  "Norda Karwia": "nowy-norda-karwia",
+  "Nörda Karwia": "nowy-norda-karwia",
   "AF Brzoza": "kp-af-brzoza",
   "AKS 1947 Busko Zdrój": "5211",
   "AKS Ujanowice": "5797",
   "AP Kmita II Zabierzów": "5923",
   "AP Kmita Zabierzów": "5923",
-  "AP Koleczkowo": "pom-ap-koleczkowo",
+  "KKS Koleczkowo": "pom-ap-koleczkowo",
   "AP Kotwica II Kołobrzeg": "zp-ap-kotwica-kolobrzeg",
   "AP Kotwica Kołobrzeg": "zp-ap-kotwica-kolobrzeg",
   "AP Malbork": "pom-ap-malbork",
@@ -2077,15 +2077,15 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Czarni Szczecin": "zp-czarni-szczecin",
   "Czarni Wierzchosławice": "kp-czarni-wierzchoslawice",
   "Czcibor Cedynia": "zp-czcibor-cedynia",
-  "DSPN Supra Kwidzyn": "pom-dspn-supra-kwidzyn",
+  "Supra Kwidzyn": "pom-dspn-supra-kwidzyn",
   "Dalin Myślenice": "435",
   "Darłovia Darłowo": "zp-darlovia-darlowo",
   "Delta Miłoradz": "pom-delta-miloradz",
   "Diament Trzebielino": "pom-diament-trzebielino",
   "Dobrzanka Dobra": "5793",
   "Dolina Speranda Niepoględzie": "pom-dolina-speranda-niepogledzie",
-  "Dragon Bojano": "pom-dragon-bojano",
-  "Dragon II Bojano": "pom-dragon-bojano",
+  "LZS Dragon Bojano": "pom-dragon-bojano",
+  "LZS Dragon II Bojano": "pom-dragon-bojano",
   "Dragon Szczyglice": "5831",
   "Drawa Drawno": "zp-drawa-drawno",
   "Drawa Drawsko Pomorskie": "zp-drawa-drawsko-pomorskie",
@@ -2112,7 +2112,6 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Echo Biesowice": "pom-echo-biesowice",
   "Ehrle Dobra Szczecińska": "zp-ehrle-dobra-szczecinska",
   "Ekler Baranówka": "5368",
-  "Eko-Prod Szemud": "pom-eko-prod-szemud",
   "Elana II Toruń": "pom-elana-torun",
   "Elana Toruń": "pom-elana-torun",
   "Elektron Dobczyce": "9452",
@@ -2142,13 +2141,12 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "GKS II Kołbaskowo/Przecław": "zp-gks-kolbaskowo-przeclaw",
   "GKS II Żukowo": "pom-gks-zukowo",
   "GKS Katowice": "328",
-  "GKS Kolbudy": "pom-gks-kolbudy",
   "GKS Kołbacz": "zp-gks-kolbacz",
   "GKS Kołbaskowo/Przecław": "zp-gks-kolbaskowo-przeclaw",
   "GKS Kołczygłowy": "pom-gks-kolczyglowy",
   "GKS Manowo": "zp-gks-manowo",
   "GKS Sierakowice": "pom-gks-sierakowice",
-  "GKS Straszewo": "pom-gks-straszewo",
+  "Czarni Straszewo": "pom-gks-straszewo",
   "GKS Tychy": "325",
   "GKS Wierzchosławice": "9527",
   "GKS Żukowo": "pom-gks-zukowo",
@@ -2200,8 +2198,8 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Gryf Polanów": "zp-gryf-polanow",
   "Gryf Sicienko": "kp-gryf-sicienko",
   "Gryf Słupsk": "pom-gryf-slupsk",
-  "Gryf Słupsk KS": "pom-gryf-slupsk",
-  "Gryf Tczew KP": "pom-gryf-tczew-kp",
+  "KS Gryf Słupsk": "pom-gryf-slupsk",
+  "Gryf Tczew": "pom-gryf-tczew-kp",
   "Gryf Wejherowo": "pom-gryf-wejherowo",
   "Gród Podegrodzie": "5891",
   "Grębałowianka Kraków": "5930",
@@ -2289,11 +2287,11 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Jordan Jordanów": "5716",
   "Jordan Sum II Zakliczyn": "5913",
   "Jordan Sum Zakliczyn": "5913",
-  "Jurand Lasowice": "pom-jurand-lasowice",
+  "Jurand Lasowice Wielkie": "pom-jurand-lasowice",
   "Jutrzenka Giebułtów": "5941",
   "Juvenia Prandocin": "5838",
   "KKS 1925 Kalisz": "pom-kks-1925-kalisz",
-  "KP Gdynia AP": "pom-kp-gdynia-ap",
+  "AP KP Gdynia": "pom-kp-gdynia-ap",
   "KP Starogard Gdański": "pom-kp-starogard-gdanski",
   "KPT Nawojowa": "5505",
   "KR Jodłówka": "7914",
@@ -2389,7 +2387,7 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "LKS Trzciana 2000": "5698",
   "LKS Trzebunia": "6470",
   "LKS Uście Gorlickie": "5755",
-  "LKS Waplewo": "pom-lks-waplewo",
+  "LKS Waplewo Wielkie": "pom-lks-waplewo",
   "LKS Wietrzychowice": "5683",
   "LKS Wójtowa": "5900",
   "LKS Zagórzany": "5754",
@@ -2537,10 +2535,10 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Orawa Jabłonka": "5718",
   "Orkan Dalewo": "zp-orkan-dalewo",
   "Orkan Gostkowo": "pom-orkan-gostkowo",
-  "Orkan Huta": "pom-orkan-huta",
+  "Orkan Huta Brusy": "pom-orkan-huta",
   "Orkan Niedźwiedź": "5525",
   "Orkan Raba Wyżna": "5712",
-  "Orkan Rumia MKS": "pom-orkan-rumia-mks",
+  "Orkan Rumia": "pom-orkan-rumia-mks",
   "Orkan Suchań": "zp-orkan-suchan",
   "Orkan Szczyrzyc": "1431",
   "Orlik II Przodkowo": "pom-orlik-przodkowo",
@@ -2989,7 +2987,7 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Zalew Stepnica": "zp-zalew-stepnica",
   "Zamczysko Marcinkowice": "5507",
   "Zamek Zamek Bierzgłowski": "kp-zamek-zamek-bierzglowski",
-  "Zatoka Puck": "pom-zatoka-puck",
+  "Zatoka 95 Puck": "pom-zatoka-puck",
   "Zawisza Bydgoszcz": "324",
   "Zawisza Grzmiąca": "zp-zawisza-grzmiaca",
   "Zawisza Rożnów": "5765",
@@ -3046,14 +3044,14 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Żuławy II Nowy Dwór Gdański": "pom-zulawy-nowy-dwor-gdanski",
   "Żuławy Nowy Dwór Gdański": "pom-zulawy-nowy-dwor-gdanski",
   // herby znalezione w sieci (strony klubów, radarmeczy.pl, futbolowo.pl, abceo.pl)
-  "TLG Gdańsk": "zn-tlg-gdansk", // https://tlg.gda.pl/
+  "Tylko Lechia Gdańsk": "zn-tlg-gdansk", // https://tlg.gda.pl/
   "Wisełka Solec Kujawski": "zn-wiselka-solec-kujawski", // https://wiselkasolec.pl/o-nas/
   "Orły Osowa": "zn-orly-osowa", // https://github.com/majkel1092-cmd/orly-osowa
   "Jordania Sopot": "zn-jordania-sopot", // https://radarmeczy.pl/klub/493-jordania-sopot
   "Barca Bolszewo": "zn-barca-bolszewo", // https://radarmeczy.pl/klub/1591-barca-bolszewo
   "Wieniec Gowino": "zn-wieniec-gowino", // https://github.com/majkel1092-cmd/orly-osowa/tree/main/src/assets/crests
-  "LZS Kębłowo": "zn-lzs-keblowo", // https://github.com/majkel1092-cmd/orly-osowa/tree/main/src/assets/crests
-  "AP Kowale": "zn-ap-kowale", // https://apgkskowale.sportbm.com/groups/3307/
+  "KS Kębłowo": "zn-lzs-keblowo", // https://github.com/majkel1092-cmd/orly-osowa/tree/main/src/assets/crests
+  "AP GKS Kowale": "zn-ap-kowale", // https://apgkskowale.sportbm.com/groups/3307/
   "FPT Banino": "zn-fpt-banino", // https://fpt.agro.pl/en/fpt-banino-club/
   "Derby Ulikowo": "zn-derby-ulikowo", // https://radarmeczy.pl/klub/5714-derby-ulikowo
   "Dynastia Gniew": "zn-dynastia-gniew", // https://radarmeczy.pl/klub/3074-dynastia-gniew
@@ -3068,8 +3066,8 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Wicher Reptowo": "zn-wicher-reptowo", // https://radarmeczy.pl/klub/5253-wicher-reptowo
   "Wzgórze Raciążek": "zn-wzgorze-raciazek", // https://radarmeczy.pl/klub/523-wzgorze-raciazek
   "Zawada II Nowy Sącz": "zn-zawada-nowy-sacz", // https://radarmeczy.pl/klub/730-zawada-nowy-sacz
-  "AP II Kowale": "zn-ap-kowale", // https://apgkskowale.sportbm.com/groups/3307/
-  "TLG II Gdańsk": "zn-tlg-gdansk", // https://tlg.gda.pl/
+  "AP GKS II Kowale": "zn-ap-kowale", // https://apgkskowale.sportbm.com/groups/3307/
+  "Tylko Lechia II Gdańsk": "zn-tlg-gdansk", // https://tlg.gda.pl/
   "Victoria II/KS Skibno": "zn-victoria-ii-ks-skibno", // https://radarmeczy.pl/klub/5224-victoria-ii-ks-skibno
   "Sokół Lubichowo": "zn-sokol-lubichowo", // https://sokollubichowo.futbolowo.pl/club/816
   "GKS Gardeja": "zn-gks-gardeja", // https://gkgardej.futbolowo.pl/club/19009
@@ -3087,20 +3085,20 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Lech Dobre": "zn-lech-dobre", // https://mgkslech.futbolowo.pl/club/5356
   "Wawrzynianka Wawrzeńczyce": "zn-wawrzynianka-wawrzenczyce", // https://ksnowawrzynianka.futbolowo.pl/club/1254
   "Amatorka Mikołajki Pomorskie": "zn-amatorka-mikolajki-pomorskie", // https://relax-ryjewo.futbolowo.pl/club/34028
-  "Brda Wielkie Chełmy": "zn-brda-wielkie-chelmy", // https://sokollubichowo.futbolowo.pl/club/8429
+  "Temis-Brda Wielkie Chełmy": "zn-brda-wielkie-chelmy", // https://sokollubichowo.futbolowo.pl/club/8429
   "Hajka Zegrze Pomorskie": "zn-hajka-zegrze-pomorskie", // https://sieciemin.futbolowo.pl/club/27686
   "Perła Czyczkowy": "zn-perla-czyczkowy", // https://sokollubichowo.futbolowo.pl/club/4164
-  "Powiśle Pawlice-Rakowiec": "zn-powisle-pawlice-rakowiec", // https://kppomorzanka.futbolowo.pl/club/767
+  "Powiśle Pawlice Rakowiec": "zn-powisle-pawlice-rakowiec", // https://kppomorzanka.futbolowo.pl/club/767
   "Skompensis Skępe": "zn-skompensis-skepe", // https://klubpnzgodachodecz.futbolowo.pl/club/29664
   "Świt Radostowo": "zn-swit-radostowo", // https://relax-ryjewo.futbolowo.pl/club/814
   "Iskra Kłanino": "zn-iskra-klanino", // https://sieciemin.futbolowo.pl/club/28057
   "LKS Łebunia": "zn-lks-lebunia", // https://ksblekitnimotarzyno.futbolowo.pl/club/1818
   "Pomorzanka Skórcz": "zn-pomorzanka-skorcz", // https://kppomorzanka.sportbm.com/
-  "Sopocka Akademia Piłkarska": "zn-sopocka-akademia-pilkarska", // https://www.apsopot.com/
-  "AP Merchel Kolbudy": "zn-ap-merchel-kolbudy", // https://apmerchelkolbudy.pl/
+  "SAP Sopot": "zn-sopocka-akademia-pilkarska", // https://www.apsopot.com/
+  "Merchel Kolbudy": "zn-ap-merchel-kolbudy", // https://apmerchelkolbudy.pl/
   "AS Nowy Dwór Gdański": "zn-as-nowy-dwor-gdanski", // https://futbolowe.abceo.pl/akademia/as-nowy-dwor-gdanski
   "Błękitni Ostrowice": "zn-blekitni-ostrowice", // https://futbolowe.abceo.pl/klub/blekitni-ostrowice
-  "Cassubian AP": "zn-cassubian-ap", // https://futbolowe.abceo.pl/klub/ap-cassubian-bolszewo
+  "AP Cassubian Bolszewo": "zn-cassubian-ap", // https://futbolowe.abceo.pl/klub/ap-cassubian-bolszewo
   "Grom Kleszczewo": "zn-grom-kleszczewo", // https://futbolowe.abceo.pl/klub/grom-kleszczewo
   "KS Szyk": "zn-ks-szyk", // https://futbolowe.abceo.pl/klub/ks-szyk
   "KS Zaleskie": "zn-ks-zaleskie", // https://futbolowe.abceo.pl/klub/ks-zaleskie
@@ -3108,7 +3106,7 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Kłos Kamienny Jaz": "zn-klos-kamienny-jaz", // https://futbolowe.abceo.pl/klub/klos-kamienny-jaz
   "Sokół Szczypkowice": "zn-sokol-szczypkowice", // https://futbolowe.abceo.pl/klub/sokol-szczypkowice
   "Solar Władysławowo": "zn-solar-wladyslawowo", // https://futbolowe.abceo.pl/klub/solar-wladyslawowo
-  "AP Przywidz": "zn-ap-przywidz", // https://futbolowe.abceo.pl/klub/ap-filsport-przywidz
+  "AP FilSport Przywidz": "zn-ap-przywidz", // https://futbolowe.abceo.pl/klub/ap-filsport-przywidz
   // audyt województw — grudzień 2026
   "Dąb Dobroszyce": "aw-2971",
   "Górnik Lubin": "aw-3095",

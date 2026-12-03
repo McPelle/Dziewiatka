@@ -2088,7 +2088,7 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 ],
 "hymn": "Hymn Olimpii Grudziądz – „Zaczęliśmy z małym składem, ale chęci były wielkie”"
 },
-"Orkan Rumia MKS": {
+"Orkan Rumia": {
 "przyspiewki": [
 {
 "tekst": "Na drodze do zwycięstwa",

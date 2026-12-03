@@ -2260,7 +2260,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Górnik Wałbrzych",
    "KKS 1925 Kalisz",
    "KSZO Ostrowiec Świętokrzyski",
-   "Orkan Rumia MKS",
+   "Orkan Rumia",
    "Pelikan Łowicz",
    "Piast Człuchów",
    "Podbeskidzie Bielsko-Biała",
@@ -2620,7 +2620,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Kaszubia Kościerzyna",
    "Legia Warszawa",
    "Olimpia Elbląg",
-   "Orkan Rumia MKS",
+   "Orkan Rumia",
    "Piast Człuchów",
    "Polonia Bytom",
    "Ruch Chorzów",
@@ -3120,7 +3120,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Arka Gdynia",
    "Kaszubia Kościerzyna",
    "Stolem Gniewino",
-   "Cassubian AP",
+   "AP Cassubian Bolszewo",
    "Sokół Bożepole Wielkie",
    "Wikęd Luzino",
    "Chojniczanka Chojnice",
@@ -3131,7 +3131,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Jantar Ustka",
    "KP Starogard Gdański",
    "Kotwica Kołobrzeg",
-   "Orkan Rumia MKS",
+   "Orkan Rumia",
    "Piast Człuchów",
    "Pogoń Lębork",
    "Zawisza Bydgoszcz"
@@ -3165,7 +3165,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Elana Toruń",
    "Kaszubia Kościerzyna",
    "Olimpia Grudziądz",
-   "Orkan Rumia MKS",
+   "Orkan Rumia",
    "Piast Człuchów",
    "Wielim Szczecinek"
   ]
@@ -3657,7 +3657,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "zgody": [
    "Gryf Wejherowo",
    "Wisła Tczew",
-   "Orkan Rumia MKS",
+   "Orkan Rumia",
    "Gwardia Koszalin"
   ],
   "fanklub": [
@@ -3837,7 +3837,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Orkan Rumia",
    "Gwardia Koszalin",
    "Polonia Bytom",
-   "Orkan Rumia MKS"
+   "Orkan Rumia"
   ],
   "kosy": [
    "Flota Świnoujście",
@@ -3855,7 +3855,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Pomezania Malbork"
   ]
  },
- "Orkan Rumia MKS": {
+ "Orkan Rumia": {
   "ultras": [
    "Fanatycy Orkana"
   ],
@@ -4085,7 +4085,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   "kosy": [
    "Kaszubia Kościerzyna",
    "Gryf Wejherowo",
-   "Orkan Rumia MKS"
+   "Orkan Rumia"
   ]
  },
  "Start Miastko": {
@@ -5297,7 +5297,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "zgody": [
    "Sokół Bożepole Wielkie",
-   "Cassubian AP"
+   "AP Cassubian Bolszewo"
   ],
   "kosy": [
    "Bałtyk Gdynia",

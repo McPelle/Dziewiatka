@@ -12,6 +12,6 @@ const stub = { name: "stub", setup(b) {
 } };
 await esbuild.build({ entryPoints: [tu + "/harness.tsx"], bundle: true, outfile: out + "/harness.js", format: "iife", plugins: [stub], nodePaths: [app + "/node_modules"],
   loader: { ".png": "dataurl", ".webp": "dataurl", ".jpg": "dataurl", ".ttf": "dataurl" }, define: { "process.env.NODE_ENV": '"production"', __DEV__: "false", global: "window" },
-  jsx: "automatic", logLevel: "warning", resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"] });
-writeFileSync(out + "/index.html", '<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#0b1622"><div id="root"></div><script src="harness.js"></script></body></html>');
+  jsx: "automatic", charset: "utf8", logLevel: "warning", resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"] });
+writeFileSync(out + "/index.html", '<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#0b1622"><div id="root"></div><script src="harness.js"></script></body></html>');
 console.log("harness:", out);

@@ -220,5 +220,7 @@ export const STROJE_KLUBOW: Record<string, StrojPole[]> = {
 };
 /** Dwa dominujące kolory herbu (gdy klub nie ma potwierdzonych barw) — liczone z pliku herbu. */
 export const BARWY_Z_HERBU: Record<string, [string, string]> = {
+  "AS Kolbudy": ["#d05030", "#f0b050"], // assets/herby/oryginaly/as-kolbudy.png (regiowyniki.pl)
+  "Iskra Szemud": ["#101050", "#f0d010"], // assets/herby/oryginaly/iskra-szemud.png (regiowyniki.pl)
 };
 uzupelnij(STROJE_KLUBOW, STROJE_GEN); uzupelnij(BARWY_Z_HERBU, BARWY_HERB_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

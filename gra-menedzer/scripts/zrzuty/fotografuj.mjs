@@ -77,6 +77,7 @@ async function sesjaRaz(szer, wys, nazwaSekcji, cialo) {
   let konsola = [];
   p.on("console", (m) => { if (m.type() === "error") konsola.push(m.text().replace(/\s+/g, " ").slice(0, 240)); });
   p.on("pageerror", (e) => konsola.push("pageerror: " + String(e.message).slice(0, 240)));
+  p.on("response", (r) => { if (r.status() >= 400) konsola.push(`HTTP ${r.status()}: ${r.url().replace(/^https?:\/\/[^/]+/, "")}`.slice(0, 240)); }); // który plik brakuje (konsola podaje tylko „404”)
   p.on("dialog", (d) => d.accept().catch(() => {}));
   let padla = false; p.on("crash", () => { padla = true; });
   fs.mkdirSync(path.join(WY, rozmiar), { recursive: true });

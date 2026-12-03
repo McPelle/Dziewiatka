@@ -31,6 +31,7 @@ export async function fotografujKariery(chromium, { url, wy, rozmiary, dpr = 2, 
       const p = await ctx.newPage(); let konsola = [];
       p.on("console", (m) => { if (m.type() === "error") konsola.push(m.text().replace(/\s+/g, " ").slice(0, 240)); });
       p.on("pageerror", (e) => konsola.push("pageerror: " + String(e.message).slice(0, 240)));
+      p.on("response", (r) => { if (r.status() >= 400) konsola.push(`HTTP ${r.status()}: ${r.url().replace(/^https?:\/\/[^/]+/, "")}`.slice(0, 240)); });
       p.on("dialog", (d) => d.accept().catch(() => {}));
       let padla = false; p.on("crash", () => { padla = true; });
       const zrzut = async (nazwa, opis) => {

@@ -176,7 +176,8 @@ for (const e of ekrany.values()) {
   if (e.nieaktualna) dodaj({ zrodlo: "recenzent", ekrany: [e.klucz], pliki: e.pliki, wykonawca: "recenzent (ponowna ocena wzrokowa)", priorytet: 3, problem: `Ekran zmienił się od oceny wzrokowej (dHash ${e.zmianaObrazu} bitów) — obejrzeć ponownie`, propozycja: "uzupełnić oceny_wzrokowe.json" });
   for (const r of e.zrzuty) {
     for (const u of r.usterki ?? []) { if (u.typ === "analiza") continue; const p = poprawkaZUsterki(e.klucz, u); dodaj({ zrodlo: "automatyczna", ekrany: [e.klucz], propozycja: "", ...p }); }
-    for (const c of r.konsola ?? []) dodaj({ zrodlo: "automatyczna", ekrany: [e.klucz], pliki: e.pliki, wykonawca: e.wykonawca, priorytet: 2, problem: "Błąd konsoli: " + c.slice(0, 160), propozycja: "" });
+    const maHttp = (r.konsola ?? []).some((c) => c.startsWith("HTTP "));
+    for (const c of (r.konsola ?? []).filter((c) => !(maHttp && /^Failed to load resource/.test(c)))) dodaj({ zrodlo: "automatyczna", ekrany: [e.klucz], pliki: e.pliki, wykonawca: e.wykonawca, priorytet: 2, problem: (c.startsWith("HTTP ") ? "Brakujący plik (" : "Błąd konsoli: ") + c.slice(0, 160) + (c.startsWith("HTTP ") ? ")" : ""), propozycja: "" });
   }
 }
 for (const n of nawigacja) dodaj({ zrodlo: "nawigacja", ekrany: [n.krok], pliki: ["scripts/zrzuty/fotografuj.mjs", "scripts/recenzent/kariery.mjs"], wykonawca: "recenzent / generator zrzutów (albo ekran zmienił etykiety)", priorytet: 3, problem: `[${n.rozmiar}] ${n.blad}`, propozycja: "" });

@@ -1,7 +1,7 @@
 // Próbka renderów „Stadionu z lotu ptaka” (emulacja iPhone'a, Playwright/Chromium) + heurystyka obrazu.
 // node scripts/stadiony/audyt_widoku/render.mjs <katalog_harnessu> <katalog_zrzutów> <lista.json> [prefiks]
 // lista.json: [{ "klub": "...", "miasto": "...", "woj": "...", "poziom": 4, "poj": 7500, "kolejka": 0, "moj": 1 }]
-// Heurystyka (dolne 75% kadru = teren): biało-szara pustka > 35% albo zieleń < 18% (poza zimą ze śniegiem) albo czerń → BŁĄD.
+// Heurystyka (dolne 75% kadru = teren): biało-szara pustka > 35% / blada scena (jasne, mało nasycone piksele) > 45% albo zieleń < 18% (poza zimą ze śniegiem) albo czerń → BŁĄD.
 import { readFileSync, writeFileSync } from "fs";
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -29,19 +29,19 @@ for (const k of lista) for (let proba = 0; proba < 3; proba++) try {
     const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
     const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d"); g.drawImage(img, 0, 0);
     const y0 = Math.floor(img.height * 0.25), d = g.getImageData(0, y0, img.width, img.height - y0).data;
-    let n = 0, bialo = 0, ziel = 0, jas = 0;
+    let n = 0, bialo = 0, blado = 0, ziel = 0, jas = 0;
     for (let i = 0; i < d.length; i += 16) { const r = d[i], gg = d[i + 1], bb = d[i + 2], mx = Math.max(r, gg, bb), mn = Math.min(r, gg, bb); n++; jas += (r + gg + bb) / 3;
-      if (mn > 165 && mx - mn < 24) bialo++; if (gg > r * 1.05 && gg > bb * 1.1 && gg > 55) ziel++; }
-    return { bialo: bialo / n, ziel: ziel / n, jas: jas / n };
+      if (mn > 165 && mx - mn < 24) bialo++; if (mn > 140 && mx - mn < 50) blado++; if (gg > r * 1.05 && gg > bb * 1.1 && gg > 55) ziel++; }
+    return { bialo: bialo / n, blado: blado / n, ziel: ziel / n, jas: jas / n };
   }, buf.toString("base64"));
   const bledy = [];
   if (!ok) bledy.push("brak canvasu 3D");
   if (st.jas < 12) bledy.push("czarny obraz");
-  if (st.bialo > 0.35) bledy.push(`biało-szara pustka ${(st.bialo * 100).toFixed(0)}%`);
+  if (st.bialo > 0.35 || (st.blado > 0.45 && !k.zima)) bledy.push(`biało-szara/blada scena ${(Math.max(st.bialo, st.blado) * 100).toFixed(0)}%`); // śnieg/mgła/blada murawa (zgłoszenie z telefonu)
   if (st.ziel < 0.18 && !k.zima) bledy.push(`mało zieleni ${(st.ziel * 100).toFixed(0)}%`);
   if (err.length) bledy.push("błędy konsoli: " + err.slice(0, 2).join(" | "));
-  const w = { ...k, plik, bialo: +st.bialo.toFixed(3), ziel: +st.ziel.toFixed(3), jas: Math.round(st.jas), bledy };
-  wyniki.push(w); console.log(`${bledy.length ? "BŁĄD" : "ok  "} ${k.klub} [${k.woj ?? ""} poz.${k.poziom}] biało ${(st.bialo * 100).toFixed(0)}% ziel ${(st.ziel * 100).toFixed(0)}% ${bledy.join("; ")}`);
+  const w = { ...k, plik, bialo: +st.bialo.toFixed(3), blado: +st.blado.toFixed(3), ziel: +st.ziel.toFixed(3), jas: Math.round(st.jas), bledy };
+  wyniki.push(w); console.log(`${bledy.length ? "BŁĄD" : "ok  "} ${k.klub} [${k.woj ?? ""} poz.${k.poziom}] blado ${(st.blado * 100).toFixed(0)}% ziel ${(st.ziel * 100).toFixed(0)}% ${bledy.join("; ")}`);
   await ctx.close();
   break;
 } catch (e) { console.log(`ponawiam ${k.klub}: ${String(e.message ?? e).slice(0, 80)}`); try { await b.close(); } catch { /* */ } b = await start(); }

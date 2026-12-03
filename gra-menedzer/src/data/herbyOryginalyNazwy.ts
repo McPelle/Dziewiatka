@@ -3,6 +3,7 @@
 /** Nazwa drużyny (jak w danych gry) → klucz herbu; rezerwy dziedziczą herb pierwszej drużyny (ui/Herb.tsx). */
 export const HERB_NAZWY_ORYG: Record<string, string> = {
   "Arka Babice": "5856", // https://futbolowe.abceo.pl/images/kluby/arka-babice.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
+  "AS Kolbudy": "or-as-kolbudy", // https://static.regiowyniki.pl/flags/1373.jpg — herb z tabeli regiowyniki.pl (klasa okręgowa Gdańsk I 2026/27) — jak dotychczas w grze
   "Biebrza Goniądz": "nowy-pod-biebrza-goniadz", // https://futbolowe.abceo.pl/images/kluby/biebrza-goniadz.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Brda Rytel": "pom-brda-rytel", // https://futbolowe.abceo.pl/images/kluby/brda-rytel.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Błękitni Modlnica": "5824", // https://futbolowe.abceo.pl/images/kluby/blekitni-modlnica.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
@@ -18,6 +19,7 @@ export const HERB_NAZWY_ORYG: Record<string, string> = {
   "GLKS Mietków": "or-glks-mietkow", // https://static.futbolowo.pl/assets/300/e/e/491b38c9545b06124f9da47dee924c10da0568.jpg — znak publikowany przez klub na jego stronie (futbolowo.pl) — jak dotychczas w grze; to herb gminy używany przez klub
   "Gryf Kamień Pomorski": "zp-gryf-kamien-pomorski", // https://futbolowe.abceo.pl/images/kluby/gryf-kamien-pomorski.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Gwiazda Ściejowice": "5360", // https://futbolowe.abceo.pl/images/kluby/gwiazda-sciejowice.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
+  "Iskra Szemud": "or-iskra-szemud", // https://static.regiowyniki.pl/flags/8991.jpg — herb z tabeli regiowyniki.pl (klasa B Gdańsk II 2026/27) — jak dotychczas w grze
   "Iskra Janczewo": "nowy-lub-iskra-janczewo", // https://futbolowe.abceo.pl/images/kluby/iskra-janczewo.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Iskra Jaszkowa Dolna": "nowy-dol-iskra-jaszkowa-dolna", // https://futbolowe.abceo.pl/images/kluby/iskra-jaszkowa-dolna.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze
   "Jutrzenka Giebułtów": "5941", // https://futbolowe.abceo.pl/images/kluby/jutrzenka-giebultow.png — herb klubu z katalogu futbolowe.abceo.pl — jak dotychczas w grze

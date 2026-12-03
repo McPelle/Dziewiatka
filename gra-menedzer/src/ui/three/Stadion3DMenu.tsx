@@ -11,7 +11,10 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, StanGry } from "../../engine/types";
-import { teksturaNieba, zbudujStadion } from "./stadion3d";
+import { zbudujStadion } from "./stadion3d";
+import { planPogodySwiatla, swiatloMenu } from "./pogodaSwiatlo";
+import { dataGry } from "../../engine/extranet";
+import { ziarnoPogody } from "../../engine/generatorPogody";
 
 const lekkaGrafikaV2 = () => typeof window !== "undefined" && window.localStorage?.getItem("dz_lekka") === "1";
 const grafika3DV2 = () => typeof window !== "undefined" && !!window.WebGLRenderingContext && window.localStorage?.getItem("dz_3d") !== "0";
@@ -32,11 +35,13 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     const war = warunkiWidokuStadionu(s, klub, { noc }); // pora roku i aura z daty gry + generatora pogody
     const jestNoc = war.noc, jestWieczor = war.wieczor;
     const scena = new THREE.Scene();
-    // lekkie światło (bez reflektorów-spotów i cieni): kilka prostych shaderów zamiast kilkunastu ciężkich
-    scena.background = teksturaNieba(jestNoc ? "noc" : jestWieczor ? "wieczor" : "dzien", false);
-    scena.fog = new THREE.Fog(jestNoc ? 0x1b2a4d : jestWieczor ? 0xe9a273 : 0xc4def3, 160, 560);
-    scena.add(new THREE.HemisphereLight(jestNoc ? 0x8a9ac8 : jestWieczor ? 0xffc79a : 0xdfeeff, jestNoc ? 0x1a2a1a : jestWieczor ? 0x4a3a2a : 0x445533, jestNoc ? 1.1 : jestWieczor ? 1.0 : 1.3));
-    { const sl = new THREE.DirectionalLight(jestNoc ? 0xfff4dd : jestWieczor ? 0xffa35a : 0xfff2d8, jestNoc ? 1.4 : 2.2); if (jestWieczor) sl.position.set(120, 32, 70); else sl.position.set(60, 80, 45); scena.add(sl); }
+    // studio pogody i światła (pogodaSwiatlo/): niebo z chmurami, słońce z DATY GRY i szerokości geograficznej miasta klubu
+    // (godzina — z zegara telefonu, jak dotąd pora tła), aura z generatora pogody (opady, mgła, zachmurzenie), ekspozycja;
+    // lekkie światło bez spotów i cieni
+    const teraz = new Date(), dataS = (() => { try { const d = s?.ligi?.length ? dataGry(s) : null; return d && !isNaN(+d) ? d : new Date(2026, 8, 15); } catch { return new Date(2026, 8, 15); } })();
+    let ziarno: number | undefined; try { ziarno = s ? ziarnoPogody({ ...s } as StanGry) : undefined; } catch { ziarno = undefined; }
+    const planS = planPogodySwiatla({ data: dataS, godz: noc ? 21 : teraz.getHours() + teraz.getMinutes() / 60, klub, ziarno, noc: jestNoc, telefon: /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? ""), lekka });
+    const swiatlo = swiatloMenu(scena, renderer, planS);
     const stad = zbudujStadion(s, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: war.snieg, deszcz: war.deszcz, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka, budowy: s?.budowy });
     // materiały „lekkie" (Lambert): wygląd prawie ten sam, a iPhone przygotowuje je w ułamku sekundy
     const cache = new Map<THREE.Material, THREE.Material>();
@@ -71,7 +76,7 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
       const r = rozmiar * (tlo ? 1.15 : 1);
       cam.position.set(Math.cos(kat + tiltX * 0.25) * r, 18 + wys * r * 0.55 + tiltY * 6, Math.sin(kat + tiltX * 0.25) * r);
       cam.lookAt(0, 2, 0);
-      stad.aktualizuj(t, tlo ? 0.15 : 0);
+      stad.aktualizuj(t, tlo ? 0.15 : 0); swiatlo.aktualizuj(t, cam);
       renderer.render(scena, cam); void composer;
     };
     raf = requestAnimationFrame(petla);

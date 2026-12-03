@@ -1,1 +1,1967 @@
-{"ekrany":{}}
+{
+ "opis": "Oceny wzrokowe krytyka (recenzent AAA). Klucz = sekcja/ekran ze zrzutów scripts/zrzuty. Kryteria 1–10 (null = nie dotyczy). dhash = odcisk zrzutu, względem którego wystawiono ocenę.",
+ "ekrany": {
+  "menu/menu": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": null,
+    "bledy": 5,
+    "plynnosc": null
+   },
+   "uwagi": "Samo menu (430×932) efektowne: herb Dziewiątki na tle stadionu 3D (zimowa sceneria zgodna z datą), czytelne przyciski. Ale przy 390×844 zrzut po starcie wciąż pokazuje „Ładowanie gry…” — paczka startowa 9 MB JS to kilkanaście sekund czekania na telefonie.",
+   "poprawki": [
+    {
+     "problem": "Start gry z buildu strony: kilkanaście sekund ekranu „Ładowanie gry…” (paczka startowa 9 MB JS)",
+     "priorytet": 2,
+     "pliki": [
+      "scripts/build-strona.mjs",
+      "src/ui/EkranLadowania.tsx",
+      "src/ui/leniwe/"
+     ],
+     "wykonawca": "wydajność (paczka, 3D)",
+     "propozycja": "wydzielić dane lig/klubów niższych szczebli do części leniwych; pokazać menu przed dociągnięciem świata; pasek postępu z realnym %"
+    }
+   ]
+  },
+  "menu/nowa_kariera": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 6,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelna, spójna lista lig i województw z herbami ZPN. Dobre karty, złote wyróżnienie Ekstraklasy. Brakuje 3 z 16 województw (mazowieckie, wielkopolskie, lubelskie) — „13 województw” w samouczku; dla polskiego gracza brak Mazowsza i Wielkopolski od IV ligi w dół rzuca się w oczy.",
+   "poprawki": [
+    {
+     "problem": "Brak województw mazowieckiego, wielkopolskiego i lubelskiego (IV liga → klasa B) w nowej karierze",
+     "priorytet": 2,
+     "pliki": [
+      "scripts/wojewodztwa/",
+      "src/data/sciezki.ts"
+     ],
+     "wykonawca": "dane świata (ligi, kluby)",
+     "propozycja": "dokończyć generator województw (scripts/wojewodztwa) dla 3 brakujących ZPN"
+    }
+   ]
+  },
+  "menu/region_slaskie": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 6,
+    "grafika": 5,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "IV liga ma logo, ale V liga / okręgówka / klasy A–C mają zastępczą ikonę piłki — wygląda jak brak grafiki.",
+   "poprawki": [
+    {
+     "problem": "Wybór szczebla województwa: V liga, okręgówka i klasy A–C bez logo (ikona-zaślepka piłki)",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/LogoLigi.tsx",
+      "scripts/herby-logotypy/"
+     ],
+     "wykonawca": "herby i logotypy",
+     "propozycja": "logo ZPN/podokręgu albo generowany znak szczebla w stylu logo IV ligi"
+    }
+   ]
+  },
+  "menu/liga_klasaB": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 7,
+    "grafika": 5,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Lista grup klasy B to same nazwy bez herbu podokręgu i liczby klubów — monotonna ściana przycisków.",
+   "poprawki": [
+    {
+     "problem": "Lista grup klasy B bez ikon i podtytułów (liczba klubów, podokręg)",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/NowaGra.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "dodać herb podokręgu/ZPN i „14 klubów · podokręg X” jak w innych listach"
+    }
+   ]
+  },
+  "menu/klub_ekstraklasa": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Herby wyraźne, OVR czytelny, przycisk „Wybierz ›” konsekwentny.",
+   "poprawki": []
+  },
+  "menu/kreator_klubu": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Kreator czytelny, herb generowany schludnie; dużo zakładek, ale logiczne.",
+   "poprawki": []
+  },
+  "menu/szybki_mecz": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 6,
+    "grafika": 6,
+    "realizm": 7,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Chipy województw: „Małopolska” obok „Pomorskie”, „Kujawsko-Pomorskie”/„Warmińsko-Mazurskie” z wielkiej litery — inaczej niż w Nowej karierze (poprawione w WyborRegionu.tsx). Ponad 100 chipów podokręgów i lig — dużo przewijania zanim widać kluby.",
+   "poprawki": [
+    {
+     "problem": "Szybki mecz: lista klubów dopiero pod chmurą chipów województw/podokręgów/lig — dużo przewijania",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/SzybkiMecz.tsx",
+      "src/ui/WyborRegionu.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "zwijany wybór regionu albo wyszukiwarka na górze"
+    }
+   ]
+  },
+  "menu/wyzwania": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelne, ten sam wybór regionu co w szybkim meczu (etykiety poprawione).",
+   "poprawki": []
+  },
+  "kariera/samouczek": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelne okno, dobre przyciemnienie tła.",
+   "poprawki": []
+  },
+  "kariera/klub": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 6,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Bogaty, spójny pulpit; karta meczu z herbami ładna. Trener Ekstraklasy z „Licencją UEFA C” i sztab nie spełniający wymogów licencyjnych na starcie — psuje realizm klubu z czołówki.",
+   "poprawki": [
+    {
+     "problem": "Kariera w Ekstraklasie startuje z licencją trenera UEFA C (a sztab łamie kryteria licencyjne) — nierealne dla Lecha",
+     "priorytet": 2,
+     "pliki": [
+      "src/engine/licencje.ts",
+      "src/engine/sztab.ts"
+     ],
+     "wykonawca": "silnik kariery (engine)",
+     "propozycja": "startowa licencja zależna od szczebla (Ekstraklasa: UEFA Pro lub „licencja tymczasowa + dyrektor techniczny”), sztab startowy spełniający wymogi"
+    }
+   ]
+  },
+  "kariera/sklad_kadra": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Lista kadry czytelna, ale wiersze z kontraktem ucięte wielokropkiem.",
+   "poprawki": []
+  },
+  "kariera/sklad_taktyka": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 7,
+    "realizm": 5,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Na Lechu „Zgranie z ustawieniem 0%” i komentarz o klasie B („W klasie B nawet dobry plan…”) — tekst nie dopasowany do ligi.",
+   "poprawki": [
+    {
+     "problem": "Taktyka: tekst pomocy mówi o klasie B także w Ekstraklasie; zgranie 0% na starcie kariery w klubie z ustaloną formacją",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/TaktykaPanel.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "tekst zależny od szczebla; startowe zgranie z ostatniego sezonu klubu"
+    }
+   ]
+  },
+  "kariera/sklad_ustawienia": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Poprawne.",
+   "poprawki": []
+  },
+  "kariera/profil_zawodnika": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Profil efektowny: portret, koszulka z numerem, radar umiejętności, porównanie ze średnią ligi. Portret 2D trochę komiksowy przy realistycznym stylu reszty.",
+   "poprawki": []
+  },
+  "kariera/rozmowa_3d": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 5,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Biuro 3D z tablicą taktyczną i laptopem — dobra scena, ale zawodnik siedzi w bramkarskiej koszulce meczowej, twarz 3D nie przypomina portretu 2D (fryzura/kształt), kamera patrzy z boku na stół zamiast na rozmówcę.",
+   "poprawki": [
+    {
+     "problem": "Rozmowa 3D: twarz modelu 3D niespójna z portretem 2D tej samej osoby; zawodnik w stroju meczowym w biurze",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/three/Rozmowa3D.tsx",
+      "src/ui/three/twarzModelu.ts"
+     ],
+     "wykonawca": "studio rozmów (rozmowy/konferencje 3D)",
+     "propozycja": "wspólne parametry DNA twarzy 2D/3D; strój treningowy/dres klubowy poza meczem; kadr na twarz rozmówcy (plan średni)"
+    }
+   ]
+  },
+  "kariera/rozmowa_opcje": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 6,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Opcje czytelne; scena 3D nad listą identyczna jak wyżej.",
+   "poprawki": []
+  },
+  "kariera/tabela": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelna tabela, herby, forma. Zakładki lig ucięte na krawędzi (przewijane) — akceptowalne.",
+   "poprawki": []
+  },
+  "kariera/tabela_strzelcy": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Pusty stan ładnie opisany.",
+   "poprawki": []
+  },
+  "kariera/tabela_xi": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Pusty stan ładnie opisany.",
+   "poprawki": []
+  },
+  "kariera/terminarz": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelny, z oknem reprezentacyjnym.",
+   "poprawki": []
+  },
+  "kariera/transfery": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Kontrakty do przedłużenia: dwie linie szarego tekstu z wielokropkiem; dużo informacji w małym kroju.",
+   "poprawki": [
+    {
+     "problem": "Transfery: wiersze zawodników ucinają datę kontraktu/pensję („… · do 30 czerwca 2027 · ostatni…”)",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/Transfery.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "skrócony format daty (06/2027) i pensja w osobnej kolumnie"
+    }
+   ]
+  },
+  "kariera/transfery_kluby": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Filtry czytelne.",
+   "poprawki": []
+  },
+  "kariera/wiecej": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 9,
+    "grafika": 8,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Ładne kafelki centrum klubu.",
+   "poprawki": []
+  },
+  "kariera/trening": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelne chipy fokusu; dużo przycisków, ale logicznie.",
+   "poprawki": []
+  },
+  "kariera/akademia": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Dobrze — wychowankowie z OVR i potencjałem.",
+   "poprawki": []
+  },
+  "kariera/sztab": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 5,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czerwona ramka „Kryteria personalne licencji” z 3 krzyżykami już na starcie kariery w Ekstraklasie — wygląda jak błąd gry.",
+   "poprawki": [
+    {
+     "problem": "Sztab startowy klubu Ekstraklasy nie spełnia kryteriów licencyjnych (asystent bez UEFA A, trener bramkarzy bez UEFA GK)",
+     "priorytet": 2,
+     "pliki": [
+      "src/engine/sztab.ts"
+     ],
+     "wykonawca": "silnik kariery (engine)",
+     "propozycja": "generować startowy sztab z wymaganymi licencjami dla szczebla"
+    }
+   ]
+  },
+  "kariera/skauting": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Karty skautów czytelne. Nazwa prawdziwych platform analitycznych w opisie analityka — usunięta (sztab.ts).",
+   "poprawki": []
+  },
+  "kariera/stroje": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Stroje wyglądają dobrze, sponsorzy fikcyjni.",
+   "poprawki": []
+  },
+  "kariera/finanse": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelne kwoty; nagłówek „Struktura budżetu (plan sezon…” ucięty.",
+   "poprawki": []
+  },
+  "kariera/ustawienia_muzyka": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": null,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Ładny odtwarzacz.",
+   "poprawki": []
+  },
+  "kariera/historia_transferow": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 7,
+    "realizm": 8,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Wiersze ruchów ucinane wielokropkiem w połowie zdania („transfer (prawdziwy ruch z okna) · l…”).",
+   "poprawki": [
+    {
+     "problem": "Historia transferów: opis ruchu ucięty w połowie (numberOfLines=1)",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/HistoriaTransferow.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "2 linie albo krótszy opis („prawdziwy ruch”)"
+    }
+   ]
+  },
+  "kariera/sponsorzy": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 5,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Logo sponsorów to kolorowe kółka z inicjałami — przy reszcie dopracowanej grafiki wygląda zastępczo.",
+   "poprawki": [
+    {
+     "problem": "Sponsorzy: logotypy to kółka z inicjałami (TE, ML, TA…)",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/LogoMarki.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "generator fikcyjnych logotypów marek (znak + krój) deterministyczny z nazwy"
+    }
+   ]
+  },
+  "kariera/sklep": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Główny przycisk „Uruchom sprzedaż (pierwsza seria 700 zł)” łamie się na 2 linie w dużym przycisku; szalik ładny.",
+   "poprawki": []
+  },
+  "kariera/album_kart": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Efektowne złote karty.",
+   "poprawki": []
+  },
+  "kariera/dziennik": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelny.",
+   "poprawki": []
+  },
+  "kariera/muzeum_trofea": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelne, legendy klubu z liczbą meczów.",
+   "poprawki": []
+  },
+  "kariera/zdjecia": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 6,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Zdjęcie drużyny z małych figurek — nieczytelne twarze; lista nazwisk ścianą tekstu.",
+   "poprawki": []
+  },
+  "kariera/moj_klub": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Rok założenia 1920 przy „EST. 1922” w nagłówku i „Założony 1922” w muzeum — poprawione (WidokKlubu.tsx). Trener (gracz) i skaut wylosowani z tym samym imieniem i nazwiskiem („Paweł Mazur”).",
+   "poprawki": [
+    {
+     "problem": "Losowe imię trenera-gracza może być identyczne z członkiem sztabu (np. dwóch „Paweł Mazur”)",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/NowaGra.tsx",
+      "src/engine/sztab.ts"
+     ],
+     "wykonawca": "silnik kariery (engine)",
+     "propozycja": "domyslnyTrener() i generator sztabu wykluczają zajęte imię+nazwisko w klubie"
+    }
+   ]
+  },
+  "kariera/kronika": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Stroje i sponsorzy ładnie powtórzone.",
+   "poprawki": []
+  },
+  "kariera/stadion": {
+   "ocena": 5,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 6,
+    "grafika": 4,
+    "realizm": 4,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Stadion 3D z lotu ptaka: biała bryła bez detali, rozmyty dach, szare puste otoczenie we mgle, brak miasta i parkingów — odstaje od reszty UI.",
+   "poprawki": [
+    {
+     "problem": "Stadion 3D (z lotu ptaka): bryła bez detali, rozmyte tekstury, puste otoczenie",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/three/Stadion3DWidok.tsx",
+      "src/ui/three/otoczenie3d.ts"
+     ],
+     "wykonawca": "studio stadionów",
+     "propozycja": "tekstury elewacji/dachu w wyższej rozdzielczości, otoczenie z OSM (budynki, drogi, parkingi), światło słoneczne z cieniem"
+    }
+   ]
+  },
+  "kariera/stadion_2d": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 6,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Plan 2D czytelny, ale schematyczny.",
+   "poprawki": []
+  },
+  "kariera/kariera_trenera_trofea": {
+   "ocena": 5,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 4,
+    "realizm": 6,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Gablota trofeów 3D: pusta, brązowa szafa w półmroku z maleńką etykietą — smutny pierwszy widok; przyciski „Muzeum …”/„Zdjęcia …” ucięte.",
+   "poprawki": [
+    {
+     "problem": "Gablota 3D (kariera trenera): pusta ciemna szafa, nieczytelna etykieta „Miejsce na pierwsze trofeum”",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/three/Trofea3D.tsx",
+      "src/ui/KarieraTrenera.tsx"
+     ],
+     "wykonawca": "agent nagród (trofea, muzeum)",
+     "propozycja": "oświetlenie gabloty, sylwetki/cienie przyszłych trofeów, czytelny napis w UI zamiast w 3D"
+    },
+    {
+     "problem": "Kariera trenera: przyciski „🏛 Muzeum klubu”, „📸 Zdjęcia drużyny” ucięte wielokropkiem",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/KarieraTrenera.tsx"
+     ],
+     "wykonawca": "agent nagród (trofea, muzeum)",
+     "propozycja": "krótsze etykiety („Muzeum”, „Zdjęcia”) albo 2 rzędy"
+    }
+   ]
+  },
+  "kariera/trofea": {
+   "ocena": 5,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 4,
+    "realizm": 6,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Jak wyżej — pusta szafa 3D.",
+   "poprawki": []
+  },
+  "kariera/puchar": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 8,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Drabinka czytelna. Kontrola: przycisk „‹ Wstecz” wystaje poza lewą krawędź (−15 px).",
+   "poprawki": []
+  },
+  "kariera/wszystkie_ligi": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelne.",
+   "poprawki": []
+  },
+  "kariera/encyklopedia": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelna.",
+   "poprawki": []
+  },
+  "kariera/autorzy": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": null,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Ściana tekstu, ale to strona źródeł.",
+   "poprawki": []
+  },
+  "kariera/wiecej_otoczenie": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Mapa i osiągnięcia czytelne.",
+   "poprawki": []
+  },
+  "kariera/mapa": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 5,
+    "spojnosc": 7,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Mapa Polski: znaczniki klubów i liczniki zasłaniają nazwy miast („Szc…”, „Wlkp.”, „Gona Go…”) — w gęstych rejonach nieczytelne.",
+   "poprawki": [
+    {
+     "problem": "Mapa: znaczniki i liczniki grup zasłaniają/ucinają nazwy miast",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/MapaWojewodztwa.tsx"
+     ],
+     "wykonawca": "studio map",
+     "propozycja": "etykiety miast nad znacznikami z kolizjami (ukrywanie mniej ważnych), skrót tylko przy oddaleniu"
+    }
+   ]
+  },
+  "kariera/ustawienia_grafika": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": null,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelne przełączniki; stopka „Dziewiątka · wersja beta” wystaje poza ekran (kontrola).",
+   "poprawki": []
+  },
+  "kariera/klub_sezon": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelne.",
+   "poprawki": []
+  },
+  "kariera/scouting_rywala": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelny; „Hit Ekstraklasy” dobrze.",
+   "poprawki": []
+  },
+  "kariera/klub_po_meczu": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Relacja minuta po minucie z kartkami i opisami — dobra.",
+   "poprawki": []
+  },
+  "kariera/tabela_po_1_kolejce": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Dobrze.",
+   "poprawki": []
+  },
+  "kariera/przed_meczem2_okno1": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Konferencja: ścianka sponsorska 3D z fikcyjnymi markami, pytania czytelne — dobry klimat.",
+   "poprawki": []
+  },
+  "mecz3d_ekstraklasa_dzien/przedmecz": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Przedmecz czytelny, cytat trenera rywala, stroje wg uchwały PZPN.",
+   "poprawki": []
+  },
+  "mecz3d_ekstraklasa_dzien/start": {
+   "ocena": 5,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 6,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Prezentacja: drużyny w szpalerze, ale pierwszy plan zasłania ławka i sztab w pomarańczowych kamizelkach; okno 3D zajmuje ok. 25% ekranu, reszta to przyciski i relacja. Tłum to płaska tekstura.",
+   "poprawki": [
+    {
+     "problem": "Okno meczu 3D zajmuje ~1/4 ekranu iPhone'a; przyciski kamer i relacja dominują",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/MeczNaZywo.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "tryb pełnoekranowy/poziomy z przyciskami w nakładce; relacja jako wysuwany panel"
+    },
+    {
+     "problem": "Kadr reżysera w prezentacji zasłonięty ławką rezerwowych i sztabem na pierwszym planie",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/three/Mecz3D.tsx"
+     ],
+     "wykonawca": "studio obrazu meczu (3D)",
+     "propozycja": "podnieść kamerę/przesunąć za ławkę albo ukryć ławkę w kadrze prezentacji"
+    }
+   ]
+  },
+  "mecz3d_ekstraklasa_dzien/kamera_rezyser": {
+   "ocena": 5,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 6,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Kadr szeroki: zawodnicy mali, kanciaste głowy z bliska, tłum płaski; reklamy przy linii czytelne.",
+   "poprawki": []
+  },
+  "mecz3d_ekstraklasa_dzien/kamera_tv": {
+   "ocena": 5,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 6,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Kadr szeroki: zawodnicy mali, kanciaste głowy z bliska, tłum płaski; reklamy przy linii czytelne.",
+   "poprawki": []
+  },
+  "mecz3d_ekstraklasa_dzien/kamera_zza_bramki": {
+   "ocena": 3,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 5,
+    "spojnosc": 4,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 3,
+    "plynnosc": null
+   },
+   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "poprawki": [
+    {
+     "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/three/Mecz3D.tsx"
+     ],
+     "wykonawca": "studio obrazu meczu (3D)",
+     "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
+    }
+   ]
+  },
+  "mecz3d_ekstraklasa_dzien/kamera_z_gory": {
+   "ocena": 3,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 5,
+    "spojnosc": 4,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 3,
+    "plynnosc": null
+   },
+   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "poprawki": [
+    {
+     "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/three/Mecz3D.tsx"
+     ],
+     "wykonawca": "studio obrazu meczu (3D)",
+     "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
+    }
+   ]
+  },
+  "mecz3d_ekstraklasa_dzien/kamera_zblizenie": {
+   "ocena": 3,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 5,
+    "spojnosc": 4,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 3,
+    "plynnosc": null
+   },
+   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "poprawki": [
+    {
+     "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/three/Mecz3D.tsx"
+     ],
+     "wykonawca": "studio obrazu meczu (3D)",
+     "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
+    }
+   ]
+  },
+  "mecz3d_ekstraklasa_dzien/kamera_kamera_zawodnika": {
+   "ocena": 3,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 4,
+    "spojnosc": 4,
+    "grafika": 5,
+    "realizm": 4,
+    "bledy": 4,
+    "plynnosc": null
+   },
+   "uwagi": "„Kamera zawodnika” pokazuje widok z góry na środek pustego boiska — zawodnicy jako kropki przy krawędziach; to nie jest kamera zza zawodnika.",
+   "poprawki": [
+    {
+     "problem": "„Kamera zawodnika” w Ekstraklasie (1. min) = widok z góry na pustą murawę; w klasie B działa poprawnie (zza pleców) — błąd zależny od stanu/rozpoczęcia",
+     "priorytet": 1,
+     "pliki": [
+      "src/ui/three/Mecz3D.tsx"
+     ],
+     "wykonawca": "studio obrazu meczu (3D)",
+     "propozycja": "kamera trzecioosobowa 6–8 m za i nad zawodnikiem przy piłce, płynne przejęcie przy podaniu"
+    }
+   ]
+  },
+  "mecz3d_ekstraklasa_dzien/kamera_obrotowa": {
+   "ocena": 5,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 6,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Obrotowa: boisko w kadrze, ale pusto (1–2 zawodników) — mało widowiskowo.",
+   "poprawki": []
+  },
+  "mecz3d_ekstraklasa_dzien/widok_2d": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 7,
+    "grafika": 7,
+    "realizm": 6,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Widok 2D czytelny. Kolory kropek (żółte/niebieskie) nie odpowiadają strojom drużyn (Lech gra na niebiesko-biało).",
+   "poprawki": [
+    {
+     "problem": "Widok 2D: kolory zawodników nie odpowiadają strojom meczowym",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/Boisko.tsx",
+      "src/ui/MeczNaZywo.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "kolor kropki = kolor koszulki z wybranego kompletu, kontrastowy obrys"
+    }
+   ]
+  },
+  "mecz3d_ekstraklasa_noc/przedmecz": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Przedmecz czytelny, cytat trenera rywala, stroje wg uchwały PZPN.",
+   "poprawki": []
+  },
+  "mecz3d_ekstraklasa_noc/start": {
+   "ocena": 4,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 6,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 5,
+    "plynnosc": null
+   },
+   "uwagi": "Noc „pod reflektorami”: czarny pasek nieba, ale murawa i trybuny oświetlone jak w dzień — brak smug świateł, poświaty i cieni od masztów. Nagłówek pokazuje 12:30 przy nocnym meczu (wymuszone warunki generatora).",
+   "poprawki": [
+    {
+     "problem": "Okno meczu 3D zajmuje ~1/4 ekranu iPhone'a; przyciski kamer i relacja dominują",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/MeczNaZywo.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "tryb pełnoekranowy/poziomy z przyciskami w nakładce; relacja jako wysuwany panel"
+    },
+    {
+     "problem": "Noc: scena oświetlona jak w dzień (poza czarnym niebem) — brak efektu reflektorów",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/three/Mecz3D.tsx",
+      "src/ui/three/stadion3d.ts"
+     ],
+     "wykonawca": "studio obrazu meczu (3D)",
+     "propozycja": "ciemniejsze otoczenie + punktowe światła masztów, bloom, podwójne cienie zawodników, jasna murawa tylko w snopach"
+    }
+   ]
+  },
+  "mecz3d_ekstraklasa_noc/kamera_rezyser": {
+   "ocena": 4,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 6,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Kadr szeroki: zawodnicy mali, kanciaste głowy z bliska, tłum płaski; reklamy przy linii czytelne. Noc wygląda jak dzień.",
+   "poprawki": []
+  },
+  "mecz3d_ekstraklasa_noc/kamera_tv": {
+   "ocena": 4,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 6,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Kadr szeroki: zawodnicy mali, kanciaste głowy z bliska, tłum płaski; reklamy przy linii czytelne. Noc wygląda jak dzień.",
+   "poprawki": []
+  },
+  "mecz3d_ekstraklasa_noc/kamera_zza_bramki": {
+   "ocena": 3,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 5,
+    "spojnosc": 4,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 3,
+    "plynnosc": null
+   },
+   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "poprawki": [
+    {
+     "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/three/Mecz3D.tsx"
+     ],
+     "wykonawca": "studio obrazu meczu (3D)",
+     "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
+    }
+   ]
+  },
+  "mecz3d_ekstraklasa_noc/kamera_z_gory": {
+   "ocena": 3,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 5,
+    "spojnosc": 4,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 3,
+    "plynnosc": null
+   },
+   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "poprawki": [
+    {
+     "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/three/Mecz3D.tsx"
+     ],
+     "wykonawca": "studio obrazu meczu (3D)",
+     "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
+    }
+   ]
+  },
+  "mecz3d_ekstraklasa_noc/kamera_zblizenie": {
+   "ocena": 3,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 5,
+    "spojnosc": 4,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 3,
+    "plynnosc": null
+   },
+   "uwagi": "Wybrana kamera ignorowana w czasie prezentacji — obraz identyczny jak TV (przycisk podświetlony, widok bez zmian).",
+   "poprawki": [
+    {
+     "problem": "Kamery „Zza bramki”, „Z góry”, „Zbliżenie” nie zmieniają obrazu w czasie prezentacji drużyn (widok TV) — gracz myśli, że przycisk nie działa (po prezentacji działają — por. klasa B)",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/three/Mecz3D.tsx"
+     ],
+     "wykonawca": "studio obrazu meczu (3D)",
+     "propozycja": "w prezentacji przełączać kamerę albo wyszarzyć przyciski z podpowiedzią „po prezentacji”; skrócić prezentację po dotknięciu"
+    }
+   ]
+  },
+  "mecz3d_ekstraklasa_noc/kamera_kamera_zawodnika": {
+   "ocena": 3,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 4,
+    "spojnosc": 4,
+    "grafika": 5,
+    "realizm": 4,
+    "bledy": 4,
+    "plynnosc": null
+   },
+   "uwagi": "„Kamera zawodnika” pokazuje widok z góry na środek pustego boiska — zawodnicy jako kropki przy krawędziach; to nie jest kamera zza zawodnika.",
+   "poprawki": [
+    {
+     "problem": "„Kamera zawodnika” w Ekstraklasie (1. min) = widok z góry na pustą murawę; w klasie B działa poprawnie (zza pleców) — błąd zależny od stanu/rozpoczęcia",
+     "priorytet": 1,
+     "pliki": [
+      "src/ui/three/Mecz3D.tsx"
+     ],
+     "wykonawca": "studio obrazu meczu (3D)",
+     "propozycja": "kamera trzecioosobowa 6–8 m za i nad zawodnikiem przy piłce, płynne przejęcie przy podaniu"
+    }
+   ]
+  },
+  "mecz3d_ekstraklasa_noc/kamera_obrotowa": {
+   "ocena": 5,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 6,
+    "grafika": 5,
+    "realizm": 5,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Obrotowa: boisko w kadrze, ale pusto (1–2 zawodników) — mało widowiskowo.",
+   "poprawki": []
+  },
+  "mecz3d_ekstraklasa_noc/widok_2d": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 7,
+    "grafika": 7,
+    "realizm": 6,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Widok 2D czytelny. Kolory kropek (żółte/niebieskie) nie odpowiadają strojom drużyn (Lech gra na niebiesko-biało).",
+   "poprawki": [
+    {
+     "problem": "Widok 2D: kolory zawodników nie odpowiadają strojom meczowym",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/Boisko.tsx",
+      "src/ui/MeczNaZywo.tsx"
+     ],
+     "wykonawca": "studio graficzne (UI 2D)",
+     "propozycja": "kolor kropki = kolor koszulki z wybranego kompletu, kontrastowy obrys"
+    }
+   ]
+  },
+  "mecz3d_klasaB_deszcz/wybor": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 6,
+    "grafika": 6,
+    "realizm": 7,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Lista klubów klasy B pod długą chmurą chipów; herby małe, ale są.",
+   "poprawki": []
+  },
+  "mecz3d_klasaB_deszcz/przedmecz": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Dobrze: boisko LKS, godzina 15:00, herby.",
+   "poprawki": []
+  },
+  "mecz3d_klasaB_deszcz/start": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 7,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Klimat klasy B: wiejskie boisko z domami w tle, smugi deszczu, pochmurno — najbardziej przekonująca scena 3D. Nagłówek „☀️ dzień · deszcz” (słońce przy deszczu — poprawione). Relacja: 7 kibiców gości „w wydzielonej części trybuny” i „w klatce gości zawisły flagi” — na boisku klasy B nie ma klatki.",
+   "poprawki": [
+    {
+     "problem": "Klasa B: relacja przedmeczowa mówi o wydzielonym sektorze/klatce gości i flagach w klatce przy 7 kibicach",
+     "priorytet": 2,
+     "pliki": [
+      "src/engine/kibice.ts"
+     ],
+     "wykonawca": "silnik kariery (engine)",
+     "propozycja": "dla poziomów ≥ 7 (okręgówka i niżej) bez klatki: „kilku kibiców gości stoi za barierką przy linii”"
+    }
+   ]
+  },
+  "mecz3d_klasaB_deszcz/kamera_rezyser": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 6,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Szeroki kadr z deszczem; zawodnicy drobni, ale czytelni.",
+   "poprawki": []
+  },
+  "mecz3d_klasaB_deszcz/kamera_tv": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 6,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Kadr TV z deszczem, czytelny.",
+   "poprawki": []
+  },
+  "mecz3d_klasaB_deszcz/kamera_zza_bramki": {
+   "ocena": 5,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 5,
+    "realizm": 6,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Zza bramki: deszcz jako gęsty biały szum na całym obrazie — wygląda jak zakłócenia TV.",
+   "poprawki": [
+    {
+     "problem": "Deszcz: drobne białe punkty na całym kadrze jak szum TV — obniżają czytelność",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/three/Mecz3D.tsx"
+     ],
+     "wykonawca": "studio obrazu meczu (3D)",
+     "propozycja": "smugi deszczu skośne, gęstsze przy kamerze, rzadsze w dali; lekka mgła/przyciemnienie zamiast szumu"
+    }
+   ]
+  },
+  "mecz3d_klasaB_deszcz/kamera_z_gory": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 6,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Z góry poprawnie.",
+   "poprawki": []
+  },
+  "mecz3d_klasaB_deszcz/kamera_zblizenie": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 6,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Zbliżenie pod bramką — dobry kadr.",
+   "poprawki": []
+  },
+  "mecz3d_klasaB_deszcz/kamera_kamera_zawodnika": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 6,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Kamera zza pleców zawodnika działa; modele kanciaste z bliska (głowy, dłonie).",
+   "poprawki": []
+  },
+  "mecz3d_klasaB_deszcz/kamera_obrotowa": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 6,
+    "spojnosc": 7,
+    "grafika": 6,
+    "realizm": 6,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Poprawnie.",
+   "poprawki": []
+  },
+  "kariery_1liga/wybor_klubu": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Lista 1. Ligi czytelna, herby dobre.",
+   "poprawki": []
+  },
+  "kariery_1liga/klub": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 9,
+    "grafika": 8,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Motyw w barwach Arki (żółto-niebieski) świetnie zmienia charakter UI. Herb Polonii Warszawa (czarny) na ciemnym tle karty meczu prawie niewidoczny.",
+   "poprawki": [
+    {
+     "problem": "Ciemne herby (np. Polonia Warszawa) giną na ciemnym tle karty meczu",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/Herb.tsx",
+      "src/ui/Pulpit.tsx"
+     ],
+     "wykonawca": "herby i logotypy",
+     "propozycja": "jasna poświata/obrys herbu, gdy luminancja herbu bliska tłu"
+    }
+   ]
+  },
+  "kariery_1liga/sklad_kadra": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Wymogi PZPN (młodzieżowiec, spoza UE) czytelnie pokazane — duży plus realizmu.",
+   "poprawki": []
+  },
+  "kariery_1liga/profil_zawodnika": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Spójny z motywem klubu.",
+   "poprawki": []
+  },
+  "kariery_1liga/tabela": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelna.",
+   "poprawki": []
+  },
+  "kariery_1liga/terminarz": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelny.",
+   "poprawki": []
+  },
+  "kariery_1liga/mapa": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 5,
+    "spojnosc": 7,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Dla klubu 1. Ligi filtr mapy domyślnie podświetla „Ekstraklasa 18”; gęste znaczniki zasłaniają nazwy miast.",
+   "poprawki": [
+    {
+     "problem": "Mapa: domyślny filtr ligi = Ekstraklasa także dla klubu z 1. Ligi",
+     "priorytet": 3,
+     "pliki": [
+      "src/ui/MapaWojewodztwa.tsx"
+     ],
+     "wykonawca": "studio map",
+     "propozycja": "domyślnie „Twoja liga”"
+    }
+   ]
+  },
+  "kariery_malopolskie_okregowa/wybor_klubu": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 7,
+    "grafika": 5,
+    "realizm": 8,
+    "bledy": 6,
+    "plynnosc": null
+   },
+   "uwagi": "Prawdziwe kluby krakowskiej okręgówki — świetnie; ale „Jutrzenka Giebułtów” bez herbu (puste miejsce).",
+   "poprawki": [
+    {
+     "problem": "Brak herbu klubu (puste pole) — np. Jutrzenka Giebułtów (okręgówka Kraków)",
+     "priorytet": 2,
+     "pliki": [
+      "src/ui/Herb.tsx",
+      "scripts/herby-logotypy/"
+     ],
+     "wykonawca": "herby i logotypy",
+     "propozycja": "herb z generatora HerbGen jako zastępstwo zamiast pustego miejsca + dopisać do listy braków"
+    }
+   ]
+  },
+  "kariery_malopolskie_okregowa/klub": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 9,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Motyw czerwono-żółty Eklera spójny. Na karcie inauguracji przy meczu u siebie podawane było miasto rywala („· Pilica”) — poprawione (miasto gospodarza).",
+   "poprawki": []
+  },
+  "kariery_malopolskie_okregowa/sklad_kadra": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Poprawnie; tekst „jak w FIFie” (prawdziwa marka) — poprawione.",
+   "poprawki": []
+  },
+  "kariery_malopolskie_okregowa/profil_zawodnika": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Spójny; bramkarz 18 lat w okręgówce — realne.",
+   "poprawki": []
+  },
+  "kariery_malopolskie_okregowa/tabela": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 6,
+    "realizm": 8,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Tabela: wiersz Jutrzenki bez herbu; „Proszowianka Pros…” ucięta.",
+   "poprawki": []
+  },
+  "kariery_pomorskie_a/klub": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Bałtyk II Gdynia w klasie A — herb i motyw OK.",
+   "poprawki": []
+  },
+  "kariery_pomorskie_a/sklad_kadra": {
+   "ocena": 4,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 3,
+    "bledy": 4,
+    "plynnosc": null
+   },
+   "uwagi": "Na starcie kariery (przed 1. kolejką) czerwone ostrzeżenie: „W składzie nie ma bramkarza! Kamiński gra na pozycji BR” — Potrzeba BR 0/1, choć w kadrze jest bramkarz (Jaworski #12). Gracz od pierwszego ekranu widzi zepsuty skład.",
+   "poprawki": [
+    {
+     "problem": "Klasa A (Bałtyk II Gdynia): automatyczny skład na start bez bramkarza — zawodnik z pola w bramce, mimo bramkarza w kadrze",
+     "priorytet": 1,
+     "pliki": [
+      "src/engine/mecz.ts",
+      "src/engine/swiat.ts"
+     ],
+     "wykonawca": "silnik kariery (engine)",
+     "propozycja": "sprawdzić dostępność bramkarzy rezerw (kontuzja/wypożyczenie/nieobecność na starcie); generator kadr: min. 2 dostępnych bramkarzy w każdej drużynie; autoSklad przed startem kariery"
+    }
+   ]
+  },
+  "kariery_pomorskie_a/profil_zawodnika": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 7,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Spójny; cechy „Egzekutor karnych”, „Podatny na kontuzje” czytelne.",
+   "poprawki": []
+  },
+  "kariery_pomorskie_a/tabela": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 8,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelna; „Sopocka Akademia …” ucięta.",
+   "poprawki": []
+  },
+  "kariery_pomorskie_a/terminarz": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelny.",
+   "poprawki": []
+  },
+  "kariery_podkarpackie_b/wybor_klubu": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Klasa B podokręgu Dębica — prawdziwe wiejskie kluby z herbami; świetny realizm.",
+   "poprawki": []
+  },
+  "kariery_podkarpackie_b/klub": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Budżet 3 200 zł, pensja trenera 1 300 zł/sezon — wiarygodne dla klasy B.",
+   "poprawki": []
+  },
+  "kariery_podkarpackie_b/sklad_kadra": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Komunikat o limicie spoza UE (Ukraińcy się nie liczą do limitu ZPN) — świetny detal.",
+   "poprawki": []
+  },
+  "kariery_podkarpackie_b/profil_zawodnika": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 7,
+    "realizm": 6,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Bramkarz OVR 24 z plakietką „Profesjonalista” w klasie B — dziwne zestawienie.",
+   "poprawki": []
+  },
+  "kariery_podkarpackie_b/tabela": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Czytelna, opis awansu.",
+   "poprawki": []
+  },
+  "kariery_lodzkie_iv/wybor_klubu": {
+   "ocena": 6,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 5,
+    "realizm": 8,
+    "bledy": 7,
+    "plynnosc": null
+   },
+   "uwagi": "IV liga łódzka: Concordia Piotrków Trybunalski bez herbu (puste miejsce), herb GKS Bełchatów wygląda jak wycinek zdjęcia (stadion/budynek) zamiast herbu.",
+   "poprawki": [
+    {
+     "problem": "Herb GKS Bełchatów to fragment zdjęcia (zły plik), Concordia Piotrków Tryb. bez herbu",
+     "priorytet": 2,
+     "pliki": [
+      "scripts/herby-logotypy/",
+      "src/ui/Herb.tsx"
+     ],
+     "wykonawca": "herby i logotypy",
+     "propozycja": "podmienić plik herbu GKS Bełchatów; dodać brakujące herby IV ligi łódzkiej"
+    }
+   ]
+  },
+  "kariery_lodzkie_iv/klub": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 9,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Zielony motyw AKS SMS Łódź spójny; budżet 128 100 zł dla IV ligi wiarygodny.",
+   "poprawki": []
+  },
+  "kariery_lodzkie_iv/sklad_kadra": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 8,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Wymóg młodzieżowców 2/2 OK czytelnie.",
+   "poprawki": []
+  },
+  "kariery_lodzkie_iv/tabela": {
+   "ocena": 7,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 6,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Wiersz Concordii bez herbu, „Concordia Piotrków…” ucięta.",
+   "poprawki": []
+  },
+  "kariery_lodzkie_iv/mapa": {
+   "ocena": 8,
+   "data": "2026-12-03",
+   "kryteria": {
+    "czytelnosc": 7,
+    "spojnosc": 8,
+    "grafika": 8,
+    "realizm": 8,
+    "bledy": 8,
+    "plynnosc": null
+   },
+   "uwagi": "Mapa województwa z reliefem i rzekami — bardzo ładna.",
+   "poprawki": []
+  }
+ }
+}

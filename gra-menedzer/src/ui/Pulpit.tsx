@@ -215,7 +215,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           <View style={st.wiersz}>
             <View style={{ flex: 1 }}>
               <Text style={st.tekst}>{para![0] === s.mojKlub ? "🏟 Mecz u siebie" : "🚌 Mecz wyjazdowy"} · rywal: <Text style={{ fontWeight: "800" }}>{s.kluby[rywalId].nazwa}</Text></Text>
-              <Text style={st.maly}>{s.kolejka === 0 ? `inauguracja sezonu · ${s.kluby[rywalId].miasto}` : `rywal na ${tabela.findIndex((w) => w.klubId === rywalId) + 1}. miejscu`}</Text>
+              <Text style={st.maly}>{s.kolejka === 0 ? `inauguracja sezonu · ${s.kluby[para![0]].miasto}` : `rywal na ${tabela.findIndex((w) => w.klubId === rywalId) + 1}. miejscu`}</Text>
               {(() => { const b = bilansZRywalem(s, s.kluby[rywalId]?.nazwa ?? ""); return b.mecze ? <Text style={st.maly}>📜 Bilans: {b.w}W {b.r}R {b.p}P{b.ostatni ? ` · ostatnio ${b.ostatni.my}:${b.ostatni.oni}` : ""}</Text> : <Text style={st.maly}>📜 Pierwszy mecz z tym rywalem w Twojej karierze</Text>; })()}
               {jestDerby(s, s.mojKlub, rywalId) ? (
                 <View style={{ marginTop: 5, alignSelf: "flex-start", backgroundColor: "rgba(255,100,112,0.16)", borderWidth: 1, borderColor: K.czerwony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>

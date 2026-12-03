@@ -159,7 +159,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Pogoń Lębork": ["#13184a", "#ffffff"],
   "Kaszubia Kościerzyna": ["#7a1420", "#ffffff"],     // bordowo-białe
   "Radunia Stężyca": ["#f0da1e", "#0066b3"],
-  "Gryf Tczew KP": ["#1a1a1a", "#f6c700"],
+  "Gryf Tczew": ["#1a1a1a", "#f6c700"],
   "Flota Świnoujście": ["#ffffff", "#0057b8"],        // biało-niebieskie
   "Błękitni Stargard": ["#3aa0dc", "#ffffff"],        // błękitno-białe
   "Unia Swarzędz": ["#1560bd", "#ffffff"],            // niebiesko-białe
@@ -988,7 +988,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Żuraw Krzeszów": ["#e40c0c", "#ffffff"],
 
   // Barwy z herbów pomorskich (pliki właściciela, dominanty emblematu) — III liga → klasa B
-  "AP Koleczkowo": ["#cccccc", "#111111"],
+  "KKS Koleczkowo": ["#cccccc", "#111111"],
   "AP Malbork": ["#cccccc", "#111111"],
   "Ajax Leśniewo": ["#cccccc", "#111111"],
   "Amator II Kiełpino": ["#fcb40c", "#ffffff"],
@@ -1019,21 +1019,19 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Czarni Piece": ["#fcfc84", "#5484cc"],
   "Czarni Pruszcz Gdański": ["#111111", "#2e9a48"],
   "Czarni Przemysław": ["#fcfc0c", "#111111"],
-  "DSPN Supra Kwidzyn": ["#0c6cb4", "#ffffff"],
+  "Supra Kwidzyn": ["#0c6cb4", "#ffffff"],
   "Delta Miłoradz": ["#cccccc", "#111111"],
   "Diament Trzebielino": ["#b43c3c", "#ffffff"],
   "Dolina Speranda Niepoględzie": ["#fc6c24", "#ffffff"],
-  "Dragon Bojano": ["#0c6cb4", "#ffffff"],
-  "Dragon II Bojano": ["#0c6cb4", "#ffffff"],
+  "LZS Dragon Bojano": ["#0c6cb4", "#ffffff"],
+  "LZS Dragon II Bojano": ["#0c6cb4", "#ffffff"],
   "Echo Biesowice": ["#6cb424", "#e40c0c"],
-  "Eko-Prod Szemud": ["#0c2454", "#ffffff"],
   "FC Gowidlino": ["#fcfc0c", "#111111"],
   "GKS Bobowo": ["#0c9c3c", "#ffffff"],
   "GKS II Żukowo": ["#cc2424", "#ffffff"],
-  "GKS Kolbudy": ["#cccccc", "#111111"],
   "GKS Kołczygłowy": ["#cc2424", "#ffffff"],
   "GKS Sierakowice": ["#fcfc0c", "#111111"],
-  "GKS Straszewo": ["#840c0c", "#ffffff"],
+  "Czarni Straszewo": ["#840c0c", "#ffffff"],
   "GKS Żukowo": ["#cc2424", "#ffffff"],
   "GLKS Różyny": ["#fcfc9c", "#111111"],
   "GTS Czarna Dąbrówka": ["#fcfc0c", "#111111"],
@@ -1059,9 +1057,9 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Jantar II Ustka": ["#e40c24", "#ffffff"],
   "Jantar Pawłowo": ["#fce4b4", "#111111"],
   "Jantaria Pobłocie": ["#0c6c9c", "#ffffff"],
-  "Jurand Lasowice": ["#fc0c0c", "#ffffff"],
+  "Jurand Lasowice Wielkie": ["#fc0c0c", "#ffffff"],
   "KKS 1925 Kalisz": ["#249c3c", "#ffffff"],
-  "KP Gdynia AP": ["#0c84fc", "#ffffff"],
+  "AP KP Gdynia": ["#0c84fc", "#ffffff"],
   "KS Bytów": ["#0c843c", "#ffffff"],
   "KS Chwaszczyno": ["#9c2424", "#ffffff"],
   "KS Czernin": ["#546c9c", "#ffffff"],
@@ -1081,7 +1079,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Korona Cedry Małe": ["#cccc6c", "#ffffff"],
   "Korona Rywałd": ["#b42424", "#ffffff"],
   "Kotwica Kórnik": ["#0c9c54", "#ffffff"],
-  "LKS Waplewo": ["#0c6c3c", "#ffffff"],
+  "LKS Waplewo Wielkie": ["#0c6c3c", "#ffffff"],
   "Latarnik Choczewo": ["#0c6cfc", "#fcfc0c"],
   "Latarnik II Choczewo": ["#0c6cfc", "#fcfc0c"],
   "Lech II Poznań": ["#9cb4cc", "#ffffff"],
@@ -1104,8 +1102,8 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Olimpia Osowa": ["#0c84cc", "#ffffff"],
   "Olimpia Sztum": ["#846c54", "#ffffff"],
   "Orkan Gostkowo": ["#0c84cc", "#ffffff"],
-  "Orkan Huta": ["#9cb40c", "#111111"],
-  "Orkan Rumia MKS": ["#fcfc0c", "#e42424"],
+  "Orkan Huta Brusy": ["#9cb40c", "#111111"],
+  "Orkan Rumia": ["#fcfc0c", "#e42424"],
   "Orlik Przodkowo": ["#0c3c84", "#ffffff"],
   "Orzeł Gołubie": ["#fc0c0c", "#ffffff"],
   "Orzeł Straszyn": ["#0c84cc", "#ffffff"],
@@ -1179,7 +1177,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Wisła Długie Pole": ["#24b454", "#ffffff"],
   "Wisła Korzeniewo": ["#545454", "#ffffff"],
   "Wybrzeże Objazda": ["#fcfccc", "#111111"],
-  "Zatoka Puck": ["#b4b4cc", "#ffffff"],
+  "Zatoka 95 Puck": ["#b4b4cc", "#ffffff"],
   "Zenit Łęczyce": ["#0c54cc", "#ffffff"],
   "Zieloni Łąg": ["#0c9c3c", "#ffffff"],
   "Żuławy Nowy Dwór Gdański": ["#0c9c54", "#ffffff"],
@@ -1352,8 +1350,8 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "UKS Rozwój Iława": ["#0050b5", "#ffffff"],
   "GSZS Delfin Rybno": ["#d00000", "#ffffff"],
   // Pomorskie (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
-  "Norda Karwia": ["#0000ff", "#ffd300"],
-  "Powiśle Pawlice-Rakowiec": ["#d7141a", "#000000"],
+  "Nörda Karwia": ["#0000ff", "#ffd300"],
+  "Powiśle Pawlice Rakowiec": ["#d7141a", "#000000"],
   // Podlaskie (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
   "Pomorzanka Sejny": ["#d3263b", "#111111"],
   "MOSP Białystok": ["#ff0000", "#ffff00"],
@@ -1365,8 +1363,8 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Unia Sieciemin": ["#6a0dad", "#000000"],
   "Odra Szczecin": ["#d7141a", "#ffffff"],
   // pomorskie (runda 4) (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
-  "TLG Gdańsk": ["#00843d", "#ffffff"],
-  "Cassubian AP": ["#1b2a4a", "#d2122e"],
+  "Tylko Lechia Gdańsk": ["#00843d", "#ffffff"],
+  "AP Cassubian Bolszewo": ["#1b2a4a", "#d2122e"],
   "Sokół Lubichowo": ["#1e5aa8", "#000000"],
   "Relax Ryjewo": ["#008000", "#ffd700"],
   // warminsko-mazurskie (runda 4) (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
@@ -1674,7 +1672,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Junior Świątki": ["#000000", "#ffffff"],
   "GKS Grabówka": ["#0057b8", "#ffffff"],
   // Runda 9 (pomorskie, K-P) (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
-  "AP Kowale": ["#ff0000", "#ffffff"],
+  "AP GKS Kowale": ["#ff0000", "#ffffff"],
   "Sparta Konarzyny": ["#ff0000", "#ffffff"],
   "Rowokół Smołdzino": ["#ff0000", "#000000"],
   "Sadownik Waganiec": ["#008000", "#ffff00"],
@@ -2252,7 +2250,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   // R11 rezerwy (runda 2) — barwy z regiowyniki.pl / pl.wikipedia (odcienie przybliżone wg opisu barw)
   "Sparta Katowice": ["#0057b8", "#ffffff"],
   // audyt województw — grudzień 2026 (scripts/audyt-wojewodztw; źródło przy wpisie)
-  "Gryf Słupsk KS": ["#d7141a", "#ffffff"], // https://pl.wikipedia.org/wiki/Gryf_Słupsk
+  "KS Gryf Słupsk": ["#d7141a", "#ffffff"], // https://pl.wikipedia.org/wiki/Gryf_Słupsk
   "KS Narewka": ["#0057b8", "#ffffff"], // https://pl.wikipedia.org/wiki/LZS_Narewka
   "LZS Borki Wielkie": ["#000000", "#808080"], // https://lzsborkiwielkie.futbolowo.pl/club/15811
   "Polonia Biała": ["#ffffff", "#008000"], // https://lzs-zawada.futbolowo.pl/club/33809

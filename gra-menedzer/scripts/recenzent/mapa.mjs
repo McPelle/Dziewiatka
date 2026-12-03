@@ -60,6 +60,7 @@ const REGULY = [
   [/\/mapa/, ["src/ui/MapaWojewodztwa.tsx"], "mapa", "Mapa województwa"],
   [/\/wiadomosci/, ["src/ui/Pulpit.tsx"], "ui", "Wiadomości"],
   [/\/decyzje/, ["src/ui/Pulpit.tsx", "src/ui/PanelDnia.tsx"], "ui", "Decyzje"],
+  [/\/wybor_klubu/, ["src/ui/NowaGra.tsx"], "ui", "Nowa kariera — wybór klubu"],
   [/\/(przedmecz|wybor)/, ["src/ui/PrzedMeczem.tsx", "src/ui/SzybkiMecz.tsx"], "ui", "Przedmecz"],
   [/\/(mecz_2d|widok_2d)/, ["src/ui/MeczNaZywo.tsx", "src/ui/Boisko.tsx"], "ui", "Mecz — widok 2D"],
   [/\/(kamera_|start|mecz_3d)/, ["src/ui/three/Mecz3D.tsx", "src/ui/three/stadion3d.ts", "src/ui/three/zawodnik3d.ts"], "mecz3d", "Mecz 3D"],

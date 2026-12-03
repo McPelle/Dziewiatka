@@ -64,45 +64,46 @@ const IV_LIGA_POMORSKA: KlubDane[] = [
   k("Sparta Sycewice", "Sycewice", "SPS", undefined, "Szkolna 1, 76-256 Sycewice"),
 ];
 
-// Poziom 6 — V liga pomorska, grupa Gdańsk I (2025/2026). Źródło: pomorskifutbol.pl.
+// Poziom 6 — V liga pomorska (klasa okręgowa), grupa Gdańsk I (2026/2027). Składy i nazwy drużyn: tabele 2026/27
+//   regiowyniki.pl (system rozgrywek ZPN) i 90minut.pl; pierwotnie pomorskifutbol.pl.
 const V_LIGA_GDANSK1: KlubDane[] = [
   k("Amator Kiełpino", "Kiełpino", "AMK"),
   k("Salos Rumia", "Rumia", "SAL"),
-  k("AP Kowale", "Kowale", "APK"),
+  k("AP GKS Kowale", "Kowale", "APK"),
   k("Orlęta Reda", "Reda", "ORE", "Stadion MOSiR w Redzie", "ul. Łąkowa 59, 84-240 Reda"),
   k("Osiczanka Osice", "Osice", "OSI"),
   k("Wikęd II Luzino", "Luzino", "WL2", "Stadion GOSRiT Luzino", "ul. Mickiewicza 22, 84-242 Luzino"),
   k("Orzeł Straszyn", "Straszyn", "ORS", undefined, "ul. Kwiatowa 22 a, 83-010 Straszyn"),
   k("Gedania II Gdańsk", "Gdańsk", "GE2", "Centrum Sportu i Edukacji GKS Gedania 1922", "al. Gen. Józefa Hallera 201, 80-416 Gdańsk"),
   k("MKS Władysławowo", "Władysławowo", "MKW", "Stadion Miejski im. Władysława Króla", "ul. Gdańska, 84-120 Władysławowo"),
-  k("TLG Gdańsk", "Gdańsk", "TLG"),
+  k("Tylko Lechia Gdańsk", "Gdańsk", "TLG"),
   k("KS Chwaszczyno", "Chwaszczyno", "KCH"),
-  k("GKS Kolbudy", "Kolbudy", "GK", undefined, "ul. Polna, 83-200 Kolbudy"),
+  k("AS Kolbudy", "Kolbudy", "ASK", "Stadion GOKiR Kolbudy", "ul. Polna 55, 83-050 Kolbudy"), // 2026/27: dawniej GKS Kolbudy (regiowyniki.pl; 90minut.pl jeszcze „GKS Kolbudy”)
   k("Latarnik Choczewo", "Choczewo", "LAT"),
   k("Orzeł Trąbki Wielkie", "Trąbki Wielkie", "OTW"),
   k("Bałtyk Gdynia", "Gdynia", "BAŁ", "Narodowy Stadion Rugby w Gdyni", "ul. Olimpijska 5/9, 81-538 Gdynia"),
   k("Jaguar II Gdańsk", "Gdańsk", "JA2", "Stadion Jaguar Kokoszki", "ul. Budowlanych 49/5, 80-298 Gdańsk"),
 ];
 
-// Poziom 7 — Klasa A pomorska, grupa Gdańsk I (2025/2026). Źródło: pomorskifutbol.pl.
+// Poziom 7 — Klasa A pomorska, grupa Gdańsk I (2026/2027). Źródło: tabele 2026/27 regiowyniki.pl / 90minut.pl.
 const KLASA_A_GDANSK1: KlubDane[] = [
   k("Gryf II Wejherowo", "Wejherowo", "GW2"),
-  k("Cassubian AP", "Żukowo", "CAS"),
+  k("AP Cassubian Bolszewo", "Żukowo", "CAS"),
   k("Start Mrzezino", "Mrzezino", "SMR", undefined, "ul. Lipowa 10, 84-123 Połchowo"),
   k("Ogniwo Sopot", "Sopot", "OGS"),
-  k("KP Gdynia AP", "Gdynia", "KPG"),
+  k("AP KP Gdynia", "Gdynia", "KPG"),
   k("Bałtyk II Gdynia", "Gdynia", "BA2"),
   k("Pomorzanin Gdynia", "Gdynia", "POG"),
   k("Stolem II Gniewino", "Gniewino", "ST2"),
-  k("Sopocka Akademia Piłkarska", "Sopot", "SAP"),
-  k("Dragon Bojano", "Bojano", "DRB"),
+  k("SAP Sopot", "Sopot", "SAP"),
+  k("LZS Dragon Bojano", "Bojano", "DRB"),
   k("Orlęta II Reda", "Reda", "OIR"),
   k("Sztorm Kosakowo", "Kosakowo", "SZK"),
   k("Barca Bolszewo", "Bolszewo", "BAB"),
-  k("Orkan Rumia MKS", "Rumia", "ORU"),
+  k("Orkan Rumia", "Rumia", "ORU"),
 ];
 
-// Poziom 8 — Klasa B pomorska, grupa Gdańsk I (2025/2026). Źródło: pomorskifutbol.pl.
+// Poziom 8 — Klasa B pomorska, grupa Gdańsk I (2026/2027). Źródło: tabele 2026/27 regiowyniki.pl / 90minut.pl.
 const KLASA_B_GDANSK1: KlubDane[] = [
   k("Kaszubia Starzyno", "Starzyno", "KAS", undefined, "ul. Nowa 84-107 Starzyno"),
   k("Puma Darżlubie", "Darżlubie", "PD"),
@@ -111,12 +112,12 @@ const KLASA_B_GDANSK1: KlubDane[] = [
   k("Arka Prusewo", "Prusewo", "ARP"),
   k("Solar Władysławowo", "Władysławowo", "SW"),
   k("MKS II Władysławowo", "Władysławowo", "MW2"),
-  k("Norda Karwia", "Karwia", "NOK", undefined, "ul.Dobra 84-105 Karwia"),
+  k("Nörda Karwia", "Karwia", "NOK", undefined, "ul.Dobra 84-105 Karwia"),
   k("Ajax Leśniewo", "Leśniewo", "AJL"),
   k("Stolem III Gniewino", "Gniewino", "ST3"),
   k("Huragan Smolno", "Smolno", "HUS"),
-  k("Zatoka Puck", "Puck", "ZAP"),
-  k("Jastrząb Domatowo", "Domatowo", "JAD"),
+  k("Zatoka 95 Puck", "Puck", "ZAP"),
+  k("LZS Domatowo", "Domatowo", "LZD"),
 ];
 
 /** Ścieżka pomorska — podokręg gdański (8 szczebli: w pomorskim nie ma klasy okręgowej). */
@@ -133,7 +134,7 @@ export const POMORSKIE: Sciezka = {
   ],
 };
 
-// ——— Podokręg SŁUPSK (źródło: pomorskifutbol.pl) ———
+// ——— Podokręg SŁUPSK (2026/2027; tabele regiowyniki.pl / 90minut.pl, pierwotnie pomorskifutbol.pl) ———
 // Poziom 6 — V liga pomorska, grupa Słupsk.
 const V_LIGA_SLUPSK: KlubDane[] = [
   k("Gryf II Słupsk", "Słupsk", "GS2", "Stadion przy ul. Zielonej", "ul. Zielona 9, 76-200 Słupsk"),
@@ -182,7 +183,7 @@ const KLASA_B_SLUPSK1: KlubDane[] = [
   k("Szansa Siemianice", "Siemianice", "SZS"),
   k("Rowokół Smołdzino", "Smołdzino", "ROS"),
   k("Żelki Żelkowo", "Żelkowo", "ŻEŻ"),
-  k("Gryf Słupsk KS", "Słupsk", "GSK"),
+  k("KS Gryf Słupsk", "Słupsk", "GSK"),
   k("Sokół Kuleszewo", "Kuleszewo", "SOK", undefined, "Kuleszewo 24, 76-251 Kobylnica"),
   k("Sparta II Sycewice", "Sycewice", "SIS"),
 ];
@@ -201,7 +202,7 @@ export const POMORSKIE_SLUPSK: Sciezka = {
   ],
 };
 
-// ——— Podokręg GDAŃSK II / III i MALBORK (źródło: pomorskifutbol.pl) ———
+// ——— Podokręg GDAŃSK II / III i MALBORK (2026/2027; tabele regiowyniki.pl / 90minut.pl, pierwotnie pomorskifutbol.pl) ———
 // Poziom 6 — V liga pomorska, grupa Gdańsk II (wspólna dla podokręgów Gdańsk II/III i Malbork).
 const V_LIGA_GDANSK2: KlubDane[] = [
   k("Wietcisa Skarszewy", "Skarszewy", "WIS", undefined, "ul. Wybickiego 10, 83-250 Skarszewy"),
@@ -213,10 +214,10 @@ const V_LIGA_GDANSK2: KlubDane[] = [
   k("Rodło Kwidzyn", "Kwidzyn", "ROK", "Stadion KCSiR w Kwidzynie", "ul. Sportowa 6, 82-500 Kwidzyn"),
   k("KS Skorzewo", "Skorzewo", "KSK"),
   k("Victoria Kaliska", "Kaliska", "VKA"),
-  k("DSPN Supra Kwidzyn", "Kwidzyn", "DSK"),
+  k("Supra Kwidzyn", "Kwidzyn", "DSK"),
   k("Pogoń Prabuty", "Prabuty", "POP"),
   k("Kolejarz Chojnice", "Chojnice", "KOC", undefined, "89-600 Chojnice, ul. Lichnowska 1"),
-  k("Gryf Tczew KP", "Tczew", "GTC", "Stadion Miejski im. Alfonsa Guzińskiego", "ul. Elżbiety 21a, 83-110 Tczew"),
+  k("Gryf Tczew", "Tczew", "GTC", "Stadion Miejski im. Alfonsa Guzińskiego", "ul. Elżbiety 21a, 83-110 Tczew"),
   k("Błękitni Stare Pole", "Stare Pole", "BSP", undefined, "ul. Marynarki Wojennej 7, 82-220 Stare Pole"),
   k("Centrum Pelplin", "Pelplin", "CEP", undefined, "ul. Mickiewicza 19/8, 83-130 Pelplin"),
   k("Styna Godziszewo", "Godziszewo", "STG2"),
@@ -240,11 +241,11 @@ const KLASA_A_GDANSK2: KlubDane[] = [
 ];
 
 const KLASA_B_GDANSK2: KlubDane[] = [
-  k("LZS Kębłowo", "Kębłowo", "LZK"),
-  k("AP Koleczkowo", "Koleczkowo", "AK"),
-  k("Dragon II Bojano", "Bojano", "DIB"),
+  k("KS Kębłowo", "Kębłowo", "LZK"),
+  k("KKS Koleczkowo", "Koleczkowo", "KKS"),
+  k("LZS Dragon II Bojano", "Bojano", "DIB"),
   k("Jordania Sopot", "Sopot", "JOS"),
-  k("Eko-Prod Szemud", "Szemud", "EPS", undefined, "84-217 Szemud, ul. Wejherowska"),
+  k("Iskra Szemud", "Szemud", "ISZ", "Stadion Sportowy Szemud", "ul. Sportowa 1, 84-217 Szemud"), // w miejsce Eko-Produ Szemud (90minut.pl od 2023/24)
   k("Wikęd III Luzino", "Luzino", "WL3"),
   k("Wieniec Gowino", "Gowino", "WG"),
   k("Zenit Łęczyce", "Łęczyce", "ZEŁ"),
@@ -264,7 +265,7 @@ const KLASA_A_GDANSK3: KlubDane[] = [
   k("Borowiak Czersk", "Czersk", "BOC", undefined, "ul. Łąkowa 21 B, 89-650 Czersk"),
   k("Sokół Lubichowo", "Lubichowo", "SOL"),
   k("Gwiazda Karsin", "Karsin", "GKA"),
-  k("AP Przywidz", "Przywidz", "APP"),
+  k("AP FilSport Przywidz", "Przywidz", "APP"),
   k("Wietcisa II Skarszewy", "Skarszewy", "WI2"),
   k("MKP Szlachta", "Szlachta", "MSZ"),
 ];
@@ -274,12 +275,12 @@ const KLASA_B_GDANSK3: KlubDane[] = [
   k("Olimpia Osowa", "Gdańsk", "OLO"),
   k("Zatoka Gdańsk", "Gdańsk", "ZAG"),
   k("KS Sulmin", "Sulmin", "KSU"),
-  k("TLG II Gdańsk", "Gdańsk", "TIG"),
+  k("Tylko Lechia II Gdańsk", "Gdańsk", "TIG"),
   k("Gedania III Gdańsk", "Gdańsk", "GE3"),
   k("Morena Gdańsk", "Gdańsk", "MOG", undefined, "ul. Czecha 2b/10, 80-288 Gdańsk"),
   k("UKS Klukowo", "Klukowo", "UKK", undefined, "Gdańsk ul. Radarowa 26"),
   k("Orlik II Przodkowo", "Przodkowo", "OIP"),
-  k("AP II Kowale", "Kowale", "AK2"),
+  k("AP GKS II Kowale", "Kowale", "AK2"),
   k("GKS Żukowo", "Żukowo", "GŻU"),
   k("Jaguar IV Gdańsk", "Gdańsk", "JIG"),
   k("FPT Banino", "Banino", "FB"),
@@ -294,12 +295,12 @@ const KLASA_A_MALBORK: KlubDane[] = [
   k("Delta Miłoradz", "Miłoradz", "DEM"),
   k("Wisła Korzeniewo", "Korzeniewo", "WIK", undefined, "ul. Łąkowa 9; 82-500 Kwidzyn"),
   k("Błyskawica Postolin", "Postolin", "BŁP", undefined, "Postolin 21, 82-400 Sztum"),
-  k("Powiśle Pawlice-Rakowiec", "Rakowiec", "POW", undefined, "ul. Jaśminowa 24, 82-500 Rakowiec"),
+  k("Powiśle Pawlice Rakowiec", "Rakowiec", "POW", undefined, "ul. Jaśminowa 24, 82-500 Rakowiec"),
   k("Rodło Trzciano", "Trzciano", "ROT", undefined, "Trzciano 20/1, 82-420 Ryjewo"),
   k("Amatorka Mikołajki Pomorskie", "Mikołajki Pomorskie", "AMP"),
   k("Orzeł Subkowy", "Subkowy", "ORSU", undefined, "83-120 Subkowy, ul Sportowa 3A"),
   k("Ruch Gościszewo", "Gościszewo", "RUG"),
-  k("Jurand Lasowice", "Lasowice", "JUL", undefined, "Lasowice Wielkie, 82-200 Malbork"),
+  k("Jurand Lasowice Wielkie", "Lasowice", "JUL", undefined, "Lasowice Wielkie, 82-200 Malbork"),
 ];
 
 const KLASA_B_MALBORK: KlubDane[] = [
@@ -370,7 +371,7 @@ export const POMORSKIE_SLUPSK2: Sciezka = {
     { nazwa: "V liga pomorska (Słupsk)", kluby: V_LIGA_SLUPSK }, { nazwa: "Klasa A pomorska (Słupsk II)", kluby: KLASA_A_SLUPSK2 }, { nazwa: "Klasa B pomorska (Słupsk II)", kluby: KLASA_B_SLUPSK2 }],
 };
 
-// ——— Pozostałe grupy Klasy B (źródło: pomorskifutbol.pl) — komplet 10 grup B klasy ———
+// ——— Pozostałe grupy Klasy B (2026/2027; tabele regiowyniki.pl / 90minut.pl) — komplet 10 grup B klasy ———
 const KLASA_B_GDANSK4: KlubDane[] = [
   k("Motława Suchy Dąb", "Suchy Dąb", "MSD"),
   k("Wisła Długie Pole", "Długie Pole", "WDP"),
@@ -378,20 +379,20 @@ const KLASA_B_GDANSK4: KlubDane[] = [
   k("Potok Pszczółki", "Pszczółki", "PPS"),
   k("Sokół Ełganowo", "Ełganowo", "SEŁ"),
   k("Styna II Godziszewo", "Godziszewo", "SG2"),
-  k("AP Merchel Kolbudy", "Kolbudy", "AMK"),
+  k("Merchel Kolbudy", "Kolbudy", "AMK"),
   k("GTS Mokry Dwór", "Mokry Dwór", "GMD"),
   k("GTS Pruszcz Gdański", "Pruszcz Gdański", "GPG"),
   k("KS Grabiny Zameczek", "Grabiny Zameczek", "KGZ"),
   k("Osiczanka II Osice", "Osice", "OS2"),
-  k("SPZZ Przejazdowo", "Przejazdowo", "SP"),
+  k("SPZŻ GTS Przejazdowo", "Przejazdowo", "SP"),
 ];
 
 const KLASA_B_GDANSK5: KlubDane[] = [
   k("Wierzyca Stara Kiszewa", "Stara Kiszewa", "WSK"),
   k("Huragan Nowe Polaszki", "Nowe Polaszki", "HNP", undefined, "ul. Stadionowa 10, 83-420 Nowe Polaszki"),
-  k("LZS Więckowy", "Więckowy", "LW"),
+  k("KS Więckowy", "Więckowy", "LW"),
   k("LKP Nowa Karczma", "Nowa Karczma", "LNK"),
-  k("KS Dziemiany", "Dziemiany", "KDZ"),
+  k("Kaliszanka Dziemiany", "Dziemiany", "KAD"),
   k("Orzeł Gołubie", "Gołubie", "ORGO"),
   k("Amator II Kiełpino", "Kiełpino", "AM2"),
   k("Grom Kleszczewo", "Kleszczewo", "GRK2"),
@@ -411,8 +412,8 @@ const KLASA_B_GDANSK6: KlubDane[] = [
   k("Tęcza II Brusy", "Brusy", "TB2"),
   k("Nowi Nowa Cerkiew", "Nowa Cerkiew", "NNC"),
   k("Brda Rytel", "Rytel", "BRY", undefined, "ul. Jatowska 12, 89-642 Rytel"),
-  k("Brda Wielkie Chełmy", "Wielkie Chełmy", "BWC"),
-  k("Orkan Huta", "Huta", "ORH"),
+  k("Temis-Brda Wielkie Chełmy", "Wielkie Chełmy", "BWC"),
+  k("Orkan Huta Brusy", "Huta", "ORH"), // Huta k. Brus
   k("Perła Czyczkowy", "Czyczkowy", "PCZ2"),
   k("Grom Leśno", "Leśno", "GLE"),
   k("Orzeł Osowo", "Osowo", "OSW"),
@@ -424,12 +425,12 @@ const KLASA_B_MALBORK8: KlubDane[] = [
   k("Grom II Nowy Staw", "Nowy Staw", "GR2"),
   k("AP Malbork", "Malbork", "APM"),
   k("Bałtyk Sztutowo", "Sztutowo", "BAS", undefined, "ul. Obozowa 16, 82-110 Sztutowo"),
-  k("LKS Waplewo", "Waplewo", "LWA"),
+  k("LKS Waplewo Wielkie", "Waplewo", "LWA"),
   k("Nogat Malbork", "Malbork", "NOM"),
   k("Real Myszewo", "Myszewo", "REMY"),
   k("KS Czernin", "Czernin", "KCZ"),
   k("AS Nowy Dwór Gdański", "Nowy Dwór Gdański", "ASN"),
-  k("GKS Straszewo", "Straszewo", "GST"),
+  k("Czarni Straszewo", "Straszewo", "CST"),
   k("Żuławy II Nowy Dwór Gdański", "Nowy Dwór Gdański", "ŻU2"),
   k("Lisovia Lisewo", "Lisewo", "LIS"),
   k("Tęcza Szropy", "Szropy", "TSZ"),
@@ -459,7 +460,7 @@ export const POMORSKIE_MALBORK2: Sciezka = {
 // ——— Herby wgrane przez właściciela (III liga → klasa B, oba podokręgi) ———
 // Pliki w assets/herby/pomorskie/ ; mapowanie id → plik w herby.ts. Przypisanie po nazwie klubu.
 const HERBY_POMORSKIE: Record<string, string> = {
-  "AP Koleczkowo": "pom-ap-koleczkowo",
+  "KKS Koleczkowo": "pom-ap-koleczkowo",
   "AP Malbork": "pom-ap-malbork",
   "Ajax Leśniewo": "pom-ajax-lesniewo",
   "Amator II Kiełpino": "pom-amator-ii-kielpino",
@@ -497,23 +498,21 @@ const HERBY_POMORSKIE: Record<string, string> = {
   "Czarni Piece": "pom-czarni-piece",
   "Czarni Pruszcz Gdański": "pom-czarni-pruszcz-gdanski",
   "Czarni Przemysław": "pom-czarni-przemyslaw",
-  "DSPN Supra Kwidzyn": "pom-dspn-supra-kwidzyn",
+  "Supra Kwidzyn": "pom-dspn-supra-kwidzyn",
   "Delta Miłoradz": "pom-delta-miloradz",
   "Diament Trzebielino": "pom-diament-trzebielino",
   "Dolina Speranda Niepoględzie": "pom-dolina-speranda-niepogledzie",
-  "Dragon Bojano": "pom-dragon-bojano",
-  "Dragon II Bojano": "pom-dragon-ii-bojano",
+  "LZS Dragon Bojano": "pom-dragon-bojano",
+  "LZS Dragon II Bojano": "pom-dragon-ii-bojano",
   "Echo Biesowice": "pom-echo-biesowice",
-  "Eko-Prod Szemud": "pom-eko-prod-szemud",
   "Elana Toruń": "pom-elana-torun",
   "FC Gowidlino": "pom-fc-gowidlino",
   "Flota Świnoujście": "pom-flota-swinoujscie",
   "GKS Bobowo": "pom-gks-bobowo",
   "GKS II Żukowo": "pom-gks-ii-zukowo",
-  "GKS Kolbudy": "pom-gks-kolbudy",
   "GKS Kołczygłowy": "pom-gks-kolczyglowy",
   "GKS Sierakowice": "pom-gks-sierakowice",
-  "GKS Straszewo": "pom-gks-straszewo",
+  "Czarni Straszewo": "pom-gks-straszewo",
   "GKS Żukowo": "pom-gks-zukowo",
   "GLKS Różyny": "pom-glks-rozyny",
   "GTS Czarna Dąbrówka": "pom-gts-czarna-dabrowka",
@@ -533,7 +532,7 @@ const HERBY_POMORSKIE: Record<string, string> = {
   "Gryf II Słupsk": "pom-gryf-ii-slupsk",
   "Gryf II Wejherowo": "pom-gryf-ii-wejherowo",
   "Gryf Słupsk": "pom-gryf-slupsk",
-  "Gryf Tczew KP": "pom-gryf-tczew-kp",
+  "Gryf Tczew": "pom-gryf-tczew-kp",
   "Gryf Wejherowo": "pom-gryf-wejherowo",
   "Gwiazda Karsin": "pom-gwiazda-karsin",
   "Huragan Nowe Polaszki": "pom-huragan-nowe-polaszki",
@@ -545,9 +544,9 @@ const HERBY_POMORSKIE: Record<string, string> = {
   "Jantar Pawłowo": "pom-jantar-pawlowo",
   "Jantar Ustka": "pom-jantar-ustka",
   "Jantaria Pobłocie": "pom-jantaria-poblocie",
-  "Jurand Lasowice": "pom-jurand-lasowice",
+  "Jurand Lasowice Wielkie": "pom-jurand-lasowice",
   "KKS 1925 Kalisz": "pom-kks-1925-kalisz",
-  "KP Gdynia AP": "pom-kp-gdynia-ap",
+  "AP KP Gdynia": "pom-kp-gdynia-ap",
   "KP Starogard Gdański": "pom-kp-starogard-gdanski",
   "KS Bytów": "pom-ks-bytow",
   "KS Chwaszczyno": "pom-ks-chwaszczyno",
@@ -569,7 +568,7 @@ const HERBY_POMORSKIE: Record<string, string> = {
   "Korona Cedry Małe": "pom-korona-cedry-male",
   "Korona Rywałd": "pom-korona-rywald",
   "Kotwica Kórnik": "pom-kotwica-kornik",
-  "LKS Waplewo": "pom-lks-waplewo",
+  "LKS Waplewo Wielkie": "pom-lks-waplewo",
   "Latarnik Choczewo": "pom-latarnik-choczewo",
   "Latarnik II Choczewo": "pom-latarnik-ii-choczewo",
   "Lech II Poznań": "307",
@@ -592,8 +591,8 @@ const HERBY_POMORSKIE: Record<string, string> = {
   "Olimpia Osowa": "pom-olimpia-osowa",
   "Olimpia Sztum": "pom-olimpia-sztum",
   "Orkan Gostkowo": "pom-orkan-gostkowo",
-  "Orkan Huta": "pom-orkan-huta",
-  "Orkan Rumia MKS": "pom-orkan-rumia-mks",
+  "Orkan Huta Brusy": "pom-orkan-huta",
+  "Orkan Rumia": "pom-orkan-rumia-mks",
   "Orlik Przodkowo": "pom-orlik-przodkowo",
   "Orlęta Reda": "pom-orleta-reda",
   "Orzeł Gołubie": "pom-orzel-golubie",
@@ -677,7 +676,7 @@ const HERBY_POMORSKIE: Record<string, string> = {
   "Wisła Długie Pole": "pom-wisla-dlugie-pole",
   "Wisła Korzeniewo": "pom-wisla-korzeniewo",
   "Wybrzeże Objazda": "pom-wybrzeze-objazda",
-  "Zatoka Puck": "pom-zatoka-puck",
+  "Zatoka 95 Puck": "pom-zatoka-puck",
   "Zenit Łęczyce": "pom-zenit-leczyce",
   "Zieloni Łąg": "pom-zieloni-lag",
   "Żuławy Nowy Dwór Gdański": "pom-zulawy-nowy-dwor-gdanski",
