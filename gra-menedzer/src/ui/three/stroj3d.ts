@@ -14,12 +14,12 @@ import { malujProjekt, projektZOpcji, RZUT, type ProjektStroju } from "./wzorStr
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
 import { kluczSponsorow } from "../sponsorzyStroju";
 
-const WERSJA = 1;
+const WERSJA = 2; // 2: bramkarz z rękami wzdłuż tułowia
 import type { OpcjeStroju3D } from "./wzorStroju";
 export type { OpcjeStroju3D } from "./wzorStroju";
 
 export function kluczStroju(o: OpcjeStroju3D): string {
-  return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? 1 : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.numer ?? "", o.nazwisko ?? "",
+  return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? (o.rozlozoneRece ? 2 : 1) : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.numer ?? "", o.nazwisko ?? "",
     (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, o.naszywka?.uri.slice(-32) ?? "", kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki)].join("|");
 }
 
@@ -31,21 +31,52 @@ function kluczNaszywek(n: OpcjeStroju3D["naszywki"]): string {
 }
 
 // ————————————————————————————— model —————————————————————————————
-interface Czesc { nazwa: string; geo: THREE.BufferGeometry; macierz: THREE.Matrix4 }
-let czesci: Promise<Czesc[] | null> | null = null;
-function ladujCzesci(): Promise<Czesc[] | null> {
+interface Czesc { nazwa: string; geo: THREE.BufferGeometry; macierz: THREE.Matrix4; skora?: { szkielet: THREE.Skeleton; bind: THREE.Matrix4 } }
+interface Model { czesci: Czesc[]; korzen: THREE.Object3D; kosci: Record<string, THREE.Bone> }
+let czesci: Promise<Model | null> | null = null;
+function ladujCzesci(): Promise<Model | null> {
   czesci ??= new Promise((done) => {
     try {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
-        const lista: Czesc[] = []; g.scene.updateMatrixWorld(true);
-        g.scene.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material];
-          lista.push({ nazwa: mats[0]?.name ?? "", geo: m.geometry, macierz: m.matrixWorld.clone() }); });
-        done(lista);
+        const lista: Czesc[] = []; const kosci: Record<string, THREE.Bone> = {}; g.scene.updateMatrixWorld(true);
+        g.scene.traverse((x) => {
+          if ((x as THREE.Bone).isBone) kosci[x.name] = x as THREE.Bone;
+          const m = x as THREE.SkinnedMesh; if (!m.isMesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material];
+          lista.push({ nazwa: mats[0]?.name ?? "", geo: m.geometry, macierz: m.matrixWorld.clone(), skora: m.isSkinnedMesh ? { szkielet: m.skeleton, bind: m.bindMatrix.clone() } : undefined });
+        });
+        done({ czesci: lista, korzen: g.scene, kosci });
       }, () => done(null));
     } catch { done(null); }
   });
   return czesci;
+}
+
+/** Ręce wzdłuż tułowia (zamiast pozy A siatki): ramię obrócone w płaszczyźnie czołowej tak, by odchylało się od pionu o
+ *  `odch` rad; przedramię lekko ugięte. Zwraca funkcję przywracającą pozę (szkielet jest wspólny). Bez kości — nic. */
+function rekaWzdluzTulowia(m: Model, odch = 0.16): () => void {
+  const zapis: [THREE.Bone, THREE.Quaternion][] = [];
+  m.korzen.updateMatrixWorld(true);
+  const wp = (b: THREE.Object3D) => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
+  const obrocSwiat = (b: THREE.Bone, os: THREE.Vector3, kat: number) => {
+    zapis.push([b, b.quaternion.clone()]);
+    const qp = new THREE.Quaternion(); b.parent?.getWorldQuaternion(qp);
+    const qd = new THREE.Quaternion().setFromAxisAngle(os, kat);
+    b.quaternion.copy(qp.clone().invert().multiply(qd).multiply(qp).multiply(b.quaternion));
+    b.updateMatrixWorld(true);
+  };
+  for (const st of ["l", "r"]) {
+    const ram = m.kosci["upperarm_" + st], przed = m.kosci["lowerarm_" + st];
+    if (!ram || !przed) continue;
+    const a = wp(ram), b = wp(przed); const d = b.clone().sub(a);
+    const kat = Math.atan2(Math.abs(d.x), -d.y); // odchylenie ramienia od pionu (poza A ≈ 45–60°)
+    if (kat > odch) obrocSwiat(ram, new THREE.Vector3(0, 0, 1), -(kat - odch) * Math.sign(d.x));
+    // przedramię: dociągnięte do osi ramienia i lekko do przodu (naturalny zwis)
+    const dl = m.kosci["hand_" + st];
+    if (dl) { const p2 = wp(przed), h = wp(dl); const d2 = h.clone().sub(p2); const k2 = Math.atan2(Math.abs(d2.x), -d2.y); if (k2 > odch * 0.6) obrocSwiat(przed, new THREE.Vector3(0, 0, 1), -(k2 - odch * 0.6) * Math.sign(d2.x)); }
+  }
+  m.korzen.updateMatrixWorld(true);
+  return () => { for (const [b, q] of zapis.reverse()) b.quaternion.copy(q); m.korzen.updateMatrixWorld(true); };
 }
 
 // ————————————————————————————— materiał tkaniny z projektem —————————————————————————————
@@ -157,11 +188,11 @@ const ODCIEN_SKORY = (h: string) => new THREE.Color(h);
 /** Renderuje komplet (dataURL WebP/PNG z przezroczystym tłem). */
 async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
   const s = zbuduj(); if (!s) return null;
-  const lista = await ladujCzesci(); if (!lista) return null;
+  const model = await ladujCzesci(); if (!model) return null; const lista = model.czesci;
   const p = projektZOpcji(o);
   await malujProjekt(p, 1024, s.plotno); s.tex.needsUpdate = true;
   // scena: nowe materiały dla tego kompletu (stare zwalniane)
-  for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material; m.dispose(); }
+  for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material | undefined; m?.dispose?.(); }
   const kosz = materialProjektu("koszulka", s.tex, p), spod = materialProjektu("spodenki", s.tex, p);
   const trimG = p.getry.toLowerCase() === p.dodatek.toLowerCase() ? p.baza : p.dodatek;
   const getry = materialGetrow(p.getry, trimG);
@@ -173,6 +204,8 @@ async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
   const buty = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.32, metalness: 0.05 });
   await gotoweTekstury([kosz, spod, getry]);
   const tylko = !!o.tylkoKoszulka;
+  const rece = !!p.bramkarz && !o.rozlozoneRece;
+  const przywroc = rece ? rekaWzdluzTulowia(model) : () => undefined;
   const podniesienie = tylko || o.skora ? 0 : 0.2; // getry i korki bliżej spodenek (kompozycja zdjęcia produktowego)
   for (const c of lista) {
     let mat: THREE.Material | null = null, dy = 0;
@@ -188,19 +221,26 @@ async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
       default: mat = null;
     }
     if (!mat) continue;
-    const mesh = new THREE.Mesh(c.geo, mat); mesh.matrixAutoUpdate = false; mesh.matrix.copy(c.macierz); if (dy) mesh.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, dy, 0));
+    // bramkarz (długie rękawy): siatka skórowana — ręce opuszczone wzdłuż tułowia (poza A wyglądała jak rozłożone ręce);
+    // projekt i kołnierz liczone z pozycji spoczynkowej wierzchołka (position) — nadruk jedzie razem z rękawem
+    const zeSkora = rece && !!c.skora;
+    const mesh = zeSkora ? new THREE.SkinnedMesh(c.geo, mat) : new THREE.Mesh(c.geo, mat);
+    mesh.matrixAutoUpdate = false; mesh.matrix.copy(c.macierz); if (dy) mesh.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, dy, 0));
+    if (zeSkora) (mesh as THREE.SkinnedMesh).bind(c.skora!.szkielet, c.skora!.bind);
     mesh.frustumCulled = false; s.grupa.add(mesh);
   }
   // kadr: lekko z boku (bryła), przód albo plecy
   const W = SZ, H = tylko ? Math.round(SZ * 0.8) : Math.round(SZ * 1.5);
   s.renderer.setSize(W, H, false); s.kamera.aspect = W / H;
   // postać (zdjęcie drużyny): kadr jak StrojSvg — górna krawędź barków przy 3% wysokości, szerokość ~ rękawy; komplet: od korków po kołnierz
-  const wys = tylko ? (p.bramkarz ? 0.95 : 0.76) : o.skora ? 1.2 : 1.5, yC = tylko ? 1.66 - wys * 0.47 : o.skora ? 1.665 - wys * 0.47 : 0.925;
+  const wys = tylko ? (p.bramkarz && !rece ? 0.95 : 0.76) : o.skora ? 1.2 : 1.5, yC = tylko ? 1.66 - wys * 0.47 : o.skora ? 1.665 - wys * 0.47 : 0.925;
   const odl = (wys / 2) / Math.tan((s.kamera.fov / 2) * Math.PI / 180) * (o.skora ? 1 : 1.04);
   const kat = (o.tyl ? Math.PI : 0) + (o.tyl ? -0.2 : o.skora ? 0.12 : 0.2), dyK = o.skora ? 0.02 : 0.12;
   s.kamera.position.set(Math.sin(kat) * odl, yC + dyK, Math.cos(kat) * odl); s.kamera.lookAt(0, yC, 0); s.kamera.updateProjectionMatrix();
   s.renderer.setClearColor(0x000000, 0); s.renderer.clear();
+  s.grupa.updateMatrixWorld(true);
   s.renderer.render(s.scena, s.kamera);
+  przywroc();
   try { const c = s.renderer.domElement; const w = c.toDataURL("image/webp", 0.9); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png"); } catch { return null; }
 }
 

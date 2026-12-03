@@ -22,7 +22,7 @@ export interface ProjektStroju {
 /** Opcje kompletu (strój 3D i koszulka portretu). */
 export interface OpcjeStroju3D {
   baza: string; dodatek: string; wzor: string; spodenki?: string; getry?: string;
-  bramkarz?: boolean; tylkoKoszulka?: boolean; tyl?: boolean; numer?: number | string; nazwisko?: string;
+  bramkarz?: boolean; /** bramkarz w pozie A siatki (dawny wygląd) — domyślnie ręce wzdłuż tułowia */ rozlozoneRece?: boolean; tylkoKoszulka?: boolean; tyl?: boolean; numer?: number | string; nazwisko?: string;
   herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju; naszywki?: NaszywkiProjektu;
   /** kolor skóry — postać z rękami i nogami (zdjęcie drużyny) */ skora?: string;
 }
