@@ -58,7 +58,7 @@ import type { KompletSedziego } from "../../engine/generatorSedziow/stroje";
 import { parametryKlubowegoAsystenta3d, parametrySedziego3d } from "./strojSedziego3d";
 import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ustawKamereDzwieku } from "../dzwiek/zgodnosc";
 
-export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot";
+export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot" | "trybuna";
 export interface Ustawienia3D { noc: boolean; pogoda: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie: number; lekka: boolean; derby?: boolean; pusto?: boolean; godz?: string; wieczor?: boolean }
 
 /** Ustawienie slotu: [głębokość od własnej bramki 0–100, pozycja boczna 0–100]. */
@@ -684,6 +684,18 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // ——— zmiana stron: w 2. połowie i 2. części dogrywki drużyny atakują w przeciwną stronę (obrót boiska o 180°) ———
     const kierStron = () => (!m.karne && (m.polowa === 2 || m.polowa === 4) ? -1 : 1);
     let ostPolowa = m.polowa;
+    // ujęcie „trybuna kibiców”: krótki przelot wzdłuż młyna (flagi na płocie i na kijach) — przed meczem, po przerwie i po bramce
+    let trybunaT = wyjscie > 0 ? 4.5 : 0, trybunaSd: "dom" | "gosc" = "dom"; const TRYBUNA_CZAS = 4.5;
+    const kadrTrybuny = (sd: "dom" | "gosc", t: number) => { // t 0..1 — postęp przelotu
+      const ob = sd === "dom" ? obrysMlyna() : (stad.obrysy ?? []).find((b) => b.srX > DL / 2);
+      const c = ob ? new THREE.Vector3(ob.srX, ob.min.y, ob.srZ) : sd === "dom" ? new THREE.Vector3(-DL / 2 - 8, 0.5, 0) : new THREE.Vector3(DL / 2 - 8, 0.5, -SZ / 2 - 6);
+      const n = new THREE.Vector3(-c.x, 0, -c.z); if (n.lengthSq() < 1) n.set(1, 0, 0); n.normalize(); // od trybuny do boiska
+      const bok = new THREE.Vector3(-n.z, 0, n.x), dl = ob ? Math.min(40, Math.max(10, Math.abs(n.x) > 0.5 ? ob.max.z - ob.min.z : ob.max.x - ob.min.x)) : 18;
+      const gl = ob ? (Math.abs(n.x) > 0.5 ? ob.max.x - ob.min.x : ob.max.z - ob.min.z) : 6, h = ob ? ob.max.y - ob.min.y : 4;
+      const przes = (t - 0.5) * dl * 0.7;
+      camPoz.copy(c).addScaledVector(n, gl / 2 + 11).addScaledVector(bok, przes); camPoz.y = c.y + 2.2 + h * 0.25;
+      camCel.copy(c).addScaledVector(n, gl * 0.15).addScaledVector(bok, przes * 0.8); camCel.y = c.y + 1.6 + h * 0.3;
+    };
     const PX = (x: number) => kierStron() * WX(x), PZ = (y: number) => kierStron() * WZ(y);
     // stan odtwarzania
     let segs: Seg[] = [], si = 0, czekaNaKrok = false, koniecSeg = false;
@@ -848,7 +860,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       const ta = stan.current.kamera === "obrot" ? "none" : "pan-y"; if (ta !== dotyk) { dotyk = ta; cv.style.touchAction = ta; }
       if (stan.current.wersja !== wersjaRef.current) {
         stan.current.wersja = wersjaRef.current;
-        if (m.polowa !== ostPolowa) { ostPolowa = m.polowa; rozstawienie(); } // zmiana stron po przerwie / w dogrywce
+        if (m.polowa !== ostPolowa) { ostPolowa = m.polowa; rozstawienie(); if (!ust.pusto && ust.widzowie > 0) { trybunaT = TRYBUNA_CZAS; trybunaSd = "dom"; } } // zmiana stron po przerwie / w dogrywce
         if (!powtAkcji) nowaSekwencja(); else powtAkcji.nowa = true; // nowa minuta w trakcie powtórki — odegramy ją po powrocie
         stanStrojow();
         if (ukladWersja !== wersjaRef.current) { ukladCache = sloty(); ukladWersja = wersjaRef.current; nagrLista = ukladCache.map((u) => u.id); }
@@ -1559,7 +1571,11 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       const scK = celebracja > 0 && strzelec ? postacie.get(strzelec) : undefined;
       const autoKam = stan.current.kamera === "auto";
       // prezentacja: kamera reżysera tylko w trybie auto (wybrana kamera działa od razu); kadr ponad ławkami i sztabem (ławki x −12…−4 i 6…14)
-      if (wyjscie > 0 && (autoKam || !tvObraz)) { if (tvObraz) { camPoz.set(wyjscie > 6 ? 1 : 0, wyjscie > 6 ? 6.5 : 12, SZ / 2 + (wyjscie > 6 ? 12 : 18)); camCel.set(0, 1.2, wyjscie > 6 ? SZ / 2 - 6 : 3); } else { camPoz.set(wyjscie > 6 ? 6 : 0, wyjscie > 6 ? 5 : 7, SZ / 2 + (wyjscie > 6 ? 12 : 20)); camCel.set(0, 1.2, wyjscie > 6 ? SZ / 2 - 6 : 4); } }
+      if (trybunaT > 0) trybunaT -= dt;
+      if (stan.current.kamera === "trybuna" || (trybunaT > 0 && autoKam && powtorka <= 0 && !ust.pusto && ust.widzowie > 0)) { // przelot nad młynem / sektorem gości
+        tryb = "trybunaTV"; kadrTrybuny(stan.current.kamera === "trybuna" ? "dom" : trybunaSd, stan.current.kamera === "trybuna" ? (Math.sin(czas * 0.25) + 1) / 2 : 1 - Math.max(0, trybunaT) / TRYBUNA_CZAS);
+      }
+      else if (wyjscie > 0 && (autoKam || !tvObraz)) { if (tvObraz) { camPoz.set(wyjscie > 6 ? 1 : 0, wyjscie > 6 ? 6.5 : 12, SZ / 2 + (wyjscie > 6 ? 12 : 18)); camCel.set(0, 1.2, wyjscie > 6 ? SZ / 2 - 6 : 3); } else { camPoz.set(wyjscie > 6 ? 6 : 0, wyjscie > 6 ? 5 : 7, SZ / 2 + (wyjscie > 6 ? 12 : 20)); camCel.set(0, 1.2, wyjscie > 6 ? SZ / 2 - 6 : 4); } }
       else if (m.karne && !m.koniec && powtorka <= 0 && autoKam) { camPoz.set(WX(80), 3.2, 2.5); camCel.set(WX(100), 1, 0); }
       else if (m.koniec && celebracja <= 0 && autoKam && !powtAkcji) { camPoz.set(-4, 9, SZ / 2 + 22); camCel.set(0, 1, SZ / 2 - 6); }
       else if (tryb === "powtObrot") { const a = czas * 0.35; camPoz.set(bx + Math.cos(a) * 13, 5.5, bz + Math.sin(a) * 13); camCel.set(bx, 1, bz); }
@@ -1570,7 +1586,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       else if (scK && autoKam && tvObraz && celebrT > 2.8) { // przebitki po golu: ławka strzelców (trener, rezerwowi), potem trybuna z kibicami
         if (celebrT < 3.9) { tryb = "lawkaTV"; const tr = trenerzy.find((x) => x.sd === golSd)?.t.g.position ?? tmp.set(golSd === "dom" ? -9 : 9, 0, SZ / 2 + 1.2); camPoz.set(tr.x + 1.5, 1.9, tr.z - 7.5); camCel.set(tr.x - 1.5, 1.4, tr.z + 1); }
-        else { tryb = "trybunaTV"; const ob = golSd === "dom" ? obrysMlyna() : (stad.obrysy ?? []).find((b) => b.srX > DL / 2) ?? (stad.obrysy ?? []).find((b) => b.srZ < -SZ / 2); const x = ob?.srX ?? 0, z = ob?.srZ ?? -SZ / 2 - 12; camPoz.set(x * 0.5, 2.6, z * 0.5 + (z < 0 ? 4 : -4)); camCel.set(x, 6, z); }
+        else { tryb = "trybunaTV"; kadrTrybuny(golSd, Math.min(1, (celebrT - 3.9) / 3)); } // trybuna strzelców: młyn z flagami (przelot)
       }
       else if (scK && autoKam) { const p = scK.g.position; camPoz.set(p.x * 0.85, 4.5, Math.min(SZ / 2 + 6, p.z + 11)); camCel.set(p.x, 1.2, p.z); } // cieszynka strzelca w kadrze
       else if (przebitka && autoKam && powtorka <= 0) {
