@@ -663,6 +663,7 @@ export interface StanGry {
   pamiecTreningu?: import("./generatorTreningu/typy").PamiecTreningu; // generator treningów: ostatnie konflikty na treningu (ciągłość) i licznik wyróżnień
   pamiecRozmow?: import("./generatorRozmow/pamiec").StanRozmow; // pamięć rozmów: obietnice, pochwały, awantury, echa w szatni i prasie, kształty rozmów (unikalność)
   kapitan: string | null; // id kapitana
+  kapitanowie?: Record<string, string[]>; // hierarchia kapitanów KAŻDEGO klubu: [kapitan, wicekapitan, 3. kapitan] (engine/kapitanowie; klub gracza: [0] = s.kapitan)
   epoka?: import("./generatorEpoki/stan").StanEpoki; // generator historii alternatywnej: sponsorzy lig/klubów, Galeria Sław epoki, rekordy, statystyki zmian świata
   transmisja?: import("./generatorTransmisji/typy").PamiecTransmisji; // pamięć fraz komentatorów między meczami (bez powtórek)
   sponsorzy: Sponsor[]; // sponsorzy klubu gracza (główny, techniczny, stadionowy)

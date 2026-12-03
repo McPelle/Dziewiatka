@@ -151,7 +151,8 @@ export class Widok360 {
     this.scena.add(new THREE.HemisphereLight(0xe4ebf5, 0x2c3038, 0.55));
     // podłoga: sam cień (tło robi gradient w barwach klubu pod przezroczystym płótnem)
     const pod = new THREE.Mesh(new THREE.CircleGeometry(1.15, 48), new THREE.ShadowMaterial({ opacity: 0.38, transparent: true }));
-    pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; this.scena.add(pod);
+    pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; pod.visible = false; // bez tła: także bez cienia na podłodze (decyzja gracza)
+    this.scena.add(pod);
     this.podpnijDotyk();
     if (typeof IntersectionObserver !== "undefined") { this.io = new IntersectionObserver((e) => { this.widoczny = e.some((x) => x.isIntersecting); if (this.widoczny) this.budz(); }, { threshold: 0.02 }); this.io.observe(host); }
     if (typeof ResizeObserver !== "undefined") { this.ro = new ResizeObserver(() => { this.dopasuj(); this.budz(); }); this.ro.observe(host); }

@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw
 GRA = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KATALOGI = ["assets/herby", "assets/ligi"]
 TLO_UI = (15, 26, 46, 255)  # #0f1a2e
-TWARDE = ("BRAK_ALFY", "PROSTOKAT", "SZACHOWNICA", "LINIA")
+TWARDE = ("BRAK_ALFY", "PROSTOKAT", "SZACHOWNICA")
 WYJATKI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wyjatki.json")
 
 

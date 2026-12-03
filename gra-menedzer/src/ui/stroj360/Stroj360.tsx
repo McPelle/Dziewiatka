@@ -59,7 +59,6 @@ function Obrot2D({ o, k, szer, wys, katPocz, api }: { o: Opcje360; k: Komplet360
         <StrojSvg kit={k.kit} szer={W} bramkarz={k.bramkarz} tyl={tyl} numer={tyl ? sk.numer ?? (k.bramkarz ? 1 : 10) : undefined} nazwisko={tyl ? sk.nazwisko : undefined}
           herb={o.herb ?? null} sponsorzy={o.sponsorzy} naszywka={o.naszywka} naszywki={o.naszywki} edycja={sk.edycja} opaski={sk.opaski} />
       </View>
-      <View style={{ position: "absolute", bottom: 6, left: "30%", right: "30%", height: 10, borderRadius: 10, backgroundColor: "rgba(0,0,0,0.35)" }} />
     </View>
   );
 }
@@ -105,24 +104,21 @@ export function Stroj360(p: PropsStroj360) {
   const pokaz2D = !w3d || stan !== "gotowy";
   return (
     <View style={[{ width: pelny ? "100%" : szer }, p.style]}>
-      <View style={[{ width: "100%", height: wys, borderRadius: pelny ? 16 : 12, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" }, tloStudia(k.kit.baza, k.kit.dodatek)]}
+      <View style={{ width: "100%", height: wys }} /* decyzja gracza: bez tła, ramki i strzałek — sam strój, obrót palcem */
         accessibilityLabel={`Strój ${k.etykieta} — przeciągnij, aby obrócić o 360 stopni`}>
         {pokaz2D ? <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, opacity: w3d && stan === "laduje" ? 0.85 : 1 }}><Obrot2D key={idx} o={p} k={k} szer={szer} wys={wys} katPocz={0} api={w3d ? undefined : (a) => (api.current = a)} /></View> : null}
         {w3d && stan !== "blad" ? <Scena komplet={komplet} pelny={!!pelny} api={(a) => (api.current = a)} onStan={(s) => setStan(s)} onDotyk={() => setPodp(false)} /> : null}
         {/* sterowanie w rogu: reset i (w karcie) okno 360° */}
         <View style={{ position: "absolute", top: 6, right: 6, flexDirection: "row" }} pointerEvents="box-none">
-          {!kompakt ? <Ikona t="⟲" opis="Ustaw przodem" on={() => api.current?.reset()} /> : null}
           {kompakt ? <Ikona t="⤢" opis="Pełny podgląd 360°" on={() => setOkno(true)} /> : null}
         </View>
-        {w3d && stan === "laduje" ? <Text style={{ position: "absolute", left: 8, top: 8, color: "rgba(255,255,255,0.7)", fontSize: 10, fontFamily: CZCIONKA }}>3D…</Text> : null}
-        {podp && !kompakt ? (
+        {false && podp && !kompakt ? (
           <View pointerEvents="none" style={{ position: "absolute", bottom: 8, left: 0, right: 0, alignItems: "center" }}>
             <Text style={{ color: "rgba(255,255,255,0.82)", fontSize: 11.5, fontFamily: CZCIONKA, backgroundColor: "rgba(0,0,0,0.35)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: "hidden" }}>
               ↔ przeciągnij, by obrócić · {Platform.OS === "web" ? "kółko/szczypanie" : "szczypanie"} — zbliżenie · dwuklik — przód
             </Text>
           </View>
         ) : null}
-        {kompakt ? <Text pointerEvents="none" style={{ position: "absolute", bottom: 3, left: 0, right: 0, textAlign: "center", color: "rgba(255,255,255,0.75)", fontSize: 9.5, fontWeight: "700", fontFamily: CZCIONKA }}>↔ 360°</Text> : null}
       </View>
       {/* przełączniki: komplet, z zawodnikiem / sam strój, pogoda, kadry */}
       {komplety.length > 1 ? (

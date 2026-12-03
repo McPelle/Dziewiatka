@@ -19668,24 +19668,30 @@
 "zrodloBarw": "dbpedia"
 },
 "F.C. Kallon": {
-"barwy": [],
+"barwy": [
+"#02923e"
+],
 "enwiki": "F.C._Kallon",
 "kraj": "Sierra Leone",
 "logo": "",
 "q": "Q2019317",
 "rok": 2002,
 "typ": "Q476028",
-"wariant": "FC Kallon"
+"wariant": "FC Kallon",
+"zrodloBarw": "enwiki"
 },
 "F.C. Magpies": {
-"barwy": [],
+"barwy": [
+"#ffffff"
+],
 "enwiki": "F.C._Magpies",
 "kraj": "Wielka Brytania",
 "logo": "",
 "q": "Q19577058",
 "rok": 2013,
 "typ": "Q476028",
-"wariant": "F.C. Magpies"
+"wariant": "F.C. Magpies",
+"zrodloBarw": "enwiki"
 },
 "F.C. Pampilhosa": {
 "barwy": [
@@ -19896,14 +19902,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Academica Clinceni": {
-"barwy": [],
+"barwy": [
+"#0033ff"
+],
 "enwiki": "ACS_Inter_Ilfov",
 "kraj": "Rumunia",
 "logo": "",
 "q": "Q5014453",
 "rok": 2005,
 "typ": "Q476028",
-"wariant": "FC Academica Clinceni"
+"wariant": "FC Academica Clinceni",
+"zrodloBarw": "enwiki"
 },
 "FC Admira Mödling": {
 "q": ""
@@ -19937,6 +19946,7 @@
 },
 "FC Ak Bulak": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Ak_Bulak",
 "kraj": "Kazachstan",
 "logo": "",
@@ -20047,14 +20057,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Andijon": {
-"barwy": [],
+"barwy": [
+"#ef0000"
+],
 "enwiki": "FC_Andijon",
 "kraj": "Uzbekistan",
 "logo": "",
 "q": "Q1388791",
 "rok": 1964,
 "typ": "Q476028",
-"wariant": "FC Andijon"
+"wariant": "FC Andijon",
+"zrodloBarw": "enwiki"
 },
 "FC Andorra": {
 "barwy": [
@@ -20072,6 +20085,7 @@
 },
 "FC Andranik": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Andranik",
 "kraj": "",
 "logo": "",
@@ -20081,14 +20095,18 @@
 "wariant": "FC Andranik"
 },
 "FC Angusht Nazran": {
-"barwy": [],
+"barwy": [
+"#008000",
+"#ffffff"
+],
 "enwiki": "FC_Angusht_Nazran",
 "kraj": "Rosja",
 "logo": "",
 "q": "Q2558097",
 "rok": 1993,
 "typ": "Q476028",
-"wariant": "FC Angusht Nazran"
+"wariant": "FC Angusht Nazran",
+"zrodloBarw": "enwiki"
 },
 "FC Annecy": {
 "barwy": [],
@@ -20115,6 +20133,7 @@
 },
 "FC Ararat Tallinn": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Ararat_Tallinn",
 "kraj": "Estonia",
 "logo": "",
@@ -20189,24 +20208,31 @@
 "wariant": "FC Arsenal-2 Tula"
 },
 "FC Ascó": {
-"barwy": [],
+"barwy": [
+"#00a86b",
+"#ffffff"
+],
 "enwiki": "FC_Ascó",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q2033195",
 "rok": 2010,
 "typ": "Q476028",
-"wariant": "FC Ascó"
+"wariant": "FC Ascó",
+"zrodloBarw": "enwiki"
 },
 "FC Astoria Walldorf": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "FC-Astoria_Walldorf",
 "kraj": "Niemcy",
 "logo": "",
 "q": "Q325270",
 "rok": 1908,
 "typ": "Q476028",
-"wariant": "FC Astoria Walldorf"
+"wariant": "FC Astoria Walldorf",
+"zrodloBarw": "enwiki"
 },
 "FC Astra Giurgiu": {
 "barwy": [],
@@ -20220,6 +20246,7 @@
 },
 "FC Astrakhan": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "SC_Astrakhan",
 "kraj": "Rosja",
 "logo": "",
@@ -20244,6 +20271,7 @@
 },
 "FC Atlet Kyiv": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Atlet_Kyiv",
 "kraj": "Ukraina",
 "logo": "",
@@ -20301,14 +20329,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Avtodor Vladikavkaz": {
-"barwy": [],
+"barwy": [
+"#0000ff",
+"#000000"
+],
 "enwiki": "FC_Avtodor_Vladikavkaz",
 "kraj": "Rosja",
 "logo": "",
 "q": "Q1975398",
 "rok": 1983,
 "typ": "Q476028",
-"wariant": "FC Avtodor Vladikavkaz"
+"wariant": "FC Avtodor Vladikavkaz",
+"zrodloBarw": "enwiki"
 },
 "FC Awaji-shima": {
 "q": ""
@@ -20628,6 +20660,7 @@
 },
 "FC Brașov Steagul Renaște": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Brașov_(2021)",
 "kraj": "Rumunia",
 "logo": "",
@@ -20637,14 +20670,17 @@
 "wariant": "FC Brașov Steagul Renaște"
 },
 "FC Budăi": {
-"barwy": [],
+"barwy": [
+"#000066"
+],
 "enwiki": "FC_Budăi",
 "kraj": "Mołdawia",
 "logo": "",
 "q": "Q17003076",
 "rok": 2013,
 "typ": "Q476028",
-"wariant": "FC Budăi"
+"wariant": "FC Budăi",
+"zrodloBarw": "enwiki"
 },
 "FC Bunyodkor": {
 "barwy": [
@@ -20661,6 +20697,7 @@
 },
 "FC Buzău": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Buzău",
 "kraj": "Rumunia",
 "logo": "",
@@ -20766,6 +20803,7 @@
 },
 "FC Chamalières": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Chamalières",
 "kraj": "Francja",
 "logo": "",
@@ -20776,6 +20814,7 @@
 },
 "FC Chambly": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Chambly_Oise",
 "kraj": "Francja",
 "logo": "Logo FC Chambly Oise.svg",
@@ -20786,6 +20825,7 @@
 },
 "FC Chambly Oise": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Chambly_Oise",
 "kraj": "Francja",
 "logo": "Logo FC Chambly Oise.svg",
@@ -20795,14 +20835,17 @@
 "wariant": "FC Chambly Oise"
 },
 "FC Chavdar Etropole": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "FC_Etropole",
 "kraj": "Bułgaria",
 "logo": "",
 "q": "Q2301724",
 "rok": 1922,
 "typ": "Q476028",
-"wariant": "FC Chavdar Etropole"
+"wariant": "FC Chavdar Etropole",
+"zrodloBarw": "enwiki"
 },
 "FC Chayka Peschanokopskoye": {
 "barwy": [
@@ -20899,34 +20942,46 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Cincinnati": {
-"barwy": [],
+"barwy": [
+"#032be4",
+"#03134c"
+],
 "enwiki": "FC_Cincinnati",
 "kraj": "Stany Zjednoczone",
 "logo": "FC Cincinnati 2018 primary wordmark orange-blue.svg",
 "q": "Q20855983",
 "rok": 2015,
 "typ": "Q15944511",
-"wariant": "FC Cincinnati"
+"wariant": "FC Cincinnati",
+"zrodloBarw": "enwiki"
 },
 "FC Cincinnati (2016–18)": {
-"barwy": [],
+"barwy": [
+"#032be4",
+"#03134c"
+],
 "enwiki": "FC_Cincinnati",
 "kraj": "Stany Zjednoczone",
 "logo": "FC Cincinnati 2018 primary wordmark orange-blue.svg",
 "q": "Q20855983",
 "rok": 2015,
 "typ": "Q15944511",
-"wariant": "FC Cincinnati"
+"wariant": "FC Cincinnati",
+"zrodloBarw": "enwiki"
 },
 "FC Cincinnati (2016–2018)": {
-"barwy": [],
+"barwy": [
+"#032be4",
+"#03134c"
+],
 "enwiki": "FC_Cincinnati",
 "kraj": "Stany Zjednoczone",
 "logo": "FC Cincinnati 2018 primary wordmark orange-blue.svg",
 "q": "Q20855983",
 "rok": 2015,
 "typ": "Q15944511",
-"wariant": "FC Cincinnati"
+"wariant": "FC Cincinnati",
+"zrodloBarw": "enwiki"
 },
 "FC Copenhagen": {
 "barwy": [
@@ -20997,6 +21052,7 @@
 },
 "FC Delta Tulcea": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Delta_Tulcea",
 "kraj": "Rumunia",
 "logo": "",
@@ -21156,6 +21212,7 @@
 },
 "FC Dnipro-2 Dnipropetrovsk": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Dnipro-2_Dnipropetrovsk",
 "kraj": "Ukraina",
 "logo": "",
@@ -21177,14 +21234,17 @@
 "q": ""
 },
 "FC Dordrecht": {
-"barwy": [],
+"barwy": [
+"#069261"
+],
 "enwiki": "FC_Dordrecht",
 "kraj": "Holandia",
 "logo": "",
 "q": "Q1045811",
 "rok": 1883,
 "typ": "Q476028",
-"wariant": "FC Dordrecht"
+"wariant": "FC Dordrecht",
+"zrodloBarw": "enwiki"
 },
 "FC Dornbirn 1913": {
 "barwy": [
@@ -21216,6 +21276,7 @@
 },
 "FC Dunărea Călărași": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Dunărea_Călărași",
 "kraj": "Rumunia",
 "logo": "",
@@ -21381,14 +21442,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Energetik-BGU Minsk": {
-"barwy": [],
+"barwy": [
+"#ff6600"
+],
 "enwiki": "FC_SKA-1938_Minsk",
 "kraj": "Białoruś",
 "logo": "",
 "q": "Q3091283",
 "rok": 1996,
 "typ": "Q476028",
-"wariant": "FC Energetik-BGU Minsk"
+"wariant": "FC Energetik-BGU Minsk",
+"zrodloBarw": "enwiki"
 },
 "FC Energie Cottbus": {
 "barwy": [
@@ -21432,14 +21496,18 @@
 "wariant": "FC Erzgebirge Aue"
 },
 "FC Espoo": {
-"barwy": [],
+"barwy": [
+"#1f115c",
+"#ffffff"
+],
 "enwiki": "FC_Espoo",
 "kraj": "Finlandia",
 "logo": "",
 "q": "Q5424919",
 "rok": 1989,
 "typ": "Q476028",
-"wariant": "FC Espoo"
+"wariant": "FC Espoo",
+"zrodloBarw": "enwiki"
 },
 "FC Etzella Ettelbruck": {
 "barwy": [
@@ -21456,6 +21524,7 @@
 },
 "FC Fakel Voronezh": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Fakel_Voronezh",
 "kraj": "Rosja",
 "logo": "",
@@ -21542,6 +21611,7 @@
 },
 "FC Fleury 91 (men)": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Fleury_91_(men)",
 "kraj": "Francja",
 "logo": "",
@@ -21755,6 +21825,7 @@
 },
 "FC Gloria Buzău": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Gloria_Buzău",
 "kraj": "Rumunia",
 "logo": "",
@@ -21804,14 +21875,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Groningen": {
-"barwy": [],
+"barwy": [
+"#000000",
+"#ffffff"
+],
 "enwiki": "FC_Groningen",
 "kraj": "Holandia",
 "logo": "FC Groningen logo.svg",
 "q": "Q24711",
 "rok": 1971,
 "typ": "Q476028",
-"wariant": "FC Groningen"
+"wariant": "FC Groningen",
+"zrodloBarw": "enwiki"
 },
 "FC Gueugnon": {
 "barwy": [
@@ -21998,6 +22073,7 @@
 },
 "FC Ile-Saulet": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Ile-Saulet",
 "kraj": "Kazachstan",
 "logo": "",
@@ -22326,6 +22402,7 @@
 },
 "FC Klechesk Kletsk": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Klechesk_Kletsk",
 "kraj": "Białoruś",
 "logo": "",
@@ -22405,17 +22482,22 @@
 "q": ""
 },
 "FC Krasnodar": {
-"barwy": [],
+"barwy": [
+"#000000",
+"#0000ff"
+],
 "enwiki": "FC_Krasnodar",
 "kraj": "Rosja",
 "logo": "",
 "q": "Q220854",
 "rok": 2008,
 "typ": "Q476028",
-"wariant": "FC Krasnodar"
+"wariant": "FC Krasnodar",
+"zrodloBarw": "enwiki"
 },
 "FC Krasnodar-3": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Krasnodar-3",
 "kraj": "",
 "logo": "",
@@ -22441,24 +22523,30 @@
 "q": ""
 },
 "FC Kryvbas Kryvyi Rih": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "FC_Kryvbas_Kryvyi_Rih_(2020)",
 "kraj": "Ukraina",
 "logo": "",
 "q": "Q104841018",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "FC Kryvbas Kryvyi Rih"
+"wariant": "FC Kryvbas Kryvyi Rih",
+"zrodloBarw": "enwiki"
 },
 "FC Kryvbas Kryvyi Rih (2020)": {
-"barwy": [],
+"barwy": [
+"#ff0000"
+],
 "enwiki": "FC_Kryvbas_Kryvyi_Rih_(2020)",
 "kraj": "Ukraina",
 "logo": "",
 "q": "Q104841018",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "FC Kryvbas Kryvyi Rih"
+"wariant": "FC Kryvbas Kryvyi Rih",
+"zrodloBarw": "enwiki"
 },
 "FC Kuban Krasnodar": {
 "q": ""
@@ -22576,14 +22664,17 @@
 "q": ""
 },
 "FC Leningradets Leningrad Oblast": {
-"barwy": [],
+"barwy": [
+"#2447d5"
+],
 "enwiki": "FC_Leningradets_Leningrad_Oblast",
 "kraj": "Rosja",
 "logo": "",
 "q": "Q54871945",
 "rok": 2018,
 "typ": "Q476028",
-"wariant": "FC Leningradets Leningrad Oblast"
+"wariant": "FC Leningradets Leningrad Oblast",
+"zrodloBarw": "enwiki"
 },
 "FC Liefering": {
 "barwy": [
@@ -22768,6 +22859,7 @@
 },
 "FC Lviv": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Lviv_(1992)",
 "kraj": "Ukraina",
 "logo": "",
@@ -23082,14 +23174,18 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Mynai": {
-"barwy": [],
+"barwy": [
+"#70cde8",
+"#ffffff"
+],
 "enwiki": "FC_Mynai",
 "kraj": "Ukraina",
 "logo": "",
 "q": "Q54877936",
 "rok": 2015,
 "typ": "Q476028",
-"wariant": "FC Mynai"
+"wariant": "FC Mynai",
+"zrodloBarw": "enwiki"
 },
 "FC Naftovyk Okhtyrka": {
 "barwy": [
@@ -23132,14 +23228,17 @@
 "wariant": "FC Nantes"
 },
 "FC Nasaf": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "FC_Nasaf_(women)",
 "kraj": "Uzbekistan",
 "logo": "",
 "q": "Q114835882",
 "rok": 2003,
 "typ": "Q476028",
-"wariant": "FC Nasaf"
+"wariant": "FC Nasaf",
+"zrodloBarw": "enwiki"
 },
 "FC Neftekhimik Nizhnekamsk": {
 "barwy": [
@@ -23194,14 +23293,17 @@
 "wariant": "FC Niva Talačyn"
 },
 "FC Nizhny Novgorod": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "FC_Nizhny_Novgorod",
 "kraj": "Rosja",
 "logo": "",
 "q": "Q20740338",
 "rok": 2015,
 "typ": "Q476028",
-"wariant": "FC Nizhny Novgorod"
+"wariant": "FC Nizhny Novgorod",
+"zrodloBarw": "enwiki"
 },
 "FC Nõmme United": {
 "barwy": [
@@ -23233,6 +23335,7 @@
 },
 "FC ODEK Orzhiv": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_ODEK_Orzhiv",
 "kraj": "Ukraina",
 "logo": "",
@@ -23290,6 +23393,7 @@
 },
 "FC Olimp-Dolgoprudny-2": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Olimp-Dolgoprudny-2",
 "kraj": "",
 "logo": "",
@@ -23410,17 +23514,21 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Pakruojis": {
-"barwy": [],
+"barwy": [
+"#2970ba"
+],
 "enwiki": "FC_Pakruojis",
 "kraj": "Litwa",
 "logo": "",
 "q": "Q25497856",
 "rok": 2016,
 "typ": "Q476028",
-"wariant": "FC Pakruojis"
+"wariant": "FC Pakruojis",
+"zrodloBarw": "enwiki"
 },
 "FC Paradiso": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Paradiso",
 "kraj": "Szwajcaria",
 "logo": "",
@@ -23431,6 +23539,7 @@
 },
 "FC Pari NN-2 Nizhny Novgorod": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Pari_NN-2_Nizhny_Novgorod",
 "kraj": "Rosja",
 "logo": "",
@@ -23444,6 +23553,7 @@
 },
 "FC Pas de la Casa": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "FC_Pas_de_la_Casa",
 "kraj": "Andora",
 "logo": "",
