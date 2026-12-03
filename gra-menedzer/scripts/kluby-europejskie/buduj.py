@@ -218,7 +218,9 @@ def komplet(k, nr):
             wz = "rekawy"
     if wz:
         c["wzor"] = wz
-    k2 = kl.get("kolor2") or (la if la and la != kos else None) or (sh if sh and sh != kos else None)
+    def rozne(a, b):
+        return a and b and sum(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) for i in (1, 3, 5)) > 90
+    k2 = kl.get("kolor2") or (la if rozne(la, kos) else None) or (sh if rozne(sh, kos) else None) or (so if rozne(so, kos) else None)
     if k2:
         c["kolor2"] = k2
     if kl.get("kolnierz"):
