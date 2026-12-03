@@ -59,7 +59,7 @@ async function main() {
   console.log(`KLUBY EUROPEJSKIE 2026/27 — ${n} klubów (faza ligowa: ${fl.length}/108), zawodników ${st.zaw}`);
   console.log(`  źródła (URL)          ${st.zrodla}/${n}`);
   console.log(`  kadra ≥18             ${st.kadra}/${n}   data ur. ${proc(st.dob, st.zaw)} · wzrost ${proc(st.wzrost, st.zaw)} · waga ${proc(st.waga, st.zaw)} · numer ${proc(st.numer, st.zaw)} · narodowość ${proc(st.kraj, st.zaw)}`);
-  console.log(`  historia kariery      ${proc(st.hist, st.zaw)} zawodników (Wikidane P54)`);
+  console.log(`  historia kariery      ${proc(st.hist, st.zaw)} zawodników (Wikidane P54 + infoboksy en)`);
   console.log(`  trener                ${st.trener}/${n}   sztab: ${st.sztab}/${n}`);
   console.log(`  stadion               ${st.stadion}/${n}   pojemność ${st.poj}/${n} · współrzędne ${st.geo}/${n} · otoczenie OSM ${st.osm}/${n}`);
   console.log(`  stroje                ≥2 komplety ${st.stroje2}/${n} · 3 komplety ${st.stroje3}/${n} · sezon 2026/27 ${st.sezon2627}/${n} · wzór ${st.wzor} · kołnierz ${st.kolnierz}`);

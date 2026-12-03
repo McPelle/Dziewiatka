@@ -22,6 +22,9 @@ import { Gablota3D } from "./three/Trofea3D";
 import { grafika3D } from "./three/Stadion3DWidok";
 import { wojKlubu } from "../engine/regiony";
 import { SkrotArchiwum } from "./SkrotArchiwum";
+import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
+import { osobaWEpoce } from "../engine/generatorStarzenia";
+import type { RolaOsoby } from "../engine/dna";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -44,10 +47,13 @@ function WierszLegendy({ s, klubId, l, miejsce, miara, odswiez }: { s: StanGry; 
   const zastrzezony = (s.kluby[klubId]?.numeryZastrzezone ?? []).includes(l.numer) && muzeumOdczyt(s, klubId)?.zastrzezone.some((n) => n.id === l.id || (n.numer === l.numer && n.nazwisko === l.nazwisko));
   // legenda w muzeum klubu — w stroju TEGO klubu (bramkarz w bramkarskim), z herbem i bieżącym kluczem pamięci (strojOsoby.ts)
   const stroj = strojZawodnikaTeraz(s, { id: l.id, klubId, poz: l.poz, wiek: s.zawodnicy[l.id]?.wiek, kraj: l.kraj });
+  // portret z epoki (generatorStarzenia/czas.ts): ta sama osoba (DNA), w wieku z połowy okresu gry w klubie; obecny zawodnik — dziś
+  const rokEpoki = l.do === null ? s.sezon : Math.round((l.od + l.do) / 2);
+  const wiekPortretu = osobaWEpoce({ wiek: s.zawodnicy[l.id]?.wiek, rola: (l.poz === "BR" ? "bramkarz" : "zawodnik") as RolaOsoby }, s.sezon, rokEpoki);
   return (
     <View style={[st.wiersz, { gap: 10, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
       <Text style={{ width: 20, color: miejsce <= 3 ? M.akcent : K.szary, fontWeight: "900", textAlign: "right" }}>{miejsce}.</Text>
-      <Twarz seed={l.imie + l.nazwisko} cechy={l.twarz} kraj={l.kraj} rozmiar={34} key={stroj.klucz} {...propsStroju(s, stroj)} zdjecie={s.zawodnicy[l.id]?.zdjecie} dna={s.zawodnicy[l.id]?.dna ?? dnaOsoby("zawodnik", l.id)} />
+      <Twarz seed={l.imie + l.nazwisko} cechy={l.twarz} kraj={l.kraj} rozmiar={34} key={stroj.klucz} {...propsStroju(s, stroj)} zdjecie={rokEpoki === s.sezon ? s.zawodnicy[l.id]?.zdjecie : undefined} dna={s.zawodnicy[l.id]?.dna ?? dnaOsoby("zawodnik", l.id)} wiek={wiekPortretu.wiek} rola={wiekPortretu.rola} />
       <View style={{ flex: 1 }}>
         <Text style={[st.tekst, { fontSize: 14, fontWeight: "700" }]} numberOfLines={1}>
           {l.imie} {l.nazwisko} {l.wychowanek ? "🎓" : ""}{l.kapitan ? " ©" : ""}{zastrzezony ? " 🏛" : ""}
@@ -120,7 +126,8 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
             {prowadzone.length > 1 && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }}>
                 {prowadzone.map((id) => (
-                  <Pressable key={id} onPress={() => setKlubId(id)} style={[st.chip, id === klub.id && st.chipAktywny]}>
+                  <Pressable key={id} onPress={() => setKlubId(id)} style={[st.chip, id === klub.id && st.chipAktywny, { flexDirection: "row", alignItems: "center", gap: 5 }]}>
+                    <HerbKlubuNazwa s={s} nazwa={s.kluby[id]?.nazwa} rozmiar={16} />
                     <Text style={{ color: id === klub.id ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{s.kluby[id]?.nazwa}</Text>
                   </Pressable>
                 ))}
