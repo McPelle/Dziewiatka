@@ -6,6 +6,7 @@
 // • Zachodniopomorski ZPN — IV liga, okręgówka, A klasa 7, B klasa: zmiany powrotne bez limitu;
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
+import { zasadyZmianUefa } from "./generatorPucharowEuropejskich/most";
 import { KALIBRACJA as KAL, temperaturaMeczu, tempoWMinucie, zSzczebla } from "./kalibracja";
 import { jezykKraju, PO_JEZYKU } from "./jezyki";
 import { dopKlubu, narzKlubu } from "./odmiana";
@@ -36,6 +37,7 @@ import {
 
 export interface ZasadyZmian { limit: number; okna: number | null; powrotne: boolean; lawka: number; opis: string }
 export function zasadyZmian(s: StanGry): ZasadyZmian {
+  const uefa = zasadyZmianUefa(s); if (uefa) return uefa; // mecz LM/LE/LK na żywo: 5 zmian w 3 przerwach, 12 rezerwowych (Regulamin UEFA)
   const k = s.kluby[s.mojKlub]; const p = k.poziom;
   const nazwa = s.ligi[p - 1]?.nazwa ?? "";
   if (p <= 4) return { limit: 5, okna: 3, powrotne: false, lawka: 9, opis: "5 zmian w maks. 3 przerwach w grze (przerwa między połowami się nie liczy) — przepisy PZPN" };

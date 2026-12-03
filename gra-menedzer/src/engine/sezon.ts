@@ -70,6 +70,7 @@ export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
 }
 import { atutBoiska, frekwencja, jestDerby, jestPrzyjazn } from "./derby";
 import { europaNaKolejke, kwalifikacjaEuropejska, nowaEuropa, rundaEuropy } from "./europa";
+import { uefaZaladowany } from "./generatorPucharowEuropejskich/most"; // puchary europejskie: silnik leniwy, tu tylko flaga
 import { rundaPucharuAI, moznaPuchar, nowyPuchar, rundaPucharu } from "./puchar";
 import { tydzienJezykow } from "./jezyki";
 import { tydzienLicencji, wymaganaLicencja } from "./licencje";
@@ -2953,8 +2954,9 @@ function nowySezonWlasciwy(s: StanGry) {
   awanseSpadkiJun(s);     // awanse/spadki w piramidzie juniorskiej wg minionych tabel (PZPN)
   inicjujRozgrywkiJun(s); // nowe ligi/puchary juniorów wg zaktualizowanych szczebli juniorskich
   // Europejska kampania, jeśli zakwalifikowani w minionym sezonie.
-  s.europa = kwalEuropa ? nowaEuropa(s, kwalEuropa) : undefined;
-  if (kwalEuropa) wiadomosc(s, `🌍 Zakwalifikowaliście się do ${kwalEuropa === "LM" ? "Ligi Mistrzów" : kwalEuropa === "LE" ? "Ligi Europy" : "Ligi Konferencji Europy"}! Europejskie mecze czekają w tym sezonie.`);
+  // generatorPucharowEuropejskich (gdy załadowany): lista dostępu UEFA wg rankingu federacji, mecze po datach — stary moduł tylko awaryjnie
+  s.europa = kwalEuropa && !uefaZaladowany() ? nowaEuropa(s, kwalEuropa) : undefined;
+  if (kwalEuropa && !uefaZaladowany()) wiadomosc(s, `🌍 Zakwalifikowaliście się do ${kwalEuropa === "LM" ? "Ligi Mistrzów" : kwalEuropa === "LE" ? "Ligi Europy" : "Ligi Konferencji Europy"}! Europejskie mecze czekają w tym sezonie.`);
   polaczRezerwy(s);
   const wygaslKontrakt = s.trenerKontraktDo != null && s.sezon > s.trenerKontraktDo;
   if (s.wypadlZPiramidy) {

@@ -191,7 +191,7 @@ export function nowaEuropa(s: StanGry, rozgrywki: Europa["rozgrywki"]): Europa {
 /** Czy na tę kolejkę przypada etap europejski. */
 export function europaNaKolejke(s: StanGry): boolean {
   const e = s.europa;
-  return !!e && e.faza === "w_toku" && e.runda < etapy(e.rozgrywki).length && e.harmonogram.includes(s.kolejka);
+  return !!e && !e.zGeneratora && e.faza === "w_toku" && e.runda < etapy(e.rozgrywki).length && e.harmonogram.includes(s.kolejka); // zGeneratora: mecze gra generatorPucharowEuropejskich (po datach)
 }
 
 export function rundaEuropy(s: StanGry): { rozegrano: boolean; wynik?: string } {

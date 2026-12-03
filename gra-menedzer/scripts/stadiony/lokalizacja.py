@@ -395,3 +395,30 @@ def lokalizuj(k, ile_w_miescie):
         if pa and odl(srodek[0], srodek[1], pa[0], pa[1]) < 1500: return {'lat': pa[0], 'lon': pa[1], 'zapytanie': czysc_adres(k['adres']), 'typ': 'ulica_bez_boiska', 'pewnosc': 'dobra', 'wolne': True}
         return {'lat': srodek[0], 'lon': srodek[1], 'zapytanie': miasto, 'typ': 'miejscowosc_bez_boiska', 'pewnosc': 'miejscowosc', 'wolne': True}
     return None
+
+# ——— kontrola: stadion dalej niż ~25 km od gminy klubu (TERYT z generatora przynależności) = podejrzany ———
+PROG_GMINY = 25000
+def srodek_gminy(k):
+    """Środek gminy klubu (pola gmina/powiat z kluby.ts ← przynaleznoscKlubu) z Nominatim (cache). (lat, lon) albo None."""
+    g = k.get('gmina'); woj = k.get('wojGminy') or k.get('woj') or ''
+    if not g: return None
+    pyt = [f'gmina {g}, województwo {woj}', f'{g}, województwo {woj}']
+    for q in pyt:
+        r = [x for x in siec.nominatim(q, None, okno=0, limit=6)
+             if (x.get('class') == 'boundary' and x.get('type') == 'administrative' or x.get('class') == 'place') and norm(g) in norm(x.get('name', '') or x['display_name'].split(',')[0])]
+        if r:
+            if k.get('gps'): r.sort(key=lambda x: (x.get('class') != 'boundary', odl(k['gps'][0], k['gps'][1], float(x['lat']), float(x['lon'])) > 30000))
+            return float(r[0]['lat']), float(r[0]['lon'])
+    return None
+
+def podejrzany(k, lat, lon):
+    """Odległość (m) stadionu od środka gminy klubu, gdy przekracza PROG_GMINY; None, gdy w porządku lub brak danych.
+    Bez danych o gminie — kontrola względem współrzędnych miejscowości z gry (próg 40 km: te bywają imiennika)."""
+    sg = srodek_gminy(k)
+    if sg:
+        d = odl(sg[0], sg[1], lat, lon)
+        return d if d > PROG_GMINY else None
+    if k.get('gps'):
+        d = odl(k['gps'][0], k['gps'][1], lat, lon)
+        return d if d > 40000 else None
+    return None

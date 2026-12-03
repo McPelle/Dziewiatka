@@ -1415,6 +1415,22 @@
   ],
   "Jagiellonia Białystok": [
    {
+    "t": "SPORTOWY BIAŁYSTOK",
+    "typ": "grupa",
+    "k": [
+     "#1a1a1a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "sektorowka",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/jagiellonia-bialystok-motor-lublin-07-02-2026/",
+    "data_zrodla": "07.02.2026",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/02/Jagiellonia-Bialystok-%E2%80%93-Motor-Lublin-07.02.2026489A0668.png",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
     "t": "UJB – Ultras Jagiellonia Białystok",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/jagiellonia-bialystok/",
@@ -1899,6 +1915,36 @@
    }
   ],
   "Lechia Gdańsk": [
+   {
+    "t": "LECHIA GDAŃSK",
+    "typ": "klub",
+    "k": [
+     "#1f6a3a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/lechia-gdansk-slask-wroclaw-07-12-2024/",
+    "data_zrodla": "07.12.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/12/Lechia-Gdansk-Slask-Wroclaw-07.12.2024DSC_2502-Poprawione-NR-%E2%80%94-1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "ULTRAS LECHIA",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/lechia-gdansk-slask-wroclaw-07-12-2024/",
+    "data_zrodla": "07.12.2024",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/12/Lechia-Gdansk-Slask-Wroclaw-07.12.2024DSC_2502-Poprawione-NR-%E2%80%94-1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "CHWM - Chuligani Wolnego Miasta",
     "typ": "ekipa",
@@ -3844,6 +3890,38 @@
   ],
   "Stal Rzeszów": [
    {
+    "t": "ZKS STAL RZESZÓW",
+    "typ": "klub",
+    "k": [
+     "#1c2f7a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/stal-rzeszow-slask-wroclaw-25-07-2025/",
+    "data_zrodla": "25.07.2025",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/07/Stal-Rzeszow-%E2%80%93-Slask-Wroclaw-25.07.2025Foto-25.07.25-20-57-47.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "RZESZOWSKA ELITA",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/stal-rzeszow-slask-wroclaw-25-07-2025/",
+    "data_zrodla": "25.07.2025",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/07/Stal-Rzeszow-%E2%80%93-Slask-Wroclaw-25.07.2025Foto-25.07.25-20-57-47.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
     "t": "Wojownicy z ulicy’03",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-rzeszow/",
@@ -4445,6 +4523,23 @@
   ],
   "Wisłoka Dębica": [
    {
+    "t": "KS WISŁOKA",
+    "typ": "klub",
+    "k": [
+     "#1f5a32",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "ks": "transparent",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/wisloka-debica-kszo-ostrowiec-swietokrzyski-09-08-2025/",
+    "data_zrodla": "09.08.2025",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/08/529463152_1064008475926799_1410871044964104866_n-1024x578-1.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
     "t": "ŁHE'03 - Łowcy Hordy Edwarda",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/wisloka-debica/",
@@ -4529,6 +4624,39 @@
    }
   ],
   "Zagłębie Sosnowiec": [
+   {
+    "t": "ZAGŁĘBIE SOSNOWIEC",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f7a3a",
+     "#d4202a"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "ks": "plot",
+    "zrodlo": "https://stadionowioprawcy.net/zaglebie-sosnowiec-kks-kalisz-22-03-2025/",
+    "data_zrodla": "22.03.2025",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/03/Zaglebie-Sosnowiec-%E2%80%93-KKS-Kalisz-22.03.2025DSC_01831.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
+   {
+    "t": "ZAGŁĘBIE ON TOUR",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "ks": "kij",
+    "sym": "herb",
+    "zrodlo": "https://stadionowioprawcy.net/zaglebie-sosnowiec-kks-kalisz-22-03-2025/",
+    "data_zrodla": "22.03.2025",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/03/Zaglebie-Sosnowiec-%E2%80%93-KKS-Kalisz-22.03.2025DSC_01831.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "Barra Bravas",
     "typ": "ekipa",
@@ -4733,6 +4861,21 @@
    }
   ],
   "ŁKS Łódź": [
+   {
+    "t": "AWANTURNICY",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#c8102e",
+    "u": "gladka",
+    "ks": "transparent",
+    "zrodlo": "https://stadionowioprawcy.net/lks-lodz-polonia-bytom-01-08-2025/",
+    "data_zrodla": "01.08.2025",
+    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/08/LKS-Lodz-%E2%80%93-Polonia-Bytom-01.08.2025LKS-PB-01.08-50.jpg",
+    "odczyt": "2026-12-03",
+    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
+   },
    {
     "t": "Uliczni Wojownicy",
     "typ": "ekipa",

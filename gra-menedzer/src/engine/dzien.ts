@@ -14,6 +14,7 @@ import { dataGry, nrDnia } from "./extranet";
 // Każdy dzień treningowy nalicza 1/3 tygodniowego treningu (reszta dolicza się przy meczu, gdy przeskoczysz do meczu).
 import { postepBudow } from "./budowy";
 import { pucharyKrajuDzien } from "./generatorPucharow/dzien"; // puchary kraju: wiadomości, zdobywcy PP ZPN / STS PP (generatorPucharow)
+import { meczUefaDnia, uefaDzien } from "./generatorPucharowEuropejskich/most"; // LM/LE/LK — silnik ładowany leniwie (most)
 import { KATALOG, kluczDnia, opisAkt, wykonajAktywnosc } from "./planDnia";
 import { godzinaMeczu } from "./zywySwiat";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla } from "./kalendarz";
@@ -34,7 +35,7 @@ import { reprezentacjeDnia } from "./generatorReprezentacji";
 import { dzienTreningowy, generatorTreninguAktywny } from "./generatorTreningu/rozliczenie";
 import { opisDniaBezTreningu } from "./generatorTreningu/plan";
 
-export type TypDnia = "regeneracja" | "trening" | "puchar" | "odprawa" | "mecz" | "wolne";
+export type TypDnia = "regeneracja" | "trening" | "puchar" | "europa" | "odprawa" | "mecz" | "wolne";
 export interface Dzien { idx: number; nazwa: string; data: Date; typ: TypDnia; tytul: string; ikona: string; akt?: import("./planDnia").Aktywnosc }
 const DNI = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"];
 const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
@@ -52,18 +53,23 @@ export function planTygodnia(s: StanGry): Dzien[] {
   const puchar = moznaPuchar(s);
   const plan: Dzien[] = [];
   let treningow = 0;
+  // mecze UEFA klubu gracza (generatorPucharowEuropejskich) — dzień pucharu kraju ustępuje im (środa → czwartek/wtorek)
+  const euro = Array.from({ length: 7 }, (_, i) => { const d = new Date(pon); d.setDate(pon.getDate() + i); return i === mecz ? null : meczUefaDnia(s, d); });
+  const dzienPP = puchar ? ([2, 3, 1].find((i) => !euro[i] && i < mecz) ?? -1) : -1;
   for (let i = 0; i < 7; i++) {
     const data = new Date(pon); data.setDate(pon.getDate() + i);
     let typ: TypDnia, tytul: string, ikona: string;
-    if (i === mecz) { typ = "mecz"; const para = lg?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub); tytul = `Mecz ligowy${para ? ` · godz. ${godzinaMeczu(s, para[0], s.kolejka, data).godz}` : ""}`; ikona = "⚽"; }
+    const eu = euro[i];
+    if (eu) { typ = "europa"; tytul = `${eu.nazwa} · ${eu.etap} — ${eu.uSiebie ? "u siebie" : "wyjazd"}: ${eu.rywal} · ${eu.m.godz}`; ikona = "⭐"; }
+    else if (i === mecz) { typ = "mecz"; const para = lg?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub); tytul = `Mecz ligowy${para ? ` · godz. ${godzinaMeczu(s, para[0], s.kolejka, data).godz}` : ""}`; ikona = "⚽"; }
     else if (i > mecz) { typ = "wolne"; tytul = "Odpoczynek po meczu · mecz juniorów"; ikona = "🛌"; }
     else if (i === 0) { typ = "regeneracja"; tytul = "Regeneracja i raport medyczny"; ikona = "🩺"; }
-    else if (i === 2 && puchar) { typ = "puchar"; tytul = "Mecz pucharowy (środa)"; ikona = "🏆"; }
+    else if (i === dzienPP) { typ = "puchar"; tytul = `Mecz pucharowy (${DNI[i].toLowerCase()})`; ikona = "🏆"; }
     else if (i === mecz - 1) { typ = "odprawa"; tytul = "Odprawa przedmeczowa · rozruch"; ikona = "📋"; }
     else if (treningow < 3) { typ = "trening"; treningow++; tytul = treningow === 1 ? "Trening — przygotowanie fizyczne" : treningow === 2 ? "Trening — taktyka i fokus tygodnia" : "Trening — gra w małych grach i stałe fragmenty"; ikona = "🏋"; }
     else { typ = "wolne"; tytul = "Dzień wolny"; ikona = "☕"; }
     // zaplanowane przez trenera zajęcia zastępują domyślne (poza meczem i pucharem)
-    const akt = typ !== "mecz" && typ !== "puchar" ? s.planDni?.[kluczDnia(data)] : undefined;
+    const akt = typ !== "mecz" && typ !== "puchar" && typ !== "europa" ? s.planDni?.[kluczDnia(data)] : undefined;
     if (akt) { tytul = opisAkt(akt).replace(/^\S+\s/, ""); ikona = KATALOG[akt.rodzaj].ikona; if (akt.rodzaj === "trening") typ = "trening"; }
     plan.push({ idx: i, nazwa: DNI[i], data, typ, tytul, ikona, akt });
   }
@@ -144,6 +150,7 @@ export function dalejDzien(s: StanGry): boolean {
   przetworzNegocjacje(s); dzienRynku(s); pzpnDzien(s); // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
   postepBudow(s); // budowy na stadionie idą dzień po dniu
   try { pucharyKrajuDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary kraju — tylko wiadomości i archiwum */ }
+  try { uefaDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary europejskie: losowania, mecze (także klubu gracza), premie */ }
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
   zycieKlubuDnia(s); // studio życia klubu: ludzie, sprawy dnia, zebrania, decyzje (generatorZyciaKlubu/)
   reprezentacjeDnia(s); // kadry PZPN: powołania, mecze, tabele, ranking FIFA (generatorReprezentacji/)
@@ -208,6 +215,7 @@ export function dalejDzien(s: StanGry): boolean {
   }
   else if (d.typ === "puchar" && rundaPucharuAI(s)) wpisy = ["🏆 Kolejna runda pucharu (bez naszego udziału) — wyniki w zakładce Puchary."];
   else if (d.typ === "puchar") wpisy = s.meczLivePuchar ? [`🏆 Mecz pucharowy obejrzany na żywo: ${s.kluby[s.meczLivePuchar.dom.klubId]?.nazwa} ${s.meczLivePuchar.gd}:${s.meczLivePuchar.gg} ${s.kluby[s.meczLivePuchar.gosc.klubId]?.nazwa}${s.meczLivePuchar.karne ? ` (karne ${s.meczLivePuchar.karne.d.filter(Boolean).length}:${s.meczLivePuchar.karne.g.filter(Boolean).length})` : ""} — wynik trafi do drabinki razem z kolejką.`] : ["Mecz pucharowy zostanie rozegrany w ramach tej kolejki — wynik w wiadomościach po weekendzie."];
+  else if (d.typ === "europa") wpisy = s.relacjaPuchar?.licznik === s.licznikDni ? [`⭐ ${s.relacjaPuchar.nazwa}: ${s.kluby[s.relacjaPuchar.w.dom]?.nazwa} ${s.relacjaPuchar.w.gd}:${s.relacjaPuchar.w.gg} ${s.kluby[s.relacjaPuchar.w.gosc]?.nazwa}.`, "Relacja, oceny i konferencja — zakładka Mecze; tabele i drabinki — Puchary › Europejskie puchary."] : ["⭐ Dzień meczu europejskiego — wynik w wiadomościach."];
   else if (d.typ === "odprawa") wpisy = [...(generatorTreninguAktywny() ? opisDniaBezTreningu(s, d, planTygodnia(s)) : []), `Skład na mecz: ${s.taktyka.sklad.length}/11 · formacja ${s.taktyka.formacja} · nastawienie ${({ autobus: "autobus", obronne: "obronne", zrownowazone: "zrównoważone", ofensywne: "ofensywne" } as Record<string, string>)[s.taktyka.nastawienie] ?? s.taktyka.nastawienie}.`, s.taktyka.auto ? "Asystent ustawi skład automatycznie." : "Skład ustawiony ręcznie — sprawdź go przed meczem."];
   else wpisy = ["Spokojny dzień w klubie."];
   zapiszRaport(s, d, wpisy);
@@ -246,7 +254,7 @@ export function dniDo(s: StanGry, cel: Date): number {
 export function dniDoMeczu(s: StanGry): number | null {
   if (s.okres) return null;
   const plan = planTygodnia(s); const d = dzisiaj(s);
-  for (const p of plan) if (p.idx >= d.idx && (p.typ === "mecz" || (p.typ === "puchar" && meczPucharuGracza(s)))) return p.idx - d.idx;
+  for (const p of plan) if (p.idx >= d.idx && (p.typ === "mecz" || p.typ === "europa" || (p.typ === "puchar" && meczPucharuGracza(s)))) return p.idx - d.idx;
   return null;
 }
 
@@ -264,6 +272,7 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
     if (!s.okres) {
       const d = dzisiaj(s);
       if (!o.mecze && d.typ === "mecz") { w.powod = "⚽ Dzień meczu — zagraj na żywo albo rozegraj sam."; break; }
+      if (!o.mecze && d.typ === "europa" && !s.meczLiveUefa) { w.powod = "⭐ Mecz europejski Twojej drużyny — zagraj na żywo albo przejdź dalej."; break; }
       if (!o.mecze && d.typ === "puchar" && meczPucharuGracza(s) && !s.meczLivePuchar) { w.powod = "🏆 Mecz pucharowy Twojej drużyny — zagraj na żywo albo przejdź dalej."; break; }
     }
     const k0 = kontuzjowani(), of0 = s.oferty.length, ot0 = (s.ofertyTrenera ?? []).length, n0 = czekajace(), okres0 = !!s.okres, dec0 = decyzjeRezysera(s).length, dz0 = decyzjeZycia(s).length;

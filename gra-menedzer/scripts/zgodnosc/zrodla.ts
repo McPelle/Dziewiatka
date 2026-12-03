@@ -168,4 +168,7 @@ export const POPRAWKI: Poprawka[] = [
   { woj: "wszystkie", mech: "licencjaKlubowa", plik: "src/engine/licencjaKlubu.ts (proceduraLicencyjna), src/engine/sezon.ts (R101)", stan: "wprowadzona",
     opis: "Licencja na 3. Ligę jest warunkiem awansu z IV ligi (klub gracza: stadion min. 500 miejsc albo stadion zastępczy) — wcześniej sprawdzano tylko awans do Ekstraklasy, 1. i 2. Ligi.",
     zrodlo: "System licencyjny PZPN 2026/27 (uchwała 1/5 z 30.01.2026), pkt 3.6 — proces nadzwyczajny dla klubów IV ligi awansujących do III ligi" },
+  { woj: "wszystkie", mech: "symulacja", plik: "src/engine/sezon.ts (nowySezonWlasciwy — bilans spadków, LICZEBNOSC_STALA)", stan: "wprowadzona",
+    opis: "Kaskada spadków zależnych w jednej grupie ścieżki (np. Klasa A Warszawa II: spadek z 6.–9. miejsca przy 14 drużynach — testy gry): spadkowicze z ligi wyżej ponad regulaminowe minimum + 2 trafiają do grup równoległych tej klasy (podział na grupy przez ZPN), zamiast spychać drużyny z górnej połowy tabeli.",
+    zrodlo: "regulaminy ZPN 2026/27 — spadki zależne i podział na grupy wg kryterium terytorialnego (np. MZPN, LZPN § 21)" },
 ];
