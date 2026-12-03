@@ -55,3 +55,23 @@ Blender (`BLENDER`, rig z `SILNIK_BAZA` jak w `scripts/silnik`) uruchamiany jest
   z ławki → zerwanie się z ławki; każda nazwa klipu studia działa też jako poza (`"sedziaKartka"`, `"asystentSpalony"`…).
 * Haki opcjonalne dla sceny (`g.userData`): `typStrzalu` (`wolej|przewrotka|wewnetrzna|podbicie`), `dlugiePodanie`,
   `przyjecie = "glowa"`, `parada = "przerzut"`, `uraz` (leżenie z bólem).
+
+## Stan i dokończenie (przekazanie)
+
+* Paczka gry `src/ui/three/zasoby/ruchStudioKlipy.ts` to na razie **zaślepka** (pusty `RUCH_STUDIO_GLB`) — `ladujRuchStudio()`
+  zwraca `false`, `klipStudia()` zwraca `undefined`, więc gra używa dotychczasowych klipów (tsc i build przechodzą).
+* Generowanie (po poprawkach: FK rąk, auto-krok, podłoga ciała, nowa metryka łokcia) uruchomione w tle przez `nohup`
+  (czeka w kolejce `build.lock` i ustępuje, gdy istnieje `scratchpad/wydanie.prio`); log: `$STUDIO_TMP/generuj_nohup.log`,
+  wynik: `$STUDIO_TMP/wyjscie/{studio_ruch.glb,studio_manifest.json,blender.log}`.
+* Dokończenie:
+  ```bash
+  grep -c '^KLIP' $STUDIO_TMP/wyjscie/blender.log && ls $STUDIO_TMP/wyjscie/studio_manifest.json  # wynik gotowy?
+  node scripts/studio-ruchu/studio.mjs raport        # metryki: szukać ŚLIZG / PRZEPROST_ŁOKCIA / PENETRACJA_CIAŁA / SKOK
+  node scripts/studio-ruchu/studio.mjs pakuj         # → src/ui/three/zasoby/ruchStudioKlipy.ts
+  npx tsx scripts/studio-ruchu/test_klipy.ts         # NaN, wybór z DNA, stałość wyboru, upadek → wstawanie
+  npx tsc --noEmit -p . && bash $S/bin/bramka_strona.sh
+  ```
+  Gdyby przebieg nie doszedł do końca: `node scripts/studio-ruchu/studio.mjs generuj --dna 4242` (bez `--podglad`; ~1–2 min
+  Blendera). Arkusze podglądu renderować pojedynczo: `generuj --klipy X --podglad` (ok. 4–5 min na klip).
+* Podpięcie w grze jest już zrobione (`pilkarzModel.ts`: import `klipStudia`, jedna linia po wyborze cieszynki w `animujModel`,
+  lustro lewonożnych dla `/^(strzal|podanie)/`) — po `pakuj` nic więcej nie trzeba.

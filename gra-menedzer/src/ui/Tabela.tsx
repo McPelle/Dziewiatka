@@ -13,6 +13,7 @@ import { M, akcentA } from "./motyw";
 import { PlakietkaPoz, PustyStan } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
+import { ZasadyLigi } from "./ZasadyLigi";
 
 /** Szerokości kolumn tabeli — wspólne dla nagłówka i wierszy (herb 22 px + odstęp 6). */
 const KOL = { nr: 30, herb: 28, ovr: 30, liczba: 24, br: 42, pkt: 30, rb: 34, forma: 56 };
@@ -150,9 +151,10 @@ export function Tabela({ s }: { s: StanGry }) {
             <Text style={[st.maly, { marginHorizontal: 12, marginTop: 8 }]}>{[
               strefy.awans ? `Zielone: awans bezpośredni (${strefy.awans})` : "",
               strefy.barazA ? `niebieskie: baraż o awans (${strefy.barazA[0] === strefy.barazA[1] ? strefy.barazA[0] : `${strefy.barazA[0]}–${strefy.barazA[1]}`}. miejsce)` : "",
-              strefy.barazU ? `pomarańczowe: baraż o utrzymanie — dwumecz z ${s.ligi[poziom] ? `drużyną z niższej ligi (${nazwaLigi(s.ligi[poziom].nazwa)})` : "drużyną z niższej ligi"} (${strefy.barazU[0] === strefy.barazU[1] ? strefy.barazU[0] : `${strefy.barazU[0]}–${strefy.barazU[1]}`}.)` : "",
-              strefy.spadek ? `czerwone: spadek (${strefy.spadek}${poziom === 4 && /3\.? ?Liga/i.test(liga.nazwa) ? " bazowo — liczba zależy od spadkowiczów z II ligi, wg uchwały PZPN VI/85" : ""})` : "",
+              strefy.barazU ? `pomarańczowe: baraż o utrzymanie z ${s.ligi[poziom] ? `drużyną z niższej ligi (${nazwaLigi(s.ligi[poziom].nazwa)})` : "drużyną z niższej ligi"} (${strefy.barazU[0] === strefy.barazU[1] ? strefy.barazU[0] : `${strefy.barazU[0]}–${strefy.barazU[1]}`}.)` : "",
+              strefy.spadek ? `czerwone: spadek (${strefy.spadek}${poziom === 4 && /3\.? ?Liga/i.test(liga.nazwa) ? " bazowo — liczba zależy od spadkowiczów z 2. Ligi, VI/78 art. 11 III ust. 4" : ""})` : "",
             ].filter(Boolean).join(" · ")}</Text>
+            <ZasadyLigi s={s} poziom={poziom} />
             <View style={st.karta}>
               <Text style={st.naglowek}>Najlepsza obrona</Text>
               {[...tabela].sort((a, b) => a.bs - b.bs).slice(0, 3).map((w, i) => (

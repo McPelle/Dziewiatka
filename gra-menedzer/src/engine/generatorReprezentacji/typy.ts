@@ -51,7 +51,16 @@ export interface RozgrywkiR {
   losowanie?: { data: string; miejsce?: string; wykonane: boolean; koszyki?: string[][] };
   etap?: string; // bieżący etap (np. „runda 3”)
   realne?: boolean; // terminarz / rywale z prawdziwego losowania
+  rodzaj: RodzajR; // logika przejścia do kolejnego etapu (etapy.ts)
+  rok: number; // rok docelowy (EURO 2028 → 2028, ME U-21 2027 → 2027)
+  dywizja?: string; // Liga Narodów: „A”/„B”/„C”
+  /** rozstawione wyniki pozostałych grup (bez zapisywania wszystkich meczów): grupa → kolejność */
+  inneGrupy?: Record<string, string[]>;
+  start?: [string, number, number, number, number, number, number][]; // tabela startowa (mecze rozegrane przed startem gry)
 }
+
+export type RodzajR = "LN" | "LN_BARAZ" | "EL_EURO" | "EL_MS" | "BARAZ" | "EURO" | "MS" | "EL_U21" | "BARAZ_U21" | "ME_U21" | "EL_U20" | "MS_U20"
+  | "U19_R2" | "U19_R3" | "ME_U19" | "U17_R1" | "U17_R2" | "ME_U17" | "MS_U17" | "SYRENKA" | "TOW";
 
 /** Kadrowicz spoza ligowego świata gry: Polak w klubie zagranicznym (prawdziwy kadrowicz) albo junior z akademii (wirtualny). */
 export interface KadrowiczPoza {
