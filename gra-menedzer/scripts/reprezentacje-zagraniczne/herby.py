@@ -48,7 +48,9 @@ def plik_info(plik, host="en.wikipedia.org"):
     em = ii.get("extmetadata") or {}
     lic = czysc_lic((em.get("LicenseShortName") or {}).get("value")) or czysc_lic((em.get("UsageTerms") or {}).get("value"))
     nonfree = (em.get("NonFree") or {}).get("value")
-    return {"url": ii.get("thumburl") or ii.get("url"), "strona": ii.get("descriptionurl"), "licencja": lic + (" (plik niewolny — znak federacji, użycie jak herby klubów)" if nonfree else ""), "mime": ii.get("mime")}
+    # oryginał dla SVG (render lokalny) i małych plików niewolnych — miniatury upload.wikimedia.org często odpowiadają 429
+    oryg = (ii.get("mime") == "image/svg+xml" or nonfree) and ii.get("url")
+    return {"url": oryg or ii.get("thumburl") or ii.get("url"), "strona": ii.get("descriptionurl"), "licencja": lic + (" (plik niewolny — znak federacji, użycie jak herby klubów)" if nonfree else ""), "mime": ii.get("mime")}
 
 
 def svg_png(b):

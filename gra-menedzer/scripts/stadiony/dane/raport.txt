@@ -1,11 +1,11 @@
-Stan: 2026-12-03 22:35
+Stan: 2026-12-03 23:29
 Klubów w grze: 5498
 Z prawdziwym otoczeniem (OSM): 5411 (własne dane: 5312; rezerwy na obiekcie pierwszej drużyny: 99)
-Z układem obiektu (OSM): 4402 (kształty trybun: 989, wpisy obiektów: 4402)
+Z układem obiektu (OSM): 4402 (kształty trybun: 990, wpisy obiektów: 4402)
 Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 270
 Rozmiar danych otoczenia: 12.54 MB (base64)
 
-Sposób lokalizacji: adres: 3146, obiekt: 834, obiekt2: 228, miejscowosc_bez_boiska: 213, adres_boisko: 184, nazwa_osm: 174, boisko_miejscowosci: 146, adres2: 141, rezerwy: 102, miejscowosc2: 62, adres_bez_boiska: 44, miejscowosc: 25, stadion_w_miejscowosci: 24, boisko_miejscowosci_wybor: 22, —: 20, abceo+osm: 20, ulica_bez_boiska: 8, klub: 8, boisko_miejscowosci_wspolne: 7, miejscowosc_adresu_bez_boiska: 3
+Sposób lokalizacji: adres: 3145, obiekt: 834, obiekt2: 228, miejscowosc_bez_boiska: 213, adres_boisko: 184, nazwa_osm: 175, boisko_miejscowosci: 146, adres2: 141, rezerwy: 102, miejscowosc2: 62, adres_bez_boiska: 44, miejscowosc: 25, stadion_w_miejscowosci: 24, boisko_miejscowosci_wybor: 22, —: 20, abceo+osm: 20, ulica_bez_boiska: 8, klub: 8, boisko_miejscowosci_wspolne: 7, miejscowosc_adresu_bez_boiska: 3
 
 województwo             kluby  otoczenie   układ   brak
 dolnośląskie              604        600     534      4
@@ -308,26 +308,37 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (270):
   miejscowosc_bez_boiska: Świt Osielec
   miejscowosc_bez_boiska: Żarek Barwałd Górny
   adres_bez_boiska: Żubr Gawłówek
-Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (19):
+Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (30):
   35 km: Beskid Gilowice (gm. Gilowice)
   40 km: Czuwaj II Przemyśl (gm. Markowa)
   40 km: Czuwaj Przemyśl (gm. Przemyśl)
   90 km: GKS Wikielec (gm. Iława)
   41 km: GLKS Biała (gm. Biała)
+  100 km: Grab Janówka (gm. Zbójna)
+  67 km: Grom Krzemienica (gm. Gawłuszowice)
   97 km: Hetman Gołąb (gm. Puławy)
   97 km: Hetman II Gołąb (gm. Rejowiec Fabryczny)
+  25 km: Instal Michałów (gm. Sadowie)
   51 km: Kamienna Brody (gm. Brody)
   79 km: LZS Dobryń (gm. Zalesie)
+  41 km: LZS Zawada (gm. Głogówek)
   50 km: Olimpia Kamienna Góra (gm. Kamienna Góra)
   27 km: Orzeł II Pawłowice (gm. Wrocław)
   27 km: Orzeł Pawłowice (gm. Wrocław)
+  46 km: Piast Miłocice (gm. Przeworno)
   103 km: Sokół Adamów (gm. Adamów)
+  50 km: Sowianka Sowno (gm. Stargard)
+  37 km: Spartan Marszowice (gm. Oława)
   57 km: Spójnia Białe Błota (gm. Białe Błota)
+  49 km: Tarant Wójcin (gm. Żnin)
   27 km: Vamos II Wrocław (gm. Wrocław)
+  45 km: Victoria Woźniki (gm. Zapolice)
   64 km: Wisła Czarny Dunajec (gm. Czarny Dunajec)
   64 km: Wisła II Czarny Dunajec (gm. Czarny Dunajec)
+  160 km: Wkra Radzanów (gm. Radzanów)
   27 km: Wratislavia II Wrocław (gm. Wrocław)
   27 km: Wratislavia Wrocław (gm. Wrocław)
+  32 km: Zodiak Sucha (gm. Pionki)
 Nieznalezione / błędy (87) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak_lokalizacji: AMII Nowosolna II Łódź
   brak_lokalizacji: AMII Nowosolna Łódź

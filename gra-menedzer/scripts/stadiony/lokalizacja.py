@@ -17,7 +17,7 @@ centrum osrodek osrodka orlik kompleks boczne glowne treningowe treningowa im im
 ii iii iv rezerwy junior juniorzy mlodziezowy mlodziez szkola sms ss'''.split())
 SLABE = {'gornik', 'orzel', 'start', 'sokol', 'iskra', 'unia', 'polonia', 'wisla', 'odra', 'warta', 'lech', 'victoria', 'lechia',
          'pogon', 'olimpia', 'zryw', 'grom', 'huragan', 'burza', 'piast', 'czarni', 'blekitni', 'zieloni', 'orleta', 'tecza', 'jutrzenka',
-         'promien', 'arena', 'park', 'błysk', 'blysk', 'blyskawica', 'gwiazda', 'kolejarz', 'ludowy', 'rolnik', 'strazak', 'hetman', 'granica', 'zorza'}
+         'promien', 'arena', 'park', 'osir', 'mosir', 'gosir', 'cosir', 'mgosir', 'cksir', 'mcsir', 'błysk', 'blysk', 'blyskawica', 'gwiazda', 'kolejarz', 'ludowy', 'rolnik', 'strazak', 'hetman', 'granica', 'zorza'}
 
 def norm(s):
     s = (s or '').replace('ł', 'l').replace('Ł', 'L')
@@ -331,9 +331,9 @@ def gps_gminy(k):
     pwq = pw if pw[:1].isupper() else f'powiat {pw}'
     wj = norm(k.get('wojGminy') or k.get('woj') or '')
     r = [x for x in siec.nominatim(f'gmina {g}, {pwq}', None, okno=0, limit=5)
-         if x.get('class') in ('boundary', 'place') and norm(g) in norm(x.get('name', '') or x['display_name'].split(',')[0])
+         if x.get('class') in ('boundary', 'place') and _nazwa(x) in (norm(g), norm('gmina ' + g))
          and (not pw[:1].islower() or norm(pw) in norm(x.get('display_name', ''))) and (not wj or wj in norm(x.get('display_name', '')))]
-    if not r: r = [x for x in siec.nominatim(f'{g}, {pwq}', None, okno=0, limit=5) if x.get('class') in ('boundary', 'place') and norm(pw) in norm(x.get('display_name', '')) and (not wj or wj in norm(x.get('display_name', '')))]
+    if not r: r = [x for x in siec.nominatim(f'{g}, {pwq}', None, okno=0, limit=5) if x.get('class') in ('boundary', 'place') and _nazwa(x) == norm(g) and norm(pw) in norm(x.get('display_name', '')) and (not wj or wj in norm(x.get('display_name', '')))]
     if not r and k.get('woj'):  # Nominatim nie zna zapytania z powiatem — imienniki z województwa, odsiane po powiecie w adresie
         r = [x for x in siec.nominatim(f"{g}, województwo {k['woj']}", None, okno=0, limit=12) if x.get('class') in ('boundary', 'place')
              and _nazwa(x) == norm(g) and norm(pw) in norm(x.get('display_name', ''))]
@@ -342,7 +342,13 @@ def gps_gminy(k):
 def lokalizuj(k, ile_w_miescie):
     """Lokalizacja v2 (opis na górze pliku). ile_w_miescie — z kluby_w_miejscowosci (różne kluby w tej miejscowości)."""
     gg = gps_gminy(k)  # gmina z przynależności (TERYT) poprawia współrzędne z gry, gdy te wskazują imiennika
-    if gg and (not k.get('gps') or odl(gg[0], gg[1], k['gps'][0], k['gps'][1]) > 15000): k = dict(k, gps=list(gg))
+    if gg and (not k.get('gps') or odl(gg[0], gg[1], k['gps'][0], k['gps'][1]) > 15000):
+        g0 = k.get('gps'); nm = norm(miejscowosc(k)[0]); tu = False
+        if g0:  # współrzędne z gry trafiają w miejscowość o tej nazwie (węzeł OSM ≤3 km) — zostają, wątpliwa jest raczej gmina
+            s_, w_, n_, e_ = siec.bbox(g0[0], g0[1], 3000)
+            tu = any(e['type'] == 'node' and norm(e.get('tags', {}).get('name', '')) == nm and odl(g0[0], g0[1], e['lat'], e['lon']) < 3000
+                     for e in (elementy_obszaru(s_, w_, n_, e_) or []))
+        if not tu: k = dict(k, gps=list(gg))
     miasto, blisko = miejscowosc(k)
     pm = punkt_miejscowosci(k, miasto, blisko)
     srodek = (pm[0], pm[1]) if pm else (tuple(k['gps']) if k.get('gps') else None)
@@ -467,7 +473,7 @@ def srodek_gminy(k):
     pyt = [f'gmina {g}, województwo {woj}', f'{g}, województwo {woj}']
     for q in pyt:
         r = [x for x in siec.nominatim(q, None, okno=0, limit=6)
-             if (x.get('class') == 'boundary' and x.get('type') == 'administrative' or x.get('class') == 'place') and norm(g) in norm(x.get('name', '') or x['display_name'].split(',')[0])]
+             if (x.get('class') == 'boundary' and x.get('type') == 'administrative' or x.get('class') == 'place') and _nazwa(x) in (norm(g), norm('gmina ' + g))]
         if r:
             if k.get('gps'): r.sort(key=lambda x: (x.get('class') != 'boundary', odl(k['gps'][0], k['gps'][1], float(x['lat']), float(x['lon'])) > 30000))
             return float(r[0]['lat']), float(r[0]['lon'])

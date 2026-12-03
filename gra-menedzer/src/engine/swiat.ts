@@ -387,9 +387,9 @@ function dorobekZGry(z: Zawodnik, w: WpisKariery): { mecze: number; gole: number
  *  wygenerowaną (jak na starcie), a każda kariera niezgodna z regułami jest naprawiana (generatorKarier/sciezka.ts). */
 export function straznikKarier(s: StanGry, pelny = true): number {
   let n = 0;
-  for (const k of Object.values(s.kluby)) for (const id of k.zawodnicy) {
-    const z = s.zawodnicy[id];
-    if (!z || z.klubId !== k.id) continue;
+  for (const z of Object.values(s.zawodnicy)) { // po klubId (nie po listach kadr — zawodnik może być w drodze między listami)
+    const k = z?.klubId ? s.kluby[z.klubId] : undefined;
+    if (!z || !k) continue;
     if (!z.kariera?.length) { z.kariera = generujKariere(s, z, k.nazwa); n++; continue; }
     // tryb tygodniowy (szybki): tylko brak otwartego etapu w obecnym klubie — pełne reguły sprawdza tryb sezonowy
     if (!pelny && !z.kariera.some((w) => w.do === null && (w.klub === k.nazwa || tenSamKlub(w.klub, k.nazwa)))) { z.kariera = naprawKariere(z.kariera, kontekstZawodnika(s, z)); n++; }

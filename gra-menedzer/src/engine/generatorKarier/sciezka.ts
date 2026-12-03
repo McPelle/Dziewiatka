@@ -92,10 +92,10 @@ export function sprawdzKariere(k: WpisKariery[], ctx: KontekstKariery): Naruszen
     if (a.klub !== b.klub && tenSamKlub(a.klub, b.klub) && (toRezerwy(a.klub) || toRezerwy(b.klub)) && (a.do ?? S) >= b.od)
       n.push({ kod: "R5", opis: `rezerwy jako osobny etap (${a.klub} / ${b.klub})`, i: wl[j].i });
   }
-  // R7: zdublowane etapy (ta sama rodzina, nakładające się lata, identyczny dorobek)
+  // R7: zdublowane etapy (ta sama rodzina, nakładające się lata, identyczny dorobek; etapy rozegrane w grze — `sez` — to osobne zapisy, nie duplikaty)
   for (let a = 0; a < k.length; a++) for (let b = a + 1; b < k.length; b++) {
     const x = k[a], y = k[b];
-    if (tenSamKlub(x.klub, y.klub) && x.mecze > 0 && x.mecze === y.mecze && x.gole === y.gole && x.od <= koniec(y, S) && y.od <= koniec(x, S))
+    if (!x.sez?.length && !y.sez?.length && tenSamKlub(x.klub, y.klub) && x.mecze > 0 && x.mecze === y.mecze && x.gole === y.gole && x.od <= koniec(y, S) && y.od <= koniec(x, S))
       n.push({ kod: "R7", opis: `zdublowany dorobek ${x.klub} / ${y.klub} (${x.mecze} m.)`, i: b });
   }
   // R6: otwarte etapy
@@ -153,7 +153,7 @@ function naprawRaz(wej: WpisKariery[], ctx: KontekstKariery): WpisKariery[] {
   // zdublowany dorobek (ta sama rodzina, nakładające się lata, identyczne liczby) → zostaje jeden etap (pierwszy zespół)
   for (let a = 0; a < k.length; a++) for (let b = a + 1; b < k.length; b++) {
     const x = k[a], y = k[b];
-    if (tenSamKlub(x.klub, y.klub) && x.mecze > 0 && x.mecze === y.mecze && x.gole === y.gole && x.od <= koniec(y, S) && y.od <= koniec(x, S)) {
+    if (!x.sez?.length && !y.sez?.length && tenSamKlub(x.klub, y.klub) && x.mecze > 0 && x.mecze === y.mecze && x.gole === y.gole && x.od <= koniec(y, S) && y.od <= koniec(x, S)) {
       const zostaw = toRezerwy(x.klub) && !toRezerwy(y.klub) ? y : x, usun = zostaw === x ? y : x;
       zostaw.od = Math.min(x.od, y.od); zostaw.do = x.do === null || y.do === null ? null : Math.max(x.do, y.do);
       k.splice(k.indexOf(usun), 1); b = a;

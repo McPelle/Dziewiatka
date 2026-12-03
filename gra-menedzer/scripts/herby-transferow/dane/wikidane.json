@@ -1518,6 +1518,7 @@
 "wariant": "ACS Poli Timișoara"
 },
 "AD Alcobendas CF": {
+"bezTytulu": true,
 "q": ""
 },
 "AD Alcorcón": {
@@ -1674,6 +1675,7 @@
 "wariant": "ADO Den Haag II"
 },
 "AE Cornellà del Terri": {
+"bezTytulu": true,
 "q": ""
 },
 "AE Kifisia": {
@@ -1728,7 +1730,11 @@
 "zrodloBarw": "dbpedia"
 },
 "AE Zakakíou": {
-"q": ""
+"barwy": [
+"#008000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "AEC Manlleu": {
 "barwy": [
@@ -1809,6 +1815,7 @@
 "wariant": "AEZ Zakaki"
 },
 "AF Gheorghe Hagi Ovidiu": {
+"bezTytulu": true,
 "q": ""
 },
 "AFC Ajax": {
@@ -1841,6 +1848,7 @@
 },
 "AFC Creil": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Francja",
 "logo": "",
@@ -1972,9 +1980,11 @@
 "zrodloBarw": "enwiki"
 },
 "AFD Torre": {
+"bezTytulu": true,
 "q": ""
 },
 "AFK Legion Warszawa": {
+"bezTytulu": true,
 "q": ""
 },
 "AFTH Łódź": {
@@ -1998,6 +2008,7 @@
 "zrodloBarw": "dbpedia"
 },
 "AGS Astéras Trípolis": {
+"bezTytulu": true,
 "q": ""
 },
 "AIK Fotboll": {
@@ -2041,6 +2052,7 @@
 },
 "AJEL de Rufisque": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Senegal",
 "logo": "",
@@ -2050,12 +2062,15 @@
 "wariant": "AJEL de Rufisque"
 },
 "AKA HIB Liebenau": {
+"bezTytulu": true,
 "q": ""
 },
 "AKA Sankt Pölten": {
+"bezTytulu": true,
 "q": ""
 },
 "AKA Vorarlberg": {
+"bezTytulu": true,
 "q": ""
 },
 "AKF Poznań": {
@@ -2068,6 +2083,7 @@
 "q": ""
 },
 "AO Agía Nápa": {
+"bezTytulu": true,
 "q": ""
 },
 "AO Ajia Napa": {
@@ -2087,6 +2103,7 @@
 "q": ""
 },
 "AO Iraklís (Saloniki)": {
+"bezTytulu": true,
 "q": ""
 },
 "AO Ksanti": {
@@ -2112,12 +2129,15 @@
 "wariant": "AO Platania Chanion"
 },
 "AO Triglía Rafínas": {
+"bezTytulu": true,
 "q": ""
 },
 "AO Xánthi": {
+"bezTytulu": true,
 "q": ""
 },
 "AP 11 Legionowo": {
+"bezTytulu": true,
 "q": ""
 },
 "AP 2012 Nowy Sącz": {
@@ -2170,6 +2190,7 @@
 "q": ""
 },
 "AP Wieliczka": {
+"bezTytulu": true,
 "q": ""
 },
 "AP Wigry Suwałki": {
@@ -2316,7 +2337,12 @@
 "wariant": "AS Beauvais Oise"
 },
 "AS Bisceglie Calcio 1913": {
-"q": ""
+"barwy": [
+"#0000ff",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "AS Blainville": {
 "barwy": [
@@ -2408,6 +2434,7 @@
 "wariant": "AS Douanes"
 },
 "AS Doyen": {
+"bezTytulu": true,
 "q": ""
 },
 "AS Ethnikós Áchnas": {
@@ -2477,6 +2504,7 @@
 "q": ""
 },
 "AS Lubliniec": {
+"bezTytulu": true,
 "q": ""
 },
 "AS Melfi": {
@@ -2544,6 +2572,7 @@
 "q": ""
 },
 "AS Othéllos Athiénou": {
+"bezTytulu": true,
 "q": ""
 },
 "AS Otohô": {
@@ -2583,6 +2612,7 @@
 "q": ""
 },
 "AS Pomorze Sopot": {
+"bezTytulu": true,
 "q": ""
 },
 "AS Pénarol Brazzaville": {
@@ -2632,6 +2662,7 @@
 "zrodloBarw": "dbpedia"
 },
 "AS Saint Rémoise": {
+"bezTytulu": true,
 "q": ""
 },
 "AS Saint-Priest": {
@@ -2746,6 +2777,7 @@
 "zrodloBarw": "dbpedia"
 },
 "AS Véria": {
+"bezTytulu": true,
 "q": ""
 },
 "AS Wesoła (Warszawa)": {
@@ -2817,28 +2849,42 @@
 "zrodloBarw": "enwiki"
 },
 "ASC Rapid Kapfenberg": {
+"bezTytulu": true,
 "q": ""
 },
 "ASD Anziolavinio": {
 "q": ""
 },
 "ASD Cartigliano": {
+"bezTytulu": true,
 "q": ""
 },
 "ASD Cjarlins Muzane": {
-"q": ""
+"barwy": [
+"#ff7f00",
+"#a8d7d7"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "ASD Clitunno Ducato": {
+"bezTytulu": true,
 "q": ""
 },
 "ASD Fontanelle Calcio": {
+"bezTytulu": true,
 "q": ""
 },
 "ASD Gabicce Gradara": {
 "q": ""
 },
 "ASD Narnese Calcio": {
-"q": ""
+"barwy": [
+"#000099",
+"#d70000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "ASD Nocerina Calcio 1910": {
 "q": ""
@@ -2918,6 +2964,7 @@
 },
 "ASK Ebreichsdorf": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Austria",
 "logo": "Ebreichsdorf - Sportscenter (05).jpg",
@@ -2962,6 +3009,7 @@
 "zrodloBarw": "dbpedia"
 },
 "ASU Poli Timișoara": {
+"bezTytulu": true,
 "q": ""
 },
 "ASU Politehnica Timișoara": {
@@ -2991,6 +3039,7 @@
 },
 "ASV Vösendorf": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Austria",
 "logo": "",
@@ -3004,6 +3053,7 @@
 },
 "ATSV Sebaldsbrück": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Niemcy",
 "logo": "",
@@ -3053,9 +3103,11 @@
 "zrodloBarw": "dbpedia"
 },
 "AZS UKW Bydgoszcz": {
+"bezTytulu": true,
 "q": ""
 },
 "AaB Aalborg": {
+"bezTytulu": true,
 "q": ""
 },
 "AaB Fodbold": {
@@ -3334,6 +3386,7 @@
 },
 "Adana 01 F.K.": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Turcja",
 "logo": "",
@@ -3452,9 +3505,11 @@
 "zrodloBarw": "dbpedia"
 },
 "AgriGrein Basztanka": {
+"bezTytulu": true,
 "q": ""
 },
 "Agrykola Warszawa": {
+"bezTytulu": true,
 "q": ""
 },
 "Ahrobiznes Wołoczyska": {
@@ -3553,16 +3608,20 @@
 "wariant": "Aittitos Spata FC"
 },
 "Aix FC": {
-"barwy": [],
+"barwy": [
+"#000000"
+],
 "enwiki": "",
 "kraj": "Francja",
 "logo": "Aix FC.jpg",
 "q": "Q109500199",
 "rok": 1927,
 "typ": "Q476028",
-"wariant": "Aix FC"
+"wariant": "Aix FC",
+"zrodloBarw": "enwiki"
 },
 "Ajax Radom": {
+"bezTytulu": true,
 "q": ""
 },
 "Akademia Talentów Krotoszyn": {
@@ -3659,7 +3718,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Akropolis IF": {
-"q": ""
+"barwy": [
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Aktiv Pro Wiśniowa": {
 "q": ""
@@ -3987,7 +4050,11 @@
 "zrodloBarw": "enwiki"
 },
 "Al-Hazem F.C.": {
-"q": ""
+"barwy": [
+"#faeb20"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Al-Hazem SC": {
 "barwy": [],
@@ -4064,6 +4131,7 @@
 "zrodloBarw": "enwiki"
 },
 "Al-Jabalain FC": {
+"bezTytulu": true,
 "q": ""
 },
 "Al-Jazeera Amman": {
@@ -4376,7 +4444,12 @@
 "wariant": "Alanyaspor"
 },
 "Alanyaspor Kulübü": {
-"q": ""
+"barwy": [
+"#e67019",
+"#1f8633"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Alaszkert Martuni": {
 "barwy": [
@@ -4600,7 +4673,12 @@
 "q": ""
 },
 "Alphense Boys": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Alta IF": {
 "barwy": [
@@ -4798,6 +4876,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Amico Lubin": {
+"bezTytulu": true,
 "q": ""
 },
 "Amiens SC": {
@@ -5382,6 +5461,7 @@
 "q": ""
 },
 "Aquila 1902 Montevarchi": {
+"bezTytulu": true,
 "q": ""
 },
 "Aqvital FC Csákvár": {
@@ -5879,7 +5959,12 @@
 "zrodloBarw": "enwiki"
 },
 "Arzachena Academy Costa Smeralda": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#50c878"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Asan Mugunghwa FC": {
 "barwy": [
@@ -5957,6 +6042,7 @@
 "q": ""
 },
 "Ascoux Sports Football": {
+"bezTytulu": true,
 "q": ""
 },
 "Asekem FC": {
@@ -6239,6 +6325,7 @@
 "zrodloBarw": "enwiki"
 },
 "Associação Foot 21": {
+"bezTytulu": true,
 "q": ""
 },
 "Associação Portuguesa de Desportos": {
@@ -6589,7 +6676,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Atlético Albacete": {
-"q": ""
+"barwy": [
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Atlético Bucaramanga": {
 "barwy": [
@@ -6620,7 +6711,12 @@
 "zrodloBarw": "dbpedia"
 },
 "Atlético Goianense": {
-"q": ""
+"barwy": [
+"#ff0000",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Atlético Goianiense": {
 "barwy": [
@@ -7435,6 +7531,7 @@
 "wariant": "BA Stars"
 },
 "BB Erzurumspor Kulübü": {
+"bezTytulu": true,
 "q": ""
 },
 "BBTS Podbeskidzie Bielsko-Biała": {
@@ -7585,6 +7682,7 @@
 },
 "BKS Bydgoszcz": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Polska",
 "logo": "",
@@ -7594,9 +7692,11 @@
 "wariant": "BKS Bydgoszcz"
 },
 "BKS Lublin": {
+"bezTytulu": true,
 "q": ""
 },
 "BKS ZSP 7 Warszawa": {
+"bezTytulu": true,
 "q": ""
 },
 "BRW-WIK Włodzimierz Wołyński": {
@@ -7633,12 +7733,15 @@
 "q": ""
 },
 "BTS Brzesko": {
+"bezTytulu": true,
 "q": ""
 },
 "BV Borussia 1909 (Dortmund)": {
+"bezTytulu": true,
 "q": ""
 },
 "BV Borussia 1909 II (Dortmund)": {
+"bezTytulu": true,
 "q": ""
 },
 "Babienica": {
@@ -8575,6 +8678,7 @@
 "wariant": "Benfica Lizbona"
 },
 "Beniaminek Krosno": {
+"bezTytulu": true,
 "q": ""
 },
 "Berekum City FC": {
@@ -8767,15 +8871,28 @@
 "zrodloBarw": "dbpedia"
 },
 "Betis Deportivo": {
-"q": ""
+"barwy": [
+"#00864b"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Betis Deportivo Balompié": {
-"q": ""
+"barwy": [
+"#00864b"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Beykoz Anadolu": {
-"q": ""
+"barwy": [
+"#ffd800"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Beyond Limits FA": {
+"bezTytulu": true,
 "q": ""
 },
 "Beşiktaş J.K.": {
@@ -9408,6 +9525,7 @@
 "q": ""
 },
 "Boreale ASD": {
+"bezTytulu": true,
 "q": ""
 },
 "Boreale Calcio": {
@@ -11155,6 +11273,7 @@
 "wariant": "CBR Carli Pietracuta"
 },
 "CD 1º de Agosto": {
+"bezTytulu": true,
 "q": ""
 },
 "CD Alcalá": {
@@ -11251,14 +11370,18 @@
 "zrodloBarw": "dbpedia"
 },
 "CD Badajoz": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#000000"
+],
 "enwiki": "",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q10862461",
 "rok": 1905,
 "typ": "Q476028",
-"wariant": "CD Badajoz"
+"wariant": "CD Badajoz",
+"zrodloBarw": "enwiki"
 },
 "CD Barco": {
 "barwy": [
@@ -11741,7 +11864,11 @@
 "zrodloBarw": "dbpedia"
 },
 "CD Maipú": {
-"q": ""
+"barwy": [
+"#ff0000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "CD Masnou": {
 "barwy": [
@@ -11921,6 +12048,7 @@
 "zrodloBarw": "dbpedia"
 },
 "CD Ponte": {
+"bezTytulu": true,
 "q": ""
 },
 "CD Quintanar del Rey": {
@@ -12089,7 +12217,12 @@
 "zrodloBarw": "dbpedia"
 },
 "CD Torrevieja": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "CD Torrijos": {
 "barwy": [
@@ -12106,6 +12239,7 @@
 "zrodloBarw": "dbpedia"
 },
 "CD Tosiria": {
+"bezTytulu": true,
 "q": ""
 },
 "CD Trival Valderas": {
@@ -12237,6 +12371,7 @@
 "zrodloBarw": "dbpedia"
 },
 "CDyS Vida (La Ceiba)": {
+"bezTytulu": true,
 "q": ""
 },
 "CE Atlètic Lleida": {
@@ -12267,6 +12402,7 @@
 "zrodloBarw": "dbpedia"
 },
 "CE Farners": {
+"bezTytulu": true,
 "q": ""
 },
 "CE L'Hospitalet": {
@@ -12325,16 +12461,21 @@
 "zrodloBarw": "dbpedia"
 },
 "CE Sant Gabriel": {
-"barwy": [],
+"barwy": [
+"#0000cc",
+"#ffffff"
+],
 "enwiki": "",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q8347106",
 "rok": 1960,
 "typ": "Q476028",
-"wariant": "CE Sant Gabriel"
+"wariant": "CE Sant Gabriel",
+"zrodloBarw": "enwiki"
 },
 "CEF Gironès-Sàbat": {
+"bezTytulu": true,
 "q": ""
 },
 "CF Ardoi FE": {
@@ -12556,7 +12697,12 @@
 "zrodloBarw": "dbpedia"
 },
 "CF Peralada-Girona B": {
-"q": ""
+"barwy": [
+"#1b4125",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "CF Platges de Calvià": {
 "barwy": [
@@ -12703,6 +12849,7 @@
 },
 "CO Vincennes": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Francja",
 "logo": "",
@@ -12752,6 +12899,7 @@
 "zrodloBarw": "dbpedia"
 },
 "CR Foot": {
+"bezTytulu": true,
 "q": ""
 },
 "CR Vasco da Gama": {
@@ -12783,6 +12931,7 @@
 },
 "CS Brétigny Football": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Francja",
 "logo": "",
@@ -12959,6 +13108,7 @@
 "zrodloBarw": "dbpedia"
 },
 "CS Orne Amnéville": {
+"bezTytulu": true,
 "q": ""
 },
 "CS Pandurii Târgu Jiu": {
@@ -13166,7 +13316,12 @@
 "zrodloBarw": "dbpedia"
 },
 "CSF Bălți": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#0042ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "CSKA 1948 III": {
 "barwy": [
@@ -13193,6 +13348,7 @@
 "wariant": "CSKA Moskwa"
 },
 "CSL Aulnay": {
+"bezTytulu": true,
 "q": ""
 },
 "CSM Ceahlăul Piatra Neamț": {
@@ -13977,7 +14133,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Cedar Stars Academy": {
-"q": ""
+"barwy": [
+"#32cd32"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Cefn Druids A.F.C.": {
 "barwy": [
@@ -14229,9 +14389,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Champions Katowice": {
+"bezTytulu": true,
 "q": ""
 },
 "Champions Rybnik": {
+"bezTytulu": true,
 "q": ""
 },
 "Changchun Yatai": {
@@ -14249,7 +14411,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Chania City F.C.": {
-"q": ""
+"barwy": [
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Chania FC": {
 "q": ""
@@ -14653,9 +14819,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Chrobry Charbrowo": {
+"bezTytulu": true,
 "q": ""
 },
 "Chrzciciel Tychy": {
+"bezTytulu": true,
 "q": ""
 },
 "Chungnam Asan FC": {
@@ -14745,19 +14913,25 @@
 "zrodloBarw": "dbpedia"
 },
 "Cincinnati Bengals": {
+"bezTytulu": true,
 "q": ""
 },
 "Cittadella": {
 "q": ""
 },
 "Ciudad Jardín EF Cartagena": {
+"bezTytulu": true,
 "q": ""
 },
 "Civil Service Strollers": {
 "q": ""
 },
 "Civil Service Strollers FC": {
-"q": ""
+"barwy": [
+"#181146"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Cjarlins Muzane": {
 "barwy": [],
@@ -15052,16 +15226,21 @@
 "wariant": "Club Atlético Independiente"
 },
 "Club Atlético Lanús": {
-"barwy": [],
+"barwy": [
+"#58151c",
+"#800000"
+],
 "enwiki": "",
 "kraj": "Argentyna",
 "logo": "",
 "q": "Q107182932",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "Club Atlético Lanús"
+"wariant": "Club Atlético Lanús",
+"zrodloBarw": "enwiki"
 },
 "Club Atlético Perines": {
+"bezTytulu": true,
 "q": ""
 },
 "Club Atlético Peñarol": {
@@ -15387,6 +15566,7 @@
 "zrodloBarw": "enwiki"
 },
 "Club Recreativo La Victoria": {
+"bezTytulu": true,
 "q": ""
 },
 "Club Santos Laguna": {
@@ -15438,14 +15618,18 @@
 "wariant": "Club Sportivo Ben Hur"
 },
 "Club Sportivo Estudiantes": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#004000"
+],
 "enwiki": "",
 "kraj": "Argentyna",
 "logo": "",
 "q": "Q2877409",
 "rok": 1920,
 "typ": "Q476028",
-"wariant": "Club Sportivo Estudiantes"
+"wariant": "Club Sportivo Estudiantes",
+"zrodloBarw": "enwiki"
 },
 "Club Sportivo San Lorenzo": {
 "barwy": [
@@ -15597,6 +15781,7 @@
 "zrodloBarw": "enwiki"
 },
 "Clube Atlético e Cultural": {
+"bezTytulu": true,
 "q": ""
 },
 "Clube Esportivo Lajeadense": {
@@ -15902,6 +16087,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Concordia Wierciny": {
+"bezTytulu": true,
 "q": ""
 },
 "Confiança Aracaju": {
@@ -16537,7 +16723,12 @@
 "zrodloBarw": "dbpedia"
 },
 "Cádiz CF Mirandilla": {
-"q": ""
+"barwy": [
+"#ffff00",
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Córdoba": {
 "q": ""
@@ -16586,9 +16777,11 @@
 "zrodloBarw": "dbpedia"
 },
 "DAF Dnipro Dniepropietrowsk": {
+"bezTytulu": true,
 "q": ""
 },
 "DAP Kielce": {
+"bezTytulu": true,
 "q": ""
 },
 "DAP Toruń": {
@@ -16612,6 +16805,7 @@
 "q": ""
 },
 "DJuSSz-11 Odessa": {
+"bezTytulu": true,
 "q": ""
 },
 "DSC Arminia Bielefeld": {
@@ -17900,6 +18094,7 @@
 "q": ""
 },
 "Dnipro-1 Dniepropietrowsk": {
+"bezTytulu": true,
 "q": ""
 },
 "Dnipro-2 Dniepropetrowsk": {
@@ -17947,6 +18142,7 @@
 },
 "Donau Linz": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Austria",
 "logo": "",
@@ -17957,6 +18153,7 @@
 },
 "Donau Linz II": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Austria",
 "logo": "",
@@ -18144,6 +18341,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Dubai Irish (wyp.)": {
+"bezTytulu": true,
 "q": ""
 },
 "Dukla Bańska Bystrzyca": {
@@ -18550,6 +18748,7 @@
 "zrodloBarw": "dbpedia"
 },
 "ES Jamboise": {
+"bezTytulu": true,
 "q": ""
 },
 "ES Sétif": {
@@ -18594,6 +18793,7 @@
 "zrodloBarw": "enwiki"
 },
 "ES Troyes Aube Champagne": {
+"bezTytulu": true,
 "q": ""
 },
 "ESTAC Troyes": {
@@ -18884,14 +19084,18 @@
 "wariant": "Eintracht Frankfurt"
 },
 "Ekenäs IF": {
-"barwy": [],
+"barwy": [
+"#007144",
+"#ffffff"
+],
 "enwiki": "",
 "kraj": "Finlandia",
 "logo": "",
 "q": "Q18658729",
 "rok": 1907,
 "typ": "Q476028",
-"wariant": "Ekenäs IF"
+"wariant": "Ekenäs IF",
+"zrodloBarw": "enwiki"
 },
 "Ekibastuziec Ekibastuz": {
 "barwy": [
@@ -19018,6 +19222,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Elite Magic FC": {
+"bezTytulu": true,
 "q": ""
 },
 "Elpida Xylofagou": {
@@ -19555,6 +19760,7 @@
 },
 "Essamaye FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Senegal",
 "logo": "",
@@ -19648,7 +19854,12 @@
 "wariant": "Estudiantes La Plata"
 },
 "Estudiantes de Mérida F.C.": {
-"q": ""
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Ethnikos Achna": {
 "barwy": [
@@ -19897,6 +20108,7 @@
 },
 "F.C. Ploemeur": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Francja",
 "logo": "",
@@ -20000,9 +20212,11 @@
 "q": ""
 },
 "FA Leszno": {
+"bezTytulu": true,
 "q": ""
 },
 "FA Opole": {
+"bezTytulu": true,
 "q": ""
 },
 "FA Piła": {
@@ -20015,6 +20229,7 @@
 "q": ""
 },
 "FA Szczecin": {
+"bezTytulu": true,
 "q": ""
 },
 "FA Šiauliai": {
@@ -20061,7 +20276,12 @@
 "wariant": "FBC Unione Wenecja"
 },
 "FC AP Brera Strumica": {
-"q": ""
+"barwy": [
+"#16603f",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Aarau": {
 "barwy": [
@@ -20104,6 +20324,7 @@
 "zrodloBarw": "enwiki"
 },
 "FC Admira Mödling": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Ahrobiznes Volochysk": {
@@ -20189,6 +20410,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Alcarràs": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Alga Bishkek": {
@@ -20374,7 +20596,11 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Arsenal Kyiv": {
-"q": ""
+"barwy": [
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Arsenal Tula": {
 "barwy": [
@@ -20501,7 +20727,11 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Aurillac Arpajon Cantal Auvergne": {
-"q": ""
+"barwy": [
+"#ff0000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Aurillac-Arpajon Cantal Auvergne": {
 "q": ""
@@ -20740,7 +20970,11 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Bereza-2010": {
-"q": ""
+"barwy": [
+"#63c8fe"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Besa Peja": {
 "q": ""
@@ -21430,7 +21664,12 @@
 "q": ""
 },
 "FC Dnyapro Mogilev": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#0033ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Dobrudzha Dobrich": {
 "q": ""
@@ -21618,6 +21857,7 @@
 },
 "FC Ekeren": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Belgia",
 "logo": "",
@@ -21906,7 +22146,12 @@
 "wariant": "FC Flora"
 },
 "FC Flérien": {
-"q": ""
+"barwy": [
+"#dc1412",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Forex Brașov": {
 "barwy": [
@@ -22235,6 +22480,7 @@
 "q": ""
 },
 "FC Hinwil": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Hirnyk-Sport Horishni Plavni": {
@@ -22371,6 +22617,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Inter Dragon": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Internacional Tirana": {
@@ -22413,14 +22660,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Ismaning": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "",
 "kraj": "Niemcy",
 "logo": "",
 "q": "Q127324687",
 "rok": 0,
 "typ": "Q103229495",
-"wariant": "FC Ismaning"
+"wariant": "FC Ismaning",
+"zrodloBarw": "enwiki"
 },
 "FC Istres": {
 "barwy": [
@@ -22535,6 +22785,7 @@
 "q": ""
 },
 "FC Kairat-Zhastar": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Kaisar": {
@@ -22598,6 +22849,7 @@
 "wariant": "FC Karpaty-2 Lviv (2022)"
 },
 "FC Kazanka Moscow": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Khimki": {
@@ -22676,6 +22928,7 @@
 },
 "FC Kosova Zürich": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Szwajcaria",
 "logo": "",
@@ -22769,7 +23022,12 @@
 "zrodloBarw": "enwiki"
 },
 "FC Kuban Krasnodar": {
-"q": ""
+"barwy": [
+"#ffff00",
+"#008000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Kuressaare": {
 "barwy": [
@@ -22911,6 +23169,7 @@
 },
 "FC Linth 04": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Szwajcaria",
 "logo": "",
@@ -23227,7 +23486,12 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Mendrisio-Stabio": {
-"q": ""
+"barwy": [
+"#000000",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Merani Martvili": {
 "barwy": [
@@ -23275,7 +23539,11 @@
 "q": ""
 },
 "FC Metalurh Zaporizhzhia": {
-"q": ""
+"barwy": [
+"#ff0000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Metz": {
 "barwy": [
@@ -23361,9 +23629,14 @@
 "wariant": "FC Moravia FCM"
 },
 "FC Mordovia Saransk": {
-"q": ""
+"barwy": [
+"#ff0000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Mougins Côte d'Azur": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Mulhouse": {
@@ -23504,6 +23777,7 @@
 },
 "FC Niva Talačyn": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Białoruś",
 "logo": "",
@@ -23609,7 +23883,11 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Olimp-Dolgoprudny": {
-"q": ""
+"barwy": [
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Olimp-Dolgoprudny-2": {
 "barwy": [],
@@ -23769,7 +24047,11 @@
 "wariant": "FC Pari NN-2 Nizhny Novgorod"
 },
 "FC Pari Nizhny Novgorod": {
-"q": ""
+"barwy": [
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Pas de la Casa": {
 "barwy": [],
@@ -23850,7 +24132,12 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Pirin Razlog": {
-"q": ""
+"barwy": [
+"#1951ff",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Platanias": {
 "q": ""
@@ -23908,6 +24195,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Puuma Tallinn": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Pyunik": {
@@ -24178,7 +24466,12 @@
 "wariant": "FC Rànger's"
 },
 "FC SKA-Khabarovsk": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Saburtalo Tbilisi": {
 "barwy": [
@@ -24287,6 +24580,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Sasco": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Sasco Tbilisi": {
@@ -24350,6 +24644,7 @@
 "wariant": "FC Schalke 04"
 },
 "FC Seja": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Sellier & Bellot Vlašim": {
@@ -24902,6 +25197,7 @@
 "q": ""
 },
 "FC Stätzling": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Suhareka": {
@@ -25312,7 +25608,11 @@
 "wariant": "FC Urartu"
 },
 "FC Urartu#Urartu-2": {
-"q": ""
+"barwy": [
+"#ffad01"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Utrecht": {
 "barwy": [
@@ -25517,7 +25817,12 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Vestsjælland": {
-"q": ""
+"barwy": [
+"#e32636",
+"#000080"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FC Veszprém": {
 "barwy": [],
@@ -25534,9 +25839,11 @@
 "q": ""
 },
 "FC Victoria Ialoveni": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Vigor Senigallia": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Viikingit": {
@@ -25773,6 +26080,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Vsetín": {
+"bezTytulu": true,
 "q": ""
 },
 "FC Vysočina Igława": {
@@ -25927,14 +26235,17 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Yelimay": {
-"barwy": [],
+"barwy": [
+"#00924f"
+],
 "enwiki": "",
 "kraj": "",
 "logo": "",
 "q": "Q123860792",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "FC Yelimay"
+"wariant": "FC Yelimay",
+"zrodloBarw": "enwiki"
 },
 "FC Yenisey Krasnoyarsk": {
 "barwy": [
@@ -26152,7 +26463,12 @@
 "zrodloBarw": "dbpedia"
 },
 "FC Šiauliai": {
-"q": ""
+"barwy": [
+"#ffff00",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FCI Levadia": {
 "barwy": [
@@ -26349,9 +26665,15 @@
 "zrodloBarw": "dbpedia"
 },
 "FFA Centre of Excellence": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#808080"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FFA Warszawa": {
+"bezTytulu": true,
 "q": ""
 },
 "FH (men's football)": {
@@ -26547,6 +26869,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Bakı": {
+"bezTytulu": true,
 "q": ""
 },
 "FK Banga": {
@@ -26580,6 +26903,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Baník Most-Souš": {
+"bezTytulu": true,
 "q": ""
 },
 "FK Baník Sokolov": {
@@ -26713,7 +27037,12 @@
 "zrodloBarw": "enwiki"
 },
 "FK Borac 1926": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#ff0000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FK Borac Čačak": {
 "barwy": [
@@ -26987,7 +27316,11 @@
 "zrodloBarw": "enwiki"
 },
 "FK Dubnica": {
-"q": ""
+"barwy": [
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FK Dukla Banská Bystrica": {
 "barwy": [
@@ -27059,7 +27392,12 @@
 "wariant": "FK Fauske/Sprint"
 },
 "FK Frýdek-Místek": {
-"q": ""
+"barwy": [
+"#054aa7",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FK Fyllingsdalen": {
 "barwy": [
@@ -27154,6 +27492,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Haradzieja": {
+"bezTytulu": true,
 "q": ""
 },
 "FK Haugesund": {
@@ -27236,6 +27575,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FK IMT Novi Beograd (Belgrad)": {
+"bezTytulu": true,
 "q": ""
 },
 "FK Ibar": {
@@ -27505,7 +27845,12 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Kauno Žalgiris#Kauno Žalgiris B": {
-"q": ""
+"barwy": [
+"#00924f",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FK Kałusz": {
 "barwy": [
@@ -27709,7 +28054,12 @@
 "wariant": "FK Lida"
 },
 "FK Liepājas Metalurgs": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#ff0000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FK Linköping": {
 "q": ""
@@ -27819,6 +28169,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Meteor Praga VIII": {
+"bezTytulu": true,
 "q": ""
 },
 "FK Metta": {
@@ -28080,6 +28431,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Obrenovac 1905": {
+"bezTytulu": true,
 "q": ""
 },
 "FK Ohrid": {
@@ -28162,6 +28514,7 @@
 },
 "FK Ostrožská Nová Ves": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Czechosłowacja",
 "logo": "",
@@ -28317,6 +28670,7 @@
 "zrodloBarw": "enwiki"
 },
 "FK Poddubce": {
+"bezTytulu": true,
 "q": ""
 },
 "FK Podgorica": {
@@ -29182,6 +29536,7 @@
 },
 "FK Sykkylven": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Norwegia",
 "logo": "",
@@ -29470,7 +29825,12 @@
 "zrodloBarw": "dbpedia"
 },
 "FK Ventspils": {
-"q": ""
+"barwy": [
+"#ffef00",
+"#ffd700"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "FK Viagem Ústí nad Labem": {
 "q": ""
@@ -30009,6 +30369,7 @@
 "wariant": "FK Željezničar Sarajevo"
 },
 "FKS Nemšová": {
+"bezTytulu": true,
 "q": ""
 },
 "FO ŽP Šport Podbrezová": {
@@ -30053,6 +30414,7 @@
 "zrodloBarw": "dbpedia"
 },
 "FSG Wettenberg": {
+"bezTytulu": true,
 "q": ""
 },
 "FSV Frankfurt": {
@@ -30084,6 +30446,7 @@
 },
 "FSV Witten 07/32": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "",
 "logo": "",
@@ -30107,6 +30470,7 @@
 },
 "FU Narbonne": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Francja",
 "logo": "",
@@ -30383,6 +30747,7 @@
 },
 "Fehérgyarmat SC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Węgry",
 "logo": "",
@@ -30671,13 +31036,23 @@
 "wariant": "Flamengo"
 },
 "Flamengo Sport Club de Arcoverde": {
-"q": ""
+"barwy": [
+"#ff0000",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Flamurtari": {
 "q": ""
 },
 "Flamurtari FC": {
-"q": ""
+"barwy": [
+"#000000",
+"#ff0000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Flamurtari FC B": {
 "q": ""
@@ -30854,6 +31229,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Fonte Grada": {
+"bezTytulu": true,
 "q": ""
 },
 "Football Bourg-en-Bresse Péronnas 01": {
@@ -30930,6 +31306,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Formacja Port 2000 Mostki": {
+"bezTytulu": true,
 "q": ""
 },
 "Fortaleza": {
@@ -31330,6 +31707,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Főnix-Gold FC": {
+"bezTytulu": true,
 "q": ""
 },
 "G.D. Chaves": {
@@ -31457,6 +31835,7 @@
 "wariant": "GD Estoril-Praia"
 },
 "GD Ribeirão": {
+"bezTytulu": true,
 "q": ""
 },
 "GD Tourizense": {
@@ -31556,9 +31935,11 @@
 "wariant": "GKS Nowiny"
 },
 "GKS Osieck": {
+"bezTytulu": true,
 "q": ""
 },
 "GKS Przodkowo": {
+"bezTytulu": true,
 "q": ""
 },
 "GKS Strażak Limanowa": {
@@ -31651,6 +32032,7 @@
 "zrodloBarw": "dbpedia"
 },
 "GRAP Pousos": {
+"bezTytulu": true,
 "q": ""
 },
 "GS Apóllon Smýrnis": {
@@ -31688,6 +32070,7 @@
 "zrodloBarw": "dbpedia"
 },
 "GSD San Giuseppe Abano Terme": {
+"bezTytulu": true,
 "q": ""
 },
 "Gabala FK": {
@@ -31785,6 +32168,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Gamba Kadoma": {
+"bezTytulu": true,
 "q": ""
 },
 "Gamba Osaka": {
@@ -31816,6 +32200,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Gambinos Stars": {
+"bezTytulu": true,
 "q": ""
 },
 "Gandzasar Kapan": {
@@ -32665,6 +33050,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Green Bay Packers": {
+"bezTytulu": true,
 "q": ""
 },
 "Greenock Morton F.C.": {
@@ -32773,15 +33159,22 @@
 "wariant": "Grimsby Town F.C."
 },
 "Grindavík men's football": {
-"q": ""
+"barwy": [
+"#fff600",
+"#121bbc"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Grobničan": {
 "q": ""
 },
 "Grom Plewiska": {
+"bezTytulu": true,
 "q": ""
 },
 "Grom Tychy": {
+"bezTytulu": true,
 "q": ""
 },
 "Grorud IL": {
@@ -32918,7 +33311,12 @@
 "zrodloBarw": "dbpedia"
 },
 "Grêmio Osasco Audax": {
-"q": ""
+"barwy": [
+"#ffff00",
+"#ff0000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Grêmio Osasco Audax Esporte Clube": {
 "barwy": [
@@ -33558,7 +33956,12 @@
 "q": ""
 },
 "HNK Orijent": {
-"q": ""
+"barwy": [
+"#e32636",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "HNK Orijent 1919": {
 "q": ""
@@ -33793,6 +34196,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Halny Kamienica": {
+"bezTytulu": true,
 "q": ""
 },
 "HamKam": {
@@ -33963,6 +34367,7 @@
 "zrodloBarw": "enwiki"
 },
 "Hanover Harps FC": {
+"bezTytulu": true,
 "q": ""
 },
 "Hanwell Town F.C.": {
@@ -34244,7 +34649,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Hapoel Nir Ramat HaSharon F.C.": {
-"q": ""
+"barwy": [
+"#343c8c"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Hapoel Nof HaGalil F.C.": {
 "barwy": [
@@ -35240,6 +35649,7 @@
 "wariant": "Huracán Buenos Aires"
 },
 "Huragan Przodkowo": {
+"bezTytulu": true,
 "q": ""
 },
 "Husqvarna FF": {
@@ -35868,6 +36278,7 @@
 "zrodloBarw": "dbpedia"
 },
 "IMG Academy": {
+"bezTytulu": true,
 "q": ""
 },
 "IR Tanger": {
@@ -36044,7 +36455,11 @@
 "q": ""
 },
 "Independente Atlético Clube de Tucuruí": {
-"q": ""
+"barwy": [
+"#0000bf"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Independiente Medellín": {
 "barwy": [
@@ -36425,6 +36840,7 @@
 "wariant": "Iraklis Saloniki"
 },
 "Iras Czaplinek": {
+"bezTytulu": true,
 "q": ""
 },
 "Irtysz Pawłodar": {
@@ -36467,6 +36883,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Italy under-21 Serie B representative team": {
+"bezTytulu": true,
 "q": ""
 },
 "Ituano FC": {
@@ -36540,6 +36957,7 @@
 "zrodloBarw": "dbpedia"
 },
 "J.League U-22 Selection": {
+"bezTytulu": true,
 "q": ""
 },
 "JA Drancy": {
@@ -36559,6 +36977,7 @@
 "q": ""
 },
 "JFA Przechlewo": {
+"bezTytulu": true,
 "q": ""
 },
 "JFK Olimps": {
@@ -36579,6 +36998,7 @@
 "zrodloBarw": "dbpedia"
 },
 "JK Kotkas Juuniori": {
+"bezTytulu": true,
 "q": ""
 },
 "JK Luunja": {
@@ -36866,6 +37286,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Javoria Jawor": {
+"bezTytulu": true,
 "q": ""
 },
 "Jeddah Club": {
@@ -36885,12 +37306,14 @@
 "q": ""
 },
 "Jedynka Krasnystaw": {
+"bezTytulu": true,
 "q": ""
 },
 "Jedynka Luboń": {
 "q": ""
 },
 "Jedynka Reda": {
+"bezTytulu": true,
 "q": ""
 },
 "Jelenia Góra": {
@@ -36961,6 +37384,7 @@
 "zrodloBarw": "enwiki"
 },
 "Jeunesse Schieren": {
+"bezTytulu": true,
 "q": ""
 },
 "Jihlava B": {
@@ -37176,6 +37600,7 @@
 "q": ""
 },
 "Junior Radom": {
+"bezTytulu": true,
 "q": ""
 },
 "Junior Różanki": {
@@ -37286,6 +37711,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Juventus Timișoara": {
+"bezTytulu": true,
 "q": ""
 },
 "Jönköpings Södra IF": {
@@ -37638,7 +38064,11 @@
 "zrodloBarw": "dbpedia"
 },
 "KF Bylis": {
-"q": ""
+"barwy": [
+"#ff0000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "KF Drenica": {
 "barwy": [
@@ -38282,9 +38712,11 @@
 "zrodloBarw": "dbpedia"
 },
 "KFC Uerdingen 1905": {
+"bezTytulu": true,
 "q": ""
 },
 "KFS (wyp.)": {
+"bezTytulu": true,
 "q": ""
 },
 "KFUM Oslo": {
@@ -38344,15 +38776,18 @@
 "zrodloBarw": "enwiki"
 },
 "KOLIFKS Kostopol": {
+"bezTytulu": true,
 "q": ""
 },
 "KP Brzeg Dolny": {
 "q": ""
 },
 "KP Gdynia": {
+"bezTytulu": true,
 "q": ""
 },
 "KP Piaseczno": {
+"bezTytulu": true,
 "q": ""
 },
 "KR Reykjavík": {
@@ -38525,6 +38960,7 @@
 },
 "KSC Grimbergen": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Belgia",
 "logo": "",
@@ -38733,10 +39169,16 @@
 "wariant": "KVC Westerlo"
 },
 "KVK Wemmel": {
+"bezTytulu": true,
 "q": ""
 },
 "KVV Quick Boys": {
-"q": ""
+"barwy": [
+"#0000ff",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "KVV Thes Sport Tessenderlo": {
 "barwy": [
@@ -38815,9 +39257,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Kaliszanin Kalisz": {
+"bezTytulu": true,
 "q": ""
 },
 "Kallithéa GS": {
+"bezTytulu": true,
 "q": ""
 },
 "Kalmar FF": {
@@ -38878,6 +39322,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Kansai University Hokuyo High School": {
+"bezTytulu": true,
 "q": ""
 },
 "Kapaz PFK": {
@@ -39043,6 +39488,7 @@
 "wariant": "Karmiótissa Páno Polemidión"
 },
 "Karol Wadowice": {
+"bezTytulu": true,
 "q": ""
 },
 "Karpaty Halicz": {
@@ -39132,6 +39578,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Kasta Majowe (Szczecin)": {
+"bezTytulu": true,
 "q": ""
 },
 "Kastrioti Kruja": {
@@ -39285,6 +39732,7 @@
 "zrodloBarw": "enwiki"
 },
 "Kent Lions": {
+"bezTytulu": true,
 "q": ""
 },
 "Kentucky Wildcats men's soccer": {
@@ -39336,9 +39784,11 @@
 "wariant": "Kerry F.C."
 },
 "Keur Madior FC": {
+"bezTytulu": true,
 "q": ""
 },
 "Keçiörengücü SK": {
+"bezTytulu": true,
 "q": ""
 },
 "Keşla FK": {
@@ -39438,6 +39888,7 @@
 },
 "Kilis Belediyespor": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Turcja",
 "logo": "",
@@ -39512,9 +39963,15 @@
 "q": ""
 },
 "Kiviõli Tamme Auto": {
-"q": ""
+"barwy": [
+"#bb3333",
+"#005599"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Kiviõli Tamme Auto II": {
+"bezTytulu": true,
 "q": ""
 },
 "Kjelsås Fotball": {
@@ -39713,7 +40170,12 @@
 "wariant": "Kocaelispor Kulübü"
 },
 "Kokkolan Pallo-Veikot": {
-"q": ""
+"barwy": [
+"#008833",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Kokkolan Palloveikot": {
 "barwy": [
@@ -39778,6 +40240,7 @@
 "q": ""
 },
 "Koninklijke Diegem Sport": {
+"bezTytulu": true,
 "q": ""
 },
 "Koninklijke Lierse SK": {
@@ -39828,6 +40291,7 @@
 "q": ""
 },
 "Korki Biskupiec": {
+"bezTytulu": true,
 "q": ""
 },
 "Korona Ostrołęka": {
@@ -40176,7 +40640,12 @@
 "zrodloBarw": "dbpedia"
 },
 "LASK Amateur OÖ": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#ffdd00"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "LASK Linz": {
 "barwy": [
@@ -40232,6 +40701,7 @@
 "q": ""
 },
 "LKS Marcinowice": {
+"bezTytulu": true,
 "q": ""
 },
 "LOSC Lille": {
@@ -40263,12 +40733,14 @@
 "zrodloBarw": "dbpedia"
 },
 "LSG Elmenhorst": {
+"bezTytulu": true,
 "q": ""
 },
 "LZS Olszowa (k. Kępna)": {
 "q": ""
 },
 "La Camillienne": {
+"bezTytulu": true,
 "q": ""
 },
 "La Equidad": {
@@ -40317,29 +40789,39 @@
 "zrodloBarw": "enwiki"
 },
 "La U Universitarios": {
-"barwy": [],
+"barwy": [
+"#ffffff",
+"#81b9f1"
+],
 "enwiki": "",
 "kraj": "Kostaryka",
 "logo": "",
 "q": "Q30374676",
 "rok": 2019,
 "typ": "Q476028",
-"wariant": "La U Universitarios"
+"wariant": "La U Universitarios",
+"zrodloBarw": "enwiki"
 },
 "LaLiga Academy": {
+"bezTytulu": true,
 "q": ""
 },
 "Lahden Reipas": {
-"barwy": [],
+"barwy": [
+"#ff6600",
+"#000000"
+],
 "enwiki": "",
 "kraj": "Finlandia",
 "logo": "",
 "q": "Q3826148",
 "rok": 1891,
 "typ": "Q476028",
-"wariant": "Lahden Reipas"
+"wariant": "Lahden Reipas",
+"zrodloBarw": "enwiki"
 },
 "Lakika FC": {
+"bezTytulu": true,
 "q": ""
 },
 "Lancaster City F.C.": {
@@ -40661,6 +41143,7 @@
 "q": ""
 },
 "Legion Radom": {
+"bezTytulu": true,
 "q": ""
 },
 "Legionovia": {
@@ -40926,6 +41409,7 @@
 },
 "Lichtenrader BC 25": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Niemcy",
 "logo": "",
@@ -40936,6 +41420,7 @@
 },
 "Lidköpings FK": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Szwecja",
 "logo": "",
@@ -40948,6 +41433,7 @@
 "q": ""
 },
 "Lieferinger SV": {
+"bezTytulu": true,
 "q": ""
 },
 "Lierse Kempenzonen": {
@@ -41044,14 +41530,18 @@
 "q": ""
 },
 "Limerick F.C.": {
-"barwy": [],
+"barwy": [
+"#0000dd",
+"#ffffff"
+],
 "enwiki": "",
 "kraj": "Irlandia",
 "logo": "",
 "q": "Q1825475",
 "rok": 2007,
 "typ": "Q476028",
-"wariant": "Limerick F.C."
+"wariant": "Limerick F.C.",
+"zrodloBarw": "enwiki"
 },
 "Limoges FC": {
 "barwy": [
@@ -41708,6 +42198,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Lublinianka Wieniawa Lublin": {
+"bezTytulu": true,
 "q": ""
 },
 "Luboń Skomielna Biała": {
@@ -41747,7 +42238,12 @@
 "q": ""
 },
 "Luftëtari FC": {
-"q": ""
+"barwy": [
+"#0000d7",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Luftëtari Gjirokastër": {
 "barwy": [
@@ -42124,6 +42620,7 @@
 "q": ""
 },
 "MFA Mukaczewo": {
+"bezTytulu": true,
 "q": ""
 },
 "MFA Munkacs Mukacheve": {
@@ -42406,6 +42903,7 @@
 "q": ""
 },
 "MKS Kolbuszowa": {
+"bezTytulu": true,
 "q": ""
 },
 "MKS Kutno": {
@@ -42486,6 +42984,7 @@
 "zrodloBarw": "dbpedia"
 },
 "MOSM Tychy": {
+"bezTytulu": true,
 "q": ""
 },
 "MOSP Jagiellonia Białystok": {
@@ -42499,6 +42998,7 @@
 "wariant": "MOSP Jagiellonia Białystok"
 },
 "MOSiR Bochnia": {
+"bezTytulu": true,
 "q": ""
 },
 "MOSiR Jastrzębie Zdrój": {
@@ -42511,6 +43011,7 @@
 "q": ""
 },
 "MOSiR Opole": {
+"bezTytulu": true,
 "q": ""
 },
 "MOİK Baku": {
@@ -42778,6 +43279,7 @@
 "q": ""
 },
 "Maccabi Natanja": {
+"bezTytulu": true,
 "q": ""
 },
 "Maccabi Netanja": {
@@ -42882,7 +43384,12 @@
 "q": ""
 },
 "Macclesfield Town FC": {
-"q": ""
+"barwy": [
+"#0000ff",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Machida Zelvia": {
 "barwy": [
@@ -43291,6 +43798,7 @@
 "wariant": "Marseille"
 },
 "Masaka Sunshine": {
+"bezTytulu": true,
 "q": ""
 },
 "Mashʼal Muborak": {
@@ -43689,7 +44197,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Mezőkövesdi SE": {
-"q": ""
+"barwy": [
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Miami FC": {
 "barwy": [
@@ -43745,6 +44257,7 @@
 "wariant": "Middlesbrough FC"
 },
 "Miedzanka Miedzna": {
+"bezTytulu": true,
 "q": ""
 },
 "Mieszko Piast Cieszyn": {
@@ -44180,6 +44693,7 @@
 "wariant": "Monza"
 },
 "Moorthorpe Rangers JFC": {
+"bezTytulu": true,
 "q": ""
 },
 "Moralo CP": {
@@ -45195,7 +45709,12 @@
 "zrodloBarw": "dbpedia"
 },
 "NK Kranj": {
-"q": ""
+"barwy": [
+"#e00000",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "NK Krka": {
 "barwy": [
@@ -45237,12 +45756,23 @@
 "zrodloBarw": "dbpedia"
 },
 "NK Krško Posavje": {
-"q": ""
+"barwy": [
+"#62cb55",
+"#074e3e"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "NK Kustošija": {
-"q": ""
+"barwy": [
+"#b0903d",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "NK Kustošija (Zagrzeb)": {
+"bezTytulu": true,
 "q": ""
 },
 "NK Lokomotiva": {
@@ -45734,6 +46264,7 @@
 "zrodloBarw": "dbpedia"
 },
 "NK Tehničar 1974 (Cvetkovec)": {
+"bezTytulu": true,
 "q": ""
 },
 "NK Tolmin": {
@@ -45752,6 +46283,7 @@
 },
 "NK Tondach (Bedekovčina)": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Chorwacja",
 "logo": "",
@@ -46375,7 +46907,12 @@
 "wariant": "Neftçi Baku"
 },
 "Neftçi PFK": {
-"q": ""
+"barwy": [
+"#000000",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Neos Amfilochos F.C.": {
 "barwy": [],
@@ -46395,7 +46932,12 @@
 "q": ""
 },
 "Nest-Sotra Fotball": {
-"q": ""
+"barwy": [
+"#009900",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Neuchâtel Xamax FCS": {
 "barwy": [
@@ -46411,6 +46953,7 @@
 "wariant": "Neuchâtel Xamax FCS"
 },
 "New England Patriots": {
+"bezTytulu": true,
 "q": ""
 },
 "New England Revolution": {
@@ -46672,7 +47215,11 @@
 "wariant": "Newport County A.F.C."
 },
 "Newry City F.C.": {
-"q": ""
+"barwy": [
+"#010ec4"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Newtown A.F.C.": {
 "barwy": [
@@ -46784,7 +47331,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Nippon TV Tokyo Verdy Beleza": {
-"q": ""
+"barwy": [
+"#008000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Niğde Anadolu FK": {
 "barwy": [
@@ -47387,7 +47938,12 @@
 "q": ""
 },
 "OFC Pirin Blagoevgrad": {
-"q": ""
+"barwy": [
+"#008800",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "OFI": {
 "barwy": [
@@ -47635,6 +48191,7 @@
 "q": ""
 },
 "Oakwood SC (Glastonbury)": {
+"bezTytulu": true,
 "q": ""
 },
 "Odd Grenland": {
@@ -47722,6 +48279,7 @@
 "q": ""
 },
 "Okean Dniepropietrowsk": {
+"bezTytulu": true,
 "q": ""
 },
 "Okżetpes Kokczetaw": {
@@ -47801,6 +48359,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Olimpijczyk Kwakowo": {
+"bezTytulu": true,
 "q": ""
 },
 "Olimpik Donieck": {
@@ -47817,6 +48376,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Olimpik Junior Kombinat Tirana": {
+"bezTytulu": true,
 "q": ""
 },
 "Olimps": {
@@ -47865,7 +48425,12 @@
 "wariant": "Olympiacos F.C."
 },
 "Olympiacos Volos F.C.": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#ef0000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Olympiakos Nicosia": {
 "barwy": [
@@ -48166,9 +48731,11 @@
 "q": ""
 },
 "Orbi Tbilisi": {
+"bezTytulu": true,
 "q": ""
 },
 "Orbita Bukowno": {
+"bezTytulu": true,
 "q": ""
 },
 "Ordabasy Szymkent": {
@@ -48261,15 +48828,18 @@
 "q": ""
 },
 "Orlik 14 Radom": {
+"bezTytulu": true,
 "q": ""
 },
 "Orlik Prudnik": {
+"bezTytulu": true,
 "q": ""
 },
 "Orlik Przemyśl": {
 "q": ""
 },
 "Orliki Jezierzyce": {
+"bezTytulu": true,
 "q": ""
 },
 "Orsomarso": {
@@ -48590,6 +49160,7 @@
 "wariant": "PAE Atromitos"
 },
 "PAE Chaniá": {
+"bezTytulu": true,
 "q": ""
 },
 "PAE Ergotelis": {
@@ -48990,12 +49561,18 @@
 "wariant": "PK-35 Vantaa"
 },
 "PK-37": {
-"q": ""
+"barwy": [
+"#0000ff",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "PKS Albertus Kraków": {
 "q": ""
 },
 "PKS Makowiec": {
+"bezTytulu": true,
 "q": ""
 },
 "PKS Łany": {
@@ -49080,6 +49657,7 @@
 "wariant": "PSV Nürnberg"
 },
 "Padideh Sari": {
+"bezTytulu": true,
 "q": ""
 },
 "Padroense FC": {
@@ -49120,7 +49698,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Pakhtakor FC": {
-"q": ""
+"barwy": [
+"#000066"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Pakhtakor Tashkent": {
 "q": ""
@@ -49693,6 +50275,7 @@
 "q": ""
 },
 "Pegaz Drobin": {
+"bezTytulu": true,
 "q": ""
 },
 "Pelister Bitola": {
@@ -50042,6 +50625,7 @@
 "q": ""
 },
 "Piast Leszczyny (Czerwionka-Leszczyny)": {
+"bezTytulu": true,
 "q": ""
 },
 "Piast Olszyny": {
@@ -50391,9 +50975,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Polfa Tarchomin (Warszawa)": {
+"bezTytulu": true,
 "q": ""
 },
 "Polisportiva Aurora Legnaro ASD": {
+"bezTytulu": true,
 "q": ""
 },
 "Polissia Żytomierz": {
@@ -51093,7 +51679,12 @@
 "q": ""
 },
 "Pärnu Vaprus": {
-"q": ""
+"barwy": [
+"#ffff00",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Pécsi MFC": {
 "barwy": [
@@ -51695,9 +52286,11 @@
 "zrodloBarw": "dbpedia"
 },
 "RKP Rybnik": {
+"bezTytulu": true,
 "q": ""
 },
 "RMSK Cidlina Nový Bydžov": {
+"bezTytulu": true,
 "q": ""
 },
 "RNK Split": {
@@ -52870,6 +53463,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Regal Sport Bukareszt": {
+"bezTytulu": true,
 "q": ""
 },
 "Reggina": {
@@ -52889,14 +53483,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Reipas Lahti": {
-"barwy": [],
+"barwy": [
+"#ff6600",
+"#000000"
+],
 "enwiki": "",
 "kraj": "Finlandia",
 "logo": "",
 "q": "Q3826148",
 "rok": 1891,
 "typ": "Q476028",
-"wariant": "Reipas Lahti"
+"wariant": "Reipas Lahti",
+"zrodloBarw": "enwiki"
 },
 "Remo Belém": {
 "barwy": [
@@ -53612,7 +54210,12 @@
 "wariant": "Royal Excelsior Virton"
 },
 "Royal FC Mandel United": {
-"q": ""
+"barwy": [
+"#ff0000",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Royal Knokke": {
 "barwy": [],
@@ -54431,9 +55034,11 @@
 "zrodloBarw": "dbpedia"
 },
 "SC Accra": {
+"bezTytulu": true,
 "q": ""
 },
 "SC Arcozelo": {
+"bezTytulu": true,
 "q": ""
 },
 "SC Aubagne Air Bel": {
@@ -54479,7 +55084,12 @@
 "zrodloBarw": "dbpedia"
 },
 "SC Besa Pejë": {
-"q": ""
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "SC Bonifika": {
 "barwy": [
@@ -54495,6 +55105,7 @@
 "zrodloBarw": "dbpedia"
 },
 "SC Bruck/Mur": {
+"bezTytulu": true,
 "q": ""
 },
 "SC Brühl": {
@@ -54525,6 +55136,7 @@
 },
 "SC Celoricense": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Portugalia",
 "logo": "",
@@ -54650,9 +55262,15 @@
 "zrodloBarw": "dbpedia"
 },
 "SC Kuopio Futis-98": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "SC Malesherbois": {
+"bezTytulu": true,
 "q": ""
 },
 "SC Maria da Fonte": {
@@ -54760,6 +55378,7 @@
 "zrodloBarw": "dbpedia"
 },
 "SC Sankt Peter-Freienstein": {
+"bezTytulu": true,
 "q": ""
 },
 "SC Schiltigheim": {
@@ -54892,6 +55511,7 @@
 },
 "SCDR Galicia de Caranza": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Hiszpania",
 "logo": "",
@@ -55132,7 +55752,12 @@
 "q": ""
 },
 "SFC Etar Veliko Tarnovo": {
-"q": ""
+"barwy": [
+"#6600bb",
+"#5f00b6"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "SFC Opava": {
 "barwy": [
@@ -55309,9 +55934,11 @@
 "zrodloBarw": "dbpedia"
 },
 "SK Eggenburg": {
+"bezTytulu": true,
 "q": ""
 },
 "SK FŠ Třebíč": {
+"bezTytulu": true,
 "q": ""
 },
 "SK Gjøvik-Lyn": {
@@ -55396,7 +56023,12 @@
 "zrodloBarw": "enwiki"
 },
 "SK Niederösterreich Sankt Pölten": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "SK Norczi Dinamoeli Tbilisi": {
 "barwy": [
@@ -55770,10 +56402,12 @@
 "wariant": "SO Romorantin"
 },
 "SOL": {
+"bezTytulu": true,
 "q": ""
 },
 "SOL FC": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Wybrzeże Kości Słoniowej",
 "logo": "",
@@ -55783,6 +56417,7 @@
 "wariant": "SOL FC"
 },
 "SP Milicz": {
+"bezTytulu": true,
 "q": ""
 },
 "SP Tre Penne": {
@@ -55825,6 +56460,7 @@
 },
 "SR Donaufeld Wien": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Austria",
 "logo": "",
@@ -55951,9 +56587,14 @@
 "q": ""
 },
 "SSD Ischia Calcio": {
-"q": ""
+"barwy": [
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "SSD Montefano Calcio": {
+"bezTytulu": true,
 "q": ""
 },
 "SSM Wisła Płock": {
@@ -56034,10 +56675,12 @@
 "q": ""
 },
 "SV Allerheiligen": {
+"bezTytulu": true,
 "q": ""
 },
 "SV Anger": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Austria",
 "logo": "",
@@ -56061,6 +56704,7 @@
 "zrodloBarw": "dbpedia"
 },
 "SV Bommern 05": {
+"bezTytulu": true,
 "q": ""
 },
 "SV Böblingen": {
@@ -56100,6 +56744,7 @@
 "wariant": "SV Drochtersen/Assel"
 },
 "SV Eberau": {
+"bezTytulu": true,
 "q": ""
 },
 "SV Eintracht Trier 05": {
@@ -56132,6 +56777,7 @@
 },
 "SV Fügen": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Austria",
 "logo": "",
@@ -56164,9 +56810,11 @@
 "wariant": "SV Grödig"
 },
 "SV Herbede 1916": {
+"bezTytulu": true,
 "q": ""
 },
 "SV Hinterberg/Leoben": {
+"bezTytulu": true,
 "q": ""
 },
 "SV Horn": {
@@ -56446,7 +57094,11 @@
 "zrodloBarw": "dbpedia"
 },
 "SZEOL SC": {
-"q": ""
+"barwy": [
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Sabadell": {
 "q": ""
@@ -56520,9 +57172,11 @@
 "q": ""
 },
 "Saint Josephs Boys AFC": {
+"bezTytulu": true,
 "q": ""
 },
 "Saint Mirren FC": {
+"bezTytulu": true,
 "q": ""
 },
 "Saipa Karadż": {
@@ -56837,7 +57491,11 @@
 "q": ""
 },
 "San Ġwann F.C.": {
-"q": ""
+"barwy": [
+"#ffff00"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Sancaktepe FC": {
 "barwy": [
@@ -57232,7 +57890,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Sektzia Ness Ziona F.C.": {
-"q": ""
+"barwy": [
+"#ff7800"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Senglea Athletic F.C.": {
 "barwy": [
@@ -57252,6 +57914,7 @@
 "q": ""
 },
 "Senshu University Tamana High School": {
+"bezTytulu": true,
 "q": ""
 },
 "Seongnam FC": {
@@ -57352,6 +58015,7 @@
 "q": ""
 },
 "Sered": {
+"bezTytulu": true,
 "q": ""
 },
 "Seregno Calcio": {
@@ -57492,7 +58156,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Sevan FC": {
-"q": ""
+"barwy": [
+"#0000ff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Sevilla Atlético": {
 "barwy": [
@@ -57716,7 +58384,11 @@
 "q": ""
 },
 "Shirak SC": {
-"q": ""
+"barwy": [
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Shkumbini Peqin": {
 "barwy": [
@@ -57812,6 +58484,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Sibir Nowosybirsk": {
+"bezTytulu": true,
 "q": ""
 },
 "Sidos FC": {
@@ -57896,6 +58569,7 @@
 "q": ""
 },
 "Silesia Katowice": {
+"bezTytulu": true,
 "q": ""
 },
 "Silesia Piekary Śląskie": {
@@ -58173,6 +58847,7 @@
 },
 "Slavia Prag B": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Czechy",
 "logo": "",
@@ -58383,6 +59058,7 @@
 "zrodloBarw": "enwiki"
 },
 "Soccer Ropczyce": {
+"bezTytulu": true,
 "q": ""
 },
 "Sochaux": {
@@ -58607,6 +59283,7 @@
 "zrodloBarw": "dbpedia"
 },
 "South Gloucestershire and Stroud College": {
+"bezTytulu": true,
 "q": ""
 },
 "South Shields F.C.": {
@@ -59019,6 +59696,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Spisz Krempachy": {
+"bezTytulu": true,
 "q": ""
 },
 "Sport Benfica e Castelo Branco": {
@@ -59329,6 +60007,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Sprint Katowice": {
+"bezTytulu": true,
 "q": ""
 },
 "St Albans City F.C.": {
@@ -59741,6 +60420,7 @@
 },
 "Stade de Vallauris": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Francja",
 "logo": "",
@@ -59844,6 +60524,7 @@
 "q": ""
 },
 "Stará Ľubovňa Redfox FC": {
+"bezTytulu": true,
 "q": ""
 },
 "Steaua Bukareszt": {
@@ -60282,6 +60963,7 @@
 "q": ""
 },
 "Supreme Kings": {
+"bezTytulu": true,
 "q": ""
 },
 "Surxon Termez": {
@@ -60620,6 +61302,7 @@
 "wariant": "Szirak Giumri"
 },
 "Szok Bojanowo": {
+"bezTytulu": true,
 "q": ""
 },
 "Szombathelyi Haladás": {
@@ -60873,6 +61556,7 @@
 "wariant": "TB/FC Suðuroy/Royn"
 },
 "TJ Baník Stochov": {
+"bezTytulu": true,
 "q": ""
 },
 "TJ Jiskra Domažlice": {
@@ -60900,6 +61584,7 @@
 "wariant": "TJ Slavoj Boleráz"
 },
 "TJ Sokol Rosice nad Labem": {
+"bezTytulu": true,
 "q": ""
 },
 "TJ Tatran Bohunice (Brno)": {
@@ -61044,6 +61729,7 @@
 },
 "TSG Wieseck": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Niemcy",
 "logo": "TSG Wieseck.png",
@@ -61191,7 +61877,12 @@
 "wariant": "TSV München von 1860"
 },
 "TVMK Tallinn": {
-"q": ""
+"barwy": [
+"#1941a5",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Taastrup FC": {
 "barwy": [
@@ -61544,6 +62235,7 @@
 "q": ""
 },
 "Tbilisi": {
+"bezTytulu": true,
 "q": ""
 },
 "Tchadense": {
@@ -61557,6 +62249,7 @@
 "wariant": "Tchadense"
 },
 "Team Aargau": {
+"bezTytulu": true,
 "q": ""
 },
 "Team Aargau U-21": {
@@ -61741,6 +62434,7 @@
 "wariant": "Teuta Durrës"
 },
 "Texas A&M Aggies football": {
+"bezTytulu": true,
 "q": ""
 },
 "Thai Honda F.C.": {
@@ -62094,6 +62788,7 @@
 },
 "Toreros Fútbol Club": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Ekwador",
 "logo": "",
@@ -62441,6 +63136,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Trepça Mitrovicë": {
+"bezTytulu": true,
 "q": ""
 },
 "Triglia Rafinas": {
@@ -62465,6 +63161,7 @@
 },
 "Trollhättans FK": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Szwecja",
 "logo": "",
@@ -62541,6 +63238,7 @@
 "zrodloBarw": "enwiki"
 },
 "TuS Heiligenkreuz am Waasen": {
+"bezTytulu": true,
 "q": ""
 },
 "Tudelano": {
@@ -62784,7 +63482,12 @@
 "wariant": "U.S. Alessandria Calcio 1912"
 },
 "U.S. Anconitana A.S.D.": {
-"q": ""
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "U.S. Arezzo": {
 "barwy": [
@@ -62812,6 +63515,7 @@
 },
 "U.S. Breno": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Włochy",
 "logo": "Breno Calcio Logo 2024.png",
@@ -63025,6 +63729,7 @@
 "zrodloBarw": "dbpedia"
 },
 "UB Catalònia": {
+"bezTytulu": true,
 "q": ""
 },
 "UB Lebrijana": {
@@ -63500,14 +64205,17 @@
 "zrodloBarw": "enwiki"
 },
 "UE Llagostera": {
-"barwy": [],
+"barwy": [
+"#0000ff"
+],
 "enwiki": "",
 "kraj": "Hiszpania",
 "logo": "",
 "q": "Q124751432",
 "rok": 1947,
 "typ": "Q476028",
-"wariant": "UE Llagostera"
+"wariant": "UE Llagostera",
+"zrodloBarw": "enwiki"
 },
 "UE Lleida": {
 "barwy": [
@@ -63538,6 +64246,7 @@
 "zrodloBarw": "dbpedia"
 },
 "UE Quart": {
+"bezTytulu": true,
 "q": ""
 },
 "UE Rapitenca": {
@@ -63644,12 +64353,14 @@
 "q": ""
 },
 "UKS 7 Szczecinek": {
+"bezTytulu": true,
 "q": ""
 },
 "UKS AP Falubaz Zielona Góra": {
 "q": ""
 },
 "UKS Cieszyn": {
+"bezTytulu": true,
 "q": ""
 },
 "UKS Cisowa (Gdynia)": {
@@ -63662,12 +64373,14 @@
 "q": ""
 },
 "UKS GOSiR Stare Babice": {
+"bezTytulu": true,
 "q": ""
 },
 "UKS Kazimierz NSF Niepołomice": {
 "q": ""
 },
 "UKS MOSiR Lipno": {
+"bezTytulu": true,
 "q": ""
 },
 "UKS Pieńsk": {
@@ -63683,12 +64396,14 @@
 "q": ""
 },
 "UKS SPS Wola": {
+"bezTytulu": true,
 "q": ""
 },
 "UKS Szopienice (Katowice)": {
 "q": ""
 },
 "UKS Torzym": {
+"bezTytulu": true,
 "q": ""
 },
 "UM Escobedo": {
@@ -63715,9 +64430,11 @@
 "wariant": "UMF Grindavík"
 },
 "UMKS \"3\" Czechowice-Dziedzice": {
+"bezTytulu": true,
 "q": ""
 },
 "UMKS Piaseczno": {
+"bezTytulu": true,
 "q": ""
 },
 "UR Namur": {
@@ -63774,9 +64491,15 @@
 "zrodloBarw": "dbpedia"
 },
 "US Angri Calcio 1927 ASD": {
-"q": ""
+"barwy": [
+"#888888",
+"#ff0000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "US Arcella": {
+"bezTytulu": true,
 "q": ""
 },
 "US Avellino": {
@@ -63848,6 +64571,7 @@
 "wariant": "US Boulogne Côte d'Opale"
 },
 "US Capistrello": {
+"bezTytulu": true,
 "q": ""
 },
 "US Catanzaro": {
@@ -63866,6 +64590,7 @@
 },
 "US Chauny": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Francja",
 "logo": "",
@@ -63954,6 +64679,7 @@
 "zrodloBarw": "enwiki"
 },
 "US Goëlly": {
+"bezTytulu": true,
 "q": ""
 },
 "US Granville": {
@@ -63999,14 +64725,18 @@
 "zrodloBarw": "dbpedia"
 },
 "US Ivry": {
-"barwy": [],
+"barwy": [
+"#ff0000",
+"#000000"
+],
 "enwiki": "",
 "kraj": "Francja",
 "logo": "",
 "q": "Q3550531",
 "rok": 1919,
 "typ": "Q476028",
-"wariant": "US Ivry"
+"wariant": "US Ivry",
+"zrodloBarw": "enwiki"
 },
 "US Le Pontet": {
 "barwy": [
@@ -64312,10 +65042,16 @@
 "wariant": "USC Kita"
 },
 "USC Perchtoldsdorf": {
+"bezTytulu": true,
 "q": ""
 },
 "USD Città di Fasano": {
-"q": ""
+"barwy": [
+"#ffffff",
+"#111111"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "USD Novese": {
 "barwy": [
@@ -64384,6 +65120,7 @@
 "wariant": "USM Alger"
 },
 "USV Atzenbrugg/Heiligeneich": {
+"bezTytulu": true,
 "q": ""
 },
 "USV Eschen/Mauren": {
@@ -64435,6 +65172,7 @@
 "zrodloBarw": "dbpedia"
 },
 "UVS Leiden": {
+"bezTytulu": true,
 "q": ""
 },
 "Udinese": {
@@ -64580,14 +65318,18 @@
 "q": ""
 },
 "Ungmennafélagið Afturelding": {
-"barwy": [],
+"barwy": [
+"#ee0000",
+"#0039a6"
+],
 "enwiki": "",
 "kraj": "Islandia",
 "logo": "",
 "q": "Q923238",
 "rok": 1909,
 "typ": "Q476028",
-"wariant": "Ungmennafélagið Afturelding"
+"wariant": "Ungmennafélagið Afturelding",
+"zrodloBarw": "enwiki"
 },
 "Ungmennafélagið Fjölnir": {
 "barwy": [
@@ -64641,7 +65383,11 @@
 "q": ""
 },
 "Union Namur Fosses-La-Ville": {
-"q": ""
+"barwy": [
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Union Sankt Florian": {
 "barwy": [],
@@ -64747,7 +65493,11 @@
 "zrodloBarw": "dbpedia"
 },
 "Univassouras Artsul Futebol Clube": {
-"q": ""
+"barwy": [
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Universidad Católica": {
 "q": ""
@@ -64822,6 +65572,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Universidad de San Martín de Porres": {
+"bezTytulu": true,
 "q": ""
 },
 "Universitario Lima": {
@@ -64918,6 +65669,7 @@
 "q": ""
 },
 "União FC Almeirim": {
+"bezTytulu": true,
 "q": ""
 },
 "União Leiria": {
@@ -65116,7 +65868,12 @@
 "zrodloBarw": "dbpedia"
 },
 "VV Spijkenisse": {
-"q": ""
+"barwy": [
+"#009000",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "VVV Venlo": {
 "q": ""
@@ -65495,7 +66252,12 @@
 "q": ""
 },
 "Vasalund IF": {
-"q": ""
+"barwy": [
+"#ff0000",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Vasalunds IF": {
 "barwy": [
@@ -65618,14 +66380,18 @@
 "zrodloBarw": "dbpedia"
 },
 "Vera Cruz Futebol Clube": {
-"barwy": [],
+"barwy": [
+"#000000",
+"#ffffff"
+],
 "enwiki": "",
 "kraj": "Brazylia",
 "logo": "",
 "q": "Q10389765",
 "rok": 0,
 "typ": "Q476028",
-"wariant": "Vera Cruz Futebol Clube"
+"wariant": "Vera Cruz Futebol Clube",
+"zrodloBarw": "enwiki"
 },
 "Veranópolis Esporte Clube Recreativo e Cultural": {
 "barwy": [
@@ -65709,6 +66475,7 @@
 },
 "VfB 03 Hilden": {
 "barwy": [],
+"bezKitu": true,
 "enwiki": "",
 "kraj": "Niemcy",
 "logo": "",
@@ -65963,7 +66730,12 @@
 "zrodloBarw": "dbpedia"
 },
 "Viitorul Constanța": {
-"q": ""
+"barwy": [
+"#1485ef",
+"#000000"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Viitorul Domnești": {
 "barwy": [],
@@ -66225,6 +66997,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Vision FC": {
+"bezTytulu": true,
 "q": ""
 },
 "Visnjevac": {
@@ -66425,14 +67198,18 @@
 "wariant": "Vllaznia Szkodra"
 },
 "Volda TI": {
-"barwy": [],
+"barwy": [
+"#006633",
+"#000000"
+],
 "enwiki": "",
 "kraj": "Norwegia",
 "logo": "",
 "q": "Q4574995",
 "rok": 1899,
 "typ": "Q476028",
-"wariant": "Volda TI"
+"wariant": "Volda TI",
+"zrodloBarw": "enwiki"
 },
 "Volos F.C.": {
 "barwy": [
@@ -66690,6 +67467,7 @@
 "zrodloBarw": "dbpedia"
 },
 "WAPN Warszawa": {
+"bezTytulu": true,
 "q": ""
 },
 "WOSiR Wyszków": {
@@ -66792,6 +67570,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Waleczni Olszewo-Borki": {
+"bezTytulu": true,
 "q": ""
 },
 "Walldorf": {
@@ -67863,9 +68642,11 @@
 "zrodloBarw": "enwiki"
 },
 "Yale Bulldogs": {
+"bezTytulu": true,
 "q": ""
 },
 "Yamanashi Gakuin High School": {
+"bezTytulu": true,
 "q": ""
 },
 "Yate Town F.C.": {
@@ -67951,6 +68732,7 @@
 "zrodloBarw": "enwiki"
 },
 "Yeşil Bursa": {
+"bezTytulu": true,
 "q": ""
 },
 "Yokohama F. Marinos": {
@@ -68039,7 +68821,12 @@
 "zrodloBarw": "dbpedia"
 },
 "Young Reds Antwerp": {
-"q": ""
+"barwy": [
+"#ff0000",
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Young Violets Austria Wien": {
 "barwy": [],
@@ -68662,6 +69449,7 @@
 "q": ""
 },
 "{{ill": {
+"bezTytulu": true,
 "q": ""
 },
 "Águilas CF": {
@@ -68839,6 +69627,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Énossis Néon Paralimníou": {
+"bezTytulu": true,
 "q": ""
 },
 "Étoile Carouge FC": {
@@ -68941,7 +69730,11 @@
 "wariant": "ÍBV Vestmannaeyjar"
 },
 "ÍBV men's football": {
-"q": ""
+"barwy": [
+"#ffffff"
+],
+"q": "",
+"zrodloBarw": "enwiki"
 },
 "Ítróttarfelag Fuglafjarðar": {
 "barwy": [
@@ -69127,6 +69920,7 @@
 "zrodloBarw": "dbpedia"
 },
 "Ümraniyespor Kulübü": {
+"bezTytulu": true,
 "q": ""
 },
 "Þróttur Reykjavík": {
@@ -69204,6 +69998,7 @@
 "wariant": "İstanbulspor A.Ş."
 },
 "İstanbulspor Kulübü": {
+"bezTytulu": true,
 "q": ""
 },
 "ŁAF Łódź": {

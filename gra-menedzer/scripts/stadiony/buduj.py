@@ -204,7 +204,7 @@ def kontrola(kluby, obiekty, status, a):
         if z == 'blad_sieci': wiersze.append(f'błąd sieci: {n}'); continue
         dz = lokalizacja.podejrzany(k, z['lat'], z['lon']) if z else None
         blisko_starego = z and _odl((z['lat'], z['lon']), (o['lat'], o['lon'])) < 2500
-        if z and (dz is None or z.get('pewnosc') == 'pewna' or blisko_starego):
+        if z and (dz is None or dz < d - 2000 or blisko_starego):  # nowa lokalizacja musi być bliżej gminy (albo potwierdzać starą)
             if blisko_starego:
                 wiersze.append(f'zostaje ({d / 1000:.0f} km od gminy {k.get("gmina")} — lokalizacja potwierdzona v2: {z["typ"]}; do sprawdzenia gmina w przynależności): {n}')
                 o['gmina_niezgodna'] = round(d / 1000); continue
@@ -245,6 +245,7 @@ def main():
     g.add_argument('--kluby', nargs='+', help='tylko wskazane kluby (nazwy jak w grze)')
     g.add_argument('--kontrola', action='store_true', help='stadiony dalej niż 25 km od gminy klubu (przynależność TERYT): zlokalizuj ponownie (v2)')
     ap.add_argument('--odswiez', action='store_true', help='pobierz ponownie także kluby, które mają dane')
+    ap.add_argument('--od-nowa', action='store_true', help='z --kluby: zapomnij dotychczasową lokalizację i zlokalizuj od nowa (v2)')
     ap.add_argument('--ponow', action='store_true', help='spróbuj ponownie klubów oznaczonych jako nieznalezione')
     ap.add_argument('--max-minut', type=float, default=0, help='limit czasu (po nim kończy bieżące kluby i zapisuje)')
     ap.add_argument('--watki', type=int, default=3)
@@ -258,6 +259,13 @@ def main():
         log(f'przekodowano {n}; otoczenie: {razem} klubów, {rozm / 1e6:.2f} MB; kształty: {ks}, obiekty: {ob}'); return
     if a.kontrola:
         kontrola(kluby, obiekty, status, a); return
+    if a.kluby and a.od_nowa:
+        ot = koduj.wczytaj_otoczenie()
+        for n in a.kluby:
+            obiekty.pop(n, None); ot.pop(n, None); status.pop(n, None)
+            raw = os.path.join(RAW, klucz(n) + '.json')
+            if os.path.exists(raw): os.remove(raw)
+        koduj.zapisz_otoczenie(ot)
     maja = set(koduj.wczytaj_otoczenie()); _maja.update(maja)
     ile = lokalizacja.kluby_w_miejscowosci(kluby)
     if a.woj: wybor = [k for k in kluby if k['woj'] == a.woj]
