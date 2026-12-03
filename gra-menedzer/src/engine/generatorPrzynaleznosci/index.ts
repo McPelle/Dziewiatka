@@ -326,3 +326,15 @@ export function zapewnijPrzynaleznosc(s: StanGry): number {
   }
   return n;
 }
+
+/** Inne grupy TEJ SAMEJ klasy, w których klub może grać zgodnie z przynależnością (jego podokręg/jednostka, jego ZPN) —
+ *  do przeniesienia nadmiarowej drużyny z przepełnionej grupy (wydział gier ustala skład grup po zgłoszeniach).
+ *  Kolejność: grupy wskazane nazwą jednostki klubu, potem obejmujące ją; w każdej `kluby` = liczebność wg danych 2026/27. */
+export function inneGrupyJednostki(k: KlubWe, nazwaLigi: string): { nazwa: string; kluby: number }[] {
+  const p = przynaleznoscKlubu(k); if (!p) return [];
+  const W = drzewo(); const w = W.get(nazwaLigi); if (!w || !w.rodzaj) return [];
+  const jedn = new Set(rozwin([p.jednostka]));
+  const kand = [...W.values()].filter((x) => x.nazwa !== nazwaLigi && x.poziom === w.poziom && x.woj === p.woj && x.rodzaj === w.rodzaj && [...jedn].some((j) => x.S.has(j)));
+  const zNazwa = (x: Wezel) => ([...jedn].some((j) => x.T.has(j)) ? 0 : 1);
+  return kand.sort((a, b) => zNazwa(a) - zNazwa(b) || a.kluby.length - b.kluby.length || a.nazwa.localeCompare(b.nazwa)).map((x) => ({ nazwa: x.nazwa, kluby: x.kluby.length }));
+}

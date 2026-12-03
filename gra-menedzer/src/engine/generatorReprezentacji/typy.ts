@@ -93,6 +93,7 @@ export interface ZgrupowanieR {
   miejsce?: string;
   obowiazkowe: boolean; // okno FIFA/turniej (art. 1 zał. 1 RSTP FIFA) — klub musi zwolnić zawodnika
   powolani?: PowolanyR[];
+  /** szeroka kadra (lista wstępna) — tylko przed turniejami finałowymi; `powolani` to kadra wąska (ostateczna) + lista rezerwowa */ szeroka?: string[];
   zwolnieni?: { id: string; powod: string }[]; // odesłani do klubów (uraz, prośba klubu, zwolnienie z obowiązku)
   zakonczone?: boolean;
   kapitan?: string;

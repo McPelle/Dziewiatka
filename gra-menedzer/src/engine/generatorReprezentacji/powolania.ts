@@ -26,7 +26,7 @@ function zajeci(st: StanReprezentacji, zg: ZgrupowanieR): Set<string> {
 }
 
 /** Automatyczny wybór kadry (asystent selekcjonera / sztab PZPN). */
-export function wybierzKadre(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, rJ: number): { powolani: PowolanyR[]; pominieci: { k: Kandydat; powod: string }[] } {
+export function wybierzKadre(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, rJ: number): { powolani: PowolanyR[]; pominieci: { k: Kandydat; powod: string }[]; szeroka: string[] } {
   const def = KADRY[zg.kat];
   const zaj = zajeci(st, zg);
   const wszyscy = kandydaci(s, st, zg.kat, rJ, zg.od);
@@ -50,7 +50,9 @@ export function wybierzKadre(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR
   const powolani: PowolanyR[] = [...wybor.map((k) => ({ id: k.id, poz: k.poz, klub: k.klub })), ...rez.map((k) => ({ id: k.id, poz: k.poz, klub: k.klub, rez: true }))];
   // pominięci warci wzmianki: dobrzy, ale poza kadrą
   for (const k of dost.filter((x) => !wybor.includes(x)).sort((a, b) => oc.get(b.id)! - oc.get(a.id)!).slice(0, 5)) pominieci.push({ k, powod: "decyzja sztabu" });
-  return { powolani, pominieci };
+  // szeroka kadra (lista wstępna przed turniejem: FIFA MŚ 2026 — 35–55 nazwisk; PZPN publikuje ją przed turniejami) — najlepsi dostępni
+  const szeroka = [...wybor, ...dost.filter((k) => !wybor.includes(k)).sort((a, b) => oc.get(b.id)! - oc.get(a.id)!).slice(0, zg.kat === "A" ? 35 - wybor.length : 30 - wybor.length)].map((k) => k.id);
+  return { powolani, pominieci, szeroka };
 }
 
 /** Ręczny wybór selekcjonera-gracza (UI): lista id → powołani. Kandydaci spoza puli są pomijani. */

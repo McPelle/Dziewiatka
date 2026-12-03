@@ -15,3 +15,7 @@ export { tabelaGrupy, meczeRozgrywek, oknaSezonu, dataSlownie, dataKrotko } from
 export { KADRY, SZTABY, SCIEZKA_PZPN, PREZES_PZPN } from "./dane";
 export { KRAJ, dop, zKrajem, wKraju } from "./kraje";
 export { KATEGORIE, type Kat, type MeczR, type RozgrywkiR, type StanReprezentacji, type ZgrupowanieR, type KadrowiczPoza } from "./typy";
+export { KOMPLETY_2026, HISTORIA_STROJOW, STROJE_KADR, TRZECI_2026, NASTEPNY_CYKL, ZRODLA_STROJOW, strojeKadry, kompletyPola, kompletyBramkarzy, herbKadryUri, kompletNaMecz, strojeRywala, rejestrujStrojeRywali, rozniceBarw, type KompletR, type StrojRywala, type StrojeRywala, type WyborKompletu } from "./stroje";
+export { BIOGRAMY, sztabKadry, wiekOsoby, ZRODLO_SZTABU, type Biogram, type CzlonekSztabu } from "./sztabOsoby";
+export { REGULAMINY, regulaminDla, type Regulamin } from "./regulaminy";
+export { powolaniNaDzien, powolaniaPolskie, naKadrze, rejestrujPowolania, kwalifikujeSieDoPolski, opisPowolania, type PowolanieInfo } from "./powolaniaApi";

@@ -31,10 +31,11 @@ import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
-import { zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci";
+import { inneGrupyJednostki, zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci";
 import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpadkow/liczebnosc";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
-import { ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
+import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
+import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
 import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
 import { rozliczObietnice } from "./rozmowy";
 import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
@@ -2533,11 +2534,22 @@ function nowySezonWlasciwy(s: StanGry) {
     const sufit = LICZEBNOSC_STALA ? liczebnoscRegulaminowa(typowa) : ograniczWzrostGrupy(s.ligi[ost].nazwa, Math.min(typowa + 2, tabele[ost].length + 2), Math.max(typowa, tabele[ost].length));
     const chronieni = new Set([s.mojKlub]);
     const kolejka = [...[...tabele[ost]].reverse(), ...nowe[ost].filter((x) => !tabele[ost].includes(x) && !s.kluby[x]?.rezerwaDla).reverse()];
+    // Wydział gier: nadmiarowa drużyna trafia najpierw do innej grupy tej samej klasy w SWOIM podokręgu (generatorPrzynaleznosci),
+    // jeśli tamta ma miejsce (limit ZPN albo 14); dopiero gdy miejsca nie ma — nie zostaje dopuszczona (poza piramidą).
+    const dodane = new Map<string, number>();
+    const komunikaty: string[] = [];
+    const nazwaOst = s.ligi[ost].nazwa;
     for (const ofiara of kolejka) {
       if (nowe[ost].length <= sufit) break;
       if (chronieni.has(ofiara) || !nowe[ost].includes(ofiara)) continue;
       nowe[ost] = nowe[ost].filter((x) => x !== ofiara); if (!wychodza.includes(ofiara)) wychodza.push(ofiara);
+      const k = s.kluby[ofiara]; if (!k) continue;
+      const gr = inneGrupyJednostki(k, nazwaOst).find((g) => g.kluby + (dodane.get(g.nazwa) ?? 0) < (maksGrupyZpn(g.nazwa) ?? Math.max(14, sufit)));
+      if (gr) { dodane.set(gr.nazwa, (dodane.get(gr.nazwa) ?? 0) + 1); komunikaty.push(`${k.nazwa} → ${oficjalnaLigi(gr.nazwa)}`); }
+      else komunikaty.push(`${k.nazwa} — nie dopuszczony do rozgrywek ligowych w tym sezonie (brak miejsca w grupach podokręgu)`);
     }
+    if (komunikaty.length && nowe[ost].includes(s.mojKlub))
+      wiadomosc(s, `📋 Wydział Gier ZPN: ${oficjalnaLigi(nazwaOst)} liczy w nowym sezonie ${nowe[ost].length} drużyn (więcej nie pozwala regulamin). Decyzje: ${komunikaty.join("; ")}.`);
   }
   // generatorAwansowSpadkow: IX/140 § 2 ust. 7–8 także w najniższej klasie ścieżki — rezerwy, których pierwszy zespół spadł do tej
   // samej grupy, schodzą klasę niżej (klasa C / inna grupa podokręgu — poza symulacją); miejsce zajmuje nowe zgłoszenie z okręgu.

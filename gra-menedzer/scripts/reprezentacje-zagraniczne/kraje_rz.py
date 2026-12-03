@@ -11,7 +11,7 @@ UEFA = [
     ("Mołdawia", "Moldova", "MDA"), ("Czarnogóra", "Montenegro", "MNE"), ("Holandia", "Netherlands", "NED"), ("Macedonia Północna", "North Macedonia", "MKD"),
     ("Irlandia Północna", "Northern Ireland", "NIR"), ("Norwegia", "Norway", "NOR"), ("Polska", "Poland", "POL"), ("Portugalia", "Portugal", "POR"),
     ("Irlandia", "Republic of Ireland", "IRL"), ("Rumunia", "Romania", "ROU"), ("Rosja", "Russia", "RUS"), ("San Marino", "San Marino", "SMR"), ("Szkocja", "Scotland", "SCO"),
-    ("Serbia", "Serbia", "SRB"), ("Słowacja", "Slovakia", "SVK"), ("Słowenia", "Slovenia", "SVN"), ("Hiszpania", "Spain", "ESP"), ("Szwecja", "Sweden", "SWE"),
+    ("Serbia", "Serbia", "SRB"), ("Słowacja", "Slovakia", "SVK"), ("Słowenia", "Slovenia", "SVN"), ("Hiszpania", "Spain", "ESP"), ("Szwecja", "Sweden", "SWE", "Sweden men's national football team"),
     ("Szwajcaria", "Switzerland", "SUI"), ("Turcja", "Turkey", "TUR"), ("Ukraina", "Ukraine", "UKR"), ("Walia", "Wales", "WAL"),
 ]
 MS2026 = [  # uczestnicy MŚ 2026 spoza UEFA (kolejność jak na en.wikipedii)
@@ -33,13 +33,15 @@ KAT = {"A": None, "U21": "under-21", "U20": "under-20", "U19": "under-19", "U18"
 
 
 def kraje():
-    w = [dict(pl=p, en=e, kod=k, konf="UEFA", art=f"{e} national football team") for p, e, k in UEFA]
+    w = [dict(pl=x[0], en=x[1], kod=x[2], konf="UEFA", art=x[3] if len(x) > 3 else f"{x[1]} national football team") for x in UEFA]
     w += [dict(pl=p, en=e, kod=k, konf=c, art=a or f"{e} national football team") for p, e, k, c, a in MS2026]
     for x in w:
         x["ms2026"] = x["konf"] != "UEFA" or x["kod"] in UCZESTNICY_MS2026_UEFA
         soccer = "soccer" in x["art"]
         men = "men's " if "men's" in x["art"] else ""
         x["mlodz"] = {kat: f"{x['en']} {men}national {suf} {'soccer' if soccer else 'football'} team" for kat, suf in KAT.items() if suf}
+        # warianty tytułu (część artykułów ma „men's” w tytule)
+        x["warianty"] = {kat: [t, t.replace(" national ", " men's national ", 1)] if "men's" not in t else [t, t.replace("men's ", "")] for kat, t in x["mlodz"].items()}
     return w
 
 

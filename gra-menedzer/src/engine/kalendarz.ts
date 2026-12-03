@@ -15,13 +15,22 @@ export function rokJesieni(sezon: number): number {
   return sezon >= 2000 ? sezon : 2026 + sezon; // odporność na 0-based w testach
 }
 
+/** Start rundy w roku `rok` wyrównany do dnia tygodnia z sezonu 2026/27 (jesień 2026, wiosna 2027; przesunięcie o maks. ±3 dni):
+ *  ligi grają w te same dni tygodnia co roku (Ekstraklasa — weekend), a nie w „ten sam dzień miesiąca” (2028: 25.07 = wtorek).
+ *  Sezon 2026/27 bez zmian. Potrzebne m.in. puchary europejskie (wt/śr/czw) — bez kolizji z kolejkami w kolejnych latach. */
+export function startRundy(rok: number, m: number, d: number, wiosna: boolean): Date {
+  const x = new Date(rok, m - 1, d); const bazowy = wiosna ? 2027 : 2026;
+  if (rok === bazowy) return x;
+  let roz = (new Date(bazowy, m - 1, d).getDay() - x.getDay() + 7) % 7; if (roz > 3) roz -= 7;
+  x.setDate(x.getDate() + roz); return x;
+}
 /** Surowa data danej kolejki (do okien transferowych i wyświetlania). */
 export function dateKolejki(sezon: number, liczbaKolejek: number, kolejka: number, kal?: KalSzczebla): Date {
   const half = Math.ceil(liczbaKolejek / 2);
   const rJ = rokJesieni(sezon), rW = rJ + 1;
   const [mJ, dJ] = kal?.startJesien ?? [8, 2], [mW, dW] = kal?.startWiosna ?? [3, 1];
   const jesien = kolejka < half;
-  const d = jesien ? new Date(rJ, mJ - 1, dJ) : new Date(rW, mW - 1, dW);
+  const d = jesien ? startRundy(rJ, mJ, dJ, false) : startRundy(rW, mW, dW, true);
   const ile = jesien ? kolejka : kolejka - half;
   if (!kal?.przerwyFifa) { d.setDate(d.getDate() + ile * 7); return d; }
   // R044: przerwy reprezentacyjne — weekend w oknie FIFA jest wolny od ligi, kolejne kolejki przesuwają się o tydzień
@@ -198,9 +207,9 @@ export function okresyDlaPoziomu(s: StanGry, poziom: number, rodzaj: "lato" | "z
   const k = kalendarzSzczebla(s.ligi[poziom - 1]?.nazwa ?? "", poziom);
   const rok = rodzaj === "lato" ? rokJesieni(s.sezon) : rokJesieni(s.sezon) + 1;
   const [m, d] = rodzaj === "lato" ? k.startJesien : k.startWiosna;
-  const startRundy = new Date(rok, m - 1, d);
+  const poczatek = startRundy(rok, m, d, rodzaj === "zima");
   const urlop = rodzaj === "lato" ? k.urlopLato : k.urlopZima, przyg = rodzaj === "lato" ? k.przygLato : k.przygZima;
-  const start = new Date(startRundy); start.setDate(start.getDate() - urlop - przyg);
+  const start = new Date(poczatek); start.setDate(start.getDate() - urlop - przyg);
   return { start, urlop, przygotowania: przyg };
 }
 

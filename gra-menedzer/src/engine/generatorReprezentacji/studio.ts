@@ -8,6 +8,8 @@ import { stanRynku } from "../generatorRynku/stan";
 import { rokJesieni } from "../kalendarz";
 import type { StanGry } from "../types";
 import { KADRY, RANKING_START, SZTABY } from "./dane";
+import { powolaniaZagraniczne } from "./rejestrPowolan";
+import { kompletNaMecz } from "./stroje";
 import { rozstrzygnij, start2026, wykonajZadanie, wynikRealny, zaplanujSezon, zgrupowaniaDla } from "./etapy";
 import { KRAJ, silaKraju, zKrajem } from "./kraje";
 import { rozegrajMeczInny, rozegrajMeczPolski } from "./mecz";
@@ -94,6 +96,8 @@ export function naKadrzePrzedSkladem(s: StanGry, dataMeczu?: Date) {
       const z = s.zawodnicy[p.id]; if (z && z.klubId === s.mojKlub) s.niedostepni[p.id] = `powołanie: ${KADRY[zg.kat].nazwa} (zgrupowanie ${dataKrotko(zg.od)}–${dataKrotko(zg.do)})`;
     }
   }
+  // powołania innych federacji (moduł rywali — rejestrujPowolania): ten sam skutek dla zawodników mojego klubu
+  for (const p of powolaniaZagraniczne(s, t)) { if (p.rezerwowy || p.zwolniony) continue; const z = s.zawodnicy[p.zawodnikId]; if (z && z.klubId === s.mojKlub) s.niedostepni[p.zawodnikId] = `powołanie: ${p.kraj} ${p.kat} (zgrupowanie ${dataKrotko(p.od)}–${dataKrotko(p.do)})`; }
 }
 
 // ——— jeden dzień ———
@@ -158,8 +162,10 @@ function powolaj(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, cichy: boo
   obserwujWyjazdy(s, st);
   const rJ = rokSezonu(zg.od);
   const reczne = st.gracz?.kat === zg.kat ? st.gracz.reczne?.[zg.id] : undefined;
-  const { powolani } = reczne?.length ? { powolani: kadraZRecznego(s, st, zg, rJ, reczne) } : wybierzKadre(s, st, zg, rJ);
+  const auto = wybierzKadre(s, st, zg, rJ);
+  const powolani = reczne?.length ? kadraZRecznego(s, st, zg, rJ, reczne) : auto.powolani;
   zg.powolani = powolani; zg.zwolnieni = [];
+  if (zg.mecze.some((id) => st.rozgrywki[st.mecze[id]?.roz]?.typ === "turniej")) zg.szeroka = [...new Set([...powolani.map((p) => p.id), ...auto.szeroka])];
   // poza oknem FIFA klub zagraniczny może nie zwolnić zawodnika kadry młodzieżowej (zał. 1 RSTP); polskie kluby — uchwała PZPN
   const r = losStaly(s, `zwolnienia|${zg.id}`);
   if (!zg.obowiazkowe) for (const p of powolani) { const z = s.zawodnicy[p.id]; if (!z && st.poza[p.id]?.realny && st.poza[p.id].kraj && st.poza[p.id].kraj !== "Polska" && r.szansa(0.15)) zg.zwolnieni.push({ id: p.id, powod: "klub nie zwolnił zawodnika (termin poza oknem FIFA)" }); }
@@ -191,6 +197,7 @@ function zagraj(s: StanGry, st: StanReprezentacji, m: MeczR, cichy: boolean) {
   if (zg && !zg.powolani) powolaj(s, st, zg, cichy);
   const w = rozegrajMeczPolski(s, st, roz, m, zg);
   const plDom = m.dom === "Polska"; const rywal = plDom ? m.gosc : m.dom; const pl = plDom ? m.gd! : m.gg!, ry = plDom ? m.gg! : m.gd!;
+  const kw = kompletNaMecz(m.kat, rywal, plDom); m.stroje = { pl: kw.pole.id, gk: kw.bramkarz.id, rywal: kw.rywalKomplet };
   if (m.kat === "A") rankingPoMeczu(st, m, roz, rywal, pl, ry);
   if (m.kat === "A" || m.kat === "U21") {
     const typ = roz.rodzaj === "TOW" ? "mecz towarzyski" : roz.skrot;

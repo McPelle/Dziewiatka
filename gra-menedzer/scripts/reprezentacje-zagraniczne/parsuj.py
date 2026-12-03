@@ -131,16 +131,22 @@ def h2h_polski():
     fr = tx[i:tx.find("\n==", i + 10)] if i >= 0 else ""
     out = {}
     for w in re.split(r"\n\|-", fr):
-        m = re.search(r"\{\{\s*fb\s*\|\s*([A-Z]{3})[^}]*\}\}\s*\|\|(.*)", w)
-        if not m:
+        if "||" not in w:
             continue
-        kom = [wt.czysc(re.sub(r"data-sort-value=[^|]*\|", "", c)) for c in m.group(2).split("||")]
+        pierwsza, reszta = w.split("||", 1)
+        kody = re.findall(r"\{\{\s*fb\s*\|\s*([A-Z]{3})", pierwsza)
+        if not kody:
+            continue
+        kom = [wt.czysc(re.sub(r"data-sort-value=[^|]*\|", "", c)) for c in reszta.split("||")]
         try:
             pld, wg, rem, por, bz, bs = (int(re.sub(r"\D", "", x)) for x in kom[:6])
         except ValueError:
             continue
         # z perspektywy RYWALA (odwrócone)
-        out[m.group(1)] = {"mecze": pld, "z": por, "r": rem, "p": wg, "bz": bs, "bs": bz}
+        rek = {"mecze": pld, "z": por, "r": rem, "p": wg, "bz": bs, "bs": bz}
+        if len(kody) > 1:
+            rek["lacznieZ"] = kody[1:]  # bilans łącznie z poprzednikiem (FRG, TCH, URS, YUG)
+        out[kody[0]] = rek
     m = re.search(r"Statistics updated as of ([^.]*)", fr)
     return out, (m.group(1) if m else ""), "https://en.wikipedia.org/wiki/Poland_national_football_team#Head-to-head_record"
 
@@ -156,16 +162,19 @@ def ranking():
 
 wyn, kw = {}, []
 h2h, h2h_data, h2h_url = h2h_polski()
-ALIAS_H2H = {"KVX": "KOS"}
+ALIAS_H2H = {"KVX": "KOS", "FRO": "FAR"}
 for k in kraje():
     kraj = {"pl": k["pl"], "en": k["en"], "kod": k["kod"], "konf": k["konf"], "ms2026": k["ms2026"], "kat": {}}
-    for kat, tytul in [("A", k["art"])] + list(k["mlodz"].items()):
-        a = A.get(tytul)
-        if not a or not a["tekst"]:
+    for kat, tytuly in [("A", [k["art"]])] + list(k["warianty"].items()):
+        a = None
+        for tytul in tytuly:
+            x = A.get(tytul)
+            # artykuł musi być o TEJ kategorii (przekierowania U-18 → U-19 itp. pomijamy — brak artykułu kadry)
+            if x and len(x["tekst"]) > 500 and (kat == "A" or re.search(r"under-?\s?%s\b" % kat[1:], x["tytul"], re.I)):
+                a = x; break
+        if not a:
             continue
         docel = a["tytul"]
-        if kat != "A" and not re.search(r"under|U-?\d\d|youth|olympic", docel, re.I):
-            continue  # przekierowanie do artykułu ogólnego — brak artykułu kadry
         tx = a["tekst"]
         p = infobox(tx)
         sklad, powolanie, stan = zawodnicy(tx)
@@ -184,8 +193,8 @@ for k in kraje():
             kw.append({"qid": f"{k['kod']}:{kat}", "artykul": docel, "kit": kit})
         kraj["kat"][kat] = d
     hk = h2h.get(k["kod"]) or h2h.get(ALIAS_H2H.get(k["kod"], ""))
-    if hk:
-        kraj["bilansZPolska"] = {**hk, "stan": h2h_data, "zrodlo": h2h_url}
+    if k["kod"] != "POL":
+        kraj["bilansZPolska"] = {**(hk or {"mecze": 0, "z": 0, "r": 0, "p": 0, "bz": 0, "bs": 0, "uwaga": "brak w pełnym zestawieniu PZPN — nie grali z Polską"}), "stan": h2h_data, "zrodlo": h2h_url}
     wyn[k["kod"]] = kraj
 json.dump(wyn, open(f"{B}/parsed.json", "w"), ensure_ascii=False, indent=0)
 json.dump(kw, open(f"{B}/kluby_wiki.json", "w"), ensure_ascii=False)
