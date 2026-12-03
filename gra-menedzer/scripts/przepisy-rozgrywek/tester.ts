@@ -134,7 +134,7 @@ function symuluj(sc: Sciezka, ziarno: number): Sym {
         const r = reg[i]; if (!r) continue;
         // poziom I zespołu w chwili rozstrzygania granicy i (silnik idzie od góry: awans I zespołu z poziomu L rozstrzyga granica L-2,
         // spadek — granica L-1; wcześniejsze granice są już zastosowane)
-        const poziomWChwili = (id: string, gr: number): number => { const b = s.kluby[id]?.poziom ?? 99, a = poziomPrzed.get(id) ?? b; // klub wprowadzony w tym przejściu — od razu na nowym poziomie return (b < a && a - 2 < gr) || (b > a && a - 1 < gr) ? b : a; };
+        const poziomWChwili = (id: string, gr: number): number => { const b = s.kluby[id]?.poziom ?? 99, a = poziomPrzed.get(id) ?? b; /* klub wprowadzony w tym przejściu — od razu na nowym poziomie */ return (b < a && a - 2 < gr) || (b > a && a - 1 < gr) ? b : a; };
         const dolnaT = przed[i + 1].filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && (i + 1) <= poziomWChwili(k.rezerwaDla, i)); });
         const bezp = dolnaT.slice(0, r.awans);
         const wszedzie = new Set(wsz);

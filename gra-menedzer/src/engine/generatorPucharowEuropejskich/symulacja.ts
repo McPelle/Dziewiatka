@@ -60,31 +60,37 @@ export function zbalansuj(b: Bezp, wsp: (k: string) => number, chronione: Set<st
     b[z[0]][z[1]] = (b[z[0]][z[1]] ?? []).filter((x) => x !== k); (b[na[0]][na[1]] ??= []).push(k);
     log.push(`${nazwa(k)}: ${z[0]} ${z[1]} → ${na[0]} ${na[1]} (${powod})`);
   };
+  const pominiete = new Set<string>();
+  // etapy, z których przepływ (zwycięzcy lub przegrani) trafia do etapu [r, e]
+  const zasilajace = (r: Rozg, e: Etap): [Rozg, Etap][] => KOLEJNOSC.filter(([fr, fe]) => (fr === r && ZW[fr][fe] === e) || (PR[fr][fe]?.[0] === r && PR[fr][fe]?.[1] === e));
+  const naprzod = (r: Rozg, f: Etap, powod: string) => { for (let i = 0; i < 2; i++) przenies(najlepszy(b[r][f]!), [r, f], [r, ZW[r][f]!], powod); };
   for (let it = 0; it < 400; it++) {
     const c = policzEtapy(b);
-    // 1) parzystość eliminacji
-    const odd = KOLEJNOSC.find(([r, e]) => e !== "LP" && (c[r][e] ?? 0) % 2 === 1);
+    // 1) parzystość eliminacji (w kolejności terminów)
+    const odd = KOLEJNOSC.find(([r, e]) => e !== "LP" && (c[r][e] ?? 0) % 2 === 1 && !pominiete.has(r + e));
     if (odd) {
       const [r, e] = odd; const z = ZW[r][e]!;
+      // a) najwyżej notowana drużyna bezpośrednia awansuje o etap („wolny los”)
       if (b[r][e]?.length) { przenies(najlepszy(b[r][e]!), [r, e], [r, z], "nieparzysta liczba drużyn — awans najwyżej notowanej"); continue; }
+      // b) najniżej notowana drużyna etapu następnego schodzi o etap
       if (z !== "LP" && b[r][z]?.length) { const k = najgorszy(b[r][z]!); if (k) { przenies(k, [r, z], [r, e], "nieparzysta liczba drużyn — najniżej notowana o etap niżej"); continue; } }
-      // brak drużyn bezpośrednich: najlepsza z poprzedniego etapu (zasilającego) przechodzi o etap wyżej
-      const zas = (Object.entries(ZW[r]) as [Etap, Etap][]).find(([f, t]) => t === e && b[r][f]?.length)?.[0];
-      if (zas) { przenies(najlepszy(b[r][zas]!), [r, zas], [r, e], "nieparzysta liczba drużyn"); continue; }
-      break;
+      // c) etap złożony tylko z przepływów: dwie najwyżej notowane drużyny etapu zasilającego przechodzą o etap wyżej (−1 przepływ)
+      const f = zasilajace(r, e).find(([fr, fe]) => (b[fr][fe]?.length ?? 0) >= 2 && ZW[fr][fe] !== "LP");
+      if (f) { naprzod(f[0], f[1], "nieparzysta liczba drużyn w etapie zasilanym — przesunięcie w etapie wcześniejszym"); continue; }
+      pominiete.add(r + e); continue;
     }
     // 2) faza ligowa = 36
     const r = ROZG.find((x) => (c[x].LP ?? 0) !== ROZMIAR_LP); if (!r) break;
     const d = ROZMIAR_LP - (c[r].LP ?? 0);
-    const zasilajace = (Object.entries(ZW[r]) as [Etap, Etap][]).filter(([, t]) => t === "LP").map(([f]) => f);
+    const doLP = (Object.entries(ZW[r]) as [Etap, Etap][]).filter(([, t]) => t === "LP").map(([f]) => f);
     if (d > 0) {
-      const f = zasilajace.filter((x) => (b[r][x]?.length ?? 0) >= 2).sort((x, y) => (b[r][y]?.length ?? 0) - (b[r][x]?.length ?? 0))[0];
-      if (f) { for (let i = 0; i < 2; i++) przenies(najlepszy(b[r][f]!), [r, f], [r, "LP"], "wolne miejsce w fazie ligowej (obrońca tytułu / przesunięcie)"); continue; }
+      const f = doLP.filter((x) => (b[r][x]?.length ?? 0) >= 2).sort((x, y) => (b[r][y]?.length ?? 0) - (b[r][x]?.length ?? 0))[0];
+      if (f) { naprzod(r, f, "wolne miejsce w fazie ligowej (obrońca tytułu z miejsca krajowego / przesunięcie)"); continue; }
       const i = ROZG.indexOf(r); const nast = ROZG[i + 1];
       if (nast && b[nast].LP?.length) { przenies(najlepszy(b[nast].LP!), [nast, "LP"], [r, "LP"], "wolne miejsce w fazie ligowej"); continue; }
       break;
     } else {
-      const f = zasilajace[0]; const lp = (b[r].LP ?? []).filter((x) => !chronione.has(x));
+      const f = doLP[0]; const lp = (b[r].LP ?? []).filter((x) => !chronione.has(x));
       if (f && lp.length >= 2) { for (let i = 0; i < 2; i++) przenies(najgorszy(b[r].LP!)!, [r, "LP"], [r, f], "nadmiar drużyn w fazie ligowej"); continue; }
       break;
     }
