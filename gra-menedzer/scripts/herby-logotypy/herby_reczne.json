@@ -2,8 +2,9 @@
  "_opis": "Źródła herbów znalezione ręcznie (tylko publiczne strony). woj → id drużyny (regiowyniki) → url (plik herbu), strona (gdzie opublikowany jako herb klubu), opis. pominFutbolowo: profil z futbolowo.json należy do innego klubu.",
  "podkarpackie": {
   "1032": {
-   "pominFutbolowo": true,
-   "powod": "futbolowo.json przypisało profil GKS Zarzecze (klub 38476, inny klub niż KP Zarzecze)"
+   "url": "https://bazaherbow.pl/wp-content/uploads/2021/09/KPZarzecze.png",
+   "strona": "https://bazaherbow.pl/kp-zarzecze/",
+   "opis": "bazaherbow.pl: KP Zarzecze (powiat niżański — podokręg Stalowa Wola)"
   },
   "1276": {
    "url": "https://static.futbolowo.pl/assets/300/f/2/b66ca3da7c6aae5a9a1b0d676bd0476ebcdc6b.jpg",
@@ -14,6 +15,39 @@
    "url": "https://static.futbolowo.pl/assets/300/5/3/3a2af46bc99ae5b26dfadeca7466f98a68f8fa.png",
    "strona": "https://oksjuniorzy.futbolowo.pl/club/645",
    "opis": "futbolowo.pl: OKS Mokrzyszów (klub 645, Tarnobrzeg, zał. 1948)"
+  },
+  "9050": {
+   "url": "https://bazaherbow.pl/wp-content/uploads/2023/08/KSPawlokoma.png",
+   "strona": "https://bazaherbow.pl/ks-pawlokoma/",
+   "opis": "bazaherbow.pl: KS Pawłokoma (powiat rzeszowski)"
+  },
+  "9046": {
+   "url": "https://bazaherbow.pl/wp-content/uploads/2023/04/TSJodlowa.png",
+   "strona": "https://bazaherbow.pl/ts-jodlowa/",
+   "opis": "bazaherbow.pl: TS Jodłowa (powiat dębicki)"
+  },
+  "7638": {
+   "url": "https://bazaherbow.pl/wp-content/uploads/2023/09/KS_Zgorsko.png",
+   "strona": "https://bazaherbow.pl/ks-zgorsko/",
+   "opis": "bazaherbow.pl: KS Zgórsko (powiat mielecki)"
+  },
+  "9048": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2023/10/KSArlamow.png",
+   "strona": "https://bazaherbow.pl/ks-arlamow/",
+   "opis": "bazaherbow.pl: KS Arłamów (powiat bieszczadzki) — wersja bez tła zamiast pliku futbolowo z tłem"
+  },
+  "1213": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2021/08/InterGnojnica.png",
+   "strona": "https://bazaherbow.pl/inter-gnojnica/",
+   "opis": "bazaherbow.pl: Inter Gnojnica (powiat ropczycko-sędziszowski) — wersja bez tła zamiast pliku futbolowo z tłem"
+  },
+  "1324": {
+   "zastap": true,
+   "url": "https://bazaherbow.pl/wp-content/uploads/2021/09/OrzelTorki.png",
+   "strona": "https://bazaherbow.pl/orzel-torki/",
+   "opis": "bazaherbow.pl: Orzeł Torki (powiat przemyski) — wersja bez tła zamiast pliku futbolowo z tłem"
   }
  },
  "wielkopolskie": {
@@ -46,6 +80,59 @@
    "url": "https://wielkopolskizpn.pl/files/document/314/wiara-lecha-poznan-png-1816.png",
    "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
    "opis": "Baza Herbów Wielkopolskiego ZPN: „Wiara Lecha Poznań (PNG)” — druga drużyna Wiary Lecha (współpraca z AZS UAM)"
+  }
+ },
+ "swietokrzyskie": {
+  "5229": {
+   "zastap": true,
+   "url": "https://static.regiowyniki.pl/flags/5229.jpg",
+   "strona": "https://regiowyniki.pl/",
+   "opis": "regiowyniki.pl: pełny herb Piast Osiek na białym tle (wycięty) — plik futbolowo był kadrem herbu na kolorowym tle"
+  },
+  "5263": {
+   "zastap": true,
+   "url": "https://static.regiowyniki.pl/flags/5263.jpg",
+   "strona": "https://regiowyniki.pl/",
+   "opis": "regiowyniki.pl: pełny herb Zorza Tempo Pacanów na białym tle (wycięty) — plik futbolowo był kadrem herbu na kolorowym tle"
+  },
+  "5296": {
+   "zastap": true,
+   "url": "https://static.regiowyniki.pl/flags/5296.jpg",
+   "strona": "https://regiowyniki.pl/",
+   "opis": "regiowyniki.pl: pełny herb Sokół Rykoszyn na białym tle (wycięty) — plik futbolowo był kadrem herbu na kolorowym tle"
+  },
+  "8432": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/b/a/82580ba4bc37e5b45fbf139cdb23e3a0e9bdf2.jpg",
+   "strona": "https://futbolowo.pl/",
+   "obrobka": "grabcut",
+   "opis": "futbolowo.pl: Dziki Skarżysko-Kamienna — ciemne tło zdjęcia usunięte (GrabCut), wynik obejrzany"
+  },
+  "433": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/1/5/c114d08086e4cac9499af3e7e4d7be0f05af05.gif",
+   "strona": "https://wiernamalogoszcz.futbolowo.pl/",
+   "obrobka": "grabcut",
+   "ramka": [
+    0.22,
+    0.12,
+    0.78,
+    0.86
+   ],
+   "opis": "futbolowo.pl: MKS Wierna Małogoszcz — sama tarcza herbu wycięta z prostokąta w barwach (GrabCut w ramce tarczy), wynik obejrzany"
+  },
+  "6301": {
+   "zastap": true,
+   "url": "https://static.futbolowo.pl/assets/300/1/5/c114d08086e4cac9499af3e7e4d7be0f05af05.gif",
+   "strona": "https://wiernamalogoszcz.futbolowo.pl/",
+   "obrobka": "grabcut",
+   "ramka": [
+    0.22,
+    0.12,
+    0.78,
+    0.86
+   ],
+   "opis": "futbolowo.pl: MKS Wierna Małogoszcz — sama tarcza herbu wycięta z prostokąta w barwach (GrabCut w ramce tarczy), wynik obejrzany"
   }
  }
 }

@@ -196,7 +196,15 @@ export const NAGRODY_ZPN: Record<string, NagrodyZpn> = {
   // —— województwa spoza gry: struktura gotowa, dane do uzupełnienia ——
   mazowieckie: brak("mazowieckie", "Mazowiecki ZPN"),
   wielkopolskie: brak("wielkopolskie", "Wielkopolski ZPN"),
-  lodzkie: brak("łódzkie", "Łódzki ZPN"),
+  // Łódzkie — w grze od generatora województw (scripts/wojewodztwa); nagrody PP wg Regulaminu PP ŁZPN 2026/27 § 16.
+  lodzkie: {
+    woj: "łódzkie", zpn: "Łódzki ZPN", kod: "LOD", status: "czesciowe",
+    ligi: [],
+    pucharWoj: { nazwa: "Puchar Polski na szczeblu Łódzkiego ZPN", model3d: "pp_lodzkie", trofeumOpis: "Puchar dla zwycięzcy; finaliści — pamiątkowe medale (wygląd trofeum nieustalony, model ogólny).",
+      medaleFinalista: true, premiaZwyciezca: 50_000, premiaFinalista: 25_000, premiaPolfinalista: 4_000, pewnosc: "potwierdzone",
+      zrodla: [{ url: "https://storage.sbmsvc.com/lodzki-zpn/documents/RR_%C5%81ZPN_2627_180626.pdf", opis: "Regulamin PP ŁZPN 2026/27 (zał. 1 do uchwały XXVI/38/2026) § 16: 50 000 / 25 000 / 4 000 zł" }] },
+    uwagi: "Puchary za mistrzostwa lig i plebiscyty ŁZPN — brak potwierdzonych źródeł (lzpn.org bez relacji z dekoracji).",
+  },
   lubelskie: brak("lubelskie", "Lubelski ZPN"),
   // Podkarpackie — w grze od generatora województw (scripts/wojewodztwa); nagrody wg Regulaminu WPP 2026/27 (pkt 7).
   podkarpackie: {

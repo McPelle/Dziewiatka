@@ -769,7 +769,8 @@ export function teksturaNieba(pora: "dzien" | "wieczor" | "noc", mgla: boolean):
 }
 
 /** Światło sceny: dzień (słońce z cieniem), wieczór (niskie złote słońce, długie cienie + reflektory) albo noc pod reflektorami. */
-export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: boolean, wieczor = false) {
+export interface SwiatlaSceny { slonce: THREE.DirectionalLight; hemi: THREE.HemisphereLight; kontra?: THREE.DirectionalLight; spoty: THREE.SpotLight[]; gwiazdy?: THREE.Points }
+export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: boolean, wieczor = false): SwiatlaSceny {
   const pora = noc ? "noc" : wieczor ? "wieczor" : "dzien";
   scena.background = teksturaNieba(pora, mgla);
   const horyzont = new THREE.Color(mgla ? 0xb9c2c8 : noc ? 0x1b2a4d : wieczor ? 0xe9a273 : 0xc4def3);
@@ -780,15 +781,17 @@ export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: 
   slonce.castShadow = true; slonce.shadow.mapSize.set(lekka ? 1024 : 2048, lekka ? 1024 : 2048);
   const c = slonce.shadow.camera as THREE.OrthographicCamera; c.left = -75; c.right = 75; c.top = 55; c.bottom = -55; c.near = 10; c.far = 260; slonce.shadow.bias = -0.0004;
   scena.add(slonce);
-  if (wieczor) { const kontra = new THREE.DirectionalLight(0x7f8cff, 0.35); kontra.position.set(-60, 40, -50); scena.add(kontra); }
-  if (noc || wieczor) for (const x of [-1, 1]) for (const z of [-1, 1]) { const sp = new THREE.SpotLight(0xfff3d6, noc ? 900 : 380, 220, 0.75, 0.6, 1.3); sp.position.set(x * (DL / 2 + 16), 34, z * (SZ / 2 + 16)); sp.target.position.set(-x * 8, 0, -z * 6); scena.add(sp, sp.target); }
+  let kontra: THREE.DirectionalLight | undefined; const spoty: THREE.SpotLight[] = []; let gwiazdy: THREE.Points | undefined;
+  if (wieczor) { kontra = new THREE.DirectionalLight(0x7f8cff, 0.35); kontra.position.set(-60, 40, -50); scena.add(kontra); }
+  if (noc || wieczor) for (const x of [-1, 1]) for (const z of [-1, 1]) { const sp = new THREE.SpotLight(0xfff3d6, noc ? 900 : 380, 220, 0.75, 0.6, 1.3); sp.position.set(x * (DL / 2 + 16), 34, z * (SZ / 2 + 16)); sp.target.position.set(-x * 8, 0, -z * 6); scena.add(sp, sp.target); spoty.push(sp); }
   if (noc && !lekka && !mgla) {
     // gwiazdy na niebie
     const n = 400, poz = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const th = Math.random() * Math.PI * 2, ph = Math.random() * 0.45 + 0.08, R = 600; poz[i * 3] = Math.cos(th) * Math.cos(ph) * R; poz[i * 3 + 1] = Math.sin(ph) * R; poz[i * 3 + 2] = Math.sin(th) * Math.cos(ph) * R; }
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(poz, 3));
-    scena.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 })));
+    gwiazdy = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 })); scena.add(gwiazdy);
   }
+  return { slonce, hemi, kontra, spoty, gwiazdy };
 }
 
 /** Zamiana ciężkich materiałów (PBR) na lekkie (Lambert) — błyskawiczne przygotowanie grafiki na telefonach. */

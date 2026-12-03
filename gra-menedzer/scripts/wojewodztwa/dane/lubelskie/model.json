@@ -1523,19 +1523,19 @@
   ],
   "Klasa_B/Lublin_I": [
    "Klasa_A/Lublin_I",
-   "ta sama nazwa grupy"
+   "konfiguracja (regulamin ZPN)"
   ],
   "Klasa_B/Lublin_II": [
-   "Klasa_A/Lublin_II",
-   "ta sama nazwa grupy"
+   "Klasa_A/Lublin_I",
+   "konfiguracja (regulamin ZPN)"
   ],
   "Klasa_B/Lublin_III": [
-   "Klasa_A/Lublin_III",
-   "ta sama nazwa grupy"
+   "Klasa_A/Lublin_II",
+   "konfiguracja (regulamin ZPN)"
   ],
   "Klasa_B/Lublin_IV": [
    "Klasa_A/Lublin_III",
-   "nazwa podokręgu + numer/odległość"
+   "konfiguracja (regulamin ZPN)"
   ],
   "Klasa_B/Zamosc_I": [
    "Klasa_A/Zamosc",
@@ -1593,7 +1593,7 @@
    "ligi": [
     "4_Liga/lubelska",
     "Klasa_okregowa/Lublin",
-    "Klasa_A/Lublin_II",
+    "Klasa_A/Lublin_I",
     "Klasa_B/Lublin_II"
    ]
   },
@@ -1603,7 +1603,7 @@
    "ligi": [
     "4_Liga/lubelska",
     "Klasa_okregowa/Lublin",
-    "Klasa_A/Lublin_III",
+    "Klasa_A/Lublin_II",
     "Klasa_B/Lublin_III"
    ]
   },
@@ -1665,14 +1665,6 @@
    "barwyZ": "pl.wikipedia: Łada Biłgoraj („biało-niebieskie”; odcienie przybliżone wg opisu)",
    "stroje": [
     {
-     "nazwa": "Domowy",
-     "baza": "#0000ff",
-     "dodatek": "#0000ff",
-     "wzor": "jednolity",
-     "spodenki": "#0000ff",
-     "getry": "#0000ff"
-    },
-    {
      "nazwa": "Wyjazdowy",
      "baza": "#ffffff",
      "dodatek": "#ffffff",
@@ -1698,7 +1690,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": "105 x 68",
-   "rok": 1985,
+   "rok": 1945,
    "przydomek": null,
    "wiki": null,
    "herb": "244",
@@ -1731,18 +1723,7 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "pl.wikipedia: Lewart Lubartów („biało-niebieskie”; odcienie przybliżone wg opisu)",
-   "stroje": [
-    {
-     "nazwa": "Domowy",
-     "baza": "#0000ff",
-     "dodatek": "#0000ff",
-     "wzor": "jednolity",
-     "spodenki": "#0000ff",
-     "getry": "#0000ff"
-    }
-   ],
-   "strojeZ": "pl.wikipedia (infoboks): Lewart Lubartów"
+   "barwyZ": "pl.wikipedia: Lewart Lubartów („biało-niebieskie”; odcienie przybliżone wg opisu)"
   },
   "253": {
    "id": "253",
@@ -1776,14 +1757,6 @@
      "wzor": "jednolity",
      "spodenki": "#ffffff",
      "getry": "#008000"
-    },
-    {
-     "nazwa": "Wyjazdowy",
-     "baza": "#ff0000",
-     "dodatek": "#ff0000",
-     "wzor": "jednolity",
-     "spodenki": "#ff0000",
-     "getry": "#ff0000"
     }
    ],
    "strojeZ": "pl.wikipedia (infoboks): Orlęta Radzyń Podlaski"
@@ -1828,7 +1801,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-%2526%2523346widnik/stadion-4739.html",
    "wymiary": null,
-   "rok": 1952,
+   "rok": null,
    "przydomek": "Duma Lotniczego Miasta",
    "wiki": "Avia Świdnik (piłka nożna)",
    "herb": "6862",
@@ -1841,14 +1814,6 @@
     {
      "nazwa": "Domowy",
      "baza": "#ffff00",
-     "dodatek": "#0000ff",
-     "wzor": "jednolity",
-     "spodenki": "#0000ff",
-     "getry": "#ffff00"
-    },
-    {
-     "nazwa": "Wyjazdowy",
-     "baza": "#0000ff",
      "dodatek": "#0000ff",
      "wzor": "jednolity",
      "spodenki": "#0000ff",
@@ -1947,7 +1912,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-g%25F3rnik/stadion-4663.html",
    "wymiary": null,
-   "rok": 1979,
+   "rok": null,
    "przydomek": "Zielono-Czarni; Duma Lubelszczyzny",
    "wiki": "Górnik Łęczna",
    "herb": "5979",
@@ -1964,14 +1929,6 @@
      "wzor": "jednolity",
      "spodenki": "#000000",
      "getry": "#00cc66"
-    },
-    {
-     "nazwa": "Wyjazdowy",
-     "baza": "#ffffff",
-     "dodatek": "#ffffff",
-     "wzor": "jednolity",
-     "spodenki": "#ffffff",
-     "getry": "#000000"
     }
    ],
    "strojeZ": "pl.wikipedia (infoboks): Górnik Łęczna"
@@ -2102,7 +2059,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-le%25C5%259Bny-hanna/stadion-83495.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 2009,
    "przydomek": null,
    "wiki": null,
    "herb": "99",
@@ -2151,7 +2108,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-podlasie/stadion-4737.html",
    "wymiary": "105 x 68",
-   "rok": 1957,
+   "rok": null,
    "przydomek": "Akademicy, Wschodnie Charaktery",
    "wiki": "Podlasie Biała Podlaska",
    "herb": "8353",
@@ -2220,7 +2177,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-gminny-w-k%25C4%2585kolewnicy/stadion-88134.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1999,
    "przydomek": null,
    "wiki": null,
    "herb": "22",
@@ -2318,7 +2275,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1975,
    "przydomek": null,
    "wiki": null,
    "herb": "88",
@@ -2391,7 +2348,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1994,
    "przydomek": null,
    "wiki": null,
    "herb": "35",
@@ -2512,7 +2469,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/339/informacje/Stadion_GOSiR/",
    "wymiary": "110 x 77",
-   "rok": null,
+   "rok": 1954,
    "przydomek": null,
    "wiki": null,
    "herb": "29",
@@ -2686,7 +2643,7 @@
    "nawierzchnia": "Kunstrasen",
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/3357/informacje/Boisko_sztuczne_MOSiR/",
    "wymiary": null,
-   "rok": 1955,
+   "rok": null,
    "przydomek": null,
    "wiki": "Chełmianka Chełm",
    "herb": "8672",
@@ -3143,14 +3100,6 @@
    "barwyZ": "pl.wikipedia: Sygnał Lublin („bordowo-biało-niebieskie”; odcienie przybliżone wg opisu)",
    "stroje": [
     {
-     "nazwa": "Domowy",
-     "baza": "#0000ff",
-     "dodatek": "#0000ff",
-     "wzor": "jednolity",
-     "spodenki": "#0000ff",
-     "getry": "#0000ff"
-    },
-    {
      "nazwa": "Wyjazdowy",
      "baza": "#ffffff",
      "dodatek": "#0000ff",
@@ -3350,7 +3299,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 2019,
    "przydomek": null,
    "wiki": null,
    "herb": "7775",
@@ -3399,7 +3348,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1996,
    "przydomek": null,
    "wiki": null,
    "herb": "529",
@@ -3423,7 +3372,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/miejski-stadion-w-krasnobrodzie/stadion-73620.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1966,
    "przydomek": null,
    "wiki": null,
    "herb": "79",
@@ -3718,7 +3667,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1989,
    "przydomek": null,
    "wiki": null,
    "herb": "27",
@@ -3815,7 +3764,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1997,
    "przydomek": null,
    "wiki": null,
    "herb": "94",
@@ -3845,7 +3794,7 @@
    "herb": "9479",
    "barwyHerbu": [
     "#f0f0f0",
-    "#d03030"
+    "#101010"
    ]
   },
   "8372": {
@@ -3880,14 +3829,6 @@
      "wzor": "jednolity",
      "spodenki": "#ffffff",
      "getry": "#008000"
-    },
-    {
-     "nazwa": "Wyjazdowy",
-     "baza": "#ff0000",
-     "dodatek": "#ff0000",
-     "wzor": "jednolity",
-     "spodenki": "#ff0000",
-     "getry": "#ff0000"
     }
    ],
    "strojeZ": "pl.wikipedia (infoboks): Orlęta Radzyń Podlaski"
@@ -3931,7 +3872,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": "95 x 78",
-   "rok": null,
+   "rok": 1966,
    "przydomek": null,
    "wiki": null,
    "herb": "95",
@@ -3979,7 +3920,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/boisko-w-stanina/stadion-51763.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1975,
    "przydomek": null,
    "wiki": null,
    "herb": "24",
@@ -4003,7 +3944,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1973,
    "przydomek": null,
    "wiki": null,
    "herb": "89",
@@ -4056,8 +3997,8 @@
    "wiki": null,
    "herb": "19",
    "barwyHerbu": [
-    "#f0f0f0",
-    "#109010"
+    "#f01010",
+    "#f0f0f0"
    ]
   },
   "18": {
@@ -4131,18 +4072,7 @@
     "#0057b8",
     "#ffffff"
    ],
-   "barwyZ": "pl.wikipedia: Start Krasnystaw („niebiesko-biało–czerwone”; odcienie przybliżone wg opisu)",
-   "stroje": [
-    {
-     "nazwa": "Domowy",
-     "baza": "#0000ff",
-     "dodatek": "#0000ff",
-     "wzor": "jednolity",
-     "spodenki": "#0000ff",
-     "getry": "#0000ff"
-    }
-   ],
-   "strojeZ": "pl.wikipedia (infoboks): Start Krasnystaw"
+   "barwyZ": "pl.wikipedia: Start Krasnystaw („niebiesko-biało–czerwone”; odcienie przybliżone wg opisu)"
   },
   "103": {
    "id": "103",
@@ -4189,7 +4119,7 @@
    "herb": "104",
    "barwyHerbu": [
     "#f0f0f0",
-    "#d0d0d0"
+    "#101010"
    ]
   },
   "38": {
@@ -4793,15 +4723,26 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejskiego-klubu-sportowego-czarni-dae%2599blin/stadion-78198.html",
    "wymiary": null,
-   "rok": null,
-   "przydomek": null,
-   "wiki": null,
+   "rok": 1947,
+   "przydomek": "Kolejarze",
+   "wiki": "Czarni Dęblin",
    "herb": "8367",
    "barwy": [
-    "#0000ff",
-    "#ff0000"
+    "#0057b8",
+    "#d7141a"
    ],
-   "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/1965"
+   "barwyZ": "pl.wikipedia: Czarni Dęblin („niebiesko-czerwone”; odcienie przybliżone wg opisu)",
+   "stroje": [
+    {
+     "nazwa": "Domowy",
+     "baza": "#0000ff",
+     "dodatek": "#ff0000",
+     "wzor": "jednolity",
+     "spodenki": "#ff0000",
+     "getry": "#ff0000"
+    }
+   ],
+   "strojeZ": "pl.wikipedia (infoboks): Czarni Dęblin"
   },
   "129": {
    "id": "129",
@@ -5457,7 +5398,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": "regiowyniki.pl: https://regiowyniki.pl/stadion/Pilka_Nozna/Lubelskie/1268/informacje/Gminny_Stadion_Sportowy/",
    "wymiary": null,
-   "rok": null,
+   "rok": 1928,
    "przydomek": null,
    "wiki": null,
    "herb": "72",
@@ -5571,7 +5512,7 @@
    "herb": "169",
    "barwyHerbu": [
     "#f0f0f0",
-    "#d0d0d0"
+    "#101010"
    ]
   },
   "241": {
@@ -5613,7 +5554,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1987,
    "przydomek": null,
    "wiki": null,
    "herb": "168",
@@ -5685,7 +5626,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-pojemno%2526%2523347%2526%2523263-szczebrzeszyn/stadion-21978.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1925,
    "przydomek": null,
    "wiki": null,
    "herb": "8955",
@@ -5719,14 +5660,6 @@
    ],
    "barwyZ": "pl.wikipedia: Łada Biłgoraj („biało-niebieskie”; odcienie przybliżone wg opisu)",
    "stroje": [
-    {
-     "nazwa": "Domowy",
-     "baza": "#0000ff",
-     "dodatek": "#0000ff",
-     "wzor": "jednolity",
-     "spodenki": "#0000ff",
-     "getry": "#0000ff"
-    },
     {
      "nazwa": "Wyjazdowy",
      "baza": "#ffffff",
@@ -5899,7 +5832,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1997,
    "przydomek": null,
    "wiki": null,
    "herb": "94",
@@ -5948,7 +5881,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1984,
    "przydomek": null,
    "wiki": null,
    "herb": "91",
@@ -6164,7 +6097,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1999,
    "przydomek": null,
    "wiki": null,
    "herb": "26",
@@ -6241,8 +6174,8 @@
    "wiki": null,
    "herb": "100",
    "barwyHerbu": [
-    "#3070d0",
-    "#f0f050"
+    "#f0f050",
+    "#3070f0"
    ]
   },
   "105": {
@@ -6406,7 +6339,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-le%25C5%259Bny-hanna/stadion-83495.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 2009,
    "przydomek": null,
    "wiki": null,
    "herb": "8671",
@@ -6978,18 +6911,7 @@
     "#ffffff",
     "#0057b8"
    ],
-   "barwyZ": "pl.wikipedia: Lewart Lubartów („biało-niebieskie”; odcienie przybliżone wg opisu)",
-   "stroje": [
-    {
-     "nazwa": "Domowy",
-     "baza": "#0000ff",
-     "dodatek": "#0000ff",
-     "wzor": "jednolity",
-     "spodenki": "#0000ff",
-     "getry": "#0000ff"
-    }
-   ],
-   "strojeZ": "pl.wikipedia (infoboks): Lewart Lubartów"
+   "barwyZ": "pl.wikipedia: Lewart Lubartów („biało-niebieskie”; odcienie przybliżone wg opisu)"
   },
   "141": {
    "id": "141",
@@ -7157,7 +7079,11 @@
    "rok": null,
    "przydomek": null,
    "wiki": null,
-   "herb": null
+   "herb": "9896",
+   "barwyHerbu": [
+    "#303030",
+    "#707070"
+   ]
   },
   "134": {
    "id": "134",
@@ -7223,7 +7149,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": 1985,
+   "rok": 1945,
    "przydomek": null,
    "wiki": null,
    "herb": "9898",
@@ -7248,7 +7174,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-%2526%2523346widnik/stadion-4739.html",
    "wymiary": null,
-   "rok": 1952,
+   "rok": null,
    "przydomek": "Duma Lotniczego Miasta",
    "wiki": "Avia Świdnik (piłka nożna)",
    "herb": "9899",
@@ -7261,14 +7187,6 @@
     {
      "nazwa": "Domowy",
      "baza": "#ffff00",
-     "dodatek": "#0000ff",
-     "wzor": "jednolity",
-     "spodenki": "#0000ff",
-     "getry": "#ffff00"
-    },
-    {
-     "nazwa": "Wyjazdowy",
-     "baza": "#0000ff",
      "dodatek": "#0000ff",
      "wzor": "jednolity",
      "spodenki": "#0000ff",
@@ -7391,7 +7309,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1960,
    "przydomek": null,
    "wiki": null,
    "herb": "142",
@@ -7566,8 +7484,8 @@
    "wiki": null,
    "herb": "170",
    "barwyHerbu": [
-    "#105090",
-    "#f0f0f0"
+    "#3090d0",
+    "#3090b0"
    ]
   },
   "162": {
@@ -7711,7 +7629,7 @@
    "herb": "1494",
    "barwyHerbu": [
     "#f0f0f0",
-    "#107010"
+    "#101010"
    ]
   },
   "239": {
@@ -7753,7 +7671,7 @@
    "nawierzchnia": "Naturrasen",
    "pojemnoscZ": "europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-gks-ostoja/stadion-78599.html",
    "wymiary": null,
-   "rok": null,
+   "rok": 1962,
    "przydomek": null,
    "wiki": null,
    "herb": "66",
@@ -7777,7 +7695,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1990,
    "przydomek": null,
    "wiki": null,
    "herb": "237",
@@ -7806,8 +7724,8 @@
    "wiki": null,
    "herb": "530",
    "barwyHerbu": [
-    "#305030",
-    "#105030"
+    "#107010",
+    "#f01010"
    ]
   },
   "177": {
@@ -7825,7 +7743,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1990,
    "przydomek": null,
    "wiki": null,
    "herb": "177",
@@ -7855,7 +7773,7 @@
    "herb": "532",
    "barwyHerbu": [
     "#f01010",
-    "#505050"
+    "#303030"
    ]
   },
   "9309": {
@@ -7897,7 +7815,7 @@
    "nawierzchnia": null,
    "pojemnoscZ": null,
    "wymiary": null,
-   "rok": null,
+   "rok": 1995,
    "przydomek": null,
    "wiki": null,
    "herb": "74",
@@ -7953,7 +7871,7 @@
    "herb": "525",
    "barwyHerbu": [
     "#f0f0f0",
-    "#107010"
+    "#109010"
    ]
   },
   "175": {
@@ -7976,8 +7894,8 @@
    "wiki": null,
    "herb": "175",
    "barwyHerbu": [
-    "#305010",
-    "#903030"
+    "#d01010",
+    "#307010"
    ]
   }
  },
@@ -8058,5 +7976,14 @@
     "21 paź"
    ]
   }
- ]
+ ],
+ "model+": {
+  "zrodlo": "90minut.pl (karty klubów)",
+  "uzupelniono": {
+   "rok": 0,
+   "pojemnosc": 0,
+   "barwy": 0,
+   "wymiary": 0
+  }
+ }
 }

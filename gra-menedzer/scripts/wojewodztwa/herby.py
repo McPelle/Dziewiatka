@@ -78,7 +78,7 @@ def zapisz(im: Image.Image, plik: str):
 def dominujace(im: Image.Image, n=2):
     """Dwa dominujące kolory herbu (bez przezroczystych i prawie białych/szarych obwódek) → ['#rrggbb', '#rrggbb']."""
     a = np.array(im.convert("RGBA")).reshape(-1, 4)
-    a = a[a[:, 3] > 200][:, :3]
+    a = a[a[:, 3] > 200][:, :3].astype(np.int32)  # int: bez przepełnienia uint8 przy porównaniu kolorów
     if len(a) < 50:
         return None
     q = (a // 32) * 32 + 16

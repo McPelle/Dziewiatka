@@ -7,14 +7,6 @@
   "barwyZ": "pl.wikipedia: Łada Biłgoraj („biało-niebieskie”; odcienie przybliżone wg opisu)",
   "stroje": [
    {
-    "nazwa": "Domowy",
-    "baza": "#0000ff",
-    "dodatek": "#0000ff",
-    "wzor": "jednolity",
-    "spodenki": "#0000ff",
-    "getry": "#0000ff"
-   },
-   {
     "nazwa": "Wyjazdowy",
     "baza": "#ffffff",
     "dodatek": "#ffffff",
@@ -37,18 +29,7 @@
    "#ffffff",
    "#0057b8"
   ],
-  "barwyZ": "pl.wikipedia: Lewart Lubartów („biało-niebieskie”; odcienie przybliżone wg opisu)",
-  "stroje": [
-   {
-    "nazwa": "Domowy",
-    "baza": "#0000ff",
-    "dodatek": "#0000ff",
-    "wzor": "jednolity",
-    "spodenki": "#0000ff",
-    "getry": "#0000ff"
-   }
-  ],
-  "strojeZ": "pl.wikipedia (infoboks): Lewart Lubartów"
+  "barwyZ": "pl.wikipedia: Lewart Lubartów („biało-niebieskie”; odcienie przybliżone wg opisu)"
  },
  "253": {
   "barwy": [
@@ -64,14 +45,6 @@
     "wzor": "jednolity",
     "spodenki": "#ffffff",
     "getry": "#008000"
-   },
-   {
-    "nazwa": "Wyjazdowy",
-    "baza": "#ff0000",
-    "dodatek": "#ff0000",
-    "wzor": "jednolity",
-    "spodenki": "#ff0000",
-    "getry": "#ff0000"
    }
   ],
   "strojeZ": "pl.wikipedia (infoboks): Orlęta Radzyń Podlaski"
@@ -93,14 +66,6 @@
    {
     "nazwa": "Domowy",
     "baza": "#ffff00",
-    "dodatek": "#0000ff",
-    "wzor": "jednolity",
-    "spodenki": "#0000ff",
-    "getry": "#ffff00"
-   },
-   {
-    "nazwa": "Wyjazdowy",
-    "baza": "#0000ff",
     "dodatek": "#0000ff",
     "wzor": "jednolity",
     "spodenki": "#0000ff",
@@ -144,14 +109,6 @@
     "wzor": "jednolity",
     "spodenki": "#000000",
     "getry": "#00cc66"
-   },
-   {
-    "nazwa": "Wyjazdowy",
-    "baza": "#ffffff",
-    "dodatek": "#ffffff",
-    "wzor": "jednolity",
-    "spodenki": "#ffffff",
-    "getry": "#000000"
    }
   ],
   "strojeZ": "pl.wikipedia (infoboks): Górnik Łęczna"
@@ -495,14 +452,6 @@
   "barwyZ": "pl.wikipedia: Sygnał Lublin („bordowo-biało-niebieskie”; odcienie przybliżone wg opisu)",
   "stroje": [
    {
-    "nazwa": "Domowy",
-    "baza": "#0000ff",
-    "dodatek": "#0000ff",
-    "wzor": "jednolity",
-    "spodenki": "#0000ff",
-    "getry": "#0000ff"
-   },
-   {
     "nazwa": "Wyjazdowy",
     "baza": "#ffffff",
     "dodatek": "#0000ff",
@@ -693,7 +642,7 @@
  "9479": {
   "barwyHerbu": [
    "#f0f0f0",
-   "#d03030"
+   "#101010"
   ]
  },
  "8372": {
@@ -710,14 +659,6 @@
     "wzor": "jednolity",
     "spodenki": "#ffffff",
     "getry": "#008000"
-   },
-   {
-    "nazwa": "Wyjazdowy",
-    "baza": "#ff0000",
-    "dodatek": "#ff0000",
-    "wzor": "jednolity",
-    "spodenki": "#ff0000",
-    "getry": "#ff0000"
    }
   ],
   "strojeZ": "pl.wikipedia (infoboks): Orlęta Radzyń Podlaski"
@@ -760,8 +701,8 @@
  },
  "19": {
   "barwyHerbu": [
-   "#f0f0f0",
-   "#109010"
+   "#f01010",
+   "#f0f0f0"
   ]
  },
  "18": {
@@ -781,18 +722,7 @@
    "#0057b8",
    "#ffffff"
   ],
-  "barwyZ": "pl.wikipedia: Start Krasnystaw („niebiesko-biało–czerwone”; odcienie przybliżone wg opisu)",
-  "stroje": [
-   {
-    "nazwa": "Domowy",
-    "baza": "#0000ff",
-    "dodatek": "#0000ff",
-    "wzor": "jednolity",
-    "spodenki": "#0000ff",
-    "getry": "#0000ff"
-   }
-  ],
-  "strojeZ": "pl.wikipedia (infoboks): Start Krasnystaw"
+  "barwyZ": "pl.wikipedia: Start Krasnystaw („niebiesko-biało–czerwone”; odcienie przybliżone wg opisu)"
  },
  "103": {
   "barwyHerbu": [
@@ -803,7 +733,7 @@
  "104": {
   "barwyHerbu": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#101010"
   ]
  },
  "38": {
@@ -962,10 +892,21 @@
  },
  "8367": {
   "barwy": [
-   "#0000ff",
-   "#ff0000"
+   "#0057b8",
+   "#d7141a"
   ],
-  "barwyZ": "futbolowo.pl (profil klubu, „Barwy”): https://ksgorapulawska.futbolowo.pl/club/1965"
+  "barwyZ": "pl.wikipedia: Czarni Dęblin („niebiesko-czerwone”; odcienie przybliżone wg opisu)",
+  "stroje": [
+   {
+    "nazwa": "Domowy",
+    "baza": "#0000ff",
+    "dodatek": "#ff0000",
+    "wzor": "jednolity",
+    "spodenki": "#ff0000",
+    "getry": "#ff0000"
+   }
+  ],
+  "strojeZ": "pl.wikipedia (infoboks): Czarni Dęblin"
  },
  "129": {
   "barwy": [
@@ -1177,7 +1118,7 @@
  "169": {
   "barwyHerbu": [
    "#f0f0f0",
-   "#d0d0d0"
+   "#101010"
   ]
  },
  "241": {
@@ -1217,14 +1158,6 @@
   ],
   "barwyZ": "pl.wikipedia: Łada Biłgoraj („biało-niebieskie”; odcienie przybliżone wg opisu)",
   "stroje": [
-   {
-    "nazwa": "Domowy",
-    "baza": "#0000ff",
-    "dodatek": "#0000ff",
-    "wzor": "jednolity",
-    "spodenki": "#0000ff",
-    "getry": "#0000ff"
-   },
    {
     "nazwa": "Wyjazdowy",
     "baza": "#ffffff",
@@ -1354,8 +1287,8 @@
  },
  "100": {
   "barwyHerbu": [
-   "#3070d0",
-   "#f0f050"
+   "#f0f050",
+   "#3070f0"
   ]
  },
  "105": {
@@ -1544,18 +1477,7 @@
    "#ffffff",
    "#0057b8"
   ],
-  "barwyZ": "pl.wikipedia: Lewart Lubartów („biało-niebieskie”; odcienie przybliżone wg opisu)",
-  "stroje": [
-   {
-    "nazwa": "Domowy",
-    "baza": "#0000ff",
-    "dodatek": "#0000ff",
-    "wzor": "jednolity",
-    "spodenki": "#0000ff",
-    "getry": "#0000ff"
-   }
-  ],
-  "strojeZ": "pl.wikipedia (infoboks): Lewart Lubartów"
+  "barwyZ": "pl.wikipedia: Lewart Lubartów („biało-niebieskie”; odcienie przybliżone wg opisu)"
  },
  "141": {
   "barwy": [
@@ -1597,6 +1519,12 @@
    "#f0d050"
   ]
  },
+ "9896": {
+  "barwyHerbu": [
+   "#303030",
+   "#707070"
+  ]
+ },
  "134": {
   "barwyHerbu": [
    "#f05030",
@@ -1627,14 +1555,6 @@
    {
     "nazwa": "Domowy",
     "baza": "#ffff00",
-    "dodatek": "#0000ff",
-    "wzor": "jednolity",
-    "spodenki": "#0000ff",
-    "getry": "#ffff00"
-   },
-   {
-    "nazwa": "Wyjazdowy",
-    "baza": "#0000ff",
     "dodatek": "#0000ff",
     "wzor": "jednolity",
     "spodenki": "#0000ff",
@@ -1716,8 +1636,8 @@
  },
  "170": {
   "barwyHerbu": [
-   "#105090",
-   "#f0f0f0"
+   "#3090d0",
+   "#3090b0"
   ]
  },
  "162": {
@@ -1753,7 +1673,7 @@
  "1494": {
   "barwyHerbu": [
    "#f0f0f0",
-   "#107010"
+   "#101010"
   ]
  },
  "239": {
@@ -1776,8 +1696,8 @@
  },
  "530": {
   "barwyHerbu": [
-   "#305030",
-   "#105030"
+   "#107010",
+   "#f01010"
   ]
  },
  "177": {
@@ -1789,7 +1709,7 @@
  "532": {
   "barwyHerbu": [
    "#f01010",
-   "#505050"
+   "#303030"
   ]
  },
  "9309": {
@@ -1814,13 +1734,13 @@
  "525": {
   "barwyHerbu": [
    "#f0f0f0",
-   "#107010"
+   "#109010"
   ]
  },
  "175": {
   "barwyHerbu": [
-   "#305010",
-   "#903030"
+   "#d01010",
+   "#307010"
   ]
  }
 }

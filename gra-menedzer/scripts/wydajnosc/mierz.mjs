@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // REGRESJA WYDAJNOŚCI „Dziewiątki” — Playwright (Chromium) + CDP, telefon (viewport iPhone, CPU spowolnione 4×).
-//   node scripts/wydajnosc/mierz.mjs [--porownaj] [--etykieta baza] [--html plik.html] [--buduj] [--profil]
+//   node scripts/wydajnosc/mierz.mjs [--porownaj] [--etykieta baza] [--strona katalog | --url adres] [--buduj] [--profil]
 //                                    [--dni 60] [--bez-3d] [--bez-sezonow] [--cpu 4] [--wzgledem etykieta]
-// Mierzy na kompilacji testowej (jeden plik html, domyślnie $SCRATCH/test_u.html):
+// Mierzy na kompilacji STRONY (folder PWA jak na GitHub Pages — z podziałem kodu; domyślnie $SCRATCH/strona_test z
+// scratchpad/bin/bramka_strona.sh, albo --buduj do własnego katalogu), serwowanej lokalnie przez http:
 //   • czas do menu, czas nowej kariery (kroki kreatora), okres przygotowawczy,
 //   • dalejDzien przez N dni (średnio / p95 / max; sam silnik i z odświeżeniem widoku), autozapis (JSON + IndexedDB),
 //   • sterta JS (po GC) w menu / po starcie kariery / po N dniach, długie zadania (>50 ms) w każdej fazie,
@@ -14,7 +15,7 @@
 // --profil: profil CPU (CDP Profiler) nowej kariery + dni + ekranów → profil.cpuprofile i ranking funkcji (self/total).
 //   Nazwy funkcji są czytelne tylko w kompilacji bez minifikacji: --buduj-profil (expo export --no-minify).
 import { createRequire } from "node:module";
-import { execSync, spawnSync } from "node:child_process";
+import { execSync, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -35,17 +36,33 @@ const DNI = +arg("--dni", 60);
 const PROG = +arg("--prog", 15); // % pogorszenia → alarm
 fs.mkdirSync(WY, { recursive: true });
 
-function buduj(html, bezMinifikacji) {
-  const dist = html.replace(/\.html$/, "_dist");
-  console.log("• kompilacja →", html, bezMinifikacji ? "(bez minifikacji)" : "", "(expo export, kilka minut)");
+// Kompilacja strony (folder PWA jak na GitHub Pages: paczka startowa + części ładowane leniwie, herby jako pliki) —
+// tak jak scratchpad/bin/bramka_strona.sh, ale do własnego katalogu (nie nadpisuje kompilacji innych narzędzi).
+function buduj(katalog, bezMinifikacji) {
+  const dist = katalog + "_dist";
+  console.log("• kompilacja strony →", katalog, bezMinifikacji ? "(bez minifikacji — czytelny profil)" : "", "(expo export, kilka minut)");
   fs.rmSync(dist, { recursive: true, force: true });
-  execSync(`npx expo export --platform web --output-dir ${dist}${bezMinifikacji ? " --no-minify" : ""}`, { cwd: GRA, stdio: "ignore", timeout: 900000 });
-  execSync(`node scripts/build-html.mjs ${dist} ${html}`, { cwd: GRA, stdio: "ignore" });
+  execSync(`npx expo export --platform web --output-dir ${dist}${bezMinifikacji ? " --no-minify" : ""}`, { cwd: GRA, stdio: "ignore", timeout: 1200000 });
+  execSync(`node scripts/build-strona.mjs ${dist} ${katalog}`, { cwd: GRA, stdio: "ignore" });
 }
-let HTML = path.resolve(arg("--html", path.join(TMP, "test_u.html")));
-if (flaga("--buduj-profil")) { HTML = path.join(WY, "test_profil.html"); buduj(HTML, true); }
-else if (flaga("--buduj")) { buduj(HTML, false); }
-if (!fs.existsSync(HTML)) { console.error("Brak kompilacji testowej:", HTML, "(użyj --buduj)"); process.exit(1); }
+let STRONA = path.resolve(arg("--strona", path.join(TMP, "strona_test")));
+if (flaga("--buduj-profil")) { STRONA = path.join(WY, "strona_profil"); buduj(STRONA, true); }
+else if (flaga("--buduj")) { STRONA = path.join(WY, "strona"); buduj(STRONA, false); }
+if (!arg("--url") && !fs.existsSync(path.join(STRONA, "index.html"))) { console.error("Brak kompilacji strony:", STRONA, "(użyj --buduj albo --strona katalog / --url adres)"); process.exit(1); }
+
+/** Prosty serwer plików strony (jak python -m http.server w bramce) na wolnym porcie. */
+async function serwer(kat) {
+  const http = await import("node:http");
+  const TYPY = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".css": "text/css", ".glb": "model/gltf-binary", ".wasm": "application/wasm", ".mp3": "audio/mpeg", ".ttf": "font/ttf" };
+  const srv = http.createServer((req, res) => {
+    let u = decodeURIComponent((req.url || "/").split("?")[0]); if (u.endsWith("/")) u += "index.html";
+    const f = path.join(kat, path.normalize(u).replace(/^(\.\.[/\\])+/, ""));
+    if (!f.startsWith(kat) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "content-type": TYPY[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
+  });
+  await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
+  return { srv, url: `http://127.0.0.1:${srv.address().port}/` };
+}
 
 // ———————————————————— metryki: [klucz, opis, jednostka, kierunek (-1 mniej = lepiej, +1 więcej = lepiej), minimalna różnica bezwzględna do alarmu]
 const METRYKI = [
@@ -92,10 +109,10 @@ const r1 = (x) => (x == null || Number.isNaN(x) ? null : Math.round(x * 10) / 10
 const sr = (t) => (t.length ? t.reduce((a, b) => a + b, 0) / t.length : null);
 const kw = (t, q) => { const s = [...t].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : null; };
 
-async function przegladarka(wynik, szczegoly) {
+async function przegladarka(wynik, szczegoly, URL) {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-precise-memory-info", "--js-flags=--expose-gc"] });
   const tel = devices["iPhone 13"];
-  const ctx = await b.newContext({ viewport: tel.viewport, deviceScaleFactor: tel.deviceScaleFactor, isMobile: true, hasTouch: true, userAgent: tel.userAgent });
+  const ctx = await b.newContext({ serviceWorkers: "block", viewport: tel.viewport, deviceScaleFactor: tel.deviceScaleFactor, isMobile: true, hasTouch: true, userAgent: tel.userAgent });
   const p = await ctx.newPage();
   const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("dialog", (d) => d.dismiss());
   await p.addInitScript(INIT);
@@ -121,7 +138,7 @@ async function przegladarka(wynik, szczegoly) {
 
   // 1) start → menu
   console.log("• start (CPU", CPU + "×, iPhone 13)");
-  await p.goto("file://" + HTML, { waitUntil: "commit", timeout: 300000 });
+  await p.goto(URL, { waitUntil: "commit", timeout: 300000 });
   wynik.start_do_menu_ms = Math.round(await czekajTekst("Nowa kariera", 300000));
   console.log("  menu po", wynik.start_do_menu_ms, "ms");
   await czekaj(3000); await zamknijFaze("start");
@@ -224,10 +241,20 @@ function rankingProfilu(pr) {
   return { self: top(self), total: top(total), gc_ms: Math.round((self.get([...self.keys()].find((k) => k.startsWith("(garbage collector)")) ) || 0) / 1000) };
 }
 
-function mecz3d(wynik, szczegoly) {
+async function mecz3d(wynik, szczegoly, URL) {
   console.log("• mecz 3D (scripts/silnik/audyt.mjs)");
   const kat = path.join(WY, "audyt3d");
-  const r = spawnSync("node", [path.join(GRA, "scripts/silnik/audyt.mjs"), "--html", HTML, "--wyjscie", kat, "--sekundy", arg("--sekundy3d", "9"), "--szer", "390", "--dpr", "3"], { cwd: GRA, encoding: "utf8", timeout: 900000 });
+  // audyt.mjs otwiera plik (file://…) — dajemy mu stronę-przekierowanie na serwowaną kompilację z podziałem kodu
+  // (jego skrypt startowy z addInitScript działa także po przekierowaniu, więc pomiar sceny jest ten sam)
+  const przek = path.join(WY, "przekierowanie.html");
+  fs.writeFileSync(przek, `<!doctype html><meta http-equiv="refresh" content="0;url=${URL}">`);
+  // asynchronicznie — serwer strony działa w tym samym procesie
+  const r = await new Promise((ok) => {
+    const c = spawn("node", [path.join(GRA, "scripts/silnik/audyt.mjs"), "--html", przek, "--wyjscie", kat, "--sekundy", arg("--sekundy3d", "9"), "--szer", "390", "--dpr", "3"], { cwd: GRA });
+    let out = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (out += d));
+    const t = setTimeout(() => c.kill("SIGKILL"), 1200000);
+    c.on("close", (status) => { clearTimeout(t); ok({ status, stdout: out, stderr: out }); });
+  });
   const plik = path.join(kat, "raport.json");
   if (r.status !== 0 || !fs.existsSync(plik)) { szczegoly.mecz3d_blad = (r.stderr || r.stdout || "").slice(-600); console.log("  błąd audytu 3D"); return; }
   const R = JSON.parse(fs.readFileSync(plik, "utf8")); const f1 = R.faz?.cpu_1x, f4 = R.faz?.cpu_4x;
@@ -271,12 +298,16 @@ function porownaj(teraz, ref, pelna) {
   const wynik = {}, szczegoly = {};
   const t0 = Date.now();
   if (!flaga("--bez-sezonow")) sezony(wynik, szczegoly);
-  await przegladarka(wynik, szczegoly);
-  if (!flaga("--bez-3d")) mecz3d(wynik, szczegoly);
+  const S = arg("--url") ? null : await serwer(STRONA);
+  const URL = arg("--url") || S.url;
+  try {
+    await przegladarka(wynik, szczegoly, URL);
+    if (!flaga("--bez-3d")) await mecz3d(wynik, szczegoly, URL);
+  } finally { S?.srv.close(); }
   const hist = fs.existsSync(HIST) ? JSON.parse(fs.readFileSync(HIST, "utf8")) : [];
   const wzg = arg("--wzgledem");
   const ref = wzg ? [...hist].reverse().find((h) => h.etykieta === wzg) : hist[hist.length - 1];
-  const wpis = { data: new Date().toISOString(), etykieta: arg("--etykieta", "pomiar"), html: HTML, cpu: CPU, dni: DNI, obciazenie: os.loadavg().map((x) => +x.toFixed(1)), czas_s: Math.round((Date.now() - t0) / 1000), wyniki: wynik, szczegoly };
+  const wpis = { data: new Date().toISOString(), etykieta: arg("--etykieta", "pomiar"), strona: arg("--url") || STRONA, cpu: CPU, dni: DNI, obciazenie: os.loadavg().map((x) => +x.toFixed(1)), czas_s: Math.round((Date.now() - t0) / 1000), wyniki: wynik, szczegoly };
   const alarmy = ref ? porownaj(wynik, ref, flaga("--porownaj")) : [];
   wpis.alarmy = alarmy;
   hist.push(wpis); fs.writeFileSync(HIST, JSON.stringify(hist, null, 1));

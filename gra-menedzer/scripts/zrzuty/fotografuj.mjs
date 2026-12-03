@@ -44,7 +44,9 @@ if (flaga("--buduj")) {
   execSync(`npx expo export --platform web --output-dir ${dist}`, { cwd: GRA, stdio: "ignore", timeout: 900000 });
   execSync(`node scripts/build-html.mjs ${dist} ${HTML}`, { cwd: GRA, stdio: "ignore" });
 }
-if (!fs.existsSync(HTML)) { console.error("Brak kompilacji testowej:", HTML, "(użyj --buduj)"); process.exit(1); }
+// --url http://localhost:8765/ — build strony (folder PWA z podziałem kodu, scripts/build-strona.mjs) zamiast pliku HTML
+const URL_GRY = arg("--url") || ("file://" + HTML);
+if (!arg("--url") && !fs.existsSync(HTML)) { console.error("Brak kompilacji testowej:", HTML, "(użyj --buduj albo --url)"); process.exit(1); }
 fs.mkdirSync(WY, { recursive: true });
 
 const rekordy = []; const nawigacja = [];
@@ -88,10 +90,13 @@ async function sesja(szer, wys, nazwaSekcji, cialo) {
       try { kontrola = await p.evaluate(KONTROLE, { max: 40 }); } catch (e) { kontrola = { usterki: [{ typ: "analiza", opis: "kontrole nie przeszły: " + e.message.slice(0, 120) }] }; }
       let scena3d = null;
       if (opc.scena3d) scena3d = await p.evaluate(() => { const c = [...document.querySelectorAll("canvas")].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 100 && r.height > 100).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return c ? { x: c.left, y: c.top, w: c.width, h: c.height } : null; }).catch(() => null);
+      // płynność: klatki requestAnimationFrame przez 2 s (SwiftShader — wartość względna, do porównań między przebiegami)
+      let fps = null;
+      if (opc.scena3d) fps = await p.evaluate(() => new Promise((ok) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else ok(+(n * 1000 / (performance.now() - t0)).toFixed(1)); }; requestAnimationFrame(f); })).catch(() => null);
       try { await p.screenshot({ path: path.join(WY, plik), timeout: 60000 }); }
       catch (e) { nawigacja.push({ rozmiar, krok: nazwa, blad: "zrzut: " + e.message.slice(0, 120) }); return; }
       const usterki = grupuj(kontrola.usterki.filter((u) => !(opc.pomin ?? []).includes(u.typ)));
-      rekordy.push({ plik, nazwa: `${nazwaSekcji} / ${nazwa}`, sekcja: nazwaSekcji, opis, rozmiar, szer, usterki, konsola: [...new Set(konsola)].slice(0, 8), scena3d });
+      rekordy.push({ plik, nazwa: `${nazwaSekcji} / ${nazwa}`, sekcja: nazwaSekcji, opis, rozmiar, szer, usterki, konsola: [...new Set(konsola)].slice(0, 8), scena3d, fps });
       konsola = [];
       log(`  📸 ${plik}${usterki.length ? `  (${usterki.length} uwag)` : ""}`);
     },
@@ -151,7 +156,7 @@ async function sesja(szer, wys, nazwaSekcji, cialo) {
       catch { nawigacja.push({ rozmiar, krok: nazwaSekcji + "/" + nazwa, blad: `nie znaleziono sekcji „${tekst}”` }); log("  ⚠ brak sekcji:", tekst); return false; }
     },
     async start(czyscic = true) {
-      await p.goto("file://" + HTML, { timeout: 180000 });
+      await p.goto(URL_GRY, { timeout: 180000 });
       // czysty stan (bez zapisu), pełna grafika 3D, bez muzyki (wyskakujący pasek „Teraz gra” zasłaniałby treść)
       await p.evaluate(async (czyscic) => {
         if (czyscic) { localStorage.clear(); try { for (const d of (await indexedDB.databases?.()) ?? []) indexedDB.deleteDatabase(d.name); } catch { /* */ } }
@@ -181,7 +186,7 @@ async function sekcjaMenu(c) {
   await c.klik("PKO BP Ekstraklasa"); await c.przewin("klub_ekstraklasa", "Wybór klubu — Ekstraklasa", 2);
   await c.klik("＋ Stwórz własny klub", { cicho: true }) && (await c.przewin("kreator_klubu", "Kreator własnego klubu", 3), await c.zamknij(), await c.czekaj(500));
   await c.p.goBack().catch(() => {});
-  await c.p.goto("file://" + HTML).catch(() => {}); await c.czekaj(4000);
+  await c.p.goto(URL_GRY).catch(() => {}); await c.czekaj(4000);
   await c.klik("Szybki mecz"); await c.przewin("szybki_mecz", "Szybki mecz — wybór drużyn", 2);
   await c.klik("Wstecz", { cicho: true }); await c.klik("Wyzwania", { cicho: true }) && (await c.przewin("wyzwania", "Wyzwania", 2));
 }
@@ -360,7 +365,7 @@ log("• analiza pikseli" + (POROWNAJ ? " i porównanie z " + POROWNAJ : ""));
 const b = await chromium.launch();
 const zniknely = await analizuj(b, WY, rekordy, POROWNAJ);
 await b.close();
-const raport = { start: znacznik, czas: (Date.now() - T0) / 1000, html: HTML, porownaj: POROWNAJ, rozmiary: ROZMIARY, zrzuty: rekordy, nawigacja, zniknely };
+const raport = { start: znacznik, czas: (Date.now() - T0) / 1000, html: URL_GRY, porownaj: POROWNAJ, rozmiary: ROZMIARY, zrzuty: rekordy, nawigacja, zniknely };
 fs.writeFileSync(path.join(WY, "raport.json"), JSON.stringify(raport, null, 1));
 galeria(WY, raport);
 // podsumowanie w terminalu

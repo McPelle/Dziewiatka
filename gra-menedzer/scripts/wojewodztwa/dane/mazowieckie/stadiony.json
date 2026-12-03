@@ -2542,5 +2542,37 @@
   "wymiary": "? x ?",
   "oswietlenie": "",
   "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/2057/informacje/Boisko_GKS_Orion/"
+ },
+ "5499": {
+  "miejscowosc": "Ostrów Mazowiecka",
+  "ulica": "Romana Rubinkowskiego 8",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/5499/informacje/Boisko_Rubinek___sztuczna_nawierzchnia/"
+ },
+ "5519": {
+  "miejscowosc": "Babin",
+  "ulica": "38",
+  "pojemnosc": null,
+  "wymiary": "? x ?",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/5519/informacje/Boisko_Sportowe_Babin/"
+ },
+ "1955": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Marymoncka 42",
+  "pojemnosc": 700,
+  "wymiary": "105 x 68",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/1955/informacje/Stadion_Aktywnej_Warszawy__Hutnik__Boisko_A/"
+ },
+ "75": {
+  "miejscowosc": "Warszawa",
+  "ulica": "Łazienkowska 3",
+  "pojemnosc": 31103,
+  "wymiary": "105 x 68",
+  "oswietlenie": "",
+  "url": "https://regiowyniki.pl/stadion/Pilka_Nozna/Mazowieckie/75/informacje/Stadion_Miejski_Legii_Warszawa_im_Marszalka_Jozefa_Pilsudskiego/"
  }
 }

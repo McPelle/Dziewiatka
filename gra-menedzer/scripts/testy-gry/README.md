@@ -29,7 +29,7 @@ npx tsx scripts/testy-gry/uruchom.ts --tylko-przegladarka --dist /ścieżka/do/d
 | `--limit-zawieszenia S` | po ilu sekundach bez postępu proces kariery uznajemy za zawieszony (domyślnie 180) |
 | `--prog-dnia MS` | dzień dłuższy niż MS ms → ostrzeżenie „czas-dnia” (domyślnie 4000) |
 | `--przegladarka` / `--tylko-przegladarka` | tryb Playwright (Chromium) |
-| `--url` / `--dist` / `--html` | źródło wersji web: działający serwer, katalog `expo export`, albo jednoplikowy build (`../index.html`); bez nich — świeży `npx expo export --platform web` |
+| `--url` / `--dist` / `--html` | źródło wersji web: działający serwer, gotowy folder strony (wynik `scripts/build-strona.mjs`) albo katalog `expo export`; bez nich — świeży build jak przy wydaniu: `expo export` → `build-strona.mjs` (gra ładowana w częściach; stary jednoplikowy build już nie działa) |
 
 Kod wyjścia: 0 — brak błędów, 1 — są błędy (ostrzeżenia nie psują wyniku), 2 — awaria samego testera.
 
@@ -76,10 +76,10 @@ pokrycie akcji bota i ostrzeżenia z konsoli silnika.
 
 ## Tryb przeglądarkowy (`przegladarka.ts`)
 
-Playwright (globalny, Chromium z `PLAYWRIGHT_BROWSERS_PATH`) otwiera wersję web, przechodzi: menu → Nowa kariera →
+Playwright (globalny, Chromium z `PLAYWRIGHT_BROWSERS_PATH`) otwiera wersję web (folder strony serwowany lokalnym serwerem), przechodzi: menu → Nowa kariera →
 Ekstraklasa → klub → zakładki (Klub, Skład, Tabela, Mecze, Transfery, Więcej + pozycje menu „Więcej”) → 40 × „Dalej” /
 „Rozegraj mecz” → zakładki ponownie; potem wstrzykuje do IndexedDB zapis wygenerowany silnikiem (najniższa klasa, środek
-sezonu), „Kontynuuj karierę”, zakładki i 7 dni. Zbiera `pageerror`, `console.error`, robi zrzuty każdego kroku.
+sezonu), „Kontynuuj karierę”, zakładki i 7 dni. Zbiera `pageerror`, `console.error`, awarie karty (`crash`), zamyka nakładki (samouczek, konferencje), robi zrzuty każdego kroku.
 
 ## Pliki
 

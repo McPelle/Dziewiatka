@@ -163,19 +163,44 @@ ${startoweN.map((f) => `<script src="./${JS_URL}${f}" defer></script>`).join("\n
 </html>`;
 writeFileSync(join(OUT, "index.html"), html);
 
-// 6) Service worker: rdzeń (wersjonowany) + pliki z hashem w nazwie (wspólna pamięć, przeżywa aktualizacje).
+// 6) Paczki zasobów do trybu offline: herby, logotypy i obrazy wyjęte z JS sklejone w pliki ok. 2 MB (kilkadziesiąt zapytań zamiast
+//    ok. 4000 — GitHub Pages odpowiada 429 przy masowym pobieraniu małych plików). Service worker rozcina je na pojedyncze wpisy
+//    pamięci podręcznej pod zwykłymi adresami (assets/...), więc gra nadal prosi o pojedyncze obrazy i nie wie o paczkach.
+//    Format: "DZP1" + uint32 LE długość JSON + JSON [[ścieżka, przesunięcie, długość, typ], ...] + dane.
+const TYPY_OBR = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".json": "application/json" };
+const PACZKI = [];
+{
+  const zas = [];
+  (function chodz(d) { for (const e of readdirSync(d).sort()) { const p = join(d, e); if (statSync(p).isDirectory()) chodz(p); else zas.push("./" + relative(OUT, p).split("\\").join("/")); } })(join(OUT, "assets"));
+  mkdirSync(join(OUT, "assets/paczki"), { recursive: true });
+  let grupa = [], rozmiar = 0;
+  const zamknij = () => {
+    if (!grupa.length) return;
+    const dane = grupa.map((p) => readFileSync(join(OUT, p)));
+    let off = 0; const spis = grupa.map((p, i) => { const w = [p, off, dane[i].length, TYPY_OBR[p.slice(p.lastIndexOf("."))] || "application/octet-stream"]; off += dane[i].length; return w; });
+    const j = Buffer.from(JSON.stringify(spis)); const nag = Buffer.alloc(8); nag.write("DZP1", 0, "ascii"); nag.writeUInt32LE(j.length, 4);
+    const calosc = Buffer.concat([nag, j, ...dane]); const nazwa = `./assets/paczki/${sha(calosc)}.bin`;
+    writeFileSync(join(OUT, nazwa), calosc); PACZKI.push([nazwa, grupa]); grupa = []; rozmiar = 0;
+  };
+  for (const p of zas) { if (p.startsWith("./assets/paczki/")) continue; const r = statSync(join(OUT, p)).size; if (rozmiar + r > 2 * 1048576) zamknij(); grupa.push(p); rozmiar += r; }
+  zamknij();
+  console.error(`Paczki offline: ${PACZKI.length} (zamiast ${zas.length} pojedynczych zapytań)`);
+}
+
+// 7) Service worker: rdzeń (wersjonowany) + pliki z hashem w nazwie (wspólna pamięć, przeżywa aktualizacje).
 const pliki = [];
 (function chodz(d) { for (const e of readdirSync(d)) { const p = join(d, e); if (statSync(p).isDirectory()) chodz(p); else pliki.push("./" + relative(OUT, p).split("\\").join("/")); } })(OUT);
 const zHashem = (p) => p.startsWith("./" + JS_URL) || p.startsWith("./assets/");
 const RDZEN = ["./", ...pliki.filter((p) => !zHashem(p))];                                   // index.html, manifest, ikony
 const CZESCI = [...startoweN, ...leniweN].map((f) => "./" + JS_URL + f);                      // cały kod gry (także 3D) — offline od razu
-const ZASOBY = pliki.filter((p) => p.startsWith("./assets/"));                               // herby, logotypy, obrazy wyjęte z JS — w tle
+const ZASOBY = pliki.filter((p) => p.startsWith("./assets/") && !p.startsWith("./assets/paczki/"));                               // herby, logotypy, obrazy wyjęte z JS — w tle
 const wersja = sha(pliki.join("|") + hash, 12);
 const sw = `// Service worker gry „Dziewiątka" — wersja ${wersja} (scripts/build-strona.mjs, opis: scripts/paczka/README.md)
 const WERSJA = "dz-rdzen-${wersja}", TRWALE = "dz-pliki"; // TRWALE: pliki z hashem w nazwie — niezmienne, zostają między wersjami
 const RDZEN = ${JSON.stringify(RDZEN.filter((p) => !/\/(sw\.js|_headers|\.nojekyll)$/.test(p)))};
 const CZESCI = ${JSON.stringify(CZESCI)};
 const ZASOBY = ${JSON.stringify(ZASOBY)};
+const PACZKI = ${JSON.stringify(PACZKI)}; // [paczka, [pliki w środku]] — patrz scripts/build-strona.mjs, krok 6
 const bezw = (p) => new URL(p, self.registration.scope).href;
 async function zapewnij(c, lista, rownolegle, stop) {
   const brak = []; for (const p of lista) if (!(await c.match(bezw(p)))) brak.push(p);
@@ -199,11 +224,26 @@ self.addEventListener("activate", (e) => {
     await self.clients.claim();
   })());
 });
+// Paczki: jedna zapytanie na ok. 2 MB zasobów, po jednej, z przerwą 250 ms; przy 429 lub braku sieci przerwa do następnego startu.
+async function dociagnijPaczki(c) {
+  for (const [paczka, lista] of PACZKI) {
+    const brak = []; for (const p of lista) if (!(await c.match(bezw(p)))) brak.push(p);
+    if (!brak.length) continue;
+    let r; try { r = await fetch(bezw(paczka)); } catch { return; }
+    if (r.status === 429) return;
+    if (!r.ok) { await zapewnij(c, brak, 1, () => false); continue; } // brak paczki (np. stary serwer) — pojedynczo
+    const b = await r.arrayBuffer(), v = new DataView(b);
+    if (new TextDecoder().decode(new Uint8Array(b, 0, 4)) !== "DZP1") continue;
+    const n = v.getUint32(4, true), spis = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), baza = 8 + n, chce = new Set(brak);
+    for (const [p, off, dl, typ] of spis) if (chce.has(p)) await c.put(bezw(p), new Response(b.slice(baza + off, baza + off + dl), { headers: { "Content-Type": typ, "Content-Length": String(dl) } }));
+    await new Promise((ok) => setTimeout(ok, 250));
+  }
+}
 let dociaganie = null;
 self.addEventListener("message", (e) => {
   if (e.data === "AKTUALIZUJ") self.skipWaiting();
   if (e.data === "DOCIAGNIJ" && !dociaganie) { // herby i obrazy na tryb offline — po 3 naraz, w tle; przerwane dokończy się przy następnym starcie
-    dociaganie = caches.open(TRWALE).then((c) => zapewnij(c, ZASOBY, 1, () => false)).catch(() => {}).then(() => { dociaganie = null; });
+    dociaganie = caches.open(TRWALE).then((c) => dociagnijPaczki(c)).catch(() => {}).then(() => { dociaganie = null; });
     e.waitUntil(dociaganie);
   }
 });

@@ -3,7 +3,7 @@
 import { odm } from "../losuj";
 import { dopKlubu, dopOsoby, narzKlubu } from "../odmiana";
 import type { StanGry } from "../types";
-import { historiaKlubu } from "./historia";
+import { historiaKlubu, postacieKlubu } from "./historia";
 import { Los } from "./los";
 import { stanSwiata, type WpisKroniki } from "./stan";
 import { tekstEpoki } from "../generatorEpoki/teksty";
@@ -95,8 +95,11 @@ const CYTATY: Record<"plus" | "minus" | "remis" | "wspomnienie" | "duma", string
   ],
 };
 function cytat(s: StanGry, los: Los, klubId: string, nastroj: keyof typeof CYTATY): string {
-  const h = historiaKlubu(s, klubId);
-  const kto = h?.postacie.length ? los.z(h.postacie) : null;
+  // tylko postacie klubu (= historiaKlubu(...).postacie) — bez generowania całej historii przy każdym wpisie kroniki
+  // (klucz jej pamięci zmienia się co kolejkę; to był główny koszt kroniki świata w dniu meczowym — scripts/wydajnosc)
+  const k = s.kluby[klubId];
+  const postacie = k ? postacieKlubu(s, k) : [];
+  const kto = postacie.length ? los.z(postacie) : null;
   const t = los.z(CYTATY[nastroj]);
   if (!kto) return ` „${t}” — mówi jeden z kibiców.`;
   return ` „${t}” — ${los.z(["mówi", "komentuje", "kwituje", "przyznaje"])} ${kto.potocznie}.`;

@@ -289,7 +289,8 @@ export function sezonyArchiwum(k: Pick<Klub, "nazwa">, woj: string | undefined, 
   for (const a of archiwumKlubu(k.nazwa, woj)) {
     if (a.rok >= startSezon) continue;
     let w: "A" | "S" | "U" | "" = a.wynik === "?" ? "" : a.wynik;
-    if (a.wynik === "?" && pStart != null && a.rok === startSezon - 1) w = pStart < a.poziom ? "A" : pStart > a.poziom ? "S" : "U";
+    // skok o więcej niż szczebel (wycofanie, fuzja, reforma) to nie zwykły awans/spadek — wynik zostaje nieznany
+    if (a.wynik === "?" && pStart != null && a.rok === startSezon - 1 && Math.abs(pStart - a.poziom) <= 1) w = pStart < a.poziom ? "A" : pStart > a.poziom ? "S" : "U";
     const wynik: SezonHistorii["wynik"] = a.miejsce === 1 && (w === "A" || a.poziom === 1 || a.strefa === "awans") ? "mistrz" : w === "A" ? "awans" : w === "S" ? "spadek" : "utrzymanie";
     out.set(a.rok, { sezon: a.rok, liga: a.liga.replace(/^Klasa /, "klasa ").replace(/^Liga okręgowa$/, "liga okręgowa"), miejsce: a.miejsce, druzyn: a.druzyn, wynik, zrodlo: "archiwum",
       pkt: a.pkt, bz: a.bz, bs: a.bs, m: a.m, grupa: a.nazwaPelna, nazwaWTabeli: a.nazwaWTabeli, wynikPewny: w !== "" || a.miejsce === 1, poziom: a.poziom, tabela: a.grupa });

@@ -1,0 +1,577 @@
+{
+ "3865": {
+  "id": "17050",
+  "nazwa90": "Meblorz Swarzędz",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=17050&id_sezon=109",
+   "rok": 2013,
+   "zalozenie": "19 maja 2013",
+   "barwy": "biało-żółto-czerwone",
+   "oswietlenie": "brak"
+  }
+ },
+ "3859": {
+  "id": "15496",
+  "nazwa90": "Avia Kamionki",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15496&id_sezon=109",
+   "rok": 2011,
+   "zalozenie": "20 czerwca 2011",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "3728": {
+  "id": "1077",
+  "nazwa90": "Kłos Budzyń",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1077&id_sezon=109",
+   "barwy": "żółte",
+   "pojemnosc": 1100,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "368": {
+  "id": "91",
+  "nazwa90": "Górnik Konin",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=91&id_sezon=109",
+   "rok": 1957,
+   "zalozenie": "12 czerwca 1957",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 2874,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3660": {
+  "id": "1454",
+  "nazwa90": "Polonia Golina",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1454&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3639": {
+  "id": "139",
+  "nazwa90": "Kania Gostyń",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=139&id_sezon=109",
+   "rok": 1923,
+   "zalozenie": "13 maja 1923",
+   "barwy": "biało-niebiesko-białe",
+   "pojemnosc": 1500,
+   "wymiary": "105 x 69 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3631": {
+  "id": "307",
+  "nazwa90": "Polonia Chodzież",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=307&id_sezon=109",
+   "barwy": "niebiesko-czerwono-żółte",
+   "pojemnosc": 3000,
+   "oswietlenie": "brak"
+  }
+ },
+ "3613": {
+  "id": "2977",
+  "nazwa90": "Piast Kobylnica",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2977&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3612": {
+  "id": "415",
+  "nazwa90": "Warta Śrem",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=415&id_sezon=109",
+   "rok": 1921,
+   "zalozenie": "2 lutego 1921",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 3000,
+   "wymiary": "94 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "360": {
+  "id": "311",
+  "nazwa90": "Polonia 1912 Leszno",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=311&id_sezon=109",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 600,
+   "oswietlenie": "brak"
+  }
+ },
+ "3592": {
+  "id": "1157",
+  "nazwa90": "LKS Gołuchów",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1157&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 300,
+   "oswietlenie": "brak"
+  }
+ },
+ "359": {
+  "id": "236",
+  "nazwa90": "Nielba Wągrowiec",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=236&id_sezon=109",
+   "rok": 1925,
+   "zalozenie": "26 kwietnia 1925",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 4460,
+   "wymiary": "102 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3584": {
+  "id": "239",
+  "nazwa90": "Obra Kościan",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=239&id_sezon=109",
+   "rok": 1912,
+   "zalozenie": "18 maja 1912",
+   "barwy": "czerwono-biało-niebieskie",
+   "pojemnosc": 4000,
+   "wymiary": "103 x 70 m",
+   "oswietlenie": "350 lx"
+  }
+ },
+ "3573": {
+  "id": "1026",
+  "nazwa90": "Huragan Pobiedziska",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1026&id_sezon=109",
+   "rok": 1937,
+   "zalozenie": "1 września 1937",
+   "barwy": "czerwono-czarne",
+   "pojemnosc": 920,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "60 lx"
+  }
+ },
+ "3567": {
+  "id": "209",
+  "nazwa90": "Mieszko Gniezno",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=209&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 3382,
+   "wymiary": "102 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "355": {
+  "id": "16656",
+  "nazwa90": "Ostrovia 1909 Ostrów Wielkopolski",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=16656&id_sezon=109",
+   "rok": 1909,
+   "zalozenie": "27 maja 1909",
+   "barwy": "biało-czerwone",
+   "pojemnosc": 12000,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1475": {
+  "id": "290",
+  "nazwa90": "Pogoń Nowe Skalmierzyce",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=290&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 2000,
+   "wymiary": "102 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "1470": {
+  "id": "8",
+  "nazwa90": "Astra Krotoszyn",
+  "grupa90": "IV liga MetaLaser 2026/2027, grupa: wielkopolska",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 5000,
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "7384": {
+  "id": "20859",
+  "nazwa90": "Nasza Dyskobolia Grodzisk Wielkopolski",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20859&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7271": {
+  "id": "20136",
+  "nazwa90": "KP Piła",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20136&id_sezon=109",
+   "barwy": "czerwono-czarne",
+   "pojemnosc": 20000,
+   "oswietlenie": "brak"
+  }
+ },
+ "3726": {
+  "id": "1832",
+  "nazwa90": "Zamek Gołańcz",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1832&id_sezon=109",
+   "barwy": "żółto-biało-niebieskie",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3720": {
+  "id": "2353",
+  "nazwa90": "Noteć Dziembowo",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2353&id_sezon=109",
+   "barwy": "czerwone",
+   "pojemnosc": 500,
+   "wymiary": "105 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3688": {
+  "id": "6538",
+  "nazwa90": "GKS Golęczewo",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6538&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "366": {
+  "id": "180",
+  "nazwa90": "Lubuszanin Trzcianka",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=180&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 2000,
+   "wymiary": "100 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3632": {
+  "id": "6942",
+  "nazwa90": "Korona Stróżewo",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6942&id_sezon=109",
+   "rok": 2002,
+   "zalozenie": "10 listopada 2002",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 300,
+   "wymiary": "107 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3625": {
+  "id": "1459",
+  "nazwa90": "Polonia Jastrowie",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1459&id_sezon=109",
+   "barwy": "biało-czerwono-niebieskie",
+   "pojemnosc": 2000,
+   "wymiary": "105 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3624": {
+  "id": "1619",
+  "nazwa90": "Sparta Złotów",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1619&id_sezon=109",
+   "barwy": "granatowo-czerwono-żółte",
+   "pojemnosc": 1000,
+   "oswietlenie": "brak"
+  }
+ },
+ "3623": {
+  "id": "1776",
+  "nazwa90": "Wełna Skoki",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1776&id_sezon=109",
+   "rok": 1925,
+   "zalozenie": "23 października 1925",
+   "barwy": "zielono-żółte",
+   "pojemnosc": 6000,
+   "wymiary": "90 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3606": {
+  "id": "1181",
+  "nazwa90": "Kłos Gałowo",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1181&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3603": {
+  "id": "1287",
+  "nazwa90": "Obra Zbąszyń",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1287&id_sezon=109",
+   "rok": 1924,
+   "zalozenie": "18 kwietnia 1924",
+   "barwy": "niebiesko-czerwone",
+   "pojemnosc": 1200,
+   "wymiary": "102 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3598": {
+  "id": "1614",
+  "nazwa90": "Sparta Szamotuły",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1614&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "pojemnosc": 3000,
+   "oswietlenie": "brak"
+  }
+ },
+ "3570": {
+  "id": "1686",
+  "nazwa90": "Tarnovia Tarnowo Podgórne",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1686&id_sezon=109",
+   "barwy": "zielono-czerwone",
+   "pojemnosc": 600,
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3566": {
+  "id": "361",
+  "nazwa90": "Sparta Oborniki",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=361&id_sezon=109",
+   "barwy": "biało-zielono-czerwone",
+   "pojemnosc": 920,
+   "wymiary": "105 x 66 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3565": {
+  "id": "1768",
+  "nazwa90": "Warta Międzychód",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1768&id_sezon=109",
+   "rok": 1924,
+   "zalozenie": "15 stycznia 1924",
+   "barwy": "biało-błękitno-niebieskie",
+   "pojemnosc": 800,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "8966": {
+  "id": "25775",
+  "nazwa90": "Pompa Team Jarosławiec",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=25775&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 67 m",
+   "oswietlenie": "zainstalowane"
+  }
+ },
+ "8765": {
+  "id": "10789",
+  "nazwa90": "Unia II Swarzędz",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10789&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "8003": {
+  "id": "15984",
+  "nazwa90": "Warta II Poznań",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15984&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "7382": {
+  "id": "20861",
+  "nazwa90": "UKS Śrem",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=20861&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3704": {
+  "id": "12931",
+  "nazwa90": "Polonia II Środa Wielkopolska",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=12931&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3699": {
+  "id": "15388",
+  "nazwa90": "Wiara Lecha Poznań",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=15388&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 800,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3667": {
+  "id": "1445",
+  "nazwa90": "Polanin Strzałkowo",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1445&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "3666": {
+  "id": "1702",
+  "nazwa90": "Tulisia Tuliszków",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1702&id_sezon=109",
+   "barwy": "zielono-żółte",
+   "pojemnosc": 1000,
+   "wymiary": "104 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3662": {
+  "id": "9116",
+  "nazwa90": "Wilki Wilczyn",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9116&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "pojemnosc": 200,
+   "wymiary": "150 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3658": {
+  "id": "2422",
+  "nazwa90": "Polonus Kazimierz Biskupi",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2422&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "pojemnosc": 500,
+   "wymiary": "105 x 70 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "3614": {
+  "id": "2975",
+  "nazwa90": "Stella Luboń",
+  "grupa90": "V liga Red Box 2026/2027, grupa: wielkopolska II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=2975&id_sezon=109",
+   "barwy": "żółto-czerwono-czarne",
+   "pojemnosc": 800,
+   "oswietlenie": "brak"
+  }
+ }
+}

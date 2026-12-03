@@ -16,6 +16,20 @@ export interface Ctx {
 export interface DefOpcji {
   id: string; ton: TonOdp; t: readonly string[]; sk: Skutki; akcja?: string; uwaga?: string;
   warunek?: (c: Ctx) => boolean;
+  /** v2: drzewo dynamiczne — po reakcji rozmowa może zejść głębiej (węzeł zależny od odbioru i pamięci) */
+  dalej?: (c: Ctx, odbior: Odbior) => DefWezla | null;
+  /** v2: zapis w pamięci rozmów po wybraniu (fakt: zaproszenie, obietnica prywatna…) */
+  fakt?: string;
+}
+/** v2: węzeł drzewa dynamicznego (kolejny poziom rozmowy). */
+export interface DefWezla {
+  id: string;
+  /** kwestie rozmówcy otwierające węzeł */ npc: readonly string[];
+  emocja: Emocja;
+  /** opcjonalna druga kwestia (dopowiedzenie, pytanie zwrotne) */ npc2?: readonly string[];
+  powaga?: number;
+  opcje: readonly DefOpcji[];
+  reakcje: Partial<Record<string, readonly string[]>>;
 }
 export interface DefTematu {
   id: string; etykieta: string; ikona: string; role: RolaRozmowcy[];
@@ -34,5 +48,8 @@ export interface DefTematu {
   /** konkretna obietnica w dopytaniu (np. „zagrasz w sobotę”) */ konkret?: readonly string[];
   eskalacja?: readonly string[];
   /** czy temat w pobocznym wątku („A jeszcze jedno…”) */ poboczny?: boolean;
+  /** v2: etykieta zależna od osoby („🎣 Ryby — sandacze z zalewu”, „👶 Córka Zosia”) */ etykietaF?: (c: Ctx) => string;
+  /** v2: grupa w menu: sport / prywatne / szatnia / praca */ grupa?: "sport" | "prywatne" | "szatnia" | "praca";
+  /** v2: po zakończeniu tematu (zaliczenie etapu w pamięci) */ poRozmowie?: (c: Ctx) => void;
 }
 export type Reakcje = Partial<Record<Odbior | `${TonOdp}.${Odbior}`, readonly string[]>>;

@@ -1,0 +1,30 @@
+// Uchwyt STUDIA OBRAZU MECZU (scripts/studio-meczu) — w zwykłej grze nieaktywny. Włącza się, gdy przed startem aplikacji
+// localStorage „dz_studio” zawiera JSON z ustawieniami, np. {"tv":true,"data":"2027-01-23","godz":"18:00","jakosc":3}.
+//  • tv: false — obraz „przed” (dotychczasowe światło, bez obiektywu TV, bez ruchu wtórnego, stary reżyser) do porównań;
+//  • data / godz — data GRY i godzina meczu dla sceny (zima bez grania pół sezonu); pogoda i pora: „dz_zrzuty_warunki” (MeczNaZywo);
+//  • jakosc — wymuszony poziom auto-jakości (0–3), bez — automatyczny.
+// window.__studio: perf() (FPS, czasy klatek, wywołania), kamera(tryb), ujecie(poz, cel), klatki(n) — dane do raportu studia.
+import type * as THREE from "three";
+
+export interface UstawieniaStudia { tv?: boolean; data?: string; godz?: string; jakosc?: number }
+
+export const ustawieniaStudia = (): UstawieniaStudia | null => {
+  try { const t = typeof window !== "undefined" ? window.localStorage?.getItem("dz_studio") : null; return t ? JSON.parse(t) as UstawieniaStudia : null; } catch { return null; }
+};
+
+export interface UchwytStudia {
+  renderer: THREE.WebGLRenderer; perf: () => Record<string, unknown>;
+  kamera: (tryb: string | null) => void; ujecie: (poz: number[], cel: number[], t?: number) => void;
+}
+const czasy: number[] = []; let ost = 0;
+/** Rejestruje scenę dla studia (no-op poza studiem). Zwraca funkcję zapisu czasu klatki (wołana z pętli meczu). */
+export function podlaczStudio(u: UchwytStudia): (teraz: number) => void {
+  if (!ustawieniaStudia()) return () => undefined;
+  const w = window as unknown as { __studio?: unknown };
+  w.__studio = {
+    ...u,
+    czasyKlatek: () => czasy.slice(),
+    reset: () => { czasy.length = 0; },
+  };
+  return (teraz: number) => { if (ost) { czasy.push(teraz - ost); if (czasy.length > 3000) czasy.shift(); } ost = teraz; };
+}

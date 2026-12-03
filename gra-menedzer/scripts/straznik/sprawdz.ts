@@ -50,7 +50,7 @@ function sprawdzCykle(g: Graf) {
     for (const x of b) uniq.set(x.modul + ":" + x.nazwa, x);
     for (const x of uniq.values())
       dodaj("BŁĄD", "cykl-start", `${x.modul}:${x.linia} używa „${x.nazwa}” (${x.rodzaj}) z ${x.z} zanim ten moduł się zainicjował — gra wywróci się przy starcie (TDZ/undefined)`,
-        ["łańcuch: " + [...x.lancuch, x.modul].join(" → ")]);
+        ["łańcuch: " + x.lancuch.join(" → ")]);
     if (b.length) break;
   }
 

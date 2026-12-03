@@ -7,7 +7,12 @@ import { dzisiaj } from "../../engine/dzien";
 import { PILKA_MASKA } from "./zasoby/pilkaMaska";
 import { pilkaMeczu } from "../../engine/pilki";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";
-import { ladujModelPilkarza, modelGotowy, ustawDnaTrenera, ustawOszczednosc, zmienStroj } from "./pilkarzModel";
+import { ladujModelPilkarza, modelGotowy, ustawDnaTrenera, ustawOszczednosc, ustawZycie, zmienStroj } from "./pilkarzModel";
+import { oswietlenieTV, type OswietlenieTV } from "./tv/oswietlenieTV";
+import { obiektywTV, type ObiektywTV } from "./tv/obiektywTV";
+import { gestoscPary, paraZUst } from "./tv/paraZUst";
+import { godzinaDziesietna } from "./tv/slonce";
+import { podlaczStudio, ustawieniaStudia } from "./tv/studio";
 import { View } from "react-native";
 import * as THREE from "three";
 import { barwyKlubu } from "../../data/barwy";
@@ -34,6 +39,8 @@ import { sponsorKoszulki } from "./zasoby/sponsorKlubu";
 import { ustawMurawe } from "./zasoby/murawa";
 import { pozycjeRac, stworzRace, type Race } from "./zasoby/race";
 import { czytelnaZObuStron, ulozNaTrybunie } from "./zasoby/naTrybunie";
+import { flagiOprawy, meshOprawy } from "./zasoby/oprawaRender";
+import type { OprawaGen } from "../../engine/generatorKibicow/typy";
 import { naTorze, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type Zagranie } from "./fizykaPilki";
 import { dnaOsoby, dnaTla } from "../../engine/dna";
 import { dnaTreneraKlubu } from "../../engine/generatorAkcji/trenerAI";
@@ -104,7 +111,12 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     const scena = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(34, W() / H(), 0.5, 900); cam.position.set(0, 30, SZ / 2 + 52); cam.lookAt(0, 0, 0);
     const godzMeczu = parseInt((ust.godz ?? "").split(":")[0], 10); const wieczor = ust.wieczor ?? (!ust.noc && godzMeczu >= 17);
-    swiatla(scena, ust.noc, ust.pogoda === "mgla", ust.lekka, wieczor);
+    const swS = swiatla(scena, ust.noc, ust.pogoda === "mgla", ust.lekka, wieczor);
+    // studio obrazu meczu (scripts/studio-meczu): obraz „TV” (światło z daty gry, obiektyw, ruch wtórny, reżyseria) albo „przed” do porównań;
+    // data GRY (nie zegar urządzenia) — pora roku, słońce, temperatura; studio może ją nadpisać na potrzeby zrzutów
+    const studio = ustawieniaStudia(), tvObraz = studio?.tv !== false;
+    const dataMeczu = (() => { try { if (studio?.data) { const d = new Date(studio.data + "T12:00:00"); if (!isNaN(+d)) return d; } return dzisiaj(s).data; } catch { return new Date(2026, 8, 12); } })();
+    ustawZycie(tvObraz);
     const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
     // tryb deweloperski: test dużego stadionu (window.__mecz3dStadion = fragment nazwy klubu, __mecz3dWidzowie = liczba widzów)
     const testS = typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__ ? (window as any).__mecz3dStadion as string | undefined : undefined;
@@ -116,6 +128,8 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     const golTab = [m.gd, m.gg]; // tablica wyników stadionu: gol pojawia się na niej dopiero po animacji gola 3D
     if (ust.lekka) uproscMaterialy(stad.grupa);
     scena.add(stad.grupa);
+    // oświetlenie fizyczne: słońce z daty gry i godziny meczu, jupitery w miejscu masztów, wiązki w wilgotnym powietrzu, kaskada cieni
+    const osw: OswietlenieTV | undefined = tvObraz ? oswietlenieTV(scena, swS, { data: dataMeczu, godz: godzinaDziesietna(studio?.godz ?? ust.godz), klucz: kdS.nazwa, noc: ust.noc, wieczor, pogoda: ust.pogoda, lekka: ust.lekka, reflektory: stad.reflektory, poziom: kdS.poziom }) : undefined;
     // post-processing: bloom (reflektory, bandy LED), głębia ostrości przy zbliżeniach
     // MSAA na render targetach (WebGL2) — bez tego antialias renderera nie działa w łańcuchu efektów (poszarpane linie i słupki)
     const composer = !ust.lekka && renderer.capabilities.isWebGL2 ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: 4 })) : new EffectComposer(renderer);
@@ -125,6 +139,10 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje, onKoniecSe
     const bokeh = new BokehPass(scena, cam, { focus: 30, aperture: 0.00012, maxblur: 0.006 }); bokeh.enabled = false;
     if (!ust.lekka) composer.addPass(bokeh);
     composer.addPass(new OutputPass());
+    // obiektyw TV po mapowaniu tonów: grading wg pory i pogody, winieta, rozmycie ruchu kamery, krople na szkle, grafika powtórki
+    const [kolTv1, kolTv2] = barwyKlubu(kd.nazwa);
+    const obiektyw: ObiektywTV | undefined = tvObraz && !ust.lekka ? obiektywTV({ pogoda: ust.pogoda, pora: osw?.pora ?? (ust.noc ? "noc" : wieczor ? "zlota" : "dzien"), kol1: kolTv1 ?? "#c8102e", kol2: kolTv2 ?? "#ffffff", lekka: ust.lekka }) : undefined;
+    if (obiektyw) { composer.addPass(obiektyw.pass); obiektyw.rozmiar(W() * renderer.getPixelRatio(), H() * renderer.getPixelRatio()); }
     // pogoda
     // opady animowane w shaderze (bufor statyczny, czas jako uniform) — bez przesuwania tysięcy punktów na CPU co klatkę
     let opadyU: { value: number } | null = null;
@@ -189,7 +207,7 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     }
     // cienie od reflektorów: wieczorem każdy zawodnik ma 4 cienie (cztery maszty w narożnikach), jak w telewizji
     // jeden InstancedMesh na wszystkie cienie (zamiast 4 osobnych siatek na zawodnika); kierunek od masztu, długość z odległości
-    const MASZTY = [-1, 1].flatMap((x) => [-1, 1].map((z) => [x * (DL / 2 + 16), z * (SZ / 2 + 16)] as [number, number]));
+    const MASZTY = osw && osw.maszty.length >= 2 ? osw.maszty : [-1, 1].flatMap((x) => [-1, 1].map((z) => [x * (DL / 2 + 16), z * (SZ / 2 + 16)] as [number, number])); // obraz TV: prawdziwe maszty stadionu
     const cienie4 = ust.noc && !ust.lekka ? new THREE.InstancedMesh((() => { const g = new THREE.PlaneGeometry(0.5, 1); g.translate(0, 0.5, 0); g.rotateX(Math.PI / 2); return g; })(),
       new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }), 4 * 60) : undefined;
     if (cienie4) { cienie4.count = 0; cienie4.frustumCulled = false; cienie4.position.y = 0.013; scena.add(cienie4); }
@@ -199,11 +217,14 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const strona = new Map<string, "dom" | "gosc">();
     // ubiór wg pory roku: od późnej jesieni do przedwiośnia (i przy śniegu) odzież termoaktywna z długim rękawem
     // pod koszulką i rękawiczki u części zawodników; bramkarz zawsze w rękawicach bramkarskich
-    const mies = (() => { try { return dzisiaj(s).data.getMonth() + 1; } catch { return 9; } })();
-    const zimno = ust.pogoda === "snieg" || [11, 12, 1, 2, 3].includes(mies), chlodno = [10, 4].includes(mies) || ust.pogoda === "deszcz";
-    // mróz: para z ust zawodników (jeden obiekt punktów dla wszystkich)
+    const mies = dataMeczu.getMonth() + 1; // miesiąc z DATY GRY (zegar telefonu dawał śnieg we wrześniu)
+    // obraz TV: ubiór z temperatury meczu (data gry + godzina + pogoda), inaczej jak dotąd z miesiąca
+    const zimno = ust.pogoda === "snieg" || (osw ? osw.temp < 4 : [11, 12, 1, 2, 3].includes(mies)), chlodno = (osw ? osw.temp < 10 : [10, 4].includes(mies)) || ust.pogoda === "deszcz";
+    // mróz: para z ust zawodników (jeden obiekt punktów dla wszystkich); obraz TV — obłoczki w rytmie oddechu (paraZUst)
     const mroz = ust.pogoda === "snieg" || [12, 1, 2].includes(mies);
-    const para = mroz ? new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(26 * 3), 3)), new THREE.PointsMaterial({ color: 0xf4f7fa, size: 0.32, transparent: true, opacity: 0.22, depthWrite: false })) : undefined;
+    const gPary = osw ? gestoscPary(osw.temp, osw.wilgoc) : 0;
+    const paraTV = osw && gPary > 0.05 ? paraZUst(gPary) : undefined; if (paraTV) scena.add(paraTV.punkty);
+    const para = mroz && !osw ? new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(26 * 3), 3)), new THREE.PointsMaterial({ color: 0xf4f7fa, size: 0.32, transparent: true, opacity: 0.22, depthWrite: false })) : undefined;
     if (para) { para.frustumCulled = false; scena.add(para); }
     const ubiorPogodowy = (id: string, br: boolean, baza: string, dodatek: string) => {
       let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -527,6 +548,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // sektorówka (oprawa) nad trybuną główną — na wyjście drużyn i pierwsze minuty
     // oprawa (każda inna) — sektorówka / kartoniada / folie… nad trybuną gospodarzy; oprawa gości na klatce
     const rysujOprawe = (o: Oprawa, klubO: typeof kd, w: number, h: number) => {
+      const rg = (o as Partial<OprawaGen>).render; if (rg) return meshOprawy(rg, w, h, uriObrazka(HERBY[kluczHerbu(klubO) ?? ""])); // oprawa z generatora kibiców (warstwy)
       const c = document.createElement("canvas"); c.width = 1024; c.height = Math.round(1024 * h / w); const g = c.getContext("2d")!; const W2 = c.width, H2 = c.height;
       const [a, b] = o.kolory;
       const tlo = () => {
@@ -588,7 +610,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (p.sektor === "gospodarzy" && ob) normalna = ulozNaTrybunie(mesh, ob, Math.min(70, DL * 0.65), p.o.rodzaj === "dwupoziomowa" ? 13 : 9, DL, SZ, 0.12);
       else if (p.sektor === "gospodarzy") { mesh.position.set(0, 8.5, -SZ / 2 - 15); mesh.rotation.x = -0.45; } else mesh.position.set(DL / 2 - 7, 3.4, -SZ / 2 - 5.6);
       czytelnaZObuStron(mesh.material as THREE.Material);
-      mesh.visible = false; scena.add(mesh); return { p, mesh, pokazana: false, normalna };
+      const rg = (p.o as Partial<OprawaGen>).render, rk = ob && rg ? flagiOprawy(rg, ob) : null; if (rk) { rk.obiekt.visible = false; scena.add(rk.obiekt); } // flagi na kijach w młynie
+      mesh.visible = false; scena.add(mesh); return { p, mesh, pokazana: false, normalna, rk };
     });
     let radoscTrenera: "dom" | "gosc" | null = null, radoscT = 0, falaT = 0, doping = 0, dopingG = 0, ochT = 0, gwizdyT = 0, ostPrzysp = m.komentarz.length;
     // ——— zmiana stron: w 2. połowie i 2. części dogrywki drużyny atakują w przeciwną stronę (obrót boiska o 180°) ———
@@ -600,6 +623,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     let celebracja = 0, celebrT = 0, strzelec: string | undefined, golSd: "dom" | "gosc" = "dom", cieszynka = 0, powtorka = 0, powtT0 = 0, powtT1 = 0, powtT = 0;
     let emD = 0, emG = 0, czas = 0, czasGry = 0, rezyser: Kamera = "tv", rezT = 0, zblizenieT = 0;
     let przebitka: { typ: "sedzia" | "lawka"; t: number; sd?: "dom" | "gosc" } | null = null;
+    // obraz TV: powtórka z kilku ujęć (każde odtwarza akcję od nowa: zza bramki, niska kamera „szynowa” przy linii, obrotowa z bliska),
+    // reakcje zawodników i ławki na zmarnowaną okazję (ręce na głowie)
+    let ujPowt: { kam: "bramka" | "szyna" | "powtObrot"; od: number; tempo: number }[] = [], ujI = 0, ujStop = 0, powtTempo = 0.5;
+    let okazjaT = 0, okazjaSd: "dom" | "gosc" = "dom", okazjaX = 0;
     // powtórka na żądanie (przycisk / skróty): zapamiętany stan meczu, przywracany po odtworzeniu
     let powtAkcji: { segs: Seg[]; si: number; czeka: boolean; koniec: boolean; b: THREE.Vector3; konT: number; nowa?: boolean } | null = null, ostPowtId = -1;
     const camPoz = new THREE.Vector3(0, 30, SZ / 2 + 50), camCel = new THREE.Vector3(), celKamery = new THREE.Vector3();
@@ -719,18 +746,21 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     let lezacyUraz: Postac | undefined, urazT = 0, urazCiezki = false;
     const nosze = new THREE.Mesh(new THREE.BoxGeometry(2, 0.08, 0.62), new THREE.MeshLambertMaterial({ color: 0xe8e8e8 })); nosze.visible = false; scena.add(nosze);
     const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), osObr = new THREE.Vector3();
-    let ostatni = performance.now(), raf = 0, fpsAcc = 0, fpsN = 0, jakosc = 3, klatkaNr = 0, widac = true;
+    const _rozm = new THREE.Vector2(), _ruchK = new THREE.Vector2(), _srodekPop = new THREE.Vector3(), _ndc = new THREE.Vector3(); let trybPop = "", camPop = new THREE.Vector3(), srodekOk = false;
+    // start auto-jakości: telefon od poziomu 2 (bez szarpania pierwszych sekund), komputer od 3; studio może wymusić poziom
+    const telefon = typeof navigator !== "undefined" && /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? "");
+    let ostatni = performance.now(), raf = 0, fpsAcc = 0, fpsN = 0, jakosc = studio?.jakosc ?? (tvObraz && telefon ? 2 : 3), klatkaNr = 0, widac = true, zapisKlatki: (t: number) => void = () => undefined;
     const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { widac = w[0]?.isIntersecting ?? true; }) : null; obs?.observe(el);
     const petla = () => {
       raf = requestAnimationFrame(petla);
-      const teraz = performance.now(); const dtReal = Math.min(1, (teraz - ostatni) / 1000); ostatni = teraz;
+      const teraz = performance.now(); const dtReal = Math.min(1, (teraz - ostatni) / 1000); ostatni = teraz; zapisKlatki(teraz);
       if (!stan.current.aktywny) return; // przerwa z szatnią 3D — jedna scena WebGL naraz
       let dt = Math.min(0.05, dtReal); czas += dt; klatkaNr++;
       // auto-jakość z prawdziwego czasu klatki: najpierw głębia ostrości, potem bloom, cienie i rozdzielczość; z histerezą w górę
       fpsAcc += dtReal; fpsN++;
       if (fpsAcc >= 2) { const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; perf.fps = fps;
         // cel ≥ 30 FPS: poniżej 31 — w dół (efekty → cienie/IK stóp → rzadszy mikser → rozdzielczość), powyżej 50 — w górę (histereza)
-        if (fps < 31 && jakosc > 0) { jakosc--; ustawJakosc(); } else if (fps > 50 && jakosc < (ust.lekka ? 2 : 3)) { jakosc++; ustawJakosc(); } }
+        if (studio?.jakosc != null) { /* studio: poziom wymuszony */ } else if (fps < 31 && jakosc > 0) { jakosc--; ustawJakosc(); } else if (fps > 50 && jakosc < (ust.lekka ? 2 : 3)) { jakosc++; ustawJakosc(); } }
       const tLog = performance.now();
       const sp = stan.current.predkosc;
       // dotyk: przeciąganie obraca kamerę tylko w trybie „obrót” — w innych palec przewija stronę
@@ -752,11 +782,17 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       const gra = sp > 0 && powtorka <= 0;
       const dtg = gra ? dt * sp : 0; // czas gry
       if (gra) czasGry += dtg;
-      skalaAnim = skalaTest ?? (powtorka > 0 ? 0.5 : gra ? Math.max(0.25, Math.min(2, sp)) : 1);
+      skalaAnim = skalaTest ?? (powtorka > 0 ? (ujPowt.length ? powtTempo : 0.5) : gra ? Math.max(0.25, Math.min(2, sp)) : 1);
       animowane.clear();
       // ——— powtórka gola: ostatnie ~3 s czasu gry przed golem w zwolnionym tempie (0,5×), kończy się piłką w siatce ———
       if (powtorka > 0) {
-        powtorka -= dt; powtT = Math.min(powtT1, powtT + dt * 0.5);
+        powtorka -= dt;
+        if (ujPowt.length) { // kolejne ujęcia: koniec akcji → krótkie zatrzymanie → cięcie na następną kamerę od początku ujęcia
+          const u0 = ujPowt[ujI]; powtTempo = u0.tempo;
+          if (powtT < powtT1) powtT = Math.min(powtT1, powtT + dt * u0.tempo);
+          else { ujStop += dt; if (ujStop > 0.45 && ujI < ujPowt.length - 1) { ujI++; ujStop = 0; powtT = ujPowt[ujI].od; obiektyw?.ciecie(); obiektyw?.grafika(`POWTÓRKA · KAMERA ${ujI + 1}`); } else if (ujStop > 0.8 && ujI === ujPowt.length - 1) powtorka = 0; }
+          if (powtorka <= 0) { ujPowt = []; obiektyw?.plansza(); obiektyw?.grafika(""); }
+        } else powtT = Math.min(powtT1, powtT + dt * 0.5);
         odtworz(powtT, dt);
         if (powtorka <= 0) { stan.current.onPowtorka(false); rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); }
       } else if (celebracja > 0) {
@@ -793,6 +829,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           if (ileNagr > 30 && !m.karne) { // powtórka także w trybie lekkim (bez głębi ostrości)
             const tKon = czasGry, tPocz = Math.max(nagrBuf[((nagrN - ileNagr) % NAGR) * (4 + NAGR_P * 3)], tKon - 3.2);
             powtT0 = tPocz; powtT1 = tKon; powtT = tPocz; powtorka = (tKon - tPocz) / 0.5 + 0.8; stan.current.onPowtorka(true); rezyser = "bramka";
+            if (tvObraz) { // trzy ujęcia jak w transmisji: całość zza bramki, końcówka z niskiej kamery przy linii, strzał z bliska wokół piłki
+              ujPowt = [{ kam: "bramka", od: tPocz, tempo: 0.6 }, { kam: "szyna", od: Math.max(tPocz, tKon - 1.9), tempo: 0.4 }, { kam: "powtObrot", od: Math.max(tPocz, tKon - 1.1), tempo: 0.28 }];
+              ujI = 0; ujStop = 0; powtorka = 99; obiektyw?.plansza(); obiektyw?.grafika("POWTÓRKA · KAMERA 1");
+            }
           } else { if (!m.karne) rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); }
         }
       } else if (wyjscie > 0) {
@@ -932,6 +972,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
               }
               if (z === "obrona") { ochT = 1; reakcjaTrybun("ooo", false, 0.8); if (sg.b.x * kierStron() > 0) emD = Math.max(emD, 0.6); else emG = Math.max(emG, 0.6); }
               if (z === "slupek") { ochT = 1.2; reakcjaTrybun("ooo"); emD = Math.max(emD, 0.7); emG = Math.max(emG, 0.7); }
+              if (tvObraz && (z === "slupek" || z === "obrona" || (z === "strzal" && Math.abs(sg.b.x) > DL / 2 - 1)) ) { okazjaT = 2.2; okazjaSd = sg.b.x * kierStron() > 0 ? "dom" : "gosc"; okazjaX = Math.sign(sg.b.x || 1); } // zmarnowana okazja — ręce na głowie
               if (z === "faul" || z === "spalony") gwizdek();
               if (z === "faul" && odb) { odb.poza = "lezy"; odb.pozaT = 1.2; lezyT.set(odb, 1.2); }
             }
@@ -971,7 +1012,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
                 stan.current.onGol?.();
                 const domGol = m.karne ? m.pilka.strona === "dom" : sg.p.x > 50; golSd = domGol ? "dom" : "gosc"; strzelec = sg.p.nosnik; celebracja = m.karne ? 1.3 : 4.2; celebrT = 0; if (!m.karne) gwizdek();
                 { const scP = strzelec ? postacie.get(strzelec) : undefined; cieszynka = scP ? (stylPostaci(scP)?.cieszynka ?? [...strzelec!].reduce((a, c) => a + c.charCodeAt(0), 0) % 6) : 0; } // firmowa cieszynka zawodnika
-                radoscTrenera = golSd; radoscT = 4; if (domGol && race) raceT = 7;
+                radoscTrenera = golSd; radoscT = 4; if (domGol && race) raceT = 7; if (tvObraz && !m.karne) celebracja = 5.4; // obraz TV: czas na przebitki ławki i trybun
                 for (const u of ukladCache) { const p = postacie.get(u.id); if (p) emocja(p, u.id === strzelec ? "gol" : u.sd === golSd ? "radosc" : "porazka", 0.25); } // mimika: strzelec krzyczy z radości, rywale zawiedzeni
                 // trybuny wg strony: gol gospodarzy — ryk stadionu; gol gości — cisza na trybunach gospodarzy, szaleje klatka gości
                 if (domGol) { reakcjaTrybun("gol", true, 1); emD = 1; }
@@ -1236,7 +1277,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             const d = x.p.g.position.distanceTo(t2); if (d > 0.15) { x.p.g.position.add(tmp2.subVectors(t2, x.p.g.position).normalize().multiplyScalar(Math.min(d, 4.5 * dt))); obrocDo(x.p.g, Math.atan2(t2.x - x.p.g.position.x, t2.z - x.p.g.position.z), dt, 6); anim(x.p, 4.5, dt); }
             else { obrocDo(x.p.g, interwencja!.z < 0 ? Math.PI : 0, dt, 4); anim(x.p, 0, dt); } });
         } else policja.forEach((x) => { const d = x.p.g.position.distanceTo(x.baza); if (d > 0.2) { x.p.g.position.lerp(x.baza, Math.min(1, dt * 0.8)); anim(x.p, 3, dt); } });
-        for (const x of oprawy3D) { const w = !m.koniec && m.min >= x.p.min && m.min <= x.p.min + 3; x.mesh.visible = w && cam.position.clone().sub(x.mesh.position).dot(x.normalna) > 0; /* kamera za płótnem — nie zasłaniamy kadru */ if (w && !x.pokazana) { x.pokazana = true; if (x.p.sektor === "gosci") emG = Math.max(emG, 0.8); else emD = Math.max(emD, 0.8); if (x.p.o.pirotechnika && race && dym) raceT = 8; } }
+        for (const x of oprawy3D) { const w = !m.koniec && m.min >= x.p.min && m.min <= x.p.min + 3; if (x.rk) { x.rk.obiekt.visible = w; if (w) x.rk.aktualizuj(dt, 1); } x.mesh.visible = w && cam.position.clone().sub(x.mesh.position).dot(x.normalna) > 0; /* kamera za płótnem — nie zasłaniamy kadru */ if (w && !x.pokazana) { x.pokazana = true; if (x.p.sektor === "gosci") emG = Math.max(emG, 0.8); else emD = Math.max(emD, 0.8); if (x.p.o.pirotechnika && race && dym) raceT = 8; } }
         if (m.transparentTeraz && m.transparentTeraz.tekst + m.transparentTeraz.min !== ostTrans) { ostTrans = m.transparentTeraz.tekst + m.transparentTeraz.min; pokazTransparent(m.transparentTeraz.tekst, m.transparentTeraz.sektor); }
         if (transparent) { transT -= dt; transparent.visible = transT > 0; }
         if (m.wizualTeraz && m.wizualTeraz.typ + m.wizualTeraz.min !== ostWiz) { ostWiz = m.wizualTeraz.typ + m.wizualTeraz.min; pokazWizual(m.wizualTeraz.typ, m.wizualTeraz.sektor); }
@@ -1376,6 +1417,26 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       // postacie, których nikt w tej klatce nie animował (celebracja, powtórka, tunel) — oddech w miejscu zamiast „biegu w miejscu”
       for (const p of wszystkiePostacie()) if (!animowane.has(p)) anim(p, 0, dt);
+      // obraz TV: zmarnowana okazja — atakujący w polu karnym łapią się za głowę, trener przy linii też (po ~0,4 s, gdy już wolno biegną)
+      if (okazjaT > 0) {
+        okazjaT -= dt;
+        if (okazjaT < 1.8 && powtorka <= 0 && celebracja <= 0) {
+          const naGlowe = (p: Postac) => { gestZgiety(p, 0, [-0.75, 0.62, 0.18], [0.72, 0.55, -0.05]); gestZgiety(p, 1, [0.75, 0.62, 0.18], [-0.72, 0.55, -0.05]); };
+          for (const u of ukladCache) { if (u.sd !== okazjaSd || u.br) continue; const p = postacie.get(u.id); if (!p || !p.g.visible || (predk.get(p) ?? 0) > 3.5) continue;
+            if (Math.abs(p.g.position.x - okazjaX * DL / 2) < 24) { naGlowe(p); emocja(p, "porazka", 0.4); } }
+          const tr = trenerzy.find((x) => x.sd === okazjaSd)?.t; if (tr) naGlowe(tr);
+        }
+      }
+      // para z ust: obłoczek na początku każdego wydechu (rytm oddechu z ruchu wtórnego postaci), u ust (kość głowy)
+      if (paraTV) {
+        for (const p of [...postacie.values(), sedzia, ...asystenci, ...trenerzy.map((x) => x.t)]) {
+          const r = p.rig; if (!r || !p.g.visible || lawkowiSet.has(p)) continue;
+          const n = r.wydechy ?? 0; if (n === p.g.userData.wydech) continue; p.g.userData.wydech = n;
+          const gl = r.kosci.head; if (!gl) continue; gl.getWorldPosition(tmp);
+          paraTV.wydech(tmp.x, tmp.y + 0.02, tmp.z, p.g.rotation.y, r.wysilek ?? 0.2, czas);
+        }
+        paraTV.klatka(czas, renderer.getDrawingBufferSize(_rozm).y / (2 * Math.tan(cam.fov * Math.PI / 360)));
+      }
       if (para && klatkaNr % 2 === 0) { const a = para.geometry.getAttribute("position") as THREE.BufferAttribute; let n = 0;
         for (const u of ukladCache) { if (n >= 26) break; const p = postacie.get(u.id); if (!p || !p.g.visible) continue; const ry = p.g.rotation.y, wd = Math.sin(czas * 2.2 + p.faza * 3) * 0.5 + 0.5;
           a.setXYZ(n++, p.g.position.x + Math.sin(ry) * (0.2 + wd * 0.35), 1.66 + wd * 0.1, p.g.position.z + Math.cos(ry) * (0.2 + wd * 0.35)); }
@@ -1416,8 +1477,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       // zbliżenie dopiero przy samym strzale (ostatni odcinek do bramki) i chwilę po nim
       if (sgK && sgK.strzal && !czekaNaKrok && sgK.t > 0) { rezyser = "blisko"; zblizenieT = 2.5; }
       if (stan.current.kamera === "auto" && rezyser === "blisko" && zblizenieT <= 0 && celebracja <= 0 && powtorka <= 0) rezyser = "tv";
-      let tryb: Kamera | "powtObrot" = stan.current.kamera === "auto" ? (celebracja > 0 ? "blisko" : rezyser) : stan.current.kamera;
-      if (powtorka > 0) tryb = powtT1 > powtT0 && (powtT - powtT0) / (powtT1 - powtT0) > 0.55 ? "powtObrot" : "bramka"; // powtórka z dwóch ujęć: zza bramki, potem obrotowa
+      let tryb: Kamera | "powtObrot" | "szyna" | "lawkaTV" | "trybunaTV" = stan.current.kamera === "auto" ? (celebracja > 0 ? "blisko" : rezyser) : stan.current.kamera;
+      if (powtorka > 0 && ujPowt.length) tryb = ujPowt[ujI].kam;
+      else if (powtorka > 0) tryb = powtT1 > powtT0 && (powtT - powtT0) / (powtT1 - powtT0) > 0.55 ? "powtObrot" : "bramka"; // powtórka z dwóch ujęć: zza bramki, potem obrotowa
       const bx = pilka.position.x, bz = pilka.position.z;
       const scK = celebracja > 0 && strzelec ? postacie.get(strzelec) : undefined;
       const autoKam = stan.current.kamera === "auto";
@@ -1430,6 +1492,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         if (staly.typ === "karny") { camPoz.set(g0.x - sdB * 9, 4.2, g0.z + 1.5); camCel.set(sdB * DL / 2, 1.2, 0); }
         else if (staly.typ === "rozny") { camPoz.set(sdB * (DL / 2 + 13), 8, -Math.sign(g0.z || 1) * 7); camCel.set(sdB * (DL / 2 - 9), 1, 0); }
       }
+      else if (scK && autoKam && tvObraz && celebrT > 2.8) { // przebitki po golu: ławka strzelców (trener, rezerwowi), potem trybuna z kibicami
+        if (celebrT < 3.9) { tryb = "lawkaTV"; const tr = trenerzy.find((x) => x.sd === golSd)?.t.g.position ?? tmp.set(golSd === "dom" ? -9 : 9, 0, SZ / 2 + 1.2); camPoz.set(tr.x + 1.5, 1.9, tr.z - 7.5); camCel.set(tr.x - 1.5, 1.4, tr.z + 1); }
+        else { tryb = "trybunaTV"; const ob = golSd === "dom" ? obrysMlyna() : (stad.obrysy ?? []).find((b) => b.srX > DL / 2) ?? (stad.obrysy ?? []).find((b) => b.srZ < -SZ / 2); const x = ob?.srX ?? 0, z = ob?.srZ ?? -SZ / 2 - 12; camPoz.set(x * 0.5, 2.6, z * 0.5 + (z < 0 ? 4 : -4)); camCel.set(x, 6, z); }
+      }
       else if (scK && autoKam) { const p = scK.g.position; camPoz.set(p.x * 0.85, 4.5, Math.min(SZ / 2 + 6, p.z + 11)); camCel.set(p.x, 1.2, p.z); } // cieszynka strzelca w kadrze
       else if (przebitka && autoKam && powtorka <= 0) {
         if (przebitka.typ === "sedzia") { const p = sedzia.g.position; camPoz.set(p.x + 3, 2.6, p.z + 6); camCel.set(p.x, 1.8, p.z); }
@@ -1441,21 +1507,36 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       else if (tryb === "bramka") { const sd = Math.sign(bx || 1); camPoz.set(sd * (DL / 2 + 20), 12, bz * 0.3 + 12); camCel.set(bx * 0.8, 1, bz * 0.6); } // ponad tablicą wyników za bramką
       else if (tryb === "obrot") { camPoz.set(bx + Math.cos(katObr) * 16, wysObr, bz + Math.sin(katObr) * 16); camCel.set(bx, 0.8, bz); }
+      else if (tryb === "szyna") { camPoz.set(bx - Math.sign(bx || 1) * 8, 1.25, SZ / 2 + 2.4); camCel.set(bx, 0.9, bz); } // niska kamera przy linii bocznej (teleobiektyw)
       else if (tryb === "zawodnik") { // kamera zawodnika: z perspektywy piłkarza na boisku najbliżej piłki, patrzy na piłkę
         let best: Postac | null = null, bd = 1e9; for (const u of ukladCache) { const p = postacie.get(u.id); if (!p || !p.g.visible) continue; const d = (p.g.position.x - bx) ** 2 + (p.g.position.z - bz) ** 2; if (d < bd) { bd = d; best = p; } }
         if (best) { const dx = bx - best.g.position.x, dz = bz - best.g.position.z, L = Math.hypot(dx, dz) || 1; camPoz.set(best.g.position.x - (dx / L) * 2.2, 1.75, best.g.position.z - (dz / L) * 2.2); camCel.set(bx + (dx / L) * 8, 0.8, bz + (dz / L) * 8); }
       }
       else if (tryb === "gora") { camPoz.set(bx * 0.4, 105, 18); camCel.set(bx * 0.4, 0, 0); }
       else { camPoz.set(bx - Math.sign(bx || 1) * 12, 10, bz + 19); camCel.set(bx, 1, bz); }
-      if (tryb !== "tv" && tryb !== "auto" && Math.abs(cam.fov - 34) > 0.05) { cam.fov += (34 - cam.fov) * Math.min(1, dtReal * 3); cam.updateProjectionMatrix(); }
+      const fovInny = tryb === "szyna" ? 19 : tryb === "lawkaTV" || tryb === "trybunaTV" ? 28 : 34;
+      if (tryb !== "tv" && tryb !== "auto" && Math.abs(cam.fov - fovInny) > 0.05) { cam.fov += (fovInny - cam.fov) * Math.min(1, dtReal * (tryb === "szyna" ? 8 : 3)); cam.updateProjectionMatrix(); }
+      // cięcie (nowe ujęcie): kamera od razu na miejscu, bez „przelotu” przez boisko
+      const ciecie = tvObraz && tryb !== trybPop && trybPop !== "" && (tryb === "szyna" || tryb === "lawkaTV" || tryb === "trybunaTV" || tryb === "powtObrot" || trybPop === "lawkaTV" || trybPop === "trybunaTV" || (powtorka > 0 && tryb === "bramka"));
+      if (ciecie) { cam.position.copy(camPoz); celKamery.copy(camCel); if (tryb === "szyna") { cam.fov = 19; cam.updateProjectionMatrix(); } obiektyw?.ciecie(); srodekOk = false; }
+      trybPop = tryb;
       if (debugKam) { debugKam.t -= dtReal; camPoz.copy(debugKam.poz); camCel.copy(debugKam.cel); cam.position.copy(camPoz); celKamery.copy(camCel); if (debugKam.t <= 0) debugKam = null; }
       // płynne prowadzenie kamery liczone z prawdziwego czasu (niezależne od liczby klatek)
       cam.position.lerp(camPoz, 1 - Math.exp(-dtReal * (tryb === "blisko" ? 3 : 2.2)));
       celKamery.lerp(camCel, 1 - Math.exp(-dtReal * 5));
       cam.lookAt(celKamery);
-      // głębia ostrości tylko w powtórce (drugi przebieg sceny — nie w najcięższych ujęciach na żywo)
-      bokeh.enabled = jakosc >= 3 && powtorka > 0;
-      if (bokeh.enabled) (bokeh.uniforms as any).focus.value = cam.position.distanceTo(pilka.position);
+      // głębia ostrości: powtórka, a w obrazie TV także zbliżenia i przebitki (drugi przebieg sceny — tylko najwyższa jakość)
+      const zblizenie = tryb === "blisko" || tryb === "szyna" || tryb === "lawkaTV" || tryb === "trybunaTV" || tryb === "powtObrot";
+      bokeh.enabled = jakosc >= 3 && (powtorka > 0 || (tvObraz && zblizenie && celebracja > 0));
+      if (bokeh.enabled) { const u = bokeh.uniforms as any; u.focus.value = cam.position.distanceTo(tryb === "lawkaTV" || tryb === "trybunaTV" ? celKamery : pilka.position); u.aperture.value = tryb === "szyna" ? 0.0003 : 0.00012; }
+      // obraz TV: kaskada cieni wokół kadru, ruch kamery na ekranie (rozmycie panoramy), czas obiektywu
+      if (osw) osw.aktualizuj(celKamery, tryb === "gora" ? 70 : zblizenie || tryb === "zawodnik" ? 16 : tryb === "bramka" ? 32 : 26 + Math.min(14, Math.abs(cam.fov - 22)), czas, jakosc, cam);
+      if (obiektyw) {
+        cam.updateMatrixWorld(); _ruchK.set(0, 0);
+        if (srodekOk && !ciecie) { _ndc.copy(_srodekPop).project(cam); _ruchK.set(-_ndc.x * 0.5, -_ndc.y * 0.5).multiplyScalar(dtReal > 0 ? Math.min(1, (1 / 30) / dtReal) : 1); } // przesunięcie punktu ze środka poprzedniej klatki (na 1/30 s)
+        cam.getWorldDirection(_srodekPop).multiplyScalar(40).add(cam.position); srodekOk = camPop.distanceToSquared(cam.position) < 64; camPop.copy(cam.position);
+        obiektyw.klatka(czas, _ruchK, dtReal);
+      }
       // poza ekranem (przewinięte zakładki) — logika gra dalej, bez rysowania; w pauzie rysujemy rzadziej
       if (!widac) return;
       const spokojnie = sp <= 0 && celebracja <= 0 && powtorka <= 0 && wyjscie <= 0 && !ciagnie && !powtAkcji;
@@ -1479,6 +1560,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // generator silnika: uchwyt audytu (no-op poza audytem) + cienie kontaktowe postaci jedną siatką instancjonowaną (1 wywołanie
     // zamiast osobnego krążka cienia pod każdą postacią; do tego plamki pod stopami, słabnące w powietrzu). Mapowanie tonów bez zmian (ACES).
     podlaczSilnik({ renderer, scena, kamera: cam, composer });
+    zapisKlatki = podlaczStudio({ renderer, perf: () => ({ ...perf, jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, tv: tvObraz, pora: osw?.pora, temp: osw?.temp, slonceSt: osw ? +(osw.slonce.wys * 180 / Math.PI).toFixed(1) : null, data: dataMeczu.toISOString().slice(0, 10) }),
+      kamera: () => undefined, ujecie: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; } });
     ulepszObraz({ renderer, scena, kamera: cam, composer }, { kontakt: true });
     { const krazki: THREE.Mesh[] = []; // dawne krążki cieni pod postaciami z modelem (szkielet) — zastąpione cieniami kontaktowymi
       scena.traverse((o) => { const c = o as THREE.Mesh; const P = (c.geometry as THREE.CircleGeometry | undefined)?.parameters; if (c.isMesh && c.geometry?.type === "CircleGeometry" && P?.radius === 0.42 && (c.material as THREE.MeshBasicMaterial).color?.getHex() === 0) krazki.push(c); });
@@ -1491,6 +1574,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       bloom.enabled = jakosc >= 2 && (ust.noc || wieczor);
       renderer.shadowMap.enabled = !ust.lekka && jakosc >= 1;
       for (const mm of materialyMurawy) ustawMurawe(mm, { proste: jakosc <= 1 }); // murawa PBR: przy niskim FPS jedna skala darni, mniej szumu
+      osw?.ustawJakosc(jakosc); obiektyw?.jakosc(jakosc); // obraz TV: mapa cieni 2048/1024, wiązki i mgła, rozmycie ruchu i krople
+      obiektyw?.rozmiar(W() * renderer.getPixelRatio(), H() * renderer.getPixelRatio());
     };
 
     bloom.enabled = ust.noc || wieczor; // w dzień bloom prawie niewidoczny — szkoda pełnego łańcucha mip
@@ -1503,7 +1588,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     { let ruszyl = false; const raz = () => { if (!ruszyl) { ruszyl = true; go(); } };
       timery.push(setTimeout(raz, 2000)); // iPhone: gdy kompilacja w tle się nie kończy — startujemy i tak (jak dawniej)
       try { if (r2.compileAsync) r2.compileAsync(scena, cam).then(raz, raz); else raz(); } catch { raz(); } }
-    const resize = () => { const w = W(), h = H(); renderer.setSize(w, h); composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+    const resize = () => { const w = W(), h = H(); renderer.setSize(w, h); composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); obiektyw?.rozmiar(w * renderer.getPixelRatio(), h * renderer.getPixelRatio()); };
     // zmiana rozmiaru kontenera (obrót iPhone'a w PWA, pasek przewijania, przejście z widoku 2D) — nie tylko okna
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => resize()) : null; ro?.observe(el);
     window.addEventListener("resize", resize); timery.push(setTimeout(resize, 50));

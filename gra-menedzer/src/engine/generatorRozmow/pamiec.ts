@@ -19,6 +19,10 @@ export interface PamiecOsoby {
   o?: string[];
   /** sezon*100+kolejka ostatniej rozmowy */
   ost?: number;
+  /** v2: ile razy rozmawiano o danym temacie (etap wątku: pasje, sprawy prywatne, marzenia, lęki, relacje) */
+  t?: Record<string, number>;
+  /** v2: fakty z rozmów [temat, kolejka, co] — zaproszenia, obietnice prywatne, zwierzenia (max 12) */
+  f?: [string, number, string][];
 }
 export type TypEcha = "obietnica" | "awantura" | "pochwala" | "grozba" | "transfer" | "podwyzka" | "kapitan" | "zart" | "zlamana" | "kara" | "przeprosiny";
 export interface Echo {
@@ -37,6 +41,12 @@ export interface StanRozmow {
   /** licznik wszystkich rozmów (ziarno kolejnych) */ licz: number;
   /** nastrój szatni 0–100 (60 = normalny) */ szatnia: number;
   /** wersja schematu */ v: 1;
+  /** v2: relacje w szatni zmienione rozmowami: „idA|idB” → przesunięcie (−100..100; +40 = pogodzeni) */
+  rel?: Record<string, number>;
+  /** v2: pamięć dziennikarzy: klucz dziennikarza → [kolejka, kategoria, cytat, kontekst][] (max 6) */
+  dz?: Record<string, [number, string, string, string][]>;
+  /** v2: deklaracje trenera na konferencjach do rozliczenia: [kolejka, typ, cytat, rozliczona 0/1][] (max 10) */
+  obK?: [number, string, string, number][];
 }
 
 const MAX_WPISOW = 14, MAX_OSOB = 400, MAX_ECH = 24, MAX_KSZT_OS = 10, MAX_KSZT_GL = 80;
@@ -66,6 +76,13 @@ export function zapewnijPamiecRozmow(s: StanGry): StanRozmow {
   if (klucze.length > MAX_OSOB) klucze.sort((a, b) => (p!.p[a].ost ?? 0) - (p!.p[b].ost ?? 0)).slice(0, klucze.length - MAX_OSOB).forEach((k) => delete p!.p[k]);
   if (p.e.length > MAX_ECH) p.e = p.e.slice(-MAX_ECH);
   if (p.ks.length > MAX_KSZT_GL) p.ks = p.ks.slice(-MAX_KSZT_GL);
+  // v2 (studio rozmów): pola opcjonalne — stare zapisy dostają je puste, nowe są przycinane
+  p.rel ??= {}; p.dz ??= {}; p.obK ??= [];
+  for (const [k, l] of Object.entries(p.dz)) { if (!Array.isArray(l)) delete p.dz[k]; else if (l.length > 6) p.dz[k] = l.slice(-6); }
+  if (Object.keys(p.dz).length > 40) for (const k of Object.keys(p.dz).slice(0, Object.keys(p.dz).length - 40)) delete p.dz[k];
+  if (p.obK.length > 10) p.obK = p.obK.slice(-10);
+  const rk = Object.keys(p.rel); if (rk.length > 120) for (const k of rk.slice(0, rk.length - 120)) delete p.rel[k];
+  for (const po of Object.values(p.p)) { if (po.f && po.f.length > 12) po.f = po.f.slice(-12); }
   return p;
 }
 
@@ -82,6 +99,20 @@ export const sympatia = (s: StanGry, klucz: string) => pamiecOsoby(s, klucz).s ?
 export function zmienSympatie(s: StanGry, klucz: string, d: number) { const po = pamiecOsoby(s, klucz); po.s = Math.max(0, Math.min(100, (po.s ?? 55) + d)); }
 export const szatnia = (s: StanGry) => zapewnijPamiecRozmow(s).szatnia;
 export function zmienSzatnie(s: StanGry, d: number) { const p = zapewnijPamiecRozmow(s); p.szatnia = Math.max(0, Math.min(100, p.szatnia + d)); }
+
+/** v2: etap wątku (ile razy już rozmawiano o temacie) i fakty z rozmów. */
+export const etapTematu = (po: PamiecOsoby, t: string) => po.t?.[t] ?? 0;
+export function zaliczTemat(po: PamiecOsoby, t: string) { (po.t ??= {})[t] = (po.t[t] ?? 0) + 1; const kl = Object.keys(po.t); if (kl.length > 24) delete po.t[kl[0]]; }
+export function dodajFakt(po: PamiecOsoby, temat: string, k: number, co: string) { (po.f ??= []).push([temat, k, co]); if (po.f.length > 12) po.f.shift(); }
+export function fakt(po: PamiecOsoby, temat: string, co?: string): [string, number, string] | undefined {
+  for (let i = (po.f ?? []).length - 1; i >= 0; i--) { const f = po.f![i]; if (f[0] === temat && (co == null || f[2] === co)) return f; }
+  return undefined;
+}
+export function usunFakt(po: PamiecOsoby, temat: string, co: string) { if (po.f) po.f = po.f.filter((f) => !(f[0] === temat && f[2] === co)); }
+/** Relacja dwóch osób zmieniona rozmowami (klucz symetryczny). */
+export const kluczRel = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+export function relacjaZmiana(s: StanGry, a: string, b: string): number { return zapewnijPamiecRozmow(s).rel?.[kluczRel(a, b)] ?? 0; }
+export function zmienRelacje(s: StanGry, a: string, b: string, d: number) { const p = zapewnijPamiecRozmow(s); const k = kluczRel(a, b); (p.rel ??= {})[k] = Math.max(-100, Math.min(100, (p.rel[k] ?? 0) + d)); }
 
 /** Ostatni wpis danego typu (opcjonalnie z detalem). */
 export function ostatni(po: PamiecOsoby, t: TypWpisu | TypWpisu[], d?: string): WpisPamieci | undefined {

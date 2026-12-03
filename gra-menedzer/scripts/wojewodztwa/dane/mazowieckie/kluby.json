@@ -1529,7 +1529,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Liga_okregowa/Warszawa_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion WOSiR",
+  "idMeczowe": "6245",
+  "stadionId": "3",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Marymoncka 42",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/270050/Pilka_Nozna/Mazowieckie/Liga_okregowa/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8075": {
   "id": "8075",
@@ -3410,7 +3416,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
   ],
-  "stadion": null
+  "stadion": "Boisko Rubinek / sztuczna nawierzchnia",
+  "idMeczowe": "0",
+  "stadionId": "5499",
+  "miejscowoscStadionu": "Ostrów Mazowiecka",
+  "ulica": "Romana Rubinkowskiego 8",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/287700/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6247": {
   "id": "6247",
@@ -3454,7 +3466,8 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Ostroleka/"
   ],
-  "stadion": null
+  "stadion": null,
+  "idMeczowe": "6872"
  },
  "745": {
   "id": "745",
@@ -3546,7 +3559,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Plock/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "0",
+  "stadionId": "1151",
+  "miejscowoscStadionu": "Gostynin",
+  "ulica": "Sportowa 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/277704/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8301": {
   "id": "8301",
@@ -3782,7 +3801,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_I/"
   ],
-  "stadion": null
+  "stadion": "Boisko Sportowe Babin",
+  "idMeczowe": "0",
+  "stadionId": "5519",
+  "miejscowoscStadionu": "Babin",
+  "ulica": "38",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/302244/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "715": {
   "id": "715",
@@ -3802,7 +3827,8 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Radom_II/"
   ],
-  "stadion": null
+  "stadion": null,
+  "idMeczowe": "0"
  },
  "8665": {
   "id": "8665",
@@ -4182,7 +4208,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_I/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski",
+  "idMeczowe": "9841",
+  "stadionId": "187",
+  "miejscowoscStadionu": "Nowy Dwór Mazowiecki",
+  "ulica": "Sportowa 66",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/281187/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "674": {
   "id": "674",
@@ -4382,7 +4414,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion KS Konstancin",
+  "idMeczowe": "9180",
+  "stadionId": "388",
+  "miejscowoscStadionu": "Konstancin-Jeziorna",
+  "ulica": "Literatów 78",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/283573/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9325": {
   "id": "9325",
@@ -4390,7 +4428,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_II/"
   ],
-  "stadion": null
+  "stadion": "Stadion RKS Mazur",
+  "idMeczowe": "9325",
+  "stadionId": "358",
+  "miejscowoscStadionu": "Radzymin",
+  "ulica": "Wołomińska 3",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286914/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "673": {
   "id": "673",
@@ -4470,7 +4514,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion DOSiR",
+  "idMeczowe": "9178",
+  "stadionId": "330",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Kawęczyńska 44",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/287031/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "9842": {
   "id": "9842",
@@ -4478,7 +4528,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion KS Konstancin",
+  "idMeczowe": "9842",
+  "stadionId": "388",
+  "miejscowoscStadionu": "Konstancin-Jeziorna",
+  "ulica": "Literatów 78",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/280413/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7302": {
   "id": "7302",
@@ -4522,7 +4578,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion WOSiR",
+  "idMeczowe": "8038",
+  "stadionId": "3",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Marymoncka 42",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286762/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "7857": {
   "id": "7857",
@@ -4530,7 +4592,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion WOSiR",
+  "idMeczowe": "7857",
+  "stadionId": "3",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Marymoncka 42",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/282631/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "8647": {
   "id": "8647",
@@ -4562,7 +4630,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_III/"
   ],
-  "stadion": null
+  "stadion": "Stadion Aktywnej Warszawy \"Hutnik\", Boisko A",
+  "idMeczowe": "8649",
+  "stadionId": "1955",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Marymoncka 42",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286758/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "6846": {
   "id": "6846",
@@ -4606,7 +4680,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion DOSiR",
+  "idMeczowe": "8739",
+  "stadionId": "330",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Kawęczyńska 44",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/283009/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "815": {
   "id": "815",
@@ -4662,7 +4742,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
   ],
-  "stadion": null
+  "stadion": "Dozbud Arena - boisko boczne",
+  "idMeczowe": "9416",
+  "stadionId": "1656",
+  "miejscowoscStadionu": "Ząbki",
+  "ulica": "Słowackiego 21",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/290088/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "610": {
   "id": "610",
@@ -4718,7 +4804,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
   ],
-  "stadion": null
+  "stadion": "\"Wembley\" boczne boisko Drukarza, Inter Warszawa",
+  "idMeczowe": "9418",
+  "stadionId": "5504",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Aleja Jerzego Waszyngtona 52",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/285570/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "846": {
   "id": "846",
@@ -4738,7 +4830,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_IV/"
   ],
-  "stadion": null
+  "stadion": "Stadion Miejski Legii Warszawa im. Marszałka Józefa Piłsudskiego",
+  "idMeczowe": "9862",
+  "stadionId": "75",
+  "miejscowoscStadionu": "Warszawa",
+  "ulica": "Łazienkowska 3",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/286951/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "672": {
   "id": "672",
@@ -5102,7 +5200,13 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_VII/"
   ],
-  "stadion": null
+  "stadion": "Stadion MOSiR",
+  "idMeczowe": "838",
+  "stadionId": "466",
+  "miejscowoscStadionu": "Piastów",
+  "ulica": "Aleja Tysiąclecia 1",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/284493/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  },
  "655": {
   "id": "655",
@@ -5314,6 +5418,12 @@
   "ligi": [
    "https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Mazowieckie/Klasa_B/Warszawa_VIII/"
   ],
-  "stadion": null
+  "stadion": "Boisko Gminne",
+  "idMeczowe": "7200",
+  "stadionId": "1848",
+  "miejscowoscStadionu": "Kampinos",
+  "ulica": "30A",
+  "meczZrodlo": "https://regiowyniki.pl/mecz/282406/Pilka_Nozna/Mazowieckie/Klasa_B/",
+  "stadionZ": "druga runda (mecz domowy po nazwie)"
  }
 }

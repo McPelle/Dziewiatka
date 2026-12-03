@@ -20,7 +20,7 @@ export function szansaBleduBramkarza(poziom: number, br: Zawodnik | undefined, f
 export function opisBleduBramkarza(L: Los, br: Formy, finisz: Finisz | "wolny", poziom: number): string {
   const P = profilSzczebla(poziom);
   const t: string[] = [
-    `piłka przeszła ${br.D} pod brzuchem`, `${br.M} wypuścił piłkę z rąk wprost do siatki`, `${br.M} źle obliczył lot piłki`,
+    `${br.M} przepuścił piłkę pod brzuchem`, `${br.M} wypuścił piłkę z rąk wprost do siatki`, `${br.M} źle obliczył lot piłki`,
     `${br.M} interweniował za późno — piłka wpada przy krótkim słupku`, `${br.M} odbił piłkę przed siebie, prosto pod nogi strzelca`,
   ];
   if (finisz === "dalekie" || finisz === "wolny") t.push(`${br.M} ustawił się fatalnie — piłka wpada w jego róg`, `strzał był do obrony, ale ${br.M} przepuścił piłkę między rękami`);

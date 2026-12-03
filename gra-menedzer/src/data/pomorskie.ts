@@ -182,7 +182,7 @@ const KLASA_B_SLUPSK1: KlubDane[] = [
   k("Szansa Siemianice", "Siemianice", "SZS"),
   k("Rowokół Smołdzino", "Smołdzino", "ROS"),
   k("Żelki Żelkowo", "Żelkowo", "ŻEŻ"),
-  k("Gryf Słupsk KS", "KS", "GSK"),
+  k("Gryf Słupsk KS", "Słupsk", "GSK"),
   k("Sokół Kuleszewo", "Kuleszewo", "SOK", undefined, "Kuleszewo 24, 76-251 Kobylnica"),
   k("Sparta II Sycewice", "Sycewice", "SIS"),
 ];

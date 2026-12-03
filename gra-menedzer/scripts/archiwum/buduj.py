@@ -135,6 +135,8 @@ def buduj():
             continue
         kand = []
         for k in gra_woj.get(woj, []):
+            if min(k["poziomy"]) <= 3:  # Ekstraklasa–II liga: historia z lig centralnych (regionalnie grają tylko ich rezerwy)
+                continue
             for kd, nz in nazwy_id.get(woj, {}).items():
                 o = ocena(k["nazwa"], k["miasto"], nz)
                 if o >= 0.7:

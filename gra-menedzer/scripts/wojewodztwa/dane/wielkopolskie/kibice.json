@@ -10,7 +10,23 @@
    "kosy": [
     "KKS 1925 Kalisz",
     "Stilon Gorzów Wielkopolski",
-    "Victoria Koronowo"
+    "Victoria Koronowo",
+    "KKS Kalisz",
+    "Kotwica Kołobrzeg"
+   ],
+   "chuligani": [
+    "HGK – Hooligans Górnik Konin"
+   ],
+   "flagi": [
+    "HGK – Hooligans Górnik Konin",
+    "Ultras Konin"
+   ],
+   "ultras": [
+    "Ultras Konin"
+   ],
+   "zgody": [
+    "Gwardia Koszalin",
+    "Włocłavia Włocławek"
    ]
   },
   "Astra Krotoszyn": {
@@ -25,17 +41,60 @@
   },
   "Nielba Wągrowiec": {
    "zgody": [
-    "Noteć Czarnków"
+    "Noteć Czarnków",
+    "Polonia Chodzież"
+   ],
+   "chuligani": [
+    "CZK'12 - Chłopcy z Kościuszki"
+   ],
+   "flagi": [
+    "CZK'12 - Chłopcy z Kościuszki",
+    "Ultras Nielba"
+   ],
+   "ultras": [
+    "Ultras Nielba"
+   ],
+   "kosy": [
+    "Jarota Jarocin",
+    "LKS Czarnylas"
    ]
   },
   "Polonia Chodzież": {
    "zgody": [
-    "Noteć Czarnków"
+    "Noteć Czarnków",
+    "Nielba Wągrowiec"
+   ],
+   "flagi": [
+    "Ultras Polonia (u/h)"
+   ],
+   "kosy": [
+    "Pogoń Łobżenica",
+    "Grom Nowy Staw"
    ]
   },
   "Jarota Jarocin": {
    "kosy": [
-    "Noteć Czarnków"
+    "Noteć Czarnków",
+    "KKS Kalisz",
+    "Nielba Wągrowiec",
+    "Obra Kościan",
+    "Piast Kobylin",
+    "Polonia Chodzież"
+   ],
+   "chuligani": [
+    "Young Boys"
+   ],
+   "flagi": [
+    "Young Boys",
+    "JF'24 - Jarota Fanatics'24"
+   ],
+   "ultras": [
+    "JF'24 - Jarota Fanatics'24"
+   ],
+   "zgody": [
+    "LKS Czarnylas",
+    "GKS Jaraczewo",
+    "Astra Krotoszyn"
    ]
   },
   "KKS Kalisz": {
@@ -46,6 +105,17 @@
   "Polonia Leszno": {
    "kosy": [
     "Noteć Inowrocław"
+   ]
+  },
+  "GKS Sompolno": {
+   "flagi": [
+    "SB'12 - Sao Boys (u/h)"
+   ],
+   "kosy": [
+    "KKS Kalisz",
+    "Nielba Wągrowiec",
+    "Błękitni Mąkolno",
+    "Polonia Chodzież"
    ]
   }
  },
@@ -121,6 +191,126 @@
    "b": "Polonia Leszno",
    "typ": "kosa",
    "nazwa": "Kosa Noteć Inowrocław – Polonia Leszno"
+  },
+  {
+   "a": "GKS Sompolno",
+   "b": "KKS Kalisz",
+   "typ": "kosa",
+   "nazwa": "Kosa GKS Sompolno – KKS Kalisz"
+  },
+  {
+   "a": "GKS Sompolno",
+   "b": "Nielba Wągrowiec",
+   "typ": "kosa",
+   "nazwa": "Kosa GKS Sompolno – Nielba Wągrowiec"
+  },
+  {
+   "a": "GKS Sompolno",
+   "b": "Błękitni Mąkolno",
+   "typ": "kosa",
+   "nazwa": "Kosa GKS Sompolno – Błękitni Mąkolno"
+  },
+  {
+   "a": "GKS Sompolno",
+   "b": "Polonia Chodzież",
+   "typ": "kosa",
+   "nazwa": "Kosa GKS Sompolno – Polonia Chodzież"
+  },
+  {
+   "a": "Górnik Konin",
+   "b": "Gwardia Koszalin",
+   "typ": "uklad",
+   "nazwa": "Układ Górnik Konin – Gwardia Koszalin"
+  },
+  {
+   "a": "Górnik Konin",
+   "b": "Włocłavia Włocławek",
+   "typ": "uklad",
+   "nazwa": "Układ Górnik Konin – Włocłavia Włocławek"
+  },
+  {
+   "a": "Górnik Konin",
+   "b": "KKS Kalisz",
+   "typ": "kosa",
+   "nazwa": "Kosa Górnik Konin – KKS Kalisz"
+  },
+  {
+   "a": "Górnik Konin",
+   "b": "Kotwica Kołobrzeg",
+   "typ": "kosa",
+   "nazwa": "Kosa Górnik Konin – Kotwica Kołobrzeg"
+  },
+  {
+   "a": "Jarota Jarocin",
+   "b": "LKS Czarnylas",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Jarota Jarocin – LKS Czarnylas"
+  },
+  {
+   "a": "Jarota Jarocin",
+   "b": "GKS Jaraczewo",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Jarota Jarocin – GKS Jaraczewo"
+  },
+  {
+   "a": "Jarota Jarocin",
+   "b": "Astra Krotoszyn",
+   "typ": "uklad",
+   "nazwa": "Układ Jarota Jarocin – Astra Krotoszyn"
+  },
+  {
+   "a": "Jarota Jarocin",
+   "b": "KKS Kalisz",
+   "typ": "kosa",
+   "nazwa": "Kosa Jarota Jarocin – KKS Kalisz"
+  },
+  {
+   "a": "Jarota Jarocin",
+   "b": "Nielba Wągrowiec",
+   "typ": "kosa",
+   "nazwa": "Kosa Jarota Jarocin – Nielba Wągrowiec"
+  },
+  {
+   "a": "Jarota Jarocin",
+   "b": "Obra Kościan",
+   "typ": "kosa",
+   "nazwa": "Kosa Jarota Jarocin – Obra Kościan"
+  },
+  {
+   "a": "Jarota Jarocin",
+   "b": "Piast Kobylin",
+   "typ": "kosa",
+   "nazwa": "Kosa Jarota Jarocin – Piast Kobylin"
+  },
+  {
+   "a": "Jarota Jarocin",
+   "b": "Polonia Chodzież",
+   "typ": "kosa",
+   "nazwa": "Kosa Jarota Jarocin – Polonia Chodzież"
+  },
+  {
+   "a": "Nielba Wągrowiec",
+   "b": "Polonia Chodzież",
+   "typ": "zgoda",
+   "nazwa": "Zgoda Nielba Wągrowiec – Polonia Chodzież"
+  },
+  {
+   "a": "Nielba Wągrowiec",
+   "b": "LKS Czarnylas",
+   "typ": "kosa",
+   "nazwa": "Kosa Nielba Wągrowiec – LKS Czarnylas"
+  },
+  {
+   "a": "Polonia Chodzież",
+   "b": "Pogoń Łobżenica",
+   "typ": "kosa",
+   "nazwa": "Kosa Polonia Chodzież – Pogoń Łobżenica"
+  },
+  {
+   "a": "Polonia Chodzież",
+   "b": "Grom Nowy Staw",
+   "typ": "kosa",
+   "nazwa": "Kosa Polonia Chodzież – Grom Nowy Staw"
   }
  ],
  "derby": [],
@@ -166,6 +356,18 @@
   "derby: pl.wikipedia — Rawia Rawicz",
   "derby: pl.wikipedia — Przemysław Poznań",
   "derby: pl.wikipedia — Obra Kościan",
-  "derby: pl.wikipedia — Polonia Chodzież"
+  "derby: pl.wikipedia — Polonia Chodzież",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/gks-sompolno/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/gornik-konin/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/jarota-jarocin/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/nielba-wagrowiec/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/polonia-chodziez/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/warta-poznan/"
+ ],
+ "pominiete": [
+  "Górnik Konin — Ostrovia Ostrów Wielkopolski (zgoda): klubu nie ma w grze",
+  "Jarota Jarocin — Start Gniezno (kosa): klubu nie ma w grze",
+  "Polonia Chodzież — Polonia Piła (uklad): klubu nie ma w grze",
+  "Warta Poznań: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta"
  ]
 }

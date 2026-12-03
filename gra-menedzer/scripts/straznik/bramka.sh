@@ -3,14 +3,13 @@
 #   bash scripts/straznik/bramka.sh [--pelny] [--bez-budowania]
 #     --pelny          strażnik ładuje dodatkowo każdy moduł engine/data osobno (wolniej, ~1–2 min)
 #     --bez-budowania  pomija build Expo i test w przeglądarce (bramka NIEPEŁNA — nie wydawać!)
-# Zmienne (opcjonalne): BRAMKA_BUDUJ (skrypt budujący test_u.html), BRAMKA_START (start_ok.js), BRAMKA_HTML (plik HTML testu).
+# Build: skrypt BRAMKA_STRONA (domyślnie scratchpad/bin/bramka_strona.sh) — expo export + build-strona.mjs (folder PWA
+# z podziałem kodu, jak gh-pages) + lokalny serwer + start_ok.js (start gry w przeglądarce bez błędów strony).
 # Kod wyjścia: 0 = wszystko OK, 1 = co najmniej jeden krok nie przeszedł.
 set -u
 cd "$(dirname "$0")/../.." || exit 1
 S=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
-BUDUJ="${BRAMKA_BUDUJ:-$S/bin/buduj_u.sh}"
-START="${BRAMKA_START:-$S/bin/start_ok.js}"
-HTML="${BRAMKA_HTML:-$S/test_u.html}"
+STRONA="${BRAMKA_STRONA:-$S/bin/bramka_strona.sh}"
 PELNY=""; BUDOWANIE=1
 for a in "$@"; do
   case "$a" in
@@ -40,16 +39,11 @@ krok tsc timeout 900 npx tsc --noEmit -p .
 krok straznik npx tsx scripts/straznik/sprawdz.ts --cicho $PELNY
 sed -n '/^PODSUMOWANIE/p' "$LOG/straznik.log"
 if [ "$BUDOWANIE" = 1 ]; then
-  if [ -x "$BUDUJ" ] || [ -f "$BUDUJ" ]; then
-    krok build bash "$BUDUJ"
-    if [ -f "$HTML" ] && [ -f "$START" ]; then
-      krok start_przegladarka node "$START" "file://$HTML"
-      cat "$LOG/start_przegladarka.log" 2>/dev/null | tail -n 1
-    else
-      ZLE=1; WYNIKI+=("BŁĄD  start_przegladarka — brak $HTML lub $START")
-    fi
+  if [ -f "$STRONA" ]; then
+    krok build_strony_i_start bash "$STRONA"
+    tail -n 1 "$LOG/build_strony_i_start.log" 2>/dev/null
   else
-    ZLE=1; WYNIKI+=("BŁĄD  build — brak skryptu $BUDUJ (ustaw BRAMKA_BUDUJ)")
+    ZLE=1; WYNIKI+=("BŁĄD  build — brak skryptu $STRONA (ustaw BRAMKA_STRONA)")
   fi
 else
   WYNIKI+=("POMINIĘTO build + start w przeglądarce (--bez-budowania) — bramka NIEPEŁNA")

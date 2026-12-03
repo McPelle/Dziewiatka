@@ -8,7 +8,7 @@
  ],
  "woj": {
   "centralne": {
-   "pliku_kB": 21.7,
+   "pliku_kB": 21.8,
    "sezony": {
     "2021": {
      "grupy": {
@@ -307,7 +307,7 @@
    "niedopasowane": []
   },
   "lubuskie": {
-   "pliku_kB": 35.6,
+   "pliku_kB": 35.7,
    "sezony": {
     "2021": {
      "grupy": {
@@ -612,7 +612,7 @@
    ]
   },
   "podkarpackie": {
-   "pliku_kB": 83.2,
+   "pliku_kB": 83.1,
    "sezony": {
     "2021": {
      "grupy": {
@@ -757,7 +757,7 @@
    ]
   },
   "pomorskie": {
-   "pliku_kB": 39.5,
+   "pliku_kB": 39.4,
    "sezony": {
     "2021": {
      "grupy": {
@@ -1077,7 +1077,7 @@
    ]
   },
   "łódzkie": {
-   "pliku_kB": 39.3,
+   "pliku_kB": 46.6,
    "sezony": {
     "2021": {
      "grupy": {
@@ -1135,9 +1135,32 @@
      "braki": []
     }
    },
-   "kluby_gry": 8,
-   "dopasowane": 8,
-   "niedopasowane": []
+   "kluby_gry": 323,
+   "dopasowane": 301,
+   "niedopasowane": [
+    "AMII Nowosolna II Łódź",
+    "Białka II Biała Rawska",
+    "Bzura II Ozorków",
+    "ESPN Bełchatów",
+    "Inter Gomulin",
+    "Inter II Sławno",
+    "KS 67 Stars Rawa Mazowiecka",
+    "Metalowiec II Łódź",
+    "Miazga Brójce",
+    "Olimpijczyk Pęczniew",
+    "Orion II Olewin",
+    "Orkan II Buczek",
+    "Rawka Bolimów",
+    "SPMKS Żychlin",
+    "Sokół II Popów",
+    "Sokół Kaszewice",
+    "Termy II Poddębice",
+    "ULKS Zryw Brzeźnio",
+    "Warta II Działoszyn",
+    "Widawia Widawa",
+    "Widok II Skierniewice",
+    "Łódzka Akademia Futbolu"
+   ]
   },
   "śląskie": {
    "pliku_kB": 85.9,
@@ -1310,41 +1333,19 @@
  },
  "niejednoznaczne": [
   "dolnośląskie: BKS Bolesławiec ↔ BKS Bobrzanie Bolesławiec (ocena 0.7, niejednoznaczne — pominięte)",
-  "kujawsko-pomorskie: Zawisza Bydgoszcz ↔ BKS Bydgoszcz (ocena 0.7, niejednoznaczne — pominięte)",
-  "mazowieckie: Legia Warszawa ↔ UWKS Legia Warszawa (ocena 0.7, niejednoznaczne — pominięte)",
-  "mazowieckie: Legia Warszawa ↔ CWKS Legia Warszawa (ocena 0.7, niejednoznaczne — pominięte)",
   "małopolskie: Borkowianka Borek ↔ Borkowianka Borek Szlachecki (ocena 0.7, niejednoznaczne — pominięte)",
   "małopolskie: Borkowianka Borek ↔ KS Borek (Kraków) (ocena 0.7, niejednoznaczne — pominięte)",
   "podkarpackie: Chemik Pustków-Osiedle ↔ Chemik Pustków (ocena 0.7, niejednoznaczne — pominięte)",
   "podlaskie: CSP Unia 1976 Ciechanowiec ↔ Unia 1976 Ciechanowiec (ocena 0.7, niejednoznaczne — pominięte)",
   "pomorskie: AP Merchel Kolbudy ↔ Merchel Kolbudy (ocena 0.7, niejednoznaczne — pominięte)",
-  "pomorskie: Arka Gdynia ↔ KP Gdynia (ocena 0.7, niejednoznaczne — pominięte)",
   "pomorskie: Gryf Słupsk KS ↔ Gryf/SMS Słupsk (ocena 0.7, niejednoznaczne — pominięte)",
-  "wielkopolskie: Lech Poznań ↔ Poznań FC (ocena 0.7, niejednoznaczne — pominięte)",
-  "wielkopolskie: Warta Poznań ↔ Poznań FC (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS II Łódź ↔ Ner Łódzki II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
+  "łódzkie: AMII Nowosolna II Łódź ↔ Nowosolna II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
   "łódzkie: ŁKS II Łódź ↔ Nowosolna II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
   "łódzkie: ŁKS II Łódź ↔ Milan SC II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS II Łódź ↔ AKS SMS II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
   "łódzkie: ŁKS II Łódź ↔ ŁAF II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
   "łódzkie: ŁKS II Łódź ↔ Kolejarz II Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ Ner Łódzki Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ AKS SMS Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ Milan SC Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ Metalowiec Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ Saints Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ PSV Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ ŁAF Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ Teofilek Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ Start Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ UKS SMS Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ Victoria Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ Nowosolna Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "łódzkie: ŁKS Łódź ↔ Kolejarz Łódź (ocena 0.7, niejednoznaczne — pominięte)",
-  "śląskie: GKS Katowice ↔ Kolejarz 24 Katowice (ocena 0.7, niejednoznaczne — pominięte)",
   "śląskie: Harpagan Gliwice ↔ KP Gliwice (ocena 0.7, niejednoznaczne — pominięte)",
   "śląskie: LKS Bujaków ↔ LKS 45 Bujaków (Mikołów) (ocena 0.7, niejednoznaczne — pominięte)",
-  "śląskie: Piast Gliwice ↔ KP Gliwice (ocena 0.7, niejednoznaczne — pominięte)",
   "śląskie: ZET II Tychy ↔ GKS II Tychy (ocena 0.7, niejednoznaczne — pominięte)"
  ]
 }

@@ -156,17 +156,23 @@ const r1 = (x: number) => Math.round(x * 10) / 10, r2 = (x: number) => Math.roun
 // dnia jest identyczna niezależnie od tego, o jakie okno dni pytamy (determinizm), a zapytania są tanie.
 const ROZBIEG = 40;
 const startRoku = (nr: number) => { const d = new Date(nr * 86400000); const r = d.getUTCMonth() >= 7 ? d.getUTCFullYear() : d.getUTCFullYear() - 1; return Math.round(Date.UTC(r, 7, 1) / 86400000); };
-const _lata = new Map<string, DzienPogody[]>();
-function rok(lok: Lokalizacja, z: number, start: number): DzienPogody[] {
+// Rok liczony przyrostowo — tylko do dnia, o który pytano (mecz w sierpniu nie liczy pogody do lipca); dalsze dni
+// dopisywane z zapamiętanym stanem (śnieg, gleba, mróz), więc wynik jest identyczny jak przy liczeniu całego roku.
+type RokPogody = { r: DzienPogody[]; st: Stan; n: number; kon: number };
+const _lata = new Map<string, RokPogody>();
+function rok(lok: Lokalizacja, z: number, start: number, doNr: number): RokPogody {
   const k = `${lok.id}|${z}|${start}`;
-  let r = _lata.get(k); if (r) { _lata.delete(k); _lata.set(k, r); return r; }
-  const st: Stan = { pokrywa: 0, gleba: 0.35, mrozGleby: 0, opady: [] };
-  const kon = Math.round(Date.UTC(new Date(start * 86400000).getUTCFullYear() + 1, 7, 1) / 86400000) - 1;
-  r = [];
-  for (let n = start - ROZBIEG; n <= kon; n++) { const d = krok(lok, z, n, st); if (n >= start) r.push(d); }
-  if (_lata.size >= 400) _lata.delete(_lata.keys().next().value as string);
-  _lata.set(k, r);
-  return r;
+  let y = _lata.get(k);
+  if (y) { _lata.delete(k); _lata.set(k, y); }
+  else {
+    const kon = Math.round(Date.UTC(new Date(start * 86400000).getUTCFullYear() + 1, 7, 1) / 86400000) - 1;
+    y = { r: [], st: { pokrywa: 0, gleba: 0.35, mrozGleby: 0, opady: [] }, n: start - ROZBIEG, kon };
+    if (_lata.size >= 400) _lata.delete(_lata.keys().next().value as string);
+    _lata.set(k, y);
+  }
+  const cel = Math.min(doNr, y.kon);
+  for (; y.n <= cel; y.n++) { const d = krok(lok, z, y.n, y.st); if (y.n >= start) y.r.push(d); }
+  return y;
 }
 
 /** Przebieg pogody od dnia `od` do `do` włącznie (z poprawnym stanem: śnieg, gleba, mróz w gruncie). */
@@ -174,9 +180,9 @@ export function przebieg(lok: Lokalizacja, ziarno: number, od: number, doNr: num
   const out: DzienPogody[] = [];
   let n = od;
   while (n <= doNr) {
-    const s0 = startRoku(n), r = rok(lok, ziarno, s0);
-    const koniec = Math.min(doNr, s0 + r.length - 1);
-    for (; n <= koniec; n++) out.push(r[n - s0]);
+    const s0 = startRoku(n), y = rok(lok, ziarno, s0, doNr);
+    const koniec = Math.min(doNr, y.kon);
+    for (; n <= koniec; n++) out.push(y.r[n - s0]);
   }
   return out;
 }

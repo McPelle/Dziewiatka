@@ -58,16 +58,20 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
     let katalog = op.dist, glowny = "index.html";
     if (!katalog && op.html) { katalog = path.dirname(path.resolve(op.html)); glowny = path.basename(op.html); }
     if (!katalog) {
-      katalog = path.join(os.tmpdir(), "dziewiatka-testy-gry-web");
-      console.log(`   budowanie wersji web (npx expo export) → ${katalog} …`);
-      const r = spawnSync("npx", ["expo", "export", "--platform", "web", "--output-dir", katalog], { cwd: path.join(__dirname, "..", ".."), stdio: "inherit", env: { ...process.env, CI: "1" } });
-      if (r.status !== 0) return { url: "(build nieudany)", ekrany: [{ nazwa: "build expo export", ok: false, ms: 0, uwagi: `kod ${r.status}` }], bledy: [{ ekran: "build", tekst: "npx expo export --platform web zakończony błędem" }] };
+      // jak wydanie (gra ładowana w częściach): expo export → scripts/build-strona.mjs → folder strony
+      const dist = path.join(os.tmpdir(), "dziewiatka-testy-gry-dist"); katalog = path.join(os.tmpdir(), "dziewiatka-testy-gry-strona");
+      const repo = path.join(__dirname, "..", "..");
+      console.log(`   budowanie strony (expo export + build-strona) → ${katalog} …`);
+      fs.rmSync(dist, { recursive: true, force: true }); fs.rmSync(katalog, { recursive: true, force: true });
+      const r = spawnSync("npx", ["expo", "export", "--platform", "web", "--output-dir", dist], { cwd: repo, stdio: "inherit", env: { ...process.env, CI: "1" } });
+      const r2 = r.status === 0 ? spawnSync("node", ["scripts/build-strona.mjs", dist, katalog], { cwd: repo, stdio: "inherit" }) : r;
+      if (r2.status !== 0) return { url: "(build nieudany)", ekrany: [{ nazwa: "build strony", ok: false, ms: 0, uwagi: `kod ${r2.status}` }], bledy: [{ ekran: "build", tekst: "expo export / build-strona zakończone błędem" }] };
     }
     serwer = await serwuj(path.resolve(katalog), glowny); url = serwer.url;
   }
   const wynik: WynikPrzegladarki = { url, ekrany: [], bledy: [] };
   const { chromium } = playwright();
-  const przegl = await chromium.launch({ headless: true });
+  const przegl = await chromium.launch({ headless: true, args: ["--disable-dev-shm-usage"] });
   let ekran = "start";
   const zrzuty = path.join(op.wyjscie, "zrzuty"); fs.mkdirSync(zrzuty, { recursive: true });
   try {
@@ -75,6 +79,7 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
     const strona = await kontekst.newPage();
     strona.on("pageerror", (e: Error) => wynik.bledy.push({ ekran, tekst: `${e.message}\n${(e.stack ?? "").split("\n").slice(1, 6).join("\n")}` }));
     strona.on("console", (m: { type(): string; text(): string }) => { if (m.type() === "error" && !/favicon|Failed to load resource.*(mp3|ogg|woff)/i.test(m.text())) wynik.bledy.push({ ekran, tekst: `console.error: ${m.text().slice(0, 600)}` }); });
+    strona.on("crash", () => wynik.bledy.push({ ekran, tekst: "Karta przeglądarki uległa awarii (Page crashed) — brak pamięci albo błąd WebGL/3D" }));
     strona.on("dialog", (d: { accept(): Promise<void> }) => d.accept().catch(() => {}));
     const krok = async (nazwa: string, f: () => Promise<string | void>) => {
       ekran = nazwa; const t = Date.now(); const bledyPrzed = wynik.bledy.length;

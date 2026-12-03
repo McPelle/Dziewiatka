@@ -116,7 +116,7 @@ const POCZATEK: Record<Budowa, Frag[]> = {
     { id: "kt5", t: (c) => `kontratak trzech na dwóch — ${c.A.pomocnik.M} prowadzi piłkę przez pół boiska` },
   ],
   odbiorPressing: [
-    { id: "op1", t: (c) => `wysoki pressing przynosi efekt — ${c.A.napastnik.M} odbiera piłkę ${c.A.rywal.D}` },
+    { id: "op1", t: (c) => `wysoki pressing przynosi efekt — ${c.A.napastnik.M} przechwytuje piłkę po stracie ${c.A.rywal.D}` },
     { id: "op2", t: (c) => `doskok ${c.A.pomocnik.D} i rywal traci piłkę na własnej połowie` },
     { id: "op3", t: (c) => `${c.A.napastnik.M} naciska na bramkarza, wymusza złe podanie, a ${c.A.pomocnik.M} przechwytuje` },
     { id: "op4", t: (c) => `pułapka pressingowa przy linii bocznej — ${c.A.rywal.M} zamknięty, piłka odebrana` },
@@ -124,7 +124,7 @@ const POCZATEK: Record<Budowa, Frag[]> = {
   drybling: [
     { id: "dr1", t: (c) => `${c.A.strzelec.M} bierze grę na siebie: zwód, drugi i mija ${c.A.rywal.D}` },
     { id: "dr2", t: (c) => `rajd ${c.A.strzelec.D} ${S(c)} — gubi po drodze dwóch rywali` },
-    { id: "dr3", t: (c) => `${c.A.strzelec.M} przekłada piłkę na lepszą nogę i ucieka ${c.A.rywal.D}` },
+    { id: "dr3", t: (c) => `${c.A.strzelec.M} przekłada piłkę na lepszą nogę i gubi ${c.A.rywal.D}` },
     { id: "dr4", t: (c) => `${c.A.strzelec.M} zakręca ${c.A.rywal.N} przy linii pola karnego` },
   ],
   przerzut: [

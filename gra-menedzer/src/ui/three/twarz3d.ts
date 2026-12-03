@@ -102,7 +102,7 @@ const GLSL_SWIATLO = /* glsl */ `
 uniform vec3 uKlucz, uWypel, uKontra, uKontra2;
 vec3 swiatloSkory(vec3 n, vec3 v, vec3 alb, float spec, float rough, float ao, float sss){
   vec3 L[4]; L[0] = normalize(uKlucz); L[1] = normalize(uWypel); L[2] = normalize(uKontra); L[3] = normalize(uKontra2);
-  vec3 K[4]; K[0] = vec3(1.25, 1.1, 0.96); K[1] = vec3(0.12, 0.135, 0.18); K[2] = vec3(0.8, 0.85, 0.95); K[3] = vec3(0.45, 0.48, 0.55);
+  vec3 K[4]; K[0] = vec3(1.36, 1.19, 1.03); K[1] = vec3(0.12, 0.135, 0.18); K[2] = vec3(0.8, 0.85, 0.95); K[3] = vec3(0.45, 0.48, 0.55);
   vec3 w = vec3(0.32, 0.12, 0.07) * sss;
   vec3 dif = vec3(0.0), sp = vec3(0.0);
   for (int i = 0; i < 4; i++) {
@@ -114,11 +114,11 @@ vec3 swiatloSkory(vec3 n, vec3 v, vec3 alb, float spec, float rough, float ao, f
     float fr = 0.04 + 0.96 * pow(1.0 - max(dot(v, hv), 0.0), 5.0);
     sp += K[i] * pow(nh, e) * (e + 8.0) / 25.0 * fr * max(d, 0.0) * (i >= 2 ? 1.8 : 1.0);
   }
-  vec3 amb = mix(vec3(0.1, 0.085, 0.08), vec3(0.2, 0.22, 0.26), n.y * 0.5 + 0.5) * ao;
+  vec3 amb = mix(vec3(0.075, 0.064, 0.06), vec3(0.17, 0.19, 0.23), n.y * 0.5 + 0.5) * ao;
   float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.08;
   return alb * (dif * (0.35 + 0.65 * ao) + amb) + sp * spec + rim * vec3(0.55, 0.62, 0.75) * ao * spec * 2.0;
 }
-vec3 tonuj(vec3 c){ c *= 0.84; c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
+vec3 tonuj(vec3 c){ c *= 0.8; c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
 `;
 
 const VS = /* glsl */ `
@@ -220,8 +220,11 @@ void main(){
   br *= smoothstep(0.2, 0.6, wlosBrwi + uBrwi.w * 0.45);
   vec3 kWl = pow(uWlosy, vec3(2.2));
   vec3 siwy = vec3(0.55, 0.54, 0.52);
-  vec3 kBrwi = mix(kWl * 0.75, siwy, uSiwizna * 0.45);
-  alb = mix(alb, kBrwi, br * 0.62);
+  // brwi zawsze ciemniejsze od skóry (blondyn też ma widoczne brwi), z cieniem pod łukiem brwiowym
+  vec3 kBrwi = mix(min(kWl * 0.7, alb * 0.42), siwy * 0.8, uSiwizna * 0.45);
+  float brMiek = smoothstep(grub * 2.4, grub * 0.6, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * smoothstep(-0.03, -0.005, p.z);
+  alb *= 1.0 - brMiek * 0.12; // delikatny podkład (gęstość brwi bez „naklejki”)
+  alb = mix(alb, kBrwi, br * 0.82);
   // ——— zarost ———
   float zs = uZar.x;
   float gora = -0.058 + 0.038 * smoothstep(0.03, 0.068, ax) - p.y;
@@ -256,6 +259,9 @@ void main(){
   float nW = szum(p * vec3(420.0, 420.0, 160.0) + uZiarno * 13.0) * 0.7 + szum(p * 120.0) * 0.3;
   float pole = el - linia(az) + (nW - 0.5) * mix(0.05, 0.03, smoothstep(0.5, 2.0, dl));
   float wl = smoothstep(-0.012, 0.012, pole);
+  // przejście na linii włosów: rzadkie pojedyncze włoski zamiast twardej krawędzi „kasku”
+  float meszek = smoothstep(-0.03, 0.0, pole) * (1.0 - wl) * smoothstep(0.62, 0.8, szum(p * vec3(900.0, 300.0, 900.0) + uZiarno * 3.0));
+  wl = max(wl, meszek * 0.75);
   wl *= smoothstep(1.0, 1.35, length(vec3((ax - 0.0753) / 0.017, (p.y + 0.0192) / 0.032, (p.z + 0.0801) / 0.024)));
   if (uLin.z > 0.0) { float d = acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)); wl *= smoothstep(uLin.z - 0.1, uLin.z + 0.08, d + (nW - 0.5) * 0.12); }
   wl *= smoothstep(-0.11, -0.085, p.y);
@@ -274,6 +280,8 @@ void main(){
   vec3 kW = mix(kWl, siwy * 1.15, mix(siw * 0.8, 1.0, siwPas * siw));
   kW *= 0.55 + 0.75 * pasma;
   kW *= mix(0.7, 1.0, smoothstep(0.0, 0.08, pole)); // ciemniejsze nasady przy linii włosów
+  // cień rzucany przez włosy na skórę tuż pod linią (kontaktowe AO)
+  alb *= 1.0 - (1.0 - pokrycie) * smoothstep(-0.045, 0.0, pole) * step(0.01, uFr.z + uFr.w) * 0.34 * (1.0 - step(2.5, fr) * step(fr, 3.5));
   alb = mix(alb, kW, pokrycie);
   // opaska
   float op = 0.0;
@@ -298,7 +306,7 @@ ${GLSL_SWIATLO}
 void main(){
   vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
   vec2 d = (vUv - 0.5) * 0.03; float r = length(d);
-  vec3 bial = vec3(0.54, 0.5, 0.47) * (0.92 + 0.08 * szum(vRest * 600.0));
+  vec3 bial = vec3(0.62, 0.58, 0.55) * (0.92 + 0.08 * szum(vRest * 600.0));
   bial = mix(bial, vec3(0.75, 0.5, 0.45), smoothstep(0.007, 0.012, r) * 0.35);
   vec3 tecz = pow(uTeczowka, vec3(2.2)); tecz = mix(vec3(dot(tecz, vec3(0.33))), tecz, 0.7) * 0.85;
   float wl = szum(vec3(atan(d.y, d.x) * 22.0, r * 900.0, uZiarno * 10.0));
@@ -308,6 +316,14 @@ void main(){
   float cienPow = smoothstep(-0.007, 0.004, vRest.y);
   c *= 1.0 - cienPow * 0.82;
   vec3 kol = swiatloSkory(n, v, c, 0.55, 0.22, 0.8, 0.0);
+  // refleks softboxa (catchlight) w układzie tęczówki: lampa stoi tuż obok obiektywu (z lewej, u góry), więc refleks wypada
+  // na skraju źrenicy — wilgotna rogówka daje ostry, jasny punkt i oczy „żyją” (górna część tęczówki jest pod powieką)
+  vec2 rc = (d - vec2(-0.0026, -0.0011)) / vec2(0.0013, 0.001);
+  float okno = smoothstep(1.0, 0.55, length(rc));
+  float rog = smoothstep(0.0075, 0.0068, r);
+  kol += vec3(1.5, 1.47, 1.42) * okno * rog;
+  vec3 rf = reflect(-v, n);
+  kol += vec3(0.5, 0.55, 0.65) * pow(max(dot(rf, normalize(uKontra)), 0.0), 60.0) * smoothstep(0.0095, 0.0075, r) * 0.5;
   gl_FragColor = vec4(tonuj(kol), 1.0);
 }
 `;
@@ -337,7 +353,8 @@ void main(){
   if (t.a < 0.06 || vRest.y < uObciecie) discard;
   // pasma nie zasłaniają oczu: karty z przodu twarzy poniżej linii brwi są przycinane (miękko)
   float przodT = smoothstep(-0.035, -0.005, vRest.z) * smoothstep(0.075, 0.055, abs(vRest.x)) * smoothstep(0.034, 0.02, vRest.y);
-  if (przodT > 0.5) discard;
+  float zanik = 1.0 - smoothstep(0.25, 0.75, przodT + (szum(vec3(vUv * vec2(300.0, 40.0), uZiarno)) - 0.5) * 0.35);
+  if (t.a * zanik < 0.06) discard;
   vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW); if (dot(n, v) < 0.0) n = -n;
   float pas = szum(vec3(vUv * vec2(420.0, 60.0), uZiarno * 7.0));
   vec3 k = pow(uKol, vec3(2.2)) * (0.35 + 1.3 * t.r) * (0.85 + 0.3 * pas);
@@ -345,13 +362,20 @@ void main(){
   k = mix(k, vec3(0.5, 0.49, 0.47) * (0.7 + 0.6 * t.r), clamp(siwe * uSiw * 1.3, 0.0, 1.0));
   float ao = mix(0.45, 1.0, smoothstep(0.0, 0.022, vD));
   vec3 kol = swiatloSkory(n, v, k, 0.35, 0.55, ao, 0.0);
-  gl_FragColor = vec4(tonuj(kol), t.a);
+  gl_FragColor = vec4(tonuj(kol), t.a * zanik);
 }
 `;
 
 const VS_TLO = `varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }`;
-const FS_TLO = `varying vec2 vP; void main(){ vec2 q = vP * 0.5 + 0.5; float d = length((q - vec2(0.35, 0.75)) / vec2(0.85));
-  vec3 a = vec3(0.231, 0.365, 0.486), b = vec3(0.090, 0.153, 0.212); gl_FragColor = vec4(mix(a, b, clamp(d, 0.0, 1.0)), 1.0); }`;
+// tło studyjne: papier fotograficzny w chłodnym granacie, poświata lampy tła za głową (lekko z boku), winieta w rogach
+const FS_TLO = `varying vec2 vP;
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){ vec2 q = vP * 0.5 + 0.5;
+  float d = length((q - vec2(0.42, 0.66)) / vec2(0.62, 0.7));
+  vec3 a = vec3(0.262, 0.388, 0.506), b = vec3(0.078, 0.125, 0.18), c = vec3(0.03, 0.05, 0.08);
+  vec3 k = mix(a, b, smoothstep(0.0, 1.0, d)); k = mix(k, c, smoothstep(0.9, 1.6, length(vP * vec2(0.9, 1.0))));
+  k += (h(q * 512.0) - 0.5) * 0.012; // ziarno: bez pasów gradientu w JPEG
+  gl_FragColor = vec4(k, 1.0); }`;
 
 // ————————————————————————————— scena —————————————————————————————
 interface Silnik {

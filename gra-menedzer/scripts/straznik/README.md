@@ -11,7 +11,7 @@ npx tsx scripts/straznik/sprawdz.ts --pelny    # + każdy moduł engine/data ła
 npx tsx scripts/straznik/sprawdz.ts --bez-startu --json /tmp/raport.json   # szybko, bez esbuild; raport JSON
 npx tsx scripts/straznik/sprawdz.ts --minuty 60   # okno „świeżych” edycji w raporcie ryzyka (domyślnie 30 min)
 
-bash scripts/straznik/bramka.sh                # BRAMKA PRZED WYDANIEM (tsc + strażnik + build + test w przeglądarce)
+bash scripts/straznik/bramka.sh                # BRAMKA PRZED WYDANIEM (tsc + strażnik + build strony PWA + start gry w przeglądarce)
 bash scripts/straznik/bramka.sh --pelny        # j.w. ze strażnikiem w trybie pełnym
 bash scripts/straznik/bramka.sh --bez-budowania   # szybka kontrola (bramka NIEPEŁNA — nie wydawać na tej podstawie)
 ```
@@ -47,7 +47,7 @@ Kod wyjścia `bramka.sh`: **0** — wszystkie kroki przeszły, **1** — który�
 - `sprawdz.ts` — komenda główna i raport.
 - `graf.ts` — parser (kompilator TypeScript, bez typowania), rozwiązywanie ścieżek, graf, Tarjan, symulacja startu. Pamięć podręczna: `node_modules/.cache/straznik/graf.json` (przeparsowuje tylko zmienione pliki).
 - `testStartu.ts` — test uruchomieniowy esbuild + node (atrapa pakietów jako Proxy, zasoby jako puste moduły).
-- `bramka.sh` — bramka przed wydaniem. Ścieżki do buildu testowego można nadpisać: `BRAMKA_BUDUJ`, `BRAMKA_START`, `BRAMKA_HTML`.
+- `bramka.sh` — bramka przed wydaniem. Build i start opiera się na buildzie strony (`scratchpad/bin/bramka_strona.sh`: expo export + `build-strona.mjs` z podziałem kodu + serwer lokalny + `start_ok.js`); ścieżkę można nadpisać zmienną `BRAMKA_STRONA`.
 
 Diagnostyka na starym stanie repo: `STRAZNIK_KORZEN=/ścieżka/do/kopii/gra-menedzer npx tsx scripts/straznik/sprawdz.ts --bez-startu`
 (na kopii sprzed commita 951e8a4 strażnik zgłasza `cykl-start` swiat ↔ data/sciezki, a test startu — `TypeError` w `src/data/sciezki.ts`).

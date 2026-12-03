@@ -8,7 +8,8 @@ Kolejność źródeł (tylko publiczne strony bez logowania, uczciwy User-Agent,
  2. wyszukiwarka futbolowo.pl (publiczne pole „Znajdź stronę swojego klubu”: futbolowo.pl/search/<nazwa>) — tylko trafienia,
     których nazwa po odjęciu form prawnych (KS/LKS/GKS…) ma DOKŁADNIE te same słowa co nazwa drużyny (z miejscowością);
     herb 500 px z magazynu futbolowo (ten sam plik co na stronie klubu),
- 3. herby_reczne.json (ten katalog) — źródła znalezione ręcznie (strona klubu/gminy, Wikimedia Commons, baza herbów ZPN,
+ 3. bazaherbow.pl — publiczna baza herbów (Podkarpacie i in.), plik w pełnej rozdzielczości, dopasowanie jak w pkt 2,
+ 4. herby_reczne.json (ten katalog) — źródła znalezione ręcznie (strona klubu/gminy, Wikimedia Commons, baza herbów ZPN,
     serwisy wyników), KAŻDE z adresem pliku i strony, na której herb jest opublikowany jako herb tego klubu.
 Obróbka: ten sam proces co w grze (scripts/wojewodztwa/herby.py: wytnij — białe tło od krawędzi, kadrowanie, premultiplikacja
 alfy, 256 px, PNG assets/herby/<id>.png); SVG → Inkscape. Zaślepki/jednolite obrazy odrzucane.
@@ -36,6 +37,24 @@ def svg_png(b: bytes):
         open(we, "wb").write(b)
         subprocess.run(["inkscape", we, "--export-type=png", f"--export-filename={wy}", "-w", "600"], check=True, capture_output=True, timeout=120)
         return open(wy, "rb").read()
+
+
+def obrob_specjalnie(b: bytes, e: dict):
+    """Ręcznie wybrana obróbka herbu z NIEbiałym, niejednolitym tłem (wynik obejrzany na arkuszu):
+    grabcut — OpenCV GrabCut (scripts/oryginaly/wytnij_tlo.py), opcjonalnie z ramką herbu w ułamkach obrazu."""
+    sys.path.insert(0, os.path.join(os.path.dirname(TU), "oryginaly"))
+    import wytnij_tlo as wt
+    from PIL import Image
+    im = Image.open(io.BytesIO(b)).convert("RGBA")
+    if e["obrobka"] == "grabcut":
+        out = wt.wykoncz(im, wt.grabcut(im, ramka=tuple(e["ramka"]) if e.get("ramka") else None))
+    else:
+        raise ValueError(e["obrobka"])
+    L = max(out.size)
+    if L != 256:
+        s = 256 / L
+        out = herbylib._premul_resize(out, (max(1, round(out.width * s)), max(1, round(out.height * s))))
+    return out
 
 
 def obrob(b: bytes, url: str):
@@ -153,6 +172,8 @@ def main():
     ap.add_argument("--podglad", help="katalog: przy --sucho zapisz tam wycięte herby (kontrola wzrokowa przed zapisem do gry)")
     a = ap.parse_args()
     rec = wczytaj_json(RECZNE, {})
+    import bazaherbow
+    bh_indeks = bazaherbow.indeks(os.path.join(TU, "dane", "cache"))
     for woj in a.woj:
         c = os.path.join(DANE, woj, "cache")
         stan = pokrycie.stan(woj)
@@ -162,13 +183,22 @@ def main():
         for x in stan:
             fid = x["id"]
             ulepsz = bool(x["jakosc"])
-            if x["jakosc"] and not (a.ulepsz and x["jakosc"] == "100px" and not x["zrodlo"].startswith("herb pierwszej")):
+            zastap = bool((r.get(fid) or {}).get("zastap"))  # ręcznie: obecny herb ma niewycięte tło / gorszą wersję
+            teraz = wczytaj_json(os.path.join(DANE, woj, "herby.json"), {}).get(fid) or {}
+            if zastap and r[fid].get("url") == teraz.get("zrodlo") and r[fid].get("obrobka") == teraz.get("obrobka"):
+                continue  # już zastąpiony
+            if x["jakosc"] and not zastap and not (a.ulepsz and x["jakosc"] == "100px" and not x["zrodlo"].startswith("herb pierwszej")):
                 continue
+            ulepsz = ulepsz and not zastap
             kand = []
             if (r.get(fid) or {}).get("url"):
                 e = r[fid]
-                kand.append((e["url"], {"zrodloTyp": "reczne", "strona": e.get("strona"), "opis": e.get("opis")}))
+                kand.append((e["url"], {"zrodloTyp": "reczne", "strona": e.get("strona"), "opis": e.get("opis"), "obrobka": e.get("obrobka")}))
             if not (r.get(fid) or {}).get("url"):
+                tk = tokeny(x["nazwa"])
+                bh = [b for b in bh_indeks if len(tk) >= 2 and tokeny(b["nazwa"]) == tk]
+                for b in bh[:1]:
+                    kand.append((b["plik"], {"zrodloTyp": "bazaherbow", "strona": b["strona"], "opis": f"bazaherbow.pl: „{b['nazwa']}” ({b['powiat']})"}))
                 for u, strona, nz in futbolowo_szukaj(x["nazwa"], c)[:1]:
                     for roz in ("500", "300", "150"):  # największy dostępny rozmiar pliku herbu
                         kand.append((u.replace("/assets/500/", f"/assets/{roz}/"), {"zrodloTyp": "futbolowo-szukaj", "strona": strona, "opis": f"futbolowo.pl: klub „{nz}”"}))
@@ -181,7 +211,7 @@ def main():
                 if not b:
                     log(f"  ! {x['nazwa']}: nie pobrano {u}"); continue
                 try:
-                    im = obrob(b, u)
+                    im = obrob_specjalnie(b, r[fid]) if meta.get("zrodloTyp") == "reczne" and r[fid].get("obrobka") else obrob(b, u)
                 except Exception as e:  # noqa: BLE001
                     log(f"  ! {x['nazwa']}: {e}"); im = None
                 if im is None:

@@ -3,22 +3,48 @@
   "Wisła Puławy": {
    "zgody": [
     "Pogoń Siedlce"
+   ],
+   "chuligani": [
+    "Crazy Fans’03"
+   ],
+   "flagi": [
+    "Crazy Fans’03",
+    "Zachodnia Strona Miasta"
+   ],
+   "kosy": [
+    "Motor Lublin",
+    "Chełmianka Chełm",
+    "Górnik Łęczna"
    ]
   },
   "Łada Biłgoraj": {
    "zgody": [
     "Stal Stalowa Wola",
-    "Avia Świdnik"
+    "Avia Świdnik",
+    "Stal Rzeszów"
    ],
    "kosy": [
     "Chełmianka Chełm",
-    "Hetman Zamość"
+    "Hetman Zamość",
+    "Motor Lublin",
+    "Górnik Łęczna"
+   ],
+   "chuligani": [
+    "ŁBH - Łada Biłgoraj Hooligans"
+   ],
+   "flagi": [
+    "ŁBH - Łada Biłgoraj Hooligans",
+    "Swans Team'06"
+   ],
+   "ultras": [
+    "Swans Team'06"
    ]
   },
   "Orlęta Radzyń Podlaski": {
    "kosy": [
     "Avia Świdnik",
-    "Podlasie Biała Podlaska"
+    "Podlasie Biała Podlaska",
+    "Orlęta Łuków"
    ]
   },
   "Unia Hrubieszów": {
@@ -86,6 +112,48 @@
    "b": "Orlęta Łuków",
    "typ": "kosa",
    "nazwa": "Kosa Podlasie Biała Podlaska – Orlęta Łuków"
+  },
+  {
+   "a": "Orlęta Radzyń Podlaski",
+   "b": "Orlęta Łuków",
+   "typ": "kosa",
+   "nazwa": "Kosa Orlęta Radzyń Podlaski – Orlęta Łuków"
+  },
+  {
+   "a": "Wisła Puławy",
+   "b": "Motor Lublin",
+   "typ": "kosa",
+   "nazwa": "Kosa Wisła Puławy – Motor Lublin"
+  },
+  {
+   "a": "Wisła Puławy",
+   "b": "Chełmianka Chełm",
+   "typ": "kosa",
+   "nazwa": "Kosa Wisła Puławy – Chełmianka Chełm"
+  },
+  {
+   "a": "Wisła Puławy",
+   "b": "Górnik Łęczna",
+   "typ": "kosa",
+   "nazwa": "Kosa Wisła Puławy – Górnik Łęczna"
+  },
+  {
+   "a": "Łada Biłgoraj",
+   "b": "Stal Rzeszów",
+   "typ": "uklad",
+   "nazwa": "Układ Łada Biłgoraj – Stal Rzeszów"
+  },
+  {
+   "a": "Łada Biłgoraj",
+   "b": "Motor Lublin",
+   "typ": "kosa",
+   "nazwa": "Kosa Łada Biłgoraj – Motor Lublin"
+  },
+  {
+   "a": "Łada Biłgoraj",
+   "b": "Górnik Łęczna",
+   "typ": "kosa",
+   "nazwa": "Kosa Łada Biłgoraj – Górnik Łęczna"
   }
  ],
  "derby": [
@@ -116,6 +184,23 @@
   "derby: pl.wikipedia — Górnik Łęczna",
   "derby: pl.wikipedia — Orlęta Radzyń Podlaski",
   "derby: pl.wikipedia — Tomasovia Tomaszów Lubelski (piłka nożna)",
-  "derby: pl.wikipedia — Huragan Międzyrzec Podlaski"
+  "derby: pl.wikipedia — Huragan Międzyrzec Podlaski",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/avia-swidnik/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/chelmianka-chelm/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/gornik-leczna/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/orleta-radzyn-podlaski/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/wisla-pulawy/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/lada-bilgoraj/"
+ ],
+ "pominiete": [
+  "Avia Świdnik: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta",
+  "Chełmianka Chełm: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta",
+  "Górnik Łęczna: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta",
+  "Orlęta Radzyń Podlaski — – (zgoda): klubu nie ma w grze",
+  "Orlęta Radzyń Podlaski — – (uklad): klubu nie ma w grze",
+  "Orlęta Radzyń Podlaski — AZS Podlasie Biała Podlaska (kosa): klubu nie ma w grze",
+  "Wisła Puławy — Fan Club Legii Warszawa (zgoda): klubu nie ma w grze",
+  "Łada Biłgoraj — Karpaty Krosno (uklad): klubu nie ma w grze",
+  "Łada Biłgoraj — Polonia Przemyśl (uklad): klubu nie ma w grze"
  ]
 }

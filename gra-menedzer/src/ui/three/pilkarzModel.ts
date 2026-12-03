@@ -89,6 +89,9 @@ export interface Rig {
   pozPop?: THREE.Vector3; rotPop?: number; vPop?: number; wBok?: number; wLuk?: number; wGk?: number; auto?: { n: string; t: number; dl: number };
   /** ograniczenie prędkości kątowej korekt po mikserze (gesty, IK, postawa) — bez skoków kości */ korPrev?: THREE.Quaternion[];
   /** LOD: części postaci (siatki) i stan „daleko” */ czesci?: THREE.Mesh[]; lodDal?: boolean;
+  /** Ruch wtórny (studio obrazu): wysiłek 0..1 (średnia prędkości z ~10 s), faza oddechu, licznik wydechów (para z ust),
+   *  falowanie koszulki (x — czas, y — amplituda [m]) jako uniform shadera. */
+  wysilek?: number; oddechF?: number; wydechy?: number; pozOdd?: THREE.Vector3; vOdd?: number; falowanie?: { value: THREE.Vector2 };
 }
 
 /** Hasz osoby (FNV-1a, bez znaku: `>>>`) — ten sam dla portretu i postaci 3D we wszystkich scenach. */
@@ -178,6 +181,52 @@ let oszczednosc = 0;
 const OSZCZ_ODL: [number, number][] = [[85, 45], [60, 30], [40, 18]];
 export function ustawOszczednosc(poziom: number) { oszczednosc = Math.max(0, Math.min(2, Math.round(poziom))); }
 
+/** Ruch wtórny i „życie” postaci (studio obrazu meczu): oddech zależny od wysiłku, przenoszenie ciężaru w staniu, falowanie
+ *  koszulki. Wyłączany do porównań przed/po (scripts/studio-meczu). */
+let zycie = true;
+export function ustawZycie(w: boolean) { zycie = w; }
+const _pOdd = new THREE.Vector3();
+function ruchWtorny(r: Rig, dt: number, wSt: number) {
+  if (!zycie || !r.g || dt <= 0) return;
+  const kk = r.kosci, st = r.styl;
+  // prędkość ciała z przesunięcia w świecie (niezależna od klipu) → wysiłek: szybko rośnie w sprincie, wolno opada (zadyszka po akcji)
+  r.g.getWorldPosition(_pOdd);
+  const v = r.pozOdd ? Math.min(12, _pOdd.distanceTo(r.pozOdd) / Math.max(1e-3, dt)) : 0; (r.pozOdd ??= new THREE.Vector3()).copy(_pOdd);
+  r.vOdd = (r.vOdd ?? 0) + (v - (r.vOdd ?? 0)) * Math.min(1, dt * 4);
+  const cel = Math.min(1, (r.vOdd ?? 0) / 6.5), w0 = r.wysilek ?? 0.15;
+  r.wysilek = w0 + (cel - w0) * (1 - Math.exp(-dt / (cel > w0 ? 5 : 14)));
+  const wys = r.wysilek + (r.zmeczenie ?? 0) * 0.3;
+  // oddech: 14 oddechów/min w spoczynku → ~40 po sprincie; klatka piersiowa i barki unoszą się na wdechu
+  const f = 0.23 + 0.45 * Math.min(1, wys), przed = Math.sin(r.oddechF ?? 0);
+  r.oddechF = ((r.oddechF ?? (st?.faza ?? 0)) + 2 * Math.PI * f * dt) % (Math.PI * 2);
+  const b = Math.sin(r.oddechF);
+  if (przed > 0 && b <= 0) r.wydechy = (r.wydechy ?? 0) + 1; // początek wydechu (para z ust)
+  const amp = (0.012 + 0.03 * Math.min(1, wys)) * (0.6 + 0.4 * wSt);
+  dodajObrot(kk.spine_03, -b * amp, 0, 0); dodajObrot(kk.neck_01, b * amp * 0.6, 0, 0);
+  dodajObrot(kk.clavicle_l, 0, 0, b * amp * 0.7); dodajObrot(kk.clavicle_r, 0, 0, -b * amp * 0.7);
+  // przenoszenie ciężaru w staniu (kontrapost): miednica przechyla się na nogę podporową, tułów kontruje; IK stóp trzyma stopy
+  if (wSt > 0.05) {
+    const okres = 5.5 + (st?.przestep ?? 0.5) * 4, t = (r.czasW ?? 0) / okres * Math.PI * 2 + (st?.faza ?? 0);
+    const s0 = Math.sin(t), sw = Math.sign(s0) * Math.pow(Math.abs(s0), 0.45) * wSt; // dłużej na jednej nodze, szybkie przejście
+    dodajObrot(kk.pelvis, 0, 0, sw * 0.032); dodajObrot(kk.spine_01, 0, 0, -sw * 0.045); dodajObrot(kk.head, 0, 0, sw * 0.015);
+  }
+  // falowanie koszulki: amplituda rośnie z prędkością (+ podmuch wiatru w scenie przez skalę)
+  if (r.falowanie) { r.falowanie.value.x = r.czasW ?? 0; r.falowanie.value.y = 0.0025 + Math.min(1, (r.vOdd ?? 0) / 7) * 0.009; }
+}
+
+/** Falowanie koszulki w shaderze (po skinningu, wzdłuż normalnej): dół koszulki i rękawy luźniej, tułów mniej. */
+function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }) {
+  const poprz = m.onBeforeCompile.bind(m), poprzKlucz = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => {
+    poprz(sh, r); sh.uniforms.uFal = u;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec2 uFal;").replace("#include <skinning_vertex>", `#include <skinning_vertex>
+{ float luz = 0.3 + 0.7 * smoothstep(1.22, 0.98, position.y) + 0.6 * smoothstep(0.2, 0.32, abs(position.x));
+  float fal = sin(position.y * 23.0 + uFal.x * 10.0 + position.x * 9.0) * 0.6 + sin(position.x * 31.0 - uFal.x * 7.3 + position.z * 17.0) * 0.4;
+  transformed += objectNormal * fal * uFal.y * luz; }`);
+  };
+  m.customProgramCacheKey = () => poprzKlucz() + "|fal";
+}
+
 /** Jedna klatka postaci: animacja (mixer) + gesty sceny. Wołane przy rysowaniu, więc działa też tam, gdzie scena nie woła animuj().
  *  Daleko od kamery mikser liczony rzadziej (co 2.–3. klatkę) — mniej pracy procesora na iPhonie przy ~100 postaciach. */
 export function klatkaRig(r: Rig, cam?: THREE.Camera) {
@@ -229,6 +278,7 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
     }
   }
   r.pochylenie = 0;
+  ruchWtorny(r, dt, r.jednorazowa ? 0 : r.akcje.stoi?.getEffectiveWeight() ?? 0);
   for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa (korekty sceny, np. skręt głowy)
   stopyIK(r);
   const c = r.cele; if (!c || !r.g || (!c.r && !c.l)) { ograniczKorekty(r, dt); return; }
@@ -472,7 +522,8 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const bind = new Map<THREE.Object3D, THREE.Quaternion>(zapK.map((k) => [k, k.quaternion.clone()]));
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
   if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.sponsor }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); }
-  const rig: Rig = { gen, faza: ((h0 >>> 9) % 1000) / 1000, czesci, korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr } };
+  const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) dodajFalowanie(matKosz, falowanie);
+  const rig: Rig = { gen, faza: ((h0 >>> 9) % 1000) / 1000, czesci, korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr }, falowanie };
   let pierwsza: THREE.Object3D | null = null;
   korzen.traverse((x) => { if (!pierwsza && (x as THREE.SkinnedMesh).isSkinnedMesh) pierwsza = x; });
   if (pierwsza) { let klatka = -1; (pierwsza as THREE.Object3D).onBeforeRender = (rend, _s, cam) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig, cam); } }; }

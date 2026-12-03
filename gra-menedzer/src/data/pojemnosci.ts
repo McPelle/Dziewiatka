@@ -2661,6 +2661,10 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
 
 /** Prawdziwa pojemność stadionu klubu (jeśli udokumentowana). */
 export function pojemnoscKlubu(nazwa: string): number | undefined {
-  return POJEMNOSC_KLUBOW[nazwa];
+  const p = POJEMNOSC_KLUBOW[nazwa];
+  if (p != null) return p;
+  // rezerwy (II/III) grają zwykle na obiekcie pierwszej drużyny — dziedziczą jego pojemność (jak barwy w barwyKlubu)
+  const pierwsza = nazwa.replace("II/KS", "KS").replace(/\s+(II|III|IV|2|3)(?=\s|\/|$)/, "").replace(/\s+/g, " ").trim();
+  return pierwsza !== nazwa ? POJEMNOSC_KLUBOW[pierwsza] : undefined;
 }
 uzupelnij(POJEMNOSC_KLUBOW, POJEMNOSC_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

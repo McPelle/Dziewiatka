@@ -129,14 +129,14 @@
   "status": "nowy",
   "klucz": "433",
   "zrodlo": "https://static.futbolowo.pl/assets/300/1/5/c114d08086e4cac9499af3e7e4d7be0f05af05.gif",
-  "zrodloTyp": "futbolowo-szukaj",
+  "zrodloTyp": "reczne",
   "strona": "https://wiernamalogoszcz.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Wierna Małogoszcz”",
-  "podobienstwo": 0.999,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/433.jpg",
+  "opis": "futbolowo.pl: MKS Wierna Małogoszcz — sama tarcza herbu wycięta z prostokąta w barwach (GrabCut w ramce tarczy), wynik obejrzany",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/5/c114d08086e4cac9499af3e7e4d7be0f05af05.gif",
   "kolory": [
-   "#d03010",
-   "#f0f010"
+   "#f0f010",
+   "#d03010"
   ]
  },
  "428": {
@@ -360,9 +360,14 @@
   "status": "nowy",
   "klucz": "8432",
   "zrodlo": "https://static.futbolowo.pl/assets/300/b/a/82580ba4bc37e5b45fbf139cdb23e3a0e9bdf2.jpg",
+  "zrodloTyp": "reczne",
+  "strona": "https://futbolowo.pl/",
+  "opis": "futbolowo.pl: Dziki Skarżysko-Kamienna — ciemne tło zdjęcia usunięte (GrabCut), wynik obejrzany",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/b/a/82580ba4bc37e5b45fbf139cdb23e3a0e9bdf2.jpg",
   "kolory": [
    "#101010",
-   "#303030"
+   "#b09090"
   ]
  },
  "8051": {
@@ -391,10 +396,14 @@
  "5296": {
   "status": "nowy",
   "klucz": "5296",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/8/d/62f97a925015f8372e370950b39bffed1fd7bb.jpg",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5296.jpg",
+  "zrodloTyp": "reczne",
+  "strona": "https://regiowyniki.pl/",
+  "opis": "regiowyniki.pl: pełny herb Sokół Rykoszyn na białym tle (wycięty) — plik futbolowo był kadrem herbu na kolorowym tle",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/8/d/62f97a925015f8372e370950b39bffed1fd7bb.jpg",
   "kolory": [
-   "#f0f010",
-   "#f0f0d0"
+   "#309030",
+   "#f0f010"
   ]
  },
  "5248": {
@@ -606,10 +615,14 @@
  "5229": {
   "status": "nowy",
   "klucz": "5229",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/e/3/93da06d02b1a4aacd71705ed32682f62ce6a70.jpg",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5229.jpg",
+  "zrodloTyp": "reczne",
+  "strona": "https://regiowyniki.pl/",
+  "opis": "regiowyniki.pl: pełny herb Piast Osiek na białym tle (wycięty) — plik futbolowo był kadrem herbu na kolorowym tle",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/e/3/93da06d02b1a4aacd71705ed32682f62ce6a70.jpg",
   "kolory": [
-   "#1050d0",
-   "#5090f0"
+   "#f0f0f0",
+   "#b0d0f0"
   ]
  },
  "5268": {
@@ -654,10 +667,14 @@
  "5263": {
   "status": "nowy",
   "klucz": "5263",
-  "zrodlo": "https://static.futbolowo.pl/assets/300/5/d/e781edbea1e3f9dd089d9654404f75270f62c7.jpg",
+  "zrodlo": "https://static.regiowyniki.pl/flags/5263.jpg",
+  "zrodloTyp": "reczne",
+  "strona": "https://regiowyniki.pl/",
+  "opis": "regiowyniki.pl: pełny herb Zorza Tempo Pacanów na białym tle (wycięty) — plik futbolowo był kadrem herbu na kolorowym tle",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/5/d/e781edbea1e3f9dd089d9654404f75270f62c7.jpg",
   "kolory": [
-   "#90d0f0",
-   "#f0f0f0"
+   "#f0f0f0",
+   "#90d0f0"
   ]
  },
  "5255": {
@@ -832,14 +849,14 @@
   "status": "nowy",
   "klucz": "6301",
   "zrodlo": "https://static.futbolowo.pl/assets/300/1/5/c114d08086e4cac9499af3e7e4d7be0f05af05.gif",
-  "zrodloTyp": "futbolowo-szukaj",
+  "zrodloTyp": "reczne",
   "strona": "https://wiernamalogoszcz.futbolowo.pl/",
-  "opis": "futbolowo.pl: klub „Wierna Małogoszcz”",
-  "podobienstwo": 0.997,
-  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/6301.jpg",
+  "opis": "futbolowo.pl: MKS Wierna Małogoszcz — sama tarcza herbu wycięta z prostokąta w barwach (GrabCut w ramce tarczy), wynik obejrzany",
+  "obrobka": "grabcut",
+  "poprzednieZrodlo": "https://static.futbolowo.pl/assets/300/1/5/c114d08086e4cac9499af3e7e4d7be0f05af05.gif",
   "kolory": [
-   "#d03010",
-   "#f0f010"
+   "#f0f010",
+   "#d03010"
   ]
  },
  "9284": {
