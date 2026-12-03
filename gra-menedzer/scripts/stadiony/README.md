@@ -15,7 +15,9 @@ python3 scripts/stadiony/buduj.py --wszystkie                   # cała gra (bra
 python3 scripts/stadiony/buduj.py --koduj                       # bez sieci: przekoduj pamięć podręczną → zasoby gry
 ```
 
-Opcje: `--ponow` (spróbuj ponownie klubów, których nie udało się zlokalizować), `--watki N` (domyślnie 3),
+Opcje: `--ponow` (spróbuj ponownie klubów, których nie udało się zlokalizować), `--popraw-uklad` (kluby z otoczeniem, ale bez
+narysowanego boiska — szukaj boiska lokalizacją v2 i podmień, gdy znalezione), `--kluby "A" "B"` (tylko wskazane kluby),
+plik `dane/STOP` = łagodne zatrzymanie (kończy rozpoczęte kluby i zapisuje), `--watki N` (domyślnie 3),
 `--zrodlo mieszane|overpass|api`, `--max-minut M` (po limicie kończy rozpoczęte kluby i zapisuje wynik).
 Wymagania: Python 3 (bez dodatkowych pakietów), Node (`npx tsx` — do odczytu listy klubów z danych gry), dostęp do sieci.
 Bez kluczy API. User-Agent ogólny, bez danych osobowych.
@@ -44,9 +46,24 @@ Dzięki temu po dodaniu nowych klubów/województw ich stadiony i miasta dobudow
 ## Co robi (dla każdego klubu)
 
 1. **Lista klubów** z danych gry (`kluby.ts` → nazwa, miasto, województwo, poziom, stadion, adres, współrzędne miejscowości).
-2. **Lokalizacja obiektu** (Nominatim, ≤1 zapytanie/s, wyniki ograniczone do okolic miejscowości): nazwa stadionu, adres,
-   nazwa klubu, „stadion/boisko <miejscowość>” (tylko w miejscowościach z jednym klubem), a na końcu — jedyne duże boisko
-   piłkarskie w miejscowości. Przyjmujemy tylko jednoznaczne trafienia; reszta trafia do raportu.
+2. **Lokalizacja obiektu — v2** (`lokalizacja.py`, boisko-centryczna; stara v1 z `buduj.py` zostaje jako zapas):
+   - **rezerwy** („Hutnik II Kraków”, „LKS II Niedźwiedź”) dziedziczą obiekt pierwszej drużyny (typ `rezerwy`), chyba że
+     źródło podaje im inny adres i inny stadion; gra sama sięga po otoczenie matki (`otoczenieDane.ts`), a gdy nazwa nie
+     daje się tak sprowadzić — kopiujemy dane pod nazwę rezerw;
+   - **miejscowość** z Nominatim (cache `.cache/nominatim/`, ≤1 zapytanie/s, uczciwy User-Agent): okno wokół współrzędnych
+     z gry + całe województwo; podpowiedzi: „(k. X)” z nazwy, miejscowość z adresu stadionu, miasto > wieś > przysiółek
+     (współrzędne z gry bywają imiennika — np. Kock, Kamienna Góra); naprawia też „Myślenic)” / „Dunajec” z danych;
+   - **boiska z OSM** pobierane kaflami 0,25° (Overpass, `.cache/kafle/` — jedno zapytanie na kafel zamiast na klub):
+     leisure=pitch (sport=soccer/brak), stadium, sports_centre, trybuny, węzły miejscowości;
+   - wybór: (1) nazwa boiska/obejmującego obiektu/operatora pasuje do klubu lub stadionu (z odmianą: Polonia/Polonii) →
+     `nazwa_osm`; (2) najbliższe duże boisko przy adresie stadionu z danych gry (numer domu ≤350 m, ulica ≤450 m; także
+     „Wyszyńskiego 8, Zambrów” z długich nazw ulic) → `adres_boisko`; (2b) „Stadion Gminny w Biskupicach” → boisko tamtej wsi
+     (`stadion_w_miejscowosci`); (2c) adres w sąsiedniej wsi („Tuszyńska 113, Wiśniowa Góra”, „Cedrowice 36”) →
+     `adres_miejscowosc`; (3) w miejscowości z jednym klubem — duże boisko, którego najbliższą miejscowością w OSM jest ta
+     właśnie (nie sąsiednia wieś) → `boisko_miejscowosci[_wybor]`; (4) brak narysowanego boiska przy pewnej lokalizacji →
+     wolne miejsce ≥55 m od budynków przy adresie/centrum wsi: **otoczenie z OSM + obiekt z profilu** (`profil: true`,
+     typy `*_bez_boiska`; osobna lista w raporcie).
+   Przyjmujemy tylko jednoznaczne trafienia; reszta trafia do raportu.
 3. **Dane OSM** obszaru ±300 m wokół boiska (Overpass — tylko potrzebne obiekty, albo API OSM `/map`; przy 429/509 czeka).
 4. **Układ obiektu**: wymiary i kierunek boiska, nawierzchnia, trybuny po bokach (z dachem lub bez), bieżnia, maszty
    → `dane/obiekty.json` → `src/data/stadionyOsm.ts`.
@@ -58,7 +75,8 @@ Dzięki temu po dodaniu nowych klubów/województw ich stadiony i miasta dobudow
 Pliki:
 - `dane/obiekty.json` — lokalizacje i układ obiektów (trwałe, w repo),
 - `dane/status.json` — postęp (ok / brak_lokalizacji / blad),
-- `dane/raport.txt` — podsumowanie ostatniego przebiegu,
+- `dane/raport.txt` — podsumowanie: otoczenie / układ obiektu / brak per województwo i per szczebel, sposób lokalizacji,
+  kluby z obiektem z profilu, nieznalezione (zapisy plików gry i danych — atomowe: plik tymczasowy + rename),
 - `.cache/` — surowe dane OSM (poza repo; plik TS jest trwałym magazynem, więc pusta pamięć podręczna niczego nie traci).
 
 Rozmiar: ok. 2–3 kB na klub (base64); cała gra ~5–6 MB.

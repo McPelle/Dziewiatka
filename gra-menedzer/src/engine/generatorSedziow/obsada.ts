@@ -193,11 +193,12 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
   };
   const miasta = new Set([kd?.miasto, kg?.miasto].filter(Boolean) as string[]);
   const wybierzGen = (klasy: KlasaSedziego[], rola: "glowny" | "asystent" | "dowolna", okreg?: string): OsobaObsady | undefined => {
-    for (const kl of klasy) {
+    // dwa przejścia: najpierw wolni (bez odsuniętych i bez niedawnych arbitrów drużyny gracza) w całym łańcuchu klas, potem ktokolwiek wolny
+    for (const pass of [0, 1]) for (const kl of klasy) {
       const baza = aktywni(k).filter((o) => o.klasa === kl && (rola === "dowolna" || o.rola === rola) && !uzyte.has(pelne(o)) && !miasta.has(o.okreg));
       const wolne = baza.filter((o) => !zakaz.has(pelne(o)) && !niedawno.has(pelne(o)));
       const zOkregu = okreg ? wolne.filter((o) => o.okreg === okreg || !o.okreg) : [];
-      const src = zOkregu.length >= 2 ? zOkregu : wolne.length ? wolne : baza;
+      const src = zOkregu.length >= 2 ? zOkregu : wolne.length ? wolne : pass ? baza : [];
       if (!src.length) continue;
       if (rola === "glowny") ustawNorme(src, (o) => 0.6 + Math.max(0, sredniaHist(o) - 7.6), osobaGen);
       const x = los.wazone(src, (o) => 0.6 + Math.max(0, sredniaHist(o) - 7.6)); // lepiej oceniani dostają więcej obsad
@@ -239,7 +240,10 @@ function zbudujObsade(s: StanGry, domId: string, goscId: string, opts: OpcjeObsa
     if (!spoleczni) {
       const klA: KlasaSedziego[] = kl === "3liga" ? ["3liga", "4liga"] : kl === "4liga" ? ["4liga", "okregowa"] : kl === "okregowa" ? ["okregowa", "A"] : ["B", "A"];
       const rolaA = kl === "A" || kl === "B" ? "dowolna" : "asystent";
-      for (let i = 0; i < 2; i++) { const a = wybierzGen(klA, rolaA, okreg) ?? wybierzGen(klA, "dowolna", okreg); if (a) asystenci.push(a); }
+      const wszystkie: KlasaSedziego[] = [...klA, ...(["3liga", "4liga", "okregowa", "A", "B"] as KlasaSedziego[]).filter((x) => !klA.includes(x))];
+      for (let i = 0; i < 2; i++) { const a = wybierzGen(klA, rolaA, okreg) ?? wybierzGen(klA, "dowolna", okreg) ?? (sklad.mozliwiKlubowi ? undefined : wybierzGen(wszystkie, "dowolna")); if (a) asystenci.push(a); }
+      // brak wolnych asystentów związkowych w klasach A/B/C — kolegium deleguje samego sędziego, chorągiewki u klubowych (art. 6 pkt 10)
+      if (asystenci.length < 2 && sklad.mozliwiKlubowi) { for (const a of asystenci) uzyte.delete(pelne(a)); asystenci = []; spoleczni = true; }
     }
     const etykieta = glowny?.gen ? `${DOP_KLASY[glowny.gen.klasa]} (${kolegium(k, glowny.gen)})` : `${DOP_KLASY[kl]} (${zpn.mian})`;
     klasa = opts.puchar === "polski" ? `Puchar Polski (szczebel ${zpn.mian}) — sędzia ${etykieta}` : opts.puchar === "woj" ? `${zpn.pucharKrotki} — sędzia ${etykieta}` : `sędzia ${etykieta}`;
