@@ -1591,5 +1591,41 @@
    "niska rozdzielczość źródła (efektywnie ~112 px)"
   ],
   "plik": "assets/herby/nowy-sla-rozwoj-katowice.png"
+ },
+ "or-glks-mietkow": {
+  "klub": "GLKS Mietków",
+  "druzyny": [
+   "GLKS Mietków"
+  ],
+  "woj": "dolnośląskie",
+  "zrodlo": "https://glksmietkow1.futbolowo.pl/ (strona klubu; wyszukiwarka futbolowo.pl) — herb https://static.futbolowo.pl/assets/300/e/e/491b38c9545b06124f9da47dee924c10da0568.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/e/e/491b38c9545b06124f9da47dee924c10da0568.jpg",
+  "licencja": "znak publikowany przez klub na jego stronie (futbolowo.pl) — jak dotychczas w grze; to herb gminy używany przez klub",
+  "typ": "futbolowo",
+  "tryb": "nowy plik",
+  "poprzedni": null,
+  "powod": [
+   "generowany"
+  ],
+  "plik": "assets/herby/oryginaly/glks-mietkow.png",
+  "data": "2026-12-03"
+ },
+ "or-czapla-kryry": {
+  "klub": "Czapla Kryry",
+  "druzyny": [
+   "Czapla Kryry"
+  ],
+  "woj": "śląskie",
+  "zrodlo": "https://uksczaplakryry.futbolowo.pl/ (strona klubu; wyszukiwarka futbolowo.pl) — herb https://static.futbolowo.pl/assets/300/6/9/ba84c5179be9bb46a932ae6e3c08ed175b56f3.jpg",
+  "url": "https://static.futbolowo.pl/assets/300/6/9/ba84c5179be9bb46a932ae6e3c08ed175b56f3.jpg",
+  "licencja": "znak publikowany przez klub na jego stronie (futbolowo.pl) — jak dotychczas w grze; to herb gminy używany przez klub",
+  "typ": "futbolowo",
+  "tryb": "nowy plik",
+  "poprzedni": null,
+  "powod": [
+   "generowany"
+  ],
+  "plik": "assets/herby/oryginaly/czapla-kryry.png",
+  "data": "2026-12-03"
  }
 }

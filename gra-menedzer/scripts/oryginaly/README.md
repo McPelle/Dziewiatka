@@ -27,16 +27,32 @@ nazwy/ligi (pamięć podręczna w `dane/cache/`, przerwanie niczego nie psuje). 
 
 | etap | co sprawdza | źródła | `--napraw` (10 województw z danych ręcznych) |
 |---|---|---|---|
-| `herby` | herb oryginalny (plik, rozwiązany jak `kluczHerbu()` w `ui/Herb.tsx`: rezerwy → 1. drużyna, pole `herb`, mapa po nazwie) vs generowany; jakość pliku (`herby_jakosc.py`): pusty obraz, niewycięte tło, niska rozdzielczość źródła (efektywnie ≤ 128 px — jak tabela regiowyniki 100 px), biała obwódka (tylko do obejrzenia); ten sam obraz u różnych klubów (odcisk percepcyjny) | pl.wikipedia (infoboks `herb`/`logo`, plik z Commons/pl.wiki z licencją), futbolowo.pl (herb do 500 px), regiowyniki.pl | herb tylko tego klubu → podmiana pliku w miejscu; herb nowy/wspólny → `assets/herby/oryginaly/<slug>.png` + `src/data/herbyOryginaly.ts`; źródło i licencja przy każdym wpisie |
+| `herby` | herb oryginalny (plik, rozwiązany jak `kluczHerbu()` w `ui/Herb.tsx`: rezerwy → 1. drużyna, pole `herb`, mapa po nazwie) vs generowany; jakość pliku (`herby_jakosc.py`): pusty obraz, niewycięte tło, niska rozdzielczość źródła (efektywnie ≤ 128 px — jak tabela regiowyniki 100 px), biała obwódka (tylko do obejrzenia); ten sam obraz u różnych klubów (odcisk percepcyjny) | pl.wikipedia (infoboks `herb`/`logo`, plik z Commons/pl.wiki z licencją), futbolowo.pl (herb do 500 px), regiowyniki.pl | herb tylko tego klubu → podmiana pliku w miejscu; herb nowy/wspólny → `assets/herby/oryginaly/<slug>.png` + `src/data/herbyOryginaly.ts` (require) i `herbyOryginalyNazwy.ts` (nazwa → klucz, źródło i licencja w komentarzu; bez require — czytany też przez skrypty Node) |
 | `nazwy` | nazwa w grze = nazwa drużyny w tabeli grupy 2026/27; ten sam klub pod różnymi nazwami w grze; klucze słowników (barwy, założenie, przydomki, pojemności, stroje, herby) w innej pisowni niż drużyna | regiowyniki.pl (tabele wszystkich grup), pl.wikipedia (`nazwa`, `pełna nazwa`, `przydomek`) | `src/data/nazwyKlubowOficjalne.ts`: pełna nazwa (forma prawna), nazwa krótka, przydomek — każda z adresem artykułu |
 | `ligi` | nazwa oficjalna (`nazwyLigOficjalne.ts`, generator: `konfig/<woj>.json` → `nazwyOficjalne`), sponsor tytularny potwierdzony na stronie ZPN (sponsor + szczebel w tym samym tekście), brak polskich znaków w nazwach miejscowości | publiczne wyszukiwarki serwisów ZPN (dzpn.pl, slzpn.pl, lubuskizpn.pl, pomorski-zpn.pl, kpzpn.pl, wmzpn.pl, podlaskizpn.org, zzpn.pl) | poprawki formalne w `nazwyLigOficjalne.ts` |
 
 **Wprowadzanie herbów.** `herby_szukaj.szukaj()` zapisuje `dane/propozycje_herbow.json`: kandydat najbardziej podobny do
 obecnego herbu (odległość odcisków ≤ 40 z 256 bitów = ten sam herb) i lepszy jakościowo dostaje decyzję `auto`; nowy herb
 dla klubu bez herbu, inny wzór albo duplikat — `przeglad`. Po obejrzeniu arkusza wpisz decyzje w `dane/decyzje_herbow.json`
-(`{"<tożsamość z propozycji>": "tak" | "nie"}`; „nie” blokuje też `auto`) i uruchom `--napraw`.
+(`{"<województwo>|<tożsamość z propozycji>": "tak" | "nie"}`; „nie” blokuje też `auto`) i uruchom `--napraw`.
 Wycinanie tła: **ten sam proces co dotąd** — `scripts/wojewodztwa/herby.wytnij` (białe tło od krawędzi, kadrowanie,
 premultiplikacja alfy, 256 px, paleta 256 kolorów).
+
+## Herby z tłem (prostokąt) i przegląd wzrokowy całej gry
+
+```bash
+python3 scripts/oryginaly/tla.py --podglad KATALOG     # arkusz „przed | po” wg przepisów (nic nie zapisuje)
+python3 scripts/oryginaly/tla.py [plik.png …]          # zapis w miejscu oryginału (te same klucze herby.ts / herbyGen.ts)
+python3 scripts/oryginaly/przeglad.py KATALOG [woj …]  # arkusze WSZYSTKICH herbów na szachownicy (numer → plik w przeglad.json)
+```
+
+`dane/tla_przepisy.json` — przepis dla każdego herbu wklejonego jako prostokąt, ustalony po obejrzeniu wariantów:
+`gc` (GrabCut), `zal` (zalewanie od ramki z tolerancją), `kolor` (tło w danym kolorze, opcjonalnie mediana na kropkowane
+tło, `otoczka` — wypukła tarcza), `biel` (biel połączona z brzegiem), `kandydat` (lepszy, już przezroczysty plik ze
+źródła — url, źródło, licencja), `zostaw` (prostokąt jest częścią znaku / już wycięty — z powodem). Obraz wejściowy:
+plik ze źródła pipeline'u (zwykle 300 px z futbolowo.pl albo plik z bazy herbów związku), inaczej kopia obecnego pliku
+(`dane/cache/tla_kopie/`). Plik zmieniony przez innego agenta po ocenie (mtime > `ocenione`) jest pomijany — do ponownej
+oceny. Narzędzia masek: `wytnij_tlo.py` (`zalewanie`, `biel`, `kolor`, `grabcut`, `ksztalt`, `wielokat`, `otoczka`, `wykoncz`).
 
 ## Wspólny moduł (API dla pipeline'u województw i innych agentów)
 

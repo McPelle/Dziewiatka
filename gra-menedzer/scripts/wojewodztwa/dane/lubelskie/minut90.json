@@ -2408,5 +2408,427 @@
    "wymiary": "85 x 45 m",
    "oswietlenie": "brak"
   }
+ },
+ "7999": {
+  "id": "23218",
+  "nazwa90": "Stacja Nałęczów",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=23218&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6863": {
+  "id": "10746",
+  "nazwa90": "Stal II Poniatowa",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10746&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 1500,
+   "wymiary": "102 x 64 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6273": {
+  "id": "4244",
+  "nazwa90": "Wawel Wąwolnica",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4244&id_sezon=109",
+   "barwy": "niebiesko-biało-czerwone",
+   "wymiary": "105 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "5982": {
+  "id": "1708",
+  "nazwa90": "Unia Bełżyce",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1708&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "5966": {
+  "id": "7394",
+  "nazwa90": "Dąbrowiak Dąbrowa Wronowska",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7394&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "208": {
+  "id": "8844",
+  "nazwa90": "Pogoń Trzebiesza",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8844&id_sezon=109",
+   "barwy": "niebiesko-żółte",
+   "pojemnosc": 100,
+   "wymiary": "90 x 50 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "204": {
+  "id": "7400",
+  "nazwa90": "LKS Elżbieta",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7400&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 100,
+   "wymiary": "100 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "150": {
+  "id": "1136",
+  "nazwa90": "Legion Tomaszowice",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1136&id_sezon=109",
+   "barwy": "zielono-żółto-czarne",
+   "pojemnosc": 1000,
+   "wymiary": "104 x 63 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "131": {
+  "id": "6063",
+  "nazwa90": "Poraj Kraczewice",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6063&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "130": {
+  "id": "6062",
+  "nazwa90": "Bobry Karczmiska",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin II",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6062&id_sezon=109",
+   "rok": 1994,
+   "zalozenie": "18 grudnia 1994",
+   "barwy": "brak",
+   "pojemnosc": 500,
+   "wymiary": "96 x 48 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "201": {
+  "id": "6058",
+  "nazwa90": "Wisła Józefów",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin II",
+  "dopasowanie": 0.67,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6058&id_sezon=109",
+   "barwy": "granatowo-czerwone",
+   "pojemnosc": 1000,
+   "wymiary": "105 x 68 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "9896": {
+  "id": "28530",
+  "nazwa90": "Perełki Puławy",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28530&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9486": {
+  "id": "27709",
+  "nazwa90": "Hetman II Gołąb",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27709&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9277": {
+  "id": "21662",
+  "nazwa90": "Powiślak II Końskowola",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=21662&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "6533": {
+  "id": "19131",
+  "nazwa90": "Orlęta Nowodwór",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19131&id_sezon=109",
+   "barwy": "biało-pomarańczowe",
+   "pojemnosc": 200,
+   "wymiary": "102 x 52 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "6484": {
+  "id": "8840",
+  "nazwa90": "Lewart II Lubartów",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=8840&id_sezon=109",
+   "barwy": "niebiesko-białe",
+   "oswietlenie": "brak"
+  }
+ },
+ "234": {
+  "id": "7395",
+  "nazwa90": "Kadet Lisów",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7395&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "143": {
+  "id": "10885",
+  "nazwa90": "KS Nasutów",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=10885&id_sezon=109",
+   "rok": 2006,
+   "zalozenie": "1 czerwca 2006",
+   "pojemnosc": 500,
+   "wymiary": "90 x 60 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "141": {
+  "id": "4698",
+  "nazwa90": "Zawisza Garbów",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4698&id_sezon=109",
+   "barwy": "żółto-czarno-czerwone",
+   "pojemnosc": 5000,
+   "wymiary": "108 x 67 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "134": {
+  "id": "4715",
+  "nazwa90": "GKS Niedźwiada",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin III",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4715&id_sezon=109",
+   "barwy": "żółto-zielono-granatowe",
+   "pojemnosc": 300,
+   "wymiary": "105 x 65 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "8366": {
+  "id": "24240",
+  "nazwa90": "Laskovia Baranów",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin III",
+  "dopasowanie": "eliminacja",
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24240&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9899": {
+  "id": "28523",
+  "nazwa90": "Avia III Świdnik",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28523&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9898": {
+  "id": "7341",
+  "nazwa90": "Lublinianka II Lublin",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7341&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9897": {
+  "id": "28531",
+  "nazwa90": "LZS II Wierzchowiska",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=28531&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9508": {
+  "id": "27711",
+  "nazwa90": "LKP Turka",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27711&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9482": {
+  "id": "27663",
+  "nazwa90": "Sparta Spiczyn",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27663&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "9480": {
+  "id": "27710",
+  "nazwa90": "TJMMNW Lublin",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=27710&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "8371": {
+  "id": "24103",
+  "nazwa90": "Albatros Świdnik",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=24103&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "224": {
+  "id": "6065",
+  "nazwa90": "Krzczonovia Krzczonów",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=6065&id_sezon=109",
+   "barwy": "biało-czerwono-czarne",
+   "oswietlenie": "brak"
+  }
+ },
+ "220": {
+  "id": "4684",
+  "nazwa90": "Oleśnia Oleśniki",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4684&id_sezon=109",
+   "barwy": "biało-czarno-zielone",
+   "pojemnosc": 100,
+   "oswietlenie": "brak"
+  }
+ },
+ "142": {
+  "id": "4705",
+  "nazwa90": "Vir Dorohucza",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4705&id_sezon=109",
+   "barwy": "żółto-niebieskie",
+   "pojemnosc": 700,
+   "wymiary": "106 x 58 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "135": {
+  "id": "4685",
+  "nazwa90": "Huragan Siostrzytów",
+  "grupa90": "Klasa B 2026/2027, grupa: Lublin IV",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4685&id_sezon=109",
+   "barwy": "żółto-czarne",
+   "pojemnosc": 600,
+   "wymiary": "98 x 56 m",
+   "oswietlenie": "brak"
+  }
+ },
+ "81": {
+  "id": "4738",
+  "nazwa90": "Aleksandria Aleksandrów",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=4738&id_sezon=109",
+   "barwy": "biało-niebieskie",
+   "oswietlenie": "brak"
+  }
+ },
+ "6672": {
+  "id": "19262",
+  "nazwa90": "KS Wola Różaniecka/Luchów",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=19262&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "534": {
+  "id": "9081",
+  "nazwa90": "Szumy Susiec",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=9081&id_sezon=109",
+   "barwy": "zielono-czarne",
+   "pojemnosc": 400,
+   "oswietlenie": "brak"
+  }
+ },
+ "239": {
+  "id": "1826",
+  "nazwa90": "Wrzos Szyszków",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=1826&id_sezon=109",
+   "oswietlenie": "brak"
+  }
+ },
+ "236": {
+  "id": "7367",
+  "nazwa90": "Delta Nielisz",
+  "grupa90": "Klasa B 2026/2027, grupa: Zamość I",
+  "dopasowanie": 1.0,
+  "karta": {
+   "url": "http://www.90minut.pl/skarb.php?id_klub=7367&id_sezon=109",
+   "barwy": "żółto-czerwone",
+   "pojemnosc": 300,
+   "wymiary": "92 x 54 m",
+   "oswietlenie": "brak"
+  }
  }
 }
