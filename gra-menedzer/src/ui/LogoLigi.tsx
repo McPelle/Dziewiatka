@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import { Image, Text, View } from "react-native";
-import { CZCIONKA } from "./styl";
+import { CZCIONKA, web } from "./styl";
+import { plikLogo, useKontrastLogo } from "./kontrastLogo";
 import { kluczLogoLigi } from "./logoKlucz";
 import { LOGA_LIG_GEN, LOGA_LIG_WZORY } from "./logaLigGen";
 export { kluczLogoLigi };
@@ -71,13 +73,35 @@ export function nazwaLogoSzczebla(grupy: string[], zapas: string): string {
   const z0 = znak(grupy[0]);
   return z0 != null && grupy.every((n) => znak(n) === z0) ? grupy[0] : zapas;
 }
-export function LogoLigi({ nazwa, poziom, rozmiar = 28, znak, maxSzer }: { nazwa: string; poziom?: number; rozmiar?: number; znak?: boolean; maxSzer?: number }) {
+/** Plakietka logo: tło i obrys z generatora kontrastu (scripts/loga-lig/kontrast.py → src/data/kontrastLogoLig.ts), żeby emblemat
+ *  NIGDY nie zlewał się z tłem interfejsu. `plakietka`: true = zaokrąglony kafelek, "kolo" = okrągła odznaka (np. róg herbu). */
+export type RodzajPlakietki = boolean | "kolo";
+function Plakietka({ plik, src, rodzaj, szer, wys, rozmiar, cien, children }: { plik?: string; src: unknown; rodzaj: RodzajPlakietki; szer: number; wys: number; rozmiar: number; cien?: boolean; children: (halo?: string) => ReactNode }) {
+  const k = useKontrastLogo(plik, src, !!rodzaj);
+  if (!rodzaj) return <>{children()}</>;
+  const pad = Math.max(2, Math.round(rozmiar * 0.16));
+  const kolo = rodzaj === "kolo";
+  const bok = kolo ? Math.max(szer, wys) * 1.18 + pad * 2 : 0; // koło mieści prostokąt logo (przekątna ≈ 1,2 × dłuższy bok dla logo ~kwadratowych)
+  return (
+    <View style={[{ alignItems: "center", justifyContent: "center", backgroundColor: k.tlo, borderWidth: Math.max(1, rozmiar / 22), borderColor: k.obrys },
+      kolo ? { width: bok, height: bok, borderRadius: bok / 2 } : { paddingHorizontal: pad, paddingVertical: pad * 0.8, borderRadius: Math.max(4, rozmiar * 0.26) },
+      cien === false ? null : web({ boxShadow: k.jasne ? "0 1px 4px rgba(0,0,0,0.55)" : "0 1px 4px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.10)" })]}>
+      {children(k.halo)}
+    </View>
+  );
+}
+const stylHalo = (halo?: string) => (halo ? web({ filter: `drop-shadow(0 0 0.7px ${halo}) drop-shadow(0 0 0.7px ${halo})` }) : null);
+
+export function LogoLigi({ nazwa, poziom, rozmiar = 28, znak, maxSzer, plakietka, cien }: { nazwa: string; poziom?: number; rozmiar?: number; znak?: boolean; maxSzer?: number; plakietka?: RodzajPlakietki; cien?: boolean }) {
   // oficjalny emblemat grupy (np. mazowieckie ligi MZPN) albo całego szczebla województwa (wzór nazwy) — przed znakiem związku
   // `?? []`: plik logaLigGen.ts jest generowany (scripts/herby-logotypy) — build ze starszą wersją bez wzorów nie wywraca ekranu
-  const g = LOGA_LIG_GEN?.[nazwa] ?? (LOGA_LIG_WZORY ?? []).find(([w]) => w.test(nazwa))?.[1];
+  const dokl = LOGA_LIG_GEN?.[nazwa];
+  const wz = dokl ? undefined : (LOGA_LIG_WZORY ?? []).find(([w]) => w.test(nazwa));
+  const g = dokl ?? wz?.[1];
   if (g) {
     const szer = Math.min(rozmiar * g.prop, maxSzer ?? rozmiar * 1.6); // szerokie emblematy (np. WZPN ~2,9:1) nie wychodzą poza miejsce
-    return <Image source={g.src} style={{ width: szer, height: szer / g.prop, resizeMode: "contain" }} />;
+    const plik = plikLogo(dokl ? { nazwa } : { wzor: wz?.[0] });
+    return <Plakietka plik={plik} src={g.src} rodzaj={plakietka ?? false} szer={szer} wys={szer / g.prop} rozmiar={rozmiar} cien={cien}>{(halo) => <Image source={g.src} style={[{ width: szer, height: szer / g.prop, resizeMode: "contain" }, stylHalo(halo)]} />}</Plakietka>;
   }
   const k0 = kluczLogoLigi(nazwa, poziom); const k = k0 === "ekstraklasa" && znak ? "ekstraklasaZnak" : k0; // znak = sama piłka Ekstraklasy (małe miejsca)
   if (k) {
@@ -85,11 +109,12 @@ export function LogoLigi({ nazwa, poziom, rozmiar = 28, znak, maxSzer }: { nazwa
     const maks = maxSzer ?? (k === "ekstraklasa" ? Infinity : rozmiar * 1.6);
     const szer = Math.min(rozmiar * PROP[k], maks);
     const wys = szer / PROP[k];
-    return <Image source={LOGA[k]} style={{ width: szer, height: wys, resizeMode: "contain" }} />;
+    return <Plakietka plik={plikLogo({ klucz: k })} src={LOGA[k]} rodzaj={plakietka ?? false} szer={szer} wys={wys} rozmiar={rozmiar} cien={cien}>{(halo) => <Image source={LOGA[k]} style={[{ width: szer, height: wys, resizeMode: "contain" }, stylHalo(halo)]} />}</Plakietka>;
   }
   const skrot = /Puchar|PP/i.test(nazwa) ? "🏆" : /IV liga/i.test(nazwa) ? "IV" : /V liga/i.test(nazwa) ? "V" : /okręg/i.test(nazwa) ? "OKR" : /klasa A|A klasa/i.test(nazwa) ? "A" : /klasa B|B klasa/i.test(nazwa) ? "B" : /klasa C|C klasa/i.test(nazwa) ? "C" : "•";
+  // plakietka generowana (brak oryginału) — sama jest plakietką: granat z białym obrysem (kontrast 12:1) + cień jak u pozostałych
   return (
-    <View style={{ width: rozmiar, height: rozmiar, borderRadius: rozmiar * 0.22, backgroundColor: "#1d3d8f", borderWidth: 1.5, borderColor: "#fff", alignItems: "center", justifyContent: "center" }}>
+    <View style={[{ width: rozmiar, height: rozmiar, borderRadius: plakietka === "kolo" ? rozmiar / 2 : rozmiar * 0.22, backgroundColor: "#1d3d8f", borderWidth: 1.5, borderColor: "#fff", alignItems: "center", justifyContent: "center" }, plakietka && cien !== false ? web({ boxShadow: "0 1px 4px rgba(0,0,0,0.55)" }) : null]}>
       <Text style={{ color: "#fff", fontWeight: "900", fontSize: rozmiar * (skrot.length > 2 ? 0.3 : 0.42), fontFamily: CZCIONKA }}>{skrot}</Text>
     </View>
   );

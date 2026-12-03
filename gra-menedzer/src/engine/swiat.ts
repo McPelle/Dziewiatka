@@ -413,14 +413,19 @@ export function naliczSezonDoKariery(z: Zawodnik) {
 /** Zawodnik przechodzi do klubu: zamyka poprzedni etap (z doliczeniem sezonu) i otwiera nowy. */
 export function przejscieDoKlubu(s: StanGry, z: Zawodnik, klubNazwa: string) {
   const o = wpisKarieryOtwarty(z);
+  if (o?.klub === klubNazwa) return; // już tu jest
+  { // engine/koszulkaTransferu: ciekawostka „powrót” (do klubu, w którym już grał) — Twój klub albo szczebel centralny
+    const p = ciekawostkaPowrotu(s, z, klubNazwa); const cel = z.klubId ? s.kluby[z.klubId] : undefined;
+    if (p && cel && cel.nazwa === klubNazwa && (cel.id === s.mojKlub || z.macierzysty === s.mojKlub || cel.poziom <= 2)) wiadomoscKoszulki(s, p);
+  }
   if (o) {
-    if (o.klub === klubNazwa) return; // już tu jest
     naliczSezonDoKariery(z);
     o.do = s.sezon;
   }
   z.mecze = 0; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; // sezonowa tabelka startuje w nowym klubie
   z.zgranie = 30; // nowy w zespole — chemia z drużyną niska, odbuduje się z meczami (C3)
-  z.kariera = [...z.kariera, { klub: klubNazwa, od: s.sezon, do: null, mecze: 0, gole: 0 }];
+  const naWyp = !!z.macierzysty && !!z.klubId && z.macierzysty !== z.klubId && s.kluby[z.klubId]?.nazwa === klubNazwa; // etap wypożyczenia (profil: „wypożyczenie”)
+  z.kariera = [...z.kariera, { klub: klubNazwa, od: s.sezon, do: null, mecze: 0, gole: 0, ...(naWyp ? { wypozyczenie: true } : {}) }];
   // Numer na koszulce w nowym klubie: zachowuje dotychczasowy, jeśli wolny; inaczej typowy dla pozycji (nadawany zawsze, od razu).
   // SIL-038: nazwy klubów nie są unikalne — najpierw klub, do którego zawodnik już należy (klubId), po nazwie tylko awaryjnie
   const wg = z.klubId ? s.kluby[z.klubId] : undefined;
@@ -434,13 +439,14 @@ const NUMERY_POZ: Record<string, number[]> = {
 };
 /** Wolny numer dla zawodnika dołączającego do klubu (bez kolizji z kolegami i numerami zastrzeżonymi). */
 export function nadajNumerNowemu(s: StanGry, klub: Klub, z: Zawodnik) {
-  const uzyte = new Set<number>(klub.numeryZastrzezone ?? []);
-  for (const id of klub.zawodnicy) if (id !== z.id && s.zawodnicy[id]) uzyte.add(s.zawodnicy[id].numer);
-  if (z.numer > 0 && z.numer <= 99 && !uzyte.has(z.numer)) return;
-  const pref = NUMERY_POZ[z.poz] ?? [];
+  // engine/koszulkaTransferu: powrót → dawny numer z tego klubu; zajęty/zastrzeżony → wariant (9 → 99/19); amatorzy — komplet 1–22;
   // SIL-068: ostatecznie także „1” dla zawodnika z pola; gdy wszystko zajęte — brak numeru (0) zamiast duplikatu 99
-  const n = pref.find((x) => !uzyte.has(x)) ?? Array.from({ length: 98 }, (_, i) => i + 2).find((x) => !uzyte.has(x)) ?? (uzyte.has(1) ? 0 : 1);
-  z.numer = n;
+  const w = wybierzNumer(s, klub, z, NUMERY_POZ[z.poz] ?? []);
+  const nowyKlub = z.koszulka?.wybor?.klubId !== klub.id;
+  z.numer = w.numer;
+  zapamietajNumer(s, z, klub, nowyKlub || w.powod !== "zachowal" ? w : undefined);
+  const tekst = z.koszulka?.wybor?.klubId === klub.id && z.koszulka.wybor.sezon === s.sezon ? z.koszulka.wybor.tekst : undefined;
+  if (tekst && klub.id === s.mojKlub && (nowyKlub || w.powod !== "zachowal")) wiadomoscKoszulki(s, tekst);
 }
 /** Strażnik numerów: każdy zawodnik kadry ma numer 1–99, bez duplikatów i bez numerów zastrzeżonych (pierwszeństwo
  *  ma numer nadany wcześniej — ręcznie albo przy transferze; brakujące i zdublowane dostają wolny numer wg pozycji). */

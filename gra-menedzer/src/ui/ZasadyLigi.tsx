@@ -4,6 +4,9 @@ import { useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { przepisyLigi, type EtapBarazu } from "../engine/generatorAwansowSpadkow";
+import { dziennikBarazy, terminyBarazy } from "../engine/generatorAwansowSpadkow/wydarzenia";
+import { dateKolejki, kalendarzSzczebla } from "../engine/kalendarz";
+import { ileKolejek } from "../engine/sezon";
 import { Ikona } from "./Ikona";
 import { K, st } from "./styl";
 import { M } from "./motyw";
@@ -28,6 +31,37 @@ function Sciezka({ tytul, etapy, kolor }: { tytul: string; etapy: EtapBarazu[]; 
           </View>
         </View>
       ))}
+    </View>
+  );
+}
+
+/** Wpisy do kalendarza: etapy baraży ligi gracza (po ostatniej kolejce) i jego mecze barażowe na żywo z wynikiem
+ *  (dogrywka, rzuty karne). Hak w KalendarzMiesiac. */
+export function wpisyBarazyKalendarz(s: StanGry): { data: Date; ikona: string; tekst: string }[] {
+  const k = s.kluby[s.mojKlub]; const liga = k ? s.ligi[k.poziom - 1] : undefined; if (!liga) return [];
+  let p: ReturnType<typeof przepisyLigi>; try { p = przepisyLigi(s, liga.poziom); } catch { return []; }
+  const n = ileKolejek(s); const ost = dateKolejki(s.sezon, n, Math.max(0, liga.terminarz.length - 1), kalendarzSzczebla(liga.nazwa, liga.poziom));
+  const out = [...terminyBarazy(ost, p.baraze.oAwans).map((x) => ({ ...x, ikona: "⚔️", tekst: `Baraże o awans: ${x.tekst}` })),
+    ...terminyBarazy(ost, p.baraze.oUtrzymanie).map((x) => ({ ...x, ikona: "🛡", tekst: `Baraż o utrzymanie: ${x.tekst}` }))];
+  const b = s.barazeGracza?.sezon === s.sezon ? s.barazeGracza : null;
+  if (b) b.mecze.forEach((m, i) => { const d = new Date(ost); d.setDate(d.getDate() + 4 + i * 3);
+    out.push({ data: d, ikona: "🔥", tekst: `${b.nazwa} — ${m.runda}${m.noga ? ` (${m.noga}. mecz)` : ""}: ${s.kluby[m.dom]?.nazwa ?? m.dom} — ${s.kluby[m.gosc]?.nazwa ?? m.gosc}${m.wynik ? ` ${m.wynik}` : " (na żywo z pulpitu)"}` }); });
+  return out;
+}
+
+function DziennikBarazy({ s }: { s: StanGry }) {
+  const nazwy = new Set(s.ligi.map((l) => l.nazwa));
+  const d = dziennikBarazy(s).filter((x) => nazwy.has(x.liga) || x.gracza).slice(-12);
+  if (!d.length) return null;
+  return (
+    <View style={{ marginTop: 8 }}>
+      <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Baraże {d[0].sezon}/{String((d[0].sezon + 1) % 100).padStart(2, "0")} — wyniki</Text>
+      {d.map((x, i) => (
+        <Text key={i} style={[st.maly, { fontSize: 12, marginTop: 2, color: x.gracza ? M.akcent : undefined }]}>
+          {x.karne ? "🎯 " : x.dogrywka ? "⏱ " : "• "}{x.dom} — {x.gosc}: {x.wynik} → {x.zwyciezca} <Text style={{ color: K.szary }}>({x.liga}, {x.etap})</Text>
+        </Text>
+      ))}
+      <Text style={[st.maly, { fontSize: 11, color: K.szary, marginTop: 2 }]}>⏱ po dogrywce · 🎯 po rzutach karnych</Text>
     </View>
   );
 }
@@ -58,6 +92,7 @@ export function ZasadyLigi({ s, poziom }: { s: StanGry; poziom: number }) {
         <>
           <Sciezka tytul="Ścieżka baraży o awans" etapy={p.baraze.oAwans} kolor="#7fd0ff" />
           <Sciezka tytul="Baraż o utrzymanie" etapy={p.baraze.oUtrzymanie} kolor="#ffb347" />
+          <DziennikBarazy s={s} />
           <Akapit t="Równa liczba punktów — decydują kolejno" w={p.kryteria.map((k, i) => `${i + 1}) ${k}`)} />
           <Akapit t="Licencja i uzupełnianie lig" w={[p.inne.licencja, p.inne.uzupelnianie]} />
           <Akapit t="Rezerwy, wycofanie, walkower, kary" w={[p.inne.rezerwy, p.inne.wycofanie, p.inne.walkower, p.inne.kary]} />

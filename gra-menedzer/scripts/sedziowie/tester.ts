@@ -161,6 +161,9 @@ void (async () => {
       const nowe = s.wiadomosci.slice(0, s.wiadomosci.length - przed).map((x) => x.tekst);
       if (!nowe.some((t) => t.includes("Debiut"))) bledy.push("smaczki: brak debiutu po awansie");
       if (!nowe.some((t) => t.includes("Ocena obserwatora"))) bledy.push("smaczki: brak oceny obserwatora");
+      const p2 = s.wiadomosci.length; o.oc = [8.3, 1];
+      smaczkiPoMeczu(s, { dom: s.mojKlub, gosc: s.mojKlub, gd: 1, gg: 0, sedzia: { glowny: pelne(o), asystenci: [] } } as never, 1, { ocena: 8.3, uwagi: [], etykieta: "dobra", real: false }, o);
+      if (s.wiadomosci.slice(0, s.wiadomosci.length - p2).some((x) => x.tekst.includes("Ocena obserwatora"))) bledy.push("smaczki: przeciętna ocena bez kontrowersji trafiła do skrzynki");
     }
     const realni = new Set(aktywni(k).filter((x) => x.real != null).map(pelne));
     const przed = s.wiadomosci.length; rozliczSezonSedziow(s);

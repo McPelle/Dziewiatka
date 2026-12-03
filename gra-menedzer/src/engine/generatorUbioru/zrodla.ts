@@ -65,6 +65,11 @@ export const ZRODLA_UBIORU = {
     url: "https://pzpn.pl/public/system/files/site_content/635/6576-Regulamin%201.%20Ligi%202.%20Ligi%20i%203.%20Ligi%20na%20sezon%202025-2026.pdf",
     fragment: "ust. 3 w protokole maks. 20 zawodników; ust. 5 (1. i 2. Liga) ≤9 rezerwowych + trener + 6 oficjalnych przedstawicieli (lista a–j), za zgodą sędziego +5 miejsc poza strefą; ust. 6 (3. Liga) 9 rezerwowych + 7 przedstawicieli, w tym trener, asystent, kierownik, lekarz, masażysta; wszyscy z profilem w Extranecie PZPN",
   },
+  zpnLubuski: {
+    tytul: "Lubuski ZPN — Regulamin rozgrywek IV ligi i niższych klas 2025/26 (przykład regulaminu wojewódzkiego)",
+    url: "https://lubuskizpn.pl/wp-content/uploads/2022/03/Regulamin-IV-ligi-i-nizsz.klas-rozgr.Sezon-2025-2026.pdf",
+    fragment: "na ławce poza 9 rezerwowymi maks. 7 osób: trener, asystent, kierownik drużyny, lekarz, masażysta i osoba funkcyjna klubu; zadaszone miejsca dla rezerwowych i kierownictw ekip; numery na koszulkach min. 30 cm",
+  },
 } as const;
 export type KluczZrodlaUbioru = keyof typeof ZRODLA_UBIORU;
 export const zrodloUbioru = (k: KluczZrodlaUbioru) => `${ZRODLA_UBIORU[k].tytul} — ${ZRODLA_UBIORU[k].url}`;

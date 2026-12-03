@@ -16,6 +16,7 @@
 // białe antypoślizgowe (brak przepisu PZPN), komin zakazany (IFAB 2011), rękawiczki dozwolone (IFAB 4.4), bramkarz może grać
 // w spodniach dresowych (IFAB 4.4). Wybór warstw deterministyczny z osoby (preferencja z hasza id) i wieku — nigdy per klatka.
 import { zrodloUbioru } from "./zrodla";
+import { h32, jasnosc, roznica } from "./wspolne";
 export { ZRODLA_UBIORU, zrodloUbioru } from "./zrodla";
 export * from "./lawka";
 
@@ -56,12 +57,8 @@ export interface Ubior {
 }
 
 // ————————————————————————————— pomocnicze —————————————————————————————
-const h32 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 /** Liczba 0..1 stała dla osoby i cechy (nigdy losowanie per klatka). */
 const u = (osoba: OsobaUbioru, cecha: string) => (h32(`${osoba.dna ?? ""}:${osoba.id}:${cecha}`) % 10000) / 10000;
-const rgb = (h: string) => { const x = h.replace("#", ""); const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x.slice(0, 6); const n = parseInt(f, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-const jasnosc = (h: string) => { const [r, g, b] = rgb(h); return (r * 0.2126 + g * 0.7152 + b * 0.0722) / 255; };
-const roznica = (a: string, b: string) => { const x = rgb(a), y = rgb(b); return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2]); };
 export const BIALA_SKARPETA = "#f4f4f4";
 
 /** Główny kolor rękawa koszulki meczowej (wzór „rekaw” — rękawy w kolorze dodatkowym; połówki — umownie kolor główny). */
