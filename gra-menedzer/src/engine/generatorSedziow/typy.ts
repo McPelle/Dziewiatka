@@ -40,6 +40,8 @@ export interface SedziaGen {
   real?: number;
   /** Szczebel z listy kolegium (np. „V liga”, „kadet 2026”) — do wizytówki. */
   szczebel?: string;
+  /** Zawieszenie / odsunięcie od obsad decyzją kolegium (kary.ts) — do kolejki k sezonu s (wyłącznie sędziowie generowani). */
+  zawieszonyDo?: { s: number; k: number; powod: string };
 }
 
 export interface MeczSedziego { sezon: number; kolejka: number; glowny: string; rywal: string; ocena?: number; wynik: "W" | "R" | "P"; zolte: number; czerwone: number; karne: number }

@@ -234,7 +234,8 @@ function symuluj(sc: Sciezka, ziarno: number): WynikSym {
         const d = l.kluby.length - rozmPrzed[i];
         if (i === 0 || !rozmPrzed[i]) return;
         if (!zm && d !== 0) wyn.ostrzezenia.push(`sezon ${se + 1}: ${l.nazwa} ${rozmPrzed[i]} → ${l.kluby.length} drużyn (liga o stałej liczebności) — ${sledz(s, i, przed, po, noweWiad)}`);
-        if (zm && (Math.abs(d) > 3 || l.kluby.length < Math.min(8, rozmPrzed[i]))) // grupa < 8 tylko gdy SKURCZYŁA się poniżej — prawdziwe grupy 6-drużynowe (np. klasa B Biała Podlaska I, ZZPN gr. VI) są regulaminowe wyn.ostrzezenia.push(`sezon ${se + 1}: ${l.nazwa} ${rozmPrzed[i]} → ${l.kluby.length} drużyn`);
+        // grupa < 8 tylko gdy SKURCZYŁA się poniżej — prawdziwe grupy 6-drużynowe (np. klasa B Biała Podlaska I, ZZPN gr. VI) są regulaminowe
+        if (zm && (Math.abs(d) > 3 || l.kluby.length < Math.min(8, rozmPrzed[i]))) wyn.ostrzezenia.push(`sezon ${se + 1}: ${l.nazwa} ${rozmPrzed[i]} → ${l.kluby.length} drużyn`);
       });
       wyn.rozmiary.push(s.ligi.slice(4).map((l) => l.kluby.length).join("/"));
       // 3) granice z regulaminem ZPN: bezpośredni awans i minimum spadków

@@ -328,7 +328,7 @@ export function rozstrzygnij(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR)
   if (roz.stan === "koniec") return null;
   if (roz.typ === "turniej") {
     const w = postepTurnieju(s, st, roz); if (!w) return null;
-    if (roz.stan !== "koniec") return `${roz.skrot}: Polska w fazie „${w}”.`;
+    if ((roz.stan as string) !== "koniec") return `${roz.skrot}: Polska w fazie „${w}”.`;
     const ko = roz.mecze.filter((id) => st.mecze[id]?.pucharowy).length;
     if (roz.rodzaj === "ME_U19" && ko >= 1) { mistrzostwaSwiata(s, st, "U20", roz.rok + 1); return `${roz.wynik} Półfinał ME U-19 = awans na MŚ U-20 ${roz.rok + 1}!`; }
     if (roz.rodzaj === "ME_U17") { mistrzostwaSwiata(s, st, "U17", roz.rok); return `${roz.wynik} Udział w ME U-17 = awans na MŚ U-17 ${roz.rok} (Katar)!`; }

@@ -53,7 +53,7 @@ export function wstrzyknijRealnych(k: KadraSedziow, okregi: string[], podokreg: 
   const lista = DANE.REALNI_ZPN[k.zpn];
   k.realni = WERSJA_REALNYCH;
   if (!lista?.length) return 0;
-  const zajeteNazwy = new Map(Object.values(k.osoby).map((o) => [`${o.imie} ${o.nazwisko}`, o] as const));
+  const zajeteNazwy = new Map<string, SedziaGen>(Object.values(k.osoby).map((o) => [`${o.imie} ${o.nazwisko}`, o]));
   const dnaZaj = new Set(Object.values(k.osoby).map((o) => o.dna));
   const okrDlaGracza = podokreg ?? okregi[0];
   let n = 0;

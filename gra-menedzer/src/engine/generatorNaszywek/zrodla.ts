@@ -1,0 +1,92 @@
+// Źródła zasad (naszywki, reklamy na strojach, branding lig) — wspólne dla generatorNaszywek, generatorReklamStroju
+// i generatorBrandinguLig. Każda reguła w kodzie odwołuje się do klucza z tej tabeli; README pokazuje tabelę z URL.
+// Pobrane i przeczytane 3.12.2026 (teksty PDF: scratchpad nasz_src/*.txt). uefa.com nie odpowiada w tej sieci —
+// tekst UEFA Equipment Regulations (Edition 2026) pochodzi z załącznika okólnika RFEF nr 81 (pełny tekst angielski).
+
+export interface Zrodlo { tytul: string; url: string; fragment: string }
+
+export const ZRODLA = {
+  pmBetclic2526: {
+    tytul: "Podręcznik marketingowy PZPN Rozgrywek o Mistrzostwo 1. Ligi, 2. Ligi, 3. Ligi 2025/2026",
+    url: "https://pzpn.pl/public/system/files/site_content/635/6842-Podre%CC%A8cznik%20marketingowy%20Betclic%201.%202.%203.%20Liga%202025-2026.pdf",
+    fragment: "1. Liga art. 3 ust. 1 b–d (naszywka ligi na zewn. części PRAWEGO rękawka ≤81 cm²; sponsor rozgrywek: przód pod kołnierzykiem ≤96 cm², prawy rękaw pod logotypem ≤64 cm², tył nad nazwiskiem ≤80 cm²); art. 6 ust. 8–29 (numery 1–99, nazwisko nad numerem 5,5–7,5 cm, herb lewa pierś ≤50 cm², reklama przód ≤350 cm², rękaw ≤64 cm², spodenki ≤200 cm², przód max 3 logotypy klubowe, tył max 2, prawa nogawka z numerem bez logotypów, pola ochronne wokół śliniaczka i herbu, logotyp sponsora tytularnego niedozwolony u niepełnoletnich; koszulka okolicznościowa za zgodą PZPN/PLP); 2. i 3. Liga art. 3 (naszywka na prawym rękawie ≤81 cm², śliniak ≤96 cm²); art. 9 (partner betting rights — wyłączność zbierania danych)",
+  },
+  pmBetclic2425: {
+    tytul: "Podręcznik marketingowy PZPN 1., 2., 3. Liga 2024/2025",
+    url: "https://www.pzpn.pl/public/system/files/site_content/635/6139-Podr%C4%99cznik%20marketingowy%201%202%203%20Liga%202024.2025.pdf",
+    fragment: "art. 3 i art. 6 (te same miejsca i wymiary co 2025/26; bez zakazu dla niepełnoletnich i bez limitu 3+2 logotypów)",
+  },
+  reg123_2627: {
+    tytul: "Regulamin Rozgrywek o Mistrzostwo 1. Ligi, 2. Ligi i 3. Ligi 2026/2027 (Uchwała VI/78 z 14.05.2026)",
+    url: "https://www.pzpn.pl/public/system/files/site_content/635/7380-Regulamin%201.%20Ligi%202.%20Ligi%20i%203.%20Ligi%20na%20sezon%202026-2027.pdf",
+    fragment: "art. 6 (dwa komplety strojów, stałe numery w 1. Lidze, odesłanie do Uchwały IX/140); art. 20 (Podręcznik Marketingowy PZPN integralną częścią regulaminu)",
+  },
+  regEkstra2627: {
+    tytul: "Regulamin Rozgrywek Piłkarskich o Mistrzostwo Ekstraklasy 2026/2027 i następne (Uchwała VI/77, sprawozdanie Zarządu PZPN V–VI/2026)",
+    url: "https://pzpn.pl/public/system/files/site_content/635/7375-Sprawozdanie%20z%20posiedzenia%20Zarz%C4%85du%20V.2026.pdf",
+    fragment: "art. 33.1 (stałe numery 1–99), 33.2 i 35.2 (szczegóły stroju: Regulamin Strojów Meczowych Ekstraklasy S.A. — załącznik nr 2, NIEPUBLIKOWANY), 35.1 (prawa marketingowe — załącznik nr 1)",
+  },
+  regEkstra2021: {
+    tytul: "Regulamin Ekstraklasy 2020/2021",
+    url: "https://www.pzpn.pl/public/system/files/site_content/635/3569-Regulamin%20Ekstraklasa%202020.2021.pdf",
+    fragment: "art. 33–35 (ta sama konstrukcja: Regulamin Strojów Meczowych jako załącznik)",
+  },
+  regPP2627: {
+    tytul: "Regulamin Pucharu Polski 2026/2027 (Uchwała VI/79 z 14.05.2026)",
+    url: "https://www.pzpn.pl/public/system/files/site_content/635/7379-Regulamin%20Pucharu%20Polski%202026-2027.pdf",
+    fragment: "prawa marketingowe PZPN i Partnerów/Sponsorów PP — szczegóły w Podręczniku marketingowym (niepublikowany dla PP)",
+  },
+  pp1213: {
+    tytul: "Puchar Polski 2012/2013 — Prawa marketingowe i medialne (PZPN)",
+    url: "https://www.pzpn.pl/public/system/files/site_content/691/316-Puchar%20Polski%202012-2013%20-%20Prawa%20marketingowe%20i%20medialne.pdf",
+    fragment: "od 1/32 logotyp PP na OBU rękawkach koszulki (7×7 cm, połowa wysokości rękawa); tablica centralna 6×1 m; od 1/4 finału — udostępnienie PZPN wszelkich powierzchni reklamowych stadionu i ścianek sponsorskich",
+  },
+  uefaEq2026: {
+    tytul: "UEFA Equipment Regulations (Edition 2026), zał. do okólnika UEFA nr 36/2026 (okólnik RFEF nr 81)",
+    url: "https://rfef.es/sites/default/files/pdf/circulares/Circ_81_con_anexos_-_Equipment.pdf",
+    fragment: "art. 8.04c (sleeve free zone: w pucharach klubowych prawy rękaw tylko odznaki UEFA, lewy — sponsor lub logo charytatywne; w reprezentacjach oba rękawy tylko odznaki), 14.03 (herb ≤100 cm²), 22.02 (producent ≤20 cm²), 26.01 (zakaz reklam na spodenkach i getrach), 26.02 (reklama na koszulce tylko w pucharach klubowych), 27.01–27.02 (zakaz tytoniu i mocnego alkoholu >15%, prawo kraju meczu), 28.01–28.04 (max 2 sponsorów: pierś ≤200 cm² — sponsor z rozgrywek krajowych; lewy rękaw ≤100 cm², wys. ≤12 cm), 31.07 (zamiennik zgodny z prawem kraju), 32 (logo charytatywne), 36.01b (kampania UEFA pod odznaką rozgrywek na prawym rękawie), 37.01 (odznaka rozgrywek ≤50 cm² na prawym rękawie), 38 (odznaki wielokrotnych zwycięzców), 39 (odznaki mistrzów — reprezentacje), 40 (Klubowe MŚ — na piersi)",
+  },
+  uefaArt28: {
+    tytul: "UEFA Equipment Regulations — Article 28 Sponsor advertising on playing attire (documents.uefa.com)",
+    url: "https://documents.uefa.com/r/kAuxpRxKhaqJDwAnTtB4CQ/jT6ByA7x9dsfPye5Rz1z6w",
+    fragment: "do dwóch sponsorów: pierś i lewy rękaw",
+  },
+  uefaArt37: {
+    tytul: "UEFA Equipment Regulations — Article 37 UEFA competition badges (documents.uefa.com)",
+    url: "https://documents.uefa.com/r/kAuxpRxKhaqJDwAnTtB4CQ/H6Lr3fHkePgPqFNJTq91pw",
+    fragment: "odznaka rozgrywek wyśrodkowana na prawym rękawie, ≤50 cm²",
+  },
+  ix140: {
+    tytul: "Uchwała IX/140 Zarządu PZPN o organizacji rozgrywek w piłkę nożną",
+    url: "https://www.pzpn.pl/public/system/files/site_content/635/2337-Organziacja%20rozgrywek%20w%20pi%C5%82k%C4%99%20no%C5%BCn%C4%85.pdf",
+    fragment: "ponumerowane koszulki, kolizja barw (gość zmienia), bramkarz w odmiennym kolorze — brak przepisów o reklamach i naszywkach na strojach (ligi ZPN)",
+  },
+  futsalStroje2014: {
+    tytul: "Regulamin strojów Futsal Ekstraklasy 2014/15 (PZPN/FE) — analogia dla gwiazdek mistrza",
+    url: "https://www.futsalekstraklasa.pl/uploads/stroje2014.pdf",
+    fragment: "kluby z tytułami mistrza Polski mogą umieścić gwiazdki oznaczające liczbę tytułów",
+  },
+  uwtpa: {
+    tytul: "Ustawa o wychowaniu w trzeźwości i przeciwdziałaniu alkoholizmowi (t.j. Dz.U. 2023 poz. 2151), art. 13¹",
+    url: "https://api.sejm.gov.pl/eli/acts/DU/2023/2151/text.pdf",
+    fragment: "art. 13¹ ust. 1 (zakaz reklamy napojów alkoholowych z wyjątkiem piwa), ust. 6 (zakaz informowania o sponsorowaniu imprez sportowych przez producentów/dystrybutorów alkoholu — kluby pokazują marki piwa wyłącznie jako 0,0%)",
+  },
+  tyton: {
+    tytul: "Ustawa o ochronie zdrowia przed następstwami używania tytoniu i wyrobów tytoniowych, art. 8",
+    url: "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19960100055",
+    fragment: "zakaz reklamy i promocji wyrobów tytoniowych oraz sponsorowania przez producentów",
+  },
+  hazard: {
+    tytul: "Ustawa o grach hazardowych, art. 29 i 29a",
+    url: "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20092011540",
+    fragment: "zakaz reklamy gier hazardowych; sponsorowanie przez podmioty z zezwoleniem na zakłady wzajemne dozwolone (informowanie o sponsorowaniu) — w grze wszyscy bukmacherzy są legalni (fikcyjni)",
+  },
+  wikiEkstra: {
+    tytul: "2025–26 Ekstraklasa (Wikipedia) — sponsor tytularny PKO BP, naszywka ligi na prawym rękawie (zdjęcia meczowe)",
+    url: "https://en.wikipedia.org/wiki/2025%E2%80%9326_Ekstraklasa",
+    fragment: "praktyka: logo Ekstraklasy na prawym rękawie wszystkich klubów; złota wersja naszywki dla aktualnego mistrza",
+  },
+} satisfies Record<string, Zrodlo>;
+
+export type KluczZrodla = keyof typeof ZRODLA;
+export const zrodlo = (k: KluczZrodla): string => `${ZRODLA[k].tytul} — ${ZRODLA[k].url}`;

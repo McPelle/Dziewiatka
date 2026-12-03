@@ -7,7 +7,8 @@ import { haszDna, losDna } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { nowaOsoba } from "../generatorSwiata/osoby";
 import type { StanGry, Wynik } from "../types";
-import { daneZpnKadry, kadraSedziow, sedziaPoNazwie, trendSedziego } from "./kadra";
+import { daneZpnKadry, kadraSedziow, podokregGracza, sedziaPoNazwie, trendSedziego } from "./kadra";
+import { obserwatorRealny } from "./realniZpn";
 import { osobaGen, osobaRealna, type OpcjeObsady } from "./obsada";
 import { formaSedziego, stylZDna } from "./styl";
 import { DOP_KLASY, type OsobaObsady, type SedziaGen } from "./typy";
@@ -27,6 +28,8 @@ export function ocenaWystepu(dna: number, st: { konsekwencja: number; pozycja: n
 /** Obserwator meczu: emerytowany sędzia kolegium (jeśli jest) albo osoba z kolegium (fikcyjna, deterministyczna). */
 function obserwator(s: StanGry, ziarno: string): string {
   const k = kadraSedziow(s);
+  const real = obserwatorRealny(k.zpn, podokregGracza(s, daneZpnKadry(k).okregi), ziarno); // prawdziwa lista obserwatorów kolegium (jeśli publiczna)
+  if (real) return `${real} (obserwator kolegium ${daneZpnKadry(k).skrot})`;
   const byli = Object.values(k.osoby).filter((o) => o.obserwator);
   const los = new Los(k.ziarno, "obserwator", ziarno);
   if (byli.length && los.szansa(0.7)) { const o = los.z(byli); return `${o.imie} ${o.nazwisko} (były sędzia ${DOP_KLASY[o.hist?.[o.hist.length - 1]?.k ?? o.klasa]})`; }
@@ -38,8 +41,9 @@ function obserwator(s: StanGry, ziarno: string): string {
 /** Osoba z obsady wyniku (po imieniu i nazwisku): realna z list KS PZPN albo z kadry kolegium. */
 export function osobaZWyniku(s: StanGry, w: Wynik): OsobaObsady | undefined {
   const n = w.sedzia?.glowny; if (!n) return undefined;
+  const o = sedziaPoNazwie(s, n); if (o) return osobaGen(o); // kadra kolegium (generowani i prawdziwi z list ZPN)
   if (w.sedzia?.real) { const [imie, ...r] = n.split(" "); return osobaRealna({ imie, nazwisko: r.join(" ") }); }
-  const o = sedziaPoNazwie(s, n); return o ? osobaGen(o) : undefined;
+  return undefined;
 }
 
 /** Ocena obserwatora po meczu (deterministyczna — ta sama przy każdym wywołaniu). `kolejka` = kolejka meczu. */

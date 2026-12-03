@@ -13,6 +13,7 @@ import { dataGry, nrDnia } from "./extranet";
 // a gracz przechodzi przez dni tygodnia: regeneracja → treningi (z raportami) → [środa: puchar] → odprawa → MECZ → odpoczynek.
 // Każdy dzień treningowy nalicza 1/3 tygodniowego treningu (reszta dolicza się przy meczu, gdy przeskoczysz do meczu).
 import { postepBudow } from "./budowy";
+import { pucharyKrajuDzien } from "./generatorPucharow/dzien"; // puchary kraju: wiadomości, zdobywcy PP ZPN / STS PP (generatorPucharow)
 import { KATALOG, kluczDnia, opisAkt, wykonajAktywnosc } from "./planDnia";
 import { godzinaMeczu } from "./zywySwiat";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla } from "./kalendarz";
@@ -141,6 +142,7 @@ export function dalejDzien(s: StanGry): boolean {
   ofertyRynkuGracza(s, true); // oferty za wystawionych także w okresie przygotowawczym (okno transferowe)
   przetworzNegocjacje(s); dzienRynku(s); pzpnDzien(s); // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
   postepBudow(s); // budowy na stadionie idą dzień po dniu
+  try { pucharyKrajuDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary kraju — tylko wiadomości i archiwum */ }
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
   zycieKlubuDnia(s); // studio życia klubu: ludzie, sprawy dnia, zebrania, decyzje (generatorZyciaKlubu/)
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).

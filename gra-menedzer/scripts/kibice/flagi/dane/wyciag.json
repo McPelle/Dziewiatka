@@ -994,7 +994,17 @@
     ]
    },
    "opisy": [],
-   "raporty": []
+   "raporty": [
+    {
+     "url": "https://stadionowioprawcy.net/olimpia-elblag-stomil-olsztyn-22-04-2024/",
+     "data": "22.04.2024",
+     "dom": true,
+     "zdjecia": [
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/04/063.jpg",
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/04/066.jpg"
+     ]
+    }
+   ]
   },
   "Orlęta Radzyń Podlaski": {
    "karta": {
@@ -1136,6 +1146,14 @@
    },
    "opisy": [],
    "raporty": [
+    {
+     "url": "https://stadionowioprawcy.net/rakow-czestochowa-ruch-chorzow-30-03-2024/",
+     "data": "30.03.2024",
+     "dom": true,
+     "zdjecia": [
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/03/434027425_1331678637696347_6627769016649894555_n.jpg"
+     ]
+    },
     {
      "url": "https://stadionowioprawcy.net/final-pp-gornik-zabrze-rakow-czestochowa-02-05-2026/",
      "data": "02.05.2026",
@@ -1612,6 +1630,17 @@
    "opisy": [],
    "raporty": [
     {
+     "url": "https://stadionowioprawcy.net/olimpia-elblag-stomil-olsztyn-22-04-2024/",
+     "data": "22.04.2024",
+     "dom": false,
+     "zdjecia": [
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/04/023.jpg",
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/04/026.jpg",
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/04/031.jpg",
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/04/036.jpg"
+     ]
+    },
+    {
      "url": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
      "data": "16.11.2024",
      "dom": false,
@@ -1645,6 +1674,14 @@
    },
    "opisy": [],
    "raporty": [
+    {
+     "url": "https://stadionowioprawcy.net/resovia-rzeszow-stal-rzeszow-12-04-2024/",
+     "data": "12.04.2024",
+     "dom": false,
+     "zdjecia": [
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/04/Resovia-Rzeszow-%E2%80%93-Stal-Rzeszow-12.04.2024Derby-Rzeszowa-12.04-32.jpg"
+     ]
+    },
     {
      "url": "https://stadionowioprawcy.net/stal-rzeszow-slask-wroclaw-25-07-2025/",
      "data": "25.07.2025",
@@ -1715,6 +1752,14 @@
    },
    "opisy": [],
    "raporty": [
+    {
+     "url": "https://stadionowioprawcy.net/rakow-czestochowa-ruch-chorzow-30-03-2024/",
+     "data": "30.03.2024",
+     "dom": false,
+     "zdjecia": [
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/03/434489214_719871880340462_1077023315579368988_n.jpg"
+     ]
+    },
     {
      "url": "https://stadionowioprawcy.net/slask-wroclaw-ruch-chorzow-03-08-2025/",
      "data": "03.08.2025",
@@ -2963,7 +3008,17 @@
     ]
    },
    "opisy": [],
-   "raporty": []
+   "raporty": [
+    {
+     "url": "https://stadionowioprawcy.net/pelikan-lowicz-swit-nowy-dwor-mazowiecki-13-04-2024/",
+     "data": "13.04.2024",
+     "dom": false,
+     "zdjecia": [
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/04/31.jpg",
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/04/55.jpg"
+     ]
+    }
+   ]
   },
   "MKS Ciechanów": {
    "karta": {
@@ -3220,7 +3275,17 @@
     ]
    },
    "opisy": [],
-   "raporty": []
+   "raporty": [
+    {
+     "url": "https://stadionowioprawcy.net/pelikan-lowicz-swit-nowy-dwor-mazowiecki-13-04-2024/",
+     "data": "13.04.2024",
+     "dom": true,
+     "zdjecia": [
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/04/16.jpg",
+      "https://stadionowioprawcy.net/wp-content/uploads/2024/04/59.jpg"
+     ]
+    }
+   ]
   },
   "Kujawiak Kowal": {
    "karta": {
@@ -3349,6 +3414,21 @@
    "opisy": [],
    "raporty": []
   },
+  "Szczerbiec Wolbórz": {
+   "karta": null,
+   "opisy": [],
+   "raporty": []
+  },
+  "Polonia Piotrków Trybunalski": {
+   "karta": null,
+   "opisy": [],
+   "raporty": []
+  },
+  "Iskra Banie": {
+   "karta": null,
+   "opisy": [],
+   "raporty": []
+  },
   "Lot Konopiska": {
    "karta": null,
    "opisy": [],
@@ -3390,11 +3470,6 @@
    "raporty": []
   },
   "Jordan Jordanów": {
-   "karta": null,
-   "opisy": [],
-   "raporty": []
-  },
-  "Polonia Piotrków Trybunalski": {
    "karta": null,
    "opisy": [],
    "raporty": []
@@ -3447,6 +3522,11 @@
   "Anwil Włocławek": "https://stadionowioprawcy.net/ekipy/anwil-wloclawek/",
   "Stal Ostrów Wielkopolski": "https://stadionowioprawcy.net/ekipy/stal-ostrow-wielkopolski/",
   "Czarni Słupsk": "https://stadionowioprawcy.net/ekipy/czarni-slupsk/",
+  "FINAŁ PP: Pogoń Szczecin": "https://stadionowioprawcy.net/live-final-pp-pogon-szczecin-wisla-krakow-02-05-2024/",
+  "LKS Jawiszowice": "https://stadionowioprawcy.net/beskid-andrychow-lks-jawiszowice-04-05-2024/",
+  "Polmo Kożuchów": "https://stadionowioprawcy.net/promien-zary-polmo-kozuchow-19-05-2024/",
+  "Austria": "https://stadionowioprawcy.net/austria-francja-kursy-i-typy-na-euro-2024-17-06-2024/",
+  "Francja: kursy i typy na Euro 2024 |": "https://stadionowioprawcy.net/austria-francja-kursy-i-typy-na-euro-2024-17-06-2024/",
   "ETO Györ": "https://stadionowioprawcy.net/eto-gyor-videoton-05-10-2024/",
   "Videoton": "https://stadionowioprawcy.net/eto-gyor-videoton-05-10-2024/",
   "Sigma Ołomuniec": "https://stadionowioprawcy.net/sigma-olomuniec-slavia-praga-08-12-2024/",

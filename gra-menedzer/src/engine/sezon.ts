@@ -30,6 +30,7 @@ import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
+import { zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci";
 import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpadkow/liczebnosc";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
@@ -2153,6 +2154,7 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 
 export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
+  try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   try { nowySezonWlasciwy(s); } finally { for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie
@@ -2487,14 +2489,17 @@ function nowySezonWlasciwy(s: StanGry) {
       const pierwszy = s.kluby[k.rezerwaDla];
       if (pierwszy && nowe[i].includes(pierwszy.id) && id !== s.mojKlub) {
         nowe[i] = nowe[i].filter((x) => x !== id);
-        nowe[i + 1] = [...nowe[i + 1], id];
+        // generatorPrzynaleznosci: rezerwy schodzą do grupy SWOJEGO podokręgu — gdy to inna grupa niż ta w grze, grają poza symulacją
+        const doSwojej = trafiaDo(k, s.ligi[i].nazwa, s.ligi[i + 1].nazwa);
+        if (doSwojej) nowe[i + 1] = [...nowe[i + 1], id]; else if (!wychodza.includes(id)) wychodza.push(id);
         k.poziom = i + 2;
-        wiadomosc(s, `⚖ ${k.nazwa} przesunięty do ${dopKlubu(s.ligi[i + 1].nazwa)} — przepis PZPN: dwa zespoły klubu nie mogą grać w jednej klasie.`);
+        wiadomosc(s, `⚖ ${k.nazwa} przesunięty ${doSwojej ? `do ${dopKlubu(s.ligi[i + 1].nazwa)}` : "klasę niżej (grupa swojego podokręgu)"} — przepis PZPN: dwa zespoły klubu nie mogą grać w jednej klasie.`);
         // zwolnione miejsce zajmuje najwyżej sklasyfikowana drużyna ligi niżej, która nie awansowała (liga trzyma rozmiar)
         if (!klasaZmienna(s.ligi[i].nazwa) || LICZEBNOSC_STALA) {
           const nast = (tabele[i + 1] ?? []).find((x) => x !== id && nowe[i + 1].includes(x) && !wychodza.includes(x) && !s.kluby[x]?.wycofany && x !== s.mojKlub && /* SIL-044 */ !(s.kluby[x]?.rezerwaDla && (s.kluby[s.kluby[x].rezerwaDla!]?.poziom ?? 99) <= i + 1));
           if (nast) { nowe[i + 1] = nowe[i + 1].filter((x) => x !== nast); nowe[i] = [...nowe[i], nast]; s.kluby[nast].poziom = i + 1; s.kluby[nast].renoma = Math.min(1, s.kluby[nast].renoma + 0.05); }
         }
+        if (!doSwojej && (!klasaZmienna(s.ligi[i + 1].nazwa) || LICZEBNOSC_STALA)) nowe[i + 1] = nowe[i + 1].concat(uzupelnijLige(s, i + 1, 1)); // liga niżej trzyma rozmiar
       }
     }
   }
@@ -2860,6 +2865,7 @@ function nowySezonWlasciwy(s: StanGry) {
     liga.terminarz = terminarz(nowe[i]);
     liga.wyniki = [];
   }
+  zapewnijPrzynaleznosc(s); // generatorPrzynaleznosci: nowe kluby dostają stałą przynależność (podokręg ligi, w której startują)
   dojrzewanieTalentow(s); // obserwowane talenty starzeją się i rozwijają
   // SIL-008: zawodnicy bez klubu (pula wolnych, kandydaci na testy) też się starzeją, zerują statystyki sezonu i kończą kariery.
   { const odkr = new Set(s.odkryci ?? []); const chron = new Set([...(s.obserwowani ?? []), ...(s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId)]); const mojP = s.kluby[s.mojKlub]?.poziom ?? 6; const koniec = new Set<string>();

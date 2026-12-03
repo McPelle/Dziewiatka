@@ -221,7 +221,7 @@ def main():
     koniec = time.time() + a.max_minut * 60 if a.max_minut else None
     zrobione = [0]
     def praca(k):
-        if koniec and time.time() > koniec: return
+        if koniec and time.time() > koniec or os.path.exists(os.path.join(DANE, 'STOP')): return  # plik dane/STOP = łagodne zatrzymanie
         zr = a.zrodlo if a.zrodlo != 'mieszane' else ('api' if hash(k['nazwa']) % 2 == 0 else 'overpass')
         try: st = przetworz_klub(k, obiekty, status, ile.get(k['nazwa'], 1), zr, a.odswiez or bool(a.kluby), po_nazwie, popraw=a.popraw_uklad)
         except Exception as e:
