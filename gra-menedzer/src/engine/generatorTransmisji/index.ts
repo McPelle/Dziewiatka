@@ -4,7 +4,7 @@
 //   krokTransmisji(s, m)                                                   — po każdym krokMinuty / dograniu meczu;
 //   m.transmisja.linie / .przed / .po                                      — relacja, studio przed i po meczu.
 export { startTransmisji, krokTransmisji, pamiecTransmisji } from "./komentarz";
-export { ekipaMeczu, mediumMeczu, podpisGlosu } from "./media";
+export { ekipaMeczu, mediumMeczu, podpisGlosu, grafikaStacji, type GrafikaStacji } from "./media";
 export { statystykiTV, tabelaStatystyk } from "./statystyki";
 export { studioPrzed, studioPo, naglowki } from "./studio";
 export type { Ekipa, Glos, KontekstMeczu, LiniaTransmisji, Medium, PamiecTransmisji, StanTransmisji, StudioPo, StudioPrzed } from "./typy";

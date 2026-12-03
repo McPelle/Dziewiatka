@@ -112,6 +112,7 @@ export const BILET = [45, 30, 20, 15, 10, 10, 8, 5, 5, 5, 5, 5];
 export { KASA_START, PENSJA_BAZA, SPONSOR_SEZON } from "./generatorFinansow/stawki";
 import { KASA_START, PENSJA_BAZA } from "./generatorFinansow/stawki";
 import { WOJ_GEN } from "../data/wojewodztwaGen";
+import { ciekawostkaPowrotu, wiadomoscKoszulki, wybierzNumer, zapamietajNumer } from "./koszulkaTransferu";
 // Premia za awans DO poziomu (indeks 0 = awans do Ekstraklasy).
 export const PREMIA_AWANS = [4_000_000, 1_000_000, 250_000, 60_000, 20_000, 8_000, 3_000, 1_000, 800, 600, 0, 0];
 

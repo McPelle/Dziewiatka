@@ -56,8 +56,8 @@ function zmierz(uri: string): Promise<KontrastLogo> {
   const jest = W_TOKU.get(uri); if (jest) return jest;
   const p = new Promise<KontrastLogo>((ok) => {
     try {
-      const D = (globalThis as { document?: { createElement: (t: string) => unknown } }).document;
-      const Img = (globalThis as { Image?: new () => { crossOrigin: string; onload: () => void; onerror: () => void; src: string; naturalWidth: number; naturalHeight: number } }).Image;
+      const D = (globalThis as unknown as { document?: { createElement: (t: string) => unknown } }).document;
+      const Img = (globalThis as unknown as { Image?: new () => { crossOrigin: string; onload: () => void; onerror: () => void; src: string; naturalWidth: number; naturalHeight: number } }).Image;
       if (!D || !Img) return ok(PLAKIETKA_ZAPAS);
       const im = new Img(); im.crossOrigin = "anonymous";
       im.onerror = () => ok(PLAKIETKA_ZAPAS);

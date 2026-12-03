@@ -90,3 +90,15 @@ export function podpisGlosu(ek: Ekipa, kto: "s" | "e"): string {
   if (ek.medium === "kibic") return kto === "s" ? `📹 ${g.imie}` : `🧢 Szwagier ${g.imie}`;
   return `${kto === "s" ? "🎙" : "🎧"} ${g.nazwisko}`;
 }
+
+/** Grafika stacji na obraz meczu (logo „w rogu” + belka rozgrywek): stała dla stacji (kolory z ziarna nazwy), z nazwą rundy pucharu. */
+export interface GrafikaStacji { skrot: string; stacja: string; tlo: string; akcent: string; belka?: string; live: boolean }
+const PALETA_TV: [string, string][] = [["#0d2a5c", "#ffd200"], ["#7a0d16", "#ffffff"], ["#0f3d2a", "#9cff57"], ["#1b1b1b", "#ff7a00"], ["#2b0f4d", "#25d0ff"]];
+export function grafikaStacji(ek: Pick<Ekipa, "medium" | "stacja" | "format">, rozgrywki?: string): GrafikaStacji | null {
+  if (ek.medium === "tekst" || ek.medium === "radio") return null; // relacja tekstowa / radio — bez obrazu stacji
+  const [tlo, akcent] = PALETA_TV[haszDna(`grafika:${ek.stacja}`) % PALETA_TV.length];
+  const czyste = ek.stacja.replace(/^(stream klubowy|profil klubu|live z telefonu.*)\s*/i, "").trim();
+  const skrot = ek.medium === "kibic" ? "📹 LIVE" : ek.medium === "stream" && /^stream klubowy/i.test(ek.stacja) ? `${czyste.split(/\s+/).map((w) => w[0]).join("").slice(0, 4).toUpperCase()} TV` : ek.stacja.split(/\s+/).map((w) => (w.length <= 3 ? w : w[0])).join("").toUpperCase().slice(0, 5);
+  const belka = rozgrywki ? rozgrywki.replace(/^STS Puchar Polski — /, "STS PUCHAR POLSKI · ").replace(/^Puchar Polski \(ZPN\) — /, "PUCHAR POLSKI ZPN · ").toUpperCase() : undefined;
+  return { skrot, stacja: ek.stacja, tlo, akcent, belka, live: true };
+}

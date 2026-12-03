@@ -9,6 +9,7 @@ import { CZCIONKA, K, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { KartaDnia } from "./KartaDnia";
 import { KATALOG, planNa } from "../engine/planDnia";
+import { wpisyBarazyKalendarz } from "./ZasadyLigi";
 
 const MIES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 const klucz = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -44,6 +45,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez }: { s: StanGry
       dodaj(sob, { ikona: dom ? "🏟" : "🚌", tekst: `${kol + 1}. kolejka: ${dom ? "u siebie z" : "na wyjeździe:"} ${rywal?.nazwa ?? "?"}${wynik}`, kolor: w ? (dom ? (w.gd > w.gg ? K.zielony : w.gd < w.gg ? K.czerwony : K.akcent) : (w.gg > w.gd ? K.zielony : w.gg < w.gd ? K.czerwony : K.akcent)) : undefined });
       if (oknoTransferowe(s.sezon, n, kol, false, k.poziom, kalMojejLigi(s)).otwarte && !oknoTransferowe(s.sezon, n, kol + 1, false, k.poziom, kalMojejLigi(s)).otwarte) dodaj(sob, { ikona: "🔒", tekst: "Ostatni tydzień okna transferowego" });
     }
+    for (const b of wpisyBarazyKalendarz(s)) dodaj(b.data, { ikona: b.ikona, tekst: b.tekst, kolor: K.akcent }); // generatorAwansowSpadkow: baraże
     // kolejne sezony: planowe terminy kolejek (wg kalendarza szczebla) — pary po losowaniu terminarza
     for (let dz = 1; dz <= 3; dz++) {
       for (let kol = 0; kol < n; kol++) {

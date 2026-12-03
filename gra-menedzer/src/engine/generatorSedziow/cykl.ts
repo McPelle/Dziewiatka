@@ -12,7 +12,7 @@ import type { StanGry, Wynik } from "../types";
 import { aktywni, daneZpnKadry, docelowo, perOkreg, kadraSedziow, kolegium, sedziaPoNazwie, uzupelnijKadre, wiekSedziego } from "./kadra";
 import { ocenaObserwatora, sredniaSezonu } from "./oceny";
 import { stylZDna } from "./styl";
-import { komunikatEgzaminow, limitWieku, przegladPoRundzie, sedziaKolejki, smaczkiPoMeczu } from "./smaczki";
+import { komunikatEgzaminow, wyroznienieSezonu, limitWieku, przegladPoRundzie, sedziaKolejki, smaczkiPoMeczu } from "./smaczki";
 import { DOP_KLASY, KLASY, NAZWA_KLASY, type KadraSedziow, type SedziaGen } from "./typy";
 
 const wiad = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); };
@@ -67,7 +67,7 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
     const egz = los.f() >= (0.06 - st.konsekwencja * 0.05) * 0.5;
     wyniki.set(o.id, { sr, m, test, egz });
   }
-  komunikatEgzaminow(s, k, wyniki, sezon);
+  komunikatEgzaminow(s, k, wyniki, sezon); wyroznienieSezonu(s, k, wyniki, sezon);
   // 2) ranking w grupach (klasa × rola, w niższych klasach — w kolegium)
   const grupy = new Map<string, SedziaGen[]>();
   // prawdziwi sędziowie z list kolegiów (realniZpn.ts) — klasa wg listy; gra nie decyduje o ich awansach/spadkach

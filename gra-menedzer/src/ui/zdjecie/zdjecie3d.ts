@@ -1,0 +1,84 @@
+// Zdjęcie drużyny 3D — pamięć podręczna (RAM + IndexedDB, klucz: wersja sceny + wymiary + skład z wyglądem) i leniwe ładowanie
+// sceny (scena3d.ts: three.js + modele). Pierwsze otwarcie renderuje jedno zdjęcie w jednej scenie; każde następne (także po
+// ponownym uruchomieniu gry) bierze gotowy obraz. Ekran klubu może je przygotować w tle (przygotujZdjecie3D).
+import type * as Scena from "./scena3d";
+import { kluczZdjecia3D } from "./opis";
+import type { WejscieZdjecia3D } from "./typy";
+
+let modul: Promise<typeof Scena> | null = null;
+const zaladuj = () => (modul ??= import("./scena3d").catch((e) => { modul = null; throw e; }));
+
+const pamiec = new Map<string, string>(); // klucz → URL obrazu (blob:)
+const wToku = new Map<string, Promise<string | null>>();
+const PAMIEC_MAX = 12, IDB_MAX = 40;
+/** Ostatnie czasy etapów (do pomiarów: scripts/zdjecie-druzyny). */
+export const ostatnieCzasy: { wartosc: Record<string, number> | null } = { wartosc: null };
+
+function zapamietaj(k: string, uri: string) {
+  if (pamiec.has(k)) pamiec.delete(k);
+  pamiec.set(k, uri);
+  while (pamiec.size > PAMIEC_MAX) { const [s, u] = pamiec.entries().next().value as [string, string]; pamiec.delete(s); try { URL.revokeObjectURL(u); } catch { /* */ } }
+}
+
+let baza: Promise<IDBDatabase | null> | null = null;
+function idb(): Promise<IDBDatabase | null> {
+  return (baza ??= new Promise((ok) => {
+    try {
+      if (typeof indexedDB === "undefined") return ok(null);
+      const r = indexedDB.open("dziewiatka-zdjecia3d", 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore("z").createIndex("t", "t"); };
+      r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null);
+    } catch { ok(null); }
+  }));
+}
+function idbCzytaj(k: string): Promise<Blob | null> {
+  return idb().then((db) => new Promise((ok) => {
+    if (!db) return ok(null);
+    try { const r = db.transaction("z", "readonly").objectStore("z").get(k); r.onsuccess = () => { const b = (r.result as { b?: Blob } | undefined)?.b; ok(b instanceof Blob ? b : null); }; r.onerror = () => ok(null); } catch { ok(null); }
+  }));
+}
+function idbZapisz(k: string, b: Blob) {
+  void idb().then((db) => {
+    if (!db) return;
+    try {
+      const tx = db.transaction("z", "readwrite"), st = tx.objectStore("z"); st.put({ b, t: Date.now() }, k);
+      const c = st.count(); c.onsuccess = () => { let nadmiar = c.result - IDB_MAX; if (nadmiar <= 0) return; const kur = st.index("t").openCursor(); kur.onsuccess = () => { const x = kur.result; if (!x || nadmiar-- <= 0) return; x.delete(); x.continue(); }; };
+    } catch { /* pełna pamięć — trudno */ }
+  });
+}
+
+/** Gotowy obraz z RAM (synchronicznie — bez migania przy ponownym otwarciu). */
+export function zdjecie3DZPamieci(we: WejscieZdjecia3D): string | null { return pamiec.get(kluczZdjecia3D(we)) ?? null; }
+
+/** Obraz zdjęcia (URL blob:) — z pamięci, IndexedDB albo nowy render sceny. null: brak WebGL / błąd (UI zostaje przy 2D). */
+export function zdjecie3D(we: WejscieZdjecia3D): Promise<string | null> {
+  const k = kluczZdjecia3D(we);
+  const m = pamiec.get(k); if (m) return Promise.resolve(m);
+  const w = wToku.get(k); if (w) return w;
+  const pr = (async () => {
+    const zap = await idbCzytaj(k);
+    if (zap) { const u = URL.createObjectURL(zap); zapamietaj(k, u); return u; }
+    const sc = await zaladuj();
+    const wynik = await sc.renderujZdjecie3D(we);
+    if (!wynik) return null;
+    ostatnieCzasy.wartosc = wynik.czasy;
+    zapamietaj(k, wynik.uri);
+    if (wynik.blob) idbZapisz(k, wynik.blob);
+    return wynik.uri;
+  })().catch(() => null).finally(() => wToku.delete(k));
+  wToku.set(k, pr);
+  return pr;
+}
+
+/** Wstępne ładowanie (ekran klubu): kod sceny i modele postaci — w tle, po chwili bezczynności. Opcjonalnie od razu render zdjęcia. */
+export function przygotujZdjecie3D(we?: () => WejscieZdjecia3D | null, opoznienie = 2500): () => void {
+  let anuluj = false;
+  const t = setTimeout(() => {
+    const idle = (f: () => void) => { const w = window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 3000 }); else setTimeout(f, 50); };
+    idle(() => {
+      if (anuluj) return;
+      void zaladuj().then((sc) => sc.rozgrzej()).then(() => { if (anuluj || !we) return; const x = we(); if (x) idle(() => { if (!anuluj) void zdjecie3D(x); }); }).catch(() => undefined);
+    });
+  }, opoznienie);
+  return () => { anuluj = true; clearTimeout(t); };
+}

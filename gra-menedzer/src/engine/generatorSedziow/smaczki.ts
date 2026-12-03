@@ -110,3 +110,11 @@ export function kartaObserwatora(s: StanGry, w: Pick<Wynik, "dom" | "gosc" | "se
   if (m.ocena == null) return "📋 Obserwator: ocena — dokument wewnętrzny kolegium";
   return `📋 Obserwator${m.obserwator ? ` (${m.obserwator})` : ""}: ${String(m.ocena).replace(".", ",")} — ${m.etykieta ?? ""}${m.uwagi?.length ? `. ${m.uwagi.join("; ")}` : ""}`;
 }
+
+/** Wyróżnienie kolegium po sezonie: najwyższa średnia ocen wśród generowanych sędziów III/IV ligi (min. 8 meczów). */
+export function wyroznienieSezonu(s: StanGry, k: KadraSedziow, wyniki: Map<string, { sr: number; m: number }>, sezon: number) {
+  const kand = aktywni(k).filter((o) => o.real == null && o.rola === "glowny" && (o.klasa === "3liga" || o.klasa === "4liga") && (wyniki.get(o.id)?.m ?? 0) >= 8)
+    .sort((a, b) => wyniki.get(b.id)!.sr - wyniki.get(a.id)!.sr);
+  const o = kand[0]; if (!o) return;
+  wiad(s, `🏅 Kolegium Sędziów ${daneZpnKadry(k).dop} — wyróżnienie za sezon ${sezonTxt(sezon)}: ${pelne(o)} (${kolegium(k, o)}, ${NAZWA_KLASY[o.klasa]}) — najwyższa średnia ocen obserwatorów: ${przec(wyniki.get(o.id)!.sr)}.`);
+}

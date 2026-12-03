@@ -214,3 +214,6 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D): Promise<WynikZdje
     zwolnijWidok(renderer, scena);
   }
 }
+
+/** Wstępne ładowanie (ekran klubu): modele piłkarza i cywila sparsowane zawczasu — pierwsze zdjęcie bez czekania na nie. */
+export function rozgrzej(): Promise<boolean> { return ladujModele(); }
