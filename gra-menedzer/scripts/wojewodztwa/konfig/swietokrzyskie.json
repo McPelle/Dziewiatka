@@ -170,5 +170,18 @@
   ],
   "nazwyFutbolowo": {
     "Olimpia Pogoń Staszów": "Pogoń Staszów"
-  }
+  },
+  "zawody": [
+    "pracownik kamieniołomu",
+    "pracownik cementowni",
+    "sadownik",
+    "rolnik"
+  ],
+  "praca": [
+    "w kamieniołomie",
+    "w cementowni",
+    "w zakładzie wapienniczym",
+    "w sadzie owocowym",
+    "w odlewni"
+  ]
 }

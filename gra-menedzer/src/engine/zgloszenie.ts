@@ -105,7 +105,9 @@ export function wycofajDruzyne(s: StanGry, klubId: string, powod: string): strin
   let wszystkie = 0, rozegrane = 0;
   for (let i = 0; i < liga.terminarz.length; i++) if (gra(i)) { wszystkie++; if (i < r) rozegrane++; }
   const anulowane = rozegrane < wszystkie / 2;
-  if (anulowane) for (let i = 0; i < r && i < liga.wyniki.length; i++) liga.wyniki[i] = (liga.wyniki[i] ?? []).filter((w) => w.dom !== klubId && w.gosc !== klubId);
+  // testy-gry: wyniki oznaczamy jako anulowane (tabele je pomijają) zamiast je kasować — rozegrana para w terminarzu
+  // bez wyniku wyglądała jak mecz nierozegrany (Terminarz, kronika, statystyki); tak samo robią realia5 i reżyser wydarzeń.
+  if (anulowane) for (let i = 0; i < r && i < liga.wyniki.length; i++) for (const w of liga.wyniki[i] ?? []) if (w.dom === klubId || w.gosc === klubId) w.anulowany = true;
   for (let i = r; i < liga.terminarz.length; i++) {
     const pary = liga.terminarz[i];
     for (const [dom, gosc] of pary) if ((dom === klubId || gosc === klubId) && !anulowane) z.walkowery.push({ poziom: liga.poziom, runda: i, dom, gosc, wycofany: klubId });

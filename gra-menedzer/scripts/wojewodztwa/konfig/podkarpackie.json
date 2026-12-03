@@ -325,5 +325,22 @@
         "zrodlo": "terminarz Podkarpackiego ZPN (Stalowa Wola, klasa B gr. 1) — brak w regiowyniki.pl"
       }
     ]
-  }
+  },
+  "zawody": [
+    "mechanik lotniczy",
+    "pracownik rafinerii",
+    "hutnik szkła",
+    "rolnik"
+  ],
+  "praca": [
+    "w zakładach lotniczych",
+    "w rafinerii",
+    "w hucie szkła",
+    "w przetwórni mleka",
+    "w fabryce mebli"
+  ],
+  "sasiadNazwa": [
+    "Ukrainy",
+    "ukraińskim"
+  ]
 }

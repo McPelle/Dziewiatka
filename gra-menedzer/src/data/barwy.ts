@@ -126,9 +126,9 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Resovia": ["#b0132b", "#ffffff"],
   "Polonia Warszawa": ["#1a1a1a", "#ffffff"],
   "Polonia Bytom": ["#1a3fa0", "#ffffff"],
-  "Miedź Legnica": ["#007a3d", "#ffffff"],
+  "Miedź Legnica": ["#007a3d", "#0a1b87"], // zielono-niebiesko-czerwone (pl.wikipedia.org/wiki/Miedź_Legnica_(piłka_nożna))
   "Chrobry Głogów": ["#f0b323", "#111111"],
-  "Odra Opole": ["#0a7d3b", "#ffffff"],
+  "Odra Opole": ["#183d7e", "#c8102e"], // niebiesko-czerwone (pl.wikipedia.org/wiki/Odra_Opole)
   "Puszcza Niepołomice": ["#0a7d3b", "#ffffff"],
   "Bruk-Bet Termalica Nieciecza": ["#c8102e", "#ffffff"],
   "Sandecja Nowy Sącz": ["#1a1a1a", "#ffffff"],
@@ -775,7 +775,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Lubań Maniowy": ["#f2d320", "#1f9a4b"],
   "Lubań Tylmanowa": ["#e4e43c", "#111111"],
   "Lubomir Wiśniowa": ["#2454fc", "#ffffff"],
-  "MKP Pogoń Siedlce": ["#e40c0c", "#ffffff"],
+  "Pogoń Siedlce": ["#e40c0c", "#ffffff"],
   "MKS Fablok Chrzanów": ["#0c3c84", "#ffffff"],
   "MKS II Trzebinia": ["#fce40c", "#111111"],
   "MKS Libiąż": ["#fcfc0c", "#111111"],

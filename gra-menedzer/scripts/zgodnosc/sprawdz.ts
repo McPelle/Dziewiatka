@@ -229,13 +229,14 @@ function symuluj(sc: Sciezka, ziarno: number): WynikSym {
         const awF = przed[i + 1].filter((id) => po[i].has(id)).length;
         const wszedzie = new Set(s.ligi.flatMap((l) => l.kluby));
         // wycofanie z rozgrywek albo fuzja (klub zniknął z piramidy) — regulaminowe uzupełnienie, nie odstępstwo
-        const poza = bezp.filter((id) => !po[i].has(id) && (!wszedzie.has(id) || s.kluby[id]?.wycofany || s.kluby[id]?.pozaPiramida));
+        // … albo rezerwy przesunięte niżej, bo pierwszy zespół spadł do tej samej ligi (PZPN IX/140 § 2)
+        const poza = bezp.filter((id) => !po[i].has(id) && (!wszedzie.has(id) || s.kluby[id]?.wycofany || s.kluby[id]?.pozaPiramida || (!!s.kluby[id]?.rezerwaDla && po[i].has(s.kluby[id].rezerwaDla!))));
         const ok = bezp.filter((id) => po[i].has(id)).length + poza.length;
         const spadli = przed[i].filter((id) => !po[i].has(id) && !(i > 0 && po[i - 1]?.has(id))).length;
         const zGory = i > 0 ? przed[i - 1].filter((id) => po[i].has(id)).length : 0;
         const z: ZapisGranicy = { sezon: se + 1, granica: `${s.ligi[i].nazwa} ↔ ${s.ligi[i + 1].nazwa}`, awansBezp: r.awans, awansFakt: awF, spadekMin: r.spadekMin, spadloFakt: spadli, zGory };
         if (ok < bezp.length) z.uwaga = `tylko ${ok}/${bezp.length} drużyn z miejsc premiowanych bezpośrednim awansem awansowało (${bezp.filter((id) => !po[i].has(id) && !poza.includes(id)).map((id) => `${s.kluby[id]?.nazwa} → ${s.ligi.findIndex((l) => l.kluby.includes(id)) + 1}. poziom`).join(", ")})`;
-        if (poza.length) z.uwaga = (z.uwaga ? z.uwaga + "; " : "") + `${poza.map((id) => s.kluby[id]?.nazwa).join(", ")} — wycofanie/fuzja (miejsce uzupełnione)`;
+        if (poza.length) z.uwaga = (z.uwaga ? z.uwaga + "; " : "") + `${poza.map((id) => s.kluby[id]?.nazwa).join(", ")} — wycofanie/fuzja albo rezerwy przesunięte za I zespołem (miejsce uzupełnione)`;
         if (spadli < r.spadekMin && !(r.baraz?.vsWyzsza === "pierwszySpadkowy")) z.uwaga = (z.uwaga ? z.uwaga + "; " : "") + `spadło ${spadli} < minimum ${r.spadekMin}`;
         if (awF > r.awans + (r.baraz?.awansuje ?? 0) && spadli > r.spadekMin) z.uwaga = (z.uwaga ? z.uwaga + "; " : "") + `dodatkowe awanse (${awF}) — spadki zależne od ligi wyżej`;
         if (z.uwaga && /tylko|< minimum/.test(z.uwaga)) wyn.ostrzezenia.push(`sezon ${se + 1}, ${z.granica}: ${z.uwaga}`);

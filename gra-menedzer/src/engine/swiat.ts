@@ -110,6 +110,7 @@ export const BILET = [45, 30, 20, 15, 10, 10, 8, 5, 5, 5, 5, 5];
 // w generatorFinansow/stawki.ts (realne pensje od Ekstraklasy do klasy C, przychody zbilansowane planem budżetu klubu).
 export { KASA_START, PENSJA_BAZA, SPONSOR_SEZON } from "./generatorFinansow/stawki";
 import { KASA_START, PENSJA_BAZA } from "./generatorFinansow/stawki";
+import { WOJ_GEN } from "../data/wojewodztwaGen";
 // Premia za awans DO poziomu (indeks 0 = awans do Ekstraklasy).
 export const PREMIA_AWANS = [4_000_000, 1_000_000, 250_000, 60_000, 20_000, 8_000, 3_000, 1_000, 800, 600, 0, 0];
 
@@ -170,7 +171,7 @@ export function nowyZawodnik(s: StanGry, poziom: number, poz: Pozycja, opcje: { 
   let imie: string, nazwisko: string, kraj: string | undefined;
   if (szansa(szansaObcy)) {
     // #183 kluby przygraniczne: w niższych ligach obcokrajowcy to najczęściej sąsiedzi zza granicy (dojazd do pracy, rodziny)
-    const sasiad: Record<string, string> = { dolnośląskie: "Czechy", opolskie: "Czechy", śląskie: "Czechy", małopolskie: "Słowacja", lubuskie: "Niemcy", zachodniopomorskie: "Niemcy", podlaskie: "Litwa", "warmińsko-mazurskie": "Litwa" };
+    const sasiad: Record<string, string> = { ...Object.fromEntries(WOJ_GEN.filter((w) => w.sasiad).map((w) => [w.woj, w.sasiad as string])), dolnośląskie: "Czechy", opolskie: "Czechy", śląskie: "Czechy", małopolskie: "Słowacja", lubuskie: "Niemcy", zachodniopomorskie: "Niemcy", podlaskie: "Litwa", "warmińsko-mazurskie": "Litwa" };
     const ks = poziom >= 5 ? sasiad[zpnSciezki(s.sciezka).woj ?? ""] : undefined;
     const nz = ks && szansa(0.45) ? NARODOWOSCI.find((x) => x.kraj === ks) : undefined;
     const n = nz ?? losujNarodowosc(los);
@@ -576,12 +577,8 @@ export function terminarz(kluby: string[]): [string, string][][] {
   return [...runda, ...rewanze].map((pary) => pary.filter(([a, b]) => a !== PAUZA && b !== PAUZA));
 }
 
-/** Domyślna ścieżka (gdy brak danych regionu): prawdziwe kluby z KLUBY_PRAWDZIWE, reszta losowana. */
-export const SCIEZKA_DOMYSLNA: Sciezka = {
-  id: "domyslna",
-  nazwa: "Losowy region",
-  ligi: LIGI_NAZWY.map((nazwa, i) => ({ nazwa, kluby: KLUBY_PRAWDZIWE[i + 1] ?? [], rozmiar: ROZMIAR_LIGI[i] })),
-};
+import { SCIEZKA_DOMYSLNA } from "../data/sciezkaDomyslna";
+export { SCIEZKA_DOMYSLNA };
 
 export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): StanGry {
   const s: StanGry = {

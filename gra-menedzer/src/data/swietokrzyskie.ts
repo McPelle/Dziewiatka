@@ -104,7 +104,7 @@ export const SWK_A_3: KlubDane[] = [
 export const SWK_B_1: KlubDane[] = [
   k("Orlicz II Suchedniów", "Suchedniów", "OS", "Stadion MKS Orlicz", "Sportowa 5, Suchedniów", "5255"),
   k("Spartakus II Daleszyce", "Daleszyce", "SD", "Stadion MGK Spartakus", "Chopina 25, Daleszyce", "5226"),
-  k("Neptun II Końskie", "Końskie", "NK", "Stadion Miejski w Końskie", "Sportowa 13, 26-200 Końskie", "5281"),
+  k("Neptun II Końskie", "Końskie", "NK", "Stadion Miejski w Końskich","Sportowa 13, 26-200 Końskie", "5281"),
   k("Lechia II Strawczyn", "Strawczyn", "LS", undefined, undefined, "1488"),
   k("Tęcza Gowarczów", "Gowarczów", "TG", "Stadion KS Tęcza", "Stanisława Żuka 3, Gowarczów", "5278"),
   k("AZS Politechnika Kielce", "Kielce", "APK", "Stadion Politechniki Świętokrzyskiej", "al. Tysiąclecia Państwa Polskiego 13, Kielce", "5272"),

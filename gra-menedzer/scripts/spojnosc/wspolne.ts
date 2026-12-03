@@ -52,7 +52,8 @@ const REZERWA = /\s+(II|III|IV|2|3)(?=\s|\/|$)/; // jak ui/Herb.tsx
 export const pierwsza = (n: string): string | null => REZERWA.test(n) ? n.replace("II/KS", "KS").replace(REZERWA, "").replace(/\s+/g, " ").trim() : null;
 /** Rdzeń klubu (rezerwy → pierwsza drużyna). */
 export const rdzen = (n: string) => pierwsza(n) ?? n;
-const SKROTY = new Set(["ks", "lks", "gks", "mks", "uks", "luks", "gts", "lzs", "tks", "ts", "kp", "ap", "sks", "zks", "mlks", "glks", "gzs", "rks", "wks", "mgks", "ulks", "mgts", "kkp", "ksp", "ss", "ogs", "gss", "fc", "sp", "ztw", "lts", "ms", "mzks", "pks", "tmp", "ksz", "aks", "bks", "cks", "oks", "zks", "skp", "akademia", "klub", "sportowy", "pilkarski", "stowarzyszenie", "sa", "s-a"]);
+// AP/UKS/Akademia celowo NIE są tu: akademie bywają osobnymi klubami (AP Olimpia ≠ Olimpia Grudziądz)
+const SKROTY = new Set(["ks", "lks", "gks", "mks", "luks", "gts", "lzs", "tks", "ts", "kp", "sks", "zks", "mlks", "glks", "gzs", "rks", "wks", "mgks", "mgts", "kkp", "ksp", "ss", "ogs", "gss", "fc", "sp", "ztw", "lts", "ms", "mzks", "pks", "tmp", "ksz", "aks", "bks", "cks", "oks", "zks", "skp", "klub", "sportowy", "pilkarski", "stowarzyszenie", "sa", "s-a"]);
 /** Klucz duplikatów: bez ogonków, bez skrótów form prawnych, bez lat i dopisków w nawiasach. */
 export function kluczDuplikatu(n: string): string {
   const t = slug(n.replace(/\(.*?\)/g, " ")).split("-").filter((w) => w && !SKROTY.has(w) && !/^(18|19|20)\d\d$/.test(w));

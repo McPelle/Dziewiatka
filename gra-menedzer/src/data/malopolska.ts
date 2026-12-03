@@ -35,7 +35,7 @@ const GORA = [
     { nazwa: "Pogoń Grodzisk Mazowiecki", skrot: "PGM", miasto: "Grodzisk Mazowiecki", herb: "377" },
     { nazwa: "Stal Rzeszów", skrot: "SR", miasto: "Rzeszów", herb: "418" },
     { nazwa: "Miedź Legnica", skrot: "ML", miasto: "Legnica", herb: "327" },
-    { nazwa: "MKP Pogoń Siedlce", skrot: "MPS", miasto: "Siedlce", herb: "413", stadion: "Stadion ROSRRiT w Siedlcach", adres: "ul. Jana Pawła II 6, 08-110 Siedlce" },
+    { nazwa: "Pogoń Siedlce", skrot: "PSI", miasto: "Siedlce", herb: "413", stadion: "Stadion ROSRRiT w Siedlcach", adres: "ul. Jana Pawła II 6, 08-110 Siedlce" },
     { nazwa: "Stal Mielec", skrot: "SM", miasto: "Mielec", herb: "301" },
     { nazwa: "Puszcza Niepołomice", skrot: "PN", miasto: "Niepołomice", herb: "407" },
     { nazwa: "Podbeskidzie Bielsko-Biała", skrot: "PB", miasto: "Bielsko-Biała", herb: "318", stadion: "Stadion Miejski w Bielsku-Białej", adres: "ul. Rychlińskiego 21, 43-300 Bielsko-Biała" },

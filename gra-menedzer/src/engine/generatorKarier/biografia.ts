@@ -16,6 +16,7 @@ import type { Biografia, KotwicaBio, SekcjaBio } from "./typy";
 import { indeksMiejsc, klubZMiejscowosci, km, najblizszaAkademia, polozenieKlubu, wMiejscowosci, wybierzMiejscowosc, zKraju, type IndeksMiejsc } from "./miejsca";
 import { stanRodziny, OPIS_ZYCIA } from "./zycie";
 import { uregulujKarieryFikcyjne } from "./klubyKariery";
+import { WOJ_GEN } from "../../data/wojewodztwaGen";
 import { sekcjaTalentu } from "../generatorTalentow/opis"; // talenty z akademii: historia od pierwszych treningów (generatorTalentow)
 
 type R = () => number;
@@ -221,6 +222,7 @@ function sekcjaDroga(s: StanGry, z: Zawodnik, kot: KotwicaBio): SekcjaBio {
 }
 
 const PRACA_REG: Record<string, string[]> = {
+  ...Object.fromEntries(WOJ_GEN.filter((w) => w.praca).map((w) => [w.woj, w.praca as string[]])), // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   "małopolskie": ["w pensjonacie u rodziny", "w hurtowni budowlanej", "w tartaku", "w piekarni", "w firmie transportowej"],
   "pomorskie": ["w stoczni remontowej", "w porcie", "w przetwórni ryb", "w firmie logistycznej", "w pensjonacie nad morzem"],
   "zachodniopomorskie": ["w porcie", "w przetwórni ryb", "w firmie budowlanej", "w hotelu nad morzem", "w składzie drewna"],

@@ -58,13 +58,13 @@ const REGULY: Record<string, { domyslna: RegulaGranicy; podokregi?: [RegExp, Reg
   "POD:IV>OKR": { domyslna: R(2, 1, "Miejsca 1–2 okręgówki awansują; 3. drużyna gra dwumecz z najniżej sklasyfikowanym utrzymanym zespołem IV ligi.", B(3, 3, "dwumecz", true, 2, 1, "ostatniUtrzymany")) },
   "POD:OKR>A": { domyslna: R(1, 1, "Mistrzowie grup klasy A awansują; spadek z okręgówki zmienny.") },
   // ——— Lubuski ZPN ———
-  "LUB:IV>OKR": { domyslna: R(2, 3, "Miejsca 1–2 obu grup okręgówki awansują bez baraży; z IV ligi spadają 16.–18. (art. 17 §20).") },
-  "LUB:OKR>A": { domyslna: R(1, 2, "Zielona Góra: mistrzowie 3 grup A + najlepszy wicemistrz; spadają 15.–16."),
-    podokregi: [[/Gorzów/, R(1, 1, "Gorzów: mistrzowie 2 grup A + lepszy wicemistrz; spada 16.")]] },
-  "LUB:A>B": { domyslna: R(1, 2, "Zielona Góra: mistrzowie grup B + 2 najlepszych wicemistrzów; z A spadają 13.–14."),
-    podokregi: [[/Gorzów/, R(1, 1, "Gorzów: mistrzowie 3 grup B + 1 wicemistrz; z A spada 14.")]] },
+  "LUB:IV>OKR": { domyslna: R(2, 3, "Miejsca 1–2 obu grup okręgówki awansują bez baraży; z IV ligi spadają 3 ostatnie (art. 17 §20; 2026/27: Pogoń Skwierzyna wycofana po 14. kolejce — w tabeli 17 drużyn, wycofana liczy się jako spadkowicz).") },
+  "LUB:OKR>A": { domyslna: R(1, 2, "Zielona Góra: mistrzowie 3 grup A + najlepszy wicemistrz; spadają 2 ostatnie (grupa Zielona Góra 2026/27: 15 drużyn)."),
+    podokregi: [[/Gorzów/, R(1, 1, "Gorzów: mistrzowie 2 grup A + lepszy wicemistrz; spada ostatni.")]] },
+  "LUB:A>B": { domyslna: R(1, 2, "Zielona Góra: mistrzowie grup B + 2 najlepszych wicemistrzów; z A spadają 2 ostatnie (grupy 13–14 drużyn)."),
+    podokregi: [[/Gorzów/, R(1, 1, "Gorzów: mistrzowie 3 grup B + 1 wicemistrz; z A spada ostatni.")]] },
   // ——— Opolski ZPN ———
-  "OPO:IV>OKR": { domyslna: R(2, 2, "Miejsca 1–2 obu grup okręgówki awansują; z IV ligi spadają 15.–16. (14.–16., gdy wicemistrz nie awansuje do III ligi).") },
+  "OPO:IV>OKR": { domyslna: R(2, 2, "Miejsca 1–2 obu grup okręgówki awansują; z IV ligi spadają 2 ostatnie (3 ostatnie, gdy wicemistrz nie awansuje do III ligi); 2026/27: 14 drużyn (regiowyniki.pl).") },
   "OPO:OKR>A": { domyslna: R(2, 3, "Miejsca 1–2 każdej z 4 grup klasy A awansują; z okręgówki spadają 14.–16. + przegrany dwumeczu 13. drużyn (dogrywka i karne).") },
   "OPO:A>B": { domyslna: R(1, 3, "Mistrzowie grup klasy B awansują; z klasy A spadają 14.–16. + najsłabsza 13. drużyna.") },
   // ——— Dolnośląski ZPN ———

@@ -1,7 +1,4 @@
 {
-  "Biegoniczanka Nowy Sącz": {
-    "rok": 1292
-  },
   "Chełmianka Chełm": {
     "adres": "ul. 1 Pułku Szwoleżerów 15, 22-100 Chełm",
     "pelna": "Chełmski Klub Sportowy Chełmianka Chełm",
@@ -74,7 +71,7 @@
     "rok": 1949
   },
   "Kalwarianka Kalwaria Zebrzydowska": {
-    "rok": 1617
+    "rok": 1923
   },
   "Jagiellonia Białystok": {
     "adres": "ul. Jurowiecka 21 15-101 Białystok",
@@ -165,7 +162,7 @@
     "pelna": "Grudziądzki Klub Sportowy Olimpia Grudziądz Spółka Akcyjna",
     "rok": 1923
   },
-  "MKP Pogoń Siedlce": {
+  "Pogoń Siedlce": {
     "adres": "ul. Jana Pawła II 6, 08-110 Siedlce",
     "pelna": "Miejski Klub Piłkarski Pogoń Siedlce",
     "rok": 1944
@@ -179,9 +176,6 @@
     "adres": "ulica Kościuszki 33 32-540 Trzebinia",
     "pelna": "Miejski Klub Sportowy Trzebinia",
     "rok": 2000
-  },
-  "Poprad Muszyna": {
-    "rok": 1209
   },
   "Pogoń Szczecin": {
     "adres": "ul. Karłowicza 28 71-102 Szczecin",
@@ -295,9 +289,6 @@
     "adres": "ul. Pomologiczna 8a 96-100 Skierniewice",
     "pelna": "Miejski Klub Sportowy Unia Skierniewice",
     "rok": 1945
-  },
-  "Zgoda Byczyna": {
-    "rok": 1229
   },
   "Zawisza Bydgoszcz": {
     "adres": "ul. Gdańska 163",

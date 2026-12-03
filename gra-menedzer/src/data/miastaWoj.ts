@@ -121,6 +121,7 @@ export const MIASTA_WOJ: Record<string, [number, number]> = {
   "pomorskie|Lichnowy": [53.6496, 17.6047],
   "pomorskie|Lisewo": [54.097, 18.8301],
   "pomorskie|Osowo": [53.872, 17.892],
+  "pomorskie|Ostaszewo": [54.2183, 18.9472], // gm. Ostaszewo, pow. nowodworski (en.wikipedia.org/wiki/Ostaszewo,_Pomeranian_Voivodeship)
   "warmińsko-mazurskie|Grabowo": [54.0098, 19.7584],
   "warmińsko-mazurskie|Gwiździny": [53.3953, 19.6486],
   "warmińsko-mazurskie|Rybno": [53.3835, 19.9292],

@@ -4,6 +4,7 @@
 // • III liga (szczebel centralny, obsada KS PZPN — w grze generowani), IV liga → klasa B oraz puchary wojewódzkie — GENEROWANI, przydzieleni do województwa gry.
 //   Szczegóły obsady wg szczebla (asystenci społeczni w klasach A/B/C): engine/obsadaSedziowska.ts.
 import { wybierz } from "../engine/losuj";
+import { dnaSedziego } from "../engine/dna";
 import { klasaWgSzczebla, szczebelPoziomu, tylkoSedziaGlowny } from "../engine/obsadaSedziowska";
 import { IMIONA, NAZWISKA } from "./nazwy";
 import type { Sedziowie, SedziaOsoba, StanGry, Wynik } from "../engine/types";
@@ -59,7 +60,7 @@ export function regionSwiata(s: StanGry): RegionZpn {
 }
 
 const tag = (a: { imie: string; nazwisko: string; fifa?: boolean }[], klasa: string, region: Region): SedziaOsoba[] =>
-  a.map((x) => ({ imie: x.imie, nazwisko: x.nazwisko, klasa, region, fifa: x.fifa }));
+  a.map((x) => ({ imie: x.imie, nazwisko: x.nazwisko, klasa, region, fifa: x.fifa, dna: dnaSedziego({ imie: x.imie, nazwisko: x.nazwisko, region, klasa }) }));
 
 /** Buduje kadrę sędziowską świata: realni centralni + generowani sędziowie regionu gry (III liga→B klasa + puchar woj.). */
 export function generujPuleSedziow(s: StanGry): void {
@@ -72,7 +73,12 @@ export function generujPuleSedziow(s: StanGry): void {
   for (let p = 4; p <= 9; p++) {
     const klasa = klasaSedziego(p, region);
     for (let i = 0; i < ile[p]; i++) {
-      regionPula.push({ imie: wybierz(IMIONA), nazwisko: wybierz(NAZWISKA), klasa: p === 4 ? `${klasa} — sędzia z ${woj}` : `${klasa} — kolegium ${wybierz(okregi)} (${woj})`, region });
+      // ta sama osoba (imię+nazwisko+kolegium) nie może wystąpić dwa razy — DNA z trwałego klucza musi być unikalne
+      let o: SedziaOsoba, prob = 0;
+      do o = { imie: wybierz(IMIONA), nazwisko: wybierz(NAZWISKA), klasa: p === 4 ? `${klasa} — sędzia z ${woj}` : `${klasa} — kolegium ${wybierz(okregi)} (${woj})`, region };
+      while (regionPula.some((x) => x.imie === o.imie && x.nazwisko === o.nazwisko && x.klasa === o.klasa) && ++prob < 20);
+      o.dna = dnaSedziego(o);
+      regionPula.push(o);
     }
   }
   s.sedziowie = {

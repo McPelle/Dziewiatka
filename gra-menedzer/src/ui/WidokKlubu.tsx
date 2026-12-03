@@ -32,6 +32,7 @@ import { Herb } from "./Herb";
 import { przydomek } from "../data/przydomki";
 import { stazTrenera, trenerKlubu } from "../data/trenerzy";
 import { Twarz, dnaOsoby } from "./Twarz";
+import { dnaTreneraKlubu } from "../engine/generatorAkcji/trenerAI";
 import { Sponsorzy } from "./Sponsorzy";
 import { Bezpieczenstwo } from "./Bezpieczenstwo";
 import { kulturaTrybun } from "../engine/flagi";
@@ -118,7 +119,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
               <View style={{ marginTop: 14 }}>
                 <Text style={st.naglowek}>👔 Trener</Text>
                 <View style={[st.wiersz, { gap: 12, marginTop: 4 }]}>
-                  <Twarz seed={moj ? (s.trenerSeed ?? s.trener ?? "Trener") : trenerKlubu(klub)} rozmiar={48} zdjecie={moj ? s.trenerZdjecie : undefined} jersey="#2a2f3a" rola="trener" dna={moj ? (s.trenerDna ?? dnaOsoby("trener", s.trenerSeed ?? s.trener ?? "Trener")) : dnaOsoby("trener", `${klub.id}:${trenerKlubu(klub)}`)} />
+                  <Twarz seed={moj ? (s.trenerSeed ?? s.trener ?? "Trener") : trenerKlubu(klub)} rozmiar={48} zdjecie={moj ? s.trenerZdjecie : undefined} jersey="#2a2f3a" rola="trener" dna={moj ? (s.trenerDna ?? dnaOsoby("trener", s.trenerSeed ?? s.trener ?? "Trener")) : dnaTreneraKlubu(s, klub.id)} />
                   <View style={{ flex: 1 }}>
                     <Text style={[st.tekst, { fontSize: 15, fontWeight: "700" }]}>{moj ? `${s.trener} (Ty)` : trenerKlubu(klub)}</Text>
                     <Text style={st.maly}>

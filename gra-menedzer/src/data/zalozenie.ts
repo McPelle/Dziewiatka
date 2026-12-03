@@ -38,7 +38,7 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Chojniczanka Chojnice": 1930, "Glinik Gorlice": 1921, "Górnik Wieliczka": 1947, "Harnaś Tymbark": 1949,
   "Hetman Zamość": 1934, "JKS 1909 Jarosław": 1909, "KKS 1925 Kalisz": 2005, "KS Chełmek": 1932,
   "KSZO Ostrowiec Świętokrzyski": 1929, "Kabel Kraków": 1929, "Karpaty Siepraw": 1948, "Kolejarz Chojnice": 1926,
-  "Kolejarz Stróże": 1949, "Lechia Zielona Góra": 1946, "Limanovia Limanowa": 1924, "MKP Pogoń Siedlce": 1944,
+  "Kolejarz Stróże": 1949, "Lechia Zielona Góra": 1946, "Limanovia Limanowa": 1924,
   "MKS Trzebinia": 2000, "Naprzód Jędrzejów": 1928, "Okocimski KS Brzesko": 1933, "Olimpia Grudziądz": 1923,
   "Podbeskidzie Bielsko-Biała": 1995, "Podgórze Kraków": 1913, "Podlasie Biała Podlaska": 1957, "Star Starachowice": 1926,
   "Tarnovia Tarnów": 1909, "Unia Skierniewice": 1945, "Unia Tarnów": 1928, "Świt Krzeszowice": 1923,

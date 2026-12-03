@@ -32,12 +32,6 @@ export function kluczDna(rola: RolaOsoby, id: string): string { return `${rola =
 /** DNA osoby o trwałym id (zawodnik/junior: id zawodnika; trener: id trenera; sztab: id członka; sędzia: id lub „Imię Nazwisko|region”). */
 export function dnaOsoby(rola: RolaOsoby, id: string, zapisane?: number): number { return zapisane != null ? zapisane >>> 0 : haszDna(kluczDna(rola, id)); }
 
-/** DNA trenera klubu AI — jedno źródło dla UI (WidokKlubu) i 3D (Mecz3D); z osoby (imię, nazwisko, kraj), więc trener
- *  zmieniający klub zachowuje twarz. Bez znanego trenera — z id klubu. */
-export function dnaTreneraKlubu(k: { id: string; trenerImie?: string; trenerNazwisko?: string; trenerKraj?: string }): number {
-  const osoba = `${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}`.trim();
-  return dnaOsoby("trener", osoba ? `${osoba}|${k.trenerKraj ?? "Polska"}` : `klub:${k.id}`);
-}
 /** DNA sędziego z puli świata (s.sedziowie) — trwały klucz imię+nazwisko+okręg (kolegium/klasa); centralni jak w generatorSedziow/obsada. */
 export function dnaSedziego(o: { imie: string; nazwisko: string; region?: string; klasa?: string }): number {
   return dnaOsoby("sedzia", `${o.imie} ${o.nazwisko}|${o.region === "centralny" ? "centralny" : o.klasa ?? o.region ?? ""}`);
@@ -132,6 +126,9 @@ export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; k
     for (const v of Object.values(o)) if (v && typeof v === "object") odwiedz(v, gl + 1);
   };
   odwiedz(s.juniorzy, 0);
+  // sędziowie puli świata: DNA z trwałego klucza (imię+nazwisko+okręg) — stare zapisy bez pola dna
+  for (const grupa of Object.values((s as { sedziowie?: Record<string, { imie: string; nazwisko: string; region?: string; klasa?: string; dna?: number }[]> }).sedziowie ?? {}))
+    for (const o of Array.isArray(grupa) ? grupa : []) if (o && o.dna == null) { o.dna = dnaSedziego(o); n++; }
   odwiedz((s as { kadraSedziow?: unknown }).kadraSedziow, 0); // sędziowie kolegium ZPN (engine/generatorSedziow) — DNA z ziarna, tu tylko pilnowanie unikalności
   odwiedz((s as { dyscyplina?: { osoby?: unknown } }).dyscyplina?.osoby, 0); // składy orzekające (generatorDyscypliny) — DNA z trwałego id
   if (s.trenerDna == null) { s.trenerDna = noweDna(); n++; }

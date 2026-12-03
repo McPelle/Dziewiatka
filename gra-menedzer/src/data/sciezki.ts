@@ -1,6 +1,6 @@
 // Regiony do wyboru przy nowej grze. Małopolska (podokręgi krakowskie) + Pomorskie (podokręg Gdańsk).
 import type { Sciezka } from "./kluby";
-import { SCIEZKA_DOMYSLNA } from "../engine/swiat";
+import { SCIEZKA_DOMYSLNA } from "./sciezkaDomyslna";
 import { MALOPOLSKA_REGIONY } from "./malopolska";
 import { POMORSKIE_REGIONY } from "./pomorskie";
 import { ZACHODNIOPOMORSKIE_REGIONY } from "./zachodniopomorskie";

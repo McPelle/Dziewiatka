@@ -36,6 +36,8 @@ import { pozycjeRac, stworzRace, type Race } from "./zasoby/race";
 import { czytelnaZObuStron, ulozNaTrybunie } from "./zasoby/naTrybunie";
 import { naTorze, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type Zagranie } from "./fizykaPilki";
 import { dnaOsoby, dnaTla } from "../../engine/dna";
+import { dnaTreneraKlubu } from "../../engine/generatorAkcji/trenerAI";
+import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
 import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun } from "../dzwiek/zgodnosc";
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot";
@@ -242,11 +244,12 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     const dlugiSedz = zimno;
     const kS = { koszulka: stroje.sedzia.baza, dodatek: stroje.sedzia.dodatek, wzor: stroje.sedzia.wzor, spodenki: "#111111", getry: "#111111", skarpety: "#111111", dlugiRekaw: dlugiSedz, naszywka: true };
     const idM = `${m.dom.klubId}-${m.gosc.klubId}`; // klucz meczu: obsada sędziowska, służby
-    const sedzia = stworzPostac({ ...kS, dna: dnaOsoby("sedzia", idM), rola: "sedzia", osoba: `sedzia-${idM}`, nr: 0, seed: 5, sedzia: true, model: true, lekka: ust.lekka }); scena.add(sedzia.g);
+    const obsSedz = (() => { try { return sedziaNaZywo(s, m).obsada; } catch { return undefined; } })(); // DNA sędziów z obsady (trwałe osoby)
+    const sedzia = stworzPostac({ ...kS, dna: obsSedz?.glowny.dna ?? dnaOsoby("sedzia", idM), rola: "sedzia", osoba: `sedzia-${idM}`, nr: 0, seed: 5, sedzia: true, model: true, lekka: ust.lekka }); scena.add(sedzia.g);
     const kDom = barwyKlubu(kd.nazwa), kGosc = barwyKlubu(kg.nazwa);
     const asystenci = spoleczni
       ? [stworzPostac({ dna: dnaTla("inna", m.dom.klubId, 11), osoba: `asyst-${m.dom.klubId}`, koszulka: kDom[0], spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 11, model: true, cywil: true, lekka: ust.lekka }), stworzPostac({ dna: dnaTla("inna", m.gosc.klubId, 11), osoba: `asyst-${m.gosc.klubId}`, koszulka: kGosc[0], spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 17, model: true, cywil: true, lekka: ust.lekka })]
-      : [stworzPostac({ ...kS, dna: dnaOsoby("sedzia", idM + ":as1"), rola: "sedzia", osoba: `as1-${idM}`, nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ ...kS, dna: dnaOsoby("sedzia", idM + ":as2"), rola: "sedzia", osoba: `as2-${idM}`, nr: 0, seed: 17, model: true, lekka: ust.lekka })];
+      : [stworzPostac({ ...kS, dna: obsSedz?.asystenci[0]?.dna ?? dnaOsoby("sedzia", idM + ":as1"), rola: "sedzia", osoba: `as1-${idM}`, nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ ...kS, dna: obsSedz?.asystenci[1]?.dna ?? dnaOsoby("sedzia", idM + ":as2"), rola: "sedzia", osoba: `as2-${idM}`, nr: 0, seed: 17, model: true, lekka: ust.lekka })];
     asystenci.forEach((a, i) => { a.g.position.set(i ? 25 : -25, 0, i ? -SZ / 2 - 1 : SZ / 2 + 1); scena.add(a.g); });
     for (const q of [sedzia, ...asystenci]) if (q.rig) q.rig.stopyIK = true;
     // chorągiewki asystentów (podnoszone przy spalonym)
@@ -282,11 +285,11 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
     for (const [zz, sd] of [[m.dom, "dom"], [m.gosc, "gosc"]] as const) zz.lawka.slice(0, 7).forEach((id, i) => posadz(postac(id, sd), sd, i));
     const trenerzy = (["dom", "gosc"] as const).map((sd) => {
       const kTr = sd === "dom" ? m.dom.klubId : m.gosc.klubId;
-      const t = stworzPostac({ dna: kTr === s.mojKlub && s.trenerDna != null ? s.trenerDna : dnaOsoby("trener", kTr), rola: "trener", osoba: kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: ust.lekka });
+      const t = stworzPostac({ dna: dnaTreneraKlubu(s, kTr), rola: "trener", osoba: kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: ust.lekka });
       t.g.position.set(sd === "dom" ? -9 : 9, 0, SZ / 2 + 1.2); t.g.rotation.y = Math.PI; if (t.rig) t.rig.maniera = true; scena.add(t.g); return { t, sd };
     });
     // sędzia techniczny przy linii środkowej z elektroniczną tablicą (doliczony czas, numery przy zmianach)
-    const techniczny = stworzPostac({ ...kS, dna: dnaOsoby("sedzia", idM + ":tech"), rola: "sedzia", osoba: `techniczny-${idM}`, nr: 0, seed: 29, model: true, lekka: ust.lekka, dlugiRekaw: true });
+    const techniczny = stworzPostac({ ...kS, dna: obsSedz?.techniczny?.dna ?? dnaOsoby("sedzia", idM + ":tech"), rola: "sedzia", osoba: `techniczny-${idM}`, nr: 0, seed: 29, model: true, lekka: ust.lekka, dlugiRekaw: true });
     techniczny.g.position.set(0, 0, SZ / 2 + 1.7); techniczny.g.rotation.y = Math.PI; scena.add(techniczny.g);
     techniczny.g.visible = szczebel === "ekstraklasa" || szczebel === "1liga" || szczebel === "2liga"; // sędzia techniczny tylko w ligach centralnych 1–3 szczebla
     const tabC = document.createElement("canvas"); tabC.width = 256; tabC.height = 128;

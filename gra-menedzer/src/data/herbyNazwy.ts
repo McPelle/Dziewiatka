@@ -1948,7 +1948,6 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "AP Kotwica II Kołobrzeg": "zp-ap-kotwica-kolobrzeg",
   "AP Kotwica Kołobrzeg": "zp-ap-kotwica-kolobrzeg",
   "AP Malbork": "pom-ap-malbork",
-  "AP Olimpia Grudziądz": "326",
   "AP Szczecinek": "zp-ap-szczecinek",
   "AP Żaki Szczecin": "zp-ap-zaki-szczecin",
   "Agricola Klimontów": "5407",
@@ -2442,7 +2441,6 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Lubań Tylmanowa": "5717",
   "Lubomir Wiśniowa": "5344",
   "MGKS Lubraniec": "kp-mgks-lubraniec",
-  "MKP Pogoń Siedlce": "413",
   "MKP Szlachta": "pom-mkp-szlachta",
   "MKS Debrzno": "pom-mks-debrzno",
   "MKS Fablok Chrzanów": "6462",
@@ -3069,7 +3067,6 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Wicher Reptowo": "zn-wicher-reptowo", // https://radarmeczy.pl/klub/5253-wicher-reptowo
   "Wzgórze Raciążek": "zn-wzgorze-raciazek", // https://radarmeczy.pl/klub/523-wzgorze-raciazek
   "Zawada II Nowy Sącz": "zn-zawada-nowy-sacz", // https://radarmeczy.pl/klub/730-zawada-nowy-sacz
-  "GKS Waganiec": "zn-sadownik-waganiec", // https://radarmeczy.pl/klub/2213-sadownik-waganiec
   "AP II Kowale": "zn-ap-kowale", // https://apgkskowale.sportbm.com/groups/3307/
   "TLG II Gdańsk": "zn-tlg-gdansk", // https://tlg.gda.pl/
   "Victoria II/KS Skibno": "zn-victoria-ii-ks-skibno", // https://radarmeczy.pl/klub/5224-victoria-ii-ks-skibno

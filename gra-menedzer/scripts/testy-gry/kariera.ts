@@ -31,6 +31,36 @@ export interface Opcje { sezony: number; szybko?: boolean; progDniaMs?: number }
 
 const emit = (o: unknown) => process.stdout.write("@@" + JSON.stringify(o) + "\n");
 
+/** Start kariery jak w grze (ekran Nowa gra albo kreator własnego klubu) — także do sond/debugowania. */
+export function startKariery(sc: Scenariusz): StanGry {
+  ustawZiarno(sc.ziarno);
+  let sciezka = SCIEZKI.find((x) => x.id === sc.sciezkaId)!;
+  let s = nowaGra("Bot Testowy", sciezka);
+  let liga = s.ligi[sc.poziom - 1] ?? s.ligi[s.ligi.length - 1];
+  const kluby = [...liga.kluby].sort((a, b) => s.kluby[a].nazwa.localeCompare(s.kluby[b].nazwa, "pl"));
+  let klubId = kluby[sc.klubIdx % kluby.length];
+  if (sc.typ === "istniejacy") {
+    // ścieżka zgodna z województwem klubu (jak NowaGra.wybierz)
+    const k0 = s.kluby[klubId]; const sc2 = sciezkaDlaKlubu(k0, k0.poziom - 1);
+    if (sc2 && sc2.id !== sciezka.id) {
+      const nowy = nowaGra("Bot Testowy", sc2); const id = Object.values(nowy.kluby).find((x) => x.nazwa === k0.nazwa)?.id;
+      if (id) { s = nowy; sciezka = sc2; klubId = id; liga = s.ligi[s.kluby[id].poziom - 1]; }
+    }
+    rozpocznijKariere(s, klubId);
+  } else {
+    const k0 = s.kluby[klubId];
+    const id = stworzWlasnyKlub(s, {
+      nazwa: `KS Testowo ${sc.ziarno % 1000}`, skrot: "TST", miasto: k0.miasto, rokZalozenia: 2026, barwy: ["#1a7f3c", "#ffffff"], stadion: "", pojemnosc: 300 + (sc.ziarno % 2000),
+      wlasciciel: (["samorzad", "stowarzyszenie", "inwestor", "spolka"] as const)[sc.ziarno % 4], budzet: (["skromny", "sredni", "bogaty"] as const)[sc.ziarno % 3],
+      zastepujeId: klubId, dolacz: ligaOtwarta(liga.nazwa), akademia: 1 + (sc.ziarno % 3),
+    });
+    rozpocznijKariere(s, id);
+    klubId = id;
+  }
+  ustawTryb(s, sc.tryb);
+  return s;
+}
+
 export function grajKariere(sc: Scenariusz, op: Opcje, puls: (o: unknown) => void = () => {}): WynikKariery {
   const t0 = performance.now();
   ustawZiarno(sc.ziarno);
@@ -67,32 +97,9 @@ export function grajKariere(sc: Scenariusz, op: Opcje, puls: (o: unknown) => voi
   try {
     // ——— start kariery (jak ekran Nowa gra / kreator klubu) ———
     try {
-      let sciezka = SCIEZKI.find((x) => x.id === sc.sciezkaId)!;
-      s = nowaGra("Bot Testowy", sciezka);
-      let liga = s.ligi[sc.poziom - 1] ?? s.ligi[s.ligi.length - 1];
-      const kluby = [...liga.kluby].sort((a, b) => s.kluby[a].nazwa.localeCompare(s.kluby[b].nazwa, "pl"));
-      let klubId = kluby[sc.klubIdx % kluby.length];
-      if (sc.typ === "istniejacy") {
-        // ścieżka zgodna z województwem klubu (jak NowaGra.wybierz)
-        const k0 = s.kluby[klubId]; const sc2 = sciezkaDlaKlubu(k0, k0.poziom - 1);
-        if (sc2 && sc2.id !== sciezka.id) {
-          const nowy = nowaGra("Bot Testowy", sc2); const id = Object.values(nowy.kluby).find((x) => x.nazwa === k0.nazwa)?.id;
-          if (id) { s = nowy; sciezka = sc2; klubId = id; liga = s.ligi[s.kluby[id].poziom - 1]; }
-        }
-        rozpocznijKariere(s, klubId);
-      } else {
-        const k0 = s.kluby[klubId];
-        const id = stworzWlasnyKlub(s, {
-          nazwa: `KS Testowo ${sc.ziarno % 1000}`, skrot: "TST", miasto: k0.miasto, rokZalozenia: 2026, barwy: ["#1a7f3c", "#ffffff"], stadion: "", pojemnosc: 300 + (sc.ziarno % 2000),
-          wlasciciel: (["samorzad", "stowarzyszenie", "inwestor", "spolka"] as const)[sc.ziarno % 4], budzet: (["skromny", "sredni", "bogaty"] as const)[sc.ziarno % 3],
-          zastepujeId: klubId, dolacz: ligaOtwarta(liga.nazwa), akademia: 1 + (sc.ziarno % 3),
-        });
-        rozpocznijKariere(s, id);
-        klubId = id;
-      }
-      ustawTryb(s, sc.tryb);
+      s = startKariery(sc);
       wynik.klub = s.kluby[s.mojKlub].nazwa; wynik.ligaStart = s.ligi[s.kluby[s.mojKlub].poziom - 1].nazwa;
-      wynik.opisStartu = `${sc.woj} · ${wynik.ligaStart} · ${wynik.klub}${sc.typ === "wlasny" ? " (własny)" : ""}${sc.tryb !== "kariera" ? ` · tryb ${sc.tryb}` : ""}`;
+      wynik.opisStartu = `${(s.sciezka ?? sc.woj).split(" — ")[0]} · ${wynik.ligaStart} · ${wynik.klub}${sc.typ === "wlasny" ? " (własny)" : ""}${sc.tryb !== "kariera" ? ` · tryb ${sc.tryb}` : ""}`;
       start = { rozmiary: s.ligi.map((l) => l.kluby.length) };
     } catch (e) {
       dodaj("start-kariery", "blad", `wyjątek przy tworzeniu kariery: ${(e as Error).message}`, (e as Error).stack?.split("\n").slice(0, 8).join("\n"));
@@ -106,6 +113,7 @@ export function grajKariere(sc: Scenariusz, op: Opcje, puls: (o: unknown) => voi
       while (!s.koniecSezonu) {
         if (dni > 520) { dodaj("zawieszenie", "blad", `sezon ${s.sezon} nie kończy się po ${dni} dniach (kolejka ${s.kolejka}, dzień ${s.dzien}, okres: ${s.okres?.rodzaj ?? "-"})`); wynik.przerwana = "sezon bez końca"; break; }
         bot.dzien(s);
+        for (const b of bot.bledy.splice(0)) dodaj(`wyjatek:${b.akcja}`, "blad", b.komunikat, b.stos); // od razu — z właściwą datą
         if (s.zwolniony) { if (++bezKlubu > 40) { wynik.przerwana = "trener bez klubu (brak ofert)"; break; } }
         else bezKlubu = 0;
         const t = performance.now();

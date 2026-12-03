@@ -144,10 +144,10 @@ def rejestr(lista):
     reg = [kf["region"] for kf, _ in lista]
     L.append(f"export type KodZpnGen = {' | '.join(J(k) for k in kody) or 'never'};\n")
     L.append(f"export type RegionZpnGen = {' | '.join(J(r) for r in reg) or 'never'};\n")
-    L.append("export interface WojGen { woj: string; prefiks: string; etykieta: string; kod: KodZpnGen; region: RegionZpnGen; najnizsza: string; barwy: [string, string]; sasiad?: string }\n")
+    L.append("export interface WojGen { woj: string; prefiks: string; etykieta: string; kod: KodZpnGen; region: RegionZpnGen; najnizsza: string; barwy: [string, string]; sasiad?: string; sasiadNazwa?: [string, string]; zawody?: string[]; praca?: string[] }\n")
     L.append("export const WOJ_GEN: WojGen[] = [\n")
     for kf, _ in lista:
-        L.append(f"  {{ woj: {J(kf['woj'])}, prefiks: {J(kf['prefiks'])}, etykieta: {J(kf['etykieta'])}, kod: {J(kf['kod'])}, region: {J(kf['region'])}, najnizsza: {J(kf.get('najnizsza', 'klasa B'))}, barwy: {J(kf.get('barwyWoj', ['#1b4b86', '#f2f2f2']))}{', sasiad: ' + J(kf['sasiad']) if kf.get('sasiad') else ''} }},\n")
+        L.append(f"  {{ woj: {J(kf['woj'])}, prefiks: {J(kf['prefiks'])}, etykieta: {J(kf['etykieta'])}, kod: {J(kf['kod'])}, region: {J(kf['region'])}, najnizsza: {J(kf.get('najnizsza', 'klasa B'))}, barwy: {J(kf.get('barwyWoj', ['#1b4b86', '#f2f2f2']))}{', sasiad: ' + J(kf['sasiad']) if kf.get('sasiad') else ''}{''.join(f', {x}: ' + J(kf[x]) for x in ('sasiadNazwa', 'zawody', 'praca') if kf.get(x))} }},\n")
     L.append("];\n\n")
     # ZPN
     L.append("/** Dane ZPN w formacie engine/zpn.ts (DaneZpn). Źródła regulaminów w komentarzach; braki — w raporcie generatora. */\n")
@@ -346,6 +346,14 @@ def haki():
     hak("src/ui/PrzegladLig.tsx", 'import { WOJ_GEN } from "../data/wojewodztwaGen";',
         [(r'(const WOJ = \[[^\]]*)\];', r'\1, ...WOJ_GEN.map((w) => w.prefiks)];'),
          (r'(const WOJ_ETYK: Record<string, string> = \{)', r'\1 ...Object.fromEntries(WOJ_GEN.map((w) => [w.prefiks, w.etykieta])),')])
+    hak("src/engine/swiat.ts", 'import { WOJ_GEN } from "../data/wojewodztwaGen";',
+        [(r'(const sasiad: Record<string, string> = \{)', r'\1 ...Object.fromEntries(WOJ_GEN.filter((w) => w.sasiad).map((w) => [w.woj, w.sasiad as string])),')])
+    hak("src/engine/realia5.ts", 'import { WOJ_GEN } from "../data/wojewodztwaGen";',
+        [(r'(const SASIAD: Partial<Record<string, \[string, string\]>> = \{)', r'\1\n  ...Object.fromEntries(WOJ_GEN.filter((w) => w.sasiadNazwa).map((w) => [w.kod, w.sasiadNazwa as [string, string]])), ' + G)])
+    hak("src/engine/generatorSwiata/slowniki.ts", 'import { WOJ_GEN } from "../../data/wojewodztwaGen";',
+        [(r'(export const ZAWODY_REGION: Record<string, string\[\]> = \{)', r'\1\n  ...Object.fromEntries(WOJ_GEN.filter((w) => w.zawody).map((w) => [w.woj, w.zawody as string[]])), ' + G)])
+    hak("src/engine/generatorKarier/biografia.ts", 'import { WOJ_GEN } from "../../data/wojewodztwaGen";',
+        [(r'(const PRACA_REG: Record<string, string\[\]> = \{)', r'\1\n  ...Object.fromEntries(WOJ_GEN.filter((w) => w.praca).map((w) => [w.woj, w.praca as string[]])), ' + G)])
     # słowniki danych klubów: uzupełnienie brakujących kluczy (dane ręczne mają pierwszeństwo)
     for rel, nazwa, gen in (("src/data/barwy.ts", "BARWY_KLUBOW", "BARWY_GEN"), ("src/data/zalozenie.ts", "ZALOZENIE_KLUBOW", "ZALOZENIE_GEN"),
                             ("src/data/pojemnosci.ts", "POJEMNOSC_KLUBOW", "POJEMNOSC_GEN"), ("src/data/przydomki.ts", "PRZYDOMKI", "PRZYDOMKI_GEN"),

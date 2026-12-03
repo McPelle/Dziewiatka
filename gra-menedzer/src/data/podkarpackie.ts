@@ -424,7 +424,7 @@ export const PKR_B_4: KlubDane[] = [
   k("Gabry Łukowe", "Łukowe", "GŁ", undefined, undefined, "6012"),
   k("San Mrzygłód", "Mrzygłód", "SM"),
   k("Otryt Lutowiska", "Lutowiska", "OL", "Boisko Otryt Lutowiska", "Lutowiska 14", "1274"),
-  k("Nelson Polańczyk", "Polańczyk", "NP", "Stadion Osir w Polańczyk", "Bieszczadzka 17, 38-610 Polańczyk", "1079"),
+  k("Nelson Polańczyk", "Polańczyk", "NP", "Stadion OSiR w Polańczyku","Bieszczadzka 17, 38-610 Polańczyk", "1079"),
 ];
 
 // Klasa B — podkarpacka (Krosno II) (14) — https://regiowyniki.pl/kalendarz/Pilka_Nozna/2026/2027/Podkarpackie/Klasa_B/Krosno_II/

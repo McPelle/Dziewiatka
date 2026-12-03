@@ -1,3 +1,4 @@
+import { WOJ_GEN } from "../../data/wojewodztwaGen";
 // Słowniki generatora świata — KLOCKI, nie gotowe teksty. Teksty powstają z kompozycji (osoba × rola × rok × miejsce ×
 // wydarzenie × medium), więc nie ma skończonej listy historii. Wszystkie media, firmy i postacie są WYMYŚLONE.
 
@@ -44,6 +45,7 @@ export const PRZYDOMKI_POZ: Record<"BR" | "OBR" | "POM" | "NAP", string[]> = {
 // ——— Zawody i rodowody legend (lata amatorskie: grało się „po robocie”) ———
 export const ZAWODY = ["ślusarz", "kierowca autobusu", "górnik", "nauczyciel WF-u", "listonosz", "elektryk", "murarz", "rolnik", "piekarz", "kolejarz", "stolarz", "mechanik samochodowy", "strażak", "hutnik", "tokarz", "operator koparki", "leśniczy", "kowal", "rzeźnik", "malarz pokojowy", "spawacz", "magazynier"];
 export const ZAWODY_REGION: Record<string, string[]> = {
+  ...Object.fromEntries(WOJ_GEN.filter((w) => w.zawody).map((w) => [w.woj, w.zawody as string[]])), // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   "śląskie": ["górnik dołowy", "sztygar", "hutnik", "elektromonter w kopalni"],
   "opolskie": ["pracownik cementowni", "rolnik", "hutnik"],
   "dolnośląskie": ["górnik w kopalni miedzi", "kamieniarz", "szklarz"],

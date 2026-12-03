@@ -25,7 +25,8 @@ import { regulaGranicy } from "../../src/engine/regulyZpn";
 import { miastoMs } from "../../src/engine/generatorRozmow/odmiana";
 import { wMiejscowosci } from "../../src/engine/generatorKarier/miejsca";
 import { historiaKlubu } from "../../src/engine/generatorSwiata";
-import { dnaOsoby } from "../../src/engine/dna";
+import { dnaOsoby, dnaSedziego } from "../../src/engine/dna";
+import { dnaTreneraKlubu } from "../../src/engine/generatorAkcji/trenerAI";
 import { trenerKlubu } from "../../src/data/trenerzy";
 import type { StanGry } from "../../src/engine/types";
 import { KONTROLE, type Problem, type Waga, bezOgonkow, bliskieBarwy, deltaE, haszPliku, km, kluczDuplikatu, levenshtein, mediana, odKonturu, pierwsza, rdzen, slug, wWielokacie } from "./wspolne";
@@ -153,6 +154,18 @@ for (const [n, w] of wyst) {
   const pr = Math.min(...w.map((x) => x.poziom)), pp = Math.min(...wyst.get(p)!.map((x) => x.poziom));
   if (pr < pp) zglos(wojNazwy(n), "rezerwy-liga", "błąd", `${n} (poziom ${pr}) gra wyżej niż pierwszy zespół ${p} (poziom ${pp})`, n);
 }
+// rezerwy, których nazwa nie pasuje dokładnie do 1. zespołu (gra nie połączy ich w polaczRezerwy: herb, barwy, powołania)
+{
+  const poKluczu = new Map<string, string[]>();
+  for (const n of wszystkieNazwy) if (!pierwsza(n)) { const k = kluczDuplikatu(n).replace(/\s+/g, ""); if (!poKluczu.has(k)) poKluczu.set(k, []); poKluczu.get(k)!.push(n); }
+  for (const n of wszystkieNazwy) {
+    const p = pierwsza(n);
+    if (!p || wyst.has(p)) continue;
+    const kand = (poKluczu.get(kluczDuplikatu(p).replace(/\s+/g, "")) ?? []).filter((x) => wojNazwy(x) === wojNazwy(n) || wojNazwy(x) === CENTRALNY);
+    if (kand.length) zglos(wojNazwy(n), "rezerwy-liga", "ostrzeżenie", `${n}: nazwa rezerw nie pasuje do 1. zespołu ${kand.join(" / ")} (oczekiwano „${p}”) — gra nie połączy zespołów (polaczRezerwy, herb, barwy)`, n);
+  }
+}
+
 // regulaminy ZPN: miejsca spadkowe / liczba drużyn w opisie reguły vs liczba drużyn w lidze
 for (const sc of SCIEZKI) {
   const wojS = wojSciezki(sc.nazwa); if (!wojS) continue;
@@ -181,7 +194,9 @@ for (const sc of SCIEZKI) {
   const poKluczu = new Map<string, string[]>();
   // klucz: rdzeń nazwy bez form prawnych + województwo + miejscowość („LKS Rudnik (k. Myślenic)” i „(k. Cieszyna)” to różne kluby)
   for (const n of wszystkieNazwy) { const k = `${kluczDuplikatu(n)}|${wojNazwy(n)}|${slug((wyst.get(n) ?? [])[0]?.dane.miasto ?? "")}`; if (!poKluczu.has(k)) poKluczu.set(k, []); poKluczu.get(k)!.push(n); }
-  for (const [k, ns] of poKluczu) if (ns.length > 1 && k) zglos(wojNazwy(ns[0]), "klub-duplikat", "błąd", `Ta sama drużyna pod różnymi nazwami: ${ns.join(" / ")}`, ns[0]);
+  // dwie nazwy w JEDNEJ lidze = źródło (tabela ligi) potwierdza dwa osobne zespoły (np. KS Wielopole i KS 1947 Wielopole)
+  const razemWLidze = (a: string, b: string) => [...ligiDane.values()].some((l) => l.kluby.some((k) => k.nazwa === a) && l.kluby.some((k) => k.nazwa === b));
+  for (const [k, ns] of poKluczu) if (ns.length > 1 && k.split("|")[0] && !ns.every((a, i) => ns.every((b, j) => i === j || razemWLidze(a, b)))) zglos(wojNazwy(ns[0]), "klub-duplikat", "błąd", `Ta sama drużyna pod różnymi nazwami: ${ns.join(" / ")}`, ns[0]);
   const wgWoj = new Map<string, string[]>();
   for (const n of wszystkieNazwy) { const w = wojNazwy(n); if (!wgWoj.has(w)) wgWoj.set(w, []); wgWoj.get(w)!.push(n); }
   for (const [woj, ns] of wgWoj) {
@@ -196,6 +211,7 @@ for (const sc of SCIEZKI) {
         if (ma !== mb && levenshtein(slug(ma ?? ""), slug(mb ?? "")) > 1) continue; // różne miejscowości (np. Wola / Wolica)
         const pa = ma ? wspolrzedneMiasta(ma, woj) : undefined, pb = mb ? wspolrzedneMiasta(mb, woj) : undefined;
         if (ma !== mb && pa && pb && km(pa, pb) > 12) continue; // dwie różne, odległe wsie o podobnych nazwach
+        if (razemWLidze(a, b)) continue;
         zglos(woj, "klub-duplikat", "ostrzeżenie", `Prawdopodobnie ta sama drużyna (literówka): ${a} / ${b}`, a);
       }
     }
@@ -251,7 +267,7 @@ function kluczHerbu(n: string, herb?: string): string | undefined {
     const lista = poHaszu.get(h)!;
     let e = lista.find((x) => x.klucz === k);
     if (!e) { e = { klucz: k, kluby: new Set() }; lista.push(e); }
-    e.kluby.add(rdzen(n));
+    if (!pierwsza(n)) e.kluby.add(n); // rezerwy legalnie dzielą herb z 1. zespołem (także gdy nazwy się różnią: „Fablok II” / „MKS Fablok”)
     // nazwa pliku herbu vs nazwa klubu (pomijamy klucze liczbowe — id z regiowyniki)
     if (pierwsza(n)) continue;
     const tk = tokeny(k.replace(/^nowy\d*-/, ""));
@@ -489,10 +505,10 @@ if (!BEZ_SWIATA) {
     for (const z of Object.values(s.zawodnicy)) dodaj(z.dna ?? dnaOsoby("zawodnik", z.id), `zawodnik ${z.imie} ${z.nazwisko} (${z.id})`, z.dna != null);
     for (const k of Object.values(s.kluby)) {
       for (const p of Object.values(k.sztab ?? {})) if (p && typeof p === "object" && "imie" in p) { const q = p as { imie: string; nazwisko: string; dna?: number }; dodaj(q.dna ?? dnaOsoby("sztab", `${k.id}:${q.imie} ${q.nazwisko}`), `sztab ${q.imie} ${q.nazwisko} (${k.nazwa})`, q.dna != null); }
-      dodaj(dnaOsoby("trener", `${k.id}:${trenerKlubu(k)}`), `trener ${trenerKlubu(k)} (${k.nazwa})`, true);
+      dodaj(dnaTreneraKlubu(s, k.id), `trener ${trenerKlubu(k)} (${k.nazwa})`, true); // to samo źródło co WidokKlubu i Mecz3D
     }
     const sed = s.sedziowie;
-    if (sed) for (const grupa of Object.values(sed)) for (const o of grupa as { imie: string; nazwisko: string; dna?: number }[]) dodaj(o.dna ?? dnaOsoby("sedzia", `${o.imie} ${o.nazwisko}`), `sędzia ${o.imie} ${o.nazwisko}`, o.dna != null);
+    if (sed) for (const grupa of Object.values(sed)) for (const o of grupa as { imie: string; nazwisko: string; dna?: number }[]) dodaj(o.dna ?? dnaSedziego(o), `sędzia ${o.imie} ${o.nazwisko}${(o as { region?: string }).region === "centralny" ? "" : ` (${(o as { klasa?: string }).klasa ?? ""})`}`, o.dna != null);
     if (Object.keys(bezDna).length) zglos(wojS, "dna-brak", "info", `Osoby bez zapisanego DNA po nowaGra (${Object.keys(bezDna).join(", ")}; np. ${sc.nazwa}: ${Object.entries(bezDna).map(([r, n]) => `${r} ${n}`).join(", ")}) — DNA wyliczane z id/nazwiska (trwałe); sztab dostaje zapisane DNA dopiero w zapewnijDna przy wczytaniu, sędziowie nigdy`);
     // zderzenia DNA zawodników między światami są nieistotne (osobne gry) — tylko w obrębie świata
     void dnaGlobal;

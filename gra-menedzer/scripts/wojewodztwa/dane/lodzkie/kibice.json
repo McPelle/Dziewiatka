@@ -17,13 +17,52 @@
   },
   "GKS Bełchatów": {
    "zgody": [
-    "Hutnik Kraków"
+    "Hutnik Kraków",
+    "Wisła Sandomierz"
+   ],
+   "chuligani": [
+    "Valiant Boys"
+   ],
+   "flagi": [
+    "Valiant Boys",
+    "BP’08 – Bełchatowscy Patrioci",
+    "Nieformalni Fanatycy"
+   ],
+   "ultras": [
+    "BP’08 – Bełchatowscy Patrioci",
+    "Nieformalni Fanatycy"
+   ],
+   "kosy": [
+    "Widzew Łódź",
+    "Ruch Chorzów",
+    "Wisła Kraków",
+    "Elana Toruń"
    ]
   },
   "Włókniarz Pabianice": {
    "zgody": [
     "Stal Brzeg",
     "Stal II Brzeg"
+   ]
+  },
+  "RKS Radomsko": {
+   "chuligani": [
+    "Banditenstadt"
+   ],
+   "flagi": [
+    "Banditenstadt",
+    "YBB'03 - Yellow Blue Brigade"
+   ],
+   "ultras": [
+    "YBB'03 - Yellow Blue Brigade"
+   ],
+   "zgody": [
+    "Piast Gliwice"
+   ],
+   "kosy": [
+    "GKS Bełchatów",
+    "ŁKS Łódź",
+    "Polonia Piotrków Trybunalski"
    ]
   }
  },
@@ -75,38 +114,110 @@
    "b": "Włókniarz Pabianice",
    "typ": "zgoda",
    "nazwa": "Zgoda Stal II Brzeg – Włókniarz Pabianice"
+  },
+  {
+   "a": "GKS Bełchatów",
+   "b": "Wisła Sandomierz",
+   "typ": "zgoda",
+   "nazwa": "Zgoda GKS Bełchatów – Wisła Sandomierz"
+  },
+  {
+   "a": "GKS Bełchatów",
+   "b": "Widzew Łódź",
+   "typ": "kosa",
+   "nazwa": "Kosa GKS Bełchatów – Widzew Łódź"
+  },
+  {
+   "a": "GKS Bełchatów",
+   "b": "Ruch Chorzów",
+   "typ": "kosa",
+   "nazwa": "Kosa GKS Bełchatów – Ruch Chorzów"
+  },
+  {
+   "a": "GKS Bełchatów",
+   "b": "Wisła Kraków",
+   "typ": "kosa",
+   "nazwa": "Kosa GKS Bełchatów – Wisła Kraków"
+  },
+  {
+   "a": "GKS Bełchatów",
+   "b": "Elana Toruń",
+   "typ": "kosa",
+   "nazwa": "Kosa GKS Bełchatów – Elana Toruń"
+  },
+  {
+   "a": "RKS Radomsko",
+   "b": "Piast Gliwice",
+   "typ": "uklad",
+   "nazwa": "Układ RKS Radomsko – Piast Gliwice"
+  },
+  {
+   "a": "RKS Radomsko",
+   "b": "GKS Bełchatów",
+   "typ": "kosa",
+   "nazwa": "Kosa RKS Radomsko – GKS Bełchatów"
+  },
+  {
+   "a": "RKS Radomsko",
+   "b": "ŁKS Łódź",
+   "typ": "kosa",
+   "nazwa": "Kosa RKS Radomsko – ŁKS Łódź"
+  },
+  {
+   "a": "RKS Radomsko",
+   "b": "Polonia Piotrków Trybunalski",
+   "typ": "kosa",
+   "nazwa": "Kosa RKS Radomsko – Polonia Piotrków Trybunalski"
   }
  ],
  "derby": [],
  "afiliacje": {},
  "zrodla": [
   "relacje: dane kibiców klubów innych województw w grze (grupyKibicow.ts / relacjeKibicow.ts)",
-  "derby: pl.wikipedia — Concordia Piotrków Trybunalski",
-  "derby: pl.wikipedia — Górnik Łęczyca",
-  "derby: pl.wikipedia — ŁKS Łódź (piłka nożna)",
-  "derby: pl.wikipedia — Mazovia Rawa Mazowiecka",
-  "derby: pl.wikipedia — Stal Niewiadów",
-  "derby: pl.wikipedia — Sokół Aleksandrów Łódzki",
-  "derby: pl.wikipedia — Warta Sieradz",
-  "derby: pl.wikipedia — GKS Bełchatów",
   "derby: pl.wikipedia — Widok Skierniewice",
-  "derby: pl.wikipedia — KS Paradyż",
-  "derby: pl.wikipedia — Pogoń Zduńska Wola",
-  "derby: pl.wikipedia — Włókniarz Zelów",
-  "derby: pl.wikipedia — Jagiellonia Tuszyn",
-  "derby: pl.wikipedia — Unia Skierniewice",
   "derby: pl.wikipedia — Stal Głowno",
-  "derby: pl.wikipedia — Boruta Zgierz (piłka nożna)",
-  "derby: pl.wikipedia — Włókniarz Pabianice",
-  "derby: pl.wikipedia — Czarni Rząśnia",
-  "derby: pl.wikipedia — Włókniarz Zgierz (piłka nożna)",
-  "derby: pl.wikipedia — RKS Radomsko",
-  "derby: pl.wikipedia — Lechia Tomaszów Mazowiecki",
-  "derby: pl.wikipedia — Ceramika Opoczno",
-  "derby: pl.wikipedia — PTC Pabianice",
-  "derby: pl.wikipedia — MKS Kutno",
-  "derby: pl.wikipedia — Kolejarz Łódź",
   "derby: pl.wikipedia — Laktoza Łyszkowice",
-  "derby: pl.wikipedia — Pelikan Łowicz"
+  "derby: pl.wikipedia — Pelikan Łowicz",
+  "derby: pl.wikipedia — MKS Kutno",
+  "derby: pl.wikipedia — Czarni Rząśnia",
+  "derby: pl.wikipedia — Górnik Łęczyca",
+  "derby: pl.wikipedia — WKS Wieluń",
+  "derby: pl.wikipedia — Boruta Zgierz (piłka nożna)",
+  "derby: pl.wikipedia — Sokół Aleksandrów Łódzki",
+  "derby: pl.wikipedia — Mazovia Rawa Mazowiecka",
+  "derby: pl.wikipedia — Warta Sieradz",
+  "derby: pl.wikipedia — Concordia Piotrków Trybunalski",
+  "derby: pl.wikipedia — Włókniarz Pabianice",
+  "derby: pl.wikipedia — Lechia Tomaszów Mazowiecki",
+  "derby: pl.wikipedia — PTC Pabianice",
+  "derby: pl.wikipedia — Pogoń Zduńska Wola",
+  "derby: pl.wikipedia — KS Paradyż",
+  "derby: pl.wikipedia — Start Brzeziny",
+  "derby: pl.wikipedia — RKS Radomsko",
+  "derby: pl.wikipedia — Włókniarz Zgierz (piłka nożna)",
+  "derby: pl.wikipedia — Jagiellonia Tuszyn",
+  "derby: pl.wikipedia — GKS Bełchatów",
+  "derby: pl.wikipedia — Unia Skierniewice",
+  "derby: pl.wikipedia — UKS SMS Łódź (piłka nożna)",
+  "derby: pl.wikipedia — Stal Niewiadów",
+  "derby: pl.wikipedia — LKS Gomunice",
+  "derby: pl.wikipedia — Ceramika Opoczno",
+  "derby: pl.wikipedia — Włókniarz Zelów",
+  "derby: pl.wikipedia — ŁKS Łódź (piłka nożna)",
+  "derby: pl.wikipedia — Kolejarz Łódź",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/gks-belchatow/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/lechia-tomaszow-mazowiecki/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/pelikan-lowicz/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/rks-radomsko/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/unia-skierniewice/",
+  "stadionowioprawcy.net (karty ekip): https://stadionowioprawcy.net/ekipy/lks-lodz/"
+ ],
+ "pominiete": [
+  "GKS Bełchatów — Pelister Bitola (zgoda): klubu nie ma w grze",
+  "GKS Bełchatów — RKS Radomski (kosa): klubu nie ma w grze",
+  "Pelikan Łowicz: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta",
+  "RKS Radomsko — GKS Jastrzębie (uklad): klubu nie ma w grze",
+  "Unia Skierniewice: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta",
+  "ŁKS Łódź: ma dane ręczne w grupyKibicow.ts — karta SO nieużyta"
  ]
 }

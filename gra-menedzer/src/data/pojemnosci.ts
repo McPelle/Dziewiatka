@@ -88,7 +88,7 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "KSZO Ostrowiec Świętokrzyski": 7430,
   "Karpaty Siepraw": 200,
   "Lechia Zielona Góra": 1084,
-  "MKP Pogoń Siedlce": 2901,
+  "Pogoń Siedlce": 2901,
   "MKS Fablok Chrzanów": 200,
   "Naprzód Jędrzejów": 3000,
   "Olimpia Grudziądz": 5323,

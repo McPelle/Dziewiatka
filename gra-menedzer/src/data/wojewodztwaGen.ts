@@ -4,10 +4,10 @@
 // data/nazwyLigOficjalne.ts, ui/NowaGra.tsx, ui/PrzegladLig.tsx (haki opisane w scripts/wojewodztwa/README.md).
 export type KodZpnGen = "PKR" | "SWK";
 export type RegionZpnGen = "podkarpackie" | "swietokrzyskie";
-export interface WojGen { woj: string; prefiks: string; etykieta: string; kod: KodZpnGen; region: RegionZpnGen; najnizsza: string; barwy: [string, string]; sasiad?: string }
+export interface WojGen { woj: string; prefiks: string; etykieta: string; kod: KodZpnGen; region: RegionZpnGen; najnizsza: string; barwy: [string, string]; sasiad?: string; sasiadNazwa?: [string, string]; zawody?: string[]; praca?: string[] }
 export const WOJ_GEN: WojGen[] = [
-  { woj: "podkarpackie", prefiks: "Podkarpackie", etykieta: "Podkarpackie", kod: "PKR", region: "podkarpackie", najnizsza: "klasa B", barwy: ["#1d5b3a", "#f2c200"], sasiad: "Ukraina" },
-  { woj: "świętokrzyskie", prefiks: "Świętokrzyskie", etykieta: "Świętokrzyskie", kod: "SWK", region: "swietokrzyskie", najnizsza: "klasa B", barwy: ["#1f5aa6", "#f2c200"] },
+  { woj: "podkarpackie", prefiks: "Podkarpackie", etykieta: "Podkarpackie", kod: "PKR", region: "podkarpackie", najnizsza: "klasa B", barwy: ["#1d5b3a", "#f2c200"], sasiad: "Ukraina", sasiadNazwa: ["Ukrainy", "ukraińskim"], zawody: ["mechanik lotniczy", "pracownik rafinerii", "hutnik szkła", "rolnik"], praca: ["w zakładach lotniczych", "w rafinerii", "w hucie szkła", "w przetwórni mleka", "w fabryce mebli"] },
+  { woj: "świętokrzyskie", prefiks: "Świętokrzyskie", etykieta: "Świętokrzyskie", kod: "SWK", region: "swietokrzyskie", najnizsza: "klasa B", barwy: ["#1f5aa6", "#f2c200"], zawody: ["pracownik kamieniołomu", "pracownik cementowni", "sadownik", "rolnik"], praca: ["w kamieniołomie", "w cementowni", "w zakładzie wapienniczym", "w sadzie owocowym", "w odlewni"] },
 ];
 
 /** Dane ZPN w formacie engine/zpn.ts (DaneZpn). Źródła regulaminów w komentarzach; braki — w raporcie generatora. */

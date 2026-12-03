@@ -12,6 +12,7 @@ import { IMIONA } from "../data/nazwy";
 import type { StanGry, Zawodnik } from "./types";
 import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
 
+import { WOJ_GEN } from "../data/wojewodztwaGen";
 type Pamiec = { dlugTyg?: number; solid?: number; ubezp?: number; godziny?: number; minPlaca?: number };
 const pam = (s: StanGry): Pamiec => ((s as unknown as { _lista2?: Pamiec })._lista2 ??= {});
 
@@ -465,6 +466,7 @@ function jestDerbyLok(s: StanGry, a: string, b: string): boolean { const ka = s.
 type Pamiec9 = { wycof?: { id: string; sezon: number; od: number; jesien: boolean }; spiker?: number; sparing?: number };
 const pam9 = (s: StanGry): Pamiec9 => ((s as unknown as { _lista2i?: Pamiec9 })._lista2i ??= {});
 const SASIAD: Partial<Record<string, [string, string]>> = {
+  ...Object.fromEntries(WOJ_GEN.filter((w) => w.sasiadNazwa).map((w) => [w.kod, w.sasiadNazwa as [string, string]])), // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   DOL: ["Czech", "czeskim"], OPO: ["Czech", "czeskim"], SLA: ["Czech", "czeskim"], MZPN: ["Słowacji", "słowackim"],
   LUB: ["Niemiec", "niemieckim"], ZZPN: ["Niemiec", "niemieckim"], POD: ["Litwy", "litewskim"], WM: ["Litwy", "litewskim"],
 };

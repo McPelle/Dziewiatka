@@ -407,7 +407,17 @@
   "klub": "LKS Polonia Gorzędów 1949",
   "url": "https://www.europlan-online.de/boisko-w-gorzae%2599dowie/stadion-76622.html"
  },
- "3992": {},
+ "3992": {
+  "pojemnosc": 250,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion Miejski w Sulejowie",
+  "adres": "Konecka 45, 97-330 Sulejów",
+  "klub": "MGKS Skalnik w Sulejowie",
+  "url": "https://www.europlan-online.de/stadion-miejski-w-sulejowie/stadion-50999.html"
+ },
  "3956": {
   "pojemnosc": 1500,
   "siedzace": null,
@@ -1126,7 +1136,17 @@
   "klub": "LKS Radzice",
   "url": "https://www.europlan-online.de/boisko-lks-radzice-du%25C5%25BCe/stadion-80476.html"
  },
- "7459": {},
+ "7459": {
+  "pojemnosc": 250,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion Miejski w Sulejowie",
+  "adres": "Konecka 45, 97-330 Sulejów",
+  "klub": "MGKS Skalnik w Sulejowie",
+  "url": "https://www.europlan-online.de/stadion-miejski-w-sulejowie/stadion-50999.html"
+ },
  "4093": {
   "pojemnosc": 350,
   "siedzace": null,
@@ -1547,7 +1567,17 @@
  },
  "4141": {},
  "4035": {},
- "4143": {},
+ "4143": {
+  "pojemnosc": 500,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "vorhanden, ungenutzt",
+  "oswietlenie": "nein",
+  "obiekt": "Boisko w Głuchowie",
+  "adres": "Sportowa 6, 64-020 Głuchowo",
+  "klub": "LZS Głuchowo",
+  "url": "https://www.europlan-online.de/boisko-w-g%25C5%2582uchowie/stadion-100653.html"
+ },
  "4033": {},
  "4037": {},
  "4150": {},
@@ -1658,7 +1688,17 @@
   "klub": "LKS Świnice Warckie",
   "url": "https://www.europlan-online.de/stadion-w-%25C5%259Awinicach-warckich/stadion-79599.html"
  },
- "4102": {},
+ "4102": {
+  "pojemnosc": 400,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Boisko w Grabowcu",
+  "adres": "Górna, 22-425 Grabowiec",
+  "klub": "ehemals GKS Victoria Grabowiec",
+  "url": "https://www.europlan-online.de/boisko-w-grabowcu/stadion-78657.html"
+ },
  "4236": {},
  "4123": {
   "pojemnosc": 100,
@@ -1787,7 +1827,17 @@
  "4095": {},
  "9939": {},
  "4210": {},
- "3962": {},
+ "3962": {
+  "pojemnosc": 310,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion w Mierzynie",
+  "adres": "Długa 20, 72-006 Mierzyn",
+  "klub": "GKS Mierzynianka Mierzyn",
+  "url": "https://www.europlan-online.de/stadion-w-mierzynie/stadion-49305.html"
+ },
  "4207": {
   "pojemnosc": 450,
   "siedzace": null,
@@ -2023,7 +2073,17 @@
  "3977": {},
  "9934": {},
  "4145": {},
- "9570": {},
+ "9570": {
+  "pojemnosc": 550,
+  "siedzace": null,
+  "nawierzchnia": "Naturrasen",
+  "biezn": "nicht vorhanden",
+  "oswietlenie": "nein",
+  "obiekt": "Stadion Miejski Jordan Jordanów",
+  "adres": "Kolejowa 79, 34-240 Jordanów",
+  "klub": "LKS Jordan Jordanów",
+  "url": "https://www.europlan-online.de/stadion-miejski--jordan-jordan%25C3%25B3w/stadion-93454.html"
+ },
  "9935": {
   "pojemnosc": 500,
   "siedzace": null,

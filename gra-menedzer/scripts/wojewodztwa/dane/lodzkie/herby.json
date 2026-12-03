@@ -50,11 +50,13 @@
  "8634": {
   "status": "nowy",
   "klucz": "8634",
-  "zrodlo": "https://static.regiowyniki.pl/flags/8634.jpg",
+  "zrodlo": "pl.wikipedia: GKS Bełchatów — plik Stadion GKS Bełchatów (Poland).JPG",
+  "zrodloTyp": "wiki",
   "kolory": [
-   "#109030",
-   "#f0f090"
-  ]
+   "#909090",
+   "#709050"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/8634.jpg"
  },
  "375": {
   "status": "nowy",
@@ -113,11 +115,13 @@
  "3979": {
   "status": "nowy",
   "klucz": "3979",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3979.jpg",
+  "zrodlo": "pl.wikipedia: Stal Głowno — plik Kasa biletowa na stadionie Stali Głowno.JPG",
+  "zrodloTyp": "wiki",
   "kolory": [
-   "#f0d010",
-   "#301010"
-  ]
+   "#707050",
+   "#303030"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3979.jpg"
  },
  "7799": {
   "status": "nowy",
@@ -584,11 +588,13 @@
  "3966": {
   "status": "nowy",
   "klucz": "3966",
-  "zrodlo": "https://static.regiowyniki.pl/flags/3966.jpg",
+  "zrodlo": "pl.wikipedia: Start Brzeziny — plik POL Brzeziny COA.svg",
+  "zrodloTyp": "wiki",
   "kolory": [
-   "#303030",
-   "#f03030"
-  ]
+   "#f0f0f0",
+   "#101010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/3966.jpg"
  },
  "3964": {
   "status": "nowy",
@@ -845,11 +851,13 @@
  "4128": {
   "status": "nowy",
   "klucz": "4128",
-  "zrodlo": "https://static.regiowyniki.pl/flags/4128.jpg",
+  "zrodlo": "pl.wikipedia: Jagiellonia Tuszyn — plik Herb_Jagiellonia_Tuszyn.png",
+  "zrodloTyp": "wiki",
   "kolory": [
    "#f0f0f0",
-   "#b0b050"
-  ]
+   "#109010"
+  ],
+  "poprzednieZrodlo": "https://static.regiowyniki.pl/flags/4128.jpg"
  },
  "6918": {
   "status": "nowy",
@@ -963,7 +971,14 @@
   ]
  },
  "9571": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9571",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "4097": {
   "status": "nowy",
@@ -1263,7 +1278,14 @@
   ]
  },
  "4188": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "4188",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "4012": {
   "status": "nowy",
@@ -1365,7 +1387,14 @@
   ]
  },
  "4199": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "4199",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "6578": {
   "status": "nowy",
@@ -1734,10 +1763,24 @@
   ]
  },
  "8445": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "8445",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "9912": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9912",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "9911": {
   "status": "brak"
@@ -1752,7 +1795,14 @@
   ]
  },
  "10061": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "10061",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "4115": {
   "status": "nowy",
@@ -1917,7 +1967,14 @@
   ]
  },
  "9918": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9918",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "8447": {
   "status": "nowy",
@@ -1995,7 +2052,14 @@
   "status": "brak"
  },
  "4219": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "4219",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "4220": {
   "status": "nowy",
@@ -2034,7 +2098,14 @@
   ]
  },
  "9939": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9939",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "4210": {
   "status": "nowy",
@@ -2145,7 +2216,14 @@
   ]
  },
  "9937": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9937",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "4004": {
   "status": "nowy",
@@ -2220,7 +2298,14 @@
   ]
  },
  "6583": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "6583",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "4169": {
   "status": "nowy",
@@ -2421,7 +2506,14 @@
   ]
  },
  "4065": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "4065",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "4185": {
   "status": "nowy",
@@ -2442,7 +2534,14 @@
   ]
  },
  "9240": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9240",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "4062": {
   "status": "nowy",
@@ -2454,7 +2553,14 @@
   ]
  },
  "4182": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "4182",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "8947": {
   "status": "nowy",
@@ -2475,7 +2581,14 @@
   ]
  },
  "9303": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9303",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "4142": {
   "status": "nowy",
@@ -2496,7 +2609,14 @@
   ]
  },
  "9934": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9934",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "4145": {
   "status": "nowy",
@@ -2508,7 +2628,14 @@
   ]
  },
  "9570": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9570",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "9935": {
   "status": "nowy",
@@ -2547,7 +2674,14 @@
   ]
  },
  "9311": {
-  "status": "brak"
+  "status": "nowy",
+  "klucz": "9311",
+  "zrodlo": "https://static.regiowyniki.pl/flags/0.jpg",
+  "zrodloTyp": "regiowyniki-idMeczowe",
+  "kolory": [
+   "#303030",
+   "#707070"
+  ]
  },
  "9079": {
   "status": "nowy",

@@ -644,7 +644,7 @@ export const DOL_B_WALBRZYCH3: KlubDane[] = [
   k("Płomień Sokolniki", "Sokolniki", "PS4", "Boisko - Radzików", "Radzików 52 (DK8)"),
   k("Czarni Sieniawka", "Sieniawka", "CS2", "Boisko LKS Czarni", "Sieniawka"),
   k("Piławianka II Piława Górna", "Piława Górna", "PPG2", "Stadion Miejski", "Piastowska 15, Piława Górna"),
-  k("Tarnovia Tarnów", "Tarnów", "TT", "Boisko LZS Tarnovia", "Tarnów 21a"),
+  k("Tarnovia Tarnów (k. Ząbkowic Śląskich)", "Tarnów", "TTZ", "Boisko LZS Tarnovia", "Tarnów 21a"), // wieś Tarnów, gm. Ząbkowice Śląskie — nie Tarnovia Tarnów (Małopolska)
   k("Wieża Rudnica", "Rudnica", "WR2", "Boisko KS Wieża", "Rudnica"),
   k("LKS Gilów", "Gilów", "LG", "Arena Gilów", "Gilów 43"),
   k("Przedborowianka Przedborowa", "Przedborowa", "PP5", "Boisko KS Przedborowianka", "Przedborowa 130"),

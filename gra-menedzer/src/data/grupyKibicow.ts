@@ -4100,9 +4100,6 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ]
  },
  "Unia Gniewkowo": {
-  "zgody": [
-   "Noteć Łabiszyn"
-  ],
   "kosy": [
    "Sparta Brodnica",
    "Kujawiak Kowal",
