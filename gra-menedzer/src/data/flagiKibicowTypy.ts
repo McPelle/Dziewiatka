@@ -12,6 +12,8 @@ export type UkladFlagi =
   | "szachownica"; // szachownica k[0]/k[1]
 /** Kształt / rodzaj: płot (podłużna na ogrodzenie), sektorówka (duża, nad sektorem), transparent (napis na płótnie), kij (flaga na drzewcu). */
 export type KsztaltFlagi = "plot" | "sektorowka" | "transparent" | "kij";
+/** Krój napisu odczytany ze zdjęcia: gotyk (litery łamane), pedzel (malowane pędzlem), skrypt (pisane); brak = blokowe. */
+export type FontFlagi = "gotyk" | "pedzel" | "skrypt";
 export type TypFlagiRealnej = "ekipa" | "grupa" | "fanklub" | "haslo" | "klub" | "dzielnica";
 export interface FlagaRealna {
   /** napis dokładnie jak na fladze (pisownia, wielkość liter); wulgaryzmy zamaskowane */
@@ -25,4 +27,6 @@ export interface FlagaRealna {
   ks?: KsztaltFlagi;
   /** symbol na fladze rysowany generatorem: herb klubu, korona, gwiazda, kotwica, gryf… */
   sym?: string;
+  /** krój pisma napisu (fonty OFL: src/ui/zasoby/fontyFlag.ts) */
+  font?: FontFlagi;
 }

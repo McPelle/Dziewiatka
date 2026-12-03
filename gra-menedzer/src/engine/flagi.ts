@@ -8,7 +8,7 @@ import { barwyKlubu } from "../data/barwy";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { flagiRealneKlubu, pierwszaDruzyna, wczytajFlagiKibicow } from "./flagiRealne";
-import type { FlagaRealna, KsztaltFlagi, UkladFlagi } from "../data/flagiKibicowTypy";
+import type { FlagaRealna, FontFlagi, KsztaltFlagi, UkladFlagi } from "../data/flagiKibicowTypy";
 void wczytajFlagiKibicow(); // prawdziwe flagi (scripts/kibice/flagi) — osobna część paczki, ładowana w tle
 
 export const DZIELNICE: Record<string, string[]> = {
@@ -67,14 +67,14 @@ const krot = (k: Klub) => k.nazwa.split(" ").filter((w) => w.length > 2 && !/^(K
 
 export type TypFlagi = "klub" | "ekipa" | "dzielnica" | "fanklub" | "grupa" | "zgoda" | "haslo";
 /** Wygląd prawdziwej flagi odczytany ze źródła (układ pól, kolory, kolor napisu, kształt, symbol) — rysuje ui/flagaRysunek.ts. */
-export interface WygladFlagi { u: UkladFlagi; k: string[]; n?: string; ks?: KsztaltFlagi; sym?: string }
+export interface WygladFlagi { u: UkladFlagi; k: string[]; n?: string; ks?: KsztaltFlagi; sym?: string; font?: FontFlagi }
 export interface Flaga { tekst: string; typ: TypFlagi; kolory: [string, string]; kolory2?: [string, string] /* flaga zgody: druga połowa w barwach zgody */; wyglad?: WygladFlagi; realna?: boolean }
 const klucz = (t: string) => t.toUpperCase().replace(/^(FANKLUB|FAN CLUB|FC)\s+/, "").replace(/[^0-9A-ZĄĆĘŁŃÓŚŹŻ]/g, ""); // „FANKLUB WIZNA” = flaga „WIZNA”
 /** Prawdziwa flaga z danych → Flaga gry (kolory brzegowe dla starych rysowników: tło + pasy). */
 function flagaZDanych(f: FlagaRealna, kolory: [string, string]): Flaga {
   const k = f.k?.length ? f.k : f.typ === "ekipa" ? ["#0b0b0b", kolory[0]] : f.typ === "fanklub" ? [kolory[1], kolory[0]] : [kolory[0], kolory[1]];
   const u: UkladFlagi = f.u ?? (k.length >= 3 ? "pasy_poziom" : "obszycie");
-  return { tekst: f.t, typ: f.typ as TypFlagi, kolory: [k[0], k[1] ?? k[0]], wyglad: { u, k, n: f.n, ks: f.ks, sym: f.sym }, realna: true };
+  return { tekst: f.t, typ: f.typ as TypFlagi, kolory: [k[0], k[1] ?? k[0]], wyglad: { u, k, n: f.n, ks: f.ks, sym: f.sym, font: f.font }, realna: true };
 }
 export interface KulturaTrybun { mlyn: string; gniazdowy: boolean; grupy: string[]; flagi: Flaga[]; pirotechnika: number /* 0–1 skłonność */; zgody?: string[]; realne?: boolean }
 

@@ -96,7 +96,7 @@ def main():
                 lista.append(w)
         for w in odczyt.get(n, {}).get("flagi", []):
             w = dict(w)
-            assert w.get("u", "obszycie") in UKLADY and w.get("ks", "plot") in KSZTALTY, (n, w)
+            assert w.get("u", "obszycie") in UKLADY and w.get("ks", "plot") in KSZTALTY and w.get("font", "gotyk") in ("gotyk", "pedzel", "skrypt"), (n, w)
             w.setdefault("zrodlo", odczyt[n].get("raport"))
             w.setdefault("data_zrodla", odczyt[n].get("data"))
             w.setdefault("obraz", odczyt[n].get("zdjecia"))
@@ -114,7 +114,7 @@ def main():
         json.dump({"opis": "Prawdziwe flagi kibiców (napisy, kolory, układ) — źródła publiczne, bez logowania. Każdy wpis: zrodlo (URL), data_zrodla "
                            "(data meczu/stan karty), odczyt (data odczytu), wyglad (z czego odczytano wygląd). Gra używa tylko danych (src/data/flagiKibicow.ts); "
                            "zdjęć nie kopiujemy — flagi rysuje generator.", "odczyt": DZIS, "kluby": wynik, "pominiete": pomin}, f, ensure_ascii=False, indent=1)
-    POLA = ("t", "typ", "k", "n", "u", "ks", "sym")
+    POLA = ("t", "typ", "k", "n", "u", "ks", "sym", "font")
     wiersze = []
     for n in sorted(wynik):
         fl = [{p: w[p] for p in POLA if w.get(p)} for w in wynik[n]]

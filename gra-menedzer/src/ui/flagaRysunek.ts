@@ -5,6 +5,24 @@ import type { Flaga, WygladFlagi } from "../engine/flagi";
 
 export interface Pole { x: number; y: number; w: number; h: number; kolor: string; ksztalt?: "prost" | "ukos" | "krzyz" }
 /** Proporcje (szer./wys.) wg kształtu: płot 4:1, transparent 6:1, sektorówka 3:2, kij 3:2. */
+// Fonty napisów (OFL, src/ui/zasoby/fontyFlag.ts) — wczytywane leniwie przy pierwszej fladze z krojem gotyk/pędzel/skrypt;
+// po wczytaniu rysunki czekające (tekstury 3D) są odświeżane przez naFontyFlag.
+const RODZINA: Record<string, string> = { gotyk: "FlagaGotyk", pedzel: "FlagaPedzel", skrypt: "FlagaSkrypt" };
+let fontyGotowe = false, fontyStart: Promise<void> | null = null;
+const czekajace: (() => void)[] = [];
+export const fontyFlagGotowe = () => fontyGotowe;
+export function wczytajFontyFlag(): Promise<void> {
+  if (fontyStart) return fontyStart;
+  if (typeof document === "undefined" || typeof FontFace === "undefined") return (fontyStart = Promise.resolve());
+  fontyStart = import("./zasoby/fontyFlag").then(async ({ FONTY_FLAG }) => {
+    for (const v of Object.values(FONTY_FLAG)) { const ff = new FontFace(v.rodzina, `url(data:font/woff;base64,${v.woff})`); await ff.load(); (document as any).fonts.add(ff); }
+    fontyGotowe = true; czekajace.splice(0).forEach((cb) => cb());
+  }).catch(() => { fontyGotowe = true; czekajace.splice(0); });
+  return fontyStart;
+}
+/** Odrysuj po wczytaniu fontów (tylko gdy flaga ma krój i fonty jeszcze nie są gotowe). */
+export function naFontyFlag(f: Pick<Flaga, "wyglad">, cb: () => void) { if (f.wyglad?.font && !fontyGotowe) { czekajace.push(cb); void wczytajFontyFlag(); } }
+export const rodzinaFontu = (font?: string) => (font ? RODZINA[font] : undefined);
 export const proporcjaFlagi = (f: Pick<Flaga, "wyglad">) => ({ plot: 4, transparent: 6, sektorowka: 1.5, kij: 1.5 })[f.wyglad?.ks ?? "plot"];
 
 /** Wygląd z danych albo domyślny (tło kolory[0], obszycie kolory[1], połowa w barwach zgody). */
@@ -69,7 +87,8 @@ export function rysujFlage(g: CanvasRenderingContext2D, f: Flaga, W: number, H: 
   if (w.sym) { const r = Math.min(H * 0.36, W * 0.07); symbol(g, w.sym, W * 0.02 + r * 1.1, H * 0.5, r, w.k[0], w.k[1] ?? kolorNapisu(w)); x0 = W * 0.02 + r * 2.3; }
   const t = f.tekst.slice(0, 64), sz = W - x0 - W * 0.04;
   let r = Math.round(H * (w.ks === "transparent" ? 0.62 : 0.5));
-  const font = () => `bold ${r}px Arial, sans-serif`;
+  const rodz = rodzinaFontu(w.font); if (rodz && !fontyGotowe) void wczytajFontyFlag();
+  const font = () => (rodz ? `${r}px "${rodz}", Arial, sans-serif` : `bold ${r}px Arial, sans-serif`);
   g.font = font(); while (g.measureText(t).width > sz && r > 8) { r -= 1; g.font = font(); }
   // długi napis (hasło na transparencie) — w dwóch wierszach, jak na prawdziwej fladze, zamiast drobnych liter
   const sl = t.split(" "), dwa = r < H * 0.3 && sl.length > 2;

@@ -30,6 +30,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
       if (f.n && !HEX.test(f.n)) bledy.push(`${n}: kolor napisu ${f.n}`);
       if (f.u && !UKLADY.has(f.u)) bledy.push(`${n}: układ ${f.u}`);
       if (f.ks && !KSZ.has(f.ks)) bledy.push(`${n}: kształt ${f.ks}`);
+      if (f.font && !["gotyk", "pedzel", "skrypt"].includes(f.font)) bledy.push(`${n}: font ${f.font}`);
       const z = zr[n]?.find((x) => x.t === f.t);
       if (!z?.zrodlo?.startsWith("http") || !z.odczyt) bledy.push(`${n}: „${f.t}” bez źródła/daty`);
       else if (z.wyglad.startsWith("odczyt ze zdj")) zObr++;

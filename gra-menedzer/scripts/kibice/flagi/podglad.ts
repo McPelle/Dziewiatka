@@ -5,12 +5,12 @@
 import * as THREE from "three";
 import { kulturaTrybun } from "../../../src/engine/flagi";
 import { wczytajFlagiKibicow } from "../../../src/engine/flagiRealne";
-import { rysujFlage, proporcjaFlagi } from "../../../src/ui/flagaRysunek";
+import { rysujFlage, proporcjaFlagi, wczytajFontyFlag } from "../../../src/ui/flagaRysunek";
 import { SCIEZKI } from "../../../src/data/sciezki";
 
 declare const window: any;
 (async () => {
-  await wczytajFlagiKibicow();
+  await wczytajFlagiKibicow(); await wczytajFontyFlag();
   const nazwy: string[] = (new URLSearchParams(location.search).get("kluby") ?? "Lech Poznań").split(";");
   const tryb = new URLSearchParams(location.search).get("tryb") ?? "3d";
   const kluby = nazwy.map((n) => {
