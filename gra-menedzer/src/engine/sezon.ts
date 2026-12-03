@@ -2512,10 +2512,16 @@ function nowySezonWlasciwy(s: StanGry) {
   // samej grupy, schodzą klasę niżej (klasa C / inna grupa podokręgu — poza symulacją); miejsce zajmuje nowe zgłoszenie z okręgu.
   {
     const ost = s.ligi.length - 1;
-    const rez = nowe[ost].filter((id) => { const k = s.kluby[id]; return !!k?.rezerwaDla && id !== s.mojKlub && nowe[ost].includes(k.rezerwaDla); });
+    const rez = nowe[ost].filter((id) => { const k = s.kluby[id]; return !!k?.rezerwaDla && nowe[ost].includes(k.rezerwaDla); });
     if (rez.length) {
       nowe[ost] = nowe[ost].filter((x) => !rez.includes(x));
-      for (const id of rez) { if (!wychodza.includes(id)) wychodza.push(id); wiadomosc(s, `⚖ ${s.kluby[id].nazwa} schodzi klasę niżej — pierwszy zespół gra w ${dopKlubu(s.ligi[ost].nazwa)} (PZPN IX/140 § 2 ust. 7–8: dwa zespoły klubu nie mogą grać w jednej klasie).`); }
+      for (const id of rez) {
+        if (id === s.mojKlub) { // Twoje rezerwy schodzą do klasy, której gra nie rozgrywa — jak spadek do ligi innego okręgu
+          s.kluby[id].pozaPiramida = true;
+          s.wypadlZPiramidy = `${s.kluby[id].nazwa} schodzi klasę niżej — pierwszy zespół spadł do ${dopKlubu(s.ligi[ost].nazwa)} (PZPN IX/140 § 2 ust. 7–8)`;
+          continue;
+        }
+        if (!wychodza.includes(id)) wychodza.push(id); wiadomosc(s, `⚖ ${s.kluby[id].nazwa} schodzi klasę niżej — pierwszy zespół gra w ${dopKlubu(s.ligi[ost].nazwa)} (PZPN IX/140 § 2 ust. 7–8: dwa zespoły klubu nie mogą grać w jednej klasie).`); }
       const typowa = s.rozmiaryStart?.[ost] ?? tabele[ost].length;
       if (LICZEBNOSC_STALA && nowe[ost].length < typowa) nowe[ost] = nowe[ost].concat(uzupelnijLige(s, ost, typowa - nowe[ost].length));
     }

@@ -1,0 +1,115 @@
+// Most generatora pucharów z silnikiem gry (engine/puchar.ts): skład STS PP wg regulaminu, kluby-goście (zdobywcy PP ZPN
+// i drużyny spoza świata gry), schemat rundy wstępnej, koszyki I rundy, zwycięzcy innych podokręgów i terminy rund (kolejki).
+import { dateKolejki, kalendarzSzczebla, rokJesieni } from "../kalendarz";
+import { generujStadion, nadajNumery, noweId, nowyZawodnik } from "../swiat";
+import { zpnSciezki } from "../zpn";
+import type { Klub, StanGry } from "../types";
+import { skladSts, type SkladSts } from "./centralny";
+import { zapisKraju, zdobywcyZpnDoSts } from "./kraj";
+import { pucharWojewodzki } from "./wojewodzki";
+import { ziarnoPucharow } from "./model";
+import { datyRundZpn, kolejkiDlaDat, oknaSts, srodaTygodnia } from "./terminy";
+import type { Druzyna } from "./typy";
+
+const cache = new Map<string, SkladSts | null>();
+/** Skład STS PP bieżącego sezonu (null, gdy brak tabel poprzedniego sezonu — wtedy silnik zostaje przy dawnym podziale). */
+export function skladBiezacy(s: StanGry): SkladSts | null {
+  const k = `${ziarnoPucharow(s)}|${s.sezon}|${s.mojKlub}`; if (cache.has(k)) return cache.get(k)!;
+  let out: SkladSts | null = null;
+  try {
+    const zpPoprz = zapisKraju(s)[rokJesieni(s.sezon) - 1]?.sts?.zw ?? (rokJesieni(s.sezon) === 2026 ? "Górnik Zabrze" : s.superpuchar && rokJesieni(s.superpuchar.sezon) === rokJesieni(s.sezon) - 1 ? undefined : undefined);
+    const sk = skladSts(s, s.sezon, zdobywcyZpnDoSts(s, s.sezon), zpPoprz);
+    out = sk.wstepna.length === 11 && sk.zpn.length >= 1 ? sk : null;
+  } catch { out = null; }
+  cache.set(k, out); if (cache.size > 6) cache.delete(cache.keys().next().value!);
+  return out;
+}
+const nazwa = (s: StanGry, id: string) => s.kluby[id]?.nazwa;
+/** Runda wejścia do STS PP wg składu (0 wstępna, 1 I runda, 2 1/16; 99 — klub nie jest uprawniony w tym sezonie). null = brak składu. */
+export function rundaWejscia(s: StanGry, id: string): number | null {
+  const sk = skladBiezacy(s); if (!sk) return null; const n = nazwa(s, id);
+  if (sk.uefa.some((d) => d.nazwa === n)) return 2;
+  if (sk.wstepna.some(([a, b]) => a.nazwa === n || b.nazwa === n)) return 0;
+  if (sk.pierwsza.some((d) => d.nazwa === n) || sk.zpn.some((d) => d.nazwa === n)) return 1;
+  return 99;
+}
+
+/** Klub w świecie gry dla drużyny generatora: istniejący (po nazwie) albo gość z kadrą na swoim szczeblu (z DNA). */
+export function klubDlaDruzyny(s: StanGry, d: Druzyna): string {
+  if (d.id && s.kluby[d.id]) return d.id;
+  const by = Object.values(s.kluby).find((k) => k.nazwa === d.nazwa && !k.pozaLiga); if (by) return by.id;
+  const id = noweId(s, "k"); const poziom = Math.min(9, Math.max(1, d.poziom));
+  const st = generujStadion(d.miasto || d.nazwa, poziom, 0.15);
+  const k: Klub = { id, poziom, adres: "", nazwa: d.nazwa, skrot: d.nazwa.replace(/^(KS|LKS|GKS|MKS|KKS)\s+/, "").slice(0, 3).toUpperCase(), miasto: d.miasto, woj: d.woj,
+    zawodnicy: [], prawdziwy: false, pozaPiramida: true, renoma: Math.max(0.05, 0.5 - poziom * 0.05), kasa: 20000, stadion: st.stadion, pojemnosc: st.pojemnosc,
+    obiekty: { gastronomia: 0, parking: 0, sklep: 0 } } as Klub;
+  (k as Klub & { goscPP?: number }).goscPP = s.sezon;
+  s.kluby[id] = k;
+  for (const [poz, n] of [["BR", 2], ["OBR", 6], ["POM", 6], ["NAP", 4]] as const) for (let j = 0; j < n; j++) { const z = nowyZawodnik(s, poziom, poz); z.klubId = id; k.zawodnicy.push(z.id); }
+  nadajNumery(s, k);
+  return id;
+}
+/** Usuwa kluby-gości z poprzednich sezonów (z ich zawodnikami), których nie ma w bieżących pucharach. */
+export function sprzatnijGosci(s: StanGry, zostaw: Set<string>) {
+  for (const [id, k] of Object.entries(s.kluby)) {
+    const g = (k as Klub & { goscPP?: number }).goscPP; if (g == null || g === s.sezon || zostaw.has(id) || id === s.mojKlub) continue;
+    for (const z of k.zawodnicy) if (s.zawodnicy[z]?.klubId === id && !s.wolni.includes(z)) delete s.zawodnicy[z];
+    delete s.kluby[id];
+  }
+}
+/** Id wszystkich uczestników STS PP (z gośćmi) z rundą wejścia. */
+export function uczestnicyCentralni(s: StanGry): { id: string; runda: number }[] {
+  const sk = skladBiezacy(s); if (!sk) return [];
+  const out: { id: string; runda: number }[] = [];
+  for (const [a, b] of sk.wstepna) out.push({ id: klubDlaDruzyny(s, a), runda: 0 }, { id: klubDlaDruzyny(s, b), runda: 0 });
+  for (const d of [...sk.pierwsza, ...sk.zpn]) out.push({ id: klubDlaDruzyny(s, d), runda: 1 });
+  for (const d of sk.uefa) out.push({ id: klubDlaDruzyny(s, d), runda: 2 });
+  return out;
+}
+/** Rywal i gospodarz w rundzie wstępnej (stały schemat pkt 4.2): [gospodarz, gość] pary zawierającej klub. */
+export function paraWstepna(s: StanGry, id: string): [string, string] | null {
+  const sk = skladBiezacy(s); if (!sk) return null; const n = nazwa(s, id);
+  const p = sk.wstepna.find(([a, b]) => a.nazwa === n || b.nazwa === n); if (!p) return null;
+  return [klubDlaDruzyny(s, p[0]), klubDlaDruzyny(s, p[1])];
+}
+/** Kolejność losowania par rundy STS PP: wstępna — schemat; I runda — zdobywcy PP ZPN (koszyk I) z rywalami z koszyka II. */
+export function ulozPary(s: StanGry, runda: number, lista: string[]): string[] {
+  const sk = skladBiezacy(s); if (!sk) return lista;
+  if (runda === 0) {
+    const out: string[] = []; const zost = new Set(lista);
+    for (const [a, b] of sk.wstepna) { const ia = lista.find((x) => nazwa(s, x) === a.nazwa), ib = lista.find((x) => nazwa(s, x) === b.nazwa); if (ia && ib) { out.push(ia, ib); zost.delete(ia); zost.delete(ib); } }
+    return [...out, ...zost];
+  }
+  if (runda === 1) {
+    const zpn = new Set(sk.zpn.map((d) => d.nazwa));
+    const k1 = lista.filter((x) => zpn.has(nazwa(s, x) ?? "")), k2 = lista.filter((x) => !zpn.has(nazwa(s, x) ?? ""));
+    const out: string[] = []; for (const z of k1) { const g = k2.shift(); if (g) out.push(z, g); else out.push(z); }
+    return [...out, ...k2];
+  }
+  return lista;
+}
+export const zdobywcaZpnWStsPP = (s: StanGry, id: string) => !!skladBiezacy(s)?.zpn.some((d) => d.nazwa === nazwa(s, id));
+
+/** Zwycięzcy pozostałych podokręgów/stref (etap I) regionu gracza wg generatora → kluby gry (goście, gdy spoza świata gry). */
+export function awansZInnychOkregow(s: StanGry, mojOkreg: string | undefined): string[] {
+  const kod = zpnSciezki(s.sciezka).kod;
+  const w = pucharWojewodzki(s, kod, s.sezon, ziarnoPucharow(s), { obronca: (s as unknown as { _ppObronca?: string })._ppObronca ? s.kluby[(s as unknown as { _ppObronca: string })._ppObronca]?.nazwa : undefined });
+  const pierwsza = w.rundy.find((r) => r.etap === "woj" && w.rundy.some((x) => x.etap === "podokreg"));
+  if (!pierwsza) return [];
+  const klucze = new Set([...pierwsza.mecze.flatMap((m) => [m.dom.klucz, m.gosc.klucz]), ...pierwsza.wolnyLos]);
+  const wejscie = new Set(pierwsza.wchodza);
+  const out: string[] = [];
+  for (const r of w.rundy) if (r.etap === "podokreg" && r.okreg !== mojOkreg) for (const m of r.mecze) for (const d of [m.dom, m.gosc]) if (klucze.has(d.klucz) && !wejscie.has(d.klucz) && d.klasa !== "NZ") { const id = klubDlaDruzyny(s, d); if (!out.includes(id)) out.push(id); }
+  return out;
+}
+
+/** Kolejki ligowe gracza dla rund pucharu wg realnych terminów (STS PP — terminarz PZPN; PP ZPN — kalendarz związku). */
+export function harmonogramWgDat(s: StanGry, centralny: boolean, start: number, ile: number, ileI: number): number[] | null {
+  const poziom = s.kluby[s.mojKlub]?.poziom ?? 1; const liga = s.ligi[poziom - 1]; if (!liga) return null;
+  const kolejek = liga.terminarz.length; if (kolejek < ile + 1) return null;
+  const kal = kalendarzSzczebla(liga.nazwa, poziom);
+  const daty = centralny ? oknaSts(s.sezon).slice(start, start + ile).map(([a]) => new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1))
+    : datyRundZpn(zpnSciezki(s.sciezka).kod, s.sezon, ileI, ile - ileI);
+  return kolejkiDlaDat(daty, kolejek, (i) => dateKolejki(s.sezon, kolejek, i, kal));
+}
+export { srodaTygodnia };

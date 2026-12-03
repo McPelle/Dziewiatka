@@ -2,7 +2,7 @@
 // sezonów całego kraju (wszystkie ścieżki gry) — stała liczebność grup, kluby w swoim województwie, awanse bezpośrednie
 // i minimum spadków wg regulaminów ZPN, 3. Liga 4×18 z przypisaniem województw (VI/78).
 //
-//   npx tsx scripts/przepisy-rozgrywek/tester.ts [katalog] [--sezony 3] [--woj lodzkie,lubelskie] [--sciezek N] [--szybko] [--bez-symulacji]
+//   npx tsx scripts/przepisy-rozgrywek/tester.ts [katalog] [--sezony 3] [--woj lodzkie,lubelskie] [--sciezek N] [--sciezka wzorzec] [--szybko] [--bez-symulacji]
 //
 // Wynik: konsola + <katalog>/przepisy.md (tabela 16 województw × szczeble z zasadami i źródłami) + <katalog>/wynik.json.
 // Kod wyjścia 1, gdy są błędy (brak reguły/źródła, zmiana liczebności grupy, klub poza województwem, duplikat, złamany regulamin).
@@ -20,7 +20,8 @@ import type { StanGry } from "../../src/engine/types";
 
 const argv = process.argv.slice(2);
 const opcja = (n: string) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
-const Z_WART = new Set(["--sezony", "--woj", "--sciezek"]);
+const Z_WART = new Set(["--sezony", "--woj", "--sciezek", "--sciezka"]);
+const WZOR = opcja("--sciezka"); // tylko ścieżki o nazwie zawierającej wzorzec (symulacja; ziarna jak w pełnym przebiegu)
 const WYJ = path.resolve(argv.find((a, i) => !a.startsWith("--") && !Z_WART.has(argv[i - 1])) ?? "przepisy-wynik");
 const SZYBKO = argv.includes("--szybko");
 const SEZONY = Number(opcja("--sezony") ?? (SZYBKO ? 2 : 3));
@@ -147,8 +148,8 @@ if (!BEZ_SYM) {
     const sc = SCIEZKI.filter((x) => wojSciezki(x.nazwa) === woj);
     const wyb = SCIEZEK >= sc.length ? sc : [...new Set(Array.from({ length: SCIEZEK }, (_, k) => Math.floor((k * sc.length) / SCIEZEK)))].map((k) => sc[k]);
     const t0 = Date.now();
-    wyb.forEach((x, k) => { const w = symuluj(x, 2000 + k * 31 + klucz.length); symulacje.push(w); for (const b of w.bledy) blad(`${x.nazwa}: ${b}`); });
-    process.stderr.write(`  ${woj}: ${wyb.length} ścieżek × ${SEZONY} sezonów — ${((Date.now() - t0) / 1000).toFixed(1)} s, błędów ${wyb.reduce((a, x) => a + symulacje.find((y) => y.sciezka === x.nazwa)!.bledy.length, 0)}\n`);
+    wyb.forEach((x, k) => { if (WZOR && !x.nazwa.includes(WZOR)) return; const w = symuluj(x, 2000 + k * 31 + klucz.length); symulacje.push(w); for (const b of w.bledy) blad(`${x.nazwa}: ${b}`); });
+    process.stderr.write(`  ${woj}: ${wyb.length} ścieżek × ${SEZONY} sezonów — ${((Date.now() - t0) / 1000).toFixed(1)} s, błędów ${wyb.reduce((a, x) => a + (symulacje.find((y) => y.sciezka === x.nazwa)?.bledy.length ?? 0), 0)}\n`);
   }
 }
 

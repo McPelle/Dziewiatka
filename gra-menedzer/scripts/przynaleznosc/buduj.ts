@@ -30,6 +30,9 @@ const RECZNE: Record<string, { terc: string; zrodlo: string }> = {
   "Witniczanka Witnica": { terc: "3206063", zrodlo: "Witnica (gm. Moryń, pow. gryfiński) — klasa A ZZPN gr. III" },
   "Warta Pławno": { terc: "1012032", zrodlo: "Pławno (gm. Gidle, pow. radomszczański, łódzkie) — klub gra w Śl. ZPN (Częstochowa)" },
   "LZS Olesno": { terc: "1204052", zrodlo: "Olesno (pow. dąbrowski) — klasa B Żabno" },
+  "LKS Zagórzany": { terc: "1205042", zrodlo: "Zagórzany (gm. Gorlice, pow. gorlicki) — okręgówka Nowy Sącz-Gorlice" },
+  "Orkan Niedźwiedź": { terc: "1207102", zrodlo: "Niedźwiedź (pow. limanowski) — okręgówka Limanowa-Podhale" },
+  "Dunajec Zbylitowska Góra": { terc: "1216092", zrodlo: "Zbylitowska Góra (gm. Tarnów, pow. tarnowski) — okręgówka Żabno-Tarnów" },
   "MKP Szlachta": { terc: "2213072", zrodlo: "Szlachta (gm. Osieczna, pow. starogardzki)" },
 };
 
