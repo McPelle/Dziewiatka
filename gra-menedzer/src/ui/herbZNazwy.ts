@@ -43,7 +43,7 @@ export function luznyKlucz(k: string): string {
   return t.length ? t.join(" ") : bezRezerwKlucz(k);
 }
 const KRAJ_NAWIAS = /\s*\(([^()]+)\)\s*$/;
-const OPIS = /^(klub\b|beniaminek\b|wyjazd do pracy\b|zespół\b|drużyna\b|niższe ligi|bez klubu|własna akademia|akademia\b)/i;
+const OPIS = /^(klub\b|beniaminek\b|wyjazd do pracy\b|zespół\b|drużyna\b|niższe ligi|bez klubu|własna akademia|akademia\b|amatorski klub\b|w [A-ZŁŚŻ]\p{L}+,)/u; // opisy z generatorów (małą literą) — „Klub Sportowy X” to prawdziwa nazwa
 
 interface Indeks { dokl: Map<string, string>; rez: Map<string, string>; luz: Map<string, string> }
 /** Indeks danych statycznych (pliki herbów, barwy, kluby spoza świata) — budowany raz. */
@@ -101,13 +101,20 @@ function szukaj(ix: Indeks, k: string, luzno: boolean): string | undefined {
   return bezRezerwKlucz(k).split(" ").length <= 2 ? poPrefiksie(ix, k) : undefined;
 }
 const RDZEN = new Set(["Orzeł", "Sokół", "Victoria", "Pogoń", "Start", "Unia", "Naprzód", "Polonia", "Piast", "Wisła"]);
+/** Rdzenie nazw klubów wymyślanych przez generatory (pierwsza szkółka talentu — generatorTalentow/pochodzenie.ts,
+ *  nowy klub po wycofaniu — sezon.ts): „LKS Zieloni Mucharz”, „GUKS Orlik Wadowice”, „GKS Victoria Zembrzyce”. */
+const RDZEN_GEN = new Set(["Zryw", "Orzeł", "Sokół", "Iskra", "Płomień", "Grom", "Burza", "Błękitni", "Zieloni", "Promień", "Victoria", "Strażak", "Plon", "Kłos",
+  "Zorza", "Dąb", "Jastrząb", "Granit", "Orlik", "Tęcza", "Sokolik", "Talent", "Junior", "Huragan", "Błyskawica", "Gol", "Olimpijczyk", "Start", "Żaczek", "Delfin",
+  "Szkółka", "Lider", "Naprzód", "Czarni", "Orlęta", "Mistrz", "Wicher", "Lwiątka", "Dryblerzy"]);
+const PREFIKS_GEN = /^(GUKS|LKS|MKS|GKS|UKS|KS|SKS|AP|ULKS|MULKS|GLKS)\s+(\S+)\s+\p{Lu}/u;
 let _miejsc: Set<string> | null = null;
 /** Nazwa ze starego generatora karier („Piast Pcim”: rdzeń + miejscowość) — klub fikcyjny, bez prawdziwego herbu
  *  (jak generatorKarier/klubyKariery.ts: fikcyjnyKlub). */
 export function nazwaFikcyjna(n: string): boolean {
   const i = n.indexOf(" "); if (i < 0) return false;
   _miejsc ??= new Set(MIEJSCOWOSCI as readonly string[]);
-  return RDZEN.has(n.slice(0, i)) && _miejsc.has(n.slice(i + 1));
+  if (RDZEN.has(n.slice(0, i)) && _miejsc.has(n.slice(i + 1))) return true;
+  const m = n.match(PREFIKS_GEN); return !!m && RDZEN_GEN.has(m[2]);
 }
 
 /** Herb dla nazwy klubu. `rodzajBrak` — co pokazać, gdy klubu nie ma (z typu transferu). */

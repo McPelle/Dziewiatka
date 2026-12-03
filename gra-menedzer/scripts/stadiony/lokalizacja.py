@@ -204,7 +204,10 @@ def miejsce_obiektu(k, miasto, srodek):
     elif len(cz) == 1:
         r = re.match(r'^([A-ZĄĆĘŁŃÓŚŹŻ][^\d,]+?)\s+\d+\w*$', cz[0])
         if r and not re.match(r'^(ul|al|os|pl)\b', cz[0], re.I): kand = r.group(1)
+        elif re.match(r'^[A-ZĄĆĘŁŃÓŚŹŻ][^\d,]*$', cz[0]) and not re.match(r'^(ul|al|os|pl)\b', cz[0], re.I): kand = cz[0]  # „Zawada”, „Płowce”
+    elif len(cz) > 1 and len(set(norm(c) for c in cz)) == 1: kand = cz[0]  # „Hucisko, Hucisko”
     if not kand: return None
+    if norm(kand).startswith(norm(miasto) + ' ') and '-' in kand: kand = kand.split('-', 1)[1].strip()  # „Opole-Wrzoski” → „Wrzoski”
     kand = re.sub(r'\s*-\s*(osiedle|kolonia)$', '', kand, flags=re.I).strip()
     if norm(kand) == norm(miasto) or norm(miasto) in norm(kand) or len(norm(kand)) < 4: return None
     r = [x for x in _miejsca(siec.nominatim(kand, srodek, okno=0.35)) if _nazwa(x) == norm(kand)]
@@ -316,7 +319,8 @@ def kluby_w_miejscowosci(kluby):
             bazy = set()
             for x in g:
                 if k.get('gps') and x.get('gps') and odl(k['gps'][0], k['gps'][1], x['gps'][0], x['gps'][1]) > 8000: continue
-                bazy.add(norm(baza_rezerw(x['nazwa']) or x['nazwa']))
+                st = norm((x.get('stadion') or '') + ' ' + czysc_adres(x.get('adres') or ''))
+                bazy.add(('s:' + st) if x.get('stadion') and len(st) > 8 else norm(baza_rezerw(x['nazwa']) or x['nazwa']))  # wspólny stadion = jeden obiekt
             wyn[k['nazwa']] = max(1, len(bazy))
     return wyn
 
@@ -409,6 +413,16 @@ def lokalizuj(k, ile_w_miescie):
                 if nasze:
                     nasze.sort(key=lambda b: (-(b['stadion'] or b['trybuny'] > 0), -min(b['pole'], 7000) // 1500, odl(m0[0], m0[1], b['c'][0], b['c'][1])))
                     return wynik(nasze[0], 'stadion_w_miejscowosci', 'dobra', k['stadion'])
+    # 2b'. słowo z nazwy stadionu to nazwa pobliskiej miejscowości/dzielnicy („Obiekt Sportowy Jezierzyce”, „Stadion LZS Wrzoski”)
+    for t in ks + [w for w in kt if w not in SLABE]:
+        mm = sorted((m for m in miejsca if norm(m[2]) != norm(miasto) and len(norm(m[2])) >= 5 and pasuje(t, m[2]) and pasuje(norm(m[2]).split()[0], t)
+                     and odl(srodek[0], srodek[1], m[0], m[1]) < 15000), key=lambda m: odl(srodek[0], srodek[1], m[0], m[1]))
+        if not mm: continue
+        m0 = mm[0]; kc4 = kandydaci(m0[0], m0[1], 1200)
+        if kc4:
+            nasze = sorted((b for b in kc4[0] if b['pole'] > 3300 and odl(m0[0], m0[1], b['c'][0], b['c'][1]) < 1200),
+                           key=lambda b: (-(b['stadion'] or b['trybuny'] > 0), odl(m0[0], m0[1], b['c'][0], b['c'][1])))
+            if nasze: return wynik(nasze[0], 'stadion_w_miejscowosci', 'dobra', k.get('stadion') or m0[2])
     # 2c. adres wskazuje inną miejscowość (boisko sąsiedniej wsi) → duże boisko tamtej miejscowości
     mo = miejsce_obiektu(k, miasto, srodek)
     if mo:

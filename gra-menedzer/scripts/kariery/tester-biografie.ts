@@ -1,4 +1,4 @@
-// Tester generatora biografii i karier: npx tsx scripts/kariery/tester.ts [liczba=6] [ziarnoRegionu=0] [--sezony=1] [--realni]
+// Tester generatora biografii i karier: npx tsx scripts/kariery/tester-biografie.ts [liczba=6] [ziarnoRegionu=0] [--sezony=1] [--realni]
 // Tworzy nową grę, zakotwicza biografie, pokazuje przykłady z różnych szczebli, symuluje dni (wydarzenia z życia)
 // i sprawdza: determinizm, brak treści prywatnych u prawdziwych zawodników, odległość miejscowości od klubu, rozmiar zapisu.
 import { nowaGra } from "../../src/engine/swiat";

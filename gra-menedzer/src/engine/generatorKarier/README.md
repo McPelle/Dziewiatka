@@ -33,7 +33,16 @@ z życia w trakcie gry (ślub, dziecko, studia, praca, tęsknota za domem, ofert
 
 ## Tester
 ```
-npx tsx scripts/kariery/tester.ts [liczba=6] [indeksRegionu=0] [--realni] [--sezony=1]
+npx tsx scripts/kariery/tester-biografie.ts [liczba=6] [indeksRegionu=0] [--realni] [--sezony=1]   # biografie
+npx tsx scripts/kariery/tester.ts [--sezony=3] [--pokaz="Imię Nazwisko"]                         # spójność ścieżek i kadr
 ```
 Pokazuje przykładowe biografie z każdego szczebla (+ obcokrajowiec, wolny zawodnik, prawdziwi), sprawdza determinizm,
 brak prywatnych sekcji u prawdziwych zawodników, odległości dom–klub, rozmiar zapisu i symuluje wydarzenia z życia.
+
+## Ścieżka klubowa i prawdziwe kariery (sciezka.ts, realne.ts)
+- `sciezka.ts` — reguły spójności (R1–R8: bez nakładania etapów poza wypożyczeniem, wypożyczenie zawsze z klubu-właściciela
+  do INNEGO klubu, rezerwy w ramach etapu klubu, lata rosnąco, jeden otwarty etap = obecny klub, sumy bez dublowania),
+  `sprawdzKariere` (walidator), `naprawKariere` (deterministyczna naprawa), `sumyKariery`, `opisSciezki`, `uporzadkujKariery`
+  (krok migracji „spójność karier” w zapis.ts i koniec `nowaGra`).
+- `realne.ts` — prawdziwe kariery klubowe i reprezentacyjne z `src/data/karieryRealne.ts` (pipeline: `scripts/kariery/README.md`).
+- UI: `src/ui/HistoriaKariery.tsx` (Historia kariery + Kariera reprezentacyjna w profilu).

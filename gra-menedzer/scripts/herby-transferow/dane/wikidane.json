@@ -3955,6 +3955,16 @@
 "typ": "Q476028",
 "wariant": "Ałtaj Öskemen"
 },
+"B 1903 Kopenhaga": {
+"barwy": [],
+"enwiki": "Boldklubben_1903",
+"kraj": "Dania",
+"logo": "",
+"q": "Q797322",
+"rok": 1903,
+"typ": "Q476028",
+"wariant": "B 1903 Kopenhaga"
+},
 "B-SAD": {
 "barwy": [
 "#ffffff"
@@ -15757,6 +15767,12 @@
 "GKS Przodkowo": {
 "q": ""
 },
+"GKS Strażak Limanowa": {
+"q": ""
+},
+"GKS Victoria Zembrzyce": {
+"q": ""
+},
 "GNK Dinamo Zagreb Academy": {
 "q": ""
 },
@@ -21435,6 +21451,9 @@
 "typ": "Q476028",
 "wariant": "MKE Ankaragücü"
 },
+"MKS Dąb Jasionka": {
+"q": ""
+},
 "MKS Kutno": {
 "barwy": [],
 "enwiki": "",
@@ -21464,6 +21483,15 @@
 "rok": 0,
 "typ": "Q847017",
 "wariant": "MKS Oława"
+},
+"MKS Zieloni Mucharz": {
+"q": ""
+},
+"MKS Zieloni Strzyżów": {
+"q": ""
+},
+"MKS Zieloni Wiśniowa": {
+"q": ""
 },
 "MLKS Żabno": {
 "q": ""
@@ -26049,6 +26077,16 @@
 "typ": "Q476028",
 "wariant": "Preußen Münster",
 "zrodloBarw": "dbpedia"
+},
+"Primavera Juventus F.C.": {
+"barwy": [],
+"enwiki": "Juventus_FC_Youth_Sector",
+"kraj": "Włochy",
+"logo": "",
+"q": "Q3395169",
+"rok": 1897,
+"typ": "Q476028",
+"wariant": "Primavera Juventus F.C."
 },
 "Primeiro de Agosto": {
 "barwy": [
@@ -36472,6 +36510,21 @@
 "[[Íþróttabandalag Akraness": {
 "q": ""
 },
+"amatorski klub pod Kopenhagą": {
+"q": ""
+},
+"amatorski klub w Dublinie": {
+"q": ""
+},
+"amatorski klub w Edynburgu": {
+"q": ""
+},
+"amatorski klub w okolicach Birmingham": {
+"q": ""
+},
+"amatorski klub w okolicach Venlo": {
+"q": ""
+},
 "iClinic Sereď": {
 "q": ""
 },
@@ -36487,6 +36540,39 @@
 "typ": "Q476028",
 "wariant": "sc Heerenveen",
 "zrodloBarw": "dbpedia"
+},
+"w Anglii, pod Londynem": {
+"q": ""
+},
+"w Anglii, w okolicach Birmingham": {
+"q": ""
+},
+"w Belgii, pod Antwerpią": {
+"q": ""
+},
+"w Holandii, pod Eindhoven": {
+"q": ""
+},
+"w Holandii, pod Rotterdamem": {
+"q": ""
+},
+"w Holandii, w okolicach Venlo": {
+"q": ""
+},
+"w Irlandii, w Dublinie": {
+"q": ""
+},
+"w Niemczech, pod Dortmundem": {
+"q": ""
+},
+"w Niemczech, w Zagłębiu Ruhry": {
+"q": ""
+},
+"w Norwegii, pod Oslo": {
+"q": ""
+},
+"w Szkocji, w Edynburgu": {
+"q": ""
 },
 "Águilas CF": {
 "barwy": [
