@@ -334,3 +334,41 @@ export function jednostkiZNazwy(woj: string, nazwaLigi: string, sciezki: readonl
   }
   return [...out];
 }
+
+/** Terytorium jednostek wg statutów/regulaminów ZPN (powiaty TERYT 4-cyfrowe, gminy 7-cyfrowe) — używane tam, gdzie w danych
+ *  gry brak klubów niższych klas danej gminy/powiatu (m.in. podokręgi MZPN, których klasy A/B gra nie rozgrywa).
+ *  Pierwszeństwo ma zawsze rzeczywista gra klubów gminy w grupach 2026/27 (scripts/przynaleznosc/buduj.ts).
+ *  MZPN: podokręgi (PPN) = powiaty (Wadowice obejmuje też pow. suski; Podhale — nowotarski i tatrzański; Chrzanów — także
+ *  Jaworzno z woj. śląskiego; Olkusz — także gm. Pilica). WZPN: okręgi w granicach dawnych województw (1975–98). */
+export const TERYTORIUM_DEKLAROWANE: Record<string, string[]> = {
+  "MZPN/Kraków": ["1261", "1206", "1208", "1214"],
+  "MZPN/Olkusz": ["1212", "2416073"],
+  "MZPN/Chrzanów": ["1203", "2468011"],
+  "MZPN/Oświęcim": ["1213"],
+  "MZPN/Wadowice": ["1218", "1215"],
+  "MZPN/Myślenice": ["1209"],
+  "MZPN/Wieliczka": ["1219"],
+  "MZPN/Nowy Sącz": ["1262", "1210"],
+  "MZPN/Gorlice": ["1205"],
+  "MZPN/Limanowa": ["1207"],
+  "MZPN/Podhale": ["1211", "1217"],
+  "MZPN/Tarnów": ["1263", "1216"],
+  "MZPN/Bochnia": ["1201"],
+  "MZPN/Brzesko": ["1202"],
+  "MZPN/Żabno": ["1204"],
+  "WLKP/Poznań": ["3064", "3021", "3016", "3024", "3015", "3005", "3026", "3025", "3030", "3003", "3014"],
+  "WLKP/Piła": ["3019", "3001", "3002", "3031", "3028"],
+  "WLKP/Kalisz": ["3061", "3007", "3017", "3020", "3012", "3018", "3008", "3006"],
+  "WLKP/Konin": ["3062", "3010", "3009", "3027", "3023"],
+  "WLKP/Leszno": ["3063", "3013", "3011", "3004", "3022", "3029", "0204013"],
+};
+/** Jednostka z terytorium deklarowanego (gmina ma pierwszeństwo przed powiatem). */
+export function jednostkaDeklarowana(terc: string, dozwolone?: readonly string[]): string | undefined {
+  let pow: string | undefined;
+  for (const [j, l] of Object.entries(TERYTORIUM_DEKLAROWANE)) {
+    if (dozwolone && !dozwolone.includes(j)) continue;
+    if (l.includes(terc)) return j;
+    if (!pow && l.includes(terc.slice(0, 4))) pow = j;
+  }
+  return pow;
+}

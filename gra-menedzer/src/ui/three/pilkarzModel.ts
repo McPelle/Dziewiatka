@@ -8,6 +8,9 @@ import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { CYWIL_GLB } from "./zasoby/cywil";
 import { nalozTkanine } from "./zasoby/tkaniny";
+import { RZUT } from "./wzorStroju";
+import type { SponsorzyStroju } from "../sponsorzyStroju";
+const RZUT_K = RZUT.koszulka;
 import { haszDna, losDna, profilWygladu, type RolaOsoby } from "../../engine/dna";
 import { budowaDo3D, nalozSylwetke, postawaSylwetki, type Sylwetka } from "./sylwetka3d";
 import type { BudowaCiala } from "../../engine/budowa";
@@ -357,7 +360,10 @@ function odcienSkory(hex?: string) {
 }
 
 /** Materiał stroju z wzorem liczonym w przestrzeni modelu (pasy pionowe / inne rękawy) — bez dodatkowych tekstur. */
-function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | "jednolity" | undefined, lekka: boolean): THREE.Material {
+/** Projekt kompletu z ekranu Stroje (wzorStroju.malujProjekt: wzór, kołnierz, sponsorzy, herb) jako tekstura rzutowana w przestrzeni modelu
+ *  (te same panele RZUT co w stroj3d). Wspólny dla drużyny; „gotowe” = 1 po namalowaniu (do tego czasu wzór z uniformów). */
+export interface ProjektTekstura { tex: THREE.Texture; gotowe: { value: number } }
+function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | "jednolity" | undefined, lekka: boolean, projekt?: ProjektTekstura): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const m = new M({ color: baza }) as THREE.MeshStandardMaterial;
   if ("roughness" in m) { m.roughness = 0.78; m.metalness = 0; }
@@ -370,9 +376,18 @@ function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | 
   m.userData.kolorSkoryDekoltu = uSk; m.userData.uDod = kd; m.userData.uWzor = uWzor;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uDod = { value: kd }; sh.uniforms.uSk = uSk; sh.uniforms.uWzor = uWzor;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor;")
-      .replace("#include <color_fragment>", `#include <color_fragment>
+    if (projekt) { sh.uniforms.uWzorTex = { value: projekt.tex }; sh.uniforms.uProj = projekt.gotowe; sh.uniforms.uRzut = { value: new THREE.Vector3(RZUT_K.x0, RZUT_K.y1, RZUT_K.s) }; }
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;" + (projekt ? " varying vec3 vNorM;" : "")).replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;" + (projekt ? " vNorM = objectNormal;" : ""));
+    const proj = projekt ? `
+if (uProj > 0.5) { // projekt kompletu (przód/tył z jednej tekstury, jak stroj3d)
+  float przod = smoothstep(-0.3, 0.3, normalize(vNorM).z * 1.4 + (vPozM.z - 0.02) * 3.0);
+  vec2 uP = clamp(vec2((vPozM.x - uRzut.x) / uRzut.z, (uRzut.y - vPozM.y) / uRzut.z), 0.002, 0.998);
+  vec2 uT = clamp(vec2((-vPozM.x - uRzut.x) / uRzut.z, (uRzut.y - vPozM.y) / uRzut.z), 0.002, 0.998);
+  vec3 cP = texture2D(uWzorTex, vec2(uP.x * 0.5, 1.0 - uP.y * 0.5)).rgb, cT = texture2D(uWzorTex, vec2(0.5 + uT.x * 0.5, 1.0 - uT.y * 0.5)).rgb;
+  diffuseColor.rgb = mix(cT, cP, przod);
+} else` : "";
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor;" + (projekt ? " varying vec3 vNorM; uniform sampler2D uWzorTex; uniform float uProj; uniform vec3 uRzut;" : ""))
+      .replace("#include <color_fragment>", `#include <color_fragment>${proj}
 if ((uWzor > 0.5 && uWzor < 1.5 && fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && abs(vPozM.x) > 0.21)) diffuseColor.rgb = uDod;
 if (vPozM.y > 1.45 && abs(vPozM.x) < 0.17) {
   float kat = atan(vPozM.x, vPozM.z - 0.005);
@@ -383,7 +398,8 @@ if (vPozM.y > 1.45 && abs(vPozM.x) < 0.17) {
   diffuseColor.rgb = mix(diffuseColor.rgb, uSk, smoothstep(-0.0005, 0.0015, d));
 }`);
   };
-  m.customProgramCacheKey = () => "stroj";
+  if (projekt) m.userData.uProj = projekt.gotowe;
+  m.customProgramCacheKey = () => projekt ? "stroj|proj" : "stroj";
   return m;
 }
 
@@ -415,7 +431,7 @@ const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r *
 
 // korki w realnych kolorach kolekcji producentów: czarne, białe, neonowe, pomarańczowe, różowe, niebieskie, czerwone, złote, srebrne, turkusowe
 const KORKI = ["#111111", "#f4f4f4", "#d4ff1e", "#ff5a1f", "#ff3d8b", "#1e88e5", "#d81e2a", "#c9a227", "#b9bec4", "#14c8c0", "#111111", "#f4f4f4", "#6a2cd8", "#ffe600"];
-export interface OpcjeModelu { /** budowa ciała (engine/budowa.ts: budowaOsoby) — brak = z DNA i roli */ budowa?: BudowaCiala; /** skoczność 1–100 (wyskok do główki) */ skocz?: number; /** sponsor na piersi koszulki (tkaniny PBR) */ sponsor?: string; /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string }
+export interface OpcjeModelu { /** budowa ciała (engine/budowa.ts: budowaOsoby) — brak = z DNA i roli */ budowa?: BudowaCiala; /** skoczność 1–100 (wyskok do główki) */ skocz?: number; /** sponsor na piersi koszulki (tkaniny PBR) */ sponsor?: string; /** projekt kompletu z ekranu Stroje (tekstura drużyny) */ projekt?: ProjektTekstura; /** sponsorzy na miejscach stroju (sponsorzyStroju) — hak dla naszywki/decalu rękawa */ sponsorzy?: SponsorzyStroju; /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string }
 
 /** Tworzy postać z modelu (zwraca null, gdy model nie jest jeszcze wczytany). */
 export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null {
@@ -429,7 +445,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const lekka = !!o.lekka;
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const dod = o.dodatek ?? o.spodenki;
-  const matKosz = materialStroju(o.koszulka, dod, o.wzor, lekka); // wspólny dla tułowia i (przy długim rękawie) przedramion
+  const matKosz = materialStroju(o.koszulka, dod, o.wzor, lekka, lekka || o.cywil ? undefined : o.projekt); // wspólny dla tułowia i (przy długim rękawie) przedramion
   let matSpod: THREE.Material | undefined, matGetry: THREE.Material | undefined;
   let matNr: { mat: THREE.MeshBasicMaterial; nr: number; nazwisko?: string; kolor: string } | undefined;
   // jeden materiał skóry na postać (skóra, przedramiona, dłonie, „włosy” łysych); mapa skóry szukana raz na model
@@ -524,7 +540,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const zapK = KOSCI_DYN.map((n) => kosci[n]).filter(Boolean) as THREE.Object3D[];
   const bind = new Map<THREE.Object3D, THREE.Quaternion>(zapK.map((k) => [k, k.quaternion.clone()]));
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
-  if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.sponsor }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); }
+  if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
   const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) dodajFalowanie(matKosz, falowanie);
   const rig: Rig = { syl, gen, faza: ((h0 >>> 9) % 1000) / 1000, czesci, korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr }, falowanie };
   let pierwsza: THREE.Object3D | null = null;
@@ -643,6 +659,7 @@ export function zmienStroj(r: Rig | undefined, k: { koszulka: string; dodatek: s
   if (!r?.stroj) return;
   const kz = r.stroj.kosz as THREE.MeshStandardMaterial; kz.color.set(k.koszulka); (kz.userData.uDod as THREE.Color | undefined)?.set(k.dodatek);
   const uw = kz.userData.uWzor as { value: number } | undefined; if (uw) uw.value = k.wzor === "pasy" ? 1 : k.wzor === "rekaw" ? 2 : 0;
+  const up = kz.userData.uProj as { value: number } | undefined; if (up) up.value = 0; // zmiana kompletu: wzór z kolorów (projekt dotyczył poprzedniego)
   (r.stroj.spod as THREE.MeshStandardMaterial | undefined)?.color.set(k.spodenki); (r.stroj.getry as THREE.MeshStandardMaterial | undefined)?.color.set(k.getry);
   // numer i nazwisko na plecach: kolor kontrastowy do nowej koszulki (nowa tekstura tylko przy zmianie koloru)
   const n = r.stroj.nr; if (n) { const kol = kontrast(k.koszulka); if (kol !== n.kolor) { n.mat.map?.dispose(); n.mat.map = teksturaPlecow(n.nr, n.nazwisko, kol); n.mat.needsUpdate = true; n.kolor = kol; } }

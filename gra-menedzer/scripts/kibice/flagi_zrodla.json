@@ -536,6 +536,21 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "GKP Targówek": [
+   {
+    "t": "UTZH'08 - Ultras Targówek Zielona Horda",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gkp-targowek/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "GKS 62 Jastrzębie": [
    {
     "t": "Ultras Jastrzębie",
@@ -1091,6 +1106,35 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Jarota Jarocin": [
+   {
+    "t": "Young Boys",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/jarota-jarocin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#f6d10a"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "JF'24 - Jarota Fanatics'24",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/jarota-jarocin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "Jeziorak Iława": [
    {
     "t": "ZNW - Zdecydowani Na Wszystko",
@@ -1165,6 +1209,47 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Kaszubia Kościerzyna": [
+   {
+    "t": "Młoda Kaszubia",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/kaszubia-koscierzyna/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#7a1630"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („bordowo-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Stara Gwardia",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/kaszubia-koscierzyna/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#7a1630"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („bordowo-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "UKK",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/kaszubia-koscierzyna/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#7a1630",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („bordowo-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "Korona Kielce": [
    {
     "t": "YBH’01 – Young Boys Hooligans",
@@ -1219,6 +1304,21 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Kujawiak Kowal": [
+   {
+    "t": "KF'18 - Kowal Fans",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/kujawiak-kowal/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Lech Poznań": [
@@ -1977,6 +2077,34 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Pelikan Łowicz": [
+   {
+    "t": "Pelikan Łowicz 1945 - Duma i Tradycja",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pelikan-lowicz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Green Birds",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pelikan-lowicz/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "Piast Gliwice": [
    {
     "t": "HPG - Hooligans Piast Gliwice",
@@ -2262,6 +2390,22 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Polonia Chodzież": [
+   {
+    "t": "Ultras Polonia",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-chodziez/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#f6d10a"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwono-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Polonia Przemyśl": [
@@ -2565,6 +2709,21 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Rodło Kwidzyn": [
+   {
+    "t": "Ultras Rodło",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/rodlo-kwidzyn/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#f6d10a",
+     "#111111"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
   "Ruch Chorzów": [
    {
     "t": "PF - Psycho Fans",
@@ -2676,6 +2835,51 @@
     ],
     "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Sokół Nisko": [
+   {
+    "t": "Elita z Ulicy",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/sokol-nisko/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Sokół Ostróda": [
+   {
+    "t": "Ultras'11",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/sokol-ostroda/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "Ekipa z Pika",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/sokol-ostroda/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-03",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "u": "pasy_poziom",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Sokół Sieniawa": [

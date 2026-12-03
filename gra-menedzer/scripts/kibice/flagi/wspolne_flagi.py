@@ -98,18 +98,19 @@ def barwy(opis):
 
 
 # Filtr treści: polityka, rasizm, antysemityzm, homofobia, wulgaryzmy, symbole zakazane, przemoc, osoby (upamiętnienia)
+# słowa całe (krótkie skróty) i rdzenie (dowolna końcówka: „geju”, „kurwa”, „pamięci”)
+ZAKAZANE_SLOWA = re.compile(r"\b(88|14/88|1488|ss|ns|nsdap|acab|hwdp|1312|jp|psy|upa|rip|r\.i\.p|war|ss-|sa)\b", re.I)
 ZAKAZANE = re.compile(
-    r"\b(88|14/88|1488|ss|ns|nsdap|white|aryan|ariy|juden|jude|żyd|zyd|jew|ciot|pedał|pedal|gej|lgbt|tęcz|tecz|antifa|acab|hwdp|1312|jp\b|jeb|kurw|chuj|huj|pizd|pierdol|"
-    r"fuck|cipa|dziwk|szmat|cwel|kutas|zabij|śmierć|smierc|death|kill|war\b|wojna|wojn|hooligans? war|banderow|upa\b|wołyń|wolyn|smoleńsk|smolensk|katyń|katyn|wyklęt|wyklet|"
-    r"niepodleg|marsz|ojczyzn|bóg honor|bog honor|narod|nacjonal|polska walcząca|celtic cross|krzyż celtycki|swastyk|policj|psy\b|hwdp|1312|pamięci|pamieci|\[\*\]|r\.i\.p|rip\b|"
-    r"tusk|kaczyń|kaczyn|rząd|rzad|sejm|unia europejska|islam|muzułm|muzulm|imigran|uchodź|uchodz|rasa|murzyn|czarnuch|cygan|banan)\b",
-    re.I)
+    r"\b(white|aryan|ariy|jude|juden|żyd|zyd|jew|ciot|pedał|pedal|pedzi|gej|lgbt|tęcz|tecz|antifa|jeb|kurw|chuj|huj|pizd|pierd|fuck|cip|dziwk|szmat|cwel|kutas|"
+    r"zabij|śmier|smier|death|kill|wojn|banderow|wołyń|wolyn|smoleńsk|smolensk|katyń|katyn|wyklęt|wyklet|niepodleg|marsz|ojczyzn|bóg honor|bog honor|narod|nacjonal|"
+    r"polska walcząca|celtic|swastyk|policj|milicj|pamięci|pamieci|tusk|kaczyń|kaczyn|rząd|rzad|sejm|islam|muzułm|muzulm|imigran|uchodź|uchodz|murzyn|czarnuch|cygan|banan|rasist|"
+    r"anty|ustawk|hooligans? war)", re.I)
 
 
 def dozwolony(tekst):
     t = tekst.strip()
     if not t or len(t) > 48:
         return False
-    if ZAKAZANE.search(t):
+    if ZAKAZANE.search(t) or ZAKAZANE_SLOWA.search(t) or "[*]" in t:
         return False
     return True

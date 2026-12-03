@@ -10,7 +10,7 @@
 // Użycie: npx tsx scripts/przynaleznosc/buduj.ts <geo.json> [--sprawdz]
 import { SCIEZKI } from "../../src/data/sciezki";
 import { wojSciezki, wojKlubu } from "../../src/engine/regiony";
-import { PODZIAL_ZPN, podzialWoj, jednostkiZNazwy, rodzajLigi, type PodzialZpn } from "../../src/data/przynaleznosc/podzial";
+import { PODZIAL_ZPN, podzialWoj, jednostkiZNazwy, jednostkaDeklarowana, rodzajLigi, type PodzialZpn } from "../../src/data/przynaleznosc/podzial";
 import { readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 
@@ -132,6 +132,8 @@ for (const w of wyniki.values()) {
   if (dozw.length === 1) { w.jedn = dozw[0]; w.skad = p.bezPodokregow ? "ZPN bez podokręgów" : "grupa"; continue; }
   const zGminy = najczestsza(W.gm.get(`${w.k.woj}|${w.terc}`), dozw);
   if (zGminy) { w.jedn = zGminy; w.skad = "gmina"; continue; }
+  const dekl = jednostkaDeklarowana(w.terc, dozw);
+  if (dekl) { w.jedn = dekl; w.skad = "terytorium ZPN"; continue; }
   const zPowiatu = najczestsza(W.pw.get(`${w.k.woj}|${w.terc.slice(0, 4)}`), dozw);
   if (zPowiatu) { w.jedn = zPowiatu; w.skad = "powiat"; continue; }
   w.skad = "sąsiedztwo"; w.jedn = "";

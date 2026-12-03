@@ -3,6 +3,7 @@
 // rundy z s.puchar.historia, a zdobywców z s.puchar.zdobywcaRegion / zdobywcaGlowny. Zapis kraju (s.pucharyKraju) trzyma
 // zwycięzców sezonów (archiwum gry + wejście do STS PP kolejnego sezonu) — stare zapisy działają bez niego (liczymy na nowo).
 import { rokJesieni } from "../kalendarz";
+import { tabelaLigi } from "../swiat";
 import { ZPN, zpnSciezki, type KodZpn } from "../zpn";
 import { pucharyWojewodztwa } from "../../data/archiwum/index";
 import type { StanGry } from "../types";
@@ -69,8 +70,8 @@ function superpucharPolski(s: StanGry, sezon: number, sts: Rozgrywki): Rozgrywki
   }
   // mecz po sezonie: mistrz (tabela gry po zakończeniu sezonu, wcześniej lider) vs zdobywca PP
   const po = dataSuperpucharu(sezon + 1);
-  const e = s.ligi[0]?.kluby ?? []; const lider = [...e].sort((x, y) => (s.kluby[y]?.renoma ?? 0) - (s.kluby[x]?.renoma ?? 0))[0];
-  const mistrz = lider ? druzynaZNazwy(s, s.kluby[lider].nazwa, 1) : undefined;
+  const lider = s.ligi[0] ? tabelaLigi(s, s.ligi[0])[0]?.klubId : undefined; // przed końcem sezonu — aktualny lider
+  const mistrz = lider && s.kluby[lider] ? druzynaZNazwy(s, s.kluby[lider].nazwa, 1) : undefined;
   let rywal = sts.zwyciezca; if (rywal && mistrz && rywal.nazwa === mistrz.nazwa) rywal = sts.finalista;
   if (mistrz && rywal) {
     const m = zagraj(`SP|${sezon}|po`, mistrz, rywal, iso(po.data), { dogrywka: false, ziarno: ziarnoPucharow(s) });

@@ -1,0 +1,137 @@
+// Rdzeń rozgrywek reprezentacji: los z ziarna, terminarze (każdy z każdym, dwumecze), symulacja wyników z siły drużyn,
+// tabele z kryteriami UEFA (punkty → mecze bezpośrednie → bilans → bramki → zwycięstwa), daty okien FIFA.
+import { rng, type Rng } from "../generatorWydarzen/los";
+import { oknaFifa } from "../kalendarz";
+import type { StanGry } from "../types";
+import { mlodziezowaSila } from "./kraje";
+import type { GrupaR, Kat, MeczR, RozgrywkiR, StanReprezentacji } from "./typy";
+
+// ——— daty ———
+export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const zIso = (t: string) => { const [r, m, d] = t.split("-").map(Number); return new Date(r, m - 1, d); };
+export const nrIso = (t: string) => { const [r, m, d] = t.split("-").map(Number); return Math.round(Date.UTC(r, m - 1, d) / 86400000); };
+export const plusDni = (t: string, n: number) => { const d = zIso(t); d.setDate(d.getDate() + n); return iso(d); };
+const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+export const dataSlownie = (t: string) => { const d = zIso(t); return `${d.getDate()} ${MIES[d.getMonth()]} ${d.getFullYear()}`; };
+export const dataKrotko = (t: string) => { const d = zIso(t); return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`; };
+
+/** Ziarno kariery — stałe dla zapisu (wygląd trenera / pierwszy klub), więc ta sama kariera = te same losowania i wyniki. */
+export const ziarno = (s: StanGry) => String((s as { trenerSeed?: string }).trenerSeed ?? `${s.trener ?? ""}|${s.startPoziom ?? ""}`);
+/** Los z licznikiem (kolejne zdarzenia różne). */
+export function losR(s: StanGry, st: StanReprezentacji, kontekst: string): Rng { st.n = (st.n + 1) >>> 0; return rng(`repr|${ziarno(s)}|${kontekst}|${st.n}`); }
+/** Los stały dla rzeczy (mecz, losowanie) — niezależny od kolejności przetwarzania. */
+export const losStaly = (s: StanGry, klucz: string): Rng => rng(`repr-s|${ziarno(s)}|${klucz}`);
+
+/** Okna reprezentacyjne sezonu (jesień w roku rJ): [start (poniedziałek), koniec, nazwa]. Wrzesień/październik, listopad, marzec
+ *  (kalendarz FIFA 2026–2030 z engine/kalendarz.ts) + czerwiec (po sezonie ligowym). */
+export function oknaSezonu(rJ: number): { od: string; do: string; nazwa: string; dni: string[] }[] {
+  const o = oknaFifa(rJ).map(([a, b]) => [iso(a), iso(b)] as [string, string]);
+  const cz = new Date(rJ + 1, 5, 1); while (cz.getDay() !== 1) cz.setDate(cz.getDate() + 1);
+  const czK = new Date(cz); czK.setDate(czK.getDate() + 8);
+  const wsz: [string, string, string][] = [[o[0][0], o[0][1], "wrzesień/październik"], [o[1][0], o[1][1], "listopad"], [o[2][0], o[2][1], "marzec"], [iso(cz), iso(czK), "czerwiec"]];
+  return wsz.map(([od, d, nazwa]) => {
+    const dl = nrIso(d) - nrIso(od) + 1;
+    const dni = dl >= 14 ? [3, 6, 10, 13] : [3, 6]; // czwartek, niedziela (+ czwartek, niedziela drugiego tygodnia)
+    return { od, do: d, nazwa, dni: dni.map((x) => plusDni(od, x)) };
+  });
+}
+
+// ——— terminarz ———
+/** Każdy z każdym (metoda koła). Zwraca kolejki par [gosp, gość]; `dwumecz` — runda rewanżowa z zamienionymi gospodarzami. */
+export function kolejkiKolowe(druzyny: string[], dwumecz: boolean, r?: Rng): [string, string][][] {
+  const t = r ? r.tasuj(druzyny) : [...druzyny];
+  if (t.length % 2) t.push("—");
+  const n = t.length, kol: [string, string][][] = [];
+  for (let k = 0; k < n - 1; k++) {
+    const runda: [string, string][] = [];
+    for (let i = 0; i < n / 2; i++) {
+      const a = t[i], b = t[n - 1 - i]; if (a === "—" || b === "—") continue;
+      runda.push((k + i) % 2 ? [b, a] : [a, b]);
+    }
+    kol.push(runda); t.splice(1, 0, t.pop()!);
+  }
+  return dwumecz ? [...kol, ...kol.map((rd) => rd.map(([a, b]) => [b, a] as [string, string]))] : kol;
+}
+
+export function nowyMecz(st: StanReprezentacji, roz: RozgrywkiR, m: Omit<MeczR, "id" | "kat" | "roz"> & { id?: string }): MeczR {
+  let id = m.id ?? `${roz.id}-${roz.mecze.length + 1}`; while (st.mecze[id] && !m.id) id += "x";
+  const mecz: MeczR = { ...m, id, kat: roz.kat, roz: roz.id };
+  st.mecze[id] = mecz; if (!roz.mecze.includes(id)) roz.mecze.push(id);
+  return mecz;
+}
+
+// ——— symulacja wyniku ———
+/** Siła drużyny w kategorii; Polska — z powołanej kadry (polskaSila), rywale — z tabeli krajów. */
+export function silaDruzyny(n: string, kat: Kat, polska?: number): number { return n === "Polska" && polska != null ? polska : mlodziezowaSila(n, kat); }
+
+/** Wynik meczu z siły (Poisson). Atut własnego boiska ~0,3 gola; mecz na neutralnym terenie bez atutu. */
+export function symulujWynik(r: Rng, sD: number, sG: number, neutralny = false, pucharowy = false): { gd: number; gg: number; karne?: [number, number]; dogrywka?: boolean } {
+  const atut = neutralny ? 0 : 1.6;
+  const lamD = 1.28 * Math.exp((sD + atut - sG) / 13.5), lamG = 1.08 * Math.exp((sG - sD - atut) / 13.5);
+  const pois = (l: number) => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r.f(); } while (p > L); return Math.min(8, k - 1); };
+  let gd = pois(lamD), gg = pois(lamG);
+  if (!pucharowy || gd !== gg) return { gd, gg };
+  gd += pois(lamD / 3); gg += pois(lamG / 3);
+  if (gd !== gg) return { gd, gg, dogrywka: true };
+  let a = 0, b = 0; for (let i = 0; i < 5; i++) { if (r.szansa(0.76)) a++; if (r.szansa(0.76)) b++; }
+  while (a === b) { const x = r.szansa(0.75), y = r.szansa(0.75); a += x ? 1 : 0; b += y ? 1 : 0; }
+  return { gd, gg, karne: [a, b], dogrywka: true };
+}
+
+// ——— tabele ———
+export interface WierszT { d: string; m: number; w: number; r: number; p: number; bz: number; bs: number; pkt: number }
+export function tabelaGrupy(st: StanReprezentacji, roz: RozgrywkiR, g: GrupaR): WierszT[] {
+  const w: Record<string, WierszT> = Object.fromEntries(g.druzyny.map((d) => [d, { d, m: 0, w: 0, r: 0, p: 0, bz: 0, bs: 0, pkt: 0 }]));
+  for (const s0 of roz.start ?? []) { const x = w[s0[0]]; if (!x) continue; [x.m, x.w, x.r, x.p, x.bz, x.bs] = s0.slice(1) as number[]; x.pkt = x.w * 3 + x.r; }
+  const mecze = roz.mecze.map((id) => st.mecze[id]).filter((m) => m && m.gd != null && !m.pucharowy && w[m.dom] && w[m.gosc]);
+  for (const m of mecze) {
+    const a = w[m.dom], b = w[m.gosc];
+    a.m++; b.m++; a.bz += m.gd!; a.bs += m.gg!; b.bz += m.gg!; b.bs += m.gd!;
+    if (m.gd! > m.gg!) { a.w++; b.p++; a.pkt += 3; } else if (m.gd! < m.gg!) { b.w++; a.p++; b.pkt += 3; } else { a.r++; b.r++; a.pkt++; b.pkt++; }
+  }
+  const h2h = (x: string, y: string) => { let px = 0, py = 0, gx = 0, gy = 0; for (const m of mecze) {
+    if (m.dom === x && m.gosc === y) { gx += m.gd!; gy += m.gg!; px += m.gd! > m.gg! ? 3 : m.gd === m.gg ? 1 : 0; py += m.gg! > m.gd! ? 3 : m.gd === m.gg ? 1 : 0; }
+    else if (m.dom === y && m.gosc === x) { gx += m.gg!; gy += m.gd!; px += m.gg! > m.gd! ? 3 : m.gd === m.gg ? 1 : 0; py += m.gd! > m.gg! ? 3 : m.gd === m.gg ? 1 : 0; } }
+    return [px - py, gx - gy, gx - gy === 0 ? 0 : gx - gy] as const; };
+  return Object.values(w).sort((a, b) => b.pkt - a.pkt || h2h(b.d, a.d)[0] || h2h(b.d, a.d)[1] || (b.bz - b.bs) - (a.bz - a.bs) || b.bz - a.bz || b.w - a.w || a.d.localeCompare(b.d));
+}
+
+/** Miejsce drużyny w grupie (1 = pierwsze). */
+export function miejsce(st: StanReprezentacji, roz: RozgrywkiR, druzyna: string): number {
+  const g = roz.grupy.find((x) => x.druzyny.includes(druzyna)); if (!g) return 0;
+  return tabelaGrupy(st, roz, g).findIndex((x) => x.d === druzyna) + 1;
+}
+export function meczeRozgrywek(st: StanReprezentacji, roz: RozgrywkiR): MeczR[] { return roz.mecze.map((id) => st.mecze[id]).filter(Boolean).sort((a, b) => a.data.localeCompare(b.data)); }
+export const rozegrane = (st: StanReprezentacji, roz: RozgrywkiR) => meczeRozgrywek(st, roz).every((m) => m.gd != null);
+
+/** Szybka symulacja grupy bez zapisywania meczów (pozostałe grupy eliminacji / turnieju) — zwraca kolejność. */
+export function szybkaGrupa(r: Rng, druzyny: string[], kat: Kat, dwumecz: boolean): string[] {
+  const pkt: Record<string, number> = Object.fromEntries(druzyny.map((d) => [d, 0])); const bil: Record<string, number> = { ...pkt };
+  for (const rd of kolejkiKolowe(druzyny, dwumecz)) for (const [a, b] of rd) {
+    const w = symulujWynik(r, mlodziezowaSila(a, kat), mlodziezowaSila(b, kat));
+    pkt[a] += w.gd > w.gg ? 3 : w.gd === w.gg ? 1 : 0; pkt[b] += w.gg > w.gd ? 3 : w.gd === w.gg ? 1 : 0; bil[a] += w.gd - w.gg; bil[b] += w.gg - w.gd;
+  }
+  return [...druzyny].sort((a, b) => pkt[b] - pkt[a] || bil[b] - bil[a] || a.localeCompare(b));
+}
+
+/** Losowanie grup z koszyków: z każdego koszyka po jednej drużynie do grupy (`polska` trafia do grupy z indeksem wylosowanym). */
+export function losujGrupy(r: Rng, koszyki: string[][], ileGrup: number, warunek?: (grupa: string[], kand: string) => boolean): string[][] {
+  for (let proba = 0; proba < 40; proba++) {
+    const grupy: string[][] = Array.from({ length: ileGrup }, () => []); let ok = true;
+    for (const k of koszyki) {
+      const kol = r.tasuj(k);
+      const cele = r.tasuj(grupy.map((_, i) => i)).sort((a, b) => grupy[a].length - grupy[b].length);
+      for (const d of kol) {
+        const i = cele.find((ix) => grupy[ix].length < koszyki.indexOf(k) + 1 && (!warunek || warunek(grupy[ix], d)));
+        if (i == null) { ok = false; break; }
+        grupy[i].push(d); cele.splice(cele.indexOf(i), 1);
+      }
+      if (!ok) break;
+    }
+    if (ok) return grupy;
+  }
+  // awaryjnie bez warunków
+  const grupy: string[][] = Array.from({ length: ileGrup }, () => []);
+  for (const k of koszyki) r.tasuj(k).forEach((d, i) => grupy[i % ileGrup].push(d));
+  return grupy;
+}

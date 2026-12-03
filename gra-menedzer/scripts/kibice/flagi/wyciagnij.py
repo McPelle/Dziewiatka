@@ -49,7 +49,8 @@ def karta(url, t):
 
 
 def tytul_meczu(t):
-    m = re.search(r'<div class="slider__title">(.*?)</div>', t, re.S) or re.search(r"<title>(.*?)</title>", t, re.S)
+    j = t.find("single_post_content")
+    m = (re.search(r'<div class="slider__title">(.*?)</div>', t[j:], re.S) if j > 0 else None) or re.search(r"<title>(.*?)</title>", t, re.S)
     x = tekst(m.group(1)) if m else ""
     x = re.sub(r"^[»\s]+|\s*[|–-]\s*Stadionowi.*$", "", x)
     x = re.sub(r"^[A-ZŁŚ0-9/ ]{1,12}:\s*", "", x)  # „PP: ”, „LE: ”, „Final PP: ”
@@ -72,7 +73,8 @@ def raport(url, t):
     if not tm:
         return None
     a, b, data = tm
-    i = t.find('class="slider__footer"')
+    j = t.find("single_post_content")
+    i = t.find('class="slider__footer"', j) if j > 0 else -1
     if i < 0:
         return None
     koniec = min([x for x in (t.find('id="comments"', i), t.find("wpdiscuz", i), t.find('class="post__box', i)) if x > 0] or [i + 60000])
@@ -95,9 +97,10 @@ def raport(url, t):
                 zdj[druz].append(im)
         # opisy flag z napisem — tylko zdania bez zdarzeń
         for zd in re.split(r"(?<=[.!?])\s+", x):
-            if not re.search(r"\bflag[aęiy]?\b|\bflagę\b|\bflagą\b|\bsektorówk", zd, re.I) or ZDARZENIA.search(zd):
+            if ZDARZENIA.search(zd) or re.search(r"okrzyk|przyśpiew|przyspiew|skandow|usłysz|uslysz|śpiew|spiew|hasła|szalik", zd, re.I):
                 continue
-            nap = [n.strip() for n in CUDZ.findall(zd)]
+            # tylko napis flagi podany wprost: „flaga „X””, „flagę z napisem „X””, „nowa flaga „X”” (bez sektorówek i transparentów opraw)
+            nap = [m.strip() for m in re.findall(r"\bflag(?:a|ę|i|ą)?\s+(?:z\s+napisem\s+|o\s+treści\s+|z\s+hasłem\s+)?[„\"]([^„”\"]{2,40})[”\"]", zd, re.I)]
             if not nap:
                 continue
             nl = zd.lower()

@@ -82,8 +82,8 @@ export function druzynyWojewodztwa(s: StanGry, kod: string): Druzyna[] {
   for (const id of zyweIII) { const k = s.kluby[id]; if (k && kodWoj(wojKlubu(k)) === kod) out.push(zywe(id, 4, s.ligi[3].nazwa)); }
   if (kod === mojKod) {
     for (const l of s.ligi) if (l.poziom >= 5) for (const id of l.kluby) if (s.kluby[id] && !s.kluby[id].pozaPiramida) out.push(zywe(id, l.poziom, l.nazwa));
-    for (const d of st) if (d.poziom === 4 && !nazwyZywe.has(d.nazwa)) out.push(d);
-  } else for (const d of st) if (!nazwyZywe.has(d.nazwa)) out.push(d);
+  }
+  for (const d of st) if (!nazwyZywe.has(d.nazwa)) out.push(d); // reszta województwa z danych (świat gry ma tylko ścieżkę gracza)
   return out;
 }
 

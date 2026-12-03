@@ -35,7 +35,9 @@ import { zwolnijWidok } from "./sprzatanie";
 import { podlaczSilnik } from "./debugSilnika";
 import { ulepszObraz } from "./jakoscObrazu";
 import { ustawStanStroju } from "./zasoby/tkaniny";
-import { sponsorKoszulki } from "./zasoby/sponsorKlubu";
+import { sponsorzyStroju } from "../sponsorzyStroju";
+import { malujProjekt, projektZOpcji } from "./wzorStroju";
+import type { ProjektTekstura } from "./pilkarzModel";
 import { ustawMurawe } from "./zasoby/murawa";
 import { planMeczu, studioPogodySwiatla } from "./pogodaSwiatlo";
 import { pozycjeRac, stworzRace, type Race } from "./zasoby/race";
@@ -250,13 +252,27 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         mokro: deszcz ? Math.min(1, 0.35 + t * 2.5) : snieg ? Math.min(0.5, 0.1 + t) : 0 };
       for (const p of postacie.values()) { const sr = p.rig?.stroj; if (!sr) continue; ustawStanStroju(sr.kosz, st); if (sr.spod) ustawStanStroju(sr.spod, st); if (sr.getry) ustawStanStroju(sr.getry, st); }
     };
+    // stroje jak na ekranie Stroje: projekt kompletu (wzorStroju.malujProjekt — wzór, kołnierz, sponsorzy na miejscach stroju) jako wspólna
+    // tekstura drużyny (osobno bramkarz); sponsorzy z sponsorzyStroju (klub gracza — umowy, AI — fikcyjne marki z nazwy klubu)
+    const sponsorzySd = { dom: sponsorzyStroju(s, kd), gosc: sponsorzyStroju(s, kg) };
+    const projekty = new Map<string, ProjektTekstura>();
+    const projektDruzyny = (sd: "dom" | "gosc", br: boolean): ProjektTekstura | undefined => {
+      if (ust.lekka || typeof document === "undefined") return undefined;
+      const kl = `${sd}|${br}`; let pt = projekty.get(kl); if (pt) return pt;
+      const k = br ? stroje[sd].br : stroje[sd].pole, c = document.createElement("canvas");
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      pt = { tex, gotowe: { value: 0 } }; projekty.set(kl, pt); const p0 = pt;
+      void malujProjekt(projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, bramkarz: br, sponsorzy: sponsorzySd[sd] }), 256, c)
+        .then(() => { tex.needsUpdate = true; p0.gotowe.value = 1; }).catch(() => undefined);
+      return pt;
+    };
     const postac = (id: string, sd: "dom" | "gosc") => {
       let p = postacie.get(id);
       if (!p) {
         const z = s.zawodnicy[id];
         const br = z?.poz === "BR";
         const k = br ? stroje[sd].br : stroje[sd].pole;
-        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorKoszulki(s, sd === "dom" ? kd : kg), ...ubiorPogodowy(id, br, k.baza, k.dodatek) });
+        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br), ...ubiorPogodowy(id, br, k.baza, k.dodatek) });
         if (ust.lekka && !p.rig) uproscMaterialy(p.g);
         if (ust.noc) p.g.traverse((o) => (o.castShadow = false)); // w nocy cienie od masztów (cienie4) zamiast cienia z góry
         if (p.rig) p.rig.stopyIK = true; // stopy bez ślizgania w staniu i wolnym ruchu

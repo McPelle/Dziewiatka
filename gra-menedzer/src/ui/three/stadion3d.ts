@@ -20,6 +20,7 @@ import { dzisiaj } from "../../engine/dzien";
 const miesiacGry = (s: StanGry | null) => { try { return s ? dzisiaj(s).data.getMonth() + 1 : 9; } catch { return 9; } };
 import { materialMurawy, ustawMurawe, wariantKoszenia } from "./zasoby/murawa";
 import { rysujReklame, teksturaReklamy, zaladujReklamy } from "./zasoby/reklamy";
+import { logoSponsora, uriLogo } from "../logoSponsora";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { GLSL_RUCH, geometriaKibica3D, materialKibica3D } from "./zasoby/kibic3d";
 import { dnaTla, profilWygladu } from "../../engine/dna";
@@ -180,7 +181,11 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
     x.fillStyle = kol; x.fillRect(0, 0, 512, 64);
     x.fillStyle = new THREE.Color(kol).getHSL({ h: 0, s: 0, l: 0 }).l > 0.55 ? "#111" : "#fff"; x.font = "bold 40px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
     x.fillText(tekst.toUpperCase().slice(0, 22), 256, 34);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    // logo marki (logoSponsora: znak + krój z DNA nazwy, to samo co na koszulkach i ekranie sponsorów) — podmienia napis po wczytaniu SVG
+    if (typeof Image !== "undefined" && !/reklama tutaj/i.test(tekst)) { const im = new Image(); im.onload = () => { const L = logoSponsora(tekst, { uklad: "poziomy" }), sk = Math.min(470 / L.w, 54 / L.h), w = L.w * sk, h = L.h * sk;
+      x.fillStyle = "#f6f6f2"; x.fillRect(0, 0, 512, 64); x.drawImage(im, 256 - w / 2, 32 - h / 2, w, h); t.needsUpdate = true; }; im.src = uriLogo(tekst, { uklad: "poziomy" }); }
+    return t;
   };
   const lista = sponsorzy.length ? sponsorzy : ["Twoja reklama tutaj", "Sklep u Basi", "Auto-Serwis", "Piekarnia"];
   // LED: jeden długi pas ze wszystkimi reklamami (siatka pikseli), przewijany w zsynchronizowanym rytmie na wszystkich bandach

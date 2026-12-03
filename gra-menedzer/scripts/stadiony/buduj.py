@@ -103,7 +103,7 @@ def przetworz_klub(k, obiekty, status, ile_w_miescie, zrodlo, odswiez, kluby_po_
             if not z or 'osm' not in z: return 'ok'
             if 'lat' in stary and _odl((stary['lat'], stary['lon']), (z['lat'], z['lon'])) > 6000 and z.get('pewnosc') != 'pewna': return 'ok'
             ob = {}
-        if not z and not popraw:
+        if not z and not popraw and status.get(n) != 'brak_lokalizacji':  # stara lokalizacja (v1) — tylko gdy jeszcze jej nie próbowano
             z0 = lokalizuj(k, ile_w_miescie)
             if z0: z = {'lat': z0[0], 'lon': z0[1], 'zapytanie': z0[2], 'typ': z0[3]}
         if not z: return 'brak_lokalizacji'
