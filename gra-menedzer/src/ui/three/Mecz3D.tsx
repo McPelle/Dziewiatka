@@ -1105,8 +1105,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const telefon = typeof navigator !== "undefined" && /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? "");
     let ostatni = performance.now(), raf = 0, fpsAcc = 0, fpsN = 0, jakosc = studio?.jakosc ?? (tvObraz && telefon ? 2 : 3), klatkaNr = 0, widac = true, zapisKlatki: (t: number) => void = () => undefined;
     const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { widac = w[0]?.isIntersecting ?? true; }) : null; obs?.observe(el);
+    // limit klatek na telefonie: gdy auto-jakość zeszła do poziomu ≤ 1 (telefon nie wyrabia 60), równe 30 kl./s zamiast szarpanych 35–45 —
+    // płynniejszy obraz (stały odstęp klatek) i chłodniejszy iPhone; renderowanie co drugą ramkę ekranu (z tolerancją 4 ms)
+    let limit30 = false;
     const petla = () => {
       raf = requestAnimationFrame(petla);
+      if (limit30 && performance.now() - ostatni < 1000 / 30 - 4) return;
       const teraz = performance.now(); const dtReal = Math.min(1, (teraz - ostatni) / 1000); ostatni = teraz; zapisKlatki(teraz);
       if (!stan.current.aktywny) return; // przerwa z szatnią 3D — jedna scena WebGL naraz
       aktualizujOpaski(); aktualizujWstrzasnienia(dtReal);
@@ -1115,7 +1119,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       fpsAcc += dtReal; fpsN++;
       if (fpsAcc >= 2) { const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; perf.fps = fps;
         // cel ≥ 30 FPS: poniżej 31 — w dół (efekty → cienie/IK stóp → rzadszy mikser → rozdzielczość), powyżej 50 — w górę (histereza)
-        if (studio?.jakosc != null) { /* studio: poziom wymuszony */ } else if (fps < 31 && jakosc > 0) { jakosc--; ustawJakosc(); } else if (fps > 50 && jakosc < (ust.lekka ? 2 : 3)) { jakosc++; ustawJakosc(); } }
+        if (studio?.jakosc != null) { /* studio: poziom wymuszony */ } else if (fps < (limit30 ? 26 : 31) && jakosc > 0) { jakosc--; ustawJakosc(); }
+        else if ((limit30 ? perf.logika + perf.rysowanie < 11 : fps > 50) && jakosc < (ust.lekka ? 2 : 3)) { jakosc++; ustawJakosc(); } } // z limitem 30 kl./s zapas mierzony czasem pracy klatki
       const tLog = performance.now();
       const sp = stan.current.predkosc;
       // dotyk: przeciąganie obraca kamerę tylko w trybie „obrót” — w innych palec przewija stronę
@@ -2054,6 +2059,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       for (const c of krazki) { let szk = false; c.parent?.traverse((x) => { if ((x as THREE.SkinnedMesh).isSkinnedMesh) szk = true; }); if (szk) c.visible = false; } }
     const ustawJakosc = () => {
       ustawOszczednosc(jakosc >= 3 ? 0 : jakosc === 2 ? 0 : jakosc === 1 ? 1 : 2); // IK stóp i gęstość aktualizacji animacji wg jakości
+      limit30 = telefon && !studio && jakosc <= 1;
       if (cienie4) cienie4.visible = jakosc >= 2;
       const pr = Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.66);
       renderer.setPixelRatio(Math.max(1, pr)); composer.setPixelRatio(Math.max(1, pr)); composer.setSize(W(), H()); // nigdy poniżej 1 — „kwadratowy” obraz; najpierw wyłączane są efekty

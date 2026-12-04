@@ -10,8 +10,12 @@ import type { Klub, StanGry } from "../../engine/types";
 import { kluczHerbu } from "../Herb";
 import { zwolnijWidok } from "./sprzatanie";
 
-const box = (w: number, h: number, d: number, kolor: number | string, x: number, y: number, z: number, g: THREE.Object3D) => {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: kolor })); m.position.set(x, y, z); g.add(m); return m;
+// materiały PBR (szorstkość wg rodzaju powierzchni) i cienie — światło z okna i lampy daje głębię jak w scenach rozmów;
+// materiały współdzielone wg koloru (mniej programów i przełączeń stanu)
+const _mat = new Map<string, THREE.MeshStandardMaterial>();
+const box = (w: number, h: number, d: number, kolor: number | string, x: number, y: number, z: number, g: THREE.Object3D, szorstkosc = 0.78) => {
+  const k = `${kolor}|${szorstkosc}`; let mt = _mat.get(k); if (!mt) { mt = new THREE.MeshStandardMaterial({ color: kolor, roughness: szorstkosc, metalness: 0 }); _mat.set(k, mt); }
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m;
 };
 
 export function Biuro3D({ s, klub }: { s: StanGry; klub: Klub }) {
@@ -23,6 +27,8 @@ export function Biuro3D({ s, klub }: { s: StanGry; klub: Klub }) {
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 300;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setSize(W(), H());
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    _mat.clear(); // materiały poprzedniej sceny zwolnił zwolnijWidok
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
     el.appendChild(renderer.domElement);
     const godz = new Date().getHours(), noc = godz >= 19 || godz < 6, wieczor = godz >= 17 && godz < 19;
@@ -30,7 +36,12 @@ export function Biuro3D({ s, klub }: { s: StanGry; klub: Klub }) {
     const sc = new THREE.Scene(); sc.background = new THREE.Color(0x1a1410);
     sc.add(new THREE.HemisphereLight(0xfff1dd, 0x3a2a1c, noc ? 0.7 : 1.1));
     const lampa = new THREE.PointLight(0xffd9a0, noc ? 2.2 : 1.0, 9); lampa.position.set(-1.2, 2.2, 0.8); sc.add(lampa);
-    const okno = new THREE.DirectionalLight(noc ? 0x7a8cff : wieczor ? 0xffa060 : 0xfff6e0, noc ? 0.3 : 1.4); okno.position.set(2, 3, -3); sc.add(okno);
+    lampa.castShadow = noc; lampa.shadow.mapSize.set(512, 512); lampa.shadow.bias = -0.002;
+    // światło z okna (za kadrem, z przodu-prawej) rzuca cienie biurka i krzesła; kontra w barwie nieba podkreśla krawędzie
+    const okno = new THREE.DirectionalLight(noc ? 0x7a8cff : wieczor ? 0xffa060 : 0xfff6e0, noc ? 0.3 : 1.6); okno.position.set(2.6, 3.4, 2.2); okno.target.position.set(-0.6, 0.8, -0.8); sc.add(okno, okno.target);
+    okno.castShadow = !noc; okno.shadow.mapSize.set(1024, 1024); okno.shadow.bias = -0.0015; okno.shadow.normalBias = 0.02;
+    Object.assign(okno.shadow.camera, { left: -4, right: 4, top: 4, bottom: -2, near: 0.5, far: 12 }); okno.shadow.camera.updateProjectionMatrix();
+    const kontra = new THREE.DirectionalLight(noc ? 0x5060a0 : wieczor ? 0xff9a5a : 0xbcd8ff, 0.45); kontra.position.set(1.8, 2.2, -2.3); sc.add(kontra);
     const g = new THREE.Group(); sc.add(g);
     // pokój: podłoga, ściany, pas w barwach klubu
     box(8, 0.05, 6, 0x6b4a2e, 0, 0, 0, g);
@@ -51,7 +62,7 @@ export function Biuro3D({ s, klub }: { s: StanGry; klub: Klub }) {
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.38), new THREE.MeshBasicMaterial({ color: new THREE.Color(k1).lerp(new THREE.Color(0xffffff), 0.15) }));
     panel.position.set(-0.4, 1.07, 0.125); panel.rotation.x = -0.18; g.add(panel);
     if (uri) new THREE.TextureLoader().load(uri, (tx) => { const herb = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); herb.position.set(-0.4, 1.07, 0.13); herb.rotation.x = -0.18; g.add(herb); });
-    const kubek = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.11, 14), new THREE.MeshLambertMaterial({ color: k1 })); kubek.position.set(0.35, 0.88, 0.45); g.add(kubek);
+    const kubek = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.11, 14), new THREE.MeshStandardMaterial({ color: k1, roughness: 0.25 })); kubek.position.set(0.35, 0.88, 0.45); kubek.castShadow = true; g.add(kubek);
     box(0.32, 0.02, 0.24, 0xf4f1e8, 0.55, 0.83, 0.05, g); // notatki / kalendarz meczów
     // tablica taktyczna na ścianie
     box(1.5, 0.95, 0.04, 0x1f6b3a, -1.6, 2.0, -2.45, g);
@@ -70,11 +81,12 @@ export function Biuro3D({ s, klub }: { s: StanGry; klub: Klub }) {
       const pod = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.04, 0.09), new THREE.MeshLambertMaterial({ color: 0x222222 })); pod.position.y = 0.02; p.add(pod);
     }
     // piłka w kącie i krzesło
-    const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), new THREE.MeshLambertMaterial({ color: 0xf3f3f3 })); pilka.position.set(1.4, 0.11, 0.9); g.add(pilka);
+    const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf3f3f3, roughness: 0.4 })); pilka.position.set(1.4, 0.11, 0.9); pilka.castShadow = true; g.add(pilka);
     box(0.5, 0.06, 0.5, 0x1d1d1d, -0.4, 0.5, 1.0, g); box(0.5, 0.6, 0.06, 0x1d1d1d, -0.4, 0.82, 1.25, g);
     const cam = new THREE.PerspectiveCamera(48, W() / H(), 0.05, 50);
     let raf = 0, t = 0, ost = performance.now();
-    const petla = () => { raf = requestAnimationFrame(petla); const n = performance.now(); t += Math.min(0.05, (n - ost) / 1000); ost = n;
+    // tło menu: 30 kl./s wystarcza do powolnego ruchu kamery (połowa pracy GPU, chłodniejszy telefon)
+    const petla = () => { raf = requestAnimationFrame(petla); const n = performance.now(); if (n - ost < 1000 / 30 - 4) return; t += Math.min(0.05, (n - ost) / 1000); ost = n;
       cam.position.set(0.9 + Math.sin(t * 0.15) * 0.5, 1.75 + Math.sin(t * 0.23) * 0.06, 2.9); cam.lookAt(-0.3 + Math.sin(t * 0.15) * 0.3, 1.35, -1.6);
       pilka.rotation.y += 0.002; renderer.render(sc, cam); };
     raf = requestAnimationFrame(petla);
