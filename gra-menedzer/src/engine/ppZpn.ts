@@ -71,7 +71,7 @@ export const PP_ZPN: Record<string, RegPP> = {
   DOL: { obow: ["III", "IV", "OKR"], dobr: ["A", "B", "C"], nz: true, etapI: "podokreg", kwotaInne: 1,
     warstwy: [["NZ", "C", "B", "A", "OKR"], ["IV", "III"]], poznoPrzy: 16, rundyII: ["Półfinał", "Finał"], dogI: false, dogIIod: 99, nazwaEtapuI: "etap strefowy", obronca: "strefa", zmiany: 9, zrodlo: "Regulamin PP DZPN 2026/27 v1.1" },
   LUB: { obow: ["III", "IV"], dobr: ["OKR", "A", "B"], nz: true, etapI: "podokreg", kwoty: { Gorzów: 6, "Zielona Góra": 10 }, kwotaInne: 10,
-    warstwy: [["NZ", "B", "A"], ["OKR", "IV", "III"]], prefiksy: [[["NZ", "B", "A"], "Runda wstępna"], [["OKR", "IV", "III"], "Runda pierwsza"]], rundyII: R4, dogI: false, dogIIod: 0, nazwaEtapuI: "runda wstępna i pierwsza", zmiany: 6, zrodlo: "Regulamin PP LZPN 2026/27" },
+    warstwy: [["NZ", "B", "A"], ["OKR", "IV", "III"]], prefiksy: [[["NZ", "B", "A"], "Runda wstępna"], [["OKR", "IV", "III"], "Runda pierwsza"]], rundyII: R4, dogI: false, dogIIod: 0, nazwaEtapuI: "etap podokręgowy", zmiany: 6, zrodlo: "Regulamin PP LZPN 2026/27" } /* Audyt 2026: nazwy rund (wstępna/pierwsza) idą z prefiksów — „Runda pierwsza — runda wstępna i pierwsza, Gorzów” dublowało */,
   OPO: { obow: ["III", "IV", "OKR"], dobr: ["A", "B"], nz: false, etapI: "podokreg", kwotaInne: 1, wejscieII: ["III", "IV", "OKR"],
     warstwy: [["B"], ["A"]], rundyII: ["1/32 finału", "1/16 finału", "1/8 finału", "Ćwierćfinał", "Półfinał", "Finał"], dogI: false, dogIIod: 0, nazwaEtapuI: "etap terytorialny", zmiany: 6, zrodlo: "Regulamin PP OZPN (uchw. 73/NK/2025)" },
   POD: { obow: ["III", "IV", "OKR", "A"], dobr: ["B"], nz: true, etapI: "woj", rozmiarII: 16,

@@ -1,5 +1,6 @@
 """Scalenie zebranych danych → pliki gry (format src/data/kluby-europejskie/typy.ts, UzupelnienieKlubu) + szczegóły, historia, OSM.
 Brak danych = pole puste (nic nie zgadujemy)."""
+import urllib.parse
 import json, os, re, sys, unicodedata, collections
 B = os.environ.get("KE_DANE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".dane")
 G = os.environ.get("GRA") or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -306,7 +307,10 @@ for k in L:
     ib = k["ib"]
     rec = {"id": kid}
     if kid not in BAZA:
-        rec["nazwa"] = (w.get("plw") or w.get("pl") or k["nazwaEn"]).split(" (")[0]
+        _n = w.get("plw") or w.get("pl") or k["nazwaEn"]
+        if _n.startswith("http"):  # „plw” bywa adresem artykułu — tytuł z adresu
+            _n = urllib.parse.unquote(_n.rsplit("/", 1)[-1]).replace("_", " ")
+        rec["nazwa"] = _n.split(" (")[0]
         rec["nazwaUefa"] = k.get("uefaNazwa") or k["nazwaEn"]
         rec["kraj"] = k["kraj3"]
         BRAKI["poza_baza"].append(kid)

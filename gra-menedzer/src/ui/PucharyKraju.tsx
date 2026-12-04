@@ -2,6 +2,7 @@
 // STS Puchar Polski → Superpuchar (+ Superpuchar Dolnego Śląska), terminy, wyniki, droga klubu gracza, regulaminy (bez przypisów i adresów źródeł),
 // nagrody i archiwum zdobywców. Ładowany WYŁĄCZNIE leniwie (import() z PucharEkran) — razem z silnikiem kraju i encyklopedią.
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { odm } from "../engine/losuj";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { sezonPucharow } from "../engine/generatorPucharow/kraj";
@@ -210,7 +211,7 @@ function NaszaDroga({ sp, s, moj }: { sp: SezonPucharow; s: StanGry; moj: string
       {top.length > 0 && (
         <View style={st.karta}>
           <Text style={st.naglowek}>📊 Statystyki pucharowe zawodników</Text>
-          {top.map(([id, x]) => <Text key={id} style={st.maly}>{s.zawodnicy[id].imie} {s.zawodnicy[id].nazwisko} — {x.m} meczów, {x.g} goli, 🟨 {x.z}{x.c ? `, 🟥 ${x.c}` : ""}</Text>)}
+          {top.map(([id, x]) => <Text key={id} style={st.maly}>{s.zawodnicy[id].imie} {s.zawodnicy[id].nazwisko} — {odm(x.m, "mecz", "mecze", "meczów")}, {odm(x.g, "gol", "gole", "goli")}, 🟨 {x.z}{x.c ? `, 🟥 ${x.c}` : ""}</Text>)}
           <Text style={[st.maly, { color: K.szary, marginTop: 4 }]}>Kary w pucharze liczone osobno: 2. żółta kartka — 1 mecz pauzy, 4. — 2 mecze; żółte zerowane po ćwierćfinale; czerwone przechodzą z etapu ZPN do STS PP (regulamin PZPN 2026/27).</Text>
         </View>
       )}

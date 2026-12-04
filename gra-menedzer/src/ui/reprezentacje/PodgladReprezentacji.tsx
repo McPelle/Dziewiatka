@@ -4,6 +4,7 @@
 // federacja i ranking FIFA (źródła tylko w danych, nie w UI). Najbliższy mecz z Polską: stroje kontrastujące, sędziowie z listy UEFA (generatorSedziow),
 // naszywka rozgrywek (generatorNaszywek). Ładowany LENIWIE (EkranReprezentacji → modal). Dane: engine/reprezentacjeZagraniczne.
 import { bezZrodel } from "../../engine/bezZrodel";
+import { odm } from "../../engine/losuj";
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import type { Klub, StanGry } from "../../engine/types";
@@ -173,7 +174,7 @@ function Historia({ r, kat, mecze }: { r: ReprezentacjaPelnaZ; kat: KatZ; mecze:
       {kat === "A" && b ? (
         <View style={{ marginBottom: 8 }}>
           <Text style={[st.tekst, { fontWeight: "800" }]}>Bilans z Polską</Text>
-          {b.mecze ? <Text style={st.tekst}>{b.mecze} meczów: {r.kraj} {b.z} zw. · {b.r} rem. · {b.p} por. · bramki {b.bz}:{b.bs}{b.lacznieZ ? ` (łącznie z ${b.lacznieZ.join(", ")})` : ""}</Text>
+          {b.mecze ? <Text style={st.tekst}>{odm(b.mecze, "mecz", "mecze", "meczów")}: {r.kraj} {b.z} zw. · {b.r} rem. · {b.p} por. · bramki {b.bz}:{b.bs}{b.lacznieZ ? ` (łącznie z ${b.lacznieZ.join(", ")})` : ""}</Text>
             : <Text style={st.tekst}>Nigdy nie grali z Polską (pełne zestawienie PZPN).</Text>}
           <Text style={[st.maly, { color: K.szary }]}>Stan: {b.stan}</Text>
         </View>

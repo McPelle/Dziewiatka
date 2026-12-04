@@ -70,14 +70,23 @@ if __name__ == "__main__":
     for k in braki:
         if k["id"] in wyn["wsp"] or not k.get("stadion") or k["kraj3"] not in ISO2:
             continue
-        q = ", ".join(x for x in (k["stadion"], k.get("miasto")) if x)
-        url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": q, "format": "json", "limit": 5, "countrycodes": ISO2[k["kraj3"]].lower(), "addressdetails": 1})
-        raw, kod = siec.get(url, delay=1.5)
-        try:
-            r = json.loads(raw) if raw else []
-        except ValueError:
-            r = []
-        st = [x for x in r if x.get("type") in ("stadium", "pitch", "sports_centre") or x.get("class") == "leisure"]
+        # warianty zapytania: pełna nazwa (+ miasto), nazwa bez dopisków („, miasto”, nawiasy, cudzysłowy); pierwszy jednoznaczny wynik
+        baza = re.sub(r"\s*\(.*?\)|[\"„”]", "", k["stadion"]).strip(" ,")
+        warianty = []
+        for q in (", ".join(x for x in (k["stadion"], k.get("miasto")) if x), baza, baza.split(",")[0].strip()):
+            if q and q not in warianty:
+                warianty.append(q)
+        st, r = [], []
+        for q in warianty:
+            url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": q, "format": "json", "limit": 5, "countrycodes": ISO2[k["kraj3"]].lower(), "addressdetails": 1})
+            raw, kod = siec.get(url, delay=1.5)
+            try:
+                r = json.loads(raw) if raw else []
+            except ValueError:
+                r = []
+            st = [x for x in r if x.get("type") in ("stadium", "pitch", "sports_centre") or x.get("class") == "leisure"]
+            if st:
+                break
         if st and all(odl((float(st[0]["lat"]), float(st[0]["lon"])), (float(x["lat"]), float(x["lon"]))) < 1000 for x in st):
             wyn["wsp"][k["id"]] = [round(float(st[0]["lat"]), 5), round(float(st[0]["lon"]), 5)]
             ad = st[0].get("address", {})

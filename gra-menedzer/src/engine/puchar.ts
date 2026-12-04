@@ -326,7 +326,7 @@ function przejdzDoEtapuII(s: StanGry, p: Puchar & { okreg?: string; etap2?: bool
   const rozm = 2 ** r.rundyII.length;
   if (pole.length + 1 > rozm) pole = pole.sort((a, b) => silaKlubu(s, b) - silaKlubu(s, a)).slice(0, rozm - 1);
   p.pole = pole;
-  if (inni.length) wiadomosc(s, `🗺 ${pucharRegion(s).nom}: zakończył się ${r.nazwaEtapuI}. Do etapu wojewódzkiego awansowały m.in.: ${inni.slice(0, 8).map((id) => s.kluby[id]?.nazwa).join(", ")}${inni.length > 8 ? "…" : ""}.`);
+  if (inni.length) wiadomosc(s, `🗺 ${pucharRegion(s).nom}: zakończył się etap I (${r.nazwaEtapuI}). Do etapu wojewódzkiego awansowały m.in.: ${inni.slice(0, 8).map((id) => s.kluby[id]?.nazwa).join(", ")}${inni.length > 8 ? "…" : ""}.`);
 }
 /** Przed rundą `runda` (indeks w drabince gracza): w etapie I dochodzą klasy z planu, na początku etapu II — przejście. */
 function przygotujRunde(s: StanGry, p: Puchar & { planI?: PlanI; startI?: number }, runda: number) {
