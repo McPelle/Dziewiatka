@@ -39,11 +39,15 @@ export function ocenSpalonego(o: { napastnik?: Zawodnik; obroncy: Zawodnik[]; bl
   const napV = Math.max(50, Math.min(99.5, liniaV + (delta / 105) * 100));
   const cm = Math.round(delta * 100);
   const spalony = delta > 0;
-  let pBledu: number;
-  if (o.obsada === "klubowy") pBledu = 0.5 * Math.exp(-Math.abs(cm) / 140) + 0.04; // sędzia z daleka: spalony „na oko”
-  else pBledu = 0.46 * Math.exp(-Math.abs(cm) / 16) + 0.006; // asystent: myli się przy kilkunastu cm
-  const blad = r() < pBledu;
-  const gwizdek = spalony !== blad;
+  let gwizdek: boolean;
+  if (o.obsada === "klubowy") {
+    // sam sędzia (asystenci społeczni sygnalizują tylko auty): gwiżdże wyraźne spalone, ciasne puszcza, czasem gwiżdże „na oko”
+    gwizdek = spalony ? r() < 0.2 + 0.72 * (1 - Math.exp(-cm / 110)) : r() < 0.05;
+  } else {
+    const pBledu = 0.46 * Math.exp(-Math.abs(cm) / 16) + 0.006; // asystent: myli się przy kilkunastu centymetrach
+    gwizdek = spalony !== (r() < pBledu);
+  }
+  const blad = gwizdek !== spalony;
   return { liniaV: Math.round(liniaV * 10) / 10, napV: Math.round(napV * 10) / 10, cm, spalony, gwizdek, blad, kto: o.obsada === "klubowy" ? "sedzia" : o.obsada === "var" ? "asystent" : "asystent" };
 }
 
@@ -63,5 +67,5 @@ export function opisSpalonego(o: OcenaSpalonego, napastnik: string, druzynaD: st
   }
   if (o.gwizdek && !o.spalony) return o.kto === "sedzia" ? `🚩 Sędzia gwiżdże spalonego „na oko” — ${napastnik} rozkłada ręce, z ławki krzyczą, że był w linii.` : a <= 30 ? `🚩 Chorągiewka w górze, ale powtórka pokazuje, że ${napastnik} był w linii — o ${a} cm przed spalonym.` : null;
   if (!o.gwizdek && o.spalony) return o.kto === "sedzia" ? `🙈 ${napastnik} był metr za obrońcami, ale sędzia nie widzi — asystent z klubu macha tylko przy autach. Gra toczy się dalej!` : `🙈 Asystent nie podnosi chorągiewki, a ${napastnik} był spalony o ${a} cm — gra toczy się dalej.`;
-  return a <= 40 ? `📏 ${napastnik} idealnie złamał linię spalonego ${druzynaD}  — miał ${a} cm zapasu.` : null;
+  return a <= 40 ? `📏 ${napastnik} idealnie złamał linię spalonego ${druzynaD} — miał ${a} cm zapasu.` : null;
 }

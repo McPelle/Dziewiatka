@@ -22,6 +22,7 @@ import { zastosujReformePkr } from "./przepisyPzpn/reformaPkr";
 import { aktualizujKronike } from "./dziennik";
 import { serwisKolejki } from "./serwisKraj";
 import { tydzienSklepu } from "./sklep";
+import { meczSklepuKibica, poDerbach } from "./sklepKibica"; // sklep kibica: stoisko w dniu meczu u siebie
 import { tydzienKart } from "./karty";
 import { wydarzeniaSezonowe } from "./wydarzeniaKlubu";
 import { kwartalZarzadu } from "./budzetZarzadu";
@@ -1244,7 +1245,8 @@ export function zagrajKolejke(s: StanGry) {
             }
           } }
       }
-      kd.kasa += przychodObiektow(kd.obiekty, widzowie);
+      kd.kasa += przychodObiektow(kd.id === s.mojKlub ? { ...kd.obiekty, sklep: 0 } : kd.obiekty, widzowie); // klub gracza: pamiątki liczy sklep kibica (stoisko w dniu meczu)
+      if (kd.id === s.mojKlub) try { const db = !!derbyNazwa && /Derby/.test(derbyNazwa); meczSklepuKibica(s, widzowie, db); if (db && w.gd > w.gg) poDerbach(s, true); } catch { /* sklep kibica */ }
       // B3: wpływ z bramki — klub gracza wg ceny biletu, z wyłączeniem posiadaczy karnetów (zapłacili z góry na start sezonu).
       { const mojG = kd.id === s.mojKlub;
         const cena = mojG ? (s.cenaBiletu ?? 1) : 1;

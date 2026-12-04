@@ -543,6 +543,7 @@ export interface StanGry {
   kartyKolekcja?: import("./karty").StanKart; // karty kolekcjonerskie: zdobyte karty specjalne
   ekonomia?: import("./generatorFinansow/typy").StanEkonomii; // generatorFinansow: wersja modelu finansów (migracja) + zatwierdzony plan klubu gracza na sezon
   sklepKlubowy?: import("./sklep").StanSklepu; // sklep klubowy: projekt szalika/koszulki, ceny, statystyki sezonów
+  sklepKibica?: import("./sklepKibica/typy").StanSklepuKibica; // sklep kibica (fanshop): asortyment, magazyn, kanały, akcje, statystyki (engine/sklepKibica)
   budzetSezonu?: import("./budzetZarzadu").BudzetSezonu; // budżet sezonu uzgodniony z zarządem + rozliczenia kwartalne
   wydzial?: import("./wydzialGier").StanWydzialu; // protesty, oceny sędziów, zaległości płacowe / Izba PZPN
   wyzwanie?: import("./wyzwania").StanWyzwania; // tryb Wyzwania: aktywny scenariusz

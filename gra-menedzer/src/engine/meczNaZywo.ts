@@ -590,7 +590,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
         } else { m.staty.celne[i]++; m.staty.obrony[1 - i]++; ocena(m, gk?.id, 0.2); sek.push({ x: X(99), y: wBramce(), h: 2, hk: los(0.5, 2), nosnik: gk?.id, zdarzenie: "obrona" }); if (szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "stały", strona, tekst: tekstObronyRoznego(G, wRoz, formy(glowkarz), gk ? formy(gk) : { M: "bramkarz", D: "bramkarza", N: "bramkarzem" }) }); }
       } else { sek.push({ x: X(92), y: los(40, 60), h: 2.5 }); sek.push({ x: X(78), y: los(30, 70) }); }
     }
-    else if (r < 0.25) {
+    else if (r < 0.235) {
       // podanie za linię obrony — spalony liczony z pozycji (blok rywala, zgranie obrońców, timing napastnika; engine/silnikSymulacja/spalony)
       const nap = wybierzZ(s, atak.naBoisku, (z) => (z.poz === "NAP" ? 4 : z.poz === "POM" ? 1 : 0.05) * Math.max(10, u(z, "przysp") * 0.5 + u(z, "ust") * 0.5));
       const blokO = (m.blok ??= { dom: blokDruzyny(s, m.dom, m.gd - m.gg, m.min), gosc: blokDruzyny(s, m.gosc, m.gg - m.gd, m.min) })[strona === "dom" ? "gosc" : "dom"];
@@ -611,7 +611,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       }
       if (nap && !m.tlo) { const t = opisSpalonego(os, nz(s, nap.id), dopKlubu(s.kluby[obr.klubId].nazwa)); if (t && (os.blad || Math.random() < 0.3)) m.komentarz.unshift({ min: minTxt, typ: os.blad ? "var" : "akcja", strona, tekst: t }); }
     }
-    else if (r < 0.39) sek.push({ x: X(los(40, 75)), y: szansa(0.5) ? 0 : 100, zdarzenie: "aut" });
+    else if (r < 0.375) sek.push({ x: X(los(40, 75)), y: szansa(0.5) ? 0 : 100, zdarzenie: "aut" });
     else sek.push({ x: X(los(55, 75)), y: los(15, 85), nosnik: nosnik(["POM", "NAP"]) });
     // sytuacja sporna bez gwizdka (apel o karnego, ręka, spalony na styk; VAR tylko tam, gdzie jest) — czysto opisowa
     if (G.szansa(0.0065)) {

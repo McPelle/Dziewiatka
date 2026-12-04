@@ -240,6 +240,12 @@ function derbyTejKolejki(s: StanGry): "wygrana" | "porazka" | null {
  * i statystyki sezonu. Zwraca wiadomość (raport miesięczny / boom po derbach) albo null.
  */
 export function tydzienSklepu(s: StanGry): string | null {
+  // Od grudnia 2026 sprzedaż (także szalika i koszulki autorskiej) liczy sklep kibica — engine/sklepKibica (dzień po dniu).
+  // Stary tygodniowy model zostaje tylko jako zapas dla zapisów bez nowego stanu (migracja tworzy go w zapis.ts).
+  if ((s as StanGry & { sklepKibica?: unknown }).sklepKibica || s.mojKlub) return null;
+  return tydzienSklepuStary(s);
+}
+function tydzienSklepuStary(s: StanGry): string | null {
   const x = s as StanZeSklepem;
   if (!x.sklepKlubowy?.otwarty || s.zwolniony) return null;
   const st = stanSklepu(s);

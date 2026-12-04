@@ -14,6 +14,7 @@ import { dataGry, nrDnia } from "./extranet";
 // a gracz przechodzi przez dni tygodnia: regeneracja → treningi (z raportami) → [środa: puchar] → odprawa → MECZ → odpoczynek.
 // Każdy dzień treningowy nalicza 1/3 tygodniowego treningu (reszta dolicza się przy meczu, gdy przeskoczysz do meczu).
 import { postepBudow } from "./budowy";
+import { dzienSklepuKibica } from "./sklepKibica"; // sklep kibica (fanshop): sprzedaż dzień po dniu
 import { pucharyKrajuDzien } from "./generatorPucharow/dzien"; // puchary kraju: wiadomości, zdobywcy PP ZPN / STS PP (generatorPucharow)
 import { meczUefaDnia, uefaDzien } from "./generatorPucharowEuropejskich/most"; // LM/LE/LK — silnik ładowany leniwie (most)
 import { KATALOG, kluczDnia, opisAkt, wykonajAktywnosc } from "./planDnia";
@@ -171,6 +172,7 @@ export function dalejDzien(s: StanGry): boolean {
   ofertyRynkuGracza(s, true); // oferty za wystawionych także w okresie przygotowawczym (okno transferowe)
   przetworzNegocjacje(s); dzienPoprawek(s); dzienRynku(s); pzpnDzien(s); // dzienPoprawek: przedłużenia, sparingi (zaproszenia), testy z klubów, sieć skautów // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
   postepBudow(s); // budowy na stadionie idą dzień po dniu
+  try { dzienSklepuKibica(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* sklep kibica: sprzedaż dnia, dostawy, zarządca, akcje */ }
   try { pucharyKrajuDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary kraju — tylko wiadomości i archiwum */ }
   try { uefaDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary europejskie: losowania, mecze (także klubu gracza), premie */ }
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
