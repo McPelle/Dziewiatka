@@ -57,8 +57,10 @@ export function okregowkaKlubuPkr(k: KlubWe): OkregowkaPkr | null {
   const j = p.jednostka.replace(/^PKR\//, "");
   const pow = (p.powiat ?? "").toLowerCase();
   if (j === "Jarosław" || j === "Krosno" || j === "Stalowa Wola") return j;
-  if (j === "Dębica") return POWIATY_GR_I.has(pow) ? "Stalowa Wola" : "Rzeszów";
-  if (j === "Rzeszów") return POWIATY_GR_I.has(pow) ? "Stalowa Wola" : "Rzeszów"; // klasy A III/IV (Mielec, Kolbuszowa) → okręgówka Stalowa Wola
+  // Podokręg Dębica: zespoły z okręgówki i wyżej (2026/27) dzielone wg powiatu (zał. 15 pkt 1); klasa A Dębica i niżej —
+  // od 2028/29 awansuje do okręgówki Rzeszów (zał. 15 pkt 2: „klasy AI i AII Podokręgu Rzeszów oraz A Dębica”)
+  if (j === "Dębica") return p.liga && /^Klasa [ABC]\b/.test(p.liga) ? "Rzeszów" : POWIATY_GR_I.has(pow) ? "Stalowa Wola" : "Rzeszów";
+  if (j === "Rzeszów") return POWIATY_GR_I.has(pow) ? "Stalowa Wola" : "Rzeszów"; // klasy A III/IV (Mielec, Kolbuszowa) → okręgówka Stalowa Wola (zał. 15 pkt 2)
   return null;
 }
 export const grupaVKlubu = (k: KlubWe): GrupaV | null => { const o = okregowkaKlubuPkr(k); return o ? GRUPA_OKREGOWKI[o] : null; };

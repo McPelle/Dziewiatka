@@ -24,7 +24,7 @@ export function bystroscAI(s: StanGry): number {
 
 /** Nowe ustawienie (albo null): `roznica` — bramki drużyny minus rywala, `zmeczenie` — średnia kondycja XI. */
 export function formacjaNaWynik(s: StanGry, ch: CharakterTrenera, obecna: string, roznica: number, min: number, kondycja: number, juzZmienial: number, przeciwkoGraczowi: boolean): string | null {
-  if (juzZmienial >= 2) return null;
+  if (juzZmienial >= 2 || (globalThis as any).__BEZ_FORM) return null;
   const b = przeciwkoGraczowi ? bystroscAI(s) : 1;
   const elast = ch.elastycznosc * b;
   if (elast < 0.3) return null; // uparty — gra swoje

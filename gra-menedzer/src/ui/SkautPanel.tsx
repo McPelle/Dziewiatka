@@ -94,7 +94,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
           <Rzad tytul="Pozycje szczegółowe (można zaznaczyć kilka)">
             <Chip on={!wybrane.length} t="Dowolna" onPress={() => ustawPoz([])} kolor={M.akcent} />
             <Chip on={wybrane.length === 1 && wybrane[0] === "BR"} t="BR · Bramkarz" onPress={() => przelaczPoz("BR")} kolor={M.akcent} />
-            {GRUPY.map(([g, lista]) => <Chip key={g} on={lista.every((p) => wybrane.includes(p))} t={`Cała ${g.toLowerCase()}`} onPress={() => ustawPoz(lista.every((p) => wybrane.includes(p)) ? wybrane.filter((p) => !lista.includes(p)) : [...new Set([...wybrane, ...lista])])} />)}
+            {GRUPY.map(([g, lista]) => <Chip key={g} on={lista.every((p) => wybrane.includes(p))} t={g === "Atak" ? "Cały atak" : `Cała ${g.toLowerCase()}`} onPress={() => ustawPoz(lista.every((p) => wybrane.includes(p)) ? wybrane.filter((p) => !lista.includes(p)) : [...new Set([...wybrane, ...lista])])} />)}
           </Rzad>
           {GRUPY.map(([g, lista]) => (
             <View key={g} style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 3 }]}>

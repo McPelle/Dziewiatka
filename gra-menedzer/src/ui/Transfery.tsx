@@ -196,7 +196,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         return (
           <View style={st.karta}>
             <Text style={[st.naglowek, { color: M.akcent }]}>🧪 Testy zawodników ({ileTestowanych(s)}/{limitTestow(s)})</Text>
-            <Text style={st.maly}>Wolni zawodnicy na okresie próbnym — ocena wyostrza się z tygodniami, potem decyzja.</Text>
+            <Text style={st.maly}>Zawodnicy na okresie próbnym (wolni albo za zgodą swojego klubu) — ocena sztabu wyostrza się z treningami i sparingami, potem decyzja.</Text>
             {testowani.map((z) => (
               <View key={z.id} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
                 <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{z.poz} {z.imie} {z.nazwisko} · {z.wiek} l.</Text>

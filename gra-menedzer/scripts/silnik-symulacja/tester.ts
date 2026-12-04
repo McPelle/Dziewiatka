@@ -1,4 +1,5 @@
 // Tester „Silnik i symulacja” — porównanie modelu meczu tła (zagrajMecz) z meczem na żywo (krokMinuty) na tych samych parach,
+if (process.env.BF) (globalThis as any).__BEZ_FORM = true;
 // rozkład wyników wg szczebla, czas symulacji, spalone z pozycji, blok/pressing, fizyka zagrań, trener AI.
 // Użycie: npx tsx scripts/silnik-symulacja/tester.ts [porownaj|czas|spalone|wszystko] [--mecze N] [--ziarno Z]
 import { nowaGra } from "../../src/engine/swiat";

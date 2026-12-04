@@ -24,8 +24,9 @@ export function ZaproszeniaSparingu({ s, data, dzis, uSiebie, graja, odswiez, ko
   return (
     <View style={{ marginTop: 10, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: K.linia, backgroundColor: "rgba(255,255,255,0.03)" }}>
       <Text style={[st.naglowek, { marginBottom: 6 }]}>Zaproszenie do wielu klubów</Text>
+      {tegoDnia ? <Text style={[st.maly, { color: M.akcent }]}>📅 Sparing {opisDaty(data)} — {tegoDnia.uSiebie ? "u siebie" : "na wyjeździe"}, {tegoDnia.graja === "pierwszy" ? "pierwszy skład" : tegoDnia.graja === "mieszany" ? "skład mieszany" : "rezerwowi"}{tegoDnia.zagraniczni ? ", także kluby zagraniczne" : ""}.</Text> : (<>
       <Text style={[st.maly, { color: ocena.ok ? (ocena.dobry ? K.zielony : M.akcent) : K.czerwony }]}>{ocena.ok ? (ocena.dobry ? "✅ " : "⚠ ") : "⛔ "}{ocena.etykieta}</Text>
-      {ocena.uwaga && <Text style={[st.maly, { fontSize: 12 }]}>{ocena.uwaga}</Text>}
+      {ocena.uwaga && <Text style={[st.maly, { fontSize: 12 }]}>{ocena.uwaga}</Text>}</>)}
       {ocena.ok && !tegoDnia && (<>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 6 }}>{ZASIEGI.map(([z, n]) => chip(zasieg === z, n, () => setZasieg(z), z))}</View>
         <Text style={[st.maly, { fontSize: 11.5, marginTop: 2 }]}>{ZASIEGI.find((x) => x[0] === zasieg)?.[2]}</Text>

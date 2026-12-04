@@ -54,7 +54,7 @@ export function najlepszyWolny(s: StanGry, region: string, f?: FiltrSkauta): Ska
 }
 
 function pensjaSkauta(poziom: number, jakosc: number): number {
-  const baza = [9000, 4500, 2200, 1100, 500, 250, 150, 100, 80][Math.min(8, Math.max(0, poziom - 1))];
+  const baza = [3200, 1800, 1000, 550, 280, 150, 100, 80, 60][Math.min(8, Math.max(0, poziom - 1))];
   return Math.max(50, Math.round(baza * (0.6 + jakosc * 0.06) / 10) * 10);
 }
 

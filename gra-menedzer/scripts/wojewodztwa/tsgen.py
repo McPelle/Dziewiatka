@@ -105,8 +105,14 @@ def kalendarz(m):
         jes = [d for d in dat if d[0] >= 7]
         wio = [d for d in dat if d[0] <= 6]
         if jes:
-            out.setdefault(l["kat"], {"jesien": min(jes), "wiosna": min(wio) if wio else None})
-    return out
+            z = out.setdefault(l["kat"], {"jesien": [], "wiosna": []})
+            z["jesien"].append(min(jes))
+            if wio:
+                z["wiosna"].append(min(wio))
+    # Start szczebla = mediana startów grup (audyt 4.12.2026: wcześniej decydowała pierwsza grupa w modelu, np. klasa B
+    # lubelska startowała 12.09, choć 8 z 9 grup gra od 21–29.08; scripts/audyt-wojewodztw/zgodnosc.ts sprawdza to samo).
+    med = lambda xs: sorted(xs)[(len(xs) - 1) // 2] if xs else None  # noqa: E731
+    return {k: {"jesien": med(v["jesien"]), "wiosna": med(v["wiosna"])} for k, v in out.items()}
 
 
 TYP_KAL = {  # typowy rytm szczebla (urlopy/przygotowania) — jak w kalendarzach ZPN innych województw
@@ -178,7 +184,7 @@ def rejestr(lista):
         L.append(f"  // {zr}\n  {kf['kod']}: {{ kod: {J(kf['kod'])} as const, region: {J(kf['region'])} as const, woj: {J(kf['woj'])}, prefiksy: [{J(kf['prefiks'])}], wzorLigi: /{re_js(wz)}/i, {pola} }},\n")
     L.append("};\n\n")
     # kalendarz
-    L.append("/** Kalendarz szczebli: start jesieni/wiosny z terminarzy regiowyniki.pl 2026/27; urlopy/przygotowania — typowy rytm szczebla. */\n")
+    L.append("/** Kalendarz szczebli: start jesieni/wiosny z terminarzy regiowyniki.pl 2026/27 (mediana startów grup szczebla); urlopy/przygotowania — typowy rytm szczebla. */\n")
     L.append("export const KAL_GEN: { re: RegExp; k: { startJesien: [number, number]; startWiosna: [number, number]; urlopLato: number; urlopZima: number; przygLato: number; przygZima: number } }[] = [\n")
     for kf, m in lista:
         for kat, d in kalendarz(m).items():

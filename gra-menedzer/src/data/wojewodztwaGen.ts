@@ -30,16 +30,16 @@ export const ZPN_GEN = {
   WLKP: { kod: "WLKP" as const, region: "wielkopolskie" as const, woj: "wielkopolskie", prefiksy: ["Wielkopolskie"], wzorLigi: /(liga|—) wielkopolska/i, mian: "Wielkopolski ZPN", dop: "Wielkopolskiego ZPN", skrot: "WZPN", przymiotnik: "Wielkopolska", pucharKrotki: "Puchar Polski na szczeblu WZPN", okregi: ["Poznań", "Kalisz", "Konin", "Leszno", "Piła"], mlodziezowcy: {"IV": 1, "V": 1, "OKR": 0, "A": 0, "B": 0}, spozaUE: {"IV": 99, "OKR": 99, "A": 99, "B": 99}, zmiany: {"IV": 9, "OKR": 9, "A": 9, "B": 9}, dogrywkaPuchar: "final", dogrywkaBaraz: false, rundyWojewodzkie: ["1/16 finału", "1/8 finału", "Ćwierćfinał", "Półfinał", "Finał"] },
 };
 
-/** Kalendarz szczebli: start jesieni/wiosny z terminarzy regiowyniki.pl 2026/27; urlopy/przygotowania — typowy rytm szczebla. */
+/** Kalendarz szczebli: start jesieni/wiosny z terminarzy regiowyniki.pl 2026/27 (mediana startów grup szczebla); urlopy/przygotowania — typowy rytm szczebla. */
 export const KAL_GEN: { re: RegExp; k: { startJesien: [number, number]; startWiosna: [number, number]; urlopLato: number; urlopZima: number; przygLato: number; przygZima: number } }[] = [
   { re: /iv liga łódzka/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
-  { re: /okręgowa — łódzka/i, k: { startJesien: [8, 13], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
-  { re: /klasa a — łódzka/i, k: { startJesien: [8, 21], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /okręgowa — łódzka/i, k: { startJesien: [8, 14], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa a — łódzka/i, k: { startJesien: [8, 22], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /klasa b — łódzka/i, k: { startJesien: [8, 29], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /iv liga lubelska/i, k: { startJesien: [8, 7], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
-  { re: /okręgowa — lubelska/i, k: { startJesien: [8, 15], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /okręgowa — lubelska/i, k: { startJesien: [8, 14], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /klasa a — lubelska/i, k: { startJesien: [8, 15], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
-  { re: /klasa b — lubelska/i, k: { startJesien: [9, 12], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa b — lubelska/i, k: { startJesien: [8, 22], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /iv liga mazowiecka/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /v liga — mazowiecka/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /okręgowa — mazowiecka/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
@@ -47,17 +47,17 @@ export const KAL_GEN: { re: RegExp; k: { startJesien: [number, number]; startWio
   { re: /klasa b — mazowiecka/i, k: { startJesien: [8, 22], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /iv liga podkarpacka/i, k: { startJesien: [8, 7], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /okręgowa — podkarpacka/i, k: { startJesien: [8, 14], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
-  { re: /klasa a — podkarpacka/i, k: { startJesien: [8, 22], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
-  { re: /klasa b — podkarpacka/i, k: { startJesien: [8, 29], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa a — podkarpacka/i, k: { startJesien: [8, 15], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa b — podkarpacka/i, k: { startJesien: [8, 16], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /iv liga świętokrzyska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /okręgowa — świętokrzyska/i, k: { startJesien: [8, 15], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
-  { re: /klasa a — świętokrzyska/i, k: { startJesien: [8, 23], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa a — świętokrzyska/i, k: { startJesien: [8, 22], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /klasa b — świętokrzyska/i, k: { startJesien: [8, 23], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /iv liga wielkopolska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /v liga — wielkopolska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 28, urlopZima: 64, przygLato: 30, przygZima: 52 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /okręgowa — wielkopolska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 30, urlopZima: 66, przygLato: 30, przygZima: 50 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
   { re: /klasa a — wielkopolska/i, k: { startJesien: [8, 15], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
-  { re: /klasa b — wielkopolska/i, k: { startJesien: [8, 16], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
+  { re: /klasa b — wielkopolska/i, k: { startJesien: [8, 21], startWiosna: [3, 21], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } }, // wiosna 2027 jeszcze bez terminarza — typowy start
 ];
 
 type Baraz = { od: number; do: number; format: "mecz" | "dwumecz" | "turniej"; dogrywka: boolean; uczestnikow: number; awansuje: number; vsWyzsza?: "przedostatni" | "pierwszySpadkowy" | "ostatniUtrzymany" | [number, number] };
