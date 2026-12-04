@@ -13,6 +13,7 @@ import { historiaKlubu, legendyKlubu, rekordWygranej, sez } from "./historia";
 import { haszTekstu, Los } from "./los";
 import { stanSwiata, type StanKronikiSwiata, type TypWpisu, type WpisKroniki } from "./stan";
 import { tekstWpisu } from "./teksty";
+import { imieINazwisko } from "../odmiana";
 
 const LIMIT_MOJ = 400;     // wpisów klubu gracza w zapisie
 const LIMIT_INNY = 10;     // wpisów każdego innego klubu
@@ -114,7 +115,7 @@ export function aktualizujKronikeSwiata(s: StanGry): MomentSwiata[] {
           const dom = persp === w.dom;
           const a = dom ? w.gd : w.gg, b = dom ? w.gg : w.gd;
           const rid = dom ? w.gosc : w.dom;
-          const str = (w.zdarzenia ?? []).filter((z) => z.typ === "gol" && z.klubId === persp).map((z) => { const p = s.zawodnicy[z.zawodnikId]; return p ? `${p.kraj && p.kraj !== "Polska" ? "~" : ""}${p.imie} ${p.nazwisko}` : ""; /* „~” = cudzoziemiec (bez odmiany) */ }).filter(Boolean).join(";");
+          const str = (w.zdarzenia ?? []).filter((z) => z.typ === "gol" && z.klubId === persp).map((z) => { const p = s.zawodnicy[z.zawodnikId]; return p ? `${p.kraj && p.kraj !== "Polska" ? "~" : ""}${imieINazwisko(p)}` : ""; /* „~” = cudzoziemiec (bez odmiany) */ }).filter(Boolean).join(";");
           const pozno = (w.zdarzenia ?? []).some((z) => z.typ === "gol" && z.klubId === persp && z.min >= 85) ? 1 : 0;
           const t: TypWpisu = derbyN ? "derby" : a - b >= 4 ? "pogrom" : "wynik";
           dodaj(c, persp, t, { rn: s.kluby[rid].nazwa, rid, a, b, dom: dom ? 1 : 0, ...(str ? { str } : {}), ...(pozno ? { pozno } : {}), ...(derbyN ? { dn: derbyN } : {}) }, mojMecz ? (t === "wynik" ? 1 : 2) : 1, i + 1);
@@ -181,7 +182,7 @@ export function aktualizujKronikeSwiata(s: StanGry): MomentSwiata[] {
       st.meta.jub[zid] = [dk.mecze, dk.gole, kar];
       if (!prev || zimny) continue;
       const [pm, pg, pk] = prev;
-      const zn = `${z.imie} ${z.nazwisko}`;
+      const zn = `${imieINazwisko(z)}`;
       const zo: Record<string, number> = z.kraj && z.kraj !== "Polska" ? { zo: 1 } : {}; // cudzoziemiec — nazwisko bez odmiany
       const moj = k.id === s.mojKlub;
       const progM = (x: number) => (moj ? (x >= 100 ? Math.floor(x / 50) * 50 : x >= 50 ? 50 : 0) : Math.floor(x / 100) * 100);
@@ -191,8 +192,8 @@ export function aktualizujKronikeSwiata(s: StanGry): MomentSwiata[] {
       const pK = (x: number) => Math.floor(x / 100) * 100;
       if (moj && pK(kar) > pK(pk) && pK(kar) >= 100 && pK(kar) !== progM(dk.mecze)) dodaj(c, k.id, "jubileuszK", { zn, ...zo, n: pK(kar) }, 1);
       if (moj && pm === 0 && dk.mecze >= 1 && z.wiek <= 18) dodaj(c, k.id, "debiut", { zn, ...zo, n: z.wiek }, 1);
-      if (rekM && !rek[0] && dk.mecze > rekM.mecze && pm <= rekM.mecze) { rek[0] = 1; dodaj(c, k.id, "rekordM", { zn, ...zo, n: dk.mecze, leg: `${rekM.osoba.imie} ${rekM.osoba.nazwisko}`, stary: rekM.mecze }, 3); }
-      if (rekG && rekG.gole > 0 && !rek[1] && dk.gole > rekG.gole && pg <= rekG.gole) { rek[1] = 1; dodaj(c, k.id, "rekordG", { zn, ...zo, n: dk.gole, leg: `${rekG.osoba.imie} ${rekG.osoba.nazwisko}`, stary: rekG.gole }, 3); }
+      if (rekM && !rek[0] && dk.mecze > rekM.mecze && pm <= rekM.mecze) { rek[0] = 1; dodaj(c, k.id, "rekordM", { zn, ...zo, n: dk.mecze, leg: `${imieINazwisko(rekM.osoba)}`, stary: rekM.mecze }, 3); }
+      if (rekG && rekG.gole > 0 && !rek[1] && dk.gole > rekG.gole && pg <= rekG.gole) { rek[1] = 1; dodaj(c, k.id, "rekordG", { zn, ...zo, n: dk.gole, leg: `${imieINazwisko(rekG.osoba)}`, stary: rekG.gole }, 3); }
     }
   }
 

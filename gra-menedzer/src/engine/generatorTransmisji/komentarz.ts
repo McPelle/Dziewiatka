@@ -12,6 +12,7 @@ import { studioPo, studioPrzed } from "./studio";
 import { statystykiTV } from "./statystyki";
 import type { CharakterE, CharakterS, KontekstMeczu, LiniaTransmisji, PamiecTransmisji, StanTransmisji, TypLinii } from "./typy";
 import { wMiejscowosci } from "../audyt2026/miejsce";
+import { imieINazwisko } from "../odmiana";
 
 const MAX_LINII = 160;
 
@@ -97,13 +98,13 @@ function powitanie(s: StanGry, m: MeczLive, t: StanTransmisji) {
   const stadion = kd.stadion ?? `stadion ${wMiejscowosci(kd.miasto)}`;
   const para = `${kd.nazwa} – ${kg.nazwa}`;
   const tpl: Record<string, string[]> = {
-    tv: [`${pora} Państwu! ${ek.stacja}, ${stadion}, a przed nami ${para}. Przy mikrofonie ${ek.s.imie} ${ek.s.nazwisko}, obok mnie ${ek.e.imie} ${ek.e.nazwisko}.`,
-      `${pora}! Witamy na antenie ${ek.stacja}. ${para} — ${stadion}. Komentują ${ek.s.imie} ${ek.s.nazwisko} i ${ek.e.imie} ${ek.e.nazwisko}.`],
-    region: [`${pora}, tu ${ek.stacja}. Transmitujemy mecz ${para} z obiektu: ${stadion}. Komentuje ${ek.s.imie} ${ek.s.nazwisko}, a ekspertem jest ${ek.e.imie} ${ek.e.nazwisko}.`],
-    stream: [`Cześć wszystkim, witamy na naszym streamie! ${para}, ${stadion}. Z wami ${ek.s.imie} ${ek.s.nazwisko}, a obok ${ek.e.imie} ${ek.e.nazwisko}. Zostawcie lajka!`,
+    tv: [`${pora} Państwu! ${ek.stacja}, ${stadion}, a przed nami ${para}. Przy mikrofonie ${imieINazwisko(ek.s)}, obok mnie ${imieINazwisko(ek.e)}.`,
+      `${pora}! Witamy na antenie ${ek.stacja}. ${para} — ${stadion}. Komentują ${imieINazwisko(ek.s)} i ${imieINazwisko(ek.e)}.`],
+    region: [`${pora}, tu ${ek.stacja}. Transmitujemy mecz ${para} z obiektu: ${stadion}. Komentuje ${imieINazwisko(ek.s)}, a ekspertem jest ${imieINazwisko(ek.e)}.`],
+    stream: [`Cześć wszystkim, witamy na naszym streamie! ${para}, ${stadion}. Z wami ${imieINazwisko(ek.s)}, a obok ${imieINazwisko(ek.e)}. Zostawcie lajka!`,
       `Hej, hej! Kamery włączone, jesteśmy na żywo: ${para}. Komentujemy we dwóch — ${ek.s.imie} i ${ek.e.imie}.`],
-    radio: [`${pora} Państwu, ${ek.stacja}, relacja ze stadionu: ${stadion}. ${para}. Przy mikrofonie ${ek.s.imie} ${ek.s.nazwisko}, w studiu meczowym ${ek.e.imie} ${ek.e.nazwisko}.`,
-      `Witamy słuchaczy! ${ek.stacja}, transmisja ze stadionu: ${stadion} — ${para}. Mówi ${ek.s.imie} ${ek.s.nazwisko}.`],
+    radio: [`${pora} Państwu, ${ek.stacja}, relacja ze stadionu: ${stadion}. ${para}. Przy mikrofonie ${imieINazwisko(ek.s)}, w studiu meczowym ${imieINazwisko(ek.e)}.`,
+      `Witamy słuchaczy! ${ek.stacja}, transmisja ze stadionu: ${stadion} — ${para}. Mówi ${imieINazwisko(ek.s)}.`],
     tekst: [`⚽ Zaczynamy relację! ${para}. Odświeżajcie stronę, będziemy na bieżąco!`, `📢 Relacja na żywo: ${para}. Wszystko tutaj, minuta po minucie!`],
     kibic: [`Siema! Nagrywam spod barierki, ${para}. Szwagier ${ek.e.imie} obok, zaczynamy!`, `Elo, jestem na meczu, ${para}. Bateria jest, kiełbasa jest — lecimy!`],
   };

@@ -10,7 +10,7 @@ import type { Klub, Liga, StanGry } from "../types";
 import { rng, type Rng } from "./los";
 import { firma, kwota, zl } from "./teksty";
 import type { Kontekst, StanRezysera } from "./typy";
-import { narzKlubu } from "../odmiana";
+import { narzKlubu, imieINazwisko } from "../odmiana";
 
 interface News { waga: number; tekst: string; klucz: string; po?: () => void }
 const fikcyjny = (k: Klub | undefined, s: StanGry) => !!k && !k.prawdziwy && !k.wlasny && k.id !== s.mojKlub && !k.rezerwaDla;
@@ -78,7 +78,7 @@ function newsyLigi(s: StanGry, st: StanRezysera, liga: Liga, pref: string, r: Rn
   const krol = strzelcy.sort((a, b) => b.gole - a.gole)[0];
   const prog = [30, 25, 20, 15].find((p) => krol && krol.gole >= p);
   if (krol && prog && (liga.poziom <= 3 ? prog >= 15 : prog >= 20))
-    out.push({ waga: 1.6, klucz: `krol|${lid}|${krol.id}|${prog}`, tekst: `⚽ ${pref}: ${krol.imie} ${krol.nazwisko} (${L(krol.klubId!)}) ma już ${odm(krol.gole, "gola", "gole", "goli")} w sezonie — prowadzi w klasyfikacji strzelców.` });
+    out.push({ waga: 1.6, klucz: `krol|${lid}|${krol.id}|${prog}`, tekst: `⚽ ${pref}: ${imieINazwisko(krol)} (${L(krol.klubId!)}) ma już ${odm(krol.gole, "gola", "gole", "goli")} w sezonie — prowadzi w klasyfikacji strzelców.` });
   // 6) zdarzenia pozaboiskowe — wyłącznie kluby wygenerowane przez grę
   if (liga.poziom >= 3 && s.kolejka >= 3 && zostalo >= 3) {
     const fik = liga.kluby.map((id) => s.kluby[id]).filter((k) => fikcyjny(k, s));

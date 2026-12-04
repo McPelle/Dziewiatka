@@ -13,6 +13,7 @@ import { KADROWICZE_REALNI } from "./kadrowiczeRealne";
 import { karieraRealnaDane } from "../generatorKarier/realne";
 import { losStaly } from "./rozgrywki";
 import type { Kat, KadrowiczPoza, StanReprezentacji } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 export type Poz = "BR" | "OBR" | "POM" | "NAP";
 export interface Kandydat {
@@ -47,7 +48,7 @@ function ovrZagranicznego(klub: string, kraj: string, wiek: number, czapA: numbe
 /** Prawdziwi kadrowicze spoza ligi gry (zagranica + polskie kluby, których nie ma w świecie gry) — dodawani do stanu raz. */
 export function zasiejKadrowiczow(s: StanGry, st: StanReprezentacji, rJ: number) {
   const wLidze = new Map<string, Zawodnik>();
-  for (const z of Object.values(s.zawodnicy)) if (z && polak(z)) wLidze.set(`${z.imie} ${z.nazwisko}|${z.dataUr ?? ""}`.toLowerCase(), z);
+  for (const z of Object.values(s.zawodnicy)) if (z && polak(z)) wLidze.set(`${imieINazwisko(z)}|${z.dataUr ?? ""}`.toLowerCase(), z);
   for (const [nazwa, dataUr, poz, klub, kraj, czapki] of KADROWICZE_REALNI) {
     const zLigi = wLidze.get(`${nazwa}|${dataUr}`.toLowerCase());
     if (zLigi) { // prawdziwy dorobek w kadrach (gdy dane gry go nie mają)

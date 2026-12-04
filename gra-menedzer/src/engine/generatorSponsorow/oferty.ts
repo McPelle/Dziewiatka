@@ -12,6 +12,7 @@ import { BRANZE, branzeDlaTypu, ocenaPrawna } from "./branze";
 import { DLUGOSC, WIDELKI_GLOWNY, centralny, wagiZrodel, widelki } from "./szczebel";
 import { dzienGry, mojKlub, osobaSponsora, stanSponsoringu, szczebelKlubu, zaokr } from "./stan";
 import type { Barter, KodBranzy, OfertaSponsora, RodzajBarteru, SzczebelSponsorski, WarunkiUmowy, WymogiUmowy, ZrodloOferty } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 const MAPA_LOKALNYCH: Record<string, KodBranzy> = {
   piekarnia: "piekarnia", transport: "logistyka", stolarstwo: "meble", budowlanka: "budownictwo", motoryzacja: "motoryzacja", rolnictwo: "rolnictwo",
@@ -130,7 +131,7 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
       const wz = los.z(["Auto-Serwis", "Firma Budowlana", "Usługi Transportowe", "Hurtownia", "Stacja Kontroli Pojazdów", "Instalacje", "Zakład Stolarski"]);
       nazwa = `${wz} ${prezes.nazwisko}`; firma = nazwa; prezes.firma = nazwa;
       branza = branzaZNazwy(nazwa, typ);
-      opis = `${prezes.imie} ${prezes.nazwisko} grał w klubie w młodości („tu się wychowałem, chcę oddać coś od siebie”)`;
+      opis = `${imieINazwisko(prezes)} grał w klubie w młodości („tu się wychowałem, chcę oddać coś od siebie”)`;
     } else {
       nazwa = f.nazwa.replace(/\s+(sp\. z o\.o\.|s\.c\.|sp\.j\.)$/, ""); firma = f.nazwa; branza = MAPA_LOKALNYCH[f.branza] ?? branza;
       opis = zrodlo === "barter" ? "lokalna firma — pomoc rzeczowa zamiast pieniędzy" : "lokalna firma z miasta, właściciel chodzi na mecze";

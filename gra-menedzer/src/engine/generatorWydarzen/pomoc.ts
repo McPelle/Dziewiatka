@@ -1,5 +1,5 @@
 // Drobne pomocniki szablonów: bohaterowie łańcucha (czy nadal w klubie), odmiana, nazwy rywali.
-import { bierOsoby, dopOsoby, narzOsoby } from "../odmiana";
+import { bierOsoby, dopOsoby, narzOsoby, imieINazwisko } from "../odmiana";
 import type { Zawodnik } from "../types";
 import type { Kontekst, Lancuch } from "./typy";
 
@@ -9,7 +9,7 @@ export function zaw(c: Kontekst, l: Lancuch, klucz = "z1"): Zawodnik | undefined
   const z = c.s.zawodnicy[String(id)];
   return z && z.klubId === c.k.id && c.k.zawodnicy.includes(z.id) ? z : undefined;
 }
-export const pelne = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+export const pelne = (z: Zawodnik) => `${imieINazwisko(z)}`;
 export const dop = (z: Zawodnik) => dopOsoby(z);
 /** Biernik osoby („pyta o Kubę Zawiszę”). */
 export const bier = (z: Zawodnik) => bierOsoby(z);

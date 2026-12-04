@@ -8,7 +8,7 @@
 // Hak UI: Mecz3D woła te funkcje przy zdarzeniach sceny i mówi je głosem roli „spiker” (ui/three/glos.ts → mow).
 import type { MeczLive } from "../meczNaZywo";
 import type { StanGry, Zawodnik } from "../types";
-import { dopKlubu } from "../odmiana";
+import { dopKlubu, imieINazwisko } from "../odmiana";
 import { odm } from "../losuj";
 
 function ziarno(t: string): () => number {
@@ -17,7 +17,7 @@ function ziarno(t: string): () => number {
 }
 const wyb = <T,>(r: () => number, t: readonly T[]): T => t[Math.floor(r() * t.length) % t.length];
 const idMeczu = (s: StanGry, m: MeczLive) => `${s.sezon}|${s.kolejka}|${m.dom.klubId}|${m.gosc.klubId}`;
-const osoba = (z?: Zawodnik) => (z ? `${z.imie} ${z.nazwisko}` : "");
+const osoba = (z?: Zawodnik) => (z ? `${imieINazwisko(z)}` : "");
 const nr = (z?: Zawodnik) => (z?.numer ? `z numerem ${z.numer}` : "");
 
 /** Czy na tym meczu jest spiker (Ekstraklasa–IV liga zawsze; niżej, gdy klub ma nagłośnienie — z oprawy szczebla). */

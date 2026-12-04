@@ -10,6 +10,7 @@ import { DEF, nazwaKw, nazwaRoli, ROLE } from "./role";
 import { doPracownika, personelOdczyt, przelicz, rdzenRoli, stanPersonelu, zLicencjaPierwszego } from "./stan";
 import type { CzlonekSztabu, FormaUmowy, KandydatSztabu, RolaPersonelu, StanPersonelu } from "./typy";
 import { poziomZAtr } from "./osoby";
+import { imieINazwisko } from "../odmiana";
 
 const wiad = (s: StanGry, tekst: string) => s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
 export const tydzienGry = (s: StanGry) => Math.floor((s.licznikDni ?? 0) / 7);
@@ -53,13 +54,13 @@ export type WynikNegocjacji = { wynik: "przyjmuje" | "kontra" | "odmowa"; pensja
 export function negocjuj(s: StanGry, kand: KandydatSztabu, oferta: { pensja: number; lata: number }): WynikNegocjacji {
   const k = s.kluby[s.mojKlub];
   const ch = charakterCzlonka(s, kand, k.poziom);
-  if (kand.oczekiwania === 0) return { wynik: "przyjmuje", pensja: 0, tekst: `${kand.imie} ${kand.nazwisko}: „Pieniądze nieważne — byle klub żył”.` };
-  if (oferta.lata < kand.minLata) return { wynik: "kontra", pensja: kand.oczekiwania, tekst: `${kand.imie} ${kand.nazwisko} chce co najmniej ${kand.minLata} ${kand.minLata === 1 ? "rok" : "lata"} umowy — przy krótszej nie zmienia pracy.` };
+  if (kand.oczekiwania === 0) return { wynik: "przyjmuje", pensja: 0, tekst: `${imieINazwisko(kand)}: „Pieniądze nieważne — byle klub żył”.` };
+  if (oferta.lata < kand.minLata) return { wynik: "kontra", pensja: kand.oczekiwania, tekst: `${imieINazwisko(kand)} chce co najmniej ${kand.minLata} ${kand.minLata === 1 ? "rok" : "lata"} umowy — przy krótszej nie zmienia pracy.` };
   const r = oferta.pensja / Math.max(1, kand.oczekiwania);
   const prog = 0.9 - ch.lojalnosc * 0.06 + ch.ambicja * 0.05 - (oferta.lata >= 3 ? 0.05 : 0);
-  if (r >= prog) return { wynik: "przyjmuje", pensja: oferta.pensja, tekst: `${kand.imie} ${kand.nazwisko} przyjmuje warunki: ${oferta.pensja.toLocaleString("pl")} zł/tydz., ${oferta.lata} ${oferta.lata === 1 ? "rok" : "lata"}.` };
-  if (r >= prog - 0.25) { const kontra = Math.round((kand.oczekiwania * (prog + 0.03)) / 10) * 10; return { wynik: "kontra", pensja: kontra, tekst: `${kand.imie} ${kand.nazwisko}: „Za ${kontra.toLocaleString("pl")} zł tygodniowo — podpisuję”.` }; }
-  return { wynik: "odmowa", pensja: kand.oczekiwania, tekst: `${kand.imie} ${kand.nazwisko} dziękuje — ${ch.temperament > 0.6 ? "oferta wręcz go obraziła" : "to za mało, szuka dalej"}.` };
+  if (r >= prog) return { wynik: "przyjmuje", pensja: oferta.pensja, tekst: `${imieINazwisko(kand)} przyjmuje warunki: ${oferta.pensja.toLocaleString("pl")} zł/tydz., ${oferta.lata} ${oferta.lata === 1 ? "rok" : "lata"}.` };
+  if (r >= prog - 0.25) { const kontra = Math.round((kand.oczekiwania * (prog + 0.03)) / 10) * 10; return { wynik: "kontra", pensja: kontra, tekst: `${imieINazwisko(kand)}: „Za ${kontra.toLocaleString("pl")} zł tygodniowo — podpisuję”.` }; }
+  return { wynik: "odmowa", pensja: kand.oczekiwania, tekst: `${imieINazwisko(kand)} dziękuje — ${ch.temperament > 0.6 ? "oferta wręcz go obraziła" : "to za mało, szuka dalej"}.` };
 }
 
 /** Zatrudnienie (po udanej negocjacji). Na etacie głównym zastępuje dotychczasową osobę (odprawa). Premia za podpis = 2 tyg. pensji. */
@@ -67,6 +68,7 @@ export function zatrudnij(s: StanGry, kand: KandydatSztabu, warunki: { pensja: n
   const st = stanPersonelu(s);
   const k = s.kluby[s.mojKlub];
   const rola = kand.rola;
+  if (rola === "greenkeeper" && s.murawa) return "Greenkeepera zatrudniasz w zakładce Murawa (tam są jego umiejętności i plan zabiegów).";
   const premia = warunki.pensja * 2;
   if (k.kasa < premia) return `Brakuje na premię za podpis (${premia.toLocaleString("pl")} zł).`;
   const limit = LIMIT_ROLI[rola] ?? 1;
@@ -80,7 +82,7 @@ export function zatrudnij(s: StanGry, kand: KandydatSztabu, warunki: { pensja: n
   st.osoby.push(c);
   st.rynek = st.rynek ? { ...st.rynek, lista: st.rynek.lista.filter((x) => x.id !== kand.id) } : undefined;
   if (rola === "psycholog" && s.planTreningu) s.planTreningu.psycholog = true;
-  wiad(s, `🤝 ${nazwaRoli(rola, c.plec)}: ${c.imie} ${c.nazwisko} (${nazwaKw(rola, c.kw)}) podpisał${c.plec === "K" ? "a" : ""} umowę${c.umowaDo ? ` do ${c.umowaDo + 1} r.` : ""}.`);
+  wiad(s, `🤝 ${nazwaRoli(rola, c.plec)}: ${imieINazwisko(c)} (${nazwaKw(rola, c.kw)}) podpisał${c.plec === "K" ? "a" : ""} umowę${c.umowaDo ? ` do ${c.umowaDo + 1} r.` : ""}.`);
   przelicz(s, st);
   return null;
 }
@@ -99,6 +101,7 @@ export function zwolnij(s: StanGry, id: string, o: { cicho?: boolean } = {}): st
   const st = stanPersonelu(s);
   const k = s.kluby[s.mojKlub];
   const c = st.osoby.find((x) => x.id === id); if (!c) return "Nie ma takiej osoby.";
+  if (c.zrodlo === "murawa") return "Greenkeepera zwalniasz w zakładce Murawa.";
   const kwota = odprawa(s, c);
   k.kasa -= kwota;
   st.osoby = st.osoby.filter((x) => x !== c);
@@ -111,7 +114,7 @@ export function zwolnij(s: StanGry, id: string, o: { cicho?: boolean } = {}): st
   if (s.personel?.figurant === c.id) s.personel.figurant = undefined;
   const wierny = s.sezon - c.od >= 20 || c.smaczki.some((x) => x.kod === "wierny");
   if (wierny || c.zTrenerem) for (const x of st.osoby) x.zadowolenie = Math.max(0, x.zadowolenie - (wierny ? 8 : 4));
-  if (!o.cicho || kwota) wiad(s, `👋 ${nazwaRoli(c.rola, c.plec)} ${c.imie} ${c.nazwisko} odchodzi z klubu${kwota ? ` — odprawa ${kwota.toLocaleString("pl")} zł` : c.forma === "spolecznie" ? " — podziękowanie, oprawiona koszulka z podpisami drużyny i grawerton od zarządu" : ""}.${wierny ? " W szatni cisza — dla wielu to był „człowiek-instytucja”." : ""}`);
+  if (!o.cicho || kwota) wiad(s, `👋 ${nazwaRoli(c.rola, c.plec)} ${imieINazwisko(c)} odchodzi z klubu${kwota ? ` — odprawa ${kwota.toLocaleString("pl")} zł` : c.forma === "spolecznie" ? " — podziękowanie, oprawiona koszulka z podpisami drużyny i grawerton od zarządu" : ""}.${wierny ? " W szatni cisza — dla wielu to był „człowiek-instytucja”." : ""}`);
   przelicz(s, st);
   return null;
 }
@@ -125,8 +128,8 @@ export function przedluz(s: StanGry, id: string, lata: number, pensja?: number):
   const nowa = pensja ?? c.pensja;
   if (k.kasa < nowa) return "Brak środków na premię za przedłużenie.";
   const ch = charakterCzlonka(s, c, k.poziom);
-  if (c.zadowolenie < 30 && nowa < c.pensja * 1.15) return `${c.imie} ${c.nazwisko} nie chce przedłużać na tych warunkach — oczekuje wyraźnej podwyżki.`;
-  if (c.kuszony && nowa < c.kuszony.pensja * (0.9 - ch.lojalnosc * 0.15)) return `${c.imie} ${c.nazwisko} ma lepszą ofertę (${c.kuszony.klub}). Musisz się zbliżyć do ${c.kuszony.pensja.toLocaleString("pl")} zł/tydz.`;
+  if (c.zadowolenie < 30 && nowa < c.pensja * 1.15) return `${imieINazwisko(c)} nie chce przedłużać na tych warunkach — oczekuje wyraźnej podwyżki.`;
+  if (c.kuszony && nowa < c.kuszony.pensja * (0.9 - ch.lojalnosc * 0.15)) return `${imieINazwisko(c)} ma lepszą ofertę (${c.kuszony.klub}). Musisz się zbliżyć do ${c.kuszony.pensja.toLocaleString("pl")} zł/tydz.`;
   k.kasa -= nowa;
   c.pensja = nowa; c.umowaDo = Math.max(c.umowaDo ?? s.sezon, s.sezon) + Math.max(1, lata);
   c.zadowolenie = Math.min(100, c.zadowolenie + 12); c.kuszony = undefined;
@@ -171,7 +174,7 @@ export function wyslijNaKurs(s: StanGry, id: string): string | null {
   k.kasa -= kr.koszt;
   c.kurs = { cel: kr.cel, nazwa: kr.nazwa, dniZostalo: kr.tygodnie * 7, koszt: kr.koszt, zjazdyDni: kr.zjazdyDni, zaplacono: true };
   c.zadowolenie = Math.min(100, c.zadowolenie + 10); c.relacjaTrener = Math.min(100, c.relacjaTrener + 5);
-  wiad(s, `🎓 ${c.imie} ${c.nazwisko} (${nazwaRoli(c.rola, c.plec).toLowerCase()}) rozpoczyna ${kr.nazwa} — ${kr.tygodnie} tyg., zjazdy co ${kr.zjazdyDni} dni (wtedy nieobecn${c.plec === "K" ? "a" : "y"} w klubie). Klub pokrywa ${kr.koszt.toLocaleString("pl")} zł.`);
+  wiad(s, `🎓 ${imieINazwisko(c)} (${nazwaRoli(c.rola, c.plec).toLowerCase()}) rozpoczyna ${kr.nazwa} — ${kr.tygodnie} tyg., zjazdy co ${kr.zjazdyDni} dni (wtedy nieobecn${c.plec === "K" ? "a" : "y"} w klubie). Klub pokrywa ${kr.koszt.toLocaleString("pl")} zł.`);
   return null;
 }
 
@@ -182,7 +185,7 @@ export function ustawFiguranta(s: StanGry, id: string | null): string | null {
   const c = zLicencjaPierwszego(s, st).find((x) => x.id === id);
   if (!c) return "Ta osoba nie ma licencji wymaganej na tym szczeblu.";
   st.figurant = id;
-  wiad(s, `📝 W protokołach meczowych jako pierwszy trener figuruje ${c.imie} ${c.nazwisko} (${nazwaKw(c.rola, c.kw)}). Ty prowadzisz zespół — Komisja może się temu przyjrzeć.`);
+  wiad(s, `📝 W protokołach meczowych jako pierwszy trener figuruje ${imieINazwisko(c)} (${nazwaKw(c.rola, c.kw)}). Ty prowadzisz zespół — Komisja może się temu przyjrzeć.`);
   return null;
 }
 

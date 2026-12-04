@@ -5,9 +5,10 @@
 import { budowaOsoby, posturaZCiala, type BudowaCiala } from "../budowa";
 import type { KadrowiczPoza } from "./typy";
 import { WZROST_REALNY } from "./wzrostRealny";
+import { imieINazwisko } from "../odmiana";
 
 export function budowaKadrowicza(p: KadrowiczPoza, rokJesieni: number): BudowaCiala & { zrodlo?: string } {
-  const real = WZROST_REALNY[`${p.imie} ${p.nazwisko}`];
+  const real = WZROST_REALNY[`${imieINazwisko(p)}`];
   const wiek = rokJesieni - Number(p.dataUr.slice(-4));
   const b = budowaOsoby({ id: p.id, dna: p.dna, wzrost: real?.[0] }, p.poz === "BR" ? "bramkarz" : "zawodnik", { wiek, pozycja: p.poz, kraj: "Polska", poziom: 1 });
   return real ? { ...b, zrodlo: real[1] } : b;

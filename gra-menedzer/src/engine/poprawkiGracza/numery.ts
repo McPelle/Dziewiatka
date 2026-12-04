@@ -14,6 +14,7 @@ import { zmienNumer } from "../swiat";
 import { MAKS_W_KOMPLECIE, POZIOM_KOMPLETU } from "../koszulkaTransferu";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { stanPoprawek } from "./stan";
+import { imieINazwisko } from "../odmiana";
 
 export type SzczebelNumeracji = "centralny" | "protokol" | "komplet";
 export function szczebelNumeracji(poziom: number): SzczebelNumeracji {
@@ -61,7 +62,7 @@ export function zmienNumerGracza(s: StanGry, zId: string, numer: number, o: { za
   if (!z || !klub) return { ok: false, tekst: "Brak zawodnika w klubie." };
   if (klub.id !== s.mojKlub && klub.rezerwaDla !== s.mojKlub) return { ok: false, tekst: "Numery nadajesz tylko zawodnikom swojego klubu." };
   if (!Number.isInteger(numer) || numer < 1 || numer > 99) return { ok: false, tekst: "Numer musi być od 1 do 99." };
-  if (numer === z.numer) return { ok: false, tekst: `${z.imie} ${z.nazwisko} już gra z numerem ${numer}.` };
+  if (numer === z.numer) return { ok: false, tekst: `${imieINazwisko(z)} już gra z numerem ${numer}.` };
   const okno = oknoZmianyNumerow(s, klub); if (!okno.ok) return { ok: false, tekst: okno.powod! };
   if (szczebelNumeracji(klub.poziom) === "komplet" && numer > MAKS_W_KOMPLECIE && !numerDokupiony(s, klub, numer)) {
     const koszt = kosztKoszulki(klub);
@@ -70,13 +71,13 @@ export function zmienNumerGracza(s: StanGry, zId: string, numer: number, o: { za
     klub.kasa -= koszt; (stanPoprawek(s).numeryDokupione[klub.id] ??= []).push(numer);
   }
   const inny = klub.zawodnicy.map((id) => s.zawodnicy[id]).find((x) => x && x.id !== z.id && x.numer === numer);
-  if (inny && szczebelNumeracji(klub.poziom) === "komplet" && (z.numer || 0) > MAKS_W_KOMPLECIE && !numerDokupiony(s, klub, z.numer)) return { ok: false, tekst: `Zamiana odpada: ${inny.imie} ${inny.nazwisko} dostałby numer ${z.numer}, którego nie ma w komplecie.` };
+  if (inny && szczebelNumeracji(klub.poziom) === "komplet" && (z.numer || 0) > MAKS_W_KOMPLECIE && !numerDokupiony(s, klub, z.numer)) return { ok: false, tekst: `Zamiana odpada: ${imieINazwisko(inny)} dostałby numer ${z.numer}, którego nie ma w komplecie.` };
   const stary = z.numer;
   const b = zmienNumer(s, zId, numer, o.zamien !== false);
   if (b) return { ok: false, tekst: b };
   // pamięć koszulki (koszulkaTransferu): numer w tym klubie
   const zap = (x: Zawodnik) => { const k = (x.koszulka ??= {}); k.numery = { ...(k.numery ?? {}), [klub.id]: x.numer }; };
   zap(z); if (inny) zap(inny);
-  const t = inny ? `👕 ${z.imie} ${z.nazwisko} bierze „${numer}”, a ${inny.imie} ${inny.nazwisko} przejmuje jego „${stary || "—"}”.` : `👕 ${z.imie} ${z.nazwisko} gra teraz z numerem ${numer}${stary ? ` (wcześniej ${stary})` : ""}.`;
+  const t = inny ? `👕 ${imieINazwisko(z)} bierze „${numer}”, a ${imieINazwisko(inny)} przejmuje jego „${stary || "—"}”.` : `👕 ${imieINazwisko(z)} gra teraz z numerem ${numer}${stary ? ` (wcześniej ${stary})` : ""}.`;
   return { ok: true, tekst: [t, ...uwagiNumeru(z, numer)].join(" ") };
 }

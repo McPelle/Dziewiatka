@@ -4,7 +4,7 @@
 //  - możesz promować juniora do pierwszego zespołu; absolwenci (>21 l.) awansują albo odchodzą.
 // Juniorzy mają klubId = Twój klub, ale NIE są w k.zawodnicy (dopóki ich nie promujesz) — stąd osobna lista k.juniorzy.
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
-import { dopKlubu, narzKlubu } from "./odmiana";
+import { dopKlubu, narzKlubu, imieINazwisko } from "./odmiana";
 import { los, losInt, szansa, wybierz } from "./losuj";
 import { koniecUmowy, nadajNumerNowemu, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, zakresUmiej } from "./swiat";
 import { rozwinAtrybuty } from "./atrybuty";
@@ -118,9 +118,9 @@ export function promujJuniora(s: StanGry, id: string): string | null {
   z.kontraktDo = koniecUmowy(s, 3, z.wiek); // SIL-005
   z.pensja = Math.round(pensjaDla(z.umiej, k.poziom) * 0.6);
   z.numer = numerWolny(s, k, z);
-  wiadomosc(s, `⬆ ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, OVR ${Math.floor(z.umiej)}) zostaje powołany z akademii do pierwszego zespołu.`);
+  wiadomosc(s, `⬆ ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}, OVR ${Math.floor(z.umiej)}) zostaje powołany z akademii do pierwszego zespołu.`);
   // Lista 2 #153: pierwszy kontrakt zawodowy wychowanka (szczebel centralny) — wydarzenie medialne
-  if (z.kontraktTyp === "zawodowy") { z.wychowanek ??= k.nazwa; wiadomosc(s, `✍️ ${z.imie} ${z.nazwisko} podpisał pierwszy profesjonalny kontrakt w karierze — zdjęcie z rodzicami w klubowej koszulce obiegło media społecznościowe.`); }
+  if (z.kontraktTyp === "zawodowy") { z.wychowanek ??= k.nazwa; wiadomosc(s, `✍️ ${imieINazwisko(z)} podpisał pierwszy profesjonalny kontrakt w karierze — zdjęcie z rodzicami w klubowej koszulce obiegło media społecznościowe.`); }
   return null;
 }
 
@@ -147,7 +147,7 @@ export function wypozyczJuniora(s: StanGry, id: string): string | null {
   z.klubId = cel.id;
   z.numer = numerWolny(s, cel, z);
   cel.zawodnicy.push(z.id); zapiszTransfer(s, z, k.nazwa, cel.nazwa, "wypozyczenie");
-  wiadomosc(s, `🧳 ${z.imie} ${z.nazwisko} (${z.wiek} l.) wypożyczony z akademii do ${dopKlubu(cel.nazwa)} (${cel.poziom > k.poziom ? "niższa liga" : "inna liga"}) — ogra się w seniorach i wróci silniejszy.`);
+  wiadomosc(s, `🧳 ${imieINazwisko(z)} (${z.wiek} l.) wypożyczony z akademii do ${dopKlubu(cel.nazwa)} (${cel.poziom > k.poziom ? "niższa liga" : "inna liga"}) — ogra się w seniorach i wróci silniejszy.`);
   return null;
 }
 
@@ -177,9 +177,9 @@ export function juniorzyNowySezon(s: StanGry): void {
         z.kontraktDo = s.sezon + 2;
         z.pensja = Math.round(pensjaDla(z.umiej, k.poziom) * 0.7);
         z.numer = numerWolny(s, k, z);
-        wiadomosc(s, `🎓 ${z.imie} ${z.nazwisko} kończy akademię (${z.wiek} l., OVR ${Math.floor(z.umiej)}) i zostaje w pierwszym zespole.`);
+        wiadomosc(s, `🎓 ${imieINazwisko(z)} kończy akademię (${z.wiek} l., OVR ${Math.floor(z.umiej)}) i zostaje w pierwszym zespole.`);
       } else {
-        wiadomosc(s, `${z.imie} ${z.nazwisko} kończy wiek juniora i opuszcza akademię.`);
+        wiadomosc(s, `${imieINazwisko(z)} kończy wiek juniora i opuszcza akademię.`);
         delete s.zawodnicy[id];
       }
     }

@@ -5,7 +5,7 @@
 //    krajowe Pucharu Regionów UEFA, co dwa lata) — powołania zawodników z niższych lig,
 //  • Program „KLUB" Ministerstwa Sportu i Turystyki (granty dla małych klubów) oraz 1,5% podatku dla stowarzyszeń OPP.
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
-import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { zpnGracza } from "./zpn";
 import { tabelaLigi } from "./swiat";
 import { typLigi } from "./regulyZpn";
@@ -86,7 +86,7 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
     const jun = (k.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((x) => x && x.wiek <= 15 && x.potencjal >= 62);
     const pow = jun.sort((a, b) => b.potencjal - a.potencjal).slice(0, k.poziom <= 3 ? 3 : 2).filter(() => szansa(0.6));
     for (const p of pow) { p.potencjal = Math.min(99, p.potencjal + 1); p.morale = Math.min(100, p.morale + 10); }
-    if (pow.length) out.push(`🎽 Powołania do kadry ${z.dop} U-15 na Turniej Kadr Wojewódzkich PZPN: ${pow.map((p) => `${p.imie} ${p.nazwisko} (${p.wiek} l.)`).join(", ")}. Duma akademii — trenerzy kadry chwalą szkolenie.`);
+    if (pow.length) out.push(`🎽 Powołania do kadry ${z.dop} U-15 na Turniej Kadr Wojewódzkich PZPN: ${pow.map((p) => `${imieINazwisko(p)} (${p.wiek} l.)`).join(", ")}. Duma akademii — trenerzy kadry chwalą szkolenie.`);
   }
 
   // 4) Amatorska reprezentacja regionu — eliminacje krajowe Pucharu Regionów UEFA (co dwa lata, jesienią).
@@ -94,7 +94,7 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
     const kand = kadraMoja(s).filter((x) => x.kontraktTyp === "amator" || k.poziom >= 6).sort((a, b) => b.umiej - a.umiej);
     const pow = kand.slice(0, k.poziom === 5 ? 2 : 1).filter(() => szansa(0.55));
     for (const p of pow) { p.morale = Math.min(100, p.morale + 8); p.kondycja = Math.max(50, p.kondycja - 8); }
-    if (pow.length) out.push(`🇪🇺 Reprezentacja ${z.dop} amatorów (eliminacje krajowe Pucharu Regionów UEFA) powołuje: ${pow.map((p) => `${p.imie} ${p.nazwisko}`).join(", ")}. Wyróżnienie dla klubu — ale zawodnicy wrócą zmęczeni.`);
+    if (pow.length) out.push(`🇪🇺 Reprezentacja ${z.dop} amatorów (eliminacje krajowe Pucharu Regionów UEFA) powołuje: ${pow.map((p) => `${imieINazwisko(p)}`).join(", ")}. Wyróżnienie dla klubu — ale zawodnicy wrócą zmęczeni.`);
   }
 
   // 5) Program „KLUB" (MSiT): wniosek zimą, decyzja wiosną — dla klubów amatorskich i półzawodowych.

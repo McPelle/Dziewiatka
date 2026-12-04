@@ -7,6 +7,7 @@ import { NARODOWOSCI } from "../data/narodowosci";
 import { jezykKraju } from "./jezyki";
 import type { Klub, KontraktTyp, Pracownik, RolaSztabu, StanGry } from "./types";
 import { kosztSieciNaKolejke } from "./poprawkiGracza/siecSkautow";
+import { imieINazwisko } from "./odmiana";
 
 // Lokalne odpowiedniki reguł z swiat.ts (świadomie niezależne — sztab nie importuje swiat, by uniknąć cyklu).
 function noweIdSz(s: StanGry): string { s.licznikId++; return `sz${s.licznikId.toString(36)}`; }
@@ -113,7 +114,13 @@ export function obsadzSztabKlubu(s: StanGry, klub: Klub): void {
 /** Poziom specjalisty w danej roli (0 = wakat). Tylko klub gracza. */
 export function poziomSztabu(s: StanGry, rola: RolaSztabu): number {
   const p = s.kluby[s.mojKlub]?.sztab?.[rola];
-  if (!p) return 0;
+  // premia z pełnego personelu (generatorSztabu: drugi asystent, sztab medyczny, dietetyk, skauci, zadania) — cache bez importu
+  const bonus = s.personel?.klubId === s.mojKlub ? s.personel.bonus?.[rola] ?? 0 : 0;
+  if (!p) return Math.min(1, bonus);
+  if (bonus) return Math.min(5, poziomBazowy(s, rola, p) + bonus);
+  return poziomBazowy(s, rola, p);
+}
+function poziomBazowy(s: StanGry, rola: RolaSztabu, p: Pracownik): number {
   // cudzoziemiec słabo mówiący po polsku działa słabiej (chyba że jest tłumacz jego języka); skaut — bez znaczenia
   if (!p.kraj || p.kraj === "Polska" || rola === "skaut" || (p.polski ?? 0) >= 55) return p.poziom;
   const tl = (s.tlumacze ?? []).some((t) => t.jezyki.includes(jezykPracownika(p))) || !!s.tlumacz;
@@ -127,8 +134,9 @@ export const jezykPracownika = (p: Pracownik): string => jezykKraju(p.kraj);
 /** Łączny koszt sztabu na kolejkę (klub gracza). */
 export function kosztSztabuNaKolejke(s: StanGry): number {
   const sz = s.kluby[s.mojKlub]?.sztab;
-  if (!sz) return kosztSieciNaKolejke(s);
-  return Object.values(sz).reduce((a, p) => a + (p?.pensja ?? 0), 0) + kosztSieciNaKolejke(s); // + sieć skautów (poprawkiGracza)
+  const personel = s.personel?.klubId === s.mojKlub ? s.personel.kosztKolejki ?? 0 : 0; // pozostały personel (generatorSztabu)
+  if (!sz) return kosztSieciNaKolejke(s) + personel;
+  return Object.values(sz).reduce((a, p) => a + (p?.pensja ?? 0), 0) + kosztSieciNaKolejke(s) + personel; // + sieć skautów (poprawkiGracza)
 }
 
 /** Uzupełnia rynek wolnych specjalistów (bez klubu) do ~14 osób, mieszane role i poziomy. */
@@ -232,7 +240,7 @@ export function sztabNowySezon(s: StanGry): void {
           const powod = emerytura ? "zakończył karierę" : "wygasł kontrakt — bez przedłużenia odszedł";
           if (!emerytura) oddajNaRynek(s, p, false); // SIL-073: emeryt nie wraca na rynek specjalistów
           delete sz[rola];
-          wiad(s, `👔 ${p.imie} ${p.nazwisko} (${NAZWA_ROLI[rola]}) ${powod}. Zatrudnij następcę z rynku sztabu.`);
+          wiad(s, `👔 ${imieINazwisko(p)} (${NAZWA_ROLI[rola]}) ${powod}. Zatrudnij następcę z rynku sztabu.`);
         }
         continue;
       }

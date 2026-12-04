@@ -11,6 +11,7 @@ import type { RegionSkaut } from "../skauting";
 import type { FiltrSkauta, MisjaSkauta, StanGry } from "../types";
 import { dzienGryP, intR, rngP, stanPoprawek, wiadomoscP, wybierzR } from "./stan";
 import type { SkautSieci } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 const REGIONY: RegionSkaut[] = ["Moje województwo", "Polska", "Europa Zachodnia", "Europa Środk.-Wsch.", "Ameryka Płd.", "Afryka"];
 const KRAJ_REGIONU: Partial<Record<RegionSkaut, string[]>> = {
@@ -101,7 +102,7 @@ export function zatrudnijSkauta(s: StanGry, id: string): string | null {
   if (k.kasa < start) return `Brakuje pieniędzy (na start ${start.toLocaleString("pl-PL")} zł).`;
   k.kasa -= start;
   st.siecSkautow.push({ ...sk, od: s.sezon, kontraktDo: s.sezon + 1, misje: 0, odkrycia: 0 });
-  wiadomoscP(s, `🔭 Do sieci skautów dołącza ${sk.imie} ${sk.nazwisko} (${sk.region}, ${sk.specjalizacja}). Pensja ${sk.pensja.toLocaleString("pl-PL")} zł/kolejkę.`);
+  wiadomoscP(s, `🔭 Do sieci skautów dołącza ${imieINazwisko(sk)} (${sk.region}, ${sk.specjalizacja}). Pensja ${sk.pensja.toLocaleString("pl-PL")} zł/kolejkę.`);
   return null;
 }
 /** Zwolnienie (odprawa: 4 pensje); misja w toku zostaje przerwana. */
@@ -110,7 +111,7 @@ export function zwolnijSkauta(s: StanGry, id: string): string | null {
   const odprawa = sk.pensja * 4; s.kluby[s.mojKlub].kasa -= odprawa;
   st.siecSkautow = st.siecSkautow.filter((x) => x.id !== id);
   s.misjeSkautow = (s.misjeSkautow ?? []).filter((m) => m.skautId !== id);
-  wiadomoscP(s, `🔭 ${sk.imie} ${sk.nazwisko} odchodzi z sieci skautów (odprawa ${odprawa.toLocaleString("pl-PL")} zł).`);
+  wiadomoscP(s, `🔭 ${imieINazwisko(sk)} odchodzi z sieci skautów (odprawa ${odprawa.toLocaleString("pl-PL")} zł).`);
   return null;
 }
 /** Przedłużenie umowy o rok (+5% pensji; doświadczony skaut z odkryciami chce więcej). */
@@ -128,7 +129,7 @@ export function dzienSieci(s: StanGry): void {
     if (sk.kontraktDo < s.sezon) {
       st.siecSkautow = st.siecSkautow.filter((x) => x.id !== sk.id);
       s.misjeSkautow = (s.misjeSkautow ?? []).filter((m) => m.skautId !== sk.id);
-      wiadomoscP(s, `🔭 Umowa skauta ${sk.imie} ${sk.nazwisko} wygasła — odszedł z sieci. Nowych zatrudnisz w Sztab → Skauting → Sieć skautów.`);
+      wiadomoscP(s, `🔭 Umowa skauta ${imieINazwisko(sk)} wygasła — odszedł z sieci. Nowych zatrudnisz w Sztab → Skauting → Sieć skautów.`);
     }
   }
 }

@@ -9,6 +9,7 @@
 // Hak: sezon.ts → przygotujKolejke, po sezonoweNieobecnosci (wpis do s.niedostepni + komunikat na start zdarzenia).
 import type { StanGry, Zawodnik } from "../types";
 import { czy, hasz, losZ, wez, zakres, type Los } from "./los";
+import { imieINazwisko } from "../odmiana";
 
 export type RodzajSprawy = "praca-zagranica" | "slub" | "podroz-poslubna" | "dziecko" | "soboty" | "szkolenie";
 export interface SprawaZycia { zawodnikId: string; rodzaj: RodzajSprawy; od: number; do: number; powod: string; zapowiedz: string; tylkoSobota?: boolean }
@@ -28,7 +29,7 @@ const KRAJE: [string, string, string[]][] = [
 const SZKOLENIA = ["egzamin na prawo jazdy kat. C", "kurs na wózki widłowe", "egzamin na uprawnienia elektryczne", "szkolenie BHP w nowej pracy", "egzamin czeladniczy", "kurs operatora koparki", "obrona pracy inżynierskiej"];
 const PRACA_SOBOTY = ["sezon w budowlance — pracuje w soboty", "zmiana grafiku w zakładzie — soboty w pracy", "dorabia w weekendy na weselach jako kelner", "prowadzi grill-bar nad zalewem, soboty zajęte", "sezon w sadzie — zbiory w soboty"];
 
-const nazwisko = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const nazwisko = (z: Zawodnik) => `${imieINazwisko(z)}`;
 /** Szansa w sezonie wg szczebla (im niżej, tym więcej życia poza boiskiem). */
 const skala = (poziom: number) => (poziom >= 8 ? 1.25 : poziom >= 7 ? 1 : poziom >= 6 ? 0.8 : 0.55);
 

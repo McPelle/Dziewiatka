@@ -31,6 +31,7 @@ import { fmtEur, zl } from "./premie";
 import { finalSezonu, finalyGeneratora } from "./terminy";
 import { terminyZgloszen, zglosKadre, zgloszony } from "./kadra";
 import { przedMeczemUefa } from "./przedmeczowe";
+import { imieINazwisko } from "../odmiana";
 
 void wczytajSedziowUefa(); // listy sędziów UEFA (generatorSedziow) — też leniwie
 
@@ -168,7 +169,7 @@ function otoczenie(s: StanGry, sz: SezonUefa, m: MeczU) {
     else if (kl?.stadion) m.obiekt ??= `${kl.stadion}, ${kl.miasto ?? ""}`.replace(/, $/, "");
     if (kl?.pojemnosc) m.widzowie ??= Math.round(kl.pojemnosc * (0.6 + R() * 0.38));
   }
-  if (!m.sedzia) { const o = sedziaUefa(sz, m); if (o) m.sedzia = `${o.glowny.imie} ${o.glowny.nazwisko} (${o.kraj})${o.var ? " · VAR" : ""}`; }
+  if (!m.sedzia) { const o = sedziaUefa(sz, m); if (o) m.sedzia = `${imieINazwisko(o.glowny)} (${o.kraj})${o.var ? " · VAR" : ""}`; }
   // pirotechnika kibiców polskiego klubu (Aneks A Regulaminu Dyscyplinarnego UEFA) — kara dla klubu, którego kibice odpalili
   if (!m.pirotechnika && R() < 0.2) {
     const pl = m.d.startsWith("pl:") ? m.d : m.g; const odp = 2 + Math.floor(R() * 14), rz = R() < 0.4 ? 1 + Math.floor(R() * 3) : 0;
@@ -313,7 +314,7 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   }
   // obsada UEFA (generatorSedziow) zamiast krajowej
   const o = sedziaUefa(sz, m); if (o) w = { ...w, sedzia: { ...o.wynik, var: varWMeczu(m.r, m.e) } };
-  const sedziaTxt = o ? `${o.glowny.imie} ${o.glowny.nazwisko} (${o.kraj})` : undefined;
+  const sedziaTxt = o ? `${imieINazwisko(o.glowny)} (${o.kraj})` : undefined;
   // relacja, oceny, prasa, archiwum, konferencja
   s.ostatnieOceny = mojSklad.map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); w.oceny = s.ostatnieOceny.map((x) => ({ ...x, ocena: Math.round(x.ocena * 10) / 10 }));
   const etapTxt = m.e === "LP" ? `faza ligowa, ${m.md}. kolejka` : `${nazwaEtapu(m.r, m.e)}${m.n === 1 ? ", 1. mecz" : m.n === 2 ? ", rewanż" : ""}`;

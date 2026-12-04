@@ -1,7 +1,7 @@
 // Teksty kroniki: nagłówek + lead + medium z (ziarno świata, wpis). Kompozycja z klocków (formy czasowników wg rodzaju
 // nazwy klubu, odmiana nazw klubów i osób, liczebniki porządkowe, cytaty ludzi klubu) — bez skończonej listy artykułów.
 import { odm } from "../losuj";
-import { dopKlubu, dopOsoby, narzKlubu, zKlubu, zZe } from "../odmiana";
+import { dopKlubu, dopOsoby, narzKlubu, zKlubu, zZe, imieINazwisko } from "../odmiana";
 import type { StanGry } from "../types";
 import { historiaKlubu, postacieKlubu } from "./historia";
 import { Los } from "./los";
@@ -185,7 +185,7 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
         : los.z([`${lat} lat ${Kd}! Jubileusz klubu założonego w ${rok} roku`, `Od ${rok} roku na boisku — ${K} ${cz(rK, "obchodzi", "obchodzą")} ${lat}-lecie`, `${lat}-lecie ${Kd}: wystawa zdjęć i mecz byłych zawodników`, `Jubileusz ${Kd} — ${odm(lat, "rok", "lata", "lat")} historii`]);
       const h = historiaKlubu(s, w.k);
       const leg = h?.legendy[0];
-      lead = `W ${rok} roku powstał klub, który dziś gra ${miejLigi(String(d.liga ?? h?.fakty.ligaOgolna ?? ""))}. ${leg ? `Na uroczystość zaproszono byłych zawodników — honorowym gościem ${leg.osoba.imie} ${leg.osoba.nazwisko}${leg.przydomek ? ` „${leg.przydomek}”` : ""} (kronika gry).` : "Na uroczystość zaproszono byłych zawodników i działaczy."}${cytat(s, los, w.k, "duma")}`;
+      lead = `W ${rok} roku powstał klub, który dziś gra ${miejLigi(String(d.liga ?? h?.fakty.ligaOgolna ?? ""))}. ${leg ? `Na uroczystość zaproszono byłych zawodników — honorowym gościem ${imieINazwisko(leg.osoba)}${leg.przydomek ? ` „${leg.przydomek}”` : ""} (kronika gry).` : "Na uroczystość zaproszono byłych zawodników i działaczy."}${cytat(s, los, w.k, "duma")}`;
       break;
     }
     case "jubileuszM":

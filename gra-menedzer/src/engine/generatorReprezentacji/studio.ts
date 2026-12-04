@@ -18,6 +18,7 @@ import { rozwojPoza, zasiejKadrowiczow } from "./pula";
 import { dataSlownie, dataKrotko, losStaly, nrIso, plusDni } from "./rozgrywki";
 import { decyzjePZPN, poMeczuSelekcjonera, sezonSelekcjonera } from "./selekcjoner";
 import type { Kat, MeczR, RozgrywkiR, StanReprezentacji, ZgrupowanieR } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 type SR = StanGry & { reprezentacjePZPN?: StanReprezentacji };
 // Laboratorium/tester: REPR_WYL=1 wyłącza generator bez zmian w skryptach (porównanie przed/po).
@@ -176,7 +177,7 @@ function powolaj(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, cichy: boo
   const rywale = mecze.map((m) => (m.dom === "Polska" ? m.gosc : m.dom));
   const moi = powolani.filter((p) => !p.rez && s.zawodnicy[p.id]?.klubId === s.mojKlub);
   for (const p of moi) { const z = s.zawodnicy[p.id]; z.morale = Math.min(100, z.morale + 6); z.reprezentant = def.nazwa; }
-  const nazw = (id: string) => { const z = s.zawodnicy[id]; if (z) return `${z.imie} ${z.nazwisko}`; const p = st.poza[id]; return p ? `${p.imie} ${p.nazwisko}` : id; };
+  const nazw = (id: string) => { const z = s.zawodnicy[id]; if (z) return `${imieINazwisko(z)}`; const p = st.poza[id]; return p ? `${imieINazwisko(p)}` : id; };
   if (zg.kat === "A") {
     const nowi = powolani.filter((p) => !p.rez && !((s.zawodnicy[p.id]?.kadraStat?.mecze ?? 0) > 0 || (st.poza[p.id]?.czapki.A?.[0] ?? 0) > 0)).map((p) => nazw(p.id));
     wiadR(s, st, `📋 ${selekcjoner(st, "A")} ogłosił powołania na ${rywale.length ? `mecze ${listaRywali(rywale)}` : "zgrupowanie"} (${dataKrotko(zg.od)}–${dataKrotko(zg.do)}): ${powolani.filter((p) => !p.rez).length} zawodników${nowi.length ? `, nowi w kadrze: ${nowi.slice(0, 3).join(", ")}` : ""}.${moi.length ? ` Z Twojego klubu: ${moi.map((p) => nazw(p.id)).join(", ")}!` : ""}`, true);
@@ -205,7 +206,7 @@ function zagraj(s: StanGry, st: StanReprezentacji, m: MeczR, cichy: boolean) {
     s.kadraMecze = [{ sezon: s.sezon, data: m.data.split("-").reverse().join("."), kadra: KADRY[m.kat].nazwa, rywal, gs: pl, gr: ry, typ, strzelcy: strz, moi: w.moi.map((id) => `${s.zawodnicy[id]?.imie} ${s.zawodnicy[id]?.nazwisko}`) }, ...(s.kadraMecze ?? [])].slice(0, 30);
   }
   poMeczuSelekcjonera(s, st, m, pl, ry);
-  for (const u of w.urazy) { const z = s.zawodnicy[u.id]; if (z && zg) { (zg.zwolnieni ??= []).push({ id: u.id, powod: `uraz: ${u.typ}` }); if (z.klubId === s.mojKlub && !cichy) wiadR(s, st, `🚑 ${z.imie} ${z.nazwisko} wraca ze zgrupowania (${KADRY[m.kat].nazwa}) z urazem — ${u.typ}, przerwa ok. ${u.dni} dni. Lekarz kadry przesłał dokumentację do klubu.`, true); } else if (zg) (zg.zwolnieni ??= []).push({ id: u.id, powod: `uraz: ${u.typ}` }); }
+  for (const u of w.urazy) { const z = s.zawodnicy[u.id]; if (z && zg) { (zg.zwolnieni ??= []).push({ id: u.id, powod: `uraz: ${u.typ}` }); if (z.klubId === s.mojKlub && !cichy) wiadR(s, st, `🚑 ${imieINazwisko(z)} wraca ze zgrupowania (${KADRY[m.kat].nazwa}) z urazem — ${u.typ}, przerwa ok. ${u.dni} dni. Lekarz kadry przesłał dokumentację do klubu.`, true); } else if (zg) (zg.zwolnieni ??= []).push({ id: u.id, powod: `uraz: ${u.typ}` }); }
   if (cichy) return;
   const wynik = `${m.dom} – ${m.gosc} ${m.gd}:${m.gg}${m.karne ? ` (k. ${m.karne[0]}:${m.karne[1]})` : ""}`;
   const strz = [...(m.sd ?? []), ...(m.sg ?? [])].length ? ` · gole: ${[...(m.sd ?? []), ...(m.sg ?? [])].join(", ")}` : "";
@@ -213,7 +214,7 @@ function zagraj(s: StanGry, st: StanReprezentacji, m: MeczR, cichy: boolean) {
   const moi = w.moi.map((id) => s.zawodnicy[id]?.nazwisko).filter(Boolean);
   if (m.kat === "A") wiadR(s, st, `🇵🇱 ${roz.skrot === "towarzyski" ? "Mecz towarzyski" : roz.skrot}: ${wynik}${strz}.${moi.length ? ` Twoi: ${moi.join(", ")}.` : ""}`, true);
   else if (moi.length || m.pucharowy) wiadR(s, st, `🇵🇱 ${KADRY[m.kat].nazwa} (${m.faza}): ${wynik}${strz}.${moi.length ? ` Grali Twoi: ${moi.join(", ")}.` : ""}`, moi.length > 0);
-  for (const id of debiutMoi) { const z = s.zawodnicy[id]; z.morale = Math.min(100, z.morale + 5); wiadR(s, st, `🎉 Debiut! ${z.imie} ${z.nazwisko} zagrał po raz pierwszy w ${m.kat === "A" ? "pierwszej reprezentacji Polski" : `reprezentacji Polski ${KADRY[m.kat].nazwa.replace("Polska ", "")}`} (${wynik}).`, true); }
+  for (const id of debiutMoi) { const z = s.zawodnicy[id]; z.morale = Math.min(100, z.morale + 5); wiadR(s, st, `🎉 Debiut! ${imieINazwisko(z)} zagrał po raz pierwszy w ${m.kat === "A" ? "pierwszej reprezentacji Polski" : `reprezentacji Polski ${KADRY[m.kat].nazwa.replace("Polska ", "")}`} (${wynik}).`, true); }
 }
 
 /** Ranking FIFA (SUM): P = P0 + I·(W − We), We = 1/(10^(−dr/600)+1). Waga I: towarzyski w oknie 10, LN grupy 15, LN baraże 25,

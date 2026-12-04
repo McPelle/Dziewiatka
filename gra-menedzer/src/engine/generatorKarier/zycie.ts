@@ -6,6 +6,7 @@ import { haszDna, losDna } from "../dna";
 import { dataGry } from "../extranet";
 import type { StanGry, Zawodnik } from "../types";
 import type { KotwicaBio, WpisZycia } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 type R = () => number;
 const wez = <T>(r: R, t: readonly T[]): T => t[Math.floor(r() * t.length) % Math.max(1, t.length)];
@@ -157,7 +158,7 @@ export function wydarzeniaZycia(s: StanGry): number {
     n++;
     if (moi.has(z.id)) {
       const ef = [w.def.morale ? `morale ${w.def.morale > 0 ? "+" : ""}${w.def.morale}` : "", w.def.forma ? `forma ${w.def.forma > 0 ? "+" : ""}${w.def.forma}` : ""].filter(Boolean).join(", ");
-      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `👪 Z życia szatni — ${z.imie} ${z.nazwisko}: ${OPIS_ZYCIA[w.kod](z, w.arg)}.${ef ? ` (${ef})` : ""}` });
+      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `👪 Z życia szatni — ${imieINazwisko(z)}: ${OPIS_ZYCIA[w.kod](z, w.arg)}.${ef ? ` (${ef})` : ""}` });
     }
   }
   return n;

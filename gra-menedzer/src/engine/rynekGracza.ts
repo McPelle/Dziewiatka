@@ -4,7 +4,7 @@
 import { los, szansa, wybierz, wybierzWazone, zl } from "./losuj";
 import { wartosc } from "./swiat";
 import { ekwiwalentPZPN, oknoOtwarte, wiadomosc, wypozyczDoKlubu } from "./sezon";
-import { dopKlubu } from "./odmiana";
+import { dopKlubu, imieINazwisko } from "./odmiana";
 import type { StanGry, Zawodnik } from "./types";
 
 const okolica = (s: StanGry, a: string, b: string) => { const ka = s.kluby[a], kb = s.kluby[b]; return ka && kb && (ka.woj ?? "") === (kb.woj ?? "") ? 2 : 1; };
@@ -16,7 +16,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
     const dzis = s.licznikDni ?? 0;
     for (const o of s.oferty) o.odDnia ??= dzis;
     const stare = s.oferty.filter((o) => dzis - (o.odDnia ?? dzis) > 14);
-    for (const o of stare.slice(0, 2)) { const z = s.zawodnicy[o.zawodnikId]; if (z) wiadomosc(s, `⌛ Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} za ${z.imie} ${z.nazwisko} wygasła bez odpowiedzi.`); }
+    for (const o of stare.slice(0, 2)) { const z = s.zawodnicy[o.zawodnikId]; if (z) wiadomosc(s, `⌛ Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} za ${imieINazwisko(z)} wygasła bez odpowiedzi.`); }
     if (stare.length) s.oferty = s.oferty.filter((o) => !stare.includes(o));
   }
   const moj = s.kluby[s.mojKlub]; if (!moj || !oknoOtwarte(s)) return;
@@ -31,7 +31,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
     const k = wybierzWazone(kand, (x) => okolica(s, moj.id, x.id) * (x.poziom === moj.poziom + 1 ? 2 : 1));
     const proc = Math.round((k.poziom === moj.poziom ? los(70, 100) : los(30, 80)) / 10) * 10;
     s.oferty.push({ zawodnikId: z.id, klubId: k.id, kwota: 0, typ: "wypozyczenie", procPensji: proc, waznaDo: s.kolejka + 2 });
-    wiadomosc(s, `🔁 ${k.nazwa} (${s.ligi[k.poziom - 1]?.nazwa ?? ""}) chce wypożyczyć ${z.imie} ${z.nazwisko} do końca sezonu — pokryje ${proc}% pensji. Decyzja w zakładce Transfery.`);
+    wiadomosc(s, `🔁 ${k.nazwa} (${s.ligi[k.poziom - 1]?.nazwa ?? ""}) chce wypożyczyć ${imieINazwisko(z)} do końca sezonu — pokryje ${proc}% pensji. Decyzja w zakładce Transfery.`);
   }
   // 2) licytacja: gdy na wystawionego jest już oferta, drugi klub może przebić (5–15%)
   for (const o of [...s.oferty].filter((x) => (x.typ ?? "kupno") === "kupno")) {
@@ -41,7 +41,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
     if (!kand.length) continue;
     const k = wybierz(kand); const kw = Math.round(o.kwota * los(1.05, 1.15) / 100) * 100;
     s.oferty.push({ zawodnikId: z.id, klubId: k.id, kwota: kw, waznaDo: s.kolejka + 2 });
-    wiadomosc(s, `🔨 Licytacja o ${z.imie} ${z.nazwisko}: ${k.nazwa} przebija ofertę — ${zl(kw)}.`);
+    wiadomosc(s, `🔨 Licytacja o ${imieINazwisko(z)}: ${k.nazwa} przebija ofertę — ${zl(kw)}.`);
   }
   // 2b) wystawieni na sprzedaż (zawodowcy/półzawodowcy) — w okresie przygotowawczym oferty przychodzą codziennie
   if (dzienny) for (const z of kadra.filter((x) => (x.wystawiony ?? 0) > 0 && x.kontraktTyp !== "amator" && !x.macierzysty)) {
@@ -54,7 +54,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
     const kw = Math.min(Math.round(k.kasa * 0.9 / 100) * 100, Math.round(z.wystawiony! * (stos <= 1 ? los(0.9, 1) : stos <= 1.3 ? los(0.8, 0.96) : los(0.65, 0.85)) / 100) * 100);
     if (kw < rynkowa * 0.4 || kw < (moj.poziom <= 3 ? 1000 : 50)) continue;
     s.oferty.push({ zawodnikId: z.id, klubId: k.id, kwota: kw, waznaDo: s.kolejka + 2 });
-    wiadomosc(s, `🏷 ${k.nazwa} (${s.ligi[k.poziom - 1]?.nazwa ?? ""}) oferuje ${zl(kw)} za wystawionego ${z.imie} ${z.nazwisko} — wywoławcza ${zl(z.wystawiony!)}.`);
+    wiadomosc(s, `🏷 ${k.nazwa} (${s.ligi[k.poziom - 1]?.nazwa ?? ""}) oferuje ${zl(kw)} za wystawionego ${imieINazwisko(z)} — wywoławcza ${zl(z.wystawiony!)}.`);
   }
   // 3) amatorzy wystawieni „za zgodą na odejście” — sąsiedzi oferują symboliczną kwotę / ekwiwalent
   for (const z of kadra.filter((x) => (x.wystawiony ?? 0) > 0 && x.kontraktTyp === "amator")) {
@@ -66,7 +66,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
     const ekw = z.wiek <= 23 ? ekwiwalentPZPN(z.wiek, k.poziom, s.ligi[k.poziom - 1]?.nazwa ?? "") : 0;
     const kw = ekw > 0 ? ekw : Math.max(50, Math.round(Math.min(z.wystawiony!, wartosc(z) * los(0.6, 1.1)) / 50) * 50);
     s.oferty.push({ zawodnikId: z.id, klubId: k.id, kwota: kw, waznaDo: s.kolejka + 2 });
-    wiadomosc(s, `🤝 ${k.nazwa} prosi o zgodę na przejście amatora ${z.imie} ${z.nazwisko}${ekw > 0 ? " — zapłaci ekwiwalent za wyszkolenie" : ""}: ${zl(kw)}.`);
+    wiadomosc(s, `🤝 ${k.nazwa} prosi o zgodę na przejście amatora ${imieINazwisko(z)}${ekw > 0 ? " — zapłaci ekwiwalent za wyszkolenie" : ""}: ${zl(kw)}.`);
   }
 }
 
@@ -87,7 +87,7 @@ export function odrzucOferteZa(s: StanGry, idx: number): string {
   const z = s.zawodnicy[o.zawodnikId];
   if (z && (o.typ ?? "kupno") === "kupno" && szansa(0.25)) { const kw = Math.round(o.kwota * los(1.08, 1.2) / 100) * 100; s.oferty.push({ ...o, kwota: kw, waznaDo: s.kolejka + 1, odDnia: s.licznikDni, kontra: true }); return `${s.kluby[o.klubId]?.nazwa} nie odpuszcza — wraca z lepszą ofertą: ${zl(kw)}.`; }
   if (z && z.prosiOTransfer) z.morale = Math.max(0, z.morale - 4);
-  return `Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} odrzucona.${z?.prosiOTransfer ? ` ${z.imie} ${z.nazwisko} liczył na odejście — morale spada.` : ""}`;
+  return `Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} odrzucona.${z?.prosiOTransfer ? ` ${imieINazwisko(z)} liczył na odejście — morale spada.` : ""}`;
 }
 
 /** Kontroferta: żądasz więcej (sprzedaż) albo większego udziału w pensji (wypożyczenie). */
@@ -112,6 +112,6 @@ export function przelaczWypozyczenie(s: StanGry, zId: string): string | null {
   if (!z || z.klubId !== moj.id) return "To nie jest Twój zawodnik.";
   if (z.macierzysty) return "Zawodnik jest u Was na wypożyczeniu.";
   z.wystawionyWyp = !z.wystawionyWyp;
-  wiadomosc(s, z.wystawionyWyp ? `🔁 ${z.imie} ${z.nazwisko} dostępny do wypożyczenia — kluby mogą składać oferty (w oknie transferowym).` : `${z.imie} ${z.nazwisko} zdjęty z listy wypożyczeń.`);
+  wiadomosc(s, z.wystawionyWyp ? `🔁 ${imieINazwisko(z)} dostępny do wypożyczenia — kluby mogą składać oferty (w oknie transferowym).` : `${imieINazwisko(z)} zdjęty z listy wypożyczeń.`);
   return null;
 }

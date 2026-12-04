@@ -8,6 +8,7 @@ import { aktywniS, realizacja, umowaS, zmienSat } from "./obsluga";
 import { generujOferte } from "./oferty";
 import { dzienGry, losS, mojKlub, osobaPoId, stanSponsoringu, szczebelKlubu, wiad, zaokr, zlS } from "./stan";
 import type { KodBranzy, SprawaSponsora } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 type Wynik = string;
 interface RodzajSprawy {
@@ -16,7 +17,7 @@ interface RodzajSprawy {
 }
 
 const sponsorSprawy = (s: StanGry, x: SprawaSponsora): Sponsor | undefined => aktywniS(s).find((y) => y.nazwa === x.sponsor);
-const prezesTxt = (s: StanGry, sp?: Sponsor) => { const o = osobaPoId(s, sp?.umowa?.prezesId); return o ? `${o.imie} ${o.nazwisko}` : "prezes firmy"; };
+const prezesTxt = (s: StanGry, sp?: Sponsor) => { const o = osobaPoId(s, sp?.umowa?.prezesId); return o ? `${imieINazwisko(o)}` : "prezes firmy"; };
 
 function nowa(s: StanGry, x: Omit<SprawaSponsora, "id" | "dzien" | "sezon" | "termin"> & { terminDni?: number }): SprawaSponsora {
   const st = stanSponsoringu(s);
@@ -46,7 +47,7 @@ function sprawaSklad(s: StanGry): boolean {
   const z = los.z(lawka);
   const powod = los.z(["„to syn mojego wspólnika”", "„chłopak z naszego osiedla, ma serce do gry”", "„widziałem go w sparingu, robi różnicę”", "„kibice o niego pytają”", "„jego ojciec pracuje u mnie od dwudziestu lat”"]);
   nowa(s, { kod: "sklad", sponsor: sp.nazwa, typ: sp.typ, tytul: `Prezes sponsora chce ${z.nazwisko} w składzie`,
-    tekst: `${prezesTxt(s, sp)} (${sp.nazwa}) dzwoni wieczorem: „W sobotę ma grać ${z.imie} ${z.nazwisko}, ${powod}. Chyba się rozumiemy?”`,
+    tekst: `${prezesTxt(s, sp)} (${sp.nazwa}) dzwoni wieczorem: „W sobotę ma grać ${imieINazwisko(z)}, ${powod}. Chyba się rozumiemy?”`,
     opcje: [{ id: "odmowa", etykieta: "Grzecznie odmówić — skład ustala trener", opis: "sponsor może to zapamiętać przy przedłużeniu" }, { id: "obietnica", etykieta: "Obiecać mu „szansę w najbliższych meczach”", opis: "szatnia szybko się dowie" }, { id: "rozmowa", etykieta: "Zaprosić prezesa na trening i wytłumaczyć", opis: "pół na pół" }],
     domyslna: "odmowa", terminDni: 4, dane: { zawodnik: z.id } });
   return true;

@@ -14,6 +14,7 @@ import { osobyKlubu } from "./ludzie";
 import { atmosfera, kluczPary, relacjeKlubu, sympatiaDoTrenera } from "./relacje";
 import { sprawyDnia } from "./sprawy";
 import type { DecyzjaZycia, KontekstZycia, OsobaKlubu, RelacjaOsob, SprawaDnia, StanZyciaKlubu, WydarzenieKlubu } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 type Z = StanGry & { zycieKlubu?: StanZyciaKlubu };
 /** Najwyżej tyle wiadomości Studia życia klubu na tydzień (decyzje, wydarzenia, podsumowanie tygodnia, wieści z okolicy). */
@@ -148,7 +149,7 @@ function tekstWydarzenia(x: X, w: WydarzenieKlubu): { tekst: string; ef?: Efekty
     case "zakonczenieSezonu": {
       const kad = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
       const krol = [...kad].sort((a, b) => b.gole - a.gole)[0];
-      return { tekst: `🏁 ${w.tytul}: ${krol && krol.gole > 0 ? `statuetka dla najlepszego strzelca (${krol.imie} ${krol.nazwisko}, ${odm(krol.gole, "gol", "gole", "goli")}), ` : ""}podziękowania dla ${los.z(["pań z bufetu", "gospodarza obiektu", "wolontariuszy", "sponsorów"])} i wspólne zdjęcie.`, ef: { nastroj: 2 } };
+      return { tekst: `🏁 ${w.tytul}: ${krol && krol.gole > 0 ? `statuetka dla najlepszego strzelca (${imieINazwisko(krol)}, ${odm(krol.gole, "gol", "gole", "goli")}), ` : ""}podziękowania dla ${los.z(["pań z bufetu", "gospodarza obiektu", "wolontariuszy", "sponsorów"])} i wspólne zdjęcie.`, ef: { nastroj: 2 } };
     }
     case "zgromadzenie": case "audyt": return { tekst: `📑 ${w.tytul}: ${w.opis}` };
     default: return null;
@@ -244,7 +245,7 @@ function wiesciZOkolicy(s: StanGry, c: KontekstZycia): string | null {
     if (w.kod === "jubileusz") return `🎉 W lidze: ${k.nazwa} świętuje — ${w.tytul.replace(/^Jubileusz /, "").replace(/ klubu/, "")}. ${los.z(["Okolicznościowy mecz i gala.", "Kibice przygotowują oprawę z rokiem założenia.", "Klub zaprasza na wystawę pamiątek."])}`;
     const os = osobyKlubu(s, id);
     const p = os.find((o) => o.rola === "prezes");
-    if (w.kod === "wybory") return `🗳 W lidze: ${k.nazwa} po walnym sprawozdawczo-wyborczym — ${p ? `${p.imie} ${p.nazwisko} nadal prezesem` : "zarząd wybrany ponownie"}, ${los.z(["w zarządzie dwie nowe osoby", "skarbnik zrezygnował po 12 latach", "frekwencja na walnym rekordowa"])}.`;
+    if (w.kod === "wybory") return `🗳 W lidze: ${k.nazwa} po walnym sprawozdawczo-wyborczym — ${p ? `${imieINazwisko(p)} nadal prezesem` : "zarząd wybrany ponownie"}, ${los.z(["w zarządzie dwie nowe osoby", "skarbnik zrezygnował po 12 latach", "frekwencja na walnym rekordowa"])}.`;
     return `🛠 W lidze: ${k.nazwa} ${los.z(["remontuje szatnie w przerwie", "kładzie nowe ogrodzenie płyty", "odnawia trybunę"])} — ${los.z(["robotę robią sami członkowie", "pomogła gmina", "za pieniądze sponsora"])}.`;
   }
   return null;

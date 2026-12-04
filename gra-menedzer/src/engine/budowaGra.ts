@@ -10,6 +10,7 @@ import type { Klub, Pracownik, SedziaOsoba, StanGry, Zawodnik } from "./types";
 import { budowaOsoby, czynnikiFizyczne, posturaZCiala, wplywBudowy, type BudowaCiala, type RolaBudowy } from "./budowa";
 import { budowaRealna, liczbaBudowRealnych } from "../data/budowaRealna";
 import { dnaTla, haszDna, losDna, plecZImienia, type RolaOsoby } from "./dna";
+import { imieINazwisko } from "./odmiana";
 import { plecTla, wiekTla, type RolaTla } from "./generatorStarzenia"; // generator starzenia: wiek i płeć osób tła z DNA
 
 const pl = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
@@ -44,14 +45,14 @@ export function budowaTreneraGracza(s: StanGry): BudowaCiala {
 /** Członek sztabu (fizjoterapeuta, trener przygotowania fizycznego — sprawniejsi; kierownik, skaut — przeciętni). */
 export function budowaPracownika(p: Pracownik): BudowaCiala {
   const sportowy = p.rola === "kondycja" || p.rola === "fizjo" || p.rola === "bramkarzy" || p.rola === "asystent";
-  return budowaOsoby({ id: p.id ?? `${p.imie} ${p.nazwisko}`, dna: p.dna, wzrost: p.wzrost, waga: p.waga }, sportowy ? "trener" : "sztab",
+  return budowaOsoby({ id: p.id ?? `${imieINazwisko(p)}`, dna: p.dna, wzrost: p.wzrost, waga: p.waga }, sportowy ? "trener" : "sztab",
     { wiek: p.wiek, kraj: p.kraj, plec: plecZImienia(p.imie) === "K" ? "k" : "m" });
 }
 /** Sędzia (pula świata, kolegium ZPN, obsada meczu) — prawdziwy „Imię Nazwisko|sedzia” albo DNA. */
 export function budowaSedziego(o: { imie: string; nazwisko: string; dna?: number; plec?: "M" | "K"; wiek?: number; rokUr?: number; wzrost?: number; waga?: number }, sezon?: number): BudowaCiala {
   const real = o.wzrost == null ? budowaRealna(o.imie, o.nazwisko, { sedzia: true }) : undefined;
   const wiek = o.wiek ?? (o.rokUr && sezon ? sezon - o.rokUr : undefined);
-  return budowaOsoby({ id: `${o.imie} ${o.nazwisko}|sedzia`, dna: o.dna, wzrost: o.wzrost ?? real?.w, waga: o.waga ?? real?.k }, "sedzia",
+  return budowaOsoby({ id: `${imieINazwisko(o)}|sedzia`, dna: o.dna, wzrost: o.wzrost ?? real?.w, waga: o.waga ?? real?.k }, "sedzia",
     { wiek, plec: (o.plec ?? plecZImienia(o.imie)) === "K" ? "k" : "m" });
 }
 
@@ -225,8 +226,8 @@ export function dzienBudowy(s: StanGry, data: Date): string[] {
         z.waga = Math.round(((z.waga ?? 0) + kg) * 100) / 100; z.forma = Math.max(-5, z.forma - 0.3); s.budowaWesele = dzien;
         const kto = ["kuzyna", "brata", "kolegi z pracy", "siostry", "szwagra", "przyjaciela z liceum"][Math.floor(r() * 6)];
         out.push(r() < 0.5
-          ? `💒 ${z.imie} ${z.nazwisko} wrócił z wesela ${kto} — dwa dni stołu, poprawiny i +${pl(kg)} kg. Trener po rozruchu: „Dziś biegasz z nami, jutro biegasz za nas”.`
-          : `💒 Po weselu ${kto} ${z.imie} ${z.nazwisko} na treningu wyraźnie cięższy (+${pl(kg)} kg). Koledzy w szatni nie mieli litości, trener dorzucił mu dodatkowe kółka.`);
+          ? `💒 ${imieINazwisko(z)} wrócił z wesela ${kto} — dwa dni stołu, poprawiny i +${pl(kg)} kg. Trener po rozruchu: „Dziś biegasz z nami, jutro biegasz za nas”.`
+          : `💒 Po weselu ${kto} ${imieINazwisko(z)} na treningu wyraźnie cięższy (+${pl(kg)} kg). Koledzy w szatni nie mieli litości, trener dorzucił mu dodatkowe kółka.`);
       }
     }
   }

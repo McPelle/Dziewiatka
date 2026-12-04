@@ -5,7 +5,7 @@ import { haszDna, losDna } from "../dna";
 import { nowaTozsamosc } from "../osobyGenerowane/osoby";
 import { zapiszTransfer } from "../rejestrTransferow";
 import { kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu } from "../swiat";
-import { dopKlubu } from "../odmiana";
+import { dopKlubu, imieINazwisko } from "../odmiana";
 import type { StanGry, Zawodnik } from "../types";
 import { stypendiumSzczebla } from "./realia";
 import { kronika, ksiega } from "./stan";
@@ -26,7 +26,7 @@ export function podpiszUmoweSzkoleniowa(s: StanGry, st: StanAkademii, id: string
   if (z.wiek < 12) return "Umowy szkoleniowe podpisuje się z rodzicami od kategorii młodzika.";
   st.umowy[id] = { typ: "szkoleniowa", od: s.sezon, do: s.sezon + Math.min(3, Math.max(1, 19 - z.wiek)), stypendium: 0 };
   const rod = rodzinaJuniora(s, z, st);
-  kronika(s, st, "📝", `${z.imie} ${z.nazwisko} i rodzice (${rod.ojciec.imie} i ${rod.matka.imie}) podpisali umowę szkoleniową z akademią do ${st.umowy[id].do} r.`);
+  kronika(s, st, "📝", `${imieINazwisko(z)} i rodzice (${rod.ojciec.imie} i ${rod.matka.imie}) podpisali umowę szkoleniową z akademią do ${st.umowy[id].do} r.`);
   return null;
 }
 
@@ -47,7 +47,7 @@ export function podpiszPierwszyKontrakt(s: StanGry, st: StanAkademii, id: string
   const rod = rodzinaJuniora(s, z, st);
   const r = losDna(haszDna(`ceremonia|${id}|${s.sezon}`));
   const miejsce = ["w sali konferencyjnej klubu", "na murawie przed meczem pierwszej drużyny", "w klubowym muzeum, pod gablotą z pucharami", "w szatni pierwszej drużyny"][Math.floor(r() * 4)];
-  kronika(s, st, "✍️", `Ceremonia ${miejsce}: ${z.imie} ${z.nazwisko} (${z.wiek} l.) podpisał pierwszy kontrakt zawodowy do ${s.sezon + l} r. Obok rodzice — ${rod.ojciec.imie} i ${rod.matka.imie} ${rod.matka.nazwisko}${z.tal?.sz ? ` — i trener z ${z.tal.sz}, w którym zaczynał` : ""}. Zdjęcie w klubowej koszulce z numerem z akademii obiegło media klubu.`);
+  kronika(s, st, "✍️", `Ceremonia ${miejsce}: ${imieINazwisko(z)} (${z.wiek} l.) podpisał pierwszy kontrakt zawodowy do ${s.sezon + l} r. Obok rodzice — ${rod.ojciec.imie} i ${imieINazwisko(rod.matka)}${z.tal?.sz ? ` — i trener z ${z.tal.sz}, w którym zaczynał` : ""}. Zdjęcie w klubowej koszulce z numerem z akademii obiegło media klubu.`);
   return null;
 }
 
@@ -61,7 +61,7 @@ export function rozmowaZRodzicami(s: StanGry, st: StanAkademii, id: string): str
   const efekt = 18 + rod.wplyw * 6;
   ag.presja = Math.max(0, ag.presja - efekt);
   (ag as AgentJuniora & { rozm?: number }).rozm = st.tyg;
-  kronika(s, st, "☕", `Rozmowa z rodzicami ${z.imie} ${z.nazwisko} (${rod.typ}): pokazaliście plan rozwoju — szkoła, minuty w juniorach, ścieżka do pierwszej drużyny. ${efekt >= 20 ? "Wyszli przekonani." : "Słuchali uprzejmie, ale agent dalej dzwoni."}`);
+  kronika(s, st, "☕", `Rozmowa z rodzicami ${imieINazwisko(z)} (${rod.typ}): pokazaliście plan rozwoju — szkoła, minuty w juniorach, ścieżka do pierwszej drużyny. ${efekt >= 20 ? "Wyszli przekonani." : "Słuchali uprzejmie, ale agent dalej dzwoni."}`);
   return null;
 }
 
@@ -85,7 +85,7 @@ export function tydzienAgentow(s: StanGry, st: StanAkademii, r: () => number): v
   const klub = pula.length ? pula[Math.floor(r() * pula.length)].nazwa : k.poziom <= 2 ? "klub z Bundesligi" : undefined;
   st.agenci.push({ id: `akad:agent:${st.licznik}`, imie: t.imie, nazwisko: t.nazwisko, dna: t.dna, zid: z.id, od: st.tyg, presja: 25 + r() * 15, klub });
   st.ostAgent = st.tyg;
-  kronika(s, st, "🕴️", `Menedżer ${t.imie} ${t.nazwisko} kręci się przy ${z.wiek}-letnim ${z.imie} ${z.nazwisko} — zaczepia rodziców po meczach juniorów${klub ? `, podobno w imieniu ${dopKlubu(klub)}` : ""}. Umowa z klubem albo rozmowa z rodzicami może go zatrzymać.`);
+  kronika(s, st, "🕴️", `Menedżer ${imieINazwisko(t)} kręci się przy ${z.wiek}-letnim ${imieINazwisko(z)} — zaczepia rodziców po meczach juniorów${klub ? `, podobno w imieniu ${dopKlubu(klub)}` : ""}. Umowa z klubem albo rozmowa z rodzicami może go zatrzymać.`);
 }
 
 /** Po sezonie: juniorzy „wyciągnięci” przez agentów odchodzą do większych klubów; klub dostaje ekwiwalent. */
@@ -107,10 +107,10 @@ export function odejsciaPoSezonie(s: StanGry, st: StanAkademii, ekw: FunkcjaEkwi
       nadajNumerNowemu(s, cel, z);
       k.kasa += kwota; ksiega(st, s.sezon).ekwiwalenty += kwota;
     } else { z.klubId = null; if (!s.wolni.includes(z.id)) s.wolni.push(z.id); }
-    (st.odejscia ??= []).unshift({ id: z.id, n: `${z.imie} ${z.nazwisko}`, sezon: s.sezon, do: cel?.nazwa ?? a.klub ?? "za granicę", kwota, powod: `agent ${a.imie} ${a.nazwisko}` });
+    (st.odejscia ??= []).unshift({ id: z.id, n: `${imieINazwisko(z)}`, sezon: s.sezon, do: cel?.nazwa ?? a.klub ?? "za granicę", kwota, powod: `agent ${imieINazwisko(a)}` });
     if (st.odejscia.length > 30) st.odejscia.length = 30;
     s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 1);
-    kronika(s, st, "💔", `${z.imie} ${z.nazwisko} (${z.wiek} l.) odchodzi z akademii do ${dopKlubu(cel?.nazwa ?? a.klub ?? "zagranicznego klubu")} — rodzice posłuchali menedżera ${a.imie} ${a.nazwisko}. ${kwota ? `Ekwiwalent za wyszkolenie: ${kwota.toLocaleString("pl-PL")} zł + 10% od przyszłego transferu.` : "Klub zastrzegł 10% od przyszłego transferu."}`);
+    kronika(s, st, "💔", `${imieINazwisko(z)} (${z.wiek} l.) odchodzi z akademii do ${dopKlubu(cel?.nazwa ?? a.klub ?? "zagranicznego klubu")} — rodzice posłuchali menedżera ${imieINazwisko(a)}. ${kwota ? `Ekwiwalent za wyszkolenie: ${kwota.toLocaleString("pl-PL")} zł + 10% od przyszłego transferu.` : "Klub zastrzegł 10% od przyszłego transferu."}`);
   }
   // umowy wygasłe
   for (const [id, u] of Object.entries(st.umowy)) if (u.do < s.sezon || !s.zawodnicy[id]) delete st.umowy[id];

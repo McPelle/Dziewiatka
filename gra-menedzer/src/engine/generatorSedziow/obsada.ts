@@ -12,7 +12,7 @@
 // Kolejka ligowa jest obsadzana CAŁA naraz (przydzialKolejki): żaden sędzia nie prowadzi dwóch meczów tego samego dnia,
 // sędzia główny szczebla centralnego nie pochodzi z ZPN żadnej z drużyn (gdy jest wybór), w ZPN — nie z miejscowości klubów.
 // Rotacja: ten sam arbiter nie prowadzi Twojej drużyny częściej niż co 4 kolejki.
-import { dopKlubu } from "../odmiana";
+import { dopKlubu, imieINazwisko } from "../odmiana";
 import { dnaOsoby, plecZImienia } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { KS_PZPN, type SedziaKs } from "../../data/sedziowieKs";
@@ -54,15 +54,15 @@ export const generatorSedziowWlaczony = () => WLACZONY;
 
 // ——— osoby ———
 export function osobaRealna(o: { imie: string; nazwisko: string }): OsobaObsady {
-  const dna = dnaOsoby("sedzia", `${o.imie} ${o.nazwisko}|centralny`);
-  return { klucz: `ks:${o.imie} ${o.nazwisko}`, imie: o.imie, nazwisko: o.nazwisko, dna, plec: plecZImienia(o.imie), real: true, styl: stylZDna(dna, true) };
+  const dna = dnaOsoby("sedzia", `${imieINazwisko(o)}|centralny`);
+  return { klucz: `ks:${imieINazwisko(o)}`, imie: o.imie, nazwisko: o.nazwisko, dna, plec: plecZImienia(o.imie), real: true, styl: stylZDna(dna, true) };
 }
 /** Osoba z kadry kolegium (generowana albo PRAWDZIWA z listy kolegium — wtedy real: true, styl neutralny). */
 export function osobaGen(o: SedziaGen): OsobaObsady {
   const real = o.real != null;
   return { klucz: o.id, imie: o.imie, nazwisko: o.nazwisko, dna: o.dna, plec: o.plec, real, styl: stylZDna(o.dna, real), gen: o };
 }
-const pelne = (o: { imie: string; nazwisko: string }) => `${o.imie} ${o.nazwisko}`;
+const pelne = (o: { imie: string; nazwisko: string }) => `${imieINazwisko(o)}`;
 
 const unikat = (a: SedziaKs[]) => { const w = new Set<string>(); return a.filter((x) => { const k = pelne(x); if (w.has(k)) return false; w.add(k); return true; }); };
 /** Grupa TopAmator C (uprawnieni do III ligi — Konwencja § 41 ust. 3). W danych KS: na liście technicznych II ligi. */

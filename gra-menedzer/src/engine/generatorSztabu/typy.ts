@@ -71,7 +71,7 @@ export interface CzlonekSztabu {
   byly?: ByliZawodnik;       // były zawodnik (trener bramkarzy — były bramkarz klubu)
   zTrenerem?: boolean;       // „przyszedł z trenerem” (zaufany człowiek)
   kuszony?: { klub: string; liga: string; pensja: number; do: number }; // oferta z innego klubu (do = licznik dni)
-  zrodlo: "sztab" | "zycie" | "rozmowy" | "rynek" | "trener" | "akademia";
+  zrodlo: "sztab" | "zycie" | "rozmowy" | "rynek" | "trener" | "akademia" | "murawa";
   /** w niższych ligach: dostępny tylko na mecze / dyżur */
   tylkoMecze?: boolean;
 }

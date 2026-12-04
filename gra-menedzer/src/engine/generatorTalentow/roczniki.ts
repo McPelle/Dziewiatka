@@ -9,6 +9,7 @@ import type { Klub, Pozycja, StanGry } from "../types";
 import { gauss01, imieRocznika, miejscowoscBlisko, indeksTalentow, losT, losujKanal, nazwiskoRegionu, pierwszaSzkolka, rozmiarMiejscowosci, wojewodztwoKlubu, type R } from "./pochodzenie";
 import type { DzieckoRocznika, ProfilRozwoju, StanTalentow } from "./typy";
 import { uRocznika } from "./kategorie";
+import { imieINazwisko } from "../odmiana";
 
 /** Poziom akademii 1–5 (lokalnie — bez importu z sezon.ts). */
 export function poziomAkad(k: Klub): number { return k.akademia ?? Math.max(1, Math.min(5, Math.round(k.renoma * 5) || 1)); }
@@ -60,7 +61,7 @@ export function rocznikKlubu(s: StanGry, k: Klub, rocznik: number): DzieckoRoczn
   }
   // dwóch identycznych imion i nazwisk w jednym roczniku — zmień imię (jak w kadrach seniorów)
   const zaj = new Set<string>();
-  for (const d of out) { let p = 0; while (zaj.has(`${d.imie} ${d.nazwisko}`) && p++ < 8) d.imie = imieRocznika(rocznik, losT(d.x, `imie${p}`)); zaj.add(`${d.imie} ${d.nazwisko}`); }
+  for (const d of out) { let p = 0; while (zaj.has(`${imieINazwisko(d)}`) && p++ < 8) d.imie = imieRocznika(rocznik, losT(d.x, `imie${p}`)); zaj.add(`${imieINazwisko(d)}`); }
   mapa.set(klucz, out);
   return out;
 }

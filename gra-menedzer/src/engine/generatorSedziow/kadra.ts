@@ -13,6 +13,7 @@ import type { StanGry } from "../types";
 import { KLASY, type KadraSedziow, type KlasaSedziego, type SedziaGen } from "./typy";
 import { wstrzyknijRealnych, WERSJA_REALNYCH, realniZpnWczytani } from "./realniZpn";
 import { limitWieku } from "./wiek";
+import { imieINazwisko } from "../odmiana";
 
 /** Kolegium (podokręg) gracza z nazwy ścieżki: „Małopolska — Żabno / Tarnów” → „Tarnów” (pierwsza część pasująca do listy kolegiów). */
 export function podokregGracza(s: StanGry, okregi: string[]): string | undefined {
@@ -78,8 +79,8 @@ export const daneZpnKadry = (k: KadraSedziow): DaneZpn => ZPN[k.zpn] ?? Object.v
 /** Pełne nazwy zajęte (realni z list KS PZPN + kadra) — imię i nazwisko w obsadzie musi jednoznacznie wskazywać osobę. */
 function zajete(k: KadraSedziow): Set<string> {
   const w = new Set<string>();
-  for (const l of Object.values(KS_PZPN)) for (const r of Object.values(l)) for (const o of r) w.add(`${o.imie} ${o.nazwisko}`);
-  for (const o of Object.values(k.osoby)) w.add(`${o.imie} ${o.nazwisko}`);
+  for (const l of Object.values(KS_PZPN)) for (const r of Object.values(l)) for (const o of r) w.add(`${imieINazwisko(o)}`);
+  for (const o of Object.values(k.osoby)) w.add(`${imieINazwisko(o)}`);
   return w;
 }
 
@@ -95,8 +96,8 @@ function nowySedzia(s: StanGry, k: KadraSedziow, klasa: KlasaSedziego, rola: "gl
   const plec: "M" | "K" = los.szansa(klasa === "B" || klasa === "A" ? 0.07 : 0.04) ? "K" : "M";
   const miasto = okreg;
   let o = nowaOsoba(los, `sedzia:${k.zpn}:${nr}`, { rokUr, plec, woj: zpn.woj, miasto });
-  for (let i = 0; i < 12 && zaj.has(`${o.imie} ${o.nazwisko}`); i++) o = nowaOsoba(los, `sedzia:${k.zpn}:${nr}:${i}`, { rokUr, plec, woj: zpn.woj, miasto });
-  zaj.add(`${o.imie} ${o.nazwisko}`);
+  for (let i = 0; i < 12 && zaj.has(`${imieINazwisko(o)}`); i++) o = nowaOsoba(los, `sedzia:${k.zpn}:${nr}:${i}`, { rokUr, plec, woj: zpn.woj, miasto });
+  zaj.add(`${imieINazwisko(o)}`);
   let dna = haszDna(`sedzia:${k.ziarno}:${k.zpn}:${nr}`);
   while (dnaZaj.has(dna)) dna = (dna + 0x9e3779b9) >>> 0;
   dnaZaj.add(dna);
@@ -149,7 +150,7 @@ export const wiekSedziego = (o: SedziaGen, sezon: number) => sezon - o.rokUr;
 /** Szukaj sędziego kadry po „Imię Nazwisko” (nazwy w kadrze są unikalne). */
 export function sedziaPoNazwie(s: StanGry, pelne: string): SedziaGen | undefined {
   const k = kadraSedziow(s);
-  for (const o of Object.values(k.osoby)) if (`${o.imie} ${o.nazwisko}` === pelne) return o;
+  for (const o of Object.values(k.osoby)) if (`${imieINazwisko(o)}` === pelne) return o;
   return undefined;
 }
 

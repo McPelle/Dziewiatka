@@ -5,7 +5,7 @@ import { wpisKarieryOtwarty, naliczSezonDoKariery, tabelaLigi, przejscieDoKlubu 
 import { wojKlubu } from "./regiony";
 import { zapiszTransfer } from "./rejestrTransferow";
 import { zpnGracza } from "./zpn";
-import { narzKlubu, dopKlubu, zKlubem } from "./odmiana";
+import { narzKlubu, dopKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { typLigi } from "./regulyZpn";
 import { IMIONA } from "../data/nazwy";
@@ -52,7 +52,7 @@ export function tydzienListy2(s: StanGry, r: number, n: number): string[] {
       if (s.kapitan === x.id) s.kapitan = null;
       k.renoma = Math.max(0, k.renoma - 0.02);
       p.dlugTyg = 5;
-      out.push(`📜 ${x.imie} ${x.nazwisko} rozwiązał umowę z winy klubu (zaległości ponad 2 miesiące) i odchodzi jako wolny zawodnik. Izba ds. Rozwiązywania Sporów PZPN może dodatkowo zasądzić zaległe pensje.`);
+      out.push(`📜 ${imieINazwisko(x)} rozwiązał umowę z winy klubu (zaległości ponad 2 miesiące) i odchodzi jako wolny zawodnik. Izba ds. Rozwiązywania Sporów PZPN może dodatkowo zasądzić zaległe pensje.`);
     }
   }
 
@@ -142,7 +142,7 @@ export function tydzienListy2b(s: StanGry, r: number, n: number): string[] {
   if (r > 0 && r % 4 === 3) {
     const kand = kadra.filter((x) => (x.ocenaMeczu ?? 0) > 0).sort((a, b) => (b.ocenaMeczu ?? 0) + b.forma * 0.3 - (a.ocenaMeczu ?? 0) - a.forma * 0.3);
     const x = kand[0];
-    if (x) { x.morale = Math.min(100, x.morale + 6); out.push(`🗳 Kibice wybrali zawodnika miesiąca w głosowaniu na profilu klubu: ${x.imie} ${x.nazwisko} (${x.poz}). Statuetka przed najbliższym meczem u siebie.`); }
+    if (x) { x.morale = Math.min(100, x.morale + 6); out.push(`🗳 Kibice wybrali zawodnika miesiąca w głosowaniu na profilu klubu: ${imieINazwisko(x)} (${x.poz}). Statuetka przed najbliższym meczem u siebie.`); }
   }
   // #102 Wejściówki dla dzieci z akademii — przyszli kibice.
   if (r === 2 && (k.akademia ?? 0) >= 1) { s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 1); out.push(`🎟 Dzieci z akademii z rodzicami wchodzą na mecze ligowe za darmo — na trybunach coraz więcej rodzin.`); }
@@ -249,12 +249,12 @@ export function tydzienListy2d(s: StanGry, r: number, n: number): string[] {
   if (r > 2 && p.konflikt !== s.sezon && szansa(0.012)) {
     const lid = kadra.filter((x) => x.wiek >= 26).sort((a, b) => b.umiej - a.umiej).slice(0, 4);
     if (lid.length >= 2) { p.konflikt = s.sezon; const [a, b] = tasujDwa(lid); a.morale = Math.max(0, a.morale - 8); b.morale = Math.max(0, b.morale - 8);
-      out.push(`💢 Konflikt w szatni: ${a.imie} ${a.nazwisko} i ${b.imie} ${b.nazwisko} pokłócili się po treningu o rolę w drużynie. Atmosfera siada — warto porozmawiać z oboma.`); }
+      out.push(`💢 Konflikt w szatni: ${imieINazwisko(a)} i ${imieINazwisko(b)} pokłócili się po treningu o rolę w drużynie. Atmosfera siada — warto porozmawiać z oboma.`); }
   }
   // #139 Kontuzje przeciążeniowe w okresie przygotowawczym (pierwsza kolejka po przerwie).
   if ((r === 0 || r === pol) && p.przyg !== s.kolejka && szansa(0.5)) {
     p.przyg = s.kolejka; const x = wybierz(kadra.filter((y) => y.kontuzja === 0));
-    if (x) { x.kontuzja = losInt(1, 2); out.push(`🦵 ${x.imie} ${x.nazwisko} naciągnął mięsień dwugłowy po mocnym okresie przygotowawczym — pauza ${x.kontuzja} ${x.kontuzja === 1 ? "kolejka" : "kolejki"}.`); }
+    if (x) { x.kontuzja = losInt(1, 2); out.push(`🦵 ${imieINazwisko(x)} naciągnął mięsień dwugłowy po mocnym okresie przygotowawczym — pauza ${x.kontuzja} ${x.kontuzja === 1 ? "kolejka" : "kolejki"}.`); }
   }
   // #159 Nadwaga po przerwie zimowej u amatorów.
   if (r === pol && amator && p.zima !== s.sezon) {
@@ -364,7 +364,7 @@ export function tydzienListy2f(s: StanGry, r: number, n: number): string[] {
   // #172 Konflikt trenera z asystentem — asystent odchodzi (rzadko).
   if (r > 3 && k.sztab?.asystent && p.konfl !== s.sezon && (k.seria ?? 0) <= -3 && szansa(0.15)) {
     p.konfl = s.sezon; const a = k.sztab.asystent; delete k.sztab.asystent;
-    out.push(`🚪 Po serii porażek doszło do spięcia na odprawie — asystent ${a.imie} ${a.nazwisko} złożył rezygnację. Etat asystenta jest wolny (Sztab).`);
+    out.push(`🚪 Po serii porażek doszło do spięcia na odprawie — asystent ${imieINazwisko(a)} złożył rezygnację. Etat asystenta jest wolny (Sztab).`);
   }
   // #175 Trener-selekcjoner kadry wojewódzkiej (dodatkowa rola dla trenera z licencją UEFA A lub wyższą).
   if (r === 4 && (lic === "A" || lic === "PRO") && k.poziom >= 4 && p.selek !== s.sezon && szansa(0.2)) {
@@ -583,13 +583,13 @@ export function tydzienListy2k(s: StanGry, r: number, n: number): string[] {
   if (p.zawSez !== s.sezon && r > 2 && szansa(0.01)) {
     const x = kadra.filter((y) => y.morale < 35 && y.wiek >= 20).sort((a, b) => a.morale - b.morale)[0];
     if (x) { p.zawSez = s.sezon; const ile = losInt(1, 2); p.zaw = { id: x.id, do: s.kolejka + 1 + ile };
-      out.push(`🚫 ${x.imie} ${x.nazwisko} nie stawił się na dwóch treningach bez usprawiedliwienia — zarząd zawiesił go w prawach zawodnika na ${ile} ${ile === 1 ? "mecz" : "mecze"}${x.kontraktTyp === "zawodowy" ? " (zawodnik może odwołać się do Izby ds. Rozwiązywania Sporów PZPN)" : ""}.`); }
+      out.push(`🚫 ${imieINazwisko(x)} nie stawił się na dwóch treningach bez usprawiedliwienia — zarząd zawiesił go w prawach zawodnika na ${ile} ${ile === 1 ? "mecz" : "mecze"}${x.kontraktTyp === "zawodowy" ? " (zawodnik może odwołać się do Izby ds. Rozwiązywania Sporów PZPN)" : ""}.`); }
   }
   // #150 Orzeczenie o niezdolności do gry — koniec kariery po ciężkim urazie (starszy zawodnik).
   if (p.orzecz !== s.sezon) {
     const x = kadra.find((y) => y.wiek >= 32 && y.kontuzja >= 12);
     if (x && szansa(0.3)) { p.orzecz = s.sezon; x.kontuzja = 99; (x as { koniecKariery?: boolean }).koniecKariery = true;
-      out.push(`🩺 Lekarz orzecznik wydał ${x.imie} ${x.nazwisko} orzeczenie o niezdolności do gry po ciężkim urazie — zawodnik (${x.wiek} l.) kończy karierę po sezonie. Klub zaprosi go na pożegnanie przed meczem.`); }
+      out.push(`🩺 Lekarz orzecznik wydał ${imieINazwisko(x)} orzeczenie o niezdolności do gry po ciężkim urazie — zawodnik (${x.wiek} l.) kończy karierę po sezonie. Klub zaprosi go na pożegnanie przed meczem.`); }
   }
   // #52 Halowe turnieje juniorów ZPN zimą.
   if (r === pol && (k.akademia ?? 0) >= 1 && p.hala !== s.sezon) { p.hala = s.sezon; out.push(`🏐 Juniorzy grają w halowych turniejach ${z.skrot} podczas przerwy zimowej — ${wybierz(["awans do finału wojewódzkiego", "3. miejsce w turnieju", "porażka w półfinale po karnych"])}.`); }
@@ -704,7 +704,7 @@ export function tydzienListy2o(s: StanGry, r: number, n: number): string[] {
     if (leg) {
       p.pozeg = s.sezon; const wp = Math.round(k.pojemnosc * 0.6 * (k.poziom <= 3 ? 30 : 10));
       k.kasa += wp; s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2);
-      out.push(`👏 ${leg.imie} ${leg.nazwisko} (${odm(leg.meczeKariera ?? 0, "mecz", "mecze", "meczów")} w karierze) zapowiada koniec kariery. Klub organizuje mecz pożegnalny z dawnymi kolegami — wpływy z biletów ${zl(wp)}, kibice przygotowali sektorówkę.`);
+      out.push(`👏 ${imieINazwisko(leg)} (${odm(leg.meczeKariera ?? 0, "mecz", "mecze", "meczów")} w karierze) zapowiada koniec kariery. Klub organizuje mecz pożegnalny z dawnymi kolegami — wpływy z biletów ${zl(wp)}, kibice przygotowali sektorówkę.`);
     }
   }
   return out;
@@ -756,7 +756,7 @@ export function tydzienListy2p(s: StanGry, r: number, n: number, oknoOtwarte: bo
   s.wolni.push(z.id); k.kasa += odszk;
   if (wOchronie) z.zawieszenie = Math.max(z.zawieszenie, Math.round(n * 0.35)); // ok. 4 miesiące zakazu gry
   zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
-  out.push(`⚖️ ${z.imie} ${z.nazwisko} jednostronnie rozwiązał kontrakt bez uzasadnionej przyczyny. Izba ds. Rozwiązywania Sporów Sportowych PZPN zasądziła odszkodowanie dla klubu: ${zl(odszk)} (pozostała wartość umowy).${wOchronie ? ` Zerwanie w okresie ochronnym (${ochrona} lata od podpisania) — dodatkowo kara sportowa: ok. 4 miesiące zakazu gry.` : " Okres ochronny już minął — bez kary sportowej."}`);
+  out.push(`⚖️ ${imieINazwisko(z)} jednostronnie rozwiązał kontrakt bez uzasadnionej przyczyny. Izba ds. Rozwiązywania Sporów Sportowych PZPN zasądziła odszkodowanie dla klubu: ${zl(odszk)} (pozostała wartość umowy).${wOchronie ? ` Zerwanie w okresie ochronnym (${ochrona} lata od podpisania) — dodatkowo kara sportowa: ok. 4 miesiące zakazu gry.` : " Okres ochronny już minął — bez kary sportowej."}`);
   void r;
   return out;
 }
@@ -792,7 +792,7 @@ export function tydzienListy2q(s: StanGry, r: number, n: number): string[] {
   // #149 Zawodnik grający także w futsalu — kolizja terminów (zimą, niższe ligi)
   if (k.poziom >= 4 && (r === pol - 1 || r === pol) && p.futsal !== s.sezon && szansa(0.3)) {
     const x = k.zawodnicy.map((id) => s.zawodnicy[id]).find((q) => q && q.wiek <= 28 && q.poz !== "BR" && !s.niedostepni[q.id]);
-    if (x) { p.futsal = s.sezon; out.push(`🥅 ${x.imie} ${x.nazwisko} gra zimą także w lidze futsalu (${z.skrot}). Terminy się nakładają — w przyszłym tygodniu może wybrać halę zamiast treningu. Zawodnik może być uprawniony w obu dyscyplinach (osobne karty w Extranecie).`); }
+    if (x) { p.futsal = s.sezon; out.push(`🥅 ${imieINazwisko(x)} gra zimą także w lidze futsalu (${z.skrot}). Terminy się nakładają — w przyszłym tygodniu może wybrać halę zamiast treningu. Zawodnik może być uprawniony w obu dyscyplinach (osobne karty w Extranecie).`); }
   }
   // #182 Klub z miasta uzdrowiskowego — latem kuracjusze na trybunach
   if (uSiebie && UZDROWISKA.includes(k.miasto) && r <= 2 && p.uzdr !== s.sezon) {

@@ -120,6 +120,7 @@ export { KASA_START, PENSJA_BAZA, SPONSOR_SEZON } from "./generatorFinansow/staw
 import { KASA_START, PENSJA_BAZA } from "./generatorFinansow/stawki";
 import { WOJ_GEN } from "../data/wojewodztwaGen";
 import { ciekawostkaPowrotu, wiadomoscKoszulki, wybierzNumer, zapamietajNumer } from "./koszulkaTransferu";
+import { imieINazwisko } from "./odmiana";
 // Premia za awans DO poziomu (indeks 0 = awans do Ekstraklasy).
 export const PREMIA_AWANS = [4_000_000, 1_000_000, 250_000, 60_000, 20_000, 8_000, 3_000, 1_000, 800, 600, 0, 0];
 
@@ -150,8 +151,8 @@ export function unikalneNazwiska(s: StanGry, klubId: string) {
   const zajete = new Set<string>();
   for (const id of k.zawodnicy) {
     const z = s.zawodnicy[id]; if (!z) continue;
-    let klucz = `${z.imie} ${z.nazwisko}`;
-    for (let p = 0; p < 12 && zajete.has(klucz) && !z.kraj; p++) { z.imie = wybierz(IMIONA); klucz = `${z.imie} ${z.nazwisko}`; }
+    let klucz = `${imieINazwisko(z)}`;
+    for (let p = 0; p < 12 && zajete.has(klucz) && !z.kraj; p++) { z.imie = wybierz(IMIONA); klucz = `${imieINazwisko(z)}`; }
     zajete.add(klucz);
   }
 }
@@ -367,7 +368,7 @@ export function odswiezKarieryRealne(s: StanGry): void {
     }
     // reprezentacje: prawdziwe dane + dorobek dopisany w grze (różnica względem dawnej bazy)
     const wGrzeK = new Map<string, { mecze: number; gole: number; od?: number }>();
-    const dawne = stareKadry[`${z.imie} ${z.nazwisko}|${z.dataUr}`] ?? [];
+    const dawne = stareKadry[`${imieINazwisko(z)}|${z.dataUr}`] ?? [];
     for (const k of z.kadry ?? []) {
       const d = dawne.find((x) => x.druzyna === k.druzyna);
       const m = k.mecze - (d?.mecze ?? 0), g = k.gole - (d?.gole ?? 0);
@@ -380,7 +381,7 @@ export function odswiezKarieryRealne(s: StanGry): void {
 /** Dorobek z gry zapisany w etapie trwającym od startu (stary zapis: liczby ze starej bazy + sezony z gry). */
 function dorobekZGry(z: Zawodnik, w: WpisKariery): { mecze: number; gole: number; sez?: WpisKariery["sez"] } {
   if (w.sez?.length) return { mecze: w.sez.reduce((a, x) => a + x[1], 0), gole: w.sez.reduce((a, x) => a + x[2], 0), sez: w.sez };
-  const st = (KARIERY_STARE as unknown as Record<string, { klub: string; od: number; mecze?: number; gole?: number }[]>)[`${z.imie} ${z.nazwisko}|${z.dataUr ?? ""}`];
+  const st = (KARIERY_STARE as unknown as Record<string, { klub: string; od: number; mecze?: number; gole?: number }[]>)[`${imieINazwisko(z)}|${z.dataUr ?? ""}`];
   const bazowy = st?.find((x) => x.klub === w.klub && x.od === w.od);
   return { mecze: Math.max(0, w.mecze - (bazowy?.mecze ?? 0)), gole: Math.max(0, w.gole - (bazowy?.gole ?? 0)) };
 }
@@ -546,7 +547,7 @@ export function zmienNumer(s: StanGry, zId: string, numer: number, zamien = true
   if (!Number.isInteger(numer) || numer < 1 || numer > 99) return "Numer musi być od 1 do 99.";
   if ((klub.numeryZastrzezone ?? []).includes(numer)) return `Numer ${numer} jest zastrzeżony w klubie.`;
   const inny = klub.zawodnicy.map((id) => s.zawodnicy[id]).find((x) => x && x.id !== z.id && x.numer === numer);
-  if (inny) { if (!zamien) return `Numer ${numer} nosi ${inny.imie} ${inny.nazwisko}.`; inny.numer = z.numer; }
+  if (inny) { if (!zamien) return `Numer ${numer} nosi ${imieINazwisko(inny)}.`; inny.numer = z.numer; }
   z.numer = numer;
   return null;
 }

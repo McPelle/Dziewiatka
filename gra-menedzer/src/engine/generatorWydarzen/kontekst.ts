@@ -5,6 +5,7 @@ import { tabelaLigi } from "../swiat";
 import { placeTygodnia } from "../budzetZarzadu";
 import type { StanGry, Zawodnik } from "../types";
 import type { Kontekst, Szczebel } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 export const szczebelPoziomu = (p: number): Szczebel => (p <= 2 ? "zawodowy" : p <= 4 ? "polzawodowy" : "amatorski");
 
@@ -40,4 +41,4 @@ export function kontekst(s: StanGry): Kontekst | null {
 export function wagaLidera(s: StanGry, z: Zawodnik): number {
   return (s.kapitan === z.id ? 30 : 0) + (z.cechy?.includes("lider") ? 20 : 0) + (z.atrybuty?.prz ?? 40) * 0.4 + Math.min(10, z.wiek - 20) + z.umiej * 0.3 + Math.min(15, z.mecze);
 }
-export const nazwa = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+export const nazwa = (z: Zawodnik) => `${imieINazwisko(z)}`;

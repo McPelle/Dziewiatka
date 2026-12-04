@@ -14,6 +14,7 @@ import { kwartalUrodzenia, wiekBiologiczny } from "./zawodnik";
 import { GWIAZDKI_CERT, typowaSkladka } from "./realia";
 import { duzeMiasto } from "./stan";
 import type { PolitykaAkademii } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 export * from "./typy";
 export { stanAkademii, migrujAkademie, legendaAkademii, duzeMiasto } from "./stan";
@@ -46,7 +47,7 @@ export function poNaborzeAkademii(s: StanGry, z: Zawodnik): void {
   const st = stanAkademii(s); if (!st) return;
   if (st.polityka.korektaRae && kwartalUrodzenia(s, z) >= 3 && wiekBiologiczny(z).biologiczny < z.wiek + 0.3) {
     z.potencjal = Math.min(94, z.potencjal + 2);
-    kronika(s, st, "🔎", `${z.imie} ${z.nazwisko} (urodzony w ${kwartalUrodzenia(s, z) === 4 ? "IV" : "III"} kwartale, drobniejszy od rówieśników) przyjęty dzięki zasadzie oceniania wg wieku biologicznego — w starym systemie odpadłby na testach siłowych.`, false);
+    kronika(s, st, "🔎", `${imieINazwisko(z)} (urodzony w ${kwartalUrodzenia(s, z) === 4 ? "IV" : "III"} kwartale, drobniejszy od rówieśników) przyjęty dzięki zasadzie oceniania wg wieku biologicznego — w starym systemie odpadłby na testach siłowych.`, false);
   }
 }
 

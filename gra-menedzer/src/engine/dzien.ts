@@ -35,10 +35,12 @@ import type { StanGry, Zawodnik } from "./types";
 import { tydzienKursu } from "./licencje";
 import { rezyserDnia, decyzjeRezysera } from "./generatorWydarzen";
 import { decyzjeZycia, zycieKlubuDnia } from "./generatorZyciaKlubu";
+import { dzienSztabu } from "./generatorSztabu"; // sztab i personel klubu: każda osoba z atrybutami, licencją, umową i smaczkami
 import { reprezentacjeDnia } from "./generatorReprezentacji";
 import { swiatReprezentacjiDnia } from "./generatorSwiataReprezentacji"; // świat reprezentacji: rozgrywki FIFA/konfederacji, ranking SUM, powołania obcokrajowców
 import { dzienTreningowy, generatorTreninguAktywny } from "./generatorTreningu/rozliczenie";
 import { opisDniaBezTreningu } from "./generatorTreningu/plan";
+import { imieINazwisko } from "./odmiana";
 import { dzienTreningu } from "./generatorTreningu/tydzien"; // trening klubowy: monitoring obciążeń (ACWR, wellness), raport asystenta co tydzień
 
 export type TypDnia = "regeneracja" | "trening" | "puchar" | "europa" | "odprawa" | "mecz" | "wolne";
@@ -135,9 +137,9 @@ function treningDnia(s: StanGry, d: Dzien): string[] {
   // Wyróżnieni / słabsi na treningu (forma + morale + losowość) — lekko wpływa na morale.
   const ocena = (z: Zawodnik) => z.forma * 0.6 + (z.morale - 60) * 0.05 + Math.random() * 3;
   const sort = [...kadra].sort((a, b) => ocena(b) - ocena(a));
-  if (sort[0]) { sort[0].morale = Math.min(100, sort[0].morale + 2); wpisy.push(`⭐ Najlepszy na zajęciach: ${sort[0].imie} ${sort[0].nazwisko}.`); }
-  if (sort.length > 4) { const sl = sort[sort.length - 1]; wpisy.push(`😐 Słabszy dzień: ${sl.imie} ${sl.nazwisko} — trener zwrócił uwagę.`); }
-  for (const z of kadra) if (z.kontuzja > 0 && (przed.get(z.id)?.k ?? 0) === 0) wpisy.push(`🤕 Uraz na treningu: ${z.imie} ${z.nazwisko} — pauza ${z.kontuzja} kol.`);
+  if (sort[0]) { sort[0].morale = Math.min(100, sort[0].morale + 2); wpisy.push(`⭐ Najlepszy na zajęciach: ${imieINazwisko(sort[0])}.`); }
+  if (sort.length > 4) { const sl = sort[sort.length - 1]; wpisy.push(`😐 Słabszy dzień: ${imieINazwisko(sl)} — trener zwrócił uwagę.`); }
+  for (const z of kadra) if (z.kontuzja > 0 && (przed.get(z.id)?.k ?? 0) === 0) wpisy.push(`🤕 Uraz na treningu: ${imieINazwisko(z)} — pauza ${z.kontuzja} kol.`);
   for (const m of komunikaty) wpisy.push(m);
   return wpisy;
 }
@@ -179,6 +181,7 @@ export function dalejDzien(s: StanGry): boolean {
   try { uefaDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary europejskie: losowania, mecze (także klubu gracza), premie */ }
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
   zycieKlubuDnia(s); // studio życia klubu: ludzie, sprawy dnia, zebrania, decyzje (generatorZyciaKlubu/)
+  try { dzienSztabu(s, s.okres ? dataOkresu(s) : dataGry(s), !s.okres && dzisiaj(s).typ === "mecz"); } catch { /* sztab i personel (generatorSztabu/): urodziny, kursy, odprawa, typer, spory, kuszenie, kontrola licencyjna */ }
   reprezentacjeDnia(s); // kadry PZPN: powołania, mecze, tabele, ranking FIFA (generatorReprezentacji/)
   swiatReprezentacjiDnia(s); // świat reprezentacji (generatorSwiataReprezentacji/) — po kadrach PZPN (lustro wyników Polski)
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).
@@ -311,7 +314,7 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
     const mecz = dalejDzien(s);
     w.dni++; if (mecz) w.mecze++;
     const r = s.raportyDni?.[0]; if (r) w.dzienne.push({ data: r.data, tytul: r.tytul, ikona: r.ikona });
-    if (o.stopKontuzja) { const nowe = [...kontuzjowani()].filter((id) => !k0.has(id)); if (nowe.length) { w.powod = `🤕 Kontuzja: ${nowe.map((id) => `${s.zawodnicy[id].imie} ${s.zawodnicy[id].nazwisko} (${s.zawodnicy[id].kontuzja} kol.)`).join(", ")}.`; break; } }
+    if (o.stopKontuzja) { const nowe = [...kontuzjowani()].filter((id) => !k0.has(id)); if (nowe.length) { w.powod = `🤕 Kontuzja: ${nowe.map((id) => `${imieINazwisko(s.zawodnicy[id])} (${s.zawodnicy[id].kontuzja} kol.)`).join(", ")}.`; break; } }
     if (o.stopOferta && s.oferty.length > of0) { w.powod = "💰 Nowa oferta za Twojego zawodnika — sprawdź Transfery."; break; }
     if (o.stopOferta && (s.ofertyTrenera ?? []).length > ot0) { w.powod = "📞 Oferta pracy dla Ciebie od innego klubu."; break; }
     if (o.stopNegocjacje && czekajace() > n0) { w.powod = "✉️ Negocjacje czekają na Twoją decyzję."; break; }

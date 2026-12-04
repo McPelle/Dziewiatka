@@ -33,6 +33,7 @@ import { charakterTrenera, kodAkcjiGola, opisSposobuZKodu, opisVarTla } from "./
 import { kartkaRezerwowego } from "./realia5";
 import type { Nastawienie, Pozycja, PozycjaSzczegolowa, StanGry, Wynik, Zawodnik, Zdarzenie } from "./types";
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
+import { imieINazwisko } from "./odmiana";
 import { przygotowanieMeczu } from "./generatorTreningu/przygotowanie"; // trening → mecz (moduł czysty, bez cykli)
 import { hakMurawyMeczu } from "./murawa/hak"; // murawa gospodarza → tempo, urazy, atut (moduł lekki, bez cykli)
 
@@ -277,7 +278,7 @@ export function skladZPlanu(s: StanGry, plan: { formacja: string; sklad: string[
     const zgodni = kandydaci.filter((z) => (z.poz === "BR") === (slot === "BR"));
     const pula = zgodni.length ? zgodni : kandydaci;
     const best = pula.sort((a, b) => ocenaNaMecz(b) * dopasowanieDoSlotu(b, slot) - ocenaNaMecz(a) * dopasowanieDoSlotu(a, slot))[0];
-    if (best) { sklad[i] = best.id; uzyci.add(best.id); if (byl) zmiany.push(`${byl.imie} ${byl.nazwisko} → ${best.imie} ${best.nazwisko}`); }
+    if (best) { sklad[i] = best.id; uzyci.add(best.id); if (byl) zmiany.push(`${imieINazwisko(byl)} → ${imieINazwisko(best)}`); }
   });
   return { sklad: sklad.filter(Boolean) as string[], zmiany };
 }
@@ -291,14 +292,14 @@ export function raportAsystenta(s: StanGry, przed: string[], po: string[], forma
     const z = s.zawodnicy[id]; if (!z) continue;
     const pow = !dostepny(s, z) ? (z.kontuzja ? "kontuzja" : z.zawieszenie ? "pauza za kartki" : "niedostępny")
       : z.kondycja < 70 ? `odpoczynek (kondycja ${Math.round(z.kondycja)}%)` : z.forma <= -2 ? `słaba forma (${z.forma.toFixed(1)})` : "decyzja taktyczna";
-    out.push(`⬇ ${z.imie} ${z.nazwisko} — ${pow}`);
+    out.push(`⬇ ${imieINazwisko(z)} — ${pow}`);
   }
   const przydz = przydzielSloty(s, po, formacja, true);
   for (const r of przydz) {
     if (!r.id || pS.has(r.id)) continue;
     const z = s.zawodnicy[r.id];
     const pow = z.forma >= 2 ? `w formie (+${z.forma.toFixed(1)})` : jestMlodziezowcem(z) ? "młodzieżowiec (przepis PZPN)" : z.kondycja >= 95 ? "świeży" : "najlepszy wybór na pozycję";
-    out.push(`⬆ ${z.imie} ${z.nazwisko} (${SKROT_SLOT(r.slot)}) — ${pow}`);
+    out.push(`⬆ ${imieINazwisko(z)} (${SKROT_SLOT(r.slot)}) — ${pow}`);
   }
   return out;
 }
@@ -464,7 +465,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       const kartkaMn = (z.cechy?.includes("nerwowy") ? 1.55 : 1) * (z.cechy?.includes("profesjonalista") ? 0.8 : 1)
         * (0.75 + U(z, "agr") / 200) * (1.29 - U(z, "temper") / 200) * (1.168 - U(z, "sport") / 333) * efekt(d.klubId).kartki // agresja, temperament, sportowa postawa, taktyka (pressing, krycie)
         * (d.klubId === s.mojKlub && s.kapitan && d.sklad.includes(s.kapitan) && s.kapitan !== z.id ? 0.92 : 1) * (sedziaStr[d.klubId] ?? 1); // presja na sędziego (generatorSedziow); kapitan (jedyny uprawniony do rozmowy z sędzią) tonuje dyskusje
-      if (d.klubId === s.mojKlub && (z.meczeKariera ?? 0) % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${z.imie} ${z.nazwisko} rozegrał ${z.meczeKariera}. mecz w karierze!` });
+      if (d.klubId === s.mojKlub && (z.meczeKariera ?? 0) % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${imieINazwisko(z)} rozegrał ${z.meczeKariera}. mecz w karierze!` });
       { const intens = d.klubId === s.mojKlub ? efekt(d.klubId).zmeczenie : 1; // pressing/tempo (taktyka) — i wytrzymałość zawodnika
         z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (1.1 - U(z, "wytrz") / 500) * (domMurawa === "sztuczna" ? 1.05 : 1) * (d.klubId === s.mojKlub ? modZmeczenie(s) : 1)); } // R161: sztuczna murawa bardziej obciąża stawy i mięśnie
       if (szansa(KK.czerwonaBezposrednia * czerwMn * emo * sedziaMn * kartkaMn)) {
@@ -474,7 +475,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         s.kluby[d.klubId].kasa -= KARA_CZERWONA[Math.min(8, poziomD - 1)] * (razacy ? 2 : 1);
         if (d.klubId === s.mojKlub) karaMoja += KARA_CZERWONA[Math.min(8, poziomD - 1)] * (razacy ? 2 : 1);
         zdarzenia.push({ min: losInt(20, 90), klubId: d.klubId, typ: "czerwona", zawodnikId: z.id, opis: `pauza ${z.zawieszenie}` });
-        if (d.klubId === s.mojKlub && razacy) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Komisja Ligi PZPN: ${z.imie} ${z.nazwisko} za rażący faul — ${odm(z.zawieszenie, "mecz", "mecze", "meczów")} dyskwalifikacji i podwyższona kara finansowa.` });
+        if (d.klubId === s.mojKlub && razacy) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Komisja Ligi PZPN: ${imieINazwisko(z)} za rażący faul — ${odm(z.zawieszenie, "mecz", "mecze", "meczów")} dyskwalifikacji i podwyższona kara finansowa.` });
         czerwoni.push(z.id);
       } else if (szansa(KK.zolteBaza * zolteMn * emo * sedziaMn * kartkaMn)) {
         const przedK = z.kartki, przedZ = z.zawieszenie;
@@ -516,7 +517,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         const opis = ur.typ;
         zdarzenia.push({ min: losInt(1, 90), klubId: d.klubId, typ: "kontuzja", zawodnikId: z.id, opis: `${opis} — ok. ${ur.dni} dni` });
         kontuzjowani.push(z.id);
-        if (d.klubId === s.mojKlub && ciezka) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🚑 Poważny uraz: ${z.imie} ${z.nazwisko} — ${opis}, przerwa ok. ${ur.dni} dni (${ur.dni >= 60 ? `${Math.round(ur.dni / 30)} mies.` : `${Math.round(ur.dni / 7)} tyg.`}): leczenie, potem trening indywidualny i powrót do zajęć z drużyną. Rehabilitacja ${skrocenieKontuzji(s) ? "skrócona dzięki fizjoterapeucie" : "— rozważ zatrudnienie fizjoterapeuty"}.` });
+        if (d.klubId === s.mojKlub && ciezka) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🚑 Poważny uraz: ${imieINazwisko(z)} — ${opis}, przerwa ok. ${ur.dni} dni (${ur.dni >= 60 ? `${Math.round(ur.dni / 30)} mies.` : `${Math.round(ur.dni / 7)} tyg.`}): leczenie, potem trening indywidualny i powrót do zajęć z drużyną. Rehabilitacja ${skrocenieKontuzji(s) ? "skrócona dzięki fizjoterapeucie" : "— rozważ zatrudnienie fizjoterapeuty"}.` });
       }
     }
     // ZMIANY wg regulaminu (engine/zmiany.ts): limit i okienka PZPN/ZPN, zmiany powrotne w najniższych klasach,
@@ -570,7 +571,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       zaliczWystep(zm, d.klubId); zm.zgranie = Math.min(100, (zm.zgranie ?? 70) + 1); zm.kondycja = Math.max(35, zm.kondycja - los(3, 10) * (90 - min) / 45);
       const opisy: Record<string, string> = { kontuzja: out.poz === "BR" ? "za kontuzjowanego bramkarza" : "za kontuzjowanego", przerwa: "zmiana w przerwie", zmeczenie: "zmiana — zmęczenie", kartka: "zmiana — ochrona przed drugą żółtą", ofensywa: "zmiana ofensywna", czas: "zmiana w końcówce (gra na czas)" };
       zdarzenia.push({ min, klubId: d.klubId, typ: "zmiana", zawodnikId: zm.id, za: zaId, opis: (opisy[powod] ?? "zmiana") + (rz.powrotne ? " (zmiany powrotne)" : "") + (debiut ? " — DEBIUT" : "") });
-      if (debiut && d.klubId === s.mojKlub && zZdarzeniami) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 Debiut! ${zm.imie} ${zm.nazwisko} (${zm.wiek} l.) zagrał pierwszy mecz w seniorskiej piłce — wszedł w ${min}. minucie.` });
+      if (debiut && d.klubId === s.mojKlub && zZdarzeniami) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 Debiut! ${imieINazwisko(zm)} (${zm.wiek} l.) zagrał pierwszy mecz w seniorskiej piłce — wszedł w ${min}. minucie.` });
       return true;
     };
     // 1) za kontuzjowanych — w minucie urazu (o ile jest wolne okienko); inaczej drużyna kończy w osłabieniu
@@ -744,7 +745,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       if (g.typ === "zGry" && szansa(0.028)) {
         const obr = [...rywalBoisku].map((id) => s.zawodnicy[id]).filter((z) => z && (z.poz === "OBR" || z.poz === "BR"));
         const so = obr.length ? wybierzWazone(obr, (z) => (z.poz === "OBR" ? 3 : 1) * (1.4 - U(z, "konc") / 140)) : undefined;
-        zdarzenia.push({ min: g.min, klubId: d.klubId, typ: "samoboj", zawodnikId: so?.id ?? "", opis: so ? `gol samobójczy (${so.imie} ${so.nazwisko})` : "gol samobójczy" });
+        zdarzenia.push({ min: g.min, klubId: d.klubId, typ: "samoboj", zawodnikId: so?.id ?? "", opis: so ? `gol samobójczy (${imieINazwisko(so)})` : "gol samobójczy" });
         continue;
       }
       const min = g.min;
@@ -764,7 +765,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       if (rozny) { const as = wyk("rozne"); if (as && as.id !== strzelec.id) { if (!wInnymZespole(as, d.klubId)) as.asysty++; asyM.set(as.id, (asyM.get(as.id) ?? 0) + 1); asystaZRoznego = true; } }
       if (wInnymZespole(strzelec, d.klubId)) strzelec.goleRezerwy = (strzelec.goleRezerwy ?? 0) + 1; else strzelec.gole++;
       strzelec.goleKariera = (strzelec.goleKariera ?? 0) + 1;
-      if (d.klubId === s.mojKlub && [25, 50, 100, 150, 200].includes(strzelec.goleKariera)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚽ Rekord: ${strzelec.imie} ${strzelec.nazwisko} strzelił ${strzelec.goleKariera}. gola w karierze!` });
+      if (d.klubId === s.mojKlub && [25, 50, 100, 150, 200].includes(strzelec.goleKariera)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚽ Rekord: ${imieINazwisko(strzelec)} strzelił ${strzelec.goleKariera}. gola w karierze!` });
       strzelec.forma = Math.min(5, strzelec.forma + 0.6); // gol napędza gorącą passę
       // Premia kontraktowa za gola (zawodowcy, poziom 1–4) — wypłacana z kasy klubu, podnosi morale.
       { const pr = [25000, 12000, 5000, 2000][s.kluby[d.klubId].poziom - 1] ?? 0;

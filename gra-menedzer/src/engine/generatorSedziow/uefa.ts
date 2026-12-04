@@ -17,6 +17,7 @@ import { narodowoscKraju } from "../../data/narodowosci";
 import { EURO_NIZSZE, EURO_SREDNIE, EURO_TOP } from "../../data/europa-kluby";
 import { dnaOsoby, haszDna } from "../dna";
 import type { StanGry, Wynik } from "../types";
+import { imieINazwisko } from "../odmiana";
 
 type Dane = typeof import("../../data/sedziowieUefa");
 let D: Dane | null = null;
@@ -64,7 +65,7 @@ function poPolsku(o: SedziaUefa): { imie: string; nazwisko: string } {
   return o;
 }
 const osoba = (o: { imie: string; nazwisko: string }, kraj: string, kat?: KategoriaUefa): OsobaUefa =>
-  ({ imie: o.imie, nazwisko: o.nazwisko, kraj, kat, real: true, dna: dnaOsoby("sedzia", `${o.imie} ${o.nazwisko}|uefa:${kraj}`) });
+  ({ imie: o.imie, nazwisko: o.nazwisko, kraj, kat, real: true, dna: dnaOsoby("sedzia", `${imieINazwisko(o)}|uefa:${kraj}`) });
 const PODOBNY: Record<string, string> = { Szkocja: "Anglia", Irlandia: "Anglia", "Irlandia Północna": "Anglia", Walia: "Anglia", Gibraltar: "Anglia", Malta: "Włochy", Andora: "Hiszpania", "San Marino": "Włochy", Luksemburg: "Niemcy", Liechtenstein: "Niemcy", "Wyspy Owcze": "Dania", Kazachstan: "Ukraina", Izrael: "Turcja", Cypr: "Grecja", Mołdawia: "Rumunia" };
 /** Asystent bez publicznej listy — osoba GENEROWANA (DNA), oznaczona „gen.”: imię i nazwisko złożone z imion i nazwisk
  *  RÓŻNYCH sędziów tej federacji z listy UEFA (typowe dla kraju; nigdy pełne imię i nazwisko prawdziwej osoby);
@@ -74,7 +75,7 @@ function generowany(kraj: string, klucz: string): OsobaUefa {
   const kod = (k: string) => Object.entries(D!.KRAJE_UEFA).find(([, n]) => n === k)?.[0];
   const pula = (k: string) => D!.SEDZIOWIE_UEFA.filter((x) => x.kraj === kod(k));
   let p = pula(kraj); if (p.length < 2) p = p.concat(pula(PODOBNY[kraj] ?? ""));
-  const realne = new Set(D!.SEDZIOWIE_UEFA.map((x) => `${x.imie} ${x.nazwisko}`));
+  const realne = new Set(D!.SEDZIOWIE_UEFA.map((x) => `${imieINazwisko(x)}`));
   if (p.length >= 2) {
     for (let i = 0; i < 8; i++) {
       const a = p[(h + i * 7) % p.length], b = p[((h >>> 8) + i * 13 + 1) % p.length];
@@ -88,7 +89,7 @@ function generowany(kraj: string, klucz: string): OsobaUefa {
   return { imie: n.imiona[h % n.imiona.length], nazwisko: n.nazwiska[(h >>> 8) % n.nazwiska.length], kraj, real: false, dna: dnaOsoby("sedzia", `uefa-gen:${kraj}:${klucz}`) };
 }
 
-const nazwaOs = (o: OsobaUefa) => `${o.imie} ${o.nazwisko} (${o.kraj}${o.real ? "" : ", gen."})`;
+const nazwaOs = (o: OsobaUefa) => `${imieINazwisko(o)} (${o.kraj}${o.real ? "" : ", gen."})`;
 
 /**
  * Obsada meczu pucharu UEFA (deterministyczna z `klucz`). `krajDom`/`krajGosc` — kraje drużyn (nazwy jak w grze, np. „Polska”).
@@ -103,16 +104,16 @@ export function obsadaUefa(o: { rozgrywki: RozgrywkiUefa; etap: string; krajDom:
   const kat = kategorie(o.rozgrywki, faza);
   const h = haszDna(`uefa:${o.rozgrywki}:${o.klucz}`);
   const katW = kat[h % kat.length];
-  let pula = D.SEDZIOWIE_UEFA.filter((x) => x.kat === katW && !wykl.has(krajKodu(x.kraj)) && !o.zajeci?.has(`${x.imie} ${x.nazwisko}`));
+  let pula = D.SEDZIOWIE_UEFA.filter((x) => x.kat === katW && !wykl.has(krajKodu(x.kraj)) && !o.zajeci?.has(`${imieINazwisko(x)}`));
   if (!pula.length) pula = D.SEDZIOWIE_UEFA.filter((x) => !wykl.has(krajKodu(x.kraj)));
   const g = pula[(h >>> 4) % pula.length];
   const kraj = krajKodu(g.kraj);
   const gp = poPolsku(g);
   const glowny = osoba(gp, kraj, g.kat);
   // zespół z tej samej federacji — bez powtórzeń osób
-  const uzyte = new Set<string>([`${glowny.imie} ${glowny.nazwisko}`]);
-  const wez = (x: OsobaUefa) => { uzyte.add(`${x.imie} ${x.nazwisko}`); return x; };
-  const wolny = (x: { imie: string; nazwisko: string }) => !uzyte.has(`${x.imie} ${x.nazwisko}`) && !uzyte.has(`${poPolsku(x as SedziaUefa).imie} ${poPolsku(x as SedziaUefa).nazwisko}`);
+  const uzyte = new Set<string>([`${imieINazwisko(glowny)}`]);
+  const wez = (x: OsobaUefa) => { uzyte.add(`${imieINazwisko(x)}`); return x; };
+  const wolny = (x: { imie: string; nazwisko: string }) => !uzyte.has(`${imieINazwisko(x)}`) && !uzyte.has(`${poPolsku(x as SedziaUefa).imie} ${poPolsku(x as SedziaUefa).nazwisko}`);
   const nazwiskaZesp = () => new Set([...uzyte].map((n) => n.split(" ").slice(1).join(" ")));
   const gen = (rola: string) => {
     for (let i = 0; i < 16; i++) { const x = generowany(kraj, `${o.klucz}:${rola}:${i}`); if (wolny(x) && !nazwiskaZesp().has(x.nazwisko)) return wez(x); }
@@ -128,7 +129,7 @@ export function obsadaUefa(o: { rozgrywki: RozgrywkiUefa; etap: string; krajDom:
   if (jestVar) {
     if (g.kraj === "POL") {
       const v = KS_PZPN.ekstraklasa.glowni.concat(KS_PZPN.ekstraklasa.var).filter((x) => x.fifa === "VAR FIFA");
-      const u = [...new Map(v.map((x) => [`${x.imie} ${x.nazwisko}`, x])).values()].filter(wolny);
+      const u = [...new Map(v.map((x) => [`${imieINazwisko(x)}`, x])).values()].filter(wolny);
       if (u.length) varS = wez(osoba(u[(h >>> 13) % u.length], kraj));
       const u2 = u.filter(wolny); if (u2.length) avarS = wez(osoba(u2[(h >>> 15) % u2.length], kraj));
     } else {
@@ -204,9 +205,9 @@ export function delegacjePolakow(sezon: number, data: Date, etap: string): strin
     const ob = obsadaUefa({ rozgrywki: r, etap: ko ? etap : "Faza ligowa", krajDom: a.kraj, krajGosc: b.kraj, klucz: `${sezon}:${data.getTime()}:${r}:pl` });
     const gl = poPolsku(g);
     const zespol = ob && ob.kraj === "Polska" ? ob : undefined;
-    const pl = (o: OsobaUefa) => `${o.imie} ${o.nazwisko}`;
+    const pl = (o: OsobaUefa) => `${imieINazwisko(o)}`;
     const asy = zespol ? ` Asystenci: ${zespol.asystenci.map(pl).join(" i ")}; techniczny: ${pl(zespol.czwarty)}${zespol.varSedzia ? `; VAR: ${pl(zespol.varSedzia)}` : ""}.` : "";
-    wynik.push(`🌍 ${gl.imie} ${gl.nazwisko} (kategoria ${g.kat} UEFA) poprowadzi mecz ${r === "LM" ? "Ligi Mistrzów" : r === "LE" ? "Ligi Europy" : "Ligi Konferencji"}: ${a.nazwa} – ${b.nazwa} (${etap}, ${dataPl(dzien)}).${asy}`);
+    wynik.push(`🌍 ${imieINazwisko(gl)} (kategoria ${g.kat} UEFA) poprowadzi mecz ${r === "LM" ? "Ligi Mistrzów" : r === "LE" ? "Ligi Europy" : "Ligi Konferencji"}: ${a.nazwa} – ${b.nazwa} (${etap}, ${dataPl(dzien)}).${asy}`);
   }
   return wynik;
 }

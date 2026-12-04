@@ -12,6 +12,7 @@ import { KATALOG, fokusDotyczy, rozwinCel, type CelTreningu } from "./generatorT
 import { modKontuzja, poziomSztabu } from "./sztab";
 import { dopasowanieDoKategorii, ETYKIETA_POZ, KAT_POZ, SKROT_POZ } from "../data/pozycje";
 import type { AtrybutKlucz, Intensywnosc, Pozycja, PozycjaSzczegolowa, StanGry, Trening, Zawodnik } from "./types";
+import { imieINazwisko } from "./odmiana";
 
 // ——————————————————————————— Fokusy treningu klubowego ———————————————————————————
 export interface FokusMeta {
@@ -206,7 +207,7 @@ export function treningGracza(s: StanGry, z: Zawodnik, baza: number, frac = 1): 
       const poz = z.naukaPozycji.poz;
       z.pozycjeDodatkowe = [...(z.pozycjeDodatkowe ?? []), poz];
       z.naukaPozycji = null;
-      msg.push(`🎓 ${z.imie} ${z.nazwisko} opanował nową pozycję: ${ETYKIETA_POZ[poz]} (${SKROT_POZ[poz]}) — gra tam teraz z pełną siłą, nie tracąc dotychczasowych.`);
+      msg.push(`🎓 ${imieINazwisko(z)} opanował nową pozycję: ${ETYKIETA_POZ[poz]} (${SKROT_POZ[poz]}) — gra tam teraz z pełną siłą, nie tracąc dotychczasowych.`);
     }
   }
   return msg;

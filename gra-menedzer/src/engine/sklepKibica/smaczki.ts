@@ -16,6 +16,7 @@ import { kontrolaNapisu } from "./zasady";
 import type { ProduktDynamiczny, RodzajKampanii, StanSklepuKibica } from "./typy";
 import type { StanGry } from "../types";
 import { wMiejscowosci, zMiejscowosci } from "../audyt2026/miejsce";
+import { imieINazwisko } from "../odmiana";
 
 const ip = (p: number) => Math.max(0, Math.min(11, p - 1));
 const sezTxt = (s: number) => `${s}/${String(s + 1).slice(2)}`;
@@ -189,15 +190,15 @@ function rozstrzygnijKonkurs(s: StanGry, st: StanSklepuKibica, dzien: number): s
   let napis = los.z(HASLA).replace("{M}", k.miasto).replace("{K}", k.nazwa).replace("{P}", tz?.przydomek ?? k.skrot);
   if (kontrolaNapisu(napis)) napis = k.nazwa;
   const p: ProduktDynamiczny = {
-    id: `szal-konkurs-${st.konkurs!.ogloszony}`, kat: "szaliki", nazwa: `Szalik z konkursu kibiców „${napis}”`, opis: `Zwycięski projekt: ${zw.imie} ${zw.nazwisko} (${zw.wiek} l.) ${zMiejscowosci(k.miasto)}. Wybrany w głosowaniu kibiców.`,
+    id: `szal-konkurs-${st.konkurs!.ogloszony}`, kat: "szaliki", nazwa: `Szalik z konkursu kibiców „${napis}”`, opis: `Zwycięski projekt: ${imieINazwisko(zw)} (${zw.wiek} l.) ${zMiejscowosci(k.miasto)}. Wybrany w głosowaniu kibiców.`,
     koszt: 17, cena: 69, popyt: 26, od: 1, do: 12, naklad: 100, dostawa: 30, meczowy: 0.6, okazje: ["zima", "swieta"], powod: "konkurs kibiców",
     szalik: { kolor1: b1, kolor2: b2, wzor: los.z(WZORY), napis: napis.toUpperCase() }, autor: zw, doDnia: dzien + 365,
   };
   st.dynamiczne[p.id] = p;
   if (st.auto) zamow(s, p.id, Math.max(50, Math.round(bazaKibicow(s, st) / 1000 * 8)), { auto: true, dzien });
   if (s.zaufanieKibicow != null) s.zaufanieKibicow = Math.min(100, s.zaufanieKibicow + 2);
-  zdarzenie(st, dzien, `Konkurs na szalik wygrał(a) ${zw.imie} ${zw.nazwisko} — projekt „${napis}”.`);
-  return [`🧣 Rozstrzygnięto konkurs kibiców na szalik: wygrywa projekt „${napis}” — ${zw.imie} ${zw.nazwisko} (${zw.wiek} l.). Szalik trafi do sprzedaży za miesiąc, a autor dostaje karnet i pierwszy egzemplarz z rąk kapitana.`];
+  zdarzenie(st, dzien, `Konkurs na szalik wygrał(a) ${imieINazwisko(zw)} — projekt „${napis}”.`);
+  return [`🧣 Rozstrzygnięto konkurs kibiców na szalik: wygrywa projekt „${napis}” — ${imieINazwisko(zw)} (${zw.wiek} l.). Szalik trafi do sprzedaży za miesiąc, a autor dostaje karnet i pierwszy egzemplarz z rąk kapitana.`];
 }
 
 // ——— maskotka ———

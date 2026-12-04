@@ -10,7 +10,7 @@ import { skladJun } from "./juniorzy";
 import type { KatJun, LigaJun, PucharJun, StanGry, WierszJun, WynikJun, Zawodnik } from "./types";
 import { zpnGracza } from "./zpn";
 import { rozwinAtrybuty } from "./atrybuty";
-import { zKlubem } from "./odmiana";
+import { zKlubem, imieINazwisko } from "./odmiana";
 
 const KAT: KatJun[] = ["U19", "U17"];
 
@@ -285,14 +285,14 @@ function juniorMiesiaca(s: StanGry, kat: KatJun) {
   if (!xi.length) return;
   const z = xi.sort((a, b) => b.jun!.oc / b.jun!.m - a.jun!.oc / a.jun!.m)[0];
   z.morale = Math.min(100, z.morale + 6);
-  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${z.imie} ${z.nazwisko} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1)}, ${odm(z.jun!.g, "gol", "gole", "goli")}, ${odm(z.jun!.a, "asysta", "asysty", "asyst")}. Trener akademii: „${z.potencjal - z.umiej >= 15 ? "To materiał na pierwszy zespół." : "Solidnie się rozwija."}”` });
+  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${imieINazwisko(z)} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1)}, ${odm(z.jun!.g, "gol", "gole", "goli")}, ${odm(z.jun!.a, "asysta", "asysty", "asyst")}. Trener akademii: „${z.potencjal - z.umiej >= 15 ? "To materiał na pierwszy zespół." : "Solidnie się rozwija."}”` });
 }
 /** Raport trenera akademii: najwięksi talenci kategorii z oceną perspektyw. */
 export function raportAkademii(s: StanGry, kat: KatJun): { id: string; tekst: string }[] {
   return skladJun(s, s.mojKlub, kat).slice().sort((a, b) => b.potencjal - a.potencjal).slice(0, 3).map((z) => {
     const zapas = z.potencjal - z.umiej;
     const ocena = z.potencjal >= 75 ? "potencjał na Ekstraklasę" : z.potencjal >= 62 ? "może grać w I–II lidze" : z.potencjal >= 50 ? "materiał na III–IV ligę" : "solidny zawodnik niższych lig";
-    return { id: z.id, tekst: `${z.imie} ${z.nazwisko} (${z.wiek} l.) — ${ocena}; ${zapas >= 18 ? "ogromny zapas rozwoju" : zapas >= 10 ? "spory zapas" : "rozwój powoli się wyrównuje"}.` };
+    return { id: z.id, tekst: `${imieINazwisko(z)} (${z.wiek} l.) — ${ocena}; ${zapas >= 18 ? "ogromny zapas rozwoju" : zapas >= 10 ? "spory zapas" : "rozwój powoli się wyrównuje"}.` };
   });
 }
 /** Najbliższe mecze ligi juniorów Twojego klubu. */

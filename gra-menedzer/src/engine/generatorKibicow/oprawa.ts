@@ -9,6 +9,7 @@ import { Los } from "./los";
 import { barwyMsc, czysc, kolorM, lp } from "./tekst";
 import { tozsamosc, type Motyw, type TozsamoscKlubu } from "./tozsamosc";
 import type { Okazja, OprawaGen, OprawaRender, WarstwaOprawy } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 const duzaL = (t: string) => t[0].toUpperCase() + t.slice(1);
 export const NAZWA_RODZAJU_GEN: Record<RodzajOprawy, string> = {
@@ -104,7 +105,7 @@ export function etykieta(ok: Okazja): string {
     case "jubileusz": return ok.lat ? `${ok.lat}-lecie klubu` : "jubileusz klubu";
     case "awans": return "świętowanie awansu";
     case "mistrzostwo": return "fetowanie mistrzostwa";
-    case "pozegnanie_legendy": return ok.legenda ? `pożegnanie: ${ok.legenda.imie} ${ok.legenda.nazwisko}` : "pożegnanie legendy";
+    case "pozegnanie_legendy": return ok.legenda ? `pożegnanie: ${imieINazwisko(ok.legenda)}` : "pożegnanie legendy";
     case "pamiec": return "pamięci zmarłego kibica";
     case "start_sezonu": return "pierwszy mecz sezonu";
     case "koniec_sezonu": return "ostatni mecz sezonu u siebie";

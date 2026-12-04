@@ -8,7 +8,7 @@
 import { dziennikarzeKlubu, type Dziennikarz } from "../generatorRozmow/konferencja";
 import { odm } from "../losuj";
 import { nazwiskoP, wMiescie } from "../generatorRozmow/odmiana";
-import { dopKlubu, narzKlubu, zKlubem, zZe } from "../odmiana";
+import { dopKlubu, narzKlubu, zKlubem, zZe, imieINazwisko } from "../odmiana";
 import { tabelaLigi } from "../swiat";
 import type { StanGry, Wynik } from "../types";
 import { czy, hasz, losZ, wez, zdanie, type Los } from "./los";
@@ -16,7 +16,7 @@ import { czy, hasz, losZ, wez, zdanie, type Los } from "./los";
 export type RodzajArtykulu = "relacja" | "zapowiedz" | "felieton";
 export interface ArtykulGen { sezon: number; kolejka: number; gazeta: string; tytul: string; lead: string; ocena: number; gwiazda?: string; rodzaj?: RodzajArtykulu; autor?: string; tresc?: string[] }
 
-const nz = (s: StanGry, id?: string) => { const z = id ? s.zawodnicy[id] : undefined; return z ? `${z.imie} ${z.nazwisko}` : ""; };
+const nz = (s: StanGry, id?: string) => { const z = id ? s.zawodnicy[id] : undefined; return z ? `${imieINazwisko(z)}` : ""; };
 const nazw = (s: StanGry, id?: string) => (id ? s.zawodnicy[id]?.nazwisko ?? "" : "");
 /** Nazwisko w dopełniaczu („po golu Sadowskiego”); null, gdy odmiana niepewna — wtedy zdanie budujemy inaczej. */
 const nazwD = (s: StanGry, id?: string) => { const z = id ? s.zawodnicy[id] : undefined; return z ? nazwiskoP(z.nazwisko, "D") : null; };
@@ -144,7 +144,7 @@ export function relacjaPoMeczu(s: StanGry, w: Wynik, derby: string | null): Arty
   if (moj.poziom >= 6 && czy(r, 0.5)) tresc.push(wez(r, ["Przy linii jak zwykle komplet stałych bywalców, a kiełbaski z grilla rozeszły się do przerwy.", "Kibice dopisali, choć wiało tak, że flagi trzeba było trzymać we dwóch.", "Na trybunie zasiadł wójt — po meczu gratulował w szatni.", "Mecz obejrzało kilka pokoleń kibiców, od dziadków po trampkarzy."]));
   const a = autor(s, r);
   const gazeta = a?.redakcja ?? "redakcja lokalna";
-  return { sezon: s.sezon, kolejka: s.kolejka, gazeta, tytul, lead, ocena: Math.max(1, Math.min(10, Math.round(6 + roz * 1.2 + (r() - 0.5) * 2))), gwiazda: gwiazda?.id, rodzaj: "relacja", autor: a ? `${a.imie} ${a.nazwisko}` : undefined, tresc };
+  return { sezon: s.sezon, kolejka: s.kolejka, gazeta, tytul, lead, ocena: Math.max(1, Math.min(10, Math.round(6 + roz * 1.2 + (r() - 0.5) * 2))), gwiazda: gwiazda?.id, rodzaj: "relacja", autor: a ? `${imieINazwisko(a)}` : undefined, tresc };
 }
 
 /** Zapowiedź najbliższego meczu ligowego (czysta funkcja — do widoku prasy). `godz`/`pogoda` — opcjonalnie z UI. */
@@ -170,10 +170,10 @@ export function zapowiedzMeczu(s: StanGry, o: { godz?: string; pogoda?: string }
   const brak = kadra.filter((z) => z.kontuzja > 0 || z.zawieszenie > 0 || s.niedostepni[z.id]);
   if (brak.length) tresc.push(`Nie zagrają najpewniej: ${brak.slice(0, 4).map((z) => z.nazwisko).join(", ")}${brak.length > 4 ? ` i jeszcze ${brak.length - 4}` : ""}.`);
   const snajperRyw = ryw.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.gole - a.gole)[0];
-  if (snajperRyw && snajperRyw.gole >= 3) tresc.push(`Uwaga na ${snajperRyw.imie} ${snajperRyw.nazwisko} — ${snajperRyw.gole} ${snajperRyw.gole % 10 >= 2 && snajperRyw.gole % 10 <= 4 && (snajperRyw.gole % 100 < 12 || snajperRyw.gole % 100 > 14) ? "gole" : "goli"} w sezonie.`);
+  if (snajperRyw && snajperRyw.gole >= 3) tresc.push(`Uwaga na ${imieINazwisko(snajperRyw)} — ${snajperRyw.gole} ${snajperRyw.gole % 10 >= 2 && snajperRyw.gole % 10 <= 4 && (snajperRyw.gole % 100 < 12 || snajperRyw.gole % 100 > 14) ? "gole" : "goli"} w sezonie.`);
   if (o.pogoda) tresc.push(`Prognoza: ${o.pogoda}.`);
   const a = autor(s, r);
-  return { sezon: s.sezon, kolejka: s.kolejka, gazeta: a?.redakcja ?? "redakcja lokalna", tytul, lead, ocena: 0, rodzaj: "zapowiedz", autor: a ? `${a.imie} ${a.nazwisko}` : undefined, tresc };
+  return { sezon: s.sezon, kolejka: s.kolejka, gazeta: a?.redakcja ?? "redakcja lokalna", tytul, lead, ocena: 0, rodzaj: "zapowiedz", autor: a ? `${imieINazwisko(a)}` : undefined, tresc };
 }
 
 /** Felieton tygodnia — komentarz redakcji o klubie (czysta funkcja). */
@@ -196,5 +196,5 @@ export function felietonTygodnia(s: StanGry): ArtykulGen | null {
   if (!watki.length) watki.push(["Środek tabeli to też wyzwanie", "Ani euforii, ani dramatu. Taki sezon to dobry moment, by budować coś na dłużej — wprowadzać młodych i szukać stylu."]);
   const [tytul, tekst] = wez(r, watki);
   const a = autor(s, losZ(hasz(`felietonAutor:${s.sezon}:${s.mojKlub}`)));
-  return { sezon: s.sezon, kolejka: s.kolejka, gazeta: a?.redakcja ?? "redakcja lokalna", tytul, lead: tekst, ocena: 0, rodzaj: "felieton", autor: a ? `${a.imie} ${a.nazwisko}` : undefined };
+  return { sezon: s.sezon, kolejka: s.kolejka, gazeta: a?.redakcja ?? "redakcja lokalna", tytul, lead: tekst, ocena: 0, rodzaj: "felieton", autor: a ? `${imieINazwisko(a)}` : undefined };
 }

@@ -6,6 +6,7 @@ import { zwiazekGracza } from "../generatorDyscypliny/organy";
 import { typLigi } from "../regulyZpn";
 import type { StanGry, Zawodnik } from "../types";
 import { przepisyStan } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 export interface Zagrozony { z: Zawodnik; kartki: number; pauza: number }
 
@@ -32,6 +33,6 @@ export function ostrzezeniaKartkowe(s: StanGry): string[] {
   const kadra = new Set(s.kluby[s.mojKlub]?.zawodnicy ?? []);
   for (const id of Object.keys(juz)) if (!kadra.has(id)) delete juz[id];
   if (!lista.length) return [];
-  const opis = lista.map((x) => `${x.z.imie} ${x.z.nazwisko} (${x.kartki} ŻK — kolejna to ${x.pauza === 1 ? "mecz" : `${x.pauza} mecze`} pauzy)`).join(", ");
+  const opis = lista.map((x) => `${imieINazwisko(x.z)} (${x.kartki} ŻK — kolejna to ${x.pauza === 1 ? "mecz" : `${x.pauza} mecze`} pauzy)`).join(", ");
   return [`🟨 Kierownik drużyny: na krawędzi pauzy za kartki — ${opis}. W meczu warto uważać na dyskusje z sędzią i taktyczne faule.`];
 }

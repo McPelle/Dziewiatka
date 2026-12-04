@@ -3,7 +3,7 @@
 // obowiązek drużyn młodzieżowych, powroty z emigracji, turniej o Puchar Wójta, dni miasta. Wołane z sezon.ts.
 import { nagrodyZpnGracza, trofeumPucharu } from "./nagrody";
 import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
-import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { nowyZawodnik, KADRA, tabelaLigi, silaKlubu } from "./swiat";
 import { mediaRegionu } from "./region";
 import { karaLicencyjnaSztabu } from "./sztab";
@@ -94,7 +94,7 @@ export function tydzienRealiow(s: StanGry, r: number, n: number): string[] {
     x.klubId = null; x.kontraktTyp = "amator"; x.pensja = 0; x.kariera = [];
     x.wychowanek = k.nazwa; s.wolni.push(x.id);
     const kraj = wybierz(["Niemiec", "Holandii", "Anglii", "Norwegii", "Irlandii"]);
-    out.push(`✈️ Wraca z ${kraj}: ${x.imie} ${x.nazwisko} (${x.poz}, ${x.wiek} l., OVR ~${Math.floor(x.umiej)}) — wychowanek, przed wyjazdem do pracy grał u Was. Jest wolnym zawodnikiem — możesz go podpisać (Transfery → Wolni).`);
+    out.push(`✈️ Wraca z ${kraj}: ${imieINazwisko(x)} (${x.poz}, ${x.wiek} l., OVR ~${Math.floor(x.umiej)}) — wychowanek, przed wyjazdem do pracy grał u Was. Jest wolnym zawodnikiem — możesz go podpisać (Transfery → Wolni).`);
   }
 
   // Walne zebranie członków stowarzyszenia (co 4 lata): absolutorium dla zarządu, czasem zmiana prezesa.
@@ -110,7 +110,7 @@ export function tydzienRealiow(s: StanGry, r: number, n: number): string[] {
     x.wiek = losInt(14, 16); x.potencjal = Math.min(90, Math.max(x.potencjal, Math.round(x.umiej + los(18, 30))));
     x.klubId = k.id; x.kontraktTyp = "amator"; x.pensja = 0; x.kariera = []; x.wychowanek = k.nazwa; x.pochodzenie = k.miasto;
     k.juniorzy = [...(k.juniorzy ?? []), x.id];
-    out.push(`🏫 Szkolny Związek Sportowy: nauczyciel WF ${zMiejscowosci(k.miasto)} poleca ${x.imie} ${x.nazwisko} (${x.wiek} l., ${x.poz}, pot. ~${Math.floor(x.potencjal)}) — dołącza do akademii.`);
+    out.push(`🏫 Szkolny Związek Sportowy: nauczyciel WF ${zMiejscowosci(k.miasto)} poleca ${imieINazwisko(x)} (${x.wiek} l., ${x.poz}, pot. ~${Math.floor(x.potencjal)}) — dołącza do akademii.`);
   }
 
   // Sezon turystyczny (wybrzeże i góry): lipiec/sierpień — więcej turystów na meczach u siebie.
@@ -181,12 +181,12 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
   if (r === 3) {
     const wet = kadra(s).find((x) => x.wiek >= 30 && (x.cechy?.includes("lider") || (x.atrybuty?.prz ?? 0) >= 70));
     const mlody = wet && kadra(s).filter((x) => x.wiek <= 20 && x.poz === wet.poz).sort((a, b) => b.potencjal - a.potencjal)[0];
-    if (wet && mlody) { mlody.potencjal = Math.min(99, mlody.potencjal + 1); mlody.morale = Math.min(100, mlody.morale + 5); out.push(`🧓 ${wet.imie} ${wet.nazwisko} bierze pod opiekę ${mlody.imie} ${mlody.nazwisko} — dodatkowe treningi po zajęciach, rady na boisku i w szatni.`); }
+    if (wet && mlody) { mlody.potencjal = Math.min(99, mlody.potencjal + 1); mlody.morale = Math.min(100, mlody.morale + 5); out.push(`🧓 ${imieINazwisko(wet)} bierze pod opiekę ${imieINazwisko(mlody)} — dodatkowe treningi po zajęciach, rady na boisku i w szatni.`); }
   }
   // #55 Wychowanek wraca na koniec kariery do macierzystego klubu (wolny zawodnik po wygaśnięciu kontraktu).
   if (r === 1) {
     const wr = Object.values(s.zawodnicy).find((x) => x.wychowanek === k.nazwa && x.klubId === null && x.wiek >= 31 && s.wolni.includes(x.id));
-    if (wr) out.push(`🏠 ${wr.imie} ${wr.nazwisko} (${wr.wiek} l.), wychowanek klubu, jest bez kontraktu i chce zakończyć karierę „u siebie” — oczekuje skromnych warunków (Transfery → Wolni).`);
+    if (wr) out.push(`🏠 ${imieINazwisko(wr)} (${wr.wiek} l.), wychowanek klubu, jest bez kontraktu i chce zakończyć karierę „u siebie” — oczekuje skromnych warunków (Transfery → Wolni).`);
   }
   // #65 Premie za zwycięstwa w klasach A–C (zamiast pensji): zarząd wypłaca „za wygraną".
   if (wynik && klasaAC(s) && moje > ich) { const kw = 14 * (typMojejLigi(s) === "A" ? 60 : 40); k.kasa -= kw; for (const id of s.taktyka.sklad) { const x = s.zawodnicy[id]; if (x) x.morale = Math.min(100, x.morale + 1); } if (r % 5 === 0) out.push(`💵 Premia za zwycięstwo dla zespołu: ${zl(kw)} (w klasach A–C zawodnicy grają za premie meczowe).`); }
@@ -195,7 +195,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
   // #73 Zebranie z rodzicami juniorów (jesień): zaangażowanie albo rezygnacje.
   if (r === 4 && (k.juniorzy ?? []).length) {
     const zly = (k.juniorzy ?? []).length > 22 && szansa(0.4);
-    if (zly) { const odch = (k.juniorzy ?? []).slice(-1)[0]; const x = s.zawodnicy[odch]; k.juniorzy = (k.juniorzy ?? []).filter((id) => id !== odch); if (x) delete s.zawodnicy[x.id]; out.push(`👪 Zebranie z rodzicami juniorów: za mało minut dla wszystkich — ${x ? `${x.imie} ${x.nazwisko} odchodzi do innego klubu` : "jeden junior rezygnuje"}.`); }
+    if (zly) { const odch = (k.juniorzy ?? []).slice(-1)[0]; const x = s.zawodnicy[odch]; k.juniorzy = (k.juniorzy ?? []).filter((id) => id !== odch); if (x) delete s.zawodnicy[x.id]; out.push(`👪 Zebranie z rodzicami juniorów: za mało minut dla wszystkich — ${x ? `${imieINazwisko(x)} odchodzi do innego klubu` : "jeden junior rezygnuje"}.`); }
     else out.push(`👪 Zebranie z rodzicami juniorów: plan treningów, wyjazdy na turnieje, składki — rodzice zadowoleni, deklarują pomoc przy dowozach.`);
   }
   // #82 Media społecznościowe po derbach / efektownym zwycięstwie.
@@ -236,7 +236,7 @@ export function tydzienRealiow3(s: StanGry, r: number, n: number): string[] {
   // #16 Stan murawy: naturalna trawa jesienią grząska, wczesną wiosną nierówna — więcej urazów, gra „po ziemi" trudniejsza.
   if (k.murawa === "naturalna" && (r === pol - 2 || r === pol + 1)) {
     const x = kadra(s).filter((y) => y.kontuzja === 0)[0];
-    if (x && szansa(0.25)) { x.kontuzja = 1; out.push(`🌧 Grząskie, rozjeżdżone boisko — ${x.imie} ${x.nazwisko} skręcił kostkę na nierównej murawie (1 kol.). Zarząd myśli o drenażu albo sztucznej nawierzchni.`); }
+    if (x && szansa(0.25)) { x.kontuzja = 1; out.push(`🌧 Grząskie, rozjeżdżone boisko — ${imieINazwisko(x)} skręcił kostkę na nierównej murawie (1 kol.). Zarząd myśli o drenażu albo sztucznej nawierzchni.`); }
     else out.push(`🌧 ${r < pol ? "Jesienne deszcze" : "Roztopy"}: murawa grząska i nierówna — trudniej o szybką grę po ziemi.`);
   }
   // #76 Boisko przy remizie i szatnia w kontenerze (klasy B/C): drobne naprawy po sezonie zimowym.
@@ -246,7 +246,7 @@ export function tydzienRealiow3(s: StanGry, r: number, n: number): string[] {
   // #1 Amatorzy (klasy A–C): po sezonie część zawodników odchodzi do innych klubów (deklaracja gry amatora — bez kwoty odstępnego).
   if (r === n - 1 && klasaAC(s) && k.zawodnicy.length > 18) {
     const odch = kadra(s).filter((x) => x.kontraktTyp === "amator" && x.wiek >= 24 && x.morale < 45 && x.id !== s.kapitan).slice(0, 1);
-    for (const x of odch) { k.zawodnicy = k.zawodnicy.filter((id) => id !== x.id); s.taktyka.sklad = s.taktyka.sklad.filter((id) => id !== x.id); x.klubId = null; if (!s.wolni.includes(x.id)) s.wolni.push(x.id); out.push(`👋 ${x.imie} ${x.nazwisko} (amator, mało grał) zgłasza odejście po sezonie — jako amator może zmienić klub bez kwoty odstępnego.`); }
+    for (const x of odch) { k.zawodnicy = k.zawodnicy.filter((id) => id !== x.id); s.taktyka.sklad = s.taktyka.sklad.filter((id) => id !== x.id); x.klubId = null; if (!s.wolni.includes(x.id)) s.wolni.push(x.id); out.push(`👋 ${imieINazwisko(x)} (amator, mało grał) zgłasza odejście po sezonie — jako amator może zmienić klub bez kwoty odstępnego.`); }
   }
   return out;
 }
@@ -285,9 +285,9 @@ export function tydzienRealiow4(s: StanGry, r: number, n: number): string[] {
   // #18 Burza w trakcie meczu: sędzia przerywa grę na 30 minut (decyzja sędziego wg przepisów gry), potem mecz dokończony.
   if (wynik && (r <= 3 || r >= n - 4) && szansa(0.03)) { for (const id of s.taktyka.sklad) { const x = s.zawodnicy[id]; if (x) x.kondycja = Math.max(40, x.kondycja - 3); } out.push(`⛈ Burza nad stadionem — sędzia przerwał mecz na 30 minut i sprowadził zespoły do szatni. Po przerwie spotkanie dokończono.`); }
   // #23 Sztuczna murawa: częstsze urazy stawu skokowego i otarcia.
-  if (k.murawa === "sztuczna" && wynik && uSiebie && szansa(0.05)) { const x = kadra(s).filter((y) => y.kontuzja === 0 && s.taktyka.sklad.includes(y.id))[0]; if (x) { x.kontuzja = losInt(1, 2); out.push(`🩹 Sztuczna murawa daje się we znaki: ${x.imie} ${x.nazwisko} — uraz stawu skokowego (${x.kontuzja} kol.).`); } }
+  if (k.murawa === "sztuczna" && wynik && uSiebie && szansa(0.05)) { const x = kadra(s).filter((y) => y.kontuzja === 0 && s.taktyka.sklad.includes(y.id))[0]; if (x) { x.kontuzja = losInt(1, 2); out.push(`🩹 Sztuczna murawa daje się we znaki: ${imieINazwisko(x)} — uraz stawu skokowego (${x.kontuzja} kol.).`); } }
   // #24 Spóźnienie przed meczem (praca na zmianie) — niższe ligi: zawodnik dojeżdża na drugą połowę.
-  if (wynik && klasaAC(s) && szansa(0.08)) { const x = kadra(s).find((y) => s.taktyka.sklad.includes(y.id) && y.poz !== "BR"); if (x) { x.morale = Math.max(0, x.morale - 2); out.push(`⏰ ${x.imie} ${x.nazwisko} dojechał prosto z nocnej zmiany — rozgrzewka w biegu, trener przesunął go na drugą połowę.`); } }
+  if (wynik && klasaAC(s) && szansa(0.08)) { const x = kadra(s).find((y) => s.taktyka.sklad.includes(y.id) && y.poz !== "BR"); if (x) { x.morale = Math.max(0, x.morale - 2); out.push(`⏰ ${imieINazwisko(x)} dojechał prosto z nocnej zmiany — rozgrzewka w biegu, trener przesunął go na drugą połowę.`); } }
   // #29 Identyfikacja kibiców (karta kibica / bilety imienne) na stadionach Ekstraklasy i I ligi — mniej spontanicznych widzów.
   if (r === 0 && k.poziom <= 2) out.push(`🎫 Bilety imienne i identyfikacja kibiców (ustawa o bezpieczeństwie imprez masowych): sprzedaż przez system klubowy — kibice muszą mieć kartę/konto, część spontanicznych widzów odpada.`);
   // #33 Sektor rodzinny i bilety ulgowe (dzieci, emeryci): więcej rodzin, mniejsza średnia cena.
@@ -301,13 +301,13 @@ export function tydzienRealiow4(s: StanGry, r: number, n: number): string[] {
   // #51 Długa kontuzja (zerwane więzadło): etapy — operacja, rehabilitacja, trening indywidualny, powrót.
   for (const x of kadra(s)) {
     const dl = (x as { urazDlugi?: number }).urazDlugi;
-    if (x.kontuzja >= 15 && !dl) { (x as { urazDlugi?: number }).urazDlugi = x.kontuzja; out.push(`🏥 ${x.imie} ${x.nazwisko}: zerwane więzadło krzyżowe — operacja rekonstrukcji, przerwa ok. ${odm(x.kontuzja, "tydzień", "tygodnie", "tygodni")}. Plan: rehabilitacja → trening indywidualny → powrót do gry.`); }
-    else if (dl && x.kontuzja === Math.round(dl / 2)) out.push(`🏥 ${x.imie} ${x.nazwisko}: półmetek rehabilitacji — biega, pracuje na siłowni, bez kontaktu z piłką.`);
-    else if (dl && x.kontuzja === 2) out.push(`🏥 ${x.imie} ${x.nazwisko}: trening indywidualny z piłką — powrót do składu za 2 tygodnie.`);
-    else if (dl && x.kontuzja === 0) { (x as { urazDlugi?: number }).urazDlugi = undefined; x.forma = Math.max(-5, x.forma - 2); out.push(`🏥 ${x.imie} ${x.nazwisko} wraca po długiej kontuzji — potrzebuje kilku meczów, by odzyskać rytm.`); }
+    if (x.kontuzja >= 15 && !dl) { (x as { urazDlugi?: number }).urazDlugi = x.kontuzja; out.push(`🏥 ${imieINazwisko(x)}: zerwane więzadło krzyżowe — operacja rekonstrukcji, przerwa ok. ${odm(x.kontuzja, "tydzień", "tygodnie", "tygodni")}. Plan: rehabilitacja → trening indywidualny → powrót do gry.`); }
+    else if (dl && x.kontuzja === Math.round(dl / 2)) out.push(`🏥 ${imieINazwisko(x)}: półmetek rehabilitacji — biega, pracuje na siłowni, bez kontaktu z piłką.`);
+    else if (dl && x.kontuzja === 2) out.push(`🏥 ${imieINazwisko(x)}: trening indywidualny z piłką — powrót do składu za 2 tygodnie.`);
+    else if (dl && x.kontuzja === 0) { (x as { urazDlugi?: number }).urazDlugi = undefined; x.forma = Math.max(-5, x.forma - 2); out.push(`🏥 ${imieINazwisko(x)} wraca po długiej kontuzji — potrzebuje kilku meczów, by odzyskać rytm.`); }
   }
   // #53 Nawyki pozaboiskowe: impreza w tygodniu przed meczem — kara regulaminowa klubu, spadek formy.
-  if (szansa(k.poziom >= 6 ? 0.05 : 0.025)) { const x = kadra(s).filter((y) => y.wiek >= 19 && y.wiek <= 30).sort(() => Math.random() - 0.5)[0]; if (x) { x.forma = Math.max(-5, x.forma - 1.5); x.morale = Math.max(0, x.morale - 4); out.push(`🍻 ${x.imie} ${x.nazwisko} widziany na imprezie dwa dni przed meczem — kara z regulaminu wewnętrznego drużyny, spadek formy.`); } }
+  if (szansa(k.poziom >= 6 ? 0.05 : 0.025)) { const x = kadra(s).filter((y) => y.wiek >= 19 && y.wiek <= 30).sort(() => Math.random() - 0.5)[0]; if (x) { x.forma = Math.max(-5, x.forma - 1.5); x.morale = Math.max(0, x.morale - 4); out.push(`🍻 ${imieINazwisko(x)} widziany na imprezie dwa dni przed meczem — kara z regulaminu wewnętrznego drużyny, spadek formy.`); } }
   // #67 Kurs trenerski (zjazdy weekendowe) koliduje z zajęciami — trener opuszcza trening w tygodniu zjazdu.
   if (s.kursLicencji && r % 3 === 1) { for (const x of kadra(s)) x.zgranie = Math.max(0, (x.zgranie ?? 70) - 1); out.push(`🎓 Zjazd kursu UEFA ${s.kursLicencji.cel} — trening prowadzi asystent, zespół traci trochę na zgraniu.`); }
   // #71 Lekarz i zabezpieczenie medyczne meczu (wymóg od III ligi; niżej ratownik) — koszt meczu u siebie.

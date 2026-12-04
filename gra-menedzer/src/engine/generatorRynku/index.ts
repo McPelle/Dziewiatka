@@ -14,7 +14,7 @@ import { zapiszTransfer } from "../rejestrTransferow";
 import { oknoOtwarte, przyjmijOferte, wiadomosc, wyplacOdsprzedaz } from "../sezon";
 import { kontrofertaZa, odrzucOferteZa } from "../rynekGracza";
 import { KALIBRACJA, zSzczebla } from "../kalibracja";
-import { dopKlubu, zKlubu } from "../odmiana";
+import { dopKlubu, zKlubu, imieINazwisko } from "../odmiana";
 import { zl } from "../losuj";
 import { losRynku, type Rng } from "./los";
 import { migrujRynek, stanRynku, wiesc } from "./stan";
@@ -77,12 +77,12 @@ function zagranicaDnia(s: StanGry): void {
       if (z.klubId === s.mojKlub) {
         if (!s.oferty.some((o) => o.zawodnikId === z.id) && kw > 0) {
           s.oferty.push({ zawodnikId: z.id, klubId: "", zagr: etykietaZagr(k), kwota: kw, waznaDo: s.kolejka + 2, odDnia: s.licznikDni });
-          wiesc(s, "g", `🌍 Oferta z zagranicy: ${etykietaZagr(k)} chce ${z.imie} ${z.nazwisko} — ${zl(kw)}. Decyzja w zakładce Transfery.`, true);
+          wiesc(s, "g", `🌍 Oferta z zagranicy: ${etykietaZagr(k)} chce ${imieINazwisko(z)} — ${zl(kw)}. Decyzja w zakładce Transfery.`, true);
         }
       } else {
         const od = s.kluby[z.klubId!]!;
         const { zr, w } = zrodloPlotki(1, r, true);
-        dodajPlotke(s, { z: z.id, t: `${z.imie} ${z.nazwisko} wyjeżdża ${doKierunku(k)}. ${od.nazwa} zarobi ${kw > 0 ? `${zl(kw)}` : "niewiele — kończył mu się kontrakt"}.`, zr, p: true, st: "potw", w });
+        dodajPlotke(s, { z: z.id, t: `${imieINazwisko(z)} wyjeżdża ${doKierunku(k)}. ${od.nazwa} zarobi ${kw > 0 ? `${zl(kw)}` : "niewiele — kończył mu się kontrakt"}.`, zr, p: true, st: "potw", w });
         const solid = wyjazdZaGranice(s, z, k, kw);
         const t = `🌍 ${[z.imie, z.nazwisko].filter(Boolean).join(" ")} (${Math.floor(z.umiej)}) odchodzi ${zKlubu(od.nazwa)} ${doKierunku(k)}${kw > 0 ? ` za ${zl(kw)}` : " (koniec kontraktu)"}.${solid}`;
         if (solid) wiadomosc(s, t); else if (od.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", t); else wiesc(s, "sw", t);
@@ -94,7 +94,7 @@ function zagranicaDnia(s: StanGry): void {
     const kl = Object.values(s.kluby).filter((k) => k.poziom <= 3 && k.id !== s.mojKlub && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany
       && !!oknoSzczebla(s, k.poziom) && k.zawodnicy.length < zSzczebla(KALIBRACJA.kadraAI, k.poziom) + 1 && k.kasa > 0);
     const k = r.wazone(kl, (x) => 4 - x.poziom);
-    if (k) { const z = przyjazdZZagranicy(s, k, r); if (z && k.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", `🛬 ${k.nazwa} sprowadza ${z.imie} ${z.nazwisko} (${z.kraj}, ${z.wiek} l.) — ${z.kariera[0]?.klub ?? "z zagranicy"}.`); }
+    if (k) { const z = przyjazdZZagranicy(s, k, r); if (z && k.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", `🛬 ${k.nazwa} sprowadza ${imieINazwisko(z)} (${z.kraj}, ${z.wiek} l.) — ${z.kariera[0]?.klub ?? "z zagranicy"}.`); }
   }
   // 3) emigracja zarobkowa (okręgówka i niżej, okna amatorskie) i powroty
   if (oknoSzczebla(s, 6) && r.szansa(0.18)) {
@@ -166,18 +166,18 @@ export function przyjmijOferteRynku(s: StanGry, idx: number): string | null {
     moj.kasa += o.kwota; moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id);
     s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null;
     zapiszTransfer(s, z, moj.nazwa, o.zagr, "kupno", o.kwota);
-    stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: moj.nazwa, do: o.zagr, kraj: o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", s: s.sezon, kw: o.kwota, t: "wyjazd" });
+    stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: moj.nazwa, do: o.zagr, kraj: o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", s: s.sezon, kw: o.kwota, t: "wyjazd" });
     s.oferty = s.oferty.filter((x) => x.zawodnikId !== z.id);
-    wiadomosc(s, `🌍 Sprzedano ${z.imie} ${z.nazwisko} za granicę — ${o.zagr}, ${zl(o.kwota)}.`);
+    wiadomosc(s, `🌍 Sprzedano ${imieINazwisko(z)} za granicę — ${o.zagr}, ${zl(o.kwota)}.`);
     z.klubId = null; delete s.zawodnicy[z.id];
     return null;
   }
   const ods = o.odsprzedazProc, bonus = o.bonus, opcja = o.typ === "wypozyczenie" ? o.opcjaWykupu : 0, kupiec = o.klubId;
   const b = przyjmijOferte(s, idx);
   if (b || !z) return b;
-  if (ods && (!z.odsprzedaz || z.odsprzedaz.proc < ods)) { z.odsprzedaz = { klubId: moj.id, proc: ods }; wiadomosc(s, `📄 W umowie: ${ods}% od następnego transferu ${z.imie} ${z.nazwisko} trafi do Was.`); }
+  if (ods && (!z.odsprzedaz || z.odsprzedaz.proc < ods)) { z.odsprzedaz = { klubId: moj.id, proc: ods }; wiadomosc(s, `📄 W umowie: ${ods}% od następnego transferu ${imieINazwisko(z)} trafi do Was.`); }
   if (bonus) stanRynku(s).bon.push({ z: z.id, dla: moj.id, pl: kupiec, kw: bonus.kwota, war: bonus.war, prog: bonus.prog, pz: s.kluby[kupiec]?.poziom ?? 9, do: (s.koniecSezonu ? s.sezon + 1 : s.sezon) + (bonus.war === "awans" ? 1 : 0) });
-  if (opcja && opcja > 0) { z.wykup = { kwota: opcja, obowiazek: false, klubId: moj.id }; wiadomosc(s, `🔁 ${s.kluby[kupiec]?.nazwa} ma opcję wykupu ${z.imie} ${z.nazwisko} po sezonie za ${zl(opcja)}.`); }
+  if (opcja && opcja > 0) { z.wykup = { kwota: opcja, obowiazek: false, klubId: moj.id }; wiadomosc(s, `🔁 ${s.kluby[kupiec]?.nazwa} ma opcję wykupu ${imieINazwisko(z)} po sezonie za ${zl(opcja)}.`); }
   return null;
 }
 export function kontrofertaRynku(s: StanGry, idx: number): string {
@@ -197,7 +197,7 @@ export function odrzucOferteRynku(s: StanGry, idx: number): string {
   s.oferty.splice(idx, 1);
   const z = s.zawodnicy[o.zawodnikId];
   if (z) z.morale = Math.max(0, z.morale - (z.prosiOTransfer ? 8 : 4)); // wyjazd za granicę to marzenie — odmowa boli
-  return `Oferta odrzucona (${o.zagr}).${z ? ` ${z.imie} ${z.nazwisko} liczył na wyjazd — morale spada.` : ""}`;
+  return `Oferta odrzucona (${o.zagr}).${z ? ` ${imieINazwisko(z)} liczył na wyjazd — morale spada.` : ""}`;
 }
 /** Nazwa oferenta do UI (klub z gry albo zagraniczny). */
 export const oferentOferty = (s: StanGry, o: { klubId: string; zagr?: string }) => o.zagr ?? s.kluby[o.klubId]?.nazwa ?? "klub";

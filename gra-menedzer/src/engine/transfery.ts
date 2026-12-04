@@ -1,5 +1,5 @@
 import { zakazTransferow } from "./wydzialGier";
-import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zZe, bierOsoby } from "./odmiana";
+import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zZe, bierOsoby, imieINazwisko } from "./odmiana";
 import { narodowoscKraju } from "../data/narodowosci";
 // Transfery rozłożone w czasie (dni kalendarza), z realiami polskiego futbolu:
 // oferta → odpowiedź klubu po 1–3 dniach (akceptacja / kontra / odmowa / konkurencja) → negocjacje z zawodnikiem lub agentem
@@ -37,7 +37,7 @@ export interface Negocjacja {
 /** Licznik dni gry (rośnie z każdym „Dalej" — w sezonie i w okresach przygotowawczych). */
 export const dzienGry = (s: StanGry) => s.licznikDni ?? 0;
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
-const nazwa = (s: StanGry, z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const nazwa = (s: StanGry, z: Zawodnik) => `${imieINazwisko(z)}`;
 
 
 /** Charakter agenta (stały dla danego nazwiska): rzetelny, szybki, twardy negocjator albo „przeciągacz". */
@@ -75,8 +75,8 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   const z = s.zawodnicy[zId];
   if (!z) return "Brak zawodnika.";
   if (z.klubId === s.mojKlub || z.macierzysty === s.mojKlub) return "To Twój zawodnik (także wypożyczony z Twojego klubu).";
-  if (z.macierzysty) return `${z.imie} ${z.nazwisko} jest tylko wypożyczony — oferta do klubu macierzystego po powrocie.`;
-  { const minW = transferMiedzynarodowy(s, z) ? wiekMinimalny(z) : 15; if (z.wiek < minW) return `${z.imie} ${z.nazwisko} ma ${z.wiek} lat — pierwszy kontrakt od ${minW} lat (${!z.kraj || z.kraj === "Polska" ? "PZPN" : "przepisy FIFA"}).`; }
+  if (z.macierzysty) return `${imieINazwisko(z)} jest tylko wypożyczony — oferta do klubu macierzystego po powrocie.`;
+  { const minW = transferMiedzynarodowy(s, z) ? wiekMinimalny(z) : 15; if (z.wiek < minW) return `${imieINazwisko(z)} ma ${z.wiek} lat — pierwszy kontrakt od ${minW} lat (${!z.kraj || z.kraj === "Polska" ? "PZPN" : "przepisy FIFA"}).`; }
   if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już negocjujesz z tym zawodnikiem.";
   // FIFA RSTP art. 6 ust. 1 / uchwała PZPN: zawodnik bez przynależności klubowej (wolny) może być zarejestrowany także poza oknem.
   if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
@@ -114,7 +114,7 @@ export function zlozPrzedluzenie(s: StanGry, zId: string): string | null {
   if (!z || z.klubId !== s.mojKlub) return "To nie jest Twój zawodnik.";
   if (z.macierzysty) return `${z.nazwisko} jest tylko wypożyczony — kontrakt przedłuża klub macierzysty.`;
   if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już rozmawiasz z tym zawodnikiem.";
-  if (z.prosiOTransfer && z.morale < 35) return `${z.imie} ${z.nazwisko} chce odejść — nie chce teraz rozmawiać o nowej umowie.`;
+  if (z.prosiOTransfer && z.morale < 35) return `${imieINazwisko(z)} chce odejść — nie chce teraz rozmawiać o nowej umowie.`;
   const nast = nastawienieDoRozmow(s, z); if (nast.odmowa) return nast.odmowa; // poprawkiGracza: ambicje, relacja, „Bosman”, odmowa po zerwanych rozmowach
   const w = zadaniaKontraktowe(s, z); if (nast.lata) w.lata = nast.lata;
   // Lojalność i morale obniżają żądania, obecna niska pensja kluczowego zawodnika — podnosi; „profesjonalista” twardo negocjuje.
@@ -134,7 +134,7 @@ export function zaproponujKontrakt(s: StanGry, negId: string, w: WarunkiKontrakt
   const z = s.zawodnicy[n.zawodnikId];
   // FIFA RSTP art. 18 ust. 2 + uchwała PZPN: kontrakt maks. 5 lat; zawodnik niepełnoletni — maks. 3 lata.
   if (w.lata < 1 || w.lata > 5) return "Kontrakt: od 1 do 5 sezonów (przepisy FIFA/PZPN).";
-  if (z && z.wiek < 18 && w.lata > 3) return `${z.imie} ${z.nazwisko} jest niepełnoletni — umowa maks. na 3 lata.`;
+  if (z && z.wiek < 18 && w.lata > 3) return `${imieINazwisko(z)} jest niepełnoletni — umowa maks. na 3 lata.`;
   if (z && z.wiek < 15) return "Pierwszy kontrakt najwcześniej w wieku 15 lat (PZPN).";
   if (w.zaMecz && !umowaZaMeczDostepna(s)) return "Umowę „za mecz” można zawrzeć tylko w IV lidze i niższych klasach.";
   if (w.zaMecz) w = { ...w, pensja: 0 };
@@ -310,7 +310,7 @@ export function realizujUmowyWstepne(s: StanGry) {
     (z as { _umowaWstepna?: boolean })._umowaWstepna = true;
     const r = negocjujTransfer(s, z.id, { kwota: 0, pensja: warunki.pensja, lata: warunki.lata, premia: warunki.premia, klauzula: warunki.klauzula || undefined });
     if (r.ok) ustawUmoweZaMecz(s, z, warunki.zaMecz); // #127
-    wiad(s, r.ok ? `✈️ ${z.imie} ${z.nazwisko} dołącza na mocy umowy wstępnej (wolny transfer).` : `⚠ Umowa wstępna ${zZe(narzOsoby(z))} nie doszła do skutku: ${r.powod}`);
+    wiad(s, r.ok ? `✈️ ${imieINazwisko(z)} dołącza na mocy umowy wstępnej (wolny transfer).` : `⚠ Umowa wstępna ${zZe(narzOsoby(z))} nie doszła do skutku: ${r.powod}`);
   }
 }
 
@@ -322,7 +322,7 @@ export function wypozyczZWykupem(s: StanGry, zId: string, kwotaWykupu: number, o
   const b = wypozyczDoSiebie(s, zId);
   if (b) return b;
   z.wykup = { kwota: kwotaWykupu, obowiazek, klubId: parent! };
-  wiad(s, `🔁 Wypożyczenie ${z.imie} ${z.nazwisko} ${obowiazek ? "z OBOWIĄZKIEM" : "z opcją"} wykupu za ${zl(kwotaWykupu)} (po sezonie).`);
+  wiad(s, `🔁 Wypożyczenie ${imieINazwisko(z)} ${obowiazek ? "z OBOWIĄZKIEM" : "z opcją"} wykupu za ${zl(kwotaWykupu)} (po sezonie).`);
   return null;
 }
 /** Skorzystanie z opcji wykupu (przy obowiązku — automatycznie na koniec sezonu). */
@@ -335,7 +335,7 @@ export function wykupZWypozyczenia(s: StanGry, zId: string): string | null {
   przejscieDoKlubu(s, z, moj.nazwa); // ścieżka klubowa: wypożyczenie → etap własny od tego sezonu
   if (z.pensjaPelna) { z.pensja = z.pensjaPelna; z.pensjaPelna = undefined; z.doplataMacierzystego = undefined; }
   z.kontraktDo = Math.max(z.kontraktDo, s.sezon + 2);
-  wiad(s, `✍️ Wykupiony z wypożyczenia: ${z.imie} ${z.nazwisko} za ${zl(z.wykup.kwota)}.`);
+  wiad(s, `✍️ Wykupiony z wypożyczenia: ${imieINazwisko(z)} za ${zl(z.wykup.kwota)}.`);
   z.wykup = undefined;
   return null;
 }

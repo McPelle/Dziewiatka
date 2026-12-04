@@ -22,6 +22,7 @@ import { dataDniaOkresu, dzienPrzygotowanGen, dzienUrlopuGen, genOkresu, odwolan
 import { opisZmian, widowniaSparingu } from "./generatorOkresuPrzygotowawczego/sparingi";
 import { rng as rngOkresu, ziarnoKariery } from "./generatorOkresuPrzygotowawczego/los";
 import type { StanOkresuGen, TypSparingu } from "./generatorOkresuPrzygotowawczego/typy";
+import { imieINazwisko } from "./odmiana";
 
 export type FazaOkresu = "urlop" | "przygotowania";
 export interface Sparing {
@@ -178,7 +179,7 @@ function rozegrajSparing(s: StanGry, sp: Sparing): string[] {
     z.zgranie = Math.min(100, (z.zgranie ?? 70) + (rotacja ? 2 : 3));
     z.forma = Math.max(-5, Math.min(5, z.forma + (gd > gg ? 0.4 : gd === gg ? 0.2 : -0.1)));
     z.kondycja = Math.max(45, z.kondycja - (rotacja ? 4 : 6)); // sparing w przygotowaniach — krótsze minuty, wiele zmian
-    if (z.kontuzja === 0 && szansa(0.012)) { z.kontuzja = losInt(1, 2); wp.push(`🤕 ${z.imie} ${z.nazwisko} doznał urazu w sparingu (${z.kontuzja} kol.).`); }
+    if (z.kontuzja === 0 && szansa(0.012)) { z.kontuzja = losInt(1, 2); wp.push(`🤕 ${imieINazwisko(z)} doznał urazu w sparingu (${z.kontuzja} kol.).`); }
   }
   if (sp.typ === "orlik" || sp.typ === "test") {
     const ile = sp.typ === "test" ? losInt(3, 5) : losInt(1, 2);
@@ -191,7 +192,7 @@ function rozegrajSparing(s: StanGry, sp: Sparing): string[] {
     }
     sp.wyroznieni = nowi;
     s.okres!.kandydaci = [...(s.okres!.kandydaci ?? []), ...nowi];
-    wp.push(`👀 Wyróżnili się: ${nowi.map((id) => `${s.zawodnicy[id].imie} ${s.zawodnicy[id].nazwisko} (${s.zawodnicy[id].poz}, ${Math.floor(s.zawodnicy[id].umiej)})`).join(", ")} — możesz ich pozyskać za darmo (bez klubu).`);
+    wp.push(`👀 Wyróżnili się: ${nowi.map((id) => `${imieINazwisko(s.zawodnicy[id])} (${s.zawodnicy[id].poz}, ${Math.floor(s.zawodnicy[id].umiej)})`).join(", ")} — możesz ich pozyskać za darmo (bez klubu).`);
   }
   return wp;
 }

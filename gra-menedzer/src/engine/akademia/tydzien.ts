@@ -14,6 +14,7 @@ import { tydzienAgentow } from "./umowy";
 import { dotacjaCertyfikatu } from "./certyfikacja";
 import { rodzinaJuniora, szkolaJuniora, wiekBiologiczny } from "./zawodnik";
 import { mnoznikAkademii, treningEtapu } from "./rozwoj";
+import { imieINazwisko } from "../odmiana";
 
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 
@@ -78,7 +79,7 @@ function urazyWzrostowe(s: StanGry, st: StanAkademii, jun: Zawodnik[], r: () => 
     const tyg = tMin + Math.floor(r() * (tMax - tMin + 1));
     z.kontuzja = Math.max(z.kontuzja, tyg);
     st.wzrostowe[z.id] = [nazwa, st.tyg + tyg];
-    kronika(s, st, "🩹", `${z.imie} ${z.nazwisko} (${z.wiek} l.) — ${nazwa}. Typowe w okresie skoku wzrostowego: ${tyg} ${tyg < 5 ? "tygodnie" : "tygodni"} bez skoków i sprintów, ćwiczenia rozciągające i chłodzenie. Fizjoterapeuta: „Rośnie szybciej, niż nadążają ścięgna”.`);
+    kronika(s, st, "🩹", `${imieINazwisko(z)} (${z.wiek} l.) — ${nazwa}. Typowe w okresie skoku wzrostowego: ${tyg} ${tyg < 5 ? "tygodnie" : "tygodni"} bez skoków i sprintów, ćwiczenia rozciągające i chłodzenie. Fizjoterapeuta: „Rośnie szybciej, niż nadążają ścięgna”.`);
     return;
   }
 }
@@ -90,7 +91,7 @@ function szkola(s: StanGry, st: StanAkademii, jun: Zawodnik[], mies: number): vo
     if (!mat.length) return;
     for (const x of mat) x.z.morale = Math.max(0, Math.min(100, (x.z.morale ?? 60) + (x.sz.matura!.zdana ? 4 : -8)));
     const zd = mat.filter((x) => x.sz.matura!.zdana);
-    kronika(s, st, "📚", `Matury w akademii: ${mat.map((x) => `${x.z.imie} ${x.z.nazwisko} — ${x.sz.matura!.wynik}`).join("; ")}. ${zd.length === mat.length ? "Wszyscy zdali — trener juniorów zwalniał ich w tym tygodniu z treningów." : "Część czeka poprawka w sierpniu — w okresie przygotowawczym będzie mniej czasu."}`);
+    kronika(s, st, "📚", `Matury w akademii: ${mat.map((x) => `${imieINazwisko(x.z)} — ${x.sz.matura!.wynik}`).join("; ")}. ${zd.length === mat.length ? "Wszyscy zdali — trener juniorów zwalniał ich w tym tygodniu z treningów." : "Część czeka poprawka w sierpniu — w okresie przygotowawczym będzie mniej czasu."}`);
     return;
   }
   const naj = [...oceny].sort((a, b) => b.sz.srednia - a.sz.srednia)[0];
@@ -98,22 +99,22 @@ function szkola(s: StanGry, st: StanAkademii, jun: Zawodnik[], mies: number): vo
   for (const x of zagr) x.z.morale = Math.max(0, (x.z.morale ?? 60) - 3);
   const pasek = oceny.filter((x) => x.sz.srednia >= 4.75).length;
   const f = (n: number) => n.toFixed(2).replace(".", ",");
-  if (mies === 1) kronika(s, st, "📒", `Koniec semestru w akademii: najlepsza średnia — ${naj.z.imie} ${naj.z.nazwisko} (${f(naj.sz.srednia)}).${zagr.length ? ` Zagrożeni: ${zagr.slice(0, 3).map((x) => `${x.z.nazwisko} (${f(x.sz.srednia)})`).join(", ")} — koordynator ustala korepetycje i zwolnienia z jednego treningu w tygodniu.` : " Nikt nie jest zagrożony."}`);
-  else kronika(s, st, "🎓", `Koniec roku szkolnego: ${pasek ? `${pasek} ${pasek === 1 ? "junior ma" : "juniorów ma"} świadectwo z czerwonym paskiem` : "bez czerwonych pasków"}${zagr.length ? `, ${zagr.length} z zaległościami` : ""}. Klub wyróżnia najlepszego ucznia akademii — ${naj.z.imie} ${naj.z.nazwisko} dostaje nagrodę z rąk prezesa przed meczem pierwszej drużyny.`, pasek > 0 || zagr.length > 0);
+  if (mies === 1) kronika(s, st, "📒", `Koniec semestru w akademii: najlepsza średnia — ${imieINazwisko(naj.z)} (${f(naj.sz.srednia)}).${zagr.length ? ` Zagrożeni: ${zagr.slice(0, 3).map((x) => `${x.z.nazwisko} (${f(x.sz.srednia)})`).join(", ")} — koordynator ustala korepetycje i zwolnienia z jednego treningu w tygodniu.` : " Nikt nie jest zagrożony."}`);
+  else kronika(s, st, "🎓", `Koniec roku szkolnego: ${pasek ? `${pasek} ${pasek === 1 ? "junior ma" : "juniorów ma"} świadectwo z czerwonym paskiem` : "bez czerwonych pasków"}${zagr.length ? `, ${zagr.length} z zaległościami` : ""}. Klub wyróżnia najlepszego ucznia akademii — ${imieINazwisko(naj.z)} dostaje nagrodę z rąk prezesa przed meczem pierwszej drużyny.`, pasek > 0 || zagr.length > 0);
 }
 
 function rodzice(s: StanGry, st: StanAkademii, jun: Zawodnik[], r: () => number): void {
   const z = jun[Math.floor(r() * jun.length)];
   const rod = rodzinaJuniora(s, z, st);
-  const ro = `${rod.ojciec.imie} ${rod.ojciec.nazwisko}`;
+  const ro = `${imieINazwisko(rod.ojciec)}`;
   let t: string;
   switch (rod.typ) {
     case "ambitny ojciec": t = `${ro}, ojciec ${z.imie}, po meczu juniorów domagał się rozmowy z trenerem: „Mój syn ma grać w podstawie, a nie wchodzić na dziesięć minut”. Koordynator przypomniał o zasadach zachowania rodziców na trybunach.`; z.morale = Math.max(0, (z.morale ?? 60) - 4); break;
-    case "nadopiekuńcza mama": t = `${rod.matka.imie} ${rod.matka.nazwisko} zadzwoniła do koordynatora: ${z.imie} ma kartkówki i na tydzień zostaje w domu. Trener: „Szkoła jest ważna, ale przed derbami rocznika?”`; z.morale = Math.max(0, (z.morale ?? 60) - 2); break;
-    case "rodzice za granicą": t = `${z.imie} ${z.nazwisko} mieszka z dziadkami — rodzice pracują za granicą. Kierownik grupy załatwił mu dowóz z kolegą z rocznika, żeby nie opuszczał treningów.`; break;
+    case "nadopiekuńcza mama": t = `${imieINazwisko(rod.matka)} zadzwoniła do koordynatora: ${z.imie} ma kartkówki i na tydzień zostaje w domu. Trener: „Szkoła jest ważna, ale przed derbami rocznika?”`; z.morale = Math.max(0, (z.morale ?? 60) - 2); break;
+    case "rodzice za granicą": t = `${imieINazwisko(z)} mieszka z dziadkami — rodzice pracują za granicą. Kierownik grupy załatwił mu dowóz z kolegą z rocznika, żeby nie opuszczał treningów.`; break;
     case "rodzic-działacz": t = `${ro} znów pożyczył firmowego busa na wyjazd rocznika ${z.tal?.r ?? ""} — w podziękowaniu klub zaprosił go na mecz pierwszej drużyny do strefy VIP.`.replace(" rocznika  —", " rocznika —"); z.morale = Math.min(100, (z.morale ?? 60) + 2); break;
     case "były piłkarz": t = `${ro}, ojciec ${z.imie}, sam grał w okręgówce — po każdym meczu syna robi mu w samochodzie „analizę wideo”. Psycholog akademii poprosił o trochę luzu.`; break;
-    default: t = `Rodzice ${z.imie} ${z.nazwisko} przywieźli na trening ${r() < 0.5 ? "ciasto dla całej grupy" : "nowe znaczniki i piłki dla rocznika"} — w szatni akademii takich ludzi szanuje się najbardziej.`; z.morale = Math.min(100, (z.morale ?? 60) + 2);
+    default: t = `Rodzice ${imieINazwisko(z)} przywieźli na trening ${r() < 0.5 ? "ciasto dla całej grupy" : "nowe znaczniki i piłki dla rocznika"} — w szatni akademii takich ludzi szanuje się najbardziej.`; z.morale = Math.min(100, (z.morale ?? 60) + 2);
   }
   kronika(s, st, "👪", t, rod.typ === "ambitny ojciec" || rod.typ === "nadopiekuńcza mama");
 }
@@ -135,7 +136,7 @@ function pucharKadr(s: StanGry, st: StanAkademii, mies: number): void {
   const miejscaD = [1, 2, 3, 4].sort(() => rr() - 0.5); const msc = miejscaD.indexOf(1) + 1; // pozycja ZPN gracza w grupie
   const mscG = 1 + Math.floor(rr() * 4);
   const rywale = grupa.woj.filter((w) => w !== woj).map((w) => NAZWA_ZPN_WOJ[w]);
-  const nazwiska = powolani.map((z) => `${z.imie} ${z.nazwisko}`);
+  const nazwiska = powolani.map((z) => `${imieINazwisko(z)}`);
   if (mies === 10 && !p.deyna) {
     p.deyna = `jesień: ${msc}. miejsce w grupie ${grupa.nr}`;
     kronika(s, st, "🎽", `Puchar im. Kazimierza Deyny (rocznik ${rocznikD}): ${zpn} po rundzie jesiennej grupy ${grupa.nr} na ${msc}. miejscu (rywale: ${rywale.join(", ")}). ${nazwiska.length ? `W kadrze z naszej akademii: ${nazwiska.join(", ")}.` : "Z naszej akademii nikt nie dostał powołania — selekcjoner kadry był na dwóch meczach rocznika."}`, nazwiska.length > 0);

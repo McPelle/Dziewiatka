@@ -8,6 +8,7 @@ import { ileIndywidualnych, limitIndywidualnych } from "../trening";
 import { losZ } from "./los";
 import { KATALOG, PODAT, WSZYSTKIE_CELE, celNiedostepny, grupaCelu, opisCelu, rozwinCel, type CelTreningu } from "./katalogUm";
 import { stanTreningu, stanTreninguOdczyt } from "./stan";
+import { imieINazwisko } from "../odmiana";
 
 /** Cele planu indywidualnego: KAŻDA umiejętność z karty zawodnika (także osobowość, słabsza noga, podatność na kontuzje). */
 export const UM_INDYWIDUALNE: CelTreningu[] = WSZYSTKIE_CELE;
@@ -71,7 +72,7 @@ export function indywidualneDnia(s: StanGry, obecni: Zawodnik[], udzial: number,
     if (pl.um === "slabN") {
       const przed = Math.floor(um(z, "slabN") + 1e-9);
       pl.p = (pl.p ?? 0) + rozwinCel(z, "slabN", 0.025 * mn);
-      if (Math.floor(um(z, "slabN") + 1e-9) > przed) wpisy.push(`🦶 ${z.imie} ${z.nazwisko} wyraźnie lepiej gra słabszą nogą (${Math.floor(um(z, "slabN"))}/5) — efekt dodatkowych zajęć po treningu.`);
+      if (Math.floor(um(z, "slabN") + 1e-9) > przed) wpisy.push(`🦶 ${imieINazwisko(z)} wyraźnie lepiej gra słabszą nogą (${Math.floor(um(z, "slabN"))}/5) — efekt dodatkowych zajęć po treningu.`);
       continue;
     }
     // tydzień ≈ 0,075 × wiek (młody ~5 pkt umiejętności na sezon); cechy charakteru i nawyki — wolniej (tempo z katalogu)
@@ -88,7 +89,7 @@ export function indywidualneDnia(s: StanGry, obecni: Zawodnik[], udzial: number,
     const cel: KluczUm = (["dec", "konc", "zesp", "opan", "ust", "bezP"] as KluczUm[])[Math.floor(r() * 6)];
     if (um(m, cel) > um(y, cel)) rozwinUmiejetnosc(y, cel, 0.03 * jak * t);
     if (um(m, "prof") > um(y, "prof")) rozwinCecheUkryta(y, "prof", 0.012 * jak * t, um(m, "prof"));
-    if (r() < 0.04 * t) wpisy.push(`🤝 ${m.nazwisko} po zajęciach ${["został z", "długo rozmawiał z", "pokazywał ustawienie", "analizował z telefonu akcje z"][Math.floor(r() * 4)]} ${y.imie} ${y.nazwisko}${r() < 0.5 ? " — młody słucha z uwagą" : ""}.`);
+    if (r() < 0.04 * t) wpisy.push(`🤝 ${m.nazwisko} po zajęciach ${["został z", "długo rozmawiał z", "pokazywał ustawienie", "analizował z telefonu akcje z"][Math.floor(r() * 4)]} ${imieINazwisko(y)}${r() < 0.5 ? " — młody słucha z uwagą" : ""}.`);
   }
   // psycholog sportowy: odporność na presję, opanowanie, temperament (tylko dzień z treningiem mentalnym liczy t)
   return wpisy;

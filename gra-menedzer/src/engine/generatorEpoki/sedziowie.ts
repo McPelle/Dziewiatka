@@ -9,11 +9,12 @@ import { IMIONA_K_MLODE } from "../generatorSwiata/slowniki";
 import type { SedziaOsoba, StanGry } from "../types";
 import { zapiszZmiane, type StanEpoki } from "./stan";
 import { zpnGracza } from "../zpn";
+import { imieINazwisko } from "../odmiana";
 
 export interface ZmianySedziow { koniec: number; awanse: number; nowi: number; centralneOdejscia: string[]; centralneAwanse: string[] }
 
 const rdzen = (k: string) => k.split(" (")[0].split(" — ")[0];
-const pelne = (o: SedziaOsoba) => `${o.imie} ${o.nazwisko}`;
+const pelne = (o: SedziaOsoba) => `${imieINazwisko(o)}`;
 
 export function sedziowieEpoki(s: StanGry, e: StanEpoki, ziarno: number): ZmianySedziow {
   const wynik: ZmianySedziow = { koniec: 0, awanse: 0, nowi: 0, centralneOdejscia: [], centralneAwanse: [] };

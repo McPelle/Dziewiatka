@@ -11,8 +11,9 @@ import { kosztObsady, ktoPlaci, ryczaltMeczu } from "./ryczalty";
 import { rundaPP } from "./zasady";
 import { etykietaStylu, opisStylu } from "./styl";
 import { DOP_KLASY, type OsobaObsady } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
-const pelne = (o: { imie: string; nazwisko: string }) => `${o.imie} ${o.nazwisko}`;
+const pelne = (o: { imie: string; nazwisko: string }) => `${imieINazwisko(o)}`;
 
 /** Krótka „wizytówka” sędziego: skąd, klasa, wiek (generowani) albo ZPN/miasto/FIFA (realni, z list KS PZPN). */
 export function wizytowka(s: StanGry, o: OsobaObsady): string {

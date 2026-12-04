@@ -18,6 +18,7 @@ import { kodKraju, nazwaKraju, PO_KODZIE, silaKat, silaZPunktow } from "./kraje"
 import { hakiDnia, stanSwiata, wiadS } from "./stan";
 import type { Edycja, StanSwiata } from "./typy";
 import { kamienMilowy } from "./smaczki";
+import { imieINazwisko } from "../odmiana";
 
 /** Świadczenia dla klubów (zł; kurs w grze 1 USD ≈ 4 zł, 1 € ≈ 4,3 zł).
  *  • MŚ (FIFA Club Benefits 2026): min. 5000 USD za zawodnika za dzień turnieju (pula 250 mln USD) — fifa.com.
@@ -144,7 +145,7 @@ const zwyc = (m: { a: string; b: string; ga?: number; gb?: number; k?: [number, 
 
 function wiadomoscKlubu(s: StanGry, sw: StanSwiata, nowe: Pow[], co: string) {
   const moi = nowe.filter((p) => s.zawodnicy[p.id]?.klubId === s.mojKlub); if (!moi.length) return;
-  const txt = moi.map((p) => { const z = s.zawodnicy[p.id]; const pod = podrozKadry(p.kraj); return `${z.imie} ${z.nazwisko} — ${nazwaKraju(p.kraj)}${p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`} (${pod.km.toLocaleString("pl-PL")} km${pod.strefy ? `, ${pod.strefy} h różnicy czasu` : ""})`; });
+  const txt = moi.map((p) => { const z = s.zawodnicy[p.id]; const pod = podrozKadry(p.kraj); return `${imieINazwisko(z)} — ${nazwaKraju(p.kraj)}${p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`} (${pod.km.toLocaleString("pl-PL")} km${pod.strefy ? `, ${pod.strefy} h różnicy czasu` : ""})`; });
   const ob = moi.some((p) => p.ob); const mlodz = moi.some((p) => !p.ob);
   wiadS(s, sw, `Powołania do reprezentacji (${co}): ${txt.join("; ")}.${ob ? " Kadry A: obowiązek zwolnienia (przepisy FIFA) — zawodnicy opuszczają treningi i mecze klubu na czas zgrupowania." : ""}${mlodz ? " Kadry młodzieżowe: zwolnienie nieobowiązkowe — klub wyraził zgodę." : ""}`.trim(), true);
 }
@@ -179,7 +180,7 @@ export function powrotyZKadr(s: StanGry, sw: StanSwiata, t: string, cichy: boole
       const kw = msT ? p.dni * SWIADCZENIA.msDzien : euroT ? p.dni * SWIADCZENIA.euroDzien : uefa ? (mecze.some(({ e }) => /^(ln|eleuro|elms)/.test(e.id)) ? p.dni * SWIADCZENIA.uefaDzien : 0) : elMs * SWIADCZENIA.elMsMecz;
       if (kw > 0) { s.kluby[z.klubId].kasa += kw; kasa[z.klubId] = (kasa[z.klubId] ?? 0) + kw; }
     }
-    if (z.klubId === s.mojKlub) wiad.push(`${z.imie} ${z.nazwisko} (${nazwaKraju(p.kraj)}${p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`}: ${zagral ? `${odm(zagral, "mecz", "mecze", "meczów")}${gole ? `, ${odm(gole, "gol", "gole", "goli")}` : ""}` : "bez występu"}${milowy ? `, ${milowy.toUpperCase()}` : ""}; zmęczenie −${zm}${uraz ? `; uraz: ${uraz}` : ""})`);
+    if (z.klubId === s.mojKlub) wiad.push(`${imieINazwisko(z)} (${nazwaKraju(p.kraj)}${p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`}: ${zagral ? `${odm(zagral, "mecz", "mecze", "meczów")}${gole ? `, ${odm(gole, "gol", "gole", "goli")}` : ""}` : "bez występu"}${milowy ? `, ${milowy.toUpperCase()}` : ""}; zmęczenie −${zm}${uraz ? `; uraz: ${uraz}` : ""})`);
   }
   if (!cichy && wiad.length) {
     const k = kasa[s.mojKlub];

@@ -16,6 +16,7 @@ import { brakiMurawy, inspekcjaUefa, ocenaPoMeczu, ocenaSezonuAI, wOkresiePodgrz
 import { zarejestrujStanMurawy } from "./hak";
 import "./boiskoHak"; // korekta stanu boiska w dniu meczu z murawy klubu gracza (generatorPogody/boisko.ts)
 import type { Greenkeeper, KluczSprzetu, KontekstMurawy, PogodaMurawy, RodzajProjektu, RodzajZabiegu, StanMurawy, TrybPodgrzewania, UstawieniaKoszenia, ZdarzenieMurawy } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); };
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
@@ -189,7 +190,7 @@ function rozstrzygnijNagrode(s: StanGry, st: StanMurawy) {
   if (miejsce <= 3) {
     st.nagrody.push({ sezon: ss.sezon, miejsce, nazwa });
     k.renoma = Math.min(1, (k.renoma ?? 0.5) + (miejsce === 1 ? 0.01 : 0.004));
-    wiad(s, miejsce === 1 ? `🏆 ${nazwa}: pierwsze miejsce w lidze (średnia ${moja.toFixed(2).replace(".", ",")} w skali 1–6)!${st.greenkeeper ? ` Wyróżnienie dla greenkeepera — ${st.greenkeeper.imie} ${st.greenkeeper.nazwisko}.` : ""}`
+    wiad(s, miejsce === 1 ? `🏆 ${nazwa}: pierwsze miejsce w lidze (średnia ${moja.toFixed(2).replace(".", ",")} w skali 1–6)!${st.greenkeeper ? ` Wyróżnienie dla greenkeepera — ${imieINazwisko(st.greenkeeper)}.` : ""}`
       : `🥈 Murawa sezonu: ${miejsce}. miejsce w lidze (średnia ocen ${moja.toFixed(2).replace(".", ",")}).`);
   }
 }
@@ -388,7 +389,7 @@ export function zatrudnijGreenkeepera(s: StanGry, g: Greenkeeper): string | null
   const odstepne = st.greenkeeper && st.greenkeeper.etat === "etat" ? st.greenkeeper.pensja * 2 : 0;
   if (k.kasa < odstepne + g.pensja) return `Brakuje pieniędzy (odprawa dotychczasowego + pierwsza pensja: ${zl(odstepne + g.pensja)}).`;
   k.kasa -= odstepne; st.greenkeeper = g;
-  wiad(s, `🧑‍🌾 Nowy greenkeeper: ${g.imie} ${g.nazwisko} (${g.wiek} l.) — ${g.opis}.${odstepne ? ` Odprawa dla poprzednika: ${zl(odstepne)}.` : ""}`); return null;
+  wiad(s, `🧑‍🌾 Nowy greenkeeper: ${imieINazwisko(g)} (${g.wiek} l.) — ${g.opis}.${odstepne ? ` Odprawa dla poprzednika: ${zl(odstepne)}.` : ""}`); return null;
 }
 
 /** Przetarg na projekt murawy — oferty fikcyjnych firm. */

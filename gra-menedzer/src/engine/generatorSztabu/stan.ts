@@ -10,6 +10,7 @@ import { funkcjeLaczone, obsadaSzczebla, wymogiPersonelu } from "./obsada";
 import { kontekstKlubu, nowyCzlonek, poziomZAtr, zOsobyKlubu, zPracownika, Z_ZYCIA, kwZJakosci, pensjaRoli } from "./osoby";
 import { DEF, licencjaZKw, nazwaRoli, Z_RDZENIA } from "./role";
 import type { CzlonekSztabu, RolaPersonelu, StanPersonelu } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 let wylaczony = false;
 /** Wyłączenie modułu (laboratorium dryfu: porównanie „przed/po”). */
@@ -80,8 +81,8 @@ function zbudujPersonel(s: StanGry, poprzedni: StanPersonelu | null): StanPerson
   if (poprzedni && poprzedni.klubId !== k.id) {
     const zaufani = poprzedni.osoby.filter((o) => ["asystent", "asystent2", "analityk", "kondycja", "bramkarzy"].includes(o.rola) && (o.zTrenerem || o.relacjaTrener >= 72)).slice(0, 2);
     for (const o of zaufani) st.decyzje.push({
-      id: `zt:${o.id}:${s.sezon}`, kod: "zTrenerem", tytul: `${o.imie} ${o.nazwisko} chce iść z Tobą`,
-      tekst: `${o.imie} ${o.nazwisko} (${nazwaRoli(o.rola, o.plec).toLowerCase()}) pracował${o.plec === "K" ? "a" : ""} z Tobą w poprzednim klubie i jest gotow${o.plec === "K" ? "a" : "y"} przejść razem z Tobą. Zarząd nowego klubu zapłaci odprawę obecnej osobie na tym stanowisku.`,
+      id: `zt:${o.id}:${s.sezon}`, kod: "zTrenerem", tytul: `${imieINazwisko(o)} chce iść z Tobą`,
+      tekst: `${imieINazwisko(o)} (${nazwaRoli(o.rola, o.plec).toLowerCase()}) pracował${o.plec === "K" ? "a" : ""} z Tobą w poprzednim klubie i jest gotow${o.plec === "K" ? "a" : "y"} przejść razem z Tobą. Zarząd nowego klubu zapłaci odprawę obecnej osobie na tym stanowisku.`,
       opcje: [{ kod: "tak", tekst: "Zabieram ze sobą", skutek: "przychodzi z Tobą (zaufanie, ale koszt odprawy)" }, { kod: "nie", tekst: "Zostaje w starym klubie", skutek: "zostajesz ze sztabem nowego klubu" }],
       domyslna: "nie", doDnia: (s.licznikDni ?? 0) + 7, dane: { osoba: JSON.stringify({ ...o, rdzen: undefined }) },
     });
@@ -115,6 +116,15 @@ export function synchronizuj(s: StanGry): void {
     const pr = k.sztab[c.rdzen]!;
     c.pensja = pr.pensja; c.umowaDo = pr.kontraktDo; c.wiek = pr.wiek ?? c.wiek;
     pr.poziom = poziomZAtr(c.atr); pr.dna = c.dna;
+  }
+  // greenkeeper ↔ moduł murawy (engine/murawa): jego greenkeeper jest źródłem prawdy (zatrudnia, płaci, ocenia murawę)
+  const g = s.murawa?.greenkeeper;
+  if (g) {
+    st.osoby = st.osoby.filter((o) => o.rola !== "greenkeeper" || o.id === g.id);
+    let c = st.osoby.find((o) => o.id === g.id);
+    if (!c) { c = nowyCzlonek(s, ctx, "greenkeeper", `murawa:${g.id}`, { forma: g.etat === "etat" ? "etat" : g.etat === "pol" ? "zlecenie" : "spolecznie", zrodlo: "murawa" }); st.osoby.push(c); }
+    Object.assign(c, { id: g.id, imie: g.imie, nazwisko: g.nazwisko, wiek: g.wiek, dna: g.dna, plec: /a$/.test(g.imie) && !/^(Kuba|Barnaba|Kosma)$/.test(g.imie) ? "K" : "M", pensja: Math.round(g.pensja / 4.3), zrodlo: "murawa" });
+    c.atr = { mur: g.um.agronomia, masz: g.um.maszyny, zima: g.um.zima, wod: g.um.koszenie, osz: g.um.organizacja };
   }
   // psycholog ↔ współpraca w planie treningu (generatorTreningu): plan jest źródłem prawdy o współpracy
   const pt = s.planTreningu;
@@ -158,7 +168,7 @@ export function przelicz(s: StanGry, st: StanPersonelu): void {
   }
   st.bonus = b;
   // koszt: osoby spoza etatów Klub.sztab (etaty liczy sztab.ts); psycholog płatny w planie treningu
-  st.kosztKolejki = personelAktywny() ? st.osoby.filter((c) => !c.rdzen && c.rola !== "psycholog").reduce((a, c) => a + c.pensja, 0) : 0;
+  st.kosztKolejki = personelAktywny() ? st.osoby.filter((c) => !c.rdzen && c.rola !== "psycholog" && c.zrodlo !== "murawa").reduce((a, c) => a + c.pensja, 0) : 0;
   // braki licencyjne (dla ekranu i procedury licencyjnej PZPN)
   const braki: string[] = [];
   for (const w of wymogiPersonelu(k.poziom)) {

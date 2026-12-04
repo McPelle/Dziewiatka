@@ -11,6 +11,7 @@ import { kategoriaZawodnika, etykietaKategorii, statusMlodego } from "../generat
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { SZKOLY, type TypSzkoly } from "./realia";
 import type { StanAkademii } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 const R = (z: Zawodnik, klucz: string) => losT(ziarnoZawodnika(z), `akad:${klucz}`);
 const klamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -192,11 +193,11 @@ export function kartaWychowanka(s: StanGry, z: Zawodnik, st?: StanAkademii): Kar
   const u = st?.umowy[z.id];
   const ag = st?.agenci.find((a) => a.zid === z.id);
   return {
-    naglowek: `${z.imie} ${z.nazwisko} · rocznik ${sm.rocznik} · ${etykietaKategorii(sm.kategoria)}`,
+    naglowek: `${imieINazwisko(z)} · rocznik ${sm.rocznik} · ${etykietaKategorii(sm.kategoria)}`,
     status: sm.opis, bio, kwartal: kwartalUrodzenia(s, z), testy: testyMotoryczne(z), szkola: szkolaJuniora(s, z, st), rodzina: rodzinaJuniora(s, z, st),
     sciezka: sciezkaRozwoju(s, z, st),
     umowa: u ? { typ: u.typ, opis: u.typ === "zawodowa" ? `Pierwszy kontrakt zawodowy ${u.od}–${u.do}${u.stypendium ? `, ${u.stypendium.toLocaleString("pl-PL")} zł miesięcznie` : ""}` : `Umowa szkoleniowa z rodzicami ${u.od}–${u.do} (bez wynagrodzenia)` } : undefined,
-    agent: ag ? { kto: `${ag.imie} ${ag.nazwisko}`, presja: Math.round(ag.presja), klub: ag.klub } : undefined,
+    agent: ag ? { kto: `${imieINazwisko(ag)}`, presja: Math.round(ag.presja), klub: ag.klub } : undefined,
   };
 }
 

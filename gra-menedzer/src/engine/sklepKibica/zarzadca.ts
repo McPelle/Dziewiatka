@@ -11,6 +11,7 @@ import {
 import { podatekSklepu } from "./zasady";
 import type { PozycjaMagazynu, StanSklepuKibica, SzablonProduktu, UmowaProducenta } from "./typy";
 import type { StanGry, Zawodnik } from "../types";
+import { imieINazwisko } from "../odmiana";
 
 const ip = (p: number) => Math.max(0, Math.min(11, p - 1));
 
@@ -233,12 +234,12 @@ export function transferySklepu(s: StanGry, st: StanSklepuKibica, dzien: number)
       const sila = silaGwiazdy(s, z, sr);
       if (sila < 0.3) continue;
       st.gwiazdy[z.id] = [dzien, sila];
-      out.push(`🔥 Transfer ${z.imie} ${z.nazwisko} rozgrzał sklep kibica — koszulki z jego nazwiskiem i numerem ${z.numer || ""} schodzą od pierwszego dnia.`.replace(" numerem  schodzą", " numerem schodzą"));
+      out.push(`🔥 Transfer ${imieINazwisko(z)} rozgrzał sklep kibica — koszulki z jego nazwiskiem i numerem ${z.numer || ""} schodzą od pierwszego dnia.`.replace(" numerem  schodzą", " numerem schodzą"));
       if (k.poziom <= 2 && st.auto) {
         const id = `kosz-dom#${z.id}`;
         const baza = st.magazyn["kosz-dom"];
         const p = pozycja(s, id, st);
-        p.zawodnikId = z.id; p.nazwisko = `${z.imie} ${z.nazwisko}`; p.numer = z.numer;
+        p.zawodnikId = z.id; p.nazwisko = `${imieINazwisko(z)}`; p.numer = z.numer;
         p.cena = (baza?.cena ?? cenaRef(szablonPozycji(st, "kosz-dom")!, k.poziom)) + nadruk(k.poziom).cena;
         const ile = Math.round(bazaKibicow(s, st) / 1000 * 6 * sila);
         if (ile >= 50) zamow(s, id, ile, { auto: true, dzien });
@@ -250,7 +251,7 @@ export function transferySklepu(s: StanGry, st: StanSklepuKibica, dzien: number)
       const p = st.magazyn[`kosz-dom#${id}`];
       if (p && p.stan > 0) {
         p.przecena = 0.6; p.aktywny = false;
-        out.push(`🏷 ${z ? `${z.imie} ${z.nazwisko}` : p.nazwisko} odszedł z klubu — ${p.stan} koszulek z jego nazwiskiem idzie na wyprzedaż (−60%). Nowych nadruków już nie będzie: umowa o wizerunku wygasła.`);
+        out.push(`🏷 ${z ? `${imieINazwisko(z)}` : p.nazwisko} odszedł z klubu — ${p.stan} koszulek z jego nazwiskiem idzie na wyprzedaż (−60%). Nowych nadruków już nie będzie: umowa o wizerunku wygasła.`);
       } else if (z && (sezonSklepu(st, s.sezon).nazwiska[id]?.szt ?? 0) >= 40) {
         out.push(`😢 Kibice, którzy kupili koszulki z nazwiskiem ${z.nazwisko}, mają pamiątkę — w sklepie nadruk z jego nazwiskiem jest już niedostępny.`);
       }

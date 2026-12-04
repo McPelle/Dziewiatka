@@ -1,7 +1,7 @@
 // Pomocniki zdarzeń klubowych: kwoty wg szczebla, osoby klubu, goście z DNA (sołtys, radny, legenda, malarz…),
 // zawodnicy (sprawy prywatne TYLKO zawodników generowanych — nigdy prawdziwych), firmy i media (wymyślone).
 import { firmaLokalna } from "../../generatorFinansow";
-import { zKlubem } from "../../odmiana";
+import { zKlubem, imieINazwisko } from "../../odmiana";
 import { faktyKlubu, mediaKlubu, type MediaKlubu } from "../../generatorSwiata/fakty";
 import type { Los } from "../../generatorSwiata/los";
 import { Los as LosK } from "../../generatorSwiata/los";
@@ -28,7 +28,7 @@ export const rola = (x: XZ, r: RolaZycia) => x.osoby.find((o) => o.rola === r);
 export function ktos(x: XZ, role: RolaZycia[], los: Los): OsobaKlubu | undefined {
   const t = x.osoby.filter((o) => role.includes(o.rola)); return t.length ? los.z(t) : undefined;
 }
-export const pelne = (o: { imie: string; nazwisko: string }) => `${o.imie} ${o.nazwisko}`;
+export const pelne = (o: { imie: string; nazwisko: string }) => `${imieINazwisko(o)}`;
 export const prezes = (x: XZ) => rola(x, "prezes") ?? rola(x, "wlasciciel");
 /** „prezes Nowak” albo „pan Heniu” — jak mówi się w klubie. */
 export const pot = (o: OsobaKlubu | undefined, zast: string) => (o ? o.potocznie : zast);
@@ -39,7 +39,7 @@ export function zaw(x: XZ, los: Los, f?: (z: Zawodnik) => boolean, prywatne = tr
   return t.length ? los.z(t) : undefined;
 }
 export const zawId = (x: XZ, id: string | number | undefined) => x.kadra.find((z) => z.id === id) ?? (id != null ? x.s.zawodnicy[String(id)] : undefined);
-export const pz = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+export const pz = (z: Zawodnik) => `${imieINazwisko(z)}`;
 
 /** Gość spoza klubu z DNA (trwały klucz) — zapisywany w s.zycieKlubu.goscie (strażnik unikalności DNA). */
 export interface Gosc { id: string; imie: string; nazwisko: string; plec: "M" | "K"; pelne: string; potocznie: string; dna: number }
@@ -49,7 +49,7 @@ export function gosc(x: XZ, rolaG: string, nr: string | number = 0, o: { plec?: 
   const [a, b] = o.wiek ?? [32, 66];
   const plec = o.plec ?? (los.szansa(rolaG === "soltys" || rolaG === "radny" ? 0.35 : 0.25) ? "K" : "M");
   const os = nowaOsoba(los, id, { rokUr: x.s.sezon - los.int(a, b), plec, woj: x.c.woj, miasto: x.c.miasto });
-  const g: Gosc = { id, imie: os.imie, nazwisko: os.nazwisko, plec: os.plec, pelne: `${os.imie} ${os.nazwisko}`, potocznie: potSw(os), dna: os.dna };
+  const g: Gosc = { id, imie: os.imie, nazwisko: os.nazwisko, plec: os.plec, pelne: `${imieINazwisko(os)}`, potocznie: potSw(os), dna: os.dna };
   const st = x.st; st.goscie ??= [];
   if (!st.goscie.some((q) => q.id === id)) { st.goscie.unshift({ id, imie: g.imie, nazwisko: g.nazwisko, rola: rolaG, dna: g.dna }); if (st.goscie.length > 60) st.goscie.length = 60; }
   return g;

@@ -11,10 +11,11 @@ import { DEF, nazwaKw, nazwaRoli } from "./role";
 import { jakosc, licencjaWazna, personelAktywny, pierwszy, przelicz, stanPersonelu, synchronizuj, wymaganaTrenera, zLicencjaPierwszego } from "./stan";
 import type { CzlonekSztabu, DecyzjaSztabu, StanPersonelu } from "./typy";
 import { odprawa } from "./zarzadzanie";
+import { imieINazwisko } from "../odmiana";
 
 const LIMIT_TYG = 3;
 const RANGA: Record<string, number> = { C: 0, B: 1, A: 2, PRO: 3 };
-const kto = (c: CzlonekSztabu) => `${c.imie} ${c.nazwisko}`;
+const kto = (c: CzlonekSztabu) => `${imieINazwisko(c)}`;
 const roli = (c: CzlonekSztabu) => nazwaRoli(c.rola, c.plec).toLowerCase();
 const dd = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`;
 
@@ -160,7 +161,7 @@ function sporOPowrot(s: StanGry, st: StanPersonelu): void {
     st.pamiec[`spor:${z.id}`] = z.uraz.od;
     const ostr = lek.atr.ostr ?? lek.atr.reh ?? 10;
     const d: DecyzjaSztabu = {
-      id: `spor:${z.id}:${z.uraz.od}`, kod: "sporPowrot", tytul: `Spór o powrót: ${z.imie} ${z.nazwisko}`,
+      id: `spor:${z.id}:${z.uraz.od}`, kod: "sporPowrot", tytul: `Spór o powrót: ${imieINazwisko(z)}`,
       tekst: `${kto(lek)} (${roli(lek)}): „${z.nazwisko} trenuje już z grupą, ale ${ostr >= 13 ? "tkanka potrzebuje jeszcze " + e.dni + " dni. Jak wejdzie teraz, wróci do gabinetu na miesiąc" : "wolał" + (lek.plec === "K" ? "abym" : "bym") + " poczekać jeszcze kilka dni"}”. Zawodnik chce grać, a Ty potrzebujesz go w najbliższym meczu.`,
       opcje: [
         { kod: "czekaj", tekst: "Słucham lekarza — czekamy", skutek: `${z.nazwisko} wraca zgodnie z planem (za ${e.dni} dni)` },
@@ -185,7 +186,7 @@ function nawroty(s: StanGry, st: StanPersonelu): void {
       delete st.pamiec[kl];
       nadajUraz(s, z, "nawrót urazu po przyspieszonym powrocie", 14 + new Los("nawrot-d", id).int(0, 21));
       const lek = pierwszy(st, "lekarz") ?? pierwszy(st, "fizjo");
-      wpis(s, st, `🚑 ${z.imie} ${z.nazwisko} — nawrót urazu po przyspieszonym powrocie.${lek ? ` ${kto(lek)} nic nie mówi, ale wszyscy wiedzą, co myśli.` : ""}`, true);
+      wpis(s, st, `🚑 ${imieINazwisko(z)} — nawrót urazu po przyspieszonym powrocie.${lek ? ` ${kto(lek)} nic nie mówi, ale wszyscy wiedzą, co myśli.` : ""}`, true);
       if (lek) lek.relacjaTrener = Math.max(0, lek.relacjaTrener - 5);
     }
   }
@@ -205,7 +206,7 @@ export function odpowiedzSztabu(s: StanGry, id: string, opcja: string): string |
       z.uraz.do = dzis + 1; z.kontuzja = 1; z.uraz.kol = 1;
       st.pamiec[`nawrot:${z.id}`] = dzis + 1;
       if (lek) { lek.relacjaTrener = Math.max(0, lek.relacjaTrener - 15); lek.zadowolenie = Math.max(0, lek.zadowolenie - 10); }
-      wpis(s, st, `⚠️ ${z.imie} ${z.nazwisko} wraca szybciej, wbrew opinii ${lek ? kto(lek) : "sztabu medycznego"}. Ryzyko nawrotu przez 3 tygodnie.`, true);
+      wpis(s, st, `⚠️ ${imieINazwisko(z)} wraca szybciej, wbrew opinii ${lek ? kto(lek) : "sztabu medycznego"}. Ryzyko nawrotu przez 3 tygodnie.`, true);
     } else if (z && lek) { lek.relacjaTrener = Math.min(100, lek.relacjaTrener + 6); wpis(s, st, `🩺 Czekamy na ${z.nazwisko} — ${kto(lek)} docenia zaufanie.`); }
   } else if (d.kod === "kuszenie") {
     const c = osoba("osoba"); if (!c) return null;

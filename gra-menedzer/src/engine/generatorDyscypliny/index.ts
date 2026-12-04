@@ -24,6 +24,7 @@ import {
   PAUZA_ZA_NAPOMNIENIA, PODSTAWA_ZOLTE, PRZEWINIENIA, skalaKar, TERMIN_ODWOLANIA, type Przewinienie,
 } from "./przepisy";
 import type { KodOrganu, Komunikat, Orzeczenie, ProtestAI, StanDyscypliny } from "./typy";
+import { imieINazwisko } from "../odmiana";
 import { kartkiSztabuZMeczu } from "../realizmMeczu/analiza"; // mecz obejrzany na żywo: kartki trenera z boiska, nie z losu
 
 export type { Orzeczenie, Komunikat, StanDyscypliny } from "./typy";
@@ -46,7 +47,7 @@ export const trenerNaTrybunach = (s: StanGry): number => stanDyscypliny(s).trene
 
 // ——— pomocnicze ———
 const mojaLigaD = (s: StanGry): Liga | undefined => s.ligi.find((l) => l.kluby.includes(s.mojKlub));
-const nazwaZ = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const nazwaZ = (z: Zawodnik) => `${imieINazwisko(z)}`;
 const mecze = (n: number) => (n === 1 ? "1 meczu" : `${n} meczów`);
 const meczeMian = (n: number) => (n === 1 ? "1 mecz" : n < 5 ? `${n} mecze` : `${n} meczów`);
 const generowany = (k: Klub | undefined) => !!k && (!k.prawdziwy || !!k.wlasny);
@@ -392,7 +393,7 @@ function komunikaty(c: Ctx): string[] {
     const osoby = skladOrganu(s, D, `${zwiazekGracza(s).kod}:${organ}:${c.org.kod}`);
     const kom: Komunikat = {
       id: `kom_${s.sezon}_${r}_${organ}`, sezon: s.sezon, kolejka: r, organ, nazwaOrganu: nazwa, dopOrganu: dop, nr: `Komunikat nr ${nk}/${rJ}/${rJ + 1}`, data: fmt(data),
-      sklad: [`przewodnicząc${osoby[0].plec === "K" ? "a" : "y"}: ${osoby[0].imie} ${osoby[0].nazwisko}`, `członkowie: ${osoby[1].imie} ${osoby[1].nazwisko}, ${osoby[2].imie} ${osoby[2].nazwisko}`],
+      sklad: [`przewodnicząc${osoby[0].plec === "K" ? "a" : "y"}: ${imieINazwisko(osoby[0])}`, `członkowie: ${imieINazwisko(osoby[1])}, ${imieINazwisko(osoby[2])}`],
       orzeczenia: lista.map((o) => o.id),
       pouczenie: organ === "KO" ? "Orzeczenia Komisji Odwoławczej są ostateczne w toku postępowania związkowego."
         : `Od uchwał przysługuje odwołanie do ${c.org.odwolawczyDop} w terminie ${TERMIN_ODWOLANIA.dni} dni od dnia doręczenia, za pośrednictwem ${dop}, po wniesieniu opłaty ${zl(oplataOdwolania(s.kluby[s.mojKlub]?.poziom ?? 9).kwota)}.${organ !== "WG" ? " Dyskwalifikacje za napomnienia biegną od najbliższego meczu mistrzowskiego." : ""}`,

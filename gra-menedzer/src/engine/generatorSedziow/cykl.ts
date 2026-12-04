@@ -14,6 +14,7 @@ import { ocenaObserwatora, sredniaSezonu } from "./oceny";
 import { stylZDna } from "./styl";
 import { komunikatEgzaminow, wyroznienieSezonu, limitWieku, przegladPoRundzie, sedziaKolejki, smaczkiPoMeczu } from "./smaczki";
 import { DOP_KLASY, KLASY, NAZWA_KLASY, type KadraSedziow, type SedziaGen } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 const wiad = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); };
 
@@ -107,11 +108,11 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
   for (const z of zmiany) {
     const o = z.o; const w = wyniki.get(o.id)!; const kl = o.klasa;
     (o.hist ??= []).push({ s: sezon, k: kl, sr: w.sr, m: w.m, d: z.d });
-    const nazwa = `${o.imie} ${o.nazwisko} (${kolegium(k, o)}, śr. ${w.sr.toFixed(2).replace(".", ",")})`;
+    const nazwa = `${imieINazwisko(o)} (${kolegium(k, o)}, śr. ${w.sr.toFixed(2).replace(".", ",")})`;
     if (z.d === "awans") { o.klasa = KLASY[KLASY.indexOf(kl) - 1]; o.odSezonu = sezon + 1; awanse.push(`${nazwa}: ${NAZWA_KLASY[kl]} → ${NAZWA_KLASY[o.klasa]}`); }
     else if (z.d === "spadek") { o.klasa = KLASY[KLASY.indexOf(kl) + 1]; o.odSezonu = sezon + 1; spadki.push(`${nazwa}: ${NAZWA_KLASY[kl]} → ${NAZWA_KLASY[o.klasa]}${z.powod && z.powod !== "najniższa średnia ocen" ? ` — ${z.powod}` : ""}`); }
     else if (z.d === "centralny") { o.koniec = sezon; awanse.push(`${nazwa}: z III ligi na listę kandydatów szczebla centralnego (II liga) — odchodzi z kadry ${daneZpnKadry(k).skrot}`); }
-    else { o.koniec = sezon; o.obserwator = wiekSedziego(o, sezon) >= 40 && KLASY.indexOf(kl) <= 2; koniec.push(`${o.imie} ${o.nazwisko} (${DOP_KLASY[kl]}) — ${z.powod}${o.obserwator ? "; zostaje obserwatorem kolegium" : ""}`); }
+    else { o.koniec = sezon; o.obserwator = wiekSedziego(o, sezon) >= 40 && KLASY.indexOf(kl) <= 2; koniec.push(`${imieINazwisko(o)} (${DOP_KLASY[kl]}) — ${z.powod}${o.obserwator ? "; zostaje obserwatorem kolegium" : ""}`); }
   }
   // 3b) limit miejsc w klasie (III/IV liga — województwo, niżej — kolegium): nadmiar po awansach z niższej klasy
   //     schodzi niżej (najsłabsze średnie); w klasie B nadmiar = rezygnacje (najsłabiej oceniani kończą z gwizdkiem)
@@ -131,13 +132,13 @@ export function rozliczSezonSedziow(s: StanGry): KadraSedziow["komunikat"] | und
       const h = o.hist?.[o.hist.length - 1];
       if (kl === "B") {
         o.koniec = sezon; if (h && h.s === sezon) h.d = "koniec"; else (o.hist ??= []).push({ s: sezon, k: kl, sr, m, d: "koniec" });
-        zmiany.push({ o, d: "koniec" }); koniec.push(`${o.imie} ${o.nazwisko} (${DOP_KLASY[kl]}) — rezygnacja z sędziowania`); continue;
+        zmiany.push({ o, d: "koniec" }); koniec.push(`${imieINazwisko(o)} (${DOP_KLASY[kl]}) — rezygnacja z sędziowania`); continue;
       }
       o.klasa = KLASY[KLASY.indexOf(kl) + 1]; o.odSezonu = sezon + 1;
       if (o.rola === "asystent" && docelowo(zpnD, o.klasa, "asystent", perOkreg(o.klasa) ? o.okreg : undefined) === 0) o.rola = "glowny";
       if (h && h.s === sezon) h.d = "spadek"; else (o.hist ??= []).push({ s: sezon, k: kl, sr, m, d: "spadek" });
       zmiany.push({ o, d: "spadek" });
-      spadki.push(`${o.imie} ${o.nazwisko} (${kolegium(k, o)}, śr. ${sr.toFixed(2).replace(".", ",")}): ${NAZWA_KLASY[kl]} → ${NAZWA_KLASY[o.klasa]}`);
+      spadki.push(`${imieINazwisko(o)} (${kolegium(k, o)}, śr. ${sr.toFixed(2).replace(".", ",")}): ${NAZWA_KLASY[kl]} → ${NAZWA_KLASY[o.klasa]}`);
     }
   }
   for (const o of aktywni(k)) if (o.real == null && !zmiany.some((z) => z.o === o)) { const w = wyniki.get(o.id)!; (o.hist ??= []).push({ s: sezon, k: o.klasa, sr: w.sr, m: w.m, d: "utrzymanie" }); }

@@ -4,7 +4,7 @@
 // meczu, pieniędzy i ludzi (charakter z DNA). Deterministyczne: (klub, dzień) → zawsze te same sprawy.
 // Uwaga: sprawy dnia NIE zmieniają stanu gry (to tło) — skutki mają tylko wydarzenia i decyzje.
 import { mediaKlubu, faktyKlubu, branzaRegionu } from "../generatorSwiata/fakty";
-import { narzKlubu } from "../odmiana";
+import { narzKlubu, imieINazwisko } from "../odmiana";
 import { Los } from "../generatorSwiata/los";
 import { firmaLokalna } from "../generatorFinansow";
 import { profilPoza } from "../generatorTreningu/frekwencja";
@@ -165,7 +165,7 @@ const SZABLONY: Szablon[] = [
         let p: ReturnType<typeof profilPoza> | null = null;
         try { p = profilPoza(L.s, z, c.data); } catch { p = null; }
         if (!p) continue;
-        const kto = `${z.imie} ${z.nazwisko}`;
+        const kto = `${imieINazwisko(z)}`;
         if (p.zmiany) return { tekst: `${kto}${p.fach ? ` (${p.fach})` : ""} ${los.z([`ma w tym tygodniu drugą zmianę — ${wDzien(c.dzienTyg + 1)} dojedzie na trening spóźniony o godzinę`, "dostał nocki w zakładzie — prosi o indywidualny plan na siłownię", `zamienił się zmianą z kolegą, żeby zdążyć na mecz`, "pyta, czy sobotni mecz nie mógłby być o 15:00, bo kończy zmianę o 14:00"])}.`, waga: 2 };
         if (p.rolnik && (c.miesiac === 7 || c.miesiac === 8)) return { tekst: `${kto} w żniwach — ${los.z(["kombajn od świtu, na trening dojedzie „jak skończy pole”", "prosi o wolne od czwartkowego treningu", "przyjedzie prosto z pola, w kurzu po pas"])}.` };
         if (p.rolnik && (c.miesiac === 9 || c.miesiac === 10)) return { tekst: `${kto} pomaga przy wykopkach — ${los.z(["trener przymyka oko na spóźnienie", "obiecał być na meczu „choćby po ciemku”", "przywiózł drużynie worek ziemniaków"])}.` };
@@ -225,7 +225,7 @@ const SZABLONY: Szablon[] = [
         `${duza(o.potocznie)} ${cz(o, "sprawdza", "sprawdza")} w Extranecie ważność badań — ${odm(los.int(1, 4), "zawodnikowi", "zawodnikom", "zawodnikom")} kończą się orzeczenia w tym miesiącu.`,
         `${duza(o.potocznie)} ${cz(o, "wysłał", "wysłała")} do ${c.poziom <= 3 ? "PZPN" : c.poziom <= 4 ? "ZPN" : "podokręgu"} ${los.z(["zgłoszenie nowego zawodnika", "listę zawodników uprawnionych do gry", "wniosek o zmianę godziny meczu", "potwierdzenie barw strojów na rundę", "dane kierownika ds. bezpieczeństwa"])}.`,
         `Pismo z ${c.poziom <= 4 ? "Wydziału Gier" : "podokręgu"}: ${los.z(["przypomnienie o opłacie za sędziów", "zmiana obsady delegata", "komunikat o weryfikacji wyników", "nowe wzory protokołów", "wezwanie do uzupełnienia licencji trenera", "zmiana godziny meczu", "kara za spóźnione zgłoszenie składu"])}. ${duza(o.potocznie)} ${los.z([cz(o, "odpisuje", "odpisuje") + " „w terminie, jak zawsze”", cz(o, "dzwoni", "dzwoni") + " do związku, żeby to wyjaśnić", cz(o, "drukuje", "drukuje") + " i przypina na tablicy", cz(o, "przekazał", "przekazała") + " sprawę prezesowi"])}.`,
-        z ? `Karta zawodnicza ${z.imie} ${z.nazwisko} — ${los.z(["brak zdjęcia w systemie", "trzeba potwierdzić zgodę rodziców (niepełnoletni)", "zaktualizować numer koszulki", "uzupełnić dane do ubezpieczenia"])}; ${o.potocznie} ${cz(o, "dzwoni", "dzwoni")} do zawodnika.` : "",
+        z ? `Karta zawodnicza ${imieINazwisko(z)} — ${los.z(["brak zdjęcia w systemie", "trzeba potwierdzić zgodę rodziców (niepełnoletni)", "zaktualizować numer koszulki", "uzupełnić dane do ubezpieczenia"])}; ${o.potocznie} ${cz(o, "dzwoni", "dzwoni")} do zawodnika.` : "",
         `Zgody RODO od rodziców juniorów: brakuje ${odm(los.int(2, 9), "podpisu", "podpisów", "podpisów")} — ${o.potocznie} ${cz(o, "rozdaje", "rozdaje")} kartki po treningu.`,
       ].filter(Boolean));
       return { tekst: t, osoby: [o] };

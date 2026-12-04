@@ -4,7 +4,7 @@
 import { jestDerby } from "./derby";
 import { jezykZawodnika, NAZWA_JEZYKA, polski, tlumaczDla, wypowiedz, type Kat } from "./jezyki";
 import type { Klub, StanGry, Zawodnik } from "./types";
-import { dopKlubu, zKlubu } from "./odmiana";
+import { dopKlubu, zKlubu, imieINazwisko } from "./odmiana";
 import { wMiejscowosci } from "./audyt2026/miejsce";
 
 export type KtoMowi = "prezes" | "trener" | "zawodnik" | "tlumacz" | "dziennikarz" | "kibic" | "narrator";
@@ -39,7 +39,7 @@ export function scenariuszPrezentacji(s: StanGry, z: Zawodnik, kwota?: number): 
   if (rekord) out.push({ kto: "prezes", tekst: `To największy transfer w historii naszego klubu. Pokazujemy, że ${k.miasto} myśli poważnie o przyszłości.` });
   if (wychowanek) out.push({ kto: "prezes", tekst: z.wychowanek === k.nazwa ? `Szczególna chwila — ${z.imie} wraca do domu. Wychowanek, który zna każdy kąt tego stadionu.`
     : `Szczególna chwila — ${z.imie} już u nas grał. Wraca, bo — jak sam mówi — niedokończone sprawy trzeba dokończyć.` });
-  out.push({ kto: "narrator", tekst: `🖊 ${z.imie} ${z.nazwisko} podpisuje kontrakt przy stoliku — błyskają flesze.`, akcja: "podpis" });
+  out.push({ kto: "narrator", tekst: `🖊 ${imieINazwisko(z)} podpisuje kontrakt przy stoliku — błyskają flesze.`, akcja: "podpis" });
   // trener
   const rola = z.poz === "BR" ? "da nam spokój w bramce" : z.poz === "OBR" ? "uszczelni obronę" : z.poz === "POM" ? "doda jakości w środku pola" : "da nam bramki";
   out.push({ kto: "trener", tekst: `Obserwowaliśmy ${z.imie} od dawna. To zawodnik, który ${rola}. Czeka go ciężka praca, ale wierzę, że szybko się zaaklimatyzuje.` });
@@ -81,5 +81,5 @@ export function wiadomoscPrezentacji(s: StanGry, z: Zawodnik | undefined): strin
   const skad = kar.filter((w) => w.klub !== k.nazwa).slice(-1)[0]?.klub;
   const jak = wyp ? `wypożyczony ${zKlubu(wyp.nazwa)}` : powrot ? "wraca do klubu" : skad ? `przychodzi ${zKlubu(skad)}` : "dołącza do kadry";
   const nr = z.numer ? ` z numerem ${z.numer}` : "";
-  return `📸 Oficjalnie: ${z.imie} ${z.nazwisko} (${z.poz}, ${z.wiek} l.) ${jak}. Pozuje przed ścianką w koszulce ${dopKlubu(k.nazwa)}${nr} — zdjęcia już w klubowych mediach.`;
+  return `📸 Oficjalnie: ${imieINazwisko(z)} (${z.poz}, ${z.wiek} l.) ${jak}. Pozuje przed ścianką w koszulce ${dopKlubu(k.nazwa)}${nr} — zdjęcia już w klubowych mediach.`;
 }

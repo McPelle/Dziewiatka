@@ -5,6 +5,7 @@ import type { MeczLive } from "./meczNaZywo";
 import { opaskaNaBoisku } from "./kapitanowie";
 import type { StanGry, Zawodnik } from "./types";
 import { jezykZawodnika, PO_JEZYKU, polski, rozumienie, type Kat } from "./jezyki";
+import { imieINazwisko } from "./odmiana";
 
 export type MowaPrzed = "motywacja" | "spokoj" | "taktyka" | "kibice" | "presja" | "kapitan";
 export type Rozgrzewka = "lekka" | "normalna" | "intensywna";
@@ -149,7 +150,7 @@ export function zastosujRozgrzewke(s: StanGry, m: MeczLive, r: Rozgrzewka): stri
       if (zast) {
         const zam = (l: string[]) => { const i = l.indexOf(ofiara.id); if (i >= 0) l[i] = zast.id; };
         zam(zesp.naBoisku); zam(zesp.start); zam(zesp.zagrali); zesp.lawka = zesp.lawka.filter((id) => id !== zast.id);
-        wp.push(`🚑 Pech na rozgrzewce: ${ofiara.imie} ${ofiara.nazwisko} naciągnął mięsień (pauza ${ofiara.kontuzja} kol.). Do składu wskakuje ${zast.imie} ${zast.nazwisko} — zgłoszona zmiana w protokole przed meczem.`);
+        wp.push(`🚑 Pech na rozgrzewce: ${imieINazwisko(ofiara)} naciągnął mięsień (pauza ${ofiara.kontuzja} kol.). Do składu wskakuje ${imieINazwisko(zast)} — zgłoszona zmiana w protokole przed meczem.`);
         m.komentarz.unshift({ min: "0'", typ: "uraz", tekst: wp[wp.length - 1] });
       }
     }

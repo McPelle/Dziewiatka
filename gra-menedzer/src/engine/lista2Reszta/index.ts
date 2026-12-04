@@ -18,7 +18,7 @@
 //       trener z licencją na każdym meczu; kary: 1. mecz 1500 zł, 2. mecz 3000 zł, 3. i kolejne — walkower 0:3.
 import { losInt, szansa, wybierz, zl } from "../losuj";
 import { wojKlubu } from "../regiony";
-import { dopKlubu, dopOsoby, narzKlubu, zKlubem } from "../odmiana";
+import { dopKlubu, dopOsoby, narzKlubu, zKlubem, imieINazwisko } from "../odmiana";
 import { nowaTozsamosc } from "../osobyGenerowane/osoby";
 import { polaczKluby } from "../realia5";
 import { zpnSciezki } from "../zpn";
@@ -36,7 +36,7 @@ export function stanL2R(s: StanGry): StanL2R {
   return st;
 }
 const tydzGry = (s: StanGry, r = s.kolejka) => s.sezon * 100 + r;
-const pelne = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const pelne = (z: Zawodnik) => `${imieINazwisko(z)}`;
 const DOPISEK = " Decyzja: Więcej → Sprawy związkowe.";
 
 function zapiszHistorie(st: StanL2R, sezon: number, tekst: string) { st.historia.unshift({ sezon, tekst }); st.historia.length = Math.min(st.historia.length, 60); }
@@ -339,11 +339,11 @@ function tydzienAkademii(s: StanGry, r: number, n: number, out: string[]) {
   if (r === 0 && ak.sezonKontroli !== s.sezon) { ak.naruszenia = 0; ak.sezonKontroli = s.sezon; }
   for (const t of ak.trenerzy) if (t.kurs && t.kurs.doTyg <= tydz) {
     t.licencja = t.kurs.licencja; t.pensja = Math.max(t.pensja, PENSJA_LIC[t.licencja]); t.kurs = undefined;
-    out.push(`🎓 ${t.imie} ${t.nazwisko} (${NAZWA_ROLI[t.rola]}) ukończył kurs i ma licencję ${t.licencja}.`);
+    out.push(`🎓 ${imieINazwisko(t)} (${NAZWA_ROLI[t.rola]}) ukończył kurs i ma licencję ${t.licencja}.`);
   }
   const braki = brakiLicencji(ak);
   if (r === 0 && wCLJ(s)) out.push(braki.length
-    ? `🎓 Juniorzy grają w Centralnej Lidze Juniorów, a PZPN wymaga na każdym meczu trenera z odpowiednią licencją (U-17 i U-19: UEFA Elite Youth A lub UEFA A). Brakuje uprawnień: ${braki.map((t) => `${NAZWA_ROLI[t.rola]} ${t.imie} ${t.nazwisko} (${t.licencja})`).join(", ")}.`
+    ? `🎓 Juniorzy grają w Centralnej Lidze Juniorów, a PZPN wymaga na każdym meczu trenera z odpowiednią licencją (U-17 i U-19: UEFA Elite Youth A lub UEFA A). Brakuje uprawnień: ${braki.map((t) => `${NAZWA_ROLI[t.rola]} ${imieINazwisko(t)} (${t.licencja})`).join(", ")}.`
     : `🎓 Juniorzy grają w Centralnej Lidze Juniorów — trenerzy U-15, U-17 i U-19 mają wymagane licencje (U-17 i U-19: UEFA Elite Youth A lub UEFA A).`);
   if (!braki.length) return;
   // decyzja (jedna naraz)
@@ -353,7 +353,7 @@ function tydzienAkademii(s: StanGry, r: number, n: number, out: string[]) {
       const kurs = KURS[t.rola];
       nowaDecyzja(s, {
         kod: "licencjaAkademii", tytul: `Licencja: ${NAZWA_ROLI[t.rola]}`,
-        tekst: `${t.imie} ${t.nazwisko} (${NAZWA_ROLI[t.rola]}) ma licencję ${t.licencja}, a wymagana jest ${WYMOG_ROLI[t.rola]}. ${t.rola === "U19" || t.rola === "U17" || t.rola === "U15" ? "W Centralnej Lidze Juniorów za mecz bez uprawnionego trenera grozi kara: najpierw 1500 zł, potem 3000 zł, a od trzeciego razu walkower." : "Brak wymaganych licencji obniża ocenę w procesie licencyjnym klubu."}`,
+        tekst: `${imieINazwisko(t)} (${NAZWA_ROLI[t.rola]}) ma licencję ${t.licencja}, a wymagana jest ${WYMOG_ROLI[t.rola]}. ${t.rola === "U19" || t.rola === "U17" || t.rola === "U15" ? "W Centralnej Lidze Juniorów za mecz bez uprawnionego trenera grozi kara: najpierw 1500 zł, potem 3000 zł, a od trzeciego razu walkower." : "Brak wymaganych licencji obniża ocenę w procesie licencyjnym klubu."}`,
         opcje: [
           { id: "kurs", etykieta: `Wyślij na kurs (${zl(kurs.koszt)})`, opis: `licencja ${kurs.licencja} za ok. ${kurs.tyg} tyg. — do tego czasu brak trwa` },
           { id: "zatrudnij", etykieta: "Zatrudnij trenera z licencją", opis: `odprawa i wyższa pensja — od razu zgodnie z wymogami` },
@@ -412,13 +412,13 @@ export function podejmijDecyzjeL2R(s: StanGry, id: string, opcja: string): strin
     const ak = st.akademia; const tr = ak?.trenerzy.find((x) => x.id === String(d.dane.tid));
     const moj = s.kluby[s.mojKlub];
     if (!ak || !tr) t = "Sprawa nieaktualna.";
-    else if (opcja === "kurs") { const k = KURS[tr.rola]; moj.kasa -= k.koszt; tr.kurs = { licencja: k.licencja, doTyg: tydzGry(s) + k.tyg }; t = `🎓 ${tr.imie} ${tr.nazwisko} zaczyna kurs ${k.licencja} (${zl(k.koszt)}, ok. ${k.tyg} tyg.).`; }
+    else if (opcja === "kurs") { const k = KURS[tr.rola]; moj.kasa -= k.koszt; tr.kurs = { licencja: k.licencja, doTyg: tydzGry(s) + k.tyg }; t = `🎓 ${imieINazwisko(tr)} zaczyna kurs ${k.licencja} (${zl(k.koszt)}, ok. ${k.tyg} tyg.).`; }
     else if (opcja === "zatrudnij") {
       const lic: LicencjaTrenera = tr.rola === "koordynator" ? "UEFA Elite Youth A" : tr.rola === "U19" || tr.rola === "U17" ? "UEFA Elite Youth A" : tr.rola === "U15" ? "UEFA Youth B" : "UEFA C";
       const nowy = nowyTrener(s, ak, tr.rola, lic); const odprawa = Math.round(tr.pensja * 2);
       moj.kasa -= odprawa; ak.trenerzy = ak.trenerzy.map((x) => (x.id === tr.id ? nowy : x));
-      t = `🎓 Nowy ${NAZWA_ROLI[tr.rola]}: ${nowy.imie} ${nowy.nazwisko} (${lic}). ${tr.imie} ${tr.nazwisko} odchodzi (odprawa ${zl(odprawa)}).`;
-    } else t = `${tr.imie} ${tr.nazwisko} pracuje dalej bez wymaganej licencji.`;
+      t = `🎓 Nowy ${NAZWA_ROLI[tr.rola]}: ${imieINazwisko(nowy)} (${lic}). ${imieINazwisko(tr)} odchodzi (odprawa ${zl(odprawa)}).`;
+    } else t = `${imieINazwisko(tr)} pracuje dalej bez wymaganej licencji.`;
   }
   zapiszHistorie(st, s.sezon, t);
   return t;

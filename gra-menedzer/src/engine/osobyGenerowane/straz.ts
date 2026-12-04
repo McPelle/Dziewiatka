@@ -9,6 +9,7 @@ import { haszDna } from "../dna";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { czyOsobaDanychNizszych, czyRealnaOsoba, kluczOsoby, realneWyzsze } from "./realne";
 import { klubGenerowany, nowaTozsamosc } from "./osoby";
+import { imieINazwisko } from "../odmiana";
 
 export type TrybOdrealnienia = "start" | "migracja";
 export interface RaportOdrealnienia { zawodnicy: number; trenerzy: number; sztab: number }
@@ -20,9 +21,9 @@ export interface HakiOdrealnienia {
 /** Nowe imię i nazwisko zawodnika (DNA, statystyki, kariera z gry zostają). */
 export function nowaTozsamoscZawodnika(s: StanGry, z: Zawodnik, klub: Klub, zajete: Set<string>, zachowajNazwisko: boolean): void {
   const t = nowaTozsamosc(s, klub, `anon:${z.id}`, { wiek: z.wiek, kraj: z.kraj, rola: "zawodnik", zajete, nazwisko: zachowajNazwisko ? z.nazwisko : undefined });
-  const stare = `${z.imie} ${z.nazwisko}`;
+  const stare = `${imieINazwisko(z)}`;
   z.imie = t.imie; z.nazwisko = t.nazwisko;
-  for (const w of s.rejTr?.w ?? []) if (w[3] === z.id && w[4] === stare) w[4] = `${t.imie} ${t.nazwisko}`; // rejestr transferów
+  for (const w of s.rejTr?.w ?? []) if (w[3] === z.id && w[4] === stare) w[4] = `${imieINazwisko(t)}`; // rejestr transferów
 }
 
 export function odrealnijKluby(s: StanGry, tryb: TrybOdrealnienia, haki: HakiOdrealnienia = {}): RaportOdrealnienia {
@@ -55,7 +56,7 @@ export function odrealnijKluby(s: StanGry, tryb: TrybOdrealnienia, haki: HakiOdr
     for (const [rola, p] of Object.entries(k.sztab ?? {})) {
       if (!p || !doZmiany(p.imie, p.nazwisko)) continue;
       const t = nowaTozsamosc(s, k, `sztab:${k.id}:${rola}:${p.id ?? ""}`, { wiek: p.wiek ?? 45, kraj: p.kraj, rola: "sztab", nazwisko: tryb === "start" ? p.nazwisko : undefined });
-      p.imie = t.imie; p.nazwisko = t.nazwisko; p.dna = haszDna(`sztab:gen:${k.id}:${rola}:${t.imie} ${t.nazwisko}`); rap.sztab++;
+      p.imie = t.imie; p.nazwisko = t.nazwisko; p.dna = haszDna(`sztab:gen:${k.id}:${rola}:${imieINazwisko(t)}`); rap.sztab++;
     }
   }
   return rap;

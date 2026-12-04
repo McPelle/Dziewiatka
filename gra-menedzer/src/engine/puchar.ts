@@ -1,5 +1,5 @@
 import { lambdy, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
-import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { silaKlubu } from "./swiat";
 // Puchar — jak w Polsce: najpierw wojewódzki (regionalny) Puchar Polski dla amatorów,
 // jego zdobywca awansuje do głównego (centralnego) Pucharu Polski, gdzie grają zawodowcy
@@ -455,7 +455,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   if (p.faza === "glowny" && p.runda <= 2 && (s.kluby[rywalId]?.poziom ?? 9) <= 2 && szansa(0.55)) {
     const bramkarze = s.kluby[rywalId].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz === "BR" && z.kontuzja === 0 && z.zawieszenie === 0).sort((a, b) => b.umiej - a.umiej);
     const i1 = ryw.sklad.indexOf(bramkarze[0]?.id ?? "");
-    if (bramkarze[1] && i1 >= 0) { ryw.sklad = [...ryw.sklad]; ryw.sklad[i1] = bramkarze[1].id; wiadomosc(s, `🧤 ${s.kluby[rywalId].nazwa} rotuje w pucharze: w bramce zagra ${bramkarze[1].imie} ${bramkarze[1].nazwisko}, numer dwa — pucharowa szansa dla rezerwowego bramkarza.`); }
+    if (bramkarze[1] && i1 >= 0) { ryw.sklad = [...ryw.sklad]; ryw.sklad[i1] = bramkarze[1].id; wiadomosc(s, `🧤 ${s.kluby[rywalId].nazwa} rotuje w pucharze: w bramce zagra ${imieINazwisko(bramkarze[1])}, numer dwa — pucharowa szansa dla rezerwowego bramkarza.`); }
   }
   // Regulamin PZPN: żółte kartki w Pucharze Polski nie sumują się z ligowymi (osobna ewidencja rozgrywek pucharowych).
   const kartkiPrzed = new Map<string, [number, number]>();

@@ -14,6 +14,7 @@ import type { ObserwatorZpnReal, SedziaZpnReal } from "../../data/sedziowieZpnRe
 import { haszDna, plecZImienia } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import type { KadraSedziow, KlasaSedziego, SedziaGen } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 type Dane = { REALNI_ZPN: Record<string, SedziaZpnReal[]>; OBSERWATORZY_ZPN: Record<string, ObserwatorZpnReal[]>; ZRODLA_ZPN: { url: string; opis: string }[] };
 let DANE: Dane | null = null;
@@ -53,7 +54,7 @@ export function wstrzyknijRealnych(k: KadraSedziow, okregi: string[], podokreg: 
   const lista = DANE.REALNI_ZPN[k.zpn];
   k.realni = WERSJA_REALNYCH;
   if (!lista?.length) return 0;
-  const zajeteNazwy = new Map<string, SedziaGen>(Object.values(k.osoby).map((o) => [`${o.imie} ${o.nazwisko}`, o]));
+  const zajeteNazwy = new Map<string, SedziaGen>(Object.values(k.osoby).map((o) => [`${imieINazwisko(o)}`, o]));
   const dnaZaj = new Set([...(dnaSwiata ?? []), ...Object.values(k.osoby).map((o) => o.dna)]); // DNA zajęte w świecie gry — bez kolizji z innymi osobami
   const okrDlaGracza = podokreg ?? okregi[0];
   let n = 0;

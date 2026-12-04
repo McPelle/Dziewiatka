@@ -11,6 +11,7 @@ import { zlozOferte } from "./transfery";
 import { oknoTransferowe } from "./kalendarz";
 import type { Pozycja, StanGry, Zawodnik } from "./types";
 import { rozwinAtrybuty } from "./atrybuty";
+import { imieINazwisko } from "./odmiana";
 
 const POZIOM_TESTY_MIN = 1; // testy na każdym szczeblu (Ekstraklasa: zagraniczni i bezrobotni zawodowcy; niżej: lokalni bez klubu)
 const klamp = (x: number) => Math.max(1, Math.min(99, Math.round(x)));
@@ -101,13 +102,13 @@ export function wezNaTesty(s: StanGry, id: string): string | null {
   if (ileTestowanych(s) >= limitTestow(s)) return `Limit testowanych (${limitTestow(s)}). Zatrudnij skauta albo zakończ inny test.`;
   const z = s.zawodnicy[id];
   if (!z || !(s.testRynek ?? []).includes(id)) return "Ten zawodnik nie jest już dostępny na testy.";
-  if (z.klubId) return `${z.imie} ${z.nazwisko} ma już klub.`;
+  if (z.klubId) return `${imieINazwisko(z)} ma już klub.`;
   s.testRynek = (s.testRynek ?? []).filter((x) => x !== id);
   s.wolni = s.wolni.filter((x) => x !== id); // na testach u Ciebie — inne kluby go nie podpiszą w tym czasie
   s.kluby[s.mojKlub].testowani = [...(s.kluby[s.mojKlub].testowani ?? []), id];
   const skaut = poziomSztabu(s, "skaut");
   z.test = { do: s.kolejka + losInt(8, 12), sezon: s.sezon, obs: 0, min: klamp(z.umiej - szerokosc(0, skaut)), max: klamp(z.umiej + szerokosc(0, skaut)), werdykt: werdyktTekst(z, szerokosc(0, skaut)) };
-  wiad(s, `🧪 ${z.imie} ${z.nazwisko} (${z.poz}, ${z.wiek} l.) dołączył na testy — ocenisz go przez ~${odm(z.test.do - s.kolejka, "kolejkę", "kolejki", "kolejek")} treningów i gier.`);
+  wiad(s, `🧪 ${imieINazwisko(z)} (${z.poz}, ${z.wiek} l.) dołączył na testy — ocenisz go przez ~${odm(z.test.do - s.kolejka, "kolejkę", "kolejki", "kolejek")} treningów i gier.`);
   return null;
 }
 
@@ -122,12 +123,12 @@ export function rozwojTestow(s: StanGry): void {
     if (z.umiej < z.potencjal) { rozwinAtrybuty(z, los(0, 0.4)); } // lekko się ogrywa
     const doKol = z.test.do;
     ustawBand(z, z.test.obs, skaut);
-    if (s.kolejka === doKol) wiad(s, `🧪 Testy ${z.imie} ${z.nazwisko} dobiegły końca — zdecyduj: podpisać czy odesłać. ${raportTestu(z)}`);
+    if (s.kolejka === doKol) wiad(s, `🧪 Testy ${imieINazwisko(z)} dobiegły końca — zdecyduj: podpisać czy odesłać. ${raportTestu(z)}`);
     else if (((z.test.sezon ?? s.sezon) !== s.sezon || s.kolejka > z.test.do + 4) && !(s.negocjacje ?? []).some((n) => n.zawodnikId === id && n.etap !== "zakonczona" && n.etap !== "zerwana")) { // zwłoka = zawodnik szuka klubu gdzie indziej
       moj.testowani = (moj.testowani ?? []).filter((x) => x !== id);
       z.test = undefined;
       if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id);
-      wiad(s, `${z.imie} ${z.nazwisko} zakończył testy bez decyzji i odszedł wolny — inny klub może go wziąć.`);
+      wiad(s, `${imieINazwisko(z)} zakończył testy bez decyzji i odszedł wolny — inny klub może go wziąć.`);
     }
   }
 }
@@ -143,7 +144,7 @@ export function podpiszZTestow(s: StanGry, id: string): string | null {
   if ((z.test?.obs ?? 0) < 1) return "Za wcześnie — obejrzyj go przynajmniej na jednym treningu/sparingu.";
   const b = zlozOferte(s, id, { kwota: 0, pensja: pensjaDla(z.umiej, moj.poziom), lata: Math.min(z.wiek < 18 ? 3 : 5, dlugoscKontraktu(moj.poziom, false, z.wiek)) }, { zrodlo: "testy" });
   if (b) return b;
-  wiad(s, `🤝 Rozmowy kontraktowe z testowanym ${z.imie} ${z.nazwisko}${z.agent ? ` (agent: ${z.agent})` : ""} — oczekiwania jutro (Transfery → Negocjacje).`);
+  wiad(s, `🤝 Rozmowy kontraktowe z testowanym ${imieINazwisko(z)}${z.agent ? ` (agent: ${z.agent})` : ""} — oczekiwania jutro (Transfery → Negocjacje).`);
   return null;
 }
 void ostatniKlub; void zapiszTransfer; void generujKariere; void kontraktTyp; void przejscieDoKlubu;
@@ -174,7 +175,7 @@ export function obserwujTestowanych(s: StanGry, ile: number): string[] {
     const przed = (z.test.max - z.test.min);
     z.test.obs += ile;
     ustawBand(z, Math.floor(z.test.obs), skaut);
-    if (z.test.max - z.test.min < przed) out.push(`🧪 ${z.imie} ${z.nazwisko}: ${raportTestu(z)}`);
+    if (z.test.max - z.test.min < przed) out.push(`🧪 ${imieINazwisko(z)}: ${raportTestu(z)}`);
   }
   return out;
 }

@@ -7,10 +7,11 @@ import { profilAgenta, prowizjaAgentaDla } from "../generatorRynku/agenci";
 import type { StanGry, Zawodnik } from "../types";
 import type { Negocjacja, WarunkiKontraktu } from "../transfery";
 import { dzienGryP, intR, rngP, stanPoprawek, wiadomoscP, wybierzR } from "./stan";
+import { imieINazwisko } from "../odmiana";
 
 export interface Nastawienie { odmowa?: string; mn: number; uwagi: string[]; lata?: number }
 
-const imie = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const imie = (z: Zawodnik) => `${imieINazwisko(z)}`;
 
 /** Nastawienie zawodnika do rozmów o nowej umowie (odmowa albo mnożnik żądań płacowych + uwagi do dziennika). */
 export function nastawienieDoRozmow(s: StanGry, z: Zawodnik): Nastawienie {
@@ -62,7 +63,7 @@ const ZERWANIE = ["„Widzę, że nie jesteśmy w stanie się porozumieć.”", 
 /** Reakcja zawodnika/agenta na propozycję (zdanie do dziennika negocjacji). */
 export function reakcjaNaPropozycje(s: StanGry, n: Negocjacja, z: Zawodnik, ocena: number): string {
   const r = rngP(s, "reakcja", n.id, n.rundyZaw);
-  const kto = z.agent ? `🕴 ${z.agent}` : `🗣 ${z.imie} ${z.nazwisko}`;
+  const kto = z.agent ? `🕴 ${z.agent}` : `🗣 ${imieINazwisko(z)}`;
   const pula = ocena >= 0.98 ? ZGODA : ocena >= 0.92 ? BLISKO : ocena >= 0.85 ? ZA_MALO : ZERWANIE;
   let t = `${kto}: ${wybierzR(r, pula)}`;
   if (z.agent && ocena >= 0.85 && ocena < 0.98) { const pa = profilAgenta(z.agent); t += ` (${pa.opis.split(/[;,.]/)[0].trim()})`; }
@@ -83,7 +84,7 @@ export function poPrzedluzeniu(s: StanGry, z: Zawodnik, p: WarunkiKontraktu): vo
   z.opcjaKlubu = p.opcja && opcjaDozwolona(s, z, p.lata) ? 1 : undefined;
   delete stanPoprawek(s).odmowyPrzedluzen[z.id];
   z.relacja = Math.min(100, (z.relacja ?? 60) + 4);
-  if (p.opcja && z.opcjaKlubu) wiadomoscP(s, `📝 W nowej umowie ${z.imie} ${z.nazwisko} jest jednostronna opcja przedłużenia o rok — decyzja należy do klubu.`);
+  if (p.opcja && z.opcjaKlubu) wiadomoscP(s, `📝 W nowej umowie ${imieINazwisko(z)} jest jednostronna opcja przedłużenia o rok — decyzja należy do klubu.`);
 }
 
 /** Codziennie: zerwane rozmowy o przedłużeniu → zawodnik nie chce wracać do tematu przez ~2 tygodnie (morale w dół). */
@@ -95,6 +96,6 @@ export function dzienPrzedluzen(s: StanGry): void {
     const dni = z.agent ? 14 : 10;
     st.odmowyPrzedluzen[z.id] = dzis + dni;
     z.morale = Math.max(0, z.morale - 4);
-    n.dziennik.push(`⏳ ${z.imie} ${z.nazwisko} nie chce wracać do tematu przez ok. ${dni} dni.`);
+    n.dziennik.push(`⏳ ${imieINazwisko(z)} nie chce wracać do tematu przez ok. ${dni} dni.`);
   }
 }

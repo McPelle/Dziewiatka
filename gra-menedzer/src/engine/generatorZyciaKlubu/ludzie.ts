@@ -17,6 +17,7 @@ import { ZAWODY, ZAWODY_REGION, ZDROBNIENIA } from "../generatorSwiata/slowniki"
 import { roleDlaPoziomu } from "../sztab";
 import type { Klub, Pracownik, RolaSztabu, StanGry } from "../types";
 import type { CharakterZycia, GrupaOsob, OsobaKlubu, RolaZycia, StanZyciaKlubu, SzczebelZycia } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 export const szczebelZycia = (poziom: number): SzczebelZycia =>
   poziom <= 2 ? "elita" : poziom === 3 ? "centralny" : poziom === 4 ? "trzecia" : poziom <= 6 ? "regionalny" : "gminny";
@@ -219,7 +220,7 @@ function zbudujWlasciwie(s: StanGry, k: Klub, zm: Record<string, string>): Osoba
   if (k.id === s.mojKlub && k.sztab) {
     for (const [rola, p] of Object.entries(k.sztab) as [RolaSztabu, Pracownik | undefined][]) {
       if (!p) continue;
-      const dna = p.dna ?? dnaOsoby("sztab", p.id ?? `${p.imie} ${p.nazwisko}`);
+      const dna = p.dna ?? dnaOsoby("sztab", p.id ?? `${imieINazwisko(p)}`);
       const plec = /a$/.test(p.imie) && !/^(Kuba|Barnaba|Kosma)$/.test(p.imie) ? "K" : "M";
       out.push({ id: `p:${p.id ?? `${p.imie}|${p.nazwisko}`}`, imie: p.imie, nazwisko: p.nazwisko, plec, wiek: p.wiek ?? 45, rola, grupa: "sztab", funkcja: funkcjaRoli(rola, sz, wl, plec), dna, potocznie: `${plec === "K" ? "pani" : "pan"} ${p.nazwisko}`, charakter: dopasujPlec(charakterZycia(s, rola, dna, p.wiek ?? 45, k.poziom), plec), zrodlo: "sztab" });
     }
@@ -275,4 +276,4 @@ function nowa(s: StanGry, k: Klub, rola: RolaZycia, i: number, sz: SzczebelZycia
 
 /** Pomocnicze: osoba po roli (pierwsza). */
 export const wRoli = (osoby: OsobaKlubu[], rola: RolaZycia) => osoby.find((o) => o.rola === rola);
-export const pelneImie = (o: Pick<OsobaKlubu, "imie" | "nazwisko">) => `${o.imie} ${o.nazwisko}`.trim();
+export const pelneImie = (o: Pick<OsobaKlubu, "imie" | "nazwisko">) => `${imieINazwisko(o)}`.trim();

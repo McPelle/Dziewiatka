@@ -10,6 +10,7 @@ import type { StanGry } from "../types";
 import { godzinaMeczuRealna } from "./godziny";
 import { planWyjazdu } from "./podroz";
 import { poraRoku, type PoraRoku } from "./pora";
+import { imieINazwisko } from "../odmiana";
 
 export type CelWpisu = "transfery" | "sklad" | "klub";
 export interface WpisDnia { ikona: string; tekst: string; gdzie?: CelWpisu; pilne?: boolean }
@@ -47,7 +48,7 @@ export function coDzisWaznePodsumowanie(s: StanGry): Dzisiaj | null {
   const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const dd = `${String(data.getDate()).padStart(2, "0")}.${String(data.getMonth() + 1).padStart(2, "0")}`;
   const urodz = kadra.filter((z) => dataUrodzenia(z, s.sezon).startsWith(dd));
-  if (urodz.length) wpisy.push({ ikona: "🎂", tekst: `Urodziny: ${urodz.map((z) => { const r = Number(dataUrodzenia(z, s.sezon).slice(6)); return `${z.imie} ${z.nazwisko} (${data.getFullYear() - r} l.)`; }).join(", ")} — tort w szatni po treningu.` });
+  if (urodz.length) wpisy.push({ ikona: "🎂", tekst: `Urodziny: ${urodz.map((z) => { const r = Number(dataUrodzenia(z, s.sezon).slice(6)); return `${imieINazwisko(z)} (${data.getFullYear() - r} l.)`; }).join(", ")} — tort w szatni po treningu.` });
   // nieobecni z powodów życiowych (bez kontuzji i kartek — te pokazuje lista spraw)
   const nied = kadra.filter((z) => s.niedostepni?.[z.id]);
   if (nied.length) wpisy.push({ ikona: "🧳", tekst: `Niedostępni: ${nied.slice(0, 5).map((z) => `${z.nazwisko} — ${s.niedostepni[z.id].replace(/^[^\p{L}]+/u, "").replace(/^Extranet:\s*/, "")}`).join("; ")}${nied.length > 5 ? ` (+${nied.length - 5})` : ""}.`, gdzie: "sklad" });

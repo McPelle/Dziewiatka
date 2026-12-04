@@ -7,7 +7,7 @@
 // Kluby szczebla centralnego (udokumentowana prawdziwa historia) NIE dostają zmyślonych legend, rekordów ani sezonów.
 import { jestDerby } from "../derby";
 import { dorobekWKlubie } from "../muzeum";
-import { dopKlubu, dopOsoby, narzKlubu, narzOsoby, zKlubem, zZe } from "../odmiana";
+import { dopKlubu, dopOsoby, narzKlubu, narzOsoby, zKlubem, zZe, imieINazwisko } from "../odmiana";
 import { odm } from "../losuj";
 import type { Klub, Pozycja, StanGry } from "../types";
 import { wspolrzedneMiasta, odlegloscMiast } from "../../data/miasta";
@@ -397,9 +397,9 @@ function generujHistorie(s: StanGry, k: Klub): HistoriaKlubu {
   // aktualni zawodnicy: najwięcej meczów / goli w barwach klubu (fakty gry)
   const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).map((z) => ({ z, d: dorobekWKlubie(z, k.nazwa) }));
   const najM = kadra.sort((a, b) => b.d.mecze - a.d.mecze)[0];
-  if (najM && najM.d.mecze > 0) rekordy.push({ etykieta: "Najwięcej meczów w obecnej kadrze", wartosc: String(najM.d.mecze), kto: `${najM.z.imie} ${najM.z.nazwisko}`, zrodlo: "gra" });
+  if (najM && najM.d.mecze > 0) rekordy.push({ etykieta: "Najwięcej meczów w obecnej kadrze", wartosc: String(najM.d.mecze), kto: `${imieINazwisko(najM.z)}`, zrodlo: "gra" });
   const najG = [...kadra].sort((a, b) => b.d.gole - a.d.gole)[0];
-  if (najG && najG.d.gole > 0) rekordy.push({ etykieta: "Najwięcej goli w obecnej kadrze", wartosc: String(najG.d.gole), kto: `${najG.z.imie} ${najG.z.nazwisko}`, zrodlo: "gra" });
+  if (najG && najG.d.gole > 0) rekordy.push({ etykieta: "Najwięcej goli w obecnej kadrze", wartosc: String(najG.d.gole), kto: `${imieINazwisko(najG.z)}`, zrodlo: "gra" });
 
   // ——— Wstęp ———
   const wstep = wstepKlubu(los, f, legendy, rywalizacje);
@@ -429,7 +429,7 @@ function wstepKlubu(los: Los, f: FaktyKlubu, legendy: Legenda[], ryw: Rywalizacj
   zd.push(`Mecze u siebie: ${f.stadion}${f.pojemnosc ? ` (${f.pojemnosc.toLocaleString("pl-PL")} miejsc)` : ""}.`);
   if (legendy.length) zd.push(los.z([
     `Kronika gry pamięta ${legendy.length === 1 ? "jedną legendę" : odm(legendy.length, "legendę", "legendy", "legend")} — na czele ${zZe(narzOsoby(legendy[0].osoba))}${legendy[0].przydomek ? ` „${legendy[0].przydomek}”` : ""}.`,
-    `Najstarsi kibice wciąż wspominają czasy, gdy w drużynie grał ${legendy[0].osoba.imie} ${legendy[0].osoba.nazwisko} (kronika gry).`,
+    `Najstarsi kibice wciąż wspominają czasy, gdy w drużynie grał ${imieINazwisko(legendy[0].osoba)} (kronika gry).`,
   ]));
   if (ryw[0]) zd.push(`Najbardziej elektryzują mecze ${zKlubem(ryw[0].nazwa)} — ${ryw[0].etykieta}${ryw[0].km != null ? `, ${ryw[0].km} km` : ""}.`);
   return zd.join(" ");

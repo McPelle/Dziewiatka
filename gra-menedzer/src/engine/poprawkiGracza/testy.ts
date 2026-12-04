@@ -16,8 +16,9 @@ import { limitTestow, ileTestowanych, mozeTesty, podpiszZTestow, raportTestu } f
 import { zlozOferte } from "../transfery";
 import type { StanGry, Zawodnik } from "../types";
 import { dzienGryP, intR, rngP, stanPoprawek, wiadomoscP, wybierzR } from "./stan";
+import { imieINazwisko } from "../odmiana";
 
-const nazw = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const nazw = (z: Zawodnik) => `${imieINazwisko(z)}`;
 const zl = (x: number) => `${Math.round(x).toLocaleString("pl-PL")} zł`;
 
 /** Status prawny zawodnika (do testów / podpisu) — krótkie punkty dla UI. */

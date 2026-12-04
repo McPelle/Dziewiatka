@@ -12,6 +12,7 @@ import { obserwatorRealny } from "./realniZpn";
 import { osobaGen, osobaRealna, type OpcjeObsady } from "./obsada";
 import { formaSedziego, stylZDna } from "./styl";
 import { DOP_KLASY, type OsobaObsady, type SedziaGen } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 export interface OcenaObserwatora { ocena: number; uwagi: string[]; etykieta: string; obserwator?: string; real: boolean }
 
@@ -33,10 +34,10 @@ function obserwator(s: StanGry, ziarno: string): string {
   if (real) return `obserwator kolegium ${daneZpnKadry(k).skrot}`;
   const byli = Object.values(k.osoby).filter((o) => o.obserwator);
   const los = new Los(k.ziarno, "obserwator", ziarno);
-  if (byli.length && los.szansa(0.7)) { const o = los.z(byli); return `${o.imie} ${o.nazwisko} (były sędzia ${DOP_KLASY[o.hist?.[o.hist.length - 1]?.k ?? o.klasa]})`; }
+  if (byli.length && los.szansa(0.7)) { const o = los.z(byli); return `${imieINazwisko(o)} (były sędzia ${DOP_KLASY[o.hist?.[o.hist.length - 1]?.k ?? o.klasa]})`; }
   const zpn = daneZpnKadry(k);
   const o = nowaOsoba(los, `obserwator:${k.zpn}:${los.int(0, 40)}`, { rokUr: s.sezon - los.int(48, 68), woj: zpn.woj });
-  return `${o.imie} ${o.nazwisko}`;
+  return `${imieINazwisko(o)}`;
 }
 
 /** Osoba z obsady wyniku (po imieniu i nazwisku): realna z list KS PZPN albo z kadry kolegium. */

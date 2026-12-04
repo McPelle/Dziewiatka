@@ -5,7 +5,7 @@
 import { haszDna, losDna } from "../dna";
 import { transferyKlubu, wpisyTransferow } from "../rejestrTransferow";
 import { rocznikZawodnika } from "../generatorTalentow/kategorie";
-import { dopKlubu } from "../odmiana";
+import { dopKlubu, imieINazwisko } from "../odmiana";
 import type { KatJun, LigaJun, StanGry, WierszJun, Zawodnik } from "../types";
 import { kronika, ksiega, legendaAkademii, stanAkademii } from "./stan";
 import { odejsciaPoSezonie, type FunkcjaEkwiwalentu } from "./umowy";
@@ -64,7 +64,7 @@ export function sezonAkademii(s: StanGry, dep: ZaleznosciRoku): void {
   if (!st.zdjecia.includes(s.sezon)) {
     st.zdjecia.push(s.sezon); if (st.zdjecia.length > 12) st.zdjecia = st.zdjecia.slice(-12);
     const kap = [...jun].sort((a, b) => (b.wiek - a.wiek) || (b.umiej - a.umiej))[0];
-    kronika(s, st, "📸", `Zdjęcie roczników ${lata(s.sezon)}: ${dzieciWSzkoleniu(k)} dzieci i juniorów, ${druz} drużyn dziecięcych i dwie juniorskie, na trybunie w meczowych strojach${kap ? `; w pierwszym rzędzie kapitan juniorów ${kap.imie} ${kap.nazwisko}` : ""}. Fotografia zawiśnie w klubowym korytarzu obok poprzednich.`, false);
+    kronika(s, st, "📸", `Zdjęcie roczników ${lata(s.sezon)}: ${dzieciWSzkoleniu(k)} dzieci i juniorów, ${druz} drużyn dziecięcych i dwie juniorskie, na trybunie w meczowych strojach${kap ? `; w pierwszym rzędzie kapitan juniorów ${imieINazwisko(kap)}` : ""}. Fotografia zawiśnie w klubowym korytarzu obok poprzednich.`, false);
   }
   // 6) złoty rocznik
   if (!st.zloty || s.sezon - st.zloty.sezon > 4) {
@@ -75,7 +75,7 @@ export function sezonAkademii(s: StanGry, dep: ZaleznosciRoku): void {
       const dobrzy = zs.filter((z) => z.potencjal >= prog);
       if (dobrzy.length >= 3) {
         st.zloty = { rocznik: rc, sezon: s.sezon };
-        kronika(s, st, "🌟", `„Złoty rocznik” ${rc}: ${dobrzy.map((z) => `${z.imie} ${z.nazwisko}`).join(", ")} — w klubie mówi się, że takiej grupy nie było od lat. Trenerzy prowadzą ich razem od orlików; kibice już pytają, kiedy zobaczą ich w pierwszej drużynie.`);
+        kronika(s, st, "🌟", `„Złoty rocznik” ${rc}: ${dobrzy.map((z) => `${imieINazwisko(z)}`).join(", ")} — w klubie mówi się, że takiej grupy nie było od lat. Trenerzy prowadzą ich razem od orlików; kibice już pytają, kiedy zobaczą ich w pierwszej drużynie.`);
         break;
       }
     }
@@ -87,17 +87,17 @@ export function sezonAkademii(s: StanGry, dep: ZaleznosciRoku): void {
     const staz = s.sezon - leg.od;
     if (leg.wiek >= 74 && r() < 0.5) {
       st.osoby = st.osoby.filter((o) => o !== leg);
-      kronika(s, st, "🎩", `Trener ${leg.imie} ${leg.nazwisko} po ${staz} latach kończy pracę z dziećmi. Przed meczem pierwszej drużyny szpaler z kilkunastu roczników, które wychował — od dawnych orlików z wąsami po tegorocznych skrzatów. Prezes zapowiada, że turniej młodzików będzie nosił jego imię.`);
+      kronika(s, st, "🎩", `Trener ${imieINazwisko(leg)} po ${staz} latach kończy pracę z dziećmi. Przed meczem pierwszej drużyny szpaler z kilkunastu roczników, które wychował — od dawnych orlików z wąsami po tegorocznych skrzatów. Prezes zapowiada, że turniej młodzików będzie nosił jego imię.`);
     } else if (staz > 0 && staz % 5 === 0) {
       const wych = Object.values(s.zawodnicy).filter((z) => z.wychowanek === k.nazwa && z.wiek >= 20).length;
-      kronika(s, st, "🎂", `${staz} lat pracy trenera ${leg.imie} ${leg.nazwisko} w akademii. ${wych ? `Przez jego ręce przeszło m.in. ${wych} dzisiejszych seniorów.` : "Wychował kilka pokoleń chłopców z okolicy."} Klub wręczył pamiątkową koszulkę z numerem ${staz}.`, false);
+      kronika(s, st, "🎂", `${staz} lat pracy trenera ${imieINazwisko(leg)} w akademii. ${wych ? `Przez jego ręce przeszło m.in. ${wych} dzisiejszych seniorów.` : "Wychował kilka pokoleń chłopców z okolicy."} Klub wręczył pamiątkową koszulkę z numerem ${staz}.`, false);
     }
   }
   // 8) wychowanek, który zrobił karierę, odwiedza akademię
   if (r() < 0.45) {
     const gwiazdy = Object.values(s.zawodnicy).filter((z) => z.wychowanek === k.nazwa && z.klubId && z.klubId !== k.id && z.wiek >= 22 && (s.kluby[z.klubId]?.poziom ?? 99) < k.poziom);
     const g = gwiazdy.sort((a, b) => b.umiej - a.umiej)[0];
-    if (g) kronika(s, st, "🤝", `${g.imie} ${g.nazwisko}, wychowanek, dziś w ${s.kluby[g.klubId!]?.nazwa ?? "większym klubie"}, odwiedził akademię w wakacje: trening z juniorami, autografy dla skrzatów i komplet piłek dla rocznika, w którym sam zaczynał.`, false);
+    if (g) kronika(s, st, "🤝", `${imieINazwisko(g)}, wychowanek, dziś w ${s.kluby[g.klubId!]?.nazwa ?? "większym klubie"}, odwiedził akademię w wakacje: trening z juniorami, autografy dla skrzatów i komplet piłek dla rocznika, w którym sam zaczynał.`, false);
   }
   // 9) transfery wychowanków w minionym sezonie (udział ze sprzedaży, ekwiwalenty)
   const tr = transferyWychowankow(s, k.nazwa, zakonczony).filter((w) => (w.k ?? 0) > 0 && w.od !== k.nazwa);

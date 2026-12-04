@@ -18,6 +18,7 @@ import { gminaKlubu, samorzadNazwa } from "./gminy";
 import { firmaDuza, firmaLokalna, firmaRoli } from "./firmy";
 import { KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA, PRAWA_TV, zPoziomu } from "./stawki";
 import type { BudzetKlubu, KodKosztu, KodPrzychodu, Pozycja, UmowaSponsorska } from "./typy";
+import { imieINazwisko } from "../odmiana";
 
 const u01 = (klucz: string) => (haszDna(klucz) % 100000) / 100000;
 const ogr = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -180,7 +181,7 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   // — przychody (pozycje planu) —
   const sam = samorzadNazwa(gmina);
   const wlOsoba = osobaWlasciciela(k);
-  const opisWlasciciela = wl === "inwestor" ? `właściciel: ${wlOsoba.imie} ${wlOsoba.nazwisko} (${firmaDuza(k.id, "wlasciciel").branza})`
+  const opisWlasciciela = wl === "inwestor" ? `właściciel: ${imieINazwisko(wlOsoba)} (${firmaDuza(k.id, "wlasciciel").branza})`
     : wl === "spolka" ? `spółka akcyjna (akcjonariusze: ${p <= 3 ? "inwestorzy prywatni i miasto" : "lokalni przedsiębiorcy"})`
     : wl === "samorzad" ? `${p <= 4 ? "spółka miejska" : "klub gminny"} — ${sam}`
     : "stowarzyszenie kultury fizycznej (zarząd społeczny)";

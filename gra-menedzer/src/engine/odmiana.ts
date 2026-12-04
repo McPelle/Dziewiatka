@@ -144,3 +144,8 @@ const bier1 = (w: string, nazw: boolean): string => {
   return nazw ? odmienNazwisko(w, 0) : odmienImie(w, 0);
 };
 export const bierOsoby = (o: Osoba) => o.kraj && o.kraj !== "Polska" ? `${o.imie} ${o.nazwisko}` : `${bier1(o.imie, false)} ${bier1(o.nazwisko, true)}`;
+
+/** „Jan Kowalski”, a dla zawodników z jednym członem (pseudonimy: Josema, Luquinhas — imie = "") samo „Josema” — bez podwójnej spacji. */
+export const imieINazwisko = (o: { imie?: string | null; nazwisko?: string | null }): string => [o.imie, o.nazwisko].filter(Boolean).join(" ");
+/** „J. Kowalski”; pseudonim bez inicjału („Josema”, nie „undefined. Josema”). */
+export const inicjalINazwisko = (o: { imie?: string | null; nazwisko?: string | null }): string => (o.imie ? `${o.imie[0]}. ${o.nazwisko ?? ""}`.trim() : o.nazwisko ?? "");

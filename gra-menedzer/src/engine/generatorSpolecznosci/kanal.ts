@@ -5,7 +5,7 @@
 // Determinizm: każdy wpis ma trwały klucz zdarzenia; los = (ziarno świata, klucz). Zdarzenia są przetwarzane od
 // najstarszego, z jedną pamięcią fraz na kanał, więc nowe wpisy omijają zwroty z poprzednich, a stare się nie zmieniają.
 import { haszDna } from "../dna";
-import { dopKlubu } from "../odmiana";
+import { dopKlubu, imieINazwisko } from "../odmiana";
 import { Generator, PamiecFraz, type WartoscSlotu } from "../generatorRozmow/gramatyka";
 import { imieP, klubP, miastoMs, nazwiskoP, odmL, wMiescie } from "../generatorRozmow/odmiana";
 import { zapewnijPamiecRozmow, type Echo } from "../generatorRozmow/pamiec";
@@ -29,7 +29,7 @@ const POZ: Record<string, [string, string]> = { BR: ["bramkarz", "bramkarza"], O
 const ORD_MS = ["", "pierwszym", "drugim", "trzecim", "czwartym", "piątym", "szóstym", "siódmym", "ósmym", "dziewiątym", "dziesiątym", "jedenastym", "dwunastym", "trzynastym", "czternastym", "piętnastym", "szesnastym", "siedemnastym", "osiemnastym", "dziewiętnastym", "dwudziestym"];
 const DNI = ["pon.", "wt.", "śr.", "czw.", "pt.", "sob.", "nd."];
 const WAGA_TONU: Record<Ton, number> = { zachwyt: 1, plus: 0.6, humor: 0.2, neutralny: 0, troska: -0.1, ironia: -0.35, zawod: -0.6, zlosc: -1 };
-const nz = (z?: Zawodnik) => (z ? `${z.imie} ${z.nazwisko}` : "");
+const nz = (z?: Zawodnik) => (z ? `${imieINazwisko(z)}` : "");
 const kwotaTxt = (k?: number) => (!k ? null : k >= 1e6 ? `${(k / 1e6).toFixed(1).replace(".", ",").replace(",0", "")} mln zł` : `${Math.round(k / 1000)} tys. zł`);
 const cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const nizszaLiga = (k: Klub) => k.poziom >= 6;
@@ -373,7 +373,7 @@ function postZawodnika(c: Ctx, los: Los, z: Zawodnik, rodzaj: string, kol: numbe
 export function autorZawodnik(s: StanGry, z: Zawodnik): Autor {
   const k = z.klubId ? s.kluby[z.klubId] : s.kluby[s.mojKlub];
   const a = autorKibic(s, 0, k, haszDna(z.id) % 1000, "mlody");
-  return { ...a, klucz: `zaw:${z.id}`, nick: `${z.imie} ${z.nazwisko}`, podpis: `${POZ[z.poz]?.[0] ?? "zawodnik"} ${k?.nazwa ?? ""}${z.numer ? ` · #${z.numer}` : ""}`, imie: z.imie, nazwisko: z.nazwisko, plec: "M", wiek: z.wiek, dna: z.dna ?? a.dna, awatar: "⚽", oficjalny: true, weryfikowany: (k?.poziom ?? 9) <= 3 || !!z.reprezentant,
+  return { ...a, klucz: `zaw:${z.id}`, nick: `${imieINazwisko(z)}`, podpis: `${POZ[z.poz]?.[0] ?? "zawodnik"} ${k?.nazwa ?? ""}${z.numer ? ` · #${z.numer}` : ""}`, imie: z.imie, nazwisko: z.nazwisko, plec: "M", wiek: z.wiek, dna: z.dna ?? a.dna, awatar: "⚽", oficjalny: true, weryfikowany: (k?.poziom ?? 9) <= 3 || !!z.reprezentant,
     styl: { ...a.styl, bezOgonkow: false, caps: false, male: false } };
 }
 
@@ -626,6 +626,6 @@ export function profileZawodnikow(s: StanGry, klubId = s.mojKlub): ProfilZawodni
     const obs = Math.round(baza * Math.pow(1.045, z.umiej - 50) * (z.wiek < 27 ? 1.3 : 0.9) * (z.reprezentant ? 3 : 1) * (0.4 + h * 1.4));
     const los = new Los("bioZ", z.id);
     const bio = [`${POZ[z.poz]?.[0] ?? "zawodnik"} ${k.nazwa}`, z.numer ? `#${z.numer}` : "", los.z(["⚽", "💪", "🙏", "", "Rodzina · piłka", "Dzień po dniu", "Praca, cierpliwość, gole"])].filter(Boolean).join(" · ");
-    return { id: z.id, nazwa: `${z.imie} ${z.nazwisko}`, handle: handle(`${z.imie}${z.nazwisko}${z.numer ?? ""}`), bio, obserwujacy: obs, weryfikowany: k.poziom <= 3 || !!z.reprezentant };
+    return { id: z.id, nazwa: `${imieINazwisko(z)}`, handle: handle(`${z.imie}${z.nazwisko}${z.numer ?? ""}`), bio, obserwujacy: obs, weryfikowany: k.poziom <= 3 || !!z.reprezentant };
   }).sort((a, b) => b.obserwujacy - a.obserwujacy);
 }

@@ -12,6 +12,7 @@ import { kosztPsychologa } from "./indywidualne";
 import { zapiszMigawkeTygodnia } from "./blizniak";
 import { nazwaCelu, opisCelu } from "./katalogUm";
 import { acwr, nowyLicznik, sprzatnijTrening, stanTreningu, type StanTreningu } from "./stan";
+import { imieINazwisko } from "../odmiana";
 
 const kluczTyg = (s: StanGry, data: Date) => { const d = new Date(data); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return `${s.sezon}-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; };
 const fmt = (d: Date) => `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -93,7 +94,7 @@ function raportTygodnia(s: StanGry, st: StanTreningu, data: Date): string | null
   const naj = [...sumUm.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
   if (naj.length) w.push(`🔬 Drużyna najbardziej poprawiła: ${naj.map(([kk, d]) => `${DEF_UM[kk].nazwa.toLowerCase()} (+${pl(d, 1)} łącznie)`).join(", ")}.`);
   const wyr = Object.entries(t.wyr).sort((a, b) => b[1] - a[1])[0];
-  if (wyr && s.zawodnicy[wyr[0]]) w.push(`⭐ Zawodnik tygodnia na treningach: ${s.zawodnicy[wyr[0]].imie} ${s.zawodnicy[wyr[0]].nazwisko}${wyr[1] > 1 ? ` (${wyr[1]} wyróżnienia)` : ""}.`);
+  if (wyr && s.zawodnicy[wyr[0]]) w.push(`⭐ Zawodnik tygodnia na treningach: ${imieINazwisko(s.zawodnicy[wyr[0]])}${wyr[1] > 1 ? ` (${wyr[1]} wyróżnienia)` : ""}.`);
   if (t.urazy) w.push(`🤕 Urazy na treningu: ${t.urazy}.`);
   if (t.kary) w.push(`📕 Kary z regulaminu: ${t.kary.toLocaleString("pl")} zł.`);
   if (t.koszt) w.push(`💸 Koszty treningu (obiekty${st.psycholog ? ", psycholog" : ""}): ${t.koszt.toLocaleString("pl")} zł.`);

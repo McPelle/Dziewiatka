@@ -26,6 +26,7 @@
 import { dateKolejki, kalendarzSzczebla, poniedzialekTygodnia } from "./kalendarz";
 import { losInt, szansa, zl } from "./losuj";
 import type { StanGry, Zawodnik } from "./types";
+import { imieINazwisko } from "./odmiana";
 
 export interface KartaZawodnika {
   potwierdzony: number;          // nr dnia, od którego zawodnik jest potwierdzony w Extranecie (uprawniony)
@@ -133,16 +134,16 @@ export function aktualizujExtranet(s: StanGry) {
     let k = e.karty[id];
     if (!k) {
       k = e.karty[id] = nowaKarta(s, z, dzis, start, nazwyKlubow);
-      if (k.itc) wiad(s, `🌍 ${z.imie} ${z.nazwisko} był ostatnio zarejestrowany za granicą (${k.itc.kraj}) — PZPN wystąpił przez FIFA TMS o certyfikat ITC${k.itc.maloletni ? " (zawodnik małoletni: wymagana zgoda FIFA — potrwa dłużej)" : ""}. Do czasu wydania nie może grać.`);
-      else if (!start && k.badaniaDo < dzis) wiad(s, `🩺 ${z.imie} ${z.nazwisko} nie ma ważnych badań lekarskich — umów badania (Extranet), inaczej nie wpiszesz go do protokołu.`);
+      if (k.itc) wiad(s, `🌍 ${imieINazwisko(z)} był ostatnio zarejestrowany za granicą (${k.itc.kraj}) — PZPN wystąpił przez FIFA TMS o certyfikat ITC${k.itc.maloletni ? " (zawodnik małoletni: wymagana zgoda FIFA — potrwa dłużej)" : ""}. Do czasu wydania nie może grać.`);
+      else if (!start && k.badaniaDo < dzis) wiad(s, `🩺 ${imieINazwisko(z)} nie ma ważnych badań lekarskich — umów badania (Extranet), inaczej nie wpiszesz go do protokołu.`);
     }
     if (k.badaniaTermin !== undefined && k.badaniaTermin < dzis) {
-      if (szansa(0.03) && !k.dodatkowe) { k.badaniaTermin = dzis + 4; k.dodatkowe = true; wiad(s, `🩺 ${z.imie} ${z.nazwisko}: lekarz skierował na dodatkowe badania (np. ECHO serca) — orzeczenie za kilka dni.`); }
+      if (szansa(0.03) && !k.dodatkowe) { k.badaniaTermin = dzis + 4; k.dodatkowe = true; wiad(s, `🩺 ${imieINazwisko(z)}: lekarz skierował na dodatkowe badania (np. ECHO serca) — orzeczenie za kilka dni.`); }
       else { k.badaniaDo = k.badaniaTermin + 1 + waznoscBadan(z); k.badaniaTermin = undefined; k.ostrzezony = undefined; k.dodatkowe = undefined; }
     }
     if (k.itc?.status === "oczekuje" && k.itc.decyzja <= dzis) {
       k.itc.status = !k.itc.maloletni && k.itc.decyzja - k.itc.wniosek >= 7 ? "tymczasowa" : "wydany";
-      itcWydane.push(`${z.imie} ${z.nazwisko}${k.itc.status === "tymczasowa" ? " (rejestracja tymczasowa — brak odpowiedzi związku w 7 dni)" : ""}`);
+      itcWydane.push(`${imieINazwisko(z)}${k.itc.status === "tymczasowa" ? " (rejestracja tymczasowa — brak odpowiedzi związku w 7 dni)" : ""}`);
       if (k.potwierdzony > dzis) k.potwierdzony = dzis;
     }
     // dział medyczny klubu zawodowego (albo kierownik drużyny z włączonym „auto") odnawia orzeczenia sam

@@ -6,6 +6,7 @@
 import { szansa } from "./losuj";
 import type { StanGry, Tlumacz, Zawodnik } from "./types";
 import { losInt, wybierz } from "./losuj";
+import { imieINazwisko } from "./odmiana";
 
 export type Jezyk = "pl" | "en" | "fr" | "es" | "pt" | "de" | "it" | "nl" | "uk" | "ru" | "cs" | "sk" | "hr" | "sr" | "hu" | "ro" | "tr" | "el" | "sv" | "ja";
 export const NAZWA_JEZYKA: Record<Jezyk, string> = {
@@ -123,7 +124,7 @@ export function wypowiedz(s: StanGry, z: Zawodnik | undefined, tekstPL: string, 
   const r = ROZMOWKI[j] ?? ROZMOWKI.en!;
   const jj: Jezyk = ROZMOWKI[j] ? j : "en";
   const t = tlumaczDla(s, j);
-  return { tekst: r[kat], tlumaczenie: o.oficjalnie ? `(tłumacz) ${tekstPL}` : PL[kat], glos: GLOS_JEZYKA[jj], jezyk: jj, poziom: pz, tlumacz: !!t, tlumaczNazwa: t ? `${t.imie} ${t.nazwisko}` : undefined };
+  return { tekst: r[kat], tlumaczenie: o.oficjalnie ? `(tłumacz) ${tekstPL}` : PL[kat], glos: GLOS_JEZYKA[jj], jezyk: jj, poziom: pz, tlumacz: !!t, tlumaczNazwa: t ? `${imieINazwisko(t)}` : undefined };
 }
 
 /** Jak dobrze zawodnik rozumie mowę trenera (0–1): polski, tłumacz klubowy, rodak tłumaczący w szatni. */
@@ -183,7 +184,7 @@ export function tydzienJezykow(s: StanGry): string[] {
   // sztab-cudzoziemcy też się uczą (wolniej niż zawodnicy, szybciej na kursie)
   for (const p of Object.values(k.sztab ?? {})) if (p && p.kraj && p.kraj !== "Polska" && (p.polski ?? 0) < 100) {
     const przed = p.polski ?? 0; p.polski = Math.min(100, przed + (s.kursPolskiego ? 0.9 : 0.35) * (["uk", "cs", "sk"].includes(jezykKraju(p.kraj)) ? 1.6 : 1));
-    if (przed < 55 && p.polski >= 55) wp.push(`🗣 ${p.imie} ${p.nazwisko} (sztab) prowadzi już zajęcia po polsku — pracuje na pełnych obrotach.`);
+    if (przed < 55 && p.polski >= 55) wp.push(`🗣 ${imieINazwisko(p)} (sztab) prowadzi już zajęcia po polsku — pracuje na pełnych obrotach.`);
   }
   for (const z of obcy) {
     const przed = polski(z), j = jezykZawodnika(z);
@@ -195,11 +196,11 @@ export function tydzienJezykow(s: StanGry): string[] {
     if (tlumaczDla(s, j)) tempo *= 0.9; // z tłumaczem mniej musi
     z.polski = Math.min(100, przed + tempo * (0.7 + Math.random() * 0.6));
     const po = z.polski;
-    if (przed < 25 && po >= 25) wp.push(`🗣 ${z.imie} ${z.nazwisko} (${NAZWA_JEZYKA[j]}) zaczyna mówić pierwsze zdania po polsku — łamanym, ale szatnia docenia!`);
-    if (przed < 55 && po >= 55) wp.push(`🗣 ${z.imie} ${z.nazwisko} dogada się już po polsku — na odprawach nie potrzebuje tłumaczenia.`);
-    if (przed < 80 && po >= 80) wp.push(`🇵🇱 ${z.imie} ${z.nazwisko} mówi płynnie po polsku! Udzielił pierwszego wywiadu bez tłumacza.`);
+    if (przed < 25 && po >= 25) wp.push(`🗣 ${imieINazwisko(z)} (${NAZWA_JEZYKA[j]}) zaczyna mówić pierwsze zdania po polsku — łamanym, ale szatnia docenia!`);
+    if (przed < 55 && po >= 55) wp.push(`🗣 ${imieINazwisko(z)} dogada się już po polsku — na odprawach nie potrzebuje tłumaczenia.`);
+    if (przed < 80 && po >= 80) wp.push(`🇵🇱 ${imieINazwisko(z)} mówi płynnie po polsku! Udzielił pierwszego wywiadu bez tłumacza.`);
     // aklimatyzacja: bez języka i bez rodaków — samotność, spadek morale
-    if (po < 25 && rodacy === 0 && !tlumaczDla(s, j)) { z.morale = Math.max(0, z.morale - 1.2); if (szansa(0.08)) wp.push(`😔 ${z.imie} ${z.nazwisko} czuje się wyobcowany — nie rozumie odpraw, je sam. Pomógłby kurs polskiego albo tłumacz.`); }
+    if (po < 25 && rodacy === 0 && !tlumaczDla(s, j)) { z.morale = Math.max(0, z.morale - 1.2); if (szansa(0.08)) wp.push(`😔 ${imieINazwisko(z)} czuje się wyobcowany — nie rozumie odpraw, je sam. Pomógłby kurs polskiego albo tłumacz.`); }
     else if (po < 25 && rodacy > 0) z.morale = Math.min(100, z.morale + 0.3);
   }
   return wp;

@@ -6,7 +6,7 @@ import { dorobekWKlubie, muzeumOdczyt } from "../muzeum";
 import type { Klub, StanGry } from "../types";
 import { hasz } from "./los";
 import type { Okazja } from "./typy";
-import { zKlubem } from "../odmiana";
+import { zKlubem, imieINazwisko } from "../odmiana";
 
 /** Numer meczu domowego klubu w sezonie i czy to pierwszy/ostatni mecz u siebie. */
 export function meczeDomowe(s: StanGry, k: Klub, kolejka: number): { pierwszy: boolean; ostatni: boolean; nr: number; ile: number } {
@@ -55,9 +55,9 @@ export function okazjeMeczu(s: StanGry, k: Klub, rywal: Klub, o: OpcjeOkazji = {
   }
   if (!o.wyjazd && dm.ostatni) {
     const leg = o.legenda ?? legendaNaPozegnanie(s, k);
-    if (leg) out.push({ typ: "pozegnanie_legendy", opis: `pożegnanie legendy — ${leg.imie} ${leg.nazwisko}`, waga: 0.98, legenda: leg });
+    if (leg) out.push({ typ: "pozegnanie_legendy", opis: `pożegnanie legendy — ${imieINazwisko(leg)}`, waga: 0.98, legenda: leg });
     out.push({ typ: "koniec_sezonu", opis: "ostatni mecz sezonu u siebie", waga: 0.5 });
-  } else if (o.legenda && !o.wyjazd) out.push({ typ: "pozegnanie_legendy", opis: `pożegnanie legendy — ${o.legenda.imie} ${o.legenda.nazwisko}`, waga: 0.98, legenda: o.legenda });
+  } else if (o.legenda && !o.wyjazd) out.push({ typ: "pozegnanie_legendy", opis: `pożegnanie legendy — ${imieINazwisko(o.legenda)}`, waga: 0.98, legenda: o.legenda });
   if (dm.pierwszy || kol === 0) out.push({ typ: "start_sezonu", opis: "pierwszy mecz sezonu", waga: 0.55 });
   if (o.puchar) out.push({ typ: "puchar", opis: `mecz pucharowy ${zKlubem(rywal.nazwa)}`, waga: rywal.poziom < k.poziom ? 0.85 : 0.45, rywal: rywal.nazwa });
   else if (rywal.poziom < k.poziom || ((rywal.renoma ?? 0) > 0.75 && (rywal.renoma ?? 0) > (k.renoma ?? 0) + 0.15)) out.push({ typ: "wielki_mecz", opis: `wielki mecz ${zKlubem(rywal.nazwa)}`, waga: 0.6, rywal: rywal.nazwa });

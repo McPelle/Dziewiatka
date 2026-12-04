@@ -12,6 +12,7 @@ import { badaniaCalejKadry } from "./extranet";
 import type { Intensywnosc, StanGry, Trening } from "./types";
 import { sparingZagraniczny } from "./poprawkiGracza/sparingZagr";
 import { obserwujTestowanych } from "./testy";
+import { imieINazwisko } from "./odmiana";
 import { generatorTreninguAktywny } from "./generatorTreningu/rozliczenie"; // urazy treningowe liczy generator (na sesję)
 
 export type RodzajAkt = "trening" | "regeneracja" | "wolne" | "wideo" | "sparing" | "integracja" | "zarzad" | "kibice" | "badania";
@@ -83,7 +84,7 @@ export function wykonajAktywnosc(s: StanGry, a: Aktywnosc, trening: () => string
       // intensywność: zmęczenie i ryzyko urazu na zajęciach
       const zm = a.intens === "intensywny" ? 5 : a.intens === "lekki" ? 0 : 2;
       for (const z of zdrowi) z.kondycja = Math.max(35, z.kondycja - zm);
-      if (a.intens === "intensywny" && !generatorTreninguAktywny()) for (const z of zdrowi) if (szansa(0.008 * (z.podatnosc ?? 1))) { z.kontuzja = losInt(1, 2); w.push(`🤕 Mocny trening: ${z.imie} ${z.nazwisko} naciągnął mięsień — ${z.kontuzja} kol. przerwy.`); }
+      if (a.intens === "intensywny" && !generatorTreninguAktywny()) for (const z of zdrowi) if (szansa(0.008 * (z.podatnosc ?? 1))) { z.kontuzja = losInt(1, 2); w.push(`🤕 Mocny trening: ${imieINazwisko(z)} naciągnął mięsień — ${z.kontuzja} kol. przerwy.`); }
       if (a.intens === "lekki") w.push("Lekkie zajęcia — mniejszy przyrost, ale świeże nogi.");
       return w;
     }
@@ -174,7 +175,7 @@ function sparingZKlubem(s: StanGry, a: Aktywnosc): string[] {
   for (const z of graja) {
     z.zgranie = Math.min(100, (z.zgranie ?? 70) + 2); z.forma = Math.max(-5, Math.min(5, z.forma + (gm > gr ? 0.4 : gm === gr ? 0.2 : -0.1)));
     z.kondycja = Math.max(45, z.kondycja - (a.graja === "pierwszy" ? 12 : 8));
-    if (szansa(0.01)) { z.kontuzja = losInt(1, 2); wp.push(`🤕 ${z.imie} ${z.nazwisko} doznał urazu w sparingu (${z.kontuzja} kol.).`); }
+    if (szansa(0.01)) { z.kontuzja = losInt(1, 2); wp.push(`🤕 ${imieINazwisko(z)} doznał urazu w sparingu (${z.kontuzja} kol.).`); }
   }
   // Pieniądze: gospodarz ma drobne wpływy z biletów, gość płaci za dojazd; gaża dla wyżej notowanego rywala.
   if (a.uSiebie !== false) { const wplyw = Math.round(Math.max(200, 20000 / Math.pow(2, k.poziom - 1)) * (r.poziom < k.poziom ? 1.6 : 1) / 100) * 100; k.kasa += wplyw; wp.push(`🎟 Bilety na sparing: +${wplyw.toLocaleString("pl")} zł.`); }
@@ -188,7 +189,7 @@ function sparingZKlubem(s: StanGry, a: Aktywnosc): string[] {
     s.raportySkauta ??= {};
     const wyr = ich.slice(0, ile);
     for (const z of wyr) s.raportySkauta[z.id] = sporzadzRaport(s, z, lvl, 1, (s.raportySkauta[z.id]?.obs ?? 0) + 1);
-    if (wyr.length) wp.push(`👀 U rywala wyróżnili się: ${wyr.map((z) => `${z.imie} ${z.nazwisko} (${z.pozS ?? z.poz}, ${z.wiek} l.)`).join(", ")} — raport w Sztab → Raporty skautów (oferta / umowa wstępna).`);
+    if (wyr.length) wp.push(`👀 U rywala wyróżnili się: ${wyr.map((z) => `${imieINazwisko(z)} (${z.pozS ?? z.poz}, ${z.wiek} l.)`).join(", ")} — raport w Sztab → Raporty skautów (oferta / umowa wstępna).`);
   }
   wp.push(`Zagrali: ${a.graja === "pierwszy" ? "podstawowy skład" : a.graja === "mieszany" ? "skład mieszany (po połowie)" : "głównie rezerwowi"} (${graja.length} zawodników) — mecz nie liczy się do statystyk ligowych.`);
   return wp;

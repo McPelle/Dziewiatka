@@ -4,6 +4,7 @@ import { NAZWISKA, NAZWISKA_GORALSKIE, NAZWISKA_KASZUBSKIE, NAZWISKA_MAZURSKIE, 
 import { haszDna } from "../dna";
 import type { Los } from "./los";
 import { IMIONA_K_MLODE, IMIONA_K_STARE, IMIONA_M_MLODE, IMIONA_M_SLASK, IMIONA_M_SREDNIE, IMIONA_M_STARE, ZDROBNIENIA } from "./slowniki";
+import { imieINazwisko } from "../odmiana";
 
 export interface OsobaSwiata {
   id: string;            // trwały klucz (klub + rola + nr) — też źródło DNA
@@ -53,4 +54,4 @@ export function nowaOsoba(los: Los, id: string, o: { rokUr: number; plec?: "M" |
 
 /** „pan Heniu” / „pani Basia” (forma, jaką mówi się na boisku). */
 export const potocznie = (o: OsobaSwiata) => `${o.plec === "K" ? "pani" : "pan"} ${o.zdrobnienie ?? o.imie}`;
-export const pelne = (o: Pick<OsobaSwiata, "imie" | "nazwisko">) => `${o.imie} ${o.nazwisko}`;
+export const pelne = (o: Pick<OsobaSwiata, "imie" | "nazwisko">) => `${imieINazwisko(o)}`;

@@ -18,6 +18,7 @@ import { koniecUmowy, wartosc, zakresUmiej } from "./swiat";
 import { wojKlubu } from "./regiony";
 import { liczbaSieci, najlepszyWolny, poMisjiSkauta, poziomSkautaSieci, premiaKontaktow, siecSkautow, skautMisji } from "./poprawkiGracza/siecSkautow";
 import type { FiltrSkauta, MisjaSkauta, PozycjaSzczegolowa, RaportSkauta } from "./types";
+import { imieINazwisko } from "./odmiana";
 
 /** Regiony skautingu: nazwa → lista krajów (undefined dla Polski). „Moje województwo" = sieć lokalnych skautów (C4). */
 export const REGIONY_SKAUT = ["Moje województwo", "Polska", "Europa Zachodnia", "Europa Środk.-Wsch.", "Ameryka Płd.", "Afryka"] as const;
@@ -127,7 +128,7 @@ export function zakonczMisjeJesliCzas(s: StanGry): void {
     const gem = nowi.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.potencjal - a.potencjal)[0];
     if (gem) {
       gem.potencjal = Math.min(99, gem.potencjal + losInt(4, 8));
-      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `💎 Odkrycie życia! Lokalny skaut wypatrzył wyjątkowy talent z regionu: ${gem.imie} ${gem.nazwisko} (${gem.wiek} l., ${gem.poz}, pot. ${Math.floor(gem.potencjal)}). Zakontraktuj, zanim zrobią to inni.` });
+      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `💎 Odkrycie życia! Lokalny skaut wypatrzył wyjątkowy talent z regionu: ${imieINazwisko(gem)} (${gem.wiek} l., ${gem.poz}, pot. ${Math.floor(gem.potencjal)}). Zakontraktuj, zanim zrobią to inni.` });
     }
   }
   s.skauting = undefined;
@@ -174,7 +175,7 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   const minW = !z.kraj || z.kraj === "Polska" ? 0 : wiekMinimalny(z); // Polak — rejestracja amatorska w akademii w każdym wieku (kontrakt zawodowy od 15 lat)
   if (z.wiek < minW) {
     const powod = !z.kraj ? "przepisy PZPN (pierwszy kontrakt od 15 lat)" : narodowoscKraju(z.kraj)?.ue ? "(UE: od 16 lat)" : "(spoza UE: od 18 lat)";
-    return `${z.imie} ${z.nazwisko} ma dopiero ${z.wiek} lat — ${powod}. Na razie go obserwujecie; podpiszecie, gdy dorośnie.`;
+    return `${imieINazwisko(z)} ma dopiero ${z.wiek} lat — ${powod}. Na razie go obserwujecie; podpiszecie, gdy dorośnie.`;
   }
   z.klubId = moj.id;
   z.kontraktTyp = doAkademii ? "amator" : moj.poziom <= 3 ? "polprofesjonalny" : "amator";
@@ -185,7 +186,7 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   przejscieDoKlubu(s, z, moj.nazwa);
   if (!doAkademii) nadajNumerNowemu(s, moj, z);
   s.odkryci = (s.odkryci ?? []).filter((x) => x !== id);
-  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}, pot. ${Math.floor(z.potencjal)}) ${doAkademii ? "dołącza do akademii" : "dołącza do kadry pierwszego zespołu"}!` });
+  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌟 ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}, pot. ${Math.floor(z.potencjal)}) ${doAkademii ? "dołącza do akademii" : "dołącza do kadry pierwszego zespołu"}!` });
   return null;
 }
 
@@ -418,7 +419,7 @@ function zakonczMisjeFiltr(s: StanGry): void {
     const najl = [...znalezieni].sort((a, b) => b.potencjal - a.potencjal)[0];
     const opis = `${f.pozycje?.length ? f.pozycje.map((p) => ETYKIETA_POZ[p]).join(", ") : f.pozycja === "dowolna" ? "wszystkie pozycje" : ETYKIETA_POZ[f.pozycja]}, ${f.wiekOd}–${f.wiekDo} l.`;
     s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: znalezieni.length
-      ? `🔎 Raport ${sk ? `skauta ${sk.imie} ${sk.nazwisko}` : "skauta"} (${region}, ${f.cel === "kluby" ? "zawodnicy z klubów" : f.cel === "wolni" ? "wolni zawodnicy" : "talenty"}: ${opis}) — ${znalezieni.length} nazwisk. Najciekawszy: ${najl.imie} ${najl.nazwisko}. Sztab → Skauting → Raporty.`
+      ? `🔎 Raport ${sk ? `skauta ${imieINazwisko(sk)}` : "skauta"} (${region}, ${f.cel === "kluby" ? "zawodnicy z klubów" : f.cel === "wolni" ? "wolni zawodnicy" : "talenty"}: ${opis}) — ${znalezieni.length} nazwisk. Najciekawszy: ${imieINazwisko(najl)}. Sztab → Skauting → Raporty.`
       : `🔎 Skaut wrócił z „${region}” (${opis}) — nikt nie spełnił kryteriów. Poluzuj filtr (wiek, OVR, cena).` });
   }
   przytnijTalenty(s);
@@ -447,10 +448,10 @@ export function analizaRywala(s: StanGry): string | null {
   const kadra = r.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.umiej - a.umiej);
   const tekst: string[] = [`📋 ${r.nazwa}: siła ~${Math.round(kadra.slice(0, 11).reduce((a, z) => a + z.umiej, 0) / Math.max(1, Math.min(11, kadra.length)))} OVR (Twoja: ~${Math.round(moj.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.umiej - a.umiej).slice(0, 11).reduce((a, z) => a + z.umiej, 0) / 11)}).`];
   const grozni = kadra.filter((z) => z.poz === "NAP" || z.poz === "POM").slice(0, 2);
-  if (grozni.length) tekst.push(`⚠️ Najgroźniejsi: ${grozni.map((z) => `${z.imie} ${z.nazwisko} (${z.pozS ?? z.poz}, ${odm(z.gole, "gol", "gole", "goli")})`).join(", ")}.`);
-  const br = kadra.find((z) => z.poz === "BR"); if (br && lvlS + lvlA >= 3) tekst.push(`🧤 Bramkarz: ${br.imie} ${br.nazwisko} — ${br.umiej >= (kadra[5]?.umiej ?? 0) ? "pewny punkt" : "słabszy punkt, strzelać z dystansu"}.`);
+  if (grozni.length) tekst.push(`⚠️ Najgroźniejsi: ${grozni.map((z) => `${imieINazwisko(z)} (${z.pozS ?? z.poz}, ${odm(z.gole, "gol", "gole", "goli")})`).join(", ")}.`);
+  const br = kadra.find((z) => z.poz === "BR"); if (br && lvlS + lvlA >= 3) tekst.push(`🧤 Bramkarz: ${imieINazwisko(br)} — ${br.umiej >= (kadra[5]?.umiej ?? 0) ? "pewny punkt" : "słabszy punkt, strzelać z dystansu"}.`);
   const kontuz = kadra.filter((z) => z.kontuzja > 0 || z.zawieszenie > 0).slice(0, 3);
-  if (kontuz.length) tekst.push(`🚑 Nie zagrają: ${kontuz.map((z) => `${z.imie} ${z.nazwisko}`).join(", ")}.`);
+  if (kontuz.length) tekst.push(`🚑 Nie zagrają: ${kontuz.map((z) => `${imieINazwisko(z)}`).join(", ")}.`);
   const seria = r.seria ?? 0; tekst.push(seria > 1 ? `📈 W formie (${odm(seria, "wygrana", "wygrane", "wygranych")} z rzędu).` : seria < -1 ? `📉 Bez formy (${odm(-seria, "porażka", "porażki", "porażek")} z rzędu).` : "➖ Forma w normie.");
   tekst.push(`🎯 Przewaga taktyczna w tym meczu: +${(1 + (lvlS + lvlA) * 0.4).toFixed(1)}% skuteczności.`);
   s.raportRywala = { klubId: rId, sezon: s.sezon, kolejka: s.kolejka, tekst };

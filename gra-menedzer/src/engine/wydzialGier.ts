@@ -7,7 +7,7 @@
 //    do Izby PZPN (zakaz transferów do spłaty) i mogą rozwiązać umowę z winy klubu; amatorzy po prostu odchodzą.
 // Uproszczenia gry: kwoty opłat orientacyjne wg szczebla; jedna kolejka ≈ tydzień.
 import type { StanGry, Wynik, Zawodnik } from "./types";
-import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { autoSklad, zagrajMecz } from "./mecz";
 import { ocenaObserwatora } from "./generatorSedziow/oceny";
 
@@ -59,7 +59,7 @@ export function poMeczuWydzial(s: StanGry, w: Wynik, ligaIdx: number, kolejka: n
   const techniczny = w.sedzia?.glowny && !w.sedzia.real && los() < 0.25; // realnym sędziom (KS PZPN) gra nie przypisuje błędów
   const pw = techniczny ? pick([{ p: "dopuścił do zmiany ponad limit regulaminowy", pr: 0.8 }, { p: "zakończył mecz przed upływem regulaminowego czasu gry", pr: 0.75 }, { p: "nie zarządził powtórzenia rzutu karnego mimo naruszenia przepisów przez bramkarza", pr: 0.4 }]) : pick(POWODY);
   const dowody = Math.round((0.35 + los() * 0.6) * 100) / 100;
-  const o: OkazjaProtestu = { id: `pr${s.sezon}_${kolejka}`, kolejka, liga: ligaIdx, rywal: rywalId, dom, wynik: `${my}:${oni}`, zawodnik: techniczny ? `sędzia ${w.sedzia!.glowny}` : `${z.imie} ${z.nazwisko}`, powod: pw.p, dowody, prawda: los() < pw.pr * (0.5 + dowody / 2), wazneDo: s.kolejka + 2, status: "mozliwy", oplata: oplataProtestu(mk.poziom) };
+  const o: OkazjaProtestu = { id: `pr${s.sezon}_${kolejka}`, kolejka, liga: ligaIdx, rywal: rywalId, dom, wynik: `${my}:${oni}`, zawodnik: techniczny ? `sędzia ${w.sedzia!.glowny}` : `${imieINazwisko(z)}`, powod: pw.p, dowody, prawda: los() < pw.pr * (0.5 + dowody / 2), wazneDo: s.kolejka + 2, status: "mozliwy", oplata: oplataProtestu(mk.poziom) };
   W.protesty.unshift(o); W.protesty = W.protesty.slice(0, 10);
   msg(s, `📋 Kierownik drużyny po meczu ${zKlubem(rywal.nazwa)} (${o.wynik}): „${o.zawodnik} ${o.powod}”. Dowody: ${dowody >= 0.75 ? "mocne" : dowody >= 0.55 ? "średnie" : "słabe"}. Możesz złożyć protest do Wydziału Gier (opłata ${zl(o.oplata)}) — Więcej → Wydział Gier.`);
 }
@@ -142,16 +142,16 @@ export function tydzienWydzialu(s: StanGry) {
     const zawodowi = kadra.filter((z) => z.kontraktTyp !== "amator" && !(W.izba ?? []).some((x) => x.zawodnik === z.id));
     if (zawodowi.length && los() < 0.3) {
       const z = pick(zawodowi); (W.izba ??= []).push({ zawodnik: z.id, decyzja: s.kolejka + 2 });
-      msg(s, `📑 ${z.imie} ${z.nazwisko} złożył wniosek do Izby ds. Rozwiązywania Sporów Sportowych PZPN o zapłatę zaległości (ponad 2 miesiące).`);
+      msg(s, `📑 ${imieINazwisko(z)} złożył wniosek do Izby ds. Rozwiązywania Sporów Sportowych PZPN o zapłatę zaległości (ponad 2 miesiące).`);
     }
     const amatorzy = kadra.filter((z) => z.kontraktTyp === "amator");
-    if (amatorzy.length && los() < 0.2) { const z = pick(amatorzy); odejdz(s, z); msg(s, `🚪 ${z.imie} ${z.nazwisko} (umowa amatorska) odchodzi z klubu — „nikt nie płaci za dojazdy od dwóch miesięcy”.`); }
+    if (amatorzy.length && los() < 0.2) { const z = pick(amatorzy); odejdz(s, z); msg(s, `🚪 ${imieINazwisko(z)} (umowa amatorska) odchodzi z klubu — „nikt nie płaci za dojazdy od dwóch miesięcy”.`); }
   }
   for (const sp of W.izba ?? []) {
     if (sp.decyzja !== s.kolejka) continue;
     const z = s.zawodnicy[sp.zawodnik]; if (!z || z.klubId !== s.mojKlub) continue;
     if (!W.zakazTransferow) { W.zakazTransferow = true; msg(s, `⛔ Izba PZPN: nakaz zapłaty zaległości dla ${z.nazwisko} — do czasu spłaty klub ma ZAKAZ TRANSFERÓW (nie można rejestrować nowych zawodników).`); }
-    if (los() < 0.5) { odejdz(s, z); msg(s, `📄 ${z.imie} ${z.nazwisko} rozwiązał kontrakt z winy klubu (zaległości > 2 mies.) i odchodzi jako wolny zawodnik.`); }
+    if (los() < 0.5) { odejdz(s, z); msg(s, `📄 ${imieINazwisko(z)} rozwiązał kontrakt z winy klubu (zaległości > 2 mies.) i odchodzi jako wolny zawodnik.`); }
   }
 }
 

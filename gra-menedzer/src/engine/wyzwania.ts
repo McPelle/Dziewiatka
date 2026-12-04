@@ -3,6 +3,7 @@
 // (warunki natychmiastowej porażki) i na koniec sezonu (cel).
 import { jestDerby } from "./derby";
 import type { Klub, StanGry } from "./types";
+import { imieINazwisko } from "./odmiana";
 
 export type WynikWyzwania = "trwa" | "sukces" | "porazka";
 export interface StanWyzwania { id: string; klub: string; odSezonu: number; startPoziom: number; kadraStart: string[]; wynik?: WynikWyzwania; powod?: string; koniecSezon?: number }
@@ -42,7 +43,7 @@ export const WYZWANIA: DefWyzwania[] = [
   { id: "wychowankowie", nazwa: "Tylko swoi", ikona: "🏡", trudnosc: 2, sezony: 1,
     opis: "Żadnych transferów do klubu — gra tylko obecna kadra i wychowankowie z akademii. Cel: górna połowa tabeli IV ligi.",
     wybierzKlub: (s) => srodek(s, 5),
-    wTrakcie: (s, w) => { const k = s.kluby[s.mojKlub]; const obcy = k.zawodnicy.map((id) => s.zawodnicy[id]).find((z) => z && !w.kadraStart.includes(z.id) && z.wychowanek !== k.nazwa); return obcy ? `Do kadry dołączył ${obcy.imie} ${obcy.nazwisko} spoza klubu — zasada złamana.` : null; },
+    wTrakcie: (s, w) => { const k = s.kluby[s.mojKlub]; const obcy = k.zawodnicy.map((id) => s.zawodnicy[id]).find((z) => z && !w.kadraStart.includes(z.id) && z.wychowanek !== k.nazwa); return obcy ? `Do kadry dołączył ${imieINazwisko(obcy)} spoza klubu — zasada złamana.` : null; },
     koniecSezonu: (s) => { const h = ostatniaHist(s); const n = s.ligi[s.kluby[s.mojKlub].poziom - 1]?.kluby.length ?? 16; return h && (h.wynik === "awans" || h.wynik === "mistrz" || h.miejsce <= Math.ceil(n / 2)) ? "sukces" : "porazka"; } },
   { id: "twierdza", nazwa: "Twierdza", ikona: "🏰", trudnosc: 2, sezony: 1,
     opis: "Klub ze środka III ligi. Ani jednej porażki u siebie przez cały sezon.",

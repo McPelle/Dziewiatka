@@ -15,6 +15,7 @@ import { pojemnoscKlubu } from "../../src/data/pojemnosci";
 import { KSZTALTY_OSM, OBIEKTY_OSM } from "../../src/data/stadionyOsm";
 import { OTOCZENIE_OSM } from "../../src/data/otoczenieOsm";
 import { wojKlubu } from "../../src/engine/regiony";
+import { LIC_POJEMNOSC } from "../../src/engine/licencjaKlubu";
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
 const bezRez = (n: string) => n.replace(/\s+(II|III)(?=\s|$)/, "");
@@ -38,10 +39,13 @@ const L = {
   // obiekty (OSM)
   otoczenie: 0, boisko: 0, trybuny: 0, trybunyZadaszone: 0, boiskoBezTrybun: 0, bezObiektu: 0, bezNiczego: 0,
   // dane klubów
+  orliki: 0, licencja: 0,
   rok: 0, pojemnosc: 0, stadion: 0, adres: 0, brakRoku: 0, brakPojemnosci: 0, brakStadionu: 0, brakAdresu: 0, brakCzegokolwiek: 0,
 };
 const braki: { nazwa: string; miasto: string; woj: string; poziom: number; stadion?: string; adres?: string; brak: string[] }[] = [];
 const bledy: string[] = [];
+const uwagi: string[] = []; // do przeglądu (nie blokują)
+const licencja: string[] = []; // szczeble 1–4: pojemność poniżej wymogu licencji PZPN (licencjaKlubu.LIC_POJEMNOSC)
 for (const k of kluby.values()) {
   const n = k.nazwa; L.kluby++;
   const o = obiekt(n), ks = ksztalt(n), t = ot(n);
@@ -60,11 +64,13 @@ for (const k of kluby.values()) {
   if (brak.length) { L.brakCzegokolwiek++; braki.push({ ...k, brak }); }
   if (rok != null && (rok < 1880 || rok > 2026)) bledy.push(`rok ${rok}: ${n}`);
   if (poj != null && (poj <= 0 || poj > 60000)) bledy.push(`pojemność ${poj}: ${n}`);
-  if (o?.boisko && (o.boisko[0] < 40 || o.boisko[0] > 140 || o.boisko[1] < 25 || o.boisko[1] > 100)) bledy.push(`boisko ${o.boisko.join("×")}: ${n}`);
+  if (o?.boisko && (o.boisko[0] < 60 || o.boisko[1] < 35)) uwagi.push(`boisko jak orlik ${o.boisko.join("×")} m: ${n}`);
+  if (k.poziom <= 4 && (poj ?? 0) < LIC_POJEMNOSC[k.poziom - 1]) licencja.push(`${k.poziom}. szczebel, ${poj ?? "brak"} < ${LIC_POJEMNOSC[k.poziom - 1]} miejsc: ${n} (${k.stadion ?? "?"})`);
   if (ks && !ks.reczny) for (const [b, x] of Object.entries(ks.trybuny)) if (!x || !(x.u > 0)) bledy.push(`trybuna ${b} bez udziału: ${n}`);
 }
 for (const n of Object.keys(KSZTALTY_OSM)) if (!OBIEKTY_OSM[n]) bledy.push(`kształt bez obiektu: ${n}`);
 
+L.orliki = uwagi.length; L.licencja = licencja.length;
 const proc = (a: number) => `${((100 * a) / L.kluby).toFixed(1)}%`;
 const OPIS: [keyof typeof L, string][] = [
   ["kluby", "klubów w grze"], ["otoczenie", "z prawdziwym otoczeniem (OSM)"], ["boisko", "z geometrią boiska (OSM)"], ["trybuny", "z kształtem trybun (OSM)"],
@@ -85,6 +91,9 @@ console.log("\n  braki wg województw: rok / pojemność / stadion / adres");
 for (const [w, x] of [...wg].sort()) console.log(`    ${w.padEnd(22)} ${x.map((v) => String(v).padStart(4)).join(" ")}`);
 if (arg("--zapisz")) writeFileSync(arg("--zapisz")!, JSON.stringify(L, null, 1));
 if (arg("--braki")) writeFileSync(arg("--braki")!, JSON.stringify(braki));
+console.log(`\n  szczeble 1–4 poniżej wymogu pojemności licencji (${licencja.length}):`);
+for (const x of licencja) console.log("    · " + x);
+console.log(`\n  boiska wielkości orlika (${uwagi.length}) — obiekty.py --orliki szuka pełnowymiarowego boiska obok`);
 console.log(`\n  kontrola spójności: ${bledy.length} błędów`);
 for (const b of bledy.slice(0, 30)) console.log("    ✗ " + b);
 process.exit(bledy.length ? 1 : 0);

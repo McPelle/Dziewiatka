@@ -8,6 +8,7 @@ import { GWIAZDKI_CERT } from "./realia";
 import { legendaAkademii } from "./stan";
 import type { StanAkademii } from "./typy";
 import { rodzinaJuniora, szkolaJuniora } from "./zawodnik";
+import { imieINazwisko } from "../odmiana";
 
 /** Hak dla agenta sztabu: funkcja zwracająca mnożnik rozwoju juniora (≈0,85–1,2) z jakości sztabu akademii
  *  (np. trener przygotowania motorycznego młodzieży, psycholog, analityk akademii). Rejestracja raz, przy imporcie modułu sztabu. */
@@ -24,7 +25,7 @@ export function skladnikiRozwoju(s: StanGry, z: Zawodnik, st: StanAkademii | und
   const g = GWIAZDKI_CERT[st.cert.poziom];
   if (g) out.push({ nazwa: `certyfikat PZPN (${"★".repeat(g)})`, wplyw: g * 0.02 });
   const leg = legendaAkademii(st);
-  if (leg && z.wiek <= 16) out.push({ nazwa: `trener ${leg.imie} ${leg.nazwisko} (szkolił tu pokolenia)`, wplyw: 0.05 });
+  if (leg && z.wiek <= 16) out.push({ nazwa: `trener ${imieINazwisko(leg)} (szkolił tu pokolenia)`, wplyw: 0.05 });
   const mor = ((z.morale ?? 60) - 60) / 400;
   if (Math.abs(mor) >= 0.02) out.push({ nazwa: mor > 0 ? "dobre samopoczucie" : "słabe morale", wplyw: Math.round(mor * 100) / 100 });
   const sz = szkolaJuniora(s, z, st);

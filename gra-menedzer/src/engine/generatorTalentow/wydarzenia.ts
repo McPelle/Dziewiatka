@@ -14,7 +14,7 @@ import { rocznikKlubu, widocznosc, zuzyciZRocznika } from "./roczniki";
 import { kategoriaRocznika, etykietaKategorii, uRocznika } from "./kategorie";
 import type { KotwicaTalentu, WpisTalentu } from "./typy";
 import { um } from "../umiejetnosci";
-import { bierOsoby } from "../odmiana";
+import { bierOsoby, imieINazwisko } from "../odmiana";
 
 const MAX_WPISOW = 10;
 function wpisz(t: KotwicaTalentu, w: WpisTalentu) { (t.e ??= []).push(w); if (t.e.length > MAX_WPISOW) t.e = t.e.slice(-MAX_WPISOW); }
@@ -50,7 +50,7 @@ export function tydzienTalentow(s: StanGry): void {
     const z = s.zawodnicy[id]; const t = z?.tal;
     if (!z || !t || z.wiek > 21 || (z.mecze ?? 0) <= 0 || ma(t, "deb")) continue;
     wpisz(t, [s.sezon, "deb", String(z.wiek)]);
-    wiadomosc(s, `🎉 Debiut w seniorach! ${z.imie} ${z.nazwisko} (${z.wiek} l.) zagrał pierwszy mecz w pierwszym zespole — droga od ${t.sz ?? "podwórka"}${t.m ? ` (${t.m})` : ""} do seniorów ${k.nazwa}.`);
+    wiadomosc(s, `🎉 Debiut w seniorach! ${imieINazwisko(z)} (${z.wiek} l.) zagrał pierwszy mecz w pierwszym zespole — droga od ${t.sz ?? "podwórka"}${t.m ? ` (${t.m})` : ""} do seniorów ${k.nazwa}.`);
   }
   if (st.t != null && tydz - st.t < 3) return; // najwyżej jeden komunikat „młodzieżowy” na 3 tygodnie
   // turniej młodszych roczników (U-9 … U-13) — zimą hala, wiosną i jesienią turnieje gminne/szkolne
@@ -75,7 +75,7 @@ export function tydzienTalentow(s: StanGry): void {
     const kandydaci = Object.values(s.zawodnicy).filter((z) => z.tal?.pr && z.wiek <= 18 && z.klubId && z.klubId !== s.mojKlub && (!woj || wojKlubu(s.kluby[z.klubId] ?? { nazwa: "", miasto: "" }) === woj));
     if (kandydaci.length) {
       const z = wez(r, kandydaci); const kz = s.kluby[z.klubId!];
-      wiadomosc(s, `💬 W regionie głośno o ${z.wiek}-latku ${z.imie} ${z.nazwisko} z ${kz?.nazwa ?? "małego klubu"}${z.tal?.m ? ` (pochodzi z miejscowości ${z.tal.m})` : ""} — ${z.poz === "BR" ? "bramkarz" : "chłopak"}, który ${wez(r, ["podobno ogrywa seniorów na treningach", "strzelił w rundzie ponad dwadzieścia goli w juniorach", "był już na testach w dużej akademii", "trenuje z rocznikiem starszym o dwa lata"])}. Skauci dużych klubów już jeżdżą na jego mecze.`);
+      wiadomosc(s, `💬 W regionie głośno o ${z.wiek}-latku ${imieINazwisko(z)} z ${kz?.nazwa ?? "małego klubu"}${z.tal?.m ? ` (pochodzi z miejscowości ${z.tal.m})` : ""} — ${z.poz === "BR" ? "bramkarz" : "chłopak"}, który ${wez(r, ["podobno ogrywa seniorów na treningach", "strzelił w rundzie ponad dwadzieścia goli w juniorach", "był już na testach w dużej akademii", "trenuje z rocznikiem starszym o dwa lata"])}. Skauci dużych klubów już jeżdżą na jego mecze.`);
       st.pl = s.sezon; st.t = tydz;
     }
   }
@@ -85,7 +85,7 @@ export function tydzienTalentow(s: StanGry): void {
 export function komunikatOdkrycia(s: StanGry, z: Zawodnik): string {
   const t = z.tal;
   const ocena = t?.pr ? ". Trener akademii: „Takiego chłopaka nie mieliśmy od lat.” 💎" : z.potencjal - z.umiej >= 22 && z.potencjal >= 60 ? " — wygląda na duży talent! 🌟" : z.potencjal - z.umiej >= 14 && z.potencjal >= 45 ? " — obiecujący." : ".";
-  const kto = `${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.pozS ? ETYKIETA_POZ[z.pozS].toLowerCase() : z.poz}, pot. ${Math.floor(z.potencjal)})`;
+  const kto = `${imieINazwisko(z)} (${z.wiek} l., ${z.pozS ? ETYKIETA_POZ[z.pozS].toLowerCase() : z.poz}, pot. ${Math.floor(z.potencjal)})`;
   const koniec = (x: string) => `⚽ ${x}${ocena}${/[.!💎🌟]$/.test(ocena) ? "" : "."} Dołącza do akademii.`;
   if (!t) return koniec(`Skaut akademii wypatrzył na okolicznych boiskach ${kto}`);
   const r = losT(t.x, "odkrycie");
@@ -120,30 +120,30 @@ export function rocznyPrzegladTalentow(s: StanGry): void {
       const [cel] = t.zp;
       if (cel !== z.pozS && !(z.pozycjeDodatkowe ?? []).includes(cel) && (z.pozycjeDodatkowe?.length ?? 0) < 3) z.pozycjeDodatkowe = [...(z.pozycjeDodatkowe ?? []), cel];
       wpisz(t, [s.sezon, "zp", cel]);
-      if (mojZaw) wiadomosc(s, `🔄 ${z.imie} ${z.nazwisko} (${z.wiek} l.) przez lato przyuczał się do nowej roli: ${ETYKIETA_POZ[cel].toLowerCase()}. Trener: „Tam może dać nam więcej.”`);
+      if (mojZaw) wiadomosc(s, `🔄 ${imieINazwisko(z)} (${z.wiek} l.) przez lato przyuczał się do nowej roli: ${ETYKIETA_POZ[cel].toLowerCase()}. Trener: „Tam może dać nam więcej.”`);
     }
     // kadra wojewódzka (U-14…U-16) — dla wyróżniających się w roczniku
     if (z.wiek >= 13 && z.wiek <= 16 && z.potencjal >= 56 && !ma(t, "kw") && r() < (t.pr ? 0.8 : 0.35)) {
       const u = uRocznika(s.sezon, t.r);
       const swoj = z.klubId && wojKlubu(s.kluby[z.klubId] ?? { nazwa: "", miasto: "" }) === zpn.woj;
       wpisz(t, [s.sezon, "kw", `U-${u}`]);
-      if (mojZaw) wiadomosc(s, `🎽 ${z.imie} ${z.nazwisko} powołany do kadry ${swoj ? zpn.dop : "wojewódzkiej"} U-${u} na turniej kadr wojewódzkich.`);
+      if (mojZaw) wiadomosc(s, `🎽 ${imieINazwisko(z)} powołany do kadry ${swoj ? zpn.dop : "wojewódzkiej"} U-${u} na turniej kadr wojewódzkich.`);
     }
     // skok wzrostowy późno dojrzewających (16–17 lat)
     if (t.rw === "p" && z.wiek >= 16 && z.wiek <= 17 && !ma(t, "skok") && r() < 0.5) {
       const cm = zakres(r, 7, 13);
       wpisz(t, [s.sezon, "skok", String(cm)]);
-      if (mojZaw) wiadomosc(s, `📏 ${z.imie} ${z.nazwisko} wrócił z wakacji wyższy o ${cm} cm — „wreszcie przestał przegrywać pojedynki z rówieśnikami”.`);
+      if (mojZaw) wiadomosc(s, `📏 ${imieINazwisko(z)} wrócił z wakacji wyższy o ${cm} cm — „wreszcie przestał przegrywać pojedynki z rówieśnikami”.`);
     }
     // koniec statusu młodzieżowca (zawodnik pierwszego zespołu)
     if (mojZaw && !jestMlodziezowcem(z) && z.wiek <= 21 && !ma(t, "km") && s.kluby[moj]?.zawodnicy.includes(z.id)) {
       wpisz(t, [s.sezon, "km"]);
-      wiadomosc(s, `🧾 ${z.imie} ${z.nazwisko} nie jest już młodzieżowcem — od tego sezonu walczy o skład bez taryfy ulgowej.`);
+      wiadomosc(s, `🧾 ${imieINazwisko(z)} nie jest już młodzieżowcem — od tego sezonu walczy o skład bez taryfy ulgowej.`);
     }
     // kryzys juniora (rzadko; słaba ambicja) — wątek fabularny
     if (mojZaw && z.wiek >= 15 && z.wiek <= 17 && !ma(t, "kryz") && um(z, "ambic") <= 38 && r() < 0.12) {
       wpisz(t, [s.sezon, "kryz"]);
-      wiadomosc(s, `😕 ${z.imie} ${z.nazwisko} (${z.wiek} l.) rozmawiał z trenerem akademii o rzuceniu piłki — szkoła, koledzy, praca na wakacje. Warto dać mu minuty i trochę uwagi.`);
+      wiadomosc(s, `😕 ${imieINazwisko(z)} (${z.wiek} l.) rozmawiał z trenerem akademii o rzuceniu piłki — szkoła, koledzy, praca na wakacje. Warto dać mu minuty i trochę uwagi.`);
     }
   }
   // podsumowanie roczników akademii (klub gracza)

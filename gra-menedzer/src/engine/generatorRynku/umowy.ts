@@ -8,7 +8,7 @@ import { KALIBRACJA, zSzczebla } from "../kalibracja";
 import { cenaKupna, wyplacOdsprzedaz, wiadomosc } from "../sezon";
 import { dlugoscKontraktu, koniecUmowy, kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu, wartosc } from "../swiat";
 import { zapiszTransfer, type TypTransferu } from "../rejestrTransferow";
-import { dopKlubu, zKlubu } from "../odmiana";
+import { dopKlubu, zKlubu, imieINazwisko } from "../odmiana";
 import { zl } from "../losuj";
 import { jestAmatorem, zgodaNaZmiane } from "./amatorzy";
 import { profilAgenta } from "./agenci";
@@ -110,7 +110,7 @@ export function rozliczWykupyAI(s: StanGry, r: Rng): string[] {
     z.kontraktDo = koniecUmowy({ sezon: s.sezon + 1 }, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek);
     zapiszTransfer(s, z, wlasciciel.nazwa, kupiec.nazwa, "kupno", kw);
     const ob = z.wykup.obowiazek; z.wykup = undefined;
-    const t = `🔁 ${kupiec.nazwa} ${ob ? "wykupuje (obowiązek z umowy)" : "korzysta z opcji wykupu"} ${z.imie} ${z.nazwisko} ${zKlubu(wlasciciel.nazwa)} za ${zl(kw)}.`;
+    const t = `🔁 ${kupiec.nazwa} ${ob ? "wykupuje (obowiązek z umowy)" : "korzysta z opcji wykupu"} ${imieINazwisko(z)} ${zKlubu(wlasciciel.nazwa)} za ${zl(kw)}.`;
     if (wlasciciel.id === s.mojKlub) wiadomosc(s, `${t} Pieniądze trafiają do Waszej kasy.`); else out.push(t);
   }
   return out;
@@ -125,7 +125,7 @@ export function rozliczBonusy(s: StanGry, poSezonie = false): void {
     const spelniony = b.war === "awans" ? pl.poziom < b.pz : poSezonie && s.sezon === b.do && !!z && z.klubId === pl.id && (z.mecze ?? 0) >= (b.prog ?? 15);
     if (spelniony) {
       pl.kasa -= b.kw; dla.kasa += b.kw;
-      const co = b.war === "awans" ? `awans ${dopKlubu(pl.nazwa)}` : `${b.prog ?? 15} występów ${z ? `${z.imie} ${z.nazwisko}` : "zawodnika"}`;
+      const co = b.war === "awans" ? `awans ${dopKlubu(pl.nazwa)}` : `${b.prog ?? 15} występów ${z ? `${imieINazwisko(z)}` : "zawodnika"}`;
       if (dla.id === s.mojKlub) wiesc(s, "g", `💰 Bonus z umowy transferowej: ${co} — ${pl.nazwa} przelewa ${zl(b.kw)}.`, true);
       if (pl.id === s.mojKlub) wiesc(s, "g", `💸 Bonus z umowy transferowej dla ${dopKlubu(dla.nazwa)} (${co}): ${zl(b.kw)}.`, true);
       return false;

@@ -44,6 +44,8 @@ import { DL, SZ, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zu
 import { kartkiSztabuTeraz, oprawaMeczuLive, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
 import { jestSpiker, spikerDoliczony, spikerFrekwencja, spikerKarny, spikerKoniec, spikerPirotechnika, spikerPowitanie, spikerPrzerwa, spikerZmiana } from "../../engine/spiker";
 import { mow } from "./glos";
+import { widokMurawy } from "../../engine/murawa/hak";
+import { oprawaRozgrywek } from "../../engine/realizmMeczu/oprawaRozgrywek";
 import { blokTeraz, glebokoscZBloku, linieSpalonego, rotacjaZagrania, szerokoscZBloku } from "./silnikSymulacja3d";
 import { charakterBramkarza, postawaStylu, stylGry, type StylGry3D } from "./realizm3d/stylGry";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "./realizm3d/lawkaMeczu3d";
@@ -216,7 +218,10 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     if (!ust.lekka) composer.addPass(bokeh);
     composer.addPass(new OutputPass());
     // obiektyw TV po mapowaniu tonów: grading wg pory i pogody, winieta, rozmycie ruchu kamery, krople na szkle, grafika powtórki
-    const [kolTv1, kolTv2] = barwyKlubu(kd.nazwa);
+    // grafika powtórki w barwach ROZGRYWEK (engine/realizmMeczu/oprawaRozgrywek — ta sama paleta co belka wyniku MeczNaZywo/OprawaTV);
+    // bez oprawy (mecz świata reprezentacji, stary zapis) — barwy gospodarza jak dotąd
+    const oprR = (() => { if (zewn) return undefined; try { return oprawaRozgrywek(s, m); } catch { return undefined; } })();
+    const [kolTv1, kolTv2] = oprR ? [oprR.paleta.akcent, oprR.paleta.akcent2] : barwyKlubu(kd.nazwa);
     const obiektyw: ObiektywTV | undefined = tvObraz && !ust.lekka ? obiektywTV({ pogoda: ust.pogoda, pora: osw?.pora ?? (ust.noc ? "noc" : wieczor ? "zlota" : "dzien"), kol1: kolTv1 ?? "#c8102e", kol2: kolTv2 ?? "#ffffff", lekka: ust.lekka }) : undefined;
     if (tvObraz) { bloom.threshold = ust.noc ? 0.93 : 0.97; bloom.strength = ust.noc ? 0.6 : 0.2; } // obraz TV: kwitną światła (poświata HDR, LED), nie białe stroje
     if (obiektyw) { composer.addPass(obiektyw.pass); obiektyw.rozmiar(W() * renderer.getPixelRatio(), H() * renderer.getPixelRatio()); }
@@ -2042,6 +2047,11 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       } };
     const materialyMurawy: THREE.Material[] = []; // murawa PBR (zasoby/murawa.ts) — tańsza ścieżka shadera przy niskim FPS
     stad.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm) && mm.userData?.murawa) materialyMurawy.push(mm); });
+    // stan murawy klubu na dziś (engine/murawa — gracz: wzór koszenia, liczba pasów, zużycie z mapy boiska, śnieg, nawierzchnia);
+    // rywale bez pełnego stanu — obraz jak dotąd (null)
+    { const wm = (() => { try { return kdS === kd ? widokMurawy(s, kd.id, { mokro: ust.pogoda === "deszcz", wielki: !!derbyN || !!m.puchar }) : null; } catch { return null; } })();
+      if (wm) { const WZ: Record<string, "brak" | "pasy" | "kratka" | "kola" | "ukos"> = { szachownica: "kratka", romby: "ukos", pasyWzdluz: "pasy" };
+        for (const mm of materialyMurawy) ustawMurawe(mm, { wzor: WZ[wm.wzor] ?? (wm.wzor as "pasy"), pasy: wm.pasy, zuzycie: wm.zuzycie, sztuczna: wm.sztuczna, ...(wm.snieg > 0.3 ? { snieg: true } : {}) }); } }
     const zuzycieBaza = materialyMurawy.map((mm) => Number((mm.userData.murawa as Record<string, THREE.IUniform>)?.uZuz?.value ?? 0)); // zużycie przed meczem (z sezonu)
     // generator silnika: uchwyt audytu (no-op poza audytem) + cienie kontaktowe postaci jedną siatką instancjonowaną (1 wywołanie
     // zamiast osobnego krążka cienia pod każdą postacią; do tego plamki pod stopami, słabnące w powietrzu). Mapowanie tonów bez zmian (ACES).
