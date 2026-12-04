@@ -217,7 +217,7 @@ export function negocjujKontraktTrenera(s: StanGry, pensja: number, lata: number
   if (p.rundy >= 3) {
     p.status = "wycofana";
     wiadomosc(s, `🚪 Zarząd zerwał rozmowy o przedłużeniu kontraktu po ${p.rundy} rundach negocjacji. Po sezonie umowa wygaśnie.`);
-    return { status: "zerwane", tekst: `${agent}: „Przesadziliśmy — zarząd zerwał rozmowy. Po sezonie będziemy szukać nowego klubu."` };
+    return { status: "zerwane", tekst: `${agent}: „Przesadziliśmy — zarząd zerwał rozmowy. Po sezonie będziemy szukać nowego klubu.”` };
   }
   const kontraPensja = Math.round(Math.min(maxPensja, (pensja + p.pensja) / 2) / 100) * 100;
   const kontraLata = Math.min(lata, maxLata);
@@ -1212,7 +1212,7 @@ export function zagrajKolejke(s: StanGry) {
         // Reakcja mediów na głośny wynik.
         { const uS = w.dom === s.mojKlub, moje = uS ? w.gd : w.gg, ich = uS ? w.gg : w.gd, m = moje - ich;
           if (m >= 3) wiadomosc(s, wybierz([`📰 „${s.kluby[s.mojKlub].nazwa} w gazowym tempie!" — prasa chwali ${moje}:${ich}.`, `📰 Media: „Pokaz siły — ${moje}:${ich}. Kibice zachwyceni."`]));
-          else if (m <= -3) wiadomosc(s, wybierz([`📰 Prasa bezlitosna po ${moje}:${ich}: „Gdzie był ten zespół?"`, `📰 Media: „Blamaż — ${moje}:${ich}. Trener pod presją."`]));
+          else if (m <= -3) wiadomosc(s, wybierz([`📰 Prasa bezlitosna po ${moje}:${ich}: „Gdzie był ten zespół?”`, `📰 Media: „Blamaż — ${moje}:${ich}. Trener pod presją."`]));
           else if (derbyNazwa && m > 0) wiadomosc(s, `📰 „Derby nasze! ${s.kluby[s.mojKlub].nazwa} górą" — media świętują z kibicami.`); }
         // Kibice gości (sektor gości) — poza derbami/zgodami (te mają własne komunikaty).
         if (!derbyNazwa && !przyjaznNazwa && gosci >= 200) {
@@ -2786,8 +2786,8 @@ function nowySezonWlasciwy(s: StanGry) {
     if (d !== 0) {
       s.zaufanieKibicow = Math.max(0, Math.min(100, (s.zaufanieKibicow ?? 60) + d));
       wiadomosc(s, d > 0
-        ? `🏡 Kibice doceniają, że grają u Was „swoi" (${Math.round(u * 100)}% kadry to miejscowi/wychowankowie) — zaufanie +${d}.`
-        : `🧳 Trybuny narzekają: za dużo przyjezdnych, za mało „swoich" (${Math.round(u * 100)}% miejscowych) — zaufanie ${d}.`);
+        ? `🏡 Kibice doceniają, że grają u Was „swoi” (${Math.round(u * 100)}% kadry to miejscowi/wychowankowie) — zaufanie +${d}.`
+        : `🧳 Trybuny narzekają: za dużo przyjezdnych, za mało „swoich” (${Math.round(u * 100)}% miejscowych) — zaufanie ${d}.`);
     }
   }
 
@@ -2844,7 +2844,7 @@ function nowySezonWlasciwy(s: StanGry) {
       }
     } else if (w === "stowarzyszenie") {
       s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2); // klub społeczny — trybuny zawsze blisko
-      if (mk.kasa < 0) { const zb = tys(Math.min(-mk.kasa, baza * 0.2)); if (zb > 0) { mk.kasa += zb; wiadomosc(s, `🤝 Zrzutka kibiców ratuje budżet — społeczność zebrała ${zl(zb)}. „Nasz klub, nasza sprawa".`); } }
+      if (mk.kasa < 0) { const zb = tys(Math.min(-mk.kasa, baza * 0.2)); if (zb > 0) { mk.kasa += zb; wiadomosc(s, `🤝 Zrzutka kibiców ratuje budżet — społeczność zebrała ${zl(zb)}. „Nasz klub, nasza sprawa”.`); } }
       else if (s.sezon % 3 === 0) wiadomosc(s, `🧾 Walne zebranie członków stowarzyszenia zatwierdziło plan na sezon — skromnie, ale po swojemu.`);
     } else if (w === "inwestor") {
       const zastrzyk = tys(baza * 0.3);

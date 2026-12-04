@@ -155,7 +155,7 @@ export function aktualizujExtranet(s: StanGry) {
   if (kosztAuto > 0 || odnowione.length) { klub.kasa -= kosztAuto; wiad(s, `🩺 Dział medyczny odnowił badania okresowe: ${odnowione.join(", ")}${kosztAuto ? ` (${zl(kosztAuto)})` : ""}.`); }
   if (itcWydane.length) wiad(s, `✅ FIFA TMS: certyfikat ITC — ${itcWydane.join("; ")}. Zawodnik potwierdzony w Extranecie, może grać.`);
   if (wygasly.length) wiad(s, `⛔ Extranet: wygasły badania lekarskie — ${wygasly.join(", ")}. Do czasu nowego orzeczenia ${wygasly.length === 1 ? "nie może być wpisany" : "nie mogą być wpisani"} do protokołu meczowego.`);
-  if (wygasa.length) wiad(s, `🩺 Extranet: wkrótce wygasają badania lekarskie — ${wygasa.map((z) => `${z.nazwisko} (do ${dataZNr(e.karty[z.id].badaniaDo)})`).join(", ")}. Umów badania albo zaplanuj „Badania medyczne" w kalendarzu.`);
+  if (wygasa.length) wiad(s, `🩺 Extranet: wkrótce wygasają badania lekarskie — ${wygasa.map((z) => `${z.nazwisko} (do ${dataZNr(e.karty[z.id].badaniaDo)})`).join(", ")}. Umów badania albo zaplanuj „Badania medyczne” w kalendarzu.`);
   synchronizujNiedostepnych(s);
 }
 

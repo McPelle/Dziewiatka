@@ -100,15 +100,15 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
   // 5) Program „KLUB" (MSiT): wniosek zimą, decyzja wiosną — dla klubów amatorskich i półzawodowych.
   if (k.poziom >= 5 && r === pol - 1) {
     s.programKlub = { sezon: s.sezon, zlozony: true };
-    out.push(`🏛 Złożyliście wniosek do Programu „KLUB" Ministerstwa Sportu i Turystyki (wsparcie trenerów i sprzętu w małych klubach). Decyzja po ocenie formalnej — za kilka tygodni.`);
+    out.push(`🏛 Złożyliście wniosek do Programu „KLUB” Ministerstwa Sportu i Turystyki (wsparcie trenerów i sprzętu w małych klubach). Decyzja po ocenie formalnej — za kilka tygodni.`);
   }
   if (k.poziom >= 5 && r === Math.min(n - 1, pol + 3) && s.programKlub?.sezon === s.sezon && s.programKlub.zlozony) {
     const mlodziez = (k.juniorzy ?? []).length >= 5;
     s.programKlub.zlozony = false;
     if (szansa(mlodziez ? 0.7 : 0.5)) {
       const kw = Math.round((mlodziez ? wybierz([15000, 20000]) : 10000) * (k.poziom <= 5 ? 1 : k.poziom === 6 ? 0.7 : 0.45) / 500) * 500;
-      k.kasa += kw; out.push(`✅ Program „KLUB": przyznano ${zl(kw)} — na wynagrodzenia trenerów i sprzęt${mlodziez ? " (dodatkowo za szkolenie dzieci i młodzieży)" : ""}.`);
-    } else out.push(`❌ Program „KLUB": wniosek nie zmieścił się na liście rankingowej. Spróbujcie za rok — ministerstwo premiuje kluby z grupami młodzieżowymi.`);
+      k.kasa += kw; out.push(`✅ Program „KLUB”: przyznano ${zl(kw)} — na wynagrodzenia trenerów i sprzęt${mlodziez ? " (dodatkowo za szkolenie dzieci i młodzieży)" : ""}.`);
+    } else out.push(`❌ Program „KLUB”: wniosek nie zmieścił się na liście rankingowej. Spróbujcie za rok — ministerstwo premiuje kluby z grupami młodzieżowymi.`);
   }
 
   // 6) 1,5% podatku dla stowarzyszeń z OPP (niższe ligi) — wpływ wiosną.

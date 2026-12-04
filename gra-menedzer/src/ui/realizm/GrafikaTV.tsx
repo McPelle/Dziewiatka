@@ -8,11 +8,14 @@ import type { OprawaSzczebla } from "../../engine/realizmMeczu/typy";
 import { Herb } from "../Herb";
 import { barwyKlubu } from "../../data/barwy";
 import { K, st, CZCIONKA, web } from "../styl";
+import { BelkaRozgrywek } from "./OprawaTV";
+import type { OprawaRozgrywek } from "../../engine/realizmMeczu/oprawaRozgrywek";
 
 const skr = (n?: string) => (n ?? "").replace(/^(KS|MKS|GKS|LKS|TS|ŁKS|RKS|UKS|GLKS|MLKS|KP|AKS|SKS|OKS|CKS|MZKS|ZKS)\s+/i, "").slice(0, 3).toUpperCase();
 
 /** Belka wyniku w lewym górnym rogu obrazu (nie ma jej w radiu / relacji tekstowej). */
-export function BelkaTV({ s, m, prof, wynik }: { s: StanGry; m: MeczLive; prof: ProfilGrafikiTV; /** wynik do pokazania (gol odsłaniany dopiero po wpadnięciu piłki w 3D) */ wynik?: [number, number] }) {
+export function BelkaTV({ s, m, prof, wynik, opr }: { s: StanGry; m: MeczLive; prof: ProfilGrafikiTV; /** wynik do pokazania (gol odsłaniany dopiero po wpadnięciu piłki w 3D) */ wynik?: [number, number]; /** oprawa rozgrywek meczu (engine/realizmMeczu/oprawaRozgrywek) — belka w stylu ligi/pucharu/UEFA */ opr?: OprawaRozgrywek }) {
+  if (opr) return <BelkaRozgrywek s={s} m={m} o={opr} wynik={wynik} />;
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   if (prof.poziom === "brak") return null;
   if (prof.poziom === "amatorska") return (

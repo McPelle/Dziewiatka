@@ -180,7 +180,7 @@ export function tydzienKart(s: StanGry): string[] {
       const z = s.zawodnicy[g.id]; if (!z) continue;
       dodajKarte(s, snapshot(s, z, "kolejki", `Kolejka ${xi.kolejka} · ocena ${g.ocena.toFixed(1)}`, nrKolejki));
     }
-    if (nasi.length) out.push(`🃏 Karty „Zawodnik Kolejki": ${nasi.map((g) => `${g.imie} ${g.nazwisko}`).join(", ")} — nowe karty w albumie!`);
+    if (nasi.length) out.push(`🃏 Karty „Zawodnik Kolejki”: ${nasi.map((g) => `${g.imie} ${g.nazwisko}`).join(", ")} — nowe karty w albumie!`);
   }
 
   // 2) Zawodnik Miesiąca — z komunikatu silnika (sezon.ts → zawodnikMiesiaca) z tej kolejki
@@ -188,7 +188,7 @@ export function tydzienKart(s: StanGry): string[] {
     if (w.sezon !== s.sezon || w.kolejka !== s.kolejka || !w.tekst.startsWith("⭐ Zawodnik miesiąca:")) continue;
     const z = moj.zawodnicy.map((id) => s.zawodnicy[id]).find((x) => x && w.tekst.includes(`${x.imie} ${x.nazwisko} (`));
     if (z && dodajKarte(s, snapshot(s, z, "miesiaca", `Sezon ${s.sezon}, kolejka ${nrKolejki}`, nrKolejki)))
-      out.push(`🃏 Karta specjalna „Zawodnik Miesiąca": ${z.imie} ${z.nazwisko} (${Math.min(99, Math.round(z.umiej) + 2)} OVR)!`);
+      out.push(`🃏 Karta specjalna „Zawodnik Miesiąca”: ${z.imie} ${z.nazwisko} (${Math.min(99, Math.round(z.umiej) + 2)} OVR)!`);
   }
 
   // 3) Jednorazowe: debiutant, wychowanek, legenda
@@ -197,18 +197,18 @@ export function tydzienKart(s: StanGry): string[] {
     const ma = st.jednorazowe[id] ?? [];
     if (!ma.includes("debiutant") && z.mecze >= 1 && meczeWczesniej(z) === 0 && (z.meczeKariera ?? 0) <= z.mecze && z.wiek <= 23) {
       if (dodajKarte(s, snapshot(s, z, "debiutant", `Debiut w seniorach: sezon ${s.sezon}, ${z.wiek} l.`, nrKolejki)))
-        out.push(`🃏 Karta „Debiutant": ${z.imie} ${z.nazwisko} zadebiutował w seniorskiej piłce!`);
+        out.push(`🃏 Karta „Debiutant”: ${z.imie} ${z.nazwisko} zadebiutował w seniorskiej piłce!`);
     }
     if (!ma.includes("wychowanek") && z.mecze >= 1 && jestWychowankiem(s, z)) {
       if (dodajKarte(s, snapshot(s, z, "wychowanek", `Wychowanek ${moj.nazwa}`, nrKolejki)))
-        out.push(`🃏 Karta „Wychowanek": ${z.imie} ${z.nazwisko} — z akademii do pierwszego zespołu.`);
+        out.push(`🃏 Karta „Wychowanek”: ${z.imie} ${z.nazwisko} — z akademii do pierwszego zespołu.`);
     }
     const mk = z.meczeKariera ?? 0, gk = z.goleKariera ?? 0;
     const legenda = mk >= 300 || (jestWychowankiem(s, z) && mk >= 150) || gk >= 100;
     if (!ma.includes("legenda") && legenda) {
       const opis = gk >= 100 ? `${odm(gk, "gol", "gole", "goli")} w karierze` : `${odm(mk, "mecz", "mecze", "meczów")} w karierze`;
       if (dodajKarte(s, snapshot(s, z, "legenda", opis, nrKolejki)))
-        out.push(`🃏 Karta „Legenda": ${z.imie} ${z.nazwisko} (${opis}) — ikona klubu!`);
+        out.push(`🃏 Karta „Legenda”: ${z.imie} ${z.nazwisko} (${opis}) — ikona klubu!`);
     }
   }
   return out;

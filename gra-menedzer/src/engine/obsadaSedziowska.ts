@@ -121,7 +121,7 @@ export function obsadaPoMeczu(s: StanGry, w: Wynik | undefined, wiad: (t: string
     opis = `W ${g.min}. min gol ${z ? `${z.imie ? `${z.imie[0]}. ` : ""}${z.nazwisko}` : "zawodnika"} (${k?.nazwa}) padł — zdaniem ${rywal.nazwa} — z pozycji spalonej. Sędzia był sam, uznał bramkę; protesty ławki ${rywal.nazwa}.`;
   } else if (r < 0.65) {
     const k = wybierz([dom, gosc]);
-    opis = `${k.nazwa} miał anulowaną bramkę za „spalonego", którego — wg relacji z trybun — nie było. Sędzia bez asystentów z obsady musiał ocenić sytuację z kilkudziesięciu metrów.`;
+    opis = `${k.nazwa} miał anulowaną bramkę za „spalonego”, którego — wg relacji z trybun — nie było. Sędzia bez asystentów z obsady musiał ocenić sytuację z kilkudziesięciu metrów.`;
   }
   if (dom.id === s.mojKlub || gosc.id === s.mojKlub) wiad(`🚩 Obsada: tylko sędzia ${w.sedzia.glowny}, chorągiewki trzymali przedstawiciele klubów. ${opis}`);
 }

@@ -1032,7 +1032,7 @@ export function podpowiedzi(s: StanGry, m: MeczLive): string[] {
     const p = s.zawodnicy[id]; if (!p) continue;
     if (m.urazy.some((u) => u.id === id)) out.push(`🚑 ${nz(s, id)} gra z urazem — zmień go.`);
     else if (p.kondycja < 55) out.push(`🔋 ${nz(s, id)} opada z sił (${Math.round(p.kondycja)}%).`);
-    if (z.zolte.includes(id) && m.min > 30) out.push(`🟨 ${nz(s, id)} „jedzie na kartce" — uważaj na drugą żółtą.`);
+    if (z.zolte.includes(id) && m.min > 30) out.push(`🟨 ${nz(s, id)} „jedzie na kartce” — uważaj na drugą żółtą.`);
   }
   const pos = m.staty.posN ? m.staty.posD / m.staty.posN : 0.5;
   const naszePos = m.moja === "dom" ? pos : 1 - pos;

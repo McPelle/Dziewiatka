@@ -5,3 +5,4 @@ export { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, stanRealizmu, oprawaMec
 export { analizaMeczu, zapiszAnalize, analizaDlaWyniku, kartkiSztabuZMeczu, przebiegXg, skrotyMeczu, SIATKA_ZAW } from "./analiza";
 export { profilGrafikiTV, planszaSkladu, planszaStatystyk, zegarBelki, type ProfilGrafikiTV, type PlanszaSkladu, type PozycjaSkladu } from "./grafikaTV";
 export { zakazLawkiTeraz } from "./lawkaLive";
+export { oprawaRozgrywek, tozsamoscMeczu, stanBelki, planszaOtwarcia, tabelaNaZywo, pasekKolejki, strzelcyPlanszy, type OprawaRozgrywek, type TozsamoscRozgrywek, type Realizacja } from "./oprawaRozgrywek"; // oprawa transmisji wg rozgrywek (liga/runda/faza)

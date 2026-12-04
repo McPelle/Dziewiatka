@@ -240,11 +240,11 @@ export function przetworzNegocjacje(s: StanGry) {
           wiad(s, `✍️ ${nazwa(s, z)} przedłużył kontrakt do ${z.kontraktDo} (${zl(p.pensja)}/kol.).`); continue;
         }
         n.etap = n.wstepna ? "zakonczona" : "medyczne"; n.odpowiedz = dzis + 1;
-        n.dziennik.push(`🤝 ${z.agent ? `${z.agent}: „Mamy porozumienie"` : `${z.imie}: „Zgoda!"`} — ${n.wstepna ? "umowa wstępna podpisana" : "jutro badania medyczne"}.`);
+        n.dziennik.push(`🤝 ${z.agent ? `${z.agent}: „Mamy porozumienie”` : `${z.imie}: „Zgoda!”`} — ${n.wstepna ? "umowa wstępna podpisana" : "jutro badania medyczne"}.`);
         if (n.wstepna) { z.przyszlyKlub = { klubId: s.mojKlub, warunki: p }; wiad(s, `✍️ Umowa wstępna: ${nazwa(s, z)} przejdzie do Was latem za darmo (koniec jego kontraktu).`); }
       } else if (ocena >= 0.85 && n.rundyZaw < 3) {
         w.pensja = Math.round(((w.pensja + p.pensja) / 2) / 10) * 10; n.odpowiedz = dzis + 1e9;
-        n.dziennik.push(`↩ ${z.agent ?? z.imie}: „Za mało." Nowe oczekiwania: ${zl(w.pensja)}/kol. (runda ${n.rundyZaw}/3).`);
+        n.dziennik.push(`↩ ${z.agent ?? z.imie}: „Za mało.” Nowe oczekiwania: ${zl(w.pensja)}/kol. (runda ${n.rundyZaw}/3).`);
         wiad(s, `↩ ${z.agent ? `Agent ${dopOsoby(z)}` : nazwa(s, z)} odrzuca propozycję — oczekuje ${zl(w.pensja)}/kol. (do końca rozmów: ${odm(3 - n.rundyZaw, "runda", "rundy", "rund")}).`);
       } else {
         n.etap = "zerwana"; n.dziennik.push(`❌ ${z.agent ?? z.imie} zrywa rozmowy — warunki nie do przyjęcia.`);

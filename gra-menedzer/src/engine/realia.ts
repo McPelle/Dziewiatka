@@ -157,7 +157,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
   // #31 Bojkot dopingu po fatalnej serii.
   const gw = k as { _bojkot?: number; _ultimatum?: number };
   if ((k.seria ?? 0) >= 0) { gw._bojkot = undefined; gw._ultimatum = undefined; } // seria przerwana — znów możliwe
-  if ((k.seria ?? 0) <= -4 && kib < 45 && gw._bojkot == null && szansa(0.5)) { gw._bojkot = r; zmienKib(-2); out.push(`🤐 Kibice ogłaszają bojkot dopingu na najbliższym meczu: „Za postawę drużyny w ostatnich meczach". Na trybunach cisza, transparent na płocie.`); }
+  if ((k.seria ?? 0) <= -4 && kib < 45 && gw._bojkot == null && szansa(0.5)) { gw._bojkot = r; zmienKib(-2); out.push(`🤐 Kibice ogłaszają bojkot dopingu na najbliższym meczu: „Za postawę drużyny w ostatnich meczach”. Na trybunach cisza, transparent na płocie.`); }
   // #32 Dzień Dziecka (czerwiec) i Mikołajki z akademią (grudzień).
   if (r === n - 2 || r === pol - 2) { zmienKib(2); out.push(r === n - 2 ? `🎈 Dzień Dziecka na stadionie: turniej żaków, dmuchańce, autografy piłkarzy — nowe zapisy do akademii.` : `🎅 Mikołajki z akademią: piłkarze pierwszego zespołu rozdają prezenty najmłodszym adeptom.`); }
   // #37 Pożyczka od prezesa / sponsora przy zatorze płatniczym (zamiast zaległości wobec zawodników).
@@ -186,7 +186,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
   // #55 Wychowanek wraca na koniec kariery do macierzystego klubu (wolny zawodnik po wygaśnięciu kontraktu).
   if (r === 1) {
     const wr = Object.values(s.zawodnicy).find((x) => x.wychowanek === k.nazwa && x.klubId === null && x.wiek >= 31 && s.wolni.includes(x.id));
-    if (wr) out.push(`🏠 ${wr.imie} ${wr.nazwisko} (${wr.wiek} l.), wychowanek klubu, jest bez kontraktu i chce zakończyć karierę „u siebie" — oczekuje skromnych warunków (Transfery → Wolni).`);
+    if (wr) out.push(`🏠 ${wr.imie} ${wr.nazwisko} (${wr.wiek} l.), wychowanek klubu, jest bez kontraktu i chce zakończyć karierę „u siebie” — oczekuje skromnych warunków (Transfery → Wolni).`);
   }
   // #65 Premie za zwycięstwa w klasach A–C (zamiast pensji): zarząd wypłaca „za wygraną".
   if (wynik && klasaAC(s) && moje > ich) { const kw = 14 * (typMojejLigi(s) === "A" ? 60 : 40); k.kasa -= kw; for (const id of s.taktyka.sklad) { const x = s.zawodnicy[id]; if (x) x.morale = Math.min(100, x.morale + 1); } if (r % 5 === 0) out.push(`💵 Premia za zwycięstwo dla zespołu: ${zl(kw)} (w klasach A–C zawodnicy grają za premie meczowe).`); }
