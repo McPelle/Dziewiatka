@@ -53,7 +53,7 @@ for (const [kraj, kat] of Object.entries(KADRY_Z)) for (const [k, w] of Object.e
 for (const w of wpisyTransferow(s)) { licz("3. rejestr transferów (nowa gra)", w.od); licz("3. rejestr transferów (nowa gra)", w.do); }
 for (const d of Object.values(KARIERY_REALNE)) { for (const e of d.e ?? []) { licz("4. kariery (baza prawdziwa)", e.k); licz("4. kariery (baza prawdziwa)", e.z); } for (const j of d.j ?? []) licz("4. kariery (baza prawdziwa)", j[0]); }
 for (const z of Object.values(s.zawodnicy)) for (const k of z.kariera ?? []) licz("5. kariery zawodników świata", k.klub);
-for (const b of KLUBY_BAZA) licz("6. kluby europejskie (puchary)", b[1]);
+for (const b of KLUBY_BAZA) licz("6. kluby europejskie (puchary)", b[1], b[3]);
 for (const h of Object.values(HISTORIA)) for (const w of h.h) licz("7. kluby europejskie: kariery i wypożyczenia", w[0] as string);
 for (const d of Object.values(SZCZEGOLY)) for (const u of Object.values(d.uwagiKadry ?? {})) licz("7. kluby europejskie: kariery i wypożyczenia", u.wypozyczonyZ);
 for (const z of KLUBY_ZAGR) licz("8. sparingi z rywalami zagranicznymi", z.n);

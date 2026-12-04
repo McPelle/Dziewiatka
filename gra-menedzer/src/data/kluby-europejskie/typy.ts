@@ -52,6 +52,7 @@ export interface KlubEuropejski {
   zalozony?: number;
   barwy?: [string, string];  // [główna, dodatkowa] #rrggbb
   przydomek?: string;
+  herb?: string;             // klucz ORYGINALNEGO herbu (data/herbyObce.ts, np. „obcy-uefa-50051”) — brak = herb niepewny / niedostępny
   trener?: OsobaKlubuEuro;
   prezes?: OsobaKlubuEuro;
   kadra?: ZawodnikKlubuEuro[];

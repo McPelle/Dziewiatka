@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Image, Platform, View, type ImageSourcePropType } from "react-native";
 import { HERBY } from "../data/herby";
+import { HERBY_OBCE } from "../data/herbyObce";
 import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
 import { barwyKlubu } from "../data/barwy";
 import { rokZalozenia } from "../data/zalozenie";
@@ -25,6 +26,7 @@ export function kluczHerbu(klub: Pick<Klub, "nazwa" | "herb">): string | undefin
   const pierwsza = nazwaPierwszejDruzyny(klub.nazwa);
   if (pierwsza && HERB_PO_NAZWIE[pierwsza] && HERBY[HERB_PO_NAZWIE[pierwsza]]) return HERB_PO_NAZWIE[pierwsza];
   if (klub.herb && HERBY[klub.herb]) return klub.herb;
+  if (klub.herb?.startsWith("obcy-") && HERBY_OBCE[klub.herb]) { HERBY[klub.herb] = HERBY_OBCE[klub.herb]; return klub.herb; } // klub-gość z pucharów (oryginalny herb obcy)
   const k = HERB_PO_NAZWIE[klub.nazwa];
   return k && HERBY[k] ? k : undefined;
 }

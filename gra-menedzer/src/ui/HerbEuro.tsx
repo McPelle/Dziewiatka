@@ -23,8 +23,9 @@ export function EmblematRozgrywek({ rozgrywki, rozmiar = 30 }: { rozgrywki: Euro
  * Herb europejskiego rywala: oryginalny herb klubu, gdy gra go ma (ui/herbZNazwy.ts → data/herbyObce.ts, typ „plik”);
  * inaczej WŁASNA tarcza w prawdziwych barwach klubu, kształt spójny z herbami krajowymi (HerbGen.tsx).
  */
-export function HerbEuro({ rywal, rozmiar = 28 }: { rywal: Pick<EuroRywal, "nazwa" | "kolor" | "kolor2">; rozmiar?: number }) {
-  const h = herbDlaNazwy(undefined, rywal.nazwa);
+export function HerbEuro({ rywal, rozmiar = 28 }: { rywal: Pick<EuroRywal, "nazwa" | "kolor" | "kolor2"> & { kraj?: string; /** klucz oryginalnego herbu z danych klubu (data/kluby-europejskie) */ herb?: string }; rozmiar?: number }) {
+  if (rywal.herb) return <Herb klub={{ nazwa: rywal.nazwa, herb: rywal.herb } as Klub} rozmiar={rozmiar} />;
+  const h = herbDlaNazwy(undefined, rywal.nazwa, undefined, rywal.kraj); // kraj (kod lub polska nazwa) rozstrzyga „Arsenal”, „Rangers”…
   if (h.typ === "plik") return <Herb klub={{ nazwa: h.nazwa, herb: h.klucz } as Klub} rozmiar={rozmiar} />;
   // Wspólny generator z herbami krajowymi (HerbGen.tsx) — emblemat w barwach klubu.
   return <HerbGenerowany nazwa={rywal.nazwa} tlo={rywal.kolor} akcent={rywal.kolor2} rozmiar={rozmiar} />;

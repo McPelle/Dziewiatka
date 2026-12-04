@@ -79,12 +79,12 @@ export function podpiszOferte(s: StanGry, id: string): string | null {
 
 export function ustawObsluge(s: StanGry, poziom: "minimalna" | "standard" | "premium"): void { stanSponsoringu(s).obsluga = poziom; }
 
-/** Zasady reklam na strojach i stadionie dla klubu gracza (liga, STS Puchar Polski, UEFA) + prawo branż. */
+/** Zasady reklam na strojach i stadionie dla klubu gracza (liga, Puchar Polski, UEFA) + prawo branż. */
 export function przepisyReklam(s: StanGry) {
   const k = mojKlub(s)!; const sz = szczebelKlubu(s);
   const org = k.poziom === 1 ? "Ekstraklasa S.A." : k.poziom <= 4 ? "PZPN" : "ZPN";
   const liga = zasadyReklam({ rodzaj: "liga", poziom: k.poziom, nazwa: s.ligi?.[k.poziom - 1]?.nazwa ?? "", sezon: s.sezon, organizator: org } as never);
-  const pp = zasadyReklam({ rodzaj: "pucharPolski", poziom: k.poziom, nazwa: "STS Puchar Polski", sezon: s.sezon, organizator: "PZPN" } as never);
+  const pp = zasadyReklam({ rodzaj: "pucharPolski", poziom: k.poziom, nazwa: "Puchar Polski", sezon: s.sezon, organizator: "PZPN" } as never);
   const uefa = zasadyReklam({ rodzaj: "uefa", poziom: 1, nazwa: "UEFA", sezon: s.sezon, organizator: "UEFA", fazaUefa: "ligowa" } as never);
   const prawo = [
     "Wyroby tytoniowe i e-papierosy — całkowity zakaz reklamy i sponsoringu.",

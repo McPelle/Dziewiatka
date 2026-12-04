@@ -127,7 +127,7 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
     const dane = new Float32Array(N * 6); // x0, z0, x1, z1, faza, predkosc
     let los = 12345; const r = () => ((los = (los * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < N; i++) {
-      const x0 = (r() - 0.5) * 60, z0 = zMax + 26 + r() * 45, x1 = (r() - 0.5) * 24, z1 = zMax + 4;
+      const x0 = (r() - 0.5) * 50, z0 = zMax + 30 + r() * 85, x1 = (r() - 0.5) * 24, z1 = zMax + 4;
       dane.set([x0, z0, x1, z1, r(), 1.1 + r() * 0.6], i * 6);
       const q = r(); tul.setColorAt(i, q < 0.55 ? k1 : q < 0.75 ? k2 : ciemne[i % ciemne.length]);
     }
@@ -156,7 +156,8 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
     const b = (sx: number, sy: number, sz: number, m: THREE.Material, x: number, y: number, z: number, g: THREE.Object3D = w) => { const e = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); e.position.set(x, y, z); g.add(e); return e; };
     for (const x of [-6, -2, 2, 6]) { b(0.2, 2.6, 0.2, ciemneDrewno, x, 1.3, 1.2); b(0.2, 3.1, 0.2, ciemneDrewno, x, 1.55, -1.2); }
     const dach = b(13.2, 0.12, 3.2, blacha, 0, 2.95, 0); dach.rotation.x = -0.16;
-    for (let i = 0; i < 6; i++) b(12.6, 0.4, 0.06, drewno, 0, 0.35 + i * 0.45, -1.25); // ściana z desek
+    const deska2 = L(k.snieg ? 0xc9b394 : 0xb98a55);
+    for (let i = 0; i < 6; i++) b(12.6, 0.4, 0.06, i % 2 ? drewno : deska2, 0, 0.35 + i * 0.45, -1.25); // ściana z desek (dwa odcienie — widać deski)
     for (let i = 0; i < 2; i++) { b(12, 0.08, 0.35, drewno, 0, 0.5 + i * 0.45, -0.6 + i * 0.6); b(12, 0.45, 0.06, ciemneDrewno, 0, 0.27 + i * 0.45, -0.75 + i * 0.6); } // dwie ławki stopniowane
     // kontener-szatnia przy narożniku
     const kont = b(6, 2.6, 2.4, L(0x8a9aa6), -HX + 2, 1.3, zWiaty - 1, scena); void kont;
@@ -187,7 +188,7 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
       case "tunel": cam.position.set(Math.sin(t * 0.7) * 0.15, 1.7 + Math.abs(Math.sin(t * 5.5)) * 0.04, sg * lerp(HZ + 6, HZ - 6, g)); cel.set(0, 1.3, -sg * HZ * 0.4); fov = 55; break;
       case "wschod": cam.position.set(-kier.x * R * 0.45, lerp(3, 20, g), -kier.z * R * 0.45); cel.set(kier.x * R, 9, kier.z * R); fov = 48; break;
       case "greenkeeper": { const mx = lerp(-HX + 6, HX - 6, u); cam.position.set(mx - 4 + u * 2, 2.4, zPasa + 11); cel.set(mx + 1.5, 2.6, zPasa - 6); fov = 50; break; } // kosiarka w dolnej części kadru, pod logo
-      case "kibice": cam.position.set(lerp(-12, -4, g), 5.5, zMax + 32); cel.set(3, 1.4, zMax + 8); fov = 52; break; // nad tłumem idącym do bram
+      case "kibice": cam.position.set(lerp(-14, -4, g), 3.6, zMax + 92 - g * 10); cel.set(2, 7, zMax); fov = 46; break; // za tłumem idącym do bram, stadion w tle
       case "pustePoMeczu": cam.position.set(lerp(6, -6, g), lerp(2, 17, g), -sg * HZ * 0.55); cel.set(0, lerp(5, 3, g), glowna.z); fov = 52; break;
       case "jupitery": cam.position.set(HX * 0.55 - u * 6, 1.8, HZ * 0.75); cel.copy(pierwszaLampa).lerp(new THREE.Vector3(0, 2, 0), gladko(Math.max(0, (u - 0.55) / 0.45))); fov = 55; break;
       case "wiata": cam.position.set(lerp(-15, -9, g), 1.9, zWiaty + 12); cel.set(lerp(-2, 2, g), 1.5, zWiaty - 1); fov = 48; break; // od strony boiska: wiata, ławki, płot i drzewa

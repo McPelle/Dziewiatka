@@ -23,6 +23,10 @@ export interface SzczegolyKlubuEuro {
   /** udział w pucharach 2026/27 (LM/LE/LK; „faza ligowa” albo „wejście: <runda>”) — wg en.wikipedia (strony rozgrywek) */
   udzial: { puchar: "LM" | "LE" | "LK"; etap: string }[];
   pelnaNazwa?: string | null;
+  /** nazwa oficjalna (Wikidane P1448, w języku kraju), siedziba (P159), adres klubu (P6375), adres stadionu (P6375 + P281 / OSM addr:*) */
+  nazwaOficjalna?: string; siedziba?: string; adres?: string; adresStadionu?: string;
+  /** dodatkowe źródła (np. sztab z artykułu w innym języku) */
+  zrodlaDod?: string[];
   /** współczynnik klubowy UEFA (5 sezonów, stan z comp.uefa.com) i miejsce w rankingu */
   wspUefa?: number; pozUefa?: number;
   /** położenie stadionu (Wikidane P625) */

@@ -193,7 +193,7 @@ export function klubGoscia(s: StanGry, sz: SezonUefa, k: string): string {
   const tr = kl?.trener; const trWiek = tr?.dataUr ? sz.rok - Number(tr.dataUr.slice(0, 4)) : undefined;
   const klub = { id, poziom: 1, adres: "", nazwa: u.nazwa, skrot: u.nazwa.replace(/^(FC|AC|AS|SC|FK|NK|SK|KF|HNK|GNK)\s+/, "").slice(0, 3).toUpperCase(), miasto: kl?.miasto ?? "", zawodnicy: [], prawdziwy: false, pozaPiramida: true,
     renoma: Math.max(0.2, Math.min(1, 0.35 + (u.sila - 60) / 45)), kasa: 0, stadion: st.stadion, pojemnosc: st.pojemnosc, obiekty: { gastronomia: 0, parking: 0, sklep: 0 },
-    ...(kl?.zalozony ? { zalozony: kl.zalozony } : {}),
+    ...(kl?.zalozony ? { zalozony: kl.zalozony } : {}), ...(kl?.herb ? { herb: kl.herb } : {}), // oryginalny herb (data/herbyObce.ts)
     ...(tr?.nazwisko ? { trenerImie: tr.imie, trenerNazwisko: tr.nazwisko, trenerReal: true, trenerLicencja: "PRO", ...(tr.kraj ? { trenerKraj: tr.kraj } : {}), ...(trWiek ? { trenerWiek: trWiek } : {}), ...(tr.od ? { trenerOd: tr.od } : {}) } : {}) } as unknown as Klub;
   (klub as Klub & { goscUefa?: number; uefaKlucz?: string; kraj?: string; barwyUefa?: [string, string] }).goscUefa = sz.rok;
   Object.assign(klub, { uefaKlucz: k, krajUefa: krajN, ...(kl?.barwy ? { barwyUefa: kl.barwy } : {}) });

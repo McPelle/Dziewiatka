@@ -8,9 +8,7 @@
 import { dziennikarzeKlubu, type Dziennikarz } from "../generatorRozmow/konferencja";
 import { odm } from "../losuj";
 import { nazwiskoP } from "../generatorRozmow/odmiana";
-import { rodzajKlubu } from "../generatorSwiata/teksty";
-/** Audyt 2026: czasownik zgodny z rodzajem nazwy klubu („Legia zremisowała”, „Czarni pokonali”). */
-const czKl = (nazwa: string, m: string, mn: string) => { const r = rodzajKlubu(nazwa); return r === "mn" ? mn : r === "z" ? `${m}a` : r === "n" ? `${m}o` : m; };
+import { czKlubu as czKl } from "../audyt2026/rodzaj"; // Audyt 2026: „Legia zremisowała”, „Czarni pokonali”
 import { wMiesciePewny as wMiescie } from "../audyt2026/miejsce";
 import { dopKlubu, narzKlubu, zKlubem, zZe, imieINazwisko, bierKlubu } from "../odmiana";
 import { tabelaLigi } from "../swiat";

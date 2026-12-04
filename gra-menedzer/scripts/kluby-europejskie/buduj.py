@@ -35,7 +35,7 @@ def _j(n):
 
 SM, TJ, WW, KAR = _j("smaczki.json"), _j("trenerzy_jezyki.json"), _j("wzrost_wiki.json"), _j("kariera_wiki.json")  # smaczki.py, kity_jezyki.py, wzrost.py
 OSM = json.load(open(f"{B}/osm_euro.json")) if os.path.exists(f"{B}/osm_euro.json") else {}
-DOC, SZJ = _j("dociagnij.json"), _j("sztab_jezyki.json")  # dociagnij.py (P413, P1448/P159/P6375, wzrost/waga z kolejnych wiki), sztab_jezyki.py
+DOC, SZJ, OSMA = _j("dociagnij.json"), _j("sztab_jezyki.json"), _j("osm_adresy.json")  # + osm_adresy.py (OSM addr:*, położenie po nazwie)  # dociagnij.py (P413, P1448/P159/P6375, wzrost/waga z kolejnych wiki), sztab_jezyki.py
 DPOZ, DKL, DWZ, DWSP = DOC.get("pozycje", {}), DOC.get("kluby", {}), DOC.get("wzrost", {}), DOC.get("wspStadionow", {})
 # oryginalne herby obcych klubów (agent herbów: src/data/herbyObce.ts) — klucz „obcy-uefa-<id klubu UEFA>” albo dokładna nazwa
 _HO = open(os.path.join(G, "src", "data", "herbyObce.ts"), encoding="utf-8").read() if os.path.exists(os.path.join(G, "src", "data", "herbyObce.ts")) else ""
@@ -432,6 +432,8 @@ for k in L:
         sz["lat"], sz["lon"] = kw["coord"]
     if "lat" not in sz and DWSP.get(k["qid"]):  # artykuł stadionu w en.wikipedii (prop=coordinates)
         sz["lat"], sz["lon"] = DWSP[k["qid"]]
+    if "lat" not in sz and (OSMA.get("wsp") or {}).get(kid):  # OSM: obiekt stadionu po nazwie w kraju klubu
+        sz["lat"], sz["lon"] = OSMA["wsp"][kid]
     if "lat" not in sz:
         BRAKI["wspolrzedne"].append(kid)
     if s and s.get("opened"):
@@ -470,6 +472,10 @@ for k in L:
     sd = sd or (next(iter(dk.get("stadiony", {}).values())) if len(dk.get("stadiony", {})) == 1 else None)
     if sd and sd.get("adres"):
         sz["adresStadionu"] = sd["adres"] + (f", {sd['kod']}" if sd.get("kod") and sd["kod"] not in sd["adres"] else "")
+    elif (OSMA.get("adresy") or {}).get(kid):  # OSM addr:* obiektu stadionu
+        sz["adresStadionu"] = OSMA["adresy"][kid]
+    if "adresStadionu" not in sz:
+        BRAKI["adres_stadionu"].append(kid)
     sz["kity"] = {nr: {a: b for a, b in k["kit"][nr].items() if not a.startswith("_")} for nr in k["kit"]}
     sz["zrodla"] = {"dane": art, "wikidane": f"https://www.wikidata.org/wiki/{k['qid']}",
                     "stroje": [f"https://commons.wikimedia.org/wiki/File:Kit_body{st.get('pattern_b')}.png" for st in k["kit"].values() if st.get("pattern_b")]
@@ -614,6 +620,9 @@ with atom(os.path.join(D, "otoczenie.ts")) as f:
 for f, sc in _otwarte:
     os.replace(sc + ".tmp", sc)
 json.dump([{"id": kid, "lat": sz["lat"], "lon": sz["lon"]} for kid, sz in SZCZ.items() if "lat" in sz], open(f"{B}/osm_wej.json", "w"))
+_poz = {r["id"]: r for r in UZUP}
+json.dump([{"id": kid, "stadion": _poz[kid].get("stadion"), "miasto": _poz[kid].get("miasto"), "kraj3": kid[:3]} for kid, sz in SZCZ.items() if "lat" not in sz],
+          open(f"{B}/osm_braki.json", "w"), ensure_ascii=False)
 json.dump({"kluby": len(UZUP), "zawodnicy": sum(len(v) for v in KADRY.values()), "historia": len(HIST), "osm": len(ot),
            "braki": {a: b for a, b in BRAKI.items()}}, open(f"{B}/raport_buduj.json", "w"), ensure_ascii=False, indent=1)
 print("kluby", len(UZUP), "zawodnicy", sum(len(v) for v in KADRY.values()), "historia", len(HIST), "osm", len(ot))

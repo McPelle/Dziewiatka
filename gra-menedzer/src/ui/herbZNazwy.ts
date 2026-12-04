@@ -19,6 +19,7 @@ import { ALIASY_KLUBOW, HERBY_DODATKOWE, KLUBY_SPOZA_SWIATA } from "../data/herb
 import { HERBY_OBCE, HERB_OBCE_NAZWY, HERB_OBCE_NAZWY_KRAJ } from "../data/herbyObce";
 import { MIEJSCOWOSCI } from "../data/nazwy";
 import { narodowoscKraju } from "../data/narodowosci";
+import { KRAJE_UEFA_DANE } from "../data/kluby-europejskie/kraje";
 import type { Klub, StanGry } from "../engine/types";
 
 export type RodzajBezKlubu = "akademia" | "bezKlubu" | "nizsze" | "zagranica" | "praca" | "koniecKariery" | "reprezentacja";
@@ -80,6 +81,7 @@ function statyczne() {
   // oryginalne herby obcych klubów: klucz herbu → plik (Herb.tsx czyta HERBY), nazwa → klucz (bez nadpisywania herbów polskich)
   for (const k in HERBY_OBCE) if (!(k in HERBY)) HERBY[k] = HERBY_OBCE[k];
   const obce: Indeks = { dokl: new Map(), rez: new Map(), luz: new Map() };
+  for (const [n, kl] of Object.entries(HERBY_EURO_NAZWY)) if (HERBY[kl]) dodaj(obce, n, kl); // najpierw pewne dopasowania klubów pucharowych (id UEFA)
   for (const [n, kl] of Object.entries(HERB_OBCE_NAZWY)) if (HERBY[kl]) dodaj(obce, n, kl);
   // ta sama nazwa u klubów z różnych krajów („Barcelona” ESP/ECU) — herb tylko, gdy znany jest kraj klubu
   const obceKraj = new Map<string, Record<string, string>>();
@@ -118,6 +120,8 @@ function szukaj(ix: Indeks, k: string, luzno: boolean): string | undefined {
 /** Znaczniki drużyn rezerw / młodzieżowych, po których obcy klub dziedziczy herb pierwszej drużyny. Bez „Castilla/Atlètic/Jong/A”
  *  — u obcych klubów to bywa część nazwy innego klubu („Celtic Castilla”). */
 const REZ_OBCY = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19", "u20", "u21", "u23", "reserves", "res", "primavera", "juvenil", "youth", "academy", "akademia", "juniorzy", "mlodziez"]);
+/** Polska nazwa kraju UEFA (wielkimi literami) → kod („HISZPANIA” → „ESP”) — kraj rywala w pucharach to polska nazwa. */
+const KOD_UEFA = new Map(KRAJE_UEFA_DANE.map((k) => [k.nazwa.toUpperCase(), k.kod]));
 const bezRezObcy = (k: string) => k.split(" ").filter((x, i) => i === 0 || !REZ_OBCY.has(x)).join(" ");
 function szukajObcy(ix: Indeks, k: string): string | undefined {
   const d = ix.dokl.get(k); if (d) return d;
@@ -277,7 +281,7 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
     const h = szukaj(st.herb, k, false); if (h) return { typ: "plik", klucz: st.klucz[h], nazwa: h };
     const o = szukajObcy(st.obce, k); if (o) return { typ: "plik", klucz: o, nazwa: nn };
     const kk = (krajKlubu ?? kraj)?.trim().toUpperCase();
-    if (kk) { const d = st.obceKraj.get(k) ?? st.obceKraj.get(bezRezObcy(k)); const ok = d?.[kk]; if (ok && HERBY[ok]) return { typ: "plik", klucz: ok, nazwa: nn }; }
+    if (kk) { const d = st.obceKraj.get(k) ?? st.obceKraj.get(bezRezObcy(k)); const ok = d?.[kk] ?? d?.[KOD_UEFA.get(kk) ?? ""]; if (ok && HERBY[ok]) return { typ: "plik", klucz: ok, nazwa: nn }; }
     const z = st.spoza.get(k) ?? st.spoza.get(bezRezerwKlucz(k));
     // ten sam klub ma plik herbu pod pełną nazwą („Odra Wodzisław Śląski” ↔ „WTS Odra Wodzisław Śląski”) — herb przed emblematem
     if (z) { const hl = st.herb.luz.get(luznyKlucz(k)); if (hl) return { typ: "plik", klucz: st.klucz[hl], nazwa: hl }; }

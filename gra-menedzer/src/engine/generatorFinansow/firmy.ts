@@ -29,8 +29,8 @@ const BRANZE_LOKALNE: readonly { branza: string; wzory: readonly string[] }[] = 
 ];
 const NAZWY_WLASNE = [
   "Złoty Kłos", "Pod Lipą", "Kłosek", "Promyk", "Jutrzenka", "Pod Dębem", "Na Rogu", "Sąsiad", "Nadzieja", "Familia", "Rodzinna",
-  "Zielony Gaj", "Pod Kasztanem", "Słoneczko", "Wiarus", "Kmicic", "Bystrzak", "Zorza", "Polana", "Stokrotka", "Bratek", "Jaskółka",
-  "Pod Wierzbą", "Dobry Smak", "Złota Rybka", "Kogucik", "Mazurek", "Krakowiak", "Iskra", "Tęcza", "Pszczółka", "Na Skarpie",
+  "Zielony Gaj", "Pod Kasztanem", "Słoneczko", "Wiarus", "Kmicic", "Bystrzak", "Zorza", "Polana", "Konwalia", "Bratek", "Jaskółka",
+  "Pod Wierzbą", "Dobry Smak", "Złota Rybka", "Kogucik", "Mazurek", "Jarzębina", "Iskra", "Tęcza", "Pszczółka", "Na Skarpie",
 ];
 const NAZWISKA_FIRM = [
   "Nowak", "Wójcik", "Kowalczyk", "Mazur", "Krawczyk", "Kaczmarek", "Pawlak", "Michalak", "Sikora", "Baran", "Duda", "Wróbel",

@@ -115,6 +115,7 @@ function Stadion({ k }: { k: KlubEuroPelny }) {
       <WierszDanych pierwszy etyk="Stadion" wart={k.stadion ?? "—"} />
       <WierszDanych etyk="Pojemność" wart={k.pojemnosc ? liczba(k.pojemnosc) : "—"} />
       <WierszDanych etyk="Miasto" wart={k.miasto ?? "—"} />
+      {s?.adresStadionu ? <WierszDanych etyk="Adres" wart={s.adresStadionu} /> : null}
       {s?.otwarcie ? <WierszDanych etyk="Otwarty" wart={String(s.otwarcie)} /> : null}
       {s?.lat != null ? <WierszDanych etyk="Położenie" wart={`${s.lat.toFixed(4)}°, ${s.lon!.toFixed(4)}°`} /> : null}
       {u?.boisko ? <WierszDanych etyk="Boisko" wart={`${u.boisko.dl}×${u.boisko.sz} m${u.boisko.nawierzchnia ? ` · ${u.boisko.nawierzchnia === "grass" ? "trawa" : u.boisko.nawierzchnia}` : ""}`} /> : null}
@@ -206,7 +207,10 @@ function Dane({ k }: { k: KlubEuroPelny }) {
   const s = k.szczegoly;
   return (
     <View style={{ marginTop: 6 }}>
-      {s?.pelnaNazwa ? <WierszDanych pierwszy etyk="Pełna nazwa" wart={s.pelnaNazwa} /> : null}
+      {s?.nazwaOficjalna ? <WierszDanych pierwszy etyk="Nazwa oficjalna" wart={s.nazwaOficjalna} /> : null}
+      {s?.pelnaNazwa && s.pelnaNazwa !== s.nazwaOficjalna ? <WierszDanych pierwszy={!s?.nazwaOficjalna} etyk="Pełna nazwa" wart={s.pelnaNazwa} /> : null}
+      {s?.siedziba ? <WierszDanych etyk="Siedziba" wart={s.siedziba} /> : null}
+      {s?.adres ? <WierszDanych etyk="Adres" wart={s.adres} /> : null}
       <WierszDanych etyk="Kraj" wart={KRAJ.get(k.kraj) ?? k.kraj} />
       <WierszDanych etyk="Rok założenia" wart={k.zalozony ? String(k.zalozony) : "—"} />
       <WierszDanych etyk="Przydomek" wart={s?.przydomki?.join(" · ") || k.przydomek || "—"} />
@@ -214,7 +218,6 @@ function Dane({ k }: { k: KlubEuroPelny }) {
       {s?.wspUefa != null ? <WierszDanych etyk="Współczynnik UEFA" wart={`${s.wspUefa.toFixed(3)} pkt (${s.pozUefa}. miejsce)`} /> : null}
       {s?.udzial?.length ? <WierszDanych etyk="Puchary 2026/27" wart={[...new Set(s.udzial.map((u) => `${PUCHAR[u.puchar]} (${ETAP[u.etap] ?? u.etap})`))].join("; ")} /> : null}
       <Smaczki k={k} />
-      <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>Emblemat: własny znak gry w barwach klubu (nie kopia herbu).</Text>
     </View>
   );
 }
@@ -230,7 +233,7 @@ export function PodgladKlubuEuro({ nazwa, dzis }: { nazwa: string; dzis?: string
   return (
     <View style={{ marginTop: 8 }}>
       <View style={[st.wiersz, { alignItems: "center", gap: 10 }]}>
-        <HerbEuro rywal={{ nazwa: k.nazwa, kolor: k.barwy?.[0] ?? "#888888", kolor2: k.barwy?.[1] ?? "#ffffff" }} rozmiar={46} />
+        <HerbEuro rywal={{ nazwa: k.nazwa, kraj: k.kraj, kolor: k.barwy?.[0] ?? "#888888", kolor2: k.barwy?.[1] ?? "#ffffff", ...(k.herb ? { herb: k.herb } : {}) }} rozmiar={46} />
         <View style={{ flex: 1 }}>
           <Text style={[st.tekst, { fontWeight: "900", fontSize: 16 }]}>{k.nazwa}</Text>
           <Text style={st.maly}>{KRAJ.get(k.kraj) ?? k.kraj}{k.miasto ? ` · ${k.miasto}` : ""}{k.zalozony ? ` · zał. ${k.zalozony}` : ""}</Text>

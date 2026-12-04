@@ -600,6 +600,578 @@
 "przed": null
 },
 {
+"klub": "Kick Off Szczecin",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+115,
+75
+],
+"osm": "893082638",
+"przed": null
+},
+{
+"klub": "LKS Płowce/Stróże Małe",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+93,
+53
+],
+"osm": "611277355",
+"przed": null
+},
+{
+"klub": "Perła Rudnik",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+103,
+68
+],
+"osm": "1443556870",
+"przed": null
+},
+{
+"klub": "Sparta Bełchatów",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+82,
+67
+],
+"osm": "169712675",
+"przed": null
+},
+{
+"klub": "Szreniawa Nowy Wiśnicz",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "UKS Rozwój Iława",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+104,
+61
+],
+"osm": "336626357",
+"przed": null
+},
+{
+"klub": "Unia Ciechanowiec",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "Vielgovia Szczecin",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+113,
+72
+],
+"osm": "893082637",
+"przed": null
+},
+{
+"klub": "AS Nowy Dwór Gdański",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+108,
+64
+],
+"osm": "730662093",
+"przed": null
+},
+{
+"klub": "Bratniak Kraków",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+100,
+69
+],
+"osm": "74407159",
+"przed": null
+},
+{
+"klub": "Chruślice Nowy Sącz",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+92,
+47
+],
+"osm": "970992276",
+"przed": null
+},
+{
+"klub": "Cosmos Józefów",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "Dragoons Kraków",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+128,
+85
+],
+"osm": "43267214",
+"przed": null
+},
+{
+"klub": "Dynastia Gniew",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+109,
+66
+],
+"osm": "232799271",
+"przed": null
+},
+{
+"klub": "Dąbrowiak Dąbrówka",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+93,
+53
+],
+"osm": "1436189553",
+"przed": null
+},
+{
+"klub": "Dąbski KS Kraków",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+100,
+52
+],
+"osm": "672565454",
+"przed": null
+},
+{
+"klub": "Fairant Kraków",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+116,
+56
+],
+"osm": "1093461810",
+"przed": null
+},
+{
+"klub": "Gorc Ochotnica",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+108,
+70
+],
+"osm": "236991690",
+"przed": null
+},
+{
+"klub": "Iskra Zamość-Rynarzewo",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+100,
+65
+],
+"osm": "895308026",
+"przed": null
+},
+{
+"klub": "Jordania Sopot",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+86,
+59
+],
+"osm": "946820682",
+"przed": null
+},
+{
+"klub": "KS Dobroszów",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "KS Żychlin",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "LKS Trzciana 2000",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "Lotnik-1997 Poznań",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+111,
+70
+],
+"osm": "209279014",
+"przed": null
+},
+{
+"klub": "Morena Gdańsk",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+104,
+67
+],
+"osm": "222989210",
+"przed": null
+},
+{
+"klub": "Młoda Włocławianka Włocławek",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+109,
+72
+],
+"osm": "170304297",
+"przed": null
+},
+{
+"klub": "Ogrodnik II Chróścina Nyska/Czarnolas",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "Orzeł Trzcinna",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+92,
+51
+],
+"osm": "250615019",
+"przed": null
+},
+{
+"klub": "Perła Deszkowice",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+102,
+67
+],
+"osm": "551329664",
+"przed": null
+},
+{
+"klub": "Piast Namysłów",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+102,
+41
+],
+"osm": "674273833",
+"przed": null
+},
+{
+"klub": "Piast Nowosielce",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+102,
+59
+],
+"osm": "692375312",
+"przed": null
+},
+{
+"klub": "Polonia Luszowice",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+126,
+67
+],
+"osm": "173930481",
+"przed": null
+},
+{
+"klub": "Progres Warszawa",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+108,
+77
+],
+"osm": "27088876",
+"przed": null
+},
+{
+"klub": "Sercovia Koluszki",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+92,
+67
+],
+"osm": "38300095",
+"przed": null
+},
+{
+"klub": "Solar Władysławowo",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+112,
+74
+],
+"osm": "100026397",
+"przed": null
+},
+{
+"klub": "Sprint Wierzchowiska",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "Zatoka Gdańsk",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "Albertus Kraków",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+110,
+73
+],
+"osm": "131582594",
+"przed": null
+},
+{
+"klub": "Błękitni 1947 Tarnów",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+102,
+57
+],
+"osm": "177800676",
+"przed": null
+},
+{
+"klub": "Elektron Dobczyce",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "English Football Zakliczyn",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+105,
+66
+],
+"osm": "240889218",
+"przed": null
+},
+{
+"klub": "For Fun Lipnica Wielka",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+115,
+72
+],
+"osm": "206816428",
+"przed": null
+},
+{
+"klub": "Groń Bujaków",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+96,
+48
+],
+"osm": "1568277609",
+"przed": null
+},
+{
+"klub": "Hot Boys Wolbrom",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+98,
+49
+],
+"osm": "884032533",
+"przed": null
+},
+{
+"klub": "Iskra Tarnów",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+85,
+55
+],
+"osm": "191236080",
+"przed": null
+},
+{
+"klub": "KS Ryglice",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+100,
+57
+],
+"osm": "217887256",
+"przed": null
+},
+{
+"klub": "KS Tarnowiec",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+114,
+64
+],
+"osm": "357046910",
+"przed": null
+},
+{
+"klub": "MKKS Błędów",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+148,
+90
+],
+"osm": "287951046",
+"przed": null
+},
+{
+"klub": "Maratończyk Brzeźno",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "Piast Czchów",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+99,
+62
+],
+"osm": "402783092",
+"przed": null
+},
+{
+"klub": "Trzciana 2000 II",
+"krok": "przyblizony",
+"typ": "przyblizony_profil",
+"boisko": [
+0,
+0
+],
+"osm": null,
+"przed": null
+},
+{
+"klub": "Złote Piaski Kraków",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+104,
+56
+],
+"osm": "43323100",
+"przed": null
+},
+{
 "klub": "Chrobry Głogów",
 "krok": "trybuny",
 "boki": [
