@@ -27,7 +27,7 @@ export function ustawSwiat(wl: boolean) { _aktywny = wl; }
 
 // —— katalog (leniwy, wspólny dla wszystkich zapisów) ——
 let _kat: Wpis[] | null = null;
-export const KATALOG_DO = 2040;
+export const KATALOG_DO = 2060; // kariera do ~30 lat (gospodarze turniejów — generator do 2060+)
 export function wpisy(): Wpis[] { if (!_kat) _kat = katalog(2026, KATALOG_DO).sort((a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id)); return _kat; }
 const wpisPoId = (id: string) => wpisy().find((w) => w.id === id);
 

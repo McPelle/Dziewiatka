@@ -1,7 +1,7 @@
 import { przelaczWypozyczenie } from "../engine/rynekGracza";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { dopKlubu, narzKlubu, narzOsoby } from "../engine/odmiana";
-import { przelaczObserwowanego, wypozyczZWykupem, zlozOferte } from "../engine/transfery";
+import { przelaczObserwowanego, wypozyczZWykupem, zlozOferte, zlozPrzedluzenie } from "../engine/transfery";
 import { NegocjacjePanel } from "./NegocjacjePanel";
 import { GieldaPlotek } from "./GieldaPlotek";
 import { klauzuleOferty, kontrofertaRynku, odrzucOferteRynku, oferentOferty, przyjmijOferteRynku } from "../engine/generatorRynku";
@@ -10,7 +10,7 @@ import { useState } from "react";
 import { Alert, FlatList, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { zl } from "./format";
 import { POZYCJE } from "../engine/mecz";
-import { bilansKolejki, cenaKupna, cenaWywolawcza, ffpStan, kup, latDoKonca, negocjujTransfer, oknoInfo, oknoOtwarte, oplataWypozyczenia, pensjaPoTransferze, przedluzKontrakt, rynek, rynekWypozyczen, statusOkna, sugerowanaCenaSprzedazy, wypozyczDoSiebie, wystawNaSprzedaz, zadaniePlacowe, zakonczWypozyczenieTeraz, zdejmijZeSprzedazy } from "../engine/sezon";
+import { bilansKolejki, cenaKupna, cenaWywolawcza, ffpStan, kup, latDoKonca, negocjujTransfer, oknoInfo, oknoOtwarte, oplataWypozyczenia, pensjaPoTransferze, rynek, rynekWypozyczen, statusOkna, sugerowanaCenaSprzedazy, wypozyczDoSiebie, wystawNaSprzedaz, zadaniePlacowe, zakonczWypozyczenieTeraz, zdejmijZeSprzedazy } from "../engine/sezon";
 import { ileTestowanych, limitTestow, mozeTesty, odeslijZTestow, podpiszZTestow, raportTestu, rynekTestow, wezNaTesty, odrzucKandydata, odrzucWszystkichKandydatow } from "../engine/testy";
 import { dataKontraktu, NAZWA_KONTRAKTU, wartosc } from "../engine/swiat";
 import { KAT_POZ, SKROT_POZ, ETYKIETA_POZ } from "../data/pozycje";
@@ -165,8 +165,8 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                   <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "800" }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text> · OVR {Math.floor(z.umiej)} · {z.wiek} l. · do {dataKontraktu(z.kontraktDo)}{latDoKonca(s, z) <= 0 ? " · ostatni sezon!" : ""}
                 </Text>
               </View>
-              <Pressable style={st.przyciskMaly} onPress={() => { const b = przedluzKontrakt(s, z.id); odswiez(); if (b) komunikat(b); }}>
-                <Text style={st.przyciskMalyTekst}>Przedłuż</Text>
+              <Pressable style={st.przyciskMaly} onPress={() => { const b = zlozPrzedluzenie(s, z.id); odswiez(); komunikat(b ?? `📞 Rozmowy o nowym kontrakcie z ${narzOsoby(z)}${z.agent ? ` (agent: ${z.agent})` : ""} — oczekiwania jutro (panel „Negocjacje w toku”).`); }}>
+                <Text style={st.przyciskMalyTekst}>{(s.negocjacje ?? []).some((n) => n.zawodnikId === z.id && n.przedluzenie && n.etap !== "zakonczona" && n.etap !== "zerwana") ? "⏳ Rozmowy" : "Negocjuj"}</Text>
               </Pressable>
             </View>
           ))}

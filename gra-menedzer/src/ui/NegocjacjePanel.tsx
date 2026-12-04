@@ -6,6 +6,7 @@ import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { UDZIAL_ROLI, umowaZaMeczDostepna } from "../engine/lista2Reszta/zaMecz";
+import { opcjaDozwolona, prowizjaSzac } from "../engine/poprawkiGracza/przedluzenie";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const ETAP: Record<Negocjacja["etap"], string> = { klub: "🏢 Rozmowy z klubem", zawodnik: "🤝 Kontrakt z zawodnikiem", medyczne: "🩺 Badania medyczne", rejestracja: "📝 Rejestracja w Extranecie", zakonczona: "✅ Zakończone", zerwana: "❌ Zerwane" };
@@ -44,7 +45,7 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
     <View style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 8 }}>
       <Text style={[st.tekst, { fontWeight: "800" }]}>{z.imie} {z.nazwisko} <Text style={st.maly}>· {z.poz} · {z.wiek} l. · {n.wstepna ? "umowa wstępna" : n.klubSprzedajacy ? s.kluby[n.klubSprzedajacy]?.nazwa : "wolny"}</Text></Text>
       <Text style={[st.maly, { color: aktywna ? M.akcent : K.szary }]}>{ETAP[n.etap]}{aktywna && !czeka ? ` · odpowiedź za ${Math.max(1, n.odpowiedz - dzienGry(s))} dn.` : aktywna ? " · czeka na Twoją decyzję" : ""}</Text>
-      {n.dziennik.slice(-3).map((d, i) => <Text key={i} style={[st.maly, { fontSize: 11.5 }]}>• {d}</Text>)}
+      {n.dziennik.slice(n.przedluzenie ? -5 : -3).map((d, i) => <Text key={i} style={[st.maly, { fontSize: 11.5 }]}>• {d}</Text>)}
       {aktywna && n.etap === "klub" && czeka && (
         <View style={{ marginTop: 6 }}>
           <Step et="Nowa oferta dla klubu" v={kwota} set={setKwota} krok={Math.max(1000, Math.round(n.oferta.kwota * 0.05 / 1000) * 1000)} />
@@ -56,6 +57,8 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
       {aktywna && n.etap === "zawodnik" && w && (czeka || !n.propozycja) && (
         <View style={{ marginTop: 6, backgroundColor: K.karta2, borderRadius: 8, padding: 8 }}>
           <Text style={[st.maly, { fontWeight: "800" }]}>Oczekiwania: {zl(w0!.pensja)}/kol. · {w0!.lata} sez. · rola: {ROLA_NAZWA[w0!.rola]}</Text>
+          {n.przedluzenie && <Text style={[st.maly, { marginTop: 2 }]}>Obecna umowa: {zl(z.pensja)}/kol. do {z.kontraktDo}{z.klauzula ? ` · klauzula ${zl(z.klauzula)}` : ""}{z.opcjaKlubu ? " · opcja klubu +1 rok" : ""}</Text>}
+          {z.agent && <Text style={[st.maly, { marginTop: 2 }]}>🕴 Prowizja agenta przy tej propozycji: ok. {zl(prowizjaSzac(z, w))} (płaci klub przy podpisie)</Text>}
           {umowaZaMeczDostepna(s) && (
             <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
               <Pressable onPress={() => setW({ ...w, zaMecz: undefined, pensja: w.pensja || w0!.pensja })} style={[st.chip, !w.zaMecz && st.chipAktywny]}><Text style={{ color: !w.zaMecz ? K.naZlocie : K.tekst, fontSize: 12 }}>Stała pensja</Text></Pressable>
@@ -73,6 +76,11 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
           <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
             {[1, 2, 3, 4, 5].map((l) => <Pressable key={l} onPress={() => setW({ ...w, lata: l })} style={[st.chip, w.lata === l && st.chipAktywny]}><Text style={{ color: w.lata === l ? K.naZlocie : K.tekst, fontSize: 12 }}>{l} sez.</Text></Pressable>)}
           </View>
+          {n.przedluzenie && opcjaDozwolona(s, z, w.lata) && (
+            <Pressable onPress={() => setW({ ...w, opcja: !w.opcja })} style={[st.chip, { marginTop: 4, alignSelf: "flex-start" }, !!w.opcja && st.chipAktywny]}>
+              <Text style={{ color: w.opcja ? K.naZlocie : K.tekst, fontSize: 12 }}>{w.opcja ? "✓ " : ""}Opcja przedłużenia o rok dla klubu</Text>
+            </Pressable>
+          )}
           <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
             {(Object.keys(ROLA_NAZWA) as Rola[]).map((r) => <Pressable key={r} onPress={() => setW({ ...w, rola: r })} style={[st.chip, w.rola === r && st.chipAktywny]}><Text style={{ color: w.rola === r ? K.naZlocie : K.tekst, fontSize: 12 }}>{ROLA_NAZWA[r]}</Text></Pressable>)}
           </View>
