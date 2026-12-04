@@ -2,7 +2,7 @@
 // smaczki (piegi, pieprzyki, blizny, okulary, kolczyk, opaska) i styl mimiki. Wspólne dla portretów 3D (twarz3d.ts)
 // i modeli w scenach 3D (twarzModelu.ts) — ta sama osoba wygląda tak samo na portrecie i na boisku.
 // Czysty TypeScript (bez three.js). Wszystkie przesunięcia bitowe — `>>>` (liczby bez znaku).
-import { CECHY_REALNYCH, type CechyRealne } from "../../data/cechyRealnych";
+import { CECHY_REALNYCH, cechyRealneWlaczone, type CechyRealne } from "../../data/cechyRealnych"; // twarze na podobieństwo (bez zdjęć): scripts/twarze-podobienstwo
 import { haszDna, plecZImienia, profilWygladu, type ProfilWygladu, type RolaOsoby } from "../../engine/dna";
 import { plecTla, postarzanieZdjec, punktZero, starzenieOdWygladu, starzenieTwarzy, stylWCzasie, wiekDomyslny, wiekZRejestru, zapamietajWiek, type StarzenieTwarzy } from "../../engine/generatorStarzenia"; // generator starzenia: siwienie, Norwood, zmarszczki, dojrzewanie
 export type { RolaOsoby } from "../../engine/dna";
@@ -115,6 +115,8 @@ export interface ParametryTwarzy {
   kolorOkularow: [number, number, number];
   kolczyk: number; // 0 brak, 1 lewe ucho, 2 oba
   opaska: number; // 0 brak, 1 opaska/frotka
+  /** tatuaże na rękach z publicznych danych (0 brak, 1 jedna ręka, 2 obie) — do modeli ciała; brak danych = 0 */
+  tatuaze?: number;
   kolorOpaski: [number, number, number];
   odchylenie: number; // obrót głowy na portrecie (rad)
   mimika: StylMimiki;
@@ -152,13 +154,30 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
 
 const WERSJA = 14; // 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
+/** Cechy realnej osoby (Ekstraklasa – 2. Liga, trenerzy, kadry) z publicznych danych tekstowych — bez zdjęć; brak = undefined. */
+export function cechyRealne(o: Pick<OsobaTwarzy, "seed">): CechyRealne | undefined {
+  if (!o.seed || !cechyRealneWlaczone()) return undefined;
+  return CECHY_REALNYCH[normNazwy(o.seed)];
+}
+
+/** Losowanie karnacji 0..7 z rozkładu dla kraju (ten sam strumień i ta sama liczba losowań co dawniej). */
+function probkaKarnacji(kraj: string, R: () => number): number {
+  const g = () => (R() + R() + R()) / 3;
+  if (AFRYKA.test(kraj)) return 5 + R() * 2.6;
+  if (AZJA.test(kraj)) return 1 + R() * 2;
+  if (MIESZANE.test(kraj)) return R() < 0.62 ? R() * 2.5 : 2 + R() * 5.5;
+  if (POLUDNIE.test(kraj)) return 1 + R() * 3.5;
+  if (kraj === "Polska") return R() < 0.985 ? g() * 2.6 : 3 + R() * 4;
+  return R() * 3;
+}
+
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const dna = dnaTwarzy(o);
   const seed = "dna:" + dna;
   const h = hash32(seed), R = losowe(h), R2 = losowe(hash32(seed + "#2")), R3 = losowe(hash32(seed + "#3"));
   const g = (r: () => number) => (r() + r() + r()) / 3; // ~normalny, 0..1
-  const znane: CechyRealne | undefined = o.seed ? CECHY_REALNYCH[normNazwy(o.seed)] : undefined;
+  const znane = cechyRealne(o); // realna osoba: cechy z publicznych danych tekstowych mają pierwszeństwo przed DNA (reszta z DNA)
   const kraj = o.kraj || "Polska";
   const rola: RolaOsoby = o.rola ?? ((o.wiek ?? 25) < 19 ? "junior" : "zawodnik");
   // wiek: z danych osoby, z rejestru (inna scena znała wiek tego DNA) albo typowy dla roli z DNA (generator starzenia)
@@ -174,17 +193,16 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   let sk: number;
   if (znane?.skora != null) sk = clamp(znane.skora, 0, 7);
   else if (o.cechy?.skora != null && Number.isFinite(o.cechy.skora)) sk = clamp(Math.floor(o.cechy.skora), 0, 7) + R() * 0.8 - 0.4;
-  else if (AFRYKA.test(kraj)) sk = 5 + R() * 2.6;
-  else if (AZJA.test(kraj)) sk = 1 + R() * 2;
-  else if (MIESZANE.test(kraj)) sk = R() < 0.62 ? R() * 2.5 : 2 + R() * 5.5;
-  else if (POLUDNIE.test(kraj)) sk = 1 + R() * 3.5;
-  else if (kraj === "Polska") sk = R() < 0.985 ? g(R) * 2.6 : 3 + R() * 4;
-  else sk = R() * 3;
+  else sk = probkaKarnacji(kraj, R);
+  // pochodzenie z danych (drugie obywatelstwo, kraj w sporcie z innego regionu): rozkład mieszany — średnia z losowań dla każdego
+  // kraju (osobny strumień, reszta twarzy bez zmian). To nadal losowanie z rozkładu, nie przypisanie wyglądu do kraju.
+  const poch = znane?.skora == null && o.cechy?.skora == null ? (znane?.pochodzenie ?? []).slice(0, 3) : [];
+  if (poch.length) { const Rp = losowe(hash32(seed + "#poch")); sk = (sk + poch.reduce((a, k) => a + probkaKarnacji(k, Rp), 0)) / (1 + poch.length); }
   sk = clamp(sk, 0, 7.4);
   const i0 = Math.floor(sk), f = sk - i0;
   let skora = lerp3(hex(KOLORY_SKORY[clamp(i0, 0, 7)]), hex(KOLORY_SKORY[clamp(i0 + 1, 0, 7)]), f);
   const ciemna = ss(3.8, 5.6, sk);
-  const azjata = AZJA.test(kraj) && znane?.skora == null ? 0.65 + R2() * 0.35 : 0;
+  const azjata = AZJA.test(kraj) && znane?.skora == null ? 0.65 + R2() * 0.35 : poch.some((k) => AZJA.test(k)) ? (0.65 + losowe(hash32(seed + "#pa"))() * 0.35) * 0.5 : 0;
   // pochodzenie (kształt): afrykańskie rysy dla ciemnej karnacji, azjatyckie dla krajów Azji Wschodniej
   const afr = ciemna * (0.55 + R2() * 0.45);
   const opalenizna = (R2() - 0.4) * (gracz ? 0.55 : 0.4); // gracze więcej na słońcu
@@ -214,7 +232,10 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   // budowa ciała / tusza zależy od wieku i roli
   const tusza0 = (R() - 0.5) * 0.8 + (rola === "prezes" || rola === "kibic" ? 0.5 : rola === "trener" || rola === "sztab" || rola === "sedzia" || rola === "policjant" || rola === "steward" ? 0.2 : 0) * (0.35 + 0.65 * ss(22, 45, wiek)) + (prof.postura.budowa - 1) * 1.5; // „etat zza biurka” widać dopiero z latami
   R(); const tuszaWiek = 0; // przybieranie na wadze z wiekiem: generator starzenia (S.tusza → morfy tusza/waga/policzki/szyja)
-  morfy.waga = clamp(tusza0 + tuszaWiek, 0, 1.2); morfy.chudy = clamp(-tusza0 * 1.5, 0, 1) * (gracz ? 1 : 0.6);
+  // prawdziwy wzrost i waga (BMI) mają pierwszeństwo przed tuszą z DNA: sportowcy 20–26 (mięśnie), ok. 23 = neutralnie
+  const tuszaB = znane?.bmi != null && Number.isFinite(znane.bmi) ? clamp((znane.bmi - 23) / 3.5, -1, 1.6) * (gracz ? 0.5 : 0.65) : null;
+  const tusza = tuszaB ?? tusza0;
+  morfy.waga = clamp(tusza + tuszaWiek, 0, 1.2); morfy.chudy = clamp(-tusza * 1.5, 0, 1) * (gracz ? 1 : 0.6);
   morfy.tusza = clamp(morfy.tusza + morfy.waga * 0.4, -0.5, 1.1);
   morfy.mlody = 0; morfy.stary = 0; // wiek: przyrosty z generatora starzenia (po morfach płci, niżej)
   morfy.afryka = afr; morfy.azja = azjata;
@@ -243,7 +264,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const wory = clamp(R3() * 0.35 + S.wory * 0.65, 0, 1);
   // (worki pod oczami z wiekiem: morf oczy_wory z generatora starzenia — wyżej)
   // ——— oczy ———
-  const oczy = hex(ciemna > 0.5 || azjata ? KOLORY_OCZU[(h >>> 5) % 2 === 0 ? 0 : 5] : KOLORY_OCZU[(h >>> 5) % KOLORY_OCZU.length]);
+  const oczy = znane?.oczy && /^#[0-9a-fA-F]{6}$/.test(znane.oczy) ? hex(znane.oczy) : hex(ciemna > 0.5 || azjata ? KOLORY_OCZU[(h >>> 5) % 2 === 0 ? 0 : 5] : KOLORY_OCZU[(h >>> 5) % KOLORY_OCZU.length]);
   // ——— włosy ———
   let wl: [number, number, number];
   if (znane?.wlosy && /^#[0-9a-fA-F]{6}$/.test(znane.wlosy)) wl = hex(znane.wlosy);
@@ -283,8 +304,12 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const stylZapisany = o.cechy?.stylWlosow;
   R2(); Rf(); fryzura = K ? 0 : sty.fryzura;
   if (stylZapisany != null && Number.isFinite(stylZapisany) && !znane) fryzura = [0, 1, 2, 3, 4, 7, 2, 1][Math.abs(Math.floor(stylZapisany)) % 8];
+  const fryzDanych = !K && znane?.fryzura != null && [4, 5, 6].includes(znane.fryzura) ? znane.fryzura : null;
+  if (fryzDanych != null) fryzura = fryzDanych;
+  else {
   if (!gracz && (fryzura === 5 || fryzura === 6) && wiek > 40) fryzura = 0;
   if (wiek > 55 && fryzura === 4) fryzura = 0;
+  }
   let dlugosc = fryzura === 3 ? 0 : fryzura === 1 ? 0.5 : fryzura === 0 ? 1 : fryzura === 2 ? 1.6 : fryzura === 7 ? 2.2 : fryzura === 4 ? 2.2 : 2.6;
   if (znane?.dlugosc != null) { dlugosc = clamp(znane.dlugosc, 0, 3); if (fryzura === 5 || fryzura === 4) { /* zostaw */ } else fryzura = dlugosc < 0.3 ? 3 : dlugosc < 0.8 ? 1 : dlugosc < 1.4 ? 0 : dlugosc < 2.2 ? 2 : 7; }
   if (K) { // fryzury kobiece: 10 długie, 11 kucyk, 12 bob, 13 krótkie, 14 loki/afro, 15 kok (kucyk związany wysoko)
@@ -292,7 +317,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     if ((rola === "sedzia" || rola === "policjant" || rola === "steward") && fryzura !== 11 && fryzura !== 15) fryzura = fk < 0.65 ? 11 : 15; // związane włosy na służbie
     dlugosc = fryzura === 13 ? 1.4 : fryzura === 12 || fryzura === 16 ? 2.2 : 3;
   }
-  if (lysina > 0.55 && (fryzura === 2 || fryzura === 7) && R2() < 0.7) { fryzura = R2() < 0.5 ? 3 : 1; dlugosc = fryzura === 3 ? 0 : 0.5; }
+  if (lysina > 0.55 && (fryzura === 2 || fryzura === 7) && R2() < 0.7 && znane?.dlugosc == null) { fryzura = R2() < 0.5 ? 3 : 1; dlugosc = fryzura === 3 ? 0 : 0.5; }
   if (!K && wiek > 62) dlugosc *= 1 - ss(62, 85, wiek) * 0.3; // starsi panowie — krócej (rzadsze, cieńsze włosy)
   const boki = fryzura === 2 ? 0.2 + Rf() * 0.4 : fryzura === 1 || fryzura === 3 ? 0.6 : fryzura === 0 ? 0.55 + Rf() * 0.35 : 1;
   const gestosc = S.gestosc; void geny; // przerzedzenie z generatora starzenia
@@ -302,15 +327,16 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const zapis = o.cechy?.zarost;
   if (S.zarost < 0.12) zarost = 0; // zarost pojawia się z dojrzewaniem (wiek z genów 14,5–21)
   else if (K) zarost = 0;
-  else if (znane?.zarost != null) zarost = [0, 1, 2, 3][clamp(Math.round(znane.zarost), 0, 3)];
+  else if (znane?.zarost != null) zarost = clamp(Math.round(znane.zarost), 0, 6);
   else if (zapis != null && Number.isFinite(zapis)) zarost = [0, 1, 2, 5][Math.abs(Math.floor(zapis)) % 4];
   else { R3(); zarost = sty.zarost; void zr; } // etap życia (styl.ts): broda zapuszczona po 30., wąsy u starszych, gładko na nowej pracy…
   const wybrany = zapis != null && Number.isFinite(zapis) && znane?.zarost == null; // wybór gracza w kreatorze — bez korekt losowych
-  if (!wybrany && azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
-  if (!wybrany && S.zarost < 0.6 && zarost >= 2) zarost = 1;
+  const zarostDanych = znane?.zarost != null && S.zarost >= 0.12 && !K; // broda/wąsy z publicznych danych — bez korekt losowych
+  if (!wybrany && !zarostDanych && azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
+  if (!wybrany && !zarostDanych && S.zarost < 0.6 && zarost >= 2) zarost = 1;
   if (rola === "sedzia" || rola === "policjant") zarost = zarost >= 3 ? 1 : zarost;
   // wybór z kreatora („Broda”, „Wąsy”) ma być wyraźnie widoczny także u 18–19-latka
-  R3(); const zarostDl = Math.max(clamp(sty.dlugoscZarostu, 0, 1) * S.zarost, wybrany && zarost >= 2 ? 0.75 : 0);
+  R3(); const zarostDl = Math.max(clamp(sty.dlugoscZarostu, 0, 1) * S.zarost, wybrany && zarost >= 2 ? 0.75 : 0, zarostDanych && zarost >= 2 ? (zarost === 3 ? 0.7 : 0.5) : 0);
   const gladko = wybrany && zarost === 0;
   const zarostCien = gladko ? 0 : jasna > 0.5 ? 0.25 + R3() * 0.5 : 0.15;
   // ——— brwi ———
@@ -318,7 +344,9 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const brwiGest = clamp(0.55 + R3() * 0.45 - ss(55, 80, wiek) * (K ? 0.2 : 0.05), 0.4, 1), brwiPrzerwa = 0.006 + R3() * 0.01;
   // ——— dodatki ———
   const Ro = losowe(hash32(seed + "#o"));
-  const okulary = !gracz && (D.okulary || (wiek > 55 && Ro() < 0.25)) && wiek >= 26 ? 1 + Math.floor(Ro() * 3) : 0;
+  const okularyDna = !gracz && (D.okulary || (wiek > 55 && Ro() < 0.25)) && wiek >= 26 ? 1 + Math.floor(Ro() * 3) : 0;
+  // okulary z danych tylko poza boiskiem (trener, sztab); zawodnik gra bez okularów (soczewki)
+  const okulary = !gracz && znane?.okulary != null ? clamp(Math.round(znane.okulary), 0, 3) : okularyDna;
   const kolOk: [number, number, number] = okulary === 1 ? [0.55, 0.52, 0.48] : Ro() < 0.5 ? [0.06, 0.05, 0.05] : [0.25, 0.14, 0.08];
   const kolczyk = K ? (Ro() < 0.65 ? 2 : 0) : gracz && wiek < 34 && D.kolczyk ? (Ro() < 0.6 ? 1 : 2) : 0;
   const opaska = gracz && wiek < 34 && (D.opaska || ((fryzura === 5 || fryzura === 6 || fryzura === 7 || fryzura === 4) && Ro() < 0.3)) ? 1 : 0;
@@ -335,6 +363,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   Object.assign(morfy, morfyMimiki(mimPortret, em));
   return {
     wersja: WERSJA, plec, fryzura3d: fryzura3d(fryzura, lysina, zakola, Rf, { krecone: ciemna > 0.5 || ((h >>> 19) % 100) < 11, ciemna: ciemna > 0.5, wiek }), wiek, morfy, skora, rumieniec: 0.2 + R3() * 0.6 * jasna + S.skora.rumien, opalenizna, piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
+    tatuaze: znane?.tatuaze ? clamp(Math.round(znane.tatuaze), 0, 2) : 0,
     wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien, gladko,
     brwiGrub, brwiLuk, brwiKat, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, kolorOpaski: KOL_OP[Math.floor(Ro() * 4)],
     odchylenie: fryzura === 11 || fryzura === 15 || fryzura === 6 ? ((h & 1) ? 0.26 : -0.26) : ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28 /* kucyk/kok widoczny z boku */, mimika, ziarno: (h % 9973) / 9973,
@@ -388,5 +417,6 @@ export function kluczPortretu(o: OsobaTwarzy): string {
   const c = o.cechy ? `${o.cechy.skora ?? ""},${o.cechy.wlosy ?? ""},${o.cechy.stylWlosow ?? ""},${o.cechy.zarost ?? ""}` : "";
   const st = o.stroj && !o.przezroczyste ? `${o.stroj.baza}${o.stroj.dodatek}${o.stroj.wzor ?? ""}${o.stroj.sponsor ?? ""}${o.stroj.herb ? o.stroj.herb.length + o.stroj.herb.slice(-24) : ""}` : "";
   const pz = o.cechy?.wlosy != null && postarzanieZdjec() ? "|pz" : ""; // wygląd ze zdjęcia postarzany (ustawienie gracza)
-  return `v${WERSJA}${pz}|${st}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
+  const zn = cechyRealne(o), rz = zn ? `|r${hash32(JSON.stringify(zn)).toString(36)}` : ""; // cechy realnej osoby — zmiana danych = nowy portret tylko tej osoby
+  return `v${WERSJA}${pz}${rz}|${st}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
 }
