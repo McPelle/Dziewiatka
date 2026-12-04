@@ -41,7 +41,7 @@ console.log(`Tusza twarzy (0..1): zawodnik 30 l. ${(tz / N).toFixed(2)}, prezes 
 test("działacze tyją bardziej niż zawodnicy", tp / N > 3 * tz / N);
 // 5. parametry twarzy: wersja w kluczu, kody poprawne
 const o = { dna: dnaOsoby("trener", "x"), seed: "Jan Testowy", wiek: 50, kraj: "Polska", rola: "trener" as const };
-test("klucz portretu v13", kluczPortretu(o).startsWith("v13"));
+test("klucz portretu v14", kluczPortretu(o).startsWith("v14"));
 for (let i = 0; i < 300; i++) { const p = parametryTwarzy({ dna: dnaOsoby("kibic", "k" + i), seed: `Osoba ${i}`, wiek: 14 + (i % 70), kraj: "Polska", rola: "kibic" }); test("kody fryzury/zarostu", (p.fryzura >= 0 && p.fryzura <= 7) || (p.fryzura >= 10 && p.fryzura <= 16)); test("zarost 0–6", p.zarost >= 0 && p.zarost <= 6); }
 // 6. przykładowe życiorysy wyglądu
 for (const [id, plec] of [["a1", "M"], ["a2", "M"], ["a3", "M"], ["a4", "K"], ["a5", "K"]] as const) {
