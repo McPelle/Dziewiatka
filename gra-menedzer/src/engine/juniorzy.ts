@@ -84,7 +84,7 @@ export function naborUlicy(s: StanGry): void {
   const k = s.kluby[s.mojKlub];
   k.juniorzy ??= [];
   tydzienTalentow(s); // generatorTalentow: turnieje roczników, debiuty wychowanków, plotki o perełkach z regionu
-  tydzienAkademii(s); // engine/akademia: finanse, agenci, szkoła, rodzice, kadry wojewódzkie, certyfikacja, urazy wzrostowe
+  try { tydzienAkademii(s); } catch (e) { console.warn("Akademia — tydzień", e); } // engine/akademia: finanse, agenci, szkoła, rodzice, kadry wojewódzkie, certyfikacja, urazy wzrostowe
   if (k.juniorzy.length >= LIMIT_JUNIOROW) return;
   const aN = poziomAkad(k) / 5;
   if (!szansa((0.04 + aN * 0.08) * mnoznikNaboru(s))) return; // ~5–12%/tydz. zależnie od akademii; UKS-y partnerskie, składka, certyfikat

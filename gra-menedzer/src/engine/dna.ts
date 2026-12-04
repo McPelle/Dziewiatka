@@ -121,7 +121,7 @@ let _bufDna = new Float64Array(8192);
 /** Osoby pilnowane przez strażnika: faza A — zawodnicy, sztaby, juniorzy; faza B (po sędziach puli) — kadra sędziów, organy,
  *  ludzie klubu. Kolejność jak w pełnym przebiegu (od niej zależy, kto przy duplikacie dostaje nowe DNA). */
 function odwiedzOsoby(s: object, lista: ({ dna?: number } | undefined)[] | undefined, f: (o: { dna?: number }) => boolean, faza: "A" | "B" | "AB"): boolean {
-  const st = s as { zawodnicy?: Record<string, { dna?: number }>; kluby?: Record<string, { sztab?: Record<string, { dna?: number } | undefined> }>; juniorzy?: unknown; kadraSedziow?: unknown; dyscyplina?: { osoby?: unknown }; zycieKlubu?: { osoby?: unknown }; lista2Reszta?: { akademia?: { trenerzy?: unknown } }; poprawki?: { siecSkautow?: unknown; rynekSkautow?: unknown }; personel?: { osoby?: unknown; rynek?: unknown } };
+  const st = s as { zawodnicy?: Record<string, { dna?: number }>; kluby?: Record<string, { sztab?: Record<string, { dna?: number } | undefined> }>; juniorzy?: unknown; kadraSedziow?: unknown; dyscyplina?: { osoby?: unknown }; zycieKlubu?: { osoby?: unknown }; lista2Reszta?: { akademia?: { trenerzy?: unknown } }; akademiaKlubu?: { osoby?: unknown; agenci?: unknown }; poprawki?: { siecSkautow?: unknown; rynekSkautow?: unknown }; personel?: { osoby?: unknown; rynek?: unknown } };
   // juniorzy akademii (różne struktury w zapisie) — każdy obiekt z imieniem i nazwiskiem dostaje DNA
   const odwiedz = (x: unknown, gl: number): boolean => {
     if (!x || typeof x !== "object" || gl > 4) return true;
@@ -140,6 +140,7 @@ function odwiedzOsoby(s: object, lista: ({ dna?: number } | undefined)[] | undef
     && odwiedz(st.dyscyplina?.osoby, 0) // składy orzekające (generatorDyscypliny) — DNA z trwałego id
     && odwiedz(st.zycieKlubu?.osoby, 0) // ludzie klubu gracza (generatorZyciaKlubu) — DNA z trwałego id
     && odwiedz(st.lista2Reszta?.akademia?.trenerzy, 0) // trenerzy akademii (lista2Reszta, licencje #161) — DNA z nowaTozsamosc
+    && odwiedz(st.akademiaKlubu?.osoby, 0) && odwiedz(st.akademiaKlubu?.agenci, 0) // akademia klubu (engine/akademia): legendarny trener juniorów, agenci juniorów — DNA z nowaTozsamosc
     && odwiedz(st.personel?.osoby, 0) && odwiedz(st.personel?.rynek, 0) // sztab i personel klubu gracza (generatorSztabu) — DNA z trwałego klucza
     && odwiedz(st.poprawki?.siecSkautow, 0) && odwiedz(st.poprawki?.rynekSkautow, 0) // sieć skautów klubu gracza i rynek skautów (poprawkiGracza) — DNA z trwałego id
     && odwiedz((st as { murawa?: { greenkeeper?: unknown; ludzie?: unknown } }).murawa?.greenkeeper, 0) && odwiedz((st as { murawa?: { ludzie?: unknown } }).murawa?.ludzie, 0)); // greenkeeper i pomocnicy (engine/murawa) — DNA z trwałego id // sieć skautów klubu gracza i rynek skautów (poprawkiGracza) — DNA z trwałego id

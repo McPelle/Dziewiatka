@@ -1330,6 +1330,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
               const ry = gk.g.rotation.y; const lx = Math.cos(ry), lz = -Math.sin(ry); // lokalne +x postaci w świecie
               const bok = (sg.b.x - gk.g.position.x) * lx + (sg.b.z - gk.g.position.z) * lz;
               if (Math.abs(bok) > 0.5 || sg.hk > 1.4) { gk.poza = "rzut"; gk.pozaT = 1.4; gk.kierParady = bok >= 0 ? 1 : -1; gk.g.userData.paradaWysoka = sg.hk > 1.3; } // parada wysoka/niska (klipy generatora ruchu)
+              else if (sg.p.zdarzenie === "obrona") { gk.g.userData.chwytDo = czas + 1.3 / Math.max(0.25, skalaAnim); gk.g.userData.chwytWys = sg.hk; gk.g.userData.chwyt = true; } // strzał w bramkarza: chwyt (ręce do piłki, „koszyk” przy niskim)
               gkNurek = { p: gk, cel: tmp.set(sg.b.x - Math.sign(sg.b.x) * 0.6, 0, sg.p.zdarzenie === "gol" ? gk.g.position.z + (sg.b.z - gk.g.position.z) * 0.55 : sg.b.z).clone(), t: 0.45 };
             }
           }
@@ -1347,7 +1348,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
               if (typ) { odb.poza = typ as Postac["poza"]; odb.pozaT = 0.55; odb.g.userData.przyjDo = czas + 0.5 / Math.max(0.25, skalaAnim); }
             }
             if (!wPowt) {
-              if (z === "obrona" && sg.zag) { // parada: bramkarz odbija piłkę w bok / na rzut rożny — dalej wolna piłka
+              const chwycil = z === "obrona" && !!sg.zag && ukladCache.some((x) => x.br && postacie.get(x.id)?.g.userData.chwyt);
+              if (chwycil) for (const x of ukladCache) { const gp = x.br ? postacie.get(x.id) : undefined; if (gp?.g.userData.chwyt) { gp.g.userData.chwyt = false; pilka.position.set(gp.g.position.x + Math.sin(gp.g.rotation.y) * 0.35, 1.05, gp.g.position.z + Math.cos(gp.g.rotation.y) * 0.35); if (nastepny) nastepny.a.copy(pilka.position); } } // piłka złapana — zostaje w rękach
+              if (z === "obrona" && sg.zag && !chwycil) { // parada: bramkarz odbija piłkę w bok / na rzut rożny — dalej wolna piłka
                 const v = sg.zag.vKon, bok = Math.sign(pilka.position.z || 1);
                 wolna.wypusc(pilka.position, _vT.set(-v.x * 0.25, Math.abs(v.length()) * 0.12 + 1.5, bok * (3 + Math.random() * 4) + v.z * 0.2));
               }
@@ -1605,6 +1608,17 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           // bramkarz dyryguje obroną przy rożnym (komunikacja z charakteru bramkarza)
           if (u.br && staly && staly.typ === "rozny" && staly.t > 0.6 && p.rig && Math.sign(p.g.position.x) === Math.sign(staly.poz.x || 1) && charBr(u.id).komunikacja > 0.4) gest(p, Math.sin(czas * 1.7 + p.faza) > 0 ? 0 : 1, [Math.sin(czas * 1.7 + p.faza) > 0 ? -0.7 : 0.7, 0.55, 0.5]);
           if (murIds.includes(u.id) && si === murSi && segs[si] && !czekaNaKrok) { const tt = segs[si].t; if (tt > 0 && tt < 0.5) p.g.position.y = Math.sin((tt / 0.5) * Math.PI) * 0.38; } // mur podskakuje przy strzale
+          // bramkarz: chwyt (ręce wychodzą do piłki na jej wysokości; nisko — „koszyk” z pochyleniem) i wyjście do rywala sam na sam
+          // (niska postawa, ręce rozłożone nisko — skraca kąt), z charakteru bramkarza
+          if (u.br && p.rig && ((p.g.userData.chwytDo as number) ?? 0) > czas) {
+            const wys = (p.g.userData.chwytWys as number) ?? 0.6, yr = wys > 1.2 ? 0.75 : wys > 0.5 ? 0.1 : -0.55, po = Math.max(0, ((p.g.userData.chwytDo as number) - czas) - 0.9) > 0 ? 1 : 0.85;
+            gestZgiety(p, 0, [-0.2, yr, 0.8], [0.35, yr + 0.25, 0.65], po); gestZgiety(p, 1, [0.2, yr, 0.8], [-0.35, yr + 0.25, 0.65], po);
+            pochyl(p, wys < 0.5 ? 0.6 : wys < 1.2 ? 0.25 : -0.05); emocja(p, "skupienie", 0.3);
+          } else if (u.br && p.rig && !gkNurek && sp > 0 && !staly && !m.karne && nosnik && strona.get(nosnik) !== u.sd) {
+            const dN = Math.hypot(bx - p.g.position.x, bz - p.g.position.z);
+            if (dN < 9 && Math.abs(p.g.position.x) > DL / 2 - 20) { const w = Math.min(1, (9 - dN) / 5) * (0.6 + charBr(u.id).przedpole * 0.4);
+              pochyl(p, 0.3 * w); gest(p, 0, [-0.75, -0.45, 0.4], w); gest(p, 1, [0.75, -0.45, 0.4], w); emocja(p, "skupienie", 0.3); }
+          }
           if (u.br && p.g.userData.slupek && dist < 0.6) { const bok = tz * -Math.sin(p.g.rotation.y); gest(p, bok > 0 ? 1 : 0, [bok > 0 ? 0.9 : -0.9, 0.1, 0.3]); } // dłoń na słupku
           if (!m.koniec && kond < 0.45 && (!p.emocjaT || p.emocjaT === "neutralna")) emocja(p, "zmeczenie", 1.5);
           if (murIds.includes(u.id) && murSrodek && dist < 0.6) { p.g.rotation.y = Math.atan2(bx - p.g.position.x, bz - p.g.position.z); gest(p, 0, [0.35, -1, 0.45]); gest(p, 1, [-0.35, -1, 0.45]); } // mur: ręce zasłaniają

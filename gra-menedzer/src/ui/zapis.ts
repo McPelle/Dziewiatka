@@ -2,6 +2,7 @@ import { zarejestrujGlosyZeStanu } from "./glosy/stan";
 import { migrujPrzepisyPzpn } from "../engine/przepisyPzpn/typy";
 import { migrujSklepKibica } from "../engine/sklepKibica";
 import { migrujTrening } from "../engine/generatorTreningu/stan";
+import { migrujAkademie } from "../engine/akademia";
 import { migrujPersonel } from "../engine/generatorSztabu/stan";
 import { migrujMurawe } from "../engine/murawa/gra";
 import { ZMIANY_NAZW_SPONSOROW } from "../engine/sezon";
@@ -256,6 +257,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("przepisy pzpn", () => { migrujPrzepisyPzpn(s); }); // engine/przepisyPzpn: licencja, mecze przerwane, cennik, reforma PKR (stare zapisy — pusty stan)
   krok("sklep kibica", () => { migrujSklepKibica(s); }); // sklep kibica: stary sklep klubowy (szalik autorski, statystyki) → pełny fanshop (asortyment, magazyn, kanały)
   krok("trening klubowy", () => { migrujTrening(s); }); // generatorTreningu/stan.ts: plan tygodnia, monitoring obciążeń, plany indywidualne (stare zapisy — tworzony przy pierwszym dniu)
+  krok("akademia klubu", () => { migrujAkademie(s); }); // engine/akademia: porządek w umowach i agentach (stare zapisy — stan tworzony przy pierwszym tygodniu)
   krok("sztab i personel", () => { migrujPersonel(s); }); // generatorSztabu: pełny personel klubu gracza (stare zapisy — powstaje leniwie z Klub.sztab i ludzi klubu)
   krok("murawa", () => { migrujMurawe(s); }); // engine/murawa: stary zapis bez murawy działa (stan powstaje w pierwszym dniu), istniejący — uzupełnione pola; rejestr dla 3D
   return s;

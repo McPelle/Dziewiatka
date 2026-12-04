@@ -72,7 +72,7 @@ if (tryb === "wszystko" || tryb === "katalog") {
   for (const n of ["PKO BP Ekstraklasa", "Betclic 1. Liga", "Betclic 2. Liga", "IV liga śląska", "IV liga mazowiecka", "Klasa B (Bochnia)", "Klasa C — śląska (Zabrze)"]) { const t = katalog.find((x) => x.klucz === `liga:${n}`); if (t) console.log(`  • ${t.nazwa} [${t.znak ?? "—"}] · emblemat ${t.plikLogo} · ${t.paleta.tlo}/${t.paleta.akcent} · ${t.styl.ksztalt}/${t.styl.faktura}/${t.styl.wejscie}`); }
 }
 
-if (tryb === "wszystko" || tryb === "mecze") {
+async function mecze() {
   console.log("\n══ MECZE NA ŻYWO (16 województw) ══");
   await wczytajPrzynaleznosc().catch(() => {});
   const wojSc = new Map<string, (typeof SCIEZKI)[number]>();
@@ -131,5 +131,8 @@ if (tryb === "wszystko" || tryb === "mecze") {
   }
 }
 
+(async () => {
+if (tryb === "wszystko" || tryb === "mecze") await mecze();
 console.log(`\n${bledy ? "✘" : "✔"} ${ok} sprawdzeń OK, ${bledy} błędów`);
 if (bledy) process.exitCode = 1;
+})();
