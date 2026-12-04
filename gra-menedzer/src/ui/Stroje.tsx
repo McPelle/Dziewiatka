@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { aktywniSponsorzy, producentStrojow } from "../engine/sezon";
 import type { Klub, StanGry } from "../engine/types";
@@ -19,12 +19,14 @@ import { katalogEdycji, nazwiskoNaKoszulce, numerNaSpodenkach } from "../engine/
 import { fairPlay } from "../engine/generatorBrandinguLig/smaczki";
 import { dataGry } from "../engine/extranet";
 import { jestDerby } from "../engine/derby";
+import { rozgrywkiKlubu } from "../engine/generatorNaszywek";
+import type { Rozgrywki360 } from "./stroj360/typy";
 
 export { uriHerbu };
 export { kity };
 
 /** Komplet (grafika SVG: koszulka z rękawami i kołnierzem, spodenki, getry) z naszywką ligi, herbem, producentem i sponsorem. */
-function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl, bramkarz, sponsorzy, naszywki, edycja, opaski, podpis }: { kit: Kit; klub: Klub; sponsor?: string; producent?: string; skrot: string; numer?: number; nazwisko?: string; tyl?: boolean; bramkarz?: boolean; sponsorzy?: SponsorzyStroju; naszywki?: NaszywkiProjektu; edycja?: EdycjaProjektu; opaski?: OpaskiProjektu; podpis?: string }) {
+function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl, bramkarz, sponsorzy, naszywki, edycja, opaski, podpis, rozgrywki, rozgrywkiStart }: { kit: Kit; klub: Klub; sponsor?: string; producent?: string; skrot: string; numer?: number; nazwisko?: string; tyl?: boolean; bramkarz?: boolean; sponsorzy?: SponsorzyStroju; naszywki?: NaszywkiProjektu; edycja?: EdycjaProjektu; opaski?: OpaskiProjektu; podpis?: string; rozgrywki?: Rozgrywki360[]; rozgrywkiStart?: number }) {
   const W = 92, k = W / 100;
   const w3d = Platform.OS === "web" && webglDostepny(); // stroje 3D: herb i producent są nadrukiem na tkaninie
   return (
@@ -32,7 +34,7 @@ function Koszulka({ kit, klub, sponsor, producent, skrot, numer, nazwisko, tyl, 
       <View style={{ width: W, height: W * 1.5 }}>
         <StrojSvg kit={kit} szer={W} bramkarz={bramkarz} tyl={tyl} numer={tyl ? (numer && numer > 0 ? numer : bramkarz ? 1 : 10) : undefined}
           nazwisko={tyl ? nazwisko : undefined} sponsor={tyl ? undefined : sponsor ?? skrot} naszywka={naszywkaLigi(klub.poziom)}
-          sponsorzy={sponsorzy} naszywki={naszywki} herb={uriHerbu(klub)} edycja={edycja} opaski={opaski} podglad360={{ tytul: `${klub.nazwa} — ${podpis ?? kit.nazwa}` }} />
+          sponsorzy={sponsorzy} naszywki={naszywki} herb={uriHerbu(klub)} edycja={edycja} opaski={opaski} podglad360={{ tytul: `${klub.nazwa} — ${podpis ?? kit.nazwa}`, rozgrywki, rozgrywkiStart }} />
         {!tyl && !w3d && (
           <>
             {/* herb klubu na lewej piersi zawodnika (na rysunku po prawej), logo producenta po drugiej stronie — naszyte/nadrukowane:
@@ -58,47 +60,48 @@ export function StrojZawodnika({ s, klub, numer, nazwisko, bramkarz }: { s: Stan
     sponsorzy={sponsorzyStroju(s, klub)} naszywki={strojMeczu(s, null, klub.id, { bezEdycji: true }).projekt} zawodnik={z} poziom={klub.poziom} tytul={`${nazwisko ?? ""} — stroje ${klub.nazwa} ${sez}`} />;
 }
 
-/** Wersje stroju w podglądzie: ligowa / pucharowa / UEFA (naszywki i reklamy wg regulaminu danych rozgrywek). */
-type Wersja = "liga" | "puchar" | "uefa";
-const OPIS_WERSJI: Record<Wersja, string> = { liga: "Ligowa", puchar: "Pucharowa", uefa: "UEFA" };
-function meczWersji(w: Wersja, klub: Klub): string | null {
-  if (w === "liga") return null;
-  if (w === "uefa") return "Liga Mistrzów — 2. runda eliminacji";
-  return klub.poziom <= 4 ? "STS Puchar Polski — 1/16 STS Pucharu Polski" : "Puchar Polski (ZPN) — I runda";
-}
+/** Opis zestawu naszywek do podpisu (nazwy naszywek albo udokumentowany brak). */
+const opisNaszywek = (sm: ReturnType<typeof strojMeczu>) => `${sm.naszywki.rozgrywki.nazwa}: ${sm.naszywki.naszywki.length ? sm.naszywki.naszywki.map((n) => n.nazwa).join(" · ") : sm.naszywki.brak ?? "bez naszywek"}`;
 
 export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
   const kit = kity(klub);
   const moj = klub.id === s.mojKlub;
-  const [wersja, setWersja] = useState<Wersja>("liga");
+  // rozgrywki klubu (chipy): liga, Puchar Polski (centralny / ZPN), Superpuchar, LM (eliminacje / faza ligowa), LE, LK, sparing —
+  // naszywki i reklamy wg regulaminu wybranych rozgrywek, przełączane na żywo w miniaturach, w podglądzie 360° i w oknie 360°
+  const lista = useMemo(() => rozgrywkiKlubu(s, klub.id), [klub.id, klub.poziom]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [wybor, setWybor] = useState(0);
+  const iw = Math.min(wybor, lista.length - 1);
   const sponsorGlowny = moj ? aktywniSponsorzy(s).find((sp) => sp.typ === "glowny")?.nazwa : undefined;
   const producent = moj ? producentStrojow(s) : undefined;
   let dzis: Date | undefined; try { dzis = dataGry(s); } catch { dzis = undefined; }
-  const sm = strojMeczu(s, meczWersji(wersja, klub), klub.id, { data: dzis, kit: kit.pole[0], bezEdycji: true });
+  const warianty = useMemo(() => lista.map((r) => strojMeczu(s, r.mecz, klub.id, { data: dzis, kit: kit.pole[0], bezEdycji: true })), [lista, s.sezon, dzis?.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rozgrywki360: Rozgrywki360[] = useMemo(() => warianty.map((w, i) => ({ etykieta: lista[i].etykieta, naszywki: w.projekt, sponsorzy: w.reklamy.naKoszulce, opis: opisNaszywek(w) })), [warianty, lista]);
+  const wersja = lista[iw]?.klucz;
+  const sm = warianty[iw];
   // derby klubu (pierwszy rywal z ligi, z którym gra derby) — do katalogu edycji specjalnych
   let derbyN: string | null = null;
   try { const lg = s.ligi.find((l) => l.kluby.includes(klub.id)); for (const r of lg?.kluby ?? []) { if (r === klub.id) continue; const d = jestDerby(s, klub.id, r); if (d) { derbyN = d; break; } } } catch { derbyN = null; }
-  const katalog = wersja === "uefa" ? [] : katalogEdycji(s, sm.naszywki.rozgrywki, klub.id, { barwy: [kit.pole[0].baza, kit.pole[0].dodatek], wzor: kit.pole[0].wzorSvg ?? kit.pole[0].wzor, derby: derbyN });
+  const katalog = sm.naszywki.wersja === "uefa" || wersja === "sparing" ? [] : katalogEdycji(s, sm.naszywki.rozgrywki, klub.id, { barwy: [kit.pole[0].baza, kit.pole[0].dodatek], wzor: kit.pole[0].wzorSvg ?? kit.pole[0].wzor, derby: derbyN });
   const fp = fairPlay(sm.naszywki.rozgrywki), ns = numerNaSpodenkach(sm.naszywki.rozgrywki);
   const sponzy: SponsorzyStroju = sm.reklamy.naKoszulce;
   const rzad = (kits: typeof kit.pole, bramkarz?: boolean) => (
     <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "space-around" }]}>
       {kits.map((kt) => (
-        <Koszulka key={kt.nazwa} kit={kt} klub={klub} sponsor={sponzy.piers ?? sponsorGlowny} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} bramkarz={bramkarz} sponsorzy={sponzy} naszywki={sm.projekt} />
+        <Koszulka key={kt.nazwa} kit={kt} klub={klub} sponsor={sponzy.piers ?? sponsorGlowny} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} bramkarz={bramkarz} sponsorzy={sponzy} naszywki={sm.projekt} rozgrywki={rozgrywki360} rozgrywkiStart={iw} />
       ))}
     </View>
   );
-  const wersje: Wersja[] = klub.poziom <= 1 ? ["liga", "puchar", "uefa"] : ["liga", "puchar"];
   return (
     <View>
+      <Text style={[st.maly, { marginTop: 4, fontWeight: "700" }]}>Rozgrywki — naszywki i reklamy wg regulaminu:</Text>
       <View style={[st.wiersz, { gap: 6, marginTop: 4, flexWrap: "wrap" }]}>
-        {wersje.map((w) => (
-          <Pressable key={w} onPress={() => setWersja(w)} style={{ paddingVertical: 5, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: wersja === w ? K.akcent : K.liniaMocna, backgroundColor: wersja === w ? K.akcent + "33" : "transparent" }}>
-            <Text style={[st.maly, { fontWeight: "700" }]}>Wersja {OPIS_WERSJI[w].toLowerCase()}</Text>
+        {lista.map((r, i) => (
+          <Pressable key={r.klucz} onPress={() => setWybor(i)} accessibilityRole="button" accessibilityState={{ selected: i === iw }} style={{ paddingVertical: 5, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: i === iw ? K.akcent : K.liniaMocna, backgroundColor: i === iw ? K.akcent + "33" : "transparent" }}>
+            <Text style={[st.maly, { fontWeight: "700" }]}>{r.etykieta}</Text>
           </Pressable>
         ))}
       </View>
-      <Text style={[st.maly, { marginTop: 4 }]}>{sm.naszywki.rozgrywki.nazwa}: {sm.naszywki.naszywki.length ? sm.naszywki.naszywki.map((n) => n.nazwa).join(" · ") : sm.naszywki.brak}</Text>
+      <Text style={[st.maly, { marginTop: 4 }]}>{opisNaszywek(sm)}</Text>
       <Text style={[st.naglowek, { marginTop: 6 }]}>Strój 360°</Text>
       <Stroj360 komplety={[...kit.pole.map((kt) => ({ etykieta: kt.nazwa, kit: kt, numer: 10 })), ...kit.bramkarz.map((kt) => ({ etykieta: kt.nazwa, kit: kt, bramkarz: true, numer: 1 }))]}
         szer={320} wys={420} herb={uriHerbu(klub)} sponsorzy={sponzy} naszywki={sm.projekt} osoba={`manekin:${klub.id}`} poziom={klub.poziom} tytul={`${klub.nazwa} — stroje ${s.sezon}/${String(s.sezon + 1).slice(2)}`} style={{ alignSelf: "center", maxWidth: "100%" }} />
