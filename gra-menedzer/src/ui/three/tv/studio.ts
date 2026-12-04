@@ -17,6 +17,7 @@ export interface UchwytStudia {
   renderer: THREE.WebGLRenderer; perf: () => Record<string, unknown>;
   pomiar: (n?: number) => Record<string, number>; kamera: (tryb: string | null) => void; zrzut: () => Promise<string>; jakosc: (j: number) => number; powtorka: () => boolean; ujecie: (poz: number[], cel: number[], t?: number) => void;
   /** murawa klubu z haka murawy (null poza klubem gracza) i podgląd wzoru koszenia + logo w kole (studio ujęć) */ murawa?: () => unknown; murawaTest?: (wzor: string, logo: boolean) => boolean;
+  /** profiler sceny: koszt (wywołania, trójkąty, w tym cienie i efekty) każdej grupy najwyższego poziomu — ukrycie i pomiar */ rozbicie?: () => { nazwa: string; wywolania: number; trojkaty: number }[];
   /** pokaz cieszynki z generatora (realizm3d/cieszynki): typ 0–6, wariant; strzelec — napastnik gospodarzy */ cieszynka?: (typ: number, wariant?: string) => string | null;
 }
 const czasy: number[] = []; let ost = 0;

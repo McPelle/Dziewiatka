@@ -156,13 +156,13 @@ function zakonczBudowe(s: StanGry, b: Budowa) {
     k.pojemnosc += w.miejsca;
     if (b.cel.projekt) { (k.trybuny ??= []).push({ ...b.cel.projekt, miejsca: w.miejsca, sezon: s.sezon }); k.renoma = Math.min(1, k.renoma + wplywProjektu(b.cel.projekt).renoma); if (b.cel.projekt.wzor !== "jednolity") wiad(s, `📸 Zdjęcie z drona nowej trybuny obiegło lokalne media — wzór z krzesełek (${NAZWY.wzor[b.cel.projekt.wzor].toLowerCase()}) robi wrażenie.`); }
     k.renoma = Math.min(1, k.renoma + (b.cel.wariant === 2 ? 0.015 : 0.008) * (usterki ? 0.5 : 1));
-    wiad(s, `🏟 Oddano do użytku: ${b.nazwa} (+${w.miejsca.toLocaleString("pl")} miejsc, teraz ${k.pojemnosc.toLocaleString("pl")}). Rozliczenie ${zKlubem(f.nazwa)}: ${zl(reszta)}.`);
+    wiad(s, `🏟 Oddano do użytku: ${b.nazwa} (+${odm(w.miejsca, "miejsce", "miejsca", "miejsc").replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}, teraz ${String(k.pojemnosc).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}). Rozliczenie z firmą ${f.nazwa}: ${zl(reszta)}.`);
   } else {
     const t = b.cel.typ;
     k.obiekty[t] = poziomObiektu(k, t) + 1;
     if (b.cel.standard) { k.renoma = Math.min(1, k.renoma + STANDARD_MN[b.cel.standard].renoma); if (b.cel.standard === "premium") s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2); }
     k.renoma = Math.min(1, k.renoma + (t === "muzeum" || t === "zadaszenie" ? 0.01 : 0.005) * (usterki ? 0.5 : 1));
-    wiad(s, `🏗 Oddano do użytku: ${b.nazwa}. Rozliczenie ${zKlubem(f.nazwa)}: ${zl(reszta)}.`);
+    wiad(s, `🏗 Oddano do użytku: ${b.nazwa}. Rozliczenie z firmą ${f.nazwa}: ${zl(reszta)}.`); // Audyt 2026: nazwa firmy po „z firmą” w mianowniku (zKlubem dawało „z Hotelarz Development”)
   }
   if (usterki) {
     const nap = Math.round(b.koszt * 0.05 / 100) * 100; k.kasa -= nap;

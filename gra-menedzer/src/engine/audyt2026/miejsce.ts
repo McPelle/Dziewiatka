@@ -12,6 +12,9 @@ function ruchome(m: string): { ms: string; d: string } | null {
   if (/\s|-/.test(m)) return null;
   let r = /^(.*[^aeiouyąęó])ek$/.exec(m); if (r && m.length > 4) return { ms: r[1] + "ku", d: r[1] + "ka" };   // Ozimek, Kórnik nie (-ik)
   r = /^(.*)ór([zż])$/.exec(m); if (r) return { ms: r[1] + "or" + r[2] + "u", d: r[1] + "or" + r[2] + "a" };     // Myślibórz, Dobrzeń? nie
+  r = /^(.{3,})niec$/.exec(m); if (r) return { ms: r[1] + "ńcu", d: r[1] + "ńca" };                    // Lubliniec → Lublińcu / Lublińca
+  r = /^(.*[^aeiouyąęói])ec$/.exec(m); if (r && m.length > 4) return { ms: r[1] + "cu", d: r[1] + "ca" };      // Mielec → Mielcu / Mielca
+  r = /^(.*[^szcrżd])([sz])no$/.exec(m); if (r && m.length > 4) return { ms: r[1] + (r[2] === "s" ? "śnie" : "źnie"), d: m.slice(0, -1) + "a" }; // Krosno → Krośnie, Gniezno → Gnieźnie
   return null;
 }
 

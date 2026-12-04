@@ -12,7 +12,9 @@ export function ustawWymiaryBoiska(dl = 105, sz = 68) { DL = Math.max(90, Math.m
 export type Strona = BokTrybuny;
 type V3 = [number, number, number];
 type P2 = [number, number];
-const GL = 0.8, R1 = 0.4, R2 = 0.56; // głębokość rzędu, przewyższenie rzędu: dolny / górny poziom
+const GL = 0.8, R1 = 0.4, R2 = 0.56, R3 = 0.62; // głębokość rzędu, przewyższenie rzędu: dolny / środkowy / górny poziom
+/** Odstęp miejsc w rzędzie (m) — ten sam w planie pojemności i w punktach miejsc kibiców. */
+export const MIEJSCE = 0.55;
 // bieżnia lekkoatletyczna 400 m: proste 84,39 m, łuki o promieniu 36,5 m (wewnętrzny), 8 torów × 1,22 m
 const BIEZ_A = 42.195, BIEZ_R = 36.5, BIEZ_W = 9.76;
 
@@ -116,8 +118,9 @@ export function paletaMiejsc(paleta: string[], gorne: string[] | undefined, wzor
 interface Kolory { beton: THREE.Color; betonC: THREE.Color; elew: THREE.Color; szklo: THREE.Color; dachG: THREE.Color; dachD: THREE.Color; listwa: THREE.Color }
 interface Przekroj { dolne: Seg[]; gorne: Seg[]; zarys: P2[]; miejsca: { u: number; y: number; p: 0 | 1 }[]; uTyl: number; gora: number }
 
-/** Przekrój trybuny: n1 rzędów dolnego poziomu, n2 górnego (0 = jednopoziomowa), y0 — wysokość muru przy boisku. */
-function przekroj(n1: number, n2: number, y0: number, km: (nr: number, p: 0 | 1) => (k: number) => THREE.Color, c: Kolory, stara: boolean): Przekroj {
+/** Przekrój trybuny: n1 rzędów dolnego poziomu, n2 górnego (0 = jednopoziomowa), n3 — trzeci poziom (wielkie stadiony),
+ *  y0 — wysokość muru przy boisku. Poziomy górne cofnięte nad niższy (wspornik), między nimi pas lóż/korytarza. */
+function przekroj(n1: number, n2: number, y0: number, km: (nr: number, p: 0 | 1) => (k: number) => THREE.Color, c: Kolory, stara: boolean, n3 = 0): Przekroj {
   const dolne: Seg[] = [], gorne: Seg[] = [], zarys: P2[] = [[0, 0], [0, y0]], miejsca: Przekroj["miejsca"] = [];
   dolne.push(seg([0, 0], [0, y0], c.beton));
   const r1 = stara ? 0.34 : R1;
@@ -139,7 +142,21 @@ function przekroj(n1: number, n2: number, y0: number, km: (nr: number, p: 0 | 1)
       gorne.push(seg([u0, y], [u1, y], kk)); zarys.push([u1, y]); miejsca.push({ u: u0 + GL * 0.6, y, p: 1 });
       if (j < n2 - 1) { const kn = km(j + 1, 1); gorne.push(seg([u1, y], [u1, y + R2], (k) => ciemniej(kn(k)))); y += R2; zarys.push([u1, y]); }
     }
-    const uU = uG + n2 * GL, gora = y + 1.1;
+    let uU = uG + n2 * GL;
+    if (n3 > 0) { // trzeci poziom: pas lóż (szkło) nad drugim, cofnięty o 3 m
+      const y3 = y + 4.6, u3 = uU - 3;
+      gorne.push(seg([uU, y], [uU, y3], c.szklo)); zarys.push([uU, y3]);
+      gorne.push(seg([uU, y3], [u3, y3], c.betonC)); zarys.push([u3, y3]);
+      gorne.push(seg([u3, y3], [u3, y3 + 1.1], c.listwa)); zarys.push([u3, y3 + 1.1]);
+      y = y3 + 1.1;
+      for (let j = 0; j < n3; j++) {
+        const u0 = u3 + j * GL, u1 = u0 + GL, kk = km(n2 + j, 1);
+        gorne.push(seg([u0, y], [u1, y], kk)); zarys.push([u1, y]); miejsca.push({ u: u0 + GL * 0.6, y, p: 1 });
+        if (j < n3 - 1) { const kn = km(n2 + j + 1, 1); gorne.push(seg([u1, y], [u1, y + R3], (k) => ciemniej(kn(k)))); y += R3; zarys.push([u1, y]); }
+      }
+      uU = u3 + n3 * GL;
+    }
+    const gora = y + 1.1;
     gorne.push(seg([uU, y], [uU, gora], c.beton), seg([uU, gora], [uU + 0.4, gora], c.beton), seg([uU + 0.4, gora], [uU + 0.4, 0], c.elew));
     zarys.push([uU, gora], [uU + 0.4, gora], [uU + 0.4, 0]);
     return { dolne, gorne, zarys, miejsca, uTyl: uU + 0.4, gora };
@@ -187,35 +204,65 @@ export function dlugoscRzedu(ks: KsztaltStadionu, st: Strona, d: number): number
   if (bieznia && (st === "W" || st === "E")) return Math.PI * d * (front + 8);
   return (st === "S" || st === "N" ? (bieznia ? 2 * BIEZ_A : DL + 4) : SZ + 4) * d;
 }
-export interface PlanBoku { st: Strona; d: number; miejsca: number; rzedy: number; n1: number; n2: number }
-/** Rozkład pojemności na boki (rzędy dolne/górne) — wspólny dla budowy 3D i audytu (scripts/stadiony/audyt_widoku.ts). */
+export interface PlanBoku { st: Strona; d: number; miejsca: number; rzedy: number; n1: number; n2: number; n3: number } // n2 — wszystkie rzędy nad dolnym poziomem (w tym n3)
+/** Rzędy na poziomy: 1 poziom do 40 rzędów, 2 poziomy 26 + 24, 3 poziomy (wielkie stadiony) 32 + 28 + 34. */
+function poziomy(p: number, rzedy: number): { n1: number; n2: number; n3: number } {
+  if (p === 3 && rzedy >= 40) { const n1 = Math.min(32, Math.round(rzedy * 0.36)), n2 = Math.min(28, Math.round(rzedy * 0.3)), n3 = Math.min(34, Math.max(8, rzedy - n1 - n2)); return { n1, n2: n2 + n3, n3 }; }
+  if (p >= 2 && rzedy >= 14) { const n1 = Math.min(26, Math.round(rzedy * 0.55)); return { n1, n2: Math.min(24, Math.max(6, rzedy - n1)), n3: 0 }; }
+  if (p >= 2) return { n1: Math.min(26, Math.max(8, Math.round(rzedy * 0.6))), n2: 6, n3: 0 };
+  return { n1: Math.min(40, rzedy), n2: 0, n3: 0 };
+}
+/** Rzędy narożnika (łuk między dwoma pełnymi bokami) — ta sama reguła w planie i w budowie. */
+function rzedyRogu(a: PlanBoku, b: PlanBoku): { n1: number; n2: number; n3: number } {
+  if (a.n2 > 0 && b.n2 > 0) return { n1: Math.min(a.n1, b.n1), n2: Math.min(a.n2 - a.n3, b.n2 - b.n3), n3: Math.min(a.n3, b.n3) };
+  return { n1: Math.min(a.n1 + a.n2, b.n1 + b.n2, 40), n2: 0, n3: 0 };
+}
+/** Miejsca w narożniku (ćwierć łuku o promieniu 4 m + odległość rzędu) — jak punkty miejsc w zbudujTrybuny. */
+function miejscaRogu(r: { n1: number; n2: number; n3: number }): number {
+  const rz = (u: number) => Math.round(((Math.PI / 2) * (4 + u)) / MIEJSCE);
+  let s = 0; for (let i = 0; i < r.n1; i++) s += rz(i * GL + GL * 0.6);
+  const uG = r.n1 * GL - 3; for (let j = 0; j < r.n2; j++) s += rz(uG + j * GL + GL * 0.6);
+  const u3 = uG + r.n2 * GL - 3; for (let j = 0; j < r.n3; j++) s += rz(u3 + j * GL + GL * 0.6);
+  return s;
+}
+const ROGI: [Strona, Strona][] = [["S", "E"], ["N", "E"], ["N", "W"], ["S", "W"]];
+/** Rozkład pojemności na boki (rzędy dolne/górne) — wspólny dla budowy 3D i audytu (scripts/stadiony/audyt_widoku.ts).
+ *  Narożniki (misa) liczone dokładnie: ich miejsca odejmujemy od boków (kilka przybliżeń, bo rzędy rogu zależą od boków). */
 export function planTrybun(ks: KsztaltStadionu, poj: number): PlanBoku[] {
   const boki = (Object.keys(ks.trybuny) as Strona[]).filter((b) => (ks.trybuny[b]?.u ?? 0) > 0);
   const sumaU = boki.reduce((a, b) => a + ks.trybuny[b]!.u, 0) || 1;
-  const naRogi = ks.narozniki && !ks.bieznia ? 0.1 : 0;
-  return boki.map((st) => {
+  const zRogami = !!ks.narozniki && !ks.bieznia;
+  const rozklad = (naBoki: number): PlanBoku[] => boki.map((st) => {
     const t = ks.trybuny[st]!, d = Math.max(0.1, Math.min(1, t.d ?? 1));
-    const m = (poj * (1 - naRogi) * t.u) / sumaU;
-    const rzedy = Math.max(2, Math.round(m / (dlugoscRzedu(ks, st, d) * 2)));
-    let n1 = rzedy, n2 = 0;
-    if ((t.p ?? 1) === 2 && rzedy >= 14) { n1 = Math.min(26, Math.round(rzedy * 0.55)); n2 = Math.min(24, Math.max(6, rzedy - n1)); }
-    else n1 = Math.min(t.p === 2 ? 26 : 40, rzedy);
-    if ((t.p ?? 1) === 2 && rzedy < 14) { n1 = Math.min(26, Math.max(8, Math.round(rzedy * 0.6))); n2 = 6; }
-    return { st, d, miejsca: Math.round(m), rzedy, n1, n2 };
+    const m = (naBoki * t.u) / sumaU;
+    const rzedy = Math.max(2, Math.round(m / (dlugoscRzedu(ks, st, d) / MIEJSCE)));
+    return { st, d, miejsca: Math.round(m), rzedy, ...poziomy(t.p ?? 1, rzedy) };
   });
+  const naRogach = (pl: PlanBoku[]) => {
+    let s = 0;
+    for (const [x, y] of ROGI) { const a = pl.find((p) => p.st === x), b = pl.find((p) => p.st === y); if (a && b && a.d >= 0.95 && b.d >= 0.95) s += miejscaRogu(rzedyRogu(a, b)); }
+    return s;
+  };
+  let rogi = zRogami ? poj * 0.1 : 0, plan = rozklad(poj - rogi);
+  for (let it = 0; zRogami && it < 5; it++) {
+    const r = Math.min(poj * 0.45, naRogach(plan));
+    if (Math.abs(r - rogi) < poj * 0.005) break;
+    rogi = (rogi + r) / 2; plan = rozklad(poj - rogi);
+  }
+  return plan;
 }
 /** Kształt dopasowany do pojemności (nie zmienia wejścia; gdy wszystko się mieści — zwraca to samo). */
 export function dopasujDoPojemnosci(ks: KsztaltStadionu, poj: number): KsztaltStadionu {
   if (poj < 150) return ks;
   const lim = ks.reczny ? 40 : limitRzedow(poj); // ręczne kształty prawdziwych stadionów: tylko gdy pojemność się nie mieści
-  const limBoku = (t: TrybunaKsztalt) => ((t.p ?? 1) === 2 ? 26 + 24 : lim);
+  const limBoku = (t: TrybunaKsztalt) => ((t.p ?? 1) === 3 ? 32 + 28 + 34 : (t.p ?? 1) === 2 ? 26 + 24 : lim);
   const przekracza = (k: KsztaltStadionu) => planTrybun(k, poj).some((b) => b.rzedy > limBoku(k.trybuny[b.st]!) + 0.5);
   if (!przekracza(ks)) return ks;
   const tryb: Partial<Record<Strona, TrybunaKsztalt>> = {};
   for (const st of Object.keys(ks.trybuny) as Strona[]) if ((ks.trybuny[st]?.u ?? 0) > 0) tryb[st] = { ...ks.trybuny[st]! };
   const k: KsztaltStadionu = { ...ks, trybuny: tryb };
   const naRogi = ks.narozniki && !ks.bieznia ? 0.1 : 0, pojB = poj * (1 - naRogi);
-  const pojemnoscBoku = (st: Strona, t: TrybunaKsztalt) => dlugoscRzedu(k, st, Math.min(1, t.d ?? 1)) * 2 * limBoku(t);
+  const pojemnoscBoku = (st: Strona, t: TrybunaKsztalt) => (dlugoscRzedu(k, st, Math.min(1, t.d ?? 1)) / MIEJSCE) * limBoku(t);
   // 1) istniejące trybuny na pełną długość boku (OSM często łapie tylko środkowy fragment)
   for (const b of planTrybun(k, poj)) { const t = tryb[b.st]!; if (b.rzedy > limBoku(t)) t.d = Math.min(1, (t.d ?? 1) * (b.rzedy / limBoku(t)) * 1.05); }
   const pojemnoscWszystkich = () => (Object.keys(tryb) as Strona[]).reduce((a, st) => a + pojemnoscBoku(st, tryb[st]!), 0);
@@ -252,6 +299,11 @@ export function dopasujDoPojemnosci(ks: KsztaltStadionu, poj: number): KsztaltSt
   }
   // 3) bardzo duże pojemności: drugi poziom na długich bokach
   if (przekracza(k)) { for (const st of ["S", "N"] as Strona[]) if (tryb[st]) tryb[st]!.p = 2; for (const st of ["W", "E"] as Strona[]) if (tryb[st] && przekracza(k)) tryb[st]!.p = 2; }
+  // 4) największe stadiony (≈ 45 tys. i więcej): zamknięta misa (bez bieżni) i trzeci poziom — jak Bernabéu, Signal Iduna Park
+  if (przekracza(k)) {
+    if (!ks.bieznia && !k.narozniki) { k.narozniki = true; for (const st of STRONY_KOLEJNOSC) if (tryb[st] && (tryb[st]!.d ?? 1) < 1) tryb[st]!.d = 1; }
+    for (const st of ["S", "N", "W", "E"] as Strona[]) if (tryb[st] && przekracza(k)) tryb[st]!.p = 3;
+  }
   return k;
 }
 
@@ -287,11 +339,11 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   const plan = planTrybun(ks, poj);
   for (const st of boki) {
     const t = ks.trybuny[st]!;
-    const { d, n1, n2 } = plan.find((p) => p.st === st)!;
+    const { d, n1, n2, n3 } = plan.find((p) => p.st === st)!;
     const lukowa = !!bieznia && (st === "W" || st === "E");
     const front = st === "S" || st === "N" ? F_SN : F_WE;
     const L = lukowa ? Math.PI * d : (st === "S" || st === "N" ? L_SN : L_WE) * d;
-    const prz = przekroj(n1, n2, t.stara ? 0.6 : o.y0, kmDla(t), c, !!t.stara);
+    const prz = przekroj(n1, n2 - n3, t.stara ? 0.6 : o.y0, kmDla(t), c, !!t.stara, n3);
     let s: Sciezka;
     if (lukowa) { const srodek = st === "E" ? Math.PI / 2 : Math.PI * 1.5; s = luk(st === "E" ? BIEZ_A : -BIEZ_A, 0, front, srodek - L / 2, srodek + L / 2); }
     else s = prosta(st, front, L);
@@ -305,10 +357,9 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   if (narozniki) for (const [sx, sz] of [[1, 1], [1, -1], [-1, -1], [-1, 1]] as [number, number][]) {
     const a = bok(sz > 0 ? "S" : "N"), b = bok(sx > 0 ? "E" : "W");
     if (!a || !b || (a.t.d ?? 1) < 0.95 || (b.t.d ?? 1) < 0.95) continue;
-    const dwa = a.n2 > 0 && b.n2 > 0;
-    const n1 = dwa ? Math.min(a.n1, b.n1) : Math.min(a.n1 + a.n2, b.n1 + b.n2, 40), n2 = dwa ? Math.min(a.n2, b.n2) : 0;
+    const r = rzedyRogu(plan.find((p) => p.st === a.st)!, plan.find((p) => p.st === b.st)!);
     const f0 = sx > 0 ? (sz > 0 ? 0 : Math.PI / 2) : (sz < 0 ? Math.PI : Math.PI * 1.5);
-    const prz = przekroj(n1, n2, o.y0, kmDla(a.t), c, false);
+    const prz = przekroj(r.n1, r.n2, o.y0, kmDla(a.t), c, false, r.n3);
     rogi.push({ sx, sz, prz, s: luk(sx * (L_SN / 2), sz * (L_WE / 2), 4, f0, f0 + Math.PI / 2), dach: !!(a.t.dach && b.t.dach) });
   }
   // wspólna wysokość dachu w zamkniętej misie (ciągły pierścień)

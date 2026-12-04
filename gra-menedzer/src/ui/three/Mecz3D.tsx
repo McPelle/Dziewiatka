@@ -932,7 +932,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const PX = (x: number) => kierStron() * WX(x), PZ = (y: number) => kierStron() * WZ(y);
     // stan odtwarzania
     let segs: Seg[] = [], si = 0, czekaNaKrok = false, koniecSeg = false;
-    let golDystans = 0, golGlowka = false, golKarny = false, planC: PlanCieszynki = { typ: 0, wariant: "brak", koledzy: true };
+    let cieszTest = false, golDystans = 0, golGlowka = false, golKarny = false, planC: PlanCieszynki = { typ: 0, wariant: "brak", koledzy: true };
     let celebracja = 0, celebrT = 0, strzelec: string | undefined, golSd: "dom" | "gosc" = "dom", cieszynka = 0, powtorka = 0, powtT0 = 0, powtT1 = 0, powtT = 0;
     let emD = 0, emG = 0, czas = 0, czasGry = 0, rezyser: Kamera = "tv", rezT = 0, zblizenieT = 0;
     type Przebitka = { typ: "sedzia" | "lawka" | "trener"; t: number; sd?: "dom" | "gosc"; czekaj?: number; potem?: Przebitka };
@@ -1241,7 +1241,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         }
         for (const n of stad.siatki) n.scale.x = 1 + Math.sin(czas * 30) * 0.08 * Math.max(0, celebracja - 2);
         if (celebracja <= 0) {
-          if (!m.karne && startPowtorki()) { /* powtórka także w trybie lekkim (bez głębi ostrości) */ } else { if (!m.karne) rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); }
+          if (cieszTest) { cieszTest = false; rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); } // pokaz cieszynki w studiu — bez powtórki
+          else if (!m.karne && startPowtorki()) { /* powtórka także w trybie lekkim (bez głębi ostrości) */ } else { if (!m.karne) rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); }
         }
       } else if (wyjscie > 0) {
         // ——— wyjście z tunelu: sędziowie na czele, drużyny parami (kapitan z opaską prowadzi), ustawienie przy linii środkowej,
@@ -2124,9 +2125,15 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         const w = { ms: +((performance.now() - t0) / n).toFixed(1), wywolania: Math.round(renderer.info.render.calls / n), trojkaty: Math.round(renderer.info.render.triangles / n), jakosc, tekstury: renderer.info.memory.textures, geometrie: renderer.info.memory.geometries };
         renderer.info.autoReset = true; return w; },
       kamera: () => undefined, zrzut: () => new Promise<string>((ok) => { zadanieZrzutu = ok; }), jakosc: (j: number) => { jakosc = Math.max(0, Math.min(3, j)); ustawJakosc(); return jakosc; }, powtorka: () => { if (powtorka > 0 || celebracja > 0) return false; powtStudio = startPowtorki(); return powtStudio; }, ujecie: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; },
+      rozbicie: () => { // profiler sceny dla LOD: ile kosztuje każda grupa (render z cieniami i efektami, jak w klatce)
+        const raz = () => { renderer.info.autoReset = false; renderer.info.reset(); if (ust.lekka || jakosc <= 0) renderer.render(scena, cam); else composer.render(0.016); const w = { w: renderer.info.render.calls, t: renderer.info.render.triangles }; renderer.info.autoReset = true; return w; };
+        const baza = raz(), wyn: { nazwa: string; wywolania: number; trojkaty: number }[] = [{ nazwa: "CAŁOŚĆ", wywolania: baza.w, trojkaty: baza.t }];
+        for (const o of scena.children) { if (!o.visible) continue; o.visible = false; const w = raz(); o.visible = true; const nazwa = o.name || (o as THREE.Mesh).geometry?.type || o.type;
+          if (baza.w - w.w > 0 || baza.t - w.t > 0) wyn.push({ nazwa: `${nazwa}#${scena.children.indexOf(o)}`, wywolania: baza.w - w.w, trojkaty: baza.t - w.t }); }
+        return wyn.sort((a, b) => b.trojkaty - a.trojkaty).slice(0, 25); },
       murawa: () => wmM, murawaTest: (wzor: string, logo: boolean) => { for (const mm of materialyMurawy) ustawMurawe(mm, { wzor: wzor as never, logo, pasy: 12 }); return true; },
       cieszynka: (typ: number, wariant = "brak") => { if (celebracja > 0 || powtorka > 0) return null; const id = [...m.dom.naBoisku].reverse().find((x) => s.zawodnicy[x]?.poz !== "BR" && postacie.get(x)); if (!id) return null;
-        strzelec = id; golSd = "dom"; planC = { typ: Math.max(0, Math.min(6, typ)) as PlanCieszynki["typ"], wariant: wariant as PlanCieszynki["wariant"], koledzy: typ !== 6 }; cieszynka = planC.typ; celebracja = 4.2; celebrT = 0;
+        strzelec = id; golSd = "dom"; planC = { typ: Math.max(0, Math.min(6, typ)) as PlanCieszynki["typ"], wariant: wariant as PlanCieszynki["wariant"], koledzy: typ !== 6 }; cieszynka = planC.typ; celebracja = 4.2; celebrT = 0; cieszTest = true;
         const sc = postacie.get(id)!; sc.g.position.set(DL / 2 - 9, 0, (Math.random() - 0.5) * 8); return s.zawodnicy[id]?.nazwisko ?? id; } });
     ulepszObraz({ renderer, scena, kamera: cam, composer }, { kontakt: true });
     { const krazki: THREE.Mesh[] = []; // dawne krążki cieni pod postaciami z modelem (szkielet) — zastąpione cieniami kontaktowymi

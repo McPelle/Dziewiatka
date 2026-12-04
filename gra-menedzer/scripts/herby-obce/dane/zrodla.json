@@ -293,13 +293,16 @@
 "licencja": "Fair use",
 "nonfree": true,
 "artykuly": [
-"Abha Club"
+"Abha Club",
+"Abha Club (women)"
 ],
 "q": [
-"Q2620016"
+"Q2620016",
+"Q126367318"
 ],
 "nazwy": [
-"Abha"
+"Abha",
+"Abha Club"
 ]
 },
 "obcy-abu-muslim-fc-logo": {
@@ -647,6 +650,24 @@
 ],
 "nazwy": [
 "Aduana Stars"
+]
+},
+"obcy-aek-athens-fc-logo": {
+"plik": "AEK Athens FC logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:AEK_Athens_FC_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"AEK Athens F.C.",
+"AEK Athens B F.C."
+],
+"q": [
+"Q201584",
+"Q107847753"
+],
+"nazwy": [
+"AEK Athens B F.C."
 ]
 },
 "obcy-afc-leopards": {
@@ -4850,13 +4871,17 @@
 "licencja": "Public domain",
 "nonfree": false,
 "artykuly": [
-"Botafogo FR"
+"Botafogo FR",
+"Botafogo FR (women)"
 ],
 "q": [
-"Q80958"
+"Q80958",
+"Q106946565"
 ],
 "nazwy": [
-"Botafogo"
+"Botafogo",
+"Botafogo de Futebol e Regatas",
+"Botafogo F.R."
 ]
 },
 "obcy-botswana-police-xi-sc-logo": {
@@ -7020,14 +7045,17 @@
 "licencja": "Fair use",
 "nonfree": true,
 "artykuly": [
-"Club América"
+"Club América",
+"Club América (women)"
 ],
 "q": [
-"Q459090"
+"Q459090",
+"Q30115940"
 ],
 "nazwy": [
 "América",
-"Club América Academy"
+"Club América Academy",
+"Club América"
 ]
 },
 "obcy-club-atletico-belgrano-2026": {
@@ -7070,14 +7098,17 @@
 "licencja": "Public domain",
 "nonfree": false,
 "artykuly": [
-"Club Atlético River Plate"
+"Club Atlético River Plate",
+"Club Atlético River Plate (women)"
 ],
 "q": [
-"Q15799"
+"Q15799",
+"Q24041765"
 ],
 "nazwy": [
 "River Plate",
-"River Plate Buenos Aires"
+"River Plate Buenos Aires",
+"Club Atlético River Plate"
 ]
 },
 "obcy-club-aurora": {
@@ -7487,13 +7518,16 @@
 "licencja": "Public domain",
 "nonfree": false,
 "artykuly": [
-"Toluca FC"
+"Toluca FC",
+"Toluca FC (women)"
 ],
 "q": [
-"Q670186"
+"Q670186",
+"Q30115942"
 ],
 "nazwy": [
-"Toluca"
+"Toluca",
+"Deportivo Toluca F.C."
 ]
 },
 "obcy-club-universidad-nacional-logo": {
@@ -8796,13 +8830,16 @@
 "licencja": "Fair use",
 "nonfree": true,
 "artykuly": [
-"Dijon FCO"
+"Dijon FCO",
+"Dijon FCO (women)"
 ],
 "q": [
-"Q503317"
+"Q503317",
+"Q3027897"
 ],
 "nazwy": [
-"Dijon"
+"Dijon",
+"Dijon FCO"
 ]
 },
 "obcy-diriangen-fc-logo": {
@@ -12671,6 +12708,22 @@
 "FC San Pédro"
 ]
 },
+"obcy-fcsb-logo": {
+"plik": "Fcsb-logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Fcsb-logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"FCSB"
+],
+"q": [
+"Q179658"
+],
+"nazwy": [
+"FC FCSB"
+]
+},
 "obcy-fcsr-haguenau-logo": {
 "plik": "FCSR Haguenau logo.svg",
 "wiki": "en",
@@ -12721,6 +12774,20 @@
 "Wacker Innsbruck",
 "FC Wacker Innsbruck (2002)"
 ]
+},
+"obcy-fenerbahce": {
+"plik": "Fenerbahçe.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Fenerbah%C3%A7e.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Fenerbahçe S.K. (football)"
+],
+"q": [
+"Q6601875"
+],
+"nazwy": []
 },
 "obcy-ferroviario-da-beira-logo": {
 "plik": "Ferroviário da Beira (logo).png",
@@ -15835,15 +15902,18 @@
 "nonfree": true,
 "artykuly": [
 "Johor Darul Ta'zim III F.C.",
-"Johor Darul Ta'zim II F.C."
+"Johor Darul Ta'zim II F.C.",
+"Johor Darul Ta'zim F.C."
 ],
 "q": [
 "Q18697762",
-"Q16504430"
+"Q16504430",
+"Q72521"
 ],
 "nazwy": [
 "Johor Darul Ta'zim IV",
 "Johor Darul Ta'zim III",
+"Johor Darul Ta'zim F.C.",
 "Johor Darul Ta'zim II F.C."
 ]
 },
@@ -16426,13 +16496,16 @@
 "licencja": "Fair use",
 "nonfree": true,
 "artykuly": [
-"Kerala Blasters FC Reserves and Academy"
+"Kerala Blasters FC Reserves and Academy",
+"Kerala Blasters FC"
 ],
 "q": [
-"Q55074841"
+"Q55074841",
+"Q16842784"
 ],
 "nazwy": [
-"Kerala Blasters"
+"Kerala Blasters",
+"Kerala Blasters FC"
 ]
 },
 "obcy-kerry-f-c-crest": {
@@ -17111,6 +17184,24 @@
 ],
 "nazwy": [
 "Police Service"
+]
+},
+"obcy-levante-union-deportiva-s-a-d-logo": {
+"plik": "Levante Unión Deportiva, S.A.D. logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Levante_Uni%C3%B3n_Deportiva,_S.A.D._logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Levante UD",
+"Atlético Levante UD"
+],
+"q": [
+"Q8823",
+"Q32538"
+],
+"nazwy": [
+"Atlético Levante UD"
 ]
 },
 "obcy-leverstock-green-f-c-logo": {
@@ -17943,6 +18034,23 @@
 ],
 "nazwy": [
 "Papua Football Academy"
+]
+},
+"obcy-logoasmonacofc2021": {
+"plik": "LogoASMonacoFC2021.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:LogoASMonacoFC2021.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"AS Monaco FC"
+],
+"q": [
+"Q180305"
+],
+"nazwy": [
+"AS Monaco FC",
+"AS Monaco FC II"
 ]
 },
 "obcy-lokomotiva-zvolen": {
@@ -19936,15 +20044,18 @@
 "licencja": "Public domain",
 "nonfree": false,
 "artykuly": [
-"Al-Nassr FC"
+"Al-Nassr FC",
+"Al-Nassr FC (women)"
 ],
 "q": [
-"Q482764"
+"Q482764",
+"Q115804941"
 ],
 "nazwy": [
 "Al-Nassr",
 "Al Nassr",
-"Al Nassr Youth"
+"Al Nassr Youth",
+"Al Nassr FC"
 ]
 },
 "obcy-national-bank-of-egypt-sc-logo": {
@@ -22980,6 +23091,24 @@
 "Rakhine United"
 ]
 },
+"obcy-rangers-fc": {
+"plik": "Rangers FC.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Rangers_FC.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Rangers F.C.",
+"Rangers W.F.C."
+],
+"q": [
+"Q19597",
+"Q7292795"
+],
+"nazwy": [
+"Rangers W.F.C."
+]
+},
 "obcy-ranheim-il-logo": {
 "plik": "Ranheim IL logo.svg",
 "wiki": "en",
@@ -23078,6 +23207,24 @@
 "nazwy": [
 "Omiya Ardija",
 "RB Omiya Ardija"
+]
+},
+"obcy-rc-celta-de-vigo-logo": {
+"plik": "RC Celta de Vigo logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:RC_Celta_de_Vigo_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"RC Celta de Vigo",
+"RC Celta Fortuna"
+],
+"q": [
+"Q8749",
+"Q2311865"
+],
+"nazwy": [
+"RC Celta Fortuna"
 ]
 },
 "obcy-rca-zemamra-logo": {
@@ -23234,13 +23381,18 @@
 "licencja": "Fair use",
 "nonfree": true,
 "artykuly": [
-"Sporting Atlético"
+"Sporting Atlético",
+"Sporting de Gijón"
 ],
 "q": [
-"Q2982210"
+"Q2982210",
+"Q12278"
 ],
 "nazwy": [
-"Sporting Atlético"
+"Sporting Atlético",
+"Sporting de Gijón",
+"Sporting Gijón",
+"Sporting de Gijón B"
 ]
 },
 "obcy-real-valladolid-cf-crest": {
@@ -23597,13 +23749,16 @@
 "licencja": "Fair use",
 "nonfree": true,
 "artykuly": [
-"Rodez AF"
+"Rodez AF",
+"Rodez AF (women)"
 ],
 "q": [
-"Q292231"
+"Q292231",
+"Q3438173"
 ],
 "nazwy": [
-"Rodez"
+"Rodez",
+"Rodez AF"
 ]
 },
 "obcy-rodos-fc-2026-logo": {
@@ -25265,15 +25420,18 @@
 "licencja": "Public domain",
 "nonfree": false,
 "artykuly": [
-"C.F. Estrela da Amadora"
+"C.F. Estrela da Amadora",
+"C.F. Estrela da Amadora (1932)"
 ],
 "q": [
-"Q838134"
+"Q838134",
+"Q108457563"
 ],
 "nazwy": [
 "Estrela da Amadora",
 "Estrela Amadora",
-"C.F. Estrela da Amadora"
+"C.F. Estrela da Amadora",
+"Clube de Futebol Estrela da Amadora"
 ]
 },
 "obcy-simcoe-county-rovers": {
@@ -25464,15 +25622,18 @@
 "licencja": "Public domain",
 "nonfree": false,
 "artykuly": [
-"SE Palmeiras"
+"SE Palmeiras",
+"SE Palmeiras (women)"
 ],
 "q": [
-"Q80964"
+"Q80964",
+"Q56294305"
 ],
 "nazwy": [
 "Palmeiras",
 "S.E. Palmeiras",
-"SE Palmeiras"
+"SE Palmeiras",
+"Sociedade Esportiva Palmeiras"
 ]
 },
 "obcy-societe-omnisports-de-l-armee": {
@@ -41756,13 +41917,16 @@
 "licencja": "Fair use",
 "nonfree": true,
 "artykuly": [
-"US Orléans"
+"US Orléans",
+"US Orléans (women)"
 ],
 "q": [
-"Q369349"
+"Q369349",
+"Q3550498"
 ],
 "nazwy": [
-"Orléans"
+"Orléans",
+"US Orléans"
 ]
 },
 "obcy-us-pergolettese-1932-logo": {

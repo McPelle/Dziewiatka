@@ -14,7 +14,7 @@ export interface TrybunaKsztalt {
   /** udział w pojemności (wagi — normalizowane względem pozostałych trybun) */
   u: number;
   /** liczba poziomów (domyślnie 1) */
-  p?: 1 | 2;
+  p?: 1 | 2 | 3;
   /** zadaszona */
   dach?: boolean;
   /** długość jako ułamek boku (domyślnie 1 = cała długość) */

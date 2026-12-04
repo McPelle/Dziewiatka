@@ -1,0 +1,86 @@
+// Scena 3D w pasku nagłówka kariery: JEDEN renderer WebGL na całą karierę (zostaje między zakładkami), scena zmieniana
+// z zakładką (scenyNaglowka.ts) z krótkim przenikaniem CSS. Wydajność:
+//  • 20 kl./s przez 3 s po zmianie sceny (najazd kamery), potem 8 kl./s (flaga, dryf kamery); tryb lekki: jedna klatka na zmianę,
+//  • pauza w tle, przy przewijaniu list (zdarzenie scroll) i gdy pasek jest poza ekranem,
+//  • stara scena zwalniana od razu (geometrie, materiały, tekstury), utrata kontekstu → pasek bez sceny (gradient jak dawniej).
+// Ładowane leniwie (three.js w osobnym kawałku) — w App przez leniwy().
+import { useEffect, useRef, useState } from "react";
+import { View } from "react-native";
+import * as THREE from "three";
+import { barwyKlubu } from "../../data/barwy";
+import { nazwaLigi } from "../../data/nazwyLigOficjalne";
+import { mojaLiga } from "../../engine/sezon";
+import { tabelaLigi } from "../../engine/swiat";
+import type { StanGry } from "../../engine/types";
+import { lekkaGrafika } from "../leniwe/grafika";
+import { poraDnia } from "../menu/poraDnia";
+import { zwolnijScene } from "../three/sprzatanie";
+import { zbudujScene, type DaneSceny, type IdSceny, type ScenaNaglowka as Scena } from "./scenyNaglowka";
+
+const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
+
+function dane(s: StanGry, id: IdSceny): DaneSceny {
+  const klub = s.kluby[s.mojKlub]; const [k1, k2] = barwyKlubu(klub.nazwa);
+  const p = poraDnia(new Date(), klub.miasto);
+  const d: DaneSceny = { k1, k2, klub: klub.nazwa, skrot: klub.skrot, niebo: p.niebo, noc: p.lampy, koszulki: [], tabela: [], liga: "", finanse: [], kasa: zl(klub.kasa ?? 0) };
+  if (id === "sklad") d.koszulki = klub.zawodnicy.map((z) => s.zawodnicy[z]).filter(Boolean).sort((a, b) => (a.numer ?? 99) - (b.numer ?? 99)).slice(0, 7).map((z) => ({ numer: z.numer ?? 0, nazwisko: z.nazwisko ?? "" }));
+  if (id === "tabela") { try { const l = mojaLiga(s); d.liga = nazwaLigi(l.nazwa); d.tabela = tabelaLigi(s, l).slice(0, 6).map((w, i) => ({ poz: i + 1, nazwa: s.kluby[w.klubId]?.nazwa ?? "", pkt: w.pkt, moj: w.klubId === s.mojKlub })); } catch { /* tabela niedostępna */ } }
+  return d;
+}
+
+export function ScenaNaglowka({ s, zakladka }: { s: StanGry; zakladka: string }) {
+  const host = useRef<any>(null);
+  const silnik = useRef<{ ustaw: (id: IdSceny) => void } | null>(null);
+  const [awaria, setAwaria] = useState(false);
+  const id: IdSceny = (["pulpit", "sklad", "tabela", "mecze", "transfery", "wiecej"] as const).includes(zakladka as IdSceny) ? (zakladka as IdSceny) : "pulpit";
+  const sRef = useRef(s); sRef.current = s;
+
+  useEffect(() => {
+    const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined") return;
+    const lekka = lekkaGrafika();
+    let r: THREE.WebGLRenderer;
+    try { r = new THREE.WebGLRenderer({ antialias: !lekka, powerPreference: "low-power", alpha: false }); } catch { setAwaria(true); return; }
+    const W = () => el.clientWidth || 390, H = () => el.clientHeight || 110;
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 1.5)); r.setSize(W(), H()); r.outputColorSpace = THREE.SRGBColorSpace;
+    Object.assign(r.domElement.style, { width: "100%", height: "100%", display: "block", opacity: "0", transition: "opacity 220ms ease-out" });
+    el.appendChild(r.domElement);
+    let zyje = true;
+    r.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); zyje = false; setAwaria(true); });
+    const cam = new THREE.PerspectiveCamera(34, W() / H(), 0.1, 200);
+    let scena: Scena | null = null, t = 0, ost = performance.now(), ostKl = 0, od = 0, raf = 0, przew = 0;
+    const klatka = () => { if (!scena || !zyje) return; scena.kamera(cam, t); scena.aktualizuj(t); r.render(scena.scena, cam); };
+    const ustaw = (nid: IdSceny) => {
+      r.domElement.style.opacity = "0";
+      setTimeout(() => {
+        if (!zyje) return;
+        const stara = scena; scena = null; if (stara) zwolnijScene(stara.scena);
+        try { scena = zbudujScene(nid, dane(sRef.current, nid)); } catch { scena = null; return; }
+        od = t; klatka(); r.domElement.style.opacity = "1";
+      }, scena ? 200 : 0);
+    };
+    silnik.current = { ustaw };
+    const scroll = () => { przew = performance.now(); };
+    document.addEventListener("scroll", scroll, { capture: true, passive: true });
+    const petla = (n: number) => {
+      raf = requestAnimationFrame(petla);
+      const dt = Math.min(0.1, (n - ost) / 1000); ost = n;
+      if (lekka || !scena || document.hidden || n - przew < 300) return;
+      t += dt;
+      const krok = t - od < 3 ? 1000 / 20 : 1000 / 8;
+      if (n - ostKl < krok) return; ostKl = n; klatka();
+    };
+    raf = requestAnimationFrame(petla);
+    const resize = () => { r.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); klatka(); };
+    window.addEventListener("resize", resize);
+    return () => {
+      zyje = false; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); document.removeEventListener("scroll", scroll, { capture: true });
+      if (scena) zwolnijScene(scena.scena); silnik.current = null;
+      try { r.renderLists.dispose(); r.dispose(); (r.getContext().getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); } catch { /* nic */ }
+      r.domElement.remove();
+    };
+  }, []);
+  // zmiana zakładki albo dnia (np. tabela po kolejce) → nowa scena
+  useEffect(() => { silnik.current?.ustaw(id); }, [id, s.kolejka, s.dzien]);
+  if (awaria) return null;
+  return <View ref={host} pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any} />;
+}

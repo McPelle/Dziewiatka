@@ -38,6 +38,7 @@ const SLOWNIK: Record<string, [string, string]> = {
   Leśnik: ["Leśnika", "Leśnikiem"], Energetyk: ["Energetyka", "Energetykiem"], Stilon: ["Stilonu", "Stilonem"], Lider: ["Lidera", "Liderem"],
   Polonez: ["Poloneza", "Polonezem"], Ogniwo: ["Ogniwa", "Ogniwem"], Kłos: ["Kłosa", "Kłosem"], Jedność: ["Jedności", "Jednością"], Pionier: ["Pioniera", "Pionierem"],
   Zjednoczeni: ["Zjednoczonych", "Zjednoczonymi"], Budowlani: ["Budowlanych", "Budowlanymi"], Kryształ: ["Kryształu", "Kryształem"], Wiking: ["Wikinga", "Wikingiem"], Grunwald: ["Grunwaldu", "Grunwaldem"],
+  Izolator: ["Izolatora", "Izolatorem"], Zdrój: ["Zdroju", "Zdrojem"], Strug: ["Strugu", "Strugiem"], 
   Chrząszcz: ["Chrząszcza", "Chrząszczem"], Powiślak: ["Powiślaka", "Powiślakiem"], Małapanew: ["Małejpanwi", "Małąpanwią"],
   Chemik: ["Chemika", "Chemikiem"], Hetman: ["Hetmana", "Hetmanem"], Miedź: ["Miedzi", "Miedzią"], Star: ["Staru", "Starem"], Pogórze: ["Pogórza", "Pogórzem"],
 };

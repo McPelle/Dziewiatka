@@ -46,6 +46,7 @@ for (const n of PROF) {
     const [r] = await Promise.all([rys]);
     const d = await p.evaluate(() => ({ czasy: window.__studio.czasyKlatek(), perf: window.__studio.perf() }));
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    w.rozbicie = await p.evaluate(() => window.__studio.rozbicie?.() ?? null).catch(() => null); // profiler sceny (koszt grup) — do LOD
     const st = statyKlatek(d.czasy, d.perf.jakosc <= 1 && n !== "desktop" ? 33.3 : pr.budzetMs);
     const watek = +(d.perf.logika + d.perf.rysowanie).toFixed(2);
     Object.assign(w, st ?? {}, { jakosc: d.perf.jakosc, dpr: d.perf.dpr, logika_ms: +d.perf.logika.toFixed(2), rysowanie_ms: +d.perf.rysowanie.toFixed(2), watek_ms: watek, ...r,
@@ -60,4 +61,5 @@ fs.writeFileSync(path.join(WY, "plynnosc.json"), JSON.stringify(zapis, null, 1))
 fs.appendFileSync(path.join(WY, "plynnosc_historia.jsonl"), JSON.stringify(zapis) + "\n");
 console.log("\nprofil    | jakość | wątek JS ms (logika+rys.) | p50/p95/p99 ms | zacięcia | >100 ms | wywołania | trójkąty | ocena");
 for (const w of wyniki) console.log(`${w.profil.padEnd(9)} | ${String(w.jakosc ?? "-").padEnd(6)} | ${String(w.watek_ms ?? "-").padEnd(6)} (${w.logika_ms ?? "-"}+${w.rysowanie_ms ?? "-"})`.padEnd(48) + ` | ${w.ms_p50 ?? "-"}/${w.ms_p95 ?? "-"}/${w.ms_p99 ?? "-"} | ${w.zaciecia_proc ?? "-"}% | ${w.klatki_ponad_100ms ?? "-"} | ${w.wywolania ?? "-"} | ${w.trojkaty ?? "-"} | ${w.ocena.watek}/${w.ocena.zaciecia}`);
+for (const w of wyniki.filter((x) => x.rozbicie)) { console.log(`\nprofiler sceny — ${w.profil} (jakość ${w.jakosc}): grupa | wywołania | trójkąty`); for (const r of w.rozbicie.slice(0, 12)) console.log(`  ${r.nazwa.padEnd(28)} ${String(r.wywolania).padStart(5)} ${String(r.trojkaty).padStart(9)}`); }
 console.log(`\nwynik: ${path.join(WY, "plynnosc.json")}`);

@@ -78,7 +78,7 @@ if (ok) {
   }
   if (chce("cieszynki")) {
     for (const [t, w] of [[1, "samolot"], [3, "brak"], [0, "cisza"], [0, "nazwisko"], [4, "brak"], [6, "brak"]]) {
-      const kto = await p.evaluate(([t, w]) => window.__studio.cieszynka?.(t, w) ?? null, [t, w]); if (!kto) continue;
+      let kto = null; for (let k = 0; k < 15 && !kto; k++) { kto = await p.evaluate(([t, w]) => window.__studio.cieszynka?.(t, w) ?? null, [t, w]); if (!kto) await p.waitForTimeout(2000); } if (!kto) continue;
       await p.waitForTimeout(1800); await zrzut(`cieszynka_${t}_${w}`); await p.waitForTimeout(5000);
     }
   }

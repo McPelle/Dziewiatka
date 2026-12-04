@@ -460,11 +460,12 @@ def pliki():
             for p in q.get("pages", []):
                 ii = (p.get("imageinfo") or [None])[0]
                 orig = norm.get(p["title"], p["title"])[5:]
+                em = (ii or {}).get("extmetadata"); em = em if isinstance(em, dict) else {}  # bywa [] zamiast {}
                 I[f"{wiki}|{orig}"] = None if not ii else {
                     "url": ii["url"], "thumb": ii.get("thumburl"), "w": ii.get("width"), "h": ii.get("height"), "mime": ii.get("mime"),
                     "opis": ii.get("descriptionurl"),
-                    "licencja": (ii.get("extmetadata", {}).get("LicenseShortName", {}) or {}).get("value", ""),
-                    "nonfree": (ii.get("extmetadata", {}).get("NonFree", {}) or {}).get("value", "")}
+                    "licencja": (em.get("LicenseShortName") or {}).get("value", ""),
+                    "nonfree": (em.get("NonFree") or {}).get("value", "")}
             zapisz("pliki.json", I)
     os.makedirs(os.path.join(DANE, "pliki"), exist_ok=True)
     ile = 0

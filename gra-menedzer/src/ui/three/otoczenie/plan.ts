@@ -290,7 +290,7 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
       if (ile > (lek ? 6 : 24)) break;
       const x = o.cx + o.ux * a - o.uz * c, z = o.cz + o.uz * a + o.ux * c; if (!wSrodku(x, z, u.p) || H(x, z, 76) < 0.35) continue;
       const r = rogi({ cx: x, cz: z, ux: o.ux, uz: o.uz, L: 3 + H(x, z, 77) * 1.5, W: 2.6 });
-      if (S.wolny(r, FL.BUD | FL.DROGA)) { dodajBud(r, 100, 0, true); ile++; }
+      if (S.wolny(r, FL.BUD | FL.DROGA | FL.STREFA | FL.SPORT)) { dodajBud(r, 100, 0, true); ile++; }
     }
   }
   // ——— front domu: najbliższa droga ———

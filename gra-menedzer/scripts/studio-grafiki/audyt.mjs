@@ -64,7 +64,8 @@ function analizaStrony() {
       if ((cs.overflow === "hidden" || cs.overflowX === "hidden") && e.scrollWidth > e.clientWidth + 1 && cs.textOverflow !== "ellipsis" && !cs.webkitLineClamp?.match(/\d/)) uciete.push(e.textContent.trim().slice(0, 40));
     }
     const klik = e.getAttribute("role") === "button" || e.tabIndex === 0 || e.tagName === "BUTTON" || e.tagName === "A";
-    if (klik) { const r = e.getBoundingClientRect(); if ((r.width < 44 || r.height < 44) && (r.width < 32 || r.height < 32 || !wolnyObszar(e, r))) male.push(`${(e.getAttribute("aria-label") || e.textContent || e.tagName).trim().slice(0, 30)} ${Math.round(r.width)}×${Math.round(r.height)}`); }
+    if (klik) { const r = e.getBoundingClientRect(); const wiersz = r.width >= 100 && r.height >= 36; // wiersz listy/tabeli na całą szerokość — wygodny cel mimo sąsiadów
+      if (!wiersz && (r.width < 44 || r.height < 44) && (r.width < 32 || r.height < 32 || !wolnyObszar(e, r))) male.push(`${(e.getAttribute("aria-label") || e.textContent || e.tagName).trim().slice(0, 30)} ${Math.round(r.width)}×${Math.round(r.height)}`); }
   }
   function wolnyObszar(e, r) { const cx = r.left + r.width / 2, cy = r.top + r.height / 2; for (const [dx, dy] of [[-22, 0], [22, 0], [0, -22], [0, 22]]) { const x = document.elementFromPoint(cx + dx, cy + dy); if (x && x !== e && !e.contains(x) && x.closest('[role="button"],[tabindex="0"],button,a') && x.closest('[role="button"],[tabindex="0"],button,a') !== e) return false; } return true; }
   return { kontrast: kontrast.slice(0, 30), nKontrast: kontrast.length, uciete: uciete.slice(0, 20), nUciete: uciete.length, male: male.slice(0, 20), nMale: male.length };
