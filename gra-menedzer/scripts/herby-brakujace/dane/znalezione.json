@@ -1,0 +1,19 @@
+[
+ {"nazwa": "Błysk Aleksandrów", "woj": "lodzkie",
+  "plik": "https://cdn2.e-piotrkow.pl/image/2026/20260204_698359acef303.png",
+  "strona": "https://epiotrkow.pl/news/i-halowy-turniej-pilki-noznej-rocznika-2014-w-aleksandrowie,61281",
+  "weryfikacja": "plakat turnieju organizowanego przez LKS „Błysk” Aleksandrów i Wójta Gminy Aleksandrów (pow. piotrkowski, 08.02.2026) — znak klubu z napisem BŁYSK i nazwą Aleksandrów; barwy czarno-czerwono-białe jak na karcie 90minut.pl (id_klub=4320)",
+  "ramka": [0.836, 0.533, 0.956, 0.738], "obrobka": "kolor", "kolor": [18, 18, 22], "tol": 75},
+ {"nazwa": "KS Osiek", "woj": "lodzkie",
+  "plik": "https://futbolowe.abceo.pl/images/kluby/ks-osiek.png",
+  "strona": "https://futbolowe.abceo.pl/klub/ks-osiek",
+  "weryfikacja": "karta klubu KS Osiek (gm. Galewice, pow. wieruszowski — Osiek 120, podokręg Sieradz) — napis OSIEK KS 1975 na herbie", "obrobka": "gotowy"},
+ {"nazwa": "LZS Kiełczygłów", "woj": "lodzkie",
+  "plik": "https://futbolowe.abceo.pl/images/kluby/lzs-kielczyglow.png",
+  "strona": "https://futbolowe.abceo.pl/klub/lzs-kielczyglow",
+  "weryfikacja": "karta klubu z Kiełczygłowa (pow. pajęczański, rok zał. 1983) — napis LKS KIEŁCZYGŁÓW 1983 na herbie"},
+ {"nazwa": "KKS Kurów", "woj": "lodzkie",
+  "plik": "https://futbolowe.abceo.pl/images/kluby/lzs-kurow.png",
+  "strona": "https://futbolowe.abceo.pl/klub/lzs-kurow",
+  "weryfikacja": "karta klubu z Kurowa (gm. Wieluń, pow. wieluński; boisko Wieluńska 11, Kurów) — napis KS KURÓW na herbie; klasa B gr. IX (Wieluń)"}
+]

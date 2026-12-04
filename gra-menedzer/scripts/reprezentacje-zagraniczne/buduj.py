@@ -16,6 +16,7 @@ RANK = json.load(open(f"{B}/ranking.json"))
 FL = json.load(open(f"{B}/flagi.json")) if os.path.exists(f"{B}/flagi.json") else {}
 OSM = json.load(open(f"{B}/osm_euro.json")) if os.path.exists(f"{B}/osm_euro.json") else {}  # wynik scripts/kluby-europejskie/osm.py uruchomionego z KE_DANE=.dane
 IW = json.load(open(f"{B}/inne_wiki.json")) if os.path.exists(f"{B}/inne_wiki.json") else {}   # inne_wiki.py: braki z es/fr/pt/it/de/ar/ru.wikipedii
+MIW = json.load(open(f"{B}/mlodziez_iw.json")) if os.path.exists(f"{B}/mlodziez_iw.json") else {}   # mlodziez_iw.py: kadry młodzieżowe z innych Wikipedii
 MWD = json.load(open(f"{B}/mlodziez_wd.json")) if os.path.exists(f"{B}/mlodziez_wd.json") else {}   # mlodziez_wd.py: kadry młodzieżowe z Wikidanych
 EMB = json.load(open(os.path.join(TU, "emblematy.json"))) if os.path.exists(os.path.join(TU, "emblematy.json")) else {}
 D = os.path.join(GRA, "src", "data", "reprezentacje-zagraniczne")
@@ -483,7 +484,7 @@ for kod, k in P.items():
                 kl = UT.get(z.get("clubId") or "")
                 w = WIKI_OS.get((z.get("birthDate") or "", bez_ak(nazw).split()[-1] if nazw else ""), {})
                 wiersze.append([int(z.get("nationalJerseyNumber") or 0), U_POZ.get(z.get("nationalFieldPosition"), ""), imie, nazw, z.get("birthDate") or "",
-                                kl["internationalName"] if kl else "", U_KOD.get(kl["countryCode"], kl["countryCode"]) if kl else "", w.get("wzrost", 0), w.get("waga", 0), -1, -1, 0])
+                                kl["internationalName"] if kl else "", U_KOD.get(kl["countryCode"], kl["countryCode"]) if kl else "", w.get("wzrost") or (z.get("height") if 140 < (z.get("height") or 0) < 215 else 0), w.get("waga") or (z.get("weight") if 45 < (z.get("weight") or 0) < 125 else 0), -1, -1, 0])
                 staty["wzrost"] += 1 if w.get("wzrost") else 0
             x["zrodla"].append(f"https://comp.uefa.com/v2/players (zgłoszeni do rozgrywek UEFA 2026/27, kategoria {kat})")
             x["stan"] = "zgłoszenia UEFA, sezon 2026/27"
@@ -516,11 +517,15 @@ for kod, k in P.items():
             for z in lz:
                 imie, nazw = u_dziel(z); kl = UT.get(z.get("clubId") or "")
                 dod_.append(([int(z.get("nationalJerseyNumber") or 0), U_POZ.get(z.get("nationalFieldPosition"), ""), imie, nazw, z.get("birthDate") or "",
-                              kl["internationalName"] if kl else "", U_KOD.get(kl["countryCode"], kl["countryCode"]) if kl else "", 0, 0, -1, -1, 0], kat_u, f"uefa {kat_u} {rok_u}"))
+                              kl["internationalName"] if kl else "", U_KOD.get(kl["countryCode"], kl["countryCode"]) if kl else "", z.get("height") if 140 < (z.get("height") or 0) < 215 else 0,
+                              z.get("weight") if 45 < (z.get("weight") or 0) < 125 else 0, -1, -1, 0], kat_u, f"uefa {kat_u} {rok_u}"))
         for o in sorted(MWD.values(), key=lambda o: max((d[2] for d in o["druzyny"]), default=""), reverse=True):
             d0 = [d for d in o["druzyny"] if d[0] == kod]
             if d0:
                 dod_.append((mlodziez.wd_wiersz(o), d0[0][1], "wikidane"))
+        for kat_i, lz in sorted((MIW.get(kod) or {}).items()):   # mlodziez_iw.py: inne wersje językowe Wikipedii (tylko właściwy rocznik)
+            for poz_, im_, nz_, dt_, kl_, url_ in lz:
+                dod_.append(([0, poz_, im_, nz_, dt_, kl_, "", 0, 0, -1, -1, 0], kat_i, url_))
         st_m, stare_ = mlodziez.oczysc(kod, kk_, info_, dod_)
         for c, v in st_m.items():
             staty["mlodz_" + c] = staty.get("mlodz_" + c, 0) + v
