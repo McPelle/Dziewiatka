@@ -1,0 +1,139 @@
+// Kluby AI w tle: każdy klub piramidy ma swój okres (ramy szczebla), decyzję o obozie (szansa zagranicy/kraju wg szczebla
+// i kasy), sparingi w parach (oba kluby mają ten sam mecz w planie, bez kolizji z meczami o punkty, UEFA i własnym obozem),
+// wyniki poza oficjalnymi statystykami. Plan liczony deterministycznie z ziarna kariery — bez zapisu w stanie (pamięć podręczna).
+import type { Klub, StanGry } from "../types";
+import { profil, type Rodzaj } from "./szczeble";
+import { MIEJSCA, zagraniczne } from "./osrodki";
+import { zagraniczniDla } from "./rywaleZagraniczni";
+import { formatSparingu, km, lokKlubu, wynikSparingu } from "./sparingi";
+import { datyUefaKlubu, ramyOkresu, type RamyOkresu } from "./terminy";
+import type { PlanAI, SparingAI } from "./typy";
+import { calk, iso, plusDni, rng, tasuj, wez, ziarnoKariery, zIso } from "./los";
+
+const pamiec = new Map<string, Record<string, PlanAI>>();
+
+/** Plany wszystkich klubów AI (okres `rodzaj` bieżącego sezonu). */
+export function planyAI(s: StanGry, rodzaj: Rodzaj): Record<string, PlanAI> {
+  const kluby = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && k.id !== s.mojKlub && s.ligi[k.poziom - 1]);
+  const klucz = `${ziarnoKariery(s)}|${s.sezon}|${rodzaj}|${s.mojKlub}|${kluby.length}|${s.uefa?.rok ?? ""}`;
+  const z = pamiec.get(klucz); if (z) return z;
+  const out = budujPlany(s, kluby, rodzaj);
+  if (pamiec.size > 6) pamiec.clear();
+  pamiec.set(klucz, out); return out;
+}
+
+function budujPlany(s: StanGry, kluby: Klub[], rodzaj: Rodzaj): Record<string, PlanAI> {
+  const ram = new Map<number, RamyOkresu>(); const ramy = (p: number) => { let r = ram.get(p); if (!r) { r = ramyOkresu(s, p, rodzaj); ram.set(p, r); } return r; };
+  const plany: Record<string, PlanAI> = {};
+  const wolne: Record<string, Set<string>> = {}; // dni dozwolone na sparing
+  const zajete: Record<string, Set<string>> = {}; // dni z meczem ±1
+  const potrzeba: Record<string, number> = {};
+  const z0 = ziarnoKariery(s);
+  for (const k of kluby) {
+    const r = rng(z0, "ai", s.sezon, rodzaj, k.id); const p = profil(k.poziom); const rm = ramy(k.poziom);
+    const prz0 = plusDni(rm.start, rm.urlop);
+    const uefa = new Set(datyUefaKlubu(s, k.id)); const wEuropie = [...uefa].some((d) => d >= iso(prz0) && d < iso(rm.koniec));
+    // obóz: szansa wg szczebla, skorygowana kasą względem mediany szczebla (bogaci częściej za granicą)
+    const bogaty = k.kasa > ({ 1: 5e6, 2: 2e6, 3: 7e5, 4: 2.2e5, 5: 7.5e4, 6: 2.8e4, 7: 9e3, 8: 3.7e3, 9: 2.5e3 } as Record<number, number>)[k.poziom] ? 1.15 : 0.85;
+    let oboz: PlanAI["oboz"];
+    const x = r();
+    const pz = wEuropie && rodzaj === "lato" ? 0 : Math.min(0.99, p.zagr[rodzaj] * bogaty), pk = Math.min(0.99, p.kraj[rodzaj] * bogaty);
+    const dniPrz = rm.przygotowania;
+    if (x < pz + pk && dniPrz > 8) {
+      const zag = x < pz;
+      const m = wez(MIEJSCA.filter((mm) => mm.pory.includes(rodzaj) && zagraniczne(mm) === zag && k.poziom >= mm.minPoziom && k.poziom <= mm.maxPoziom), r);
+      if (m) {
+        const dni = Math.min(dniPrz - 6, calk(r, p.dniObozu[0], p.dniObozu[1]) + (zag && rodzaj === "zima" ? 2 : 0));
+        const od = plusDni(prz0, Math.max(k.poziom <= 2 ? 5 : 8, Math.min(Math.floor(dniPrz * 0.35), dniPrz - dni - 4)));
+        oboz = { miejsceId: m.id, miasto: m.miasto || k.miasto, kraj: m.kraj, od: iso(od), dni: Math.max(1, dni) };
+      }
+    }
+    plany[k.id] = { klubId: k.id, rodzaj, oboz, sparingi: [], urlop: rm.urlop, przygotowania: rm.przygotowania, start: iso(rm.start), koniec: iso(rm.koniec) };
+    const zaj = new Set<string>(); for (const d of uefa) for (const o of [-1, 0, 1]) zaj.add(iso(plusDni(zIso(d), o)));
+    zaj.add(iso(plusDni(rm.koniec, -1))); zajete[k.id] = zaj;
+    const w = new Set<string>();
+    for (let d = plusDni(prz0, k.poziom <= 3 ? 3 : 5); d < plusDni(rm.koniec, -1); d = plusDni(d, 1)) {
+      const t = iso(d); if (zaj.has(t)) continue;
+      const dt = (d.getDay() + 6) % 7;
+      const wObozie = oboz && t >= oboz.od && t < iso(plusDni(zIso(oboz.od), oboz.dni));
+      if (wObozie && !zagraniczne(MIEJSCA.find((m) => m.id === oboz!.miejsceId)!)) continue; // krajowy obóz: bez sparingów krajowych w parach (zwykle 1 sparing lokalny)
+      if (!wObozie && k.poziom >= 4 && dt !== 5 && dt !== 6 && dt !== 2) continue; // amatorzy grają w weekendy (i czasem w środę)
+      if (!wObozie && k.poziom <= 3 && dt !== 5 && dt !== 6 && dt !== 2 && dt !== 3) continue;
+      w.add(t);
+    }
+    wolne[k.id] = w;
+    potrzeba[k.id] = calk(r, p.sparingi[rodzaj][0], p.sparingi[rodzaj][1]);
+  }
+  // 1) sparingi na obozach zagranicznych — z prawdziwymi klubami z krajów trenujących w regionie
+  for (const k of kluby) {
+    const pl = plany[k.id]; const ob = pl.oboz; if (!ob) continue;
+    const m = MIEJSCA.find((x) => x.id === ob.miejsceId)!; if (!zagraniczne(m)) continue;
+    const r = rng(z0, "ai-oboz", s.sezon, rodzaj, k.id);
+    const pula = tasuj(zagraniczniDla(m.rywaleKraje, k.poziom, 1.3), r);
+    const dni = [...wolne[k.id]].filter((t) => t >= ob.od && t < iso(plusDni(zIso(ob.od), ob.dni))).sort();
+    let ost = "";
+    for (const t of dni) {
+      if (potrzeba[k.id] <= 0 || !pula.length) break;
+      if (ost && (new Date(t).getTime() - new Date(ost).getTime()) / 864e5 < 2) continue;
+      const ryw = pula.shift()!; const w = wynikSparingu(r, k.poziom, ryw.p);
+      pl.sparingi.push({ data: t, dom: k.id, gosc: "", zagr: `${ryw.n} (${ryw.kraj})`, wynik: w, format: formatSparingu(k.poziom, r, { naObozie: true }), miejsce: `${m.miasto} (${m.kraj})` });
+      potrzeba[k.id]--; ost = t; wolne[k.id].delete(t);
+    }
+  }
+  // 2) pary krajowe: chętni wg kolejności z ziarna, partner blisko i na podobnym szczeblu, wolny w ten dzień (±2 dni)
+  const r = rng(z0, "ai-pary", s.sezon, rodzaj);
+  const kolejnosc = tasuj(kluby, r);
+  const wolnyOd = (id: string, t: string) => !plany[id].sparingi.some((x) => Math.abs(new Date(x.data).getTime() - new Date(t).getTime()) < 2 * 864e5);
+  for (let runda = 0; runda < 12; runda++) {
+    let cos = false;
+    for (const k of kolejnosc) {
+      if (potrzeba[k.id] <= 0) continue;
+      const lk = lokKlubu(k);
+      const dni = tasuj([...wolne[k.id]].filter((t) => wolnyOd(k.id, t)), r).slice(0, 6);
+      let ok = false;
+      for (const t of dni) {
+        const kand = kluby.filter((x) => x.id !== k.id && potrzeba[x.id] > 0 && Math.abs(x.poziom - k.poziom) <= 2 && wolne[x.id].has(t) && wolnyOd(x.id, t) && x.rezerwaDla !== k.id && k.rezerwaDla !== x.id && !plany[k.id].sparingi.some((sp) => sp.dom === x.id || sp.gosc === x.id));
+        if (!kand.length) continue;
+        kand.sort((a, b) => km(lk, lokKlubu(a)) + Math.abs(a.poziom - k.poziom) * 40 - km(lk, lokKlubu(b)) - Math.abs(b.poziom - k.poziom) * 40);
+        const x = kand[Math.min(kand.length - 1, Math.floor(r() * Math.min(3, kand.length)))];
+        if (km(lk, lokKlubu(x)) > (k.poziom <= 3 ? 450 : 90)) continue;
+        const dom = (k.poziom > x.poziom ? r() < 0.75 : r() < 0.45) ? k : x, gosc = dom === k ? x : k;
+        const rr = rng(z0, "wynik", s.sezon, rodzaj, dom.id, gosc.id, t);
+        const sp: SparingAI = { data: t, dom: dom.id, gosc: gosc.id, wynik: wynikSparingu(rr, dom.poziom, gosc.poziom, 0.08), format: formatSparingu(Math.min(dom.poziom, gosc.poziom), rr, {}), miejsce: rodzaj === "zima" && dom.poziom >= 3 ? `${dom.miasto} (sztuczna murawa)` : dom.miasto };
+        plany[k.id].sparingi.push(sp); plany[x.id].sparingi.push(sp);
+        potrzeba[k.id]--; potrzeba[x.id]--; wolne[k.id].delete(t); wolne[x.id].delete(t);
+        ok = cos = true; break;
+      }
+      if (!ok && runda > 4) potrzeba[k.id] = Math.max(0, potrzeba[k.id] - 1); // nie znalazł rywala — gra wewnętrzną gierkę
+    }
+    if (!cos) break;
+  }
+  for (const p of Object.values(plany)) p.sparingi.sort((a, b) => a.data.localeCompare(b.data));
+  return plany;
+}
+
+/** Czy klub AI ma w danym dniu (±1) sparing lub jest na obozie zagranicznym (zajęty dla propozycji gracza). */
+export function zajetyAI(s: StanGry, klubId: string, rodzaj: Rodzaj, data: string): string | null {
+  const p = planyAI(s, rodzaj)[klubId]; if (!p) return null;
+  if (data < iso(plusDni(zIso(p.start), p.urlop)) ) return "rywal ma jeszcze urlop";
+  if (data >= p.koniec) return "rywal gra już mecze o punkty";
+  if (p.oboz && data >= p.oboz.od && data < iso(plusDni(zIso(p.oboz.od), p.oboz.dni))) return `rywal jest na obozie (${p.oboz.miasto})`;
+  if (p.sparingi.some((x) => Math.abs(new Date(x.data).getTime() - new Date(data).getTime()) < 2 * 864e5)) return "rywal ma w tym terminie inny sparing";
+  if (datyUefaKlubu(s, klubId).some((d) => Math.abs(new Date(d).getTime() - new Date(data).getTime()) < 2 * 864e5)) return "rywal gra w tym terminie w pucharach";
+  return null;
+}
+
+/** Efekt przygotowań klubów AI na start rundy: kondycja, zgranie, forma wg obozu i liczby sparingów (deterministycznie). */
+export function efektPrzygotowanAI(s: StanGry, rodzaj: Rodzaj): void {
+  const plany = planyAI(s, rodzaj);
+  for (const p of Object.values(plany)) {
+    const k = s.kluby[p.klubId]; if (!k) continue;
+    const r = rng(ziarnoKariery(s), "efekt", s.sezon, rodzaj, k.id);
+    const ob = p.oboz ? (zagraniczne(MIEJSCA.find((m) => m.id === p.oboz!.miejsceId)!) ? 2 : 1) : 0;
+    const kond = Math.min(99, 84 + ob * 3 + Math.min(6, p.sparingi.length) + Math.round((r() - 0.5) * 6));
+    for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (!z || z.kontuzja > 0) continue;
+      z.kondycja = Math.max(z.kondycja, kond - Math.round(r() * 6));
+      z.zgranie = Math.min(100, (z.zgranie ?? 70) + 2 + ob * 2 + Math.min(4, p.sparingi.length * 0.6));
+      z.forma = Math.max(-5, Math.min(5, z.forma * 0.5 + (r() - 0.45) * 0.8)); }
+  }
+}
