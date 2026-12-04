@@ -4,7 +4,7 @@ import type { StanGry, Zawodnik } from "../types";
 import { zl } from "./teksty";
 
 const ogr = (x: number, a = 0, b = 100) => Math.max(a, Math.min(b, x));
-const znak = (d: number) => (d > 0 ? `+${Math.round(d)}` : `${Math.round(d)}`);
+const znak = (d: number) => (d > 0 ? `+${Math.round(d)}` : `−${Math.abs(Math.round(d))}`); // Audyt 2026: typograficzny minus (spójnie z „kasa −…”)
 
 export function morale(z: Zawodnik | undefined, d: number): string {
   if (!z || !d) return ""; z.morale = ogr(z.morale + d); return `${z.nazwisko}: morale ${znak(d)}`;

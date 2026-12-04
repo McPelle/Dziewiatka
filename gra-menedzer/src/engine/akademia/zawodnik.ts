@@ -172,7 +172,7 @@ export function rodzinaJuniora(s: StanGry, z: Zawodnik, st?: StanAkademii): Rodz
 }
 
 // ————————————————————————————— ścieżka rozwoju —————————————————————————————
-export interface EtapSciezki { ikona: string; tytul: string; opis: string; stan: "zrobione" | "teraz" | "przed" }
+export interface EtapSciezki { ikona: string; tytul: string; opis: string; stan: "zrobione" | "teraz" | "przed" | "pominiete" }
 /** Ścieżka rozwoju wychowanka: od pierwszego klubu do pierwszej drużyny (i dalej). */
 export function sciezkaRozwoju(s: StanGry, z: Zawodnik, st?: StanAkademii): EtapSciezki[] {
   const t = z.tal;
@@ -187,7 +187,7 @@ export function sciezkaRozwoju(s: StanGry, z: Zawodnik, st?: StanAkademii): Etap
   out.push({ ikona: "⚽", tytul: "Pierwsze treningi", opis: t?.sz ? `${t.sz}${t.m ? ` (${t.m})` : ""}` : "podwórko i orlik", stan: "zrobione" });
   if (t) out.push({ ikona: "🎓", tytul: `Szkolenie w klubie ${z.wychowanek ?? moj?.nazwa ?? ""}`.trim(), opis: `od ${lata(t.s0)} (${t.w0} l.)`, stan: wAkademii ? "teraz" : "zrobione" });
   const kw = e("kw");
-  out.push({ ikona: "🎽", tytul: "Kadra wojewódzka", opis: kw ? `powołanie ${kw[2] ?? ""} w sezonie ${lata(kw[0])}` : z.wiek <= 15 ? "selekcja do kadr U-13 – U-15" : "bez powołania", stan: kw ? "zrobione" : z.wiek <= 15 ? "przed" : "zrobione" });
+  out.push({ ikona: "🎽", tytul: "Kadra wojewódzka", opis: kw ? `powołanie ${kw[2] ?? ""} w sezonie ${lata(kw[0])}` : z.wiek <= 15 ? "selekcja do kadr U-13 – U-15" : "bez powołania — w kadrach U-14 wygrywają często najwcześniej dojrzali", stan: kw ? "zrobione" : z.wiek <= 15 ? "przed" : "pominiete" });
   const jun = z.jun && z.jun.m > 0;
   out.push({ ikona: "🏆", tytul: "Rozgrywki juniorów", opis: jun ? `${z.jun!.kat === "U19" ? "U-19" : "U-17"}: ${odm(z.jun!.m, "mecz", "mecze", "meczów")}, ${odm(z.jun!.g, "gol", "gole", "goli")} w sezonie` : wAkademii ? `${etykietaKategorii(kat)}` : "—", stan: wAkademii ? "teraz" : "zrobione" });
   const um_ = st?.umowy[z.id];

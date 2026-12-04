@@ -62,7 +62,11 @@ export function zastosujKlimat(k: Klimat | null): void {
   if (klucz === ostatni) return;
   ostatni = klucz;
   const el = document.documentElement;
-  if (!k) { el.style.removeProperty("--dz-klimat"); el.removeAttribute("data-dz-dzien"); return; }
-  el.style.setProperty("--dz-klimat", warstwaKlimatu(k));
+  if (!k) { for (const n of ["--dz-klimat", "--dz-klimat-size", "--dz-klimat-pos"]) el.style.removeProperty(n); el.removeAttribute("data-dz-dzien"); return; }
+  // warstwa może mieć kilka gradientów — rozmiary i pozycje w tej samej liczbie, żeby nie przesunąć warstw tła ekranu (styl.ts)
+  const w = warstwaKlimatu(k), n = w.split(/,\s*(?=(?:radial|linear)-gradient)/).length;
+  el.style.setProperty("--dz-klimat", w);
+  el.style.setProperty("--dz-klimat-size", Array(n).fill("100% 100%").join(", "));
+  el.style.setProperty("--dz-klimat-pos", Array(n).fill("center top").join(", "));
   el.setAttribute("data-dz-dzien", k.dzien);
 }

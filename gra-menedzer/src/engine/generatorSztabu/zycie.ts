@@ -20,7 +20,7 @@ export const BLEDY_SZTABU: string[] = [];
 export function zglosBladSztabu(e: unknown): void { if (BLEDY_SZTABU.length < 50) BLEDY_SZTABU.push(e instanceof Error ? `${e.message}\n${e.stack?.split("\n").slice(1, 5).join("\n")}` : String(e)); }
 const RANGA: Record<string, number> = { C: 0, B: 1, A: 2, PRO: 3 };
 const kto = (c: CzlonekSztabu) => `${c.imie} ${c.nazwisko}`;
-const roli = (c: CzlonekSztabu) => nazwaRoli(c.rola, c.plec).toLowerCase();
+const roli = (c: CzlonekSztabu) => nazwaRoli(c.rola, c.plec).toLowerCase().replace(/ \((.+)\)$/, " – $1"); // Audyt 2026: bez nawiasu w nawiasie („(greenkeeper (kierownik obiektu))”)
 const dd = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`;
 
 function wpis(s: StanGry, st: StanPersonelu, tekst: string, wazne = false): void {

@@ -17,6 +17,7 @@ import { SzybkiMecz } from "./src/ui/SzybkiMecz";
 import { Wyzwania } from "./src/ui/Wyzwania";
 import { losowaCiekawostka } from "./src/data/ciekawostki";
 import { koloryMotywu, M, motywKlubu, zastosujMotyw } from "./src/ui/motyw";
+import { klimat, zastosujKlimat } from "./src/ui/ds/klimat";
 import { LogoLigi } from "./src/ui/LogoLigi";
 import { przydomek } from "./src/data/przydomki";
 import { rokZalozenia } from "./src/data/zalozenie";
@@ -110,6 +111,10 @@ export default function App() {
   // motyw w barwach klubu tylko w karierze: zmienne CSS na <html> ustawiane po wejściu do gry, zdejmowane w menu/wyborze klubu
   const klubKariery = ekran === "gra" && stan ? stan.kluby[stan.mojKlub] ?? null : null;
   useEffect(() => { zastosujMotyw(klubKariery); });
+  // klimat ekranów kariery (ds/klimat): pora dnia + dzień meczowy + zima → jedna warstwa gradientu CSS (--dz-klimat), liczona
+  // tylko przy zmianie dnia w grze albo godziny na zegarze (nie przy każdym renderze)
+  const kluczKlimatu = klubKariery && stan ? `${stan.sezon}|${stan.kolejka}|${stan.dzien ?? 0}|${stan.okres ? 1 : 0}|${new Date().getHours()}` : "";
+  useEffect(() => { try { zastosujKlimat(kluczKlimatu && stan ? klimat(stan) : null); } catch { /* klimat to tylko ozdoba */ } }, [kluczKlimatu]);
 
   if (laduje && ekran !== "menu") return <EkranLadowania tekst="Wczytywanie kariery…" />;
   if (!daneGotowe && ekran !== "menu" && ekran !== "gra") return <EkranLadowania tekst="Wczytywanie danych gry…" />;

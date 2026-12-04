@@ -10,7 +10,7 @@ import type { StanGry } from "../types";
 import { SZABLON_ZDARZENIA, SZABLONY_DECYZJI, szablonDecyzji, type Efekty, type X } from "./decyzje";
 import { dataSlownie, kalendarzKlubu, nadchodzace, nrIso } from "./kalendarz";
 import { kontekstZycia, kwota, skalaKwot, zl } from "./kontekst";
-import { osobyKlubu } from "./ludzie";
+import { osobyKlubu, Z_PERSONELU } from "./ludzie";
 import { atmosfera, kluczPary, relacjeKlubu, sympatiaDoTrenera } from "./relacje";
 import { sprawyDnia } from "./sprawy";
 import type { DecyzjaZycia, KontekstZycia, OsobaKlubu, RelacjaOsob, SprawaDnia, StanZyciaKlubu, WpisKroniki, WydarzenieKlubu } from "./typy";
@@ -72,10 +72,19 @@ export function zycieKlubuDnia(s: StanGry): void {
   const naj = [...sprawy].sort((a, b) => b.waga - a.waga)[0];
   st.dziennik.unshift({ d: dzien, data: `${c.data.getFullYear()}-${String(c.data.getMonth() + 1).padStart(2, "0")}-${String(c.data.getDate()).padStart(2, "0")}`, kody: sprawy.map((p) => p.kod), ...(naj ? { t: naj.tekst } : {}) });
   // migawka ludzi z DNA (strażnik unikalności zapewnijDna) — tylko osoby tworzone przez studio/rozmowy/kronikę
-  const wlasne = osoby.filter((o) => o.zrodlo === "zycie" || o.zrodlo === "rozmowy" || o.zrodlo === "kronika" || o.zrodlo === "finanse");
-  if (!st.osoby || st.osoby.length !== wlasne.length || st.osoby.some((o, i) => o.id !== wlasne[i].id)) st.osoby = wlasne.map((o) => ({ id: o.id, imie: o.imie, nazwisko: o.nazwisko, rola: o.rola, dna: o.dna }));
+  // Osoby, które ma już personel klubu (generatorSztabu: s.personel.osoby — ten sam id i DNA), pilnuje tam strażnik — tu ich nie
+  // dublujemy (ta sama osoba w dwóch listach = „duplikat DNA” → zapewnijDna losowałby nowe DNA → dryf symulacji).
+  // Role personelu (kierownik, lekarz, kitman, gospodarz, rzecznik…) przejmuje generatorSztabu od pierwszego dnia kariery.
+  const uPersonelu = new Set(s.personel?.klubId === s.mojKlub ? (s.personel.osoby ?? []).map((p) => p.id) : []);
+  const rolePersonelu = new Set<string>(Object.values(Z_PERSONELU));
+  const wlasne = osoby.filter((o) => (o.zrodlo === "zycie" || o.zrodlo === "rozmowy" || o.zrodlo === "kronika" || o.zrodlo === "finanse") && !uPersonelu.has(o.id) && !rolePersonelu.has(o.rola));
   // goście zdarzeń (sołtys, radny, legenda, malarz muralu…) — też pod strażnikiem unikalności DNA (zapewnijDna odwiedza st.osoby)
-  for (const g of st.goscie ?? []) if (!st.osoby.some((o) => o.id === g.id)) st.osoby.push({ id: g.id, imie: g.imie, nazwisko: g.nazwisko, rola: g.rola, dna: g.dna });
+  const lista = [...wlasne.map((o) => ({ id: o.id, imie: o.imie, nazwisko: o.nazwisko, rola: o.rola as string, dna: o.dna }))];
+  for (const g of st.goscie ?? []) if (!lista.some((o) => o.id === g.id)) lista.push({ id: g.id, imie: g.imie, nazwisko: g.nazwisko, rola: g.rola, dna: g.dna });
+  if (!st.osoby || st.osoby.length !== lista.length || st.osoby.some((o, i) => o.id !== lista[i].id)) {
+    const dnaPop = new Map((st.osoby ?? []).map((o) => [o.id, o.dna])); // DNA poprawione przez strażnika zostaje
+    st.osoby = lista.map((o) => ({ ...o, dna: dnaPop.get(o.id) ?? o.dna })) as typeof st.osoby;
+  }
   st.dziennik = st.dziennik.slice(0, 21);
   // 2) decyzje po terminie → wariant domyślny
   for (const d of [...st.decyzje]) if (d.termin <= dzien) rozstrzygnij(s, st, d, d.domyslna, true);

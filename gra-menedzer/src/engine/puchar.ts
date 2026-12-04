@@ -23,7 +23,7 @@ import { oprawaMeczuGracza, type OprawaMeczu } from "./generatorPucharow/oprawa"
 import { dataGry } from "./extranet";
 import { kolejnoscZLosowania, losowanieRundy, losujRundeSilnika, type LosowanieRundy } from "./generatorPucharow/losowanie";
 import { awansZInnychOkregow, harmonogramWgDat, paraWstepna, rundaWejscia, schematWstepnej, sprzatnijGosci, uczestnicyCentralni, ulozPary, zdobywcaZpnWStsPP } from "./generatorPucharow/silnik";
-import { wMiejscowosci } from "./audyt2026/miejsce";
+import { wMiejscowosci, doMiejscowosci } from "./audyt2026/miejsce";
 
 // Kluby z lig ogólnopolskich (poziomy 1–4: Ekstraklasa, I, II, III liga) grają główny PP od razu.
 // Poziomy 5+ (IV liga i niżej) grają najpierw wojewódzki (regionalny) Puchar Polski — nazwa zależna od regionu.
@@ -546,7 +546,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
       s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 3);
       const koszt = Math.round((d * 8) / 100) * 100;
       s.kluby[s.mojKlub].kasa -= koszt;
-      wiadomosc(s, `🚌 Kibicowski wyjazd życia do ${s.kluby[rywalId].miasto} (${d} km) na Puchar Polski — gorący doping z sektora gości (zaufanie +3, koszt oprawy/dojazdu ${zl(koszt)}).`);
+      wiadomosc(s, `🚌 Kibicowski wyjazd życia ${s.kluby[rywalId].miasto ? doMiejscowosci(s.kluby[rywalId].miasto) : `na mecz ${zKlubem(s.kluby[rywalId].nazwa)}`} (${d} km) na Puchar Polski — gorący doping z sektora gości (zaufanie +3, koszt oprawy/dojazdu ${zl(koszt)}).`);
     }
   }
   const moje = uSiebie ? w.gd : w.gg;

@@ -32,6 +32,7 @@ const SLOWNIK: Record<string, [string, string]> = {
   Carina: ["Cariny", "Cariną"], Szombierki: ["Szombierek", "Szombierkami"], Wigry: ["Wigier", "Wigrami"], Żubry: ["Żubrów", "Żubrami"],
   Orły: ["Orłów", "Orłami"], Sokoły: ["Sokołów", "Sokołami"], Lwy: ["Lwów", "Lwami"], Wilki: ["Wilków", "Wilkami"], Rysie: ["Rysiów", "Rysiami"],
   Concordia: ["Concordii", "Concordią"], Kamionka: ["Kamionki", "Kamionką"], Szczakowianka: ["Szczakowianki", "Szczakowianką"],
+  Stomil: ["Stomilu", "Stomilem"], Wilczek: ["Wilczka", "Wilczkiem"], Lewart: ["Lewartu", "Lewartem"],
   Leśnik: ["Leśnika", "Leśnikiem"], Energetyk: ["Energetyka", "Energetykiem"], Stilon: ["Stilonu", "Stilonem"], Lider: ["Lidera", "Liderem"],
   Polonez: ["Poloneza", "Polonezem"], Ogniwo: ["Ogniwa", "Ogniwem"], Kłos: ["Kłosa", "Kłosem"], Jedność: ["Jedności", "Jednością"], Pionier: ["Pioniera", "Pionierem"],
   Zjednoczeni: ["Zjednoczonych", "Zjednoczonymi"], Budowlani: ["Budowlanych", "Budowlanymi"], Kryształ: ["Kryształu", "Kryształem"], Wiking: ["Wikinga", "Wikingiem"], Grunwald: ["Grunwaldu", "Grunwaldem"],

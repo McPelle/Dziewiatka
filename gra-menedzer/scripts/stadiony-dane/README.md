@@ -18,7 +18,8 @@ Liczy tymi samymi funkcjami co gra: otoczenie OSM (z regułą rezerw), geometria
 (`KSZTALTY_OSM`), rok (`rokZalozenia`), pojemność (`pojemnoscKlubu`), nazwa i adres stadionu (po nałożeniu
 `krajowe-adresy`/`regionalne-adresy`). Pokazuje też kluby szczebli 1–4 z pojemnością poniżej wymogu licencji PZPN
 (`licencjaKlubu.LIC_POJEMNOSC`) i boiska wielkości orlika. Kod wyjścia 1 przy błędzie spójności (rok poza 1880–2026,
-pojemność ≤ 0 lub > 60 000, kształt trybun bez obiektu).
+pojemność ≤ 0 lub > 60 000, kształt trybun bez obiektu, klub bez stadionu). Stadion każdej drużyny liczy w trzech
+grupach: prawdziwy obiekt z OSM / przybliżony (flaga `przyblizony` w `scripts/stadiony/dane/obiekty.json`) / brak (ma być 0).
 
 ## A. Obiekty z OpenStreetMap — `obiekty.py`
 
@@ -34,6 +35,11 @@ python3 scripts/stadiony-dane/obiekty.py --trybuny         # bez sieci (po każd
   jedyne duże boisko piłkarskie w 450 m od punktu lokalizacji.
 - `--nieznalezione`: kluby bez obiektu — nazwa stadionu/klubu w nazwie obiektu OSM, ulica z adresu (highway o tej
   nazwie → jedyne duże boisko ≤ 150 m), miejscowość z adresu (wieś → jej jedyne duże boisko).
+- `--przyblizone`: każda drużyna ma mieć stadion — klub, którego obiektu nie da się potwierdzić, dostaje obiekt
+  PRZYBLIŻONY w swojej miejscowości: najbliższe duże boisko z OSM (≤ 3 km od środka miejscowości, jeszcze nieprzypisane
+  innemu klubowi; prawdziwa geometria i otoczenie, typ `przyblizony_boisko`), a gdy takiego nie ma — wolne miejsce przy
+  centrum z prawdziwym otoczeniem OSM i obiektem z profilu (`przyblizony_profil`). Flaga `przyblizony` jest tylko
+  w `obiekty.json` (wewnętrznie) — gra jej nie pokazuje.
 - `--trybuny`: trybuny z dodatkowych znaczników OSM: `building=roof` wzdłuż linii (zadaszona trybuna), budynek o nazwie
   „Trybuna…”, punkty i obrysy `leisure=bleachers`, `building=grandstand`, `man_made=grandstand` z całej Polski
   (`--pobierz-trybuny`: 15 kafli Overpass → `.cache/trybuny_pl.json`). Każda dodana trybuna ma pole `zr`.

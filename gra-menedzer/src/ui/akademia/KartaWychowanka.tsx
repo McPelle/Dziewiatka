@@ -35,7 +35,7 @@ export function KartaWychowankaModal({ s, id, onClose, odswiez, onProfil }: { s:
   const kontrakt = maKontraktAkademii(s, z.id);
   const wzrost = sa?.wzrostowe?.[z.id];
   const akcja = (f: () => string | null) => { const b = f(); odswiez(); if (b) komunikat(b); };
-  const kolStanu = { zrobione: K.zielony, teraz: M.akcent, przed: K.szary } as const;
+  const kolStanu = { zrobione: K.zielony, teraz: M.akcent, przed: K.szary, pominiete: K.szary } as const;
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
@@ -57,12 +57,12 @@ export function KartaWychowankaModal({ s, id, onClose, odswiez, onProfil }: { s:
             {k.sciezka.map((e, i) => (
               <View key={i} style={[st.wiersz, { alignItems: "flex-start", gap: 10, paddingVertical: 5 }]}>
                 <View style={{ alignItems: "center", width: 26 }}>
-                  <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: kolStanu[e.stan], alignItems: "center", justifyContent: "center", opacity: e.stan === "przed" ? 0.55 : 1 }}>
+                  <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: kolStanu[e.stan], alignItems: "center", justifyContent: "center", opacity: e.stan === "przed" || e.stan === "pominiete" ? 0.55 : 1 }}>
                     <IkonaLubEmoji znak={e.ikona} rozmiar={13} kolor={kolStanu[e.stan]} />
                   </View>
                   {i < k.sciezka.length - 1 && <View style={{ width: 2, height: 14, backgroundColor: K.linia, marginTop: 2 }} />}
                 </View>
-                <View style={{ flex: 1, opacity: e.stan === "przed" ? 0.6 : 1 }}>
+                <View style={{ flex: 1, opacity: e.stan === "przed" || e.stan === "pominiete" ? 0.6 : 1 }}>
                   <Text style={[st.tekst, { fontSize: 14, fontWeight: e.stan === "teraz" ? "800" : "600", color: e.stan === "teraz" ? M.akcent : K.tekst }]}>{e.tytul}</Text>
                   <Text style={st.maly}>{e.opis}</Text>
                 </View>

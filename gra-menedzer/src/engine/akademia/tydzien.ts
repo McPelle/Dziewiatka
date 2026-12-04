@@ -142,7 +142,7 @@ function pucharKadr(s: StanGry, st: StanAkademii, mies: number): void {
     kronika(s, st, "🎽", `Puchar im. Kazimierza Deyny (rocznik ${rocznikD}): ${zpn} po rundzie jesiennej grupy ${grupa.nr} na ${msc}. miejscu (rywale: ${rywale.join(", ")}). ${nazwiska.length ? `W kadrze z naszej akademii: ${nazwiska.join(", ")}.` : "Z naszej akademii nikt nie dostał powołania — selekcjoner kadry był na dwóch meczach rocznika."}`, nazwiska.length > 0);
   } else if (mies === 6 && !p.gorski) {
     const final = msc <= 2;
-    const wynikFin = final ? ["1. miejsce — Puchar im. Kazimierza Deyny jedzie do nas!", "2. miejsce w turnieju finałowym", "3. miejsce w turnieju finałowym", "4. miejsce w grupie finałowej"][Math.floor(rr() * 4)] : `${msc}. miejsce w grupie — bez awansu do finału`;
+    const wynikFin = final ? ["1. miejsce — Puchar im. Kazimierza Deyny zostaje w województwie!", "2. miejsce w turnieju finałowym", "3. miejsce w turnieju finałowym", "4. miejsce w grupie finałowej"][Math.floor(rr() * 4)] : `${msc}. miejsce w grupie — bez awansu do finału`;
     p.deyna = final ? `finał: ${wynikFin}` : wynikFin;
     p.gorski = `${mscG}. miejsce w zgrupowaniu makroregionalnym`;
     kronika(s, st, "🏆", `Kadry wojewódzkie: Puchar im. Deyny (U-14) — ${zpn}: ${final ? `awans do 6-dniowego turnieju finałowego ośmiu najlepszych reprezentacji, ${wynikFin}` : wynikFin}. Puchar im. Górskiego (U-13, rocznik ${rocznikG}, piłka nr 4, zmiany powrotne) — ${mscG}. miejsce na wiosennym zgrupowaniu.${nazwiska.length ? ` Nasi: ${nazwiska.join(", ")}.` : ""}`, nazwiska.length > 0 || (final && wynikFin.startsWith("1.")));

@@ -171,6 +171,314 @@
 "przed": null
 },
 {
+"klub": "Dozamet Nowa Sól",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+100,
+65
+],
+"osm": "771239928",
+"przed": 61
+},
+{
+"klub": "KKS Koluszki",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+102,
+69
+],
+"osm": "117019969",
+"przed": 58
+},
+{
+"klub": "Orzeł Straszyn",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+94,
+56
+],
+"osm": "132610276",
+"przed": 44
+},
+{
+"klub": "Toroma Torzym",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+98,
+64
+],
+"osm": "55320860",
+"przed": 35
+},
+{
+"klub": "Tęcza/Osa Osieczna",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+109,
+69
+],
+"osm": "432934054",
+"przed": 46
+},
+{
+"klub": "Concordia Murowana Goślina",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+100,
+63
+],
+"osm": "363531586",
+"przed": 61
+},
+{
+"klub": "Graniczni Krowica",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+110,
+70
+],
+"osm": "246447507",
+"przed": 64
+},
+{
+"klub": "Górnik Radlin",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+94,
+48
+],
+"osm": "1044421045",
+"przed": 39
+},
+{
+"klub": "KS Damnica",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+98,
+68
+],
+"osm": "488230641",
+"przed": 62
+},
+{
+"klub": "LKS Nagoszyn",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+97,
+51
+],
+"osm": "822874934",
+"przed": 62
+},
+{
+"klub": "Pogórze Dubiecko",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+98,
+63
+],
+"osm": "1181044627",
+"przed": 56
+},
+{
+"klub": "Spartak Charsznica",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+105,
+74
+],
+"osm": "132962105",
+"przed": 62
+},
+{
+"klub": "Zryw Bielsk",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+100,
+59
+],
+"osm": "524845187",
+"przed": 56
+},
+{
+"klub": "ŁDK Łosice",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+104,
+63
+],
+"osm": "228030629",
+"przed": 55
+},
+{
+"klub": "Bresna Brzeźno",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+100,
+64
+],
+"osm": "750167919",
+"przed": 28
+},
+{
+"klub": "Błękitni Libidza",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+108,
+56
+],
+"osm": "542234982",
+"przed": 43
+},
+{
+"klub": "KS Maków",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+92,
+68
+],
+"osm": "917892525",
+"przed": 37
+},
+{
+"klub": "Kopernik Kiernozia",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+100,
+59
+],
+"osm": "869172476",
+"przed": 46
+},
+{
+"klub": "MZKS Alwernia",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+108,
+66
+],
+"osm": "180550654",
+"przed": 31
+},
+{
+"klub": "Orlik II Przodkowo",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+102,
+63
+],
+"osm": "264935583",
+"przed": 35
+},
+{
+"klub": "Tempo Rzeszotary",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+97,
+56
+],
+"osm": "670416354",
+"przed": 25
+},
+{
+"klub": "Zryw Góralice",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+100,
+64
+],
+"osm": "361923008",
+"przed": 62
+},
+{
+"klub": "Gród Grodzisko",
+"krok": "profil",
+"typ": "boisko_obok_profilu",
+"boisko": [
+100,
+56
+],
+"osm": "244562301",
+"przed": null
+},
+{
+"klub": "Górnik II Radlin",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+94,
+48
+],
+"osm": "1044421045",
+"przed": 39
+},
+{
+"klub": "Promień Mikluszowice",
+"krok": "profil",
+"typ": "boisko_obok_profilu",
+"boisko": [
+89,
+65
+],
+"osm": "154567946",
+"przed": null
+},
+{
+"klub": "Tęcza/Osa II Osieczna",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+109,
+69
+],
+"osm": "432934054",
+"przed": 46
+},
+{
+"klub": "Wierchy Lasek",
+"krok": "profil",
+"typ": "boisko_obok_profilu",
+"boisko": [
+104,
+56
+],
+"osm": "693643531",
+"przed": null
+},
+{
+"klub": "Wisła Borusowa",
+"krok": "profil",
+"typ": "boisko_obok_profilu",
+"boisko": [
+100,
+67
+],
+"osm": "227469225",
+"przed": null
+},
+{
 "klub": "Chrobry Głogów",
 "krok": "trybuny",
 "boki": [

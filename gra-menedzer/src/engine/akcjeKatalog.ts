@@ -2,6 +2,7 @@
 // Opisy są relacjami z wydarzeń (co się stało i jakie skutki), nie instrukcjami.
 import type { Klub, StanGry } from "./types";
 import { doMiejscowosci, dopMiejscowosci, wMiejscowosci, zMiejscowosci } from "./audyt2026/miejsce";
+import { dopKlubu } from "./odmiana";
 
 export type FazaAkcji = "przed" | "mecz" | "po";
 export type MiejsceAkcji = "trybuna" | "klatka" | "dach" | "murawa" | "parking" | "miasto" | "dworzec" | "okolice";
@@ -43,7 +44,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   // ───────────── LEGALNE: DOPING I OPRAWY ─────────────
   {
     id: "doping_caly_mecz", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 10, doping: 1, kara: 0,
-    tekst: c => `📣 ${c.mlyn} prowadzi doping bez chwili przerwy – przyśpiewki niosą się po całym stadionie, a piłkarze ${c.D} wyraźnie się nakręcają.`,
+    tekst: c => `📣 ${c.mlyn} prowadzi doping bez chwili przerwy – przyśpiewki niosą się po całym stadionie, a piłkarze ${dopKlubu(c.D)} wyraźnie się nakręcają.`,
   },
   {
     id: "doping_gosci_glosny", faza: "mecz", miejsce: "klatka", kto: "gosci", waga: 8, doping: 1, kara: 0,
@@ -51,7 +52,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "kartoniada", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", minSila: 0.35, waga: 6, doping: 1, kara: 0,
-    tekst: c => `🟥 Na wyjście drużyn trybuny układają kartoniadę w barwach ${c.D} – z wysokości kamer widać herb i napis.`,
+    tekst: c => `🟥 Na wyjście drużyn trybuny układają kartoniadę w barwach ${dopKlubu(c.D)} – z wysokości kamer widać herb i napis.`,
     transparent: c => U(`${c.miastoD} – TO NASZ DOM`),
   },
   {
@@ -66,7 +67,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "flagi_na_kijach", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 7, doping: 1, kara: 0,
-    tekst: c => `🏳️ Las flag na kijach w barwach ${c.D} faluje nad trybuną przez pierwsze minuty meczu.`,
+    tekst: c => `🏳️ Las flag na kijach w barwach ${dopKlubu(c.D)} faluje nad trybuną przez pierwsze minuty meczu.`,
   },
   {
     id: "folia_dwukolorowa", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", minSila: 0.3, waga: 5, doping: 1, kara: 0,
@@ -86,7 +87,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "oprawa_pamieci", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 3, doping: 0, kara: 0,
-    tekst: c => `🕯️ Oprawa pamięci zmarłego kibica ${c.D}: portret na płótnie i minuta ciszy, którą uszanował cały stadion, łącznie z sektorem gości.`,
+    tekst: c => `🕯️ Oprawa pamięci zmarłego kibica ${dopKlubu(c.D)}: portret na płótnie i minuta ciszy, którą uszanował cały stadion, łącznie z sektorem gości.`,
     transparent: () => "ŚPIEWAMY DLA CIEBIE, BRACIE – [*]",
   },
   {
@@ -96,24 +97,24 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "zbiorka_gosci", faza: "mecz", miejsce: "klatka", kto: "gosci", waga: 2, doping: 0, kara: 0,
-    tekst: c => `❤️ Kibice ${c.G} zorganizowali w sektorze zbiórkę dla schroniska ${wM(c.miastoG)} – stewardzi pomagali nosić puszki.`,
+    tekst: c => `❤️ Kibice ${dopKlubu(c.G)} zorganizowali w sektorze zbiórkę dla schroniska ${wM(c.miastoG)} – stewardzi pomagali nosić puszki.`,
   },
   {
     id: "zgoda_wspolny_doping", faza: "mecz", miejsce: "trybuna", kto: "obie", waga: 3, doping: 1, kara: 0,
-    tekst: c => `🤝 Zgoda w pełnej krasie – kibice ${c.D} i ${c.G} na przemian intonują przyśpiewki o sobie nawzajem, wspólny doping trwa kilkanaście minut.`,
+    tekst: c => `🤝 Zgoda w pełnej krasie – kibice ${dopKlubu(c.D)} i ${dopKlubu(c.G)} na przemian intonują przyśpiewki o sobie nawzajem, wspólny doping trwa kilkanaście minut.`,
     transparent: c => U(`${c.miastoD} – ${c.miastoG}: PRZYJAŹŃ NA ZAWSZE`),
   },
   {
     id: "wymiana_szalikow", faza: "po", miejsce: "okolice", kto: "obie", waga: 2, kara: 0,
-    tekst: c => `🧣 Po meczu przy płocie kibice ${c.D} i ${c.G} wymieniają się szalikami i wlepkami – sympatyczne obrazki obiegają media społecznościowe.`,
+    tekst: c => `🧣 Po meczu przy płocie kibice ${dopKlubu(c.D)} i ${dopKlubu(c.G)} wymieniają się szalikami i wlepkami – sympatyczne obrazki obiegają media społecznościowe.`,
   },
   {
     id: "podziekowanie_pilkarzy", faza: "po", miejsce: "trybuna", kto: "gospodarzy", waga: 6, kara: 0,
-    tekst: c => `👏 Piłkarze ${c.D} podchodzą pod ${c.mlyn}, gniazdowy rzuca megafon kapitanowi – wspólne „Dziękujemy!” na koniec.`,
+    tekst: c => `👏 Piłkarze ${dopKlubu(c.D)} podchodzą pod ${c.mlyn}, gniazdowy rzuca megafon kapitanowi – wspólne „Dziękujemy!” na koniec.`,
   },
   {
     id: "rozmowa_przy_plocie", faza: "po", miejsce: "trybuna", kto: "gospodarzy", waga: 3, doping: -1, kara: 0,
-    tekst: c => `🗣️ Po słabym występie kapitan ${c.D} musi wysłuchać pod płotem kilku gorzkich słów od liderów ${c.flagaD}. Obeszło się bez incydentów.`,
+    tekst: c => `🗣️ Po słabym występie kapitan ${dopKlubu(c.D)} musi wysłuchać pod płotem kilku gorzkich słów od liderów ${c.flagaD}. Obeszło się bez incydentów.`,
   },
   {
     id: "protest_milczenia", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 4, doping: -2, kara: 0,
@@ -126,12 +127,12 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "transparent_zarzad", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 5, doping: 0, kara: 0,
-    tekst: c => `🪧 Na płocie zawisa transparent wymierzony w zarząd ${c.D}. Prezes ogląda mecz z loży z kamienną twarzą.`,
+    tekst: c => `🪧 Na płocie zawisa transparent wymierzony w zarząd ${dopKlubu(c.D)}. Prezes ogląda mecz z loży z kamienną twarzą.`,
     transparent: () => "ZARZĄDZIE – WON Z NASZEGO KLUBU!",
   },
   {
     id: "transparent_pzpn", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 4, doping: 0, kara: 1,
-    tekst: c => `🪧 Kibice ${c.D} wywieszają transparent przeciwko PZPN i Komisji Ligi. Delegat odnotowuje treść w raporcie.`,
+    tekst: c => `🪧 Kibice ${dopKlubu(c.D)} wywieszają transparent przeciwko PZPN i Komisji Ligi. Delegat odnotowuje treść w raporcie.`,
     transparent: () => "PZPN – KASA WAŻNIEJSZA OD KIBICA",
   },
   {
@@ -146,17 +147,17 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "transparent_docinek", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", tylkoRyzyko: true, waga: 6, doping: 1, kara: 1,
-    tekst: c => `😏 Na płocie ${c.mlyn} pojawia się złośliwy transparent pod adresem ${c.G} – na sektorze gości wyraźne poruszenie.`,
+    tekst: c => `😏 Na płocie ${c.mlyn} pojawia się złośliwy transparent pod adresem ${dopKlubu(c.G)} – na sektorze gości wyraźne poruszenie.`,
     transparent: c => U(`${c.miastoG} – WIEŚ, NIE MIASTO`),
   },
   {
     id: "transparent_docinek_gosci", faza: "mecz", miejsce: "klatka", kto: "gosci", tylkoRyzyko: true, waga: 5, doping: 1, kara: 1,
-    tekst: c => `😏 Goście odpowiadają transparentem z docinkiem – nawiązują do ostatniej porażki ${c.D} w derbach.`,
+    tekst: c => `😏 Goście odpowiadają transparentem z docinkiem – nawiązują do ostatniej porażki ${dopKlubu(c.D)} w derbach.`,
     transparent: c => U(`${c.D} – WASZE MIEJSCE W TABELI: NA DOLE`),
   },
   {
     id: "transparent_tabela", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 3, kara: 0,
-    tekst: c => `📋 Kibice ${c.D} wywieszają „prywatną tabelę derbów” – oczywiście z ich klubem na pierwszym miejscu.`,
+    tekst: c => `📋 Kibice ${dopKlubu(c.D)} wywieszają „prywatną tabelę derbów” – oczywiście z ich klubem na pierwszym miejscu.`,
     transparent: c => U(`${c.miastoD} RZĄDZI – OD ZAWSZE`),
   },
   {
@@ -166,7 +167,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "konfetti_papier", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 5, doping: 1, kara: 0, wizual: "papier",
-    tekst: c => `🎊 Wyjście piłkarzy ${c.D} tonie w deszczu konfetti i serpentyn – trybuna na moment znika w kolorowej chmurze.`,
+    tekst: c => `🎊 Wyjście piłkarzy ${dopKlubu(c.D)} tonie w deszczu konfetti i serpentyn – trybuna na moment znika w kolorowej chmurze.`,
   },
   {
     id: "rolki_papieru", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 5, doping: 1, kara: 1, opoznienie: 3, wizual: "papier",
@@ -178,12 +179,12 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "kukla_rywala", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", tylkoRyzyko: true, minSila: 0.35, waga: 4, doping: 1, kara: 2, wizual: "kukla",
-    tekst: c => `🪆 Na ${c.mlyn} pojawia się kukła w barwach ${c.G} zawieszona na pętli – zdjęcie obiega ogólnopolskie portale, delegat opisuje to w raporcie.`,
+    tekst: c => `🪆 Na ${c.mlyn} pojawia się kukła w barwach ${dopKlubu(c.G)} zawieszona na pętli – zdjęcie obiega ogólnopolskie portale, delegat opisuje to w raporcie.`,
     transparent: c => U(`TAK KOŃCZY ${c.G}`),
   },
   {
     id: "kukla_spalona", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", tylkoRyzyko: true, minSila: 0.5, waga: 2, doping: 1, kara: 3, opoznienie: 3, wizual: "kukla",
-    tekst: c => `🔥 Kukła w barwach ${c.G} zostaje podpalona na trybunie – gęsty dym i interwencja stewardów z gaśnicami.`,
+    tekst: c => `🔥 Kukła w barwach ${dopKlubu(c.G)} zostaje podpalona na trybunie – gęsty dym i interwencja stewardów z gaśnicami.`,
   },
   {
     id: "dron_flaga", faza: "mecz", miejsce: "murawa", kto: "gospodarzy", tylkoRyzyko: true, minSila: 0.6, waga: 2, doping: 1, kara: 2, opoznienie: 6, wizual: "dron",
@@ -199,7 +200,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "dach_trybuny", faza: "mecz", miejsce: "dach", kto: "gosci", tylkoRyzyko: true, minSila: 0.6, waga: 2, doping: 1, kara: 3, szkody: 1, opoznienie: 8, wizual: "dach",
-    tekst: c => `🏚️ Kilkunastu kibiców ${c.G} wydostaje się na dach trybuny i wywiesza tam flagę ${c.flagaG}. Mecz przerwany, służby ściągają ich po dłuższych negocjacjach.`,
+    tekst: c => `🏚️ Kilkunastu kibiców ${dopKlubu(c.G)} wydostaje się na dach trybuny i wywiesza tam flagę ${c.flagaG}. Mecz przerwany, służby ściągają ich po dłuższych negocjacjach.`,
     transparent: c => U(`${c.flagaG} BYŁ TU`),
     zatrzymani: [3, 12],
   },
@@ -229,7 +230,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "race_gosci", faza: "mecz", miejsce: "klatka", kto: "gosci", minSila: 0.3, waga: 6, doping: 2, kara: 2, opoznienie: 3, wizual: "pirotechnika",
-    tekst: c => `🔥 Cała klatka gości płonie od rac – fani ${c.G} świętują na swój sposób, delegat skrupulatnie liczy odpalone środki.`,
+    tekst: c => `🔥 Cała klatka gości płonie od rac – fani ${dopKlubu(c.G)} świętują na swój sposób, delegat skrupulatnie liczy odpalone środki.`,
   },
   {
     id: "stroboskopy", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", minSila: 0.45, waga: 4, doping: 1, kara: 2, wizual: "pirotechnika",
@@ -237,16 +238,16 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "swiece_dymne", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", minSila: 0.35, waga: 4, doping: 1, kara: 2, opoznienie: 4, wizual: "pirotechnika",
-    tekst: c => `💨 Kolorowy dym w barwach ${c.D} spowija trybunę – bramkarz gości przez kilka minut nie widzi połowy boiska.`,
+    tekst: c => `💨 Kolorowy dym w barwach ${dopKlubu(c.D)} spowija trybunę – bramkarz gości przez kilka minut nie widzi połowy boiska.`,
   },
   {
     id: "race_na_murawe", faza: "mecz", miejsce: "murawa", kto: "gosci", tylkoRyzyko: true, waga: 4, doping: 1, kara: 3, szkody: 1, opoznienie: 8, wizual: "pirotechnika",
-    tekst: c => `☄️ Z sektora gości na murawę lecą płonące race – jedna ląduje tuż obok bramkarza ${c.D}. Sędzia zabiera zespoły do szatni.`,
+    tekst: c => `☄️ Z sektora gości na murawę lecą płonące race – jedna ląduje tuż obok bramkarza ${dopKlubu(c.D)}. Sędzia zabiera zespoły do szatni.`,
     zatrzymani: [1, 6],
   },
   {
     id: "race_na_murawe_dom", faza: "mecz", miejsce: "murawa", kto: "gospodarzy", tylkoRyzyko: true, waga: 3, doping: 1, kara: 3, szkody: 1, opoznienie: 7, wizual: "pirotechnika",
-    tekst: c => `☄️ Kibice ${c.D} rzucają race w stronę sektora gości, kilka spada na murawę i wypala trawę przy linii bocznej.`,
+    tekst: c => `☄️ Kibice ${dopKlubu(c.D)} rzucają race w stronę sektora gości, kilka spada na murawę i wypala trawę przy linii bocznej.`,
     zatrzymani: [1, 5],
   },
   {
@@ -256,19 +257,19 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "pirotechnika_nocna", faza: "po", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, waga: 2, kara: 1,
-    tekst: c => `🎆 Po zwycięstwie kibice ${c.D} odpalają race pod pomnikiem w centrum ${c.miastoD}. Straż miejska spisuje kilka osób.`,
+    tekst: c => `🎆 Po zwycięstwie kibice ${dopKlubu(c.D)} odpalają race pod pomnikiem w centrum ${c.miastoD}. Straż miejska spisuje kilka osób.`,
     zatrzymani: [0, 4],
   },
 
   // ───────────── GRAFFITI I MIASTO ─────────────
   {
     id: "graffiti_sektor_gosci", faza: "przed", miejsce: "klatka", kto: "gospodarzy", tylkoRyzyko: true, minSila: 0.4, waga: 3, kara: 1, szkody: 1, wizual: "graffiti",
-    tekst: c => `🎨 Przed meczem na ścianie sektora gości pojawił się wielki napis w barwach ${c.D}. Klub zamalowuje go w pośpiechu, ale zdjęcia już krążą w sieci.`,
+    tekst: c => `🎨 Przed meczem na ścianie sektora gości pojawił się wielki napis w barwach ${dopKlubu(c.D)}. Klub zamalowuje go w pośpiechu, ale zdjęcia już krążą w sieci.`,
     transparent: c => U(`${c.miastoD} JEST NASZE`),
   },
   {
     id: "graffiti_wiadukt", faza: "przed", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, waga: 5, kara: 0, szkody: 1, wizual: "graffiti",
-    tekst: c => `🎨 Na wiadukcie przy wjeździe ${doM(c.miastoD)} wyrósł kilkudziesięciometrowy mural w barwach ${c.D}. Miasto zapowiada, że obciąży klub kosztami usunięcia.`,
+    tekst: c => `🎨 Na wiadukcie przy wjeździe ${doM(c.miastoD)} wyrósł kilkudziesięciometrowy mural w barwach ${dopKlubu(c.D)}. Miasto zapowiada, że obciąży klub kosztami usunięcia.`,
     transparent: c => U(`WITAMY W ${c.miastoD} – TU RZĄDZI ${c.D}`),
   },
   {
@@ -279,11 +280,11 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "zamalowanie_muralu", faza: "przed", miejsce: "miasto", kto: "gosci", tylkoRyzyko: true, waga: 3, kara: 0, szkody: 1, wizual: "graffiti",
-    tekst: c => `🖌️ Ktoś zamalował farbą klubowy mural ${c.D} – na ścianie zostały barwy ${c.G}. W mieście wrze, a grupa ${c.flagaD} zapowiada odpowiedź.`,
+    tekst: c => `🖌️ Ktoś zamalował farbą klubowy mural ${dopKlubu(c.D)} – na ścianie zostały barwy ${dopKlubu(c.G)}. W mieście wrze, a grupa ${c.flagaD} zapowiada odpowiedź.`,
   },
   {
     id: "malowanie_barw", faza: "przed", miejsce: "miasto", kto: "gospodarzy", waga: 4, kara: 0, wizual: "graffiti",
-    tekst: c => `🖌️ Kibice ${c.D} odmalowali barwami klubu słupki i krawężniki na osiedlu ${c.gdzie} – część mieszkańców jest zachwycona, część dzwoni do spółdzielni.`,
+    tekst: c => `🖌️ Kibice ${dopKlubu(c.D)} odmalowali barwami klubu słupki i krawężniki na osiedlu ${c.gdzie} – część mieszkańców jest zachwycona, część dzwoni do spółdzielni.`,
   },
   {
     id: "wlepki", faza: "przed", miejsce: "miasto", kto: "gosci", waga: 4, kara: 0,
@@ -291,49 +292,49 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "flaga_na_pomniku", faza: "przed", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, waga: 2, kara: 1,
-    tekst: c => `🗽 Rano na jednym z pomników w ${dopMiejscowosci(c.miastoD) ? `centrum ${dopMiejscowosci(c.miastoD)}` : `miejscowości ${c.miastoD}`} zawisł szalik ${c.D} i flaga ${c.flagaD}. Straż miejska zdejmuje je dopiero po południu.`,
+    tekst: c => `🗽 Rano na jednym z pomników w ${dopMiejscowosci(c.miastoD) ? `centrum ${dopMiejscowosci(c.miastoD)}` : `miejscowości ${c.miastoD}`} zawisł szalik ${dopKlubu(c.D)} i flaga ${c.flagaD}. Straż miejska zdejmuje je dopiero po południu.`,
   },
   {
     id: "przemarsz_kibicow", faza: "przed", miejsce: "miasto", kto: "gospodarzy", minSila: 0.4, waga: 5, doping: 1, kara: 0,
-    tekst: c => `🚶 Kilka tysięcy kibiców ${c.D} przechodzi zgłoszonym przemarszem z centrum ${c.miastoD} pod stadion – w asyście policji, z dopingiem i flagami.`,
+    tekst: c => `🚶 Kilka tysięcy kibiców ${dopKlubu(c.D)} przechodzi zgłoszonym przemarszem z centrum ${c.miastoD} pod stadion – w asyście policji, z dopingiem i flagami.`,
   },
   {
     id: "korteo_race", faza: "przed", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, minSila: 0.5, waga: 3, doping: 1, kara: 2, wizual: "pirotechnika",
-    tekst: c => `🔥 Przemarsz kibiców ${c.D} rozświetlają race – ulice ${c.miastoD} toną w czerwonym świetle, policja filmuje uczestników.`,
+    tekst: c => `🔥 Przemarsz kibiców ${dopKlubu(c.D)} rozświetlają race – ulice ${c.miastoD} toną w czerwonym świetle, policja filmuje uczestników.`,
     zatrzymani: [0, 4],
   },
 
   // ───────────── PODRÓŻ GOŚCI ─────────────
   {
     id: "pociag_specjalny", faza: "przed", miejsce: "dworzec", kto: "gosci", minSila: 0.45, waga: 4, kara: 0,
-    tekst: c => `🚆 Pociąg specjalny z kibicami ${c.G} dojeżdża na dworzec ${wM(c.miastoD)} z kilkugodzinnym opóźnieniem – pod eskortą policji fani są przewożeni autobusami prosto pod klatkę.`,
+    tekst: c => `🚆 Pociąg specjalny z kibicami ${dopKlubu(c.G)} dojeżdża na dworzec ${wM(c.miastoD)} z kilkugodzinnym opóźnieniem – pod eskortą policji fani są przewożeni autobusami prosto pod klatkę.`,
   },
   {
     id: "pociag_zniszczenia", faza: "po", miejsce: "dworzec", kto: "gosci", tylkoRyzyko: true, waga: 2, kara: 2, szkody: 2,
-    tekst: c => `🚃 Przewoźnik wycenia straty w składzie specjalnym, którym wracali kibice ${c.G}: wybite szyby, zniszczone fotele. Rachunek trafi do klubu.`,
+    tekst: c => `🚃 Przewoźnik wycenia straty w składzie specjalnym, którym wracali kibice ${dopKlubu(c.G)}: wybite szyby, zniszczone fotele. Rachunek trafi do klubu.`,
   },
   {
     id: "dworzec_kociol", faza: "przed", miejsce: "dworzec", kto: "gosci", tylkoRyzyko: true, waga: 3, kara: 1,
-    tekst: c => `🚉 Policja zamyka kibiców ${c.G} w „kotle” na dworcu ${wM(c.miastoD)} i przez godzinę legitymuje każdego – część spóźnia się na pierwszą połowę.`,
+    tekst: c => `🚉 Policja zamyka kibiców ${dopKlubu(c.G)} w „kotle” na dworcu ${wM(c.miastoD)} i przez godzinę legitymuje każdego – część spóźnia się na pierwszą połowę.`,
     zatrzymani: [0, 5],
   },
   {
     id: "autokar_zablokowany", faza: "przed", miejsce: "okolice", kto: "gospodarzy", tylkoRyzyko: true, waga: 3, kara: 2,
-    tekst: c => `🚌 Grupa kibiców ${c.D} blokuje ulicę, którą miał przejechać autokar ${c.G}. Policja kieruje autokar objazdem, drużyna gości dociera na stadion na styk.`,
+    tekst: c => `🚌 Grupa kibiców ${dopKlubu(c.D)} blokuje ulicę, którą miał przejechać autokar ${dopKlubu(c.G)}. Policja kieruje autokar objazdem, drużyna gości dociera na stadion na styk.`,
     zatrzymani: [0, 4],
   },
   {
     id: "autokar_kamien", faza: "przed", miejsce: "okolice", kto: "gospodarzy", tylkoRyzyko: true, waga: 1, kara: 3, szkody: 2,
-    tekst: c => `🪨 W autokar ${c.G} uderza kamień – pęknięta szyba, nikt z piłkarzy nie ucierpiał, ale atmosfera przed derbami jest fatalna. Policja zabezpiecza monitoring.`,
+    tekst: c => `🪨 W autokar ${dopKlubu(c.G)} uderza kamień – pęknięta szyba, nikt z piłkarzy nie ucierpiał, ale atmosfera przed derbami jest fatalna. Policja zabezpiecza monitoring.`,
     zatrzymani: [0, 2],
   },
   {
     id: "powitanie_autokaru", faza: "przed", miejsce: "okolice", kto: "gospodarzy", waga: 5, doping: 1, kara: 0, wizual: "pirotechnika",
-    tekst: c => `🚌 Kibice ${c.D} witają autokar swojej drużyny szpalerem flag i racami przed bramą stadionu – piłkarze nagrywają to telefonami.`,
+    tekst: c => `🚌 Kibice ${dopKlubu(c.D)} witają autokar swojej drużyny szpalerem flag i racami przed bramą stadionu – piłkarze nagrywają to telefonami.`,
   },
   {
     id: "wyjazd_samochodami", faza: "przed", miejsce: "parking", kto: "gosci", waga: 3, kara: 0,
-    tekst: c => `🚗 Kibice ${c.G} przyjechali kolumną prywatnych aut. Policja zatrzymuje kolumnę na rogatkach ${c.miastoD} do kontroli.`,
+    tekst: c => `🚗 Kibice ${dopKlubu(c.G)} przyjechali kolumną prywatnych aut. Policja zatrzymuje kolumnę na rogatkach ${c.miastoD} do kontroli.`,
     zatrzymani: [0, 2],
   },
   {
@@ -343,19 +344,19 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "parking_lusterka", faza: "po", miejsce: "parking", kto: "gosci", tylkoRyzyko: true, waga: 2, kara: 2, szkody: 1,
-    tekst: c => `🚙 Wychodząc ze stadionu kibice ${c.G} urywają lusterka w kilku samochodach zaparkowanych ${c.gdzie}. Właściciele składają zawiadomienia.`,
+    tekst: c => `🚙 Wychodząc ze stadionu kibice ${dopKlubu(c.G)} urywają lusterka w kilku samochodach zaparkowanych ${c.gdzie}. Właściciele składają zawiadomienia.`,
     zatrzymani: [0, 3],
   },
 
   // ───────────── BRAMKI I BILETY ─────────────
   {
     id: "przepychanki_bramki", faza: "przed", miejsce: "okolice", kto: "gosci", tylkoRyzyko: true, waga: 5, kara: 2,
-    tekst: c => `🚧 Przy bramkach do sektora gości dochodzi do przepychanek z ochroną – kibice ${c.G} protestują przeciw zbyt dokładnej kontroli. Policja używa gazu.`,
+    tekst: c => `🚧 Przy bramkach do sektora gości dochodzi do przepychanek z ochroną – kibice ${dopKlubu(c.G)} protestują przeciw zbyt dokładnej kontroli. Policja używa gazu.`,
     zatrzymani: [1, 6],
   },
   {
     id: "wejscie_bez_biletu", faza: "przed", miejsce: "okolice", kto: "gospodarzy", waga: 4, kara: 1,
-    tekst: c => `🎟️ Grupa młodych kibiców ${c.D} próbuje wejść na stadion bez biletów. Stewardzi i monitoring szybko kończą akcję – kilka osób zatrzymanych.`,
+    tekst: c => `🎟️ Grupa młodych kibiców ${dopKlubu(c.D)} próbuje wejść na stadion bez biletów. Stewardzi i monitoring szybko kończą akcję – kilka osób zatrzymanych.`,
     zatrzymani: [2, 6],
   },
   {
@@ -365,7 +366,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "spoznieni_goscie", faza: "przed", miejsce: "klatka", kto: "gosci", waga: 4, doping: -1, kara: 0,
-    tekst: c => `⏳ Kibice ${c.G} odmawiają wejścia na sektor w proteście przeciw przedłużającej się kontroli i pojawiają się dopiero w 20. minucie.`,
+    tekst: c => `⏳ Kibice ${dopKlubu(c.G)} odmawiają wejścia na sektor w proteście przeciw przedłużającej się kontroli i pojawiają się dopiero w 20. minucie.`,
   },
   {
     id: "zakazowicze_zatrzymani", faza: "przed", miejsce: "okolice", kto: "gospodarzy", waga: 3, kara: 1,
@@ -380,17 +381,17 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   // ───────────── NIEBEZPIECZNE INCYDENTY NA MECZU ─────────────
   {
     id: "wtargniecie_jednego", faza: "mecz", miejsce: "murawa", kto: "gospodarzy", waga: 3, kara: 2, opoznienie: 2,
-    tekst: c => `🏃 Kibic ${c.D} wbiega na murawę, żeby uściskać strzelca bramki. Stewardzi wyprowadzają go po pościgu przy linii bocznej – czeka go zakaz stadionowy.`,
+    tekst: c => `🏃 Kibic ${dopKlubu(c.D)} wbiega na murawę, żeby uściskać strzelca bramki. Stewardzi wyprowadzają go po pościgu przy linii bocznej – czeka go zakaz stadionowy.`,
     zatrzymani: [1, 1],
   },
   {
     id: "wtargniecie_grupy", faza: "mecz", miejsce: "murawa", kto: "gospodarzy", tylkoRyzyko: true, waga: 2, kara: 4, szkody: 1, opoznienie: 15,
-    tekst: c => `🚨 Kilkudziesięciu zamaskowanych kibiców ${c.D} wbiega na murawę i rusza w stronę sektora gości. Mecz przerwany, na boisko wkracza policja.`,
+    tekst: c => `🚨 Kilkudziesięciu zamaskowanych kibiców ${dopKlubu(c.D)} wbiega na murawę i rusza w stronę sektora gości. Mecz przerwany, na boisko wkracza policja.`,
     zatrzymani: [8, 25],
   },
   {
     id: "rzucanie_przedmiotow", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 4, doping: 0, kara: 2, opoznienie: 2,
-    tekst: c => `🥤 Przy rzucie rożnym ${c.G} na zawodnika leci deszcz kubków i zapalniczek. Sędzia wstrzymuje grę, spiker apeluje o spokój.`,
+    tekst: c => `🥤 Przy rzucie rożnym ${dopKlubu(c.G)} na zawodnika leci deszcz kubków i zapalniczek. Sędzia wstrzymuje grę, spiker apeluje o spokój.`,
     zatrzymani: [0, 1],
   },
   {
@@ -400,17 +401,17 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "zerwana_siatka", faza: "mecz", miejsce: "klatka", kto: "gosci", tylkoRyzyko: true, waga: 3, kara: 3, szkody: 2, opoznienie: 6,
-    tekst: c => `⛓️ Kibice ${c.G} zrywają siatkę klatki i próbują przedostać się na sąsiedni sektor. Policja ustawia kordon, mecz wstrzymany.`,
+    tekst: c => `⛓️ Kibice ${dopKlubu(c.G)} zrywają siatkę klatki i próbują przedostać się na sąsiedni sektor. Policja ustawia kordon, mecz wstrzymany.`,
     zatrzymani: [2, 10],
   },
   {
     id: "krzeselka", faza: "mecz", miejsce: "klatka", kto: "gosci", tylkoRyzyko: true, waga: 4, kara: 2, szkody: 2,
-    tekst: c => `🪑 W sektorze gości wyrwano kilkaset krzesełek – część leci w stronę stewardów. Klub ${c.D} wystawi rachunek za zniszczenia.`,
+    tekst: c => `🪑 W sektorze gości wyrwano kilkaset krzesełek – część leci w stronę stewardów. Klub ${dopKlubu(c.D)} wystawi rachunek za zniszczenia.`,
     zatrzymani: [0, 4],
   },
   {
     id: "toalety", faza: "po", miejsce: "klatka", kto: "gosci", waga: 3, kara: 1, szkody: 1,
-    tekst: c => `🚽 Po wyjściu kibiców ${c.G} okazuje się, że toalety w sektorze są zdemolowane. Szkody wyceniono na kilkadziesiąt tysięcy złotych.`,
+    tekst: c => `🚽 Po wyjściu kibiców ${dopKlubu(c.G)} okazuje się, że toalety w sektorze są zdemolowane. Szkody wyceniono na kilkadziesiąt tysięcy złotych.`,
   },
   {
     id: "krzeselka_dom", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", tylkoRyzyko: true, waga: 2, kara: 2, szkody: 1,
@@ -422,17 +423,17 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "lasery", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 2, kara: 2, opoznienie: 1,
-    tekst: c => `🔦 Ktoś z trybuny świeci laserem w oczy bramkarza ${c.G}. Spiker apeluje, monitoring namierza sprawcę.`,
+    tekst: c => `🔦 Ktoś z trybuny świeci laserem w oczy bramkarza ${dopKlubu(c.G)}. Spiker apeluje, monitoring namierza sprawcę.`,
     zatrzymani: [0, 1],
   },
   {
     id: "starcie_z_policja", faza: "po", miejsce: "okolice", kto: "gospodarzy", tylkoRyzyko: true, waga: 3, kara: 3, szkody: 1,
-    tekst: c => `🛡️ Po meczu grupa kibiców ${c.D} próbuje dostać się pod wyjście z sektora gości. Policja używa armatki wodnej i gazu, na ulicach wokół stadionu ${c.gdzie} chaos.`,
+    tekst: c => `🛡️ Po meczu grupa kibiców ${dopKlubu(c.D)} próbuje dostać się pod wyjście z sektora gości. Policja używa armatki wodnej i gazu, na ulicach wokół stadionu ${c.gdzie} chaos.`,
     zatrzymani: [10, 40],
   },
   {
     id: "goscie_przetrzymani", faza: "po", miejsce: "klatka", kto: "gosci", waga: 3, kara: 0,
-    tekst: c => `⏱️ Kibice ${c.G} zostają przetrzymani w sektorze przez godzinę po meczu, zanim policja wypuści ich pod eskortą na dworzec.`,
+    tekst: c => `⏱️ Kibice ${dopKlubu(c.G)} zostają przetrzymani w sektorze przez godzinę po meczu, zanim policja wypuści ich pod eskortą na dworzec.`,
   },
   {
     id: "ustawka_plotki", faza: "przed", miejsce: "okolice", kto: "obie", tylkoRyzyko: true, waga: 3, kara: 1,
@@ -441,7 +442,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "zgoda_wsparcie", faza: "mecz", miejsce: "klatka", kto: "gosci", tylkoRyzyko: true, waga: 2, doping: 1, kara: 0,
-    tekst: c => `🤝 Razem z kibicami ${c.G} w klatce pojawili się fani z ich zgody – flagi kilku klubów wiszą obok siebie.`,
+    tekst: c => `🤝 Razem z kibicami ${dopKlubu(c.G)} w klatce pojawili się fani z ich zgody – flagi kilku klubów wiszą obok siebie.`,
   },
   {
     id: "chuligani_kominiarki", faza: "mecz", miejsce: "klatka", kto: "gosci", tylkoRyzyko: true, waga: 3, kara: 2,
@@ -450,16 +451,16 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "zniszczony_przystanek", faza: "po", miejsce: "miasto", kto: "gosci", tylkoRyzyko: true, waga: 2, kara: 1, szkody: 1,
-    tekst: c => `🚏 Wracający kibice ${c.G} demolują przystanek komunikacji miejskiej ${wM(c.miastoD)}. Sprawą zajmuje się policja, miasto szacuje straty.`,
+    tekst: c => `🚏 Wracający kibice ${dopKlubu(c.G)} demolują przystanek komunikacji miejskiej ${wM(c.miastoD)}. Sprawą zajmuje się policja, miasto szacuje straty.`,
     zatrzymani: [1, 5],
   },
   {
     id: "swietowanie_rynek", faza: "po", miejsce: "miasto", kto: "gospodarzy", minSila: 0.4, waga: 4, kara: 0,
-    tekst: c => `🍻 Po końcowym gwizdku kibice ${c.D} ruszają świętować na rynek ${wM(c.miastoD)}. Do późnej nocy słychać klubowe przyśpiewki, obywa się bez interwencji.`,
+    tekst: c => `🍻 Po końcowym gwizdku kibice ${dopKlubu(c.D)} ruszają świętować na rynek ${wM(c.miastoD)}. Do późnej nocy słychać klubowe przyśpiewki, obywa się bez interwencji.`,
   },
   {
     id: "fani_dzieci", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 4, doping: 1, kara: 0,
-    tekst: c => `👨‍👧 Sektor rodzinny ${c.D} prowadzi własny doping z bębenkami – maskotka klubu tańczy z dziećmi przy linii.`,
+    tekst: c => `👨‍👧 Sektor rodzinny ${dopKlubu(c.D)} prowadzi własny doping z bębenkami – maskotka klubu tańczy z dziećmi przy linii.`,
   },
   {
     id: "wywiad_gniazdowego", faza: "przed", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, waga: 2, doping: 1, kara: 0,
@@ -467,15 +468,15 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "bramka_wywieszona_flaga", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 3, doping: 2, kara: 0,
-    tekst: c => `🎉 Po golu kapitan ${c.D} biegnie pod ${c.mlyn} i podnosi szalik rzucony przez kibiców – trybuna eksploduje radością.`,
+    tekst: c => `🎉 Po golu kapitan ${dopKlubu(c.D)} biegnie pod ${c.mlyn} i podnosi szalik rzucony przez kibiców – trybuna eksploduje radością.`,
   },
   {
     id: "spiker_upomnienie", faza: "mecz", miejsce: "trybuna", kto: "gosci", waga: 3, doping: 0, kara: 1,
-    tekst: c => `📢 Spiker po raz trzeci upomina kibiców ${c.G} – delegat zapowiada, że kolejny incydent może skończyć się przerwaniem meczu.`,
+    tekst: c => `📢 Spiker po raz trzeci upomina kibiców ${dopKlubu(c.G)} – delegat zapowiada, że kolejny incydent może skończyć się przerwaniem meczu.`,
   },
   {
     id: "goscie_opuszczaja", faza: "mecz", miejsce: "klatka", kto: "gosci", waga: 2, doping: -2, kara: 0,
-    tekst: c => `🚪 Przy wysokim prowadzeniu rywali kibice ${c.G} demonstracyjnie zwijają flagi i opuszczają sektor 15 minut przed końcem.`,
+    tekst: c => `🚪 Przy wysokim prowadzeniu rywali kibice ${dopKlubu(c.G)} demonstracyjnie zwijają flagi i opuszczają sektor 15 minut przed końcem.`,
   },
 ];
 

@@ -67,7 +67,9 @@ if (STADION) {
     if (await p.getByText("Schowaj stadion").count()) await klik("Schowaj stadion", { pauza: 1500 });
     await klik("🏟 Zobacz na stadionie 3D", { pauza: 30000 });
     const pl = p.getByText("Schowaj stadion").first(); await pl.evaluate((e) => e.scrollIntoView({ block: "start" })).catch(() => {});
-    await czekaj(15000); await zrzut(`stadion_3d_${w === "koła" ? "kola" : w}`);
+    await czekaj(12000); await zrzut(`stadion_3d_${w === "koła" ? "kola" : w}`);
+    if (await klik("Z lotu ptaka", { dokladnie: true, pauza: 9000 })) { await pl.evaluate((e) => e.scrollIntoView({ block: "start" })).catch(() => {}); await zrzut(`stadion_3d_${w === "koła" ? "kola" : w}_z_gory`); }
+    if (await klik("Trybuna główna", { dokladnie: true, pauza: 9000 })) { await pl.evaluate((e) => e.scrollIntoView({ block: "start" })).catch(() => {}); await zrzut(`stadion_3d_${w === "koła" ? "kola" : w}_trybuna`); }
   }
 }
 await klik("Pielęgnacja", { dokladnie: true }); await przy("Plan pielęgnacji", "pielegnacja"); await przy("Zabiegi", "zabiegi", { pierwszy: true }); await przy("Kalendarz zabiegów", "kalendarz");

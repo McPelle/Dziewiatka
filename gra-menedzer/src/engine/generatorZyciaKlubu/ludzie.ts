@@ -279,7 +279,7 @@ export const wRoli = (osoby: OsobaKlubu[], rola: RolaZycia) => osoby.find((o) =>
 export const pelneImie = (o: Pick<OsobaKlubu, "imie" | "nazwisko">) => `${o.imie} ${o.nazwisko}`.trim();
 
 // ——— hak generatorSztabu: personel klubu gracza (s.personel) jest źródłem prawdy dla ról organizacyjnych i medycznych ———
-const Z_PERSONELU: Record<string, RolaZycia> = { kierownik: "kierownik", lekarz: "lekarz", masazysta: "masazysta", kitman: "kitman", greenkeeper: "gospodarz", rzecznik: "rzecznik", koordynatorAkademii: "dyrektorAkademii", bezpieczenstwo: "bezpieczenstwo", dyrektorSportowy: "dyrektorSportowy" };
+export const Z_PERSONELU: Record<string, RolaZycia> = { kierownik: "kierownik", lekarz: "lekarz", masazysta: "masazysta", kitman: "kitman", greenkeeper: "gospodarz", rzecznik: "rzecznik", koordynatorAkademii: "dyrektorAkademii", bezpieczenstwo: "bezpieczenstwo", dyrektorSportowy: "dyrektorSportowy" };
 function zPersonelem(s: StanGry, k: Klub, wynik: OsobaKlubu[]): OsobaKlubu[] {
   const os = s.personel?.osoby ?? [];
   const role = new Set(Object.values(Z_PERSONELU));

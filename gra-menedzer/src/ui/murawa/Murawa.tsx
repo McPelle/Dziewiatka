@@ -130,7 +130,7 @@ function MapaZuzycia({ mapa, dl, sz, szer, sztuczna }: { mapa: number[]; dl: num
   const sk = (szer - 8) / dl, H = sz * sk + 8, cw = dl / NX, ch = sz / NY;
   const kol = (v: number) => {
     if (sztuczna) return "#2f8a3a";
-    const t = Math.max(0, Math.min(1, (v - 0.25) / 0.73));
+    const t = Math.max(0, Math.min(1, (v - 0.45) / 0.5));
     const r = Math.round(150 + (60 - 150) * t), g = Math.round(110 + (150 - 110) * t), b = Math.round(55 + (50 - 55) * t);
     return `rgb(${r},${g},${b})`;
   };
@@ -177,9 +177,9 @@ function Stan({ s, szer }: { s: StanGry; szer: number }) {
       <Sekcja tytul="Stan płyty" ikona="🌱" prawy={<Text style={{ color: kolorJakosci(r.jakosc), fontWeight: "900" }}>{r.jakosc}/100</Text>}>
         <Text style={[st.tekst, { fontWeight: "800" }]}>Murawa {r.slowo}</Text>
         <SiatkaKafli kolumny={3} styl={{ marginTop: 8 }} kafle={[
-          { etykieta: "Ocena sędziów", wartosc: r.ocenaSr != null ? String(r.ocenaSr).replace(".", ",") : "—", pod: "średnia w sezonie (1–6)", kolor: r.ocenaSr != null && r.ocenaSr >= 4.5 ? K.akcent2 : undefined },
-          { etykieta: szt ? "Włókna" : "Pokrycie trawą", wartosc: szt ? `${r.wiekLat} l.` : `${r.pokrycie}%`, pod: szt ? "wiek nawierzchni" : `pola bramkowe ${r.bramkowe}%` },
-          { etykieta: "Wysokość", wartosc: szt ? "—" : `${r.wysokosc} mm`, pod: szt ? "sztuczna trawa" : `koszona na ${r.cel} mm` },
+          { etykieta: "Ocena", wartosc: r.ocenaSr != null ? String(r.ocenaSr).replace(".", ",") : "—", pod: "sędziów, 1–6", kolor: r.ocenaSr != null && r.ocenaSr >= 4.5 ? K.akcent2 : undefined },
+          { etykieta: szt ? "Włókna" : "Trawa", wartosc: szt ? `${String(r.wiekLat).replace(".", ",")} l.` : `${r.pokrycie}%`, pod: szt ? "wiek" : `bramki ${r.bramkowe}%` },
+          { etykieta: "Wysokość", wartosc: szt ? "—" : `${r.wysokosc} mm`, pod: szt ? "sztuczna" : `cel ${r.cel} mm` },
         ]} />
         <WierszDanych pierwszy etyk="Nawierzchnia" wart={`${NAWIERZCHNIE[m.nawierzchnia].nazwa}${m.hybryda ? ` (${HYBRYDY[m.hybryda].nazwa})` : ""}${m.podgrzewanie.jest ? ", podgrzewana" : ""}`} />
         {!szt ? <WierszDanych etyk="Mieszanka traw" wart={MIESZANKI[m.mieszanka].nazwa} /> : null}
@@ -187,7 +187,7 @@ function Stan({ s, szer }: { s: StanGry; szer: number }) {
         <WierszDanych etyk="Podłoże" wart={`${m.podloze.piasek >= 0.7 ? "warstwa piaskowa" : m.podloze.piasek >= 0.4 ? "piasek z ziemią" : "rodzimy grunt"}, drenaż ${Math.round(m.podloze.drenaz * 100)}%`} />
         <WierszDanych etyk="Nawadnianie" wart={m.podloze.nawadnianie === "automatyczne" ? "deszczownie automatyczne" : m.podloze.nawadnianie === "waz" ? "wąż i zraszacz" : "brak — tylko deszcz"} />
         <WierszDanych etyk="Wymiary" wart={`${m.wymiary.dl} × ${m.wymiary.sz} m`} />
-        <WierszDanych etyk="Wiek płyty" wart={`${r.wiekLat} lat${r.ostatniaWymianaNr ? ` (ostatnia wymiana ${fmtNrMurawy(r.ostatniaWymianaNr)})` : ""}`} />
+        <WierszDanych etyk="Wiek płyty" wart={`${String(r.wiekLat).replace(".", ",")} lat${r.ostatniaWymianaNr ? ` (ostatnia wymiana ${fmtNrMurawy(r.ostatniaWymianaNr)})` : ""}`} />
         {m.choroba ? <WierszDanych etyk="Choroba" wart={`${CHOROBY[m.choroba.rodzaj].nazwa} (${Math.round(m.choroba.nasilenie * 100)}%)`} kolor={K.czerwony} /> : null}
         {m.snieg > 0.5 ? <WierszDanych etyk="Śnieg na płycie" wart={`${Math.round(m.snieg)} cm`} /> : null}
         {m.zamarznieta ? <WierszDanych etyk="Grunt" wart="zamarznięty" kolor={K.niebieski} /> : null}

@@ -65,7 +65,7 @@ const tloObraz = () => (W ? `var(--dz-tlo, ${G.tlo})` : G.tlo);
 /** Zmienna CSS motywu kariery z wartością domyślną motywu gry (patrz motyw.ts → zastosujMotyw). */
 const mv = (n: string, d: string) => (W ? `var(${n}, ${d})` : d);
 // tło ekranu: [znak wodny herbu] + [poświata w barwach klubu] + zdjęcie stadionu — jedno tło CSS, bez dodatkowych warstw DOM
-const tloEkranu = () => (W ? `var(--dz-wm, linear-gradient(transparent, transparent)), var(--dz-tint, linear-gradient(transparent, transparent)), ${tloObraz()}` : G.tlo);
+const tloEkranu = () => (W ? `var(--dz-wm, linear-gradient(transparent, transparent)), var(--dz-tint, linear-gradient(transparent, transparent)), var(--dz-klimat, linear-gradient(transparent, transparent)), ${tloObraz()}` : G.tlo);
 const cienKarty = "0 14px 28px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.09), inset 0 -1px 0 rgba(0,0,0,0.35)";
 const cienPrzycisku = "0 5px 0 #9c6a07, 0 12px 20px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(0,0,0,0.18)";
 const cienMalego = "0 3px 0 rgba(0,0,0,0.45), 0 6px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)";
@@ -80,7 +80,7 @@ export const animWejscie = web({ animationKeyframes: [{ from: { opacity: 0, tran
 export const pasek3D = web({ boxShadow: "inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06)" });
 
 export const st = StyleSheet.create({
-  ekran: { flex: 1, backgroundColor: K.tlo, ...web({ backgroundImage: tloEkranu(), backgroundSize: "var(--dz-wm-size, 100% 100%), 100% 100%, cover, cover", backgroundPosition: "var(--dz-wm-pos, center), center top, center top, center top", backgroundRepeat: "no-repeat" }) },
+  ekran: { flex: 1, backgroundColor: K.tlo, ...web({ backgroundImage: tloEkranu(), backgroundSize: "var(--dz-wm-size, 100% 100%), 100% 100%, var(--dz-klimat-size, 100% 100%), cover, cover", backgroundPosition: "var(--dz-wm-pos, center), center top, var(--dz-klimat-pos, center top), center top, center top", backgroundRepeat: "no-repeat" }) },
   karta: { backgroundColor: K.karta, borderRadius: 16, padding: 16, marginHorizontal: 12, marginTop: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", ...cien, ...web({ backgroundColor: "rgba(16,27,42,0.97)", backgroundImage: G.karta, boxShadow: cienKarty }) }, // bez backdrop-filter: dziesiątki rozmytych kart dławią przewijanie na iPhonie
   tytul: { color: K.tekst, fontSize: 21, fontWeight: "800", letterSpacing: -0.3, fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 6px rgba(0,0,0,0.5)" }) },
   naglowek: { color: "#dce8f5", fontSize: 11.5, fontWeight: "900", letterSpacing: 1.8, textTransform: "uppercase", marginBottom: 10, fontFamily: CZCIONKA, borderLeftWidth: 3, borderLeftColor: mv("--dz-akc2", "#1ee68f"), paddingLeft: 8, ...web({ textShadow: "0 1px 0 rgba(0,0,0,0.6)" }) },

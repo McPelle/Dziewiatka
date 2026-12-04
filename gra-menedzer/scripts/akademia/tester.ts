@@ -53,7 +53,7 @@ function karta(s: StanGry, z: Zawodnik) {
   out(`     testy: ${kw.testy.map((t) => `${t.nazwa} ${t.wynik} (c${t.centyl})`).join(" · ")}`);
   out(`     szkoła: ${kw.szkola.nazwa}, ${kw.szkola.klasa}, średnia ${kw.szkola.srednia.toFixed(2)}, zachowanie ${kw.szkola.zachowanie}${kw.szkola.matura ? `, matura ${kw.szkola.matura.rok}: ${kw.szkola.matura.wynik}` : ""} — ${kw.szkola.uwaga}`);
   out(`     rodzina: ${kw.rodzina.ojciec.imie} (${kw.rodzina.ojciec.zawod}) i ${kw.rodzina.matka.imie} ${kw.rodzina.matka.nazwisko} (${kw.rodzina.matka.zawod}) — ${kw.rodzina.typ}: ${kw.rodzina.opis}; ${kw.rodzina.dojazd}`);
-  out(`     ścieżka: ${kw.sciezka.map((e) => `${e.stan === "zrobione" ? "✓" : e.stan === "teraz" ? "●" : "○"} ${e.tytul} (${e.opis})`).join(" → ")}`);
+  out(`     ścieżka: ${kw.sciezka.map((e) => `${e.stan === "zrobione" ? "✓" : e.stan === "teraz" ? "●" : e.stan === "pominiete" ? "–" : "○"} ${e.tytul} (${e.opis})`).join(" → ")}`);
   out(`     rozwój: ${skladnikiRozwoju(s, z, st, 10).map((x) => `${x.nazwa} ${x.wplyw >= 0 ? "+" : ""}${Math.round(x.wplyw * 100)}%`).join(", ") || "—"}`);
   if (kw.umowa) out(`     umowa: ${kw.umowa.opis}`);
   if (kw.agent) out(`     agent: ${kw.agent.kto} (presja ${kw.agent.presja}${kw.agent.klub ? `, ${kw.agent.klub}` : ""})`);

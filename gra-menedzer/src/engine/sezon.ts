@@ -1197,7 +1197,7 @@ export function zagrajKolejke(s: StanGry) {
         if (terminWieczorny && !zakazTeraz) {
           const premia = Math.round((WIDZOWIE[kd.poziom - 1] * 4) / 500) * 500;
           kd.kasa += premia;
-          wiadomosc(s, `📺 Wieczorna transmisja pod światłami — prime time na ${kd.stadion}. Premia telewizyjna ${zl(premia)}, atmosfera jak na wielkim meczu.`);
+          wiadomosc(s, `📺 Wieczorna transmisja pod światłami — prime time — ${kd.stadion}. Premia telewizyjna ${zl(premia)}, atmosfera jak na wielkim meczu.`);
           for (const id of s.taktyka.sklad) { const z = s.zawodnicy[id]; if (z) z.morale = Math.min(100, z.morale + 1); }
         }
         if (derbyNazwa) {
@@ -1695,7 +1695,7 @@ function tydzien(s: StanGry) {
       const kwota = Math.max(1000, Math.round((baza * los(0.8, 1.25)) / 100) * 100);
       if (kupiec.kasa < kwota) continue;
       s.oferty.push({ zawodnikId: z.id, klubId: kupiec.id, kwota });
-      wiadomosc(s, `🔭 ${kupiec.nazwa} (${s.ligi[kupiec.poziom - 1]?.nazwa ?? "wyższa liga"}) chce ${imieINazwisko(z)} — oferuje ${zl(kwota)}. Talent przerasta naszą ligę.`);
+      wiadomosc(s, `🔭 ${kupiec.nazwa} (${s.ligi[kupiec.poziom - 1]?.nazwa ?? "wyższa liga"}) chce ${bierOsoby(z)} — oferuje ${zl(kwota)}. Talent przerasta naszą ligę.`);
     }
     // 2) Sporadyczna oferta za niewystawionego (jak dawniej, rzadziej).
     if (szansa(deadline ? 0.4 : 0.18)) {
