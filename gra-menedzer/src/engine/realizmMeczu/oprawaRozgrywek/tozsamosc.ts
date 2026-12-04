@@ -134,7 +134,7 @@ export function tozsamoscLigi(nazwaWewn: string, poziom: number, baraz = false, 
   const plikWlasny = plikEmblematu(nazwaWewn, poziom);
   // liga bez własnego emblematu i bez regionu w nazwie — znak związku, który ją prowadzi
   const zZnaku = !plikWlasny && !zNazwy && z ? z : undefined;
-  const plik = plikWlasny ?? (zZnaku ? plikZnakuZpn(zZnaku) : null);
+  const plik = plikWlasny ?? (zZnaku ? plikZnakuZpn(zZnaku) : undefined);
   let paleta: PaletaOprawy, zrodlo: ZrodloBarw;
   if (centr) { paleta = ID[sz === "ekstraklasa" ? "ekstraklasa" : sz === "1liga" ? "l1" : sz === "2liga" ? "l2" : "l3"]; zrodlo = "identyfikacja"; }
   else ({ paleta, zrodlo } = paletaRegionalna(plik, z, PRZESUN[sz]));
