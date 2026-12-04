@@ -1,10 +1,12 @@
 // Zakładki ekranu reprezentacji: „Stroje” (komplety 3D zawodnika i bramkarza z generatora strojów — ten sam co dla klubów,
 // herb kadry, bez reklam, odznaki rozgrywek na rękawie; historia strojów), „Sztab” (biogramy, dane i rekordy kadry)
 // i „Regulaminy” (zasady UEFA/FIFA). Źródła danych są wyłącznie w komentarzach i polach modułu — w UI ich nie pokazujemy. Dane: engine/generatorReprezentacji (stroje.ts, sztabOsoby.ts, regulaminy.ts).
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { HISTORIA_STROJOW, KADRY, NASTEPNY_CYKL, REGULAMINY, STROJE_KADR, TRZECI_2026, herbKadryUri, kompletNaMecz, strojeKadry, sztabKadry, wiekOsoby, type Kat, type KompletR } from "../../engine/generatorReprezentacji";
-import { naszywkiDlaRozgrywek } from "../../engine/generatorNaszywek";
+import { naszywkaMeczu, rozgrywkiKadry } from "../../engine/generatorNaszywek";
+import { dataGry } from "../../engine/extranet";
+import type { Rozgrywki360 } from "../stroj360/typy";
 import type { StanGry } from "../../engine/types";
 import { naszywkiProjektu } from "../naszywkiObraz";
 import { StrojSvg } from "../StrojSvg";
@@ -12,24 +14,33 @@ import { Stroj360 } from "../stroj360/Stroj360";
 import { IkonaLubEmoji } from "../Ikona";
 import { K, st } from "../styl";
 
-type Odznaka = "towarzyski" | "ligaNarodow" | "eliminacjeME" | "eliminacjeMS";
-const ODZNAKI: [Odznaka, string][] = [["towarzyski", "towarzyski"], ["ligaNarodow", "Liga Narodów"], ["eliminacjeME", "el. EURO"], ["eliminacjeMS", "el. MŚ"]];
+/** Warianty naszywek kadry dla wszystkich rozgrywek kategorii (chipy + okno 360°): odznaka rozgrywek, kampania UEFA, gwiazdki, mistrz. */
+export function wariantyNaszywekKadry(s: StanGry, kat: string, kraj: string): { etykieta: string; naszywki: ReturnType<typeof naszywkiProjektu>; opis: string; brak: boolean }[] {
+  let data: Date | undefined; try { data = dataGry(s); } catch { data = undefined; }
+  return rozgrywkiKadry(kat).map((r) => {
+    const nm = naszywkaMeczu(s, { rodzaj: "reprezentacja", repr: r.klucz, nazwa: r.nazwa, kraj, kat }, s.mojKlub, { data });
+    return { etykieta: r.etykieta, naszywki: naszywkiProjektu(nm), brak: !nm.naszywki.some((n) => n.miejsce === "rekawPrawy"),
+      opis: `${r.nazwa}: ${nm.naszywki.length ? nm.naszywki.map((n) => n.nazwa).join(" · ") : nm.brak ?? "bez naszywek"}` };
+  });
+}
 
 function Naglowek({ ikona, t }: { ikona: string; t: string }) {
   return <View style={[st.wiersz, { gap: 8, marginBottom: 6 }]}><IkonaLubEmoji znak={ikona} rozmiar={18} /><Text style={st.naglowek}>{t}</Text></View>;
 }
 
 export function ZakladkaStroje({ s, kat }: { s: StanGry; kat: Kat }) {
-  const [odz, setOdz] = useState<Odznaka>("eliminacjeME");
+  const warianty = useMemo(() => wariantyNaszywekKadry(s, kat, "POL"), [kat, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [wyb, setWyb] = useState(1);
+  const iw = Math.min(wyb, warianty.length - 1), w = warianty[iw];
+  const rozgrywki360: Rozgrywki360[] = useMemo(() => warianty.map((x) => ({ etykieta: x.etykieta, naszywki: x.naszywki, opis: x.opis })), [warianty]);
   const [tyl, setTyl] = useState(false);
   const [rywal, setRywal] = useState("Szwecja");
   const herb = herbKadryUri();
-  const nm = naszywkiDlaRozgrywek(s, { rodzaj: "reprezentacja", repr: odz, nazwa: "Mecz reprezentacji", poziom: 0, organizator: odz === "eliminacjeMS" ? "FIFA" : "UEFA", sezon: s.sezon }, s.mojKlub);
-  const naszywki = naszywkiProjektu(nm);
+  const naszywki = w.naszywki;
   const komplety = strojeKadry(kat); const info = STROJE_KADR[kat];
   const wybor = kompletNaMecz(kat, rywal, true), wyborW = kompletNaMecz(kat, rywal, false);
   const karta = (k: KompletR) => <View key={k.id} style={{ width: 168, marginRight: 10, marginBottom: 10 }}>
-    <StrojSvg kit={{ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry }} szer={150} bramkarz={k.bramkarz} herb={herb} naszywki={naszywki} numer={k.bramkarz ? 1 : 9} tyl={tyl} nazwisko={tyl ? "POLSKA" : undefined} podglad360={{ nazwisko: "POLSKA", tytul: `${KADRY[kat].nazwa} — ${k.nazwa}` }} />
+    <StrojSvg kit={{ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry }} szer={150} bramkarz={k.bramkarz} herb={herb} naszywki={naszywki} numer={k.bramkarz ? 1 : 9} tyl={tyl} nazwisko={tyl ? "POLSKA" : undefined} podglad360={{ nazwisko: "POLSKA", tytul: `${KADRY[kat].nazwa} — ${k.nazwa}`, rozgrywki: rozgrywki360, rozgrywkiStart: iw }} />
     <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "800" }]}>{k.nazwa}</Text>
   </View>;
   return <>
@@ -37,10 +48,11 @@ export function ZakladkaStroje({ s, kat }: { s: StanGry; kat: Kat }) {
       <Naglowek ikona="👕" t={`${KADRY[kat].nazwa} — stroje`} />
       <Text style={st.maly}>{info.opis}</Text>
       <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 8 }]}>
-        {ODZNAKI.map(([k, t]) => <Pressable key={k} onPress={() => setOdz(k)} style={[st.chip, { paddingHorizontal: 10 }, odz === k && st.chipAktywny]}><Text style={[{ color: K.tekst, fontSize: 12.5 }, odz === k && st.chipTekstAktywny]}>{t}</Text></Pressable>)}
+        {warianty.map((x, i) => <Pressable key={x.etykieta} onPress={() => setWyb(i)} accessibilityRole="button" accessibilityState={{ selected: i === iw }} style={[st.chip, { paddingHorizontal: 10 }, i === iw && st.chipAktywny]}><Text style={[{ color: K.tekst, fontSize: 12.5 }, i === iw && st.chipTekstAktywny]}>{x.etykieta}</Text></Pressable>)}
         <Pressable onPress={() => setTyl((x) => !x)} style={[st.chip, { paddingHorizontal: 10 }]}><Text style={{ color: K.tekst, fontSize: 12.5 }}>{tyl ? "przód" : "tył"}</Text></Pressable>
       </View>
-      <Text style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>{nm.brak ? "W tym meczu bez odznaki rozgrywek na rękawie; reklam sponsorów na strojach reprezentacji nie ma." : "Na prawym rękawie odznaka rozgrywek; reklam sponsorów na strojach reprezentacji nie ma."}</Text>
+      <Text style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>{w.opis}</Text>
+      <Text style={[st.maly, { fontSize: 11.5, marginTop: 2 }]}>{w.brak ? "W tym meczu bez odznaki rozgrywek na rękawie; reklam sponsorów na strojach reprezentacji nie ma." : "Prawy rękaw — odznaka rozgrywek, lewy — kampania UEFA (w rozgrywkach UEFA); reklam sponsorów na strojach reprezentacji nie ma."}</Text>
       <Text style={[st.naglowek, { marginTop: 10 }]}>Strój 360°</Text>
       <Stroj360 komplety={komplety.map((k) => ({ etykieta: k.nazwa, kit: { baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry }, bramkarz: k.bramkarz, numer: k.bramkarz ? 1 : 9 }))}
         szer={320} wys={420} herb={herb} naszywki={naszywki} nazwisko="POLSKA" osoba={`manekin:kadra:${kat}`} tytul={`${KADRY[kat].nazwa} — stroje`} style={{ alignSelf: "center", maxWidth: "100%" }} />

@@ -3018,6 +3018,7 @@ function nowySezonWlasciwy(s: StanGry) {
   if (reprezentacjeAktywne()) reprezentacjeNowySezon(s); // generatorReprezentacji: czerwcowe turnieje + plan kadr na nowy sezon
   else turniejReprezentacji(s); // (stara ścieżka) lata parzyste: turniej (EURO/MŚ); nieparzyste: eliminacje
   s.kolejka = 0;
+  s.tydzienPrzerwy = 0; // przerwa reprezentacyjna (dzien.ts) nie przechodzi na nowy sezon
   s.koniecSezonu = false;
   s.oferty = [];
   s.xiHistoria = [];

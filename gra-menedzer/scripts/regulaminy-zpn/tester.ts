@@ -26,7 +26,7 @@ import { wojKlubu, wojLigi, wojSciezki, podokregLigi } from "../../src/engine/re
 import { nowaGra, tabelaLigi } from "../../src/engine/swiat";
 import { nowySezon, rozpocznijKariere, strefyTabeli } from "../../src/engine/sezon";
 import { przepisyLigi, grupaIIILigi } from "../../src/engine/generatorAwansowSpadkow";
-import { prognozaSpadkow } from "../../src/engine/generatorAwansowSpadkow/prognoza";
+import { prognozaSpadkowZTabel } from "../../src/engine/generatorAwansowSpadkow/prognoza";
 import { docelowaLiga } from "../../src/engine/generatorPrzynaleznosci";
 import type { StanGry } from "../../src/engine/types";
 
@@ -115,7 +115,7 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
       s.kolejka = Math.max(...s.ligi.map((l) => l.terminarz.length)); s.koniecSezonu = true; s.zwolniony = false;
       const przed = s.ligi.map((l) => tabelaLigi(s, l).map((x) => x.klubId));
       const strefy = s.ligi.map((l, i) => strefyTabeli(s, i + 1, l.kluby.length));
-      const prog = prognozaSpadkow(s);
+      const prog = prognozaSpadkowZTabel(s, przed);
       const reg = s.ligi.map((_, i) => (i >= 4 && i + 1 < s.ligi.length ? regulaGranicy(s, i) : null));
       nowySezon(s);
       const po = s.ligi.map((l) => new Set(l.kluby));

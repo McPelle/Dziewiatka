@@ -45,13 +45,29 @@ export const fmtData = (d: Date) => `${d.getDate()} ${MIES[d.getMonth()]} ${d.ge
 /** Dzień meczu ligowego Twojej drużyny w tym tygodniu (5 = sobota, 6 = niedziela): wyższe ligi — sobota/niedziela
  *  wg kolejki, niższe — wg gospodarza (kluby mają swoje stałe terminy). */
 export function dzienMeczu(s: StanGry): number { return dzienMeczuTygodnia(s); }
-/** Plan bieżącego tygodnia (7 dni). */
+
+/** Tygodnie bez kolejki między poprzednią a bieżącą kolejką tej samej rundy — przerwa reprezentacyjna (okna FIFA: liga
+ *  pauzuje, np. Ekstraklasa 2026/27: 21.09–6.10, 9–17.11, 22–30.03; kalendarz.ts → oknaFifa). Wcześniej te dni były
+ *  przeskakiwane (kalendarz z 20.09 od razu na 5.10), teraz klub trenuje w nich dzień po dniu, a świat (reprezentacje,
+ *  rynek, puchary, budowy) żyje jak w każdym innym tygodniu. 0 = brak przerwy. */
+export function tygodniePrzerwyPrzedKolejka(s: StanGry): number {
+  if (s.okres || s.koniecSezonu) return 0;
+  const lg = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1]; if (!lg) return 0;
+  const n = ileKolejek(s), k = s.kolejka;
+  if (k <= 0 || k >= n || k === Math.ceil(n / 2)) return 0; // start rundy — przerwy letnia/zimowa to okresy przygotowawcze
+  const kal = kalendarzSzczebla(lg.nazwa, lg.poziom);
+  const a = poniedzialekTygodnia(dateKolejki(s.sezon, n, k - 1, kal)), b = poniedzialekTygodnia(dateKolejki(s.sezon, n, k, kal));
+  return Math.max(0, Math.min(4, Math.round((b.getTime() - a.getTime()) / (7 * 864e5)) - 1));
+}
+/** Plan bieżącego tygodnia (7 dni). W tygodniu przerwy reprezentacyjnej — treningi bez meczu ligowego. */
 export function planTygodnia(s: StanGry): Dzien[] {
-  const mecz = dzienMeczu(s);
+  const przerwa = Math.max(0, s.tydzienPrzerwy ?? 0);
+  const mecz = przerwa ? 99 : dzienMeczu(s);
   const lg = s.ligi[s.kluby[s.mojKlub].poziom - 1];
   const dMeczu = dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalendarzSzczebla(lg?.nazwa ?? "", lg?.poziom ?? 1));
   const pon = poniedzialekTygodnia(dMeczu); // prawdziwy poniedziałek tygodnia kolejki (mecz w sobotę albo w niedzielę — dzienMeczu)
-  const puchar = moznaPuchar(s);
+  if (przerwa) pon.setDate(pon.getDate() - 7 * przerwa); // tydzień przerwy reprezentacyjnej przed tygodniem kolejki
+  const puchar = !przerwa && moznaPuchar(s);
   const plan: Dzien[] = [];
   let treningow = 0;
   // mecze UEFA klubu gracza (generatorPucharowEuropejskich) — dzień pucharu kraju ustępuje im (środa → czwartek/wtorek)
@@ -66,8 +82,9 @@ export function planTygodnia(s: StanGry): Dzien[] {
     else if (i > mecz) { typ = "wolne"; tytul = "Odpoczynek po meczu · mecz juniorów"; ikona = "🛌"; }
     else if (i === 0) { typ = "regeneracja"; tytul = "Regeneracja i raport medyczny"; ikona = "🩺"; }
     else if (i === dzienPP) { typ = "puchar"; tytul = `Mecz pucharowy (${DNI[i].toLowerCase()})`; ikona = "🏆"; }
+    else if (przerwa && i >= 5) { typ = "wolne"; tytul = i === 5 ? "Przerwa reprezentacyjna · wolny weekend (liga pauzuje)" : "Przerwa reprezentacyjna · dzień wolny"; ikona = "☕"; }
     else if (i === mecz - 1) { typ = "odprawa"; tytul = "Odprawa przedmeczowa · rozruch"; ikona = "📋"; }
-    else if (treningow < 3) { typ = "trening"; treningow++; tytul = treningow === 1 ? "Trening — przygotowanie fizyczne" : treningow === 2 ? "Trening — taktyka i fokus tygodnia" : "Trening — gra w małych grach i stałe fragmenty"; ikona = "🏋"; }
+    else if (treningow < (przerwa ? 4 : 3)) { typ = "trening"; treningow++; tytul = przerwa ? ["Trening — przerwa reprezentacyjna: przygotowanie fizyczne", "Trening — przerwa reprezentacyjna: taktyka", "Trening — przerwa reprezentacyjna: gierki i stałe fragmenty", "Trening — przerwa reprezentacyjna: gra wewnętrzna"][treningow - 1] : treningow === 1 ? "Trening — przygotowanie fizyczne" : treningow === 2 ? "Trening — taktyka i fokus tygodnia" : "Trening — gra w małych grach i stałe fragmenty"; ikona = "🏋"; }
     else { typ = "wolne"; tytul = "Dzień wolny"; ikona = "☕"; }
     // zaplanowane przez trenera zajęcia zastępują domyślne (poza meczem i pucharem)
     const akt = typ !== "mecz" && typ !== "puchar" && typ !== "europa" ? s.planDni?.[kluczDnia(data)] : undefined;
@@ -168,7 +185,7 @@ export function dalejDzien(s: StanGry): boolean {
       // koniec okresu przygotowawczego: tydzień meczowy rusza od następnego dnia (bez cofania kalendarza).
       // testy-gry: okres kończy się zwykle W TRAKCIE dnia z raportem (r) — wtedy dzO już minął i tydzień rusza od dzO+1;
       // wcześniej poprawka działała tylko bez raportu, więc kalendarz cofał się do poniedziałku (dni powtarzane 2×).
-      const dz0 = s.dzien; s.dzien = 0; const pon = dataGry(s);
+      const dz0 = s.dzien; s.dzien = 0; s.tydzienPrzerwy = 0; const pon = dataGry(s);
       const nast = nrDnia(dzO) - nrDnia(pon) + (r ? 1 : 0);
       s.dzien = nast > 0 ? Math.min(dzienMeczu(s), nast) : (dz0 ?? 0);
     }
@@ -194,6 +211,7 @@ export function dalejDzien(s: StanGry): boolean {
           o2.dniPrzygotowan = Math.max(7, o2.dniPrzygotowan - zbyt); o2.start = nast.toISOString();
         } }
     }
+    s.tydzienPrzerwy = tygodniePrzerwyPrzedKolejka(s); // okno FIFA przed następną kolejką → tygodnie treningowe bez ligi
     return true;
   }
   let wpisy: string[] = [];
@@ -222,13 +240,14 @@ export function dalejDzien(s: StanGry): boolean {
   else wpisy = ["Spokojny dzień w klubie."];
   zapiszRaport(s, d, wpisy);
   s.dzien = (s.dzien ?? 0) + 1;
+  if ((s.tydzienPrzerwy ?? 0) > 0 && s.dzien >= 7) { s.tydzienPrzerwy = (s.tydzienPrzerwy ?? 1) - 1; s.dzien = 0; } // koniec tygodnia przerwy reprezentacyjnej
   return s.relacjaPuchar?.licznik === s.licznikDni; // sparing w tygodniu — relacja w zakładce Mecze
 }
 /** Przeskocz do dnia meczu (pozostałe dni treningowe wykonują się w tle). */
 export function doMeczu(s: StanGry) {
   let g = 0;
   if (s.okres) { while (s.okres && g++ < 200) dalejDzien(s); return; }
-  while (dzisiaj(s).typ !== "mecz" && g++ < 8) dalejDzien(s);
+  while (dzisiaj(s).typ !== "mecz" && g++ < 8 + 7 * Math.max(0, s.tydzienPrzerwy ?? 0)) dalejDzien(s);
 }
 
 // ——— Przewijanie kalendarza (wiele dni naraz) — z inteligentnym zatrzymaniem na ważnych wydarzeniach ———

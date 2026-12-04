@@ -9,7 +9,7 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import type { Klub, StanGry } from "../../engine/types";
 import { nazwaKraju, nazwaRz, type Edycja, type MeczS } from "../../engine/generatorSwiataReprezentacji";
 import { wczytajReprezentacjeZ, type KatZ, type ReprezentacjaPelnaZ, type ReprezentacjaZ } from "../../engine/reprezentacjeZagraniczne";
-import { naszywkaMeczu } from "../../engine/generatorNaszywek";
+import { naszywkaMeczu, reprZEdycji } from "../../engine/generatorNaszywek";
 import { obsadaUefa, opisObsadyUefa, sedziowieUefaWczytani, wczytajSedziowUefa } from "../../engine/generatorSedziow";
 import { lokalizacja, nrDaty, warunkiMeczu, ziarnoPogody } from "../../engine/generatorPogody";
 import { obsadaFifa, opisObsadyFifa } from "../../engine/generatorSwiataReprezentacji/sedziowie";
@@ -22,13 +22,11 @@ import { K, st } from "../styl";
 import { strojeMeczuZ } from "./strojeReprezentacji";
 
 const KAT: Record<string, KatZ | undefined> = { A: "A", U23: "U21", U21: "U21", U20: "U20", U19: "U19", U17: "U17" };
-/** Rodzaj meczu dla naszywek (generatorNaszywek: „reprezentacja”). */
-function repr(e: Edycja): "eliminacjeME" | "ligaNarodow" | "eliminacjeMS" | "turniej" | "towarzyski" {
-  if (/^eleuro/.test(e.id)) return "eliminacjeME";
-  if (/^elms|^ic\d/.test(e.id)) return "eliminacjeMS";
-  if (/^ln\d/.test(e.id)) return "ligaNarodow";
-  if (e.def === "tow" || e.def === "seria") return "towarzyski";
-  return "turniej";
+/** Opis meczu dla naszywek (generatorNaszywek: „reprezentacja”) — rodzaj z edycji świata (każde rozgrywki inna odznaka), kraj
+ *  drużyny (gwiazdki mistrza świata, odznaka mistrza / obrońcy LN), kategoria i data meczu. */
+export function opisNaszywekSwiata(e: Edycja, m: MeczS, kraj: string) {
+  const r = reprZEdycji(e, m.f);
+  return { rodzaj: "reprezentacja" as const, repr: r.repr, skrot: r.skrot, konf: r.konf, nazwa: `${e.nazwa} — ${m.f}`, kraj, kat: e.kat === "U23" ? "U21" : e.kat };
 }
 /** Wschód i zachód słońca (UTC) — uproszczony algorytm NOAA; null w dzień/noc polarną. */
 function slonce(dIso: string, lat: number, lon: number): [string, string] | null {
@@ -59,7 +57,12 @@ export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS;
   const uefa = /UEFA/.test(e.konf) && !/CONMEBOL/.test(e.konf);
   useEffect(() => { let ok = true; Promise.all([wczytajReprezentacjeZ(nazwaRz(m.a), dzis), wczytajReprezentacjeZ(nazwaRz(m.b), dzis), gospT ? wczytajReprezentacjeZ(nazwaRz(gospT), dzis) : Promise.resolve(null)]).then(([a, b, g]) => ok && setDane({ a, b, g }), () => ok && setDane({ a: null, b: null, g: null })); return () => { ok = false; }; }, [m.a, m.b]);
   useEffect(() => { if (uefa && !sedziowie) wczytajSedziowUefa().then(() => setSedziowie(true), () => undefined); }, [uefa]);
-  const naszywki = useMemo(() => { try { return naszywkiProjektu(naszywkaMeczu(s, { rodzaj: "reprezentacja", repr: repr(e), nazwa: m.f }, s.mojKlub)); } catch { return undefined; } }, [e.id, m.f]);
+  // naszywki OSOBNO dla każdej drużyny: ta sama odznaka rozgrywek, ale gwiazdki / odznaka mistrza świata / obrońcy LN — swoje
+  const naszywki = useMemo(() => {
+    const d = new Date(`${m.d}T12:00:00`);
+    const dla = (kraj: string) => { try { return naszywkiProjektu(naszywkaMeczu(s, opisNaszywekSwiata(e, m, kraj), s.mojKlub, { data: d })); } catch { return undefined; } };
+    return { [m.a]: dla(m.a), [m.b]: dla(m.b) } as Record<string, ReturnType<typeof dla>>;
+  }, [e.id, m.f, m.a, m.b, m.d]); // eslint-disable-line react-hooks/exhaustive-deps
   const stroje = useMemo(() => (dane && kat ? strojeMeczuZ({ r: dane.a as unknown as ReprezentacjaZ | null, kraj: nazwaRz(m.a) }, { r: dane.b as unknown as ReprezentacjaZ | null, kraj: nazwaRz(m.b) }, kat) : null), [dane, kat]);
   const obsada = uefa && sedziowie && e.kat === "A" ? obsadaUefa({ rozgrywki: "LM", etap: m.f === "finał" ? "FINAŁ" : m.ko || m.dw ? "1/8 finału" : "Faza ligowa", krajDom: nazwaRz(m.a), krajGosc: nazwaRz(m.b), klucz: `swiat:${e.id}:${m.d}:${m.a}:${m.b}` }) : undefined;
   const obsadaF = !(uefa && e.kat === "A") ? obsadaFifa({ konf: e.konf, a: m.a, b: m.b, klucz: `swiat:${e.id}:${m.d}:${m.a}:${m.b}`, var: e.kat === "A" && !/^el\./.test(e.skrot) && e.def !== "tow" }) : undefined;
@@ -84,7 +87,7 @@ export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS;
         <View style={[st.wiersz, { justifyContent: "center", gap: 12, marginTop: 6 }]}>
           {([[m.a, stroje.dom], [m.b, stroje.gosc]] as const).map(([k, kit]) => (
             <View key={k} style={{ alignItems: "center" }}>
-              <StrojSvg kit={kit} szer={56} naszywki={naszywki} podglad360 />
+              <StrojSvg kit={kit} szer={56} naszywki={naszywki[k]} podglad360={{ tytul: `${nazwaKraju(k)} — ${kit.nazwa}` }} />
               <Text style={st.maly}>{nazwaKraju(k)}: {kit.nazwa}</Text>
             </View>
           ))}

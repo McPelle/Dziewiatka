@@ -10,6 +10,7 @@ import { flagaSvg, kompletyZ, wczytajReprezentacjeZ, type KatZ, type Reprezentac
 import { STROJE_KLUBOW, type StrojPole } from "../../data/stroje";
 import { STROJE_BRAMKARZY } from "../../data/strojeBramkarzy";
 import { bramkarzeZ } from "./strojeReprezentacji";
+import { reprZEdycji, ustawKontekstReprezentacji } from "../../engine/generatorNaszywek";
 
 /** Obniżenie poziomu umiejętności kadr młodzieżowych względem kadry A. */
 const MLODZIEZ: Record<string, number> = { A: 0, U21: 7, U20: 9, U19: 12, U18: 14, U17: 16, U16: 18, U15: 20 };
@@ -50,10 +51,14 @@ export async function przygotujMeczSwiata3D(s: StanGry, e: Edycja, m: MeczS, kat
   const [ra, rb, fa, fb] = await Promise.all([wczytajReprezentacjeZ(nazwaRz(m.a), dzis), wczytajReprezentacjeZ(nazwaRz(m.b), dzis), flagaSvg(nazwaRz(m.a), m.a), flagaSvg(nazwaRz(m.b), m.b)]);
   if (!ra || !rb) return "Brak danych kadry jednej z drużyn.";
   const w = nowaGra("Trener"); const ek = w.ligi[0]?.kluby ?? []; if (ek.length < 2) return "Nie udało się przygotować meczu.";
-  const P = stanSwiata(s).pkt; void e;
+  const P = stanSwiata(s).pkt;
   if (!zamienKlub(w, ek[0], m.a, ra, kat, P[m.a] ?? 1000, stadion, fa)) return `Brak pełnej kadry: ${nazwaKraju(m.a)} (${kat}).`;
   if (!zamienKlub(w, ek[1], m.b, rb, kat, P[m.b] ?? 1000, stadion, fb)) return `Brak pełnej kadry: ${nazwaKraju(m.b)} (${kat}).`;
   rozpocznijKariere(w, ek[0]); w.okres = undefined;
+  // naszywki w meczu 3D: kluby świata meczu to reprezentacje — rozgrywki z edycji (odznaka, kampania UEFA, gwiazdki, mistrz świata),
+  // a nie liga podmienionych klubów; reklamy na strojach znikają (regulamin reprezentacji). Mecz3D bez zmian (strojMeczu → rozgrywkiMeczu).
+  const r = reprZEdycji(e, m.f);
+  ustawKontekstReprezentacji(w, { repr: r.repr, skrot: r.skrot, konf: r.konf, kat: kat === "U21" ? "U21" : kat, nazwa: `${e.nazwa} — ${m.f}`, kraje: { [ek[0]]: m.a, [ek[1]]: m.b } });
   return [w, ek[0], ek[1]];
 }
 

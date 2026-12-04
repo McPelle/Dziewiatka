@@ -11,9 +11,9 @@ import { Stadion3DWidok } from "../leniwe/trojwymiar";
 import { dataGry } from "../../engine/extranet";
 import { KATEGORIE_Z, NAZWA_KAT, kompletyZ, reprezentacjaZ, wczytajReprezentacjeZ, type KatZ, type KompletGry, type ReprezentacjaPelnaZ, type ReprezentacjaZ, type ZawodnikZ } from "../../engine/reprezentacjeZagraniczne";
 import { stanReprezentacji, dataSlownie, kompletNaMecz, type Kat, type KompletR, type MeczR } from "../../engine/generatorReprezentacji";
-import { naszywkaMeczu } from "../../engine/generatorNaszywek";
+import { reprZRodzajuR, rozgrywkiKadry } from "../../engine/generatorNaszywek";
+import { wariantyNaszywekKadry } from "./StrojeKadry";
 import { obsadaUefa, opisObsadyUefa, wczytajSedziowUefa, sedziowieUefaWczytani } from "../../engine/generatorSedziow";
-import { naszywkiProjektu } from "../naszywkiObraz";
 import { StrojSvg } from "../StrojSvg";
 import { Twarz } from "../Twarz";
 import { WierszDanych, PlakietkaPoz } from "../komponenty";
@@ -123,18 +123,30 @@ function Stadion({ s: stan, r, kat }: { s: StanGry; r: ReprezentacjaPelnaZ; kat:
   );
 }
 
-function Stroje({ r, kat, kapitan, bramkarz, naszywki }: { r: ReprezentacjaPelnaZ; kat: KatZ; kapitan?: ZawodnikZ; bramkarz?: ZawodnikZ; naszywki?: ReturnType<typeof naszywkiProjektu> }) {
+function Stroje({ s, r, kat, kapitan, bramkarz, start }: { s: StanGry; r: ReprezentacjaPelnaZ; kat: KatZ; kapitan?: ZawodnikZ; bramkarz?: ZawodnikZ; start: number }) {
   const pole = useMemo(() => kompletyZ(r as unknown as ReprezentacjaZ, kat), [r, kat]);
   const br = useMemo(() => bramkarzeZ(r.kraj, pole), [r.kraj, pole]);
+  // rozgrywki kategorii (chipy): odznaki tego kraju — gwiazdki mistrza świata, odznaka mistrza / obrońcy LN — przełączane na żywo, także w oknie 360°
+  const warianty = useMemo(() => { try { return wariantyNaszywekKadry(s, kat, r.kod); } catch { return []; } }, [r.kod, kat]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [wyb, setWyb] = useState(start);
+  useEffect(() => setWyb(start), [start, kat]);
+  const iw = Math.max(0, Math.min(wyb, warianty.length - 1)), w = warianty[iw];
+  const naszywki = w?.naszywki;
+  const rozgrywki = useMemo(() => warianty.map((x) => ({ etykieta: x.etykieta, naszywki: x.naszywki, opis: x.opis })), [warianty]);
   if (!pole.length) return <Text style={[st.maly, { marginTop: 8 }]}>Stroje tej kadry nie zostały jeszcze zaprezentowane.</Text>;
+  const p360 = { rozgrywki, rozgrywkiStart: iw };
   return (
     <View>
+      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 6 }]}>
+        {warianty.map((x, i) => <Pressable key={x.etykieta} onPress={() => setWyb(i)} accessibilityRole="button" accessibilityState={{ selected: i === iw }} style={[st.chip, { paddingHorizontal: 10 }, i === iw && st.chipAktywny]}><Text style={[{ color: K.tekst, fontSize: 12.5 }, i === iw && st.chipTekstAktywny]}>{x.etykieta}</Text></Pressable>)}
+      </View>
+      {w ? <Text style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>{w.opis}</Text> : null}
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 6 }]}>
         {pole.map((c, i) => (
           <View key={i} style={{ alignItems: "center", width: 104 }}>
-            <StrojSvg kit={c} szer={92} naszywki={naszywki} podglad360={{ komplety: [...pole.map((x) => ({ etykieta: x.nazwa, kit: x, numer: kapitan?.nr ?? 10, nazwisko: kapitan?.nazwisko })), ...br.map((x) => ({ etykieta: x.nazwa, kit: x, bramkarz: true, numer: bramkarz?.nr ?? 1, nazwisko: bramkarz?.nazwisko }))], start: i, tytul: `${r.kraj} — stroje` }} />
+            <StrojSvg kit={c} szer={92} naszywki={naszywki} podglad360={{ komplety: [...pole.map((x) => ({ etykieta: x.nazwa, kit: x, numer: kapitan?.nr ?? 10, nazwisko: kapitan?.nazwisko })), ...br.map((x) => ({ etykieta: x.nazwa, kit: x, bramkarz: true, numer: bramkarz?.nr ?? 1, nazwisko: bramkarz?.nazwisko }))], start: i, tytul: `${r.kraj} — stroje`, ...p360 }} />
             <Text style={[st.maly, { fontWeight: "700", textAlign: "center" }]}>{c.nazwa}</Text>
-            <StrojSvg kit={c} szer={60} tyl tylkoKoszulka numer={kapitan?.nr ?? 10} nazwisko={kapitan?.nazwisko} podglad360={{ naszywki, tytul: `${r.kraj} — ${c.nazwa}` }} />
+            <StrojSvg kit={c} szer={60} tyl tylkoKoszulka numer={kapitan?.nr ?? 10} nazwisko={kapitan?.nazwisko} podglad360={{ naszywki, tytul: `${r.kraj} — ${c.nazwa}`, ...p360 }} />
           </View>
         ))}
       </View>
@@ -142,7 +154,7 @@ function Stroje({ r, kat, kapitan, bramkarz, naszywki }: { r: ReprezentacjaPelna
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6 }]}>
         {br.map((c, i) => (
           <View key={i} style={{ alignItems: "center", width: 104 }}>
-            <StrojSvg kit={c} szer={80} bramkarz numer={bramkarz?.nr ?? 1} naszywki={naszywki} podglad360={{ nazwisko: bramkarz?.nazwisko, tytul: `${r.kraj} — ${c.nazwa}` }} />
+            <StrojSvg kit={c} szer={80} bramkarz numer={bramkarz?.nr ?? 1} naszywki={naszywki} podglad360={{ nazwisko: bramkarz?.nazwisko, tytul: `${r.kraj} — ${c.nazwa}`, ...p360 }} />
             <Text style={st.maly}>{c.nazwa}</Text>
           </View>
         ))}
@@ -251,8 +263,9 @@ export function PodgladReprezentacji({ s, kraj, katStart = "A" }: { s: StanGry; 
   const st0 = stanReprezentacji(s);
   const mecze = useMemo(() => Object.values(st0.mecze).filter((m) => m.kat === kat && ((m.dom === kraj && m.gosc === "Polska") || (m.gosc === kraj && m.dom === "Polska"))).sort((a, b) => a.data.localeCompare(b.data)), [st0, kraj, kat]);
   const nast = mecze.find((m) => m.gd == null);
-  const repr = nast && nast.faza ? (/Narodów/.test(nast.faza) ? "ligaNarodow" : /MŚ/.test(nast.faza) ? "eliminacjeMS" : /el\./.test(nast.faza) ? "eliminacjeME" : /towarzysk/.test(nast.faza) ? "towarzyski" : "turniej") : "towarzyski";
-  const naszywki = useMemo(() => { try { return naszywkiProjektu(naszywkaMeczu(s, { rodzaj: "reprezentacja", repr, nazwa: nast?.faza ?? "" }, s.mojKlub)); } catch { return undefined; } }, [nast?.id]);
+  // chip startowy: rozgrywki najbliższego meczu z Polską (rodzaj z generatora reprezentacji), inaczej pierwsze niespecjalne
+  const repr = nast ? reprZRodzajuR(st0.rozgrywki[nast.roz]?.rodzaj ?? "TOW", nast.faza, kat) : null;
+  const startR = Math.max(0, rozgrywkiKadry(kat).findIndex((x) => x.klucz === repr));
   if (r === undefined) return <ActivityIndicator style={{ margin: 12 }} />;
   if (!r) return <Text style={[st.maly, { margin: 8 }]}>Brak danych reprezentacji „{kraj}” w bazie (scripts/reprezentacje-zagraniczne).</Text>;
   const k = r.kategorie[kat];
@@ -280,7 +293,7 @@ export function PodgladReprezentacji({ s, kraj, katStart = "A" }: { s: StanGry; 
       {z === "kadra" && <Kadra r={r} kat={kat} kit={kit} />}
       {z === "sztab" && <Sztab r={r} kat={kat} />}
       {z === "stadion" && <Stadion s={s} r={r} kat={kat} />}
-      {z === "stroje" && <Stroje r={r} kat={kat} kapitan={kapitan} bramkarz={bramkarz} naszywki={naszywki} />}
+      {z === "stroje" && <Stroje s={s} r={r} kat={kat} kapitan={kapitan} bramkarz={bramkarz} start={startR} />}
       {z === "historia" && <Historia r={r} kat={kat} mecze={mecze} />}
       {z === "dane" && <Dane r={r} kat={kat} />}
     </ScrollView>
