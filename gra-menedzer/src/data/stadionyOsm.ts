@@ -3882,6 +3882,7 @@ export const OBIEKTY_OSM: Record<string, { murawa?: 'naturalna' | 'sztuczna'; os
   "Orzeł Straszyn": {"murawa": "sztuczna", "boisko": [94, 56]},
   "Orzeł Subkowy": {"murawa": "naturalna", "boisko": [103, 59]},
   "Orzeł Sypniewo": {"murawa": "naturalna", "boisko": [100, 65], "bieznia": true},
+  "Orzeł Szlichtyngowa": {"boisko": [103, 65]},
   "Orzeł Słopanowo": {"boisko": [97, 60]},
   "Orzeł Służewo": {"boisko": [104, 64]},
   "Orzeł Trzcinna": {"boisko": [92, 51]},
