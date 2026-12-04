@@ -2747,6 +2747,186 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Unia II Wąbrzeźno": 3000, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski-w-wae%2585brze%25C5%25BAnie/stadion-66432.html
   "Walka II Zabrze": 350, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-gks-walka-makoszowy-obok/stadion-75264.html
   "Zieloni II Żarki": 700, // europlan-online.de (pojemność wg związku): https://www.europlan-online.de/stadion-miejski-%2526%2523379arki/stadion-24886.html
+  // uzupełnienia potwierdzone — grudzień 2026 (scripts/stadiony-dane: 90minut.pl / Wikidane; źródło przy wpisie)
+  "Agricola Klimontów": 300, // http://www.90minut.pl/skarb.php?id_klub=9099&id_sezon=109
+  "Alfa Siedliska": 72, // http://www.90minut.pl/skarb.php?id_klub=4618&id_sezon=109
+  "Amator Babica": 100, // http://www.90minut.pl/skarb.php?id_klub=7361&id_sezon=109
+  "Amator Paszyn": 100, // http://www.90minut.pl/skarb.php?id_klub=5169&id_sezon=109
+  "Arkadia Olszyny": 500, // http://www.90minut.pl/skarb.php?id_klub=4616&id_sezon=109
+  "Astra Spytkowice": 3000, // http://www.90minut.pl/skarb.php?id_klub=3575&id_sezon=109
+  "Astra Zduny": 300, // http://www.90minut.pl/skarb.php?id_klub=4139&id_sezon=109
+  "Ava Grądy": 1000, // http://www.90minut.pl/skarb.php?id_klub=4643&id_sezon=109
+  "Bolesław Bukowno": 12000, // http://www.90minut.pl/skarb.php?id_klub=76&id_sezon=109
+  "Borowik Bachowice": 500, // http://www.90minut.pl/skarb.php?id_klub=7317&id_sezon=109
+  "Burza Roczyny": 1000, // http://www.90minut.pl/skarb.php?id_klub=3566&id_sezon=109
+  "Błysk Zederman": 500, // http://www.90minut.pl/skarb.php?id_klub=4413&id_sezon=109
+  "Błyskawica Marcówka": 500, // http://www.90minut.pl/skarb.php?id_klub=3562&id_sezon=109
+  "Błyskawica Wyciąże": 160, // http://www.90minut.pl/skarb.php?id_klub=3174&id_sezon=109
+  "Błękitni 1947 Tarnów": 1910, // http://www.90minut.pl/skarb.php?id_klub=21745&id_sezon=109
+  "Cedronka Wola Radziszowska": 300, // http://www.90minut.pl/skarb.php?id_klub=3149&id_sezon=109
+  "Chruślice Nowy Sącz": 500, // http://www.90minut.pl/skarb.php?id_klub=6436&id_sezon=109
+  "Ciężkowianka Ciężkowice": 150, // http://www.90minut.pl/skarb.php?id_klub=885&id_sezon=109
+  "Contra Sułków": 300, // http://www.90minut.pl/skarb.php?id_klub=3235&id_sezon=109
+  "Czarni Smęgorzów": 500, // http://www.90minut.pl/skarb.php?id_klub=5320&id_sezon=109
+  "Czarni Staniątki": 1000, // http://www.90minut.pl/skarb.php?id_klub=3593&id_sezon=109
+  "Dar Placencja": 300, // http://www.90minut.pl/skarb.php?id_klub=4151&id_sezon=109
+  "Dunajec Ostrowsko": 1000, // http://www.90minut.pl/skarb.php?id_klub=4582&id_sezon=109
+  "Dąb Sidzina": 1000, // http://www.90minut.pl/skarb.php?id_klub=9896&id_sezon=109
+  "Dąb Zabierzów Bocheński": 206, // http://www.90minut.pl/skarb.php?id_klub=3632&id_sezon=109
+  "Dąbski KS Kraków": 200, // http://www.90minut.pl/skarb.php?id_klub=3098&id_sezon=109
+  "Dłubnia Trzyciąż/Jangrot": 300, // http://www.90minut.pl/skarb.php?id_klub=15659&id_sezon=109
+  "GKS Bedlno": 200, // http://www.90minut.pl/skarb.php?id_klub=8188&id_sezon=109
+  "GKS Czastary": 300, // http://www.90minut.pl/skarb.php?id_klub=4557&id_sezon=109
+  "GKS Sędziejowice": 500, // http://www.90minut.pl/skarb.php?id_klub=19869&id_sezon=109
+  "Garbarz Zembrzyce": 450, // http://www.90minut.pl/skarb.php?id_klub=75&id_sezon=109
+  "Gorc Ochotnica": 142, // http://www.90minut.pl/skarb.php?id_klub=5179&id_sezon=109
+  "Granit Czarna Góra": 100, // http://www.90minut.pl/skarb.php?id_klub=4587&id_sezon=109
+  "Grom Grzechynia": 400, // http://www.90minut.pl/skarb.php?id_klub=7313&id_sezon=109
+  "Grom Sufczyn": 500, // http://www.90minut.pl/skarb.php?id_klub=11146&id_sezon=109
+  "Grybovia Grybów": 500, // http://www.90minut.pl/skarb.php?id_klub=107&id_sezon=109
+  "Gród Grodzisko": 1000, // http://www.90minut.pl/skarb.php?id_klub=7318&id_sezon=109
+  "Górnik Brzeszcze": 6000, // http://www.90minut.pl/skarb.php?id_klub=87&id_sezon=109
+  "Halniak Targanice": 500, // http://www.90minut.pl/skarb.php?id_klub=5981&id_sezon=109
+  "Hart Tęgoborze": 250, // http://www.90minut.pl/skarb.php?id_klub=4491&id_sezon=109
+  "Hejnał Kęty": 600, // http://www.90minut.pl/skarb.php?id_klub=117&id_sezon=109
+  "Huragan Skawica": 1500, // http://www.90minut.pl/skarb.php?id_klub=7307&id_sezon=109
+  "Inter Woźniki": 50, // http://www.90minut.pl/skarb.php?id_klub=12971&id_sezon=109
+  "Iskra Brzezinka": 500, // http://www.90minut.pl/skarb.php?id_klub=4650&id_sezon=109
+  "Iskra Czułów": 100, // http://www.90minut.pl/skarb.php?id_klub=3118&id_sezon=109
+  "Iskra Dąbrówki Breńskie": 200, // http://www.90minut.pl/skarb.php?id_klub=5316&id_sezon=109
+  "Iskra Klecza Dolna": 800, // http://www.90minut.pl/skarb.php?id_klub=1041&id_sezon=109
+  "Iskra Krzęcin": 400, // http://www.90minut.pl/skarb.php?id_klub=3560&id_sezon=109
+  "Iskra Tarnów": 1000, // http://www.90minut.pl/skarb.php?id_klub=4622&id_sezon=109
+  "Iskra Łęki": 1000, // http://www.90minut.pl/skarb.php?id_klub=4607&id_sezon=109
+  "Iva Iwkowa": 2000, // http://www.90minut.pl/skarb.php?id_klub=4599&id_sezon=109
+  "Jarmuta Szczawnica": 300, // http://www.90minut.pl/skarb.php?id_klub=5188&id_sezon=109
+  "Jastrząb Łoniowa": 500, // http://www.90minut.pl/skarb.php?id_klub=5300&id_sezon=109
+  "Jałowiec Stryszawa": 1500, // http://www.90minut.pl/skarb.php?id_klub=7304&id_sezon=109
+  "Jedność Nowy Sącz": 500, // http://www.90minut.pl/skarb.php?id_klub=4487&id_sezon=109
+  "Jedność Paleśnica": 100, // http://www.90minut.pl/skarb.php?id_klub=4606&id_sezon=109
+  "KS Chabówka": 100, // http://www.90minut.pl/skarb.php?id_klub=13567&id_sezon=109
+  "KS Koszyce Wielkie": 1000, // http://www.90minut.pl/skarb.php?id_klub=7032&id_sezon=109
+  "KS Kraszkowice": 150, // http://www.90minut.pl/skarb.php?id_klub=11939&id_sezon=109
+  "KS Radoszewice": 2000, // http://www.90minut.pl/skarb.php?id_klub=8643&id_sezon=109
+  "KS Ryglice": 200, // http://www.90minut.pl/skarb.php?id_klub=5290&id_sezon=109
+  "KS Rzepiennik Strzyżewski": 300, // http://www.90minut.pl/skarb.php?id_klub=5288&id_sezon=109
+  "KS Tarnowiec": 182, // http://www.90minut.pl/skarb.php?id_klub=4628&id_sezon=109
+  "Korona Harmęże": 500, // http://www.90minut.pl/skarb.php?id_klub=6650&id_sezon=109
+  "Kłos Słupiec": 500, // http://www.90minut.pl/skarb.php?id_klub=5317&id_sezon=109
+  "Kłos Łysa Góra": 500, // http://www.90minut.pl/skarb.php?id_klub=4614&id_sezon=109
+  "LGKS Charłupia Mała": 200, // http://www.90minut.pl/skarb.php?id_klub=1142&id_sezon=109
+  "LKS Bieńkówka": 200, // http://www.90minut.pl/skarb.php?id_klub=7352&id_sezon=109
+  "LKS Jawiszowice": 1000, // http://www.90minut.pl/skarb.php?id_klub=1187&id_sezon=109
+  "LKS Mszalnica-Kamionka Wielka": 300, // http://www.90minut.pl/skarb.php?id_klub=16017&id_sezon=109
+  "LKS Olszyny (k. Ołpin)": 300, // http://www.90minut.pl/skarb.php?id_klub=10643&id_sezon=109
+  "LKS Palczowice": 100, // http://www.90minut.pl/skarb.php?id_klub=6655&id_sezon=109
+  "LKS Poręba Spytkowska": 200, // http://www.90minut.pl/skarb.php?id_klub=4605&id_sezon=109
+  "LKS Szynwałd": 200, // http://www.90minut.pl/skarb.php?id_klub=4627&id_sezon=109
+  "LKS Uszew": 200, // http://www.90minut.pl/skarb.php?id_klub=5304&id_sezon=109
+  "LKS Wietrzychowice": 1500, // http://www.90minut.pl/skarb.php?id_klub=4642&id_sezon=109
+  "LKS Zgłobice": 600, // http://www.90minut.pl/skarb.php?id_klub=5278&id_sezon=109
+  "LZS Chrząstawa": 300, // http://www.90minut.pl/skarb.php?id_klub=4542&id_sezon=109
+  "LZS Pątnów": 800, // http://www.90minut.pl/skarb.php?id_klub=8417&id_sezon=109
+  "LZS Łaszew": 300, // http://www.90minut.pl/skarb.php?id_klub=4563&id_sezon=109
+  "Lachy Lachowice": 1100, // http://www.90minut.pl/skarb.php?id_klub=3571&id_sezon=109
+  "Laskowianka Laski": 100, // http://www.90minut.pl/skarb.php?id_klub=4403&id_sezon=109
+  "Legion Bydlin": 500, // http://www.90minut.pl/skarb.php?id_klub=4410&id_sezon=109
+  "Leskowiec Rzyki": 400, // http://www.90minut.pl/skarb.php?id_klub=1137&id_sezon=109
+  "MKS Krośniewianka": 500, // http://www.90minut.pl/skarb.php?id_klub=1109&id_sezon=109
+  "Nadwiślan Kraków": 850, // http://www.90minut.pl/skarb.php?id_klub=3584&id_sezon=109
+  "Nadwiślanka Brzeźnica": 1000, // http://www.90minut.pl/skarb.php?id_klub=3570&id_sezon=109
+  "Nadwiślanka Nowe Brzesko": 1000, // http://www.90minut.pl/skarb.php?id_klub=3595&id_sezon=109
+  "Naprzód Ochmanów": 200, // http://www.90minut.pl/skarb.php?id_klub=3594&id_sezon=109
+  "Nawoj Nawojowa": 200, // http://www.90minut.pl/skarb.php?id_klub=4483&id_sezon=109
+  "Olimpia Bucze": 600, // http://www.90minut.pl/skarb.php?id_klub=4608&id_sezon=109
+  "Olimpia Kąty": 1000, // http://www.90minut.pl/skarb.php?id_klub=7035&id_sezon=109
+  "Olimpia Oporów": 200, // http://www.90minut.pl/skarb.php?id_klub=14647&id_sezon=109
+  "Olimpia Wojnicz": 800, // http://www.90minut.pl/skarb.php?id_klub=4615&id_sezon=109
+  "Olimpik Powroźnik": 500, // http://www.90minut.pl/skarb.php?id_klub=6630&id_sezon=109
+  "Olszynka Ołpiny": 500, // http://www.90minut.pl/skarb.php?id_klub=5285&id_sezon=109
+  "Opatkowianka Opatkowice": 300, // http://www.90minut.pl/skarb.php?id_klub=3603&id_sezon=109
+  "Orion Olewin": 550, // http://www.90minut.pl/skarb.php?id_klub=8418&id_sezon=109
+  "Orzeł Kwaśniów Górny": 400, // http://www.90minut.pl/skarb.php?id_klub=9939&id_sezon=109
+  "Orzeł Miechowice Małe": 100, // http://www.90minut.pl/skarb.php?id_klub=5307&id_sezon=109
+  "Orzeł Radocza": 200, // http://www.90minut.pl/skarb.php?id_klub=7363&id_sezon=109
+  "Orzeł Stróże": 100, // http://www.90minut.pl/skarb.php?id_klub=5302&id_sezon=109
+  "Orzeł Wieprz": 1000, // http://www.90minut.pl/skarb.php?id_klub=7316&id_sezon=109
+  "Orzeł Witkowice": 200, // http://www.90minut.pl/skarb.php?id_klub=6652&id_sezon=109
+  "Orzeł Wojnarowa": 500, // http://www.90minut.pl/skarb.php?id_klub=1365&id_sezon=109
+  "Orzeł Wola Wiązowa": 100, // http://www.90minut.pl/skarb.php?id_klub=8443&id_sezon=109
+  "Ospel Wierbka": 570, // http://www.90minut.pl/skarb.php?id_klub=4125&id_sezon=109
+  "Piast Czchów": 2000, // http://www.90minut.pl/skarb.php?id_klub=12092&id_sezon=109
+  "Piast Łapanów": 400, // http://www.90minut.pl/skarb.php?id_klub=4595&id_sezon=109
+  "Pogoria Pogórska Wola": 500, // http://www.90minut.pl/skarb.php?id_klub=5289&id_sezon=109
+  "Pogoń Biadoliny Radłowskie": 1000, // http://www.90minut.pl/skarb.php?id_klub=1423&id_sezon=109
+  "Pogoń Rogów": 500, // http://www.90minut.pl/skarb.php?id_klub=1438&id_sezon=109
+  "Pogórze Pleśna": 400, // http://www.90minut.pl/skarb.php?id_klub=1443&id_sezon=109
+  "Polany Berest": 350, // http://www.90minut.pl/skarb.php?id_klub=11835&id_sezon=109
+  "Prokocim Kraków": 5000, // http://www.90minut.pl/skarb.php?id_klub=1491&id_sezon=109
+  "Promień Przeginia": 500, // http://www.90minut.pl/skarb.php?id_klub=4398&id_sezon=109
+  "Przeciszovia Przeciszów": 1000, // http://www.90minut.pl/skarb.php?id_klub=4649&id_sezon=109
+  "Prądnik Sułoszowa": 220, // http://www.90minut.pl/skarb.php?id_klub=4411&id_sezon=109
+  "Płomień Limanowa": 400, // http://www.90minut.pl/skarb.php?id_klub=5159&id_sezon=109
+  "Płomień Sosnowice": 1000, // http://www.90minut.pl/skarb.php?id_klub=8960&id_sezon=109
+  "Relaks Wysoka": 300, // http://www.90minut.pl/skarb.php?id_klub=3577&id_sezon=109
+  "Rzozovia Rzozów": 50, // http://www.90minut.pl/skarb.php?id_klub=3165&id_sezon=109
+  "Skawianin Skawa": 1000, // http://www.90minut.pl/skarb.php?id_klub=5198&id_sezon=109
+  "Skawinka Skawina": 4000, // http://www.90minut.pl/skarb.php?id_klub=1564&id_sezon=109
+  "Sokolica Krościenko nad Dunajcem": 500, // http://www.90minut.pl/skarb.php?id_klub=5184&id_sezon=109
+  "Sokół Frydrychowice": 350, // http://www.90minut.pl/skarb.php?id_klub=5980&id_sezon=109
+  "Sokół Przytkowice": 500, // http://www.90minut.pl/skarb.php?id_klub=7364&id_sezon=109
+  "Sokół Skromnica": 100, // http://www.90minut.pl/skarb.php?id_klub=4296&id_sezon=109
+  "Solavia Grojec": 500, // http://www.90minut.pl/skarb.php?id_klub=4654&id_sezon=109
+  "Sosnowianka Stanisław Dolny": 1000, // http://www.90minut.pl/skarb.php?id_klub=7354&id_sezon=109
+  "Soła Oświęcim": 1000, // http://www.90minut.pl/skarb.php?id_klub=3565&id_sezon=109
+  "Soła Łęki": 600, // http://www.90minut.pl/skarb.php?id_klub=6659&id_sezon=109
+  "Spartak Wielkanoc-Gołcza": 500, // http://www.90minut.pl/skarb.php?id_klub=3178&id_sezon=109
+  "Spływ Sromowce Wyżne": 100, // http://www.90minut.pl/skarb.php?id_klub=5192&id_sezon=109
+  "Start Biadoliny Szlacheckie": 1500, // http://www.90minut.pl/skarb.php?id_klub=5272&id_sezon=109
+  "Start Brzezie": 1000, // http://www.90minut.pl/skarb.php?id_klub=3224&id_sezon=109
+  "Strażak Karsy": 1000, // http://www.90minut.pl/skarb.php?id_klub=5321&id_sezon=109
+  "Strażak Mokrzyska": 600, // http://www.90minut.pl/skarb.php?id_klub=1656&id_sezon=109
+  "Strumień Polanka Wielka": 550, // http://www.90minut.pl/skarb.php?id_klub=1658&id_sezon=109
+  "Strumyk Zarzecze": 300, // http://www.90minut.pl/skarb.php?id_klub=4416&id_sezon=109
+  "Strzelec Budzów": 300, // http://www.90minut.pl/skarb.php?id_klub=7347&id_sezon=109
+  "Sygnał Włosienica": 500, // http://www.90minut.pl/skarb.php?id_klub=4652&id_sezon=109
+  "Szarotka Rokiciny Podhalańskie": 1000, // http://www.90minut.pl/skarb.php?id_klub=5177&id_sezon=109
+  "Targowianka Targowisko": 500, // http://www.90minut.pl/skarb.php?id_klub=4790&id_sezon=109
+  "Temida Złota": 500, // http://www.90minut.pl/skarb.php?id_klub=5297&id_sezon=109
+  "Trzebol Wielkie Drogi": 70, // http://www.90minut.pl/skarb.php?id_klub=3163&id_sezon=109
+  "Trzy Korony Żarnowiec": 460, // http://www.90minut.pl/skarb.php?id_klub=3964&id_sezon=109
+  "Tęcza Słomiróg": 500, // http://www.90minut.pl/skarb.php?id_klub=3630&id_sezon=109
+  "Unia Jaroszowiec": 700, // http://www.90minut.pl/skarb.php?id_klub=1715&id_sezon=109
+  "Unia Niedomice": 2000, // http://www.90minut.pl/skarb.php?id_klub=1721&id_sezon=109
+  "Victoria Bielcza": 500, // http://www.90minut.pl/skarb.php?id_klub=5271&id_sezon=109
+  "Victoria Koszyce Małe": 150, // http://www.90minut.pl/skarb.php?id_klub=5280&id_sezon=109
+  "Victoria Porąbka Uszewska": 1100, // http://www.90minut.pl/skarb.php?id_klub=4617&id_sezon=109
+  "Victoria Rąbień": 300, // http://www.90minut.pl/skarb.php?id_klub=4300&id_sezon=109
+  "Victoria Skomlin": 100, // http://www.90minut.pl/skarb.php?id_klub=4554&id_sezon=109
+  "Victoria Witowice Dolne": 700, // http://www.90minut.pl/skarb.php?id_klub=1752&id_sezon=109
+  "WKS Siemiechów": 300, // http://www.90minut.pl/skarb.php?id_klub=5287&id_sezon=109
+  "Wawel Kraków": 4000, // http://www.90minut.pl/skarb.php?id_klub=416&id_sezon=109
+  "Wiatr Ludźmierz": 500, // http://www.90minut.pl/skarb.php?id_klub=5180&id_sezon=109
+  "Wieliczanka Wieliczka": 1000, // http://www.90minut.pl/skarb.php?id_klub=3218&id_sezon=109
+  "Wielmożanka Wielmoża": 700, // http://www.90minut.pl/skarb.php?id_klub=3180&id_sezon=109
+  "Wierchy Lasek": 132, // http://www.90minut.pl/skarb.php?id_klub=5182&id_sezon=109
+  "Wikliniarz Woźniki": 150, // http://www.90minut.pl/skarb.php?id_klub=7356&id_sezon=109
+  "Wisła Borusowa": 1000, // http://www.90minut.pl/skarb.php?id_klub=5322&id_sezon=109
+  "Wisła Łączany": 300, // http://www.90minut.pl/skarb.php?id_klub=3572&id_sezon=109
+  "Wolania Wola Żelichowska": 1000, // http://www.90minut.pl/skarb.php?id_klub=4640&id_sezon=109
+  "ZOR Frydman": 300, // http://www.90minut.pl/skarb.php?id_klub=5175&id_sezon=109
+  "Zaborzanka Zaborze": 300, // http://www.90minut.pl/skarb.php?id_klub=4657&id_sezon=109
+  "Zatorzanka Zator": 150, // http://www.90minut.pl/skarb.php?id_klub=177&id_sezon=109
+  "Zawada Nowy Sącz": 1000, // http://www.90minut.pl/skarb.php?id_klub=192&id_sezon=109
+  "Zieloni Niegowić": 500, // http://www.90minut.pl/skarb.php?id_klub=3223&id_sezon=109
+  "Zjednoczeni Budziszewice": 200, // http://www.90minut.pl/skarb.php?id_klub=4328&id_sezon=109
+  "Znicz Sułkowice Bolęcina": 1200, // http://www.90minut.pl/skarb.php?id_klub=3576&id_sezon=109
+  "Zryw Szarów": 100, // http://www.90minut.pl/skarb.php?id_klub=3217&id_sezon=109
+  "Zryw Wielka Wieś": 300, // http://www.90minut.pl/skarb.php?id_klub=5276&id_sezon=109
+  "Zwierzyniecki KS Kraków": 530, // http://www.90minut.pl/skarb.php?id_klub=1869&id_sezon=109
+  "Świt Osielec": 300, // http://www.90minut.pl/skarb.php?id_klub=7310&id_sezon=109
+  "Żarek Barwałd Górny": 1000, // http://www.90minut.pl/skarb.php?id_klub=1871&id_sezon=109
+  "Żarek Stronie": 2000, // http://www.90minut.pl/skarb.php?id_klub=7308&id_sezon=109
 };
 
 /** Prawdziwa pojemność stadionu klubu (jeśli udokumentowana). */

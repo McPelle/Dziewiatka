@@ -45,6 +45,13 @@ def barwy_herbu(p):
     return [p1, p2]
 
 nowe, korekty, pominiete = {}, {}, []
+# kolejne cykle dopisują: zachowaj wpisy z poprzednich uruchomień (klub, który ma już barwy z herbu, nie wraca do E14)
+_stary = os.path.join(G, "src/data/barwyZHerbowStrojow.ts")
+if os.path.exists(_stary):
+    import re as _re
+    _t = open(_stary).read(); _i = _t.find("KOREKTY_BARW")
+    for _m in _re.finditer(r'^\s*("(?:[^"\\]|\\.)*"): \["(#[0-9a-f]{6})", "(#[0-9a-f]{6})"\]', _t, _re.M):
+        (nowe if _m.start() < _i else korekty)[json.loads(_m.group(1))] = [_m.group(2), _m.group(3)]
 for n, d in sorted(L.items()):
     p = paleta(d["herb"])
     if not p: pominiete.append((n, "herb bez kolorów")); continue
@@ -74,5 +81,6 @@ ts = ("// WYGENEROWANE przez scripts/stroje-audyt/barwy_z_herbow.py — nie edyt
       "export const KOREKTY_BARW: Record<string, [string, string]> = {\n" + wpisy(korekty, "kolor kompletu domowego potwierdzony herbem") + "};\n")
 open(os.path.join(G, "src/data/barwyZHerbowStrojow.ts"), "w").write(ts)
 print(f"barwy z herbów: {len(nowe)}, korekty: {len(korekty)}, pominięte: {len(pominiete)}")
-for n, v in sorted(korekty.items()): print("  korekta", n, v, "(było", L[n]["barwy"], ")")
+for n, v in sorted(korekty.items()):
+    if n in L: print("  korekta", n, v, "(było", L[n]["barwy"], ")")
 for n, w in pominiete[:40]: print("  pominięty", n, "—", w)

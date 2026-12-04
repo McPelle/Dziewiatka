@@ -1052,6 +1052,16 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Lew II Lębork": { stadion: "Stadion Miejski w Lęborku — boczne boisko", adres: "Kusocińskiego 56, 84-300 Lębork" }, // https://www.europlan-online.de/stadion-miejski-w-l%25C4%2599borku-obok/stadion-99968.html
   "Tylko Lechia Gdańsk": { stadion: "Stadion MOSiR — boczne boisko", adres: "ul. Traugutta 29, 80-221 Gdańsk" }, // https://www.europlan-online.de/stadion-mosir-w-gda%25C5%2584sku-obok/stadion-99493.html
   "Tylko Lechia II Gdańsk": { stadion: "Stadion MOSiR — boczne boisko", adres: "ul. Traugutta 29, 80-221 Gdańsk" }, // https://www.europlan-online.de/stadion-mosir-w-gda%25C5%2584sku-obok/stadion-99493.html
+  // uzupełnienia potwierdzone — grudzień 2026 (scripts/stadiony-dane: 90minut.pl / Wikidane; źródło przy wpisie)
+  "KSZO Ostrowiec Świętokrzyski": { stadion: "Stadion KSZO Ostrowiec Świętokrzyski" }, // https://www.openstreetmap.org/way/296050342
+  "Pychowianka Kraków": { stadion: "Uczelniane Centrum Sportowo - Rekreacyjne UJ", adres: "ul. Gronostajowa 12, 30-387 Kraków" }, // https://www.openstreetmap.org/way/590333692
+  "Victoria Porąbka Uszewska": { stadion: "Stadion LKS Victoria Porąbka Uszewska" }, // https://www.openstreetmap.org/way/174698932
+  "Westovia Tarnów": { stadion: "Stadion żużlowo-piłkarski \"Jaskółcze Gniazdo\"", adres: "ul. Zbylitowska 7, 33-110 Tarnów" }, // https://www.openstreetmap.org/way/663165731
+  "Bieżanowianka Kraków": { adres: "ul. Wojciecha Lipowskiego 5, 30-898 Kraków" }, // https://www.openstreetmap.org/way/124811265
+  "Jedność Nowy Sącz": { adres: "ul. Lwowska, 33-300 Nowy Sącz" }, // https://www.openstreetmap.org/way/329172758
+  "Skawinka Skawina": { adres: "ul. Torowa, 32-050 Skawina" }, // https://www.openstreetmap.org/way/400605352
+  "Sokół Frydrychowice": { adres: "ul. Centralna, 34-108 Frydrychowice" }, // https://www.openstreetmap.org/way/304468143
+  "Soła Łęki": { adres: "ul. Sportowa 22, 32-651 Łęki" }, // https://www.openstreetmap.org/way/244347219
 };
 
 export function nalozRegionalne(kluby: KlubDane[]): void {

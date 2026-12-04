@@ -2285,6 +2285,60 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Viktoria Borek": 2014, // http://www.90minut.pl/skarb.php?id_klub=19086&id_sezon=109
   "Wratislavia Wrocław": 1987, // http://www.90minut.pl/skarb.php?id_klub=438&id_sezon=109
   "Zachód Sobótka": 1998, // http://www.90minut.pl/skarb.php?id_klub=3837&id_sezon=109
+  // uzupełnienia potwierdzone — grudzień 2026 (scripts/stadiony-dane: 90minut.pl / Wikidane; źródło przy wpisie)
+  "Albertus Kraków": 1998, // http://www.90minut.pl/skarb.php?id_klub=10125&id_sezon=109
+  "Amator Paszyn": 1997, // http://www.90minut.pl/skarb.php?id_klub=5169&id_sezon=109
+  "Astra Zduny": 1998, // http://www.90minut.pl/skarb.php?id_klub=4139&id_sezon=109
+  "Biali Biały Dunajec": 2000, // http://www.90minut.pl/skarb.php?id_klub=5202&id_sezon=109
+  "Chruślice Nowy Sącz": 2003, // http://www.90minut.pl/skarb.php?id_klub=6436&id_sezon=109
+  "GKS Bedlno": 2002, // http://www.90minut.pl/skarb.php?id_klub=8188&id_sezon=109
+  "GKS Czastary": 2000, // http://www.90minut.pl/skarb.php?id_klub=4557&id_sezon=109
+  "Grom Powodów": 2012, // http://www.90minut.pl/skarb.php?id_klub=17063&id_sezon=109
+  "Hetman Dłużec": 2015, // http://www.90minut.pl/skarb.php?id_klub=19236&id_sezon=109
+  "Huragan Skawica": 1997, // http://www.90minut.pl/skarb.php?id_klub=7307&id_sezon=109
+  "Iskra Klecza Dolna": 1949, // http://www.90minut.pl/skarb.php?id_klub=1041&id_sezon=109
+  "Jedność Nowy Sącz": 1983, // http://www.90minut.pl/skarb.php?id_klub=4487&id_sezon=109
+  "Jutrzenka Warta": 1925, // http://www.90minut.pl/skarb.php?id_klub=1064&id_sezon=109
+  "KS Grocholice": 1994, // http://www.90minut.pl/skarb.php?id_klub=9979&id_sezon=109
+  "KS US Śmigno": 2000, // http://www.90minut.pl/skarb.php?id_klub=5282&id_sezon=109
+  "KS Łękawica": 2009, // http://www.90minut.pl/skarb.php?id_klub=15276&id_sezon=109
+  "Kotan Ozorków": 2006, // http://www.90minut.pl/skarb.php?id_klub=10607&id_sezon=109
+  "Kłos Łysa Góra": 1948, // http://www.90minut.pl/skarb.php?id_klub=4614&id_sezon=109
+  "LKS Olszyny (k. Ołpin)": 2006, // http://www.90minut.pl/skarb.php?id_klub=10643&id_sezon=109
+  "LKS Poręba Spytkowska": 1990, // http://www.90minut.pl/skarb.php?id_klub=4605&id_sezon=109
+  "LKS Zgłobice": 2000, // http://www.90minut.pl/skarb.php?id_klub=5278&id_sezon=109
+  "Legion Bydlin": 1950, // http://www.90minut.pl/skarb.php?id_klub=4410&id_sezon=109
+  "Metalowiec Łódź": 1946, // http://www.90minut.pl/skarb.php?id_klub=207&id_sezon=109
+  "Olimpia Kąty": 2002, // http://www.90minut.pl/skarb.php?id_klub=7035&id_sezon=109
+  "Omega Kleszczów": 1992, // http://www.90minut.pl/skarb.php?id_klub=1316&id_sezon=109
+  "Orzeł Witkowice": 2003, // http://www.90minut.pl/skarb.php?id_klub=6652&id_sezon=109
+  "Piast Błaszki": 1948, // http://www.90minut.pl/skarb.php?id_klub=1380&id_sezon=109
+  "Piast Łapanów": 1978, // http://www.90minut.pl/skarb.php?id_klub=4595&id_sezon=109
+  "Pionier Baby": 1951, // http://www.90minut.pl/skarb.php?id_klub=6919&id_sezon=109
+  "Polonia Piotrków Trybunalski": 1951, // http://www.90minut.pl/skarb.php?id_klub=4341&id_sezon=109
+  "Pychowianka Kraków": 2003, // http://www.90minut.pl/skarb.php?id_klub=6591&id_sezon=109
+  "RKS Rzeczyca": 2011, // http://www.90minut.pl/skarb.php?id_klub=15149&id_sezon=109
+  "Relaks Wysoka": 1955, // http://www.90minut.pl/skarb.php?id_klub=3577&id_sezon=109
+  "Rzozovia Rzozów": 1994, // http://www.90minut.pl/skarb.php?id_klub=3165&id_sezon=109
+  "SPMKS Żychlin": 2015, // http://www.90minut.pl/skarb.php?id_klub=15990&id_sezon=109
+  "Soła Oświęcim": 1919, // http://www.90minut.pl/skarb.php?id_klub=3565&id_sezon=109
+  "Start Biadoliny Szlacheckie": 1977, // http://www.90minut.pl/skarb.php?id_klub=5272&id_sezon=109
+  "Strażak Kokotów": 1973, // http://www.90minut.pl/skarb.php?id_klub=1655&id_sezon=109
+  "Temida Złota": 2002, // http://www.90minut.pl/skarb.php?id_klub=5297&id_sezon=109
+  "Victoria Porąbka Uszewska": 1972, // http://www.90minut.pl/skarb.php?id_klub=4617&id_sezon=109
+  "Victoria Łódź": 1996, // http://www.90minut.pl/skarb.php?id_klub=8114&id_sezon=109
+  "WKS Siemiechów": 1998, // http://www.90minut.pl/skarb.php?id_klub=5287&id_sezon=109
+  "Wawel Kraków": 1919, // http://www.90minut.pl/skarb.php?id_klub=416&id_sezon=109
+  "Zaborzanka Zaborze": 1961, // http://www.90minut.pl/skarb.php?id_klub=4657&id_sezon=109
+  "Zatorzanka Zator": 1926, // http://www.90minut.pl/skarb.php?id_klub=177&id_sezon=109
+  "Zawisza Rzgów": 1946, // http://www.90minut.pl/skarb.php?id_klub=1839&id_sezon=109
+  "Zawrat Bukowina Tatrzańska": 2003, // http://www.90minut.pl/skarb.php?id_klub=7043&id_sezon=109
+  "Świt Osielec": 1999, // http://www.90minut.pl/skarb.php?id_klub=7310&id_sezon=109
+  "Dąbski KS Kraków": 1921, // https://www.wikidata.org/wiki/Q60833666
+  "Grom Nowy Staw": 1946, // https://www.wikidata.org/wiki/Q141454860
+  "Mazovia Mińsk Mazowiecki": 1925, // https://www.wikidata.org/wiki/Q141407460
+  "WKS Rząśnik": 2006, // https://www.wikidata.org/wiki/Q126415128
+  "Wikęd Luzino": 2004, // https://www.wikidata.org/wiki/Q141454794
 };
 
 /** Rok założenia klubu (jeśli znany). */

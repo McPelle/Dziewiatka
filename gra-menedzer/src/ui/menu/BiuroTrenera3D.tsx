@@ -380,7 +380,7 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
       const ric = (window as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
       const buduj = () => { if (!zyje) return; import("./plenerMenu").then((m) => { if (!zyje) return; const ton = { m: renderer.toneMapping, e: renderer.toneMappingExposure };
         try { plener = m.zbudujPlener({ s, klub, renderer, lekka, k: kontekst, tablica, teraz }); } catch { plener = null; }
-        renderer.toneMapping = ton.m; renderer.toneMappingExposure = ton.e; el.dataset.plener = plener ? "1" : "0"; }).catch(() => { el.dataset.plener = "0"; }); };
+        renderer.toneMapping = ton.m; renderer.toneMappingExposure = ton.e; el.dataset.plener = plener ? "1" : "0"; if (plener) el.dataset.diag = plener.diag; }).catch(() => { el.dataset.plener = "0"; }); };
       if (ric) ric(buduj, { timeout: 2500 }); else buduj();
     }, lekka ? 2500 : 1500) : null;
     let nr = 0, tU = 0, zmiana = false;

@@ -16,6 +16,7 @@ import type { IdUjecia, KontekstUjec } from "./rezyser";
 
 export interface Plener {
   scena: THREE.Scene;
+  /** diagnostyka dla studia: obrys trybun i liczba lamp */ diag: string;
   /** ton i ekspozycja planu pogody (przywracane przy każdym przełączeniu na plener) */
   ton: { mapping: THREE.ToneMapping; ekspozycja: number };
   kamera: (id: IdUjecia, u: number, t: number, cam: THREE.PerspectiveCamera) => void;
@@ -71,7 +72,7 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
     if (ob.max.y > glowna.h && Math.abs(ob.srZ) > Math.abs(ob.srX) * 0.5) glowna = { x: ob.srX, z: ob.srZ, h: ob.max.y };
   }
   // kibice na trybunach (dzień meczowy) wyznaczają zewnętrzną krawędź trybun pewniej niż obrysy (stadiony z modeli)
-  if (stad.kibice) { try { stad.kibice.computeBoundingBox(); const bb = stad.kibice.boundingBox; if (bb && isFinite(bb.max.z)) { zMax = Math.max(zMax, bb.max.z + 6); zMin = Math.min(zMin, bb.min.z - 6); } } catch { /* starsze three */ } }
+  if (stad.kibice) { try { stad.kibice.computeBoundingBox(); const bb = stad.kibice.boundingBox; if (bb && isFinite(bb.max.z)) { zMax = Math.max(zMax, Math.min(HZ + 70, bb.max.z + 6)); zMin = Math.min(zMin, Math.max(-HZ - 70, bb.min.z - 6)); } } catch { /* starsze three */ } }
   const R = 70 + Math.sqrt(klub.pojemnosc) * 0.9;
 
   // ——— poświata jupiterów (dodatnie sprite'y na głowicach masztów) ———
@@ -187,7 +188,7 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
       case "kibice": cam.position.set(lerp(-12, -4, g), 3.2, zMax + 30); cel.set(4, 3.5, zMax); fov = 52; break; // w tłumie idącym do bram
       case "pustePoMeczu": cam.position.set(lerp(6, -6, g), lerp(2, 17, g), -sg * HZ * 0.55); cel.set(0, lerp(5, 3, g), glowna.z); fov = 52; break;
       case "jupitery": cam.position.set(HX * 0.55 - u * 6, 1.8, HZ * 0.75); cel.copy(pierwszaLampa).lerp(new THREE.Vector3(0, 2, 0), gladko(Math.max(0, (u - 0.55) / 0.45))); fov = 55; break;
-      case "wiata": cam.position.set(lerp(-17, -10, g), 3.4, zWiaty + 13); cel.set(lerp(-2, 2, g), 1.2, zWiaty - 1); fov = 48; break; // od strony boiska: wiata, ławki, płot i drzewa
+      case "wiata": cam.position.set(lerp(-15, -9, g), 1.9, zWiaty + 12); cel.set(lerp(-2, 2, g), 1.5, zWiaty - 1); fov = 48; break; // od strony boiska: wiata, ławki, płot i drzewa
       case "zimaBoisko": { const a = 2.2 + g * 0.45; cam.position.set(Math.cos(a) * R * 0.75, 28, Math.sin(a) * R * 0.75); cel.set(0, 0, 0); break; }
       default: { const a = 0.6 + t * 0.03; cam.position.set(Math.cos(a) * R, 20, Math.sin(a) * R); cel.set(0, 2, 0); }
     }
@@ -215,5 +216,6 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
     }
     void dt;
   };
-  return { scena, ton, kamera, aktualizuj };
+  const diag = `zMin=${zMin.toFixed(0)} zMax=${zMax.toFixed(0)} glowna=${glowna.z.toFixed(0)}/${glowna.h.toFixed(0)} lampy=${lampy.length} poswiaty=${poswiaty.length} wysSt=${plan.wysSt.toFixed(0)}`;
+  return { scena, ton, kamera, aktualizuj, diag };
 }

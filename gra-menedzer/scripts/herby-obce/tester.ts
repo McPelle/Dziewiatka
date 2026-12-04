@@ -9,9 +9,9 @@ import "../../src/data/sciezki";
 import { execFileSync } from "child_process";
 import { existsSync } from "fs";
 import { join } from "path";
-import { HERBY_OBCE, HERB_OBCE_NAZWY } from "../../src/data/herbyObce";
+import { HERBY_OBCE, HERB_OBCE_NAZWY, HERB_OBCE_NAZWY_KRAJ } from "../../src/data/herbyObce";
 const PRZED = process.argv.includes("--przed");
-if (PRZED) for (const k of Object.keys(HERB_OBCE_NAZWY)) delete HERB_OBCE_NAZWY[k]; // stan sprzed herbów obcych
+if (PRZED) for (const m of [HERB_OBCE_NAZWY, HERB_OBCE_NAZWY_KRAJ] as Record<string, unknown>[]) for (const k of Object.keys(m)) delete m[k]; // stan sprzed herbów obcych
 import { KADRY_Z } from "../../src/data/reprezentacje-zagraniczne/kadry";
 import { KLUBY_BAZA } from "../../src/data/kluby-europejskie/baza";
 import { HISTORIA } from "../../src/data/kluby-europejskie/historia";
