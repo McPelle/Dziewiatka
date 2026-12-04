@@ -105,6 +105,13 @@ export interface Zawodnik {
   prosiOTransfer: boolean; // zawodnik chce odejść (niskie morale)
   noga: Noga; // lepsza noga
   kraj?: string; // narodowość (brak = Polska); obcokrajowcy wg przepisów PZPN o cudzoziemcach
+  obywatelstwo2?: string; // lista 2 #8: drugie obywatelstwo wpisane ręcznie ("" = brak); domyślnie liczone z id (engine/lista2Reszta/obywatelstwo.ts)
+  federacja?: string; // lista 2 #8: federacja, z którą zawodnik z podwójnym obywatelstwem się związał (brak = jeszcze nie wybrał)
+  zmianaFederacji?: { z: string; na: string; sezon: number }; // lista 2 #8: jednorazowa zmiana federacji (przepisy FIFA)
+  kadraObca?: import("./lista2Reszta/obywatelstwo").KadraObca; // lista 2 #8: występy w kadrach drugiej federacji
+  umowaZaMecz?: number; // lista 2 #127: umowa „za mecz” — stawka (zł) za każdy rozegrany mecz zamiast stałej pensji (IV liga i niżej)
+  zaMeczLicz?: number; // lista 2 #127: licznik meczów sezonu przy ostatnim rozliczeniu stawek za występ
+  szkolonyPZPN?: boolean; // lista 2 #15: cudzoziemiec szkolony w klubach PZPN (3 sezony / 36 mies. między 15. a 21. r.ż.) — młodzieżowiec w części ZPN
   polski?: number; // znajomość języka polskiego 0–100 (cudzoziemcy uczą się z czasem)
   numer: number; // numer na koszulce
   kariera: WpisKariery[]; // historia kariery (generowana — realne staty amatorów nie istnieją)
@@ -495,6 +502,7 @@ export interface Europa {
 }
 
 export interface StanGry {
+  lista2Reszta?: import("./lista2Reszta/typy").StanL2R; // lista urealnień 2 (8, 15, 22, 38, 42, 127, 161): decyzje, akademia, fuzja gracza
   planDni?: Record<string, import("./planDnia").Aktywnosc>; // zaplanowane zajęcia drużyny na dni kalendarza (rrrr-mm-dd)
   archiwumMeczow?: import("./zywySwiat").MeczArchiwum[]; // wszystkie mecze Twojego klubu w karierze
   fetaSezon?: number; // sezon, którego fetę już pokazano

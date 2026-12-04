@@ -20,7 +20,7 @@ import { zKompletemSedziow } from "./three/strojSedziego3d";
 import { StrojSvg } from "./StrojSvg";
 import { Dotknij360 } from "./stroj360/Stroj360";
 import { M, akcentA } from "./motyw";
-import type { Kamera, PowtorkaAkcji, Ustawienia3D } from "./three/Mecz3D";
+import type { Kamera, MeczZewn3D, PowtorkaAkcji, Ustawienia3D } from "./three/Mecz3D";
 import { Mecz3D, Szatnia3D } from "./leniwe/trojwymiar"; // silnik 3D ładowany przy pierwszym meczu
 import { CeremoniaPucharu3D } from "./leniwe/ceremonia"; // wręczenie trofeum po finale (3D, osobny kawałek)
 import { PrzedMeczem } from "./PrzedMeczem";
@@ -102,7 +102,11 @@ function zapiszTeraz(s: StanGry, para: [string, string], m0: MeczLive) {
   } catch { /* brak miejsca — mecz i tak trwa */ }
 }
 
-export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry; para: [string, string]; puchar?: { nazwa: string; dogrywka: boolean; neutralny: boolean; remis?: boolean; bilans?: { d: number; g: number }; oprawa?: OprawaMeczu }; onKoniec: (m: MeczLive) => void; onAnuluj: () => void }) {
+/** Mecz spoza świata klubowego (reprezentacje świata, „Obejrzyj”): pora i pogoda z miejsca meczu, obsada sędziowska (neutralna),
+ *  komplet sędziów UEFA/FIFA. Opcjonalne — bez tego ekran zakłada mecz klubowy. */
+export interface MeczZewn extends MeczZewn3D { ust?: Partial<Ustawienia3D>; kitSedziow?: "uefa" | "fifa" }
+
+export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: StanGry; para: [string, string]; puchar?: { nazwa: string; dogrywka: boolean; neutralny: boolean; remis?: boolean; bilans?: { d: number; g: number }; oprawa?: OprawaMeczu }; zewn?: MeczZewn; onKoniec: (m: MeczLive) => void; onAnuluj: () => void }) {
   useEffect(() => { wyciszMuzyke(true); return () => wyciszMuzyke(false); }, []); // soundtrack cichnie na czas transmisji
   const [m] = useState<MeczLive>(() => {
     const z = zapisanyMecz(s, para);
@@ -163,7 +167,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
     }
     return nm;
   });
-  const ust = useMemo(() => warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), []);
+  const ust = useMemo(() => ({ ...warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), ...zewn?.ust }), []);
   const [wersja, setWersja] = useState(0);
   const [opcje, setOpcje] = useState(false);
   const [predkosc, setPredkosc] = useState(0);
@@ -191,7 +195,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
   }, [startTxt]);
   const [przed, setPrzed] = useState(() => m.min === 0 && !m.przedmecz?.gotowe);
   const [wyborStroju, setWyborStroju] = useState<[number, number]>(() => { const st0 = dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"); return para[0] === s.mojKlub ? st0.wyborDom : st0.wyborGosc; });
-  const stroje = useMemo(() => zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc", wyborStroju), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, puchar?.nazwa), [wyborStroju]); // studio sędziów: komplet z rozgrywek
+  const stroje = useMemo(() => zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc", wyborStroju), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, zewn?.kitSedziow === "uefa" ? "Liga Mistrzów" : puchar?.nazwa, zewn?.kitSedziow === "fifa"), [wyborStroju]); /* świat reprezentacji: komplet UEFA (jeden zestaw dla rozgrywek UEFA) albo z odznaką FIFA */ // studio sędziów: komplet z rozgrywek
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   // transmisja i komentarz (dwa głosy, studio przed/po) — engine/generatorTransmisji
   useMemo(() => { const pr = s.prognoza && s.prognoza.miasto === kd.miasto ? (s.prognoza.final ?? s.prognoza.p).kod : undefined; startTransmisji(s, m, { pogoda: pr ?? ust.pogoda, widzowie: ust.pusto ? 0 : ust.widzowie, derby: jestDerby(s, m.dom.klubId, m.gosc.klubId), godz: ust.godz, noc: ust.noc, puchar: puchar?.nazwa, stacja: puchar?.oprawa?.transmisja && puchar.oprawa.medium ? { medium: puchar.oprawa.medium, stacja: puchar.oprawa.transmisja, format: puchar.oprawa.format ?? "transmisja na żywo" } : undefined }); }, []);
@@ -325,7 +329,7 @@ export function MeczNaZywo({ s, para, puchar, onKoniec, onAnuluj }: { s: StanGry
           {/* obraz meczu */}
           <View>
             {!bez3D ? (
-              <Mecz3D s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} />
+              <Mecz3D s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} zewn={zewn} />
             ) : <View>
               <Text style={[st.maly, { color: K.czerwony, marginBottom: 4 }]}>⚠ Grafika 3D niedostępna na tym urządzeniu (brak WebGL lub awaria karty graficznej) — awaryjny podgląd 2D.</Text>
               {!ust.pusto && ust.widzowie > 0 ? <PlotFlag2D kultura={m.kultura} herb={kd ? HERBY[kluczHerbu(kd) ?? ""] : undefined} /> : null}

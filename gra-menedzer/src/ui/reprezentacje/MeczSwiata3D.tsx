@@ -9,11 +9,11 @@ import type { StanGry } from "../../engine/types";
 import { nazwaKraju, type Edycja, type MeczS } from "../../engine/generatorSwiataReprezentacji";
 import type { KatZ, StadionZ } from "../../engine/reprezentacjeZagraniczne";
 import { przygotujMeczSwiata3D } from "./swiat3d";
-import { MeczNaZywo } from "../MeczNaZywo";
+import { MeczNaZywo, type MeczZewn } from "../MeczNaZywo";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import { K, st } from "../styl";
 
-export function MeczSwiata3D({ s, e, m, kat, dzis, stadion, onZamknij }: { s: StanGry; e: Edycja; m: MeczS; kat: KatZ; dzis: string; stadion?: StadionZ; onZamknij: () => void }) {
+export function MeczSwiata3D({ s, e, m, kat, dzis, stadion, zewn, onZamknij }: { s: StanGry; e: Edycja; m: MeczS; kat: KatZ; dzis: string; stadion?: StadionZ; /** pogoda, światło, sędziowie z kraju neutralnego (MeczSwiata) */ zewn?: MeczZewn; onZamknij: () => void }) {
   const [gra, setGra] = useState<[StanGry, string, string] | string | null>(null);
   const [wynik, setWynik] = useState<MeczLive | null>(null);
   useEffect(() => { let ok = true; przygotujMeczSwiata3D(s, e, m, kat, dzis, stadion).then((x) => ok && setGra(x), () => ok && setGra("Nie udało się przygotować meczu.")); return () => { ok = false; }; }, []);
@@ -23,7 +23,7 @@ export function MeczSwiata3D({ s, e, m, kat, dzis, stadion, onZamknij }: { s: St
   const puchar = m.dw ? { nazwa: `${e.nazwa} — ${m.f}`, dogrywka: true, neutralny: !!m.n, ...(bilans ? { bilans } : { remis: true }) }
     : m.ko ? { nazwa: `${e.nazwa} — ${m.f}`, dogrywka: true, neutralny: !!m.n } : undefined;
   if (gra && typeof gra !== "string" && !wynik)
-    return <MeczNaZywo s={gra[0]} para={[gra[1], gra[2]]} puchar={puchar} onAnuluj={onZamknij} onKoniec={setWynik} />;
+    return <MeczNaZywo s={gra[0]} para={[gra[1], gra[2]]} puchar={puchar} zewn={zewn} onAnuluj={onZamknij} onKoniec={setWynik} />;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onZamknij}>
       <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 24 }}>

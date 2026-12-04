@@ -15,6 +15,8 @@ import { lokalizacja, nrDaty, warunkiMeczu, ziarnoPogody } from "../../engine/ge
 import { obsadaFifa, opisObsadyFifa } from "../../engine/generatorSwiataReprezentacji/sedziowie";
 import { opisPogodySwiata, pogodaSwiata } from "../../engine/generatorSwiataReprezentacji/pogodaSwiata";
 import { MeczSwiata3D } from "./MeczSwiata3D";
+import type { MeczZewn } from "../MeczNaZywo";
+import { dnaOsoby } from "../../engine/dna";
 import { naszywkiProjektu } from "../naszywkiObraz";
 import { Stadion3DWidok } from "../leniwe/trojwymiar";
 import { StrojSvg } from "../StrojSvg";
@@ -75,6 +77,19 @@ export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS;
   const pogoda = pogodaPl ?? (stadion?.lat != null && krajMiejsca ? `${stadion.miasto ?? nazwaKraju(krajMiejsca)}, wieczór: ${opisPogodySwiata(pogodaSwiata({ lat: stadion.lat, data: m.d, kraj: krajMiejsca, miasto: stadion.miasto, stadion: stadion.nazwa, klucz: `${e.id}:${m.d}:${m.a}:${m.b}` }))}` : null);
   if (dane === undefined) return <ActivityIndicator style={{ margin: 8 }} />;
   const sw = stadion?.lat != null && stadion.lon != null ? slonce(m.d, stadion.lat, stadion.lon) : null;
+  // „Obejrzyj” w 3D: data i miejsce meczu (słońce), pogoda z modelu klimatu / generatora pogody, obsada z kraju neutralnego, komplet sędziów UEFA/FIFA
+  const zewn: MeczZewn = (() => {
+    const [y, mm, dd] = m.d.split("-").map(Number);
+    const pw = stadion?.lat != null && krajMiejsca ? pogodaSwiata({ lat: stadion.lat, data: m.d, kraj: krajMiejsca, miasto: stadion.miasto, stadion: stadion.nazwa, klucz: `${e.id}:${m.d}:${m.a}:${m.b}` }) : null;
+    const opis = `${pogoda ?? ""} ${pw?.opis ?? ""}`.toLowerCase();
+    const kat3d = pw?.opad === "śnieg" || /śnieg|śnież/.test(opis) ? "snieg" : pw && pw.opad !== "brak" || /deszcz|ulew|mżawk|burz/.test(opis) ? "deszcz" : /mgł/.test(opis) ? "mgla" : "slonce";
+    const zUefa = (o: { imie: string; nazwisko: string; dna: number; kraj: string }) => ({ imie: o.imie, nazwisko: o.nazwisko, dna: o.dna, kraj: o.kraj });
+    const zFifa = (o: { id: string; n: string; kraj: string }) => { const [imie, ...r] = o.n.split(" "); return { imie, nazwisko: r.join(" ") || imie, dna: dnaOsoby("sedzia", `fifa:${o.id}`), kraj: o.kraj }; };
+    const sedziowie = obsada ? { glowny: zUefa(obsada.glowny), asystenci: [zUefa(obsada.asystenci[0]), zUefa(obsada.asystenci[1])] as [ReturnType<typeof zUefa>, ReturnType<typeof zUefa>], czwarty: zUefa(obsada.czwarty) }
+      : obsadaF ? { glowny: zFifa(obsadaF.glowny), asystenci: [zFifa(obsadaF.asystenci[0]), zFifa(obsadaF.asystenci[1])] as [ReturnType<typeof zFifa>, ReturnType<typeof zFifa>], czwarty: zFifa(obsadaF.czwarty) } : undefined;
+    return { data: new Date(y, (mm || 1) - 1, dd || 1, 20, 45), lat: stadion?.lat, lon: stadion?.lon, temp: pw?.temp, sedziowie, kitSedziow: uefa ? "uefa" : "fifa",
+      ust: { pogoda: kat3d, noc: wieczor(sw, stadion?.lon), wieczor: false, godz: "20:45", derby: false, pusto: false, ...(stadion?.pojemnosc ? { widzowie: Math.round(stadion.pojemnosc * (m.n ? 0.8 : 0.9)) } : {}) } };
+  })();
   return (
     <View style={{ marginTop: 6, padding: 8, borderRadius: 8, backgroundColor: K.karta2 }}>
       <Text style={[st.maly, { fontWeight: "800" }]}>{e.nazwa}</Text>
@@ -100,7 +115,7 @@ export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS;
       {kat && dane.a?.kategorie[kat] && dane.b?.kategorie[kat] ? (
         <Pressable onPress={() => setOgladam(true)} style={[st.przyciskMaly, { marginTop: 6, alignSelf: "flex-start" }]}><Text style={st.przyciskMalyTekst}>▶ Obejrzyj</Text></Pressable>
       ) : null}
-      {ogladam && kat ? <MeczSwiata3D s={s} e={e} m={m} kat={kat} dzis={dzis} stadion={stadion} onZamknij={() => setOgladam(false)} /> : null}
+      {ogladam && kat ? <MeczSwiata3D s={s} e={e} m={m} kat={kat} dzis={dzis} stadion={stadion} zewn={zewn} onZamknij={() => setOgladam(false)} /> : null}
       {stadion && dane.a && kat ? (
         <View style={{ height: 200, borderRadius: 8, overflow: "hidden", marginTop: 6 }}>
           <Stadion3DWidok s={null} swiat={s} klub={klubStadionu((m.n ? dane.g : null) ?? dane.a, kat, stadion)} wysokosc={200} noc={wieczor(sw, stadion.lon)} />

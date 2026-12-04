@@ -81,8 +81,21 @@ def obrob(b, w):
             open(s, "wb").write(b)
             subprocess.run(["inkscape", s, "--export-type=png", f"--export-filename={o}", "--export-width=1024"], check=True, capture_output=True)
             b = open(o, "rb").read()
+    if b[:4] == b"%PDF":  # znak z bazy herbów związku w PDF (wektor) — pierwsza strona, 400 dpi
+        import subprocess, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            s = os.path.join(d, "h.pdf"); open(s, "wb").write(b)
+            subprocess.run(["pdftoppm", "-r", str(w.get("dpi", 400)), "-png", "-f", "1", "-l", "1", "-singlefile", s, os.path.join(d, "h")], check=True, capture_output=True)
+            b = open(os.path.join(d, "h.png"), "rb").read()
     im = Image.open(io.BytesIO(b))
     im = im.convert("RGBA")
+    if max(im.size) > 1400 and not w.get("ramka"):  # bardzo duże źródło (A4) — kadr do treści przed obróbką
+        a = np.asarray(im.convert("RGB")).astype(np.int32)
+        maska = (a.min(-1) < 235)
+        ys, xs = np.where(maska)
+        if len(ys):
+            m = 8
+            im = im.crop((max(0, xs.min() - m), max(0, ys.min() - m), min(im.width, xs.max() + m + 1), min(im.height, ys.max() + m + 1)))
     if w.get("ramka"):
         x0, y0, x1, y1 = w["ramka"]
         im = im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)))

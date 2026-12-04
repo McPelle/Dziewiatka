@@ -89,5 +89,56 @@
   ],
   "obrobka": "nasycenie",
   "smin": 80
+ },
+ {
+  "nazwa": "Poznańska 13 Poznań",
+  "woj": "wielkopolskie",
+  "plik": "https://futbolowe.abceo.pl/images/kluby/poznanska-13-poznan.png",
+  "strona": "https://futbolowe.abceo.pl/klub/poznanska-13-poznan",
+  "weryfikacja": "karta klubu Poznańska 13 Poznań (boisko POSiR Golęcin — płyta Poznańskiej 13) — napis POZNAŃSKA 13 na herbie; rezerwy „Poznańska 13 II Poznań” dziedziczą herb"
+ },
+ {
+  "nazwa": "AS Wronki",
+  "woj": "wielkopolskie",
+  "plik": "https://wielkopolskizpn.pl/files/document/314/ks-akademia-sportu-wronki-jpg-1025.jpg",
+  "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+  "weryfikacja": "Baza Herbów Wielkopolskiego ZPN: „KS Akademia Sportu Wronki (JPG)” — napis AKADEMIA SPORTU WRONKI 2018 na herbie"
+ },
+ {
+  "nazwa": "Dąb Bolewice",
+  "woj": "wielkopolskie",
+  "plik": "https://wielkopolskizpn.pl/files/document/314/ks-dab-bolewice-pdf-1038.pdf",
+  "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+  "weryfikacja": "Baza Herbów Wielkopolskiego ZPN: „KS Dąb Bolewice (PDF)” — napis BOLEWICE DĄB na herbie"
+ },
+ {
+  "nazwa": "KS Rogaszyce",
+  "woj": "wielkopolskie",
+  "plik": "https://wielkopolskizpn.pl/files/document/314/ks-rogaszyce-pdf-1518.pdf",
+  "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+  "dpi": 600,
+  "weryfikacja": "Baza Herbów Wielkopolskiego ZPN: „KS Rogaszyce (PDF)” — napis KS ROGASZYCE na herbie"
+ },
+ {
+  "nazwa": "Las Kuczków",
+  "woj": "wielkopolskie",
+  "plik": "https://wielkopolskizpn.pl/files/document/314/lzs-kuczkow-pdf-1176.pdf",
+  "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+  "dpi": 200,
+  "weryfikacja": "Baza Herbów Wielkopolskiego ZPN: „LZS Kuczków (PDF)” — napis LUDOWY ZESPÓŁ SPORTOWY KUCZKÓW; jedyny klub w Kuczkowie (LZS „Las” Kuczków, 90minut.pl id_klub=19858)"
+ },
+ {
+  "nazwa": "Błyskawica Szczurawice",
+  "woj": "wielkopolskie",
+  "plik": "https://wielkopolskizpn.pl/files/document/314/ks-blyskawica-szczurawice-pdf-2008.pdf",
+  "strona": "https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn",
+  "weryfikacja": "Baza Herbów Wielkopolskiego ZPN: „KS Błyskawica Szczurawice (PDF)” — napis KS BŁYSKAWICA 1990 na herbie; granatowe tło pliku usunięte",
+  "obrobka": "kolor",
+  "kolor": [
+   31,
+   46,
+   86
+  ],
+  "tol": 60
  }
 ]
