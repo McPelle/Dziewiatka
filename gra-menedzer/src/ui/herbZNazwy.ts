@@ -112,6 +112,15 @@ function szukaj(ix: Indeks, k: string, luzno: boolean): string | undefined {
   const l = ix.luz.get(luznyKlucz(k)); if (l) return l;
   return bezRezerwKlucz(k).split(" ").length <= 2 ? poPrefiksie(ix, k) : undefined;
 }
+/** Znaczniki drużyn rezerw / młodzieżowych, po których obcy klub dziedziczy herb pierwszej drużyny. Bez „Castilla/Atlètic/Jong/A”
+ *  — u obcych klubów to bywa część nazwy innego klubu („Celtic Castilla”). */
+const REZ_OBCY = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19", "u20", "u21", "u23", "reserves", "res", "primavera", "juvenil", "youth", "academy", "akademia", "juniorzy", "mlodziez"]);
+const bezRezObcy = (k: string) => k.split(" ").filter((x, i) => i === 0 || !REZ_OBCY.has(x)).join(" ");
+function szukajObcy(ix: Indeks, k: string): string | undefined {
+  const d = ix.dokl.get(k); if (d) return d;
+  const r = bezRezObcy(k);
+  return r !== k ? ix.dokl.get(r) ?? ix.rez.get(r) : undefined;
+}
 const RDZEN = new Set(["Orzeł", "Sokół", "Victoria", "Pogoń", "Start", "Unia", "Naprzód", "Polonia", "Piast", "Wisła"]);
 /** Rdzenie nazw klubów wymyślanych przez generatory (pierwsza szkółka talentu — generatorTalentow/pochodzenie.ts,
  *  nowy klub po wycofaniu — sezon.ts): „LKS Zieloni Mucharz”, „GUKS Orlik Wadowice”, „GKS Victoria Zembrzyce”. */
@@ -262,11 +271,11 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
     const k = zlozNazwe(nn); if (!k) return undefined;
     if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, false); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl }; }
     const h = szukaj(st.herb, k, false); if (h) return { typ: "plik", klucz: st.klucz[h], nazwa: h };
-    const o = szukaj(st.obce, k, false); if (o) return { typ: "plik", klucz: o, nazwa: nn };
+    const o = szukajObcy(st.obce, k); if (o) return { typ: "plik", klucz: o, nazwa: nn };
     const z = st.spoza.get(k) ?? st.spoza.get(bezRezerwKlucz(k));
     // ten sam klub ma plik herbu pod pełną nazwą („Odra Wodzisław Śląski” ↔ „WTS Odra Wodzisław Śląski”) — herb przed emblematem
     if (z) { const hl = st.herb.luz.get(luznyKlucz(k)); if (hl) return { typ: "plik", klucz: st.klucz[hl], nazwa: hl }; }
-    if (z) { const oz = szukaj(st.obce, zlozNazwe(z[0]), false); if (oz) return { typ: "plik", klucz: oz, nazwa: z[0] }; } // ten sam klub pod nazwą z danych barw
+    if (z && (st.spoza.has(k) || bezRezObcy(k) === bezRezerwKlucz(k))) { const oz = szukajObcy(st.obce, zlozNazwe(z[0])); if (oz) return { typ: "plik", klucz: oz, nazwa: z[0] }; } // ten sam klub pod nazwą z danych barw
     if (z) return { typ: "barwy", nazwa: z[0], barwy: [z[1], z[2]], ...(z[3] ? { rok: z[3] } : {}), zagraniczny: true };
     return undefined;
   };
@@ -286,11 +295,17 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   const pelna = (nazwa ?? "").trim();
   const wynik = (pelna !== n ? proba(pelna) : undefined) ?? proba(n) ?? (alias ? proba(alias) ?? luzno(alias) : undefined) ?? luzno(n);
   if (wynik) return wynik;
-  if (zapas) { const h = herbDlaNazwy(s, zapas, rodzajBrak); if (h.typ !== "nieznany") return h; } // „Astana (Kazachstan)” → „Astana”
+  if (zapas) {
+    const h = herbDlaNazwy(s, zapas, rodzajBrak);
+    // „Athletic Club (MG)” — skrót w nawiasie (stan Brazylii, region) wskazuje INNY klub niż obcy herb o tej nazwie
+    const skrot = /^\p{Lu}{2,3}$/u.test((m?.[1] ?? "").trim());
+    if (h.typ !== "nieznany" && !(skrot && h.typ === "plik" && h.klucz.startsWith("obcy-"))) return h;
+  } // „Astana (Kazachstan)” → „Astana”
   // szkoła / akademia klubu, nazwa sponsorska lub łączona, dawna nazwa miasta, polski egzonim → klub macierzysty / właściwy
-  for (const [v, luz, pl] of wariantyNazwy(n)) {
+  for (const [v, luz, pl, obciety] of wariantyNazwy(n)) {
     const a = aliasDla(v);
     const h = proba(v) ?? (a ? proba(a) ?? luzno(a) : undefined) ?? (luz ? luzno(v) : undefined);
+    if (h && h.typ === "plik" && h.klucz.startsWith("obcy-") && (pl || obciety)) continue; // obcy herb tylko z pełnej nazwy („Aarhus Fremad” ≠ AGF Aarhus)
     if (h && (!pl || h.typ === "klub" || h.typ === "plik")) return h;
   }
   const baza = n.replace(/\s+(II|III|IV|B|2)(?=\s|$)/, "").trim();

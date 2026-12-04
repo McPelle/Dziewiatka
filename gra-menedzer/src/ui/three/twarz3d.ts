@@ -905,7 +905,7 @@ function petla() {
 function zapamietaj(k: string, v: string) { if (pamiec.has(k)) pamiec.delete(k); pamiec.set(k, v); if (pamiec.size > PAMIEC_MAX) pamiec.delete(pamiec.keys().next().value as string); }
 
 let baza: Promise<IDBDatabase | null> | null = null;
-export const BAZA_PORTRETOW = "dziewiatka-portrety3d-v2";
+export const BAZA_PORTRETOW = "dziewiatka-portrety3d-v3"; // v3: wygląd v13 (styl w czasie, tusza, siwa broda) — stare portrety do przerysowania
 function idb(): Promise<IDBDatabase | null> {
   if (baza) return baza;
   baza = new Promise((ok) => {
@@ -913,7 +913,8 @@ function idb(): Promise<IDBDatabase | null> {
       if (typeof indexedDB === "undefined") return ok(null);
       // v2: portrety zapisane przed kontrolą pikseli bywały puste (utracony kontekst WebGL) — stara baza jest usuwana, a portrety
       // renderują się od nowa (po aktualizacji gracz od razu widzi poprawne twarze, bez czyszczenia danych)
-      try { indexedDB.deleteDatabase("dziewiatka-portrety3d"); } catch { /* nic */ }
+      // v3: zmiana wyglądu (twarzParametry WERSJA 13) — poprzednia baza usuwana w całości (zamiast tysięcy martwych wpisów z kluczem v12)
+      for (const stara of ["dziewiatka-portrety3d", "dziewiatka-portrety3d-v2"]) { try { indexedDB.deleteDatabase(stara); } catch { /* nic */ } }
       const r = indexedDB.open(BAZA_PORTRETOW, 1);
       r.onupgradeneeded = () => { const s = r.result.createObjectStore("p"); s.createIndex("t", "t"); };
       r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null);

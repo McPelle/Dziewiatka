@@ -5,7 +5,7 @@
 // • policja działa z urzędu (bez opłat) — przy meczach podwyższonego ryzyka pododdziały prewencji,
 // • poniżej 1000 miejsc to nie impreza masowa — wystarczą porządkowi (wolontariusze klubu).
 // Jakość firmy i liczebność obsady decydują o incydentach: race, rzucanie przedmiotów, wtargnięcia, bójki → kary.
-import { los, losInt, szansa, wybierz, zl } from "./losuj";
+import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import type { Klub, StanGry } from "./types";
 
@@ -210,5 +210,5 @@ export function zezwolenieNaImprezy(s: StanGry, r: number, n: number): string | 
   const pol = Math.ceil(n / 2); if (r !== 0 && r !== pol) return null;
   const organ = `wójt, burmistrz lub prezydent miasta właściwy dla ${k.miasto}`;
   const z = k.poziom <= 4 ? "terminarza PZPN" : "terminarza ZPN";
-  return `📝 Impreza masowa (stadion ${k.pojemnosc.toLocaleString("pl")} miejsc): klub złożył wniosek o zezwolenie na mecze u siebie w rundzie ${r === 0 ? "jesiennej" : "wiosennej"} (wg ${z}) — najpóźniej 30 dni przed 1. meczem, z opiniami Policji, Państwowej Straży Pożarnej, pogotowia i sanepidu. Zezwolenie wydaje ${organ} (decyzja najpóźniej 7 dni przed imprezą). Bez zezwolenia lub przy zbyt małej służbie porządkowej mecz odbędzie się bez publiczności.`;
+  return `📝 Impreza masowa (stadion na ${odm(k.pojemnosc, "miejsce", "miejsca", "miejsc")}): klub złożył wniosek o zezwolenie na mecze u siebie w rundzie ${r === 0 ? "jesiennej" : "wiosennej"} (wg ${z}) — najpóźniej 30 dni przed 1. meczem, z opiniami Policji, Państwowej Straży Pożarnej, pogotowia i sanepidu. Zezwolenie wydaje ${organ} (decyzja najpóźniej 7 dni przed imprezą). Bez zezwolenia lub przy zbyt małej służbie porządkowej mecz odbędzie się bez publiczności.`;
 }

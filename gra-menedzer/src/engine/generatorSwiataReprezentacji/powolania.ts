@@ -140,7 +140,7 @@ function wiadomoscKlubu(s: StanGry, sw: StanSwiata, nowe: Pow[], co: string) {
   const moi = nowe.filter((p) => s.zawodnicy[p.id]?.klubId === s.mojKlub); if (!moi.length) return;
   const txt = moi.map((p) => { const z = s.zawodnicy[p.id]; const pod = podrozKadry(p.kraj); return `${z.imie} ${z.nazwisko} — ${nazwaKraju(p.kraj)}${p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`} (${pod.km.toLocaleString("pl-PL")} km${pod.strefy ? `, ${pod.strefy} h różnicy czasu` : ""})`; });
   const ob = moi.some((p) => p.ob); const mlodz = moi.some((p) => !p.ob);
-  wiadS(s, sw, `Powołania do reprezentacji (${co}): ${txt.join("; ")}. ${ob ? "Kadry A: obowiązek zwolnienia (przepisy FIFA) — zawodnicy opuszczają treningi i mecze klubu na czas zgrupowania." : ""}${mlodz ? " Kadry młodzieżowe: zwolnienie nieobowiązkowe — klub wyraził zgodę." : ""}`.trim(), true);
+  wiadS(s, sw, `Powołania do reprezentacji (${co}): ${txt.join("; ")}.${ob ? " Kadry A: obowiązek zwolnienia (przepisy FIFA) — zawodnicy opuszczają treningi i mecze klubu na czas zgrupowania." : ""}${mlodz ? " Kadry młodzieżowe: zwolnienie nieobowiązkowe — klub wyraził zgodę." : ""}`.trim(), true);
 }
 
 /** Powrót ze zgrupowania (dzień po `do`): mecze w kadrze, zmęczenie podróżą, ryzyko urazu, świadczenia dla klubu, prestiż. */

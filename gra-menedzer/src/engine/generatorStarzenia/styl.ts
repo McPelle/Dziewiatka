@@ -51,6 +51,7 @@ function wagiFryzuryM(wiek: number, ciemna: boolean, lysy: boolean, zakola: bool
     return [[1, 45], [3, 30], [0, 20], [4, 5]];
   }
   const z = zakola ? 0.5 : 1; // przy zakolach rzadziej dłuższa góra i grzywka
+  if (wiek < 18) return [[0, 26], [1, 16], [2, 40 * z], [7, 14 * z], [4, 4]]; // nastolatki: bez ogolonej głowy i koka
   if (wiek < 23) return [[0, 20], [1, 14], [2, 36 * z], [7, 14 * z], [4, 5], [6, 4], [3, 4]];
   if (wiek < 35) return [[0, 30], [2, 25 * z], [1, 15], [7, 15 * z], [3, 9], [6, 3], [4, 3]];
   if (wiek < 50) return [[0, 44], [1, 20], [7, 15 * z], [2, 9 * z], [3, 12]];
@@ -60,7 +61,7 @@ function wagiFryzuryM(wiek: number, ciemna: boolean, lysy: boolean, zakola: bool
 function wagiFryzuryK(wiek: number, ciemna: boolean): Wagi {
   const a: Wagi = ciemna && wiek < 55 ? [[14, 30]] : [];
   if (wiek < 25) return [...a, [10, 34], [11, 34], [12, 11], [15, 11], [16, 7], [13, 3]];
-  if (wiek < 40) return [...a, [10, 26], [11, 24], [12, 20], [16, 14], [15, 11], [13, 5]];
+  if (wiek < 40) return [...a, [10, 26], [11, 24], [12, 20], [16, 14], [15, 11], [13, 2]];
   if (wiek < 55) return [...a, [12, 30], [16, 26], [13, 10], [10, 11], [11, 11], [15, 12]];
   return [[12, 32], [16, 30], [13, 20], [15, 18]];
 }
@@ -92,7 +93,8 @@ export function stylWCzasie(dna: number, wiek: number, k: KontekstStylu = {}): S
     const lysy = !K && (norwood >= 4.2 || w.lysina > 0.35);
     // czy w tym etapie zmienia styl (młodzi częściej); łysienie wymusza decyzję o krótkich włosach
     const zostaje = 0.3 + 0.45 * Math.min(1, Math.max(0, (t - 18) / 40));
-    const wymus = lysy && fryzura !== 3 && fryzura !== 1 && fryzura !== 0;
+    // łysienie wymusza krótkie włosy; kobiety po ok. 58 r.ż. zwykle skracają długie, rozpuszczone włosy (przerzedzenie, wygoda)
+    const wymus = (lysy && fryzura !== 3 && fryzura !== 1 && fryzura !== 0) || (K && t >= 58 && (fryzura === 10 || fryzura === 11) && re() < 0.75);
     if (fryzura < 0 || wymus || re() > zostaje) fryzura = K ? wybierz(wagiFryzuryK(t, ciemna), re(), ulF) : wybierz(wagiFryzuryM(t, ciemna, lysy, w.zakola > 0.5), re(), ulF);
     else re();
     if (!K && t >= 17) { // zarost od dojrzewania; pierwszy etap dorosły — zwykle gładko albo kilkudniowy
@@ -114,9 +116,9 @@ export function stylWCzasie(dna: number, wiek: number, k: KontekstStylu = {}): S
   return wynik;
 }
 
-/** Historia stylu osoby (do testera i opisów): kolejne etapy życia z wiekiem początku. */
+/** Historia stylu osoby (do testera i opisów): kolejne ZMIANY wyglądu (etapy bez zmiany pomijane) z wiekiem początku. */
 export function historiaStylu(dna: number, doWieku: number, k: KontekstStylu = {}): StylWCzasie[] {
   const out: StylWCzasie[] = [];
-  for (let w = 14; w <= doWieku; w++) { const s = stylWCzasie(dna, w, k); if (!out.length || out[out.length - 1].etap !== s.etap) out.push(s); }
+  for (let w = 14; w <= doWieku; w++) { const s = stylWCzasie(dna, w, k); const o = out[out.length - 1]; if (!o || (o.etap !== s.etap && (o.fryzura !== s.fryzura || o.zarost !== s.zarost))) out.push(s); }
   return out;
 }

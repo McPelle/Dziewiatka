@@ -667,8 +667,8 @@ export function rundaPucharuAI(s: StanGry): boolean {
     const z = zw[0]; p.zdobywcaAI = z;
     if (p.fazaGry === "regionalny") p.zdobywcaRegion = z; else p.zdobywcaGlowny = z;
     { const f = pary[0] ? (pary[0].dom === z ? pary[0].gosc : pary[0].dom) : undefined; trofeumPucharu(s, p.fazaGry === "regionalny" ? "region" : "glowny", z, f); }
-    wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"}: finał ${pary[0] ? `${s.kluby[pary[0].dom]?.nazwa} — ${s.kluby[pary[0].gosc]?.nazwa} ${pary[0].wynik}` : ""}. Trofeum zdobywa ${s.kluby[z]?.nazwa}${p.fazaGry === "regionalny" ? " — w przyszłym sezonie zagra w STS Pucharze Polski na szczeblu centralnym" : " — przepustka do europejskich pucharów"}.`);
-  } else wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"} — ${nazwa}: rozegrano ${pary.length} ${pary.length === 1 ? "mecz" : "mecze"}, w grze zostało ${zw.length} drużyn (zakładka Puchary).`);
+    wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"}: finał ${pary[0] ? `${s.kluby[pary[0].dom]?.nazwa} — ${s.kluby[pary[0].gosc]?.nazwa} ${String(pary[0].wynik ?? "").replace(/\.$/, "")}` : ""}. Trofeum zdobywa ${s.kluby[z]?.nazwa}${p.fazaGry === "regionalny" ? " — w przyszłym sezonie zagra w STS Pucharze Polski na szczeblu centralnym" : " — przepustka do europejskich pucharów"}.`);
+  } else wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"} — ${nazwa}: rozegrano ${odm(pary.length, "mecz", "mecze", "meczów")}, w grze ${odm(zw.length, "została", "zostały", "zostało").split(" ")[1]} ${odm(zw.length, "drużyna", "drużyny", "drużyn")} (zakładka Puchary).`);
   return true;
 }
 

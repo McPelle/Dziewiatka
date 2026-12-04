@@ -9,7 +9,10 @@
 - [x] Osoby bez wieku: wiek typowy dla roli z DNA; osoby tła (kibic, steward, policja) — ten sam wiek twarzy, ciała i tłumu.
 - [x] Tłum na trybunach: siwizna/łysiny wg wieku z DNA miejsca; dzieci bez siwych/łysych wariantów.
 - [x] Zdjęcie gracza: bez siwienia/łysienia z DNA; opcja „Postarzaj model 3D ze zdjęcia” (punkt zerowy = wiek przy wgraniu).
-- [x] Klucz portretu: pełne lata (odświeżenie po urodzinach/sezonie), WERSJA 11.
+- [x] Klucz portretu: pełne lata (odświeżenie po urodzinach/sezonie), WERSJA 13; baza IndexedDB portretów `dziewiatka-portrety3d-v3` (v2 usuwana).
+- [x] Styl w czasie (`styl.ts`): fryzura i zarost zmieniają się etapami życia (2,5–16 lat), łysiejący → krótko/maszynka/ogolona, wąsy częstsze 50+, kobiety 58+ skracają włosy; ulubiony styl z profilu DNA wraca.
+- [x] Tusza twarzy z wiekiem (gen `tycie`, rola: czynni sportowcy prawie bez zmian, „zza biurka” najwięcej; spadek po 72 l.) → morfy tusza/waga/policzki/szyja.
+- [x] Siwa broda i siwe pasma fryzur 3D: udział siwizny jako średnia (bez białych „kropek”), bez czerwonego prześwitu SSS pod brodą; u starszych panów gęstsze brwi.
 - [x] Role postaci bez roli w scenach (prezes w prezentacji, rzecznik/dziennikarze na konferencji, działacz na ceremonii, UEFA, sztab na treningu).
 - [x] Muzeum/legendy: portret z epoki — `osobaWEpoce(o, rokTeraz, rokEpoki)` w src/ui/Muzeum.tsx (WierszLegendy: wiek z połowy okresu gry w klubie; obecny zawodnik — dziś).
 - [ ] Mecz3D: asystenci klubowi (`dnaTla("inna", …)`) i postacie na dachu/kukła bez `rola` — hak: dodać `rola: "inna"` / `rola: "kibic"` w stworzPostac.
