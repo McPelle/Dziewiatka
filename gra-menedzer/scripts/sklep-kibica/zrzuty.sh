@@ -23,5 +23,5 @@ for Z in "$@"; do i=$((i+1)); P=$(basename "$Z" .json | sed 's/^zapis_//')_
   timeout 900 node scripts/sklep-kibica/zrzuty.mjs --url http://localhost:$PORT/ --zapis zapis_$i.json --prefiks $P --wyjscie $WY || r=1
 done
 kill $(cat $D/srv.pid) 2>/dev/null
-rm -rf $D
+[ -n "$ZOSTAW" ] && echo "strona zostawiona: $D/strona" || rm -rf $D
 exit $r

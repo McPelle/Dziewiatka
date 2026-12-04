@@ -157,9 +157,9 @@ export function PanelPlanu({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
 
       <Sekcja tytul="Przygotowanie do meczu" ikona="🎯">
         <SiatkaKafli kolumny={3} kafle={[
-          { etykieta: "Stałe fragm.", wartosc: `${Math.round(stT.tydz.sfg)}′`, kolor: prz.sfg >= 1.02 ? K.zielony : prz.sfg <= 0.97 ? K.czerwony : K.tekst },
-          { etykieta: "Pod rywala", wartosc: `${Math.round(stT.tydz.rywal)}′` },
-          { etykieta: "Atak / obrona", wartosc: `${prz.atak >= 1 ? "+" : ""}${pl((prz.atak - 1) * 100)}%`, kolor: prz.atak - (2 - prz.obrona) >= 0 ? K.zielony : K.czerwony, pod: `obrona ${prz.obrona <= 1 ? "+" : "−"}${pl(Math.abs(1 - prz.obrona) * 100)}%` },
+          { etykieta: "SFG", wartosc: `${Math.round(stT.tydz.sfg)}′`, kolor: prz.sfg >= 1.02 ? K.zielony : prz.sfg <= 0.97 ? K.czerwony : K.tekst },
+          { etykieta: "Rywal", wartosc: `${Math.round(stT.tydz.rywal)}′` },
+          { etykieta: "Atak", wartosc: `${prz.atak >= 1 ? "+" : ""}${pl((prz.atak - 1) * 100)}%`, kolor: (prz.atak - 1) + (1 - prz.obrona) > 0.002 ? K.zielony : (prz.atak - 1) + (1 - prz.obrona) < -0.002 ? K.czerwony : K.tekst, pod: `obrona ${prz.obrona <= 1 ? "+" : "−"}${pl(Math.abs(1 - prz.obrona) * 100)}%` },
         ]} />
         <Text style={[st.maly, { marginTop: 6 }]}>{prz.opis.length ? prz.opis.join(" · ") : "Typowy tydzień przygotowań — bez wyraźnej przewagi ani straty."}</Text>
         {k.poziom <= 4 ? (
@@ -187,11 +187,11 @@ export function PanelObciazen({ s, otworz }: { s: StanGry; otworz: (id: string) 
   return (
     <View>
       <Sekcja tytul="Monitoring obciążeń" ikona="📊" prawy={<Text style={{ color: K.szary, fontSize: 11 }}>{NAZWA_MONITORINGU[mon]}</Text>}>
-        <SiatkaKafli kolumny={4} kafle={[
+        <SiatkaKafli kolumny={2} kafle={[
           { etykieta: "ACWR", wartosc: dokl ? pl(pod.acwr, 2) : pod.acwr > 1.3 ? "wysoko" : pod.acwr < 0.8 ? "nisko" : "ok", kolor: kolorStrefy(pod.acwr) },
           { etykieta: "Wellness", wartosc: Math.round(pod.well), kolor: kolorWell(pod.well) },
           { etykieta: "Sen", wartosc: `${pl(pod.sen)} h` },
-          { etykieta: "Przeciąż.", wartosc: pod.przeciazeni.length, kolor: pod.przeciazeni.length ? K.czerwony : K.zielony },
+          { etykieta: "Przeciążeni", wartosc: pod.przeciazeni.length, kolor: pod.przeciazeni.length ? K.czerwony : K.zielony },
         ]} />
         <Text style={[st.maly, { marginTop: 8, marginBottom: 4 }]}>Obciążenie drużyny dzień po dniu (minuty × RPE, średnia na zawodnika)</Text>
         {dni.length ? <Slupki wartosci={dni} wys={64} kolor={(v) => (v > 700 ? K.czerwony : v > 450 ? M.akcent : M.akcent2)} /> : <Text style={st.maly}>—</Text>}
@@ -337,7 +337,7 @@ export function PanelMetodyki({ s }: { s: StanGry }) {
 
 // ——————————————————————————— PODGLĄD ZAWODNIKA ———————————————————————————
 export function PodgladTreningowy({ s, id, onClose, odswiez, otworzProfil }: { s: StanGry; id: string | null; onClose: () => void; odswiez: () => void; otworzProfil?: (id: string) => void }) {
-  const [grupa, setGrupa] = useState<string>("tech");
+  const [wybGrupy, setWybGrupy] = useState<{ id: string; g: string } | null>(null);
   const [kom, setKom] = useState<string | null>(null);
   const z = id ? s.zawodnicy[id] : undefined;
   if (!z) return null;
@@ -349,6 +349,9 @@ export function PodgladTreningowy({ s, id, onClose, odswiez, otworzProfil }: { s
   const mentor = stT.mentor[z.id] ? s.zawodnicy[stT.mentor[z.id]] : undefined;
   const kand = z.wiek <= 23 ? kandydaciMentora(s, z).slice(0, 4) : [];
   const grupy = [...GRUPY_WIDOCZNE.filter((g) => g.grupa !== "br" || z.poz === "BR").map((g) => ({ k: g.grupa as string, t: g.tytul, kl: g.klucze.filter((x) => UM_INDYWIDUALNE.includes(x)) })), { k: "nawyki", t: "Nawyki", kl: ["slabN"] as KluczUm[] }];
+  // domyślnie grupa z aktualnym planem, bramkarz — bramkarskie, reszta — techniczne
+  const grupa = wybGrupy?.id === z.id ? wybGrupy.g : (plan ? grupy.find((g) => g.kl.includes(plan.um))?.k : undefined) ?? (z.poz === "BR" ? "br" : "tech");
+  const setGrupa = (g: string) => setWybGrupy({ id: z.id, g });
   const akt = grupy.find((g) => g.k === grupa) ?? grupy[0];
   const ust = (k: KluczUm | null) => { setKom(ustawPlanIndywidualny(s, z.id, k) ?? (k ? `Plan: ${DEF_UM[k].nazwa.toLowerCase()} — ${opisPlanu(k, z.poz === "BR")}.` : "Plan zakończony.")); odswiez(); };
   return (
@@ -365,7 +368,7 @@ export function PodgladTreningowy({ s, id, onClose, odswiez, otworzProfil }: { s
             </View>
             {r ? (
               <Sekcja tytul="Obciążenie i samopoczucie" ikona="❤" styl={{ marginHorizontal: 0, marginTop: 10 }}>
-                <SiatkaKafli kolumny={4} kafle={[
+                <SiatkaKafli kolumny={2} kafle={[
                   { etykieta: "ACWR", wartosc: pl(acwr(r), 2), kolor: kolorStrefy(acwr(r)) },
                   { etykieta: "Wellness", wartosc: r.w, kolor: kolorWell(r.w) },
                   { etykieta: "Sen", wartosc: `${pl(r.sen / 10)} h` },

@@ -9,6 +9,7 @@ import { raportTestu } from "../testy";
 import { losZ, wez, type Los } from "./los";
 import { stanTreningu } from "./stan";
 import type { DzienTreningu } from "./typy";
+import { odm } from "../losuj";
 
 const skr = (z: Zawodnik) => (z.imie ? `${z.imie[0]}. ${z.nazwisko}` : z.nazwisko);
 
@@ -79,7 +80,7 @@ export function realiaDnia(s: StanGry, plan: DzienTreningu, obecni: Zawodnik[], 
 export function zaplanujOtwartyTrening(s: StanGry): string | null {
   const st = stanTreningu(s);
   const dzis = s.licznikDni ?? 0;
-  if (st.otwarty != null && st.otwarty < 0 && dzis - (-1 - st.otwarty) < 28) return `Otwarty trening był niedawno — następny możliwy za ${28 - (dzis - (-1 - st.otwarty))} dni.`;
+  if (st.otwarty != null && st.otwarty < 0 && dzis - (-1 - st.otwarty) < 28) return `Otwarty trening był niedawno — następny możliwy za ${odm(28 - (dzis - (-1 - st.otwarty)), "dzień", "dni", "dni")}.`;
   if (st.otwarty != null && st.otwarty >= dzis - 7 && st.otwarty >= 0) return "Otwarty trening jest już zaplanowany na najbliższe zajęcia.";
   st.otwarty = dzis;
   return null;

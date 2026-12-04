@@ -1,0 +1,31 @@
+# Audyt 2026 — narzędzia
+
+Narzędzia audytu gry (błędy tekstów, spójność, realia 2026/27, ekrany telefonu). Nic tu nie zmienia stanu repo poza `polskie_znaki.py --zapisz`.
+
+## fuzzer.ts — kariera botem + kontrola tekstów i realiów
+```
+npx tsx scripts/audyt-2026/fuzzer.ts --lista                       # ścieżki (id, liczba szczebli, nazwa)
+npx tsx scripts/audyt-2026/fuzzer.ts <ziarno> <sciezkaId> <poziom> [istniejacy|wlasny] [sezony=2] [dni]
+```
+Gra karierę botem z `scripts/testy-gry` i zbiera z wiadomości, raportów dni, prasy, social, konferencji i historii:
+dziury (`undefined`/`NaN`), podwójne spacje, spację przed interpunkcją, puste nawiasy, zdublowaną interpunkcję
+i błędną odmianę liczebników („3 meczów”, „5 mecze”). Po każdym sezonie — statystyki realiów na każdym szczeblu
+(pensje, wiek, kasa, pojemność, kadry, obcokrajowcy, <16 / >40 lat) i spójność (mecze vs kolejki, gole zawodników vs drużyny;
+mecze pucharowe dają tu fałszywe alarmy). Wynik: linia `@@WYNIK{json}` na stdout.
+
+## ui.ts — przegląd ekranów (Playwright, 390×844)
+```
+npx tsx scripts/audyt-2026/ui.ts <katalog_strony> <wyjście> "krakow-i:1,opolskie-b5:6" --dni 60
+```
+Wstrzykuje zapis z silnika do IndexedDB, przechodzi zakładki i kafelki „Więcej”, robi zrzuty (góra/dół) i sprawdza DOM:
+tekst poza ekranem, ucięty, `undefined/NaN`, błędy konsoli → `<wyjście>/raport.json`. Playwright globalny
+(`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`), 3D wyłączone (`dz_3d=0`).
+
+## polskie_znaki.py — polskie znaki w prawdziwych kadrach
+```
+python3 scripts/audyt-2026/polskie_znaki.py --90minut <katalog_cache>[,<katalog>] [--bez-wiki] [--zapisz]
+```
+Przywraca znaki w `assets/rostery-pelne.json` (Transfermarkt bywa bez „ł/ą/ę…”): zmiana tylko przy dokładnym dopasowaniu
+imię+nazwisko po złożeniu znaków do pisowni z 90minut.pl (cache lokalny, ISO-8859-2/UTF-8) lub Wikipedii (uczciwy UA,
+cache `AUDYT_CACHE`, odstęp, obsługa 429). Uruchamiać PO każdej przebudowie `rostery-pelne.json` (`scripts/dane/kadry-tm-zbuduj.py`).
+Prawdziwe kariery (`generatorKarier/realne.ts`) mają też zapasowe dopasowanie bez znaków.

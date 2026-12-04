@@ -7,6 +7,7 @@ import { sedziowiePoKolejce } from "./generatorSedziow/cykl";
 import { zgloszeniePoKolejce, zgloszeniePrzedKolejka } from "./zgloszenie";
 import { przepisyPoKolejce } from "./przepisyPzpn";
 import type { StanGry } from "./types";
+import { odm } from "./losuj";
 
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
 
@@ -25,6 +26,7 @@ export function pzpnPrzedKolejka(s: StanGry) {
   const kadra = new Set(s.kluby[s.mojKlub].zawodnicy);
   const zle = s.taktyka.sklad.filter((id) => { const z = s.zawodnicy[id]; return !z || !kadra.has(id) || !dostepny(s, z) || !!powodNieuprawnienia(s, z); });
   if (!zle.length && s.taktyka.sklad.length === 11) return;
+  const przed = s.taktyka.sklad.length;
   const ext = zle.filter((id) => s.zawodnicy[id] && powodNieuprawnienia(s, s.zawodnicy[id]));
   if (s.taktyka.auto) s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); // asystent układa od nowa (przepisy o młodzieżowcu i cudzoziemcach)
   else {
@@ -33,7 +35,8 @@ export function pzpnPrzedKolejka(s: StanGry) {
     s.taktyka.sklad = sklad.length === 11 ? sklad : autoSklad(s, s.mojKlub, s.taktyka.formacja);
   }
   if (!s.taktyka.auto) s.taktyka.reczneSloty = s.taktyka.sklad.length === 11 && !!s.taktyka.reczneSloty;
-  wiad(s, `📋 Kierownik drużyny przed meczem: ${zle.map((id) => s.zawodnicy[id]?.nazwisko ?? "?").join(", ")} — ${ext.length ? "brak uprawnień w Extranecie (badania / ITC / potwierdzenie)" : "niedostępni (uraz, kartki lub odejście w tygodniu)"}. Skład uzupełniony na tych samych pozycjach.`);
+  if (!zle.length) { wiad(s, `📋 Kierownik drużyny przed meczem: ${przed < 11 ? `w zgłoszonym składzie było tylko ${odm(przed, "nazwisko", "nazwiska", "nazwisk")} — skład uzupełniony do jedenastki` : "skład poprawiony do jedenastu nazwisk"}.`); return; }
+  wiad(s, `📋 Kierownik drużyny przed meczem: ${zle.map((id) => s.zawodnicy[id]?.nazwisko ?? "zawodnik, który odszedł").join(", ")} — ${ext.length ? "brak uprawnień w Extranecie (badania / ITC / potwierdzenie)" : "niedostępni (uraz, kartki lub odejście w tygodniu)"}. Skład uzupełniony na tych samych pozycjach.`);
 }
 
 /** Na końcu zagrajKolejke (s.kolejka wskazuje już następną kolejkę). */

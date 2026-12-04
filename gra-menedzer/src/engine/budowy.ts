@@ -1,6 +1,6 @@
 // Budowy jako projekty: przetarg (fikcyjne firmy budowlane), czas budowy w dniach, zaliczka i rozliczenie,
 // opóźnienia, aneksy, usterki oraz utrudnienia dla kibiców w trakcie prac (zamknięte sektory, mniejsza frekwencja).
-import { losInt, szansa, wybierz, zl } from "./losuj";
+import { losInt, szansa, wybierz, zl, odm } from "./losuj";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { kosztObiektu, OBIEKTY_NAZWY, poziomObiektu, MAX_POZIOM_OBIEKTU, wariantyRozbudowy, wymogObiektu } from "./sezon";
 import type { Obiekty, StanGry } from "./types";
@@ -136,8 +136,8 @@ export function postepBudow(s: StanGry) {
     b.dniMinelo++;
     if (szansa((1 - f.rzetelnosc) * 0.035)) {
       const ile = losInt(3, 12); b.opoznienie += ile;
-      const t = `⏳ ${wybierz(POWODY_OPOZNIEN)} (+${ile} dni)`; b.zdarzenia.push(t);
-      wiad(s, `🏗 ${b.nazwa}: ${t}. Nowy termin: ${b.dniRazem + b.opoznienie - b.dniMinelo} dni.`);
+      const t = `⏳ ${wybierz(POWODY_OPOZNIEN)} (+${odm(ile, "dzień", "dni", "dni")})`; b.zdarzenia.push(t);
+      wiad(s, `🏗 ${b.nazwa}: ${t}. Nowy termin: ${odm(b.dniRazem + b.opoznienie - b.dniMinelo, "dzień", "dni", "dni")}.`);
     }
     if (szansa((1 - f.rzetelnosc) * 0.004)) {
       const ile = Math.round(b.koszt * (0.04 + Math.random() * 0.06) / 100) * 100; b.koszt += ile;
@@ -170,7 +170,7 @@ function zakonczBudowe(s: StanGry, b: Budowa) {
   }
   if (b.opoznienie > 0 && f.rzetelnosc < 0.9) {
     const kara = Math.round(b.koszt * Math.min(0.1, b.opoznienie * 0.003) / 100) * 100;
-    if (kara > 0) { k.kasa += kara; wiad(s, `⚖️ Kara umowna od ${dopKlubu(f.nazwa)} za ${b.opoznienie} dni opóźnienia: +${zl(kara)}.`); }
+    if (kara > 0) { k.kasa += kara; wiad(s, `⚖️ Kara umowna od ${dopKlubu(f.nazwa)} za ${odm(b.opoznienie, "dzień", "dni", "dni")} opóźnienia: +${zl(kara)}.`); }
   }
   s.budowy = budowyKlubu(s).filter((x) => x.id !== b.id);
 }

@@ -130,11 +130,14 @@ export function ryzykoObciazen(s: StanGry, z: Zawodnik): number {
   const r = stanTreninguOdczyt(s)?.obc[z.id];
   if (!r) return 1;
   const x = acwr(r);
-  let m = x < 0.8 ? 1 + (0.8 - x) * 0.3 : x <= 1.3 ? 1 : 1 + (x - 1.3) * 1.4;
+  // Amatorzy (bez monitoringu): nieregularne treningi to norma — bazowy model urazów już to zawiera, więc „niedotrenowanie”
+  // waży mniej, a skoki obciążeń (powrót po kilku opuszczonych tygodniach) nadal podnoszą ryzyko.
+  const amator = (s.kluby[s.mojKlub]?.poziom ?? 1) >= 6;
+  let m = x < 0.8 ? 1 + (0.8 - x) * (amator ? 0.1 : 0.3) : x <= 1.3 ? 1 : 1 + (x - 1.3) * (amator ? 1.0 : 1.4);
   if (r.w < 50) m *= 1 + (50 - r.w) / 100;
   m = Math.min(2.4, m);
   if (z.powrotPoUrazie != null && m > 1) m = 1 + (m - 1) * 0.5;
-  return m / KAL_OBC.normRyzyka;
+  return m / (amator ? KAL_OBC.normRyzykaAmator : KAL_OBC.normRyzyka);
 }
 
 /** Czy sztab (monitoring ≥ 2) zdejmuje zawodnika z części zajęć (przeciążenie). */
@@ -145,7 +148,7 @@ export function przeciazony(s: StanGry, z: Zawodnik): boolean {
 
 /** Kalibracja (scripts/trening/balans.ts): średni mnożnik ryzyka w typowym sezonie ≈ 1 (urazy bez zmian, dopóki plan
  *  nie przeciąża zawodników). */
-export const KAL_OBC = { normRyzyka: 1.04, jakoscSr: 50 };
+export const KAL_OBC = { normRyzyka: 1.04, normRyzykaAmator: 1.12, jakoscSr: 50 };
 
 /** Jakość treningu zawodnika dziś (mnożnik rozwoju): osobowość (profesjonalizm, ambicja), wellness, warunki
  *  (murawa, pogoda, hala, oświetlenie). Średnio ≈ 1 — różnicuje, nie przyspiesza rozwoju całej ligi. */

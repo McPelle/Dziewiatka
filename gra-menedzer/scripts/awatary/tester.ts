@@ -3,6 +3,8 @@
 import { dnaOsoby } from "../../src/engine/dna";
 import { historiaStylu, starzenieTwarzy, stylWCzasie, FRYZURY_M, FRYZURY_K, ZAROSTY } from "../../src/engine/generatorStarzenia";
 import { parametryTwarzy, kluczPortretu } from "../../src/ui/three/twarzParametry";
+import { kartyOsoby, kluczKart } from "../../src/ui/three/twarz3d";
+import { STYLE_KART, jestStylemKart, type StylKart } from "../../src/ui/three/wlosy/karty";
 
 const N = Number(process.argv[2] ?? 2000);
 let ok = 0, zle = 0;
@@ -49,6 +51,26 @@ for (const [id, plec] of [["a1", "M"], ["a2", "M"], ["a3", "M"], ["a4", "K"], ["
   const h = historiaStylu(d, 75, { plec });
   console.log(`${plec === "K" ? "Kobieta" : "Mężczyzna"} ${id}: ` + h.map((s) => `${s.odWieku.toFixed(0)} l. ${s.fryzura >= 10 ? FRYZURY_K[s.fryzura] : FRYZURY_M[s.fryzura]}${plec === "M" ? ", " + ZAROSTY[s.zarost] : ""}`).join(" → "));
 }
+// 6b. karty włosów (wlosy/karty.ts): każdy styl powstaje, jest deterministyczny, mieści się w limitach i nie wpada pod barki
+{ const pokryte = new Set<string>(); let maxV = 0, maxVs = 0, maxMs = 0, n = 0;
+  for (let i = 0; i < 6000 && pokryte.size < Object.keys(STYLE_KART).length; i++) {
+    const K = i % 2 === 1; const kraj = i % 7 === 0 ? "Nigeria" : i % 11 === 0 ? "Brazylia" : "Polska";
+    const p = parametryTwarzy({ dna: dnaOsoby(i % 3 ? "kibic" : "zawodnik", "kw" + i), seed: K ? `Anna K${i}` : `Jan K${i}`, wiek: 16 + (i % 55), kraj, rola: i % 3 ? "kibic" : "zawodnik", plec: K ? "K" : "M" });
+    if (!jestStylemKart(p.fryzura3d) || pokryte.has(p.fryzura3d)) continue; pokryte.add(p.fryzura3d); n++;
+    const t0 = performance.now(); const w = kartyOsoby(p)!; const ms = performance.now() - t0; const ws = kartyOsoby(p, 0.35)!;
+    maxMs = Math.max(maxMs, ms); maxV = Math.max(maxV, w.nV); maxVs = Math.max(maxVs, ws.nV);
+    test(`karty ${p.fryzura3d}: są wierzchołki`, w.nV > 0 && ws.nV > 0 && ws.nV < w.nV, `${w.nV}/${ws.nV}`);
+    test(`karty ${p.fryzura3d}: indeksy w zakresie`, w.idx.every((x) => x < w.nV));
+    let minY = 9; for (let j = 1; j < w.base.length; j += 3) minY = Math.min(minY, w.base[j]);
+    test(`karty ${p.fryzura3d}: nie niżej niż barki`, minY > -0.42, minY.toFixed(3));
+    const pamiec = kartyOsoby(p); test(`karty ${p.fryzura3d}: pamięć podręczna`, pamiec === w);
+    test(`karty ${p.fryzura3d}: klucz zależy od LOD`, kluczKart(p) !== kluczKart(p, 0.35));
+  }
+  const brak = (Object.keys(STYLE_KART) as StylKart[]).filter((s) => !pokryte.has(s));
+  test("wszystkie style kart występują u ludzi", brak.length === 0, brak.join(","));
+  test("limit wierzchołków portretu (≤ 30 tys.)", maxV <= 30000, String(maxV)); test("limit wierzchołków w scenie (≤ 8 tys.)", maxVs <= 8000, String(maxVs));
+  test("generowanie kart < 400 ms", maxMs < 400, maxMs.toFixed(0));
+  console.log(`Karty włosów: ${n} stylów, maks. ${maxV} wierzch. (portret), ${maxVs} (scena), najdłużej ${maxMs.toFixed(0)} ms`); }
 // 7. wydajność
 const t0 = performance.now(); for (let i = 0; i < 3000; i++) stylWCzasie(dnaOsoby("kibic", "w" + i), 20 + (i % 60)); const us = (performance.now() - t0) / 3000 * 1000;
 console.log(`stylWCzasie: ${us.toFixed(1)} µs/osobę (bez pamięci)`);

@@ -90,7 +90,7 @@ export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, b
     el.appendChild(renderer.domElement);
     let zyje = true;
     setLaduje(true);
-    renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); zyje = false; setBlad(true); onBlad?.(); });
+    renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (!zyje) return; /* własne zwolnienie przy zmianie widoku (forceContextLoss) — to nie błąd */ zyje = false; setBlad(true); onBlad?.(); });
 
     // ——— pora dnia i pogoda (jak w biurze trenera) ———
     const teraz = new Date();
@@ -148,12 +148,13 @@ export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, b
     const obwodki = new THREE.InstancedMesh(obwG, new THREE.MeshBasicMaterial({ color: akcent, transparent: true, opacity: 0.85, depthWrite: false }), Math.max(1, rywaleLista.length));
     obwodki.count = rywaleLista.length;
     const mx = new THREE.Matrix4(), kol = new THREE.Color(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
-    const wysPinu = (p: PunktKlubu) => wysSzp(p) * skala * (p.id === mojId ? 1.8 : rywale.has(p.id) ? 1.3 : 1);
+    let mn = 1; // mnożnik szpilek i herbów: przy zbliżeniu maleją, żeby nie zasłaniały stadionów
+    const wysPinu = (p: PunktKlubu) => wysSzp(p) * skala * mn * (p.id === mojId ? 1.8 : rywale.has(p.id) ? 1.3 : 1);
     const ulozKluby = () => {
       pk.forEach((p, i) => {
         const y = yNa(p.x, p.y), h = wysPinu(p);
-        mx.makeScale(1, h, 1).setPosition(p.x, y, p.y); szp.setMatrixAt(i, mx);
-        mx.makeTranslation(p.x, y + h, p.y); glowy.setMatrixAt(i, mx);
+        mx.makeScale(mn, h, mn).setPosition(p.x, y, p.y); szp.setMatrixAt(i, mx);
+        mx.makeScale(mn, mn, mn).setPosition(p.x, y + h, p.y); glowy.setMatrixAt(i, mx);
         kol.set(p.id === mojId ? barwa : KOLOR_KAT[p.kat]); szp.setColorAt(i, kol); glowy.setColorAt(i, kol);
         // stadion: wielkość wg szczebla (Ekstraklasa — duża misa), murawa ok. 105×68 m w przewyższeniu makiety
         const st = 0.35 + (9 - Math.min(9, RANGA_KAT[p.kat])) * 0.06, ob = Math.atan2(p.y * 0.37 + p.x, 7) * 2;
@@ -179,11 +180,11 @@ export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, b
     const dodajHerb = (p: PunktKlubu, staly: boolean) => {
       if (herby.has(p.id)) return; const uri = uriHerbu(p.k); if (!uri) return;
       const mat = new THREE.SpriteMaterial({ transparent: true, depthWrite: false });
-      const s = new THREE.Sprite(mat); const r = (p.id === mojId ? 9 : staly ? 6 : 4.2) * skala; s.scale.set(r, r, r); s.visible = false; sc.add(s);
+      const s = new THREE.Sprite(mat); const r = (p.id === mojId ? 9 : staly ? 6 : 4.2) * skala; s.userData.r0 = r; s.scale.set(r * mn, r * mn, r * mn); s.visible = false; sc.add(s);
       herby.set(p.id, { s, p, staly });
       ladowarka.load(uri, (t) => { if (!zyje) { t.dispose(); return; } t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.needsUpdate = true; s.userData.gotowy = true; });
     };
-    const ulozHerby = () => { for (const { s, p } of herby.values()) { const r = s.scale.x; s.position.set(p.x, yNa(p.x, p.y) + wysPinu(p) + r * 0.75, p.y); s.userData.y = s.position.y; } };
+    const ulozHerby = () => { for (const { s, p } of herby.values()) { const r = (s.userData.r0 as number) * mn; s.scale.set(r, r, r); s.position.set(p.x, yNa(p.x, p.y) + wysPinu(p) + r * 0.75, p.y); s.userData.y = s.position.y; } };
     for (const p of pk.filter((p) => p.id === mojId || rywale.has(p.id)).slice(0, 24)) dodajHerb(p, true);
     ulozHerby();
     // pierścień Twojego klubu i znacznik wybranego
@@ -347,6 +348,8 @@ export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, b
       const s = 1 + (Math.sin(t * 3) + 1) * 0.35; pierscien.scale.set(s, s, s); (pierscien.material as THREE.MeshBasicMaterial).opacity = 0.9 - (s - 1) * 0.9;
       // LOD: stadiony i herby wszystkich lig przy zbliżeniu
       const blisko = st.dist < rozp * 0.55;
+      const mnN = Math.max(0.3, Math.min(1, st.dist / (rozp * 0.55)));
+      if (Math.abs(mnN - mn) > 0.04 || (mnN === 1 && mn !== 1)) { mn = mnN; ulozKluby(); ulozHerby(); rysujDerby(); }
       murawy.visible = trybuny.visible = blisko;
       if (blisko && n - ostLod > 600) {
         ostLod = n; const R2 = (st.dist * 0.9) ** 2;

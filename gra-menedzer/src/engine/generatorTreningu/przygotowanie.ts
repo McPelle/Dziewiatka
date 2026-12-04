@@ -7,8 +7,10 @@ import type { StanGry } from "../types";
 import { acwr, stanTreninguOdczyt } from "./stan";
 
 /** Typowe minuty tygodnia wg szczebla (domyślny mikrocykl — scripts/trening/balans.ts). */
-export function bazaPrzygotowania(poziom: number): { sfg: number; rywal: number } {
-  return poziom <= 3 ? { sfg: 40, rywal: 40 } : poziom <= 5 ? { sfg: 30, rywal: 25 } : { sfg: 15, rywal: 3 };
+export function bazaPrzygotowania(poziom: number): { sfg: number; rywal: number; well: number } {
+  // średnie z balans.ts (domyślny mikrocykl, 3 kluby × 2 sezony): Ekstraklasa SFG ~18′ / rywal ~30′, III liga ~12′ / ~15′,
+  // B klasa ~10′ / 0′; wellness typowy 72 / 67 / 65.
+  return poziom <= 3 ? { sfg: 18, rywal: 30, well: 72 } : poziom <= 5 ? { sfg: 12, rywal: 15, well: 67 } : { sfg: 10, rywal: 0, well: 65 };
 }
 
 export interface Przygotowanie { atak: number; obrona: number; sfg: number; opis: string[] }
@@ -31,9 +33,9 @@ export function przygotowanieMeczu(s: StanGry): Przygotowanie {
   if (xi.length) {
     const w = xi.reduce((a, id) => a + st.obc[id].w, 0) / xi.length;
     const prz = xi.filter((id) => acwr(st.obc[id]) > 1.5).length / xi.length;
-    sw = klamp((w - 70) / 30 * 0.01 - prz * 0.04, -0.03, 0.012);
+    sw = klamp((w - b.well) / 30 * 0.01 - prz * 0.04, -0.03, 0.012);
     if (prz >= 0.25) opis.push("część podstawowej jedenastki jest przeciążona");
-    else if (w >= 78) opis.push("zawodnicy świeży i wypoczęci");
+    else if (w >= b.well + 7) opis.push("zawodnicy świeży i wypoczęci");
   }
   if (sfgF >= 0.4) opis.push("stałe fragmenty dobrze przećwiczone"); else if (sfgF <= -0.4) opis.push("mało czasu na stałe fragmenty");
   if (rywF >= 0.4) opis.push("drużyna dobrze przygotowana pod rywala"); else if (rywF <= -0.4 && poz <= 5) opis.push("słabe rozpoznanie rywala");

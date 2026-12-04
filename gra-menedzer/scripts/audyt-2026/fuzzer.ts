@@ -15,6 +15,7 @@ import type { StanGry } from "../../src/engine/types";
 import { startKariery } from "../testy-gry/kariera";
 import { Bot } from "../testy-gry/bot";
 import type { Scenariusz } from "../testy-gry/scenariusze";
+import fs from "node:fs";
 
 if (process.argv[2] === "--lista") {
   for (const s of SCIEZKI) console.log(`${s.id}\t${s.ligi.length}\t${s.nazwa}`);
@@ -89,6 +90,9 @@ for (let i = 0; i < SEZ; i++) {
 // wszystkie napisy stanu (kluby, zawodnicy: nazwy, opisy; historia) — jednorazowo
 for (const h of s.historia ?? []) for (const v of Object.values(h)) zbierz(v, "historia");
 for (const w of s.wiadomosci) zbierz(w.tekst, "wiadomosc");
+
+// AUDYT_ZRZUT=plik — wszystkie unikalne teksty (do ręcznego czytania pod kątem realiów)
+if (process.env.AUDYT_ZRZUT) fs.writeFileSync(process.env.AUDYT_ZRZUT, [...widziane].join("\n"));
 
 function mediana(a: number[]) { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; }
 function kw(a: number[], q: number) { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * q))]; }

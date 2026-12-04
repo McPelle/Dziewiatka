@@ -36,8 +36,13 @@ console.log("zapis:", meta);
 await p.reload({ timeout: 180000 });
 await p.getByText("Kontynuuj karierę").first().waitFor({ state: "visible", timeout: 120000 }); await czekaj(2000);
 await klik("Kontynuuj karierę", { pauza: 6000 });
-await zamknijOkna();
-if (!(await klik("Więcej", { dokladnie: true, ostatni: true }))) await klik(/Więcej/);
+for (let i = 0; i < 15; i++) { // ekrany po wczytaniu (wiadomości, okna) — zamykamy, aż pojawi się pasek zakładek
+  await zamknijOkna();
+  if (await p.getByText("Więcej", { exact: true }).last().isVisible().catch(() => false)) break;
+  for (const t of ["Pomiń samouczek", "Zamknij", "OK", "Dalej"]) if (await p.getByText(t, { exact: true }).first().isVisible().catch(() => false)) { await klik(t, { dokladnie: true, limit: 2000 }); break; }
+  await czekaj(3000);
+}
+if (!(await klik("Więcej", { dokladnie: true, ostatni: true, limit: 30000 }))) await zrzut("brak_wiecej");
 await klik(p.getByText("Sklep kibica", { exact: true }).first(), { pauza: 2500 });
 await zrzut("naglowek_przeglad");
 await przy("Przychody — ostatnie miesiące", "wykres");

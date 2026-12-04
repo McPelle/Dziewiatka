@@ -34,5 +34,6 @@ for (let g = 0; g < 400 && !(s.kolejka >= cel && !s.okres && (s.dzien ?? 0) >= 2
   }
 }
 s.raportyDni = (s.raportyDni ?? []).slice(0, 8);
+delete (s as { konferencja?: unknown }).konferencja; // headless nie odpowiada na konferencję — zrzuty startują od pulpitu
 fs.writeFileSync(arg("wyjscie", "zapis.json"), JSON.stringify(s));
 console.log(`zapis: ${s.kluby[s.mojKlub].nazwa} (${liga.nazwa}), sezon ${s.sezon}, kolejka ${s.kolejka}, dzień ${s.dzien}, ${(fs.statSync(arg("wyjscie", "zapis.json")).size / 1e6).toFixed(1)} MB, raporty treningu: ${st.raporty.length}`);

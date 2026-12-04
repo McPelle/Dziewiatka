@@ -6,7 +6,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 // (pensja, długość, premia za podpis, premie za gole i występy, klauzula, obiecana rola) → badania medyczne →
 // rejestracja w Extranecie PZPN → zawodnik w klubie. Dodatkowo: ekwiwalent za wyszkolenie (U-23), umowa wstępna
 // z zawodnikiem, któremu wygasa kontrakt (wolny transfer latem), wypożyczenia z opcją / obowiązkiem wykupu, obserwowani.
-import { los, losInt, szansa, wybierz, zl } from "./losuj";
+import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
 import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
 import { koniecUmowy, przejscieDoKlubu, wartosc } from "./swiat";
 import { zmienTypOstatniego } from "./rejestrTransferow";
@@ -101,7 +101,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
       n.zadania.pensja = Math.max(0, Math.round((n.zadania.pensja * mn) / 10) * 10); n.zadania.premia = Math.round(n.zadania.premia * 0.5 / 100) * 100;
     }
   }
-  n.dziennik.push(doKlubu ? `Oferta ${zl(oferta.kwota)} wysłana do ${dopKlubu(s.kluby[z.klubId!].nazwa)} — odpowiedź za ${n.odpowiedz - dzienGry(s)} dni.`
+  n.dziennik.push(doKlubu ? `Oferta ${zl(oferta.kwota)} wysłana do ${dopKlubu(s.kluby[z.klubId!].nazwa)} — odpowiedź za ${odm(n.odpowiedz - dzienGry(s), "dzień", "dni", "dni")}.`
     : opcje.wstepna ? `Rozmowy o umowie wstępnej z ${narzOsoby(z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}).` : `Rozmowy z ${narzOsoby(z)} — ${z.agent ? `agent ${z.agent}` : "bez agenta"} przedstawi oczekiwania jutro.`);
   if (ta) { const pa = profilAgenta(z.agent!); n.dziennik.push(`🕴 Agent ${z.agent} (${pa.agencja}): ${pa.opis}; prowizja ${pa.prowizja}% wartości kontraktu.`); void OPIS_AGENTA; }
   (s.negocjacje ??= []).push(n);
@@ -147,7 +147,7 @@ export function podbijOferte(s: StanGry, negId: string, kwota: number): string |
   const n = (s.negocjacje ?? []).find((x) => x.id === negId);
   if (!n || n.etap !== "klub") return "Te negocjacje nie są na etapie klubu.";
   n.oferta = { ...n.oferta, kwota }; n.odpowiedz = dzienGry(s) + losInt(1, 2);
-  n.dziennik.push(`Nowa oferta ${zl(kwota)} — klub odpowie za ${n.odpowiedz - dzienGry(s)} dni.`);
+  n.dziennik.push(`Nowa oferta ${zl(kwota)} — klub odpowie za ${odm(n.odpowiedz - dzienGry(s), "dzień", "dni", "dni")}.`);
   return null;
 }
 export function zerwijNegocjacje(s: StanGry, negId: string) {
@@ -259,7 +259,7 @@ export function przetworzNegocjacje(s: StanGry) {
         const spozaUE = !!z.kraj && z.kraj !== "Polska" && !narodowoscKraju(z.kraj)?.ue && !z.klubId && !ukr; // zezwolenie na pracę; obywatele Ukrainy — uproszczone powiadomienie
         const zagr = miedzyn;
         n.etap = "rejestracja"; n.odpowiedz = dzis + (spozaUE ? losInt(14, 30) : ukr && miedzyn ? losInt(3, 7) : zagr ? losInt(2, 4) : 1);
-        n.dziennik.push(spozaUE ? `🩺 Badania OK. Wniosek o zezwolenie na pracę i certyfikat ITC (FIFA TMS) — rejestracja za ${n.odpowiedz - dzis} dni.` : zagr ? `🩺 Badania OK. Czekamy na certyfikat ITC z federacji macierzystej (${n.odpowiedz - dzis} dni).` : "🩺 Badania medyczne OK. Jutro rejestracja w Extranecie PZPN.");
+        n.dziennik.push(spozaUE ? `🩺 Badania OK. Wniosek o zezwolenie na pracę i certyfikat ITC (FIFA TMS) — rejestracja za ${odm(n.odpowiedz - dzis, "dzień", "dni", "dni")}.` : zagr ? `🩺 Badania OK. Czekamy na certyfikat ITC z federacji macierzystej (${odm(n.odpowiedz - dzis, "dzień", "dni", "dni")}).` : "🩺 Badania medyczne OK. Jutro rejestracja w Extranecie PZPN.");
       }
     } else if (n.etap === "rejestracja") {
       const p = n.propozycja!;
