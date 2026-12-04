@@ -13,7 +13,7 @@ KAT = os.path.dirname(os.path.abspath(__file__))
 GRA = os.path.abspath(os.path.join(KAT, "../.."))
 sys.path.insert(0, KAT)
 from siec import wczytaj  # noqa: E402
-from nazwy import luzny, zloz  # noqa: E402
+from nazwy import bez_rezerw, luzny, zloz  # noqa: E402
 from pobierz import JEZYK  # noqa: E402
 
 TS = os.path.join(GRA, "src/data/herbyObce.ts")
@@ -73,8 +73,13 @@ def main():
                 et.setdefault(zloz(t), set()).add((t, kl))
     dod = 0
     zajete = {zloz(n) for n in nazwy}
+    # nazwa z danych gry, której pobierz.py NIE przypisał (np. inny kraj) — etykieta innego klubu nie może jej przejąć;
+    # etykieta jednoczłonowa („Nacional”, „Al-Hilal”) bywa nazwą wielu klubów na świecie — pomijana
+    odrzucone = {zloz(n) for n in nie} | {zloz(bez_rezerw(n)) for n in nie}
     for k, s in et.items():
-        if k in zajete or len({kl for _, kl in s}) != 1:
+        if k in zajete or k in odrzucone or len({kl for _, kl in s}) != 1:
+            continue
+        if " " not in luzny(sorted(s)[0][0]).strip():
             continue
         t, kl = sorted(s)[0]
         nazwy[t] = kl; dod += 1
