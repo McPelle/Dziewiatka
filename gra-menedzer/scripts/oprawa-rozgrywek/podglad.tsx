@@ -94,4 +94,5 @@ function Podglad() {
     </ScrollView>);
 }
 (window as any).__SCEN = SCEN.map((x) => x.id);
-createRoot(document.getElementById("root")!).render(<Podglad />);
+import { wczytajPrzynaleznosc } from "../../src/data/przynaleznosc";
+wczytajPrzynaleznosc().catch(() => {}).finally(() => createRoot(document.getElementById("root")!).render(<Podglad />));

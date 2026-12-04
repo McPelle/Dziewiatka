@@ -38,7 +38,7 @@ export interface ZaproszenieSparingu {
   wybrany?: string; zamkniete?: boolean;
 }
 
-export type RodzajWplywu = "rata" | "zaliczka" | "premia" | "wygrana";
+export type RodzajWplywu = "rata" | "zaliczka" | "premia" | "wygrana" | "barter"; // barter: świadczenia rzeczowe (generatorSponsorow)
 export interface WplywSponsora { sezon: number; kolejka: number; nazwa: string; kwota: number; rodzaj: RodzajWplywu }
 
 /** Prośba do klubu o zgodę na testy jego zawodnika (wypatrzonego w sparingu / przez skauta). */

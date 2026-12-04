@@ -34,6 +34,7 @@ import { kartkaRezerwowego } from "./realia5";
 import type { Nastawienie, Pozycja, PozycjaSzczegolowa, StanGry, Wynik, Zawodnik, Zdarzenie } from "./types";
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
 import { przygotowanieMeczu } from "./generatorTreningu/przygotowanie"; // trening → mecz (moduł czysty, bez cykli)
+import { hakMurawyMeczu } from "./murawa/hak"; // murawa gospodarza → tempo, urazy, atut (moduł lekki, bez cykli)
 
 /** Czy zawodnik jest Polakiem lub obywatelem UE/EOG (brak limitu). */
 export function czyUE(z: Zawodnik): boolean {
@@ -434,7 +435,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const pog = opcje?.pogoda ?? 1;
   // Jakość boiska per szczebel: podgrzewana murawa (ekstraklasa) bezpieczna, „kartoflisko" niższych lig = więcej urazów.
   const domMurawa = s.kluby[dom.klubId].murawa;
-  const boiskoMn = (domMurawa === "podgrzewana" ? 0.9 : domMurawa === "sztuczna" ? 1.12 : pObsady >= 7 ? 1.2 : pObsady >= 6 ? 1.1 : 1) * (1 + ((opcje?.boisko ?? 1) - 1) * 0.6); // + stan boiska w dniu meczu (zmrożone, błoto, oblodzenie)
+  const murH = hakMurawyMeczu(s, dom.klubId, gosc.klubId); // murawa: równość i stan płyty (gole/tempo, urazy), sztuczna u siebie (atut)
+  const boiskoMn = murH.urazy * (domMurawa === "podgrzewana" ? 0.9 : domMurawa === "sztuczna" ? 1.12 : pObsady >= 7 ? 1.2 : pObsady >= 6 ? 1.1 : 1) * (1 + ((opcje?.boisko ?? 1) - 1) * 0.6); // + stan boiska w dniu meczu (zmrożone, błoto, oblodzenie)
   const kontuzjaMn = (pog < 1 ? 1 + (1 - pog) * 2.2 : 1) * boiskoMn; // zła pogoda + kiepskie boisko = większe ryzyko kontuzji
 
   const zdarzenia: Zdarzenie[] = [];
@@ -675,9 +677,9 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const kryjD = domMoj ? kryj.mojAtak : goscMoj ? kryj.rywalAtak : 1, kryjG = goscMoj ? kryj.mojAtak : domMoj ? kryj.rywalAtak : 1;
   const rozrzut = zSzczebla(KALIBRACJA.rozrzutSil, pozMeczu);
   const atutSz = opcje?.domAtut === 1 ? 1 : zSzczebla(KALIBRACJA.atutSzczebla, pozMeczu); // finał na neutralnym — bez atutu
-  const lamD = xg(sd.atak, sg.obrona, rozrzut) * domAtut * atutSz * nd.swoje * ng.rywala * amator * pog * (domMoj ? mojAtak : 1) * (goscMoj ? mojaObrona : 1) * anBoost(dom.klubId, gosc.klubId) * obrSzt(gosc.klubId) * seriaMod(dom.klubId)
+  const lamD = xg(sd.atak, sg.obrona, rozrzut) * domAtut * atutSz * nd.swoje * ng.rywala * amator * pog * murH.gole * murH.atut * (domMoj ? mojAtak : 1) * (goscMoj ? mojaObrona : 1) * anBoost(dom.klubId, gosc.klubId) * obrSzt(gosc.klubId) * seriaMod(dom.klubId)
     * efD.atak * efG.przeciek * kD.atak * kG.przeciek * uD.razem * kryjD;
-  const lamG = xg(sg.atak, sd.obrona, rozrzut) * 0.92 * ng.swoje * nd.rywala * amator * pog * (goscMoj ? mojAtak : 1) * (domMoj ? mojaObrona : 1) * anBoost(gosc.klubId, dom.klubId) * obrSzt(dom.klubId) * seriaMod(gosc.klubId)
+  const lamG = xg(sg.atak, sd.obrona, rozrzut) * 0.92 * ng.swoje * nd.rywala * amator * pog * murH.gole * (goscMoj ? mojAtak : 1) * (domMoj ? mojaObrona : 1) * anBoost(gosc.klubId, dom.klubId) * obrSzt(dom.klubId) * seriaMod(gosc.klubId)
     * efG.atak * efD.przeciek * kG.atak * kD.przeciek * uG.razem * kryjG;
   const tempoAll = efD.tempo * efG.tempo;
   // Mecz w dwóch odcinkach: 1–60' i 61–90'. Po godzinie gry: plan na wynik (prowadzimy / przegrywamy) drużyny gracza,

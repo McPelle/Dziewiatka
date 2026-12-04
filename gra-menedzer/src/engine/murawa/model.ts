@@ -4,7 +4,7 @@
 // choroby (pleśń śniegowa / fuzarioza, czerwona nitkowatość, rdza, plamistość dolarowa, zgorzel), mróz, śnieg, susza,
 // zalanie, kretowiska i chwasty; zużycie w siatce 12×8 (pola bramkowe, środek, linie sędziów asystentów);
 // zabiegi wykonywane automatycznie przez greenkeepera wg planu gracza; podgrzewanie i lampy z kosztem energii.
-import { CHOROBY, PLAN_NAWADNIANIA, PLAN_NAWOZENIA, SKALA_SZCZEBLA, ZABIEGI, ZRODLA_CIEPLA, cechyMieszanki, HYBRYDY, powierzchnia, wysokoscSzczebla } from "./dane";
+import { CHOROBY, MIESZANKI, PLAN_NAWADNIANIA, PLAN_NAWOZENIA, SKALA_SZCZEBLA, ZABIEGI, ZRODLA_CIEPLA, cechyMieszanki, HYBRYDY, powierzchnia, wysokoscSzczebla } from "./dane";
 import type { Choroba, KontekstMurawy, PogodaMurawy, RodzajZabiegu, StanMurawy, ZdarzenieMurawy } from "./typy";
 
 export const NX = 12, NY = 8;
@@ -92,8 +92,7 @@ export function jakoscMurawy(st: StanMurawy, poziom = 1): number {
 }
 /** Ocena przygotowania boiska w skali 1–6 (jak w sprawozdaniach sędziów szczebla centralnego). */
 export function ocenaZJakosci(j: number, los: number): number {
-  const f = cl((j - 18) / 78, 0, 1);
-  return Math.round(cl(1 + 5 * f + (los - 0.5) * 0.7, 1, 6) * 2) / 2;
+  return Math.round(cl(0.8 + j * 0.049 + (los - 0.5) * 0.7, 1, 6) * 2) / 2;
 }
 export function slowoJakosci(j: number): string {
   return j >= 92 ? "jak stół bilardowy" : j >= 84 ? "bardzo dobra" : j >= 74 ? "dobra" : j >= 62 ? "przeciętna" : j >= 48 ? "słaba" : j >= 34 ? "zniszczona" : "kartoflisko";
@@ -126,7 +125,7 @@ export function zuzyj(st: StanMurawy, sila: number, rodzaj: "mecz" | "trening" |
 /** Wpis zabiegu: koszt materiałów skalowany powierzchnią i szczeblem. */
 export function kosztZabiegu(st: StanMurawy, r: RodzajZabiegu, poziom: number): number {
   const skal = powierzchnia(st.wymiary.dl, st.wymiary.sz) / 8030 * (SKALA_SZCZEBLA[Math.max(0, Math.min(8, poziom - 1))] ?? 0.5);
-  return Math.round(ZABIEGI[r].koszt * (r === "wymianaDarni" && st.nawierzchnia === "hybrydowa" ? 2.6 : 1) * skal / 10) * 10;
+  return Math.round(ZABIEGI[r].koszt * (r === "wymianaDarni" && st.nawierzchnia === "hybrydowa" ? 2.6 : 1) * (r === "dosiewka" ? (MIESZANKI[st.mieszanka]?.cenaKg ?? 38) / 38 : 1) * skal / 10) * 10;
 }
 
 /** Wykonanie zabiegu na stanie (skutki biologiczne). Zwraca opis. */
@@ -226,6 +225,7 @@ export function krokDnia(st: StanMurawy, p: PogodaMurawy, kx: KontekstMurawy, me
   st.filc = Math.min(30, st.filc + 0.03 * wzrostRel * (st.azot > 0.7 ? 1.4 : 1));
   // azot: zużywa go rosnąca trawa, wypłukuje deszcz
   st.azot = cl(st.azot - 0.004 - 0.012 * wzrostRel - (p.opad > 15 ? 0.015 : 0));
+  if (st.azot < 0.22 && fT > 0) st.azot = cl(st.azot + 0.006); // mineralizacja próchnicy i skoszona trawa zostawiana na płycie
   st.kolor = cl(st.kolor + ((0.35 + 0.65 * st.azot) * (1 - st.stres * 0.6) * (1 - st.mrozUszk * 0.5) * (fT > 0 ? 1 : 0.8) - st.kolor) * 0.12);
   // regeneracja ubytków: rozłogi (wiechlina), krzewienie (życica), dosiewka, darń
   const kielk = Math.round(cechy.kielkowanie * (tGleby < 10 ? 1.6 : 1));
@@ -297,7 +297,7 @@ export function krokDnia(st: StanMurawy, p: PogodaMurawy, kx: KontekstMurawy, me
     if (st.kretowiska > 4 && st.sprzet.walec != null && p.nr - ost("walowanie") > 6 && !st.zamarznieta) zabieg("walowanie");
     if (st.kretowiska > 8 && p.nr - ost("zwalczanieKretow") > 30) { zabieg("zwalczanieKretow"); zd.push({ kod: "krety", tekst: "🐾 Kretowiska wyrównane, w narożniku ustawiono odstraszacze." }); }
     // dosiewka ubytków, gdy pola bramkowe łyse, a ciepło (w sezonie co ~3 tygodnie)
-    if (bramkoweMapy(st.mapa) < 0.7 && tGleby > 9 && p.nr - ost("dosiewka") > 20 && st.dosiewka == null) { zabieg("dosiewka"); zd.push({ kod: "zabieg", tekst: "🌾 Greenkeeper dosiał ubytki w polach bramkowych i na środku." }); }
+    if (bramkoweMapy(st.mapa) < 0.7 && tGleby > 9 && p.nr - ost("dosiewka") > (kx.poziom >= 7 && !st.greenkeeper ? 150 : kx.poziom >= 6 ? 45 : 20) && st.dosiewka == null) { zabieg("dosiewka"); zd.push({ kod: "zabieg", tekst: "🌾 Greenkeeper dosiał ubytki w polach bramkowych i na środku." }); }
   }
   // sztuczna: szczotkowanie i uzupełnianie granulatu
   if (sztuczna) { st.rownosc = cl(st.rownosc - 0.0004 + (st.greenkeeper ? 0.0003 : 0)); if (u(kx.ziarno, p.nr, 55) < 0.14) wydaj("pielegnacja", 120); }

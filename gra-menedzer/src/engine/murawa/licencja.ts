@@ -3,7 +3,7 @@
 // przygotowane boisko, wymogi UEFA w pucharach (inspekcja w przeddzień, odcień, równość, wysokość koszenia).
 // Szczegóły i źródła: dane.ts (komentarz nagłówkowy). Teksty dla gracza bez źródeł.
 import { MIES_D, wymogiSzczebla, wysokoscSzczebla } from "./dane";
-import { bramkoweMapy, jakoscMurawy, sredniaMapy, u } from "./model";
+import { bramkoweMapy, jakoscMurawy, ocenaZJakosci, sredniaMapy, u } from "./model";
 import type { StanMurawy } from "./typy";
 
 export interface PunktLicencji { nazwa: string; ok: boolean; kat: "A" | "B" | "C" | "—"; opis: string }
@@ -59,8 +59,7 @@ export interface KontrolaPrzedMeczem { ocena: number; uwagi: string[]; kara: num
 export function ocenaPoMeczu(st: StanMurawy, poziom: number, nr: number, ziarno: number, uefa = false): KontrolaPrzedMeczem {
   const j = jakoscMurawy(st, poziom);
   const los = u(ziarno, nr, 401);
-  const f = Math.max(0, Math.min(1, (j - 18) / 78));
-  const ocena = Math.round(Math.max(1, Math.min(6, 1 + 5 * f + (los - 0.5) * 0.7)) * 2) / 2;
+  const ocena = ocenaZJakosci(j, los);
   const uwagi: string[] = [];
   if (bramkoweMapy(st.mapa) < 0.55) uwagi.push("łyse pola bramkowe");
   if (sredniaMapy(st.mapa) < 0.7) uwagi.push("liczne ubytki darni");

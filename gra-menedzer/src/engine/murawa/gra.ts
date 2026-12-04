@@ -14,6 +14,7 @@ import { bramkoweMapy, jakoscMurawy, krokDnia, kosztZabiegu, minWysokoscSprzetu,
 import { cienTrybun, nowyGreenkeeper, nowyStanMurawy, uzupelnijStan } from "./stan";
 import { brakiMurawy, inspekcjaUefa, ocenaPoMeczu, ocenaSezonuAI, wOkresiePodgrzewania } from "./licencja";
 import { zarejestrujStanMurawy } from "./hak";
+import "./boiskoHak"; // korekta stanu boiska w dniu meczu z murawy klubu gracza (generatorPogody/boisko.ts)
 import type { Greenkeeper, KluczSprzetu, KontekstMurawy, PogodaMurawy, RodzajProjektu, RodzajZabiegu, StanMurawy, TrybPodgrzewania, UstawieniaKoszenia, ZdarzenieMurawy } from "./typy";
 
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); };

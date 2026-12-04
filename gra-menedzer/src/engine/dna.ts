@@ -140,7 +140,8 @@ function odwiedzOsoby(s: object, lista: ({ dna?: number } | undefined)[] | undef
     && odwiedz(st.dyscyplina?.osoby, 0) // składy orzekające (generatorDyscypliny) — DNA z trwałego id
     && odwiedz(st.zycieKlubu?.osoby, 0) // ludzie klubu gracza (generatorZyciaKlubu) — DNA z trwałego id
     && odwiedz(st.lista2Reszta?.akademia?.trenerzy, 0) // trenerzy akademii (lista2Reszta, licencje #161) — DNA z nowaTozsamosc
-    && odwiedz(st.poprawki?.siecSkautow, 0) && odwiedz(st.poprawki?.rynekSkautow, 0)); // sieć skautów klubu gracza i rynek skautów (poprawkiGracza) — DNA z trwałego id
+    && odwiedz(st.poprawki?.siecSkautow, 0) && odwiedz(st.poprawki?.rynekSkautow, 0) // sieć skautów klubu gracza i rynek skautów (poprawkiGracza) — DNA z trwałego id
+    && odwiedz((st as { murawa?: { greenkeeper?: unknown; ludzie?: unknown } }).murawa?.greenkeeper, 0) && odwiedz((st as { murawa?: { ludzie?: unknown } }).murawa?.ludzie, 0)); // greenkeeper i pomocnicy (engine/murawa) — DNA z trwałego id // sieć skautów klubu gracza i rynek skautów (poprawkiGracza) — DNA z trwałego id
 }
 
 /**

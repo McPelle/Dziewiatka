@@ -86,7 +86,7 @@ export function nowyStanMurawy(k: Klub, nr: number, sezon: number, wymiary: { dl
     wymiary,
     sprzet: sprzetSzczebla(poziom, z),
     koszenie: { wzor: naw === "sztuczna" ? "brak" : ws.wzor, pasy: ws.pasy, wysokoscMm: typ, logo: false, naTydzien: poziom <= 2 ? 5 : poziom <= 4 ? 3 : poziom <= 6 ? 2 : 1 },
-    plan: { nawozenie: poziom <= 2 ? "intensywne" : poziom <= 5 ? "standard" : poziom <= 7 ? "oszczedne" : "brak", nawadnianie: poziom <= 3 ? "standard" : poziom <= 6 ? "oszczedne" : "brak", oprysk: poziom <= 4,
+    plan: { nawozenie: poziom <= 2 ? "intensywne" : poziom <= 5 ? "standard" : poziom <= 8 ? "oszczedne" : "brak", nawadnianie: poziom <= 3 ? "standard" : poziom <= 6 ? "oszczedne" : "brak", oprysk: poziom <= 4,
       trening: (k.obiekty?.baza ?? 0) >= 1 || poziom <= 2 ? "rozruch" : "glowne", auto: true, polewaniePrzedMeczem: poziom <= 3, logoNaWielkieMecze: poziom <= 2 },
     wysokosc: typ + 6, gestosc: poziom <= 2 ? 0.95 : poziom <= 4 ? 0.88 : poziom <= 6 ? 0.8 : 0.7,
     korzenie: poziom <= 2 ? 95 : 70, wilgoc: 0.45, azot: poziom <= 3 ? 0.65 : 0.4, filc: poziom <= 3 ? 6 : 12, zbicie: poziom <= 3 ? 0.1 : 0.28,

@@ -4,6 +4,7 @@
 import { dolina, gorskie, kotlina, mrozne, nadmorskie } from "../../data/geografiaPogody"; // nie z ../pogoda — cykl pogoda ↔ generatorPogody
 import type { Klub } from "../types";
 import { losZ, wez } from "./los";
+import { stanBoiskaTreninguMurawy } from "../murawa/hak";
 import type { KodPogody, Miejsce, PogodaDnia, StanBoiska, Szczebel } from "./typy";
 import { wMiejscowosci } from "../audyt2026/miejsce";
 
@@ -67,6 +68,7 @@ function ostatnieDni(miasto: string, data: Date, woj: string | undefined, ile: n
 
 /** Stan głównego boiska treningowego klubu. */
 export function stanBoiska(k: Klub, data: Date, pog: PogodaDnia): StanBoiska {
+  const mur = stanBoiskaTreninguMurawy(k); if (mur) return mur; // engine/murawa: płyta stadionu klubu gracza (śnieg, mróz, zalanie, łysiny)
   const murawa = k.murawa ?? (k.poziom <= 2 ? "podgrzewana" : "naturalna");
   const o = ostatnieDni(k.miasto, data, k.woj, 3);
   const m = data.getMonth();

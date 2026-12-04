@@ -66,3 +66,15 @@ export function widokMurawyNazwy(nazwa: string): WidokMurawy | null {
   const k = s.kluby[s.mojKlub]; if (!k || k.nazwa !== nazwa) return null;
   return widokMurawy(s, k.id);
 }
+
+/** Stan głównego boiska treningowego z murawy (gdy klub trenuje na płycie stadionu — III liga i niżej bez bazy). */
+export function stanBoiskaTreninguMurawy(k: { id: string; poziom: number; obiekty?: { baza?: number } }): { kod: "dobry" | "twardy" | "grzaski" | "zalany" | "zasniezony" | "zmrozony"; opis: string } | null {
+  const st = stanMurawyKlubu(_stan, k.id); if (!st || k.poziom <= 3 || (k.obiekty?.baza ?? 0) >= 1 || st.nawierzchnia === "sztuczna") return null;
+  if (st.snieg >= 3) return { kod: "zasniezony", opis: `płyta pod ${Math.round(st.snieg)} cm śniegu` };
+  if (st.zamarznieta) return { kod: "zmrozony", opis: "zmarznięta płyta — greenkeeper prosi, żeby po niej nie biegać (kruszą się źdźbła)" };
+  if (st.zalanie > 0.35) return { kod: "zalany", opis: "woda stoi na płycie — drenaż nie nadąża" };
+  const j = jakoscMurawy(st, k.poziom);
+  if (j < 40) return { kod: "twardy", opis: `zniszczona płyta (${Math.round(sredniaMapy(st.mapa) * 100)}% trawy) — łyse pola karne, piłka skacze` };
+  if (st.wilgoc > 0.8) return { kod: "grzaski", opis: "nasiąknięta płyta — korki zostawiają dziury" };
+  return null;
+}

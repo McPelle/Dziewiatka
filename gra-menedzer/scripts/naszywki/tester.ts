@@ -127,7 +127,9 @@ function kariera() {
       const nm = naszywkaMeczu(s, { poziom: p }, id);
       const gl = nm.naszywki.find((n) => n.miejsce === "rekawPrawy"); const sl = nm.naszywki.find((n) => n.miejsce === "sliniak");
       linia(`    ${s.sezon}/${String(s.sezon + 1).slice(2)} ${String(p).padStart(2)} ${nm.rozgrywki.nazwa.padEnd(46)} rękaw: ${(gl?.nazwa ?? "—").padEnd(52)} śliniak: ${sl ? sl.nazwa : "—"}${kom ? "  📨" : ""}`);
-      if (kluczePoziomow.has(p)) ok(kluczePoziomow.get(p) === nm.klucz, `poziom ${p}: inny zestaw po powrocie`); else kluczePoziomow.set(p, nm.klucz);
+      // zestaw ligi bez naszywek okolicznościowych (jubileusz klubu przypada w jednym konkretnym sezonie)
+      const kl = nm.klucz.split("|").filter((x) => !/^(jubileusz|11listopada)/.test(x)).join("|");
+      if (kluczePoziomow.has(p)) ok(kluczePoziomow.get(p) === kl, `poziom ${p}: inny zestaw po powrocie`); else kluczePoziomow.set(p, kl);
       if (i > 0) ok((nm.klucz !== poprz) === !!kom, `sezon ${s.sezon}: komunikat ${kom ? "bez zmiany" : "brak mimo zmiany"} (${poprz} → ${nm.klucz})`);
       if (i > 0 && p <= 4) ok(nm.klucz !== poprz, `poziom ${p}: naszywka nie zmieniła się po awansie/spadku`);
       poprz = nm.klucz;

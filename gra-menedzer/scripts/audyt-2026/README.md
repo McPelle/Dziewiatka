@@ -29,3 +29,18 @@ Przywraca znaki w `assets/rostery-pelne.json` (Transfermarkt bywa bez „ł/ą/�
 imię+nazwisko po złożeniu znaków do pisowni z 90minut.pl (cache lokalny, ISO-8859-2/UTF-8) lub Wikipedii (uczciwy UA,
 cache `AUDYT_CACHE`, odstęp, obsługa 429). Uruchamiać PO każdej przebudowie `rostery-pelne.json` (`scripts/dane/kadry-tm-zbuduj.py`).
 Prawdziwe kariery (`generatorKarier/realne.ts`) mają też zapasowe dopasowanie bez znaków.
+
+## fuzzer.ts — zrzut wszystkich tekstów
+`AUDYT_ZRZUT=plik.txt npx tsx scripts/audyt-2026/fuzzer.ts …` zapisuje wszystkie unikalne teksty kariery (do czytania pod kątem realiów
+i odmiany — np. `grep -P ' z S[tw]'` łapie brak „ze”).
+
+## cudzyslow.ts — polskie cudzysłowy w literałach
+```
+npx tsx scripts/audyt-2026/cudzyslow.ts [--zapisz] plik.ts …
+```
+„tekst" → „tekst” wyłącznie w literałach znalezionych parserem TypeScript (kod i komentarze bez zmian).
+
+## Pomocniki odmiany (silnik)
+- `odm(n, "mecz", "mecze", "meczów")` (`engine/losuj.ts`) — liczba + forma.
+- `zKlubem` / `zKlubu` / `zZe` / `bierOsoby` (`engine/odmiana.ts`) — „ze Stalą”, „ze Stali”, „ze Szymonem”, „o Michała Kozajdę”.
+- `wMiejscowosci` / `zMiejscowosci` / `doMiejscowosci` (`engine/audyt2026/miejsce.ts`) — „w Krasiejowie”, „z Opola”; niepewna odmiana → „w miejscowości X”.

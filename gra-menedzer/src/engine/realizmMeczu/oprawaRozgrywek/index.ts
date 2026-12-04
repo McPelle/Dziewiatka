@@ -48,7 +48,8 @@ export function fazaUefaOprawy(nazwa: string): FazaUefaOprawy {
 /** ZPN rozgrywek wojewódzkich meczu: województwo gospodarza, potem ścieżka gracza. */
 function zpnMeczu(s: StanGry, m: MeczO): DaneZpn {
   const k = s.kluby[m.dom.klubId], g = s.kluby[m.gosc.klubId];
-  return zpnWoj(k ? wojKlubu(k) : undefined) ?? zpnWoj(g ? wojKlubu(g) : undefined) ?? zpnZnany(s.sciezka) ?? zpnGracza(s);
+  const woj = (x: typeof k) => { try { return x ? x.woj ?? wojKlubu(x) : undefined; } catch { return x?.woj; } }; // dane przynależności mogą być jeszcze niewczytane
+  return zpnWoj(woj(k)) ?? zpnWoj(woj(g)) ?? zpnZnany(s.sciezka) ?? zpnGracza(s);
 }
 
 /** Tożsamość rozgrywek KONKRETNEGO meczu (liga gospodarza / runda pucharu / faza UEFA). */
@@ -157,7 +158,7 @@ function realizator(s: StanGry, m: MeczO & Partial<Pick<MeczLive, "transmisja">>
   const ek = m.transmisja?.ekipa; const kd = s.kluby[m.dom.klubId];
   if ((r === "tv" || r === "tv_lekka") && ek && (ek.medium === "tv" || ek.medium === "region")) return ek.stacja;
   if (r === "tv" || r === "tv_lekka") return m.puchar?.transmisja && !/platforma/i.test(m.puchar.transmisja) ? m.puchar.transmisja : "Kanał Stadion";
-  if (r === "stream_zpn") return t.rodzaj === "pucharPolski" ? "platforma wideo związku" : `kanał wideo ${(z ?? zpnWoj(kd ? wojKlubu(kd) : undefined))?.dop ?? "związku"}`;
+  if (r === "stream_zpn") return t.rodzaj === "pucharPolski" ? "platforma wideo związku" : `kanał wideo ${(z ?? zpnWoj(kd?.woj))?.dop ?? "związku"}`;
   if (r === "stream_klub") return `stream klubowy ${kd?.nazwa ?? ""}`.trim();
   return `nagranie kibica (${kd?.miasto ?? "trybuna"})`;
 }

@@ -34,7 +34,7 @@ export interface Ustroj {
   opp: boolean;                 // organizacja pożytku publicznego (1,5% podatku)
   skladki: boolean;             // składki członkowskie
   szczebel: SzczebelZycia;
-  gmina: { tys: number; typ: TypGminy; wies: boolean; rada: string; radaD: string; wlodarz: string; wlodarzD: string; urzad: string };
+  gmina: { tys: number; typ: TypGminy; wies: boolean; rada: string; radaD: string; wlodarz: string; wlodarzD: string; wlodarzN: string; urzad: string };
 }
 
 const _c = new Map<string, Ustroj>();
@@ -55,6 +55,7 @@ export function ustrojKlubu(s: StanGry, klubId: string): Ustroj | null {
     rada: wies ? "rada gminy" : "rada miasta", radaD: wies ? "rady gminy" : "rady miasta",
     wlodarz: wies ? "wójt" : mm || g.typ === "miasto_srednie" && g.tys < 100 ? "burmistrz" : "prezydent miasta",
     wlodarzD: wies ? "wójta" : mm || g.typ === "miasto_srednie" && g.tys < 100 ? "burmistrza" : "prezydenta miasta",
+    wlodarzN: wies ? "wójtem" : mm || g.typ === "miasto_srednie" && g.tys < 100 ? "burmistrzem" : "prezydentem miasta",
     urzad: wies ? "urząd gminy" : g.typ === "male_miasto" ? "urząd miasta i gminy" : "urząd miasta",
   };
   let forma: FormaKlubu;

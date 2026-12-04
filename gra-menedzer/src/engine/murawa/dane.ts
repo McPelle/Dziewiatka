@@ -101,7 +101,7 @@ export const KOLEJNOSC_SPRZETU: KluczSprzetu[] = ["rotacyjna", "traktorek", "beb
 /** Zabiegi: koszt bazowy za pełną płytę (~7 500 m²) i opis. Koszty materiałów; praca ludzi w pensjach. */
 export const ZABIEGI: Record<RodzajZabiegu, { nazwa: string; koszt: number; opis: string; ikona: string; sprzet?: KluczSprzetu[] }> = {
   koszenie: { nazwa: "koszenie", koszt: 60, opis: "paliwo i ostrzenie noży", ikona: "✂️" },
-  nawozenie: { nazwa: "nawożenie", koszt: 4_200, opis: "nawóz granulowany o spowolnionym działaniu (azot, potas)", ikona: "🌱", sprzet: ["rozsiewacz"] },
+  nawozenie: { nazwa: "nawożenie", koszt: 2_600, opis: "nawóz granulowany o spowolnionym działaniu (azot, potas)", ikona: "🌱", sprzet: ["rozsiewacz"] },
   nawadnianie: { nazwa: "nawadnianie", koszt: 420, opis: "ok. 5 mm wody na całą płytę", ikona: "💧" },
   wertykulacja: { nazwa: "wertykulacja", koszt: 1_800, opis: "nacięcie darni, wyczesanie filcu — trawa krzewi się gęściej", ikona: "🪮", sprzet: ["wertykulator"] },
   aeracja: { nazwa: "aeracja", koszt: 1_500, opis: "napowietrzenie i rozluźnienie zbitej gleby", ikona: "🕳", sprzet: ["aerator", "aeratorGleboki"] },

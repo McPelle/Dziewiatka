@@ -14,6 +14,7 @@ import { minPojemnoscLicencji, pojemnoscMeczowa } from "../licencjaKlubu";
 import { wymaganaLicencja } from "../licencje";
 import { KASA_START } from "../generatorFinansow/stawki";
 import { wydzial } from "../wydzialGier";
+import { brakiMurawy } from "../murawa/licencja";
 import { dataGry } from "../extranet";
 import type { StanGry } from "../types";
 import { przepisyStan, type LicencjaSezonu, type WynikLicencji } from "./typy";
@@ -40,6 +41,7 @@ export function brakiLicencyjne(s: StanGry): { infra: string[]; fin: string[]; p
   const min = minPojemnoscLicencji(k.poziom), ma = pojemnoscMeczowa(s, k);
   if (ma < min) infra.push(`stadion: ${ma.toLocaleString("pl-PL")} miejsc siedzących, wymóg ${min.toLocaleString("pl-PL")}`);
   if (k.poziom <= 2 && !k.oswietlenie && k.murawa !== "podgrzewana") infra.push("oświetlenie i podgrzewana murawa poniżej standardu szczebla");
+  if (s.murawa?.klubId === k.id) for (const b of brakiMurawy(s.murawa, k.poziom, s.murawa.pamiec.ostatniNr)) if (!(b.startsWith("podgrzewana murawa") && infra.some((x) => x.includes("podgrzewana")))) infra.push(b); // engine/murawa: wymiary, nawierzchnia, podgrzewanie z protokołem i okresem obowiązkowym
   if (k.kasa < 0) fin.push(`ujemne saldo klubu (${Math.round(k.kasa).toLocaleString("pl-PL")} zł) — brak zaświadczeń o niezaleganiu`);
   if ((wydzial(s).zaleglosci ?? 0) > 0) fin.push("zaległości wobec zawodników");
   const wym = wymaganaLicencja(k.poziom, s.ligi[k.poziom - 1]?.nazwa, s.sciezka);

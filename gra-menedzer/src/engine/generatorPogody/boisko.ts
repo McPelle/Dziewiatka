@@ -14,7 +14,13 @@ export interface ProfilBoiska {
   /** zaplecze do odśnieżania i pielęgnacji */ sprzet: "ciezki" | "podstawowy" | "brak";
   /** zraszacze (latem murawa nie wysycha na kamień) */ zraszanie: boolean;
   /** dostęp do zastępczego boiska ze sztuczną nawierzchnią w okolicy (orlik / boisko gminne) */ zastepczeSztuczne: boolean;
+  /** klub-gospodarz (do korekty z murawy klubu gracza — engine/murawa) */ klubId?: string;
 }
+
+/** Hak: korekta profilu i stanu boiska z modułu murawy (engine/murawa/boiskoHak.ts rejestruje się przy imporcie). */
+export interface KorektaBoiska { profil?: (klubId: string, pr: ProfilBoiska) => Partial<ProfilBoiska> | null; stan?: (pr: ProfilBoiska, poziom: number, b: StanBoiska) => StanBoiska }
+let _korekta: KorektaBoiska | null = null;
+export function zarejestrujKorekteBoiska(k: KorektaBoiska | null): void { _korekta = k; }
 
 export interface StanBoiska {
   kod: KodBoiska; nazwa: string; opis: string;
@@ -43,7 +49,9 @@ export function profilBoiska(klubId: string, poziom: number, murawa?: Nawierzchn
   if (naw === "sztuczna") drenaz = Math.max(drenaz, 0.72 + u(2) * 0.2);
   drenaz = Math.max(0.08, Math.min(0.99, drenaz));
   const sprzet = p <= 3 ? "ciezki" : p <= 6 ? (u(3) < 0.75 ? "podstawowy" : "ciezki") : u(3) < 0.45 ? "podstawowy" : "brak";
-  return { nawierzchnia: naw, drenaz, sprzet, zraszanie: p <= 4 || u(4) < 0.35, zastepczeSztuczne: naw !== "sztuczna" && (p >= 4 ? u(5) < 0.6 : u(5) < 0.3) };
+  const pr: ProfilBoiska = { nawierzchnia: naw, drenaz, sprzet, zraszanie: p <= 4 || u(4) < 0.35, zastepczeSztuczne: naw !== "sztuczna" && (p >= 4 ? u(5) < 0.6 : u(5) < 0.3), klubId };
+  const kor = _korekta?.profil?.(klubId, pr);
+  return kor ? { ...pr, ...kor } : pr;
 }
 
 const NAZWY: Record<KodBoiska, string> = {
@@ -59,6 +67,10 @@ const NAZWY: Record<KodBoiska, string> = {
  * @param odsniezone czy przed meczem odśnieżono płytę (akcja kibiców / firma)
  */
 export function stanBoiska(pr: ProfilBoiska, d: DzienPogody, poziom: number, odsniezone = false): StanBoiska {
+  const b = stanBoiskaPogody(pr, d, poziom, odsniezone);
+  return _korekta?.stan && pr.klubId ? _korekta.stan(pr, poziom, b) : b;
+}
+function stanBoiskaPogody(pr: ProfilBoiska, d: DzienPogody, poziom: number, odsniezone: boolean): StanBoiska {
   const naw = pr.nawierzchnia;
   // śnieg na płycie w chwili meczu: pokrywa z rana + część dzisiejszego opadu
   let snieg = Math.max(0, d.pokrywa - d.swiezySnieg * 0.5);

@@ -32,6 +32,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
   const [odtw, setOdtw] = useState(false);
   const { height: wys, width: szerOkna } = useWindowDimensions();
   const [szer, setSzer] = useState(szerOkna);
+  const [wysOkna, setWysOkna] = useState(wys);
   // scena tytułowa: 56% na dużych telefonach, mniej na niskich (iPhone SE) — przyciski i ustawienia mieszczą się na ekranie
   const wysSceny = Math.round(Math.min(wys * 0.46, Math.max(wys * 0.34, wys - 470)));
   const [biuro, setBiuro] = useState(() => typeof window !== "undefined" && window.localStorage?.getItem("dz_biuro") !== "0");
@@ -53,12 +54,13 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
   const yPasek = zwin + H_MIN / 2; // środek paska we współrzędnych sceny (scena przesunięta o −zwin)
   const przew = useRef(new Animated.Value(0)).current;
   const it = (wy: number[]) => przew.interpolate({ inputRange: [0, zwin], outputRange: wy, extrapolate: "clamp" });
+  const it3 = (wy: number[]) => przew.interpolate({ inputRange: [0, zwin * 0.45, zwin], outputRange: wy, extrapolate: "clamp" });
   const naPrzewin = Animated.event([{ nativeEvent: { contentOffset: { y: przew } } }], { useNativeDriver: Platform.OS !== "web" });
   return (
-    <View style={{ flex: 1, backgroundColor: K.tlo, overflow: "hidden" }} onLayout={(e) => setSzer(e.nativeEvent.layout.width)}>
+    <View style={{ flex: 1, backgroundColor: K.tlo, overflow: "hidden" }} onLayout={(e) => { setSzer(e.nativeEvent.layout.width); setWysOkna(e.nativeEvent.layout.height); }}>
       {/* PRZYCISKI — własny obszar przewijania pod sceną; górny margines = wysokość sceny */}
-      <Animated.ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: wysSceny }} onScroll={naPrzewin} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-      <View style={{ padding: 18, paddingBottom: 34, flexGrow: 1, justifyContent: "center", ...web({ paddingBottom: "calc(34px + env(safe-area-inset-bottom, 0px))" }) }}>
+      <Animated.ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: wysSceny, minHeight: wysOkna + zwin /* zawsze da się zwinąć scenę do paska */ }} onScroll={naPrzewin} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
+      <View style={{ padding: 18, paddingBottom: 34, flexGrow: 1, justifyContent: "flex-start", ...web({ paddingBottom: "calc(34px + env(safe-area-inset-bottom, 0px))" }) }}>
         {klub ? (
           <Pressable onPress={naKontynuuj} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", opacity: pressed ? 0.96 : 1, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: "0 6px 0 #9c6a07, 0 16px 30px rgba(0,0,0,0.5), 0 0 24px rgba(255,206,71,0.35), inset 0 2px 0 rgba(255,255,255,0.75)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
             <View style={{ padding: 3 }}><Herb klub={klub} rozmiar={36} /></View>
@@ -151,7 +153,9 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         </View>
         {/* logo gry (Inkscape): tarcza z „9” i napis — w pełnej scenie jedno pod drugim, w pasku obok siebie */}
         <Animated.Image pointerEvents="none" source={{ uri: LOGO_TARCZA }} resizeMode="contain" style={{ position: "absolute", width: 132, height: hT, left: szer / 2 - 66, top: yT - hT / 2, transform: [{ translateX: it([0, -razem / 2 + wT / 2]) }, { translateY: it([0, yPasek - yT]) }, { scale: it([1, skT]) }] }} />
-        <Animated.Image pointerEvents="none" source={{ uri: LOGO_NAPIS }} resizeMode="contain" style={{ position: "absolute", width: 300, height: hN, left: szer / 2 - 150, top: yN - hN / 2, transform: [{ translateX: it([0, razem / 2 - wN / 2]) }, { translateY: it([0, yPasek - yN]) }, { scale: it([1, skN]) }] }} />
+        {/* napis: pełny gaśnie w pierwszej części zwijania (tarcza przejeżdża nad pustym miejscem), w pasku pojawia się mały obok tarczy */}
+        <Animated.Image pointerEvents="none" source={{ uri: LOGO_NAPIS }} resizeMode="contain" style={{ position: "absolute", width: 300, height: hN, left: szer / 2 - 150, top: yN - hN / 2, opacity: it3([1, 0, 0]), transform: [{ translateY: it([0, zwin * 0.3]) }, { scale: it3([1, 0.82, 0.82]) }] }} />
+        <Animated.Image pointerEvents="none" source={{ uri: LOGO_NAPIS }} resizeMode="contain" style={{ position: "absolute", width: wN, height: hN * skN, left: szer / 2 + razem / 2 - wN, top: yPasek - (hN * skN) / 2, opacity: it3([0, 0, 1]) }} />
         {/* miękkie wygaszenie górnej krawędzi listy pod sceną */}
         <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: wysSceny, height: 26, ...web({ backgroundImage: "linear-gradient(180deg, rgba(7,12,20,0.95) 0%, rgba(7,12,20,0) 100%)" }) }} />
       </Animated.View>
