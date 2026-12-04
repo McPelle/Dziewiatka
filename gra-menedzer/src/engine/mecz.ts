@@ -1,4 +1,5 @@
 import { sedziaOdsuniety } from "./wydzialGier";
+import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
 import { KALIBRACJA, minutaGolu, udzialGoliDo, zSzczebla } from "./kalibracja";
 import { bonusTrudnosci } from "./osiagniecia";
 import { los, losInt, poisson, szansa, wybierz, wybierzWazone } from "./losuj";
@@ -35,7 +36,7 @@ import { szczebelRegionalny, zpnSciezki } from "./zpn";
 
 /** Czy zawodnik jest Polakiem lub obywatelem UE/EOG (brak limitu). */
 export function czyUE(z: Zawodnik): boolean {
-  return !z.kraj || (narodowoscKraju(z.kraj)?.ue ?? true);
+  return !z.kraj || (narodowoscKraju(z.kraj)?.ue ?? true) || maObywatelstwoPolskie(z); // lista 2 #8: z polskim obywatelstwem = obywatel UE
 }
 /** Limit zawodników SPOZA UE/EOG jednocześnie na boisku (2026/27): Ekstraklasa — bez limitu (uchwała VI/77 art. 9.3);
  *  Betclic 1.–3. Liga — 2 (VI/78 art. 6); IV liga i niżej — wg regulaminu ZPN (Ukraińcy nie są liczeni do limitu). */
@@ -536,13 +537,14 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const nazwaL = s.ligi[poziomD - 1]?.nazwa ?? "";
     const wymM = wymogMlodziezowca(poziomD, s.sciezka, nazwaL);
     const limUE = limitSpozaUE(poziomD, s.sciezka, nazwaL);
-    const ileMl = () => linia.filter((id) => s.zawodnicy[id] && jestMlodziezowcem(s.zawodnicy[id])).length;
+    const mlD = (z: Zawodnik) => liczySieJakoMlodziezowiec(z, poziomD, s.sciezka); // lista 2 #15: obywatelstwo / szkolony w PZPN wg szczebla
+    const ileMl = () => linia.filter((id) => s.zawodnicy[id] && mlD(s.zawodnicy[id])).length;
     const ileSpoza = () => linia.filter((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]) && !(poziomD >= 5 && s.zawodnicy[id].kraj === "Ukraina")).length;
     const wejdzie = (zaId: string, minChc: number, powod: "kontuzja" | "przerwa" | "zmeczenie" | "kartka" | "ofensywa" | "czas"): boolean => {
       if (sloty <= 0) return false;
       const out = s.zawodnicy[zaId]; const i = linia.indexOf(zaId); if (!out || i < 0) return false;
-      const musiMl = wymM > 0 && jestMlodziezowcem(out) && ileMl() <= wymM;
-      const ok = (b: Zawodnik) => (!musiMl || jestMlodziezowcem(b)) && (czyUE(b) || (poziomD >= 5 && b.kraj === "Ukraina") || !czyUE(out) || ileSpoza() < limUE);
+      const musiMl = wymM > 0 && mlD(out) && ileMl() <= wymM && !(out.poz === "BR" && powod === "kontuzja"); // VI/78 art. 5 ust. 4 lit. d: kontuzjowanego bramkarza-młodzieżowca może zastąpić bramkarz-niemłodzieżowiec
+      const ok = (b: Zawodnik) => (!musiMl || mlD(b)) && (czyUE(b) || (poziomD >= 5 && b.kraj === "Ukraina") || !czyUE(out) || ileSpoza() < limUE);
       let idx = -1;
       if (out.poz === "BR") idx = bench.findIndex((b) => b.poz === "BR" && ok(b));
       else {

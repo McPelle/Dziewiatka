@@ -1,4 +1,6 @@
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
+import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
+import { ZPN_MLODZIEZOWIEC_SZKOLONY } from "./lista2Reszta/mlodziezowiec";
 import { noweDna, zapewnijDna } from "./dna";
 import { OBIEKTY_OSM } from "../data/stadionyOsm";
 import { ustawHakKariery, zasiejRejestr } from "./rejestrTransferow";
@@ -883,12 +885,18 @@ export function jestMlodziezowcem(z: Zawodnik): boolean {
   const [d, m] = dataUrodzenia(z, 2000 + z.wiek).split(".").map(Number); // rok nieistotny — liczy się dzień i miesiąc
   return !(m > 7 || (m === 7 && d > 1));
 }
-/** Czy zawodnik spełnia wymóg młodzieżowca na danym szczeblu (1. Liga i ZZPN — tylko obywatele polscy). */
+/** Czy zawodnik spełnia wymóg młodzieżowca na danym szczeblu. Lista 2 #15 (engine/lista2Reszta/mlodziezowiec.ts):
+ *  1., 2. i 3. Liga — tylko obywatele polscy (także z podwójnym obywatelstwem; uchwała PZPN VI/78 art. 5 ust. 4 lit. a);
+ *  ZPN — wg regulaminu: obywatel polski albo (PZPN Rzeszów, K-PZPN, WZPN) cudzoziemiec szkolony w klubach PZPN. */
 export function liczySieJakoMlodziezowiec(z: Zawodnik, poziom: number, sciezka?: string): boolean {
   if (!jestMlodziezowcem(z)) return false;
-  const polak = !z.kraj || z.kraj === "Polska";
-  if (poziom === 2 && !polak) return false;
-  if (poziom >= 5 && zpnSciezki(sciezka).mlodziezowiecPolak && !polak) return false;
+  const polak = maObywatelstwoPolskie(z);
+  if (poziom >= 2 && poziom <= 4 && !polak) return false;
+  if (poziom >= 5 && !polak) {
+    const zp = zpnSciezki(sciezka);
+    if (ZPN_MLODZIEZOWIEC_SZKOLONY.has(zp.kod)) return !!z.szkolonyPZPN;
+    if (zp.mlodziezowiecPolak) return false;
+  }
   return true;
 }
 /** Wymagana liczba młodzieżowców na boisku (2026/27): Ekstraklasa 0 (program „Młodzieżowiec 2.0” — tylko nagrody),

@@ -23,8 +23,10 @@ const OBS = (f: string) => f in BEZ || f in DZW;
 
 const SAM = "aeiouyóąę";
 // „i” niezgłoskotwórcze po spółgłosce przed samogłoską — jak w espeak-ng: Cj albo Cʲ
-const I_J: Record<string, string> = { b: "bj", m: "mj", f: "fj", l: "lj", r: "rj", t: "tj", d: "dj", h: "xj", ch: "xj" };
-const I_MIEKKIE: Record<string, string> = { p: "pʲ", w: "vʲ", k: "kʲ", g: "ɡʲ", "ł": "wʲ", sz: "ʃʲ", cz: "tʃʲ", "ż": "ʒʲ", j: "jʲ", n: "ɲʲ" };
+const I_J: Record<string, string> = { b: "bj", f: "fj", l: "lj", r: "rj", t: "tj", d: "dj", h: "xj", ch: "hj", v: "vj" };
+const I_MIEKKIE: Record<string, string> = { p: "pʲ", w: "vʲ", m: "mʲ", k: "kʲ", g: "ɡʲ", "ł": "wʲ", sz: "ʃʲ", cz: "tʃʲ", "ż": "ʒʲ", j: "jʲ", n: "ɲʲ" };
+// zapożyczenia z „-ia/-ią/-ię/-ii/-io” na końcu wyrazu (Legia, Olimpia, Lechia, Tarnovia): zawsze Cj
+const I_J_KONCOWE: Record<string, string> = { p: "p", w: "v", m: "m", k: "k", g: "ɡ" };
 // spółgłoska + „i” zgłoskotwórcze
 const I_SYL: Record<string, string> = { b: "bʲ", g: "ɡʲ", t: "tʲ", d: "dʲ", h: "ç", ch: "ç", n: "ɲ" };
 const PROSTE: Record<string, [string, Typ]> = {
@@ -58,6 +60,7 @@ function gloski(w: string): Gl[] {
     else if (d2 === "ch" || d2 === "cz" || d2 === "sz" || d2 === "dż" || d2 === "dź" || d2 === "dz") { g = d2; dl = 2; }
     else if (d2 === "rz" && w[i + 2] !== "i") { g = "rz"; dl = 2; }
     else if (c === "x") { pushK("k", "O"); pushK("s", "O"); i++; continue; }
+    else if (c === "c" && (w[i + 1] === "r" || w[i + 1] === "t" || (i === 0 && /^con[ckst]/.test(w)))) { pushK("k", "O"); i++; continue; } // Cracovia, Victoria, Concordia
     const po = w[i + dl], po2 = w[i + dl + 1];
     // ci/si/zi/ni/dzi
     if (g === "dzi" || ((g === "c" || g === "s" || g === "z" || g === "n") && po === "i")) {
@@ -70,7 +73,10 @@ function gloski(w: string): Gl[] {
     }
     if (po === "i" && sam(po2)) {
       // spółgłoska + i + samogłoska: Cj albo Cʲ (konwencja espeak-ng)
-      if (I_J[g]) { pushK(g === "ch" || g === "h" ? "x" : PROSTE[g][0], g === "l" || g === "r" || g === "m" ? "S" : "O"); pushK("j", "S"); i += dl + 1; continue; }
+      const koncowe = /^(a|ą|ę|i|o|om|ach|ami)$/.test(w.slice(i + dl + 1)) && i > 0;
+      if (koncowe && I_J_KONCOWE[g]) { pushK(I_J_KONCOWE[g], g === "m" ? "S" : "O", { wz: g === "w" }); pushK("j", "S"); i += dl + 1; continue; }
+      if (I_J[g]) { pushK(g === "ch" ? "h" : g === "h" ? "x" : PROSTE[g][0], g === "l" || g === "r" ? "S" : "O"); pushK("j", "S"); i += dl + 1; continue; }
+      if (g === "m" && i > 0) { pushK("m", "S"); pushK("j", "S"); i += dl + 1; continue; } // Kamień, Sandomierz: mj; na początku: mʲ (miasto)
       const mm = I_MIEKKIE[g];
       if (mm) { pushK(mm, g === "ł" || g === "j" || g === "n" ? "S" : "O", { wz: g === "w" }); i += dl + 1; continue; }
     }
@@ -83,7 +89,8 @@ function gloski(w: string): Gl[] {
       case "dż": pushK("dʒ", "O"); break;
       case "dź": pushK("dʑ", "O"); break;
       case "dz": pushK("dʑ", "O", { twardeDz: true }); break; // espeak-ng „pl” zapisuje dz jako dʑ — model uczył się tej konwencji
-      default: { const p = PROSTE[g]; if (p) pushK(p[0], p[1], { wz: g === "w" }); }
+      case "n": pushK(/^(k|g|ch)/.test(w.slice(i + 1)) && !/^(ki|gi)[aeouóąę]/.test(w.slice(i + 1)) ? "ŋ" : "n", "S"); break; // bank, ręka → ŋ
+      default: { const p = PROSTE[g]; if (p) pushK(p[0], p[1], { wz: g === "w" || g === "v" }); }
     }
     i += dl;
   }
@@ -112,7 +119,7 @@ function nosowe(g: Gl[]): Gl[] {
   return out;
 }
 
-const SLOWA_BEZ_AKCENTU = new Set(["na", "do", "i", "a", "o", "u", "się", "sie", "to", "jest", "przy", "nie", "dla", "ten", "od", "nad", "pod", "czy", "mi", "ci", "go", "mu", "ze", "we", "po", "za", "przez", "bez", "jak", "by", "że", "ją", "je", "tej", "tym", "też", "już", "tak", "co", "kto"]);
+const SLOWA_BEZ_AKCENTU = new Set(["na", "do", "i", "a", "o", "u", "się", "sie", "to", "jest", "przy", "nie", "dla", "ten", "od", "nad", "pod", "czy", "mi", "ci", "go", "mu", "ze", "we", "po", "za", "przez", "bez", "jak", "by", "że", "ją", "je", "tej", "tym", "też", "już", "tak", "co", "kto", "im", "ich", "jej", "mnie", "się"]);
 // Część z listy espeak akcentuje (przez, bez, że, już, tak, co, kto, jak…) — te zostawiamy z akcentem:
 for (const w of ["przez", "bez", "że", "już", "tak", "co", "kto", "jak", "by", "ją", "je", "tej", "tym", "też", "po", "za"]) SLOWA_BEZ_AKCENTU.delete(w);
 
@@ -121,7 +128,7 @@ function sylabaAkcentu(w: string, n: number): number {
   if (n <= 1) return 0;
   if (n >= 3 && /(liśmy|liście|łyśmy|łyście|libyśmy)$/.test(w)) return n - 3;
   if (n >= 4 && /(łbym|łabym|łbyś|łabyś|łby|łaby|łoby|liby|łyby)$/.test(w)) return n - 3;
-  if (n >= 3 && /[^aeiouy](yk|ik)(a|i|ę|ą|om|ami|ach|ę)$/.test(w) && !/(czyk|szyk|ówk|kik)/.test(w)) return n - 3;
+  if (n >= 3 && /(tyka|mika|chnika|ryka|zyka)$/.test(w) && !/(ryzyka|języka)$/.test(w)) return n - 3; // matematyka, ceramika, technika, Ameryka
   return n - 2;
 }
 
@@ -132,7 +139,8 @@ function dzwiecznosc(fraza: Wyraz[]) {
   // 1) postępowe: w / rz po bezdźwięcznej w obrębie wyrazu → f / ʃ
   for (const w of fraza) for (let k = 1; k < w.g.length; k++) {
     const u = w.g[k], p = w.g[k - 1];
-    if ((u.wz || u.rz) && OBS(p.f) && !dzwieczna(p.f)) u.f = BEZ[u.f] ?? u.f;
+    const pp = p.f === "r" && k > 1 ? w.g[k - 2] : p; // trwa → trfa
+    if ((u.wz || u.rz) && OBS(pp.f) && !dzwieczna(pp.f)) u.f = BEZ[u.f] ?? u.f;
   }
   // 2) wsteczne (od końca frazy), także przez granicę wyrazu; w (v) przezroczyste wewnątrz wyrazu
   let stan: "d" | "b" | null = null; // dźwięczność następnego obstruenta
@@ -144,9 +152,10 @@ function dzwiecznosc(fraza: Wyraz[]) {
       const u = g[k];
       if (!OBS(u.f)) { stan = null; continue; }
       const wyglos = k === g.length - 1;
-      if (stan === null) { if (wyglos) u.f = BEZ[u.f] ?? u.f; }
+      const bezdz = (x: Gl) => (x.twardeDz && x.f === "dʑ" ? "ts" : BEZ[x.f] ?? x.f);
+      if (stan === null) { if (wyglos) u.f = bezdz(u); }
       else if (stan === "d") { if (!u.wz || !wyglos) u.f = DZW[u.f] ?? u.f; }
-      else u.f = BEZ[u.f] ?? u.f;
+      else u.f = bezdz(u);
       // w (v) w środku wyrazu nie udźwięcznia poprzedzającej (obwód, odwaga), ale na początku wyrazu tak (espeak: „Śląsk Wrocław”)
       if (u.wz && dzwieczna(u.f) && k > 0) continue;
       stan = dzwieczna(u.f) ? "d" : "b";
@@ -156,7 +165,7 @@ function dzwiecznosc(fraza: Wyraz[]) {
 
 /** Fonemy (ciąg IPA jak z espeak-ng) dla jednego zdania już znormalizowanego (same słowa i interpunkcja). */
 export function fonemyZdania(zdanie: string): string {
-  const tokeny = zdanie.toLowerCase().match(/[a-ząćęłńóśźżqvx]+|[,.!?;:]/g) ?? [];
+  const tokeny = zdanie.toLowerCase().replace(/pierwsz/g, "piersz").match(/[a-ząćęłńóśźżqvx]+|[,.!?;:]/g) ?? [];
   const wyrazy: Wyraz[] = [];
   for (let k = 0; k < tokeny.length; k++) {
     const t = tokeny[k];
@@ -182,10 +191,10 @@ export function fonemyZdania(zdanie: string): string {
     const nast = scal[k + 1];
     const nieJedno = slowo === "nie" && !w.znak && nast && nast.g.filter((u) => u.t === "V").length === 1 && !SLOWA_BEZ_AKCENTU.has(nast.tekst);
     const akcent = n === 0 || (SLOWA_BEZ_AKCENTU.has(slowo) && !nieJedno && !(slowo === "go" && w.znak)) ? -1 : sylabaAkcentu(slowo, n);
-    const pob = n >= 4 && akcent > 1 ? 0 : -1;
+    const pob = (j: number) => n >= 4 && akcent > 1 && j % 2 === 0 && j <= akcent - 2; // akcent poboczny: 1., 3.… sylaba
     for (let i = 0; i < g.length; i++) {
       const j = v.indexOf(i);
-      if (j >= 0 && j === akcent) s += "ˈ"; else if (j >= 0 && j === pob) s += "ˌ";
+      if (j >= 0 && j === akcent) s += "ˈ"; else if (j >= 0 && pob(j)) s += "ˌ";
       s += g[i].f;
     }
     if (nieJedno && nast) {

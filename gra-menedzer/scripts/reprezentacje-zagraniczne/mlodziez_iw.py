@@ -140,5 +140,6 @@ if __name__ == "__main__":
                 r.append(f"https://{jez}.wikipedia.org/wiki/{urllib.parse.quote(cel.replace(' ', '_'))}")
                 wyn.setdefault(kod, {}).setdefault(kat, []).append(r); n += 1
         print(jez, len(tyt), "artykułów, zawodników razem", n, flush=True)
+        json.dump(wyn, open(f"{B}/mlodziez_iw.json", "w"), ensure_ascii=False)   # zapis po każdym języku (przerwanie nie gubi wyników)
     json.dump(wyn, open(f"{B}/mlodziez_iw.json", "w"), ensure_ascii=False)
     print("zapisano", n)
