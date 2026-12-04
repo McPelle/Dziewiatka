@@ -9,7 +9,7 @@ import { Ikona } from "./Ikona";
 import { TloStadion } from "./TloStadion";
 import { grafika3D } from "./leniwe/grafika";
 import { Biuro3D, Stadion3DMenu } from "./leniwe/trojwymiar"; // 3D ładowane po pokazaniu menu
-import { LOGO_NAPIS, LOGO_NAPIS_WH, LOGO_TARCZA, LOGO_TARCZA_WH } from "./zasoby/logo";
+import { LOGO_NAPIS, LOGO_NAPIS_WH } from "./zasoby/logo";
 import type { Klub } from "../engine/types";
 
 const KLUB_DEMO = { id: "demo", nazwa: "Dziewiątka", pojemnosc: 9000, poziom: 2, obiekty: { zadaszenie: 2, telebim: 1 }, oswietlenie: true, murawa: "naturalna", miasto: "", renoma: 0.6 } as unknown as Klub;
@@ -19,6 +19,7 @@ import { nastepnaCiekawostka as losowaCiekawostka } from "./menu/ciekawostkiLado
 import { dzwiekiWlaczone, muzykaWlaczona, startMuzyki, ustawDzwieki, ustawMuzyke } from "./muzyka";
 import { Odtwarzacz } from "./Odtwarzacz";
 import { okazjeDnia } from "./menu/poraDnia";
+import { TarczaZywa } from "./menu/TarczaZywa";
 
 // Ekran tytułowy „DZIEWIĄTKA” — wektorowa scena stadionowa w tle, herb, nazwa i przyciski.
 export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, naSzybki, naWyzwania }: { stan: StanGry | null; meta?: { nazwa: string; herb?: string; liga: string; sezon: number } | null; czeka?: boolean; naKontynuuj: () => void; naNowa: () => void; naWczytaj: () => void; naSzybki?: () => void; naWyzwania?: () => void }) {
@@ -50,7 +51,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(5,8,14,0.35)", ...web({ backgroundColor: "transparent", backgroundImage: "linear-gradient(180deg, #05080e 0%, rgba(5,8,14,0.92) 14%, rgba(5,8,14,0.55) 30%, rgba(5,8,14,0.3) 48%, rgba(5,8,14,0.38) 100%)" }) }} />
         <View pointerEvents="none" style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingTop: Platform.OS === "android" ? 20 : 0 }}>
           {/* logo gry (Inkscape): tarcza z „9” i napis */}
-          <Image source={{ uri: LOGO_TARCZA }} style={{ width: 132, height: 132 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />
+          <TarczaZywa szer={132} miasto={stan ? klub?.miasto : undefined} />
           <Image source={{ uri: LOGO_NAPIS }} style={{ width: 300, height: 300 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], marginTop: 8 }} resizeMode="contain" />
         </View>
       </View>

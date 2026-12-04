@@ -35,7 +35,9 @@ export const pot = (o: OsobaKlubu | undefined, zast: string) => (o ? o.potocznie
 
 /** Zawodnik z kadry; `prywatne` = sprawy prywatne (ślub, dziecko, wpis) — tylko zawodnicy generowani przez grę. */
 export function zaw(x: XZ, los: Los, f?: (z: Zawodnik) => boolean, prywatne = true): Zawodnik | undefined {
-  const t = x.kadra.filter((z) => (!prywatne || !z.realny) && (!f || f(z)));
+  const cdz = x.st.cdz ?? {};
+  const swiezy = (z: Zawodnik) => !x.kod || (cdz[`p:${x.kod}:${z.id}`] ?? -9999) + 365 <= x.dzien; // ta sama sprawa — najwyżej raz w roku
+  const t = x.kadra.filter((z) => (!prywatne || !z.realny) && swiezy(z) && (!f || f(z)));
   return t.length ? los.z(t) : undefined;
 }
 export const zawId = (x: XZ, id: string | number | undefined) => x.kadra.find((z) => z.id === id) ?? (id != null ? x.s.zawodnicy[String(id)] : undefined);

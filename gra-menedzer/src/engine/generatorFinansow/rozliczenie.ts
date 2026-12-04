@@ -35,6 +35,11 @@ export function rozliczKolejkeAI(s: StanGry, k: Klub, kolejek: number, tv: numbe
   if (k.kasa > budzet * 0.6) doplata = 0; else if (k.kasa > budzet * 0.3) doplata *= 0.4; // gruba poduszka — właściciel nie dokłada
   doplata = Math.min(doplata, b.limitDoplat / n);
   if (k.kasa > budzet) koszty += (k.kasa - budzet) * 0.03; // nadwyżka: inwestycje w obiekt, spłata pożyczek właścicielskich
+  // Audyt 2026 — hamulec akumulacji: kluby w Polsce nie trzymają na kontach połowy rocznego budżetu (sprawozdania finansowe
+  // spółek Ekstraklasy w KRS: środki pieniężne na koniec roku zwykle kilka–kilkanaście % przychodów; w klubach amatorskich
+  // niewykorzystaną dotację gminy trzeba zwrócić — ustawa o finansach publicznych, art. 251). Ponad połowę budżetu kasa
+  // idzie w premie, obiekt i młodzież (~2,5% nadwyżki na kolejkę ≈ połowa nadwyżki w sezonie).
+  if (k.kasa > budzet * 0.5) koszty += (k.kasa - budzet * 0.5) * 0.025;
   k.kasa += wplywy + doplata - koszty - place;
 }
 

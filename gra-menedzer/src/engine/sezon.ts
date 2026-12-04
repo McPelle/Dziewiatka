@@ -1262,6 +1262,7 @@ export function zagrajKolejke(s: StanGry) {
       const dm = przychodDniaMeczowego(kd, widzowie, !!derbyNazwa || !!przyjaznNazwa);
       // SIL-091: w klubie gracza od IV ligi w dół gastronomię (bufet/grill) liczy tydzienRealiow z tej frekwencji — bez dublowania
       if (kd.id === s.mojKlub && kd.poziom >= 5) { dm.razem -= dm.catering; dm.catering = 0; s.widzowieOstatniDom = { sezon: s.sezon, kolejka: s.kolejka, widzowie }; }
+      else if (kd.id !== s.mojKlub) { dm.razem = 0; } // Audyt 2026: klub AI ma catering i loże w planie budżetu (rozliczKolejkeAI: stale.catering) — bez dublowania wpływu
       kd.kasa += dm.razem;
       if (moj && w.dom === s.mojKlub && kd.poziom <= 4 && dm.razem > 0) {
         wiadomosc(s, `💺 Dzień meczowy: loże VIP ${zl(dm.vip)} + catering ${zl(dm.catering)} = ${zl(dm.razem)} przy ${widzowie.toLocaleString("pl")} widzach.`);
@@ -1545,6 +1546,7 @@ function tydzien(s: StanGry) {
     const kolejek = Math.max(1, s.ligi[k.poziom - 1]?.terminarz.length ?? 30);
     if (k.id !== s.mojKlub && s.kolejka >= kolejek) continue; // SIL-003: liga klubu skończyła już sezon — roczne kwoty dzielone na JEGO liczbę kolejek
     finanseKolejkiAI(s, k, kolejek, tvE);
+    if (k.id !== s.mojKlub && !k.rezerwaDla && (k.zawodnicy.length < MIN_KADRA_AI)) uzupelnijKadreAI(s, k); // Audyt 2026: minimum kadry AI w sezonie
     if (k.id !== s.mojKlub) continue;
     k.kasa += wplywyKolejkiGracza(s, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)); // generatorFinansow: dotacja, stali partnerzy, dopłata właściciela + prawa TV
     // #127 Niższe ligi (okręgówka i niżej): amatorzy bez stałej pensji — „dieta” za występ w meczu, reszta tylko zwrot kosztów dojazdu
@@ -3171,6 +3173,27 @@ function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
   while (k.zawodnicy.length < docel) {
     const z = rekrutAI(s, k, wybierz(KADRA));
     k.zawodnicy.push(z.id); zapiszTransfer(s, z, undefined, k.nazwa, "nowy");
+  }
+}
+
+/** Audyt 2026: klub AI nie może zejść w trakcie sezonu poniżej minimum kadry (11 + 5 rezerwowych do protokołu, w tym 2 bramkarzy)
+ *  — po sprzedażach, wypożyczeniach i odejściach dobiera najpierw wolnego zawodnika (niezrzeszonego można potwierdzić do gry także
+ *  poza oknem transferowym — Uchwała PZPN o statusie zawodników), a gdy nikt nie pasuje — zawodnika „z miejscowej drużyny” (nowy, z DNA). */
+export const MIN_KADRA_AI = 16;
+function uzupelnijKadreAI(s: StanGry, k: Klub) {
+  const brakBR = () => k.zawodnicy.filter((id) => s.zawodnicy[id]?.poz === "BR").length < 2;
+  for (let i = 0; i < 6 && (k.zawodnicy.length < MIN_KADRA_AI || brakBR()); i++) {
+    const poz: import("./types").Pozycja = brakBR() ? "BR" : wybierz(KADRA);
+    const idx = s.wolni.findIndex((id) => { const z = s.zawodnicy[id]; return !!z && !z.klubId && !z.test && z.poz === poz && z.umiej >= zakresUmiej(k.poziom)[0] - 6 && wolnyPodpisze(s, z, k); });
+    if (idx >= 0) {
+      const z = s.zawodnicy[s.wolni[idx]]; s.wolni.splice(idx, 1);
+      zapiszTransfer(s, z, ostatniKlub(z), k.nazwa, "wolny");
+      z.klubId = k.id; k.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, k.poziom); przejscieDoKlubu(s, z, k.nazwa);
+      z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
+      nadajNumerNowemu(s, k, z);
+    } else {
+      const z = rekrutAI(s, k, poz); k.zawodnicy.push(z.id); zapiszTransfer(s, z, undefined, k.nazwa, "nowy"); nadajNumerNowemu(s, k, z);
+    }
   }
 }
 

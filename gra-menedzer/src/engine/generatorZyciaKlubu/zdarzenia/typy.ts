@@ -25,6 +25,7 @@ export interface XZ extends X {
   kadra: Zawodnik[];
   dzien: number;              // licznikDni
   dane: Dane;                 // dane niesione przez łańcuch (np. id zawodnika, nazwisko legendy)
+  kod?: string;               // kod odpalanego zdarzenia (pamięć: ten sam zawodnik nie dostaje tej samej sprawy przez rok)
 }
 
 export interface Wynik { t: string; dane?: Dane; osoby?: string[] }

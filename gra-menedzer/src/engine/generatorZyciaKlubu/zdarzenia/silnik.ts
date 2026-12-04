@@ -82,7 +82,8 @@ function zaplanuj(st: StanZyciaKlubu, dalej: Dalej | null | undefined, dzien: nu
 }
 
 /** Odpala zdarzenie: tekst → (decyzja) → skutki wewnętrzne → kronika → (skrzynka) → kolejny krok. Zwraca true, gdy się odbyło. */
-function odpal(def: DefZd, x: XZ, api: ApiStudia, los: Los, data?: string): boolean {
+function odpal(def: DefZd, x0: XZ, api: ApiStudia, los: Los, data?: string): boolean {
+  const x: XZ = { ...x0, kod: def.kod };
   const { s, st, dzien } = x;
   const r = tekstZ(def, x, los); if (!r) return false;
   // zero powtórek: ten sam tekst w ostatnich 200 dniach — pomiń
@@ -90,13 +91,14 @@ function odpal(def: DefZd, x: XZ, api: ApiStudia, los: Los, data?: string): bool
   const xd: XZ = { ...x, dane: r.dane };
   let dz = null as ReturnType<NonNullable<DefZd["dec"]>>;
   if (def.dec) {
-    const wolnySlot = st.decyzje.length < MAX_DEC && !st.decyzje.some((d) => d.kod.startsWith("zd:")) && (st.cdz?._dec ?? -999) + 6 <= dzien;
+    const wolnySlot = st.decyzje.length < MAX_DEC && !st.decyzje.some((d) => d.kod.startsWith("zd:")) && (st.cdz?._dec ?? -999) + 9 <= dzien;
     if (!wolnySlot) return false; // decyzyjne zdarzenie poczeka na wolne miejsce
     try { dz = def.dec(xd, r.dane); } catch (e) { console.warn("Zdarzenia klubowe: błąd decyzji", def.kod, e); dz = null; }
     if (!dz) return false;
   }
   st.cdz ??= {};
   st.cdz[def.kod] = dzien;
+  for (const [k, v] of Object.entries(r.dane)) if ((k === "z" || k === "z2") && v) st.cdz[`p:${def.kod}:${v}`] = dzien;
   if (def.ef) api.zastosuj(def.ef, true);
   doKroniki(st, s, { kod: def.kod, kat: def.kat, ikona: def.ikona, tekst: r.t, waga: dz ? 3 : def.wazne ?? 1, ...(data ? { data } : {}) });
   if (dz) {
@@ -118,6 +120,8 @@ export function zdarzeniaDnia(x0: X, api: ApiStudia): void {
   const { s, st, c, dzien } = x;
   st.cdz ??= {}; st.lancuchy ??= []; st.kronika ??= []; st.mier ??= { wiz: 50, gmina: 50, trybuny: 50 };
   przytnijKronike(st, s.sezon);
+  // mierniki wolno wracają do środka (wizerunek, relacje z samorządem i kibicami „zapominają”)
+  for (const k of ["wiz", "gmina", "trybuny"] as const) st.mier[k] = Math.round((st.mier[k] + (50 - st.mier[k]) * 0.008) * 10) / 10;
   // 1) kroki łańcuchów
   for (const l of [...st.lancuchy].sort((a, b) => a.d - b.d)) {
     if (l.d > dzien) continue;
@@ -157,7 +161,7 @@ export function zdarzeniaDnia(x0: X, api: ApiStudia): void {
     }
   }
   // porządki: stare klucze dat (ponad rok)
-  for (const [k, v] of Object.entries(st.cdz)) if (k.includes("@") && dzien - v > 420) delete st.cdz[k];
+  for (const [k, v] of Object.entries(st.cdz)) if ((k.includes("@") || k.startsWith("p:")) && dzien - v > 420) delete st.cdz[k];
 }
 
 /** Skutek decyzji zdarzenia (adapter do wspólnego mechanizmu decyzji studia). */

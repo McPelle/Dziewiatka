@@ -1,13 +1,4 @@
 {
-"08 Homburg": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "15 de Agosto": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15,33 +6,6 @@
 ],
 "zr": [
 "kadry:U20",
-"kadry:A"
-]
-},
-"1º de Maio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ANG"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"6 de Setembro": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"STP"
-],
-"zr": [
-"kadry:A"
-]
-},
-"A'Ali": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BHR"
-],
-"zr": [
 "kadry:A"
 ]
 },
@@ -73,24 +37,6 @@
 "kadry:A"
 ]
 },
-"AD Chalatenango": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SLV"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"AD Isidro Metapán": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SLV"
-],
-"zr": [
-"kadry:U21"
-]
-},
 "AD Santo António": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -109,15 +55,6 @@
 "kadry:U20"
 ]
 },
-"ADR Jicaral": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRI"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "AF Darou Salam": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -127,28 +64,10 @@
 "kadry:U17"
 ]
 },
-"AFC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NED"
-],
-"zr": [
-"kadry:A"
-]
-},
 "AFC '34": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "NED"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"AFC Leopards": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KEN"
 ],
 "zr": [
 "kadry:U20"
@@ -170,15 +89,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"AGMK": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UZB"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "AIFF Academy": {
@@ -209,46 +119,10 @@
 "kadry:U17"
 ]
 },
-"APF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NEP"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"APF FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NEP"
-],
-"zr": [
-"kadry:A"
-]
-},
 "APO River": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "NIG"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"ART Municipal Jalapa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NCA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"AS Bamako": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MLI"
 ],
 "zr": [
 "kadry:U17"
@@ -326,15 +200,6 @@
 "kadry:A"
 ]
 },
-"AS Taiarapu": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TAH"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "AS Tempête": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -351,24 +216,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"AS Tiare Tahiti": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TAH"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"ASAS Djibouti Télécom": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DJI"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "ASBD Sikasso": {
@@ -389,33 +236,6 @@
 "kadry:U20"
 ]
 },
-"ASF Bobo Dioulasso": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BFA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"ASFA": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BFA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"ASIOP": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IDN"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "ASK Köflach": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -434,46 +254,10 @@
 "kadry:A"
 ]
 },
-"ASO Chlef": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ALG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"ASSM Elgeco Plus": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAD"
-],
-"zr": [
-"kadry:A"
-]
-},
-"AV Alta": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Abdul FC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "PAK"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Abha": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KSA"
 ],
 "zr": [
 "kadry:A"
@@ -580,15 +364,6 @@
 "kadry:U17"
 ]
 },
-"Academy SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAY"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Académie AS Kaloum": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -634,15 +409,6 @@
 "kadry:U17"
 ]
 },
-"Académie Hafia FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GUI"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Académie Sainte Marie": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -662,27 +428,9 @@
 ]
 },
 "Achuapa": {
-"powod": "plik odrzucony: nie pobrany",
+"powod": "plik odrzucony: tlo",
 "kraje": [
 "GUA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Acireale": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Aduana Stars": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GHA"
 ],
 "zr": [
 "kadry:U17"
@@ -706,52 +454,6 @@
 "kadry:A"
 ]
 },
-"Ahal": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TKM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Ahed": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LBN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Ahli Al-Khaleel": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PLE"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Aigle Noir": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BDI"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
-"Aigle Noir AC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HAI"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Aiglons": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -770,15 +472,6 @@
 "kadry:U17"
 ]
 },
-"Ajman": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UAE"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Akokana": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -786,13 +479,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Al Ahli SC (Khartoum)": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kadry:U20"
 ]
 },
 "Al Bashayer": {
@@ -804,64 +490,10 @@
 "kadry:A"
 ]
 },
-"Al Bataeh": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UAE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al Bataeh Club": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UAE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al Hamriyah": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UAE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al Ittihad (Salalah)": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"OMA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Al Masry": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"EGY"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Al Merreikh": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "SSD"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al Nasr SC (Kuwait)": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KUWAIT"
 ],
 "zr": [
 "kadry:A"
@@ -872,15 +504,6 @@
 "kraje": [],
 "zr": [
 "kadry:U20"
-]
-},
-"Al Raed": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KSA"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Al Ta'awon": {
@@ -896,51 +519,6 @@
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "SDN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al Tahaddy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LBY"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Abbasieh": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LBN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Al-Ahli SC (Wad Madani)": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SDN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Ahli Sana'a": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"YEM"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Al-Ahli Sanaa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"YEM"
 ],
 "zr": [
 "kadry:A"
@@ -971,15 +549,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Al-Baqa'a": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JOR"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Al-Bashaer": {
@@ -1028,25 +597,6 @@
 "euro:kariery"
 ]
 },
-"Al-Hudood": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IRQ"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Al-Hurriya": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:A",
-"kadry:U17"
-]
-},
 "Al-Ittifaq Maqaba": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -1054,52 +604,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Al-Jolan": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IRQ"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Kahrabaa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IRQ"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
-"Al-Karamah": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Karameh": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Al-Karkh": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IRQ"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Al-Karma": {
@@ -1121,130 +625,6 @@
 "kadry:U17"
 ]
 },
-"Al-Kholood": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KSA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Khor": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"QAT"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Madina": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LBY"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Majd": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Al-Malakia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SSD"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Masry": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"EGY"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Mourada SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kadry:U20"
-]
-},
-"Al-Muhafaza SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Al-Naft": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IRQ"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Al-Najma": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BHR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Nasr Benghazi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LBY"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Nasr SC (Salalah)": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"OMA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Al-Orouba": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"OMA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Al-Sailiya": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"QAT"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Al-Shaab Sanaa": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -1254,101 +634,10 @@
 "kadry:U17"
 ]
 },
-"Al-Shahaniya": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"QAT"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Shamal": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"QAT"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Suwaiq": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"OMA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Al-Tadamon": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KUW"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Tilal": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"YEM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Ula": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KSA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Wakrah": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"QAT"
-],
-"zr": [
-"kadry:U17",
-"kadry:A"
-]
-},
-"Al-Wathba": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Al-Wefaq Ajdabiya": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "LBY"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Al-Wehda Aden": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"YEM"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Al-Yarmuk Al-Rawda": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"YEM"
 ],
 "zr": [
 "kadry:A"
@@ -1372,33 +661,6 @@
 "kadry:U20"
 ]
 },
-"AlbinoLeffe": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Albirex Niigata": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JPN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Alcalá": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Alcochetense": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -1408,40 +670,13 @@
 "kadry:A"
 ]
 },
-"Aldershot Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Alfreton Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Alianza Atlético": {
-"powod": "plik odrzucony: nie pobrany",
+"powod": "plik odrzucony: tlo",
 "kraje": [
 "PER"
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Alianza Valledupar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COL"
-],
-"zr": [
-"kadry:U17"
 ]
 },
 "Alicante City": {
@@ -1474,24 +709,6 @@
 "kariery",
 "spozaSwiata",
 "swiat:kariery"
-]
-},
-"Altona Magic": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Altona Magic SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Altyn Tach": {
@@ -1530,25 +747,6 @@
 "kadry:A"
 ]
 },
-"Andijon": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UZB"
-],
-"zr": [
-"kadry:U17",
-"kadry:U20"
-]
-},
-"Andorra": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AND"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Anges Verts": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -1556,15 +754,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Ansar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LBN"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Anse Réunion": {
@@ -1594,33 +783,6 @@
 "kadry:A"
 ]
 },
-"Appalachian FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Arabian Falcons": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UAE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Arba Minch City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ETH"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Ardhmëria Ferizaj": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -1630,15 +792,6 @@
 "kadry:U15"
 ]
 },
-"Arenas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Argenteuil": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -1646,15 +799,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Arnett Gardens F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JAM"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Arta Solar 7": {
@@ -1693,33 +837,6 @@
 "kadry:U17"
 ]
 },
-"Arzignano Valchiampo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Ascoli": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Asia Talas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KGZ"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Asiana Soccer School": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -1727,15 +844,6 @@
 ],
 "zr": [
 "kadry:U15"
-]
-},
-"Asker": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NOR"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Associação Murteirense": {
@@ -1765,28 +873,10 @@
 "kadry:U15"
 ]
 },
-"Assumption United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Asswehly": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "LBY"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Assyriska": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
 ],
 "zr": [
 "kadry:A"
@@ -1810,15 +900,6 @@
 "kadry:U20"
 ]
 },
-"Atherton Collieries": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Athletico Lusaka FC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -1835,24 +916,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Atlántico": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DOM"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Atlético La Paz": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MEX"
-],
-"zr": [
-"kadry:U21"
 ]
 },
 "Atlético Malagueño": {
@@ -1875,33 +938,6 @@
 "kadry:U20"
 ]
 },
-"Atlético Tomelloso": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Attackers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AIA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Attackers FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AIA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Aubagne": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -1920,33 +956,6 @@
 "kadry:A"
 ]
 },
-"Aucas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ECU"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Auckland City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Aurora": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BOL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Auteuil-Dumbea": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -1960,52 +969,6 @@
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "VIN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Avenues United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SVG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Avondale": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Avondale FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Ayeyawady United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MYA"
-],
-"zr": [
-"kadry:U20",
-"kadry:U19"
-]
-},
-"Azuriz FC U20": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BRA"
 ],
 "zr": [
 "kadry:U20"
@@ -2075,33 +1038,6 @@
 "kadry:A"
 ]
 },
-"Bahir Dar Kenema": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ETH"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Bahla": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"OMA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Bairros Unidos FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"STP"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Balga SC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -2109,33 +1045,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Balkan": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TKM"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Ballinamallard United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NIR"
-],
-"zr": [
-"kadry:U16"
-]
-},
-"Baltimore SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HAI"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Banadir": {
@@ -2147,51 +1056,6 @@
 "kadry:U17"
 ]
 },
-"Bandari": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KEN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Bangbeung": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Baniyas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UAE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Banjul United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Bantu": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LES"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Barca Residency Academy": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -2199,25 +1063,6 @@
 ],
 "zr": [
 "kadry:U15"
-]
-},
-"Bargh Shiraz": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IRN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Barito Putera": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IDN"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
 ]
 },
 "Barkchi Hisor": {
@@ -2229,51 +1074,6 @@
 "kadry:A"
 ]
 },
-"Barnet": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Barracas Central": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ARG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Barrow": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Barton Rovers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Barwell": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:U18"
-]
-},
 "Barça Academy RD": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -2281,42 +1081,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Bascome Bermuda": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BER"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Basconia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Basford United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Basildon United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Bassano": {
@@ -2337,15 +1101,6 @@
 "kadry:U20"
 ]
 },
-"Bath Estate": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DMA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Bati Academy": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -2360,33 +1115,6 @@
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "OMA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Bayamón": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PUR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Bayamón FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PUR"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Bayelsa United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NGA"
 ],
 "zr": [
 "kadry:U20"
@@ -2410,33 +1138,6 @@
 "kadry:A"
 ]
 },
-"Becamex HCMC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Bedfont Sports": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Bedford Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Bejune": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -2455,46 +1156,10 @@
 "kadry:A"
 ]
 },
-"Belgrano": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ARG"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Belén La Nubia": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "COL"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Ben Guerdane": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Benevento": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:U16"
-]
-},
-"Berliner AK 07": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DEU"
 ],
 "zr": [
 "kadry:U17"
@@ -2527,55 +1192,10 @@
 "kadry:U17"
 ]
 },
-"Beyoğlu Yeni Çarşı": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUR"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Binfield": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Binéfar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Bisha": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "KSA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Bishkek City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KGZ"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Black Leopards": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
 ],
 "zr": [
 "kadry:A"
@@ -2590,24 +1210,6 @@
 "kadry:A"
 ]
 },
-"Black Rock FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Black Roses": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ASA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Blaze Sporting Academy": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -2617,24 +1219,6 @@
 "kadry:U17"
 ]
 },
-"Blois Football 41": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Blooming": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BOL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Blue Eagles": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -2642,33 +1226,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Blue Star": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRI"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Boavista": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"POR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Bobo Dioulasso": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BFA"
-],
-"zr": [
-"kadry:U17"
 ]
 },
 "Bodrum": {
@@ -2698,37 +1255,10 @@
 "kadry:U17"
 ]
 },
-"Bollullos": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Bonnyrigg White Eagles": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Boreham Wood": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Borneo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IDN"
 ],
 "zr": [
 "kadry:U20"
@@ -2750,15 +1280,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Boulogne": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Bowling Green University": {
@@ -2797,33 +1318,6 @@
 "kadry:U20"
 ]
 },
-"Brisbane City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Briton Ferry Llansawel": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"WAL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Britton's Hill United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BRB"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Brooke House College": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -2842,15 +1336,6 @@
 "kadry:U20"
 ]
 },
-"Brooklyn FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Bryant Bulldogs": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -2858,24 +1343,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Bucheon": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KOR"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Bucks Buccaneers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NAM"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Bujumbura City": {
@@ -2887,29 +1354,10 @@
 "kadry:U20"
 ]
 },
-"Bukhara": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UZB"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
 "Bumamuru": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "BDI"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Burapha United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
 ],
 "zr": [
 "kadry:U20"
@@ -2924,15 +1372,6 @@
 "kadry:U16"
 ]
 },
-"Buru Sports Club": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MDV"
-],
-"zr": [
-"kadry:A"
-]
-},
 "C & C": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -2942,24 +1381,6 @@
 "kadry:U17"
 ]
 },
-"C. A. Independiente": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PAN"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"C.V.V. Willemstad": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUW"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "CA Saint-Louis": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -2967,25 +1388,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"CAPS United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZIM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"CARA Brazzaville": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CGO"
-],
-"zr": [
-"kadry:A",
-"kadry:U17"
 ]
 },
 "CBE": {
@@ -3042,42 +1444,6 @@
 "kadry:A"
 ]
 },
-"CD Atlético Marte": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SLV"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"CD Coria": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SPA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"CD Dragón": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SLV"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"CD Manchego": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
 "CD Marte Soyapango": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -3085,24 +1451,6 @@
 ],
 "zr": [
 "kadry:U21"
-]
-},
-"CF Motril": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"CRKSV Jong Holland": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NED"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "CS Sebaco": {
@@ -3134,55 +1482,10 @@
 "kadry:U17"
 ]
 },
-"CT United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Cajamarca": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PER"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Cal State Bakersfield Roadrunners": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Caldas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"POR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Caledonia AIA": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TRI"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Calgary Foothills": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAN"
 ],
 "zr": [
 "kadry:A"
@@ -3197,42 +1500,6 @@
 "kadry:A"
 ]
 },
-"Camagüey": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUB"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Cambridge United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Camdonia Chelsea": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SVG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Canberra Croatia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Cano Sport": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -3242,55 +1509,10 @@
 "kadry:U20"
 ]
 },
-"Canterbury Bankstown": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Capaco Beni": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CGO"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Carlisle United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Cartagena": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Casa de Portugal": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "AND"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Casric Stars": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
 ],
 "zr": [
 "kadry:A"
@@ -3318,25 +1540,6 @@
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "FRA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Cayon Rockets": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SKN"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
-"Cedar Stars Rush": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
 ],
 "zr": [
 "kadry:U17"
@@ -3379,24 +1582,6 @@
 "kadry:U20"
 ]
 },
-"Central Coast Mariners FCA": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Central Coast United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Central School": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -3435,60 +1620,6 @@
 "kadry:U17"
 ]
 },
-"Cerro Largo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"URU"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Ceuta": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Chambly Oise": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Chamchuri United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Chamois Niortais": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Champasak": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LAO"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Champi-Champa": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -3525,15 +1656,6 @@
 "kadry:A"
 ]
 },
-"Chattogram City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BAN"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Chauray": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -3541,15 +1663,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Chaves U19": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"POR"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Cheetah": {
@@ -3570,24 +1683,6 @@
 "kadry:U17"
 ]
 },
-"Chelmsford City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Chennaiyin": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IND"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Cheonan Jeil High School": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -3595,33 +1690,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Cheshire Hall": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TCA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Cheshunt": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Chiangrai United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Chicago Fire Academy": {
@@ -3635,73 +1703,10 @@
 "kadry:U17"
 ]
 },
-"Chicken Inn": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZIM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Chippa United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Chitwan": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NEP"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Choiseul": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "LCA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Cholet": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Chongqing Tonglianglong": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Chornomorets Odesa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UKR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Christchurch United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
 ],
 "zr": [
 "kadry:A"
@@ -3725,56 +1730,10 @@
 "kadry:U17"
 ]
 },
-"Chungnam Asan": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KOR"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Church Boys United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NEP"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Ciego de Ávila": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUB"
-],
-"zr": [
-"kadry:U20",
-"kadry:U17"
-]
-},
-"Cienfuegos": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUB"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Cimpex": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "LCA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"City Club": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BAN"
 ],
 "zr": [
 "kadry:A"
@@ -3843,15 +1802,6 @@
 "kadry:U17"
 ]
 },
-"Club Eagles": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MDV"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Club Madrid City": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -3859,64 +1809,10 @@
 "kadry:U17"
 ]
 },
-"Club Necaxa Academy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MEX"
-],
-"zr": [
-"kadry:U16"
-]
-},
 "Coastal Rush Pensacola": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Coastal Spirit": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Coastal Union": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TAN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Cobresal": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHI"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Cobán Imperial": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GUA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Colombo FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRI"
 ],
 "zr": [
 "kadry:A"
@@ -3949,64 +1845,10 @@
 "kadry:A"
 ]
 },
-"Cong An Hanoi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Conquense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Consett": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Consultants": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "CRC"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Coquimbo Unido": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHI"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Corinthians": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BRA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Coritiba": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BRA"
 ],
 "zr": [
 "kadry:A"
@@ -4030,60 +1872,6 @@
 "kadry:U20"
 ]
 },
-"Corpus Christi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Correggese": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Cosmos Koblenz": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Crewe Alexandra": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Crotone": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Crown Legacy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Csikszereda": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -4091,33 +1879,6 @@
 ],
 "zr": [
 "kadry:U21"
-]
-},
-"Cuiabá": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BRA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Curicó Unido": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHI"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Cusco": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PER"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Cyclones Cali": {
@@ -4136,13 +1897,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"DAV Santa Ana": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kadry:U17"
 ]
 },
 "DFC8": {
@@ -4199,15 +1953,6 @@
 "kadry:U20"
 ]
 },
-"DTS FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Daedong Taxation High School": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -4215,15 +1960,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Dagenham & Redbridge": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Dakar": {
@@ -4261,51 +1997,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Damac": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KSA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Damascus Al-Ahli": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Dandenong City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Dandenong City SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Dandenong Thunder": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Dandy Town Hornets": {
@@ -4363,24 +2054,6 @@
 "kadry:U17"
 ]
 },
-"Dauphins Noirs": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COD"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"De Graafschap U19": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NED"
-],
-"zr": [
-"kadry:A"
-]
-},
 "De La Salle University": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -4388,15 +2061,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Debreceni EAC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HUN"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Debsirin School": {
@@ -4417,15 +2081,6 @@
 "kadry:A"
 ]
 },
-"Delfín": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ECU"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Denden": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -4435,47 +2090,10 @@
 "kadry:A"
 ]
 },
-"Dender": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BEL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Denver Pioneers": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "USA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Deportes Iquique": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHI"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Deportes La Serena": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHI"
-],
-"zr": [
-"kadry:U20",
-"kadry:U17"
-]
-},
-"Deportes Temuco": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHI"
 ],
 "zr": [
 "kadry:U20"
@@ -4511,15 +2129,6 @@
 "kadry:U20"
 ]
 },
-"Deportivo Ocotal": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NCA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Deportivo Rayo Zuliano": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -4529,16 +2138,6 @@
 "kadry:U17",
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"Deportivo Táchira": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VEN"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
 ]
 },
 "Derby Académie": {
@@ -4551,15 +2150,6 @@
 "euro:kariery"
 ]
 },
-"Detroit City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Devine": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -4569,34 +2159,6 @@
 "kadry:U17"
 ]
 },
-"Devonshire Colts": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BER"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Devonshire Cougars": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BER"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
-"Dhofar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"OMA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Diablos Tesistán": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -4604,24 +2166,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Diamond": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AIA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Diamond Stars": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SLE"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Dibba Al-Hisn": {
@@ -4640,15 +2184,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Difaâ El Jadidi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAR"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Dikhil": {
@@ -4687,15 +2222,6 @@
 "kadry:A"
 ]
 },
-"Diyala": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IRQ"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Djiko FC de Bandjoun": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -4714,92 +2240,10 @@
 "kadry:U17"
 ]
 },
-"Don Bosco": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COD"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Don Bosco FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HAI"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Dong A Thanh Hoa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Doqara": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JOR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Dorchester Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:U20",
-"kadry:A"
-]
-},
-"Dorking Wanderers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Dornbirn": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUT"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Douglas Royals": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "CAN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Dover Athletic": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Downton": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
 ],
 "zr": [
 "kadry:A"
@@ -4841,28 +2285,10 @@
 "kadry:U17"
 ]
 },
-"Drenica": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KVX"
-],
-"zr": [
-"kadry:U15"
-]
-},
 "Druk Lhayul": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "BHU"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Dubai City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UAE"
 ],
 "zr": [
 "kadry:A"
@@ -4878,33 +2304,6 @@
 "euro:kariery"
 ]
 },
-"Dubočica": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRB"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Dumbarton": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SCO"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Durban City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Dushanbe-83": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -4912,15 +2311,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Düdingen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUI"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "EDSA": {
@@ -4941,15 +2331,6 @@
 "kadry:U17"
 ]
 },
-"EF Huesca": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SPA"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "EFC5 de Bangui": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -4957,42 +2338,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"EIF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FIN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"ES Bingerville": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CIV"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"ES Métlaoui": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"ES Zarzis": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUN"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Eagles PA": {
@@ -5013,42 +2358,6 @@
 "kadry:A"
 ]
 },
-"East Central": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DMA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"East Coast Bays": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"East Fife": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SCO"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"East Riffa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BHR"
-],
-"zr": [
-"kadry:A"
-]
-},
 "East Suburbs": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -5058,101 +2367,10 @@
 "kadry:U17"
 ]
 },
-"Eastbourne Borough": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A",
-"kadry:U17"
-]
-},
-"Eastern District": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HKG"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Eastleigh": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Egersund": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NOR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"El Nacional": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ECU"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Ellerslie": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Emirates": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UAE"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Emmanuel FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TLS"
-],
-"zr": [
-"kadry:U16"
-]
-},
 "Emo Biloup": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "NCL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Empire": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ATG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Enfield Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
 ],
 "zr": [
 "kadry:A"
@@ -5165,15 +2383,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Enyimba": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NGA"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Erakor Gold Star": {
@@ -5193,15 +2402,6 @@
 "zr": [
 "kadry:U20",
 "kadry:U17"
-]
-},
-"Erie Commodores": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Eromac FC": {
@@ -5251,15 +2451,6 @@
 "kadry:U17"
 ]
 },
-"Esperança": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AND"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Espoirs Guédiawaye": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -5278,24 +2469,6 @@
 "kadry:U20"
 ]
 },
-"Estrella": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ARU"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Estudiantes de Mérida": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VEN"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Estudiantil": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -5306,15 +2479,6 @@
 "kadry:U15"
 ]
 },
-"Ethio Electric": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ETH"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Ethiopia Sport Academy": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -5322,24 +2486,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Etihad": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JOR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Europa B": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Evergrande Football School": {
@@ -5369,62 +2515,8 @@
 "kadry:A"
 ]
 },
-"F.C. New York": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"FBK Karlstad": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"FC Ahal": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TKM"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"FC Alay": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KGZ"
-],
-"zr": [
-"kadry:A"
-]
-},
-"FC Alay Osh": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KGZ"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "FC Altyn Tach": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
-"kraje": [
-"TKM"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"FC Ashgabat": {
-"powod": "plik odrzucony: nie pobrany",
 "kraje": [
 "TKM"
 ],
@@ -5441,25 +2533,6 @@
 "kadry:U17"
 ]
 },
-"FC Bascome Bermuda": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BER"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"FC Cartagena B": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U21",
-"euro:kariery"
-]
-},
 "FC Diarra": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -5467,15 +2540,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"FC Domodedovo Moscow": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RUS"
-],
-"zr": [
-"kadry:U21"
 ]
 },
 "FC Emmelshausen-Karbach": {
@@ -5494,42 +2558,6 @@
 ],
 "zr": [
 "kadry:U15"
-]
-},
-"FC Frederick": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"FC Guantánamo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUB"
-],
-"zr": [
-"kadry:A"
-]
-},
-"FC Järfälla": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"FC Laval": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAN"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "FC Madras": {
@@ -5568,15 +2596,6 @@
 "kadry:U17"
 ]
 },
-"FC Mitrovica": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KOS"
-],
-"zr": [
-"kadry:A"
-]
-},
 "FC Moravia FCM": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -5586,15 +2605,6 @@
 "zr": [
 "kadry:U17",
 "kadry:U20"
-]
-},
-"FC Oberneuland": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "FC Stadlau": {
@@ -5608,24 +2618,6 @@
 "kariery",
 "spozaSwiata",
 "swiat:kariery"
-]
-},
-"FC Supra": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAN"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"FC Talyp Sporty": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TKM"
-],
-"zr": [
-"kadry:U21"
 ]
 },
 "FC Wohlen": {
@@ -5675,15 +2667,6 @@
 "kadry:U18"
 ]
 },
-"FK Beograd": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
 "FK Diýar": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -5716,15 +2699,6 @@
 "swiat:kariery"
 ]
 },
-"FK Salaspils": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LVA"
-],
-"zr": [
-"kadry:U21"
-]
-},
 "FM Ateitis": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -5732,33 +2706,6 @@
 ],
 "zr": [
 "kadry:U18"
-]
-},
-"FOC Farsta": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"FSF U-17": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SLV"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"FSV 1926 Fernwald": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Fa'atoia United": {
@@ -5797,24 +2744,6 @@
 "kadry:U20"
 ]
 },
-"Fanja": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"OMA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Fasil Kenema": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ETH"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Fatima College": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -5842,51 +2771,6 @@
 "kadry:U20"
 ]
 },
-"Ferro Carril Oeste": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ARG"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Ferroviário da Beira": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MOZ"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Ferrymead Bays": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Fleury": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Fleury 91": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Folaha": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -5905,15 +2789,6 @@
 "kadry:U20"
 ]
 },
-"Forest Green Rovers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Forest Rangers": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -5927,33 +2802,6 @@
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "SEY"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Fort Wayne FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Fortis": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BAN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Fortis FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BAN"
 ],
 "zr": [
 "kadry:A"
@@ -5977,24 +2825,6 @@
 "kadry:A"
 ]
 },
-"Fountain Gate": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TAN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Franklin United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Free": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -6006,42 +2836,6 @@
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "SLE"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Freienbach": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUI"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Friends": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NEP"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Fréjus Saint-Raphaël": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Fundación Bata": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"EQG"
 ],
 "zr": [
 "kadry:U20"
@@ -6092,15 +2886,6 @@
 "kadry:U17"
 ]
 },
-"GNN": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NIG"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "GS United": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -6119,15 +2904,6 @@
 "kadry:A"
 ]
 },
-"Garden Hotspurs": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SKN"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Garden Stars FC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -6135,16 +2911,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Garudayaksa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IDN"
-],
-"zr": [
-"kadry:U20",
-"kadry:U15"
 ]
 },
 "Garvey Maceo High School": {
@@ -6165,37 +2931,10 @@
 "kadry:U17"
 ]
 },
-"Gateshead": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Gaz Metan Târgu Mureș": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ROU"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Gazelle FA de Garoua": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "CMR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Gazélec": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
 ],
 "zr": [
 "kadry:A"
@@ -6208,15 +2947,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"General Caballero": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PAR"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "George Washington Geckos": {
@@ -6237,15 +2967,6 @@
 "kadry:U19"
 ]
 },
-"Ghazl El Mahalla": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"EGY"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Gicumbi": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -6253,52 +2974,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Gillingham": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Gimnasia y Esgrima": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ARG"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Gimnasia y Esgrima La Plata": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ARG"
-],
-"zr": [
-"kadry:U17",
-"spozaSwiata"
-]
-},
-"Gimnástica Segoviana CF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Glenfield Rovers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:U17"
 ]
 },
 "Glenmuir High School": {
@@ -6328,42 +3003,6 @@
 "kadry:U17"
 ]
 },
-"Gokulam Kerala": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IND"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Gold Coast Knights": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Goldstar Sogi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Gonio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GEO"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Gorilla": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -6382,37 +3021,10 @@
 "kadry:A"
 ]
 },
-"Granville": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Grecia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRC"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Green Bay": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "ASA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Green Buffaloes": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZAM"
 ],
 "zr": [
 "kadry:U20"
@@ -6436,15 +3048,6 @@
 "kadry:A"
 ]
 },
-"Greenville Triumph": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Grifone Gialloverde": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -6463,73 +3066,10 @@
 "kadry:U21"
 ]
 },
-"Guabirá": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BOL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Guadalcanal": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "SOL"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Guam Shipyard": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GUM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Guanacasteca": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRC"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Guangdong GZ-Power": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Guangxi Hengchen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Guantanamo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUB"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Guantánamo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUB"
 ],
 "zr": [
 "kadry:U17"
@@ -6610,15 +3150,6 @@
 "kadry:U17"
 ]
 },
-"HKFC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HKG"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "HTX ECNL": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -6628,42 +3159,6 @@
 "kadry:U17"
 ]
 },
-"Hafia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GUI"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Haguenau": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Haiphong": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hamilton Academical": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SCO"
-],
-"zr": [
-"kadry:U18"
-]
-},
 "Hamilton Parish": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -6671,135 +3166,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Hanoi FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:A",
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Hanworth Villa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hapoel Jerusalem": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ISR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hapoel Petah Tikva": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ISR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hapoel Ra'anana": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ISR"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Hapoel Rishion LeZion": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ISR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hapoel Rishon LeZion": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ISR"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Harbour View": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JAM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Harbour View F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JAM"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Harbour View FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JAM"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Harrogate Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Harrow Borough": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hartford Athletic": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hartlepool United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A",
-"spozaSwiata"
 ]
 },
 "Harvest Eagles": {
@@ -6825,24 +3191,6 @@
 "kraje": [],
 "zr": [
 "kadry:U20"
-]
-},
-"Heart of Lions": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GHA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Hearts of Oak": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GHA"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Heat FC": {
@@ -6872,33 +3220,6 @@
 "kadry:U17"
 ]
 },
-"Hemel Hempstead Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Henan": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Henan FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Henderson Eels": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -6906,15 +3227,6 @@
 ],
 "zr": [
 "kadry:U20",
-"kadry:U17"
-]
-},
-"Hercules U-17": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SLV"
-],
-"zr": [
 "kadry:U17"
 ]
 },
@@ -6927,37 +3239,10 @@
 "kadry:U20"
 ]
 },
-"Hickory": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Highbury": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "RSA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Highlanders": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZIM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hilal Alsahil SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SDN"
 ],
 "zr": [
 "kadry:A"
@@ -6972,37 +3257,10 @@
 "kadry:U17"
 ]
 },
-"Hillerød": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DEN"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Hinton": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hiteen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Hoang Anh Gia Lai": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
 ],
 "zr": [
 "kadry:A"
@@ -7017,24 +3275,6 @@
 "kadry:A"
 ]
 },
-"Homs Al Fidaa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Homs Al-Fidaa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Homs Al-Jadid": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7042,15 +3282,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Honduras Progreso": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HON"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Honiara City": {
@@ -7125,34 +3356,6 @@
 "kadry:U20"
 ]
 },
-"Hoàng Anh Gia Lai": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Hua Hin City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Huachipato": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHI"
-],
-"zr": [
-"kadry:A",
-"kadry:U17"
-]
-},
 "Hualien High School": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7171,15 +3374,6 @@
 "kadry:U17"
 ]
 },
-"Hubei Istar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Hui Wen High School": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7189,114 +3383,12 @@
 "kadry:U17"
 ]
 },
-"Hume City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U16"
-]
-},
-"Hung Yen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hunters": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MNG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hunters Mongolia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MGL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Huntsville City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Huntsville City FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hutteen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Huê": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Hvidovre": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "DEN"
 ],
 "zr": [
-"kadry:U20"
-]
-},
-"Hà Nội": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:U21",
-"kadry:U20",
-"kadry:U17"
-]
-},
-"Hässleholms IF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Hải Phòng": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:U21",
 "kadry:U20"
 ]
 },
@@ -7309,33 +3401,6 @@
 "kadry:U20"
 ]
 },
-"IFK Skövde": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"IFK Trelleborg": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"IK Sirius": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
-],
-"zr": [
-"kadry:A"
-]
-},
 "IMG Academy": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7344,15 +3409,6 @@
 "zr": [
 "kadry:A",
 "kariery"
-]
-},
-"IMT": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRB"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "ISCA": {
@@ -7382,24 +3438,6 @@
 "kadry:U20"
 ]
 },
-"Iliria": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ALB"
-],
-"zr": [
-"kadry:U15"
-]
-},
-"Ilkeston Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Ilvamaddalena": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7418,36 +3456,6 @@
 "kadry:U17"
 ]
 },
-"Independiente": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PAN",
-"ARG"
-],
-"zr": [
-"kadry:U20",
-"kadry:U17",
-"kadry:A"
-]
-},
-"Independiente Juniors": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ECU"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Independiente Yumbo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COL"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Indialantic Force": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7457,37 +3465,10 @@
 "kadry:A"
 ]
 },
-"Indiana Fire": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Inglizia": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "JOR"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Inhulets Petrove": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UKR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Inter FA U-17": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SLV"
 ],
 "zr": [
 "kadry:U17"
@@ -7511,15 +3492,6 @@
 "kadry:A"
 ]
 },
-"Inter Santa Tecla": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SLV"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Inter de San Carlos": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7528,52 +3500,6 @@
 ],
 "zr": [
 "kadry:A",
-"kadry:U20"
-]
-},
-"Intercity": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Interclub": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ANG"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Interclube": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ANG"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
-"Internacional de Palmira": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COL"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Ipswich Knights": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
 "kadry:U20"
 ]
 },
@@ -7586,24 +3512,6 @@
 "kadry:U21"
 ]
 },
-"Ironi Tiberias": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ISR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Irvine Zeta": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Isabel United": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7612,33 +3520,6 @@
 "zr": [
 "kadry:U20",
 "kadry:U17"
-]
-},
-"Ishøj IF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DEN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Island Bay United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Istres": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Iztapa": {
@@ -7650,24 +3531,6 @@
 "kadry:U20"
 ]
 },
-"Iğdır": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"JDFS Alberts": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LVA"
-],
-"zr": [
-"kadry:U21"
-]
-},
 "JFAM United": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7675,15 +3538,6 @@
 ],
 "zr": [
 "kadry:U15"
-]
-},
-"JIPPO": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FIN"
-],
-"zr": [
-"kadry:U16"
 ]
 },
 "JKT Tanzania": {
@@ -7720,25 +3574,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Jableh": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:U20",
-"kadry:U17"
-]
-},
-"Jahn Regensburg": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Jangorzo": {
@@ -7786,15 +3621,6 @@
 "kadry:A"
 ]
 },
-"Jedinstvo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRB"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Jega United": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7804,24 +3630,6 @@
 "kadry:U17"
 ]
 },
-"Jeju": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KOR"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Jeju SK": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KOR"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Jeunesse d'Angré": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7829,24 +3637,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Jiangxi Dingnan United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Jicaral": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRC"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "John F. Kennedy High School": {
@@ -7867,15 +3657,6 @@
 "kadry:U18"
 ]
 },
-"Jorge Wilstermann": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BOL"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Joseph Blatter Academy": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7894,73 +3675,10 @@
 "kadry:U17"
 ]
 },
-"Juan Pablo II College": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PER"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Julinho Sporting F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Junior": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COL"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Juticalpa": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "HON"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Juventud": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"URU"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Juventud Torremolinos": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
-"KAC Marrakech": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"KCCA": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UGA"
 ],
 "zr": [
 "kadry:A"
@@ -7984,42 +3702,6 @@
 "kadry:U20"
 ]
 },
-"KRC Mechelen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BEL"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"KTP": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FIN"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Kabuscorp": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ANG"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Kadji Sports Academy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CMR"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Kafue Celtic": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -8031,43 +3713,6 @@
 "kadry:U17"
 ]
 },
-"Kaganat": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KGZ"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Kajaanin Haka": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FIN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Kakamega Homeboyz": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KEN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Kallon": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SLE"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
 "Kalonji Academy": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -8077,43 +3722,6 @@
 "kadry:A"
 ]
 },
-"Kamen Podbablje": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRO"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Kamloops United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Kamphaengphet FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Kano Pillars": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NGA"
-],
-"zr": [
-"kadry:A",
-"euro:kariery"
-]
-},
 "Kano pillars": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -8121,25 +3729,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Kansanshi Dynamos": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZAM"
-],
-"zr": [
-"kadry:U20",
-"kadry:A"
-]
-},
-"Karşıyaka": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUR"
-],
-"zr": [
-"kadry:U18"
 ]
 },
 "Kasaona FA": {
@@ -8199,52 +3788,6 @@
 "kadry:U20"
 ]
 },
-"Kendal Tornado": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IDN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Kenya Commercial Bank": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KEN"
-],
-"zr": [
-"kadry:U20",
-"kadry:A"
-]
-},
-"Kenya Police": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KEN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Kerry": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IRL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Keçiörengücü": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUR"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Khalij Fars Shiraz": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -8252,51 +3795,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Khangarid": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MNG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Khimki": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Khomas NAMPOL": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NAM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Khor Fakkan": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UAE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Khujand": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TJK"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Kick4Life": {
@@ -8329,15 +3827,6 @@
 "kadry:U17"
 ]
 },
-"Kirivong Sok Sen Chey": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAM"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Kitchee": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -8346,24 +3835,6 @@
 "zr": [
 "kadry:A",
 "kadry:U20"
-]
-},
-"Kiwi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SAM"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Kiyovu Sports": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RWA"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Klaipėda": {
@@ -8375,25 +3846,6 @@
 "kadry:U21"
 ]
 },
-"Kloetinge": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NED"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Klubi 04": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FIN"
-],
-"zr": [
-"kadry:U21",
-"euro:kariery"
-]
-},
 "Koforidua Youth": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -8401,24 +3853,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Kokand 1912": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UZB"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Kongsvinger": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NOR"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Korea University": {
@@ -8430,28 +3864,10 @@
 "kadry:U20"
 ]
 },
-"Kortrijk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BEL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Koryom": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "SSD"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Krasava Ypsonas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CYP"
 ],
 "zr": [
 "kadry:A"
@@ -8464,15 +3880,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Kudrivka": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UKR"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Kurda": {
@@ -8491,42 +3898,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"KäPa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FIN"
-],
-"zr": [
-"kadry:U16"
-]
-},
-"L.A. Wolves FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"LISCR": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LBR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"LRVI": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIR"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "LSU Eunice": {
@@ -8585,26 +3956,6 @@
 "kadry:U20"
 ]
 },
-"Labasa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FIJ"
-],
-"zr": [
-"kadry:A",
-"kadry:U20",
-"kadry:U17"
-]
-},
-"Lalitpur City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NEP"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Lalor United": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -8630,51 +3981,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Lamphun Warriors": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Lancing": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Lanexang United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LAO"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Langwarrin": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Las Rozas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Latakia FC": {
@@ -8705,37 +4011,10 @@
 "kadry:U17"
 ]
 },
-"Lausanne Ouchy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUI"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Laval": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Lavengatonga": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "TGA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Layou": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SVG"
 ],
 "zr": [
 "kadry:A"
@@ -8759,24 +4038,6 @@
 "kadry:U20"
 ]
 },
-"Le Puy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Lecco": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Leg A-Z": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -8795,28 +4056,9 @@
 "kadry:A"
 ]
 },
-"Leixões": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"POR"
-],
-"zr": [
-"kadry:A",
-"spozaSwiata"
-]
-},
 "Leixões U17": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
-"zr": [
-"kadry:U17"
-]
-},
-"Leo Victor": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUR"
-],
 "zr": [
 "kadry:U17"
 ]
@@ -8866,69 +4108,6 @@
 "kadry:A"
 ]
 },
-"Levadiakos": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GRE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Leverstock Green": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Lewes": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Leyton Orient": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Liaoning Tieren": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Liberia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRC"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Lierse": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BEL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Lierse U21": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -8936,15 +4115,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Life FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAM"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Light Stars": {
@@ -8974,15 +4144,6 @@
 "kadry:A"
 ]
 },
-"Lioli": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LES"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Lion Heart": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -8990,33 +4151,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Lionsbridge FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Livyi Bereh Kyiv": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UKR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Lokomotiv Tashkent": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UZB"
-],
-"zr": [
-"kadry:U17"
 ]
 },
 "Lone": {
@@ -9073,16 +4207,6 @@
 "kadry:U17"
 ]
 },
-"Louisville City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U19",
-"kadry:A"
-]
-},
 "Loyola Marymount Lions": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -9101,25 +4225,6 @@
 "kadry:U20"
 ]
 },
-"Luang Prabang": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LAO"
-],
-"zr": [
-"kadry:U20",
-"kadry:U17"
-]
-},
-"Luang Prabang EDL": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LAO"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Luawa": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -9127,33 +4232,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Lucchese": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Luch Vladivostok": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RUSSIA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Lupa Frascati": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Lusaka Sports Academy": {
@@ -9165,24 +4243,6 @@
 "kadry:U17"
 ]
 },
-"Lushnja": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ALB"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Lučko": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRO"
-],
-"zr": [
-"kadry:U15"
-]
-},
 "Lycee Lab": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -9192,33 +4252,6 @@
 "kadry:U17"
 ]
 },
-"Lymers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AIA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Lyon-La Duchère": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"MAS Fès": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAR"
-],
-"zr": [
-"kadry:A"
-]
-},
 "MC Mekhadma": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -9226,24 +4259,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"MC Oujda": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"MFA Mukachevo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UKR"
-],
-"zr": [
-"kadry:U16"
 ]
 },
 "MFA Taiwan": {
@@ -9266,24 +4281,6 @@
 "spozaSwiata"
 ]
 },
-"MOI Kompong Dewa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"MPAM": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GRE"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "MS ABDB": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -9291,43 +4288,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"MUZA": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZAM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Macarthur Rams": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Macará": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ECU"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Machhindra": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NEP"
-],
-"zr": [
-"kadry:A",
-"kadry:U17"
 ]
 },
 "Magara Young Boys": {
@@ -9357,15 +4317,6 @@
 "kadry:U17"
 ]
 },
-"Maidstone United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Majestic": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -9385,15 +4336,6 @@
 "kadry:U17"
 ]
 },
-"Makkabi Berlin": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Malabo United": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -9401,25 +4343,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Malacateco": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GUA"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
-"Malaita Kingz": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SOL"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Malampa Revivors": {
@@ -9440,24 +4363,6 @@
 "kadry:U17"
 ]
 },
-"Malkiya": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BHR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Malženice": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SVK"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Mamoun Al-Khateeb": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -9465,16 +4370,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Managua": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NCA"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
 ]
 },
 "Manchester City Academy Dubai": {
@@ -9504,24 +4399,6 @@
 "kadry:A"
 ]
 },
-"Maniema Union": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CGO"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Manly United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Mano Dayak": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -9529,34 +4406,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Manta": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ECU"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Manukau United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:U17",
-"kadry:A"
-]
-},
-"Manurewa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Marca": {
@@ -9577,24 +4426,6 @@
 "kadry:U17"
 ]
 },
-"Mardin": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Margate": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Marian University Knights": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -9602,42 +4433,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Maroons": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UGA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Marumo Gallants": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Maryland United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Mash'al": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UZB"
-],
-"zr": [
-"kadry:U17"
 ]
 },
 "Mashujaa": {
@@ -9685,24 +4480,6 @@
 "kadry:U17"
 ]
 },
-"Matlama": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LES"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Matlock Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Mauriki": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -9724,62 +4501,6 @@
 "kadry:U17"
 ]
 },
-"Mačva": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRB"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Mbabane Highlanders": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESW"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Mbabane Swallows": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESW"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Meizhou Hakka": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN",
-"Chiny"
-],
-"zr": [
-"kadry:U17",
-"sparingi"
-]
-},
-"Melaka": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Melbourne Knights": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Melbourne Victory": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -9789,24 +4510,6 @@
 "kadry:U20",
 "kadry:U17",
 "spozaSwiata"
-]
-},
-"Melbourne Victory FC Youth": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Mendiola 1991": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PHI"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Mendy": {
@@ -9836,37 +4539,10 @@
 "kadry:A"
 ]
 },
-"Merstham": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Messinense": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "POR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Metallurg": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UZB"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Metropolitan FA": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PUR"
 ],
 "zr": [
 "kadry:A"
@@ -9882,15 +4558,6 @@
 "kadry:U17"
 ]
 },
-"Metropolitan Police": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Metropolitanos": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -9901,94 +4568,12 @@
 "kadry:U17"
 ]
 },
-"Metta": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LVA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Meyrin": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUI"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Mezzolara": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Miami Strikers FC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "USA"
 ],
 "zr": [
-"kadry:U20"
-]
-},
-"Mineros de Guayana": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VEN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Mineros de Zacatecas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MEX"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Minerva Academy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IND"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Mira": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TAH"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Mirandela": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"POR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Mixco": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GUA"
-],
-"zr": [
-"kadry:A",
 "kadry:U20"
 ]
 },
@@ -10008,61 +4593,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Mladost Novi Sad": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRB"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Moata'a": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SAM"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Moca": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DOM"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
-"Mochudi Centre Chiefs": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BOT"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Modafen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUR"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Modern Sport": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"EGY"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Mogadishu City": {
@@ -10092,60 +4622,6 @@
 "kadry:U17"
 ]
 },
-"Mokhtar Dahari Academy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAS"
-],
-"zr": [
-"kadry:U19"
-]
-},
-"Molynes United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JAM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Monaro Panthers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Monopoli Primavera": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Montego Bay United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JAM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Monterey Bay": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Morkved Sports Club": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -10153,33 +4629,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Morupule Wanderers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BOT"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Moss": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NOR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Moulton": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Mouna": {
@@ -10209,15 +4658,6 @@
 "kadry:A"
 ]
 },
-"Mounties Wanderers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Mpheni Home Defenders": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -10236,42 +4676,6 @@
 "kadry:U17"
 ]
 },
-"Mt Druitt Town Rangers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Muangthong United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Mumbai City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IND"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Municipal Liberia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRC"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Munro College": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -10285,33 +4689,6 @@
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "KEN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Muras United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KGZ"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Muscat": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"OMA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Mushuc Runa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ECU"
 ],
 "zr": [
 "kadry:U20"
@@ -10338,15 +4715,6 @@
 "kadry:U20"
 ]
 },
-"Muttenz": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUI"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Myanmar Football Academy": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -10356,24 +4724,6 @@
 "kadry:U17"
 ]
 },
-"Myawady": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MYA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"NAPSA Stars": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "NC State Wolfpack": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -10381,24 +4731,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"NK(FC) Neretvanac Opuzen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRO"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Nacional de Benguela": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ANG"
-],
-"zr": [
-"kadry:U17"
 ]
 },
 "Nacionaline futbolo Akademija": {
@@ -10419,16 +4751,6 @@
 "kadry:U18"
 ]
 },
-"Nadroga": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FIJ"
-],
-"zr": [
-"kadry:U20",
-"kadry:U17"
-]
-},
 "Nagarjo": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -10436,15 +4758,6 @@
 ],
 "zr": [
 "kadry:U19"
-]
-},
-"Nagaworld": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAM"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Nairobi United": {
@@ -10502,15 +4815,6 @@
 "kadry:U17"
 ]
 },
-"Napier City Rovers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Napoles": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -10536,24 +4840,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Nassaji": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IRN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Nassaji Mazandaran": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IRN"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Nathaniel Boys": {
@@ -10582,28 +4868,10 @@
 "euro:kariery"
 ]
 },
-"National University": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LAO"
-],
-"zr": [
-"kadry:U21"
-]
-},
 "Navutoka": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "TGA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Navy Sea Hawks FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRI"
 ],
 "zr": [
 "kadry:A"
@@ -10618,16 +4886,6 @@
 "kadry:A"
 ]
 },
-"Nchanga Rangers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZAM"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
 "Ndangane FC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -10637,46 +4895,10 @@
 "kadry:U17"
 ]
 },
-"Necaxa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MEX"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Neftekhimik Nizhnekamsk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RUSSIA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Negele Arsi Town": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "ETH"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Negeri Sembilan": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Nelson Suburbs": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
 ],
 "zr": [
 "kadry:A"
@@ -10727,15 +4949,6 @@
 "kadry:U17"
 ]
 },
-"New Vibes": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIR"
-],
-"zr": [
-"kadry:A"
-]
-},
 "New York": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -10743,24 +4956,6 @@
 ],
 "zr": [
 "kadry:U21"
-]
-},
-"New York Cosmos": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Newcastle Jets": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Newcastle United Jets": {
@@ -10773,46 +4968,10 @@
 "spozaSwiata"
 ]
 },
-"Newington": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NIR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Newport County": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"WAL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Newroz": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "IRQ"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Newtown United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SKN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Ngezi Platinum": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZIM"
 ],
 "zr": [
 "kadry:A"
@@ -10845,42 +5004,6 @@
 "kadry:U17"
 ]
 },
-"Ninh Bình": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Nizhny Novgorod": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RUSSIA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Nkana": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Nkwazi FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZAMBIA"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Nogent": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -10888,15 +5011,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Nordic United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "North Carolina Tar Heels": {
@@ -10908,44 +5022,10 @@
 "kadry:U20"
 ]
 },
-"North Eastern MetroStars": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kadry:U20"
-]
-},
 "North Refineries": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "IRQ"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Northampton Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Northern United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LCA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Northwood": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
 ],
 "zr": [
 "kadry:A"
@@ -10978,42 +5058,6 @@
 "kadry:U20"
 ]
 },
-"Næsby BK": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DEN"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Nõmme United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"EST"
-],
-"zr": [
-"kadry:A"
-]
-},
-"O Elvas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"POR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"O&M": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DOM"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "OFK Mihajlovac": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11023,24 +5067,6 @@
 "kadry:U20"
 ]
 },
-"Oakland Roots": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Oakland Roots SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Odisea": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11048,15 +5074,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Ogre United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LVA"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Okkudo Bulldogs": {
@@ -11095,46 +5112,10 @@
 "kadry:U17"
 ]
 },
-"Old Road": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ATG"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Old Road Jets": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SKN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Oldham Athletic U-18": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Olivet Nazarene University": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Olot": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
 ],
 "zr": [
 "kadry:A"
@@ -11149,37 +5130,10 @@
 "kadry:A"
 ]
 },
-"Olympic Bangui": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CTA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Olympic FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Olympic MobiUz": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "UZB"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Olympic Real de Bangui": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAR"
 ],
 "zr": [
 "kadry:U20"
@@ -11205,15 +5159,6 @@
 "kadry:U17"
 ]
 },
-"Olympique Youssoufia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAR"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Olé Football Academy": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11221,15 +5166,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Oman": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"OMA"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Ommal Hama SC": {
@@ -11259,33 +5195,6 @@
 "kadry:U20"
 ]
 },
-"One Knoxville": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"One Taguig": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PHI"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Onehunga Mangere United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Onesua": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11293,81 +5202,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Ongos Valley": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NAM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Oratia United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Orbit College": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Orense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ECU"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Oriental": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"POR"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
-"Orlando Pirates S.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Orléans": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U20",
-"kadry:U17"
-]
-},
-"Orsomarso": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COL"
-],
-"zr": [
-"kadry:U17",
-"kadry:U15"
 ]
 },
 "Orthodoxi Beit Sahour": {
@@ -11415,24 +5249,6 @@
 "kadry:U20"
 ]
 },
-"Otohô": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CGO"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Ourense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Outjo FA": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11460,15 +5276,6 @@
 "kadry:U17"
 ]
 },
-"Ozgon": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KGZ"
-],
-"zr": [
-"kadry:A"
-]
-},
 "P.V.V.": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -11485,15 +5292,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"PDRM": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAS"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "PIP": {
@@ -11523,97 +5321,6 @@
 "kadry:U17"
 ]
 },
-"PT Prachuap": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"PWD Bamenda": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CMR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Padova": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Pakistan Air Force": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PAK"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Pakistan Navy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PAK"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Panachaiki": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GRE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Panchor Murai": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BRU"
-],
-"zr": [
-"kadry:U19"
-]
-},
-"Panthers FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BVI"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Panthère du Ndé": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CMR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Papua Football Academy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IDN"
-],
-"zr": [
-"kadry:U17",
-"kadry:U15"
-]
-},
 "Paradise": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11622,15 +5329,6 @@
 "zr": [
 "kadry:A",
 "kadry:U17"
-]
-},
-"Paradise FC International": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GRN"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Pardubice": {
@@ -11645,15 +5343,6 @@
 "euro:wypozyczenia"
 ]
 },
-"Parham": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ATG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Paritasi": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11661,15 +5350,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Parramatta": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Pars Borazjan": {
@@ -11681,15 +5361,6 @@
 "kadry:U17"
 ]
 },
-"Patro Eisden": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BEL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Pattani": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11699,31 +5370,12 @@
 "kadry:A"
 ]
 },
-"Pau": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Paul E": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "NGA"
 ],
 "zr": [
-"kadry:U17"
-]
-},
-"Paysandú": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"URU"
-],
-"zr": [
-"kadry:U20",
 "kadry:U17"
 ]
 },
@@ -11736,15 +5388,6 @@
 "kadry:U17"
 ]
 },
-"Penafiel": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"POR"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Penama": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11754,15 +5397,6 @@
 "kadry:A"
 ]
 },
-"Pergolettese": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Perpetual Saints": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11770,61 +5404,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Persikad Depok": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IDN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Persipura Jayapura": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IDN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Persiraja Banda Aceh": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IDN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Persis Solo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IDN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Peterborough United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A",
-"spozaSwiata"
-]
-},
-"Petone": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Phillips Academy Andover": {
@@ -11845,15 +5424,6 @@
 "kadry:A"
 ]
 },
-"Phönix Lübeck": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Phù Đổng": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -11861,15 +5431,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Pickering Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Pierce Raiders": {
@@ -11899,15 +5460,6 @@
 "kadry:A"
 ]
 },
-"Pinar del Río": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUB"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Pinelands United": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11915,51 +5467,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Pineto": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Pirae": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TAH"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Pirin Blagoevgrad": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BUL"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Pittsburgh City United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Pittsburgh Riverhounds": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Player FC": {
@@ -11980,15 +5487,6 @@
 "kadry:U17"
 ]
 },
-"Point Fortin Civic": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TRI"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Point Michel": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -11998,136 +5496,10 @@
 "kadry:A"
 ]
 },
-"Poitiers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Police Service": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LES"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Police XI": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BOT"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Polokwane City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Ponce FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PUR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Ponferradina": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Port Layola": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "BLZ"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Port Melbourne Sharks": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Port Moresby": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PNG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Portland Hearts of Pine": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Portland United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Portmore United F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Porto Taibesse": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TLS"
-],
-"zr": [
-"kadry:U19"
-]
-},
-"Porto Vitória": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BRA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Portsmouth Bombers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DMA"
 ],
 "zr": [
 "kadry:A"
@@ -12140,33 +5512,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Posušje": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BIH"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Považská Bystrica": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SVK"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Preston Lions": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Prime Bangkok": {
@@ -12185,51 +5530,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Progreso": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"URU"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Progresul Ezeriș": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ROU"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Puaikura": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COK"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Puebla": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MEX"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Puerto Rico Surf SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PUR"
-],
-"zr": [
-"kadry:U17"
 ]
 },
 "Pune Pioneers": {
@@ -12270,16 +5570,6 @@
 "kadry:U17"
 ]
 },
-"Pérez Zeledón": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRC"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
 "QRC FC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -12287,15 +5577,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Qabala": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AZE"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Qanah": {
@@ -12307,71 +5588,6 @@
 "kadry:A"
 ]
 },
-"Qizilqum": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UZB"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
-"Quality Distributors": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GUAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Queen's Park": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SCO"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Queensboro FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Querétaro": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MEX"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Quevilly-Rouen Métropole": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U20",
-"kadry:U17"
-]
-},
-"Quy Nhơn United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "RC Abidjan": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -12381,42 +5597,6 @@
 "kadry:U17",
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"RC Bafoussam": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CMR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"RC Bobo Dioulasso": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BFA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"RC Kadiogo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BFA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"RCA Zemamra": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAR"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "RFYC": {
@@ -12437,15 +5617,6 @@
 "kadry:U20"
 ]
 },
-"ROHDA Raalte": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NED"
-],
-"zr": [
-"kadry:A"
-]
-},
 "RShVSM Dushanbe": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -12455,15 +5626,6 @@
 "kadry:U17"
 ]
 },
-"Racing Club": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ARG"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Racing Club Brazzaville": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -12471,42 +5633,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Radnik": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRB"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Radnik Hadžići": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BIH"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Radnik Surdulica": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRB"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Radomlje": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SVN"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Rahimo": {
@@ -12519,83 +5645,10 @@
 "kadry:U17"
 ]
 },
-"Rahmatganj MFS": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BAN"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Rakhapura United": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "MYA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Rakhine United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MYA"
-],
-"zr": [
-"kadry:U19"
-]
-},
-"Ratchaburi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Ravshan Kulob": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TJK"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Rayo Ciudad Alcobendas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Real Cundinamarca": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COL"
-],
-"zr": [
-"kadry:U17",
-"spozaSwiata"
-]
-},
-"Real Hope FA": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HAI"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Real Kakamora": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SOL"
 ],
 "zr": [
 "kadry:U20"
@@ -12638,24 +5691,6 @@
 "kadry:U20"
 ]
 },
-"Real de Banjul": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Recreativo da Caála": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ANG"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Red Arrows": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -12675,24 +5710,6 @@
 "kadry:A"
 ]
 },
-"Reggiana": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Remo Stars": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NGA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Renaissance": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -12702,28 +5719,10 @@
 "kadry:A"
 ]
 },
-"Renaissance FC de Ngoumou": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CMR"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Renbel Province": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "SOL"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Reno FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"JAM"
 ],
 "zr": [
 "kadry:U17"
@@ -12738,16 +5737,6 @@
 "kadry:A"
 ]
 },
-"Rentistas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"URU"
-],
-"zr": [
-"kadry:U18",
-"kadry:A"
-]
-},
 "Rhode Island FC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -12757,24 +5746,6 @@
 "kadry:A",
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"Richmond Kickers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Richmond United Academy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UNITED STATES"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Right Vision": {
@@ -12795,15 +5766,6 @@
 "kadry:U17"
 ]
 },
-"Rijnvogels": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NED"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Rimal Al-Sahra": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -12813,42 +5775,6 @@
 "kadry:A"
 ]
 },
-"Rimba Star": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BRU"
-],
-"zr": [
-"kadry:U19"
-]
-},
-"Rimini": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"River Plate Aruba": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ARU"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Riyadi Abbasiyah": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LIB"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Roanoke Maroons": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -12856,15 +5782,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Robin Hood": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BER"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Robinhood": {
@@ -12883,34 +5800,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Rodez": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U20",
-"kadry:A"
-]
-},
-"Rodos": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GRE"
-],
-"zr": [
-"kadry:U15"
-]
-},
-"Rohda Raalte": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NED"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Rojo": {
@@ -12940,38 +5829,10 @@
 "kadry:A"
 ]
 },
-"Roskilde": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DEN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Roslyn-Wakari": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
 "Rot-Weiß Walldorf": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "GER"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Rovers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIR"
 ],
 "zr": [
 "kadry:A"
@@ -12984,24 +5845,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Royal AM": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Royal Cambodian Armed Forces": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAM"
-],
-"zr": [
-"kadry:U17"
 ]
 },
 "Royal Grenada Police Force": {
@@ -13033,15 +5876,6 @@
 "kadry:U20"
 ]
 },
-"Royston Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Rroni 19": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13049,15 +5883,6 @@
 ],
 "zr": [
 "kadry:U15"
-]
-},
-"Rubí": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Rueil-Malmaison": {
@@ -13105,24 +5930,6 @@
 "kadry:U17"
 ]
 },
-"Résidence Walferdange": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LUX"
-],
-"zr": [
-"kadry:A"
-]
-},
-"SA Gardens": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PAK"
-],
-"zr": [
-"kadry:A"
-]
-},
 "SACA Sport": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13132,24 +5939,6 @@
 "kadry:U17"
 ]
 },
-"SC Borea Dresden": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"SC Eltersdorf": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:A"
-]
-},
 "SD Colonial": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13157,15 +5946,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"SD Raiders": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "SGV Freiberg": {
@@ -13178,24 +5958,6 @@
 "kariery",
 "spozaSwiata",
 "swiat:kariery"
-]
-},
-"SHB Da Nang": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"SHB Đà Nẵng": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "SMK Gambang": {
@@ -13272,24 +6034,6 @@
 "kadry:U17"
 ]
 },
-"SUBT": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUW"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"SV Babelsberg 03": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:A"
-]
-},
 "SV Elversberg": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13308,24 +6052,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"SV Hemelingen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:A"
-]
-},
-"SV Höngg": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUI"
-],
-"zr": [
-"kadry:U18"
 ]
 },
 "SV Linx": {
@@ -13364,15 +6090,6 @@
 "kadry:A"
 ]
 },
-"Sacramento Republic": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Sacré-Cœur": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13380,15 +6097,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Safa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LBN"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Sahel": {
@@ -13412,15 +6120,6 @@
 "euro:kariery"
 ]
 },
-"Saint George": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ETH"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Saint Louis Suns United": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -13439,42 +6138,6 @@
 "kadry:U17"
 ]
 },
-"Saint-Denis": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"REU"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Saint-Jean-de-la-Ruelle": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Saint-Louisienne": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"REU"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Saint-Éloi Lupopo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COD"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Salamanca": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -13484,15 +6147,6 @@
 "kadry:U20"
 ]
 },
-"Salcedo FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DOM"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Salelologa": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13500,16 +6154,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Salford City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:U20",
-"kadry:A"
 ]
 },
 "Salitas": {
@@ -13530,42 +6174,6 @@
 "kadry:U17"
 ]
 },
-"Samartex": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GHA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"San Antonio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"San Antonio Bulo Bulo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BOL"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"San Antonio FC Academy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "San Beda Red Lions": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13573,15 +6181,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"San Cristóbal": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "San Jorge": {
@@ -13602,46 +6201,8 @@
 "kadry:U17"
 ]
 },
-"San Lorenzo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ARG"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Sandefjord": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NOR",
-"Norwegia"
-],
-"zr": [
-"kadry:A",
-"sparingi"
-]
-},
-"Sandhurst Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Sandviken": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
-],
-"zr": [
-"kadry:U21"
-]
-},
 "Santa Cruz": {
-"powod": "plik odrzucony: nie pobrany",
+"powod": "plik odrzucony: tlo",
 "kraje": [
 "TLS"
 ],
@@ -13654,42 +6215,6 @@
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "USA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Santa Fe": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COL"
-],
-"zr": [
-"kadry:U15"
-]
-},
-"Santa Tecla FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SLV"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Santegidiese": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Santiago de Cuba": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUB"
 ],
 "zr": [
 "kadry:U20"
@@ -13722,15 +6247,6 @@
 "kadry:A"
 ]
 },
-"Sardarapat": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ARM"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Sarkhadchi Khamadoni": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13740,15 +6256,6 @@
 "kadry:U17"
 ]
 },
-"Sarıyer": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUR"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Saturn-Master Egorjevsk": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13756,42 +6263,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Savannakhet": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LAO"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Scherpenheuvel": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUW"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Scheveningen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NED"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Schwarz-Weiß Rehden": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Seaqaqa": {
@@ -13812,15 +6283,6 @@
 "kadry:U17"
 ]
 },
-"Sekhukhune United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Sekolah Sukan Malaysia Pahang": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13839,51 +6301,6 @@
 "kadry:U16"
 ]
 },
-"Semen Padang": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IDN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Seraing": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BEL"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Sesimbra": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"POR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Sestri Levante": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Sha Tin": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HKG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Shabab Al Ubeidiya": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13891,24 +6308,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Shabana": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KEN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Shafa Baku": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AZE"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Shahin Tehran": {
@@ -13920,15 +6319,6 @@
 "kadry:U20"
 ]
 },
-"Shams Azar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IRN"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Shamuel Soccer Academy": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13936,15 +6326,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Shanghai Shenhua": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Shaqba Academy": {
@@ -13965,24 +6346,6 @@
 "kadry:U20"
 ]
 },
-"Sheerwater": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Shijiazhuang Gongfu": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Shula Aden": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -14001,15 +6364,6 @@
 "kadry:U18"
 ]
 },
-"Sidama Coffee": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ETH"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Siem Reap United": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -14017,15 +6371,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Sigma": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAN"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Signal Hill Secondary": {
@@ -14046,28 +6391,10 @@
 "kadry:U18"
 ]
 },
-"Silsden": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Silver Strikers": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "MWI"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Simcoe County Rovers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAN"
 ],
 "zr": [
 "kadry:A"
@@ -14100,33 +6427,6 @@
 "kadry:U17"
 ]
 },
-"Sitra": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BHR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Siwelele": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Skalica": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SVK"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Skanstes SK": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -14136,46 +6436,10 @@
 "kadry:U21"
 ]
 },
-"Skeid": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NOR"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Skjetten": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "NOR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Sloboda Tuzla": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BIH"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Sloga Meridian": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BIH"
-],
-"zr": [
-"kadry:U15"
-]
-},
-"Slovan": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SVN"
 ],
 "zr": [
 "kadry:A"
@@ -14188,70 +6452,6 @@
 ],
 "zr": [
 "kadry:U20",
-"kadry:U17"
-]
-},
-"Socuéllamos": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Sofapaka": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KEN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Sokol Saratov": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RUS"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Sol de América": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PAR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Solar SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U20",
-"kadry:U17"
-]
-},
-"Solin": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRO"
-],
-"zr": [
-"kadry:U16"
-]
-},
-"Solomon Warriors": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SOL"
-],
-"zr": [
 "kadry:U17"
 ]
 },
@@ -14271,51 +6471,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Sorrento": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"South East": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DMA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"South United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"IND"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Southern Soccer Academy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Southern Strikers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PNG"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Southern United": {
@@ -14363,53 +6518,10 @@
 "kadry:U20"
 ]
 },
-"Spartak Pleven": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BUL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Spokane Velocity": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Sport Clube Salgueiros": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kadry:U17"
-]
-},
-"Sport Recife": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BRA"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Sporting Academy GE": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "EQG"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Sporting Atlético": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
 ],
 "zr": [
 "kadry:U20"
@@ -14422,51 +6534,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Sporting Club Jacksonville": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Sporting F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRC"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Sporting JAX": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Sporting Lagos": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NGA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Sportivo Luqueño": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PAR"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Sportivo Pocitos": {
@@ -14496,46 +6563,10 @@
 "kadry:U17"
 ]
 },
-"Springvale White Eagles": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Square United Vieux Fort": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "LCA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Squires Gate": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Sri Pahang": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAS"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"St Albans City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
 ],
 "zr": [
 "kadry:A"
@@ -14548,15 +6579,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"St Michel United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SEY"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "St. Anthony's College": {
@@ -14613,15 +6635,6 @@
 "kadry:U20"
 ]
 },
-"St. John's": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GRN"
-],
-"zr": [
-"kadry:A"
-]
-},
 "St. John's Knights": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -14638,42 +6651,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"St. Paul's United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SKN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"St. Peters Strikers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SKN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Stade Nyonnais": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUI"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Star City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MAS"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Star Sport": {
@@ -14703,24 +6680,6 @@
 "kadry:U20"
 ]
 },
-"SteDoCo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NED"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Stellenbosch": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Stetson Hatters": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -14737,24 +6696,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Steve Biko": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Stocksbridge Park Steels": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Stop Out": {
@@ -14803,24 +6744,6 @@
 "kadry:U20"
 ]
 },
-"Suchitepéquez": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GUA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Sugar Boys FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BVI"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Supastrikas": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -14828,69 +6751,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Suphanburi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Sutton United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Suva": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FIJ"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Swindon Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Sydney United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Sydney United 58": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Sài Gòn": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:U21"
 ]
 },
 "Sébaco": {
@@ -14902,15 +6762,6 @@
 "kadry:A"
 ]
 },
-"Séneca CF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Sócrates Valencia": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -14918,15 +6769,6 @@
 ],
 "zr": [
 "kadry:U15"
-]
-},
-"Sănătatea Cluj": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ROU"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "TB Bokeo": {
@@ -14938,15 +6780,6 @@
 "kadry:U17"
 ]
 },
-"TC Sports Club": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MDV"
-],
-"zr": [
-"kadry:A"
-]
-},
 "TFA Tashkent": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -14954,15 +6787,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"TS Galaxy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "TSF Academy": {
@@ -14978,15 +6802,6 @@
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "USA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"TSV Meerbusch": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
 ],
 "zr": [
 "kadry:U20"
@@ -15019,33 +6834,6 @@
 "kadry:U21"
 ]
 },
-"Tabora United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TAN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Tacoma Stars": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Tadamon Sour": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LIB"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Tafea": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15073,24 +6861,6 @@
 "kadry:U17"
 ]
 },
-"Tai Po": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HKG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Taichung Rock": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TPE"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Tailevu Naitasari": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -15109,65 +6879,11 @@
 "kadry:A"
 ]
 },
-"Tainan City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TPE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Tala'ea El Gaish": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"EGY"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Taliya": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Talyp Sporty": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TKM"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Tampa Bay United SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Tampines": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
 "zr": [
 "kadry:U17"
-]
-},
-"Tanjong Pagar United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SGP"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Taputimu Youth": {
@@ -15179,60 +6895,6 @@
 "kadry:U20"
 ]
 },
-"Tarancón": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Tembetary": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PAR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Temecula": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Tempête FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HAI"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Tempête Mocaf": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAR"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Tensung": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BHU"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Teouma Academy": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15240,78 +6902,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Teruel": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Than Quảng Ninh": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Thaqafi Tulkarem": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PSE"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Thaqafi Tulkarm": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PLE"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Thionville": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Three Bridges": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Tiffy Army": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAM"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Tiga Sport": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NCL"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Tigers FC": {
@@ -15327,24 +6917,6 @@
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
 "BDI"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Tilbury": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Tishreen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SYR"
 ],
 "zr": [
 "kadry:U20"
@@ -15368,15 +6940,6 @@
 "kadry:A"
 ]
 },
-"Tolima": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"COL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Tonota": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15395,64 +6958,10 @@
 "kadry:A"
 ]
 },
-"Tormenta": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Torquay United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Total Futbol Academy": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Toulon": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Tours": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Tranmere Rovers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Transport United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BHU"
 ],
 "zr": [
 "kadry:A"
@@ -15494,15 +7003,6 @@
 "kadry:U17"
 ]
 },
-"Trival Valderas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Tsinghua University High School": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15510,24 +7010,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"TuS Esens": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GER"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Tukums 2000": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LAT"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Tupuji Imere": {
@@ -15549,24 +7031,6 @@
 "kadry:U17"
 ]
 },
-"Turris": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Tusbab Stallions": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PNG"
-],
-"zr": [
-"kadry:U17"
-]
-},
 "Tusbab Stallons": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15574,15 +7038,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Tuv Azarganuud": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MNG"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "UAB Blazers": {
@@ -15612,34 +7067,6 @@
 "kadry:U20"
 ]
 },
-"UCV": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PER"
-],
-"zr": [
-"kadry:U20",
-"kadry:U17"
-]
-},
-"UD Songo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MOZ"
-],
-"zr": [
-"kadry:A"
-]
-},
-"UE Costa Brava": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESP"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "UMA Hospital": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15659,16 +7086,6 @@
 "kadry:A"
 ]
 },
-"UNAN Managua": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NCA"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
 "UNC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15676,15 +7093,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"UNDEBA": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUW"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "US GN": {
@@ -15696,34 +7104,6 @@
 "kadry:A"
 ]
 },
-"US Monastir": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUN"
-],
-"zr": [
-"kadry:A",
-"spozaSwiata"
-]
-},
-"US Quevilly RM": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"USFA": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BFA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "UST Golden Booters": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15731,51 +7111,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Ubuntu Cape Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Uddevalla": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Ufa-2": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RUSSIA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Ugyen Academy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BHU"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Ulaanbaatar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MNG"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Uljanik Pula": {
@@ -15805,15 +7140,6 @@
 "kadry:U17"
 ]
 },
-"United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UAE"
-],
-"zr": [
-"kadry:A"
-]
-},
 "United Academie": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15832,15 +7158,6 @@
 "kadry:U20"
 ]
 },
-"United FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UAE"
-],
-"zr": [
-"kadry:A"
-]
-},
 "United Malampa": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15854,15 +7171,6 @@
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "PAN"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Universidad de Concepción": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHI"
 ],
 "zr": [
 "kadry:U17"
@@ -15913,15 +7221,6 @@
 "kadry:A"
 ]
 },
-"University of Pretoria": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "University of Santo Tomas": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15940,24 +7239,6 @@
 "kadry:A"
 ]
 },
-"União Nogueirense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"POR"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Unión La Calera": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHI"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Unknown": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -15969,51 +7250,6 @@
 "kadry:A"
 ]
 },
-"Up Country Lions": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRI"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Upington City": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Uprising": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AIA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Uptown Rebels": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"LCA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Ural Yekaterinburg": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RUS"
-],
-"zr": [
-"kadry:U21"
-]
-},
 "Urbano Raskovë": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -16021,15 +7257,6 @@
 ],
 "zr": [
 "kadry:U15"
-]
-},
-"Uruguay": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRC"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Utah Avalanche": {
@@ -16041,28 +7268,10 @@
 "kadry:A"
 ]
 },
-"Uthai Thani": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"THA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Utulei Youth": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "ASM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Uxbridge": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
 ],
 "zr": [
 "kadry:A"
@@ -16084,24 +7293,6 @@
 "kadry:U20"
 ]
 },
-"VV Katwijk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NED"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Vailima Kiwi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SAM"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Vaipuna": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -16111,84 +7302,10 @@
 "kadry:U17"
 ]
 },
-"Vaivase-Tai": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SAM"
-],
-"zr": [
-"kadry:A",
-"kadry:U20",
-"kadry:U17"
-]
-},
-"Vakhsh Bokhtar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TJK"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Valentine": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Valenzuela PB–Mendiola": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PHI"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Vanspor": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Vaughan U17": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CAN"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Veitongo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TGA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Venados": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MEX"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Venda": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"RSA"
 ],
 "zr": [
 "kadry:A"
@@ -16204,46 +7321,10 @@
 "kadry:U17"
 ]
 },
-"Vermont Green": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "VfL Kamen": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "GER"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Vibonese": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Victoria Wanderers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MLT"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Vida": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"HON"
 ],
 "zr": [
 "kadry:U20"
@@ -16267,56 +7348,10 @@
 "kadry:A"
 ]
 },
-"Villa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UGA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Villa Clara": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CUB"
-],
-"zr": [
-"kadry:U20",
-"kadry:U17"
-]
-},
-"Village Superstars": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SKN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Villefranche": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"FRA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Vindbjart FK": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "NOR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Vipers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"UGA"
 ],
 "zr": [
 "kadry:A"
@@ -16340,51 +7375,6 @@
 "kadry:U17"
 ]
 },
-"Virton": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BEL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Vision": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GHA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Vitória Setúbal FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"POR"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Voorwaarts": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUR"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Vora": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ALB"
-],
-"zr": [
-"kadry:U21"
-]
-},
 "Vysočina Jihlava": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -16394,15 +7384,6 @@
 "kadry:U18"
 ]
 },
-"WE United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"DMA"
-],
-"zr": [
-"kadry:A"
-]
-},
 "WHK Gym": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -16410,24 +7391,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Wa All Stars": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GHA"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Wagiya": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BLZ"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Waikato Unicol": {
@@ -16443,34 +7406,6 @@
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Walsall": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A",
-"spozaSwiata"
-]
-},
-"Walthamstow": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Walton & Hersham": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
 ],
 "zr": [
 "kadry:A"
@@ -16512,15 +7447,6 @@
 "kadry:U20"
 ]
 },
-"Wellington Olympic": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Wellington Phoenix": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -16533,87 +7459,6 @@
 "spozaSwiata"
 ]
 },
-"Welwalo Adigrat": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ETH"
-],
-"zr": [
-"kadry:A"
-]
-},
-"West Adelaide": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"West Coast Rangers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Westchester": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Western City Rangers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Western Strikers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Western Suburbs": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NZL"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Western Tigers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GUY"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Western United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Western Warriors": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -16621,15 +7466,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Weston FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"USA"
-],
-"zr": [
-"kadry:U17"
 ]
 },
 "Westvale Olympic": {
@@ -16668,33 +7504,6 @@
 "kadry:A"
 ]
 },
-"Whitehawk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Wikki Tourists": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NGA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Wil": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUI"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Wilberforce Strikers": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -16702,24 +7511,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Wiliete de Benguela": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ANG"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Wings FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"GUM"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Wofford Terriers": {
@@ -16731,29 +7522,10 @@
 "kadry:U20"
 ]
 },
-"Wolaitta Dicha": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ETH"
-],
-"zr": [
-"kadry:A",
-"kadry:U20"
-]
-},
 "Wologizi": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "LBR"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Wolues": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BVI"
 ],
 "zr": [
 "kadry:A"
@@ -16768,28 +7540,10 @@
 "kadry:U17"
 ]
 },
-"Worthing": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ENG"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Woxol": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "SOM"
-],
-"zr": [
-"kadry:U17"
-]
-},
-"Wynnum Wolves": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"AUS"
 ],
 "zr": [
 "kadry:U17"
@@ -16804,46 +7558,10 @@
 "kadry:U17"
 ]
 },
-"Xuân Thiện Phú Thọ": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"YF Juventus": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUI"
-],
-"zr": [
-"kadry:A"
-]
-},
 "YSSC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
 "SRI"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Yanbian Longding": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Yarmaya United": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MYA"
 ],
 "zr": [
 "kadry:A"
@@ -16858,17 +7576,6 @@
 "kadry:A"
 ]
 },
-"Yeelen Olympique": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MLI"
-],
-"zr": [
-"kadry:U17",
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Yilan High School": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -16876,15 +7583,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Yongin FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KOR"
-],
-"zr": [
-"kadry:U20"
 ]
 },
 "Young Apostles": {
@@ -16896,15 +7594,6 @@
 "kadry:U20"
 ]
 },
-"Young Buffaloes": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ESW"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Young Crocs": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -16912,15 +7601,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Young Santarcangelo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ITA"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Young Sports Academy de Bamenda": {
@@ -16950,15 +7630,6 @@
 "kadry:U15"
 ]
 },
-"Yunnan Yukun": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CHN"
-],
-"zr": [
-"kadry:A"
-]
-},
 "ZED": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -16970,15 +7641,6 @@
 "kadry:U17"
 ]
 },
-"ZPC Kariba": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZIM"
-],
-"zr": [
-"kadry:A"
-]
-},
 "Zacapa": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -16986,51 +7648,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Zacatecas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MEX"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Zadar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"CRO"
-],
-"zr": [
-"kadry:U16"
-]
-},
-"Zanaco": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"ZAM"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Zemun": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SRB"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Zhenis": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"KAZ"
-],
-"zr": [
-"kadry:A"
 ]
 },
 "Zoman FC": {
@@ -17043,51 +7660,6 @@
 "euro:kariery"
 ]
 },
-"Zulia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VEN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Zvijezda 09": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BIH"
-],
-"zr": [
-"kadry:U18"
-]
-},
-"Zvolen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SVK"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Zwaluwen Vlaardingen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"NED"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Árabe Unido": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"PAN"
-],
-"zr": [
-"kadry:U20"
-]
-},
 "Çorum": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -17095,42 +7667,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"ÉF Ouagadougou": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"BFA"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Étoile Carouge": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SUI"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Étoile Lusitana": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SEN"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Étoile du Sahel": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"TUN"
-],
-"zr": [
-"kadry:U17"
 ]
 },
 "Étoiles du Mandé": {
@@ -17141,42 +7677,6 @@
 "zr": [
 "kadry:U17",
 "euro:kariery"
-]
-},
-"Örgryte": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SWE"
-],
-"zr": [
-"kadry:A"
-]
-},
-"Đắk Lắk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"VIE"
-],
-"zr": [
-"kadry:U21"
-]
-},
-"Šamorín": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"SVK"
-],
-"zr": [
-"kadry:U20"
-]
-},
-"Żabbar St. Patrick": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"MLT"
-],
-"zr": [
-"kadry:A"
 ]
 }
 }

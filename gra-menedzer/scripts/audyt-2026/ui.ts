@@ -63,6 +63,14 @@ const KONTROLA = () => {
 async function main() {
   const [katalog, wyj, konf = "krakow-i:1,opolskie-b5:6,mazowieckie-ciechanow:9", ...reszta] = process.argv.slice(2);
   const dni = Number(reszta[reszta.indexOf("--dni") + 1]) || 60;
+  // Profile urządzeń (wspolne_zasady → Platformy): iPhone 390×844 (Chromium z UA Safari iOS — WebKit niedostępny w kontenerze)
+  // i Android Pixel 7 412×915. `--profil iphone|android` (domyślnie iphone).
+  const PROFILE = {
+    iphone: { w: 390, h: 844, dsf: 3, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" },
+    android: { w: 412, h: 915, dsf: 2.625, ua: "Mozilla/5.0 (Linux; Android 15; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36" },
+  } as const;
+  const nazwaProfilu = (reszta.includes("--profil") ? reszta[reszta.indexOf("--profil") + 1] : "iphone") as keyof typeof PROFILE;
+  const P = PROFILE[nazwaProfilu] ?? PROFILE.iphone;
   fs.mkdirSync(wyj, { recursive: true });
   const srv = await serwuj(path.resolve(katalog));
   const { chromium } = playwright();
@@ -72,7 +80,7 @@ async function main() {
     for (const [i, para] of konf.split(",").entries()) {
       const [sid, poz] = para.split(":");
       const tekstZapisu = await zapis(sid, Number(poz), dni, 777 + i * 31);
-      const ctx = await przegl.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: "pl-PL", serviceWorkers: "block", isMobile: true, hasTouch: true });
+      const ctx = await przegl.newContext({ viewport: { width: P.w, height: P.h }, deviceScaleFactor: 1, userAgent: P.ua, locale: "pl-PL", serviceWorkers: "block", isMobile: true, hasTouch: true });
       await ctx.addInitScript(() => { try { localStorage.setItem("dz_3d", "0"); } catch { /* */ } });
       const st = await ctx.newPage();
       let ekran = "start"; const bledy: { ekran: string; tekst: string }[] = [];
@@ -94,11 +102,11 @@ async function main() {
         const plik = path.join(wyj, `${i}-${String(raport.length).padStart(3, "0")}-${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 50)}.png`);
         await st.screenshot({ path: plik, fullPage: false }).catch(() => {});
         const k = await st.evaluate(KONTROLA).catch(() => []);
-        raport.push({ konf: para, ekran: nazwa, plik, problemy: k });
+        raport.push({ konf: para, profil: nazwaProfilu, ekran: nazwa, plik, problemy: k });
       };
       const TABY = ["Klub", "Skład", "Tabela", "Mecze", "Transfery", "Więcej"];
       // dolny pasek: 6 zakładek na całą szerokość — klik w środek pola (napis bywa też nagłówkiem sekcji)
-      const zakladka = async (z: string) => { await zamknij(); const i2 = TABY.indexOf(z); await st.mouse.click(Math.round((i2 + 0.5) * (390 / 6)), 812); await st.waitForTimeout(600); };
+      const zakladka = async (z: string) => { await zamknij(); const i2 = TABY.indexOf(z); await st.mouse.click(Math.round((i2 + 0.5) * (P.w / 6)), P.h - 32); await st.waitForTimeout(600); };
       const wczytaj = async () => { await st.reload({ waitUntil: "load" }); await st.getByText("Kontynuuj karierę").first().click({ timeout: 60000 }); await st.getByText(/^Skład$/).first().waitFor({ timeout: 60000 }); };
       const naWiecej = async () => {
         for (let k = 0; k < 3; k++) {
@@ -106,7 +114,7 @@ async function main() {
           const w = st.getByText(/^(✕|Zamknij|‹ Wstecz|Wróć|‹|‹ Więcej|Gotowe)$/).last(); if (await w.isVisible().catch(() => false)) await w.click({ timeout: 2000 }).catch(() => {});
           await zakladka("Więcej");
           if (await st.getByText("Centrum klubu").first().isVisible().catch(() => false)) return;
-          await st.mouse.click(195, 12); await st.waitForTimeout(400);
+          await st.mouse.click(Math.round(P.w / 2), 12); await st.waitForTimeout(400);
         }
         await wczytaj(); await zakladka("Więcej");
       };

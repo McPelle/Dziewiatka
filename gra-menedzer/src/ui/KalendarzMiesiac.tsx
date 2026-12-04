@@ -12,6 +12,7 @@ import { KATALOG, planNa } from "../engine/planDnia";
 import { wpisyBarazyKalendarz } from "./ZasadyLigi";
 import { godzinaMeczuRealna } from "../engine/generatorZywegoSwiata/godziny";
 import { poraRoku, swietaRoku } from "../engine/generatorZywegoSwiata/pora";
+import { kalendarzKlubu, terminyZdarzen } from "../engine/generatorZyciaKlubu";
 
 const MIES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 const klucz = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -51,6 +52,9 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez }: { s: StanGry
     for (const b of wpisyBarazyKalendarz(s)) dodaj(b.data, { ikona: b.ikona, tekst: b.tekst, kolor: K.akcent }); // generatorAwansowSpadkow: baraże
     // święta państwowe i kościelne (terminarz amatorów, długie weekendy) — generatorZywegoSwiata/pora
     for (let r = s.sezon; r <= s.sezon + 4; r++) for (const sw of swietaRoku(r)) dodaj(sw.data, { ikona: "🎌", tekst: `${sw.nazwa} — ${sw.uwaga}`, kolor: K.szary });
+    // życie klubu (generatorZyciaKlubu): walne/zgromadzenie, jubileusz, terminy urzędowe, stałe daty i zaplanowane łańcuchy zdarzeń
+    for (const sz of [s.sezon, s.sezon + 1]) for (const w of kalendarzKlubu(s, s.mojKlub, sz)) { const [r, mm, dd] = w.data.split("-").map(Number); dodaj(new Date(r, mm - 1, dd), { ikona: "🏛", tekst: w.tytul, kolor: w.waga >= 3 ? K.akcent : K.szary }); }
+    for (const w of terminyZdarzen(s, s.sezon, s.sezon + 1)) dodaj(w.data, { ikona: w.ikona, tekst: w.tekst, kolor: K.szary });
     // kolejne sezony: planowe terminy kolejek (wg kalendarza szczebla) — pary po losowaniu terminarza
     for (let dz = 1; dz <= 3; dz++) {
       for (let kol = 0; kol < n; kol++) {
