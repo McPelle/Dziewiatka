@@ -13,6 +13,7 @@ import { datyEtapu, finalSezonu } from "../engine/generatorPucharowEuropejskich/
 import { opisPrzepisow } from "../engine/generatorPucharowEuropejskich/regulamin";
 import { historia, dzienUefa } from "../engine/generatorPucharowEuropejskich/gra";
 import { EmblematRozgrywek } from "./HerbEuro";
+import { HerbUczestnika, KlubEuroWiersz } from "./KlubEuroWiersz"; // oryginalne herby i podgląd prawdziwych klubów
 import { dataGry } from "../engine/extranet";
 import { dataOkresu } from "../engine/okres";
 import { K, st } from "./styl";
@@ -128,9 +129,13 @@ function Para({ sz, p, moj }: { sz: SezonUefa; p: import("../engine/generatorPuc
   const nasza = p.a === moj || p.b === moj; const pl = p.a.startsWith("pl:") || p.b.startsWith("pl:");
   const n = (k: string) => sz.uczestnicy[k]?.nazwa ?? k;
   return (
-    <Text style={[st.maly, { paddingVertical: 2, color: nasza ? M.akcent : pl ? K.tekst : K.szary, fontWeight: nasza || pl ? "800" : "400" }]}>
-      <Text style={{ fontWeight: p.zw === p.a ? "900" : undefined }}>{n(p.a)}</Text> — <Text style={{ fontWeight: p.zw === p.b ? "900" : undefined }}>{n(p.b)}</Text> {p.zw ? wynikPary(sz, p) : `· ${dt(sz.mecze[p.mecze[0]]?.data)}`}
-    </Text>
+    <View style={[st.wiersz, { alignItems: "center", gap: 4, paddingVertical: 2 }]}>
+      <HerbUczestnika nazwa={n(p.a)} kraj={sz.uczestnicy[p.a]?.kraj} />
+      <HerbUczestnika nazwa={n(p.b)} kraj={sz.uczestnicy[p.b]?.kraj} />
+      <Text style={[st.maly, { flex: 1, color: nasza ? M.akcent : pl ? K.tekst : K.szary, fontWeight: nasza || pl ? "800" : "400" }]}>
+        <Text style={{ fontWeight: p.zw === p.a ? "900" : undefined }}>{n(p.a)}</Text> — <Text style={{ fontWeight: p.zw === p.b ? "900" : undefined }}>{n(p.b)}</Text> {p.zw ? wynikPary(sz, p) : `· ${dt(sz.mecze[p.mecze[0]]?.data)}`}
+      </Text>
+    </View>
   );
 }
 function Eliminacje({ sz, r, moj }: { sz: SezonUefa; r: Rozg; moj?: string }) {
@@ -158,13 +163,13 @@ function FazaLigowa({ sz, r, moj }: { sz: SezonUefa; r: Rozg; moj?: string }) {
       {t.map((w, i) => {
         const nasza = w.k === moj; const strefa = i < 8 ? K.zielony : i < 24 ? M.akcent : K.czerwony;
         return (
-          <View key={w.k} style={[st.wiersz, { paddingVertical: 2, borderLeftWidth: 3, borderLeftColor: strefa, paddingLeft: 6, backgroundColor: nasza ? "rgba(255,206,71,0.12)" : undefined }]}>
+          <KlubEuroWiersz key={w.k} nazwa={sz.uczestnicy[w.k]?.nazwa ?? w.k} kraj={sz.uczestnicy[w.k]?.kraj} polski={w.k.startsWith("pl:")} styl={{ paddingVertical: 2, borderLeftWidth: 3, borderLeftColor: strefa, paddingLeft: 6, backgroundColor: nasza ? "rgba(255,206,71,0.12)" : undefined }}>
             <Text style={[st.maly, { width: 22 }]}>{i + 1}.</Text>
             <Text style={[st.maly, { flex: 1, color: w.k.startsWith("pl:") ? K.tekst : K.szary, fontWeight: w.k.startsWith("pl:") ? "900" : "400" }]} numberOfLines={1}>{sz.uczestnicy[w.k]?.nazwa} <Text style={{ fontSize: 10 }}>({sz.uczestnicy[w.k]?.kraj})</Text></Text>
             <Text style={[st.maly, { width: 70, textAlign: "right" }]}>{w.m} {w.z}-{w.r}-{w.p}</Text>
             <Text style={[st.maly, { width: 48, textAlign: "right" }]}>{w.bz}:{w.bs}</Text>
             <Text style={[st.maly, { width: 30, textAlign: "right", fontWeight: "900" }]}>{w.pkt}</Text>
-          </View>
+          </KlubEuroWiersz>
         );
       })}
       {moj && st0.wejscia.LP?.includes(moj) ? <Text style={[st.maly, { marginTop: 6 }]}>Nasi rywale: {rywaleLP(sz, r, moj).map((x) => sz.uczestnicy[x]?.nazwa).join(", ")}</Text> : null}
