@@ -1,7 +1,9 @@
 // Ekran ładowania z logo gry (Inkscape) — przy starcie aplikacji i wczytywaniu kariery.
 // Studio graficzne: tło „noc meczowa” z poświatą reflektora, logo z delikatnym „oddechem” światła i pasek postępu
 // z przesuwającym się blaskiem (animacje CSS przez react-native-web: tylko opacity/transform — tanie na iPhonie).
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Platform, Text, View } from "react-native";
+import { nastepnaCiekawostka } from "./menu/ciekawostkiLadowania";
 import { LOGO_NAPIS, LOGO_NAPIS_WH, LOGO_TARCZA, LOGO_TARCZA_WH } from "./zasoby/logo";
 import { CZCIONKA, G, K, web } from "./styl";
 
@@ -10,7 +12,20 @@ const oddech = web({ animationKeyframes: [{ "0%": { opacity: 0.55, transform: [{
 const wejscie = web({ animationKeyframes: [{ from: { opacity: 0, transform: [{ translateY: 10 }] }, to: { opacity: 1, transform: [{ translateY: 0 }] } }], animationDuration: "520ms", animationTimingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)", animationFillMode: "both" });
 const blask = web({ animationKeyframes: [{ from: { transform: [{ translateX: -120 }] }, to: { transform: [{ translateX: 220 }] } }], animationDuration: "1300ms", animationIterationCount: "infinite", animationTimingFunction: "ease-in-out" });
 
-export function EkranLadowania({ tekst }: { tekst?: string }) {
+/** Ciekawostka zmieniana co 6 s (z płynnym wejściem) — czekanie na wczytanie kariery mija szybciej. */
+function Ciekawostka() {
+  const [t, setT] = useState(nastepnaCiekawostka);
+  const [n, setN] = useState(0);
+  useEffect(() => { const i = setInterval(() => { setT(nastepnaCiekawostka()); setN((x) => x + 1); }, 6000); return () => clearInterval(i); }, []);
+  return (
+    <View style={{ marginTop: 28, maxWidth: 340, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14, borderWidth: 1, borderColor: "rgba(255,206,71,0.22)", backgroundColor: "rgba(255,206,71,0.06)" }}>
+      <Text style={{ color: K.akcent, fontSize: 10.5, fontWeight: "900", letterSpacing: 1.4, textAlign: "center", fontFamily: CZCIONKA }}>CZY WIESZ, ŻE…</Text>
+      <Text key={n} style={{ color: K.tekst, fontSize: 13, lineHeight: 18, marginTop: 5, textAlign: "center", fontFamily: CZCIONKA, ...wejscie }}>{t}</Text>
+    </View>
+  );
+}
+
+export function EkranLadowania({ tekst, bezCiekawostek }: { tekst?: string; bezCiekawostek?: boolean }) {
   return (
     <View style={{ flex: 1, backgroundColor: K.tlo, alignItems: "center", justifyContent: "center", padding: 24, ...web({ backgroundImage: `radial-gradient(70% 45% at 50% 38%, rgba(255,206,71,0.10) 0%, rgba(255,206,71,0) 60%), ${G.tlo}` }) }}>
       <View style={{ alignItems: "center", ...wejscie }}>
@@ -25,6 +40,7 @@ export function EkranLadowania({ tekst }: { tekst?: string }) {
           </View>
         ) : <ActivityIndicator color={K.akcent} style={{ marginTop: 22 }} />}
         {tekst ? <Text style={{ color: K.szary, marginTop: 12, fontFamily: CZCIONKA, fontSize: 13, letterSpacing: 0.3 }}>{tekst}</Text> : null}
+        {bezCiekawostek ? null : <Ciekawostka />}
       </View>
     </View>
   );

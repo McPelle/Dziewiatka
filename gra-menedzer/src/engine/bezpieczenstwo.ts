@@ -107,7 +107,7 @@ export function rozliczBezpieczenstwo(s: StanGry, kd: Klub, kg: Klub, widzowie: 
     if (i.sektor === "gosci" && i.opanowany) { kg.kasa = Math.max(0, kg.kasa - k); wp.push(`🚨 ${i.min}' ${i.opis} Ochrona szybko opanowała sytuację. Kara dla ${dopKlubu(kg.nazwa)}: ${zl(k)}.`); continue; }
     if (i.sektor === "gosci") kg.kasa = Math.max(0, kg.kasa - k);
     suma += i.sektor === "gosci" ? Math.round(k * 0.4 / 100) * 100 : k;
-    wp.push(`🚨 ${i.min}' ${i.opis} ${i.opanowany ? "Ochrona szybko opanowała sytuację." : derby && i.typ === "bojka" ? "Ochrona nie dała rady — policja użyła armatki wodnej, są zatrzymani." : "Ochrona nie dała rady — interweniowała policja."} Kara dla ${i.sektor === "gosci" ? `${kg.nazwa} (i dla nas jako organizatora — ${zl(Math.round(k * 0.4 / 100) * 100)})` : "naszego klubu"}: ${zl(k)}.`);
+    wp.push(`🚨 ${i.min}' ${i.opis} ${i.opanowany ? "Ochrona szybko opanowała sytuację." : kd.poziom >= 7 ? "Gospodarz zawodów i porządkowi rozdzielili awanturników, sędzia opisał zajście w sprawozdaniu." : derby && i.typ === "bojka" && kd.poziom <= 4 ? "Ochrona nie dała rady — policja użyła armatki wodnej, są zatrzymani." : "Ochrona nie dała rady — interweniowała policja."} Kara dla ${i.sektor === "gosci" ? `${kg.nazwa} (i dla nas jako organizatora — ${zl(Math.round(k * 0.4 / 100) * 100)})` : "naszego klubu"}: ${zl(k)}.`);
   }
   if (suma) kd.kasa = Math.max(0, kd.kasa - suma);
   // zniszczenia i sankcje: osobno dla kibiców gospodarzy i gości (każdy odpowiada za swoich)

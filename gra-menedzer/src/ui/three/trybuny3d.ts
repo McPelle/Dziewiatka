@@ -4,7 +4,11 @@
 import * as THREE from "three";
 import type { BokTrybuny, KsztaltStadionu, TrybunaKsztalt } from "../../data/ksztaltyStadionow";
 
-export const DL = 105, SZ = 68; // wymiary boiska (m)
+// wymiary boiska (m): domyślnie 105 × 68 (Ekstraklasa/I liga); mecz 3D ustawia wymiary z oprawy szczebla (realizmMeczu.oprawaSzczebla:
+// Przepis 1 IFAB 90–120 × 45–90 m, niższe ligi mniejsze boiska) na czas budowy i trwania sceny, potem przywraca domyślne.
+export let DL = 105, SZ = 68;
+/** Ustawia wymiary boiska dla budowanej sceny (żywe wiązanie eksportu — czytają je stadion, trybuny, detale i Mecz3D). */
+export function ustawWymiaryBoiska(dl = 105, sz = 68) { DL = Math.max(90, Math.min(120, dl)); SZ = Math.max(45, Math.min(90, sz)); }
 export type Strona = BokTrybuny;
 type V3 = [number, number, number];
 type P2 = [number, number];

@@ -1,20 +1,4 @@
 {
-"obcy-as-roma-logo-2017": {
-"plik": "AS Roma logo (2017).svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:AS_Roma_logo_(2017).svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"AS Roma"
-],
-"q": [
-"Q2739"
-],
-"nazwy": [
-"AS Roma"
-]
-},
 "obcy-aston-villa-fc-new-crest": {
 "plik": "Aston Villa FC new crest.svg",
 "wiki": "en",
@@ -29,22 +13,6 @@
 ],
 "nazwy": [
 "Aston Villa F.C."
-]
-},
-"obcy-az-alkmaar": {
-"plik": "AZ Alkmaar.svg",
-"wiki": "en",
-"opis": "https://commons.wikimedia.org/wiki/File:AZ_Alkmaar.svg",
-"licencja": "Public domain",
-"nonfree": false,
-"artykuly": [
-"AZ Alkmaar"
-],
-"q": [
-"Q191264"
-],
-"nazwy": [
-"AZ Alkmaar"
 ]
 },
 "obcy-borussia-dortmund-logo": {
@@ -123,9 +91,7 @@
 "q": [
 "Q190916"
 ],
-"nazwy": [
-"Club Brugge"
-]
+"nazwy": []
 },
 "obcy-fc-barcelona-crest": {
 "plik": "FC Barcelona (crest).svg",
@@ -140,7 +106,6 @@
 "Q7156"
 ],
 "nazwy": [
-"FC Barcelona",
 "FC Barcelona B"
 ]
 },
@@ -160,86 +125,6 @@
 "FC Liefering"
 ]
 },
-"obcy-fc-midtjylland-logo": {
-"plik": "FC Midtjylland logo.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:FC_Midtjylland_logo.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"FC Midtjylland"
-],
-"q": [
-"Q618520"
-],
-"nazwy": [
-"FC Midtjylland"
-]
-},
-"obcy-fc-nordsj-lland-logo": {
-"plik": "FC Nordsjælland logo.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:FC_Nordsj%C3%A6lland_logo.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"FC Nordsjælland"
-],
-"q": [
-"Q210025"
-],
-"nazwy": [
-"FC Nordsjælland"
-]
-},
-"obcy-fc-porto": {
-"plik": "FC Porto.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:FC_Porto.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"FC Porto"
-],
-"q": [
-"Q128446"
-],
-"nazwy": [
-"FC Porto"
-]
-},
-"obcy-fc-twente": {
-"plik": "FC Twente.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:FC_Twente.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"FC Twente"
-],
-"q": [
-"Q19603"
-],
-"nazwy": [
-"FC Twente"
-]
-},
-"obcy-fcsb-logo": {
-"plik": "Fcsb-logo.svg",
-"wiki": "en",
-"opis": "https://commons.wikimedia.org/wiki/File:Fcsb-logo.svg",
-"licencja": "Public domain",
-"nonfree": false,
-"artykuly": [
-"FCSB"
-],
-"q": [
-"Q179658"
-],
-"nazwy": [
-"FCSB"
-]
-},
 "obcy-fenerbahce": {
 "plik": "Fenerbahçe.svg",
 "wiki": "en",
@@ -254,22 +139,6 @@
 ],
 "nazwy": [
 "Fenerbahçe SK"
-]
-},
-"obcy-feyenoord-logo-since-2024": {
-"plik": "Feyenoord logo since 2024.svg",
-"wiki": "en",
-"opis": "https://commons.wikimedia.org/wiki/File:Feyenoord_logo_since_2024.svg",
-"licencja": "Public domain",
-"nonfree": false,
-"artykuly": [
-"Feyenoord"
-],
-"q": [
-"Q134241"
-],
-"nazwy": [
-"Feyenoord"
 ]
 },
 "obcy-fk-partizan": {
@@ -288,38 +157,6 @@
 "FK Partizan"
 ]
 },
-"obcy-fk-sarajevo-logo": {
-"plik": "FK Sarajevo logo.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:FK_Sarajevo_logo.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"FK Sarajevo"
-],
-"q": [
-"Q239663"
-],
-"nazwy": [
-"FK Sarajevo"
-]
-},
-"obcy-getafe-logo": {
-"plik": "Getafe logo.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:Getafe_logo.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"Getafe CF"
-],
-"q": [
-"Q8806"
-],
-"nazwy": [
-"Getafe CF"
-]
-},
 "obcy-hnk-hajduk-split-logo": {
 "plik": "HNK Hajduk Split logo.svg",
 "wiki": "en",
@@ -332,41 +169,7 @@
 "q": [
 "Q181216"
 ],
-"nazwy": [
-"Hajduk Split"
-]
-},
-"obcy-hnk-rijeka-logo": {
-"plik": "HNK Rijeka logo.webp",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:HNK_Rijeka_logo.webp",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"HNK Rijeka"
-],
-"q": [
-"Q318969"
-],
-"nazwy": [
-"HNK Rijeka"
-]
-},
-"obcy-ifk-goteborg-logo": {
-"plik": "IFK Goteborg logo.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:IFK_Goteborg_logo.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"IFK Göteborg"
-],
-"q": [
-"Q201567"
-],
-"nazwy": [
-"IFK Göteborg"
-]
+"nazwy": []
 },
 "obcy-juventus-fc-logo-black-italy-2020": {
 "plik": "Juventus FC - logo black (Italy, 2020).svg",
@@ -384,22 +187,6 @@
 "Juventus F.C."
 ]
 },
-"obcy-kaa-gent-logo": {
-"plik": "KAA Gent logo.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:KAA_Gent_logo.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"KAA Gent"
-],
-"q": [
-"Q18232"
-],
-"nazwy": [
-"KAA Gent"
-]
-},
 "obcy-lask-logo-2023": {
 "plik": "LASK-Logo 2023.svg",
 "wiki": "en",
@@ -412,9 +199,7 @@
 "q": [
 "Q392310"
 ],
-"nazwy": [
-"LASK"
-]
+"nazwy": []
 },
 "obcy-lille-osc-2018-logo": {
 "plik": "Lille OSC 2018 logo.svg",
@@ -462,10 +247,7 @@
 "Q81888",
 "Q1770361"
 ],
-"nazwy": [
-"Jong Ajax",
-"Ajax Amsterdam"
-]
+"nazwy": []
 },
 "obcy-logo-gks-jastrzebie": {
 "plik": "Logo GKS Jastrzebie.svg",
@@ -481,22 +263,6 @@
 ],
 "nazwy": [
 "GKS Jastrzębie (Jastrzębie Zdrój)"
-]
-},
-"obcy-logo-of-ac-milan": {
-"plik": "Logo of AC Milan.svg",
-"wiki": "en",
-"opis": "https://commons.wikimedia.org/wiki/File:Logo_of_AC_Milan.svg",
-"licencja": "Public domain",
-"nonfree": false,
-"artykuly": [
-"AC Milan"
-],
-"q": [
-"Q1543"
-],
-"nazwy": [
-"AC Milan"
 ]
 },
 "obcy-logo-tsg-hoffenheim": {
@@ -527,9 +293,7 @@
 "q": [
 "Q180305"
 ],
-"nazwy": [
-"AS Monaco"
-]
+"nazwy": []
 },
 "obcy-manchester-city-fc-badge": {
 "plik": "Manchester City FC badge.svg",
@@ -561,38 +325,6 @@
 ],
 "nazwy": [
 "Manchester United F.C."
-]
-},
-"obcy-nk-osijek-logo": {
-"plik": "NK Osijek logo.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:NK_Osijek_logo.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"NK Osijek"
-],
-"q": [
-"Q738876"
-],
-"nazwy": [
-"NK Osijek"
-]
-},
-"obcy-pafos-fc-crest": {
-"plik": "Pafos FC crest.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:Pafos_FC_crest.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"Pafos FC"
-],
-"q": [
-"Q17442894"
-],
-"nazwy": [
-"Pafos FC"
 ]
 },
 "obcy-paris-saint-germain-f-c": {
@@ -659,38 +391,6 @@
 "Rangers F.C."
 ]
 },
-"obcy-rc-lens-logo": {
-"plik": "RC Lens logo.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:RC_Lens_logo.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"RC Lens"
-],
-"q": [
-"Q191843"
-],
-"nazwy": [
-"RC Lens"
-]
-},
-"obcy-real-betis-2022-logo": {
-"plik": "Real Betis 2022 logo.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:Real_Betis_2022_logo.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"Real Betis"
-],
-"q": [
-"Q8723"
-],
-"nazwy": [
-"Real Betis"
-]
-},
 "obcy-real-madrid-cf": {
 "plik": "Real Madrid CF.svg",
 "wiki": "en",
@@ -703,25 +403,7 @@
 "q": [
 "Q8682"
 ],
-"nazwy": [
-"Real Madryt"
-]
-},
-"obcy-real-sociedad-logo": {
-"plik": "Real Sociedad logo.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:Real_Sociedad_logo.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"Real Sociedad"
-],
-"q": [
-"Q10315"
-],
-"nazwy": [
-"Real Sociedad"
-]
+"nazwy": []
 },
 "obcy-red-star-belgrade-crest": {
 "plik": "Red Star Belgrade crest.svg",
@@ -737,22 +419,6 @@
 ],
 "nazwy": [
 "Red Star Belgrade"
-]
-},
-"obcy-sc-freiburg-logo": {
-"plik": "SC Freiburg logo.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:SC_Freiburg_logo.svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"SC Freiburg"
-],
-"q": [
-"Q106394"
-],
-"nazwy": [
-"SC Freiburg"
 ]
 },
 "obcy-sk-sturm-graz-logo": {
@@ -819,22 +485,6 @@
 "Spezia Calcio"
 ]
 },
-"obcy-sporting-clube-de-portugal-logo-2026": {
-"plik": "Sporting Clube de Portugal logo (2026).svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:Sporting_Clube_de_Portugal_logo_(2026).svg",
-"licencja": "Fair use",
-"nonfree": true,
-"artykuly": [
-"Sporting CP"
-],
-"q": [
-"Q75729"
-],
-"nazwy": [
-"Sporting CP"
-]
-},
 "obcy-ssc-napoli-2025-white-and-azure": {
 "plik": "SSC Napoli 2025 (white and azure).svg",
 "wiki": "en",
@@ -851,36 +501,7754 @@
 "SSC Napoli"
 ]
 },
-"obcy-trabzonspor-amblem": {
-"plik": "Trabzonspor Amblem.svg",
-"wiki": "en",
-"opis": "https://en.wikipedia.org/wiki/File:Trabzonspor_Amblem.svg",
-"licencja": "Fair use",
+"obcy-uefa-1652": {
+"plik": "1652.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/1652.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
 "nonfree": true,
 "artykuly": [
-"Trabzonspor"
+"uefa:1652 Tottenham (ENG)"
 ],
-"q": [
-"Q192641"
+"q": [],
+"nazwy": [
+"Tottenham"
+]
+},
+"obcy-uefa-2600094": {
+"plik": "2600094.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600094.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600094 Brommapojkarna (SWE)"
 ],
+"q": [],
+"nazwy": [
+"Brommapojkarna"
+]
+},
+"obcy-uefa-2600097": {
+"plik": "2600097.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600097.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600097 Kalev (EST)"
+],
+"q": [],
+"nazwy": [
+"Kalev"
+]
+},
+"obcy-uefa-2600100": {
+"plik": "2600100.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600100.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600100 Tammeka (EST)"
+],
+"q": [],
+"nazwy": [
+"Tammeka"
+]
+},
+"obcy-uefa-2600104": {
+"plik": "2600104.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600104.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600104 Petrovac (MNE)"
+],
+"q": [],
+"nazwy": [
+"OFK Petrovac",
+"Petrovac"
+]
+},
+"obcy-uefa-2600105": {
+"plik": "2600105.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600105.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600105 Dečić (MNE)"
+],
+"q": [],
+"nazwy": [
+"Dečić"
+]
+},
+"obcy-uefa-2600108": {
+"plik": "2600108.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600108.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600108 Minsk (BLR)"
+],
+"q": [],
+"nazwy": [
+"Minsk"
+]
+},
+"obcy-uefa-2600288": {
+"plik": "2600288.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600288.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600288 Başakşehir (TUR)"
+],
+"q": [],
+"nazwy": [
+"Başakşehir"
+]
+},
+"obcy-uefa-2600289": {
+"plik": "2600289.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600289.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600289 Kasımpaşa (TUR)"
+],
+"q": [],
+"nazwy": [
+"Kasımpaşa"
+]
+},
+"obcy-uefa-2600292": {
+"plik": "2600292.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600292.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600292 Almería (ESP)"
+],
+"q": [],
+"nazwy": [
+"Almería"
+]
+},
+"obcy-uefa-2600371": {
+"plik": "2600371.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600371.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600371 Kalju (EST)"
+],
+"q": [],
+"nazwy": [
+"Kalju"
+]
+},
+"obcy-uefa-2600431": {
+"plik": "2600431.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600431.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600431 Hoffenheim (GER)"
+],
+"q": [],
+"nazwy": [
+"TSG Hoffenheim",
+"Hoffenheim",
+"1899 Hoffenheim"
+]
+},
+"obcy-uefa-2600542": {
+"plik": "2600542.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600542.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600542 UE Santa Coloma (AND)"
+],
+"q": [],
+"nazwy": [
+"UE Santa Coloma"
+]
+},
+"obcy-uefa-2600598": {
+"plik": "2600598.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600598.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600598 Paide (EST)"
+],
+"q": [],
+"nazwy": [
+"Paide"
+]
+},
+"obcy-uefa-2600605": {
+"plik": "2600605.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600605.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600605 Astana (KAZ)"
+],
+"q": [],
+"nazwy": [
+"Astana",
+"FK Astana"
+]
+},
+"obcy-uefa-2600632": {
+"plik": "2600632.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600632.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600632 Sassuolo (ITA)"
+],
+"q": [],
+"nazwy": [
+"Sassuolo"
+]
+},
+"obcy-uefa-2600634": {
+"plik": "2600634.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600634.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600634 Podbrezová (SVK)"
+],
+"q": [],
+"nazwy": [
+"Podbrezová"
+]
+},
+"obcy-uefa-2600714": {
+"plik": "2600714.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600714.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600714 Milsami (MDA)"
+],
+"q": [],
+"nazwy": [
+"Milsami"
+]
+},
+"obcy-uefa-2600783": {
+"plik": "2600783.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600783.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600783 Lokomotiva Zagreb (CRO)"
+],
+"q": [],
+"nazwy": [
+"Lokomotiva Zagreb"
+]
+},
+"obcy-uefa-2600971": {
+"plik": "2600971.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600971.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600971 Paderborn (GER)"
+],
+"q": [],
+"nazwy": [
+"SC Paderborn"
+]
+},
+"obcy-uefa-2600978": {
+"plik": "2600978.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2600978.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2600978 Augsburg (GER)"
+],
+"q": [],
+"nazwy": [
+"FC Augsburg",
+"Augsburg"
+]
+},
+"obcy-uefa-2601040": {
+"plik": "2601040.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601040.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601040 SKA-Khabarovsk (RUS)"
+],
+"q": [],
+"nazwy": [
+"SKA-Khabarovsk"
+]
+},
+"obcy-uefa-2601074": {
+"plik": "2601074.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601074.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601074 Hartberg (AUT)"
+],
+"q": [],
+"nazwy": [
+"TSV Hartberg",
+"Hartberg"
+]
+},
+"obcy-uefa-2601090": {
+"plik": "2601090.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601090.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601090 Novi Pazar (SRB)"
+],
+"q": [],
+"nazwy": [
+"Novi Pazar"
+]
+},
+"obcy-uefa-2601105": {
+"plik": "2601105.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601105.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601105 Brighton (ENG)"
+],
+"q": [],
+"nazwy": [
+"Brighton"
+]
+},
+"obcy-uefa-2601121": {
+"plik": "2601121.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601121.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601121 Lincoln City (ENG)"
+],
+"q": [],
+"nazwy": [
+"Lincoln City"
+]
+},
+"obcy-uefa-2601124": {
+"plik": "2601124.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601124.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601124 Bournemouth (ENG)"
+],
+"q": [],
+"nazwy": [
+"AFC Bournemouth",
+"Bournemouth"
+]
+},
+"obcy-uefa-2601125": {
+"plik": "2601125.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601125.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601125 Blackpool (ENG)"
+],
+"q": [],
+"nazwy": [
+"Blackpool"
+]
+},
+"obcy-uefa-2601127": {
+"plik": "2601127.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601127.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601127 Brentford (ENG)"
+],
+"q": [],
+"nazwy": [
+"Brentford",
+"Brentford B"
+]
+},
+"obcy-uefa-2601129": {
+"plik": "2601129.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601129.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601129 Bristol Rovers (ENG)"
+],
+"q": [],
+"nazwy": [
+"Bristol Rovers"
+]
+},
+"obcy-uefa-2601132": {
+"plik": "2601132.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601132.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601132 Notts County (ENG)"
+],
+"q": [],
+"nazwy": [
+"Notts County"
+]
+},
+"obcy-uefa-2601134": {
+"plik": "2601134.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601134.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601134 Bristol City (ENG)"
+],
+"q": [],
+"nazwy": [
+"Bristol City"
+]
+},
+"obcy-uefa-2601306": {
+"plik": "2601306.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601306.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601306 Brest (FRA)"
+],
+"q": [],
+"nazwy": [
+"Brest",
+"Brest B"
+]
+},
+"obcy-uefa-2601342": {
+"plik": "2601342.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601342.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601342 Ross County (SCO)"
+],
+"q": [],
+"nazwy": [
+"Ross County"
+]
+},
+"obcy-uefa-2601373": {
+"plik": "2601373.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601373.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601373 Stevenage (ENG)"
+],
+"q": [],
+"nazwy": [
+"Stevenage"
+]
+},
+"obcy-uefa-2601430": {
+"plik": "2601430.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2601430.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2601430 Akritas Chlorakas (CYP)"
+],
+"q": [],
+"nazwy": [
+"Akritas Chlorakas"
+]
+},
+"obcy-uefa-2602334": {
+"plik": "2602334.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2602334.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2602334 Žalgiris (LTU)"
+],
+"q": [],
+"nazwy": [
+"FK Žalgiris",
+"Žalgiris"
+]
+},
+"obcy-uefa-2602511": {
+"plik": "2602511.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2602511.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2602511 Ilves (FIN)"
+],
+"q": [],
+"nazwy": [
+"Ilves"
+]
+},
+"obcy-uefa-2602520": {
+"plik": "2602520.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2602520.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2602520 SJK (FIN)"
+],
+"q": [],
+"nazwy": [
+"SJK"
+]
+},
+"obcy-uefa-2602612": {
+"plik": "2602612.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2602612.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2602612 Kamaz (RUS)"
+],
+"q": [],
+"nazwy": [
+"Kamaz"
+]
+},
+"obcy-uefa-2602782": {
+"plik": "2602782.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2602782.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2602782 Córdoba (ESP)"
+],
+"q": [],
+"nazwy": [
+"Córdoba"
+]
+},
+"obcy-uefa-2602783": {
+"plik": "2602783.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2602783.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2602783 Leganés (ESP)"
+],
+"q": [],
+"nazwy": [
+"CD Leganés",
+"Leganés"
+]
+},
+"obcy-uefa-2602789": {
+"plik": "2602789.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2602789.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2602789 Waasland-Beveren (BEL)"
+],
+"q": [],
+"nazwy": [
+"Waasland-Beveren"
+]
+},
+"obcy-uefa-2602798": {
+"plik": "2602798.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2602798.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2602798 Girona (ESP)"
+],
+"q": [],
+"nazwy": [
+"Girona FC",
+"Girona",
+"Girona B",
+"Girona Academy"
+]
+},
+"obcy-uefa-2602875": {
+"plik": "2602875.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2602875.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2602875 CD Tudelano (ESP)"
+],
+"q": [],
+"nazwy": [
+"CD Tudelano",
+"Tudelano"
+]
+},
+"obcy-uefa-2602920": {
+"plik": "2602920.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2602920.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2602920 Valmiera (LVA)"
+],
+"q": [],
+"nazwy": [
+"Valmiera"
+]
+},
+"obcy-uefa-2602955": {
+"plik": "2602955.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2602955.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2602955 Arouca (POR)"
+],
+"q": [],
+"nazwy": [
+"FC Arouca",
+"Arouca"
+]
+},
+"obcy-uefa-2603043": {
+"plik": "2603043.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2603043.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2603043 Gaziantep (TUR)"
+],
+"q": [],
+"nazwy": [
+"Gaziantep"
+]
+},
+"obcy-uefa-2603092": {
+"plik": "2603092.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2603092.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2603092 UNA Strassen (LUX)"
+],
+"q": [],
+"nazwy": [
+"UNA Strassen"
+]
+},
+"obcy-uefa-2603104": {
+"plik": "2603104.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2603104.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2603104 Ludogorets (BUL)"
+],
+"q": [],
+"nazwy": [
+"Ludogorets"
+]
+},
+"obcy-uefa-2603107": {
+"plik": "2603107.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2603107.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2603107 Torreense (POR)"
+],
+"q": [],
+"nazwy": [
+"Torreense",
+"Torreense U23"
+]
+},
+"obcy-uefa-2603790": {
+"plik": "2603790.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2603790.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2603790 Leipzig (GER)"
+],
+"q": [],
+"nazwy": [
+"Leipzig"
+]
+},
+"obcy-uefa-2603791": {
+"plik": "2603791.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2603791.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2603791 Heidenheim (GER)"
+],
+"q": [],
+"nazwy": [
+"1. FC Heidenheim",
+"Heidenheim",
+"1.FC Heidenheim"
+]
+},
+"obcy-uefa-2603845": {
+"plik": "2603845.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2603845.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2603845 Yenisey (RUS)"
+],
+"q": [],
+"nazwy": [
+"Yenisey"
+]
+},
+"obcy-uefa-2603921": {
+"plik": "2603921.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2603921.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2603921 Sumqayıt (AZE)"
+],
+"q": [],
+"nazwy": [
+"Sumqayıt"
+]
+},
+"obcy-uefa-2603990": {
+"plik": "2603990.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2603990.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2603990 Wolfsberger (AUT)"
+],
+"q": [],
+"nazwy": [
+"Wolfsberger AC"
+]
+},
+"obcy-uefa-2604200": {
+"plik": "2604200.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2604200.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2604200 Famalicao (POR)"
+],
+"q": [],
+"nazwy": [
+"Famalicão",
+"Famalicao"
+]
+},
+"obcy-uefa-2604231": {
+"plik": "2604231.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2604231.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2604231 Mirandés (ESP)"
+],
+"q": [],
+"nazwy": [
+"Mirandés"
+]
+},
+"obcy-uefa-2604478": {
+"plik": "2604478.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2604478.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2604478 Adana Demirspor (TUR)"
+],
+"q": [],
+"nazwy": [
+"Adana Demirspor"
+]
+},
+"obcy-uefa-2604753": {
+"plik": "2604753.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2604753.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2604753 Farul Constanța (ROU)"
+],
+"q": [],
+"nazwy": [
+"Farul Constanța",
+"Farul Constanta"
+]
+},
+"obcy-uefa-2605047": {
+"plik": "2605047.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2605047.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2605047 Orenburg (RUS)"
+],
+"q": [],
+"nazwy": [
+"FC Orenburg",
+"Orenburg"
+]
+},
+"obcy-uefa-2605104": {
+"plik": "2605104.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2605104.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2605104 Botoşani (ROU)"
+],
+"q": [],
+"nazwy": [
+"Botoșani"
+]
+},
+"obcy-uefa-2605268": {
+"plik": "2605268.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2605268.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2605268 Alashkert (ARM)"
+],
+"q": [],
+"nazwy": [
+"Alashkert",
+"Alashkert FC"
+]
+},
+"obcy-uefa-2605351": {
+"plik": "2605351.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2605351.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2605351 Atert Bissen (LUX)"
+],
+"q": [],
+"nazwy": [
+"Atert Bissen"
+]
+},
+"obcy-uefa-2605472": {
+"plik": "2605472.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2605472.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2605472 Puskás Akadémia (HUN)"
+],
+"q": [],
+"nazwy": [
+"Puskás Akadémia"
+]
+},
+"obcy-uefa-2605572": {
+"plik": "2605572.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2605572.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2605572 L. Red Imps (GIB)"
+],
+"q": [],
+"nazwy": [
+"L. Red Imps"
+]
+},
+"obcy-uefa-2605575": {
+"plik": "2605575.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2605575.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2605575 St Joseph's (GIB)"
+],
+"q": [],
+"nazwy": [
+"St Joseph's",
+"St Joseph's FC"
+]
+},
+"obcy-uefa-2605750": {
+"plik": "2605750.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2605750.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2605750 Vendsyssel (DEN)"
+],
+"q": [],
+"nazwy": [
+"Vendsyssel FF"
+]
+},
+"obcy-uefa-2605905": {
+"plik": "2605905.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2605905.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2605905 Iberia Tbilisi (GEO)"
+],
+"q": [],
+"nazwy": [
+"Iberia Tbilisi"
+]
+},
+"obcy-uefa-2605907": {
+"plik": "2605907.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2605907.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2605907 Kauno Žalgiris (LTU)"
+],
+"q": [],
+"nazwy": [
+"FK Kauno Žalgiris",
+"Kauno Žalgiris",
+"Kauno Zalgiris",
+"Kauno Žalgiris B"
+]
+},
+"obcy-uefa-2605958": {
+"plik": "2605958.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2605958.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2605958 Kisvárda (HUN)"
+],
+"q": [],
+"nazwy": [
+"Kisvárda FC"
+]
+},
+"obcy-uefa-2606184": {
+"plik": "2606184.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2606184.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2606184 Fatih Karagümrük (TUR)"
+],
+"q": [],
+"nazwy": [
+"Fatih Karagümrük"
+]
+},
+"obcy-uefa-2606279": {
+"plik": "2606279.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2606279.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2606279 Magpies (GIB)"
+],
+"q": [],
+"nazwy": [
+"Magpies",
+"FC Magpies"
+]
+},
+"obcy-uefa-2606314": {
+"plik": "2606314.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2606314.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2606314 Penybont (WAL)"
+],
+"q": [],
+"nazwy": [
+"Penybont"
+]
+},
+"obcy-uefa-2606320": {
+"plik": "2606320.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2606320.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2606320 Liepāja (LVA)"
+],
+"q": [],
+"nazwy": [
+"Liepāja",
+"FK Liepaja"
+]
+},
+"obcy-uefa-2606321": {
+"plik": "2606321.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2606321.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2606321 Daugavpils (LVA)"
+],
+"q": [],
+"nazwy": [
+"Daugavpils"
+]
+},
+"obcy-uefa-2606414": {
+"plik": "2606414.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2606414.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2606414 Arsenal Tula (RUS)"
+],
+"q": [],
+"nazwy": [
+"Arsenal Tula"
+]
+},
+"obcy-uefa-2606416": {
+"plik": "2606416.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2606416.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2606416 Europa (GIB)"
+],
+"q": [],
+"nazwy": [
+"Europa FC",
+"Europa"
+]
+},
+"obcy-uefa-2606484": {
+"plik": "2606484.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2606484.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2606484 Araz-Naxçıvan (AZE)"
+],
+"q": [],
+"nazwy": [
+"Araz-Naxçıvan"
+]
+},
+"obcy-uefa-2606501": {
+"plik": "2606501.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2606501.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2606501 Univ. Craiova (ROU)"
+],
+"q": [],
+"nazwy": [
+"Univ. Craiova"
+]
+},
+"obcy-uefa-2606993": {
+"plik": "2606993.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2606993.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2606993 Shkupi (MKD)"
+],
+"q": [],
+"nazwy": [
+"FK Shkupi"
+]
+},
+"obcy-uefa-2607108": {
+"plik": "2607108.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2607108.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2607108 Hegelmann (LTU)"
+],
+"q": [],
+"nazwy": [
+"FC Hegelmann",
+"Hegelmann"
+]
+},
+"obcy-uefa-2607112": {
+"plik": "2607112.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2607112.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2607112 Petrocub (MDA)"
+],
+"q": [],
+"nazwy": [
+"Petrocub"
+]
+},
+"obcy-uefa-2607117": {
+"plik": "2607117.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2607117.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2607117 Alanyaspor (TUR)"
+],
+"q": [],
+"nazwy": [
+"Alanyaspor",
+"Alanyaspor U-21"
+]
+},
+"obcy-uefa-2607248": {
+"plik": "2607248.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2607248.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2607248 Bravo (SVN)"
+],
+"q": [],
+"nazwy": [
+"NK Bravo",
+"Bravo"
+]
+},
+"obcy-uefa-2607260": {
+"plik": "2607260.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2607260.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2607260 Europa Point (GIB)"
+],
+"q": [],
+"nazwy": [
+"Europa Point"
+]
+},
+"obcy-uefa-2607321": {
+"plik": "2607321.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2607321.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2607321 Voluntari (ROU)"
+],
+"q": [],
+"nazwy": [
+"Voluntari"
+]
+},
+"obcy-uefa-2607480": {
+"plik": "2607480.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2607480.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2607480 Zire (AZE)"
+],
+"q": [],
+"nazwy": [
+"Zire"
+]
+},
+"obcy-uefa-2607561": {
+"plik": "2607561.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2607561.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2607561 Mura (SVN)"
+],
+"q": [],
+"nazwy": [
+"Mura"
+]
+},
+"obcy-uefa-2607924": {
+"plik": "2607924.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2607924.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2607924 Riga (LVA)"
+],
+"q": [],
+"nazwy": [
+"Riga FC",
+"Riga"
+]
+},
+"obcy-uefa-2608011": {
+"plik": "2608011.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2608011.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2608011 Mons Calpe (GIB)"
+],
+"q": [],
+"nazwy": [
+"Mons Calpe"
+]
+},
+"obcy-uefa-2608285": {
+"plik": "2608285.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2608285.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2608285 Gjilani (KOS)"
+],
+"q": [],
+"nazwy": [
+"SC Gjilani"
+]
+},
+"obcy-uefa-2608286": {
+"plik": "2608286.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2608286.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2608286 Llapi (KOS)"
+],
+"q": [],
+"nazwy": [
+"KF Llapi",
+"Llapi"
+]
+},
+"obcy-uefa-2608287": {
+"plik": "2608287.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2608287.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2608287 Prishtina (KOS)"
+],
+"q": [],
+"nazwy": [
+"FC Prishtina",
+"Prishtina"
+]
+},
+"obcy-uefa-2608290": {
+"plik": "2608290.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2608290.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2608290 Drita (KOS)"
+],
+"q": [],
+"nazwy": [
+"FC Drita",
+"Drita"
+]
+},
+"obcy-uefa-2608297": {
+"plik": "2608297.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2608297.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2608297 CSKA Sofia (BUL)"
+],
+"q": [],
+"nazwy": [
+"CSKA Sofia",
+"CSKA 1948 Sofia",
+"CSKA-Sofia"
+]
+},
+"obcy-uefa-2608311": {
+"plik": "2608311.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2608311.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2608311 Dukagjini (KOS)"
+],
+"q": [],
+"nazwy": [
+"KF Dukagjini"
+]
+},
+"obcy-uefa-2608458": {
+"plik": "2608458.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2608458.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2608458 Brera Strumica (MKD)"
+],
+"q": [],
+"nazwy": [
+"Brera Strumica"
+]
+},
+"obcy-uefa-2608927": {
+"plik": "2608927.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2608927.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2608927 Panevėžys (LTU)"
+],
+"q": [],
+"nazwy": [
+"FK Panevėžys",
+"Panevėžys",
+"FK Panevezys"
+]
+},
+"obcy-uefa-2609104": {
+"plik": "2609104.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2609104.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2609104 RFS (LVA)"
+],
+"q": [],
+"nazwy": [
+"RFS",
+"RFS II"
+]
+},
+"obcy-uefa-2609189": {
+"plik": "2609189.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2609189.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2609189 Kolos Kovalivka (UKR)"
+],
+"q": [],
+"nazwy": [
+"Kolos Kovalivka"
+]
+},
+"obcy-uefa-2609193": {
+"plik": "2609193.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2609193.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2609193 Dnipro-1 (UKR)"
+],
+"q": [],
+"nazwy": [
+"SC Dnipro-1",
+"Dnipro-1"
+]
+},
+"obcy-uefa-2609278": {
+"plik": "2609278.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2609278.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2609278 Struga (MKD)"
+],
+"q": [],
+"nazwy": [
+"FC Struga",
+"Struga"
+]
+},
+"obcy-uefa-2609279": {
+"plik": "2609279.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2609279.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2609279 Tuzla City (BIH)"
+],
+"q": [],
+"nazwy": [
+"Tuzla City"
+]
+},
+"obcy-uefa-2609356": {
+"plik": "2609356.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2609356.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2609356 Sabah (AZE)"
+],
+"q": [],
+"nazwy": [
+"Sabah",
+"Sabah FK"
+]
+},
+"obcy-uefa-2609532": {
+"plik": "2609532.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2609532.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2609532 Pafos (CYP)"
+],
+"q": [],
+"nazwy": [
+"Pafos FC",
+"Pafos"
+]
+},
+"obcy-uefa-2609552": {
+"plik": "2609552.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2609552.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2609552 Ballkani (KOS)"
+],
+"q": [],
+"nazwy": [
+"FC Ballkani",
+"Ballkani"
+]
+},
+"obcy-uefa-2609987": {
+"plik": "2609987.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2609987.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2609987 Noah (ARM)"
+],
+"q": [],
+"nazwy": [
+"FC Noah",
+"Noah"
+]
+},
+"obcy-uefa-2610": {
+"plik": "2610.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2610.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2610 Olympiacos (GRE)"
+],
+"q": [],
+"nazwy": [
+"Olympiacos",
+"Olympiacos B",
+"Olympiacos U19"
+]
+},
+"obcy-uefa-2610060": {
+"plik": "2610060.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2610060.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2610060 Arda (BUL)"
+],
+"q": [],
+"nazwy": [
+"Arda"
+]
+},
+"obcy-uefa-2610140": {
+"plik": "2610140.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2610140.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2610140 TSC (SRB)"
+],
+"q": [],
+"nazwy": [
+"TSC"
+]
+},
+"obcy-uefa-2610151": {
+"plik": "2610151.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2610151.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2610151 SK Super Nova (LVA)"
+],
+"q": [],
+"nazwy": [
+"Super Nova",
+"SK Super Nova"
+]
+},
+"obcy-uefa-2610262": {
+"plik": "2610262.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2610262.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2610262 CSKA 1948 (BUL)"
+],
+"q": [],
+"nazwy": [
+"CSKA 1948"
+]
+},
+"obcy-uefa-2610274": {
+"plik": "2610274.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2610274.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2610274 Košice (SVK)"
+],
+"q": [],
+"nazwy": [
+"Košice",
+"FC Kosice"
+]
+},
+"obcy-uefa-2610304": {
+"plik": "2610304.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2610304.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2610304 Ararat-Armenia (ARM)"
+],
+"q": [],
+"nazwy": [
+"Ararat-Armenia"
+]
+},
+"obcy-uefa-2610384": {
+"plik": "2610384.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2610384.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2610384 Vestri (ISL)"
+],
+"q": [],
+"nazwy": [
+"Vestri"
+]
+},
+"obcy-uefa-2610410": {
+"plik": "2610410.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2610410.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2610410 Sochi (RUS)"
+],
+"q": [],
+"nazwy": [
+"FC Sochi"
+]
+},
+"obcy-uefa-2610531": {
+"plik": "2610531.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2610531.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2610531 Arsenal Dzerzhinsk (BLR)"
+],
+"q": [],
+"nazwy": [
+"Arsenal Dzerzhinsk"
+]
+},
+"obcy-uefa-2611621": {
+"plik": "2611621.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2611621.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2611621 Spaeri (GEO)"
+],
+"q": [],
+"nazwy": [
+"Spaeri"
+]
+},
+"obcy-uefa-2611789": {
+"plik": "2611789.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2611789.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2611789 Malisheva (KOS)"
+],
+"q": [],
+"nazwy": [
+"KF Malisheva",
+"Malisheva"
+]
+},
+"obcy-uefa-2612107": {
+"plik": "2612107.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2612107.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2612107 LNZ Cherkasy (UKR)"
+],
+"q": [],
+"nazwy": [
+"LNZ Cherkasy"
+]
+},
+"obcy-uefa-2613172": {
+"plik": "2613172.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2613172.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2613172 Polissya (UKR)"
+],
+"q": [],
+"nazwy": [
+"Polissya"
+]
+},
+"obcy-uefa-2613214": {
+"plik": "2613214.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2613214.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2613214 TransINVEST (LTU)"
+],
+"q": [],
+"nazwy": [
+"TransINVEST"
+]
+},
+"obcy-uefa-2613701": {
+"plik": "2613701.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2613701.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2613701 San Marino Academy (SMR)"
+],
+"q": [],
+"nazwy": [
+"San Marino Academy",
+"San Marino"
+]
+},
+"obcy-uefa-2613945": {
+"plik": "2613945.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/2613945.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:2613945 ML Vitebsk (BLR)"
+],
+"q": [],
+"nazwy": [
+"ML Vitebsk"
+]
+},
+"obcy-uefa-3695": {
+"plik": "3695.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/3695.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:3695 Kaiserslautern (GER)"
+],
+"q": [],
+"nazwy": [
+"1. FC Kaiserslautern",
+"Kaiserslautern"
+]
+},
+"obcy-uefa-4251": {
+"plik": "4251.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/4251.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:4251 Lausanne-Sport (SUI)"
+],
+"q": [],
+"nazwy": [
+"Lausanne-Sport"
+]
+},
+"obcy-uefa-4608": {
+"plik": "4608.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/4608.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:4608 Gent (BEL)"
+],
+"q": [],
+"nazwy": [
+"KAA Gent",
+"Gent",
+"Jong Gent",
+"Gent II"
+]
+},
+"obcy-uefa-50008": {
+"plik": "50008.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50008.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50008 Servette (SUI)"
+],
+"q": [],
+"nazwy": [
+"Servette"
+]
+},
+"obcy-uefa-50018": {
+"plik": "50018.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50018.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50018 Köln (GER)"
+],
+"q": [],
+"nazwy": [
+"1. FC Köln",
+"Köln",
+"FC Köln",
+"1.FC Köln"
+]
+},
+"obcy-uefa-50019": {
+"plik": "50019.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50019.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50019 Aarhus (DEN)"
+],
+"q": [],
+"nazwy": [
+"Aarhus"
+]
+},
+"obcy-uefa-50020": {
+"plik": "50020.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50020.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50020 Lyngby (DEN)"
+],
+"q": [],
+"nazwy": [
+"Lyngby"
+]
+},
+"obcy-uefa-50021": {
+"plik": "50021.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50021.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50021 Brøndby (DEN)"
+],
+"q": [],
+"nazwy": [
+"Brøndby IF",
+"Brøndby"
+]
+},
+"obcy-uefa-50023": {
+"plik": "50023.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50023.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50023 Monaco (FRA)"
+],
+"q": [],
+"nazwy": [
+"AS Monaco",
+"Monaco"
+]
+},
+"obcy-uefa-50029": {
+"plik": "50029.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50029.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50029 Torino (ITA)"
+],
+"q": [],
+"nazwy": [
+"Torino",
+"Torino U20",
+"Torino Youth Sector"
+]
+},
+"obcy-uefa-50030": {
+"plik": "50030.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50030.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50030 Salzburg (AUT)"
+],
+"q": [],
+"nazwy": [
+"Salzburg",
+"FC Salzburg"
+]
+},
+"obcy-uefa-50031": {
+"plik": "50031.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50031.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50031 Young Boys (SUI)"
+],
+"q": [],
+"nazwy": [
+"Young Boys",
+"Young Boys Berno",
+"Young Boys II"
+]
+},
+"obcy-uefa-50033": {
+"plik": "50033.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50033.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50033 Sparta Praha (CZE)"
+],
+"q": [],
+"nazwy": [
+"Sparta Praga",
+"Sparta Praha"
+]
+},
+"obcy-uefa-50037": {
+"plik": "50037.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50037.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50037 Bayern München (GER)"
+],
+"q": [],
+"nazwy": [
+"Bayern Monachium",
+"Bayern München"
+]
+},
+"obcy-uefa-50042": {
+"plik": "50042.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50042.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50042 SK Rapid (AUT)"
+],
+"q": [],
+"nazwy": [
+"SK Rapid"
+]
+},
+"obcy-uefa-50043": {
+"plik": "50043.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50043.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50043 Club Brugge (BEL)"
+],
+"q": [],
+"nazwy": [
+"Club Brugge"
+]
+},
+"obcy-uefa-50044": {
+"plik": "50044.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50044.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50044 Levski Sofia (BUL)"
+],
+"q": [],
+"nazwy": [
+"Lewski Sofia",
+"Levski Sofia"
+]
+},
+"obcy-uefa-50048": {
+"plik": "50048.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50048.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50048 ElbasanI (ALB)"
+],
+"q": [],
+"nazwy": [
+"Elbasani",
+"ElbasanI"
+]
+},
+"obcy-uefa-50049": {
+"plik": "50049.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50049.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50049 Tirana (ALB)"
+],
+"q": [],
+"nazwy": [
+"KF Tirana",
+"Tirana"
+]
+},
+"obcy-uefa-50050": {
+"plik": "50050.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50050.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50050 Celtic (SCO)"
+],
+"q": [],
+"nazwy": [
+"Celtic"
+]
+},
+"obcy-uefa-50051": {
+"plik": "50051.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50051.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50051 Real Madrid (ESP)"
+],
+"q": [],
+"nazwy": [
+"Real Madryt",
+"Real Madrid",
+"Real Madrid Castilla",
+"Real Madrid B"
+]
+},
+"obcy-uefa-50052": {
+"plik": "50052.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50052.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50052 HJK (FIN)"
+],
+"q": [],
+"nazwy": [
+"HJK"
+]
+},
+"obcy-uefa-50055": {
+"plik": "50055.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50055.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50055 Dundalk (IRL)"
+],
+"q": [],
+"nazwy": [
+"Dundalk"
+]
+},
+"obcy-uefa-50056": {
+"plik": "50056.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50056.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50056 Glentoran (NIR)"
+],
+"q": [],
+"nazwy": [
+"Glentoran"
+]
+},
+"obcy-uefa-50057": {
+"plik": "50057.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50057.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50057 Valur (ISL)"
+],
+"q": [],
+"nazwy": [
+"Valur"
+]
+},
+"obcy-uefa-50058": {
+"plik": "50058.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50058.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50058 Milan (ITA)"
+],
+"q": [],
+"nazwy": [
+"AC Milan",
+"Milan",
+"AC Milan Academy"
+]
+},
+"obcy-uefa-50060": {
+"plik": "50060.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50060.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50060 Hamrun Spartans  (MLT)"
+],
+"q": [],
+"nazwy": [
+"Ħamrun Spartans",
+"Hamrun Spartans",
+"Hamrun Spartans F.C"
+]
+},
+"obcy-uefa-50062": {
+"plik": "50062.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50062.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50062 PSV (NED)"
+],
+"q": [],
+"nazwy": [
+"Jong PSV",
+"PSV"
+]
+},
+"obcy-uefa-50064": {
+"plik": "50064.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50064.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50064 Porto (POR)"
+],
+"q": [],
+"nazwy": [
+"FC Porto",
+"Porto",
+"Porto B"
+]
+},
+"obcy-uefa-50065": {
+"plik": "50065.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50065.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50065 FCSB (ROU)"
+],
+"q": [],
+"nazwy": [
+"FCSB"
+]
+},
+"obcy-uefa-50066": {
+"plik": "50066.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50066.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50066 IFK Göteborg (SWE)"
+],
+"q": [],
+"nazwy": [
+"IFK Göteborg",
+"Göteborg"
+]
+},
+"obcy-uefa-50067": {
+"plik": "50067.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50067.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50067 Galatasaray (TUR)"
+],
+"q": [],
+"nazwy": [
+"Galatasaray",
+"Galatasaray U21"
+]
+},
+"obcy-uefa-50069": {
+"plik": "50069.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50069.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50069 Crvena Zvezda (SRB)"
+],
+"q": [],
+"nazwy": [
+"Crvena Zvezda",
+"Crvena zvezda"
+]
+},
+"obcy-uefa-50072": {
+"plik": "50072.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50072.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50072 Frankfurt (GER)"
+],
+"q": [],
+"nazwy": [
+"Frankfurt"
+]
+},
+"obcy-uefa-50074": {
+"plik": "50074.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50074.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50074 Anderlecht (BEL)"
+],
+"q": [],
+"nazwy": [
+"Anderlecht"
+]
+},
+"obcy-uefa-50077": {
+"plik": "50077.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50077.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50077 Omonia (CYP)"
+],
+"q": [],
+"nazwy": [
+"Omonia"
+]
+},
+"obcy-uefa-50079": {
+"plik": "50079.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50079.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50079 Dundee United (SCO)"
+],
+"q": [],
+"nazwy": [
+"Dundee United"
+]
+},
+"obcy-uefa-50080": {
+"plik": "50080.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50080.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50080 Barcelona (ESP)"
+],
+"q": [],
+"nazwy": [
+"FC Barcelona",
+"Barcelona"
+]
+},
+"obcy-uefa-50083": {
+"plik": "50083.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50083.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50083 Metz (FRA)"
+],
+"q": [],
+"nazwy": [
+"Metz"
+]
+},
+"obcy-uefa-50084": {
+"plik": "50084.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50084.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50084 Panathinaikos (GRE)"
+],
+"q": [],
+"nazwy": [
+"Panathinaikos",
+"Panathinaikos B",
+"Panathinaikos Ateny",
+"Panathinaikos U19",
+"Panathinaikos U21"
+]
+},
+"obcy-uefa-50086": {
+"plik": "50086.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50086.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50086 Derry (IRL)"
+],
+"q": [],
+"nazwy": [
+"Derry"
+]
+},
+"obcy-uefa-50087": {
+"plik": "50087.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50087.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50087 Glenavon (NIR)"
+],
+"q": [],
+"nazwy": [
+"Glenavon"
+]
+},
+"obcy-uefa-50089": {
+"plik": "50089.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50089.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50089 Sampdoria (ITA)"
+],
+"q": [],
+"nazwy": [
+"Sampdoria"
+]
+},
+"obcy-uefa-50092": {
+"plik": "50092.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50092.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50092 Floriana (MLT)"
+],
+"q": [],
+"nazwy": [
+"Floriana"
+]
+},
+"obcy-uefa-50097": {
+"plik": "50097.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50097.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50097 Vitória SC (POR)"
+],
+"q": [],
+"nazwy": [
+"Vitória S.C.",
+"Vitória S.C. B",
+"Vitória SC",
+"Vitória SC Youth",
+"Vitória SC B"
+]
+},
+"obcy-uefa-50098": {
+"plik": "50098.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50098.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50098 Dinamo Bucureşti (ROU)"
+],
+"q": [],
+"nazwy": [
+"FC Dinamo București",
+"Dinamo București",
+"Dinamo Bucureşti"
+]
+},
+"obcy-uefa-50099": {
+"plik": "50099.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50099.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50099 Norrköping (SWE)"
+],
+"q": [],
+"nazwy": [
+"IFK Norrköping",
+"Norrköping"
+]
+},
+"obcy-uefa-50104": {
+"plik": "50104.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50104.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50104 Borac (BIH)"
+],
+"q": [],
+"nazwy": [
+"Borac"
+]
+},
+"obcy-uefa-50107": {
+"plik": "50107.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50107.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50107 Stuttgart (GER)"
+],
+"q": [],
+"nazwy": [
+"VfB Stuttgart",
+"Stuttgart",
+"VfB Stuttgart U19"
+]
+},
+"obcy-uefa-50108": {
+"plik": "50108.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50108.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50108 Nürnberg (GER)"
+],
+"q": [],
+"nazwy": [
+"1. FC Nürnberg",
+"Nürnberg"
+]
+},
+"obcy-uefa-50109": {
+"plik": "50109.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50109.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50109 Leverkusen (GER)"
+],
+"q": [],
+"nazwy": [
+"Leverkusen"
+]
+},
+"obcy-uefa-50110": {
+"plik": "50110.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50110.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50110 Austria Wien (AUT)"
+],
+"q": [],
+"nazwy": [
+"Austria Wiedeń",
+"Austria Wien"
+]
+},
+"obcy-uefa-50111": {
+"plik": "50111.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50111.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50111 Sturm Graz (AUT)"
+],
+"q": [],
+"nazwy": [
+"Sturm Graz"
+]
+},
+"obcy-uefa-50113": {
+"plik": "50113.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50113.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50113 Antwerp (BEL)"
+],
+"q": [],
+"nazwy": [
+"Antwerp"
+]
+},
+"obcy-uefa-50117": {
+"plik": "50117.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50117.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50117 Slavia Sofia (BUL)"
+],
+"q": [],
+"nazwy": [
+"Slavia Sofia",
+"Slavia Sofia II"
+]
+},
+"obcy-uefa-50118": {
+"plik": "50118.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50118.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50118 APOEL (CYP)"
+],
+"q": [],
+"nazwy": [
+"APOEL"
+]
+},
+"obcy-uefa-50120": {
+"plik": "50120.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50120.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50120 Hearts (SCO)"
+],
+"q": [],
+"nazwy": [
+"Hearts",
+"Hearts FC"
+]
+},
+"obcy-uefa-50121": {
+"plik": "50121.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50121.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50121 Rangers (SCO)"
+],
+"q": [],
+"nazwy": [
+"Rangers"
+]
+},
+"obcy-uefa-50122": {
+"plik": "50122.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50122.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50122 Aberdeen (SCO)"
+],
+"q": [],
+"nazwy": [
+"Aberdeen"
+]
+},
+"obcy-uefa-50123": {
+"plik": "50123.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50123.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50123 Real Sociedad (ESP)"
+],
+"q": [],
+"nazwy": [
+"Real Sociedad",
+"Real Sociedad B",
+"Real Sociedad C"
+]
+},
+"obcy-uefa-50124": {
+"plik": "50124.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50124.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50124 Atleti (ESP)"
+],
+"q": [],
+"nazwy": [
+"Atleti"
+]
+},
+"obcy-uefa-50125": {
+"plik": "50125.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50125.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50125 Athletic Club (ESP)"
+],
+"q": [],
+"nazwy": [
+"Athletic Club"
+]
+},
+"obcy-uefa-50129": {
+"plik": "50129.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50129.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50129 AEK Athens (GRE)"
+],
+"q": [],
+"nazwy": [
+"AEK Ateny",
+"AEK Athens"
+]
+},
+"obcy-uefa-50130": {
+"plik": "50130.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50130.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50130 PAOK (GRE)"
+],
+"q": [],
+"nazwy": [
+"PAOK",
+"PAOK B",
+"PAOK U19"
+]
+},
+"obcy-uefa-50132": {
+"plik": "50132.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50132.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50132 Újpest (HUN)"
+],
+"q": [],
+"nazwy": [
+"Újpest"
+]
+},
+"obcy-uefa-50133": {
+"plik": "50133.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50133.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50133 St. Patrick's (IRL)"
+],
+"q": [],
+"nazwy": [
+"St. Patrick's"
+]
+},
+"obcy-uefa-50134": {
+"plik": "50134.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50134.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50134 Linfield (NIR)"
+],
+"q": [],
+"nazwy": [
+"Linfield"
+]
+},
+"obcy-uefa-50135": {
+"plik": "50135.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50135.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50135 ÍA (ISL)"
+],
+"q": [],
+"nazwy": [
+"ÍA"
+]
+},
+"obcy-uefa-50136": {
+"plik": "50136.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50136.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50136 Napoli (ITA)"
+],
+"q": [],
+"nazwy": [
+"Napoli"
+]
+},
+"obcy-uefa-50137": {
+"plik": "50137.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50137.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50137 Roma (ITA)"
+],
+"q": [],
+"nazwy": [
+"AS Roma",
+"Roma"
+]
+},
+"obcy-uefa-50138": {
+"plik": "50138.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50138.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50138 Inter (ITA)"
+],
+"q": [],
+"nazwy": [
+"Inter",
+"Inter U23"
+]
+},
+"obcy-uefa-50139": {
+"plik": "50139.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50139.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50139 Juventus (ITA)"
+],
+"q": [],
+"nazwy": [
+"Juventus FC",
+"Juventus",
+"Juventus Next Gen"
+]
+},
+"obcy-uefa-50141": {
+"plik": "50141.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50141.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50141 Sliema (MLT)"
+],
+"q": [],
+"nazwy": [
+"Sliema"
+]
+},
+"obcy-uefa-50142": {
+"plik": "50142.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50142.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50142 Molde (NOR)"
+],
+"q": [],
+"nazwy": [
+"Molde FK",
+"Molde"
+]
+},
+"obcy-uefa-50143": {
+"plik": "50143.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50143.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50143 Ajax (NED)"
+],
+"q": [],
+"nazwy": [
+"Jong Ajax",
+"Ajax Amsterdam",
+"Ajax",
+"Ajax Youth Academy"
+]
+},
+"obcy-uefa-50144": {
+"plik": "50144.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50144.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50144 Groningen (NED)"
+],
+"q": [],
+"nazwy": [
+"Groningen"
+]
+},
+"obcy-uefa-50147": {
+"plik": "50147.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50147.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50147 Benfica (POR)"
+],
+"q": [],
+"nazwy": [
+"Benfica",
+"Benfica B"
+]
+},
+"obcy-uefa-50149": {
+"plik": "50149.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50149.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50149 Sporting CP (POR)"
+],
+"q": [],
+"nazwy": [
+"Sporting CP",
+"Sporting CP B",
+"Sporting CP Academy"
+]
+},
+"obcy-uefa-50152": {
+"plik": "50152.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50152.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50152 Malmö (SWE)"
+],
+"q": [],
+"nazwy": [
+"Malmö FF",
+"Malmö"
+]
+},
+"obcy-uefa-50156": {
+"plik": "50156.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50156.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50156 DAC 1904 (SVK)"
+],
+"q": [],
+"nazwy": [
+"DAC 1904"
+]
+},
+"obcy-uefa-50157": {
+"plik": "50157.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50157.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50157 Beşiktaş (TUR)"
+],
+"q": [],
+"nazwy": [
+"Beşiktaş",
+"Besiktas"
+]
+},
+"obcy-uefa-50161": {
+"plik": "50161.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50161.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50161 Dinamo-Minsk (BLR)"
+],
+"q": [],
+"nazwy": [
+"Dynama Mińsk",
+"Dinamo-Minsk",
+"Dinamo Minsk"
+]
+},
+"obcy-uefa-50162": {
+"plik": "50162.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50162.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50162 Partizan (SRB)"
+],
+"q": [],
+"nazwy": [
+"Partizan"
+]
+},
+"obcy-uefa-50163": {
+"plik": "50163.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50163.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50163 Velež (BIH)"
+],
+"q": [],
+"nazwy": [
+"Velež"
+]
+},
+"obcy-uefa-50164": {
+"plik": "50164.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/50164.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:50164 GNK Dinamo (CRO)"
+],
+"q": [],
+"nazwy": [
+"GNK Dinamo"
+]
+},
+"obcy-uefa-51150": {
+"plik": "51150.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/51150.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:51150 Zürich (SUI)"
+],
+"q": [],
+"nazwy": [
+"FC Zürich",
+"Zürich",
+"Zürich II",
+"FC Zurych"
+]
+},
+"obcy-uefa-51151": {
+"plik": "51151.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/51151.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:51151 St. Gallen (SUI)"
+],
+"q": [],
+"nazwy": [
+"FC St. Gallen",
+"St. Gallen"
+]
+},
+"obcy-uefa-51310": {
+"plik": "51310.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/51310.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:51310 Udinese (ITA)"
+],
+"q": [],
+"nazwy": [
+"Udinese"
+]
+},
+"obcy-uefa-51886": {
+"plik": "51886.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/51886.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:51886 Baník Ostrava (CZE)"
+],
+"q": [],
+"nazwy": [
+"Baník Ostrava",
+"Banik Ostrava",
+"Baník Ostrava B"
+]
+},
+"obcy-uefa-52165": {
+"plik": "52165.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52165.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52165 Standard Liège (BEL)"
+],
+"q": [],
+"nazwy": [
+"Standard Liège",
+"Standard Liège B"
+]
+},
+"obcy-uefa-52167": {
+"plik": "52167.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52167.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52167 Hamburg (GER)"
+],
+"q": [],
+"nazwy": [
+"Hamburg"
+]
+},
+"obcy-uefa-52233": {
+"plik": "52233.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52233.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52233 OB (DEN)"
+],
+"q": [],
+"nazwy": [
+"OB"
+]
+},
+"obcy-uefa-52265": {
+"plik": "52265.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52265.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52265 Real Betis (ESP)"
+],
+"q": [],
+"nazwy": [
+"Real Betis",
+"Real Betis B"
+]
+},
+"obcy-uefa-52268": {
+"plik": "52268.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52268.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52268 Valencia (ESP)"
+],
+"q": [],
+"nazwy": [
+"Valencia",
+"Valencia B"
+]
+},
+"obcy-uefa-52277": {
+"plik": "52277.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52277.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52277 Lens (FRA)"
+],
+"q": [],
+"nazwy": [
+"RC Lens",
+"Lens"
+]
+},
+"obcy-uefa-52280": {
+"plik": "52280.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52280.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52280 Arsenal (ENG)"
+],
+"q": [],
+"nazwy": [
+"Arsenal"
+]
+},
+"obcy-uefa-52281": {
+"plik": "52281.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52281.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52281 Everton (ENG)"
+],
+"q": [],
+"nazwy": [
+"Everton"
+]
+},
+"obcy-uefa-52287": {
+"plik": "52287.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52287.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52287 Győri ETO (HUN)"
+],
+"q": [],
+"nazwy": [
+"Győri ETO"
+]
+},
+"obcy-uefa-52288": {
+"plik": "52288.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52288.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52288 Fehérvár (HUN)"
+],
+"q": [],
+"nazwy": [
+"FC Fehérvár",
+"Fehérvár"
+]
+},
+"obcy-uefa-52298": {
+"plik": "52298.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52298.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52298 Ferencváros (HUN)"
+],
+"q": [],
+"nazwy": [
+"Ferencváros"
+]
+},
+"obcy-uefa-52308": {
+"plik": "52308.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52308.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52308 Stjarnan (ISL)"
+],
+"q": [],
+"nazwy": [
+"Stjarnan",
+"Stjarnan FC"
+]
+},
+"obcy-uefa-52311": {
+"plik": "52311.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52311.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52311 Progrès (LUX)"
+],
+"q": [],
+"nazwy": [
+"Progrès"
+]
+},
+"obcy-uefa-52314": {
+"plik": "52314.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52314.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52314 Lillestrøm (NOR)"
+],
+"q": [],
+"nazwy": [
+"Lillestrøm SK",
+"Lillestrøm"
+]
+},
+"obcy-uefa-52318": {
+"plik": "52318.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52318.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52318 Vålerenga (NOR)"
+],
+"q": [],
+"nazwy": [
+"Vålerenga"
+]
+},
+"obcy-uefa-52319": {
+"plik": "52319.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52319.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52319 Viking (NOR)"
+],
+"q": [],
+"nazwy": [
+"Viking FK Academy"
+]
+},
+"obcy-uefa-52323": {
+"plik": "52323.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52323.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52323 Utrecht (NED)"
+],
+"q": [],
+"nazwy": [
+"FC Utrecht",
+"Utrecht"
+]
+},
+"obcy-uefa-52327": {
+"plik": "52327.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52327.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52327 AZ Alkmaar (NED)"
+],
+"q": [],
+"nazwy": [
+"AZ Alkmaar"
+]
+},
+"obcy-uefa-52330": {
+"plik": "52330.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52330.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52330 N.E.C. (NED)"
+],
+"q": [],
+"nazwy": [
+"NEC",
+"N.E.C."
+]
+},
+"obcy-uefa-52336": {
+"plik": "52336.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52336.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52336 Braga (POR)"
+],
+"q": [],
+"nazwy": [
+"SC Braga",
+"Braga",
+"SC Braga Youth",
+"Braga B"
+]
+},
+"obcy-uefa-52339": {
+"plik": "52339.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52339.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52339 Corvinul (ROU)"
+],
+"q": [],
+"nazwy": [
+"Corvinul"
+]
+},
+"obcy-uefa-52341": {
+"plik": "52341.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52341.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52341 AIK (SWE)"
+],
+"q": [],
+"nazwy": [
+"AIK"
+]
+},
+"obcy-uefa-52343": {
+"plik": "52343.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52343.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52343 Hammarby (SWE)"
+],
+"q": [],
+"nazwy": [
+"Hammarby IF",
+"Hammarby"
+]
+},
+"obcy-uefa-52344": {
+"plik": "52344.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52344.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52344 Elfsborg (SWE)"
+],
+"q": [],
+"nazwy": [
+"IF Elfsborg",
+"Elfsborg"
+]
+},
+"obcy-uefa-52350": {
+"plik": "52350.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52350.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52350 KuPS Kuopio (FIN)"
+],
+"q": [],
+"nazwy": [
+"KuPS Kuopio"
+]
+},
+"obcy-uefa-52355": {
+"plik": "52355.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52355.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52355 Nice (FRA)"
+],
+"q": [],
+"nazwy": [
+"Nice"
+]
+},
+"obcy-uefa-52356": {
+"plik": "52356.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52356.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52356 Rijeka (CRO)"
+],
+"q": [],
+"nazwy": [
+"HNK Rijeka",
+"NK Rijeka",
+"Rijeka"
+]
+},
+"obcy-uefa-52359": {
+"plik": "52359.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52359.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52359 Hajduk Split (CRO)"
+],
+"q": [],
+"nazwy": [
+"Hajduk Split",
+"Hajduk Split II"
+]
+},
+"obcy-uefa-52369": {
+"plik": "52369.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52369.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52369 Lokomotiv Plovdiv (BUL)"
+],
+"q": [],
+"nazwy": [
+"Lokomotiv Plovdiv"
+]
+},
+"obcy-uefa-52375": {
+"plik": "52375.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52375.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52375 Bohemians (IRL)"
+],
+"q": [],
+"nazwy": [
+"Bohemians"
+]
+},
+"obcy-uefa-52377": {
+"plik": "52377.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52377.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52377 Coleraine (NIR)"
+],
+"q": [],
+"nazwy": [
+"Coleraine"
+]
+},
+"obcy-uefa-52381": {
+"plik": "52381.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52381.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52381 Shamrock Rovers (IRL)"
+],
+"q": [],
+"nazwy": [
+"Shamrock Rovers"
+]
+},
+"obcy-uefa-52498": {
+"plik": "52498.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52498.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52498 Slavia Praha (CZE)"
+],
+"q": [],
+"nazwy": [
+"Slavia Praga",
+"Slavia Praha"
+]
+},
+"obcy-uefa-52552": {
+"plik": "52552.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52552.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52552 St. Mirren (SCO)"
+],
+"q": [],
+"nazwy": [
+"St Mirren",
+"St. Mirren"
+]
+},
+"obcy-uefa-52640": {
+"plik": "52640.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52640.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52640 Hibernians (MLT)"
+],
+"q": [],
+"nazwy": [
+"Hibernians",
+"Hibernians FC"
+]
+},
+"obcy-uefa-52641": {
+"plik": "52641.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52641.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52641 Valletta (MLT)"
+],
+"q": [],
+"nazwy": [
+"Valletta",
+"Valletta FC"
+]
+},
+"obcy-uefa-52652": {
+"plik": "52652.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52652.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52652 Pogoń (POL)"
+],
+"q": [],
+"nazwy": [
+"Pogoń"
+]
+},
+"obcy-uefa-52655": {
+"plik": "52655.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52655.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52655 Śląsk (POL)"
+],
+"q": [],
+"nazwy": [
+"Śląsk"
+]
+},
+"obcy-uefa-52658": {
+"plik": "52658.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52658.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52658 Wrexham (WAL)"
+],
+"q": [],
+"nazwy": [
+"Wrexham"
+]
+},
+"obcy-uefa-52660": {
+"plik": "52660.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52660.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52660 Sligo (IRL)"
+],
+"q": [],
+"nazwy": [
+"Sligo"
+]
+},
+"obcy-uefa-52662": {
+"plik": "52662.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52662.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52662 Bohemians Praha (CZE)"
+],
+"q": [],
+"nazwy": [
+"Bohemians Praha"
+]
+},
+"obcy-uefa-52681": {
+"plik": "52681.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52681.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52681 Nott'm Forest (ENG)"
+],
+"q": [],
+"nazwy": [
+"Nott'm Forest"
+]
+},
+"obcy-uefa-52682": {
+"plik": "52682.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52682.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52682 Man Utd (ENG)"
+],
+"q": [],
+"nazwy": [
+"Man Utd"
+]
+},
+"obcy-uefa-52683": {
+"plik": "52683.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52683.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52683 Aston Villa (ENG)"
+],
+"q": [],
+"nazwy": [
+"Aston Villa"
+]
+},
+"obcy-uefa-52692": {
+"plik": "52692.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52692.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52692 Fenerbahçe (TUR)"
+],
+"q": [],
+"nazwy": [
+"Fenerbahçe",
+"Fenerbahce"
+]
+},
+"obcy-uefa-52693": {
+"plik": "52693.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52693.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52693 Nantes (FRA)"
+],
+"q": [],
+"nazwy": [
+"FC Nantes",
+"Nantes"
+]
+},
+"obcy-uefa-52697": {
+"plik": "52697.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52697.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52697 Víkingur R. (ISL)"
+],
+"q": [],
+"nazwy": [
+"Víkingur R."
+]
+},
+"obcy-uefa-52704": {
+"plik": "52704.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52704.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52704 Dynamo Moscow (RUS)"
+],
+"q": [],
+"nazwy": [
+"Dynamo Moscow"
+]
+},
+"obcy-uefa-52705": {
+"plik": "52705.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52705.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52705 Dinamo Tbilisi (GEO)"
+],
+"q": [],
+"nazwy": [
+"Dinamo Tbilisi",
+"Dinamo Tbilisi II"
+]
+},
+"obcy-uefa-52707": {
+"plik": "52707.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52707.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52707 Shakhtar (UKR)"
+],
+"q": [],
+"nazwy": [
+"Shakhtar"
+]
+},
+"obcy-uefa-52709": {
+"plik": "52709.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52709.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52709 Copenhagen (DEN)"
+],
+"q": [],
+"nazwy": [
+"Copenhagen",
+"Copenhagen U19"
+]
+},
+"obcy-uefa-52714": {
+"plik": "52714.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52714.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52714 Sevilla (ESP)"
+],
+"q": [],
+"nazwy": [
+"Sevilla"
+]
+},
+"obcy-uefa-52720": {
+"plik": "52720.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52720.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52720 ÍBV (ISL)"
+],
+"q": [],
+"nazwy": [
+"ÍBV"
+]
+},
+"obcy-uefa-52723": {
+"plik": "52723.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52723.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52723 Dynamo Kyiv (UKR)"
+],
+"q": [],
+"nazwy": [
+"Dynamo Kijów",
+"Dynamo Kyiv"
+]
+},
+"obcy-uefa-52731": {
+"plik": "52731.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52731.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52731 Trabzonspor (TUR)"
+],
+"q": [],
 "nazwy": [
 "Trabzonspor"
 ]
 },
-"obcy-vfb-stuttgart-1893-logo": {
-"plik": "VfB Stuttgart 1893 Logo.svg",
-"wiki": "en",
-"opis": "https://commons.wikimedia.org/wiki/File:VfB_Stuttgart_1893_Logo.svg",
-"licencja": "Public domain",
-"nonfree": false,
+"obcy-uefa-52734": {
+"plik": "52734.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52734.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
 "artykuly": [
-"VfB Stuttgart"
+"uefa:52734 Radnicki Niš (SRB)"
 ],
-"q": [
-"Q4512"
-],
+"q": [],
 "nazwy": [
-"VfB Stuttgart"
+"Radnički Niš",
+"Radnicki Nis"
+]
+},
+"obcy-uefa-52741": {
+"plik": "52741.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52741.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52741 Apollon (CYP)"
+],
+"q": [],
+"nazwy": [
+"Apollon"
+]
+},
+"obcy-uefa-52744": {
+"plik": "52744.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52744.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52744 Watford (ENG)"
+],
+"q": [],
+"nazwy": [
+"Watford"
+]
+},
+"obcy-uefa-52747": {
+"plik": "52747.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52747.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52747 Paris (FRA)"
+],
+"q": [],
+"nazwy": [
+"Paris"
+]
+},
+"obcy-uefa-52748": {
+"plik": "52748.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52748.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52748 Marseille (FRA)"
+],
+"q": [],
+"nazwy": [
+"Marseille",
+"Marseille II"
+]
+},
+"obcy-uefa-52749": {
+"plik": "52749.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52749.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52749 Feyenoord (NED)"
+],
+"q": [],
+"nazwy": [
+"Feyenoord",
+"Feyenoord Academy",
+"Feyenoord U21"
+]
+},
+"obcy-uefa-52757": {
+"plik": "52757.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52757.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52757 Mönchengladbach (GER)"
+],
+"q": [],
+"nazwy": [
+"Mönchengladbach"
+]
+},
+"obcy-uefa-52758": {
+"plik": "52758.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52758.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52758 B. Dortmund (GER)"
+],
+"q": [],
+"nazwy": [
+"B. Dortmund"
+]
+},
+"obcy-uefa-52761": {
+"plik": "52761.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52761.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52761 Magdeburg (GER)"
+],
+"q": [],
+"nazwy": [
+"1. FC Magdeburg"
+]
+},
+"obcy-uefa-52763": {
+"plik": "52763.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52763.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52763 Lechia (POL)"
+],
+"q": [],
+"nazwy": [
+"Lechia"
+]
+},
+"obcy-uefa-52770": {
+"plik": "52770.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52770.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52770 Brann (NOR)"
+],
+"q": [],
+"nazwy": [
+"Brann"
+]
+},
+"obcy-uefa-52792": {
+"plik": "52792.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52792.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52792 Dinamo City (ALB)"
+],
+"q": [],
+"nazwy": [
+"Dinamo City"
+]
+},
+"obcy-uefa-52797": {
+"plik": "52797.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52797.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52797 S. Bratislava (SVK)"
+],
+"q": [],
+"nazwy": [
+"S. Bratislava"
+]
+},
+"obcy-uefa-52800": {
+"plik": "52800.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52800.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52800 AEL (CYP)"
+],
+"q": [],
+"nazwy": [
+"AEL"
+]
+},
+"obcy-uefa-52806": {
+"plik": "52806.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52806.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52806 Rosenborg (NOR)"
+],
+"q": [],
+"nazwy": [
+"Rosenborg BK",
+"Rosenborg"
+]
+},
+"obcy-uefa-52808": {
+"plik": "52808.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52808.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52808 Luzern (SUI)"
+],
+"q": [],
+"nazwy": [
+"FC Luzern",
+"Luzern"
+]
+},
+"obcy-uefa-52809": {
+"plik": "52809.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52809.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52809 Djurgården (SWE)"
+],
+"q": [],
+"nazwy": [
+"Djurgården"
+]
+},
+"obcy-uefa-52810": {
+"plik": "52810.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52810.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52810 Vojvodina (SRB)"
+],
+"q": [],
+"nazwy": [
+"Vojvodina"
+]
+},
+"obcy-uefa-52816": {
+"plik": "52816.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52816.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52816 Atalanta (ITA)"
+],
+"q": [],
+"nazwy": [
+"Atalanta",
+"Atalanta U23"
+]
+},
+"obcy-uefa-52817": {
+"plik": "52817.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52817.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52817 Fiorentina (ITA)"
+],
+"q": [],
+"nazwy": [
+"Fiorentina"
+]
+},
+"obcy-uefa-52818": {
+"plik": "52818.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52818.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52818 Twente (NED)"
+],
+"q": [],
+"nazwy": [
+"FC Twente",
+"Twente"
+]
+},
+"obcy-uefa-52821": {
+"plik": "52821.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52821.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52821 Hibernian (SCO)"
+],
+"q": [],
+"nazwy": [
+"Hibernian"
+]
+},
+"obcy-uefa-52824": {
+"plik": "52824.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52824.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52824 Sion (SUI)"
+],
+"q": [],
+"nazwy": [
+"FC Sion",
+"Sion"
+]
+},
+"obcy-uefa-52826": {
+"plik": "52826.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52826.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52826 Zenit (RUS)"
+],
+"q": [],
+"nazwy": [
+"Zenit"
+]
+},
+"obcy-uefa-52876": {
+"plik": "52876.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52876.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52876 Partizani (ALB)"
+],
+"q": [],
+"nazwy": [
+"Partizani"
+]
+},
+"obcy-uefa-52878": {
+"plik": "52878.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52878.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52878 Vllaznia (ALB)"
+],
+"q": [],
+"nazwy": [
+"Vllaznia"
+]
+},
+"obcy-uefa-52883": {
+"plik": "52883.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52883.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52883 Sint-Truidense (BEL)"
+],
+"q": [],
+"nazwy": [
+"Sint-Truidense"
+]
+},
+"obcy-uefa-52884": {
+"plik": "52884.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52884.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52884 Cercle Brugge (BEL)"
+],
+"q": [],
+"nazwy": [
+"Cercle Brugge"
+]
+},
+"obcy-uefa-52886": {
+"plik": "52886.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52886.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52886 Charleroi (BEL)"
+],
+"q": [],
+"nazwy": [
+"Charleroi"
+]
+},
+"obcy-uefa-52904": {
+"plik": "52904.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52904.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52904 Spartak Trnava (SVK)"
+],
+"q": [],
+"nazwy": [
+"Spartak Trnava"
+]
+},
+"obcy-uefa-52905": {
+"plik": "52905.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52905.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52905 Sigma Olomouc (CZE)"
+],
+"q": [],
+"nazwy": [
+"Sigma Olomouc",
+"Sigma Olomouc B"
+]
+},
+"obcy-uefa-52912": {
+"plik": "52912.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52912.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52912 Silkeborg (DEN)"
+],
+"q": [],
+"nazwy": [
+"Silkeborg IF",
+"Silkeborg"
+]
+},
+"obcy-uefa-52914": {
+"plik": "52914.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52914.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52914 Chelsea (ENG)"
+],
+"q": [],
+"nazwy": [
+"Chelsea",
+"Chelsea U18",
+"Chelsea U21"
+]
+},
+"obcy-uefa-52916": {
+"plik": "52916.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52916.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52916 Crystal Palace (ENG)"
+],
+"q": [],
+"nazwy": [
+"Crystal Palace"
+]
+},
+"obcy-uefa-52919": {
+"plik": "52919.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52919.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52919 Man City (ENG)"
+],
+"q": [],
+"nazwy": [
+"Man City"
+]
+},
+"obcy-uefa-52923": {
+"plik": "52923.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52923.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52923 Southampton (ENG)"
+],
+"q": [],
+"nazwy": [
+"Southampton",
+"Southampton FC"
+]
+},
+"obcy-uefa-52928": {
+"plik": "52928.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52928.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52928 Oulu (FIN)"
+],
+"q": [],
+"nazwy": [
+"Oulu"
+]
+},
+"obcy-uefa-52934": {
+"plik": "52934.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52934.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52934 Toulouse (FRA)"
+],
+"q": [],
+"nazwy": [
+"Toulouse FC",
+"Toulouse"
+]
+},
+"obcy-uefa-52939": {
+"plik": "52939.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52939.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52939 Bochum (GER)"
+],
+"q": [],
+"nazwy": [
+"VfL Bochum",
+"Bochum"
+]
+},
+"obcy-uefa-52953": {
+"plik": "52953.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52953.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52953 OFI Crete (GRE)"
+],
+"q": [],
+"nazwy": [
+"OFI Crete"
+]
+},
+"obcy-uefa-52955": {
+"plik": "52955.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52955.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52955 Panionios (GRE)"
+],
+"q": [],
+"nazwy": [
+"Panionios"
+]
+},
+"obcy-uefa-52958": {
+"plik": "52958.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52958.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52958 Debrecen (HUN)"
+],
+"q": [],
+"nazwy": [
+"Debrecen"
+]
+},
+"obcy-uefa-52962": {
+"plik": "52962.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52962.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52962 Vasas (HUN)"
+],
+"q": [],
+"nazwy": [
+"Vasas"
+]
+},
+"obcy-uefa-52966": {
+"plik": "52966.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52966.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52966 Akureyri (ISL)"
+],
+"q": [],
+"nazwy": [
+"Akureyri"
+]
+},
+"obcy-uefa-52969": {
+"plik": "52969.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52969.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52969 Bologna (ITA)"
+],
+"q": [],
+"nazwy": [
+"Bologna",
+"Bologna Primavera"
+]
+},
+"obcy-uefa-52970": {
+"plik": "52970.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52970.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52970 Cesena (ITA)"
+],
+"q": [],
+"nazwy": [
+"Cesena"
+]
+},
+"obcy-uefa-52972": {
+"plik": "52972.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52972.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52972 Genoa (ITA)"
+],
+"q": [],
+"nazwy": [
+"Genoa",
+"Genoa U20"
+]
+},
+"obcy-uefa-52973": {
+"plik": "52973.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52973.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52973 Lazio (ITA)"
+],
+"q": [],
+"nazwy": [
+"Lazio"
+]
+},
+"obcy-uefa-52974": {
+"plik": "52974.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52974.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52974 Lecce (ITA)"
+],
+"q": [],
+"nazwy": [
+"Lecce"
+]
+},
+"obcy-uefa-52985": {
+"plik": "52985.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52985.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52985 Vitesse (NED)"
+],
+"q": [],
+"nazwy": [
+"Vitesse",
+"Jong Vitesse"
+]
+},
+"obcy-uefa-52991": {
+"plik": "52991.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52991.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52991 Cliftonville (NIR)"
+],
+"q": [],
+"nazwy": [
+"Cliftonville"
+]
+},
+"obcy-uefa-52996": {
+"plik": "52996.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52996.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52996 Portadown (NIR)"
+],
+"q": [],
+"nazwy": [
+"Portadown"
+]
+},
+"obcy-uefa-53001": {
+"plik": "53001.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53001.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53001 Tromsø (NOR)"
+],
+"q": [],
+"nazwy": [
+"Tromsø IL",
+"Tromsø"
+]
+},
+"obcy-uefa-53020": {
+"plik": "53020.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53020.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53020 Shelbourne (IRL)"
+],
+"q": [],
+"nazwy": [
+"Shelbourne"
+]
+},
+"obcy-uefa-53025": {
+"plik": "53025.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53025.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53025 U. Cluj (ROU)"
+],
+"q": [],
+"nazwy": [
+"U. Cluj"
+]
+},
+"obcy-uefa-53035": {
+"plik": "53035.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53035.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53035 Motherwell (SCO)"
+],
+"q": [],
+"nazwy": [
+"Motherwell"
+]
+},
+"obcy-uefa-53041": {
+"plik": "53041.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53041.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53041 Tenerife (ESP)"
+],
+"q": [],
+"nazwy": [
+"Tenerife",
+"Tenerife C"
+]
+},
+"obcy-uefa-53042": {
+"plik": "53042.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53042.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53042 Osasuna (ESP)"
+],
+"q": [],
+"nazwy": [
+"Osasuna B",
+"Osasuna"
+]
+},
+"obcy-uefa-53043": {
+"plik": "53043.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53043.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53043 Celta (ESP)"
+],
+"q": [],
+"nazwy": [
+"Celta",
+"Celta Academy",
+"Celta B"
+]
+},
+"obcy-uefa-53044": {
+"plik": "53044.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53044.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53044 Mallorca (ESP)"
+],
+"q": [],
+"nazwy": [
+"Mallorca"
+]
+},
+"obcy-uefa-53045": {
+"plik": "53045.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53045.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53045 Oviedo (ESP)"
+],
+"q": [],
+"nazwy": [
+"Oviedo B"
+]
+},
+"obcy-uefa-53048": {
+"plik": "53048.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53048.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53048 Halmstad (SWE)"
+],
+"q": [],
+"nazwy": [
+"Halmstad"
+]
+},
+"obcy-uefa-53060": {
+"plik": "53060.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53060.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53060 Samsunspor (TUR)"
+],
+"q": [],
+"nazwy": [
+"Samsunspor"
+]
+},
+"obcy-uefa-53078": {
+"plik": "53078.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53078.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53078 Budućnost (MNE)"
+],
+"q": [],
+"nazwy": [
+"Budućnost"
+]
+},
+"obcy-uefa-53080": {
+"plik": "53080.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53080.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53080 Vardar (MKD)"
+],
+"q": [],
+"nazwy": [
+"Vardar"
+]
+},
+"obcy-uefa-53081": {
+"plik": "53081.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53081.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53081 Olimpija (SVN)"
+],
+"q": [],
+"nazwy": [
+"Olimpija"
+]
+},
+"obcy-uefa-53082": {
+"plik": "53082.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53082.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53082 Osijek (CRO)"
+],
+"q": [],
+"nazwy": [
+"NK Osijek",
+"Osijek"
+]
+},
+"obcy-uefa-5312": {
+"plik": "5312.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/5312.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:5312 Lyon (FRA)"
+],
+"q": [],
+"nazwy": [
+"Lyon",
+"FC Lyon"
+]
+},
+"obcy-uefa-53339": {
+"plik": "53339.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53339.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53339 Barnsley (ENG)"
+],
+"q": [],
+"nazwy": [
+"Barnsley"
+]
+},
+"obcy-uefa-53344": {
+"plik": "53344.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53344.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53344 Blackburn (ENG)"
+],
+"q": [],
+"nazwy": [
+"Blackburn"
+]
+},
+"obcy-uefa-53354": {
+"plik": "53354.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53354.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53354 Burnley (ENG)"
+],
+"q": [],
+"nazwy": [
+"Burnley"
+]
+},
+"obcy-uefa-53356": {
+"plik": "53356.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53356.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53356 Stoke (ENG)"
+],
+"q": [],
+"nazwy": [
+"Stoke"
+]
+},
+"obcy-uefa-53357": {
+"plik": "53357.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53357.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53357 Wolves (ENG)"
+],
+"q": [],
+"nazwy": [
+"Wolves"
+]
+},
+"obcy-uefa-53358": {
+"plik": "53358.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53358.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53358 West Ham (ENG)"
+],
+"q": [],
+"nazwy": [
+"West Ham"
+]
+},
+"obcy-uefa-53360": {
+"plik": "53360.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53360.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53360 Sunderland (ENG)"
+],
+"q": [],
+"nazwy": [
+"Sunderland"
+]
+},
+"obcy-uefa-53361": {
+"plik": "53361.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53361.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53361 Leeds (ENG)"
+],
+"q": [],
+"nazwy": [
+"Leeds"
+]
+},
+"obcy-uefa-53577": {
+"plik": "53577.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53577.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53577 Leicester (ENG)"
+],
+"q": [],
+"nazwy": [
+"Leicester"
+]
+},
+"obcy-uefa-54187": {
+"plik": "54187.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/54187.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:54187 Kalmar (SWE)"
+],
+"q": [],
+"nazwy": [
+"Kalmar FF"
+]
+},
+"obcy-uefa-54189": {
+"plik": "54189.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/54189.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:54189 Espanyol (ESP)"
+],
+"q": [],
+"nazwy": [
+"Espanyol",
+"Espanyol B"
+]
+},
+"obcy-uefa-54191": {
+"plik": "54191.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/54191.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:54191 AEK Larnaca (CYP)"
+],
+"q": [],
+"nazwy": [
+"AEK Larnaca"
+]
+},
+"obcy-uefa-54262": {
+"plik": "54262.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/54262.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:54262 Parma (ITA)"
+],
+"q": [],
+"nazwy": [
+"Parma"
+]
+},
+"obcy-uefa-5451": {
+"plik": "5451.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/5451.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:5451 Hertha (GER)"
+],
+"q": [],
+"nazwy": [
+"Hertha"
+]
+},
+"obcy-uefa-55031": {
+"plik": "55031.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/55031.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:55031 Rennes (FRA)"
+],
+"q": [],
+"nazwy": [
+"Rennes"
+]
+},
+"obcy-uefa-57466": {
+"plik": "57466.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/57466.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:57466 Botev Plovdiv (BUL)"
+],
+"q": [],
+"nazwy": [
+"Botev Plovdiv"
+]
+},
+"obcy-uefa-57475": {
+"plik": "57475.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/57475.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:57475 Klaksvík (FRO)"
+],
+"q": [],
+"nazwy": [
+"Klaksvík"
+]
+},
+"obcy-uefa-57476": {
+"plik": "57476.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/57476.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:57476 B36 Tórshavn (FRO)"
+],
+"q": [],
+"nazwy": [
+"B36 Tórshavn",
+"B36 Torshavn"
+]
+},
+"obcy-uefa-57477": {
+"plik": "57477.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/57477.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:57477 M. Tel-Aviv (ISR)"
+],
+"q": [],
+"nazwy": [
+"M. Tel-Aviv"
+]
+},
+"obcy-uefa-57482": {
+"plik": "57482.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/57482.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:57482 Vaduz (LIE)"
+],
+"q": [],
+"nazwy": [
+"FC Vaduz",
+"Vaduz",
+"Vaduz II"
+]
+},
+"obcy-uefa-57485": {
+"plik": "57485.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/57485.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:57485 Strømsgodset (NOR)"
+],
+"q": [],
+"nazwy": [
+"Strømsgodset"
+]
+},
+"obcy-uefa-57490": {
+"plik": "57490.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/57490.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:57490 Maribor (SVN)"
+],
+"q": [],
+"nazwy": [
+"NK Maribor",
+"Maribor"
+]
+},
+"obcy-uefa-59014": {
+"plik": "59014.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59014.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59014 Kocaelispor (TUR)"
+],
+"q": [],
+"nazwy": [
+"Kocaelispor"
+]
+},
+"obcy-uefa-59024": {
+"plik": "59024.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59024.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59024 Neman (BLR)"
+],
+"q": [],
+"nazwy": [
+"Neman"
+]
+},
+"obcy-uefa-59025": {
+"plik": "59025.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59025.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59025 H. Bóltfelag (FRO)"
+],
+"q": [],
+"nazwy": [
+"H. Bóltfelag"
+]
+},
+"obcy-uefa-59028": {
+"plik": "59028.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59028.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59028 Diddeleng (LUX)"
+],
+"q": [],
+"nazwy": [
+"Diddeleng"
+]
+},
+"obcy-uefa-59030": {
+"plik": "59030.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59030.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59030 Celje (SVN)"
+],
+"q": [],
+"nazwy": [
+"NK Celje",
+"Celje"
+]
+},
+"obcy-uefa-59033": {
+"plik": "59033.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59033.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59033 B68 (FRO)"
+],
+"q": [],
+"nazwy": [
+"B68"
+]
+},
+"obcy-uefa-59034": {
+"plik": "59034.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59034.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59034 Beitar (ISR)"
+],
+"q": [],
+"nazwy": [
+"Beitar"
+]
+},
+"obcy-uefa-59036": {
+"plik": "59036.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59036.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59036 Zimbru (MDA)"
+],
+"q": [],
+"nazwy": [
+"Zimbru"
+]
+},
+"obcy-uefa-59039": {
+"plik": "59039.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59039.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59039 Rapid Bucureşti (ROU)"
+],
+"q": [],
+"nazwy": [
+"Rapid București"
+]
+},
+"obcy-uefa-59045": {
+"plik": "59045.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59045.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59045 Maccabi Haifa (ISR)"
+],
+"q": [],
+"nazwy": [
+"Maccabi Haifa"
+]
+},
+"obcy-uefa-59316": {
+"plik": "59316.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59316.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59316 Teuta (ALB)"
+],
+"q": [],
+"nazwy": [
+"Teuta"
+]
+},
+"obcy-uefa-59318": {
+"plik": "59318.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59318.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59318 Ararat-Yerevan (ARM)"
+],
+"q": [],
+"nazwy": [
+"Ararat Yerevan"
+]
+},
+"obcy-uefa-59324": {
+"plik": "59324.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59324.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59324 Newcastle (ENG)"
+],
+"q": [],
+"nazwy": [
+"Newcastle"
+]
+},
+"obcy-uefa-59325": {
+"plik": "59325.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59325.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59325 Víkingur (FRO)"
+],
+"q": [],
+"nazwy": [
+"Víkingur"
+]
+},
+"obcy-uefa-59329": {
+"plik": "59329.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59329.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59329 FH (ISL)"
+],
+"q": [],
+"nazwy": [
+"FH"
+]
+},
+"obcy-uefa-59333": {
+"plik": "59333.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59333.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59333 Bodø/Glimt (NOR)"
+],
+"q": [],
+"nazwy": [
+"Bodø/Glimt"
+]
+},
+"obcy-uefa-59340": {
+"plik": "59340.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59340.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59340 H. Beer-Sheva (ISR)"
+],
+"q": [],
+"nazwy": [
+"H. Beer-Sheva"
+]
+},
+"obcy-uefa-59341": {
+"plik": "59341.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59341.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59341 Flora Tallinn (EST)"
+],
+"q": [],
+"nazwy": [
+"Flora Tallinn"
+]
+},
+"obcy-uefa-59856": {
+"plik": "59856.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59856.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59856 Basel (SUI)"
+],
+"q": [],
+"nazwy": [
+"FC Basel",
+"Basel",
+"Basel U21",
+"FC Bazylea"
+]
+},
+"obcy-uefa-59857": {
+"plik": "59857.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59857.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59857 Strasbourg (FRA)"
+],
+"q": [],
+"nazwy": [
+"Strasbourg",
+"RC Strasbourg"
+]
+},
+"obcy-uefa-59862": {
+"plik": "59862.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59862.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59862 Heerenveen (NED)"
+],
+"q": [],
+"nazwy": [
+"SC Heerenveen",
+"Heerenveen"
+]
+},
+"obcy-uefa-59871": {
+"plik": "59871.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59871.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59871 Sileks (MKD)"
+],
+"q": [],
+"nazwy": [
+"Sileks"
+]
+},
+"obcy-uefa-59878": {
+"plik": "59878.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59878.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59878 Hradec Králové (CZE)"
+],
+"q": [],
+"nazwy": [
+"Hradec Králové"
+]
+},
+"obcy-uefa-59880": {
+"plik": "59880.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59880.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59880 Freiburg (GER)"
+],
+"q": [],
+"nazwy": [
+"SC Freiburg",
+"Freiburg"
+]
+},
+"obcy-uefa-59885": {
+"plik": "59885.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59885.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59885 Dinamo Batumi (GEO)"
+],
+"q": [],
+"nazwy": [
+"Dinamo Batumi"
+]
+},
+"obcy-uefa-59890": {
+"plik": "59890.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/59890.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:59890 Neftchi (AZE)"
+],
+"q": [],
+"nazwy": [
+"Neftchi"
+]
+},
+"obcy-uefa-60457": {
+"plik": "60457.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/60457.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:60457 The New Saints (WAL)"
+],
+"q": [],
+"nazwy": [
+"The New Saints"
+]
+},
+"obcy-uefa-60458": {
+"plik": "60458.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/60458.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:60458 Newtown (WAL)"
+],
+"q": [],
+"nazwy": [
+"Newtown"
+]
+},
+"obcy-uefa-60514": {
+"plik": "60514.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/60514.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:60514 Varaždin (CRO)"
+],
+"q": [],
+"nazwy": [
+"Varaždin",
+"NK Varazdin"
+]
+},
+"obcy-uefa-60565": {
+"plik": "60565.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/60565.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:60565 Trans (EST)"
+],
+"q": [],
+"nazwy": [
+"Trans"
+]
+},
+"obcy-uefa-60570": {
+"plik": "60570.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/60570.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:60570 Čukarički (SRB)"
+],
+"q": [],
+"nazwy": [
+"Čukarički"
+]
+},
+"obcy-uefa-60609": {
+"plik": "60609.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/60609.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:60609 Qarabağ (AZE)"
+],
+"q": [],
+"nazwy": [
+"Qarabağ",
+"Qarabag",
+"Qarabağ Youth",
+"Qarabag FK"
+]
+},
+"obcy-uefa-60612": {
+"plik": "60612.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/60612.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:60612 Nîmes (FRA)"
+],
+"q": [],
+"nazwy": [
+"Nîmes"
+]
+},
+"obcy-uefa-61576": {
+"plik": "61576.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/61576.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:61576 M. Petah Tikva (ISR)"
+],
+"q": [],
+"nazwy": [
+"M. Petah Tikva"
+]
+},
+"obcy-uefa-61582": {
+"plik": "61582.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/61582.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:61582 Genk (BEL)"
+],
+"q": [],
+"nazwy": [
+"KRC Genk",
+"Genk",
+"Jong Genk"
+]
+},
+"obcy-uefa-61601": {
+"plik": "61601.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/61601.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:61601 Žilina (SVK)"
+],
+"q": [],
+"nazwy": [
+"Žilina"
+]
+},
+"obcy-uefa-61618": {
+"plik": "61618.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/61618.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:61618 Ried (AUT)"
+],
+"q": [],
+"nazwy": [
+"SV Ried"
+]
+},
+"obcy-uefa-62169": {
+"plik": "62169.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/62169.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:62169 Jablonec (CZE)"
+],
+"q": [],
+"nazwy": [
+"FK Jablonec",
+"Jablonec"
+]
+},
+"obcy-uefa-62171": {
+"plik": "62171.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/62171.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:62171 Birkirkara (MLT)"
+],
+"q": [],
+"nazwy": [
+"Birkirkara"
+]
+},
+"obcy-uefa-62174": {
+"plik": "62174.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/62174.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:62174 Vorskla Poltava (UKR)"
+],
+"q": [],
+"nazwy": [
+"Vorskla Poltava"
+]
+},
+"obcy-uefa-62178": {
+"plik": "62178.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/62178.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:62178 Kilmarnock (SCO)"
+],
+"q": [],
+"nazwy": [
+"Kilmarnock"
+]
+},
+"obcy-uefa-62180": {
+"plik": "62180.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/62180.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:62180 FC Santa Coloma (AND)"
+],
+"q": [],
+"nazwy": [
+"FC Santa Coloma"
+]
+},
+"obcy-uefa-63399": {
+"plik": "63399.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/63399.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:63399 Sant Julià (AND)"
+],
+"q": [],
+"nazwy": [
+"Sant Julià"
+]
+},
+"obcy-uefa-63401": {
+"plik": "63401.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/63401.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:63401 Inter Escaldes (AND)"
+],
+"q": [],
+"nazwy": [
+"Inter Club d'Escaldes",
+"Inter Escaldes"
+]
+},
+"obcy-uefa-63405": {
+"plik": "63405.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/63405.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:63405 LASK (AUT)"
+],
+"q": [],
+"nazwy": [
+"LASK",
+"LASK II"
+]
+},
+"obcy-uefa-64107": {
+"plik": "64107.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64107.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64107 Empoli (ITA)"
+],
+"q": [],
+"nazwy": [
+"Empoli",
+"Empoli U20"
+]
+},
+"obcy-uefa-64124": {
+"plik": "64124.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64124.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64124 Westerlo (BEL)"
+],
+"q": [],
+"nazwy": [
+"Westerlo"
+]
+},
+"obcy-uefa-64125": {
+"plik": "64125.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64125.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64125 Union SG (BEL)"
+],
+"q": [],
+"nazwy": [
+"Union SG"
+]
+},
+"obcy-uefa-64146": {
+"plik": "64146.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64146.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64146 Randers (DEN)"
+],
+"q": [],
+"nazwy": [
+"Randers FC",
+"Randers"
+]
+},
+"obcy-uefa-64150": {
+"plik": "64150.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64150.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64150 Runavík (FRO)"
+],
+"q": [],
+"nazwy": [
+"Runavík"
+]
+},
+"obcy-uefa-64161": {
+"plik": "64161.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64161.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64161 Inter Turku (FIN)"
+],
+"q": [],
+"nazwy": [
+"Inter Turku",
+"Inter Turku II"
+]
+},
+"obcy-uefa-64165": {
+"plik": "64165.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64165.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64165 Reims (FRA)"
+],
+"q": [],
+"nazwy": [
+"Reims"
+]
+},
+"obcy-uefa-64182": {
+"plik": "64182.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64182.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64182 ZTE (HUN)"
+],
+"q": [],
+"nazwy": [
+"ZTE"
+]
+},
+"obcy-uefa-64186": {
+"plik": "64186.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64186.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64186 Ashdod (ISR)"
+],
+"q": [],
+"nazwy": [
+"Ashdod"
+]
+},
+"obcy-uefa-64198": {
+"plik": "64198.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64198.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64198 Eschen/Mauren (LIE)"
+],
+"q": [],
+"nazwy": [
+"Eschen/Mauren"
+]
+},
+"obcy-uefa-64201": {
+"plik": "64201.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64201.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64201 Gżira (MLT)"
+],
+"q": [],
+"nazwy": [
+"Gżira"
+]
+},
+"obcy-uefa-64207": {
+"plik": "64207.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64207.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64207 Go Ahead Eagles (NED)"
+],
+"q": [],
+"nazwy": [
+"Go Ahead Eagles"
+]
+},
+"obcy-uefa-64211": {
+"plik": "64211.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64211.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64211 Fredrikstad (NOR)"
+],
+"q": [],
+"nazwy": [
+"Fredrikstad FK",
+"Fredrikstad"
+]
+},
+"obcy-uefa-64214": {
+"plik": "64214.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64214.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64214 Haugesund (NOR)"
+],
+"q": [],
+"nazwy": [
+"Haugesund"
+]
+},
+"obcy-uefa-64237": {
+"plik": "64237.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64237.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64237 Rio Ave (POR)"
+],
+"q": [],
+"nazwy": [
+"Rio Ave",
+"Rio Ave U23"
+]
+},
+"obcy-uefa-64249": {
+"plik": "64249.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64249.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64249 St Johnstone (SCO)"
+],
+"q": [],
+"nazwy": [
+"St Johnstone",
+"St. Johnstone"
+]
+},
+"obcy-uefa-64251": {
+"plik": "64251.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64251.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64251 Las Palmas (ESP)"
+],
+"q": [],
+"nazwy": [
+"Las Palmas"
+]
+},
+"obcy-uefa-64253": {
+"plik": "64253.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64253.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64253 Racing (ESP)"
+],
+"q": [],
+"nazwy": [
+"Racing"
+]
+},
+"obcy-uefa-64275": {
+"plik": "64275.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64275.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64275 Connah's Quay (WAL)"
+],
+"q": [],
+"nazwy": [
+"Connah's Quay"
+]
+},
+"obcy-uefa-64289": {
+"plik": "64289.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64289.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64289 Radnički 1923 (SRB)"
+],
+"q": [],
+"nazwy": [
+"Radnički 1923",
+"Radnicki 1923"
+]
+},
+"obcy-uefa-64296": {
+"plik": "64296.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64296.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64296 Vitebsk (BLR)"
+],
+"q": [],
+"nazwy": [
+"Vitebsk"
+]
+},
+"obcy-uefa-64315": {
+"plik": "64315.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64315.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64315 Trenčín (SVK)"
+],
+"q": [],
+"nazwy": [
+"Trenčín"
+]
+},
+"obcy-uefa-64319": {
+"plik": "64319.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64319.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64319 Ružomberok (SVK)"
+],
+"q": [],
+"nazwy": [
+"Ružomberok"
+]
+},
+"obcy-uefa-64332": {
+"plik": "64332.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64332.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64332 Wolfsburg (GER)"
+],
+"q": [],
+"nazwy": [
+"VfL Wolfsburg",
+"VfL Wolfsburg II",
+"Wolfsburg"
+]
+},
+"obcy-uefa-64348": {
+"plik": "64348.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64348.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64348 Banga (LTU)"
+],
+"q": [],
+"nazwy": [
+"Banga"
+]
+},
+"obcy-uefa-64372": {
+"plik": "64372.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64372.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64372 Naftan (BLR)"
+],
+"q": [],
+"nazwy": [
+"Naftan"
+]
+},
+"obcy-uefa-64374": {
+"plik": "64374.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64374.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64374 Dynamo Brest (BLR)"
+],
+"q": [],
+"nazwy": [
+"Dynamo Brest"
+]
+},
+"obcy-uefa-64378": {
+"plik": "64378.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64378.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64378 Sarajevo (BIH)"
+],
+"q": [],
+"nazwy": [
+"FK Sarajevo",
+"Sarajevo",
+"FK Sarajevo Academy"
+]
+},
+"obcy-uefa-64381": {
+"plik": "64381.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64381.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64381 Željezničar (BIH)"
+],
+"q": [],
+"nazwy": [
+"Željezničar"
+]
+},
+"obcy-uefa-64387": {
+"plik": "64387.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64387.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64387 Teplice (CZE)"
+],
+"q": [],
+"nazwy": [
+"Teplice",
+"Teplice B"
+]
+},
+"obcy-uefa-64388": {
+"plik": "64388.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64388.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64388 Viktoria Plzeň (CZE)"
+],
+"q": [],
+"nazwy": [
+"Viktoria Plzeň",
+"Viktoria Plzen",
+"Viktoria Plzeň B"
+]
+},
+"obcy-uefa-64390": {
+"plik": "64390.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64390.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64390 VPS (FIN)"
+],
+"q": [],
+"nazwy": [
+"VPS",
+"VPS II"
+]
+},
+"obcy-uefa-64467": {
+"plik": "64467.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64467.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64467 Dila (GEO)"
+],
+"q": [],
+"nazwy": [
+"Dila"
+]
+},
+"obcy-uefa-64471": {
+"plik": "64471.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64471.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64471 Torpedo Kutaisi (GEO)"
+],
+"q": [],
+"nazwy": [
+"Torpedo Kutaisi"
+]
+},
+"obcy-uefa-64503": {
+"plik": "64503.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64503.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64503 Cosmos (SMR)"
+],
+"q": [],
+"nazwy": [
+"Cosmos"
+]
+},
+"obcy-uefa-64507": {
+"plik": "64507.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64507.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64507 Folgore (SMR)"
+],
+"q": [],
+"nazwy": [
+"Folgore"
+]
+},
+"obcy-uefa-64508": {
+"plik": "64508.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64508.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64508 La Fiorita (SMR)"
+],
+"q": [],
+"nazwy": [
+"La Fiorita"
+]
+},
+"obcy-uefa-64514": {
+"plik": "64514.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64514.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64514 Tre Fiori (SMR)"
+],
+"q": [],
+"nazwy": [
+"Tre Fiori"
+]
+},
+"obcy-uefa-64515": {
+"plik": "64515.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64515.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64515 Tre Penne (SMR)"
+],
+"q": [],
+"nazwy": [
+"Tre Penne"
+]
+},
+"obcy-uefa-64516": {
+"plik": "64516.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64516.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64516 Virtus (SMR)"
+],
+"q": [],
+"nazwy": [
+"AC Virtus"
+]
+},
+"obcy-uefa-65130": {
+"plik": "65130.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/65130.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:65130 Zorya Luhansk (UKR)"
+],
+"q": [],
+"nazwy": [
+"Zorya Luhansk"
+]
+},
+"obcy-uefa-65139": {
+"plik": "65139.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/65139.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:65139 OFK Beograd (SRB)"
+],
+"q": [],
+"nazwy": [
+"OFK Beograd",
+"Beograd"
+]
+},
+"obcy-uefa-66168": {
+"plik": "66168.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/66168.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:66168 BATE (BLR)"
+],
+"q": [],
+"nazwy": [
+"BATE"
+]
+},
+"obcy-uefa-66169": {
+"plik": "66169.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/66169.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:66169 Gomel (BLR)"
+],
+"q": [],
+"nazwy": [
+"Gomel",
+"FC Gomel"
+]
+},
+"obcy-uefa-68499": {
+"plik": "68499.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/68499.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:68499 Lorient (FRA)"
+],
+"q": [],
+"nazwy": [
+"Lorient"
+]
+},
+"obcy-uefa-69529": {
+"plik": "69529.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/69529.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:69529 Aris Limassol (CYP)"
+],
+"q": [],
+"nazwy": [
+"Aris Limassol"
+]
+},
+"obcy-uefa-69570": {
+"plik": "69570.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/69570.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:69570 Viborg (DEN)"
+],
+"q": [],
+"nazwy": [
+"Viborg FF",
+"Viborg"
+]
+},
+"obcy-uefa-69600": {
+"plik": "69600.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/69600.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:69600 Middlesbrough (ENG)"
+],
+"q": [],
+"nazwy": [
+"Middlesbrough"
+]
+},
+"obcy-uefa-69601": {
+"plik": "69601.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/69601.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:69601 Rabotnicki (MKD)"
+],
+"q": [],
+"nazwy": [
+"Rabotnicki"
+]
+},
+"obcy-uefa-69606": {
+"plik": "69606.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/69606.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:69606 Sheriff (MDA)"
+],
+"q": [],
+"nazwy": [
+"Sheriff"
+]
+},
+"obcy-uefa-69617": {
+"plik": "69617.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/69617.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:69617 Koper (SVN)"
+],
+"q": [],
+"nazwy": [
+"FC Koper",
+"Koper",
+"NK Koper"
+]
+},
+"obcy-uefa-69619": {
+"plik": "69619.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/69619.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:69619 Alavés (ESP)"
+],
+"q": [],
+"nazwy": [
+"Alavés"
+]
+},
+"obcy-uefa-69621": {
+"plik": "69621.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/69621.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:69621 Häcken (SWE)"
+],
+"q": [],
+"nazwy": [
+"BK Häcken",
+"Häcken"
+]
+},
+"obcy-uefa-70690": {
+"plik": "70690.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/70690.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:70690 Domžale (SVN)"
+],
+"q": [],
+"nazwy": [
+"Domžale",
+"NK Domzale"
+]
+},
+"obcy-uefa-70691": {
+"plik": "70691.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/70691.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:70691 Villarreal (ESP)"
+],
+"q": [],
+"nazwy": [
+"Villarreal"
+]
+},
+"obcy-uefa-70853": {
+"plik": "70853.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/70853.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:70853 Mainz (GER)"
+],
+"q": [],
+"nazwy": [
+"Mainz"
+]
+},
+"obcy-uefa-71235": {
+"plik": "71235.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/71235.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:71235 Breiðablik (ISL)"
+],
+"q": [],
+"nazwy": [
+"Breiðablik",
+"Breidablik"
+]
+},
+"obcy-uefa-72533": {
+"plik": "72533.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/72533.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:72533 Bradford (ENG)"
+],
+"q": [],
+"nazwy": [
+"Bradford"
+]
+},
+"obcy-uefa-73390": {
+"plik": "73390.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/73390.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:73390 Zrinjski (BIH)"
+],
+"q": [],
+"nazwy": [
+"Zrinjski"
+]
+},
+"obcy-uefa-73518": {
+"plik": "73518.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/73518.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:73518 Istra 1961 (CRO)"
+],
+"q": [],
+"nazwy": [
+"Istra 1961"
+]
+},
+"obcy-uefa-73926": {
+"plik": "73926.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/73926.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:73926 Gil Vicente (POR)"
+],
+"q": [],
+"nazwy": [
+"Gil Vicente"
+]
+},
+"obcy-uefa-73927": {
+"plik": "73927.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/73927.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:73927 Santa Clara (POR)"
+],
+"q": [],
+"nazwy": [
+"C.D. Santa Clara",
+"CD Santa Clara",
+"Santa Clara"
+]
+},
+"obcy-uefa-73936": {
+"plik": "73936.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/73936.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:73936 Sutjeska (MNE)"
+],
+"q": [],
+"nazwy": [
+"Sutjeska"
+]
+},
+"obcy-uefa-74070": {
+"plik": "74070.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/74070.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:74070 Rayo Vallecano (ESP)"
+],
+"q": [],
+"nazwy": [
+"Rayo Vallecano",
+"Rayo Vallecano B"
+]
+},
+"obcy-uefa-74072": {
+"plik": "74072.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/74072.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:74072 Şamaxı (AZE)"
+],
+"q": [],
+"nazwy": [
+"Şamaxı"
+]
+},
+"obcy-uefa-74233": {
+"plik": "74233.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/74233.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:74233 Mjällby (SWE)"
+],
+"q": [],
+"nazwy": [
+"Mjällby"
+]
+},
+"obcy-uefa-75386": {
+"plik": "75386.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/75386.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:75386 Fulham (ENG)"
+],
+"q": [],
+"nazwy": [
+"Fulham",
+"Fulham FC"
+]
+},
+"obcy-uefa-75787": {
+"plik": "75787.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/75787.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:75787 Cherno More (BUL)"
+],
+"q": [],
+"nazwy": [
+"Cherno More"
+]
+},
+"obcy-uefa-75794": {
+"plik": "75794.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/75794.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:75794 Slovácko (CZE)"
+],
+"q": [],
+"nazwy": [
+"1.FC Slovácko",
+"FC Slovácko",
+"Slovácko"
+]
+},
+"obcy-uefa-75795": {
+"plik": "75795.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/75795.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:75795 Midtjylland (DEN)"
+],
+"q": [],
+"nazwy": [
+"FC Midtjylland",
+"Midtjylland"
+]
+},
+"obcy-uefa-75797": {
+"plik": "75797.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/75797.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:75797 Lille (FRA)"
+],
+"q": [],
+"nazwy": [
+"Lille",
+"Lille II"
+]
+},
+"obcy-uefa-75807": {
+"plik": "75807.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/75807.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:75807 Shkëndija (MKD)"
+],
+"q": [],
+"nazwy": [
+"Shkëndija"
+]
+},
+"obcy-uefa-75817": {
+"plik": "75817.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/75817.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:75817 Paços Ferreira (POR)"
+],
+"q": [],
+"nazwy": [
+"Paços de Ferreira"
+]
+},
+"obcy-uefa-7607": {
+"plik": "7607.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/7607.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:7607 Fola (LUX)"
+],
+"q": [],
+"nazwy": [
+"Fola"
+]
+},
+"obcy-uefa-77431": {
+"plik": "77431.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/77431.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:77431 Pyunik (ARM)"
+],
+"q": [],
+"nazwy": [
+"Pyunik"
+]
+},
+"obcy-uefa-77482": {
+"plik": "77482.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/77482.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:77482 Levadia Tallinn (EST)"
+],
+"q": [],
+"nazwy": [
+"Levadia Tallinn",
+"Levadia Tallinn II"
+]
+},
+"obcy-uefa-77866": {
+"plik": "77866.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/77866.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:77866 Urartu (ARM)"
+],
+"q": [],
+"nazwy": [
+"Urartu",
+"Urartu FC"
+]
+},
+"obcy-uefa-77893": {
+"plik": "77893.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/77893.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:77893 Preston (ENG)"
+],
+"q": [],
+"nazwy": [
+"Preston"
+]
+},
+"obcy-uefa-77894": {
+"plik": "77894.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/77894.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:77894 St Pauli (GER)"
+],
+"q": [],
+"nazwy": [
+"FC St. Pauli",
+"FC St. Pauli II",
+"St. Pauli"
+]
+},
+"obcy-uefa-77906": {
+"plik": "77906.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/77906.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:77906 Šiauliai (LTU)"
+],
+"q": [],
+"nazwy": [
+"Šiauliai",
+"FK Šiauliai"
+]
+},
+"obcy-uefa-77910": {
+"plik": "77910.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/77910.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:77910 Zwolle (NED)"
+],
+"q": [],
+"nazwy": [
+"Zwolle"
+]
+},
+"obcy-uefa-77916": {
+"plik": "77916.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/77916.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:77916 Aluminij (SVN)"
+],
+"q": [],
+"nazwy": [
+"Aluminij"
+]
+},
+"obcy-uefa-77928": {
+"plik": "77928.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/77928.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:77928 Olexandriya (UKR)"
+],
+"q": [],
+"nazwy": [
+"Olexandriya"
+]
+},
+"obcy-uefa-77977": {
+"plik": "77977.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/77977.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:77977 Union Berlin (GER)"
+],
+"q": [],
+"nazwy": [
+"Union Berlin"
+]
+},
+"obcy-uefa-78063": {
+"plik": "78063.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/78063.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:78063 Rànger's (AND)"
+],
+"q": [],
+"nazwy": [
+"Rànger's"
+]
+},
+"obcy-uefa-7889": {
+"plik": "7889.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/7889.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:7889 Liverpool (ENG)"
+],
+"q": [],
+"nazwy": [
+"Liverpool"
+]
+},
+"obcy-uefa-79551": {
+"plik": "79551.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79551.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79551 Torpedo-Belaz (BLR)"
+],
+"q": [],
+"nazwy": [
+"Torpedo-Belaz"
+]
+},
+"obcy-uefa-79556": {
+"plik": "79556.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79556.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79556 Auda (LVA)"
+],
+"q": [],
+"nazwy": [
+"FK Auda",
+"Auda"
+]
+},
+"obcy-uefa-79557": {
+"plik": "79557.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79557.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79557 Sūduva (LTU)"
+],
+"q": [],
+"nazwy": [
+"FK Sūduva",
+"Sūduva"
+]
+},
+"obcy-uefa-79940": {
+"plik": "79940.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79940.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79940 Nordsjælland (DEN)"
+],
+"q": [],
+"nazwy": [
+"FC Nordsjælland",
+"Nordsjælland"
+]
+},
+"obcy-uefa-79942": {
+"plik": "79942.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79942.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79942 Ajaccio (FRA)"
+],
+"q": [],
+"nazwy": [
+"Ajaccio"
+]
+},
+"obcy-uefa-79946": {
+"plik": "79946.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79946.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79946 Como (ITA)"
+],
+"q": [],
+"nazwy": [
+"Como 1907",
+"Como",
+"Como U20"
+]
+},
+"obcy-uefa-79947": {
+"plik": "79947.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79947.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79947 Mosta (MLT)"
+],
+"q": [],
+"nazwy": [
+"Mosta FC",
+"Mosta"
+]
+},
+"obcy-uefa-79948": {
+"plik": "79948.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79948.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79948 Marsaxlokk (MLT)"
+],
+"q": [],
+"nazwy": [
+"Marsaxlokk"
+]
+},
+"obcy-uefa-79967": {
+"plik": "79967.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79967.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79967 Kyzylzhar (KAZ)"
+],
+"q": [],
+"nazwy": [
+"Kyzylzhar",
+"FK Kyzylzhar"
+]
+},
+"obcy-uefa-79969": {
+"plik": "79969.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79969.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79969 Tobol (KAZ)"
+],
+"q": [],
+"nazwy": [
+"Tobol"
+]
+},
+"obcy-uefa-79970": {
+"plik": "79970.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79970.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79970 Kairat Almaty (KAZ)"
+],
+"q": [],
+"nazwy": [
+"Kairat Almaty",
+"Kajrat Ałmaty"
+]
+},
+"obcy-uefa-79971": {
+"plik": "79971.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79971.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79971 Kaysar (KAZ)"
+],
+"q": [],
+"nazwy": [
+"Kaysar"
+]
+},
+"obcy-uefa-79973": {
+"plik": "79973.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/79973.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:79973 Aktobe (KAZ)"
+],
+"q": [],
+"nazwy": [
+"Aktobe",
+"FK Aktobe"
+]
+},
+"obcy-uefa-80409": {
+"plik": "80409.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/80409.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:80409 Thun (SUI)"
+],
+"q": [],
+"nazwy": [
+"FC Thun",
+"Thun"
+]
+},
+"obcy-uefa-82825": {
+"plik": "82825.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/82825.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:82825 Ordabasy (KAZ)"
+],
+"q": [],
+"nazwy": [
+"Ordabasy"
+]
+},
+"obcy-uefa-84297": {
+"plik": "84297.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/84297.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:84297 Portsmouth (ENG)"
+],
+"q": [],
+"nazwy": [
+"Portsmouth"
+]
+},
+"obcy-uefa-84319": {
+"plik": "84319.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/84319.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:84319 Bnei Sakhnin (ISR)"
+],
+"q": [],
+"nazwy": [
+"Bnei Sakhnin"
+]
+},
+"obcy-uefa-84515": {
+"plik": "84515.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/84515.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:84515 Konyaspor (TUR)"
+],
+"q": [],
+"nazwy": [
+"Konyaspor",
+"1922 Konyaspor"
+]
+},
+"obcy-uefa-84641": {
+"plik": "84641.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/84641.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:84641 Atromitos (GRE)"
+],
+"q": [],
+"nazwy": [
+"Atromitos"
+]
+},
+"obcy-uefa-84734": {
+"plik": "84734.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/84734.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:84734 Balzan (MLT)"
+],
+"q": [],
+"nazwy": [
+"Balzan",
+"Balzan FC"
+]
+},
+"obcy-uefa-85009": {
+"plik": "85009.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/85009.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:85009 Larne (NIR)"
+],
+"q": [],
+"nazwy": [
+"Larne",
+"Larne FC"
+]
+},
+"obcy-uefa-8538": {
+"plik": "8538.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/8538.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:8538 Lugano (SUI)"
+],
+"q": [],
+"nazwy": [
+"FC Lugano",
+"Lugano"
+]
+},
+"obcy-uefa-86796": {
+"plik": "86796.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/86796.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:86796 Millwall (ENG)"
+],
+"q": [],
+"nazwy": [
+"Millwall"
+]
+},
+"obcy-uefa-87960": {
+"plik": "87960.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/87960.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:87960 Getafe (ESP)"
+],
+"q": [],
+"nazwy": [
+"Getafe CF",
+"Getafe",
+"Getafe B",
+"Getafe Juvenil B"
+]
+},
+"obcy-uefa-88131": {
+"plik": "88131.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/88131.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:88131 CFR Cluj (ROU)"
+],
+"q": [],
+"nazwy": [
+"CFR Cluj"
+]
+},
+"obcy-uefa-88134": {
+"plik": "88134.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/88134.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:88134 Mladá Boleslav (CZE)"
+],
+"q": [],
+"nazwy": [
+"Mladá Boleslav"
+]
+},
+"obcy-uefa-88135": {
+"plik": "88135.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/88135.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:88135 Racing Union (LUX)"
+],
+"q": [],
+"nazwy": [
+"Racing Union"
+]
+},
+"obcy-uefa-88148": {
+"plik": "88148.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/88148.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:88148 Egnatia (ALB)"
+],
+"q": [],
+"nazwy": [
+"Egnatia"
+]
+},
+"obcy-uefa-88182": {
+"plik": "88182.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/88182.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:88182 Palermo (ITA)"
+],
+"q": [],
+"nazwy": [
+"Palermo"
+]
+},
+"obcy-uefa-89560": {
+"plik": "89560.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/89560.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:89560 Arsenal Tivat (MNE)"
+],
+"q": [],
+"nazwy": [
+"Arsenal Tivat"
+]
+},
+"obcy-uefa-89561": {
+"plik": "89561.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/89561.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:89561 Elche (ESP)"
+],
+"q": [],
+"nazwy": [
+"Elche"
+]
+},
+"obcy-uefa-89562": {
+"plik": "89562.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/89562.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:89562 Mornar (MNE)"
+],
+"q": [],
+"nazwy": [
+"Mornar"
+]
+},
+"obcy-uefa-89675": {
+"plik": "89675.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/89675.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:89675 Zulte Waregem (BEL)"
+],
+"q": [],
+"nazwy": [
+"Zulte Waregem"
+]
+},
+"obcy-uefa-89694": {
+"plik": "89694.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/89694.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:89694 SønderjyskE (DEN)"
+],
+"q": [],
+"nazwy": [
+"Sønderjyske",
+"SønderjyskE"
+]
+},
+"obcy-uefa-89695": {
+"plik": "89695.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/89695.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:89695 Horsens (DEN)"
+],
+"q": [],
+"nazwy": [
+"Horsens"
+]
+},
+"obcy-uefa-89710": {
+"plik": "89710.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/89710.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:89710 Heracles (NED)"
+],
+"q": [],
+"nazwy": [
+"Heracles"
+]
+},
+"obcy-uefa-89723": {
+"plik": "89723.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/89723.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:89723 Falkirk (SCO)"
+],
+"q": [],
+"nazwy": [
+"Falkirk"
+]
+},
+"obcy-uefa-89726": {
+"plik": "89726.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/89726.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:89726 Cádiz (ESP)"
+],
+"q": [],
+"nazwy": [
+"Cádiz"
+]
+},
+"obcy-uefa-89728": {
+"plik": "89728.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/89728.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:89728 Sivasspor (TUR)"
+],
+"q": [],
+"nazwy": [
+"Sivasspor"
+]
+},
+"obcy-uefa-91760": {
+"plik": "91760.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/91760.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:91760 Honka (FIN)"
+],
+"q": [],
+"nazwy": [
+"Honka II",
+"Honka"
+]
+},
+"obcy-uefa-91862": {
+"plik": "91862.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/91862.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:91862 GAIS (SWE)"
+],
+"q": [],
+"nazwy": [
+"GAIS"
+]
+},
+"obcy-uefa-92382": {
+"plik": "92382.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/92382.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:92382 Altach (AUT)"
+],
+"q": [],
+"nazwy": [
+"Altach"
+]
+},
+"obcy-uefa-93338": {
+"plik": "93338.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/93338.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:93338 Reading (ENG)"
+],
+"q": [],
+"nazwy": [
+"Reading"
+]
+},
+"obcy-uefa-93452": {
+"plik": "93452.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/93452.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:93452 Paksi (HUN)"
+],
+"q": [],
+"nazwy": [
+"Paksi FC",
+"Paksi"
+]
+},
+"obcy-uefa-93628": {
+"plik": "93628.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/93628.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:93628 Gabala (AZE)"
+],
+"q": [],
+"nazwy": [
+"Gabala",
+"Gabala FK"
 ]
 },
 "obcy-villarreal-cf-logo-en": {
@@ -897,22 +8265,6 @@
 ],
 "nazwy": [
 "Villarreal CF"
-]
-},
-"obcy-wappen-1-fc-koeln": {
-"plik": "Wappen 1 FC Koeln.svg",
-"wiki": "en",
-"opis": "https://commons.wikimedia.org/wiki/File:1._FC_Koeln_Logo_2014%E2%80%93.svg",
-"licencja": "CC BY-SA 4.0",
-"nonfree": false,
-"artykuly": [
-"1. FC Köln"
-],
-"q": [
-"Q104770"
-],
-"nazwy": [
-"1. FC Köln"
 ]
 }
 }

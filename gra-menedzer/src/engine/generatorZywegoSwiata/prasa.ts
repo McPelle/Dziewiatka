@@ -169,7 +169,7 @@ export function zapowiedzMeczu(s: StanGry, o: { godz?: string; pogoda?: string }
   const brak = kadra.filter((z) => z.kontuzja > 0 || z.zawieszenie > 0 || s.niedostepni[z.id]);
   if (brak.length) tresc.push(`Nie zagrają najpewniej: ${brak.slice(0, 4).map((z) => z.nazwisko).join(", ")}${brak.length > 4 ? ` i jeszcze ${brak.length - 4}` : ""}.`);
   const snajperRyw = ryw.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.gole - a.gole)[0];
-  if (snajperRyw && snajperRyw.gole >= 3) tresc.push(`Uwaga na ${snajperRyw.imie} ${snajperRyw.nazwisko} — ${snajperRyw.gole} goli w sezonie.`);
+  if (snajperRyw && snajperRyw.gole >= 3) tresc.push(`Uwaga na ${snajperRyw.imie} ${snajperRyw.nazwisko} — ${snajperRyw.gole} ${snajperRyw.gole % 10 >= 2 && snajperRyw.gole % 10 <= 4 && (snajperRyw.gole % 100 < 12 || snajperRyw.gole % 100 > 14) ? "gole" : "goli"} w sezonie.`);
   if (o.pogoda) tresc.push(`Prognoza: ${o.pogoda}.`);
   const a = autor(s, r);
   return { sezon: s.sezon, kolejka: s.kolejka, gazeta: a?.redakcja ?? "redakcja lokalna", tytul, lead, ocena: 0, rodzaj: "zapowiedz", autor: a ? `${a.imie} ${a.nazwisko}` : undefined, tresc };

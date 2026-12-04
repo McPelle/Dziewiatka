@@ -21,15 +21,13 @@ ENDPOINT = "https://query.wikidata.org/sparql"
 WYJ = os.path.join(TU, "..", "..", "src", "engine", "gospodarzeTurniejow", "dane", "stadiony.ts")
 
 ZAPYTANIE = """
-SELECT ?s ?sLabel ?miastoLabel ?nadLabel ?nad2Label ?mTyp ?nTyp ?n2Typ ?poj ?kraj ?fifa ?uk WHERE {
+SELECT ?s ?sLabel ?miasto ?miastoLabel ?nad ?nadLabel ?nad2 ?nad2Label ?poj ?kraj ?fifa ?uk WHERE {
   { ?s wdt:P31/wdt:P279* wd:Q1154710 } UNION { ?s wdt:P31/wdt:P279* wd:Q483110 . ?s wdt:P641 wd:Q2736 }
   ?s wdt:P1083 ?poj . FILTER(?poj >= 8000)
   ?s wdt:P17 ?kraj .
   OPTIONAL { ?kraj wdt:P3441 ?fifa }
   OPTIONAL { ?s wdt:P131* ?uk . VALUES ?uk { wd:Q21 wd:Q22 wd:Q25 wd:Q26 } }
-  OPTIONAL { ?s wdt:P131 ?miasto . OPTIONAL { ?miasto wdt:P31 ?mTyp . VALUES ?mTyp { %MIASTA% } }
-    OPTIONAL { ?miasto wdt:P131 ?nad . OPTIONAL { ?nad wdt:P31 ?nTyp . VALUES ?nTyp { %MIASTA% } }
-      OPTIONAL { ?nad wdt:P131 ?nad2 . ?nad2 wdt:P31 ?n2Typ . VALUES ?n2Typ { %MIASTA% } } } }
+  OPTIONAL { ?s wdt:P131 ?miasto . OPTIONAL { ?miasto wdt:P131 ?nad . OPTIONAL { ?nad wdt:P131 ?nad2 } } }
   FILTER NOT EXISTS { ?s wdt:P576 ?zburzony }
   FILTER NOT EXISTS { ?s wdt:P5817 wd:Q56556915 }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "pl,en,es,fr,de,pt,it". }
@@ -38,9 +36,19 @@ SELECT ?s ?sLabel ?miastoLabel ?nadLabel ?nad2Label ?mTyp ?nTyp ?n2Typ ?poj ?kra
 # Typy jednostek „miasto” (Wikidane P31): miasto, duże miasto, stolica, milionowe, metropolia, miasto USA, miasto na prawach powiatu (DE),
 # miasto wydzielone (JPN), miasto prefekturalne / wydzielone (CHN), miasto metropolitalne (KOR), gmina miejska (TUR — wielkie miasta).
 TYPY_MIAST = ["Q515", "Q1549591", "Q5119", "Q1637706", "Q200250", "Q1093829", "Q22865", "Q1137833", "Q748149", "Q1615742", "Q15219655", "Q1724017", "Q3957"]
-ZAPYTANIE = ZAPYTANIE.replace("%MIASTA%", " ".join("wd:" + q for q in TYPY_MIAST))
+TYPY_ZAPYTANIE = "SELECT DISTINCT ?x WHERE { VALUES ?x { %ID% } ?x wdt:P31 ?t . VALUES ?t { %T% } }"
+
+def miasta_wsrod(ids: set[str]) -> set[str]:
+    """Które z jednostek (Q…) są miastami (drugie, lekkie zapytanie — paczki po 400, POST)."""
+    out: set[str] = set(); lista = sorted(ids)
+    for i in range(0, len(lista), 400):
+        q = TYPY_ZAPYTANIE.replace("%ID%", " ".join("wd:" + x for x in lista[i:i + 400])).replace("%T%", " ".join("wd:" + t for t in TYPY_MIAST))
+        txt = siec.pobierz(ENDPOINT, post=urllib.parse.urlencode({"query": q, "format": "json"}).encode())
+        if txt:
+            out |= {b["x"]["value"].rsplit("/", 1)[1] for b in json.loads(txt)["results"]["bindings"]}
+    return out
 # Wpisy Wikidanych, które nie są dziś czynnymi stadionami piłkarskimi (zburzone bez P576, projekty, stadiony futbolu amerykańskiego)
-POMIN = {"New Trafford", "Burnden Park", "Stanley Park Stadium", "Cathkin Park", "Kyle Field", "Cotton Bowl", "Citrus Bowl", "Estadio Mestalla"}
+POMIN = {"New Trafford", "Burnden Park", "Stanley Park Stadium", "Cathkin Park", "Kyle Field", "Cotton Bowl", "Citrus Bowl", "Estadio Mestalla", "Estadio Zapote"}
 UK = {"Q21": "ENG", "Q22": "SCO", "Q25": "WAL", "Q26": "NIR"}
 # Kody FIFA tam, gdzie Wikidane ich nie mają albo kraj ma inny kod (P3441 bywa pusty)
 RECZNE = {"Q30": "USA", "Q16": "CAN", "Q96": "MEX", "Q155": "BRA", "Q414": "ARG", "Q29": "ESP", "Q45": "POR", "Q1028": "MAR", "Q851": "KSA",
@@ -75,6 +83,10 @@ MIASTA = {
     "Ninh Thuan Stadium": "Phan Rang", "Arthur Davies Stadium": "Kitwe", "Stadiumi i Qytetit w Gnjilane": "Gnjilane", "Stadiumi Përparim Thaçi": "Prizren",
     "St. Mary's Stadium-Kitende": "Kitende", "Niaz Mohammad Stadium": "Kabul", "Nakivubo War Memorial Stadium": "Kampala", "Maulana Jusuf Stadium": "Bulukumba",
     "Amaan Stadium": "Zanzibar", "Ahmad Yani Stadium": "Sumenep",
+    # P131 wskazuje region/kraj albo błędną etykietę
+    "Old Trafford": "Manchester", "NRG Stadium": "Houston", "Aramco Stadium": "Al-Chubar", "Chengdu Phoenix Hill Football Stadium": "Chengdu",
+    "Fir Park": "Motherwell", "Central Park, Cowdenbeath": "Cowdenbeath", "East End Park": "Dunfermline", "Stadion Metallurg w Tursunzodzie": "Tursunzoda",
+    "Stade de Kégué": "Lomé", "Barysau-Arena": "Borysów", "Stadion Łakamatyu w Homlu": "Homel",
 }
 
 # Jednostki poniżej miasta (dzielnice, rejony) i powyżej (regiony) z P131 — zamiast nich miasto nadrzędne albo poprawka ręczna.
@@ -85,16 +97,31 @@ POPRAWKI = {"Glasgow City": "Glasgow", "Vaud": "Lozanna", "City of Liverpool": "
             "Prowincja Lima": "Lima", "Monterrey metropolitan area": "Monterrey", "Metropolitan Borough of Trafford": "Manchester", "Ateny gmina": "Ateny",
             "Wolos (gmina)": "Wolos", "Warnes Municipality": "Warnes", "Lanús Partido": "Lanús", "La Plata Partido": "La Plata", "Partido Avellaneda": "Avellaneda",
             "Limassol Municipality": "Limassol", "Mejía (kanton)": "Machachi", "Ho Chi Minh": "Ho Chi Minh", "Wagadugu": "Wagadugu",
-            "Aberdeen City": "Aberdeen", "Dunedin City": "Dunedin", "Nasr City": "Kair", "Północno-zachodni okręg administracyjny Moskwy": "Moskwa"}
+            "Aberdeen City": "Aberdeen", "Kozukuechō": "Jokohama", "Jinkōji": "Kashima", "Morumbi": "São Paulo", "Wielki Londyn": "Londyn", "Fulham": "Londyn",
+            "Tottenham": "Londyn", "Stratford": "Londyn", "Owlerton": "Sheffield", "Altona": "Hamburg", "Başakşehir": "Stambuł", "Beşiktaş": "Stambuł", "Kadıköy": "Stambuł",
+            "Sarıyer": "Stambuł", "Konak": "Izmir", "Tekkeköy district": "Samsun", "Şehitkâmil district": "Gaziantep", "Metropolia Lyonu": "Lyon", "Longeville-lès-Metz": "Metz",
+            "Rosario Department": "Rosario", "General Pueyrredón": "Mar del Plata", "Miasto Melbourne": "Melbourne", "Charles Sturt": "Adelaide",
+            "Nowa Południowa Walia": "Gosford", "Wilajet syrdaryjski": "Gulistan", "obwód brzeski": "Brześć", "obwód grodzieński": "Grodno", "obwód homelski": "Homel",
+            "obwód witebski": "Witebsk", "Jangpura tehsil": "Nowe Delhi", "Maidan": "Kolkata", "Sarusajai": "Guwahati", "Bidhannagar": "Kolkata",
+            "Sidi Bunnur (Maroko)": "Sidi Bennour", "East Ayrshire": "Kilmarnock", "Inverclyde": "Greenock", "Ticino": "Lugano", "Valais": "Sion",
+            "Algés, Linda-a-Velha e Cruz Quebrada-Dafundo": "Oeiras", "Dystrykt Stołeczny Akra": "Akra", "Lenin Prospekt, Volgograd": "Wołgograd",
+            "Mercier–Hochelaga-Maisonneuve": "Montreal", "Real, Dume e Semelhe": "Braga", "Stamford Hill, Durban": "Durban", "São Domingos de Benfica": "Lizbona",
+            "Thingangyun Township": "Rangun", "União das freguesias de Braga (São José de São Lázaro e São João do Souto)": "Braga", "Východní Předměstí": "Pilzno",
+            "Watermael-Boitsfort": "Bruksela", "Mueang Kanchanaburi": "Kanchanaburi",
+            "Alberta": "Edmonton", "Departament Carazo": "Jinotepe", "Kiwu Północne": "Goma", "Manawatu-Wanganui": "Palmerston North", "Styria": "Graz",
+            "Centar (Sarajewo)": "Sarajewo", "Centar": "Skopje", "Karaburma": "Belgrad", "Zemun": "Belgrad", "Zugló": "Budapeszt", "Újpest": "Budapeszt",
+            "Královo Pole": "Brno", "Lumiar": "Lizbona", "Ñuñoa": "Santiago", "Ate": "Lima", "Drumcondra": "Dublin", "Copenhagen": "Kopenhaga", "Ituri": "Bunia",
+            "Botanica": "Kiszyniów", "Fontvieille": "Monako", "Hudinja": "Celje", "Esgueira": "Aveiro", "Lavradio": "Barreiro", "Anderlecht": "Bruksela", "Dunedin City": "Dunedin", "Nasr City": "Kair", "Północno-zachodni okręg administracyjny Moskwy": "Moskwa"}
 
 def czysc(m: str) -> str:
-    if re.fullmatch(r"Q\d+", m or ""):
+    if re.fullmatch(r"Q\d+", m or "") or len(m) > 45 or ":" in m:  # identyfikator bez etykiety albo zepsuta (zwandalizowana) etykieta
         return ""
     if m in POPRAWKI:
         return POPRAWKI[m]
     if m.startswith("London Borough of"):
         return "Londyn"
-    m = re.sub(r"^(Gmina miejska|Gmina|gmina|City of|Metropolitan Borough of|Prowincja|Region)\s+", "", m)
+    m = re.sub(r"^(Gmina miejska|Gmina|gmina|City of|Metropolitan Borough of|Prowincja|Region|Departament|Dystrykt|Miasto)\s+", "", m)
+    m = re.sub(r"\s+(kommune|\((kanton|miasto)\))$", "", m)
     m = re.sub(r"\s*(\(gmina\)|gmina|Municipality|Partido|Province|metropolitan area)$", "", m)
     return m.strip()
 
@@ -113,6 +140,8 @@ def main():
     if not txt:
         siec.log("brak odpowiedzi Wikidanych — nic nie zapisuję"); return 1
     dane = json.loads(txt)["results"]["bindings"]
+    qid = lambda b, k: b.get(k, {}).get("value", "").rsplit("/", 1)[-1]
+    MIASTA_Q = miasta_wsrod({qid(b, k) for b in dane for k in ("miasto", "nad", "nad2") if qid(b, k)})
     po: dict[str, dict[str, tuple[str, str, int]]] = {}
     for b in dane:
         q = b["s"]["value"].rsplit("/", 1)[1]
@@ -134,11 +163,11 @@ def main():
             continue
         v = lambda k: b.get(k, {}).get("value", "")
         # najbliższa jednostka typu „miasto”: bezpośrednia (3), nadrzędna (2), dwa poziomy wyżej (1), bez typu (0)
-        if v("mTyp"):
+        if qid(b, "miasto") in MIASTA_Q:
             miasto, jak = czysc(v("miastoLabel")), 3
-        elif v("nTyp"):
+        elif qid(b, "nad") in MIASTA_Q:
             miasto, jak = czysc(v("nadLabel")), 2
-        elif v("n2Typ"):
+        elif qid(b, "nad2") in MIASTA_Q:
             miasto, jak = czysc(v("nad2Label")), 1
         else:
             miasto, jak = norm_miasto(v("miastoLabel"), v("nadLabel")), 0

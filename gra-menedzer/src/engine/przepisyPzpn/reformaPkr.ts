@@ -183,8 +183,32 @@ export function zastosujReformePkr(s: StanGry, nowe: string[][], tabele: string[
     if (zajete.has(d.nazwa)) continue;
     OKR.push(n.wprowadz(d, I_OKR + 2)); zajete.add(d.nazwa);
   }
+  // brak danych na pełną okręgówkę: dodatkowe awanse z klasy A (najwyżej w tabeli), dopiero potem nowe zgłoszenia
+  let zA = false;
+  if (OKR.length < LICZEBNOSC_REFORMY.okr) {
+    const tabA = tabele[I_OKR + 1] ?? [], A = nowe[I_OKR + 1] ?? [];
+    // najpierw utrzymanie: spadkowicze ze starej okręgówki (najwyżej w jej tabeli), potem czołówka klasy A
+    const poz = (id: string) => tab.includes(id) ? tab.indexOf(id) : 1000 + (tabA.indexOf(id) + 1 || 999);
+    const kand = A.filter((id) => wlasnaOkr(id)).sort((x, y) => poz(x) - poz(y));
+    for (const id of kand) {
+      if (OKR.length >= LICZEBNOSC_REFORMY.okr) break;
+      OKR.push(id); A.splice(A.indexOf(id), 1);
+      if (id === s.mojKlub) zA = true;
+      if (id === s.mojKlub) out.push(tab.includes(id) ? `🛟 Reforma rozgrywek: ${s.kluby[id].nazwa} utrzymuje się w klasie okręgowej — w roku reformy spada mniej drużyn.` : `🎉 Reforma rozgrywek: dodatkowy awans z klasy A — ${s.kluby[id].nazwa} uzupełnia nową klasę okręgową.`);
+    }
+  }
   // nadmiar okręgówki (gdy po przejściu zostało więcej niż 16): najsłabsi z tabeli wracają do klasy A — tu: zachowujemy do 18
   for (const id of odchodza) if (id !== s.mojKlub) n.opusc(id);
+
+  // 4b) klasy niżej (A, B…) wracają do dawnej liczebności dodatkowymi awansami z klasy niższej (zał. 15: „klasy A i B wg
+  //     awansów i spadków podokręgu”); w najniższej klasie braki uzupełniają nowe zgłoszenia (po wstawieniu szczebla)
+  const docel = (j: number) => s.rozmiaryStart?.[j] ?? tabele[j]?.length ?? nowe[j].length;
+  for (let j = I_OKR + 1; j < nowe.length - 1; j++) {
+    const tabN = tabele[j + 1] ?? [];
+    const kand = [...nowe[j + 1]].sort((x, y) => (tabN.indexOf(x) + 1 || 999) - (tabN.indexOf(y) + 1 || 999));
+    for (const id of kand) { if (nowe[j].length >= docel(j)) break; nowe[j].push(id); nowe[j + 1].splice(nowe[j + 1].indexOf(id), 1); }
+  }
+  const ostatnia = nowe.length - 1, brakOst = nowe.length - 1 > I_OKR ? docel(ostatnia) - nowe[ostatnia].length : 0;
 
   // 5) wstawienie szczebla
   s.ligi.splice(I_OKR, 0, { poziom: I_OKR + 1, nazwa: vNazwa, kluby: [], terminarz: [], wyniki: [] });
@@ -199,7 +223,8 @@ export function zastosujReformePkr(s: StanGry, nowe: string[][], tabele: string[
   for (let i = I_OKR; i < nowe.length; i++) for (const id of nowe[i]) { const k = s.kluby[id]; if (k) k.poziom = i + 1; }
   // jeśli V liga nadal niepełna (brak danych) — nowe zgłoszenia przez silnik
   if (V.length < LICZEBNOSC_REFORMY.v) nowe[I_OKR] = V.concat(n.uzupelnij(I_OKR, LICZEBNOSC_REFORMY.v - V.length));
-  if (OKR.length < 12) nowe[I_OKR + 1] = OKR.concat(n.uzupelnij(I_OKR + 1, LICZEBNOSC_REFORMY.okr - OKR.length));
+  if (OKR.length < LICZEBNOSC_REFORMY.okr - 2) nowe[I_OKR + 1] = OKR.concat(n.uzupelnij(I_OKR + 1, LICZEBNOSC_REFORMY.okr - OKR.length));
+  if (brakOst > 0 && ostatnia + 1 > I_OKR + 1) nowe[ostatnia + 1] = nowe[ostatnia + 1].concat(n.uzupelnij(ostatnia + 1, brakOst));
   for (let i = I_OKR; i < nowe.length; i++) for (const id of nowe[i]) { const k = s.kluby[id]; if (k) k.poziom = i + 1; }
 
   const st: StanReformyPkr = { sezon: s.sezon + 1, grupa, vLiga: vNazwa, okregowka: okrNazwa, ...(staraOkr === "Dębica" ? { zDebicy: true } : {}) };
@@ -212,7 +237,7 @@ export function zastosujReformePkr(s: StanGry, nowe: string[][], tabele: string[
     if (i === I_OKR) out.push(zIV.has(s.mojKlub)
       ? `📉 ${moj.nazwa} po spadku z IV ligi zagra w nowej V lidze (${vNazwa}) — o szczebel wyżej niż dawna okręgówka.`
       : `🎉 ${moj.nazwa} wywalczył miejsce w nowej V lidze (${vNazwa}) — reforma premiuje czołówkę okręgówki.`);
-    else if (i === I_OKR + 1) out.push(`📋 ${moj.nazwa} zostaje w klasie okręgowej (${okrNazwa}), która od teraz jest siódmym szczeblem — awans dają miejsca 1–2 (do ${vNazwa}).`);
+    else if (i === I_OKR + 1 && !zA) out.push(`📋 ${moj.nazwa} zostaje w klasie okręgowej (${okrNazwa}), która od teraz jest siódmym szczeblem — awans dają miejsca 1–2 (do ${vNazwa}).`);
     else if (i > I_OKR + 1) out.push(`📋 Wasza klasa przesuwa się o szczebel niżej — nad okręgówką powstała V liga.`);
   }
   return out;

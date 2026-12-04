@@ -350,7 +350,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     const inc = losujIncydent(m.polowa === 1 ? Math.min(45, m.min) : m.min, m.bezp.plan, m.bezp.derby);
     (m.incydenty ??= []).push(inc); m.incydentTeraz = inc;
     if (inc.typ === "race") m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: "🥷 Przed odpaleniem grupa w sektorze przebrała się: czarne peleryny, kominiarki, kaptury — kamery widzą tylko ciemną plamę." });
-    m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🚨 ${inc.opis} ${inc.opanowany ? "Stewardzi szybko opanowali sytuację." : m.bezp.derby && inc.typ === "bojka" ? "Ochrona nie nadąża — policja wkracza, za stadionem pracuje armatka wodna!" : "Ochrona nie nadąża — wkracza policja, gra przerwana na kilka minut."}` });
+    m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🚨 ${inc.opis} ${inc.opanowany ? "Stewardzi szybko opanowali sytuację." : (m.bezp.poziom ?? 5) >= 7 || m.bezp.widzowie < 400 ? "Gospodarz zawodów i porządkowi rozdzielają awanturników — sędzia na chwilę wstrzymuje grę." : m.bezp.derby && inc.typ === "bojka" && m.bezp.widzowie >= 2500 ? "Ochrona nie nadąża — policja wkracza, za stadionem pracuje armatka wodna!" : "Ochrona nie nadąża — wkracza policja, gra przerwana na kilka minut."}` });
     if (!inc.opanowany && (inc.typ === "race" || inc.typ === "przedmioty")) dolicz(m, 2, minTxt);
   }
   m.momentum *= 0.9;

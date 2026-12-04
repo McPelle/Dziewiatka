@@ -58,6 +58,7 @@ export function akcjeKibicow(s: StanGry, kd: Klub, kg: Klub, derby: boolean, ryz
   // kilku kibiców gości stoi za barierką przy linii — bez sektora, sektorówek i krzesełek do wyrywania.
   const sk = sektorGosci(s, kd, derby);
   const malaGrupa = gosciWidzow < 40, bezKlatki = !sk.klatka;
+  const amatorskie = kd.poziom >= 7 || (kd.pojemnosc ?? 0) < 800; // klasy A–C / kameralne obiekty
   if (goscie && kg0.flagi.length >= 1) {
     const ek = kg0.flagi.filter((f) => f.typ === "ekipa"); const fl = [...ek, ...kg0.flagi.filter((f) => f.typ !== "ekipa").slice(0, Math.max(1, 3 - ek.length))];
     if (malaGrupa || bezKlatki) {
@@ -87,6 +88,8 @@ export function akcjeKibicow(s: StanGry, kd: Klub, kg: Klub, derby: boolean, ryz
     // bez ogrodzonego sektora albo z garstką gości: odpadają akcje „klatki” i sektora gości (sektorówka, krzesełka, siatka…)
     if ((bezKlatki || malaGrupa) && (wzor.miejsce === "klatka" || /klatk|sektor\S* gości/i.test(wzor.tekst(ctx)))) continue;
     if (malaGrupa && sektor === "gosci" && (wzor.miejsce === "dworzec" || wzor.miejsce === "miasto")) continue; // garstka nie oblepia miasta i nie jedzie „specjalem”
+    // klasy A–C i małe boiska: co najwyżej drobne incydenty — bez starć z policją, zniszczeń i „zamieszek w mieście” (skala do frekwencji)
+    if (amatorskie && ((wzor.szkody ?? 0) > 0 || (wzor.kara ?? 0) >= 3 || (wzor.zatrzymani?.[0] ?? 0) >= 3 || ((wzor.miejsce === "miasto" || wzor.miejsce === "dworzec" || wzor.miejsce === "okolice") && (wzor.kara ?? 0) >= 2))) continue;
     out.push({ min, sektor, tekst: wzor.tekst(ctx), transparent: wzor.transparent?.(ctx), kara: wzor.kara, szkody: wzor.szkody, opoznienie: wzor.opoznienie, doping: wzor.doping,
       zatrzymani: wzor.zatrzymani ? losInt(wzor.zatrzymani[0], wzor.zatrzymani[1]) : undefined, wizual: wzor.wizual });
   }

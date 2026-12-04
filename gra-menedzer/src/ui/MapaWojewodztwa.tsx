@@ -15,6 +15,8 @@ import { barwyKlubu } from "../data/barwy";
 import { motywKlubu, paletaKlubu } from "./motyw";
 import { nazwaPierwszejDruzyny } from "./Herb";
 import { WidokKlubu } from "./WidokKlubu";
+import { grafika3D } from "./leniwe/grafika";
+import { Mapa3D } from "./leniwe/trojwymiar";
 import { AUTOSTRADY, GRANICE_PANSTW_D, JEZIORA, KRAINY, KRAJE, LAD_D, MIASTA_MAPY, PODOKREGI, PODOKREGI_GRANICE, POLSKA_D, RAMA, RZEKI, SZCZYTY, WODY_D, WOJ_GEO } from "./zasoby/mapaPolski";
 import { RELIEF } from "./zasoby/mapaRelief";
 import { KATEGORIE, KOLOR_KAT, NAZWA_KAT, RANGA_KAT, WSP_DROGI, klastruj, km, klubyMapy, polozenie, rzut, wojMapy, wojZDanymi, type Kat, type Klaster, type PunktKlubu } from "./mapaKlubow";
@@ -172,6 +174,8 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   const aktywne = filtr ?? new Set<Kat>(woj === "polska" ? (["E", "1", "2", "3"] as Kat[]) : katObecne.map((x) => x.k));
   const [wyb, setWyb] = useState<string | null>(null);
   const [podglad, setPodglad] = useState<string | null>(null);
+  const [tryb3d, setTryb3d] = useState(false); // makieta 3D (src/ui/menu/Mapa3D.tsx), ładowana leniwie
+  const moze3d = WEB && grafika3D();
   const widoczne = useMemo(() => punkty.filter((p) => p.id === s.mojKlub || p.id === wyb || rywale.has(p.id) || (!tylkoLiga && aktywne.has(p.kat))), [punkty, wyb, rywale, tylkoLiga, [...aktywne].join()]);
   const policz = useMemo(() => { const c: Record<string, number> = {}; for (const p of punkty) c[p.kat] = (c[p.kat] ?? 0) + 1; return c; }, [punkty]);
 
@@ -435,15 +439,27 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
             doPunktu((x0 + x1) / 2, (y0 + y1) / 2, z);
           }
         }, undefined, "liga")}
+        {moze3d && chip(tryb3d, tryb3d ? "Widok 3D ✓" : "Widok 3D", () => setTryb3d(!tryb3d), undefined, "3d")}
         {chip(!tylkoLiga && katObecne.every((x) => aktywne.has(x.k)), "Wszystkie", () => { setFiltr(new Set(katObecne.map((x) => x.k))); setTylkoLiga(false); }, undefined, "wsz")}
         {katObecne.map((x) => chip(!tylkoLiga && aktywne.has(x.k), `${x.n} ${policz[x.k] ?? 0}`, () => przelaczKat(x.k), x.kolor, x.k))}
       </ScrollView>
 
+      {tryb3d && moze3d && <View>
+        <Mapa3D woj={woj} punkty={widoczne} mojId={s.mojKlub} rywale={rywale} wyb={wyb} onWybierz={(id) => setWyb(id)} wysokosc={wys} barwa={barwa1} akcent={akcent} onBlad={() => setTryb3d(false)} />
+        {wybrany && <Pressable onPress={() => (wybrany.wSwiecie ? setPodglad(wybrany.id) : setWyb(null))} style={{ position: "absolute", left: 8, right: 8, bottom: 8, padding: 10, borderRadius: 14, backgroundColor: "rgba(10,18,32,0.94)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Herb klub={wybrany.k} rozmiar={40} />
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={1} style={[st.tekst, { fontSize: 15, fontWeight: "900" }]}>{wybrany.k.nazwa}</Text>
+            <Text numberOfLines={1} style={{ color: KOLOR_KAT[wybrany.kat], fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>● {nazwaLigi(wybrany.liga) || NAZWA_KAT[wybrany.kat]}{mojLl && wybrany.id !== s.mojKlub ? ` · ~${Math.max(1, Math.round(km(mojLl, wybrany.ll) * WSP_DROGI))} km` : ""}</Text>
+            <Text numberOfLines={1} style={[st.maly, { fontSize: 12 }]}>{wybrany.k.miasto}{wybrany.wSwiecie ? " · dotknij, by otworzyć podgląd" : ""}</Text>
+          </View>
+        </Pressable>}
+      </View>}
       <View
         ref={kont}
         onLayout={(e) => setSzer(Math.max(240, Math.round(e.nativeEvent.layout.width)))}
         {...(WEB ? {} : pan.panHandlers)}
-        style={{ height: wys, borderRadius: 14, overflow: "hidden", backgroundColor: "#081426", borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", ...web({ touchAction: "none", userSelect: "none", cursor: "grab", boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.5), 0 10px 28px rgba(0,0,0,0.45)" }) }}
+        style={{ height: wys, borderRadius: 14, overflow: "hidden", backgroundColor: "#081426", display: tryb3d && moze3d ? "none" : "flex", borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", ...web({ touchAction: "none", userSelect: "none", cursor: "grab", boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.5), 0 10px 28px rgba(0,0,0,0.45)" }) }}
       >
         <View ref={warstwa} style={{ position: "absolute", left: 0, top: 0, width: szer, height: wys, ...web({ transformOrigin: "0 0", willChange: "transform" }) }}>
           <Svg width={szer + 2 * M_} height={wys + 2 * M_} viewBox={vb} style={{ position: "absolute", left: -M_, top: -M_ }}>

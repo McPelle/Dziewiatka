@@ -378,7 +378,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
               );
             })()}
             {(() => { // grafika stacji (generatorTransmisji.grafikaStacji): logo w prawym górnym rogu obrazu + belka rozgrywek/rundy
-              const g = m.transmisja?.ekipa ? grafikaStacji(m.transmisja.ekipa, m.puchar && !/sparing/i.test(m.puchar.nazwa) ? m.puchar.nazwa : undefined) : null; if (!g || bez3D) return null;
+              const g = m.transmisja?.ekipa ? grafikaStacji(m.transmisja.ekipa, m.puchar && !/sparing/i.test(m.puchar.nazwa) ? m.puchar.nazwa : undefined) : null; if (!g || bez3D || op?.grafika === "amatorska" || op?.grafika === "brak") return null; // amatorski stream / brak transmisji — bez znaczka stacji (belkę i REC rysuje BelkaTV)
               return (
                 <View pointerEvents="none" style={{ position: "absolute", top: 8, right: 8, alignItems: "flex-end" }}>
                   <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: g.tlo, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: g.akcent, opacity: 0.92 }}>

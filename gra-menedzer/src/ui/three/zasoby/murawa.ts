@@ -18,6 +18,7 @@ export interface OpcjeMurawy {
   /** mokra murawa 0..1 (deszcz) — połysk, ciemniejsza gleba, błoto */ mokro?: number; /** kałuże (gorszy drenaż) */ kaluze?: boolean;
   /** szron 0..1 (mroźny poranek / wieczór) */ szron?: number; snieg?: boolean; sztuczna?: boolean;
   /** rysować linie (false dla trawy wokół boiska) */ linie?: boolean; ziarno?: number;
+  /** wymiary boiska w m (linie; domyślnie 105×68) */ wymiary?: [number, number];
   /** tańsza ścieżka shadera (auto-jakość przy niskim FPS): jedna skala darni, mniej szumu */ proste?: boolean;
 }
 
@@ -65,7 +66,7 @@ const GLSL_FUNKCJE = /* glsl */ `
 varying vec2 vMP; varying vec3 vMT; varying vec3 vMB;
 uniform sampler2D uTA; uniform sampler2D uTN; uniform sampler2D uZA; uniform sampler2D uZN; uniform sampler2D uMapa;
 uniform vec3 uKol; uniform vec2 uZasieg; uniform float uWzor, uPasy, uSheen, uSucho, uPlamy, uLys, uChwasty, uKrzywe, uFarba;
-uniform float uZuz, uMokro, uKaluze, uSzron, uSnieg, uSztuczna, uLinie, uZiarno, uProste;
+uniform float uZuz, uMokro, uKaluze, uSzron, uSnieg, uSztuczna, uLinie, uZiarno, uProste; uniform vec2 uPol;
 float mHash(vec2 p) { p = fract(p * vec2(123.34, 456.21) + uZiarno); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float mSzum(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mHash(i), mHash(i + vec2(1, 0)), f.x), mix(mHash(i + vec2(0, 1)), mHash(i + vec2(1, 1)), f.x), f.y); }
@@ -74,15 +75,15 @@ float sdRamka(vec2 p, vec2 c, vec2 h) { vec2 q = abs(p - c) - h; return abs(leng
 // odległość do najbliższej linii boiska (m); p: środek boiska = 0, oś X wzdłuż
 float sdLinie(vec2 p) {
   vec2 a = vec2(abs(p.x), abs(p.y));
-  float d = sdRamka(p, vec2(0.0), vec2(52.44, 33.94));
+  float d = sdRamka(p, vec2(0.0), uPol - 0.06); // uPol: połowa długości i szerokości boiska (Przepis 1: wymiary wg szczebla)
   d = min(d, abs(p.x));
   d = min(d, abs(length(p) - 9.15));
   d = min(d, max(length(p) - 0.15, 0.0));
-  d = min(d, sdRamka(vec2(a.x, p.y), vec2(52.5 - 8.25, 0.0), vec2(8.25 - 0.06, 20.16)));
-  d = min(d, sdRamka(vec2(a.x, p.y), vec2(52.5 - 2.75, 0.0), vec2(2.75 - 0.06, 9.16)));
-  d = min(d, max(length(vec2(a.x - 41.5, p.y)) - 0.12, 0.0));
-  float luk = abs(length(vec2(a.x - 41.5, p.y)) - 9.15); d = min(d, a.x < 36.0 ? luk : 1e3);
-  vec2 rog = vec2(a.x - 52.44, a.y - 33.94); d = min(d, (rog.x < 0.0 && rog.y < 0.0) ? abs(length(rog) - 1.0) : 1e3);
+  d = min(d, sdRamka(vec2(a.x, p.y), vec2(uPol.x - 8.25, 0.0), vec2(8.25 - 0.06, 20.16)));
+  d = min(d, sdRamka(vec2(a.x, p.y), vec2(uPol.x - 2.75, 0.0), vec2(2.75 - 0.06, 9.16)));
+  d = min(d, max(length(vec2(a.x - (uPol.x - 11.0), p.y)) - 0.12, 0.0));
+  float luk = abs(length(vec2(a.x - (uPol.x - 11.0), p.y)) - 9.15); d = min(d, a.x < uPol.x - 16.5 ? luk : 1e3);
+  vec2 rog = vec2(a.x - (uPol.x - 0.06), a.y - (uPol.y - 0.06)); d = min(d, (rog.x < 0.0 && rog.y < 0.0) ? abs(length(rog) - 1.0) : 1e3);
   return d;
 }
 // wzór koszenia: x = znak pasa (-1..1, miękko), yz = kierunek pochylenia źdźbeł; dla kratki drugi kierunek w w
@@ -106,7 +107,7 @@ export function materialMurawy(o: OpcjeMurawy): THREE.MeshStandardMaterial {
     uKol: { value: new THREE.Color() }, uZasieg: { value: new THREE.Vector2(MUR_MAPA_ZASIEG[0], MUR_MAPA_ZASIEG[1]) },
     uWzor: { value: 1 }, uPasy: { value: 18 }, uSheen: { value: 0.1 }, uSucho: { value: 0.1 }, uPlamy: { value: 0 }, uLys: { value: 1 },
     uChwasty: { value: 0 }, uKrzywe: { value: 0 }, uFarba: { value: 0 }, uZuz: { value: 0.2 }, uMokro: { value: 0 }, uKaluze: { value: 0 },
-    uSzron: { value: 0 }, uSnieg: { value: 0 }, uSztuczna: { value: 0 }, uLinie: { value: 1 }, uZiarno: { value: 0 }, uProste: { value: 0 },
+    uSzron: { value: 0 }, uSnieg: { value: 0 }, uSztuczna: { value: 0 }, uLinie: { value: 1 }, uZiarno: { value: 0 }, uProste: { value: 0 }, uPol: { value: new THREE.Vector2(52.5, 34) },
   };
   m.userData.murawa = U;
   ustawMurawe(m, o);
@@ -234,4 +235,5 @@ export function ustawMurawe(m: THREE.Material, o: Partial<OpcjeMurawy>): void {
   if (o.linie != null) U.uLinie.value = o.linie ? 1 : 0;
   if (o.ziarno != null) U.uZiarno.value = (o.ziarno % 1000) / 1000;
   if (o.proste != null) U.uProste.value = o.proste ? 1 : 0;
+  if (o.wymiary && U.uPol) (U.uPol.value as THREE.Vector2).set(o.wymiary[0] / 2, o.wymiary[1] / 2);
 }

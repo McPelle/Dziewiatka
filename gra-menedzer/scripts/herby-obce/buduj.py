@@ -78,6 +78,11 @@ def main():
             continue
         t, kl = sorted(s)[0]
         nazwy[t] = kl; dod += 1
+    # herb bez żadnej nazwy (klub przejęty przez wpis z uefa.com) — nie trafia do gry; osierocone pliki usuwane (odtwarzalne z .dane)
+    zrodla = {k: v for k, v in zrodla.items() if v["nazwy"] or k in set(nazwy.values())}
+    for f in os.listdir(os.path.join(GRA, "assets/herby/obce")):
+        if f.endswith(".png") and "obcy-" + f[:-4] not in zrodla:
+            os.remove(os.path.join(GRA, "assets/herby/obce", f))
     os.makedirs(os.path.dirname(ZR), exist_ok=True)
     json.dump(dict(sorted(zrodla.items())), open(ZR, "w"), ensure_ascii=False, indent=0)
     json.dump(dict(sorted(nie.items())), open(NIE, "w"), ensure_ascii=False, indent=0)

@@ -38,7 +38,7 @@ export function coDzisWaznePodsumowanie(s: StanGry): Dzisiaj | null {
         const g = godzinaMeczuRealna(s, para[0], s.kolejka, dzienMeczu);
         const dom = para[0] === s.mojKlub; const ryw = s.kluby[dom ? para[1] : para[0]];
         wpisy.push({ ikona: "⚽", tekst: `${dniDo === 0 ? "Dziś" : "Jutro"} mecz ${dom ? "u siebie" : "na wyjeździe"}: ${dom ? `${k.nazwa} – ${ryw?.nazwa}` : `${ryw?.nazwa} – ${k.nazwa}`}, godz. ${g.godz}. ${g.opis}`, gdzie: "sklad", pilne: dniDo === 0 });
-        if (!dom) { const w = planWyjazdu(s, para[0], g.godz); if (w) wpisy.push({ ikona: "🚌", tekst: w.nocleg ? `${w.srodek}: wyjazd ${dniDo === 1 ? "dziś" : "wczoraj"} o ${w.zbiorka}, nocleg przed meczem (${w.km} km).` : `${w.srodek}: zbiórka ${dniDo === 0 ? "dziś" : "jutro"} o ${w.zbiorka} ${w.miejsceZbiorki} (${w.km} km).` }); }
+        if (!dom) { const w = planWyjazdu(s, para[0], g.godz); if (w) wpisy.push({ ikona: "🚌", tekst: w.nocleg ? `${w.srodek[0].toUpperCase()}${w.srodek.slice(1)}: wyjazd ${dniDo === 1 ? "dziś" : "wczoraj"} o ${w.zbiorka}, nocleg przed meczem (${w.km} km).` : `${w.srodek[0].toUpperCase()}${w.srodek.slice(1)}: zbiórka ${dniDo === 0 ? "dziś" : "jutro"} o ${w.zbiorka} ${w.miejsceZbiorki} (${w.km} km).` }); }
       }
     }
   }

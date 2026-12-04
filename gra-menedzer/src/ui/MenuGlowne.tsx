@@ -18,6 +18,7 @@ import { useEffect, useState } from "react";
 import { losowaCiekawostka } from "../data/ciekawostki";
 import { dzwiekiWlaczone, muzykaWlaczona, startMuzyki, ustawDzwieki, ustawMuzyke } from "./muzyka";
 import { Odtwarzacz } from "./Odtwarzacz";
+import { okazjeDnia } from "./menu/poraDnia";
 
 // Ekran tytułowy „DZIEWIĄTKA” — wektorowa scena stadionowa w tle, herb, nazwa i przyciski.
 export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, naSzybki, naWyzwania }: { stan: StanGry | null; meta?: { nazwa: string; herb?: string; liga: string; sezon: number } | null; czeka?: boolean; naKontynuuj: () => void; naNowa: () => void; naWczytaj: () => void; naSzybki?: () => void; naWyzwania?: () => void }) {
@@ -114,6 +115,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
           <Text style={{ color: K.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
         </Pressable>}
 
+        {(() => { const n = okazjeDnia(new Date()).napis; return n ? <Text style={{ color: K.akcent, fontSize: 12.5, fontWeight: "800", textAlign: "center", marginTop: 14, fontFamily: CZCIONKA }}>{n}</Text> : null; })()}
         <View style={{ marginTop: 14, backgroundColor: "rgba(255,206,71,0.08)", borderRadius: 12, padding: 12, borderWidth: 1, borderColor: "rgba(255,206,71,0.25)" }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}><Ikona nazwa="zarowka" rozmiar={15} kolor={K.akcent} /><Text style={{ color: K.akcent, fontSize: 11, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>CZY WIESZ, ŻE…</Text></View>
           <Text style={{ color: K.tekst, fontSize: 13, marginTop: 4, fontFamily: CZCIONKA }}>{ciek}</Text>
