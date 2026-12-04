@@ -36,7 +36,8 @@ export const miesciSie = (kat: KatZ, rok: number | undefined, rJ: number) => { c
 export interface WpisKadry { w: WierszZ; zKat?: KatZ; generowany?: boolean; id?: string }
 
 const bez = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-const klucz = (w: WierszZ) => `${bez(w[2]).split(" ")[0]}|${bez(w[3]).split(" ").pop()}|${(w[4] || "").slice(0, 4)}`;
+/** tożsamość zawodnika: nazwisko + pełna data (ta sama osoba z różnych źródeł bywa z innym zapisem imienia); bez dnia — z imieniem */
+const klucz = (w: WierszZ) => (/^\d{4}-\d{2}-\d{2}$/.test(w[4]) ? `${bez(w[3])}|${w[4]}` : `${bez(w[2]).split(" ")[0]}|${bez(w[3])}|${w[4] || ""}`);
 const POZ_CEL: Record<string, number> = { BR: 3, OBR: 7, POM: 6, NAP: 4 };
 const POZ_KOLEJ = ["BR", "OBR", "POM", "NAP", "OBR", "POM", "NAP", "OBR", "POM", "BR", "OBR", "POM", "NAP", "OBR", "POM", "OBR", "POM", "NAP", "BR", "OBR"] as const;
 
@@ -84,6 +85,7 @@ export function kadrySezonu(kraj: string, kod: string | undefined, kd: Partial<R
   for (const k of kat) { out[k] = []; }
   const przerosli: { k: KatZ; w: WierszZ }[] = [];
   for (const k of kat) for (const w of kd[k] ?? []) {
+    if (!w[3] || (zajete.has(klucz(w)) && out[k]!.some((x) => klucz(x.w) === klucz(w)))) continue; // bez nazwiska / dubel w źródle
     if (miesciSie(k, rocznikWiersza(w[4]), rJ)) { out[k]!.push({ w }); zajete.add(klucz(w)); } else if (rocznikWiersza(w[4]) != null) przerosli.push({ k, w });
   }
   for (const { k, w } of przerosli) {

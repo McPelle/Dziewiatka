@@ -56,7 +56,7 @@ export function realizmMinuty(s: StanGry, m: MeczLive, minTxt: string): Komentar
     sledzStrzaly(m, R);
     const out: Komentarz[] = [];
     if (m.polowa === 1 && m.min === 1 && !R.uzyte.includes("oprawa") && op) { R.uzyte.push("oprawa"); for (const t of op.linie) out.push({ min: "0'", typ: "info", tekst: t }); }
-    out.push(...wpisyPogody(s, m, R, minTxt), ...wpisySedziow(s, m, R, op, minTxt), ...wpisyLawki(s, m, R, op, minTxt));
+    out.push(...wpisyPogody(s, m, R, minTxt, op), ...wpisySedziow(s, m, R, op, minTxt), ...wpisyLawki(s, m, R, op, minTxt));
     return out;
   } catch { return []; }
 }
@@ -66,3 +66,15 @@ export function trenerPozaLawka(m: MeczLive): string | null {
   const t = m.realizm?.trenerNaTrybunach;
   return t ? (t === "kara" ? "Odbywasz karę zakazu ławki — mecz oglądasz z trybuny. Polecenia przekaże asystent w przerwie lub przy zmianie." : "Po czerwonej kartce jesteś na trybunach — z linii instruuje asystent.") : null;
 }
+
+/** Dla sceny 3D (hak Mecz3D): kto TERAZ gra z wiatrem (zmiana po przerwie i w dogrywce) i siła 0..1; null — bez wiatru.
+ *  Wiatr wieje w stronę bramki atakowanej przez drużynę „zWiatrem” (flagi, siatki, opady — pogodaSwiatlo/wiatr.ts). */
+export function wiatrNaBoisku(m: MeczLive): { zWiatrem: "dom" | "gosc"; sila: number } | null {
+  const w = m.realizm?.pogoda?.wiatr; if (!w) return null;
+  const druga = m.polowa === 2 || m.polowa === 4;
+  return { zWiatrem: druga ? (w.zWiatrem1 === "dom" ? "gosc" : "dom") : w.zWiatrem1, sila: w.sila };
+}
+
+/** Dla sceny 3D (hak Mecz3D): kartki sztabu pokazane w tej minucie (sędzia podchodzi do ławki, gest kartki; przy czerwonej
+ *  osoba odchodzi ze strefy technicznej na trybunę). */
+export const kartkiSztabuTeraz = (m: MeczLive) => (m.realizm?.kartkiSztabu ?? []).filter((k) => k.min === m.min && k.typ !== "upomnienie");

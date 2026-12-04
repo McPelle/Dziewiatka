@@ -18,6 +18,7 @@ import { epokaPoSezonie, miejscowosciOkregu, migawkaEpoki, nadajTozsamosc, nazwa
 import { stanSwiata } from "./generatorSwiata/stan";
 import { zakazTransferow } from "./wydzialGier";
 import { pzpnPoKolejce, pzpnPrzedKolejka, pzpnPrzedSkladem } from "./pzpnCykl";
+import { zastosujReformePkr } from "./przepisyPzpn/reformaPkr";
 import { aktualizujKronike } from "./dziennik";
 import { serwisKolejki } from "./serwisKraj";
 import { tydzienSklepu } from "./sklep";
@@ -28,6 +29,7 @@ import { poMeczuWydzial, tydzienWydzialu } from "./wydzialGier";
 import { migawkaDyscypliny, tydzienDyscypliny } from "./generatorDyscypliny";
 import { sprawdzWyzwanieKolejka, sprawdzWyzwanieSezon } from "./wyzwania";
 import { dotacjaGminy, kosztBusa, poMeczu, wyjazdBusem } from "./zywySwiat";
+import { zycieAmatorowKolejki } from "./generatorZywegoSwiata/amatorzy";
 import { mediaRegionu, realiaNizszychLig, transmisjaRegionalna, tydzienRegionu } from "./region";
 import { czasNaKadre, przerwaNaKadre } from "./reprezentacje";
 import { naKadrzePrzedSkladem, reprezentacjeAktywne, reprezentacjeDo, reprezentacjeNowySezon } from "./generatorReprezentacji";
@@ -69,7 +71,7 @@ import { juniorzyNowySezon, naborAkademiiDoJuniorow, naborUlicy, rozwojJuniorow,
 import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from "./generatorTalentow";
 import { rocznyRozwojCiala } from "./budowaGra";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka } from "./ligaJuniorow";
-import { dateKolejki, kalendarzSzczebla, oknoTransferowe, type InfoOkna } from "./kalendarz";
+import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, oknoTransferowe, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
@@ -491,7 +493,7 @@ export function przygotujKolejke(s: StanGry) {
     const p = poziom >= 8 ? 0.14 : poziom >= 7 ? 0.09 : 0.07; // poziom 6 = V liga
     for (const id of s.kluby[s.mojKlub].zawodnicy) if (szansa(p)) s.niedostepni[id] = losujPowod(poziom);
   }
-  sezonoweNieobecnosci(s, ileKolejek(s)); nieobecnosciListy2(s, ileKolejek(s)); for (const w of nieobecnosciListy2o(s, ileKolejek(s))) wiadomosc(s, w); przedKolejkaListy2(s); przedKolejkaListy2b(s); // żniwa, matura, wesela, praca sezonowa
+  sezonoweNieobecnosci(s, ileKolejek(s)); for (const w of zycieAmatorowKolejki(s, ileKolejek(s), dzienMeczuTygodnia(s))) wiadomosc(s, w); /* życie amatorów: praca za granicą, ślub, dziecko (generatorZywegoSwiata) */ nieobecnosciListy2(s, ileKolejek(s)); for (const w of nieobecnosciListy2o(s, ileKolejek(s))) wiadomosc(s, w); przedKolejkaListy2(s); przedKolejkaListy2b(s); // żniwa, matura, wesela, praca sezonowa
   pzpnPrzedSkladem(s); // Extranet: badania lekarskie, ITC, potwierdzenia — niedostępni
   naKadrzePrzedSkladem(s, dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s))); // Twoi zawodnicy na zgrupowaniu kadry — niedostępni
   wniosekOPrzelozenie(s, dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s))); // I–III liga: wniosek o przełożenie meczu w oknie FIFA (art. 18 regulaminów; generatorSwiataReprezentacji)
@@ -1148,9 +1150,9 @@ export function zagrajKolejke(s: StanGry) {
       // derby innych klubów też bywają gorące — sankcje działają w całym świecie gry (np. zakaz wyjazdowy rywala)
       if (!moj && derbyNazwa && widzowie > 0 && szansa(0.12)) { const i = losujIncydent(losInt(5, 88), undefined, true); nalozSankcje(s, i.sektor === "gosci" ? kg : kd, kd, [i], true); }
       const incLive = moj && s.meczLive?.koniec ? s.meczLive.incydenty : undefined;
+      if (moj) { const bus = wyjazdBusem(s, dom); if (bus) wiadomosc(s, bus); } // wyjazd PRZED meczem: zmęczenie podróżą liczy się w meczu (generatorZywegoSwiata/podroz)
       const w = zagrajMecz(s, druz(dom, gosc), druz(gosc, dom), moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje });
       if (moj) {
-        { const bus = wyjazdBusem(s, dom); if (bus) wiadomosc(s, bus); }
         poMeczu(s, w, derbyNazwa ?? null);
         if (pog.zmeczenie) for (const id of skladMoj) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(30, z.kondycja - pog.zmeczenie); } // upał / ciężkie boisko (generator pogody)
         if (w.dom === s.mojKlub) for (const t of rozliczBezpieczenstwo(s, kd, kg, widzowie, !!derbyNazwa, incLive)) wiadomosc(s, t);
@@ -1226,7 +1228,7 @@ export function zagrajKolejke(s: StanGry) {
             const wsparcie = Math.round(kosztTransportu * los(0.3, 0.6) / 10) * 10;
             s.kluby[s.mojKlub].kasa += wsparcie;
             wiadomosc(s, `🧾 Daleki wyjazd do ${kd.miasto} (${dist} km): zrzutka kibiców / dopłata gminy pokryła ${zl(wsparcie)} z transportu (koszt ${zl(kosztTransportu)}).`);
-          } else if (dist > 220) wiadomosc(s, `🚌 Daleki wyjazd do ${kd.miasto} (${dist} km) — koszt ${zl(kosztTransportu)}, drużyna wróciła zmęczona.`);
+          } else if (dist > 220 && s.kluby[s.mojKlub].poziom <= 2) wiadomosc(s, `🚌 Daleki wyjazd do ${kd.miasto} (${dist} km) — koszt ${zl(kosztTransportu)}, drużyna wróciła zmęczona.`);
           if (amator && s.kluby[s.mojKlub].kasa < 0) wiadomosc(s, `💸 Kasa na minusie po wyjeździe do ${kd.miasto} — w niższych ligach każdy daleki mecz to realny wydatek.`);
         }
         // Rekord: największa wygrana (margines, remis-break wyższym wynikiem).
@@ -2988,6 +2990,8 @@ function nowySezonWlasciwy(s: StanGry) {
       if (k && (i === s.kluby[s.mojKlub].poziom - 1)) wiadomosc(s, `🗺 ${k.nazwa} gra w rozgrywkach swojego województwa (${wojKlubu(k)}) — korekta Wydziału Gier${nowy ? `; miejsce w ${dopKlubu(s.ligi[i].nazwa)} zajmuje ${s.kluby[nowy].nazwa}` : ""}.`);
     }
   }
+  // Reorganizacja Podkarpackiego ZPN od 2027/28 (przepisyPzpn/reformaPkr): nowa V liga między IV ligą a okręgówką
+  for (const w of zastosujReformePkr(s, nowe, tabele, { wprowadz: (d, p) => wprowadzKlub(s, d, p), opusc: (id) => opuscPiramide(s, id), uzupelnij: (i, ile) => uzupelnijLige(s, i, ile) })) wiadomosc(s, w);
   for (let i = 0; i < s.ligi.length; i++) {
     const liga = s.ligi[i];
     liga.kluby = nowe[i];
@@ -3087,7 +3091,7 @@ function nowySezonWlasciwy(s: StanGry) {
     s.propozycjaTrenera = undefined;
     if (s.powodWolny === "wygasl") ofertyPoWygasnieciu(s);
   } else {
-    wiadomosc(s, `Sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}: ${s.ligi[nowyPoziom - 1].nazwa}. Cel zarządu: ${s.cel}.`);
+    wiadomosc(s, `Sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}: ${(s.ligi[(s.kluby[s.mojKlub]?.poziom ?? nowyPoziom) - 1] ?? s.ligi[nowyPoziom - 1]).nazwa}. Cel zarządu: ${s.cel}.`);
   }
   try { kapitanowieNowySezon(s); } catch (e) { console.warn("kapitanowie — nowy sezon", e); } // odejścia kapitanów: wicekapitan awansuje, AI dobiera kolejnych
   epokaPoSezonie(s, migEpoki); // historia alternatywna świata: nazwy, sponsorzy lig, stadiony, trenerzy, sędziowie, legendy, strażnik piramidy

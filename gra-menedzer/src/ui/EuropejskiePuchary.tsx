@@ -172,7 +172,7 @@ function FazaLigowa({ sz, r, moj }: { sz: SezonUefa; r: Rozg; moj?: string }) {
   );
 }
 function Drabinka({ sz, r, moj }: { sz: SezonUefa; r: Rozg; moj?: string }) {
-  const st0 = sz.rozg[r]; const f = finalSezonu(r, sz.rok);
+  const st0 = sz.rozg[r]; const f = finalSezonu(r, sz.rok, sz.finaly);
   return (
     <View>
       {(["KPO", "R16", "QF", "SF", "F"] as Etap[]).map((e) => (

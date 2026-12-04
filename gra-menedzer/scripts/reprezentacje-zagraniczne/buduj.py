@@ -536,8 +536,6 @@ for kod, k in P.items():
             x_["zawodnikow"] = len(ws)
             if c in stare_:   # opis powołania / stan z przestarzałej kadry nie dotyczy bieżącego rocznika
                 x_.pop("stan", None); x_.pop("powolanie", None)
-            if any(w[4] and len(w[4]) == 4 for w in ws):
-                x_["zrodla"].append("rocznik z opisu powołania (zawodnicy bez daty urodzenia)")
             x_["zrodla"].append("https://query.wikidata.org (P54 — kadry młodzieżowe, rocznik) ; https://comp.uefa.com/v2/players (zgłoszenia UEFA 2026–2027, po roczniku)")
         for c in [c for c, ws in kk_.items() if not ws and c not in r["kategorie"]]:
             del kk_[c]

@@ -38,7 +38,15 @@ def zawodnicy(tx):
         if t is None:
             break
         _, p = wt.szablony_param(t)
-        art, nazwa = wt.link(p.get("name", ""))
+        nm = p.get("name", "")
+        ms = re.search(r"\{\{\s*sortname\s*\|([^|{}]*)\|([^|{}]*)((?:\|[^{}]*)?)\}\}", nm, re.I)
+        if ms:   # {{sortname|Imię|Nazwisko|dab=soccer}} (np. Australia, USA) → link „Imię Nazwisko (soccer)”
+            im_, na_ = ms.group(1).strip(), ms.group(2).strip()
+            dab = re.search(r"dab\s*=\s*([^|}]+)", ms.group(3) or "")
+            nolink = re.search(r"nolink\s*=", ms.group(3) or "")
+            nm = f"{im_} {na_}" if nolink else f"[[{im_} {na_}{f' ({dab.group(1).strip()})' if dab else ''}|{im_} {na_}]]"
+            p["sortname"] = p.get("sortname") or f"{na_}, {im_}"
+        art, nazwa = wt.link(nm)
         klub_art, klub = wt.link(p.get("club", ""))
         out.append({"nr": int(re.sub(r"\D", "", p.get("no", "")) or 0) or None, "poz": POZ.get(p.get("pos", "").strip().upper()), "nazwa": wt.czysc(nazwa), "sort": p.get("sortname", "").strip(),
                     "art": art, "dataUr": data_ur(p.get("age", "")), "mecze": int(p["caps"]) if re.fullmatch(r"\d+", p.get("caps", "").strip()) else None,

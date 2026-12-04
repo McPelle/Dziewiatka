@@ -166,7 +166,7 @@ export function normalizujTekst(wej: string): string {
     if (m.length > 5 || (/[AEIOUY]/.test(m) && m.length >= 4 && /[AEIOUY][^AEIOUY]/.test(m) && !/[^AEIOUY]{3}/.test(m))) return m.toLowerCase(); // np. „POGOŃ”
     return [...m].map((c) => LITERY[c.toUpperCase()] ?? c).join(" ");
   });
-  t = t.replace(/&/g, " i ").replace(/\+/g, " plus ").replace(/=/g, " równa się ").replace(/§/g, " paragraf ");
+  t = t.replace(/&/g, " i ").replace(/\+/g, " plus ").replace(/=/g, " równa się ").replace(/\u00a7/g, " paragraf ");
   t = t.replace(/[^\p{L}\s,.!?;:…]/gu, " ");
   t = t.replace(/\s+([,.!?;:])/g, "$1").replace(/([,.!?;:])(?=\p{L})/gu, "$1 ").replace(/([,;:])[,;:]+/g, "$1").replace(/\s+/g, " ").trim();
   return t;

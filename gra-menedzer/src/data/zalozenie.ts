@@ -347,7 +347,7 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Turbacz Mszana Dolna": 1953,
   "Tęcza Szropy": 1949,
   "ULKS Przydonica": 2011,
-  "Victoria 1918 II Jaworzno": 2014,
+  "Victoria 1918 II Jaworzno": 1918, // audyt 4.12.2026: rezerwy = rok założenia klubu (TS Victoria 1918; było 2014 — rok zgłoszenia drużyny rezerw)
   "Wiarus Żółtnica": 1950,
   "Wicher Mogilno": 2009,
   "Wisła Fordon": 1923,
@@ -2289,6 +2289,9 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
 
 /** Rok założenia klubu (jeśli znany). */
 export function rokZalozenia(nazwa: string): number | undefined {
-  return ZALOZENIE_KLUBOW[nazwa];
+  // Rezerwy („X II”, „X III”, „X 2”) to ten sam klub — rok założenia pierwszego zespołu ma pierwszeństwo przed wpisem rezerw
+  // (audyt 4.12.2026: wpisy rezerw bywały rokiem zgłoszenia drużyny, np. 2014 zamiast 1918), a gdy go brak — wpis rezerw.
+  const pierwszy = nazwa.replace(/\s+(II|III|IV|2)\b/g, "").replace(/\s+/g, " ").trim();
+  return (pierwszy !== nazwa ? ZALOZENIE_KLUBOW[pierwszy] : undefined) ?? ZALOZENIE_KLUBOW[nazwa];
 }
 uzupelnij(ZALOZENIE_KLUBOW, ZALOZENIE_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

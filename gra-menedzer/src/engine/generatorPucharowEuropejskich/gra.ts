@@ -28,7 +28,7 @@ let puleKadr: Pule | null = null;
 import { KRAJE } from "./wspolczynniki";
 import { MIN_MIEJSC, kategoriaStadionu, karaPirotechnika, pauzaZaZolta, varWMeczu, wymaganaKategoria, ZASADY_MECZU } from "./regulamin";
 import { fmtEur, zl } from "./premie";
-import { finalSezonu } from "./terminy";
+import { finalSezonu, finalyGeneratora } from "./terminy";
 import { terminyZgloszen, zglosKadre, zgloszony } from "./kadra";
 import { przedMeczemUefa } from "./przedmeczowe";
 
@@ -83,6 +83,7 @@ export function dzienUefa(s: StanGry, data: Date) {
   if (!s.uefa) s.uefa = nowySezonGry(s, rok, dzis);
   void wczytajKadryEuro();
   const sz = s.uefa;
+  sz.finaly ??= finalyGeneratora(s, sz.rok); // gospodarze finałów po 2029 (stare zapisy: uzupełniane tutaj)
   const mk = KLUCZ(s.mojKlub);
   sz.mojKlub = !sz.pozno && sz.uczestnicy[mk] ? mk : undefined;
   if (sz.mojKlub) zgloszenia(s, sz, dzis);
@@ -115,7 +116,7 @@ export function archiwizuj(h: HistoriaUefa, sz: SezonUefa) {
   for (const k of Object.keys(sz.uczestnicy)) { const x = (h.kluby[k] ??= {}); x[r] = sz.pktKlub[k] ?? 0; for (const y of Object.keys(x)) if (Number(y) < r - 5) delete x[Number(y)]; }
   h.zwyciezcy[r] = { LM: sz.rozg.LM.mistrz, LE: sz.rozg.LE.mistrz, LK: sz.rozg.LK.mistrz };
   const f: NonNullable<HistoriaUefa["finaly"]>[number] = {};
-  for (const x of ROZG) { const st = sz.rozg[x]; const p = st.pary.F?.[0]; if (st.mistrz && p) { const fs = finalSezonu(x, r); f[x] = { zw: sz.uczestnicy[st.mistrz]?.nazwa ?? st.mistrz, fin: sz.uczestnicy[st.finalista!]?.nazwa ?? "", wynik: wynikPary(sz, p), miejsce: `${fs.stadion}, ${fs.miasto}` }; } }
+  for (const x of ROZG) { const st = sz.rozg[x]; const p = st.pary.F?.[0]; if (st.mistrz && p) { const fs = finalSezonu(x, r, sz.finaly); f[x] = { zw: sz.uczestnicy[st.mistrz]?.nazwa ?? st.mistrz, fin: sz.uczestnicy[st.finalista!]?.nazwa ?? "", wynik: wynikPary(sz, p), miejsce: `${fs.stadion}, ${fs.miasto}` }; } }
   (h.finaly ??= {})[r] = f;
   h.polska[r] = { miejsce: sz.ranking.indexOf("POL") + 1, wsp: wspSezonuKraju(sz, "POL"),
     druzyny: Object.values(sz.uczestnicy).filter((u) => u.kraj === "POL").map((u) => ({ nazwa: u.nazwa, r: u.start!.r, e: u.start!.e, doszedl: doszedl(sz, u.k).opis })) };
@@ -155,7 +156,7 @@ function sedziaUefa(sz: SezonUefa, m: MeczU) {
 function otoczenie(s: StanGry, sz: SezonUefa, m: MeczU) {
   const R = rng(sz.ziarno, m.id, "otoczenie");
   const dom = idGry(m.d); const kDom = dom ? s.kluby[dom] : undefined;
-  if (m.e === "F") { const f = finalSezonu(m.r, sz.rok); m.obiekt = `${f.stadion}, ${f.miasto}`; m.widzowie ??= Math.round(f.pojemnosc * (0.97 + R() * 0.03)); }
+  if (m.e === "F") { const f = finalSezonu(m.r, sz.rok, sz.finaly); m.obiekt = `${f.stadion}, ${f.miasto}`; m.widzowie ??= Math.round(f.pojemnosc * (0.97 + R() * 0.03)); }
   else if (kDom) {
     const wym = wymaganaKategoria(m.e); let poj = kDom.pojemnosc ?? 0; m.obiekt ??= kDom.stadion;
     if (kategoriaStadionu(poj) < wym) { const z = znajdzStadionZastepczy(s, kDom, MIN_MIEJSC[wym]); if (z) { m.obiekt = `${z.stadion} (${z.miasto}) — obiekt zastępczy, kat. ${wym} UEFA`; poj = z.pojemnosc ?? poj; } }
@@ -408,5 +409,5 @@ function lpWpis(sz: SezonUefa, r: Rozg, k: string) {
 
 /** Informacja o meczu UEFA (rozgrywki, etap) — dla generatora strojów/herbów i transmisji. */
 export function infoMeczu(sz: SezonUefa, m: MeczU) {
-  return { rozgrywki: m.r, nazwa: NAZWA_R[m.r], etap: m.e, nazwaEtapu: nazwaEtapu(m.r, m.e), neutralny: !!m.neutr, final: m.e === "F" ? finalSezonu(m.r, sz.rok) : undefined, wynik: tekstWyniku(m) };
+  return { rozgrywki: m.r, nazwa: NAZWA_R[m.r], etap: m.e, nazwaEtapu: nazwaEtapu(m.r, m.e), neutralny: !!m.neutr, final: m.e === "F" ? finalSezonu(m.r, sz.rok, sz.finaly) : undefined, wynik: tekstWyniku(m) };
 }

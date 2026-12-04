@@ -29,6 +29,7 @@ import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
 import { losujUraz, ryzykoNawrotu } from "./urazy";
 import { kibiceNaMinute } from "./generatorKibicow";
+import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik"; // realizm: pogoda w symulacji, ławka, sędziowie, heatmapy
 import { losowanieKapitanow, losowanieKarnych, opaskaNaBoisku, przekazanieOpaski, rozmowcaZSedzia, type Losowanie } from "./kapitanowie";
 import {
   aktorzyZDruzyny, budujAkcje, charakterTrenera, czasBronic, czasGonic, formy, golNieuznany, golUznanySporny, karnyPodyktowany, komentarzBledu, Los,
@@ -117,6 +118,8 @@ export interface MeczLive {
   akcjePam?: string[];
   /** Losowanie stron/rozpoczęcia przez kapitanów (Przepis 8.1; engine/kapitanowie) — 1. połowa i ewentualnie dogrywka. */
   losowanie?: Losowanie; losowanieDogrywki?: Losowanie;
+  /** Heatmapy zawodników (siatka 12×8, engine/realizmMeczu) i stan modułu realizmu (pogoda, kartki sztabu, minuty strzałów). */
+  cieploZaw?: Record<string, number[]>; realizm?: import("./realizmMeczu/typy").StanRealizmu;
 }
 
 /** Losownik generatora akcji dla danej minuty (deterministyczny z ziarna meczu; nie rusza Math.random silnika). */
@@ -242,6 +245,7 @@ export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
     if (m.dom.klubId !== s.mojKlub) lamD *= domProw ? EW.prowadzacy : EW.goniacy;
     if (m.gosc.klubId !== s.mojKlub) lamG *= domProw ? EW.goniacy : EW.prowadzacy;
   }
+  { const [rD, rG] = mnoznikRealizmu(s, m); lamD *= rD; lamG *= rG; } // pogoda (gole/atut jak w zagrajMecz, wiatr wg połowy)
   return [lamD / 90 * KALIBRACJA * tm, lamG / 90 * KALIBRACJA * tm];
 }
 
@@ -579,6 +583,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   for (const p of sek) dotknij(m, p.nosnik);
   { const c = (m.cieplo ??= { dom: Array(96).fill(0), gosc: Array(96).fill(0) }); const arr = strona === "dom" ? c.dom : c.gosc;
     for (const p of sek) { const gx = Math.max(0, Math.min(11, Math.floor(p.x / 8.34))), gy = Math.max(0, Math.min(7, Math.floor(p.y / 12.5))); arr[gy * 12 + gx]++; } }
+  ruchZawodnikow(m, sek); // heatmapy zawodników (engine/realizmMeczu)
   { const z = sek.find((p) => p.zdarzenie === "gol" || p.zdarzenie === "slupek" || p.zdarzenie === "obrona" || p.zdarzenie === "karny");
     if (z && sek.length > 1) { (m.skroty ??= []).push({ min: minTxt, tekst: m.komentarz.find((c) => c.min === minTxt && (c.typ === "gol" || c.typ === "akcja" || c.typ === "karny"))?.tekst ?? (z.zdarzenie === "gol" ? "Gol!" : "Groźna akcja"), sek: sek.map((p) => ({ ...p })), gol: z.zdarzenie === "gol" }); if (m.skroty.length > 14) m.skroty = [...m.skroty.filter((x) => x.gol), ...m.skroty.filter((x) => !x.gol).slice(-6)]; } }
   m.sekwencja = sek;
@@ -693,6 +698,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     m.wazne = { typ: "koniec", tekst: "Koniec meczu" };
   }
   // trybuny: reakcje na gole, przerwa, końcówka, protest, doping (dane/szablony), po ostatnim gwizdku — engine/generatorKibicow
+  for (const k of realizmMinuty(s, m, m.koniec ? "FT" : tekstMinuty(m))) m.komentarz.unshift(k); // pogoda, sędziowie, ławka (engine/realizmMeczu)
   for (const w of kibiceNaMinute(s, m)) m.komentarz.unshift({ min: m.koniec ? "FT" : tekstMinuty(m), typ: "kibice", tekst: w.tekst });
   return gol;
 }
@@ -913,6 +919,7 @@ export const OKRZYKI: Record<Okrzyk, { nazwa: string; opis: string }> = {
 };
 /** Okrzyk z ławki — działa ok. 10 minut, potem drużyna wraca do planu (5 min przerwy między okrzykami). */
 export function okrzyk(s: StanGry, m: MeczLive, t: Okrzyk): string | null {
+  { const poza = trenerPozaLawka(m); if (poza) return poza; } // czerwona kartka / zakaz ławki — z linii instruuje asystent
   if (m.okrzyk && m.okrzyk.do >= m.min) return "Zawodnicy jeszcze realizują poprzednie polecenie.";
   m.okrzyk = { typ: t, do: m.min + 10 };
   m.komentarz.unshift({ min: `${m.min}'`, typ: "taktyka", tekst: `🗣 Trener ${s.trener ?? ""} krzyczy z linii: „${OKRZYKI[t].nazwa.replace(/^\S+\s/, "")}"` });

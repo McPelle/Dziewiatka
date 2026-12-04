@@ -575,6 +575,7 @@ export interface StanGry {
   budowaWesele?: number; // licznikDni ostatniego „po weselu” (z umiarem)
   budowaUwaga?: number; // licznikDni ostatniego komentarza o nadwadze w raporcie treningu
   trenerDna?: number; // „DNA wyglądu” trenera gracza (engine/dna.ts)
+  glosTrenera?: { plec: "M" | "K"; wiek: number; wysokosc: number; barwa: number; tempo: number; chrypka: number; akcent?: string; ziarno?: number }; // własny głos trenera gracza (ui/glosy: generator głosów); brak = głos z DNA
   trenerSeed?: string; // stałe „ziarno” wyglądu trenera (twarz nie zmienia się po edycji nazwiska)
   trenerMiasto?: string; // miejsce urodzenia / pochodzenia trenera gracza
   trenerNarodowosc?: string; // narodowość trenera gracza (brak = Polska)

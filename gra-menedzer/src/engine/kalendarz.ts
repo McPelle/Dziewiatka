@@ -151,7 +151,8 @@ const KAL: { re: RegExp; k: KalSzczebla }[] = [
   { re: /^v liga \((wschód|zachód)\)/i, k: { startJesien: [8, 8], startWiosna: [3, 13], urlopLato: 19, urlopZima: 68, przygLato: 30, przygZima: 50 } },
   { re: /^klasa okręgowa \(/i, k: { startJesien: [8, 15], startWiosna: [3, 20], urlopLato: 19, urlopZima: 70, przygLato: 30, przygZima: 48 } },
   { re: /^klasa a \(/i, k: { startJesien: [8, 15], startWiosna: [3, 20], urlopLato: 35, urlopZima: 87, przygLato: 28, przygZima: 45 } },
-  { re: /^klasa b \(/i, k: { startJesien: [8, 22], startWiosna: [3, 27], urlopLato: 10, urlopZima: 62, przygLato: 25, przygZima: 42 } },
+  // klasy B: audyt 4.12.2026 (scripts/audyt-wojewodztw/zgodnosc.ts) — 1. kolejka w 19 grupach 8–22.08, mediana 15.08 (było 22.08)
+  { re: /^klasa b \(/i, k: { startJesien: [8, 15], startWiosna: [3, 27], urlopLato: 7, urlopZima: 69, przygLato: 21, przygZima: 42 } },
   // Pomorski ZPN — jesień 2026 z terminarzy regiowyniki.pl: IV liga 8.08 → 21.11, V liga (okręgowa) 21–22.08, klasa A 22.08, klasa B 29.08
   // (wiosna 2027 jeszcze nieopublikowana — typowy rytm szczebla).
   { re: /^iv liga pomorska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 11, urlopZima: 48, przygLato: 30, przygZima: 50 } },
@@ -171,7 +172,9 @@ const KAL: { re: RegExp; k: KalSzczebla }[] = [
   { re: /klasa b — warmińsko/i, k: { startJesien: [8, 15], startWiosna: [4, 3], urlopLato: 35, urlopZima: 118, przygLato: 28, przygZima: 42 } },
   // Lubuski ZPN — terminarz jesień 2026 (lubuskizpn.pl): IV liga 1.08 → 21.11 (17 kolejek), okręgówka 8.08 → 14.11,
   // klasa A 15–16.08 → 15.11, klasa B 23.08 → 8.11 (wiosna 2027 jeszcze nieopublikowana — typowy rytm szczebla).
-  { re: /iv liga lubuska|okręgowa — lubuska/i, k: { startJesien: [8, 1], startWiosna: [3, 7], urlopLato: 21, urlopZima: 56, przygLato: 28, przygZima: 50 } },
+  { re: /iv liga lubuska/i, k: { startJesien: [8, 1], startWiosna: [3, 7], urlopLato: 21, urlopZima: 56, przygLato: 28, przygZima: 50 } },
+  // okręgówki osobno (audyt 4.12.2026: 1. kolejka obu grup 8.08, wiosna Zielona Góra 6.03 — wcześniej wspólny wpis z IV ligą dawał 1.08)
+  { re: /okręgowa — lubuska/i, k: { startJesien: [8, 8], startWiosna: [3, 6], urlopLato: 28, urlopZima: 61, przygLato: 28, przygZima: 50 } },
   { re: /klasa a — lubuska/i, k: { startJesien: [8, 15], startWiosna: [3, 21], urlopLato: 35, urlopZima: 74, przygLato: 28, przygZima: 47 } },
   { re: /klasa b — lubuska/i, k: { startJesien: [8, 23], startWiosna: [3, 28], urlopLato: 42, urlopZima: 98, przygLato: 28, przygZima: 42 } },
   // Opolski ZPN — terminarze 2026/27 (pilkaopolska.pl): IV liga 8.08 → 31.10, wiosna 13.03 → 5.06; okręgowa 8.08 → 7.11, wiosna 6.03;
@@ -180,6 +183,17 @@ const KAL: { re: RegExp; k: KalSzczebla }[] = [
   { re: /okręgowa — opolska/i, k: { startJesien: [8, 8], startWiosna: [3, 6], urlopLato: 30, urlopZima: 66, przygLato: 32, przygZima: 52 } },
   { re: /klasa a — opolska/i, k: { startJesien: [8, 16], startWiosna: [3, 7], urlopLato: 25, urlopZima: 62, przygLato: 32, przygZima: 49 } },
   { re: /klasa b — opolska/i, k: { startJesien: [8, 30], startWiosna: [3, 14], urlopLato: 50, urlopZima: 70, przygLato: 34, przygZima: 49 } },
+  // Audyt 4.12.2026 (scripts/audyt-wojewodztw/zgodnosc.ts, 1. kolejki grup z regiowyniki.pl 2026/27) — wpisy przed wspólnym
+  // kalendarzem DZPN/ŚlZPN niżej: okręgówki DZPN 8–15.08 (mediana 14.08; Wałbrzych wiosna 6.03), klasy B DZPN 15–23.08 (mediana 16.08),
+  // II Liga Śląska 6–8.08 (wiosna 6.03), III Liga Śląska 6–15.08 (mediana 8.08; wiosna 13.03), klasy A ŚlZPN 1–29.08 (mediana 22.08;
+  // wiosna 13.03), klasy C (Racibórz, Zabrze) 8–15.08 (wiosna 13.03).
+  // Urlop + przygotowania = przerwa między ostatnią a pierwszą kolejką w rytmie gry (najliczniejsza grupa szczebla).
+  { re: /okręgowa — dolnośląska/i, k: { startJesien: [8, 15], startWiosna: [3, 6], urlopLato: 33, urlopZima: 52, przygLato: 30, przygZima: 52 } },
+  { re: /klasa b — dolnośląska/i, k: { startJesien: [8, 16], startWiosna: [3, 21], urlopLato: 19, urlopZima: 72, przygLato: 30, przygZima: 46 } },
+  { re: /v liga — śląska/i, k: { startJesien: [8, 8], startWiosna: [3, 6], urlopLato: 26, urlopZima: 59, przygLato: 30, przygZima: 52 } },
+  { re: /okręgowa — śląska/i, k: { startJesien: [8, 8], startWiosna: [3, 13], urlopLato: 7, urlopZima: 52, przygLato: 28, przygZima: 52 } },
+  { re: /klasa a — śląska/i, k: { startJesien: [8, 22], startWiosna: [3, 13], urlopLato: 33, urlopZima: 55, przygLato: 30, przygZima: 49 } },
+  { re: /klasa c — śląska/i, k: { startJesien: [8, 15], startWiosna: [3, 13], urlopLato: 26, urlopZima: 65, przygLato: 30, przygZima: 46 } },
   // Dolnośląski ZPN i Śląski ZPN — rytm 2026/27 (IV liga od 1. weekendu sierpnia, klasy A/B/C 2–3 tygodnie później; wiosna od marca)
   { re: /iv liga (dolno)?śląska|v liga — śląska|okręgowa — (dolno)?śląska/i, k: { startJesien: [8, 2], startWiosna: [3, 7], urlopLato: 24, urlopZima: 70, przygLato: 30, przygZima: 52 } },
   { re: /klasa a — (dolno)?śląska/i, k: { startJesien: [8, 16], startWiosna: [3, 14], urlopLato: 30, urlopZima: 74, przygLato: 30, przygZima: 49 } },

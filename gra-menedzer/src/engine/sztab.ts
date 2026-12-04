@@ -6,6 +6,7 @@ import { IMIONA, NAZWISKA } from "../data/nazwy";
 import { NARODOWOSCI } from "../data/narodowosci";
 import { jezykKraju } from "./jezyki";
 import type { Klub, KontraktTyp, Pracownik, RolaSztabu, StanGry } from "./types";
+import { kosztSieciNaKolejke } from "./poprawkiGracza/siecSkautow";
 
 // Lokalne odpowiedniki reguł z swiat.ts (świadomie niezależne — sztab nie importuje swiat, by uniknąć cyklu).
 function noweIdSz(s: StanGry): string { s.licznikId++; return `sz${s.licznikId.toString(36)}`; }
@@ -126,8 +127,8 @@ export const jezykPracownika = (p: Pracownik): string => jezykKraju(p.kraj);
 /** Łączny koszt sztabu na kolejkę (klub gracza). */
 export function kosztSztabuNaKolejke(s: StanGry): number {
   const sz = s.kluby[s.mojKlub]?.sztab;
-  if (!sz) return 0;
-  return Object.values(sz).reduce((a, p) => a + (p?.pensja ?? 0), 0);
+  if (!sz) return kosztSieciNaKolejke(s);
+  return Object.values(sz).reduce((a, p) => a + (p?.pensja ?? 0), 0) + kosztSieciNaKolejke(s); // + sieć skautów (poprawkiGracza)
 }
 
 /** Uzupełnia rynek wolnych specjalistów (bez klubu) do ~14 osób, mieszane role i poziomy. */

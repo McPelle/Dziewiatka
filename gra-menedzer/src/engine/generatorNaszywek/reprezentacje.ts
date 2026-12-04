@@ -53,7 +53,10 @@ export function rokTurnieju(repr: ReprRodzaj, data: Date): number | undefined {
     case "turniejMS": return nast(4, 2, false);
     case "eliminacjeU21": return nast(2, 1, true);
     case "turniejU21": return nast(2, 1, false);
-    case "turniejU19": case "turniejU17": case "msU20": case "msU17": return m >= 8 ? y + 1 : y;
+    case "turniejU19": case "turniejU17": return m >= 8 ? y + 1 : y; // ME U-19/U-17: maj–lipiec
+    // MŚ U-20: lata nieparzyste, wrzesień–październik (finał ~połowa października); MŚ U-17: co roku, listopad–grudzień
+    case "msU20": { let x = y; if (x % 2 === 0 || m > 9) x += x % 2 === 0 ? 1 : 2; return x; }
+    case "msU17": return m === 11 && d > 20 ? y + 1 : y;
     case "olimpijski": return nast(4, 0, false);
     default: return undefined;
   }

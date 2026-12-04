@@ -52,6 +52,7 @@ export interface Decyzja {
   otw?: string[];
   kand?: string[];          // pokonani kandydaci (opis decyzji: „wybrany spośród …”)
   uw?: string;
+  lag?: number;             // łagodzenie zasad (2 — powrót niedawnego gospodarza, 3+ — wyjątek od rotacji); do testów
 }
 
 export interface StanGospodarzy {

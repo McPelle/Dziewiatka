@@ -4,6 +4,7 @@ import { SCIEZKI } from "../data/sciezki";
 import { MIASTA } from "../data/miasta";
 import type { Klub, StanGry } from "./types";
 import { liniaKlubu, poziomLigi, trafiaDoLigi } from "./generatorPrzynaleznosci";
+import { klubyLigiReformy, rodzenstwoReformy, trafiaDoReformy, wojLigiReformy } from "./przepisyPzpn/reformaPkr"; // reorganizacja Podkarpackiego ZPN od 2027/28 (V liga)
 
 import { WOJ_GEN } from "../data/wojewodztwaGen";
 export type Woj =
@@ -89,6 +90,7 @@ export function wojKlubu(k: Pick<Klub, "nazwa" | "miasto"> & { woj?: string }): 
 }
 /** Województwa obsługiwane przez ligę (III liga: grupa; IV liga i niżej: jedno). */
 export function wojLigi(nazwaLigi: string): Woj[] | null {
+  { const r = wojLigiReformy(nazwaLigi); if (r) return r as Woj[]; }
   const w = drzewo().get(nazwaLigi);
   if (w?.woj) return [w.woj];
   const g = GRUPY_III.find((x) => x.re.test(nazwaLigi));
@@ -150,6 +152,7 @@ export function grupaSpadku(k: Pick<Klub, "nazwa" | "miasto"> & { woj?: string; 
 }
 /** Czy klub, spadając z ligi `gorna`, trafia (regionalnie) do ligi `dolna` (dokładnie jednej z jej podgrup). */
 export function trafiaDo(k: Pick<Klub, "nazwa" | "miasto"> & { woj?: string; przynaleznosc?: Klub["przynaleznosc"] }, gorna: string, dolna: string): boolean {
+  { const r = trafiaDoReformy(k, gorna, dolna); if (r !== null) return r; }
   const wd = wojLigi(dolna);
   const woj = wojKlubu(k);
   if (wd) {
@@ -180,6 +183,7 @@ export function sciezkaDlaKlubu(k: Pick<Klub, "nazwa" | "miasto">, idx: number):
 }
 /** Grupy-rodzeństwo ligi `dolna` (inne podgrupy tej samej ligi nadrzędnej) — źródło awansów spoza symulowanej piramidy. */
 export function rodzenstwo(gorna: string, dolna: string): string[] {
+  { const r = rodzenstwoReformy(gorna, dolna); if (r) return r; }
   const g = drzewo().get(gorna);
   if (!g) return [];
   const wd = wojLigi(gorna);
@@ -190,6 +194,7 @@ export function rodzenstwo(gorna: string, dolna: string): string[] {
 }
 /** Kluby z danych danej ligi (do „wirtualnych" awansów z grup spoza symulacji). */
 export function klubyLigiZDanych(nazwaLigi: string) {
+  { const r = klubyLigiReformy(nazwaLigi); if (r) return r; }
   for (const sc of SCIEZKI) for (const l of sc.ligi) if (l.nazwa === nazwaLigi) return l.kluby ?? [];
   return [];
 }

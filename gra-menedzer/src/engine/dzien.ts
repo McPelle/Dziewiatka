@@ -4,6 +4,7 @@ import { zapewnijBiografie, wydarzeniaZycia } from "./generatorKarier";
 import { zapewnijUmiejetnosci } from "./umiejetnosci";
 import { synchronizujUrazy } from "./urazy";
 import { zakonczMisjeJesliCzas } from "./skauting";
+import { dzienPoprawek } from "./poprawkiGracza";
 import { zarejestrujFormacjeWlasne } from "./taktyka";
 import { ofertyRynkuGracza } from "./rynekGracza";
 import { uzupelnijNumery } from "./swiat";
@@ -165,7 +166,7 @@ export function dalejDzien(s: StanGry): boolean {
   for (const t of dzienBudowy(s, s.okres ? dataOkresu(s) : dataGry(s))) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); // waga: urlop, uraz, trening, „po weselu”
   wydarzeniaZycia(s); // generatorKarier: wydarzenia z życia zawodników (lekko na morale/formę)
   ofertyRynkuGracza(s, true); // oferty za wystawionych także w okresie przygotowawczym (okno transferowe)
-  przetworzNegocjacje(s); dzienRynku(s); pzpnDzien(s); // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
+  przetworzNegocjacje(s); dzienPoprawek(s); dzienRynku(s); pzpnDzien(s); // dzienPoprawek: przedłużenia, sparingi (zaproszenia), testy z klubów, sieć skautów // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
   postepBudow(s); // budowy na stadionie idą dzień po dniu
   try { pucharyKrajuDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary kraju — tylko wiadomości i archiwum */ }
   try { uefaDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary europejskie: losowania, mecze (także klubu gracza), premie */ }

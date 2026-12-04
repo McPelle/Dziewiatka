@@ -1,6 +1,7 @@
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { zl } from "./format";
 import { aktywniSponsorzy, bilansKolejki, ileKolejek, nazwaSponsora } from "../engine/sezon";
+import { wplaconoUmowa, wplywySezonu } from "../engine/poprawkiGracza/sponsorzy";
 import type { StanGry } from "../engine/types";
 import { K, st, web } from "./styl";
 import { BudzetZarzadu } from "./BudzetZarzadu";
@@ -51,6 +52,7 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
             </Sekcja>
 
             <Sekcja tytul="Sponsorzy" ikona="🤝" styl={{ marginHorizontal: 0 }} prawy={<Text style={[st.maly, { fontSize: 12 }]}>{sponsorzy.length}</Text>}>
+            {sponsorzy.length > 0 && (() => { const w = wplywySezonu(s); return <Text style={[st.maly, { color: K.zielony, fontWeight: "700", marginBottom: 4 }]}>Wpłynęło w tym sezonie: {zl(w.razem)} (raty {zl(w.raty)}, zaliczki {zl(w.zaliczki)}, premie {zl(w.premie)})</Text>; })()}
             {sponsorzy.length === 0 ? <PustyStan maly ikona="🤝" tytul="Brak aktywnych sponsorów" podpowiedz="Podpisz umowy w Więcej → Sponsorzy." /> : sponsorzy.map((sp, i) => (
               <View key={i} style={[st.wiersz, { justifyContent: "space-between", gap: 10, paddingVertical: 7, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
                 <View style={{ flex: 1, minWidth: 0 }}>
@@ -59,7 +61,7 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
                 </View>
                 <View style={{ alignItems: "flex-end", flexShrink: 0 }}>
                   <Text style={{ color: K.zielony, fontWeight: "900", fontSize: 15 }}>{zl(sp.wartosc)}</Text>
-                  <Text style={[st.maly, { fontSize: 11 }]}>na sezon</Text>
+                  <Text style={[st.maly, { fontSize: 11 }]}>na sezon · wpłynęło {zl(wplaconoUmowa(s, sp))}</Text>
                 </View>
               </View>
             ))}

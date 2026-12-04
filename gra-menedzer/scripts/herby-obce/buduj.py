@@ -37,8 +37,21 @@ def main():
                                    "nonfree": bool(v.get("nonfree")), "artykuly": [], "q": [], "nazwy": []})
         z["q"].append(q); z["artykuly"].append(l.get("art"))
     nazwy, nie = {}, {}
+    # katalog uefa.com (uefa.py): pewne dopasowanie po identyfikatorze klubu UEFA — pierwszeństwo (oficjalny, czysty PNG z alfą)
+    UR = wczytaj("uefa_rozw.json"); UW = wczytaj("uefa_wyciete.json")
+    for n, r in UR.items():
+        w = UW.get(r["id"]) or {}
+        if not w.get("slug") or not os.path.exists(os.path.join(GRA, "assets/herby/obce", w["slug"] + ".png")):
+            continue
+        kl = "obcy-" + w["slug"]
+        z = zrodla.setdefault(kl, {"plik": f"{r['id']}.png", "wiki": "uefa.com", "opis": f"https://img.uefa.com/imgml/TP/teams/logos/240x240/{r['id']}.png",
+                                   "licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com", "nonfree": True,
+                                   "artykuly": [f"uefa:{r['id']} {r['uefa']} ({r['kraj']})"], "q": [], "nazwy": []})
+        nazwy[n] = kl; z["nazwy"].append(n)
     for n, r in R.items():
         q = r.get("q")
+        if n in nazwy:
+            continue
         if q and q in qklucz:
             nazwy[n] = qklucz[q]; zrodla[qklucz[q]]["nazwy"].append(n)
         else:

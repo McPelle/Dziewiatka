@@ -11,6 +11,8 @@ import { PlakietkaPoz } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { dec, zl } from "./format";
+import { AnalizaPoMeczu } from "./realizm/AnalizaMeczu";
+import { analizaDlaWyniku } from "../engine/realizmMeczu/analiza";
 
 const KOLOR_OCENY = (o: number) => (o >= 8.5 ? K.zielony : o >= 7 ? K.akcent : o >= 5.5 ? K.szary : K.czerwony);
 
@@ -170,6 +172,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
         </View>
       )}
       <OcenyMeczu s={s} w={w} />
+      <AnalizaPoMeczu s={s} a={analizaDlaWyniku(s, w)} /* realizm meczu: heatmapy, xG, skróty (mecze obejrzane na żywo) */ />
     </View>
   );
 }

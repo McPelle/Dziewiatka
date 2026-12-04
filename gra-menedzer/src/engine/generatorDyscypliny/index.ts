@@ -24,6 +24,7 @@ import {
   PAUZA_ZA_NAPOMNIENIA, PODSTAWA_ZOLTE, PRZEWINIENIA, skalaKar, TERMIN_ODWOLANIA, type Przewinienie,
 } from "./przepisy";
 import type { KodOrganu, Komunikat, Orzeczenie, ProtestAI, StanDyscypliny } from "./typy";
+import { kartkiSztabuZMeczu } from "../realizmMeczu/analiza"; // mecz obejrzany na żywo: kartki trenera z boiska, nie z losu
 
 export type { Orzeczenie, Komunikat, StanDyscypliny } from "./typy";
 export { organyLigi, zwiazekGracza, zwiazekWojewodztwa, ZPN16 } from "./organy";
@@ -171,8 +172,12 @@ function trener(c: Ctx, w: Wynik | undefined): string[] {
   const czerwNasze = (w.zdarzenia ?? []).filter((e) => e.typ === "czerwona" && e.klubId === s.mojKlub).length;
   const emocje = (my < oni && oni - my <= 1 ? 1.35 : 1) * (czerwNasze ? 1.6 : 1) * (w.sedzia?.styl === "surowy" ? 1.3 : w.sedzia?.styl === "łagodny" ? 0.75 : 1);
   const baza = mk.poziom <= 2 ? 0.07 : mk.poziom <= 4 ? 0.09 : 0.11;
-  if (los.szansa(0.009 * emocje)) {
-    const pow = los.z(POWODY_TRENERA_C); const ciezkie = /obraźliwe|niesportowe/.test(pow);
+  // mecz obejrzany na żywo — decyduje to, co pokazał sędzia (engine/realizmMeczu); inaczej los jak dotąd
+  const zBoiska = kartkiSztabuZMeczu(s, w)?.filter((k) => k.klubId === s.mojKlub && k.kto === "trener" && k.typ !== "upomnienie");
+  const live = zBoiska ? (zBoiska.some((k) => k.typ === "czerwona") ? "czerwona" : zBoiska.length ? "zolta" : null) : undefined;
+  const powLive = zBoiska?.find((k) => k.typ === live)?.powod;
+  if (live === "czerwona" || (live === undefined && los.szansa(0.009 * emocje))) {
+    const pow = powLive ?? los.z(POWODY_TRENERA_C); const ciezkie = /obraźliwe|niesportowe/.test(pow);
     const wym = 1 + (ciezkie ? los.int(1, 2) : 0); const kwota = ciezkie ? zaokr(skalaKar(mk.poziom) * 0.1) : 0;
     D.trener.zakaz += wym; D.trener.odKolejki = r; if (kwota) mk.kasa -= kwota;
     const o = dodaj(c, { organ: c.org.kod, podmiot: "trener", klubId: mk.id, osoba: "trener pierwszej drużyny", moje: true, pewne: !ciezkie, wymiar: wym, kwota: kwota || undefined,
@@ -180,10 +185,10 @@ function trener(c: Ctx, w: Wynik | undefined): string[] {
       podstawa: "Regulamin Dyscyplinarny PZPN — wykluczenie osoby uprawnionej do przebywania na ławce rezerwowych" });
     if (ciezkie) o.odwolanie = { status: "mozliwe", termin: r + 1, oplata: oplataOdwolania(mk.poziom).kwota };
     out.push(`🟥 Sędzia wyrzucił Cię z ławki (${pow}). ${c.org.nazwa}: zakaz ławki na ${meczeMian(wym)} — najbliższy mecz oglądasz z trybun, na ławce asystent.`);
-  } else if (los.szansa(baza * emocje)) {
+  } else if (live === "zolta" || (live === undefined && los.szansa(baza * emocje))) {
     D.trener.zolte++;
     const pauza = PAUZA_ZA_NAPOMNIENIA.pauza(D.trener.zolte);
-    const pow = los.z(POWODY_TRENERA_Z);
+    const pow = powLive ?? los.z(POWODY_TRENERA_Z);
     if (pauza) {
       D.trener.zakaz += pauza; D.trener.odKolejki = r;
       dodaj(c, { organ: c.org.kod, podmiot: "trener", klubId: mk.id, osoba: "trener pierwszej drużyny", moje: true, pewne: true, wymiar: pauza,

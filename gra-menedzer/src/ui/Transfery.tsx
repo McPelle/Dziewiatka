@@ -11,7 +11,9 @@ import { Alert, FlatList, Modal, Platform, Pressable, ScrollView, Text, View } f
 import { zl } from "./format";
 import { POZYCJE } from "../engine/mecz";
 import { bilansKolejki, cenaKupna, cenaWywolawcza, ffpStan, kup, latDoKonca, negocjujTransfer, oknoInfo, oknoOtwarte, oplataWypozyczenia, pensjaPoTransferze, rynek, rynekWypozyczen, statusOkna, sugerowanaCenaSprzedazy, wypozyczDoSiebie, wystawNaSprzedaz, zadaniePlacowe, zakonczWypozyczenieTeraz, zdejmijZeSprzedazy } from "../engine/sezon";
-import { ileTestowanych, limitTestow, mozeTesty, odeslijZTestow, podpiszZTestow, raportTestu, rynekTestow, wezNaTesty, odrzucKandydata, odrzucWszystkichKandydatow } from "../engine/testy";
+import { podpiszTestowanego, przedluzTesty, raportSztabuTestu, statusPrawny } from "../engine/poprawkiGracza/testy";
+import { stanPoprawek } from "../engine/poprawkiGracza/stan";
+import { ileTestowanych, limitTestow, mozeTesty, odeslijZTestow, raportTestu, rynekTestow, wezNaTesty, odrzucKandydata, odrzucWszystkichKandydatow } from "../engine/testy";
 import { dataKontraktu, NAZWA_KONTRAKTU, wartosc } from "../engine/swiat";
 import { KAT_POZ, SKROT_POZ, ETYKIETA_POZ } from "../data/pozycje";
 import type { OfertaTransferu } from "../engine/sezon";
@@ -198,9 +200,12 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             {testowani.map((z) => (
               <View key={z.id} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
                 <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{z.poz} {z.imie} {z.nazwisko} · {z.wiek} l.</Text>
-                <Text style={st.maly}>{raportTestu(z)}</Text>
-                <View style={[st.wiersz, { gap: 6, marginTop: 4 }]}>
-                  <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = podpiszZTestow(s, z.id); dzwiekUI("kartka"); odswiez(); if (b) komunikat(b); }}>
+                <Text style={st.maly}>{raportTestu(z)}{z.test?.zKlubu ? ` · z ${s.kluby[z.test.zKlubu]?.nazwa ?? "klubu"} (za zgodą)` : ""} · do {z.test?.do}. kolejki</Text>
+                {(() => { const sp = statusPrawny(s, z); return <Text style={[st.maly, { fontSize: 11.5, marginTop: 2 }]}>{sp.etykieta} — {sp.punkty.join(" ")}</Text>; })()}
+                {raportSztabuTestu(s, z).map((r) => <Text key={r.rola} style={[st.maly, { fontSize: 11.5, color: r.rola.includes("Werdykt") ? M.akcent : K.szary }]}>{r.rola}: {r.ocena}</Text>)}
+                <View style={[st.wiersz, { gap: 6, marginTop: 4, flexWrap: "wrap" }]}>
+                  {!z.test?.przedluzony && <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = przedluzTesty(s, z.id); odswiez(); if (b) komunikat(b); }}><Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>⏱ Przedłuż testy</Text></Pressable>}
+                  <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = podpiszTestowanego(s, z.id); dzwiekUI("kartka"); odswiez(); komunikat(b ?? (z.test?.zKlubu ? "Oferta wysłana do klubu — Negocjacje w toku." : "Rozmowy rozpoczęte — Negocjacje w toku.")); }}>
                     <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>{(s.negocjacje ?? []).some((n) => n.zawodnikId === z.id && n.etap !== "zakonczona" && n.etap !== "zerwana") ? "⏳ W negocjacjach" : "🤝 Negocjuj kontrakt"}</Text>
                   </Pressable>
                   <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { odeslijZTestow(s, z.id); odswiez(); }}>
@@ -209,6 +214,8 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 </View>
               </View>
             ))}
+            {stanPoprawek(s).prosbyTesty.map((p) => { const z = s.zawodnicy[p.zId]; return z ? <Text key={p.zId} style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>📨 Czeka na zgodę {s.kluby[p.klubId]?.nazwa}: {z.imie} {z.nazwisko} ({z.pozS ?? z.poz}, {z.wiek} l.)</Text> : null; })}
+            <Text style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>Zawodnika z innego klubu (wypatrzonego w sparingu albo przez skauta) zaprosisz na testy z raportu skauta — klub musi się zgodzić.</Text>
             {!pelno && (
               <>
                 <Text style={[st.maly, { marginTop: 8, color: K.szary }]}>Dostępni na testy (szac. OVR):</Text>

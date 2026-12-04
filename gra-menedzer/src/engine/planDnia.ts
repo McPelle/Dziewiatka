@@ -10,10 +10,12 @@ import { silaKlubu } from "./swiat";
 import { odlegloscDrogowa } from "../data/miasta";
 import { badaniaCalejKadry } from "./extranet";
 import type { Intensywnosc, StanGry, Trening } from "./types";
+import { sparingZagraniczny } from "./poprawkiGracza/sparingZagr";
+import { obserwujTestowanych } from "./testy";
 import { generatorTreninguAktywny } from "./generatorTreningu/rozliczenie"; // urazy treningowe liczy generator (na sesję)
 
 export type RodzajAkt = "trening" | "regeneracja" | "wolne" | "wideo" | "sparing" | "integracja" | "zarzad" | "kibice" | "badania";
-export interface Aktywnosc { rodzaj: RodzajAkt; fokus?: Trening; intens?: Intensywnosc; rywal?: string; rywalId?: string; uSiebie?: boolean; graja?: "rezerwowi" | "mieszany" | "pierwszy"; oplata?: number }
+export interface Aktywnosc { rodzaj: RodzajAkt; fokus?: Trening; intens?: Intensywnosc; rywal?: string; rywalId?: string; uSiebie?: boolean; graja?: "rezerwowi" | "mieszany" | "pierwszy"; oplata?: number; /** rywal zagraniczny (poprawkiGracza/sparingi) */ zagr?: { kraj: string; p: number } }
 
 export const KATALOG: Record<RodzajAkt, { nazwa: string; ikona: string; opis: string; koszt?: (s: StanGry) => number }> = {
   trening: { nazwa: "Trening", ikona: "🏋", opis: "Rozwój umiejętności wg tematu. Mocny = szybszy rozwój, ale zmęczenie i ryzyko urazu." },
@@ -97,7 +99,8 @@ export function wykonajAktywnosc(s: StanGry, a: Aktywnosc, trening: () => string
       return ["📺 Analiza wideo rywala: drużyna zna jego słabe punkty i schematy — lepsze przygotowanie do najbliższego meczu."];
     }
     case "sparing": {
-      if (a.rywalId && s.kluby[a.rywalId]) return sparingZKlubem(s, a);
+      if (a.zagr) return [...sparingZagraniczny(s, a), ...obserwujTestowanych(s, 1)]; // poprawkiGracza: rywal z zagranicy
+      if (a.rywalId && s.kluby[a.rywalId]) return [...sparingZKlubem(s, a), ...obserwujTestowanych(s, 1)]; // testowani grają w sparingu — pełna obserwacja
       const graja = zdrowi.filter((z) => !s.taktyka.sklad.includes(z.id)).slice(0, 14);
       for (const z of graja) { z.forma = Math.min(5, z.forma + 0.4); z.kondycja = Math.max(45, z.kondycja - 6); z.zgranie = Math.min(100, (z.zgranie ?? 80) + 2); }
       const gs = losInt(0, 4), gr = losInt(0, 3);

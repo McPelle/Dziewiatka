@@ -6,6 +6,7 @@
 // Amatorzy jadą w dniu meczu: długa jazda i przygody po drodze (korek, objazd, awaria) kosztują siły przed meczem.
 // Deterministyczne z (sezon, kolejka, klub) — ten sam wyjazd po wczytaniu gry.
 import { odlegloscDrogowa } from "../../data/miasta";
+import { narzKlubu } from "../odmiana";
 import type { StanGry } from "../types";
 import { czy, hasz, hhmm, losZ, wez, zakres } from "./los";
 
@@ -56,7 +57,8 @@ export function planWyjazdu(s: StanGry, domId: string, godzMeczu = "15:00", gosc
   // zbiórka: zawodowcy 90 min przed meczem na stadionie, amatorzy ok. 60–75 min (przebranie, rozgrzewka)
   const przyjazd = p <= 4 ? 90 : 70;
   const startMin = Number(godzMeczu.slice(0, 2)) * 60 + Number(godzMeczu.slice(3, 5));
-  const zbiorkaMin = nocleg ? 11 * 60 + zakres(losZ(hasz(`nocleg:${goscId}:${s.kolejka}`)), 0, 6) * 30 : startMin - przyjazd - czasMin - (p >= 5 ? 15 : 0);
+  const zbiorkaMin0 = nocleg ? 11 * 60 + zakres(losZ(hasz(`nocleg:${goscId}:${s.kolejka}`)), 0, 6) * 30 : startMin - przyjazd - czasMin - (p >= 5 ? 15 : 0);
+  const zbiorkaMin = Math.floor(zbiorkaMin0 / 15) * 15; // zbiórki umawia się na pełne kwadranse
   // zmęczenie: amatorzy jadą w dniu meczu (po pracy/nocce), długa jazda „siedzi w nogach”
   let zmeczenie = nocleg || p <= 2 ? 0 : Math.max(0, Math.round((czasMin - 90) / 45));
   let przygoda: string | undefined;
@@ -70,10 +72,10 @@ export function planWyjazdu(s: StanGry, domId: string, godzMeczu = "15:00", gosc
   zmeczenie = Math.min(8, zmeczenie);
   const zl = (n: number) => `${n.toLocaleString("pl")} zł`;
   const czasTxt = czasMin >= 60 ? `${Math.floor(czasMin / 60)} h ${czasMin % 60} min` : `${czasMin} min`;
-  const tekst = `🚌 Wyjazd do ${dom.miasto} (${km} km, ok. ${czasTxt} jazdy): ${srodek}` +
+  const tekst = `🚌 Wyjazd na mecz z ${narzKlubu(dom.nazwa)} (${dom.miasto}, ${km} km, ok. ${czasTxt} jazdy): ${srodek}` +
     (nocleg ? `, wyjazd dzień wcześniej o ${hhmm(zbiorkaMin)} i nocleg w hotelu` : `, zbiórka o ${hhmm(zbiorkaMin)} ${miejsce}`) +
     (koszt ? ` — koszt ${zl(koszt)}.` : ".") +
     (przygoda ? ` Po drodze: ${przygoda}.` : "") +
-    (zmeczenie >= 3 ? " Zawodnicy wysiedli z busa zmęczeni podróżą." : "");
+    (zmeczenie >= 3 ? ` Zawodnicy wysiedli ${/auta|samochody/.test(srodek) ? "z aut" : /autokar/.test(srodek) ? "z autokaru" : "z busa"} zmęczeni podróżą.` : "");
   return { km, czasMin, srodek, nocleg, zbiorka: hhmm(zbiorkaMin), miejsceZbiorki: miejsce, koszt, zmeczenie, przygoda, tekst };
 }

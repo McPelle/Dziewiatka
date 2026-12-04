@@ -10,6 +10,7 @@ import { LogoMarki } from "./LogoMarki";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { mnoznikOferty, NAZWA_MIEJSCA, reklamyStroju } from "../engine/generatorReklamStroju";
+import { wplaconoUmowa, wplywySezonu } from "../engine/poprawkiGracza/sponsorzy";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const potwierdz = (t: string, ok: () => void) => {
@@ -55,6 +56,12 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
     <View style={{ marginTop: 6 }}>
       <Text style={st.naglowek}>🤝 Sponsorzy i partnerzy</Text>
       <Text style={st.maly}>Aktywne umowy: {aktywne}/{wszystkie.length} · razem {zl(przychodSponsorow(s))}/sezon</Text>
+      {(() => { const w = wplywySezonu(s); return (
+        <View style={{ marginTop: 8, backgroundColor: K.karta, borderRadius: 8, padding: 8, borderLeftWidth: 3, borderLeftColor: K.zielony }}>
+          <Text style={[st.maly, { color: K.zielony, fontWeight: "800" }]}>💵 WPŁYNĘŁO OD SPONSORÓW W SEZONIE: {zl(w.razem)}</Text>
+          <Text style={st.maly}>Raty po kolejkach {zl(w.raty)} · zaliczki przy podpisie {zl(w.zaliczki)} · premie {zl(w.premie)}. Pieniądze trafiają prosto do kasy klubu.</Text>
+          {w.ostatnie.slice(0, 4).map((x, i) => <Text key={i} style={[st.maly, { fontSize: 10.5 }]}>• {x.kolejka ? `po ${x.kolejka}. kolejce` : "przed sezonem"}: {x.nazwa} +{zl(x.kwota)}{x.rodzaj === "wygrana" ? " (premia za zwycięstwo)" : x.rodzaj === "premia" ? " (premia za cel sezonu)" : x.rodzaj === "zaliczka" ? " (zaliczka)" : ""}</Text>)}
+        </View>); })()}
       {SPONSOR_GRUPY.map((g) => (
         <View key={g.nazwa} style={{ marginTop: 10 }}>
           <Text style={[st.maly, { color: M.akcent, fontWeight: "800", letterSpacing: 0.5 }]}>{g.nazwa.toUpperCase()}</Text>
@@ -77,6 +84,7 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                         <Text style={{ color: K.czerwony }}>wolne miejsce — podpisz partnera</Text>
                       )}
                       {sp && gdzie(sp.nazwa) ? <Text style={[st.maly, { fontSize: 10, color: K.szary }]}>{gdzie(sp.nazwa)}</Text> : null}
+                      {sp ? <Text style={[st.maly, { fontSize: 10, color: K.zielony }]}>Wpłynęło w tym sezonie: {zl(wplaconoUmowa(s, sp))} z {zl(sp.wartosc)}{sp.premiaWygrana ? ` · premia ${zl(sp.premiaWygrana)} za każde zwycięstwo` : ""}</Text> : null}
                       {sp ? <Text style={[st.maly, { fontSize: 10 }]}>Zerwanie przed terminem: kara {zl(kara)}</Text> : null}
                     </View>
                   </View>
@@ -102,7 +110,7 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                       <View key={i} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, gap: 6 }]}>
                         <View style={[st.wiersz, { gap: 6, flex: 1 }]}>
                           <LogoMarki nazwa={o.nazwa} rozmiar={20} />
-                          <Text style={st.maly}>{o.nazwa} — {zl(o.wartosc)}/sezon, {o.sezonDo - s.sezon + 1} sez. (do {o.sezonDo}){o.premia ? ` · premia ${zl(o.premia.kwota)} za ${({ awans: "awans", podium: "podium", utrzymanie: "utrzymanie", puchar: "puchar" } as const)[o.premia.cel]}` : ""}</Text>
+                          <Text style={st.maly}>{o.nazwa} — {zl(o.wartosc)}/sezon, {o.sezonDo - s.sezon + 1} sez. (do {o.sezonDo}){o.premia ? ` · premia ${zl(o.premia.kwota)} za ${({ awans: "awans", podium: "podium", utrzymanie: "utrzymanie", puchar: "puchar" } as const)[o.premia.cel]}` : ""}{o.premiaWygrana ? ` · ${zl(o.premiaWygrana)} za każde zwycięstwo` : ""} · zaliczka {zl(Math.round(o.wartosc * 0.2 / 100) * 100)} od razu</Text>
                         </View>
                         <Pressable style={[st.przyciskMaly, { minHeight: 40, justifyContent: "center", marginBottom: 0 }]} onPress={() => podpisz(o)}>
                           <Text style={st.przyciskMalyTekst}>Podpisz</Text>
@@ -124,7 +132,7 @@ export function Sponsorzy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         {rekLiga.zablokowani.map((k) => <Text key={k.nazwa} style={[st.maly, { color: K.czerwony }]}>⛔ {k.nazwa}: {k.powod}</Text>)}
         <Text style={[st.maly, { fontSize: 10, color: K.szary, marginTop: 2 }]}>{rekLiga.zasady.opis}.</Text>
       </View>
-      <Text style={[st.maly, { marginTop: 6 }]}>Kluczowi sponsorzy odnawiają się co sezon automatycznie; partnerów dodatkowych pozyskujesz sam. Zerwanie trwającej umowy kosztuje 50% wartości pozostałych sezonów.</Text>
+      <Text style={[st.maly, { marginTop: 6 }]}>Kluczowi sponsorzy odnawiają się co sezon automatycznie; partnerów dodatkowych pozyskujesz sam. Przy podpisie partner przelewa 20% rocznej kwoty, resztę w ratach po każdej kolejce. Zerwanie trwającej umowy kosztuje 50% wartości pozostałych sezonów.</Text>
     </View>
   );
 }

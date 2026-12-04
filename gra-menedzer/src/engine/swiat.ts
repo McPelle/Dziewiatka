@@ -1021,6 +1021,14 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
       d.bz += w.gd; g.bz += w.gg; d.bil += w.gd - w.gg; g.bil += w.gg - w.gd;
       if (w.gd > w.gg) d.pkt += 3; else if (w.gd < w.gg) g.pkt += 3; else { d.pkt++; g.pkt++; }
     }
+    // VI/78 art. 10 ust. 3 pkt 3 (1., 2. i 3. Liga): punkty i bilans bezpośrednie liczą się tylko po rozegraniu WSZYSTKICH
+    // zaplanowanych meczów między zainteresowanymi drużynami — wcześniej (w trakcie sezonu) decyduje od razu bilans bramek.
+    if (liga.poziom >= 2 && liga.poziom <= 4) {
+      let plan = 0, gr = 0;
+      for (const k of liga.terminarz ?? []) for (const [a, b] of k ?? []) if (zbior.has(a) && zbior.has(b)) plan++;
+      for (const k of liga.wyniki) for (const w of k ?? []) if (zbior.has(w.dom) && zbior.has(w.gosc)) gr++;
+      if (gr < plan) for (const id of ids) delete mala[id];
+    }
   }
   const m0 = { pkt: 0, bil: 0, bz: 0 };
   return Object.values(t).sort((a, b) => {

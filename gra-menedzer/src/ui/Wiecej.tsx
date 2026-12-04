@@ -44,6 +44,10 @@ import { KafelIkony, IkonaLubEmoji } from "./Ikona";
 import { leniwy } from "./leniwe/leniwy";
 // Reprezentacje: kawałek ładowany przy pierwszym otwarciu (generatorReprezentacji + ekran)
 const EkranReprezentacji = leniwy(() => import("./reprezentacje/EkranReprezentacji").then((m) => m.EkranReprezentacji));
+// Głosy gry i generator głosów (ui/glosy) — kawałek ładowany przy pierwszym otwarciu
+const GeneratorGlosow = leniwy(() => import("./glosy/GeneratorGlosow").then((m) => m.GeneratorGlosow));
+// Przepisy i regulaminy PZPN/ZPN (engine/przepisyPzpn) — kawałek ładowany przy pierwszym otwarciu
+const PrzepisyPzpn = leniwy(() => import("./przepisy/PrzepisyPzpn").then((m) => m.PrzepisyPzpn));
 
 // Hub „Więcej” — pełne menu wszystkich działów klubu. Karty pogrupowane, z ikoną i krótkim opisem.
 type Tryb = "modal" | "inline";
@@ -56,6 +60,7 @@ const WPISY: Wpis[] = [
   { key: "stroje", ikona: "🎽", nazwa: "Stroje", opis: "Barwy i komplety meczowe", grupa: "Zespół", tryb: "inline" },
   { key: "finanse", ikona: "💰", nazwa: "Finanse", opis: "Budżet, wpływy i koszty", grupa: "Klub", tryb: "modal" },
   { key: "muzyka", ikona: "🎧", nazwa: "Muzyka", opis: "Soundtrack, głośność i dźwięk meczu", grupa: "Klub", tryb: "inline" },
+  { key: "glosy", ikona: "🎙", nazwa: "Głosy", opis: "Polskie głosy postaci, generator głosów, głos Twojego trenera", grupa: "Klub", tryb: "inline" },
   { key: "historiaTr", ikona: "🔄", nazwa: "Historia transferów", opis: "Przyszli i odeszli — sezon po sezonie", grupa: "Klub", tryb: "inline" },
   { key: "zycie", ikona: "👥", nazwa: "Życie klubu", opis: "Ludzie, sprawy dnia, zebrania i decyzje", grupa: "Klub", tryb: "inline" },
   { key: "zwiazek", ikona: "📜", nazwa: "Sprawy związkowe", opis: "Decyzje, młodzieżowiec, obywatelstwa, licencje akademii, przepisy", grupa: "Klub", tryb: "inline" },
@@ -68,6 +73,7 @@ const WPISY: Wpis[] = [
   { key: "klub", ikona: "🏟", nazwa: "Mój klub", opis: "Stadion, infrastruktura, dane", grupa: "Klub", tryb: "modal" },
   { key: "kariera", ikona: "📈", nazwa: "Kariera trenera", opis: "Historia, trofea i licencja", grupa: "Klub", tryb: "modal" },
   { key: "puchar", ikona: "🏆", nazwa: "Puchar", opis: "Drabinka i wyniki pucharów", grupa: "Rozgrywki", tryb: "inline" },
+  { key: "przepisy", ikona: "⚖️", nazwa: "Przepisy i regulaminy", opis: "Licencja, awanse i spadki, okna, wypożyczenia, cennik meczu, kartki", grupa: "Rozgrywki", tryb: "inline" },
   { key: "reprezentacje", ikona: "🇵🇱", nazwa: "Reprezentacje", opis: "Kadry PZPN od A do U-15: terminarz, tabele, powołani, ranking FIFA", grupa: "Rozgrywki", tryb: "inline" },
   { key: "ligi", ikona: "🌍", nazwa: "Wszystkie ligi", opis: "Każda liga, klub i zawodnik", grupa: "Rozgrywki", tryb: "modal" },
   { key: "encyklopedia", ikona: "📚", nazwa: "Encyklopedia", opis: "Historia polskiej piłki, kadra, rekordy", grupa: "Rozgrywki", tryb: "modal" },
@@ -105,6 +111,8 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {inlineOtwarte === "zycie" && <ZycieKlubu s={s} odswiez={odswiez} />}
           {inlineOtwarte === "zwiazek" && <SprawyZwiazkowe s={s} odswiez={odswiez} />}
           {inlineOtwarte === "reprezentacje" && <EkranReprezentacji s={s} odswiez={odswiez} />}
+          {inlineOtwarte === "glosy" && <GeneratorGlosow s={s} odswiez={odswiez} />}
+          {inlineOtwarte === "przepisy" && <PrzepisyPzpn s={s} odswiez={odswiez} />}
         </View>
       </View>
     );

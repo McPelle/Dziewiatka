@@ -3134,6 +3134,7 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Burza Roczyny": "5653",
   "Zawada Nowy Sącz": "5775",
   "KS Koszyce Wielkie": "5569",
+  "Kolejarz/Prokocim Kraków": "5919", // Prokocim Kraków = KS Kolejarz-Prokocim Kraków (pełna nazwa: en.wikipedia Prokocim Kraków; KRS 0000043027) — rezerwy „Kolejarz/Prokocim II Kraków”
   // ── herby-brakujace/dopisz.py — początek (blok przebudowywany automatycznie; źródła: scripts/herby-brakujace/dane/znalezione.json)
   "Błysk Aleksandrów": "hb-lodzkie-blysk-aleksandrow", // https://epiotrkow.pl/news/i-halowy-turniej-pilki-noznej-rocznika-2014-w-aleksandrowie,61281 — plakat turnieju organizowanego przez LKS „Błysk” Aleksandrów i Wójta Gminy Aleksandrów (pow. piotrkowski, 08.02.2026) — znak klubu z napisem BŁYSK i nazwą Aleksandrów; barwy czarno-czerwono-białe jak na karcie 90minut.pl (id_klub=4320)
   "KS Osiek": "hb-lodzkie-ks-osiek", // https://futbolowe.abceo.pl/klub/ks-osiek — karta klubu KS Osiek (gm. Galewice, pow. wieruszowski — Osiek 120, podokręg Sieradz) — napis OSIEK KS 1975 na herbie

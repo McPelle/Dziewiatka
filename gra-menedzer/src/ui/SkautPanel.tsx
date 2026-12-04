@@ -13,7 +13,10 @@ import { RadarUmiejetnosci } from "./WykresyZawodnika";
 import { poziomSztabu } from "../engine/sztab";
 import { przelaczObserwowanego, zlozOferte } from "../engine/transfery";
 import { mozeTesty, wezNaTesty } from "../engine/testy";
-import { ETYKIETA_POZ } from "../data/pozycje";
+import { ETYKIETA_POZ, KAT_POZ, SKROT_POZ } from "../data/pozycje";
+import { SiecSkautow } from "./SiecSkautow";
+import { statusPrawny, zaprosNaTestyZKlubu } from "../engine/poprawkiGracza/testy";
+import { siecSkautow, wolniSkauciSieci, poziomSkautaSieci } from "../engine/poprawkiGracza/siecSkautow";
 import { narodowoscKraju } from "../data/narodowosci";
 import type { FiltrSkauta, StanGry } from "../engine/types";
 import { K, st } from "./styl";
@@ -47,6 +50,14 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
   const [region, setRegion] = useState<RegionSkaut>("Moje województwo");
   const [sort, setSort] = useState<"ocena" | "pot" | "ovr" | "wiek">("ocena");
   const [filtrPoz, setFiltrPoz] = useState<string>("wszystkie");
+  const [ktoJedzie, setKtoJedzie] = useState<string | undefined>(undefined);
+  const siec = siecSkautow(s);
+  const wolniSieci = wolniSkauciSieci(s);
+  const wybrane = f.pozycje?.length ? f.pozycje : f.pozycja !== "dowolna" ? [f.pozycja] : [];
+  const ustawPoz = (lista: typeof POZYCJE_SKAUT) => ust({ pozycje: lista.length > 1 ? lista : undefined, pozycja: lista.length === 1 ? lista[0] : "dowolna" });
+  const przelaczPoz = (p: (typeof POZYCJE_SKAUT)[number]) => ustawPoz(wybrane.includes(p) ? wybrane.filter((x) => x !== p) : [...wybrane, p]);
+  const GRUPY: [string, (typeof POZYCJE_SKAUT)[number][]][] = [["Obrona", POZYCJE_SKAUT.filter((p) => KAT_POZ[p] === "OBR")], ["Pomoc", POZYCJE_SKAUT.filter((p) => KAT_POZ[p] === "POM")], ["Atak", POZYCJE_SKAUT.filter((p) => KAT_POZ[p] === "NAP")]];
+  const opisPoz = (ff: FiltrSkauta) => ff.pozycje?.length ? ff.pozycje.map((p) => SKROT_POZ[p]).join("/") : ff.pozycja === "dowolna" ? "każda poz." : SKROT_POZ[ff.pozycja];
   const ust = (x: Partial<FiltrSkauta>) => setF({ ...f, ...x });
   const lvl = poziomSztabu(s, "skaut");
   const skaut = s.kluby[s.mojKlub]?.sztab?.skaut;
@@ -55,7 +66,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
   const regiony: readonly RegionSkaut[] = f.cel === "kluby" ? REGIONY_SKAUT.filter((r) => r === "Moje województwo" || r === "Polska") : REGIONY_SKAUT;
   const reg = regiony.includes(region) ? region : regiony[0];
   const raporty = Object.values(s.raportySkauta ?? {}).filter((r) => s.zawodnicy[r.zId]);
-  const posort = raporty.filter((r) => filtrPoz === "wszystkie" || s.zawodnicy[r.zId].pozS === filtrPoz).sort((a, b) => {
+  const posort = raporty.filter((r) => filtrPoz === "wszystkie" || s.zawodnicy[r.zId].pozS === filtrPoz || (s.zawodnicy[r.zId].pozycjeDodatkowe ?? []).includes(filtrPoz as (typeof POZYCJE_SKAUT)[number])).sort((a, b) => {
     if (sort === "ocena") return a.ocena.localeCompare(b.ocena) || b.potMax - a.potMax;
     if (sort === "pot") return b.potMax + b.potMin - a.potMax - a.potMin;
     if (sort === "ovr") return b.ovrMax + b.ovrMin - a.ovrMax - a.ovrMin;
@@ -65,11 +76,12 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
   return (
     <View>
       <Text style={[st.naglowek, { marginTop: 14 }]}>🔎 Sieć skautów</Text>
-      {!lvl ? (
+      <SiecSkautow s={s} odswiez={odswiez} />
+      {!lvl && !siec.length ? (
         <Text style={[st.maly, { marginBottom: 6 }]}>Zatrudnij skauta (wyżej), aby wysyłać misje: talenty, zawodników z klubów i wolnych — na konkretną pozycję.</Text>
       ) : (
         <View style={[st.karta, { marginBottom: 8 }]}>
-          <Text style={st.maly}>Główny skaut: <Text style={{ color: K.tekst, fontWeight: "700" }}>{skaut?.imie} {skaut?.nazwisko}</Text>{skaut?.specjalizacja ? ` · specjalizacja: ${skaut.specjalizacja}` : ""} · misje w terenie {misje.length}/{limit}</Text>
+          <Text style={st.maly}>{lvl ? <>Główny skaut: <Text style={{ color: K.tekst, fontWeight: "700" }}>{skaut?.imie} {skaut?.nazwisko}</Text>{skaut?.specjalizacja ? ` · specjalizacja: ${skaut.specjalizacja}` : ""}</> : "Bez głównego skauta — misje prowadzą skauci sieci"} · misje w terenie {misje.length}/{limit}</Text>
 
           <Rzad tytul="Cel misji">
             <Chip on={f.cel === "talenty"} t="🌱 Talenty (bez klubu)" onPress={() => ust({ cel: "talenty", wiekOd: 15, wiekDo: 19 })} />
@@ -79,10 +91,17 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
           <Rzad tytul="Region">
             {regiony.map((r) => <Chip key={r} on={reg === r} t={r} onPress={() => setRegion(r)} />)}
           </Rzad>
-          <Rzad tytul="Pozycja (dokładna)">
-            <Chip on={f.pozycja === "dowolna"} t="Dowolna" onPress={() => ust({ pozycja: "dowolna" })} kolor={M.akcent} />
-            {POZYCJE_SKAUT.map((p) => <Chip key={p} on={f.pozycja === p} t={`${p} · ${ETYKIETA_POZ[p]}`} onPress={() => ust({ pozycja: p })} kolor={M.akcent} />)}
+          <Rzad tytul="Pozycje szczegółowe (można zaznaczyć kilka)">
+            <Chip on={!wybrane.length} t="Dowolna" onPress={() => ustawPoz([])} kolor={M.akcent} />
+            <Chip on={wybrane.length === 1 && wybrane[0] === "BR"} t="BR · Bramkarz" onPress={() => przelaczPoz("BR")} kolor={M.akcent} />
+            {GRUPY.map(([g, lista]) => <Chip key={g} on={lista.every((p) => wybrane.includes(p))} t={`Cała ${g.toLowerCase()}`} onPress={() => ustawPoz(lista.every((p) => wybrane.includes(p)) ? wybrane.filter((p) => !lista.includes(p)) : [...new Set([...wybrane, ...lista])])} />)}
           </Rzad>
+          {GRUPY.map(([g, lista]) => (
+            <View key={g} style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 3 }]}>
+              <Text style={[st.maly, { fontSize: 11, width: 52 }]}>{g}</Text>
+              {lista.map((p) => <Chip key={p} on={wybrane.includes(p)} t={`${SKROT_POZ[p]} · ${ETYKIETA_POZ[p]}`} onPress={() => przelaczPoz(p)} kolor={M.akcent} />)}
+            </View>))}
+          {wybrane.length > 0 && <Text style={[st.maly, { fontSize: 11 }]}>Szukane pozycje: {wybrane.map((p) => SKROT_POZ[p]).join(", ")} (liczą się też pozycje dodatkowe zawodnika).</Text>}
           <Rzad tytul="Wiek">
             {WIEK.map(([t, a, b]) => <Chip key={t} on={f.wiekOd === a && f.wiekDo === b} t={t} onPress={() => ust({ wiekOd: a, wiekDo: b })} />)}
           </Rzad>
@@ -117,7 +136,13 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
           <Rzad tytul="Lepsza noga">
             {(["dowolna", "lewa", "prawa"] as const).map((n) => <Chip key={n} on={f.noga === n} t={n} onPress={() => ust({ noga: n })} />)}
           </Rzad>
-          <Pressable disabled={misje.length >= limit} onPress={() => { const b = wyslijMisje(s, reg, f); if (b) info(b); odswiez(); }}
+          {siec.length > 0 && (
+            <Rzad tytul="Kto jedzie">
+              <Chip on={!ktoJedzie} t={lvl ? "Główny skaut / automatycznie" : "Automatycznie (najlepszy wolny)"} onPress={() => setKtoJedzie(undefined)} kolor={M.akcent} />
+              {wolniSieci.map((x) => <Chip key={x.id} on={ktoJedzie === x.id} t={`${x.imie[0]}. ${x.nazwisko} · ${x.region === reg ? "zna region · " : ""}poz. ${poziomSkautaSieci(x, reg, f)}/5`} onPress={() => setKtoJedzie(x.id)} kolor={M.akcent} />)}
+            </Rzad>
+          )}
+          <Pressable disabled={misje.length >= limit} onPress={() => { const b = wyslijMisje(s, reg, f, ktoJedzie && wolniSieci.some((x) => x.id === ktoJedzie) ? ktoJedzie : undefined); if (b) info(b); else setKtoJedzie(undefined); odswiez(); }}
             style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.zielony, opacity: misje.length >= limit ? 0.5 : 1 }]}>
             <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>📤 Wyślij skauta · {zl(kosztMisjiFiltr(s, reg, f))} · ok. {planMisji(s, reg, f).dni} dni</Text>
           </Pressable>
@@ -128,7 +153,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
               <Text style={[st.maly, { fontWeight: "700" }]}>Misje w terenie:</Text>
               {misje.map((m) => (
                 <View key={m.id} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 3 }]}>
-                  <Text style={[st.maly, { flex: 1 }]}>🧭 {m.region} · {m.filtr.cel} · {m.filtr.pozycja === "dowolna" ? "każda poz." : m.filtr.pozycja} · {m.filtr.wiekOd}–{m.filtr.wiekDo} l. — raport za ok. {dniDoPowrotu(s, m)} dni{m.mecze ? ` (obejrzy ~${m.mecze} ${m.mecze === 1 ? "mecz" : "mecze"})` : ""}</Text>
+                  <Text style={[st.maly, { flex: 1 }]}>🧭 {(() => { const x = siec.find((y) => y.id === m.skautId); return x ? `${x.imie[0]}. ${x.nazwisko} · ` : ""; })()}{m.region} · {m.filtr.cel} · {opisPoz(m.filtr)} · {m.filtr.wiekOd}–{m.filtr.wiekDo} l. — raport za ok. {dniDoPowrotu(s, m)} dni{m.mecze ? ` (obejrzy ~${m.mecze} ${m.mecze === 1 ? "mecz" : "mecze"})` : ""}</Text>
                   <Pressable onPress={() => { odwolajMisje(s, m.id); odswiez(); }}><Text style={[st.maly, { color: K.czerwony }]}>odwołaj</Text></Pressable>
                 </View>
               ))}
@@ -158,7 +183,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
             {([["ocena", "Rekomendacja"], ["pot", "Potencjał"], ["ovr", "OVR"], ["wiek", "Wiek"]] as const).map(([k, t]) => <Chip key={k} on={sort === k} t={t} onPress={() => setSort(k)} kolor={M.akcent} />)}
           </View>
           <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
-            {["wszystkie", ...POZYCJE_SKAUT].map((p) => <Chip key={p} on={filtrPoz === p} t={p} onPress={() => setFiltrPoz(p)} />)}
+            {["wszystkie", ...POZYCJE_SKAUT].map((p) => <Chip key={p} on={filtrPoz === p} t={p === "wszystkie" ? p : SKROT_POZ[p as (typeof POZYCJE_SKAUT)[number]]} onPress={() => setFiltrPoz(p)} />)}
           </View>
           {posort.map((r) => {
             const z = s.zawodnicy[r.zId];
@@ -174,7 +199,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                   </View>
                   <Pressable style={{ flex: 1 }} onPress={() => profil(z.id)}>
                     <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{narodowoscKraju(z.kraj)?.flaga ?? "🇵🇱"} {z.imie} {z.nazwisko} {obserw ? "⭐" : ""}</Text>
-                    <Text style={st.maly}>{z.wiek} l. · {z.pozS ?? z.poz} · {klub ? klub.nazwa : z.klubId === s.mojKlub ? "Twój klub" : "bez klubu"} · noga {z.noga ?? "?"}</Text>
+                    <Text style={st.maly}>{z.wiek} l. · {z.pozS ? SKROT_POZ[z.pozS] : z.poz}{z.pozycjeDodatkowe?.length ? ` (${z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")})` : ""} · {klub ? klub.nazwa : z.klubId === s.mojKlub ? "Twój klub" : "bez klubu"} · noga {z.noga ?? "?"}</Text>
                     <Text style={st.maly}>OVR <Text style={{ color: K.tekst }}>{r.ovrMin === r.ovrMax ? r.ovrMin : `${r.ovrMin}–${r.ovrMax}`}</Text> · pot. <Text style={{ color: M.akcent }}>{r.potMin}–{r.potMax}</Text> · obserwacje: {r.obs}{r.cena ? ` · wart. ~${zl(r.cena)}` : ""} · pensja ~{zl(r.pensja)}/kol.</Text>
                     {r.mocne.length > 0 && <Text style={[st.maly, { color: K.zielony }]}>＋ {r.mocne.join(", ")}</Text>}
                     {r.slabe.length > 0 && <Text style={[st.maly, { color: K.czerwony }]}>－ {r.slabe.join(", ")}</Text>}
@@ -193,6 +218,8 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                   {!talent && !z.klubId && <Chip on={false} t="🤝 Negocjuj kontrakt" onPress={() => { const b = zlozOferte(s, z.id, { kwota: 0, pensja: r.pensja, lata: 2 }); info(b ?? "Rozmowy rozpoczęte — Transfery → Negocjacje."); odswiez(); }} kolor={K.zielony} />}
                   {!talent && !z.klubId && mozeTesty(s) && <Chip on={false} t="🧪 Zaproś na testy" onPress={() => { s.testRynek = [...new Set([...(s.testRynek ?? []), z.id])]; const b = wezNaTesty(s, z.id); if (b) { s.testRynek = (s.testRynek ?? []).filter((x) => x !== z.id); info(b); } odswiez(); }} kolor={K.niebieski} />}
                   {klub && <Chip on={false} t="💼 Oferta (profil)" onPress={() => profil(z.id)} kolor={K.zielony} />}
+                  {klub && z.klubId !== s.mojKlub && mozeTesty(s) && !(s.kluby[s.mojKlub].testowani ?? []).includes(z.id) && <Chip on={false} t="🧪 Poproś klub o testy" onPress={() => { const b = zaprosNaTestyZKlubu(s, z.id); info(b ?? `Prośba wysłana do ${klub.nazwa} — odpowiedź w ciągu kilku dni.`); odswiez(); }} kolor={K.niebieski} />}
+                  {klub && (() => { const sp = statusPrawny(s, z); return <Text style={[st.maly, { fontSize: 10.5, width: "100%" }]}>{sp.etykieta}</Text>; })()}
                   <Chip on={false} t="🗑" onPress={() => { usunRaport(s, z.id); odswiez(); }} kolor={K.czerwony} />
                 </View>
               </View>

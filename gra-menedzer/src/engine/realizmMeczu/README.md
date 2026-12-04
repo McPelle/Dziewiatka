@@ -1,0 +1,27 @@
+# Realizm meczu i transmisji (`src/engine/realizmMeczu/`)
+
+Moduł dokłada do meczu na żywo realia polskiej piłki zależne od szczebla — **korzysta z istniejących generatorów**
+(sędziowie: `generatorSedziow`, media: `generatorTransmisji`, pogoda: `pogoda.ts`/`generatorPogody`, ławka:
+`generatorUbioru/lawka.ts`, piłki: `pilki.ts`, dyscyplina: `generatorDyscypliny`), nie powiela ich reguł.
+
+| plik | co robi |
+|---|---|
+| `szczebel.ts` | `oprawaSzczebla(s, {domId, goscId, poziom, puchar, widzowie, medium})` — boisko (wymiary w granicach Przepisu 1; E/I liga 105×68), trybuny, widownia, medium i poziom grafiki TV, liczba kamer, VAR/AVAR/techniczny (`skladObsady`), asystenci związkowi/klubowi, delegat, obserwator, tablica wyników, tablica zmian, spiker, podający piłki, fotoreporterzy, ławki, szatnie, protokół; `linie` do relacji; `opisOprawy` |
+| `pogodaLive.ts` | pogoda w symulacji na żywo: mnożniki `Pogoda.gole`/`atut` (jak w `zagrajMecz`), wiatr wg połowy (strona z losowania kapitanów), piłka zimowa, wpisy: deszcz, śnieg (odśnieżanie), mgła (test widoczności, przerwa z doliczeniem), mróz, upał |
+| `lawkaLive.ts` | kartki dla sztabu (Przepis 12 — `zdarzenieStrefy`), druga żółta → czerwona, reakcje ławek na gole i VAR, trener gracza na trybunach (czerwona albo kara zakazu ławki z generatora dyscypliny) |
+| `sedziowieLive.ts` | asystenci związkowi (chorągiewka) vs klubowi (tylko auty — spalone ocenia sam główny), tablica sędziego technicznego / ręczna tabliczka kierownika / zmiany powrotne, cichy „check complete” VAR |
+| `analiza.ts` | heatmapy zawodników (hak `ruchZawodnikow`), minuta i wykonawca każdego strzału, `skrotyMeczu`, `analizaMeczu`, `zapiszAnalize` (ostatnie 12 w `s.analizyMeczow`), `analizaDlaWyniku`, `kartkiSztabuZMeczu` (dla dyscypliny), `przebiegXg` |
+| `grafikaTV.ts` | `profilGrafikiTV(poziom)` (pełna / regionalna / stream / amatorska / brak), `planszaSkladu`, `planszaStatystyk`, `zegarBelki` |
+| `silnik.ts` | JEDYNY import silnika (bez cykli): `mnoznikRealizmu`, `ruchZawodnikow`, `realizmMinuty`, `trenerPozaLawka`, `ustawRealizmMeczu` (laboratorium), dla 3D: `wiatrNaBoisku`, `kartkiSztabuTeraz`, `oprawaMeczuLive` |
+
+Haki: `meczNaZywo.ts` (tempoGoli, po heatmapie drużyn, przed wpisami kibiców, `okrzyk`), `generatorDyscypliny/index.ts`
+(kartki trenera z obejrzanego meczu zamiast losu), UI: `MeczNaZywo.tsx` (belka TV, karta oprawy, plansza składów,
+analiza w Statystykach, zapis analizy przy „Zakończ”), `Terminarz.tsx` (analiza zapisanego meczu).
+UI: `src/ui/realizm/GrafikaTV.tsx` (`BelkaTV`, `PlanszaSkladow`, `KartaOprawy`), `src/ui/realizm/AnalizaMeczu.tsx`
+(`AnalizaMeczu`, `AnalizaPoMeczu`).
+
+Zapis gry: wszystkie pola opcjonalne (`MeczLive.realizm`, `MeczLive.cieploZaw`, `StanGry.analizyMeczow`) — stare zapisy
+działają bez migracji; wznowiony mecz sprzed modułu dostaje stan leniwie.
+
+Tester: `npx tsx scripts/realizm-meczu/tester.ts [oprawa|relacja|pogoda|analiza|determinizm|wszystko] [--mecze N]`.
+Zrzuty (przez kolejkę build.lock): `bash scripts/realizm-meczu/zrzuty.sh [katalog]`.

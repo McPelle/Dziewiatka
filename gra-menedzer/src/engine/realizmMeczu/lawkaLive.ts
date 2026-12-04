@@ -3,7 +3,7 @@
 // trener gracza na trybunach (czerwona kartka w meczu albo kara zakazu ławki z generatora dyscypliny).
 // Zdarzenia strefy technicznej z generatorUbioru/lawka.ts (zdarzenieStrefy — deterministyczne) — tu tylko kontekst
 // emocji (wynik, czerwone, derby, sporne decyzje) i słowa dopasowane do obsady (sędzia techniczny albo sam główny).
-import { zdarzenieStrefy, NAZWA_ROLI_SZTABU } from "../generatorUbioru/lawka";
+import { zdarzenieStrefy, NAZWA_ROLI_SZTABU } from "../generatorUbioru";
 import { Los } from "../generatorSwiata/los";
 import { dopKlubu } from "../odmiana";
 import type { Komentarz, MeczLive } from "../meczNaZywo";

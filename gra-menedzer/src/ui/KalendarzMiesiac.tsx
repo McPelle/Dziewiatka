@@ -10,6 +10,8 @@ import { M, akcentA } from "./motyw";
 import { KartaDnia } from "./KartaDnia";
 import { KATALOG, planNa } from "../engine/planDnia";
 import { wpisyBarazyKalendarz } from "./ZasadyLigi";
+import { godzinaMeczuRealna } from "../engine/generatorZywegoSwiata/godziny";
+import { poraRoku, swietaRoku } from "../engine/generatorZywegoSwiata/pora";
 
 const MIES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 const klucz = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -42,10 +44,13 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez }: { s: StanGry
       const dom = para[0] === s.mojKlub, rywal = s.kluby[dom ? para[1] : para[0]];
       const w = liga.wyniki[kol]?.find((x) => x && (x.dom === s.mojKlub || x.gosc === s.mojKlub));
       const wynik = w ? ` — ${w.gd}:${w.gg}` : "";
-      dodaj(sob, { ikona: dom ? "🏟" : "🚌", tekst: `${kol + 1}. kolejka: ${dom ? "u siebie z" : "na wyjeździe:"} ${rywal?.nazwa ?? "?"}${wynik}`, kolor: w ? (dom ? (w.gd > w.gg ? K.zielony : w.gd < w.gg ? K.czerwony : K.akcent) : (w.gg > w.gd ? K.zielony : w.gg < w.gd ? K.czerwony : K.akcent)) : undefined });
+      let godzM = ""; try { const g = godzinaMeczuRealna(s, para[0], kol, sob); godzM = ` · ${g.godz}${g.swiatla ? " (pod światłami)" : ""}`; } catch { /* bez godziny */ }
+      dodaj(sob, { ikona: dom ? "🏟" : "🚌", tekst: `${kol + 1}. kolejka${godzM}: ${dom ? "u siebie z" : "na wyjeździe:"} ${rywal?.nazwa ?? "?"}${wynik}`, kolor: w ? (dom ? (w.gd > w.gg ? K.zielony : w.gd < w.gg ? K.czerwony : K.akcent) : (w.gg > w.gd ? K.zielony : w.gg < w.gd ? K.czerwony : K.akcent)) : undefined });
       if (oknoTransferowe(s.sezon, n, kol, false, k.poziom, kalMojejLigi(s)).otwarte && !oknoTransferowe(s.sezon, n, kol + 1, false, k.poziom, kalMojejLigi(s)).otwarte) dodaj(sob, { ikona: "🔒", tekst: "Ostatni tydzień okna transferowego" });
     }
     for (const b of wpisyBarazyKalendarz(s)) dodaj(b.data, { ikona: b.ikona, tekst: b.tekst, kolor: K.akcent }); // generatorAwansowSpadkow: baraże
+    // święta państwowe i kościelne (terminarz amatorów, długie weekendy) — generatorZywegoSwiata/pora
+    for (let r = s.sezon; r <= s.sezon + 4; r++) for (const sw of swietaRoku(r)) dodaj(sw.data, { ikona: "🎌", tekst: `${sw.nazwa} — ${sw.uwaga}`, kolor: K.szary });
     // kolejne sezony: planowe terminy kolejek (wg kalendarza szczebla) — pary po losowaniu terminarza
     for (let dz = 1; dz <= 3; dz++) {
       for (let kol = 0; kol < n; kol++) {
@@ -97,6 +102,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez }: { s: StanGry
               <Pressable onPress={() => setWidokRoku(!widokRoku)} style={{ flex: 1, alignItems: "center" }}>
                 <Text style={[st.tytul, { fontSize: 18 }]}>📅 {widokRoku ? `Rok ${mies.getFullYear()}` : `${MIES[mies.getMonth()]} ${mies.getFullYear()}`}</Text>
                 <Text style={[st.maly, { fontSize: 10 }]}>{widokRoku ? "dotknij miesiąca" : "dotknij — widok roku"}</Text>
+                {!widokRoku && (() => { const p = poraRoku(new Date(mies.getFullYear(), mies.getMonth(), 15), k?.miasto, k?.woj); return <Text style={[st.maly, { fontSize: 10, color: K.szary }]}>{p.ikona} {p.nazwa} · dzień ok. {p.dlugoscDnia} · zachód ~{p.zachod}</Text>; })()}
               </Pressable>
               {!widokRoku && <Pressable onPress={() => zmien(1)} style={[st.przyciskMaly, st.przyciskIkona]}><Text style={[st.przyciskMalyTekst, { fontSize: 18 }]}>›</Text></Pressable>}
               <Pressable onPress={() => zmien(12)} style={[st.przyciskMaly, st.przyciskIkona]}><Text style={[st.przyciskMalyTekst, { fontSize: 18 }]}>»</Text></Pressable>

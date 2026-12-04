@@ -79,7 +79,9 @@ def rocznik_z_opisu(powolanie, stan, kat):
 def klucz(w):
     import unicodedata
     b = lambda x: "".join(c for c in unicodedata.normalize("NFD", x or "") if unicodedata.category(c) != "Mn").lower().strip()
-    return (b(w[2]).split(" ")[0] if w[2] else "") + "|" + b(w[3]).split(" ")[-1] + "|" + (w[4][:4] if w[4] else "")
+    if w[4] and len(w[4]) == 10:   # nazwisko + pełna data (ta sama osoba z różnych źródeł bywa z innym zapisem imienia)
+        return b(w[3]) + "|" + w[4]
+    return (b(w[2]).split(" ")[0] if w[2] else "") + "|" + b(w[3]) + "|" + (w[4] or "")
 
 
 def wd_wiersz(o):
@@ -123,6 +125,8 @@ def oczysc(kraj_kod, kadry_kraju, kat_info, zrodla_dod):
         stara = bool(lata) and lata[len(lata) // 2] < L
         r_op = rocznik_z_opisu(*(kat_info.get(kat) or ("", "")), kat)
         for w in ws:
+            if not w[3]:   # wiersz bez nazwiska (pusty szablon w źródle)
+                st["wypadli"] += 1; continue
             if w[4]:
                 if int(w[4][:4]) >= L:
                     nowe[kat].append(w)

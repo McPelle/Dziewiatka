@@ -1,6 +1,6 @@
 // Kontekst transmisji z żywego stanu gry: odmienione nazwiska i nazwy drużyn, tabela, seria, historia zawodników, fakty.
 import { dopKlubu, dopOsoby, narzKlubu, narzOsoby } from "../odmiana";
-import { przydomek } from "../../data/przydomki";
+import { przydomek, przydomekGlowny } from "../../data/przydomki";
 import { tabelaLigi } from "../swiat";
 import type { MeczLive } from "../meczNaZywo";
 import type { StanGry, Zawodnik } from "../types";
@@ -42,7 +42,7 @@ export function druzyna(s: StanGry, m: MeczLive, ek: Ekipa, klubId: string, los:
   const r = los();
   if (ek.nasz && ek.nasz === klubId && r < 0.55) return { M: "nasi", D: "naszych", N: "naszymi" };
   if (r < 0.22) return dom ? { M: "gospodarze", D: "gospodarzy", N: "gospodarzami" } : { M: "goście", D: "gości", N: "gośćmi" };
-  if (r < 0.3) { const p = przydomek(k.nazwa); if (p) return { M: p, D: kr === k.nazwa ? dopKlubu(k.nazwa) : dopKlubu(kr), N: narzKlubu(kr) }; }
+  if (r < 0.3) { const p = przydomekGlowny(przydomek(k.nazwa)); if (p) return { M: p, D: kr === k.nazwa ? dopKlubu(k.nazwa) : dopKlubu(kr), N: narzKlubu(kr) }; }
   return { M: kr, D: dopKlubu(kr), N: narzKlubu(kr) };
 }
 

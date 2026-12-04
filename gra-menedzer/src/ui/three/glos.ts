@@ -12,7 +12,7 @@
 // Bez pobranych modeli / bez WASM: głos systemowy jak dotąd, ale wysokość i tempo z tego samego generatora.
 import { czyWyciszony } from "./dzwiek";
 import { parametryWebSpeech, profilGlosu, rozsunGlos, type RolaGlosu } from "../glosy/generator";
-import { glosyAktywne, silnikGlosow, wlasnyGlos } from "../glosy/stan";
+import { glosyAktywne, osobaGlosu, silnikGlosow, wlasnyGlos } from "../glosy/stan";
 
 export type Rola = "dziennikarz" | "trener" | "komentator" | "zawodnik" | "spiker" | "prezes" | "sztab" | "kibic" | "kibice" | "sedzia" | "tlumacz";
 export type Plec = "M" | "K";
@@ -59,7 +59,8 @@ export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?:
   if (!czysty) return;
   // generator głosów: stały profil osoby (chór kibiców podawany dotąd jako „spiker” z kto „kibice-…”)
   const rolaG: RolaGlosu = rola === "spiker" && /^kibic/.test(o.kto ?? "") ? "kibice" : rola;
-  const profil = rozsunGlos(profilGlosu(rolaG, { kto: o.kto ?? rola, dna: o.dna, plec: o.plec, wiek: o.wiek, region: o.region, wlasny: wlasnyGlos(o.kto) }));
+  const os = osobaGlosu(o.kto); // znana osoba ze stanu gry (trener gracza, własna kadra): DNA, wiek, region
+  const profil = rozsunGlos(profilGlosu(rolaG, { kto: o.kto ?? rola, dna: o.dna ?? os?.dna, plec: o.plec, wiek: o.wiek ?? os?.wiek, region: o.region ?? os?.region, wlasny: wlasnyGlos(o.kto) }));
   if (glosyAktywne() && (!o.jezyk || o.jezyk.startsWith("pl"))) {
     void silnikGlosow().then((m) => { if (!m.mowNeuronowo(czysty, rolaG, profil, { przerwij: o.przerwij, emocje: o.emocje, intonacja: o.intonacja })) mowSystemowo(czysty, rola, o, profil, rolaG); })
       .catch(() => mowSystemowo(czysty, rola, o, profil, rolaG));

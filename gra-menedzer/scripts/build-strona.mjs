@@ -35,6 +35,7 @@ const leniwe = wszystkieJs.filter((f) => !startowe.includes(f));
 // 2) Assety (herby, logotypy) — te same ścieżki co w bundlu (/assets/...), PNG → WebP.
 if (existsSync(join(DIST, "assets"))) cpSync(join(DIST, "assets"), join(OUT, "assets"), { recursive: true });
 if (existsSync(join(REPO, "public3d"))) cpSync(join(REPO, "public3d"), join(OUT, "3d"), { recursive: true }); // modele/tekstury 3D
+if (existsSync(join(REPO, "glosy-modele"))) cpSync(join(REPO, "glosy-modele"), join(OUT, "glosy"), { recursive: true }); // głosy gry (ui/glosy): modele Piper + onnxruntime-web, pobierane leniwie (nie w paczce startowej, nie w sw.js)
 // 2a) Każdy asset wskazany w JS musi istnieć: herb podmieniony w trakcie `expo export` daje w bundlu inny hash niż plik
 //     w dist (→ 404 i puste miejsce zamiast herbu). Brakujący plik bierzemy ze źródła (assets/… po nazwie bazowej, bez hasha),
 //     a gdy go nie ma — z pliku o tej samej nazwie bazowej w dist. Bez żadnego źródła build się przerywa z listą braków.

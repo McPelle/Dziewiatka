@@ -8,6 +8,7 @@ import { zpnSciezki } from "./zpn";
 
 import { REGULY_GEN } from "../data/wojewodztwaGen";
 import { bezZrodel } from "./bezZrodel";
+import { REGULY_REFORMY_PKR } from "./przepisyPzpn/reformaPkr";
 export type TypLigi = "IV" | "V" | "OKR" | "A" | "B" | "C";
 export interface BarazRegionalny {
   od: number; do: number;          // miejsca w grupie niższej ligi uprawnione do baraży
@@ -61,8 +62,10 @@ const REGULY: Record<string, { domyslna: RegulaGranicy; podokregi?: [RegExp, Reg
       [/Limanow|Podhal/, R(2, 1, "Limanowa: miejsca 1–2 klasy B awansują.")],
     ] },
   // ——— Warmińsko-Mazurski ZPN ———
-  "WM:IV>OKR": { domyslna: R(1, 1, "Mistrz okręgówki awansuje; wicemistrz gra dwumecz z najwyżej sklasyfikowanym spadkowiczem IV ligi (dogrywka i karne).", B(2, 2, "dwumecz", true, 2, 1, "pierwszySpadkowy")) },
-  "WM:OKR>A": { domyslna: R(1, 1, "Mistrz klasy A awansuje; wicemistrz gra dwumecz ze spadkowiczem okręgówki (dogrywka i karne).", B(2, 2, "dwumecz", true, 2, 1, "pierwszySpadkowy")) },
+  // WMZPN zał. 7 pkt 6 (2026/27): w barażach 2 wicemistrzowie okręgówek i 2 najwyżej sklasyfikowani spadkowicze IV ligi, pary losowane,
+  // mecz i rewanż (pierwszy u drużyny IV ligi) — audyt 4.12.2026: wcześniej opis mówił tylko o „najwyżej sklasyfikowanym spadkowiczu”.
+  "WM:IV>OKR": { domyslna: R(1, 1, "Mistrz okręgówki awansuje; wicemistrz gra dwumecz z jednym z dwóch najwyżej sklasyfikowanych spadkowiczów IV ligi (pary losowane, pierwszy mecz u drużyny IV ligi; dogrywka i karne).", B(2, 2, "dwumecz", true, 2, 1, "pierwszySpadkowy")) },
+  "WM:OKR>A": { domyslna: R(1, 1, "Mistrz klasy A awansuje; wicemistrz gra dwumecz z jednym z dwóch najwyżej sklasyfikowanych spadkowiczów okręgówki (losowanie wg podziału terytorialnego, pierwszy mecz u drużyny okręgówki; dogrywka i karne).", B(2, 2, "dwumecz", true, 2, 1, "pierwszySpadkowy")) },
   "WM:A>B": { domyslna: R(2, 1, "Miejsca 1–2 klasy B awansują (w grupach do 7 drużyn — tylko mistrz).") },
   // ——— Podlaski ZPN ———
   "POD:IV>OKR": { domyslna: R(2, 1, "Miejsca 1–2 okręgówki awansują; 3. drużyna gra dwumecz z najniżej sklasyfikowanym utrzymanym zespołem IV ligi.", B(3, 3, "dwumecz", true, 2, 1, "ostatniUtrzymany")) },
@@ -127,6 +130,12 @@ export function regulaGranicy(s: StanGry, i: number): RegulaGranicy | null {
   const g = typLigi(s.ligi[i].nazwa), d = typLigi(s.ligi[i + 1].nazwa);
   if (!g || !d) return null;
   const z = zpnSciezki(s.sciezka).kod;
+  // Podkarpacki ZPN od 2027/28 (zał. 15 regulaminu 2026/27): V liga w dwóch grupach, okręgówki bez Dębicy
+  if (z === "PKR" && s.ligi.some((l) => typLigi(l.nazwa) === "V")) {
+    const rr = REGULY_REFORMY_PKR[`${g}>${d}` as keyof typeof REGULY_REFORMY_PKR];
+    if (rr && "awans" in rr) return { awans: rr.awans, spadekMin: rr.spadekMin, opis: rr.opis };
+    if (rr) { const baza = REGULY[`${z}:${g}>${d}`]; const w = baza?.podokregi?.find(([re]) => re.test(s.sciezka ?? ""))?.[1] ?? baza?.domyslna; if (w) return { awans: w.awans, spadekMin: rr.spadekMin, opis: rr.opis }; }
+  }
   const wpis = REGULY[`${z}:${g}>${d}`];
   if (!wpis) return null;
   const sc = s.sciezka ?? "";

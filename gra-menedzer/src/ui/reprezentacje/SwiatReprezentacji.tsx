@@ -18,9 +18,10 @@ import { K, st } from "../styl";
 import { M } from "../motyw";
 import { FlagaKraju } from "./FlagaKraju";
 import { MeczSwiata } from "./MeczSwiata";
+import { GospodarzeTurniejow } from "./GospodarzeTurniejow";
 
-type Zak = "rozgrywki" | "ranking" | "terminarz" | "archiwum" | "powolania" | "ciekawostki";
-const ZAK: [Zak, string, string][] = [["rozgrywki", "Rozgrywki", "🏆"], ["ranking", "Ranking FIFA", "🌍"], ["terminarz", "Terminarz", "📅"], ["archiwum", "Archiwum", "📖"], ["powolania", "Powołania", "📋"], ["ciekawostki", "Ciekawostki", "💡"]];
+type Zak = "rozgrywki" | "gospodarze" | "ranking" | "terminarz" | "archiwum" | "powolania" | "ciekawostki";
+const ZAK: [Zak, string, string][] = [["rozgrywki", "Rozgrywki", "🏆"], ["gospodarze", "Gospodarze", "🏟"], ["ranking", "Ranking FIFA", "🌍"], ["terminarz", "Terminarz", "📅"], ["archiwum", "Archiwum", "📖"], ["powolania", "Powołania", "📋"], ["ciekawostki", "Ciekawostki", "💡"]];
 const isoD = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 /** Emblemat rozgrywek (generator reprezentacji — te same naszywki co przy meczach Polski) dla rozgrywek UEFA/FIFA. */
 const RODZAJ: [RegExp, RodzajR][] = [[/^ms\d/, "MS"], [/^euro\d/, "EURO"], [/^ln\d/, "LN"], [/^eleuro/, "EL_EURO"], [/^elms/, "EL_MS"], [/^meu21/, "ME_U21"], [/^msu20/, "MS_U20"], [/^meu19/, "ME_U19"], [/^meu17/, "ME_U17"], [/^msu17/, "MS_U17"]];
@@ -102,6 +103,8 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
         {e.zasady.map((z, i) => <Text key={i} style={[st.maly, { fontSize: 12, marginTop: 2 }]}>• {z}</Text>)}
       </View>;
     }
+  } else if (zak === "gospodarze") {
+    tresc = <GospodarzeTurniejow s={s} />;
   } else if (zak === "ranking") {
     const r = rankingSwiata(s, kobiet); const pl = r.find((x) => x[0] === "POL"); const pub = sw.publikacje[sw.publikacje.length - 1];
     tresc = <View style={st.karta}>

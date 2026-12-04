@@ -2,7 +2,9 @@
 // dni tygodnia (LM: wtorek/środa, LE/LK: czwartek), godziny rozpoczęcia, finały 2027–2029.
 // ŹRÓDŁA: REG_LM (Regulamin LM 2026/27 — kalendarz meczowy, art. 25 godziny 18:45/21:00), DOSTEP_LE_2627 / DOSTEP_LK_2627
 // (kalendarz LE/LK 2026/27), FINALY (gospodarze finałów 2027–2029). Patrz zrodla.ts.
-import type { Etap, Rozg } from "./typy";
+import type { Etap, Rozg, SezonUefa } from "./typy";
+import type { StanGry } from "../types";
+import { gospodarze } from "../gospodarzeTurniejow/stan";
 import { dodajDni, iso, zIso } from "./los";
 import { oknaFifa } from "../kalendarz";
 
@@ -101,7 +103,20 @@ const PULA_FINALOW: Final[] = [
   { miasto: "Tirana", kraj: "ALB", stadion: "Arena Kombëtare", pojemnosc: 22500 }, { miasto: "Ateny", kraj: "GRE", stadion: "Stadion Olimpijski", pojemnosc: 69600 },
 ];
 /** Finał rozgrywek sezonu `rok` (rok jesieni). */
-export function finalSezonu(r: Rozg, rok: number): Final & { pewny: boolean } {
+export function finalSezonu(r: Rozg, rok: number, wybrane?: SezonUefa["finaly"]): Final & { pewny: boolean } {
   const f = FINALY[rok]?.[r]; if (f) return { ...f, pewny: true };
+  const g = wybrane?.[r]; if (g) return { ...g, pewny: false };
   const i = (rok * 7 + (r === "LM" ? 0 : r === "LE" ? 4 : 8)) % PULA_FINALOW.length; return { ...PULA_FINALOW[i], pewny: false };
+}
+
+/** Gospodarze finałów sezonu `rok` (rok jesieni) z generatora gospodarzy (UEFA wybiera ~2 lata wcześniej; LM, LE i LK
+ *  w różnych krajach) — zapisywane w sezonie (s.uefa.finaly); sezony z tabeli FINALY mają gospodarzy prawdziwych. */
+export function finalyGeneratora(s: StanGry, rok: number): SezonUefa["finaly"] {
+  if (FINALY[rok]) return {};
+  const out: NonNullable<SezonUefa["finaly"]> = {};
+  for (const [r, k] of [["LM", "flm"], ["LE", "fle"], ["LK", "flk"]] as const) {
+    const d = gospodarze(s, k, rok + 1); const st = d?.st[0];
+    if (d && st) out[r] = { miasto: d.miasto ?? st[1], kraj: d.kraje[0], stadion: st[0], pojemnosc: st[2] };
+  }
+  return out;
 }

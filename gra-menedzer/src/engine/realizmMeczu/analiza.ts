@@ -15,9 +15,9 @@ export function ruchZawodnikow(m: MeczLive, sek: PunktAkcji[]) {
     if (!p.nosnik) continue;
     const arr = (c[p.nosnik] ??= Array(96).fill(0));
     const gx = Math.max(0, Math.min(11, Math.floor(p.x / 8.34))), gy = Math.max(0, Math.min(7, Math.floor(p.y / 12.5)));
-    arr[gy * 12 + gx]++;
+    arr[gy * 12 + gx] += 3; // liczby całkowite — zapis meczu w trakcie (localStorage) bez ułamków
     // „rozmycie” — zawodnik pracuje też wokół miejsca kontaktu (bez tego heatmapa to kilka kropek)
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = gx + dx, y = gy + dy; if (x >= 0 && x < 12 && y >= 0 && y < 8) arr[y * 12 + x] += 0.35; }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = gx + dx, y = gy + dy; if (x >= 0 && x < 12 && y >= 0 && y < 8) arr[y * 12 + x] += 1; }
   }
 }
 
@@ -36,6 +36,8 @@ export function sledzStrzaly(m: MeczLive, R: StanRealizmu) {
 }
 const minutaAbs = (m: MeczLive) => m.polowa === 1 ? Math.min(45, m.min) : m.polowa === 3 ? Math.min(105, m.min) : m.min;
 
+/** „90+3'” → 93, „45+2'” → 47 (minuta bezwzględna, jak w m.gole). */
+const minAbs = (t: string) => { const [a, b] = t.replace("'", "").split("+"); return (parseInt(a) || 0) + (parseInt(b) || 0); };
 /** Skróty meczu: gole, karne, czerwone kartki, słupki, obrony i groźne okazje — z wagą (do sortowania „najważniejsze”). */
 export function skrotyMeczu(s: StanGry, m: MeczLive): MomentSkrotu[] {
   const out: MomentSkrotu[] = [];
@@ -44,12 +46,16 @@ export function skrotyMeczu(s: StanGry, m: MeczLive): MomentSkrotu[] {
     const z = k.sek.find((p) => p.zdarzenie === "gol" || p.zdarzenie === "slupek" || p.zdarzenie === "obrona" || p.zdarzenie === "karny");
     const typ: MomentSkrotu["typ"] = k.gol ? "gol" : z?.zdarzenie === "slupek" ? "slupek" : z?.zdarzenie === "obrona" ? "obrona" : z?.zdarzenie === "karny" ? "karny" : "okazja";
     const tytul = typ === "gol" ? "Gol" : typ === "slupek" ? "Obramowanie bramki" : typ === "obrona" ? "Interwencja bramkarza" : typ === "karny" ? "Rzut karny" : "Groźna akcja";
-    out.push({ min: k.min, typ, tytul, tekst: k.tekst.replace(/^\S*\p{Extended_Pictographic}\S*\s*/u, ""), waga: typ === "gol" ? 10 : typ === "karny" ? 7 : typ === "slupek" ? 6 : typ === "obrona" ? 5 : 3, sek: k.sek.map((p) => ({ ...p })) });
+    let tekst = k.tekst.replace(/^\S*\p{Extended_Pictographic}\S*\s*/u, "").replace(/^GO+L!\s*/i, "").replace(/\s*— trybuny szaleją!?$/, "");
+    if (/^Groźna akcja$|^Gol!$/.test(tekst)) tekst = typ === "obrona" ? "Strzał na bramkę — bramkarz na posterunku." : typ === "slupek" ? "Piłka odbija się od obramowania bramki." : "Groźnie pod bramką.";
+    out.push({ min: k.min, typ, tytul, tekst, waga: typ === "gol" ? 10 : typ === "karny" ? 7 : typ === "slupek" ? 6 : typ === "obrona" ? 5 : 3, sek: k.sek.map((p) => ({ ...p })) });
   }
   // gole bez zapisanego toru (np. z rzutów karnych, po wznowieniu zapisu) — z listy goli
   for (const g of m.gole) {
     const mt = `${g.min}'`;
-    if (out.some((o) => o.typ === "gol" && parseInt(o.min) === g.min)) continue;
+    if (out.some((o) => o.typ === "gol" && Math.abs(minAbs(o.min) - g.min) <= 1)) continue;
+    const karny = g.typ === "karny" ? out.find((o) => o.typ === "karny" && Math.abs(minAbs(o.min) - g.min) <= 1) : undefined;
+    if (karny) { karny.typ = "gol"; karny.tytul = "Gol z rzutu karnego"; karny.waga = 10; continue; }
     const z = s.zawodnicy[g.strzelec];
     out.push({ min: mt, typ: "gol", tytul: g.typ === "karny" ? "Gol z rzutu karnego" : g.typ === "samoboj" ? "Gol samobójczy" : "Gol", tekst: `${z ? `${z.imie} ${z.nazwisko}` : "?"} — ${nazwa(g.klubId)}`, waga: 10, strona: g.klubId === m.dom.klubId ? "dom" : "gosc" });
   }
@@ -84,7 +90,7 @@ export function analizaMeczu(s: StanGry, m: MeczLive, nazwa?: string): AnalizaMe
     wersja: 1, sezon: s.sezon, kolejka: s.kolejka, dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, nazwa: nazwa ?? m.puchar?.nazwa,
     cieplo: { dom: [...(m.cieplo?.dom ?? Array(96).fill(0))], gosc: [...(m.cieplo?.gosc ?? Array(96).fill(0))] }, cieploZaw, strzaly,
     xg: [Math.round(m.staty.xg[0] * 100) / 100, Math.round(m.staty.xg[1] * 100) / 100], skroty, kartkiSztabu: R?.kartkiSztabu.length ? [...R.kartkiSztabu] : undefined,
-    kontakty, pogoda: R?.pogoda ? `${R.pogoda.nazwa}${R.pogoda.temp != null ? `, ${R.pogoda.temp}°C` : ""}` : undefined,
+    kontakty, zagrali: { dom: [...m.dom.zagrali], gosc: [...m.gosc.zagrali] }, pogoda: R?.pogoda ? `${R.pogoda.nazwa}${R.pogoda.temp != null ? `, ${R.pogoda.temp}°C` : ""}` : undefined,
   };
 }
 

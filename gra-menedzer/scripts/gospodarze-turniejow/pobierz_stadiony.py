@@ -21,18 +21,24 @@ ENDPOINT = "https://query.wikidata.org/sparql"
 WYJ = os.path.join(TU, "..", "..", "src", "engine", "gospodarzeTurniejow", "dane", "stadiony.ts")
 
 ZAPYTANIE = """
-SELECT ?s ?sLabel ?miastoLabel ?poj ?kraj ?fifa ?uk WHERE {
+SELECT ?s ?sLabel ?miastoLabel ?nadLabel ?nad2Label ?mTyp ?nTyp ?n2Typ ?poj ?kraj ?fifa ?uk WHERE {
   { ?s wdt:P31/wdt:P279* wd:Q1154710 } UNION { ?s wdt:P31/wdt:P279* wd:Q483110 . ?s wdt:P641 wd:Q2736 }
   ?s wdt:P1083 ?poj . FILTER(?poj >= 8000)
   ?s wdt:P17 ?kraj .
   OPTIONAL { ?kraj wdt:P3441 ?fifa }
   OPTIONAL { ?s wdt:P131* ?uk . VALUES ?uk { wd:Q21 wd:Q22 wd:Q25 wd:Q26 } }
-  OPTIONAL { ?s wdt:P131 ?miasto }
+  OPTIONAL { ?s wdt:P131 ?miasto . OPTIONAL { ?miasto wdt:P31 ?mTyp . VALUES ?mTyp { %MIASTA% } }
+    OPTIONAL { ?miasto wdt:P131 ?nad . OPTIONAL { ?nad wdt:P31 ?nTyp . VALUES ?nTyp { %MIASTA% } }
+      OPTIONAL { ?nad wdt:P131 ?nad2 . ?nad2 wdt:P31 ?n2Typ . VALUES ?n2Typ { %MIASTA% } } } }
   FILTER NOT EXISTS { ?s wdt:P576 ?zburzony }
   FILTER NOT EXISTS { ?s wdt:P5817 wd:Q56556915 }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "pl,en,es,fr,de,pt,it". }
 }
 """
+# Typy jednostek „miasto” (Wikidane P31): miasto, duże miasto, stolica, milionowe, metropolia, miasto USA, miasto na prawach powiatu (DE),
+# miasto wydzielone (JPN), miasto prefekturalne / wydzielone (CHN), miasto metropolitalne (KOR), gmina miejska (TUR — wielkie miasta).
+TYPY_MIAST = ["Q515", "Q1549591", "Q5119", "Q1637706", "Q200250", "Q1093829", "Q22865", "Q1137833", "Q748149", "Q1615742", "Q15219655", "Q1724017", "Q3957"]
+ZAPYTANIE = ZAPYTANIE.replace("%MIASTA%", " ".join("wd:" + q for q in TYPY_MIAST))
 # Wpisy Wikidanych, które nie są dziś czynnymi stadionami piłkarskimi (zburzone bez P576, projekty, stadiony futbolu amerykańskiego)
 POMIN = {"New Trafford", "Burnden Park", "Stanley Park Stadium", "Cathkin Park", "Kyle Field", "Cotton Bowl", "Citrus Bowl", "Estadio Mestalla"}
 UK = {"Q21": "ENG", "Q22": "SCO", "Q25": "WAL", "Q26": "NIR"}
@@ -59,6 +65,48 @@ RECZNE = {"Q30": "USA", "Q16": "CAN", "Q96": "MEX", "Q155": "BRA", "Q414": "ARG"
           "Q235": "MON", "Q1410": "GIB", "Q4628": "FRO", "Q1246": "KOS"}
 
 
+# Miasta obiektów, którym w Wikidanych brakuje P131 (uzupełnione ręcznie — powszechnie znane lokalizacje).
+MIASTA = {
+    "Stadion Heysel": "Bruksela", "Basra International Stadium": "Basra", "Ellis Park": "Johannesburg", "Al Ahly SC Stadium": "Kair",
+    "General Santander": "Cúcuta", "Estadio Atanasio Girardot": "Medellín", "MKO Abiola Stadium": "Abeokuta", "Ammo Baba stadium": "Bagdad",
+    "Salah Al Din Stadium": "Tikrit", "Jeonju Sports Complex": "Jeonju", "Grolsch Veste": "Enschede", "Thomond Park": "Limerick",
+    "Woldiya Stadium": "Woldiya", "Tun Abdul Razak Stadium": "Kuantan", "Barasat Stadium": "Barasat", "Stade Barema Bocoum": "Mopti",
+    "Sheikh Amri Abeid Memorial Stadium": "Arusha", "Herat Stadium": "Herat", "Cicero Stadium": "Asmara", "Al-Kut Olympic Stadium": "Al-Kut",
+    "Ninh Thuan Stadium": "Phan Rang", "Arthur Davies Stadium": "Kitwe", "Stadiumi i Qytetit w Gnjilane": "Gnjilane", "Stadiumi Përparim Thaçi": "Prizren",
+    "St. Mary's Stadium-Kitende": "Kitende", "Niaz Mohammad Stadium": "Kabul", "Nakivubo War Memorial Stadium": "Kampala", "Maulana Jusuf Stadium": "Bulukumba",
+    "Amaan Stadium": "Zanzibar", "Ahmad Yani Stadium": "Sumenep",
+}
+
+# Jednostki poniżej miasta (dzielnice, rejony) i powyżej (regiony) z P131 — zamiast nich miasto nadrzędne albo poprawka ręczna.
+DZIELNICA = re.compile(r"District|district|Distrikt|[Rr]ejon|arrondissement|Borough|Subdistrict|Ward No|-gu$|Prefecture|Municipal District|"
+                       r"Zgromadzenie|okręg administracyjny|[Dd]zielnica|Pokrovskoye|Itaquera|La Maternitat|Praia de Belas|Municipality CH|Second Amreya")
+POPRAWKI = {"Glasgow City": "Glasgow", "Vaud": "Lozanna", "City of Liverpool": "Liverpool", "Gmina Stoliczna": "Kopenhaga", "obszar metropolitalny Kapsztad": "Kapsztad",
+            "Region Attyka": "Ateny", "Region Aszanti": "Kumasi", "Region Sikasso": "Sikasso", "Prowincja Lusaka": "Lusaka", "Prowincja Luanda": "Luanda",
+            "Prowincja Lima": "Lima", "Monterrey metropolitan area": "Monterrey", "Metropolitan Borough of Trafford": "Manchester", "Ateny gmina": "Ateny",
+            "Wolos (gmina)": "Wolos", "Warnes Municipality": "Warnes", "Lanús Partido": "Lanús", "La Plata Partido": "La Plata", "Partido Avellaneda": "Avellaneda",
+            "Limassol Municipality": "Limassol", "Mejía (kanton)": "Machachi", "Ho Chi Minh": "Ho Chi Minh", "Wagadugu": "Wagadugu",
+            "Aberdeen City": "Aberdeen", "Dunedin City": "Dunedin", "Nasr City": "Kair", "Północno-zachodni okręg administracyjny Moskwy": "Moskwa"}
+
+def czysc(m: str) -> str:
+    if re.fullmatch(r"Q\d+", m or ""):
+        return ""
+    if m in POPRAWKI:
+        return POPRAWKI[m]
+    if m.startswith("London Borough of"):
+        return "Londyn"
+    m = re.sub(r"^(Gmina miejska|Gmina|gmina|City of|Metropolitan Borough of|Prowincja|Region)\s+", "", m)
+    m = re.sub(r"\s*(\(gmina\)|gmina|Municipality|Partido|Province|metropolitan area)$", "", m)
+    return m.strip()
+
+def norm_miasto(m: str, nad: str) -> str:
+    """Miasto stadionu z P131: dzielnica/rejon → jednostka nadrzędna; prefiksy „gmina”, „City of” — usunięte."""
+    if m in POPRAWKI:
+        return POPRAWKI[m]
+    if DZIELNICA.search(m or ""):
+        n = czysc(nad)
+        return n if n and not DZIELNICA.search(n) and not re.search(r"[Rr]egion|Prowincja|[Pp]rovince|County|Oblast|obwód|województwo", nad) else ""
+    return czysc(m)
+
 def main():
     url = ENDPOINT + "?" + urllib.parse.urlencode({"query": ZAPYTANIE, "format": "json"})
     txt = siec.pobierz(url)
@@ -84,14 +132,27 @@ def main():
             continue
         if poj > 160000:
             continue
-        miasto = b.get("miastoLabel", {}).get("value", "")
-        if re.fullmatch(r"Q\d+", miasto):
-            miasto = ""
+        v = lambda k: b.get(k, {}).get("value", "")
+        # najbliższa jednostka typu „miasto”: bezpośrednia (3), nadrzędna (2), dwa poziomy wyżej (1), bez typu (0)
+        if v("mTyp"):
+            miasto, jak = czysc(v("miastoLabel")), 3
+        elif v("nTyp"):
+            miasto, jak = czysc(v("nadLabel")), 2
+        elif v("n2Typ"):
+            miasto, jak = czysc(v("nad2Label")), 1
+        else:
+            miasto, jak = norm_miasto(v("miastoLabel"), v("nadLabel")), 0
+        if nazwa in MIASTA:
+            miasto, jak = MIASTA[nazwa], 9
+        if not miasto:
+            jak = -1
         stare = po.setdefault(kod, {}).get(q)
-        po[kod][q] = (nazwa, miasto or (stare[1] if stare else ""), max(poj, stare[2] if stare else 0))
+        if stare and stare[3] >= jak:
+            miasto, jak = stare[1], stare[3]
+        po[kod][q] = (nazwa, miasto, max(poj, stare[2] if stare else 0), jak)
     wynik: dict[str, list] = {}
     for kod, d in po.items():
-        lista = sorted(d.values(), key=lambda x: -x[2])
+        lista = sorted((x[:3] for x in d.values()), key=lambda x: -x[2])
         # bez duplikatów nazw (różne wpisy tego samego obiektu)
         widz: set[str] = set(); out = []
         for n, m, p in lista:

@@ -10,7 +10,7 @@
 import { KRAJE_SWIATA, PO_KODZIE, nazwaKraju, type Konf } from "../generatorSwiataReprezentacji/kraje";
 import { rng, type Rng } from "../generatorWydarzen/los";
 import { STADIONY_KRAJU } from "./dane/stadiony";
-import { AFC_WSCHOD, BEZ_GOSPODARZA, REGIONY, STADIONY_MALE } from "./dane/regiony";
+import { AFC_WSCHOD, BEZ_GOSPODARZA, BEZ_WSPOLNEJ, REGIONY, STADIONY_MALE } from "./dane/regiony";
 import { HISTORIA, ST_STULECIE, ZNANI } from "./dane/znani";
 import { CYKL, type DefCyklu } from "./turnieje";
 import type { AutoAwans, Decyzja, KluczT, Stadion } from "./typy";
@@ -151,16 +151,17 @@ function generuj(c: Ctx, def: DefCyklu, rok: number, kandydaci?: string[][], dat
   };
   const zbuduj = (proba: number) => {
     oferty.length = 0;
-    const konfOk = konfy.filter((x) => proba >= 2 || !rotWyl.includes(x));
-    const kraje = pula(def, konfOk).filter((x) => (proba >= 3 || !zakazKraj.has(x)) && !wykluczRok.includes(x));
+    // łagodzenie: 1 — budowa stadionów, 2 — powrót niedawnego gospodarza, 3 — wyjątek od rotacji konfederacji, 4 — wszystkie
+    const konfOk = konfy.filter((x) => proba >= 3 || !rotWyl.includes(x));
+    const kraje = pula(def, konfOk).filter((x) => (proba >= 2 || !zakazKraj.has(x)) && !wykluczRok.includes(x));
     if (kandydaci?.length && proba === 0) {
       for (const kk of kandydaci) { const st = sprawdz(kk, true) ?? kk.flatMap(stadionyKraju); oferty.push({ kraje: kk, st, ocena: ocena(c, def, rok, kk, st, r, kont) + (sprawdz(kk) ? 0.8 : -0.8) }); }
       return;
     }
     if (def.grupy) return;
     if (def.jeden) {
-      for (const kod of kraje) for (const s of stadionyKraju(kod).filter((x) => x[2] >= def.min).slice(0, 3)) {
-        if (prev.slice(0, def.bezPowt).some((p) => p.kraje.includes(kod))) continue;
+      for (const kod of kraje) for (const s of stadionyKraju(kod).filter((x) => x[2] >= def.min && x[1]).slice(0, 3)) { // finał: obiekt w znanym mieście
+        if (proba < 2 && prev.slice(0, def.bezPowt).some((p) => p.kraje.includes(kod))) continue;
         oferty.push({ kraje: [kod], st: [s], ocena: ocena(c, def, rok, [kod], [s], r, kont) });
       }
       return;
@@ -174,6 +175,7 @@ function generuj(c: Ctx, def: DefCyklu, rok: number, kandydaci?: string[][], dat
         for (let n = 0; n <= Math.min(def.maxGosp - 2, dod.length); n++) {
           const kk = [...zest, ...dod.slice(0, n)];
           if (oferty.some((o) => o.kraje.length === kk.length && o.kraje.every((x) => kk.includes(x)))) continue;
+          if (BEZ_WSPOLNEJ.some(([a, b]) => kk.includes(a) && kk.includes(b))) continue;
           const st = sprawdz(kk, proba >= 1);
           // wspólna oferta ma sens, gdy każdy wnosi obiekty
           if (st && kk.every((x) => ile(stadionyKraju(x), def.min * 0.8) >= 1)) oferty.push({ kraje: kk, st, ocena: ocena(c, def, rok, kk, st, r, kont) });
@@ -191,7 +193,8 @@ function generuj(c: Ctx, def: DefCyklu, rok: number, kandydaci?: string[][], dat
     }
     return { k: def.k, rok, kraje: wyb, data, real: 0, st: wyb.map((x) => stadionyKraju(x)[0]).filter(Boolean), auto: "brak", uw: "Turnieje grupowe w kilku krajach (gospodarz każdej grupy)." };
   }
-  for (let proba = kandydaci?.length ? 0 : 1; proba <= 4 && !oferty.length; proba++) { if (proba === 4) konfy = wszystkieKonf; zbuduj(proba); }
+  let uzyta = 0;
+  for (let proba = kandydaci?.length ? 0 : 1; proba <= 4 && !oferty.length; proba++) { if (proba === 4) konfy = wszystkieKonf; zbuduj(proba); uzyta = proba; }
   if (!oferty.length) { // ostateczność — najwięksi w konfederacji (nie powinno się zdarzyć)
     const k0 = pula(def, konfy).sort((a, b) => (stadionyKraju(b)[0]?.[2] ?? 0) - (stadionyKraju(a)[0]?.[2] ?? 0))[0];
     oferty.push({ kraje: [k0], st: stadionyKraju(k0), ocena: 0, budowa: true });
@@ -202,7 +205,8 @@ function generuj(c: Ctx, def: DefCyklu, rok: number, kandydaci?: string[][], dat
   const st = def.jeden ? zw.st.slice(0, 1) : zestawStadionow(def, kraje, r);
   const kand = oferty.slice(1).filter((o) => !o.kraje.some((x) => kraje.includes(x))).slice(0, def.jeden ? 2 : 3).map((o) => listaKrajow(o.kraje));
   const budowa = !def.jeden && ile(kraje.flatMap(stadionyKraju), def.min) < def.n;
-  return { k: def.k, rok, kraje, data, real: 0, miasto: def.jeden ? st[0]?.[1] : undefined, st, auto: autoDla(def, kraje), kand, uw: budowa ? "Kandydatura obejmuje budowę i rozbudowę stadionów." : undefined };
+  return { k: def.k, rok, kraje, data, real: 0, miasto: def.jeden || def.k === "io" ? st.find((x) => x[1])?.[1] : undefined, st, auto: autoDla(def, kraje), kand, uw: [uzyta === 2 && !def.grupy ? "Żaden kraj z kolejki nie spełnił wymogów — turniej wraca do niedawnego gospodarza." : uzyta >= 3 ? "Żadna kandydatura z konfederacji uprawnionych w rotacji nie spełniła wymogów — wyjątek od zasady rotacji." : "",
+    budowa ? "Kandydatura obejmuje budowę i rozbudowę stadionów." : ""].filter(Boolean).join(" ") || undefined, lag: uzyta >= 2 ? uzyta : undefined };
 }
 
 // ——— API bez stanu gry (tester, symulacja) ———

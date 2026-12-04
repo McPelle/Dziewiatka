@@ -6,7 +6,7 @@
 // Autorzy i redakcje — pula dziennikarzy klubu z generatora rozmów (każdy ma DNA, redakcje wyłącznie wymyślone).
 // Szczebel decyduje o mediach: Ekstraklasa — ogólnopolskie, IV liga — regionalne, klasy A–C — powiatowe/gminne.
 import { dziennikarzeKlubu, type Dziennikarz } from "../generatorRozmow/konferencja";
-import { wMiescie } from "../generatorRozmow/odmiana";
+import { nazwiskoP, wMiescie } from "../generatorRozmow/odmiana";
 import { dopKlubu, narzKlubu } from "../odmiana";
 import { tabelaLigi } from "../swiat";
 import type { StanGry, Wynik } from "../types";
@@ -17,9 +17,19 @@ export interface ArtykulGen { sezon: number; kolejka: number; gazeta: string; ty
 
 const nz = (s: StanGry, id?: string) => { const z = id ? s.zawodnicy[id] : undefined; return z ? `${z.imie} ${z.nazwisko}` : ""; };
 const nazw = (s: StanGry, id?: string) => (id ? s.zawodnicy[id]?.nazwisko ?? "" : "");
+/** Nazwisko w dopełniaczu („po golu Sadowskiego”); null, gdy odmiana niepewna — wtedy zdanie budujemy inaczej. */
+const nazwD = (s: StanGry, id?: string) => { const z = id ? s.zawodnicy[id] : undefined; return z ? nazwiskoP(z.nazwisko, "D") : null; };
+const gole = (n: number) => `${n} ${n === 1 ? "gol stracony" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "gole stracone" : "goli straconych"}`;
 const ligaKlubu = (s: StanGry, id: string) => s.ligi.find((l) => l.kluby.includes(id));
 const miejsce = (s: StanGry, id: string) => { const l = ligaKlubu(s, id); if (!l) return null; const t = tabelaLigi(s, l); const i = t.findIndex((w) => w.klubId === id); return i < 0 ? null : { m: i + 1, pkt: t[i].pkt, z: t.length }; };
 
+/** Miejsce w tabeli z doliczonym bieżącym wynikiem (tabela ligi aktualizuje się po całej kolejce). */
+function miejscePoMeczu(s: StanGry, id: string, pkt: number, bil: number) {
+  const l = ligaKlubu(s, id); if (!l) return null;
+  const t = tabelaLigi(s, l).map((w) => ({ id: w.klubId, pkt: w.pkt + (w.klubId === id ? pkt : 0), bil: (w.bz - w.bs) + (w.klubId === id ? bil : 0), bz: w.bz }));
+  t.sort((a, b) => b.pkt - a.pkt || b.bil - a.bil || b.bz - a.bz);
+  const i = t.findIndex((w) => w.id === id); return i < 0 ? null : { m: i + 1, pkt: t[i].pkt, z: t.length };
+}
 /** Autor artykułu: dziennikarz z puli klubu (stały dla klubu i szczebla) — rotuje co kolejkę. */
 function autor(s: StanGry, r: Los): Dziennikarz | null {
   try { const p = dziennikarzeKlubu(s); return p.length ? p[Math.floor(r() * p.length)] : null; } catch { return null; }
@@ -72,11 +82,11 @@ const TYTULY = {
   zwyciestwo: ["{MY} lepszy od {RYW_D}", "Trzy punkty zostają {GDZIE}", "Ważna wygrana {MY_D}", "{MY} wygrywa z {RYW_N}", "Komplet punktów dla {MY_D}", "Zasłużone zwycięstwo {MY_D}", "{W} i trzy punkty"],
   koncowka: ["Dramat w doliczonym czasie!", "Zwycięski gol w końcówce — {MY} wygrywa", "{KTO} w ostatnich minutach! {MY} górą", "Do ostatniego gwizdka. {W} po golu w końcówce"],
   zwrot: ["Z 0:1 na zwycięstwo! {MY} odwraca losy meczu", "Charakter! {MY} przegrywał, a wygrał {W}", "Pogoń zakończona sukcesem — {W} z {RYW_N}"],
-  hattrick: ["Hat-trick {KTO_D}! {MY} wygrywa {W}", "{KTO} trzy razy! Wieczór jednego aktora", "Klasyczny hat-trick i {W}"],
+  hattrick: ["Hat-trick! {KTO} i {W} dla {MY_D}", "{KTO} trzy razy! Wieczór jednego aktora", "Klasyczny hat-trick i {W}"],
   remis: ["Podział punktów", "Remis z {RYW_N}", "Ani to wygrana, ani porażka", "Po punkcie dla każdego", "{W} — sprawiedliwy remis?", "Remis, który niczego nie rozstrzyga"],
   remisZwrot: ["Uratowany punkt z {RYW_N}", "Pogoń dała remis {W}", "Punkt wyszarpany w końcówce"],
   porazka: ["Porażka z {RYW_N}", "Zabrakło niewiele", "{MY} bez punktów", "{RYW} zabiera punkty {GDZIE2}", "Gorzki wieczór dla {MY_D}", "{W}. Trzeba szybko się podnieść"],
-  blamaz: ["Blamaż! {MY} rozbity", "Czarny dzień {MY_D}", "{ONI} goli straconych — co się dzieje?", "Bolesna lekcja od {RYW_D}", "Klęska {MY_D}: {W}"],
+  blamaz: ["Blamaż! {MY} rozbity", "Czarny dzień {MY_D}", "{ONI_GOLE} — co się dzieje?", "Bolesna lekcja od {RYW_D}", "Klęska {MY_D}: {W}"],
   derby: ["Derby nasze! {MY} górą", "Derby dla {MY_D}! {W}", "Miasto należy do {MY_D}"],
   derbyP: ["Derby dla rywala. {W}", "Bolesna porażka w derbach", "Derby nie dla nas — {W}"],
 };
@@ -94,8 +104,8 @@ export function relacjaPoMeczu(s: StanGry, w: Wynik, derby: string | null): Arty
   const gdzieDom = wMiescie(moj.miasto) ?? "na naszym stadionie";
   const m: Record<string, string> = {
     MY: moj.nazwa, MY_D: dopKlubu(moj.nazwa), RYW: ryw, RYW_D: dopKlubu(ryw), RYW_N: narzKlubu(ryw), RYW_B: ryw,
-    W: `${my}:${oni}`, ONI: String(oni), GDZIE: gdzieDom, GDZIE2: dom ? gdzieDom : (wMiescie(rywK?.miasto ?? "") ?? "u siebie"),
-    KTO: nazw(s, pb.decydujacy?.kto ?? pb.hattrick), KTO_D: nazw(s, pb.hattrick),
+    W: `${my}:${oni}`, ONI: String(oni), ONI_GOLE: zdanie(gole(oni)), GDZIE: gdzieDom, GDZIE2: dom ? gdzieDom : (wMiescie(rywK?.miasto ?? "") ?? "u siebie"),
+    KTO: nazw(s, pb.hattrick ?? pb.decydujacy?.kto),
   };
   const kat: keyof typeof TYTULY =
     derby && roz > 0 ? "derby" : derby && roz < 0 ? "derbyP" :
@@ -110,26 +120,26 @@ export function relacjaPoMeczu(s: StanGry, w: Wynik, derby: string | null): Arty
   const strzelcy = [...pb.strz].map(([id, n]) => `${nazw(s, id)}${n > 1 ? ` ×${n}` : ""}`).filter(Boolean);
   const lead = `${derby ? `${derby}! ` : ""}${dom ? "Na własnym stadionie" : "Na wyjeździe"} ${moj.nazwa} ${roz > 0 ? "pokonał" : roz < 0 ? "przegrał z" : "zremisował z"} ${roz > 0 ? ryw : narzKlubu(ryw)} ${my}:${oni}.` +
     (strzelcy.length ? ` Bramki dla naszych: ${strzelcy.join(", ")}.` : "") +
-    (gwiazda ? ` Najlepszy na boisku: ${nz(s, gwiazda.id)} (nota ${gwiazda.ocenaMeczu?.toFixed(1)}).` : "");
+    (gwiazda ? ` Najlepszy na boisku: ${nz(s, gwiazda.id)} (nota ${gwiazda.ocenaMeczu?.toFixed(1).replace(".", ",")}).` : "");
   const tresc: string[] = [];
   if (pb.pierwszy) tresc.push(pb.pierwszy.nasz
-    ? wez(r, [`Wynik otworzył w ${pb.pierwszy.min}. minucie ${nz(s, pb.pierwszy.kto)}.`, `Pierwszy cios zadali nasi — w ${pb.pierwszy.min}. minucie trafił ${nazw(s, pb.pierwszy.kto)}.`, `Od ${pb.pierwszy.min}. minuty prowadziliśmy po golu ${nazw(s, pb.pierwszy.kto) || "naszego zawodnika"}.`])
+    ? wez(r, [`Wynik otworzył w ${pb.pierwszy.min}. minucie ${nz(s, pb.pierwszy.kto)}.`, `Pierwszy cios zadali nasi — w ${pb.pierwszy.min}. minucie trafił ${nazw(s, pb.pierwszy.kto)}.`, nazwD(s, pb.pierwszy.kto) ? `Od ${pb.pierwszy.min}. minuty prowadziliśmy po golu ${nazwD(s, pb.pierwszy.kto)}.` : `Prowadzenie od ${pb.pierwszy.min}. minuty — strzelcem ${nz(s, pb.pierwszy.kto)}.`])
     : wez(r, [`Zaczęło się źle — w ${pb.pierwszy.min}. minucie gola stracił nasz zespół.`, `Pierwszy gol padł dla ${dopKlubu(ryw)} (${pb.pierwszy.min}. min).`, `Rywal otworzył wynik w ${pb.pierwszy.min}. minucie.`]));
   else tresc.push(wez(r, ["Bramek nie było, ale emocji nie brakowało.", "Dużo walki w środku pola, mało sytuacji podbramkowych.", "Bramkarze mieli spokojne popołudnie."]));
   if (pb.przegr && roz >= 0) tresc.push(wez(r, ["Drużyna pokazała charakter — przegrywała, a nie spuściła głów.", "Zmiany w przerwie odmieniły obraz gry.", "Pogoń za wynikiem dała efekt, trybuny poniosły zespół."]));
   if (pb.decydujacy && pb.decydujacy.min >= 85 && roz === 1) tresc.push(`Decydujący gol padł w ${pb.decydujacy.min}. minucie — strzelił ${nz(s, pb.decydujacy.kto)}.`);
-  if (pb.hattrick) tresc.push(`Trzy gole ${nz(s, pb.hattrick)} — takie mecze pamięta się latami.`);
+  if (pb.hattrick) tresc.push(`${nz(s, pb.hattrick)} trafił do siatki ${pb.strz.get(pb.hattrick) ?? 3} razy — takie mecze pamięta się latami.`);
   if (pb.czerwNasze.length) tresc.push(`Czerwoną kartkę obejrzał ${nz(s, pb.czerwNasze[0])} — ${roz >= 0 ? "mimo osłabienia wynik udało się utrzymać" : "w dziesiątkę było już bardzo trudno"}.`);
   else if (pb.czerwIch) tresc.push(`Rywal kończył w osłabieniu po czerwonej kartce.`);
   if (oni === 0 && my > 0) tresc.push(wez(r, ["Czyste konto — obrona zagrała bez zarzutu.", "Z tyłu zero, a to w tej lidze sztuka.", "Bramkarz mógł spokojnie oglądać grę z dystansu."]));
-  if (gwiazda && (gwiazda.ocenaMeczu ?? 0) >= 7.5) tresc.push(wez(r, [`Najwyższą notę w naszej redakcji dostaje ${nz(s, gwiazda.id)} (${gwiazda.ocenaMeczu?.toFixed(1)}).`, `${nz(s, gwiazda.id)} był wszędzie — ${gwiazda.ocenaMeczu?.toFixed(1)} w skali redakcji.`]));
+  if (gwiazda && (gwiazda.ocenaMeczu ?? 0) >= 7.5) tresc.push(wez(r, [`Najwyższą notę w naszej redakcji dostaje ${nz(s, gwiazda.id)} (${gwiazda.ocenaMeczu?.toFixed(1).replace(".", ",")}).`, `${nz(s, gwiazda.id)} był wszędzie — ${gwiazda.ocenaMeczu?.toFixed(1).replace(".", ",")} w skali redakcji.`]));
   const sr = seria(s);
   if (roz > 0 && sr.typ === "W") tresc.push(`To już ${sr.n + 1}. zwycięstwo z rzędu.`);
   else if (roz >= 0 && sr.typ === "bez") tresc.push(`Seria bez porażki trwa — ${sr.n + 1} meczów.`);
   else if (roz < 0 && sr.typ === "P") tresc.push(`${sr.n + 1}. porażka z rzędu — w szatni musi być poważna rozmowa.`);
   else if (roz > 0 && sr.typ === "P") tresc.push(`Koniec złej passy: po ${sr.n} porażkach znów jest powód do radości.`);
-  const msc = miejsce(s, s.mojKlub);
-  if (msc) tresc.push(msc.m === 1 ? `Po tej kolejce ${moj.nazwa} jest liderem (${msc.pkt} pkt).` : msc.m > msc.z - 3 ? `W tabeli wciąż strefa spadkowa — ${msc.m}. miejsce, ${msc.pkt} pkt.` : `W tabeli: ${msc.m}. miejsce, ${msc.pkt} pkt.`);
+  const msc = miejscePoMeczu(s, s.mojKlub, roz > 0 ? 3 : roz === 0 ? 1 : 0, my - oni);
+  if (msc) tresc.push(msc.m === 1 ? `Po tym meczu ${moj.nazwa} jest liderem z ${msc.pkt} pkt — przynajmniej do końca kolejki.` : msc.m > msc.z - 3 ? `W tabeli na razie strefa spadkowa: ${msc.m}. miejsce, ${msc.pkt} pkt.` : `Po tym meczu: ${msc.pkt} pkt i ${msc.m}. miejsce w tabeli (przed pozostałymi meczami kolejki).`);
   if (moj.poziom >= 6 && czy(r, 0.5)) tresc.push(wez(r, ["Przy linii jak zwykle komplet stałych bywalców, a kiełbaski z grilla rozeszły się do przerwy.", "Kibice dopisali, choć wiało tak, że flagi trzeba było trzymać we dwóch.", "Na trybunie zasiadł wójt — po meczu gratulował w szatni.", "Mecz obejrzało kilka pokoleń kibiców, od dziadków po trampkarzy."]));
   const a = autor(s, r);
   const gazeta = a?.redakcja ?? "redakcja lokalna";
@@ -146,9 +156,10 @@ export function zapowiedzMeczu(s: StanGry, o: { godz?: string; pogoda?: string }
   const mA = miejsce(s, s.mojKlub), mB = miejsce(s, rywId);
   const fA = formaDruzyny(s, s.mojKlub), fB = formaDruzyny(s, rywId);
   const h2h = (s.archiwumMeczow ?? []).filter((x) => x.rywal === ryw.nazwa);
-  const tytul = mA && mB && Math.abs(mA.m - mB.m) <= 2 && Math.min(mA.m, mB.m) <= 3 ? wez(r, [`Mecz na szczycie: ${moj.nazwa} – ${ryw.nazwa}`, `Hit kolejki ${dom ? wMiescie(moj.miasto) ?? "u nas" : wMiescie(ryw.miasto) ?? "na wyjeździe"}`])
+  const derbyMiasta = ryw.miasto === moj.miasto;
+  const tytul = derbyMiasta ? `Derby po sąsiedzku: ${dom ? `${moj.nazwa} – ${ryw.nazwa}` : `${ryw.nazwa} – ${moj.nazwa}`}` : mA && mB && Math.abs(mA.m - mB.m) <= 2 && Math.min(mA.m, mB.m) <= 3 ? wez(r, [`Mecz na szczycie: ${moj.nazwa} – ${ryw.nazwa}`, `Hit kolejki ${dom ? wMiescie(moj.miasto) ?? "u nas" : wMiescie(ryw.miasto) ?? "na wyjeździe"}`])
     : mA && mB && mA.m > mA.z - 3 && mB.m > mB.z - 3 ? `Mecz o sześć punktów: ${moj.nazwa} – ${ryw.nazwa}`
-    : wez(r, [`Przed meczem: ${dom ? `${moj.nazwa} – ${ryw.nazwa}` : `${ryw.nazwa} – ${moj.nazwa}`}`, `${zdanie(dom ? "u siebie" : "na wyjeździe")} z ${narzKlubu(ryw.nazwa)}`, `Zapowiedź kolejki: ${moj.nazwa} ${dom ? "podejmuje" : "jedzie do"} ${dom ? ryw.nazwa : ryw.miasto}`]);
+    : wez(r, [`Przed meczem: ${dom ? `${moj.nazwa} – ${ryw.nazwa}` : `${ryw.nazwa} – ${moj.nazwa}`}`, `${zdanie(dom ? "u siebie" : "na wyjeździe")} z ${narzKlubu(ryw.nazwa)}`, `Zapowiedź kolejki: ${moj.nazwa} ${dom ? `podejmuje ${ryw.nazwa}` : `w gościach u ${dopKlubu(ryw.nazwa)}`}`]);
   const ff = (f: string[]) => (f.length ? f.join("-") : "brak meczów");
   const lead = `${s.kolejka + 1}. kolejka${o.godz ? `, początek o ${o.godz}` : ""}. ${mA ? `${moj.nazwa}: ${mA.m}. miejsce (${mA.pkt} pkt)` : moj.nazwa}, ${mB ? `${ryw.nazwa}: ${mB.m}. miejsce (${mB.pkt} pkt)` : ryw.nazwa}.`;
   const tresc: string[] = [`Forma — ${moj.nazwa}: ${ff(fA)}; ${ryw.nazwa}: ${ff(fB)}.`];

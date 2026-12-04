@@ -108,7 +108,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Ruch Chorzów": ["#0f52ba", "#ffffff"],
   "GKS Katowice": ["#00205b", "#f0b323"],
   "GKS Tychy": ["#00205b", "#ffd200"],
-  "Pogoń Szczecin": ["#13184a", "#ffffff"],
+  "Pogoń Szczecin": ["#182844", "#7a1e30"], // granatowo-bordowe (audyt 4.12.2026; było granat-biel) — jak komplet domowy w stroje.ts
   "Świt Szczecin": ["#b0132b", "#ffffff"],
   "Jagiellonia Białystok": ["#d21f27", "#f6c700"],
   "Raków Częstochowa": ["#b0132b", "#ffffff"],
@@ -2406,11 +2406,12 @@ export function kolorKolizja(a: string, b: string): boolean {
 export const BARWY_WLASNE: Record<string, [string, string]> = {};
 export function barwyKlubu(nazwa: string): [string, string] {
   if (BARWY_WLASNE[nazwa]) return BARWY_WLASNE[nazwa];
-  const wpis = BARWY_KLUBOW[nazwa];
-  if (wpis) return wpis;
-  // Rezerwy („X II", „X III", „X 2") dziedziczą barwy pierwszego zespołu.
+  // Rezerwy („X II", „X III", „X 2") dziedziczą barwy pierwszego zespołu — przed własnym wpisem rezerw (audyt 4.12.2026:
+  // 139 wpisów rezerw miało barwy odczytane z innego herbu, np. Chojniczanka II w barwach Jaguara Gdańsk).
   const bezRezerw = nazwa.replace(/\s+(II|III|IV|2)\b/g, "").replace(/\s+/g, " ").trim();
   if (bezRezerw !== nazwa && BARWY_KLUBOW[bezRezerw]) return BARWY_KLUBOW[bezRezerw];
+  const wpis = BARWY_KLUBOW[nazwa];
+  if (wpis) return wpis;
   const zHerbu = BARWY_Z_HERBU[nazwa] ?? BARWY_Z_HERBU[bezRezerw]; // ostateczność: barwy z herbu klubu
   if (zHerbu) return zHerbu;
   for (const [re, para] of SLOWA_BARW) if (re.test(nazwa)) return para;

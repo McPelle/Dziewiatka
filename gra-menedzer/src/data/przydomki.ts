@@ -99,7 +99,7 @@ export const PRZYDOMKI: Record<string, string> = {
   "Stal Grudziądz": "Staleczka",
   "Unia Janikowo": "Duma Kujaw",
   // Małopolska (runda 2) — przydomki potwierdzone w źródłach
-  "BKS Bochnia": "Ekipa z Solnego Grodu",
+  // „BKS Bochnia” — usunięte „Ekipa z Solnego Grodu” (hasło kibiców, nie przydomek klubu; audyt 4.12.2026)
   "Kabel Kraków": "Kablarze",
   "Przebój Wolbrom": "Trójkolorowi",
   "Clepardia Kraków": "Cleosia",
@@ -196,23 +196,26 @@ export const PRZYDOMKI: Record<string, string> = {
   "Leśnik Słone": "Leśnicy",
   // Opolskie (runda 8) (runda 2) — przydomki potwierdzone w źródłach
   "Agra Zawada (k. Opola)": "Bociany",
-  "BKS Stal Bielsko-Biała": "Bialska Stal, Chłopcy z Południa, Wojownicy Południa",
-  "Beskid Skoczów": "Beskidowcy, Fanatycy Spod Kaplicy",
+  // Audyt 4.12.2026: z przydomków usunięte nazwy grup kibicowskich i ich hasła (np. „Fanatycy …”, „… Charaktery”, „Wojownicy
+  // Południa” — prawdziwe nazwy grup tylko na flagach), dawny sponsor (Podbeskidzie), określenie obraźliwe (Wołów) i nazwy
+  // regionów/miast zamiast klubu (Świdnica, Siewierz, Tarnowskie Góry). Pierwszy przydomek z listy trafia do komentarza i haseł.
+  "BKS Stal Bielsko-Biała": "Bialska Stal",
+  "Beskid Skoczów": "Beskidowcy",
   "Bielawianka Bielawa": "Biało-Niebiescy",
   "CKS Czeladź": "CeKSa, Rodowici Zagłębiacy, Czeladzianie",
   "Chojnowianka Chojnów": "Niebiesko-Biali",
   "Chrobry Głogów": "Chagiery, ChG, Chrobrasy",
   "Concordia Knurów": "Concordia, Biało-Zielono-Czarni, Duma Powiatu",
-  "GKS Katowice": "GieKSa, GieKSiarze, Szaleńcy z Bukowej",
+  "GKS Katowice": "GieKSa, GieKSiarze",
   "Szombierki Bytom": "Zieloni, Szombry, Szombierkorze",
-  "GKS Tychy": "Tyscy, Tyszanie, Królowie Śląska",
-  "Grunwald Ruda Śląska": "Zieloni, Zielona Armia, Duma Rudy Śląskiej",
-  "Gwarek Tarnowskie Góry": "Miasto gwarków, Srebrne miasto, Srebrna drużyna",
+  "GKS Tychy": "Tyscy, Tyszanie",
+  "Grunwald Ruda Śląska": "Zieloni, Duma Rudy Śląskiej",
+  "Gwarek Tarnowskie Góry": "Srebrna drużyna",
   "Góral 1956 Żywiec": "Górale, ZKS (Zbójnicki Klub Sportowy)",
   "Górnik 09 Mysłowice": "Kocina, Duma Mysłowic",
   "Górnik Piaski": "Duma Dzielnicy, Zielono-Czarni, KSG (KS Górnik)",
   "Górnik Pszów": "Zielono-Czarni",
-  "Górnik Wałbrzych": "Biało-Niebiescy, Władcy Sudetów",
+  "Górnik Wałbrzych": "Biało-Niebiescy",
   "MKS Myszków": "Niebiescy, Niebiesko-Biali",
   "Kryształ Stronie Śląskie": "Biało-Niebiescy, Ludzie z Kryształu",
   "Lechia Dzierżoniów": "Trójkolorowi",
@@ -220,29 +223,29 @@ export const PRZYDOMKI: Record<string, string> = {
   "Naprzód Rydułtowy": "Żółto-Czarni",
   "Nysa Kłodzko": "Duma Ziemi Kłodzkiej, Nysanie",
   "Nysa Zgorzelec": "Biało-Niebiescy, Nysunia, Duma Zgorzelca",
-  "WTS Odra Wodzisław Śląski": "Odrzańscy, Niebiesko-Czerwoni, Fanatycy Znad Granicy",
+  "WTS Odra Wodzisław Śląski": "Odrzańscy, Niebiesko-Czerwoni",
   "Odra Ścinawa": "Oderka",
-  "Olimpia Kowary": "Zielono-Biali, Fanatycy Znad Jedlicy",
-  "MKP Wołów": "Barachło, Woły",
+  "Olimpia Kowary": "Zielono-Biali",
+  "MKP Wołów": "Woły",
   "CKS Piast Cieszyn": "Stelaki, Trójkolorowi, Duma Śląska Cieszyńskiego",
   "Piast Gliwice": "Piastunki, Koguty, Niebiesko-Czerwoni",
   "Piast Nowa Ruda": "Piastowcy, Zielono-Biało-Czerwoni",
   "Piast Żmigród": "biało-czerwono-zieloni",
-  "Podbeskidzie Bielsko-Biała": "Górale, Ceramed, Bielszczanie",
+  "Podbeskidzie Bielsko-Biała": "Górale, Bielszczanie",
   "ZKS Polar Wrocław": "Polarowcy, Duma Psiego Pola, Duma Zakrzowa",
   "Polonia Bystrzyca Kłodzka": "Duma Miasta",
-  "Polonia Bytom": "Niebiesko-Czerwoni, Poloniści, Bytomskie Charaktery",
-  "Polonia-Stal Świdnica": "Chlory, Księstwo Świdnickie",
-  "Przemsza Siewierz": "Siewierzanie, Księstwo Siewierskie",
+  "Polonia Bytom": "Niebiesko-Czerwoni, Poloniści",
+  "Polonia-Stal Świdnica": "Chlory",
+  "Przemsza Siewierz": "Siewierzanie",
   "Rokita 1946 Brzeg Dolny": "Biało-Niebieskie Diabły, Fenole",
   "Ruch Radzionków": "Cidry, Ciderland",
   "Slavia Ruda Śląska": "KSS (Klub Sportowy Slavia), Slavioki, Rudziole",
   "Stal Chocianów": "Stalowcy",
-  "Trojan Lądek Zdrój": "Czerwono-Zieloni, Fanatycy z Gór, Sudeccy Górale",
+  "Trojan Lądek Zdrój": "Czerwono-Zieloni",
   "Unia Racibórz": "Duma Raciborza, Niebiesko-Biali",
   "Urania Ruda Śląska": "Mietlorze, Duma Kochłowic, Duma Rudy Śląskiej",
   "MRKS Czechowice-Dziedzice": "Walca",
-  "Warta Zawiercie": "Biało-Zieloni, Warciarze, Jurajscy Rycerze",
+  "Warta Zawiercie": "Biało-Zieloni, Warciarze",
   "Zagłębie Dąbrowa Górnicza": "Duma Dąbrowy Górniczej, Zagłębiacy",
   "Zagłębie Lubin": "Miedziowi, Zagłębiacy, Miedziano-Biało-Zieloni",
   "Zagłębie Wałbrzych": "Thorez, Thoreziacy, Zielono-Czarni",
@@ -260,10 +263,16 @@ export const PRZYDOMKI: Record<string, string> = {
   "1.FC Katowice": "eFCyj",
   // Runda 10 (slaB_dane) (runda 2) — przydomki potwierdzone w źródłach
   "Górnik Radlin": "Emma",
-  "GKS 62 Jastrzębie": "Jastrzębie, Górnicze Charaktery, Wojownicy z Południa",
+  "GKS 62 Jastrzębie": "Jastrzębie",
 };
 
 export function przydomek(nazwa: string): string | undefined {
   return PRZYDOMKI[nazwa];
+}
+/** Jeden przydomek do zdania (komentarz, przyśpiewka, oprawa): pierwszy z listy „Biało-Niebiescy, Władcy Sudetów”,
+ *  bez dopisku w nawiasie („ZKS (Zbójnicki Klub Sportowy)” → „ZKS”). Pełna lista — `przydomek()` (karta klubu). */
+export function przydomekGlowny(p: string | undefined): string | undefined {
+  const x = p?.split(",")[0].replace(/\s*\([^)]*\)\s*/g, " ").trim();
+  return x || undefined;
 }
 uzupelnij(PRZYDOMKI, PRZYDOMKI_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

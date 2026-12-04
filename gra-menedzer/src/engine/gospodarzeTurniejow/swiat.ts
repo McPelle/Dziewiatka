@@ -33,7 +33,7 @@ export function gospodarzeTurnieju<T extends DefGosp>(s: StanGry, d: T, uczestni
 const hasz = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; return h; };
 
 interface EdycjaSt { id: string; stadiony?: Stadion[]; otw?: string[]; gosp?: string[]; grupy: { n: string; d: string[] }[]; mecze: { a: string; b: string; d: string; f: string; st?: string; n?: 1 }[] }
-interface MeczSt { a: string; b: string; d: string; f: string; st?: string; n?: 1 }
+interface MeczSt { a: string; b: string; d: string; f: string; st?: string; n?: 1; real?: 1; dw?: string; ga?: number }
 
 /** Stadion meczu turnieju: finał na największym, półfinały na kolejnych, mecze gospodarza na jego obiektach, reszta
  *  rozłożona po stadionach. MŚ 2030: pierwszy mecz Urugwaju, Argentyny i Paragwaju u siebie (stulecie), potem teren neutralny. */
@@ -49,16 +49,22 @@ export function przydzielStadion(e: EdycjaSt, m: MeczSt): void {
     }
   }
   const fmt = (x: Stadion) => `${x[0]}, ${x[1]}`.replace(/, $/, "");
-  if (m.f === "finał") { m.st = fmt(st[0]); return; }
-  if (m.f === "półfinał") { const p = e.mecze.filter((x) => x.f === "półfinał").indexOf(m); m.st = fmt(st[Math.min(st.length - 1, 1 + Math.max(0, p))]); return; }
-  if (m.f === "mecz o 3. miejsce") { m.st = fmt(st[Math.min(st.length - 1, 3)]); return; }
   const h = hasz(`${e.id}|${m.d}|${m.a}|${m.b}`);
-  // mecz gospodarza (w jego kraju) — obiekty tego gospodarza
+  // stadion: finał na największym, półfinały na kolejnych, mecz o 3. miejsce na czwartym; mecz gospodarza — na jego obiektach
   const g = [m.a, m.b].find((x) => e.gosp?.includes(x) && !otw.includes(x));
   const wlasne = g ? st.filter((x) => x[3] === g) : [];
-  if (wlasne.length) { m.st = fmt(wlasne[h % wlasne.length]); return; }
-  // grupa — stały „region” turnieju (sąsiednie stadiony dla grupy), faza pucharowa — dowolny poza finałowym
-  const gi = e.grupy.findIndex((x) => x.d.includes(m.a) && x.d.includes(m.b));
-  const pula = st.length > 4 ? st.slice(1) : st;
-  m.st = fmt(gi >= 0 ? pula[(gi * 2 + (h % 2)) % pula.length] : pula[h % pula.length]);
+  let x: Stadion;
+  if (m.f === "finał") x = st[0];
+  else if (m.f === "półfinał") { const p = e.mecze.filter((y) => y.f === "półfinał").indexOf(m); x = st[Math.min(st.length - 1, 1 + Math.max(0, p))]; }
+  else if (m.f === "mecz o 3. miejsce") x = st[Math.min(st.length - 1, 3)];
+  else if (wlasne.length) x = wlasne[h % wlasne.length];
+  else {
+    // grupa — stały „region” turnieju (sąsiednie stadiony dla grupy), faza pucharowa — dowolny poza finałowym
+    const gi = e.grupy.findIndex((y) => y.d.includes(m.a) && y.d.includes(m.b));
+    const pula = st.length > 4 ? st.slice(1) : st;
+    x = gi >= 0 ? pula[(gi * 2 + (h % 2)) % pula.length] : pula[h % pula.length];
+  }
+  m.st = fmt(x);
+  // gospodarz w swoim kraju gra u siebie (przewaga własnego boiska w symulacji), także w fazie pucharowej
+  if (g && x[3] === g && !m.real && !m.dw && m.ga == null) { if (m.b === g) { m.b = m.a; m.a = g; } m.n = undefined; }
 }

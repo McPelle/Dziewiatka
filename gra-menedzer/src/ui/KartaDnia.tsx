@@ -11,6 +11,8 @@ import type { Intensywnosc, StanGry, Trening } from "../engine/types";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
 import { zl } from "./format";
+import { ZaproszeniaSparingu } from "./ZaproszeniaSparingu";
+import { odlegloscDrogowa } from "../data/miasta";
 
 /** Karta dnia (jak w Football Managerze): co się dzieje danego dnia i planowanie zajęć drużyny. */
 export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, odswiez }: {
@@ -24,6 +26,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
   const [graja, setGraja] = useState<"rezerwowi" | "mieszany" | "pierwszy">("rezerwowi");
   const [intens, setIntens] = useState<Intensywnosc>("normalny");
   const [kom, setKom] = useState<string | null>(null);
+  const [ileKlubow, setIleKlubow] = useState(40);
   if (!data) return null;
   const plan = planNa(s, data);
   const przeszly = data < new Date(dzis.getFullYear(), dzis.getMonth(), dzis.getDate());
@@ -71,8 +74,9 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                       const q = szukaj.trim().toLowerCase();
                       const lista = Object.values(s.kluby).filter((k) => k.id !== moj.id && !k.pozaLiga && !k.wycofany
                         && (q ? k.nazwa.toLowerCase().includes(q) || k.miasto.toLowerCase().includes(q)
-                          : filtr === "moja" ? k.poziom === moj.poziom : filtr === "wyzej" ? k.poziom < moj.poziom && k.poziom >= moj.poziom - 3 : filtr === "nizej" ? k.poziom > moj.poziom : filtr === "region" ? Math.abs(k.poziom - moj.poziom) <= 2 && !k.pozaPiramida : true))
-                        .sort((a, b) => a.poziom - b.poziom || a.nazwa.localeCompare(b.nazwa, "pl")).slice(0, 40);
+                          : filtr === "moja" ? k.poziom === moj.poziom : filtr === "wyzej" ? k.poziom < moj.poziom && k.poziom >= moj.poziom - 3 : filtr === "nizej" ? k.poziom > moj.poziom : filtr === "region" ? Math.abs(k.poziom - moj.poziom) <= 4 && !k.pozaPiramida && (k.woj === moj.woj || !k.woj || !moj.woj) && (odlegloscDrogowa(moj.miasto, k.miasto, moj.woj, k.woj) || 60) <= 120 : true))
+                        .sort((a, b) => a.poziom - b.poziom || a.nazwa.localeCompare(b.nazwa, "pl"));
+                      const wszystkich = lista.length; lista.splice(ileKlubow);
                       const zapros = (id: string) => {
                         const r = s.kluby[id];
                         if (wOkresie) { const b = zaplanujSparing(s, r.nazwa, "klub", idxOkresu); setKom(b ?? `Zaplanowano sparing z ${narzKlubu(r.nazwa)}.`); setRodzaj(null); odswiez(); return; }
@@ -99,6 +103,8 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                             {([["rezerwowi", "Grają rezerwowi"], ["mieszany", "Skład mieszany"], ["pierwszy", "Pierwszy skład"]] as const).map(([g, n]) => <Pressable key={g} onPress={() => setGraja(g)} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, graja === g && st.chipAktywny]}><Text style={{ color: graja === g ? K.naZlocie : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}
                           </View>
                           <Text style={[st.maly, { marginTop: 4 }]}>Kluby grają ligę w weekend — najłatwiej umówić sparing od wtorku do czwartku. Wyżej notowani mogą żądać gaży, daleki wyjazd kosztuje.</Text>
+                          <ZaproszeniaSparingu s={s} data={data} dzis={dzis} uSiebie={uSiebie} graja={graja} odswiez={odswiez} komunikat={setKom} />
+                          <Text style={[st.naglowek, { marginTop: 10 }]}>…albo zaproś jeden klub od razu</Text>
                         </>)}
                         {lista.map((k) => (
                           <Pressable key={k.id} onPress={() => zapros(k.id)} style={[st.wiersz, { gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
@@ -107,6 +113,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                             <Text style={{ color: M.akcent, fontWeight: "800", fontSize: 12 }}>Zaproś ›</Text>
                           </Pressable>))}
                         {!lista.length && <Text style={st.maly}>Brak klubów dla tego filtra.</Text>}
+                        {wszystkich > lista.length && <Pressable style={[st.przyciskMaly, { marginTop: 6, alignSelf: "flex-start" }]} onPress={() => setIleKlubow(ileKlubow + 60)}><Text style={st.przyciskMalyTekst}>Pokaż więcej ({wszystkich - lista.length})</Text></Pressable>}
                       </>);
                     })() : (
                     <Pressable style={[st.przycisk, { marginHorizontal: 0 }]} onPress={() => ustaw(rodzaj === "trening" ? { rodzaj, fokus, intens } : { rodzaj })}>

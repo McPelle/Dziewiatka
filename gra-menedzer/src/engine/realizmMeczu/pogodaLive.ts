@@ -13,7 +13,8 @@ import { pilkaMeczu } from "../pilki";
 import { Los } from "../generatorSwiata/los";
 import type { Komentarz, MeczLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
-import type { PogodaLive, StanRealizmu } from "./typy";
+import type { OprawaSzczebla, PogodaLive, StanRealizmu } from "./typy";
+import { dopKlubu } from "../odmiana";
 
 /** Ustala pogodę meczu (raz; przechowywana w m.realizm.pogoda). */
 export function pogodaLive(s: StanGry, m: MeczLive, R: StanRealizmu): PogodaLive | undefined {
@@ -56,7 +57,7 @@ export function mnoznikPogody(m: MeczLive, pw: PogodaLive | undefined): [number,
 const nazwaKl = (s: StanGry, m: MeczLive, st: "dom" | "gosc") => s.kluby[(st === "dom" ? m.dom : m.gosc).klubId]?.nazwa ?? "";
 
 /** Wpisy pogodowe do relacji w bieżącej minucie (rzadkie, max ok. 5 na mecz). */
-export function wpisyPogody(s: StanGry, m: MeczLive, R: StanRealizmu, minTxt: string): Komentarz[] {
+export function wpisyPogody(s: StanGry, m: MeczLive, R: StanRealizmu, minTxt: string, op?: OprawaSzczebla): Komentarz[] {
   const pw = R.pogoda; if (!pw || m.karne) return [];
   const out: Komentarz[] = [];
   const raz = (k: string) => { if (R.uzyte.includes(k)) return false; R.uzyte.push(k); return true; };
@@ -87,20 +88,21 @@ export function wpisyPogody(s: StanGry, m: MeczLive, R: StanRealizmu, minTxt: st
   // w trakcie: rzadkie migawki (szansa na minutę) — tylko w czasie gry
   if (m.min > 3 && !m.koniec && L.szansa(0.035)) {
     const st: "dom" | "gosc" = L.szansa(0.5) ? "dom" : "gosc";
-    const klub = nazwaKl(s, m, st);
+    const klub = dopKlubu(nazwaKl(s, m, st)); // dopełniacz: „obrońca Jagiellonii”, „podanie Avii”
+    const tv = op ? op.grafika === "pelna" || op.grafika === "regionalna" || op.grafika === "stream" : true;
     const ev: Record<string, string[]> = {
       deszcz: [`💦 Piłka staje w kałuży przed polem karnym — obrońca ${klub} ratuje się wybiciem na aut.`, `💦 Poślizg przy wślizgu — zawodnik ${klub} sunie dwa metry po mokrej trawie.`, `💦 Mokra piłka wyślizguje się bramkarzowi z rąk, na szczęście dla niego do boku.`],
       sztorm: [`🌊 Podmuch zatrzymuje wybicie bramkarza w powietrzu — piłka spada na 30. metrze.`, `🌊 Wiatr porywa reklamę zza bramki, porządkowi gonią ją po bieżni.`],
       wiatr: [`🌬 Dośrodkowanie ${klub} zniesione przez wiatr — piłka ląduje za linią końcową.`, `🌬 Strzał z dystansu z wiatrem — piłka nabiera dziwnej rotacji, bramkarz broni na raty.`],
       snieg: [`❄️ Sypie coraz mocniej — gospodarze odśnieżają pole karne łopatami w trakcie przerwy w grze.`, `❄️ Piłka hamuje w śniegu, podanie ${klub} nie dochodzi do adresata.`],
       mroz: [`🥶 Twarda murawa — piłka odbija się wysoko, trudno ją opanować.`],
-      mgla: [`🌫 Mgła gęstnieje — z trybuny ledwo widać bramkę po drugiej stronie.`, `🌫 Komentator przyznaje, że akcję pod drugą bramką widzi tylko na monitorze.`],
+      mgla: [`🌫 Mgła gęstnieje — z trybuny ledwo widać bramkę po drugiej stronie.`, tv ? `🌫 Komentator przyznaje, że akcję pod drugą bramką widzi tylko na monitorze.` : `🌫 Kibice przy barierce dopytują się nawzajem, co się dzieje pod drugą bramką.`],
       upal: [`🥵 Krótka przerwa w grze — zawodnicy ${klub} łapią bidony przy linii.`, `🥵 Tempo wyraźnie spadło, w słońcu nikt nie ma siły na pressing.`],
     };
     const w = ev[pw.kod];
-    if (w && R.ilePogody < 6) dodaj(L.z(w));
+    if (w && R.ilePogody < 6) { const i = L.int(0, w.length - 1); if (raz(`pog:ev:${pw.kod}:${i}`)) dodaj(w[i]); } // każda migawka raz na mecz
     // mgła: przy gęstnieniu sędzia przerywa grę na kilka minut (zwyczajowy test widoczności między bramkami)
-    if (pw.kod === "mgla" && L.szansa(0.25) && raz("pog:mglaStop")) {
+    if (pw.kod === "mgla" && m.min >= 15 && L.szansa(0.25) && raz("pog:mglaStop")) {
       const ile = L.int(3, 7);
       m.dolicz[m.polowa >= 2 ? 1 : 0] += ile;
       dodaj(`🌫 Sędzia przerywa grę — z linii bramkowej nie widać drugiej bramki. Po ${ile} minutach mgła się podnosi i gra toczy się dalej; czas zostanie doliczony.`);

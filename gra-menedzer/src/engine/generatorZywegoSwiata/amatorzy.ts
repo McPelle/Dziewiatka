@@ -39,7 +39,7 @@ export function sprawyZawodnika(s: StanGry, z: Zawodnik, n: number): SprawaZycia
   const sk = skala(k.poziom); const out: SprawaZycia[] = [];
   const pol = Math.ceil(n / 2);
   // wyjazd do pracy za granicę: często od rundy wiosennej (wyjechał zimą i nie wrócił) albo na koniec sezonu
-  if (z.wiek >= 20 && z.wiek <= 36 && czy(r, 0.07 * sk)) {
+  if (z.wiek >= 20 && z.wiek <= 36 && czy(r, 0.06 * sk)) {
     const [kraj, wKraju, prace] = wez(r, KRAJE);
     const od = czy(r, 0.5) ? pol + zakres(r, 0, 1) : zakres(r, 2, n - 3);
     const dl = zakres(r, 2, 8);
@@ -55,7 +55,7 @@ export function sprawyZawodnika(s: StanGry, z: Zawodnik, n: number): SprawaZycia
     const od = zakres(r, 0, n - 1);
     out.push({ zawodnikId: z.id, rodzaj: "dziecko", od, do: od, powod: "narodziny dziecka", zapowiedz: `👶 ${nazwisko(z)} został tatą! W ten weekend zostaje z rodziną — szatnia już zbiera na prezent.` });
   }
-  if (z.wiek >= 19 && czy(r, 0.05 * sk)) {
+  if (z.wiek >= 19 && czy(r, 0.04 * sk)) {
     const od = zakres(r, 0, n - 3); const dl = zakres(r, 2, 5);
     out.push({ zawodnikId: z.id, rodzaj: "soboty", od, do: Math.min(n - 1, od + dl - 1), powod: wez(r, PRACA_SOBOTY), zapowiedz: "", tylkoSobota: true });
   }

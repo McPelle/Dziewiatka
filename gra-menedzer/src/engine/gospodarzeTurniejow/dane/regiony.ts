@@ -21,6 +21,12 @@ export const REGIONY: string[][] = [
   ["NZL", "FIJ", "SAM", "TGA"], ["FIJ", "VAN", "SOL", "PNG", "NCL"], ["TAH", "COK", "SAM"],
 ];
 
+/** Pary, które nie składają wspólnych kandydatur (spory, brak stosunków, zamknięte granice) — generator ich nie łączy. */
+export const BEZ_WSPOLNEJ: [string, string][] = [
+  ["CHN", "JPN"], ["CHN", "KOR"], ["SRB", "KOS"], ["SRB", "CRO"], ["SRB", "BIH"], ["SRB", "ALB"], ["ALB", "MKD"], ["ARM", "AZE"], ["TUR", "CYP"], ["MAR", "ALG"],
+  ["IND", "PAK"], ["IRQ", "SYR"],
+];
+
 /** AFC: strefy rotacji Pucharu Azji (Zachód: Azja Zachodnia, Centralna, Południowa; Wschód: Azja Wschodnia i ASEAN + Australia). */
 export const AFC_WSCHOD = new Set(["JPN", "KOR", "CHN", "PRK", "HKG", "TPE", "MAC", "MNG", "GUM", "THA", "VIE", "MAS", "IDN", "SGP", "PHI", "MYA", "CAM", "LAO", "BRU", "TLS", "AUS"]);
 

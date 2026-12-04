@@ -30,7 +30,11 @@ export interface OdpowiedzSparingu {
 export interface ZaproszenieSparingu {
   id: string; data: string; // rrrr-mm-dd terminu sparingu
   uSiebie: boolean; graja: "rezerwowi" | "mieszany" | "pierwszy";
-  zasieg: string; wyslano: number; odpowiedzi: OdpowiedzSparingu[];
+  zasieg: string; zagraniczni?: boolean;
+  wyslano: number; // licznikDni rozesłania
+  dzienSparingu: number; // licznikDni terminu (po nim zaproszenie wygasa)
+  odpowiedzi: OdpowiedzSparingu[];
+  rozeslano?: number; bezOdpowiedzi?: number;
   wybrany?: string; zamkniete?: boolean;
 }
 
@@ -54,4 +58,6 @@ export interface StanPoprawek {
   /** dni (licznikDni) przedłużenia testów — raz na zawodnika */
   testyPrzedluzone: string[];
   licznik: number;
+  /** Migracja: nazwy sponsorów z dawnych pul już podmienione. */
+  nazwyOdswiezone?: boolean;
 }

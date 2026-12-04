@@ -34,8 +34,24 @@ export function zglosAwarie() { awariaSilnika = true; powiadom(); }
 const WLASNE = new Map<string, WlasnyGlos>();
 export function ustawWlasnyGlos(kto: string, g: WlasnyGlos | undefined) { if (g) WLASNE.set(kto, g); else WLASNE.delete(kto); powiadom(); }
 export const wlasnyGlos = (kto: string | undefined) => (kto ? WLASNE.get(kto) : undefined);
-/** Wołane po wczytaniu gry / zmianie trenera: przenosi głos trenera ze stanu gry. */
-export function zarejestrujGlosyZeStanu(s: { trener?: string; glosTrenera?: WlasnyGlos }) { if (s.trener) ustawWlasnyGlos(s.trener, s.glosTrenera); }
+// osoby znane ze stanu gry (kto → DNA, wiek, region): głos spójny z wyglądem 3D i z pochodzeniem
+export interface OsobaGlosu { dna?: number; wiek?: number; region?: string }
+const OSOBY = new Map<string, OsobaGlosu>();
+export const osobaGlosu = (kto: string | undefined) => (kto ? OSOBY.get(kto) : undefined);
+type StanLuzny = { trener?: string; trenerDna?: number; trenerMiasto?: string; glosTrenera?: unknown; mojKlub?: string; kluby?: Record<string, { zawodnicy?: string[]; przynaleznosc?: { woj?: string }; miasto?: string } | undefined>; zawodnicy?: Record<string, { imie?: string; nazwisko?: string; wiek?: number; dna?: number } | undefined> };
+/** Wołane po wczytaniu gry (zapis.ts) i z ekranu generatora: głos trenera gracza (własny lub z jego DNA) i DNA zawodników
+ *  własnej kadry (mow() dostaje zwykle tylko imię i nazwisko). */
+export function zarejestrujGlosyZeStanu(s: StanLuzny) {
+  if (!s) return;
+  const k = s.mojKlub ? s.kluby?.[s.mojKlub] : undefined;
+  const region = k?.przynaleznosc?.woj ?? k?.miasto;
+  if (s.trener) { ustawWlasnyGlos(s.trener, s.glosTrenera as WlasnyGlos | undefined); OSOBY.set(s.trener, { dna: s.trenerDna, region: s.trenerMiasto ?? region }); }
+  for (const id of k?.zawodnicy ?? []) {
+    const z = s.zawodnicy?.[id]; if (!z?.imie || !z.nazwisko) continue;
+    const o: OsobaGlosu = { dna: z.dna, wiek: z.wiek, region };
+    OSOBY.set(id, o); OSOBY.set(`${z.imie} ${z.nazwisko}`, o); OSOBY.set(z.imie + z.nazwisko, o);
+  }
+}
 
 const SLUCH = new Set<() => void>();
 export function subskrybujGlosy(f: () => void) { SLUCH.add(f); return () => { SLUCH.delete(f); }; }

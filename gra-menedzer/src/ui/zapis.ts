@@ -1,3 +1,5 @@
+import { zarejestrujGlosyZeStanu } from "./glosy/stan";
+import { migrujPrzepisyPzpn } from "../engine/przepisyPzpn/typy";
 import { ZMIANY_NAZW_SPONSOROW } from "../engine/sezon";
 import { migrujRynek } from "../engine/generatorRynku";
 import { pamiecTransmisji } from "../engine/generatorTransmisji";
@@ -27,6 +29,7 @@ import { migrujEkonomie } from "../engine/generatorFinansow";
 import { migrujZycieKlubu } from "../engine/generatorZyciaKlubu";
 import { migrujReprezentacje } from "../engine/generatorReprezentacji";
 import { migrujNazwyKlubow } from "../data/zmianyNazwKlubow";
+import { migrujPoprawkiGracza } from "../engine/poprawkiGracza/migracja";
 import { zapewnijPrzynaleznosc } from "../engine/generatorPrzynaleznosci";
 import { wczytajPrzynaleznosc } from "../data/przynaleznosc";
 import { wczytajFlagiKibicow } from "../engine/flagiRealne";
@@ -243,7 +246,10 @@ function przygotuj(s: StanGry): StanGry {
   krok("stadion miejscownik", () => { for (const k of Object.values(s.kluby ?? {})) if (k?.stadion === `Stadion Miejski w ${k.miasto}`) k.stadion = nazwaStadionuMiejskiego(k.miasto) ?? "Stadion Miejski"; }); // scripts/spojnosc: „w Strzyżów” → „w Strzyżowie”
   krok("epoka", () => { zapewnijEpoke(s); }); // generator epoki: sponsorzy lig (nazwy handlowe), barwy klubów założonych w trakcie gry (stare zapisy — pusty stan)
   krok("zycie klubu", () => { migrujZycieKlubu(s); }); // studio życia klubu: stan ludzi, decyzji i pamięci klubu gracza (stare zapisy — pusty stan)
-  krok("reprezentacje", () => { migrujReprezentacje(s); }); // generatorReprezentacji: kadry PZPN, rozgrywki i ranking (stare zapisy — stan od 1 lipca sezonu, dni do dziś po cichu)
+  krok("reprezentacje", () => { migrujReprezentacje(s); });
+  krok("poprawki gracza", () => { migrujPoprawkiGracza(s); }); // poprawkiGracza: stan (sieć skautów, zaproszenia na sparingi, księga sponsorów), nazwy sponsorów bez podobieństwa do prawdziwych firm
+  krok("glosy", () => { zarejestrujGlosyZeStanu(s); }); // generator głosów (ui/glosy): głos trenera gracza (własny/z DNA) i DNA własnej kadry dla mow() // generatorReprezentacji: kadry PZPN, rozgrywki i ranking (stare zapisy — stan od 1 lipca sezonu, dni do dziś po cichu)
+  krok("przepisy pzpn", () => { migrujPrzepisyPzpn(s); }); // engine/przepisyPzpn: licencja, mecze przerwane, cennik, reforma PKR (stare zapisy — pusty stan)
   return s;
 }
 

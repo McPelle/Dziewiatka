@@ -1,0 +1,13 @@
+# CHECKLISTA — generator gospodarzy turniejów
+- [x] Znani gospodarze (stan wiedzy 4.12.2026) w `dane/znani.ts` z datą decyzji i źródłem w polu `zrodlo` (nigdy w UI); tester: każda znana edycja = dane.
+- [x] Wszystkie turnieje: MŚ, MŚ U-20/U-17, MŚ kobiet (+U-20/U-17 kobiet), Klubowe MŚ (+kobiet), IO, EURO (+kobiet), finały LN, ME U-21/U-19/U-17 (+U-19/U-17 kobiet), Superpuchar UEFA, finały LM/LE/LK, Copa América, Sudamericano Sub-20/Sub-17, Preolímpico, PNA (+U-23/U-20/U-17, CHAN), Puchar Azji (+U-23/U-20/U-17), Złoty Puchar, CONCACAF U-20/U-17, Puchar OFC, OFC U-19/U-16.
+- [x] Mini-turnieje eliminacji ME U-19/U-17 (gospodarz grupy) — `gospodarzMiniTurnieju` (zaplecze, bez krajów z zakazem, rzadziej poprzedni gospodarz).
+- [x] Rotacja: MŚ bez konfederacji dwóch poprzednich edycji, MŚ kobiet/IO bez poprzedniej; Copa — kolejka CONMEBOL; Puchar Azji — Zachód/Wschód; Złoty Puchar zawsze z USA; LM/LE/LK w różnych krajach.
+- [x] Wymogi infrastruktury z danych stadionów (Wikidane, `scripts/gospodarze-turniejow/pobierz_stadiony.py`); wspólne kandydatury sąsiadów (bez par skonfliktowanych); łagodzenie zasad oznaczone (`lag`, tekst w ogłoszeniu).
+- [x] Wyprzedzenie: MŚ 7 lat, MŚ kobiet 8, EURO 5, młodzież 1–3, MŚ U-17 blokami po 5 lat (jak Katar 2025–29).
+- [x] Deterministycznie z ziarna kariery, zapis w `s.gospodarzeTurniejow` (leniwie — stare zapisy działają; te same decyzje przy każdej kolejności zapytań).
+- [x] Awans z urzędu: wszyscy / najwyżej dwóch (EURO 2028) / brak (EURO 2032); eliminacje MŚ i EURO dostają gospodarzy (`autoG` w katalogu), PZPN — Polska-gospodarz awansuje z urzędu.
+- [x] Silnik: nazwa z gospodarzem, stadiony meczów (finał na największym), gospodarz u siebie (przewaga +90 Elo), MŚ 2030 — mecze stulecia w Ameryce Płd.
+- [x] Wiadomości gracza i kronika (wielkie turnieje i Polska); zakładka „Gospodarze” w Świecie reprezentacji; finały LM/LE/LK po 2029 z generatora.
+- [x] Tester `scripts/gospodarze-turniejow/tester.ts` (40 karier × 30 lat + świat 12 lat) — 0 błędów.
+- [ ] Gdy UEFA/FIFA ogłoszą kolejne decyzje (Klubowe MŚ 2029, EURO 2036, LN 2029, ME U-21 2029, Złoty Puchar 2027) — dopisać do `dane/znani.ts`.

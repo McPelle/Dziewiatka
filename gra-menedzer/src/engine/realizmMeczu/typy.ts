@@ -92,5 +92,7 @@ export interface AnalizaMeczu {
   kartkiSztabu?: KartkaSztabu[];
   /** sumy kontaktów z piłką (top zawodnicy) */
   kontakty: Record<string, number>;
+  /** kto zagrał (do podziału heatmap zawodników na drużyny) */
+  zagrali?: { dom: string[]; gosc: string[] };
   pogoda?: string; oprawa?: string;
 }

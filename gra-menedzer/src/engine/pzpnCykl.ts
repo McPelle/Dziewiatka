@@ -5,6 +5,7 @@ import { autoSklad, dostepny, skladZPlanu } from "./mecz";
 import { obsadaPoMeczu } from "./obsadaSedziowska";
 import { sedziowiePoKolejce } from "./generatorSedziow/cykl";
 import { zgloszeniePoKolejce, zgloszeniePrzedKolejka } from "./zgloszenie";
+import { przepisyPoKolejce } from "./przepisyPzpn";
 import type { StanGry } from "./types";
 
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
@@ -43,4 +44,5 @@ export function pzpnPoKolejce(s: StanGry) {
   obsadaPoMeczu(s, w, (t) => wiad(s, t));
   sedziowiePoKolejce(s, w, r); // generator sędziów: historia obsad (rotacja, bilans z arbitrem), ocena do rankingu kolegium
   zgloszeniePoKolejce(s);
+  przepisyPoKolejce(s, (t) => wiad(s, t)); // przepisy PZPN: licencja, kartki, mecz przerwany, cennik dnia meczowego
 }

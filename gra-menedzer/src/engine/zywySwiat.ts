@@ -1,59 +1,34 @@
 // Żywy świat wokół klubu: lokalna prasa (artykuł po każdym meczu), media społecznościowe kibiców, realne godziny
 // meczów wg szczebla, wyjazdy busem (koszt wg odległości, korki, awarie), dotacje z gminy dla klubów amatorskich.
-import { odlegloscDrogowa } from "../data/miasta";
 import { mediaRegionu } from "./region";
-import { MEDIA_KRAJOWE } from "./generatorSwiata/slowniki"; // media wymyślone (zasada gry: bez prawdziwych mediów)
-import { losInt, szansa, wybierz } from "./losuj";
+import { dataGry } from "./extranet";
+import { godzinaMeczuRealna, type GodzinaMeczu } from "./generatorZywegoSwiata/godziny";
+import { kosztBusa as kosztBusaGen, planWyjazdu } from "./generatorZywegoSwiata/podroz";
+import { relacjaPoMeczu } from "./generatorZywegoSwiata/prasa";
+import { hasz } from "./generatorZywegoSwiata/los";
 import type { StanGry, Wynik } from "./types";
 
-export interface Artykul { sezon: number; kolejka: number; gazeta: string; tytul: string; lead: string; ocena: number; gwiazda?: string }
+export interface Artykul { sezon: number; kolejka: number; gazeta: string; tytul: string; lead: string; ocena: number; gwiazda?: string; /** generator żywego świata: rodzaj, autor (dziennikarz z DNA), akapity */ rodzaj?: "relacja" | "zapowiedz" | "felieton"; autor?: string; tresc?: string[] }
 export interface Wpis { sezon: number; kolejka: number; autor: string; tekst: string; serca: number }
 
-const GAZETY = (s: StanGry, poziom: number) => { const m = mediaRegionu(s); return poziom <= 3 ? MEDIA_KRAJOWE.slice(0, 5) : poziom <= 5 ? [m.gazeta, m.portal, m.tv, m.radio] : [m.gazeta, m.portal, "tygodnik powiatowy", "profil gminy w sieci: wiadomości z gminy"]; };
-const nz = (s: StanGry, id?: string) => { const z = id ? s.zawodnicy[id] : undefined; return z ? `${z.imie} ${z.nazwisko}` : ""; };
 
-/** Godzina rozpoczęcia meczu wg szczebla, dnia i pory roku (realia polskich lig). */
-export function godzinaMeczu(s: StanGry, domId: string, kolejka: number, data: Date): { godz: string; wieczor: boolean } {
-  const k = s.kluby[domId]; const p = k?.poziom ?? 6;
-  let hId = 2166136261; for (let i = 0; i < domId.length; i++) hId = Math.imul(hId ^ domId.charCodeAt(i), 16777619) >>> 0; // SIL-063: FNV-1a ze znaków id (nie tylko długość)
-  const h = (hId + kolejka * 7 + s.sezon) % 97;
-  const zima = [10, 11, 2, 3].includes(data.getMonth() + 1);
-  const niedziela = data.getDay() === 0;
-  const opcje: string[] =
-    p === 1 ? ["15:00", "17:30", "20:15", "12:30"] :
-    p === 2 ? ["12:40", "15:00", "17:30", "20:00"] :
-    p === 3 ? ["13:00", "15:00", "17:00", "18:00"] :
-    p === 4 ? ["14:00", "15:00", "16:00", "17:00"] :
-    p === 5 ? (zima ? ["13:00", "14:00"] : ["15:00", "16:00", "17:00"]) :
-    p === 6 ? (zima ? ["13:00", "14:00"] : ["15:00", "16:00", "17:00"]) :
-    niedziela ? (zima ? ["11:00", "13:00"] : ["11:00", "13:00", "15:00", "16:00"]) : (zima ? ["13:00", "14:00"] : ["15:00", "16:00", "17:00"]);
-  let godz = opcje[h % opcje.length];
-  const oswietlenie = k?.oswietlenie ?? p <= 3;
-  if (!oswietlenie && Number(godz.slice(0, 2)) >= 17) godz = zima ? "13:00" : "16:00"; // bez masztów — mecz musi skończyć się za dnia
-  const zmrok = zima ? 16 : 19;
-  return { godz, wieczor: Number(godz.slice(0, 2)) + 1.8 >= zmrok };
+/** Godzina rozpoczęcia meczu wg szczebla, dnia, miesiąca (godzina urzędowa ZPN) i oświetlenia — generatorZywegoSwiata/godziny. */
+export function godzinaMeczu(s: StanGry, domId: string, kolejka: number, data: Date): GodzinaMeczu {
+  return godzinaMeczuRealna(s, domId, kolejka, data);
 }
 
-/** Wyjazd busem na mecz (kluby amatorskie i półzawodowe): koszt, czasem korek lub awaria (zmęczenie przed meczem). */
 /** Koszt busa na wyjazd w niższych ligach (tam i z powrotem): zł/km wg szczebla (bus, kierowca, paliwo, autostrada). */
-export function kosztBusa(poziom: number, km: number): number {
-  const stawka = poziom <= 4 ? 9 : poziom <= 6 ? 6 : 4.5;
-  return Math.round(km * 2 * stawka / 10) * 10;
-}
+export const kosztBusa = kosztBusaGen;
+/** Wyjazd na mecz (II liga i niżej): środek transportu, zbiórka, koszt, przygody po drodze — zmęczenie PRZED meczem
+ *  (wołane przed zagrajMecz). Deterministyczne (generatorZywegoSwiata/podroz). */
 export function wyjazdBusem(s: StanGry, domId: string): string | null {
-  const moj = s.kluby[s.mojKlub], dom = s.kluby[domId];
-  if (!dom || domId === s.mojKlub || moj.poziom <= 2) return null;
-  const km = odlegloscDrogowa(moj.miasto, dom.miasto, moj.woj, dom.woj);
-  if (!km || km < 5) return null;
-  const koszt = kosztBusa(moj.poziom, km);
-  moj.kasa -= koszt;
-  let tekst = `🚌 Wyjazd do ${dom.miasto} (${km} km): koszt busa ${koszt.toLocaleString("pl")} zł.`;
-  if (szansa(km > 120 ? 0.12 : 0.05)) {
-    const powod = wybierz(["korek na obwodnicy", "awaria busa — zastępczy przyjechał po godzinie", "objazd przez remont drogi", "zamknięty przejazd kolejowy"]);
-    for (const id of s.taktyka.sklad) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(40, z.kondycja - losInt(2, 5)); }
-    tekst += ` Po drodze: ${powod} — rozgrzewka w biegu, zawodnicy zmęczeni.`;
-  }
-  return tekst;
+  const moj = s.kluby[s.mojKlub];
+  if (!moj || !s.kluby[domId] || domId === s.mojKlub || moj.poziom <= 2) return null;
+  let godz = "15:00"; try { godz = godzinaMeczu(s, domId, s.kolejka, dataGry(s)).godz; } catch { /* domyślna */ }
+  const w = planWyjazdu(s, domId, godz); if (!w || w.km < 5) return null;
+  moj.kasa -= w.koszt;
+  if (w.zmeczenie) for (const id of s.taktyka.sklad) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(40, z.kondycja - w.zmeczenie); }
+  return w.tekst;
 }
 
 /** Artykuł w gazecie i wpisy kibiców po meczu Twojej drużyny. */
@@ -66,17 +41,12 @@ export function poMeczu(s: StanGry, w: Wynik, derby: string | null) {
   const roz = my - oni;
   const strzelcy = (w.zdarzenia ?? []).filter((z) => z.typ === "gol" && z.klubId === s.mojKlub).map((z) => z.zawodnikId);
   const gwiazda = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z?.ocenaMeczu).sort((a, b) => (b.ocenaMeczu ?? 0) - (a.ocenaMeczu ?? 0))[0];
-  const pozno = (w.zdarzenia ?? []).some((z) => z.typ === "gol" && z.min >= 85);
-  const tytul =
-    roz >= 3 ? wybierz([`Pogrom! ${moj.nazwa} rozbija ${rywal}`, `Koncert ${moj.nazwa}`, `${my}:${oni}! Kanonada w meczu z ${rywal}`]) :
-    roz > 0 ? (pozno ? wybierz(["Dramat w doliczonym czasie!", `Zwycięski gol w końcówce — ${moj.nazwa} wygrywa`]) : wybierz([`${moj.nazwa} lepszy od ${rywal}`, "Trzy punkty zostają w klubie", `Ważna wygrana ${moj.nazwa}`])) :
-    roz === 0 ? wybierz(["Podział punktów", `Remis z ${rywal}`, "Ani to wygrana, ani porażka"]) :
-    roz <= -3 ? wybierz([`Blamaż! ${moj.nazwa} rozbity`, "Czarny dzień", `${oni} goli straconych — co się dzieje?`]) :
-    wybierz([`Porażka z ${rywal}`, "Zabrakło niewiele", `${moj.nazwa} bez punktów`]);
-  const lead = `${derby ? `${derby}! ` : ""}${dom ? "Na własnym stadionie" : "Na wyjeździe"} ${moj.nazwa} ${roz > 0 ? "pokonał" : roz < 0 ? "przegrał z" : "zremisował z"} ${rywal} ${my}:${oni}.` +
-    (strzelcy.length ? ` Bramki: ${[...new Set(strzelcy)].map((id) => s.zawodnicy[id]?.nazwisko).join(", ")}.` : "") +
-    (gwiazda ? ` Najlepszy na boisku: ${nz(s, gwiazda.id)} (nota ${gwiazda.ocenaMeczu?.toFixed(1)}).` : "");
-  const art: Artykul = { sezon: s.sezon, kolejka: s.kolejka, gazeta: wybierz(GAZETY(s, moj.poziom)), tytul, lead, ocena: Math.max(1, Math.min(10, Math.round(6 + roz * 1.2 + (Math.random() - 0.5) * 2))), gwiazda: gwiazda?.id };
+  let art: Artykul;
+  try { art = relacjaPoMeczu(s, w, derby); } catch {
+    art = { sezon: s.sezon, kolejka: s.kolejka, gazeta: "redakcja lokalna", tytul: roz > 0 ? `${moj.nazwa} wygrywa z ${rywal}` : roz < 0 ? `Porażka z ${rywal}` : `Remis z ${rywal}`, lead: `${moj.nazwa} – ${rywal} ${my}:${oni}.`, ocena: Math.max(1, Math.min(10, 6 + roz)), gwiazda: gwiazda?.id };
+  }
+  // IV liga – okręgówka: co druga relacja w mediach regionalnych województwa (nazwy wymyślone — engine/region.ts)
+  if (moj.poziom >= 4 && moj.poziom <= 6 && hasz(`media:${s.sezon}:${s.kolejka}`) % 2 === 0) { const m = mediaRegionu(s); art.gazeta = hasz(`media2:${s.kolejka}`) % 2 ? m.gazeta : m.portal; art.autor = undefined; }
   s.prasa = [art, ...(s.prasa ?? [])].slice(0, 40);
   // archiwum meczów klubu (bilans z rywalami, rekordy)
   (s.archiwumMeczow ??= []).push({ sezon: s.sezon, kolejka: s.kolejka, rywal: rywal, dom, my, oni, strzelcy: strzelcy.map((id) => s.zawodnicy[id]?.nazwisko ?? "") });

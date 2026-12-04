@@ -2,7 +2,7 @@
 // antysemityzm, homofobia, polityka, nawoływanie do przemocy), rodzaj gramatyczny klubu, dopełniacz miasta,
 // nazwy barw z kolorów HEX i krótka „trybunowa" nazwa klubu.
 import { dopKlubu, narzKlubu } from "../odmiana";
-import { przydomek } from "../../data/przydomki";
+import { przydomek, przydomekGlowny } from "../../data/przydomki";
 import type { Klub } from "../types";
 
 // ——— wulgaryzmy ———
@@ -143,7 +143,7 @@ export function liczNarz(n: number): string { return (["", "jednym", "dwoma", "t
 export const duza = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 export const D = (k: Klub) => dopKlubu(k.nazwa);
 export const N = (k: Klub) => narzKlubu(k.nazwa);
-export const przydomekKlubu = (k: Klub) => k.tozsamosc?.przydomek ?? przydomek(k.nazwa);
+export const przydomekKlubu = (k: Klub) => k.tozsamosc?.przydomek ?? przydomekGlowny(przydomek(k.nazwa)); // jeden przydomek do haseł i opraw
 /** Liczebnik z rzeczownikiem: 1 kibic, 3 kibiców? — tu tylko formy dla „lat”: 1 rok, 2–4 lata, 5+ lat. */
 export function lat(n: number): string { const j = n % 10, d = n % 100; return n === 1 ? "rok" : j >= 2 && j <= 4 && (d < 12 || d > 14) ? "lata" : "lat"; }
 export function lp(n: number, f1: string, f2: string, f5: string): string { const a = Math.abs(n), j = a % 10, d = a % 100; return a === 1 ? f1 : j >= 2 && j <= 4 && (d < 12 || d > 14) ? f2 : f5; }

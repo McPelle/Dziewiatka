@@ -21,7 +21,8 @@ export interface OcenaSedziego { kolejka: number; sedzia: string; rywal: string;
 export interface StanWydzialu { protesty: OkazjaProtestu[]; sedziowie: OcenaSedziego[]; zaleglosci: number; izba?: { zawodnik: string; decyzja: number }[]; zakazTransferow?: boolean }
 
 export const wydzial = (s: StanGry): StanWydzialu => ((s as unknown as { wydzial?: StanWydzialu }).wydzial ??= { protesty: [], sedziowie: [], zaleglosci: 0 });
-export const oplataProtestu = (poziom: number) => (poziom <= 1 ? 5000 : poziom <= 2 ? 3000 : poziom <= 4 ? 1500 : poziom <= 6 ? 500 : 300);
+// 1.–3. Liga: kaucja protestowa 1000 zł, zwracana po uwzględnieniu protestu; protest do 48 h po meczu (Regulamin 1., 2., 3. Ligi 2026/27 — VI/78, art. 3 ust. 12–13)
+export const oplataProtestu = (poziom: number) => (poziom <= 1 ? 5000 : poziom <= 4 ? 1000 : poziom <= 6 ? 500 : 300);
 export const oplataSkargi = (poziom: number) => (poziom <= 2 ? 2000 : poziom <= 4 ? 800 : 200);
 /** Czy klub ma zakaz transferów (Izba PZPN — zaległości wobec zawodników). */
 export const zakazTransferow = (s: StanGry) => !!wydzial(s).zakazTransferow;

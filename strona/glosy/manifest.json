@@ -1,0 +1,49 @@
+{
+ "wersja": 1,
+ "modele": {
+  "darkman": {
+   "plik": "darkman.onnx.gz",
+   "sr": 22050,
+   "plec": "M",
+   "inference": {
+    "noise_scale": 0.5,
+    "length_scale": 1.0,
+    "noise_w": 0.333
+   }
+  },
+  "gosia": {
+   "plik": "gosia.onnx.gz",
+   "sr": 22050,
+   "plec": "K",
+   "inference": {
+    "noise_scale": 0.5,
+    "length_scale": 1.0,
+    "noise_w": 0.333
+   }
+  }
+ },
+ "pliki": [
+  {
+   "nazwa": "darkman.onnx.gz",
+   "rozmiar": 14310937,
+   "sha256": "ec7388362fe45b8da8519862fc7bb54fe241dc86d034f4a0f33988d661677279"
+  },
+  {
+   "nazwa": "gosia.onnx.gz",
+   "rozmiar": 14216511,
+   "sha256": "661f2b6f40182a8a816e34fd0773a96e844e1abcfdbd28747507fe49b9ecd036"
+  },
+  {
+   "nazwa": "ort/ort-wasm-simd-threaded.wasm.gz",
+   "rozmiar": 3792479,
+   "sha256": "88c54205b36d2539db355fda334085465e837b71b777a2049c7973a69a17be1c"
+  },
+  {
+   "nazwa": "ort/ort.wasm.bundle.min.mjs",
+   "rozmiar": 77024,
+   "sha256": "51bd7168175767324ab0acfcfc4ca94a096a3826e3ebac9ccc4f195eb865f8dd"
+  }
+ ],
+ "rozmiar": 32396951,
+ "ort": "1.31.1"
+}

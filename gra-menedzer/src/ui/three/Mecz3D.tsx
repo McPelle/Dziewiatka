@@ -5,14 +5,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MeczR } from "../../engine/generatorReprezentacji";
 import { opaskaNaBoisku, przekazanieOpaski } from "../../engine/kapitanowie";
-import { zmianaGracza } from "../../engine/meczNaZywo";
+import { zmianaGracza, zmianaWstrzasnieniaGracza } from "../../engine/meczNaZywo";
+import { urazGlowyNaBoisku } from "../../engine/lista2Reszta/naZywo";
 import { reprZRodzajuR, type MeczOpis } from "../../engine/generatorNaszywek";
 import { stanReprezentacji } from "../../engine/generatorReprezentacji";
 import { kodKraju } from "../../engine/generatorSwiataReprezentacji";
 import type { NaszywkiProjektu } from "./wzorStroju";
 import type { RolaSztabuLawki } from "../../engine/generatorUbioru";
-import { lawka3d } from "../ubiorSztabu3d";
-import { regulaminLawki, rozgrywkiLawki, wyposazenieLawki } from "../../engine/generatorUbioru";
 import { dodajAkcesoriaSztabu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { strojeMeczuKadry } from "../reprezentacje/strojeKadryMecz";
 import { dzisiaj } from "../../engine/dzien";
@@ -376,6 +375,19 @@ transformed.x += ${snieg ? "sin(uCzas + aLos * 40.0) * 0.6" : "-mod(uCzas * 3.0 
         if (stary) rekawKapitana(sd, stary, false);
         rekawKapitana(sd, nowy, true);
       }
+    };
+    // 🤕 nad zawodnikiem z podejrzeniem wstrząśnienia mózgu (lista2Reszta: urazGlowyNaBoisku) — sprite z emoji, odświeżany co ~0,5 s
+    const wstrzTex = (() => { if (typeof document === "undefined") return null; const c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d"); if (!g) return null;
+      g.font = "72px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("🤕", 48, 54); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const wstrzZnaki = new Map<string, THREE.Sprite>(); let wstrzT = 0;
+    const aktualizujWstrzasnienia = (dtW: number) => {
+      wstrzT -= dtW;
+      if (wstrzT <= 0 && wstrzTex) {
+        wstrzT = 0.5; const ids = new Set(urazGlowyNaBoisku(m));
+        for (const [id, sp] of wstrzZnaki) if (!ids.has(id)) { scena.remove(sp); sp.material.dispose(); wstrzZnaki.delete(id); }
+        for (const id of ids) if (!wstrzZnaki.has(id)) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: wstrzTex, transparent: true, depthWrite: false })); sp.scale.setScalar(0.5); scena.add(sp); wstrzZnaki.set(id, sp); }
+      }
+      for (const [id, sp] of wstrzZnaki) { const p = postacie.get(id); sp.visible = !!p?.g.visible; if (p) sp.position.set(p.g.position.x, p.g.position.y + 2.3, p.g.position.z); }
     };
     // obsada wg szczebla (Konwencja Sędziowska PZPN): Ekstraklasa / 1. i 2. Liga — sędzia techniczny; niżej trójka sędziowska;
     // w klasach A–C, gdy ZPN deleguje tylko głównego, chorągiewki trzymają asystenci społeczni z klubów (w ubraniach klubowych).
@@ -1030,7 +1042,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       raf = requestAnimationFrame(petla);
       const teraz = performance.now(); const dtReal = Math.min(1, (teraz - ostatni) / 1000); ostatni = teraz; zapisKlatki(teraz);
       if (!stan.current.aktywny) return; // przerwa z szatnią 3D — jedna scena WebGL naraz
-      aktualizujOpaski();
+      aktualizujOpaski(); aktualizujWstrzasnienia(dtReal);
       let dt = Math.min(studio?.dtMaks ?? 0.05, dtReal); czas += dt; klatkaNr++; // studio: większy krok przy programowym renderze (zrzuty z gry, nie z tunelu)
       // auto-jakość z prawdziwego czasu klatki: najpierw głębia ostrości, potem bloom, cienie i rozdzielczość; z histerezą w górę
       fpsAcc += dtReal; fpsN++;
@@ -1877,7 +1889,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       losT: () => (losT > 0 ? +(LOS_CZAS - losT).toFixed(2) : null),
       opaskaTest: (rodzaj: "zmiana" | "czerwona") => {
         const sd = m.moja === "gosc" ? "gosc" : "dom", z = m[sd], stary = z.opaska; if (!stary) return null;
-        if (rodzaj === "zmiana") { const br = s.zawodnicy[stary]?.poz === "BR"; const w = z.lawka.find((x) => (s.zawodnicy[x]?.poz === "BR") === br); if (!w) return null; zmianaGracza(s, m, stary, w); }
+        if (rodzaj === "zmiana") { const br = s.zawodnicy[stary]?.poz === "BR"; const w = z.lawka.find((x) => (s.zawodnicy[x]?.poz === "BR") === br); if (!w) return null; if (m.zasady.wstrzasnienie && urazGlowyNaBoisku(m).includes(stary)) zmianaWstrzasnieniaGracza(s, m, stary, w); else zmianaGracza(s, m, stary, w); }
         else { z.czerwoni.push(stary); z.naBoisku = z.naBoisku.filter((x) => x !== stary); m.kartki.push({ min: m.min, klubId: z.klubId, id: stary, typ: "czerwona", opis: "test" } as (typeof m.kartki)[number]); przekazanieOpaski(s, z, stary, "czerwona", "test"); }
         const p = z.opaska ? postacie.get(z.opaska) : undefined;
         return { stary, nowy: z.opaska, prz: z.opaska ? s.zawodnicy[z.opaska]?.atrybuty?.prz : null, poz: p ? [p.g.position.x, p.g.position.z] : null };
@@ -1928,7 +1940,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     window.addEventListener("resize", resize); timery.push(setTimeout(resize, 50));
     gwizdek(false, 1);
     return () => {
-      anul = true; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); ro?.disconnect(); obs?.disconnect();
+      anul = true; cancelAnimationFrame(raf); wstrzTex?.dispose(); wstrzZnaki.forEach((sp) => sp.material.dispose()); window.removeEventListener("resize", resize); ro?.disconnect(); obs?.disconnect();
       timery.forEach(clearTimeout);
       cv.removeEventListener("pointerdown", pDol); cv.removeEventListener("pointermove", pRuch); cv.removeEventListener("pointerup", pGora); cv.removeEventListener("pointercancel", pGora);
       cv.removeEventListener("webglcontextlost", strataKontekstu);

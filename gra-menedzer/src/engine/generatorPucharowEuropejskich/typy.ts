@@ -85,6 +85,7 @@ export interface SezonUefa {
   przetworzono?: string;               // ostatni przetworzony dzień
   gotowy?: boolean;                    // sezon zakończony (finały rozegrane)
   mojKlub?: string;                    // klucz klubu gracza w tym sezonie (jeśli gra)
+  finaly?: Partial<Record<Rozg, { miasto: string; kraj: string; stadion: string; pojemnosc: number }>>; // gospodarze finałów po 2029 (engine/gospodarzeTurniejow)
   przesuniecia: string[];              // przesunięcia listy dostępu (obrońcy tytułów, nieparzyste liczby drużyn) — do UI/testów
   wyplacono?: Record<string, number>;  // ile premii (indeks w premie[k]) zaksięgowano już w kasie klubu gracza
   wyslano?: number;                    // ile wpisów dziennika przekazano do wiadomości gry

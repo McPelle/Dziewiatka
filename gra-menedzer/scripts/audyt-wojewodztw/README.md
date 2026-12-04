@@ -55,3 +55,26 @@ profilu; odrzucone artykuły o innym klubie i niewiarygodne pojemności). Wpisy 
   strefy terytorialne grup klasy okręgowej (albo klasy A, gdy okręgówka jest jedna) wg przydziału grup na ścieżkach (`t: "strefa"`);
   okręgówka z podokręgiem w nazwie („— łódzka (Łódź)”) daje podokręg. Gdy nazwy ścieżek niosą podokręg („Wielkopolskie — Piła / klasa B gr. I”, konfig
   generatora `podokregi`), mapa pokazuje prawdziwe podokręgi ZPN (powiat graniczny — większość klubów, bez dziur). Działa samo dla nowych województw.
+
+## Wielki audyt zgodności z rzeczywistością 2026/27 (10 województw ręcznych)
+
+Dolnośląskie, kujawsko-pomorskie, lubuskie, małopolskie, opolskie, podlaskie, pomorskie, śląskie, warmińsko-mazurskie,
+zachodniopomorskie (6 województw z generatora sprawdza `scripts/wojewodztwa` — etap `walidacja`).
+
+```bash
+cd gra-menedzer
+K=<katalog_roboczy>
+# 1. Źródło: wszystkie grupy IV liga → najniższa klasa z regiowyniki.pl (drużyny, kolejki, start rundy, wycofania)
+python3 -I scripts/audyt-wojewodztw/zgodnosc_pobierz.py $K [Podlaskie,Opolskie]
+# 2. Porównanie z grą: skład i liczba drużyn każdej grupy, duplikaty, nazwy lig, kalendarz (start jesieni wg szczebla),
+#    rok/pojemność/barwy/przydomek (zakresy i format), przyśpiewki (filtr treści), relacje kibiców; --zrzut → kluby_gry.json
+npx tsx scripts/audyt-wojewodztw/zgodnosc.ts $K [--woj Slaskie] [--json] [--zrzut [--okr]]
+# 3. Kluby IV/V ligi (i okręgówek z --okr) vs infoboksy pl.wikipedii (rok, barwy, pojemność) → wiki_rozbieznosci.txt
+python3 -I scripts/audyt-wojewodztw/zgodnosc_wiki.py $K
+```
+
+Wynik `zgodnosc.txt`: „✗” = błąd (liczba drużyn ≠ źródło, brak/nadmiar drużyny, inny szczebel, duplikat, kalendarz szczebla
+odbiega o > 3 dni od mediany 1. kolejek grup), „·” = uwaga do ręcznego przeglądu. Drużyny z tabeli źródła bez żadnego meczu
+(pauza/wpis techniczny) nie są błędem. Wycofania w trakcie sezonu (np. „X wycofał się po 4. kolejce”) są wypisywane jako
+uwagi — gra zaczyna sezon od składu z sierpnia. `wiki_rozbieznosci.txt` to lista do przeglądu, nie do automatycznego
+nadpisywania (Wikipedia bywa nieaktualna; rok reaktywacji ≠ rok założenia).
