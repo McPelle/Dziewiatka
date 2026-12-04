@@ -5,12 +5,25 @@ import type { Klub, StanGry } from "../types";
 import type { Naszywka, Rozgrywki } from "../generatorNaszywek/typy";
 import { zrodlo } from "../generatorNaszywek/zrodla";
 import { rokZalozenia } from "../../data/zalozenie";
+import { tabelePoprzednie } from "../generatorPucharow/centralny";
 
 type S = Pick<StanGry, "sezon" | "kluby"> & { trofeaKlubow?: StanGry["trofeaKlubow"] };
 
 /** Klub jest aktualnym mistrzem Polski (tytuł w poprzednim sezonie) — trofea z engine/nagrody. */
 export function aktualnyMistrzPolski(s: S, klubId: string): boolean {
-  return (s.trofeaKlubow?.[klubId] ?? []).some((t) => t.kod === "ekstraklasa-1" && t.sezon === s.sezon - 1);
+  if ((s.trofeaKlubow?.[klubId] ?? []).some((t) => t.kod === "ekstraklasa-1" && t.sezon === s.sezon - 1)) return true;
+  return mistrzZArchiwum(s) === klubId;
+}
+/** Pierwszy sezon kariery: tytuł z poprzedniego sezonu nie jest jeszcze trofeum gry — prawdziwy mistrz z archiwum tabel
+ *  (ta sama tabela, z której generator pucharów europejskich bierze mistrza do eliminacji LM). Gdy jakikolwiek klub ma już
+ *  trofeum mistrza za poprzedni sezon — liczą się wyłącznie trofea gry. */
+const pamiecMistrza = new WeakMap<object, { sezon: number; id: string | undefined }>();
+function mistrzZArchiwum(s: S): string | undefined {
+  if (Object.values(s.trofeaKlubow ?? {}).some((l) => l.some((t) => t.kod === "ekstraklasa-1" && t.sezon === s.sezon - 1))) return undefined;
+  const z = pamiecMistrza.get(s); if (z && z.sezon === s.sezon) return z.id;
+  let id: string | undefined;
+  try { const st = s as unknown as StanGry; if (st.ligi?.length) id = tabelePoprzednie(st, s.sezon).e[0]?.id; } catch { id = undefined; }
+  pamiecMistrza.set(s, { sezon: s.sezon, id }); return id;
 }
 /** Aktualny zdobywca STS Pucharu Polski (poprzedni sezon). */
 export function aktualnyZdobywcaPP(s: S, klubId: string): boolean {
