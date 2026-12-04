@@ -36,3 +36,15 @@ export function kluczLogoLigi(nazwa: string, poziom?: number): KluczLogo | null 
   if (w === "małopolskie") return iv ? "l4Mal" : "zpnMal"; // TEXOM Małopolska 4. Liga — własne logo
   return null;
 }
+
+/** Znak wojewódzkiego ZPN (oryginalne logo związku z assets/ligi) dla województwa — organizator PP na szczeblu ZPN i lig bez
+ *  własnego logo. Warmińsko-Mazurski: logo jego pucharu wojewódzkiego (WPP). */
+const ZNAK_ZPN: Record<string, KluczLogo> = {
+  "dolnośląskie": "zpnDol", "kujawsko-pomorskie": "zpnKp", "lubelskie": "zpnLbl", "lubuskie": "zpnLub", "łódzkie": "zpnLdz", "małopolskie": "zpnMal",
+  "mazowieckie": "zpnMaz", "opolskie": "zpnOpo", "podkarpackie": "zpnPkr", "podlaskie": "zpnPod", "pomorskie": "zpnPom", "śląskie": "zpnSla",
+  "świętokrzyskie": "zpnSwk", "warmińsko-mazurskie": "ppWm", "wielkopolskie": "zpnWlkp", "zachodniopomorskie": "zpnZach",
+};
+export function kluczZnakuZpn(woj: string | undefined, nazwaLigi?: string): KluczLogo | null {
+  const w = woj ?? (nazwaLigi ? wojLigi(nazwaLigi)?.[0] : undefined);
+  return (w && ZNAK_ZPN[w]) || null;
+}

@@ -36,6 +36,7 @@ import { uzupelnijFizyke } from "./silnikSymulacja/fizykaZagran";
 import { formacjaNaWynik, opisZmianyUstawienia } from "./silnikSymulacja/trenerMeczu";
 import { korektaGoliNaZywo } from "./silnikSymulacja/korekta"; // realizm: pogoda w symulacji, ławka, sędziowie, heatmapy
 import { losowanieKapitanow, losowanieKarnych, opaskaNaBoisku, przekazanieOpaski, rozmowcaZSedzia, type Losowanie } from "./kapitanowie";
+import { wMiejscowosci } from "./audyt2026/miejsce";
 import {
   aktorzyZDruzyny, budujAkcje, charakterTrenera, czasBronic, czasGonic, formy, golNieuznany, golUznanySporny, karnyPodyktowany, komentarzBledu, Los,
   minutyZmian, odpowiedzNaTaktyke, opisBleduBramkarza, przedstawTrenera, stylAkcjiTrenera, sytuacjaSporna, szansaBleduBramkarza, tekstGolaZRoznego,
@@ -203,7 +204,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
     return m;
   }
   const kd = s.kluby[domId], kg = s.kluby[goscId];
-  m.komentarz.unshift({ min: "0'", typ: "info", tekst: `Witamy! Obiekt: ${kd.stadion ?? `stadion w ${kd.miasto}`}. ${kd.nazwa} podejmuje ${kg.nazwa}. Ustawienia: ${m.dom.formacja} kontra ${m.gosc.formacja}.` });
+  m.komentarz.unshift({ min: "0'", typ: "info", tekst: `Witamy! Obiekt: ${kd.stadion ?? `stadion ${wMiejscowosci(kd.miasto)}`}. ${kd.nazwa} podejmuje ${kg.nazwa}. Ustawienia: ${m.dom.formacja} kontra ${m.gosc.formacja}.` });
   if (!m.var && bledySpalonego(s, poziom)) m.komentarz.unshift({ min: "0'", typ: "info", tekst: "🚩 ZPN delegował tylko sędziego głównego — przy liniach asystenci społeczni z obu klubów (sygnalizują wyłącznie auty, spalone ocenia sam arbiter)." });
   // R093 (Przepisy Gry, Przepis 4): kontrola sprzętu — biżuteria zabroniona, ochraniacze obowiązkowe; zawodnik dołącza po poprawie
   if (Math.random() < 0.04) {
@@ -1004,7 +1005,7 @@ export function okrzyk(s: StanGry, m: MeczLive, t: Okrzyk): string | null {
   { const poza = trenerPozaLawka(m); if (poza) return poza; } // czerwona kartka / zakaz ławki — z linii instruuje asystent
   if (m.okrzyk && m.okrzyk.do >= m.min) return "Zawodnicy jeszcze realizują poprzednie polecenie.";
   m.okrzyk = { typ: t, do: m.min + 10 };
-  m.komentarz.unshift({ min: `${m.min}'`, typ: "taktyka", tekst: `🗣 Trener ${s.trener ?? ""} krzyczy z linii: „${OKRZYKI[t].nazwa.replace(/^\S+\s/, "")}"` });
+  m.komentarz.unshift({ min: `${m.min}'`, typ: "taktyka", tekst: `🗣 Trener ${s.trener ?? ""} krzyczy z linii: „${OKRZYKI[t].nazwa.replace(/^\S+\s/, "")}”` });
   return null;
 }
 /** Mowa w szatni w przerwie — efekt zależy od wyniku (realnie: ochrzan działa, gdy przegrywasz; pochwała, gdy prowadzisz). */

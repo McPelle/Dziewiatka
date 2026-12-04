@@ -6,6 +6,7 @@ import { dorobekWKlubie, muzeumOdczyt } from "../muzeum";
 import type { Klub, StanGry } from "../types";
 import { hasz } from "./los";
 import type { Okazja } from "./typy";
+import { zKlubem } from "../odmiana";
 
 /** Numer meczu domowego klubu w sezonie i czy to pierwszy/ostatni mecz u siebie. */
 export function meczeDomowe(s: StanGry, k: Klub, kolejka: number): { pierwszy: boolean; ostatni: boolean; nr: number; ile: number } {
@@ -58,8 +59,8 @@ export function okazjeMeczu(s: StanGry, k: Klub, rywal: Klub, o: OpcjeOkazji = {
     out.push({ typ: "koniec_sezonu", opis: "ostatni mecz sezonu u siebie", waga: 0.5 });
   } else if (o.legenda && !o.wyjazd) out.push({ typ: "pozegnanie_legendy", opis: `pożegnanie legendy — ${o.legenda.imie} ${o.legenda.nazwisko}`, waga: 0.98, legenda: o.legenda });
   if (dm.pierwszy || kol === 0) out.push({ typ: "start_sezonu", opis: "pierwszy mecz sezonu", waga: 0.55 });
-  if (o.puchar) out.push({ typ: "puchar", opis: `mecz pucharowy z ${rywal.nazwa}`, waga: rywal.poziom < k.poziom ? 0.85 : 0.45, rywal: rywal.nazwa });
-  else if (rywal.poziom < k.poziom || ((rywal.renoma ?? 0) > 0.75 && (rywal.renoma ?? 0) > (k.renoma ?? 0) + 0.15)) out.push({ typ: "wielki_mecz", opis: `wielki mecz z ${rywal.nazwa}`, waga: 0.6, rywal: rywal.nazwa });
+  if (o.puchar) out.push({ typ: "puchar", opis: `mecz pucharowy ${zKlubem(rywal.nazwa)}`, waga: rywal.poziom < k.poziom ? 0.85 : 0.45, rywal: rywal.nazwa });
+  else if (rywal.poziom < k.poziom || ((rywal.renoma ?? 0) > 0.75 && (rywal.renoma ?? 0) > (k.renoma ?? 0) + 0.15)) out.push({ typ: "wielki_mecz", opis: `wielki mecz ${zKlubem(rywal.nazwa)}`, waga: 0.6, rywal: rywal.nazwa });
   if (hasz(`pam:${k.id}:${s.sezon}:${kol}`) % 40 === 0) out.push({ typ: "pamiec", opis: "pamięć zmarłego kibica", waga: 0.8 });
   out.push({ typ: "prezentacja", opis: "mecz ligowy — prezentacja barw", waga: 0.1 });
   return out.sort((a, b) => b.waga - a.waga);

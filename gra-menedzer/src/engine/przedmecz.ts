@@ -126,7 +126,7 @@ export function mowaPrzedMeczem(s: StanGry, m: MeczLive, t: MowaPrzed, opcje?: {
   const opisRoz = srRoz < 0.85 ? ` (część obcokrajowców zrozumiała tylko część — ${(s.tlumacze ?? []).length ? "tłumacze pomagali, ale nie przy każdym języku" : "przydałby się tłumacz albo kurs polskiego"})` : "";
   const opis0 = e >= 0.04 ? "Zawodnicy wychodzą nakręceni — w szatni aż zahuczało!" : e >= 0.02 ? "Mowa trafiła — drużyna skoncentrowana." : e >= 0 ? "Spokojnie przyjęte, bez wielkich emocji." : "Mowa nie trafiła — część zawodników zwiesiła głowy.";
   const opis = opis0 + opisRoz;
-  m.komentarz.unshift({ min: "0'", typ: "taktyka", tekst: `🗣 Szatnia przed meczem: „${MOWY_PRZED[t].nazwa}". ${opis}` });
+  m.komentarz.unshift({ min: "0'", typ: "taktyka", tekst: `🗣 Szatnia przed meczem: „${MOWY_PRZED[t].nazwa}”. ${opis}` });
   m.przedmecz = { ...(m.przedmecz ?? {}), mowa: t };
   return { efekt: e, opis, tekst, reakcje };
 }

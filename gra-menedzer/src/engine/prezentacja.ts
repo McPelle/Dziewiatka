@@ -5,6 +5,7 @@ import { jestDerby } from "./derby";
 import { jezykZawodnika, NAZWA_JEZYKA, polski, tlumaczDla, wypowiedz, type Kat } from "./jezyki";
 import type { Klub, StanGry, Zawodnik } from "./types";
 import { dopKlubu, zKlubu } from "./odmiana";
+import { wMiejscowosci } from "./audyt2026/miejsce";
 
 export type KtoMowi = "prezes" | "trener" | "zawodnik" | "tlumacz" | "dziennikarz" | "kibic" | "narrator";
 export interface LiniaPrezentacji { kto: KtoMowi; tekst: string; tlumaczenie?: string; glos?: string; akcja?: "podpis" | "zonglerka" | "herb" | "szalik" | "flesz" | "selfie" }
@@ -32,7 +33,7 @@ export function scenariuszPrezentacji(s: StanGry, z: Zawodnik, kwota?: number): 
   const rekord = (kwota ?? 0) > 0 && (kwota ?? 0) >= Math.max(20000, (k.kasa ?? 0) * 0.25);
   // prezes (czasem przekręca nazwisko)
   const przekret = Math.random() < 0.15 ? z.nazwisko.slice(0, -2) + (z.nazwisko.endsWith("ski") ? "cki" : "ak") : null;
-  out.push({ kto: "narrator", tekst: `📸 Sala konferencyjna ${k.stadion ?? `stadionu w ${k.miasto}`}. Ścianka z herbem, flesze, kamery lokalnej telewizji.`, akcja: "flesz" });
+  out.push({ kto: "narrator", tekst: `📸 Sala konferencyjna ${k.stadion ?? `stadionu ${wMiejscowosci(k.miasto)}`}. Ścianka z herbem, flesze, kamery lokalnej telewizji.`, akcja: "flesz" });
   out.push({ kto: "prezes", tekst: `Szanowni Państwo, z ogromną radością przedstawiam nowego zawodnika ${k.nazwa}: ${z.imie} ${przekret ?? z.nazwisko}!` });
   if (przekret) out.push({ kto: "narrator", tekst: `😅 Sala w śmiech — prezes poprawia się: „${z.nazwisko}, oczywiście ${z.nazwisko}!”` });
   if (rekord) out.push({ kto: "prezes", tekst: `To największy transfer w historii naszego klubu. Pokazujemy, że ${k.miasto} myśli poważnie o przyszłości.` });

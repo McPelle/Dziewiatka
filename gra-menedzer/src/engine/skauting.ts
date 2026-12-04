@@ -133,7 +133,7 @@ export function zakonczMisjeJesliCzas(s: StanGry): void {
   s.skauting = undefined;
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: regionalny
     ? `🔎 Lokalni skauci przejrzeli boiska województwa — ${ile} młodych talentów z regionu na liście. Zobacz Sztab → Talenty.`
-    : `🔎 Skaut wrócił z regionu „${region}" — odkryto ${ile} talentów. Zobacz Sztab → Talenty.` });
+    : `🔎 Skaut wrócił z regionu „${region}” — odkryto ${ile} talentów. Zobacz Sztab → Talenty.` });
   // sprzątanie watchlisty (trzymaj najlepsze 30 wg potencjału)
   s.odkryci = s.odkryci.filter((id) => s.zawodnicy[id] && !s.zawodnicy[id].klubId); // podpisani (u nas lub gdzie indziej) schodzą z listy
   if (s.odkryci.length > 30) {
@@ -419,7 +419,7 @@ function zakonczMisjeFiltr(s: StanGry): void {
     const opis = `${f.pozycje?.length ? f.pozycje.map((p) => ETYKIETA_POZ[p]).join(", ") : f.pozycja === "dowolna" ? "wszystkie pozycje" : ETYKIETA_POZ[f.pozycja]}, ${f.wiekOd}–${f.wiekDo} l.`;
     s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: znalezieni.length
       ? `🔎 Raport ${sk ? `skauta ${sk.imie} ${sk.nazwisko}` : "skauta"} (${region}, ${f.cel === "kluby" ? "zawodnicy z klubów" : f.cel === "wolni" ? "wolni zawodnicy" : "talenty"}: ${opis}) — ${znalezieni.length} nazwisk. Najciekawszy: ${najl.imie} ${najl.nazwisko}. Sztab → Skauting → Raporty.`
-      : `🔎 Skaut wrócił z „${region}" (${opis}) — nikt nie spełnił kryteriów. Poluzuj filtr (wiek, OVR, cena).` });
+      : `🔎 Skaut wrócił z „${region}” (${opis}) — nikt nie spełnił kryteriów. Poluzuj filtr (wiek, OVR, cena).` });
   }
   przytnijTalenty(s);
   // limit raportów: 60 najnowszych

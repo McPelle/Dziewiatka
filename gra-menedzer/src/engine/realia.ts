@@ -17,6 +17,7 @@ import { proceduraLicencyjna } from "./licencjaKlubu";
 import { zezwolenieNaImprezy } from "./bezpieczenstwo";
 
 import { GWARA_GEN } from "../data/wojewodztwaGen";
+import { zMiejscowosci } from "./audyt2026/miejsce";
 const moj = (s: StanGry) => s.kluby[s.mojKlub];
 const kadra = (s: StanGry): Zawodnik[] => moj(s).zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
 /** Typ mojej ligi wg nazwy (numer szczebla różni się między województwami — np. w MZPN okręgówka to poziom 7). */
@@ -109,7 +110,7 @@ export function tydzienRealiow(s: StanGry, r: number, n: number): string[] {
     x.wiek = losInt(14, 16); x.potencjal = Math.min(90, Math.max(x.potencjal, Math.round(x.umiej + los(18, 30))));
     x.klubId = k.id; x.kontraktTyp = "amator"; x.pensja = 0; x.kariera = []; x.wychowanek = k.nazwa; x.pochodzenie = k.miasto;
     k.juniorzy = [...(k.juniorzy ?? []), x.id];
-    out.push(`🏫 Szkolny Związek Sportowy: nauczyciel WF z ${k.miasto} poleca ${x.imie} ${x.nazwisko} (${x.wiek} l., ${x.poz}, pot. ~${Math.floor(x.potencjal)}) — dołącza do akademii.`);
+    out.push(`🏫 Szkolny Związek Sportowy: nauczyciel WF ${zMiejscowosci(k.miasto)} poleca ${x.imie} ${x.nazwisko} (${x.wiek} l., ${x.poz}, pot. ~${Math.floor(x.potencjal)}) — dołącza do akademii.`);
   }
 
   // Sezon turystyczny (wybrzeże i góry): lipiec/sierpień — więcej turystów na meczach u siebie.
@@ -167,7 +168,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
     out.push(`💼 Zator płatniczy: prezes klubu pożycza ${zl(kw)} z prywatnych środków — spłata w dwóch ratach w kolejnych sezonach (zawodnicy dostają wypłaty na czas).`);
   }
   // #40 Zbiórka internetowa kibiców (np. na nowe bramki, siatki, autokar).
-  if (r === 7 && k.poziom >= 5 && szansa(0.5)) { const kw = Math.round((k.poziom >= 7 ? losInt(800, 3000) : losInt(2000, 8000)) * (kib / 60) / 100) * 100; k.kasa += kw; out.push(`💻 Zbiórka internetowa „${wybierz(["Nowe bramki dla klubu", "Autokar na wyjazdy", "Siatki i piłki dla juniorów", "Kontener-szatnia"])}" — kibice i mieszkańcy zebrali ${zl(kw)}.`); }
+  if (r === 7 && k.poziom >= 5 && szansa(0.5)) { const kw = Math.round((k.poziom >= 7 ? losInt(800, 3000) : losInt(2000, 8000)) * (kib / 60) / 100) * 100; k.kasa += kw; out.push(`💻 Zbiórka internetowa „${wybierz(["Nowe bramki dla klubu", "Autokar na wyjazdy", "Siatki i piłki dla juniorów", "Kontener-szatnia"])}” — kibice i mieszkańcy zebrali ${zl(kw)}.`); }
   // #41 Wynajem obiektu od MOSiR/gminy (klub nie jest właścicielem boiska).
   if (uSiebie && k.poziom >= 5 && k.wlasciciel !== "samorzad") { const kw = k.poziom <= 5 ? 700 : k.poziom === 6 ? 350 : 150; k.kasa -= kw; if (r % 7 === 4) out.push(`🏟 Opłata za wynajem obiektu (MOSiR/gmina) za mecz u siebie: ${zl(kw)}.`); }
   // #49 Futsal zimą: część zawodników gra w lidze futsalu ZPN — rytm meczowy, ale ryzyko urazu.
@@ -295,7 +296,7 @@ export function tydzienRealiow4(s: StanGry, r: number, n: number): string[] {
   if (r === 2 && klasaAC(s) && !(k as { sponsorTytularny?: string }).sponsorTytularny && szansa(0.3)) {
     const firma = wybierz(["Agro", "Bud-Mar", "Trans-Pol", "Drewmax", "Elektro-Serwis", "Piekarnia Kłos"]);
     (k as { sponsorTytularny?: string }).sponsorTytularny = firma; const kw = losInt(3, 8) * 500; k.kasa += kw;
-    out.push(`🏷 Sponsor tytularny: firma „${firma}" dopisuje się do nazwy drużyny w rozgrywkach (${firma} ${k.nazwa}) — ${zl(kw)} za sezon. Nazwa klubu w KRS bez zmian.`);
+    out.push(`🏷 Sponsor tytularny: firma „${firma}” dopisuje się do nazwy drużyny w rozgrywkach (${firma} ${k.nazwa}) — ${zl(kw)} za sezon. Nazwa klubu w KRS bez zmian.`);
   }
   // #51 Długa kontuzja (zerwane więzadło): etapy — operacja, rehabilitacja, trening indywidualny, powrót.
   for (const x of kadra(s)) {

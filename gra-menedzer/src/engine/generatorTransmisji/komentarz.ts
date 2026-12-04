@@ -11,6 +11,7 @@ import { ekipaMeczu } from "./media";
 import { studioPo, studioPrzed } from "./studio";
 import { statystykiTV } from "./statystyki";
 import type { CharakterE, CharakterS, KontekstMeczu, LiniaTransmisji, PamiecTransmisji, StanTransmisji, TypLinii } from "./typy";
+import { wMiejscowosci } from "../audyt2026/miejsce";
 
 const MAX_LINII = 160;
 
@@ -93,7 +94,7 @@ function powitanie(s: StanGry, m: MeczLive, t: StanTransmisji) {
   const P = new Pisarz(s, m, t, new Losownik(t, pamiecTransmisji(s)));
   const ek = t.ekipa, kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   const pora = t.kontekst.noc ? "Dobry wieczór" : "Dzień dobry";
-  const stadion = kd.stadion ?? `stadion w ${kd.miasto}`;
+  const stadion = kd.stadion ?? `stadion ${wMiejscowosci(kd.miasto)}`;
   const para = `${kd.nazwa} – ${kg.nazwa}`;
   const tpl: Record<string, string[]> = {
     tv: [`${pora} Państwu! ${ek.stacja}, ${stadion}, a przed nami ${para}. Przy mikrofonie ${ek.s.imie} ${ek.s.nazwisko}, obok mnie ${ek.e.imie} ${ek.e.nazwisko}.`,

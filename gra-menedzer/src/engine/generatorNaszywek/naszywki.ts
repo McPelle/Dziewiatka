@@ -48,7 +48,7 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
       // prawdziwy znak organizatora: logo wojewódzkiego ZPN (Warmińsko-Mazurski — logo własnego pucharu WPP); województwo klubu,
       // bo liga centralna (np. III liga w PP ZPN) nie wskazuje związku. Brak logo w zasobach → odznaka PP ZPN gry (naszywkiObraz).
       const k = s.kluby[klubId]; const woj = k?.przynaleznosc?.woj ?? k?.woj;
-      out.push({ id: `ppzpn:${zpn ?? r.nazwaLigi ?? ""}`, nazwa: `Logo ${zpn ?? "ZPN"} — Puchar Polski na szczeblu ZPN`, emblemat: { typ: "liga", nazwaLigi: r.nazwaLigi ?? "", poziom: r.poziom, zpn: true, woj, podpisPucharu: zpn ?? "ZPN" } as Naszywka["emblemat"], miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#ffffff", obwodka: "#1d3d8f", promien: 1.2 }, pewnosc: "gra", zrodla: [zrodlo("ix140")], uwaga: "PP na szczeblu ZPN/podokręgu: brak obowiązku naszywki — gra naszywa znak związku-organizatora (logo wojewódzkiego ZPN)" });
+      out.push({ id: `ppzpn:${zpn ?? r.nazwaLigi ?? ""}`, nazwa: `Logo ${zpn ?? "ZPN"} — Puchar Polski na szczeblu ZPN`, emblemat: { typ: "liga", nazwaLigi: r.nazwaLigi ?? "", poziom: r.poziom, zpn: true, woj, podpis: zpn ?? "ZPN" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#ffffff", obwodka: "#1d3d8f", promien: 1.2 }, pewnosc: "gra", zrodla: [zrodlo("ix140")], uwaga: "PP na szczeblu ZPN/podokręgu: brak obowiązku naszywki — gra naszywa znak związku-organizatora (logo wojewódzkiego ZPN)" });
       break;
     }
     case "superpuchar": {
@@ -81,7 +81,7 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
   if (kms) out.push({ id: "klubowyMS", nazwa: `Złota odznaka Klubowego Mistrza Świata ${kms}`, emblemat: { typ: "odznaka", wzor: "klubowyMS", rok: kms }, miejsce: "piersNadHerbem", maxCm2: 40, styl: { obwodka: "transparent", promien: 0, zlota: true }, pewnosc: "V2", zrodla: [zrodlo("fifaChampionsBadge")], uwaga: "FIFA: odznaka zwycięzcy Klubowych MŚ 2025 noszona do kolejnej edycji (2029)" });
   // smaczki: mistrz Polski (złota naszywka ZAMIAST zwykłej), jubileusz, 11 listopada
   for (const n of naszywkiOkolicznosciowe(s, r, klubId, o.data)) {
-    if (n.id === "mistrz") { const i = out.findIndex((x) => x.id === "ekstraklasa"); if (i >= 0) out[i] = n; else out.unshift(n); }
+    if (n.id === "mistrz") { const i = out.findIndex((x) => x.id === "ekstraklasa"); if (i >= 0) out[i] = n; else if (!out.some((x) => x.miejsce === "rekawPrawy")) out.unshift(n); } // Superpuchar: zostaje jego odznaka
     else out.push(n);
   }
   const jedno = deduplikujNaszywki(out);

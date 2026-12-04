@@ -5,6 +5,7 @@ import { dolina, gorskie, kotlina, mrozne, nadmorskie } from "../../data/geograf
 import type { Klub } from "../types";
 import { losZ, wez } from "./los";
 import type { KodPogody, Miejsce, PogodaDnia, StanBoiska, Szczebel } from "./typy";
+import { wMiejscowosci } from "../audyt2026/miejsce";
 
 // Średnia temperatura popołudniowa (°C) i szansa opadu w danym dniu — klimat Polski (IMGW, normy 1991–2020, zaokr.).
 const T_MIES = [1, 3, 8, 14, 19, 22, 24, 24, 19, 13, 7, 2];
@@ -100,7 +101,7 @@ const NR = (k: Klub, ile: number) => 1 + (haszReg(k.id) % ile);
 export function miejsca(k: Klub, szczebel: Szczebel): Record<"glowne" | "sztuczne" | "orlik" | "sala" | "hala" | "silownia" | "wideo" | "odnowa", Miejsce> {
   const baza = k.obiekty?.baza ?? 0;
   const r = losZ("miejsca", k.id);
-  const stadion = k.stadion || `stadion w ${k.miasto}`;
+  const stadion = k.stadion || `stadion ${wMiejscowosci(k.miasto)}`;
   const glowne: Miejsce = szczebel === "pro"
     ? (k.poziom <= 2 || baza >= 2 ? { kod: "baza", nazwa: wez(r, ["boisko nr 2 w ośrodku treningowym", "boisko treningowe przy stadionie", "główna płyta ośrodka treningowego"]), nawierzchnia: k.poziom <= 2 ? "podgrzewana" : "naturalna" }
       : { kod: "boczne", nazwa: "boczne boisko przy stadionie", nawierzchnia: "naturalna" })

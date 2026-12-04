@@ -9,6 +9,7 @@ import { SZABLONY } from "./szablony";
 import { dataTxt } from "./teksty";
 import { kronikaSwiata } from "./wiesci";
 import type { Decyzja, Kontekst, Lancuch, StanRezysera, Szablon, WynikEtapu } from "./typy";
+import { zKlubem } from "../odmiana";
 
 type Z = StanGry & { rezyser?: StanRezysera };
 export const MAX_DECYZJI = 2;
@@ -161,7 +162,7 @@ function obserwacje(c: Kontekst, st: StanRezysera) {
     st.sezonObs = s.sezon;
     if (liga) for (const k of Object.values(s.kluby)) if (k.polaczonyZ && k.wycofany?.sezon === s.sezon - 1 && liga.kluby.includes(k.polaczonyZ) && k.polaczonyZ !== c.k.id) {
       const a = s.kluby[k.polaczonyZ];
-      wiad(s, `🤝 W lidze nowy-stary rywal: ${a.nazwa} po fuzji z ${k.nazwa} — szersza kadra i dwa zaplecza kibiców. Przed meczem z nimi warto zajrzeć do raportu skauta.`);
+      wiad(s, `🤝 W lidze nowy-stary rywal: ${a.nazwa} po fuzji ${zKlubem(k.nazwa)} — szersza kadra i dwa zaplecza kibiców. Przed meczem z nimi warto zajrzeć do raportu skauta.`);
     }
     for (const kk of Object.keys(st.pamiec)) if (/^(miotla|miotlaOgl):/.test(kk)) delete st.pamiec[kk];
   }

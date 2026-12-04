@@ -27,9 +27,11 @@ export function obrazEmblematu(e: Emblemat): { uri: string; prop: number } | nul
   if (e.typ === "tekst") return uriNaszywkiTekstowej(e.tekst, e.tlo, e.kolor);
   if (e.typ === "sponsor") return { uri: uriLogo(e.nazwa, { uklad: "poziomy" }), prop: 2.6 };
   if (e.typ === "odznaka") return uriOdznakiRozgrywek(e);
-  const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn);
+  const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn, e.woj);
   const uri = z ? uriZasobu(z.src) : undefined;
   if (uri && z) return { uri, prop: z.prop };
+  // PP ZPN bez znaku związku w zasobach (region losowy) — odznaka wojewódzkiego PP gry ze skrótem związku
+  if (e.typ === "liga" && e.zpn) return uriOdznakiRozgrywek({ typ: "odznaka", wzor: "ppZpn", podpis: e.podpis ?? "ZPN" });
   // liga bez emblematu w zasobach (np. ogólne „Klasa B” regionu losowego) — tekstowa naszywka z nazwą rozgrywek
   if (e.typ === "liga") return uriNaszywkiTekstowej(skrotLigi(e.nazwaLigi), "#ffffff", "#1d3557");
   return null;
@@ -50,7 +52,7 @@ export function naszywkaProjektu(n: Naszywka): NaszywkaProjektu | null {
 export function tloNaszywki(n: Naszywka): { tlo?: string; obwodka: string } {
   const e = n.emblemat;
   if (e.typ !== "liga" && e.typ !== "zasob") return { tlo: n.styl.tlo, obwodka: n.styl.obwodka };
-  const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn);
+  const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn, e.woj);
   const k = kontrastLogo(z?.plik, z?.src);
   if (!k) return { tlo: n.styl.tlo ?? PLAKIETKA_ZAPAS.tlo, obwodka: n.styl.obwodka };
   if (e.typ === "zasob" && jasnyKolor(n.styl.tlo) === k.jasne) return { tlo: n.styl.tlo, obwodka: n.styl.obwodka };

@@ -15,6 +15,7 @@ import { bazaKibicow, dataZNrD, maskotkaKlubu, mojKlub, nrDniaD, sezonSklepu, wi
 import { kontrolaNapisu } from "./zasady";
 import type { ProduktDynamiczny, RodzajKampanii, StanSklepuKibica } from "./typy";
 import type { StanGry } from "../types";
+import { wMiejscowosci, zMiejscowosci } from "../audyt2026/miejsce";
 
 const ip = (p: number) => Math.max(0, Math.min(11, p - 1));
 const sezTxt = (s: number) => `${s}/${String(s + 1).slice(2)}`;
@@ -138,7 +139,7 @@ export function smaczkiDnia(s: StanGry, st: StanSklepuKibica, d: Date, dzien: nu
     if (st.podrobki.nasilenie < 0.2 && los.szansa(szansa)) {
       st.podrobki.nasilenie = Math.min(1, st.podrobki.nasilenie + 0.35 + los.f() * 0.25);
       const cena = Math.round(cenaRef({ id: "x", kat: "koszulki", nazwa: "", opis: "", koszt: 0, cena: 299, popyt: 0, od: 1, do: 12, naklad: 1, dostawa: 1, meczowy: 0 }, k.poziom) * 0.25 / 5) * 5;
-      out.push(`🕵️ Na bazarze w ${k.miasto} i w internecie pojawiły się podróbki koszulek i szalików z herbem ${k.nazwa} — po ${cena} zł. Sprzedaż oryginałów spada; rozważ zgłoszenie i rejestrację herbu jako znaku towarowego.`);
+      out.push(`🕵️ Na bazarze ${wMiejscowosci(k.miasto)} i w internecie pojawiły się podróbki koszulek i szalików z herbem ${k.nazwa} — po ${cena} zł. Sprzedaż oryginałów spada; rozważ zgłoszenie i rejestrację herbu jako znaku towarowego.`);
     }
     st.podrobki.nasilenie *= st.znakTowarowy != null ? 0.9 : 0.97;
     if (st.podrobki.nasilenie < 0.02) st.podrobki.nasilenie = 0;
@@ -188,7 +189,7 @@ function rozstrzygnijKonkurs(s: StanGry, st: StanSklepuKibica, dzien: number): s
   let napis = los.z(HASLA).replace("{M}", k.miasto).replace("{K}", k.nazwa).replace("{P}", tz?.przydomek ?? k.skrot);
   if (kontrolaNapisu(napis)) napis = k.nazwa;
   const p: ProduktDynamiczny = {
-    id: `szal-konkurs-${st.konkurs!.ogloszony}`, kat: "szaliki", nazwa: `Szalik z konkursu kibiców „${napis}”`, opis: `Zwycięski projekt: ${zw.imie} ${zw.nazwisko} (${zw.wiek} l.) z ${k.miasto}. Wybrany w głosowaniu kibiców.`,
+    id: `szal-konkurs-${st.konkurs!.ogloszony}`, kat: "szaliki", nazwa: `Szalik z konkursu kibiców „${napis}”`, opis: `Zwycięski projekt: ${zw.imie} ${zw.nazwisko} (${zw.wiek} l.) ${zMiejscowosci(k.miasto)}. Wybrany w głosowaniu kibiców.`,
     koszt: 17, cena: 69, popyt: 26, od: 1, do: 12, naklad: 100, dostawa: 30, meczowy: 0.6, okazje: ["zima", "swieta"], powod: "konkurs kibiców",
     szalik: { kolor1: b1, kolor2: b2, wzor: los.z(WZORY), napis: napis.toUpperCase() }, autor: zw, doDnia: dzien + 365,
   };

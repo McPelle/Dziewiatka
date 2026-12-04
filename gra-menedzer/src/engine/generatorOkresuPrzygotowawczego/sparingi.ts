@@ -10,6 +10,7 @@ import { KLUBY_ZAGR, SASIEDZI_WOJ, zagraniczniDla, type KlubZagr } from "./rywal
 import { MIEJSCA, zagraniczne } from "./osrodki";
 import type { PropozycjaSparingu, TypSparingu } from "./typy";
 import { calk, poisson, rng, tasuj, wez, type Rng } from "./los";
+import { wMiejscowosci } from "../audyt2026/miejsce";
 
 const lokCache = new Map<string, Lokalizacja>();
 export function lokKlubu(k: Pick<Klub, "id" | "miasto" | "woj">): Lokalizacja {
@@ -72,7 +73,7 @@ export function wynikSparingu(r: Rng, poziomA: number, poziomB: number, atutA = 
 export function odwolaniePogoda(s: StanGry, miasto: string, woj: string | undefined, data: Date, sztuczna: boolean): string | null {
   try {
     const d = pogodaDnia(lokalizacja(miasto, woj), ziarnoPogody(s), nrDaty(data));
-    if (d.rodzaj === "sniezyca" || (d.swiezySnieg >= 12 && !sztuczna)) return `śnieżyca w ${miasto} — boisko nie do odśnieżenia`;
+    if (d.rodzaj === "sniezyca" || (d.swiezySnieg >= 12 && !sztuczna)) return `śnieżyca ${wMiejscowosci(miasto)} — boisko nie do odśnieżenia`;
     if (d.pokrywa >= 18 && !sztuczna) return `${Math.round(d.pokrywa)} cm śniegu na boisku`;
     if (d.tMax <= -9) return `siarczysty mróz (${Math.round(d.tMax)}°C w dzień) — lekarze odradzają grę`;
     if (d.rodzaj === "marznacy") return "marznący deszcz — oblodzone boisko";

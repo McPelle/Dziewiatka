@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Image, Text, View } from "react-native";
 import { CZCIONKA, web } from "./styl";
 import { plikLogo, useKontrastLogo } from "./kontrastLogo";
-import { kluczLogoLigi } from "./logoKlucz";
+import { kluczLogoLigi, kluczZnakuZpn } from "./logoKlucz";
 import { LOGA_LIG_GEN, LOGA_LIG_WZORY } from "./logaLigGen";
 export { kluczLogoLigi };
 
@@ -56,7 +56,8 @@ const LOGA = {
 // proporcje (szerokość / wysokość) wyciętych logo — bez tła, jasne wersje dla ciemnego interfejsu
 const PROP: Record<keyof typeof LOGA, number> = { ekstraklasa: 4.65, ekstraklasaZnak: 0.99, l1: 0.92, l2: 0.92, l3: 0.924, superpuchar: 0.835, pucharpolski: 0.575, lm: 1.05, le: 0.685, lk: 1.01, zpnPom: 1, zpnKp: 0.985, zpnZach: 1, zpnMal: 0.835, l4Kp: 0.785, l4Zach: 3.213, zpnWm: 0.756, l4Mal: 0.662, zpnPod: 0.835, l4Wm: 0.753, ppWm: 0.654, zpnLub: 0.989, zpnOpo: 1.06, l4Opo: 1.302, okrOpo: 0.982, aOpo: 1.035, bOpo: 1.0, zpnDol: 0.809, zpnSla: 1, l4Sla: 1.712, aZyw: 2.107, bZyw: 2.107, l4Dol: 0.875, okrDol: 1, aDol: 1, bDol: 1, zpnMaz: 0.994, zpnPkr: 0.949, zpnLbl: 0.982, zpnSwk: 0.895, zpnWlkp: 1, zpnLdz: 0.988 };
 /** Źródło obrazu emblematu ligi (bez renderu) — generator naszywek (ui/naszywkiObraz.ts). `zpn` = znak związku (puchary ZPN). */
-export function zrodloLogoLigi(nazwa: string, poziom?: number, zpn?: boolean): { src: unknown; prop: number; plik?: string } | null {
+export function zrodloLogoLigi(nazwa: string, poziom?: number, zpn?: boolean, woj?: string): { src: unknown; prop: number; plik?: string } | null {
+  if (zpn) { const kz = kluczZnakuZpn(woj, nazwa); if (kz) return { src: LOGA[kz], prop: PROP[kz], plik: plikLogo({ klucz: kz }) }; }
   const dokl = zpn ? undefined : LOGA_LIG_GEN?.[nazwa];
   const wz = zpn || dokl ? undefined : (LOGA_LIG_WZORY ?? []).find(([w]) => w.test(nazwa));
   const g = dokl ?? wz?.[1];

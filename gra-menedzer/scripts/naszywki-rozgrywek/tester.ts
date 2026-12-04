@@ -60,9 +60,12 @@ function kluby() {
       const klucze = zest.map((z) => z.nm.klucz);
       ok(new Set(klucze).size === klucze.length, `${l.nazwa}: dwa chipy dają ten sam zestaw (${klucze.join(" / ")})`);
       // obraz całego zestawu (prawy rękaw + pod nim + lewy + pierś) — eliminacje LM i faza ligowa: ta sama odznaka, ale w fazie ligowej + RESPECT
-      const obrazy = zest.map((z) => z.nm.naszywki.map((n) => `${n.miejsce}=${obraz(n.emblemat)}`).join("|") || "—");
+      // PP ZPN: znak związku-organizatora (decyzja gracza 4.12) — w lidze bez własnego logo liga też ma logo ZPN, więc obraz może
+      // być ten sam co w lidze; pozostałe rozgrywki muszą się różnić
+      const zpnJakLiga = (z: (typeof zest)[number]) => z.r.klucz === "ppzpn" && prawa(z.nm) && prawa(zest[0].nm) && obraz(prawa(z.nm)!.emblemat) === obraz(prawa(zest[0].nm)!.emblemat);
+      const obrazy = zest.filter((z) => !zpnJakLiga(z)).map((z) => z.nm.naszywki.map((n) => `${n.miejsce}=${obraz(n.emblemat)}`).join("|") || "—");
       ok(new Set(obrazy).size === obrazy.length, `${l.nazwa}: dwa chipy dają ten sam obraz stroju`);
-      const glowne = zest.filter((z) => z.r.klucz !== "lmel").map((z) => { const p = prawa(z.nm); return p ? obraz(p.emblemat) : "—"; });
+      const glowne = zest.filter((z) => z.r.klucz !== "lmel" && !zpnJakLiga(z)).map((z) => { const p = prawa(z.nm); return p ? obraz(p.emblemat) : "—"; });
       ok(new Set(glowne).size === glowne.length, `${l.nazwa}: dwa RÓŻNE rozgrywki mają ten sam obraz na prawym rękawie`);
       for (const z of zest) {
         if (z.r.klucz === "sparing") ok(!z.nm.naszywki.some((n) => n.miejsce.startsWith("rekaw")), `${l.nazwa}: sparing z naszywką rozgrywek`);
@@ -70,7 +73,7 @@ function kluby() {
         if (/^(lm|le|lk)$/.test(z.r.klucz)) ok(z.nm.naszywki.some((n) => n.miejsce === "rekawPrawyPod"), `${l.nazwa} / ${z.r.etykieta}: faza ligowa bez RESPECT`);
         if (z.r.klucz === "lmel") ok(!z.nm.naszywki.some((n) => n.miejsce === "rekawPrawyPod"), `${l.nazwa}: eliminacje LM z RESPECT`);
         if (z.r.klucz === "pp") ok(z.nm.naszywki.some((n) => n.miejsce === "rekawLewy"), `${l.nazwa}: PP bez lewego rękawa`);
-        const p = prawa(z.nm); if (p && z.r.klucz !== "liga") ok(p.emblemat.typ === "odznaka", `${l.nazwa} / ${z.r.etykieta}: puchar z chronionym logo (zasób) zamiast odznaki`);
+        const p = prawa(z.nm); if (p && z.r.klucz !== "liga") ok(p.emblemat.typ === "odznaka" || (z.r.klucz === "ppzpn" && p.emblemat.typ === "liga" && !!p.emblemat.zpn), `${l.nazwa} / ${z.r.etykieta}: puchar z chronionym logo (zasób) zamiast odznaki`);
       }
       if (!SZCZ && l.poziom > 2 && l.poziom !== 6 && l.poziom !== 8) continue;
       console.log(`  ${l.poziom} | ${l.nazwa} — ${s.kluby[id].nazwa}`);
@@ -80,7 +83,7 @@ function kluby() {
   // Puchar Polski ZPN: skrót związku z województwa klubu
   const s = swiat(SCIEZKI[0]); const id = s.ligi[s.ligi.length - 1].kluby[0];
   const zpn = naszywkaMeczu(s, { rodzaj: "pucharZPN", nazwa: "Puchar Polski (ZPN) — I runda" }, id);
-  const e = prawa(zpn)?.emblemat; ok(e?.typ === "odznaka" && !!e.podpis && e.podpis !== "ZPN", "PP ZPN: brak skrótu związku");
+  const e = prawa(zpn)?.emblemat; ok((e?.typ === "liga" && !!e.zpn && !!e.woj && !!e.podpis && e.podpis !== "ZPN") || (e?.typ === "odznaka" && !!e.podpis && e.podpis !== "ZPN"), "PP ZPN: brak województwa / skrótu związku (znak ZPN)");
   console.log(`  PP ZPN (${s.kluby[id].nazwa}): ${opis(zpn)}`);
 }
 

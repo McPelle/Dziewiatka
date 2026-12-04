@@ -285,7 +285,7 @@ function juniorMiesiaca(s: StanGry, kat: KatJun) {
   if (!xi.length) return;
   const z = xi.sort((a, b) => b.jun!.oc / b.jun!.m - a.jun!.oc / a.jun!.m)[0];
   z.morale = Math.min(100, z.morale + 6);
-  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${z.imie} ${z.nazwisko} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1)}, ${odm(z.jun!.g, "gol", "gole", "goli")}, ${odm(z.jun!.a, "asysta", "asysty", "asyst")}. Trener akademii: „${z.potencjal - z.umiej >= 15 ? "To materiał na pierwszy zespół." : "Solidnie się rozwija."}"` });
+  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${z.imie} ${z.nazwisko} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1)}, ${odm(z.jun!.g, "gol", "gole", "goli")}, ${odm(z.jun!.a, "asysta", "asysty", "asyst")}. Trener akademii: „${z.potencjal - z.umiej >= 15 ? "To materiał na pierwszy zespół." : "Solidnie się rozwija."}”` });
 }
 /** Raport trenera akademii: najwięksi talenci kategorii z oceną perspektyw. */
 export function raportAkademii(s: StanGry, kat: KatJun): { id: string; tekst: string }[] {

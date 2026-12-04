@@ -2,7 +2,7 @@
 // (liga, baraż, STS PP / PP ZPN, Superpuchar, LM/LE/LK — eliminacje i faza ligowa) buduje mecz DOKŁADNIE tak jak ekran
 // MeczNaZywo (rozpocznijMeczNaZywo + m.puchar z meczPucharuGracza / meczUefaDnia) i przepuszcza go przez łańcuch Mecz3D:
 // strojMeczu(s, m, klubId) → naszywkiProjektu → prawy / lewy rękaw. Sprawdza oczekiwaną naszywkę dla rodzaju rozgrywek i
-// czy obraz na prawym rękawie zmienia się między rozgrywkami. Mistrz Polski — złota naszywka w lidze.
+// czy obraz na prawym rękawie zmienia się między rozgrywkami (wyjątek: liga bez własnego logo i PP ZPN — oba z logo ZPN). Mistrz Polski — złota naszywka w lidze.
 //   npx tsx scripts/naszywki-meczu/tester.ts [--kluby "A;B"] [--dni 330] [--szczegoly]
 import "../testy-gry/srodowisko";
 import "./atrapaRN";
@@ -99,7 +99,7 @@ function stan(nazwa: string): StanGry | null {
     const moje = [...widziane.entries()].filter(([k]) => k.endsWith("|moj"));
     const rodzaje = new Map<string, string>(); for (const [k, v] of moje) { const r = k.split("|")[0]; if (r !== "sparing") rodzaje.set(`${r}|${k.split("|")[1]}`, v.uri); }
     const uris = [...rodzaje.entries()];
-    for (let i = 0; i < uris.length; i++) for (let j = i + 1; j < uris.length; j++) if (uris[i][0].split("|")[0] !== uris[j][0].split("|")[0]) ok(!uris[i][1] || uris[i][1] !== uris[j][1], `${nazwa}: ten sam obraz na prawym rękawie w ${uris[i][0]} i ${uris[j][0]}`);
+    for (let i = 0; i < uris.length; i++) for (let j = i + 1; j < uris.length; j++) if (uris[i][0].split("|")[0] !== uris[j][0].split("|")[0] && !(/^(liga|pucharZPN)\|/.test(uris[i][0]) && /^(liga|pucharZPN)\|/.test(uris[j][0]))) ok(!uris[i][1] || uris[i][1] !== uris[j][1], `${nazwa}: ten sam obraz na prawym rękawie w ${uris[i][0]} i ${uris[j][0]}`);
     log0(`  rozgrywki gracza: ${[...new Set(moje.map(([k]) => k.split("|").slice(0, 2).filter(Boolean).join("/")))].join(", ")}`);
   }
   log0(`\n${bledy ? "✗" : "✓"} testy: ${testy}, błędy: ${bledy} · ${Math.round((performance.now() - t0) / 1000)} s`);

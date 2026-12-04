@@ -42,7 +42,7 @@ import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
 import { docelowaLiga, inneGrupyJednostki, zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci";
 import { dotacjeSamorzadu } from "./audyt2026/samorzad";
-import { wMiejscowosci } from "./audyt2026/miejsce";
+import { doMiejscowosci, wMiejscowosci } from "./audyt2026/miejsce";
 import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpadkow/liczebnosc";
 import { prognozaGranic, SLAD_GRANIC } from "./generatorAwansowSpadkow/prognoza";
 import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
@@ -1217,7 +1217,7 @@ export function zagrajKolejke(s: StanGry) {
         // Kibice gości (sektor gości) — poza derbami/zgodami (te mają własne komunikaty).
         if (!derbyNazwa && !przyjaznNazwa && gosci >= 200) {
           if (w.dom === s.mojKlub) wiadomosc(s, `🎟 Sektor gości wypełniony — ${gosci.toLocaleString("pl")} kibiców ${dopKlubu(kg.nazwa)} na naszym stadionie.`);
-          else wiadomosc(s, `🚍 Nasz wyjazdowy sektor: ${gosci.toLocaleString("pl")} kibiców pojechało do ${kd.miasto}.`);
+          else wiadomosc(s, `🚍 Nasz wyjazdowy sektor: ${gosci.toLocaleString("pl")} kibiców pojechało ${doMiejscowosci(kd.miasto)}.`);
         }
         // Wyjazd: koszt transportu i zmęczenie wg odległości.
         if (w.gosc === s.mojKlub) {
@@ -1232,9 +1232,9 @@ export function zagrajKolejke(s: StanGry) {
           if (amator && dist > 130 && szansa(0.5)) {
             const wsparcie = Math.round(kosztTransportu * los(0.3, 0.6) / 10) * 10;
             s.kluby[s.mojKlub].kasa += wsparcie;
-            wiadomosc(s, `🧾 Daleki wyjazd do ${kd.miasto} (${dist} km): zrzutka kibiców / dopłata gminy pokryła ${zl(wsparcie)} z transportu (koszt ${zl(kosztTransportu)}).`);
-          } else if (dist > 220 && s.kluby[s.mojKlub].poziom <= 2) wiadomosc(s, `🚌 Daleki wyjazd do ${kd.miasto} (${dist} km) — koszt ${zl(kosztTransportu)}, drużyna wróciła zmęczona.`);
-          if (amator && s.kluby[s.mojKlub].kasa < 0) wiadomosc(s, `💸 Kasa na minusie po wyjeździe do ${kd.miasto} — w niższych ligach każdy daleki mecz to realny wydatek.`);
+            wiadomosc(s, `🧾 Daleki wyjazd ${doMiejscowosci(kd.miasto)} (${dist} km): zrzutka kibiców / dopłata gminy pokryła ${zl(wsparcie)} z transportu (koszt ${zl(kosztTransportu)}).`);
+          } else if (dist > 220 && s.kluby[s.mojKlub].poziom <= 2) wiadomosc(s, `🚌 Daleki wyjazd ${doMiejscowosci(kd.miasto)} (${dist} km) — koszt ${zl(kosztTransportu)}, drużyna wróciła zmęczona.`);
+          if (amator && s.kluby[s.mojKlub].kasa < 0) wiadomosc(s, `💸 Kasa na minusie po wyjeździe ${doMiejscowosci(kd.miasto)} — w niższych ligach każdy daleki mecz to realny wydatek.`);
         }
         // Rekord: największa wygrana (margines, remis-break wyższym wynikiem).
         { const uS = w.dom === s.mojKlub, moje = uS ? w.gd : w.gg, ich = uS ? w.gg : w.gd;
@@ -2168,7 +2168,7 @@ function zalozNowyKlub(s: StanGry, ost: number): string | null {
     const miasto = wybierz(miasta);
     const { nazwa } = nazwaNowegoKlubu(s, stanSwiata(s).ziarno, miasto, woj, s.sezon + 1, p + Object.keys(s.kluby).length);
     if (Object.values(s.kluby).some((k) => k.nazwa === nazwa) || wprowadzoneTeraz.has(nazwa)) continue;
-    const id = wprowadzKlub(s, { nazwa, skrot: skrotKlubu(nazwa), miasto, stadion: /^(UKS|AP|Akademia)|Academy/.test(nazwa) ? `Orlik w ${miasto}` : `Boisko w ${miasto}` }, ost + 1);
+    const id = wprowadzKlub(s, { nazwa, skrot: skrotKlubu(nazwa), miasto, stadion: /^(UKS|AP|Akademia)|Academy/.test(nazwa) ? `Orlik ${wMiejscowosci(miasto)}` : `Boisko ${wMiejscowosci(miasto)}` }, ost + 1);
     const k = s.kluby[id];
     k.prawdziwy = false; k.zalozony = s.sezon + 1; k.renoma = 0.05; k.kasa = Math.round(k.kasa * 0.5); k.pojemnosc = 100;
     nadajTozsamosc(s, k, s.sezon + 1); // barwy, herb, przydomek z DNA klubu (spójne z nazwą)
@@ -2721,8 +2721,8 @@ function nowySezonWlasciwy(s: StanGry) {
     const premia = Math.round((NAGRODA_LIGA[mojPoziom - 1] * (stan === "przekroczony" ? 0.6 : stan === "spelniony" ? 0.35 : 0)) / 100) * 100;
     if (premia > 0) { s.kluby[s.mojKlub].kasa += premia; s.zarzad = Math.min(100, s.zarzad + (stan === "przekroczony" ? 10 : 5)); }
     wiadomosc(s, stan === "niespelniony"
-      ? `Zarząd rozczarowany — cel „${s.cel}" niezrealizowany (${mojeMiejsce}. miejsce).`
-      : `✅ Cel zarządu „${s.cel}" ${stan === "przekroczony" ? "PRZEKROCZONY" : "zrealizowany"}! Premia ${zl(premia)}.`);
+      ? `Zarząd rozczarowany — cel „${s.cel}” niezrealizowany (${mojeMiejsce}. miejsce).`
+      : `✅ Cel zarządu „${s.cel}” ${stan === "przekroczony" ? "PRZEKROCZONY" : "zrealizowany"}! Premia ${zl(premia)}.`);
   }
   // Wieloletni cel zarządu — ocena po sezonie (zanim s.sezon wzrośnie). Wpływa tylko na kasę/zaufanie/komunikaty.
   if (s.celDlugo && !s.zwolniony) {
@@ -2738,7 +2738,7 @@ function nowySezonWlasciwy(s: StanGry) {
       ustawCelDlugo(s, s.mojKlub);
     } else if (s.sezon >= cd.doSezonu) {
       if (osiag) { s.zarzad = Math.min(100, s.zarzad + 12); wiadomosc(s, `🎯 Długofalowy cel osiągnięty w terminie: ${cd.opis}. Zarząd wyznacza kolejny.`); ustawCelDlugo(s, s.mojKlub); }
-      else { s.zarzad = Math.max(0, s.zarzad - 15); wiadomosc(s, `⌛ Długofalowy cel „${cd.opis}" nieosiągnięty w terminie — zarząd traci cierpliwość (daje jeszcze 2 sezony).`); s.celDlugo = { ...cd, doSezonu: s.sezon + 2 }; }
+      else { s.zarzad = Math.max(0, s.zarzad - 15); wiadomosc(s, `⌛ Długofalowy cel „${cd.opis}” nieosiągnięty w terminie — zarząd traci cierpliwość (daje jeszcze 2 sezony).`); s.celDlugo = { ...cd, doSezonu: s.sezon + 2 }; }
     } else {
       wiadomosc(s, `🎯 Długofalowy cel zarządu: ${cd.opis} — ${odm(cd.doSezonu - s.sezon, "został", "zostały", "zostało").split(" ")[1]} ${odm(cd.doSezonu - s.sezon, "sezon", "sezony", "sezonów")}.`);
     }
@@ -2823,7 +2823,7 @@ function nowySezonWlasciwy(s: StanGry) {
         const strata = Math.round((patron.wartosc * 0.3) / 500) * 500;
         s.kluby[s.mojKlub].kasa = Math.max(0, s.kluby[s.mojKlub].kasa - strata);
         s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 2);
-        wiadomosc(s, `🏭 Patron klubu „${patron.nazwa}" wycofał się ze sponsoringu (kłopoty firmy) — zerwana umowa i ${zl(strata)} mniej w budżecie. Trzeba szukać nowego partnera.`);
+        wiadomosc(s, `🏭 Patron klubu „${patron.nazwa}” wycofał się ze sponsoringu (kłopoty firmy) — zerwana umowa i ${zl(strata)} mniej w budżecie. Trzeba szukać nowego partnera.`);
       }
     }
   }
@@ -3497,7 +3497,7 @@ export function podpiszSponsora(s: StanGry, oferta: Sponsor): string | null {
     let spadek = oferta.typ === "stadionowy" ? 5 : 3;
     if (mk.wlasciciel === "stowarzyszenie") spadek += 3; // klub społeczny — tożsamość święta, protest najmocniejszy
     s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - spadek);
-    wiadomosc(s, `🪧 Część kibiców protestuje przeciw komercyjnej nazwie „${oferta.nazwa}" — w klubie z tradycją tożsamość ponad pieniądze (zaufanie −${spadek}).`);
+    wiadomosc(s, `🪧 Część kibiców protestuje przeciw komercyjnej nazwie „${oferta.nazwa}” — w klubie z tradycją tożsamość ponad pieniądze (zaufanie −${spadek}).`);
   }
   return null;
 }
@@ -3914,7 +3914,7 @@ export function dynamiczneCele(s: StanGry) {
   else if (s.cel === "Górna połowa tabeli" && poz <= 3) nowy = czolo;
   if (nowy && nowy !== s.cel) {
     s.cel = nowy; s.celPodniesiony = true;
-    wiadomosc(s, `📣 Zarząd podnosi poprzeczkę: nowy cel to „${nowy}" — świetna pierwsza część sezonu (${poz}. miejsce)!`);
+    wiadomosc(s, `📣 Zarząd podnosi poprzeczkę: nowy cel to „${nowy}” — świetna pierwsza część sezonu (${poz}. miejsce)!`);
   }
 }
 

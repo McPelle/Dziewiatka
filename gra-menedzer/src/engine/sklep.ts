@@ -286,7 +286,7 @@ function tydzienSklepuStary(s: StanGry): string | null {
   if (derby === "wygrana" && szaliki + koszulki > 0) return `🧣 Po wygranych derbach szaliki schodzą na pniu! Sklep klubowy: ${szaliki} szalików i ${koszulki} koszulek w tydzień (na czysto ${zl(netto)}).`;
   if (s.kolejka % 4 === 3) {
     const best = bestseller(s);
-    return `🛍 Sklep klubowy — sezon ${s.sezon}: ${ss.szaliki} szalików, ${ss.koszulki} koszulek, zysk ${zl(ss.przychod - ss.koszty)}.${best ? ` Bestseller: koszulka „${best.n}" (${best.szt} szt.).` : ""}`;
+    return `🛍 Sklep klubowy — sezon ${s.sezon}: ${ss.szaliki} szalików, ${ss.koszulki} koszulek, zysk ${zl(ss.przychod - ss.koszty)}.${best ? ` Bestseller: koszulka „${best.n}” (${best.szt} szt.).` : ""}`;
   }
   if (netto < 0) return `🛍 Sklep klubowy dokłada do interesu (${zl(netto)} w tym tygodniu) — rozważ niższą cenę lub projekt w barwach klubu.`;
   return null;

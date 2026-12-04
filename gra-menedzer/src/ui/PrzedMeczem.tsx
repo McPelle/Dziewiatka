@@ -22,6 +22,7 @@ import { mow, plecZImienia, zamilknij } from "./three/glos";
 import { gwizdek } from "./three/dzwiek";
 import type { Ustawienia3D } from "./three/Mecz3D";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../engine/swiat";
+import { wMiejscowosci } from "../engine/audyt2026/miejsce";
 
 type Etap = "start" | "szatnia" | "rozgrzewka" | "mowa";
 const PLAN_ROZGRZEWKI: Cwiczenie[] = ["rozruch", "rozciaganie", "dziadek", "podania", "sprinty", "strzaly"];
@@ -110,7 +111,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
             </Fragment>
           ))}
         </View>
-        <Text style={[st.maly, { textAlign: "center", marginTop: 4 }]} numberOfLines={2}>🏟 {gospodarz.stadion ?? `Stadion w ${gospodarz.miasto}`}{ust.godz ? ` · ⏰ ${ust.godz}` : ""}</Text>
+        <Text style={[st.maly, { textAlign: "center", marginTop: 4 }]} numberOfLines={2}>🏟 {gospodarz.stadion ?? `Stadion ${wMiejscowosci(gospodarz.miasto)}`}{ust.godz ? ` · ⏰ ${ust.godz}` : ""}</Text>
         <View style={{ marginTop: 12, gap: 6 }}>
           {[["👕", "Szatnia", "przebranie, rozmowy, wybór strojów"], ["🏃", "Rozgrzewka", "na boisku (3D), intensywność"], ["🗣", "Mowa trenera", "ostatnie słowa przed wyjściem"]].map(([ik, t, o], i) => (
             <View key={t} style={[st.wiersz, { gap: 10, padding: 8, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.035)", borderWidth: 1, borderColor: K.linia }]}>

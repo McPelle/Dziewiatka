@@ -11,6 +11,7 @@ import type { Klub, StanGry } from "../types";
 import { zIso } from "./model";
 import { PREMIE_PP_CENTRALNY } from "../../data/nagrodyCentralne";
 import type { Druzyna, MeczPuch, Rozgrywki } from "./typy";
+import { wMiejscowosci } from "../audyt2026/miejsce";
 
 const ZACHOD = [15.9, 16.8, 17.7, 19.6, 20.4, 21.0, 20.9, 20.1, 19.0, 17.9, 16.0, 15.5]; // zachód słońca (Polska, czas lokalny)
 export const maSwiatla = (k: Pick<Klub, "oswietlenie" | "poziom"> | undefined, d?: Druzyna) => (k ? k.oswietlenie ?? k.poziom <= 3 : (d?.poziom ?? 9) <= 3);
@@ -86,7 +87,7 @@ export function oprawaMeczuGracza(s: StanGry, domId: string, goscId: string, o: 
       const z = stadionZastepczy(s, kd, popyt);
       if (z) { obiekt = `${z.stadion || `stadion ${z.nazwa}`}, ${z.miasto}`; pojemnosc = z.pojemnosc; widzowie = Math.min(z.pojemnosc ?? popyt, popyt); opis.push(`🏟 Mecz przeniesiony na ${obiekt} (${(z.pojemnosc ?? 0).toLocaleString("pl-PL")} miejsc) — własny obiekt ${kd.nazwa} za mały na taki mecz; obiekt z licencją na ten szczebel.`); }
     }
-    if (!widzowie && kd.pojemnosc) { widzowie = Math.min(kd.pojemnosc, popyt); if (popyt >= kd.pojemnosc) opis.push(`🎟 Komplet: ${kd.pojemnosc.toLocaleString("pl-PL")} widzów — przyjazd ${kg.nazwa} to święto w ${kd.miasto}.`); }
+    if (!widzowie && kd.pojemnosc) { widzowie = Math.min(kd.pojemnosc, popyt); if (popyt >= kd.pojemnosc) opis.push(`🎟 Komplet: ${kd.pojemnosc.toLocaleString("pl-PL")} widzów — przyjazd ${kg.nazwa} to święto ${wMiejscowosci(kd.miasto)}.`); }
   }
   return { transmisja, medium, format, godz: gz.godz, noc: gz.noc, obiekt, pojemnosc, widzowie, opis, premia: o.faza === "glowny" ? PREMIE(o.runda) : undefined, runda: o.nazwaRundy };
 }

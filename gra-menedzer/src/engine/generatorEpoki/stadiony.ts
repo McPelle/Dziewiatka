@@ -5,6 +5,7 @@ import { Los } from "../generatorSwiata/los";
 import { minPojemnoscLicencji } from "../licencjaKlubu";
 import type { Klub, StanGry } from "../types";
 import { zapiszZmiane, type StanEpoki } from "./stan";
+import { wMiejscowosci } from "../audyt2026/miejsce";
 
 export interface ZmianaStadionu { id: string; r: "stadionNowy" | "stadionRozbudowa" | "oswietlenie" | "murawa"; opis: string; stadion: string; z?: number; na?: number }
 
@@ -15,9 +16,9 @@ const zaokr = (n: number, d = 50) => Math.round(n / d) * d;
 function nazwaNowegoStadionu(los: Los, k: Klub, legenda?: string): string {
   const v = los.f();
   if (legenda && v < 0.4) return `Stadion ${k.poziom >= 7 ? "Gminny" : "Miejski"} im. ${legenda}`; // legenda w dopełniaczu
-  if (k.poziom <= 3) return v < 0.6 ? `Stadion Miejski w ${k.miasto}` : `Arena ${k.miasto}`;
-  if (k.poziom <= 6) return v < 0.5 ? `Stadion Miejski w ${k.miasto}` : v < 0.8 ? `Ośrodek Sportu i Rekreacji w ${k.miasto}` : `Kompleks Sportowy ${k.miasto}`;
-  return v < 0.6 ? `Gminny Stadion Sportowy w ${k.miasto}` : `Boisko Sportowe w ${k.miasto}`;
+  if (k.poziom <= 3) return v < 0.6 ? `Stadion Miejski ${wMiejscowosci(k.miasto)}` : `Arena ${k.miasto}`;
+  if (k.poziom <= 6) return v < 0.5 ? `Stadion Miejski ${wMiejscowosci(k.miasto)}` : v < 0.8 ? `Ośrodek Sportu i Rekreacji ${wMiejscowosci(k.miasto)}` : `Kompleks Sportowy ${k.miasto}`;
+  return v < 0.6 ? `Gminny Stadion Sportowy ${wMiejscowosci(k.miasto)}` : `Boisko Sportowe ${wMiejscowosci(k.miasto)}`;
 }
 
 /** Raz na sezon. `legendy` — legendy klubów w dopełniaczu (id → „Jana Kowalskiego”) do nazw obiektów. */

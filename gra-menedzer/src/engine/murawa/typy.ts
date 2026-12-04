@@ -91,6 +91,7 @@ export interface StanMurawy {
   chwasty: number;      // 0..1
   stres: number;        // 0..1 stres cieplny/suszy
   zalanie: number;      // 0..1
+  ostatniOprysk?: number;
   plandekaNa: boolean;
   /** siatka zużycia 12×8 (wzdłuż × wszerz): pokrycie trawą 0..1 */ mapa: number[];
   /** kiełkująca dosiewka: nr dnia wysiewu (życica 7–10 dni, wiechlina 14–21) */ dosiewka?: number;

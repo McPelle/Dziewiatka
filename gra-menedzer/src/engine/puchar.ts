@@ -23,6 +23,7 @@ import { oprawaMeczuGracza, type OprawaMeczu } from "./generatorPucharow/oprawa"
 import { dataGry } from "./extranet";
 import { kolejnoscZLosowania, losowanieRundy, losujRundeSilnika, type LosowanieRundy } from "./generatorPucharow/losowanie";
 import { awansZInnychOkregow, harmonogramWgDat, paraWstepna, rundaWejscia, schematWstepnej, sprzatnijGosci, uczestnicyCentralni, ulozPary, zdobywcaZpnWStsPP } from "./generatorPucharow/silnik";
+import { wMiejscowosci } from "./audyt2026/miejsce";
 
 // Kluby z lig ogólnopolskich (poziomy 1–4: Ekstraklasa, I, II, III liga) grają główny PP od razu.
 // Poziomy 5+ (IV liga i niżej) grają najpierw wojewódzki (regionalny) Puchar Polski — nazwa zależna od regionu.
@@ -198,7 +199,7 @@ function druzynyPozaLiga(s: StanGry, limit?: number): string[] {
     // SIL-036: drużyna budowana z jawnych pól (wcześniej płytka kopia klubu z najniższej ligi: wspólny sztab, raty, sankcje, trener)
     const k: Klub = { id, poziom: najnizsza.poziom, adres: "", nazwa, skrot: nazwa.split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase(), miasto,
       zawodnicy: [] as string[], prawdziwy: false, pozaLiga: true, opisPozaLiga: typ.opis, herb: undefined, rezerwaId: undefined, rezerwaDla: undefined,
-      renoma: 0.03 + (2 - typ.slabsi) * 0.02, kasa: 300, pojemnosc: 80, stadion: typ.nazwy[0].startsWith("Orlik") ? `Orlik w ${miasto}` : `boisko gminne w ${miasto}`,
+      renoma: 0.03 + (2 - typ.slabsi) * 0.02, kasa: 300, pojemnosc: 80, stadion: typ.nazwy[0].startsWith("Orlik") ? `Orlik ${wMiejscowosci(miasto)}` : `boisko gminne ${wMiejscowosci(miasto)}`,
       obiekty: { gastronomia: 0, parking: 0, sklep: 0 } };
     s.kluby[id] = k;
     const pz = Math.min(12, najnizsza.poziom + typ.slabsi);
@@ -593,13 +594,13 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     }
     p.fazaGry = p.faza as "regionalny" | "glowny"; p.rundaAI = p.runda + 1;
     p.faza = "odpadl";
-    wiadomosc(s, `Puchar: odpadliście z ${rywalNazwa} (${wynikTekst}) w rundzie „${nazwa}".${nagroda > 0 ? ` Nagroda ${p.fazaGry === "glowny" ? "PZPN (regulamin PP)" : "regulaminowa"}: ${zl(nagroda)}.` : ""}`);
+    wiadomosc(s, `Puchar: odpadliście ${zKlubem(rywalNazwa)} (${wynikTekst}) w rundzie „${nazwa}”.${nagroda > 0 ? ` Nagroda ${p.fazaGry === "glowny" ? "PZPN (regulamin PP)" : "regulaminowa"}: ${zl(nagroda)}.` : ""}`);
     return { rozegrano: true, wynik: w, awans: false, nazwa };
   }
 
   // awans
   const ostatnia = p.runda >= nazwyFazy.length - 1;
-  wiadomosc(s, `Puchar: ${wynikTekst} z ${rywalNazwa} — awans z rundy „${nazwa}"!`);
+  wiadomosc(s, `Puchar: ${wynikTekst} z ${rywalNazwa} — awans z rundy „${nazwa}”!`);
   if (finalPodokregu(s, p)) { const pp = premiePodokregu(s); const t = trofeumPucharu(s, "podokreg", s.mojKlub, rywalId); if (pp?.zwyciezca) s.kluby[s.mojKlub].kasa += pp.zwyciezca; wiadomosc(s, `🏆 ${t?.nazwa ?? "Puchar Polski na szczeblu podokręgu"} — zdobyty!${pp?.zwyciezca ? ` Nagroda ${zl(pp.zwyciezca)}.` : ""} Teraz etap wojewódzki.`); }
   s.zarzad = Math.min(100, s.zarzad + (p.faza === "glowny" ? 4 : 2));
 

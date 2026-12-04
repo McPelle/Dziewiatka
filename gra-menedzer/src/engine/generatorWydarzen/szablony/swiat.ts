@@ -6,6 +6,8 @@ import { wojKlubu } from "../../regiony";
 import { tabelaLigi } from "../../swiat";
 import { firma, zl, kwota } from "../teksty";
 import type { Kontekst, Szablon } from "../typy";
+import { wMiejscowosci } from "../../audyt2026/miejsce";
+import { zKlubem } from "../../odmiana";
 
 type Wycof = { id: string; sezon: number; od: number; jesien: boolean };
 const pam9 = (c: Kontekst) => ((c.s as unknown as { _lista2i?: { wycof?: Wycof } })._lista2i ??= {});
@@ -33,7 +35,7 @@ export const klubWKlopotach: Szablon = {
       const wDomu = w.dom === k.id; const rywal = c.s.kluby[wDomu ? w.gosc : w.dom];
       w.gd = wDomu ? 0 : 3; w.gg = wDomu ? 3 : 0; w.walkower = true; w.zdarzenia = [];
       k.kasa -= c.poziom >= 8 ? 400 : 700;
-      return { tekst: `📋 Wydział Gier ${zpnGracza(c.s).skrot}: ${k.nazwa} ${wDomu ? `nie zebrał składu na mecz z ${rywal?.nazwa}` : `nie stawił się na mecz w ${rywal?.miasto}`} — walkower 3:0 dla ${rywal?.nazwa}, grzywna i zwrot kosztów organizacji meczu.`, dalej: { etap: "rozstrzygniecie", zaDni: r.int(12, 25) } };
+      return { tekst: `📋 Wydział Gier ${zpnGracza(c.s).skrot}: ${k.nazwa} ${wDomu ? `nie zebrał składu na mecz ${rywal ? zKlubem(rywal.nazwa) : "z rywalem"}` : `nie stawił się na mecz ${wMiejscowosci(rywal?.miasto ?? "")}`} — walkower 3:0 dla ${rywal?.nazwa}, grzywna i zwrot kosztów organizacji meczu.`, dalej: { etap: "rozstrzygniecie", zaDni: r.int(12, 25) } };
     },
     rozstrzygniecie: (c, l, r) => {
       const k = c.s.kluby[String(l.dane.klub)]; const liga = mojaLiga(c); if (!k || !liga) return { koniec: true };
