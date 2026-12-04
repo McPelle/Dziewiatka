@@ -18,7 +18,7 @@ const masowa = (p: number) => p >= 1000;
 
 export const ZD_KIBICE: DefZd[] = [
   { kod: "spotkanieKibice", kat: "kibice", ikona: "osoby", sz: NIE_GMINNY, cd: 120, waga: (x) => ((x.st.mier?.trybuny ?? 50) < 45 ? 1.4 : 0.7), wazne: 3,
-    tekst: (x, los) => ({ t: `${gora(x) ? "Stowarzyszenie kibiców" : "Najaktywniejsi kibice"} ${los.z(["proszą o spotkanie z trenerem i zarządem", "chcą zaprosić trenera na spotkanie w klubowej sali", "chcą porozmawiać o celach na rundę"])}. Tematy: ${los.z(["ceny biletów i karnetów", "skład i młodzi wychowankowie", "wyjazdy i sektor gości", "styl gry i ostatnie wyniki", "oprawa na mecz jubileuszowy"])}.` }),
+    tekst: (x, los) => ({ t: `${gora(x) ? "Działacze stowarzyszenia kibiców" : "Najaktywniejsi kibice"} ${los.z(["proszą o spotkanie z trenerem i zarządem", "chcą zaprosić trenera na spotkanie w klubowej sali", "chcą porozmawiać o celach na rundę"])}. Tematy: ${los.z(["ceny biletów i karnetów", "skład i młodzi wychowankowie", "wyjazdy i sektor gości", "styl gry i ostatnie wyniki", "oprawa na mecz jubileuszowy"])}.` }),
     dec: (x) => ({ tytul: "Spotkanie z kibicami", dom: "prezes", opcje: [
       { id: "sam", et: "Pójść osobiście i odpowiadać na pytania", ef: (xx, los) => (los.szansa(0.75) ? { kibice: 3, trybuny: 5 } : { kibice: -1, trybuny: 1 }), wynik: (xx, los) => (los.szansa(0.75) ? "Dwie godziny szczerej rozmowy. Kibice wyszli z poczuciem, że trener „jest stąd” — nawet jeśli nie jest." : "Rozmowa była trudna, padło kilka ostrych słów. Ale kibice docenili, że trener przyszedł.") },
       { id: "druzyna", et: "Przyjść z kapitanem i dwoma zawodnikami", ef: { kibice: 2, trybuny: 4, morale: 1 }, wynik: "Kapitan opowiedział o szatni, młodzi rozdali autografy dzieciom. Atmosfera świetna." },
