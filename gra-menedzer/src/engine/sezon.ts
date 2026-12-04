@@ -75,7 +75,8 @@ import { autoFokus, kontuzjaTreningowa, mnoznikFokus, treningGracza, zmeczenieIn
 import { juniorzyNowySezon, naborAkademiiDoJuniorow, naborUlicy, rozwojJuniorow, zasiejAkademie, promujJuniora } from "./juniorzy";
 import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from "./generatorTalentow";
 import { rocznyRozwojCiala } from "./budowaGra";
-import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka } from "./ligaJuniorow";
+import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka, tabelaJun } from "./ligaJuniorow";
+import { maKontraktAkademii, sezonAkademii } from "./akademia";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, oknoTransferowe, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
@@ -2870,7 +2871,7 @@ function nowySezonWlasciwy(s: StanGry) {
   // Dotyczy rezerwy juniorskiej (nie rusza pierwszej kadry); klub dostaje gotówkę + 20% z przyszłej odsprzedaży.
   {
     const mk = s.kluby[s.mojKlub];
-    const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.potencjal - a.potencjal)[0];
+    const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !maKontraktAkademii(s, z.id)).sort((a, b) => b.potencjal - a.potencjal)[0]; // engine/akademia: kontrakt zawodowy wychowanka chroni przed podkupieniem
     if (jun && mk.poziom >= 4 && jun.potencjal >= 72 && szansa(0.25)) {
       const duzy0 = tasuj(Object.values(s.kluby).filter((k) => k.poziom <= 2 && k.id !== mk.id))[0];
       const ekwiwalent = ekwiwalentPZPN(jun.wiek, duzy0?.poziom ?? 1); // uchwała PZPN V/88: E = L × W × M
@@ -3076,6 +3077,7 @@ function nowySezonWlasciwy(s: StanGry) {
   (s as unknown as { _ppObronca?: string })._ppObronca = s.puchar?.zdobywcaRegion ?? undefined; // obrońca trofeum PP ZPN (MZPN, K-PZPN — od 1/8)
   s.puchar = nowyPuchar(s);
   dokonczLigiJun(s);      // SIL-075: zaległe kolejki lig juniorów
+  try { sezonAkademii(s, { ekwiwalent: ekwiwalentPZPN, tabelaJun }); } catch (e) { console.warn("Akademia — przełom sezonu", e); } // engine/akademia: mistrzostwa juniorów, agenci, certyfikat, obóz, zdjęcie roczników, złoty rocznik
   awanseSpadkiJun(s);     // awanse/spadki w piramidzie juniorskiej wg minionych tabel (PZPN)
   inicjujRozgrywkiJun(s); // nowe ligi/puchary juniorów wg zaktualizowanych szczebli juniorskich
   // Europejska kampania, jeśli zakwalifikowani w minionym sezonie.

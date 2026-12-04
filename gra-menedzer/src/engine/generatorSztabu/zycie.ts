@@ -14,6 +14,9 @@ import { odprawa } from "./zarzadzanie";
 import { imieINazwisko } from "../odmiana";
 
 const LIMIT_TYG = 3;
+/** Błędy złapane w haku dziennym (dzien.ts) — testery je czytają; gra działa dalej. */
+export const BLEDY_SZTABU: string[] = [];
+export function zglosBladSztabu(e: unknown): void { if (BLEDY_SZTABU.length < 50) BLEDY_SZTABU.push(e instanceof Error ? `${e.message}\n${e.stack?.split("\n").slice(1, 5).join("\n")}` : String(e)); }
 const RANGA: Record<string, number> = { C: 0, B: 1, A: 2, PRO: 3 };
 const kto = (c: CzlonekSztabu) => `${c.imie} ${c.nazwisko}`;
 const roli = (c: CzlonekSztabu) => nazwaRoli(c.rola, c.plec).toLowerCase();

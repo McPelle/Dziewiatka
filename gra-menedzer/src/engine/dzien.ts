@@ -35,7 +35,7 @@ import type { StanGry, Zawodnik } from "./types";
 import { tydzienKursu } from "./licencje";
 import { rezyserDnia, decyzjeRezysera } from "./generatorWydarzen";
 import { decyzjeZycia, zycieKlubuDnia } from "./generatorZyciaKlubu";
-import { dzienSztabu } from "./generatorSztabu"; // sztab i personel klubu: każda osoba z atrybutami, licencją, umową i smaczkami
+import { dzienSztabu, zglosBladSztabu } from "./generatorSztabu"; // sztab i personel klubu: każda osoba z atrybutami, licencją, umową i smaczkami
 import { reprezentacjeDnia } from "./generatorReprezentacji";
 import { swiatReprezentacjiDnia } from "./generatorSwiataReprezentacji"; // świat reprezentacji: rozgrywki FIFA/konfederacji, ranking SUM, powołania obcokrajowców
 import { dzienTreningowy, generatorTreninguAktywny } from "./generatorTreningu/rozliczenie";
@@ -181,7 +181,7 @@ export function dalejDzien(s: StanGry): boolean {
   try { uefaDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary europejskie: losowania, mecze (także klubu gracza), premie */ }
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
   zycieKlubuDnia(s); // studio życia klubu: ludzie, sprawy dnia, zebrania, decyzje (generatorZyciaKlubu/)
-  try { dzienSztabu(s, s.okres ? dataOkresu(s) : dataGry(s), !s.okres && dzisiaj(s).typ === "mecz"); } catch { /* sztab i personel (generatorSztabu/): urodziny, kursy, odprawa, typer, spory, kuszenie, kontrola licencyjna */ }
+  try { dzienSztabu(s, s.okres ? dataOkresu(s) : dataGry(s), !s.okres && dzisiaj(s).typ === "mecz"); } catch (e) { zglosBladSztabu(e); /* sztab i personel (generatorSztabu/): urodziny, kursy, odprawa, typer, spory, kuszenie, kontrola licencyjna */ }
   reprezentacjeDnia(s); // kadry PZPN: powołania, mecze, tabele, ranking FIFA (generatorReprezentacji/)
   swiatReprezentacjiDnia(s); // świat reprezentacji (generatorSwiataReprezentacji/) — po kadrach PZPN (lustro wyników Polski)
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).

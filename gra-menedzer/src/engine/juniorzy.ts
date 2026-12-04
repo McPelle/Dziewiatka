@@ -10,6 +10,8 @@ import { koniecUmowy, nadajNumerNowemu, KADRA, kontraktTyp, nowyZawodnik, pensja
 import { rozwinAtrybuty } from "./atrybuty";
 import type { Klub, StanGry, Zawodnik } from "./types";
 import { komunikatOdkrycia, mnoznikRozwojuTalentu, profilujTalent, tydzienTalentow } from "./generatorTalentow";
+import { mnoznikNaboru, mnoznikRozwojuAkademii, poNaborzeAkademii, tydzienAkademii } from "./akademia";
+import { dataGry } from "./extranet";
 
 export const LIMIT_JUNIOROW = 30; // akademia musi obsadzić dwa zespoły: U-19 i U-17
 
@@ -82,10 +84,12 @@ export function naborUlicy(s: StanGry): void {
   const k = s.kluby[s.mojKlub];
   k.juniorzy ??= [];
   tydzienTalentow(s); // generatorTalentow: turnieje roczników, debiuty wychowanków, plotki o perełkach z regionu
+  tydzienAkademii(s); // engine/akademia: finanse, agenci, szkoła, rodzice, kadry wojewódzkie, certyfikacja, urazy wzrostowe
   if (k.juniorzy.length >= LIMIT_JUNIOROW) return;
   const aN = poziomAkad(k) / 5;
-  if (!szansa(0.04 + aN * 0.08)) return; // ~5–12%/tydz. zależnie od akademii
+  if (!szansa((0.04 + aN * 0.08) * mnoznikNaboru(s))) return; // ~5–12%/tydz. zależnie od akademii; UKS-y partnerskie, składka, certyfikat
   const z = adept(s, k);
+  poNaborzeAkademii(s, z); // korekta efektu daty urodzenia (polityka akademii)
   k.juniorzy.push(z.id);
   wiadomosc(s, komunikatOdkrycia(s, z)); // kanał: turniej, polecenie trenera szkolnego, orlik, UKS…
 }
@@ -94,13 +98,14 @@ export function naborUlicy(s: StanGry): void {
 export function rozwojJuniorow(s: StanGry): void {
   const k = s.kluby[s.mojKlub];
   const aN = poziomAkad(k) / 5;
+  const miesiac = dataGry(s).getMonth() + 1;
   for (const id of k.juniorzy ?? []) {
     const z = s.zawodnicy[id];
     if (!z) continue;
     z.kondycja = 100;
     if (z.kontuzja > 0) z.kontuzja--;
     if (z.umiej < z.potencjal) {
-      const mn = (z.wiek <= 17 ? 0.26 : 0.18) * (0.9 + aN * 0.7) * mnoznikRozwojuTalentu(z); // gra U-21 + szkolenie = szybko; profil talentu (wczesny/późny)
+      const mn = (z.wiek <= 17 ? 0.26 : 0.18) * (0.9 + aN * 0.7) * mnoznikRozwojuTalentu(z) * mnoznikRozwojuAkademii(s, z, miesiac); // gra U-21 + szkolenie = szybko; profil talentu (wczesny/późny); akademia: certyfikat, legenda, szkoła, rodzice, dojazdy, urazy wzrostowe, sztab
       rozwinAtrybuty(z, mn * los(0.5, 1.5));
     }
   }

@@ -6,6 +6,6 @@ export { obsadaSzczebla, funkcjeLaczone, obowiazkiTrenera, wymogiPersonelu, kara
 export { nowyCzlonek, charakterCzlonka, poziomZAtr, sredniaAtr, pensjaRoli, kontekstKlubu } from "./osoby";
 export { migrujPersonel, stanPersonelu, personelOdczyt, synchronizuj, przelicz, jakosc, pelniona, licencjaWazna, wymaganaTrenera, zLicencjaPierwszego, ustawPersonel, personelAktywny, rdzenRoli } from "./stan";
 export { rynekRoli, negocjuj, zatrudnij, zwolnij, przedluz, przydzielZadanie, kursDla, wyslijNaKurs, ustawFiguranta, odprawa, roleDoObsadzenia, LIMIT_ROLI, type WynikNegocjacji, type OfertaKursu } from "./zarzadzanie";
-export { dzienSztabu, odpowiedzSztabu } from "./zycie";
+export { dzienSztabu, odpowiedzSztabu, zglosBladSztabu, BLEDY_SZTABU } from "./zycie";
 export { personelNowySezon } from "./nowySezon";
 export { obsadaLawki, osobySztabuLawki, personelKlubu, jakoscGreenkeepera, jakoscKoordynatora, mnoznikIncydentow, jakoscRzecznika, jakoscKierownika, bonusSfgSztabu, type MiejsceLawki } from "./efekty";
