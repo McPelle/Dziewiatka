@@ -109,5 +109,15 @@ export function sprzatnijTrening(s: StanGry): void {
 /** ACWR (stosunek obciążeń ostrych do przewlekłych) zawodnika; 1 = obciążenie zgodne z tym, do czego jest przygotowany. */
 export function acwr(r: RekObc | undefined): number {
   if (!r) return 1;
+  // Pełna historia: obciążenie 7 dni (z dzisiejszym) / średnia tygodniowa z 28 dni (model sprzężony, jak w klubach —
+  // stabilny w rytmie tygodnia meczowego). Krótsza historia: średnie wykładnicze.
+  if (r.h.length >= 21) {
+    const n = r.h.length;
+    let a = r.d / 10, c = 0;
+    for (let i = n - 6; i < n; i++) a += r.h[i];
+    for (let i = Math.max(0, n - 28); i < n; i++) c += r.h[i];
+    c = (c + r.d / 10) / Math.min(28, n + 1) * 7;
+    return c > 2 ? a / c : a > 6 ? 1.6 : 1;
+  }
   return r.c > 20 ? r.a / r.c : r.a > 60 ? 1.6 : 1;
 }

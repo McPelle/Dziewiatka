@@ -87,7 +87,7 @@ export function smaczkiDnia(s: StanGry, st: StanSklepuKibica, d: Date, dzien: nu
   const los = new Los("sklep-smaczek", s.trenerDna ?? 0, k.id, dzien);
   // Święto Niepodległości — szalik biało-czerwony (tradycja wielu klubów)
   if (m === 10 && dz >= 20 && !st.dynamiczne[`ed-11-${rok}`] && k.poziom <= 7) {
-    const e = edycja(s, st, { id: `ed-11-${rok}`, kat: "limitowane", nazwa: `Szalik biało-czerwony „${k.nazwa}” — 11 listopada`, opis: "Biało-czerwony szalik z herbem klubu na mecz w okolicy Święta Niepodległości.", koszt: 16, cena: 59, popyt: 14, limit: LIMIT_KOSZ[i] * 2, doDnia: nrDniaD(new Date(d.getFullYear(), 10, 20)), powod: "Święto Niepodległości", okazje: ["zima"] }, dzien);
+    const e = edycja(s, st, { id: `ed-11-${rok}`, kat: "limitowane", nazwa: `Szalik biało-czerwony „${k.nazwa}” — 11 listopada ${d.getFullYear()}`, opis: "Biało-czerwony szalik z herbem klubu na mecz w okolicy Święta Niepodległości.", koszt: 16, cena: 59, popyt: 14, limit: LIMIT_KOSZ[i] * 2, doDnia: nrDniaD(new Date(d.getFullYear(), 10, 20)), powod: "Święto Niepodległości", okazje: ["zima"] }, dzien);
     if (e) out.push(`🇵🇱 Sklep kibica: ${e.nazwa} — w sprzedaży do połowy listopada.`);
   }
   // licytacja koszulki z podpisami (styczniowa zbiórka charytatywna w mieście)

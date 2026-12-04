@@ -147,7 +147,9 @@ export function zastosujReformePkr(s: StanGry, nowe: string[][], tabele: string[
   // Grupa ścieżki: okręgówka ścieżki (Dębica: wg powiatu klubu gracza, gdy gra on w okręgówce lub wyżej; inaczej — A Dębica → Rzeszów)
   let okrDocel: OkregowkaPkr;
   if (staraOkr !== "Dębica") okrDocel = staraOkr;
-  else { const mo = moj && moj.poziom <= I_OKR + 1 ? okregowkaKlubuPkr(moj) : null; okrDocel = mo ?? "Rzeszów"; }
+  // Dębica: klasa A Dębica zasila od reformy okręgówkę Rzeszów (zał. 15 pkt 2) — ścieżka idzie do Rzeszowa; wyjątek: klub
+  // gracza gra w starej okręgówce Dębica i z powiatu mieleckiego/kolbuszowskiego przechodzi do okręgówki Stalowa Wola (pkt 1)
+  else { const mo = moj && moj.poziom === I_OKR + 1 ? okregowkaKlubuPkr(moj) : null; okrDocel = mo ?? "Rzeszów"; }
   const grupa = GRUPA_OKREGOWKI[okrDocel];
   const vNazwa = nazwaVLigi(grupa), okrNazwa = nazwaOkregowki(okrDocel);
   const out: string[] = [];

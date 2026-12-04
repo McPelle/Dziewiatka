@@ -2,8 +2,8 @@
 // – orbita wokół punktu: obracanie jednym palcem / lewym przyciskiem, przybliżanie szczypaniem, kółkiem myszy i przyciskami,
 //   przesuwanie dwoma palcami / prawym przyciskiem (lub Shift), podwójne stuknięcie = przelot i zbliżenie w to miejsce
 // – wygładzanie (kamera dąży do celu wykładniczo) i inercja po puszczeniu palca
-// – limity: odległość, wysokość nad murawą, granice terenu; „ramię sprężyny” — trybuna, dach albo budynek między punktem
-//   a kamerą skraca odległość, więc kamera nie wchodzi w geometrię (siatka kolizji: kolizje.ts)
+// – limity: odległość, wysokość nad murawą / stopniem trybuny, granice terenu; ruch kamery nie przechodzi przez trybunę,
+//   dach ani budynek (kamera wsuwa się wtedy przed przeszkodę) — siatka kolizji: kolizje.ts
 // – przeloty między gotowymi ujęciami (łuk w górę przy dalekich skokach)
 // – tryb spaceru: pierwsza osoba, chodzenie po murawie i po trybunach (schodki do ~0,9 m), ściany blokują
 // Gesty tylko na płótnie (touch-action: none na <canvas>) — strona poza widokiem przewija się normalnie.
@@ -39,7 +39,7 @@ export class KameraZwiedzania {
   private cur: Sfera; private cel: Sfera;
   private vAz = 0; private vEl = 0; private vPan = new THREE.Vector3(); private vZoom = 0;
   private przelot: { a: Sfera; b: Sfera; t: number; czas: number; luk: number } | null = null;
-  private ruszal = false; private kolizjaAktywna = true; private dKol = Infinity;
+  private ruszal = false; private kolizjaAktywna = true; private pop = new THREE.Vector3(); private mamPop = false; private tmp3 = new THREE.Vector3();
   private wskazniki = new Map<number, { x: number; y: number; typ: string; przycisk: number }>();
   private pan = false; private ostStuk = { t: 0, x: 0, y: 0 }; private przesuniecie = 0; private tDol = 0;
   private ostRuch = 0;
@@ -75,11 +75,11 @@ export class KameraZwiedzania {
     if (this.tryb === "spacer") { this.tryb = "orbita"; this.cur = zUjecia({ poz: this.cam.position.clone(), cel: this.cam.position.clone().add(this.kierunekPatrzenia().multiplyScalar(6)) }); this.onZmiana?.(); }
     const skok = this.cur.cel.distanceTo(b.cel) + Math.abs(this.cur.d - b.d);
     this.przelot = { a: { ...this.cur, cel: this.cur.cel.clone() }, b, t: 0, czas: THREE.MathUtils.clamp(czas * (0.6 + skok / 120), 0.9, 2.8), luk: skok > 40 ? Math.min(0.6, skok / 200) : 0 };
-    this.ruszal = true; this.kolizjaAktywna = false; this.dKol = Infinity; this.vAz = this.vEl = this.vZoom = 0; this.vPan.set(0, 0, 0); this.oznaczRuch();
+    this.ruszal = true; this.kolizjaAktywna = false; this.vAz = this.vEl = this.vZoom = 0; this.vPan.set(0, 0, 0); this.oznaczRuch();
   }
   spacer(wl: boolean) {
     if (wl === (this.tryb === "spacer")) return;
-    this.przelot = null; this.ruszal = true; this.oznaczRuch();
+    this.przelot = null; this.ruszal = true; this.mamPop = false; this.oznaczRuch();
     if (wl) {
       const s = this.o.startSpaceru; this.stopy.copy(s.stopy); this.vy = 0;
       this.yaw = this.gYaw = Math.atan2(s.patrz.z - s.stopy.z, s.patrz.x - s.stopy.x); this.pitch = this.gPitch = -0.08;
@@ -294,16 +294,22 @@ export class KameraZwiedzania {
     }
     const s = this.cur, ce = Math.cos(s.el);
     const kier = this.tmp.set(Math.cos(s.az) * ce, Math.sin(s.el), Math.sin(s.az) * ce);
-    let d = s.d;
-    if (this.kolizje && this.kolizjaAktywna) { // ramię sprężyny: przeszkoda między celem a kamerą skraca odległość
-      const t = this.kolizje.promien(s.cel, kier, s.d);
-      const dc = Number.isFinite(t) ? Math.max(0.5, t - 0.4) : Infinity;
-      this.dKol = dc <= this.dKol || !Number.isFinite(this.dKol) ? dc : Math.min(dc, this.dKol + dt * Math.max(6, this.dKol * 2)); // odsuwanie się od przeszkody — płynnie
-      d = Math.min(d, this.dKol);
+    const pos = this.tmp2.copy(s.cel).addScaledVector(kier, s.d);
+    if (this.kolizje && this.kolizjaAktywna && this.mamPop) {
+      // kolizja „po drodze”: kamera może stać wszędzie poza bryłami (także nad dachem, za trybuną), ale ruch nie przechodzi
+      // przez trybunę, dach ani budynek — wtedy kamera wsuwa się przed przeszkodę (bliżej celu), a gdy i to niemożliwe, stoi
+      const K = this.kolizje, pop = this.pop;
+      const seg = this.tmp3.copy(pos).sub(pop), L = seg.length();
+      if (L > 1e-4 && K.promien(pop, seg.divideScalar(L), L + 0.3) < L + 0.3) {
+        const t = K.promien(s.cel, kier, s.d);
+        const kand = this.tmp3.copy(s.cel).addScaledVector(kier, Number.isFinite(t) ? Math.max(0.5, t - 0.4) : s.d);
+        const seg2 = kand.clone().sub(pop), L2 = seg2.length();
+        if (L2 < 1e-4 || K.promien(pop, seg2.divideScalar(L2), L2 + 0.2) >= L2 + 0.2) pos.copy(kand); else pos.copy(pop);
+      }
     }
-    const pos = this.tmp2.copy(s.cel).addScaledVector(kier, d);
     const pod = Math.max(0, this.kolizje ? this.kolizje.podloga(pos.x, pos.z, pos.y + 0.25) : 0);
     if (pos.y < pod + MIN_NAD_PODLOGA) pos.y = pod + MIN_NAD_PODLOGA; // nigdy pod murawą ani pod stopniem trybuny
+    this.pop.copy(pos); this.mamPop = true;
     this.cam.position.copy(pos); this.cam.lookAt(s.cel);
     this.ustawNear();
   }

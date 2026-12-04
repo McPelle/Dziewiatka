@@ -126,7 +126,8 @@ export const INWARIANTY: Inwariant[] = [
     sprawdz: ({ s, start, tryb }) => {
       const out: string[] = [];
       s.ligi.forEach((l, i) => {
-        const n = l.kluby.length, st = start.rozmiary[i] ?? n;
+        // zmiana struktury (reforma ZPN, np. V liga na Podkarpaciu od 2027/28 — engine/przepisyPzpn/reformaPkr.ts): liczebności wg ZPN
+        const n = l.kluby.length, st = start.rozmiary.length === s.ligi.length ? start.rozmiary[i] ?? n : s.rozmiaryStart?.[i] ?? n;
         if (n < 4) out.push(`${l.nazwa}: tylko ${n} drużyn`);
         else if (centralna(i) && /Ekstraklasa|Liga/.test(l.nazwa) && n !== 18 && tryb !== "runda") out.push(`${l.nazwa}: ${n} drużyn (liga centralna PZPN — 18)`);
         else if (!centralna(i) && !klasaZmienna(l.nazwa) && Math.abs(n - st) > 1) out.push(`${l.nazwa}: ${n} drużyn (na starcie ${st}; liga o stałej liczebności)`);
@@ -268,7 +269,15 @@ export const INWARIANTY: Inwariant[] = [
         const g0 = koncowa(i), d0 = koncowa(i + 1); if (!g0 || !d0) continue;
         const g: Migawka["ligi"][number] = g0, d: Migawka["ligi"][number] = d0;
         const nG = g.tabela.length, nD = d.tabela.length;
-        const poz = (id: string) => s.kluby[id]?.poziom;
+        // Po zmianie struktury (wstawiony szczebel — reforma ZPN) poziom liczony w starej strukturze: liga o tej samej nazwie
+        // albo tym samym typie (okręgówka zmieniła nazwę), nowy szczebel — pomiędzy (np. V liga = 5,5)
+        const zmiana = przed.ligi.length !== s.ligi.length;
+        const poz = (id: string): number | undefined => {
+          const p = s.kluby[id]?.poziom; if (!zmiana || !p) return p;
+          const nz = s.ligi[p - 1]?.nazwa ?? ""; let j = przed.ligi.findIndex((l) => l.nazwa === nz);
+          if (j < 0) { const ty = typLigi(nz); j = ty ? przed.ligi.findIndex((l) => typLigi(l.nazwa) === ty) : -1; }
+          return j >= 0 ? j + 1 : p - 0.5;
+        };
         // awansowali z ligi niżej (i+1) do i
         for (const [p0, id] of d.tabela.entries()) {
           const p = p0 + 1;

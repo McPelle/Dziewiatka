@@ -34,6 +34,7 @@ export function stanSklepuKibica(s: StanGry): StanSklepuKibica {
       tydzien: { przychod: 0, koszt: 0, szt: 0, od: 0 }, flagi: {}, nastroj: 60,
     };
     przeniesStarySklep(s, x.sklepKibica);
+    if ((mojKlub(s)?.poziom ?? 9) <= 3) { x.sklepKibica.online = true; x.sklepKibica.onlineOd = 0; } // kluby lig centralnych mają już sklep internetowy
   }
   const st = x.sklepKibica;
   st.magazyn ??= {}; st.dynamiczne ??= {}; st.kampanie ??= []; st.gwiazdy ??= {}; st.kadra ??= []; st.miesiace ??= {}; st.sezony ??= {};
@@ -192,8 +193,9 @@ export function efektGwiazd(s: StanGry, st: StanSklepuKibica, dzien: number): nu
 export function kanalyCodzienne(s: StanGry, st: StanSklepuKibica): Partial<Record<KanalSprzedazy, number>> {
   const k = mojKlub(s), lv = k.obiekty.sklep ?? 0;
   const out: Partial<Record<KanalSprzedazy, number>> = {};
-  out.stoisko = lv === 0 && !st.online ? 0.22 : 0.08; // „u kierownika”, w klubowym biurze, przez profil klubu
   if (lv > 0) out.sklep = 0.45 + 0.18 * lv;
+  else if (k.poziom <= 2) out.sklep = 0.4; // punkt sprzedaży w budynku klubu / przy kasach biletowych
+  else out.biuro = st.online ? 0.08 : k.poziom <= 4 ? 0.16 : 0.22; // „u kierownika”, w klubowym biurze, przez profil klubu
   if (st.online) out.online = k.poziom <= 2 ? 0.55 : 0.42;
   if (st.punkty) out.punkty = 0.18;
   if ((k.obiekty.muzeum ?? 0) > 0) out.muzeum = 0.06 * (k.obiekty.muzeum ?? 0);
@@ -273,7 +275,7 @@ export interface WynikSprzedazy { szt: number; przychod: number; koszt: number; 
 function sprzedaj(s: StanGry, st: StanSklepuKibica, sz: SzablonProduktu, p: PozycjaMagazynu, chcieli: number, kanal: Partial<Record<KanalSprzedazy, number>>, d: Date, w: WynikSprzedazy, los: Los) {
   if (chcieli <= 0) return;
   const szt = Math.min(p.stan, chcieli);
-  if (szt < chcieli) { p.brakDni++; if (p.brakDni === 3 && (sz.popyt >= 15 || sz.kat === "limitowane")) w.braki.push(sz.nazwa); sezonSklepu(st, s.sezon).wyprzedane += chcieli - szt; }
+  if (szt < chcieli) { p.brakDni++; if (p.brakDni === 3 && (sz.popyt >= 15 || sz.kat === "limitowane")) w.braki.push(nazwaProduktu(s, sz, p)); sezonSklepu(st, s.sezon).wyprzedane += chcieli - szt; }
   else p.brakDni = 0;
   if (szt <= 0) return;
   const k = mojKlub(s);

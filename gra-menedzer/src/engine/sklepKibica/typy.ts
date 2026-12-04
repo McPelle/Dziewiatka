@@ -3,8 +3,8 @@
 export type KategoriaProduktu =
   | "koszulki" | "odziez" | "szaliki" | "czapki" | "flagi" | "dom" | "gadzety" | "dzieci" | "kolekcje" | "limitowane" | "vouchery" | "wsparcie";
 
-/** Kanały sprzedaży: stolik/stoisko w dniu meczu, sklep stacjonarny przy stadionie, sklep internetowy, sklep w muzeum, punkty partnerskie w mieście. */
-export type KanalSprzedazy = "stoisko" | "sklep" | "online" | "muzeum" | "punkty";
+/** Kanały sprzedaży: stolik/stoisko w dniu meczu, sklep stacjonarny przy stadionie, sklep internetowy, sklep w muzeum, punkty partnerskie w mieście, biuro klubu („u kierownika”). */
+export type KanalSprzedazy = "stoisko" | "sklep" | "online" | "muzeum" | "punkty" | "biuro";
 
 /** Pory roku handlu kibicowskiego (kalendarz z daty gry). */
 export type OkazjaHandlu = "start" | "szkola" | "mikolajki" | "swieta" | "czarnyPiatek" | "dzienDziecka" | "lato" | "zima" | "wyprzedaz";

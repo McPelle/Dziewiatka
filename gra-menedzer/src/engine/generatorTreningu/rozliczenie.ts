@@ -28,7 +28,7 @@ import { losZ, pl, zLosem } from "./los";
 import { generujDzien } from "./plan";
 import type { Blok, DzienTreningu, Sesja } from "./typy";
 import { anegdota, gps, konflikt, pamiecTreningu, slabszyDzien, wyroznienie } from "./zdarzenia";
-import { dodajObciazenie, jakoscTreningu, obciazenieSesji, poziomMonitoringu, przeciazony, ryzykoObciazen } from "./obciazenia";
+import { dodajObciazenie, jakoscZespolu, obciazenieSesji, poziomMonitoringu, przeciazony, ryzykoObciazen } from "./obciazenia";
 import { indywidualneDnia, sesjaMentalna } from "./indywidualne";
 import { realiaDnia } from "./realia";
 import { acwr, stanTreningu } from "./stan";
@@ -148,7 +148,7 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
   const obciazenieDnia = Math.max(0.6, Math.min(1.5, obcDnia / (obcSr * sesjiBoisk))); // ciężki dzień (MD-4) ryzykowniejszy niż rozruch
   // rozbudowa: jakość treningu (osobowość, wellness, warunki), monitoring obciążeń (ACWR) i modyfikacja obciążenia przeciążonych
   const roz = rozbudowaTreninguAktywna();
-  const jakosc = new Map(obecni.map((z) => [z.id, roz ? jakoscTreningu(s, z, plan).mn : 1]));
+  const jakosc = roz ? jakoscZespolu(s, obecni, plan) : new Map<string, number>();
   const przec = new Set(roz ? obecni.filter((z) => przeciazony(s, z)).map((z) => z.id) : []);
   const ryzO = new Map(obecni.map((z) => [z.id, roz ? ryzykoObciazen(s, z) : 1]));
   const auDnia = new Map<string, number>();

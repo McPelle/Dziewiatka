@@ -130,8 +130,8 @@ export function ryzykoObciazen(s: StanGry, z: Zawodnik): number {
   const r = stanTreninguOdczyt(s)?.obc[z.id];
   if (!r) return 1;
   const x = acwr(r);
-  let m = x < 0.8 ? 1 + (0.8 - x) * 0.5 : x <= 1.3 ? 1 : 1 + (x - 1.3) * 1.4;
-  if (r.w < 55) m *= 1 + (55 - r.w) / 80;
+  let m = x < 0.8 ? 1 + (0.8 - x) * 0.3 : x <= 1.3 ? 1 : 1 + (x - 1.3) * 1.4;
+  if (r.w < 50) m *= 1 + (50 - r.w) / 100;
   m = Math.min(2.4, m);
   if (z.powrotPoUrazie != null && m > 1) m = 1 + (m - 1) * 0.5;
   return m / KAL_OBC.normRyzyka;
@@ -155,6 +155,14 @@ export function jakoscTreningu(s: StanGry, z: Zawodnik, plan: DzienTreningu): { 
   const well = r ? 1 + (r.w - 70) / 450 : 1;
   const warunki = warunkiTreningu(plan);
   return { mn: Math.max(0.75, Math.min(1.25, osob * well * warunki)), warunki };
+}
+/** Jakość treningu obecnych — znormalizowana średnią zespołu (różnicuje zawodników: pracowity rośnie szybciej niż
+ *  leniwy), a warunki dnia (murawa, pogoda, hala) działają na wszystkich. Średnio w sezonie ≈ 1. */
+export function jakoscZespolu(s: StanGry, obecni: Zawodnik[], plan: DzienTreningu): Map<string, number> {
+  const w = warunkiTreningu(plan);
+  const surowe = obecni.map((z) => [z.id, jakoscTreningu(s, z, plan).mn / w] as const);
+  const sr = surowe.length ? surowe.reduce((a, [, v]) => a + v, 0) / surowe.length : 1;
+  return new Map(surowe.map(([id, v]) => [id, Math.max(0.75, Math.min(1.25, (v / sr) * w))]));
 }
 export function warunkiTreningu(plan: DzienTreningu): number {
   let w = 1.02; // dobre warunki — lekko powyżej 1, żeby średnia sezonu (z jesienią i zimą) wyszła ≈ 1

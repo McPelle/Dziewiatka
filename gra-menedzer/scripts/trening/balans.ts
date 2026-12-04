@@ -40,22 +40,24 @@ const SEZONY = Number(arg("sezony", "2"));
 const WARIANT = arg("wariant");
 const SZABLON = arg("szablon", "auto") as KodSzablonu;
 const ZIARNO = Number(arg("ziarno", "4242"));
+const KLUB = Number(arg("klub", "2"));
+const KLUBY = Number(arg("kluby", "1"));
 const PASMA: [number, number][] = [[16, 19], [20, 22], [23, 26], [27, 29], [30, 32], [33, 45]];
 
 interface Wynik {
   poziom: number; liga: string; wariant: string; sezony: number;
   dOvr: Record<string, number[]>; ovrKadry: number[]; urT: number; urM: number; urO: number; hT: number; hM: number; dniUrazu: number;
-  acwrStrefy: [number, number, number, number]; well: number[]; kary: number; koszty: number; atak: number[]; obrona: number[]; zawSez: number; czasS: number; pkt: number[];
+  acwrStrefy: [number, number, number, number]; well: number[]; kary: number; koszty: number; atak: number[]; obrona: number[]; sfgMin: number[]; rywMin: number[]; zawSez: number; czasS: number; pkt: number[];
 }
 
 function przebieg(poziom: number, po: boolean): Wynik {
-  ustawZiarno(ZIARNO + poziom * 101);
+  ustawZiarno(ZIARNO + poziom * 101 + KLUB * 7);
   ustawRozbudoweTreningu(po);
   const t0 = performance.now();
   const s: StanGry = cisza(() => nowaGra("Balans", undefined));
   const liga = s.ligi[poziom - 1];
-  cisza(() => rozpocznijKariere(s, liga.kluby[2 % liga.kluby.length]));
-  const w: Wynik = { poziom, liga: liga.nazwa, wariant: po ? "PO" : "PRZED", sezony: SEZONY, dOvr: {}, ovrKadry: [], urT: 0, urM: 0, urO: 0, hT: 0, hM: 0, dniUrazu: 0, acwrStrefy: [0, 0, 0, 0], well: [], kary: 0, koszty: 0, atak: [], obrona: [], zawSez: 0, czasS: 0, pkt: [] };
+  cisza(() => rozpocznijKariere(s, liga.kluby[KLUB % liga.kluby.length]));
+  const w: Wynik = { poziom, liga: liga.nazwa, wariant: po ? "PO" : "PRZED", sezony: SEZONY, dOvr: {}, ovrKadry: [], urT: 0, urM: 0, urO: 0, hT: 0, hM: 0, dniUrazu: 0, acwrStrefy: [0, 0, 0, 0], well: [], kary: 0, koszty: 0, atak: [], obrona: [], sfgMin: [], rywMin: [], zawSez: 0, czasS: 0, pkt: [] };
   if (po) { const st = stanTreningu(s); st.szablon = SZABLON; if (SZABLON === "auto" && arg("autoplan")) st.auto = true; }
   const kadra = () => s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   for (let sez = 0; sez < SEZONY; sez++) {
@@ -71,7 +73,7 @@ function przebieg(poziom: number, po: boolean): Wynik {
       const przedK = new Set(kadra().filter((z) => z.kontuzja > 0).map((z) => z.id));
       const przedM = new Map(kadra().map((z) => [z.id, z.mecze ?? 0]));
       const st = s.planTreningu; const kPrzed = st?.tydz.k, minPrzed = st?.tydz.min ?? 0, obPrzed = st?.tydz.obecni ?? 0; const wOkresie = !!s.okres;
-      if (meczDzis && po) { const p = przygotowanieMeczu(s); w.atak.push(p.atak); w.obrona.push(p.obrona); }
+      if (meczDzis && po) { const p = przygotowanieMeczu(s); w.atak.push(p.atak); w.obrona.push(p.obrona); if (st) { w.sfgMin.push(st.tydz.sfg); w.rywMin.push(st.tydz.rywal); } }
       cisza(() => { try { dalejDzien(s); } catch (e) { process.stderr.write(`wyjątek: ${(e as Error).message}\n`); } });
       // ekspozycja treningowa: minuty zajęć dnia × obecni (bez odnowy); okres przygotowawczy — szacunek wg szczebla
       const st2 = s.planTreningu;
@@ -124,7 +126,7 @@ function drukuj(w: Wynik) {
   out(`  urazy: trening ${w.urT} (${T.toFixed(1)}/1000 h, ekspozycja ${Math.round(w.hT)} h) · mecz ${w.urM} (${Mm.toFixed(1)}/1000 h, ${Math.round(w.hM)} h) · okres przygotowawczy ${w.urO} · na zawodnika/sezon ${((w.urT + w.urM + w.urO) / Math.max(1, w.zawSez)).toFixed(2)} · śr. przerwa ${Math.round(w.dniUrazu / Math.max(1, w.urT + w.urM + w.urO))} dni`);
   const S = w.acwrStrefy.reduce((a, b) => a + b, 0);
   if (S) out(`  ACWR (dni-zawodnik): <0,8 ${(100 * w.acwrStrefy[0] / S).toFixed(0)}% · 0,8–1,3 ${(100 * w.acwrStrefy[1] / S).toFixed(0)}% · 1,3–1,5 ${(100 * w.acwrStrefy[2] / S).toFixed(0)}% · >1,5 ${(100 * w.acwrStrefy[3] / S).toFixed(0)}% · wellness śr. ${sr(w.well).toFixed(1)}`);
-  if (w.atak.length) out(`  przygotowanie meczowe: atak ×${sr(w.atak).toFixed(3)} (${Math.min(...w.atak).toFixed(3)}–${Math.max(...w.atak).toFixed(3)}) · obrona ×${sr(w.obrona).toFixed(3)} · kary w ostatnim sezonie ${w.kary} zł`);
+  if (w.atak.length) out(`  przygotowanie meczowe: atak ×${sr(w.atak).toFixed(3)} (${Math.min(...w.atak).toFixed(3)}–${Math.max(...w.atak).toFixed(3)}) · obrona ×${sr(w.obrona).toFixed(3)} · SFG śr. ${sr(w.sfgMin).toFixed(0)} min/tydz. · pod rywala ${sr(w.rywMin).toFixed(0)} min · kary w ostatnim sezonie ${w.kary} zł`);
 }
 
 if (WARIANT) {
@@ -135,16 +137,30 @@ if (WARIANT) {
   out(`Balans treningu: poziomy ${POZIOMY.join(",")} · ${SEZONY} sezony · szablon ${SZABLON} · ziarno ${ZIARNO}`);
   out("Odniesienie (UEFA ECIS, Ekstrand i in. 2011; amatorzy — van Beijsterveldt 2015): trening 2–5 urazów/1000 h, mecz 15–30/1000 h, zawodowiec ~2 urazy/sezon, ~37% mięśniowe.");
   const TSX = path.join(__dirname, "..", "..", "node_modules", ".bin", "tsx");
-  for (const p of POZIOMY) {
+  const WSZ: Wynik[] = [];
+  process.on("exit", () => {
+    out("\n══ PODSUMOWANIE (wszystkie kluby)");
+    for (const p of POZIOMY) {
+      const lin: string[] = [];
+      for (const v of ["PRZED", "PO"]) {
+        const L = WSZ.filter((w) => w.poziom === p && w.wariant === v); if (!L.length) continue;
+        const pas = [...new Set(L.flatMap((w) => Object.keys(w.dOvr)))].sort();
+        const sum = (f: (w: Wynik) => number) => L.reduce((a, w) => a + f(w), 0);
+        lin.push(`  ${v.padEnd(5)} ΔOVR/sez: ${pas.map((k) => `${k} ${f2(sr(L.flatMap((w) => w.dOvr[k] ?? [])))}`).join(" · ")} | urazy tren. ${(sum((w) => w.urT) / Math.max(1, sum((w) => w.hT)) * 1000).toFixed(1)}/1000 h · mecz ${(sum((w) => w.urM) / Math.max(1, sum((w) => w.hM)) * 1000).toFixed(1)}/1000 h · na zaw./sez. ${(sum((w) => w.urT + w.urM + w.urO) / Math.max(1, sum((w) => w.zawSez))).toFixed(2)}`);
+      }
+      out(`— poziom ${p}\n${lin.join("\n")}`);
+    }
+  });
+  for (const p of POZIOMY) for (let kl = 0; kl < KLUBY; kl++) {
     const wyn: Wynik[] = [];
     for (const v of ["przed", "po"]) {
-      const r = spawnSync(TSX, [__filename, "--poziom", String(p), "--sezony", String(SEZONY), "--wariant", v, "--szablon", SZABLON, "--ziarno", String(ZIARNO), ...(argv.includes("--indyw") ? ["--indyw", "1"] : [])], { cwd: path.join(__dirname, "..", ".."), encoding: "utf8", env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=3072" }, maxBuffer: 1 << 26 });
+      const r = spawnSync(TSX, [__filename, "--poziom", String(p), "--klub", String(2 + kl * 3), "--sezony", String(SEZONY), "--wariant", v, "--szablon", SZABLON, "--ziarno", String(ZIARNO), ...(argv.includes("--indyw") ? ["--indyw", "1"] : [])], { cwd: path.join(__dirname, "..", ".."), encoding: "utf8", env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=3072" }, maxBuffer: 1 << 26 });
       const l = (r.stdout ?? "").split("\n").find((x) => x.startsWith("@@"));
       if (!l) { out(`  [${v}] błąd: ${(r.stderr ?? "").split("\n").slice(-6).join(" | ")}`); continue; }
       const w = JSON.parse(l.slice(2)) as Wynik; wyn.push(w);
     }
     if (wyn.length === 2) wyn[0].hT = wyn[1].hT; // PRZED nie mierzy minut zajęć — ta sama kadra i rytm tygodnia co PO
-    for (const w of wyn) drukuj(w);
+    for (const w of wyn) { drukuj(w); WSZ.push(w); }
     if (wyn.length === 2) {
       out(`  ═ różnica PO−PRZED: ΔOVR/sezon ${Object.keys(wyn[1].dOvr).sort().map((k) => `${k}: ${f2(sr(wyn[1].dOvr[k]) - sr(wyn[0].dOvr[k] ?? []))}`).join(" · ")}`);
     }
