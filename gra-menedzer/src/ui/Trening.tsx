@@ -14,7 +14,7 @@ import { PustyStan } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { useState } from "react";
 import { Zakladki } from "./komponenty";
-import { PanelIndywidualny, PanelMetodyki, PanelObciazen, PanelPlanu, PanelRaportow, PodgladTreningowy } from "./trening/ZakladkiTreningu";
+import { FokusUmiejetnosci, MapaUmiejetnosci, PanelIndywidualny, PanelMetodyki, PanelObciazen, PanelPlanu, PanelRaportow, PodgladTreningowy } from "./trening/ZakladkiTreningu";
 
 type Zakl = "plan" | "obc" | "rap" | "kadra" | "fokus";
 
@@ -54,8 +54,9 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
             {zakl === "plan" && <PanelPlanu s={s} odswiez={odswiez} />}
             {zakl === "obc" && <PanelObciazen s={s} otworz={setPodglad} />}
             {zakl === "rap" && <PanelRaportow s={s} />}
-            {zakl === "kadra" && <><PanelIndywidualny s={s} otworz={setPodglad} odswiez={odswiez} /><PanelMetodyki s={s} /></>}
+            {zakl === "kadra" && <><PanelIndywidualny s={s} otworz={setPodglad} odswiez={odswiez} /><MapaUmiejetnosci /><PanelMetodyki s={s} /></>}
             {zakl === "fokus" && <>
+            <FokusUmiejetnosci s={s} odswiez={odswiez} />
 
             {/* ——— Tryb automatyczny ——— */}
             <View style={[st.karta, { marginHorizontal: 0, marginBottom: 8 }]}>

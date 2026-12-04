@@ -14,7 +14,9 @@ import { przygotowanieMeczu } from "../../engine/generatorTreningu/przygotowanie
 import { otwartyZaplanowany, zaplanujOtwartyTrening } from "../../engine/generatorTreningu/realia";
 import { obciazenieDruzynyDni } from "../../engine/generatorTreningu/tydzien";
 import { CERTYFIKATY_SZKOLEK, ETAPY_PZPN, ZASADY_GRASSROOTS, certyfikatAkademii, etapPzpn, juniorzyWgKategorii } from "../../engine/generatorTreningu/szkoleniePzpn";
-import { DEF_UM, GRUPY_WIDOCZNE, um, type KluczUm } from "../../engine/umiejetnosci";
+import { DEF_UM, um, type KluczUm } from "../../engine/umiejetnosci";
+import { GRUPY_KARTY, KATALOG, celNiedostepny, fokusDotyczy, grupaCelu, nazwaCelu, wartoscCelu, type CelTreningu } from "../../engine/generatorTreningu/katalogUm";
+import { fokusUmiejetnosci, ustawFokusUmiejetnosci } from "../../engine/generatorTreningu/blizniak";
 import { K, st, CZCIONKA } from "../styl";
 import { M } from "../motyw";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
@@ -286,9 +288,9 @@ export function PanelIndywidualny({ s, otworz, odswiez }: { s: StanGry; otworz: 
             <TwarzZawodnika s={s} z={z} rozmiar={30} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "700" }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
-              <Text style={st.maly} numberOfLines={2}>{DEF_UM[p.um].nazwa}: {opisPlanu(p.um, z.poz === "BR")}</Text>
+              <Text style={st.maly} numberOfLines={2}>{nazwaCelu(p.um)}: {opisPlanu(p.um, z.poz === "BR")}</Text>
             </View>
-            <Text style={{ color: K.zielony, fontWeight: "900" }}>{p.um === "slabN" ? `${Math.floor(um(z, "slabN"))}/5` : `${Math.round(um(z, p.um))}`}{(p.p ?? 0) > 0.05 ? ` (+${pl(p.p ?? 0)})` : ""}</Text>
+            <Text style={{ color: K.zielony, fontWeight: "900" }}>{p.um === "slabN" ? `${Math.floor(um(z, "slabN"))}/5` : `${Math.round(wartoscCelu(z, p.um))}`}{(p.p ?? 0) > 0.05 ? ` (+${pl(p.p ?? 0)})` : ""}</Text>
           </Pressable>
         ); }) : <PustyStan maly ikona="🎯" tytul="Brak planów indywidualnych" podpowiedz="Dotknij zawodnika (zakładka Obciążenia lub lista niżej), żeby dać mu plan na konkretną umiejętność." />}
       </Sekcja>
@@ -348,12 +350,13 @@ export function PodgladTreningowy({ s, id, onClose, odswiez, otworzProfil }: { s
   const e = etapPzpn(z.wiek);
   const mentor = stT.mentor[z.id] ? s.zawodnicy[stT.mentor[z.id]] : undefined;
   const kand = z.wiek <= 23 ? kandydaciMentora(s, z).slice(0, 4) : [];
-  const grupy = [...GRUPY_WIDOCZNE.filter((g) => g.grupa !== "br" || z.poz === "BR").map((g) => ({ k: g.grupa as string, t: g.tytul, kl: g.klucze.filter((x) => UM_INDYWIDUALNE.includes(x)) })), { k: "nawyki", t: "Nawyki", kl: ["slabN"] as KluczUm[] }];
+  // grupy jak na karcie zawodnika — każda umiejętność do wyboru (bramkarskie tylko u bramkarzy)
+  const grupy = GRUPY_KARTY.filter((g) => g.k !== "br" || z.poz === "BR").map((g) => ({ k: g.k, t: g.tytul, kl: g.klucze.filter((x) => UM_INDYWIDUALNE.includes(x) && !celNiedostepny(z, x)) }));
   // domyślnie grupa z aktualnym planem, bramkarz — bramkarskie, reszta — techniczne
   const grupa = wybGrupy?.id === z.id ? wybGrupy.g : (plan ? grupy.find((g) => g.kl.includes(plan.um))?.k : undefined) ?? (z.poz === "BR" ? "br" : "tech");
   const setGrupa = (g: string) => setWybGrupy({ id: z.id, g });
   const akt = grupy.find((g) => g.k === grupa) ?? grupy[0];
-  const ust = (k: KluczUm | null) => { setKom(ustawPlanIndywidualny(s, z.id, k) ?? (k ? `Plan: ${DEF_UM[k].nazwa.toLowerCase()} — ${opisPlanu(k, z.poz === "BR")}.` : "Plan zakończony.")); odswiez(); };
+  const ust = (k: CelTreningu | null) => { setKom(ustawPlanIndywidualny(s, z.id, k) ?? (k ? `Plan: ${nazwaCelu(k).toLowerCase()} — ${opisPlanu(k, z.poz === "BR")}.` : "Plan zakończony.")); odswiez(); };
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
@@ -385,14 +388,15 @@ export function PodgladTreningowy({ s, id, onClose, odswiez, otworzProfil }: { s
               </Sekcja>
             ) : null}
             <Sekcja tytul="Plan indywidualny" ikona="🎯" styl={{ marginHorizontal: 0 }}>
-              {plan ? <WierszDanych pierwszy etyk={DEF_UM[plan.um].nazwa} wart={plan.um === "slabN" ? `${pl(um(z, "slabN"), 2)}/5` : pl(um(z, plan.um))} /> : null}
+              {plan ? <WierszDanych pierwszy etyk={nazwaCelu(plan.um)} wart={plan.um === "slabN" ? `${pl(um(z, "slabN"), 2)}/5` : pl(wartoscCelu(z, plan.um))} /> : null}
+              {plan ? <Text style={[st.maly, { marginBottom: 4 }]}>{opisPlanu(plan.um)}{KATALOG[plan.um].kto ? ` · prowadzi: ${KATALOG[plan.um].kto}` : ""}</Text> : null}
               <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 4 }]}>
                 {grupy.map((g) => <Pressable key={g.k} onPress={() => setGrupa(g.k)} style={[st.chip, { marginBottom: 0 }, grupa === g.k && st.chipAktywny]}><Text style={{ color: grupa === g.k ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "800" }}>{g.t}</Text></Pressable>)}
               </View>
               <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 6 }]}>
                 {akt.kl.map((k) => { const a = plan?.um === k; return (
                   <Pressable key={k} onPress={() => ust(a ? null : k)} style={[st.chip, { marginBottom: 0, paddingHorizontal: 8 }, a && st.chipAktywny]}>
-                    <Text style={{ color: a ? K.naZlocie : K.tekst, fontSize: 12 }}>{DEF_UM[k].nazwa} {k === "slabN" ? `${Math.floor(um(z, k))}/5` : Math.round(um(z, k))}</Text>
+                    <Text style={{ color: a ? K.naZlocie : K.tekst, fontSize: 12 }}>{nazwaCelu(k)} {k === "slabN" ? `${Math.floor(um(z, k))}/5` : Math.round(wartoscCelu(z, k))}</Text>
                   </Pressable>
                 ); })}
               </View>
@@ -415,6 +419,60 @@ export function PodgladTreningowy({ s, id, onClose, odswiez, otworzProfil }: { s
         </View>
       </View>
     </Modal>
+  );
+}
+
+// ——————————————————————————— FOKUS DRUŻYNY NA JEDNĄ UMIEJĘTNOŚĆ ———————————————————————————
+/** Wybór dowolnej umiejętności z karty zawodnika (grupy jak na karcie) jako fokusu drużyny. */
+export function FokusUmiejetnosci({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
+  const fu = fokusUmiejetnosci(s);
+  const [grupa, setGrupa] = useState<string>(fu ? grupaCelu(fu) : "tech");
+  const kadra = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
+  const akt = GRUPY_KARTY.find((g) => g.k === grupa) ?? GRUPY_KARTY[0];
+  const sr = (k: CelTreningu) => { const l = kadra.filter((z) => fokusDotyczy(z, k)); return l.length ? l.reduce((a, z) => a + wartoscCelu(z, k), 0) / l.length : 0; };
+  return (
+    <Sekcja tytul="Fokus drużyny na umiejętność" ikona="🔎" styl={{ marginHorizontal: 0 }}>
+      <Text style={st.maly}>Każda umiejętność z karty zawodnika ma swoje ćwiczenia. Wybrana umiejętność dostaje część tygodnia, którą fokus rozkłada zwykle na całą grupę — reszta treningu bez zmian.</Text>
+      {fu ? (
+        <View style={{ marginTop: 6 }}>
+          <WierszDanych pierwszy etyk="Teraz" wart={`${nazwaCelu(fu)} · śr. w kadrze ${fu === "slabN" ? `${pl(sr(fu))}/5` : Math.round(sr(fu))}`} />
+          {KATALOG[fu].cw.map((c, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>• <Text style={{ color: K.tekst, fontWeight: "700" }}>{c.nazwa}</Text> — {c.opis}</Text>)}
+          <Text style={[st.maly, { marginTop: 2 }]}>Dotyczy: {kadra.filter((z) => fokusDotyczy(z, fu)).length} zawodników{KATALOG[fu].tempo < 0.5 ? " · cecha charakteru — zmienia się powoli" : ""}.</Text>
+          <Pressable onPress={() => { ustawFokusUmiejetnosci(s, null); odswiez(); }} style={[st.przyciskMaly, { alignSelf: "flex-start", marginTop: 6 }]}><Text style={st.przyciskMalyTekst}>Wyłącz fokus na umiejętność</Text></Pressable>
+        </View>
+      ) : null}
+      <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 8 }]}>
+        {GRUPY_KARTY.map((g) => <Pressable key={g.k} onPress={() => setGrupa(g.k)} style={[st.chip, { marginBottom: 0 }, grupa === g.k && st.chipAktywny]}><Text style={{ color: grupa === g.k ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "800" }}>{g.tytul}</Text></Pressable>)}
+      </View>
+      <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 6 }]}>
+        {akt.klucze.map((k) => { const a = fu === k; return (
+          <Pressable key={k} onPress={() => { ustawFokusUmiejetnosci(s, a ? null : k); odswiez(); }} style={[st.chip, { marginBottom: 0, paddingHorizontal: 8 }, a && st.chipAktywny]}>
+            <Text style={{ color: a ? K.naZlocie : K.tekst, fontSize: 12 }}>{nazwaCelu(k)}</Text>
+          </Pressable>
+        ); })}
+      </View>
+    </Sekcja>
+  );
+}
+
+/** Mapa: każda umiejętność z karty → ćwiczenia (metodyka). */
+export function MapaUmiejetnosci() {
+  const [otw, setOtw] = useState<string | null>(null);
+  return (
+    <Sekcja tytul="Umiejętności i ich ćwiczenia" ikona="📚">
+      <Text style={st.maly}>Każda umiejętność z karty zawodnika ma ćwiczenia — dotknij grupy.</Text>
+      {GRUPY_KARTY.map((g) => (
+        <View key={g.k} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 6 }}>
+          <Pressable onPress={() => setOtw(otw === g.k ? null : g.k)} style={[st.wiersz, { justifyContent: "space-between" }]}>
+            <Text style={[st.tekst, { fontWeight: "800", fontSize: 13.5 }]}>{g.tytul} <Text style={st.maly}>({g.klucze.length})</Text></Text>
+            <Text style={{ color: K.szary }}>{otw === g.k ? "▲" : "▼"}</Text>
+          </Pressable>
+          {otw === g.k ? g.klucze.map((k) => (
+            <Text key={k} style={[st.maly, { marginTop: 3 }]}><Text style={{ color: K.tekst, fontWeight: "700" }}>{nazwaCelu(k)}</Text>: {KATALOG[k].cw.map((c) => c.nazwa.toLowerCase()).join("; ")}{KATALOG[k].kto ? ` (${KATALOG[k].kto})` : ""}</Text>
+          )) : null}
+        </View>
+      ))}
+    </Sekcja>
   );
 }
 export { fmtData };

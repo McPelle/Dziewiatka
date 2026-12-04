@@ -62,7 +62,12 @@ export function dzienSklepuKibica(s: StanGry, data: Date): void {
   }
   out.push(...smaczkiDnia(s, st, data, dzien));
   for (const t of out.slice(0, 4)) wiad(s, t);
-  for (const t of out) zdarzenie(st, dzien, t.replace(/^\S+\s/, ""));
+  for (const t of out) {
+    const tekst = t.replace(/^\S+\s/, "");
+    // wiadomość o nowej edycji powtarza wpis „Nowość: …” z tego samego dnia — w dzienniku sklepu tylko raz
+    if (st.zdarzenia.some((z) => z.dzien === dzien && z.tekst.startsWith("Nowość: ") && tekst.includes(z.tekst.slice(8, z.tekst.lastIndexOf(" ("))))) continue;
+    zdarzenie(st, dzien, tekst);
+  }
 }
 
 const MIESIACE = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];

@@ -17,3 +17,6 @@ export { UM_INDYWIDUALNE, opisPlanu, ustawPlanIndywidualny, ustawMentora, kandyd
 export { przygotowanieMeczu, skutecznoscSfg, bazaPrzygotowania } from "./przygotowanie";
 export { zaplanujOtwartyTrening, otwartyZaplanowany, karaZaSpoznienie } from "./realia";
 export { dzienTreningu, obciazenieDruzynyDni, ustawRozbudoweTreningu, rozbudowaTreninguAktywna } from "./tydzien";
+// Trening „bliźniaczy” z kartą zawodnika: każda umiejętność z karty ma ćwiczenia, plan indywidualny i fokus drużyny.
+export { KATALOG, GRUPY_KARTY, WSZYSTKIE_CELE, PODAT, nazwaCelu, opisCelu, celNiedostepny, grupaCelu, wartoscCelu, rozwinCel, fokusDotyczy, type CelTreningu } from "./katalogUm";
+export { fokusUmiejetnosci, ustawFokusUmiejetnosci, rodzinyFokusu, zmianyKarty, trenowaneTeraz, opisTrenowania } from "./blizniak";
