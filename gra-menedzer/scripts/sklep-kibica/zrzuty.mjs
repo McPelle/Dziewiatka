@@ -26,7 +26,7 @@ const zamknijOkna = async () => { for (let i = 0; i < 4; i++) { if (await p.loca
 await p.goto(URL, { timeout: 180000 });
 const meta = await p.evaluate(async (plik) => {
   localStorage.clear(); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_3d", "0");
-  const tekst = await (await fetch(plik)).text(); const s = JSON.parse(tekst); const k = s.kluby[s.mojKlub];
+  const s = JSON.parse(await (await fetch(plik)).text()); delete s.konferencja; const tekst = JSON.stringify(s); const k = s.kluby[s.mojKlub];
   localStorage.setItem("dz_meta", JSON.stringify({ nazwa: k.nazwa, herb: k.herb, liga: s.ligi[k.poziom - 1]?.nazwa ?? "", sezon: s.sezon }));
   await new Promise((ok, zle) => { const r = indexedDB.open("dziewiatka", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv");
     r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"); tx.objectStore("kv").put(tekst, "menedzer-zapis-1"); tx.oncomplete = () => { r.result.close(); ok(); }; tx.onerror = () => zle(tx.error); }; r.onerror = () => zle(r.error); });
