@@ -136,6 +136,7 @@ export interface NarzedziaSezonu {
 /** Przejście 2026/27 → 2027/28 (wołane w nowySezonWlasciwy PRZED przypisaniem `nowe` do s.ligi; s.sezon = sezon kończący się).
  *  Modyfikuje `nowe`/`tabele`/s.ligi/s.wymiana/s.rozmiaryStart (wstawia szczebel na indeksie 5). Zwraca wiadomości. */
 export function zastosujReformePkr(s: StanGry, nowe: string[][], tabele: string[][], n: NarzedziaSezonu): string[] {
+  if (stanReformyPkr(s) && jestVLigaPkr(s.ligi[5]?.nazwa ?? "")) return porzadekOkregowkiPkr(s, nowe, tabele, n);
   if (!reformaPkrDoZastosowania(s, s.sezon + 1)) return [];
   const I_IV = 4, I_OKR = 5;
   const stara = s.ligi[I_OKR].nazwa;
@@ -239,6 +240,24 @@ export function zastosujReformePkr(s: StanGry, nowe: string[][], tabele: string[
       : `🎉 ${moj.nazwa} wywalczył miejsce w nowej V lidze (${vNazwa}) — reforma premiuje czołówkę okręgówki.`);
     else if (i === I_OKR + 1 && !zA) out.push(`📋 ${moj.nazwa} zostaje w klasie okręgowej (${okrNazwa}), która od teraz jest siódmym szczeblem — awans dają miejsca 1–2 (do ${vNazwa}).`);
     else if (i > I_OKR + 1) out.push(`📋 Wasza klasa przesuwa się o szczebel niżej — nad okręgówką powstała V liga.`);
+  }
+  return out;
+}
+
+/** Po reformie, co sezon: klasa A Dębica (i A III Rzeszów) zasila dwie okręgówki — beniaminek z innej okręgówki niż ta na
+ *  ścieżce gra w swojej (poza symulacją), a jego miejsce zajmuje kolejna drużyna klasy A z tej okręgówki (zał. 15: kluby
+ *  powiatu mieleckiego i kolbuszowskiego — gr. I / okr. Stalowa Wola, dębickiego i ropczycko-sędziszowskiego — gr. II / okr. Rzeszów). */
+function porzadekOkregowkiPkr(s: StanGry, nowe: string[][], tabele: string[][], n: NarzedziaSezonu): string[] {
+  const I = 6; const okr = okrZNazwy(s.ligi[I]?.nazwa ?? ""); if (!okr || okr === "Dębica" || !nowe[I + 1]) return [];
+  const byli = new Set([...(s.ligi[I].kluby ?? []), ...(s.ligi[I - 1]?.kluby ?? [])]);
+  const obcy = (id: string) => { if (id === s.mojKlub || byli.has(id)) return false; const k = s.kluby[id]; const o = k ? okregowkaKlubuPkr(k) : null; return !!o && o !== okr; };
+  const out: string[] = [];
+  const tabA = tabele[I + 1] ?? [];
+  for (const id of nowe[I].filter(obcy)) {
+    nowe[I].splice(nowe[I].indexOf(id), 1);
+    n.opusc(id);
+    const zast = [...nowe[I + 1]].sort((x, y) => (tabA.indexOf(x) + 1 || 999) - (tabA.indexOf(y) + 1 || 999)).find((x) => !obcy(x) && (x === s.mojKlub || !!s.kluby[x]));
+    if (zast) { nowe[I + 1].splice(nowe[I + 1].indexOf(zast), 1); nowe[I].push(zast); s.kluby[zast].poziom = I + 1; if (zast === s.mojKlub) out.push(`🎉 ${s.kluby[zast].nazwa} awansuje do ${s.ligi[I].nazwa} — miejsce zwolnione przez beniaminka z innej klasy okręgowej.`); }
   }
   return out;
 }

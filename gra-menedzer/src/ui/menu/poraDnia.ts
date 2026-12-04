@@ -90,7 +90,7 @@ export function okazjeDnia(d: Date): Okazje {
   const r = d.getFullYear(), m = d.getMonth() + 1, dz = d.getDate();
   const adw = poczatekAdwentu(r);
   const odAdw = roznicaDni(d, adw);
-  const adwent = m === 12 && dz <= 23 && odAdw >= 0 ? Math.min(4, Math.floor(odAdw / 7) + 1) : 0;
+  const adwent = (m === 11 || (m === 12 && dz <= 23)) && odAdw >= 0 ? Math.min(4, Math.floor(odAdw / 7) + 1) : 0;
   const w = wielkanoc(r);
   const odW = roznicaDni(d, w);
   const tlusty = odW === -52; // czwartek przed Środą Popielcową (Popielec = Wielkanoc − 46)

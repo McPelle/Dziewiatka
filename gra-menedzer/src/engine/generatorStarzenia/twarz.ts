@@ -26,11 +26,14 @@ export interface StarzenieTwarzy {
   /** zgodne ze starym polem ParametryTwarzy.zmarszczki 0..1.4 */ zmarszczkiOgolne: number;
   wory: number; plamy: number; opadanie: number; ustaCienkie: number; nosUszy: number;
   skora: { desaturacja: number; zolkniecie: number; rumien: number };
+  /** przybieranie na wadze z wiekiem (geny „tycie”, koniec kariery, rola) 0..1 — pełniejsze policzki, podbródek, szyja */ tusza: number;
   /** przyrosty wag morfów głowy (MakeHuman) związane z wiekiem */ morfy: Record<string, number>;
 }
 
 const klamra = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 export const ss = (a: number, b: number, x: number) => { const t = klamra((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const AKTYWNI = new Set(["zawodnik", "bramkarz", "junior", "sedzia"]);
+const BIURO = new Set(["prezes", "dziennikarz", "inna", "kibic"]);
 const SLONECZNE = new Set(["zawodnik", "bramkarz", "junior", "trener", "sedzia", "kibic", "steward", "policjant", "robotnik"]);
 
 /** Stopień Norwooda w danym wieku (mężczyźni; kobiety = 1). Monotoniczny. */
@@ -109,20 +112,27 @@ export function starzenieTwarzy(dna: number, wiek: number, k: KontekstStarzenia 
   const ustaCienkie = ss(35, 82, wiekSkory) * 0.85;
   const nosUszy = ss(30, 88, wiek);
   const skora = { desaturacja: ss(55, 88, wiek) * 0.14, zolkniecie: g.palenie * ss(30, 62, wiek) * 0.6, rumien: (1 - ciemna) * ss(40, 72, wiekSkory) * 0.3 };
+  // ——— tusza z wiekiem ———
+  // byli piłkarze i ludzie „zza biurka” przybierają po 30.–35. r.ż. (mniej ruchu, ta sama dieta), czynni sportowcy prawie wcale;
+  // po ok. 72 r.ż. masa zwykle spada (sarkopenia). Ten sam gen co przyrost BMI ciała (cialo.ts), więc twarz i sylwetka są zgodne.
+  const sportowa = AKTYWNI.has(k.rola ?? "");
+  const tusza = klamra(g.tycie * (sportowa ? ss(30, 40, wiek) * 0.22 : ss(26, 58, wiek) * (BIURO.has(k.rola ?? "") ? 1.1 : 0.85)) * (K ? 0.65 : 1)
+    * (1 - ss(72, 88, wiek) * 0.35), 0, 1);
   // ——— morfy (przyrosty) ———
   const dz = 1 - dojrzalosc;
   const wB = 0.55 * wiek + 0.45 * wiekSkory;
   const morfy: Record<string, number> = {
     stary: klamra((wB - 30) / 42, 0, 1) * 0.95,
     mlody: dz * 0.7,
-    szczeka: -dz * 0.3, broda_wysun: -dz * 0.18, kosci_pol: -dz * 0.15, nos_dl: -dz * 0.22 + nosUszy * 0.2, nos_garb: -dz * 0.15,
+    szczeka: -dz * 0.3, broda_wysun: -dz * 0.18, nos_dl: -dz * 0.22 + nosUszy * 0.2, nos_garb: -dz * 0.15,
     pol_zapad: opadanie * 0.3, e_smutek: opadanie * 0.13, oczy_powieka: opadanie * 0.3, brwi_wys: -opadanie * 0.12,
     usta_gorna: -ustaCienkie * 0.42, usta_dolna: -ustaCienkie * 0.3,
     uszy_wiel: nosUszy * 0.28, nos_czubek: -nosUszy * 0.16,
     oczy_wory: wory * 0.5,
+    tusza: tusza * 0.55, waga: tusza * 0.45, policzki: tusza * 0.3, szyja: tusza * 0.4, broda_szer: tusza * 0.12, kosci_pol: -dz * 0.15 - tusza * 0.15,
   };
   const w: StarzenieTwarzy = { wiek, geny: g, wiekSkory, dojrzalosc, siwizna, siwiznaZarostu, siwiznaBrwi, norwood, zakola, linia, lysina, gestosc, zarost,
-    zmarszczki: zm, zmarszczkiOgolne, wory, plamy, opadanie, ustaCienkie, nosUszy, skora, morfy };
+    zmarszczki: zm, zmarszczkiOgolne, wory, plamy, opadanie, ustaCienkie, nosUszy, skora, tusza, morfy };
   if (pamiec.size > 4000) pamiec.clear();
   pamiec.set(klucz, w);
   return w;

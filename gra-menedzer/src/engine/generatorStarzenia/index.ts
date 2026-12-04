@@ -4,6 +4,7 @@
 // Moduły:
 //  • geny.ts   — geny starzenia z DNA (początek i tempo siwienia, Norwood, palenie, słońce, tycie, opadanie tkanek, dojrzewanie)
 //  • twarz.ts  — twarz i włosy w danym wieku (siwizna głowy/brody/brwi, Norwood, zmarszczki wg regionów, plamy, opadanie, morfy)
+//  • styl.ts   — fryzura i zarost w etapach życia (zmiana stylu z wiekiem, łysienie → krótko/ogolona, wąsy u starszych)
 //  • cialo.ts  — postawa i chód (studio ruchu), przybieranie na wadze po karierze
 //  • czas.ts   — wiek w dniu gry, przedział wieku (klucz pamięci portretów), droga życia, portret z epoki
 //  • tlo.ts    — wiek osób bez danych (tło, sceny), tłum na trybunach (GLSL)
@@ -20,13 +21,14 @@ export { genyStarzenia, type GenyStarzenia } from "./geny";
 export { postarzanieZdjec, ustawPostarzanieZdjec, punktZero } from "./wizerunek";
 export { starzenieTwarzy, starzenieOdWygladu, wlosyZNorwooda, norwoodWWieku, type StarzenieTwarzy, type ZmarszczkiRegiony, type KontekstStarzenia } from "./twarz";
 export { starzenieCiala, type StarzenieCiala, type KontekstCiala } from "./cialo";
+export { stylWCzasie, historiaStylu, FRYZURY_M, FRYZURY_K, ZAROSTY, type StylWCzasie, type KontekstStylu } from "./styl";
 export { wiekWDniu, przedzialWieku, rolaWZyciu, wiekWEpoce, osobaWEpoce, type DataGry } from "./czas";
 export { wiekTla, plecTla, wiekDomyslny, wiekKibicaZUlamka, ulamekTla, GLSL_STARZENIE_KIBICA, type RolaTla } from "./tlo";
 export { zapamietajWiek, wiekZRejestru } from "./rejestr";
 export { TYPY_POSTACI, type TypPostaci, type Droga } from "./typy";
 
 /** Wersja generatora — wchodzi do klucza pamięci portretów (zmiana = przerysowanie). */
-export const WERSJA_STARZENIA = 1;
+export const WERSJA_STARZENIA = 2; // 2: styl w czasie (fryzura/zarost etapami życia), tusza twarzy z wiekiem
 
 /** Starzenie osoby: twarz + ciało w jednym (np. do testów, podglądów, opisów). */
 export function starzenieOsoby(o: { dna: number; wiek: number; plec?: "M" | "K"; rola?: RolaOsoby; koniecKariery?: number; bylyZawodnik?: boolean }): { twarz: StarzenieTwarzy; cialo: StarzenieCiala } {

@@ -15,7 +15,7 @@ import type { Klub } from "../engine/types";
 const KLUB_DEMO = { id: "demo", nazwa: "Dziewiątka", pojemnosc: 9000, poziom: 2, obiekty: { zadaszenie: 2, telebim: 1 }, oswietlenie: true, murawa: "naturalna", miasto: "", renoma: 0.6 } as unknown as Klub;
 import { CZCIONKA, cien, G, K, web } from "./styl";
 import { useEffect, useState } from "react";
-import { losowaCiekawostka } from "../data/ciekawostki";
+import { nastepnaCiekawostka as losowaCiekawostka } from "./menu/ciekawostkiLadowania";
 import { dzwiekiWlaczone, muzykaWlaczona, startMuzyki, ustawDzwieki, ustawMuzyke } from "./muzyka";
 import { Odtwarzacz } from "./Odtwarzacz";
 import { okazjeDnia } from "./menu/poraDnia";
@@ -32,7 +32,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
   const [odtw, setOdtw] = useState(false);
   const { height: wys } = useWindowDimensions();
   // scena tytułowa: 56% na dużych telefonach, mniej na niskich (iPhone SE) — przyciski i ustawienia mieszczą się na ekranie
-  const wysSceny = Math.round(Math.min(wys * 0.56, Math.max(wys * 0.42, wys - 430)));
+  const wysSceny = Math.round(Math.min(wys * 0.46, Math.max(wys * 0.34, wys - 470)));
   const [biuro, setBiuro] = useState(() => typeof window !== "undefined" && window.localStorage?.getItem("dz_biuro") !== "0");
   useEffect(() => { // muzyka startuje po pierwszym dotknięciu (zasady autoodtwarzania przeglądarek), gaśnie po wyjściu z menu
     if (Platform.OS !== "web") return;
@@ -42,7 +42,8 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
   }, []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: K.tlo }}>
+    // całe menu przewija się razem ze sceną 3D (scena jako nagłówek listy) — żadna karta nie chowa się pod sceną na niskich ekranach
+    <ScrollView style={{ flex: 1, backgroundColor: K.tlo }} contentContainerStyle={{ flexGrow: 1 }}>
       {/* SCENA TYTUŁOWA */}
       <View style={{ height: wysSceny, borderBottomWidth: 2, borderBottomColor: K.akcent, overflow: "hidden" }}>
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>{Platform.OS === "web" ? (stan && biuro && grafika3D() ? <Biuro3D s={stan} klub={klub!} /> : <Stadion3DMenu s={stan} klub={stan ? klub! : KLUB_DEMO} />) : <TloStadion />}</View>
@@ -56,7 +57,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
       </View>
 
       {/* PRZYCISKI */}
-      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 26, flexGrow: 1, justifyContent: "center" }}>
+      <View style={{ padding: 18, paddingBottom: 34, flexGrow: 1, justifyContent: "center" }}>
         {klub ? (
           <Pressable onPress={naKontynuuj} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", opacity: pressed ? 0.96 : 1, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: "0 6px 0 #9c6a07, 0 16px 30px rgba(0,0,0,0.5), 0 0 24px rgba(255,206,71,0.35), inset 0 2px 0 rgba(255,255,255,0.75)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
             <View style={{ padding: 3 }}><Herb klub={klub} rozmiar={36} /></View>
@@ -135,7 +136,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 6, marginBottom: 8, opacity: 0.55, fontFamily: CZCIONKA }}>
           © {new Date().getFullYear()} McPelle. All rights reserved. · A McPelle project
         </Text>
-      </ScrollView>
-    </View>
+      </View>
+    </ScrollView>
   );
 }

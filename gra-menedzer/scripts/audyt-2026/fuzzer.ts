@@ -24,8 +24,8 @@ const [zi, sciezkaId, poz, typ = "istniejacy", sez = "1", dniMax = "0"] = proces
 const sc: Scenariusz = { nr: 0, ziarno: Number(zi) >>> 0, woj: "", sciezkaId, poziom: Number(poz), typ: typ as Scenariusz["typ"], tryb: "kariera", klubIdx: Number(zi) % 997 };
 
 // ——— reguły tekstowe ———
-const LICZ_GEN = /(?<![\d,.:\-–/])\b(\d+)\s+(goli|bramek|meczów|punktów|zawodników|piłkarzy|kolejek|dni|tygodni|minut|sezonów|lat|razy|asyst|kartek|spotkań|zwycięstw|porażek|remisów|widzów|kibiców|miejsc|trofeów|tytułów)\b/g;
-const LICZ_MIAN = /(?<![\d,.:\-–/])\b(\d+)\s+(gole|bramki|mecze|punkty|zawodnicy|piłkarze|kolejki|tygodnie|minuty|sezony|asysty|kartki|spotkania|zwycięstwa|porażki|remisy|widzowie|kibice|miejsca|trofea|tytuły|gol|bramka|mecz|punkt|kolejka|minuta|sezon|asysta|kartka|zwycięstwo|porażka|remis|dzień|tydzień)\b/g;
+const LICZ_GEN = /(?<![\d,.:\-–/])\b(\d+)\s+(goli|bramek|meczów|punktów|kolejek|dni|tygodni|minut|sezonów|lat|razy|asyst|kartek|spotkań|zwycięstw|porażek|remisów|miejsc|trofeów|tytułów)(?![\p{L}])/gu;
+const LICZ_MIAN = /(?<![\d,.:\-–/])\b(\d+)\s+(gole|bramki|mecze|punkty|kolejki|tygodnie|minuty|sezony|asysty|kartki|spotkania|zwycięstwa|porażki|remisy|miejsca|trofea|tytuły|gol|bramka|mecz|punkt|kolejka|minuta|sezon|asysta|kartka|zwycięstwo|porażka|remis|dzień|tydzień)(?![\p{L}])/gu;
 const POJ: Record<string, string> = { gol: "1", bramka: "1", mecz: "1", punkt: "1", kolejka: "1", minuta: "1", sezon: "1", asysta: "1", kartka: "1", zwycięstwo: "1", porażka: "1", remis: "1", "dzień": "1", "tydzień": "1" };
 function formaOk(n: number): "1" | "2-4" | "5+" { if (n === 1) return "1"; const j = n % 10, d = n % 100; return j >= 2 && j <= 4 && (d < 12 || d > 14) ? "2-4" : "5+"; }
 function bledyTekstu(t: string): string[] {
@@ -37,7 +37,7 @@ function bledyTekstu(t: string): string[] {
   if (/,,|\.\.(?!\.)/.test(t)) out.push("podwójna-interpunkcja");
   for (const m of t.matchAll(LICZ_GEN)) {
     const n = Number(m[1]); const f = formaOk(n); const przed = t.slice(Math.max(0, (m.index ?? 0) - 12), m.index).toLowerCase();
-    if (/\b(z|ze|od|do|bez|około|ok\.|ponad|spośród|dla|u|wśród|blisko|kilku|z ostatnich|w ciągu)\s*$/.test(przed)) continue; // dopełniacz po przyimku — poprawny
+    if (/\b(z|ze|od|do|bez|około|ok\.|ponad|spośród|dla|u|wśród|blisko|kilku|z ostatnich|w ciągu|seria|serię|serii|passa|passę|passy|bilans|po|w)\s*$/.test(przed)) continue; // dopełniacz po przyimku — poprawny
     if (m[2] === "dni" || m[2] === "razy") { if (n === 1) out.push(`liczebnik:${m[0]}`); continue; }
     if (f !== "5+") out.push(`liczebnik:${m[0]}`);
   }

@@ -4,7 +4,7 @@
 // Czysty TypeScript (bez three.js). Wszystkie przesunięcia bitowe — `>>>` (liczby bez znaku).
 import { CECHY_REALNYCH, type CechyRealne } from "../../data/cechyRealnych";
 import { haszDna, plecZImienia, profilWygladu, type ProfilWygladu, type RolaOsoby } from "../../engine/dna";
-import { plecTla, postarzanieZdjec, punktZero, starzenieOdWygladu, starzenieTwarzy, wiekDomyslny, wiekZRejestru, zapamietajWiek, type StarzenieTwarzy } from "../../engine/generatorStarzenia"; // generator starzenia: siwienie, Norwood, zmarszczki, dojrzewanie
+import { plecTla, postarzanieZdjec, punktZero, starzenieOdWygladu, starzenieTwarzy, stylWCzasie, wiekDomyslny, wiekZRejestru, zapamietajWiek, type StarzenieTwarzy } from "../../engine/generatorStarzenia"; // generator starzenia: siwienie, Norwood, zmarszczki, dojrzewanie
 export type { RolaOsoby } from "../../engine/dna";
 
 export interface OsobaTwarzy {
@@ -150,7 +150,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 12; // 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
+const WERSJA = 13; // 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
@@ -213,7 +213,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   });
   // budowa ciała / tusza zależy od wieku i roli
   const tusza0 = (R() - 0.5) * 0.8 + (rola === "prezes" || rola === "kibic" ? 0.5 : rola === "trener" || rola === "sztab" || rola === "sedzia" || rola === "policjant" || rola === "steward" ? 0.2 : 0) + (prof.postura.budowa - 1) * 1.5;
-  const tuszaWiek = Math.max(0, wiek - 30) / 30 * (0.3 + R() * 0.7) * (gracz ? 0.3 : 1);
+  R(); const tuszaWiek = 0; // przybieranie na wadze z wiekiem: generator starzenia (S.tusza → morfy tusza/waga/policzki/szyja)
   morfy.waga = clamp(tusza0 + tuszaWiek, 0, 1.2); morfy.chudy = clamp(-tusza0 * 1.5, 0, 1) * (gracz ? 1 : 0.6);
   morfy.tusza = clamp(morfy.tusza + morfy.waga * 0.4, -0.5, 1.1);
   morfy.mlody = 0; morfy.stary = 0; // wiek: przyrosty z generatora starzenia (po morfach płci, niżej)
@@ -275,26 +275,25 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   { const wl = ((h >>> 13) % 1000) / 1000; zakola = S.zakola; lysina = S.lysina; linia = 0.035 * (wl - 0.4) + S.linia; } // Norwood z genów (część nigdy nie łysieje)
   if (K) { zakola = 0; lysina = 0; linia = 0.02 * (R2() - 0.5); }
   if (znane?.lysy != null) { zakola = clamp(znane.lysy * 1.1, 0, 1); lysina = znane.lysy > 0.5 ? (znane.lysy - 0.4) * 1.4 : 0; linia = znane.lysy * 0.18; }
-  // fryzura: zmienia się rzadko (raz na ok. 6 lat, „epoka” z hasza)
-  const epoka = Math.floor((wiek + (h % 6)) / 6);
-  const Rf = losowe(hash32(seed + "#f" + (R2() < 0.6 ? 0 : epoka)));
+  // fryzura i zarost: etapy życia z DNA (generator starzenia, styl.ts) — zmiana stylu z wiekiem, łysiejący skracają/golą,
+  // starsi panowie częściej z wąsami; „ulubiony” styl z profilu DNA wraca w kolejnych etapach
+  const sty = stylWCzasie(dna, wiek, { plec, pochodzenie: kS.pochodzenie, ciemna, azja: !!azjata, ulubionaFryzura: D.fryzura, ulubionyZarost: D.zarost });
+  R2(); const Rf = losowe(hash32(seed + "#f" + sty.etap));
   let fryzura: number;
   const stylZapisany = o.cechy?.stylWlosow;
-  const fr = (R2() < 0.6 ? (D.fryzura + 0.5) / 12 : Rf());
-  if (ciemna > 0.5) fryzura = fr < 0.35 ? 1 : fr < 0.55 ? 3 : fr < 0.72 ? 4 : fr < 0.86 ? 5 : fr < 0.94 ? 2 : 0;
-  else fryzura = fr < 0.32 ? 0 : fr < 0.56 ? 2 : fr < 0.7 ? 1 : fr < 0.75 ? 3 : fr < 0.89 ? 7 : fr < 0.94 ? 4 : 6;
-  if (fryzura === 3 && wiek < 28 && Rf() < 0.6) fryzura = 1;
+  R2(); Rf(); fryzura = K ? 0 : sty.fryzura;
   if (stylZapisany != null && Number.isFinite(stylZapisany) && !znane) fryzura = [0, 1, 2, 3, 4, 7, 2, 1][Math.abs(Math.floor(stylZapisany)) % 8];
   if (!gracz && (fryzura === 5 || fryzura === 6) && wiek > 40) fryzura = 0;
   if (wiek > 55 && fryzura === 4) fryzura = 0;
   let dlugosc = fryzura === 3 ? 0 : fryzura === 1 ? 0.5 : fryzura === 0 ? 1 : fryzura === 2 ? 1.6 : fryzura === 7 ? 2.2 : fryzura === 4 ? 2.2 : 2.6;
   if (znane?.dlugosc != null) { dlugosc = clamp(znane.dlugosc, 0, 3); if (fryzura === 5 || fryzura === 4) { /* zostaw */ } else fryzura = dlugosc < 0.3 ? 3 : dlugosc < 0.8 ? 1 : dlugosc < 1.4 ? 0 : dlugosc < 2.2 ? 2 : 7; }
   if (K) { // fryzury kobiece: 10 długie, 11 kucyk, 12 bob, 13 krótkie, 14 loki/afro, 15 kok (kucyk związany wysoko)
-    const fk = Rf(); fryzura = ciemna > 0.5 && fk < 0.3 ? 14 : fk < 0.24 ? 10 : fk < 0.44 ? 11 : fk < 0.58 ? 12 : fk < 0.7 ? 16 : fk < 0.86 ? 13 : 15;
-    if (rola === "sedzia" || rola === "policjant" || rola === "steward") fryzura = fk < 0.6 ? 11 : fk < 0.85 ? 15 : 13; // związane włosy na służbie
+    const fk = Rf(); fryzura = sty.fryzura >= 10 ? sty.fryzura : 13;
+    if ((rola === "sedzia" || rola === "policjant" || rola === "steward") && fryzura !== 11 && fryzura !== 15 && fryzura !== 13) fryzura = fk < 0.65 ? 11 : 15; // związane włosy na służbie
     dlugosc = fryzura === 13 ? 1.4 : fryzura === 12 || fryzura === 16 ? 2.2 : 3;
   }
   if (lysina > 0.55 && (fryzura === 2 || fryzura === 7) && R2() < 0.7) { fryzura = R2() < 0.5 ? 3 : 1; dlugosc = fryzura === 3 ? 0 : 0.5; }
+  if (!K && wiek > 62) dlugosc *= 1 - ss(62, 85, wiek) * 0.3; // starsi panowie — krócej (rzadsze, cieńsze włosy)
   const boki = fryzura === 2 ? 0.2 + Rf() * 0.4 : fryzura === 1 || fryzura === 3 ? 0.6 : fryzura === 0 ? 0.55 + Rf() * 0.35 : 1;
   const gestosc = S.gestosc; void geny; // przerzedzenie z generatora starzenia
   // ——— zarost ———
@@ -305,19 +304,18 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   else if (K) zarost = 0;
   else if (znane?.zarost != null) zarost = [0, 1, 2, 3][clamp(Math.round(znane.zarost), 0, 3)];
   else if (zapis != null && Number.isFinite(zapis)) zarost = [0, 1, 2, 5][Math.abs(Math.floor(zapis)) % 4];
-  else if (R3() < 0.7) zarost = [0, 1, 1, 2, 3, [4, 5, 6][Math.floor(zr * 3)]][D.zarost % 6];
-  else zarost = zr < 0.34 ? 0 : zr < 0.62 ? 1 : zr < 0.76 ? 2 : zr < 0.83 ? 3 : zr < 0.9 ? 4 : zr < 0.96 ? 5 : 6;
+  else { R3(); zarost = sty.zarost; void zr; } // etap życia (styl.ts): broda zapuszczona po 30., wąsy u starszych, gładko na nowej pracy…
   const wybrany = zapis != null && Number.isFinite(zapis) && znane?.zarost == null; // wybór gracza w kreatorze — bez korekt losowych
   if (!wybrany && azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
   if (!wybrany && S.zarost < 0.6 && zarost >= 2) zarost = 1;
   if (rola === "sedzia" || rola === "policjant") zarost = zarost >= 3 ? 1 : zarost;
   // wybór z kreatora („Broda”, „Wąsy”) ma być wyraźnie widoczny także u 18–19-latka
-  const zarostDl = Math.max(clamp(0.3 + R3() * 0.7, 0, 1) * S.zarost, wybrany && zarost >= 2 ? 0.75 : 0);
+  R3(); const zarostDl = Math.max(clamp(sty.dlugoscZarostu, 0, 1) * S.zarost, wybrany && zarost >= 2 ? 0.75 : 0);
   const gladko = wybrany && zarost === 0;
   const zarostCien = gladko ? 0 : jasna > 0.5 ? 0.25 + R3() * 0.5 : 0.15;
   // ——— brwi ———
-  const brwiGrub = clamp(0.35 + g(R3) * 0.8 + ciemna * 0.1, 0.25, 1.2) * (K ? 0.55 : 1), brwiLuk = (R3() - 0.4) * 0.8 + (K ? 0.35 : 0), brwiKat = (R3() - 0.5) * 0.6;
-  const brwiGest = clamp(0.55 + R3() * 0.45 - ss(55, 80, wiek) * 0.2, 0.4, 1), brwiPrzerwa = 0.006 + R3() * 0.01;
+  const brwiGrub = clamp(0.35 + g(R3) * 0.8 + ciemna * 0.1 + (K ? 0 : ss(50, 78, wiek) * 0.22), 0.25, 1.35) * (K ? 0.55 : 1), // u starszych panów brwi gęstnieją i „krzaczą się” brwiLuk = (R3() - 0.4) * 0.8 + (K ? 0.35 : 0), brwiKat = (R3() - 0.5) * 0.6;
+  const brwiGest = clamp(0.55 + R3() * 0.45 - ss(55, 80, wiek) * (K ? 0.2 : 0.05), 0.4, 1), brwiPrzerwa = 0.006 + R3() * 0.01;
   // ——— dodatki ———
   const Ro = losowe(hash32(seed + "#o"));
   const okulary = !gracz && (D.okulary || (wiek > 55 && Ro() < 0.25)) && wiek >= 26 ? 1 + Math.floor(Ro() * 3) : 0;

@@ -46,7 +46,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Bibiczanka Bibice": { stadion: "KS Bibiczanka Bibice", adres: "Sportowa 2, Bibice" },
   "Biegoniczanka Nowy Sącz": { stadion: "Stadion KS Biegoniczanka", adres: "Elektrodowa 49, 33-300 Nowy Sącz" },
   "Bizon Cerkwica": { stadion: "Boisko GKS Bizon", adres: "Boczna 7, 72-342 Cerkwica" },
-  "Borek Kraków": { stadion: "Stadion  K.S.”BOREK”", adres: "Żywiecka 12, Kraków" },
+  "Borek Kraków": { stadion: "Stadion KS Borek", adres: "Żywiecka 12, Kraków" },
   "Borkowianka Borek": { stadion: "Boisko Borkowianka Borek", adres: "Borek 204" },
   "Borowiak II Czersk": { stadion: "Stadion Miejski", adres: "21 Lutego 2a, Czersk" },
   "Brda Przechlewo": { stadion: "Stadion OSiR", adres: "Szkolna 23, Przechlewo" },

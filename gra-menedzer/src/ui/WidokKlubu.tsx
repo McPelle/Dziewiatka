@@ -35,6 +35,7 @@ import { przydomek } from "../data/przydomki";
 import { stazTrenera, trenerKlubu } from "../data/trenerzy";
 import { Twarz, TwarzSztabu, dnaOsoby } from "./Twarz";
 import { dnaTreneraKlubu } from "../engine/generatorAkcji/trenerAI";
+import { ProfilTreneraRywala } from "./menu/ProfilTreneraRywala";
 import { Sponsorzy } from "./Sponsorzy";
 import { Bezpieczenstwo } from "./Bezpieczenstwo";
 import { kulturaTrybun } from "../engine/flagi";
@@ -163,6 +164,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     ))}
                   </View>
                 ) : null}
+                {!moj && <ProfilTreneraRywala s={s} klubId={klub.id} />}
               </View>
 
               {!moj && klub.sztab && Object.keys(klub.sztab).length ? (
