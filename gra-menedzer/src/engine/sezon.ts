@@ -6,6 +6,7 @@ import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
 import { realnyTransfer, wolnyPodpisze, miejsceWKadrze } from "./rynekRealia";
 import { ofertyRynkuGracza, przyjmijWypozyczenie } from "./rynekGracza";
 import { ofertyPoSezonie, przyjmijOferte as przyjmijOferteTr, tydzienOfert } from "./ofertyPracy";
+import { tydzienL2R, wykonajFuzjeGracza } from "./lista2Reszta";
 import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, tydzienListy2p, tydzienListy2q, tydzienListy2r, tydzienListy2s, tydzienListy2t, tydzienListy2u, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2, wybierzFuzje, polaczKluby } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet } from "./extranet";
@@ -1315,7 +1316,7 @@ export function zagrajKolejke(s: StanGry) {
   for (const w of tydzienRealiow2(s, r, ileKolejek(s))) wiadomosc(s, w);
   for (const w of tydzienRealiow3(s, r, ileKolejek(s))) wiadomosc(s, w);
   tydzienOfert(s, r, ileKolejek(s)); // oferty pracy w trakcie sezonu, wygasanie, przecieki
-  for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s)), ...tydzienListy2f(s, r, ileKolejek(s)), ...tydzienListy2g(s, r, ileKolejek(s)), ...tydzienListy2h(s, r, ileKolejek(s)), ...tydzienListy2i(s, r, ileKolejek(s)), ...tydzienListy2j(s, r, ileKolejek(s)), ...tydzienListy2k(s, r, ileKolejek(s)), ...tydzienListy2m(s, r, ileKolejek(s)), ...tydzienListy2n(s, r, ileKolejek(s)), ...tydzienListy2o(s, r, ileKolejek(s)), ...tydzienListy2p(s, r, ileKolejek(s), oknoOtwarte(s)), ...tydzienListy2q(s, r, ileKolejek(s)), ...tydzienListy2r(s, r, ileKolejek(s)), ...tydzienListy2s(s, r, ileKolejek(s)), ...tydzienListy2t(s, r), ...tydzienListy2u(s, r, ileKolejek(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
+  for (const w of [...tydzienListy2(s, r, ileKolejek(s)), ...tydzienListy2b(s, r, ileKolejek(s)), ...tydzienListy2c(s, r, ileKolejek(s)), ...tydzienListy2d(s, r, ileKolejek(s)), ...tydzienListy2e(s, r, ileKolejek(s)), ...tydzienListy2f(s, r, ileKolejek(s)), ...tydzienListy2g(s, r, ileKolejek(s)), ...tydzienListy2h(s, r, ileKolejek(s)), ...tydzienListy2i(s, r, ileKolejek(s)), ...tydzienListy2j(s, r, ileKolejek(s)), ...tydzienListy2k(s, r, ileKolejek(s)), ...tydzienListy2m(s, r, ileKolejek(s)), ...tydzienListy2n(s, r, ileKolejek(s)), ...tydzienListy2o(s, r, ileKolejek(s)), ...tydzienListy2p(s, r, ileKolejek(s), oknoOtwarte(s)), ...tydzienListy2q(s, r, ileKolejek(s)), ...tydzienListy2r(s, r, ileKolejek(s)), ...tydzienListy2s(s, r, ileKolejek(s)), ...tydzienListy2t(s, r), ...tydzienListy2u(s, r, ileKolejek(s)), ...tydzienL2R(s, r, ileKolejek(s))]) wiadomosc(s, w); // lista 2, partia 1: umowy zawodowe, art. 14bis, badania U-23, polisy, solidarność FIFA, godziny meczów, protokół
   for (const w of tydzienRealiow4(s, r, ileKolejek(s))) wiadomosc(s, w); // partia 4: przepisy, zdrowie, finanse meczowe, media // partia 3: boisko, przygotowania, koloryt regionu, amatorzy // partia 2: kibice, finanse, kadra, sztab, media // bufet, ochrona, prąd, drużyny młodzieżowe, Puchar Wójta, dni miasta, emigracja, walne zebranie, SZS // badania i NNW, lokalni sponsorzy, ryczałt sędziowski, turniej halowy // media regionalne, TVP3, kadry ZPN, Program KLUB, 1,5%
   { const t = tydzienSklepu(s); if (t) wiadomosc(s, t); } // sklep klubowy: sprzedaż szalików/koszulek
   for (const w of tydzienKart(s)) if (!/Zawodnik Kolejki/.test(w)) wiadomosc(s, w); // karty kolekcjonerskie (karty ZK bez komunikatów — za dużo)
@@ -2334,13 +2335,14 @@ function nowySezonWlasciwy(s: StanGry) {
   const wGore: string[][] = s.ligi.map(() => []);   // awansowali z danej ligi wyżej
   const wychodza: string[] = [];                    // opuszczają symulowaną piramidę
   const fuzjeB = new Map<string, string>();         // #22: klub wchłonięty w fuzji → klub przejmujący (miejsce zwalnia się w jego lidze)
+  { const t = wykonajFuzjeGracza(s, fuzjeB); if (t) wiadomosc(s, t); } // #22: fuzja zatwierdzona przez gracza (lista2Reszta)
   let spadloZWyzszej = 0;                           // generatorAwansowSpadkow: spadkowicze z ligi wyżej w tym przejściu (parzystość baraży OZPN)
   for (let i = 0; i < s.ligi.length - 1; i++) {
     const n = s.wymiana[i];
     const gorna = tabele[i];      // wyższa liga (spadki)
     const dolna = tabele[i + 1];  // niższa liga (awanse)
     // PZPN: zespół rezerw nie może awansować do ligi pierwszego zespołu (ani wyżej) — pomijamy go, slot bierze kolejny klub.
-    const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !(k.rezerwaDla && ((i + 1) <= (s.kluby[k.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)); }); // rezerwy: najwyżej II liga (PZPN) i zawsze niżej niż pierwszy zespół
+    const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !fuzjeB.has(id) && !(k.rezerwaDla && ((i + 1) <= (s.kluby[k.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)); }); // rezerwy: najwyżej II liga (PZPN) i zawsze niżej niż pierwszy zespół
     const reg = regulaGranicy(s, i); // regulamin wojewódzkiego ZPN / podokręgu 2026/27 (IV liga i niżej)
     let { b, rb } = reg ? { b: 0, rb: 0 } : regulyBarazy(i + 1, n);
     if (dolnaE.length < n + b) b = 0;  // za mało drużyn na baraż awansowy

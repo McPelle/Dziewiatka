@@ -4,6 +4,7 @@ import type { StanReprezentacji } from "../generatorReprezentacji/typy";
 import { PO_KODZIE, silaKat, silaZPunktow } from "./kraje";
 import { losS, type Rng } from "./silnik";
 import type { Edycja, KatS, MeczS, StanSwiata } from "./typy";
+import { przydzielStadion } from "../gospodarzeTurniejow/swiat";
 
 export interface Ctx { s: StanGry; sw: StanSwiata; dzis: string; cichy: boolean; los: (k: string) => Rng; pzpn: StanReprezentacji | null }
 export const nowyCtx = (s: StanGry, sw: StanSwiata, dzis: string, cichy: boolean): Ctx => ({ s, sw, dzis, cichy, los: (k) => losS(s, k), pzpn: (s as StanGry & { reprezentacjePZPN?: StanReprezentacji }).reprezentacjePZPN ?? null });
@@ -19,6 +20,6 @@ export function silaElo(c: Ctx, kod: string, kat: KatS): number {
   return 1506.49 + (silaKat(teraz, kat) - 79) * 40;
 }
 export const silaOvr = (c: Ctx, kod: string) => silaZPunktow(pkt(c, kod));
-/** Nowy mecz w edycji (zwraca obiekt). */
-export function mecz(e: Edycja, m: MeczS): MeczS { e.mecze.push(m); return m; }
+/** Nowy mecz w edycji (zwraca obiekt). Stadion meczu turnieju — z gospodarzy (engine/gospodarzeTurniejow). */
+export function mecz(e: Edycja, m: MeczS): MeczS { e.mecze.push(m); if (e.stadiony) przydzielStadion(e, m); return m; }
 export const meczeFazy = (e: Edycja, f: string) => e.mecze.filter((m) => m.f.startsWith(f));

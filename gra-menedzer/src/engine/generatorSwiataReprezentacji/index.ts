@@ -2,6 +2,7 @@
 // Świat: wszystkie federacje FIFA, rozgrywki konfederacji i FIFA 2026–2030 (+ cykl 2031+), ranking FIFA (SUM), powołania zawodników
 // gry przez inne federacje (rejestrujPowolania → generatorReprezentacji/powolaniaApi), smaczki (hymny, rekordy, frekwencja…).
 import "./powolania"; // rejestracja źródła powołań „swiat” (efekt uboczny importu)
+import "../gospodarzeTurniejow/hak"; // ogłoszenia wyborów gospodarzy turniejów (hak dnia)
 import { tabela, type Wiersz } from "./silnik";
 import { miejsca, tabelaRankingu } from "./ranking";
 import { stanSwiata } from "./stan";

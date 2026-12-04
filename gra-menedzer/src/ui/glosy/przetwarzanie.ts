@@ -275,8 +275,9 @@ export function poziom(x: Float32Array, sr: number, rmsDb: number): Float32Array
   return out;
 }
 
-/** Pełny łańcuch: wyjście modelu → głos osoby (mono, ta sama częstotliwość próbkowania). */
-export function przetworzGlos(x: Float32Array, sr: number, p: ParametryDsp): Float32Array {
+/** Pełny łańcuch: wyjście modelu → głos osoby (mono, ta sama częstotliwość próbkowania).
+ *  `sucha` = długość bez ogona pogłosu (następna fraza może zacząć się, gdy ogon jeszcze wybrzmiewa). */
+export function przetworzGlos(x: Float32Array, sr: number, p: ParametryDsp): { pcm: Float32Array; sucha: number } {
   const a = analizaF0(x, sr);
   let y: Float32Array;
   if (p.akustyka === "chor" && p.chor > 1) {
@@ -295,6 +296,7 @@ export function przetworzGlos(x: Float32Array, sr: number, p: ParametryDsp): Flo
   }
   if (p.krzyk > 0.02) y = krzyk(y, sr, p.krzyk);
   y = barwa(y, sr, p);
+  const sucha = y.length;
   switch (p.akustyka) {
     case "stadion": y = poglos(glosnik(y, sr, 1.6), sr, 2.6, 0.55, [{ t: 0.19, g: 0.45 }, { t: 0.41, g: 0.28 }, { t: 0.66, g: 0.14 }]); break;
     case "chor": y = poglos(y, sr, 1.8, 0.4, [{ t: 0.23, g: 0.2 }]); break;
@@ -302,7 +304,7 @@ export function przetworzGlos(x: Float32Array, sr: number, p: ParametryDsp): Flo
     case "telefon": y = telefon(y, sr); break;
     default: break;
   }
-  return poziom(y, sr, p.poziomDb);
+  return { pcm: poziom(y, sr, p.poziomDb), sucha };
 }
 
 /** WAV (PCM 16 bit, mono) — do testera i diagnostyki. */

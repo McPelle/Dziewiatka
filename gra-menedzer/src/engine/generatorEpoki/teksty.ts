@@ -131,6 +131,8 @@ export function tekstEpoki(s: StanGry, w: WpisKroniki): TekstWpisu {
     case "sponsorLigi":
       ikona = "📣"; nag = los.z([`Nowa nazwa rozgrywek: ${B}`, `${B} — od tego sezonu`, `Rozgrywki z nowym sponsorem: ${B}`]);
       lead = `Dotychczasowa nazwa: ${A}. ${los.z(["Umowa obejmuje nagrody dla najlepszych drużyn i transmisje skrótów.", "Związek zapowiada wyższe premie za awans.", "Kluby dostaną piłki meczowe od sponsora."])}`; break;
+    case "gospodarz": // wybór gospodarza wielkiego turnieju (engine/gospodarzeTurniejow) — nagłówek i lead gotowe w danych
+      ikona = "🌍"; nag = A; lead = B; break;
     default:
       nag = `${K}: zmiany w klubie`; lead = A;
   }

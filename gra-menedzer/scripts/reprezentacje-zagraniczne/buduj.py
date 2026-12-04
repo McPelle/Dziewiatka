@@ -611,3 +611,4 @@ for r in wynik.values():
 json.dump(list(wej.values()), open(f"{B}/osm_wej.json", "w"), ensure_ascii=False)
 print("kraje", len(wynik), "zawodnicy", staty["zaw"], "z wzrostem", staty["wzrost"], "komplety z pola", staty["kity"], "flagi", len(flagi),
       "emblematy", sum(1 for r in wynik.values() if "emblemat" in r), "stadiony do OSM", len(wej), "otoczenie", sum(1 for v in OSM.values() if "ot" in v), "z UEFA", staty.get("uefa", 0))
+print("wiek kadr młodzieżowych:", {k[6:]: v for k, v in staty.items() if k.startswith("mlodz_")})

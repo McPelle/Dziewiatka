@@ -8,8 +8,19 @@ import json, os, re, sys, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wspolne import B, wiki
 import mlodziez
-wiki.ODSTEP = 1.0
+import unicodedata
 P = json.load(open(f"{B}/parsed.json"))
+bez = lambda x: "".join(c for c in unicodedata.normalize("NFD", x) if unicodedata.category(c) != "Mn").lower().strip()
+# nazwy, które nie są zawodnikami: kluby z danych (UEFA, Wikipedia) — chroni przed klubem wziętym za osobę
+ZLE = set()
+for _z in json.load(open(f"{B}/uefa_druzyny.json")).values():
+    ZLE.add(bez(_z.get("internationalName") or ""))
+for _k in P.values():
+    for _d in _k["kat"].values():
+        for _z in _d.get("kadra", []):
+            if _z.get("klub"):
+                ZLE.add(bez(_z["klub"]))
+wiki.ODSTEP = 1.0
 JEZ = ["de", "es", "fr", "it", "nl", "pl", "pt", "cs", "sk", "hr", "sh", "bs", "sl", "hu", "ro", "tr", "da", "sv", "no", "nn", "fi", "et", "lv", "lt",
        "is", "sq", "ca", "gl", "eu", "lb", "ga", "cy", "mt", "id", "ms", "sw", "af", "az", "uz", "tk"]
 MIES = {}
@@ -32,33 +43,31 @@ for i, ms in enumerate([
 MIES["listopada"] = 11; MIES["listopad"] = 11
 
 
+SZABLON_UR = re.compile(r"\{\{\s*(?:birth[ _]date(?: and age)?2?|bda|dob|geburtsdatum|geburtstag|date de naissance-?|âge|age|fecha de nacimiento|edad|data nascita|età|dni|data de nascimento|idade|geboortedatum|leeftijd|datum narození|věk|data urodzenia|wiek|datum rođenja|starost|születési dátum|életkor|vârsta|data nașterii|doğum tarihi ve yaşı|doğum tarihi|yaş|syntymäaika|ikä|födelsedatum och ålder|fødselsdato|alder)\s*\|[^{}]*\}\}", re.I)
+
+
 def daty(t):
-    """Wszystkie daty urodzenia w tekście wiersza → [(rrrr, mm, dd)]."""
+    """Daty urodzenia WYŁĄCZNIE z szablonów daty urodzenia/wieku (różne wersje językowe) → [(rrrr, mm, dd, pozycja w tekście)].
+    Zwykłe daty w tekście (debiut, mecz, nominacja trenera) pomijamy — dawały fałszywe trafienia."""
     out = []
-    for m in re.finditer(r"\{\{[^{}|]*(?:birth|geburt|naissance|nacimiento|nascita|edad|dni|data|datum|fecha|syntym|sünni|dzimš|gimimo|urodz|rođen|narozen|születés|nastere|doğum)[^{}]*\}\}", t, re.I):
+    for m in SZABLON_UR.finditer(t):
         nums = [int(x) for x in re.findall(r"(?<![\d.])(\d{1,4})(?![\d.])", m.group(0))]
         y = [n for n in nums if 1980 <= n <= 2016]
-        if y:
-            i = nums.index(y[0]); r = nums[i + 1:i + 3]; l = nums[max(0, i - 2):i]
-            if len(r) == 2 and 1 <= r[0] <= 12 and 1 <= r[1] <= 31:
-                out.append((y[0], r[0], r[1]))
-            elif len(l) == 2 and 1 <= l[1] <= 12 and 1 <= l[0] <= 31:
-                out.append((y[0], l[1], l[0]))
-            else:   # „12|janvier|2010”
-                mm = re.search(r"\|\s*(\d{1,2})\s*\|\s*([^|{}\d]+?)\s*\|\s*(\d{4})", m.group(0))
-                if mm and mm.group(2).lower().rstrip(".") in MIES:
-                    out.append((int(mm.group(3)), MIES[mm.group(2).lower().rstrip(".")], int(mm.group(1))))
-    for m in re.finditer(r"(?<!\d)(\d{1,2})[./](\d{1,2})[./]((?:19|20)\d\d)(?!\d)", t):
-        out.append((int(m.group(3)), int(m.group(2)), int(m.group(1))))
-    for m in re.finditer(r"(?<!\d)((?:19|20)\d\d)-(\d{2})-(\d{2})(?!\d)", t):
-        out.append((int(m.group(1)), int(m.group(2)), int(m.group(3))))
-    for m in re.finditer(r"(?<!\d)(\d{1,2})\.?\s+(?:de\s+)?([A-Za-zÀ-žąćęłńóśźż]+)\.?\s+(?:de\s+)?((?:19|20)\d\d)(?!\d)", t):
-        if m.group(2).lower() in MIES:
-            out.append((int(m.group(3)), MIES[m.group(2).lower()], int(m.group(1))))
+        if not y:
+            continue
+        i = nums.index(y[0]); r = nums[i + 1:i + 3]; l = nums[max(0, i - 2):i]
+        if len(r) == 2 and 1 <= r[0] <= 12 and 1 <= r[1] <= 31:
+            out.append((y[0], r[0], r[1], m.start()))
+        elif len(l) == 2 and 1 <= l[1] <= 12 and 1 <= l[0] <= 31:
+            out.append((y[0], l[1], l[0], m.start()))
+        else:   # „12|janvier|2010”
+            mm = re.search(r"\|\s*(\d{1,2})\s*\|\s*([^|{}\d]+?)\s*\|\s*(\d{4})", m.group(0))
+            if mm and mm.group(2).lower().rstrip(".") in MIES:
+                out.append((int(mm.group(3)), MIES[mm.group(2).lower().rstrip(".")], int(mm.group(1)), m.start()))
     return [d for d in out if 1 <= d[1] <= 12 and 1 <= d[2] <= 31]
 
 
-KLUBOWE = re.compile(r"\b(FC|FK|NK|SK|SC|AC|AS|CF|CD|SV|VfB|VfL|TSG|KV|KRC|RC|SL|SS|US|BK|IF|IK|AIK|GIF|Club|Klub|Clube|United|City|Athletic|Sporting|Real|Dynamo|Dinamo|Spartak|Lokomotiv|Olympi|Union|Borussia|Bayer|Eintracht|Werder|Hertha|Akademie|Academy|Akademija|Akademia|Calcio|Fútbol|Futebol|Football|Fußball|Voetbal|Stade|Olympique|Racing|Rapid|Austria|Sturm|Red Bull|Salzburg|Ajax|PSV|Feyenoord|Benfica|Porto|Juventus|Inter|Milan|Roma|Lazio|Napoli|Barcelona|Madrid|Sevilla|Valencia|Villarreal|Bilbao|Celtic|Rangers|Partizan|Zvezda|Hajduk|Zagreb|Sarajevo|Željezni|Borac|Zrinjski)\b")
+KLUBOWE = re.compile(r"\b(FC|FK|NK|SK|SC|AC|AS|CF|CD|SV|VfB|VfL|TSG|KV|KRC|RC|SL|SS|US|BK|IF|IK|AIK|GIF|Club|Klub|Clube|United|City|Athletic|Sporting|Real|Dynamo|Dinamo|Spartak|Lokomotiv|Olympi|Union|Borussia|Bayer|Eintracht|Werder|Hertha|Akademie|Academy|Akademija|Akademia|Calcio|Fútbol|Futebol|Football|Fußball|Voetbal|Stade|Olympique|Racing|Rapid|Austria|Sturm|Red Bull|Salzburg|Ajax|PSV|Feyenoord|Benfica|Porto|Juventus|Inter|Milan|Roma|Lazio|Napoli|Barcelona|Madrid|Sevilla|Valencia|Villarreal|Bilbao|Celtic|Rangers|Partizan|Zvezda|Hajduk|Zagreb|Sarajevo|Željezni|Borac|Zrinjski|Defiance|Galaxy|Rovers|Wanderers|Town|County|Albion|Hotspur|Orient|Juniors|Reserves|Sounders|Timbers|Earthquakes|Revolution|Fire|Crew|Whitecaps|Impact|Toronto|Unión|Deportivo|Atlético|Universidad|Nacional|Independiente|Estudiantes|Olimpia|Cerro|Liga|Esporte|Grêmio|Santos|Palmeiras|Flamengo|Corinthians|Vasco)\b")
 
 
 def osoba(link):
@@ -94,21 +103,29 @@ def parsuj(tx, kat):
         ds = [d for d in daty(k) if L <= d[0] <= L + (3 if kat == "U21" else 2)]
         if not ds:
             continue
+        poz_d = ds[0][3]
         linki = re.findall(r"\[\[([^\[\]]+)\]\]", k)
-        naz = next((o for o in (osoba(l) for l in linki) if o), None)
+        przed = [m.group(1) for m in re.finditer(r"\[\[([^\[\]]+)\]\]", k[:poz_d])]
+        naz = next((o for o in (osoba(l) for l in reversed(przed)) if o), None)
         if not naz:   # nazwisko bez linku: pole szablonu name=/nombre=/nom=
             m = re.search(r"\|\s*(?:name|nombre|nom|nome|naam|imię|ime|név|isim|namn|nimi)\s*=\s*([^|\n}]+)", k, re.I)
             naz = osoba(m.group(1).strip().strip("[]")) if m else None
-        if not naz or naz in widz:
+        if not naz or naz in widz or bez(naz) in ZLE:
             continue
         widz.add(naz)
-        poz = ""
-        for wz, p in POZ:
-            if re.search(wz, re.sub(r"\[\[[^\]]*\]\]", " ", k)):
-                poz = p; break
+        poz = ""   # pozycja tylko z parametru szablonu albo osobnej komórki tabeli (nie z kodów flag, np. {{POR}})
+        mp = re.search(r"\|\s*(?:pos|posición|posicion|position|posizione|posição|positie|pozycja|pozicija|poste)\s*=\s*([^|\n}]+)", k, re.I)
+        kand = ([mp.group(1).strip()] if mp else []) + [c.strip() for c in re.split(r"\|\||\n[|!]", k) if len(c.strip()) <= 14]
+        for c in kand:
+            c = re.sub(r"\[\[[^\]]*\]\]|\{\{[^}]*\}\}|'+", "", c).strip()
+            for wz, p in POZ:
+                if re.fullmatch(wz, c, re.I):
+                    poz = p; break
+            if poz:
+                break
         kl = [l.partition("|")[2] or l for l in linki if KLUBOWE.search(l) and not osoba(l)]
         klub = re.sub(r"\s*\(.*?\)", "", kl[0]).strip() if kl else ""
-        y, m_, d = ds[0]
+        y, m_, d, _ = ds[0]
         cz = naz.split()
         out.append([poz, " ".join(cz[:-1]), cz[-1], "%04d-%02d-%02d" % (y, m_, d), klub])
     return out

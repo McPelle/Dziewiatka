@@ -27,6 +27,8 @@ export interface Edycja {
   grupy: GrupaS[];
   mecze: MeczS[];
   gosp?: string[];
+  /** stadiony turnieju [nazwa, miasto, pojemność, kraj] (engine/gospodarzeTurniejow) i drużyny z meczem otwarcia u siebie (MŚ 2030) */
+  stadiony?: [string, string, number, string?][]; otw?: string[];
   /** wynik: mistrz, finalista, 3., awansujący do turnieju / kolejnego etapu, spadki/awanse lig */
   mistrz?: string; finalista?: string; trzeci?: string; awans?: string[]; inne?: Record<string, string[]>;
   zasady: string[]; zrodla: string[]; orient?: boolean;

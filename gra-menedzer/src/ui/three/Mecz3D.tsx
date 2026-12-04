@@ -1132,12 +1132,13 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           });
         }
         if (fazaW < 2) idzDo(sedzia, tmp.set(0, 0, fazaW === 0 ? SZ / 2 - 2 - (10 - wyjscie) * 3 : 5), 3.4, dt, 0);
-        else if (los) scenaLosowania(sedzia, null, dt);
+        else if (los) { scenaLosowania(sedzia, null, dt); pilka.position.set(-0.35, R_PILKI, -1.5); }
         else idzDo(sedzia, tmp.set(-7, 0, 6), 5, dt, Math.PI);
         if (wyjscie <= 0) { if (los) { losT = LOS_CZAS; losCiecie = true; } else { rozstawienie(); reakcjaTrybun("gol", true); } }
       } else if (losT > 0) {
         // ——— losowanie stron w kole środkowym (reszta drużyn dobiega na pozycje) ———
         losT -= dt; emD = Math.max(emD, 0.45); emG = Math.max(emG, 0.45);
+        pilka.position.set(-0.35, R_PILKI, -1.5); // piłka za sędzią — nie zasłania monety i dłoni w zbliżeniu
         for (const [ids, sdW] of [[m.dom.naBoisku, "dom"], [m.gosc.naBoisku, "gosc"]] as const) for (const id of ids) {
           const p = postac(id, sdW); if (id === kapLos[sdW]) scenaLosowania(p, sdW, dt, id); else naPozycje(p, id, 6.5, dt);
         }
@@ -1867,6 +1868,13 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         if (poza === "pokaz") { p.g.visible = true; } else if (poza === "koniec") { p.pozaT = 0; } else { p.poza = poza as Postac["poza"]; p.pozaT = 99; }
         return [p.g.position.x, p.g.position.y, p.g.position.z, p.g.rotation.y];
       },
+      losTest: (t = 0) => { // powtórka sceny losowania od chwili t (s); kapitanowie i sędzia od razu w kole środkowym
+        if (!los) return null;
+        wyjscie = 0; losT = LOS_CZAS - t; losStart = null; losCiecie = true;
+        sedzia.g.position.copy(S_REF); for (const sd of ["dom", "gosc"] as const) { const p = postacie.get(kapLos[sd]); if (p) p.g.position.copy(S_KAP[sd]); }
+        return { czas: LOS_CZAS, kapitanowie: kapLos };
+      },
+      losT: () => (losT > 0 ? +(LOS_CZAS - losT).toFixed(2) : null),
       opaskaTest: (rodzaj: "zmiana" | "czerwona") => {
         const sd = m.moja === "gosc" ? "gosc" : "dom", z = m[sd], stary = z.opaska; if (!stary) return null;
         if (rodzaj === "zmiana") { const br = s.zawodnicy[stary]?.poz === "BR"; const w = z.lawka.find((x) => (s.zawodnicy[x]?.poz === "BR") === br); if (!w) return null; zmianaGracza(s, m, stary, w); }

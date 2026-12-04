@@ -5,6 +5,7 @@ import { czekaNaCiebie, decyzjaMedyczna, dzienGry, podbijOferte, ROLA_NAZWA, zap
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { UDZIAL_ROLI, umowaZaMeczDostepna } from "../engine/lista2Reszta/zaMecz";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const ETAP: Record<Negocjacja["etap"], string> = { klub: "🏢 Rozmowy z klubem", zawodnik: "🤝 Kontrakt z zawodnikiem", medyczne: "🩺 Badania medyczne", rejestracja: "📝 Rejestracja w Extranecie", zakonczona: "✅ Zakończone", zerwana: "❌ Zerwane" };
@@ -55,7 +56,16 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
       {aktywna && n.etap === "zawodnik" && w && (czeka || !n.propozycja) && (
         <View style={{ marginTop: 6, backgroundColor: K.karta2, borderRadius: 8, padding: 8 }}>
           <Text style={[st.maly, { fontWeight: "800" }]}>Oczekiwania: {zl(w0!.pensja)}/kol. · {w0!.lata} sez. · rola: {ROLA_NAZWA[w0!.rola]}</Text>
-          <Step et="Pensja (zł/kolejkę)" v={w.pensja} set={(x) => setW({ ...w, pensja: x })} krok={krokP} />
+          {umowaZaMeczDostepna(s) && (
+            <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
+              <Pressable onPress={() => setW({ ...w, zaMecz: undefined, pensja: w.pensja || w0!.pensja })} style={[st.chip, !w.zaMecz && st.chipAktywny]}><Text style={{ color: !w.zaMecz ? K.naZlocie : K.tekst, fontSize: 12 }}>Stała pensja</Text></Pressable>
+              <Pressable onPress={() => setW({ ...w, zaMecz: Math.max(50, Math.round(w0!.pensja / (UDZIAL_ROLI[w.rola] ?? 0.5) / 10) * 10) })} style={[st.chip, !!w.zaMecz && st.chipAktywny]}><Text style={{ color: w.zaMecz ? K.naZlocie : K.tekst, fontSize: 12 }}>Umowa „za mecz”</Text></Pressable>
+            </View>
+          )}
+          {w.zaMecz
+            ? <><Step et="Stawka za rozegrany mecz (zł)" v={w.zaMecz} set={(x) => setW({ ...w, zaMecz: Math.max(10, x) })} krok={Math.max(10, krokP)} />
+                <Text style={[st.maly, { fontSize: 10.5 }]}>Bez stałej pensji — klub płaci tylko za mecze, w których zawodnik zagrał. Każde wynagrodzenie (także za mecz) oznacza, że zawodnik nie jest już amatorem: potrzebna pisemna umowa. Zawodnik przelicza stawkę na spodziewane występy wg obiecanej roli.</Text></>
+            : <Step et="Pensja (zł/kolejkę)" v={w.pensja} set={(x) => setW({ ...w, pensja: x })} krok={krokP} />}
           <Step et="Premia za podpis" v={w.premia} set={(x) => setW({ ...w, premia: x })} krok={Math.max(100, krokP * 4)} />
           <Step et="Premia za gola" v={w.bonusGol} set={(x) => setW({ ...w, bonusGol: x })} krok={Math.max(50, krokP)} />
           <Step et="Premia za występ" v={w.bonusMecz} set={(x) => setW({ ...w, bonusMecz: x })} krok={Math.max(10, Math.round(krokP / 2))} />

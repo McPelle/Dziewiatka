@@ -19,8 +19,8 @@ export type KluczT =
   | "ofc" | "ofcu19" | "ofcu16";
 
 export type Organizator = "FIFA" | "MKOl" | "UEFA" | "CONMEBOL" | "CAF" | "AFC" | "CONCACAF" | "OFC";
-/** Stadion: [nazwa, miasto, pojemność]. */
-export type Stadion = [string, string, number];
+/** Stadion: [nazwa, miasto, pojemność, kod kraju (gdy znany)]. */
+export type Stadion = [string, string, number, string?];
 
 /** Zasada awansu gospodarza: wszyscy z urzędu / najwyżej 2 najlepszych w eliminacjach (EURO 2028) / brak gwarancji. */
 export type AutoAwans = "wszyscy" | "max2" | "brak";

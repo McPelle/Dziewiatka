@@ -5,7 +5,8 @@ import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native
 import Svg, { Circle, Line, Rect } from "react-native-svg";
 import { dzisiaj } from "../engine/dzien";
 import { FORMACJE } from "../engine/mecz";
-import { dograjDoKonca, krokMinuty, mowaWPrzerwie, NAZWA_NAST, okrzyk, OKRZYKI, podpowiedzi, przerwa, rozpocznijMeczNaZywo, tekstMinuty, wynikKarnych, zmianaGracza, zmienTaktyke, type MeczLive, type Mowa, type Okrzyk } from "../engine/meczNaZywo";
+import { urazGlowyNaBoisku } from "../engine/lista2Reszta/naZywo";
+import { dograjDoKonca, krokMinuty, mowaWPrzerwie, NAZWA_NAST, okrzyk, OKRZYKI, podpowiedzi, przerwa, rozpocznijMeczNaZywo, tekstMinuty, wynikKarnych, zmianaGracza, zmianaWstrzasnieniaGracza, zmienTaktyke, type MeczLive, type Mowa, type Okrzyk } from "../engine/meczNaZywo";
 import { maOswietlenie } from "../engine/sezon";
 import { pilkaMeczu } from "../engine/pilki";
 import { jestDerby } from "../engine/derby";
@@ -484,10 +485,11 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
             {zakl === "zmiany" && (<>
               <Text style={st.maly}>{m.zasady.opis}. {m.zasady.okna !== null ? `Przerwy na zmiany: ${moj.oknaZmian.length}/${m.zasady.okna}.` : ""}</Text>
               <Text style={[st.naglowek, { marginTop: 8 }]}>1. Kto schodzi?</Text>
-              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{moj.naBoisku.map((id) => { const p = s.zawodnicy[id]; return <Btn key={id} t={`${p?.numer ?? ""} ${nz(id)} ${Math.round(p?.kondycja ?? 0)}%${m.urazy.some((u) => u.id === id) ? " 🚑" : ""}`} akt={schodzi === id} on={() => setSchodzi(id)} />; })}</View>
+              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{moj.naBoisku.map((id) => { const p = s.zawodnicy[id]; return <Btn key={id} t={`${p?.numer ?? ""} ${nz(id)} ${Math.round(p?.kondycja ?? 0)}%${m.urazy.some((u) => u.id === id) ? " 🚑" : ""}${urazGlowyNaBoisku(m).includes(id) ? " 🤕" : ""}`} akt={schodzi === id} on={() => setSchodzi(id)} />; })}</View>
               <Text style={[st.naglowek, { marginTop: 8 }]}>2. Kto wchodzi?</Text>
-              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{moj.lawka.map((id) => { const p = s.zawodnicy[id]; return <Btn key={id} t={`${p?.poz} ${nz(id)} (${Math.floor(p?.umiej ?? 0)})`} on={() => { if (!schodzi) { setKom("Najpierw wybierz, kto schodzi."); return; } const b = zmianaGracza(s, m, schodzi, id); setKom(b ?? `🔄 ${nz(id)} za ${nz(schodzi)}`); setSchodzi(null); odswiez(); }} />; })}</View>
+              <View style={[st.wiersz, { flexWrap: "wrap" }]}>{moj.lawka.map((id) => { const p = s.zawodnicy[id]; return <Btn key={id} t={`${p?.poz} ${nz(id)} (${Math.floor(p?.umiej ?? 0)})`} on={() => { if (!schodzi) { setKom("Najpierw wybierz, kto schodzi."); return; } const wst = !!m.zasady.wstrzasnienie && urazGlowyNaBoisku(m).includes(schodzi); const b = wst ? zmianaWstrzasnieniaGracza(s, m, schodzi, id) : zmianaGracza(s, m, schodzi, id); setKom(b ?? `🔄 ${nz(id)} za ${nz(schodzi)}${wst ? " (dodatkowa zmiana — wstrząśnienie mózgu)" : ""}`); setSchodzi(null); odswiez(); }} />; })}</View>
               {!moj.lawka.length && <Text style={st.maly}>Ławka pusta.</Text>}
+              {urazGlowyNaBoisku(m).length > 0 && <Text style={[st.maly, { marginTop: 4 }]}>🤕 Podejrzenie wstrząśnienia mózgu — zawodnik nie może grać dalej. {m.zasady.wstrzasnienie ? "W tych rozgrywkach przysługuje dodatkowa zmiana (poza limitem; rywal też dostaje jedną)." : "W tych rozgrywkach nie ma dodatkowej zmiany — zmiana z limitu."}</Text>}
             </>)}
           </View>
 
