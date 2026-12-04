@@ -684,6 +684,7 @@ export interface StanGry {
   kapitanowie?: Record<string, string[]>; // hierarchia kapitanów KAŻDEGO klubu: [kapitan, wicekapitan, 3. kapitan] (engine/kapitanowie; klub gracza: [0] = s.kapitan)
   epoka?: import("./generatorEpoki/stan").StanEpoki; // generator historii alternatywnej: sponsorzy lig/klubów, Galeria Sław epoki, rekordy, statystyki zmian świata
   transmisja?: import("./generatorTransmisji/typy").PamiecTransmisji; // pamięć fraz komentatorów między meczami (bez powtórek)
+  sponsoring?: import("./generatorSponsorow/typy").StanSponsoringu; // generatorSponsorow: oferty i negocjacje, sprawy, raporty ekwiwalentu, historia umów
   sponsorzy: Sponsor[]; // sponsorzy klubu gracza (główny, techniczny, stadionowy)
 }
 
@@ -751,7 +752,8 @@ export type SponsorTyp =
   | "glowny" | "techniczny" | "stadionowy" | "producent"               // 4 kluczowe (odnawiane automatycznie co sezon)
   | "rekaw" | "plecy" | "spodenki"                                     // dodatkowe miejsca na stroju
   | "bandy" | "telebim" | "trybuna"                                    // reklama na stadionie (bandy LED, telebim, nazwa trybuny)
-  | "napoje" | "medyczny" | "motoryzacyjny" | "finansowy" | "bukmacher" | "medialny" | "akademia"; // partnerzy branżowi
+  | "napoje" | "medyczny" | "motoryzacyjny" | "finansowy" | "bukmacher" | "medialny" | "akademia" // partnerzy branżowi
+  | "tytularny" | "treningowy" | "przewoznik"; // generatorSponsorow: sponsor w nazwie drużyny, strój treningowy, oficjalny przewoźnik
 
 export interface Sponsor {
   nazwa: string;
@@ -763,6 +765,7 @@ export interface Sponsor {
   premiaWygrana?: number; // premia za każde zwycięstwo ligowe (zł) — wypłacana z ratą po kolejce
   wplaconoSezon?: number; wplaconoNr?: number; // ile wpłynęło w sezonie wplaconoNr (raty + zaliczka) — raty liczone od reszty umowy
   wygraneLicz?: number; // stan zwycięstw przy ostatnim rozliczeniu premii za wygraną
+  umowa?: import("./generatorSponsorow/typy").WarunkiUmowy; // generatorSponsorow: branża, premie, klauzule, barter, wymogi, satysfakcja, zgłoszenie stroju
 }
 
 export type Trening =

@@ -3347,20 +3347,22 @@ const SPONSOR_UDZIAL: Record<SponsorTyp, number> = {
   glowny: 1, techniczny: 0.4, stadionowy: 0.3, producent: 0.5,
   rekaw: 0.1, plecy: 0.08, spodenki: 0.04, bandy: 0.07, telebim: 0.05, trybuna: 0.05,
   napoje: 0.03, medyczny: 0.03, motoryzacyjny: 0.03, finansowy: 0.04, bukmacher: 0.06, medialny: 0.02, akademia: 0.03,
+  tytularny: 0.6, treningowy: 0.05, przewoznik: 0.03, // generatorSponsorow
 };
 const SPONSOR_ETYKIETA: Record<SponsorTyp, string> = {
-  glowny: "Sponsor główny", techniczny: "Sponsor techniczny", stadionowy: "Sponsor stadionu (naming)", producent: "Dostawca strojów",
+  glowny: "Sponsor główny", techniczny: "Sponsor strategiczny", stadionowy: "Sponsor stadionu (naming)", producent: "Sponsor techniczny (producent strojów)",
   rekaw: "Sponsor na rękawie", plecy: "Sponsor na plecach koszulki", spodenki: "Sponsor na spodenkach",
   bandy: "Bandy reklamowe", telebim: "Reklama na telebimie", trybuna: "Nazwa trybuny",
   napoje: "Oficjalny dostawca napojów", medyczny: "Partner medyczny", motoryzacyjny: "Partner motoryzacyjny",
   finansowy: "Partner finansowy", bukmacher: "Partner bukmacherski", medialny: "Partner medialny", akademia: "Sponsor akademii",
+  tytularny: "Sponsor tytularny (nazwa drużyny)", treningowy: "Sponsor stroju treningowego", przewoznik: "Oficjalny przewoźnik",
 };
 /** Grupy slotów (do UI). */
 export const SPONSOR_GRUPY: { nazwa: string; typy: SponsorTyp[] }[] = [
   { nazwa: "Kluczowi sponsorzy", typy: ["glowny", "techniczny", "stadionowy", "producent"] },
   { nazwa: "Stroje meczowe", typy: ["rekaw", "plecy", "spodenki"] },
   { nazwa: "Reklama na stadionie", typy: ["bandy", "telebim", "trybuna"] },
-  { nazwa: "Partnerzy klubu", typy: ["napoje", "medyczny", "motoryzacyjny", "finansowy", "bukmacher", "medialny", "akademia"] },
+  { nazwa: "Partnerzy klubu", typy: ["napoje", "medyczny", "motoryzacyjny", "finansowy", "bukmacher", "medialny", "akademia", "treningowy", "przewoznik", "tytularny"] },
 ];
 const ROLE: SponsorTyp[] = ["glowny", "techniczny", "stadionowy", "producent"];
 const ROLE_DODATKOWE: SponsorTyp[] = SPONSOR_GRUPY.slice(1).flatMap((g) => g.typy);

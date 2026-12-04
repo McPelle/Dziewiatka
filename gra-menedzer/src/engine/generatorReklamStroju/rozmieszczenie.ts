@@ -34,6 +34,7 @@ const STADION_TYPU: Record<SponsorTyp, MiejsceStadionu[]> = {
   bandy: ["bandyLED", "banery"], telebim: ["tablica", "bandyLED"], trybuna: ["trybuna", "banery"],
   napoje: ["lawki", "banery"], medyczny: ["tunel", "lawki"], motoryzacyjny: ["banery", "bandyLED"], finansowy: ["bandyLED", "scianka"],
   bukmacher: ["bandyLED", "banery"], medialny: ["scianka", "tablica"], akademia: ["tunel", "program"],
+  tytularny: ["bandyLED", "scianka"], treningowy: ["scianka", "program"], przewoznik: ["banery", "program"], // generatorSponsorow (poza strojem meczowym)
 };
 
 function dostepneStadionu(z: ZasadyReklam, k?: Partial<Pick<Klub, "obiekty" | "pojemnosc" | "poziom">>): Set<MiejsceStadionu> {
