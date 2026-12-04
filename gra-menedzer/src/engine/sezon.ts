@@ -8,6 +8,7 @@ import { ofertyRynkuGracza, przyjmijWypozyczenie } from "./rynekGracza";
 import { ofertyPoSezonie, przyjmijOferte as przyjmijOferteTr, tydzienOfert } from "./ofertyPracy";
 import { tydzienL2R, wykonajFuzjeGracza } from "./lista2Reszta";
 import { pilnujBramkarza, straznikPlanu, uzupelnijZPlanu } from "./poprawkiGracza/sklad";
+import { nowaNazwaSponsora, rozliczRatySponsorow, wzbogacOferty, zaliczkaPrzyPodpisie, zapiszPremieCelu } from "./poprawkiGracza/sponsorzy";
 import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, tydzienListy2p, tydzienListy2q, tydzienListy2r, tydzienListy2s, tydzienListy2t, tydzienListy2u, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2, wybierzFuzje, polaczKluby } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet } from "./extranet";
@@ -1538,7 +1539,7 @@ function tydzien(s: StanGry) {
     const zaMecz = k.id === s.mojKlub && k.poziom >= 6;
     for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (!z) continue; k.kasa -= zaMecz && z.kontraktTyp === "amator" && !s.taktyka.sklad.includes(id) ? Math.round(z.pensja * 0.3) : z.pensja; }
     if (zaMecz && s.kolejka === 0 && !(s as { _dietaInfo?: boolean })._dietaInfo && ((s as { _dietaInfo?: boolean })._dietaInfo = true)) wiadomosc(s, "💵 W klubie amatorskim nie ma stałych pensji: zawodnicy dostają „dietę” za mecz, w którym zagrali, a pozostali — zwrot kosztów dojazdu na trening i mecz."); // SIL-070: raz, po 1. kolejce
-    if (k.id === s.mojKlub) { k.kasa -= kosztSztabuNaKolejke(s); k.kasa += przychodSponsorow(s) / kolejek; } // pensje sztabu; raty umów sponsorskich
+    if (k.id === s.mojKlub) { k.kasa -= kosztSztabuNaKolejke(s); k.kasa += rozliczRatySponsorow(s, kolejek); } // pensje sztabu; raty umów sponsorskich (+ premie za zwycięstwa, księga wpływów — poprawkiGracza)
   }
   if (s.treningAuto) autoFokus(s); // asystent dobiera fokus treningu wg słabości kadry
   // Rezerwy (PZPN): rezerwiści pierwszego zespołu grają w rezerwach — mniej tracą kondycji, młodzi szybciej rosną.
@@ -2310,7 +2311,7 @@ function nowySezonWlasciwy(s: StanGry) {
     for (const sp of aktywniSponsorzy(s)) {
       if (!sp.premia) continue;
       const ok = sp.premia.cel === "awans" ? mojeMiejsce <= Math.max(1, z.awans) : sp.premia.cel === "podium" ? mojeMiejsce <= 3 : sp.premia.cel === "utrzymanie" ? mojeMiejsce <= n - z.spadek : puchar;
-      if (ok) { s.kluby[s.mojKlub].kasa += sp.premia.kwota; wiadomosc(s, `💰 ${sp.nazwa} wypłaca premię za ${({ awans: "awans", podium: "miejsce na podium", utrzymanie: "utrzymanie", puchar: "sukces w pucharze" })[sp.premia.cel]}: ${zl(sp.premia.kwota)}.`); }
+      if (ok) { s.kluby[s.mojKlub].kasa += sp.premia.kwota; zapiszPremieCelu(s, sp); wiadomosc(s, `💰 ${sp.nazwa} wypłaca premię za ${({ awans: "awans", podium: "miejsce na podium", utrzymanie: "utrzymanie", puchar: "sukces w pucharze" })[sp.premia.cel]}: ${zl(sp.premia.kwota)}.`); }
     }
   }
   superpucharPolski(s, tabele[0] ?? []); // Superpuchar Polski: mistrz vs zdobywca Pucharu Polski (przed nowym sezonem)
@@ -3398,13 +3399,14 @@ function losujPatron(poziom: number): boolean {
   return poziom >= 4 && poziom <= 7 && szansa(poziom >= 6 ? 0.45 : 0.3);
 }
 
-function nazwaDla(typ: SponsorTyp, uzyte: Set<string>, poziom = 1, miasto = ""): string {
+function nazwaDla(typ: SponsorTyp, uzyte: Set<string>, poziom = 1, miasto = "", s?: StanGry): string {
   let pula: string[];
   if (poziom >= 6 && typ === "glowny") pula = DOTACJE(miasto); // okręgówka i niżej: główny „sponsor" = gmina
   else if (poziom >= 6) pula = LOKALNI;                        // pozostałe sloty amatora: lokalne firmy
   else if (poziom === 5 && typ !== "producent") pula = szansa(0.5) ? LOKALNI : SPONSORZY_NAZWY; // IV liga: mix regionalny/lokalny
   else pula = typ === "producent" ? PRODUCENCI : SPONSORZY_NAZWY;
   if (PULA_BRANZ[typ] && (poziom < 6 || typ === "bukmacher" || typ === "medialny")) pula = PULA_BRANZ[typ]!;
+  if (s && (pula === SPONSORZY_NAZWY || pula === PRODUCENCI || pula === PULA_BRANZ[typ])) return nowaNazwaSponsora(s, typ, uzyte); // poprawkiGracza: wymyślone marki z generatora (bez podobieństwa do prawdziwych firm)
   let n = wybierz(pula); let i = 0;
   while (uzyte.has(n) && i++ < 40) n = wybierz(pula);
   uzyte.add(n); return n;
@@ -3433,12 +3435,12 @@ function premiaSponsora(s: StanGry, wartosc: number): Sponsor["premia"] {
 export function ofertySponsorow(s: StanGry, typ: SponsorTyp): Sponsor[] {
   const uzyte = new Set(s.sponsorzy.map((x) => x.nazwa));
   const k = s.kluby[s.mojKlub];
-  return [0, 1, 2].map((i) => ({
-    nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto),
+  return wzbogacOferty(s, [0, 1, 2].map((i) => ({
+    nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto, s),
     ...(() => { const w = zaokrUmowy(wartoscSponsora(s, typ) * (0.8 + i * 0.25) * mnoznikOferty(s, typ).mnoznik); /* miejsce ekspozycji wg regulaminu rozgrywek (generatorReklamStroju) */ return { wartosc: w, premia: premiaSponsora(s, w) }; })(),
     typ,
     sezonDo: s.sezon + [1, 2, 3][i],
-  }));
+  }))); // poprawkiGracza: część ofert z premią za każde zwycięstwo
 }
 /** Aktualna (obowiązująca) umowa w danym slocie. */
 export function umowaSponsora(s: StanGry, typ: SponsorTyp): Sponsor | undefined {
@@ -3472,6 +3474,7 @@ export function podpiszSponsora(s: StanGry, oferta: Sponsor): string | null {
     if (b) return b;
   }
   s.sponsorzy = s.sponsorzy.filter((x) => x.typ !== oferta.typ).concat(oferta);
+  zaliczkaPrzyPodpisie(s, oferta); // poprawkiGracza: 20% rocznej umowy od razu w kasie (reszta w ratach)
   wiadomosc(s, `Podpisano umowę: ${nazwaSponsora(oferta.typ).toLowerCase()} ${oferta.nazwa} (${zl(oferta.wartosc)}/sezon, do ${oferta.sezonDo}).`);
   // Konflikt kibice–klub o tożsamość: komercyjny sponsor tytularny / naming rights stadionu w klubie z tradycją
   // budzi protest twardych fanów („tradycji się nie sprzedaje"). Kasa kontra tożsamość — kompromis kosztuje zaufanie.
@@ -3496,7 +3499,7 @@ export function sponsorzyStartowi(s: StanGry): Sponsor[] {
   const uzyte = new Set(lista.map((x) => x.nazwa));
   const ile = k.poziom <= 3 ? 6 : k.poziom <= 6 ? 4 : 2;
   for (const typ of tasuj(ROLE_DODATKOWE.filter((t) => !blokadaSlotu(k, t))).slice(0, ile)) {
-    lista.push({ nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto), wartosc: wartoscSponsora(s, typ), typ, sezonDo: s.sezon + losInt(1, 3) });
+    lista.push({ nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto, s), wartosc: wartoscSponsora(s, typ), typ, sezonDo: s.sezon + losInt(1, 3) });
   }
   return lista;
 }
@@ -3509,7 +3512,7 @@ export function nowiSponsorzy(s: StanGry, bonus = 1): Sponsor[] {
       let n = wybierz(PATRONI(k.miasto)); let i = 0; while (uzyte.has(n) && i++ < 20) n = wybierz(PATRONI(k.miasto)); uzyte.add(n);
       return { nazwa: n, wartosc: zaokrUmowy(wartoscSponsora(s, typ, bonus) * 0.85), typ, sezonDo: s.sezon + losInt(2, 4), patron: true };
     }
-    return { nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto), wartosc: wartoscSponsora(s, typ, bonus), typ, sezonDo: s.sezon + losInt(1, 3) };
+    return { nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto, s), wartosc: wartoscSponsora(s, typ, bonus), typ, sezonDo: s.sezon + losInt(1, 3) };
   });
 }
 export function aktywniSponsorzy(s: StanGry): Sponsor[] {

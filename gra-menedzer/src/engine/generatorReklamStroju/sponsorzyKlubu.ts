@@ -1,6 +1,7 @@
 // Lista umów sponsorskich klubu do rozmieszczenia: klub gracza — prawdziwe umowy (s.sponsorzy, aktywne w sezonie);
 // kluby AI — stałe, wymyślone marki deterministycznie z nazwy klubu (te same co dawniej w ui/sponsorzyStroju.ts).
 import { LOKALNI, PRODUCENCI, SPONSORZY_NAZWY } from "../sezon";
+import { nazwaSponsoraGen } from "../poprawkiGracza/nazwySponsorow";
 import type { Klub, Sponsor, SponsorTyp, StanGry } from "../types";
 
 export type UmowaSponsora = Pick<Sponsor, "nazwa" | "typ" | "wartosc">;
@@ -14,9 +15,10 @@ export function umowyKlubu(s: (Pick<StanGry, "mojKlub" | "sezon"> & { sponsorzy?
   const pula = p <= 5 ? SPONSORZY_NAZWY : LOKALNI;
   const lista: UmowaSponsora[] = [];
   const typy: SponsorTyp[] = ["glowny", "rekaw", "plecy", "techniczny", "spodenki", "plecy"];
-  for (let i = 0; i < ile; i++) { const n = pula[(h + i * 7) % pula.length]; if (!lista.some((x) => x.nazwa === n)) lista.push({ nazwa: n, typ: typy[i], wartosc: 100 - i * 10 }); }
+  const uzyte = new Set<string>(); const gen = (t: SponsorTyp, i: number) => p <= 5 ? nazwaSponsoraGen(t, uzyte, `ai|${klub.nazwa}|${i}`) : pula[(h + i * 7) % pula.length]; // wyżej: wymyślone marki z generatora (poprawkiGracza); niżej lokalne firmy
+  for (let i = 0; i < ile; i++) { const n = gen(typy[i], i); if (!lista.some((x) => x.nazwa === n)) lista.push({ nazwa: n, typ: typy[i], wartosc: 100 - i * 10 }); }
   // kluby AI wyżej: także partnerzy stadionowi (bandy/telebim/program) — wymyślone marki z tej samej puli
-  if (p <= 4) for (const [i, t] of (["bandy", "napoje", "medialny"] as SponsorTyp[]).entries()) { const n = pula[(h + 31 + i * 11) % pula.length]; if (!lista.some((x) => x.nazwa === n)) lista.push({ nazwa: n, typ: t, wartosc: 40 - i * 5 }); }
-  if (p <= 8) lista.push({ nazwa: PRODUCENCI[(h >>> 5) % PRODUCENCI.length], typ: "producent", wartosc: 0 });
+  if (p <= 4) for (const [i, t] of (["bandy", "napoje", "medialny"] as SponsorTyp[]).entries()) { const n = gen(t, 31 + i); if (!lista.some((x) => x.nazwa === n)) lista.push({ nazwa: n, typ: t, wartosc: 40 - i * 5 }); }
+  if (p <= 8) lista.push({ nazwa: nazwaSponsoraGen("producent", uzyte, `ai|${klub.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, "")}|stroje`), typ: "producent", wartosc: 0 }); void PRODUCENCI; void SPONSORZY_NAZWY;
   return lista;
 }

@@ -4,9 +4,17 @@
 // Treść mówiona → Głosy → Polski) i przydziela je postaciom na stałe; dodatkowo każda postać ma własną
 // wysokość i tempo mowy, więc nawet przy 1–2 głosach brzmi wiele różnych osób. Brak męskiego głosu →
 // męski ton uzyskany z dostępnego głosu przez wyraźne obniżenie wysokości.
+//
+// NOWY SILNIK (src/ui/glosy/, README tam): gdy gracz pobrał „Głosy gry” (Więcej → Głosy), mow() mówi neuronowymi
+// polskimi głosami (Piper/VITS w Web Workerze) przez GENERATOR GŁOSÓW — każda osoba ma własny, stały głos z DNA
+// (płeć, wiek, wysokość, barwa/formanty, tempo, chrypka, oddech, nosowość, akcent regionalny), rola nadaje charakter
+// (komentator, spiker z pogłosem stadionu, dziennikarz, chór kibiców), emocje i intonacja zmieniają wykonanie.
+// Bez pobranych modeli / bez WASM: głos systemowy jak dotąd, ale wysokość i tempo z tego samego generatora.
 import { czyWyciszony } from "./dzwiek";
+import { parametryWebSpeech, profilGlosu, rozsunGlos, type RolaGlosu } from "../glosy/generator";
+import { glosyAktywne, silnikGlosow, wlasnyGlos } from "../glosy/stan";
 
-export type Rola = "dziennikarz" | "trener" | "komentator" | "zawodnik" | "spiker";
+export type Rola = "dziennikarz" | "trener" | "komentator" | "zawodnik" | "spiker" | "prezes" | "sztab" | "kibic" | "kibice" | "sedzia" | "tlumacz";
 export type Plec = "M" | "K";
 let wylaczony = typeof window !== "undefined" && window.localStorage?.getItem("dz_glos") === "0";
 const MESKIE = /krzysztof|marek|jan\b|adam|piotr|tomasz|paweł|pawel|michał|michal|jakub|andrzej|male|mężczyzna|man\b|darek|zbigniew|grzegorz/i;
@@ -24,10 +32,10 @@ function wczytajGlosy() {
 }
 if (typeof window !== "undefined" && window.speechSynthesis) { wczytajGlosy(); window.speechSynthesis.onvoiceschanged = () => wczytajGlosy(); }
 
-export const glosDostepny = () => typeof window !== "undefined" && !!window.speechSynthesis;
+export const glosDostepny = () => typeof window !== "undefined" && (!!window.speechSynthesis || glosyAktywne());
 export const glosWlaczony = () => !wylaczony;
 export function ustawGlos(w: boolean) { wylaczony = !w; try { window.localStorage.setItem("dz_glos", w ? "1" : "0"); } catch { /* */ } if (!w) zamilknij(); }
-export function zamilknij() { try { window.speechSynthesis?.cancel(); } catch { /* */ } }
+export function zamilknij() { try { window.speechSynthesis?.cancel(); } catch { /* */ } if (glosyAktywne()) void silnikGlosow().then((m) => m.zatrzymaj()).catch(() => undefined); }
 /** Ile głosów męskich/damskich wykryto (do informacji w ustawieniach). */
 export function liczbaGlosow() { wczytajGlosy(); return { M: glosy.M.length, K: glosy.K.length, inne: glosy.nieznane.length }; }
 
@@ -45,16 +53,28 @@ const hash = (t: string) => { let h = 2166136261; for (const c of t) h = Math.im
  * `kto` — stały identyfikator mówiącego (imię i nazwisko / redakcja) → zawsze ten sam głos, wysokość i tempo.
  * `plec` — płeć mówiącego (domyślnie wg roli: dziennikarz losowo wg `kto`, reszta męska).
  */
-export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?: number; kto?: string; plec?: Plec; jezyk?: string; /** intonacja z emocji kwestii (generator rozmów): przesunięcie wysokości i tempa */ intonacja?: { ton?: number; tempo?: number } } = {}) {
-  if (!glosDostepny() || wylaczony || czyWyciszony()) return;
+export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?: number; kto?: string; plec?: Plec; jezyk?: string; /** intonacja z emocji kwestii (generator rozmów): przesunięcie wysokości i tempa */ intonacja?: { ton?: number; tempo?: number }; /** DNA osoby (engine/dna) — głos spójny z wyglądem */ dna?: number; wiek?: number; /** województwo/okręg — akcent regionalny */ region?: string } = {}) {
+  if (wylaczony || czyWyciszony()) return;
   const czysty = tekst.replace(/[„"”]/g, "").replace(/[⚽🟨🟥🔄🚑📺🗣📋⏱🏁⏸❗🧤😱🥅📣🎵👕⚠⚖️▶🚩]/gu, "").replace(/\s+/g, " ").trim();
   if (!czysty) return;
+  // generator głosów: stały profil osoby (chór kibiców podawany dotąd jako „spiker” z kto „kibice-…”)
+  const rolaG: RolaGlosu = rola === "spiker" && /^kibic/.test(o.kto ?? "") ? "kibice" : rola;
+  const profil = rozsunGlos(profilGlosu(rolaG, { kto: o.kto ?? rola, dna: o.dna, plec: o.plec, wiek: o.wiek, region: o.region, wlasny: wlasnyGlos(o.kto) }));
+  if (glosyAktywne() && (!o.jezyk || o.jezyk.startsWith("pl"))) {
+    void silnikGlosow().then((m) => { if (!m.mowNeuronowo(czysty, rolaG, profil, { przerwij: o.przerwij, emocje: o.emocje, intonacja: o.intonacja })) mowSystemowo(czysty, rola, o, profil, rolaG); })
+      .catch(() => mowSystemowo(czysty, rola, o, profil, rolaG));
+    return;
+  }
+  mowSystemowo(czysty, rola, o, profil, rolaG);
+}
+
+function mowSystemowo(czysty: string, rola: Rola, o: Parameters<typeof mow>[2] & object, profil: ReturnType<typeof profilGlosu>, rolaG: RolaGlosu) {
+  if (!glosDostepny()) return;
   try {
     if (!glosy.M.length && !glosy.K.length && !glosy.nieznane.length) wczytajGlosy();
     if (o.przerwij) window.speechSynthesis.cancel();
-    const kto = o.kto ?? rola;
-    const h = hash(kto);
-    const plec: Plec = o.plec ?? (rola === "dziennikarz" ? (h % 3 === 0 ? "K" : "M") : "M");
+    const h = hash(o.kto ?? rola);
+    const plec: Plec = profil.plec; // płeć z generatora (dziennikarki, lekarki, kibicki — stałe dla osoby)
     const u = new SpeechSynthesisUtterance(czysty);
     u.lang = "pl-PL";
     let pula = plec === "M" ? glosy.M : glosy.K;
@@ -71,13 +91,10 @@ export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?:
     // brak głosu tej płci → przestrój dostępny (męski: dużo niżej; damski: wyżej)
     const zastepczy = !pula.length;
     const bazaTonu = plec === "M" ? (zastepczy ? 0.55 : 0.92) : (zastepczy ? 1.3 : 1.05);
-    // indywidualny ton i tempo postaci (±) — wiele różnych osób nawet przy kilku głosach
-    const rozrzutTonu = ((h >>> 4) % 100) / 100 * 0.24 - 0.12;
-    const rozrzutTempa = ((h >>> 11) % 100) / 100 * 0.16 - 0.08;
-    const e = o.emocje ?? 0;
-    const tempoRoli: Record<Rola, number> = { dziennikarz: 1.06, trener: 0.97, komentator: 1.1 + e * 0.18, zawodnik: 1.0, spiker: 0.92 };
-    u.pitch = Math.max(0.1, Math.min(2, bazaTonu + rozrzutTonu + (rola === "komentator" ? e * 0.2 : 0) + (o.intonacja?.ton ?? 0)));
-    u.rate = Math.max(0.6, Math.min(1.6, tempoRoli[rola] + rozrzutTempa + (o.intonacja?.tempo ?? 0)));
+    // indywidualny ton i tempo z generatora głosów (ten sam profil co w głosach neuronowych); brak głosu tej płci → przestrojenie
+    const ws = parametryWebSpeech(profil, rolaG, { emocje: o.emocje, intonacja: o.intonacja });
+    u.pitch = Math.max(0.1, Math.min(2, ws.pitch * bazaTonu / (plec === "M" ? 0.92 : 1.05)));
+    u.rate = ws.rate;
     u.volume = 1;
     window.speechSynthesis.speak(u);
   } catch { /* brak syntezy mowy */ }

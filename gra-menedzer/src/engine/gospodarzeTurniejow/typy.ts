@@ -25,7 +25,7 @@ export type Stadion = [string, string, number, string?];
 /** Zasada awansu gospodarza: wszyscy z urzędu / najwyżej 2 najlepszych w eliminacjach (EURO 2028) / brak gwarancji. */
 export type AutoAwans = "wszyscy" | "max2" | "brak";
 
-/** Prawdziwy (ogłoszony) gospodarz edycji — dane ze źródeł (komentarz `zr`). */
+/** Prawdziwy (ogłoszony) gospodarz edycji — dane ze źródeł (pole `zrodlo`). */
 export interface Znany {
   kraje: string[];          // kody FIFA (kolejność: gospodarz główny pierwszy)
   decyzja: string;          // data decyzji (RRRR-MM-DD albo RRRR / RRRR-MM, gdy dzień nieznany)
@@ -37,7 +37,7 @@ export interface Znany {
   /** mecze otwarcia poza krajami głównymi (MŚ 2030 — Urugwaj, Argentyna, Paragwaj) */
   otwarcie?: string[];
   uwaga?: string;           // dla gracza (bez źródeł)
-  zr: string;               // źródło (tylko w danych — nigdy w UI)
+  zrodlo: string;               // źródło (tylko w danych — nigdy w UI)
 }
 
 /** Decyzja o gospodarzu (prawdziwa albo wygenerowana) — zapisywana w stanie gry. */

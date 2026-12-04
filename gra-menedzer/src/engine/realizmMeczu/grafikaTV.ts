@@ -7,7 +7,7 @@
 // • amatorska (klasa B/C, sparingi niższych lig): znaczek nagrywania z telefonu, brak belki;
 // • brak (radio / relacja tekstowa): obraz poglądowy bez grafiki.
 import type { MeczLive } from "../meczNaZywo";
-import { tekstMinuty } from "../meczNaZywo";
+import { przerwa, tekstMinuty } from "../meczNaZywo";
 import type { StanGry } from "../types";
 import type { PoziomGrafiki } from "./typy";
 
@@ -44,7 +44,7 @@ export function planszaSkladu(s: StanGry, m: MeczLive, strona: "dom" | "gosc"): 
 export function zegarBelki(m: MeczLive): string {
   if (m.koniec) return "KONIEC";
   if (m.karne) return "KARNE";
-  if (m.polowa === 2 && m.min === 45) return "PRZERWA";
+  if (przerwa(m)) return "PRZERWA";
   return tekstMinuty(m);
 }
 

@@ -38,8 +38,8 @@ export function rozliczRatySponsorow(s: StanGry, kolejek: number): number {
     const rata = Math.min(sp.wartosc / Math.max(1, kolejek), Math.max(0, sp.wartosc - wplaconoW(s, sp)));
     if (rata > 0) { dolicz(s, sp, rata); suma += rata; raty += rata; }
     if (sp.premiaWygrana) {
-      const poprz = sp.wplaconoNr === s.sezon && sp.wygraneLicz != null && sp.wygraneLicz <= wygrane ? sp.wygraneLicz : 0;
-      const nowe = wygrane - poprz; sp.wygraneLicz = wygrane;
+      const poprz = sp.wygraneLicz != null && Math.floor(sp.wygraneLicz / 1000) === s.sezon ? sp.wygraneLicz % 1000 : 0; // licznik: sezon·1000 + zwycięstwa
+      const nowe = Math.max(0, wygrane - poprz); sp.wygraneLicz = s.sezon * 1000 + wygrane;
       if (nowe > 0 && s.kolejka > 0) { const p = nowe * sp.premiaWygrana; suma += p; zapiszWplyw(s, sp.nazwa, p, "wygrana"); premie.push(`${sp.nazwa} ${zl(p)}`); }
     }
   }
@@ -51,6 +51,7 @@ export function rozliczRatySponsorow(s: StanGry, kolejek: number): number {
 /** Zaliczka przy podpisie umowy (20% wartości rocznej) — od razu w kasie; potem raty do pełnej kwoty sezonu. */
 export function zaliczkaPrzyPodpisie(s: StanGry, sp: Sponsor): number {
   const k = s.kluby[s.mojKlub]; if (!k || sp.wartosc <= 0 || s.koniecSezonu) return 0;
+  sp.wygraneLicz = s.sezon * 1000 + wygraneLigowe(s); // premie za zwycięstwa liczone od podpisu
   const z = Math.round(sp.wartosc * 0.2 / 100) * 100; if (z <= 0) return 0;
   k.kasa += z; dolicz(s, sp, z); zapiszWplyw(s, sp.nazwa, z, "zaliczka");
   wiadomoscP(s, `💵 ${sp.nazwa} przelewa zaliczkę ${zl(z)} (20% rocznej umowy) — reszta w ratach po każdej kolejce.`);
