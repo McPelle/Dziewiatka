@@ -52,7 +52,7 @@ function stan(nazwa: string): StanGry | null {
 
 (async () => {
   await zaladujUefa().catch(() => null);
-  const t0 = Date.now();
+  const t0 = performance.now();
   for (const nazwa of KLUBY) {
     const s = stan(nazwa); if (!s) { log0(`✗ ${nazwa}: brak klubu`); bledy++; continue; }
     log0(`\n■ ${nazwa} (${s.ligi[s.kluby[s.mojKlub].poziom - 1]?.nazwa})`);
@@ -102,6 +102,6 @@ function stan(nazwa: string): StanGry | null {
     for (let i = 0; i < uris.length; i++) for (let j = i + 1; j < uris.length; j++) if (uris[i][0].split("|")[0] !== uris[j][0].split("|")[0]) ok(!uris[i][1] || uris[i][1] !== uris[j][1], `${nazwa}: ten sam obraz na prawym rękawie w ${uris[i][0]} i ${uris[j][0]}`);
     log0(`  rozgrywki gracza: ${[...new Set(moje.map(([k]) => k.split("|").slice(0, 2).filter(Boolean).join("/")))].join(", ")}`);
   }
-  log0(`\n${bledy ? "✗" : "✓"} testy: ${testy}, błędy: ${bledy} · ${Math.round((Date.now() - t0) / 1000)} s`);
+  log0(`\n${bledy ? "✗" : "✓"} testy: ${testy}, błędy: ${bledy} · ${Math.round((performance.now() - t0) / 1000)} s`);
   process.exit(bledy ? 1 : 0);
 })();

@@ -36,7 +36,13 @@ export function progPowolania(pkt: number, kat: string): number {
 /** Podróż z Polski na zgrupowanie: dystans (km, w przybliżeniu — stolica), strefy czasowe, dni zwolnienia (zał. 1 RSTP: 4 dni,
  *  5 — gdy mecz na innym kontynencie) i dni powrotu. */
 const DALEKO: Record<string, [number, number]> = { POR: [2750, -1], ESP: [2300, 0], ISL: [2700, -1], IRL: [1800, -1], ENG: [1450, -1], SCO: [1600, -1], WAL: [1550, -1], NIR: [1650, -1], FRO: [2050, -1], GIB: [2900, 0],
-  KAZ: [3300, 4], AZE: [2600, 3], ARM: [2300, 3], GEO: [2200, 3], TUR: [1550, 2], ISR: [2600, 1], CYP: [2300, 1], RUS: [1150, 2], MLT: [2050, 0], GRE: [1600, 1] };
+  KAZ: [3300, 4], AZE: [2600, 3], ARM: [2300, 3], GEO: [2200, 3], TUR: [1550, 2], ISR: [2600, 1], CYP: [2300, 1], RUS: [1150, 2], MLT: [2050, 0], GRE: [1600, 1],
+  // Audyt 2026: reszta UEFA — odległość po kole wielkim Warszawa → stolica (wsp. stolic z Wikipedii, haversine, zaokr. do 50 km);
+  // strefa względem CET (EET +1, Mińsk UTC+3 → +2). Dotąd każdy kraj Europy = 1100 km (Czechy tyle co Luksemburg).
+  FRA: [1350, 0], BEL: [1150, 0], NED: [1100, 0], GER: [500, 0], SUI: [1150, 0], ITA: [1300, 0], CRO: [800, 0], NOR: [1050, 0], DEN: [650, 0], AUT: [550, 0],
+  SWE: [800, 0], UKR: [700, 1], HUN: [550, 0], SRB: [850, 0], SVK: [550, 0], SVN: [850, 0], CZE: [500, 0], BIH: [950, 0], ROU: [950, 1], ALB: [1200, 0],
+  MKD: [1150, 0], FIN: [900, 1], MNE: [1100, 0], KOS: [1050, 0], BUL: [1050, 1], BLR: [500, 2], LUX: [1100, 0], EST: [850, 1], LVA: [550, 1], LTU: [400, 1],
+  MDA: [800, 1], AND: [1800, 0], LIE: [1000, 0], SMR: [1100, 0] };
 const KONF_PODROZ: Record<string, [number, number]> = { UEFA: [1100, 0], CAF: [5200, 1], AFC: [7000, 5], CONCACAF: [8600, -6], CONMEBOL: [11500, -5], OFC: [16000, 10] };
 export function podrozKadry(kod: string): { km: number; strefy: number; zwolnienie: number; powrot: number; inny: boolean } {
   const k = PO_KODZIE[kod]; const [km, st] = DALEKO[kod] ?? KONF_PODROZ[k?.konf ?? "UEFA"];

@@ -58,7 +58,7 @@ function przebieg(poziom: number, po: boolean): Wynik {
   const liga = s.ligi[poziom - 1];
   cisza(() => rozpocznijKariere(s, liga.kluby[KLUB % liga.kluby.length]));
   const w: Wynik = { poziom, liga: liga.nazwa, wariant: po ? "PO" : "PRZED", sezony: SEZONY, dOvr: {}, ovrKadry: [], urT: 0, urM: 0, urO: 0, hT: 0, hM: 0, dniUrazu: 0, acwrStrefy: [0, 0, 0, 0], well: [], kary: 0, koszty: 0, atak: [], obrona: [], sfgMin: [], rywMin: [], zawSez: 0, czasS: 0, pkt: [] };
-  if (po) { const st = stanTreningu(s); st.szablon = SZABLON; if (SZABLON === "auto" && arg("autoplan")) st.auto = true; }
+  if (po) { const st = stanTreningu(s); st.szablon = SZABLON; if (SZABLON === "auto" && arg("autoplan")) st.auto = true; if (arg("fokus-um")) st.fokusUm = arg("fokus-um") as typeof st.fokusUm; }
   const kadra = () => s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   for (let sez = 0; sez < SEZONY; sez++) {
     const start = new Map(kadra().map((z) => [z.id, { u: z.umiej, wiek: z.wiek }]));
@@ -154,7 +154,7 @@ if (WARIANT) {
   for (const p of POZIOMY) for (let kl = 0; kl < KLUBY; kl++) {
     const wyn: Wynik[] = [];
     for (const v of ["przed", "po"]) {
-      const r = spawnSync(TSX, [__filename, "--poziom", String(p), "--klub", String(2 + kl * 3), "--sezony", String(SEZONY), "--wariant", v, "--szablon", SZABLON, "--ziarno", String(ZIARNO), ...(argv.includes("--indyw") ? ["--indyw", "1"] : [])], { cwd: path.join(__dirname, "..", ".."), encoding: "utf8", env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=3072" }, maxBuffer: 1 << 26 });
+      const r = spawnSync(TSX, [__filename, "--poziom", String(p), "--klub", String(2 + kl * 3), "--sezony", String(SEZONY), "--wariant", v, "--szablon", SZABLON, "--ziarno", String(ZIARNO), ...(argv.includes("--indyw") ? ["--indyw", "1"] : []), ...(arg("fokus-um") ? ["--fokus-um", arg("fokus-um")!] : [])], { cwd: path.join(__dirname, "..", ".."), encoding: "utf8", env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=3072" }, maxBuffer: 1 << 26 });
       const l = (r.stdout ?? "").split("\n").find((x) => x.startsWith("@@"));
       if (!l) { out(`  [${v}] błąd: ${(r.stderr ?? "").split("\n").slice(-6).join(" | ")}`); continue; }
       const w = JSON.parse(l.slice(2)) as Wynik; wyn.push(w);

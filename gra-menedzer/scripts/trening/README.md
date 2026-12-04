@@ -19,6 +19,8 @@ npx tsx scripts/trening/laboratorium.ts --tygodnie 52 --kluby 4 --poziom 1,2,3,4
 npx tsx scripts/trening/balans.ts --pokrycie               # każda umiejętność ma ćwiczenia (rodziny × wagi `um`)
 npx tsx scripts/trening/balans.ts --poziom 1,4,8 --sezony 2 --kluby 3     # PRZED/PO: ΔOVR wg wieku, urazy/1000 h vs epidemiologia, ACWR, wellness
 npx tsx scripts/trening/balans.ts --poziom 1 --szablon klasyczny --indyw --autoplan --wariant po
+npx tsx scripts/trening/blizniak.ts                         # AUDYT: każda umiejętność z karty ↔ ćwiczenia/fokus/plan + test w grze
+npx tsx scripts/trening/balans.ts --poziom 1,4 --wariant po --fokus-um wyk   # balans z fokusem drużyny na jedną umiejętność
 npx tsx scripts/trening/przygotujZapis.ts --poziom 8 --szablon amatorski --kolejka 6 --wyjscie zapis_b.json  # zapis do zrzutów
 bash scripts/trening/zrzuty.sh KATALOG zapis_e.json zapis_b.json   # build przez build.lock + Playwright 390×844 (zakładki Centrum treningowego)
 ```
@@ -43,6 +45,8 @@ bash scripts/trening/zrzuty.sh KATALOG zapis_e.json zapis_b.json   # build przez
 | `realia.ts` | koszty obiektów (hala, orlik, światło), kary za spóźnienia (skarbonka w amatorach), testowani zawodnicy, otwarty trening dla kibiców |
 | `tydzien.ts` | `dzienTreningu` (wołane z dzien.ts): zamknięcie dnia obciążeń, raport asystenta w poniedziałek |
 | `szkoleniePzpn.ts` | etapy szkolenia PZPN (formy gry, licencje trenerów), certyfikaty szkółek |
+| `katalogUm.ts` | CZYSTY: katalog ćwiczeń KAŻDEJ umiejętności z karty (też osobowość, słabsza noga, podatność na kontuzje), grupy jak na karcie, tempo zmian, `rozwinCel` |
+| `blizniak.ts` | fokus drużyny na jedną umiejętność, „trenowane teraz”, migawki tygodniowe → strzałki zmian na karcie zawodnika |
 | `naZywo.ts` | program głównej sesji dla treningu na żywo (nazwy, cele, minuty, animacje 3D, pogoda, noc) |
 
 ## Zasady

@@ -4,7 +4,7 @@
 // rok założenia, kibic z szalikiem), hasło, układ barw i okazja (derby, urodziny klubu, start sezonu, pamięć…).
 // Każda pokazana oprawa jest zapamiętana dla klubu (podpis) — następna musi się różnić.
 import { rokZalozenia } from "../data/zalozenie";
-import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem, zKlubu } from "./odmiana";
 import { barwyKlubu } from "../data/barwy";
 import type { Klub, StanGry } from "./types";
 import { planOprawGen, pogodaZeStanu } from "./generatorKibicow";
@@ -197,5 +197,5 @@ export function wedrownaOprawaTydzien(s: StanGry, kandydaci: Klub[], zgody: (a: 
   const nast = (Math.random() < 0.6 ? zg[0] : undefined) ?? kandydaci.filter((k) => !w.trasa.slice(-30).includes(k.nazwa) && k.poziom <= 5).sort(() => Math.random() - 0.5)[0]; // Ekstraklasa → IV liga
   if (!nast) return null;
   s.wedrujacaOprawa = { klub: nast.nazwa, odKolejki: s.kolejka, sezon: s.sezon, trasa: [...w.trasa, nast.nazwa].slice(-40), pokazana: false };
-  return `🦅 Oprawa „Do boju Polsko!” przechodzi z ${w.klub} do ${dopKlubu(nast.nazwa)}${zg.length ? " (przekazana przez zgodę)" : ""} — trasa: ${[...w.trasa, nast.nazwa].slice(-5).join(" → ")}.`;
+  return `🦅 Oprawa „Do boju Polsko!” przechodzi ${zKlubu(w.klub)} do ${dopKlubu(nast.nazwa)}${zg.length ? " (przekazana przez zgodę)" : ""} — trasa: ${[...w.trasa, nast.nazwa].slice(-5).join(" → ")}.`;
 }

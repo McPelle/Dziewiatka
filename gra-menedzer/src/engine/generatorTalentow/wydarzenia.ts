@@ -14,6 +14,7 @@ import { rocznikKlubu, widocznosc, zuzyciZRocznika } from "./roczniki";
 import { kategoriaRocznika, etykietaKategorii, uRocznika } from "./kategorie";
 import type { KotwicaTalentu, WpisTalentu } from "./typy";
 import { um } from "../umiejetnosci";
+import { bierOsoby } from "../odmiana";
 
 const MAX_WPISOW = 10;
 function wpisz(t: KotwicaTalentu, w: WpisTalentu) { (t.e ??= []).push(w); if (t.e.length > MAX_WPISOW) t.e = t.e.slice(-MAX_WPISOW); }
@@ -23,7 +24,7 @@ function wiadomosc(s: StanGry, tekst: string) { s.wiadomosci.unshift({ sezon: s.
 /** Gospodarz turnieju w nazwie: wójt (wieś), burmistrz (miasto), prezydent (duże miasto). */
 function gospodarz(s: StanGry, miejsce: string): string {
   const ix = indeksTalentow(s); const roz = rozmiarMiejscowosci(ix, ix.poNazwie.get(miejsce));
-  return roz === "wies" ? `Wójta Gminy ${miejsce}` : roz === "duze" ? `Prezydenta Miasta ${miejsce}` : `Burmistrza ${miejsce}`;
+  return roz === "wies" ? `Wójta Gminy ${miejsce}` : roz === "duze" ? `Prezydenta Miasta ${miejsce}` : `Burmistrza Miasta ${miejsce}`;
 }
 const NAZWISKA_MEMORIAL = ["Kowalczyka", "Nowaka", "Wróbla", "Mazura", "Pawlaka", "Kubiaka", "Sobczaka", "Zająca", "Kaczmarka", "Grabowskiego", "Lisa", "Wilczka"];
 const IMIONA_MEMORIAL = ["Henryka", "Stanisława", "Józefa", "Zbigniewa", "Tadeusza", "Ryszarda", "Edwarda", "Mieczysława", "Jerzego", "Kazimierza"];
@@ -64,7 +65,7 @@ export function tydzienTalentow(s: StanGry): void {
     const kat = kategoriaRocznika(s.sezon, rocznik);
     const msc = wez(r, MIEJSCA_TURNIEJ);
     const nagroda = gwiazda.poz === "BR" ? "najlepszym bramkarzem" : r() < 0.5 ? "królem strzelców" : "najlepszym zawodnikiem";
-    wiadomosc(s, `🏟 Akademia: ${kat.grupa} (rocznik ${rocznik}) — ${msc} miejsce w turnieju „${nazwaTurnieju(s, miesiac, miejsce, r)}”. ${nagroda[0].toUpperCase() + nagroda.slice(1)} turnieju wybrano ${gwiazda.imie} ${gwiazda.nazwisko}${gwiazda.m !== k.miasto ? ` (${gwiazda.m})` : ""}.${gwiazda.pr ? " Trenerzy rocznika mówią o nim „perełka”." : ""}`);
+    wiadomosc(s, `🏟 Akademia: ${kat.grupa} (rocznik ${rocznik}) — ${msc} miejsce w turnieju „${nazwaTurnieju(s, miesiac, miejsce, r)}”. ${nagroda[0].toUpperCase() + nagroda.slice(1)} turnieju wybrano ${bierOsoby({ imie: gwiazda.imie, nazwisko: gwiazda.nazwisko })}${gwiazda.m !== k.miasto ? ` (${gwiazda.m})` : ""}.${gwiazda.pr ? " Trenerzy rocznika mówią o nim „perełka”." : ""}`);
     st.t = tydz;
     return;
   }

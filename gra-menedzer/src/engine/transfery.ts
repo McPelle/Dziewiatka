@@ -245,7 +245,7 @@ export function przetworzNegocjacje(s: StanGry) {
       } else if (ocena >= 0.85 && n.rundyZaw < 3) {
         w.pensja = Math.round(((w.pensja + p.pensja) / 2) / 10) * 10; n.odpowiedz = dzis + 1e9;
         n.dziennik.push(`↩ ${z.agent ?? z.imie}: „Za mało." Nowe oczekiwania: ${zl(w.pensja)}/kol. (runda ${n.rundyZaw}/3).`);
-        wiad(s, `↩ ${z.agent ? `Agent ${nazwa(s, z)}` : nazwa(s, z)} odrzuca propozycję — oczekuje ${zl(w.pensja)}/kol. (${3 - n.rundyZaw} rund(y) zostało).`);
+        wiad(s, `↩ ${z.agent ? `Agent ${dopOsoby(z)}` : nazwa(s, z)} odrzuca propozycję — oczekuje ${zl(w.pensja)}/kol. (do końca rozmów: ${odm(3 - n.rundyZaw, "runda", "rundy", "rund")}).`);
       } else {
         n.etap = "zerwana"; n.dziennik.push(`❌ ${z.agent ?? z.imie} zrywa rozmowy — warunki nie do przyjęcia.`);
         wiad(s, `❌ ${nazwa(s, z)} zerwał rozmowy kontraktowe.`);

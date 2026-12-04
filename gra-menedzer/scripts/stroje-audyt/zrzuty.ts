@@ -19,6 +19,8 @@ const STRONA = path.resolve(arg("--strona") ?? "");
 const WYJ = path.resolve(arg("--wyjscie") ?? "zrzuty-stroje");
 const KLUBY = (arg("--kluby") ?? "Sparta Katowice;Lech Poznań;Stal Mielec;Wieczysta Kraków;Prokocim Kraków").split(";").map((x) => x.trim()).filter(Boolean);
 const SPONSOR = arg("--sponsor");
+// --rozgrywki "Liga;Puchar Polski;Liga Mistrzów" — zrzut po wybraniu każdego chipu rozgrywek (naszywki wg regulaminu), z kadrem „Rękaw”
+const ROZGRYWKI = (arg("--rozgrywki") ?? "").split(";").map((x) => x.trim()).filter(Boolean);
 fs.mkdirSync(WYJ, { recursive: true });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -79,8 +81,19 @@ function zapisDla(nazwa: string): string | null {
         await st.getByText("Stroje", { exact: true }).first().click({ timeout: 10000 });
         await st.waitForTimeout(9000); // render 3D (SwiftShader) i miniatur
         await st.screenshot({ path: path.join(WYJ, `${plik}-gora.png`) });
+        for (const r of ROZGRYWKI) {
+          const chip = st.getByText(r, { exact: true }).first();
+          if (!(await chip.isVisible().catch(() => false))) { console.log(`  · ${nazwa}: brak rozgrywek „${r}”`); continue; }
+          await chip.click({ timeout: 5000 }); await st.waitForTimeout(2500);
+          const rk = st.getByText("Rękaw", { exact: true }).first();
+          if (await rk.isVisible().catch(() => false)) { await rk.click({ timeout: 5000 }).catch(() => {}); }
+          await st.getByText("Strój 360°", { exact: true }).first().evaluate((e: Element) => e.scrollIntoView({ block: "start" })).catch(() => {});
+          await st.waitForTimeout(6000);
+          await st.screenshot({ path: path.join(WYJ, `${plik}-${r.replace(/[^\p{L}\p{N}]+/gu, "_")}.png`) });
+          const pr = st.getByText("Przód", { exact: true }).first(); if (await pr.isVisible().catch(() => false)) await pr.click({ timeout: 5000 }).catch(() => {});
+        }
         // cała zawartość przewijana: zrzuty kolejnych ekranów
-        for (let i = 1; i <= 4; i++) {
+        for (let i = 1; i <= (ROZGRYWKI.length ? 0 : 4); i++) {
           await st.mouse.move(195, 600); await st.mouse.wheel(0, 700); await st.waitForTimeout(3500);
           await st.screenshot({ path: path.join(WYJ, `${plik}-${i}.png`) });
         }

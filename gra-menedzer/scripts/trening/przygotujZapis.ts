@@ -28,9 +28,10 @@ for (let g = 0; g < 400 && !(s.kolejka >= cel && !s.okres && (s.dzien ?? 0) >= 2
     ustawione = true;
     const kadra = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
     const mlodzi = kadra.filter((z) => z.wiek <= 22).sort((a, b) => (b.potencjal - b.umiej) - (a.potencjal - a.umiej));
-    const plany: [Zawodnik | undefined, string][] = [[mlodzi[0], "slabN"], [mlodzi[1], "wyk"], [kadra.find((z) => z.poz === "BR"), "przed"], [kadra.find((z) => z.poz === "OBR" && z.wiek > 24), "glow"]];
+    const plany: [Zawodnik | undefined, string][] = [[mlodzi[0], "slabN"], [mlodzi[1], "wyk"], [kadra.find((z) => z.poz === "BR"), "przed"], [kadra.find((z) => z.poz === "OBR" && z.wiek > 24), "glow"], [kadra.find((z) => z.poz === "POM" && z.wiek > 25), "presja"]];
     for (const [z, k] of plany) if (z) ustawPlanIndywidualny(s, z.id, k as never);
     for (const z of mlodzi.slice(0, 2)) { const m = kandydaciMentora(s, z)[0]; if (m) ustawMentora(s, z.id, m.id); }
+    if (arg("fokus-um", "")) st.fokusUm = arg("fokus-um", "") as typeof st.fokusUm; // fokus drużyny na jedną umiejętność
   }
 }
 s.raportyDni = (s.raportyDni ?? []).slice(0, 8);

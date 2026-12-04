@@ -1,9 +1,7 @@
 // Katalog zachowań kibiców na polskich stadionach (derby, mecze podwyższonego ryzyka, zwykłe kolejki).
 // Opisy są relacjami z wydarzeń (co się stało i jakie skutki), nie instrukcjami.
 import type { Klub, StanGry } from "./types";
-import { dopMiasta } from "./generatorKibicow/tekst";
-import { wMiescie } from "./generatorRozmow/odmiana";
-import { zZe } from "./odmiana";
+import { doMiejscowosci, dopMiejscowosci, wMiejscowosci, zMiejscowosci } from "./audyt2026/miejsce";
 
 export type FazaAkcji = "przed" | "mecz" | "po";
 export type MiejsceAkcji = "trybuna" | "klatka" | "dach" | "murawa" | "parking" | "miasto" | "dworzec" | "okolice";
@@ -39,9 +37,7 @@ export type StanGryAkcji = StanGry;
 
 const U = (s: string) => s.toUpperCase();
 // miasto w dopełniaczu / miejscowniku (nazwa w mianowniku po „z”/„w” — „Goście z Krasiejów” — to błąd); niepewna odmiana → „z miejscowości X”
-const zM = (m: string) => { const d = dopMiasta(m); return d ? zZe(d) : `z miejscowości ${m}`; };
-const doM = (m: string) => { const d = dopMiasta(m); return d ? `do ${d}` : `do miejscowości ${m}`; };
-const wM = (m: string) => wMiescie(m) ?? `w miejscowości ${m}`;
+const zM = zMiejscowosci, doM = doMiejscowosci, wM = wMiejscowosci;
 
 export const KATALOG_AKCJI: WzorAkcji[] = [
   // ───────────── LEGALNE: DOPING I OPRAWY ─────────────
@@ -295,7 +291,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "flaga_na_pomniku", faza: "przed", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, waga: 2, kara: 1,
-    tekst: c => `🗽 Rano na jednym z pomników w ${dopMiasta(c.miastoD) ? `centrum ${dopMiasta(c.miastoD)}` : `miejscowości ${c.miastoD}`} zawisł szalik ${c.D} i flaga ${c.flagaD}. Straż miejska zdejmuje je dopiero po południu.`,
+    tekst: c => `🗽 Rano na jednym z pomników w ${dopMiejscowosci(c.miastoD) ? `centrum ${dopMiejscowosci(c.miastoD)}` : `miejscowości ${c.miastoD}`} zawisł szalik ${c.D} i flaga ${c.flagaD}. Straż miejska zdejmuje je dopiero po południu.`,
   },
   {
     id: "przemarsz_kibicow", faza: "przed", miejsce: "miasto", kto: "gospodarzy", minSila: 0.4, waga: 5, doping: 1, kara: 0,

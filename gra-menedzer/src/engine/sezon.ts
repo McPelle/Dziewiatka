@@ -42,6 +42,7 @@ import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
 import { docelowaLiga, inneGrupyJednostki, zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci";
 import { dotacjeSamorzadu } from "./audyt2026/samorzad";
+import { wMiejscowosci } from "./audyt2026/miejsce";
 import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpadkow/liczebnosc";
 import { prognozaGranic, SLAD_GRANIC } from "./generatorAwansowSpadkow/prognoza";
 import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
@@ -1052,35 +1053,35 @@ export function zagrajKolejke(s: StanGry) {
       const bonusFrek = derbyNazwa ? 0.85 : przyjaznNazwa ? 0.65 : 0;
       const kd = s.kluby[dom];
       let pog = moj ? pogodaWDniuMeczu(s, kd.miasto, s.kolejka, liga.terminarz.length) : pogodaMeczuKlubu(s, dom); // generator pogody: klimat miejsca + data + boisko (Twój mecz: ta sama aura co w prognozie/na żywo)
-      if (moj && s.prognoza?.zmiana) wiadomosc(s, `🌦 Prognoza się nie sprawdziła: zamiast „${s.prognoza.p.nazwa}” w ${kd.miasto} — ${pog.nazwa}.`);
+      if (moj && s.prognoza?.zmiana) wiadomosc(s, `🌦 Prognoza się nie sprawdziła: zamiast „${s.prognoza.p.nazwa}” ${wMiejscowosci(kd.miasto)} — ${pog.nazwa}.`);
       // Rodzaj murawy gospodarza (fallback wg szczebla dla starszych zapisów).
       const murawa = kd.murawa ?? (kd.poziom <= 2 ? "podgrzewana" : kd.poziom <= 4 ? "naturalna" : "sztuczna");
       const mrozSnieg = pog.kod === "snieg" || pog.kod === "mroz";
       // Generator pogody i boisk: decyzja sędziego po kontroli boiska (zalane / zmrożone / zaśnieżone), mgła, wichura;
       // termin zastępczy wyznacza organ prowadzący rozgrywki. Mecz odrabiany w środku tygodnia (zaległość → zmęczenie).
       if (moj && pog.odbywa === false) {
-        wiadomosc(s, `${/mgła/.test(pog.decyzja ?? "") ? "🌫" : /wiatr|Burza/i.test(pog.decyzja ?? "") ? "🌪" : /śnieg|zmroż|lód|oblodz/i.test(pog.decyzja ?? "") ? "❄️" : "🌧"} Mecz w ${kd.miasto} nie odbył się w terminie. ${pog.decyzja ?? ""}`);
+        wiadomosc(s, `${/mgła/.test(pog.decyzja ?? "") ? "🌫" : /wiatr|Burza/i.test(pog.decyzja ?? "") ? "🌪" : /śnieg|zmroż|lód|oblodz/i.test(pog.decyzja ?? "") ? "❄️" : "🌧"} Mecz ${wMiejscowosci(kd.miasto)} nie odbył się w terminie. ${pog.decyzja ?? ""}`);
         pog = { nazwa: "Termin rezerwowy", ikona: "🗓️", gole: 1, frek: 0.95, atut: 1 };
         s.zaleglosc = (s.zaleglosc ?? 0) + 1;
       } else if (moj && pog.odbywa === true && (pog.naSztucznej || pog.opoznienie || pog.przerwy || (pog.kodBoiska && !/^(dobra|idealna|mokra)$/.test(pog.kodBoiska)))) {
-        wiadomosc(s, `🌦 Warunki w ${kd.miasto}: ${pog.opis ?? pog.nazwa}.${pog.decyzja ? ` ${pog.decyzja}` : ""}${pog.przerwy ? ` Sędzia zarządził: ${pog.przerwy.join("; ")}.` : ""}`);
+        wiadomosc(s, `🌦 Warunki ${wMiejscowosci(kd.miasto)}: ${pog.opis ?? pog.nazwa}.${pog.decyzja ? ` ${pog.decyzja}` : ""}${pog.przerwy ? ` Sędzia zarządził: ${pog.przerwy.join("; ")}.` : ""}`);
       } else if (moj && pog.odbywa == null && pog.frek <= 0.72 && murawa === "naturalna" && szansa(0.32)) { // stare zapisy (pogoda bez generatora)
         wiadomosc(s, `❄️ Mecz przełożony z powodu aury (${pog.nazwa}) — naturalna murawa nie nadaje się do gry, termin rezerwowy w środku tygodnia.`);
         pog = { nazwa: "Termin rezerwowy", ikona: "🗓️", gole: 1, frek: 0.95, atut: 1 };
         s.zaleglosc = (s.zaleglosc ?? 0) + 1; // zaległy mecz spycha terminarz → kumulacja zmęczenia w kolejnej kolejce
       } else if (moj && mrozSnieg) {
         wiadomosc(s, murawa === "podgrzewana"
-          ? `🔥 Podgrzewana murawa w ${kd.miasto} — mimo aury (${pog.nazwa}) boisko gotowe, mecz się odbywa.`
+          ? `🔥 Podgrzewana murawa ${wMiejscowosci(kd.miasto)} — mimo aury (${pog.nazwa}) boisko gotowe, mecz się odbywa.`
           : murawa === "sztuczna"
-          ? `🟩 Sztuczna murawa w ${kd.miasto} — gracie mimo zimy (${pog.nazwa}).`
-          : `🥶 Mimo aury (${pog.nazwa}) sędzia dopuścił naturalną murawę w ${kd.miasto} do gry — ciężkie, zmrożone boisko.`); // SIL-055: wcześniej pusty komunikat
+          ? `🟩 Sztuczna murawa ${wMiejscowosci(kd.miasto)} — gracie mimo zimy (${pog.nazwa}).`
+          : `🥶 Mimo aury (${pog.nazwa}) sędzia dopuścił naturalną murawę ${wMiejscowosci(kd.miasto)} do gry — ciężkie, zmrożone boisko.`); // SIL-055: wcześniej pusty komunikat
       }
       // Termin/pora meczu: przy reflektorach (oświetlenie + szczebel transmisyjny) mecz u siebie bywa wieczorną
       // transmisją — prime time podkręca atmosferę i daje premię TV; zimą najniższe klasy grają na orliku/w hali.
       let terminWieczorny = false;
       if (moj && kd.id === s.mojKlub && maOswietlenie(kd) && kd.poziom <= 4 && pog.nazwa !== "Termin rezerwowy" && (derbyNazwa ? szansa(0.6) : szansa(0.22))) terminWieczorny = true;
       if (moj && kd.id === s.mojKlub && !maOswietlenie(kd) && kd.poziom <= 3 && szansa(0.3)) wiadomosc(s, `🕒 Brak masztów oświetleniowych — mecz w terminie popołudniowym (transmisje wolą prime time). Rozważ inwestycję w oświetlenie.`);
-      if (moj && kd.poziom >= 7 && mrozSnieg && pog.odbywa == null) wiadomosc(s, `🏟 Mecz przeniesiony na orlik/halę w ${kd.miasto} — zimą najniższe klasy grają na sztucznej nawierzchni, bez przekładania.`);
+      if (moj && kd.poziom >= 7 && mrozSnieg && pog.odbywa == null) wiadomosc(s, `🏟 Mecz przeniesiony na orlik/halę ${wMiejscowosci(kd.miasto)} — zimą najniższe klasy grają na sztucznej nawierzchni, bez przekładania.`);
       let widzowie = frekwencja(s, dom, gosc, bonusFrek);
       // Dobra passa gospodarza przyciąga kibiców (do +12% przy serii 4+), zła lekko zniechęca.
       { const se = kd.seria ?? 0; if (se > 0) widzowie = Math.round(widzowie * (1 + Math.min(0.12, se * 0.03))); else if (se <= -3) widzowie = Math.round(widzowie * 0.93); }
@@ -1186,7 +1187,7 @@ export function zagrajKolejke(s: StanGry) {
         }
         // zamknięty sektor gości bez decyzji służb — kara licencyjna (jak w realiach Ekstraklasy)
         if (w.dom === s.mojKlub && sektorGosci(s, kd, !!derbyNazwa).zamkniety && kd.poziom <= 4) { const k = [250000, 80000, 30000, 12000][kd.poziom - 1]; kd.kasa -= k; wiadomosc(s, `⚖️ Komisja Licencyjna: zamknięty sektor gości (wymóg PZPN — min. 5% miejsc) — kara ${zl(k)}.`); }
-        if (pog.gole < 1) wiadomosc(s, `${pog.ikona} ${pog.nazwa} w ${kd.miasto} — trudne warunki do gry${pog.frek < 0.9 ? ", część kibiców została w domach" : ""}.`);
+        if (pog.gole < 1) wiadomosc(s, `${pog.ikona} ${pog.nazwa} ${wMiejscowosci(kd.miasto)} — trudne warunki do gry${pog.frek < 0.9 ? ", część kibiców została w domach" : ""}.`);
         if (terminWieczorny && !zakazTeraz) {
           const premia = Math.round((WIDZOWIE[kd.poziom - 1] * 4) / 500) * 500;
           kd.kasa += premia;

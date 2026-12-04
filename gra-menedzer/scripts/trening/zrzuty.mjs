@@ -50,14 +50,18 @@ await zrzut("plan_szablon");
 await przy("Ten tydzień", "plan_tydzien");
 // rozwinięcie wyboru jednostki pierwszego dostępnego dnia
 await przy("Przygotowanie do meczu", "przygotowanie_meczu");
-await klik("Obciąż.", { dokladnie: true }); await p.mouse.wheel(0, -5000); await zrzut("obciazenia");
+await klik("Obciąż.", { dokladnie: true, ostatni: true }); await p.mouse.wheel(0, -5000); await zrzut("obciazenia");
 await przy("Tydzień po tygodniu", "obciazenia_wykres");
 await przy("Zawodnicy", "obciazenia_zawodnicy");
-await klik("Raporty", { dokladnie: true }); await p.mouse.wheel(0, -5000); await zrzut("raporty_co_trenujemy");
+await klik("Raporty", { dokladnie: true, ostatni: true }); await p.mouse.wheel(0, -5000); await zrzut("raporty_co_trenujemy");
 await przy("Raporty asystenta", "raporty_lista");
 await klik(p.getByText(/Raport z treningu/).first(), { limit: 5000 }); await przy("Raporty asystenta", "raport_rozwiniety");
-await klik("Kadra", { dokladnie: true }); await p.mouse.wheel(0, -5000); await zrzut("kadra_plany");
+await klik("Fokus", { dokladnie: true, ostatni: true }); await p.mouse.wheel(0, -5000); await zrzut("fokus_umiejetnosc");
+await przy("Fokus treningu", "fokus_grupowy");
+await klik("Kadra", { dokladnie: true, ostatni: true }); await p.mouse.wheel(0, -5000); await zrzut("kadra_plany");
 await przy("Mentorzy", "kadra_mentorzy");
+await klik(p.getByText(/^Techniczne/).last(), { limit: 4000 }); await przy("Umiejętności i ich ćwiczenia", "kadra_mapa_umiejetnosci");
+await klik(p.getByText(/^Osobowość i ukryte/).last(), { limit: 4000 }); await przy("Osobowość i ukryte", "kadra_mapa_ukryte");
 await przy("Szkolenie młodzieży", "kadra_szkolenie");
 // podgląd treningowy pierwszego zawodnika z planem indywidualnym
 await p.getByText(/Plany indywidualne/).first().evaluate((e) => e.scrollIntoView({ block: "start" })).catch(() => {});
@@ -65,9 +69,16 @@ const wiersz = p.locator('[role="button"]').filter({ hasText: /\d/ });
 const kandydat = p.getByText(/Plany indywidualne/).first().locator("xpath=ancestor::div[3]").locator('[tabindex="0"]').first();
 if (!(await klik(kandydat, { limit: 4000, pauza: 1800 }))) await klik(wiersz.nth(3), { limit: 4000, pauza: 1800 });
 await zrzut("podglad_zawodnika");
-await przy("Rozwój (OVR co tydzień)", "podglad_rozwoj");
-await zamknijOkna();
-await klik("Fokus", { dokladnie: true }); await p.mouse.wheel(0, -5000); await zrzut("fokus");
+await przy("Plan indywidualny", "podglad_plan");
+await klik(p.getByText(/^Osobowość i ukryte/).last(), { limit: 4000 }); await przy("Plan indywidualny", "podglad_plan_ukryte");
+// karta zawodnika: strzałki zmian, „trenowane teraz”, skrót „trenuj tę umiejętność”
+if (await klik("Profil zawodnika", { dokladnie: true, limit: 4000, pauza: 2500 })) {
+  await przy("Techniczne", "karta_techniczne");
+  await klik(p.getByText(/Rzuty wolne|Dośrodkowania/).first(), { limit: 4000 }); await przy("Trenuj", "karta_trenuj_umiejetnosc");
+  await przy("Mentalne", "karta_mentalne");
+  await przy("Osobowość i ukryte", "karta_ukryte");
+  await przy("Trening indywidualny", "karta_trening_indywidualny");
+}
 fs.writeFileSync(path.join(WY, `${PRE}bledy.json`), JSON.stringify([...new Set(bledy)].slice(0, 50), null, 1));
 console.log("błędy konsoli:", new Set(bledy).size);
 await b.close();

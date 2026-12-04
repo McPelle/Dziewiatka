@@ -11,8 +11,9 @@ import { maOswietlenie } from "../engine/sezon";
 import { pilkaMeczu } from "../engine/pilki";
 import { jestDerby } from "../engine/derby";
 import { godzinaMeczu } from "../engine/zywySwiat";
-import type { Nastawienie, StanGry } from "../engine/types";
-import { Herb, kluczHerbu } from "./Herb";
+import type { Klub, Nastawienie, StanGry } from "../engine/types";
+import { Herb, kluczHerbu, uriHerbu } from "./Herb";
+import { strojMeczu } from "./naszywkiObraz";
 import { HERBY } from "../data/herby";
 import { LogoLigi } from "./LogoLigi";
 import { CZCIONKA, K, st, G, web } from "./styl";
@@ -346,7 +347,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
         <ScrollView contentContainerStyle={{ padding: 10, paddingBottom: 40 }}>
           {przed ? (<>
             <PrzedMeczem s={s} m={m} stroje={stroje} ust={ust} onGotowe={() => { setPrzed(false); zapiszMecz(s, para, m); odswiez(); }}
-              wyborStrojow={<WyborStrojow s={s} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />} />
+              wyborStrojow={<WyborStrojow s={s} m={m} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />} />
             <Pressable onPress={() => potwierdz("Wrócić bez oglądania? Mecz zostanie zasymulowany bez Twojego udziału.", () => { for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); onAnuluj(); }, "Wróć")} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 12, borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony, fontSize: 13 }]}>Wróć bez oglądania (mecz zostanie zasymulowany)</Text></Pressable>
           </>) : (<>
           {/* obraz meczu */}
@@ -400,7 +401,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
           </View>
           {m.min === 0 && op && <KartaOprawy op={op} pogoda={{ slonce: "☀️ pogodnie", deszcz: "🌧 deszcz", snieg: "❄️ śnieg — pomarańczowa piłka", mgla: "🌫 mgła" }[ust.pogoda]} />}
           {m.min === 0 && <PlanszaSkladow s={s} m={m} prof={prof} />}
-          {startTxt && !m.przedmecz?.gotowe && <WyborStrojow s={s} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />}
+          {startTxt && !m.przedmecz?.gotowe && <WyborStrojow s={s} m={m} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />}
           {/* sterowanie — pasek jak w grach TV: odtwarzanie + prędkość w jednym segmencie, kamery przewijane, opcje pod ⚙ */}
           <View style={[st.wiersz, { marginTop: 8, gap: 6 }]}>
             <View style={{ flexDirection: "row", flex: 1, minHeight: 44, backgroundColor: "rgba(10,16,30,0.75)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, overflow: "hidden" }}>
@@ -592,12 +593,18 @@ function MapaStrzalow({ m }: { m: MeczLive }) {
   );
 }
 
-const Probka = ({ k, wybrany, blokada, on, bramkarz }: { k: Kit; wybrany: boolean; blokada: string | null; on: () => void; bramkarz?: boolean }) => (
+/** Podgląd 360° kompletu na TEN mecz: naszywki rozgrywek meczu (liga / PP / UEFA), herb i reklamy wg regulaminu tych rozgrywek. */
+type Opcje360Meczu = Pick<import("./stroj360/typy").Opcje360, "naszywki" | "herb" | "sponsorzy">;
+function opcje360Meczu(s: StanGry, m: MeczLive | undefined, klub: Klub | undefined): Opcje360Meczu | undefined {
+  if (!klub) return undefined;
+  try { const sm = strojMeczu(s, m ?? null, klub.id, { bezEdycji: true }); return { naszywki: sm.projekt, herb: uriHerbu(klub), sponsorzy: sm.reklamy.naKoszulce }; } catch { return { herb: uriHerbu(klub) }; }
+}
+const Probka = ({ k, wybrany, blokada, on, bramkarz, o360 }: { k: Kit; wybrany: boolean; blokada: string | null; on: () => void; bramkarz?: boolean; o360?: Opcje360Meczu }) => (
   <Pressable onPress={blokada ? undefined : on} style={{ alignItems: "center", marginRight: 8, marginBottom: 6, opacity: blokada ? 0.35 : 1 }}>
     <View style={{ width: 58, paddingVertical: 4, alignItems: "center", borderRadius: 10, borderWidth: wybrany ? 2 : 1, borderColor: wybrany ? M.akcent : K.linia, backgroundColor: wybrany ? M.akcentMiekki : "rgba(255,255,255,0.03)" }}>
       <StrojSvg kit={k} szer={42} bramkarz={bramkarz} />
       {/* stuknięcie w kartę wybiera komplet; plakietka 360° otwiera obrót całego stroju */}
-      <Dotknij360 opcje={{ komplety: [{ etykieta: k.nazwa, kit: k, bramkarz }], tytul: `Komplet: ${k.nazwa}` }} style={{ position: "absolute", top: 2, right: 2, paddingHorizontal: 3, borderRadius: 6, backgroundColor: "rgba(5,8,13,0.7)" }}>
+      <Dotknij360 opcje={{ ...o360, komplety: [{ etykieta: k.nazwa, kit: k, bramkarz }], tytul: `Komplet: ${k.nazwa}` }} style={{ position: "absolute", top: 2, right: 2, paddingHorizontal: 3, borderRadius: 6, backgroundColor: "rgba(5,8,13,0.7)" }}>
         <Text style={{ color: K.tekst, fontSize: 8.5, fontWeight: "800" }}>360°</Text>
       </Dotknij360>
     </View>
@@ -605,25 +612,26 @@ const Probka = ({ k, wybrany, blokada, on, bramkarz }: { k: Kit; wybrany: boolea
   </Pressable>
 );
 /** Wybór strojów przed meczem — z blokadą kompletów zlewających się z rywalem (PZPN IX/140 § 13). */
-function WyborStrojow({ s, para, wybor, setWybor, stroje }: { s: StanGry; para: [string, string]; wybor: [number, number]; setWybor: (w: [number, number]) => void; stroje: ReturnType<typeof dobierzStroje> }) {
+function WyborStrojow({ s, m, para, wybor, setWybor, stroje }: { s: StanGry; m?: MeczLive; para: [string, string]; wybor: [number, number]; setWybor: (w: [number, number]) => void; stroje: ReturnType<typeof dobierzStroje> }) {
   const dom = s.kluby[para[0]], gosc = s.kluby[para[1]];
   const strona = para[0] === s.mojKlub ? "dom" : "gosc";
   const moj = strona === "dom" ? dom : gosc, rywal = strona === "dom" ? gosc : dom;
   const k = kity(moj);
   const dost = dostepneStroje(dom, gosc, strona, wybor[0]);
   const rw = strona === "dom" ? stroje.gosc : stroje.dom;
+  const o360 = opcje360Meczu(s, m, moj), o360R = opcje360Meczu(s, m, rywal); // naszywki rozgrywek TEGO meczu
   return (
     <View style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]}>
       <Text style={st.naglowek}>👕 Stroje na mecz</Text>
       <Text style={[st.maly, { marginBottom: 6 }]}>{strona === "dom" ? "Jesteś gospodarzem — grasz w wybranych barwach, gość musi się dostosować." : `Grasz na wyjeździe — gospodarz (${rywal.nazwa}) wystąpi w stroju „${rw.pole.nazwa.toLowerCase()}”. Komplety zlewające się z nim są zablokowane.`}</Text>
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Zawodnicy z pola</Text>
-      <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>{k.pole.map((kit, i) => <Probka key={i} k={kit} wybrany={wybor[0] === i} blokada={dost.pole[i]} on={() => setWybor([i, wybor[1]])} />)}</View>
+      <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>{k.pole.map((kit, i) => <Probka key={i} k={kit} wybrany={wybor[0] === i} blokada={dost.pole[i]} on={() => setWybor([i, wybor[1]])} o360={o360} />)}</View>
       <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Bramkarz</Text>
-      <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>{k.bramkarz.map((kit, i) => <Probka key={i} k={kit} wybrany={(strona === "dom" ? stroje.wyborDom : stroje.wyborGosc)[1] === i} blokada={dost.br[i]} on={() => setWybor([wybor[0], i])} bramkarz />)}</View>
+      <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>{k.bramkarz.map((kit, i) => <Probka key={i} k={kit} wybrany={(strona === "dom" ? stroje.wyborDom : stroje.wyborGosc)[1] === i} blokada={dost.br[i]} on={() => setWybor([wybor[0], i])} bramkarz o360={o360} />)}</View>
       {[...dost.pole, ...dost.br].some(Boolean) && <Text style={[st.maly, { fontSize: 10.5 }]}>🚫 {[...dost.pole, ...dost.br].find(Boolean)}</Text>}
       <View style={[st.wiersz, { marginTop: 6, gap: 8, flexWrap: "wrap" }]}>
         <Text style={st.maly}>Rywal ({rywal.nazwa}):</Text>
-        <Probka k={rw.pole} wybrany={false} blokada={null} on={() => {}} /><Probka k={rw.br} wybrany={false} blokada={null} on={() => {}} bramkarz />
+        <Probka k={rw.pole} wybrany={false} blokada={null} on={() => {}} o360={o360R} /><Probka k={rw.br} wybrany={false} blokada={null} on={() => {}} bramkarz o360={o360R} />
       </View>
       <Text style={[st.maly, { marginTop: 4 }]}>Sędzia: {stroje.sedzia.nazwa}</Text>
       {stroje.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: M.akcent }]}>{u}</Text>)}

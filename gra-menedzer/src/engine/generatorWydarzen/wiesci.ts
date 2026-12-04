@@ -10,6 +10,7 @@ import type { Klub, Liga, StanGry } from "../types";
 import { rng, type Rng } from "./los";
 import { firma, kwota, zl } from "./teksty";
 import type { Kontekst, StanRezysera } from "./typy";
+import { narzKlubu } from "../odmiana";
 
 interface News { waga: number; tekst: string; klucz: string; po?: () => void }
 const fikcyjny = (k: Klub | undefined, s: StanGry) => !!k && !k.prawdziwy && !k.wlasny && k.id !== s.mojKlub && !k.rezerwaDla;
@@ -56,7 +57,7 @@ function newsyLigi(s: StanGry, st: StanRezysera, liga: Liga, pref: string, r: Rn
   const lider = t[0].klubId; const stary = st.pamiec[`lider:${lid}`];
   const idx = (id: string) => Number(id.replace(/\D/g, "")) || 0;
   if (s.kolejka >= 4 && stary != null && stary !== idx(lider) && t[0].pkt > t[1].pkt && lider !== s.mojKlub)
-    out.push({ waga: mojaL ? 3 : 2.2, klucz: `lider|${lid}|${lider}|${s.kolejka}`, tekst: `🔝 ${pref}: zmiana lidera — na czele ${L(lider)} (${t[0].pkt} pkt, ${t[0].w}-${t[0].r}-${t[0].p}), ${t[0].pkt - t[1].pkt} pkt przewagi nad ${L(t[1].klubId)}.` });
+    out.push({ waga: mojaL ? 3 : 2.2, klucz: `lider|${lid}|${lider}|${s.kolejka}`, tekst: `🔝 ${pref}: zmiana lidera — na czele ${L(lider)} (${t[0].pkt} pkt, ${t[0].w}-${t[0].r}-${t[0].p}), ${t[0].pkt - t[1].pkt} pkt przewagi nad ${narzKlubu(L(t[1].klubId))}.` });
   st.pamiec[`lider:${lid}`] = idx(lider);
   // 2) przesądzony awans / mistrzostwo
   const sf = strefyTabeli(s, liga.poziom, t.length);

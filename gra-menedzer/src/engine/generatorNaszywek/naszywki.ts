@@ -57,7 +57,7 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
     case "uefa": {
       wersja = "uefa";
       const u = r.uefa ?? "LM", k = u === "LE" ? "le" : u === "LK" ? "lk" : "lm";
-      const nazwa = { LM: "Liga Mistrzów", LE: "Liga Europy", LK: "Liga Konferencji" }[u];
+      const nazwa = { LM: "Ligi Mistrzów", LE: "Ligi Europy", LK: "Ligi Konferencji" }[u]; // dopełniacz: „Odznaka Ligi Mistrzów”
       const obr = !!o.obroncaUefa || obroncaUefa(s, klubId, u), honor = u === "LM" && honorowaLM(s, klubId);
       const liczba = triumfyUefa(s, klubId, u) || (obr ? 1 : undefined);
       const wariant = obr ? ("obronca" as const) : honor ? ("honor" as const) : undefined;

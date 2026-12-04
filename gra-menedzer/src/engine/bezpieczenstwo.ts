@@ -8,6 +8,8 @@
 import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import type { Klub, StanGry } from "./types";
+import { samorzadKlubu } from "./audyt2026/samorzad";
+import { wMiejscowosci } from "./audyt2026/miejsce";
 
 export type FirmaOchrony = "wolontariusze" | "lokalna" | "standard" | "premium";
 /** Firmy (fikcyjne nazwy) — stawka za osobę na mecz i jakość (0–1). */
@@ -179,7 +181,7 @@ export function rozliczWyjazd(s: StanGry, gospodarz: Klub, moj: Klub, gosci: num
   const i = losujIncydent(losInt(5, 88), undefined, derby); i.sektor = "gosci";
   i.opis = i.opis.replace("sektorze gości", `sektorze gości (nasi kibice)`).replace("sektora gości", "sektora gości (nasi kibice)");
   const k = kara(gospodarz, i); moj.kasa = Math.max(0, moj.kasa - k);
-  wp.push(`🚨 Na wyjeździe w ${gospodarz.miasto}: ${i.opis} Kara dla naszego klubu: ${zl(k)}.`);
+  wp.push(`🚨 Na wyjeździe ${wMiejscowosci(gospodarz.miasto)}: ${i.opis} Kara dla naszego klubu: ${zl(k)}.`);
   wp.push(...nalozSankcje(s, moj, gospodarz, [i], derby));
   return wp;
 }
@@ -208,7 +210,11 @@ export function opisSankcji(k: Klub): string[] {
 export function zezwolenieNaImprezy(s: StanGry, r: number, n: number): string | null {
   const k = s.kluby[s.mojKlub]; if (!k || (k.pojemnosc ?? 0) < 1000) return null; // impreza masowa: stadion od 1000 miejsc
   const pol = Math.ceil(n / 2); if (r !== 0 && r !== pol) return null;
-  const organ = `wójt, burmistrz lub prezydent miasta właściwy dla ${k.miasto}`;
+  // organ wg rodzaju gminy, w której leży stadion (TERYT/TERC; art. 25 ust. 1 ustawy z 20.03.2009 o bezpieczeństwie imprez masowych:
+  // „wójt, burmistrz lub prezydent miasta właściwy ze względu na miejsce przeprowadzenia imprezy masowej”)
+  const g = samorzadKlubu(k);
+  const organ = !g ? `wójt, burmistrz lub prezydent miasta właściwy dla miejsca imprezy (${k.miasto})`
+    : g.rodzaj === "wiejska" ? `wójt gminy ${g.gmina}` : g.rodzaj === "miejsko-wiejska" ? `burmistrz gminy ${g.gmina}` : `burmistrz (prezydent) miasta ${g.gmina}`;
   const z = k.poziom <= 4 ? "terminarza PZPN" : "terminarza ZPN";
   return `📝 Impreza masowa (stadion na ${odm(k.pojemnosc, "miejsce", "miejsca", "miejsc")}): klub złożył wniosek o zezwolenie na mecze u siebie w rundzie ${r === 0 ? "jesiennej" : "wiosennej"} (wg ${z}) — najpóźniej 30 dni przed 1. meczem, z opiniami Policji, Państwowej Straży Pożarnej, pogotowia i sanepidu. Zezwolenie wydaje ${organ} (decyzja najpóźniej 7 dni przed imprezą). Bez zezwolenia lub przy zbyt małej służbie porządkowej mecz odbędzie się bez publiczności.`;
 }

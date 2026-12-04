@@ -469,25 +469,21 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
 
 
               {mojKlubowicz && (() => {
-                const ATRYBUTY: AtrybutKlucz[] = [...SKILL, "prz"];
+                const plan = stanTreninguOdczyt(s)?.indyw[z.id];
                 return (
                   <View style={{ marginTop: 14 }}>
                     <Text style={st.naglowek}>🏋 Trening indywidualny</Text>
-                    <Text style={st.maly}>Dodatkowy, szybszy rozwój wybranej cechy ({ileIndywidualnych(s)}/{limitIndywidualnych(s)} podopiecznych).</Text>
-                    <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 6 }]}>
-                      {ATRYBUTY.map((k) => {
-                        const akt = z.treningIndywidualny === k;
-                        return (
-                          <Pressable key={k} style={[st.chip, akt && st.chipAktywny]} onPress={() => {
-                            if (akt) usunTreningIndywidualny(s, z.id);
-                            else { const b = ustawTreningIndywidualny(s, z.id, k); if (b) komunikat(b); }
-                            odswiez();
-                          }}>
-                            <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "600", fontSize: 12 }}>{ETYKIETA_ATRYB[k]}</Text>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
+                    {plan ? (
+                      <View style={[st.wiersz, { justifyContent: "space-between", gap: 8, marginTop: 4 }]}>
+                        <Text style={[st.maly, { flex: 1 }]}>Plan: <Text style={{ color: M.akcent, fontWeight: "800" }}>{nazwaCelu(plan.um)}</Text> — {opisCelu(plan.um)}{(plan.p ?? 0) > 0.05 ? ` · postęp +${(plan.p ?? 0).toFixed(1).replace(".", ",")}` : ""}</Text>
+                        <Pressable onPress={() => { ustawPlanIndywidualny(s, z.id, null); odswiez(); }}><Text style={{ color: K.czerwony, fontWeight: "800", fontSize: 12.5 }}>Zakończ</Text></Pressable>
+                      </View>
+                    ) : <Text style={st.maly}>Dotknij dowolnej umiejętności na karcie (wyżej — także osobowość, słabsza noga, podatność na kontuzje) i wybierz „Trenuj tę umiejętność”. Limit planów zależy od sztabu.</Text>}
+                    {z.treningIndywidualny ? (
+                      <Pressable style={[st.chip, st.chipAktywny, { alignSelf: "flex-start", marginTop: 6 }]} onPress={() => { usunTreningIndywidualny(s, z.id); odswiez(); }}>
+                        <Text style={{ color: K.naZlocie, fontWeight: "600", fontSize: 12 }}>{ETYKIETA_ATRYB[z.treningIndywidualny]} (dawny plan grupowy) ✕</Text>
+                      </Pressable>
+                    ) : null}
 
                     <Text style={[st.naglowek, { marginTop: 12 }]}>🎓 Nauka nowej pozycji</Text>
                     {z.naukaPozycji ? (
