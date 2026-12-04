@@ -43,6 +43,7 @@ function przygotuj(sc: Scen): { s: StanGry; m: MeczLive; o: OprawaRozgrywek; sed
   const id = (n?: string) => (n ? Object.keys(s.kluby).find((k) => s.kluby[k].nazwa === n) : undefined);
   let dom = id(sc.dom) ?? liga.kluby[0], gosc = id(sc.gosc) ?? liga.kluby[1];
   s.kolejka = sc.kolejka ?? 0;
+  if (sc.dom && sc.gosc && !sc.puchar) { const k = liga.terminarz.findIndex((pp) => pp.some(([a, b]) => a === dom && b === gosc)); if (k >= 0) s.kolejka = k; }
   if (sc.paraKolejki || !sc.dom) { const pary = liga.terminarz[s.kolejka] ?? liga.terminarz[0]; const i = sc.paraKolejki ? haszDna(`mecz-kolejki:${liga.nazwa}:${s.sezon}:${s.kolejka}`) % pary.length : 0; [dom, gosc] = pary[i]; }
   if (sc.obcy) { const wz = s.kluby[liga.kluby.find((k) => k !== dom)!]; const nid = "obcy_podglad"; s.kluby[nid] = { ...wz, id: nid, nazwa: sc.obcy[1], skrot: sc.obcy[1].slice(0, 3).toUpperCase(), poziom: 1, herb: undefined } as any; gosc = nid; }
   // wypełnij wyniki poprzednich kolejek (tabela na żywo, pasek kolejki) — prosty deterministyczny wynik z ziarna pary
