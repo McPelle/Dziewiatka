@@ -37,10 +37,10 @@ WZORCE = {
     "en": [
         ("okulary", r"\b(glasses|spectacles|bespectacled)\b"),
         ("tatuaz", r"\btattoo\w*"),
-        ("lysy", r"\bbald\w*|shaved head|shaven head"),
+        ("lysy", r"\b(bald|balding|baldness|bald-headed)\b|shaved head|shaven head"),
         ("zarost", r"\b(beard\w*|moustache\w*|mustache\w*|goatee)\b"),
         ("dredy", r"\bdread\w*"),
-        ("wlosy", r"\bhair\w*|ponytail|man bun|mohawk|cornrow\w*|afro\b"),
+        ("wlosy", r"\bhair(style|cut|do)?s?\b|\bponytail|\bman bun\b|\bmohawk|\bcornrows?\b|\bafro (hair|hairstyle)"),
         ("kolor", r"\bginger\b|red[- ]haired|redhead|\bblond\w*|peroxide"),
     ],
 }
@@ -191,7 +191,7 @@ def main():
                 trafienia.append({"nazwa": w["nazwa"], "ur": w.get("ur"), "q": w["q"], "grupa": w["grupa"], "jezyk": jezyk, "artykul": tyt, "cecha": "pochodzenie", "wartosc": kraj, "zdanie": "Kategoria: " + kat})
             for z in zdania(czysc(teksty[tyt])):
                 for cecha, wz in WZORCE[jezyk]:
-                    if re.search(wz, z, flags=re.I):
+                    if re.search(wz, z, flags=0 if cecha == "lysy" and jezyk == "en" else re.I):
                         trafienia.append({"nazwa": w["nazwa"], "ur": w.get("ur"), "q": w["q"], "grupa": w["grupa"], "jezyk": jezyk, "artykul": tyt, "cecha": cecha, "zdanie": z})
     json.dump(trafienia, open(WYNIK, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     from collections import Counter

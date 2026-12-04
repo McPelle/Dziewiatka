@@ -1984,7 +1984,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       else if (wyjscie > 0 && (autoKam || !tvObraz)) { if (tvObraz) { camPoz.set(wyjscie > 6 ? 1 : 0, wyjscie > 6 ? 6.5 : 12, SZ / 2 + (wyjscie > 6 ? 12 : 18)); camCel.set(0, 1.2, wyjscie > 6 ? SZ / 2 - 6 : 3); } else { camPoz.set(wyjscie > 6 ? 6 : 0, wyjscie > 6 ? 5 : 7, SZ / 2 + (wyjscie > 6 ? 12 : 20)); camCel.set(0, 1.2, wyjscie > 6 ? SZ / 2 - 6 : 4); } }
       else if (m.karne && !m.koniec && powtorka <= 0 && autoKam) { camPoz.set(WX(80), 3.2, 2.5); camCel.set(WX(100), 1, 0); }
       else if (m.koniec && celebracja <= 0 && autoKam && !powtAkcji) { camPoz.set(-4, 9, SZ / 2 + 22); camCel.set(0, 1, SZ / 2 - 6); }
-      else if (tryb === "powtObrot") { const a = czas * 0.35; camPoz.set(bx + Math.cos(a) * 13, 5.5, bz + Math.sin(a) * 13); camCel.set(bx, 1, bz); }
+      else if (tryb === "powtObrot") { const a = czas * 0.35; camPoz.set(Math.max(-DL / 2 - 3, Math.min(DL / 2 + 3, bx + Math.cos(a) * 13)), 5.5, Math.max(-SZ / 2 + 1, Math.min(SZ / 2 - 1, bz + Math.sin(a) * 13))); camCel.set(bx, 1, bz); } // obrót wokół piłki — w obrysie boiska (bez wjazdu w trybuny i ławki)
       else if (staly && staly.t > 0 && autoKam && powtorka <= 0) { // ujęcia stałych fragmentów: „high behind” przy karnym, zza bramki przy rożnym
         const g0 = staly.poz, sdB = Math.sign(g0.x || 1);
         if (staly.typ === "karny") { camPoz.set(g0.x - sdB * 9, 4.2, g0.z + 1.5); camCel.set(sdB * DL / 2, 1.2, 0); }
@@ -2011,7 +2011,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         const sdB = Math.sign(bx || 1), sp0 = strzelec ? postacie.get(strzelec)?.g.position : undefined, ox = sp0 ? sp0.x : bx - sdB * 4, oz = sp0 ? sp0.z : bz;
         const dx = sdB * DL / 2 - ox, dz = -oz, L = Math.hypot(dx, dz) || 1; camPoz.set(ox - (dx / L) * 7, 1.9, oz - (dz / L) * 7 + 0.8); camCel.set(sdB * DL / 2, 1.1, oz * 0.3); }
       else if (tryb === "pajak") { const sdB = Math.sign(bx || 1); camPoz.set(bx - sdB * 7, 15, bz * 0.7 + 6); camCel.set(bx + sdB * 3, 0.5, bz); } // kamera na linach nad polem karnym
-      else if (tryb === "szyna") { camPoz.set(bx - Math.sign(bx || 1) * 8, 1.25, SZ / 2 + 2.4); camCel.set(bx, 0.9, bz); } // niska kamera przy linii bocznej (teleobiektyw)
+      else if (tryb === "szyna") { camPoz.set(bx - Math.sign(bx || 1) * 8, 1.25, Math.abs(bx - Math.sign(bx || 1) * 8) < 16 ? SZ / 2 - 0.4 : SZ / 2 + 2.4); camCel.set(bx, 0.9, bz); } // niska kamera przy linii bocznej (teleobiektyw); przy ławkach — przed nimi, na linii (zadaszenia nie zasłaniają kadru)
       else if (tryb === "zawodnik") { // kamera zawodnika: z perspektywy piłkarza na boisku najbliżej piłki, patrzy na piłkę
         let best: Postac | null = null, bd = 1e9; for (const u of ukladCache) { const p = postacie.get(u.id); if (!p || !p.g.visible) continue; const d = (p.g.position.x - bx) ** 2 + (p.g.position.z - bz) ** 2; if (d < bd) { bd = d; best = p; } }
         if (best && tvObraz) { // obraz TV: kamera trzecioosobowa ~6 m za i ~3 m nad zawodnikiem najbliżej piłki (płynne przejęcie przez wygładzanie)

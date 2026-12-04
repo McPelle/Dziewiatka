@@ -5,7 +5,16 @@ cd gra-menedzer
 npx tsx scripts/sztab/tester.ts probka                  # karta personelu: Ekstraklasa, III liga, klasa B (ok. 20 s)
 npx tsx scripts/sztab/tester.ts sezony --sezony 2       # symulacja sezonów dla trzech szczebli (ok. 4 min)
 npx tsx scripts/sztab/tester.ts wszystko --ziarno 7
+npx tsx scripts/sztab/determinizm.ts                   # 2 przebiegi tej samej kariery (osobne procesy) × Ekstraklasa / III liga / klasa B, 60 dni
 ```
+
+`determinizm.ts` sprawdza trzy rzeczy:
+
+- identyczny hasz stanu w obu przebiegach;
+- `zapewnijDna` po dniu niczego nie zmienia;
+- każda osoba personelu ma jedno DNA we wszystkich strukturach: `s.personel`, `Klub.sztab`, życie klubu i murawa.
+
+Opcje: `--dni N`, `--poziomy 1,4,8`, `--ziarno N`.
 
 ## Co sprawdza tester
 
