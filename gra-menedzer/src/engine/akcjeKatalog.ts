@@ -1,6 +1,9 @@
 // Katalog zachowań kibiców na polskich stadionach (derby, mecze podwyższonego ryzyka, zwykłe kolejki).
 // Opisy są relacjami z wydarzeń (co się stało i jakie skutki), nie instrukcjami.
 import type { Klub, StanGry } from "./types";
+import { dopMiasta } from "./generatorKibicow/tekst";
+import { wMiescie } from "./generatorRozmow/odmiana";
+import { zZe } from "./odmiana";
 
 export type FazaAkcji = "przed" | "mecz" | "po";
 export type MiejsceAkcji = "trybuna" | "klatka" | "dach" | "murawa" | "parking" | "miasto" | "dworzec" | "okolice";
@@ -35,6 +38,10 @@ export type KlubAkcji = Klub;
 export type StanGryAkcji = StanGry;
 
 const U = (s: string) => s.toUpperCase();
+// miasto w dopełniaczu / miejscowniku (nazwa w mianowniku po „z”/„w” — „Goście z Krasiejów” — to błąd); niepewna odmiana → „z miejscowości X”
+const zM = (m: string) => { const d = dopMiasta(m); return d ? zZe(d) : `z miejscowości ${m}`; };
+const doM = (m: string) => { const d = dopMiasta(m); return d ? `do ${d}` : `do miejscowości ${m}`; };
+const wM = (m: string) => wMiescie(m) ?? `w miejscowości ${m}`;
 
 export const KATALOG_AKCJI: WzorAkcji[] = [
   // ───────────── LEGALNE: DOPING I OPRAWY ─────────────
@@ -44,7 +51,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "doping_gosci_glosny", faza: "mecz", miejsce: "klatka", kto: "gosci", waga: 8, doping: 1, kara: 0,
-    tekst: c => `📣 Sektor gości z ${c.miastoG} jest dziś zaskakująco głośny – momentami przekrzykuje gospodarzy.`,
+    tekst: c => `📣 Sektor gości ${zM(c.miastoG)} jest dziś zaskakująco głośny – momentami przekrzykuje gospodarzy.`,
   },
   {
     id: "kartoniada", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", minSila: 0.35, waga: 6, doping: 1, kara: 0,
@@ -58,7 +65,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "sektorowka_gosci", faza: "mecz", miejsce: "klatka", kto: "gosci", minSila: 0.55, waga: 4, doping: 1, kara: 0,
-    tekst: c => `🎨 Goście z ${c.miastoG} odpowiadają własną sektorówką na całą klatkę – oprawa wyjazdowa robi wrażenie.`,
+    tekst: c => `🎨 Goście ${zM(c.miastoG)} odpowiadają własną sektorówką na całą klatkę – oprawa wyjazdowa robi wrażenie.`,
     transparent: c => U(`${c.G} – WSZĘDZIE Z TOBĄ`),
   },
   {
@@ -71,7 +78,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "szaliki_w_gore", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 8, doping: 1, kara: 0,
-    tekst: c => `🧣 Przy hymnie klubowym tysiące szalików idą w górę – „${c.D}, ${c.D}!” niesie się po trybunach.`,
+    tekst: c => `🧣 Przy hymnie klubowym szaliki idą w górę – „${c.D}, ${c.D}!” niesie się po trybunach.`,
   },
   {
     id: "doping_tylem", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", minSila: 0.3, waga: 4, doping: 1, kara: 0,
@@ -79,7 +86,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "doping_tylem_gosci", faza: "mecz", miejsce: "klatka", kto: "gosci", waga: 3, doping: 1, kara: 0,
-    tekst: c => `🔄 Goście z ${c.miastoG} odwracają się tyłem do murawy i skaczą całym sektorem – klatka aż drży.`,
+    tekst: c => `🔄 Goście ${zM(c.miastoG)} odwracają się tyłem do murawy i skaczą całym sektorem – klatka aż drży.`,
   },
   {
     id: "oprawa_pamieci", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 3, doping: 0, kara: 0,
@@ -88,12 +95,12 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "zbiorka_charytatywna", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 4, doping: 0, kara: 0,
-    tekst: c => `❤️ Na trybunach trwa zbiórka do puszek na leczenie chorego dziecka z ${c.miastoD} – kibice uzbierali kilkadziesiąt tysięcy złotych.`,
+    tekst: c => `❤️ Na trybunach trwa zbiórka do puszek na leczenie chorego dziecka ${zM(c.miastoD)} – kibice wrzucają do puszek, ile kto może, a klub dorzuca dochód z biletów.`,
     transparent: () => "WALCZ, MAŁY WOJOWNIKU!",
   },
   {
     id: "zbiorka_gosci", faza: "mecz", miejsce: "klatka", kto: "gosci", waga: 2, doping: 0, kara: 0,
-    tekst: c => `❤️ Kibice ${c.G} zorganizowali w sektorze zbiórkę dla schroniska w ${c.miastoG} – stewardzi pomagali nosić puszki.`,
+    tekst: c => `❤️ Kibice ${c.G} zorganizowali w sektorze zbiórkę dla schroniska ${wM(c.miastoG)} – stewardzi pomagali nosić puszki.`,
   },
   {
     id: "zgoda_wspolny_doping", faza: "mecz", miejsce: "trybuna", kto: "obie", waga: 3, doping: 1, kara: 0,
@@ -133,7 +140,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "transparent_wojewoda", faza: "mecz", miejsce: "trybuna", kto: "gosci", waga: 3, doping: 0, kara: 1,
-    tekst: c => `🪧 Goście z ${c.miastoG} protestują przeciwko decyzji wojewody, który wcześniej ograniczył im pulę biletów.`,
+    tekst: c => `🪧 Goście ${zM(c.miastoG)} protestują przeciwko decyzji wojewody, który wcześniej ograniczył im pulę biletów.`,
     transparent: () => "WOJEWODO – STADION TO NIE WIĘZIENIE",
   },
   {
@@ -265,7 +272,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "graffiti_wiadukt", faza: "przed", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, waga: 5, kara: 0, szkody: 1, wizual: "graffiti",
-    tekst: c => `🎨 Na wiadukcie przy wjeździe do ${c.miastoD} wyrósł kilkudziesięciometrowy mural w barwach ${c.D}. Miasto zapowiada, że obciąży klub kosztami usunięcia.`,
+    tekst: c => `🎨 Na wiadukcie przy wjeździe ${doM(c.miastoD)} wyrósł kilkudziesięciometrowy mural w barwach ${c.D}. Miasto zapowiada, że obciąży klub kosztami usunięcia.`,
     transparent: c => U(`WITAMY W ${c.miastoD} – TU RZĄDZI ${c.D}`),
   },
   {
@@ -288,7 +295,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "flaga_na_pomniku", faza: "przed", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, waga: 2, kara: 1,
-    tekst: c => `🗽 Rano na jednym z pomników ${c.miastoD} zawisł szalik ${c.D} i flaga ${c.flagaD}. Straż miejska zdejmuje je dopiero po południu.`,
+    tekst: c => `🗽 Rano na jednym z pomników w ${dopMiasta(c.miastoD) ? `centrum ${dopMiasta(c.miastoD)}` : `miejscowości ${c.miastoD}`} zawisł szalik ${c.D} i flaga ${c.flagaD}. Straż miejska zdejmuje je dopiero po południu.`,
   },
   {
     id: "przemarsz_kibicow", faza: "przed", miejsce: "miasto", kto: "gospodarzy", minSila: 0.4, waga: 5, doping: 1, kara: 0,
@@ -303,7 +310,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   // ───────────── PODRÓŻ GOŚCI ─────────────
   {
     id: "pociag_specjalny", faza: "przed", miejsce: "dworzec", kto: "gosci", minSila: 0.45, waga: 4, kara: 0,
-    tekst: c => `🚆 Pociąg specjalny z kibicami ${c.G} dojeżdża na dworzec w ${c.miastoD} z kilkugodzinnym opóźnieniem – pod eskortą policji fani są przewożeni autobusami prosto pod klatkę.`,
+    tekst: c => `🚆 Pociąg specjalny z kibicami ${c.G} dojeżdża na dworzec ${wM(c.miastoD)} z kilkugodzinnym opóźnieniem – pod eskortą policji fani są przewożeni autobusami prosto pod klatkę.`,
   },
   {
     id: "pociag_zniszczenia", faza: "po", miejsce: "dworzec", kto: "gosci", tylkoRyzyko: true, waga: 2, kara: 2, szkody: 2,
@@ -311,7 +318,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "dworzec_kociol", faza: "przed", miejsce: "dworzec", kto: "gosci", tylkoRyzyko: true, waga: 3, kara: 1,
-    tekst: c => `🚉 Policja zamyka kibiców ${c.G} w „kotle” na dworcu w ${c.miastoD} i przez godzinę legitymuje każdego – część spóźnia się na pierwszą połowę.`,
+    tekst: c => `🚉 Policja zamyka kibiców ${c.G} w „kotle” na dworcu ${wM(c.miastoD)} i przez godzinę legitymuje każdego – część spóźnia się na pierwszą połowę.`,
     zatrzymani: [0, 5],
   },
   {
@@ -335,7 +342,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "parking_auta", faza: "mecz", miejsce: "parking", kto: "gospodarzy", tylkoRyzyko: true, waga: 3, kara: 2, szkody: 1,
-    tekst: c => `🚙 Na parkingu gości kilka aut na rejestracjach z ${c.miastoG} ma porysowany lakier i przebite opony. Monitoring jest analizowany.`,
+    tekst: c => `🚙 Na parkingu gości kilka aut na rejestracjach ${zM(c.miastoG)} ma porysowany lakier i przebite opony. Monitoring jest analizowany.`,
     zatrzymani: [0, 2],
   },
   {
@@ -447,12 +454,12 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "zniszczony_przystanek", faza: "po", miejsce: "miasto", kto: "gosci", tylkoRyzyko: true, waga: 2, kara: 1, szkody: 1,
-    tekst: c => `🚏 Wracający kibice ${c.G} demolują przystanek komunikacji miejskiej w ${c.miastoD}. Sprawą zajmuje się policja, miasto szacuje straty.`,
+    tekst: c => `🚏 Wracający kibice ${c.G} demolują przystanek komunikacji miejskiej ${wM(c.miastoD)}. Sprawą zajmuje się policja, miasto szacuje straty.`,
     zatrzymani: [1, 5],
   },
   {
     id: "swietowanie_rynek", faza: "po", miejsce: "miasto", kto: "gospodarzy", minSila: 0.4, waga: 4, kara: 0,
-    tekst: c => `🍻 Po końcowym gwizdku kibice ${c.D} ruszają świętować na rynek w ${c.miastoD}. Do późnej nocy słychać klubowe przyśpiewki, obywa się bez interwencji.`,
+    tekst: c => `🍻 Po końcowym gwizdku kibice ${c.D} ruszają świętować na rynek ${wM(c.miastoD)}. Do późnej nocy słychać klubowe przyśpiewki, obywa się bez interwencji.`,
   },
   {
     id: "fani_dzieci", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 4, doping: 1, kara: 0,
