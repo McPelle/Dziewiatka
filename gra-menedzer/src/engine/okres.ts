@@ -177,7 +177,7 @@ function rozegrajSparing(s: StanGry, sp: Sparing): string[] {
     const z = s.zawodnicy[id]; if (!z) continue;
     z.zgranie = Math.min(100, (z.zgranie ?? 70) + (rotacja ? 2 : 3));
     z.forma = Math.max(-5, Math.min(5, z.forma + (gd > gg ? 0.4 : gd === gg ? 0.2 : -0.1)));
-    z.kondycja = Math.max(45, z.kondycja - (rotacja ? 6 : 10));
+    z.kondycja = Math.max(45, z.kondycja - (rotacja ? 4 : 6)); // sparing w przygotowaniach — krótsze minuty, wiele zmian
     if (z.kontuzja === 0 && szansa(0.012)) { z.kontuzja = losInt(1, 2); wp.push(`🤕 ${z.imie} ${z.nazwisko} doznał urazu w sparingu (${z.kontuzja} kol.).`); }
   }
   if (sp.typ === "orlik" || sp.typ === "test") {

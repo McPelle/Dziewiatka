@@ -48,6 +48,8 @@ export interface StanOkresuGen {
   propozycje: PropozycjaSparingu[];
   /** kadrowicze i inni z dłuższym urlopem: id → dzień okresu (od 0), w którym dołączają */
   opoznieni: Record<string, number>;
+  /** zawodnicy na dodatkowych badaniach kardiologicznych (nieprawidłowe EKG) */
+  ekg?: string[];
   juniorzy: string[];
   powroty: string[];
   /** licznik przeciążenia drużyny (ostra:przewlekła) — rośnie przy ciężkich dniach, spada w dni wolne */

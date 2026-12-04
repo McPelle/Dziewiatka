@@ -110,12 +110,13 @@ export function propozycjeSparingow(s: StanGry, k: Klub, rodzaj: Rodzaj, dzienOd
   for (const c of tasuj(pula, r).slice(0, ile)) {
     const naObozie = c.typ === "zagraniczny" && !!obozDni;
     const kand = naObozie ? dni.filter((d) => d >= obozDni![0] && d < obozDni![1]) : dni.filter((d) => !obozDni || d < obozDni[0] || d >= obozDni[1]);
+    if (naObozie && !kand.length) continue;
     const dzien = kand.length ? wez(kand, r) : wez(dni, r);
     const uSiebie = !naObozie && (c.typ === "juniorzy" || c.poziom > k.poziom ? r() < 0.7 : r() < 0.4);
     const miejsce = naObozie ? `boisko przy hotelu (${MIEJSCA.find((m) => m.id === miejsceObozu)?.miasto ?? "obóz"})` : uSiebie ? (rodzaj === "zima" && k.poziom >= 3 ? "u siebie, boisko ze sztuczną murawą" : "u siebie") : rodzaj === "zima" && c.poziom >= 3 ? "na wyjeździe, sztuczna murawa" : "na wyjeździe";
     const dwa = k.poziom <= 2 && naObozie && r() < 0.25;
     out.push({ id: `p:${s.sezon}:${rodzaj}:${c.nazwa}:${dzien}`, rywal: c.nazwa, rywalId: c.id, typ: c.typ, kraj: c.kraj, poziom: c.poziom, dzien,
-      format: formatSparingu(k.poziom, r, { naObozie, wczesny: dzien - dzienOd < 7, dwaSklady: dwa }), uSiebie, miejsce, od: r() < 0.45 ? "rywal" : "klub",
+      format: formatSparingu(k.poziom, r, { naObozie, wczesny: rodzaj === "zima" && dzien - dzienOd < 7, dwaSklady: dwa }), uSiebie, miejsce, od: r() < 0.45 ? "rywal" : "klub",
       opis: opisRywala(c, s), dwaSklady: dwa || undefined });
   }
   return out.sort((a, b) => a.dzien - b.dzien);

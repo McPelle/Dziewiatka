@@ -131,7 +131,7 @@ export function wybierzObozGen(s: StanGry, id: string): string | null {
   o.oboz = { id: of.id, od, dni: of.dni };
   g.oboz = { ...of, od };
   if (!g.skladObozu) g.skladObozu = domyslnySkladObozu(s);
-  wpis(s, g, "⛺", `Decyzja: ${of.nazwa}, ${dataSlownie(dataDniaOkresu(o, od))}–${dataSlownie(dataDniaOkresu(o, od + of.dni - 1))} (${of.dni} dni). Koszt klubu ${of.kosztKlubu.toLocaleString("pl-PL")} zł${of.doplataZawodnikow ? `, zawodnicy dorzucają ${of.doplataZawodnikow.toLocaleString("pl-PL")} zł` : ""}. Transport: ${of.transport}.`, "finanse");
+  wpis(s, g, "⛺", `Decyzja: ${of.nazwa}, ${of.dni === 1 ? dataSlownie(dataDniaOkresu(o, od)) : `${dataSlownie(dataDniaOkresu(o, od))}–${dataSlownie(dataDniaOkresu(o, od + of.dni - 1))} (${of.dni} dni)`}. Koszt klubu ${of.kosztKlubu.toLocaleString("pl-PL")} zł${of.doplataZawodnikow ? `, zawodnicy dorzucają ${of.doplataZawodnikow.toLocaleString("pl-PL")} zł` : ""}. Transport: ${of.transport}.`, "finanse");
   odswiezPropozycje(s);
   return null;
 }
@@ -183,7 +183,7 @@ export function odswiezPropozycje(s: StanGry): void {
   const od = Math.max(o.dzien + 2, o.dniUrlopu + (k.poziom <= 3 ? 3 : 5));
   const ob = g.oboz?.dni ? g.oboz : undefined;
   g.propozycje = propozycjeSparingow(s, k, g.rodzaj, od, o.dniUrlopu + o.dniPrzygotowan, (d) => sprawdzTerminSparingu(s, d) == null, ziarnoKariery(s), ob?.miejsceId, ob ? [ob.od, ob.od + ob.dni] : undefined)
-    .filter((p) => !p.rywalId || sprawdzTerminSparingu(s, p.dzien, p.rywalId) == null);
+    .filter((p) => (!p.rywalId || sprawdzTerminSparingu(s, p.dzien, p.rywalId) == null) && !o.sparingi.some((x) => x.rywal === p.rywal && !x.odwolany));
 }
 export function odrzucPropozycje(s: StanGry, id: string): void {
   const g = genOkresu(s); if (!g) return; const p = g.propozycje.find((x) => x.id === id);
@@ -262,7 +262,7 @@ function testyStartowe(s: StanGry, g: StanOkresuGen, kadra: Zawodnik[]): string[
     const ocena: WynikTestow["ocena"] = pkt > 0.8 ? "bardzo dobra" : pkt > -0.2 ? "dobra" : pkt > -1.2 ? "przeciętna" : "słaba";
     const orzeczenie: WynikTestow["orzeczenie"] = r() < (k.poziom <= 3 ? 0.012 : 0.006) ? "do konsultacji" : tluszcz >= 16 ? "zdolny warunkowo" : "zdolny";
     g.testy[z.id] = { yoyo, beep, vo2, tluszcz, sprint30, cmj, ocena, orzeczenie };
-    if (orzeczenie === "do konsultacji") g.opoznieni[z.id] = Math.max(g.opoznieni[z.id] ?? 0, o.dzien + 3);
+    if (orzeczenie === "do konsultacji") { g.opoznieni[z.id] = Math.max(g.opoznieni[z.id] ?? 0, o.dzien + 3); (g.ekg ??= []).push(z.id); }
   }
   const t = Object.entries(g.testy).sort((a, b) => b[1].yoyo - a[1].yoyo);
   if (!t.length) return w;
@@ -284,7 +284,7 @@ export function dzienPrzygotowanGen(s: StanGry, kadraWszyscy: Zawodnik[]): { wpi
   const pl = planDniaOkresu(s, o.dzien); const data = dataDniaOkresu(o, o.dzien);
   const mn = OBCIAZENIA[g.obciazenie];
   const nieobecni = new Set(Object.entries(g.opoznieni).filter(([, d]) => d > o.dzien).map(([id]) => id));
-  for (const [id, d] of Object.entries(g.opoznieni)) if (d === o.dzien && s.zawodnicy[id]) w.push(wpis(s, g, "👋", `${nazw(s.zawodnicy[id])} dołącza do drużyny po dłuższym urlopie — indywidualny plan, w sparingu najwyżej 45 minut.`, "kadra"));
+  for (const [id, d] of Object.entries(g.opoznieni)) if (d === o.dzien && s.zawodnicy[id]) w.push(wpis(s, g, "👋", g.ekg?.includes(id) ? `${nazw(s.zawodnicy[id])}: kardiolog nie stwierdził przeciwwskazań — wraca do pełnych treningów.` : `${nazw(s.zawodnicy[id])} dołącza do drużyny po dłuższym urlopie — indywidualny plan, w sparingu najwyżej 45 minut.`, "kadra"));
   const kadra = kadraWszyscy.filter((z) => !nieobecni.has(z.id));
   if (o.dzien === o.dniUrlopu) { w.push(...testyStartowe(s, g, kadra)); odswiezPropozycje(s); }
   // obóz: wyjazd / powrót
@@ -292,8 +292,9 @@ export function dzienPrzygotowanGen(s: StanGry, kadraWszyscy: Zawodnik[]): { wpi
   const pozaObozem = new Set<string>();
   if (ob && pl.naObozie) {
     const sklad = new Set(g.skladObozu ?? domyslnySkladObozu(s)); for (const z of kadraWszyscy) if (!sklad.has(z.id)) pozaObozem.add(z.id);
-    if (o.dzien === ob.od) w.push(wpis(s, g, ob.zagr ? "✈️" : "🚌", `${ob.zagr ? `Wylot na obóz: ${ob.miasto} (${ob.kraj})` : `Wyjazd na zgrupowanie: ${ob.miasto}`} — ${sklad.size} zawodników. Baza: ${ob.baza}.${ob.zagr && g.rodzaj === "zima" ? " W Polsce śnieg, tu murawa jak w lipcu." : ""}`, "oboz"));
-    if (o.dzien === ob.od + ob.dni - 1) w.push(wpis(s, g, "🏠", `Ostatni dzień obozu (${ob.miasto}) — ${ob.zagr ? "wieczorem lot powrotny" : "po obiedzie powrót autokarem"}. Trener: „Zrobiliśmy, co mieliśmy zrobić”.`, "oboz"));
+    const samolot = ob.transport.startsWith("samolot"); const cieplo = (MIEJSCA.find((m) => m.id === ob.miejsceId)?.klimat?.[0] ?? 0) >= 8;
+    if (o.dzien === ob.od) w.push(wpis(s, g, samolot ? "✈️" : "🚌", `${samolot ? `Wylot na obóz: ${ob.miasto} (${ob.kraj})` : ob.zagr ? `Wyjazd autokarem na obóz: ${ob.miasto} (${ob.kraj})` : `Wyjazd na zgrupowanie: ${ob.miasto}`} — ${sklad.size} zawodników. Baza: ${ob.baza}.${samolot && cieplo && g.rodzaj === "zima" ? " W Polsce zima, tu murawa jak w maju." : ""}`, "oboz"));
+    if (o.dzien === ob.od + ob.dni - 1) w.push(wpis(s, g, "🏠", `Ostatni dzień obozu (${ob.miasto}) — ${ob.transport.startsWith("samolot") ? "wieczorem lot powrotny" : "po obiedzie powrót autokarem"}. ${["Trener: „Zrobiliśmy, co mieliśmy zrobić”.", "Trener: „Nogi ciężkie, ale o to chodziło — świeżość przyjdzie przed ligą”.", "Kapitan: „Atmosfera super, drużyna się zżyła”.", "Trener: „Plan wykonany w dziewięćdziesięciu procentach, reszta w domu”.", "Fizjoterapeuta: „Bez poważnych urazów — to najważniejsze”."][Math.floor(rng(ziarnoKariery(s), "koniecObozu", s.sezon, o.rodzaj)() * 5)]}`, "oboz"));
   }
   // pogoda w miejscu zajęć (kraj): zimą śnieg / mróz, latem upał
   const miasto = pl.naObozie && ob && !ob.zagr ? ob.miasto : k.miasto;
@@ -335,7 +336,7 @@ export function dzienPrzygotowanGen(s: StanGry, kadraWszyscy: Zawodnik[]): { wpi
   const p = profil(k.poziom);
   return {
     wpisy: w, trening, nieobecni, pozaObozem,
-    mnKondycja: pl.typ === "wolne" ? 2.2 : pl.typ === "regeneracja" ? 1.8 : pl.typ === "badania" ? 0.3 : faza(o.dzien - o.dniUrlopu, o.dniPrzygotowan) === 4 ? 2 * mn.kondycja : (pl.typ === "dwaTreningi" ? 1.35 : 1) * mn.kondycja,
+    mnKondycja: pl.typ === "wolne" ? 1.5 : pl.typ === "regeneracja" ? 1.4 : pl.typ === "badania" ? 0.3 : faza(o.dzien - o.dniUrlopu, o.dniPrzygotowan) === 4 ? 2 * mn.kondycja : (pl.typ === "dwaTreningi" ? 1.35 : 1) * mn.kondycja,
     mnRozwoj: !trening ? 0 : (pl.typ === "dwaTreningi" ? 1.35 : pl.typ === "badania" ? 0.3 : 1) * (p.zawodowy ? 1 : 1.5) * mn.rozwoj,
   };
 }
@@ -347,7 +348,7 @@ function dzienMedialny(s: StanGry, g: StanOkresuGen, kadra: Zawodnik[]): string[
   try { zrobZdjecieDruzyny(s, false); } catch { /* zdjęcie drużyny — opcjonalne */ }
   const lider = [...kadra].sort((a, b) => b.umiej - a.umiej)[0];
   return [wpis(s, g, "📸", k.poziom <= 3
-    ? `Dzień medialny: sesja zdjęciowa w nowych strojach (zdjęcie drużyny na sezon, kalendarz, album), nagrania do klubowych mediów, wywiady z kapitanem i ${lider ? nazw(lider) : "liderem"}. Partnerzy dostali materiały — wpływy z umów promocyjnych.`
+    ? `Dzień medialny: sesja zdjęciowa w nowych strojach (zdjęcie drużyny na sezon, kalendarz, album), nagrania do klubowych mediów, wywiady z kapitanem i liderem drużyny (${lider ? nazw(lider) : "—"}). Partnerzy dostali materiały — wpływy z umów promocyjnych.`
     : `Wspólne zdjęcie drużyny na nowy sezon i krótkie nagranie na klubowy profil — ${lider ? nazw(lider) : "kapitan"} zaprasza kibiców na pierwszy mecz.`, "media")];
 }
 function prezentacjaDruzyny(s: StanGry, g: StanOkresuGen, kadra: Zawodnik[]): string[] {
@@ -359,6 +360,7 @@ function prezentacjaDruzyny(s: StanGry, g: StanOkresuGen, kadra: Zawodnik[]): st
   return [wpis(s, g, "🎽", `Prezentacja drużyny i strojów na sezon ${gdzie}: zawodnicy wychodzą po kolei z numerami, nowi gracze przedstawieni przez spikera.${karnety ? ` Ruszyła sprzedaż karnetów — ${karnety.toLocaleString("pl-PL")} zł w pierwszy weekend.` : ""}`, "media")];
 }
 
+const klubow = (n: number) => n === 1 ? "klub jedzie" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "kluby jadą" : "klubów jedzie";
 /** Wieści o przygotowaniach rywali z ligi (AI): obozy na starcie, potem wyniki sparingów z ostatniego tygodnia. */
 function wiesciAI(s: StanGry, g: StanOkresuGen, start: boolean): void {
   try {
@@ -369,7 +371,7 @@ function wiesciAI(s: StanGry, g: StanOkresuGen, start: boolean): void {
       const zagr = moje.filter((p) => p.oboz && p.oboz.kraj !== "Polska"), kraj = moje.filter((p) => p.oboz && p.oboz.kraj === "Polska");
       const miejsca = [...new Set(zagr.map((p) => p.oboz!.miasto))].slice(0, 4).join(", ");
       wpis(s, g, "📰", zagr.length || kraj.length
-        ? `Rywale z ligi: ${zagr.length ? `${zagr.length} ${zagr.length === 1 ? "klub jedzie" : "kluby jadą"} za granicę (${miejsca})` : "nikt nie jedzie za granicę"}${kraj.length ? `, ${kraj.length} na obozy w kraju` : ""}, reszta trenuje u siebie.`
+        ? `Rywale z ligi: ${zagr.length ? `${zagr.length} ${klubow(zagr.length)} za granicę (${miejsca})` : "nikt nie jedzie za granicę"}${kraj.length ? `, ${kraj.length} na ${kraj.length === 1 ? "obóz" : "obozy"} w kraju` : ""}, reszta trenuje u siebie.`
         : "Rywale z ligi przygotowują się na miejscu — nikt nie wyjeżdża na obóz.", "ai", o.dzien);
       return;
     }
