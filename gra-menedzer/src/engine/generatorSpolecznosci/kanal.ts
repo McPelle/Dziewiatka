@@ -7,7 +7,8 @@
 import { haszDna } from "../dna";
 import { dopKlubu } from "../odmiana";
 import { Generator, PamiecFraz, type WartoscSlotu } from "../generatorRozmow/gramatyka";
-import { imieP, klubP, miastoMs, nazwiskoP, odmL, wMiescie } from "../generatorRozmow/odmiana";
+import { imieP, klubP, miastoMs, nazwiskoP, odmL } from "../generatorRozmow/odmiana";
+import { wMiesciePewny as wMiescie } from "../audyt2026/miejsce";
 import { zapewnijPamiecRozmow, type Echo } from "../generatorRozmow/pamiec";
 import { faktyKlubu } from "../generatorSwiata/fakty";
 import { historiaKlubu } from "../generatorSwiata/historia";

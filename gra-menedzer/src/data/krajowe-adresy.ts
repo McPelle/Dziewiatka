@@ -38,7 +38,7 @@ export const KRAJOWE_DANE: Record<string, { stadion?: string; adres?: string }> 
   "Piast Gliwice": { stadion: "Stadion Miejski w Gliwicach", adres: "ul. Stefana Okrzei 20, 44-100 Gliwice" },
   "Podbeskidzie Bielsko-Biała": { stadion: "Stadion Miejski w Bielsku-Białej", adres: "ul. Rychlińskiego 21, 43-300 Bielsko-Biała" },
   "Podhale Nowy Targ": { stadion: "Stadion Miejski im. Józefa Piłsudskiego", adres: "ul. Kolejowa 161, 34-400 Nowy Targ" },
-  "Pogoń Grodzisk Mazowiecki": { stadion: "Stadion Pogoni Grodzisk Mazowiecki", adres: "Al. Mokronoskich 4, 05-825 Grodzisk Mazowiecki" },
+  "Pogoń Grodzisk Mazowiecki": { stadion: "Stadion Znicza Pruszków", adres: "ul. Bohaterów Warszawy 4, 05-800 Pruszków" }, // gra u Znicza (pl.wikipedia: obiekt sportowy = Stadion Znicza Pruszków); własny stadion przy Mokronoskich nie spełnia wymogów licencji
   "Pogoń Siedlce": { stadion: "Stadion ROSRRiT w Siedlcach", adres: "ul. Jana Pawła II 6, 08-110 Siedlce" },
   "Pogoń Szczecin": { stadion: "Stadion Miejski w Szczecinie", adres: "ul. Karłowicza 28, 71-102 Szczecin" },
   "Polonia Bytom": { stadion: "Stadion Polonii Bytom", adres: "ul. Piłkarska 8, 41-902 Bytom" },
@@ -61,7 +61,7 @@ export const KRAJOWE_DANE: Record<string, { stadion?: string; adres?: string }> 
   "Warta Poznań": { stadion: "Stadion przy Drodze Dębińskiej", adres: "ul. Jana Spychalskiego 34, 61-553 Poznań" },
   "Wda Świecie": { stadion: "Stadion Miejski w Świeciu", adres: "ul. Sienkiewicza 18, 86-100 Świecie" },
   "Widzew Łódź": { stadion: "Stadion Widzewa Łódź", adres: "al. Piłsudskiego 138, 92-230 Łódź" },
-  "Wieczysta Kraków": { stadion: "Stadion Miejski w Krakowie", adres: "ul. Kazimierza Chałupnika 16, 31-462 Kraków" },
+  "Wieczysta Kraków": { stadion: "Stadion Miejski w Krakowie", adres: "ul. Władysława Reymonta 20, 30-059 Kraków" }, // Ekstraklasa 2026/27 na stadionie im. H. Reymana (wspólnie z Wisłą); Chałupnika 16 — rezerwy
   "Wisła Kraków": { stadion: "Stadion Miejski w Krakowie", adres: "ul. Władysława Reymonta 20, 30-059 Kraków" },
   "Wisła Płock": { stadion: "Stadion im. Kazimierza Górskiego w Płocku", adres: "ul. Łukasiewicza 34, 09-400 Płock" },
   "Zagłębie Lubin": { stadion: "Stadion w Lubinie", adres: "ul. Marii Skłodowskiej-Curie 98, 59-301 Lubin" },

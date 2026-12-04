@@ -8,7 +8,7 @@ export type UmowaSponsora = Pick<Sponsor, "nazwa" | "typ" | "wartosc">;
 const hasz = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
 
 export function umowyKlubu(s: (Pick<StanGry, "mojKlub" | "sezon"> & { sponsorzy?: Sponsor[] }) | null | undefined, klub: Pick<Klub, "id" | "nazwa" | "poziom">): UmowaSponsora[] {
-  if (s && klub.id === s.mojKlub) return (s.sponsorzy ?? []).filter((x) => x.sezonDo >= s.sezon);
+  if (s && klub.id === s.mojKlub) return (s.sponsorzy ?? []).filter((x) => x.sezonDo >= s.sezon && x.umowa?.zgloszenie?.stan !== "oczekuje"); // generatorSponsorow: nowy sponsor na koszulce dopiero po zatwierdzeniu wzoru stroju
   const h = hasz("stroj:" + klub.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, ""));
   const p = klub.poziom ?? 5;
   const ile = p <= 1 ? 5 : p <= 2 ? 4 : p <= 4 ? 3 : p <= 6 ? 2 : h % 10 < 4 ? 0 : 1;

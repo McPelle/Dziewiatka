@@ -4,9 +4,12 @@ import type { Klub } from "../engine/types";
 import type { Budowa } from "../engine/budowy";
 import { barwyKlubu } from "../data/barwy";
 import { liczba } from "./format";
+import { biezniaSvg, podzialWgKsztaltu, useDaneRealne, warstwaOtoczenia } from "./stadion2d/planOsm";
 
 // Rysunek stadionu z lotu ptaka. Wszystko liczone z danych klubu:
 // – trybuny rosną z pojemnością (mała ławka w klasie B → 4 trybuny + narożniki + drugi poziom w Ekstraklasie),
+// – gdy klub ma prawdziwy obiekt (OpenStreetMap): trybuny po tych bokach, z tą długością i dachem co w rzeczywistości
+//   (ten sam kształt co w 3D), bieżnia, a pod spodem prawdziwe otoczenie — budynki, ulice, tory, drzewa, wody (planOsm.tsx),
 // – wokół „mini miasto”: parkingi z autami, budki z jedzeniem, sklep, sanitariaty, kasy, strefa kibica,
 //   muzeum, hotel, boiska treningowe; na stadionie loże VIP, telebim, dach i maszty oświetleniowe.
 
@@ -29,7 +32,12 @@ export function WidokStadionu({ klub, oswietlenie, budowy }: { klub: Klub; oswie
   const [kol1, kol2] = barwyKlubu(klub.nazwa);
   const ob = klub.obiekty;
   const p = (t: keyof typeof ob) => ob[t] ?? 0;
-  const { strony, narozniki } = podzialTrybun(klub.pojemnosc);
+  const real = useDaneRealne(klub.nazwa);
+  const ks = real?.ks;
+  const zPojemnosci = podzialTrybun(klub.pojemnosc);
+  const wgKsztaltu = podzialWgKsztaltu(ks, klub.pojemnosc);
+  const strony = wgKsztaltu ?? zPojemnosci.strony;
+  const narozniki = !wgKsztaltu || ks?.narozniki ? zPojemnosci.narozniki : 0;
   const d: Record<Strona, number> = { S: 0, N: 0, W: 0, E: 0 };
   for (const k of Object.keys(strony) as Strona[]) d[k] = glebokosc(strony[k]!);
   // Granice boiska + otoczenia boiska
@@ -40,13 +48,21 @@ export function WidokStadionu({ klub, oswietlenie, budowy }: { klub: Klub; oswie
 
   // ——— Teren, drogi, drzewa ———
   el.push(<Rect key={k()} x={0} y={0} width={W} height={H} fill="#2e5e33" />);
-  el.push(<Rect key={k()} x={0} y={H - 22} width={W} height={14} fill="#43474d" />); // ulica dolna
-  el.push(<Rect key={k()} x={128} y={0} width={8} height={H - 8} fill="#43474d" />); // ulica przy parkingu
-  for (let x = 6; x < W; x += 18) el.push(<Rect key={k()} x={x} y={H - 15.5} width={9} height={1} fill="#e8e3c9" />);
+  const osm = real?.osm ?? null;
+  if (osm) {
+    // prawdziwe otoczenie: skala z prawdziwej długości boiska (obrys OSM bywa z wybiegiem — wtedy 105 m)
+    const dlB = real?.boisko && real.boisko[0] >= 90 && real.boisko[0] <= 120 ? real.boisko[0] : 105;
+    el.push(warstwaOtoczenia(osm, CX, CY, PW / dlB, W, H, k));
+  } else {
+    el.push(<Rect key={k()} x={0} y={H - 22} width={W} height={14} fill="#43474d" />); // ulica dolna
+    el.push(<Rect key={k()} x={128} y={0} width={8} height={H - 8} fill="#43474d" />); // ulica przy parkingu
+    for (let x = 6; x < W; x += 18) el.push(<Rect key={k()} x={x} y={H - 15.5} width={9} height={1} fill="#e8e3c9" />);
+  }
   // plac wokół stadionu (bruk)
   el.push(<Rect key={k()} x={bx0 - d.W - 10} y={by0 - d.N - 10} width={bx1 - bx0 + d.W + d.E + 20} height={by1 - by0 + d.N + d.S + 20} rx={8} fill="#8b8f86" />);
 
-  // ——— Boisko ———
+  // ——— Bieżnia (prawdziwy obiekt) i boisko ———
+  el.push(...biezniaSvg(ks?.bieznia, bx0, by0, bx1, by1, k));
   el.push(<Rect key={k()} x={bx0} y={by0} width={bx1 - bx0} height={by1 - by0} fill={klub.murawa === "sztuczna" ? "#2b8a4b" : "#2f9a4c"} />);
   for (let i = 0; i < 10; i++) el.push(<Rect key={k()} x={CX - PW / 2 + (i * PW) / 10} y={CY - PH / 2} width={PW / 20} height={PH} fill="#ffffff" opacity={0.05} />);
   el.push(<Rect key={k()} x={CX - PW / 2} y={CY - PH / 2} width={PW} height={PH} fill="none" stroke="#e9f5ea" strokeWidth={1} />);
@@ -62,10 +78,12 @@ export function WidokStadionu({ klub, oswietlenie, budowy }: { klub: Klub; oswie
   // ——— Trybuny ———
   const zad = p("zadaszenie");
   const zadaszone: Strona[] = zad >= 3 ? ["S", "N", "W", "E"] : zad === 2 ? ["S", "N"] : zad === 1 ? ["S"] : [];
+  if (ks) for (const b of ["S", "N", "W", "E"] as Strona[]) if (ks.trybuny[b]?.dach && !zadaszone.includes(b)) zadaszone.push(b); // dach z prawdziwego obiektu
   const trybuna = (strona: Strona, miejsca: number) => {
     const g = d[strona];
     const dlugaPelna = strona === "S" || strona === "N" ? bx1 - bx0 : by1 - by0;
-    const dl = miejsca < 1200 ? Math.min(dlugaPelna, 36 + miejsca * 0.09) : dlugaPelna;
+    const dlR = ks?.trybuny[strona]?.d; // prawdziwa długość trybuny (ułamek boku)
+    const dl = dlR != null ? Math.max(24, dlugaPelna * Math.min(1, dlR)) : miejsca < 1200 ? Math.min(dlugaPelna, 36 + miejsca * 0.09) : dlugaPelna;
     let x: number, y: number, w: number, h: number;
     if (strona === "S") { w = dl; h = g; x = CX - dl / 2; y = by1 + 2; }
     else if (strona === "N") { w = dl; h = g; x = CX - dl / 2; y = by0 - 2 - g; }
@@ -241,8 +259,8 @@ export function WidokStadionu({ klub, oswietlenie, budowy }: { klub: Klub; oswie
   }
   if (baza) el.push(<SvgText key={k()} x={146} y={47} fontSize={5.5} fill="#fff">BAZA TRENINGOWA · {Math.min(3, baza)} {baza >= 4 ? "+ hala" : ""}</SvgText>);
 
-  // ——— Drzewa w wolnych miejscach ———
-  for (let i = 0; i < 40; i++) {
+  // ——— Drzewa w wolnych miejscach (tylko bez prawdziwego otoczenia) ———
+  for (let i = 0; i < (osm ? 0 : 40); i++) {
     const x = 140 + r() * 215, y = 50 + r() * 290;
     const wSrodku = x > bx0 - d.W - 14 && x < bx1 + d.E + 14 && y > by0 - d.N - 14 && y < by1 + d.S + 24;
     if (wSrodku || (y > yDol - 8 && y < yDol + 18)) continue;

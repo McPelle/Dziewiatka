@@ -93,7 +93,11 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Naprzód Jędrzejów": 3000,
   "Olimpia Grudziądz": 5323,
   "Podlasie Biała Podlaska": 1200,
-  "Pogoń Grodzisk Mazowiecki": 1000,
+  // Pogoń od awansu gra na Stadionie Znicza w Pruszkowie — stadion w Grodzisku nie spełnia wymogów licencji
+  // (pl.wikipedia.org/wiki/Pogoń_Grodzisk_Mazowiecki: „obiekt sportowy = Stadion Znicza Pruszków”); rezerwy zostają w Grodzisku (1000 miejsc).
+  "Pogoń Grodzisk Mazowiecki": 2097,
+  "Pogoń II Grodzisk Mazowiecki": 1000,
+  "Pogoń III Grodzisk Mazowiecki": 1000,
   "Pogoń-Sokół Lubaczów": 780,
   "Polonia Bytom": 2300,
   "Proszowianka Proszowice": 2000,
@@ -106,9 +110,14 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Star Starachowice": 2000,
   "Tarnovia Tarnów": 3000,
   "Unia Skierniewice": 3000,
-  "Wieczysta Kraków": 1485,
+  // Wieczysta w Ekstraklasie 2026/27 gra na Stadionie Miejskim im. H. Reymana (wspólnie z Wisłą; pl.wikipedia.org/wiki/Wieczysta_Kraków
+  // — „obiekt sportowy = Stadion Miejski”, pl.wikipedia.org/wiki/Stadion_Miejski_w_Krakowie — 33 130 miejsc, użytkownicy Wisła i Wieczysta);
+  // stadion przy Chałupnika (1485) zostaje rezerwom (III liga — „obiekt sportowy2 = Stadion Wieczystej”).
+  "Wieczysta Kraków": 33130,
+  "Wieczysta II Kraków": 1485,
   "Wisłoka Dębica": 2000,
   "Znicz Pruszków": 2097,
+  "Warta Poznań": 2700, // Stadion przy Drodze Dębińskiej, od 2025/26 znów w Poznaniu: 2700 miejsc siedzących (pl.wikipedia.org/wiki/Warta_Poznań_(piłka_nożna), sekcja „Stadiony”)
   "Świt Szczecin": 974,
   // Zachodniopomorskie + kujawsko-pomorskie (stadiony.net / stadiumdb / Wikipedia)
   "Gwardia Koszalin": 1300,

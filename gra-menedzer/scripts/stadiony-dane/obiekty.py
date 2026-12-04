@@ -4,6 +4,7 @@ scripts/stadiony (jego moduły są tylko IMPORTOWANE, bez zmian; zapis do tych s
 dane/status.json, pamięć .cache/raw → src/data/stadionyOsm.ts, src/data/otoczenieOsm.ts, dane/raport.txt).
 
   python3 scripts/stadiony-dane/obiekty.py --wszystko          # trzy kroki poniżej + przekodowanie i raport
+  python3 scripts/stadiony-dane/obiekty.py --wspolne           # klub na cudzym stadionie (WSPOLNE_STADIONY w ksztaltyStadionow.ts)
   python3 scripts/stadiony-dane/obiekty.py --orliki            # klub „na orliku”: pełnowymiarowe boisko obok
   python3 scripts/stadiony-dane/obiekty.py --nieznalezione     # kluby bez obiektu: boisko po ulicy / miejscowości z adresu
   python3 scripts/stadiony-dane/obiekty.py --trybuny           # trybuny z dodatkowych znaczników OSM (bez sieci)
@@ -167,6 +168,37 @@ def nieznalezione(kluby, obiekty, status, po, dz):
         przetworz(k, obiekty, status, {"lat": w["c"][0], "lon": w["c"][1], "osm": w["id"], "typ": typ, "pewnosc": "dobra", "zapytanie": q}, po, dz, "nieznaleziony")
 
 
+# ——— 0. wspólne obiekty (klub gra na cudzym stadionie; pary w src/data/ksztaltyStadionow.ts → WSPOLNE_STADIONY) ———
+def wspolne_pary():
+    t = open(os.path.join(TU, "..", "..", "src", "data", "ksztaltyStadionow.ts"), encoding="utf-8").read()
+    m = re.search(r"WSPOLNE_STADIONY[^=]*=\s*(\{[^}]*\})", t)
+    return json.loads(m.group(1)) if m else {}
+
+
+def wspolne(kluby, obiekty, status, dz):
+    """Otoczenie i układ obiektu gospodarza pod nazwą klubu-najemcy; dotychczasowy (własny) obiekt najemcy przechodzi na jego
+    rezerwy, jeśli nie mają własnych danych (gra sięga po dane „X” dla „X II” — tak nie trafiłyby na swój stadion)."""
+    import shutil
+    nazwy = {k["nazwa"]: k for k in kluby}
+    for n, g in wspolne_pary().items():
+        if n not in nazwy or obiekty.get(n, {}).get("wspolny") == g: continue
+        rg = os.path.join(buduj.RAW, buduj.klucz(g) + ".json")
+        if g not in obiekty or not os.path.exists(rg): log("wspólny obiekt — brak danych gospodarza:", g); continue
+        rn = os.path.join(buduj.RAW, buduj.klucz(n) + ".json"); stary = obiekty.get(n)
+        for r, kr in nazwy.items():
+            if lokalizacja.baza_rezerw(r) != n or not stary or not os.path.exists(rn): continue
+            rr = os.path.join(buduj.RAW, buduj.klucz(r) + ".json")
+            if os.path.exists(rr) and not obiekty.get(r, {}).get("dziedziczy"): continue  # rezerwy mają własny obiekt
+            d = json.load(open(rn, encoding="utf-8")); d["nazwa"] = r; d["poziom"] = kr["poziom"]
+            json.dump(d, open(rr, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            obiekty[r] = {**{x: v for x, v in stary.items() if x not in ("dziedziczy",)}, "typ": "rezerwy_obiekt_klubu", "zapytanie": f"dawny obiekt: {n}"}
+            status[r] = "ok"; dz.append({"klub": r, "krok": "wspolny", "typ": "rezerwy_obiekt_klubu"}); log("✓ rezerwy na dawnym obiekcie:", r)
+        d = json.load(open(rg, encoding="utf-8")); d["nazwa"] = n; d["poziom"] = nazwy[n]["poziom"]
+        json.dump(d, open(rn, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        obiekty[n] = {**{x: v for x, v in obiekty[g].items() if x not in ("dziedziczy", "gmina_niezgodna")}, "typ": "wspolny_obiekt", "wspolny": g, "zapytanie": g}
+        status[n] = "ok"; dz.append({"klub": n, "krok": "wspolny", "typ": "wspolny_obiekt", "gospodarz": g}); log("✓ wspólny obiekt:", n, "→", g)
+
+
 # ——— 3. trybuny ———
 def pobierz_trybuny():
     el = {}
@@ -259,7 +291,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--wszystko", action="store_true"); ap.add_argument("--orliki", action="store_true")
     ap.add_argument("--nieznalezione", action="store_true"); ap.add_argument("--trybuny", action="store_true")
-    ap.add_argument("--pobierz-trybuny", action="store_true"); ap.add_argument("--kluby", nargs="+")
+    ap.add_argument("--pobierz-trybuny", action="store_true"); ap.add_argument("--wspolne", action="store_true"); ap.add_argument("--kluby", nargs="+")
     a = ap.parse_args()
     obiekty = buduj.wczytaj(buduj.P_OBIEKTY, {}); status = buduj.wczytaj(buduj.P_STATUS, {})
     kluby = buduj.lista_klubow(); po = {k["nazwa"]: k for k in kluby}
@@ -268,6 +300,7 @@ def main():
     dz = json.load(open(P_DZIENNIK, encoding="utf-8")) if os.path.exists(P_DZIENNIK) else []
     dz = [x for x in dz if not (x["krok"] == "trybuny" and (a.trybuny or a.wszystko))]
     if a.pobierz_trybuny or (a.wszystko and not os.path.exists(P_TRYB)): pobierz_trybuny()
+    if a.wspolne or a.wszystko: wspolne(buduj.lista_klubow(), obiekty, status, dz)
     try:
         if a.orliki or a.wszystko: orliki(kluby, obiekty, status, po, dz)
         if a.nieznalezione or a.wszystko: nieznalezione(kluby, obiekty, status, po, dz)

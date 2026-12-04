@@ -22,7 +22,7 @@ const GORA = [
     { nazwa: "Raków Częstochowa", skrot: "RC", miasto: "Częstochowa", herb: "396" },
     { nazwa: "Widzew Łódź", skrot: "WŁ", miasto: "Łódź", herb: "316" },
     { nazwa: "Śląsk Wrocław", skrot: "ŚW", miasto: "Wrocław", herb: "308" },
-    { nazwa: "Wieczysta Kraków", skrot: "WK", miasto: "Kraków", herb: "5936", stadion: "Stadion Miejski w Krakowie", adres: "ul. Kazimierza Chałupnika 16, 31-462 Kraków" },
+    { nazwa: "Wieczysta Kraków", skrot: "WK", miasto: "Kraków", herb: "5936", stadion: "Stadion Miejski w Krakowie", adres: "ul. Władysława Reymonta 20, 30-059 Kraków" },
   ] },
   { nazwa: "Betclic 1. Liga", kluby: [
     { nazwa: "Polonia Warszawa", skrot: "PW", miasto: "Warszawa", herb: "306" },
@@ -78,7 +78,7 @@ const GORA = [
     { nazwa: "JKS 1909 Jarosław", skrot: "J1J", miasto: "Jarosław", herb: "937", stadion: "ul. Bandurskiego 2/11", adres: "ul. Bandurskiego 2/11, 37-500 Jarosław (województwo podkarpackie)" },
     { nazwa: "AKS 1947 Busko Zdrój", skrot: "A1B", miasto: "Busko Zdrój", herb: "5211" },
     { nazwa: "Sokół Kolbuszowa Dolna", skrot: "SKD", miasto: "Kolbuszowa Dolna", herb: "960" },
-    { nazwa: "Wieczysta II Kraków", skrot: "WIK", miasto: "Kraków", herb: "5936" },
+    { nazwa: "Wieczysta II Kraków", skrot: "WIK", miasto: "Kraków", herb: "5936", stadion: "Stadion Wieczystej", adres: "ul. Kazimierza Chałupnika 16, 31-462 Kraków" },
     { nazwa: "Korona II Kielce", skrot: "KIK", miasto: "Kielce", herb: "303" },
     { nazwa: "Moravia Morawica", skrot: "MM", miasto: "Morawica", herb: "5287" },
     { nazwa: "Pogoń-Sokół Lubaczów", skrot: "PL", miasto: "Lubaczów", herb: "981" },

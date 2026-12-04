@@ -121,7 +121,8 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     krzeselka: ["#c8102e", "#1d3f94"], wzor: "sektory",
     opis: "Stadion Miejski przy Limanowskiego: kameralny (ok. 5,5 tys.), zadaszone trybuny wzdłuż boiska, odkryta za bramką (?).",
   },
-  "Wieczysta Kraków": glownaIOdkryta(["#f2c230", "#222222"], "Stadion przy Chałupnika: kameralny obiekt, zadaszona trybuna główna (?).", {}, 0.5),
+  // Wieczysta (Ekstraklasa 2026/27) gra na stadionie im. Reymana — WSPOLNE_STADIONY niżej; Chałupnika 16 zostaje rezerwom (III liga)
+  "Wieczysta II Kraków": glownaIOdkryta(["#f2c230", "#222222"], "Stadion przy Chałupnika: kameralny obiekt, zadaszona trybuna główna (?).", {}, 0.5),
 
   // ——— Betclic 1. Liga ———
   "Lechia Gdańsk": misa(2, ["#1f6b3a", "#2d8a4a", "#5aa05a", "#1f6b3a", "#8ab45a"], "mozaika",
@@ -148,7 +149,9 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
   },
   "Puszcza Niepołomice": glownaIOdkryta(["#1f7a3a", "#ffffff"], "Stadion Puszczy (ok. 2 tys.): zadaszona trybuna główna i mała naprzeciw (?)."),
   "Polonia Bytom": glownaIOdkryta(["#1d3f94", "#c8102e"], "Stadion Polonii Bytom: kameralna zadaszona trybuna główna (?)."),
-  "Pogoń Grodzisk Mazowiecki": glownaIOdkryta(undefined, "Stadion Pogoni w Grodzisku Maz.: mała zadaszona trybuna (?).", { otoczenie: "miasto" }, 0.4),
+  // Pogoń (1. Liga) gra u Znicza w Pruszkowie — WSPOLNE_STADIONY niżej; stadion przy Mokronoskich zostaje rezerwom
+  "Pogoń II Grodzisk Mazowiecki": glownaIOdkryta(undefined, "Stadion Pogoni w Grodzisku Maz.: mała zadaszona trybuna (?).", { otoczenie: "miasto" }, 0.4),
+  "Pogoń III Grodzisk Mazowiecki": glownaIOdkryta(undefined, "Stadion Pogoni w Grodzisku Maz.: mała zadaszona trybuna (?).", { otoczenie: "miasto" }, 0.4),
   "Odra Opole": misa(1, ["#1d3f94", "#1d3f94", "#c8102e"], "mozaika",
     "Stadion Opolski (2024): jednopoziomowy, zadaszony, zamknięte narożniki (?); krzesełka niebiesko-czerwone (?)."),
   "Stal Rzeszów": {
@@ -460,6 +463,13 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
   "Piast Nowa Ruda": {"trybuny": {"S": {"u": 1, "d": 0.6}}, "bieznia": "lekkoatletyczna", "wzor": "sektory", "opis": "Stadion Centrum Turystyczno-Sportowego (CTS, ul. Kłodzka 16, Słupiec): sztuczna murawa, bieżnia, oświetlenie, 1 483 widzów (europlan). Dawny Stadion Piasta (sprzed II wojny, 3 500 miejsc, II liga) to inny obiekt (?). Układ trybun (?)."},
   "CKS Czeladź": {"trybuny": {"S": {"u": 0.6, "stara": true}, "N": {"u": 0.4, "stara": true}}, "bieznia": "zuzlowa", "wzor": "sektory", "opis": "Stadion im. Józefa Pawełczyka (ul. Sportowa 7; przedwojenny, rozbudowany w latach 70. do 20 000 miejsc): w latach 1956–1960 obiekt żużlowy CKS/Górnik Czeladź z pierwszym w Polsce sztucznym oświetleniem toru (1956); pojemność stopniowo ograniczana do 1 300; od 10.2019 gruntowna modernizacja; dziś wokół boiska bieżnia (europlan), brak oświetlenia. Nawierzchnia bieżni po modernizacji, układ i zadaszenie trybun (?)."},
 };
+
+/** Kluby grające na cudzym stadionie w sezonie 2026/27 (gospodarz obiektu → ten sam kształt). Źródła: pl.wikipedia.org —
+ *  Wieczysta Kraków („obiekt sportowy = Stadion Miejski”, artykuł Stadion Miejski w Krakowie: użytkownicy Wisła i Wieczysta),
+ *  Pogoń Grodzisk Mazowiecki („obiekt sportowy = Stadion Znicza Pruszków”, własny nie spełnia wymogów licencji).
+ *  Otoczenie OSM tych klubów buduje scripts/stadiony-dane/obiekty.py (WSPOLNE) — te same pary. */
+export const WSPOLNE_STADIONY: Record<string, string> = { "Wieczysta Kraków": "Wisła Kraków", "Pogoń Grodzisk Mazowiecki": "Znicz Pruszków" };
+for (const [k, g] of Object.entries(WSPOLNE_STADIONY)) if (KSZTALTY_STADIONOW[g] && !KSZTALTY_STADIONOW[k]) KSZTALTY_STADIONOW[k] = KSZTALTY_STADIONOW[g];
 
 /** Kształt stadionu klubu (rezerwy „X II" grające na stadionie pierwszego zespołu — bez dopasowania). */
 export function ksztaltStadionu(nazwa: string): KsztaltStadionu | undefined {

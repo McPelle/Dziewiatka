@@ -26,7 +26,7 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
   const [miesiac, setMiesiac] = useState(false);
   const [treningLive, setTreningLive] = useState(false);
   const [karta, setKarta] = useState<number | null>(null);
-  const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy: DzienKarty } | null>(null);
+  const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy?: DzienKarty; licz?: () => DzienKarty | null } | null>(null);
   if (s.okres) return <PanelOkresu s={s} odswiez={odswiez} />;
   const plan = planTygodnia(s);
   const d = dzisiaj(s);
@@ -39,14 +39,20 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
   const boczny = [st.przyciskMaly, { flexGrow: 1, minHeight: 44, justifyContent: "center" as const, alignItems: "center" as const, marginBottom: 0 }];
   const dalej = () => {
     const stary = { data: d.data, nazwa: d.nazwa, ikona: d.ikona, tytul: d.tytul };
-    const mecz = dalejDzien(s); odswiez();
-    if (mecz) { pokazMecz(); return; }
-    const n = s.okres ? null : dzisiaj(s);
-    if (n) setPrzejscie({ stary, nowy: { data: n.data, nazwa: n.nazwa, ikona: n.ikona, tytul: n.tytul } });
+    const policz = (): DzienKarty | null => {
+      const mecz = dalejDzien(s); odswiez();
+      if (mecz) { pokazMecz(); return null; }
+      const n = s.okres ? null : dzisiaj(s);
+      return n ? { data: n.data, nazwa: n.nazwa, ikona: n.ikona, tytul: n.tytul } : null;
+    };
+    // dzień meczowy: jak dawniej (mecz rozgrywa się od razu i przechodzimy do relacji); zwykły dzień: kartka kalendarza
+    // pojawia się NATYCHMIAST po dotknięciu, a silnik liczy dzień w tle jej animacji (bez zamrożonego przycisku)
+    if (d.typ === "mecz" || d.typ === "europa" || meczPucharu) { policz(); return; }
+    setPrzejscie({ stary, licz: policz });
   };
   return (
     <View style={[st.karta, { borderColor: M.akcent, borderWidth: 1 }]}>
-      {przejscie && <PrzejscieDnia stary={przejscie.stary} nowy={przejscie.nowy} onKoniec={() => setPrzejscie(null)} />}
+      {przejscie && <PrzejscieDnia stary={przejscie.stary} nowy={przejscie.nowy} licz={przejscie.licz} onKoniec={() => setPrzejscie(null)} />}
       <View style={[st.wiersz, { justifyContent: "space-between" }]}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA }}>{d.nazwa.toUpperCase()} · {fmtData(d.data)}</Text>

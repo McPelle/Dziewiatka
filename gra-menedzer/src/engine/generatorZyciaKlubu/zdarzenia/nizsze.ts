@@ -1,0 +1,75 @@
+// Życie na niższych szczeblach: wyjazdy busem i autami, kanapki od pani z bufetu, zrzutka na paliwo, zbiórka na stroje
+// (zgłoszenie zbiórki → postęp → nowe stroje), boisko gminne i jego kłopoty (dziki, krety, susza, kradzież siatek,
+// zalana szatnia, zimna woda), kontener-szatnia, sąsiedzi, pies na boisku, sędzia-gość w bufecie, drużyna rezerw,
+// kierowca busa, pranie strojów w domu, piłki ze składki. Tylko gminny/regionalny (część też III liga).
+import type { SzczebelZycia } from "../typy";
+import { cz, duza, firma, gosc, kw, ktos, odmL, pot, prezes, pz, rola, wies, zaw, zl } from "./pomoc";
+import type { DefZd } from "./typy";
+
+const AMAT: SzczebelZycia[] = ["trzecia", "regionalny", "gminny"];
+const DOL: SzczebelZycia[] = ["regionalny", "gminny"];
+const G: SzczebelZycia[] = ["gminny"];
+const sezonTrawy = (m: number) => m >= 4 && m <= 10;
+
+export const ZD_NIZSZE: DefZd[] = [
+  { kod: "kanapkiBufet", kat: "nizsze", ikona: "torba", sz: DOL, cd: 50, waga: (x) => (x.c.uSiebie === false && x.c.dniDoMeczu != null && x.c.dniDoMeczu <= 2 ? 2 : 0.1),
+    tekst: (x, los) => { const b = rola(x, "bufet"); return `Przed wyjazdem ${b ? b.potocznie : "pani z bufetu"} ${los.z(["robi kanapki dla całej drużyny — z jajkiem i szczypiorkiem", "pakuje kanapki z schabem i ogórkiem do papieru śniadaniowego", "przygotowała drożdżówki i termos herbaty", "zrobiła kotlety „na zimno” — tradycja od lat"]).replace("robi", cz(b, "robi", "robi"))}. ${los.z(["Bez tego nikt nie wsiądzie do busa.", "Na kartce: „dla trenera bez cebuli”.", "Zapłaci klub — „jak będzie dotacja”.", "Pojemnik wraca pusty, zawsze."])}`; } },
+  { kod: "busWyjazd", kat: "nizsze", ikona: "autobus", sz: DOL, cd: 45, waga: (x) => (x.c.uSiebie === false && x.c.dniDoMeczu === 0 ? 2 : 0),
+    tekst: (x, los) => { const k = rola(x, "kierownik"); const kier = gosc(x, "kierowcaBusa", 0, { plec: "M", wiek: [40, 68] }); return `Wyjazd: bus ${los.z(["z gminnego ośrodka", "wypożyczony od sponsora", "klubowy, 18 lat na liczniku", "parafialny, za opłatą za paliwo"])}, za kierownicą ${kier.potocznie}. ${los.z(["Zbiórka pod remizą 2 godziny przed meczem.", "Trzech zawodników jedzie własnymi autami — miejsc zabrakło.", "Torby z sprzętem na tylnych siedzeniach, bramkarz na składanym krzesełku.", "Postój na stacji „na kawę” — 5 minut zamieniło się w 25."])}${k ? ` ${duza(k.potocznie)} ${cz(k, "liczy", "liczy")} głowy dwa razy.` : ""}`; } },
+  { kod: "busAwaria", kat: "nizsze", ikona: "ostrzezenie", sz: DOL, cd: 200, waga: (x) => (x.c.uSiebie === false && x.c.dniDoMeczu != null && x.c.dniDoMeczu <= 1 ? 0.6 : 0), wazne: 2,
+    tekst: (x, los) => `Bus ${los.z(["nie odpalił — akumulator", "złapał gumę na krajówce", "zaczął dymić spod maski 20 km przed celem"])}. ${los.z(["Zawodnicy dojechali autami rodziców — na styk.", "Sponsor podesłał drugiego busa z warsztatu.", "Rozgrzewka na parkingu przy stacji benzynowej, potem szybki transport okazją."])} ${los.z(["Sędzia poczekał 10 minut.", "Mecz zaczął się punktualnie — cudem.", "Kierowca obiecał przegląd „w tym miesiącu, na pewno”."])}` },
+  { kod: "zrzutkaPaliwo", kat: "nizsze", ikona: "monety", sz: G, cd: 80, waga: (x) => (x.c.uSiebie === false && (x.c.odlegloscRywala ?? 0) > 30 ? 1 : 0.1),
+    tekst: (x, los) => `Na najdalszy wyjazd w rundzie — ${x.c.odlegloscRywala ? `${x.c.odlegloscRywala} km` : "daleko"} — klub nie ma na autokar. ${los.z(["Jadą autami: kierowcy dostaną po 50 zł na paliwo z kasy.", "Zrzutka po 20 zł od zawodnika, reszta od prezesa.", "Pięć samochodów w konwoju, trener w pierwszym."])}` },
+  { kod: "zbiorkaStroje", kat: "nizsze", ikona: "koszulka", sz: DOL, cd: 400, waga: (x) => (x.c.kasa < kw(x, 3000) ? 1 : 0.3), wazne: 3,
+    tekst: (x, los) => ({ t: `Stroje meczowe ledwo żyją: ${los.z(["numery się odklejają", "koszulki wyblakłe po setkach prań", "brakuje kompletu dla rezerwowych", "spodenki w trzech różnych odcieniach"])}. Komplet nowych (z nadrukiem) to ok. ${zl(kw(x, 2800))}. Prezes proponuje zbiórkę wśród mieszkańców i firm.`, dane: { kw: kw(x, 2800) } }),
+    dec: (x, dd) => ({ tytul: "Nowe stroje — skąd pieniądze?", dom: "stare", opcje: [
+      { id: "zbiorka", et: "Ogłosić zbiórkę (puszki, licytacja, firmy)", ef: { wiz: 2, trybuny: 2 }, wynik: "Zbiórka ruszyła: puszki na meczach, licytacja piłki i wpłaty od firm.", dalej: { kod: "zbiorkaStrojePostep", za: [10, 18] } },
+      { id: "kasa", et: `Kupić z kasy klubu (${zl(Number(dd.kw))})`, ef: { kasa: -Number(dd.kw), nastroj: 3, morale: 2 }, wynik: "Stroje zamówione z kasy klubu. Szatnia zadowolona, skarbnik mniej." },
+      { id: "stare", et: "Grać w starych do końca rundy", wynik: "Gra w starych. Kierownik doszywa numery na maszynie mamy." },
+    ] }) },
+  { kod: "zbiorkaStrojePostep", kat: "nizsze", ikona: "monety", krok: true, nazwa: "Zbiórka na stroje — postęp",
+    tekst: (x, los) => { const f = firma(x, "stroje", x.s.sezon); return `Zbiórka na stroje: ${los.int(45, 95)}% kwoty. ${los.z([`${f.nazwa} dorzucił największą wpłatę — w zamian logo na rękawie.`, "Koło gospodyń przekazało dochód z kiermaszu.", "Licytacja piłki z podpisami — wygrał sołtys.", "Dzieci z akademii zbierały puszkami przed kościołem po mszy."])}`; },
+    dalej: { kod: "zbiorkaStrojeFinal", za: [12, 25] } },
+  { kod: "zbiorkaStrojeFinal", kat: "nizsze", ikona: "koszulka", krok: true, wazne: 3, ef: { nastroj: 4, wiz: 2 }, nazwa: "Nowe stroje ze zbiórki",
+    tekst: (x, los) => `Są nowe stroje ze zbiórki! ${los.z(["Prezentacja przed meczem — drużyna w nowych kompletach, ofiarodawcy na honorowych miejscach.", "Na plecach numery, na piersi herb, na rękawie logo firm, które pomogły.", "Kierownik rozdał koszulki, jakby to były medale."])} ${los.z(["Stare komplety trafią do juniorów.", "Zdjęcie drużyny w nowych strojach — na profilu klubu i w gazecie.", "Ofiarodawcy dostali podziękowania z podpisami zawodników."])}` },
+  { kod: "dzikiBoisko", kat: "nizsze", ikona: "ostrzezenie", sz: DOL, mies: [3, 4, 5, 9, 10, 11], cd: 150, waga: (x) => (wies(x) ? 1.1 : 0.3), wazne: 2,
+    tekst: (x, los) => { const g = rola(x, "gospodarz"); return `Dziki w nocy zryły ${los.z(["pół pola karnego", "narożnik przy lesie", "środek boiska", "pas przy linii bocznej"])}. ${g ? `${duza(g.potocznie)} od świtu z grabiami i walcem` : "Działacze od świtu z grabiami"}. ${los.z(["Koło łowieckie obiecało pomóc.", "Gmina rozważa elektrycznego pastucha wokół boiska.", "Trener: „Przynajmniej mamy wertykulację za darmo”."])}`; } },
+  { kod: "kretowiska", kat: "nizsze", ikona: "stadion", sz: DOL, mies: [3, 4, 5, 6, 9, 10], cd: 120, waga: 0.6,
+    tekst: (x, los) => `Krety znów ${los.z(["w bramce od strony pola", "wzdłuż linii bocznej", "na środku — idealnie w kole"])}: ${los.int(6, 25)} kopców. ${los.z(["Gospodarz zasypuje i ubija.", "Ktoś proponuje wiatraczki odstraszające — śmiechy.", "Sędzia na ostatnim meczu zrobił notatkę w protokole."])}` },
+  { kod: "suszaPodlewanie", kat: "nizsze", ikona: "stadion", sz: DOL, mies: [6, 7, 8], cd: 150, waga: (x) => (x.c.pogoda.temp >= 26 ? 1.3 : 0.2),
+    tekst: (x, los) => `Susza — murawa żółknie, ${los.z(["deszczowni brak", "studnia przy boisku wysycha", "wąż ogrodowy sięga do połowy boiska"])}. ${los.z(["Strażacy z OSP podlali boisko z beczkowozu.", "Rolnik-sponsor przywiózł wodę ciągnikiem z beczką.", "Podlewanie nocą, na zmiany, przez zawodników."])}` },
+  { kod: "kradziezSiatek", kat: "nizsze", ikona: "ostrzezenie", sz: DOL, cd: 300, waga: 0.35,
+    tekst: (x, los) => `Ktoś ukradł ${los.z(["siatki z bramek", "chorągiewki rożne", "przewody z masztu oświetleniowego", "ławki z wiaty dla kibiców"])}. ${los.z(["Zgłoszone na policję — „szanse marne”.", "Nowe siatki ze składki zawodników.", "Mieszkańcy obiecują pilnować — monitoring z domu sąsiada."])}` },
+  { kod: "zalanaSzatnia", kat: "nizsze", ikona: "ostrzezenie", sz: DOL, cd: 250, waga: (x) => (x.c.pogoda.opad >= 0.5 ? 0.9 : 0.15),
+    tekst: (x, los) => `Po ulewie woda w ${los.z(["kontenerze-szatni", "szatni gości", "magazynku na sprzęt"])}. ${los.z(["Sprzęt wysycha na płocie.", "Szatnia gości na sobotę — w remizie.", "Zawodnicy przebiorą się w autach."])}` },
+  { kod: "zimnaWoda", kat: "nizsze", ikona: "dom", sz: DOL, mies: [10, 11, 12, 1, 2, 3], cd: 120, waga: 0.7,
+    tekst: (x, los) => `Bojler w szatni ${los.z(["znowu nie grzeje", "przecieka", "grzeje tylko na jeden prysznic"])}. ${los.z(["Kąpiel po treningu — „morsowanie”.", "Pierwszeństwo dla gości w dniu meczu — taka zasada.", "Hydraulik-zawodnik obiecał spojrzeć po pracy."])}` },
+  { kod: "kontenerSzatnia", kat: "nizsze", ikona: "dom", sz: G, cd: 300, waga: 0.4,
+    tekst: (x, los) => `Kontener, który od lat służy za szatnię, ${los.z(["dostał nowe drzwi", "przecieka w rogu", "został pomalowany w barwach klubu", "ma nową wykładzinę z odzysku"])}. ${los.z(["Marzenie: prawdziwy budynek z prysznicami.", "Wójt obiecał „w przyszłej kadencji”.", "Juniorzy przebierają się na zmiany."])}` },
+  { kod: "sasiedziPilki", kat: "nizsze", ikona: "pilka", sz: DOL, cd: 150, waga: 0.5,
+    tekst: (x, los) => `Sąsiad zza płotu ${los.z(["oddał worek piłek z ogrodu — zbierał od jesieni", "znów narzeka na piłki w grządkach", "zagroził, że następną piłkę zostawi sobie", "przyniósł piłki i zapytał o karnet"])}. ${los.z(["Klub rozważa wyższy piłkochwyt.", "Prezes zaniósł mu szalik i bilet na mecz.", "Trener zakazał strzałów „z obrotu” w tamtą stronę."])}` },
+  { kod: "piesNaBoisku", kat: "nizsze", ikona: "pilka", sz: DOL, cd: 300, waga: 0.3,
+    tekst: (x, los) => `Na treningu ${los.z(["bezpański pies przebiegł przez gierkę i porwał znacznik", "pies sąsiada „bronił” przez 10 minut", "kot sołtysa zasnął w siatce bramki"])}. ${los.z(["Trener ogłosił przerwę na śmiech.", "Bramkarz zyskał rywala o miejsce w składzie.", "Nagranie poszło w świat."])}` },
+  { kod: "praniStrojowDom", kat: "nizsze", ikona: "koszulka", sz: G, cd: 100, waga: 0.6,
+    tekst: (x, los) => { const o = ktos(x, ["stroje", "kierownik", "bufet"], los); return `${o ? duza(o.potocznie) : "Żona kierownika"} pierze stroje w domu: ${los.int(2, 4)} pralki po meczu. ${los.z(["Białe getry nie są już białe.", "Odplamiacz kupiony z własnych pieniędzy.", "Suszą się na płocie przy domu — cała wieś wie, że był mecz.", "Mąż marudzi, że pralka „gra w klubie więcej niż on”."])}`; } },
+  { kod: "sedziaWBufecie", kat: "nizsze", ikona: "dymek", sz: DOL, cd: 120, waga: (x) => (x.c.uSiebie && x.c.dniDoMeczu === 0 ? 0.8 : 0),
+    tekst: (x, los) => { const b = rola(x, "bufet"); return `Po meczu sędziowie ${los.z(["zjedli żurek w bufecie", "dostali kawę i ciasto — tradycja klubu", "wypisali protokół przy stoliku w bufecie"])}${b ? `, ${b.potocznie} ${cz(b, "dopytywał", "dopytywała")} o karnego` : ""}. ${los.z(["Ekwiwalent zapłacony przelewem — tak trzeba.", "Wszystko zgodnie z przepisami — nawet sernik.", "Sędzia pochwalił stan boiska."])}`; } },
+  { kod: "rezerwySklad", kat: "nizsze", ikona: "osoby", sz: AMAT, cd: 120, waga: 0.5,
+    tekst: (x, los) => `Drużyna rezerw ${los.z(["ma kłopot ze składem na niedzielę — dzwonią do byłych zawodników", "zagra w 12 — z kierownikiem w bramce awaryjnie", "dostała dwóch juniorów do pomocy", "wygrała pierwszy raz od miesiąca — świętowanie w bufecie"])}. ${los.z(["Trener rezerw — społecznie, od 15 lat.", "Wśród rezerwowych ojciec i syn.", "Najstarszy ma 44 lata i „jeszcze daje radę”."])}` },
+  { kod: "lampyTrening", kat: "nizsze", ikona: "zarowka", sz: DOL, mies: [10, 11, 3], cd: 150, waga: 0.7,
+    tekst: (x, los) => `Ciemno o ${x.c.miesiac === 3 ? "18:00" : "16:30"} — trening ${los.z(["przy jednej lampie i reflektorach z samochodów", "na orliku przy szkole (oświetlonym)", "na pół boiska, bo tylko tam świeci lampa", "z halogenami pożyczonymi z budowy"])}. ${los.z(["Rachunek za prąd przyjdzie w przyszłym miesiącu.", "Gmina obiecuje oświetlenie od lat.", "Bramkarz trenuje „na słuch”."])}` },
+  { kod: "pilkiZeSkladki", kat: "nizsze", ikona: "pilka", sz: G, cd: 150, waga: 0.5,
+    tekst: (x, los) => `Zostało ${los.int(4, 9)} piłek treningowych — reszta w krzakach, rzece i ogrodach. ${los.z(["Zawodnicy zrzucili się po 20 zł na nowe.", "Kierownik kupił w hurtowni „na fakturę”.", "Sponsor przywiezie worek w piątek."])}` },
+  { kod: "kibiceLawki", kat: "nizsze", ikona: "dom", sz: G, cd: 200, waga: 0.4,
+    tekst: (x, los) => `Trybuna — ${los.z(["dwie ławki z desek i nasyp", "skarpa z trawą i murek", "ławki ze starej szkolnej sali"])}. ${los.z(["Najstarsi kibice przynoszą własne krzesełka.", "Działacze zbili nową ławkę z palet.", "Zadaszenie: duży parasol zostawiony przez sponsora."])}` },
+  { kod: "gminaKosiarka", kat: "gmina", ikona: "stadion", sz: DOL, cd: 150, waga: (x) => (sezonTrawy(x.c.miesiac) ? 0.6 : 0),
+    tekst: (x, los) => `Zakład komunalny ${x.u.gmina.wies ? "gminy" : "miasta"} ${los.z(["pożyczył ciągnik z kosiarką", "przysłał ekipę do przycięcia drzew za bramką", "przywiózł piasek na pole karne", "wymienił zepsuty hydrant przy boisku"])}. ${los.z(["W zamian klub posprząta park po festynie.", "Prezes dziękuje przez spikera.", "Kierownik zakładu kibicuje — to pomaga."])}` },
+  { kod: "boiskoZajeteGmina", kat: "gmina", ikona: "kalendarz", sz: DOL, mies: [6, 7, 8], cd: 250, waga: 0.5,
+    tekst: (x, los) => `${duza(x.u.gmina.urzad)} rezerwuje boisko na ${los.z(["dożynki", "koncert", "zawody strażackie", "piknik rodzinny gminy"])}: scena stanie ${los.z(["za bramką", "przy linii bocznej", "na bocznym placu"])}. ${los.z(["Klub prosi, żeby nie wjeżdżać ciężarówkami na płytę.", "Trening przeniesiony na orlik.", "Po imprezie — sprzątanie i wałowanie."])}` },
+  { kod: "remizaSzatnia", kat: "nizsze", ikona: "dom", sz: G, cd: 300, waga: (x) => (wies(x) ? 0.4 : 0),
+    tekst: (x, los) => `Szatnia dla sędziów ${los.z(["w remizie OSP", "w świetlicy wiejskiej", "w domu kultury"])} — 200 metrów od boiska. ${los.z(["Druhowie zostawili klucz pod wycieraczką.", "Sędziowie przyzwyczajeni — „najlepsza kawa w okręgu”.", "Kontrola z ZPN zaakceptowała — z uwagą o tabliczce kierunkowej."])}` },
+  { kod: "trenerSpoleczny", kat: "nizsze", ikona: "czapka", sz: DOL, cd: 250, waga: 0.4,
+    tekst: (x, los) => { const t = rola(x, "trenerMlodziezy"); return `${t ? duza(t.potocznie) : "Trener orlików"} prowadzi zajęcia społecznie — ${los.z(["po pracy na poczcie", "po zmianie w zakładzie", "w przerwie między fakultetami", "od 20 lat, bez złotówki"])}. ${los.z(["Rodzice zebrali się na prezent — nową torbę trenerską.", "Klub opłacił mu kurs trenerski w okręgowym związku.", "Dzieci zrobiły mu laurkę."])}`; } },
+  { kod: "kierownikZawodow", kat: "nizsze", ikona: "schowek", sz: DOL, cd: 120, waga: (x) => (x.c.uSiebie && x.c.dniDoMeczu != null && x.c.dniDoMeczu <= 1 ? 0.6 : 0),
+    tekst: (x, los) => { const k = rola(x, "kierownik"); return `${k ? duza(k.potocznie) : "Kierownik"} — w sobotę także kierownik zawodów: ${los.z(["apteczka sprawdzona, nosze w szatni", "lista porządkowych gotowa", "telefon do pogotowia zapisany na tablicy", "protokół i karty zawodników w teczce"])}. ${los.z(["Sędzia zawsze o to pyta.", "Wszystko na jednej kartce, przypiętej do drzwi.", "Zapasowa piłka meczowa — sprawdzona ciśnieniomierzem."])}`; } },
+];

@@ -21,7 +21,7 @@ import { skladObsady, rundaPP } from "../../generatorSedziow/zasady";
 import { szczebelLigi } from "../../obsadaSedziowska";
 import { tabelaLigi, wymogMlodziezowca, liczySieJakoMlodziezowiec } from "../../swiat";
 import { wojKlubu } from "../../regiony";
-import { ZPN, zpnGracza, zpnZnany, type DaneZpn } from "../../zpn";
+import { ZPN, szczebelRegionalny, zpnGracza, zpnZnany, type DaneZpn } from "../../zpn";
 import type { StanGry } from "../../types";
 import { STYLE, tozsamoscLigi, tozsamoscPucharuOkregowego, tozsamoscPucharuPolski, tozsamoscPucharuZpn, tozsamoscSparingu, tozsamoscSuperpucharu, tozsamoscUefa, zpnWoj, type FazaUefaOprawy, type RundaPPOprawy } from "./tozsamosc";
 import type { ElementyOprawy, OprawaRozgrywek, Realizacja, StylBelki, TozsamoscRozgrywek, ZasadyOprawy } from "./typy";
@@ -122,8 +122,12 @@ export function zasadyOprawy(s: StanGry, m: MeczO, t: TozsamoscRozgrywek): Zasad
   let varOn = ob.var, tech = ob.techniczny;
   if (t.rodzaj === "uefa") { const k = t.klucz.split(":"); varOn = !(k[0] === "LK" && k[1] === "eliminacje"); tech = true; }
   if (m.var !== undefined && t.rodzaj !== "uefa") varOn = m.var; // silnik meczu wie najlepiej (obsada tego meczu)
-  const z = m.zasady;
-  const zmiany = z ? (z.limit >= 99 ? "zmiany powrotne bez limitu" : `${z.limit} zmian${z.okna ? ` w maks. ${z.okna} przerwach` : ""}`) : "5 zmian w maks. 3 przerwach";
+  // zmiany wg rozgrywek tego meczu: szczebel centralny, STS PP i UEFA — 5 w maks. 3 przerwach; liga regionalna — regulamin jej ZPN;
+  // puchar ZPN — zasady przekazane przez silnik meczu (meczNaZywo.zasadyZmian)
+  const z = m.zasady; const zl = t.zpn ? Object.values(ZPN).find((x) => x.kod === t.zpn) : undefined;
+  const limitLigi = (t.rodzaj === "liga" || t.rodzaj === "baraz") && zl && t.poziom >= 5 ? zl.zmiany[szczebelRegionalny(t.klucz.replace(/^(liga|baraz):/, "").split("@")[0], t.poziom)] : undefined;
+  const centralne = sz === "ekstraklasa" || sz === "1liga" || sz === "2liga" || sz === "3liga" || t.rodzaj === "uefa" || t.rodzaj === "pucharPolski" || t.rodzaj === "superpuchar";
+  const zmiany = centralne ? "5 zmian w maks. 3 przerwach" : limitLigi !== undefined ? (limitLigi >= 99 ? "zmiany powrotne bez limitu" : `${limitLigi} zmian`) : z ? (z.limit >= 99 ? "zmiany powrotne bez limitu" : `${z.limit} zmian${z.okna ? ` w maks. ${z.okna} przerwach` : ""}`) : "5 zmian w maks. 3 przerwach";
   const mlodz = t.rodzaj === "liga" || t.rodzaj === "baraz" ? wymogMlodziezowca(t.poziom, s.sciezka, t.klucz.replace(/^(liga|baraz):/, "")) : 0;
   const pu = m.puchar;
   const dwumecz = !!pu && (!!pu.remis || !!pu.bilans);
@@ -204,7 +208,9 @@ export interface PlanszaOtwarcia {
 export function planszaOtwarcia(s: StanGry, m: MeczO & Partial<Pick<MeczLive, "transmisja">>, o: OprawaRozgrywek, sedzia?: string): PlanszaOtwarcia {
   const kd = s.kluby[m.dom.klubId];
   const neutr = m.puchar?.obiekt;
-  const stadion = neutr ?? (kd ? `${kd.stadion}${kd.stadion && kd.miasto && !kd.stadion.includes(kd.miasto) ? `, ${kd.miasto}` : !kd.stadion ? kd.miasto : ""}` : "");
+  // nazwa stadionu bez marek stacji telewizyjnych (oprawa nie pokazuje prawdziwych nadawców)
+  const bezStacji = (x: string) => x.replace(/\b(Polsat(\s+Plus)?|Canal\s*\+|TVP|TVN|Eleven|Viaplay)\s*/gi, "").replace(/\s{2,}/g, " ").trim();
+  const stadion = bezStacji(neutr ?? (kd ? (`${kd.stadion ?? ""}${kd.stadion && kd.miasto && !kd.stadion.includes(kd.miasto) ? `, ${kd.miasto}` : !kd.stadion ? kd.miasto ?? "" : ""}` || `boisko ${kd.nazwa}`) : ""));
   const jub = o.klucz.startsWith("liga:") && o.poziom === 1 && s.sezon === 2026 ? "SEZON STULECIA LIGI · 1927–2027" : undefined;
   const linie: string[] = [];
   if (o.zasady.var) linie.push(o.rodzaj === "uefa" ? "VAR w wozie realizacyjnym UEFA" : "VAR i AVAR w centrum VAR PZPN");

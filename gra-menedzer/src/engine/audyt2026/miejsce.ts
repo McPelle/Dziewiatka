@@ -6,23 +6,40 @@ import { wMiescie } from "../generatorRozmow/odmiana";
 import { zZe } from "../odmiana";
 
 const NIEPEWNE = /([^aeiouyąęó]ek|ór[zż]|ół|ój|ąb|ęb|ieł|ień)$/;
+const we = (x: string) => (/^[WwFf][^aeiouyąęó]/.test(x) ? "we " : "w ") + x;
+// wzorce z ruchomym „e” i wymianą ó/o (jednowyrazowe): Ozimek → Ozimku/Ozimka, Myślibórz → Myśliborzu/Myśliborza, Wąbrzeźno itp. przez słowniki
+function ruchome(m: string): { ms: string; d: string } | null {
+  if (/\s|-/.test(m)) return null;
+  let r = /^(.*[^aeiouyąęó])ek$/.exec(m); if (r && m.length > 4) return { ms: r[1] + "ku", d: r[1] + "ka" };   // Ozimek, Kórnik nie (-ik)
+  r = /^(.*)ór([zż])$/.exec(m); if (r) return { ms: r[1] + "or" + r[2] + "u", d: r[1] + "or" + r[2] + "a" };     // Myślibórz, Dobrzeń? nie
+  return null;
+}
 
-/** Miejscownik z przyimkiem: „w Krakowie”, „we Wrocławiu”, „w miejscowości Ozimek”. */
-export function wMiejscowosci(m: string): string {
+/** Miejscownik bez przyimka-fallbacku (null = niepewne) — zamiennik wMiescie z generatorRozmow z poprawką ruchomego „e” i ó/o. */
+export function wMiesciePewny(m: string): string | null {
+  const r = ruchome(m); if (r) return we(r.ms);
   const w = NIEPEWNE.test(m) ? null : wMiescie(m);
-  return w ?? `w miejscowości ${m}`;
+  if (w) return w;
+  // nazwy w liczbie mnogiej (jednowyrazowe): Czarnowąsy → w Czarnowąsach, Białobrzegi → w Białobrzegach, Suwałki → w Suwałkach
+  if (!/\s|-/.test(m) && /([^aeioui]y|[gk]i)$/.test(m) && m.length > 5) return we(m.slice(0, -1) + "ach");
+  return null;
+}
+/** Dopełniacz (null = niepewne). */
+export function dopMiejscowosci(m: string): string | null {
+  const r = ruchome(m); if (r) return r.d;
+  return NIEPEWNE.test(m) ? null : dopMiasta(m);
+}
+/** Miejscownik z przyimkiem: „w Krakowie”, „we Wrocławiu”, „w Ozimku”; niepewne → „w miejscowości X”. */
+export function wMiejscowosci(m: string): string {
+  return wMiesciePewny(m) ?? `w miejscowości ${m}`;
 }
 /** Dopełniacz z przyimkiem „z/ze”: „z Opola”, „ze Szczecina”, „z miejscowości Brzeg”. */
 export function zMiejscowosci(m: string): string {
-  const d = NIEPEWNE.test(m) ? null : dopMiasta(m);
+  const d = dopMiejscowosci(m);
   return d ? zZe(d) : `z miejscowości ${m}`;
 }
 /** Dopełniacz z przyimkiem „do”: „do Nysy”, „do miejscowości Brzeg”. */
 export function doMiejscowosci(m: string): string {
-  const d = NIEPEWNE.test(m) ? null : dopMiasta(m);
+  const d = dopMiejscowosci(m);
   return d ? `do ${d}` : `do miejscowości ${m}`;
-}
-/** Sam dopełniacz albo null (do konstrukcji „mieszkańcy Opola”). */
-export function dopMiejscowosci(m: string): string | null {
-  return NIEPEWNE.test(m) ? null : dopMiasta(m);
 }

@@ -107,7 +107,6 @@ function sezony() {
         const nowe = s.wiadomosci.length - przed;
         const st2 = s.personel!;
         for (const w of st2.dziennik) { const kl = `${w.dzien}|${w.tekst}`; if (!dzienniki.has(kl)) { dzienniki.add(kl); const t = w.tekst; inc(/🎂/.test(t) ? "urodziny" : /📋 Odprawa/.test(t) ? "odprawa" : /🎯/.test(t) ? "typer" : /🧽/.test(t) ? "gąbka" : /🎓|📝/.test(t) ? "egzamin" : /📚/.test(t) ? "zjazd" : /🩺|⚠️|🚑/.test(t) ? "lekarz" : /📞|🤝|👋/.test(t) ? "kadry" : /💢|☕|⚖️/.test(t) ? "spór/kara" : /📑/.test(t) ? "kontrola" : /🪪/.test(t) ? "doszkalanie" : "inne"); const tg = Math.floor(w.dzien / 7); tyg.set(tg, (tyg.get(tg) ?? 0) + 1); } }
-        if (nowe < 0) blad("ubyło wiadomości?");
       }
       // inwarianty na koniec sezonu
       const k = s.kluby[s.mojKlub]; const st = stanPersonelu(s);

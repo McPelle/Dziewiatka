@@ -28,6 +28,10 @@ const SLOWNIK: Record<string, [string, string]> = {
   Mamry: ["Mamr", "Mamrami"], Talent: ["Talentu", "Talentem"], Progres: ["Progresu", "Progresem"], Gol: ["Gola", "Golem"], Junior: ["Juniora", "Juniorem"],
   Supraśl: ["Supraśla", "Supraślem"], Bug: ["Bugu", "Bugiem"], San: ["Sanu", "Sanem"], Wisłok: ["Wisłoka", "Wisłokiem"], Tanew: ["Tanwi", "Tanwią"], Wieprz: ["Wieprza", "Wieprzem"], Legion: ["Legionu", "Legionem"], Ner: ["Neru", "Nerem"], Świt: ["Świtu", "Świtem"], Granat: ["Granatu", "Granatem"],
   Tatry: ["Tatr", "Tatrami"], Beskid: ["Beskidu", "Beskidem"], Pomorze: ["Pomorza", "Pomorzem"], Mazur: ["Mazura", "Mazurem"], Zawisza: ["Zawiszy", "Zawiszą"],
+  // Audyt 2026: nazwy, które wzorzec pomijał (końcówka -ina jak przymiotnik, liczba mnoga)
+  Carina: ["Cariny", "Cariną"], Szombierki: ["Szombierek", "Szombierkami"], Wigry: ["Wigier", "Wigrami"], Żubry: ["Żubrów", "Żubrami"],
+  Orły: ["Orłów", "Orłami"], Sokoły: ["Sokołów", "Sokołami"], Lwy: ["Lwów", "Lwami"], Wilki: ["Wilków", "Wilkami"], Rysie: ["Rysiów", "Rysiami"],
+  Concordia: ["Concordii", "Concordią"], Kamionka: ["Kamionki", "Kamionką"], Szczakowianka: ["Szczakowianki", "Szczakowianką"],
 };
 
 const PRZYMIOTNIKI = new Set(["Nowa", "Stara", "Wielka", "Mała", "Biała", "Czarna", "Zielona", "Górna", "Dolna", "Polska", "Złota", "Wola", "Ruda", "Rawa", "Nowy", "Stary"]);
@@ -149,3 +153,11 @@ export const bierOsoby = (o: Osoba) => o.kraj && o.kraj !== "Polska" ? `${o.imie
 export const imieINazwisko = (o: { imie?: string | null; nazwisko?: string | null }): string => [o.imie, o.nazwisko].filter(Boolean).join(" ");
 /** „J. Kowalski”; pseudonim bez inicjału („Josema”, nie „undefined. Josema”). */
 export const inicjalINazwisko = (o: { imie?: string | null; nazwisko?: string | null }): string => (o.imie ? `${o.imie[0]}. ${o.nazwisko ?? ""}`.trim() : o.nazwisko ?? "");
+
+/** Biernik nazwy klubu („pokonał Swornicę Czarnowąsy”, „Legię Warszawa”): pewny tylko dla rdzeni żeńskich na -a (odmienianych w narzędniku na -ą);
+ *  męskie i mnogie zostają w mianowniku („pokonał Raków”, „Wigry”) — bezpieczniej niż „Rakowa”. */
+export const bierKlubu = (nazwa: string): string => {
+  const [w, ...r] = nazwa.split(" ");
+  if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+a$/.test(w) && narzKlubu(nazwa).split(" ")[0].endsWith("ą")) return [w.slice(0, -1) + "ę", ...r].join(" ");
+  return nazwa;
+};

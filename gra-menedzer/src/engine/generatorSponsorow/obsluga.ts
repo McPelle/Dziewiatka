@@ -156,7 +156,7 @@ export function dzialanieObslugi(s: StanGry, rodzaj: "event" | "wizyta" | "post"
     st.flagi[`wiz:${u.id}`] = dzien; r.wizyty++; zmienSat(u, 9);
     const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
     for (const z of kadra.slice(0, 3)) z.morale = Math.max(0, z.morale - 1);
-    const co = losS(s, "wizyta", sp.nazwa, dzien).z(["autografy dla pracowników", "zdjęcia do kampanii reklamowej", "spotkanie z dziećmi pracowników", "sesja do kalendarza firmy", "otwarcie nowego oddziału"]);
+    const co = u.branza === "samorzad" ? losS(s, "wizyta", sp.nazwa, dzien).z(["spotkanie z wójtem i radnymi", "zajęcia z dziećmi w szkole gminnej", "udział w gminnym festynie"]) : losS(s, "wizyta", sp.nazwa, dzien).z(["autografy dla pracowników", "zdjęcia do kampanii reklamowej", "spotkanie z dziećmi pracowników", "sesja do kalendarza firmy", "otwarcie nowego oddziału"]);
     wiad(s, `📸 Trzech zawodników odwiedziło ${sp.nazwa}: ${co}. Sponsor zachwycony, w szatni lekki pomruk („znowu po treningu?”).`);
     return `Wizyta u ${sp.nazwa}: ${co}.`;
   }

@@ -7,8 +7,9 @@
 // Szczebel decyduje o mediach: Ekstraklasa — ogólnopolskie, IV liga — regionalne, klasy A–C — powiatowe/gminne.
 import { dziennikarzeKlubu, type Dziennikarz } from "../generatorRozmow/konferencja";
 import { odm } from "../losuj";
-import { nazwiskoP, wMiescie } from "../generatorRozmow/odmiana";
-import { dopKlubu, narzKlubu, zKlubem, zZe, imieINazwisko } from "../odmiana";
+import { nazwiskoP } from "../generatorRozmow/odmiana";
+import { wMiesciePewny as wMiescie } from "../audyt2026/miejsce";
+import { dopKlubu, narzKlubu, zKlubem, zZe, imieINazwisko, bierKlubu } from "../odmiana";
 import { tabelaLigi } from "../swiat";
 import type { StanGry, Wynik } from "../types";
 import { czy, hasz, losZ, wez, zdanie, type Los } from "./los";
@@ -119,7 +120,7 @@ export function relacjaPoMeczu(s: StanGry, w: Wynik, derby: string | null): Arty
     roz <= -3 ? "blamaz" : "porazka";
   const tytul = fill(wez(r, TYTULY[kat]), m);
   const strzelcy = [...pb.strz].map(([id, n]) => `${nazw(s, id)}${n > 1 ? ` ×${n}` : ""}`).filter(Boolean);
-  const lead = `${derby ? `${derby}! ` : ""}${dom ? "Na własnym stadionie" : "Na wyjeździe"} ${moj.nazwa} ${roz > 0 ? `pokonał ${ryw}` : `${roz < 0 ? "przegrał" : "zremisował"} ${zKlubem(ryw)}`} ${my}:${oni}.` +
+  const lead = `${derby ? `${derby}! ` : ""}${dom ? "Na własnym stadionie" : "Na wyjeździe"} ${moj.nazwa} ${roz > 0 ? `pokonał ${bierKlubu(ryw)}` : `${roz < 0 ? "przegrał" : "zremisował"} ${zKlubem(ryw)}`} ${my}:${oni}.` +
     (strzelcy.length ? ` Bramki dla naszych: ${strzelcy.join(", ")}.` : "") +
     (gwiazda ? ` Najlepszy na boisku: ${nz(s, gwiazda.id)} (nota ${gwiazda.ocenaMeczu?.toFixed(1).replace(".", ",")}).` : "");
   const tresc: string[] = [];

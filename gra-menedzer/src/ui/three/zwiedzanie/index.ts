@@ -24,7 +24,7 @@ export interface ApiZwiedzania {
 }
 export interface Zwiedzanie { api: ApiZwiedzania; aktualizuj: (dt: number, t: number) => void; wRuchu: () => boolean; zwolnij: () => void }
 
-const NAZWA_WZORU: Record<string, string> = { pasy: "pasy", kratka: "kratka", kola: "koła", ukos: "ukos", brak: "bez wzoru" };
+const NAZWA_WZORU: Record<string, string> = { pasy: "pasy", kratka: "kratka", kola: "koła", ukos: "ukos", brak: "bez wzoru", szachownica: "szachownica", romby: "romby", pasyWzdluz: "pasy wzdłuż" };
 
 export function uruchomZwiedzanie(a: {
   cam: THREE.PerspectiveCamera; el: HTMLElement; scena: THREE.Scene; stad: Stadion3D; swiatla: SwiatlaSceny; klub: Klub; s: StanGry | null;

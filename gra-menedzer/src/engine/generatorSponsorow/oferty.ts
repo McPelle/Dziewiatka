@@ -34,6 +34,7 @@ const SLOWA_BRANZ: [RegExp, KodBranzy][] = [
 ];
 /** Branża z nazwy (dla umów bez warunków — stare zapisy, umowy z innych modułów). */
 export function branzaZNazwy(nazwa: string, typ: SponsorTyp): KodBranzy {
+  if ((typ === "producent" || typ === "techniczny") && !/\s/.test(nazwa)) return "odziezSportowa";
   for (const [re, b] of SLOWA_BRANZ) if (re.test(nazwa)) return b;
   if (typ === "producent" || typ === "techniczny") return "odziezSportowa";
   if (typ === "bukmacher") return "bukmacher";
@@ -83,7 +84,8 @@ function barterDla(los: Los, typ: SponsorTyp, branza: KodBranzy, sz: SzczebelSpo
   else if (branza === "paliwa") r = "paliwo";
   else if (branza === "gastronomia" || branza === "piekarnia") r = sz === "klasaB" || sz === "klasaA" ? "herbata" : "catering";
   else if (branza === "budownictwo") r = "materialy";
-  else if (czysty || los.szansa(sz === "ekstraklasa" || sz === "liga1" ? 0.08 : sz === "liga2" || sz === "liga3" ? 0.25 : 0.45)) r = los.z(["paliwo", "catering", "drukProgramu", "sprzet", "materialy"] as RodzajBarteru[]);
+  else if (czysty || los.szansa(sz === "ekstraklasa" || sz === "liga1" ? 0.08 : sz === "liga2" || sz === "liga3" ? 0.25 : 0.45))
+    r = los.z((["finanse", "ubezpieczenia", "it", "telekom", "edukacja", "media"].includes(branza) ? ["drukProgramu", "sprzet"] : branza === "logistyka" ? ["bus", "paliwo"] : branza === "handel" || branza === "spozywcza" ? ["catering", "woda", "sprzet"] : ["paliwo", "drukProgramu", "sprzet", "materialy"]) as RodzajBarteru[]);
   if (!r) return undefined;
   const [, gmax] = WIDELKI_GLOWNY[sz];
   const baza = czysty ? Math.max(300, gmax * (0.05 + los.f() * 0.15)) : Math.max(200, kwota * (0.1 + los.f() * 0.35));

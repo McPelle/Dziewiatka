@@ -925,7 +925,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     let przebitka: Przebitka | null = null; // „trener”: zbliżenie na trenera przy linii (gol, zmiana, kartka) — twarz ze zdjęcia gracza (src/ui/wizerunek)
     // obraz TV: powtórka z kilku ujęć (każde odtwarza akcję od nowa: zza bramki, niska kamera „szynowa” przy linii, obrotowa z bliska),
     // reakcje zawodników i ławki na zmarnowaną okazję (ręce na głowie)
-    let ujPowt: { kam: "bramka" | "szyna" | "powtObrot"; od: number; tempo: number }[] = [], ujI = 0, ujStop = 0, powtTempo = 0.5;
+    let ujPowt: { kam: "bramka" | "szyna" | "powtObrot" | "odwrotna" | "pajak"; od: number; tempo: number }[] = [], ujI = 0, ujStop = 0, powtTempo = 0.5;
     let okazjaT = 0, okazjaSd: "dom" | "gosc" = "dom", okazjaX = 0;
     // powtórka na żądanie (przycisk / skróty): zapamiętany stan meczu, przywracany po odtworzeniu
     let powtAkcji: { segs: Seg[]; si: number; czeka: boolean; koniec: boolean; b: THREE.Vector3; konT: number; nowa?: boolean } | null = null, ostPowtId = -1;
@@ -1001,7 +1001,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       const tKon = czasGry, tPocz = Math.max(nagrBuf[((nagrN - ileNagr) % NAGR) * (4 + NAGR_P * 3)], tKon - 3.2);
       powtT0 = tPocz; powtT1 = tKon; powtT = tPocz; powtorka = (tKon - tPocz) / 0.5 + 0.8; stan.current.onPowtorka(true); rezyser = "bramka";
       if (tvObraz) { // trzy ujęcia jak w transmisji: całość zza bramki, końcówka z niskiej kamery przy linii, strzał z bliska wokół piłki
-        ujPowt = [{ kam: "bramka", od: tPocz, tempo: 0.6 }, { kam: "szyna", od: Math.max(tPocz, tKon - 1.9), tempo: 0.4 }, { kam: "powtObrot", od: Math.max(tPocz, tKon - 1.1), tempo: 0.28 }];
+        // zestaw kamer zmienia się z golem (jak realizator): A — zza bramki, przy linii, wokół piłki; B — kamera na linach nad polem karnym,
+        // ujęcie odwrotne zza strzelca, zza bramki; C — zza bramki, odwrotne, przy linii
+        const zest = (m.gd + m.gg) % 3, k1 = Math.max(tPocz, tKon - 1.9), k2 = Math.max(tPocz, tKon - 1.1);
+        ujPowt = zest === 1 ? [{ kam: "pajak", od: tPocz, tempo: 0.6 }, { kam: "odwrotna", od: k1, tempo: 0.4 }, { kam: "bramka", od: k2, tempo: 0.3 }]
+          : zest === 2 ? [{ kam: "bramka", od: tPocz, tempo: 0.6 }, { kam: "odwrotna", od: k1, tempo: 0.35 }, { kam: "szyna", od: k2, tempo: 0.3 }]
+          : [{ kam: "bramka", od: tPocz, tempo: 0.6 }, { kam: "szyna", od: k1, tempo: 0.4 }, { kam: "powtObrot", od: k2, tempo: 0.28 }];
         ujI = 0; ujStop = 0; powtorka = 99; obiektyw?.plansza(); obiektyw?.grafika("POWTÓRKA · KAMERA 1");
       }
       return true;
@@ -1107,7 +1112,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const _kamD: [number, number, number] = [0, 0, 0], _celD: [number, number, number] = [0, 0, 0]; // dźwięk przestrzenny (bez alokacji co klatkę)
     const _rozm = new THREE.Vector2(), _ruchK = new THREE.Vector2(), _srodekPop = new THREE.Vector3(), _ndc = new THREE.Vector3(); let trybPop = "", camPop = new THREE.Vector3(), srodekOk = false;
     // start auto-jakości: telefon od poziomu 2 (bez szarpania pierwszych sekund), komputer od 3; studio może wymusić poziom
-    const telefon = typeof navigator !== "undefined" && /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? "");
+    // telefon/tablet: UA albo iPadOS (Safari przedstawia się jak Mac — rozpoznanie po ekranie dotykowym)
+    const telefon = typeof navigator !== "undefined" && (/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? "") || (/Macintosh/.test(navigator.userAgent ?? "") && (navigator.maxTouchPoints ?? 0) > 1));
     let ostatni = performance.now(), raf = 0, fpsAcc = 0, fpsN = 0, jakosc = studio?.jakosc ?? (tvObraz && telefon ? 2 : 3), klatkaNr = 0, widac = true, zapisKlatki: (t: number) => void = () => undefined;
     const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { widac = w[0]?.isIntersecting ?? true; }) : null; obs?.observe(el);
     // limit klatek na telefonie: gdy auto-jakość zeszła do poziomu ≤ 1 (telefon nie wyrabia 60), równe 30 kl./s zamiast szarpanych 35–45 —
@@ -1859,7 +1865,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       const skokKam = cam.position.distanceToSquared(ostKamLod) > 64; if (skokKam) ostKamLod.copy(cam.position);
       if (klatkaNr % 2 === 0 || skokKam) { const prog2 = 0;
         // mnożnik progu: tryb lekki i niska jakość — wcześniejsze przejście na sylwetki (mniej wywołań rysowania na iPhonie)
-        const mn = (ust.lekka ? 0.75 : 1) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.62); void prog2;
+        // telefon: sztab, fotoreporterzy i chłopcy od piłek wcześniej (×0,85); zawodnicy bez zmian (sylwetka widoczna w kadrze TV)
+        const mn = (ust.lekka ? 0.75 : 1) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.62) * (telefon && !studio ? 0.85 : 1); void prog2;
         for (const x of sylwetki) { const dal = x.p.g.visible && x.p.g.position.distanceToSquared(cam.position) > (x.d * (x.d >= 90 ? Math.max(0.8, mn) : mn)) ** 2 && powtorka <= 0; x.s.visible = dal; if (x.p.rig) x.p.rig.korzen.visible = !dal; } }
       // rezerwowi siedzą na ławce przez cały mecz (także w tunelu, celebracji i powtórce)
       // fotoreporterzy: aparat przy oku, gdy akcja zbliża się do ich bramki; chłopcy od piłek podają piłkę przy aucie; sztab przy ławce
@@ -1947,7 +1954,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       // zbliżenie dopiero przy samym strzale (ostatni odcinek do bramki) i chwilę po nim
       if (sgK && sgK.strzal && !czekaNaKrok && sgK.t > 0) { rezyser = "blisko"; zblizenieT = 2.5; }
       if (stan.current.kamera === "auto" && rezyser === "blisko" && zblizenieT <= 0 && celebracja <= 0 && powtorka <= 0) rezyser = "tv";
-      let tryb: Kamera | "powtObrot" | "szyna" | "lawkaTV" | "trybunaTV" = stan.current.kamera === "auto" ? (celebracja > 0 ? "blisko" : rezyser) : stan.current.kamera;
+      let tryb: Kamera | "powtObrot" | "szyna" | "lawkaTV" | "trybunaTV" | "odwrotna" | "pajak" = stan.current.kamera === "auto" ? (celebracja > 0 ? "blisko" : rezyser) : stan.current.kamera;
       if (powtorka > 0 && ujPowt.length) tryb = ujPowt[ujI].kam;
       else if (powtorka > 0) tryb = powtT1 > powtT0 && (powtT - powtT0) / (powtT1 - powtT0) > 0.55 ? "powtObrot" : "bramka"; // powtórka z dwóch ujęć: zza bramki, potem obrotowa
       const bx = pilka.position.x, bz = pilka.position.z;
@@ -1987,6 +1994,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       else if (tryb === "bramka") { const sd = Math.sign(bx || 1); camPoz.set(sd * (DL / 2 + 20), 12, bz * 0.3 + 12); camCel.set(bx * 0.8, 1, bz * 0.6); } // ponad tablicą wyników za bramką
       else if (tryb === "obrot") { camPoz.set(bx + Math.cos(katObr) * 16, wysObr, bz + Math.sin(katObr) * 16); camCel.set(bx, 0.8, bz); }
+      else if (tryb === "odwrotna") { // ujęcie odwrotne: zza pleców strzelca, nisko, w stronę bramki (teleobiektyw)
+        const sdB = Math.sign(bx || 1), sp0 = strzelec ? postacie.get(strzelec)?.g.position : undefined, ox = sp0 ? sp0.x : bx - sdB * 4, oz = sp0 ? sp0.z : bz;
+        const dx = sdB * DL / 2 - ox, dz = -oz, L = Math.hypot(dx, dz) || 1; camPoz.set(ox - (dx / L) * 7, 1.9, oz - (dz / L) * 7 + 0.8); camCel.set(sdB * DL / 2, 1.1, oz * 0.3); }
+      else if (tryb === "pajak") { const sdB = Math.sign(bx || 1); camPoz.set(bx - sdB * 7, 15, bz * 0.7 + 6); camCel.set(bx + sdB * 3, 0.5, bz); } // kamera na linach nad polem karnym
       else if (tryb === "szyna") { camPoz.set(bx - Math.sign(bx || 1) * 8, 1.25, SZ / 2 + 2.4); camCel.set(bx, 0.9, bz); } // niska kamera przy linii bocznej (teleobiektyw)
       else if (tryb === "zawodnik") { // kamera zawodnika: z perspektywy piłkarza na boisku najbliżej piłki, patrzy na piłkę
         let best: Postac | null = null, bd = 1e9; for (const u of ukladCache) { const p = postacie.get(u.id); if (!p || !p.g.visible) continue; const d = (p.g.position.x - bx) ** 2 + (p.g.position.z - bz) ** 2; if (d < bd) { bd = d; best = p; } }
@@ -1997,11 +2008,11 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       else if (tryb === "gora") { camPoz.set(bx * 0.4, 105, 18); camCel.set(bx * 0.4, 0, 0); }
       else { camPoz.set(bx - Math.sign(bx || 1) * 12, 10, bz + 19); camCel.set(bx, 1, bz); }
-      const fovInny = tryb === "szyna" ? 19 : tryb === "lawkaTV" || tryb === "trybunaTV" ? 28 : 34;
+      const fovInny = tryb === "szyna" ? 19 : tryb === "odwrotna" ? 24 : tryb === "pajak" ? 40 : tryb === "lawkaTV" || tryb === "trybunaTV" ? 28 : 34;
       if (tryb !== "tv" && tryb !== "auto" && Math.abs(cam.fov - fovInny) > 0.05) { cam.fov += (fovInny - cam.fov) * Math.min(1, dtReal * (tryb === "szyna" ? 8 : 3)); cam.updateProjectionMatrix(); }
       // cięcie (nowe ujęcie): kamera od razu na miejscu, bez „przelotu” przez boisko
-      const ciecie = losCiecie || tvObraz && tryb !== trybPop && trybPop !== "" && (tryb === "szyna" || tryb === "lawkaTV" || tryb === "trybunaTV" || tryb === "powtObrot" || trybPop === "lawkaTV" || trybPop === "trybunaTV" || (powtorka > 0 && tryb === "bramka"));
-      if (ciecie) { losCiecie = false; cam.position.copy(camPoz); celKamery.copy(camCel); if (tryb === "szyna") { cam.fov = 19; cam.updateProjectionMatrix(); } obiektyw?.ciecie(); srodekOk = false; }
+      const ciecie = losCiecie || tvObraz && tryb !== trybPop && trybPop !== "" && (tryb === "szyna" || tryb === "lawkaTV" || tryb === "trybunaTV" || tryb === "powtObrot" || tryb === "odwrotna" || tryb === "pajak" || trybPop === "lawkaTV" || trybPop === "trybunaTV" || (powtorka > 0 && tryb === "bramka"));
+      if (ciecie) { losCiecie = false; cam.position.copy(camPoz); celKamery.copy(camCel); if (tryb === "szyna" || tryb === "odwrotna" || tryb === "pajak") { cam.fov = fovInny; cam.updateProjectionMatrix(); } obiektyw?.ciecie(); srodekOk = false; }
       trybPop = tryb;
       if (debugKam) { debugKam.t -= dtReal; camPoz.copy(debugKam.poz); camCel.copy(debugKam.cel); cam.position.copy(camPoz); celKamery.copy(camCel); if (debugKam.t <= 0) debugKam = null; }
       // płynne prowadzenie kamery liczone z prawdziwego czasu (niezależne od liczby klatek)
@@ -2009,7 +2020,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       celKamery.lerp(camCel, 1 - Math.exp(-dtReal * 5));
       cam.lookAt(celKamery);
       // głębia ostrości: powtórka, a w obrazie TV także zbliżenia i przebitki (drugi przebieg sceny — tylko najwyższa jakość)
-      const zblizenie = tryb === "blisko" || tryb === "szyna" || tryb === "lawkaTV" || tryb === "trybunaTV" || tryb === "powtObrot";
+      const zblizenie = tryb === "blisko" || tryb === "szyna" || tryb === "lawkaTV" || tryb === "trybunaTV" || tryb === "powtObrot" || tryb === "odwrotna";
       bokeh.enabled = jakosc >= 3 && (powtorka > 0 || (tvObraz && zblizenie && celebracja > 0));
       if (bokeh.enabled) { const u = bokeh.uniforms as any; u.focus.value = cam.position.distanceTo(tryb === "lawkaTV" || tryb === "trybunaTV" ? celKamery : pilka.position); u.aperture.value = tryb === "szyna" ? 0.0003 : 0.00012; }
       // obraz TV: kaskada cieni wokół kadru, ruch kamery na ekranie (rozmycie panoramy), czas obiektywu
@@ -2094,7 +2105,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       scena.traverse((o) => { const c = o as THREE.Mesh; const P = (c.geometry as THREE.CircleGeometry | undefined)?.parameters; if (c.isMesh && c.geometry?.type === "CircleGeometry" && P?.radius === 0.42 && (c.material as THREE.MeshBasicMaterial).color?.getHex() === 0) krazki.push(c); });
       for (const c of krazki) { let szk = false; c.parent?.traverse((x) => { if ((x as THREE.SkinnedMesh).isSkinnedMesh) szk = true; }); if (szk) c.visible = false; } }
     const ustawJakosc = () => {
-      ustawOszczednosc(jakosc >= 3 ? 0 : jakosc === 2 ? 0 : jakosc === 1 ? 1 : 2); // IK stóp i gęstość aktualizacji animacji wg jakości
+      // IK stóp i gęstość aktualizacji animacji wg jakości; na telefonie (iPhone/Android) dalecy zawodnicy (> 60 m) aktualizują szkielet
+      // co 3. klatkę, a 30–60 m co 2. już od jakości 2 (oszczędność CPU — skinning to główny koszt logiki na telefonach)
+      ustawOszczednosc(jakosc >= 3 ? 0 : jakosc === 2 ? (telefon && !studio ? 1 : 0) : jakosc === 1 ? 1 : 2);
       limit30 = telefon && !studio && jakosc <= 1;
       if (cienie4) cienie4.visible = jakosc >= 2;
       const pr = Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.66);

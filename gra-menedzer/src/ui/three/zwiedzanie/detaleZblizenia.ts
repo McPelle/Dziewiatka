@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { DL, SZ } from "../trybuny3d";
 import { materialMurawy, parametryMurawy, wariantKoszenia, type WzorKoszenia } from "../zasoby/murawa";
 
-const WZOR: Record<WzorKoszenia, number> = { brak: 0, pasy: 1, kratka: 2, kola: 3, ukos: 4 };
+const WZOR: Record<WzorKoszenia, number> = { brak: 0, pasy: 1, kratka: 2, kola: 3, ukos: 4, szachownica: 5, romby: 6, pasyWzdluz: 7 };
 
 const VS = `
 attribute vec3 aOff;
@@ -39,7 +39,10 @@ void main() {
   float sx = floor((wp.x + uPole.x) / szer), sz = floor((wp.y + uPole.y) / szer);
   float pas = mod(sx, 2.0);
   if (uWzor > 1.5 && uWzor < 2.5) pas = mod(sx + sz, 2.0);
-  if (uWzor > 3.5) pas = mod(floor((wp.x + wp.y) / szer), 2.0);
+  if (uWzor > 3.5 && uWzor < 4.5) pas = mod(floor((wp.x + wp.y) / szer), 2.0);
+  if (uWzor > 4.5 && uWzor < 5.5) pas = mod(sx + sz, 2.0);
+  if (uWzor > 5.5 && uWzor < 6.5) pas = mod(floor((wp.x + wp.y) / szer) + floor((wp.x - wp.y) / szer), 2.0);
+  if (uWzor > 6.5) pas = mod(floor((wp.y + uPole.y) / (2.0 * uPole.y / max(2.0, floor(uPasy * 0.5)))), 2.0);
   if (uWzor > 2.5 && uWzor < 3.5) pas = mod(floor(length(wp) / szer), 2.0);
   if (uWzor < 0.5) pas = 0.5;
   vT = p.y; vJ = r; vPas = pas; vZuz = zuz;
@@ -81,7 +84,7 @@ export function detaleZblizenia(grupa: THREE.Group, o: OpcjeDetali): DetaleZbliz
   geo.setAttribute("aOff", new THREE.InstancedBufferAttribute(off, 3)); geo.instanceCount = N;
   const kol = new THREE.Color(o.sztuczna ? "#2f7a2a" : parametryMurawy(o.poziom).kol).multiplyScalar(1.15);
   const U = { uSrodek: { value: new THREE.Vector3() }, uR: { value: R }, uCzas: { value: 0 }, uPole: { value: new THREE.Vector2(DL / 2, SZ / 2) }, uPasy: { value: ko.pasy },
-    uWzor: { value: WZOR[ko.wzor] }, uZuz: { value: o.sztuczna ? 0 : o.zuzycie }, uWys: { value: o.sztuczna ? 0.04 : 0.022 + o.poziom * 0.0055 } /* wysokość koszenia: Ekstraklasa ok. 2,5–3 cm, klasa B/C dłuższa */, uKol: { value: kol }, uSwiatlo: { value: new THREE.Color(1, 1, 1) } };
+    uWzor: { value: WZOR[ko.wzor] }, uZuz: { value: o.sztuczna ? 0 : o.zuzycie }, uWys: { value: o.sztuczna ? 0.04 : ko.wysokosc ? ko.wysokosc / 1000 : 0.022 + o.poziom * 0.0055 } /* wysokość koszenia: ze stanu murawy gracza (mm), inaczej wg ligi: Ekstraklasa ok. 2,5–3 cm, klasa B/C dłuższa */, uKol: { value: kol }, uSwiatlo: { value: new THREE.Color(1, 1, 1) } };
   const mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, side: THREE.DoubleSide });
   const trawa = new THREE.Mesh(geo, mat); trawa.frustumCulled = false; trawa.visible = false; trawa.name = "trawa-zblizenia"; trawa.userData.bezKolizji = true;
   if (!o.snieg) grupa.add(trawa);

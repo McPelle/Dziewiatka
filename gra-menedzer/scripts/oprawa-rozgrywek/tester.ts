@@ -13,7 +13,7 @@ import { rozpocznijKariere } from "../../src/engine/sezon";
 import { rozpocznijMeczNaZywo, krokMinuty } from "../../src/engine/meczNaZywo";
 import { szczebelLigi } from "../../src/engine/obsadaSedziowska";
 import { wczytajPrzynaleznosc } from "../../src/data/przynaleznosc";
-import { kontrast, oprawaRozgrywek, stanBelki, planszaOtwarcia, tabelaNaZywo, pasekKolejki, tozsamoscLigi, tozsamoscPucharuOkregowego, tozsamoscPucharuPolski, tozsamoscPucharuZpn, tozsamoscSuperpucharu, tozsamoscUefa, type TozsamoscRozgrywek } from "../../src/engine/realizmMeczu/oprawaRozgrywek";
+import { kontrast, zpnLigi, oprawaRozgrywek, stanBelki, planszaOtwarcia, tabelaNaZywo, pasekKolejki, tozsamoscLigi, tozsamoscPucharuOkregowego, tozsamoscPucharuPolski, tozsamoscPucharuZpn, tozsamoscSuperpucharu, tozsamoscUefa, type TozsamoscRozgrywek } from "../../src/engine/realizmMeczu/oprawaRozgrywek";
 import type { RundaPPOprawy } from "../../src/engine/realizmMeczu/oprawaRozgrywek/tozsamosc";
 
 const tryb = process.argv[2] ?? "wszystko";
@@ -41,7 +41,7 @@ if (tryb === "wszystko" || tryb === "katalog") {
   const ligi = new Map<string, number>();
   for (const sc of SCIEZKI) sc.ligi.forEach((l, i) => { if (!ligi.has(l.nazwa)) ligi.set(l.nazwa, i + 1); });
   const woj = new Set<string>();
-  for (const [n, p] of ligi) { const t = tozsamoscLigi(n, p); katalog.push(t); sprawdzTozsamosc(t, n); if (t.zpn) woj.add(t.zpn); if (lista) console.log(`  ${t.klucz} → ${t.nazwa} [${t.znak ?? ""}] ${t.plikLogo} ${t.zrodloBarw} ${t.paleta.tlo}/${t.paleta.akcent} ${t.styl.ksztalt}`); }
+  for (const [n, p] of ligi) for (const t of zpnLigi(n) || p <= 4 ? [tozsamoscLigi(n, p)] : Object.values(ZPN).map((z) => tozsamoscLigi(n, p, false, z))) { katalog.push(t); sprawdzTozsamosc(t, n); if (t.zpn) woj.add(t.zpn); if (lista) console.log(`  ${t.klucz} → ${t.nazwa} [${t.znak ?? ""}] ${t.plikLogo} ${t.zrodloBarw} ${t.paleta.tlo}/${t.paleta.akcent} ${t.styl.ksztalt}`); }
   spr(woj.size === 16, `ligi wojewódzkie z 16 ZPN (jest ${woj.size})`);
   // STS PP — każda runda
   for (const r of ["wstepna", "1/32", "1/16", "1/8", "1/4", "1/2", "final"] as RundaPPOprawy[]) { const t = tozsamoscPucharuPolski(r); katalog.push(t); sprawdzTozsamosc(t, `STS PP ${r}`); }
@@ -85,7 +85,7 @@ async function mecze() {
       const [d, g] = l.terminarz[0][0]; const m = rozpocznijMeczNaZywo(s, d, g);
       const o = oprawaRozgrywek(s, m); const sz = szczebelLigi(l.nazwa, l.poziom);
       const gdzie = `${woj} · ${l.nazwa}`;
-      spr(o.klucz === `liga:${l.nazwa}`, `${gdzie}: rozpoznanie ligi (${o.klucz})`);
+      spr(o.klucz.split("@")[0] === `liga:${l.nazwa}`, `${gdzie}: rozpoznanie ligi (${o.klucz})`);
       spr(!!o.plikLogo && o.zrodloBarw !== "domyslna", `${gdzie}: emblemat i barwy`);
       if (sz === "ekstraklasa") spr(o.realizacja === "tv" && o.zasady.var && o.zasady.techniczny && o.elementy.tabelaNaZywo && o.elementy.statystykiXg, `${gdzie}: pełna TV, VAR, tabela, xG`);
       if (sz === "1liga") spr(o.realizacja === "tv_lekka" && o.zasady.var, `${gdzie}: każdy mecz transmitowany, VAR`);
@@ -95,9 +95,10 @@ async function mecze() {
       if (sz === "A" || sz === "B" || sz === "C") spr(o.realizacja === "telefon" && !o.zasady.var && o.stylBelki.ksztalt === "rec", `${gdzie}: nagranie telefonem`);
       spr(o.zasady.mlodziezowcy === wymogMlodziezowca(l.poziom, s.sciezka, l.nazwa), `${gdzie}: wymóg młodzieżowca zgodny z regulaminem`);
       spr(o.zasady.var === m.var, `${gdzie}: VAR zgodny z silnikiem meczu`);
+      if (l.poziom <= 4) spr(o.zasady.zmiany === "5 zmian w maks. 3 przerwach", `${gdzie}: zmiany szczebla centralnego (${o.zasady.zmiany})`);
       for (let i = 0; i < 50; i++) krokMinuty(s, m);
       const b = stanBelki(m); spr(/^\d+'$|PRZERWA/.test(b.zegar), `${gdzie}: zegar „${b.zegar}”`);
-      const p = planszaOtwarcia(s, m, o); spr(!!p.stadion && !ZAKAZANE.test(JSON.stringify(p)), `${gdzie}: plansza otwierająca`);
+      const p = planszaOtwarcia(s, m, o); spr(!!p.stadion && !ZAKAZANE.test(JSON.stringify(p)), `${gdzie}: plansza otwierająca ${JSON.stringify(p)}`);
       if (o.elementy.tabelaNaZywo) spr(!!tabelaNaZywo(s, m)?.wiersze.length, `${gdzie}: tabela na żywo`);
       if (o.elementy.pasekKolejki) spr(!!pasekKolejki(s, m), `${gdzie}: pasek kolejki`);
       spr(JSON.stringify(oprawaRozgrywek(s, m)) === JSON.stringify(oprawaRozgrywek(s, m)), `${gdzie}: determinizm`);
@@ -108,7 +109,7 @@ async function mecze() {
   // puchary przez dispatcher (nazwy rund jak w grze)
   const s = nowaGra("Test"); rozpocznijKariere(s, s.ligi[0].kluby[0]);
   const [d, g] = [s.ligi[0].kluby[0], s.ligi[0].kluby[1]];
-  const mecz = (nazwa: string, x: object = {}) => { const m = rozpocznijMeczNaZywo(s, d, g); m.puchar = { nazwa, dogrywka: true, ...x }; return { m, o: oprawaRozgrywek(s, m) }; };
+  const mecz = (nazwa: string, x: object = {}) => { const m = rozpocznijMeczNaZywo(s, d, g); delete (m as { var?: boolean }).var; m.puchar = { nazwa, dogrywka: true, ...x }; return { m, o: oprawaRozgrywek(s, m) }; };
   for (const [i, r] of NAZWY_GLOWNY.entries()) {
     const { o } = mecz(`STS Puchar Polski — ${r}`, { dogrywka: true });
     const ocz = ["pp:wstepna", "pp:1/32", "pp:1/16", "pp:1/8", "pp:1/4", "pp:1/2", "pp:final"][i];

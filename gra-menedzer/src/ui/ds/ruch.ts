@@ -43,6 +43,10 @@ const KLATKI = `
 @keyframes dz-puls{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes dz-blysk{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @keyframes dz-pasek{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes dz-zrywanie{0%{transform:perspective(900px) translateY(0) rotateX(0) rotateZ(0);opacity:1}85%{opacity:1}100%{transform:perspective(900px) translateY(-170px) rotateX(-100deg) rotateZ(-8deg);opacity:0}}
+@keyframes dz-opadanie{from{transform:perspective(900px) translateY(-60px) rotateX(70deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes dz-zaslona{from{opacity:0}to{opacity:1}}
+@keyframes dz-obrot{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){[class*="dz-anim"]{animation:none!important}}
 `;
 let wstrzykniete = false;
@@ -54,7 +58,7 @@ export function klatkiKluczowe(): void {
   const el = document.createElement("style"); el.id = "dz-ruch"; el.textContent = KLATKI; document.head.appendChild(el);
 }
 
-export type NazwaAnimacji = "wejscie" | "wejscie-bok" | "skala" | "kartka" | "gwizdek" | "fala" | "siatka" | "puls" | "blysk" | "pasek";
+export type NazwaAnimacji = "wejscie" | "wejscie-bok" | "skala" | "kartka" | "gwizdek" | "fala" | "siatka" | "puls" | "blysk" | "pasek" | "zrywanie" | "opadanie" | "zaslona" | "obrot";
 /** Styl animacji CSS (web). `zawsze` — także w trybie lekkim (np. puls „na żywo” niosący informację). */
 export function anim(nazwa: NazwaAnimacji, o: { czas?: number; opoznienie?: number; powtorz?: boolean; krzywa?: string; zawsze?: boolean } = {}): object {
   if (!WEB) return {};

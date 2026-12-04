@@ -22,7 +22,8 @@ import { zastosujReformePkr } from "./przepisyPzpn/reformaPkr";
 import { aktualizujKronike } from "./dziennik";
 import { serwisKolejki } from "./serwisKraj";
 import { tydzienSklepu } from "./sklep";
-import { meczSklepuKibica, poDerbach } from "./sklepKibica"; // sklep kibica: stoisko w dniu meczu u siebie
+import { meczSklepuKibica, poDerbach } from "./sklepKibica";
+import { meczDomowySponsorow, przelomSezonuSponsorow } from "./generatorSponsorow/haki"; // generatorSponsorow: frekwencja/TV dla sponsorów, przełom sezonu (premie, klauzule, przedłużenia) // sklep kibica: stoisko w dniu meczu u siebie
 import { tydzienKart } from "./karty";
 import { wydarzeniaSezonowe } from "./wydarzeniaKlubu";
 import { kwartalZarzadu } from "./budzetZarzadu";
@@ -1250,6 +1251,7 @@ export function zagrajKolejke(s: StanGry) {
       }
       kd.kasa += przychodObiektow(kd.id === s.mojKlub ? { ...kd.obiekty, sklep: 0 } : kd.obiekty, widzowie); // klub gracza: pamiątki liczy sklep kibica (stoisko w dniu meczu)
       if (kd.id === s.mojKlub) try { const db = !!derbyNazwa && /Derby/.test(derbyNazwa); meczSklepuKibica(s, widzowie, db); if (db && w.gd > w.gg) poDerbach(s, true); } catch { /* sklep kibica */ }
+      if (kd.id === s.mojKlub) try { meczDomowySponsorow(s, widzowie, !!derbyNazwa, false); } catch { /* generatorSponsorow */ }
       // B3: wpływ z bramki — klub gracza wg ceny biletu, z wyłączeniem posiadaczy karnetów (zapłacili z góry na start sezonu).
       { const mojG = kd.id === s.mojKlub;
         const cena = mojG ? (s.cenaBiletu ?? 1) : 1;
@@ -2795,6 +2797,7 @@ function nowySezonWlasciwy(s: StanGry) {
 
   // Sponsorzy: usuń tych z wygasłym kontraktem, uzupełnij brakujące role (lepsze warunki po awansie).
   // (wołane jeszcze przed s.sezon++: umowa kończąca się w tym sezonie wygasa teraz, by slot od razu dostał nowego sponsora)
+  try { przelomSezonuSponsorow(s, wynik, !!s.puchar && (s.puchar.faza === "zdobyty" || s.puchar.faza === "kwalifikacja" || (s.puchar.sciezka ?? []).filter((x) => x.awans).length >= 3)); } catch { /* generatorSponsorow: premie z umów, klauzule, przedłużenia zadowolonych */ }
   const wygasli = s.sponsorzy.filter((sp) => sp.sezonDo <= s.sezon);
   for (const sp of wygasli) wiadomosc(s, `Wygasł kontrakt ze sponsorem ${sp.nazwa} — zniknął ze strojów.`);
   s.sponsorzy = s.sponsorzy.filter((sp) => sp.sezonDo > s.sezon);

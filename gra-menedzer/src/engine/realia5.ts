@@ -150,9 +150,9 @@ export function tydzienListy2b(s: StanGry, r: number, n: number): string[] {
   // #106 Sprawozdanie finansowe do KRS i urzędu skarbowego (do 30 czerwca) — obsługa biura rachunkowego.
   if (r === n - 1 && p.krs !== s.sezon) { p.krs = s.sezon; const kw = k.poziom <= 3 ? 12000 : k.poziom <= 5 ? 3000 : 900; k.kasa -= kw; out.push(`📚 Sprawozdanie finansowe za rok obrotowy złożone w KRS i urzędzie skarbowym (termin: 30 czerwca) — biuro rachunkowe: ${zl(kw)}.`); }
   // #113 Sponsor barterowy: sprzęt i stroje zamiast gotówki (niższe ligi).
-  if (r === 1 && k.poziom >= 5 && p.barter !== s.sezon && szansa(0.35)) { p.barter = s.sezon; const kw = losInt(4, 12) * 500; k.kasa += kw; out.push(`🎽 Lokalna hurtownia sportowa przekazała komplety strojów, piłki i siatki w zamian za logo na rękawku (barter) — klub oszczędza ok. ${zl(kw)}.`); }
+  if (r === 1 && k.poziom >= 5 && p.barter !== s.sezon && !s.sponsoring /* generatorSponsorow: barter w umowach */ && szansa(0.35)) { p.barter = s.sezon; const kw = losInt(4, 12) * 500; k.kasa += kw; out.push(`🎽 Lokalna hurtownia sportowa przekazała komplety strojów, piłki i siatki w zamian za logo na rękawku (barter) — klub oszczędza ok. ${zl(kw)}.`); }
   // #115 Prawa do nazwy stadionu (naming rights) od II ligi w górę.
-  if (r === 3 && k.poziom <= 3 && (!p.naming || p.naming.sezon < s.sezon - 2) && szansa(0.25)) {
+  if (r === 3 && k.poziom <= 3 && (!p.naming || p.naming.sezon < s.sezon - 2) && !s.sponsoring /* generatorSponsorow: naming = slot „stadionowy” */ && szansa(0.25)) {
     const firma = `${wybierz(["Grupa", "Bank", "Energia", "Hurtownia", "Logistyka", "Okna"])} ${k.miasto}`;
     const kwota = Math.round((k.poziom === 1 ? los(800, 2500) : k.poziom === 2 ? los(250, 700) : los(80, 220)) * 1000 / 1000) * 1000;
     p.naming = { firma, kwota, sezon: s.sezon }; k.kasa += kwota;
@@ -542,7 +542,7 @@ export function tydzienListy2j(s: StanGry, r: number, n: number): string[] {
   if (r === 0 && p.poSez !== s.sezon && ost && ost.sezon === s.sezon - 1) {
     p.poSez = s.sezon;
     // #116 Kara umowna / obniżka kwoty sponsorskiej po spadku (klauzula ligowa w umowie sponsorskiej).
-    if (ost.wynik === "spadek") { const kw = Math.round((k.poziom <= 3 ? 150000 : k.poziom <= 5 ? 15000 : 2500) / 100) * 100; k.kasa -= kw; out.push(`📉 Klauzula ligowa w umowie sponsorskiej: po spadku sponsor główny obniża kwotę na sezon o ${zl(kw)}.`); }
+    if (ost.wynik === "spadek" && !s.sponsoring) { const kw = Math.round((k.poziom <= 3 ? 150000 : k.poziom <= 5 ? 15000 : 2500) / 100) * 100; k.kasa -= kw; out.push(`📉 Klauzula ligowa w umowie sponsorskiej: po spadku sponsor główny obniża kwotę na sezon o ${zl(kw)}.`); }
     // #126 Premie za awans zapisane w kontraktach — wypłata po sezonie (zawodowcy i półprofesjonaliści).
     if (ost.wynik === "awans" || ost.wynik === "mistrz") {
       const upr = kadra.filter((x) => x.kontraktTyp !== "amator");

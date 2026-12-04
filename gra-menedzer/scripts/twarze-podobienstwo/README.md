@@ -1,0 +1,51 @@
+# Twarze na podobieństwo (bez zdjęć)
+
+Zasada użytkownika: w grze nie ma ani jednego prawdziwego zdjęcia osoby, a skrypty nie pobierają ani nie analizują zdjęć.
+Twarze prawdziwych zawodników i trenerów (Ekstraklasa, 1. i 2. Liga, trenerzy E–II, kadry Polski i sztaby PZPN,
+kadry reprezentacji rywali) są **generowane** przez awatar 3D (`src/ui/three/twarzParametry.ts` → `twarz3d.ts`,
+`twarzModelu.ts`, włosy z kart `wlosy/`, starzenie `engine/generatorStarzenia`) i tylko **przybliżane** cechami podanymi
+wprost w publicznych danych tekstowych/strukturalnych. Od III ligi w dół osoby są generowane — nie są tu ruszane.
+
+## Potok
+
+```bash
+cd gra-menedzer
+npx tsx scripts/twarze-podobienstwo/eksport_osob.ts      # 1. realne osoby z danych gry → cache/osoby.json
+python3 scripts/twarze-podobienstwo/wikidane.py [--tylko-pl] [--offline]   # 2. dopasowanie do Wikidanych → cache/wikidane.json
+python3 scripts/twarze-podobienstwo/teksty.py [--offline]  # 3. zdania o wyglądzie w artykułach pl/en → cache/teksty_trafienia.json
+#    przegląd zdań → potwierdzone.json (ręcznie; tylko jednoznaczne opisy wyglądu danej osoby)
+python3 scripts/twarze-podobienstwo/buduj.py              # 4. src/data/cechyRealnych.ts + cache/raport.json (źródło każdej cechy)
+npx tsx scripts/twarze-podobienstwo/tester.ts [--szczegoly]  # pokrycie cech, hak generatora, pamięć portretów, czas
+node scripts/twarze-podobienstwo/zrzuty.mjs [--kluby "Legia Warszawa,Lech Poznań"] [--zdanymi]   # zrzuty przed/po (scratchpad/twarze_podobienstwo)
+```
+
+Sieć: `siec.py` — uczciwy User-Agent (`DziewiatkaTwarzePodobienstwo/1.0 …`), odstępy (SPARQL 2 s, API 1 s), pamięć
+podręczna gzip w `cache/` (gitignorowana), 429/503 z krótkim `Retry-After` → czekamy, dalsze blokady → host pomijany.
+Bez Facebooka, Instagrama, Google; bez obchodzenia zabezpieczeń.
+
+## Co jest czytane (i czego nie)
+
+| cecha w grze | źródło | uwagi |
+|---|---|---|
+| wiek | dane gry (data urodzenia) | jak dotąd — generator starzenia |
+| BMI → tusza/szczupłość twarzy | wzrost i waga z danych gry (`assets/budowa-realna`, kadry rywali), uzupełnione Wikidanymi P2048/P2067 | 150–210 cm, 50–125 kg |
+| pochodzenie → rozkład karnacji | Wikidane P27 (obywatelstwa) i P1532 (kraj w sporcie), tylko kraje z innego regionu niż narodowość w grze | miejsce urodzenia samo NIE wystarcza (emigracja, repatriacja); P172 (grupa etniczna) świadomie pomijane |
+| kolor włosów, łysienie | Wikidane P1884 + zdania z artykułów (przegląd) | |
+| broda / wąsy | Wikidane P8852 + zdania z artykułów | |
+| kolor oczu | Wikidane P1340 | |
+| fryzura (dredy, afro, kok), długość | zdania z artykułów | |
+| okulary (tylko trener/sztab) | zdania z artykułów | zawodnik na boisku bez okularów |
+| tatuaże na rękach | zdania z artykułów | pole `ParametryTwarzy.tatuaze` — rysowanie na rękach modelu to hak dla agenta 3D |
+
+Nie czytamy: P18 ani żadnych plików graficznych (w `teksty.py` pliki i galerie są wycinane z wikitekstu przed analizą).
+
+## Hak w grze
+
+- `src/data/cechyRealnych.ts` (WYGENEROWANY) — `CECHY_REALNYCH[normNazwy(imię+nazwisko)]`, bez URL-i i nazw źródeł.
+  Imiennicy (ten sam klucz, inne daty urodzenia) — tylko cechy zgodne u wszystkich. Osoby generowane nigdy nie noszą
+  imienia i nazwiska realnej osoby (`engine/osobyGenerowane`), więc klucz po nazwisku jest bezpieczny.
+- `twarzParametry.ts`: `cechyRealne(o)`; cecha z danych ma pierwszeństwo, reszta z DNA. Karnacja z pochodzenia —
+  osobny strumień losowy (średnia z losowań dla narodowości i krajów pochodzenia), kształt twarzy bez zmian.
+- Pamięć portretów: `WERSJA` bez zmian. `kluczPortretu` dostaje przyrostek `|r<hasz cech>` tylko dla osób z danymi —
+  ich portrety renderują się na nowo, pozostałe zostają w IndexedDB.
+- `ustawCechyRealne(false)` — tylko narzędzia (zrzuty przed/po, tester).

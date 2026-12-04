@@ -1,6 +1,7 @@
 import { zarejestrujGlosyZeStanu } from "./glosy/stan";
 import { migrujPrzepisyPzpn } from "../engine/przepisyPzpn/typy";
 import { migrujSklepKibica } from "../engine/sklepKibica";
+import { migrujSponsoring } from "../engine/generatorSponsorow";
 import { migrujTrening } from "../engine/generatorTreningu/stan";
 import { migrujAkademie } from "../engine/akademia";
 import { migrujPersonel } from "../engine/generatorSztabu/stan";
@@ -255,6 +256,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("poprawki gracza", () => { migrujPoprawkiGracza(s); }); // poprawkiGracza: stan (sieć skautów, zaproszenia na sparingi, księga sponsorów), nazwy sponsorów bez podobieństwa do prawdziwych firm
   krok("glosy", () => { zarejestrujGlosyZeStanu(s); }); // generator głosów (ui/glosy): głos trenera gracza (własny/z DNA) i DNA własnej kadry dla mow() // generatorReprezentacji: kadry PZPN, rozgrywki i ranking (stare zapisy — stan od 1 lipca sezonu, dni do dziś po cichu)
   krok("przepisy pzpn", () => { migrujPrzepisyPzpn(s); }); // engine/przepisyPzpn: licencja, mecze przerwane, cennik, reforma PKR (stare zapisy — pusty stan)
+  krok("sponsoring", () => { migrujSponsoring(s); }); // generatorSponsorow: stan (oferty, sprawy, raporty), warunki umów, sponsor techniczny = marka sprzętu
   krok("sklep kibica", () => { migrujSklepKibica(s); }); // sklep kibica: stary sklep klubowy (szalik autorski, statystyki) → pełny fanshop (asortyment, magazyn, kanały)
   krok("trening klubowy", () => { migrujTrening(s); }); // generatorTreningu/stan.ts: plan tygodnia, monitoring obciążeń, plany indywidualne (stare zapisy — tworzony przy pierwszym dniu)
   krok("akademia klubu", () => { migrujAkademie(s); }); // engine/akademia: porządek w umowach i agentach (stare zapisy — stan tworzony przy pierwszym tygodniu)

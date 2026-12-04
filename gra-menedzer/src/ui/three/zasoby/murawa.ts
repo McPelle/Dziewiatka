@@ -1,6 +1,6 @@
 // Murawa PBR: materiał boiska (i trawy wokół) liczony w shaderze z kafelkowalnych map (scripts/generatory/murawa.py).
 // – darń na poziomie źdźbeł (albedo bez światła + normalne), dwie skale próbkowania i szum makro — bez widocznego kafla
-// – pasy koszenia: proste / kratka / koła / ukos, z POŁYSKIEM ZALEŻNYM OD KĄTA PATRZENIA (źdźbła pochylone w kierunku jazdy
+// – pasy koszenia: proste (w poprzek) / wzdłuż / kratka / szachownica / koła / ukos / romby, herb (rozeta) w kole środkowym, z POŁYSKIEM ZALEŻNYM OD KĄTA PATRZENIA (źdźbła pochylone w kierunku jazdy
 //   kosiarki: pas „od kamery” jasny, „do kamery” ciemny — zamieniają się, gdy kamera przechodzi na drugą stronę)
 // – zużycie z mapy boiska (pola bramkowe, punkt karny, środek, ścieżki liniowych), łysiny z glebą, błoto po deszczu, kałuże
 // – szron na czubkach źdźbeł, śnieg (wydeptany w polach bramkowych), sztuczna murawa z granulatem
@@ -9,8 +9,9 @@
 // Siatka: PlaneGeometry (boisko DL×SZ albo otoczenie) obrócona -90° wokół X, środek w środku boiska — współrzędne lokalne = metry.
 import * as THREE from "three";
 import { MUR_MAPA, MUR_MAPA_ZASIEG, MUR_TRAWA_A, MUR_TRAWA_N, MUR_ZIEMIA_A, MUR_ZIEMIA_N } from "./murawaDane";
+import { widokMurawyNazwy } from "../../../engine/murawa/hak";
 
-export type WzorKoszenia = "pasy" | "kratka" | "kola" | "ukos" | "brak";
+export type WzorKoszenia = "pasy" | "kratka" | "kola" | "ukos" | "brak" | "szachownica" | "romby" | "pasyWzdluz";
 export interface OpcjeMurawy {
   /** 1 = Ekstraklasa … 9 = klasa C */ poziom: number;
   wzor?: WzorKoszenia; /** liczba pasów na długości boiska */ pasy?: number;
@@ -19,6 +20,8 @@ export interface OpcjeMurawy {
   /** szron 0..1 (mroźny poranek / wieczór) */ szron?: number; snieg?: boolean; sztuczna?: boolean;
   /** rysować linie (false dla trawy wokół boiska) */ linie?: boolean; ziarno?: number;
   /** wymiary boiska w m (linie; domyślnie 105×68) */ wymiary?: [number, number];
+  /** wysokość koszenia w mm (dłuższa trawa = mocniejsze pasy, ciemniejsza darń; domyślnie 28) */ wysokosc?: number;
+  /** herb / rozeta wycięta kosiarką w kole środkowym */ logo?: boolean;
   /** tańsza ścieżka shadera (auto-jakość przy niskim FPS): jedna skala darni, mniej szumu */ proste?: boolean;
 }
 
@@ -38,7 +41,10 @@ const POZIOMY = [
 export const parametryMurawy = (poziom: number) => POZIOMY[Math.max(0, Math.min(POZIOMY.length - 1, Math.round(poziom) - 1))];
 
 /** Wzór koszenia z nazwy klubu (stały dla stadionu): wyższe ligi częściej kratka/koła, klasy A–C zwykle bez wzoru. */
-export function wariantKoszenia(nazwa: string, poziom: number): { wzor: WzorKoszenia; pasy: number } {
+// Klub gracza: wzór, pasy, wysokość i herb z jego stanu murawy (engine/murawa — wybór gracza na ekranie „Murawa”).
+export function wariantKoszenia(nazwa: string, poziom: number): { wzor: WzorKoszenia; pasy: number; wysokosc?: number; logo?: boolean } {
+  const w = (() => { try { return widokMurawyNazwy(nazwa); } catch { return null; } })();
+  if (w) return { wzor: w.wzor, pasy: w.pasy, wysokosc: w.wysokoscMm, logo: w.logo };
   let h = 2166136261; for (let i = 0; i < nazwa.length; i++) h = Math.imul(h ^ nazwa.charCodeAt(i), 16777619);
   const r = ((h >>> 0) % 1000) / 1000, r2 = ((h >>> 10) % 1000) / 1000;
   const pasy = [12, 14, 16, 18, 18, 20, 22][Math.floor(r2 * 7)];
@@ -48,7 +54,8 @@ export function wariantKoszenia(nazwa: string, poziom: number): { wzor: WzorKosz
   return { wzor: r < 0.45 ? "pasy" : r < 0.8 ? "kratka" : r < 0.92 ? "kola" : "ukos", pasy };
 }
 
-const WZORY: Record<WzorKoszenia, number> = { brak: 0, pasy: 1, kratka: 2, kola: 3, ukos: 4 };
+export const WZORY_GLSL: Record<WzorKoszenia, number> = { brak: 0, pasy: 1, kratka: 2, kola: 3, ukos: 4, szachownica: 5, romby: 6, pasyWzdluz: 7 };
+const WZORY = WZORY_GLSL;
 let _tex: Record<string, THREE.Texture> | null = null;
 function tekstury() {
   if (_tex) return _tex;
@@ -66,7 +73,7 @@ const GLSL_FUNKCJE = /* glsl */ `
 varying vec2 vMP; varying vec3 vMT; varying vec3 vMB;
 uniform sampler2D uTA; uniform sampler2D uTN; uniform sampler2D uZA; uniform sampler2D uZN; uniform sampler2D uMapa;
 uniform vec3 uKol; uniform vec2 uZasieg; uniform float uWzor, uPasy, uSheen, uSucho, uPlamy, uLys, uChwasty, uKrzywe, uFarba;
-uniform float uZuz, uMokro, uKaluze, uSzron, uSnieg, uSztuczna, uLinie, uZiarno, uProste; uniform vec2 uPol;
+uniform float uZuz, uMokro, uKaluze, uSzron, uSnieg, uSztuczna, uLinie, uZiarno, uProste, uWys, uLogo; uniform vec2 uPol;
 float mHash(vec2 p) { p = fract(p * vec2(123.34, 456.21) + uZiarno); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float mSzum(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mHash(i), mHash(i + vec2(1, 0)), f.x), mix(mHash(i + vec2(0, 1)), mHash(i + vec2(1, 1)), f.x), f.y); }
@@ -93,7 +100,14 @@ vec4 mKoszenie(vec2 p, out vec2 d2, out float s2) {
   if (uWzor > 0.5 && uWzor < 1.5) { s = sin(3.14159 * p.x / w); }
   else if (uWzor < 2.5 && uWzor > 1.5) { s = sin(3.14159 * p.x / w); s2 = sin(3.14159 * p.y / (68.0 / max(2.0, floor(uPasy * 0.6)))); d2 = vec2(1.0, 0.0); }
   else if (uWzor < 3.5 && uWzor > 2.5) { float r = length(p); s = sin(3.14159 * r / (w * 0.8)); d = r > 0.01 ? vec2(-p.y, p.x) / r : vec2(1.0, 0.0); }
-  else if (uWzor > 3.5) { s = sin(3.14159 * (p.x + p.y) * 0.7071 / w); d = vec2(0.7071, -0.7071); }
+  else if (uWzor > 3.5 && uWzor < 4.5) { s = sin(3.14159 * (p.x + p.y) * 0.7071 / w); d = vec2(0.7071, -0.7071); }
+  else if (uWzor > 4.5 && uWzor < 5.5) { // szachownica: kwadraty o boku pasa, źdźbła na przemian w dwie strony
+    float w2 = 68.0 / max(2.0, floor(68.0 / w + 0.5));
+    s = clamp(sin(3.14159 * p.x / w) * 6.0, -1.0, 1.0) * clamp(sin(3.14159 * p.y / w2) * 6.0, -1.0, 1.0); }
+  else if (uWzor > 5.5 && uWzor < 6.5) { // romby: dwa przejazdy po przekątnych
+    s = sin(3.14159 * (p.x + p.y) * 0.7071 / w); d = vec2(0.7071, -0.7071);
+    s2 = sin(3.14159 * (p.x - p.y) * 0.7071 / w); d2 = vec2(0.7071, 0.7071); }
+  else if (uWzor > 6.5) { s = sin(3.14159 * p.y / (68.0 / max(2.0, floor(uPasy * 0.5)))); d = vec2(1.0, 0.0); } // pasy wzdłuż boiska
   s = clamp(s * 6.0, -1.0, 1.0); s2 = clamp(s2 * 6.0, -1.0, 1.0); // ostre, ale wygładzone krawędzie pasów
   return vec4(s, d, 0.0);
 }
@@ -107,7 +121,7 @@ export function materialMurawy(o: OpcjeMurawy): THREE.MeshStandardMaterial {
     uKol: { value: new THREE.Color() }, uZasieg: { value: new THREE.Vector2(MUR_MAPA_ZASIEG[0], MUR_MAPA_ZASIEG[1]) },
     uWzor: { value: 1 }, uPasy: { value: 18 }, uSheen: { value: 0.1 }, uSucho: { value: 0.1 }, uPlamy: { value: 0 }, uLys: { value: 1 },
     uChwasty: { value: 0 }, uKrzywe: { value: 0 }, uFarba: { value: 0 }, uZuz: { value: 0.2 }, uMokro: { value: 0 }, uKaluze: { value: 0 },
-    uSzron: { value: 0 }, uSnieg: { value: 0 }, uSztuczna: { value: 0 }, uLinie: { value: 1 }, uZiarno: { value: 0 }, uProste: { value: 0 }, uPol: { value: new THREE.Vector2(52.5, 34) },
+    uSzron: { value: 0 }, uSnieg: { value: 0 }, uSztuczna: { value: 0 }, uLinie: { value: 1 }, uZiarno: { value: 0 }, uProste: { value: 0 }, uWys: { value: 28 }, uLogo: { value: 0 }, uPol: { value: new THREE.Vector2(52.5, 34) },
   };
   m.userData.murawa = U;
   ustawMurawe(m, o);
@@ -152,9 +166,17 @@ vec3 kierV = normalize(-vViewPosition);
 vec2 vh = vec2(dot(kierV, vMT), dot(kierV, vMB)); vh /= max(1e-4, length(vh));
 float skos = 1.0 - abs(dot(kierV, normalize(cross(vMT, vMB))));
 float sheen = ko.x * dot(ko.yz, vh) + 0.35 * ko.x;
-if (uWzor > 1.5 && uWzor < 2.5) sheen = 0.6 * sheen + 0.6 * (s2 * dot(d2, vh) + 0.35 * s2);
+if ((uWzor > 1.5 && uWzor < 2.5) || (uWzor > 5.5 && uWzor < 6.5)) sheen = 0.6 * sheen + 0.6 * (s2 * dot(d2, vh) + 0.35 * s2);
+if (uLogo > 0.5) { // rozeta wycięta w kole środkowym: źdźbła pochylone odwrotnie niż pas pod nią + obręcz
+  float rr = length(pp), aa = atan(pp.y, pp.x);
+  float ksz = 1.0 - smoothstep(-0.12, 0.12, rr - (3.4 + 1.5 * cos(5.0 * aa)));
+  float obr = 1.0 - smoothstep(0.25, 0.4, abs(rr - 6.2));
+  float mLg = max(ksz, obr) * (1.0 - smoothstep(7.0, 7.2, rr));
+  sheen = mix(sheen, -(dot(vec2(0.0, 1.0), vh) + 0.35) * 1.1, mLg); }
+float wysF = clamp(0.38 + uWys / 45.0, 0.6, 1.6); // dłuższa trawa: mocniej pochylone źdźbła, wyraźniejsze pasy
+kol *= 1.0 - clamp((uWys - 28.0) * 0.004, -0.04, 0.12); // dłuższa — ciemniejsza (więcej cienia między źdźbłami)
 float niereg = uKrzywe > 0.0 ? 0.6 + 0.8 * mSzum(pp * 0.15) : 1.0; // niższe ligi: koszone nierówno
-kol *= 1.0 + uSheen * sheen * (0.55 + 0.45 * skos) * niereg * (uSztuczna > 0.5 ? 0.0 : 1.0);
+kol *= 1.0 + uSheen * wysF * sheen * (0.55 + 0.45 * skos) * niereg * (uSztuczna > 0.5 ? 0.0 : 1.0);
 // zużycie: mapa boiska + plamistość + poszarpany brzeg (szum i źdźbła)
 vec2 mu = vec2(pp.x / uZasieg.x, pp.y / uZasieg.y) * 0.5 + 0.5;
 vec4 zm = texture2D(uMapa, mu);
@@ -235,5 +257,7 @@ export function ustawMurawe(m: THREE.Material, o: Partial<OpcjeMurawy>): void {
   if (o.linie != null) U.uLinie.value = o.linie ? 1 : 0;
   if (o.ziarno != null) U.uZiarno.value = (o.ziarno % 1000) / 1000;
   if (o.proste != null) U.uProste.value = o.proste ? 1 : 0;
+  if (o.wysokosc != null && U.uWys) U.uWys.value = o.wysokosc;
+  if (o.logo != null && U.uLogo) U.uLogo.value = o.logo ? 1 : 0;
   if (o.wymiary && U.uPol) (U.uPol.value as THREE.Vector2).set(o.wymiary[0] / 2, o.wymiary[1] / 2);
 }

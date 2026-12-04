@@ -26,11 +26,11 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
   const raport = s.raportyDni?.[0];
   const [miesiac, setMiesiac] = useState(false);
   const [sparingLive, setSparingLive] = useState<[string, string] | null>(null);
-  const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy: DzienKarty } | null>(null);
+  const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy?: DzienKarty; licz?: () => DzienKarty | null } | null>(null);
   const kand = (o.kandydaci ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !z.klubId);
   return (
     <View style={[st.karta, { borderColor: K.niebieski, borderWidth: 1 }]}>
-      {przejscie && <PrzejscieDnia stary={przejscie.stary} nowy={przejscie.nowy} onKoniec={() => setPrzejscie(null)} />}
+      {przejscie && <PrzejscieDnia stary={przejscie.stary} nowy={przejscie.nowy} licz={przejscie.licz} onKoniec={() => setPrzejscie(null)} />}
       <View style={[st.wiersz, { alignItems: "flex-start", gap: 10 }]}>
         <Text style={{ flex: 1, color: K.niebieski, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA, lineHeight: 17 }}>
           {o.rodzaj === "lato" ? "☀️ OKRES LETNI" : "❄️ PRZERWA ZIMOWA"}{"\n"}{nazwaDnia(d).toUpperCase()} {fmtData(d)}
@@ -109,8 +109,12 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
       <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => {
           const urlop = (x: typeof o) => x.dzien < x.dniUrlopu;
           const stary = { data: d, nazwa: nazwaDnia(d), ikona: urlop(o) ? "🏖" : "🏃", tytul: urlop(o) ? "Urlop" : "Przygotowania" };
-          dalejDzien(s); odswiez();
-          if (s.okres) { const n = dataOkresu(s); setPrzejscie({ stary, nowy: { data: n, nazwa: nazwaDnia(n), ikona: urlop(s.okres) ? "🏖" : "🏃", tytul: urlop(s.okres) ? `Urlop — dzień ${s.okres.dzien + 1}` : `Przygotowania — dzień ${s.okres.dzien - s.okres.dniUrlopu + 1}` } }); }
+          // kartka pojawia się od razu, dzień liczony w tle jej animacji (PrzejscieDnia → licz) — bez zamrożenia przycisku
+          setPrzejscie({ stary, licz: () => {
+            dalejDzien(s); odswiez();
+            if (!s.okres) return null;
+            const n = dataOkresu(s); return { data: n, nazwa: nazwaDnia(n), ikona: urlop(s.okres) ? "🏖" : "🏃", tytul: urlop(s.okres) ? `Urlop — dzień ${s.okres.dzien + 1}` : `Przygotowania — dzień ${s.okres.dzien - s.okres.dniUrlopu + 1}` };
+          } });
         }}>
           <Text style={st.przyciskTekst}>Dalej ›</Text>
         </Pressable>
