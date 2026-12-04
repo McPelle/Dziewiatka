@@ -516,7 +516,7 @@ export function przygotujKolejke(s: StanGry) {
     // Ręczny skład gracza: wraca co kolejkę dokładnie tak, jak go ustawiłeś; tylko niedostępni są zastępowani na swojej pozycji.
     const { sklad, zmiany } = skladZPlanu(s, s.taktyka.plan);
     s.taktyka.formacja = s.taktyka.plan.formacja; s.taktyka.sklad = sklad; s.taktyka.reczneSloty = !!s.taktyka.plan.reczneSloty && sklad.length === 11;
-    if (zmiany.length) wiadomosc(s, `🧑‍🏫 Twój skład na mecz — zastępstwa za niedostępnych (na tych samych pozycjach): ${zmiany.join("; ")}. Po meczu wraca Twoja jedenastka.`);
+    if (zmiany.length) wiadomosc(s, `🧑‍🏫 Twój skład na mecz — zastępstwa za niedostępnych (na tych samych pozycjach): ${zmiany.join("; ").replace(/\.$/, "")}. Po meczu wraca Twoja jedenastka.`);
   } else if (s.taktyka.sklad.length !== 11 || zle.length) {
     // zostaw dobrych, dopełnij automatem
     const zostaja = s.taktyka.sklad.filter((id) => !zle.includes(id));

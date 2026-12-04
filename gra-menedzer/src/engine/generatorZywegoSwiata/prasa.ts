@@ -124,7 +124,7 @@ export function relacjaPoMeczu(s: StanGry, w: Wynik, derby: string | null): Arty
   const tytul = fill(wez(r, TYTULY[kat]), m);
   const strzelcy = [...pb.strz].map(([id, n]) => `${nazw(s, id)}${n > 1 ? ` ×${n}` : ""}`).filter(Boolean);
   const lead = `${derby ? `${derby}! ` : ""}${dom ? "Na własnym stadionie" : "Na wyjeździe"} ${moj.nazwa} ${roz > 0 ? `${czKl(moj.nazwa, "pokonał", "pokonali")} ${bierKlubu(ryw)}` : `${czKl(moj.nazwa, roz < 0 ? "przegrał" : "zremisował", roz < 0 ? "przegrali" : "zremisowali")} ${zKlubem(ryw)}`} ${my}:${oni}.` +
-    (strzelcy.length ? ` Bramki dla naszych: ${strzelcy.join(", ")}.` : "") +
+    (strzelcy.length ? ` Bramki dla naszych: ${strzelcy.join(", ").replace(/\.$/, "")}.` : "") +
     (gwiazda ? ` Najlepszy na boisku: ${nz(s, gwiazda.id)} (nota ${gwiazda.ocenaMeczu?.toFixed(1).replace(".", ",")}).` : "");
   const tresc: string[] = [];
   if (pb.pierwszy) tresc.push(pb.pierwszy.nasz
