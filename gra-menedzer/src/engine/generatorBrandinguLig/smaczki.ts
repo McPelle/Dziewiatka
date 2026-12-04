@@ -6,6 +6,8 @@ import type { Naszywka, Rozgrywki } from "../generatorNaszywek/typy";
 import { zrodlo } from "../generatorNaszywek/zrodla";
 import { rokZalozenia } from "../../data/zalozenie";
 import { tabelePoprzednie } from "../generatorPucharow/centralny";
+import { tabeleArchiwum } from "../../data/archiwum/index";
+import { rokJesieni } from "../kalendarz";
 
 type S = Pick<StanGry, "sezon" | "kluby"> & { trofeaKlubow?: StanGry["trofeaKlubow"] };
 
@@ -22,7 +24,8 @@ function mistrzZArchiwum(s: S): string | undefined {
   if (Object.values(s.trofeaKlubow ?? {}).some((l) => l.some((t) => t.kod === "ekstraklasa-1" && t.sezon === s.sezon - 1))) return undefined;
   const z = pamiecMistrza.get(s); if (z && z.sezon === s.sezon) return z.id;
   let id: string | undefined;
-  try { const st = s as unknown as StanGry; if (st.ligi?.length) id = tabelePoprzednie(st, s.sezon).e[0]?.id; } catch { id = undefined; }
+  // tylko prawdziwa tabela z archiwum (sezon przed startem kariery) — bez archiwum tabelePoprzednie zgaduje kolejność z renomy
+  try { const st = s as unknown as StanGry; if (st.ligi?.length && tabeleArchiwum("centralne", rokJesieni(s.sezon) - 1).some((x) => x.poziom === 1)) id = tabelePoprzednie(st, s.sezon).e[0]?.id; } catch { id = undefined; }
   pamiecMistrza.set(s, { sezon: s.sezon, id }); return id;
 }
 /** Aktualny zdobywca STS Pucharu Polski (poprzedni sezon). */

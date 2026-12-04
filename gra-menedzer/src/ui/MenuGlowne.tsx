@@ -1,4 +1,4 @@
-import { Image, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Animated, Image, Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { mojaLiga } from "../engine/sezon";
 import { SCIEZKI } from "../data/sciezki";
@@ -14,7 +14,7 @@ import type { Klub } from "../engine/types";
 
 const KLUB_DEMO = { id: "demo", nazwa: "Dziewiątka", pojemnosc: 9000, poziom: 2, obiekty: { zadaszenie: 2, telebim: 1 }, oswietlenie: true, murawa: "naturalna", miasto: "", renoma: 0.6 } as unknown as Klub;
 import { CZCIONKA, cien, G, K, web } from "./styl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { nastepnaCiekawostka as losowaCiekawostka } from "./menu/ciekawostkiLadowania";
 import { dzwiekiWlaczone, muzykaWlaczona, startMuzyki, ustawDzwieki, ustawMuzyke } from "./muzyka";
 import { Odtwarzacz } from "./Odtwarzacz";
@@ -30,7 +30,8 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
   const [muz, setMuz] = useState(muzykaWlaczona);
   const [dzw, setDzw] = useState(dzwiekiWlaczone);
   const [odtw, setOdtw] = useState(false);
-  const { height: wys } = useWindowDimensions();
+  const { height: wys, width: szerOkna } = useWindowDimensions();
+  const [szer, setSzer] = useState(szerOkna);
   // scena tytułowa: 56% na dużych telefonach, mniej na niskich (iPhone SE) — przyciski i ustawienia mieszczą się na ekranie
   const wysSceny = Math.round(Math.min(wys * 0.46, Math.max(wys * 0.34, wys - 470)));
   const [biuro, setBiuro] = useState(() => typeof window !== "undefined" && window.localStorage?.getItem("dz_biuro") !== "0");
@@ -41,23 +42,23 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
     return () => { window.removeEventListener("pointerdown", go); clearInterval(t); }; // muzyka gra dalej w karierze
   }, []);
 
+  // Zwijana scena tytułowa: lista przycisków przewija się POD sceną (nigdy na logo). Przy przewijaniu scena odjeżdża w górę
+  // (transform), a tarcza „9” i napis płynnie maleją do niskiego paska u góry — tylko transform/opacity, bez zmian układu.
+  const H_MIN = 64;
+  const zwin = Math.max(1, wysSceny - H_MIN);
+  const hT = 132 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0], hN = 300 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0];
+  const yT = wysSceny / 2 - (hT + 8 + hN) / 2 + hT / 2, yN = yT + hT / 2 + 8 + hN / 2; // środki logo w pełnej scenie
+  const skT = Math.min(0.4, 48 / hT), skN = 0.42; // skala w pasku
+  const wT = 132 * skT, wN = 300 * skN, razem = wT + 10 + wN;
+  const yPasek = zwin + H_MIN / 2; // środek paska we współrzędnych sceny (scena przesunięta o −zwin)
+  const przew = useRef(new Animated.Value(0)).current;
+  const it = (wy: number[]) => przew.interpolate({ inputRange: [0, zwin], outputRange: wy, extrapolate: "clamp" });
+  const naPrzewin = Animated.event([{ nativeEvent: { contentOffset: { y: przew } } }], { useNativeDriver: Platform.OS !== "web" });
   return (
-    // całe menu przewija się razem ze sceną 3D (scena jako nagłówek listy) — żadna karta nie chowa się pod sceną na niskich ekranach
-    <ScrollView style={{ flex: 1, backgroundColor: K.tlo }} contentContainerStyle={{ flexGrow: 1 }}>
-      {/* SCENA TYTUŁOWA */}
-      <View style={{ height: wysSceny, borderBottomWidth: 2, borderBottomColor: K.akcent, overflow: "hidden" }}>
-        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>{Platform.OS === "web" ? (stan && biuro && grafika3D() ? <Biuro3D s={stan} klub={klub!} /> : <Stadion3DMenu s={stan} klub={stan ? klub! : KLUB_DEMO} />) : <TloStadion />}</View>
-        {/* maska góry kadru: niebo sceny 3D (niebieski pas u góry na iPhonie) przechodzi w kolor nocnego stadionu, nie w błękit */}
-        <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(5,8,14,0.35)", ...web({ backgroundColor: "transparent", backgroundImage: "linear-gradient(180deg, #05080e 0%, rgba(5,8,14,0.92) 14%, rgba(5,8,14,0.55) 30%, rgba(5,8,14,0.3) 48%, rgba(5,8,14,0.38) 100%)" }) }} />
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingTop: Platform.OS === "android" ? 20 : 0 }}>
-          {/* logo gry (Inkscape): tarcza z „9” i napis */}
-          <Image source={{ uri: LOGO_TARCZA }} style={{ width: 132, height: 132 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />
-          <Image source={{ uri: LOGO_NAPIS }} style={{ width: 300, height: 300 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], marginTop: 8 }} resizeMode="contain" />
-        </View>
-      </View>
-
-      {/* PRZYCISKI */}
-      <View style={{ padding: 18, paddingBottom: 34, flexGrow: 1, justifyContent: "center" }}>
+    <View style={{ flex: 1, backgroundColor: K.tlo, overflow: "hidden" }} onLayout={(e) => setSzer(e.nativeEvent.layout.width)}>
+      {/* PRZYCISKI — własny obszar przewijania pod sceną; górny margines = wysokość sceny */}
+      <Animated.ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: wysSceny }} onScroll={naPrzewin} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
+      <View style={{ padding: 18, paddingBottom: 34, flexGrow: 1, justifyContent: "center", ...web({ paddingBottom: "calc(34px + env(safe-area-inset-bottom, 0px))" }) }}>
         {klub ? (
           <Pressable onPress={naKontynuuj} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", opacity: pressed ? 0.96 : 1, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: "0 6px 0 #9c6a07, 0 16px 30px rgba(0,0,0,0.5), 0 0 24px rgba(255,206,71,0.35), inset 0 2px 0 rgba(255,255,255,0.75)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
             <View style={{ padding: 3 }}><Herb klub={klub} rozmiar={36} /></View>
@@ -137,6 +138,23 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
           © {new Date().getFullYear()} McPelle. All rights reserved. · A McPelle project
         </Text>
       </View>
-    </ScrollView>
+      </Animated.ScrollView>
+
+      {/* SCENA TYTUŁOWA (nad listą) */}
+      <Animated.View style={{ position: "absolute", top: 0, left: 0, right: 0, height: wysSceny, transform: [{ translateY: it([0, -zwin]) }] }}>
+        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden", borderBottomWidth: 2, borderBottomColor: K.akcent, backgroundColor: K.tlo }}>
+          <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>{Platform.OS === "web" ? (stan && biuro && grafika3D() ? <Biuro3D s={stan} klub={klub!} /> : <Stadion3DMenu s={stan} klub={stan ? klub! : KLUB_DEMO} />) : <TloStadion />}</View>
+          {/* maska góry kadru: niebo sceny 3D (niebieski pas u góry na iPhonie) przechodzi w kolor nocnego stadionu, nie w błękit */}
+          <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(5,8,14,0.35)", ...web({ backgroundColor: "transparent", backgroundImage: "linear-gradient(180deg, #05080e 0%, rgba(5,8,14,0.92) 14%, rgba(5,8,14,0.55) 30%, rgba(5,8,14,0.3) 48%, rgba(5,8,14,0.38) 100%)" }) }} />
+          {/* przyciemnienie zwiniętego paska — logo czytelne na każdej scenie */}
+          <Animated.View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: H_MIN + 20, backgroundColor: "rgba(5,8,14,0.82)", opacity: it([0, 1]) }} />
+        </View>
+        {/* logo gry (Inkscape): tarcza z „9” i napis — w pełnej scenie jedno pod drugim, w pasku obok siebie */}
+        <Animated.Image pointerEvents="none" source={{ uri: LOGO_TARCZA }} resizeMode="contain" style={{ position: "absolute", width: 132, height: hT, left: szer / 2 - 66, top: yT - hT / 2, transform: [{ translateX: it([0, -razem / 2 + wT / 2]) }, { translateY: it([0, yPasek - yT]) }, { scale: it([1, skT]) }] }} />
+        <Animated.Image pointerEvents="none" source={{ uri: LOGO_NAPIS }} resizeMode="contain" style={{ position: "absolute", width: 300, height: hN, left: szer / 2 - 150, top: yN - hN / 2, transform: [{ translateX: it([0, razem / 2 - wN / 2]) }, { translateY: it([0, yPasek - yN]) }, { scale: it([1, skN]) }] }} />
+        {/* miękkie wygaszenie górnej krawędzi listy pod sceną */}
+        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: wysSceny, height: 26, ...web({ backgroundImage: "linear-gradient(180deg, rgba(7,12,20,0.95) 0%, rgba(7,12,20,0) 100%)" }) }} />
+      </Animated.View>
+    </View>
   );
 }
