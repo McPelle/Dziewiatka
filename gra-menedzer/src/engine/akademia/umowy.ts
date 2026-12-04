@@ -110,6 +110,7 @@ export function odejsciaPoSezonie(s: StanGry, st: StanAkademii, ekw: FunkcjaEkwi
   for (const a of [...st.agenci]) {
     const z = s.zawodnicy[a.zid];
     if (!z || !k.juniorzy?.includes(z.id) || st.umowy[z.id]?.typ === "zawodowa" || a.presja < 70) continue;
+    if (losDna(haszDna(`odejscie|${a.id}|${s.sezon}`))() > (a.presja - 45) / 60) { a.presja -= 20; continue; } // rodzice jeszcze się wahają — zostaje na kolejny sezon
     if (a.zagr && z.wiek < 16) continue; // za granicę dopiero od 16 lat (UE/EOG)
     const cel = a.klub ? Object.values(s.kluby).find((c) => c.nazwa === a.klub && c.zawodnicy.length < 30) : undefined;
     if (!cel && !a.zagr) continue;

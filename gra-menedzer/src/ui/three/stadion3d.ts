@@ -14,7 +14,7 @@ import { ksztaltOgolny, ksztaltZDachami } from "./ksztaltTrybun";
 import { ksztaltStadionu } from "../../data/ksztaltyStadionow";
 import { DL, SZ, Geo, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
-import { dodajDetale, dnaStadionu, lokalneFirmy, paletaBand } from "./detaleStadionu";
+import { dodajDetale, dnaStadionu, lokalneFirmy, paletaBand, type OprawaTablicy } from "./detaleStadionu";
 import { czesciDetalu } from "./zasobyBlender";
 import { dzisiaj } from "../../engine/dzien";
 const miesiacGry = (s: StanGry | null) => { try { return s ? dzisiaj(s).data.getMonth() + 1 : 9; } catch { return 9; } };
@@ -170,7 +170,8 @@ export function bramka(strona: -1 | 1, siatka: boolean, kolorSiatki = "255,255,2
 }
 
 /** Sterowanie bandami LED (szczebel centralny): przewijanie reklam i animacja „GOOOL!” w barwach strzelców. */
-export interface Ledy { aktualizuj: (dt: number) => void; gol: (kolor: string, akcent: string, napis?: string) => void }
+export interface Ledy { aktualizuj: (dt: number) => void; gol: (kolor: string, akcent: string, napis?: string) => void;
+  /** plansza rozgrywek (oprawaRozgrywek: paleta + nazwa na belkę) — stała, bez migania, na `czas` s (wyjście drużyn, 2. połowa) */ plansza: (tlo: string, akcent: string, napis: string, czas?: number) => void }
 
 function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"]): { g: THREE.Group; ledy?: Ledy } {
   const g = new THREE.Group();
@@ -214,9 +215,18 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
   for (const sx of [-1, 1]) for (const z of [-24, -14, 14, 24]) segment(sx * (DL / 2 + 4.5), z, sx * Math.PI / 2, W - 0.2);
   if (!led || !pas || !golTex || !golCanvas) return { g };
   // rytm: reklama stoi ~5 s, potem płynnie przesuwa się na następną (0,6 s)
-  let tPas = 0, golT = 0, golKolor = "#c8102e", golAkcent = "#ffffff", golNapis = "GOOOL!";
+  let tPas = 0, golT = 0, golKolor = "#c8102e", golAkcent = "#ffffff", golNapis = "GOOOL!", plansza = false;
   const nSlot = 1 / pas.repeat.x;
+  const rysujPlansze = () => { // tło z delikatnym gradientem, pasek akcentu, nazwa rozgrywek — przewijana w pętli wzdłuż bandy
+    const x = golCanvas!.getContext("2d")!; const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, golKolor); gr.addColorStop(1, "#000000");
+    x.fillStyle = golKolor; x.fillRect(0, 0, 512, 64); x.globalAlpha = 0.35; x.fillStyle = gr; x.fillRect(0, 0, 512, 64); x.globalAlpha = 1;
+    x.fillStyle = golAkcent; x.fillRect(0, 56, 512, 8); x.fillRect(0, 0, 10, 64); x.fillRect(502, 0, 10, 64);
+    x.font = "900 34px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(golNapis, 256, 30, 470);
+    x.fillStyle = "rgba(0,0,0,0.3)"; for (let px = 0; px < 512; px += 4) x.fillRect(px, 0, 1, 64);
+    golTex!.needsUpdate = true;
+  };
   const rysujGol = (faza: number) => {
+    if (plansza) return;
     const x = golCanvas!.getContext("2d")!; const miga = Math.floor(faza * 6) % 2 === 0;
     x.fillStyle = miga ? golKolor : golAkcent; x.fillRect(0, 0, 512, 64);
     x.fillStyle = miga ? golAkcent : golKolor; x.font = "900 46px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
@@ -228,7 +238,7 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
     aktualizuj: (dt) => {
       if (golT > 0) {
         golT -= dt; rysujGol(4.5 - golT);
-        if (golT <= 0) for (const m of matyLed) { m.map = pas!; m.emissiveMap = pas!; m.needsUpdate = true; }
+        if (golT <= 0) { plansza = false; for (const m of matyLed) { m.map = pas!; m.emissiveMap = pas!; m.needsUpdate = true; } }
         return;
       }
       tPas += dt; const cykl = 5.6, slot = Math.floor(tPas / cykl), w = tPas % cykl;
@@ -236,7 +246,12 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
       pas!.offset.x = ((slot + e) % nSlot) / nSlot;
     },
     gol: (kolor, akcent, napis = "GOOOL!") => {
-      golKolor = kolor; golAkcent = akcent; golNapis = napis; golT = 4.5; rysujGol(0);
+      plansza = false; golKolor = kolor; golAkcent = akcent; golNapis = napis; golT = 4.5; rysujGol(0);
+      for (const m of matyLed) { m.map = golTex!; m.emissiveMap = golTex!; m.needsUpdate = true; }
+    },
+    plansza: (tlo, akcent, napis, czas = 8) => {
+      if (golT > 0 && !plansza) return; // nie przerywa animacji gola
+      plansza = true; golKolor = tlo; golAkcent = akcent; golNapis = napis; golT = czas; rysujPlansze();
       for (const m of matyLed) { m.map = golTex!; m.emissiveMap = golTex!; m.needsUpdate = true; }
     },
   };
@@ -317,7 +332,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vColor * 0.95, vGosc * (0.25 + 0.5 * mk
 /** Obrys miejsc trybuny (wszystkie krzesełka, nie tylko zajęte) — do ustawiania opraw, transparentów i sektorówek na kibicach. */
 export interface ObrysTrybuny { klucz: string; min: THREE.Vector3; max: THREE.Vector3; srX: number; srZ: number }
 export interface Stadion3D { /** obrysy trybun z miejscami (S, N, W, E, narożniki…) */ obrysy?: ObrysTrybuny[]; grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number, r?: ReakcjeTrybun) => void; ledy?: Ledy; goscieDiag?: string[];
-  /** tablica wyników (skróty drużyn, wynik, minuta) — przerysowywana tylko przy zmianie */ tablica?: (dom: string, gosc: string, gd: number, gg: number, min: number, karne?: string) => void;
+  /** tablica wyników (skróty drużyn, wynik, minuta) — przerysowywana tylko przy zmianie */ tablica?: (dom: string, gosc: string, gd: number, gg: number, min: number, karne?: string, oprawa?: OprawaTablicy) => void;
   /** fala meksykańska (0 = brak, 1 = pełna), latarki telefonów, wychodzenie kibiców (ułamek, który wyszedł) */ fala?: (sila: number) => void; latarki?: (wl: boolean) => void; kibiceWychodza?: (ulamek: number) => void }
 
 /** R35: zużycie murawy z liczby meczów rozegranych na tym boisku w sezonie (gospodarz w lidze), pory roku i pogody — zamiast

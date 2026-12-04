@@ -198,7 +198,7 @@ export function sciezkaRozwoju(s: StanGry, z: Zawodnik, st?: StanAkademii): Etap
   out.push({ ikona: "🎉", tytul: "Debiut w seniorach", opis: deb ? `${lata(deb[0])}, w wieku ${deb[2]} lat` : z.wiek >= 16 ? "uprawniony do gry w seniorach" : "od 16 lat (15 — wyjątkowo, za zgodą lekarza i rodziców)", stan: deb ? "zrobione" : "przed" });
   const ml = jestMlodziezowcem(z);
   out.push({ ikona: "🧒", tytul: "Młodzieżowiec", opis: ml ? "liczy się do wymogu młodzieżowca — atut przy ustalaniu składu" : "status młodzieżowca już za nim", stan: ml ? (wPierwszej ? "teraz" : "przed") : "zrobione" });
-  out.push({ ikona: "⭐", tytul: "Pierwsza drużyna", opis: wPierwszej ? `${z.mecze ?? 0} meczów w sezonie` : z.klubId && z.klubId !== s.mojKlub && !z.juniorMacierzysty ? `dziś: ${k?.nazwa ?? "inny klub"}` : "cel szkolenia", stan: wPierwszej ? "teraz" : z.klubId && z.klubId !== s.mojKlub && !z.juniorMacierzysty ? "zrobione" : "przed" });
+  out.push({ ikona: "⭐", tytul: "Pierwsza drużyna", opis: wPierwszej ? `${odm(z.mecze ?? 0, "mecz", "mecze", "meczów")} w sezonie` : z.klubId && z.klubId !== s.mojKlub && !z.juniorMacierzysty ? `dziś: ${k?.nazwa ?? "inny klub"}` : "cel szkolenia", stan: wPierwszej ? "teraz" : z.klubId && z.klubId !== s.mojKlub && !z.juniorMacierzysty ? "zrobione" : "przed" });
   return out;
 }
 

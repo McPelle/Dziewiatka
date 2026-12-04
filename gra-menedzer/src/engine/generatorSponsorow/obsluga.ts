@@ -50,8 +50,8 @@ export function celSatysfakcji(s: StanGry, sp: Sponsor): { cel: number; skladnik
   sk.push(["nastroje kibiców", Math.max(-8, Math.round(((s.zaufanieKibicow ?? 60) - 60) / 6))]);
   if (centralny(sz)) sk.push(["transmisje TV", sz === "ekstraklasa" ? 6 : 3]);
   const r = realizacja(s, sp);
-  const miesiac = Math.max(1, Math.min(10, Math.round((st.flagi.miesiacSezonu ?? 1))));
-  if (u.wymogi.socialMies > 0) sk.push(["posty w mediach klubu", Math.round(Math.max(-10, Math.min(6, (r.posty / (u.wymogi.socialMies * miesiac) - 1) * 15)))]);
+  const miesiac = Math.min(10, st.flagi.miesiacSezonu ?? 0);
+  if (u.wymogi.socialMies > 0 && miesiac >= 1) sk.push(["posty w mediach klubu", Math.round(Math.max(-10, Math.min(6, (r.posty / (u.wymogi.socialMies * miesiac) - 1) * 15)))]);
   if (u.wymogi.lozaVip > 0 && !(k.obiekty?.loze ?? 0)) sk.push(["brak loży VIP", -8]);
   if (st.obsluga === "premium") sk.push(["obsługa premium", 6]); else if (st.obsluga === "minimalna") sk.push(["obsługa minimalna", -7]);
   if ((st.flagi.skandal ?? 0) > 0) sk.push(["afery wokół klubu", -Math.round(st.flagi.skandal)]);

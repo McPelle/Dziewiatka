@@ -9,7 +9,7 @@ import { hashTekstu } from "../generatorPogody/szum";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, poniedzialekTygodnia } from "../kalendarz";
 import { oprawaSzczebla } from "../realizmMeczu/szczebel";
 import { meczUefaDnia } from "../generatorPucharowEuropejskich/most";
-import { BUDZET_SZCZEBLA, FIRMY_MURAWY, MIES_D, PROJEKTY, SKALA_SZCZEBLA, SPRZET, WZORY, ZABIEGI, powierzchnia, wymogiSzczebla, wysokoscSzczebla } from "./dane";
+import { BUDZET_SZCZEBLA, ZRODLA_CIEPLA, FIRMY_MURAWY, MIES_D, PROJEKTY, SKALA_SZCZEBLA, SPRZET, WZORY, ZABIEGI, powierzchnia, wymogiSzczebla, wysokoscSzczebla } from "./dane";
 import { bramkoweMapy, jakoscMurawy, krokDnia, kosztZabiegu, minWysokoscSprzetu, prognozaWzrostu, slowoJakosci, sredniaMapy, u, wykonajZabieg, zuzyj } from "./model";
 import { cienTrybun, nowyGreenkeeper, nowyStanMurawy, uzupelnijStan } from "./stan";
 import { brakiMurawy, inspekcjaUefa, ocenaPoMeczu, ocenaSezonuAI, wOkresiePodgrzewania } from "./licencja";
@@ -456,3 +456,5 @@ export function raportMurawy(s: StanGry): RaportMurawy {
   };
 }
 export const fmtNrMurawy = (nr: number) => { const d = dataNr(nr); return `${d.getDate()} ${MIES_D[d.getMonth()]}`; };
+/** Opis instalacji grzewczej murawy (nazwa i opis rodzaju ogrzewania) do UI. */
+export function ogrzewanieMurawy(st: StanMurawy): { nazwa: string; opis: string } { const z = ZRODLA_CIEPLA[st.podgrzewanie.zrodlo] ?? ZRODLA_CIEPLA.gaz; return { nazwa: z.nazwa, opis: z.opis }; }

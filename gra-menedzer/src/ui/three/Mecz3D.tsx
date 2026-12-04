@@ -45,7 +45,7 @@ import { kartkiSztabuTeraz, oprawaMeczuLive, wiatrNaBoisku, type OprawaSzczebla 
 import { jestSpiker, spikerDoliczony, spikerFrekwencja, spikerKarny, spikerKoniec, spikerPirotechnika, spikerPowitanie, spikerPrzerwa, spikerZmiana } from "../../engine/spiker";
 import { mow } from "./glos";
 import { widokMurawy } from "../../engine/murawa/hak";
-import { oprawaRozgrywek } from "../../engine/realizmMeczu/oprawaRozgrywek";
+import { oprawaRozgrywek, stanBelki } from "../../engine/realizmMeczu/oprawaRozgrywek";
 import { blokTeraz, glebokoscZBloku, linieSpalonego, rotacjaZagrania, szerokoscZBloku } from "./silnikSymulacja3d";
 import { charakterBramkarza, postawaStylu, stylGry, type StylGry3D } from "./realizm3d/stylGry";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "./realizm3d/lawkaMeczu3d";
@@ -221,6 +221,9 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     // grafika powtórki w barwach ROZGRYWEK (engine/realizmMeczu/oprawaRozgrywek — ta sama paleta co belka wyniku MeczNaZywo/OprawaTV);
     // bez oprawy (mecz świata reprezentacji, stary zapis) — barwy gospodarza jak dotąd
     const oprR = (() => { if (zewn) return undefined; try { return oprawaRozgrywek(s, m); } catch { return undefined; } })();
+    let wersjaBelki = -1, zegarBelki: string | undefined; // zegar tablicy LED ze stanu belki (oprawaRozgrywek.stanBelki) — liczony raz na minutę meczu
+    // bandy LED: plansza rozgrywek (paleta + nazwa na belkę) przy wyjściu drużyn i na początku 2. połowy
+    const planszaBand = (czas: number) => { if (oprR && oprR.stylBelki.uklad !== "minimalny") stad.ledy?.plansza(oprR.paleta.tlo, oprR.paleta.akcent, oprR.krotka + (oprR.faza ? ` · ${oprR.faza}` : ""), czas); };
     const [kolTv1, kolTv2] = oprR ? [oprR.paleta.akcent, oprR.paleta.akcent2] : barwyKlubu(kd.nazwa);
     const obiektyw: ObiektywTV | undefined = tvObraz && !ust.lekka ? obiektywTV({ pogoda: ust.pogoda, pora: osw?.pora ?? (ust.noc ? "noc" : wieczor ? "zlota" : "dzien"), kol1: kolTv1 ?? "#c8102e", kol2: kolTv2 ?? "#ffffff", lekka: ust.lekka }) : undefined;
     if (tvObraz) { bloom.threshold = ust.noc ? 0.93 : 0.97; bloom.strength = ust.noc ? 0.6 : 0.2; } // obraz TV: kwitną światła (poświata HDR, LED), nie białe stroje
@@ -564,6 +567,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     let medAkt: (typeof medycy)[number] | undefined; // służba medyczna na boisku (drużyna kontuzjowanego)
     // wyjście z tunelu (tylko na początku meczu), mur przy rzucie wolnym
     let wyjscie = m.min === 0 && !m.koniec && !studio?.bezWyjscia ? 10 : 0;
+    if (wyjscie > 0) planszaBand(12); // bandy LED w barwach rozgrywek na wyjście drużyn
     // ——— spiker zawodów (engine/spiker → głos roli „spiker”): powitanie, zmiany, doliczony czas, frekwencja, komunikat o pirotechnice,
     // przerwa, koniec, wykonawcy w serii karnych; tylko przy normalnym tempie (≤ 2×), gdy na obiekcie jest nagłośnienie (oprawa szczebla) ———
     const spikerJest = spikerWl && !zewn && !ust.pusto && ust.widzowie > 0 && !studio && jestSpiker(op?.spiker, m.poziom);
@@ -1150,7 +1154,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         // murawa niszczy się w trakcie meczu (pola karne, środek): zużycie rośnie z minutą, szybciej na mokrym; sztuczna — bez zmian
         if (kd.murawa !== "sztuczna") { const dz = Math.min(1, (m.min ?? 0) / 90) * (ust.pogoda === "deszcz" ? 0.14 : ust.pogoda === "snieg" ? 0.1 : 0.06);
           materialyMurawy.forEach((mm, i) => ustawMurawe(mm, { zuzycie: Math.min(1, (zuzycieBaza[i] ?? 0) + dz) })); }
-        if (m.polowa !== ostPolowa) { ostPolowa = m.polowa; rozstawienie(); if (!ust.pusto && ust.widzowie > 0) { trybunaT = TRYBUNA_CZAS; trybunaSd = "dom"; } } // zmiana stron po przerwie / w dogrywce
+        if (m.polowa !== ostPolowa) { ostPolowa = m.polowa; rozstawienie(); planszaBand(7); if (!ust.pusto && ust.widzowie > 0) { trybunaT = TRYBUNA_CZAS; trybunaSd = "dom"; } } // zmiana stron po przerwie / w dogrywce
         if (!powtAkcji) nowaSekwencja(); else powtAkcji.nowa = true; // nowa minuta w trakcie powtórki — odegramy ją po powrocie
         stanStrojow();
         if (ukladWersja !== wersjaRef.current) { ukladCache = sloty(); ukladWersja = wersjaRef.current; nagrLista = ukladCache.map((u) => u.id); }
@@ -1944,7 +1948,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         const strata = m.gg - m.gd; stad.kibiceWychodza?.(strata >= 3 && m.polowa >= 2 && m.min >= 72 ? Math.min(0.55, (m.min - 72) / 18 * 0.22 * (strata - 1.5)) : 0);
       }
       falaT = Math.max(0, falaT - dt);
-      if (stad.tablica) { const bie = (id: string) => m.gole.filter((g) => g.min >= m.min && g.klubId === id).length; stad.tablica(s.kluby[m.dom.klubId]?.skrot ?? "GOSP", s.kluby[m.gosc.klubId]?.skrot ?? "GOŚĆ", Math.max(golTab[0], m.gd - bie(m.dom.klubId)), Math.max(golTab[1], m.gg - bie(m.gosc.klubId)), m.min, m.karne ? `${m.karne.d.filter(Boolean).length}:${m.karne.g.filter(Boolean).length}` : undefined); }
+      if (stad.tablica && oprR && wersjaBelki !== wersjaRef.current) { wersjaBelki = wersjaRef.current; try { const sb = stanBelki(m); zegarBelki = sb.zegar + (sb.dolicz ?? ""); } catch { zegarBelki = undefined; } }
+      if (stad.tablica) { const bie = (id: string) => m.gole.filter((g) => g.min >= m.min && g.klubId === id).length; stad.tablica(s.kluby[m.dom.klubId]?.skrot ?? "GOSP", s.kluby[m.gosc.klubId]?.skrot ?? "GOŚĆ", Math.max(golTab[0], m.gd - bie(m.dom.klubId)), Math.max(golTab[1], m.gg - bie(m.gosc.klubId)), m.min, m.karne ? `${m.karne.d.filter(Boolean).length}:${m.karne.g.filter(Boolean).length}` : undefined, oprR ? { tlo: oprR.paleta.tlo, akcent: oprR.paleta.akcent, wynikTlo: oprR.paleta.wynikTlo, wynikTekst: oprR.paleta.wynikTekst, napis: oprR.krotka + (oprR.faza ? ` · ${oprR.faza}` : ""), zegar: zegarBelki } : undefined); }
       if (opadyU) opadyU.value = czas;
       uFlagi.value = czas * (1 + Math.min(1, doping) * 0.6);
       // ——— kamera (reżyser) ———

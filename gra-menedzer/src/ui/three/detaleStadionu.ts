@@ -16,7 +16,9 @@ export interface KontekstDetali {
   tablicaZawieszona?: { x: number; y: number; z: number } | null; dachS: boolean;
   /** rodzaj tablicy z oprawy szczebla meczu (realizmMeczu: telebim / elektroniczna / ręczna / brak); brak pola — z DNA obiektu */ rodzajTablicy?: "telebim" | "elektroniczna" | "reczna" | "brak";
 }
-export interface Detale { aktualizuj: (t: number) => void; /** karne — wynik serii rzutów karnych („4:3”), wyświetlany zamiast minuty */ tablica: (dom: string, gosc: string, gd: number, gg: number, min: number, karne?: string) => void; maTablice: boolean }
+/** Barwy i nazwa rozgrywek na tablicy LED (engine/realizmMeczu/oprawaRozgrywek: paleta, krotka; zegar ze stanBelki). */
+export interface OprawaTablicy { tlo: string; akcent: string; wynikTlo: string; wynikTekst: string; napis?: string; zegar?: string }
+export interface Detale { aktualizuj: (t: number) => void; /** karne — wynik serii rzutów karnych („4:3”), wyświetlany zamiast minuty */ tablica: (dom: string, gosc: string, gd: number, gg: number, min: number, karne?: string, oprawa?: OprawaTablicy) => void; maTablice: boolean }
 
 /** DNA stadionu — wspólne dla wszystkich losowań wyglądu obiektu (stałe dla klubu). */
 export const dnaStadionu = (nazwa: string) => losDna(haszDna("stadion:" + nazwa));
@@ -74,11 +76,19 @@ function texSiatki(): THREE.CanvasTexture {
 }
 
 /** Tekstura tablicy wyników: LED (nazwy, wynik, minuta) albo ręczna (białe blaszane cyfry na zielonym/czarnym tle). */
-function rysujTablice(c: HTMLCanvasElement, led: boolean, dom: string, gosc: string, gd: number, gg: number, min: number, tlo: string, karne?: string) {
+function rysujTablice(c: HTMLCanvasElement, led: boolean, dom: string, gosc: string, gd: number, gg: number, min: number, tlo: string, karne?: string, o?: OprawaTablicy) {
   const x = c.getContext("2d")!, W = c.width, H = c.height;
   x.fillStyle = led ? "#050505" : tlo; x.fillRect(0, 0, W, H);
   x.textAlign = "center"; x.textBaseline = "middle";
-  if (led) {
+  if (led && o) { // oprawa rozgrywek: pasek z nazwą u góry, skróty w akcencie, wynik na polach wynikTlo, zegar ze stanu belki
+    x.fillStyle = o.tlo; x.fillRect(0, 0, W, H * 0.2); x.fillStyle = o.akcent; x.fillRect(0, H * 0.2, W, 3);
+    x.fillStyle = "#ffffff"; x.font = "bold 18px Arial"; x.fillText((o.napis ?? "").toUpperCase(), W * 0.5, H * 0.11, W * 0.94);
+    x.fillStyle = o.akcent; x.font = "bold 28px Arial"; x.fillText(dom.slice(0, 4).toUpperCase(), W * 0.25, H * 0.33, W * 0.42); x.fillText(gosc.slice(0, 4).toUpperCase(), W * 0.75, H * 0.33, W * 0.42);
+    for (const [v, cx] of [[gd, 0.3], [gg, 0.7]] as [number, number][]) { x.fillStyle = o.wynikTlo; x.fillRect(W * cx - 34, H * 0.44, 68, H * 0.36); x.fillStyle = o.wynikTekst; x.font = "bold 58px Arial"; x.fillText(String(v), W * cx, H * 0.63); }
+    x.fillStyle = "#ffffff"; x.font = "bold 50px Arial"; x.fillText(":", W * 0.5, H * 0.6);
+    x.fillStyle = "#ff3a2a"; x.font = "bold 22px Arial"; x.fillText(karne ? `KARNE ${karne}` : o.zegar ?? `${Math.min(120, Math.max(0, Math.floor(min)))}'`, W * 0.5, H * 0.91);
+    x.fillStyle = "rgba(0,0,0,0.45)"; for (let i = 0; i < W; i += 4) x.fillRect(i, 0, 1, H); for (let j = 0; j < H; j += 4) x.fillRect(0, j, W, 1); // siatka diod
+  } else if (led) {
     x.fillStyle = "#ffb000"; x.font = "bold 34px Arial"; x.fillText(dom.slice(0, 4).toUpperCase(), W * 0.25, H * 0.2, W * 0.42); x.fillText(gosc.slice(0, 4).toUpperCase(), W * 0.75, H * 0.2, W * 0.42);
     x.fillStyle = "#ffffff"; x.font = "bold 80px Arial"; x.fillText(`${gd}`, W * 0.3, H * 0.6); x.fillText(`${gg}`, W * 0.7, H * 0.6); x.fillText(":", W * 0.5, H * 0.57);
     x.fillStyle = "#ff3a2a"; x.font = "bold 26px Arial"; x.fillText(karne ? `KARNE ${karne}` : `${Math.min(120, Math.max(0, Math.floor(min)))}'`, W * 0.5, H * 0.9);
@@ -179,9 +189,9 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   const tloR = r() < 0.6 ? "#1d3d1d" : "#151515";
   const texT = new THREE.CanvasTexture(cv); texT.colorSpace = THREE.SRGBColorSpace;
   let ostatni = "";
-  const tablica = (dom: string, gosc: string, gd: number, gg: number, min: number, karne?: string) => {
-    const kl = `${dom}|${gosc}|${gd}|${gg}|${led ? Math.floor(min) : 0}|${karne ?? ""}`; if (kl === ostatni || !maTablice) return; ostatni = kl;
-    rysujTablice(cv, led, dom, gosc, gd, gg, min, tloR, karne); texT.needsUpdate = true;
+  const tablica = (dom: string, gosc: string, gd: number, gg: number, min: number, karne?: string, o?: OprawaTablicy) => {
+    const kl = `${dom}|${gosc}|${gd}|${gg}|${led ? Math.floor(min) : 0}|${karne ?? ""}|${led && o ? `${o.napis}|${o.zegar}|${o.tlo}` : ""}`; if (kl === ostatni || !maTablice) return; ostatni = kl;
+    rysujTablice(cv, led, dom, gosc, gd, gg, min, tloR, karne, o); texT.needsUpdate = true;
   };
   tablica(k.skrot, "GOŚCIE", 0, 0, 0);
   if (maTablice) {

@@ -34,7 +34,15 @@ export function kwotaAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Klub
   const w = Math.max(1, wartosc(z)), wsp = cenaKupna(s, z.id) / w;
   const kw = Math.round(w * (0.5 + 0.5 * wsp / 0.75) * weteranNizej * zSzczebla(KALIBRACJA.cenaTransferuAI, kupiec.poziom) / 100) * 100;
   // klub amatorski (okręgówka i niżej) nie płaci „ligowych” kwot — najwyżej kilka tysięcy (budżet z gminy i od sponsora)
-  return kupiec.poziom >= 6 ? Math.min(kw, Math.round(3000 * (0.6 + kupiec.renoma) / 100) * 100) : kw;
+  return Math.min(kw, sufitAmatorski(kupiec));
+}
+/** Audyt 2026: górna granica kwoty, jaką zapłaci klub amatorski / półzawodowy. Okręgówka i niżej — kilka tysięcy (budżet z gminy
+ *  i od sponsora); IV liga — kilkadziesiąt tysięcy w najbogatszych klubach (doniesienia regionalnych mediów o „rekordach” IV lig
+ *  rzędu 20–50 tys. zł). Wcześniej IV liga bez limitu (fuzzer: kupno do 145 tys. zł), a licytacja podbijała kwotę ponad limit. */
+export function sufitAmatorski(kupiec: Klub): number {
+  if (kupiec.poziom >= 6) return Math.round(3000 * (0.6 + kupiec.renoma) / 100) * 100;
+  if (kupiec.poziom === 5) return Math.round(40_000 * (0.6 + kupiec.renoma) / 100) * 100;
+  return Infinity;
 }
 
 /** Pełne warunki umowy AI↔AI (null = klub amatora nie zgodził się na odejście). `presja` > 1 — licytacja podbiła cenę. */
@@ -45,7 +53,7 @@ export function warunkiAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Kl
     if (d.ekwiwalent > 0) return { kwota: d.ekwiwalent, typ: "ekwiwalent", opis: d.powod };
     return { kwota: d.porozumienie, typ: d.porozumienie > 0 ? "zgoda" : "wolny", opis: d.powod };
   }
-  const kwota = Math.round(kwotaAI(s, z, sprzedajacy, kupiec) * presja / 100) * 100;
+  const kwota = Math.min(sufitAmatorski(kupiec), Math.round(kwotaAI(s, z, sprzedajacy, kupiec) * presja / 100) * 100);
   const w: WarunkiAI = { kwota, typ: kwota > 0 ? "kupno" : "wolny" };
   if (kwota <= 0) return w;
   // sell-on: klub niższy/równy sprzedaje młodego wyżej — zastrzega sobie część przyszłego zysku

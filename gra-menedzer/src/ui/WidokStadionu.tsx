@@ -179,7 +179,7 @@ export function WidokStadionu({ klub, oswietlenie, budowy }: { klub: Klub; oswie
     const x = CX - (Math.max(1, kasy * 2) * 9) / 2 + i * 9;
     el.push(<Rect key={k()} x={x} y={yBramek} width={6} height={5} fill={kasy ? "#c0392b" : "#6d5a3d"} stroke="#222" strokeWidth={0.4} />);
   }
-  el.push(<SvgText key={k()} x={CX} y={yBramek + 12} fontSize={5.5} fill="#ffffff" textAnchor="middle">{kasy ? `KASY · ${kasy * 2} bramek` : "wejście"}</SvgText>);
+  el.push(<SvgText key={k()} x={CX} y={yBramek + 12} fontSize={5.5} fill="#ffffff" textAnchor="middle">{kasy ? `KASY · ${kasy * 2} ${[2, 3, 4].includes((kasy * 2) % 10) && ![12, 13, 14].includes((kasy * 2) % 100) ? "bramki" : "bramek"}` : "wejście"}</SvgText>);
 
   // ——— Sanitariaty (niebieskie pawilony przy narożnikach placu) ———
   const toal = p("toalety");

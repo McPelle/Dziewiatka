@@ -14,9 +14,9 @@ import Svg, { Circle, ClipPath, Defs, G, Line, Path, Polyline, Rect, Text as Svg
 import type { StanGry } from "../../engine/types";
 import {
   CHOROBY, HYBRYDY, KOLEJNOSC_SPRZETU, KOLEJNOSC_WZOROW, MIES_M, MIESZANKI, NAWIERZCHNIE, NX, NY, PLAN_NAWADNIANIA, PLAN_NAWOZENIA, NAZWA_PLANU, PROJEKTY, SPRZET,
-  WZORY, ZABIEGI, ZRODLA_CIEPLA as OGRZEWANIE, brakDoZabiegu, cenaSprzetu, fmtNrMurawy, kandydaciGreenkeepera, kosztZabiegu, kryteriaMurawy, kupSprzet, oglosPrzetargMurawy,
+  WZORY, ZABIEGI, brakDoZabiegu, cenaSprzetu, fmtNrMurawy, kandydaciGreenkeepera, kosztZabiegu, kryteriaMurawy, kupSprzet, oglosPrzetargMurawy,
   poziomSprzetuKoszenia, raportMurawy, ustawKoszenie, ustawPlan, ustawPodgrzewanie, usunZabieg, wybierzOferteMurawy, wykonajTeraz, wymogiSzczebla, zapewnijMurawe,
-  zaplanujImpreze, zaplanujZabieg, zarejestrujStanMurawy, zatrudnijGreenkeepera, widokMurawy, inspekcjaUefa, wOkresiePodgrzewania,
+  zaplanujImpreze, zaplanujZabieg, zarejestrujStanMurawy, zatrudnijGreenkeepera, widokMurawy, ogrzewanieMurawy, inspekcjaUefa, wOkresiePodgrzewania,
   type PoziomPlanu, type RodzajProjektu, type RodzajZabiegu, type StanMurawy, type WzorKoszeniaGry,
 } from "../../engine/murawa";
 import { K, st } from "../styl";
@@ -347,8 +347,8 @@ function Zima({ s, odsw }: { s: StanGry; odsw: () => void }) {
         {w.okresPodgrzewania ? <WierszDanych etyk="Okres stałego podgrzewania" wart={`${w.okresPodgrzewania[0]} – ${w.okresPodgrzewania[1]}`} /> : null}
         {pg.jest ? (
           <>
-            <WierszDanych etyk="Ogrzewanie" wart={OGRZEWANIE[pg.zrodlo].nazwa} />
-            <Text style={[st.maly, { fontSize: 11.5 }]}>{OGRZEWANIE[pg.zrodlo].opis}.</Text>
+            <WierszDanych etyk="Ogrzewanie" wart={ogrzewanieMurawy(m).nazwa} />
+            <Text style={[st.maly, { fontSize: 11.5 }]}>{ogrzewanieMurawy(m).opis}.</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
               {([["auto", "automatycznie"], ["stale", "stale włączone"], ["wyl", "wyłączone"]] as const).map(([v, e]) => <Chip key={v} tekst={e} akt={pg.tryb === v} onPress={() => { const b = ustawPodgrzewanie(s, v); if (b) komunikat(b); odsw(); }} />)}
             </View>

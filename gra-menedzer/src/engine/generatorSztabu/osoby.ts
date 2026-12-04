@@ -12,6 +12,7 @@ import { charakterZycia } from "../generatorZyciaKlubu/ludzie";
 import type { CharakterZycia, OsobaKlubu, RolaZycia } from "../generatorZyciaKlubu/typy";
 import { pensjaSztabu } from "../sztab";
 import type { Klub, Pracownik, StanGry } from "../types";
+import { odm } from "../losuj";
 import { DEF } from "./role";
 import type { CzlonekSztabu, FormaUmowy, RolaPersonelu, Smaczek } from "./typy";
 
@@ -88,7 +89,7 @@ function smaczkiOsoby(rola: RolaPersonelu, c: CzlonekSztabu, los: Los, ctx: Kont
   const K = c.plec === "K";
   const niskie = ctx.poziom >= 5;
   if (rola === "kierownik") {
-    if (lat >= 25) out.push({ kod: "wierny", opis: `W klubie od ${c.od} r. — ${lat} lat, przeżył${K ? "a" : ""} ${Math.max(6, Math.round(lat / 1.6))} trenerów i trzy remonty szatni. Bez ${K ? "niej" : "niego"} nikt nie znajdzie kluczy do magazynu.` });
+    if (lat >= 25) out.push({ kod: "wierny", opis: `W klubie od ${c.od} r. — ${odm(lat, "rok", "lata", "lat")}, przeżył${K ? "a" : ""} ${Math.max(6, Math.round(lat / 1.6))} trenerów i trzy remonty szatni. Bez ${K ? "niej" : "niego"} nikt nie znajdzie kluczy do magazynu.` });
     out.push(los.z([
       { kod: "teczka", opis: "Teczka z kartami zawodników ma swój zapach i swoje miejsce — na tylnym siedzeniu autokaru, za kierowcą." },
       { kod: "buty", opis: "Zna rozmiar buta każdego zawodnika i numer telefonu do każdej matki juniora." },
