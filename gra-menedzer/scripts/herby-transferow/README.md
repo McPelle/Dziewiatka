@@ -64,6 +64,7 @@ npx tsx scripts/herby-transferow/tester.ts --bez-symulacji --braki /tmp/braki.js
 python3 -I scripts/herby-transferow/pobierz.py /tmp/braki.json     # Wikidane (CC0): P6364 barwy, P571 rok, P154 logo (nazwa pliku), artykuł enwiki
 python3 -I scripts/herby-transferow/pobierz_dbpedia.py             # zapas: barwy kompletów z infoboksu enwiki przez DBpedia
 python3 -I scripts/herby-transferow/pobierz_kity.py braki.json     # zapas: body1/shorts1 z infoboksu en.wikipedia (index.php?action=raw)
+python3 -I scripts/herby-transferow/pobierz_90minut.py braki.json  # karta klubu 90minut.pl (pole „Barwy:”, id klubu z scripts/kariery/.dane/m90.json) → dane/reczne.json ze źródłem
 python3 -I scripts/herby-transferow/pobierz_plwiki.py braki.json   # infoboks pl.wikipedii: barwy (colorbox / słowa „biało-zielone”) → dane/plwiki.json
 npx tsx scripts/herby-transferow/sprawdz_nazwy.ts braki.json --nieznane --zapisz-nieznane reszta.json   # szybki podgląd resolvera bez świata
 npx tsx scripts/herby-transferow/buduj.ts                          # → src/data/herbyZagraniczne.ts
@@ -88,3 +89,12 @@ Wikidane (CC0), DBpedia / en.wikipedia (CC BY-SA — tylko kody kolorów strojó
 (`data/kluby-europejskie`, `data/europa-kluby.ts`). Logotypów klubów zagranicznych nie kopiujemy (znaki towarowe) —
 gra rysuje własny emblemat w barwach klubu; nazwy plików logo z Commons (P154) są w `wikidane.json` na wypadek
 decyzji o dociągnięciu wolnych (PD-textlogo) wersji z licencją.
+
+## Polskie akademie i szkółki (90minut.pl)
+
+Nazwy z bazy prawdziwych karier to w dużej części polskie akademie (APMM, Progres, AP 21, FA Szczecin…) bez artykułów
+w Wikipedii. `pobierz_90minut.py` bierze `kid` (id_klub 90minut) zapisany przy każdym klubie w `scripts/kariery/.dane/m90.json`,
+czyta kartę klubu (`skarb.php?id_klub=…`, pola „Barwy:” i „Rok założenia:”) i dopisuje do `dane/reczne.json`
+`[nazwa, barwa, barwa2, rok, "…skarb.php?id_klub=X — Barwy: biało-niebieskie"]`. Puste pole „Barwy:” = nic nie dopisujemy.
+Stan 04.12.2026: z 386 nazw z id 90minut 56 ma barwy na karcie klubu, 330 ma pole puste (i brak artykułu/barw w pl.wikipedii)
+— zostają na emblemacie z nazwy do czasu, aż barwy pojawią się w źródłach.
