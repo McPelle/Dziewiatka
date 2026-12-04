@@ -20,6 +20,7 @@ import { HERBY_OBCE, HERB_OBCE_NAZWY, HERB_OBCE_NAZWY_KRAJ } from "../data/herby
 import { MIEJSCOWOSCI } from "../data/nazwy";
 import { narodowoscKraju } from "../data/narodowosci";
 import { KRAJE_UEFA_DANE } from "../data/kluby-europejskie/kraje";
+import { HERBY_EURO_NAZWY } from "../data/kluby-europejskie/herby";
 import type { Klub, StanGry } from "../engine/types";
 
 export type RodzajBezKlubu = "akademia" | "bezKlubu" | "nizsze" | "zagranica" | "praca" | "koniecKariery" | "reprezentacja";

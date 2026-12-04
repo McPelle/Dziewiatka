@@ -76,3 +76,8 @@ LOD: sylwetki dalekich postaci (zawodnicy > 95 m, służby > 45–52 m), mikser 
   shaderze koszulki (`pilkarzModel.materialStroju`, panele `RZUT`); sponsorzy z `sponsorzyStroju(s, klub)`; bandy bez gotowej
   tekstury marki — logo z `logoSponsora/uriLogo`. Hak na naszywkę rękawa: `OpcjeModelu.sponsorzy` (miejsce `rekaw`).
 * Mała murawa (pojemność < 1500): kamera TV na rusztowaniu tuż za linią (drzewa i płoty nie zasłaniają kadru).
+
+## Sceny tła 3D — bramka (`sceny.mjs`)
+
+`node scripts/studio-meczu/sceny.mjs <nazwa> --url http://localhost:PORT/ [--ujecia "biurko@11,jupitery@17"]` — patrz
+`scripts/studio-grafiki/README.md` („Bramka jakości”). Uruchamiane razem z audytem ekranów przez `scripts/studio-grafiki/bramka.sh`.

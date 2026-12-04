@@ -31,3 +31,39 @@ Szybki build to tylko podgląd (bez service workera i podziału paczki); rozstrz
   nadruki na wzorzystych strojach z konturem.
 * `src/ui/three/twarz3d.ts` — portrety 3D (shader skóry, oczy, brwi, włosy, tło studyjne); po zmianie wyglądu podbić
   `WERSJA` w `twarzParametry.ts` (klucz pamięci podręcznej portretów w IndexedDB).
+
+## Bramka jakości (audyt ekranów + sceny 3D) — jedno polecenie
+
+```bash
+bash scripts/studio-grafiki/bramka.sh <nazwa> [--porownaj <katalog poprzedniego audytu>] [--katalog <build wydania>]
+```
+
+* Bez `--katalog` robi szybki build (`szybki.sh`), serwuje go lokalnie i uruchamia oba studia. Raport zbiorczy:
+  `<studio>/<nazwa>/index.html`. Kod wyjścia 1 = bramka nie przeszła.
+* `audyt.mjs` — **studio grafiki** na profilach iPhone 390×844 i Pixel 7 412×915: menu, nowa kariera, wybór klubu, start,
+  wszystkie zakładki, „Dalej”. Na każdym ekranie:
+  * zrzut i różnica pikseli względem poprzedniego przebiegu (`--porownaj`, obraz różnic, % pikseli);
+  * ucięte teksty, kontrast poniżej WCAG AA (4.5:1 / 3:1 duży tekst; tło z jednolitych przodków), cele dotyku < 44 px
+    (z wyjątkiem 32+ px z wolnym obszarem);
+  * płynność: dotknięcie→klatka (Event Timing), długie zadania, CLS, klatki przewijania (CPU ×2 przez CDP);
+  * menu: lista przycisków po przewinięciu do końca nigdy nie wjeżdża na logo;
+  * budżet paczki startowej (`--budzet-kb`, domyślnie 9000 kB).
+* `../studio-meczu/sceny.mjs` — **studio silnika 3D** dla scen tła: kinowe ujęcia menu (lista `--ujecia id@godzina`) — klatki
+  (mediana, p95), CPU ×4, wywołania rysowania i trójkąty na klatkę, liczba kontekstów WebGL, pamięć JS, test utraty kontekstu.
+  Progi: `--maks-rysowan`, `--maks-trojkatow`, `--maks-pamiec-mb`.
+* Wymuszanie ujęć i pory: `localStorage.dz_ujecie`, `localStorage.dz_test_godz` (szczegóły: `scripts/grafika/README.md`).
+
+## System wizualny 2 (src/ui/ds)
+
+* `ds/tokeny.ts` — odstępy `ODST`, promienie `PROM`, cel dotyku `DOTYK` (44), kolory `KOL`, typografia `TYP`, cienie `CIEN`,
+  gradienty `GRAD`, czasy i krzywe ruchu `RUCH`.
+* `ds/ruch.ts` — animacje CSS tylko transform/opacity (`anim("kartka" | "gwizdek" | "siatka" | "zrywanie" | …)`), limit klatek
+  30/60 (`limitKlatek`, `petlaKlatek` z pauzą w tle), szanowanie „ogranicz ruch” i trybu lekkiego.
+* `ds/klimat.ts` — pora dnia + dzień meczowy + zima → warstwa tła `--dz-klimat` (podpięta w `styl.ts` → `st.ekran`, liczona w App
+  tylko przy zmianie dnia lub godziny).
+* `ds/komponenty.tsx` — `NaglowekEkranu`, `Karta`, `Przycisk`, `Odznaka`, `KafelStat`, `Tabela`, `ListaLeniwa`, `WykresSlupki`,
+  `WykresLinia`, `PasekPostepu`, `Szkielet`, `Okno`, `KartkaKalendarza`, `Gwizdek`, `SiatkaBramki` + reeksport starych klocków.
+* **Przełączenie ekranów innych autorów** (Trening, Akademia, Sztab, Życie klubu, Sponsorzy, Sklep, Murawa, Stroje, GrafikaTV):
+  zamienić import `./komponenty` na `./ds` (te same nazwy działają), nagłówek ekranu na `<NaglowekEkranu tytul=… podtytul=… />`,
+  surowe `View` z `st.karta` na `<Karta>`, przyciski na `<Przycisk rodzaj="glowny|drugi">`, długie listy na `<ListaLeniwa>`;
+  kolory i odstępy z `KOL`/`ODST` zamiast liczb. Tło ekranu (`st.ekran`) dostaje klimat automatycznie.
