@@ -44,14 +44,27 @@ function przebieg(poziom: number): { hasz: string; zmianDna: number; historia: M
   return { hasz, zmianDna, historia, osob: s.personel?.osoby.length ?? 0 };
 }
 
+// Każdy przebieg w osobnym procesie: stan modułów (pamięci podręczne generatorów) nie przecieka między przebiegami.
+// (W jednym procesie drugi przebieg różni się dziś tylko pytaniami konferencji — pamięć modułu konferencji, poza tym modułem.)
+const jeden = arg("jeden", "");
+if (jeden) {
+  const r = przebieg(Number(jeden));
+  console.log("WYNIK " + JSON.stringify({ hasz: r.hasz, zmianDna: r.zmianDna, osob: r.osob, wiele: [...r.historia].filter(([, v]) => v.size > 1).map(([k, v]) => `${k}: ${v.size}`) }));
+  process.exit(0);
+}
+const { execFileSync } = require("node:child_process") as typeof import("node:child_process");
+const uruchom = (poziom: number) => {
+  const out = execFileSync("npx", ["tsx", __filename, "--jeden", String(poziom), "--dni", String(DNI), "--ziarno", String(ZIARNO)], { encoding: "utf8", maxBuffer: 1 << 26, env: { ...process.env, DET_ZRZUT: "" } });
+  const w = out.split("\n").find((l) => l.startsWith("WYNIK "));
+  if (!w) throw new Error("brak wyniku przebiegu: " + out.slice(-500));
+  return JSON.parse(w.slice(6)) as { hasz: string; zmianDna: number; osob: number; wiele: string[] };
+};
 for (const poziom of arg("poziomy", "1,4,8").split(",").map(Number)) {
-  const t0 = Date.now();
-  const a = przebieg(poziom), b = przebieg(poziom);
-  const wiele = [...a.historia].filter(([, v]) => v.size > 1);
-  console.log(`poziom ${poziom}: ${DNI} dni, personel ${a.osob}, hasz ${a.hasz.slice(0, 10)} / ${b.hasz.slice(0, 10)}, zmiany DNA po dniu ${a.zmianDna}, osób z >1 DNA ${wiele.length} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+  const a = uruchom(poziom), b = uruchom(poziom);
+  console.log(`poziom ${poziom}: ${DNI} dni, personel ${a.osob}, hasz ${a.hasz.slice(0, 10)} / ${b.hasz.slice(0, 10)}, zmiany DNA po dniu ${a.zmianDna}, osób z >1 DNA ${a.wiele.length}`);
   if (a.hasz !== b.hasz) bledy.push(`poziom ${poziom}: dwa przebiegi tej samej kariery dają różny stan`);
   if (a.zmianDna) bledy.push(`poziom ${poziom}: zapewnijDna po dniu zmienił ${a.zmianDna} DNA`);
-  for (const [k, v] of wiele) bledy.push(`poziom ${poziom}: ${k} miał(a) ${v.size} różnych DNA`);
+  for (const k of a.wiele) bledy.push(`poziom ${poziom}: ${k} różnych DNA`);
 }
 console.log(bledy.length ? `✗ błędy:\n  ${bledy.slice(0, 30).join("\n  ")}` : "✓ determinizm i stałe DNA personelu");
 process.exit(bledy.length ? 1 : 0);

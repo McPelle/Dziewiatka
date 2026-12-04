@@ -966,7 +966,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // ——— piłka: realna kinematyka (prędkość wg typu zagrania, wygaszanie, lot z wysokością końcową, toczenie po ziemi) ———
     const R_PILKI = R_FIZ;
     // fizyka piłki: parametry murawy i pogody, wolna piłka (cannon-es: słupki, poprzeczka, siatki)
-    const warunkiM = { sztuczna: kd.murawa === "sztuczna", mokro: ust.pogoda === "deszcz", snieg: ust.pogoda === "snieg", zuzycie: zuzycieMurawy(s, kd, kd.poziom >= 7, ust.pogoda === "deszcz" || ust.pogoda === "snieg") };
+    // murawa klubu gracza z agenta murawy (engine/murawa/hak.widokMurawy): wzór koszenia, wysokość, logo w kole, zużycie, błoto
+    const wmM = (() => { try { return kdS === kd ? widokMurawy(s, kd.id, { mokro: ust.pogoda === "deszcz", wielki: !!derbyN || !!m.puchar }) : null; } catch { return null; } })();
+    const warunkiM = { sztuczna: kd.murawa === "sztuczna", mokro: ust.pogoda === "deszcz", snieg: ust.pogoda === "snieg", zuzycie: wmM ? wmM.zuzycie : zuzycieMurawy(s, kd, kd.poziom >= 7, ust.pogoda === "deszcz" || ust.pogoda === "snieg") };
     // ślady wślizgów na murawie (ten mecz): ciemniejszy, zerwany pas trawy, na mokrej murawie błoto
     const sladyMat = new THREE.MeshBasicMaterial({ color: ust.pogoda === "deszcz" ? 0x3b2a17 : 0x2f5a22, transparent: true, opacity: ust.pogoda === "deszcz" ? 0.5 : 0.32, depthWrite: false });
     const sladyGeo = new THREE.CircleGeometry(1, 12); sladyGeo.rotateX(-Math.PI / 2);
@@ -2058,7 +2060,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const perf = { fps: 0, logika: 0, rysowanie: 0 }; // pomiar (tryb deweloperski)
     let skalaTest: number | undefined, debugCel: { id: string; x: number; z: number; do: number } | null = null; // tylko test: zwolnione tempo animacji
     let debugKam: { poz: THREE.Vector3; cel: THREE.Vector3; t: number } | null = null;
-    if (typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__) (window as any).__mecz3d = { m, zaslony: () => ({ zaslony: zaslonyU, sponsorzyGosc: sponsorzySd.gosc, rodzaj: smGosc.reklamy.rozgrywki.rodzaj }), patrz: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; },
+    if (typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__) (window as any).__mecz3d = { m, murawa: () => wmM, murawaTest: (wzor: string, logo: boolean) => { for (const mm of materialyMurawy) ustawMurawe(mm, { wzor: wzor as never, logo, pasy: 12 }); return true; }, zaslony: () => ({ zaslony: zaslonyU, sponsorzyGosc: sponsorzySd.gosc, rodzaj: smGosc.reklamy.rozgrywki.rodzaj }), patrz: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; },
       postacie: () => [...postacie.entries()].map(([id, p]) => ({ id, x: p.g.position.x, z: p.g.position.z })), sedzia: () => sedzia.g.position.toArray(), graj: (pkt: PunktAkcji[]) => nowaSekwencja(pkt), stan: () => ({ staly: staly?.typ, si, n: segs.length, czeka: czekaNaKrok, t: segs[si]?.t, tt: segs[si]?.tt, dur: segs[si]?.dur, zam: segs[si]?.zamach, prow: segs[si]?.prow, wol: wolna.aktywna, p: pilka.position.toArray().map((x) => +x.toFixed(2)), kop: segs[si]?.kopiacy ? postacie.get(segs[si]!.kopiacy!)?.g.position.toArray().map((x) => +x.toFixed(1)) : null, trz: trzymaj, ko: koniecOpozn, cel: celebracja }), tempoAnim: (x?: number) => { skalaTest = x; },
       trybuny: (r: { doping?: number; dopingG?: number; och?: number; fala?: number; gwizdy?: number; latarki?: boolean; emD?: number; emG?: number }) => { if (r.doping !== undefined) doping = r.doping; if (r.dopingG !== undefined) dopingG = r.dopingG; if (r.och !== undefined) ochT = r.och; if (r.fala !== undefined) falaT = r.fala; if (r.gwizdy !== undefined) gwizdyT = r.gwizdy; if (r.latarki !== undefined) stad.latarki?.(r.latarki); if (r.emD !== undefined) emD = r.emD; if (r.emG !== undefined) emG = r.emG; },
       cel: (i: number, x: number, z: number, t = 10) => { debugCel = { id: m.gosc.naBoisku[i], x, z, do: czas + t }; const p = postacie.get(m.gosc.naBoisku[i]); return p ? [p.g.position.x, p.g.position.z] : null; },
@@ -2097,9 +2099,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     stad.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | undefined; if (mm && !Array.isArray(mm) && mm.userData?.murawa) materialyMurawy.push(mm); });
     // stan murawy klubu na dziś (engine/murawa — gracz: wzór koszenia, liczba pasów, zużycie z mapy boiska, śnieg, nawierzchnia);
     // rywale bez pełnego stanu — obraz jak dotąd (null)
-    { const wm = (() => { try { return kdS === kd ? widokMurawy(s, kd.id, { mokro: ust.pogoda === "deszcz", wielki: !!derbyN || !!m.puchar }) : null; } catch { return null; } })();
-      if (wm) { const WZ: Record<string, "brak" | "pasy" | "kratka" | "kola" | "ukos"> = { szachownica: "kratka", romby: "ukos", pasyWzdluz: "pasy" };
-        for (const mm of materialyMurawy) ustawMurawe(mm, { wzor: WZ[wm.wzor] ?? (wm.wzor as "pasy"), pasy: wm.pasy, zuzycie: wm.zuzycie, sztuczna: wm.sztuczna, ...(wm.snieg > 0.3 ? { snieg: true } : {}) }); } }
+    { const wm = wmM; // wzór wprost (shader: także szachownica, romby, pasy wzdłuż), wysokość koszenia, herb/rozeta w kole; w deszczu — błoto jako zużycie
+      if (wm) for (const mm of materialyMurawy) ustawMurawe(mm, { wzor: wm.wzor, pasy: wm.pasy, zuzycie: ust.pogoda === "deszcz" ? wm.bloto : wm.zuzycie, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, ...(wm.snieg > 0.3 ? { snieg: true } : {}) }); }
     const zuzycieBaza = materialyMurawy.map((mm) => Number((mm.userData.murawa as Record<string, THREE.IUniform>)?.uZuz?.value ?? 0)); // zużycie przed meczem (z sezonu)
     // generator silnika: uchwyt audytu (no-op poza audytem) + cienie kontaktowe postaci jedną siatką instancjonowaną (1 wywołanie
     // zamiast osobnego krążka cienia pod każdą postacią; do tego plamki pod stopami, słabnące w powietrzu). Mapowanie tonów bez zmian (ACES).
