@@ -7,7 +7,7 @@ Dane: scripts/herby-brakujace/dane/znalezione.json — lista wpisów (każdy spr
    "plik": "https://…/herb.png",          # plik herbu ze źródła publicznego
    "strona": "https://…",                 # strona, na której klub/związek/serwis publikuje ten plik jako herb klubu
    "weryfikacja": "…",                    # dlaczego to herb TEGO klubu (nazwa/miejscowość na herbie, kontekst strony)
-   "obrobka": "biel" | "grabcut" | "kolor" | "gotowy",   # domyślnie "biel" (ten sam proces co gra: herby.wytnij)
+   "obrobka": "biel" | "grabcut" | "kolor" | "nasycenie" | "gotowy",   # domyślnie "biel" (ten sam proces co gra: herby.wytnij)
    "ramka": [x0, y0, x1, y1],             # opcjonalnie: wycinek obrazu źródłowego (ułamki) przed obróbką
    "kolor": [r, g, b], "tol": 60,         # dla "kolor": jednolite tło w tym kolorze połączone z brzegiem
    "klucz": "hb-…",                       # opcjonalnie: istniejący klucz herbu (np. ten sam znak u innej drużyny klubu)
@@ -87,10 +87,13 @@ def obrob(b, w):
         x0, y0, x1, y1 = w["ramka"]
         im = im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)))
     ob = w.get("obrobka", "biel")
-    if ob in ("grabcut", "kolor"):
+    if ob in ("grabcut", "kolor", "nasycenie"):
         import wytnij_tlo as wt
         if ob == "grabcut":
             m = wt.grabcut(im, ramka=w.get("ramkaGc"))
+        elif ob == "nasycenie":  # tło szare/czarno-białe (zdjęcie w odcieniach szarości), herb kolorowy z kolorowym obrysem
+            hsv = np.asarray(im.convert("RGB").convert("HSV")).astype(np.int32)
+            m = (hsv[..., 1] >= w.get("smin", 90)) & (hsv[..., 2] >= w.get("vmin", 60))
         else:
             m = _kolor_maska(im, tuple(w["kolor"]), w.get("tol", 60))
         im = wt.wykoncz(im, m, piorko=w.get("piorko", 0.8))

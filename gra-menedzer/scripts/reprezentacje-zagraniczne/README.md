@@ -100,10 +100,32 @@ python3 -I inne_wiki.py      # luki kadry A (stroje, stadion, selekcjoner) z fr/
                              #   wejście: .dane/braki_a.json (lista luk po poprzednim buduj.py)
 python3 -I uefa.py           # → .dane/uefa_*.json
 KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/kity.py && KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/kity_klas.py   # grafiki strojów (Commons) → kity_klas.json
-python3 -I buduj.py          # → src/data/reprezentacje-zagraniczne/*.ts + .dane/osm_wej.json
+python3 -I mlodziez_wd.py    # kadry młodzieżowe z Wikidanych (P54, data ur., pozycja, klub) → .dane/mlodziez_wd.json
+python3 -I mlodziez_iw.py    # kadry młodzieżowe z innych Wikipedii (de, es, fr, it, nl, pl, hr…; tylko właściwy rocznik) → .dane/mlodziez_iw.json
+python3 -I buduj.py          # → src/data/reprezentacje-zagraniczne/*.ts + .dane/osm_wej.json (wiek kadr: mlodziez.py)
 KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/osm.py .dane/osm_wej.json 50   # otoczenie OSM (limit minut)
 python3 -I buduj.py          # ponownie, z otoczeniem
 ```
+
+## Wiek kadr młodzieżowych (roczniki)
+
+Nikt nie może być za stary na swoją kategorię — w żadnej reprezentacji i w żadnym sezonie.
+
+- **Granice** (regulaminy UEFA/FIFA, ta sama reguła co kadry PZPN w `generatorReprezentacji/dane.ts`): U-X w sezonie Y/Y+1 — urodzeni
+  od 1.01.(Y+1−X); U-21 — cykl dwuletni ME (eliminacje od roku C nieparzystego → od 1.01.(C−21)). Sezon 2026/27: U-21 2004, U-20 2007,
+  U-19 2008, U-18 2009, U-17 2010, U-16 2011, U-15 2012. Gra w starszej kategorii jest dozwolona.
+- **Dane** (`mlodziez.py`, wołane z `buduj.py`, sezon 2026/27): za stary z datą → najbliższa starsza kategoria kraju z miejscem
+  (do kadry A tylko świeżo po U-21), inaczej wypada; bez daty → rocznik z opisu powołania (rok i kategoria rozgrywek albo data);
+  pasuje → w polu daty sam rok „RRRR” („rocznik zgodny z kategorią, data nieznana”), nie pasuje albo kadra przestarzała → wypada;
+  uzupełnienia prawdziwymi zawodnikami właściwego rocznika: zgłoszenia UEFA 2026/2027 (po roczniku), inne Wikipedie, Wikidane.
+- **Silnik** (`src/engine/reprezentacjeZagraniczne/roczniki.ts`, dynamicznie od daty gry): przy każdym sezonie przerośnięci awansują
+  (U-15 → … → U-21 → A) albo wypadają; kadra < 20 → uzupełnienie GENEROWANYMI zawodnikami właściwego rocznika (imię i nazwisko
+  z puli zawodników federacji, nigdy pełne dane prawdziwej osoby; trwałe id `repz-gen:kraj:rocznik:n` → ten sam chłopak rok później
+  w starszej kategorii; DNA z id). Podgląd pokazuje „rocznik RRRR” przy zawodnikach bez daty.
+- **Powołania**: PZPN (`generatorReprezentacji/powolania.ts`) — straż rocznika; federacje świata (`generatorSwiataReprezentacji/powolania.ts`,
+  `katMlodziezowa`) — kategoria U-17/U-19/U-21 wg rocznika, nie wieku.
+- **Tester**: `npx tsx scripts/reprezentacje-zagraniczne/tester_wieku.ts [--kraj X] [--bez-pzpn]` — 0 za starych w danych i w sezonach
+  2026/27–2028/29, kadry ≥ 18, generowani ≠ prawdziwi, determinizm, powołania PZPN przez 3 sezony.
 
 ## Teksty po polsku
 

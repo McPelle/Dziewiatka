@@ -1,19 +1,93 @@
 [
- {"nazwa": "Błysk Aleksandrów", "woj": "lodzkie",
+ {
+  "nazwa": "Błysk Aleksandrów",
+  "woj": "lodzkie",
   "plik": "https://cdn2.e-piotrkow.pl/image/2026/20260204_698359acef303.png",
   "strona": "https://epiotrkow.pl/news/i-halowy-turniej-pilki-noznej-rocznika-2014-w-aleksandrowie,61281",
   "weryfikacja": "plakat turnieju organizowanego przez LKS „Błysk” Aleksandrów i Wójta Gminy Aleksandrów (pow. piotrkowski, 08.02.2026) — znak klubu z napisem BŁYSK i nazwą Aleksandrów; barwy czarno-czerwono-białe jak na karcie 90minut.pl (id_klub=4320)",
-  "ramka": [0.836, 0.533, 0.956, 0.738], "obrobka": "kolor", "kolor": [18, 18, 22], "tol": 75},
- {"nazwa": "KS Osiek", "woj": "lodzkie",
+  "ramka": [
+   0.836,
+   0.533,
+   0.956,
+   0.738
+  ],
+  "obrobka": "kolor",
+  "kolor": [
+   18,
+   18,
+   22
+  ],
+  "tol": 75
+ },
+ {
+  "nazwa": "KS Osiek",
+  "woj": "lodzkie",
   "plik": "https://futbolowe.abceo.pl/images/kluby/ks-osiek.png",
   "strona": "https://futbolowe.abceo.pl/klub/ks-osiek",
-  "weryfikacja": "karta klubu KS Osiek (gm. Galewice, pow. wieruszowski — Osiek 120, podokręg Sieradz) — napis OSIEK KS 1975 na herbie", "obrobka": "gotowy"},
- {"nazwa": "LZS Kiełczygłów", "woj": "lodzkie",
+  "weryfikacja": "karta klubu KS Osiek (gm. Galewice, pow. wieruszowski — Osiek 120, podokręg Sieradz) — napis OSIEK KS 1975 na herbie",
+  "obrobka": "gotowy"
+ },
+ {
+  "nazwa": "LZS Kiełczygłów",
+  "woj": "lodzkie",
   "plik": "https://futbolowe.abceo.pl/images/kluby/lzs-kielczyglow.png",
   "strona": "https://futbolowe.abceo.pl/klub/lzs-kielczyglow",
-  "weryfikacja": "karta klubu z Kiełczygłowa (pow. pajęczański, rok zał. 1983) — napis LKS KIEŁCZYGŁÓW 1983 na herbie"},
- {"nazwa": "KKS Kurów", "woj": "lodzkie",
+  "weryfikacja": "karta klubu z Kiełczygłowa (pow. pajęczański, rok zał. 1983) — napis LKS KIEŁCZYGŁÓW 1983 na herbie"
+ },
+ {
+  "nazwa": "KKS Kurów",
+  "woj": "lodzkie",
   "plik": "https://futbolowe.abceo.pl/images/kluby/lzs-kurow.png",
   "strona": "https://futbolowe.abceo.pl/klub/lzs-kurow",
-  "weryfikacja": "karta klubu z Kurowa (gm. Wieluń, pow. wieluński; boisko Wieluńska 11, Kurów) — napis KS KURÓW na herbie; klasa B gr. IX (Wieluń)"}
+  "weryfikacja": "karta klubu z Kurowa (gm. Wieluń, pow. wieluński; boisko Wieluńska 11, Kurów) — napis KS KURÓW na herbie; klasa B gr. IX (Wieluń)"
+ },
+ {
+  "nazwa": "Inter Gomulin",
+  "woj": "lodzkie",
+  "plik": "https://lodzkifutbol.pl/wp-content/uploads/2026/06/Inter-Gomulin.jpg",
+  "strona": "https://lodzkifutbol.pl/inter-gomulin-zaprasza-chetnych/",
+  "weryfikacja": "artykuł o nowym klubie z gm. Wola Krzysztoporska (boisko OSP Gomulin), zgłoszonym do klasy B 2026/27 — napis INTER GOMULIN 2026 na herbie; ten sam znak IG na strojach w relacji https://lodzkifutbol.pl/dzielna-walka-interu-z-luciaza/"
+ },
+ {
+  "nazwa": "Olimpijczyk Pęczniew",
+  "woj": "lodzkie",
+  "plik": "https://lodzkifutbol.pl/wp-content/uploads/2026/07/Zrzut-ekranu-2026-07-08-211254.png",
+  "strona": "https://lodzkifutbol.pl/zamiast-sazana-jest-olimpijczyk-peczniew/",
+  "weryfikacja": "artykuł: UKS Olimpijczyk Pęczniew zastępuje Sazana w klasie B gr. I — napis UKS OLIMPIJCZYK PĘCZNIEW 2013 i herb gminy Pęczniew na znaku"
+ },
+ {
+  "nazwa": "Sercovia Koluszki",
+  "woj": "lodzkie",
+  "plik": "https://lodzkifutbol.pl/wp-content/uploads/2025/09/sercovia12345x-e1758291664551.jpg",
+  "strona": "https://lodzkifutbol.pl/sercovia-pilnie-poszukuje-bramkarza/",
+  "weryfikacja": "ogłoszenie klubu Sercovia Koluszki (klasa B, Łódź) — napis SERCOVIA 2024 na herbie; wycięty z grafiki (czarne tło)",
+  "ramka": [
+   0.1904,
+   0.4532,
+   0.3955,
+   0.9718
+  ],
+  "obrobka": "kolor",
+  "kolor": [
+   0,
+   0,
+   0
+  ],
+  "tol": 140
+ },
+ {
+  "nazwa": "Football Campus Tomaszów Mazowiecki",
+  "woj": "lodzkie",
+  "plik": "https://lodzkifutbol.pl/wp-content/uploads/2025/08/Zrzut-ekranu-2025-08-11-073853.png",
+  "strona": "https://lodzkifutbol.pl/szczerbiec-zatrzymal-football-campus/",
+  "weryfikacja": "grafika meczowa Pucharu Polski (Football Campus — Szczerbiec) — napis FOOTBALL CAMPUS FC TM 2025 na herbie; klub z Tomaszowa Mazowieckiego (https://lodzkifutbol.pl/football-campus-tomaszow-zagra-w-klasie-b/); tło zdjęcia w odcieniach szarości",
+  "ramka": [
+   0.1397,
+   0.3253,
+   0.2913,
+   0.7106
+  ],
+  "obrobka": "nasycenie",
+  "smin": 80
+ }
 ]

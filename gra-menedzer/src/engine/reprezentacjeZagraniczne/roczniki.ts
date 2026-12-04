@@ -21,8 +21,11 @@ export const KOLEJNOSC_KAT: KatZ[] = ["U15", "U16", "U17", "U18", "U19", "U20", 
 export const MIN_KADRA = 20;
 const MAKS = (k: KatZ) => (k === "A" ? 26 : 23);
 
-/** Rok jesieni sezonu (lipiec–czerwiec) dla daty RRRR-MM-DD. */
-export const sezonZDaty = (dzis: string) => { const r = Number(dzis.slice(0, 4)), m = Number(dzis.slice(5, 7)); return m >= 7 ? r : r - 1; };
+/** Sezon, dla którego zebrano dane (kadry.ts) — gra startuje w okresie przygotowawczym (czerwiec 2026) sezonu 2026/27. */
+export const SEZON_DANYCH = 2026;
+/** Rok jesieni sezonu kadr (lipiec–czerwiec: turnieje finałowe czerwca należą do rocznika kończącego się sezonu) dla daty RRRR-MM-DD;
+ *  daty sprzed startu gry (czerwiec 2026, okres przygotowawczy) — sezon startowy 2026/27. */
+export const sezonZDaty = (dzis: string) => { const r = Number(dzis.slice(0, 4)), m = Number(dzis.slice(5, 7)); return Math.max(SEZON_DANYCH, m >= 7 ? r : r - 1); };
 /** Najstarszy dopuszczony rocznik kategorii w sezonie rJ/rJ+1 (A — brak granicy). */
 export const najstarszyRocznik = (kat: KatZ, rJ: number): number | null => KADRY[kat].rocznik(rJ);
 /** Rocznik zawodnika z pola daty („RRRR-MM-DD” albo sam rok „RRRR”); brak — undefined. */
