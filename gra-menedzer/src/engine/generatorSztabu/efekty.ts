@@ -8,9 +8,9 @@ import { osobyKlubu } from "../generatorZyciaKlubu/ludzie";
 import { Los } from "../generatorSwiata/los";
 import type { Klub, StanGry } from "../types";
 import { funkcjeLaczone, obsadaSzczebla, szczebelLawki } from "./obsada";
-import { kontekstKlubu, nowyCzlonek, sredniaAtr, zOsobyKlubu, Z_ZYCIA } from "./osoby";
+import { kontekstKlubu, nowyCzlonek, sredniaAtr, zOsobyKlubu, zPracownika, Z_ZYCIA } from "./osoby";
 import { DEF } from "./role";
-import { jakosc, personelOdczyt, stanPersonelu } from "./stan";
+import { jakosc, personelOdczyt, rdzenRoli, stanPersonelu } from "./stan";
 import type { CzlonekSztabu, RolaPersonelu } from "./typy";
 
 const cl01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -76,14 +76,17 @@ export function personelKlubu(s: StanGry, klubId: string): CzlonekSztabu[] {
   m.set(klucz, wynik);
   return wynik;
 }
-const Z_TRENEREM = new Set<RolaPersonelu>(["asystent", "asystent2", "kondycja", "analityk"]);
+const Z_TRENEREM = new Set<RolaPersonelu>(["asystent2", "psycholog", "dietetyk"]); // etaty z Klub.sztab; „z trenerem” przychodzą drugi asystent i specjaliści
 function zbudujAI(s: StanGry, k: Klub, trener: string): CzlonekSztabu[] {
   const ctx = kontekstKlubu(k);
   const los = new Los("obsada-ai", k.id);
   let ludzie: ReturnType<typeof osobyKlubu> = [];
   try { ludzie = osobyKlubu(s, k.id); } catch { /* */ }
   const out: CzlonekSztabu[] = [];
+  // etaty Klub.sztab — prawdziwe osoby klubu AI (obsadzSztabKlubu w sztab.ts)
+  for (const [rd, p] of Object.entries(k.sztab ?? {})) if (p) { const c = zPracownika(s, ctx, ({ asystent: "asystent", bramkarzy: "bramkarzy", fizjo: "fizjo", kondycja: "kondycja", analityk: "analityk", skaut: "szefSkautingu" } as Record<string, RolaPersonelu>)[rd], p); c.rdzen = rd as CzlonekSztabu["rdzen"]; out.push(c); }
   for (const m of obsadaSzczebla(k.poziom)) for (let i = 0; i < (m.ile ?? 1); i++) {
+    if (rdzenRoli(m.rola)) continue;
     if (!los.szansa(m.szansa)) continue;
     const zt = Z_TRENEREM.has(m.rola) && !!trener;
     const zz = i === 0 ? ludzie.find((o) => Z_ZYCIA[o.rola] === m.rola) : undefined;

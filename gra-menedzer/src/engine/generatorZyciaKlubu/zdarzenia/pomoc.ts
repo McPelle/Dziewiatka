@@ -1,6 +1,7 @@
 // Pomocniki zdarzeń klubowych: kwoty wg szczebla, osoby klubu, goście z DNA (sołtys, radny, legenda, malarz…),
 // zawodnicy (sprawy prywatne TYLKO zawodników generowanych — nigdy prawdziwych), firmy i media (wymyślone).
 import { firmaLokalna } from "../../generatorFinansow";
+import { zKlubem } from "../../odmiana";
 import { faktyKlubu, mediaKlubu, type MediaKlubu } from "../../generatorSwiata/fakty";
 import type { Los } from "../../generatorSwiata/los";
 import { Los as LosK } from "../../generatorSwiata/los";
@@ -71,3 +72,5 @@ export const roku = (x: XZ) => x.c.data.getFullYear();
 export const sezonT = (x: XZ) => `${x.s.sezon}/${String((x.s.sezon + 1) % 100).padStart(2, "0")}`;
 /** Kwota obiadu/upominku itp. — „po ludzku” zaokrąglona, jako tekst. */
 export const zlx = (x: XZ, baza: number) => zl(kw(x, baza));
+/** „z Wisłą Kraków” / „ze Stalą Mielec” — rywal najbliższego meczu z przyimkiem (albo „z rywalem”). */
+export const zRywalem = (x: XZ) => (x.c.rywal ? zKlubem(x.c.rywal) : "z rywalem");

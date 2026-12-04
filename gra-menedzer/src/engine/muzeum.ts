@@ -3,6 +3,8 @@
 // i gablota trofeów. Zawodnicy kończący kariery są usuwani ze stanu, więc dorobek legend jest zapisywany
 // na bieżąco w s.muzeum (dla każdego klubu prowadzonego przez trenera).
 import type { Historia, Pozycja, StanGry, TwarzCechy, Zawodnik } from "./types";
+import { odm } from "./losuj";
+import { dopOsoby } from "./odmiana";
 
 export interface LegendaKlubu {
   id: string;
@@ -105,7 +107,7 @@ export function mozeZastrzec(s: StanGry, klubId: string, legendaId: string): str
   if (klubId !== s.mojKlub || s.zwolniony) return "Numery zastrzega tylko obecny klub.";
   if (l.do === null) return "Numer zastrzega się dopiero po odejściu zawodnika.";
   if (!l.numer) return "Zawodnik nie miał numeru.";
-  if (!progLegendy(l)) return `Za mały dorobek (${l.mecze} meczów; potrzeba ${l.wychowanek ? 100 : 150}).`;
+  if (!progLegendy(l)) return `Za mały dorobek (${odm(l.mecze, "mecz", "mecze", "meczów")}; potrzeba ${l.wychowanek ? 100 : 150}).`;
   if ((k.numeryZastrzezone ?? []).includes(l.numer)) return "Ten numer jest już zastrzeżony.";
   if ((k.numeryZastrzezone ?? []).length >= MAX_ZASTRZEZONYCH) return `Klub ma już ${MAX_ZASTRZEZONYCH} zastrzeżonych numerów.`;
   if (k.zawodnicy.some((id) => s.zawodnicy[id]?.numer === l.numer)) return `Numer ${l.numer} nosi obecnie zawodnik kadry — zastrzeżenie po jego zmianie.`;
@@ -120,7 +122,7 @@ export function zastrzezNumer(s: StanGry, klubId: string, legendaId: string): st
   k.numeryZastrzezone = [...(k.numeryZastrzezone ?? []), l.numer];
   muzeumKlubu(s, klubId).zastrzezone.push({ numer: l.numer, imie: l.imie, nazwisko: l.nazwisko, sezon: s.sezon, id: l.id });
   s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 3);
-  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏛 Numer ${l.numer} zastrzeżony na cześć ${l.imie} ${l.nazwisko} (${l.mecze} meczów, ${l.gole} goli w klubie). Koszulka trafia do muzeum.` });
+  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏛 Numer ${l.numer} zastrzeżony na cześć ${dopOsoby(l)} (${odm(l.mecze, "mecz", "mecze", "meczów")}, ${odm(l.gole, "gol", "gole", "goli")} w klubie). Koszulka trafia do muzeum.` });
   return null;
 }
 

@@ -65,7 +65,7 @@ export const NAZWY_OFICJALNE: Record<string, string> = {
  "Klasa B — lubuska (Zielona Góra Żagań)": "KEEZA Klasa B Żagań",
  "Klasa B — lubuska (Zielona Góra Żary)": "KEEZA Klasa B Żary",
  "Klasa B — lubuska (Zielona Góra Zielona Góra)": "KEEZA Klasa B Zielona Góra",
- // Opolski ZPN 2026/27 (pilkaopolska.pl): IV liga — sponsor BS w Leśnicy, okręgowa — Football World; klasy A i B bez sponsora tytularnego
+ // Opolski ZPN 2026/27 (pilkaopolska.pl): IV liga — sponsor BS w Leśnicy, okręgowa — bez sponsora w nazwie (sponsor tytularny „Football World” niepotwierdzony w źródłach, 4.12); klasy A i B bez sponsora tytularnego
  "IV liga opolska": "Bank Spółdzielczy w Leśnicy 4. Liga Opolska",
  "Klasa A — opolska gr. 1": "Klasa A, grupa 1",
  "Klasa A — opolska gr. 2": "Klasa A, grupa 2",
@@ -84,8 +84,8 @@ export const NAZWY_OFICJALNE: Record<string, string> = {
  "Klasa B — opolska gr. 7": "Klasa B, grupa 7",
  "Klasa B — opolska gr. 8": "Klasa B, grupa 8",
  "Klasa B — opolska gr. 9": "Klasa B, grupa 9",
- "Klasa okręgowa — opolska gr. 1": "Football World Klasa Okręgowa, grupa 1",
- "Klasa okręgowa — opolska gr. 2": "Football World Klasa Okręgowa, grupa 2",
+ "Klasa okręgowa — opolska gr. 1": "Klasa Okręgowa, grupa 1",
+ "Klasa okręgowa — opolska gr. 2": "Klasa Okręgowa, grupa 2",
  "IV liga podlaska": "IV Liga Bank Spółdzielczy Bielsk Podlaski",
  "Klasa okręgowa — podlaska": "Klasa Okręgowa",
  "Klasa A — podlaska gr. 1": "Klasa A Grupa 1",

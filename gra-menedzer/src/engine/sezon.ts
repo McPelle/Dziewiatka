@@ -3350,7 +3350,7 @@ const SPONSOR_UDZIAL: Record<SponsorTyp, number> = {
   tytularny: 0.6, treningowy: 0.05, przewoznik: 0.03, // generatorSponsorow
 };
 const SPONSOR_ETYKIETA: Record<SponsorTyp, string> = {
-  glowny: "Sponsor główny", techniczny: "Sponsor strategiczny", stadionowy: "Sponsor stadionu (naming)", producent: "Sponsor techniczny (producent strojów)",
+  glowny: "Sponsor główny", techniczny: "Sponsor techniczny (sprzęt)", stadionowy: "Sponsor stadionu (naming)", producent: "Producent strojów",
   rekaw: "Sponsor na rękawie", plecy: "Sponsor na plecach koszulki", spodenki: "Sponsor na spodenkach",
   bandy: "Bandy reklamowe", telebim: "Reklama na telebimie", trybuna: "Nazwa trybuny",
   napoje: "Oficjalny dostawca napojów", medyczny: "Partner medyczny", motoryzacyjny: "Partner motoryzacyjny",
