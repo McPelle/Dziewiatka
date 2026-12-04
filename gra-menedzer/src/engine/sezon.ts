@@ -1201,7 +1201,7 @@ export function zagrajKolejke(s: StanGry) {
           for (const id of s.taktyka.sklad) { const z = s.zawodnicy[id]; if (z) z.morale = Math.min(100, z.morale + 1); }
         }
         if (derbyNazwa) {
-          wiadomosc(s, `⚔ ${derbyNazwa} — mecz podwyższonego ryzyka! Na trybunach ${widzowie.toLocaleString("pl")} kibiców.`);
+          wiadomosc(s, `⚔ ${derbyNazwa}${/podwyższonego ryzyka/i.test(derbyNazwa) ? "" : " — mecz podwyższonego ryzyka"}! Na trybunach ${widzowie.toLocaleString("pl")} kibiców.`);
           if (w.dom === s.mojKlub && !zakazTeraz) { // oprawa u siebie podkręca drużynę
             wiadomosc(s, wybierz([`🎆 Kibice przygotowali wielką oprawę na ${derbyNazwa} — sektory buzują, drużyna niesiona dopingiem!`, `🔥 Race, flagi i gardłowy doping na ${derbyNazwa} — nasz stadion to dziś kocioł!`]));
             for (const id of s.taktyka.sklad) { const z = s.zawodnicy[id]; if (z) z.morale = Math.min(100, z.morale + 2); }
@@ -1735,7 +1735,7 @@ function tydzien(s: StanGry) {
           zz.klubId = kupiec.id; zz.kontraktDo = koniecUmowy(s, dlugoscKontraktu(kupiec.poziom, false, zz.wiek), zz.wiek); delete zz.klauzula;
           zz.kontraktTyp = kontraktTyp(kupiec.poziom); zz.pensja = Math.max(zz.pensja, pensjaDla(zz.umiej, kupiec.poziom)); delete zz.wystawiony; nadajNumerNowemu(s, kupiec, zz); // SIL-031
           s.oferty = s.oferty.filter((o) => o.zawodnikId !== zz.id); // plan składu (sloty) sam zastępuje nieobecnych — skladZPlanu
-          wiadomosc(s, `💸 ${kupiec.nazwa} aktywował klauzulę wykupu (${zl(kwota)}) ${imieINazwisko(zz)} — zawodnik odchodzi, klauzuli nie dało się zablokować.`);
+          wiadomosc(s, `💸 ${kupiec.nazwa} ${czKlubu(kupiec.nazwa, "aktywował", "aktywowali")} klauzulę wykupu (${zl(kwota)}) ${imieINazwisko(zz)} — zawodnik odchodzi, klauzuli nie dało się zablokować.`);
           if (ulubiony) { // klauzula to nie Twoja wina — kibice smutni, ale łagodniej
             s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 4);
             wiadomosc(s, `😔 Trybuny żegnają wychowanka ${imieINazwisko(zz)} — klauzula zabrała ulubieńca (zaufanie −4).`);
@@ -2891,7 +2891,7 @@ function nowySezonWlasciwy(s: StanGry) {
         jun.kontraktTyp = kontraktTyp(duzy.poziom); jun.kontraktDo = s.sezon + Math.min(jun.wiek < 18 ? 3 : 5, dlugoscKontraktu(duzy.poziom, true, jun.wiek)); jun.pensja = Math.round(pensjaDla(jun.umiej, duzy.poziom) * 0.6); jun.kontraktOd = s.sezon + 1; nadajNumerNowemu(s, duzy, jun); }
       mk.kasa += ekwiwalent;
       s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 2);
-      wiadomosc(s, `🦅 ${duzy?.nazwa ?? "Duży klub"} podkupił z akademii młodego ${imieINazwisko(jun)} (pot. ${Math.floor(jun.potencjal)}). Ekwiwalent za wyszkolenie ${zl(ekwiwalent)} + 20% od dalszej odsprzedaży. Kibice żałują, ale to szansa dla chłopaka.`);
+      wiadomosc(s, `🦅 ${duzy?.nazwa ?? "Duży klub"} ${czKlubu(duzy?.nazwa ?? "klub", "podkupił", "podkupili")} z akademii młodego ${imieINazwisko(jun)} (pot. ${Math.floor(jun.potencjal)}). Ekwiwalent za wyszkolenie ${zl(ekwiwalent)} + 20% od dalszej odsprzedaży. Kibice żałują, ale to szansa dla chłopaka.`);
     }
   }
 

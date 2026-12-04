@@ -8,7 +8,7 @@ import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, rokJesieni } from "
 import { generujStadion, nadajNumery, noweId, nowyZawodnik, silaKlubu } from "../swiat";
 import { autoSklad, meczZeScenariusza, zagrajMecz } from "../mecz";
 import { generujAtrybuty, overall } from "../atrybuty";
-import { zapewnijDna } from "../dna";
+import { dnaOsoby, zapewnijDna } from "../dna";
 import { poMeczu } from "../zywySwiat";
 import { generujKonferencje } from "../sezon";
 import { znajdzStadionZastepczy } from "../licencjaKlubu";
@@ -24,6 +24,8 @@ import { obsadaSezonu, klubPoId, type PolskiKandydat } from "./obsada";
 import { doszedl, lambdy, przetworzDo, utworzSezon, ROZG, rywaleLP, tabelaLP, tekstWyniku, wspSezonuKraju, wynikPary, type Kontekst, type Silnik, type WynikU, type ZawodnikSkladu } from "./symulacja";
 import { ALIASY_DANYCH } from "../../data/kluby-europejskie";
 import { kadraZastepcza, puleZKadr, type Pule } from "./skladyZastepcze";
+import { karieraEuroDoGry, pozSzczEuro, wybierzZgloszenieEuro, zarejestrujStrojeEuro } from "../klubyEuropejskieRealne/gosc";
+import { idOsobyEuro } from "../klubyEuropejskieRealne";
 let puleKadr: Pule | null = null;
 import { KRAJE } from "./wspolczynniki";
 import { MIN_MIEJSC, kategoriaStadionu, karaPirotechnika, pauzaZaZolta, varWMeczu, wymaganaKategoria, ZASADY_MECZU } from "./regulamin";
@@ -179,31 +181,46 @@ function otoczenie(s: StanGry, sz: SezonUefa, m: MeczU) {
   }
 }
 
-/** Klub-gość dla rywala zagranicznego (zawodnicy z DNA, siła wg współczynnika; dane prawdziwe — gdy agent danych je dopisze). */
+/** Klub-gość dla rywala zagranicznego: PRAWDZIWA kadra (zgłoszenie A/B z data/kluby-europejskie — imię, nazwisko, data ur.,
+ *  narodowość, pozycja i pozycja szczegółowa, numer, wzrost, waga, kariera), prawdziwy trener, stadion i stroje 2026/27
+ *  (rejestrowane w słowniku strojów gry — mecz na żywo, Mecz3D, przedmeczówka). Siła z modelu (współczynnik UEFA), bo źródła
+ *  nie podają ocen. Gdy prawdziwej kadry brak (kluby z kolejnych sezonów symulacji) — skład z puli imion federacji. */
 export function klubGoscia(s: StanGry, sz: SezonUefa, k: string): string {
   const jest = sz.goscie?.[k]; if (jest && s.kluby[jest]) return jest;
   const u = sz.uczestnicy[k]; const kl = klubPoId(k); const krajN = nazwaKraju(u.kraj);
   const id = noweId(s, "k");
   const st = kl?.stadion ? { stadion: kl.stadion, pojemnosc: kl.pojemnosc ?? 20000 } : generujStadion(kl?.miasto ?? u.nazwa, 1, 0.7);
+  const tr = kl?.trener; const trWiek = tr?.dataUr ? sz.rok - Number(tr.dataUr.slice(0, 4)) : undefined;
   const klub = { id, poziom: 1, adres: "", nazwa: u.nazwa, skrot: u.nazwa.replace(/^(FC|AC|AS|SC|FK|NK|SK|KF|HNK|GNK)\s+/, "").slice(0, 3).toUpperCase(), miasto: kl?.miasto ?? "", zawodnicy: [], prawdziwy: false, pozaPiramida: true,
     renoma: Math.max(0.2, Math.min(1, 0.35 + (u.sila - 60) / 45)), kasa: 0, stadion: st.stadion, pojemnosc: st.pojemnosc, obiekty: { gastronomia: 0, parking: 0, sklep: 0 },
-    ...(kl?.zalozony ? { zalozony: kl.zalozony } : {}), ...(kl?.trener ? { trenerImie: kl.trener.imie, trenerNazwisko: kl.trener.nazwisko, trenerKraj: kl.trener.kraj } : {}) } as unknown as Klub;
+    ...(kl?.zalozony ? { zalozony: kl.zalozony } : {}),
+    ...(tr?.nazwisko ? { trenerImie: tr.imie, trenerNazwisko: tr.nazwisko, trenerReal: true, trenerLicencja: "PRO", ...(tr.kraj ? { trenerKraj: tr.kraj } : {}), ...(trWiek ? { trenerWiek: trWiek } : {}), ...(tr.od ? { trenerOd: tr.od } : {}) } : {}) } as unknown as Klub;
   (klub as Klub & { goscUefa?: number; uefaKlucz?: string; kraj?: string; barwyUefa?: [string, string] }).goscUefa = sz.rok;
   Object.assign(klub, { uefaKlucz: k, krajUefa: krajN, ...(kl?.barwy ? { barwyUefa: kl.barwy } : {}) });
+  zarejestrujStrojeEuro(u.nazwa, kl?.stroje); // prawdziwe komplety (z pola + bramkarskie) → ui/strojeDane.kity
   s.kluby[id] = klub;
   const nar = narodowoscKraju(krajN); const R = rng(sz.ziarno, "gosc", k);
   const sklad: [import("../types").Pozycja, number][] = [["BR", 3], ["OBR", 8], ["POM", 8], ["NAP", 4]];
   const nowi: import("../types").Zawodnik[] = [];
-  const kadra = kl?.kadra?.length ? kl.kadra : KADRY_REALNE.get(k);
+  const dane = KADRY_REALNE.get(k);
+  const kadra = kl?.kadra?.length ? kl.kadra : dane?.kadra.length ? dane.kadra : kadraZWierszy(k);
   if (kadra?.length && kadra.length >= 14) {
-    let i = 0;
-    for (const p of kadra.slice(0, 25)) { // lista A (maks. 25)
-      const z = nowyZawodnik(s, 1, p.pozycja); z.imie = p.imie; z.nazwisko = p.nazwisko; z.kraj = p.kraj ?? krajN;
+    for (const { z: p, lista, rola } of wybierzZgloszenieEuro(kadra, sz.rok, new Set(dane?.kapitanowie ?? []))) {
+      const z = nowyZawodnik(s, 1, p.pozycja); z.imie = p.imie; z.nazwisko = p.nazwisko; z.kraj = p.kraj ?? krajN; z.realny = true;
       if (p.dataUr) { const [y, mm, dd] = p.dataUr.split("-"); z.dataUr = `${dd}.${mm}.${y}`; z.wiek = sz.rok - Number(y); }
-      const L = (p as { ovr?: number }).ovr ?? Math.max(35, Math.min(94, u.sila + (i++ < 16 ? 1 : -6) + (R() - 0.5) * 6)); z.atrybuty = generujAtrybuty(p.pozycja, L, z.wiek); z.umiej = overall(p.pozycja, z.atrybuty); z.potencjal = Math.max(z.potencjal, z.umiej);
-      if (p.numer) z.numer = p.numer; z.klubId = id; (klub.zawodnicy as string[]).push(z.id); nowi.push(z);
+      const pozS = pozSzczEuro(p); if (pozS) z.pozS = pozS;
+      if (p.wzrost) z.wzrost = p.wzrost;
+      if (p.waga) { z.waga = p.waga; z.wagaMeczowa = p.waga; }
+      // siła: MODEL (źródła nie podają ocen) — współczynnik klubu, rola w zgłoszeniu (podstawowy / rotacja / rezerwowy, lista B)
+      const L = (p as { ovr?: number }).ovr ?? Math.max(35, Math.min(94, u.sila + (rola === 0 ? 1.5 : rola === 1 ? -2 : -7) + (R() - 0.5) * 6));
+      z.atrybuty = generujAtrybuty(p.pozycja, L, z.wiek); z.umiej = overall(p.pozycja, z.atrybuty); z.potencjal = Math.max(z.potencjal, z.umiej);
+      z.numer = p.numer ?? 0; z.kariera = karieraEuroDoGry(p.historia, u.nazwa, sz.rok);
+      z.dna = dnaOsoby(p.pozycja === "BR" ? "bramkarz" : "zawodnik", idOsobyEuro(ALIASY_DANYCH[k] ?? k, p)); // ta sama twarz co w podglądzie klubu
+      if (lista === "B") (z as { listaUefa?: string }).listaUefa = "B";
+      z.klubId = id; (klub.zawodnicy as string[]).push(z.id); nowi.push(z);
     }
   } else {
+    (klub as { kadraGenerowana?: boolean }).kadraGenerowana = true;
     let i = 0;
     for (const [poz, n] of sklad) for (let j = 0; j < n; j++, i++) {
       const z = nowyZawodnik(s, 1, poz);
@@ -219,22 +236,42 @@ export function klubGoscia(s: StanGry, sz: SezonUefa, k: string): string {
   (sz.goscie ??= {})[k] = id;
   return id;
 }
-/** Prawdziwe kadry rywali (agent danych: engine/klubyEuropejskieRealne → data/kluby-europejskie/kadry.ts, leniwie). */
-const KADRY_REALNE = new Map<string, import("../../data/kluby-europejskie/typy").ZawodnikKlubuEuro[]>();
+/** Prawdziwe kadry rywali z karierami (engine/klubyEuropejskieRealne → data/kluby-europejskie/kadry.ts + historia.ts, leniwie). */
+const KADRY_REALNE = new Map<string, { kadra: import("../../data/kluby-europejskie/typy").ZawodnikKlubuEuro[]; kapitanowie: string[] }>();
 const kadraWToku = new Set<string>();
 function wczytajKadre(k: string) {
   if (KADRY_REALNE.has(k) || kadraWToku.has(k)) return; kadraWToku.add(k);
-  import("../klubyEuropejskieRealne").then((m) => m.kadraKlubuEuro(ALIASY_DANYCH[k] ?? k)).then((l) => { KADRY_REALNE.set(k, l); }, () => { KADRY_REALNE.set(k, []); });
+  import("../klubyEuropejskieRealne").then((m) => m.kadraGosciaEuro(ALIASY_DANYCH[k] ?? k)).then((l) => { KADRY_REALNE.set(k, l); }, () => { KADRY_REALNE.set(k, { kadra: [], kapitanowie: [] }); kadraWToku.delete(k); });
+}
+/** Kadra z wierszy wszystkich kadr (wczytywane w tle od pierwszego dnia sezonu UEFA) — gdy kadra z karierami nie zdążyła. */
+function kadraZWierszy(k: string): import("../../data/kluby-europejskie/typy").ZawodnikKlubuEuro[] | undefined {
+  const w = kadryWszystkie?.[k] ?? kadryWszystkie?.[ALIASY_DANYCH[k]];
+  return w?.map(([imie, nazwisko, dataUr, kraj, pozycja, pozS, numer, wzrost, waga]) => ({ imie, nazwisko, pozycja, ...(dataUr ? { dataUr } : {}), ...(kraj ? { kraj } : {}),
+    ...(pozS ? { pozycjaSzczegolowa: pozS } : {}), ...(numer ? { numer } : {}), ...(wzrost ? { wzrost } : {}), ...(waga ? { waga } : {}) }));
 }
 /** Kluby-gości dla najbliższych meczów klubu gracza (potrzebne do meczu na żywo). Prawdziwa kadra wczytywana w tle;
- *  gdy nie zdąży (≤ 2 dni do meczu) — skład generowany z puli imion federacji. */
+ *  gdy nie zdąży (≤ 2 dni do meczu) — wiersze kadr; dopiero bez nich skład z puli imion federacji. Klub-gość ze składem
+ *  zastępczym jest przebudowywany, gdy prawdziwa kadra dotrze (przed meczem). Prawdziwe stroje rejestrowane co dzień
+ *  (słownik strojów żyje w pamięci — po wczytaniu zapisu trzeba go odtworzyć). */
 function przygotujGosci(s: StanGry, sz: SezonUefa, dzis: string) {
   const do10 = dodajDni(dzis, 10), do2 = dodajDni(dzis, 2);
+  for (const [kl, gid] of Object.entries(sz.goscie ?? {})) { const g = s.kluby[gid]; if (g) zarejestrujStrojeEuro(g.nazwa, klubPoId(kl)?.stroje); }
   for (const m of Object.values(sz.mecze)) if (m.gd == null && m.data >= dzis && m.data <= do10 && (m.d === sz.mojKlub || m.g === sz.mojKlub)) {
-    const r = m.d === sz.mojKlub ? m.g : m.d; if (r.startsWith("pl:") || sz.goscie?.[r]) continue;
+    const r = m.d === sz.mojKlub ? m.g : m.d; if (r.startsWith("pl:")) continue;
     wczytajKadre(r);
+    const gid = sz.goscie?.[r]; const g = gid ? s.kluby[gid] : undefined;
+    if (g && (g as { kadraGenerowana?: boolean }).kadraGenerowana && !s.meczLiveUefa && (KADRY_REALNE.get(r)?.kadra.length || kadraZWierszy(r)?.length)) {
+      for (const z of g.zawodnicy) if (s.zawodnicy[z]?.klubId === gid && !s.wolni.includes(z)) delete s.zawodnicy[z];
+      delete s.kluby[gid!]; delete sz.goscie![r];
+    }
+    if (sz.goscie?.[r]) continue;
     if (KADRY_REALNE.has(r) || m.data <= do2) klubGoscia(s, sz, r);
   }
+}
+/** Stroje klubów-gości po wczytaniu zapisu (most.ts → meczUefaDnia): rejestracja w słowniku strojów gry. */
+export function zarejestrujStrojeGosci(s: StanGry) {
+  const sz = s.uefa; if (!sz?.goscie) return;
+  for (const [kl, gid] of Object.entries(sz.goscie)) { const g = s.kluby[gid]; if (g) zarejestrujStrojeEuro(g.nazwa, klubPoId(kl)?.stroje); }
 }
 /** Usuwa kluby-gości (i ich zawodników) z sezonów ≤ rok (−1 = wszystkie). */
 export function sprzatnijGosci(s: StanGry, rok: number) {

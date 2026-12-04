@@ -148,8 +148,8 @@ def kraje_wd(qs: set[str]) -> dict:
 
 
 DOD_KODY = {"Q145": UK, "Q21": UK, "Q22": UK, "Q25": UK, "Q26": UK, "Q1246": {"KOS", "XKX", "KVX", "KOSOWO"}, "Q30": {"USA"}, "Q16": {"CAN"},
-            "Q41": {"GRE"}, "Q38": {"ITA"}, "Q183": {"GER"}, "Q55": {"NED"}, "Q29": {"ESP"}, "Q45": {"POR"}, "Q35": {"DEN"}, "Q39": {"SUI"},
-            "Q224": {"CRO"}, "Q219": {"BUL"}, "Q218": {"ROU"}, "Q851": {"KSA"}, "Q878": {"UAE"}, "Q398": {"BHR"}, "Q817": {"KUW"}, "Q842": {"OMA"},
+            "Q41": {"GRE"}, "Q38": {"ITA"}, "Q183": {"GER"}, "Q55": {"NED", "HOL"}, "Q29": {"ESP"}, "Q45": {"POR"}, "Q35": {"DEN"}, "Q39": {"SUI"},
+            "Q224": {"CRO"}, "Q219": {"BUL"}, "Q218": {"ROU", "ROM"}, "Q851": {"KSA"}, "Q878": {"UAE"}, "Q398": {"BHR"}, "Q817": {"KUW"}, "Q842": {"OMA"},
             "Q32": {"LUX"}, "Q235": {"MON"}, "Q233": {"MLT"}, "Q229": {"CYP"}, "Q211": {"LVA"}, "Q37": {"LTU"}, "Q191": {"EST"}, "Q27": {"IRL"},
             "Q159": {"RUSSIA", "RUS"}}
 

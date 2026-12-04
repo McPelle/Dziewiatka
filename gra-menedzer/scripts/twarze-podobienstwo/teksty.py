@@ -175,7 +175,12 @@ def main():
     stat = {"pl": 0, "en": 0}
     for jezyk in ("pl", "en"):
         klucz = jezyk + "wiki"
-        tytuly = sorted({w[klucz] for w in wd if w.get(klucz)})
+        # najpierw osoby z polskich lig, kadr i sztabów, potem seniorskie kadry rywali, na końcu młodzieżowe
+        prio = {"kadra-zagr": 1, "kadra-zagr-mlodziez": 2}
+        if jezyk == "pl":  # pl: kolejność alfabetyczna (zgodna z pamięcią podręczną pierwszego przebiegu)
+            tytuly = sorted({w[klucz] for w in wd if w.get(klucz)})
+        else:
+            tytuly = list(dict.fromkeys(t for _, t in sorted({(prio.get(w["grupa"], 0), w[klucz]) for w in wd if w.get(klucz)})))
         teksty = pobierz_teksty(jezyk, tytuly)
         stat[jezyk] = len({t for t in tytuly if t in teksty})
         for w in wd:

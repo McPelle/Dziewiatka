@@ -26,7 +26,8 @@ const potwierdz = (t: string, ok: () => void) => {
 };
 type Zakl = "umowy" | "oferty" | "sprawy" | "obsluga" | "raporty" | "przepisy" | "historia";
 const ZAKL: [Zakl, string][] = [["umowy", "Umowy"], ["oferty", "Oferty"], ["sprawy", "Sprawy"], ["obsluga", "Obsługa"], ["raporty", "Raporty"], ["przepisy", "Przepisy"], ["historia", "Historia"]];
-const ZRODLO: Record<string, string> = { agencja: "agencja marketingowa", bezposrednio: "firma", lokalny: "lokalny przedsiębiorca", bylyZawodnik: "były zawodnik klubu", gmina: "samorząd", barter: "barter", konkurencja: "konkurencja", jubileusz: "jubileusz", przedluzenie: "przedłużenie", start: "umowa zastana" };
+const POCHODZENIE: Record<string, string> = { agencja: "agencja marketingowa", bezposrednio: "firma", lokalny: "lokalny przedsiębiorca", bylyZawodnik: "były zawodnik klubu", gmina: "samorząd", barter: "barter", konkurencja: "konkurencja", jubileusz: "jubileusz", przedluzenie: "przedłużenie", start: "umowa zastana" };
+const pochodzenieUmowy = (u: { ["zrodlo"]: string }): string => { const k = u["zrodlo"]; return POCHODZENIE[k] ?? k; };
 
 function Chip({ tekst, akt, onPress, kolor }: { tekst: string; akt?: boolean; onPress: () => void; kolor?: string }) {
   return <Pressable onPress={onPress} style={[st.chip, akt && st.chipAktywny, { paddingVertical: 5, minHeight: 34, paddingHorizontal: 11 }, kolor ? { borderColor: kolor } : null]}><Text style={{ color: akt ? K.naZlocie : kolor ?? K.tekst, fontSize: 12.5, fontWeight: "800" }}>{tekst}</Text></Pressable>;
@@ -86,7 +87,7 @@ function Umowy({ s, odswiez, doOfert }: { s: StanGry; odswiez: () => void; doOfe
                   <View style={{ marginTop: 6, backgroundColor: K.karta, borderRadius: 8, padding: 8, gap: 2 }}>
                     {u?.firma && u.firma !== sp.nazwa ? <Maly>Firma: {u.firma}</Maly> : null}
                     {prezes ? <Maly>{prezes.bylyZawodnik ? "Właściciel (były zawodnik klubu)" : "Prezes"}: {prezes.imie} {prezes.nazwisko}, {prezes.wiek} l.</Maly> : null}
-                    {u ? <Maly>Źródło: {ZRODLO[u.zrodlo] ?? u.zrodlo} · współpraca od {u.odSezonu}</Maly> : null}
+                    {u ? <Maly>Kontakt: {pochodzenieUmowy(u)} · współpraca od {u.odSezonu}</Maly> : null}
                     {opisWarunkow(sp, s.sezon).map((t, i) => <Maly key={i}>{t}</Maly>)}
                     {gdzie(sp.nazwa) ? <Maly>📍 {gdzie(sp.nazwa)}</Maly> : null}
                     <Maly kolor={K.zielony}>Wpłynęło w tym sezonie: {zl(wplaconoUmowa(s, sp))} z {zl(sp.wartosc)}</Maly>
@@ -127,7 +128,7 @@ function KartaOferty({ s, of, odswiez }: { s: StanGry; of: OfertaSponsora; odswi
         <LogoMarki nazwa={sp.nazwa} rozmiar={30} />
         <View style={{ flex: 1 }}>
           <Text style={st.tekst} numberOfLines={1}>{sp.nazwa}</Text>
-          <Maly>{nazwaSponsora(sp.typ)} · {BRANZE[u.branza]?.nazwa} · {ZRODLO[u.zrodlo] ?? u.zrodlo}</Maly>
+          <Maly>{nazwaSponsora(sp.typ)} · {BRANZE[u.branza]?.nazwa} · {pochodzenieUmowy(u)}</Maly>
         </View>
         <Text style={{ color: sp.wartosc > 0 ? K.zielony : M.akcent, fontWeight: "900" }}>{sp.wartosc > 0 ? zl(sp.wartosc) : "barter"}</Text>
       </View>

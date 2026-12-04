@@ -127,7 +127,7 @@ export function kity(klub: Pick<Klub, "nazwa">): { pole: Kit[]; bramkarz: Kit[] 
   const sloty: Partial<Record<RolaKompletu, Kit>> = {};
   const bezRoli: Kit[] = [];
   for (const r of (real ?? []).slice(0, 3)) {
-    const k: Kit = { baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "", prawdziwy: true, ...kolorySpodenek(r) };
+    const k: Kit = { baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "", prawdziwy: true, ...kolorySpodenek(r), ...((r as { wzorSvg?: WzorSvg }).wzorSvg ? { wzorSvg: (r as { wzorSvg?: WzorSvg }).wzorSvg } : {}) }; // wzorSvg: obręcze/szarfa/połówki (kluby zagraniczne — klubyEuropejskieRealne/gosc.ts)
     // ten sam komplet drugi raz pod inną nazwą (dane generatora województw) — nie zajmuje miejsca innej roli
     const klucz = (x: Kit) => [x.baza, x.dodatek, x.wzor, x.spodenki, x.getry].join("|").toLowerCase();
     if ([...Object.values(sloty), ...bezRoli].some((x) => x && klucz(x) === klucz(k))) continue;

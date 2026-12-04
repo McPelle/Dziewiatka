@@ -14,7 +14,7 @@ GRA = os.path.abspath(os.path.join(KAT, "../.."))
 sys.path.insert(0, KAT)
 from siec import wczytaj  # noqa: E402
 from nazwy import bez_rezerw, luzny, zloz  # noqa: E402
-from pobierz import JEZYK  # noqa: E402
+from pobierz import DOD_KODY, JEZYK  # noqa: E402
 
 TS = os.path.join(GRA, "src/data/herbyObce.ts")
 ZR = os.path.join(KAT, "dane/zrodla.json")
@@ -58,6 +58,24 @@ def main():
             pow = r.get("brak") or ("brak pliku logo w artykule (en/Wikidane/wiki kraju)" if q not in L else
                                     f"plik odrzucony: {(W.get(L[q]['wiki'] + '|' + L[q]['plik']) or {}).get('powod', 'nie pobrany')}")
             nie[n] = {"powod": pow, "kraje": N.get(n, {}).get("kraje", []), "zr": N.get(n, {}).get("zr", [])}
+    # ta sama nazwa w danych gry w RÓŻNYCH krajach („Barcelona” ESP/ECU, „Independiente” ARG/PAN, „Rangers” SCO/HKG) — herb tylko
+    # razem z krajem klubu (HERB_OBCE_NAZWY_KRAJ; kadry podają klubKraj); goła nazwa zostaje z emblematem (bez pewności, który to klub)
+    KR = wczytaj("kraje.json")
+    def kody_q(qs):
+        c = set()
+        for q in qs: c |= {x.upper() for x in KR.get(q, [])} | DOD_KODY.get(q, set())
+        return c
+    def kody_uefa(kod):
+        kod = kod.upper()
+        return kody_q([q for q, v in KR.items() if kod in {x.upper() for x in v} | DOD_KODY.get(q, set())]) | {kod}
+    nazwy_kraj = {}
+    for n in list(nazwy):
+        h = sorted({x.upper() for x in N.get(n, {}).get("kraje", [])})
+        if len(h) < 2: continue
+        C = kody_uefa(UR[n]["kraj"]) if n in UR else kody_q(E.get((R.get(n) or {}).get("q"), {}).get("p17", []))
+        if all(x in C for x in h): continue
+        nazwy_kraj[n] = {x: nazwy[n] for x in h if x in C}
+        del nazwy[n]
     # etykiety (jednoznaczne) — ta sama nazwa w innych miejscach gry (transfery z generatora, wiadomości)
     et = {}
     for q, kl in qklucz.items():
@@ -75,7 +93,7 @@ def main():
     zajete = {zloz(n) for n in nazwy}
     # nazwa z danych gry, której pobierz.py NIE przypisał (np. inny kraj) — etykieta innego klubu nie może jej przejąć;
     # etykieta jednoczłonowa („Nacional”, „Al-Hilal”) bywa nazwą wielu klubów na świecie — pomijana
-    odrzucone = {zloz(n) for n in nie} | {zloz(bez_rezerw(n)) for n in nie}
+    odrzucone = {zloz(x) for n in list(nie) + list(nazwy_kraj) for x in (n, bez_rezerw(n))}
     for k, s in et.items():
         if k in zajete or k in odrzucone or len({kl for _, kl in s}) != 1:
             continue
@@ -84,7 +102,8 @@ def main():
         t, kl = sorted(s)[0]
         nazwy[t] = kl; dod += 1
     # herb bez żadnej nazwy (klub przejęty przez wpis z uefa.com) — nie trafia do gry; osierocone pliki usuwane (odtwarzalne z .dane)
-    zrodla = {k: v for k, v in zrodla.items() if v["nazwy"] or k in set(nazwy.values())}
+    uzyte = set(nazwy.values()) | {kl for d in nazwy_kraj.values() for kl in d.values()}
+    zrodla = {k: v for k, v in zrodla.items() if k in uzyte}
     for f in os.listdir(os.path.join(GRA, "assets/herby/obce")):
         if f.endswith(".png") and "obcy-" + f[:-4] not in zrodla:
             os.remove(os.path.join(GRA, "assets/herby/obce", f))
@@ -104,8 +123,14 @@ def main():
     for n in sorted(nazwy):
         w.append(f"  {json.dumps(n, ensure_ascii=False)}: {json.dumps(nazwy[n])},")
     w.append("};")
+    w += ["", "/** Nazwa używana w danych gry przez kluby z RÓŻNYCH krajów → kod kraju klubu (jak w danych: FIFA/ISO/nazwa) → klucz.",
+          " *  Herb tylko, gdy znany jest kraj klubu (np. klubKraj w kadrach reprezentacji). */",
+          "export const HERB_OBCE_NAZWY_KRAJ: Record<string, Record<string, string>> = {"]
+    for n in sorted(nazwy_kraj):
+        w.append(f"  {json.dumps(n, ensure_ascii=False)}: {json.dumps(nazwy_kraj[n], ensure_ascii=False)},")
+    w.append("};")
     open(TS, "w").write("\n".join(w) + "\n")
-    print(f"herbów {len(zrodla)} · nazw z danych gry {len(nazwy) - dod} · etykiet dodatkowych {dod} · niedopasowanych {len(nie)}")
+    print(f"herbów {len(zrodla)} · nazw z danych gry {len(nazwy) - dod} · etykiet dodatkowych {dod} · nazw tylko z krajem {len(nazwy_kraj)} · niedopasowanych {len(nie)}")
 
 
 if __name__ == "__main__":

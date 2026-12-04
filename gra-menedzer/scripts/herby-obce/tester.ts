@@ -32,9 +32,9 @@ const LISTA = process.argv.includes("--lista");
 const s = nowaGra("Tester herbów obcych"); zasiejRejestr(s);
 type Zb = { nazwy: Map<string, string>; wiersze: number; oryg: number };
 const zbiory = new Map<string, Zb>();
-function licz(grupa: string, nazwa: string | undefined | null) {
+function licz(grupa: string, nazwa: string | undefined | null, kraj?: string) {
   if (!nazwa) return;
-  const h = herbDlaNazwy(s, nazwa);
+  const h = herbDlaNazwy(s, nazwa, undefined, kraj);
   if (h.typ === "bez" || h.typ === "klub") return;                                  // brak klubu / klub świata gry (polski)
   if (h.typ === "plik" && !h.klucz.startsWith("obcy-")) return;                    // polski herb z pliku
   if (h.typ === "barwy" && (!h.zagraniczny || h.fikcyjny)) return;                // polski klub bez pliku / klub z generatora
@@ -45,10 +45,10 @@ function licz(grupa: string, nazwa: string | undefined | null) {
 }
 const RYWALE = new Set<string>([...MECZE_2026.flatMap((m) => [m[3], m[4]]), ...U21_GRUPA_E_START.map((x) => x[0])].filter((k) => k !== "Polska"));
 for (const [kraj, kat] of Object.entries(KADRY_Z)) for (const [k, w] of Object.entries(kat)) for (const z of w ?? []) {
-  const klub = z[5] as string; if (!klub || /^(unattached|free agent)$/i.test(klub)) continue;
-  if (RYWALE.has(kraj)) licz("1. kadry rywali Polski 2026/27", klub);
-  licz("2. kadry wszystkich reprezentacji", klub);
-  if (k === "A") licz("2a. kadry A", klub); else licz("2b. kadry młodzieżowe (U-15…U-21)", klub);
+  const klub = z[5] as string, kk = (z[6] as string) || undefined; if (!klub || /^(unattached|free agent)$/i.test(klub)) continue;
+  if (RYWALE.has(kraj)) licz("1. kadry rywali Polski 2026/27", klub, kk);
+  licz("2. kadry wszystkich reprezentacji", klub, kk);
+  if (k === "A") licz("2a. kadry A", klub, kk); else licz("2b. kadry młodzieżowe (U-15…U-21)", klub, kk);
 }
 for (const w of wpisyTransferow(s)) { licz("3. rejestr transferów (nowa gra)", w.od); licz("3. rejestr transferów (nowa gra)", w.do); }
 for (const d of Object.values(KARIERY_REALNE)) { for (const e of d.e ?? []) { licz("4. kariery (baza prawdziwa)", e.k); licz("4. kariery (baza prawdziwa)", e.z); } for (const j of d.j ?? []) licz("4. kariery (baza prawdziwa)", j[0]); }

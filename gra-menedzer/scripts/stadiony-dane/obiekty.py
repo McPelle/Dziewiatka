@@ -86,12 +86,12 @@ def wybierz(kand, lat, lon, maks):
 
 def przetworz(k, obiekty, status, nowy, po, dz, powod):
     n = k["nazwa"]; raw = os.path.join(buduj.RAW, buduj.klucz(n) + ".json")
-    stary = obiekty.get(n); obiekty[n] = nowy
+    stary = obiekty.get(n); wolne = bool(nowy.get("wolne")); obiekty[n] = nowy  # przetworz_klub zdejmuje „wolne” z tego słownika
     if os.path.exists(raw): os.replace(raw, raw + ".stary")
     try: st = buduj.przetworz_klub(k, obiekty, status, 1, "overpass", True, po)
     except Exception as e: st = "blad"; log("wyjątek", n, str(e)[:100])
     if st == "ok" and nowy.get("osm") and str(obiekty.get(n, {}).get("boisko", {}).get("osm")) != str(nowy["osm"]): st = "inne_boisko"  # analiza wybrała inne boisko
-    if st != "ok" or ("boisko" not in obiekty.get(n, {}) and not (nowy.get("wolne") and obiekty.get(n, {}).get("profil"))):
+    if st != "ok" or ("boisko" not in obiekty.get(n, {}) and not (wolne and obiekty.get(n, {}).get("profil"))):
         if stary is None: obiekty.pop(n, None)
         else: obiekty[n] = stary
         if os.path.exists(raw + ".stary"): os.replace(raw + ".stary", raw)

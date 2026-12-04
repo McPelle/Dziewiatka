@@ -12,7 +12,7 @@ export function charakterystykaFinansow(s: StanGry, k: Klub): string {
   const top = [...b.przychody].filter((x) => x.kwota > 0).sort((a, c) => c.kwota - a.kwota)[0];
   const zam = b.zamoznosc >= 1.2 ? "zamożny jak na swój szczebel" : b.zamoznosc <= 0.85 ? "biedny jak na swój szczebel" : "przeciętny budżet szczebla";
   const kasa = k.kasa < 0 ? `, zadłużony na ${zl(-k.kasa)}` : "";
-  return `${b.opisWlasciciela}; ${zam}; główne źródło: ${top ? top.nazwa.toLowerCase() : "—"} (${top ? proc(top.kwota, b.przychodyRazem) : "—"})${kasa}.`;
+  return `${b.opisWlasciciela}; ${zam}; główne źródło: ${top ? top.nazwa.charAt(0).toLowerCase() + top.nazwa.slice(1) : "—"} (${top ? proc(top.kwota, b.przychodyRazem) : "—"})${kasa}.`;
 }
 
 /** Pełny plan budżetu jako wiersze tekstu. */

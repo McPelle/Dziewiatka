@@ -6,6 +6,7 @@ import { opaskaNaBoisku } from "./kapitanowie";
 import type { StanGry, Zawodnik } from "./types";
 import { jezykZawodnika, PO_JEZYKU, polski, rozumienie, type Kat } from "./jezyki";
 import { imieINazwisko } from "./odmiana";
+import { czKlubu } from "./audyt2026/rodzaj";
 
 export type MowaPrzed = "motywacja" | "spokoj" | "taktyka" | "kibice" | "presja" | "kapitan";
 export type Rozgrzewka = "lekka" | "normalna" | "intensywna";
@@ -95,7 +96,7 @@ export function mowaPrzedMeczem(s: StanGry, m: MeczLive, t: MowaPrzed, opcje?: {
   const kap = s.zawodnicy[moj(m).opaska ?? opaskaNaBoisku(s, moj(m).klubId, moj(m).naBoisku) ?? ""] ?? s.zawodnicy[s.kapitan ?? ""] ?? [...xi].sort((a, b) => (b.atrybuty?.prz ?? b.umiej) - (a.atrybuty?.prz ?? a.umiej))[0];
   let e = 0, tekst = "";
   switch (t) {
-    case "motywacja": e = k.underdog ? 0.05 : k.faworyt ? 0.01 : 0.03; tekst = `Panowie! ${k.underdog ? `Nikt w nas nie wierzy — ${k.on.nazwa} przyjechał po trzy punkty. ` : ""}Zostawcie dziś serce na tym boisku. Każdy pojedynek, każda piłka — nasza!`; break;
+    case "motywacja": e = k.underdog ? 0.05 : k.faworyt ? 0.01 : 0.03; tekst = `Panowie! ${k.underdog ? `Nikt w nas nie wierzy — ${k.on.nazwa} ${czKlubu(k.on.nazwa, "przyjechał", "przyjechali")} po trzy punkty. ` : ""}Zostawcie dziś serce na tym boisku. Każdy pojedynek, każda piłka — nasza!`; break;
     case "spokoj": e = (k.faworyt ? 0.035 : 0.015) + nerwowi * 0.008; tekst = "Spokojnie. Jesteśmy dobrze przygotowani. Róbcie to, co na treningach — krótko, prosto, cierpliwie. Wynik przyjdzie sam."; break;
     case "taktyka": e = 0.025; tekst = `Przypominam: ${s.taktyka.formacja}, ${s.taktyka.pressing === "wysoki" ? "wysoki pressing od pierwszej minuty" : s.taktyka.pressing === "niski" ? "cofamy się i czekamy na kontrę" : "zwarta linia i doskok"}. Stałe fragmenty — każdy pilnuje swojego. Do roboty!`; break;
     case "kibice": e = k.uSiebie ? (opcje?.derby ? 0.06 : 0.04) : 0.012; tekst = k.uSiebie ? "Słyszycie ich? Oni przyszli tu dla was. Grajcie dla nich — niech dziś wyjdą z tego stadionu dumni!" : "Nasi kibice przejechali kawał drogi. Zasłużyli na walkę do ostatniej minuty."; break;

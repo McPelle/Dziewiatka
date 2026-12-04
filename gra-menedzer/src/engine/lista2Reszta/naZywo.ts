@@ -28,6 +28,7 @@
 import { los, szansa, wybierz } from "../losuj";
 import type { MeczLive, ZespolLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
+import { czKlubu } from "../audyt2026/rodzaj";
 
 /** Rozgrywki (kody), w których organizator przyjął protokół dodatkowych zmian z powodu wstrząśnienia mózgu. */
 export const PROTOKOL_WSTRZASNIEN: ReadonlySet<string> = new Set<string>([]);
@@ -107,7 +108,7 @@ function zejscieZGlowa(s: StanGry, m: MeczLive, p: PamL2R, z: ZespolLive, id: st
   if (m.zasady.wstrzasnienie && wch && !(p.wstrz?.[sd])) { zmianaWstrzasnieniaWew(s, m, p, z, id, wch.id, wykonaj); return; }
   if (wch && z.zmiany < m.zasady.limit) { wykonaj(z, id, wch.id, "kontuzja"); return; }
   z.naBoisku = z.naBoisku.filter((x) => x !== id); // brak zmian — drużyna kończy w osłabieniu
-  m.komentarz.unshift({ min: `${m.min}'`, typ: "info", strona: sd, tekst: `➖ ${s.kluby[z.klubId]?.nazwa ?? ""} wykorzystał już zmiany — kończy mecz w dziesiątkę.` });
+  m.komentarz.unshift({ min: `${m.min}'`, typ: "info", strona: sd, tekst: `➖ ${s.kluby[z.klubId]?.nazwa ?? ""} ${czKlubu(s.kluby[z.klubId]?.nazwa ?? "", "wykorzystał", "wykorzystali")} już zmiany — kończy mecz w dziesiątkę.` });
 }
 /** Gracz zwleka ze zmianą po urazie głowy — lekarz nie dopuszcza zawodnika do gry: zejście po 2 minutach. */
 export function wymuszZejscieL2R(s: StanGry, m: MeczLive, wykonaj: Wykonaj): void {

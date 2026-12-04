@@ -29,6 +29,7 @@ export function meczUefaDnia(s: StanGry, data: Date): MeczUefaGracza | null {
   const m = Object.values(sz.mecze).find((x) => x.data === d && x.gd == null && (x.d === k || x.g === k)); if (!m) return null;
   const uSiebie = m.d === k; const rk = uSiebie ? m.g : m.d;
   const rywId = rk.startsWith("pl:") ? rk.slice(3) : sz.goscie?.[rk];
+  if (mod) mod.zarejestrujStrojeGosci(s); else zaladujUefa().then((m) => m.zarejestrujStrojeGosci(s), () => {}); // prawdziwe stroje rywala po wczytaniu zapisu
   const para: [string, string] | null = rywId && s.kluby[rywId] ? (uSiebie ? [s.mojKlub, rywId] : [rywId, s.mojKlub]) : null;
   let bilans: { d: number; g: number } | undefined;
   if (m.n === 2 && m.para) { const p = sz.rozg[m.r].pary[m.e]?.find((x) => x.id === m.para); const m1 = p ? sz.mecze[p.mecze[0]] : undefined; if (m1?.gd != null) bilans = { d: m1.gg!, g: m1.gd }; }

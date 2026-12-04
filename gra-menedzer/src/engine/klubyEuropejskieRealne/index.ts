@@ -64,6 +64,15 @@ export async function kadraKlubuEuro(id: string): Promise<ZawodnikKlubuEuro[]> {
   }));
 }
 
+/** Kadra klubu-gościa (mecz z klubem gracza): kadra + kariery (historia.ts, leniwie) + kapitanowie — dla generatorPucharowEuropejskich/gra.ts. */
+export async function kadraGosciaEuro(id: string): Promise<{ kadra: ZawodnikKlubuEuro[]; kapitanowie: string[] }> {
+  const [kd, h, sz] = await Promise.all([kadraKlubuEuro(id), historie().catch(() => ({} as Record<string, HistoriaZawodnikaEuro>)), szczegoly().catch(() => ({} as Record<string, SzczegolyKlubuEuro>))]);
+  const { historiaZWierszy } = await import("./gosc");
+  const kadra = kd.map((z) => { const x = h[`${id}|${z.nazwisko}|${z.dataUr ?? ""}`]; return x?.h.length ? { ...z, historia: historiaZWierszy(x.h) } : z; });
+  const kapitanowie = Object.entries(sz[id]?.uwagiKadry ?? {}).filter(([, u]) => u.kapitan).map(([k]) => k);
+  return { kadra, kapitanowie };
+}
+
 /** Trwałe id osoby klubu zagranicznego (podstawa DNA). */
 export const idOsobyEuro = (klubId: string, o: { nazwisko: string; imie?: string; dataUr?: string }) => `euro:${klubId}:${o.nazwisko}:${o.dataUr || o.imie || ""}`;
 

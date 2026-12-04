@@ -70,6 +70,8 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
     zMax = Math.max(zMax, ob.max.z); zMin = Math.min(zMin, ob.min.z);
     if (ob.max.y > glowna.h && Math.abs(ob.srZ) > Math.abs(ob.srX) * 0.5) glowna = { x: ob.srX, z: ob.srZ, h: ob.max.y };
   }
+  // kibice na trybunach (dzień meczowy) wyznaczają zewnętrzną krawędź trybun pewniej niż obrysy (stadiony z modeli)
+  if (stad.kibice) { try { stad.kibice.computeBoundingBox(); const bb = stad.kibice.boundingBox; if (bb && isFinite(bb.max.z)) { zMax = Math.max(zMax, bb.max.z + 6); zMin = Math.min(zMin, bb.min.z - 6); } } catch { /* starsze three */ } }
   const R = 70 + Math.sqrt(klub.pojemnosc) * 0.9;
 
   // ——— poświata jupiterów (dodatnie sprite'y na głowicach masztów) ———
@@ -122,7 +124,7 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
     const dane = new Float32Array(N * 6); // x0, z0, x1, z1, faza, predkosc
     let los = 12345; const r = () => ((los = (los * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < N; i++) {
-      const x0 = (r() - 0.5) * 140, z0 = zMax + 35 + r() * 60, x1 = (r() - 0.5) * 30, z1 = zMax + 4;
+      const x0 = (r() - 0.5) * 60, z0 = zMax + 26 + r() * 45, x1 = (r() - 0.5) * 24, z1 = zMax + 4;
       dane.set([x0, z0, x1, z1, r(), 1.1 + r() * 0.6], i * 6);
       const q = r(); tul.setColorAt(i, q < 0.55 ? k1 : q < 0.75 ? k2 : ciemne[i % ciemne.length]);
     }
@@ -146,7 +148,7 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
   // ——— boisko wiejskie: drewniana wiata, kontener-szatnia, płot z desek, drzewa ———
   const zWiaty = Math.min(-HZ - 7, zMin - 3);
   if (k.szczebel === "wies") {
-    const drewno = L(k.snieg ? 0x9c8166 : 0x7a5230), ciemneDrewno = L(0x4e341e), blacha = L(k.snieg ? 0xeef2f5 : 0x5d6168);
+    const drewno = L(k.snieg ? 0xb8a083 : 0xa0703f), ciemneDrewno = L(0x6e4a2a), blacha = L(k.snieg ? 0xeef2f5 : 0x5d6168);
     const w = new THREE.Group(); w.position.set(0, 0, zWiaty); scena.add(w);
     const b = (sx: number, sy: number, sz: number, m: THREE.Material, x: number, y: number, z: number, g: THREE.Object3D = w) => { const e = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); e.position.set(x, y, z); g.add(e); return e; };
     for (const x of [-6, -2, 2, 6]) { b(0.2, 2.6, 0.2, ciemneDrewno, x, 1.3, 1.2); b(0.2, 3.1, 0.2, ciemneDrewno, x, 1.55, -1.2); }
@@ -177,15 +179,15 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
     const g = gladko(u); let fov = 42;
     switch (id) {
       case "przelot": cam.position.set(lerp(-HX - 18, HX + 18, u), 6.5 + Math.sin(u * Math.PI) * 3, -HZ * 0.35); cel.set(cam.position.x + 26, 0.6, HZ * 0.12); break;
-      case "nocneBoisko": { const a = 0.7 + g * 0.6; cam.position.set(Math.cos(a) * R * 0.7, 20 + g * 6, Math.sin(a) * R * 0.7); cel.set(0, 0, 0); break; }
+      case "nocneBoisko": { const a = 0.7 + g * 0.6; cam.position.set(Math.cos(a) * HX * 0.95, 13 + g * 4, Math.sin(a) * HZ * 0.95); cel.set(0, 0, 0); fov = 55; break; } // wewnątrz misy, pod jupiterami
       case "trybuny": cam.position.set(glowna.x - 28 + 56 * g, 2.4, glowna.z * 0.15); cel.set(glowna.x - 18 + 36 * g, Math.max(4, glowna.h * 0.55), glowna.z); fov = 50; break;
       case "tunel": cam.position.set(Math.sin(t * 0.7) * 0.15, 1.7 + Math.abs(Math.sin(t * 5.5)) * 0.04, sg * lerp(HZ + 6, HZ - 6, g)); cel.set(0, 1.3, -sg * HZ * 0.4); fov = 55; break;
       case "wschod": cam.position.set(-kier.x * R * 0.45, lerp(3, 20, g), -kier.z * R * 0.45); cel.set(kier.x * R, 9, kier.z * R); fov = 48; break;
       case "greenkeeper": { const mx = lerp(-HX + 6, HX - 6, u); cam.position.set(mx - 4 + u * 2, 2.4, zPasa + 11); cel.set(mx + 1.5, 2.6, zPasa - 6); fov = 50; break; } // kosiarka w dolnej części kadru, pod logo
-      case "kibice": cam.position.set(lerp(-26, -6, g), 7, zMax + 44); cel.set(0, 6, zMax - 6); fov = 50; break;
+      case "kibice": cam.position.set(lerp(-12, -4, g), 3.2, zMax + 30); cel.set(4, 3.5, zMax); fov = 52; break; // w tłumie idącym do bram
       case "pustePoMeczu": cam.position.set(lerp(6, -6, g), lerp(2, 17, g), -sg * HZ * 0.55); cel.set(0, lerp(5, 3, g), glowna.z); fov = 52; break;
       case "jupitery": cam.position.set(HX * 0.55 - u * 6, 1.8, HZ * 0.75); cel.copy(pierwszaLampa).lerp(new THREE.Vector3(0, 2, 0), gladko(Math.max(0, (u - 0.55) / 0.45))); fov = 55; break;
-      case "wiata": cam.position.set(lerp(-16, -9, g), 2.0, zWiaty + 10); cel.set(lerp(-3, 1, g), 1.6, zWiaty - 0.5); fov = 50; break; // od strony boiska: wiata, ławki, płot i drzewa
+      case "wiata": cam.position.set(lerp(-17, -10, g), 3.4, zWiaty + 13); cel.set(lerp(-2, 2, g), 1.2, zWiaty - 1); fov = 48; break; // od strony boiska: wiata, ławki, płot i drzewa
       case "zimaBoisko": { const a = 2.2 + g * 0.45; cam.position.set(Math.cos(a) * R * 0.75, 28, Math.sin(a) * R * 0.75); cel.set(0, 0, 0); break; }
       default: { const a = 0.6 + t * 0.03; cam.position.set(Math.cos(a) * R, 20, Math.sin(a) * R); cel.set(0, 2, 0); }
     }

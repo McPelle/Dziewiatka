@@ -201,6 +201,7 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
       deszcz: war.deszcz, snieg: war.snieg, szczebel: szczebelLigi(dane.liga, klub.poziom), oswietlenie: klub.oswietlenie ?? klub.poziom <= 3, lekka };
     let ujecia = planUjec(kontekst);
     const wymus = window.localStorage?.getItem("dz_ujecie") as IdUjecia | null; // studio grafiki: jedno wybrane ujęcie
+    if (wymus === "kibice" || wymus === "programMeczowy") kontekst.dzien = "meczowy"; else if (wymus === "pustePoMeczu") kontekst.dzien = "poMeczu";
     if (wymus) { const z = ujecia.find((u) => u.id === wymus); ujecia = [z ?? { id: wymus, scena: UJECIA_BIURA.has(wymus) ? "biuro" : "plener", czas: 12, podpis: wymus }]; }
     el.dataset.ujecia = ujecia.map((u) => u.id).join(",");
 
@@ -276,7 +277,7 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
     const diodaM = dioda.material as THREE.MeshLambertMaterial;
     if (oknoTr) { const nowy = diodaM.clone(); dioda.material = nowy; }
     // program meczowy na biurku (dzień meczowy i odprawa) albo notes z odprawą
-    if (dzien === "meczowy" || dzien === "przedmeczowy") { const pr = plaszczyzna(0.24, 0.34, tekstura(rysujProgram(klub, dane, k1, k2)), 0.62, 0.828, 0.18); pr.rotation.set(-Math.PI / 2, 0, -0.25); }
+    if (dzien === "meczowy" || dzien === "przedmeczowy" || wymus === "programMeczowy") { const pr = plaszczyzna(0.24, 0.34, tekstura(rysujProgram(klub, dane, k1, k2)), 0.32, 0.828, 0.56); pr.rotation.set(-Math.PI / 2, 0, -0.2); }
     // notes z odprawą
     box(0.3, 0.015, 0.22, 0xf4f1e8, 0.55, 0.83, 0.05).rotation.y = 0.2;
 
@@ -396,7 +397,7 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
         case "okno": case "deszczNaSzybie": case "sniegZaOknem":
           cam.position.set(1.0 + g2 * 0.75 + cx * 0.08, 1.72 + g2 * 0.18 - cy * 0.04, 2.2 - g2 * 2.9); cam.lookAt(1.8 + cx * 0.1, 1.95, -2.46); fov = 48 - g2 * 8; break;
         case "telefonOkna": cam.position.set(0.95 - g2 * 0.35, 1.28 - g2 * 0.12, 1.05 - g2 * 0.3); cam.lookAt(0.25 - g2 * 0.6, 0.86 + g2 * 0.3, 0.12 - g2 * 0.22); fov = 44; break;
-        case "programMeczowy": cam.position.set(0.85 - g2 * 0.2, 1.5 - g2 * 0.18, 0.85 - g2 * 0.2); cam.lookAt(0.62, 0.83, 0.18); fov = 42; break;
+        case "programMeczowy": cam.position.set(0.5 - g2 * 0.08, 1.32 - g2 * 0.12, 1.05 - g2 * 0.12); cam.lookAt(0.3, 0.83, 0.58); fov = 46; break;
         default: // gabinet: powolny „oddech” kamery + paralaksa od palca / myszy
           cam.position.set(0.9 + Math.sin(t * 0.15) * 0.45 + cx * 0.25, 1.75 + Math.sin(t * 0.23) * 0.05 - cy * 0.1, 2.9);
           cam.lookAt(-0.3 + Math.sin(t * 0.15) * 0.3 + cx * 0.2, 1.38, -1.6);

@@ -12,6 +12,7 @@ import { K, st, CZCIONKA } from "../styl";
 import { M } from "../motyw";
 import { dec } from "../format";
 import { leniwy } from "../leniwe/leniwy";
+import { czKlubu } from "../../engine/audyt2026/rodzaj";
 
 type Tryb = "strzaly" | "xg" | "druzyny" | "zawodnik" | "skroty";
 const KOL_D = "#ffce47", KOL_G = "#5aa9ff";
@@ -98,7 +99,7 @@ export function AnalizaMeczu({ s, a, on3D }: { s: StanGry; a: AnalizaMeczu; on3D
           {(["dom", "gosc"] as const).map((sd, j) => <Path key={sd} d={xgP.map((p, i) => `${i ? "L" : "M"}${8 + (p[0] / maxMin) * 98},${52 - ((j ? p[2] : p[1]) / maxXg) * 46}`).join(" ")} fill="none" stroke={j ? KOL_G : KOL_D} strokeWidth={0.8} />)}
           {a.strzaly.filter((p) => p.gol && p.min).map((p, i) => { const pk = xgP.find((q) => q[0] === p.min); const y = pk ? (p.strona === "dom" ? pk[1] : pk[2]) : 0; return <Circle key={i} cx={8 + (p.min / maxMin) * 98} cy={52 - ((y + p.xg) / maxXg) * 46} r={1.4} fill={p.strona === "dom" ? KOL_D : KOL_G} stroke="#000" strokeWidth={0.2} />; })}
         </Svg>
-        <Text style={[st.maly, { marginTop: 4 }]}>Narastające gole oczekiwane — kropki to bramki. {a.xg[0] > a.xg[1] + 0.8 ? `${kd?.nazwa} stworzył${kd?.nazwa.endsWith("a") ? "a" : ""} wyraźnie więcej.` : a.xg[1] > a.xg[0] + 0.8 ? `${kg?.nazwa} miał${kg?.nazwa.endsWith("a") ? "a" : ""} lepsze sytuacje.` : "Wyrównany mecz pod względem sytuacji."}</Text>
+        <Text style={[st.maly, { marginTop: 4 }]}>Narastające gole oczekiwane — kropki to bramki. {a.xg[0] > a.xg[1] + 0.8 ? `${kd?.nazwa} ${czKlubu(kd?.nazwa ?? "", "stworzył", "stworzyli")} wyraźnie więcej.` : a.xg[1] > a.xg[0] + 0.8 ? `${kg?.nazwa} ${czKlubu(kg?.nazwa ?? "", "miał", "mieli")} lepsze sytuacje.` : "Wyrównany mecz pod względem sytuacji."}</Text>
       </>)}
 
       {tryb === "druzyny" && (<>

@@ -479,6 +479,127 @@
 "przed": null
 },
 {
+"klub": "Iskierka Szczecin",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+114,
+74
+],
+"osm": "41036323",
+"przed": null
+},
+{
+"klub": "Gryf Gmina Zamość",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+110,
+73
+],
+"osm": "482732559",
+"przed": null
+},
+{
+"klub": "Jeziorak Szczecin",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+101,
+58
+],
+"osm": "159651168",
+"przed": null
+},
+{
+"klub": "Supra Kwidzyn",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+121,
+73
+],
+"osm": "291477325",
+"przed": null
+},
+{
+"klub": "AMII Nowosolna Łódź",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+101,
+61
+],
+"osm": "978715913",
+"przed": null
+},
+{
+"klub": "AP Cassubian Bolszewo",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+95,
+59
+],
+"osm": "164574414",
+"przed": null
+},
+{
+"klub": "Grabniak Hucisko",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+108,
+68
+],
+"osm": "244334388",
+"przed": null
+},
+{
+"klub": "Gwiazda Bydgoszcz",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+141,
+69
+],
+"osm": "46236293",
+"przed": null
+},
+{
+"klub": "Iskra Witków Śląski",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+99,
+65
+],
+"osm": "667573479",
+"przed": null
+},
+{
+"klub": "JSS Toruń",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+109,
+73
+],
+"osm": "144070932",
+"przed": null
+},
+{
+"klub": "KS Uniszowice",
+"krok": "przyblizony",
+"typ": "przyblizony_boisko",
+"boisko": [
+100,
+63
+],
+"osm": "1359814937",
+"przed": null
+},
+{
 "klub": "Chrobry Głogów",
 "krok": "trybuny",
 "boki": [
@@ -776,6 +897,17 @@
 },
 {
 "klub": "KS II Łomnica",
+"krok": "trybuny",
+"boki": [
+"N"
+],
+"zr": [
+"roof"
+],
+"dach": true
+},
+{
+"klub": "KS Uniszowice",
 "krok": "trybuny",
 "boki": [
 "N"

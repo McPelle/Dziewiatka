@@ -7,6 +7,7 @@ import { wymaganaLicencja } from "./licencje";
 import { przejmijKlub, wartoscKontraktuTrenera, wiadomosc } from "./sezon";
 import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
 import type { Klub, StanGry } from "./types";
+import { czKlubu } from "./audyt2026/rodzaj";
 
 export type OfertaTrenera = NonNullable<StanGry["ofertyTrenera"]>[number];
 /** Umowa trenera wg szczebla klubu (jak u zawodników): zawodowa do II ligi, półzawodowa III–IV, amatorska niżej. */
@@ -100,7 +101,7 @@ export function tydzienOfert(s: StanGry, r: number, n: number) {
   if (!kand.length) return;
   const k = wybierz(kand); pam.wSezonie = (pam.wSezonie ?? 0) + 1;
   // umowa zawodowa/półzawodowa: klub musi poprosić o zgodę na rozmowy (bez niej — nielegalne podchody)
-  if (typUmowy(s) !== "amator") wiadomosc(s, `☎️ ${k.nazwa} zwrócił się do zarządu ${dopKlubu(moj.nazwa)} o zgodę na rozmowy z Tobą — masz ważną umowę, więc bez zgody klubu nie wolno im negocjować.`);
+  if (typUmowy(s) !== "amator") wiadomosc(s, `☎️ ${k.nazwa} ${czKlubu(k.nazwa, "zwrócił", "zwrócili")} się do zarządu ${dopKlubu(moj.nazwa)} o zgodę na rozmowy z Tobą — masz ważną umowę, więc bez zgody klubu nie wolno im negocjować.`);
   dodajOferte(s, k, "teraz");
   if (szansa(0.45)) { pam.przeciek = true; s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 2); wiadomosc(s, `📰 Lokalne media: „Trener ${dopKlubu(moj.nazwa)} na celowniku ${dopKlubu(k.nazwa)}!” — kibice niespokojni, czekają na Twoją decyzję.`); }
 }
@@ -113,7 +114,7 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   if (!licencjaPozwala(s, klub)) return `${klub.nazwa}: wymagana licencja UEFA ${wymaganaLicencja(klub.poziom, s.ligi[klub.poziom - 1]?.nazwa, s.sciezka)} — PZPN nie zatwierdzi umowy.`;
   const stary = s.kluby[s.mojKlub];
   if (o.kiedy === "teraz") {
-    if (o.odstepne) { stary.kasa += o.odstepne; wiadomosc(s, `💼 ${klub.nazwa} zapłacił ${dopKlubu(stary.nazwa)} ${zl(o.odstepne)} odstępnego za rozwiązanie Twojej umowy.`); }
+    if (o.odstepne) { stary.kasa += o.odstepne; wiadomosc(s, `💼 ${klub.nazwa} ${czKlubu(klub.nazwa, "zapłacił", "zapłacili")} ${dopKlubu(stary.nazwa)} ${zl(o.odstepne)} odstępnego za rozwiązanie Twojej umowy.`); }
     wiadomosc(s, `👋 Pożegnanie ${zKlubem(stary.nazwa)} w trakcie sezonu — drużynę do czasu zatrudnienia następcy poprowadzi asystent. Część kibiców czuje się zawiedziona.`);
   }
   s.ofertyTrenera = []; s.propozycjaTrenera = undefined;
@@ -147,8 +148,8 @@ export function negocjujOferte(s: StanGry, idx: number): string {
   if (x < 0.55) { const nowa = Math.round(o.pensja * los(1.08, 1.2) / 100) * 100; o.pensja = nowa; o.lata = Math.min(3, (o.lata ?? 1) + (szansa(0.5) ? 1 : 0)); return `${klub?.nazwa} podnosi ofertę: ${zl(nowa)}/sezon, umowa na ${o.lata} ${o.lata === 1 ? "sezon" : "sezony"}.`; }
   if (x < 0.8) return `${klub?.nazwa} nie zmienia warunków: „${zl(o.pensja)} to nasza ostatnia propozycja.”`;
   s.ofertyTrenera = (s.ofertyTrenera ?? []).filter((_, i) => i !== idx);
-  wiadomosc(s, `🚪 ${klub?.nazwa} wycofał ofertę po Twoich żądaniach — zatrudnią kogoś innego.`);
-  return `${klub?.nazwa} wycofał ofertę.`;
+  wiadomosc(s, `🚪 ${klub?.nazwa} ${czKlubu(klub?.nazwa ?? "", "wycofał", "wycofali")} ofertę po Twoich żądaniach — zatrudnią kogoś innego.`);
+  return `${klub?.nazwa} ${czKlubu(klub?.nazwa ?? "", "wycofał", "wycofali")} ofertę.`;
 }
 
 /** Rozmowa z zarządem obecnego klubu: kontroferta (podwyżka, dłuższa umowa), jeśli zarząd Cię ceni. */

@@ -1,0 +1,262 @@
+Trzebol Wielkie Drogi
+Prokocim Kraków
+Skawinka Skawina
+Dąbski KS Kraków
+Nadwiślan Kraków
+Iskra Krzęcin
+Bratniak Kraków
+Dragoons Kraków
+Zwierzyniecki KS Kraków
+Cedronka Wola Radziszowska
+Pychowianka Kraków
+Wawel Kraków
+Opatkowianka Opatkowice
+Rzozovia Rzozów
+Złote Piaski Kraków
+Albertus Kraków
+Borkowianka Borek Szlachecki
+Krakus Swoszowice
+AM Cracovia
+Nadwiślanka Nowe Brzesko
+Zryw Szarów
+Strażak Kokotów
+Czarni Staniątki
+Piast Łapanów
+UKS Sygneczów
+Ledniczanka Lednica Górna
+Dąb Zabierzów Bocheński
+Wilga Golkowice
+Start Brzezie
+Błyskawica Wyciąże
+Tęcza Słomiróg
+Targowianka Targowisko
+Sokół Chorągwica
+Naprzód Ochmanów
+KS Rożnowa
+Batory Wola Batorska
+Contra Sułków
+Wieliczanka Wieliczka
+Zieloni Niegowić
+Promień Przeginia
+Legion Bydlin
+Laskowianka Laski
+Prądnik Sułoszowa
+Strumyk Zarzecze
+Centuria Chechło
+Ospel Wierbka
+Błysk Zederman
+Spartak Wielkanoc-Gołcza
+Dłubnia Trzyciąż/Jangrot
+Orzeł Kwaśniów Górny
+Bolesław Bukowno
+Trzy Korony Żarnowiec
+KS Olkusz
+Unia Jaroszowiec
+Trzy Buki Wierzchowisko
+Hot Boys Wolbrom
+Hetman Dłużec
+Orzeł Witkowice
+Hejnał Kęty
+Przeciszovia Przeciszów
+LKS Jawiszowice
+Pogórze Gierałtowice
+Strumień Polanka Wielka
+Soła Łęki
+Solavia Grojec
+Puls Broszkowice
+Soła Oświęcim
+Górnik Brzeszcze
+Zgoda Malec
+Zatorzanka Zator
+Sygnał Włosienica
+LKS Bulowice
+Zaborzanka Zaborze
+Korona Harmęże
+LKS Palczowice
+LKS Piotrowice
+Iskra Brzezinka
+Jałowiec Stryszawa
+BCS Zawoja
+Strzelec Budzów
+Żarek Barwałd Górny
+Lachy Lachowice
+Jastrzębianka Jastrzębia
+Garbarz Zembrzyce
+Korona Skawinki
+Cedron Brody
+Leńczanka Leńcze
+Chełm Stryszów
+Błyskawica Marcówka
+Grom Grzechynia
+Huragan Skawica
+Zryw Lanckorona
+Żarek Stronie
+Dąb Sidzina
+Jubilat Izdebnik
+LKS Bieńkówka
+Czarni Koziniec
+Olimpia Zebrzydowice
+Spartak Skawce
+Świt Osielec
+Astra Spytkowice
+Dąb Paszkówka
+Dąb Tomice
+Sokół Przytkowice
+Nadwiślanka Brzeźnica
+Orzeł Wieprz
+Wisła Łączany
+Borowik Bachowice
+Sosnowianka Stanisław Dolny
+Wikliniarz Woźniki
+Znicz Sułkowice Bolęcina
+Amator Babica
+Orzeł Radocza
+Relaks Wysoka
+Victoria Nidek
+Leskowiec Rzyki
+Gronie Zagórnik
+Przełęcz Kossowa
+Gród Grodzisko
+Sokół Frydrychowice
+Płomień Sosnowice
+Iskra Klecza Dolna
+Zaskawianka Zaskawie (Wadowice)
+Skawa Jaroszowice
+ATP Binczarowa
+Amator Paszyn
+Nawoj Nawojowa
+Polany Berest
+LKS Mszalnica-Kamionka Wielka
+Victoria Witowice Dolne
+Chruślice Nowy Sącz
+Korona Beskidu Tylicz
+Grybovia Grybów
+Olimpik Powroźnik
+Orzeł Wojnarowa
+Jedność Nowy Sącz
+Hart Tęgoborze
+Wiatr Ludźmierz
+Lawina Spytkowice
+Bór Dębno
+Luboń Skomielna Biała
+Zawrat Bukowina Tatrzańska
+Unia Naprawa
+Gorc Ochotnica
+Jarmuta Szczawnica
+Granit Czarna Góra
+Skawianin Skawa
+Gronik Gronków
+Skalni Zaskale
+Sokolica Krościenko nad Dunajcem
+KS Chabówka
+Janosik Sieniawa
+Lepietnica Klikuszowa
+For Fun Lipnica Wielka
+Skałka Rogoźnik-Stare Bystre
+Podgórki Krauszów
+Topór Toporzysko
+Szarotka Rokiciny Podhalańskie
+Delta Pieniążkowice
+Wierchy Lasek
+Spisz Krempachy
+Orzeł Niedzica
+Szczyt Murzasichle
+Przełęcz Łopuszna
+Łęgi Nowa Biała
+Spływ Sromowce Wyżne
+Biali Biały Dunajec
+Dunajec Ostrowsko
+ZOR Frydman
+KS Łapsze Niżne
+Grom Sufczyn
+LKS Uszew
+Arkadia Olszyny
+Strażak Mokrzyska
+Jedność Paleśnica
+Olimpia Bucze
+Iva Iwkowa
+LKS Poręba Spytkowska
+Pogoń Biadoliny Radłowskie
+Victoria Porąbka Uszewska
+Korona Niedzieliska
+Olimpia Kąty
+Kłos Łysa Góra
+Piast Czchów
+Start Biadoliny Szlacheckie
+Zryw Wielka Wieś
+Victoria Bielcza
+Iskra Łęki
+Jastrząb Łoniowa
+Orzeł Stróże
+Jasienianka Jasień
+Błękitni Przyborów
+Temida Złota
+Orlik Szczurowa
+LKS Szynwałd
+LKS Rzuchowa
+Orzeł Lisia Góra
+Pogoria Pogórska Wola
+Ciężkowianka Ciężkowice
+LKS Zgłobice
+KS Radlna
+Olszynka Ołpiny
+Pogórze Pleśna
+Dunajec Mikołajowice
+KS US Śmigno
+Olimpia Wojnicz
+Victoria Koszyce Małe
+Iskra Tarnów
+English Football Zakliczyn
+Błękitni 1947 Tarnów
+Westovia Tarnów
+WKS Siemiechów
+KS Ryglice
+Liwocz Szerzyny
+Alfa Siedliska
+LKS Olszyny (k. Ołpin)
+KS Rzepiennik Strzyżewski
+KS Tarnowiec
+KS Łękawica
+Merchel Kolbudy
+Darłovia Darłowo
+Lech Rypin
+JSS Toruń
+Rozwój Katowice
+Jedność 32 Przyszowice
+LKS Tworków
+Perełki Puławy
+Proch Pionki
+Olimpia Boratyn
+LKS Olszynka
+Wiar Sierakośce
+KS Pełnatycze
+Pasja Krosno
+GAS Baranów Sandomierski
+Korona III Kielce
+Płomień Oleszno
+Hubal Linów
+Sparta Koniemłoty
+Polonia Chodzież
+Krajna Sławianowo
+Huragan Jastrowie
+Piast Zalesie
+Kamile Dobrojewo
+LKS Piotrowo
+Huragan Podrzewie
+Okoń Skrzynki
+Skorpion Rożnowo
+Talenty Poznań
+Sparta Kluczewo
+Karamba Czerwonak
+Sueños Dorados Kórnik
+Future Puszczykowo
+Lampart Poznań
+Leśnik Świętno
+Lampart Gostyń
+KS Dąbie
+Igliczna Cisew
+Unia Blizanów
+KS Kamień
+Błysk Daniszyn
+LKS Gorzyce Małe
+Rzemieślnik Mąkoszyce

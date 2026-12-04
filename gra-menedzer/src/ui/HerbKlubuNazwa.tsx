@@ -16,8 +16,8 @@ const IKONA_BRAKU: Record<RodzajBezKlubu, string> = {
 };
 
 /** Herb klubu o podanej nazwie (albo ikona „bez klubu” / „akademia”, gdy nazwy brak). */
-export function HerbKlubuNazwa({ s, nazwa, rozmiar = 16, brak = "bezKlubu" }: { s?: Pick<StanGry, "kluby">; nazwa?: string | null; rozmiar?: number; brak?: RodzajBezKlubu }) {
-  const h = herbDlaNazwy(s, nazwa, brak);
+export function HerbKlubuNazwa({ s, nazwa, rozmiar = 16, brak = "bezKlubu", kraj }: { s?: Pick<StanGry, "kluby">; nazwa?: string | null; rozmiar?: number; brak?: RodzajBezKlubu; kraj?: string }) {
+  const h = herbDlaNazwy(s, nazwa, brak, kraj);
   if (h.typ === "klub") return <Herb klub={h.klub} rozmiar={rozmiar} />;
   if (h.typ === "plik") return <Herb klub={{ nazwa: h.nazwa, herb: h.klucz } as Klub} rozmiar={rozmiar} />;
   if (h.typ === "barwy") return <HerbGenerowany nazwa={h.nazwa} tlo={h.barwy[0]} akcent={h.barwy[1]} rok={h.rok} rozmiar={rozmiar} />;

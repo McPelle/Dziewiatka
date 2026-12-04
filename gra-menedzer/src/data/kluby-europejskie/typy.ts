@@ -19,7 +19,7 @@ export interface ZawodnikKlubuEuro {
   szkolonyWKraju?: boolean;  // „association-trained” (art. 31.07)
   lista?: "A" | "B";
   ovr?: number;              // opcjonalnie: siła w skali gry (gdy brak — z wartości i roli)
-  historia?: { klub: string; od: number; do?: number; mecze?: number; gole?: number }[];
+  historia?: { klub: string; od: number; do?: number; mecze?: number; gole?: number; wyp?: boolean }[];
 }
 
 export interface OsobaKlubuEuro { imie: string; nazwisko: string; kraj?: string; dataUr?: string; od?: number }

@@ -218,6 +218,8 @@ function Licencje({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const lawka = obsadaLawki(s);
   const kandFig = zLicencjaPierwszego(s, stn);
   const wym = wymaganaTrenera(s);
+  const RANGA_L: Record<string, number> = { C: 0, B: 1, A: 2, PRO: 3 };
+  const maLic = (RANGA_L[s.trenerLicencja ?? "C"] ?? 0) >= (RANGA_L[wym] ?? 0);
   return (
     <View>
       <View style={[st.karta, { marginHorizontal: 0, marginTop: 8, borderWidth: 1, borderColor: stn.brakiLicencji.length ? K.czerwony : K.zielony }]}>
@@ -236,8 +238,8 @@ function Licencje({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <View style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]}>
         <Text style={st.naglowek}>Trener w protokole</Text>
         <Text style={[st.maly, { fontSize: 12.5 }]}>Liga wymaga licencji UEFA {wym === "PRO" ? "Pro" : wym}; Ty masz UEFA {s.trenerLicencja === "PRO" ? "Pro" : s.trenerLicencja ?? "C"}.{stn.figurant ? ` W protokołach figuruje: ${stn.osoby.find((o) => o.id === stn.figurant)?.nazwisko ?? "?"}.` : ""}</Text>
-        {kandFig.map((c) => <View key={c.id} style={{ marginTop: 6 }}><Przycisk t={stn.figurant === c.id ? `✓ ${c.nazwisko} wpisany — cofnij` : `Wpisz ${c.nazwisko} (${nazwaKw(c.rola, c.kw)})`} on={() => { info(ustawFiguranta(s, stn.figurant === c.id ? null : c.id)); odswiez(); }} /></View>)}
-        {!kandFig.length && <Text style={[st.maly, { fontSize: 12 }]}>Nikt w sztabie nie ma licencji wymaganej na tym szczeblu.</Text>}
+        {!stn.figurant && maLic ? <Text style={[st.maly, { fontSize: 12, color: K.zielony, marginTop: 4 }]}>✅ Masz wymaganą licencję — w protokole wpisujesz siebie.</Text> : kandFig.map((c) => <View key={c.id} style={{ marginTop: 6 }}><Przycisk t={stn.figurant === c.id ? `✓ ${c.nazwisko} wpisany — cofnij` : `Wpisz ${c.nazwisko} (${nazwaKw(c.rola, c.kw)})`} on={() => { info(ustawFiguranta(s, stn.figurant === c.id ? null : c.id)); odswiez(); }} /></View>)}
+        {!kandFig.length && !maLic && <Text style={[st.maly, { fontSize: 12 }]}>Nikt w sztabie nie ma licencji wymaganej na tym szczeblu.</Text>}
       </View>
       <View style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]}>
         <Text style={st.naglowek}>Kursy i doszkalanie</Text>

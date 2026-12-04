@@ -44,7 +44,7 @@ function Zawodnik({ z, kit }: { z: ZawodnikZ; kit?: KompletGry }) {
       <Twarz seed={z.id} dna={z.dna} rola={z.poz === "BR" ? "bramkarz" : (z.wiek ?? 20) < 19 ? "junior" : "zawodnik"} rozmiar={34} wiek={z.wiek} jersey={kit?.baza} dodatek={kit?.dodatek} wzor={kit?.wzor} />
       <View style={{ flex: 1 }}>
         <Text style={[st.tekst, { fontWeight: "700" }]} numberOfLines={1}>{z.imie} {z.nazwisko}{z.kapitan ? " (K)" : ""}</Text>
-        {z.klub ? <View style={[st.wiersz, { gap: 4 }]}><HerbKlubuNazwa nazwa={z.klub} rozmiar={13} /><Text style={st.maly} numberOfLines={1}>{z.klub}</Text></View> : null}
+        {z.klub ? <View style={[st.wiersz, { gap: 4 }]}><HerbKlubuNazwa nazwa={z.klub} kraj={z.klubKraj} rozmiar={13} /><Text style={st.maly} numberOfLines={1}>{z.klub}</Text></View> : null}
         <Text style={st.maly} numberOfLines={2}>
           {z.wiek != null ? (z.dataUr ? `${z.wiek} l. (${dataPl(z.dataUr)})` : `${z.wiek} l. (rocznik ${z.rocznik})`) : "data ur. —"}{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? ` · ${z.waga} kg` : ""}
           {z.mecze != null ? ` · ${z.mecze} m.${z.gole != null ? `/${z.gole} g.` : ""}` : ""}

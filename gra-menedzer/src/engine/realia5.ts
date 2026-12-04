@@ -13,6 +13,7 @@ import type { StanGry, Zawodnik } from "./types";
 import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
 
 import { WOJ_GEN } from "../data/wojewodztwaGen";
+import { czKlubu } from "./audyt2026/rodzaj";
 type Pamiec = { dlugTyg?: number; solid?: number; ubezp?: number; godziny?: number; minPlaca?: number };
 const pam = (s: StanGry): Pamiec => ((s as unknown as { _lista2?: Pamiec })._lista2 ??= {});
 
@@ -506,7 +507,7 @@ export function tydzienListy2i(s: StanGry, r: number, n: number): string[] {
       if (id) {
         const jesien = r < pol; p.wycof = { id, sezon: s.sezon, od: r + 1, jesien };
         if (jesien) for (const kol of liga.wyniki) for (const w of kol) if (w.dom === id || w.gosc === id) { w.gd = 0; w.gg = 0; w.walkower = true; w.anulowany = true; }
-        out.push(`📉 ${s.kluby[id].nazwa} wycofał się z rozgrywek (brak składu i pieniędzy). Wydział Gier ${z.skrot}: ${jesien ? "w rundzie jesiennej — wyniki z udziałem drużyny zostają anulowane, a drużyna spada w tabeli na ostatnie miejsce" : "w rundzie wiosennej — pozostałe mecze zostaną zweryfikowane jako walkowery 3:0 dla rywali"}.`);
+        out.push(`📉 ${s.kluby[id].nazwa} ${czKlubu(s.kluby[id].nazwa, "wycofał", "wycofali")} się z rozgrywek (brak składu i pieniędzy). Wydział Gier ${z.skrot}: ${jesien ? "w rundzie jesiennej — wyniki z udziałem drużyny zostają anulowane, a drużyna spada w tabeli na ostatnie miejsce" : "w rundzie wiosennej — pozostałe mecze zostaną zweryfikowane jako walkowery 3:0 dla rywali"}.`);
       }
     }
   }
