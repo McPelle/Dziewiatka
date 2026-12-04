@@ -94,7 +94,7 @@ function puchary() {
     ok(nm.naszywki.length > 0 || !!nm.brak, `${opis}: brak naszywki bez opisu`);
   }
   const lm = naszywkaMeczu(s, "Liga Mistrzów — 2. runda eliminacji", ekstra);
-  ok(lm.naszywki[0]?.emblemat.typ === "zasob" && (lm.naszywki[0].emblemat as { klucz: string }).klucz === "lm", "LM: odznaka starball od eliminacji");
+  ok(lm.naszywki[0]?.emblemat.typ === "odznaka" && (lm.naszywki[0].emblemat as { wzor: string }).wzor === "lm", "LM: odznaka rozgrywek (własny wzór gry) od eliminacji");
   ok(lm.naszywki[0]?.maxCm2 === 50, "LM: odznaka ≤50 cm² (art. 37.01)");
   const pp = naszywkaMeczu(s, "STS Puchar Polski — 1/8 STS Pucharu Polski", ekstra);
   ok(pp.naszywki.some((n) => n.miejsce === "rekawLewy") && pp.naszywki.some((n) => n.miejsce === "rekawPrawy"), "STS PP: logo na obu rękawach");

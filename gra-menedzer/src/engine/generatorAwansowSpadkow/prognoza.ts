@@ -23,6 +23,9 @@ export interface PrognozaGranicy {
   dodatkowe: number;
   /** Ilu spadkowiczów z ligi wyżej (poziom i−1) trafia do ligi `i` (ich okręg/podokręg). */
   zGory: number;
+  /** Przybysze z grup równoległych (mistrzowie innych grup, zwycięzcy baraży spoza symulacji) i awansujący z ligi `i` wyżej. */
+  wirtualni: number;
+  wGore: number;
 }
 
 const rezerwyNazwa = /\s(II|III|IV)(\s|$)/;
@@ -106,7 +109,7 @@ export function prognozaGranic(s: StanGry, tabele: string[][]): (PrognozaGranicy
     }
     // spadkowicze do ligi niżej (tylko z jej okręgu/podokręgu)
     const doDolnej = spadaja.filter((id) => { const k = s.kluby[id]; return !!k && (trafiaDo(k, nazwaG, nazwaD) || (id === s.mojKlub && !wojLigi(nazwaD))); });
-    out[i] = { spadek: spadaja.length, awans: awansuja.length, dodatkowe, zGory: zGory.length };
+    out[i] = { spadek: spadaja.length, awans: awansuja.length, dodatkowe, zGory: zGory.length, wirtualni, wGore: wGore.length };
     for (const id of awansuja) poz.set(id, i + 1);
     for (const id of spadaja) poz.set(id, i + 2);
     wGore = awansuja; zGory = doDolnej;
@@ -118,3 +121,8 @@ export function prognozaGranic(s: StanGry, tabele: string[][]): (PrognozaGranicy
 export function prognozaSpadkowZTabel(s: StanGry, tabele: string[][]): number[] {
   return prognozaGranic(s, tabele).map((g) => g?.spadek ?? 0);
 }
+
+/** Ślad rozliczenia granic w silniku (nowySezon) — włączany tylko przez tester (scripts/regulaminy-zpn), żeby porównać prognozę
+ *  z faktycznym bilansem: awanse, przybysze z grup równoległych, spadkowicze z góry, awanse wyżej, spadki, baraże, wycofania. */
+export interface SladGranicy { i: number; awans: number; wirtualni: number; zGory: number; wGore: number; spadek: number; uratowani: number; wycofani: number; barazAwans: number }
+export const SLAD_GRANIC: { wlaczony: boolean; wpisy: SladGranicy[] } = { wlaczony: false, wpisy: [] };

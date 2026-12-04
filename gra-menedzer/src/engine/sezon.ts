@@ -36,6 +36,7 @@ import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
 import { docelowaLiga, inneGrupyJednostki, zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci";
 import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpadkow/liczebnosc";
+import { prognozaGranic, SLAD_GRANIC } from "./generatorAwansowSpadkow/prognoza";
 import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
@@ -866,28 +867,49 @@ function regulyBarazy(poziomGorny: number, n: number): { b: number; rb: number }
  *  Ekstraklasa: 16–18 spadek. I liga: 1–2 awans, 3–6 baraż, 16–18 spadek. II liga: 1–2 awans, 3–6 baraż, 13–14 baraż
  *  (dwumecz z wicemistrzem III ligi), 15–18 spadek. III liga: 1 awans, 2 baraż (I etap wicemistrzów), 15–18 spadek
  *  (bazowo — liczba zależy od spadkowiczów z II ligi). Niżej — wg regulaminów ZPN (wymiana ścieżki). */
-export function strefyTabeli(s: StanGry, poziom: number, n: number): { awans: number; barazA: [number, number] | null; barazU: [number, number] | null; spadek: number } {
+export function strefyTabeli(s: StanGry, poziom: number, n: number): { awans: number; barazA: [number, number] | null; barazU: [number, number] | null; spadek: number; spadekMin?: number; dodatkoweAwanse?: number; pomin?: number[] } {
   const central = /Ekstraklasa|[123]\.? ?Liga/i.test(s.ligi[poziom - 1]?.nazwa ?? "");
   if (central && poziom === 1) return { awans: 0, barazA: null, barazU: null, spadek: 3 };
   if (central && poziom === 2) return { awans: 2, barazA: [3, 6], barazU: null, spadek: 3 };
-  if (central && poziom === 3) return { awans: 2, barazA: [3, 6], barazU: [n - 5, n - 4], spadek: 4 };
-  if (central && poziom === 4) return { awans: 1, barazA: [2, 2], barazU: null, spadek: 4 };
+  if (central && poziom === 3) return { awans: 2, barazA: [3, 6], barazU: [n - 5, n - 4], spadek: 4, pomin: pominAwans(s, poziom) };
+  // generatorAwansowSpadkow/prognoza: spadki zależne przy OBECNYM układzie tabel (spadkowicze z ligi wyżej z tego okręgu, dodatkowe
+  // awanse wyżej) — ta sama arytmetyka co rozliczenie po sezonie, więc tabela pokazuje tylu spadkowiczów, ilu spadnie (poza barażami).
+  const prog = prognozaStref(s);
+  if (central && poziom === 4) return { awans: 1, barazA: [2, 2], barazU: null, spadek: Math.max(4, prog?.[3]?.spadek ?? 4), spadekMin: 4, pomin: pominAwans(s, poziom) };
   // IV liga i niżej: strefy wg regulaminu wojewódzkiego ZPN / podokręgu (engine/regulyZpn.ts)
   const rGora = poziom >= 6 ? regulaGranicy(s, poziom - 2) : null; // granica z ligą wyżej (awans z tej ligi)
   const rDol = poziom >= 5 && poziom < s.ligi.length ? regulaGranicy(s, poziom - 1) : null; // granica z ligą niżej (spadek)
   if (rGora || rDol) {
     const bz = rGora?.baraz;
     const zCentralnej = poziom === 5 && /3\.? ?Liga|III liga/i.test(s.ligi[3]?.nazwa ?? ""); // IV liga → III liga: mistrz awansuje, wicemistrz gra baraż PZPN
-    const awansR = rGora ? rGora.awans : zCentralnej ? 1 : (poziom > 1 ? s.wymiana[poziom - 2] : 0);
-    const barazA: [number, number] | null = !rGora && zCentralnej ? [2, 2] : bz && !bz.vsWyzsza ? [Math.max(bz.od, awansR + 1), Math.max(bz.od, bz.do)] : bz?.vsWyzsza ? [bz.od, bz.do] : null;
+    const dodatkowe = rGora ? prog?.[poziom - 2]?.dodatkowe ?? 0 : 0; // dodatkowe awanse: z ligi wyżej spadło mniej drużyn z okręgu
+    const awansR = rGora ? rGora.awans + dodatkowe : zCentralnej ? 1 : (poziom > 1 ? s.wymiana[poziom - 2] : 0);
+    const barazA: [number, number] | null = !rGora && zCentralnej ? [2, 2] : bz && !bz.vsWyzsza ? [Math.max(bz.od, awansR + 1), Math.max(bz.od, bz.do, awansR + 1)] : bz?.vsWyzsza ? [bz.od, bz.do] : null;
     const bzD = rDol?.baraz;
     const barazU: [number, number] | null = bzD?.vsWyzsza ? (Array.isArray(bzD.vsWyzsza) ? bzD.vsWyzsza : bzD.vsWyzsza === "przedostatni" ? [n - 1, n - 1] : bzD.vsWyzsza === "pierwszySpadkowy" ? [n - rDol!.spadekMin + 1, n - rDol!.spadekMin + 1] : [n - rDol!.spadekMin, n - rDol!.spadekMin]) : rDol?.barazUtrzymania ? [rDol.barazUtrzymania.miejsce, rDol.barazUtrzymania.miejsce] : null; // OZPN: 13. miejsce — baraż warunkowy
-    const spadek = poziom < s.ligi.length ? (rDol ? Math.max(rDol.spadekMin, s.wymiana[poziom - 1] ?? 0) : s.wymiana[poziom - 1]) : 0;
-    return { awans: awansR, barazA, barazU, spadek };
+    const spadekStat = poziom < s.ligi.length ? (rDol ? Math.max(rDol.spadekMin, s.wymiana[poziom - 1] ?? 0) : s.wymiana[poziom - 1]) : 0;
+    const spadek = poziom < s.ligi.length ? (rDol && prog?.[poziom - 1] ? Math.max(rDol.spadekMin, Math.min(n - 2, prog[poziom - 1]!.spadek)) : spadekStat) : 0;
+    return { awans: awansR, barazA, barazU, spadek, spadekMin: rDol?.spadekMin, dodatkoweAwanse: dodatkowe || undefined, pomin: poziom >= 5 ? pominAwans(s, poziom) : undefined };
   }
   const awans = poziom > 1 ? s.wymiana[poziom - 2] : 0;
   const { b } = poziom > 1 ? regulyBarazy(poziom - 1, awans) : { b: 0 };
   return { awans: awans - b, barazA: b > 0 ? [awans - b + 1, awans - b + 4 * b] : null, barazU: null, spadek: poziom < s.ligi.length ? s.wymiana[poziom - 1] : 0 };
+}
+/** Prognoza granic ścieżki z bieżących tabel (null, gdy stan nie ma tabel — np. pseudostan opisu zasad). */
+function prognozaStref(s: StanGry) {
+  try {
+    if (!s.kluby || !s.ligi.every((l) => Array.isArray(l.terminarz) && Array.isArray(l.kluby))) return null;
+    return prognozaGranic(s, s.ligi.map((l) => tabelaLigi(s, l).map((w) => w.klubId)));
+  } catch { return null; }
+}
+/** Miejsca (1–n) drużyn, które nie mogą awansować (rezerwy: najwyżej klasę niżej niż I zespół, nie wyżej niż 2. Liga — PZPN IX/140
+ *  § 2 ust. 7–8) — strefa awansu/baraży przesuwa się na kolejne drużyny tabeli, tak jak w rozliczeniu sezonu. */
+function pominAwans(s: StanGry, poziom: number): number[] | undefined {
+  const liga = s.ligi[poziom - 1]; if (!liga || !s.kluby || !Array.isArray(liga.terminarz)) return undefined;
+  let t: string[]; try { t = tabelaLigi(s, liga).map((w) => w.klubId); } catch { return undefined; }
+  const out: number[] = [];
+  t.forEach((id, k) => { const r = s.kluby[id]?.rezerwaDla; if (r && (poziom - 1 <= (s.kluby[r]?.poziom ?? 99) || poziom - 1 <= 2)) out.push(k + 1); });
+  return out.length ? out : undefined;
 }
 
 /** Jeden mecz barażowy wg PZPN: na boisku WYŻEJ sklasyfikowanego (przewaga własnego boiska).
@@ -2461,6 +2483,7 @@ function nowySezonWlasciwy(s: StanGry) {
     for (const id of wymuszone) if (!spadaja.includes(id)) { const zw = spadaja.find((x) => !(bz?.wymuszonySpadek ?? []).includes(x)); spadaja = [...spadaja.filter((x) => x !== zw), id]; }
     if (s.mojKlub && awansBaraz.includes(s.mojKlub)) wiadomosc(s, "🎉 Awans przez baraże!");
     if (s.mojKlub && spadekBaraz.includes(s.mojKlub)) wiadomosc(s, "💔 Spadek po przegranym barażu o utrzymanie.");
+    if (SLAD_GRANIC.wlaczony) SLAD_GRANIC.wpisy.push({ i, awans: awansuja.length, wirtualni: wirtualni.length, zGory: zGory[i].length, wGore: wGore[i].length, spadek: spadaja.length, uratowani: bz?.uratowani?.length ?? 0, wycofani: ileWycofanych, barazAwans: awansBaraz.length }); // tester regulaminów ZPN (prognoza spadków zależnych)
     // Podział spadkowiczów: do Twojej ligi niżej tylko ci z tego regionu; reszta — do swoich lig (poza symulacją).
     const nazwaG = s.ligi[i].nazwa, nazwaD = s.ligi[i + 1].nazwa;
     const doDolnej: string[] = [];

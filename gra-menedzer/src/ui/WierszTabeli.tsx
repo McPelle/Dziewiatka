@@ -14,9 +14,17 @@ import { M, akcentA } from "./motyw";
 export const KOLOR_STREFY = { awans: K.zielony, barazA: "#7fd0ff", barazU: "#ffb347", spadek: K.czerwony } as const;
 export type Strefa = keyof typeof KOLOR_STREFY;
 /** Strefa miejsca (0-based i) wg stref ligi — wspólne dla zakładki Tabela i kafla „Tabela wokół Ciebie”. */
-export function strefaMiejsca(i: number, n: number, z: { awans: number; spadek: number; barazA: [number, number] | null; barazU: [number, number] | null }): Strefa | null {
-  const w = (r: [number, number] | null) => !!r && i + 1 >= r[0] && i + 1 <= r[1];
-  return i < z.awans ? "awans" : i >= n - z.spadek ? "spadek" : w(z.barazA) ? "barazA" : w(z.barazU) ? "barazU" : null;
+export function strefaMiejsca(i: number, n: number, z: { awans: number; spadek: number; barazA: [number, number] | null; barazU: [number, number] | null; pomin?: number[] }): Strefa | null {
+  // `pomin` — miejsca drużyn bez prawa awansu (rezerwy): strefa awansu i baraży przesuwa się na kolejne drużyny tabeli
+  const pom = z.pomin ?? [];
+  const skok = pom.filter((m) => m <= i).length; // pominięte drużyny powyżej
+  const bez = pom.includes(i + 1);
+  const j = i - skok; // miejsce wśród drużyn uprawnionych do awansu (0-based)
+  const w = (r: [number, number] | null, x: number) => !!r && x + 1 >= r[0] && x + 1 <= r[1];
+  if (!bez && j < z.awans) return "awans";
+  if (i >= n - z.spadek) return "spadek";
+  if (!bez && w(z.barazA, j)) return "barazA";
+  return w(z.barazU, i) ? "barazU" : null;
 }
 
 export function WierszTabeli({ klub, w, nr, ja, strefa, onPress, kolumny }: {
@@ -31,7 +39,7 @@ export function WierszTabeli({ klub, w, nr, ja, strefa, onPress, kolumny }: {
   const tresc = (
     <>
       {kolor ? <View style={{ position: "absolute", left: 0, top: 4, bottom: 4, width: 3, borderRadius: 2, backgroundColor: kolor }} /> : null}
-      <Text style={{ color: kolor ?? K.szary, width: 22, fontWeight: "800" }}>{nr}.</Text>
+      <Text style={{ color: kolor ?? K.szary, width: 28, fontWeight: "800" }} numberOfLines={1}>{nr}.</Text>
       <Herb klub={klub} rozmiar={20} />
       <Text style={[st.tekst, { flex: 1, minWidth: 0, fontSize: 13, fontWeight: ja ? "900" : "500" }]} numberOfLines={1}>
         {klub?.nazwa}{klub?.karaPunktowa ? ` (−${klub.karaPunktowa} pkt)` : ""}
