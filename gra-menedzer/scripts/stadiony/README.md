@@ -17,6 +17,9 @@ python3 scripts/stadiony/buduj.py --koduj                       # bez sieci: prz
 
 Opcje: `--ponow` (spróbuj ponownie klubów, których nie udało się zlokalizować), `--popraw-uklad` (kluby z otoczeniem, ale bez
 narysowanego boiska — szukaj boiska lokalizacją v2 i podmień, gdy znalezione), `--kluby "A" "B"` (tylko wskazane kluby),
+`--kluby … --od-nowa` (zapomnij dotychczasową lokalizację wskazanych klubów i zlokalizuj od nowa),
+`--kontrola` (stadion dalej niż ~25 km od gminy klubu z generatora przynależności = podejrzany: lokalizacja v2, także
+wokół środka gminy; poprawia albo usuwa stare błędne trafienia, wynik w `dane/kontrola_gmin.txt` i w raporcie),
 plik `dane/STOP` = łagodne zatrzymanie (kończy rozpoczęte kluby i zapisuje), `--watki N` (domyślnie 3),
 `--zrodlo mieszane|overpass|api`, `--max-minut M` (po limicie kończy rozpoczęte kluby i zapisuje wynik).
 Wymagania: Python 3 (bez dodatkowych pakietów), Node (`npx tsx` — do odczytu listy klubów z danych gry), dostęp do sieci.
@@ -50,7 +53,11 @@ Dzięki temu po dodaniu nowych klubów/województw ich stadiony i miasta dobudow
    - **rezerwy** („Hutnik II Kraków”, „LKS II Niedźwiedź”) dziedziczą obiekt pierwszej drużyny (typ `rezerwy`), chyba że
      źródło podaje im inny adres i inny stadion; gra sama sięga po otoczenie matki (`otoczenieDane.ts`), a gdy nazwa nie
      daje się tak sprowadzić — kopiujemy dane pod nazwę rezerw;
-   - **miejscowość** z Nominatim (cache `.cache/nominatim/`, ≤1 zapytanie/s, uczciwy User-Agent): okno wokół współrzędnych
+   - **gmina/powiat** klubu (TERYT z `src/engine/generatorPrzynaleznosci` → `kluby.ts`) — gdy współrzędne z gry są >15 km
+     od środka gminy i w ich pobliżu nie ma miejscowości o tej nazwie, szukamy wokół gminy;
+   - **miejscowość** najpierw z węzłów `place` w kaflach OSM (bez sieci), potem z Nominatim (cache `.cache/nominatim/`,
+     ≤1 zapytanie/s wspólnie dla wszystkich procesów — blokada plikowa; przy odmowie Nominatim zapasowo Photon na tych
+     samych danych OSM, potem czekanie; klub NIE trafia wtedy do „nieznalezionych”, tylko do ponowienia): okno wokół współrzędnych
      z gry + całe województwo; podpowiedzi: „(k. X)” z nazwy, miejscowość z adresu stadionu, miasto > wieś > przysiółek
      (współrzędne z gry bywają imiennika — np. Kock, Kamienna Góra); naprawia też „Myślenic)” / „Dunajec” z danych;
    - **boiska z OSM** pobierane kaflami 0,25° (Overpass, `.cache/kafle/` — jedno zapytanie na kafel zamiast na klub):

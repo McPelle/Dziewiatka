@@ -18,12 +18,22 @@ import { um } from "./umiejetnosci";
 import { opisAkt, planNa, wykonajAktywnosc } from "./planDnia";
 import { rozwinAtrybuty } from "./atrybuty";
 import { generatorTreninguAktywny, opisDniaPrzygotowan } from "./generatorTreningu/rozliczenie";
+import { dataDniaOkresu, dzienPrzygotowanGen, dzienUrlopuGen, genOkresu, odwolanieSparingu, profilObozu, propozycja, sprawdzTerminSparingu, wpisDziennika, wybierzObozGen, zakonczOkresGen } from "./generatorOkresuPrzygotowawczego/gra";
+import { opisZmian, widowniaSparingu } from "./generatorOkresuPrzygotowawczego/sparingi";
+import { rng as rngOkresu, ziarnoKariery } from "./generatorOkresuPrzygotowawczego/los";
+import type { StanOkresuGen, TypSparingu } from "./generatorOkresuPrzygotowawczego/typy";
 
 export type FazaOkresu = "urlop" | "przygotowania";
-export interface Sparing { dzien: number; rywal: string; typ: "klub" | "zagraniczny" | "orlik" | "test"; wynik?: string; wyroznieni?: string[] }
+export interface Sparing {
+  dzien: number; rywal: string; typ: TypSparingu; wynik?: string; wyroznieni?: string[];
+  // generator okresu przygotowawczego (opcjonalne — stare zapisy bez nich)
+  rywalId?: string; poziom?: number; kraj?: string; format?: string; miejsce?: string; uSiebie?: boolean; naObozie?: boolean;
+  widzowie?: number; transmisja?: boolean; dwaSklady?: boolean; odwolany?: string; zmiany?: string; opisWidowni?: string;
+}
 export interface Okres {
   rodzaj: "lato" | "zima"; faza: FazaOkresu; dzien: number; dniUrlopu: number; dniPrzygotowan: number; start: string;
   oboz?: { id: string; od: number; dni: number }; sparingi: Sparing[]; skroconyUrlop?: number; kandydaci?: string[];
+  gen?: StanOkresuGen; // generator okresu przygotowawczego (engine/generatorOkresuPrzygotowawczego) — tworzony leniwie
 }
 
 export const OBOZY_PRZYG = [
@@ -73,6 +83,7 @@ export function skrocUrlop(s: StanGry, dni: number): string | null {
 export function wybierzOboz(s: StanGry, id: string): string | null {
   const o = s.okres; if (!o) return "Obozy tylko w okresie przygotowawczym.";
   if (o.oboz) return "Obóz już zaplanowany w tym okresie.";
+  if (id.startsWith("gen:")) return wybierzObozGen(s, id); // oferty z generatora (miejsca, koszty, terminy)
   const ob = OBOZY_PRZYG.find((x) => x.id === id)!;
   const k = s.kluby[s.mojKlub];
   const koszt = kosztObozuPrzyg(s, id);
@@ -90,8 +101,15 @@ export function kosztObozuPrzyg(s: StanGry, id: string): number {
   return Math.round((baza * ob.kosztF) / 100) * 100;
 }
 /** Propozycje rywali sparingowych (różne typy). */
-export function rywaleSparingowi(s: StanGry): { nazwa: string; typ: Sparing["typ"]; opis: string }[] {
+export function rywaleSparingowi(s: StanGry): { nazwa: string; typ: Sparing["typ"]; opis: string; propozycjaId?: string; dzien?: number; od?: "rywal" | "klub"; format?: string; miejsce?: string }[] {
   const k = s.kluby[s.mojKlub];
+  const g = s.okres ? genOkresu(s) : null;
+  if (g) { // generator: realni rywale (kraj, rezerwy, juniorzy, zagraniczni na obozie / przy granicy) z terminami bez kolizji
+    const out: ReturnType<typeof rywaleSparingowi> = g.propozycje.map((p) => ({ nazwa: p.rywal, typ: p.typ, opis: p.opis, propozycjaId: p.id, dzien: p.dzien, od: p.od, format: p.format, miejsce: p.miejsce }));
+    if (niskiSzczebel(s)) out.push(...tasuj(ORLIKOWE).slice(0, 2).map((n) => ({ nazwa: n, typ: "orlik" as const, opis: "15–16 chłopaków spoza lig — wyróżnionych można pozyskać" })));
+    if (testySzczebel(s)) out.push({ nazwa: "Mecz testowy — nabór wolnych zawodników", typ: "test", opis: "ok. 22 zawodników bez klubu; wybierasz, kogo podpisać (za darmo)" });
+    return out;
+  }
   const pula = Object.values(s.kluby).filter((x) => !x.pozaLiga && !x.pozaPiramida && x.id !== k.id && Math.abs(x.poziom - k.poziom) <= 2);
   const out: { nazwa: string; typ: Sparing["typ"]; opis: string }[] = tasuj(pula).slice(0, 5).map((x) => ({ nazwa: x.nazwa, typ: "klub", opis: s.ligi[x.poziom - 1]?.nazwa ?? "" }));
   out.push(...tasuj(ZAGRANICZNI).slice(0, 2).map((n) => ({ nazwa: n, typ: "zagraniczny" as const, opis: "rywal zagraniczny" })));
@@ -99,13 +117,38 @@ export function rywaleSparingowi(s: StanGry): { nazwa: string; typ: Sparing["typ
   if (testySzczebel(s)) out.push({ nazwa: "Mecz testowy — nabór wolnych zawodników", typ: "test", opis: "ok. 22 zawodników bez klubu; wybierasz, kogo podpisać (za darmo)" });
   return out;
 }
-export function zaplanujSparing(s: StanGry, rywal: string, typ: Sparing["typ"], dzien: number): string | null {
+export function zaplanujSparing(s: StanGry, rywal: string, typ: Sparing["typ"], dzien: number, extra: Partial<Sparing> = {}): string | null {
   const o = s.okres; if (!o) return "Sparingi planujesz w okresie przygotowawczym.";
   if (dzien < o.dniUrlopu) return "W trakcie urlopu nie gramy sparingów.";
-  if (o.sparingi.some((x) => Math.abs(x.dzien - dzien) < 2)) return "Za blisko innego sparingu (min. 2 dni przerwy).";
+  if (o.sparingi.some((x) => Math.abs(x.dzien - dzien) < 2 && !x.odwolany)) return "Za blisko innego sparingu (min. 2 dni przerwy).";
   if (dzien >= dniRazem(o)) return "Ten termin wypada już po okresie przygotowawczym.";
-  o.sparingi.push({ dzien, rywal, typ });
+  const k = s.kluby[s.mojKlub];
+  const rk = extra.rywalId ? s.kluby[extra.rywalId] : Object.values(s.kluby).find((x) => x.nazwa === rywal && x.id !== k.id);
+  const blad = sprawdzTerminSparingu(s, dzien, rk?.id); if (blad) return blad;
+  const g = genOkresu(s); const naObozie = !!g?.oboz?.dni && dzien >= g.oboz.od && dzien < g.oboz.od + g.oboz.dni;
+  const r = rngOkresu(ziarnoKariery(s), "sparing", s.sezon, o.rodzaj, dzien, rywal);
+  const uSiebie = extra.uSiebie ?? (!naObozie && r() < 0.5);
+  const wid = widowniaSparingu(k.poziom, r, naObozie, o.rodzaj === "zima");
+  const sp: Sparing = { dzien, rywal, typ, rywalId: rk?.id, poziom: rk?.poziom, naObozie, uSiebie, format: extra.format ?? (k.poziom <= 3 ? "2×45 min" : "2×45 min"), zmiany: opisZmian(k.poziom),
+    miejsce: extra.miejsce ?? (naObozie ? `boisko przy hotelu (${g?.oboz?.miasto})` : uSiebie ? "u siebie" : `na wyjeździe${rk ? ` (${rk.miasto})` : ""}`), widzowie: uSiebie || naObozie ? wid.widzowie : undefined, transmisja: wid.transmisja, opisWidowni: wid.opis, ...extra };
+  o.sparingi.push(sp);
+  if (g) wpisDziennika(s, "🤝", `Umówiony sparing: ${rywal} — ${nazwaDnia(dataOkresu(s, dzien)).toLowerCase()} ${dataDniaOkresu(o, dzien).getDate()}.${String(dataDniaOkresu(o, dzien).getMonth() + 1).padStart(2, "0")}, ${sp.miejsce}, ${sp.format}.`, "sparing");
   o.sparingi.sort((a, b) => a.dzien - b.dzien);
+  return null;
+}
+
+/** Przyjęcie propozycji sparingu z generatora (rywal, termin, format, miejsce). */
+export function akceptujPropozycjeSparingu(s: StanGry, id: string): string | null {
+  const p = propozycja(s, id); if (!p) return "Propozycja nieaktualna.";
+  const b = zaplanujSparing(s, p.rywal, p.typ, p.dzien, { rywalId: p.rywalId, poziom: p.poziom, kraj: p.kraj, format: p.format, miejsce: p.miejsce, uSiebie: p.uSiebie, dwaSklady: p.dwaSklady });
+  const g = genOkresu(s); if (!b && g) g.propozycje = g.propozycje.filter((x) => x.id !== id && x.dzien !== p.dzien);
+  return b;
+}
+/** Odwołanie zaplanowanego sparingu (przed jego terminem). */
+export function odwolajSparing(s: StanGry, dzien: number): string | null {
+  const o = s.okres; const sp = o?.sparingi.find((x) => x.dzien === dzien && !x.wynik && !x.odwolany); if (!o || !sp) return "Brak takiego sparingu.";
+  if (dzien <= o.dzien) return "Za późno — rywal już przyjechał.";
+  sp.odwolany = "odwołany przez nas"; if (genOkresu(s)) wpisDziennika(s, "❌", `Odwołany sparing z ${sp.rywal}.`, "sparing");
   return null;
 }
 
@@ -115,19 +158,26 @@ function rozegrajSparing(s: StanGry, sp: Sparing): string[] {
   const sklad = autoSklad(s, k.id, s.taktyka.formacja);
   const sila = silaSkladu(s, sklad, s.taktyka.formacja);
   const moja = (sila.atak + sila.obrona) / 2;
-  const ryw = sp.typ === "zagraniczny" ? moja + los(-4, 8) : sp.typ === "orlik" ? moja - los(4, 14) : sp.typ === "test" ? moja - los(8, 16)
+  const ryw = sp.poziom != null && sp.typ !== "orlik" && sp.typ !== "test" ? moja + (k.poziom - sp.poziom) * 4 + los(-3, 3) // generator: poziom rywala (także zagraniczni, rezerwy, juniorzy)
+    : sp.typ === "zagraniczny" ? moja + los(-4, 8) : sp.typ === "orlik" ? moja - los(4, 14) : sp.typ === "test" ? moja - los(8, 16)
     : (() => { const r = Object.values(s.kluby).find((x) => x.nazwa === sp.rywal); return r ? moja + (k.poziom - r.poziom) * 4 + los(-3, 3) : moja; })();
   const rk = Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== k.id);
   const live = rk ? wynikLiveSparingu(s, rk.id) : null;
   const gd = live ? live[0] : poisson(Math.max(0.3, 1.4 * Math.exp((moja - ryw) / 12))), gg = live ? live[1] : poisson(Math.max(0.2, 1.3 * Math.exp((ryw - moja) / 12)));
   if (rk) { const pole = sklad.filter((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR"); zapiszRelacjeSparingu(s, rk.id, true, gd, gg, Array.from({ length: gd }, () => wybierz(pole)), sp.typ === "zagraniczny" ? "Sparing międzynarodowy" : "Sparing kontrolny"); }
   sp.wynik = `${gd}:${gg}`;
-  const wp: string[] = [`🤝 Sparing: ${k.nazwa} — ${sp.rywal} ${gd}:${gg}`];
-  for (const id of sklad) {
+  const szczeg = [sp.format, sp.miejsce, sp.opisWidowni, sp.transmisja ? "transmisja w klubowych mediach" : ""].filter(Boolean).join(" · ");
+  const wp: string[] = [`🤝 Sparing: ${k.nazwa} — ${sp.rywal}${sp.kraj ? ` (${sp.kraj})` : ""} ${gd}:${gg}${szczeg ? ` (${szczeg})` : ""}`];
+  // rotacja: w sparingach grają (prawie) wszyscy — przy dwóch składach / formacie 3×30 i 4×30 minuty dzielone na całą kadrę
+  const rotacja = sp.dwaSklady || /3×30|4×30/.test(sp.format ?? "");
+  const grali = rotacja ? k.zawodnicy.filter((id) => s.zawodnicy[id]?.kontuzja === 0) : sklad;
+  if (sp.zmiany) wp.push(`   ${rotacja ? "Dwa zestawy zawodników" : "W przerwie i po godzinie gry zmiany"} — ${sp.zmiany}. Wynik nie wchodzi do oficjalnych statystyk.`);
+  if (genOkresu(s)) wpisDziennika(s, gd > gg ? "✅" : gd === gg ? "🟰" : "❌", `Sparing: ${k.nazwa} — ${sp.rywal} ${gd}:${gg}${sp.format ? ` (${sp.format})` : ""}.`, "sparing");
+  for (const id of grali) {
     const z = s.zawodnicy[id]; if (!z) continue;
-    z.zgranie = Math.min(100, (z.zgranie ?? 70) + 3);
+    z.zgranie = Math.min(100, (z.zgranie ?? 70) + (rotacja ? 2 : 3));
     z.forma = Math.max(-5, Math.min(5, z.forma + (gd > gg ? 0.4 : gd === gg ? 0.2 : -0.1)));
-    z.kondycja = Math.max(45, z.kondycja - 10);
+    z.kondycja = Math.max(45, z.kondycja - (rotacja ? 6 : 10));
     if (z.kontuzja === 0 && szansa(0.012)) { z.kontuzja = losInt(1, 2); wp.push(`🤕 ${z.imie} ${z.nazwisko} doznał urazu w sparingu (${z.kontuzja} kol.).`); }
   }
   if (sp.typ === "orlik" || sp.typ === "test") {
@@ -187,37 +237,57 @@ export function dzienOkresu(s: StanGry): { tytul: string; ikona: string; wpisy: 
   if (o.dzien < o.dniUrlopu) {
     o.faza = "urlop";
     for (const z of kadra) { z.kondycja = Math.max(55, z.kondycja - 0.8); z.forma = z.forma * 0.97; z.morale = Math.min(100, z.morale + 0.3); }
-    wynik = { tytul: `Urlop zawodników (dzień ${o.dzien + 1}/${o.dniUrlopu})`, ikona: "🏖", wpisy: o.dzien === 0 ? ["Zawodnicy rozjechali się na urlopy. Kondycja powoli spada, głowy odpoczywają."] : [] };
+    let gw: string[] = []; try { gw = dzienUrlopuGen(s); } catch { /* generator okresu — tylko opis */ }
+    wynik = { tytul: `Urlop zawodników (dzień ${o.dzien + 1}/${o.dniUrlopu})`, ikona: "🏖", wpisy: gw.length ? gw : o.dzien === 0 ? ["Zawodnicy rozjechali się na urlopy. Kondycja powoli spada, głowy odpoczywają."] : [] };
   } else {
     o.faza = "przygotowania";
-    const ob = o.oboz && o.dzien >= o.oboz.od && o.dzien < o.oboz.od + o.oboz.dni ? OBOZY_PRZYG.find((x) => x.id === o.oboz!.id) : undefined;
-    const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik);
+    const ob0 = o.oboz && o.dzien >= o.oboz.od && o.dzien < o.oboz.od + o.oboz.dni ? (OBOZY_PRZYG.find((x) => x.id === o.oboz!.id) ?? profilObozu(s, o.oboz.id)) : undefined;
+    const ob = ob0 && ob0.rozwoj + ob0.kondycja > 0 ? ob0 : undefined; // „bez obozu” z generatora = zwykłe przygotowania
+    const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik && !x.odwolany);
     const wpisy: string[] = [];
+    // generator okresu: plan dnia wg szczebla (wolne dni amatorów, 1–2 treningi zawodowców), badania i testy, pogoda, urazy z przeciążenia,
+    // kadrowicze z dłuższym urlopem, skład na obóz, dzień medialny, prezentacja, wieści o rywalach
+    let gen: ReturnType<typeof dzienPrzygotowanGen> | null = null;
+    try { gen = dzienPrzygotowanGen(s, kadra); wpisy.push(...gen.wpisy); } catch { gen = null; }
+    const kadraPelna = kadra; const kadraTren = gen ? kadra.filter((z) => !gen!.nieobecni.has(z.id)) : kadra;
+    if (sp && !sp.naObozie) { const pw = odwolanieSparingu(s, o.dzien, sp.uSiebie ?? true, sp.rywalId ? s.kluby[sp.rywalId]?.miasto : undefined);
+      if (pw) { sp.odwolany = pw; wpisy.push(`❄️ Sparing z ${sp.rywal} odwołany: ${pw}.${o.rodzaj === "zima" ? " Zamiast meczu — gierka wewnętrzna w hali." : ""}`); if (genOkresu(s)) wpisDziennika(s, "🚫", `Sparing z ${sp.rywal} odwołany: ${pw}.`, "pogoda"); } }
+    const spGrany = sp && !sp.odwolany ? sp : undefined;
     if (o.dzien === o.dniUrlopu) { wpisy.push("Powrót z urlopu — testy wydolnościowe, pierwsze zajęcia."); for (const z of kadra) z.kondycja = Math.min(z.kondycja, 72); wpisy.push(...wazeniePoUrlopie(s, (z) => um(z, "wytrz"))); } // ważenie, VO₂max, regulamin wewnętrzny (engine/budowaGra.ts)
     if (testySzczebel(s) && o.dzien === o.dniUrlopu) {
       odswiezRynekTestow(s);
       const n = (s.testRynek ?? []).length;
       if (n) wpisy.push(`🧪 Na testy zgłosiło się ${n} zawodników bez klubu — weź ich na testy (Transfery → Testy). Będą trenować i grać sparingi z drużyną.`);
     }
-    if (sp) { wpisy.push(...rozegrajSparing(s, sp)); wpisy.push(...obserwujTestowanych(s, 1)); }
+    if (spGrany) { wpisy.push(...rozegrajSparing(s, spGrany)); wpisy.push(...obserwujTestowanych(s, 1)); }
     else if (!ob && planNa(s, dataOkresu(s)) && planNa(s, dataOkresu(s))!.rodzaj !== "sparing") {
       const akt = planNa(s, dataOkresu(s))!;
       wpisy.push(...obserwujTestowanych(s, 0.5));
-      wpisy.push(...wykonajAktywnosc(s, akt, () => { const w: string[] = []; for (const z of kadra) { if (z.kontuzja === 0) rozwojTreningowy(s, z, 0.1, kontekstTreningu(s, z), (m) => w.push(m)); z.kondycja = Math.min(100, z.kondycja + 1.5); } return w; }));
+      wpisy.push(...wykonajAktywnosc(s, akt, () => { const w: string[] = []; for (const z of kadraTren) { if (z.kontuzja === 0) rozwojTreningowy(s, z, 0.1, kontekstTreningu(s, z), (m) => w.push(m)); z.kondycja = Math.min(100, z.kondycja + 1.5); } return w; }));
       wynik = { tytul: `Plan dnia: ${opisAkt(akt).replace(/^\S+\s/, "")}`, ikona: "📝", wpisy };
+    }
+    else if (gen && !gen.trening && !ob) {
+      // dzień wolny / regeneracja (amatorzy pracują, zawodowcy mają niedzielę wolną) — kondycja tylko lekko w górę
+      for (const z of kadraTren) { z.kondycja = Math.min(100, z.kondycja + 1.5 * gen.mnKondycja); z.morale = Math.min(100, z.morale + 0.2); }
     }
     else {
       wpisy.push(...obserwujTestowanych(s, 0.5));
-      const frac = 0.1 + (ob?.rozwoj ?? 0) * 0.1;
-      for (const z of kadra) { if (z.kontuzja === 0) rozwojTreningowy(s, z, frac, kontekstTreningu(s, z), (m) => wpisy.push(m)); }
-      for (const z of kadra) { z.kondycja = Math.min(100, z.kondycja + 1.5 + (ob?.kondycja ?? 0)); z.zgranie = Math.min(100, (z.zgranie ?? 70) + (ob?.zgranie ?? 0) * 0.3); z.morale = Math.min(100, z.morale + (ob?.morale ?? 0) * 0.2); }
+      const mnR = gen ? gen.mnRozwoj : 1, mnK = gen ? gen.mnKondycja : 1;
+      const obZ = (z: Zawodnik) => (gen?.pozaObozem.has(z.id) ? undefined : ob); // kto nie pojechał na obóz — trenuje w domu z rezerwami
+      for (const z of kadraTren) { if (z.kontuzja === 0) rozwojTreningowy(s, z, (0.1 + (obZ(z)?.rozwoj ?? 0) * 0.1) * mnR, kontekstTreningu(s, z), (m) => wpisy.push(m)); }
+      for (const z of kadraTren) { const b = obZ(z); z.kondycja = Math.min(100, z.kondycja + (1.5 + (b?.kondycja ?? 0)) * mnK); z.zgranie = Math.min(100, (z.zgranie ?? 70) + (b?.zgranie ?? 0) * 0.3); z.morale = Math.min(100, z.morale + (b?.morale ?? 0) * 0.2); }
       let opis: string[] = []; if (generatorTreninguAktywny()) { try { opis = opisDniaPrzygotowan(s, dataOkresu(s), ob?.nazwa); } catch { /* opis zajęć (generator treningów) — tylko tekst */ } }
-      wpisy.push(ob ? `${ob.nazwa}: dzień ${o.dzien - o.oboz!.od + 1}/${o.oboz!.dni} — ${ob.opis}` : opis.length ? "Trening przygotowawczy:" : "Trening przygotowawczy: wytrzymałość, siła, gierki.", ...opis);
+      wpisy.push(ob ? `${ob.nazwa}: dzień ${o.dzien - o.oboz!.od + 1}/${o.oboz!.dni} — ${ob.opis}` : opis.length ? "Trening przygotowawczy:" : gen ? "" : "Trening przygotowawczy: wytrzymałość, siła, gierki.", ...opis);
     }
+    void kadraPelna;
     if ((o.dzien + 1) % 7 === 0) wpisy.push(`📊 Kondycja drużyny: ${Math.round(kadra.reduce((a, z) => a + z.kondycja, 0) / Math.max(1, kadra.length))}% · zgranie ${Math.round(kadra.reduce((a, z) => a + (z.zgranie ?? 70), 0) / Math.max(1, kadra.length))}%`);
-    wynik ??= { tytul: sp ? `Sparing: ${sp.rywal}` : ob ? `Obóz — ${ob.nazwa}` : `Przygotowania (dzień ${o.dzien - o.dniUrlopu + 1}/${o.dniPrzygotowan})`, ikona: sp ? "🤝" : ob ? "⛺" : "🏃", wpisy };
+    for (let i = wpisy.length - 1; i >= 0; i--) if (!wpisy[i]) wpisy.splice(i, 1);
+    wynik ??= { tytul: spGrany ? `Sparing: ${spGrany.rywal}` : ob ? `Obóz — ${ob.nazwa}` : `Przygotowania (dzień ${o.dzien - o.dniUrlopu + 1}/${o.dniPrzygotowan})`, ikona: spGrany ? "🤝" : ob ? "⛺" : "🏃", wpisy };
   }
   o.dzien++;
-  if (o.dzien >= dniRazem(o)) { wynik!.wpisy.push(`✅ Koniec okresu przygotowawczego — ${o.rodzaj === "lato" ? "start nowego sezonu" : "start rundy wiosennej"}!`); s.okres = undefined; }
+  if (o.dzien >= dniRazem(o)) {
+    try { const t = zakonczOkresGen(s); wynik!.wpisy.push(...t); for (const x of t) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: x }); } catch { /* podsumowanie i AI — generator okresu */ }
+    wynik!.wpisy.push(`✅ Koniec okresu przygotowawczego — ${o.rodzaj === "lato" ? "start nowego sezonu" : "start rundy wiosennej"}!`); s.okres = undefined;
+  }
   return wynik!;
 }

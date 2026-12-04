@@ -8,6 +8,8 @@ import { zagraniczniDla } from "./rywaleZagraniczni";
 import { formatSparingu, km, lokKlubu, wynikSparingu } from "./sparingi";
 import { datyUefaKlubu, ramyOkresu, type RamyOkresu } from "./terminy";
 import type { PlanAI, SparingAI } from "./typy";
+import { datyRundZpn } from "../generatorPucharow/terminy";
+import { zpnSciezki } from "../zpn";
 import { calk, iso, plusDni, rng, tasuj, wez, ziarnoKariery, zIso } from "./los";
 
 const pamiec = new Map<string, Record<string, PlanAI>>();
@@ -29,6 +31,7 @@ function budujPlany(s: StanGry, kluby: Klub[], rodzaj: Rodzaj): Record<string, P
   const zajete: Record<string, Set<string>> = {}; // dni z meczem ±1
   const potrzeba: Record<string, number> = {};
   const z0 = ziarnoKariery(s);
+  let ppZpn: Date | undefined; if (rodzaj === "lato") { try { ppZpn = datyRundZpn(zpnSciezki(s.sciezka).kod, s.sezon, 6, 4)[0]; } catch { ppZpn = undefined; } }
   for (const k of kluby) {
     const r = rng(z0, "ai", s.sezon, rodzaj, k.id); const p = profil(k.poziom); const rm = ramy(k.poziom);
     const prz0 = plusDni(rm.start, rm.urlop);
@@ -50,6 +53,7 @@ function budujPlany(s: StanGry, kluby: Klub[], rodzaj: Rodzaj): Record<string, P
     }
     plany[k.id] = { klubId: k.id, rodzaj, oboz, sparingi: [], urlop: rm.urlop, przygotowania: rm.przygotowania, start: iso(rm.start), koniec: iso(rm.koniec) };
     const zaj = new Set<string>(); for (const d of uefa) for (const o of [-1, 0, 1]) zaj.add(iso(plusDni(zIso(d), o)));
+    if (ppZpn && k.poziom >= 4) for (const o of [-1, 0, 1]) zaj.add(iso(plusDni(ppZpn, o))); // 1. runda PP na szczeblu ZPN (środa)
     zaj.add(iso(plusDni(rm.koniec, -1))); zajete[k.id] = zaj;
     const w = new Set<string>();
     for (let d = plusDni(prz0, k.poziom <= 3 ? 3 : 5); d < plusDni(rm.koniec, -1); d = plusDni(d, 1)) {

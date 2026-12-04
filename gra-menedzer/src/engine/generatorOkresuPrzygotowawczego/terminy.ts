@@ -16,12 +16,20 @@ export interface RamyOkresu { start: Date; urlop: number; przygotowania: number;
 /** Ramy okresu klubu na danym szczeblu: data startu urlopu, długości i pierwszy mecz rundy. */
 export function ramyOkresu(s: StanGry, poziom: number, rodzaj: Rodzaj): RamyOkresu {
   const o = okresyDlaPoziomu(s, poziom, rodzaj);
-  const start = new Date(o.start.getFullYear(), o.start.getMonth(), o.start.getDate());
-  const koniec = plusDni(start, o.urlop + o.przygotowania);
+  let start = new Date(o.start.getFullYear(), o.start.getMonth(), o.start.getDate());
+  let urlop = o.urlop, przyg = o.przygotowania;
+  const koniec = plusDni(start, urlop + przyg);
   const lg = s.ligi[poziom - 1];
   let koniecRundy: Date | undefined;
-  if (lg && rodzaj === "zima") { const n = lg.terminarz.length; const kal = kalendarzSzczebla(lg.nazwa, lg.poziom); koniecRundy = dateKolejki(s.sezon, n, Math.ceil(n / 2) - 1, kal); }
-  return { start, urlop: o.urlop, przygotowania: o.przygotowania, koniec, startRundy: koniec, koniecRundy };
+  if (lg && rodzaj === "zima") {
+    const n = lg.terminarz.length; const kal = kalendarzSzczebla(lg.nazwa, lg.poziom); koniecRundy = dateKolejki(s.sezon, n, Math.ceil(n / 2) - 1, kal);
+    // jak engine/dzien.ts dla gracza: runda jesienna skończyła się później niż typowy start przerwy → urlop od dnia po ostatnim
+    // meczu, krótszy (min. 3 dni), potem przygotowania (min. 7 dni); dłuższa przerwa → dłuższy urlop. Koniec okresu bez zmian.
+    const nast = plusDni(koniecRundy, 1); const luka = Math.round((start.getTime() - nast.getTime()) / 864e5);
+    if (luka > 0) { urlop += luka; start = nast; }
+    else if (luka < 0) { let zbyt = -luka; const zU = Math.min(zbyt, Math.max(0, urlop - 3)); urlop -= zU; zbyt -= zU; przyg = Math.max(7, przyg - zbyt); start = nast; }
+  }
+  return { start, urlop, przygotowania: przyg, koniec, startRundy: koniec, koniecRundy };
 }
 
 /** Mecze UEFA klubu (daty RRRR-MM-DD) — z bieżącego sezonu pucharów europejskich. */

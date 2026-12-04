@@ -14,6 +14,7 @@ import type { StanGry } from "../engine/types";
 import { jestMlodziezowcem } from "../engine/swiat";
 import { CZCIONKA, K, pasek3D, st, szklo3D } from "./styl";
 import { M } from "./motyw";
+import { SekcjeOkresu } from "./SekcjeOkresu";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -61,34 +62,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
         </View>
       )}
 
-      <Text style={[st.naglowek, { marginTop: 12 }]}>⛺ Obóz</Text>
-      {o.oboz ? (
-        <Text style={st.maly}>{OBOZY_PRZYG.find((x) => x.id === o.oboz!.id)?.nazwa} — od dnia {o.oboz.od - o.dniUrlopu + 1} przygotowań, {o.oboz.dni} dni.</Text>
-      ) : OBOZY_PRZYG.map((ob) => (
-        <View key={ob.id} style={[st.wiersz, { paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia, gap: 8 }]}>
-          <View style={{ flex: 1 }}>
-            <Text style={[st.tekst, { fontSize: 13.5 }]}>{ob.nazwa} <Text style={st.maly}>({ob.dni} dni)</Text></Text>
-            <Text style={st.maly}>{ob.opis}</Text>
-          </View>
-          <Pressable style={st.przyciskMaly} onPress={() => { const b = wybierzOboz(s, ob.id); odswiez(); if (b) komunikat(b); }}>
-            <Text style={st.przyciskMalyTekst}>{kosztObozuPrzyg(s, ob.id) ? zl(kosztObozuPrzyg(s, ob.id)) : "za darmo"}</Text>
-          </Pressable>
-        </View>
-      ))}
-
-      <Text style={[st.naglowek, { marginTop: 12 }]}>🤝 Sparingi ({o.sparingi.length})</Text>
-      {o.sparingi.map((sp, i) => (
-        <Text key={i} style={st.maly}>• {nazwaDnia(dataOkresu(s, sp.dzien))} {fmtData(dataOkresu(s, sp.dzien))}: {sp.rywal}{sp.wynik ? ` — ${sp.wynik}` : ""}</Text>
-      ))}
-      <Pressable style={[st.przyciskMaly, { marginTop: 6, alignSelf: "flex-start" }]} onPress={() => { setPlan(!plan); setRywale(rywaleSparingowi(s)); }}>
-        <Text style={st.przyciskMalyTekst}>{plan ? "Zamknij" : "＋ Zaplanuj sparing"} {plan ? "" : `(najbliższy wolny termin: ${fmtData(dataOkresu(s, dzienSparingu))})`}</Text>
-      </Pressable>
-      {plan && rywale.map((r, i) => (
-        <Pressable key={i} style={[st.wiersz, { paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }]} onPress={() => { const b = zaplanujSparing(s, r.nazwa, r.typ, dzienSparingu); setPlan(false); odswiez(); if (b) komunikat(b); }}>
-          <Text style={{ width: 24 }}>{r.typ === "zagraniczny" ? "🌍" : r.typ === "orlik" ? "🏟" : r.typ === "test" ? "🧪" : "⚽"}</Text>
-          <View style={{ flex: 1 }}><Text style={[st.tekst, { fontSize: 13.5 }]}>{r.nazwa}</Text><Text style={st.maly}>{r.opis}</Text></View>
-        </Pressable>
-      ))}
+      <SekcjeOkresu s={s} odswiez={odswiez} />
       {testySzczebel(s) && <Text style={[st.maly, { marginTop: 6 }]}>🧪 Zawodnicy na testach trenują i grają sparingi z drużyną — z każdym sparingiem ocena ich umiejętności jest dokładniejsza (Transfery → Testy).</Text>}
 
       {kand.length > 0 && (

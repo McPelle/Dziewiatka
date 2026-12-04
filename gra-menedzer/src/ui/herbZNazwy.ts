@@ -29,7 +29,8 @@ export type ZrodloHerbu =
 const ZNAKI: Record<string, string> = { ł: "l", ø: "o", æ: "ae", ß: "ss", đ: "d", ı: "i", þ: "th", ð: "d", œ: "oe", ŀ: "l", ħ: "h" };
 /** „FK Bodø/Glimt” → „fk bodo glimt”: małe litery, bez diakrytyków i interpunkcji. */
 export function zlozNazwe(n: string): string {
-  return n.toLowerCase().replace(/\[\[|\]\]/g, "").replace(/(?<![\p{L}\d])(\p{L})\.(?=\p{L}\.)/gu, "$1").replace(/(?<![\p{L}\d])(\p{L}{1,2})\.(?=\p{L}\.)/gu, "$1") // „U.S.”, „F.C.” → „us”, „fc”.replace(/\b(?:u|under)[- ]?(\d\d)\b/g, "u$1").replace(/[łøæßđıþðœŀħ]/g, (c) => ZNAKI[c] ?? c).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  return n.toLowerCase().replace(/\[\[|\]\]/g, "").replace(/(?<![\p{L}\d])(\p{L})\.(?=\p{L}\.)/gu, "$1").replace(/(?<![\p{L}\d])(\p{L}{1,2})\.(?=\p{L}\.)/gu, "$1") // „U.S.”, „F.C.” → „us”, „fc”
+    .replace(/\b(?:u|under)[- ]?(\d\d)\b/g, "u$1").replace(/[łøæßđıþðœŀħ]/g, (c) => ZNAKI[c] ?? c).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ").trim();
 }
 const REZ = new Set(["ii", "iii", "iv", "b", "c", "2", "3", "u17", "u18", "u19", "u20", "u21", "u23", "castilla", "atletic", "jong", "reserves", "res", "am", "primavera", "juniorzy", "mlodziez", "academy", "akademia", "juvenil", "youth", "talang", "a"]);
