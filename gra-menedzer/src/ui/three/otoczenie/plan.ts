@@ -145,7 +145,9 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
   // ——— budynki z OSM: klasyfikacja ———
   // poza strefą stadionu: żaden wierzchołek w strefie ORAZ obrys nie obejmuje środka boiska (np. obrys całego kompleksu
   // sportowego z typem ≠ 9 ma wszystkie wierzchołki poza strefą, a stanąłby bryłą na murawie)
-  const surowe = d.budynki.filter((b) => b.typ !== 9 && b.p.length >= 3 && !b.p.some(([x, z]) => wStrefie(x, z, -1)) && !wSrodku(0, 0, b.p) && !b.p.some((q, i) => odcinekWStrefie(q, b.p[(i + 1) % b.p.length])));
+  const surowe = d.budynki.filter((b) => b.typ !== 9 && b.p.length >= 3 && !b.p.some(([x, z]) => wStrefie(x, z, -1)) && !wSrodku(0, 0, b.p) && !b.p.some((q, i) => odcinekWStrefie(q, b.p[(i + 1) % b.p.length]))
+    // zdegenerowane (przycięte do brzegu danych) i pierścienie wokół obiektu, których prostokąt wypada na boisku
+    && Math.abs(pole(b.p)) >= 2 && !wStrefie(obb(b.p).cx, obb(b.p).cz));
   const n = (t: number) => surowe.filter((b) => b.typ === t).length;
   const miejskosc = Math.max(0, Math.min(1, (n(1) * 3 + n(7) * 2 + n(5) * 1 + n(3) * 0.5) / (surowe.length + 4) * 1.6 + (d.drogi.filter((r) => r.k <= 1).length > 10 ? 0.1 : 0)));
   const wies = we.wies ?? miejskosc < 0.2;
