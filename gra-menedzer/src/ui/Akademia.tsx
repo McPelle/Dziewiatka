@@ -13,6 +13,7 @@ import { M, akcentA } from "./motyw";
 import { OcenaOVR, PlakietkaPoz, PustyStan, WierszKarta } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
+import { imieINazwisko } from "../engine/odmiana";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 type Widok = "akademia" | "U19" | "U17";
@@ -95,7 +96,7 @@ function AkademiaWidok({ s, poziom, nabor, kosztAk, rozbuduj, otworz }: any) {
         return (
           <WierszKarta key={z.id} onPress={() => otworz(z.id)}
             lewy={<TwarzZawodnika s={s} z={z} rozmiar={40} />}
-            tytul={`${z.imie} ${z.nazwisko} ${znak}`}
+            tytul={`${imieINazwisko(z)} ${znak}`}
             meta={<><Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "900" }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text> · {z.wiek} lat{z.potencjal - z.umiej >= 12 ? ` · rośnie o ${Math.floor(z.potencjal - z.umiej)}` : ""}</>}
             prawy={<OcenaOVR v={z.umiej} rozmiar={36} podpis={`pot. ${Math.floor(z.potencjal)}`} />} />
         );

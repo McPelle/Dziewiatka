@@ -104,7 +104,7 @@ export function zwolnij(s: StanGry, id: string, o: { cicho?: boolean } = {}): st
   if (c.zrodlo === "murawa") return "Greenkeepera zwalniasz w zakładce Murawa.";
   const kwota = odprawa(s, c);
   k.kasa -= kwota;
-  st.osoby = st.osoby.filter((x) => x !== c);
+  st.osoby = st.osoby.filter((x) => x !== c); st.pamiec[`out:${c.id}`] = s.sezon;
   if (c.rdzen && k.sztab?.[c.rdzen]?.id === c.id) {
     const pr = k.sztab[c.rdzen]!; delete k.sztab[c.rdzen];
     s.sztabWolni ??= []; s.sztabWolni.push({ ...pr, kontraktDo: undefined, kontraktTyp: undefined } as Pracownik);

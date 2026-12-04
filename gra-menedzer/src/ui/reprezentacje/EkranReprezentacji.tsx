@@ -17,6 +17,7 @@ import { ZakladkaRegulaminy, ZakladkaStroje, ZakladkaSztab } from "./StrojeKadry
 import { PodgladReprezentacji } from "./PodgladReprezentacji";
 import { leniwy } from "../leniwe/leniwy";
 import { HerbKlubuNazwa } from "../HerbKlubuNazwa";
+import { imieINazwisko } from "../../engine/odmiana";
 const SwiatReprezentacji = leniwy(() => import("./SwiatReprezentacji").then((m) => m.SwiatReprezentacji)); // generatorSwiataReprezentacji: rozgrywki świata, ranking, archiwum
 
 type Zakladka = "kadry" | "stroje" | "sztab" | "terminarz" | "tabele" | "powolani" | "ranking" | "historia" | "sciezka" | "regulaminy" | "selekcjoner" | "swiat";
@@ -42,7 +43,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
   const st0 = stanReprezentacji(s);
   const dzis = isoD(dataGry(s));
   const rJ = st0.sezon;
-  const nazwa = (id: string) => { const z = s.zawodnicy[id]; if (z) return `${z.imie} ${z.nazwisko}`; const p = st0.poza[id]; return p ? `${p.imie} ${p.nazwisko}` : "—"; };
+  const nazwa = (id: string) => { const z = s.zawodnicy[id]; if (z) return `${imieINazwisko(z)}`; const p = st0.poza[id]; return p ? `${imieINazwisko(p)}` : "—"; };
   const klub = (id: string) => { const z = s.zawodnicy[id]; if (z) return z.klubId ? s.kluby[z.klubId]?.nazwa ?? "—" : "bez klubu"; return st0.poza[id]?.klub ?? "—"; };
   const moj = (id: string) => s.zawodnicy[id]?.klubId === s.mojKlub;
   const odsw = (t?: string | null) => { if (t) setInfo(t); setT((x) => x + 1); odswiez(); };

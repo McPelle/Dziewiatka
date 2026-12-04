@@ -9,6 +9,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 import { zl } from "./format";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { imieINazwisko } from "../engine/odmiana";
 
 const info = (t: string) => { if (typeof window !== "undefined" && window.alert) window.alert(t); };
 const pyt = (t: string) => typeof window === "undefined" || !window.confirm || window.confirm(t);
@@ -47,7 +48,7 @@ export function SiecSkautow({ s, odswiez }: { s: StanGry; odswiez: () => void })
       {siec.map((sk) => (
         <Wiersz key={sk.id} sk={sk} w={`${zajeci.has(sk.id) ? "🚗 w terenie" : "✅ wolny"} · umowa do ${sk.kontraktDo}/${String((sk.kontraktDo + 1) % 100).padStart(2, "0")} · misje: ${sk.misje ?? 0}`} akcje={<>
           {sk.kontraktDo <= s.sezon + 1 && btn("Przedłuż o rok", K.zielony, () => { const b = przedluzSkauta(s, sk.id); if (b) info(b); odswiez(); })}
-          {btn(`Zwolnij (odprawa ${zl(sk.pensja * 4)})`, K.czerwony, () => { if (pyt(`Zwolnić ${sk.imie} ${sk.nazwisko}? Odprawa ${zl(sk.pensja * 4)}.`)) { const b = zwolnijSkauta(s, sk.id); if (b) info(b); odswiez(); } })}
+          {btn(`Zwolnij (odprawa ${zl(sk.pensja * 4)})`, K.czerwony, () => { if (pyt(`Zwolnić ${imieINazwisko(sk)}? Odprawa ${zl(sk.pensja * 4)}.`)) { const b = zwolnijSkauta(s, sk.id); if (b) info(b); odswiez(); } })}
         </>} />
       ))}
       {!siec.length && <Text style={[st.maly, { marginTop: 4 }]}>Na razie pracuje tylko główny skaut sztabu.</Text>}

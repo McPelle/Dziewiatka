@@ -42,7 +42,7 @@ export const BRANZE: Record<KodBranzy, Branza> = {
   bukmacher: { kod: "bukmacher", nazwa: "zakłady bukmacherskie (zezwolenie MF)", dlaTypow: ["bukmacher"], ryzykoBankructwa: 0.5, wizerunek: -2 },
   media: { kod: "media", nazwa: "media lokalne", dlaTypow: ["medialny"], ryzykoBankructwa: 1.1, wizerunek: 1 },
   edukacja: { kod: "edukacja", nazwa: "edukacja", dlaTypow: ["akademia"], ryzykoBankructwa: 0.8, wizerunek: 2 },
-  odziezSportowa: { kod: "odziezSportowa", nazwa: "odzież i sprzęt sportowy", dlaTypow: ["producent", "treningowy"], ryzykoBankructwa: 0.8, wizerunek: 1 },
+  odziezSportowa: { kod: "odziezSportowa", nazwa: "odzież i sprzęt sportowy", dlaTypow: ["producent", "techniczny", "treningowy"], ryzykoBankructwa: 0.8, wizerunek: 1 },
   turystyka: { kod: "turystyka", nazwa: "turystyka i hotele", ryzykoBankructwa: 1.3, wizerunek: 1 },
   przemysl: { kod: "przemysl", nazwa: "przemysł", ryzykoBankructwa: 0.9, wizerunek: 0 },
   uslugi: { kod: "uslugi", nazwa: "usługi", ryzykoBankructwa: 1.1, wizerunek: 0 },
@@ -63,7 +63,7 @@ export const BRANZE_LOKALNE: KodBranzy[] = ["piekarnia", "gastronomia", "handel"
 /** Typ umowy → branże dopuszczalne (pierwsze preferowane). */
 export function branzeDlaTypu(typ: SponsorTyp, lokalny: boolean): KodBranzy[] {
   switch (typ) {
-    case "producent": return ["odziezSportowa"];
+    case "producent": case "techniczny": return ["odziezSportowa"]; // sponsor techniczny = producent/dostawca strojów i sprzętu
     case "treningowy": return ["odziezSportowa", ...(lokalny ? BRANZE_LOKALNE : BRANZE_OGOLNE)];
     case "napoje": return ["napoje", "piwo"];
     case "medyczny": return ["medycyna", "farmacja"];

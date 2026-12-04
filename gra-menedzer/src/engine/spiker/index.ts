@@ -51,7 +51,7 @@ export function spikerZmiana(s: StanGry, m: MeczLive, klubId: string, schodzi: s
 export function spikerDoliczony(s: StanGry, m: MeczLive, minut: number, polowa: number): string {
   if (minut <= 0) return "";
   const r = ziarno(`${idMeczu(s, m)}|dolicz|${polowa}`);
-  const ile = `${minut} ${odm(minut, "minutę", "minuty", "minut")}`;
+  const ile = odm(minut, "minutę", "minuty", "minut");
   return wyb(r, [`Sędzia doliczył ${ile}.`, `Do ${polowa === 1 ? "pierwszej" : "drugiej"} połowy doliczono ${ile}.`, `Doliczony czas gry: ${ile}.`]);
 }
 

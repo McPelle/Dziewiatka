@@ -48,6 +48,7 @@ import { M } from "./motyw";
 import { BudowaInfo } from "./BudowaInfo";
 import { budowaTreneraGracza, budowaTreneraKlubu } from "../engine/budowaGra";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
+import { imieINazwisko } from "../engine/odmiana";
 
 const STADIONY = STADIONY_JSON as Record<string, { stadion?: string; pojemnosc?: number; adres?: string; pelna?: string; rok?: number }>;
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -175,7 +176,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     if (!p) return null;
                     return (
                       <View key={rola} style={[st.wiersz, { gap: 10, paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
-                        <TwarzSztabu s={s} klubId={klub.id} osobaId={`${klub.id}:${p.imie} ${p.nazwisko}`} seed={`${p.imie} ${p.nazwisko}`} rozmiar={30} rola="sztab" dna={p.dna ?? dnaOsoby("sztab", `${klub.id}:${p.imie} ${p.nazwisko}`)} />
+                        <TwarzSztabu s={s} klubId={klub.id} osobaId={`${klub.id}:${imieINazwisko(p)}`} seed={`${imieINazwisko(p)}`} rozmiar={30} rola="sztab" dna={p.dna ?? dnaOsoby("sztab", `${klub.id}:${imieINazwisko(p)}`)} />
                         <View style={{ flex: 1 }}>
                           <Text style={[st.tekst, { fontSize: 13 }]}>{p.imie} {p.nazwisko}</Text>
                           <Text style={st.maly}>{NAZWA_ROLI[rola]} · {"★".repeat(p.poziom)}{"☆".repeat(5 - p.poziom)}{p.kontraktDo != null ? ` · do ${p.kontraktDo}` : ""}</Text>

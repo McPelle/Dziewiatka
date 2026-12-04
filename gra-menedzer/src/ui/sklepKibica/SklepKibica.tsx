@@ -18,6 +18,7 @@ import { PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../kompo
 import { Miniatura } from "./Miniatura";
 import { SzalikPodglad } from "../Sklep";
 import { barwyKlubu } from "../barwy";
+import { imieINazwisko } from "../../engine/odmiana";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 type Zakl = "przeglad" | "towar" | "akcje" | "kanaly" | "zasady";
@@ -76,7 +77,7 @@ function KartaProduktu({ s, w, onZamknij, odswiez }: { s: StanGry; w: WierszProd
   const klub = s.kluby[s.mojKlub];
   const [tyl, setTyl] = useState(false);
   const kadra = klub.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
-  const gw = w.nazwisko ? kadra.find((z) => `${z.imie} ${z.nazwisko}` === w.nazwisko) : [...kadra].sort((a, b) => (b.reprezentant ? 1 : 0) - (a.reprezentant ? 1 : 0) || b.gole - a.gole || b.umiej - a.umiej)[0];
+  const gw = w.nazwisko ? kadra.find((z) => `${imieINazwisko(z)}` === w.nazwisko) : [...kadra].sort((a, b) => (b.reprezentant ? 1 : 0) - (a.reprezentant ? 1 : 0) || b.gole - a.gole || b.umiej - a.umiej)[0];
   const min = nakladMin(w.sz, klub.poziom);
   const krok = w.cenaRef >= 100 ? 10 : w.cenaRef >= 20 ? 5 : 1;
   const akcja = (f: () => string | null | void) => { const b = f(); if (b) komunikat(b); odswiez(); };

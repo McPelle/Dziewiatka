@@ -18,6 +18,7 @@ import { K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
 import { SuwakBudowy, opisSylwetkiDlugi } from "./BudowaInfo";
 import { budowaZawodnika } from "../engine/budowaGra";
+import { imieINazwisko } from "../engine/odmiana";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGI: [Noga, string][] = [["prawa", "Prawa"], ["lewa", "Lewa"], ["obie", "Obie nogi"]];
@@ -155,7 +156,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     if (nowy) {
       const k = s.kluby[s.mojKlub]; z.klubId = k.id; s.zawodnicy[z.id] = z; k.zawodnicy.push(z.id);
       if (!z.numer || k.zawodnicy.some((id) => id !== z.id && s.zawodnicy[id]?.numer === z.numer)) { for (let n = 2; n < 100; n++) if (!k.zawodnicy.some((id) => s.zawodnicy[id]?.numer === n)) { z.numer = n; break; } }
-      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `✍️ ${z.imie} ${z.nazwisko} (${ETYKIETA_POZ[pozS]}, ${z.wiek} l., OVR ${Math.round(z.umiej)}) dołącza do kadry — zawodnik stworzony przez Ciebie.` });
+      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `✍️ ${imieINazwisko(z)} (${ETYKIETA_POZ[pozS]}, ${z.wiek} l., OVR ${Math.round(z.umiej)}) dołącza do kadry — zawodnik stworzony przez Ciebie.` });
     }
     ustawWizerunek(s, osobaZawodnika(z.id), z.zdjecie); // generator wizerunku: rejestr 2D/3D, karnacja i włosy modelu ze zdjęcia
     odswiez(); onClose();

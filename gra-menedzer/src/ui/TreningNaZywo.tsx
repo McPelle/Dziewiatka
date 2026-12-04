@@ -16,6 +16,7 @@ import { grafika3D } from "./leniwe/grafika";
 import { mow, plecZImienia, zamilknij } from "./three/glos";
 import { gwizdek } from "./three/dzwiek";
 import { sesjaNaZywo } from "../engine/generatorTreningu/naZywo";
+import { imieINazwisko } from "../engine/odmiana";
 
 const CZAS_BLOKU = 26; // sekund na ćwiczenie przy 1× (cały trening ≈ 2–2,5 min)
 
@@ -43,7 +44,7 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
   const cw = ses.bloki[Math.min(blok, ses.bloki.length - 1)];
   const dopisz = (t: string) => setLog((l) => [t, ...l].slice(0, 30));
   const trener = s.trener ?? "Trener";
-  const sztab = klub.sztab ? Object.entries(klub.sztab).filter(([, p]) => p).map(([r, p]) => `${NAZWA_ROLI[r as keyof typeof NAZWA_ROLI] ?? r}: ${p!.imie} ${p!.nazwisko}`) : [];
+  const sztab = klub.sztab ? Object.entries(klub.sztab).filter(([, p]) => p).map(([r, p]) => `${NAZWA_ROLI[r as keyof typeof NAZWA_ROLI] ?? r}: ${imieINazwisko(p!)}`) : [];
 
   // zegar zajęć
   useEffect(() => {

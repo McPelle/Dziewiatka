@@ -15,6 +15,7 @@ import { PILKA_TEX } from "../three/zasoby/pilka";
 import { dnaOsoby, type RolaOsoby } from "../../engine/dna";
 import type { Kit } from "../strojeDane";
 import type { FunkcjaSztabu, MiejsceNaZdjeciu, WejscieZdjecia3D, WynikZdjecia3D } from "./typy";
+import { imieINazwisko } from "../../engine/odmiana";
 
 const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 const klatka = () => new Promise<void>((ok) => (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame(() => ok()) : setTimeout(ok, 0)));
@@ -179,7 +180,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
         // trener: ubiór z generatora ubioru (garnitur / polo / dres klubowy wg szczebla; sesja zdjęciowa latem) — ui/ubiorSztabu3d.ts
         const s = m.p, ub = s.funkcja === "trener" ? (() => { try { const o = opcjePostaciSztabu(ubiorSztabuZBarw(we.poziom ?? 5, we.kolory, we.pole, "trener", s.klucz, 21)); return { koszulka: o.koszulka, dodatek: o.dodatek, wzor: o.wzor, spodenki: o.spodenki, getry: o.getry }; } catch { return strojSztabu(s.funkcja, we); } })() : strojSztabu(s.funkcja, we);
         p = stworzPostac({ ...ub, buty: BUTY_SZTABU[hasz(s.klucz + "|buty") % BUTY_SZTABU.length], dna: s.dna, budowa: s.budowa, rola: s.funkcja === "trener" ? "trener" : "sztab", osoba: s.klucz, nr: 0, seed: hasz(s.klucz) % 997, model: true, cywil: true, dlugiRekaw: true,
-          twarzOs: { dna: s.dna, seed: `${s.imie} ${s.nazwisko}`.trim(), wiek: s.wiek, kraj: s.kraj, rola: s.funkcja === "trener" ? "trener" : "sztab" } });
+          twarzOs: { dna: s.dna, seed: `${imieINazwisko(s)}`.trim(), wiek: s.wiek, kraj: s.kraj, rola: s.funkcja === "trener" ? "trener" : "sztab" } });
       }
       const h = hasz(`${x}|${rzad}`) / 4294967296;
       // pozy (studio ruchu: ustawPozeZdjecia — od razu, bez pozy T): górny rząd ręce za plecami, środkowy stoi, pierwszy siedzi;

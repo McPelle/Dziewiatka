@@ -35,7 +35,7 @@ const SLOWA_BRANZ: [RegExp, KodBranzy][] = [
 /** Branża z nazwy (dla umów bez warunków — stare zapisy, umowy z innych modułów). */
 export function branzaZNazwy(nazwa: string, typ: SponsorTyp): KodBranzy {
   for (const [re, b] of SLOWA_BRANZ) if (re.test(nazwa)) return b;
-  if (typ === "producent") return "odziezSportowa";
+  if (typ === "producent" || typ === "techniczny") return "odziezSportowa";
   if (typ === "bukmacher") return "bukmacher";
   const d = branzeDlaTypu(typ, false);
   return d[Math.floor(new Los("branza", nazwa).f() * d.length)];
@@ -60,7 +60,7 @@ export function atrakcyjnosc(s: StanGry): { f: number; powody: string[] } {
 }
 
 function wybierzZrodlo(los: Los, sz: SzczebelSponsorski, typ: SponsorTyp): ZrodloOferty {
-  if (typ === "producent") return centralny(sz) && los.szansa(0.4) ? "agencja" : "bezposrednio";
+  if (typ === "producent" || typ === "techniczny") return centralny(sz) && los.szansa(0.4) ? "agencja" : "bezposrednio";
   if (typ === "bukmacher" || typ === "medialny") return "bezposrednio";
   const w = wagiZrodel(sz);
   if (typ !== "glowny") delete w.gmina;
@@ -124,7 +124,7 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
   if (zrodlo === "gmina") {
     nazwa = `Gmina ${k.miasto}`; firma = `Urząd Gminy ${k.miasto}`; branza = "samorzad";
     opis = "dotacja celowa z otwartego konkursu ofert na rozwój sportu (logo gminy na koszulce, rozliczenie dotacji po sezonie)";
-  } else if (lokalny && typ !== "producent" && !["bukmacher", "medialny", "napoje", "medyczny", "finansowy", "akademia"].includes(typ)) {
+  } else if (lokalny && typ !== "producent" && typ !== "techniczny" && !["bukmacher", "medialny", "napoje", "medyczny", "finansowy", "akademia"].includes(typ)) {
     const f = firmaLokalna(s.mojKlub, typ, klucz);
     if (zrodlo === "bylyZawodnik") {
       prezes = osobaSponsora(s, `byly:${typ}:${klucz}`, "", "właściciel firmy, były zawodnik klubu", { bylyZawodnik: true });
@@ -136,9 +136,9 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
       nazwa = f.nazwa.replace(/\s+(sp\. z o\.o\.|s\.c\.|sp\.j\.)$/, ""); firma = f.nazwa; branza = MAPA_LOKALNYCH[f.branza] ?? branza;
       opis = zrodlo === "barter" ? "lokalna firma — pomoc rzeczowa zamiast pieniędzy" : "lokalna firma z miasta, właściciel chodzi na mecze";
     }
-  } else if (typ === "producent" || typ === "napoje" || typ === "medyczny" || typ === "finansowy" || typ === "bukmacher" || typ === "medialny" || typ === "akademia" || los.szansa(0.5)) {
-    nazwa = nazwaSponsoraGen(typ, uzyte, `oferta|${s.mojKlub}|${s.sezon}|${klucz}`);
-    branza = typ === "producent" ? "odziezSportowa" : typ === "bukmacher" ? "bukmacher" : (o.branza ?? branzaZNazwy(nazwa, typ));
+  } else if (typ === "producent" || typ === "techniczny" || typ === "napoje" || typ === "medyczny" || typ === "finansowy" || typ === "bukmacher" || typ === "medialny" || typ === "akademia" || los.szansa(0.5)) {
+    nazwa = nazwaSponsoraGen(typ === "techniczny" ? "producent" : typ, uzyte, `oferta|${s.mojKlub}|${s.sezon}|${klucz}`);
+    branza = typ === "producent" || typ === "techniczny" ? "odziezSportowa" : typ === "bukmacher" ? "bukmacher" : (o.branza ?? branzaZNazwy(nazwa, typ));
     if (!branzeDlaTypu(typ, false).includes(branza) && BRANZE[branza].dlaTypow) branza = branzeDlaTypu(typ, false)[0];
     firma = `${nazwa} ${los.z(["sp. z o.o.", "S.A.", "sp. z o.o. sp.k."])}`;
     opis = zrodlo === "agencja" ? "" : "dział marketingu firmy zgłosił się sam";
@@ -165,7 +165,7 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
   let czystyBarter = zrodlo === "barter" && (sz === "klasaB" || sz === "klasaA" || los.szansa(0.5));
   if (zrodlo === "barter" && !czystyBarter) kwota *= 0.35;
   if (zrodlo === "gmina") kwota = Math.max(kwota, min * 1.2);
-  if (typ === "producent") kwota = max * f * 0.6; // umowa sprzętowa: głównie sprzęt, gotówka mała albo zero
+  if (typ === "producent" || typ === "techniczny") kwota = max * f * 0.6; // umowa sprzętowa: głównie sprzęt, gotówka mała albo zero
   kwota = czystyBarter ? 0 : zaokr(Math.max(min, Math.min(max, kwota)));
   if (kwota === 0 && !czystyBarter && sz === "klasaB") czystyBarter = true;
   // — długość —
@@ -182,7 +182,7 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
     if (sz === "ekstraklasa" && los.szansa(0.25)) premie.mistrzostwo = kp(0.2, 0.5);
     if (k.pojemnosc >= 500 && los.szansa(0.3)) premie.frekwencja = { prog: Math.round(k.pojemnosc * (0.55 + los.f() * 0.25) / 50) * 50, kwota: kp(0.04, 0.12) };
   }
-  const duza = !lokalny && zrodlo !== "gmina";
+  const duza = !lokalny; // lokalny obejmuje też gminę
   const klauzule: WarunkiUmowy["klauzule"] = {
     spadekObnizka: los.szansa(centralny(sz) ? 0.7 : 0.3) ? Math.round((0.2 + los.f() * 0.3) * 20) / 20 : undefined,
     awansPodwyzka: k.poziom > 1 && los.szansa(0.35) ? Math.round((0.2 + los.f() * 0.4) * 20) / 20 : undefined,
@@ -190,15 +190,15 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
     wylacznosc: ["glowny", "bukmacher", "finansowy", "napoje", "motoryzacyjny", "techniczny"].includes(typ) && los.szansa(duza ? 0.6 : 0.2),
     opcjaPrzedluzenia: los.szansa(0.3),
   };
-  const barter = branza === "samorzad" ? undefined : barterDla(los, typ, branza, sz, kwota, czystyBarter);
+  const barter = zrodlo === "gmina" ? undefined : barterDla(los, typ, branza, sz, kwota, czystyBarter);
   const komplety = { ekstraklasa: 1500, liga1: 800, liga2: 500, liga3: 300, liga4: 150, liga5: 100, okregowa: 80, klasaA: 50, klasaB: 30 }[sz];
-  const sprzet = typ === "producent" ? { wartoscRoczna: zaokr(WIDELKI_GLOWNY[sz][1] * (0.05 + atr.f * 0.25) * (0.8 + los.f() * 0.4)), komplety } : undefined;
+  const sprzet = typ === "producent" || typ === "techniczny" ? { wartoscRoczna: zaokr(WIDELKI_GLOWNY[sz][1] * (0.05 + atr.f * 0.25) * (0.8 + los.f() * 0.4)), komplety } : undefined;
   const agencja = zrodlo === "agencja" ? { nazwa: `${los.z(AGENCJE_R)} Sport Marketing`, prowizja: Math.round((0.1 + los.f() * 0.1) * 100) / 100 } : undefined;
   const licencjaMF = branza === "bukmacher" ? `zezwolenie MF nr ${los.int(10, 99)}/${s.sezon - los.int(1, 6)}` : undefined;
   const st = stanSponsoringu(s);
   const id = `of${s.sezon}-${++st.licznik}`;
   const umowa: WarunkiUmowy = {
-    id: `u${s.sezon}-${st.licznik}`, branza, firma, wielkosc: zrodlo === "gmina" ? "srednia" : lokalny ? (los.szansa(0.6) ? "mikro" : "mala") : sz === "ekstraklasa" || sz === "liga1" ? "duza" : "srednia",
+    id: `u${s.sezon}-${st.licznik}`, branza, firma, wielkosc: branza === "samorzad" ? "srednia" : lokalny ? (los.szansa(0.6) ? "mikro" : "mala") : sz === "ekstraklasa" || sz === "liga1" ? "duza" : "srednia",
     kwotaStala: kwota, premie, klauzule, barter, sprzet, wymogi: wymogiDla(los, s, typ, sz), agencja, licencjaMF, zrodlo,
     podpisano: { sezon: s.sezon, dzien: dzienGry(s) }, satysfakcja: zrodlo === "bylyZawodnik" ? 75 : lokalny ? 68 : 62, prezesId: prezes?.id, odSezonu: s.sezon,
   };
@@ -230,7 +230,7 @@ export function warunkiDomyslne(s: StanGry, sp: Sponsor): WarunkiUmowy {
     id: `u${s.sezon}-${++st.licznik}`, branza, wielkosc: branza === "samorzad" ? "srednia" : lokalny ? "mala" : "srednia", kwotaStala: sp.wartosc, premie,
     klauzule: { spadekObnizka: centralny(sz) && los.szansa(0.5) ? 0.3 : undefined, skandal: !lokalny },
     barter: sp.typ === "przewoznik" ? { rodzaj: "bus", wartoscRoczna: zaokr(Math.max(500, sp.wartosc * 0.5)), opis: OPIS_BARTERU.bus } : undefined,
-    sprzet: sp.typ === "producent" ? { wartoscRoczna: zaokr(WIDELKI_GLOWNY[sz][1] * 0.08), komplety: 100 } : undefined,
+    sprzet: sp.typ === "producent" || sp.typ === "techniczny" ? { wartoscRoczna: zaokr(WIDELKI_GLOWNY[sz][1] * 0.08), komplety: 100 } : undefined,
     wymogi: wymogiDla(los, s, sp.typ, sz), zrodlo: "start", podpisano: { sezon: s.sezon, dzien: dzienGry(s) }, satysfakcja: 62,
     odSezonu: s.sezon - (sp.patron ? los.int(2, 12) : los.int(0, 2)),
   };

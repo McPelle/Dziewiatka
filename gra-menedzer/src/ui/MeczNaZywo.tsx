@@ -1,5 +1,5 @@
 import { wycisz as wyciszMuzyke } from "./muzyka";
-import { dopKlubu, narzKlubu, zKlubem } from "../engine/odmiana";
+import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "../engine/odmiana";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import Svg, { Circle, Line, Rect } from "react-native-svg";
@@ -223,7 +223,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
   const op = useMemo(() => oprawaMeczuLive(s, m), []); // oprawa wg szczebla (boisko, media, sędziowie) — engine/realizmMeczu
   const prof = useMemo(() => profilGrafikiTV(op?.grafika ?? (m.transmisja?.ekipa.medium === "tv" ? "pelna" : "stream"), m.transmisja?.ekipa.stacja, !!op?.var), []);
   const opr = useMemo(() => { try { return oprawaRozgrywek(s, m); } catch { return undefined; } }, []); // belka, plansze i przerywniki w stylu rozgrywek
-  const sedziaOpr = useMemo(() => { try { const g = sedziaNaZywo(s, m).obsada.glowny; return `${g.imie} ${g.nazwisko}`; } catch { return undefined; } }, []);
+  const sedziaOpr = useMemo(() => { try { const g = sedziaNaZywo(s, m).obsada.glowny; return `${imieINazwisko(g)}`; } catch { return undefined; } }, []);
   const moj = m.moja === "dom" ? m.dom : m.gosc;
   const odswiez = () => setWersja((v) => v + 1);
   // B18: wynik, „GOOOL!”, komentarz i lektor dopiero, gdy piłka wpadnie do siatki w 3D (sygnał onGol z Mecz3D)
@@ -657,7 +657,7 @@ function Transmisja({ m, ukryj }: { m: MeczLive; ukryj: number }) {
   const linie = ukryj ? t.linie.filter((l) => l.typ !== "gol" || l.min !== t.linie[0]?.min) : t.linie;
   return (<>
     <Text style={[st.maly, { fontWeight: "800" }]}>{{ tv: "📺", region: "📺", stream: "💻", radio: "📻", tekst: "📱", kibic: "📹" }[ek.medium]} {ek.stacja} · {ek.format}</Text>
-    <Text style={[st.maly, { marginBottom: 4 }]}>{ek.medium === "tekst" ? `Relację prowadzi ${ek.s.imie} (admin profilu), pod spodem komentarze kibiców.` : ek.medium === "kibic" ? `Nagrywa ${ek.s.imie} ${ek.s.nazwisko}, obok szwagier ${ek.e.imie}.` : `${ek.s.imie} ${ek.s.nazwisko} (${ek.s.rola}) i ${ek.e.imie} ${ek.e.nazwisko} (${ek.e.rola}).`}</Text>
+    <Text style={[st.maly, { marginBottom: 4 }]}>{ek.medium === "tekst" ? `Relację prowadzi ${ek.s.imie} (admin profilu), pod spodem komentarze kibiców.` : ek.medium === "kibic" ? `Nagrywa ${imieINazwisko(ek.s)}, obok szwagier ${ek.e.imie}.` : `${imieINazwisko(ek.s)} (${ek.s.rola}) i ${imieINazwisko(ek.e)} (${ek.e.rola}).`}</Text>
     {t.po && m.koniec && (<View style={{ marginVertical: 4 }}>
       <Text style={st.naglowek}>📰 Nagłówki</Text>
       {t.po.naglowki.map((h, i) => <Text key={i} style={[st.tekst, { fontSize: 13, fontWeight: i === 0 ? "800" : "400" }]}>{h}</Text>)}

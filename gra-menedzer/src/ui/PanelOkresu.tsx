@@ -1,4 +1,4 @@
-import { narzOsoby } from "../engine/odmiana";
+import { narzOsoby, imieINazwisko } from "../engine/odmiana";
 import { PrzyciskPrzewijania } from "./Przewijanie";
 import { PrzejscieDnia, type DzienKarty } from "./PrzejscieDnia";
 import { useState } from "react";
@@ -78,7 +78,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
                   <Text style={[st.tekst, { fontSize: 14 }]}>{z.imie} {z.nazwisko}</Text>
                   <Text style={st.maly}>{z.poz} · {z.wiek} l. · OVR ~{Math.floor(z.umiej)}{jestMlodziezowcem(z) ? " · młodzieżowiec" : ""}</Text>
                 </View>
-                <Pressable accessibilityLabel={`Odrzuć ${z.imie} ${z.nazwisko}`} hitSlop={6} onPress={() => { odrzucKandydata(s, z.id); odswiez(); }}
+                <Pressable accessibilityLabel={`Odrzuć ${imieINazwisko(z)}`} hitSlop={6} onPress={() => { odrzucKandydata(s, z.id); odswiez(); }}
                   style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: K.czerwony, backgroundColor: "rgba(255,90,90,0.08)" }}>
                   <Text style={{ color: K.czerwony, fontSize: 17, fontWeight: "900" }}>✕</Text>
                 </Pressable>
@@ -88,7 +88,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
                 <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>🤝 Negocjuj</Text>
               </Pressable>
               {testySzczebel(s) && (
-                <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: K.niebieski }]} onPress={() => { const b = kandydatNaTesty(s, z.id); odswiez(); komunikat(b ?? `${z.imie} ${z.nazwisko} na testach (Transfery → Testy).`); }}>
+                <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: K.niebieski }]} onPress={() => { const b = kandydatNaTesty(s, z.id); odswiez(); komunikat(b ?? `${imieINazwisko(z)} na testach (Transfery → Testy).`); }}>
                   <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>Testy</Text>
                 </Pressable>
               )}

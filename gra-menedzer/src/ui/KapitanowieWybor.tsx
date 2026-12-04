@@ -5,6 +5,7 @@ import { hierarchiaKapitanow, NAZWA_ROLI, ocenaKapitanska, rankingKapitanski, RO
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { imieINazwisko } from "../engine/odmiana";
 
 export function KapitanowieWybor({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [rola, setRola] = useState<RolaKapitana | null>(null);
@@ -20,7 +21,7 @@ export function KapitanowieWybor({ s, odswiez }: { s: StanGry; odswiez: () => vo
           <Pressable key={r} onPress={() => setRola(r)} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, minHeight: 40 }]}>
             <Text style={st.maly}>{r === 0 ? "©️ " : ""}{NAZWA_ROLI[r]}</Text>
             <View style={{ alignItems: "flex-end", flexShrink: 1 }}>
-              <Text style={[st.maly, { color: M.akcent, fontWeight: "700" }]} numberOfLines={1}>{z ? `${z.imie} ${z.nazwisko}` : "—"}{id && !zapisane.includes(id) && !(r === 0 && s.kapitan === id) ? " (auto)" : ""} ✎</Text>
+              <Text style={[st.maly, { color: M.akcent, fontWeight: "700" }]} numberOfLines={1}>{z ? `${imieINazwisko(z)}` : "—"}{id && !zapisane.includes(id) && !(r === 0 && s.kapitan === id) ? " (auto)" : ""} ✎</Text>
               {powody.length ? <Text style={[st.maly, { fontSize: 11 }]} numberOfLines={1}>{powody.join(" · ")}</Text> : null}
             </View>
           </Pressable>

@@ -18,6 +18,7 @@ import { webglDostepny } from "./leniwe/twarz3d";
 import { proporcjaZdjecia, wejscieZdjecia3D } from "./zdjecie/opis";
 import { przygotujZdjecie3D, sluchajPodgladu, zdjecie3D, zdjecie3DZPamieci } from "./zdjecie/zdjecie3d";
 import type { WejscieZdjecia3D } from "./zdjecie/typy";
+import { inicjalINazwisko, imieINazwisko } from "../engine/odmiana";
 
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 
@@ -193,9 +194,9 @@ function ZdjecieDruzyny2D({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie: Zdje
   const rzad = (osoby: OsobaNaZdjeciu[], y: number, sk: number, siedzi: boolean, sztabL: typeof osobySztabu = [], sztabP: typeof osobySztabu = []) => {
     const ww = w * sk;
     const elementy = [
-      ...sztabL.map((p) => ({ k: `l${p.nazwisko}${p.rola}`, el: <Postac rola={p.rola === "trener" ? "trener" : "sztab"} seed={p.rola === "trener" ? p.nazwisko : `${p.imie} ${p.nazwisko}`} zdjecie={p.rola === "trener" ? fotoTrenera : undefined} kit={dres} w={ww} siedzi={siedzi} dres /> })),
+      ...sztabL.map((p) => ({ k: `l${p.nazwisko}${p.rola}`, el: <Postac rola={p.rola === "trener" ? "trener" : "sztab"} seed={p.rola === "trener" ? p.nazwisko : `${imieINazwisko(p)}`} zdjecie={p.rola === "trener" ? fotoTrenera : undefined} kit={dres} w={ww} siedzi={siedzi} dres /> })),
       ...osoby.map((o) => ({ k: o.id, el: <Postac seed={o.imie + o.nazwisko} dna={s.zawodnicy[o.id]?.dna ?? dnaOsoby("zawodnik", o.id)} cechy={o.twarz} kraj={o.kraj} zdjecie={fotoGracza(o.id)} kit={o.poz === "BR" ? br : pole} bramkarz={o.poz === "BR"} numer={o.numer} w={ww} siedzi={siedzi} pilka={siedzi && o.kapitan} /> })),
-      ...sztabP.map((p) => ({ k: `p${p.nazwisko}${p.rola}`, el: <Postac rola="sztab" seed={`${p.imie} ${p.nazwisko}`} kit={dres} w={ww} siedzi={siedzi} dres /> })),
+      ...sztabP.map((p) => ({ k: `p${p.nazwisko}${p.rola}`, el: <Postac rola="sztab" seed={`${imieINazwisko(p)}`} kit={dres} w={ww} siedzi={siedzi} dres /> })),
     ];
     return (
       <View style={{ position: "absolute", top: y, left: 0, right: 0, flexDirection: "row", justifyContent: "center" }} pointerEvents="none">
@@ -259,8 +260,8 @@ function ZdjecieDruzyny2D({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie: Zdje
 /** Podpis pod zdjęciem — kto gdzie stoi (od lewej). */
 export function PodpisZdjecia({ zdjecie }: { zdjecie: Zdjecie }) {
   const { tyl, srodek, przod } = rzedyZdjecia(zdjecie);
-  const os = (l: OsobaNaZdjeciu[]) => l.map((o) => `${o.imie.charAt(0)}. ${o.nazwisko} (${o.numer || "—"})${o.kapitan ? " ©" : ""}`).join(", ");
-  const sztab = [`${zdjecie.trener} (trener)`, ...zdjecie.sztab.map((p) => `${p.imie} ${p.nazwisko} (${p.rola})`)].join(", ");
+  const os = (l: OsobaNaZdjeciu[]) => l.map((o) => `${inicjalINazwisko(o)} (${o.numer || "—"})${o.kapitan ? " ©" : ""}`).join(", ");
+  const sztab = [`${zdjecie.trener} (trener)`, ...zdjecie.sztab.map((p) => `${imieINazwisko(p)} (${p.rola})`)].join(", ");
   return (
     <View style={{ marginTop: 8 }}>
       <Text style={st.maly}><Text style={{ color: K.tekst, fontWeight: "700" }}>Górny rząd od lewej: </Text>{os(tyl)}</Text>

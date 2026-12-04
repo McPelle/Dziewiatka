@@ -12,6 +12,7 @@ import { PustyStan, Sekcja, SiatkaKafli, WierszKarta, Zakladki } from "./kompone
 import { akcentA, M } from "./motyw";
 import { CZCIONKA, K, st } from "./styl";
 import { Twarz, TwarzSztabu } from "./Twarz";
+import { imieINazwisko } from "../engine/odmiana";
 
 type Zakl = "dzis" | "ludzie" | "relacje" | "terminy" | "pamiec";
 const info = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Decyzja podjęta", t));
@@ -28,8 +29,8 @@ const KOLOR_REL: Record<string, string> = { przyjazn: K.zielony, wspolpraca: "#7
 function Portret({ o, r = 38, s }: { o: OsobaKlubu; r?: number; s?: StanGry }) {
   // sztab, trener i prezes — w stroju sztabu bieżącego klubu (strojOsoby.ts); pozostali — po cywilnemu
   const rola = rolaTwarzy(o);
-  if (s && (rola === "trener" || rola === "sztab" || rola === "prezes")) return <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={o.id} seed={`${o.imie} ${o.nazwisko}`} dna={o.dna} rola={rola} wiek={o.wiek} rozmiar={r} />;
-  return <Twarz seed={`${o.imie} ${o.nazwisko}`} dna={o.dna} rola={rola} wiek={o.wiek} rozmiar={r} jersey="#2a2f3a" />;
+  if (s && (rola === "trener" || rola === "sztab" || rola === "prezes")) return <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={o.id} seed={`${imieINazwisko(o)}`} dna={o.dna} rola={rola} wiek={o.wiek} rozmiar={r} />;
+  return <Twarz seed={`${imieINazwisko(o)}`} dna={o.dna} rola={rola} wiek={o.wiek} rozmiar={r} jersey="#2a2f3a" />;
 }
 
 function WierszSprawy({ p }: { p: SprawaDnia }) {
@@ -50,7 +51,7 @@ export function ZycieKlubu({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
   const m = useMemo(() => migawkaZycia(s, s.mojKlub), [s, s.licznikDni, wersja]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return <PustyStan ikona={em("osoby")} tytul="Brak danych o klubie" />;
   const st0 = stanZycia(s);
-  const imie = (id: string) => { const o = m.osoby.find((x) => x.id === id); return o ? `${o.imie} ${o.nazwisko}` : id; };
+  const imie = (id: string) => { const o = m.osoby.find((x) => x.id === id); return o ? `${imieINazwisko(o)}` : id; };
   const zarzadL = m.osoby.filter((o) => o.grupa === "zarzad").length;
   const kafle = [
     { etykieta: "Ludzie", wartosc: m.osoby.length, pod: `w tym zarząd: ${zarzadL}` },
@@ -125,7 +126,7 @@ export function ZycieKlubu({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
               return (
                 <View key={o.id}>
                   <WierszKarta onPress={() => setRozwin(otw ? null : o.id)} wyrozniony={otw} lewy={<Portret o={o} s={s} />}
-                    tytul={`${o.imie} ${o.nazwisko}`} meta={`${o.funkcja} · ${o.wiek} l.${o.zawod ? ` · ${o.zawod}` : ""}`}
+                    tytul={`${imieINazwisko(o)}`} meta={`${o.funkcja} · ${o.wiek} l.${o.zawod ? ` · ${o.zawod}` : ""}`}
                     prawy={o.sympatia != null ? <View style={{ alignItems: "flex-end" }}><Ikona nazwa="serce" rozmiar={14} kolor={kolorSympatii(o.sympatia)} /><Text style={{ color: kolorSympatii(o.sympatia), fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>{o.sympatia}</Text></View> : undefined} />
                   {otw && (
                     <View style={{ paddingHorizontal: 12, paddingVertical: 8, marginTop: 2, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.03)" }}>

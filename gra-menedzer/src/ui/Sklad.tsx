@@ -25,6 +25,7 @@ import { TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
 import { kolorOceny, OcenaOVR, PlakietkaPoz, PustyStan, Sekcja, SiatkaKafli, Zakladki } from "./komponenty";
+import { imieINazwisko } from "../engine/odmiana";
 
 
 export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
@@ -148,7 +149,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                     <Pressable onPress={() => setProfil(z.id)} style={{ marginRight: 10 }}>
                       <TwarzZawodnika s={s} z={z} rozmiar={40} />
                     </Pressable>
-                    <Pressable style={{ flex: 1, minWidth: 0 }} onPress={() => setProfil(z.id)} accessibilityLabel={`Profil ${z.imie} ${z.nazwisko}`}>
+                    <Pressable style={{ flex: 1, minWidth: 0 }} onPress={() => setProfil(z.id)} accessibilityLabel={`Profil ${imieINazwisko(z)}`}>
                       <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={1}>
                         <Text style={{ color: K.szary, fontWeight: "700" }}>{z.numer ? `${z.numer} ` : ""}</Text>{z.imie} {z.nazwisko}{jestMlodziezowcem(z) ? " 🟢" : ""}{z.kartki > 0 ? ` 🟨${z.kartki}` : ""}{z.prosiOTransfer ? " ✈" : ""}
                       </Text>
@@ -201,7 +202,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               return (
                 <Pressable key={r} onPress={() => setSfg(r)} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 3 }]}>
                   <Text style={st.maly}>{etyk}</Text>
-                  <Text style={[st.maly, { color: M.akcent, fontWeight: "700" }]}>{z ? `${z.imie} ${z.nazwisko}` : "—"}{id && id === domysl ? " (auto)" : ""} ✎</Text>
+                  <Text style={[st.maly, { color: M.akcent, fontWeight: "700" }]}>{z ? `${imieINazwisko(z)}` : "—"}{id && id === domysl ? " (auto)" : ""} ✎</Text>
                 </Pressable>
               );
             })}

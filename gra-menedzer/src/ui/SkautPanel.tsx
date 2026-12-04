@@ -21,6 +21,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 import type { FiltrSkauta, StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
+import { inicjalINazwisko } from "../engine/odmiana";
 
 const info = (t: string) => { if (typeof window !== "undefined" && window.alert) window.alert(t); };
 const KOLOR_OCENY = { A: "#2ecc71", B: "#3498db", C: "#f1c40f", D: "#95a5a6" } as const;
@@ -139,7 +140,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
           {siec.length > 0 && (
             <Rzad tytul="Kto jedzie">
               <Chip on={!ktoJedzie} t={lvl ? "Główny skaut / automatycznie" : "Automatycznie (najlepszy wolny)"} onPress={() => setKtoJedzie(undefined)} kolor={M.akcent} />
-              {wolniSieci.map((x) => <Chip key={x.id} on={ktoJedzie === x.id} t={`${x.imie[0]}. ${x.nazwisko} · ${x.region === reg ? "zna region · " : ""}poz. ${poziomSkautaSieci(x, reg, f)}/5`} onPress={() => setKtoJedzie(x.id)} kolor={M.akcent} />)}
+              {wolniSieci.map((x) => <Chip key={x.id} on={ktoJedzie === x.id} t={`${inicjalINazwisko(x)} · ${x.region === reg ? "zna region · " : ""}poz. ${poziomSkautaSieci(x, reg, f)}/5`} onPress={() => setKtoJedzie(x.id)} kolor={M.akcent} />)}
             </Rzad>
           )}
           <Pressable disabled={misje.length >= limit} onPress={() => { const b = wyslijMisje(s, reg, f, ktoJedzie && wolniSieci.some((x) => x.id === ktoJedzie) ? ktoJedzie : undefined); if (b) info(b); else setKtoJedzie(undefined); odswiez(); }}
@@ -153,7 +154,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
               <Text style={[st.maly, { fontWeight: "700" }]}>Misje w terenie:</Text>
               {misje.map((m) => (
                 <View key={m.id} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 3 }]}>
-                  <Text style={[st.maly, { flex: 1 }]}>🧭 {(() => { const x = siec.find((y) => y.id === m.skautId); return x ? `${x.imie[0]}. ${x.nazwisko} · ` : ""; })()}{m.region} · {m.filtr.cel} · {opisPoz(m.filtr)} · {m.filtr.wiekOd}–{m.filtr.wiekDo} l. — raport za ok. {dniDoPowrotu(s, m)} dni{m.mecze ? ` (obejrzy ~${m.mecze} ${m.mecze === 1 ? "mecz" : "mecze"})` : ""}</Text>
+                  <Text style={[st.maly, { flex: 1 }]}>🧭 {(() => { const x = siec.find((y) => y.id === m.skautId); return x ? `${inicjalINazwisko(x)} · ` : ""; })()}{m.region} · {m.filtr.cel} · {opisPoz(m.filtr)} · {m.filtr.wiekOd}–{m.filtr.wiekDo} l. — raport za ok. {dniDoPowrotu(s, m)} dni{m.mecze ? ` (obejrzy ~${m.mecze} ${m.mecze === 1 ? "mecz" : "mecze"})` : ""}</Text>
                   <Pressable onPress={() => { odwolajMisje(s, m.id); odswiez(); }}><Text style={[st.maly, { color: K.czerwony }]}>odwołaj</Text></Pressable>
                 </View>
               ))}

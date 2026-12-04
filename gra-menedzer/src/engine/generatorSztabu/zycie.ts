@@ -220,13 +220,13 @@ export function odpowiedzSztabu(s: StanGry, id: string, opcja: string): string |
     } else if (opcja === "pusc") {
       const komp = Math.round(c.pensja * 12);
       k.kasa += komp;
-      st.osoby = st.osoby.filter((o) => o !== c);
+      st.osoby = st.osoby.filter((o) => o !== c); st.pamiec[`out:${c.id}`] = s.sezon;
       if (c.rdzen && k.sztab?.[c.rdzen]?.id === c.id) delete k.sztab[c.rdzen];
       wpis(s, st, `👋 ${kto(c)} przechodzi do ${d.dane.klub} (${d.dane.liga}). Klub dostaje ${komp.toLocaleString("pl")} zł rekompensaty. Pora szukać następcy (Sztab → Rynek).`, true);
     } else {
       const ch = charakterCzlonka(s, c, k.poziom);
       if (new Los("kusz-dec", c.id, s.sezon).szansa(0.35 + ch.lojalnosc * 0.5)) { c.kuszony = undefined; c.zadowolenie = Math.max(0, c.zadowolenie - 6); wpis(s, st, `${kto(c)} odrzucił${c.plec === "K" ? "a" : ""} ofertę ${d.dane.klub} — „tu mam niedokończoną robotę”. Ale zapamięta, że klub nie walczył.`); }
-      else { st.osoby = st.osoby.filter((o) => o !== c); if (c.rdzen && k.sztab?.[c.rdzen]?.id === c.id) delete k.sztab[c.rdzen]; wpis(s, st, `👋 ${kto(c)} odchodzi do ${d.dane.klub} — bez walki klubu nie było powodu zostać.`, true); }
+      else { st.osoby = st.osoby.filter((o) => o !== c); st.pamiec[`out:${c.id}`] = s.sezon; if (c.rdzen && k.sztab?.[c.rdzen]?.id === c.id) delete k.sztab[c.rdzen]; wpis(s, st, `👋 ${kto(c)} odchodzi do ${d.dane.klub} — bez walki klubu nie było powodu zostać.`, true); }
     }
   } else if (d.kod === "konflikt") {
     const a = osoba("a"), b = osoba("b"); if (!a || !b) return null;
@@ -238,7 +238,7 @@ export function odpowiedzSztabu(s: StanGry, id: string, opcja: string): string |
     if (opcja === "tak") {
       const o = JSON.parse(String(d.dane.osoba)) as CzlonekSztabu;
       const obecny = st.osoby.find((x) => x.rola === o.rola);
-      if (obecny) { k.kasa -= odprawa(s, obecny); st.osoby = st.osoby.filter((x) => x !== obecny); if (obecny.rdzen && k.sztab?.[obecny.rdzen]) delete k.sztab[obecny.rdzen]; }
+      if (obecny) { k.kasa -= odprawa(s, obecny); st.osoby = st.osoby.filter((x) => x !== obecny); st.pamiec[`out:${obecny.id}`] = s.sezon; if (obecny.rdzen && k.sztab?.[obecny.rdzen]) delete k.sztab[obecny.rdzen]; }
       const c: CzlonekSztabu = { ...o, zTrenerem: true, od: s.sezon, relacjaTrener: Math.max(80, o.relacjaTrener), umowaDo: s.sezon + 1, smaczki: [...o.smaczki.filter((x) => x.kod !== "zTrenerem"), { kod: "zTrenerem", opis: "Przyszedł razem z Tobą z poprzedniego klubu — Twój zaufany człowiek." }] };
       const rd = ({ asystent: "asystent", bramkarzy: "bramkarzy", kondycja: "kondycja", analityk: "analityk" } as const)[o.rola as "asystent"];
       if (rd) { c.rdzen = rd; k.sztab ??= {}; k.sztab[rd] = { id: c.id, dna: c.dna, imie: c.imie, nazwisko: c.nazwisko, rola: rd, poziom: poziomZAtr(c.atr), pensja: c.pensja, wiek: c.wiek, kontraktTyp: "zawodowy", kontraktDo: c.umowaDo }; }

@@ -2,6 +2,7 @@
 // (trener gracza z ekranu generatora), odblokowanie dźwięku na iPhonie. Ciężki silnik (worker, WASM, odtwarzanie)
 // ładowany leniwie: silnikGlosow().
 import type { WlasnyGlos } from "./generator";
+import { imieINazwisko } from "../../engine/odmiana";
 
 export const CACHE_GLOSOW = "dziewiatka-glosy-v1";
 const LS = () => (typeof window !== "undefined" ? window.localStorage : undefined);

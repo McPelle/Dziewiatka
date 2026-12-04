@@ -22,6 +22,7 @@ import { BudowaInfo } from "./BudowaInfo";
 import { budowaPracownika } from "../engine/budowaGra";
 import { potwierdz } from "./okna";
 import { sezonTxt } from "./format";
+import { imieINazwisko } from "../engine/odmiana";
 
 const info = (t: string) => { if (typeof window !== "undefined" && window.alert) window.alert(t); };
 
@@ -80,7 +81,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                       {(() => { const w = wymogiLicencyjne(klub.poziom).find((x) => x.rola === r.rola); if (!w) return null; const ok = (czlonek?.poziom ?? 0) >= w.minPoziom; return <Text style={[st.maly, { fontSize: 11, color: ok ? K.zielony : K.czerwony }]}>{ok ? "✅" : "⚠️"} Wymóg licencyjny: {w.opis} (min. {gwiazdki(w.minPoziom)})</Text>; })()}
                       {czlonek ? (
                         <View style={[st.wiersz, { gap: 8, marginTop: 6, alignItems: "flex-start" }]}>
-                          <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={`${czlonek.imie} ${czlonek.nazwisko}`} seed={`${czlonek.imie} ${czlonek.nazwisko}`} rozmiar={34} wiek={wiekOsoby(s, czlonek)} rola="sztab" dna={czlonek.dna ?? dnaOsoby("sztab", `${czlonek.imie} ${czlonek.nazwisko}`)} />
+                          <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={`${imieINazwisko(czlonek)}`} seed={`${imieINazwisko(czlonek)}`} rozmiar={34} wiek={wiekOsoby(s, czlonek)} rola="sztab" dna={czlonek.dna ?? dnaOsoby("sztab", `${imieINazwisko(czlonek)}`)} />
                           <View style={{ flex: 1 }}>
                             <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(czlonek.kraj)?.flaga ?? "🇵🇱"} {czlonek.imie} {czlonek.nazwisko}</Text>
                             <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(czlonek.id ?? czlonek.imie + czlonek.nazwisko, czlonek.wiek, s.sezon)}{czlonek.kraj && czlonek.kraj !== "Polska" ? ` · ${czlonek.kraj} · ${NAZWA_JEZYKA[jezykKraju(czlonek.kraj)]}, polski ${Math.round(czlonek.polski ?? 0)}%${(czlonek.polski ?? 0) < 55 ? " — bez tłumacza pracuje słabiej" : ""}` : ""}</Text>
@@ -108,14 +109,14 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                         <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{otwarty ? "Zwiń" : czlonek ? "Zmień" : "Zatrudnij"}</Text>
                       </Pressable>
                       {czlonek && (
-                        <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przedluzSztab(s, r.rola, 2); if (b) info(b); else { odswiez(); info(`✓ Umowa przedłużona — ${czlonek.imie} ${czlonek.nazwisko} do końca sezonu ${sezonTxt(sztab[r.rola]?.kontraktDo ?? s.sezon)}.`); } }}>
+                        <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przedluzSztab(s, r.rola, 2); if (b) info(b); else { odswiez(); info(`✓ Umowa przedłużona — ${imieINazwisko(czlonek)} do końca sezonu ${sezonTxt(sztab[r.rola]?.kontraktDo ?? s.sezon)}.`); } }}>
                           <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>Przedłuż +2</Text>
                         </Pressable>
                       )}
                       {czlonek && (
                         <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => {
                           const lic = wymogiLicencyjne(klub.poziom).some((x) => x.rola === r.rola);
-                          potwierdz(`Zwolnić: ${czlonek.imie} ${czlonek.nazwisko} (${r.nazwa})?\n\nMoże to oznaczać odprawę z kasy klubu.${lic ? "\n⚠ Ta rola jest wymagana w licencji PZPN — brak na starcie sezonu = kara finansowa." : ""}`, () => { zwolnijSztab(s, r.rola); odswiez(); }, "Zwolnij");
+                          potwierdz(`Zwolnić: ${imieINazwisko(czlonek)} (${r.nazwa})?\n\nMoże to oznaczać odprawę z kasy klubu.${lic ? "\n⚠ Ta rola jest wymagana w licencji PZPN — brak na starcie sezonu = kara finansowa." : ""}`, () => { zwolnijSztab(s, r.rola); odswiez(); }, "Zwolnij");
                         }}>
                           <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Zwolnij</Text>
                         </Pressable>
@@ -128,7 +129,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                       {rynek!.lista.map((kand, i) => (
                         <View key={kand.id ?? i} style={{ paddingVertical: 5, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }}>
                           <View style={[st.wiersz, { gap: 8 }]}>
-                            <TwarzSztabu s={s} klubId={null} osobaId={`${kand.imie} ${kand.nazwisko}`} seed={`${kand.imie} ${kand.nazwisko}`} rozmiar={30} wiek={wiekOsoby(s, kand)} rola="sztab" dna={kand.dna ?? dnaOsoby("sztab", `${kand.imie} ${kand.nazwisko}`)} />
+                            <TwarzSztabu s={s} klubId={null} osobaId={`${imieINazwisko(kand)}`} seed={`${imieINazwisko(kand)}`} rozmiar={30} wiek={wiekOsoby(s, kand)} rola="sztab" dna={kand.dna ?? dnaOsoby("sztab", `${imieINazwisko(kand)}`)} />
                             <View style={{ flex: 1 }}>
                               <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(kand.kraj)?.flaga ?? "🇵🇱"} {kand.imie} {kand.nazwisko}</Text>
                               <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(kand.id ?? kand.imie + kand.nazwisko, kand.wiek, s.sezon)}{kand.kraj && kand.kraj !== "Polska" ? ` · ${NAZWA_JEZYKA[jezykKraju(kand.kraj)]}, polski ${Math.round(kand.polski ?? 0)}%` : ""}</Text>
@@ -185,7 +186,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                         <Text style={[st.tekst, { fontSize: 13.5 }]}>{t.imie} {t.nazwisko} · {"★".repeat(t.jakosc)}{"☆".repeat(5 - t.jakosc)}</Text>
                         <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(t.id, t.wiek, s.sezon)} · języki: {t.jezyki.map((j) => NAZWA_JEZYKA[j as Jezyk]).join(", ")} · {zl(t.pensja)}/tydz.</Text>
                       </View>
-                      <Pressable onPress={() => potwierdz(`Zwolnić tłumacza ${t.imie} ${t.nazwisko}? Zawodnicy słabo mówiący po polsku stracą pomoc w rozmowach.`, () => { zwolnijTlumacza(s, t.id); odswiez(); }, "Zwolnij")} style={[st.przyciskMaly, { borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Zwolnij</Text></Pressable>
+                      <Pressable onPress={() => potwierdz(`Zwolnić tłumacza ${imieINazwisko(t)}? Zawodnicy słabo mówiący po polsku stracą pomoc w rozmowach.`, () => { zwolnijTlumacza(s, t.id); odswiez(); }, "Zwolnij")} style={[st.przyciskMaly, { borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Zwolnij</Text></Pressable>
                     </View>))}
                   <Pressable onPress={() => { setRynekTl(!rynekTl); if (!rynekTl) rynekTlumaczy(s); }} style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start" }]}><Text style={st.przyciskMalyTekst}>{rynekTl ? "▲ Ukryj kandydatów" : "＋ Zatrudnij tłumacza (kandydaci)"}</Text></Pressable>
                   {rynekTl && (<>

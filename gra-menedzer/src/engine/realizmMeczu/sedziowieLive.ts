@@ -7,12 +7,12 @@
 // Realnym sędziom NIE przypisujemy błędów ani kontrowersji — tylko neutralne czynności (chorągiewka, tablica).
 import { sedziaNaZywo } from "../generatorSedziow/obsada";
 import { Los } from "../generatorSwiata/los";
-import { dopKlubu } from "../odmiana";
+import { dopKlubu, inicjalINazwisko } from "../odmiana";
 import type { Komentarz, MeczLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
 import type { OprawaSzczebla, StanRealizmu } from "./typy";
 
-const nzw = (o?: { imie: string; nazwisko: string }) => (o ? `${o.imie[0]}. ${o.nazwisko}` : "");
+const nzw = (o?: { imie: string; nazwisko: string }) => (o ? inicjalINazwisko(o) : "");
 
 export function wpisySedziow(s: StanGry, m: MeczLive, R: StanRealizmu, op: OprawaSzczebla | undefined, minTxt: string): Komentarz[] {
   const out: Komentarz[] = [];

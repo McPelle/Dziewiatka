@@ -8,6 +8,7 @@ import { odlegloscMiast } from "../../data/miasta";
 import { PP_ZPN, type RegPP } from "../ppZpn";
 import type { StanGry } from "../types";
 import type { Druzyna, GolPP, KlasaPuch, MeczPuch, ZawodnikPP } from "./typy";
+import { inicjalINazwisko } from "../odmiana";
 
 export const KODY_ZPN = Object.keys(ZPN) as KodZpn[];
 export const regZpn = (kod: string): RegPP => PP_ZPN[kod] ?? PP_ZPN.POM;
@@ -127,7 +128,7 @@ function poisson(l: number, r: () => number): number { const L = Math.exp(-l); l
 const WIDZ = [0, 9000, 3200, 1500, 700, 320, 190, 110, 70, 45, 30];
 /** Deterministyczny mecz pucharowy: 90 min z siły (+ atut boiska), przy remisie dogrywka (gdy przewiduje regulamin) i karne. */
 const WAGA_POZ: Record<ZawodnikPP["poz"], number> = { BR: 0.01, OBR: 0.5, POM: 1.3, NAP: 3 };
-const skrotOsoby = (z: ZawodnikPP) => `${z.imie[0]}. ${z.nazwisko}`;
+const skrotOsoby = (z: ZawodnikPP) => inicjalINazwisko(z);
 /** Gole drużyny ze składu (proces Poissona drużyny rozszczepiony na zawodników — twierdzenie o rozszczepieniu: to ten sam
  *  rozkład co niezależne procesy Poissona każdego zawodnika λ·waga(pozycja)·forma/Σ). Każdy gol w symulacji dostaje
  *  autora ze składu: wyjściowa jedenastka, zmiennicy od ok. 60. minuty, stały wykonawca karnych (11%), samobój obrońcy

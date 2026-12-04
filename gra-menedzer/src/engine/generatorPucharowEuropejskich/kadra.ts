@@ -6,6 +6,7 @@
 // przez asystenta w każdym terminie (najlepsi dostępni), bez zgłoszenia zawodnik nie może zagrać w meczu UEFA.
 import type { StanGry, Zawodnik } from "../types";
 import { przesunDate } from "./terminy";
+import { inicjalINazwisko } from "../odmiana";
 
 export const TERMINY_ZGLOSZEN_2026 = ["2026-07-02", "2026-07-16", "2026-07-30", "2026-08-13", "2026-09-02", "2027-02-03"];
 export const terminyZgloszen = (rok: number) => TERMINY_ZGLOSZEN_2026.map((d) => przesunDate(d, rok));
@@ -41,7 +42,7 @@ export function zglosKadre(s: StanGry, klubId: string, rok: number, data: string
   A = A.slice(0, 25);
   if (lokWybrani.length < 8) uwagi.push(`Za mało zawodników szkolonych lokalnie (${lokWybrani.length}/8) — lista A ma tylko ${A.length} miejsc.`);
   const poza = doA.filter((z) => !A.includes(z));
-  if (poza.length) uwagi.push(`Poza listą A (nie mogą grać w meczach UEFA): ${poza.slice(0, 6).map((z) => `${z.imie[0]}. ${z.nazwisko}`).join(", ")}${poza.length > 6 ? ` i ${poza.length - 6} innych` : ""}.`);
+  if (poza.length) uwagi.push(`Poza listą A (nie mogą grać w meczach UEFA): ${poza.slice(0, 6).map((z) => inicjalINazwisko(z)).join(", ")}${poza.length > 6 ? ` i ${poza.length - 6} innych` : ""}.`);
   return { A: A.map((z) => z.id), B: B.map((z) => z.id), data, uwagi, klubowo: lokWybrani.filter((z) => szkolenie(z, k.nazwa) === "klub").length, federacyjnie: lokWybrani.filter((z) => szkolenie(z, k.nazwa) === "federacja").length };
 }
 /** Czy zawodnik jest zgłoszony do rozgrywek UEFA (lista A lub B). */

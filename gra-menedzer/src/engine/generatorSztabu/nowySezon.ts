@@ -24,9 +24,9 @@ export function personelNowySezon(s: StanGry): void {
     const emeryt = c.wiek >= (c.rola === "kierownik" || c.rola === "kitman" || c.rola === "greenkeeper" ? 74 : 67) && new Los("emer", c.id, s.sezon).szansa(0.5);
     const wygasla = c.umowaDo != null && c.umowaDo < s.sezon;
     const odchodzi = c.zadowolenie < 20 && new Los("odch", c.id, s.sezon).szansa(0.6);
-    if (emeryt) { st.osoby = st.osoby.filter((o) => o !== c); msg.push(`🎉 ${imieINazwisko(c)} (${nazwaRoli(c.rola, c.plec).toLowerCase()}) przechodzi na emeryturę po ${lat} latach w klubie — pożegnanie przed pierwszym meczem, kwiaty i pamiątkowa patera.`); continue; }
-    if (wygasla) { st.osoby = st.osoby.filter((o) => o !== c); msg.push(`👔 ${imieINazwisko(c)} (${nazwaRoli(c.rola, c.plec).toLowerCase()}): umowa wygasła bez przedłużenia — odchodzi. Następca: Sztab → Rynek.`); continue; }
-    if (odchodzi) { st.osoby = st.osoby.filter((o) => o !== c); msg.push(`🚪 ${imieINazwisko(c)} (${nazwaRoli(c.rola, c.plec).toLowerCase()}) odchodzi — od dawna był${c.plec === "K" ? "a" : ""} niezadowolon${c.plec === "K" ? "a" : "y"}.`); continue; }
+    if (emeryt) { st.osoby = st.osoby.filter((o) => o !== c); st.pamiec[`out:${c.id}`] = s.sezon; msg.push(`🎉 ${imieINazwisko(c)} (${nazwaRoli(c.rola, c.plec).toLowerCase()}) przechodzi na emeryturę po ${lat} latach w klubie — pożegnanie przed pierwszym meczem, kwiaty i pamiątkowa patera.`); continue; }
+    if (wygasla) { st.osoby = st.osoby.filter((o) => o !== c); st.pamiec[`out:${c.id}`] = s.sezon; msg.push(`👔 ${imieINazwisko(c)} (${nazwaRoli(c.rola, c.plec).toLowerCase()}): umowa wygasła bez przedłużenia — odchodzi. Następca: Sztab → Rynek.`); continue; }
+    if (odchodzi) { st.osoby = st.osoby.filter((o) => o !== c); st.pamiec[`out:${c.id}`] = s.sezon; msg.push(`🚪 ${imieINazwisko(c)} (${nazwaRoli(c.rola, c.plec).toLowerCase()}) odchodzi — od dawna był${c.plec === "K" ? "a" : ""} niezadowolon${c.plec === "K" ? "a" : "y"}.`); continue; }
     c.zadowolenie = Math.round(c.zadowolenie * 0.7 + 60 * 0.3); // nowe otwarcie
   }
   for (const c of st.osoby) if (!licencjaWazna(c, s.sezon)) msg.push(`🪪 ${imieINazwisko(c)}: licencja trenerska wygasła — bez doszkalania nie spełnia wymogów (wyślij na konferencję szkoleniową).`);

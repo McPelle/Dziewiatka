@@ -10,6 +10,7 @@ import { strojMeczu } from "../naszywkiObraz";
 import { kity } from "../strojeDane";
 import { sponsorzyStroju } from "../sponsorzyStroju";
 import type { FunkcjaSztabu, MiejsceNaZdjeciu, SztabNaZdjeciu3D, WejscieZdjecia3D } from "./typy";
+import { imieINazwisko } from "../../engine/odmiana";
 
 export const WERSJA_ZDJECIA_3D = 7;
 /** Układ ustawienia (metry): rozstaw w rzędach stojących i na ławce. */
@@ -40,7 +41,7 @@ export function sztabZdjecia(s: StanGry, z: ZdjecieDruzyny): SztabNaZdjeciu3D[] 
   };
   return [trener, ...z.sztab.map((o): SztabNaZdjeciu3D => {
     const p = pracownicy.find((x) => x.imie === o.imie && x.nazwisko === o.nazwisko);
-    const id = p?.id ?? `${o.imie} ${o.nazwisko}`;
+    const id = p?.id ?? `${imieINazwisko(o)}`;
     let budowa; try { budowa = p ? budowaPracownika(p) : undefined; } catch { budowa = undefined; }
     return { klucz: `sztab:${id}`, imie: o.imie, nazwisko: o.nazwisko, funkcja: funkcja(o.rola), dna: dnaOsoby("sztab", id, p?.dna), budowa, wiek: p?.wiek, kraj: p?.kraj, pracownik: p };
   })];

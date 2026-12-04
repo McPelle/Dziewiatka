@@ -181,6 +181,7 @@ export function osobyKlubu(s: StanGry, klubId: string, st?: StanZyciaKlubu | nul
   let mapa = _cache.get(s); if (!mapa) { mapa = new Map(); _cache.set(s, mapa); }
   let wynik = mapa.get(klucz);
   if (!wynik) { wynik = zbuduj(s, k, zm); if (mapa.size > 64) mapa.clear(); mapa.set(klucz, wynik); }
+  if (moj && s.personel?.klubId === klubId) wynik = zPersonelem(s, k, wynik); // generatorSztabu: zatrudnieni/zwolnieni przez gracza (kierownik, lekarz, kitman…)
   // DNA poprawione przez strażnika unikalności (zapewnijDna — kolizja z inną osobą) ma pierwszeństwo
   if (moj && st?.osoby?.length) {
     const dnaZ = new Map(st.osoby.map((o) => [o.id, o.dna]));
@@ -276,3 +277,19 @@ function nowa(s: StanGry, k: Klub, rola: RolaZycia, i: number, sz: SzczebelZycia
 /** Pomocnicze: osoba po roli (pierwsza). */
 export const wRoli = (osoby: OsobaKlubu[], rola: RolaZycia) => osoby.find((o) => o.rola === rola);
 export const pelneImie = (o: Pick<OsobaKlubu, "imie" | "nazwisko">) => `${o.imie} ${o.nazwisko}`.trim();
+
+// ——— hak generatorSztabu: personel klubu gracza (s.personel) jest źródłem prawdy dla ról organizacyjnych i medycznych ———
+const Z_PERSONELU: Record<string, RolaZycia> = { kierownik: "kierownik", lekarz: "lekarz", masazysta: "masazysta", kitman: "kitman", greenkeeper: "gospodarz", rzecznik: "rzecznik", koordynatorAkademii: "dyrektorAkademii", bezpieczenstwo: "bezpieczenstwo", dyrektorSportowy: "dyrektorSportowy" };
+function zPersonelem(s: StanGry, k: Klub, wynik: OsobaKlubu[]): OsobaKlubu[] {
+  const os = s.personel?.osoby ?? [];
+  const role = new Set(Object.values(Z_PERSONELU));
+  const sz = szczebelZycia(k.poziom), wl = wlascicielKlubu(k);
+  const pam = s.personel?.pamiec ?? {};
+  const z = (o: OsobaKlubu) => !role.has(o.rola) || os.some((p) => p.id === o.id) || (!os.some((p) => Z_PERSONELU[p.rola] === o.rola) && !pam[`out:${o.id}`]);
+  const out = wynik.filter(z);
+  for (const p of os) {
+    const rola = Z_PERSONELU[p.rola]; if (!rola || out.some((o) => o.id === p.id)) continue;
+    out.push({ id: p.id, imie: p.imie, nazwisko: p.nazwisko, plec: p.plec, wiek: p.wiek, rola, grupa: GRUPA[rola], funkcja: funkcjaRoli(rola, sz, wl, p.plec), dna: p.dna, od: p.od, potocznie: `${p.plec === "K" ? "pani" : "pan"} ${p.nazwisko}`, charakter: dopasujPlec(charakterZycia(s, rola, p.dna, p.wiek, k.poziom), p.plec), zrodlo: "sztab" });
+  }
+  return out.length === wynik.length && out.every((o, i) => o === wynik[i]) ? wynik : out;
+}

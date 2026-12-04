@@ -1,6 +1,6 @@
 import { NagrodyZawodnika } from "./Trofea";
 import { odm } from "../engine/losuj";
-import { narzOsoby } from "../engine/odmiana";
+import { narzOsoby, imieINazwisko } from "../engine/odmiana";
 import { NegocjacjeModal } from "./Transfery";
 import { przelaczObserwowanego, wykupZWypozyczenia, zlozPrzedluzenie } from "../engine/transfery";
 import { useState } from "react";
@@ -184,7 +184,7 @@ function RadarProfilu({ s, z }: { s: StanGry; z: Zawodnik }) {
     <Sekcja tytul="Profil umiejętności" ikona="🕸" styl={{ marginHorizontal: 0, marginTop: 12 }}
       prawy={pula.length >= 4 ? <Pressable onPress={() => setPorown(!porown)} accessibilityRole="switch" accessibilityState={{ checked: porown }}><Text style={{ color: porown ? M.akcent : K.szary, fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>{porown ? "◉" : "○"} średnia ligi</Text></Pressable> : undefined}>
       <RadarUmiejetnosci osie={osie.map((o) => o.etykieta)} wartosci={v} porownanie={sr} klucz={`${z.id}${drugi ?? ""}`} rozmiar={250}
-        podpisPorownania={kolega ? `${kolega.imie} ${kolega.nazwisko} (OVR ${Math.floor(kolega.umiej)})` : sr && liga ? `średnia: ${{ BR: "bramkarze", OBR: "obrońcy", POM: "pomocnicy", NAP: "napastnicy" }[z.poz]} — ${liga.nazwa} (${pula.length})` : undefined} />
+        podpisPorownania={kolega ? `${imieINazwisko(kolega)} (OVR ${Math.floor(kolega.umiej)})` : sr && liga ? `średnia: ${{ BR: "bramkarze", OBR: "obrońcy", POM: "pomocnicy", NAP: "napastnicy" }[z.poz]} — ${liga.nazwa} (${pula.length})` : undefined} />
       {(() => { // porównanie budowy ciała: z kolegą albo ze średnią pozycji w lidze (wzrost, waga)
         const ref = kolega ? [kolega] : pula.filter((x) => x.wzrost);
         if (!z.wzrost || !ref.length) return null;
@@ -374,7 +374,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
 
               {mojKlubowicz && z.wykup && (
                 <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: M.akcent }]}
-                  onPress={() => { const b = wykupZWypozyczenia(s, z.id); odswiez(); komunikat(b ?? `Wykupiony: ${z.imie} ${z.nazwisko} zostaje na stałe.`); }}>
+                  onPress={() => { const b = wykupZWypozyczenia(s, z.id); odswiez(); komunikat(b ?? `Wykupiony: ${imieINazwisko(z)} zostaje na stałe.`); }}>
                   <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🔁 {z.wykup.obowiazek ? "Wykup teraz (obowiązek po sezonie)" : "Skorzystaj z opcji wykupu"} — {zl(z.wykup.kwota)}</Text>
                 </Pressable>
               )}
@@ -385,7 +385,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               )}
               {!mojKlubowicz && z.klauzula && z.klubId && oknoOtwarte(s) && (
                 <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: M.akcent }]}
-                  onPress={() => { const b = wykupKlauzula(s, z.id); odswiez(); if (b) komunikat(b); else { komunikat(`Klauzula aktywowana — ${z.imie} ${z.nazwisko} dołącza do klubu.`); onClose(); } }}>
+                  onPress={() => { const b = wykupKlauzula(s, z.id); odswiez(); if (b) komunikat(b); else { komunikat(`Klauzula aktywowana — ${imieINazwisko(z)} dołącza do klubu.`); onClose(); } }}>
                   <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>💸 Zapłać klauzulę wykupu ({zl(z.klauzula)})</Text>
                 </Pressable>
               )}

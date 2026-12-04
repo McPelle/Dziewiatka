@@ -22,6 +22,7 @@ import { M } from "../motyw";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { Ikona } from "../Ikona";
 import { TwarzZawodnika } from "../Twarz";
+import { imieINazwisko } from "../../engine/odmiana";
 
 const pl = (x: number, d = 1) => x.toFixed(d).replace(".", ",");
 const kolorStrefy = (x: number) => { const k = strefaAcwr(x).kod; return k === "ok" ? K.zielony : k === "nisko" ? K.niebieski : k === "uwaga" ? M.akcent : K.czerwony; };
@@ -404,7 +405,7 @@ export function PodgladTreningowy({ s, id, onClose, odswiez, otworzProfil }: { s
             </Sekcja>
             {z.wiek <= 23 ? (
               <Sekcja tytul="Mentor" ikona="🤝" styl={{ marginHorizontal: 0 }}>
-                {mentor ? <WierszDanych pierwszy etyk="Opiekun" wart={`${mentor.imie} ${mentor.nazwisko} (${mentor.wiek} l.)`} /> : <Text style={st.maly}>Brak mentora.</Text>}
+                {mentor ? <WierszDanych pierwszy etyk="Opiekun" wart={`${imieINazwisko(mentor)} (${mentor.wiek} l.)`} /> : <Text style={st.maly}>Brak mentora.</Text>}
                 <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 4 }]}>
                   {kand.map((m) => <Pressable key={m.id} onPress={() => { setKom(ustawMentora(s, z.id, mentor?.id === m.id ? null : m.id) ?? (mentor?.id === m.id ? "Mentoring zakończony." : `${m.nazwisko} będzie opiekunem.`)); odswiez(); }} style={[st.chip, { marginBottom: 0 }, mentor?.id === m.id && st.chipAktywny]}><Text style={{ color: mentor?.id === m.id ? K.naZlocie : K.tekst, fontSize: 12 }}>{m.nazwisko} ({m.wiek})</Text></Pressable>)}
                 </View>
