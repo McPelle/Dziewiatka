@@ -73,16 +73,15 @@ for (const dzis of DATY) {
   if (!arg.includes("--bez-pzpn")) {
     ustawZiarno(7);
     const { nowaGra } = await import("../../src/engine/swiat");
+    const { rozpocznijKariere } = await import("../../src/engine/sezon");
+    console.warn = () => {};
     const { reprezentacjeDo, stanReprezentacji, ustawReprezentacje, rokSezonu } = await import("../../src/engine/generatorReprezentacji/studio");
     const { KADRY } = await import("../../src/engine/generatorReprezentacji/dane");
     ustawReprezentacje(true);
-    const s = nowaGra("Tester");
-    const st0 = stanReprezentacji(s);
-    for (const cel of ["2027-06-30", "2028-06-30", "2029-06-30"]) {
-      const [y, m, d] = cel.split("-").map(Number);
-      reprezentacjeDo(s, new Date(y, m - 1, d));
-    }
-    const st = stanReprezentacji(s); void st0;
+    const s = nowaGra("Tester"); rozpocznijKariere(s, s.ligi[0].kluby[3]);
+    // kalendarz kadr dzień po dniu przez 3 sezony (2026/27 + 2 kolejne) — jak scripts/reprezentacje/tester.ts (tryb szybki)
+    for (let r = 2026; r < 2029; r++) for (let m = 7; m <= 18; m++) reprezentacjeDo(s, new Date(r, m, 1));
+    const st = stanReprezentacji(s);
     let n = 0, zle = 0; const naKat: Record<string, number> = {};
     for (const zg of st.zgrupowania) for (const p of zg.powolani ?? []) {
       const rJ = rokSezonu(zg.od); const L = KADRY[zg.kat].rocznik(rJ); n++; naKat[zg.kat] = (naKat[zg.kat] ?? 0) + 1;
