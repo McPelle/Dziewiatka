@@ -9,7 +9,7 @@ import { kolorNadruku, uriLogo } from "../logoSponsora";
 import type { SponsorzyStroju } from "../sponsorzyStroju";
 import { kontrast as kontrastWcag, planRekawow, REKAW, type ElementRekawa, type PlanRekawow, type WejscieRekawow } from "../../engine/generatorNaszywek/rekawy";
 
-export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
+export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "gradient" | "tonalny";
 export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; prop: number; promien: number; /** id naszywki z generatora (klucz pamięci tekstur stroju) */ id?: string }
 /** Układ naszywek meczu (ui/naszywkiObraz.ts ← generatorNaszywek/generatorBrandinguLig): prawy rękaw góra→dół, lewy rękaw,
  *  śliniak (przód pod kołnierzykiem), plecy nad nazwiskiem (1. Liga), małe oznaczenia nad herbem (jubileusz, 11.11). */
@@ -110,6 +110,12 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
       g.beginPath(); const pkt = [[-0.26, 1.62], [-0.15, 1.62], [0.26, 1.07], [0.26, 0.97], [0.17, 0.97]] as const;
       g.moveTo(px(P, pkt[0][0]), py(P, pkt[0][1])); for (const [x, y] of pkt.slice(1)) g.lineTo(px(P, x), py(P, y)); g.lineTo(px(P, -0.3), py(P, 1.52)); g.closePath(); g.fill(); break;
     }
+    case "prazki": for (let i = -6; i <= 6; i++) prost(i * 0.04 - 0.004, 0.9, i * 0.04 + 0.004, 1.7); break; // cienkie prążki
+    case "gradient": { // przejście od barwy głównej (barki) do drugiej (dół koszulki)
+      const gr = g.createLinearGradient(0, py(P, 1.3), 0, py(P, 0.95)); gr.addColorStop(0, p.baza); gr.addColorStop(1, d);
+      g.fillStyle = gr; g.fillRect(P.ox, P.oy, P.R, P.R); g.fillStyle = d; break;
+    }
+    case "tonalny": g.fillStyle = "rgba(0,0,0,0.09)"; for (let i = -2; i <= 2; i++) if (i % 2 === 0) prost(i * 0.09 - 0.035, 0.9, i * 0.09 + 0.035, 1.7); g.fillStyle = d; break; // pasy ton w ton
     case "jednolity": prost(-0.215, 1.0, -0.19, 1.47); prost(0.19, 1.0, 0.215, 1.47); break; // wstawki boczne
     default: break;
   }

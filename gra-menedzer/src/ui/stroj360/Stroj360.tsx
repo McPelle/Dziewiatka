@@ -101,16 +101,21 @@ export function Stroj360(p0: PropsStroj360) {
         {w3d && stan !== "blad" ? <Scena komplet={komplet} pelny={!!pelny} api={(a) => (api.current = a)} onStan={(s) => setStan(s)} onStukniecie={kompakt ? () => setOkno(true) : undefined} /> : null}
       </View>
       {/* przełączniki: komplet, z zawodnikiem / sam strój, pogoda, kadry */}
-      {komplety.length > 1 ? (
+      {komplety.length > 1 ? (kompakt ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 6, flexGrow: 0 }}>
-          {komplety.map((x, i) => <Chip key={i} t={x.etykieta} akt={i === idx} maly={kompakt} on={() => { setIdx(i); setStan((s) => (s === "blad" ? s : "laduje")); }} />)}
+          {komplety.map((x, i) => <Chip key={i} t={x.etykieta} akt={i === idx} maly on={() => { setIdx(i); setStan((s) => (s === "blad" ? s : "laduje")); }} />)}
         </ScrollView>
-      ) : kompakt ? <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 3, fontWeight: "700", fontFamily: CZCIONKA }}>{k.etykieta}</Text> : null}
+      ) : (
+        // pełny podgląd: chipy kompletów zawijane (bez poziomego przewijania — na wąskim ekranie nic nie jest ucięte z boku)
+        <View style={{ marginTop: 6, flexDirection: "row", flexWrap: "wrap", justifyContent: "center" }}>
+          {komplety.map((x, i) => <Chip key={i} t={x.etykieta} akt={i === idx} on={() => { setIdx(i); setStan((s) => (s === "blad" ? s : "laduje")); }} />)}
+        </View>
+      )) : kompakt ? <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 3, fontWeight: "700", fontFamily: CZCIONKA }}>{k.etykieta}</Text> : null}
       {!kompakt && p0.rozgrywki && p0.rozgrywki.length > 1 ? (
         <View style={{ marginTop: 4 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center" }}>
             {p0.rozgrywki.map((x, i) => <Chip key={i} t={x.etykieta} akt={i === ir} on={() => setIr(i)} />)}
-          </ScrollView>
+          </View>
           {rz?.opis ? <Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA, marginBottom: 2 }} numberOfLines={3}>{rz.opis}</Text> : null}
         </View>
       ) : null}

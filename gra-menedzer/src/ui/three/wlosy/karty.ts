@@ -55,10 +55,15 @@ const NE = 40, NA = 80;
 let mapa: Float32Array | null = null, mapaZ: Float32Array | null = null;
 function mapaPromieni(g: GlowaKart): Float32Array {
   if (mapa && mapaZ === g.base) return mapa;
-  const R = new Float32Array(NE * NA); const B = g.base;
+  const R = new Float32Array(NE * NA); const B = g.base; wys.fill(-1);
   const uzyte = new Uint8Array(B.length / 3); for (let t = 0; t < g.nSk; t++) uzyte[g.idx[t]] = 1;
   for (let v = 0; v < uzyte.length; v++) {
     if (!uzyte[v]) continue;
+    if (B[v * 3 + 1] < -0.13) { // ramiona i klatka — osobna mapa wysokości (promień od środka czaszki wypychałby włosy w bok)
+      const kx = Math.floor((B[v * 3] + 0.32) / 0.64 * HX), kz = Math.floor((B[v * 3 + 2] + 0.32) / 0.5 * HZ);
+      if (kx >= 0 && kx < HX && kz >= 0 && kz < HZ) wys[kz * HX + kx] = Math.max(wys[kz * HX + kx], B[v * 3 + 1]);
+      continue;
+    }
     const q: V = [B[v * 3] - C[0], B[v * 3 + 1] - C[1], B[v * 3 + 2] - C[2]]; const r = len(q);
     const k = kosz(q, r); if (r > R[k]) R[k] = r;
   }
@@ -78,7 +83,16 @@ function kosz(q: V, r: number): number {
 }
 /** Promień skóry w kierunku punktu (względem środka czaszki). */
 function promien(R: Float32Array, q: V): number { const r = len(q); return R[kosz(q, r)] || 0.1; }
-function wypchnij(R: Float32Array, p: V, odstep: number): V { const q = sub(p, C); const r = len(q), rr = promien(R, q) + odstep; return r < rr ? add(C, mul(q, rr / (r || 1))) : p; }
+const HX = 32, HZ = 25; const wys = new Float32Array(HX * HZ);
+function wypchnij(R: Float32Array, p: V, odstep: number): V {
+  let q = sub(p, C); const r = len(q), rr = promien(R, q) + odstep;
+  if (p[1] > -0.14 && r < rr) { q = mul(q, rr / (r || 1)); p = add(C, q); }
+  // szyja (walec) i ramiona (mapa wysokości): włosy opadają na kark i barki, nie wchodzą w nie
+  if (p[1] < -0.09 && p[1] > -0.26) { const dx = p[0], dz = p[2] + 0.07, rs = Math.hypot(dx, dz), min = 0.052 + odstep; if (rs < min) p = [dx / (rs || 1) * min, p[1], dz / (rs || 1) * min - 0.07]; }
+  const kx = Math.floor((p[0] + 0.32) / 0.64 * HX), kz = Math.floor((p[2] + 0.32) / 0.5 * HZ);
+  if (kx >= 0 && kx < HX && kz >= 0 && kz < HZ) { const h = wys[kz * HX + kx]; if (h > -1 && p[1] < h + odstep + 0.004) p = [p[0], h + odstep + 0.004, p[2]]; }
+  return p;
+}
 
 // ——— plan fryzury ———
 interface Pasmo { dl: number; seg: number; szer: number; kol: number; lift: number; skret: number; czest: number; grawit: number; krzyz?: boolean }
@@ -100,7 +114,7 @@ function plan(styl: StylKart, dl: number): Plan {
   const prosto = (q: V, u: V, i: number, kier: V, graw: number): V => norm(add(stycz(kier, u), [0, -1, 0], graw * i));
   switch (styl) {
     case "krotkie": return { gestosc: 15000, odstep: 0.0012,
-      pasmo: (q, u, r) => ({ dl: (0.011 + r() * 0.005) * dl * (1 - bokG(u) * 0.55), seg: 3, szer: 0.006, kol: KOL.cienkie, lift: 0.35, skret: 0.0008, czest: 2, grawit: 0 }),
+      pasmo: (q, u, r) => ({ dl: (0.01 + r() * 0.004) * dl * (1 - bokG(u) * 0.55), seg: 3, szer: 0.007, kol: KOL.cienkie, lift: 0.15, skret: 0.0004, czest: 2, grawit: 0 }),
       pole: (q, u) => norm(add(stycz(TYL, u), stycz(PRZOD, u), przodG(u) * 0.9)) };
     case "boki": return { gestosc: 15000, odstep: 0.0015,
       pasmo: (q, u, r) => { const g = ss(0.1, 0.55, el(u)) * (1 - ss(0.62, 0.9, Math.abs(u[0]))); if (g < 0.15) return null; return { dl: (0.03 + r() * 0.018) * dl * g, seg: 5, szer: 0.0075, kol: KOL.pasma, lift: 0.5, skret: 0.002, czest: 3, grawit: 0.05 }; },
@@ -139,13 +153,13 @@ function plan(styl: StylKart, dl: number): Plan {
     case "kucyk": case "warkocz": { const W = styl === "warkocz"; const T: V = W ? [0, -0.03, -0.172] : [0, 0.045, -0.178];
       return { gestosc: 16000, odstep: 0.0015, wiaz: T,
         pasmo: (q, u, r) => ({ dl: 0.3, seg: 10, szer: 0.011, kol: KOL.cienkie, lift: 0.1, skret: 0.0006, czest: 1, grawit: 0 }),
-        pole: (q, u, i, s) => norm(sub(T, add(C, q))),
+        pole: (q, u, i, s) => { const d = sub(T, add(C, q)); return len(d) < 0.035 ? norm(d) : norm(add(stycz(d, u), d, 0.15)); },
         ogon: W ? { n: 3, dl: 0.26 * dl, kol: KOL.warkocz, szer: 0.016, rozrzut: 0.006, skret: 0.006, czest: 14, warkocz: true }
           : { n: 70, dl: 0.2 * dl, kol: KOL.cienkie, szer: 0.011, rozrzut: 0.012, skret: 0.002, czest: 2 } }; }
     case "kok": case "kokM": { const M = styl === "kokM"; const T: V = M ? [0, 0.085, -0.155] : [0, 0.07, -0.175];
       return { gestosc: M ? 13000 : 16000, odstep: 0.0015, wiaz: T,
         pasmo: (q, u, r) => { if (M && Math.abs(u[0]) > 0.75 && u[1] < 0.2) return { dl: 0.008 * dl, seg: 2, szer: 0.006, kol: KOL.cienkie, lift: 0.3, skret: 0, czest: 1, grawit: 0 }; return { dl: 0.3, seg: 10, szer: 0.011, kol: KOL.cienkie, lift: 0.1, skret: 0.0006, czest: 1, grawit: 0 }; },
-        pole: (q, u, i, s) => norm(sub(T, add(C, q))),
+        pole: (q, u, i, s) => { const d = sub(T, add(C, q)); return len(d) < 0.035 ? norm(d) : norm(add(stycz(d, u), d, 0.15)); },
         kok: { srodek: add(T, M ? [0, 0.012, -0.012] : [0, 0.008, -0.018]), r: M ? 0.021 : 0.029, n: M ? 70 : 110 } }; }
   }
 }

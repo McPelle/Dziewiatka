@@ -104,7 +104,7 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
       <Text style={[st.maly, { marginTop: 4 }]}>{opisNaszywek(sm)}</Text>
       <Text style={[st.naglowek, { marginTop: 6 }]}>Strój 360°</Text>
       <Stroj360 komplety={[...kit.pole.map((kt) => ({ etykieta: kt.nazwa, kit: kt, numer: 10 })), ...kit.bramkarz.map((kt) => ({ etykieta: kt.nazwa, kit: kt, bramkarz: true, numer: 1 }))]}
-        szer={320} wys={420} herb={uriHerbu(klub)} sponsorzy={sponzy} naszywki={sm.projekt} osoba={`manekin:${klub.id}`} poziom={klub.poziom} tytul={`${klub.nazwa} — stroje ${s.sezon}/${String(s.sezon + 1).slice(2)}`} style={{ alignSelf: "center", maxWidth: "100%" }} />
+        szer={320} wys={420} herb={uriHerbu(klub)} sponsorzy={sponzy} naszywki={sm.projekt} osoba={`manekin:${klub.id}`} poziom={klub.poziom} tytul={`${klub.nazwa} — stroje ${s.sezon}/${String(s.sezon + 1).slice(2)}`} style={{ alignSelf: "stretch", width: "100%" }} />
       <Text style={[st.naglowek, { marginTop: 8 }]}>Stroje zawodnika</Text>
       {rzad(kit.pole)}
       <Text style={[st.naglowek, { marginTop: 8 }]}>Stroje bramkarza</Text>

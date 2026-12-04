@@ -11,7 +11,7 @@ import { uriZasobu } from "./uriZasobu";
 export { uriZasobu } from "./uriZasobu";
 import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, LinearGradient, Path, Pattern, Rect, Stop, Text as SvgText } from "react-native-svg";
 
-export type WzorStroju = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
+export type WzorStroju = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "gradient" | "tonalny";
 export interface StrojRysunek { baza: string; dodatek: string; wzor: string; wzorSvg?: string; spodenki?: string; getry?: string; /** krój kołnierza z danych ("okragly" | "v" | "polo" | "stojka"); brak — dobierany */ kolnierz?: string;
   /** szczegóły z danych kompletu: kolor numerów, kołnierza, rękawy (wzorStroju.WygladKompletu) */ wyglad?: import("./three/wzorStroju").WygladKompletu }
 
@@ -154,6 +154,9 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
         {wz === "szarfa" && <Path d="M14 2 L32 2 L88 76 L70 76 Z" fill={d} />}
         {wz === "polowki" && <Rect x={50} y={0} width={50} height={80} fill={d} />}
         {wz === "szachownica" && [0, 1, 2, 3, 4, 5, 6, 7].flatMap((r) => [0, 1, 2, 3, 4, 5].map((c) => ((r + c) % 2 ? <Rect key={`${r}-${c}`} x={20 + c * 10} y={2 + r * 10} width={10} height={10} fill={d} /> : null)))}
+        {wz === "prazki" && [17, 25, 33, 41, 49, 57, 65, 73, 81].map((x) => <Rect key={x} x={x - 0.7} y={0} width={1.4} height={80} fill={d} opacity={0.9} />)}
+        {wz === "gradient" && [0, 1, 2, 3, 4, 5, 6, 7].map((i) => <Rect key={i} x={0} y={40 + i * 5} width={100} height={5.2} fill={d} opacity={(i + 1) / 8} />)}
+        {wz === "tonalny" && [24, 40, 56, 72].map((x) => <Rect key={x} x={x - 4} y={0} width={8} height={80} fill="#000" opacity={0.09} />)}
         {wz === "jednolity" && <><Rect x={20} y={30} width={5} height={50} fill={d} opacity={0.85} /><Rect x={75} y={30} width={5} height={50} fill={d} opacity={0.85} /></>}
         {/* sponsor na froncie — nadruk na tkaninie: pod fałdami i cieniowaniem koszulki (kolor dobrany do stroju) */}
         {sponsor && !tyl ? (
