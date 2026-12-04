@@ -1,25 +1,25 @@
-Stan: 2026-12-04 00:30
+Stan: 2026-12-04 00:32
 Klubów w grze: 5498
 Z prawdziwym otoczeniem (OSM): 5413 (własne dane: 5413; rezerwy na obiekcie pierwszej drużyny: 0)
-Z układem obiektu (OSM): 4728 (kształty trybun: 1079, wpisy obiektów: 4728)
-Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 272
-Rozmiar danych otoczenia: 12.83 MB (base64)
+Z układem obiektu (OSM): 4722 (kształty trybun: 1076, wpisy obiektów: 4722)
+Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 278
+Rozmiar danych otoczenia: 12.82 MB (base64)
 
-Sposób lokalizacji: adres: 2894, obiekt: 762, nazwa_osm: 312, boisko_miejscowosci: 243, obiekt2: 228, adres_boisko: 227, miejscowosc_bez_boiska: 215, adres2: 141, rezerwy: 102, miejscowosc2: 62, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 9, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 3
+Sposób lokalizacji: adres: 2894, obiekt: 762, nazwa_osm: 308, boisko_miejscowosci: 245, obiekt2: 228, adres_boisko: 221, miejscowosc_bez_boiska: 221, adres2: 141, rezerwy: 102, miejscowosc2: 62, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 11, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 3
 
 województwo             kluby  otoczenie   układ   brak
-dolnośląskie              604        600     573      4
+dolnośląskie              604        600     572      4
 kujawsko-pomorskie        203        199     184      4
 lubelskie                 256        249     209      7
 lubuskie                  231        230     189      1
-mazowieckie               465        457     420      8
+mazowieckie               465        457     416      8
 małopolskie               665        643     488     22
 opolskie                  269        266     241      3
 podkarpackie              544        539     445      5
 podlaskie                  76         74      63      2
 pomorskie                 278        268     217     10
 warmińsko-mazurskie       161        160     136      1
-wielkopolskie             474        471     416      3
+wielkopolskie             474        471     415      3
 zachodniopomorskie        277        272     262      5
 łódzkie                   323        314     257      9
 śląskie                   558        557     533      1
@@ -32,13 +32,15 @@ szczebel                kluby  otoczenie   układ   brak
 4                          72         72      67      0
 5                         275        274     263      1
 6                         682        677     618      5
-7                        1479       1457    1309     22
-8                        2131       2093    1758     38
-9                         774        755     633     19
+7                        1479       1457    1308     22
+8                        2131       2093    1756     38
+9                         774        755     630     19
 10                         31         31      29      0
 
-Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (272):
+Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (278):
   miejscowosc_bez_boiska: ATP Binczarowa
+  miejscowosc_bez_boiska: Akcja II Jastrzębia
+  miejscowosc_bez_boiska: Akcja Jastrzębia
   miejscowosc_bez_boiska: Amator Babica
   miejscowosc_bez_boiska: Amator Paszyn
   miejscowosc_bez_boiska: Amazonka Wiśniew
@@ -84,6 +86,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (272):
   miejscowosc_bez_boiska: GKS Fabianki
   miejscowosc_bez_boiska: GKS Groble
   miejscowosc_bez_boiska: GKS Niedźwiada
+  miejscowosc_bez_boiska: GKS Pokrzywnica
   miejscowosc_bez_boiska: GKS Rudki
   miejscowosc_bez_boiska: GKS Świniary
   miejscowosc_bez_boiska: GSKS Leokadiów
@@ -120,6 +123,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (272):
   miejscowosc_bez_boiska: KS Radlna
   miejscowosc_bez_boiska: KS Rzepiennik Strzyżewski
   miejscowosc_bez_boiska: KS Szyk
+  miejscowosc_bez_boiska: KS Sękowo
   miejscowosc_bez_boiska: KS US Śmigno
   miejscowosc_bez_boiska: KS Wojciechy
   miejscowosc_bez_boiska: KS Wysoka
@@ -208,6 +212,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (272):
   miejscowosc_bez_boiska: Pasja Kleosin
   rezerwy: Perkun II Orżyny
   miejscowosc_bez_boiska: Perkun Orżyny
+  miejscowosc_bez_boiska: Piast Miłocice
   miejscowosc_bez_boiska: Piast Łapanów
   miejscowosc_bez_boiska: Plon Klęczany
   miejscowosc_bez_boiska: Podgórki Krauszów
@@ -301,6 +306,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (272):
   adres_bez_boiska: Zachód Sobótka
   miejscowosc_bez_boiska: Zawrat Bukowina Tatrzańska
   miejscowosc_bez_boiska: Zieloni Łagów
+  miejscowosc_bez_boiska: Zodiak Sucha
   ulica_bez_boiska: Zorza Żarowo
   adres_bez_boiska: Zryw Królówka
   miejscowosc_bez_boiska: Zryw Lanckorona
@@ -310,36 +316,27 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (272):
   miejscowosc_bez_boiska: Świt Osielec
   miejscowosc_bez_boiska: Żarek Barwałd Górny
   adres_bez_boiska: Żubr Gawłówek
-Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (39):
-  41 km: Akcja II Jastrzębia (gm. Mogielnica)
-  41 km: Akcja Jastrzębia (gm. Mogielnica)
+Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (29):
   35 km: Beskid Gilowice (gm. Gilowice)
   40 km: Czuwaj II Przemyśl (gm. Markowa)
   40 km: Czuwaj Przemyśl (gm. Przemyśl)
-  45 km: GKS Pokrzywnica (gm. Goworowo)
   90 km: GKS Wikielec (gm. Iława)
   41 km: GLKS Biała (gm. Biała)
   100 km: Grab Janówka (gm. Zbójna)
-  67 km: Grom Krzemienica (gm. Gawłuszowice)
   97 km: Hetman Gołąb (gm. Puławy)
   97 km: Hetman II Gołąb (gm. Rejowiec Fabryczny)
   25 km: Instal Michałów (gm. Sadowie)
-  67 km: Jawor Krzemienica (gm. Gawłuszowice)
   120 km: Jedność Zakrzewo (gm. Dopiewo)
-  28 km: KS Sękowo (gm. Nowy Tomyśl)
   51 km: Kamienna Brody (gm. Brody)
   79 km: LZS Dobryń (gm. Zalesie)
-  41 km: LZS Zawada (gm. Głogówek)
   31 km: Legia II Warszawa (gm. Grodzisk Mazowiecki)
   74 km: Maratończyk Brzeźno (gm. Krzymów)
   50 km: Olimpia Kamienna Góra (gm. Kamienna Góra)
   27 km: Orzeł II Pawłowice (gm. Wrocław)
   27 km: Orzeł Pawłowice (gm. Wrocław)
-  46 km: Piast Miłocice (gm. Przeworno)
   103 km: Sokół Adamów (gm. Adamów)
   50 km: Sowianka Sowno (gm. Stargard)
   103 km: Sparta Nowa Wieś (gm. Lyski)
-  37 km: Spartan Marszowice (gm. Oława)
   57 km: Spójnia Białe Błota (gm. Białe Błota)
   49 km: Tarant Wójcin (gm. Żnin)
   27 km: Vamos II Wrocław (gm. Wrocław)
@@ -349,7 +346,6 @@ Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do 
   160 km: Wkra Radzanów (gm. Radzanów)
   27 km: Wratislavia II Wrocław (gm. Wrocław)
   27 km: Wratislavia Wrocław (gm. Wrocław)
-  32 km: Zodiak Sucha (gm. Pionki)
 Nieznalezione / błędy (85) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak_lokalizacji: AMII Nowosolna II Łódź
   brak_lokalizacji: AMII Nowosolna Łódź
