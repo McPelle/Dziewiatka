@@ -26,7 +26,7 @@ from herby import zapisz as zapisz_png  # noqa: E402
 
 siec.ODSTEP["uefa"] = 1.0; siec._ost["uefa"] = 0.0
 ROZGRYWKI = [(1, "LM"), (14, "LE"), (2019, "LK")]
-SEZONY = range(2022, 2028)
+SEZONY = range(2005, 2028)
 LOGO = "https://img.uefa.com/imgml/TP/teams/logos/240x240/{}.png"
 KRAJ_PL = {"Ukraina": "UKR", "Kazachstan": "KAZ", "Bułgaria": "BUL", "Rumunia": "ROU", "Węgry": "HUN", "Czechy": "CZE", "Słowacja": "SVK", "Serbia": "SRB",
            "Chorwacja": "CRO", "Słowenia": "SVN", "Bośnia i Hercegowina": "BIH", "Gruzja": "GEO", "Azerbejdżan": "AZE", "Norwegia": "NOR", "Szwecja": "SWE",
@@ -45,21 +45,20 @@ def katalog() -> dict:
         for i, v in json.load(open(rz)).items():
             if v.get("teamTypeDetail", "").startswith("DOMESTIC_MEN_TEAM") and i not in K:
                 K[i] = {"n": v["internationalName"], "kraj": v.get("countryCode"), "typ": v["teamTypeDetail"], "zr": "kadry UEFA"}
+    # wszystkie kluby zgłoszone do LM / LE / LK (z eliminacjami) w sezonach 2004/05–2026/27 — z nazwami w kilku językach
     for c, skr in ROZGRYWKI:
         for rok in SEZONY:
-            o = 0
-            while True:
-                b = pobierz(f"https://match.uefa.com/v5/matches?competitionId={c}&seasonYear={rok}&limit=100&offset={o}&order=ASC", "uefa")
-                d = json.loads(b) if b else None
-                if not isinstance(d, list) or not d:
-                    break
-                for m in d:
-                    for t in (m.get("homeTeam"), m.get("awayTeam")):
-                        if t and t.get("id") and t.get("teamTypeDetail", "").startswith("DOMESTIC") and t["id"] not in K:
-                            K[t["id"]] = {"n": t.get("internationalName"), "kraj": t.get("countryCode"), "typ": t.get("teamTypeDetail"), "zr": f"{skr} {rok}"}
-                o += 100
-                if len(d) < 100:
-                    break
+            b = pobierz(f"https://comp.uefa.com/v2/teams?competitionId={c}&seasonYear={rok}&limit=500&offset=0", "uefa")
+            d = json.loads(b) if b else None
+            for t in d if isinstance(d, list) else []:
+                if not t.get("id") or t.get("isPlaceHolder") or not t.get("teamTypeDetail", "").startswith("DOMESTIC"):
+                    continue
+                tr = t.get("translations") or {}
+                nz = {t.get("internationalName")} | {v for k in ("displayName", "displayOfficialName") for j, v in (tr.get(k) or {}).items() if j in ("EN", "FR", "DE", "ES", "PT", "IT")}
+                kr = {v for j, v in (tr.get("shortName") or {}).items() if j in ("EN", "DE", "ES", "IT", "FR", "PT")}
+                e = K.setdefault(t["id"], {"n": t.get("internationalName"), "kraj": t.get("countryCode"), "typ": t.get("teamTypeDetail"), "zr": f"{skr} {rok}"})
+                e["nz"] = sorted(set(e.get("nz", [])) | {x for x in nz if x}); e["krotkie"] = sorted(set(e.get("krotkie", [])) | {x for x in kr if x})
+                e["kraj"] = e.get("kraj") or t.get("countryCode")
             log(f"[uefa] {skr} {rok}: katalog {len(K)}")
     zapisz("uefa_katalog.json", K)
     return K
@@ -75,8 +74,11 @@ def main():
     poNazwie = collections.defaultdict(list)
     for i, v in K.items():
         if v.get("n") and v.get("typ") == "DOMESTIC_MEN_TEAM_A":
-            poNazwie[zloz(v["n"])].append(i)
-            poNazwie.setdefault("~" + luzny(v["n"]), []).append(i)
+            for x in {v["n"], *v.get("nz", [])}:
+                if i not in poNazwie[zloz(x)]: poNazwie[zloz(x)].append(i)
+                if i not in poNazwie["~" + luzny(x)]: poNazwie["~" + luzny(x)].append(i)
+            for x in v.get("krotkie", []):  # nazwa skrócona — tylko z krajem (niżej filtr hintów)
+                if i not in poNazwie["^" + zloz(x)]: poNazwie["^" + zloz(x)].append(i)
     N = json.load(open(os.path.join(KAT, ".dane/nazwy.json")))
     # baza pucharów: nazwa w grze ↔ nazwa UEFA + kraj (scripts/puchary-europejskie/buduj_kluby.py)
     baza = {}
@@ -105,6 +107,10 @@ def main():
             if not ids and hinty:  # luźno (bez FC/FK, roku), ale tylko z krajem
                 ids = [i for i in poNazwie.get("~" + luzny(v), []) if (K[i].get("kraj") or "") in hinty]
                 if len(ids) == 1 and len(luzny(v)) >= 4:
+                    wyb = ids[0]; break
+            if not ids and hinty:  # nazwa skrócona UEFA („Betis”, „Rapid”) — tylko z krajem i jednoznacznie
+                ids = [i for i in poNazwie.get("^" + zloz(v), []) if (K[i].get("kraj") or "") in hinty]
+                if len(ids) == 1 and len(zloz(v)) >= 4:
                     wyb = ids[0]; break
             if len(ids) > 1:
                 break

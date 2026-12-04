@@ -28,6 +28,7 @@ import { nowySezon, rozpocznijKariere, strefyTabeli } from "../../src/engine/sez
 import { przepisyLigi, grupaIIILigi } from "../../src/engine/generatorAwansowSpadkow";
 import { prognozaGranic, SLAD_GRANIC } from "../../src/engine/generatorAwansowSpadkow/prognoza";
 import { docelowaLiga } from "../../src/engine/generatorPrzynaleznosci";
+import { GRUPA_OKREGOWKI, jestVLigaPkr, nazwaOkregowki, nazwaVLigi, okregowkaKlubuPkr } from "../../src/engine/przepisyPzpn/reformaPkr";
 import type { StanGry } from "../../src/engine/types";
 
 const argv = process.argv.slice(2);
@@ -44,7 +45,7 @@ const WOJ16: [string, string][] = [["dolnoslaskie", "dolnośląskie"], ["kujawsk
   ["lodzkie", "łódzkie"], ["malopolskie", "małopolskie"], ["mazowieckie", "mazowieckie"], ["opolskie", "opolskie"], ["podkarpackie", "podkarpackie"], ["podlaskie", "podlaskie"],
   ["pomorskie", "pomorskie"], ["slaskie", "śląskie"], ["swietokrzyskie", "świętokrzyskie"], ["warminsko-mazurskie", "warmińsko-mazurskie"], ["wielkopolskie", "wielkopolskie"], ["zachodniopomorskie", "zachodniopomorskie"]];
 
-interface Stat { maxAwansow: number; strefaAwansuPelna: number; wejscieBaraze: number; strefaRezerw: number; granic: number; awansOk: number; spadekRowny: number; spadekPrognoza: number; spadekZalezny: number; baraze: number; inneGrupyPodokregu: number; bezPrzynaleznosci: number; spadekZPolowy: number }
+interface Stat { maxAwansow: number; strefaAwansuPelna: number; wejscieBaraze: number; strefaRezerw: number; granic: number; awansOk: number; spadekRowny: number; spadekPrognoza: number; spadekZalezny: number; baraze: number; inneGrupyPodokregu: number; bezPrzynaleznosci: number; spadekZPolowy: number; reformy?: number }
 const nowaStat = (): Stat => ({ maxAwansow: 0, strefaAwansuPelna: 0, wejscieBaraze: 0, strefaRezerw: 0, granic: 0, awansOk: 0, spadekRowny: 0, spadekPrognoza: 0, spadekZalezny: 0, baraze: 0, inneGrupyPodokregu: 0, bezPrzynaleznosci: 0, spadekZPolowy: 0 });
 const bledy: string[] = [];
 const uwagi: string[] = [];
@@ -108,7 +109,7 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
     const s = nowaGra("Tester regulaminów", sc);
     rozpocznijKariere(s, s.ligi[s.ligi.length - 1].kluby[0]);
     const wojS = wojSciezki(sc.nazwa);
-    const start = s.ligi.map((l) => l.kluby.length);
+    let start = s.ligi.map((l) => l.kluby.length);
     for (let se = 0; se < SEZONY; se++) {
       const tag = `sezon ${se + 1}`;
       const porz = s.ligi.map((l) => kolejnosc(s, l.kluby, se, rnd));
@@ -124,6 +125,9 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
       try { nowySezon(s); } finally { SLAD_GRANIC.wlaczony = false; }
       const slad = new Map(SLAD_GRANIC.wpisy.map((w) => [w.i, w]));
       const po = s.ligi.map((l) => new Set(l.kluby));
+      // zmiana struktury rozgrywek (reforma ZPN, np. V liga na Podkarpaciu od 2027/28 — engine/przepisyPzpn/reformaPkr.ts):
+      // sezon przejściowy rozlicza zał. regulaminu o reformie (tester scripts/przepisy-pzpn), tu — liczebności od nowa
+      if (s.ligi.length !== przed.length) { start = s.ligi.map((l) => l.kluby.length); st.reformy = (st.reformy ?? 0) + 1; continue; }
       // 4) liczebność, duplikaty, poziom
       s.ligi.forEach((l, i) => { if (l.kluby.length !== start[i]) out.push(`${tag}: ${l.nazwa} — liczebność ${start[i]} → ${l.kluby.length}`); });
       const wsz = s.ligi.flatMap((l) => l.kluby); const dup = wsz.filter((x, i) => wsz.indexOf(x) !== i);
@@ -137,7 +141,10 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
           const wk = wojKlubu(k);
           if (wojS && wk && wk !== wojS) { out.push(`${tag}: ${k.nazwa} (woj. ${wk}) w ${l.nazwa}`); continue; }
           if (l.poziom < 6 || k.rezerwaDla) continue;
-          const d = docelowaLiga(k, l.poziom);
+          // Podkarpacie od 2027/28: V liga wstawiona nad okręgówki — linia klubu z danych 2026/27 przesunięta o szczebel
+          const vPkr = s.ligi.some((x) => jestVLigaPkr(x.nazwa));
+          if (vPkr && l.poziom <= 7) { const o = okregowkaKlubuPkr(k); if (o && (l.poziom === 6 ? nazwaVLigi(GRUPA_OKREGOWKI[o]) : nazwaOkregowki(o)) === l.nazwa) continue; }
+          const d = docelowaLiga(k, vPkr && l.poziom > 7 ? l.poziom - 1 : l.poziom);
           if (!d) { st.bezPrzynaleznosci++; continue; }
           if (d.nazwa === l.nazwa) continue;
           if (podokreg(d.nazwa) && podokreg(l.nazwa) && podokreg(d.nazwa) !== podokreg(l.nazwa)) out.push(`${tag}: ${k.nazwa} — gra w ${l.nazwa}, a przynależy do podokręgu ${podokreg(d.nazwa)} (${d.nazwa})`);

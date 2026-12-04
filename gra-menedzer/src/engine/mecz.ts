@@ -304,9 +304,9 @@ const SKROT_SLOT = (p: PozycjaSzczegolowa) => ({ SO: "ŚO", SP: "ŚP" } as Recor
 
 /** Siła ataku i obrony jedenastki. Każdy gra na konkretnym slocie formacji — poza swoją pozycją traci
  *  wg macierzy dopasowania (np. ŚP na LP −18%, ŚP na LO −34%, bramkarz w polu −65%). */
-export function silaSkladu(s: StanGry, sklad: string[], formacja: string, reczne = false) {
+export function silaSkladu(s: StanGry, sklad: string[], formacja: string, reczne = false, /** gotowy przydział slotów (cache meczu na żywo) */ gotowy?: ReturnType<typeof przydzielSloty>) {
   const f = FORMACJE[formacja] ?? FORMACJE["4-4-2"];
-  const przydz = przydzielSloty(s, sklad, formacja, reczne);
+  const przydz = gotowy ?? przydzielSloty(s, sklad, formacja, reczne);
   const sloty: Record<Pozycja, number[]> = { BR: [], OBR: [], POM: [], NAP: [] };
   for (const r of przydz) {
     const z = r.id ? s.zawodnicy[r.id] : undefined;

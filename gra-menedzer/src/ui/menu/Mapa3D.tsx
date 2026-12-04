@@ -106,7 +106,7 @@ export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, b
 
     // ——— teren: wybrane województwo wyniesione, reszta Polski niżej ———
     const polska = woj === "polska" || !WOJ_GEO[woj];
-    const b = polska ? Object.values(WOJ_GEO).reduce((a, w) => [Math.min(a[0], w.b[0]), Math.min(a[1], w.b[1]), Math.max(a[2], w.b[2]), Math.max(a[3], w.b[3])], [1e9, 1e9, -1e9, -1e9] as [number, number, number, number]) : WOJ_GEO[woj].b;
+    const b = polska ? Object.values(WOJ_GEO).reduce<[number, number, number, number]>((a, w) => [Math.min(a[0], w.b[0]), Math.min(a[1], w.b[1]), Math.max(a[2], w.b[2]), Math.max(a[3], w.b[3])], [1e9, 1e9, -1e9, -1e9]) : WOJ_GEO[woj].b;
     const cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2, rozp = Math.max(b[2] - b[0], b[3] - b[1]);
     const texJasna = teksturaTerenu("#3e6b45", lekka ? 1024 : 2048), texCiemna = teksturaTerenu("#26384a", 1024);
     const uv: THREE.UVGenerator = {

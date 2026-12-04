@@ -11,6 +11,7 @@ import type { StanGry } from "../../engine/types";
 import { K, st, CZCIONKA } from "../styl";
 import { M } from "../motyw";
 import { dec } from "../format";
+import { leniwy } from "../leniwe/leniwy";
 
 type Tryb = "strzaly" | "xg" | "druzyny" | "zawodnik" | "skroty";
 const KOL_D = "#ffce47", KOL_G = "#5aa9ff";
@@ -130,13 +131,17 @@ export function AnalizaMeczu({ s, a, on3D }: { s: StanGry; a: AnalizaMeczu; on3D
 
 /** Analiza zapisanego meczu (Terminarz → relacja). Nic nie pokazuje, gdy meczu nie oglądano na żywo. */
 export function AnalizaPoMeczu({ s, a }: { s: StanGry; a?: AnalizaMeczu }) {
+  const [moment3D, setMoment3D] = useState<MomentSkrotu | null>(null); // powtórka 3D skrótu (Mecz3D, kawałek ładowany leniwie)
   if (!a) return null;
   return (
     <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 10 }}>
       <Text style={st.naglowek}>📊 Analiza meczu</Text>
       {(a.pogoda || a.oprawa) && <Text style={[st.maly, { marginBottom: 4 }]}>{[a.pogoda, a.oprawa].filter(Boolean).join(" · ")}</Text>}
       {a.kartkiSztabu?.filter((k) => k.typ !== "upomnienie").map((k, i) => <Text key={i} style={[st.maly, { color: k.typ === "czerwona" ? K.czerwony : "#ffd84d" }]}>{k.typ === "czerwona" ? "🟥" : "🟨"} {k.min}' sztab {s.kluby[k.klubId]?.nazwa}: {k.kto === "trener" ? "trener" : k.kto} — {k.powod}</Text>)}
-      <AnalizaMeczu s={s} a={a} />
+      {moment3D && <PowtorkaSkrotu3DLeniwa s={s} a={a} moment={moment3D} onZamknij={() => setMoment3D(null)} />}
+      <AnalizaMeczu s={s} a={a} on3D={(k) => setMoment3D(k)} />
     </View>
   );
 }
+// three.js i Mecz3D tylko przez import() — paczka startowa bez silnika 3D (scripts/paczka/graf.mjs)
+const PowtorkaSkrotu3DLeniwa = leniwy(() => import("../three/realizm3d/PowtorkaSkrotu3D").then((x) => x.PowtorkaSkrotu3D), { zastepczy: () => <Text style={st.maly}>Wczytywanie powtórki 3D…</Text> });

@@ -17,7 +17,7 @@ import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
 import { los, losInt, szansa, wybierz, wybierzWazone } from "./losuj";
-import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, czyUE, limitSpozaUE, kalibracjaGoli } from "./mecz";
+import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE, kalibracjaGoli } from "./mecz";
 import { bledySpalonego, szczebelPoziomu } from "./obsadaSedziowska";
 import { komentarzKorzysci, sedziaNaZywo, wstepSedziegoNaZywo } from "./generatorSedziow/obsada";
 import { wstepNaZywo } from "./generatorSedziow/zapowiedz";
@@ -203,9 +203,14 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string):
 const NAST: Record<Nastawienie, { swoje: number; rywala: number }> = {
   autobus: { swoje: 0.62, rywala: 0.6 }, obronne: { swoje: 0.82, rywala: 0.8 }, zrownowazone: { swoje: 1, rywala: 1 }, ofensywne: { swoje: 1.18, rywala: 1.15 },
 };
+// Przydział slotów formacji liczony raz na skład (zmienia się tylko przy zmianie / czerwonej / zmianie ustawienia) —
+// siła z bieżącą kondycją liczona co minutę; wcześniej przydział (macierz dopasowań) liczono od nowa w każdej minucie.
+const PRZYDZ = new WeakMap<ZespolLive, { k: string; p: ReturnType<typeof przydzielSloty> }>();
 function sila(s: StanGry, z: ZespolLive) {
   const reczne = z.klubId === s.mojKlub && !!s.taktyka.reczneSloty && z.naBoisku.length === 11 && z.formacja === s.taktyka.formacja;
-  return silaSkladu(s, z.naBoisku, FORMACJE[z.formacja] ? z.formacja : "4-4-2", reczne);
+  const f = FORMACJE[z.formacja] ? z.formacja : "4-4-2", k = `${f}|${reczne ? 1 : 0}|${z.naBoisku.join(",")}`;
+  let c = PRZYDZ.get(z); if (!c || c.k !== k) { c = { k, p: przydzielSloty(s, z.naBoisku, f, reczne) }; PRZYDZ.set(z, c); }
+  return silaSkladu(s, z.naBoisku, f, reczne, c.p);
 }
 /** Efekt taktyki drużyny w meczu na żywo (instrukcje zespołowe, gra na czas przy prowadzeniu w końcówce). */
 function efektLive(s: StanGry, m: MeczLive, z: ZespolLive) {
