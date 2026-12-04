@@ -3,7 +3,7 @@ import { oknoOtwarte } from "../../sezon";
 import { wartosc } from "../../swiat";
 import { wojKlubu } from "../../regiony";
 import { kasa, morale, relacja, skutki, kibice } from "../efekty";
-import { dop, pelne, zaw } from "../pomoc";
+import { bier, dop, pelne, zaw } from "../pomoc";
 import { kwota, media, zl } from "../teksty";
 import type { Szablon } from "../typy";
 
@@ -21,7 +21,7 @@ export const plotkaTransferowa: Szablon = {
   etapy: {
     start: (c, l, r) => {
       const z = zaw(c, l); const k = c.s.kluby[String(l.dane.klub)]; if (!z || !k) return { koniec: true };
-      const skad = l.dane.zrodlo === "skaut wypatrzony na trybunie" ? `Na ostatnim meczu na trybunie siedział skaut ${k.nazwa} — notował głównie przy akcjach ${dop(z)}.` : l.dane.zrodlo === "dziennikarz" ? `${((m) => m[0].toUpperCase() + m.slice(1))(media(c.szczebel, r))} donosi, że ${k.nazwa} pyta o ${dop(z)}.` : l.dane.zrodlo === "agent zawodnika" ? `Agent ${dop(z)} daje do zrozumienia, że ${k.nazwa} „bardzo konkretnie” pyta o jego klienta.` : `W szatni krąży wieść, że ${k.nazwa} chce ${dop(z)} — chłopak już o tym wie.`;
+      const skad = l.dane.zrodlo === "skaut wypatrzony na trybunie" ? `Na ostatnim meczu na trybunie siedział skaut ${k.nazwa} — notował głównie przy akcjach ${dop(z)}.` : l.dane.zrodlo === "dziennikarz" ? `${((m) => m[0].toUpperCase() + m.slice(1))(media(c.szczebel, r))} donosi, że ${k.nazwa} pyta o ${bier(z)}.` : l.dane.zrodlo === "agent zawodnika" ? `Agent ${dop(z)} daje do zrozumienia, że ${k.nazwa} „bardzo konkretnie” pyta o jego klienta.` : `W szatni krąży wieść, że ${k.nazwa} chce ${dop(z)} — chłopak już o tym wie.`;
       return {
         tekst: `👀 Plotka transferowa: ${skad}${skutki(morale(z, 3))}`,
         decyzja: {
@@ -50,7 +50,7 @@ export const plotkaTransferowa: Szablon = {
       if (c.s.oferty.some((o) => o.zawodnikId === z.id && o.klubId === k.id)) return { koniec: true };
       const kw = kwota(wartosc(z) * (0.9 + r.f() * 0.5));
       c.s.oferty.push({ zawodnikId: z.id, klubId: k.id, kwota: kw, waznaDo: c.s.kolejka + 2, odDnia: c.dzien });
-      return { tekst: `📨 Plotka stała się faktem: ${k.nazwa} składa oficjalną ofertę za ${dop(z)} — ${zl(kw)}. Decyzja w zakładce Transfery.`, koniec: true };
+      return { tekst: `📨 Plotka stała się faktem: ${k.nazwa} składa oficjalną ofertę za ${bier(z)} — ${zl(kw)}. Decyzja w zakładce Transfery.`, koniec: true };
     },
   },
 };

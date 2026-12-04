@@ -84,7 +84,7 @@ function zagranicaDnia(s: StanGry): void {
         const { zr, w } = zrodloPlotki(1, r, true);
         dodajPlotke(s, { z: z.id, t: `${z.imie} ${z.nazwisko} wyjeżdża ${doKierunku(k)}. ${od.nazwa} zarobi ${kw > 0 ? `${zl(kw)}` : "niewiele — kończył mu się kontrakt"}.`, zr, p: true, st: "potw", w });
         const solid = wyjazdZaGranice(s, z, k, kw);
-        const t = `🌍 ${z.imie} ${z.nazwisko} (${Math.floor(z.umiej)}) odchodzi ${zKlubu(od.nazwa)} ${doKierunku(k)}${kw > 0 ? ` za ${zl(kw)}` : " (koniec kontraktu)"}.${solid}`;
+        const t = `🌍 ${[z.imie, z.nazwisko].filter(Boolean).join(" ")} (${Math.floor(z.umiej)}) odchodzi ${zKlubu(od.nazwa)} ${doKierunku(k)}${kw > 0 ? ` za ${zl(kw)}` : " (koniec kontraktu)"}.${solid}`;
         if (solid) wiadomosc(s, t); else if (od.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", t); else wiesc(s, "sw", t);
       }
     }

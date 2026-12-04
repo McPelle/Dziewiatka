@@ -10,6 +10,7 @@ import { skladJun } from "./juniorzy";
 import type { KatJun, LigaJun, PucharJun, StanGry, WierszJun, WynikJun, Zawodnik } from "./types";
 import { zpnGracza } from "./zpn";
 import { rozwinAtrybuty } from "./atrybuty";
+import { zKlubem } from "./odmiana";
 
 const KAT: KatJun[] = ["U19", "U17"];
 
@@ -175,7 +176,7 @@ export function juniorKolejka(s: StanGry, r: number): void {
         const wynik = moje > ich ? "Wygrana" : moje < ich ? "Porażka" : "Remis";
         const det = statystykiMeczuJun(s, liga.kat, moje, ich, rywal, uSiebie);
         const strz = det.strzelcy.map((id) => s.zawodnicy[id]?.nazwisko).filter(Boolean);
-        s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🧒 ${liga.kat}: ${wynik} ${moje}:${ich} z ${rywal} (${uSiebie ? "dom" : "wyjazd"})${strz.length ? ` — gole: ${strz.join(", ")}` : ""}${det.najlepszy ? `. ⭐ Talent kolejki: ${s.zawodnicy[det.najlepszy]?.imie} ${s.zawodnicy[det.najlepszy]?.nazwisko}` : ""}.` });
+        s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🧒 ${liga.kat}: ${wynik} ${moje}:${ich} ${zKlubem(rywal)} (${uSiebie ? "dom" : "wyjazd"})${strz.length ? ` — gole: ${strz.join(", ")}` : ""}${det.najlepszy ? `. ⭐ Talent kolejki: ${s.zawodnicy[det.najlepszy]?.imie} ${s.zawodnicy[det.najlepszy]?.nazwisko}` : ""}.` });
         if (r > 0 && r % 4 === 0) juniorMiesiaca(s, liga.kat);
       }
     }

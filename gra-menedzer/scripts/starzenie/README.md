@@ -18,7 +18,7 @@ Podpięcie: `ui/three/twarzParametry.ts` (parametryTwarzy — portrety 2D/3D i t
 (shader: `uStarz`, `uStarz2` — regiony zmarszczek jako mapa wysokości/bump, siwizna brody i brwi), `ui/three/pilkarzModel.ts`
 (`stylZDna(dna, rola, wiek)` — postawa i chód; `OpcjeModelu.wiek`), `engine/budowaGra.ts` (`osobaTla`), `ui/three/zasoby/kibic3d.ts`
 (tłum: siwizna i łysiny wg wieku z DNA miejsca), `engine/dna.ts` (profil wyglądu z jednego strumienia dla każdej roli — piłkarz,
-który zostaje trenerem, ma tę samą fryzurę, zarost i geny), `ui/Wiecej.tsx` (ustawienie). Klucz portretu: `WERSJA` 13 + pełne lata; baza IndexedDB `dziewiatka-portrety3d-v3`. Tusza twarzy z wiekiem: `StarzenieTwarzy.tusza` (gen `tycie`, ten sam co BMI ciała). Arkusze i tester awatarów: `scripts/awatary/`.
+który zostaje trenerem, ma tę samą fryzurę, zarost i geny), `ui/Wiecej.tsx` (ustawienie). Klucz portretu: `WERSJA` 14 + pełne lata; baza IndexedDB `dziewiatka-portrety3d-v4`. Tusza twarzy z wiekiem: `StarzenieTwarzy.tusza` (gen `tycie`, ten sam co BMI ciała). Arkusze i tester awatarów: `scripts/awatary/`.
 
 ## Uruchomienie
 

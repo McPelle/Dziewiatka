@@ -83,7 +83,7 @@ export interface StylMimiki {
 export interface ParametryTwarzy {
   wersja: number;
   plec: "M" | "K";
-  /** fryzura z geometrią 3D (zasoby/wlosy3d.ts) albo null — tylko malowana na skórze */
+  /** fryzura z kart włosów 3D (wlosy/karty.ts, StylKart) albo null — tylko malowana na skórze */
   fryzura3d: string | null;
   wiek: number;
   morfy: Record<string, number>; // wszystkie wagi (tożsamość + wiek + pochodzenie + mimika)

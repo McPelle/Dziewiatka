@@ -1,5 +1,5 @@
 // Drobne pomocniki szablonów: bohaterowie łańcucha (czy nadal w klubie), odmiana, nazwy rywali.
-import { dopOsoby, narzOsoby } from "../odmiana";
+import { bierOsoby, dopOsoby, narzOsoby } from "../odmiana";
 import type { Zawodnik } from "../types";
 import type { Kontekst, Lancuch } from "./typy";
 
@@ -11,6 +11,8 @@ export function zaw(c: Kontekst, l: Lancuch, klucz = "z1"): Zawodnik | undefined
 }
 export const pelne = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
 export const dop = (z: Zawodnik) => dopOsoby(z);
+/** Biernik osoby („pyta o Kubę Zawiszę”). */
+export const bier = (z: Zawodnik) => bierOsoby(z);
 export const narz = (z: Zawodnik) => narzOsoby(z);
 /** Ostatni mecz ligowy Twojej drużyny (do kontekstu „po porażce z …”). */
 export function ostatniMecz(c: Kontekst): { rywal: string; my: number; oni: number } | null {

@@ -137,3 +137,10 @@ const odmienOsobe = (o: Osoba, i: 0 | 1) => o.kraj && o.kraj !== "Polska" ? `${o
 export const dopOsoby = (o: Osoba) => odmienOsobe(o, 0);
 /** Narzędnik imienia i nazwiska: „rozmowy z Janem Wieczorkiem”. Cudzoziemcy — bez odmiany. */
 export const narzOsoby = (o: Osoba) => odmienOsobe(o, 1);
+/** Biernik („licytacja o Michała Kozajdę”, „oferta za Kubę Zawiszę”): u mężczyzn = dopełniacz, poza wyrazami na -a (Kozajda → Kozajdę). */
+const bier1 = (w: string, nazw: boolean): string => {
+  if (nazw && w.includes("-")) return w.split("-").map((x) => bier1(x, true)).join("-");
+  if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+a$/.test(w) && !/(ska|cka|dzka)$/.test(w)) return w.slice(0, -1) + "ę";
+  return nazw ? odmienNazwisko(w, 0) : odmienImie(w, 0);
+};
+export const bierOsoby = (o: Osoba) => o.kraj && o.kraj !== "Polska" ? `${o.imie} ${o.nazwisko}` : `${bier1(o.imie, false)} ${bier1(o.nazwisko, true)}`;

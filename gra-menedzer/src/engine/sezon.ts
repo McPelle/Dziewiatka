@@ -1,7 +1,7 @@
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
 import { zaplanujSuperpuchar } from "./superpucharNaZywo";
-import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zKlubem, zKlubu, zZe } from "./odmiana";
+import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zKlubem, zKlubu, zZe, bierOsoby } from "./odmiana";
 import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
 import { realnyTransfer, wolnyPodpisze, miejsceWKadrze } from "./rynekRealia";
 import { ofertyRynkuGracza, przyjmijWypozyczenie } from "./rynekGracza";
@@ -1697,7 +1697,7 @@ function tydzien(s: StanGry) {
           const kwota = Math.round((wartosc(z) * los(0.7, 1.3) * (deadline ? 1.1 : 1)) / 100) * 100;
           if (kupiec.kasa > kwota) {
             s.oferty.push({ zawodnikId: z.id, klubId: kupiec.id, kwota });
-            wiadomosc(s, `${deadline ? "⏳ Deadline day! " : ""}${kupiec.nazwa} (${zasiegOferty(s, moj, kupiec)}) oferuje ${zl(kwota)} za ${dopOsoby(z)}.`);
+            wiadomosc(s, `${deadline ? "⏳ Deadline day! " : ""}${kupiec.nazwa} (${zasiegOferty(s, moj, kupiec)}) oferuje ${zl(kwota)} za ${bierOsoby(z)}.`);
           }
         }
       }

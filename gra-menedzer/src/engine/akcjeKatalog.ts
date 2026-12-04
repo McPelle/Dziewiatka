@@ -95,7 +95,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "zbiorka_charytatywna", faza: "mecz", miejsce: "trybuna", kto: "gospodarzy", waga: 4, doping: 0, kara: 0,
-    tekst: c => `❤️ Na trybunach trwa zbiórka do puszek na leczenie chorego dziecka ${zM(c.miastoD)} – kibice wrzucają do puszek, ile kto może, a klub dorzuca dochód z biletów.`,
+    tekst: c => `❤️ Na trybunach trwa zbiórka do puszek na leczenie chorego dziecka ${zM(c.miastoD)} – każdy wrzuca, ile może, a klub dorzuca dochód z bufetu.`,
     transparent: () => "WALCZ, MAŁY WOJOWNIKU!",
   },
   {

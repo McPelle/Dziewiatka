@@ -1,5 +1,5 @@
 import { zakazTransferow } from "./wydzialGier";
-import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zZe } from "./odmiana";
+import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zZe, bierOsoby } from "./odmiana";
 import { narodowoscKraju } from "../data/narodowosci";
 // Transfery rozłożone w czasie (dni kalendarza), z realiami polskiego futbolu:
 // oferta → odpowiedź klubu po 1–3 dniach (akceptacja / kontra / odmowa / konkurencja) → negocjacje z zawodnikiem lub agentem
@@ -199,7 +199,7 @@ export function przetworzNegocjacje(s: StanGry) {
       if (szansa(0.12) && n.rundyKlub === 1) {
         const konk = wybierz(Object.values(s.kluby).filter((k) => k.poziom <= s.kluby[s.mojKlub].poziom + 1 && k.id !== s.mojKlub && k.id !== stary.id && !k.pozaLiga && !k.pozaPiramida));
         n.dziennik.push(`⚔️ ${konk?.nazwa ?? "Inny klub"} też złożył ofertę — ${stary.nazwa} czeka na lepszą propozycję.`);
-        wiad(s, `⚔️ Konkurencja o ${dopOsoby(z)}: ${konk?.nazwa ?? "inny klub"} też jest zainteresowany. Rozważ podbicie oferty.`);
+        wiad(s, `⚔️ Konkurencja o ${bierOsoby(z)}: ${konk?.nazwa ?? "inny klub"} też jest zainteresowany. Rozważ podbicie oferty.`);
         n.odpowiedz = dzis + 1e9; continue; // czeka na Twój ruch (podbij / zerwij)
       }
       if (eff >= ask) {
@@ -209,10 +209,10 @@ export function przetworzNegocjacje(s: StanGry) {
       } else if (eff >= ask * 0.8 && n.rundyKlub < 4) {
         const kontra = Math.round((ask + eff) / 2 / 100) * 100;
         n.dziennik.push(`↩ ${stary.nazwa}: kontroferta ${zl(kontra)}.`); n.odpowiedz = dzis + 1e9;
-        wiad(s, `↩ ${stary.nazwa} odpowiada na ofertę za ${dopOsoby(z)}: chce ${zl(kontra)}.`);
+        wiad(s, `↩ ${stary.nazwa} odpowiada na ofertę za ${bierOsoby(z)}: chce ${zl(kontra)}.`);
       } else {
         n.etap = "zerwana"; n.dziennik.push(`❌ ${stary.nazwa} odrzuca — oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}.`);
-        wiad(s, `❌ ${stary.nazwa} odrzucił ofertę za ${dopOsoby(z)} (oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}).`);
+        wiad(s, `❌ ${stary.nazwa} odrzucił ofertę za ${bierOsoby(z)} (oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}).`);
       }
     } else if (n.etap === "zawodnik") {
       if (!n.zadania) n.zadania = zadaniaKontraktowe(s, z); // starszy zapis gry bez oczekiwań

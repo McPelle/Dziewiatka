@@ -3,7 +3,7 @@
 // przecieków” agentów (medialny agent podbija stawkę przed rozmowami o kontrakcie) i z pomyłek mediów. Prawdziwość jest
 // ukryta, dopóki sprawa się nie rozstrzygnie (potwierdzenie / dementi). Media są wymyślone.
 import { ETYKIETA_POZ } from "../../data/pozycje";
-import { dopKlubu, dopOsoby, narzOsoby } from "../odmiana";
+import { dopKlubu, dopOsoby, narzOsoby, bierOsoby } from "../odmiana";
 import { profilAgenta } from "./agenci";
 import { KRAJ_DOP } from "./zagranica";
 import type { Rng } from "./los";
@@ -63,12 +63,12 @@ export function tekstZainteresowania(s: StanGry, z: Zawodnik, klub: Klub | strin
     () => `${kMian} interesuje się ${narzOsoby(z)} (${opis}).`,
     () => `Skauci ${kDop} obserwowali ${dopOsoby(z)} — ${opis} jest podobno na liście życzeń.`,
     () => `${n}, ${opis}, na celowniku ${kDop}.`,
-    () => `${kMian} pyta o ${dopOsoby(z)} (${opis}).`,
+    () => `${kMian} pyta o ${bierOsoby(z)} (${opis}).`,
     () => `W sztabie ${kDop} padło nazwisko: ${n} (${opis}).`,
   ] : [
-    () => `Do ${z.klubId ? dopKlubu(s.kluby[z.klubId]?.nazwa ?? "klubu") : "zawodnika"} wpłynęła oferta ${kDop} za ${dopOsoby(z)} — ${kwotaPlotki(kwota)}.`,
-    () => `${kMian} konkretnie: oferta za ${dopOsoby(z)} (${opis}) — ${kwotaPlotki(kwota)}.`,
-    () => `Na stole leży oferta ${kDop} za ${dopOsoby(z)}. Mowa o kwocie ${kwotaPlotki(kwota).replace(/^ok\. /, "rzędu ")}.`,
+    () => `Do ${z.klubId ? dopKlubu(s.kluby[z.klubId]?.nazwa ?? "klubu") : "zawodnika"} wpłynęła oferta ${kDop} za ${bierOsoby(z)} — ${kwotaPlotki(kwota)}.`,
+    () => `${kMian} konkretnie: oferta za ${bierOsoby(z)} (${opis}) — ${kwotaPlotki(kwota)}.`,
+    () => `Na stole leży oferta ${kDop} za ${bierOsoby(z)}. Mowa o kwocie ${kwotaPlotki(kwota).replace(/^ok\. /, "rzędu ")}.`,
   ];
   const zd = r.wybierz(zdania)();
   const szcz = r.szansa(0.6) ? ` ${r.wybierz(r.szansa(0.5) ? SZCZEGOL_WSPOLNY : prawdziwa ? SZCZEGOL_PRAWDA : SZCZEGOL_FALSZ)}` : "";
@@ -81,7 +81,7 @@ export function tekstLicytacji(s: StanGry, z: Zawodnik, kluby: string[], r: Rng)
   const lista = kluby.length > 1 ? `${kluby.slice(0, -1).join(", ")} i ${kluby[kluby.length - 1]}` : kluby[0];
   return r.wybierz([
     `O ${dopOsoby(z)} (${opisZawodnika(s, z, r)}) biją się ${ile}: ${lista}.`,
-    `Licytacja o ${dopOsoby(z)}: ${lista}. ${r.wybierz(["Kto da więcej?", "Decyzja należy do klubu i zawodnika.", "Agent zaciera ręce."])}`,
+    `Licytacja o ${bierOsoby(z)}: ${lista}. ${r.wybierz(["Kto da więcej?", "Decyzja należy do klubu i zawodnika.", "Agent zaciera ręce."])}`,
     `${pelne(z)} rozchwytywany — chętnych jest ${ile}: ${lista}.`,
   ]);
 }
