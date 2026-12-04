@@ -150,7 +150,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 13; // 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
+const WERSJA = 14; // 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
@@ -334,7 +334,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const mimPortret = { ...mimika, intensywnosc: mimika.intensywnosc * 0.7, neutralUsta: mimika.neutralUsta * 0.6, neutralBrwi: mimika.neutralBrwi * 0.6 };
   Object.assign(morfy, morfyMimiki(mimPortret, em));
   return {
-    wersja: WERSJA, plec, fryzura3d: fryzura3d(fryzura, lysina, zakola, Rf), wiek, morfy, skora, rumieniec: 0.2 + R3() * 0.6 * jasna + S.skora.rumien, opalenizna, piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
+    wersja: WERSJA, plec, fryzura3d: fryzura3d(fryzura, lysina, zakola, Rf, { krecone: ciemna > 0.5 || ((h >>> 19) % 100) < 11, ciemna: ciemna > 0.5, wiek }), wiek, morfy, skora, rumieniec: 0.2 + R3() * 0.6 * jasna + S.skora.rumien, opalenizna, piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
     wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien, gladko,
     brwiGrub, brwiLuk, brwiKat, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, kolorOpaski: KOL_OP[Math.floor(Ro() * 4)],
     odchylenie: fryzura === 11 || fryzura === 15 || fryzura === 6 ? ((h & 1) ? 0.26 : -0.26) : ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28 /* kucyk/kok widoczny z boku */, mimika, ziarno: (h % 9973) / 9973,
@@ -342,14 +342,22 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   };
 }
 
-/** Fryzura z geometrią (proxy MakeHuman) dla kodu fryzury; null = tylko malowana (maszynka, ogolona, dredy, łysienie). */
-function fryzura3d(f: number, lysina: number, zakola: number, R: () => number): string | null {
+/** Fryzura z kartami włosów (wlosy/karty.ts, styl kart) dla kodu fryzury; null = tylko malowana (maszynka, ogolona, łysienie).
+ *  Warianty w obrębie kodu (undercut, przedziałek, grzywka, warkocz…) z Rf — stałe w danym etapie życia (styl.ts). */
+function fryzura3d(f: number, lysina: number, zakola: number, R: () => number, o: { krecone: boolean; ciemna: boolean; wiek: number }): string | null {
   if (lysina > 0.3 || (zakola > 0.45 && f < 10)) return null;
+  const r = R();
   switch (f) {
-    // krótkie męskie fryzury wyglądają lepiej malowane (karty proxy dają „hełm”); geometria dla dłuższych i objętościowych
-    case 4: return "afro01"; case 6: return "ponytail01";
-    case 10: return "long01"; case 11: case 15: return "ponytail01"; case 12: return "toigo_blunt_bob"; case 16: return "toigo_curled_under_bob"; case 13: return "short03"; case 14: return "afro01";
-    default: void R; return null;
+    case 0: return lysina < 0.15 && zakola < 0.4 ? "krotkie" : null;
+    case 2: return o.krecone && r < 0.35 ? "kreconeM" : o.wiek < 36 && r < 0.45 ? "undercut" : "boki";
+    case 7: return o.krecone && r < 0.5 ? "kreconeM" : r < 0.4 ? "zaczes" : r < 0.75 ? "przedzialek" : "grzywka";
+    case 4: return o.ciemna ? "afro" : "kreconeM";
+    case 5: return "dredy";
+    case 6: return "kokM";
+    case 10: return o.krecone && r < 0.7 ? "krecone" : r < 0.35 ? "fale" : "dlugie";
+    case 11: return r < 0.3 ? "warkocz" : "kucyk";
+    case 12: return "bob"; case 16: return "bobPodw"; case 13: return "pixie"; case 14: return "afroK"; case 15: return "kok";
+    default: return null;
   }
 }
 
