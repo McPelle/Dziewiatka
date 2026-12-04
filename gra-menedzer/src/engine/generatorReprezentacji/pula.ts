@@ -4,6 +4,7 @@
 // (4) wirtualne roczniki U-15/U-16 z akademii centralnych (z DNA; ten sam chłopak rok później jest w U-16, potem U-17).
 import { EURO_WSZYSTKIE } from "../../data/europa-kluby";
 import { dnaOsoby } from "../dna";
+import { kwalifikujeDoPolski } from "../lista2Reszta/obywatelstwo";
 import { Los } from "../generatorSwiata/los";
 import { nowaOsoba } from "../generatorSwiata/osoby";
 import type { StanGry, Zawodnik } from "../types";
@@ -26,7 +27,7 @@ const PL_KLUBY: Record<string, string> = { "Legia Warsaw": "Legia Warszawa", "Dy
 export const plKlub = (k: string) => PL_KLUBY[k] ?? k;
 const slug = (t: string) => t.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const rokZDaty = (d?: string) => (d && /\d{4}$/.test(d) ? Number(d.slice(-4)) : undefined);
-export const polak = (z: Zawodnik) => !z.kraj || z.kraj === "Polska";
+export const polak = (z: Zawodnik) => kwalifikujeDoPolski(z); // obywatel polski (także z drugim obywatelstwem), który nie wybrał innej federacji — lista2Reszta/obywatelstwo.ts
 export const rokUr = (z: Zawodnik, rJ: number) => rokZDaty(z.dataUr) ?? rJ - z.wiek;
 
 /** OVR zawodnika spoza ligi gry (skala gry): z siły klubu (europa-kluby.ts) albo poziomu ligi kraju, wieku i doświadczenia w kadrze. */

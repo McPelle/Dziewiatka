@@ -40,6 +40,8 @@ JEZYK = {  # kraj (kod ISO3/FIFA) → wiki w języku kraju (zapas, gdy en.wikipe
     "DEN": "da", "DNK": "da", "ISL": "is", "FRO": "fo", "GEO": "ka", "ARM": "hy", "AZE": "az", "ISR": "he", "KSA": "ar", "SAU": "ar", "UAE": "ar", "ARE": "ar",
     "QAT": "ar", "EGY": "ar", "JPN": "ja", "KOR": "ko", "CHN": "zh", "IRN": "fa", "IRL": "en", "POL": "pl", "UZB": "uz", "IDN": "id", "THA": "th", "VIE": "vi",
 }
+KLUB_OPIS = re.compile(r"foot|soccer|club|klub|fútbol|futbol|calcio|fu(ß|ss)ball|futebol|voetbal|kul[üu]b|spor|fotbal|nogomet|fudbal|piłk|клуб|футбол|"
+                      r"fodbold|fotboll|fotball|jalkapallo|labdarúgó|ποδοσφ|σύλλογ|فريق|نادي|כדורגל|team|squadra|équipe|equipo|equipa|drużyn", re.I)
 UK = {"ENG", "SCO", "WAL", "NIR", "GBR", "ANGLIA", "SZKOCJA", "WALIA", "IRLANDIA PÓŁNOCNA"}
 
 
@@ -198,35 +200,25 @@ def main():
                 S.update(strony("en", tyt[i:i + 400])); zapisz("strony_en.json", S)
                 log(f"  {min(i + 400, len(tyt))}/{len(tyt)}")
         if etap in ("szukaj", "wszystko"):
-            SZ = wczytaj("szukaj.json"); SPL = wczytaj("strony_pl.json")
+            # wyszukiwarka Wikidanych (wbsearchentities — lekka; wyszukiwarka Wikipedii przy wspólnym IP zwraca 429 co minutę):
+            # etykiety i aliasy w języku angielskim, polskim (egzonimy) i w języku kraju klubu
+            SZ = wczytaj("szukaj.json")
             for j, w in enumerate(N):
                 n = w["n"]
                 if any((S.get(t) or {}).get("klub") for t, _ in kandydaci(w, WD)):
                     continue
-                SP = SPL
-                for wiki, szablon, SS in (("en", "Infobox football club", S), ("pl", "Klub piłkarski infobox", SP)):
-                    k = f"{wiki}|{n}"
-                    if k not in SZ:
-                        zap = bez_dopisku(n)
-                        d = api(f"{wiki}.wikipedia", action="query", generator="search", gsrsearch=f'{zap} hastemplate:"{szablon}"', gsrlimit="5",
-                                gsrnamespace="0", prop="revisions|pageprops", rvprop="content", rvslots="main", rvsection="0",
-                                ppprop="wikibase_item|disambiguation")
-                        tyt = []
-                        for p in sorted((d or {}).get("query", {}).get("pages", []), key=lambda p: p.get("index", 99)):
-                            tekst = (p.get("revisions") or [{}])[0].get("slots", {}).get("main", {}).get("content", "")
-                            pp = p.get("pageprops", {})
-                            klub = bool((INFOBOKS_PL if wiki == "pl" else INFOBOKS).search(tekst)) and "disambiguation" not in pp
-                            SS[p["title"]] = {"tytul": p["title"], "q": pp.get("wikibase_item"), "klub": klub,
-                                              "plik": plik_z_infoboksu(wikitekst_infoboksu(tekst)) if klub else None}
-                            tyt.append(p["title"])
-                        SZ[k] = tyt
-                    # pl.wikipedia tylko, gdy en nie dała klubu o pasującej nazwie (albo nazwa ma polskie znaki — egzonim)
-                    if wiki == "en" and not re.search(r"[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]|Kijów|Moskwa|Praga|Wiedeń", n) and any(
-                            (S.get(t) or {}).get("klub") and tok_ok(n, [t]) for t in SZ[k]):
-                        break
-                if j % 50 == 0:
-                    zapisz("szukaj.json", SZ); zapisz("strony_en.json", S); zapisz("strony_pl.json", SP); log(f"[szukaj] {j}/{len(N)}")
-            zapisz("szukaj.json", SZ); zapisz("strony_en.json", S); zapisz("strony_pl.json", SP)
+                jez = ["en"] + (["pl"] if re.search(r"[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]", n) or w.get("zr") == ["sparingi"] or "sparingi" in w.get("zr", []) else [])
+                jez += [JEZYK[h.upper()] for h in w["kraje"] if h.upper() in JEZYK]
+                for jz in dict.fromkeys(jez):
+                    k = f"wd|{jz}|{n}"
+                    if k in SZ:
+                        continue
+                    d = api("www.wikidata", action="wbsearchentities", search=bez_dopisku(n), language=jz, uselang=jz, type="item", limit="10")
+                    # tylko trafienia, których opis wskazuje klub sportowy (albo bez opisu) — miasta, osoby, stadiony odpadają od razu
+                    SZ[k] = [x["id"] for x in (d or {}).get("search", []) if not x.get("description") or KLUB_OPIS.search(x["description"])]
+                if j % 100 == 0:
+                    zapisz("szukaj.json", SZ); log(f"[szukaj] {j}/{len(N)}")
+            zapisz("szukaj.json", SZ)
         if etap in ("wikidane", "wszystko"):
             wikidane(N, WD, S)
         if etap in ("rozstrzygnij", "wszystko", "wikidane"):
@@ -254,6 +246,10 @@ def wszystkie_q(N, WD, S) -> set[str]:
             for t in SZ.get(f"{wiki}|{w['n']}", []):
                 s = SS.get(t)
                 if s and s.get("klub") and s.get("q"): qs.add(s["q"])
+        for k, v in SZ.items():
+            pass
+    for k, v in SZ.items():
+        if k.startswith("wd|"): qs.update(v)
     return qs
 
 
@@ -281,8 +277,31 @@ def wikidane(N, WD, S):
     kraje_wd({k for e in E.values() for k in e["p17"]})
 
 
+PILKA = {"Q476028", "Q103229495", "Q15944511"}
+KOBIECE = re.compile(r"women|kobie|femen|frauen|ladies|fémin|dames|damer|dam\b|naiset|ženy|žensk|femminil", re.I)
+
+
+def pilkarski(q: str, E: dict, S: dict) -> bool:
+    """Klub piłkarski (męski): P31 = klub piłkarski albo artykuł en.wikipedii z infoboksem klubu; bez drużyn kobiecych."""
+    e = E.get(q)
+    if not e:
+        return False
+    t = e.get("sl", {}).get("enwiki")
+    if KOBIECE.search(" ".join([t or ""] + list((e.get("lab") or {}).values())[:5])):
+        return False
+    return bool(set(e["p31"]) & PILKA) or bool(t and (S.get(t) or {}).get("klub"))
+
+
 def rozstrzygnij(N, WD, S, R):
     E = wczytaj("encje.json"); K = wczytaj("kraje.json"); SZ = wczytaj("szukaj.json"); SP = wczytaj("strony_pl.json")
+    # artykuły en kandydatów z Wikidanych (infoboks klubu) — dociągane partiami po 40
+    poN = {w["n"]: w for w in N}
+    brak = sorted({E[q]["sl"]["enwiki"] for kk, v in SZ.items() if kk.startswith("wd|") and kk.split("|", 2)[2] in poN for q in v
+                   if q in E and E[q].get("sl", {}).get("enwiki") and E[q]["sl"]["enwiki"] not in S and not set(E[q]["p31"]) & PILKA
+                   and tok_ok(kk.split("|", 2)[2], E[q]["et"] + [E[q]["sl"]["enwiki"]])
+                   and zgodny_kraj(poN[kk.split("|", 2)[2]]["kraje"], E[q]["p17"], K) is not False})
+    for i in range(0, len(brak), 400):
+        S.update(strony("en", brak[i:i + 400])); zapisz("strony_en.json", S); log(f"[rozstrzygnij] strony kandydatów {min(i + 400, len(brak))}/{len(brak)}")
     stat = {}
     R.clear()
     for w in N:
@@ -311,12 +330,20 @@ def rozstrzygnij(N, WD, S, R):
             if zr.startswith("tytul") and o["kraj"] is not False and o["tok"] and (o["kraj"] or o["dokl"]):
                 wybor = o; break
         if not wybor:
-            for wiki, SS in (("en", S), ("pl", SP)):
+            for wiki, SS in (("en", S), ("pl", SP), ("wd", None)):
                 kand = []
-                for t in SZ.get(f"{wiki}|{n}", []):
-                    s = SS.get(t)
-                    if not s or not s.get("klub") or not s.get("q"): continue
-                    o, _ = ocen(s["q"], f"szukaj-{wiki}", s["tytul"])
+                if wiki == "wd":
+                    lista = []
+                    for kk, v in SZ.items():
+                        if kk.startswith("wd|") and kk.split("|", 2)[2] == n:
+                            lista += [(q, E.get(q, {}).get("sl", {}).get("enwiki") or (E.get(q, {}).get("lab", {}) or {}).get("en") or q) for q in v]
+                else:
+                    lista = [((SS.get(t) or {}).get("q"), t) for t in SZ.get(f"{wiki}|{n}", []) if (SS.get(t) or {}).get("klub")]
+                for q, t in dict.fromkeys(lista):
+                    if not q: continue
+                    if wiki == "wd" and not pilkarski(q, E, S):
+                        continue
+                    o, _ = ocen(q, f"szukaj-{wiki}", t)
                     if o and o["tok"] and o["kraj"] is not False and (o["kraj"] or o["dokl"]):
                         kand.append(o)
                 if len({o["q"] for o in kand}) > 1:  # niejednoznaczność: najpierw klub piłkarski (P31), pierwsza drużyna

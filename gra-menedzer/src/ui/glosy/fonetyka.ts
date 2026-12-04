@@ -9,6 +9,14 @@
 // jednoliterowe (w, z) sklejone z wyrazem, akcent na przedostatniej (wyjątki: -liśmy/-yka…), akcent poboczny
 // w wyrazach 4+ sylabowych, nieakcentowane słowa funkcyjne, „nie” + jednosylabowy czasownik.
 import { normalizujTekst } from "./normalizacja";
+import { KLASTRY, MAPA_FONEMOW } from "./mapaFonemow";
+
+/** Cechy wymowy regionalnej (generator głosów: akcent osoby). */
+export interface OpcjeWymowy {
+  /** fonetyka międzywyrazowa krakowsko-poznańska: „brat ojca” → [brad ojca] (udźwięcznienie przed samogłoską/sonorną) */ sandhi?: boolean;
+  /** mazurzenie (gwary podhalańskie, mazowieckie, część małopolskich): sz→s, ż/rz→z, cz→c, dż→dz */ mazurzenie?: boolean;
+  /** akcent inicjalny (gwary podhalańskie): na pierwszej sylabie */ akcentInicjalny?: boolean;
+}
 
 type Typ = "V" | "S" | "O"; // samogłoska, sonorna (m n ɲ ŋ l r j w), obstruent (zwarta/szczelinowa/zwartoszczelinowa)
 interface Gl { f: string; t: Typ; dz?: boolean; nos?: "ɔ" | "ɛ"; rz?: boolean; wz?: boolean; twardeDz?: boolean }
@@ -121,7 +129,10 @@ function nosowe(g: Gl[]): Gl[] {
 
 const SLOWA_BEZ_AKCENTU = new Set(["na", "do", "i", "a", "o", "u", "się", "sie", "to", "jest", "przy", "nie", "dla", "ten", "od", "nad", "pod", "czy", "mi", "ci", "go", "mu", "ze", "we", "po", "za", "przez", "bez", "jak", "by", "że", "ją", "je", "tej", "tym", "też", "już", "tak", "co", "kto", "im", "ich", "jej", "mnie", "się"]);
 // Część z listy espeak akcentuje (przez, bez, że, już, tak, co, kto, jak…) — te zostawiamy z akcentem:
-for (const w of ["przez", "bez", "że", "już", "tak", "co", "kto", "jak", "by", "ją", "je", "tej", "tym", "też", "po", "za"]) SLOWA_BEZ_AKCENTU.delete(w);
+for (const w of ["przez", "bez", "że", "już", "tak", "co", "kto", "jak", "by", "ją", "je", "tej", "tym", "też"]) SLOWA_BEZ_AKCENTU.delete(w);
+SLOWA_BEZ_AKCENTU.add("ja");
+const POBOCZNE = new Set(["ale", "oraz", "między", "albo", "jeszcze"]);
+const CZASOWNIKI_NIE = new Set(["wiem", "wie", "ma", "mam", "masz", "dam", "da", "był", "chciał", "mógł", "szedł", "wszedł", "grał", "gra", "chcę", "zna", "znam", "dał", "wziął", "brał", "jadł", "spał", "trzeba"]);
 
 /** Indeks sylaby akcentowanej (od 0) dla wyrazu o n sylabach. */
 function sylabaAkcentu(w: string, n: number): number {
@@ -135,7 +146,7 @@ function sylabaAkcentu(w: string, n: number): number {
 interface Wyraz { tekst: string; g: Gl[]; znak?: string; bezAkcentu?: boolean }
 
 /** Ubezdźwięcznienie/udźwięcznienie w obrębie frazy (aż do znaku interpunkcyjnego). */
-function dzwiecznosc(fraza: Wyraz[]) {
+function dzwiecznosc(fraza: Wyraz[], sandhi = false) {
   // 1) postępowe: w / rz po bezdźwięcznej w obrębie wyrazu → f / ʃ
   for (const w of fraza) for (let k = 1; k < w.g.length; k++) {
     const u = w.g[k], p = w.g[k - 1];
@@ -148,6 +159,8 @@ function dzwiecznosc(fraza: Wyraz[]) {
     const g = fraza[wi].g;
     const koniecFrazy = wi === fraza.length - 1 || !!fraza[wi].znak;
     if (koniecFrazy) stan = null;
+    // krakowsko-poznańskie: wygłos przed samogłoską/sonorną następnego wyrazu — dźwięczny
+    else if (sandhi && stan === null && fraza[wi + 1]?.g[0] && !OBS(fraza[wi + 1].g[0].f)) stan = "d";
     for (let k = g.length - 1; k >= 0; k--) {
       const u = g[k];
       if (!OBS(u.f)) { stan = null; continue; }
@@ -164,8 +177,10 @@ function dzwiecznosc(fraza: Wyraz[]) {
 }
 
 /** Fonemy (ciąg IPA jak z espeak-ng) dla jednego zdania już znormalizowanego (same słowa i interpunkcja). */
-export function fonemyZdania(zdanie: string): string {
-  const tokeny = zdanie.toLowerCase().replace(/pierwsz/g, "piersz").match(/[a-ząćęłńóśźżqvx]+|[,.!?;:]/g) ?? [];
+export function fonemyZdania(zdanie: string, op: OpcjeWymowy = {}): string {
+  let tekst = zdanie.toLowerCase().replace(/pierwsz/g, "piersz");
+  if (op.mazurzenie) tekst = tekst.replace(/dż/g, "dz").replace(/sz/g, "s").replace(/cz/g, "c").replace(/rz/g, "z").replace(/ż/g, "z");
+  const tokeny = tekst.match(/[a-ząćęłńóśźżqvx]+|[,.!?;:]/g) ?? [];
   const wyrazy: Wyraz[] = [];
   for (let k = 0; k < tokeny.length; k++) {
     const t = tokeny[k];
@@ -179,7 +194,7 @@ export function fonemyZdania(zdanie: string): string {
     if ((w.tekst === "w" || w.tekst === "z") && n && !w.znak) { scal.push({ tekst: w.tekst + "\u0002" + n.tekst, g: [...w.g, { f: " ", t: "S" }, ...n.g], znak: n.znak }); k++; continue; }
     scal.push(w);
   }
-  dzwiecznoscZPrzerwami(scal);
+  dzwiecznoscZPrzerwami(scal, !!op.sandhi);
   const czesci: string[] = [];
   for (let k = 0; k < scal.length; k++) {
     const w = scal[k];
@@ -189,12 +204,13 @@ export function fonemyZdania(zdanie: string): string {
     let s = "";
     const n = v.length;
     const nast = scal[k + 1];
-    const nieJedno = slowo === "nie" && !w.znak && nast && nast.g.filter((u) => u.t === "V").length === 1 && !SLOWA_BEZ_AKCENTU.has(nast.tekst);
-    const akcent = n === 0 || (SLOWA_BEZ_AKCENTU.has(slowo) && !nieJedno && !(slowo === "go" && w.znak)) ? -1 : sylabaAkcentu(slowo, n);
+    const nieJedno = slowo === "nie" && !w.znak && !!nast && CZASOWNIKI_NIE.has(nast.tekst) && nast.g.filter((u) => u.t === "V").length === 1;
+    const akcent = op.akcentInicjalny && n > 1 && !SLOWA_BEZ_AKCENTU.has(slowo) ? 0 : n === 0 || (SLOWA_BEZ_AKCENTU.has(slowo) && !nieJedno && !((slowo === "go" || slowo === "jest") && w.znak)) || POBOCZNE.has(slowo) ? -1 : sylabaAkcentu(slowo, n);
+    if (POBOCZNE.has(slowo)) s += "";
     const pob = (j: number) => n >= 4 && akcent > 1 && j % 2 === 0 && j <= akcent - 2; // akcent poboczny: 1., 3.… sylaba
     for (let i = 0; i < g.length; i++) {
       const j = v.indexOf(i);
-      if (j >= 0 && j === akcent) s += "ˈ"; else if (j >= 0 && pob(j)) s += "ˌ";
+      if (j >= 0 && j === akcent) s += "ˈ"; else if (j >= 0 && (pob(j) || (j === 0 && POBOCZNE.has(slowo)))) s += "ˌ";
       s += g[i].f;
     }
     if (nieJedno && nast) {
@@ -202,14 +218,15 @@ export function fonemyZdania(zdanie: string): string {
       const g2 = nast.g; let s2 = ""; for (const u of g2) s2 += u.f;
       s += s2; czesci.push(s + (nast.znak ? nast.znak : "")); k++; continue;
     }
-    czesci.push(s + (w.znak ?? ""));
+    // przyimek „w” przed dźwięczną espeak zapisuje jako „w” (model tak się uczył)
+    czesci.push((s + (w.znak ?? "")).replace(/^v (?=[bdɡvzʒʑmnɲlrjwaɛiɔuɨ]|dʑ|dʒ)/, "w "));
   }
   return czesci.join(" ").replace(/([,;:]) ?/g, "$1 ").replace(/\s+/g, " ").trim();
 }
-function dzwiecznoscZPrzerwami(fraza: Wyraz[]) {
+function dzwiecznoscZPrzerwami(fraza: Wyraz[], sandhi: boolean) {
   // spacja wewnątrz sklejonego „w Krakowie” — pomiń ją w regułach, a potem przywróć
   for (const w of fraza) w.g = w.g.filter((u) => u.f !== " ").map((u) => u);
-  dzwiecznosc(fraza);
+  dzwiecznosc(fraza, sandhi);
   for (const w of fraza) if (w.tekst.includes("\u0002")) {
     const p = w.tekst.split("\u0002")[0].length; // w/z to jedna głoska
     w.g.splice(p, 0, { f: " ", t: "S" });
@@ -223,18 +240,17 @@ export function zdaniaTekstu(tekst: string): string[] {
   return z.map((x) => x.replace(/…/g, ".").trim()).filter((x) => /[a-ząćęłńóśźż]/i.test(x));
 }
 
-// Mapa fonem → id (wspólna dla modeli Piper z fonemami espeak; plik .onnx.json modelu, „phoneme_id_map”).
-export type MapaFonemow = Record<string, number[]>;
-/** Identyfikatory dla modelu: ^ _ (fonem _)* $ — jak piper.phonemes_to_ids. */
-export function idsFonemow(ipa: string, mapa: MapaFonemow, klastry: string[] = []): number[] {
+/** Identyfikatory dla modelu: ^ _ (fonem _)* $ — jak piper.phonemes_to_ids (klastry samogłoskowe scalane). */
+export function idsFonemow(ipa: string, mapa: Record<string, number> = MAPA_FONEMOW, klastry: string[] = KLASTRY): number[] {
   const zn = [...ipa.normalize("NFD")];
-  const fon: string[] = [];
+  const ids: number[] = [mapa["^"], mapa["_"]];
   for (let i = 0; i < zn.length; i++) {
     const para = zn[i] + (zn[i + 1] ?? "");
-    if (klastry.includes(para)) { fon.push(para); i++; } else fon.push(zn[i]);
+    let f = zn[i];
+    if (klastry.includes(para)) { f = para; i++; }
+    const id = mapa[f]; if (id === undefined) continue;
+    ids.push(id, mapa["_"]);
   }
-  const ids: number[] = [...(mapa["^"] ?? [1]), ...(mapa["_"] ?? [0])];
-  for (const f of fon) { const id = mapa[f]; if (!id) continue; ids.push(...id, ...(mapa["_"] ?? [0])); }
-  ids.push(...(mapa["$"] ?? [2]));
+  ids.push(mapa["$"]);
   return ids;
 }

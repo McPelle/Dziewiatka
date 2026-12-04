@@ -903,10 +903,12 @@ export function kartkaRezerwowego(rezerwowi: Zawodnik[], sedziaSur: number, emo:
   if (!rezerwowi.length || !szansa(0.006 * sedziaSur * emo)) return null;
   const z = rezerwowi[Math.floor(Math.random() * rezerwowi.length)];
   const opis = wybierz([
-    "rezerwowy — niesportowe zachowanie podczas rozgrzewki (Przepis 12)",
-    "rezerwowy — krytykował decyzje sędziego ze strefy rozgrzewki (Przepis 12)",
-    "rezerwowy — opóźniał wznowienie gry, przetrzymując piłkę przy linii (Przepis 12)",
-    "rezerwowy — wbiegł na pole gry bez zgody sędziego, by świętować gola (Przepis 12)",
+    "rezerwowy — niesportowe zachowanie podczas rozgrzewki",
+    "rezerwowy — krytykował decyzje sędziego ze strefy rozgrzewki",
+    "rezerwowy — opóźniał wznowienie gry, przetrzymując piłkę przy linii",
+    "rezerwowy — wbiegł na pole gry bez zgody sędziego, by świętować gola",
+    "rezerwowy — rozgrzewał się poza wyznaczoną strefą mimo upomnienia",
+    "rezerwowy — rozgrzewał się dalej po wykorzystaniu limitu zmian",
   ]);
   return { z, min: losInt(30, 88), opis };
 }

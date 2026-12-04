@@ -3162,6 +3162,22 @@ export const HERBY: Record<string, ImageSourcePropType> = {
   "9652": require("../../assets/herby/9652.png"),
   "9662": require("../../assets/herby/9662.png"),
   "hb-malopolskie-skawianin-skawa": require("../../assets/herby/hb-malopolskie-skawianin-skawa.png"),
+  // ── herby-brakujace/dopisz.py — początek (blok przebudowywany automatycznie; źródła: scripts/herby-brakujace/dane/znalezione.json)
+  "hb-lodzkie-blysk-aleksandrow": require("../../assets/herby/hb-lodzkie-blysk-aleksandrow.png"), // Błysk Aleksandrów — https://cdn2.e-piotrkow.pl/image/2026/20260204_698359acef303.png
+  "hb-lodzkie-ks-osiek": require("../../assets/herby/hb-lodzkie-ks-osiek.png"), // KS Osiek — https://futbolowe.abceo.pl/images/kluby/ks-osiek.png
+  "hb-lodzkie-lzs-kielczyglow": require("../../assets/herby/hb-lodzkie-lzs-kielczyglow.png"), // LZS Kiełczygłów — https://futbolowe.abceo.pl/images/kluby/lzs-kielczyglow.png
+  "hb-lodzkie-kks-kurow": require("../../assets/herby/hb-lodzkie-kks-kurow.png"), // KKS Kurów — https://futbolowe.abceo.pl/images/kluby/lzs-kurow.png
+  "hb-lodzkie-inter-gomulin": require("../../assets/herby/hb-lodzkie-inter-gomulin.png"), // Inter Gomulin — https://lodzkifutbol.pl/wp-content/uploads/2026/06/Inter-Gomulin.jpg
+  "hb-lodzkie-olimpijczyk-peczniew": require("../../assets/herby/hb-lodzkie-olimpijczyk-peczniew.png"), // Olimpijczyk Pęczniew — https://lodzkifutbol.pl/wp-content/uploads/2026/07/Zrzut-ekranu-2026-07-08-211254.png
+  "hb-lodzkie-sercovia-koluszki": require("../../assets/herby/hb-lodzkie-sercovia-koluszki.png"), // Sercovia Koluszki — https://lodzkifutbol.pl/wp-content/uploads/2025/09/sercovia12345x-e1758291664551.jpg
+  "hb-lodzkie-football-campus-tomaszow-mazowiecki": require("../../assets/herby/hb-lodzkie-football-campus-tomaszow-mazowiecki.png"), // Football Campus Tomaszów Mazowiecki — https://lodzkifutbol.pl/wp-content/uploads/2025/08/Zrzut-ekranu-2025-08-11-073853.png
+  "hb-wielkopolskie-poznanska-13-poznan": require("../../assets/herby/hb-wielkopolskie-poznanska-13-poznan.png"), // Poznańska 13 Poznań — https://futbolowe.abceo.pl/images/kluby/poznanska-13-poznan.png
+  "hb-wielkopolskie-as-wronki": require("../../assets/herby/hb-wielkopolskie-as-wronki.png"), // AS Wronki — https://wielkopolskizpn.pl/files/document/314/ks-akademia-sportu-wronki-jpg-1025.jpg
+  "hb-wielkopolskie-dab-bolewice": require("../../assets/herby/hb-wielkopolskie-dab-bolewice.png"), // Dąb Bolewice — https://wielkopolskizpn.pl/files/document/314/ks-dab-bolewice-pdf-1038.pdf
+  "hb-wielkopolskie-ks-rogaszyce": require("../../assets/herby/hb-wielkopolskie-ks-rogaszyce.png"), // KS Rogaszyce — https://wielkopolskizpn.pl/files/document/314/ks-rogaszyce-pdf-1518.pdf
+  "hb-wielkopolskie-las-kuczkow": require("../../assets/herby/hb-wielkopolskie-las-kuczkow.png"), // Las Kuczków — https://wielkopolskizpn.pl/files/document/314/lzs-kuczkow-pdf-1176.pdf
+  "hb-wielkopolskie-blyskawica-szczurawice": require("../../assets/herby/hb-wielkopolskie-blyskawica-szczurawice.png"), // Błyskawica Szczurawice — https://wielkopolskizpn.pl/files/document/314/ks-blyskawica-szczurawice-pdf-2008.pdf
+  // ── herby-brakujace/dopisz.py — koniec
 };
 for (const k in HERBY_GEN) if (!(k in HERBY)) HERBY[k] = HERBY_GEN[k]; // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
 Object.assign(HERBY, HERBY_ORYG); // Oryginalne herby z publicznych źródeł (scripts/oryginaly) — herbyOryginaly.ts

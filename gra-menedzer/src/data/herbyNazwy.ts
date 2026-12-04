@@ -3134,6 +3134,22 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Burza Roczyny": "5653",
   "Zawada Nowy Sącz": "5775",
   "KS Koszyce Wielkie": "5569",
+  // ── herby-brakujace/dopisz.py — początek (blok przebudowywany automatycznie; źródła: scripts/herby-brakujace/dane/znalezione.json)
+  "Błysk Aleksandrów": "hb-lodzkie-blysk-aleksandrow", // https://epiotrkow.pl/news/i-halowy-turniej-pilki-noznej-rocznika-2014-w-aleksandrowie,61281 — plakat turnieju organizowanego przez LKS „Błysk” Aleksandrów i Wójta Gminy Aleksandrów (pow. piotrkowski, 08.02.2026) — znak klubu z napisem BŁYSK i nazwą Aleksandrów; barwy czarno-czerwono-białe jak na karcie 90minut.pl (id_klub=4320)
+  "KS Osiek": "hb-lodzkie-ks-osiek", // https://futbolowe.abceo.pl/klub/ks-osiek — karta klubu KS Osiek (gm. Galewice, pow. wieruszowski — Osiek 120, podokręg Sieradz) — napis OSIEK KS 1975 na herbie
+  "LZS Kiełczygłów": "hb-lodzkie-lzs-kielczyglow", // https://futbolowe.abceo.pl/klub/lzs-kielczyglow — karta klubu z Kiełczygłowa (pow. pajęczański, rok zał. 1983) — napis LKS KIEŁCZYGŁÓW 1983 na herbie
+  "KKS Kurów": "hb-lodzkie-kks-kurow", // https://futbolowe.abceo.pl/klub/lzs-kurow — karta klubu z Kurowa (gm. Wieluń, pow. wieluński; boisko Wieluńska 11, Kurów) — napis KS KURÓW na herbie; klasa B gr. IX (Wieluń)
+  "Inter Gomulin": "hb-lodzkie-inter-gomulin", // https://lodzkifutbol.pl/inter-gomulin-zaprasza-chetnych/ — artykuł o nowym klubie z gm. Wola Krzysztoporska (boisko OSP Gomulin), zgłoszonym do klasy B 2026/27 — napis INTER GOMULIN 2026 na herbie; ten sam znak IG na strojach w relacji https://lodzkifutbol.pl/dzielna-walka-interu-z-luciaza/
+  "Olimpijczyk Pęczniew": "hb-lodzkie-olimpijczyk-peczniew", // https://lodzkifutbol.pl/zamiast-sazana-jest-olimpijczyk-peczniew/ — artykuł: UKS Olimpijczyk Pęczniew zastępuje Sazana w klasie B gr. I — napis UKS OLIMPIJCZYK PĘCZNIEW 2013 i herb gminy Pęczniew na znaku
+  "Sercovia Koluszki": "hb-lodzkie-sercovia-koluszki", // https://lodzkifutbol.pl/sercovia-pilnie-poszukuje-bramkarza/ — ogłoszenie klubu Sercovia Koluszki (klasa B, Łódź) — napis SERCOVIA 2024 na herbie; wycięty z grafiki (czarne tło)
+  "Football Campus Tomaszów Mazowiecki": "hb-lodzkie-football-campus-tomaszow-mazowiecki", // https://lodzkifutbol.pl/szczerbiec-zatrzymal-football-campus/ — grafika meczowa Pucharu Polski (Football Campus — Szczerbiec) — napis FOOTBALL CAMPUS FC TM 2025 na herbie; klub z Tomaszowa Mazowieckiego (https://lodzkifutbol.pl/football-campus-tomaszow-zagra-w-klasie-b/); tło zdjęcia w odcieniach szarości
+  "Poznańska 13 Poznań": "hb-wielkopolskie-poznanska-13-poznan", // https://futbolowe.abceo.pl/klub/poznanska-13-poznan — karta klubu Poznańska 13 Poznań (boisko POSiR Golęcin — płyta Poznańskiej 13) — napis POZNAŃSKA 13 na herbie; rezerwy „Poznańska 13 II Poznań” dziedziczą herb
+  "AS Wronki": "hb-wielkopolskie-as-wronki", // https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn — Baza Herbów Wielkopolskiego ZPN: „KS Akademia Sportu Wronki (JPG)” — napis AKADEMIA SPORTU WRONKI 2018 na herbie
+  "Dąb Bolewice": "hb-wielkopolskie-dab-bolewice", // https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn — Baza Herbów Wielkopolskiego ZPN: „KS Dąb Bolewice (PDF)” — napis BOLEWICE DĄB na herbie
+  "KS Rogaszyce": "hb-wielkopolskie-ks-rogaszyce", // https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn — Baza Herbów Wielkopolskiego ZPN: „KS Rogaszyce (PDF)” — napis KS ROGASZYCE na herbie
+  "Las Kuczków": "hb-wielkopolskie-las-kuczkow", // https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn — Baza Herbów Wielkopolskiego ZPN: „LZS Kuczków (PDF)” — napis LUDOWY ZESPÓŁ SPORTOWY KUCZKÓW; jedyny klub w Kuczkowie (LZS „Las” Kuczków, 90minut.pl id_klub=19858)
+  "Błyskawica Szczurawice": "hb-wielkopolskie-blyskawica-szczurawice", // https://wielkopolskizpn.pl/baza-herbow-wielkopolskiego-zpn — Baza Herbów Wielkopolskiego ZPN: „KS Błyskawica Szczurawice (PDF)” — napis KS BŁYSKAWICA 1990 na herbie; granatowe tło pliku usunięte
+  // ── herby-brakujace/dopisz.py — koniec
 };
 uzupelnij(HERB_PO_NAZWIE, HERB_NAZWY_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
 Object.assign(HERB_PO_NAZWIE, HERB_NAZWY_ORYG); // Oryginalne herby z publicznych źródeł (scripts/oryginaly) — mają pierwszeństwo

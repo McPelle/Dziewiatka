@@ -6,6 +6,7 @@
 // • Zachodniopomorski ZPN — IV liga, okręgówka, A klasa 7, B klasa: zmiany powrotne bez limitu;
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
+import { dodatkoweZmianyL2R, redukcjaMlodziezowcowL2R, wymuszZejscieL2R, wyjatekBramkarzaL2R, zdarzeniaMinutyL2R, zmianaWstrzasnieniaL2R } from "./lista2Reszta/naZywo";
 import { zasadyZmianUefa } from "./generatorPucharowEuropejskich/most";
 import { KALIBRACJA as KAL, temperaturaMeczu, tempoWMinucie, zSzczebla } from "./kalibracja";
 import { jezykKraju, PO_JEZYKU } from "./jezyki";
@@ -36,7 +37,7 @@ import {
   wariantKarnego, wariantRoznego, wariantWolnego, ziarnoMeczu, kodAkcjiNaZywo, type Finisz,
 } from "./generatorAkcji";
 
-export interface ZasadyZmian { limit: number; okna: number | null; powrotne: boolean; lawka: number; opis: string }
+export interface ZasadyZmian { limit: number; okna: number | null; powrotne: boolean; lawka: number; opis: string; /** lista 2 #42: organizator przyjął protokół dodatkowych zmian z powodu wstrząśnienia mózgu */ wstrzasnienie?: boolean }
 export function zasadyZmian(s: StanGry): ZasadyZmian {
   const uefa = zasadyZmianUefa(s); if (uefa) return uefa; // mecz LM/LE/LK na żywo: 5 zmian w 3 przerwach, 12 rezerwowych (Regulamin UEFA)
   const k = s.kluby[s.mojKlub]; const p = k.poziom;
@@ -288,6 +289,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   // zaległe zmiany AI po kontuzji (zawodnik opatrzony na murawie, zmiana minutę później)
   if (m.zmianyAIPo?.length) { const teraz = m.zmianyAIPo.filter((x) => x.min <= m.min); m.zmianyAIPo = m.zmianyAIPo.filter((x) => x.min > m.min); for (const x of teraz) { const z = x.sd === "dom" ? m.dom : m.gosc; if (z.naBoisku.includes(x.id)) zmienAI(s, m, z, x.id, "kontuzja"); } }
   planyLive(s, m, minTxt);
+  { const wyk = (zz: ZespolLive, a: string, b: string, pw: string) => wykonajZmiane(s, m, zz, a, b, pw); zdarzeniaMinutyL2R(s, m, minZap, minTxt, wyk); wymuszZejscieL2R(s, m, wyk); } // lista 2 #38/#42: rezerwowi w strefie rozgrzewki, urazy głowy
   if (m.chlodzenie?.includes(m.min) && m.polowa <= 2) {
     m.chlodzenie = m.chlodzenie.filter((x) => x !== m.min); dolicz(m, 3, minTxt);
     for (const z of [m.dom, m.gosc]) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.min(100, p.kondycja + 2); }
@@ -868,19 +870,23 @@ function wykonajZmiane(s: StanGry, m: MeczLive, z: ZespolLive, schodzi: string, 
   m.komentarz.unshift({ min: `${m.min}'`, typ: "zmiana", strona: z === m.dom ? "dom" : "gosc", tekst: `🔄 Zmiana w zespole ${dopKlubu(s.kluby[z.klubId].nazwa)}: wchodzi ${nz(s, wchodzi)} (nr ${s.zawodnicy[wchodzi]?.numer ?? "?"}), schodzi ${nz(s, schodzi)}${powod === "kontuzja" ? " (uraz)" : ""}.` });
   { const t = przekazanieOpaski(s, z, schodzi, powod === "kontuzja" ? "uraz" : "zmiana", `${m.min}`); if (t) m.komentarz.unshift({ min: `${m.min}'`, typ: "info", strona: z === m.dom ? "dom" : "gosc", tekst: t }); }
 }
+/** Lista 2 #42: Twoja dodatkowa zmiana z powodu wstrząśnienia mózgu (gdy rozgrywki przyjęły protokół IFAB). */
+export function zmianaWstrzasnieniaGracza(s: StanGry, m: MeczLive, schodzi: string, wchodzi: string): string | null {
+  return zmianaWstrzasnieniaL2R(s, m, schodzi, wchodzi, (zz, a, b, pw) => wykonajZmiane(s, m, zz, a, b, pw));
+}
 /** Twoja zmiana. Zwraca powód odmowy albo null. */
 export function zmianaGracza(s: StanGry, m: MeczLive, schodzi: string, wchodzi: string): string | null {
   const z = m.moja === "dom" ? m.dom : m.gosc;
   if (m.koniec) return "Mecz się skończył.";
   if (!z.naBoisku.includes(schodzi)) return "Tego zawodnika nie ma na boisku.";
   if (!z.lawka.includes(wchodzi)) return "Tego zawodnika nie ma na ławce.";
-  if (z.zmiany >= m.zasady.limit) return `Wykorzystano limit zmian (${m.zasady.limit}).`;
+  if (z.zmiany >= m.zasady.limit + dodatkoweZmianyL2R(m)) return `Wykorzystano limit zmian (${m.zasady.limit}).`;
   if (m.zasady.okna !== null && !przerwa(m) && z.oknaZmian.length >= m.zasady.okna && !z.oknaZmian.includes(m.min)) return `Wykorzystano ${m.zasady.okna} przerwy w grze na zmiany — przepisy nie pozwalają na kolejną (poza przerwą między połowami).`;
   if (!m.zasady.powrotne && m.zmianyLog.some((x) => x.schodzi === wchodzi && x.klubId === z.klubId)) return "Zawodnik zmieniony nie może wrócić na boisko (w tej klasie nie ma zmian powrotnych).";
   { // przepis o młodzieżowcu: musi grać cały mecz — zejść może tylko za innego młodzieżowca
     const k = s.kluby[z.klubId]; const pz = k.poziom; const wym = m.puchar ? 0 : wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
     const mlody = (id: string) => !!s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], pz, s.sciezka);
-    if (wym > 0 && mlody(schodzi) && !mlody(wchodzi) && z.naBoisku.filter(mlody).length <= wym) return `Przepis PZPN: młodzieżowiec musi grać cały mecz — zmień go tylko na innego młodzieżowca (wymagani: ${wym}).`;
+    if (wym > 0 && mlody(schodzi) && !mlody(wchodzi) && z.naBoisku.filter(mlody).length <= wym - redukcjaMlodziezowcowL2R(m, z) && !wyjatekBramkarzaL2R(s, m, z, schodzi, wchodzi)) return `Przepis PZPN: młodzieżowiec musi grać cały mecz — zmień go tylko na innego młodzieżowca (wymagani: ${wym}).`;
   }
   { // limit zawodników spoza UE na boisku (regulaminy PZPN/ZPN; Ukraińcy niżej nie liczeni)
     const k = s.kluby[z.klubId]; const pz = k.poziom; const limit = limitSpozaUE(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);

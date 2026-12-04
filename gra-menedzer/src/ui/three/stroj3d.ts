@@ -144,16 +144,24 @@ function materialGetrow(kolor: string, trim: string): THREE.MeshStandardMaterial
 const SZ = 320;
 interface Silnik { renderer: THREE.WebGLRenderer; scena: THREE.Scene; kamera: THREE.PerspectiveCamera; grupa: THREE.Group; plotno: HTMLCanvasElement; tex: THREE.CanvasTexture; plotnoR: HTMLCanvasElement; texR: THREE.CanvasTexture }
 let silnik: Silnik | null = null, brak = false;
+// Próba WebGL2 raz na sesję (każda próba to nowy kontekst, a na iOS limit kontekstów jest mały — portrety i mecz 3D tracą swój).
+// Nieudana budowa renderera nie wyłącza strojów 3D od razu: ponawiamy z rosnącą przerwą, seria porażek wyłącza je do restartu.
+let sonda: boolean | null = null, bledyBudowy = 0, budowaPo = 0;
+const BLEDY_MAX = 6;
+const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 export function webglDostepny(): boolean {
   if (brak) return false;
   if (typeof document === "undefined" || typeof window === "undefined") return false;
   if (silnik) return true;
-  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2"); if (!g) { brak = true; return false; } (g.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); return true; } catch { brak = true; return false; }
+  if (sonda != null) return sonda;
+  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2"); sonda = !!g; (g?.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); } catch { sonda = false; }
+  if (!sonda) brak = true;
+  return sonda;
 }
 
 function zbuduj(): Silnik | null {
-  if (silnik) return silnik; if (!webglDostepny()) return null;
+  if (silnik) return silnik; if (!webglDostepny() || teraz() < budowaPo) return null;
   try {
     const canvas = document.createElement("canvas"); canvas.width = SZ; canvas.height = SZ * 1.5;
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false, powerPreference: "low-power" });
@@ -170,9 +178,9 @@ function zbuduj(): Silnik | null {
     const tex = new THREE.CanvasTexture(plotno); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true;
     const plotnoR = document.createElement("canvas"); // rękawy: osobna tekstura (rozwinięcie wokół ramienia) — ostre naszywki, napisy, opaska
     const texR = new THREE.CanvasTexture(plotnoR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 8; texR.generateMipmaps = true;
-    silnik = { renderer, scena, kamera, grupa, plotno, tex, plotnoR, texR };
+    silnik = { renderer, scena, kamera, grupa, plotno, tex, plotnoR, texR }; bledyBudowy = 0;
     return silnik;
-  } catch { brak = true; return null; }
+  } catch { bledyBudowy++; budowaPo = teraz() + Math.min(60000, 1500 * 2 ** bledyBudowy); if (bledyBudowy >= BLEDY_MAX) brak = true; return null; }
 }
 function zwolnij() {
   const s = silnik; silnik = null; if (!s) return;
