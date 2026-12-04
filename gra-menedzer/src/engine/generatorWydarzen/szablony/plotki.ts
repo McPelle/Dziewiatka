@@ -21,7 +21,7 @@ export const plotkaTransferowa: Szablon = {
   etapy: {
     start: (c, l, r) => {
       const z = zaw(c, l); const k = c.s.kluby[String(l.dane.klub)]; if (!z || !k) return { koniec: true };
-      const skad = l.dane.zrodlo === "skaut wypatrzony na trybunie" ? `Na ostatnim meczu na trybunie siedział skaut ${k.nazwa} — notował głównie przy akcjach ${dop(z)}.` : l.dane.zrodlo === "dziennikarz" ? `${media(c.szczebel, r)[0].toUpperCase() + media(c.szczebel, r).slice(1)} donosi, że ${k.nazwa} pyta o ${dop(z)}.` : l.dane.zrodlo === "agent zawodnika" ? `Agent ${dop(z)} daje do zrozumienia, że ${k.nazwa} „bardzo konkretnie” pyta o jego klienta.` : `W szatni krąży wieść, że ${k.nazwa} chce ${dop(z)} — chłopak już o tym wie.`;
+      const skad = l.dane.zrodlo === "skaut wypatrzony na trybunie" ? `Na ostatnim meczu na trybunie siedział skaut ${k.nazwa} — notował głównie przy akcjach ${dop(z)}.` : l.dane.zrodlo === "dziennikarz" ? `${((m) => m[0].toUpperCase() + m.slice(1))(media(c.szczebel, r))} donosi, że ${k.nazwa} pyta o ${dop(z)}.` : l.dane.zrodlo === "agent zawodnika" ? `Agent ${dop(z)} daje do zrozumienia, że ${k.nazwa} „bardzo konkretnie” pyta o jego klienta.` : `W szatni krąży wieść, że ${k.nazwa} chce ${dop(z)} — chłopak już o tym wie.`;
       return {
         tekst: `👀 Plotka transferowa: ${skad}${skutki(morale(z, 3))}`,
         decyzja: {

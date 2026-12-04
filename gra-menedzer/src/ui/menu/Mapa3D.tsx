@@ -184,7 +184,7 @@ export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, b
       herby.set(p.id, { s, p, staly });
       ladowarka.load(uri, (t) => { if (!zyje) { t.dispose(); return; } t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.needsUpdate = true; s.userData.gotowy = true; });
     };
-    const ulozHerby = () => { for (const { s, p } of herby.values()) { const r = (s.userData.r0 as number) * Math.max(0.6, mn); s.scale.set(r, r, r); // herb maleje wolniej niż szpilka — ma być czytelny s.position.set(p.x, yNa(p.x, p.y) + wysPinu(p) + r * 0.75, p.y); s.userData.y = s.position.y; } };
+    const ulozHerby = () => { for (const { s, p } of herby.values()) { const r = (s.userData.r0 as number) * Math.max(0.6, mn); s.scale.set(r, r, r); /* herb maleje wolniej niż szpilka */ s.position.set(p.x, yNa(p.x, p.y) + wysPinu(p) + r * 0.75, p.y); s.userData.y = s.position.y; } };
     for (const p of pk.filter((p) => p.id === mojId || rywale.has(p.id)).slice(0, 24)) dodajHerb(p, true);
     ulozHerby();
     // pierścień Twojego klubu i znacznik wybranego
