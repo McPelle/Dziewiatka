@@ -59,7 +59,7 @@ export function ustrojKlubu(s: StanGry, klubId: string): Ustroj | null {
   };
   let forma: FormaKlubu;
   if (sz === "elita") forma = wl === "samorzad" ? "spolkaMiejska" : "sa";
-  else if (stowarzyszenieKlubu(k.poziom, wl)) forma = sz === "gminny" && h % 11 === 0 ? "uks" : "stowarzyszenie";
+  else if (stowarzyszenieKlubu(k.poziom, wl, klubId)) forma = sz === "gminny" && h % 11 === 0 ? "uks" : "stowarzyszenie";
   else forma = wl === "samorzad" ? "spolkaMiejska" : sz === "centralny" && h % 3 !== 0 ? "sa" : "spzoo";
   const spolka = forma === "sa" || forma === "spzoo" || forma === "spolkaMiejska";
   const sa = forma === "sa" || (forma === "spolkaMiejska" && sz === "elita");
@@ -81,8 +81,11 @@ export function ustrojKlubu(s: StanGry, klubId: string): Ustroj | null {
 }
 
 /** Czy klub działa jak stowarzyszenie (walne zebranie członków, wybory zarządu co 4 lata). Ekstraklasa i 1. Liga — zawsze spółki. */
-export function stowarzyszenieKlubu(poziom: number, wl: string): boolean {
+export function stowarzyszenieKlubu(poziom: number, wl: string, klubId = ""): boolean {
   const sz = szczebelZycia(poziom);
   if (sz === "elita") return false;
-  return sz === "gminny" || sz === "regionalny" || wl === "stowarzyszenie" || wl === "samorzad" && sz !== "centralny" && sz !== "trzecia";
+  if (sz === "gminny" || sz === "regionalny" || wl === "stowarzyszenie") return true;
+  // klub miejski wyżej: II liga — spółka miejska; III liga — pół na pół (stowarzyszenie z dotacją albo spółka gminy)
+  if (wl === "samorzad") return sz === "trzecia" && haszDna(`ustroj-m:${klubId}`) % 2 === 0;
+  return false;
 }

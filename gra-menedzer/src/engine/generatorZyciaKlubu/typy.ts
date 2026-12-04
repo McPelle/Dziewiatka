@@ -90,7 +90,21 @@ export interface StanZyciaKlubu {
   /** Ludzie klubu gracza z DNA (migawka do strażnika unikalności zapewnijDna — osoby z innych modułów, np. sztab, pominięte). */
   osoby?: { id: string; imie: string; nazwisko: string; rola: string; dna: number }[];
   ostatnieWiesci?: number;     // licznikDni ostatniej wiadomości „z okolicy”
+  // ——— rozbudowa: zdarzenia klubowe (zdarzenia/*), łańcuchy, kronika sezonu ———
+  /** Cooldowny zdarzeń: kod → licznikDni ostatniego wystąpienia (zero powtórek w krótkim czasie). */
+  cdz?: Record<string, number>;
+  /** Zaplanowane kolejne kroki łańcuchów zdarzeń (ślub, sesja rady, mural, mecz pożegnalny…). */
+  lancuchy?: LancuchZycia[];
+  /** Kronika sezonu: zdarzenia, decyzje i terminy (najnowsze pierwsze; bieżący sezon + skrót poprzedniego). */
+  kronika?: WpisKroniki[];
+  /** Mierniki klubu (0–100) liczone wewnątrz studia: wizerunek w mieście, relacje z samorządem, klimat z kibicami. */
+  mier?: { wiz: number; gmina: number; trybuny: number };
+  /** Osoby spoza klubu występujące w zdarzeniach (sołtys, radny, malarz muralu, legenda…) — DNA z trwałego id. */
+  goscie?: { id: string; imie: string; nazwisko: string; rola: string; dna: number }[];
 }
+
+export interface LancuchZycia { kod: string; d: number; start: number; dane: Record<string, string | number> }
+export interface WpisKroniki { d: number; data: string; sezon: number; kod: string; kat: string; ikona: string; tekst: string; waga: 1 | 2 | 3; decyzja?: boolean }
 
 /** Kontekst dnia — liczony raz (dla dowolnego klubu, nie tylko gracza). */
 export interface KontekstZycia {

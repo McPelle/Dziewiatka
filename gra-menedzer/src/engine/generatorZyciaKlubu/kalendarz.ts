@@ -11,6 +11,7 @@ import { Los } from "../generatorSwiata/los";
 import { minPojemnoscLicencji, pojemnoscMeczowa } from "../licencjaKlubu";
 import type { StanGry } from "../types";
 import { szczebelZycia } from "./ludzie";
+import { stowarzyszenieKlubu, ustrojKlubu } from "./ustroj";
 import type { KodWydarzenia, WydarzenieKlubu } from "./typy";
 
 const iso = (r: number, m: number, d: number) => `${r}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -19,10 +20,7 @@ export const dataSlownie = (d: string) => { const [r, m, dd] = d.split("-").map(
 export const nrIso = (d: string) => { const [r, m, dd] = d.split("-").map(Number); return Math.round(Date.UTC(r, m - 1, dd) / 86400000); };
 
 /** Czy klub działa jak stowarzyszenie (walne zebranie członków, wybory zarządu co 4 lata). */
-export function stowarzyszenie(poziom: number, wl: string): boolean {
-  const sz = szczebelZycia(poziom);
-  return sz === "gminny" || sz === "regionalny" || wl === "stowarzyszenie" || (wl === "samorzad" && sz !== "elita");
-}
+export function stowarzyszenie(poziom: number, wl: string, klubId = ""): boolean { return stowarzyszenieKlubu(poziom, wl, klubId); }
 
 /** Czy w danym roku przypada walne sprawozdawczo-wyborcze (kadencja 4 lata, przesunięta per klub). */
 export function rokWyborczy(klubId: string, rok: number): boolean { return (rok + (haszDna(`kadencja:${klubId}`) % 4)) % 4 === 0; }
@@ -50,14 +48,16 @@ function zbuduj(s: StanGry, klubId: string, sezon: number): WydarzenieKlubu[] {
   const dodaj = (kod: KodWydarzenia, data: string, tytul: string, opis: string, ikona: string, waga: 1 | 2 | 3 = 2) => out.push({ kod, nr: out.length, data, tytul, opis, ikona, waga });
 
   // ——— walne zebranie / zgromadzenie ———
-  if (stowarzyszenie(k.poziom, wl)) {
+  if (stowarzyszenie(k.poziom, wl, klubId)) {
     const wybory = rokWyborczy(klubId, R1);
     const d = iso(R1, los.int(3, 5), los.int(3, 26));
     dodaj(wybory ? "wybory" : "walne", d, wybory ? "Walne zebranie sprawozdawczo-wyborcze" : "Walne zebranie sprawozdawcze",
       wybory ? "Członkowie stowarzyszenia oceniają mijającą kadencję, udzielają (albo nie) absolutorium i wybierają nowy zarząd na 4 lata." : "Sprawozdanie zarządu i skarbnika za miniony rok, plan na kolejny sezon, wolne wnioski członków.", wybory ? "osoby" : "schowek", wybory ? 3 : 2);
   } else {
-    dodaj("zgromadzenie", iso(R1, 6, los.int(10, 28)), wl === "spolka" && sz === "elita" ? "Zwyczajne walne zgromadzenie akcjonariuszy" : "Zwyczajne zgromadzenie wspólników",
-      "Zatwierdzenie sprawozdania finansowego za ubiegły rok, absolutorium dla zarządu, decyzje o kapitale na kolejny sezon.", "teczka", 2);
+    const u = ustrojKlubu(s, klubId);
+    const akcje = u?.organWlascicielski === "walne zgromadzenie akcjonariuszy";
+    dodaj("zgromadzenie", iso(R1, 6, los.int(10, 28)), akcje ? "Zwyczajne walne zgromadzenie akcjonariuszy" : "Zwyczajne zgromadzenie wspólników",
+      (u?.forma === "spolkaMiejska" ? `Jedynym ${akcje ? "akcjonariuszem" : "wspólnikiem"} jest miasto — w jego imieniu ${u.gmina.wlodarz}. ` : "") + "Zatwierdzenie sprawozdania finansowego za ubiegły rok, absolutorium dla zarządu, decyzje o kapitale na kolejny sezon.", "teczka", 2);
   }
   // ——— jubileusz z prawdziwego roku założenia (lata liczone jak rocznice w kronice świata: sezon − rok) ———
   const rok = rokZalozeniaKlubu(k, sezon);

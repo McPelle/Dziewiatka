@@ -602,6 +602,7 @@ export interface StanGry {
   tvRegion?: { sezon: number; kolejka: number; dom: string; gosc: string; stacja: string }; // mecz kolejki w telewizji regionalnej (nazwa wymyślona)
   programKlub?: { sezon: number; zlozony: boolean }; // wniosek do Programu „KLUB" MSiT
   raportRywala?: { klubId: string; sezon: number; kolejka: number; tekst: string[] }; // analiza najbliższego rywala (bonus taktyczny)
+  akademiaKlubu?: import("./akademia/typy").StanAkademii; // akademia klubu gracza (engine/akademia): certyfikacja PZPN, umowy, agenci, szkoła, finanse, kronika
   talenty?: import("./generatorTalentow/typy").StanTalentow; // generator talentów: liczniki wirtualnych roczników akademii (engine/generatorTalentow)
   odkryci?: string[]; // id odkrytych talentów (bezklubowi, obserwowani — watchlista skauta)
   sciezka: string; // nazwa ścieżki (region)

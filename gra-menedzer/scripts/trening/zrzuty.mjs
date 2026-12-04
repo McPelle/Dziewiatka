@@ -73,8 +73,9 @@ await przy("Plan indywidualny", "podglad_plan");
 await klik(p.getByText(/^Osobowość i ukryte/).last(), { limit: 4000 }); await przy("Plan indywidualny", "podglad_plan_ukryte");
 // karta zawodnika: strzałki zmian, „trenowane teraz”, skrót „trenuj tę umiejętność”
 if (await klik("Profil zawodnika", { dokladnie: true, limit: 4000, pauza: 2500 })) {
-  await przy("Techniczne", "karta_techniczne");
-  await klik(p.getByText(/Rzuty wolne|Dośrodkowania/).first(), { limit: 4000 }); await przy("Trenuj", "karta_trenuj_umiejetnosc");
+  await przy(/zmiana z ostatnich/, "karta_umiejetnosci");
+  await klik(p.getByText(/^(★ )?(Rzuty wolne|Gra na przedpolu)$/).first(), { limit: 4000 });
+  await przy(/^(Rzuty wolne|Gra na przedpolu) ·/, "karta_trenuj_umiejetnosc");
   await przy("Mentalne", "karta_mentalne");
   await przy("Osobowość i ukryte", "karta_ukryte");
   await przy("Trening indywidualny", "karta_trening_indywidualny");

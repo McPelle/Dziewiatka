@@ -18,6 +18,8 @@ export interface Efekty {
   kasa?: number; zarzad?: number; kibice?: number; morale?: number; moraleIds?: string[];
   nastroj?: number; relacje?: [string, string, number][]; sympatia?: [string, number][];
   zarzadZmiana?: Record<string, string>; pamiec?: Record<string, string | number>;
+  /** mierniki wewnętrzne studia (wizerunek w mieście, relacje z samorządem, klimat z kibicami) — bez wpływu na silnik */
+  wiz?: number; gmina?: number; trybuny?: number;
 }
 export interface X { s: StanGry; c: KontekstZycia; k: Klub; osoby: OsobaKlubu[]; st: StanZyciaKlubu; w?: WydarzenieKlubu }
 interface Zalozenie { tytul: string; tekst: string; opcje: OpcjaZycia[]; domyslna: string; osoby: OsobaKlubu[]; dane?: Record<string, string | number>; terminDni?: number }
@@ -375,5 +377,7 @@ export const SZABLONY_DECYZJI: SzablonDecyzji[] = [
 export function odmL(n: number, a: string, b: string, c: string): string { const m10 = n % 10, m100 = n % 100; return `${n} ${n === 1 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c}`; }
 
 export const SZABLON_ZDARZENIA: Partial<Record<KodWydarzenia, string>> = Object.fromEntries(SZABLONY_DECYZJI.filter((t) => t.zdarzenie).map((t) => [t.zdarzenie!, t.kod]));
-export const szablonDecyzji = (kod: string) => SZABLONY_DECYZJI.find((t) => t.kod === kod);
+/** Szablony dokładane przez inne pliki studia (zdarzenia klubowe: kod „zd:<zdarzenie>” → szablon „zd”). */
+export const DODATKOWE_DECYZJE: SzablonDecyzji[] = [];
+export const szablonDecyzji = (kod: string) => SZABLONY_DECYZJI.find((t) => t.kod === kod) ?? DODATKOWE_DECYZJE.find((t) => kod === t.kod || kod.startsWith(`${t.kod}:`));
 export const kluczRelacji = kluczPary;
