@@ -86,7 +86,7 @@ export function BelkaRozgrywek({ s, m, o, wynik }: { s: StanGry; m: MeczLive; o:
         <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: 4, paddingVertical: 2 }}>
           {logo && <View style={{ marginRight: 3 }}>{logo}</View>}
           {druzyna(kd, bd, b.czerwone[0], false)}
-          <Text style={T(o, { color: P.akcent, fontSize: rz + 1, paddingHorizontal: 3 })}>{b.wynik[0]}:{b.wynik[1]}</Text>
+          <View style={{ backgroundColor: P.wynikTlo, borderRadius: 2, paddingHorizontal: 5, paddingVertical: 0.5 }}><Text style={T(o, { color: P.wynikTekst, fontSize: rz + 1 })}>{b.wynik[0]}:{b.wynik[1]}</Text></View>
           {druzyna(kg, bg, b.czerwone[1], true)}
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: rgba("#000000", 0.35), paddingHorizontal: 5, paddingVertical: 1.5, gap: 5 }}>
