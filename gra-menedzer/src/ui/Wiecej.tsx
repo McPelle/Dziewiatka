@@ -48,6 +48,8 @@ const EkranReprezentacji = leniwy(() => import("./reprezentacje/EkranReprezentac
 const GeneratorGlosow = leniwy(() => import("./glosy/GeneratorGlosow").then((m) => m.GeneratorGlosow));
 // Przepisy i regulaminy PZPN/ZPN (engine/przepisyPzpn) — kawałek ładowany przy pierwszym otwarciu
 const PrzepisyPzpn = leniwy(() => import("./przepisy/PrzepisyPzpn").then((m) => m.PrzepisyPzpn));
+// Murawa (engine/murawa): koszenie i wzory, pielęgnacja, podgrzewanie, licencja — kawałek ładowany przy pierwszym otwarciu
+const Murawa = leniwy(() => import("./murawa/Murawa").then((m) => m.Murawa));
 
 // Hub „Więcej” — pełne menu wszystkich działów klubu. Karty pogrupowane, z ikoną i krótkim opisem.
 type Tryb = "modal" | "inline";
@@ -65,6 +67,7 @@ const WPISY: Wpis[] = [
   { key: "zycie", ikona: "👥", nazwa: "Życie klubu", opis: "Ludzie, sprawy dnia, zebrania i decyzje", grupa: "Klub", tryb: "inline" },
   { key: "zwiazek", ikona: "📜", nazwa: "Sprawy związkowe", opis: "Decyzje, młodzieżowiec, obywatelstwa, licencje akademii, przepisy", grupa: "Klub", tryb: "inline" },
   { key: "sponsorzy", ikona: "🤝", nazwa: "Sponsorzy", opis: "Umowy, patroni i naming", grupa: "Klub", tryb: "inline" },
+  { key: "murawa", ikona: "🌱", nazwa: "Murawa", opis: "Koszenie i wzory, pielęgnacja, podgrzewanie, greenkeeper, licencja boiska", grupa: "Klub", tryb: "inline" },
   { key: "sklep", ikona: "🛍", nazwa: "Sklep kibica", opis: "Koszulki, szaliki, gadżety, magazyn, akcje i sprzedaż", grupa: "Klub", tryb: "inline" },
   { key: "karty", ikona: "🃏", nazwa: "Album kart", opis: "Karty kadry i karty specjalne", grupa: "Zespół", tryb: "inline" },
   { key: "dziennik", ikona: "📖", nazwa: "Dziennik kariery", opis: "Najważniejsze chwile trenera", grupa: "Klub", tryb: "modal" },
@@ -113,6 +116,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {inlineOtwarte === "reprezentacje" && <EkranReprezentacji s={s} odswiez={odswiez} />}
           {inlineOtwarte === "glosy" && <GeneratorGlosow s={s} odswiez={odswiez} />}
           {inlineOtwarte === "przepisy" && <PrzepisyPzpn s={s} odswiez={odswiez} />}
+          {inlineOtwarte === "murawa" && <Murawa s={s} odswiez={odswiez} />}
         </View>
       </View>
     );

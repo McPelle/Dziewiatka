@@ -118,9 +118,11 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
       rzecznik.g.position.set(0.75, 0.3, -1.65); scena.add(rzecznik.g); siedz(rzecznik);
     }
     // dziennikarze (rzędy krzeseł), aparaty, kamery TV na statywach
-    const dzienn: { p: Postac; aparat: THREE.Mesh; lampa: THREE.PointLight }[] = [];
+    const dzienn: { p: Postac; aparat: THREE.Mesh }[] = [];
+    // telefon (iPhone/Android, iPadOS po ekranie dotykowym): mniej dziennikarzy i limit 30 kl./s
+    const telefon = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? "") || (/Macintosh/.test(navigator.userAgent ?? "") && (navigator.maxTouchPoints ?? 0) > 1);
     const ubrania = ["#3b4a63", "#5a4636", "#2f2f2f", "#6b7a8a", "#7a2a2a", "#44553a", "#8a7a5a"];
-    const ilu = lekka ? 8 : 14;
+    const ilu = lekka ? 8 : telefon ? 10 : 14;
     for (let i = 0; i < ilu; i++) {
       const rz = Math.floor(i / 5), kol = i % 5;
       const p = stworzPostac({ rola: "dziennikarz", koszulka: ubrania[i % ubrania.length], dodatek: ubrania[(i + 3) % ubrania.length], spodenki: "#25282e", getry: "#25282e", nr: 0, seed: 50 + i * 13, wzor: "jednolity", model: mdl, cywil: true });
@@ -129,8 +131,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
       const aparat = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.1), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0 }));
       if (p.rig) { aparat.position.set(-0.53, 1.1, 0.31); przyczep(p.g, p.rig, "hand_r", aparat); } // aparat w prawej dłoni na kolanach
       else { aparat.position.set(0, 0.78, -0.25); p.tulow.add(aparat); }
-      const lampa = new THREE.PointLight(0xffffff, 0, 6); lampa.position.copy(p.g.position).add(new THREE.Vector3(0, 1.3, -0.4)); scena.add(lampa);
-      dzienn.push({ p, aparat, lampa });
+      dzienn.push({ p, aparat });
     }
     for (const x of [-3.6, 3.6]) {
       const kam = new THREE.Group();
@@ -145,19 +146,25 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     if (!lekka) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), 0.5, 0.4, 0.92));
     composer.addPass(new OutputPass());
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
+    // flesze: dwa wspólne światła punktowe przestawiane do błyskającego aparatu (zamiast światła na każdego dziennikarza —
+    // kilkanaście świateł punktowych to wielokrotny koszt cieniowania każdego piksela na telefonie)
+    const lampy = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 6); scena.add(l); return l; }); let nrLampy = 0;
     let ostP = -1, ostO = -1, t = 0, gest = 0, flesze = 0, ujecie = 0, ostT = performance.now(), raf = 0;
     const smutek = typeof nastroj === "number" && nastroj < 0;
+    let ostR = 0;
     const petla = () => {
       raf = requestAnimationFrame(petla);
+      if (telefon && performance.now() - ostR < 1000 / 30 - 4) return; ostR = performance.now();
       const n = performance.now(), dt = Math.min(0.05, (n - ostT) / 1000); ostT = n; t += dt;
       const z = zdarzenia.current;
       if (z.pytanie !== ostP) { ostP = z.pytanie; flesze = smutek ? 2.2 : 1.4; ujecie = (ujecie + 1) % 3; }
       if (z.odpowiedz !== ostO) { ostO = z.odpowiedz; gest = 2.5; }
       // flesze aparatów
       flesze = Math.max(0, flesze - dt);
+      for (const l of lampy) l.intensity *= 0.6;
       for (const d of dzienn) {
         const blysk = flesze > 0 && Math.random() < 0.08 ? 1 : 0;
-        d.lampa.intensity = blysk ? 4 : d.lampa.intensity * 0.6;
+        if (blysk) { const l = lampy[nrLampy++ % lampy.length]; l.position.copy(d.p.g.position).add(_pLampy); l.intensity = 4; }
         (d.aparat.material as THREE.MeshStandardMaterial).emissiveIntensity = blysk ? 3 : (d.aparat.material as THREE.MeshStandardMaterial).emissiveIntensity * 0.6;
         if (d.p.rig) { grajPoze(d.p, "sluchaSiedzi", dt, d.p.faza / 7); emocja(d.p, "skupienie", 0.8); skretGlowy(d.p, Math.sin(t * 0.3 + d.p.faza) * 0.2); continue; }
         d.p.ramiona[0].rotation.x = -1.3 + Math.sin(t * 0.7 + d.p.faza) * 0.05; d.p.ramiona[1].rotation.x = -1.3;
@@ -194,3 +201,4 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
   }, [klub.id, typ, model]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: "#15171c", borderRadius: 12, overflow: "hidden" }} />;
 }
+const _pLampy = new THREE.Vector3(0, 1.3, -0.4);

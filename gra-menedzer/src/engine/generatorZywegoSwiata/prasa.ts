@@ -8,6 +8,9 @@
 import { dziennikarzeKlubu, type Dziennikarz } from "../generatorRozmow/konferencja";
 import { odm } from "../losuj";
 import { nazwiskoP } from "../generatorRozmow/odmiana";
+import { rodzajKlubu } from "../generatorSwiata/teksty";
+/** Audyt 2026: czasownik zgodny z rodzajem nazwy klubu („Legia zremisowała”, „Czarni pokonali”). */
+const czKl = (nazwa: string, m: string, mn: string) => { const r = rodzajKlubu(nazwa); return r === "mn" ? mn : r === "z" ? `${m}a` : r === "n" ? `${m}o` : m; };
 import { wMiesciePewny as wMiescie } from "../audyt2026/miejsce";
 import { dopKlubu, narzKlubu, zKlubem, zZe, imieINazwisko, bierKlubu } from "../odmiana";
 import { tabelaLigi } from "../swiat";
@@ -120,7 +123,7 @@ export function relacjaPoMeczu(s: StanGry, w: Wynik, derby: string | null): Arty
     roz <= -3 ? "blamaz" : "porazka";
   const tytul = fill(wez(r, TYTULY[kat]), m);
   const strzelcy = [...pb.strz].map(([id, n]) => `${nazw(s, id)}${n > 1 ? ` ×${n}` : ""}`).filter(Boolean);
-  const lead = `${derby ? `${derby}! ` : ""}${dom ? "Na własnym stadionie" : "Na wyjeździe"} ${moj.nazwa} ${roz > 0 ? `pokonał ${bierKlubu(ryw)}` : `${roz < 0 ? "przegrał" : "zremisował"} ${zKlubem(ryw)}`} ${my}:${oni}.` +
+  const lead = `${derby ? `${derby}! ` : ""}${dom ? "Na własnym stadionie" : "Na wyjeździe"} ${moj.nazwa} ${roz > 0 ? `${czKl(moj.nazwa, "pokonał", "pokonali")} ${bierKlubu(ryw)}` : `${czKl(moj.nazwa, roz < 0 ? "przegrał" : "zremisował", roz < 0 ? "przegrali" : "zremisowali")} ${zKlubem(ryw)}`} ${my}:${oni}.` +
     (strzelcy.length ? ` Bramki dla naszych: ${strzelcy.join(", ")}.` : "") +
     (gwiazda ? ` Najlepszy na boisku: ${nz(s, gwiazda.id)} (nota ${gwiazda.ocenaMeczu?.toFixed(1).replace(".", ",")}).` : "");
   const tresc: string[] = [];

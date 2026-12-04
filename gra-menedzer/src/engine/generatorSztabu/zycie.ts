@@ -12,6 +12,7 @@ import { jakosc, licencjaWazna, personelAktywny, pierwszy, przelicz, stanPersone
 import type { CzlonekSztabu, DecyzjaSztabu, StanPersonelu } from "./typy";
 import { odprawa } from "./zarzadzanie";
 import { imieINazwisko } from "../odmiana";
+import { odm } from "../losuj";
 
 const LIMIT_TYG = 3;
 /** Błędy złapane w haku dziennym (dzien.ts) — testery je czytają; gra działa dalej. */
@@ -70,7 +71,7 @@ export function dzienSztabu(s: StanGry, data: Date, mecz = false): void {
     const okragle = wiek % 10 === 0;
     const tort = new Los("tort", c.id, s.sezon).z(["sernik od mamy kierownika", "tort z herbem klubu z cukierni na rynku", "drożdżowe z kruszonką", "pączki z pobliskiej piekarni", "tort bezowy, który rozjechał się w autokarze"]);
     c.zadowolenie = Math.min(100, c.zadowolenie + 5);
-    wpis(s, st, `🎂 ${kto(c)} (${roli(c)}) kończy ${wiek} lat${okragle ? " — okrągła rocznica, drużyna odśpiewała „Sto lat” w szatni" : ""}. Na stole: ${tort}.`, okragle);
+    wpis(s, st, `🎂 ${kto(c)} (${roli(c)}) kończy ${odm(wiek, "rok", "lata", "lat")}${okragle ? " — okrągła rocznica, drużyna odśpiewała „Sto lat” w szatni" : ""}. Na stole: ${tort}.`, okragle);
     if (okragle) for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (z) z.morale = Math.min(100, z.morale + 1); }
   }
   // kursy i egzaminy

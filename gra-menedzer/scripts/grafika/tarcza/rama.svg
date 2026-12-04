@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="zl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset="0.45" stop-color="#ffce47"/><stop offset="1" stop-color="#b9821a"/></linearGradient>
+    <filter id="cien" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="16"/><feOffset dy="14" result="o"/><feComponentTransfer><feFuncA type="linear" slope="0.55"/></feComponentTransfer><feMerge><feMergeNode/></feMerge></filter>
+    <filter id="cien9" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope="0.6"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <mask id="poza"><rect width="1024" height="1024" fill="#fff"/><path d="M512 70 L870 160 Q880 520 512 950 Q144 520 154 160 Z" fill="#000"/></mask>
+  </defs>
+  <!-- cień tarczy tylko na zewnątrz (wnętrze maluje żywe boisko) -->
+  <g mask="url(#poza)"><path d="M512 70 L870 160 Q880 520 512 950 Q144 520 154 160 Z" fill="#000" filter="url(#cien)"/></g>
+  <!-- wewnętrzna winieta: głębia tarczy -->
+  <path d="M512 70 L870 160 Q880 520 512 950 Q144 520 154 160 Z" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="70" stroke-linejoin="round" style="filter:blur(18px)"/>
+  <path d="M512 70 L870 160 Q880 520 512 950 Q144 520 154 160 Z" fill="none" stroke="url(#zl)" stroke-width="26" stroke-linejoin="round"/>
+  <g filter="url(#cien9)"><text x="512" y="560" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="440" fill="url(#zl)" stroke="#5a3d08" stroke-width="6">9</text></g>
+</svg>

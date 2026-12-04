@@ -136,7 +136,9 @@ function odmienNazwisko(w: string, i: 0 | 1): string {
   return w;
 }
 type Osoba = { imie: string; nazwisko: string; kraj?: string };
-const odmienOsobe = (o: Osoba, i: 0 | 1) => o.kraj && o.kraj !== "Polska" ? `${o.imie} ${o.nazwisko}` : `${odmienImie(o.imie, i)} ${odmienNazwisko(o.nazwisko, i)}`;
+// Audyt 2026: pseudonim bez imienia (imie = "", np. „Nono”) — bez podwójnej spacji („Licytację o  Nono”).
+const dwa = (a: string, b: string) => (a ? `${a} ${b}` : b);
+const odmienOsobe = (o: Osoba, i: 0 | 1) => o.kraj && o.kraj !== "Polska" ? dwa(o.imie, o.nazwisko) : dwa(o.imie ? odmienImie(o.imie, i) : "", odmienNazwisko(o.nazwisko, i));
 /** Dopełniacz imienia i nazwiska: „transfer Jana Wieczorka”. Cudzoziemcy — bez odmiany. */
 export const dopOsoby = (o: Osoba) => odmienOsobe(o, 0);
 /** Narzędnik imienia i nazwiska: „rozmowy z Janem Wieczorkiem”. Cudzoziemcy — bez odmiany. */
@@ -147,7 +149,7 @@ const bier1 = (w: string, nazw: boolean): string => {
   if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+a$/.test(w) && !/(ska|cka|dzka)$/.test(w)) return w.slice(0, -1) + "ę";
   return nazw ? odmienNazwisko(w, 0) : odmienImie(w, 0);
 };
-export const bierOsoby = (o: Osoba) => o.kraj && o.kraj !== "Polska" ? `${o.imie} ${o.nazwisko}` : `${bier1(o.imie, false)} ${bier1(o.nazwisko, true)}`;
+export const bierOsoby = (o: Osoba) => o.kraj && o.kraj !== "Polska" ? dwa(o.imie, o.nazwisko) : dwa(o.imie ? bier1(o.imie, false) : "", bier1(o.nazwisko, true));
 
 /** „Jan Kowalski”, a dla zawodników z jednym członem (pseudonimy: Josema, Luquinhas — imie = "") samo „Josema” — bez podwójnej spacji. */
 export const imieINazwisko = (o: { imie?: string | null; nazwisko?: string | null }): string => [o.imie, o.nazwisko].filter(Boolean).join(" ");

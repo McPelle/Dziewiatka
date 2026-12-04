@@ -47,8 +47,7 @@ export const trenerNaTrybunach = (s: StanGry): number => stanDyscypliny(s).trene
 
 // ——— pomocnicze ———
 const mojaLigaD = (s: StanGry): Liga | undefined => s.ligi.find((l) => l.kluby.includes(s.mojKlub));
-const nazwaZ = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
-const mecze = (n: number) => (n === 1 ? "1 meczu" : `${n} meczów`);
+const nazwaZ = (z: Zawodnik) => [z.imie, z.nazwisko].filter(Boolean).join(" ");
 const meczeMian = (n: number) => (n === 1 ? "1 mecz" : n < 5 ? `${n} mecze` : `${n} meczów`);
 const generowany = (k: Klub | undefined) => !!k && (!k.prawdziwy || !!k.wlasny);
 const fmt = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
@@ -114,7 +113,7 @@ function zawodnicy(c: Ctx, wynikMoj: Wynik | undefined) {
         zolta = 0;
       } else if (zolta > 0) {
         dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: kid, osobaId: id, osoba: nazwaZ(z), moje: moj, pewne: true, wymiar: zolta,
-          tresc: `dyskwalifikacja ${mecze(zolta)} — ${z.kartki}. napomnienie w sezonie${kwotaZ ? `; kara pieniężna ${zl(kwotaZ)} (taryfikator)` : ""}`,
+          tresc: `dyskwalifikacja na ${meczeMian(zolta)} — ${z.kartki}. napomnienie w sezonie${kwotaZ ? `; kara pieniężna ${zl(kwotaZ)} (taryfikator)` : ""}`,
           podstawa: PODSTAWA_ZOLTE });
       } else if (kwotaZ && moj) {
         dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: kid, osobaId: id, osoba: nazwaZ(z), moje: true, pewne: true, kwota: kwotaZ,
@@ -148,8 +147,8 @@ function wykluczenie(c: Ctx, k: Klub, z: Zawodnik, pauza: number, opisMoj: strin
   if (kwota) k.kasa -= kwota;
   const realny = !moj && !generowany(k);
   const tresc = realny
-    ? `dyskwalifikacja ${mecze(wymiar)} — wykluczenie z gry (czerwona kartka)`
-    : `dyskwalifikacja ${rokKary ? "na okres 1 roku" : mecze(wymiar)} — ${P.nazwa}${kwota ? `; kara pieniężna ${zl(kwota)} (klub)` : ""}`;
+    ? `dyskwalifikacja na ${meczeMian(wymiar)} — wykluczenie z gry (czerwona kartka)`
+    : `dyskwalifikacja ${rokKary ? "na okres 1 roku" : `na ${meczeMian(wymiar)}`} — ${P.nazwa}${kwota ? `; kara pieniężna ${zl(kwota)} (klub)` : ""}`;
   const o = dodaj(c, { organ: c.org.kod, podmiot: "zawodnik", klubId: k.id, osobaId: z.id, osoba: nazwaZ(z), moje: moj, pewne: P.pewne, wymiar, kwota: kwota || undefined,
     tresc, podstawa: P.komisja ? "Regulamin Dyscyplinarny PZPN — sprawa rozpatrzona na posiedzeniu (protokół sędziego, sprawozdanie delegata)" : "Regulamin Dyscyplinarny PZPN — kara automatyczna za wykluczenie z gry" });
   if (moj && (P.komisja || p === "powazny_faul")) o.odwolanie = { status: "mozliwe", termin: c.r + 1, oplata: oplataOdwolania(k.poziom).kwota };
