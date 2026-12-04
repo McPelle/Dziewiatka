@@ -46,6 +46,8 @@ import { jestSpiker, spikerDoliczony, spikerFrekwencja, spikerKarny, spikerKonie
 import { mow } from "./glos";
 import { widokMurawy } from "../../engine/murawa/hak";
 import { oprawaRozgrywek, stanBelki } from "../../engine/realizmMeczu/oprawaRozgrywek";
+import { zaslonyUefa } from "../../engine/generatorSponsorow";
+import { zaslonNaKoszulce, zaslonyDotycza } from "./realizm3d/zaslonySponsorow";
 import { blokTeraz, glebokoscZBloku, linieSpalonego, rotacjaZagrania, szerokoscZBloku } from "./silnikSymulacja3d";
 import { charakterBramkarza, postawaStylu, stylGry, type StylGry3D } from "./realizm3d/stylGry";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "./realizm3d/lawkaMeczu3d";
@@ -353,6 +355,10 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const smDom = strojMeczu(s, opisKadry("dom") ?? m, m.dom.klubId, opcjeSm("dom")), smGosc = strojMeczu(s, opisKadry("gosc") ?? m, m.gosc.klubId, opcjeSm("gosc"));
     const smSd = { dom: smDom, gosc: smGosc };
     const sponsorzySd = { dom: smDom.reklamy.naKoszulce, gosc: smGosc.reklamy.naKoszulce };
+    // UEFA na wyjeździe w kraju z zakazem branży (generatorSponsorow.zaslonyUefa — kraj gospodarza = kraj rywala z losowania):
+    // logo tego sponsora zasłonięte — pole na stroju zostaje gładkie (np. bukmacher w Hiszpanii/Włoszech, piwo we Francji)
+    const zaslonyU = (() => { try { return !zewn && zaslonyDotycza(smGosc.reklamy.rozgrywki.rodzaj, m.gosc.klubId, s.mojKlub) ? zaslonyUefa(s) : null; } catch { return null; } })();
+    if (zaslonyU) sponsorzySd.gosc = zaslonNaKoszulce(sponsorzySd.gosc, smGosc.reklamy.ekspozycja, zaslonyU.sponsorzy);
     const naszywkiSd = { dom: zewn?.naszywki?.dom ?? smDom.projekt, gosc: zewn?.naszywki?.gosc ?? smGosc.projekt };
     // kapitan: klub gracza — wybrany kapitan; rywal — najstarszy z wyjściowej jedenastki
     const kapitanSd = { dom: "", gosc: "" };
@@ -2052,7 +2058,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const perf = { fps: 0, logika: 0, rysowanie: 0 }; // pomiar (tryb deweloperski)
     let skalaTest: number | undefined, debugCel: { id: string; x: number; z: number; do: number } | null = null; // tylko test: zwolnione tempo animacji
     let debugKam: { poz: THREE.Vector3; cel: THREE.Vector3; t: number } | null = null;
-    if (typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__) (window as any).__mecz3d = { m, patrz: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; },
+    if (typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__) (window as any).__mecz3d = { m, zaslony: () => ({ zaslony: zaslonyU, sponsorzyGosc: sponsorzySd.gosc, rodzaj: smGosc.reklamy.rozgrywki.rodzaj }), patrz: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; },
       postacie: () => [...postacie.entries()].map(([id, p]) => ({ id, x: p.g.position.x, z: p.g.position.z })), sedzia: () => sedzia.g.position.toArray(), graj: (pkt: PunktAkcji[]) => nowaSekwencja(pkt), stan: () => ({ staly: staly?.typ, si, n: segs.length, czeka: czekaNaKrok, t: segs[si]?.t, tt: segs[si]?.tt, dur: segs[si]?.dur, zam: segs[si]?.zamach, prow: segs[si]?.prow, wol: wolna.aktywna, p: pilka.position.toArray().map((x) => +x.toFixed(2)), kop: segs[si]?.kopiacy ? postacie.get(segs[si]!.kopiacy!)?.g.position.toArray().map((x) => +x.toFixed(1)) : null, trz: trzymaj, ko: koniecOpozn, cel: celebracja }), tempoAnim: (x?: number) => { skalaTest = x; },
       trybuny: (r: { doping?: number; dopingG?: number; och?: number; fala?: number; gwizdy?: number; latarki?: boolean; emD?: number; emG?: number }) => { if (r.doping !== undefined) doping = r.doping; if (r.dopingG !== undefined) dopingG = r.dopingG; if (r.och !== undefined) ochT = r.och; if (r.fala !== undefined) falaT = r.fala; if (r.gwizdy !== undefined) gwizdyT = r.gwizdy; if (r.latarki !== undefined) stad.latarki?.(r.latarki); if (r.emD !== undefined) emD = r.emD; if (r.emG !== undefined) emG = r.emG; },
       cel: (i: number, x: number, z: number, t = 10) => { debugCel = { id: m.gosc.naBoisku[i], x, z, do: czas + t }; const p = postacie.get(m.gosc.naBoisku[i]); return p ? [p.g.position.x, p.g.position.z] : null; },

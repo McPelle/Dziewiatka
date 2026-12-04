@@ -26,6 +26,7 @@ function dnaPersonelu(s: StanGry): Map<string, Set<number>> {
   return m;
 }
 
+let NR = 0;
 function przebieg(poziom: number): { hasz: string; zmianDna: number; historia: Map<string, Set<number>>; osob: number } {
   ustawZiarno(ZIARNO);
   const s = cisza(() => nowaGra("Trener"));
@@ -39,6 +40,7 @@ function przebieg(poziom: number): { hasz: string; zmianDna: number; historia: M
     for (const [k, v] of dnaPersonelu(s)) { const h = historia.get(k) ?? historia.set(k, new Set()).get(k)!; for (const x of v) h.add(x); }
   }
   const hasz = createHash("sha1").update(JSON.stringify(s)).digest("hex");
+  if (process.env.DET_ZRZUT) require("node:fs").writeFileSync(`${process.env.DET_ZRZUT}_${poziom}_${++NR}.json`, JSON.stringify(s));
   return { hasz, zmianDna, historia, osob: s.personel?.osoby.length ?? 0 };
 }
 

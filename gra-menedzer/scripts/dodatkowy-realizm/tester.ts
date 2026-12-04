@@ -8,6 +8,10 @@ import { jestSpiker, spikerDoliczony, spikerFrekwencja, spikerKarny, spikerKonie
 import { oprawaSzczebla } from "../../src/engine/realizmMeczu";
 import { charakterBramkarza, stylGry, type TypStylu } from "../../src/ui/three/realizm3d/stylGry";
 import type { StanGry } from "../../src/engine/types";
+import { zaslonyUefa } from "../../src/engine/generatorSponsorow";
+import { umowaS } from "../../src/engine/generatorSponsorow/obsluga";
+import { reklamyStroju } from "../../src/engine/generatorReklamStroju";
+import { zaslonNaKoszulce, zaslonyDotycza } from "../../src/ui/three/realizm3d/zaslonySponsorow";
 
 const tryb = process.argv[2] ?? "wszystko";
 const s: StanGry = nowaGra("Test");
@@ -68,4 +72,28 @@ if (tryb === "boisko" || tryb === "wszystko") {
     console.log(`  ${s.ligi[p - 1].nazwa}: ${o.boisko.dl}×${o.boisko.szer} → scena ${dl}×${sz}, tablica: ${o.tablica}, podający: ${o.podajacy}, foto: ${o.fotoreporterzy}, spiker: ${o.spiker ? "tak" : "nie"}`);
     ok(dl >= 90 && sz >= 45 && dl > sz, `${s.ligi[p - 1].nazwa}: wymiary w granicach IFAB`);
   }
+}
+
+if (tryb === "zaslony" || tryb === "wszystko") {
+  console.log("\n══ ZASŁONY SPONSORÓW W MECZU UEFA (wyjazd do kraju z zakazem branży) ══");
+  const moj = s.mojKlub!;
+  // sponsor główny = bukmacher; wyjazd LM do Hiszpanii (zakaz sponsoringu bukmacherów) — logo zasłonięte, w lidze i u siebie nie
+  const gl = (s.sponsorzy ?? []).find((x) => x.typ === "glowny") ?? (s.sponsorzy = [...(s.sponsorzy ?? []), { nazwa: "Typer Plus", wartosc: 2e6, typ: "glowny", sezonDo: s.sezon + 2 }]).slice(-1)[0];
+  gl.sezonDo = Math.max(gl.sezonDo, s.sezon); umowaS(s, gl).branza = "bukmacher";
+  const rywal = { nazwa: "Club Atlético Ficticio", kraj: "Hiszpania", miasto: "Sewilla", stadion: "Estadio Ficticio", pojemnosc: 40000, zalozony: 1905, kolor: "#ffffff", kolor2: "#c8102e" };
+  s.europa = { rozgrywki: "LM", faza: "w_toku", runda: 0, przeciwnik: rywal.nazwa, przeciwnikDane: rywal as never, nazwaRundy: "faza ligowa", harmonogram: [] };
+  const r = reklamyStroju(s, "Liga Mistrzów", moj);
+  const z = zaslonyUefa(s);
+  console.log(`  rozgrywki: ${r.rozgrywki.rodzaj} · na koszulce: ${JSON.stringify(r.naKoszulce)}`);
+  console.log(`  zasłony: ${JSON.stringify(z)}`);
+  ok(r.rozgrywki.rodzaj === "uefa", "mecz LM rozpoznany jako UEFA");
+  ok(!!z && z.kraj === "Hiszpania" && z.sponsorzy.includes(gl.nazwa), "Hiszpania: bukmacher na liście zasłon");
+  ok(zaslonyDotycza(r.rozgrywki.rodzaj, moj, moj) && !zaslonyDotycza(r.rozgrywki.rodzaj, "rywal", moj) && !zaslonyDotycza("liga", moj, moj), "zasłony tylko na wyjeździe w UEFA");
+  const po = zaslonNaKoszulce(r.naKoszulce, r.ekspozycja, z?.sponsorzy ?? []);
+  const nap = r.ekspozycja.find((e) => e.nazwa === gl.nazwa && e.naStroju)?.napis;
+  console.log(`  po zasłonięciu: ${JSON.stringify(po)}`);
+  ok(!!nap && !Object.values(po).includes(nap), "logo bukmachera zniknęło z koszulki");
+  ok(po.producent === r.naKoszulce.producent, "producent stroju zostaje");
+  umowaS(s, gl).branza = "budownictwo"; const z2 = zaslonyUefa(s);
+  ok(!z2 || !z2.sponsorzy.includes(gl.nazwa), "inna branża: bez zasłony");
 }

@@ -17,3 +17,10 @@ npx tsx scripts/dodatkowy-realizm/tester.ts spiker     # albo: styl | bramkarze 
 ```
 
 Kod wyjścia ≠ 0, gdy któryś warunek (✘) nie przejdzie.
+
+## Zasłony sponsorów w meczach UEFA
+
+`npx tsx scripts/dodatkowy-realizm/tester.ts zaslony` — wyjazd w Lidze Mistrzów do kraju z zakazem branży (Hiszpania,
+bukmacher). Sprawdza: mecz rozpoznany jako UEFA, sponsor na liście `zaslonyUefa`, logo znika z koszulki gościa
+(`ui/three/realizm3d/zaslonySponsorow.ts`, używane w Mecz3D), producent zostaje, u siebie, w lidze i dla innej branży
+zasłony nie ma.
