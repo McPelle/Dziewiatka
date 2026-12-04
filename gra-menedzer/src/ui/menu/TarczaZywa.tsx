@@ -65,7 +65,7 @@ function pilka(g: CanvasRenderingContext2D, a: number) {
 export function TarczaZywa({ szer = 132, miasto }: { szer?: number; miasto?: string }) {
   const wys = szer * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0];
   const [rama, setRama] = useState<string | null>(null);
-  const host = useRef<View>(null);
+  const host = useRef<any>(null);
   const web = Platform.OS === "web" && typeof document !== "undefined";
   useEffect(() => { if (!web) return; let k = false; import("./tarczaRama").then((m) => { if (!k) setRama(m.RAMA_TARCZY); }, () => {}); return () => { k = true; }; }, []);
   useEffect(() => {

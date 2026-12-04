@@ -180,7 +180,7 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
     if (k.poziom > 1 && los.szansa(0.6)) premie.awans = kp(0.2, 0.5);
     if (los.szansa(sz === "ekstraklasa" ? 0.35 : 0.2)) premie.utrzymanie = kp(0.08, 0.2);
     if (los.szansa(0.3)) premie.puchar = kp(0.08, 0.25);
-    if (sz === "ekstraklasa" && los.szansa(0.5)) premie.europa = kp(0.15, 0.4);
+    if (sz === "ekstraklasa" && los.szansa(0.5)) premie.europa = kp(0.1, 0.3);
     if (sz === "ekstraklasa" && los.szansa(0.25)) premie.mistrzostwo = kp(0.2, 0.5);
     if (k.pojemnosc >= 500 && los.szansa(0.3)) premie.frekwencja = { prog: Math.round(k.pojemnosc * (0.55 + los.f() * 0.25) / 50) * 50, kwota: kp(0.04, 0.12) };
   }

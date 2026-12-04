@@ -10,7 +10,7 @@
 import { kalendarzKlubu, nrIso } from "../kalendarz";
 import type { FormaKlubu } from "../ustroj";
 import type { SzczebelZycia } from "../typy";
-import { cz, dol, duza, firma, gminaD, gora, gosc, kw, ktos, media, odmL, pot, prezes, rola, wies, zaw, pz, zl } from "./pomoc";
+import { cz, dol, dop, duza, firma, gminaD, gora, gosc, kw, ktos, media, odmL, pot, prezes, rola, wies, zaw, pz, zl } from "./pomoc";
 import type { DefZd, XZ } from "./typy";
 
 const STOW: FormaKlubu[] = ["stowarzyszenie", "uks"];
@@ -182,7 +182,7 @@ export const ZD_WLADZE: DefZd[] = [
       const szansa = 0.3 + ((x.st.mier?.gmina ?? 50) - 50) / 100 + (lob && !lob.domyslna ? 0.25 : 0);
       const ok = los.f() < szansa;
       const r = gosc(x, "radny", 1, { wiek: [35, 64] });
-      return { t: `Sesja budżetowa ${x.u.gmina.radaD}: ${ok ? `poprawka radnej/radnego ${r.pelne} przeszła — pieniądze na sport ${Number(x.dane.spad) ? "wracają do poziomu z tego roku" : "nawet minimalnie w górę"}` : `${Number(x.dane.spad) ? "cięcia zostają" : "kwota bez zmian"}; ${los.z(["inwestycje drogowe ważniejsze", "radni przegłosowali budżet bez poprawek", "jedyna poprawka dotyczyła oświetlenia ulic"])}`}. ${los.z(["Prezes klubu siedział na sali do końca.", "Transmisja z sesji miała rekordową oglądalność wśród rodziców juniorów.", "Głosowanie po 21:00."])}`.replace("radnej/radnego", r.plec === "K" ? "radnej" : "radnego"), dane: { ok: ok ? 1 : 0 } };
+      return { t: `Sesja budżetowa ${x.u.gmina.radaD}: ${ok ? `poprawka ${cz(r, "radnego", "radnej")} ${dop(r)} przeszła — pieniądze na sport ${Number(x.dane.spad) ? "wracają do poziomu z tego roku" : "nawet minimalnie w górę"}` : `${Number(x.dane.spad) ? "cięcia zostają" : "kwota bez zmian"}; ${los.z(["inwestycje drogowe ważniejsze", "radni przegłosowali budżet bez poprawek", "jedyna poprawka dotyczyła oświetlenia ulic"])}`}. ${los.z(["Prezes klubu siedział na sali do końca.", "Transmisja z sesji miała rekordową oglądalność wśród rodziców juniorów.", "Głosowanie po 21:00."])}`.replace("radnej/radnego", r.plec === "K" ? "radnej" : "radnego"), dane: { ok: ok ? 1 : 0 } };
     },
     ef: { gmina: 1 } },
   { kod: "sesjaDotacjaCelowa", kat: "gmina", ikona: "osoby", sz: ["centralny", "trzecia", "regionalny"], cd: 360, waga: 0.5, mies: [2, 3, 4, 5, 9, 10],
@@ -215,7 +215,7 @@ export const ZD_WLADZE: DefZd[] = [
   { kod: "funduszSoleckiRealizacja", nazwa: "Zakup z funduszu sołeckiego", kat: "gmina", ikona: "zebatka", krok: true, wazne: 2, ef: { nastroj: 3, gmina: 2 },
     tekst: (x, los) => `Z funduszu sołeckiego gmina kupiła dla boiska ${los.z(["nowe piłkochwyty", "wiatę z ławkami", "aluminiowe bramki z siatkami", "kosiarkę samojezdną"])}. Montaż — ${los.z(["sami członkowie klubu w sobotę", "firma z gminy", "strażacy z OSP pomogli przy słupach"])}. ${dd(x)}`.trim() },
   { kod: "dzienSoltysa", nazwa: "Dzień Sołtysa", kat: "gmina", ikona: "serce", daty: (r) => [d(r, 3, 11)], kiedy: (x) => wies(x) && x.c.szczebel === "gminny", wazne: 1, ef: { gmina: 1 },
-    tekst: (x) => { const sol = gosc(x, "soltys", 0, { wiek: [40, 70] }); return `Dzień Sołtysa: prezes z kwiatami i klubowym szalikiem u ${cz(sol, "sołtysa", "sołtyski")} ${sol.pelne} — „za pomoc przy boisku przez cały rok”.`; } },
+    tekst: (x) => { const sol = gosc(x, "soltys", 0, { wiek: [40, 70] }); return `Dzień Sołtysa: prezes z kwiatami i klubowym szalikiem u ${cz(sol, "sołtysa", "sołtyski")} ${dop(sol)} — „za pomoc przy boisku przez cały rok”.`; } },
   { kod: "stypendiaSportowe", kat: "gmina", ikona: "medal", sz: NIE_ELITA, mies: [1, 2], cd: 300, waga: 0.8, ef: { wiz: 1 },
     tekst: (x, los) => { const g = gosc(x, "stypendysta", x.s.sezon, { wiek: [14, 18] }); return `${duza(x.u.gmina.wlodarz)} przyznał stypendia sportowe — wśród stypendystów ${g.pelne} z ${los.z(["drużyny trampkarzy", "juniorów młodszych", "drużyny juniorów"])} klubu. ${los.z(["Kilkaset złotych miesięcznie przez pół roku.", "Wręczenie podczas sesji rady.", "Rodzice wzruszeni, trener juniorów dumny."])}`; } },
   { kod: "nagrodaWlodarza", kat: "gmina", ikona: "puchar", mies: [12, 1], cd: 300, waga: 0.5, ef: { wiz: 2 },

@@ -5,7 +5,7 @@
 // Wszystkie osoby spoza klubu — generowane z DNA (gosc); legendy klubu — wymyślone (nie przypisujemy faktów prawdziwym ludziom).
 import { rokZalozeniaKlubu } from "../../generatorSwiata/fakty";
 import type { SzczebelZycia } from "../typy";
-import { cz, duza, firma, gora, gosc, kw, ktos, media, odmL, pot, prezes, pz, rola, wies, zaw, zl } from "./pomoc";
+import { cz, dop, duza, firma, gora, gosc, kw, ktos, media, odmL, pot, prezes, pz, rola, wies, zaw, zl } from "./pomoc";
 import type { DefZd, XZ } from "./typy";
 
 const GORA: SzczebelZycia[] = ["elita", "centralny"];
@@ -38,7 +38,7 @@ export const ZD_SPOLECZNOSC: DefZd[] = [
   { kod: "tablicaPamiatkowa", kat: "historia", ikona: "medal", cd: 700, waga: 0.25, wazne: 2,
     tekst: (x, los) => { const g = legenda(x, `tablica${x.s.sezon}`); return `Odsłonięcie tablicy pamiątkowej przy wejściu na stadion — ${g.pelne}, ${los.z(["założyciel sekcji juniorów", "wieloletni prezes", "trener, który wprowadził klub do wyższej ligi", "kierownik drużyny przez 30 lat"])}. ${los.z(["Przyszła rodzina, dawni zawodnicy i władze gminy.", "Minuta ciszy przed meczem.", "Tablicę ufundowali członkowie klubu."])}`; } },
   { kod: "trybunaImienia", kat: "historia", ikona: "stadion", sz: ["elita", "centralny", "trzecia"], cd: 1200, waga: 0.12, wazne: 3, ef: { trybuny: 3 },
-    tekst: (x, los) => { const g = legenda(x, "trybuna"); return `Uchwała zarządu: trybuna ${los.z(["wschodnia", "zachodnia", "główna"])} będzie nosić imię ${g.pelne} — legendy klubu z lat ${los.z(["70.", "80.", "60."])}. ${los.z(["Pomysł kibiców poparty przez członków.", "Uroczystość przed meczem ligowym.", "Rodzina dostanie pamiątkowe krzesełko."])}`; } },
+    tekst: (x, los) => { const g = legenda(x, "trybuna"); return `Uchwała zarządu: trybuna ${los.z(["wschodnia", "zachodnia", "główna"])} będzie nosić imię ${dop(g)} — legendy klubu z lat ${los.z(["70", "80", "60"])}.. ${los.z(["Pomysł kibiców poparty przez członków.", "Uroczystość przed meczem ligowym.", "Rodzina dostanie pamiątkowe krzesełko."])}`; } },
   // ═══════════ MURAL (łańcuch) ═══════════
   { kod: "muralPomysl", kat: "spolecznosc", ikona: "zarowka", cd: 700, waga: 0.35, wazne: 2,
     tekst: (x, los) => { const a = gosc(x, "muralista", 0, { wiek: [22, 45] }); return { t: `Kibice i ${los.z(["lokalny artysta", "uczniowie liceum plastycznego", "grafficiarz z sąsiedniego miasta"])} — ${a.pelne} — proponują mural ${los.z(["na ścianie budynku klubowego", "na murze przy stadionie", "na ścianie bloku przy ulicy prowadzącej na boisko"])}: ${los.z(["herb i rok założenia", "drużyna z pierwszego awansu", "postać legendarnego kapitana", "kibice na trybunie z szalikami"])}.`, dane: { art: a.pelne } }; },
@@ -66,7 +66,7 @@ export const ZD_SPOLECZNOSC: DefZd[] = [
   { kod: "meczCharytatywnyEcho", kat: "spolecznosc", ikona: "serce", krok: true, wazne: 1, nazwa: "Mecz charytatywny — podziękowania",
     tekst: (x, los) => `Rodzina ${x.dane.im} ${los.z(["przyszła na trening podziękować drużynie", "przysłała list do klubu", "nagrała film z podziękowaniami"])}. ${los.z(["W szatni cisza, potem brawa.", "Kapitan schował list do szafki.", "Trener: „Po to też jest piłka”."])}` },
   { kod: "meczPozegnalnyZapowiedz", kat: "historia", ikona: "medal", cd: 500, waga: 0.3, wazne: 2, mies: [5, 6, 7, 8, 9],
-    tekst: (x, los) => { const g = legenda(x, `pozegnanie${x.s.sezon}`); return { t: `Klub zapowiada mecz pożegnalny ${g.pelne} — ${los.z(["rekordzisty występów w barwach klubu", "napastnika, który strzelił gola w meczu o awans", "kapitana z czasów największych sukcesów", "bramkarza, który bronił przez 18 sezonów"])}. Na boisku: przyjaciele legendy kontra obecna drużyna.`, dane: { leg: g.pelne } }; },
+    tekst: (x, los) => { const g = legenda(x, `pozegnanie${x.s.sezon}`); return { t: `Klub zapowiada mecz pożegnalny ${dop(g)} — ${los.z(["rekordzisty występów w barwach klubu", "napastnika, który strzelił gola w meczu o awans", "kapitana z czasów największych sukcesów", "bramkarza, który bronił przez 18 sezonów"])}. Na boisku: przyjaciele legendy kontra obecna drużyna.`, dane: { leg: g.pelne } }; },
     dalej: { kod: "meczPozegnalnyZaproszenia", za: [10, 20] } },
   { kod: "meczPozegnalnyZaproszenia", kat: "historia", ikona: "dokument", krok: true, wazne: 1, nazwa: "Mecz pożegnalny — zaproszenia",
     tekst: (x, los) => `Mecz pożegnalny ${x.dane.leg}: potwierdzili przyjazd ${los.z(["koledzy z dawnej drużyny — niektórzy z drugiego końca Polski", "byli trenerzy i dwóch dawnych prezesów", "zawodnicy, z którymi grał w młodości"])}. ${los.z(["Program: mecz, tort, wspomnienia przy grillu.", "Spiker szykuje wspomnieniowy film na przerwę.", "Klub zamówił okolicznościowe koszulki."])}`,

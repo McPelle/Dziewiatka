@@ -99,7 +99,7 @@ export function zycieKlubuDnia(s: StanGry): void {
   const ostD = st.zaliczone["decyzja"] ?? -999;
   const los = new Los("zycie-dec", s.mojKlub, s.sezon, dzien, st.licznik);
   if (st.decyzje.length < MAX_DECYZJI && dzien - ostD >= 9 && budzet(st) >= 2 && c.dniDoMeczu !== 0 && los.szansa(1 / 6)) {
-    const pula = SZABLONY_DECYZJI.filter((t) => !t.zdarzenie && t.kod !== "kryzys" && (st.zaliczone[`cd:${t.kod}`] ?? -999) + 45 <= dzien);
+    const pula = SZABLONY_DECYZJI.filter((t) => !t.zdarzenie && t.kod !== "kryzys" && (st.zaliczone[`cd:${t.kod}`] ?? -999) + 120 <= dzien);
     for (let p = 0; p < 3 && pula.length; p++) {
       const t = los.wazone(pula, (q) => { try { return q.waga(x); } catch { return 0; } });
       if (!t || t.waga(x) <= 0) break;

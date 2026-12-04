@@ -82,15 +82,17 @@ function zapisDla(nazwa: string): string | null {
         await st.waitForTimeout(9000); // render 3D (SwiftShader) i miniatur
         await st.screenshot({ path: path.join(WYJ, `${plik}-gora.png`) });
         for (const r of ROZGRYWKI) {
-          const chip = st.getByRole("button", { name: r, exact: true }).first();
+          const wsz = st.getByRole("button", { name: r, exact: true });
+          if (process.env.ZRZUTY_DEBUG) console.log(`  [${r}] przyciski: ${await wsz.count()}, widoczne: ${(await Promise.all(Array.from({ length: await wsz.count() }, (_, i) => wsz.nth(i).isVisible()))).join(",")}`);
+          const chip = wsz.first();
           if (!(await chip.isVisible().catch(() => false))) { console.log(`  · ${nazwa}: brak rozgrywek „${r}”`); continue; }
-          await chip.click({ timeout: 5000, force: true }); await st.waitForTimeout(2500);
+          await chip.click({ timeout: 60000, force: true }); await st.waitForTimeout(2500);
           const rk = st.getByRole("button", { name: "Rękaw", exact: true }).first();
-          if (await rk.isVisible().catch(() => false)) { await rk.click({ timeout: 5000, force: true }).catch(() => {}); }
+          if (await rk.isVisible().catch(() => false)) { await rk.click({ timeout: 60000, force: true }).catch(() => {}); }
           await st.getByText("Strój 360°", { exact: true }).first().evaluate((e: Element) => e.scrollIntoView({ block: "start" })).catch(() => {});
           await st.waitForTimeout(6000);
-          await st.screenshot({ path: path.join(WYJ, `${plik}-${r.replace(/[^\p{L}\p{N}]+/gu, "_")}.png`) });
-          const pr = st.getByRole("button", { name: "Przód", exact: true }).first(); if (await pr.isVisible().catch(() => false)) await pr.click({ timeout: 5000, force: true }).catch(() => {});
+          await st.screenshot({ timeout: 120000, path: path.join(WYJ, `${plik}-${r.replace(/[^\p{L}\p{N}]+/gu, "_")}.png`) });
+          const pr = st.getByRole("button", { name: "Przód", exact: true }).first(); if (await pr.isVisible().catch(() => false)) await pr.click({ timeout: 60000, force: true }).catch(() => {});
         }
         // cała zawartość przewijana: zrzuty kolejnych ekranów
         for (let i = 1; i <= (ROZGRYWKI.length ? 0 : 4); i++) {

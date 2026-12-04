@@ -178,7 +178,7 @@ def main():
     for ix, o in enumerate(osoby):
         if o.get("ur"):
             lista = kand.get(o["ur"], [])
-            oceny = [(max(zgodne(o["nazwa"], e) for e in k["etykiety"]), k["q"]) for k in lista]
+            oceny = [(max((zgodne(o["nazwa"], e) for e in k["etykiety"]), default=0), k["q"]) for k in lista]
             najl = max((s for s, _ in oceny), default=0)
             trafione = sorted({q for s, q in oceny if s == najl and s > 0})
             if len(trafione) == 1:

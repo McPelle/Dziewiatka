@@ -36,11 +36,40 @@ Ludzie klubu gracza są w `s.zycieKlubu.osoby` (id, imię, nazwisko, rola, DNA) 
 - `s.zycieKlubu?: StanZyciaKlubu` — **opcjonalne**, tylko klub gracza (decyzje, pamięć, przesunięcia relacji i sympatii,
   dziennik 21 dni, zarząd po wyborach). Migracja: `ui/zapis.ts` → `krok("zycie klubu")`.
 - `engine/dzien.ts` → `zycieKlubuDnia(s)` po `rezyserDnia(s)`; `przewin()` zatrzymuje się na nowej decyzji.
-- UI: `ui/ZycieKlubu.tsx` (Więcej → Klub → „Życie klubu”): Dziś / Ludzie / Relacje / Terminy / Pamięć.
+- UI: `ui/ZycieKlubu.tsx` (Więcej → Klub → „Życie klubu”): Dziś (decyzje, „Dziś w klubie”, sprawy dnia, ostatnie dni) /
+  Kronika (kronika sezonu z filtrem kategorii, Twoje decyzje) / Klub (ustrój, gmina, mierniki, sezon w liczbach) /
+  Ludzie (+ relacje) / Terminy (kalendarz klubu + stałe daty i łańcuchy w toku).
+- Kalendarz miesiąca (`ui/KalendarzMiesiac.tsx`): `kalendarzKlubu` + `terminyZdarzen` (stałe daty, łańcuchy „planowo”).
 - Wiadomości: maks. `LIMIT_TYG = 3` na tydzień (ogłoszenie decyzji i jej wynik zawsze przechodzą).
 - **Brak dryfu**: wariant domyślny (gdy gracz nie odpowie) zmienia tylko relacje i pamięć klubu, nie kasę / zarząd / kibiców /
   morale — symulacja bota daje te same wyniki z włączonym i wyłączonym studiem (`ustawZycieKlubu(false)`).
 
+## Ustrój klubu (`ustroj.ts`)
+
+`ustrojKlubu(s, klubId)` — forma prawna spójna z kalendarzem i ludźmi: Ekstraklasa/I liga → SA albo spółka miejska
+(art. 15 ustawy o sporcie — liga zawodowa tylko dla spółek kapitałowych), niżej — sp. z o.o. / SA / spółka miejska lub
+stowarzyszenie (KRS albo ewidencja starosty), w klasie B/A także UKS. Organ właścicielski (walne zebranie członków /
+zgromadzenie wspólników / walne zgromadzenie akcjonariuszy), rada nadzorcza (SA zawsze — KSH), komisja rewizyjna
+(stowarzyszenie), status OPP (1,5%), gmina (wójt / burmistrz / prezydent miasta, rada gminy/miasta, urząd).
+
+## Zdarzenia klubowe (`zdarzenia/`)
+
+Katalog ok. 240 zdarzeń (`DefZd`) w 7 plikach: `wladze` (walne, KRS, US, ZUS, Extranet, budżet gminy, sesje rady,
+fundusz sołecki, programy rządowe), `kibice` (stowarzyszenie, oprawy, karnety, frekwencja, wyjazdy, sektor gości,
+zakazy stadionowe — tylko ogólnie, ustawa o imprezach masowych), `spolecznosc` (klubowa Galeria Sław, jubileusze,
+mural, mecze charytatywne i pożegnalne, festyny, OSP, KGW, szkoły), `sponsorzyMedia` (gala, kolacja, klub biznesu,
+barter, media lokalne, klubowa TV, „afery”, kary wewnętrzne), `szatnia` (rytuały, muzyka, urodziny, ślub, narodziny,
+praca na zmiany), `nizsze` (bus, kanapki, prezes kosi, zbiórki na stroje, boisko gminne), `rok` (obóz, przerwa
+zimowa, święta i stałe daty). Wszystkie nazwy i osoby generowane (goście z DNA w `st.goscie` → `st.osoby`).
+
+- Filtry: szczebel (`sz`), forma prawna (`forma`), miesiące, stałe daty, `kiedy`, waga; cooldown per kod (domyślnie
+  150 dni), per zawodnik (365 dni) i per tekst (200 dni).
+- Łańcuchy wielodniowe (`dalej` → `st.lancuchy`), decyzje (`dec` → `DecyzjaZycia` z kodem `zd:<kod>`; maks. 1
+  naraz, odstęp 9 dni; wariant domyślny bez wpływu na wspólny stan).
+- Skutki zdarzeń bez decyzji: tylko mierniki wewnętrzne `st.mier` (wizerunek, samorząd, trybuny — wracają do 50),
+  nastrój, sympatia i relacje — brak dryfu symulacji.
+- Kronika sezonu `st.kronika` (sezon bieżący do 320 wpisów + 50 najważniejszych z poprzedniego).
+
 ## Testy
 
-`npx tsx scripts/zycie-klubu/tester.ts` — patrz `scripts/zycie-klubu/README.md`.
+`npx tsx scripts/zycie-klubu/tester.ts` i `npx tsx scripts/zycie-klubu/zdarzenia.ts` — patrz `scripts/zycie-klubu/README.md`.

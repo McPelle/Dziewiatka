@@ -3447,6 +3447,7 @@ function losujPatron(poziom: number): boolean {
 function nazwaDla(typ: SponsorTyp, uzyte: Set<string>, poziom = 1, miasto = "", s?: StanGry, klub?: Klub): string {
   let pula: string[];
   if (typ === "techniczny") { if (s) return nowaNazwaSponsora(s, "producent", uzyte); typ = "producent"; } // sponsor techniczny = marka sprzętu/strojów (generatorSponsorow), nigdy pub czy piekarnia
+  if (poziom >= 6 && s && ["napoje", "medyczny", "motoryzacyjny", "finansowy", "akademia", "przewoznik", "treningowy"].includes(typ)) return nowaNazwaSponsora(s, typ, uzyte); // partner branżowy = firma z tej branży (generatorSponsorow), nie przypadkowy warsztat
   if (poziom >= 6 && typ === "glowny") pula = (klub && dotacjeSamorzadu(klub)) || DOTACJE(miasto); // okręgówka i niżej: główny „sponsor" = gmina (audyt 2026: prawdziwa gmina z TERYT)
   else if (poziom >= 6) pula = LOKALNI;                        // pozostałe sloty amatora: lokalne firmy
   else if (poziom === 5 && typ !== "producent") pula = szansa(0.5) ? LOKALNI : SPONSORZY_NAZWY; // IV liga: mix regionalny/lokalny

@@ -22,6 +22,8 @@ const WZORCE: Partial<Record<SponsorTyp, string[]>> = {
   medialny: ["Radio {R}", "Portal {R}", "Tygodnik {R}", "Telewizja {R}"],
   akademia: ["Fundacja {R}", "{R} Edukacja", "Szkoła Językowa {R}", "Przedszkole {R}"],
   stadionowy: ["{R} Arena", "{R} Park", "Grupa {R}"],
+  przewoznik: ["Przewozy {R}", "Autokary {R}", "{R} Bus", "Biuro Podróży {R}"], // generatorSponsorow
+  treningowy: ["{R} Sport", "Hurtownia Sportowa {R}", "Sklep Sportowy {R}"],
 };
 
 /** Prawdziwe firmy/marki/kluby, których nazwy (lub rdzenie) nie mogą się pojawić. */

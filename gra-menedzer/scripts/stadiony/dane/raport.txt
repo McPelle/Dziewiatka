@@ -1,18 +1,18 @@
-Stan: 2026-12-04 03:33
+Stan: 2026-12-04 04:17
 Klubów w grze: 5498
-Z prawdziwym otoczeniem (OSM): 5412 (własne dane: 5311; rezerwy na obiekcie pierwszej drużyny: 101)
-Z układem obiektu (OSM): 4721 (kształty trybun: 1076, wpisy obiektów: 4721)
+Z prawdziwym otoczeniem (OSM): 5413 (własne dane: 5312; rezerwy na obiekcie pierwszej drużyny: 101)
+Z układem obiektu (OSM): 4722 (kształty trybun: 1128, wpisy obiektów: 4722)
 Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 278
-Rozmiar danych otoczenia: 12.54 MB (base64)
+Rozmiar danych otoczenia: 12.55 MB (base64)
 
-Sposób lokalizacji: adres: 2895, obiekt: 763, nazwa_osm: 306, boisko_miejscowosci: 245, obiekt2: 228, miejscowosc_bez_boiska: 221, adres_boisko: 220, adres2: 141, rezerwy: 102, miejscowosc2: 62, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 11, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 3
+Sposób lokalizacji: adres: 2895, obiekt: 762, nazwa_osm: 305, boisko_miejscowosci: 245, obiekt2: 228, miejscowosc_bez_boiska: 221, adres_boisko: 220, adres2: 141, rezerwy: 102, miejscowosc2: 62, boisko_miejscowosci_wybor: 44, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 11, klub: 8, ulica_bez_boiska: 8, adres_miejscowosc: 3, miejscowosc_adresu_bez_boiska: 3, wspolny_obiekt: 2, rezerwy_obiekt_klubu: 1
 
 województwo             kluby  otoczenie   układ   brak
 dolnośląskie              604        600     572      4
 kujawsko-pomorskie        203        199     184      4
 lubelskie                 256        249     209      7
 lubuskie                  231        230     189      1
-mazowieckie               465        457     416      8
+mazowieckie               465        458     417      7
 małopolskie               665        643     488     22
 opolskie                  269        266     241      3
 podkarpackie              544        539     445      5
@@ -34,7 +34,7 @@ szczebel                kluby  otoczenie   układ   brak
 6                         682        677     618      5
 7                        1479       1457    1308     22
 8                        2131       2093    1756     38
-9                         774        754     629     20
+9                         774        755     630     19
 10                         31         31      29      0
 
 Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (278):
@@ -343,7 +343,7 @@ Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do 
   160 km: Wkra Radzanów (gm. Radzanów)
   27 km: Wratislavia II Wrocław (gm. Wrocław)
   27 km: Wratislavia Wrocław (gm. Wrocław)
-Nieznalezione / błędy (86) — w grze dostają otoczenie proceduralne z DNA stadionu:
+Nieznalezione / błędy (85) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak_lokalizacji: AMII Nowosolna II Łódź
   brak_lokalizacji: AMII Nowosolna Łódź
   brak_lokalizacji: AP Cassubian Bolszewo
@@ -412,7 +412,6 @@ Nieznalezione / błędy (86) — w grze dostają otoczenie proceduralne z DNA st
   brak_lokalizacji: Piast II Wadowice Górne
   brak_lokalizacji: Piast Namysłów
   brak_lokalizacji: Piast Nowosielce
-  brak_lokalizacji: Pogoń III Grodzisk Mazowiecki
   brak_lokalizacji: Pogoń Markocice
   brak_lokalizacji: Polonia Luszowice
   brak_lokalizacji: Progres Warszawa

@@ -15,18 +15,25 @@ import * as THREE from "three";
 import { barwyKlubu } from "../../data/barwy";
 import { nazwaLigi } from "../../data/nazwyLigOficjalne";
 import { dataGry } from "../../engine/extranet";
-import { mojaLiga } from "../../engine/sezon";
+import { mojaLiga, oknoOtwarte } from "../../engine/sezon";
 import { tabelaLigi } from "../../engine/swiat";
 import type { Klub, StanGry } from "../../engine/types";
 import { uriHerbu } from "../Herb";
 import { lekkaGrafika } from "../leniwe/grafika";
 import { TloStadion } from "../TloStadion";
-import { zwolnijWidok } from "../three/sprzatanie";
+import { zwolnijScene, zwolnijWidok } from "../three/sprzatanie";
+import { warunkiWidokuStadionu } from "../three/warunkiWidoku";
+import { dzisiaj } from "../../engine/dzien";
+import type { Plener } from "./plenerMenu";
+import { planUjec, szczebelLigi, type DzienUjec, type IdUjecia, type KontekstUjec, type Ujecie } from "./rezyser";
 import { okazjeDnia, poraDnia, type Okazje, type PoraDnia } from "./poraDnia";
 
 const MIESIACE = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 const MIES_M = ["STYCZEŃ", "LUTY", "MARZEC", "KWIECIEŃ", "MAJ", "CZERWIEC", "LIPIEC", "SIERPIEŃ", "WRZESIEŃ", "PAŹDZIERNIK", "LISTOPAD", "GRUDZIEŃ"];
 const DNI = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
+const PRZENIK = 650; // ms przenikania między ujęciami
+const UJECIA_BIURA = new Set<string>(["biurko", "okno", "deszczNaSzybie", "sniegZaOknem", "telefonOkna", "programMeczowy"]);
+const skrot = (nazwa: string, sk?: string) => (sk && sk.length <= 4 ? sk : nazwa.replace(/^(KS|MKS|GKS|LKS|UKS|TS|AKS|RKS|KKS|OKS|WKS|ZKS|MZKS|GLKS)\s+/i, "").slice(0, 3)).toUpperCase();
 const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 /** Dane pulpitu na monitorze (czyste, z żywego stanu gry). */
@@ -45,20 +52,21 @@ function plotno(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContex
 function tekstura(c: HTMLCanvasElement): THREE.CanvasTexture { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
 /** Widok z okna: niebo pory dnia, słońce/księżyc, gwiazdy, miasto i stadion klubu (reflektory po zmroku). */
-function rysujOkno(p: PoraDnia, o: Okazje, k1: string, ziarno: number): HTMLCanvasElement {
+function rysujOkno(p: PoraDnia, o: Okazje, k1: string, ziarno: number, pochmurno = false): HTMLCanvasElement {
   const [c, g] = plotno(512, 320);
   const gr = g.createLinearGradient(0, 0, 0, 230); gr.addColorStop(0, p.niebo[0]); gr.addColorStop(1, p.niebo[1]);
   g.fillStyle = gr; g.fillRect(0, 0, 512, 320);
+  if (pochmurno) { g.fillStyle = p.lampy ? "rgba(30,34,44,0.55)" : "rgba(120,128,140,0.62)"; g.fillRect(0, 0, 512, 320); }
   let los = ziarno || 1; const r = () => ((los = (los * 16807) % 2147483647) / 2147483647);
-  if (p.gwiazdy) for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.7})`; g.fillRect(r() * 512, r() * 170, r() < 0.15 ? 2 : 1, r() < 0.15 ? 2 : 1); }
+  if (p.gwiazdy && !pochmurno) for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.7})`; g.fillRect(r() * 512, r() * 170, r() < 0.15 ? 2 : 1, r() < 0.15 ? 2 : 1); }
   // słońce lub księżyc — wysokość z prawdziwej pozycji słońca
   const nocne = p.kod === "noc" || p.kod === "zmierzch";
   const sx = nocne ? 380 : 120 + (1 - p.slonce) * 160, sy = nocne ? 60 : 210 - Math.max(0, p.slonce) * 170;
   const blask = g.createRadialGradient(sx, sy, 2, sx, sy, nocne ? 50 : 90);
   blask.addColorStop(0, nocne ? "rgba(230,235,255,0.9)" : "rgba(255,244,200,1)"); blask.addColorStop(0.25, nocne ? "rgba(200,210,255,0.25)" : "rgba(255,220,150,0.5)"); blask.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = blask; g.fillRect(0, 0, 512, 320);
-  g.fillStyle = nocne ? "#e9ecf7" : "#fff5d6"; g.beginPath(); g.arc(sx, sy, nocne ? 13 : 17, 0, Math.PI * 2); g.fill();
-  if (nocne) { g.fillStyle = p.niebo[0]; g.beginPath(); g.arc(sx + 6, sy - 4, 12, 0, Math.PI * 2); g.fill(); } // sierp
+  if (!pochmurno) { g.fillStyle = blask; g.fillRect(0, 0, 512, 320);
+  g.fillStyle = nocne ? "#e9ecf7" : "#fff5d6"; g.beginPath(); g.arc(sx, sy, nocne ? 13 : 17, 0, Math.PI * 2); g.fill(); }
+  if (nocne && !pochmurno) { g.fillStyle = p.niebo[0]; g.beginPath(); g.arc(sx + 6, sy - 4, 12, 0, Math.PI * 2); g.fill(); } // sierp
   // fajerwerki (Sylwester / Nowy Rok)
   if (o.fajerwerki) for (let f = 0; f < 4; f++) {
     const fx = 60 + r() * 400, fy = 40 + r() * 90, kol = ["#ffd23f", "#ff5a6e", "#5ad1ff", "#9dff7a"][f];
@@ -84,7 +92,7 @@ function rysujOkno(p: PoraDnia, o: Okazje, k1: string, ziarno: number): HTMLCanv
 }
 
 /** Ekran monitora: pulpit kariery w barwach klubu. */
-function rysujMonitor(klub: Klub, d: ReturnType<typeof danePulpitu>, k1: string, k2: string, herb?: HTMLImageElement): HTMLCanvasElement {
+function rysujMonitor(klub: Klub, d: ReturnType<typeof danePulpitu>, k1: string, k2: string, herb?: HTMLImageElement, f: { dzisMecz?: boolean; okno?: boolean } = {}): HTMLCanvasElement {
   const [c, g] = plotno(640, 400);
   const gr = g.createLinearGradient(0, 0, 640, 400); gr.addColorStop(0, "#0c1422"); gr.addColorStop(1, "#05080e"); g.fillStyle = gr; g.fillRect(0, 0, 640, 400);
   g.fillStyle = k1; g.fillRect(0, 0, 640, 64); g.fillStyle = k2; g.fillRect(0, 64, 640, 5);
@@ -101,9 +109,36 @@ function rysujMonitor(klub: Klub, d: ReturnType<typeof danePulpitu>, k1: string,
   kafel(18, 88, 290, 120, "Tabela", d.miejsce ? `${d.miejsce}. miejsce` : "—", d.liga.length > 28 ? `${d.liga.slice(0, 27)}…` : d.liga);
   kafel(330, 88, 292, 120, "Kalendarz", `${d.data.getDate()} ${MIESIACE[d.data.getMonth()]}`, DNI[d.data.getDay()]);
   const ryw = d.rywal ? (d.rywal.length > 30 ? `${d.rywal.slice(0, 29)}…` : d.rywal) : "przerwa w rozgrywkach";
-  kafel(18, 226, 604, 120, "Najbliższy mecz", ryw, d.rywal ? `${d.uSiebie ? "u siebie" : "na wyjeździe"} · kolejka ${d.kolejka}` : undefined);
-  g.fillStyle = "#ffce47"; g.font = `800 15px ${FONT}`; g.fillText("DZIEWIĄTKA · PULPIT TRENERA", 18, 376);
+  kafel(18, 226, 604, 120, f.dzisMecz ? "Dziś mecz" : "Najbliższy mecz", ryw, d.rywal ? `${d.uSiebie ? "u siebie" : "na wyjeździe"} · kolejka ${d.kolejka}` : undefined);
+  if (f.dzisMecz) { g.fillStyle = "#e53935"; g.beginPath(); g.arc(600, 248, 8, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "#ffce47"; g.font = `800 15px ${FONT}`; g.fillText(f.okno ? "OKNO TRANSFEROWE OTWARTE · 3 NOWE OFERTY" : "DZIEWIĄTKA · PULPIT TRENERA", 18, 376);
   return c;
+}
+
+/** Okładka programu meczowego w barwach klubu (dzień meczowy). */
+function rysujProgram(klub: Klub, d: ReturnType<typeof danePulpitu>, k1: string, k2: string): HTMLCanvasElement {
+  const [c, g] = plotno(256, 360);
+  g.fillStyle = k1; g.fillRect(0, 0, 256, 360); g.fillStyle = k2; g.fillRect(0, 250, 256, 14);
+  g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(0, 264, 256, 96);
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = `900 26px ${FONT}`; g.fillText("PROGRAM", 128, 40); g.font = `700 16px ${FONT}`; g.fillText("MECZOWY", 128, 66);
+  const sk = (n: string) => (n.length > 16 ? `${n.slice(0, 15)}…` : n);
+  g.font = `900 20px ${FONT}`; g.fillText(sk(klub.nazwa), 128, 130); g.font = `700 16px ${FONT}`; g.fillText("—", 128, 158); g.font = `900 20px ${FONT}`; g.fillText(sk(d.rywal ?? "rywal"), 128, 186);
+  g.font = `700 15px ${FONT}`; g.fillText(`${d.data.getDate()} ${MIESIACE[d.data.getMonth()]} · kolejka ${d.kolejka}`, 128, 300);
+  g.font = `600 13px ${FONT}`; g.fillText("cena 5 zł", 128, 330);
+  return c;
+}
+
+/** Krople deszczu na szybie: stałe krople + strużki spływające w dół (rysowane ~12 razy na sekundę, tylko w ujęciu z oknem). */
+function rysujKrople(g: CanvasRenderingContext2D, t: number, krople: Float32Array) {
+  g.clearRect(0, 0, 256, 160);
+  for (let i = 0; i < krople.length; i += 4) {
+    const x = krople[i], r = krople[i + 2], v = krople[i + 3];
+    const y = v > 0 ? (krople[i + 1] + t * v * 30) % 175 - 8 : krople[i + 1];
+    if (v > 0) { g.strokeStyle = "rgba(220,230,245,0.22)"; g.lineWidth = r * 0.8; g.beginPath(); g.moveTo(x, Math.max(0, y - 26)); g.lineTo(x + Math.sin(y * 0.1) * 1.5, y); g.stroke(); }
+    g.fillStyle = "rgba(10,14,22,0.35)"; g.beginPath(); g.arc(x + 0.6, y + 0.8, r, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(225,235,250,0.55)"; g.beginPath(); g.arc(x, y, r * 0.8, 0, Math.PI * 2); g.fill();
+  }
 }
 
 function rysujKalendarz(d: Date): HTMLCanvasElement {
@@ -147,11 +182,27 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
     let zyje = true;
     renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); zyje = false; setAwaria(true); });
 
+    // zegar urządzenia (studio grafiki może wymusić godzinę: localStorage dz_test_godz — do zrzutów pór dnia)
     const teraz = new Date();
+    { const h = window.localStorage?.getItem("dz_test_godz"); if (h !== null && h !== undefined && Number.isFinite(Number(h))) teraz.setHours(Number(h), 0, 0, 0); }
     const pora = poraDnia(teraz, klub.miasto, (klub as { woj?: string }).woj);
-    const ok = okazjeDnia(teraz);
     const [k1, k2] = barwyKlubu(klub.nazwa);
     const dane = danePulpitu(s);
+    // ——— kontekst ujęć: dzień w kalendarzu gry, pogoda w grze, okno transferowe, szczebel klubu ———
+    const war = warunkiWidokuStadionu(s, klub as Klub & { woj?: string }, { teraz });
+    const ok0 = okazjeDnia(teraz), ok: Okazje = { ...ok0, snieg: ok0.snieg || war.snieg };
+    let typDnia = "", tytulDnia = "";
+    try { if (!s.okres) { const d = dzisiaj(s); typDnia = d.typ; tytulDnia = d.tytul ?? ""; } } catch { /* stary zapis */ }
+    const dzien: DzienUjec = typDnia === "mecz" || typDnia === "puchar" || typDnia === "europa" ? "meczowy" : typDnia === "odprawa" ? "przedmeczowy"
+      : typDnia === "regeneracja" || tytulDnia.startsWith("Odpoczynek po meczu") ? "poMeczu" : typDnia === "wolne" ? "wolny" : "zwykly";
+    let oknoTr = false; try { oknoTr = oknoOtwarte(s); } catch { /* brak kalendarza okien */ }
+    const mies = dane.data.getMonth();
+    const kontekst: KontekstUjec = { pora: pora.kod, dzien, zima: mies === 11 || mies <= 1, przerwaZimowa: s.okres?.rodzaj === "zima", oknoTransferowe: oknoTr,
+      deszcz: war.deszcz, snieg: war.snieg, szczebel: szczebelLigi(dane.liga, klub.poziom), oswietlenie: klub.oswietlenie ?? klub.poziom <= 3, lekka };
+    let ujecia = planUjec(kontekst);
+    const wymus = window.localStorage?.getItem("dz_ujecie") as IdUjecia | null; // studio grafiki: jedno wybrane ujęcie
+    if (wymus) { const z = ujecia.find((u) => u.id === wymus); ujecia = [z ?? { id: wymus, scena: UJECIA_BIURA.has(wymus) ? "biuro" : "plener", czas: 12, podpis: wymus }]; }
+    el.dataset.ujecia = ujecia.map((u) => u.id).join(",");
 
     const sc = new THREE.Scene(); sc.background = new THREE.Color(0x120d0a);
     sc.add(new THREE.HemisphereLight(0xfff1dd, 0x3a2a1c, pora.otoczenie));
@@ -181,7 +232,7 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
 
     // ——— okno z widokiem (pora dnia) ———
     const ziarno = teraz.getFullYear() * 400 + teraz.getMonth() * 32 + teraz.getDate();
-    plaszczyzna(2.4, 1.5, tekstura(rysujOkno(pora, ok, k1, ziarno)), 1.8, 1.95, -2.465, true);
+    plaszczyzna(2.4, 1.5, tekstura(rysujOkno(pora, ok, k1, ziarno, war.deszcz)), 1.8, 1.95, -2.465, true);
     for (const [w, h, x, y] of [[2.55, 0.07, 1.8, 1.2], [2.55, 0.07, 1.8, 2.7], [0.07, 1.55, 0.55, 1.95], [0.07, 1.55, 3.05, 1.95], [0.05, 1.5, 1.8, 1.95]] as const) box(w, h, 0.1, 0xf4f1ea, x, y, -2.43);
     box(2.7, 0.06, 0.25, 0xf4f1ea, 1.8, 1.15, -2.36); // parapet
     // śnieg lub liście przed szybą (cząsteczki — jedna siatka punktów)
@@ -199,10 +250,11 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
     for (const [x, z] of [[-1.7, -0.3], [0.9, -0.3], [-1.7, 0.7], [0.9, 0.7]]) box(0.07, 0.75, 0.07, 0x2e1c10, x, 0.39, z);
     box(0.9, 0.56, 0.04, 0x0d0d0f, -0.35, 1.18, -0.12); box(0.06, 0.28, 0.06, 0x1a1a1a, -0.35, 0.96, -0.14); box(0.32, 0.02, 0.2, 0x1a1a1a, -0.35, 0.83, -0.12);
     let herbObraz: HTMLImageElement | undefined;
-    const monTex = tekstura(rysujMonitor(klub, dane, k1, k2));
+    const fMon = { dzisMecz: dzien === "meczowy", okno: oknoTr };
+    const monTex = tekstura(rysujMonitor(klub, dane, k1, k2, undefined, fMon));
     plaszczyzna(0.84, 0.525, monTex, -0.35, 1.18, -0.095, true);
     const uri = uriHerbu(klub);
-    if (uri) { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { if (!zyje) return; herbObraz = im; const c = rysujMonitor(klub, dane, k1, k2, herbObraz); monTex.image = c; monTex.needsUpdate = true; }; im.src = uri; }
+    if (uri) { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { if (!zyje) return; herbObraz = im; const c = rysujMonitor(klub, dane, k1, k2, herbObraz, fMon); monTex.image = c; monTex.needsUpdate = true; }; im.src = uri; }
     const ekranSwiatlo = new THREE.PointLight(new THREE.Color(k1).lerp(new THREE.Color(0xffffff), 0.5), 0.6, 2.2); ekranSwiatlo.position.set(-0.35, 1.18, 0.3); sc.add(ekranSwiatlo);
     box(0.6, 0.02, 0.18, 0x2a2a2a, -0.35, 0.83, 0.32); // klawiatura
     box(0.08, 0.02, 0.12, 0x2a2a2a, 0.1, 0.83, 0.34); // mysz
@@ -210,6 +262,21 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
     // lampka biurkowa
     box(0.14, 0.02, 0.14, 0x222222, -1.35, 0.83, 0.05); box(0.02, 0.5, 0.02, 0x222222, -1.35, 1.08, 0.05);
     const klosz = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.14, 16, 1, true), new THREE.MeshLambertMaterial({ color: 0x1f3a2a, side: THREE.DoubleSide, emissive: pora.lampy ? 0x3a2a10 : 0 })); klosz.position.set(-1.35, 1.36, 0.12); g.add(klosz);
+    // krople deszczu na szybie (pogoda w grze) — przezroczysta płaszczyzna przed widokiem z okna
+    let krople: { g: CanvasRenderingContext2D; tex: THREE.CanvasTexture; dane: Float32Array } | null = null;
+    if (war.deszcz) {
+      const [kc, kg] = plotno(256, 160); const n = lekka ? 40 : 80, d = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) d.set([Math.random() * 256, Math.random() * 160, 0.8 + Math.random() * 2.2, i % 5 === 0 ? 0.5 + Math.random() : 0], i * 4);
+      rysujKrople(kg, 0, d); const tex = tekstura(kc); krople = { g: kg, tex, dane: d };
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false })); m.position.set(1.8, 1.95, -2.455); g.add(m);
+    }
+    // telefon na biurku (okno transferowe: miga dioda nowych wiadomości)
+    box(0.2, 0.05, 0.16, 0x1d1f22, 0.25, 0.845, 0.12); box(0.21, 0.04, 0.05, 0x2a2d31, 0.25, 0.885, 0.07);
+    const dioda = box(0.02, 0.012, 0.02, 0x550000, 0.33, 0.875, 0.17, g, 0x000000);
+    const diodaM = dioda.material as THREE.MeshLambertMaterial;
+    if (oknoTr) { const nowy = diodaM.clone(); dioda.material = nowy; }
+    // program meczowy na biurku (dzień meczowy i odprawa) albo notes z odprawą
+    if (dzien === "meczowy" || dzien === "przedmeczowy") { const pr = plaszczyzna(0.24, 0.34, tekstura(rysujProgram(klub, dane, k1, k2)), 0.62, 0.828, 0.18); pr.rotation.set(-Math.PI / 2, 0, -0.25); }
     // notes z odprawą
     box(0.3, 0.015, 0.22, 0xf4f1e8, 0.55, 0.83, 0.05).rotation.y = 0.2;
 
@@ -290,8 +357,9 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
     if (ok.dzienDziecka) { const bG = new THREE.SphereGeometry(0.13, 14, 10); [k1, k2, 0xf1c40f, 0x29b6f6, 0xec407a].forEach((kol, i) => { const b = new THREE.Mesh(bG, M(kol)); b.scale.y = 1.2; b.position.set(2.3 + i * 0.22, 2.0 + (i % 2) * 0.25, -1.9 + (i % 3) * 0.15); g.add(b); balony.push(b); box(0.005, 0.9, 0.005, 0xdddddd, b.position.x, b.position.y - 0.6, b.position.z); }); }
     if (ok.flaga) { box(0.02, 1.4, 0.02, 0x8a8a8a, 3.15, 1.6, -1.9); box(0.6, 0.18, 0.01, 0xffffff, 3.45, 2.1, -1.9); box(0.6, 0.18, 0.01, 0xdc143c, 3.45, 1.92, -1.9); }
 
-    // ——— kamera: powolny „oddech” + paralaksa od palca / myszy ———
+    // ——— kamera i reżyser ujęć: gabinet ↔ plener (stadion klubu) z przenikaniem przez czerń ———
     const cam = new THREE.PerspectiveCamera(48, W() / H(), 0.05, 50);
+    const camP = new THREE.PerspectiveCamera(42, W() / H(), 0.5, 1200);
     let px = 0, py = 0;
     const ruch = (e: PointerEvent) => { const r = el.getBoundingClientRect(); px = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2; py = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2; };
     window.addEventListener("pointermove", ruch, { passive: true });
@@ -299,17 +367,68 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
     const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { widac = w[0]?.isIntersecting ?? true; }) : null; obs?.observe(el);
     const widocznosc = () => { ukryte = document.visibilityState === "hidden"; };
     document.addEventListener("visibilitychange", widocznosc);
-    let raf = 0, t = 0, ost = performance.now(), ostKl = 0, ostZeg = 0, cx = 0, cy = 0;
+    // zasłona przenikania: warstwa DOM z przejściem CSS (kompozytor — nie kosztuje klatek WebGL)
+    const zaslona = document.createElement("div");
+    Object.assign(zaslona.style, { position: "absolute", inset: "0", background: "#05070b", opacity: "0", transition: `opacity ${PRZENIK}ms ease-in-out`, pointerEvents: "none" });
+    el.appendChild(zaslona);
+    // plener (stadion) wczytywany w tle po pokazaniu gabinetu — osobny kawałek JS, budowa w wolnej chwili przeglądarki
+    let plener: Plener | null = null;
+    const tablica: [string, string] | undefined = dzien === "meczowy" && dane.rywal ? (dane.uSiebie ? [skrot(klub.nazwa, klub.skrot), skrot(dane.rywal)] : [skrot(dane.rywal), skrot(klub.nazwa, klub.skrot)]) : undefined;
+    const czyPlener = ujecia.some((u) => u.scena === "plener");
+    const tPlener = czyPlener ? setTimeout(() => {
+      const ric = (window as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      const buduj = () => { if (!zyje) return; import("./plenerMenu").then((m) => { if (!zyje) return; const ton = { m: renderer.toneMapping, e: renderer.toneMappingExposure };
+        try { plener = m.zbudujPlener({ s, klub, renderer, lekka, k: kontekst, tablica, teraz }); } catch { plener = null; }
+        renderer.toneMapping = ton.m; renderer.toneMappingExposure = ton.e; el.dataset.plener = plener ? "1" : "0"; }).catch(() => { el.dataset.plener = "0"; }); };
+      if (ric) ric(buduj, { timeout: 2500 }); else buduj();
+    }, lekka ? 2500 : 1500) : null;
+    let nr = 0, tU = 0, zmiana = false;
+    const ujecie = () => ujecia[nr % ujecia.length];
+    const dostepne = (u: Ujecie) => u.scena === "biuro" || !!plener;
+    el.dataset.ujecie = ujecie().id;
+    const nastepne = () => {
+      for (let i = 1; i <= ujecia.length; i++) { const k = (nr + i) % ujecia.length; if (dostepne(ujecia[k])) { nr = k; break; } }
+      tU = 0; el.dataset.ujecie = ujecie().id;
+    };
+    const kameraBiura = (id: IdUjecia, u: number, t: number, cx: number, cy: number) => {
+      const g2 = u * u * (3 - 2 * u); let fov = 48;
+      switch (id) {
+        case "okno": case "deszczNaSzybie": case "sniegZaOknem":
+          cam.position.set(1.0 + g2 * 0.75 + cx * 0.08, 1.72 + g2 * 0.18 - cy * 0.04, 2.2 - g2 * 2.9); cam.lookAt(1.8 + cx * 0.1, 1.95, -2.46); fov = 48 - g2 * 8; break;
+        case "telefonOkna": cam.position.set(0.95 - g2 * 0.35, 1.28 - g2 * 0.12, 1.05 - g2 * 0.3); cam.lookAt(0.25 - g2 * 0.6, 0.86 + g2 * 0.3, 0.12 - g2 * 0.22); fov = 44; break;
+        case "programMeczowy": cam.position.set(0.85 - g2 * 0.2, 1.5 - g2 * 0.18, 0.85 - g2 * 0.2); cam.lookAt(0.62, 0.83, 0.18); fov = 42; break;
+        default: // gabinet: powolny „oddech” kamery + paralaksa od palca / myszy
+          cam.position.set(0.9 + Math.sin(t * 0.15) * 0.45 + cx * 0.25, 1.75 + Math.sin(t * 0.23) * 0.05 - cy * 0.1, 2.9);
+          cam.lookAt(-0.3 + Math.sin(t * 0.15) * 0.3 + cx * 0.2, 1.38, -1.6);
+      }
+      if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    };
+    const tonBiura = { m: renderer.toneMapping, e: renderer.toneMappingExposure };
+    let raf = 0, t = 0, ost = performance.now(), ostKl = 0, ostZeg = 0, ostKr = 0, cx = 0, cy = 0;
     const KROK = 1000 / 30;
     const petla = (n: number) => {
       raf = requestAnimationFrame(petla);
       if (!zyje || !widac || ukryte || n - ostKl < KROK) return;
-      ostKl = n; const dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt;
+      ostKl = n; const dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt; tU += dt;
       cx += (px - cx) * 0.05; cy += (py - cy) * 0.05;
-      cam.position.set(0.9 + Math.sin(t * 0.15) * 0.45 + cx * 0.25, 1.75 + Math.sin(t * 0.23) * 0.05 - cy * 0.1, 2.9);
-      cam.lookAt(-0.3 + Math.sin(t * 0.15) * 0.3 + cx * 0.2, 1.38, -1.6);
+      const uj = ujecie(), u = Math.min(1, tU / uj.czas);
+      // przenikanie: zasłona zapada pod koniec ujęcia, po zmianie ujęcia odsłania (jedno ujęcie w pętli = bez cięć)
+      if (ujecia.length > 1) {
+        if (!zmiana && tU > uj.czas - PRZENIK / 1000) { zmiana = true; zaslona.style.opacity = "1"; }
+        if (zmiana && tU >= uj.czas) { zmiana = false; nastepne(); zaslona.style.opacity = "0"; }
+      } else if (tU >= uj.czas) tU = 0;
+      const akt = ujecie(), ua = Math.min(1, tU / akt.czas);
+      if (akt.scena === "plener" && plener) {
+        plener.kamera(akt.id, ua, t, camP); plener.aktualizuj(akt.id, ua, t, dt, camP);
+        renderer.toneMapping = plener.ton.mapping; renderer.toneMappingExposure = plener.ton.ekspozycja;
+        renderer.render(plener.scena, camP); void u; return;
+      }
+      renderer.toneMapping = tonBiura.m; renderer.toneMappingExposure = tonBiura.e;
+      kameraBiura(akt.id, ua, t, cx, cy);
       pilka.rotation.y += 0.004;
       if (n - ostZeg > 1000) { ostZeg = n; ustawZegar(); }
+      if (oknoTr) diodaM.emissive.setHex(Math.sin(t * 6) > 0.2 ? 0xff2020 : 0x000000);
+      if (krople && n - ostKr > 80 && (akt.id === "deszczNaSzybie" || akt.id === "okno" || akt.id === "biurko")) { ostKr = n; rysujKrople(krople.g, t, krople.dane); krople.tex.needsUpdate = true; }
       if (migajace.length) migajace.forEach((m, i) => m.emissive.setHex(Math.sin(t * 3 + i * 1.3) > 0 ? 0xffaa33 : 0x220e00));
       swieczki.forEach((p, i) => { p.scale.y = 1 + Math.sin(t * 11 + i * 2) * 0.18; });
       balony.forEach((b, i) => { b.position.y += Math.sin(t * 1.2 + i) * 0.0008; });
@@ -317,11 +436,12 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
       renderer.render(sc, cam);
     };
     raf = requestAnimationFrame(petla);
-    const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
+    const resize = () => { renderer.setSize(W(), H()); cam.aspect = camP.aspect = W() / H(); cam.updateProjectionMatrix(); camP.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); const tr = setTimeout(resize, 60);
     return () => {
-      zyje = false; cancelAnimationFrame(raf); clearTimeout(tr); obs?.disconnect();
+      zyje = false; cancelAnimationFrame(raf); clearTimeout(tr); if (tPlener) clearTimeout(tPlener); obs?.disconnect(); zaslona.remove();
       window.removeEventListener("resize", resize); window.removeEventListener("pointermove", ruch); document.removeEventListener("visibilitychange", widocznosc);
+      const pl = plener as Plener | null; if (pl) { try { zwolnijScene(pl.scena); } catch { /* nic */ } }
       zwolnijWidok(renderer, sc); BOX.dispose(); kropkaG.dispose();
     };
   }, [klub.id]);

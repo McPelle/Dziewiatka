@@ -325,8 +325,9 @@ function tydzien(s: StanGry, st: StanPersonelu, los: Los): void {
     }
   }
   // niezadowolony prosi o podwyżkę
-  const biedny = st.osoby.find((o) => o.zadowolenie < 28 && o.forma !== "spolecznie" && !st.decyzje.some((d) => d.dane.osoba === o.id));
+  const biedny = st.osoby.find((o) => o.zadowolenie < 28 && o.forma !== "spolecznie" && !st.decyzje.some((d) => d.dane.osoba === o.id) && (s.licznikDni ?? 0) - (st.pamiec[`podw:${o.id}`] ?? -999) > 90);
   if (biedny && los.szansa(0.3)) {
+    st.pamiec[`podw:${biedny.id}`] = s.licznikDni ?? 0; // ta sama osoba prosi najwyżej raz na ~3 miesiące
     st.decyzje.push({ id: `podw:${biedny.id}:${s.licznikDni}`, kod: "podwyzka", tytul: `${kto(biedny)} prosi o rozmowę`, tekst: `${kto(biedny)} (${roli(biedny)}) jest niezadowolon${biedny.plec === "K" ? "a" : "y"} i prosi o podwyżkę o 15%. Bez niej zaczyna rozglądać się za inną pracą.`, opcje: [{ kod: "tak", tekst: "Daję podwyżkę", skutek: "+15% pensji" }, { kod: "nie", tekst: "Nie stać nas", skutek: "spadek zadowolenia" }], domyslna: "nie", doDnia: (s.licznikDni ?? 0) + 5, dane: { osoba: biedny.id } });
   }
   // figurant: ryzyko kontroli Komisji

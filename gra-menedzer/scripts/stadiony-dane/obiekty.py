@@ -15,7 +15,7 @@ Sieć jak w pipeline (siec.py: ogólny User-Agent bez danych osobowych, limit na
 przerwa ≥ 2 s między zapytaniami Overpass tego skryptu.
 
 1. ORLIKI — w obiekty.json boisko < 60 × 35 m (orlik, boisko szkolne, „pitch” narysowany fragmentem), a mecze ligowe
-   seniorów wymagają boiska co najmniej 90 × 45 m (Przepisy gry, art. 1). Jeśli w promieniu 250 m od tego punktu jest
+   seniorów wymagają boiska co najmniej 90 × 45 m (Przepisy gry, art. 1). Jeśli w promieniu 450 m od punktu lokalizacji jest
    DOKŁADNIE JEDNO duże boisko piłkarskie z OSM (leisure=pitch, sport=soccer albo bez sportu, > 4000 m², dłuższy bok ≥ 85 m)
    albo jedno wyraźnie najbliższe (drugie ≥ 2× dalej) — to ono jest obiektem klubu (typ `boisko_pelnowymiarowe`).
 2. NIEZNALEZIONE — klub bez obiektu, ale z adresem/stadionem w danych gry:
@@ -100,10 +100,11 @@ def orliki(kluby, obiekty, status, po, dz):
     for k in kluby:
         n = k["nazwa"]; o = obiekty.get(n, {}); b = o.get("boisko")
         if not b or o.get("dziedziczy") or (b["dl"] >= 60 and b["sz"] >= 35): continue
-        kc = lokalizacja.kandydaci(o["lat"], o["lon"], 400)
+        # punkt lokalizacji (adres/obiekt) bywa do ~400 m od boiska, które pipeline wybrał z wycinka ±300 m — szukamy w 450 m
+        kc = lokalizacja.kandydaci(o["lat"], o["lon"], 600)
         if not kc: continue
         kand = [x for x in kc[0] if duze(x) and x["id"] != str(b.get("osm"))]
-        w = wybierz(kand, o["lat"], o["lon"], 250)
+        w = wybierz(kand, o["lat"], o["lon"], 450)
         if not w: log("orlik — brak jednoznacznego dużego boiska obok:", n, f"{b['dl']}×{b['sz']}"); continue
         nowy = {"lat": w["c"][0], "lon": w["c"][1], "osm": w["id"], "typ": "boisko_pelnowymiarowe", "pewnosc": "dobra",
                 "zapytanie": f"obok {b['dl']}×{b['sz']} m: {o.get('zapytanie', '')}"[:80]}
@@ -256,6 +257,7 @@ def trybuny(kluby, obiekty, dz):
                     xs = [p[0] for p in lp]; vs = [p[1] for p in lp]
                     cu, cv = sum(xs) / len(xs), sum(vs) / len(vs)
                     du, dv = max(xs) - min(xs), max(vs) - min(vs)
+                    if abs(cu) < L / 2 - 2 and abs(cv) < W / 2 - 2: continue  # obrys całej „misy” (środek na boisku) — nie jedna trybuna
                     naz = re.search(r"trybun", bu.get("n") or "", re.I)
                     przy_boku = abs(cu) < L / 2 + 5 and W / 2 - 4 < abs(cv) < W / 2 + 22 and du >= 12 and du >= 2.2 * max(dv, 1)
                     przy_bramce = abs(cv) < W / 2 + 5 and L / 2 - 4 < abs(cu) < L / 2 + 22 and dv >= 12 and dv >= 2.2 * max(du, 1)

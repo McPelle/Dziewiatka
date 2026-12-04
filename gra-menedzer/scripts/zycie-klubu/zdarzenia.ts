@@ -33,7 +33,7 @@ let bledy = 0, ostrz = 0;
 const blad = (t: string) => { bledy++; if (bledy <= 60) console.log(`  ✗ BŁĄD: ${t}`); };
 const uwaga = (t: string) => { ostrz++; if (ostrz <= 30) console.log(`  ! ${t}`); };
 
-const ZAKAZANE = /orlen|lotos|biedronk|lidl|żabk|polsat|tvn|tvp\b|canal\+|onet|interia|wp\.pl|przegląd sportowy|sport\.pl|meczyki|kurwa|chuj|pierdol|jeb[aię]|pedał|ciot|żyd|murzyn|cygan|\bpis\b|platforma obywatelska|konfederacj|lewic|tusk|kaczyński|nawrocki|\bduda\b|\bnike\b|adidas|\bpuma\b|macron|coca|pepsi|red bull|tiktok|facebook|instagram|youtube/i;
+const ZAKAZANE = /orlen|lotos|biedronk|lidl|żabk|polsat|tvn|tvp\b|canal\+|onet|interia|wp\.pl|przegląd sportowy|sport\.pl|meczyki|kurwa|chuj|pierdol|jeb[aię]|pedał|ciot|żyd|murzyn|cygan|\bpis\b|platforma obywatelska|konfederacj|lewic|tusk|kaczyński|nawrocki|prezydent duda|andrzej duda|\bnike\b|adidas|\bpuma\b|macron|coca|pepsi|red bull|tiktok|facebook|instagram|youtube/i;
 // słowo → dozwolone (forma/szczebel)
 const REGULY: { re: RegExp; ok: (u: { forma: string; sz: string; spolka: boolean; rada: boolean }) => boolean; opis: string }[] = [
   { re: /walne(go|m)? zebrani[ea] członków|komisj[aię] rewizyjn|składk[ia] członkowsk|statut(u|cie)? stowarzyszenia/i, ok: (u) => !u.spolka, opis: "organy stowarzyszenia w spółce" },

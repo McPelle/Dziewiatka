@@ -1,7 +1,7 @@
 // Pomocniki zdarzeń klubowych: kwoty wg szczebla, osoby klubu, goście z DNA (sołtys, radny, legenda, malarz…),
 // zawodnicy (sprawy prywatne TYLKO zawodników generowanych — nigdy prawdziwych), firmy i media (wymyślone).
 import { firmaLokalna } from "../../generatorFinansow";
-import { zKlubem } from "../../odmiana";
+import { dopOsoby, zKlubem } from "../../odmiana";
 import { faktyKlubu, mediaKlubu, type MediaKlubu } from "../../generatorSwiata/fakty";
 import type { Los } from "../../generatorSwiata/los";
 import { Los as LosK } from "../../generatorSwiata/los";
@@ -44,6 +44,9 @@ export const zawId = (x: XZ, id: string | number | undefined) => x.kadra.find((z
 export const pz = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
 
 /** Gość spoza klubu z DNA (trwały klucz) — zapisywany w s.zycieKlubu.goscie (strażnik unikalności DNA). */
+/** Dopełniacz imienia i nazwiska gościa („imię Jana Wieczorka”, „u sołtyski Anny Kowalskiej”). */
+const dopK1 = (w: string, nazw: boolean) => (nazw && /(ska|cka|dzka)$/.test(w) ? `${w.slice(0, -1)}iej` : /ia$/.test(w) ? `${w.slice(0, -1)}i` : /[kgljc]a$/.test(w) ? `${w.slice(0, -1)}i` : /a$/.test(w) ? `${w.slice(0, -1)}y` : w);
+export const dop = (g: { imie: string; nazwisko: string; plec?: "M" | "K" }) => (g.plec === "K" ? `${dopK1(g.imie, false)} ${g.nazwisko.split("-").map((n) => dopK1(n, true)).join("-")}` : dopOsoby(g));
 export interface Gosc { id: string; imie: string; nazwisko: string; plec: "M" | "K"; pelne: string; potocznie: string; dna: number }
 export function gosc(x: XZ, rolaG: string, nr: string | number = 0, o: { plec?: "M" | "K"; wiek?: [number, number] } = {}): Gosc {
   const id = `${x.k.id}:zycie:gosc:${rolaG}:${nr}`;

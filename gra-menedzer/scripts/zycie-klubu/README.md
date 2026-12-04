@@ -14,6 +14,18 @@ npx tsx scripts/zycie-klubu/tester.ts [probka|unikalnosc|determinizm|sezon|wszys
 
 Kod wyjścia 0 = brak błędów.
 
+## Zdarzenia klubowe (kronika, łańcuchy, ustrój)
+
+```
+npx tsx scripts/zycie-klubu/zdarzenia.ts [--sezony 2] [--poziomy 1,4,0] [--probka 30] [--odpowiedzi losowe|domyslne]
+```
+
+Symulacja `dalejDzien` + `nowySezon` dla Ekstraklasy, III ligi i najniższej klasy (0 = najniższa liga). Sprawdza:
+powtórki kodu w krótkim czasie, ten sam tekst w 200 dniach, zgodność słów z ustrojem i szczeblem (walne zebranie
+członków tylko w stowarzyszeniu, rada nadzorcza tylko w spółce z RN, sołtys/bus/kanapki nie w Ekstraklasie, klubowa
+TV/biegły rewident nie w klasie B), treści zakazane (marki, media, polityka, wulgaryzmy), niewypełnione szablony,
+sprawy prywatne prawdziwych zawodników, kolizje DNA gości, limit wiadomości na tydzień.
+
 ## Kontrola dryfu w laboratorium silnika
 
 ```

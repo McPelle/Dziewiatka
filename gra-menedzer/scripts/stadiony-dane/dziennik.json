@@ -17,39 +17,6 @@
 "gospodarz": "Znicz Pruszków"
 },
 {
-"klub": "Wisła Płock",
-"krok": "trybuny",
-"boki": [
-"E"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
-"klub": "Zagłębie Lubin",
-"krok": "trybuny",
-"boki": [
-"E"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
-"klub": "Arka Gdynia",
-"krok": "trybuny",
-"boki": [
-"E"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
 "klub": "Chrobry Głogów",
 "krok": "trybuny",
 "boki": [
@@ -84,61 +51,6 @@
 "dach": false
 },
 {
-"klub": "Podbeskidzie Bielsko-Biała",
-"krok": "trybuny",
-"boki": [
-"W"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
-"klub": "Warta Poznań",
-"krok": "trybuny",
-"boki": [
-"W"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
-"klub": "ŁKS Łódź",
-"krok": "trybuny",
-"boki": [
-"W"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
-"klub": "GKS Tychy",
-"krok": "trybuny",
-"boki": [
-"E"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
-"klub": "Rekord Bielsko-Biała",
-"krok": "trybuny",
-"boki": [
-"W"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
 "klub": "Sandecja Nowy Sącz",
 "krok": "trybuny",
 "boki": [
@@ -160,28 +72,6 @@
 "roof"
 ],
 "dach": true
-},
-{
-"klub": "Zagłębie II Lubin",
-"krok": "trybuny",
-"boki": [
-"E"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
-"klub": "Zagłębie Sosnowiec",
-"krok": "trybuny",
-"boki": [
-"W"
-],
-"zr": [
-"budynek"
-],
-"dach": false
 },
 {
 "klub": "Arka II Gdynia",
@@ -275,17 +165,6 @@
 "zr": [
 "nazwa",
 "osm_obrys"
-],
-"dach": false
-},
-{
-"klub": "Unia Tarnów",
-"krok": "trybuny",
-"boki": [
-"W"
-],
-"zr": [
-"budynek"
 ],
 "dach": false
 },
@@ -390,17 +269,6 @@
 "dach": true
 },
 {
-"klub": "ZKS Polar Wrocław",
-"krok": "trybuny",
-"boki": [
-"E"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
 "klub": "Bałtyk II Gdynia",
 "krok": "trybuny",
 "boki": [
@@ -441,17 +309,6 @@
 ],
 "zr": [
 "osm_punkt"
-],
-"dach": false
-},
-{
-"klub": "Hetman Białystok",
-"krok": "trybuny",
-"boki": [
-"E"
-],
-"zr": [
-"budynek"
 ],
 "dach": false
 },
@@ -510,17 +367,6 @@
 "roof"
 ],
 "dach": true
-},
-{
-"klub": "Piast Białystok",
-"krok": "trybuny",
-"boki": [
-"E"
-],
-"zr": [
-"budynek"
-],
-"dach": false
 },
 {
 "klub": "Pogoń Kraków",
@@ -661,17 +507,6 @@
 "dach": true
 },
 {
-"klub": "Maślice Wrocław",
-"krok": "trybuny",
-"boki": [
-"E"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
 "klub": "Orlicz II Suchedniów",
 "krok": "trybuny",
 "boki": [
@@ -705,17 +540,6 @@
 "dach": true
 },
 {
-"klub": "Siódemka Tychy",
-"krok": "trybuny",
-"boki": [
-"E"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
 "klub": "Sparta II Złotów",
 "krok": "trybuny",
 "boki": [
@@ -725,17 +549,6 @@
 "roof"
 ],
 "dach": true
-},
-{
-"klub": "Legia Soccer Schools Warszawa",
-"krok": "trybuny",
-"boki": [
-"W"
-],
-"zr": [
-"budynek"
-],
-"dach": false
 },
 {
 "klub": "Olympique Poznań",
@@ -760,17 +573,6 @@
 "dach": false
 },
 {
-"klub": "Siódemka II Tychy",
-"krok": "trybuny",
-"boki": [
-"E"
-],
-"zr": [
-"budynek"
-],
-"dach": false
-},
-{
 "klub": "Talenty Poznań",
 "krok": "trybuny",
 "boki": [
@@ -791,16 +593,5 @@
 "roof"
 ],
 "dach": true
-},
-{
-"klub": "Westovia Tarnów",
-"krok": "trybuny",
-"boki": [
-"W"
-],
-"zr": [
-"budynek"
-],
-"dach": false
 }
 ]
