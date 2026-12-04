@@ -10,3 +10,5 @@ export { relacjeKlubu, sympatiaDoTrenera, atmosfera, NAZWA_RELACJI } from "./rel
 export { sprawyDnia, KODY_SPRAW } from "./sprawy";
 export { kalendarzKlubu, nadchodzace, dataSlownie } from "./kalendarz";
 export { kontekstZycia } from "./kontekst";
+export { ustrojKlubu, stowarzyszenieKlubu, type Ustroj, type FormaKlubu } from "./ustroj";
+export { zdarzeniaDnia, katalogZdarzen, defZdarzenia, terminyZdarzen, NAZWA_KAT, urodzinyZawodnika, type DefZd, type KatZd, type WpisKalendarzaZycia } from "./zdarzenia";

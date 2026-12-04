@@ -13,7 +13,9 @@ import { kontekstZycia, kwota, skalaKwot, zl } from "./kontekst";
 import { osobyKlubu } from "./ludzie";
 import { atmosfera, kluczPary, relacjeKlubu, sympatiaDoTrenera } from "./relacje";
 import { sprawyDnia } from "./sprawy";
-import type { DecyzjaZycia, KontekstZycia, OsobaKlubu, RelacjaOsob, SprawaDnia, StanZyciaKlubu, WydarzenieKlubu } from "./typy";
+import type { DecyzjaZycia, KontekstZycia, OsobaKlubu, RelacjaOsob, SprawaDnia, StanZyciaKlubu, WpisKroniki, WydarzenieKlubu } from "./typy";
+import { ustrojKlubu, type Ustroj } from "./ustroj";
+import { doKroniki, zdarzeniaDnia } from "./zdarzenia";
 import { imieINazwisko } from "../odmiana";
 
 type Z = StanGry & { zycieKlubu?: StanZyciaKlubu };
@@ -72,6 +74,8 @@ export function zycieKlubuDnia(s: StanGry): void {
   // migawka ludzi z DNA (strażnik unikalności zapewnijDna) — tylko osoby tworzone przez studio/rozmowy/kronikę
   const wlasne = osoby.filter((o) => o.zrodlo === "zycie" || o.zrodlo === "rozmowy" || o.zrodlo === "kronika" || o.zrodlo === "finanse");
   if (!st.osoby || st.osoby.length !== wlasne.length || st.osoby.some((o, i) => o.id !== wlasne[i].id)) st.osoby = wlasne.map((o) => ({ id: o.id, imie: o.imie, nazwisko: o.nazwisko, rola: o.rola, dna: o.dna }));
+  // goście zdarzeń (sołtys, radny, legenda, malarz muralu…) — też pod strażnikiem unikalności DNA (zapewnijDna odwiedza st.osoby)
+  for (const g of st.goscie ?? []) if (!st.osoby.some((o) => o.id === g.id)) st.osoby.push({ id: g.id, imie: g.imie, nazwisko: g.nazwisko, rola: g.rola, dna: g.dna });
   st.dziennik = st.dziennik.slice(0, 21);
   // 2) decyzje po terminie → wariant domyślny
   for (const d of [...st.decyzje]) if (d.termin <= dzien) rozstrzygnij(s, st, d, d.domyslna, true);
@@ -85,6 +89,8 @@ export function zycieKlubuDnia(s: StanGry): void {
     if (!obsluzWydarzenie(x, w)) continue; // brak miejsca w skrzynce — spróbuj jutro
     st.zaliczone[klucz] = dzien;
   }
+  // 4b) zdarzenia klubowe: łańcuchy, święta i terminy, zdarzenie dnia (zdarzenia/*) — kronika sezonu
+  zdarzeniaDnia(x, { wiad: (t, w) => wiad(s, st, t, w), budzet: () => budzet(st), zastosuj: (ef, dom) => zastosuj(s, st, ef, dom) });
   // 5) kryzys finansowy (dynamiczny)
   if (c.kasa < 0 && (st.zaliczone["kryzys"] ?? -999) + 60 <= dzien && st.decyzje.length < MAX_DECYZJI && budzet(st) >= 1) {
     if (nowaDecyzja(x, "kryzys")) st.zaliczone["kryzys"] = dzien;
@@ -119,12 +125,14 @@ function obsluzWydarzenie(x: X, w: WydarzenieKlubu): boolean {
   const kodSz = SZABLON_ZDARZENIA[w.kod];
   if (kodSz) {
     if (st.decyzje.length >= MAX_DECYZJI + 1 || budzet(st) < 1) return false; // wydarzenie może dołożyć 2. decyzję
+    doKroniki(st, s, { kod: w.kod, kat: "wladze", ikona: w.ikona, tekst: `${w.tytul}. ${w.opis}`, waga: w.waga, data: w.data });
     return nowaDecyzja({ ...x, w }, kodSz) || wiad(s, st, `📅 ${w.tytul}. ${w.opis}`);
   }
   // wydarzenia bez decyzji — komunikat (z pamięcią decyzji)
   const t = tekstWydarzenia(x, w); if (!t) return true;
   if (budzet(st) < 1) return w.waga < 2; // drobne przepadają, ważne czekają na miejsce
   const ef = t.ef; if (ef) zastosuj(s, st, ef, false);
+  doKroniki(st, s, { kod: w.kod, kat: "wladze", ikona: w.ikona, tekst: t.tekst.replace(/^\S+\s/, ""), waga: w.waga, data: w.data });
   wiad(s, st, t.tekst);
   return true;
 }
@@ -179,6 +187,10 @@ function zastosuj(s: StanGry, st: StanZyciaKlubu, ef: Efekty, domyslna: boolean)
     if (ef.morale) for (const id of ef.moraleIds ?? k.zawodnicy) { const z = s.zawodnicy[id]; if (z && z.klubId === k.id) z.morale = Math.max(0, Math.min(100, z.morale + ef.morale)); }
   }
   if (ef.nastroj) st.nastroj = Math.max(0, Math.min(100, st.nastroj + ef.nastroj));
+  if (ef.wiz || ef.gmina || ef.trybuny) {
+    const m = (st.mier ??= { wiz: 50, gmina: 50, trybuny: 50 }); const c = (v: number) => Math.max(0, Math.min(100, Math.round(v * 10) / 10));
+    m.wiz = c(m.wiz + (ef.wiz ?? 0)); m.gmina = c(m.gmina + (ef.gmina ?? 0)); m.trybuny = c(m.trybuny + (ef.trybuny ?? 0));
+  }
   for (const [a, b, d] of ef.relacje ?? []) { const kk = kluczPary(a, b); st.relacje[kk] = Math.max(-80, Math.min(80, (st.relacje[kk] ?? 0) + d)); }
   for (const [id, d] of ef.sympatia ?? []) st.sympatia[id] = Math.max(-60, Math.min(60, (st.sympatia[id] ?? 0) + d));
   if (ef.zarzadZmiana) { st.zarzad = { ...(st.zarzad ?? {}), ...ef.zarzadZmiana }; st.kadencja = (st.kadencja ?? 1) + 1; }
@@ -194,6 +206,9 @@ const opisSkutkow = (ef: Efekty, domyslna: boolean): string => {
     if (ef.morale) t.push(`morale ${ef.moraleIds ? "zainteresowanych" : "drużyny"} ${ef.morale > 0 ? "+" : ""}${ef.morale}`);
   }
   if (ef.nastroj) t.push(`atmosfera w klubie ${ef.nastroj > 0 ? "+" : ""}${ef.nastroj}`);
+  if (ef.wiz) t.push(`wizerunek w mieście ${ef.wiz > 0 ? "+" : ""}${ef.wiz}`);
+  if (ef.gmina) t.push(`relacje z samorządem ${ef.gmina > 0 ? "+" : ""}${ef.gmina}`);
+  if (ef.trybuny) t.push(`klimat z kibicami ${ef.trybuny > 0 ? "+" : ""}${ef.trybuny}`);
   return t.length ? ` Skutki: ${t.join(", ")}.` : "";
 };
 
@@ -207,6 +222,7 @@ function rozstrzygnij(s: StanGry, st: StanZyciaKlubu, d: DecyzjaZycia, opcja: st
   try { w = t.skutek(x, d, op.id, new Los("zycie-sk", s.mojKlub, d.id, op.id)); } catch (e) { console.warn("Studio życia klubu: błąd skutku", d.kod, e); w = { tekst: "", ef: {} }; }
   zastosuj(s, st, w.ef, brak);
   st.pamiec.unshift({ d: s.licznikDni ?? 0, sezon: s.sezon, kod: d.kod, opcja: op.id, etykieta: op.etykieta, tytul: d.tytul, skutek: w.tekst, osoby: d.osoby, ...(brak ? { domyslna: true } : {}) });
+  doKroniki(st, s, { kod: d.kod, kat: "decyzja", ikona: d.ikona, tekst: `${d.tytul}: ${brak ? "bez odpowiedzi — decyzja zarządu" : op.etykieta}. ${w.tekst}`, waga: 2, decyzja: true });
   const tekst = `${t.ikona === "medal" ? "🏅" : "📌"} ${d.tytul} — ${brak ? "bez odpowiedzi w terminie (decyzja zarządu)" : `Twoja decyzja: ${op.etykieta.charAt(0).toLowerCase()}${op.etykieta.slice(1)}`}. ${w.tekst}${opisSkutkow(w.ef, brak)}`;
   wiad(s, st, tekst, true);
   if (["wybory", "jubileusz"].includes(d.kod) || (!dom && Math.abs(w.ef.kasa ?? 0) > 20000 * skalaKwot(c.poziom))) {
@@ -231,7 +247,9 @@ function podsumowanieTygodnia(st: StanZyciaKlubu): string | null {
   const dni = st.dziennik.slice(0, 7).filter((d) => d.t);
   if (dni.length < 3) return null;
   const los = new Los("zycie-tydz", st.klubId, st.tydzien);
-  const wyb = los.kilka(dni, 3).sort((a, b) => a.d - b.d).map((d) => `• ${d.t}`);
+  const od = (st.dziennik[0]?.d ?? 0) - 7;
+  const zd = (st.kronika ?? []).filter((w) => w.d > od && !w.decyzja && w.waga <= 2).slice(0, 2).map((w) => ({ d: w.d, t: w.tekst }));
+  const wyb = [...zd, ...los.kilka(dni, 3 - zd.length)].sort((a, b) => a.d - b.d).map((d) => `• ${d.t}`);
   return `🗓 Tydzień w klubie:\n${wyb.join("\n")}`;
 }
 
@@ -261,6 +279,9 @@ export interface MigawkaZycia {
   atmosfera: number;
   decyzje: DecyzjaZycia[];
   pamiec: StanZyciaKlubu["pamiec"];
+  ustroj: Ustroj | null;
+  kronika: WpisKroniki[];
+  mier: { wiz: number; gmina: number; trybuny: number } | null;
 }
 export function migawkaZycia(s: StanGry, klubId: string): MigawkaZycia | null {
   const c = kontekstZycia(s, klubId); if (!c) return null;
@@ -275,6 +296,7 @@ export function migawkaZycia(s: StanGry, klubId: string): MigawkaZycia | null {
     kalendarz: nadchodzace(s, klubId, c.nr, 5),
     atmosfera: atmosfera(osoby, st),
     decyzje: st?.decyzje ?? [], pamiec: st?.pamiec ?? [],
+    ustroj: ustrojKlubu(s, klubId), kronika: st?.kronika ?? [], mier: st?.mier ?? null,
   };
 }
 export { dataSlownie, nrDnia };
