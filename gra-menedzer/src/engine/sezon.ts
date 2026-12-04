@@ -2655,7 +2655,7 @@ function nowySezonWlasciwy(s: StanGry) {
       else komunikaty.push(`${k.nazwa} nie dopuszczony do rozgrywek ligowych w tym sezonie (brak miejsca w grupach podokręgu)`);
     }
     if (komunikaty.length && nowe[ost].includes(s.mojKlub))
-      wiadomosc(s, `📋 Wydział Gier ZPN: ${oficjalnaLigi(nazwaOst)} liczy w nowym sezonie ${nowe[ost].length} drużyn (więcej nie pozwala regulamin). ${komunikaty.join("; ")}.`);
+      wiadomosc(s, `📋 Wydział Gier ZPN: ${oficjalnaLigi(nazwaOst)} liczy w nowym sezonie ${odm(nowe[ost].length, "drużynę", "drużyny", "drużyn")} (więcej nie pozwala regulamin). ${komunikaty.join("; ")}.`);
   }
   // generatorAwansowSpadkow: IX/140 § 2 ust. 7–8 także w najniższej klasie ścieżki — rezerwy, których pierwszy zespół spadł do tej
   // samej grupy, schodzą klasę niżej (klasa C / inna grupa podokręgu — poza symulacją); miejsce zajmuje nowe zgłoszenie z okręgu.

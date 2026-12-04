@@ -55,8 +55,9 @@ export interface ProduktDynamiczny extends SzablonProduktu {
   doDnia?: number;
   /** limit nakładu (edycja limitowana) */
   limit?: number;
-  /** projekt edycji stroju (generatorBrandinguLig/edycje) — rodzaj */
+  /** projekt edycji stroju (generatorBrandinguLig/edycje) — rodzaj i opis graficzny (UI: EdycjaProjektu) */
   edycja?: string;
+  projekt?: import("../generatorBrandinguLig/edycje").ProjektEdycji;
   /** projekt szalika (konkurs kibiców) */
   szalik?: { kolor1: string; kolor2: string; wzor: string; napis: string };
   /** autor projektu (kibic z DNA) */

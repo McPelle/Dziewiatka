@@ -274,6 +274,7 @@ export const INWARIANTY: Inwariant[] = [
         const zmiana = przed.ligi.length !== s.ligi.length;
         const poz = (id: string): number | undefined => {
           const p = s.kluby[id]?.poziom; if (!zmiana || !p) return p;
+          if (!s.ligi[p - 1]?.kluby.includes(id)) return p; // poza piramidą — poziom sprzed zmiany (bez przeliczenia)
           const nz = s.ligi[p - 1]?.nazwa ?? ""; let j = przed.ligi.findIndex((l) => l.nazwa === nz);
           if (j < 0) { const ty = typLigi(nz); j = ty ? przed.ligi.findIndex((l) => typLigi(l.nazwa) === ty) : -1; }
           return j >= 0 ? j + 1 : p - 0.5;

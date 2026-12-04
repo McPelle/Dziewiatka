@@ -9,7 +9,7 @@ import { MapaWojewodztwa } from "./MapaWojewodztwa";
 import { SerwisKraj } from "./SerwisKraj";
 import { DniKlubu } from "./DniKlubu";
 import { motywKlubu, ustawMotywKlubu, ustawZnakWodny, zastosujMotyw, znakWodny, akcentA } from "./motyw";
-import { Sklep } from "./Sklep";
+import { SklepKibica } from "./sklepKibica/SklepKibica";
 import { Dziennik } from "./Dziennik";
 import { KarieraTrenera, Muzeum } from "./leniwe/trojwymiar"; // ekrany z 3D ładowane przy pierwszym otwarciu
 import { GaleriaZdjec, przygotujZdjecieDruzyny } from "./ZdjecieDruzyny";
@@ -65,7 +65,7 @@ const WPISY: Wpis[] = [
   { key: "zycie", ikona: "👥", nazwa: "Życie klubu", opis: "Ludzie, sprawy dnia, zebrania i decyzje", grupa: "Klub", tryb: "inline" },
   { key: "zwiazek", ikona: "📜", nazwa: "Sprawy związkowe", opis: "Decyzje, młodzieżowiec, obywatelstwa, licencje akademii, przepisy", grupa: "Klub", tryb: "inline" },
   { key: "sponsorzy", ikona: "🤝", nazwa: "Sponsorzy", opis: "Umowy, patroni i naming", grupa: "Klub", tryb: "inline" },
-  { key: "sklep", ikona: "🛍", nazwa: "Sklep klubowy", opis: "Szaliki, koszulki, ceny i sprzedaż", grupa: "Klub", tryb: "inline" },
+  { key: "sklep", ikona: "🛍", nazwa: "Sklep kibica", opis: "Koszulki, szaliki, gadżety, magazyn, akcje i sprzedaż", grupa: "Klub", tryb: "inline" },
   { key: "karty", ikona: "🃏", nazwa: "Album kart", opis: "Karty kadry i karty specjalne", grupa: "Zespół", tryb: "inline" },
   { key: "dziennik", ikona: "📖", nazwa: "Dziennik kariery", opis: "Najważniejsze chwile trenera", grupa: "Klub", tryb: "modal" },
   { key: "muzeum", ikona: "🏛", nazwa: "Muzeum klubu", opis: "Legendy, trofea, numery", grupa: "Klub", tryb: "modal" },
@@ -104,7 +104,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {inlineOtwarte === "muzyka" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><Odtwarzacz /><UstawieniaDzwieku /></ScrollView>}
           {inlineOtwarte === "historiaTr" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><HistoriaTransferow s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
           {inlineOtwarte === "sponsorzy" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Sponsorzy s={s} odswiez={odswiez} /></ScrollView>}
-          {inlineOtwarte === "sklep" && <Sklep s={s} odswiez={odswiez} />}
+          {inlineOtwarte === "sklep" && <SklepKibica s={s} odswiez={odswiez} />}
           {inlineOtwarte === "karty" && <AlbumKart s={s} />}
           {inlineOtwarte === "stroje" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
           {inlineOtwarte === "puchar" && <PucharEkran s={s} odswiez={odswiez} />}

@@ -14,7 +14,7 @@ import { malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, type Proje
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
 import { kluczSponsorow } from "../sponsorzyStroju";
 
-const WERSJA = 3; // 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska)
+const WERSJA = 4; // 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
 import type { OpcjeStroju3D } from "./wzorStroju";
 export type { OpcjeStroju3D } from "./wzorStroju";
 
@@ -202,8 +202,10 @@ async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
   const s = zbuduj(); if (!s) return null;
   const model = await ladujCzesci(); if (!model) return null; const lista = model.czesci;
   const p = projektZOpcji(o);
-  await malujProjekt(p, 1024, s.plotno, { rekawy: "osobno" }); s.tex.needsUpdate = true;
-  await malujRekawy(p, 1024, s.plotnoR); s.texR.needsUpdate = true;
+  // miniatury (SZ px szerokości): tekstura 2×768 i rękawy 2×512 wystarczą na ostry herb i numery, a zużywają ~2× mniej pamięci
+  // GPU niż 2×1024 (iPhone: limit pamięci kart graficznych i kontekstów WebGL)
+  await malujProjekt(p, 768, s.plotno, { rekawy: "osobno" }); s.tex.needsUpdate = true;
+  await malujRekawy(p, 512, s.plotnoR); s.texR.needsUpdate = true;
   // scena: nowe materiały dla tego kompletu (stare zwalniane)
   for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material | undefined; m?.dispose?.(); }
   const kosz = materialProjektu("koszulka", s.tex, p), spod = materialProjektu("spodenki", s.tex, p);

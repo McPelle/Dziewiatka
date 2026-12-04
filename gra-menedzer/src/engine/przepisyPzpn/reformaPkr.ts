@@ -124,7 +124,7 @@ export const REGULY_REFORMY_PKR = {
 
 /** Czy ścieżka gracza jest podkarpacka i nadal w starej strukturze (okręgówka zaraz pod IV ligą, bez V ligi). */
 export function reformaPkrDoZastosowania(s: StanGry, sezonNowy: number): boolean {
-  if (sezonNowy < SEZON_REFORMY_PKR || stanReformyPkr(s)) return false;
+  if (sezonNowy < SEZON_REFORMY_PKR || stanReformyPkr(s) || (typeof process !== "undefined" && process.env?.BEZ_PKR)) return false;
   const iv = s.ligi[4]?.nazwa ?? "", ok = s.ligi[5]?.nazwa ?? "";
   return /^IV liga podkarpacka/.test(iv) && RE_OKR.test(ok) && !s.ligi.some((l) => RE_V.test(l.nazwa));
 }
@@ -154,6 +154,8 @@ export function zastosujReformePkr(s: StanGry, nowe: string[][], tabele: string[
   const vNazwa = nazwaVLigi(grupa), okrNazwa = nazwaOkregowki(okrDocel);
   const out: string[] = [];
 
+  const DBG = typeof process !== "undefined" && process.env?.DEBUG_PKR; const nm = (a: string[]) => a.map((id) => s.kluby[id]?.nazwa).join(", ");
+  if (DBG) require("fs").appendFileSync("/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/pkr_dbg.txt", "PRZED A: " + nm(nowe[I_OKR + 1] ?? []) + "\nPRZED B: " + nm(nowe[I_OKR + 2] ?? []) + "\nGDZIE: " + nowe.map((l, i) => i + ":" + l.filter((id) => /Łęki/.test(s.kluby[id]?.nazwa ?? "")).length).join(",") + " tab:" + tabele.map((l, i) => i + ":" + l.filter((id) => /Łęki/.test(s.kluby[id]?.nazwa ?? "")).length).join(",") + "\n");
   const zIV = new Set(s.ligi[I_IV].kluby);           // skład IV ligi kończącego się sezonu
   const pula = [...nowe[I_OKR]];                      // drużyny przypisane już do okręgówki na nowy sezon
   const tab = tabele[I_OKR] ?? [];                    // końcowa tabela starej okręgówki
@@ -237,6 +239,7 @@ export function zastosujReformePkr(s: StanGry, nowe: string[][], tabele: string[
   for (const [j, ile] of braki) nowe[j + 1] = nowe[j + 1].concat(n.uzupelnij(j + 1, ile));
   for (let i = I_OKR; i < nowe.length; i++) for (const id of nowe[i]) { const k = s.kluby[id]; if (k) k.poziom = i + 1; }
 
+  if (DBG) require("fs").appendFileSync("/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/pkr_dbg.txt", "PO A: " + nm(nowe[I_OKR + 2] ?? []) + "\nPO B: " + nm(nowe[I_OKR + 3] ?? []) + "\n");
   const st: StanReformyPkr = { sezon: s.sezon + 1, grupa, vLiga: vNazwa, okregowka: okrNazwa, ...(staraOkr === "Dębica" ? { zDebicy: true } : {}) };
   ((s as SR).przepisyPzpn ??= {}).reformaPkr = st;
 

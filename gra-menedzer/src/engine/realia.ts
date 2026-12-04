@@ -2,7 +2,7 @@
 // wiejski i szkolny, zebrania stowarzyszeń, bufet meczowy, kierownik ds. bezpieczeństwa, prąd przy oświetleniu,
 // obowiązek drużyn młodzieżowych, powroty z emigracji, turniej o Puchar Wójta, dni miasta. Wołane z sezon.ts.
 import { nagrodyZpnGracza, trofeumPucharu } from "./nagrody";
-import { los, losInt, szansa, wybierz, zl } from "./losuj";
+import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import { nowyZawodnik, KADRA, tabelaLigi, silaKlubu } from "./swiat";
 import { mediaRegionu } from "./region";
@@ -300,7 +300,7 @@ export function tydzienRealiow4(s: StanGry, r: number, n: number): string[] {
   // #51 Długa kontuzja (zerwane więzadło): etapy — operacja, rehabilitacja, trening indywidualny, powrót.
   for (const x of kadra(s)) {
     const dl = (x as { urazDlugi?: number }).urazDlugi;
-    if (x.kontuzja >= 15 && !dl) { (x as { urazDlugi?: number }).urazDlugi = x.kontuzja; out.push(`🏥 ${x.imie} ${x.nazwisko}: zerwane więzadło krzyżowe — operacja rekonstrukcji, przerwa ok. ${x.kontuzja} tygodni. Plan: rehabilitacja → trening indywidualny → powrót do gry.`); }
+    if (x.kontuzja >= 15 && !dl) { (x as { urazDlugi?: number }).urazDlugi = x.kontuzja; out.push(`🏥 ${x.imie} ${x.nazwisko}: zerwane więzadło krzyżowe — operacja rekonstrukcji, przerwa ok. ${odm(x.kontuzja, "tydzień", "tygodnie", "tygodni")}. Plan: rehabilitacja → trening indywidualny → powrót do gry.`); }
     else if (dl && x.kontuzja === Math.round(dl / 2)) out.push(`🏥 ${x.imie} ${x.nazwisko}: półmetek rehabilitacji — biega, pracuje na siłowni, bez kontaktu z piłką.`);
     else if (dl && x.kontuzja === 2) out.push(`🏥 ${x.imie} ${x.nazwisko}: trening indywidualny z piłką — powrót do składu za 2 tygodnie.`);
     else if (dl && x.kontuzja === 0) { (x as { urazDlugi?: number }).urazDlugi = undefined; x.forma = Math.max(-5, x.forma - 2); out.push(`🏥 ${x.imie} ${x.nazwisko} wraca po długiej kontuzji — potrzebuje kilku meczów, by odzyskać rytm.`); }

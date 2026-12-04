@@ -27,7 +27,7 @@ export function ujeciaStadionu(stad: Stadion3D, rozmiar: number): UjecieNazwane[
   if (S) u.push({ klucz: "glowna", nazwa: "Trybuna główna", opis: "Miejsce na środku trybuny głównej", poz: V(0, THREE.MathUtils.lerp(S.min.y, S.max.y, 0.45) + 1.25, THREE.MathUtils.lerp(S.min.z, S.max.z, 0.45)), cel: V(0, 0, -3) });
   else u.push({ klucz: "glowna", nazwa: "Trybuna główna", opis: "Widok z boku boiska", poz: V(0, 7, SZ / 2 + 16), cel: V(0, 0, -3) });
   // 3. zza bramki — za siatką bramki zachodniej, na wysokości poprzeczki
-  u.push({ klucz: "bramka", nazwa: "Zza bramki", opis: "Za siatką, na wysokości poprzeczki", poz: V(-(DL / 2 + 3.4), 2.05, 1.2), cel: V(DL / 2 - 30, 0.6, 0) });
+  u.push({ klucz: "bramka", nazwa: "Zza bramki", opis: "Za siatką, na wysokości poprzeczki", poz: V(-(DL / 2 + 4.6), 2.3, 1.6), cel: V(DL / 2 - 30, 0.6, 0) });
   // 4. z ławki rezerwowych (gospodarze: ławka po lewej od linii środkowej, strona trybuny głównej)
   u.push({ klucz: "lawka", nazwa: "Ławka rezerwowych", opis: "Oczami trenera ze strefy technicznej", poz: V(-9, 1.22, SZ / 2 + 1.7), cel: V(2, 0.5, 4) });
   // 5. z poziomu murawy — kilkadziesiąt cm nad trawą przy kole środkowym: źdźbła, linie, pasy koszenia
@@ -48,7 +48,7 @@ export function ujeciaStadionu(stad: Stadion3D, rozmiar: number): UjecieNazwane[
   if (tab) {
     const c = tab.getCenter(new THREE.Vector3()), s = tab.getSize(new THREE.Vector3()), w = Math.max(s.y, s.z, 2);
     const kier = V(-c.x, 0, -c.z).normalize(); if (!Number.isFinite(kier.x)) kier.set(1, 0, 0); // tablica patrzy na boisko
-    u.push({ klucz: "tablica", nazwa: "Tablica wyników", opis: "Z bliska", cel: c.clone(), poz: c.clone().addScaledVector(kier, Math.max(8, w * 1.55)).setY(Math.max(1.7, c.y - w * 0.15)) });
+    u.push({ klucz: "tablica", nazwa: "Tablica wyników", opis: "Z bliska", cel: c.clone(), poz: c.clone().addScaledVector(kier, w < 6 ? 5.5 : Math.max(8, w * 1.55)).setY(Math.max(1.7, c.y - w * 0.15)) });
   }
   // 8. budynek klubowy / kontenery szatni / tunel pod trybuną główną
   const bk = g.userData.budynekKlubowy as { x: number; z: number; w: number; d: number; h: number } | undefined;

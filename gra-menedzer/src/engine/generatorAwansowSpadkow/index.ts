@@ -18,6 +18,7 @@ import { TROFEA_CENTRALNE } from "../../data/nagrodyCentralne";
 import { NAGRODY_ZPN } from "../../data/nagrodyZpn";
 import { GRUPY_III_LIGI, grupaIIILigi, PZPN, ZRODLA_ZPN, type ZrodloPrzepisu } from "./zrodla";
 import { LICZEBNOSC_STALA } from "./liczebnosc";
+import { odm } from "../losuj";
 
 export { GRUPY_III_LIGI, grupaIIILigi, PZPN, ZRODLA_ZPN, LICZEBNOSC_STALA };
 export type { ZrodloPrzepisu };
@@ -90,10 +91,10 @@ function etapyZpn(r: RegulaGranicy, nazwaWyzszej: string, b: BarazRegionalny): E
   if (b.format === "turniej") {
     const rundy = Math.max(1, Math.round(Math.log2(b.uczestnikow / Math.max(1, b.awansuje))));
     const out: EtapBarazu[] = [];
-    for (let k = 0; k < rundy; k++) out.push({ etap: k === rundy - 1 ? "Finał baraży" : rundy - k === 2 ? "Półfinały" : `Runda ${k + 1}`, uczestnicy: k === 0 ? `${miejsca} (łącznie ${b.uczestnikow} drużyn)` : "zwycięzcy poprzedniej rundy", format: "mecz", gospodarz: "wyżej sklasyfikowany (lub losowanie)", remis });
+    for (let k = 0; k < rundy; k++) out.push({ etap: k === rundy - 1 ? "Finał baraży" : rundy - k === 2 ? "Półfinały" : `Runda ${k + 1}`, uczestnicy: k === 0 ? `${miejsca} (łącznie ${odm(b.uczestnikow, "drużyna", "drużyny", "drużyn")})` : "zwycięzcy poprzedniej rundy", format: "mecz", gospodarz: "wyżej sklasyfikowany (lub losowanie)", remis });
     return out;
   }
-  return [{ etap: b.uczestnikow > 2 ? `Baraże (${b.uczestnikow} drużyn, ${b.awansuje} awans${b.awansuje > 1 ? "e" : ""})` : "Baraż", uczestnicy: `${miejsca} grup${b.uczestnikow > 2 ? "" : " (para grup)"}`, format: b.format, gospodarz: b.format === "dwumecz" ? "pierwszy mecz — losowanie / niżej sklasyfikowany" : "wyżej sklasyfikowany", remis }];
+  return [{ etap: b.uczestnikow > 2 ? `Baraże (${odm(b.uczestnikow, "drużyna", "drużyny", "drużyn")}, ${b.awansuje} awans${b.awansuje > 1 ? "e" : ""})` : "Baraż", uczestnicy: `${miejsca} grup${b.uczestnikow > 2 ? "" : " (para grup)"}`, format: b.format, gospodarz: b.format === "dwumecz" ? "pierwszy mecz — losowanie / niżej sklasyfikowany" : "wyżej sklasyfikowany", remis }];
 }
 
 /** Pseudostan wystarczający do odczytu reguł ZPN (nazwy lig ścieżki + nazwa ścieżki). */
@@ -174,7 +175,7 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
   const podokreg = podokregSciezki(sciezka);
   const zr = ZRODLA_ZPN[zpn.kod];
   p.organizator = `${zpn.mian}${podokreg && sz !== "IV" ? ` — ${podokreg}` : ""}`;
-  p.liczebnosc = n ? `${n} drużyn w grupie — po sezonie spada tyle drużyn, żeby w nowym sezonie grupa znów liczyła ${n}.` : `Liczebność grupy ustala wydział gier ${zpn.skrot} przed sezonem.`;
+  p.liczebnosc = n ? `${odm(n, "drużyna", "drużyny", "drużyn")} w grupie — po sezonie spada tyle drużyn, żeby w nowym sezonie grupa znów liczyła ${n}.` : `Liczebność grupy ustala wydział gier ${zpn.skrot} przed sezonem.`;
   const rGora = poziom >= 2 ? regulaGranicy(s, poziom - 2) : null;
   const rDol = regulaGranicy(s, poziom - 1);
   const wyzsza = ligi[poziom - 2] ?? "", nizsza = ligi[poziom] ?? "";

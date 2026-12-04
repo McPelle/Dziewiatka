@@ -8,6 +8,7 @@
 // Aktualizacja (mruganie, płynne przejścia) dzieje się sama w onBeforeRender głowy — nie trzeba nic wołać co klatkę.
 import * as THREE from "three";
 import { zbudujOkulary } from "./twarz3d";
+import { przyczepDoGlowy, siatkaWlosowModelu } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { morfyMimiki, parametryTwarzy, uzupelnijOsobe, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 
@@ -298,6 +299,10 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   }
   let foto = false; try { foto = nalozWizerunekNaModel(root, osoba); } catch { foto = false; } // zdjęcie z generatora wizerunku (src/ui/wizerunek)
   // okulary — jak na portrecie (trener, prezes, dziennikarz…): przyczepione do kości głowy, w miejscu oczu modelu
+  // fryzura z kart włosów (wlosy/karty.ts — ta sama co na portrecie, LOD sceny) przy kości głowy; krótkie — malowane na czapce
+  root.getObjectByName("wlosyKarty")?.removeFromParent(); // ponowne ustawienie twarzy tego modelu — bez podwójnej fryzury
+  const kartyW = !foto ? siatkaWlosowModelu(p, kolorWlosow3D(p)) : null;
+  if (kartyW && przyczepDoGlowy(root, skoraM, kartyW, DOPAS_S, DOPAS_T)) nowe.push(kartyW.material as THREE.Material);
   if (p.okulary > 0 && !foto) {
     const glowa = root.getObjectByName("head");
     if (glowa) {
@@ -319,7 +324,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   };
   baza.grzywka = 0; // morf „grzywka” (podniesienie włosów) — po naprawie modelu niepotrzebny
   // skorupa włosów przy czaszce: łysi, ogoleni i krótko ostrzyżeni; objętość tylko dla dłuższych fryzur (jak grubość włosów portretu)
-  baza.lysy = lysy || p.fryzura === 3 ? 1 : p.fryzura === 1 ? 0.9 : p.fryzura === 0 ? 0.7 : p.fryzura === 2 || p.fryzura === 7 ? Math.max(0.3, 0.6 - p.dlugosc * 0.12) : 0.25;
+  baza.lysy = kartyW ? 0.7 /* czapka przy czaszce — objętość dają karty */ : lysy || p.fryzura === 3 ? 1 : p.fryzura === 1 ? 0.9 : p.fryzura === 0 ? 0.7 : p.fryzura === 2 || p.fryzura === 7 ? Math.max(0.3, 0.6 - p.dlugosc * 0.12) : 0.25;
   ustaw(baza);
   // mimika w czasie
   let cel = morfyMimiki(p.mimika, emocja ?? {}), akt: Record<string, number> = { ...cel }, tempo = 6;
@@ -343,7 +348,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     parametry: p,
     ustawEmocje(e: EmocjaTwarzy, czas = 0.3) { cel = morfyMimiki(p.mimika, e); tempo = 3 / Math.max(0.05, czas); },
     mrugnij() { mrug = 0.16; },
-    zwolnij() { glowna.onBeforeRender = stary; for (const m of nowe) m.dispose(); },
+    zwolnij() { glowna.onBeforeRender = stary; kartyW?.removeFromParent(); for (const m of nowe) m.dispose(); },
   };
 }
 

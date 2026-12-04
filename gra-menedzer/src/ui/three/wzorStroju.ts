@@ -194,6 +194,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   const rzutRekawow = o.rekawy !== "osobno"; // „osobno” — rękawy maluje malujRekawy (osobna tekstura, wlaczRekawy w shaderze)
   const c = plotno ?? document.createElement("canvas"); c.width = c.height = 2 * R;
   const g = c.getContext("2d")!; g.clearRect(0, 0, 2 * R, 2 * R);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; // herb i logotypy skalowane w dół — ostre, bez schodków
   const K = RZUT.koszulka, S = RZUT.spodenki;
   const przod: Panel = { g, R, ox: 0, oy: 0, x0: K.x0, y1: K.y1, s: K.s, tyl: false };
   const tyl: Panel = { g, R, ox: R, oy: 0, x0: K.x0, y1: K.y1, s: K.s, tyl: true };
@@ -277,7 +278,7 @@ export function planRekawowProjektu(p: ProjektStroju): PlanRekawow { return plan
 
 export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvasElement): Promise<HTMLCanvasElement> {
   const c = plotno ?? document.createElement("canvas"); c.width = 2 * R; c.height = R;
-  const g = c.getContext("2d")!; g.clearRect(0, 0, 2 * R, R);
+  const g = c.getContext("2d")!; g.clearRect(0, 0, 2 * R, R); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   const plan = planRekawowProjektu(p);
   const nasz = new Map<string, NaszywkaProjektu>();
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
@@ -295,7 +296,9 @@ export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvas
 }
 /** Tło rękawa z danych kompletu: własny kolor, wzór (marmurek / zygzak / paski) i mankiet — przed naszywkami. */
 function tloRekawa(g: CanvasRenderingContext2D, p: ProjektStroju, ox: number, R: number, ky: number, strona: 1 | -1) {
-  const r = p.wyglad?.rekawy; if (!r) return;
+  const r = p.wyglad?.rekawy ?? {};
+  // mankiet domyślny (zawodnik): wąski ściągacz w drugim kolorze klubu, gdy odcina się od rękawa — jak w kompletach meczowych
+  const mankiet = r.mankiet ?? (!p.bramkarz && roznica(p.dodatek, kolorRekawaProjektu(p)) > 90 ? p.dodatek : undefined);
   const brzeg = (p.bramkarz ? REKAW.BRZEG_DLUGI : REKAW.BRZEG_KROTKI) * ky, start = 0.012 * ky;
   if (r.kolor) { g.fillStyle = r.kolor; g.fillRect(ox, start, R, brzeg - start); }
   const kw = r.kolorWzoru ?? p.dodatek;
@@ -305,7 +308,7 @@ function tloRekawa(g: CanvasRenderingContext2D, p: ProjektStroju, ox: number, R:
   else if (r.wzor === "zygzak") { g.lineWidth = R * 0.018; for (let j = 0; j < 5; j++) { const y0 = start + (j + 0.5) * (brzeg - start) / 5; g.beginPath(); for (let i = 0; i <= 16; i++) g.lineTo(ox + i * R / 16, y0 + (i % 2 ? 1 : -1) * (brzeg - start) * 0.05); g.stroke(); } }
   else if (r.wzor === "paski") { for (let j = 0; j < 4; j++) g.fillRect(ox, start + (j * 2 + 1) * (brzeg - start) / 8, R, (brzeg - start) / 16); }
   g.restore();
-  if (r.mankiet) { g.fillStyle = r.mankiet; g.fillRect(ox, brzeg - 0.012 * ky, R, 0.012 * ky); }
+  if (mankiet) { g.fillStyle = mankiet; g.fillRect(ox, brzeg - 0.012 * ky, R, 0.012 * ky); }
 }
 async function malujElement(g: CanvasRenderingContext2D, e: ElementRekawa, k: { X: (th: number) => number; Y: (t: number) => number; kx: number; ky: number; ox: number; R: number; f: number; nasz: Map<string, NaszywkaProjektu>; kolorRekawa: string }) {
   const y0 = k.Y(e.t0), y1 = k.Y(e.t1), cy = (y0 + y1) / 2, hPx = y1 - y0;

@@ -8,6 +8,7 @@ import { dopKlubu, narzKlubu } from "./odmiana";
 import { barwyKlubu } from "../data/barwy";
 import type { Klub, StanGry } from "./types";
 import { planOprawGen, pogodaZeStanu } from "./generatorKibicow";
+import { odm } from "./losuj";
 
 export type RodzajOprawy = "sektorowka" | "kartoniada" | "flagi_na_kijach" | "folie" | "transparent_malowany" | "dwupoziomowa" | "szaliki" | "pirotechniczna";
 export type UkladBarw = "pasy_pion" | "pasy_poziom" | "szachownica" | "ukos" | "promienie" | "srodek" | "fale";
@@ -54,7 +55,7 @@ function hasla(k: Klub, okazja: string, rywal?: Klub): string[] {
     `Nasza miłość — nasza wiara — ${K}`, `Gdzie ${K}, tam my`, `Bez względu na wynik`, `Historia pisana na trybunach`, `Kocham Cię, ${K}`, `Tylko ${K}, tylko ${M}`];
   if (rok) out.push(`${rok} — od zawsze ${K}`, `Od ${rok} roku z ${K}`);
   if (okazja.startsWith("derby") && R) out.push(`${M} jest nasze — ${R} nigdy`, `Wy macie tylko nazwę, my mamy historię`, `${R}? Tylko w waszych snach`, `Derby to święto — wygrać musimy`);
-  if (okazja.startsWith("urodziny") && rok) out.push(`${new Date().getFullYear() - rok} lat legendy`, `Sto lat, ${K}!`);
+  if (okazja.startsWith("urodziny") && rok) out.push(`${odm(new Date().getFullYear() - rok, "rok", "lata", "lat")} legendy`, `Sto lat, ${K}!`);
   if (okazja.startsWith("pamięć")) out.push(`[*] Pamiętamy — zawsze z nami na trybunie`, `Odszedłeś, ale Twój głos wciąż tu słychać`);
   if (okazja.startsWith("awans")) out.push(`Wyżej i wyżej — ${K}`, `Ten sezon jest nasz`);
   if (okazja.startsWith("start")) out.push(`Nowy sezon — ta sama miłość`, `Znów razem — ruszamy`);

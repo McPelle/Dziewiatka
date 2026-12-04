@@ -53,7 +53,13 @@ export function uruchomZwiedzanie(a: {
   let fps = 0, kl = 0, tF = performance.now();
   const api: ApiZwiedzania = {
     ujecia, murawa,
-    przelec: (k) => { const u = ujecia.find((x) => x.klucz === k); if (u) { kam.przelec(u); ujecie = k; } },
+    przelec: (k) => {
+      const u = ujecia.find((x) => x.klucz === k); if (!u) return;
+      // miejsce na trybunie: oczy ok. 1,2 m nad krzesełkiem pod kamerą (obrys trybuny jest prostopadłościanem, a trybuna — skosem)
+      const pod = kam.kolizje?.podloga(u.poz.x, u.poz.z, u.poz.y + 0.5) ?? -Infinity;
+      const poz = pod > u.poz.y - 1.2 ? u.poz.clone().setY(pod + 1.2) : u.poz;
+      kam.przelec({ poz, cel: u.cel }); ujecie = k;
+    },
     przybliz: (f) => { kam.przybliz(f); ujecie = null; },
     reset: () => { kam.reset(); ujecie = null; },
     spacer: (wl) => { kam.spacer(wl); ujecie = null; },

@@ -23,6 +23,7 @@ import { odwolaniePogoda, propozycjeSparingow, temperatura, upal } from "./spari
 import { efektPrzygotowanAI, planyAI, zajetyAI } from "./ai";
 import type { ArchiwumOkresu, OfertaObozu, PropozycjaSparingu, StanOkresuGen, WpisDziennika, WynikTestow } from "./typy";
 import { dataKrotko, dataSlownie, iso, nrDnia, plusDni, rng, tasuj, ziarnoKariery, zIso } from "./los";
+import { odm } from "../losuj";
 
 type StanZArchiwum = StanGry & { okresyArchiwum?: ArchiwumOkresu[] };
 const okresGry = (s: StanGry): (Okres & { gen?: StanOkresuGen }) | undefined => s.okres as (Okres & { gen?: StanOkresuGen }) | undefined;
@@ -60,7 +61,7 @@ export function inicjujOkresGen(s: StanGry): void {
     const d = zIso(t.data); if (d >= start && d <= plusDni(koniec, 40)) wpis(s, g, t.typ === "okno" ? "📝" : t.typ === "uefa" ? "⭐" : "🏆", `${dataKrotko(d)}: ${t.tekst}.`, "kalendarz", 0);
   }
   // amatorzy: przerwa zimowa trwa długo — część drużyny gra w halowych turniejach, część ma pracę na zmiany
-  if (rodzaj === "zima" && k.poziom >= 5) wpis(s, g, "🏟", `Długa przerwa zimowa (${Math.round((o.dniUrlopu + o.dniPrzygotowan) / 7)} tygodni) — w styczniu część chłopaków gra w halowych turniejach gminnych, treningi ruszają ${dataSlownie(dataDniaOkresu(o, o.dniUrlopu))}.`, "kalendarz", 0);
+  if (rodzaj === "zima" && k.poziom >= 5) wpis(s, g, "🏟", `Długa przerwa zimowa (${odm(Math.round((o.dniUrlopu + o.dniPrzygotowan) / 7), "tydzień", "tygodnie", "tygodni")}) — w styczniu część chłopaków gra w halowych turniejach gminnych, treningi ruszają ${dataSlownie(dataDniaOkresu(o, o.dniUrlopu))}.`, "kalendarz", 0);
   // kontuzjowani — rehabilitacja
   const kontuzjowani = kadraKlubu(s).filter((z) => z.kontuzja > 0);
   if (kontuzjowani.length) wpis(s, g, "🩺", `W rehabilitacji: ${kontuzjowani.slice(0, 6).map((z) => `${nazw(z)}${z.uraz ? ` (${z.uraz.typ})` : ""}`).join(", ")} — urlop spędzą częściowo z fizjoterapeutą.`, "kadra", 0);

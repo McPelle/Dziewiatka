@@ -17,6 +17,7 @@ import { aktywni, daneZpnKadry, kadraSedziow, kolegium, sedziaPoNazwie, wiekSedz
 import { ocenaObserwatora, sredniaSezonu, type OcenaObserwatora } from "./oceny";
 import { DOP_KLASY, NAZWA_KLASY, type KadraSedziow, type SedziaGen } from "./typy";
 import { limitWieku } from "./wiek";
+import { odm } from "../losuj";
 
 const wiad = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); };
 const przec = (x: number) => x.toFixed(2).replace(".", ",");
@@ -53,7 +54,7 @@ export function smaczkiPoMeczu(s: StanGry, w: Wynik, kolejka: number, oc: OcenaO
   const ost = (liga?.terminarz.length ?? 0) - 1;
   const lim = limitWieku(o, k.zpn);
   if (ost >= 0 && kolejka >= ost && lim != null && wiekSedziego(o, s.sezon) >= lim)
-    wiad(s, `👋 Mecz pożegnalny: ${pelne(o)} (${NAZWA_KLASY[o.klasa]}, ${wiekSedziego(o, s.sezon)} lat) kończy karierę — osiąga granicę wieku ${lim} lat. Obie drużyny ustawiły szpaler.`);
+    wiad(s, `👋 Mecz pożegnalny: ${pelne(o)} (${NAZWA_KLASY[o.klasa]}, ${odm(wiekSedziego(o, s.sezon), "rok", "lata", "lat")}) kończy karierę — osiąga granicę wieku ${odm(lim, "roku", "lat", "lat")}. Obie drużyny ustawiły szpaler.`);
 }
 
 /** Extranet kolegium — „sędzia kolejki”: najwyższa ocena obserwatora wśród generowanych sędziów w kolejce Twojej ligi. */

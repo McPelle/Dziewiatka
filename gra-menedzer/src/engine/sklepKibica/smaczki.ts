@@ -42,7 +42,8 @@ export function edycjeSezonu(s: StanGry, st: StanSklepuKibica, dzien: number): s
     const m = pop.wynik === "mistrz";
     const a = edycja(s, st, { id: `ed-${pop.wynik}-${rok}`, kat: "limitowane", nazwa: m ? `Koszulka mistrzowska ${sezTxt(rok - 1)} — edycja limitowana` : `Koszulka „Awans ${rok}” — edycja limitowana`,
       opis: m ? "Złote detale, data zdobycia tytułu na karku, numerowany certyfikat." : "Upamiętnia awans — wynik decydującego meczu na karku, numerowany certyfikat.",
-      koszt: 135, cena: 349, popyt: m ? 22 : 16, koszulka: "edycja", edycja: m ? "retro" : "jubileusz", limit: lk, doDnia: dzien + 240, powod: m ? "mistrzostwo" : "awans", personalizacja: true }, dzien);
+      koszt: 135, cena: 349, popyt: m ? 22 : 16, koszulka: "edycja", edycja: m ? "retro" : "jubileusz", limit: lk, doDnia: dzien + 240, powod: m ? "mistrzostwo" : "awans", personalizacja: true,
+      projekt: m ? { kolnierz: "polo", kolorKolnierza: "#c9a227", mankiety: ["#c9a227"], napisKark: `MISTRZ ${rok}` } : { mankiety: ["#ffffff"], napisKark: `AWANS ${rok}` } }, dzien);
     const b = edycja(s, st, { id: `ed-szal-${pop.wynik}-${rok}`, kat: "limitowane", nazwa: m ? `Szalik mistrzowski ${sezTxt(rok - 1)}` : `Szalik „Awans ${rok}”`,
       opis: "Szalik okolicznościowy z datą i wynikiem — rozchodzi się na fecie i pierwszych meczach.", koszt: 18, cena: 69, popyt: m ? 40 : 30, limit: lk * 2, doDnia: dzien + 300, powod: m ? "mistrzostwo" : "awans" }, dzien);
     if (a || b) out.push(`⭐ Sklep kibica: edycja limitowana na ${m ? "mistrzostwo" : "awans"} — ${[a?.nazwa, b?.nazwa].filter(Boolean).join(" i ")}.`);
@@ -58,7 +59,8 @@ export function edycjeSezonu(s: StanGry, st: StanSklepuKibica, dzien: number): s
     const lat = rok + 1 - zal;
     if (lat > 0 && (lat % 25 === 0 || lat >= 50 && lat % 10 === 0)) {
       const j1 = edycja(s, st, { id: `ed-jub-${lat}`, kat: "limitowane", nazwa: `Koszulka jubileuszowa ${lat}-lecia ${k.nazwa}`, opis: `Herb w złotym wieńcu z latami ${zal}–${rok + 1}, krój z kołnierzykiem.`,
-        koszt: 130, cena: 329, popyt: 14, koszulka: "edycja", edycja: "jubileusz", limit: lk, doDnia: dzien + 365, powod: `${lat} lat klubu`, personalizacja: true }, dzien);
+        koszt: 130, cena: 329, popyt: 14, koszulka: "edycja", edycja: "jubileusz", limit: lk, doDnia: dzien + 365, powod: `${lat} lat klubu`, personalizacja: true,
+        projekt: { kolnierz: "polo", herbJubileuszowy: { od: zal, do: rok + 1, kolor: "#c9a227" }, napisKark: `${zal}–${rok + 1}` } }, dzien);
       edycja(s, st, { id: `ed-jub-album-${lat}`, kat: "limitowane", nazwa: `Album „${lat} lat ${k.nazwa}”`, opis: "Księga jubileuszowa — wszystkie sezony, legendy i zdjęcia z archiwum kibiców.", koszt: 40, cena: 149, popyt: 8, limit: lk, doDnia: dzien + 365, powod: "jubileusz", meczowy: 0.2 }, dzien);
       edycja(s, st, { id: `ed-jub-szal-${lat}`, kat: "limitowane", nazwa: `Szalik ${lat}-lecia`, opis: `Lata ${zal}–${rok + 1} i herb jubileuszowy.`, koszt: 18, cena: 69, popyt: 20, limit: lk * 2, doDnia: dzien + 365, powod: "jubileusz" }, dzien);
       if (j1) out.push(`🎂 ${lat} lat klubu! Sklep kibica przygotował kolekcję jubileuszową: koszulka, szalik i album.`);

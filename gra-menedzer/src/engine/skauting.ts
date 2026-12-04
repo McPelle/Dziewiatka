@@ -170,7 +170,7 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   const doAkademii = z.wiek <= 19; // U-19 (rocznikowo do 19 lat) — miejsce w akademii, nie w kadrze pierwszego zespołu
   const ileJun = (moj.juniorzy ?? []).filter((id) => s.zawodnicy[id]).length;
   if (doAkademii && ileJun >= LIMIT_JUNIOROW) return `Akademia jest pełna (${ileJun}/${LIMIT_JUNIOROW}) — zwolnij lub promuj juniora, żeby zrobić miejsce.`;
-  if (!doAkademii && moj.zawodnicy.length >= 26) return `Ma już ${z.wiek} lat — nie może trafić do akademii (U-19), a kadra pierwszego zespołu jest pełna (max 26).`;
+  if (!doAkademii && moj.zawodnicy.length >= 26) return `Ma już ${odm(z.wiek, "rok", "lata", "lat")} — nie może trafić do akademii (U-19), a kadra pierwszego zespołu jest pełna (max 26).`;
   const minW = !z.kraj || z.kraj === "Polska" ? 0 : wiekMinimalny(z); // Polak — rejestracja amatorska w akademii w każdym wieku (kontrakt zawodowy od 15 lat)
   if (z.wiek < minW) {
     const powod = !z.kraj ? "przepisy PZPN (pierwszy kontrakt od 15 lat)" : narodowoscKraju(z.kraj)?.ue ? "(UE: od 16 lat)" : "(spoza UE: od 18 lat)";

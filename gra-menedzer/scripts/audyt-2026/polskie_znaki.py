@@ -3,7 +3,9 @@
 Kadry z Transfermarkt bywają bez ogonków („Michal Nalepa”, „Dominik Hladun”). Źródło poprawnej pisowni: artykuły
 klubów w polskiej Wikipedii (API MediaWiki, uczciwy User-Agent, pamięć podręczna, odstęp 1 s). Zmiana tylko gdy
 pełne imię i nazwisko po zdjęciu znaków jest IDENTYCZNE z nazwą z artykułu klubu (albo imię z listy polskich imion).
-Użycie: python3 scripts/audyt-2026/polskie_znaki.py [--zapisz]   (bez --zapisz: tylko raport)
+Drugie źródło (gdy Wikipedia odpowiada 429): strony meczów/lig 90minut.pl zapisane wcześniej w pamięci podręcznej
+(`--90minut KATALOG[,KATALOG]` — linki „wystepy.php”/„kariera.php” mają pełne imię i nazwisko z polskimi znakami).
+Użycie: python3 scripts/audyt-2026/polskie_znaki.py [--zapisz] [--bez-wiki] [--90minut KATALOG]   (bez --zapisz: tylko raport)
 """
 import json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
@@ -49,15 +51,39 @@ IMIONA = {"Michal": "Michał", "Przemyslaw": "Przemysław", "Rafal": "Rafał", "
           "Radoslaw": "Radosław", "Wladyslaw": "Władysław", "Boleslaw": "Bolesław", "Zdzislaw": "Zdzisław", "Wieslaw": "Wiesław", "Mikolaj": "Mikołaj",
           "Lucjan": "Lucjan", "Zbigniew": "Zbigniew", "Maciej": "Maciej", "Grzegorz": "Grzegorz", "Witold": "Witold", "Bogdan": "Bogdan"}
 
+def nazwy_90minut(katalogi):
+    import glob
+    out = {}
+    for kat in katalogi:
+        for f in glob.glob(os.path.join(kat, "**", "*"), recursive=True):
+            if not (f.endswith(".gz") or ".htm" in f):
+                continue
+            try:
+                import gzip
+                surowe = gzip.open(f).read() if f.endswith(".gz") else open(f, "rb").read()
+            except OSError:
+                continue
+            try:
+                tekst = surowe.decode("utf-8")
+            except UnicodeDecodeError:
+                tekst = surowe.decode("iso-8859-2", errors="ignore")
+            for n in re.findall(r'(?:wystepy|kariera)\.php\?id=\d+[^"]*"[^>]*>(?:\(\d+\) )?([^<(]{3,60})</a>', tekst):
+                n = " ".join(n.split())
+                if " " in n:
+                    out.setdefault(fold(n), set()).add(n)
+    return out
+
 def main():
     zapisz = "--zapisz" in sys.argv
+    bez_wiki = "--bez-wiki" in sys.argv
+    n90 = nazwy_90minut(sys.argv[sys.argv.index("--90minut") + 1].split(",")) if "--90minut" in sys.argv else {}
     d = json.load(open(PLIK, encoding="utf-8"))
     zmiany = []
     for klub, kadra in d.items():
-        tyt, tekst = artykul(klub)
+        tyt, tekst = (None, "") if bez_wiki else artykul(klub)
         # nazwy osób z linków i tabel: dwa-trzy słowa z wielkiej litery
         nazwy = set(re.findall(r"[A-ZĄĆĘŁŃÓŚŹŻ][\wąćęłńóśźżÀ-ÿ'-]+(?: [A-ZĄĆĘŁŃÓŚŹŻ][\wąćęłńóśźżÀ-ÿ'-]+){1,2}", tekst))
-        po_fold = {}
+        po_fold = {k: set(v) for k, v in n90.items()}
         for n in nazwy:
             po_fold.setdefault(fold(n), set()).add(n)
         for z in kadra:

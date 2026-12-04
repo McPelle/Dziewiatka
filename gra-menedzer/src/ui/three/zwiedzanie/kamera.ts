@@ -172,7 +172,7 @@ export class KameraZwiedzania {
     else if (this.wskazniki.size === 1) this.pan = [...this.wskazniki.values()][0].przycisk === 2; // po szczypaniu jeden palec znów obraca
     if (!anul && bylo === 1 && e.pointerType !== "mouse" && this.przesuniecie < 12 && e.timeStamp - this.tDol < 300) {
       const n = e.timeStamp;
-      if (n - this.ostStuk.t < 330 && Math.hypot(e.clientX - this.ostStuk.x, e.clientY - this.ostStuk.y) < 30) { this.podwojne(e.clientX, e.clientY); this.ostStuk.t = 0; }
+      if (n - this.ostStuk.t < 420 && Math.hypot(e.clientX - this.ostStuk.x, e.clientY - this.ostStuk.y) < 30) { this.podwojne(e.clientX, e.clientY); this.ostStuk.t = 0; }
       else this.ostStuk = { t: n, x: e.clientX, y: e.clientY };
     }
     if (performance.now() - this.ostRuch > 80) { this.vAz = this.vEl = 0; this.vPan.set(0, 0, 0); } // palec zatrzymany przed puszczeniem — bez inercji

@@ -22,6 +22,11 @@ z `src/ui/three/glos.ts`.
    spiker przez nagłośnienie z pogłosem stadionu, dziennikarz neutralnie, kibice chórem (kilka przesuniętych kopii).
 5. **DSP** (`przetwarzanie.ts`): YIN → TD-PSOLA (wysokość i formanty osobno), intonacja, jitter/shimmer, barwa, pogłos,
    limiter. Wszystko w Web Workerze (`worker.ts` → `workerKod.ts`), strumieniowo frazami.
+   **Bez szelestu**: nigdzie nie dodajemy szumu (chrypka = nasycenie + jitter/shimmer + EQ, oddech = spadek widma),
+   kompresja krzyku nie podbija ciszy, potem usunięcie DC, dolnoprzepustowy 9,5 kHz i bramka szumów (cisza między
+   słowami = cyfrowa cisza), łagodne wejście/wyjście fraz. Worker przepróbkowuje sam (sinc, Kaiser) do częstotliwości
+   AudioContext urządzenia — Safari przepróbkowuje bufory 22 kHz liniowo, a to daje aliasy (syk) ok. −18 dB.
+   Pomiar: tester wypisuje szum w pauzach (dBFS) każdej próbki i aliasy przepróbkowania.
 6. **Silnik** (`silnik.ts`, leniwy kawałek): kolejka jak speechSynthesis, `przerwij`, pamięć gotowych kwestii (LRU),
    przyciszanie trybun, pomijanie zaległych kwestii komentatora (mecz nie czeka na głos).
 7. **Fallback**: bez pobranych modeli (lub gdy przeglądarka nie obsługuje WASM/Worker/Cache) gra mówi głosem

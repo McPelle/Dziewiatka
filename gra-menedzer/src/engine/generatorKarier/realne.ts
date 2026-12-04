@@ -7,8 +7,16 @@ import type { WpisKariery, Zawodnik } from "../types";
 import { naprawKariere } from "./sciezka";
 
 export const kluczRealny = (imie: string, nazwisko: string, dataUr?: string) => `${imie} ${nazwisko}|${dataUr ?? ""}`;
+// Audyt 2026: nazwiska w kadrach odzyskały polskie znaki („Hladun” → „Hładun”), a baza karier bywa zapisana bez ogonków —
+// zapasowe dopasowanie po kluczu bez znaków diakrytycznych (ta sama data urodzenia).
+const bezZnakow = (t: string) => t.replace(/ł/g, "l").replace(/Ł/g, "L").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+let _poFold: Map<string, KarieraRealna> | null = null;
 export function karieraRealnaDane(imie: string, nazwisko: string, dataUr?: string): KarieraRealna | undefined {
-  return dataUr ? KARIERY_REALNE[kluczRealny(imie, nazwisko, dataUr)] : undefined;
+  if (!dataUr) return undefined;
+  const k = kluczRealny(imie, nazwisko, dataUr);
+  const d = KARIERY_REALNE[k]; if (d) return d;
+  if (!_poFold) { _poFold = new Map(); for (const [kl, v] of Object.entries(KARIERY_REALNE)) { const f = bezZnakow(kl); if (!_poFold.has(f)) _poFold.set(f, v); } }
+  return _poFold.get(bezZnakow(k));
 }
 /** Wersja bazy — zmiana danych wymusza odświeżenie historii w starych zapisach (swiat.ts → odswiezKarieryRealne). */
 export const WERSJA_KARIER_REALNYCH = 3_000_000 + Object.keys(KARIERY_REALNE).length;

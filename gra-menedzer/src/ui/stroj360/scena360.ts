@@ -144,7 +144,7 @@ export class Widok360 {
     host.style.cursor = "grab";
     this.scena.add(this.obrotnica);
     // oświetlenie studyjne: klucz z lewej-góry (rzuca cień), wypełnienie z prawej, kontra od tyłu (obrys tkaniny), półsfera
-    const kl = new THREE.DirectionalLight(0xfff4e6, 2.2); kl.position.set(-0.9, 4.2, 1.3); // wysoko i blisko osi: krótki cień pod postacią (bez „ściany” cienia za nią) kl.castShadow = true;
+    const kl = new THREE.DirectionalLight(0xfff4e6, 2.2); kl.position.set(-0.9, 4.2, 1.3); kl.castShadow = true; // wysoko i blisko osi: krótki cień pod postacią (bez „ściany” cienia za nią)
     kl.shadow.mapSize.set(1024, 1024); kl.shadow.camera.left = -1.1; kl.shadow.camera.right = 1.1; kl.shadow.camera.top = 2.2; kl.shadow.camera.bottom = -0.4; kl.shadow.camera.near = 0.5; kl.shadow.camera.far = 8; kl.shadow.bias = -0.0008; kl.shadow.normalBias = 0.02; kl.shadow.radius = 4;
     this.scena.add(kl); this.scena.add(kl.target); kl.target.position.set(0, 0.9, 0); this.klucz = kl;
     const sw = (x: number, y: number, z: number, c: number, i: number) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); this.scena.add(l); };
@@ -194,7 +194,10 @@ export class Widok360 {
     const okModel = await ladujModelPilkarza();
     if (this.zniszczony || nr !== this.wersja) return false;
     const p = projektZOpcji(k.stroj);
-    const mobilny = typeof navigator !== "undefined" && ((navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+    // iOS/iPadOS nie podaje deviceMemory — rozpoznanie po platformie (Safari na iPhonie ma ciasny limit pamięci WebGL)
+    const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { deviceMemory?: number }) : null;
+    const ios = !!nav && (/iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === "MacIntel" && (nav.maxTouchPoints ?? 0) > 1));
+    const mobilny = !!nav && (ios || (nav.deviceMemory ?? 8) <= 4);
     const R = this.o.pelny && !mobilny ? 1024 : 768;
     const plotno = document.createElement("canvas"), plotnoR = document.createElement("canvas");
     try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR); } catch { /* projekt z kolorów */ }

@@ -104,6 +104,7 @@ interface Plan {
   ogon?: { n: number; dl: number; kol: number; szer: number; rozrzut: number; skret: number; czest: number; warkocz?: boolean };
   kok?: { srodek: V; r: number; n: number };
   odstep?: number; // odstęp od skóry (objętość)
+  /** minimalna maska korzenia (krótkie fryzury: bez kart na samej linii włosów — tam wystarczą włosy malowane) */ minMaska?: number;
 }
 const GORA: V = [0, 1, 0], TYL: V = [0, 0, -1], PRZOD: V = [0, 0, 1];
 const el = (u: V) => Math.asin(Math.max(-1, Math.min(1, u[1])));
@@ -113,7 +114,7 @@ const bokG = (u: V) => ss(0.35, 0.8, Math.abs(u[0])) * (1 - ss(0.5, 0.95, u[1]))
 function plan(styl: StylKart, dl: number): Plan {
   const prosto = (q: V, u: V, i: number, kier: V, graw: number): V => norm(add(stycz(kier, u), [0, -1, 0], graw * i));
   switch (styl) {
-    case "krotkie": return { gestosc: 15000, odstep: 0.0012,
+    case "krotkie": return { gestosc: 15000, odstep: 0.0012, minMaska: 0.6,
       pasmo: (q, u, r) => ({ dl: (0.01 + r() * 0.004) * dl * (1 - bokG(u) * 0.55), seg: 3, szer: 0.007, kol: KOL.cienkie, lift: 0.15, skret: 0.0004, czest: 2, grawit: 0 }),
       pole: (q, u) => norm(add(stycz(TYL, u), stycz(PRZOD, u), przodG(u) * 0.9)) };
     case "boki": return { gestosc: 15000, odstep: 0.0015,
@@ -142,23 +143,24 @@ function plan(styl: StylKart, dl: number): Plan {
       pole: (q, u, i, s) => norm(add(stycz(add([Math.sign(s[0]) * 0.6, 0, -0.5], [0, 0, 0]), u), [0, -1, 0], 0.4 + i * 2)) };
     case "dlugie": case "fale": case "krecone": { const fale = styl === "fale", kr = styl === "krecone"; return { gestosc: 16000, odstep: 0.0025,
       pasmo: (q, u, r) => ({ dl: (kr ? 0.17 : 0.24) * dl * (0.85 + r() * 0.3), seg: kr ? 12 : 11, szer: 0.012, kol: kr ? KOL.loki : fale ? KOL.fale : KOL.cienkie, lift: 0.25, skret: kr ? 0.009 : fale ? 0.006 : 0.0012, czest: kr ? 7 : fale ? 3 : 1, grawit: 1.1 }),
-      pole: (q, u, i, s) => { const bok = s[0] >= 0.004 ? 1 : s[0] <= -0.004 ? -1 : 0; return norm(add(stycz(add([bok, 0, 0], TYL, 0.35), u), [0, -1, 0], 0.5 + i * 3)); } }; }
+      // przedziałek na środku: każde pasmo zaczesane w swoją stronę (przód mocniej w bok — bez „grzebienia” na czole), grawitacja dopiero dalej od nasady
+      pole: (q, u, i, s) => { const bok = s[0] >= 0 ? 1 : -1, pz = przodG(norm(s)); const bk = bok * (1 + 2.5 * pz) * (1 - ss(0.12, 0.45, i) * 0.9); return norm(add(stycz(add([bk, 0, 0], TYL, 0.35), u), [0, -1, 0], 0.15 + ss(0.1, 0.5, i) * 3.2)); } }; }
     case "bob": case "bobPodw": { const podw = styl === "bobPodw"; return { gestosc: 16000, odstep: 0.003,
       pasmo: (q, u, r) => ({ dl: Math.max(0.025, Math.min(0.16, q[1] + C[1] + 0.112 + r() * 0.012)) * 1.12 * dl, seg: 9, szer: 0.012, kol: podw ? KOL.fale : KOL.cienkie, lift: 0.25, skret: 0.001, czest: 1, grawit: 1.0 }),
-      pole: (q, u, i, s) => { const bok = s[0] >= 0.003 ? 1 : s[0] <= -0.003 ? -1 : 0; const d = norm(add(stycz(add([bok, 0, 0], TYL, 0.2), u), [0, -1, 0], 0.4 + i * 3));
+      pole: (q, u, i, s) => { const bok = s[0] >= 0 ? 1 : -1, pz = przodG(norm(s)); const d = norm(add(stycz(add([bok * (1 + 2.5 * pz) * (1 - ss(0.12, 0.45, i) * 0.9), 0, 0], TYL, 0.2), u), [0, -1, 0], 0.12 + ss(0.1, 0.5, i) * 3));
         return podw && i > 0.75 ? norm(add(d, mul(u, -1), (i - 0.75) * 5)) : d; } }; }
     case "pixie": return { gestosc: 16000, odstep: 0.0022,
       pasmo: (q, u, r) => ({ dl: (0.035 + r() * 0.015) * dl * (1 - bokG(u) * 0.5), seg: 5, szer: 0.008, kol: KOL.pasma, lift: 0.3, skret: 0.002, czest: 2, grawit: 0.3 }),
       pole: (q, u, i) => prosto(q, u, i, add(add(PRZOD, [0.6, 0, 0]), [0, -0.3, 0]), 0.5) };
     case "kucyk": case "warkocz": { const W = styl === "warkocz"; const T: V = W ? [0, -0.03, -0.172] : [0, 0.045, -0.178];
       return { gestosc: 16000, odstep: 0.0015, wiaz: T,
-        pasmo: (q, u, r) => ({ dl: 0.3, seg: 10, szer: 0.011, kol: KOL.cienkie, lift: 0.1, skret: 0.0006, czest: 1, grawit: 0 }),
+        pasmo: (q, u, r) => ({ dl: 0.26, seg: 18, szer: 0.011, kol: KOL.cienkie, lift: 0.05, skret: 0.0004, czest: 1, grawit: 0 }),
         pole: (q, u, i, s) => { const d = sub(T, add(C, q)); return len(d) < 0.035 ? norm(d) : norm(add(stycz(d, u), d, 0.15)); },
         ogon: W ? { n: 3, dl: 0.26 * dl, kol: KOL.warkocz, szer: 0.016, rozrzut: 0.006, skret: 0.006, czest: 14, warkocz: true }
           : { n: 70, dl: 0.2 * dl, kol: KOL.cienkie, szer: 0.011, rozrzut: 0.012, skret: 0.002, czest: 2 } }; }
     case "kok": case "kokM": { const M = styl === "kokM"; const T: V = M ? [0, 0.085, -0.155] : [0, 0.07, -0.175];
       return { gestosc: M ? 13000 : 16000, odstep: 0.0015, wiaz: T,
-        pasmo: (q, u, r) => { if (M && Math.abs(u[0]) > 0.75 && u[1] < 0.2) return { dl: 0.008 * dl, seg: 2, szer: 0.006, kol: KOL.cienkie, lift: 0.3, skret: 0, czest: 1, grawit: 0 }; return { dl: 0.3, seg: 10, szer: 0.011, kol: KOL.cienkie, lift: 0.1, skret: 0.0006, czest: 1, grawit: 0 }; },
+        pasmo: (q, u, r) => { if (M && Math.abs(u[0]) > 0.75 && u[1] < 0.2) return { dl: 0.008 * dl, seg: 2, szer: 0.006, kol: KOL.cienkie, lift: 0.3, skret: 0, czest: 1, grawit: 0 }; return { dl: 0.26, seg: 18, szer: 0.011, kol: KOL.cienkie, lift: 0.05, skret: 0.0004, czest: 1, grawit: 0 }; },
         pole: (q, u, i, s) => { const d = sub(T, add(C, q)); return len(d) < 0.035 ? norm(d) : norm(add(stycz(d, u), d, 0.15)); },
         kok: { srodek: add(T, M ? [0, 0.012, -0.012] : [0, 0.008, -0.018]), r: M ? 0.021 : 0.029, n: M ? 70 : 110 } }; }
   }
@@ -217,7 +219,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
     for (let k = 0; k < ile; k++) {
       let w1 = r(), w2 = r(); if (w1 + w2 > 1) { w1 = 1 - w1; w2 = 1 - w2; } const w0 = 1 - w1 - w2;
       const p = add(add(mul(A, w0), Bv, w1), Cv, w2);
-      const m = o.maska(p[0], p[1], p[2]); if (m < 0.12 || r() > 0.35 + m) continue;
+      const m = o.maska(p[0], p[1], p[2]); if (m < Math.max(0.12, P.minMaska ?? 0) || r() > 0.35 + m) continue;
       const nn = norm([N[a * 3] * w0 + N[b * 3] * w1 + N[c * 3] * w2, N[a * 3 + 1] * w0 + N[b * 3 + 1] * w1 + N[c * 3 + 1] * w2, N[a * 3 + 2] * w0 + N[b * 3 + 2] * w1 + N[c * 3 + 2] * w2]);
       const u = norm(add(norm(sub(p, C)), nn)); const q = sub(p, C);
       const ps = P.pasmo(q, u, r); if (!ps || ps.dl < 0.003) continue;
