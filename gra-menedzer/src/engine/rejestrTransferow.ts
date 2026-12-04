@@ -2,7 +2,6 @@
 // (kupno, wolny transfer, wypożyczenie, powrót z wypożyczenia, klauzula, Bosman, rozwiązanie umowy, akademia, testy…) i za ile.
 // Pełna historia bez limitów; zapis zwięzły (krotki + słownik nazw klubów), żeby zapis gry był mały i szybki.
 import type { StanGry, Zawodnik } from "./types";
-import { imieINazwisko } from "./odmiana";
 
 export type TypTransferu =
   | "kupno" | "wolny" | "wypozyczenie" | "powrot" | "klauzula" | "bosman" | "koniec" | "rozwiazanie"
@@ -105,7 +104,7 @@ export function zapiszTransfer(s: StanGry, z: Zawodnik | undefined, od: string |
   const mk = s.kluby?.[s.mojKlub]; const n = s.ligi?.[(mk?.poziom ?? 1) - 1]?.terminarz?.length ?? s.ligi?.[0]?.terminarz?.length ?? 34; // SIL-025: kolejki ligi gracza (wg nich biegnie s.kolejka)
   const o: "L" | "Z" = s.okres?.rodzaj === "zima" || (!s.okres && s.kolejka > 0 && s.kolejka >= Math.floor(n / 2) && !s.koniecSezonu) ? "Z" : "L";
   const d = s.okres ? "okres przygotowawczy" : s.koniecSezonu ? "po sezonie" : `${Math.min(n, s.kolejka + 1)}. kolejka`;
-  dopisz(s, rej(s), { s: s.sezon, o, d, z: z.id, n: `${imieINazwisko(z)}`, p: z.poz, w: z.wiek, u: Math.floor(z.umiej), od, do: doK, t, k });
+  dopisz(s, rej(s), { s: s.sezon, o, d, z: z.id, n: `${z.imie} ${z.nazwisko}`, p: z.poz, w: z.wiek, u: Math.floor(z.umiej), od, do: doK, t, k });
 }
 
 /** Transfery klubu w sezonie: przychodzący i odchodzący (wg nazwy klubu — także dla klubów, które zmieniły ligę). */
@@ -131,7 +130,7 @@ export function zasiejRejestr(s: StanGry): void {
       if (!z || k.length < 2) continue;
       const ost = k[k.length - 1], pop = k[k.length - 2];
       if (ost.od !== s.sezon || !pop?.klub || pop.klub === ost.klub) continue;
-      dopisz(s, r, { s: s.sezon, o: "L", d: "lato (przed startem gry)", z: z.id, n: `${imieINazwisko(z)}`, p: z.poz, w: z.wiek, u: Math.floor(z.umiej), od: pop.klub, do: kl.nazwa, t: ost.wypozyczenie ? "wypozyczenie" : "transfer" });
+      dopisz(s, r, { s: s.sezon, o: "L", d: "lato (przed startem gry)", z: z.id, n: `${z.imie} ${z.nazwisko}`, p: z.poz, w: z.wiek, u: Math.floor(z.umiej), od: pop.klub, do: kl.nazwa, t: ost.wypozyczenie ? "wypozyczenie" : "transfer" });
     }
   }
 }

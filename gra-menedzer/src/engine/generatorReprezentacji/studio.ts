@@ -177,7 +177,7 @@ function powolaj(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, cichy: boo
   const rywale = mecze.map((m) => (m.dom === "Polska" ? m.gosc : m.dom));
   const moi = powolani.filter((p) => !p.rez && s.zawodnicy[p.id]?.klubId === s.mojKlub);
   for (const p of moi) { const z = s.zawodnicy[p.id]; z.morale = Math.min(100, z.morale + 6); z.reprezentant = def.nazwa; }
-  const nazw = (id: string) => { const z = s.zawodnicy[id]; if (z) return `${imieINazwisko(z)}`; const p = st.poza[id]; return p ? `${imieINazwisko(p)}` : id; };
+  const nazw = (id: string) => { const z = s.zawodnicy[id]; if (z) return `${z.imie} ${z.nazwisko}`; const p = st.poza[id]; return p ? `${p.imie} ${p.nazwisko}` : id; };
   if (zg.kat === "A") {
     const nowi = powolani.filter((p) => !p.rez && !((s.zawodnicy[p.id]?.kadraStat?.mecze ?? 0) > 0 || (st.poza[p.id]?.czapki.A?.[0] ?? 0) > 0)).map((p) => nazw(p.id));
     wiadR(s, st, `📋 ${selekcjoner(st, "A")} ogłosił powołania na ${rywale.length ? `mecze ${listaRywali(rywale)}` : "zgrupowanie"} (${dataKrotko(zg.od)}–${dataKrotko(zg.do)}): ${powolani.filter((p) => !p.rez).length} zawodników${nowi.length ? `, nowi w kadrze: ${nowi.slice(0, 3).join(", ")}` : ""}.${moi.length ? ` Z Twojego klubu: ${moi.map((p) => nazw(p.id)).join(", ")}!` : ""}`, true);

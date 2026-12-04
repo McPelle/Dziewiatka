@@ -181,7 +181,7 @@ export function tydzienKart(s: StanGry): string[] {
       const z = s.zawodnicy[g.id]; if (!z) continue;
       dodajKarte(s, snapshot(s, z, "kolejki", `Kolejka ${xi.kolejka} · ocena ${g.ocena.toFixed(1)}`, nrKolejki));
     }
-    if (nasi.length) out.push(`🃏 Karty „Zawodnik Kolejki”: ${nasi.map((g) => `${imieINazwisko(g)}`).join(", ")} — nowe karty w albumie!`);
+    if (nasi.length) out.push(`🃏 Karty „Zawodnik Kolejki”: ${nasi.map((g) => `${g.imie} ${g.nazwisko}`).join(", ")} — nowe karty w albumie!`);
   }
 
   // 2) Zawodnik Miesiąca — z komunikatu silnika (sezon.ts → zawodnikMiesiaca) z tej kolejki

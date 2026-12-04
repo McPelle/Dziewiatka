@@ -4,7 +4,7 @@ export * from "./typy";
 export { ROLE, DEF, ATR, NAZWA_GRUPY, nazwaRoli, nazwaKw, licencjaZKw, Z_RDZENIA, type DefRoli, type Zadanie } from "./role";
 export { obsadaSzczebla, funkcjeLaczone, obowiazkiTrenera, wymogiPersonelu, karaPersonelu, type WymogPersonelu } from "./obsada";
 export { nowyCzlonek, charakterCzlonka, poziomZAtr, sredniaAtr, pensjaRoli, kontekstKlubu } from "./osoby";
-export { stanPersonelu, personelOdczyt, synchronizuj, przelicz, jakosc, pelniona, licencjaWazna, wymaganaTrenera, zLicencjaPierwszego, ustawPersonel, personelAktywny, rdzenRoli } from "./stan";
+export { migrujPersonel, stanPersonelu, personelOdczyt, synchronizuj, przelicz, jakosc, pelniona, licencjaWazna, wymaganaTrenera, zLicencjaPierwszego, ustawPersonel, personelAktywny, rdzenRoli } from "./stan";
 export { rynekRoli, negocjuj, zatrudnij, zwolnij, przedluz, przydzielZadanie, kursDla, wyslijNaKurs, ustawFiguranta, odprawa, roleDoObsadzenia, LIMIT_ROLI, type WynikNegocjacji, type OfertaKursu } from "./zarzadzanie";
 export { dzienSztabu, odpowiedzSztabu } from "./zycie";
 export { personelNowySezon } from "./nowySezon";

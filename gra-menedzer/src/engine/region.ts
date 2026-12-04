@@ -94,7 +94,7 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
     const kand = kadraMoja(s).filter((x) => x.kontraktTyp === "amator" || k.poziom >= 6).sort((a, b) => b.umiej - a.umiej);
     const pow = kand.slice(0, k.poziom === 5 ? 2 : 1).filter(() => szansa(0.55));
     for (const p of pow) { p.morale = Math.min(100, p.morale + 8); p.kondycja = Math.max(50, p.kondycja - 8); }
-    if (pow.length) out.push(`🇪🇺 Reprezentacja ${z.dop} amatorów (eliminacje krajowe Pucharu Regionów UEFA) powołuje: ${pow.map((p) => `${imieINazwisko(p)}`).join(", ")}. Wyróżnienie dla klubu — ale zawodnicy wrócą zmęczeni.`);
+    if (pow.length) out.push(`🇪🇺 Reprezentacja ${z.dop} amatorów (eliminacje krajowe Pucharu Regionów UEFA) powołuje: ${pow.map((p) => `${p.imie} ${p.nazwisko}`).join(", ")}. Wyróżnienie dla klubu — ale zawodnicy wrócą zmęczeni.`);
   }
 
   // 5) Program „KLUB" (MSiT): wniosek zimą, decyzja wiosną — dla klubów amatorskich i półzawodowych.

@@ -165,7 +165,7 @@ const SZABLONY: Szablon[] = [
         let p: ReturnType<typeof profilPoza> | null = null;
         try { p = profilPoza(L.s, z, c.data); } catch { p = null; }
         if (!p) continue;
-        const kto = `${imieINazwisko(z)}`;
+        const kto = `${z.imie} ${z.nazwisko}`;
         if (p.zmiany) return { tekst: `${kto}${p.fach ? ` (${p.fach})` : ""} ${los.z([`ma w tym tygodniu drugą zmianę — ${wDzien(c.dzienTyg + 1)} dojedzie na trening spóźniony o godzinę`, "dostał nocki w zakładzie — prosi o indywidualny plan na siłownię", `zamienił się zmianą z kolegą, żeby zdążyć na mecz`, "pyta, czy sobotni mecz nie mógłby być o 15:00, bo kończy zmianę o 14:00"])}.`, waga: 2 };
         if (p.rolnik && (c.miesiac === 7 || c.miesiac === 8)) return { tekst: `${kto} w żniwach — ${los.z(["kombajn od świtu, na trening dojedzie „jak skończy pole”", "prosi o wolne od czwartkowego treningu", "przyjedzie prosto z pola, w kurzu po pas"])}.` };
         if (p.rolnik && (c.miesiac === 9 || c.miesiac === 10)) return { tekst: `${kto} pomaga przy wykopkach — ${los.z(["trener przymyka oko na spóźnienie", "obiecał być na meczu „choćby po ciemku”", "przywiózł drużynie worek ziemniaków"])}.` };

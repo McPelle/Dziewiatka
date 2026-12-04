@@ -12,7 +12,7 @@
 // • zawodnik, który wraca do klubu (z wypożyczenia lub po latach), najchętniej bierze numer, z którym tu grał;
 // • gdy „jego” numer jest zajęty — polski zwyczaj szatni: dokłada dziesiątkę (9 → 19), dubluje cyfrę (7 → 77), odwraca (17 → 71).
 import type { Klub, StanGry, Zawodnik } from "./types";
-import { dopKlubu, zKlubu, imieINazwisko } from "./odmiana";
+import { dopKlubu, zKlubu } from "./odmiana";
 
 const odm = (n: number, a: string, b: string, c: string) => `${n} ${n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c}`;
 
@@ -74,7 +74,7 @@ export function wybierzNumer(s: StanGry, klub: Klub, z: Zawodnik, prefPoz: numbe
 
 /** Tekst ciekawostki o numerze (null — nic ciekawego: zachował numer albo pierwszy numer w karierze). */
 export function tekstNumeru(z: Pick<Zawodnik, "imie" | "nazwisko">, klub: Pick<Klub, "nazwa" | "poziom">, w: WyborNumeru): string | null {
-  const kto = `${imieINazwisko(z)}`;
+  const kto = `${z.imie} ${z.nazwisko}`;
   if (w.powod === "powrot") return `👕 ${kto} odzyskuje swój dawny numer ${w.numer} — czekał na niego w szatni.`;
   if (w.preferowany == null || w.powod === "zachowal") return null;
   if (w.powod === "komplet") return `👕 ${kto} grał dotąd z „${w.preferowany}”, ale w ${klub.poziom >= 8 ? "A/B-klasie" : "okręgówce"} klub ma jeden komplet z numerami 1–${MAKS_W_KOMPLECIE}. Kierownik drużyny wręcza mu koszulkę z numerem ${w.numer}.`;
@@ -117,7 +117,7 @@ export function ciekawostkaPowrotu(s: StanGry, z: Zawodnik, klubNazwa: string): 
   const wczesniej = kar.filter((w) => w.klub === klubNazwa && w.do != null);
   if (!wczesniej.length) return null;
   const ost = wczesniej[wczesniej.length - 1];
-  const kto = `${imieINazwisko(z)}`;
+  const kto = `${z.imie} ${z.nazwisko}`;
   if (otw && otw.do === null && otw.wypozyczenie) return `🔁 ${kto} wraca z wypożyczenia ${zKlubu(otw.klub)} — od jutra znów w barwach ${dopKlubu(klubNazwa)}.`;
   const lat = Math.max(0, s.sezon - (ost.do ?? s.sezon));
   const wychowanek = z.wychowanek === klubNazwa;

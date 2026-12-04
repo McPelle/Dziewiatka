@@ -5,7 +5,6 @@ import { nowaTozsamosc } from "../osobyGenerowane/osoby";
 import type { Klub, StanGry } from "../types";
 import { szczebelSponsorski } from "./szczebel";
 import type { OsobaSponsora, StanSponsoringu, SzczebelSponsorski } from "./typy";
-import { imieINazwisko } from "../odmiana";
 
 export function stanSponsoringu(s: StanGry): StanSponsoringu {
   const st = s.sponsoring;
@@ -48,7 +47,7 @@ export function osobaSponsora(s: StanGry, klucz: string, firma: string, rola: st
   const jest = st.osoby.find((x) => x.id === id); if (jest) return jest;
   const los = new Los("osoba-sponsora", id);
   const wiek = o.bylyZawodnik ? los.int(38, 66) : los.int(34, 68);
-  const zajete = new Set(st.osoby.map((x) => `${imieINazwisko(x)}`.toLowerCase()));
+  const zajete = new Set(st.osoby.map((x) => `${x.imie} ${x.nazwisko}`.toLowerCase()));
   const t = nowaTozsamosc(s, mojKlub(s), id, { wiek, rola: "sztab", zajete, nazwisko: o.nazwisko });
   const os: OsobaSponsora = { id, imie: t.imie, nazwisko: t.nazwisko, dna: t.dna, rola, firma, bylyZawodnik: o.bylyZawodnik, wiek };
   st.osoby.push(os);

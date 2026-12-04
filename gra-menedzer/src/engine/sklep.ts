@@ -14,7 +14,6 @@ import { barwyKlubu } from "../data/barwy";
 import { jestDerby } from "./derby";
 import { WIDZOWIE } from "./swiat";
 import type { StanGry, Zawodnik } from "./types";
-import { imieINazwisko } from "./odmiana";
 
 export type WzorSzalika = "gladki" | "pasy" | "szachownica" | "polszalik" | "bloki" | "jodelka";
 export type WzorKoszulki = "jednolity" | "pasy" | "rekaw" | "szachownica" | "polowki" | "szarfa";
@@ -277,7 +276,7 @@ function tydzienSklepuStary(s: StanGry): string | null {
       if (Math.random() < 0.25) continue; // bez nazwiska
       let r = Math.random() * suma;
       const wyb = wagi.find((w) => (r -= w.w) <= 0) ?? wagi[0];
-      const e = (ss.zawodnicy[wyb.z.id] ??= { n: `${imieINazwisko(wyb.z)}`, szt: 0 });
+      const e = (ss.zawodnicy[wyb.z.id] ??= { n: `${wyb.z.imie} ${wyb.z.nazwisko}`, szt: 0 });
       e.szt++;
     }
   }

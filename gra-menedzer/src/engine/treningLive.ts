@@ -2,7 +2,6 @@
 // pochwały/upomnienia, wyróżnienie zawodnika (indywidualna uwaga) i intensywność. Rozliczany w raporcie dnia.
 import { szansa, wybierz } from "./losuj";
 import type { Intensywnosc, StanGry, Trening, Zawodnik } from "./types";
-import { imieINazwisko } from "./odmiana";
 
 export type Cwiczenie = "rozruch" | "rozciaganie" | "dziadek" | "podania" | "sprinty" | "strzaly" | "gierka" | "taktyka" | "stale";
 export const CWICZENIA: Record<Cwiczenie, { nazwa: string; ikona: string; opis: string; fokus: Trening[] }> = {
@@ -35,7 +34,7 @@ export function programDnia(fokus: Trening, dzienPrzedMeczem = false): Cwiczenie
   return ["rozruch", "rozciaganie", ...(glowne[fokus] ?? ["dziadek", "gierka"]), "gierka"];
 }
 
-const nz = (z: Zawodnik) => `${imieINazwisko(z)}`;
+const nz = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
 
 /** Losowe zdarzenie podczas bloku ćwiczeń (z decyzją trenera). */
 export function zdarzenieTreningu(s: StanGry, ses: SesjaTreningu, cw: Cwiczenie): ZdarzenieTr | null {

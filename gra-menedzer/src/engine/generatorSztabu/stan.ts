@@ -192,3 +192,12 @@ export function zLicencjaPierwszego(s: StanGry, st: StanPersonelu): CzlonekSztab
   return st.osoby.filter((o) => (o.rola === "asystent" || o.rola === "asystent2") && RANGA[licencjaZKw(o.rola, o.kw)] >= w && licencjaWazna(o, s.sezon));
 }
 export { kwZJakosci, pensjaRoli };
+
+/** Migracja zapisu (ui/zapis.ts): stare zapisy bez personelu — nic (stan powstaje leniwie); uzupełnienie brakujących pól. */
+export function migrujPersonel(s: StanGry): void {
+  const p = s.personel as Partial<StanPersonelu> | undefined;
+  if (!p) return;
+  if (!p.klubId || !Array.isArray(p.osoby)) { s.personel = undefined; return; }
+  p.v ??= 1; p.decyzje ??= []; p.dziennik ??= []; p.typer ??= {}; p.pamiec ??= {}; p.bonus ??= {}; p.kosztKolejki ??= 0; p.brakiLicencji ??= [];
+  for (const o of p.osoby) { o.atr ??= {}; o.smaczki ??= []; o.zadowolenie ??= 60; o.relacjaTrener ??= 50; o.urodziny ??= "01.01"; o.od ??= s.sezon; o.forma ??= "zlecenie"; o.kw ??= 0; }
+}

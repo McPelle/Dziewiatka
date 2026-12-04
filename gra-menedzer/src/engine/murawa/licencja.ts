@@ -61,19 +61,22 @@ export function ocenaPoMeczu(st: StanMurawy, poziom: number, nr: number, ziarno:
   const los = u(ziarno, nr, 401);
   const ocena = ocenaZJakosci(j, los);
   const uwagi: string[] = [];
-  if (bramkoweMapy(st.mapa) < 0.55) uwagi.push("łyse pola bramkowe");
-  if (sredniaMapy(st.mapa) < 0.7) uwagi.push("liczne ubytki darni");
+  const szt = st.nawierzchnia === "sztuczna";
+  if (!szt && bramkoweMapy(st.mapa) < 0.55) uwagi.push("łyse pola bramkowe");
+  if (!szt && sredniaMapy(st.mapa) < 0.7) uwagi.push("liczne ubytki darni");
+  if (szt && st.pamiec.ostatniNr - st.polozona > 365 * 8) uwagi.push("wytarte, zbite włókna sztucznej trawy");
+  if (szt && st.certyfikat && st.certyfikat.doNr < nr) uwagi.push("brak aktualnego certyfikatu nawierzchni");
   if (st.rownosc < 0.72) uwagi.push("nierówna płyta — piłka podskakuje");
-  if (st.kretowiska > 3) uwagi.push(`${st.kretowiska} kretowisk przy linii`);
+  if (!szt && st.kretowiska > 3) uwagi.push(`${st.kretowiska} kretowisk przy linii`);
   if (st.choroba && st.choroba.nasilenie > 0.2) uwagi.push("plamy po chorobie grzybowej");
-  if (st.wysokosc > wysokoscSzczebla(poziom)[2] + 8) uwagi.push(`za wysoka trawa (${Math.round(st.wysokosc)} mm)`);
+  if (!szt && st.wysokosc > wysokoscSzczebla(poziom)[2] + 8) uwagi.push(`za wysoka trawa (${Math.round(st.wysokosc)} mm)`);
   if (st.zamarznieta) uwagi.push("zmarznięta, twarda płyta");
   if (st.snieg > 1) uwagi.push("resztki śniegu na płycie");
-  if (st.chwasty > 0.3) uwagi.push("koniczyna i chwasty");
+  if (!szt && st.chwasty > 0.3) uwagi.push("koniczyna i chwasty");
   const [k0, k1] = wymogiSzczebla(poziom).kara;
   const kara = (poziom <= 3 && ocena <= 2.5) || (uefa && ocena <= 3) ? Math.round((k0 + (k1 - k0) * (3 - Math.min(3, ocena)) / 2) / 500) * 500 : 0;
   const kto: KontrolaPrzedMeczem["kto"] = uefa ? "uefa" : poziom <= 3 ? "delegat" : poziom <= 6 ? "zpn" : "sedzia";
-  const tekst = `${uefa ? "Delegat UEFA" : poziom <= 3 ? "Sędzia i delegat" : "Sędzia"} ocenili przygotowanie boiska na ${String(ocena).replace(".", ",")} w skali 1–6${uwagi.length ? ` (uwagi: ${uwagi.join(", ")})` : " — bez uwag"}.`;
+  const tekst = `${uefa ? "Delegat UEFA ocenił" : poziom <= 3 ? "Sędzia i delegat ocenili" : "Sędzia ocenił"} przygotowanie boiska na ${String(ocena).replace(".", ",")} w skali 1–6${uwagi.length ? ` (uwagi: ${uwagi.join(", ")})` : " — bez uwag"}.`;
   return { ocena, uwagi, kara, tekst, kto };
 }
 

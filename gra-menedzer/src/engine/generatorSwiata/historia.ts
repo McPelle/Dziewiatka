@@ -397,9 +397,9 @@ function generujHistorie(s: StanGry, k: Klub): HistoriaKlubu {
   // aktualni zawodnicy: najwięcej meczów / goli w barwach klubu (fakty gry)
   const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).map((z) => ({ z, d: dorobekWKlubie(z, k.nazwa) }));
   const najM = kadra.sort((a, b) => b.d.mecze - a.d.mecze)[0];
-  if (najM && najM.d.mecze > 0) rekordy.push({ etykieta: "Najwięcej meczów w obecnej kadrze", wartosc: String(najM.d.mecze), kto: `${imieINazwisko(najM.z)}`, zrodlo: "gra" });
+  if (najM && najM.d.mecze > 0) rekordy.push({ etykieta: "Najwięcej meczów w obecnej kadrze", wartosc: String(najM.d.mecze), kto: `${najM.z.imie} ${najM.z.nazwisko}`, zrodlo: "gra" });
   const najG = [...kadra].sort((a, b) => b.d.gole - a.d.gole)[0];
-  if (najG && najG.d.gole > 0) rekordy.push({ etykieta: "Najwięcej goli w obecnej kadrze", wartosc: String(najG.d.gole), kto: `${imieINazwisko(najG.z)}`, zrodlo: "gra" });
+  if (najG && najG.d.gole > 0) rekordy.push({ etykieta: "Najwięcej goli w obecnej kadrze", wartosc: String(najG.d.gole), kto: `${najG.z.imie} ${najG.z.nazwisko}`, zrodlo: "gra" });
 
   // ——— Wstęp ———
   const wstep = wstepKlubu(los, f, legendy, rywalizacje);

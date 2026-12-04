@@ -37,7 +37,7 @@ function obserwator(s: StanGry, ziarno: string): string {
   if (byli.length && los.szansa(0.7)) { const o = los.z(byli); return `${imieINazwisko(o)} (były sędzia ${DOP_KLASY[o.hist?.[o.hist.length - 1]?.k ?? o.klasa]})`; }
   const zpn = daneZpnKadry(k);
   const o = nowaOsoba(los, `obserwator:${k.zpn}:${los.int(0, 40)}`, { rokUr: s.sezon - los.int(48, 68), woj: zpn.woj });
-  return `${imieINazwisko(o)}`;
+  return `${o.imie} ${o.nazwisko}`;
 }
 
 /** Osoba z obsady wyniku (po imieniu i nazwisku): realna z list KS PZPN albo z kadry kolegium. */

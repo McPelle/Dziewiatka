@@ -63,7 +63,7 @@ export function podsumowanieSezonu(s: StanGry): Plansza[] {
   // zawodnik sezonu i młodzież
   const ocena = (z: (typeof kadra)[number]) => z.gole * 3 + z.asysty * 2 + z.mecze * 0.4 + (z.poz === "BR" ? z.czysteKonta * 2.5 : 0) + (z.umiej / 10);
   const mvp = [...kadra].filter((z) => z.mecze > 0).sort((a, b) => ocena(b) - ocena(a))[0];
-  if (mvp) out.push({ ikona: "⭐", tytul: "Zawodnik sezonu", linie: [`${imieINazwisko(mvp)}`, `${mvp.poz} · ${mvp.wiek} ${odm(mvp.wiek, "rok", "lata", "lat")}`, `${mvp.mecze} ${odm(mvp.mecze, "mecz", "mecze", "meczów")} · ${mvp.gole} ${odm(mvp.gole, "gol", "gole", "goli")} · ${mvp.asysty} ${odm(mvp.asysty, "asysta", "asysty", "asyst")}${mvp.poz === "BR" ? ` · ${mvp.czysteKonta} czystych kont` : ""}`],
+  if (mvp) out.push({ ikona: "⭐", tytul: "Zawodnik sezonu", linie: [`${mvp.imie} ${mvp.nazwisko}`, `${mvp.poz} · ${mvp.wiek} ${odm(mvp.wiek, "rok", "lata", "lat")}`, `${mvp.mecze} ${odm(mvp.mecze, "mecz", "mecze", "meczów")} · ${mvp.gole} ${odm(mvp.gole, "gol", "gole", "goli")} · ${mvp.asysty} ${odm(mvp.asysty, "asysta", "asysty", "asyst")}${mvp.poz === "BR" ? ` · ${mvp.czysteKonta} czystych kont` : ""}`],
     mowa: `A zawodnikiem sezonu w naszym plebiscycie zostaje ${imieINazwisko(mvp)}!` });
   const mlodzi = [...kadra].filter((z) => z.wiek <= 21 && z.mecze >= 3).sort((a, b) => b.mecze - a.mecze).slice(0, 3);
   if (mlodzi.length) out.push({ ikona: "🌱", tytul: "Odkrycia sezonu", linie: mlodzi.map((z) => `${imieINazwisko(z)} (${z.wiek}) — ${z.mecze} ${odm(z.mecze, "mecz", "mecze", "meczów")}${z.gole ? `, ${z.gole} ${odm(z.gole, "gol", "gole", "goli")}` : ""}`),

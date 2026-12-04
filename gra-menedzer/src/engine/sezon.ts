@@ -2944,7 +2944,7 @@ function nowySezonWlasciwy(s: StanGry) {
             s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 8);
             if (numer > 0) { k.numeryZastrzezone = [...(k.numeryZastrzezone ?? []), numer].filter((n, idx, a) => a.indexOf(n) === idx); }
             wiadomosc(s, `🎇 Mecz pożegnalny ${imieINazwisko(z)} przy kompletnych trybunach. Numer ${numer || "—"} zostaje zastrzeżony. Kibice długo nie zapomną.`);
-            if (!k.trybunaImienia) { k.trybunaImienia = `${imieINazwisko(z)}`; wiadomosc(s, `🏟 Kibice nazwali trybunę imieniem ${imieINazwisko(z)} — duma i wdzięczność na pokolenia.`); }
+            if (!k.trybunaImienia) { k.trybunaImienia = `${z.imie} ${z.nazwisko}`; wiadomosc(s, `🏟 Kibice nazwali trybunę imieniem ${imieINazwisko(z)} — duma i wdzięczność na pokolenia.`); }
             if (wychow && (k.akademia ?? 1) < 5 && szansa(0.6)) { k.akademia = (k.akademia ?? 1) + 1; wiadomosc(s, `🎓 ${imieINazwisko(z)} zostaje w klubie jako trener-wychowanek w akademii — poziom szkolenia młodzieży rośnie.`); }
           }
         }
@@ -3937,7 +3937,7 @@ export function turniejReprezentacji(s: StanGry) {
     z.morale = Math.min(100, z.morale + (turniej ? 8 : 4));
     z.kondycja = Math.max(55, (z.kondycja || 100) - (turniej ? 15 : 7)); // turniej męczy mocniej niż eliminacje
     if (szansa(turniej ? 0.05 : 0.03)) z.kontuzja = losInt(1, turniej ? 3 : 2);
-    powolani.push(`${imieINazwisko(z)}`);
+    powolani.push(`${z.imie} ${z.nazwisko}`);
   }
   if (powolani.length) {
     s.zarzad = Math.min(100, s.zarzad + (turniej ? 2 : 1));

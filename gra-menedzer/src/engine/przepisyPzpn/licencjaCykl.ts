@@ -46,6 +46,7 @@ export function brakiLicencyjne(s: StanGry): { infra: string[]; fin: string[]; p
   if ((wydzial(s).zaleglosci ?? 0) > 0) fin.push("zaległości wobec zawodników");
   const wym = wymaganaLicencja(k.poziom, s.ligi[k.poziom - 1]?.nazwa, s.sciezka);
   if ((RANGA_LIC[s.trenerLicencja ?? "C"] ?? 0) < (RANGA_LIC[wym] ?? 0)) personel.push(`pierwszy trener bez licencji UEFA ${wym === "PRO" ? "Pro" : wym}`);
+  if (s.personel?.klubId === s.mojKlub) for (const b of s.personel.brakiLicencji ?? []) if (!personel.includes(b)) personel.push(b); // kryteria personalne sztabu i personelu (generatorSztabu: lekarz, SLO, bezpieczeństwo, rzecznik, koordynator, licencje asystentów)
   return { infra, fin, personel };
 }
 

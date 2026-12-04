@@ -1,7 +1,6 @@
 // Migawka świata w chwili zakończenia sezonu (po dograniu wszystkich kolejek, przed awansami/spadkami, starzeniem
 // i emeryturami) — porównywana ze stanem po przejściu sezonu. Tylko w pamięci (nie trafia do zapisu).
 import type { StanGry } from "../types";
-import { imieINazwisko } from "../odmiana";
 
 export interface KandydatLegendy { imie: string; nazwisko: string; poz: string; klub: string; klubId: string; mecze: number; gole: number; meczeKlub: number; goleKlub: number; od: number; wychowanek: boolean; wiek: number }
 
@@ -44,7 +43,7 @@ export function zrobMigawke(s: StanGry, tabele: string[][]): Migawka {
         const z = s.zawodnicy[zid]; if (!z) continue;
         zawKlub.set(zid, id);
         wiek.suma += z.wiek; wiek.n++; if (z.wiek <= 21) wiek.u21++; if (z.wychowanek === k.nazwa) wiek.wych++;
-        if ((z.gole ?? 0) > (krol?.gole ?? 0)) krol = { kto: `${imieINazwisko(z)}`, klub: k.nazwa, gole: z.gole };
+        if ((z.gole ?? 0) > (krol?.gole ?? 0)) krol = { kto: `${z.imie} ${z.nazwisko}`, klub: k.nazwa, gole: z.gole };
         if (z.wiek < 30) continue;
         const kar = z.kariera ?? [];
         const mecze = kar.reduce((a, w) => a + (w.mecze || 0), 0) + (z.mecze ?? 0);

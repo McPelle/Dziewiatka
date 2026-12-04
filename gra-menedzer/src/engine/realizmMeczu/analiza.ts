@@ -4,7 +4,6 @@
 import type { MeczLive, PunktAkcji } from "../meczNaZywo";
 import type { StanGry, Wynik } from "../types";
 import type { AnalizaMeczu, KartkaSztabu, MomentSkrotu, StanRealizmu, StrzalAnalizy } from "./typy";
-import { imieINazwisko } from "../odmiana";
 
 export const SIATKA_ZAW = { kol: 6, wier: 4 };
 const MAX_ANALIZ = 12;
@@ -58,11 +57,11 @@ export function skrotyMeczu(s: StanGry, m: MeczLive): MomentSkrotu[] {
     const karny = g.typ === "karny" ? out.find((o) => o.typ === "karny" && Math.abs(minAbs(o.min) - g.min) <= 1) : undefined;
     if (karny) { karny.typ = "gol"; karny.tytul = "Gol z rzutu karnego"; karny.waga = 10; continue; }
     const z = s.zawodnicy[g.strzelec];
-    out.push({ min: mt, typ: "gol", tytul: g.typ === "karny" ? "Gol z rzutu karnego" : g.typ === "samoboj" ? "Gol samobójczy" : "Gol", tekst: `${z ? `${imieINazwisko(z)}` : "?"} — ${nazwa(g.klubId)}`, waga: 10, strona: g.klubId === m.dom.klubId ? "dom" : "gosc" });
+    out.push({ min: mt, typ: "gol", tytul: g.typ === "karny" ? "Gol z rzutu karnego" : g.typ === "samoboj" ? "Gol samobójczy" : "Gol", tekst: `${z ? `${z.imie} ${z.nazwisko}` : "?"} — ${nazwa(g.klubId)}`, waga: 10, strona: g.klubId === m.dom.klubId ? "dom" : "gosc" });
   }
   for (const k of m.kartki.filter((x) => x.typ === "czerwona")) {
     const z = s.zawodnicy[k.id];
-    out.push({ min: `${k.min}'`, typ: "czerwona", tytul: "Czerwona kartka", tekst: `${z ? `${imieINazwisko(z)}` : "?"} (${nazwa(k.klubId)}) — ${k.opis}`, waga: 8, strona: k.klubId === m.dom.klubId ? "dom" : "gosc" });
+    out.push({ min: `${k.min}'`, typ: "czerwona", tytul: "Czerwona kartka", tekst: `${z ? `${z.imie} ${z.nazwisko}` : "?"} (${nazwa(k.klubId)}) — ${k.opis}`, waga: 8, strona: k.klubId === m.dom.klubId ? "dom" : "gosc" });
   }
   for (const c of m.komentarz.filter((x) => x.typ === "var" && /nieuzna|anul|cofa|zmienia decyzj/i.test(x.tekst)).slice(0, 3)) {
     out.push({ min: c.min, typ: "var", tytul: "Interwencja VAR", tekst: c.tekst.replace(/^\S*\p{Extended_Pictographic}\S*\s*/u, ""), waga: 7, strona: c.strona });

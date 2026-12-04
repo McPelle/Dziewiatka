@@ -10,7 +10,6 @@ import { nowaOsoba } from "../generatorSwiata/osoby";
 import { ZDROBNIENIA } from "../generatorSwiata/slowniki";
 import type { Klub, StanGry } from "../types";
 import type { Archetyp, Autor, StylPisania } from "./typy";
-import { imieINazwisko } from "../odmiana";
 
 export const STALI = 30;
 export const PLATFORMA = "Kibicownik";
@@ -59,7 +58,7 @@ function stylZ(los: Los, wiek: number, archetyp: Archetyp, temperament: number):
 function nickZ(los: Los, o: { imie: string; nazwisko: string; plec: "M" | "K"; wiek: number }, a: Archetyp, k: Klub, lokalnaGrupa: boolean): string {
   const R = slug(rdzenKlubu(k)), M = slug(k.miasto), rok = 2025 - o.wiek, r2 = String(rok % 100).padStart(2, "0");
   const zdr = ZDROBNIENIA[o.imie]?.[0] ?? o.imie;
-  const pelne = `${imieINazwisko(o)}`;
+  const pelne = `${o.imie} ${o.nazwisko}`;
   if (lokalnaGrupa && (o.wiek >= 35 || los.szansa(0.5)) && a !== "memiarz") return pelne; // w grupach mieszkańców piszą pod nazwiskiem
   switch (a) {
     case "bufet": return los.z([`${o.plec === "K" ? "Pani" : "Pan"} ${zdr} z bufetu`, pelne, `Bufet ${k.miasto}`]);

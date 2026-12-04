@@ -47,7 +47,7 @@ export const trenerNaTrybunach = (s: StanGry): number => stanDyscypliny(s).trene
 
 // ——— pomocnicze ———
 const mojaLigaD = (s: StanGry): Liga | undefined => s.ligi.find((l) => l.kluby.includes(s.mojKlub));
-const nazwaZ = (z: Zawodnik) => `${imieINazwisko(z)}`;
+const nazwaZ = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
 const mecze = (n: number) => (n === 1 ? "1 meczu" : `${n} meczów`);
 const meczeMian = (n: number) => (n === 1 ? "1 mecz" : n < 5 ? `${n} mecze` : `${n} meczów`);
 const generowany = (k: Klub | undefined) => !!k && (!k.prawdziwy || !!k.wlasny);

@@ -23,7 +23,7 @@ export function panteonSezonu(s: StanGry, e: StanEpoki, m: Migawka): WynikPanteo
     && (c.mecze >= 420 || c.gole >= 170 || c.meczeKlub >= 280 || (c.wychowanek && c.meczeKlub >= 230)));
   const ocena = (c: typeof kand[number][1]) => c.meczeKlub * 1.6 + c.mecze + c.gole * 2.5 + (c.wychowanek ? 120 : 0) + (10 - (m.poziomy[c.klubId] ?? 9)) * 25;
   for (const [, c] of kand.sort((a, b) => ocena(b[1]) - ocena(a[1])).slice(0, 3)) {
-    const kto = `${imieINazwisko(c)}`;
+    const kto = `${c.imie} ${c.nazwisko}`;
     const typ: Slawa["typ"] = c.gole >= 170 || (c.poz === "NAP" && c.goleKlub >= 100) ? "snajper" : "zawodnik";
     const gol = (n: number) => `${n} ${n === 1 ? "gol" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "gole" : "goli"}`;
     const opis = c.wychowanek && c.meczeKlub >= 230 ? `wychowanek, ${odm(c.meczeKlub, "mecz", "mecze", "meczów")} i ${gol(c.goleKlub)} w barwach klubu`
@@ -65,7 +65,7 @@ export function panteonSezonu(s: StanGry, e: StanEpoki, m: Migawka): WynikPanteo
     if (mlodzi.length < 3) continue;
     const naj = mlodzi.sort((a, b) => b.potencjal - a.potencjal)[0];
     e.pokolenia[id] = s.sezon;
-    pokolenia.push({ klubId: id, klub: k.nazwa, ile: mlodzi.length, najlepszy: `${imieINazwisko(naj)}` });
+    pokolenia.push({ klubId: id, klub: k.nazwa, ile: mlodzi.length, najlepszy: `${naj.imie} ${naj.nazwisko}` });
     zapiszZmiane(e, { s: s.sezon, r: "zlotePokolenie", k: id, t: `${k.nazwa}: ${mlodzi.length} wychowanków ≤21 l. (lider: ${imieINazwisko(naj)})` });
   }
   return { legendy, rekordy, pokolenia, sezon };

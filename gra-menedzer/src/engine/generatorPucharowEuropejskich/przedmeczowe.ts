@@ -16,7 +16,6 @@ import { nazwaEtapu } from "./dostep";
 import { klubPoId } from "./obsada";
 import { KRAJE } from "./wspolczynniki";
 import { dopMiasta } from "../generatorKibicow/tekst";
-import { imieINazwisko } from "../odmiana";
 
 /** „do Poznania” (polskie miasta z odmianą) albo „— cel: Baku” (nazwy, których nie odmieniamy pewnie). */
 const DOP: Record<string, string> = { Poznań: "Poznania", Warszawa: "Warszawy", Wrocław: "Wrocławia", Łódź: "Łodzi", Białystok: "Białegostoku", Radom: "Radomia", Zabrze: "Zabrza",
@@ -119,7 +118,7 @@ export function tekstyMD1(s: StanGry, sz: SezonUefa, m: MeczU): string[] {
   }
   // konferencja (trener + zawodnik), tłumaczenie PL/EN
   const zaw = (s.kapitan && s.zawodnicy[s.kapitan]) || [...(moj?.zawodnicy ?? [])].map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => (b.umiej ?? 0) - (a.umiej ?? 0))[0];
-  const zawN = zaw ? `${imieINazwisko(zaw)}` : "kapitan";
+  const zawN = zaw ? `${zaw.imie} ${zaw.nazwisko}` : "kapitan";
   const etap = nazwaEtapu(m.r, m.e);
   const pyt: [string, string][] = [
     [`Czego spodziewa się pan po jutrzejszym rywalu — ${rywN}?`, `What do you expect from ${rywN}?`],

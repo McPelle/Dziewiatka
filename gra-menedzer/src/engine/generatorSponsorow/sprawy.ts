@@ -17,7 +17,7 @@ interface RodzajSprawy {
 }
 
 const sponsorSprawy = (s: StanGry, x: SprawaSponsora): Sponsor | undefined => aktywniS(s).find((y) => y.nazwa === x.sponsor);
-const prezesTxt = (s: StanGry, sp?: Sponsor) => { const o = osobaPoId(s, sp?.umowa?.prezesId); return o ? `${imieINazwisko(o)}` : "prezes firmy"; };
+const prezesTxt = (s: StanGry, sp?: Sponsor) => { const o = osobaPoId(s, sp?.umowa?.prezesId); return o ? `${o.imie} ${o.nazwisko}` : "prezes firmy"; };
 
 function nowa(s: StanGry, x: Omit<SprawaSponsora, "id" | "dzien" | "sezon" | "termin"> & { terminDni?: number }): SprawaSponsora {
   const st = stanSponsoringu(s);

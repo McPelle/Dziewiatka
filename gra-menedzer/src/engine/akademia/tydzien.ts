@@ -106,7 +106,7 @@ function szkola(s: StanGry, st: StanAkademii, jun: Zawodnik[], mies: number): vo
 function rodzice(s: StanGry, st: StanAkademii, jun: Zawodnik[], r: () => number): void {
   const z = jun[Math.floor(r() * jun.length)];
   const rod = rodzinaJuniora(s, z, st);
-  const ro = `${imieINazwisko(rod.ojciec)}`;
+  const ro = `${rod.ojciec.imie} ${rod.ojciec.nazwisko}`;
   let t: string;
   switch (rod.typ) {
     case "ambitny ojciec": t = `${ro}, ojciec ${z.imie}, po meczu juniorów domagał się rozmowy z trenerem: „Mój syn ma grać w podstawie, a nie wchodzić na dziesięć minut”. Koordynator przypomniał o zasadach zachowania rodziców na trybunach.`; z.morale = Math.max(0, (z.morale ?? 60) - 4); break;
@@ -136,7 +136,7 @@ function pucharKadr(s: StanGry, st: StanAkademii, mies: number): void {
   const miejscaD = [1, 2, 3, 4].sort(() => rr() - 0.5); const msc = miejscaD.indexOf(1) + 1; // pozycja ZPN gracza w grupie
   const mscG = 1 + Math.floor(rr() * 4);
   const rywale = grupa.woj.filter((w) => w !== woj).map((w) => NAZWA_ZPN_WOJ[w]);
-  const nazwiska = powolani.map((z) => `${imieINazwisko(z)}`);
+  const nazwiska = powolani.map((z) => `${z.imie} ${z.nazwisko}`);
   if (mies === 10 && !p.deyna) {
     p.deyna = `jesień: ${msc}. miejsce w grupie ${grupa.nr}`;
     kronika(s, st, "🎽", `Puchar im. Kazimierza Deyny (rocznik ${rocznikD}): ${zpn} po rundzie jesiennej grupy ${grupa.nr} na ${msc}. miejscu (rywale: ${rywale.join(", ")}). ${nazwiska.length ? `W kadrze z naszej akademii: ${nazwiska.join(", ")}.` : "Z naszej akademii nikt nie dostał powołania — selekcjoner kadry był na dwóch meczach rocznika."}`, nazwiska.length > 0);

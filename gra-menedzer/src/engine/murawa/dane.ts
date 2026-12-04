@@ -175,9 +175,9 @@ export const PROJEKTY: Record<RodzajProjektu, { nazwa: string; koszt: number; dn
 export const powierzchnia = (dl: number, sz: number) => (dl + 10) * (sz + 6);
 /** Skala kosztów wg szczebla (robocizna, materiały, ceny lokalnych firm). */
 export const SKALA_SZCZEBLA = [1, 0.95, 0.85, 0.72, 0.62, 0.55, 0.48, 0.42, 0.4];
-/** Budżet roczny na pielęgnację murawy (bez podgrzewania i inwestycji) — orientacyjne widełki zł/sezon wg szczebla. */
+/** Budżet roczny murawy (pielęgnacja, materiały, ludzie; bez podgrzewania i inwestycji) — orientacyjne widełki zł/sezon wg szczebla. */
 export const BUDZET_SZCZEBLA: [number, number][] = [
-  [550_000, 1_400_000], [220_000, 600_000], [110_000, 320_000], [45_000, 150_000], [18_000, 70_000], [9_000, 40_000], [5_000, 22_000], [3_000, 14_000], [2_000, 10_000],
+  [700_000, 1_800_000], [350_000, 800_000], [180_000, 450_000], [80_000, 220_000], [25_000, 90_000], [12_000, 50_000], [6_000, 25_000], [3_000, 15_000], [2_000, 10_000],
 ];
 /** Pensja greenkeepera (zł/mies.) wg szczebla. Niżej — gospodarz obiektu z gminy albo społecznie. */
 export const PENSJA_GREENKEEPERA: [number, number][] = [

@@ -107,7 +107,7 @@ export function odejsciaPoSezonie(s: StanGry, st: StanAkademii, ekw: FunkcjaEkwi
       nadajNumerNowemu(s, cel, z);
       k.kasa += kwota; ksiega(st, s.sezon).ekwiwalenty += kwota;
     } else { z.klubId = null; if (!s.wolni.includes(z.id)) s.wolni.push(z.id); }
-    (st.odejscia ??= []).unshift({ id: z.id, n: `${imieINazwisko(z)}`, sezon: s.sezon, do: cel?.nazwa ?? a.klub ?? "za granicę", kwota, powod: `agent ${imieINazwisko(a)}` });
+    (st.odejscia ??= []).unshift({ id: z.id, n: `${z.imie} ${z.nazwisko}`, sezon: s.sezon, do: cel?.nazwa ?? a.klub ?? "za granicę", kwota, powod: `agent ${imieINazwisko(a)}` });
     if (st.odejscia.length > 30) st.odejscia.length = 30;
     s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 1);
     kronika(s, st, "💔", `${imieINazwisko(z)} (${z.wiek} l.) odchodzi z akademii do ${dopKlubu(cel?.nazwa ?? a.klub ?? "zagranicznego klubu")} — rodzice posłuchali menedżera ${imieINazwisko(a)}. ${kwota ? `Ekwiwalent za wyszkolenie: ${kwota.toLocaleString("pl-PL")} zł + 10% od przyszłego transferu.` : "Klub zastrzegł 10% od przyszłego transferu."}`);

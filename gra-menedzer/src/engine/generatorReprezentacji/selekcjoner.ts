@@ -10,7 +10,6 @@ import type { StanGry } from "../types";
 import { KADRY, PREZES_PZPN, SZTABY } from "./dane";
 import { losStaly, plusDni } from "./rozgrywki";
 import type { Kat, MeczR, OfertaPZPN, RozgrywkiR, StanReprezentacji } from "./typy";
-import { imieINazwisko } from "../odmiana";
 
 /** Dorobek trenera (tytuły + awanse) — jak ofertyPracy.dorobekTrenera (bez importu: ofertyPracy → sezon → cykl). */
 const dorobekTrenera = (s: StanGry) => (s.trenerKariera ?? []).reduce((a, w) => a + (w.tytuly ?? 0) + (w.awanse ?? 0), 0);
@@ -45,7 +44,7 @@ function celeKadry(st: StanReprezentacji, kat: Kat): string[] {
 function nowyNazwisko(s: StanGry, kat: Kat, data: string): string {
   const id = `sel:${kat}:${data}`; const los = new Los("selekcjoner", id);
   const o = nowaOsoba(los, id, { rokUr: los.int(1968, 1984) });
-  void s; return `${imieINazwisko(o)}`;
+  void s; return `${o.imie} ${o.nazwisko}`;
 }
 
 /** Wakat → oferta dla gracza (jeśli spełnia wymagania) albo nowy selekcjoner. Zwraca wiadomość. */

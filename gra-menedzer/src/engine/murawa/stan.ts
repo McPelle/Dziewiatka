@@ -35,7 +35,7 @@ export function nowyGreenkeeper(klubId: string, poziom: number, nr = 0, licznik 
 }
 
 function pomocnicy(klubId: string, poziom: number): Pomocnik[] {
-  const ile = poziom <= 1 ? 4 : poziom <= 2 ? 3 : poziom <= 3 ? 2 : poziom <= 5 ? 1 : 0;
+  const ile = poziom <= 1 ? 4 : poziom <= 2 ? 3 : poziom <= 3 ? 2 : poziom <= 4 ? 1 : 0;
   const role = ["operator kosiarki", "pomocnik greenkeepera", "konserwator nawadniania", "pracownik sezonowy"];
   return Array.from({ length: ile }, (_, i) => { const z = haszDna(`pomocnikMurawy:${klubId}:${i}`); const id = `pm:${klubId}:${i}`;
     return { id, dna: dnaOsoby("sztab", id), imie: wez(IMIONA, u(z, 1)), nazwisko: wez(NAZWISKA, u(z, 2)), wiek: 19 + Math.floor(u(z, 3) * 40), rola: role[i % role.length] }; });
@@ -71,7 +71,7 @@ export function nowyStanMurawy(k: Klub, nr: number, sezon: number, wymiary: { dl
   const mieszanka: KluczMieszanki = naw === "sztuczna" ? "stadionowa" : poziom <= 2 ? (cienTrybun(k) > 0.2 ? "cienista" : "stadionowa") : poziom <= 5 ? "stadionowa" : "gminna";
   const [, typ] = wysokoscSzczebla(poziom);
   const ws = wzorStartowy(k.nazwa, poziom);
-  const wiekLat = poziom <= 2 ? 2 + u(z, 2) * 8 : 6 + u(z, 2) * 25;
+  const wiekLat = naw === "sztuczna" ? 1 + u(z, 2) * 8 : poziom <= 2 ? 2 + u(z, 2) * 8 : 6 + u(z, 2) * 25;
   const podgrzewanie = k.murawa === "podgrzewana";
   return {
     wersja: 1, klubId: k.id, nawierzchnia: naw, hybryda: naw === "hybrydowa" ? (u(z, 3) < 0.6 ? "wszywana" : "mata") : undefined,

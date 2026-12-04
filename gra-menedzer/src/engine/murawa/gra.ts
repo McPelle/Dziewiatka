@@ -298,7 +298,7 @@ function imprezyDnia(s: StanGry, st: StanMurawy, p: PogodaMurawy) {
 
 function ludzieDnia(s: StanGry, st: StanMurawy, p: PogodaMurawy, data: Date) {
   if (data.getDate() !== 1) return;
-  const pensje = (st.greenkeeper?.pensja ?? 0) + st.ludzie.length * (s.kluby[s.mojKlub].poziom <= 3 ? 4_900 : 3_800) * (s.kluby[s.mojKlub].poziom <= 5 ? 1 : 0);
+  const pz = s.kluby[s.mojKlub].poziom; const pensje = (st.greenkeeper?.pensja ?? 0) + st.ludzie.length * (pz <= 2 ? 5_200 : pz <= 3 ? 4_600 : pz <= 4 ? 2_600 : 0);
   if (pensje > 0) wydaj(s, st, "pensje", pensje);
   // przegląd sprzętu: zużycie maszyn
   for (const kl of Object.keys(st.sprzet) as KluczSprzetu[]) st.sprzet[kl] = Math.max(0.05, (st.sprzet[kl] ?? 1) - 0.012);

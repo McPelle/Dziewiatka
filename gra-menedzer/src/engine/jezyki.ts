@@ -124,7 +124,7 @@ export function wypowiedz(s: StanGry, z: Zawodnik | undefined, tekstPL: string, 
   const r = ROZMOWKI[j] ?? ROZMOWKI.en!;
   const jj: Jezyk = ROZMOWKI[j] ? j : "en";
   const t = tlumaczDla(s, j);
-  return { tekst: r[kat], tlumaczenie: o.oficjalnie ? `(tłumacz) ${tekstPL}` : PL[kat], glos: GLOS_JEZYKA[jj], jezyk: jj, poziom: pz, tlumacz: !!t, tlumaczNazwa: t ? `${imieINazwisko(t)}` : undefined };
+  return { tekst: r[kat], tlumaczenie: o.oficjalnie ? `(tłumacz) ${tekstPL}` : PL[kat], glos: GLOS_JEZYKA[jj], jezyk: jj, poziom: pz, tlumacz: !!t, tlumaczNazwa: t ? `${t.imie} ${t.nazwisko}` : undefined };
 }
 
 /** Jak dobrze zawodnik rozumie mowę trenera (0–1): polski, tłumacz klubowy, rodak tłumaczący w szatni. */

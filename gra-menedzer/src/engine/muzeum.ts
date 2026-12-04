@@ -4,7 +4,7 @@
 // na bieżąco w s.muzeum (dla każdego klubu prowadzonego przez trenera).
 import type { Historia, Pozycja, StanGry, TwarzCechy, Zawodnik } from "./types";
 import { odm } from "./losuj";
-import { dopOsoby, imieINazwisko } from "./odmiana";
+import { dopOsoby } from "./odmiana";
 
 export interface LegendaKlubu {
   id: string;
@@ -93,7 +93,7 @@ export function aktualizujMuzeum(s: StanGry) {
     const w = s.wiadomosci.find((x) => re.test(x.tekst));
     const imieNazw = w?.tekst.match(re)?.[1];
     const kand = Object.values(mu.legendy).filter((l) => l.numer === n && l.do !== null).sort((a, b) => b.mecze - a.mecze)[0];
-    const l = imieNazw ? Object.values(mu.legendy).find((x) => `${imieINazwisko(x)}` === imieNazw) ?? kand : kand;
+    const l = imieNazw ? Object.values(mu.legendy).find((x) => `${x.imie} ${x.nazwisko}` === imieNazw) ?? kand : kand;
     mu.zastrzezone.push({ numer: n, imie: l?.imie ?? imieNazw?.split(" ")[0], nazwisko: l?.nazwisko ?? imieNazw?.split(" ").slice(1).join(" "), sezon: w?.sezon ?? s.sezon, id: l?.id });
   }
 }

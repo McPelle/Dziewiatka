@@ -75,7 +75,7 @@ export function sezonAkademii(s: StanGry, dep: ZaleznosciRoku): void {
       const dobrzy = zs.filter((z) => z.potencjal >= prog);
       if (dobrzy.length >= 3) {
         st.zloty = { rocznik: rc, sezon: s.sezon };
-        kronika(s, st, "🌟", `„Złoty rocznik” ${rc}: ${dobrzy.map((z) => `${imieINazwisko(z)}`).join(", ")} — w klubie mówi się, że takiej grupy nie było od lat. Trenerzy prowadzą ich razem od orlików; kibice już pytają, kiedy zobaczą ich w pierwszej drużynie.`);
+        kronika(s, st, "🌟", `„Złoty rocznik” ${rc}: ${dobrzy.map((z) => `${z.imie} ${z.nazwisko}`).join(", ")} — w klubie mówi się, że takiej grupy nie było od lat. Trenerzy prowadzą ich razem od orlików; kibice już pytają, kiedy zobaczą ich w pierwszej drużynie.`);
         break;
       }
     }

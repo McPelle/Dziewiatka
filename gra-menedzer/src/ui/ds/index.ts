@@ -1,0 +1,6 @@
+// System wizualny „Dziewiątka” — jedno miejsce importu dla ekranów: tokeny, ruch, klimat, komponenty.
+// Opis i zasady: scripts/studio-grafiki/README.md (sekcja „System wizualny 2”).
+export * from "./tokeny";
+export * from "./ruch";
+export * from "./klimat";
+export * from "./komponenty";

@@ -18,11 +18,10 @@ import { ocenaObserwatora, sredniaSezonu, type OcenaObserwatora } from "./oceny"
 import { DOP_KLASY, NAZWA_KLASY, type KadraSedziow, type SedziaGen } from "./typy";
 import { limitWieku } from "./wiek";
 import { odm } from "../losuj";
-import { imieINazwisko } from "../odmiana";
 
 const wiad = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); };
 const przec = (x: number) => x.toFixed(2).replace(".", ",");
-const pelne = (o: SedziaGen) => `${imieINazwisko(o)}`;
+const pelne = (o: SedziaGen) => `${o.imie} ${o.nazwisko}`;
 const sezonTxt = (sz: number) => `${sz}/${String((sz + 1) % 100).padStart(2, "0")}`;
 
 export { limitWieku } from "./wiek";
