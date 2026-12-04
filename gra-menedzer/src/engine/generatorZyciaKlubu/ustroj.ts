@@ -84,7 +84,9 @@ export function ustrojKlubu(s: StanGry, klubId: string): Ustroj | null {
 export function stowarzyszenieKlubu(poziom: number, wl: string, klubId = ""): boolean {
   const sz = szczebelZycia(poziom);
   if (sz === "elita") return false;
-  if (sz === "gminny" || sz === "regionalny" || wl === "stowarzyszenie") return true;
+  if (sz === "gminny" || wl === "stowarzyszenie") return true;
+  // liga wojewódzka/okręgówka: stowarzyszenie, chyba że klub prowadzi spółka (właściciel-firma) — jak funkcje w ludzie.ts
+  if (sz === "regionalny") return wl !== "spolka" && wl !== "inwestor";
   // klub miejski wyżej: II liga — spółka miejska; III liga — pół na pół (stowarzyszenie z dotacją albo spółka gminy)
   if (wl === "samorzad") return sz === "trzecia" && haszDna(`ustroj-m:${klubId}`) % 2 === 0;
   return false;

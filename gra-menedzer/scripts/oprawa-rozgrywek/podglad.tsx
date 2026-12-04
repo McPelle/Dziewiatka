@@ -13,6 +13,7 @@ import { oprawaRozgrywek, type OprawaRozgrywek } from "../../src/engine/realizmM
 import { sedziaNaZywo } from "../../src/engine/generatorSedziow/obsada";
 import { BelkaRozgrywek, PasekKolejkiTV, PlanszaOtwarciaTV, PlanszaSkladowLigi, PlanszaWynikuTV, PrzerywnikPowtorki, TabelaNaZywoTV } from "../../src/ui/realizm/OprawaTV";
 import type { StanGry } from "../../src/engine/types";
+import { haszDna } from "../../src/engine/dna";
 
 type Scen = { id: string; tytul: string; sciezka?: RegExp; liga?: RegExp | number; dom?: string; gosc?: string; puchar?: MeczLive["puchar"]; obcy?: [string, string]; kolejka?: number; mlodyLiga?: boolean; paraKolejki?: boolean };
 export const SCEN: Scen[] = [
@@ -42,7 +43,7 @@ function przygotuj(sc: Scen): { s: StanGry; m: MeczLive; o: OprawaRozgrywek; sed
   const id = (n?: string) => (n ? Object.keys(s.kluby).find((k) => s.kluby[k].nazwa === n) : undefined);
   let dom = id(sc.dom) ?? liga.kluby[0], gosc = id(sc.gosc) ?? liga.kluby[1];
   s.kolejka = sc.kolejka ?? 0;
-  if (sc.paraKolejki || !sc.dom) { const pary = liga.terminarz[s.kolejka] ?? liga.terminarz[0]; const i = sc.paraKolejki ? hasz(`mecz-kolejki:${liga.nazwa}:${s.sezon}:${s.kolejka}`) % pary.length : 0; [dom, gosc] = pary[i]; }
+  if (sc.paraKolejki || !sc.dom) { const pary = liga.terminarz[s.kolejka] ?? liga.terminarz[0]; const i = sc.paraKolejki ? haszDna(`mecz-kolejki:${liga.nazwa}:${s.sezon}:${s.kolejka}`) % pary.length : 0; [dom, gosc] = pary[i]; }
   if (sc.obcy) { const wz = s.kluby[liga.kluby.find((k) => k !== dom)!]; const nid = "obcy_podglad"; s.kluby[nid] = { ...wz, id: nid, nazwa: sc.obcy[1], skrot: sc.obcy[1].slice(0, 3).toUpperCase(), poziom: 1, herb: undefined } as any; gosc = nid; }
   // wypełnij wyniki poprzednich kolejek (tabela na żywo, pasek kolejki) — prosty deterministyczny wynik z ziarna pary
   for (let k = 0; k < s.kolejka; k++) liga.wyniki[k] = (liga.terminarz[k] ?? []).map(([a, b]) => ({ dom: a, gosc: b, gd: hasz(`${a}${b}${k}`) % 4, gg: hasz(`${b}${a}${k}`) % 3 }));

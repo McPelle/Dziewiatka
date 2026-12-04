@@ -1,7 +1,7 @@
 // Stan generatora sponsorów (s.sponsoring) — leniwy, odporny na stare zapisy; pomocnicze: losowanie z ziarna, wiadomości,
 // osoby sponsorów (prezesi / właściciele firm) z trwałym id i DNA (nowaTozsamosc → dna.ts pilnuje unikalności).
 import { Los } from "../generatorSwiata/los";
-import { nowaTozsamosc } from "../osobyGenerowane";
+import { nowaTozsamosc } from "../osobyGenerowane/osoby";
 import type { Klub, StanGry } from "../types";
 import { szczebelSponsorski } from "./szczebel";
 import type { OsobaSponsora, StanSponsoringu, SzczebelSponsorski } from "./typy";

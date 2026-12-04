@@ -107,9 +107,9 @@ export function uzupelnijStan(st: StanMurawy): StanMurawy {
   st.mapa = Array.isArray(st.mapa) && st.mapa.length === 96 ? st.mapa.map((v) => (Number.isFinite(v) ? v : 0.9)) : nowaMapa(0.9);
   st.historia ??= []; st.zabiegi ??= []; st.kalendarz ??= []; st.oceny ??= []; st.imprezy ??= []; st.projekty ??= []; st.nagrody ??= []; st.ludzie ??= [];
   st.sprzet ??= {}; st.pamiec ??= { ostatniNr: 0, meczeLigi: -1, meczeIn: -1 };
-  st.plan = { nawozenie: "standard", nawadnianie: "standard", oprysk: false, trening: "glowne", auto: true, polewaniePrzedMeczem: false, logoNaWielkieMecze: false, ...(st.plan ?? {}) };
-  st.koszenie = { wzor: "pasy", pasy: 16, wysokoscMm: 30, logo: false, naTydzien: 2, ...(st.koszenie ?? {}) };
-  st.podgrzewanie = { jest: false, zrodlo: "gaz", tryb: "auto", rozgrzewka: false, dniWylWOkresie: 0, ...(st.podgrzewanie ?? {}) };
+  st.plan = Object.assign({ nawozenie: "standard", nawadnianie: "standard", oprysk: false, trening: "glowne", auto: true, polewaniePrzedMeczem: false, logoNaWielkieMecze: false } as StanMurawy["plan"], st.plan ?? {});
+  st.koszenie = Object.assign({ wzor: "pasy", pasy: 16, wysokoscMm: 30, logo: false, naTydzien: 2 } as StanMurawy["koszenie"], st.koszenie ?? {});
+  st.podgrzewanie = Object.assign({ jest: false, zrodlo: "gaz", tryb: "auto", rozgrzewka: false, dniWylWOkresie: 0 } as StanMurawy["podgrzewanie"], st.podgrzewanie ?? {});
   st.wymiary ??= { dl: 105, sz: 68 };
   return st;
 }
