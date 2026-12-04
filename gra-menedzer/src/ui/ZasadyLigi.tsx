@@ -6,7 +6,7 @@ import type { StanGry } from "../engine/types";
 import { przepisyLigi, type EtapBarazu } from "../engine/generatorAwansowSpadkow";
 import { dziennikBarazy, terminyBarazy } from "../engine/generatorAwansowSpadkow/wydarzenia";
 import { dateKolejki, kalendarzSzczebla } from "../engine/kalendarz";
-import { ileKolejek } from "../engine/sezon";
+import { ileKolejek, strefyTabeli } from "../engine/sezon";
 import { Ikona } from "./Ikona";
 import { K, st } from "./styl";
 import { M } from "./motyw";
@@ -66,6 +66,23 @@ function DziennikBarazy({ s }: { s: StanGry }) {
   );
 }
 
+/** „Przy obecnym układzie tabel” — te same liczby co kolory stref tabeli (prognoza spadków zależnych z tabel lig wyżej). */
+function TerazWTabeli({ s, poziom }: { s: StanGry; poziom: number }) {
+  const liga = s.ligi[poziom - 1]; if (!liga || poziom < 4) return null;
+  let z: ReturnType<typeof strefyTabeli>; try { z = strefyTabeli(s, poziom, liga.kluby.length); } catch { return null; }
+  const czesci: string[] = [];
+  if (z.awans) czesci.push(`awans bezpośredni: ${z.awans}${z.dodatkoweAwanse ? ` (w tym ${z.dodatkoweAwanse} dodatkowo — z ligi wyżej spada mniej drużyn z okręgu)` : ""}`);
+  if (z.barazA) czesci.push(`baraż o awans: ${z.barazA[0] === z.barazA[1] ? `${z.barazA[0]}.` : `${z.barazA[0]}.–${z.barazA[1]}.`} miejsce`);
+  if (poziom < s.ligi.length) czesci.push(`spadek: ${z.spadek}${z.spadekMin != null && z.spadek !== z.spadekMin ? ` (bazowo ${z.spadekMin}; ${z.spadek > z.spadekMin ? "więcej" : "mniej"} przez spadki i awanse w ligach wyżej)` : ""}`);
+  if (!czesci.length) return null;
+  return (
+    <View style={{ marginTop: 8 }}>
+      <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Przy obecnym układzie tabel</Text>
+      <Text style={[st.maly, { fontSize: 12.5, marginTop: 2 }]}>• {czesci.join(" · ")}. Ostateczna liczba zależy jeszcze od baraży.</Text>
+    </View>
+  );
+}
+
 export function ZasadyLigi({ s, poziom }: { s: StanGry; poziom: number }) {
   const [otwarte, setOtwarte] = useState(false);
   let p: ReturnType<typeof przepisyLigi>;
@@ -88,6 +105,7 @@ export function ZasadyLigi({ s, poziom }: { s: StanGry; poziom: number }) {
       </Pressable>
       <Akapit t="Awans" w={p.awans} />
       <Akapit t="Spadek" w={p.spadek} />
+      <TerazWTabeli s={s} poziom={poziom} />
       {otwarte ? (
         <>
           <Sciezka tytul="Ścieżka baraży o awans" etapy={p.baraze.oAwans} kolor="#7fd0ff" />

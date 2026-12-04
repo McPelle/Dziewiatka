@@ -2,7 +2,10 @@
 - [x] Każdy szczebel ligowy (1–10) ma naszywkę albo udokumentowany brak (tester `ligi`, `--pelny` = wszystkie ścieżki).
 - [x] Puchary: STS PP (obie strony, od 1/4 stadion czysty), PP ZPN, Superpuchar, superpuchar ZPN (brak), sparing (brak).
 - [x] UEFA LM/LE/LK od eliminacji (odznaka ≤50 cm²), od fazy ligowej + RESPECT.
-- [x] Reprezentacje wg UEFA (odznaki tekstowe, bez reklam).
+- [x] Reprezentacje wg UEFA — każda rozgrywka własna odznaka (LN/finały, el. EURO, EURO, el. MŚ, MŚ, U-21/U-19/U-17, MŚ U-20/U-17, kontynentalne, IO), kampanie RESPECT / NO TO RACISM / #EQUALGAME, gwiazdki i złota odznaka mistrza tylko realnie, towarzyski bez odznaki (tester `scripts/naszywki-rozgrywek`).
+- [x] Kluby: własne odznaki PP, PP ZPN (skrót związku), Superpuchar, LM/LE/LK (obrońca z liczbą triumfów, honorowa), KMŚ; sparing bez naszywek.
+- [x] Chipy rozgrywek w podglądzie strojów klubu i kadr (także okno 360°); StrojSvgPlaski rysuje naszywki.
+- [x] Bez chronionych logotypów rozgrywek (starball, logo PP/Superpucharu zastąpione własnymi projektami); emblematy lig z assets/ligi zostają.
 - [x] Kariera B → Ekstraklasa → spadek: zmiana z sezonem, komunikat (tester `kariera`).
 - [x] Tydzień: el. LM → Ekstraklasa → STS PP — trzy różne zestawy (tester `tydzien`).
 - [x] Emblematy przez zasoby gry; liga bez emblematu → naszywka tekstowa.

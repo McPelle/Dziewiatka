@@ -44,8 +44,8 @@ const WOJ16: [string, string][] = [["dolnoslaskie", "dolnośląskie"], ["kujawsk
   ["lodzkie", "łódzkie"], ["malopolskie", "małopolskie"], ["mazowieckie", "mazowieckie"], ["opolskie", "opolskie"], ["podkarpackie", "podkarpackie"], ["podlaskie", "podlaskie"],
   ["pomorskie", "pomorskie"], ["slaskie", "śląskie"], ["swietokrzyskie", "świętokrzyskie"], ["warminsko-mazurskie", "warmińsko-mazurskie"], ["wielkopolskie", "wielkopolskie"], ["zachodniopomorskie", "zachodniopomorskie"]];
 
-interface Stat { strefaAwansuPelna: number; wejscieBaraze: number; strefaRezerw: number; granic: number; awansOk: number; spadekRowny: number; spadekPrognoza: number; spadekZalezny: number; baraze: number; inneGrupyPodokregu: number; bezPrzynaleznosci: number }
-const nowaStat = (): Stat => ({ strefaAwansuPelna: 0, wejscieBaraze: 0, strefaRezerw: 0, granic: 0, awansOk: 0, spadekRowny: 0, spadekPrognoza: 0, spadekZalezny: 0, baraze: 0, inneGrupyPodokregu: 0, bezPrzynaleznosci: 0 });
+interface Stat { maxAwansow: number; strefaAwansuPelna: number; wejscieBaraze: number; strefaRezerw: number; granic: number; awansOk: number; spadekRowny: number; spadekPrognoza: number; spadekZalezny: number; baraze: number; inneGrupyPodokregu: number; bezPrzynaleznosci: number }
+const nowaStat = (): Stat => ({ maxAwansow: 0, strefaAwansuPelna: 0, wejscieBaraze: 0, strefaRezerw: 0, granic: 0, awansOk: 0, spadekRowny: 0, spadekPrognoza: 0, spadekZalezny: 0, baraze: 0, inneGrupyPodokregu: 0, bezPrzynaleznosci: 0 });
 const bledy: string[] = [];
 const uwagi: string[] = [];
 const statWoj = new Map<string, Stat>();
@@ -176,7 +176,11 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
         const nieAw = strefaAw.filter((id) => !aw.includes(id));
         if (nieAw.length) out.push(`${tag}: ${nazwaD} — miejsce premiowane awansem (1.–${r.awans}.) bez awansu: ${nieAw.map((id) => `${s.kluby[id]?.nazwa} (${dol.indexOf(id) + 1}.)`).join(", ")}`);
         else st.awansOk++;
-        const limitAw = r.awans + (r.baraz?.awansuje ?? 0) + Math.max(0, spadli.length - r.spadekMin) + 2;
+        // awanse = regulamin + baraż + dodatkowe miejsca ze spadków zależnych (minimum spadków z ligi wyżej większe niż bilans) — wg śladu
+        // rozliczenia silnika; +1 na przesunięcie rezerw (IX/140 § 2: zwolnione miejsce zajmuje kolejna drużyna ligi niżej)
+        const sl0 = slad.get(i);
+        const limitAw = sl0 ? Math.max(sl0.awans, r.awans + (r.baraz?.awansuje ?? 0)) + 1 : r.awans + (r.baraz?.awansuje ?? 0) + Math.max(0, spadli.length - r.spadekMin) + 2;
+        if (sl0 && sl0.awans > r.awans + (r.baraz?.awansuje ?? 0)) st.maxAwansow = Math.max(st.maxAwansow, sl0.awans);
         if (aw.length > limitAw) out.push(`${tag}: ${nazwaD} — ${aw.length} awansów (${aw.map((id) => `${s.kluby[id]?.nazwa} ${dol.indexOf(id) + 1}.`).join(", ")}) > regulamin ${r.awans}${r.baraz ? ` + baraż ${r.baraz.awansuje}` : ""} + miejsca ze spadków zależnych; spadło ${spadli.length}, ślad ${JSON.stringify(slad.get(i))}`);
         if (r.baraz) st.baraze++;
         // 2) spadki

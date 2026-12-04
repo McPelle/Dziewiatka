@@ -51,8 +51,8 @@ for i in range(0, len(qs), 30):
 
 # aktualne kluby
 ids = sorted(osoby)
-for i in range(0, len(ids), 150):
-    cz = ids[i:i + 150]
+for i in range(0, len(ids), 60):
+    cz = ids[i:i + 60]
     zap = """SELECT ?p ?k ?kLabel ?iso ?od ?do WHERE { VALUES ?p { %s } ?p p:P54 ?st . ?st ps:P54 ?k .
       ?k wdt:P17 ?c . ?c wdt:P298 ?iso . FILTER NOT EXISTS { ?k wdt:P1532 ?x }
       OPTIONAL { ?st pq:P580 ?od } OPTIONAL { ?st pq:P582 ?do }

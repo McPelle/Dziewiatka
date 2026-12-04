@@ -146,7 +146,7 @@ def main():
         if b == b"__404__":
             continue
         try:
-            im, jak = przetworz(b, v["mime"] == "image/svg+xml")
+            im, jak = przetworz(b, b"<svg" in b[:2000])
         except Exception as e:  # noqa
             im, jak = None, f"blad {type(e).__name__}"
         stat[jak if im is None else "ok:" + jak] = stat.get(jak if im is None else "ok:" + jak, 0) + 1

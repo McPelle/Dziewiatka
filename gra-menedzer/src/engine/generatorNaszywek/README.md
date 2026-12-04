@@ -9,9 +9,15 @@ TEGO meczu i szczebla klubu w BIEŻĄCYM sezonie (żywy stan `s.ligi`), więc po
 | `naszywkaMeczu(s, mecz, klubId, o?)` | `NaszywkiMeczu { rozgrywki, wersja: ligowa/pucharowa/uefa/reprezentacja/sparingowa, naszywki[], brak?, klucz }` |
 | `rozgrywkiMeczu(s, mecz, klubId)` | rozpoznanie rozgrywek z `MeczLive` (`poziom`, `puchar.nazwa`), z nazwy („Liga Mistrzów — 2. runda eliminacji”) albo `null` = liga klubu |
 | `naszywkiDlaRozgrywek(s, r, klubId, o)` | to samo dla gotowego `Rozgrywki` |
+| `rozgrywkiKlubu(s, klubId)` | chipy podglądu strojów klubu wg szczebla: Liga, Puchar Polski / PP ZPN, Superpuchar, LM el./LM/LE/LK, Sparing |
+| `rozgrywkiKadry(kat, konf)` | chipy rozgrywek reprezentacji (A, U-21, U-19, U-17…; UEFA i inne konfederacje) |
+| `naszywkiReprezentacji(s, r, o)` | naszywki kadry: odznaka rozgrywek, kampania UEFA (RESPECT / NO TO RACISM / #EQUALGAME), gwiazdki mistrza świata, złota odznaka mistrza świata, obrońca LN, 11.11 |
+| `reprZRodzajuR`, `reprZEdycji`, `reprZNazwy` | rozgrywki kadry z terminarza Polski / edycji świata / nazwy |
+| `ustawKontekstReprezentacji(s, k)` | kontekst dla świata 3D „Obejrzyj” (Mecz3D bez zmian widzi rozgrywki kadr) |
 | `ZRODLA`, `zrodlo(k)` | wszystkie źródła trzech generatorów (URL + fragment) |
 
-`o`: `{ niepelnoletni?, data?, obroncaUefa? }`. Silnik opisuje obraz jako `Emblemat` (`liga` / `zasob` / `sponsor` / `tekst`);
+`o`: `{ niepelnoletni?, data?, obroncaUefa? }`. Silnik opisuje obraz jako `Emblemat` (`liga` / `zasob` / `sponsor` / `tekst` / `odznaka`);
+`odznaka` = własny, oryginalny projekt odznaki rozgrywek (`WzorOdznaki`), rysowany przez `src/ui/odznakaRekawa.ts` (`uriOdznakiRozgrywek`);
 obraz rozwiązuje UI: `src/ui/naszywkiObraz.ts` (`obrazEmblematu`, `naszywkiProjektu`, `strojMeczu`) — loga lig z `LogoLigi`
 (`zrodloLogoLigi`, `zrodloZasobuLigi`), liga bez emblematu w zasobach → naszywka tekstowa (`skrotLigi`).
 
@@ -22,12 +28,17 @@ obraz rozwiązuje UI: `src/ui/naszywkiObraz.ts` (`obrazEmblematu`, `naszywkiProj
 | Betclic 1. Liga | logo ligi prawy rękaw ≤81 cm² + sponsor rozgrywek pod nim ≤64 cm² + nad nazwiskiem ≤80 cm² + śliniak ≤96 cm² | V | Podręcznik marketingowy PZPN 2025/26 |
 | Betclic 2. / 3. Liga | logo ligi ≤81 cm² + śliniak ≤96 cm² | V | Podręcznik 2025/26 |
 | IV liga, V liga, okręgowa, klasa A/B/C (ZPN, podokręgi) | emblemat rozgrywek ZPN/podokręgu (oryginalny z zasobów gry; brak → tekstowy) | gra — **w realu brak obowiązku** (IX/140 nie reguluje), konwencja gry | ix140 |
-| STS Puchar Polski | logo PP na obu rękawach ≤49 cm² | V2 | PP 2012/13 prawa marketingowe, Regulamin PP 2026/27 |
-| Puchar Polski ZPN (wojewódzki, podokręgu) | znak związku („Puchar Polski WMZPN”) | gra | ix140 |
-| Superpuchar Polski | logo Superpucharu | NV | Regulamin PP 2026/27 |
+| STS Puchar Polski | własna odznaka PP (puchar na czerwono-białym polu) na obu rękawach ≤49 cm² | V2 | PP 2012/13 prawa marketingowe, Regulamin PP 2026/27 |
+| Puchar Polski ZPN (wojewódzki, podokręgu) | własna odznaka PP ZPN ze skrótem związku województwa klubu | gra | ix140 |
+| Superpuchar Polski | własna odznaka Superpucharu | NV | Regulamin PP 2026/27 |
 | superpuchary regionalne ZPN | **brak** (udokumentowany) | — | — |
-| LM / LE / LK od eliminacji | odznaka rozgrywek (starball / LE / LK) prawy rękaw ≤50 cm²; od fazy ligowej + kampania RESPECT pod odznaką | V | UEFA Equipment Regulations 2026 art. 37, 36.01b |
-| reprezentacje (LN, el. MŚ/ME) | odznaka rozgrywek + kampania UEFA; towarzyskie — brak | V | UEFA Eq. Reg. |
+| LM / LE / LK od eliminacji | własne odznaki (LM: gwiazdy na granacie, LE: pomarańczowy puchar, LK: zielony wielokąt); obrońca trofeum — z liczbą triumfów, honorowa wielokrotnego zwycięzcy LM prawy rękaw ≤50 cm²; od fazy ligowej + kampania RESPECT pod odznaką | V | UEFA Equipment Regulations 2026 art. 37, 36.01b |
+| reprezentacje: LN (faza ligowa / finały, obrońca), el. EURO, EURO, el. MŚ, MŚ | osobna odznaka każdych rozgrywek (prawy rękaw) + kampania UEFA na lewym (RESPECT; NO TO RACISM w październiku; #EQUALGAME przed 2021) | V / V2 | UEFA Eq. Reg., UNL art. 55, EURO art. 59 |
+| reprezentacje młodzieżowe: el./turniej U-21, U-19, U-17, MŚ U-20/U-17 | odznaki młodzieżowe (kategoria w odznace) | V2 / gra | UEFA U-19 art. 39 |
+| inne konfederacje: Copa América, PNA, Puchar Azji, Złoty Puchar, LN CONCACAF, OFC, IO | odznaka kontynentalna (skrót + kolor konfederacji), bez kampanii UEFA | gra | — |
+| mistrz świata | złota odznaka mistrza (kat. A, do następnego MŚ) + gwiazdki nad herbem tylko realnym mistrzom (BRA 5, GER 4, ITA 4, URU 4, ARG 3, FRA 2, ESP 2+, ENG 1) + nowe z archiwum gry | V | FIFA Equipment Reg. |
+| towarzyski | brak (Polska 7–18 XI: naszywka 11.11) | V | — |
+| klubowy mistrz świata FIFA | złota odznaka na piersi (Chelsea 2025, do 2029) | V | FIFA |
 | sparing | **brak** (naszywki tylko w meczach danych rozgrywek) | V | Podręcznik art. 3 ust. 2 |
 | baraż | jak liga, w której grany | V | Podręcznik 2025/26 |
 
@@ -35,7 +46,8 @@ Dodatki z `generatorBrandinguLig`: śliniak/pola sponsora tytularnego, złota na
 jubileusz, 11 listopada. Kolejność na prawym rękawie: (1) naszywka ligi/rozgrywek, (2) pod nią sponsor rozgrywek / kampania UEFA.
 
 ## Decyzja o logach (chronione znaki)
-Gra już zawiera loga lig, PP i UEFA w `assets` (konwencja gry, użytek prywatny) — naszywki je REUŻYWAJĄ, nie dodają nowych.
+Emblematy lig z `assets/ligi` zostają (konwencja gry). Odznaki pucharów i rozgrywek UEFA/FIFA/kadr NIE używają chronionych
+logotypów (starball, logo PP/Superpucharu, logo LN/EURO/MŚ) — każda ma własny, oryginalny projekt (`odznakaRekawa.ts`).
 Marki sponsorów z danych (PKO BP, Betclic, STS) nie są rysowane jako osobne logo: śliniak i pola sponsora 1. Ligi pokazują
 emblemat ligi (który zawiera markę). Wymyśleni sponsorzy epoki — `logoSponsora` (fikcyjne). Kampania UEFA, 11.11, jubileusz
 i odznaki reprezentacji — naszywki tekstowe.
@@ -43,9 +55,16 @@ i odznaki reprezentacji — naszywki tekstowe.
 ## Hak (3D / UI)
 - `src/ui/three/wzorStroju.ts`: `ProjektStroju.naszywki?: NaszywkiProjektu` (`prawy[]`, `lewy[]`, `sliniak`, `plecy`, `nadHerbem[]`) — rysuje `malujProjekt`; klucz cache w `stroj3d.ts` (`kluczNaszywek`).
 - `src/ui/three/Mecz3D.tsx`: `strojMeczu(s, m, klubId)` dla gospodarzy i gości → `projektZOpcji({... naszywki, sponsorzy})` (OpcjeModelu.sponsorzy = `reklamy.naKoszulce`).
-- `src/ui/Stroje.tsx`: przełącznik wersji ligowa / pucharowa / UEFA.
+- `src/ui/Stroje.tsx`: chipy `rozgrywkiKlubu` (liga / PP / PP ZPN / Superpuchar / LM / LE / LK / sparing) — także w oknie 360°.
+- `src/ui/reprezentacje/StrojeKadry.tsx` (`wariantyNaszywekKadry`), `PodgladReprezentacji.tsx`: chipy rozgrywek kadry (Polska i obce, wszystkie kategorie), okno 360°.
+- `src/ui/stroj360/Stroj360.tsx`: `Opcje360.rozgrywki` + `rozgrywkiStart` — chipy w oknie 360° przełączają naszywki na żywo.
+- `src/ui/StrojSvg.tsx` (`StrojSvgPlaski`, zapas 2D i miniatura przed renderem 3D): rysuje `naszywki` (prawy/lewy rękaw, nad herbem, śliniak).
+- `src/ui/reprezentacje/MeczSwiata.tsx` (`opisNaszywekSwiata`) i `swiat3d.ts` (`ustawKontekstReprezentacji`) — mecze świata.
+- Klucz cache tekstur w `stroj3d.ts` (`kluczNaszywek`) bierze koniec URI — `uri()` w `odznakaRekawa.ts` dopisuje komentarz z hashem, żeby każda odznaka miała inny klucz.
 
 ## Tester
+`npx tsx scripts/naszywki-rozgrywek/tester.ts [odznaki|kluby|reprezentacje|swiat3d]` — odznaki rozgrywek klubów i kadr; `npx tsx scripts/naszywki-rozgrywek/arkusz.ts > arkusz.html` — arkusz wszystkich odznak.
+
 `npx tsx scripts/naszywki/tester.ts [ligi|puchary|kariera|tydzien|reklamy|smaczki|determinizm] [--sciezek N] [--pelny]`
 
 ## Ograniczenia

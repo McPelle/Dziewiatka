@@ -5,6 +5,8 @@
 //   2) plik herbu po nazwie (data/herbyNazwy.ts — wszystkie województwa, także kluby spoza wybranego regionu),
 //   3) nazwa po normalizacji (diakrytyki, wielkość liter, interpunkcja, „II/III/B/U-21/Castilla/Jong”, rok w nazwie,
 //      prefiksy FC/FK/KS/MKS…, nazwy sponsorskie i inne pisownie z ALIASY_KLUBOW),
+//   3c) ORYGINALNY herb obcego klubu (data/herbyObce.ts — Wikipedia/Commons, scripts/herby-obce): kadry reprezentacji, kariery,
+//      transfery, kluby europejskie, sparingi — nazwa dokładna, bez znacznika rezerw (U23/B/II → pierwsza drużyna) albo luźna jednoznaczna,
 //   4) kluby spoza świata (zagraniczne, historyczne — data/herbyZagraniczne.ts): emblemat gry w PRAWDZIWYCH barwach klubu,
 //   5) barwy z danych gry (data/barwy.ts) — emblemat gry w barwach klubu,
 //   6) ostateczność: emblemat gry w barwach z nazwy (typ „nieznany” — tester go zgłasza, trzeba uzupełnić dane).
@@ -14,6 +16,7 @@ import { HERBY } from "../data/herby";
 import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
 import { BARWY_KLUBOW, BARWY_WLASNE, barwyKlubu } from "../data/barwy";
 import { ALIASY_KLUBOW, HERBY_DODATKOWE, KLUBY_SPOZA_SWIATA } from "../data/herbyZagraniczne";
+import { HERBY_OBCE, HERB_OBCE_NAZWY } from "../data/herbyObce";
 import { MIEJSCOWOSCI } from "../data/nazwy";
 import { narodowoscKraju } from "../data/narodowosci";
 import type { Klub, StanGry } from "../engine/types";
@@ -48,7 +51,7 @@ const OPIS = /^(klub\b|beniaminek\b|wyjazd do pracy\b|zespół\b|drużyna\b|niż
 
 interface Indeks { dokl: Map<string, string>; rez: Map<string, string>; luz: Map<string, string> }
 /** Indeks danych statycznych (pliki herbów, barwy, kluby spoza świata) — budowany raz. */
-let _stat: { herb: Indeks; klucz: Record<string, string>; spoza: Map<string, [string, string, string, number]>; spozaLuz: Map<string, [string, string, string, number]>; aliasy: Map<string, string> } | null = null;
+let _stat: { herb: Indeks; obce: Indeks; klucz: Record<string, string>; spoza: Map<string, [string, string, string, number]>; spozaLuz: Map<string, [string, string, string, number]>; aliasy: Map<string, string> } | null = null;
 function dodaj(ix: Indeks, nazwa: string, cel: string) {
   const k = zlozNazwe(nazwa); if (!k) return;
   if (!ix.dokl.has(k)) ix.dokl.set(k, cel);
@@ -74,7 +77,11 @@ function statyczne() {
   }
   for (const l of niejedn) if (!kanon.has(l)) spozaLuz.delete(l);
   const aliasy = new Map(Object.entries(ALIASY_KLUBOW).map(([a, b]) => [zlozNazwe(a), b]));
-  return (_stat = { herb, klucz, spoza, spozaLuz, aliasy });
+  // oryginalne herby obcych klubów: klucz herbu → plik (Herb.tsx czyta HERBY), nazwa → klucz (bez nadpisywania herbów polskich)
+  for (const k in HERBY_OBCE) if (!(k in HERBY)) HERBY[k] = HERBY_OBCE[k];
+  const obce: Indeks = { dokl: new Map(), rez: new Map(), luz: new Map() };
+  for (const [n, kl] of Object.entries(HERB_OBCE_NAZWY)) if (HERBY[kl]) dodaj(obce, n, kl);
+  return (_stat = { herb, obce, klucz, spoza, spozaLuz, aliasy });
 }
 /** Indeks klubów świata gry (po nazwie) — przeliczany, gdy zmieni się liczba klubów. */
 const _swiat = new WeakMap<object, { n: number; ix: Indeks; poId: Map<string, Klub> }>();
@@ -254,9 +261,11 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
     const k = zlozNazwe(nn); if (!k) return undefined;
     if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, false); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl }; }
     const h = szukaj(st.herb, k, false); if (h) return { typ: "plik", klucz: st.klucz[h], nazwa: h };
+    const o = szukaj(st.obce, k, false); if (o) return { typ: "plik", klucz: o, nazwa: nn };
     const z = st.spoza.get(k) ?? st.spoza.get(bezRezerwKlucz(k));
     // ten sam klub ma plik herbu pod pełną nazwą („Odra Wodzisław Śląski” ↔ „WTS Odra Wodzisław Śląski”) — herb przed emblematem
     if (z) { const hl = st.herb.luz.get(luznyKlucz(k)); if (hl) return { typ: "plik", klucz: st.klucz[hl], nazwa: hl }; }
+    if (z) { const oz = szukaj(st.obce, zlozNazwe(z[0]), false); if (oz) return { typ: "plik", klucz: oz, nazwa: z[0] }; } // ten sam klub pod nazwą z danych barw
     if (z) return { typ: "barwy", nazwa: z[0], barwy: [z[1], z[2]], ...(z[3] ? { rok: z[3] } : {}), zagraniczny: true };
     return undefined;
   };
@@ -265,6 +274,8 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
     const k = zlozNazwe(nn); if (!k) return undefined;
     if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, true); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl }; }
     const h = szukaj(st.herb, k, true); if (h) return { typ: "plik", klucz: st.klucz[h], nazwa: h };
+    // obcy klub luźno (bez FC/FK, roku) — tylko klucz co najmniej dwuczłonowy i jednoznaczny („Dinamo” samo nie wystarczy)
+    const lk = luznyKlucz(k); const ol = lk.includes(" ") ? st.obce.luz.get(lk) : undefined; if (ol) return { typ: "plik", klucz: ol, nazwa: nn };
     const z = st.spozaLuz.get(luznyKlucz(k));
     if (z) return { typ: "barwy", nazwa: z[0], barwy: [z[1], z[2]], ...(z[3] ? { rok: z[3] } : {}), zagraniczny: true };
     return undefined;

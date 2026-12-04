@@ -390,6 +390,27 @@ def logo():
     log(f"[logo] klubów z logo {sum(1 for q in poQ if q in L)}/{len(poQ)}")
 
 
+STD = (120, 250, 330, 500)
+
+
+def adresy(v: dict) -> list[str]:
+    """Adresy do pobrania: miniatura z thumb.wikimedia.org (render SVG / zmniejszenie po stronie Wikimedia — upload.wikimedia.org
+    odmawia (429) oryginałów spoza pamięci podręcznej), potem oryginał."""
+    czysty = lambda u: re.sub(r"\?utm_[^#]*$", "", u or "")
+    org = czysty(v["url"]); th = czysty(v.get("thumb"))
+    w = []
+    if "/thumb/" in th:
+        w.append(th)
+    else:
+        m = re.match(r"https://upload\.wikimedia\.org/(wikipedia/[^/]+)/([0-9a-f])/([0-9a-f]{2})/(.+)$", org)
+        sz = [s for s in STD if s < (v.get("w") or 0)]
+        if m and sz:
+            nazwa = m.group(4); ext = ".png" if nazwa.lower().endswith((".svg", ".tif", ".tiff")) else ""
+            w.append(f"https://thumb.wikimedia.org/{m.group(1)}/thumb/{m.group(2)}/{m.group(3)}/{nazwa}/{sz[-1]}px-{nazwa}{ext}")
+    w.append(org)
+    return w
+
+
 def pliki():
     """Informacje o plikach (url, licencja) i pobranie oryginału / miniatury (SVG — oryginał, renderujemy sami)."""
     L = wczytaj("logo.json"); I = wczytaj("pliki.json")
@@ -419,11 +440,11 @@ def pliki():
     ile = 0
     for k, v in I.items():
         if not v: continue
-        svg = v["mime"] == "image/svg+xml"
-        url = v["url"] if svg or (v["w"] or 0) <= 1000 else (v["thumb"] or v["url"])
-        url = re.sub(r"\?utm_[^#]*$", "", url)
-        v["pobrany"] = url
-        b = pobierz(url, "plik")
+        b = None
+        for url in adresy(v):
+            v["pobrany"] = url
+            b = pobierz(url, "plik")
+            if b: break
         if b:
             ile += 1
         if ile % 200 == 0:
