@@ -3114,6 +3114,26 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Tarnovia Tarnów (k. Ząbkowic Śląskich)": "hb-dol-tarnovia-tarnow-zabkowice", // https://tarnovia-tarnow.futbolowo.pl/ (herb https://static.futbolowo.pl/assets/300/1/2/0220654d7c88d12f9948c16c969587081d98df.png) — ten sam znak w tabeli regiowyniki.pl (flags/3023.jpg, Klasa B Wałbrzych III)
   "KS Wysoka (k. Łaz)": "hb-sla-ks-wysoka-laz", // https://lazowiankab.futbolowo.pl/tabela (B Klasa Sosnowiec, derby z Łazowianką II Łazy; herb https://static.futbolowo.pl/assets/300/2/c/35c1f2abf878a37bce037eb1dbb59fb6ee08db.jpg) — barwy żółto-czarne jak w grze
   "AP Olimpia Grudziądz": "326", // https://akademia.olimpiagrudziadz.com/ — akademia Olimpii Grudziądz S.A. używa herbu GKS „Olimpia” Grudziądz (logo strony akademii)
+  // zasada rezerw (scripts/herby-brakujace/rezerwy.ts) — nazwa pierwszej drużyny wyprowadzona z nazwy rezerw (ui/Herb.tsx:
+  // nazwaPierwszejDruzyny) różni się od nazwy w danych albo pierwsza drużyna ma herb tylko w polu `herb` — rezerwy dostają herb 1. drużyny
+  "Termalica Bruk-Bet Nieciecza": "321", // Termalica Bruk-Bet II Nieciecza → Bruk-Bet Termalica Nieciecza
+  "Termy Poddębice": "3959", // Termy II Poddębice → Termy Ner Poddębice (ten sam znak LKS Ner)
+  "Sanka Łąkta Górna / Ceramika Muchówka": "5622", // rezerwy Ceramiki Muchówka grające z Sanką Łąkta Górna (znak KS Ceramika Muchówka)
+  "Trzciana 2000": "5698", // Trzciana 2000 II → LKS Trzciana 2000
+  "Tuchovia Tuchów/Biała Lubaszowa": "1427", // Tuchovia II Tuchów/Biała Lubaszowa → Tuchovia Tuchów
+  "Lubań Maniowy/Kluszkowce": "440", // Lubań II Maniowy/Kluszkowce → Lubań Maniowy (znak LKS Zapora Kluszkowce)
+  "Energia Kozienice": "514", // Energia II Kozienice → ENEA KS Energia Kozienice
+  "Ekoball Sanok": "6723", // Ekoball II Sanok → Ekoball Stal Sanok
+  "TPS Winogrady Poznań": "3616", // TPS II Winogrady Poznań → TPS Winogrady
+  "Wiara Lecha/AZS UAM Poznań": "3699", // Wiara Lecha II/AZS UAM Poznań → Wiara Lecha Poznań
+  "LKS Kadłub": "nowy-opo-adamietz-kadlub", // LKS II Kadłub → Adamietz Kadłub (LKS Kadłub, ten sam znak)
+  "Ogrodnik Chróścina Nyska/Czarnolas": "nowy-opo-ogrodnik-chroscina-nyska", // Ogrodnik II Chróścina Nyska/Czarnolas → Ogrodnik Chróścina Nyska
+  "Bieżanowianka Kraków": "5826", // pierwsze drużyny z herbem tylko w polu `herb` (malopolskaPpn.ts) — rezerwy brały własny plik z tabeli
+  "LZS Czarnochowice": "5533",
+  "Wielmożanka Wielmoża": "5738",
+  "Burza Roczyny": "5653",
+  "Zawada Nowy Sącz": "5775",
+  "KS Koszyce Wielkie": "5569",
 };
 uzupelnij(HERB_PO_NAZWIE, HERB_NAZWY_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
 Object.assign(HERB_PO_NAZWIE, HERB_NAZWY_ORYG); // Oryginalne herby z publicznych źródeł (scripts/oryginaly) — mają pierwszeństwo

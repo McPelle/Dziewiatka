@@ -61,11 +61,46 @@ function usePortret3d(o: OsobaTwarzy | null): string | null {
     if (!o) { setObraz(null); return; }
     const z = portret3dZPamieci(o); setObraz(z);
     if (z) return;
-    let zyje = true;
-    portret3d(o).then((u) => { if (zyje && u) setObraz(u); }).catch(() => undefined);
-    return () => { zyje = false; };
+    // render nieudany (utracony kontekst WebGL na iOS, mecz 3D zajmuje GPU, niewczytane zasoby) — silnik sam ponawia kilka razy,
+    // a tu ponawiamy jeszcze później; do tego czasu portret z puli (albo twarz wektorowa)
+    let zyje = true, n = 0, t: ReturnType<typeof setTimeout> | null = null;
+    const proba = () => { portret3d(o).then((u) => { if (!zyje) return; if (u) setObraz(u); else if (n < PONOWIENIA_3D.length) t = setTimeout(proba, PONOWIENIA_3D[n++]); }).catch(() => undefined); };
+    proba();
+    return () => { zyje = false; if (t) clearTimeout(t); };
   }, [klucz]); // eslint-disable-line react-hooks/exhaustive-deps
   return obraz;
+}
+const PONOWIENIA_3D = [15000, 45000, 120000, 300000];
+
+// Pula portretów: w wydaniu strony (scripts/build-strona.mjs) obrazy puli to osobne pliki assets/osadzone/*.webp pobierane
+// z sieci / pamięci service workera. Nieudane pobranie (GitHub Pages 429, brak sieci w PWA, pamięć wyczyszczona przez iOS)
+// zostawiało PUSTY medalion — tło i kołnierz bez głowy, na stałe. Teraz obraz puli pokazujemy dopiero po wczytaniu
+// i zdekodowaniu; do tego czasu (i po błędzie) — twarz wektorowa tej osoby, a pobranie ponawiamy z rosnącą przerwą.
+const pulaGotowa = new Set<string>();
+const pulaLadowanie = new Map<string, Promise<boolean>>();
+const pulaBledy = new Map<string, number>();
+function wczytajPule(uri: string): Promise<boolean> {
+  const w = pulaLadowanie.get(uri); if (w) return w;
+  const nowa = Image.prefetch(uri).then(() => { pulaGotowa.add(uri); pulaBledy.delete(uri); return true; },
+    () => { pulaBledy.set(uri, (pulaBledy.get(uri) ?? 0) + 1); return false; }).finally(() => pulaLadowanie.delete(uri));
+  pulaLadowanie.set(uri, nowa);
+  return nowa;
+}
+function usePulaGotowa(uri: string | null): boolean {
+  const [, odswiez] = useState(0);
+  useEffect(() => {
+    if (!uri || pulaGotowa.has(uri) || Platform.OS !== "web") return;
+    let zyje = true, t: ReturnType<typeof setTimeout> | null = null;
+    const proba = () => { wczytajPule(uri).then((ok) => {
+      if (!zyje) return; odswiez((x) => x + 1);
+      if (!ok) t = setTimeout(proba, Math.min(60000, 1500 * 2 ** ((pulaBledy.get(uri) ?? 1) - 1)));
+    }); };
+    proba();
+    return () => { zyje = false; if (t) clearTimeout(t); };
+  }, [uri]);
+  if (!uri) return false;
+  if (Platform.OS !== "web" || pulaGotowa.has(uri)) return true;
+  return uri.startsWith("data:") && !pulaBledy.has(uri); // osadzony obraz — od razu (chyba że przeglądarka go nie zdekodowała)
 }
 
 /** Zdjęcie gracza dla portretu (klucz „wiz:…” z pola zdjęcia albo DNA osoby) — odświeża się, gdy zdjęcie wczyta się z pamięci urządzenia. */
@@ -94,6 +129,16 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
   if (foto?.cechy && dna != null) zapamietajOsobe({ ...osoba, dna: dna >>> 0, cechy: { ...(cechy ?? {}), ...foto.cechy }, nastroj: undefined, przezroczyste: undefined, stroj: undefined }); // model 3D: karnacja i włosy ze zdjęcia
   if (!zdjecie && !cechy?.wektor) zapamietajOsobe({ ...osoba, dna: dnaTwarzy(osoba), nastroj: undefined, przezroczyste: undefined });
   const obraz3d = usePortret3d(uzyj3d ? osoba : null);
+  const h = hashNazwy(seed || "?");
+  const lata = wiek ?? 18 + (h % 20);
+  // ——— portret z Blendera (realistyczna twarz tej samej osoby w kolejnych latach życia) ———
+  const uriPuli = (() => {
+    if (zdjecie || !PORTRETY_RASY.length || cechy?.wektor) return null;
+    const wiekP = PORTRETY_WIEK.reduce((a, b) => (Math.abs(b - lata) < Math.abs(a - lata) ? b : a), PORTRETY_WIEK[0]);
+    const id = idPortretuPuli(osoba, wiekP, h);
+    return PORTRETY[`o${String(id).padStart(2, "0")}_${wiekP}`] ?? null;
+  })();
+  const pulaOk = usePulaGotowa(obraz3d ? null : uriPuli);
   const R = rozmiar;
   const ramka = { width: R, height: R, borderRadius: R / 2, borderWidth: Math.max(1, R / 24), borderColor: "rgba(255,255,255,0.15)", overflow: "hidden" as const, backgroundColor: "#22384d" };
   // (prawdziwe zdjęcia z puli ZDJECIA wyłączone — wszystkie twarze są generowane; zostaje tylko zdjęcie wgrane przez gracza)
@@ -107,21 +152,13 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
     </View>
   );
 
-  const h = hashNazwy(seed || "?");
   const c = { ...domyslneCechy(seed || "?", kraj), ...(cechy ?? {}) };
-  const lata = wiek ?? 18 + (h % 20);
   const skora = SKORY[Math.abs(Math.floor(c.skora || 0)) % SKORY.length];
   const cien = mix(skora, "#3a2418", 0.32), swiatlo = mix(skora, "#ffffff", 0.22), rumieniec = mix(skora, "#c4574a", 0.18);
   let wlosy = WLOSY[Math.abs(Math.floor(c.wlosy || 0)) % WLOSY.length];
   if (lata >= 50) wlosy = mix(wlosy, "#b9b6b2", 0.75); else if (lata >= 40) wlosy = mix(wlosy, "#9d9a96", 0.35);
   const styl = Math.abs(Math.floor(c.stylWlosow || 0)) % 8;
-  // ——— portret z Blendera (realistyczna twarz tej samej osoby w kolejnych latach życia) ———
-  const portret = (() => {
-    if (!PORTRETY_RASY.length || cechy?.wektor) return null;
-    const wiekP = PORTRETY_WIEK.reduce((a, b) => (Math.abs(b - lata) < Math.abs(a - lata) ? b : a), PORTRETY_WIEK[0]);
-    const id = idPortretuPuli(osoba, wiekP, h);
-    return PORTRETY[`o${String(id).padStart(2, "0")}_${wiekP}`] ?? null;
-  })();
+  const portret = pulaOk ? uriPuli : null; // niewczytany obraz puli → twarz wektorowa (nigdy pusty medalion)
   // wiek zmienia twarz: junior — bez zarostu, krąglejsza twarz; z wiekiem mocniejsza szczęka, zmarszczki, siwizna, łysienie
   const zarost = lata < 18 ? 0 : lata < 20 ? Math.min(1, (c.zarost || 0) % 4) : (c.zarost || 0) % 4;
   const lysienie = (lata >= 38 && (h >>> 13) % 3 === 0) || (lata >= 52 && (h >>> 13) % 3 === 1);

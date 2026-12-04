@@ -49,18 +49,28 @@ for i in range(0, len(qs), 30):
             o["druzyny"].append(w)
     print("drużyny", i + len(cz), "/", len(qs), "osób", len(osoby), flush=True)
 
-# aktualne kluby
+# aktualne kluby: (1) P54 osób (drużyny z krajem P17, bez reprezentacji P1532), (2) nazwy i kody krajów klubów — osobno (szybkie zapytania)
 ids = sorted(osoby)
-for i in range(0, len(ids), 60):
-    cz = ids[i:i + 60]
-    zap = """SELECT ?p ?k ?kLabel ?iso ?od ?do WHERE { VALUES ?p { %s } ?p p:P54 ?st . ?st ps:P54 ?k .
-      ?k wdt:P17 ?c . ?c wdt:P298 ?iso . FILTER NOT EXISTS { ?k wdt:P1532 ?x }
-      OPTIONAL { ?st pq:P580 ?od } OPTIONAL { ?st pq:P582 ?do }
-      SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". } }""" % " ".join("wd:" + q for q in cz)
+kluby_q = set()
+for i in range(0, len(ids), 40):
+    cz = ids[i:i + 40]
+    zap = """SELECT ?p ?k ?c ?od ?do WHERE { VALUES ?p { %s } ?p p:P54 ?st . ?st ps:P54 ?k . ?k wdt:P17 ?c .
+      OPTIONAL { ?k wdt:P1532 ?rep } FILTER(!BOUND(?rep)) OPTIONAL { ?st pq:P580 ?od } OPTIONAL { ?st pq:P582 ?do } }""" % " ".join("wd:" + q for q in cz)
     for r in sparql(zap):
         o = osoby[q_(v(r, "p"))]
-        o.setdefault("kluby", []).append([v(r, "kLabel"), v(r, "iso"), (v(r, "od") or "")[:10], (v(r, "do") or "")[:10]])
+        w = [q_(v(r, "k")), q_(v(r, "c")), (v(r, "od") or "")[:10], (v(r, "do") or "")[:10]]
+        if w not in o.setdefault("kluby", []):
+            o["kluby"].append(w); kluby_q.add(w[0])
     print("kluby", i + len(cz), "/", len(ids), flush=True)
+etyk = {}
+kq = sorted(kluby_q)
+for i in range(0, len(kq), 150):
+    zap = """SELECT ?k ?kLabel ?iso WHERE { VALUES ?k { %s } OPTIONAL { ?k wdt:P17/wdt:P298 ?iso }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". } }""" % " ".join("wd:" + q for q in kq[i:i + 150])
+    for r in sparql(zap):
+        etyk[q_(v(r, "k"))] = (v(r, "kLabel"), v(r, "iso"))
+for o in osoby.values():
+    o["kluby"] = [[etyk.get(k[0], (k[0], None))[0], etyk.get(k[0], (None, ""))[1] or "", k[2], k[3]] for k in o.get("kluby", [])]
 for o in osoby.values():
     o["poz"] = sorted(o["poz"])
 json.dump(osoby, open(f"{B}/mlodziez_wd.json", "w"), ensure_ascii=False)

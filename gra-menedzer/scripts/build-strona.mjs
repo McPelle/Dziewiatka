@@ -263,6 +263,21 @@ async function dociagnijPaczki(c) {
     await new Promise((ok) => setTimeout(ok, 250));
   }
 }
+// Plik → paczka, w której leży (portrety puli, herby): przy nieudanym pobraniu pojedynczego pliku rozpakowujemy jego paczkę.
+const W_PACZCE = new Map(); for (const [paczka, lista] of PACZKI) for (const p of lista) W_PACZCE.set(bezw(p), paczka);
+const rozpakowania = new Map();
+function rozpakuj(paczka) {
+  if (rozpakowania.has(paczka)) return rozpakowania.get(paczka);
+  const w = (async () => {
+    const r = await fetch(bezw(paczka)); if (!r.ok) throw new Error("paczka " + r.status);
+    const b = await r.arrayBuffer(), v = new DataView(b);
+    if (new TextDecoder().decode(new Uint8Array(b, 0, 4)) !== "DZP1") throw new Error("paczka: zły format");
+    const n = v.getUint32(4, true), spis = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), baza = 8 + n, c = await caches.open(TRWALE);
+    for (const [p, off, dl, typ] of spis) await c.put(bezw(p), new Response(b.slice(baza + off, baza + off + dl), { headers: { "Content-Type": typ, "Content-Length": String(dl) } }));
+  })();
+  rozpakowania.set(paczka, w); w.catch(() => setTimeout(() => rozpakowania.delete(paczka), 15000)); // nieudana — znów za 15 s
+  return w;
+}
 let dociaganie = null;
 self.addEventListener("message", (e) => {
   if (e.data === "AKTUALIZUJ") self.skipWaiting();
@@ -279,11 +294,14 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(zSieci.catch(() => caches.match(bezw("./index.html"), { ignoreSearch: true })).then((x) => x || caches.match(bezw("./"))));
     return;
   }
+  const zPaczki = () => (W_PACZCE.has(r.url.split(/[?#]/)[0]) ? rozpakuj(W_PACZCE.get(r.url.split(/[?#]/)[0])).then(() => caches.match(r, { ignoreSearch: true })) : Promise.resolve(undefined));
   e.respondWith(caches.match(r, { ignoreSearch: true }).then((c) => c || fetch(r).then((res) => {
     const p = new URL(r.url).pathname, s = new URL(self.registration.scope).pathname;
     if (res.ok && p.startsWith(s) && /^(_expo|assets)\\//.test(p.slice(s.length))) { const kopia = res.clone(); caches.open(TRWALE).then((ca) => ca.put(r.url, kopia)); }
+    // 429 (GitHub Pages przy wielu małych plikach) albo inny błąd: obraz z paczki zasobów (jedno zapytanie) zamiast pustego miejsca
+    if (!res.ok) return zPaczki().then((x) => x || res, () => res);
     return res;
-  })));
+  }, (blad) => zPaczki().then((x) => x || Promise.reject(blad)))));
 });
 `;
 writeFileSync(join(OUT, "sw.js"), sw);

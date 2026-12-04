@@ -88,6 +88,7 @@ export function kadrySezonu(kraj: string, kod: string | undefined, kd: Partial<R
     const rok = rocznikWiersza(w[4]);
     for (const k2 of kat.slice(kat.indexOf(k) + 1)) {
       if (!miesciSie(k2, rok, rJ) || out[k2]!.length >= MAKS(k2)) continue;
+      if (k2 === "A" && (rok == null || rJ - rok > 23)) break; // do kadry A tylko ci, którzy właśnie przerośli U-21 (stare listy — wypadają)
       out[k2]!.push({ w: [w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8], -1, -1, 0], zKat: k }); zajete.add(klucz(w)); break;
     }
   }

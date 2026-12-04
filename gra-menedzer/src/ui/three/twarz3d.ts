@@ -523,7 +523,7 @@ function zbuduj(): Silnik | null {
     if (renderer.getContext().isContextLost()) throw new Error("kontekst portretów utracony przy starcie");
     // utrata kontekstu (iOS: limit kontekstów, mecz 3D, aplikacja w tle): zwalniamy silnik, następny portret zbuduje nowy po przerwie;
     // portrety w kolejce czekają (render na utraconym kontekście dałby pusty obraz)
-    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); utraty++; budowaPo = teraz() + 1500; if (silnik?.renderer === renderer) zwolnijSilnik(); });
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (zwolnioneRecznie.has(renderer)) return; utraty++; budowaPo = teraz() + 1500; if (silnik?.renderer === renderer) zwolnijSilnik(); });
     const scena = new THREE.Scene();
     const tlo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VS_TLO, fragmentShader: FS_TLO, depthWrite: false, depthTest: false }));
     tlo.frustumCulled = false; tlo.renderOrder = -1; tlo.name = "tlo"; scena.add(tlo);
@@ -628,9 +628,10 @@ export function zbudujOkulary(styl: number): THREE.Group {
   return g;
 }
 
+const zwolnioneRecznie = new WeakSet<THREE.WebGLRenderer>(); // własne zwolnienie (bezczynność) to nie utrata kontekstu
 export function zwolnijSilnik() {
   if (!silnik) return;
-  const s = silnik; silnik = null;
+  const s = silnik; silnik = null; zwolnioneRecznie.add(s.renderer);
   try { s.scena.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mm = m.material as THREE.Material | THREE.Material[] | undefined; if (mm) (Array.isArray(mm) ? mm : [mm]).forEach((x) => x.dispose()); }); } catch { /* nic */ }
   try { s.renderer.dispose(); s.renderer.forceContextLoss(); } catch { /* nic */ }
 }

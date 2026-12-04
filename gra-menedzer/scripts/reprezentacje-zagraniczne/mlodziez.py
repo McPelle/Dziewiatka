@@ -144,6 +144,8 @@ def oczysc(kraj_kod, kadry_kraju, kat_info, zrodla_dod):
             if k2 not in nowe:
                 continue
             L2 = najstarszy(k2)
+            if k2 == "A" and SEZON - rok > 23:
+                break   # do kadry A tylko świeżo po U-21; stare listy — wypadają
             if (L2 is None or rok >= L2) and len(nowe[k2]) < (26 if k2 == "A" else CEL) and klucz(w) not in zajete:
                 nowe[k2].append(list(w[:9]) + [-1, -1, 0]); zajete.add(klucz(w)); st["awans"] += 1
                 break

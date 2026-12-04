@@ -42,8 +42,10 @@ export function obroncaLigiNarodow(s?: StanRepr): { kod: string; rok: number } {
 /** Rok turnieju na odznace: EURO co 4 lata (2028, 2032…), MŚ (2030, 2034…), ME U-21 w latach nieparzystych, U-19/U-17 co roku.
  *  Eliminacje — najbliższy turniej po meczu (baraże wiosną roku turnieju). */
 export function rokTurnieju(repr: ReprRodzaj, data: Date): number | undefined {
-  const y = data.getFullYear(), m = data.getMonth();
-  const nast = (mod: number, r: number, elim: boolean) => { let x = y; while (((x % mod) + mod) % mod !== r) x++; if (x === y && (elim ? m >= 6 : m >= 8)) x += mod; return x; };
+  const y = data.getFullYear(), m = data.getMonth(), d = data.getDate();
+  // eliminacje kończą się w marcu/czerwcu roku turnieju, turnieje finałowe (MŚ, EURO, IO) — finał do ~20 lipca
+  const poFinale = m > 6 || (m === 6 && d > 20);
+  const nast = (mod: number, r: number, elim: boolean) => { let x = y; while (((x % mod) + mod) % mod !== r) x++; if (x === y && (elim ? m >= 6 : poFinale)) x += mod; return x; };
   switch (repr) {
     case "eliminacjeME": return nast(4, 0, true);
     case "turniejME": case "turniej": return nast(4, 0, false);
