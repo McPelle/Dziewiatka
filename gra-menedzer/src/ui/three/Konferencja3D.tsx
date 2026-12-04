@@ -15,7 +15,7 @@ import { barwyKlubu } from "../../data/barwy";
 import { strojSztabu } from "../strojOsoby"; // strój sztabu bieżącego klubu (kurtka w barwach klubu)
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
-import { animuj, grajPoze, skretGlowy, stworzPostac, type Postac } from "./zawodnik3d";
+import { animuj, emocja, grajPoze, skretGlowy, stworzPostac, type Postac } from "./zawodnik3d";
 import { ladujModele, modeleGotowe, przyczep, WYS_BLATU, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { zwolnijWidok } from "./sprzatanie";
@@ -76,6 +76,8 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     scena.add(new THREE.HemisphereLight(0xffffff, 0x333333, 0.55));
     const key = new THREE.SpotLight(0xfff1dd, 18, 30, 0.6, 0.5, 1.2); key.position.set(2, 7, 6); key.target.position.set(0, 1, 0); key.castShadow = true; scena.add(key, key.target);
     const fill = new THREE.DirectionalLight(0xcfe0ff, 0.35); fill.position.set(-5, 4, 4); scena.add(fill);
+    // kontra zza ścianki sponsorów: obrys sylwetek przy stole (oświetlenie trójpunktowe konferencji prasowej)
+    const kontra = new THREE.DirectionalLight(0xe8f0ff, 0.55); kontra.position.set(-2, 3.6, -3.5); kontra.target.position.set(0, 1.2, 0); scena.add(kontra, kontra.target);
     // podłoga i ściany
     const pod = new THREE.Mesh(new THREE.PlaneGeometry(30, 20), new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.95 })); pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; scena.add(pod);
     const sciana = new THREE.Mesh(new THREE.PlaneGeometry(30, 8), new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: 1 })); sciana.position.set(0, 4, -3.2); scena.add(sciana);
@@ -157,7 +159,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
         const blysk = flesze > 0 && Math.random() < 0.08 ? 1 : 0;
         d.lampa.intensity = blysk ? 4 : d.lampa.intensity * 0.6;
         (d.aparat.material as THREE.MeshStandardMaterial).emissiveIntensity = blysk ? 3 : (d.aparat.material as THREE.MeshStandardMaterial).emissiveIntensity * 0.6;
-        if (d.p.rig) { grajPoze(d.p, "sluchaSiedzi", dt, d.p.faza / 7); skretGlowy(d.p, Math.sin(t * 0.3 + d.p.faza) * 0.2); continue; }
+        if (d.p.rig) { grajPoze(d.p, "sluchaSiedzi", dt, d.p.faza / 7); emocja(d.p, "skupienie", 0.8); skretGlowy(d.p, Math.sin(t * 0.3 + d.p.faza) * 0.2); continue; }
         d.p.ramiona[0].rotation.x = -1.3 + Math.sin(t * 0.7 + d.p.faza) * 0.05; d.p.ramiona[1].rotation.x = -1.3;
         d.p.tulow.rotation.y = Math.sin(t * 0.3 + d.p.faza) * 0.15;
       }
@@ -165,6 +167,8 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
       gest = Math.max(0, gest - dt);
       if (mdl) { // model: przy stole; odpowiedź — gesty prawą ręką; po porażce przy stole spokojniej
         grajPoze(trener, gest > 0 ? "mowiPrzyStole" : "przyStole", dt); trener.g.position.y = 0.3 + dyStol(trener); skretGlowy(trener, gest > 0 ? Math.sin(t * 1.5) * 0.15 : Math.sin(t * 0.4) * 0.05);
+        // mimika (twarzModelu.ustawEmocje): po porażce smutek, przy odpowiedzi skupienie; dziennikarze słuchają w skupieniu
+        emocja(trener, smutek ? "porazka" : gest > 0 ? "skupienie" : "neutralna", 0.6);
         grajPoze(rzecznik, "przyStole", dt, 0.5); rzecznik.g.position.y = 0.3 + dyStol(rzecznik); skretGlowy(rzecznik, -0.35 + Math.sin(t * 0.5) * 0.05);
       }
       const [r1, r2] = trener.ramiona;

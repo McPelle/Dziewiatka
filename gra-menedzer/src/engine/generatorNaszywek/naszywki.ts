@@ -45,7 +45,10 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
     case "pucharZPN": {
       wersja = "pucharowa";
       const zpn = skrotZpnKlubu(s, klubId);
-      out.push({ id: `ppzpn:${zpn ?? r.nazwaLigi ?? ""}`, nazwa: `Odznaka Pucharu Polski ${zpn ?? "ZPN"}`, emblemat: { typ: "odznaka", wzor: "ppZpn", podpis: zpn ?? "ZPN" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "gra", zrodla: [zrodlo("ix140")], uwaga: "PP na szczeblu ZPN/podokręgu: brak obowiązku naszywki — gra naszywa własną odznakę wojewódzkiego PP ze skrótem związku" });
+      // prawdziwy znak organizatora: logo wojewódzkiego ZPN (Warmińsko-Mazurski — logo własnego pucharu WPP); województwo klubu,
+      // bo liga centralna (np. III liga w PP ZPN) nie wskazuje związku. Brak logo w zasobach → odznaka PP ZPN gry (naszywkiObraz).
+      const k = s.kluby[klubId]; const woj = k?.przynaleznosc?.woj ?? k?.woj;
+      out.push({ id: `ppzpn:${zpn ?? r.nazwaLigi ?? ""}`, nazwa: `Logo ${zpn ?? "ZPN"} — Puchar Polski na szczeblu ZPN`, emblemat: { typ: "liga", nazwaLigi: r.nazwaLigi ?? "", poziom: r.poziom, zpn: true, woj, podpisPucharu: zpn ?? "ZPN" } as Naszywka["emblemat"], miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#ffffff", obwodka: "#1d3d8f", promien: 1.2 }, pewnosc: "gra", zrodla: [zrodlo("ix140")], uwaga: "PP na szczeblu ZPN/podokręgu: brak obowiązku naszywki — gra naszywa znak związku-organizatora (logo wojewódzkiego ZPN)" });
       break;
     }
     case "superpuchar": {

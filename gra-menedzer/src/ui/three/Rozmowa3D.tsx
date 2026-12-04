@@ -43,6 +43,8 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
     scena.add(new THREE.HemisphereLight(0xf6f4f0, 0x4a4540, 0.9));
     const okno = new THREE.DirectionalLight(0xf4f6ff, 1.35); okno.position.set(-4, 4, 1); okno.castShadow = true; okno.shadow.mapSize.set(1024, 1024); okno.shadow.camera.near = 0.5; okno.shadow.camera.far = 12; Object.assign(okno.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); scena.add(okno);
     const lampa = new THREE.PointLight(0xffead2, 1.2, 6); lampa.position.set(0.8, 2.1, 0.2); scena.add(lampa);
+    // kontra (światło z tyłu, jak w wywiadach telewizyjnych): jasny obrys włosów i ramion oddziela postacie od ściany
+    const kontra = new THREE.DirectionalLight(0xfff0dc, 0.7); kontra.position.set(1.6, 2.8, -2.3); kontra.target.position.set(0, 1.5, 0.5); scena.add(kontra, kontra.target);
     const drewno = new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 0.55 });
     const pod = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshStandardMaterial({ color: 0x5a4636, roughness: 0.85 })); pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; scena.add(pod);
     const sciana = (w: number, x: number, z: number, ry: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.2), new THREE.MeshStandardMaterial({ color: 0xd9d2c5, roughness: 1 })); m.position.set(x, 1.6, z); m.rotation.y = ry; scena.add(m); };
