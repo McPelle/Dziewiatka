@@ -188,7 +188,7 @@ const KAL: { re: RegExp; k: KalSzczebla }[] = [
   // (wiosna 2027 jeszcze nieopublikowana — przyjęty typowy rytm szczebla).
   { re: /iv liga podlaska|okręgowa — podlaska/i, k: { startJesien: [8, 8], startWiosna: [3, 7], urlopLato: 26, urlopZima: 60, przygLato: 30, przygZima: 52 } },
   { re: /klasa a — podlaska/i, k: { startJesien: [8, 29], startWiosna: [3, 21], urlopLato: 50, urlopZima: 76, przygLato: 28, przygZima: 43 } },
-  { re: /ekstraklasa/i, k: { startJesien: [7, 25], startWiosna: [1, 23], urlopLato: 27, urlopZima: 20, przygLato: 37, przygZima: 28, przerwyFifa: true } }, // R043/R044: start 24–25.07.2026, przerwy FIFA, ostatnia kolejka 22.05.2027 (terminarz ESA 2026/27)
+  { re: /ekstraklasa/i, k: { startJesien: [7, 25], startWiosna: [1, 29], urlopLato: 27, urlopZima: 20, przygLato: 37, przygZima: 34, przerwyFifa: true } }, // R043/R044: start 24–25.07.2026, przerwy FIFA, wiosna od 29.01.2027, ostatnia kolejka 22.05.2027 (terminarz ESA 2026/27)
   { re: /\b1\.? liga|\bi liga/i, k: { startJesien: [7, 25], startWiosna: [2, 6], urlopLato: 24, urlopZima: 21, przygLato: 33, przygZima: 35 } },
   { re: /\b2\.? liga|\bii liga/i, k: { startJesien: [7, 25], startWiosna: [2, 20], urlopLato: 24, urlopZima: 28, przygLato: 33, przygZima: 49 } },
   { re: /\b3\.? liga|\biii liga/i, k: { startJesien: [8, 1], startWiosna: [2, 27], urlopLato: 28, urlopZima: 35, przygLato: 36, przygZima: 56 } },

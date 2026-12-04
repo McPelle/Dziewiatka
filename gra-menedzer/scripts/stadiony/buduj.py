@@ -279,6 +279,8 @@ def main():
         if a.odswiez or a.kluby: return True
         if a.popraw_uklad: return status.get(n) == 'ok' and 'boisko' not in obiekty.get(n, {}) and not obiekty.get(n, {}).get('dziedziczy') and not obiekty.get(n, {}).get('profil') and n in maja
         if n in maja or os.path.exists(os.path.join(RAW, klucz(n) + '.json')): return False
+        o = obiekty.get(n, {})
+        if o.get('dziedziczy') and gra_znajdzie_rezerwy(n, o['dziedziczy']) and o['dziedziczy'] in maja: return False  # gra weźmie dane matki
         return a.ponow or status.get(n) != 'brak_lokalizacji'
     wybor = [k for k in wybor if potrzebny(k)]
     # rezerwy po pierwszych drużynach (dziedziczą ich obiekt), w kolejności szczebli

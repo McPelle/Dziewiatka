@@ -361,6 +361,8 @@ def lokalizuj(k, ile_w_miescie):
         ad = czysc_adres(k['adres'])
         r = [x for x in siec.nominatim(ad, None, okno=0, limit=5) if x.get('class') not in ('place', 'boundary') and norm(miasto) in norm(x.get('display_name', ''))
              and (not k.get('woj') or norm(k['woj']) in norm(x.get('display_name', '')))]
+        kot = gg or k.get('gps')  # adres z całego kraju tylko w zasięgu gminy klubu (ulice „Lipowa 52, Nowa Wieś” powtarzają się)
+        r = [x for x in r if not kot or odl(kot[0], kot[1], float(x['lat']), float(x['lon'])) < (25000 if gg else 40000)]
         if r:
             pa = (float(r[0]['lat']), float(r[0]['lon']), int(r[0].get('place_rank', 26) or 26), r[0])
             if odl(srodek[0], srodek[1], pa[0], pa[1]) > 3000: srodek = (pa[0], pa[1]); pm = (pa[0], pa[1], pm[2] if pm else 'village')

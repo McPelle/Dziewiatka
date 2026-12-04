@@ -1,11 +1,11 @@
-Stan: 2026-12-04 00:20
+Stan: 2026-12-04 00:30
 Klubów w grze: 5498
-Z prawdziwym otoczeniem (OSM): 5411 (własne dane: 5312; rezerwy na obiekcie pierwszej drużyny: 99)
-Z układem obiektu (OSM): 4725 (kształty trybun: 1077, wpisy obiektów: 4725)
-Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 271
-Rozmiar danych otoczenia: 12.55 MB (base64)
+Z prawdziwym otoczeniem (OSM): 5413 (własne dane: 5413; rezerwy na obiekcie pierwszej drużyny: 0)
+Z układem obiektu (OSM): 4728 (kształty trybun: 1079, wpisy obiektów: 4728)
+Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 272
+Rozmiar danych otoczenia: 12.83 MB (base64)
 
-Sposób lokalizacji: adres: 2894, obiekt: 762, nazwa_osm: 311, boisko_miejscowosci: 243, obiekt2: 228, adres_boisko: 227, miejscowosc_bez_boiska: 214, adres2: 141, rezerwy: 102, miejscowosc2: 62, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 9, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 3
+Sposób lokalizacji: adres: 2894, obiekt: 762, nazwa_osm: 312, boisko_miejscowosci: 243, obiekt2: 228, adres_boisko: 227, miejscowosc_bez_boiska: 215, adres2: 141, rezerwy: 102, miejscowosc2: 62, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 9, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 3
 
 województwo             kluby  otoczenie   układ   brak
 dolnośląskie              604        600     573      4
@@ -13,14 +13,14 @@ kujawsko-pomorskie        203        199     184      4
 lubelskie                 256        249     209      7
 lubuskie                  231        230     189      1
 mazowieckie               465        457     420      8
-małopolskie               665        641     487     24
+małopolskie               665        643     488     22
 opolskie                  269        266     241      3
 podkarpackie              544        539     445      5
 podlaskie                  76         74      63      2
-pomorskie                 278        268     216     10
+pomorskie                 278        268     217     10
 warmińsko-mazurskie       161        160     136      1
 wielkopolskie             474        471     416      3
-zachodniopomorskie        277        272     261      5
+zachodniopomorskie        277        272     262      5
 łódzkie                   323        314     257      9
 śląskie                   558        557     533      1
 świętokrzyskie            114        114      95      0
@@ -31,13 +31,13 @@ szczebel                kluby  otoczenie   układ   brak
 3                          18         18      16      0
 4                          72         72      67      0
 5                         275        274     263      1
-6                         682        677     617      5
-7                        1479       1457    1308     22
-8                        2131       2092    1757     39
-9                         774        754     633     20
+6                         682        677     618      5
+7                        1479       1457    1309     22
+8                        2131       2093    1758     38
+9                         774        755     633     19
 10                         31         31      29      0
 
-Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (271):
+Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (272):
   miejscowosc_bez_boiska: ATP Binczarowa
   miejscowosc_bez_boiska: Amator Babica
   miejscowosc_bez_boiska: Amator Paszyn
@@ -238,6 +238,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (271):
   miejscowosc_bez_boiska: Sanovia Michałówka
   miejscowosc_bez_boiska: Santos Piwoda
   miejscowosc_bez_boiska: Skawianin Skawa
+  miejscowosc_bez_boiska: Skałka Rogoźnik-Stare Bystre
   miejscowosc_bez_boiska: Skra Kończewice
   miejscowosc_bez_boiska: Sokolica Krościenko nad Dunajcem
   miejscowosc_bez_boiska: Sokół Chorągwica
@@ -309,7 +310,9 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (271):
   miejscowosc_bez_boiska: Świt Osielec
   miejscowosc_bez_boiska: Żarek Barwałd Górny
   adres_bez_boiska: Żubr Gawłówek
-Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (35):
+Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (39):
+  41 km: Akcja II Jastrzębia (gm. Mogielnica)
+  41 km: Akcja Jastrzębia (gm. Mogielnica)
   35 km: Beskid Gilowice (gm. Gilowice)
   40 km: Czuwaj II Przemyśl (gm. Markowa)
   40 km: Czuwaj Przemyśl (gm. Przemyśl)
@@ -321,11 +324,13 @@ Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do 
   97 km: Hetman Gołąb (gm. Puławy)
   97 km: Hetman II Gołąb (gm. Rejowiec Fabryczny)
   25 km: Instal Michałów (gm. Sadowie)
+  67 km: Jawor Krzemienica (gm. Gawłuszowice)
   120 km: Jedność Zakrzewo (gm. Dopiewo)
   28 km: KS Sękowo (gm. Nowy Tomyśl)
   51 km: Kamienna Brody (gm. Brody)
   79 km: LZS Dobryń (gm. Zalesie)
   41 km: LZS Zawada (gm. Głogówek)
+  31 km: Legia II Warszawa (gm. Grodzisk Mazowiecki)
   74 km: Maratończyk Brzeźno (gm. Krzymów)
   50 km: Olimpia Kamienna Góra (gm. Kamienna Góra)
   27 km: Orzeł II Pawłowice (gm. Wrocław)
@@ -345,7 +350,7 @@ Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do 
   27 km: Wratislavia II Wrocław (gm. Wrocław)
   27 km: Wratislavia Wrocław (gm. Wrocław)
   32 km: Zodiak Sucha (gm. Pionki)
-Nieznalezione / błędy (87) — w grze dostają otoczenie proceduralne z DNA stadionu:
+Nieznalezione / błędy (85) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak_lokalizacji: AMII Nowosolna II Łódź
   brak_lokalizacji: AMII Nowosolna Łódź
   brak_lokalizacji: AP Cassubian Bolszewo
@@ -394,7 +399,6 @@ Nieznalezione / błędy (87) — w grze dostają otoczenie proceduralne z DNA st
   brak_lokalizacji: KS Uniszowice
   brak_lokalizacji: KS Żychlin
   brak_lokalizacji: Kick Off Szczecin
-  blad: Krokus Przyszowa
   brak_lokalizacji: LKS Płowce/Stróże Małe
   brak_lokalizacji: LKS Trzciana 2000
   brak_lokalizacji: Lotnik-1997 Poznań
@@ -419,7 +423,6 @@ Nieznalezione / błędy (87) — w grze dostają otoczenie proceduralne z DNA st
   brak_lokalizacji: Polonia Luszowice
   brak_lokalizacji: Progres Warszawa
   brak_lokalizacji: Sercovia Koluszki
-  brak_lokalizacji: Skałka Rogoźnik-Stare Bystre
   brak_lokalizacji: Solar Władysławowo
   brak_lokalizacji: Sparta Bełchatów
   brak_lokalizacji: Sprint Wierzchowiska
