@@ -115,9 +115,9 @@ export function dodajAkcesoriaSztabu(p: Postac, ub: UbiorSztabu): THREE.Object3D
 
 /** Ławka wg wyposażenia (wyposazenieLawki): fotele kubełkowe w barwie sztabu (podgrzewane — czerwony pasek grzałki), wiata
  *  (zadaszona), koce złożone na co drugim fotelu, skrzynka bidonów. Grupa o szerokości ~0,55 m na miejsce, oś x wzdłuż ławki. */
-export function lawka3d(wyp: WyposazenieLawki, kolor: string, miejsc = Math.min(wyp.miejsc, 16)): THREE.Group {
+export function lawka3d(wyp: WyposazenieLawki, kolor: string, miejsc = Math.min(wyp.miejsc, 16), /** odstęp miejsc (m) — Mecz3D: pod siedzących rezerwowych */ rozstaw = 0.55): THREE.Group {
   const g = new THREE.Group(); g.name = "lawka-sztabu";
-  const szer = miejsc * 0.55;
+  const szer = miejsc * rozstaw;
   const mFotel = mat(`fotel${kolor}`, () => new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.45 }));
   const mRama = mat("rama", () => new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.6, roughness: 0.35 }));
   const mDrewno = mat("drewno", () => new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.85 }));
@@ -125,7 +125,7 @@ export function lawka3d(wyp: WyposazenieLawki, kolor: string, miejsc = Math.min(
   const mKoc = mat("koc", () => new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 1 }));
   if (wyp.typ === "lawkaDrewniana") { const l = new THREE.Mesh(box(szer, 0.05, 0.35), mDrewno); l.position.y = 0.45; g.add(l); }
   else for (let i = 0; i < miejsc; i++) {
-    const x = -szer / 2 + 0.275 + i * 0.55;
+    const x = -szer / 2 + rozstaw / 2 + i * rozstaw;
     const s = new THREE.Mesh(box(0.48, 0.07, 0.45), mFotel); s.position.set(x, 0.45, 0); g.add(s);
     const o = new THREE.Mesh(box(0.48, wyp.typ === "foteleStadionowe" ? 0.62 : 0.4, 0.06), mFotel); o.position.set(x, wyp.typ === "foteleStadionowe" ? 0.78 : 0.68, -0.2); g.add(o);
     if (wyp.podgrzewane) { const h = new THREE.Mesh(box(0.3, 0.012, 0.02), mGrzalka); h.position.set(x, 0.49, 0.2); g.add(h); }

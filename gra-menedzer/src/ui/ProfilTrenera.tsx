@@ -10,6 +10,7 @@ import { TwarzSztabu } from "./Twarz";
 import { zl } from "./format";
 import { BudowaInfo } from "./BudowaInfo";
 import { budowaTreneraGracza } from "../engine/budowaGra";
+import { SciezkaLicencji } from "./menu/SciezkaLicencji";
 
 const Pole = ({ et, v, set, ph }: { et: string; v: string; set: (x: string) => void; ph?: string }) => (
   <View style={{ marginTop: 8 }}>
@@ -70,6 +71,7 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
               <Text style={st.maly}>Wydana przez PZPN · ważna do 30.06.{lic.waznaDo} r. — przedłużenie co 3 lata po zaliczeniu doszkalania (konferencje szkoleniowe trenerów).</Text>
               {lic.obcokrajowiec && <Text style={st.maly}>Trener z zagranicy: licencja uznawana w ramach Konwencji Trenerskiej UEFA.</Text>}
               <Text style={[st.maly, { marginTop: 6, color: lic.spelnia ? K.zielony : K.czerwony }]}>Obecny szczebel wymaga UEFA {lic.wymaganaTeraz} — {lic.spelnia ? "spełniasz wymóg" : "prowadzisz zespół warunkowo, zapisz się na kurs"}.</Text>
+              <SciezkaLicencji s={s} wymagana={lic.wymaganaTeraz} />
               <Text style={[st.maly, { marginTop: 8, fontWeight: "800" }]}>Uprawnienia do prowadzenia drużyn seniorów:</Text>
               {upr.map((u) => <Text key={u.szczebel} style={[st.maly, { color: u.ok ? K.tekst : K.szary }]}>{u.ok ? "✅" : "🔒"} {u.szczebel} (wymagana UEFA {u.wymagana})</Text>)}
               {nast && <Text style={[st.maly, { marginTop: 8 }]}>Kolejny kurs: UEFA {nast} — {KURSY[nast].opis} Koszt {zl(KURSY[nast].koszt)}, ok. {KURSY[nast].tygodnie} tyg. Dorobek: {punktyDorobku(s)}/{KURSY[nast].pkt} pkt.</Text>}
