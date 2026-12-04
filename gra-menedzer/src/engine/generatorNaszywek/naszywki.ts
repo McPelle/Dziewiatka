@@ -8,8 +8,10 @@ import { naszywkiOkolicznosciowe } from "../generatorBrandinguLig/smaczki";
 import { rozgrywkiMeczu } from "./rozgrywki";
 import type { MeczOpis, Naszywka, NaszywkiMeczu, Rozgrywki, WersjaStroju } from "./typy";
 import { zrodlo } from "./zrodla";
+import { naszywkiReprezentacji, type StanRepr } from "./reprezentacje";
+import { honorowaLM, klubowyMistrzSwiata, obroncaUefa, skrotZpnKlubu, triumfyUefa } from "./kluby";
 
-export type StanNaszywek = Pick<StanGry, "ligi" | "kluby" | "sezon"> & { trofeaKlubow?: StanGry["trofeaKlubow"] };
+export type StanNaszywek = Pick<StanGry, "ligi" | "kluby" | "sezon"> & { trofeaKlubow?: StanGry["trofeaKlubow"]; historia?: StanGry["historia"]; mojKlub?: string } & StanRepr;
 export interface OpcjeNaszywek { /** zawodnik niepełnoletni (bez logotypu sponsora tytularnego-bukmachera) */ niepelnoletni?: boolean; /** data meczu (okolicznościowe) */ data?: Date; /** obrońca tytułu UEFA (odznaka titleholder) */ obroncaUefa?: boolean }
 
 const BETCLIC = { obwodka: "#9d0f1b", promien: 0.5 };
@@ -35,40 +37,45 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
     case "pucharPolski": {
       wersja = "pucharowa";
       const z = [zrodlo("pp1213"), zrodlo("regPP2627")];
-      out.push({ id: "pp:P", nazwa: "STS Puchar Polski (prawy rękaw)", emblemat: { typ: "zasob", klucz: "pucharpolski" }, miejsce: "rekawPrawy", maxCm2: 49, styl: { tlo: "#ffffff", obwodka: "#b01c2e", promien: 1 }, pewnosc: "V2", zrodla: z, uwaga: "logotyp PP na OBU rękawkach, 7×7 cm, w połowie wysokości rękawa (dokument 2012/13)" });
-      out.push({ id: "pp:L", nazwa: "STS Puchar Polski (lewy rękaw)", emblemat: { typ: "zasob", klucz: "pucharpolski" }, miejsce: "rekawLewy", maxCm2: 49, styl: { tlo: "#ffffff", obwodka: "#b01c2e", promien: 1 }, pewnosc: "V2", zrodla: z });
+      const u = "odznaka PP na OBU rękawkach, 7×7 cm, w połowie wysokości rękawa (dokument 2012/13); wzór odznaki — własny gry (logotyp rozgrywek chroniony)";
+      out.push({ id: "pp:P", nazwa: "Odznaka Pucharu Polski (prawy rękaw)", emblemat: { typ: "odznaka", wzor: "pp" }, miejsce: "rekawPrawy", maxCm2: 49, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: u });
+      out.push({ id: "pp:L", nazwa: "Odznaka Pucharu Polski (lewy rękaw)", emblemat: { typ: "odznaka", wzor: "pp" }, miejsce: "rekawLewy", maxCm2: 49, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z });
       break;
     }
     case "pucharZPN": {
       wersja = "pucharowa";
-      if (r.nazwaLigi) out.push({ id: `ppzpn:${r.nazwaLigi}`, nazwa: `Emblemat PP ZPN — ${r.nazwa}`, emblemat: { typ: "liga", nazwaLigi: /warmi|WMZPN/i.test(r.nazwaLigi) ? "Puchar Polski WMZPN" : r.nazwaLigi, poziom: r.poziom, zpn: true }, miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#ffffff", obwodka: "#1d3d8f", promien: 1.2 }, pewnosc: "gra", zrodla: [zrodlo("ix140")], uwaga: "PP na szczeblu ZPN/podokręgu: brak obowiązku naszywki — gra naszywa znak związku (WMZPN: logo WPP)" });
+      const zpn = skrotZpnKlubu(s, klubId);
+      out.push({ id: `ppzpn:${zpn ?? r.nazwaLigi ?? ""}`, nazwa: `Odznaka Pucharu Polski ${zpn ?? "ZPN"}`, emblemat: { typ: "odznaka", wzor: "ppZpn", podpis: zpn ?? "ZPN" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "gra", zrodla: [zrodlo("ix140")], uwaga: "PP na szczeblu ZPN/podokręgu: brak obowiązku naszywki — gra naszywa własną odznakę wojewódzkiego PP ze skrótem związku" });
       break;
     }
     case "superpuchar": {
       wersja = "pucharowa";
-      out.push({ id: "superpuchar", nazwa: "Superpuchar Polski", emblemat: { typ: "zasob", klucz: "superpuchar" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#ffffff", obwodka: "#b01c2e", promien: 1 }, pewnosc: "NV", zrodla: [zrodlo("regPP2627")], uwaga: "mecz PZPN (mistrz vs zdobywca PP) — regulamin marketingowy niepubliczny; gra naszywa logo Superpucharu" });
+      out.push({ id: "superpuchar", nazwa: "Odznaka Superpucharu Polski", emblemat: { typ: "odznaka", wzor: "superpuchar" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "NV", zrodla: [zrodlo("regPP2627")], uwaga: "mecz PZPN (mistrz vs zdobywca PP) — regulamin marketingowy niepubliczny; wzór odznaki — własny gry" });
       break;
     }
     case "superpucharZPN": wersja = "pucharowa"; brak = "Regionalne superpuchary ZPN — bez naszywek (brak przepisów)."; break;
     case "uefa": {
       wersja = "uefa";
-      const k = r.uefa === "LE" ? "le" : r.uefa === "LK" ? "lk" : "lm";
-      const nazwa = { LM: "Liga Mistrzów (starball)", LE: "Liga Europy", LK: "Liga Konferencji" }[r.uefa ?? "LM"];
-      out.push({ id: `uefa:${k}${o.obroncaUefa ? ":obronca" : ""}`, nazwa: `Odznaka ${o.obroncaUefa ? "obrońcy trofeum — " : ""}${nazwa}`, emblemat: { typ: "zasob", klucz: k }, miejsce: "rekawPrawy", maxCm2: 50, styl: { tlo: k === "lm" ? "#0b1d4f" : k === "le" ? "#2a2a2a" : "#ffffff", obwodka: k === "lk" ? "#2bb24c" : "#c0c6d0", promien: 4 }, pewnosc: "V", zrodla: [zrodlo("uefaEq2026"), zrodlo("uefaArt37")], uwaga: `wyśrodkowana w strefie wolnej prawego rękawa, ≤50 cm²${r.fazaUefa === "eliminacje" || r.fazaUefa === "playoff" ? "; od eliminacji (gdy UEFA dostarczy)" : ""}` });
+      const u = r.uefa ?? "LM", k = u === "LE" ? "le" : u === "LK" ? "lk" : "lm";
+      const nazwa = { LM: "Liga Mistrzów", LE: "Liga Europy", LK: "Liga Konferencji" }[u];
+      const obr = !!o.obroncaUefa || obroncaUefa(s, klubId, u), honor = u === "LM" && honorowaLM(s, klubId);
+      const liczba = triumfyUefa(s, klubId, u) || (obr ? 1 : undefined);
+      const wariant = obr ? ("obronca" as const) : honor ? ("honor" as const) : undefined;
+      out.push({ id: `uefa:${k}${wariant ? `:${wariant}` : ""}`, nazwa: `Odznaka ${obr ? "obrońcy trofeum — " : honor ? "honorowa (wielokrotny zwycięzca) — " : ""}${nazwa}${wariant && liczba ? ` (${liczba}×)` : ""}`, emblemat: { typ: "odznaka", wzor: k, wariant, liczba: wariant ? liczba : undefined }, miejsce: "rekawPrawy", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V", zrodla: [zrodlo("uefaEq2026"), zrodlo("uefaArt37"), ...(wariant ? [zrodlo("uefaArt38_2018")] : [])], uwaga: `wyśrodkowana w strefie wolnej prawego rękawa, ≤50 cm²${r.fazaUefa === "eliminacje" || r.fazaUefa === "playoff" ? "; od eliminacji (gdy UEFA dostarczy)" : ""}; wzór odznaki — własny gry` });
       if (r.fazaUefa !== "eliminacje" && r.fazaUefa !== "playoff")
         out.push({ id: "uefa:kampania", nazwa: "Odznaka kampanii UEFA (RESPECT)", emblemat: { typ: "tekst", tekst: "RESPECT", tlo: "#ffffff", kolor: "#0b1d4f" }, miejsce: "rekawPrawyPod", maxCm2: 30, styl: { obwodka: "#0b1d4f", promien: 2 }, pewnosc: "V", zrodla: [zrodlo("uefaEq2026")], uwaga: "pod odznaką rozgrywek na prawym rękawie, gdy UEFA dostarczy" });
       break;
     }
     case "reprezentacja": {
       wersja = "reprezentacja";
-      if (r.repr === "towarzyski") { brak = "Mecz towarzyski reprezentacji — bez odznak rozgrywek; reklamy na stroju zakazane."; break; }
-      const t = r.repr === "ligaNarodow" ? "LIGA NARODÓW" : r.repr === "eliminacjeMS" ? "EL. MŚ" : r.repr === "eliminacjeME" ? "EL. ME" : "TURNIEJ";
-      out.push({ id: `repr:${r.repr}`, nazwa: `Odznaka rozgrywek reprezentacji (${t})`, emblemat: { typ: "tekst", tekst: t, tlo: "#0b1d4f", kolor: "#ffffff" }, miejsce: "rekawPrawy", maxCm2: 50, styl: { obwodka: "#c0c6d0", promien: 4 }, pewnosc: "V", zrodla: [zrodlo("uefaEq2026")], uwaga: "reprezentacje: oba rękawy tylko odznaki UEFA; logo rozgrywek chronione — naszywka tekstowa" });
-      out.push({ id: "repr:kampania", nazwa: "Odznaka kampanii UEFA (lewy rękaw)", emblemat: { typ: "tekst", tekst: "RESPECT", tlo: "#ffffff", kolor: "#0b1d4f" }, miejsce: "rekawLewy", maxCm2: 30, styl: { obwodka: "#0b1d4f", promien: 2 }, pewnosc: "V", zrodla: [zrodlo("uefaEq2026")], uwaga: "art. 36.01a" });
+      const w = naszywkiReprezentacji(s, r, { data: o.data }); out.push(...w.naszywki); brak = w.brak;
       break;
     }
     case "sparing": wersja = "sparingowa"; brak = "Sparing: naszywki rozgrywek obowiązują tylko w meczach danych rozgrywek — strój bez naszywki."; break;
   }
+  // Klubowy Mistrz Świata FIFA: złota odznaka na piersi we wszystkich meczach o punkty i trofea (do następnej edycji)
+  const kms = r.rodzaj !== "reprezentacja" && r.rodzaj !== "sparing" ? klubowyMistrzSwiata(s, klubId) : null;
+  if (kms) out.push({ id: "klubowyMS", nazwa: `Złota odznaka Klubowego Mistrza Świata ${kms}`, emblemat: { typ: "odznaka", wzor: "klubowyMS", rok: kms }, miejsce: "piersNadHerbem", maxCm2: 40, styl: { obwodka: "transparent", promien: 0, zlota: true }, pewnosc: "V2", zrodla: [zrodlo("fifaChampionsBadge")], uwaga: "FIFA: odznaka zwycięzcy Klubowych MŚ 2025 noszona do kolejnej edycji (2029)" });
   // smaczki: mistrz Polski (złota naszywka ZAMIAST zwykłej), jubileusz, 11 listopada
   for (const n of naszywkiOkolicznosciowe(s, r, klubId, o.data)) {
     if (n.id === "mistrz") { const i = out.findIndex((x) => x.id === "ekstraklasa"); if (i >= 0) out[i] = n; else out.unshift(n); }
@@ -84,7 +91,7 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
 export const POJEMNOSC_MIEJSC: Record<Naszywka["miejsce"], number> = { rekawPrawy: 1, rekawPrawyPod: 1, rekawLewy: 1, sliniak: 1, plecyNadNazwiskiem: 1, piersNadHerbem: 2 };
 /** Klucz obrazu naszywki (ten sam znak = duplikat, nawet pod innym id). */
 export function kluczObrazuNaszywki(n: Pick<Naszywka, "emblemat">): string {
-  const e = n.emblemat; return e.typ === "zasob" ? `z:${e.klucz}` : e.typ === "liga" ? `l:${e.nazwaLigi}` : e.typ === "sponsor" ? `s:${e.nazwa}` : `t:${e.tekst}`;
+  const e = n.emblemat; return e.typ === "zasob" ? `z:${e.klucz}` : e.typ === "liga" ? `l:${e.nazwaLigi}` : e.typ === "sponsor" ? `s:${e.nazwa}` : e.typ === "odznaka" ? `o:${e.wzor}:${e.wariant ?? ""}:${e.rok ?? ""}:${e.liczba ?? ""}:${e.podpis ?? ""}` : `t:${e.tekst}`;
 }
 /** JEDNO miejsce deduplikacji naszywek w całej grze: pierwszy element wygrywa; to samo id nigdy dwa razy; w każdym miejscu
  *  najwyżej POJEMNOSC_MIEJSC; ten sam znak nie może się powtórzyć na tym samym rękawie (prawy + pod nim) ani na piersi.

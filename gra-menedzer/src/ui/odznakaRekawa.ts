@@ -6,12 +6,15 @@
 //  • data okolicznościowa („11.11”) — biało-czerwona tarcza;
 //  • rozgrywki bez emblematu w zasobach (np. „KLASA B”) — plakietka ligowa z piłką i nazwą w 1–2 wierszach.
 // Wszystko deterministyczne (bez losowości), czytelne na rękawie: tekst główny ≥ 26% wysokości odznaki, kontrast WCAG ≥ 4.5.
-import { kontrast } from "../engine/generatorNaszywek";
+import { kontrast, type Emblemat } from "../engine/generatorNaszywek";
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const FONT = `font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900"`;
 const FONT2 = `font-family="Arial,Helvetica,sans-serif" font-weight="700"`;
-const uri = (svg: string) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+/** FNV-1a — znacznik treści doklejany na końcu obrazu (komentarz po elemencie głównym SVG): klucze pamięci podręcznej strojów 3D
+ *  biorą KOŃCÓWKĘ uri, a wszystkie odznaki kończyły się tak samo („</text></svg>”) — różniły się tylko długością. */
+const hasz = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const uri = (svg: string) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`${svg}<!--o${hasz(svg)}-->`);
 const napisNa = (tlo: string) => (kontrast(tlo, "#ffffff") >= kontrast(tlo, "#111111") ? "#ffffff" : "#111111");
 
 /** Szerokość tekstu Arial Black (przybliżenie, em ≈ 0.72 dla wersalików). */
@@ -70,16 +73,29 @@ function odznakaReprezentacji(tekst: string, tlo: string, kolor: string): { uri:
   return { uri: uri(s), prop: W / H };
 }
 
-/** Odznaka kampanii (RESPECT): plakietka 150×54 z wordmarkiem i belką barw. */
+/** Odznaki kampanii — każda inna (kolor, układ): RESPECT — biała plakietka z wielobarwną belką; NO TO RACISM — czarna z czerwonym
+ *  paskiem i przekreślonym kołem; #EQUALGAME — biała z dużym krzyżykiem „#” w barwach; FAIR PLAY — zielona z uściskiem dłoni (dwie piłki);
+ *  NO DISCRIMINATION — niebieska. Wzory własne (bez znaków kampanii organizatorów). */
 function odznakaKampanii(tekst: string, tlo: string, kolor: string): { uri: string; prop: number } {
   const W = 150, H = 54;
   const pas = ["#e4002b", "#ff8200", "#ffd100", "#43b02a", "#0085ca", "#6d2077"];
+  const war: Record<string, { tlo: string; kolor: string; ikona?: "kolo" | "hasz" | "rece" }> = {
+    "NO TO RACISM": { tlo: "#111111", kolor: "#ffffff", ikona: "kolo" }, "#EQUALGAME": { tlo: "#ffffff", kolor: "#111111", ikona: "hasz" },
+    "FAIR PLAY": { tlo: "#1f7a3a", kolor: "#ffffff", ikona: "rece" }, "NO DISCRIMINATION": { tlo: "#0b4ea2", kolor: "#ffffff" },
+  };
+  const v = war[tekst] ?? { tlo, kolor };
   let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
-  s += `<rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" rx="9" fill="${tlo}" stroke="${kolor}" stroke-width="3"/>`;
-  const fs = dopasuj(tekst, W - 26, 30, 0.78);
-  s += `<text x="${W / 2}" y="${10 + fs * 0.92}" text-anchor="middle" ${FONT} font-size="${fs.toFixed(1)}" letter-spacing="1" fill="${kolor}">${esc(tekst)}</text>`;
-  const bw = (W - 30) / pas.length;
-  pas.forEach((c, i) => { s += `<rect x="${(15 + i * bw).toFixed(2)}" y="${H - 13}" width="${(bw + 0.3).toFixed(2)}" height="5" fill="${c}"/>`; });
+  s += `<rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" rx="9" fill="${v.tlo}" stroke="${v.kolor}" stroke-width="3"/>`;
+  const x0 = v.ikona ? 42 : 13, szerT = W - x0 - 12;
+  if (v.ikona === "kolo") s += `<circle cx="24" cy="${H / 2}" r="13" fill="none" stroke="#e4002b" stroke-width="4"/><line x1="15" y1="${H / 2 + 9}" x2="33" y2="${H / 2 - 9}" stroke="#e4002b" stroke-width="4"/>`;
+  if (v.ikona === "hasz") ["#e4002b", "#0085ca", "#43b02a", "#ffd100"].forEach((c, i) => { s += i < 2 ? `<rect x="${15 + i * 10}" y="12" width="5" height="30" fill="${c}"/>` : `<rect x="9" y="${18 + (i - 2) * 12}" width="32" height="5" fill="${c}"/>`; });
+  if (v.ikona === "rece") s += pilka(17, H / 2, 9, "#ffffff", "#1f7a3a") + pilka(31, H / 2, 9, "#ffffff", "#1f7a3a");
+  const t = tekst.replace(/^#/, v.ikona === "hasz" ? "" : "#");
+  const wiersze = t.length > 11 && t.includes(" ") ? wierszeOdznaki(t, 9) : [t];
+  const fs = Math.min(...wiersze.map((w) => dopasuj(w, szerT, wiersze.length > 1 ? 17 : 30, 0.78)));
+  wiersze.forEach((w, i) => { s += `<text x="${x0 + szerT / 2}" y="${(wiersze.length > 1 ? 22 + i * fs * 1.05 : 10 + fs * 0.92).toFixed(1)}" text-anchor="middle" ${FONT} font-size="${fs.toFixed(1)}" letter-spacing="0.5" fill="${v.kolor}">${esc(w)}</text>`; });
+  if (tekst === "RESPECT" || !war[tekst]) { const bw = (W - 30) / pas.length; pas.forEach((c, i) => { s += `<rect x="${(15 + i * bw).toFixed(2)}" y="${H - 13}" width="${(bw + 0.3).toFixed(2)}" height="5" fill="${c}"/>`; }); }
+  if (tekst === "NO TO RACISM") s += `<rect x="${x0}" y="${H - 12}" width="${szerT}" height="4" fill="#e4002b"/>`;
   s += `</svg>`;
   return { uri: uri(s), prop: W / H };
 }
@@ -146,7 +162,7 @@ export function uriOdznakiTekstowej(tekst: string, tlo: string, kolor: string): 
   const k = kontrast(tlo, kolor) >= 4.5 ? kolor : napisNa(tlo);
   const t = tekst.trim().toUpperCase();
   if (/^(EL\. ME|EL\. MŚ|LIGA NARODÓW|TURNIEJ)$/.test(t)) return odznakaReprezentacji(t, tlo, k);
-  if (t === "RESPECT" || t === "FAIR PLAY" || t === "NO TO RACISM") return odznakaKampanii(t, tlo, k);
+  if (t === "RESPECT" || t === "FAIR PLAY" || t === "NO TO RACISM" || t === "#EQUALGAME" || t === "NO DISCRIMINATION") return odznakaKampanii(t, tlo, k);
   if (/^\d+ LAT$/.test(t)) return odznakaJubileuszu(t, tlo, k);
   if (/^\d{1,2}\.\d{1,2}$/.test(t)) return odznakaDaty(t, tlo, k);
   return odznakaLigi(t, tlo, k);

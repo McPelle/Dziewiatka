@@ -4,6 +4,7 @@
 import { nazwaLigi } from "../../data/nazwyLigOficjalne";
 import type { StanGry } from "../types";
 import type { FazaUefa, MeczOpis, PucharUefa, Rozgrywki } from "./typy";
+import { kontekstReprezentacji, reprZNazwy } from "./reprezentacje";
 
 /** Nazwa ligi klubu (wewnętrzna) w bieżącym sezonie: liga piramidy, w której klub gra. */
 export function ligaKlubuWSezonie(s: Pick<StanGry, "ligi" | "kluby">, klubId: string): { nazwa: string; poziom: number } {
@@ -34,17 +35,23 @@ export function rozgrywkiMeczu(s: Pick<StanGry, "ligi" | "kluby" | "sezon">, mec
   const poziom = liga.poziom;
   const baza = { poziom, nazwaLigi: liga.nazwa, sezon: ROK(s) };
   const ligowe = (): Rozgrywki => ({ ...baza, rodzaj: "liga", nazwa: nazwaLigi(liga.nazwa), organizator: poziom === 1 ? "Ekstraklasa S.A." : poziom <= 4 ? "PZPN" : "ZPN" });
+  // świat meczu reprezentacji („Obejrzyj” w 3D): kluby podmienione na kadry — rozgrywki z kontekstu (bez zmian w Mecz3D)
+  const kr = kontekstReprezentacji(s);
+  if (kr && !o.rodzaj) {
+    const z = nazwaP ? reprZNazwy(nazwaP) : null;
+    return { ...baza, rodzaj: "reprezentacja", repr: kr.repr === "ligaNarodow" && z === "ligaNarodowFinaly" ? z : kr.repr, kraj: kr.kraje[klubId], kat: kr.kat, rok: kr.rok, skrot: kr.skrot, konf: kr.konf, nazwa: nazwaP || kr.nazwa || "Mecz reprezentacji", organizator: /^(turniejMS|msU)/.test(kr.repr) ? "FIFA" : "UEFA" };
+  }
   // opis jawny
   if (o.rodzaj) {
     if (o.rodzaj === "liga" || o.rodzaj === "baraz") return { ...ligowe(), rodzaj: o.rodzaj };
     if (o.rodzaj === "uefa") { const u = o.uefa ?? "LM"; return { ...baza, rodzaj: "uefa", uefa: u, fazaUefa: o.fazaUefa ?? fazaUefaZNazwy(nazwaP), nazwa: nazwaP || { LM: "Liga Mistrzów UEFA", LE: "Liga Europy UEFA", LK: "Liga Konferencji UEFA" }[u], organizator: "UEFA" }; }
-    if (o.rodzaj === "reprezentacja") return { ...baza, rodzaj: "reprezentacja", repr: o.repr ?? "towarzyski", nazwa: nazwaP || "Mecz reprezentacji", organizator: o.repr === "eliminacjeMS" ? "FIFA" : "UEFA" };
+    if (o.rodzaj === "reprezentacja") { const repr = o.repr ?? reprZNazwy(nazwaP) ?? "towarzyski"; return { ...baza, rodzaj: "reprezentacja", repr, kraj: o.kraj, kat: o.kat, rok: o.rok, skrot: o.skrot, konf: o.konf, nazwa: nazwaP || "Mecz reprezentacji", organizator: /^(turniejMS|msU)/.test(repr) ? "FIFA" : "UEFA" }; }
     return { ...baza, rodzaj: o.rodzaj, nazwa: nazwaP || o.rodzaj, cwiercfinalPlus: o.cwiercfinalPlus, organizator: o.rodzaj === "pucharPolski" || o.rodzaj === "superpuchar" ? "PZPN" : o.rodzaj === "sparing" ? "klub" : "ZPN" };
   }
   if (!nazwaP) return ligowe();
   if (/sparing|towarzysk|szybki mecz/i.test(nazwaP)) return { ...baza, rodzaj: "sparing", nazwa: nazwaP, organizator: "klub" };
   for (const [re, u] of UEFA_RE) if (re.test(nazwaP)) return { ...baza, rodzaj: "uefa", uefa: u, fazaUefa: o.fazaUefa ?? fazaUefaZNazwy(nazwaP), nazwa: nazwaP, organizator: "UEFA" };
-  if (/reprezentac|Liga Narodów|eliminacje (ME|MŚ|Mistrzostw)/i.test(nazwaP)) return { ...baza, rodzaj: "reprezentacja", repr: /MŚ|Świata/i.test(nazwaP) ? "eliminacjeMS" : /Narodów/i.test(nazwaP) ? "ligaNarodow" : /elimin/i.test(nazwaP) ? "eliminacjeME" : "towarzyski", nazwa: nazwaP, organizator: /MŚ|Świata/i.test(nazwaP) ? "FIFA" : "UEFA" };
+  if (/reprezentac|Liga Narodów|eliminacje (ME|MŚ|Mistrzostw)|Mistrzostwa (Europy|Świata)|\bEURO 20\d\d/i.test(nazwaP)) { const repr = reprZNazwy(nazwaP) ?? "towarzyski"; return { ...baza, rodzaj: "reprezentacja", repr, kraj: o.kraj, kat: o.kat, nazwa: nazwaP, organizator: /^(turniejMS|msU)/.test(repr) ? "FIFA" : "UEFA" }; }
   if (/Superpuchar/i.test(nazwaP)) return { ...baza, rodzaj: /Superpuchar Polski/i.test(nazwaP) ? "superpuchar" : "superpucharZPN", nazwa: nazwaP, organizator: /Superpuchar Polski/i.test(nazwaP) ? "PZPN" : "ZPN" };
   const cw = /ćwierćfina|1\/4|półfina|1\/2|fina[łl]/i.test(nazwaP);
   if (/STS Puchar|Puchar Polski/i.test(nazwaP) && !/\(ZPN\)|ZPN|wojewódzk|podokręg|okręgow/i.test(nazwaP)) return { ...baza, rodzaj: "pucharPolski", nazwa: nazwaP, cwiercfinalPlus: cw, organizator: "PZPN" };
