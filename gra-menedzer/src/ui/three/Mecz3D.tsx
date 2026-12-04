@@ -16,7 +16,7 @@ import { dodajAkcesoriaSztabu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../u
 import { strojeMeczuKadry } from "../reprezentacje/strojeKadryMecz";
 import { dzisiaj } from "../../engine/dzien";
 import { PILKA_MASKA } from "./zasoby/pilkaMaska";
-import { pilkaMeczu } from "../../engine/pilki";
+import { pilkaMeczu, pucharPilki } from "../../engine/pilki";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";
 import { ladujModele, modeleGotowe, ustawBudoweTrenera, ustawDnaTrenera, ustawOszczednosc, ustawZycie, zmienStroj } from "./pilkarzModel";
 import { oswietlenieTV, type OswietlenieTV } from "./tv/oswietlenieTV";
@@ -255,7 +255,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     }
     // piłka (zimą pomarańczowa) + cień
     // piłka meczowa wg rozgrywek (oficjalna piłka ligi/pucharu albo gospodarza) — wzór z Blendera przebarwiony shaderem
-    const pm = pilkaMeczu(s, m.poziom, { gospodarz: kd.nazwa, klubGosp: kd, puchar: !m.puchar || /sparing|towarzysk/i.test(m.puchar.nazwa ?? "") ? undefined : /super/i.test(m.puchar.nazwa ?? "") ? "superpuchar" : s.puchar?.faza === "regionalny" ? "woj" : "polski" });
+    const pm = pilkaMeczu(s, m.poziom, { gospodarz: kd.nazwa, klubGosp: kd, puchar: pucharPilki(s, m.puchar ? m.puchar.nazwa || "puchar" : undefined) }); // ta sama reguła co relacja (realizmMeczu/pogodaLive)
     // zimowa (pomarańczowa): przy śniegu w scenie albo gdy silnik meczu ogłosił piłkę zimową (realizm.pogoda.pilkaZimowa — ta sama nazwa w relacji)
     const pz = ust.pogoda === "snieg" || !!m.realizm?.pogoda?.pilkaZimowa ? (pm.zimowa ?? { baza: "#ff7a1a", pas1: pm.pas1, pas2: pm.pas2 }) : pm;
     // maska wzoru (R/G = pasy, B = szwy) — dane, nie kolor: bez konwersji sRGB; gdy się nie wczyta — prosty wzór z kanwy
@@ -446,6 +446,8 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     let flagaT = 0, flagaKto = 0, kartkaT = 0, kartkaDla: Postac | undefined, sedziaGestT = 0, varGestT = 0, sedziaDolT = 0;
     // linia spalonego VAR (Ekstraklasa / I liga): przy anulowanym golu dwie linie przez całą szerokość boiska
     let varT = 0;
+    // linie spalonego z silnika (PunktAkcji.spal: linia przedostatniego obrońcy, napastnik, różnica w cm) — grafika VAR z planszą
+    const linieSp = linieSpalonego(SZ); scena.add(linieSp.grupa); let spalT = 0;
     // monitor VAR przy linii (Ekstraklasa / I liga) — przegląd OFR przy anulowanym golu. Sami sędziowie VAR/AVAR od 2026/27 pracują
     // w centrum VAR PZPN w Warszawie — przy stadionie nie ma wozu ani stanowiska VAR, tylko ten monitor (obszar przeglądu sędziego).
     const monitorVar = m.var ? (() => { const g = new THREE.Group(); const st = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, 0.1), new THREE.MeshLambertMaterial({ color: 0x222222 })); st.position.y = 0.65; g.add(st); const ek = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.06), new THREE.MeshBasicMaterial({ color: 0x1a3a6a })); ek.position.set(0, 1.45, -0.04); ek.rotation.x = -0.2; g.add(ek); g.position.set(4, 0, SZ / 2 + 1.6); g.rotation.y = Math.PI; scena.add(g); return g; })() : undefined;
@@ -1364,6 +1366,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
                 trzymaj = 1.2; murCzekaj = 0; sprayT = 6;
               } else { trzymaj = 0.5; murCzekaj = 0; }
             }
+            if (z === "spalony") { // linie spalonego z różnicą w cm: przy zdarzeniu (ligi z VAR) i w każdej powtórce
+              const spal = sg.p.spal ?? segs.find((x) => x.p.spal)?.p.spal;
+              if (spal && (m.var || wPowt)) { linieSp.pokaz(spal, PX); spalT = wPowt ? 4.5 : 3.5; linieVar.forEach((l) => (l.visible = false)); }
+            }
             if (z === "spalony" && !wPowt) {
               // chorągiewkę podnosi asystent z tej połowy; asystenci społeczni (klasy A–C) nie sygnalizują spalonych — gest sędziego
               if (spoleczni) sedziaGestT = 1.6; else { flagaKto = sg.b.x < 0 ? 0 : 1; flagaT = 2.2; }
@@ -1373,7 +1379,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
                 const obrX = ukladCache.filter((u) => napS && u.sd !== napS).map((u) => postacie.get(u.id)!.g.position.x * sd).sort((a, b) => b - a);
                 const xo = (obrX[1] ?? DL / 2 - 14) * sd;
                 const xn = nap ? (Math.abs(nap.g.position.x) > Math.abs(xo) + 0.05 ? nap.g.position.x : xo + sd * (0.08 + Math.random() * 0.2)) : xo + sd * 0.15;
-                linieVar[0].position.x = xo; linieVar[1].position.x = xn; linieVar.forEach((l) => (l.visible = true)); varT = 3.5; varGestT = 3; }
+                if (!linieSp.grupa.visible) { linieVar[0].position.x = xo; linieVar[1].position.x = xn; linieVar.forEach((l) => (l.visible = true)); } varT = 3.5; varGestT = 3; }
             }
             if (z === "gol") {
               if (wPowt) { for (const n of stad.siatki) n.scale.x = 1.08; }
@@ -1738,6 +1744,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         }
         flagaT = Math.max(0, flagaT - dt); autKierT = Math.max(0, autKierT - dt);
         if (varT > 0) { varT -= dt; if (varT <= 0) linieVar.forEach((l) => (l.visible = false)); }
+        if (spalT > 0) { spalT -= dt; if (spalT <= 0) linieSp.pokaz(undefined, PX); }
         // asystenci: linia przedostatniego obrońcy (albo piłki, gdy bliżej bramki), bokiem do boiska; chorągiewka w górę przy spalonym
         asystenci.forEach((a, i) => {
           const sdP = i === 0 ? -1 : 1; // połowa (x<0 / x>0)
@@ -2018,6 +2025,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       realizm: () => ({ boisko: [DL, SZ], tablica: op?.tablica ?? null, spiker: spikerJest, eskorta: !!eskorta, krzeslaWiaty, rozstawLawki: ROZ_LAWKI,
         style: [...stylGryMap.entries()].map(([id, sg]) => `${s.zawodnicy[id]?.nazwisko ?? id}: ${sg.typ}`), bramkarze: [m.dom.naBoisku, m.gosc.naBoisku].map((x) => x.find((id) => s.zawodnicy[id]?.poz === "BR")).map((id) => (id ? `${s.zawodnicy[id]?.nazwisko}: ${charBr(id).typ}` : null)) }),
       kartkaSztabu: (sd: "dom" | "gosc", typ: "zolta" | "czerwona") => { const t = trenerzy.find((x) => x.sd === sd)?.t; if (!t) return null; kolejkaSztabu.push({ p: t, typ }); return t.g.position.toArray(); },
+      spalonyTest: (linia = 82, nap = 82.6, cm = 63) => { linieSp.pokaz({ linia, nap, cm, gwizdek: true }, PX); spalT = 30; return [PX(linia), PX(nap)]; },
+      blok: () => ({ dom: blokTeraz(m, "dom") ?? null, gosc: blokTeraz(m, "gosc") ?? null }),
       trybunaTrenera: (sd: "dom" | "gosc") => { const t = trenerzy.find((x) => x.sd === sd)?.t; if (!t) return null; naTrybune(t, sd, true); const as = asystentSd(sd); if (as) as.g.userData.wStrefie = true; return miejsceNaTrybunie(sd, 0).toArray(); },
       opaskaTest: (rodzaj: "zmiana" | "czerwona") => {
         const sd = m.moja === "gosc" ? "gosc" : "dom", z = m[sd], stary = z.opaska; if (!stary) return null;
@@ -2078,7 +2087,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       cv.removeEventListener("pointerdown", pDol); cv.removeEventListener("pointermove", pRuch); cv.removeEventListener("pointerup", pGora); cv.removeEventListener("pointercancel", pGora);
       cv.removeEventListener("webglcontextlost", strataKontekstu);
       sterowanie.current = null; if (typeof window !== "undefined" && (window as any).__mecz3d?.m === m) delete (window as any).__mecz3d;
-      ustawOszczednosc(0); ustawWymiaryBoiska(); // inne sceny (menu, szatnia, treningi) — boisko 105×68
+      ustawOszczednosc(0); ustawWymiaryBoiska(); linieSp.zwolnij(); // inne sceny (menu, szatnia, treningi) — boisko 105×68
       zwolnijWidok(renderer, scena, composer); // geometrie, materiały, tekstury, render targety efektów + forceContextLoss (limit kontekstów iOS)
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

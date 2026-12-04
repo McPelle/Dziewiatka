@@ -8,6 +8,7 @@ import { los, szansa } from "./losuj";
 import { ETYKIETA_ATRYB, rozwinAtrybut, SKILL, type SkillKey } from "./atrybuty";
 import { kluczZnajomosci } from "./taktyka";
 import { um } from "./umiejetnosci";
+import { KATALOG, fokusDotyczy, rozwinCel, type CelTreningu } from "./generatorTreningu/katalogUm";
 import { modKontuzja, poziomSztabu } from "./sztab";
 import { dopasowanieDoKategorii, ETYKIETA_POZ, KAT_POZ, SKROT_POZ } from "../data/pozycje";
 import type { AtrybutKlucz, Intensywnosc, Pozycja, PozycjaSzczegolowa, StanGry, Trening, Zawodnik } from "./types";
@@ -158,6 +159,9 @@ export function mnoznikFokus(s: StanGry, z: Zawodnik): number {
   return mn * intensywnosc(s).rozwoj;
 }
 
+/** Fokus „Młodzież” obejmuje tylko U-21 — także przy fokusie na jedną umiejętność. */
+const dotyczyWiek = (f: FokusMeta, z: Zawodnik) => !f.mlodziez || z.wiek <= 21;
+
 /** Dodatkowy zysk zmęczenia z intensywności (pkt kondycji/tydz.) — dla mojego klubu. */
 export function zmeczenieIntensywnosci(s: StanGry): number {
   return (intensywnosc(s).zmeczenie - 1) * 3;
@@ -172,7 +176,13 @@ export function treningGracza(s: StanGry, z: Zawodnik, baza: number, frac = 1): 
   // 1) fokus celuje w konkretne atrybuty (nawet gdy overall na suficie — podnosi wskazane cechy)
   const f = fokus(s);
   const dotyczy = f.mlodziez ? z.wiek <= 21 : f.pozycje === "all" || f.pozycje.includes(z.poz);
-  if (dotyczy && baza > 0) {
+  const fu = (s as { planTreningu?: { fokusUm?: CelTreningu } }).planTreningu?.fokusUm; // fokus drużyny na JEDNĄ umiejętność z karty
+  if (fu && fokusDotyczy(z, fu) && dotyczyWiek(f, z) && baza > 0) {
+    // ta sama „pula” co fokus grupowy, skupiona na jednej umiejętności (grupa rozkłada ją na kilka) — bez inflacji rozwoju;
+    // cechy charakteru i nawyki zmieniają się wolniej (tempo z katalogu ćwiczeń)
+    const d = Math.max(wGeneratorze ? 0.15 * frac : 0.05, baza * 0.6) * intens;
+    rozwinCel(z, fu, d * 1.6 * KATALOG[fu].tempo);
+  } else if (dotyczy && baza > 0) {
     const d = Math.max(wGeneratorze ? 0.15 * frac : 0.05, baza * 0.6) * intens; // generator dzieli dzień na sesje — minimalny przyrost proporcjonalnie (1/3 tygodnia = 0,05, jak dotąd)
     for (const k of f.atrybuty) rozwinAtrybut(z, k, d / f.atrybuty.length);
   }

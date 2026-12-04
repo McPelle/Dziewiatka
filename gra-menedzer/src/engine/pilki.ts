@@ -53,3 +53,11 @@ export function pilkaMeczu(s: StanGry, poziom: number, opcje: { puchar?: "polski
   const [b, a, c] = GOSPODARZ[hash(opcje.gospodarz ?? "?") % GOSPODARZ.length];
   return { nazwa: "piłka gospodarza (z atestem meczowym)", baza: b, pas1: a, pas2: c, szwy: "#9a9ca3", oficjalna: false };
 }
+
+/** Rodzaj pucharu dla piłki meczu z nazwy rozgrywek meczu na żywo (jedno źródło dla sceny 3D i relacji — ta sama piłka zimowa).
+ *  Sparing/towarzyski — piłka ligi gospodarza; Superpuchar; puchar na szczeblu regionalnym — wojewódzki; inaczej Puchar Polski. */
+export function pucharPilki(s: StanGry, nazwaPucharu: string | undefined): "polski" | "woj" | "superpuchar" | undefined {
+  if (!nazwaPucharu || /sparing|towarzysk/i.test(nazwaPucharu)) return undefined;
+  if (/super/i.test(nazwaPucharu)) return "superpuchar";
+  return s.puchar?.faza === "regionalny" ? "woj" : "polski";
+}

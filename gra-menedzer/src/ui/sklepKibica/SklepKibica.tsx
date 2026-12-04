@@ -102,7 +102,7 @@ function KartaProduktu({ s, w, onZamknij, odswiez }: { s: StanGry; w: WierszProd
             <SiatkaKafli kolumny={3} styl={{ marginTop: 10 }} kafle={[
               { etykieta: "Na stanie", wartosc: liczba(w.stan), pod: w.wDrodze ? `+${liczba(w.wDrodze)} w drodze` : undefined },
               { etykieta: "Sprzedano", wartosc: liczba(w.szt), pod: zl(w.przychod) },
-              { etykieta: "Prognoza/mies.", wartosc: liczba(Math.round(w.prognozaMies)) },
+              { etykieta: "Popyt", wartosc: liczba(Math.round(w.prognozaMies)), pod: "szt. / miesiąc" },
             ]} />
             <WierszDanych pierwszy etyk="Koszt sztuki" wart={zl(w.koszt)} />
             <WierszDanych etyk="Cena rynkowa" wart={zl(w.cenaRef)} />

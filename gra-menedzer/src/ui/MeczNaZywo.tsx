@@ -250,7 +250,11 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
     }
     if (m.wazne?.typ === "gol" && m.wazne.strona === "dom" && m.wazne.id) {
       const z = s.zawodnicy[m.wazne.id];
-      if (z && m.gole[m.gole.length - 1]?.typ !== "samoboj") mowNa(() => pozniej(() => mow(tekstSpikeraGol(z), "spiker", { kto: `spiker-${kd.nazwa}`, plec: "M", emocje: 0.9 }), 3500));
+      if (z && m.gole[m.gole.length - 1]?.typ !== "samoboj") {
+        mowNa(() => pozniej(() => mow(tekstSpikeraGol(z), "spiker", { kto: `spiker-${kd.nazwa}`, plec: "M", emocje: 0.9 }), 3500));
+        // polski zwyczaj: spiker podaje imię, trybuny odkrzykują nazwisko strzelca (chór kibiców gospodarzy)
+        if (!ust.pusto && ust.widzowie > 0) mowNa(() => pozniej(() => mow(`${z.nazwisko}! ${z.nazwisko}!`, "kibice", { kto: "kibice-trybuna", plec: "M", emocje: 1 }), 8200));
+      }
     }
     const w = m.wazne;
     if (w) {

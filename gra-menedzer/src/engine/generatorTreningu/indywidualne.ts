@@ -6,58 +6,28 @@ import { poziomSztabu } from "../sztab";
 import { DEF_UM, GRUPY_WIDOCZNE, IDX, WAGI_POZ, pozSZaw, rozwinCecheUkryta, rozwinUmiejetnosc, um, type KluczUm } from "../umiejetnosci";
 import { ileIndywidualnych, limitIndywidualnych } from "../trening";
 import { losZ } from "./los";
+import { KATALOG, PODAT, WSZYSTKIE_CELE, celNiedostepny, grupaCelu, opisCelu, rozwinCel, type CelTreningu } from "./katalogUm";
 import { stanTreningu, stanTreninguOdczyt } from "./stan";
 
-/** Umiejętności dostępne w planie indywidualnym (widoczne + słabsza noga). */
-export const UM_INDYWIDUALNE: KluczUm[] = [...GRUPY_WIDOCZNE.flatMap((g) => g.klucze).filter((k) => k !== "ekscen" && k !== "piast" && k !== "agr"), "slabN"];
+/** Cele planu indywidualnego: KAŻDA umiejętność z karty zawodnika (także osobowość, słabsza noga, podatność na kontuzje). */
+export const UM_INDYWIDUALNE: CelTreningu[] = WSZYSTKIE_CELE;
 
-/** Opis ćwiczeń planu indywidualnego (raport, UI). */
-export function opisPlanu(k: KluczUm, br: boolean): string {
-  const M: Partial<Record<KluczUm, string>> = {
-    slabN: "po treningu 20 minut podań, przyjęć i strzałów słabszą nogą",
-    wolne: "po treningu seria 30–50 rzutów wolnych zza muru-manekinów",
-    karne: "rzuty karne na zmęczeniu, z rutyną przed strzałem",
-    rozne: "dośrodkowania z narożnika na strefy (bliższy słupek, 11. metr, dalszy)",
-    glow: "główki po dośrodkowaniach i wybicia głową z wyskoku",
-    wyk: "wykończenie: 100 strzałów z różnych pozycji w polu karnym",
-    dyst: "strzały z 20–25 m po przyjęciu kierunkowym",
-    dosr: "dośrodkowania w biegu i z linii końcowej",
-    podD: "przerzuty 40–50 m i podania za linię obrony",
-    podK: "podania z pierwszej piłki na ścianie i w trójkątach",
-    przyj: "przyjęcie kierunkowe pod presją, gra tyłem do bramki",
-    dryb: "drybling w slalomie i 1 na 1 z obrońcą",
-    odb: "odbiór i wślizg — technika bez faulu",
-    kryc: "krycie w polu karnym, gra „na plecach” napastnika",
-    przysp: "starty na 5–10 m, sanki i gumy oporowe",
-    szyb: "sprinty 30–40 m, technika biegu",
-    sila: "siłownia: przysiad, martwy ciąg, wykroki (plan trenera przygotowania)",
-    wytrz: "dodatkowe interwały i rower po treningu",
-    skocz: "plyometria: skoki na skrzynię, wyskoki dosiężne",
-    zwin: "drabinka, zmiany kierunku, płotki",
-    rown: "stabilizacja na niestabilnym podłożu",
-    dec: "analiza wideo własnych decyzji z asystentem",
-    wizja: "analiza wideo: skanowanie boiska przed przyjęciem",
-    ust: "analiza wideo ustawienia i gra w małej grupie obronnej",
-    konc: "ćwiczenia uwagi i koncentracji z psychologiem",
-    opan: "rutyny oddechowe, sytuacje sam na sam pod presją",
-  };
-  if (M[k]) return M[k]!;
-  if (br || DEF_UM[k].grupa === "br") return "zajęcia z trenerem bramkarzy";
-  return DEF_UM[k].grupa === "ment" ? "rozmowy z asystentem i analiza wideo" : "dodatkowe ćwiczenia po treningu";
-}
+/** Opis ćwiczeń planu indywidualnego (raport, UI) — z katalogu ćwiczeń umiejętności. */
+export function opisPlanu(k: CelTreningu, _br?: boolean): string { return opisCelu(k); }
 
 export function ilePlanow(s: StanGry): number { return Object.keys(stanTreninguOdczyt(s)?.indyw ?? {}).length; }
 /** Limit planów indywidualnych (wspólny z dawnym treningiem indywidualnym na grupę atrybutów). */
 export function limitPlanow(s: StanGry): number { return limitIndywidualnych(s) + 1 + (poziomSztabu(s, "bramkarzy") > 0 ? 1 : 0); }
 
-export function ustawPlanIndywidualny(s: StanGry, id: string, k: KluczUm | null): string | null {
+export function ustawPlanIndywidualny(s: StanGry, id: string, k: CelTreningu | null): string | null {
   const z = s.zawodnicy[id];
   if (!z || z.klubId !== s.mojKlub) return "To nie jest Twój zawodnik.";
   const st = stanTreningu(s);
   if (!k) { delete st.indyw[id]; return null; }
   if (!st.indyw[id] && ilePlanow(s) + ileIndywidualnych(s) >= limitPlanow(s) + limitIndywidualnych(s)) return `Sztab nie obejmie więcej planów indywidualnych (${limitPlanow(s)}). Zatrudnij lepszego asystenta albo zakończ inny plan.`;
   if (k === "slabN" && um(z, "slabN") >= 5) return "Ten zawodnik gra obiema nogami równie dobrze.";
-  if (DEF_UM[k].grupa === "br" && z.poz !== "BR") return "Umiejętności bramkarskie ćwiczą bramkarze.";
+  const nie = celNiedostepny(z, k); if (nie) return nie;
+  if (k === PODAT && (z.podatnosc ?? 1) <= 0.801) return "Ten zawodnik jest wyjątkowo odporny na urazy — prewencja nic już nie poprawi.";
   st.indyw[id] = { um: k, od: s.licznikDni ?? 0, p: 0 };
   return null;
 }
@@ -96,22 +66,16 @@ export function indywidualneDnia(s: StanGry, obecni: Zawodnik[], udzial: number,
   if (st) for (const [id, pl] of Object.entries(st.indyw)) {
     const z = s.zawodnicy[id]; if (!z || !ob.has(id) || z.kontuzja > 0) continue;
     const prof = um(z, "prof");
-    const sztab = 1 + asyst * 0.05 + (DEF_UM[pl.um].grupa === "br" ? trBr * 0.1 : 0);
+    const sztab = 1 + asyst * 0.05 + (grupaCelu(pl.um) === "br" ? trBr * 0.1 : 0) + (pl.um === PODAT ? poziomSztabu(s, "fizjo") * 0.05 : 0);
     const mn = wiekMn(z.wiek) * (0.8 + prof / 250) * sztab * t;
     if (pl.um === "slabN") {
-      const d = 0.0022 * mn;
       const przed = Math.floor(um(z, "slabN") + 1e-9);
-      rozwinCecheUkryta(z, "slabN", d);
-      pl.p = (pl.p ?? 0) + d;
+      pl.p = (pl.p ?? 0) + rozwinCel(z, "slabN", 0.025 * mn);
       if (Math.floor(um(z, "slabN") + 1e-9) > przed) wpisy.push(`🦶 ${z.imie} ${z.nazwisko} wyraźnie lepiej gra słabszą nogą (${Math.floor(um(z, "slabN"))}/5) — efekt dodatkowych zajęć po treningu.`);
       continue;
     }
-    const przed = um(z, pl.um);
-    const wk = WAGI_POZ[pozSZaw(z)][IDX[pl.um]];
-    const d = 0.025 * mn * (wk > 0 ? 1 : 1.4); // tydzień ≈ 0,075 × wiek (młody ~5 pkt umiejętności na sezon)
-    if (wk > 0) rozwinUmiejetnosc(z, pl.um, d);
-    else if (przed < z.potencjal + 8) rozwinCecheUkryta(z, pl.um, d, 99); // poza OVR pozycji (np. rzuty wolne u stopera)
-    pl.p = (pl.p ?? 0) + (um(z, pl.um) - przed);
+    // tydzień ≈ 0,075 × wiek (młody ~5 pkt umiejętności na sezon); cechy charakteru i nawyki — wolniej (tempo z katalogu)
+    pl.p = (pl.p ?? 0) + rozwinCel(z, pl.um, 0.025 * mn * KATALOG[pl.um].tempo * (pl.um !== PODAT && grupaCelu(pl.um) !== "ukr" && WAGI_POZ[pozSZaw(z)][IDX[pl.um as KluczUm]] <= 0 ? 1.4 : 1));
   }
   // słabsza noga z ćwiczeń drużynowych (blok „gra słabszą nogą”) — młodzi
   if (slabaNogaMin > 0) for (const z of obecni) if (z.wiek <= 23 && z.kontuzja === 0 && um(z, "slabN") < 4) rozwinCecheUkryta(z, "slabN", 0.00012 * slabaNogaMin * wiekMn(z.wiek));

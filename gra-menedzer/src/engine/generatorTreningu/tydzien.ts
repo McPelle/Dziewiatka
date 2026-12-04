@@ -9,6 +9,8 @@ import { fazaMezo } from "./metodyka";
 import { bazaPrzygotowania } from "./przygotowanie";
 import { pl } from "./los";
 import { kosztPsychologa } from "./indywidualne";
+import { zapiszMigawkeTygodnia } from "./blizniak";
+import { nazwaCelu, opisCelu } from "./katalogUm";
 import { acwr, nowyLicznik, sprzatnijTrening, stanTreningu, type StanTreningu } from "./stan";
 
 const kluczTyg = (s: StanGry, data: Date) => { const d = new Date(data); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return `${s.sezon}-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; };
@@ -40,6 +42,7 @@ function migawka(s: StanGry, st: StanTreningu, k: string) {
   const at: Record<string, string> = {}, u: Record<string, number> = {};
   for (const id of s.kluby[s.mojKlub]?.zawodnicy ?? []) { const z = s.zawodnicy[id]; if (z?.at) { at[id] = z.at; u[id] = z.umiej; } }
   st.snap = { k, at, u };
+  zapiszMigawkeTygodnia(s, k); // historia kilku tygodni → strzałki zmian na karcie zawodnika
 }
 
 /** Raport asystenta za miniony tydzień (zapisany w st.raporty) + krótka wiadomość. */
@@ -75,9 +78,10 @@ function raportTygodnia(s: StanGry, st: StanTreningu, data: Date): string | null
   if (!t.sesje) return null;
   const w: string[] = [];
   const mon = poziomMonitoringu(s);
-  w.push(`🗓 ${t.sesje} ${t.sesje === 1 ? "jednostka" : t.sesje < 5 ? "jednostki" : "jednostek"} treningowych · ${t.min} min zajęć · frekwencja ${Math.round(frek * 100)}%`);
+  w.push(`🗓 ${t.sesje} ${t.sesje === 1 ? "jednostka treningowa" : t.sesje % 10 >= 2 && t.sesje % 10 <= 4 && (t.sesje % 100 < 12 || t.sesje % 100 > 14) ? "jednostki treningowe" : "jednostek treningowych"} · ${t.min} min zajęć · frekwencja ${Math.round(frek * 100)}%`);
   const um = [...Object.entries(t.um)].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([kk]) => DEF_UM[kk as KluczUm]?.nazwa.toLowerCase()).filter(Boolean);
   if (um.length) w.push(`🎯 Najwięcej pracowaliśmy nad: ${um.join(", ")}.`);
+  if (st.fokusUm) w.push(`🔎 Fokus drużyny na umiejętność: ${nazwaCelu(st.fokusUm).toLowerCase()} (${opisCelu(st.fokusUm)}).`);
   w.push(`⚽ Stałe fragmenty: ${Math.round(t.sfg)} min · przygotowanie pod rywala: ${Math.round(t.rywal)} min · taktyka: ${Math.round(t.takt)} min${t.mental ? ` · trening mentalny: ${Math.round(t.mental)} min` : ""}.`);
   if (pod) {
     if (mon >= 1) w.push(`📊 Obciążenie: śr. ${Math.round(t.au).toLocaleString("pl")} j.u. na zawodnika · stosunek obciążeń ostrych do przewlekłych ${pl(pod.acwr, 2)} · wellness ${Math.round(pod.well)}/100 · sen ${pl(pod.sen)} h (${["ocena trenera", "ankieta RPE", "pulsometry", "GPS i pulsometry"][mon]}).`);

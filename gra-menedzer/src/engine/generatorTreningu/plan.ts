@@ -16,6 +16,7 @@ import { ciemnoO, miejsca, pogodaDnia, stanBoiska } from "./pogodaDnia";
 import type { Blok, DzienTreningu, Miejsce, Nieobecnosc, PogodaDnia, Sesja, Spoznienie, StanBoiska, Szczebel, TypSesji } from "./typy";
 import { etykietaMd, jednostkaDnia, SZABLON, type WyborDnia } from "./metodyka";
 import { stanTreninguOdczyt } from "./stan";
+import { KATALOG } from "./katalogUm";
 
 export const szczebelPoziomu = (poziom: number): Szczebel => (poziom <= 3 ? "pro" : poziom <= 5 ? "polpro" : "amator");
 
@@ -228,7 +229,7 @@ export function generujDzien(s: StanGry, d: Dzien, tydzien: Dzien[], o: OpcjeDni
   const stT = stanTreninguOdczyt(s);
   if (wyb && wyb.j.kod !== "auto" && wyb.j.kod !== "wolne") f = { opis: `${etykietaMd(md, mdPo)} · ${wyb.j.nazwa.toLowerCase()} (${wyb.zrodlo === "plan" ? "Twój plan" : wyb.zrodlo === "auto" ? `auto-plan asystenta: ${SZABLON[wyb.szablon].nazwa.toLowerCase()}` : SZABLON[wyb.szablon].nazwa.toLowerCase()})${wyb.mezo ? ` · mezocykl: ${wyb.mezo}` : ""}`, tagi: wyb.j.tagi.length ? wyb.j.tagi : f.tagi };
   else if (wyb?.mezo) f = { ...f, opis: `${f.opis} · mezocykl: ${wyb.mezo}` };
-  const pref = [...(wyb?.j.pref ?? []), ...(stT?.prewencja ? ["fifa11"] : [])];
+  const pref = [...(wyb?.j.pref ?? []), ...(stT?.prewencja ? ["fifa11"] : []), ...(stT?.fokusUm ? KATALOG[stT.fokusUm].rodziny : [])];
   const objetosc = wyb ? Math.max(0.5, wyb.objetosc || 1) : 1;
   const godz = godzinaGlowna(k.poziom, d.data, r);
   const wieczor = godz >= 17;

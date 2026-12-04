@@ -3,8 +3,8 @@
 // (SFG, przygotowanie pod rywala → mecz). Moduł CZYSTY: importuje tylko typy — może go czytać silnik meczu (mecz.ts)
 // bez cykli importów. Stare zapisy: pole opcjonalne, tworzone przy pierwszym użyciu (`stanTreningu`), naprawiane
 // w migracji (`migrujTrening`).
-import type { KluczUm } from "../umiejetnosci";
 import type { StanGry } from "../types";
+import type { CelTreningu } from "./katalogUm";
 
 /** Jednostka treningowa dnia (plan tygodnia). „auto” = dzień wg mikrocyklu sztabu. */
 export type KodJednostki = "auto" | "odnowa" | "sila" | "wytrzymalosc" | "szybkosc" | "aktywacja" | "taktyka" | "rywal" | "sfg"
@@ -57,7 +57,9 @@ export interface StanTreningu {
   hist: WpisHistorii[];                            // tygodniowa historia drużyny (max 40)
   snap?: { k: string; at: Record<string, string>; u: Record<string, number> }; // umiejętności na początku tygodnia
   ovrHist: Record<string, number[]>;               // OVR zawodnika co tydzień (max 26) — wykres rozwoju
-  indyw: Record<string, { um: KluczUm; od: number; p?: number }>; // plany indywidualne (umiejętność szczegółowa)
+  indyw: Record<string, { um: CelTreningu; od: number; p?: number }>; // plany indywidualne (dowolna umiejętność z karty)
+  fokusUm?: CelTreningu;                           // fokus drużyny na jedną umiejętność (uzupełnia fokus tygodnia)
+  snapy?: { k: string; at: Record<string, string>; pod?: Record<string, number> }[]; // migawki tygodniowe (zmiany na karcie)
   mentor: Record<string, string>;                  // młody → mentor
   psycholog: boolean;                              // współpraca z psychologiem sportowym (trening mentalny)
   prewencja: boolean;                              // program prewencyjny (rozgrzewka „11+”, nordyckie) w każdym treningu
@@ -87,14 +89,26 @@ export const stanTreninguOdczyt = (s: StanGry): StanTreningu | undefined => (s a
 /** Naprawa / uzupełnienie stanu ze starych zapisów i wersji rozwojowych (brakujące pola, zawodnicy spoza kadry). */
 export function migrujTrening(s: StanGry): void {
   const st = (s as { planTreningu?: Partial<StanTreningu> }).planTreningu;
-  if (!st) return;
+  if (!st) {
+    if ((s.kluby[s.mojKlub]?.zawodnicy ?? []).some((id) => s.zawodnicy[id]?.treningIndywidualny)) { stanTreningu(s); migrujTrening(s); }
+    return;
+  }
   const n = nowyStanTreningu();
   for (const k of Object.keys(n) as (keyof StanTreningu)[]) if ((st as Record<string, unknown>)[k] === undefined) (st as Record<string, unknown>)[k] = n[k] as unknown;
   st.v = 1;
   const tydz = st.tydz as LicznikTygodnia;
   for (const k of Object.keys(n.tydz) as (keyof LicznikTygodnia)[]) if ((tydz as unknown as Record<string, unknown>)[k] === undefined) (tydz as unknown as Record<string, unknown>)[k] = n.tydz[k] as unknown;
   sprzatnijTrening(s);
+  // dawny trening indywidualny na grupę atrybutów → plan na najważniejszą umiejętność tej grupy (dowolna umiejętność z karty)
+  for (const id of s.kluby[s.mojKlub]?.zawodnicy ?? []) {
+    const z = s.zawodnicy[id]; const g = z?.treningIndywidualny;
+    if (!z || !g) continue;
+    if (!(st.indyw as Record<string, unknown>)[id]) { const k = GLOWNA_GRUPY[g]; if (k && !(k === "ref" && z.poz !== "BR")) (st.indyw as StanTreningu["indyw"])[id] = { um: k, od: s.licznikDni ?? 0, p: 0 }; }
+    z.treningIndywidualny = null;
+  }
 }
+/** Najważniejsza umiejętność dawnej grupy atrybutów (migracja treningu indywidualnego). */
+const GLOWNA_GRUPY: Record<string, CelTreningu> = { br: "ref", obr: "odb", czy: "ust", pod: "podK", dry: "dryb", str: "wyk", szy: "szyb", fiz: "sila", prz: "przyw" };
 
 /** Usuwa wpisy zawodników, którzy odeszli z klubu (transfer, koniec kariery). */
 export function sprzatnijTrening(s: StanGry): void {
