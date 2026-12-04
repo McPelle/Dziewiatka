@@ -7,7 +7,7 @@
 // Kluby szczebla centralnego (udokumentowana prawdziwa historia) NIE dostają zmyślonych legend, rekordów ani sezonów.
 import { jestDerby } from "../derby";
 import { dorobekWKlubie } from "../muzeum";
-import { dopKlubu, dopOsoby, narzKlubu, narzOsoby } from "../odmiana";
+import { dopKlubu, dopOsoby, narzKlubu, narzOsoby, zKlubem, zZe } from "../odmiana";
 import { odm } from "../losuj";
 import type { Klub, Pozycja, StanGry } from "../types";
 import { wspolrzedneMiasta, odlegloscMiast } from "../../data/miasta";
@@ -374,7 +374,7 @@ function generujHistorie(s: StanGry, k: Klub): HistoriaKlubu {
     }
   }
   for (const x of sezony.filter((x) => x.zrodlo === "archiwum" && (x.wynik !== "utrzymanie" || x.miejsce === 1))) kal.push({ rok: x.sezon + 1, tekst: tekstSezonuArchiwum(x), zrodlo: "archiwum" });
-  for (const p of puchary) if (p.rok < st.startSezon) kal.push({ rok: p.rok + 1, tekst: `Puchar Polski na szczeblu ${p.woj === "centralne" ? "centralnym" : "ZPN"} (sezon ${sez(p.rok)}) — w finale ${p.wynik.replace(/(\d+)-(\d+)/g, "$1:$2")} z ${narzKlubu(p.finalista)}.`, zrodlo: "archiwum" });
+  for (const p of puchary) if (p.rok < st.startSezon) kal.push({ rok: p.rok + 1, tekst: `Puchar Polski na szczeblu ${p.woj === "centralne" ? "centralnym" : "ZPN"} (sezon ${sez(p.rok)}) — w finale ${p.wynik.replace(/(\d+)-(\d+)/g, "$1:$2")} ${zKlubem(p.finalista)}.`, zrodlo: "archiwum" });
   for (const t of s.trofeaKlubow?.[k.id] ?? []) if (!t.juniorzy) kal.push({ rok: t.sezon + 1, tekst: `${t.nazwa} (${t.rozgrywki}).`, zrodlo: "gra" });
   for (const x of sezony.filter((x) => x.zrodlo === "gra" && x.wynik !== "utrzymanie")) kal.push({ rok: x.sezon + 1, tekst: `${x.wynik === "mistrz" ? `Mistrzostwo ${dopLigi(x.liga)}` : x.wynik === "awans" ? `Awans z ${dopLigi(x.liga)}` : `Spadek z ${dopLigi(x.liga)}`} — ${x.miejsce}. miejsce (sezon ${sez(x.sezon)}).`, zrodlo: "gra" });
   if (f.zalozony) {
@@ -428,9 +428,9 @@ function wstepKlubu(los: Los, f: FaktyKlubu, legendy: Legenda[], ryw: Rywalizacj
   zd.push(`${f.nazwa}${f.przydomek ? ` („${f.przydomek}”)` : ""} — klub ${gdzie}${f.zalozony ? `, założony w ${f.zalozony} roku` : ""}. Obecnie: ${f.liga || f.ligaOgolna}.`);
   zd.push(`Mecze u siebie: ${f.stadion}${f.pojemnosc ? ` (${f.pojemnosc.toLocaleString("pl-PL")} miejsc)` : ""}.`);
   if (legendy.length) zd.push(los.z([
-    `Kronika gry pamięta ${legendy.length === 1 ? "jedną legendę" : odm(legendy.length, "legendę", "legendy", "legend")} — na czele z ${narzOsoby(legendy[0].osoba)}${legendy[0].przydomek ? ` „${legendy[0].przydomek}”` : ""}.`,
+    `Kronika gry pamięta ${legendy.length === 1 ? "jedną legendę" : odm(legendy.length, "legendę", "legendy", "legend")} — na czele ${zZe(narzOsoby(legendy[0].osoba))}${legendy[0].przydomek ? ` „${legendy[0].przydomek}”` : ""}.`,
     `Najstarsi kibice wciąż wspominają czasy, gdy w drużynie grał ${legendy[0].osoba.imie} ${legendy[0].osoba.nazwisko} (kronika gry).`,
   ]));
-  if (ryw[0]) zd.push(`Najbardziej elektryzują mecze z ${narzKlubu(ryw[0].nazwa)} — ${ryw[0].etykieta}${ryw[0].km != null ? `, ${ryw[0].km} km` : ""}.`);
+  if (ryw[0]) zd.push(`Najbardziej elektryzują mecze ${zKlubem(ryw[0].nazwa)} — ${ryw[0].etykieta}${ryw[0].km != null ? `, ${ryw[0].km} km` : ""}.`);
   return zd.join(" ");
 }

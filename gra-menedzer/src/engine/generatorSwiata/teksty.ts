@@ -1,7 +1,7 @@
 // Teksty kroniki: nagłówek + lead + medium z (ziarno świata, wpis). Kompozycja z klocków (formy czasowników wg rodzaju
 // nazwy klubu, odmiana nazw klubów i osób, liczebniki porządkowe, cytaty ludzi klubu) — bez skończonej listy artykułów.
 import { odm } from "../losuj";
-import { dopKlubu, dopOsoby, narzKlubu } from "../odmiana";
+import { dopKlubu, dopOsoby, narzKlubu, zKlubu, zZe } from "../odmiana";
 import type { StanGry } from "../types";
 import { historiaKlubu, postacieKlubu } from "./historia";
 import { Los } from "./los";
@@ -134,33 +134,33 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
       const roz = a - b;
       const derby = d.dn ? String(d.dn) : "";
       if (w.t === "derby" || derby) {
-        nag = roz > 0 ? los.z([`Derby dla ${Kd}!`, `${K} ${cz(rK, "wygrywa", "wygrywają")} derby z ${Rn}`, `Okolica należy do ${Kd} — ${a}:${b} z ${Rn}`, `Prestiżowa wygrana ${Kd} z ${Rn}`, `Derby po myśli ${Kd}: ${a}:${b}`, `Lokalny prestiż dla ${Kd}`, `Duma okolicy: ${K} – ${R} ${a}:${b}`, `${derby || "Derby"}: ${a}:${b} i radość w ${cz(rK, "obozie", "obozie")} ${Kd}`])
-          : roz === 0 ? los.z([`Derby bez zwycięzcy: ${K} – ${R} ${a}:${b}`, `Remis w derbach z ${Rn}`, `Nikt nie ustąpił. ${a}:${b} w derbach`, `Podział punktów w derbach z ${Rn}`, `Derby na remis: ${a}:${b} z ${Rn}`, `Sąsiedzi bez rozstrzygnięcia — ${a}:${b}`])
-          : los.z([`Derby dla ${Rd}`, `${K} ${cz(rK, "przegrywa", "przegrywają")} derby z ${Rn}`, `Bolesne derby: ${a}:${b} z ${Rn}`, `${R} ${cz(rR, "rządzi", "rządzą")} w okolicy — ${b}:${a}`, `Przegrane derby. Kibice ${Kd} spuszczają głowy`, `Sąsiedzi górą: ${K} – ${R} ${a}:${b}`, `Derby nie dla ${Kd}`, `Lokalny prestiż dla ${Rd}`]);
+        nag = roz > 0 ? los.z([`Derby dla ${Kd}!`, `${K} ${cz(rK, "wygrywa", "wygrywają")} derby ${zZe(Rn)}`, `Okolica należy do ${Kd} — ${a}:${b} ${zZe(Rn)}`, `Prestiżowa wygrana ${Kd} ${zZe(Rn)}`, `Derby po myśli ${Kd}: ${a}:${b}`, `Lokalny prestiż dla ${Kd}`, `Duma okolicy: ${K} – ${R} ${a}:${b}`, `${derby || "Derby"}: ${a}:${b} i radość w ${cz(rK, "obozie", "obozie")} ${Kd}`])
+          : roz === 0 ? los.z([`Derby bez zwycięzcy: ${K} – ${R} ${a}:${b}`, `Remis w derbach ${zZe(Rn)}`, `Nikt nie ustąpił. ${a}:${b} w derbach`, `Podział punktów w derbach ${zZe(Rn)}`, `Derby na remis: ${a}:${b} ${zZe(Rn)}`, `Sąsiedzi bez rozstrzygnięcia — ${a}:${b}`])
+          : los.z([`Derby dla ${Rd}`, `${K} ${cz(rK, "przegrywa", "przegrywają")} derby ${zZe(Rn)}`, `Bolesne derby: ${a}:${b} ${zZe(Rn)}`, `${R} ${cz(rR, "rządzi", "rządzą")} w okolicy — ${b}:${a}`, `Przegrane derby. Kibice ${Kd} spuszczają głowy`, `Sąsiedzi górą: ${K} – ${R} ${a}:${b}`, `Derby nie dla ${Kd}`, `Lokalny prestiż dla ${Rd}`]);
         lead = `${derby ? `${derby}. ` : ""}${dom ? "Na własnym boisku" : "Na wyjeździe"} ${K} ${roz > 0 ? przesz(rK, "wygrał", "wygrali") + " z " + Rn : roz < 0 ? przesz(rK, "przegrał", "przegrali") + " z " + Rn : przesz(rK, "zremisował", "zremisowali") + " z " + Rn} ${a}:${b}.${strzelcy()}`;
         lead += cytat(s, los, w.k, roz > 0 ? "plus" : roz < 0 ? "minus" : "remis");
         break;
       }
       if (roz >= 4) {
         nag = los.z([
-          `Pogrom w meczu z ${Rn}: ${a}:${b}!`, `${K} bez litości dla ${Rd}`, `Kanonada! ${a}:${b} w meczu ${Kd} z ${Rn}`,
+          `Pogrom w meczu ${zZe(Rn)}: ${a}:${b}!`, `${K} bez litości dla ${Rd}`, `Kanonada! ${a}:${b} w meczu ${Kd} ${zZe(Rn)}`,
           `Worek z bramkami rozwiązany — ${K} ${cz(rK, "strzela", "strzelają")} ${odm(a, "gola", "gole", "goli")}`, `Lanie dla ${Rd}. ${K} ${cz(rK, "wygrywa", "wygrywają")} ${a}:${b}`,
           `Popis ${Kd}: ${odm(a, "gol", "gole", "goli")} w jednym meczu`, ...(top && top[1] >= 3 ? [`${top[1] === 3 ? "Hat-trick" : `${odm(top[1], "gol", "gole", "goli")}`} ${dopO(top[0])}! ${K} ${cz(rK, "rozbija", "rozbijają")} rywala ${a}:${b}`] : []),
         ]);
       } else if (roz > 0) {
         nag = los.z([
-          `${K} ${cz(rK, "wygrywa", "wygrywają")} z ${Rn} ${a}:${b}`, `Trzy punkty dla ${Kd}`, `${K} górą w starciu z ${Rn}`, `Udany weekend ${Kd}`,
+          `${K} ${cz(rK, "wygrywa", "wygrywają")} ${zZe(Rn)} ${a}:${b}`, `Trzy punkty dla ${Kd}`, `${K} górą w starciu ${zZe(Rn)}`, `Udany weekend ${Kd}`,
           `${a}:${b}! ${K} ${cz(rK, "zgarnia", "zgarniają")} komplet punktów`, dom ? `Twierdza nie pada — ${K} ${cz(rK, "wygrywa", "wygrywają")} u siebie` : `Cenne zwycięstwo ${Kd} na wyjeździe`,
-          ...(d.pozno ? [`Gol w końcówce! ${K} ${cz(rK, "wygrywa", "wygrywają")} z ${Rn}`, `Do ostatniego gwizdka — zwycięstwo ${Kd}`] : []),
-          ...(top ? [`${top[1] >= 2 ? "Dublet" : "Gol"} ${dopO(top[0])} na wagę trzech punktów`, `${nazw(top[0])} bohaterem meczu z ${Rn}`] : []),
+          ...(d.pozno ? [`Gol w końcówce! ${K} ${cz(rK, "wygrywa", "wygrywają")} ${zZe(Rn)}`, `Do ostatniego gwizdka — zwycięstwo ${Kd}`] : []),
+          ...(top ? [`${top[1] >= 2 ? "Dublet" : "Gol"} ${dopO(top[0])} na wagę trzech punktów`, `${nazw(top[0])} bohaterem meczu ${zZe(Rn)}`] : []),
         ]);
       } else if (roz === 0) {
-        nag = a === 0 ? los.z([`Bez goli w meczu ${Kd} z ${Rn}`, `Bezbramkowy remis z ${Rn}`, `0:0 — bramkarze górą`])
+        nag = a === 0 ? los.z([`Bez goli w meczu ${Kd} ${zZe(Rn)}`, `Bezbramkowy remis ${zZe(Rn)}`, `0:0 — bramkarze górą`])
           : a >= 3 ? los.z([`Szalony remis ${a}:${b}!`, `Grad goli i podział punktów: ${K} – ${R} ${a}:${b}`])
-          : los.z([`Podział punktów w meczu ${Kd} z ${Rn}`, `Remis ${a}:${b} z ${Rn}`, `${K} i ${R} bez rozstrzygnięcia`, dom ? "Tylko punkt u siebie" : `Punkt wywieziony z boiska ${Rd}`]);
+          : los.z([`Podział punktów w meczu ${Kd} ${zZe(Rn)}`, `Remis ${a}:${b} ${zZe(Rn)}`, `${K} i ${R} bez rozstrzygnięcia`, dom ? "Tylko punkt u siebie" : `Punkt wywieziony z boiska ${Rd}`]);
       } else {
-        nag = roz <= -4 ? los.z([`Blamaż ${Kd}: ${a}:${b} z ${Rn}`, `Klęska w meczu z ${Rn}`, `Czarny dzień ${Kd}`, `${b} straconych goli w meczu z ${Rn}`])
-          : los.z([`Porażka ${Kd} z ${Rn}`, `${K} ${cz(rK, "przegrywa", "przegrywają")} z ${Rn} ${a}:${b}`, `${R} za ${rR === "z" ? "mocna" : rR === "mn" ? "mocni" : rR === "n" ? "mocne" : "mocny"} dla ${Kd}`, `Bez punktów w meczu z ${Rn}`, `Zabrakło niewiele — ${a}:${b} z ${Rn}`]);
+        nag = roz <= -4 ? los.z([`Blamaż ${Kd}: ${a}:${b} ${zZe(Rn)}`, `Klęska w meczu ${zZe(Rn)}`, `Czarny dzień ${Kd}`, `${b} straconych goli w meczu ${zZe(Rn)}`])
+          : los.z([`Porażka ${Kd} ${zZe(Rn)}`, `${K} ${cz(rK, "przegrywa", "przegrywają")} ${zZe(Rn)} ${a}:${b}`, `${R} za ${rR === "z" ? "mocna" : rR === "mn" ? "mocni" : rR === "n" ? "mocne" : "mocny"} dla ${Kd}`, `Bez punktów w meczu ${zZe(Rn)}`, `Zabrakło niewiele — ${a}:${b} ${zZe(Rn)}`]);
       }
       lead = `${los.z([dom ? "Na własnym boisku" : "Na wyjeździe", `W ${w.kol}. kolejce${dom ? " u siebie" : " na wyjeździe"}`])} ${K} ${roz > 0 ? przesz(rK, "wygrał", "wygrali") + " z " + Rn : roz < 0 ? przesz(rK, "przegrał", "przegrali") + " z " + Rn : przesz(rK, "zremisował", "zremisowali") + " z " + Rn} ${a}:${b}.${strzelcy()}`;
       if (los.szansa(0.7)) lead += cytat(s, los, w.k, roz > 0 ? "plus" : roz < 0 ? "minus" : "remis");
@@ -172,7 +172,7 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
       lead = `${n} ostatnich meczów ligowych — ${odm(n, "zwycięstwo", "zwycięstwa", "zwycięstw")}. ${los.z(["W szatni nikt nie chce mówić o awansie, ale kibice już liczą punkty.", "Trener studzi nastroje: „Gramy od meczu do meczu”.", "Takiej passy nie było w klubie od dawna."])}${los.szansa(0.5) ? cytat(s, los, w.k, "plus") : ""}`;
       break;
     case "seriaP":
-      nag = los.z([`Czarna seria ${Kd} trwa — ${odm(n, "porażka", "porażki", "porażek")} z rzędu`, `${wielka(ordZ(n))} porażka z rzędu. Co dalej z ${Kn}?`, `Alarm w klubie: ${odm(n, "przegrany mecz", "przegrane mecze", "przegranych meczów")} z rzędu`, `Kibice ${Kd} tracą cierpliwość`]);
+      nag = los.z([`Czarna seria ${Kd} trwa — ${odm(n, "porażka", "porażki", "porażek")} z rzędu`, `${wielka(ordZ(n))} porażka z rzędu. Co dalej ${zZe(Kn)}?`, `Alarm w klubie: ${odm(n, "przegrany mecz", "przegrane mecze", "przegranych meczów")} z rzędu`, `Kibice ${Kd} tracą cierpliwość`]);
       lead = `${K} ${przesz(rK, "przegrał", "przegrali")} ${n} kolejnych spotkań ligowych. ${los.z(["Zarząd zwołał zebranie po treningu.", "W tabeli robi się nerwowo.", "Na trybunach coraz więcej pustych miejsc."])}${cytat(s, los, w.k, "minus")}`;
       break;
     case "lider":
@@ -207,8 +207,8 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
       lead = `${zn} ${d.lat ? `po ${odm(Number(d.lat), "roku", "latach", "latach").replace(/^1 roku$/, "roku")} przerwy ` : ""}ponownie zagra dla ${Kd}${d.z ? `; ostatnio grał w barwach ${dopKlubu(String(d.z))}` : ""}.${cytat(s, los, w.k, "wspomnienie")}`;
       break;
     case "transfer":
-      nag = los.z([`${zn} nowym zawodnikiem ${Kd}`, `Wzmocnienie ${Kd}: ${zn}${d.z ? ` z ${dopKlubu(String(d.z))}` : ""}`, `${K} ${cz(rK, "sięga", "sięgają")} po ${zD}`, `Nowa twarz w szatni ${Kd}`]);
-      lead = `${zn} (${String(d.poz ?? "zawodnik")}, ${odm(Number(d.wiek ?? 25), "rok", "lata", "lat")}) ${d.z ? `przechodzi z ${dopKlubu(String(d.z))}` : "dołącza jako wolny zawodnik"}${d.kw ? ` za ${Number(d.kw).toLocaleString("pl-PL")} zł` : ""}.`;
+      nag = los.z([`${zn} nowym zawodnikiem ${Kd}`, `Wzmocnienie ${Kd}: ${zn}${d.z ? ` ${zKlubu(String(d.z))}` : ""}`, `${K} ${cz(rK, "sięga", "sięgają")} po ${zD}`, `Nowa twarz w szatni ${Kd}`]);
+      lead = `${zn} (${String(d.poz ?? "zawodnik")}, ${odm(Number(d.wiek ?? 25), "rok", "lata", "lat")}) ${d.z ? `przechodzi ${zKlubu(String(d.z))}` : "dołącza jako wolny zawodnik"}${d.kw ? ` za ${Number(d.kw).toLocaleString("pl-PL")} zł` : ""}.`;
       break;
     case "odejscie":
       if (d.lista) {
@@ -217,7 +217,7 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
         lead = `Z klubem żegnają się: ${l.join(", ")}. ${los.z(["Umowy wygasły i nie zostały przedłużone.", "Trener zapowiada, że na ich miejsce przyjdą nowi.", "Kierownik drużyny już szuka następców."])}`;
         break;
       }
-      nag = los.z([`${zn} odchodzi z ${Kd}`, `${zn} żegna się z ${Kn}`, `Strata ${Kd}: ${zn}${d.do ? ` przenosi się do ${dopKlubu(String(d.do))}` : " odchodzi"}`]);
+      nag = los.z([`${zn} odchodzi z ${Kd}`, `${zn} żegna się ${zZe(Kn)}`, `Strata ${Kd}: ${zn}${d.do ? ` przenosi się do ${dopKlubu(String(d.do))}` : " odchodzi"}`]);
       lead = `${zn} ${d.do ? `przechodzi do ${dopKlubu(String(d.do))}` : "kończy przygodę z klubem"}${d.kw ? ` (kwota transferu: ${Number(d.kw).toLocaleString("pl-PL")} zł)` : ""}.`;
       break;
     case "rekordM": case "rekordG": {
@@ -229,7 +229,7 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
     }
     case "rekordW":
       nag = los.z([`Najwyższe zwycięstwo w historii ${Kd}!`, `Historyczne ${a}:${b}. Rekord kroniki pobity`, `${a}:${b} — kronikarz ${Kd} dopisuje nowy rekord`]);
-      lead = `${a}:${b} z ${Rn} to najwyższa wygrana w kronice klubu${d.stary ? ` (dotąd: ${String(d.stary)})` : ""}.${cytat(s, los, w.k, "plus")}`;
+      lead = `${a}:${b} ${zZe(Rn)} to najwyższa wygrana w kronice klubu${d.stary ? ` (dotąd: ${String(d.stary)})` : ""}.${cytat(s, los, w.k, "plus")}`;
       break;
     case "debiut":
       nag = los.z([`${n}-latek debiutuje w barwach ${Kd}`, `Debiut ${zD} — ma dopiero ${odm(n, "rok", "lata", "lat")}`, `Nowa nadzieja ${Kd}: ${zn}`]);

@@ -1,7 +1,7 @@
 // Budowy jako projekty: przetarg (fikcyjne firmy budowlane), czas budowy w dniach, zaliczka i rozliczenie,
 // opóźnienia, aneksy, usterki oraz utrudnienia dla kibiców w trakcie prac (zamknięte sektory, mniejsza frekwencja).
 import { losInt, szansa, wybierz, zl, odm } from "./losuj";
-import { dopKlubu, narzKlubu } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
 import { kosztObiektu, OBIEKTY_NAZWY, poziomObiektu, MAX_POZIOM_OBIEKTU, wariantyRozbudowy, wymogObiektu } from "./sezon";
 import type { Obiekty, StanGry } from "./types";
 import { bladLicencyjny, NAZWY, STANDARD_MN, OPIS_STANDARDU, wplywProjektu, type ProjektTrybuny, type Standard } from "./projektTrybuny";
@@ -156,13 +156,13 @@ function zakonczBudowe(s: StanGry, b: Budowa) {
     k.pojemnosc += w.miejsca;
     if (b.cel.projekt) { (k.trybuny ??= []).push({ ...b.cel.projekt, miejsca: w.miejsca, sezon: s.sezon }); k.renoma = Math.min(1, k.renoma + wplywProjektu(b.cel.projekt).renoma); if (b.cel.projekt.wzor !== "jednolity") wiad(s, `📸 Zdjęcie z drona nowej trybuny obiegło lokalne media — wzór z krzesełek (${NAZWY.wzor[b.cel.projekt.wzor].toLowerCase()}) robi wrażenie.`); }
     k.renoma = Math.min(1, k.renoma + (b.cel.wariant === 2 ? 0.015 : 0.008) * (usterki ? 0.5 : 1));
-    wiad(s, `🏟 Oddano do użytku: ${b.nazwa} (+${w.miejsca.toLocaleString("pl")} miejsc, teraz ${k.pojemnosc.toLocaleString("pl")}). Rozliczenie z ${narzKlubu(f.nazwa)}: ${zl(reszta)}.`);
+    wiad(s, `🏟 Oddano do użytku: ${b.nazwa} (+${w.miejsca.toLocaleString("pl")} miejsc, teraz ${k.pojemnosc.toLocaleString("pl")}). Rozliczenie ${zKlubem(f.nazwa)}: ${zl(reszta)}.`);
   } else {
     const t = b.cel.typ;
     k.obiekty[t] = poziomObiektu(k, t) + 1;
     if (b.cel.standard) { k.renoma = Math.min(1, k.renoma + STANDARD_MN[b.cel.standard].renoma); if (b.cel.standard === "premium") s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2); }
     k.renoma = Math.min(1, k.renoma + (t === "muzeum" || t === "zadaszenie" ? 0.01 : 0.005) * (usterki ? 0.5 : 1));
-    wiad(s, `🏗 Oddano do użytku: ${b.nazwa}. Rozliczenie z ${narzKlubu(f.nazwa)}: ${zl(reszta)}.`);
+    wiad(s, `🏗 Oddano do użytku: ${b.nazwa}. Rozliczenie ${zKlubem(f.nazwa)}: ${zl(reszta)}.`);
   }
   if (usterki) {
     const nap = Math.round(b.koszt * 0.05 / 100) * 100; k.kasa -= nap;

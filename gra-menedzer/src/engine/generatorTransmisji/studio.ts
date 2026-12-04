@@ -1,6 +1,6 @@
 // Studio przed meczem (zapowiedź, przewidywane składy, klucz do meczu, typ eksperta) i po meczu (oceny, zawodnik meczu,
 // analiza, nagłówki relacji).
-import { dopKlubu, narzKlubu } from "../odmiana";
+import { dopKlubu, narzKlubu, zKlubem, zKlubu } from "../odmiana";
 import type { MeczLive } from "../meczNaZywo";
 import type { StanGry, Zawodnik } from "../types";
 import { fakty, golePilkarzaWMeczu, krotka, liczbaPl, nazwisko, wTabeli } from "./kontekst";
@@ -86,7 +86,7 @@ export function studioPo(s: StanGry, m: MeczLive, t: StanTransmisji, L: Losownik
     zm = { id: best.id, tekst: L.wez("mvp", [
       `Zawodnik meczu: ${z.imie ?? ""} ${z.nazwisko} (${best.klub}) — ocena ${best.ocena.toFixed(1).replace(".", ",")}${dorobek ? `, ${dorobek}` : ""}.`,
       `Nasz wybór na gracza meczu: ${z.nazwisko}${dorobek ? ` — ${dorobek}` : ""}. Nota ${best.ocena.toFixed(1).replace(".", ",")}.`,
-      `Najlepszy na boisku: ${z.nazwisko} z ${dopKlubu(best.klub)}${dorobek ? ` (${dorobek})` : ""}.`,
+      `Najlepszy na boisku: ${z.nazwisko} ${zKlubu(best.klub)}${dorobek ? ` (${dorobek})` : ""}.`,
     ]).replace("  ", " ") };
   }
   // analiza
@@ -128,16 +128,16 @@ export function naglowki(s: StanGry, m: MeczLive, t: StanTransmisji, L: Losownik
   const pozny = W && ost && ost.min >= 85 && roz === 1;
   const niesp = W && P && (s.kluby[W === D ? m.dom.klubId : m.gosc.klubId].renoma + 0.15 < s.kluby[W === D ? m.gosc.klubId : m.dom.klubId].renoma);
   const kand: string[] = [];
-  if (!W) kand.push(m.gd + m.gg === 0 ? `Bez bramek: ${D} – ${G} 0:0` : `Remis ${dopKlubu(D)} z ${narzKlubu(G)} (${wyn})`, `Podział punktów: ${D} – ${G} ${wyn}`);
+  if (!W) kand.push(m.gd + m.gg === 0 ? `Bez bramek: ${D} – ${G} 0:0` : `Remis ${dopKlubu(D)} ${zKlubem(G)} (${wyn})`, `Podział punktów: ${D} – ${G} ${wyn}`);
   else {
-    kand.push(`Trzy punkty dla ${dopKlubu(W)}! ${D} – ${G} ${wyn}`, `${W} górą w meczu z ${narzKlubu(P!)}`);
+    kand.push(`Trzy punkty dla ${dopKlubu(W)}! ${D} – ${G} ${wyn}`, `${W} górą w meczu ${zKlubem(P!)}`);
     if (roz >= 3) kand.push(`Pogrom! ${D} – ${G} ${wyn}`, `Wysokie zwycięstwo ${dopKlubu(W)} (${wyn})`);
     if (roz === 1) kand.push(`Minimalna wygrana ${dopKlubu(W)}`);
     if (pozny && ost) kand.push(`Rzutem na taśmę! Gol w ${ost.min}. minucie daje wygraną ${dopKlubu(W)}`);
     if (niesp) kand.push(`Niespodzianka! ${W} — sensacyjna wygrana`);
   }
   if (top && topN >= 3) kand.push(`Hat-trick ${top.D}! ${D} – ${G} ${wyn}`);
-  else if (top && topN === 2) kand.push(`Dublet ${top.D} w meczu ${dopKlubu(D)} z ${narzKlubu(G)}`);
+  else if (top && topN === 2) kand.push(`Dublet ${top.D} w meczu ${dopKlubu(D)} ${zKlubem(G)}`);
   else if (top && W) kand.push(`${top.M} bohaterem ${dopKlubu(W)}`);
   if (t.kontekst.derby) kand.push(W ? `Derby dla ${dopKlubu(W)}!` : `Derby bez zwycięzcy`);
   const czerw = m.kartki.find((k) => k.typ === "czerwona"); if (czerw) kand.push(`Czerwień dla ${nazwisko(s.zawodnicy[czerw.id]).D} zmieniła mecz`);
@@ -152,7 +152,7 @@ export function naglowki(s: StanGry, m: MeczLive, t: StanTransmisji, L: Losownik
     case "tv": out.unshift(`📺 ${ek.stacja}: ${kand[0]}`); break;
     case "region": out.unshift(`📺 ${ek.stacja} — skrót meczu: ${D} – ${G} ${wyn}`); break;
     case "radio": out.unshift(`📻 ${ek.stacja}: ${L.wez("ng.radio", [`Wynik meczu w regionie: ${D} – ${G} ${wyn}`, `Serwis sportowy: ${D} – ${G} ${wyn}`, `Piłkarski weekend w regionie — ${D} – ${G} ${wyn}`])}`); break;
-    case "stream": case "tekst": out.unshift(naszWyg ? L.wez("ng.nw", [`WYGRYWAMY! 💪 ${wyn} z ${narzKlubu(ryw)}`, `Trzy punkty zostają u nas! ${wyn}`, `Zwycięstwo z ${narzKlubu(ryw)}! Dziękujemy za doping! ${wyn}`]) : naszPrz ? L.wez("ng.np", [`Porażka z ${narzKlubu(ryw)} (${wyn}). Głowy do góry!`, `Tym razem bez punktów — ${wyn}. Walczymy dalej!`, `Przegrywamy ${wyn}. Za tydzień rewanż za ten wynik!`]) : L.wez("ng.nr", [`Remis z ${narzKlubu(ryw)} — ${wyn}`, `Punkt z ${narzKlubu(ryw)} (${wyn})`, `${wyn}. Dzielimy się punktami.`])); break;
+    case "stream": case "tekst": out.unshift(naszWyg ? L.wez("ng.nw", [`WYGRYWAMY! 💪 ${wyn} ${zKlubem(ryw)}`, `Trzy punkty zostają u nas! ${wyn}`, `Zwycięstwo ${zKlubem(ryw)}! Dziękujemy za doping! ${wyn}`]) : naszPrz ? L.wez("ng.np", [`Porażka ${zKlubem(ryw)} (${wyn}). Głowy do góry!`, `Tym razem bez punktów — ${wyn}. Walczymy dalej!`, `Przegrywamy ${wyn}. Za tydzień rewanż za ten wynik!`]) : L.wez("ng.nr", [`Remis ${zKlubem(ryw)} — ${wyn}`, `Punkt ${zKlubem(ryw)} (${wyn})`, `${wyn}. Dzielimy się punktami.`])); break;
     case "kibic": out.unshift(L.wez("ng.kib", [`Nagranie spod barierki: ${D} – ${G} ${wyn} (całość na profilu)`, `Z telefonu kibica: ${wyn}, emocje do końca`, `Live z ławki: ${D} – ${G} ${wyn}. Zostawcie suba!`])); break;
   }
   return out.slice(0, 4);

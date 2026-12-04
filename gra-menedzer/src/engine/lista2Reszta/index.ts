@@ -18,7 +18,7 @@
 //       trener z licencją na każdym meczu; kary: 1. mecz 1500 zł, 2. mecz 3000 zł, 3. i kolejne — walkower 0:3.
 import { losInt, szansa, wybierz, zl } from "../losuj";
 import { wojKlubu } from "../regiony";
-import { dopKlubu, dopOsoby, narzKlubu } from "../odmiana";
+import { dopKlubu, dopOsoby, narzKlubu, zKlubem } from "../odmiana";
 import { nowaTozsamosc } from "../osobyGenerowane/osoby";
 import { polaczKluby } from "../realia5";
 import { zpnSciezki } from "../zpn";
@@ -236,12 +236,12 @@ function propozycjaFuzji(s: StanGry, r: number, n: number, out: string[]) {
   const kb = s.kluby[b];
   const wklad = Math.max(5000, Math.round(Math.min(-moj.kasa * 0.6, 60000) / 500) * 500);
   nowaDecyzja(s, {
-    kod: "fuzja", tytul: `Fuzja z ${narzKlubu(kb.nazwa)}?`,
+    kod: "fuzja", tytul: `Fuzja ${zKlubem(kb.nazwa)}?`,
     tekst: `Klub ma zaległości od ${dlugTyg(s)} tygodni. Działacze ${dopKlubu(kb.nazwa)} (${s.ligi[kb.poziom - 1]?.nazwa ?? ""}) proponują połączenie klubów po sezonie: ${moj.nazwa} zachowa nazwę, herb i miejsce w lidze, przejmie zawodników i majątek partnera — ale też jego zobowiązania. Partner i gmina od razu dołożą ok. ${zl(wklad)} na spłatę zaległości. Potrzebne są uchwały walnych zebrań obu klubów i zgoda związku; wierzyciele mają 30 dni na zgłoszenie roszczeń. Miejsce ${dopKlubu(kb.nazwa)} w jego lidze przepadnie.`,
     opcje: [{ id: "tak", etykieta: "Zgoda na fuzję", opis: `+${zl(wklad)} teraz, połączenie po sezonie` }, { id: "nie", etykieta: "Odrzuć", opis: "klub radzi sobie sam" }],
     domyslna: "nie", termin: tydzGry(s, r) + 3, dane: { b, wklad },
   });
-  out.push(`🤝 Propozycja fuzji z ${narzKlubu(kb.nazwa)}.${DOPISEK}`);
+  out.push(`🤝 Propozycja fuzji ${zKlubem(kb.nazwa)}.${DOPISEK}`);
 }
 
 /** Wykonanie fuzji zatwierdzonej przez gracza (wołane z sezon.ts przed przejściem awansów/spadków). Ustawia fuzjeB jak przy
@@ -406,7 +406,7 @@ export function podejmijDecyzjeL2R(s: StanGry, id: string, opcja: string): strin
     if (opcja === "tak" && kb && !kb.wycofany) {
       s.kluby[s.mojKlub].kasa += wklad;
       st.fuzjaGracza = { a: s.mojKlub, b, sezon: s.sezon };
-      t = `🤝 Walne zebrania obu klubów przegłosowały fuzję z ${narzKlubu(kb.nazwa)}. Wpłynęło ${zl(wklad)} na spłatę zaległości; połączenie nastąpi po sezonie (związek zatwierdził, wierzyciele zgłaszają roszczenia w ciągu 30 dni).`;
+      t = `🤝 Walne zebrania obu klubów przegłosowały fuzję ${zKlubem(kb.nazwa)}. Wpłynęło ${zl(wklad)} na spłatę zaległości; połączenie nastąpi po sezonie (związek zatwierdził, wierzyciele zgłaszają roszczenia w ciągu 30 dni).`;
     } else t = `Odrzucono fuzję z ${kb ? narzKlubu(kb.nazwa) : "partnerem"}.`;
   } else if (d.kod === "licencjaAkademii") {
     const ak = st.akademia; const tr = ak?.trenerzy.find((x) => x.id === String(d.dane.tid));

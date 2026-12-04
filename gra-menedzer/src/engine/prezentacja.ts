@@ -4,7 +4,7 @@
 import { jestDerby } from "./derby";
 import { jezykZawodnika, NAZWA_JEZYKA, polski, tlumaczDla, wypowiedz, type Kat } from "./jezyki";
 import type { Klub, StanGry, Zawodnik } from "./types";
-import { dopKlubu } from "./odmiana";
+import { dopKlubu, zKlubu } from "./odmiana";
 
 export type KtoMowi = "prezes" | "trener" | "zawodnik" | "tlumacz" | "dziennikarz" | "kibic" | "narrator";
 export interface LiniaPrezentacji { kto: KtoMowi; tekst: string; tlumaczenie?: string; glos?: string; akcja?: "podpis" | "zonglerka" | "herb" | "szalik" | "flesz" | "selfie" }
@@ -78,7 +78,7 @@ export function wiadomoscPrezentacji(s: StanGry, z: Zawodnik | undefined): strin
   const powrot = kar.slice(0, -1).some((w) => w.klub === k.nazwa);
   const wyp = !!z.macierzysty && z.macierzysty !== k.id ? s.kluby[z.macierzysty] : undefined;
   const skad = kar.filter((w) => w.klub !== k.nazwa).slice(-1)[0]?.klub;
-  const jak = wyp ? `wypożyczony z ${dopKlubu(wyp.nazwa)}` : powrot ? "wraca do klubu" : skad ? `przychodzi z ${dopKlubu(skad)}` : "dołącza do kadry";
+  const jak = wyp ? `wypożyczony ${zKlubu(wyp.nazwa)}` : powrot ? "wraca do klubu" : skad ? `przychodzi ${zKlubu(skad)}` : "dołącza do kadry";
   const nr = z.numer ? ` z numerem ${z.numer}` : "";
   return `📸 Oficjalnie: ${z.imie} ${z.nazwisko} (${z.poz}, ${z.wiek} l.) ${jak}. Pozuje przed ścianką w koszulce ${dopKlubu(k.nazwa)}${nr} — zdjęcia już w klubowych mediach.`;
 }

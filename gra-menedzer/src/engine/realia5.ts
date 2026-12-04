@@ -5,7 +5,7 @@ import { wpisKarieryOtwarty, naliczSezonDoKariery, tabelaLigi, przejscieDoKlubu 
 import { wojKlubu } from "./regiony";
 import { zapiszTransfer } from "./rejestrTransferow";
 import { zpnGracza } from "./zpn";
-import { narzKlubu, dopKlubu } from "./odmiana";
+import { narzKlubu, dopKlubu, zKlubem } from "./odmiana";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { typLigi } from "./regulyZpn";
 import { IMIONA } from "../data/nazwy";
@@ -185,7 +185,7 @@ export function tydzienListy2c(s: StanGry, r: number, n: number): string[] {
   if ((r === 0 || r === pol) && k.poziom >= 4 && k.poziom <= 6 && p.mecz !== s.sezon && szansa(0.15)) {
     p.mecz = s.sezon; const rywal = wybierz(DUZE_KLUBY.filter((x) => x !== k.nazwa)); const kw = Math.round(los(3000, k.poziom === 4 ? 20000 : 9000) / 100) * 100; k.kasa += kw;
     s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2);
-    out.push(`🤝 Sparing z ${narzKlubu(rywal)} w ramach obozu przygotowawczego rywala — komplet na trybunach, wpływy z biletów i bufetu: ${zl(kw)}.`);
+    out.push(`🤝 Sparing ${zKlubem(rywal)} w ramach obozu przygotowawczego rywala — komplet na trybunach, wpływy z biletów i bufetu: ${zl(kw)}.`);
   }
   // #128 Zwrot kosztów dojazdu zawodnikom-amatorom (mecze wyjazdowe i treningi).
   if (wynik && wynik.gosc === k.id && k.poziom >= 6) { const kw = Math.min(kadra.length, 16) * (k.poziom >= 8 ? 15 : 25); k.kasa -= kw; if (r % 6 === 2) out.push(`⛽ Zwrot kosztów dojazdu dla zawodników (wyjazd, auta prywatne): ${zl(kw)} — w klasach amatorskich to zamiast pensji.`); }
@@ -448,7 +448,7 @@ export function tydzienListy2h(s: StanGry, r: number, n: number): string[] {
   }
   // #93 Strefa kibica przy wyjazdowych derbach: telebim przy stadionie / w klubowej świetlicy.
   if (wynik && !uSiebie && rywal && rywal.miasto !== k.miasto && jestDerbyLok(s, k.id, rywal.id) && p.strefa !== s.kolejka) {
-    p.strefa = s.kolejka; out.push(`📺 Na wyjazdowe derby z ${narzKlubu(rywal.nazwa)} nie wszyscy dostali bilety — klub zorganizował strefę kibica z telebimem przy swoim stadionie.`);
+    p.strefa = s.kolejka; out.push(`📺 Na wyjazdowe derby ${zKlubem(rywal.nazwa)} nie wszyscy dostali bilety — klub zorganizował strefę kibica z telebimem przy swoim stadionie.`);
   }
   // #92 Kibice z zakazem stadionowym oglądający mecz zza płotu (koloryt, bez wskazywania osób ani grup).
   if (uSiebie && (k.sankcje?.zakazyStadionowe ?? 0) > 0 && szansa(0.2)) out.push(`👀 Za płotem przy ulicy stało kilku kibiców z zakazami stadionowymi — oglądali mecz przez siatkę, zgodnie z przepisami poza terenem imprezy.`);
@@ -803,7 +803,7 @@ export function tydzienListy2q(s: StanGry, r: number, n: number): string[] {
   if (k.poziom >= 6 && wynik && p.prasa !== s.kolejka && szansa(0.15)) {
     p.prasa = s.kolejka; const moje = uSiebie ? wynik.gd : wynik.gg; const ich = uSiebie ? wynik.gg : wynik.gd;
     const ryw = s.kluby[uSiebie ? wynik.gosc : wynik.dom];
-    out.push(`📰 Tygodnik powiatowy: „${moje > ich ? `Pewne zwycięstwo ${dopKlubu(k.nazwa)}` : moje === ich ? `Podział punktów w meczu z ${narzKlubu(ryw?.nazwa ?? "rywalem")}` : `Porażka ${dopKlubu(k.nazwa)} — trener zapowiada zmiany`}” — relacja z wynikiem ${moje}:${ich}, składami i zdjęciem z trybun.`);
+    out.push(`📰 Tygodnik powiatowy: „${moje > ich ? `Pewne zwycięstwo ${dopKlubu(k.nazwa)}` : moje === ich ? `Podział punktów w meczu ${zKlubem(ryw?.nazwa ?? "rywalem")}` : `Porażka ${dopKlubu(k.nazwa)} — trener zapowiada zmiany`}” — relacja z wynikiem ${moje}:${ich}, składami i zdjęciem z trybun.`);
   }
   return out;
 }

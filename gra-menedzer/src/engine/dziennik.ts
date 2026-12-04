@@ -4,7 +4,7 @@
 // wiadomości). Ponieważ archiwum meczów i wiadomości są przycinane, momenty są zapisywane na trwałe
 // w s.dziennik (idempotentnie, po kluczu) — wystarczy wołać aktualizujDziennik(s) po każdej kolejce i po nowym sezonie.
 import { jestDerby } from "./derby";
-import { dopKlubu, narzKlubu } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
 import { OSIAGNIECIA } from "./osiagniecia";
 import type { StanGry, WpisTrenera } from "./types";
 import { aktualizujMuzeum } from "./muzeum";
@@ -157,22 +157,22 @@ export function aktualizujDziennik(s: StanGry) {
     const nKlub = (meta.meczeKlubu[klub] ?? 0) + 1;
     meta.meczeKlubu[klub] = nKlub;
     const base = { sezon: m.sezon, kolejka: m.kolejka + 1, klub }; // archiwum: indeks kolejki (0..), dziennik: numer (1..)
-    if (j === 0 && arch.length < 600) zapiszMoment(s, { ...base, klucz: "debiut", typ: "debiut", ikona: "🎽", tytul: `Debiut na ławce: ${m.my > m.oni ? "wygrana" : m.my === m.oni ? "remis" : "porażka"} ${wynik} z ${narzKlubu(m.rywal)}`, opis: opisM, waga: 3 });
-    else if (nKlub === 1 && kariera.length > 1 && kariera[0].klub !== klub) zapiszMoment(s, { ...base, klucz: `pierwszyMecz|${klub}`, typ: "pierwszyMecz", ikona: "🎽", tytul: `Pierwszy mecz na ławce ${dopKlubu(klub)}: ${wynik} z ${narzKlubu(m.rywal)}`, opis: opisM, waga: 2 });
+    if (j === 0 && arch.length < 600) zapiszMoment(s, { ...base, klucz: "debiut", typ: "debiut", ikona: "🎽", tytul: `Debiut na ławce: ${m.my > m.oni ? "wygrana" : m.my === m.oni ? "remis" : "porażka"} ${wynik} ${zKlubem(m.rywal)}`, opis: opisM, waga: 3 });
+    else if (nKlub === 1 && kariera.length > 1 && kariera[0].klub !== klub) zapiszMoment(s, { ...base, klucz: `pierwszyMecz|${klub}`, typ: "pierwszyMecz", ikona: "🎽", tytul: `Pierwszy mecz na ławce ${dopKlubu(klub)}: ${wynik} ${zKlubem(m.rywal)}`, opis: opisM, waga: 2 });
     if (m.my > m.oni) {
-      zapiszMoment(s, { ...base, klucz: "pierwszaWygrana", typ: "pierwszaWygrana", ikona: "🥇", tytul: `Pierwsze zwycięstwo: ${wynik} z ${narzKlubu(m.rywal)}`, opis: opisM, waga: 3 });
+      zapiszMoment(s, { ...base, klucz: "pierwszaWygrana", typ: "pierwszaWygrana", ikona: "🥇", tytul: `Pierwsze zwycięstwo: ${wynik} ${zKlubem(m.rywal)}`, opis: opisM, waga: 3 });
       const roz = m.my - m.oni;
       const rywalId = idKlubu.get(m.rywal);
       const myId = idKlubu.get(klub) ?? s.mojKlub;
       const derby = rywalId ? jestDerby(s, myId, rywalId) : null;
       if (derby) {
         const pierwsze = !d.momenty.some((x) => x.typ === "derby");
-        zapiszMoment(s, { ...base, klucz: `derby|${kluczMeczu(m)}`, typ: "derby", ikona: "⚔️", tytul: `${pierwsze ? "Pierwsze wygrane derby" : "Wygrane derby"}: ${wynik} z ${narzKlubu(m.rywal)}`, opis: `${derby}. ${opisM}`, waga: pierwsze ? 3 : 2 });
+        zapiszMoment(s, { ...base, klucz: `derby|${kluczMeczu(m)}`, typ: "derby", ikona: "⚔️", tytul: `${pierwsze ? "Pierwsze wygrane derby" : "Wygrane derby"}: ${wynik} ${zKlubem(m.rywal)}`, opis: `${derby}. ${opisM}`, waga: pierwsze ? 3 : 2 });
       }
       if (roz >= 3 && roz > (meta.maxRoznica ?? 0)) {
-        zapiszMoment(s, { ...base, klucz: `pogrom|${kluczMeczu(m)}`, typ: "pogrom", ikona: "💥", tytul: `Najwyższa wygrana w karierze: ${wynik} z ${narzKlubu(m.rywal)}`, opis: opisM, waga: 2 });
+        zapiszMoment(s, { ...base, klucz: `pogrom|${kluczMeczu(m)}`, typ: "pogrom", ikona: "💥", tytul: `Najwyższa wygrana w karierze: ${wynik} ${zKlubem(m.rywal)}`, opis: opisM, waga: 2 });
       } else if (roz >= 5) { // pierwszy pogrom w sezonie (bez zalewania dziennika w niższych ligach)
-        zapiszMoment(s, { ...base, klucz: `pogromSezonu|${m.sezon}|${klub}`, typ: "pogrom", ikona: "💥", tytul: `Pogrom: ${wynik} z ${narzKlubu(m.rywal)}`, opis: opisM, waga: 1 });
+        zapiszMoment(s, { ...base, klucz: `pogromSezonu|${m.sezon}|${klub}`, typ: "pogrom", ikona: "💥", tytul: `Pogrom: ${wynik} ${zKlubem(m.rywal)}`, opis: opisM, waga: 1 });
       }
       meta.maxRoznica = Math.max(meta.maxRoznica ?? 0, roz);
     }

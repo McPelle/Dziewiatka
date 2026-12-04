@@ -5,7 +5,7 @@
 //    krajowe Pucharu Regionów UEFA, co dwa lata) — powołania zawodników z niższych lig,
 //  • Program „KLUB" Ministerstwa Sportu i Turystyki (granty dla małych klubów) oraz 1,5% podatku dla stowarzyszeń OPP.
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
-import { dopKlubu, narzKlubu } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
 import { zpnGracza } from "./zpn";
 import { tabelaLigi } from "./swiat";
 import { typLigi } from "./regulyZpn";
@@ -69,7 +69,7 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
     s.tvRegion = { sezon: s.sezon, kolejka: nast, dom: tv.dom, gosc: tv.gosc, stacja: m.tv };
     if (tv.dom === k.id || tv.gosc === k.id) {
       const ryw = s.kluby[tv.dom === k.id ? tv.gosc : tv.dom];
-      out.push(`📺 ${m.tv} wybrała Wasz mecz z ${narzKlubu(ryw?.nazwa)} na transmisję kolejki${tv.dom === k.id ? ` — u siebie: premia ${zl(PREMIA_TV_REGION[k.poziom] ?? 0)} i więcej kibiców na trybunach` : " — na wyjeździe, ale cały region będzie oglądał"}.`);
+      out.push(`📺 ${m.tv} wybrała Wasz mecz ${zKlubem(ryw?.nazwa)} na transmisję kolejki${tv.dom === k.id ? ` — u siebie: premia ${zl(PREMIA_TV_REGION[k.poziom] ?? 0)} i więcej kibiców na trybunach` : " — na wyjeździe, ale cały region będzie oglądał"}.`);
     }
   }
 

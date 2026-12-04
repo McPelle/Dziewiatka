@@ -6,7 +6,7 @@
 // Amatorzy jadą w dniu meczu: długa jazda i przygody po drodze (korek, objazd, awaria) kosztują siły przed meczem.
 // Deterministyczne z (sezon, kolejka, klub) — ten sam wyjazd po wczytaniu gry.
 import { odlegloscDrogowa } from "../../data/miasta";
-import { narzKlubu } from "../odmiana";
+import { narzKlubu, zKlubem } from "../odmiana";
 import type { StanGry } from "../types";
 import { czy, hasz, hhmm, losZ, wez, zakres } from "./los";
 
@@ -72,7 +72,7 @@ export function planWyjazdu(s: StanGry, domId: string, godzMeczu = "15:00", gosc
   zmeczenie = Math.min(8, zmeczenie);
   const zl = (n: number) => `${n.toLocaleString("pl")} zł`;
   const czasTxt = czasMin >= 60 ? `${Math.floor(czasMin / 60)} h ${czasMin % 60} min` : `${czasMin} min`;
-  const tekst = `🚌 Wyjazd na mecz z ${narzKlubu(dom.nazwa)} (${dom.miasto}, ${km} km, ok. ${czasTxt} jazdy): ${srodek}` +
+  const tekst = `🚌 Wyjazd na mecz ${zKlubem(dom.nazwa)} (${dom.miasto}, ${km} km, ok. ${czasTxt} jazdy): ${srodek}` +
     (nocleg ? `, wyjazd dzień wcześniej o ${hhmm(zbiorkaMin)} i nocleg w hotelu` : `, zbiórka o ${hhmm(zbiorkaMin)} ${miejsce}`) +
     (koszt ? ` — koszt ${zl(koszt)}.` : ".") +
     (przygoda ? ` Po drodze: ${przygoda}.` : "") +

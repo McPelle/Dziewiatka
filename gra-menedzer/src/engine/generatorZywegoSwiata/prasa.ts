@@ -8,7 +8,7 @@
 import { dziennikarzeKlubu, type Dziennikarz } from "../generatorRozmow/konferencja";
 import { odm } from "../losuj";
 import { nazwiskoP, wMiescie } from "../generatorRozmow/odmiana";
-import { dopKlubu, narzKlubu } from "../odmiana";
+import { dopKlubu, narzKlubu, zKlubem, zZe } from "../odmiana";
 import { tabelaLigi } from "../swiat";
 import type { StanGry, Wynik } from "../types";
 import { czy, hasz, losZ, wez, zdanie, type Los } from "./los";
@@ -91,7 +91,7 @@ const TYTULY = {
   derby: ["Derby nasze! {MY} górą", "Derby dla {MY_D}! {W}", "Miasto należy do {MY_D}"],
   derbyP: ["Derby dla rywala. {W}", "Bolesna porażka w derbach", "Derby nie dla nas — {W}"],
 };
-const fill = (t: string, m: Record<string, string>) => t.replace(/\{([A-Z_0-9]+)\}/g, (_, k) => m[k] ?? "");
+const fill = (t: string, m: Record<string, string>) => t.replace(/(?<![\p{L}])([zZ]) \{RYW_N\}/gu, (_, z: string) => zZe(m.RYW_N ?? "", z === "Z")).replace(/\{([A-Z_0-9]+)\}/g, (_, k) => m[k] ?? "");
 
 /** Artykuł po meczu Twojej drużyny (relacja). Deterministyczny z (sezon, kolejka, klub). */
 export function relacjaPoMeczu(s: StanGry, w: Wynik, derby: string | null): ArtykulGen {
@@ -119,7 +119,7 @@ export function relacjaPoMeczu(s: StanGry, w: Wynik, derby: string | null): Arty
     roz <= -3 ? "blamaz" : "porazka";
   const tytul = fill(wez(r, TYTULY[kat]), m);
   const strzelcy = [...pb.strz].map(([id, n]) => `${nazw(s, id)}${n > 1 ? ` ×${n}` : ""}`).filter(Boolean);
-  const lead = `${derby ? `${derby}! ` : ""}${dom ? "Na własnym stadionie" : "Na wyjeździe"} ${moj.nazwa} ${roz > 0 ? "pokonał" : roz < 0 ? "przegrał z" : "zremisował z"} ${roz > 0 ? ryw : narzKlubu(ryw)} ${my}:${oni}.` +
+  const lead = `${derby ? `${derby}! ` : ""}${dom ? "Na własnym stadionie" : "Na wyjeździe"} ${moj.nazwa} ${roz > 0 ? `pokonał ${ryw}` : `${roz < 0 ? "przegrał" : "zremisował"} ${zKlubem(ryw)}`} ${my}:${oni}.` +
     (strzelcy.length ? ` Bramki dla naszych: ${strzelcy.join(", ")}.` : "") +
     (gwiazda ? ` Najlepszy na boisku: ${nz(s, gwiazda.id)} (nota ${gwiazda.ocenaMeczu?.toFixed(1).replace(".", ",")}).` : "");
   const tresc: string[] = [];
@@ -160,7 +160,7 @@ export function zapowiedzMeczu(s: StanGry, o: { godz?: string; pogoda?: string }
   const derbyMiasta = ryw.miasto === moj.miasto;
   const tytul = derbyMiasta ? `Derby po sąsiedzku: ${dom ? `${moj.nazwa} – ${ryw.nazwa}` : `${ryw.nazwa} – ${moj.nazwa}`}` : mA && mB && Math.abs(mA.m - mB.m) <= 2 && Math.min(mA.m, mB.m) <= 3 ? wez(r, [`Mecz na szczycie: ${moj.nazwa} – ${ryw.nazwa}`, `Hit kolejki ${dom ? wMiescie(moj.miasto) ?? "u nas" : wMiescie(ryw.miasto) ?? "na wyjeździe"}`])
     : mA && mB && mA.m > mA.z - 3 && mB.m > mB.z - 3 ? `Mecz o sześć punktów: ${moj.nazwa} – ${ryw.nazwa}`
-    : wez(r, [`Przed meczem: ${dom ? `${moj.nazwa} – ${ryw.nazwa}` : `${ryw.nazwa} – ${moj.nazwa}`}`, `${zdanie(dom ? "u siebie" : "na wyjeździe")} z ${narzKlubu(ryw.nazwa)}`, `Zapowiedź kolejki: ${moj.nazwa} ${dom ? `podejmuje ${ryw.nazwa}` : `w gościach u ${dopKlubu(ryw.nazwa)}`}`]);
+    : wez(r, [`Przed meczem: ${dom ? `${moj.nazwa} – ${ryw.nazwa}` : `${ryw.nazwa} – ${moj.nazwa}`}`, `${zdanie(dom ? "u siebie" : "na wyjeździe")} ${zKlubem(ryw.nazwa)}`, `Zapowiedź kolejki: ${moj.nazwa} ${dom ? `podejmuje ${ryw.nazwa}` : `w gościach u ${dopKlubu(ryw.nazwa)}`}`]);
   const ff = (f: string[]) => (f.length ? f.join("-") : "brak meczów");
   const lead = `${s.kolejka + 1}. kolejka${o.godz ? `, początek o ${o.godz}` : ""}. ${mA ? `${moj.nazwa}: ${mA.m}. miejsce (${mA.pkt} pkt)` : moj.nazwa}, ${mB ? `${ryw.nazwa}: ${mB.m}. miejsce (${mB.pkt} pkt)` : ryw.nazwa}.`;
   const tresc: string[] = [`Forma — ${moj.nazwa}: ${ff(fA)}; ${ryw.nazwa}: ${ff(fB)}.`];

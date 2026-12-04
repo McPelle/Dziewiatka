@@ -1,5 +1,5 @@
 import { zakazTransferow } from "./wydzialGier";
-import { dopKlubu, narzKlubu, narzOsoby, dopOsoby } from "./odmiana";
+import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zZe } from "./odmiana";
 import { narodowoscKraju } from "../data/narodowosci";
 // Transfery rozłożone w czasie (dni kalendarza), z realiami polskiego futbolu:
 // oferta → odpowiedź klubu po 1–3 dniach (akceptacja / kontra / odmowa / konkurencja) → negocjacje z zawodnikiem lub agentem
@@ -102,7 +102,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
     }
   }
   n.dziennik.push(doKlubu ? `Oferta ${zl(oferta.kwota)} wysłana do ${dopKlubu(s.kluby[z.klubId!].nazwa)} — odpowiedź za ${odm(n.odpowiedz - dzienGry(s), "dzień", "dni", "dni")}.`
-    : opcje.wstepna ? `Rozmowy o umowie wstępnej z ${narzOsoby(z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}).` : `Rozmowy z ${narzOsoby(z)} — ${z.agent ? `agent ${z.agent}` : "bez agenta"} przedstawi oczekiwania jutro.`);
+    : opcje.wstepna ? `Rozmowy o umowie wstępnej ${zZe(narzOsoby(z))} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}).` : `Rozmowy ${zZe(narzOsoby(z))} — ${z.agent ? `agent ${z.agent}` : "bez agenta"} przedstawi oczekiwania jutro.`);
   if (ta) { const pa = profilAgenta(z.agent!); n.dziennik.push(`🕴 Agent ${z.agent} (${pa.agencja}): ${pa.opis}; prowizja ${pa.prowizja}% wartości kontraktu.`); void OPIS_AGENTA; }
   (s.negocjacje ??= []).push(n);
   return null;
@@ -123,7 +123,7 @@ export function zlozPrzedluzenie(s: StanGry, zId: string): string | null {
   mn *= presjaPlotek(s, z) * (z.agent ? profilAgenta(z.agent).chciwosc : 1) / (z.agent ? 1.06 : 1) * nast.mn; // generatorRynku: plotki i charakter agenta; poprawkiGracza: nastawienie
   w.pensja = Math.max(z.pensja, Math.round((w.pensja * mn) / 10) * 10);
   const n: Negocjacja = { id: `n${Date.now().toString(36)}${losInt(0, 999)}`, zawodnikId: zId, etap: "zawodnik", odpowiedz: dzienGry(s) + 1, oferta: { kwota: 0, pensja: w.pensja, lata: w.lata } as OfertaTransferu, rundyKlub: 0, rundyZaw: 0, zadania: w, przedluzenie: true, dziennik: [] };
-  n.dziennik.push(`Rozmowy o przedłużeniu umowy z ${narzOsoby(z)} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}) — oczekiwania jutro.`, ...nast.uwagi);
+  n.dziennik.push(`Rozmowy o przedłużeniu umowy ${zZe(narzOsoby(z))} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}) — oczekiwania jutro.`, ...nast.uwagi);
   (s.negocjacje ??= []).push(n);
   return null;
 }
@@ -310,7 +310,7 @@ export function realizujUmowyWstepne(s: StanGry) {
     (z as { _umowaWstepna?: boolean })._umowaWstepna = true;
     const r = negocjujTransfer(s, z.id, { kwota: 0, pensja: warunki.pensja, lata: warunki.lata, premia: warunki.premia, klauzula: warunki.klauzula || undefined });
     if (r.ok) ustawUmoweZaMecz(s, z, warunki.zaMecz); // #127
-    wiad(s, r.ok ? `✈️ ${z.imie} ${z.nazwisko} dołącza na mocy umowy wstępnej (wolny transfer).` : `⚠ Umowa wstępna z ${narzOsoby(z)} nie doszła do skutku: ${r.powod}`);
+    wiad(s, r.ok ? `✈️ ${z.imie} ${z.nazwisko} dołącza na mocy umowy wstępnej (wolny transfer).` : `⚠ Umowa wstępna ${zZe(narzOsoby(z))} nie doszła do skutku: ${r.powod}`);
   }
 }
 

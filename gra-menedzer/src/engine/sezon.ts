@@ -1,7 +1,7 @@
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
 import { zaplanujSuperpuchar } from "./superpucharNaZywo";
-import { dopKlubu, narzKlubu, narzOsoby, dopOsoby } from "./odmiana";
+import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zKlubem, zKlubu, zZe } from "./odmiana";
 import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
 import { realnyTransfer, wolnyPodpisze, miejsceWKadrze } from "./rynekRealia";
 import { ofertyRynkuGracza, przyjmijWypozyczenie } from "./rynekGracza";
@@ -452,7 +452,7 @@ function zapewnijBramkarza(s: StanGry) {
   const br = bramkarzZInnegoZespolu(s, s.mojKlub, zajeci);
   if (br && !powolajZZespolu(s, br)) {
     const z = s.zawodnicy[br]; wstaw(br);
-    wiadomosc(s, `🧤 Asystent: w kadrze nie ma dostępnego bramkarza — na mecz powołany ${z.imie} ${z.nazwisko} z ${dopKlubu(s.kluby[z.klubId!]?.nazwa ?? "drugiego zespołu")}.`);
+    wiadomosc(s, `🧤 Asystent: w kadrze nie ma dostępnego bramkarza — na mecz powołany ${z.imie} ${z.nazwisko} ${zKlubu(s.kluby[z.klubId!]?.nazwa ?? "drugiego zespołu")}.`);
     return;
   }
   const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && z.poz === "BR" && z.wiek >= 16 && dostepny(s, z)).sort((a, b) => b.umiej - a.umiej)[0];
@@ -960,8 +960,8 @@ function baraz(s: StanGry, klubIds: string[], ileZostaje: number, kontekst: "awa
         const rywal = s.mojKlub === wyzej ? nizej : wyzej;
         const uSiebie = s.mojKlub === wyzej;
         wiadomosc(s, s.mojKlub === zwyc
-          ? `⚽ Baraż ${kontekst === "awans" ? "o awans" : "o utrzymanie"} (${uSiebie ? "u siebie" : "na wyjeździe"}): ${s.kluby[wyzej].nazwa} ${ostatniBaraz} ${s.kluby[nizej].nazwa} — wygraliście z ${narzKlubu(s.kluby[rywal].nazwa)}!`
-          : `⚽ Baraż ${kontekst === "awans" ? "o awans" : "o utrzymanie"} (${uSiebie ? "u siebie" : "na wyjeździe"}): ${s.kluby[wyzej].nazwa} ${ostatniBaraz} ${s.kluby[nizej].nazwa} — porażka z ${narzKlubu(s.kluby[rywal].nazwa)}.`);
+          ? `⚽ Baraż ${kontekst === "awans" ? "o awans" : "o utrzymanie"} (${uSiebie ? "u siebie" : "na wyjeździe"}): ${s.kluby[wyzej].nazwa} ${ostatniBaraz} ${s.kluby[nizej].nazwa} — wygraliście ${zKlubem(s.kluby[rywal].nazwa)}!`
+          : `⚽ Baraż ${kontekst === "awans" ? "o awans" : "o utrzymanie"} (${uSiebie ? "u siebie" : "na wyjeździe"}): ${s.kluby[wyzej].nazwa} ${ostatniBaraz} ${s.kluby[nizej].nazwa} — porażka ${zKlubem(s.kluby[rywal].nazwa)}.`);
       }
       next.push(zwyc);
     }
@@ -1127,7 +1127,7 @@ export function zagrajKolejke(s: StanGry) {
       if (kd.id === s.mojKlub && widzowie > 0 && widzowie > (s.rekordy?.rekordFrekwencji?.widzowie ?? 0)) {
         const poprz = s.rekordy?.rekordFrekwencji?.widzowie ?? 0;
         s.rekordy = { ...(s.rekordy ?? {}), rekordFrekwencji: { sezon: s.sezon, widzowie, rywal: s.kluby[gosc].nazwa } };
-        if (poprz > 0) wiadomosc(s, `📈 Rekord frekwencji klubu! ${widzowie.toLocaleString("pl")} widzów na meczu z ${narzKlubu(s.kluby[gosc].nazwa)} (poprzedni: ${poprz.toLocaleString("pl")}).`);
+        if (poprz > 0) wiadomosc(s, `📈 Rekord frekwencji klubu! ${widzowie.toLocaleString("pl")} widzów na meczu ${zKlubem(s.kluby[gosc].nazwa)} (poprzedni: ${poprz.toLocaleString("pl")}).`);
       }
       // Kibice gości (sektor gości): liczba wg renomy/bazy kibiców rywala i odległości (bliżej = więcej, derby = tłumnie),
       // ograniczona sektorem gości (~8% pojemności, 15% na derby) i wolnymi miejscami. Dolicza się do frekwencji i wpływów gospodarza.
@@ -1174,7 +1174,7 @@ export function zagrajKolejke(s: StanGry) {
         if (!incLive && gosci > 0 && (derbyNazwa || w.gosc === s.mojKlub)) { const t = dojazdKibicow(s, kg, kd, gosci, !!derbyNazwa); if (t) wiadomosc(s, t); }
         if (!incLive && widzowie > 0) { // zgody i obóz na trybunach
           const wd = wsparcieKibicow(s, kd, kd.miasto, !!derbyNazwa, kg), wg = gosci > 0 ? wsparcieKibicow(s, kg, kd.miasto, !!derbyNazwa, kd) : [];
-          if (wd.length || wg.length) wiadomosc(s, `🤝 Wsparcie na trybunach: ${wd.length ? `z ${narzKlubu(kd.nazwa)} — ${wd.slice(0, 5).map((k) => k.nazwa).join(", ")}` : ""}${wd.length && wg.length ? "; " : ""}${wg.length ? `w klatce z ${narzKlubu(kg.nazwa)} — ${wg.slice(0, 5).map((k) => k.nazwa).join(", ")}` : ""}.`);
+          if (wd.length || wg.length) wiadomosc(s, `🤝 Wsparcie na trybunach: ${wd.length ? `${zKlubem(kd.nazwa)} — ${wd.slice(0, 5).map((k) => k.nazwa).join(", ")}` : ""}${wd.length && wg.length ? "; " : ""}${wg.length ? `w klatce ${zKlubem(kg.nazwa)} — ${wg.slice(0, 5).map((k) => k.nazwa).join(", ")}` : ""}.`);
         }
         // kibice z charakterem (gdy mecz nie był oglądany na żywo — wtedy akcje były w relacji)
         if (!incLive && widzowie > 0) for (const a of akcjeKibicow(s, kd, kg, !!derbyNazwa, !!derbyNazwa, gosci)) {
@@ -1467,7 +1467,7 @@ function po_meczu(s: StanGry, uSiebie: boolean, gd: number, gg: number, dom: str
     const z = s.zawodnicy[id];
     z.forma = Math.max(-5, Math.min(5, z.forma + (moje > ich ? 1 : moje < ich ? -1 : 0) + los(-1, 1)));
   }
-  wiadomosc(s, `${wynik[0].toUpperCase()}${wynik.slice(1)} ${moje}:${ich} z ${narzKlubu(rywal.nazwa)} (${uSiebie ? "dom" : "wyjazd"}).`);
+  wiadomosc(s, `${wynik[0].toUpperCase()}${wynik.slice(1)} ${moje}:${ich} ${zKlubem(rywal.nazwa)} (${uSiebie ? "dom" : "wyjazd"}).`);
 }
 
 /** Pozycja, do której zmierza zaufanie zarządu, wg miejsca w tabeli względem celu sezonu (0–100). */
@@ -2039,7 +2039,7 @@ function granicaIIiIII(s: StanGry, gorna: string[], dolnaE: string[]): { awans: 
     if (moj(u.id) || moj(g)) {
       const ja = moj(u.id) ? "III" : "II";
       const wygralem = ja === "III" ? wygralIII : !wygralIII;
-      wiadomosc(s, `⚽ Baraże o II ligę — II etap, dwumecz ${moj(u.id) ? `z ${narzKlubu(s.kluby[g].nazwa)}` : "z wicemistrzem grupy III ligi"}: ${d.tekst} — ${wygralem ? (ja === "III" ? "AWANS do II ligi!" : "UTRZYMANIE w II lidze!") : (ja === "III" ? "porażka, zostajecie w III lidze." : "spadek do III ligi.")}`);
+      wiadomosc(s, `⚽ Baraże o II ligę — II etap, dwumecz ${moj(u.id) ? `${zKlubem(s.kluby[g].nazwa)}` : "z wicemistrzem grupy III ligi"}: ${d.tekst} — ${wygralem ? (ja === "III" ? "AWANS do II ligi!" : "UTRZYMANIE w II lidze!") : (ja === "III" ? "porażka, zostajecie w III lidze." : "spadek do III ligi.")}`);
     }
     if (!wygralIII) continue;
     spadaja.push(g);
@@ -2382,8 +2382,8 @@ function nowySezonWlasciwy(s: StanGry) {
       if (fuzjeB.has(id)) { // #22: miejsce klubu wchłoniętego w fuzji — uzupełnienie jak po wycofaniu (uchwała PZPN XII/183)
         const przejal = s.kluby[fuzjeB.get(id)!]?.nazwa ?? "inny klub";
         const kolejny = !klasaZmienna(s.ligi[i].nazwa) ? dolnaE.find((x) => !awansuja.includes(x)) : undefined;
-        if (kolejny) { awansuja = [...awansuja, kolejny]; zastepcy.set(kolejny, `🤝 Po fuzji ${dopKlubu(k.nazwa)} z ${narzKlubu(przejal)} zwolniło się miejsce (${s.ligi[i].nazwa}) — awansuje kolejna drużyna z ligi niżej (${s.ligi[i + 1].nazwa}): ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`); }
-        else wiadomosc(s, `🤝 Po fuzji ${dopKlubu(k.nazwa)} z ${narzKlubu(przejal)} grupa (${s.ligi[i].nazwa}) będzie w nowym sezonie mniejsza o jedną drużynę.`);
+        if (kolejny) { awansuja = [...awansuja, kolejny]; zastepcy.set(kolejny, `🤝 Po fuzji ${dopKlubu(k.nazwa)} ${zKlubem(przejal)} zwolniło się miejsce (${s.ligi[i].nazwa}) — awansuje kolejna drużyna z ligi niżej (${s.ligi[i + 1].nazwa}): ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`); }
+        else wiadomosc(s, `🤝 Po fuzji ${dopKlubu(k.nazwa)} ${zKlubem(przejal)} grupa (${s.ligi[i].nazwa}) będzie w nowym sezonie mniejsza o jedną drużynę.`);
         continue;
       }
       k.wycofany = { sezon: s.sezon, powrot: s.sezon + 1 + (szansa(0.3) ? 1 : szansa(0.5) ? 2 : szansa(0.6) ? 3 : 4) }; // reaktywacja po 1–4 sezonach (gdy spłacą długi)
@@ -2394,7 +2394,7 @@ function nowySezonWlasciwy(s: StanGry) {
         const kolejny = dolnaE.find((x) => !awansuja.includes(x));
         if (kolejny) {
           awansuja = [...awansuja, kolejny];
-          zastepcy.set(kolejny, `📉 ${k.nazwa} wycofał się z ${narzKlubu(s.ligi[i].nazwa)} (problemy finansowe). Na jego miejsce awansuje kolejna drużyna z ${narzKlubu(s.ligi[i + 1].nazwa)}: ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`);
+          zastepcy.set(kolejny, `📉 ${k.nazwa} wycofał się ${zKlubem(s.ligi[i].nazwa)} (problemy finansowe). Na jego miejsce awansuje kolejna drużyna ${zKlubem(s.ligi[i + 1].nazwa)}: ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`);
         }
       } else wiadomosc(s, `📉 ${k.nazwa} wycofał się z rozgrywek ${s.ligi[i].nazwa} (problemy finansowe) — grupa w nowym sezonie będzie mniejsza.`);
     }
@@ -2442,7 +2442,7 @@ function nowySezonWlasciwy(s: StanGry) {
         if (bilansSurowy <= limit) break;
         if (id === s.mojKlub) continue;
         awansuja = awansuja.filter((x) => x !== id); wGore[i + 1] = awansuja; zastepcy.delete(id);
-        if (s.ligi[i + 1]?.kluby.includes(s.mojKlub)) wiadomosc(s, `📉 Drużyna wycofana z ${narzKlubu(s.ligi[i].nazwa)} zalicza się do spadkowiczów — z ${narzKlubu(s.ligi[i + 1].nazwa)} nie będzie dodatkowego awansu.`);
+        if (s.ligi[i + 1]?.kluby.includes(s.mojKlub)) wiadomosc(s, `📉 Drużyna wycofana ${zKlubem(s.ligi[i].nazwa)} zalicza się do spadkowiczów — ${zKlubem(s.ligi[i + 1].nazwa)} nie będzie dodatkowego awansu.`);
         bilansSurowy--;
       }
     }
@@ -3196,7 +3196,7 @@ export function rynekAI(s: StanGry, skala = 1) {
     const cena = transferRynkuAI(s, kand, seller, buyer);
     if (cena == null) continue;
     // Głośniejszy transfer (wyższa kwota) trafia do wiadomości jako koloryt rynku — przez budżet wiadomości (bez spamu).
-    if (cena >= 400000) wiescRynku(s, `💬 Transfer: ${kand.imie} ${kand.nazwisko} (${Math.floor(kand.umiej)}) z ${narzKlubu(seller.nazwa)} do ${dopKlubu(buyer.nazwa)} za ${zl(cena)}.`, [seller, buyer]);
+    if (cena >= 400000) wiescRynku(s, `💬 Transfer: ${kand.imie} ${kand.nazwisko} (${Math.floor(kand.umiej)}) ${zKlubem(seller.nazwa)} do ${dopKlubu(buyer.nazwa)} za ${zl(cena)}.`, [seller, buyer]);
   }
   // Wolni transferzy — kilka klubów AI dobiera z rynku wolnych.
   const ileWolnych = losInt(3, 8); // SIL-064: liczba podpisań losowana raz
@@ -3226,7 +3226,7 @@ function wypozyczenieAI(s: StanGry, z: Zawodnik, seller: Klub, buyer: Klub) {
   zapiszTransfer(s, z, seller.nazwa, buyer.nazwa, "wypozyczenie");
   nadajNumerNowemu(s, buyer, z);
   wypozyczenieRynkuAI(s, z, seller, buyer); // generatorRynku: część wypożyczeń z opcją / obowiązkiem wykupu
-  if (seller.poziom <= 2 && szansa(0.4)) wiadomosc(s, `🔁 Wypożyczenie: ${z.imie} ${z.nazwisko} (${z.wiek} l.) z ${dopKlubu(seller.nazwa)} do ${dopKlubu(buyer.nazwa)} — na rok, żeby się ograć.`);
+  if (seller.poziom <= 2 && szansa(0.4)) wiadomosc(s, `🔁 Wypożyczenie: ${z.imie} ${z.nazwisko} (${z.wiek} l.) ${zKlubu(seller.nazwa)} do ${dopKlubu(buyer.nazwa)} — na rok, żeby się ograć.`);
 }
 
 /** Kluby Ekstraklasy i I ligi wypożyczają młodzieżowców bez miejsca w składzie do klubów 1–2 szczeble niżej. */
@@ -3471,10 +3471,10 @@ export function zerwijSponsora(s: StanGry, typ: SponsorTyp): string | null {
   if (!u) return "Ten slot nie ma aktywnej umowy.";
   const kara = karaZaZerwanie(s, typ);
   const k = s.kluby[s.mojKlub];
-  if (k.kasa < kara) return `Zerwanie umowy z ${narzKlubu(u.nazwa)} kosztuje ${zl(kara)} kary umownej — brakuje ${zl(kara - k.kasa)}.`;
+  if (k.kasa < kara) return `Zerwanie umowy ${zKlubem(u.nazwa)} kosztuje ${zl(kara)} kary umownej — brakuje ${zl(kara - k.kasa)}.`;
   k.kasa -= kara;
   s.sponsorzy = s.sponsorzy.filter((x) => x !== u);
-  wiadomosc(s, `✂ Zerwano umowę z ${narzKlubu(u.nazwa)} (${nazwaSponsora(typ).toLowerCase()}) przed terminem — zapłacono ${zl(kara)} kary umownej.`);
+  wiadomosc(s, `✂ Zerwano umowę ${zKlubem(u.nazwa)} (${nazwaSponsora(typ).toLowerCase()}) przed terminem — zapłacono ${zl(kara)} kary umownej.`);
   return null;
 }
 /** Podpisuje sponsora. Jeśli slot ma trwającą umowę — najpierw ją zrywa (kara umowna). Zwraca błąd albo null. */
@@ -4084,7 +4084,7 @@ export function wypozyczDoSiebie(s: StanGry, zawodnikId: string): string | null 
   przejscieDoKlubu(s, z, moj.nazwa); zapiszTransfer(s, z, parent.nazwa, moj.nazwa, "wypozyczenie", oplata);
   nadajNumerNowemu(s, moj, z);
   const dop = z.doplataMacierzystego ? `, ${parent.nazwa} dopłaca ${zl(z.doplataMacierzystego)}/kol. do pensji` : "";
-  wiadomosc(s, `Wypożyczono ${z.imie} ${z.nazwisko} z ${narzKlubu(parent.nazwa)} do końca sezonu${oplata ? ` (opłata ${zl(oplata)})` : ""}${dop}.`);
+  wiadomosc(s, `Wypożyczono ${z.imie} ${z.nazwisko} ${zKlubem(parent.nazwa)} do końca sezonu${oplata ? ` (opłata ${zl(oplata)})` : ""}${dop}.`);
   return null;
 }
 
@@ -4468,7 +4468,7 @@ export function wykupKlauzula(s: StanGry, zawodnikId: string): string | null {
   moj.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, moj.nazwa);
   nadajNumerNowemu(s, moj, z);
-  wiadomosc(s, `💸 Aktywowano klauzulę wykupu ${z.imie} ${z.nazwisko} (${zl(kwota)}) — dołącza z ${narzKlubu(stary.nazwa)}, pensja ${zl(pensja)}/kolejkę.`);
+  wiadomosc(s, `💸 Aktywowano klauzulę wykupu ${z.imie} ${z.nazwisko} (${zl(kwota)}) — dołącza ${zKlubem(stary.nazwa)}, pensja ${zl(pensja)}/kolejkę.`);
   return null;
 }
 
@@ -4494,7 +4494,7 @@ export function przedluzKontrakt(s: StanGry, zawodnikId: string): string | null 
   // Bonus lojalnościowy: przedłużenie poprawia morale (zwłaszcza młodych i chcących zostać).
   z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7));
   z.prosiOTransfer = false;
-  wiadomosc(s, `Przedłużono kontrakt z ${narzOsoby(z)} do ${z.kontraktDo} (pensja ${zl(nowaPensja)}, premia ${zl(premia)}${prowizja ? `, prowizja agenta ${zl(prowizja)}` : ""}). Zawodnik zadowolony z zaufania.`);
+  wiadomosc(s, `Przedłużono kontrakt ${zZe(narzOsoby(z))} do ${z.kontraktDo} (pensja ${zl(nowaPensja)}, premia ${zl(premia)}${prowizja ? `, prowizja agenta ${zl(prowizja)}` : ""}). Zawodnik zadowolony z zaufania.`);
   return null;
 }
 
@@ -4567,7 +4567,7 @@ export function zwolnijZawodnika(s: StanGry, zawodnikId: string): string | null 
   s.wolni.push(z.id);
   s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id);
   uzupelnijSkladPoOdejsciu(s); // SIL-017
-  wiadomosc(s, `Rozwiązano umowę z ${narzOsoby(z)}${odprawa ? ` (odprawa ${zl(odprawa)})` : ""}. Jest teraz wolnym zawodnikiem.`);
+  wiadomosc(s, `Rozwiązano umowę ${zZe(narzOsoby(z))}${odprawa ? ` (odprawa ${zl(odprawa)})` : ""}. Jest teraz wolnym zawodnikiem.`);
   return null;
 }
 
@@ -4675,7 +4675,7 @@ function przygotujBarazePZPN(s: StanGry, p: number, tab: (lv: number) => string[
     const r = tymczasowy(klubZGrupy(s, rodzenstwo(s.ligi[2].nazwa, s.ligi[3].nazwa), 4)); if (!r) return false;
     s.barazeGracza = { sezon: s.sezon, kontekst: "utrzymanie", nazwa: "Baraż o utrzymanie w II lidze (dwumecz)", format: "IIiIII", rola: "II", tymczasowi: [r], dogrywka: true,
       mecze: [{ runda: "1. mecz", dom: r, gosc: moj, noga: 1 }, { runda: "Rewanż", dom: moj, gosc: r, noga: 2 }] };
-    wiadomosc(s, `⚔️ ${t3.indexOf(moj) + 1}. miejsce = baraż o utrzymanie! Dwumecz z ${narzKlubu(s.kluby[r].nazwa)} (zwycięzca I etapu baraży III ligi). Pierwszy mecz na wyjeździe, rewanż u siebie; przy remisie w dwumeczu dogrywka i karne.`);
+    wiadomosc(s, `⚔️ ${t3.indexOf(moj) + 1}. miejsce = baraż o utrzymanie! Dwumecz ${zKlubem(s.kluby[r].nazwa)} (zwycięzca I etapu baraży III ligi). Pierwszy mecz na wyjeździe, rewanż u siebie; przy remisie w dwumeczu dogrywka i karne.`);
     return true;
   }
   // wicemistrz IV ligi → półfinał baraży wicemistrzów IV lig grupy III ligi

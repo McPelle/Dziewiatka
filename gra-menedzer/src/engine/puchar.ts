@@ -1,5 +1,5 @@
 import { lambdy, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
-import { dopKlubu, narzKlubu } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
 import { silaKlubu } from "./swiat";
 // Puchar — jak w Polsce: najpierw wojewódzki (regionalny) Puchar Polski dla amatorów,
 // jego zdobywca awansuje do głównego (centralnego) Pucharu Polski, gdzie grają zawodowcy
@@ -529,7 +529,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     // SIL-051: kary stadionowe obowiązują także w meczu pucharowym (licznik meczów z karą zmniejsza mecz ligowy)
     if ((s.zakazTrybun ?? 0) > 0 || kd.sankcje?.stadionZamkniety) { widzowie = 0; wiadomosc(s, "🚷 Mecz pucharowy bez publiczności — obowiązuje kara zamknięcia stadionu/trybun."); }
     else if (kd.sankcje?.trybunaZamknieta) widzowie = Math.round(widzowie * 0.65);
-    if (derbyP && widzowie > 0) wiadomosc(s, `🔥 Pucharowe derby z ${narzKlubu(rw.nazwa)} — ${widzowie.toLocaleString("pl")} widzów, cała okolica na stadionie.`);
+    if (derbyP && widzowie > 0) wiadomosc(s, `🔥 Pucharowe derby ${zKlubem(rw.nazwa)} — ${widzowie.toLocaleString("pl")} widzów, cała okolica na stadionie.`);
     const bilet = BILET[kd.poziom - 1] * (wielki ? 1.5 : 1); // podwyższone ceny na wielki mecz
     kd.kasa += Math.round(widzowie * bilet);
     if (wielki && widzowie > 0) {

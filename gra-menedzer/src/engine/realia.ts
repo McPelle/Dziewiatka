@@ -3,7 +3,7 @@
 // obowiązek drużyn młodzieżowych, powroty z emigracji, turniej o Puchar Wójta, dni miasta. Wołane z sezon.ts.
 import { nagrodyZpnGracza, trofeumPucharu } from "./nagrody";
 import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
-import { dopKlubu, narzKlubu } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
 import { nowyZawodnik, KADRA, tabelaLigi, silaKlubu } from "./swiat";
 import { mediaRegionu } from "./region";
 import { karaLicencyjnaSztabu } from "./sztab";
@@ -151,7 +151,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
   if (nast && k.poziom <= 5) {
     const ryw = s.kluby[nast[0] === k.id ? nast[1] : nast[0]];
     const kosa = ryw && RELACJE_KIBICOW.some((x) => x.typ === "kosa" && ((x.a === k.nazwa && x.b === ryw.nazwa) || (x.b === k.nazwa && x.a === ryw.nazwa)));
-    if (kosa && szansa(0.35)) out.push(`🚓 Mecz podwyższonego ryzyka z ${narzKlubu(ryw.nazwa)}: decyzją wojewody (na wniosek policji) kibice gości nie zostaną wpuszczeni — sektor gości zamknięty.`);
+    if (kosa && szansa(0.35)) out.push(`🚓 Mecz podwyższonego ryzyka ${zKlubem(ryw.nazwa)}: decyzją wojewody (na wniosek policji) kibice gości nie zostaną wpuszczeni — sektor gości zamknięty.`);
   }
   // #31 Bojkot dopingu po fatalnej serii.
   const gw = k as { _bojkot?: number; _ultimatum?: number };

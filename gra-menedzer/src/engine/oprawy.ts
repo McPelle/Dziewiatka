@@ -4,7 +4,7 @@
 // rok założenia, kibic z szalikiem), hasło, układ barw i okazja (derby, urodziny klubu, start sezonu, pamięć…).
 // Każda pokazana oprawa jest zapamiętana dla klubu (podpis) — następna musi się różnić.
 import { rokZalozenia } from "../data/zalozenie";
-import { dopKlubu, narzKlubu } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
 import { barwyKlubu } from "../data/barwy";
 import type { Klub, StanGry } from "./types";
 import { planOprawGen, pogodaZeStanu } from "./generatorKibicow";
@@ -152,7 +152,7 @@ export function okazjaOprawy(s: StanGry, k: Klub, derbyNazwa: string | null, kol
   const rok = rokZalozenia(k.nazwa);
   if (derbyNazwa) return `derby: ${derbyNazwa}`;
   if (zgoda) return `zgoda: ${zgoda}`;
-  if (rywal && (puchar || rywal.poziom < k.poziom || (rywal.renoma ?? 0) > 0.75)) return puchar ? `wielki mecz w Pucharze Polski z ${narzKlubu(rywal.nazwa)}` : `wielki mecz z ${narzKlubu(rywal.nazwa)}`;
+  if (rywal && (puchar || rywal.poziom < k.poziom || (rywal.renoma ?? 0) > 0.75)) return puchar ? `wielki mecz w Pucharze Polski ${zKlubem(rywal.nazwa)}` : `wielki mecz ${zKlubem(rywal.nazwa)}`;
   if (kolejka === 0) return "start sezonu";
   if (rok && (s.sezon - rok) % 5 === 0 && kolejka <= 3) return `urodziny klubu — ${s.sezon - rok} lat`;
   if (Math.random() < 0.04) return "pamięć zmarłego kibica";

@@ -7,7 +7,7 @@ import { M } from "./motyw";
 import { zl } from "./format";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { tabelaLigi } from "../engine/swiat";
-import { dopKlubu, narzKlubu } from "../engine/odmiana";
+import { dopKlubu, narzKlubu, zKlubem, zKlubu } from "../engine/odmiana";
 import { licencjaPozwala, negocjujOferte, odrzucOferte, przyjmijOferte, rozmowaZZarzadem } from "../engine/ofertyPracy";
 import { wymaganaLicencja } from "../engine/licencje";
 import type { StanGry } from "../engine/types";
@@ -47,7 +47,7 @@ export function OfertyPracyKarta({ s, odswiez }: { s: StanGry; odswiez: () => vo
             </Text>
             {!licOk && <Text style={[st.maly, { color: K.czerwony, marginTop: 2 }]}>⚠ Wymagana licencja UEFA {wymaganaLicencja(kl.poziom, liga?.nazwa, s.sciezka)} — PZPN nie zatwierdzi umowy.</Text>}
             <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 8 }]}>
-              <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => potwierdz("Zmiana klubu", o.obecny ? `Podpisać nową umowę z ${narzKlubu(kl.nazwa)}?` : `Przyjąć ofertę ${dopKlubu(kl.nazwa)} i odejść z ${dopKlubu(moj.nazwa)}${o.kiedy === "teraz" ? " w trakcie sezonu" : " po sezonie"}?`, () => { const b = przyjmijOferte(s, i); info(b ?? (o.obecny ? "Nowa umowa podpisana." : `Jesteś trenerem ${dopKlubu(kl.nazwa)}.`)); odswiez(); }, "Przyjmij")}>
+              <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => potwierdz("Zmiana klubu", o.obecny ? `Podpisać nową umowę ${zKlubem(kl.nazwa)}?` : `Przyjąć ofertę ${dopKlubu(kl.nazwa)} i odejść ${zKlubu(moj.nazwa)}${o.kiedy === "teraz" ? " w trakcie sezonu" : " po sezonie"}?`, () => { const b = przyjmijOferte(s, i); info(b ?? (o.obecny ? "Nowa umowa podpisana." : `Jesteś trenerem ${dopKlubu(kl.nazwa)}.`)); odswiez(); }, "Przyjmij")}>
                 <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>✅ Przyjmij</Text>
               </Pressable>
               {!o.obecny && (

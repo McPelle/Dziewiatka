@@ -1,6 +1,6 @@
 import { wiadomosc } from "../engine/sezon";
 import { useState } from "react";
-import { dopKlubu, narzKlubu } from "../engine/odmiana";
+import { dopKlubu, narzKlubu, zKlubem } from "../engine/odmiana";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { Herb } from "./Herb";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
@@ -79,12 +79,12 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                       const wszystkich = lista.length; lista.splice(ileKlubow);
                       const zapros = (id: string) => {
                         const r = s.kluby[id];
-                        if (wOkresie) { const b = zaplanujSparing(s, r.nazwa, "klub", idxOkresu); setKom(b ?? `Zaplanowano sparing z ${narzKlubu(r.nazwa)}.`); setRodzaj(null); odswiez(); return; }
+                        if (wOkresie) { const b = zaplanujSparing(s, r.nazwa, "klub", idxOkresu); setKom(b ?? `Zaplanowano sparing ${zKlubem(r.nazwa)}.`); setRodzaj(null); odswiez(); return; }
                         const odp = propozycjaSparingu(s, id, data, uSiebie);
                         if (!odp.ok) { setKom(`❌ ${odp.powod}`); return; }
                         if (odp.oplata && moj.kasa < odp.oplata) { setKom(`${r.nazwa} chce ${zl(odp.oplata)} gaży — brakuje pieniędzy.`); return; }
                         const b = zaplanuj(s, data, { rodzaj: "sparing", rywal: r.nazwa, rywalId: id, uSiebie, graja, oplata: odp.oplata || undefined }, dzis);
-                        if (!b && odp.oplata) { moj.kasa -= odp.oplata; wiadomosc(s, `🤝 Sparing z ${narzKlubu(r.nazwa)}: gaża dla rywala −${zl(odp.oplata)}.`); }
+                        if (!b && odp.oplata) { moj.kasa -= odp.oplata; wiadomosc(s, `🤝 Sparing ${zKlubem(r.nazwa)}: gaża dla rywala −${zl(odp.oplata)}.`); }
                         setKom(b ?? `✅ ${odp.powod}`); setRodzaj(null); odswiez();
                       };
                       return (<>

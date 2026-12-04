@@ -8,7 +8,7 @@ import { KALIBRACJA, zSzczebla } from "../kalibracja";
 import { cenaKupna, wyplacOdsprzedaz, wiadomosc } from "../sezon";
 import { dlugoscKontraktu, koniecUmowy, kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu, wartosc } from "../swiat";
 import { zapiszTransfer, type TypTransferu } from "../rejestrTransferow";
-import { dopKlubu } from "../odmiana";
+import { dopKlubu, zKlubu } from "../odmiana";
 import { zl } from "../losuj";
 import { jestAmatorem, zgodaNaZmiane } from "./amatorzy";
 import { profilAgenta } from "./agenci";
@@ -110,7 +110,7 @@ export function rozliczWykupyAI(s: StanGry, r: Rng): string[] {
     z.kontraktDo = koniecUmowy({ sezon: s.sezon + 1 }, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek);
     zapiszTransfer(s, z, wlasciciel.nazwa, kupiec.nazwa, "kupno", kw);
     const ob = z.wykup.obowiazek; z.wykup = undefined;
-    const t = `🔁 ${kupiec.nazwa} ${ob ? "wykupuje (obowiązek z umowy)" : "korzysta z opcji wykupu"} ${z.imie} ${z.nazwisko} z ${dopKlubu(wlasciciel.nazwa)} za ${zl(kw)}.`;
+    const t = `🔁 ${kupiec.nazwa} ${ob ? "wykupuje (obowiązek z umowy)" : "korzysta z opcji wykupu"} ${z.imie} ${z.nazwisko} ${zKlubu(wlasciciel.nazwa)} za ${zl(kw)}.`;
     if (wlasciciel.id === s.mojKlub) wiadomosc(s, `${t} Pieniądze trafiają do Waszej kasy.`); else out.push(t);
   }
   return out;

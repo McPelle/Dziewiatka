@@ -1,5 +1,5 @@
 import { dwumecz, rozstrzygnij } from "./rozstrzygniecie";
-import { dopKlubu, narzKlubu } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
 // Europejskie puchary — format OBOWIĄZUJĄCY OD SEZONU 2024/25 (reforma UEFA).
 // LM = Liga Mistrzów, LE = Liga Europy, LK = Liga Konferencji Europy.
 // Przebieg: eliminacje (dwumecze) → FAZA LIGOWA 36 drużyn (LM/LE 8 meczów, LK 6) → ranking 1–36:
@@ -251,18 +251,18 @@ export function rundaEuropy(s: StanGry): { rozegrano: boolean; wynik?: string } 
     const zaTriumf = nagrodaEtapu(e.rozgrywki, etap, undefined, true); s.kluby[s.mojKlub].kasa += zaTriumf; // premia UEFA za triumf
     s.kluby[s.mojKlub].renoma = Math.min(1, s.kluby[s.mojKlub].renoma + 0.1);
     s.zarzad = Math.min(100, s.zarzad + 25);
-    wiadomosc(s, `🏆🌍 ZDOBYLIŚCIE ${NAZWA_ROZGRYWEK[e.rozgrywki].toUpperCase()}! Finał z ${narzKlubu(klubR.nazwa)} wygrany ${mecz.wynik} — historyczny triumf i ${zl(zaTriumf)} premii UEFA za zwycięstwo!`);
+    wiadomosc(s, `🏆🌍 ZDOBYLIŚCIE ${NAZWA_ROZGRYWEK[e.rozgrywki].toUpperCase()}! Finał ${zKlubem(klubR.nazwa)} wygrany ${mecz.wynik} — historyczny triumf i ${zl(zaTriumf)} premii UEFA za zwycięstwo!`);
     s.historia.push({ sezon: s.sezon, liga: NAZWA_ROZG[e.rozgrywki], miejsce: 1, wynik: "mistrz" });
     return { rozegrano: true, wynik: mecz.wynik };
   }
   if (!mecz.awans) {
     e.faza = "odpadl";
-    const gdzie = finalowy ? `Przegraliście FINAŁ z ${narzKlubu(klubR.nazwa)} (${mecz.wynik})` : `Odpadliście z ${narzKlubu(klubR.nazwa)} (${mecz.wynik}) — ${etap.nazwa}`;
+    const gdzie = finalowy ? `Przegraliście FINAŁ ${zKlubem(klubR.nazwa)} (${mecz.wynik})` : `Odpadliście ${zKlubem(klubR.nazwa)} (${mecz.wynik}) — ${etap.nazwa}`;
     wiadomosc(s, `${nazwaR}: ${gdzie}. Premia ${zl(nagroda)}.`);
     return { rozegrano: true, wynik: mecz.wynik };
   }
   s.zarzad = Math.min(100, s.zarzad + 3);
-  wiadomosc(s, `${nazwaR}: ${etap.nazwa} — ${mecz.wynik} z ${narzKlubu(klubR.nazwa)}, awans dalej! Premia ${zl(nagroda)}.`);
+  wiadomosc(s, `${nazwaR}: ${etap.nazwa} — ${mecz.wynik} ${zKlubem(klubR.nazwa)}, awans dalej! Premia ${zl(nagroda)}.`);
   e.runda += 1;
   e.nazwaRundy = et[Math.min(e.runda, et.length - 1)].nazwa;
   return { rozegrano: true, wynik: mecz.wynik };

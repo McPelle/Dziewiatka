@@ -5,7 +5,7 @@ import { los, losInt, szansa, tasuj, wybierz, zl } from "./losuj";
 import { tabelaLigi } from "./swiat";
 import { wymaganaLicencja } from "./licencje";
 import { przejmijKlub, wartoscKontraktuTrenera, wiadomosc } from "./sezon";
-import { dopKlubu, narzKlubu } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
 import type { Klub, StanGry } from "./types";
 
 export type OfertaTrenera = NonNullable<StanGry["ofertyTrenera"]>[number];
@@ -114,13 +114,13 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   const stary = s.kluby[s.mojKlub];
   if (o.kiedy === "teraz") {
     if (o.odstepne) { stary.kasa += o.odstepne; wiadomosc(s, `💼 ${klub.nazwa} zapłacił ${dopKlubu(stary.nazwa)} ${zl(o.odstepne)} odstępnego za rozwiązanie Twojej umowy.`); }
-    wiadomosc(s, `👋 Pożegnanie z ${narzKlubu(stary.nazwa)} w trakcie sezonu — drużynę do czasu zatrudnienia następcy poprowadzi asystent. Część kibiców czuje się zawiedziona.`);
+    wiadomosc(s, `👋 Pożegnanie ${zKlubem(stary.nazwa)} w trakcie sezonu — drużynę do czasu zatrudnienia następcy poprowadzi asystent. Część kibiców czuje się zawiedziona.`);
   }
   s.ofertyTrenera = []; s.propozycjaTrenera = undefined;
   przejmijKlub(s, o.klubId);
   s.trenerPensja = o.pensja;
   if (o.lata) s.trenerKontraktDo = s.sezon + o.lata - 1;
-  wiadomosc(s, `✍️ Umowa z ${narzKlubu(klub.nazwa)} (${s.ligi[klub.poziom - 1]?.nazwa}) podpisana i zgłoszona w Extranecie. ${o.kiedy === "teraz" ? `Obejmujesz drużynę od razu — ${(() => { const p = pozycja(s, klub); return p.m ? `${p.m}. miejsce w tabeli` : "środek sezonu"; })()}.` : "Nowy rozdział w karierze trenerskiej!"}`);
+  wiadomosc(s, `✍️ Umowa ${zKlubem(klub.nazwa)} (${s.ligi[klub.poziom - 1]?.nazwa}) podpisana i zgłoszona w Extranecie. ${o.kiedy === "teraz" ? `Obejmujesz drużynę od razu — ${(() => { const p = pozycja(s, klub); return p.m ? `${p.m}. miejsce w tabeli` : "środek sezonu"; })()}.` : "Nowy rozdział w karierze trenerskiej!"}`);
   return null;
 }
 

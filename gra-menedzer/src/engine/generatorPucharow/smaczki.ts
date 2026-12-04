@@ -4,7 +4,7 @@
 // Czyste funkcje na wynikach symulacji (kraj.ts) — bez losowości i bez pieniędzy (premie klubu gracza wypłaca puchar.ts).
 import { PREMIE_PP_CENTRALNY } from "../../data/nagrodyCentralne";
 import type { StanGry } from "../types";
-import { narzKlubu } from "../odmiana";
+import { narzKlubu, zKlubem } from "../odmiana";
 import type { Druzyna, MeczPuch, Rozgrywki, RundaPuch } from "./typy";
 
 /** Ranga klasy (1 = Ekstraklasa … 10 = niezrzeszeni). */
@@ -82,7 +82,7 @@ export function noweRekordy(s: StanGry, r: RundaPuch, rok: number): string[] {
     const st = rek[m.dom.nazwa];
     if (st && st.w >= m.widzowie) continue;
     rek[m.dom.nazwa] = { w: m.widzowie, rywal: m.gosc.nazwa, rok, runda: r.nazwa };
-    if (st || ranga(m.gosc) <= 2) out.push(`${m.dom.nazwa} (${NAZWA_KLASY[m.dom.klasa] ?? m.dom.klasa}) — ${m.widzowie.toLocaleString("pl-PL")} widzów na meczu z ${narzKlubu(m.gosc.nazwa)}${m.komplet ? " (komplet)" : ""}${st ? `, poprzedni rekord ${st.w.toLocaleString("pl-PL")} (${st.rywal}, ${st.rok})` : ""}`);
+    if (st || ranga(m.gosc) <= 2) out.push(`${m.dom.nazwa} (${NAZWA_KLASY[m.dom.klasa] ?? m.dom.klasa}) — ${m.widzowie.toLocaleString("pl-PL")} widzów na meczu ${zKlubem(m.gosc.nazwa)}${m.komplet ? " (komplet)" : ""}${st ? `, poprzedni rekord ${st.w.toLocaleString("pl-PL")} (${st.rywal}, ${st.rok})` : ""}`);
   }
   const klucze = Object.keys(rek); if (klucze.length > 250) for (const k of klucze.sort((a, b) => rek[a].w - rek[b].w).slice(0, klucze.length - 250)) delete rek[k];
   return out;

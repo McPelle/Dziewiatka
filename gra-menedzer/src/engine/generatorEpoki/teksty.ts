@@ -1,7 +1,7 @@
 // Teksty epoki: wpisy kroniki świata (typ „epoka”, wyświetlane w kronice klubu) i wiadomości dla gracza.
 // Kompozycja z klocków (założyciele × obiekt × barwy × ambicje; sponsor × branża; stadion × źródło finansowania…),
 // deterministycznie z ziarna świata i danych wpisu — ten sam wpis zawsze daje ten sam tekst.
-import { dopKlubu, narzKlubu } from "../odmiana";
+import { dopKlubu, narzKlubu, zKlubem } from "../odmiana";
 import { odm } from "../losuj";
 import type { StanGry } from "../types";
 import { faktyKlubu, mediaKlubu } from "../generatorSwiata/fakty";
@@ -79,7 +79,7 @@ export function tekstEpoki(s: StanGry, w: WpisKroniki): TekstWpisu {
       break;
     case "fuzja":
       ikona = "🤝";
-      nag = los.z([`Fuzja: ${K} łączy siły z ${narzKlubu(A)}`, `${K} i ${A} — jeden klub`, `Połączenie klubów zatwierdzone`]);
+      nag = los.z([`Fuzja: ${K} łączy siły ${zKlubem(A)}`, `${K} i ${A} — jeden klub`, `Połączenie klubów zatwierdzone`]);
       lead = `Walne zebrania obu stowarzyszeń przegłosowały połączenie. Zawodnicy ${Kd} przechodzą do ${dopKlubu(A)}, który zachowuje miejsce w wyższej klasie.`;
       break;
     case "zmianaNazwy": case "sponsorKlubu": case "koniecSponsoraKlubu": {
