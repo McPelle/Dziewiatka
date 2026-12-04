@@ -130,7 +130,7 @@ function plan(styl: StylKart, dl: number): Plan {
       pasmo: (q, u, r) => ({ dl: (kr ? 0.17 : 0.24) * dl * (0.85 + r() * 0.3), seg: kr ? 12 : 11, szer: 0.012, kol: kr ? KOL.loki : fale ? KOL.fale : KOL.cienkie, lift: 0.25, skret: kr ? 0.009 : fale ? 0.006 : 0.0012, czest: kr ? 7 : fale ? 3 : 1, grawit: 1.1 }),
       pole: (q, u, i, s) => { const bok = s[0] >= 0.004 ? 1 : s[0] <= -0.004 ? -1 : 0; return norm(add(stycz(add([bok, 0, 0], TYL, 0.35), u), [0, -1, 0], 0.5 + i * 3)); } }; }
     case "bob": case "bobPodw": { const podw = styl === "bobPodw"; return { gestosc: 16000, odstep: 0.003,
-      pasmo: (q, u, r) => ({ dl: (0.12 + r() * 0.02) * dl * (1 - ss(-0.1, -0.6, u[2]) * 0.15), seg: 9, szer: 0.012, kol: podw ? KOL.fale : KOL.cienkie, lift: 0.25, skret: 0.001, czest: 1, grawit: 1.0 }),
+      pasmo: (q, u, r) => ({ dl: Math.max(0.025, Math.min(0.16, q[1] + C[1] + 0.112 + r() * 0.012)) * 1.12 * dl, seg: 9, szer: 0.012, kol: podw ? KOL.fale : KOL.cienkie, lift: 0.25, skret: 0.001, czest: 1, grawit: 1.0 }),
       pole: (q, u, i, s) => { const bok = s[0] >= 0.003 ? 1 : s[0] <= -0.003 ? -1 : 0; const d = norm(add(stycz(add([bok, 0, 0], TYL, 0.2), u), [0, -1, 0], 0.4 + i * 3));
         return podw && i > 0.75 ? norm(add(d, mul(u, -1), (i - 0.75) * 5)) : d; } }; }
     case "pixie": return { gestosc: 16000, odstep: 0.0022,

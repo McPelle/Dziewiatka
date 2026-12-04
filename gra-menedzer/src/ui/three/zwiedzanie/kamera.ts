@@ -56,6 +56,8 @@ export class KameraZwiedzania {
   }
 
   /** Czy kamera jest w ruchu (wtedy rysujemy z pełną płynnością; w spoczynku — oszczędnie). */
+  /** trwa przelot do ujęcia */
+  wPrzelocie(): boolean { return !!this.przelot; }
   wRuchu(): boolean { return performance.now() - this.ostRuch < 2500 || !!this.przelot || this.wskazniki.size > 0 || !this.ruszal; }
   /** wysokość kamery nad tym, co pod nią (murawa, trybuna) — do poziomu szczegółów */
   wysokoscNadPodloga(): number { const p = this.cam.position; return p.y - Math.max(0, this.kolizje?.podloga(p.x, p.z, p.y) ?? 0); }
@@ -138,7 +140,7 @@ export class KameraZwiedzania {
     this.pan = e.button === 2 || e.button === 1 || e.shiftKey || this.wskazniki.size >= 2;
     this.przelot = null; this.ruszal = true; this.kolizjaAktywna = true;
     this.vAz = this.vEl = this.vZoom = 0; this.vPan.set(0, 0, 0);
-    if (this.wskazniki.size === 1) { this.przesuniecie = 0; this.tDol = performance.now(); }
+    if (this.wskazniki.size === 1) { this.przesuniecie = 0; this.tDol = e.timeStamp; } // czas zdarzenia, nie obsługi — stuknięcia działają i przy wolnej klatce
     this.oznaczRuch();
   }
   private ruch(e: PointerEvent) {
@@ -168,8 +170,8 @@ export class KameraZwiedzania {
     if (bylo >= 2) { this.vAz = this.vEl = 0; } // z dwóch palców na jeden — bez skoku obrotu
     if (this.wskazniki.size === 0) this.pan = false;
     else if (this.wskazniki.size === 1) this.pan = [...this.wskazniki.values()][0].przycisk === 2; // po szczypaniu jeden palec znów obraca
-    if (!anul && bylo === 1 && e.pointerType !== "mouse" && this.przesuniecie < 12 && performance.now() - this.tDol < 300) {
-      const n = performance.now();
+    if (!anul && bylo === 1 && e.pointerType !== "mouse" && this.przesuniecie < 12 && e.timeStamp - this.tDol < 300) {
+      const n = e.timeStamp;
       if (n - this.ostStuk.t < 330 && Math.hypot(e.clientX - this.ostStuk.x, e.clientY - this.ostStuk.y) < 30) { this.podwojne(e.clientX, e.clientY); this.ostStuk.t = 0; }
       else this.ostStuk = { t: n, x: e.clientX, y: e.clientY };
     }

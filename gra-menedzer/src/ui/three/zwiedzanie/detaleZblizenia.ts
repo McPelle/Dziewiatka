@@ -13,7 +13,7 @@ const WZOR: Record<WzorKoszenia, number> = { brak: 0, pasy: 1, kratka: 2, kola: 
 
 const VS = `
 attribute vec3 aOff;
-uniform vec3 uSrodek; uniform float uR; uniform float uCzas; uniform vec2 uPole; uniform float uPasy; uniform float uWzor; uniform float uZuz;
+uniform vec3 uSrodek; uniform float uR; uniform float uCzas; uniform vec2 uPole; uniform float uPasy; uniform float uWzor; uniform float uZuz; uniform float uWys;
 varying float vT; varying float vJ; varying float vPas; varying float vZuz;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main() {
@@ -26,10 +26,10 @@ void main() {
   float bramk = smoothstep(uPole.x - 9.0, uPole.x - 1.0, abs(wp.x)) * (1.0 - smoothstep(5.0, 12.0, abs(wp.y)));
   float srod = 1.0 - smoothstep(1.5, 6.0, length(wp));
   float zuz = clamp(uZuz * 1.7 * max(bramk, srod * 0.7) * (0.6 + 0.8 * h21(floor(wp * 1.7))), 0.0, 0.92);
-  float h = (0.05 + 0.065 * r) * fade * naPolu * (1.0 - zuz * 0.8);
+  float h = uWys * (0.65 + 0.7 * r) * fade * naPolu * (1.0 - zuz * 0.8);
   float ang = r * 6.2831;
   vec2 dirB = vec2(cos(ang), sin(ang));
-  float w = 0.010 + 0.007 * h21(wp * 7.1);
+  float w = 0.011 + 0.008 * h21(wp * 7.1);
   vec3 p = position;
   vec3 wpos = vec3(wp.x + dirB.x * p.x * w, p.y * h, wp.y + dirB.y * p.x * w);
   float wiatr = sin(uCzas * 1.6 + wp.x * 0.7 + wp.y * 0.45) * 0.5 + 0.6;
@@ -59,7 +59,7 @@ void main() {
 
 export interface OpcjeDetali { nazwa: string; poziom: number; zuzycie: number; snieg: boolean; sztuczna: boolean; lekka: boolean }
 export interface DetaleZblizenia {
-  /** co klatkę: kamera i wysokość nad podłożem */ aktualizuj: (cam: THREE.PerspectiveCamera, wysokosc: number, t: number) => void;
+  /** co klatkę (kamera) */ aktualizuj: (cam: THREE.PerspectiveCamera, t: number) => void;
   /** jasność trawy wg pory (dzień / wieczór / noc pod reflektorami) */ pora: (p: "dzien" | "wieczor" | "noc") => void;
   stan: () => { trawa: boolean; murawaPBR: boolean; zdzbla: number };
   /** materiał murawy, który akurat nie wisi w scenie (scena zwalnia tylko swoje) */ zwolnij: () => void;
@@ -67,7 +67,7 @@ export interface DetaleZblizenia {
 
 export function detaleZblizenia(grupa: THREE.Group, o: OpcjeDetali): DetaleZblizenia {
   const T = 2; // okres kafla (m)
-  const R = o.lekka ? 5.5 : 8, naKafel = o.lekka ? 200 : 360;
+  const R = o.lekka ? 5.5 : 8, naKafel = o.lekka ? 520 : 760; // ok. 130 / 190 źdźbeł na m² — gęsta darń tuż przed kamerą
   const kafle = Math.ceil((2 * R) / T), N = kafle * kafle * naKafel;
   const ko = wariantKoszenia(o.nazwa, o.poziom);
   // źdźbło: wąski trójkąt (podstawa x∈[-0.5,0.5], wierzchołek y=1)
@@ -81,7 +81,7 @@ export function detaleZblizenia(grupa: THREE.Group, o: OpcjeDetali): DetaleZbliz
   geo.setAttribute("aOff", new THREE.InstancedBufferAttribute(off, 3)); geo.instanceCount = N;
   const kol = new THREE.Color(o.sztuczna ? "#2f7a2a" : parametryMurawy(o.poziom).kol).multiplyScalar(1.15);
   const U = { uSrodek: { value: new THREE.Vector3() }, uR: { value: R }, uCzas: { value: 0 }, uPole: { value: new THREE.Vector2(DL / 2, SZ / 2) }, uPasy: { value: ko.pasy },
-    uWzor: { value: WZOR[ko.wzor] }, uZuz: { value: o.sztuczna ? 0 : o.zuzycie }, uKol: { value: kol }, uSwiatlo: { value: new THREE.Color(1, 1, 1) } };
+    uWzor: { value: WZOR[ko.wzor] }, uZuz: { value: o.sztuczna ? 0 : o.zuzycie }, uWys: { value: o.sztuczna ? 0.04 : 0.022 + o.poziom * 0.0055 } /* wysokość koszenia: Ekstraklasa ok. 2,5–3 cm, klasa B/C dłuższa */, uKol: { value: kol }, uSwiatlo: { value: new THREE.Color(1, 1, 1) } };
   const mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, side: THREE.DoubleSide });
   const trawa = new THREE.Mesh(geo, mat); trawa.frustumCulled = false; trawa.visible = false; trawa.name = "trawa-zblizenia"; trawa.userData.bezKolizji = true;
   if (!o.snieg) grupa.add(trawa);
@@ -99,8 +99,9 @@ export function detaleZblizenia(grupa: THREE.Group, o: OpcjeDetali): DetaleZbliz
   };
   const sr = new THREE.Vector3(), kier = new THREE.Vector3();
   return {
-    aktualizuj(cam, wys, t) {
-      const blisko = wys < 7 && Math.abs(cam.position.x) < DL / 2 + 25 && Math.abs(cam.position.z) < SZ / 2 + 25;
+    aktualizuj(cam, t) {
+      const wys = cam.position.y; // nad murawą (y = 0)
+      const blisko = wys < 6 && Math.abs(cam.position.x) < DL / 2 + 25 && Math.abs(cam.position.z) < SZ / 2 + 25;
       trawa.visible = blisko && !o.snieg;
       ustawPbr(wys < 28 && Math.abs(cam.position.x) < DL + 40);
       if (!trawa.visible) return;

@@ -5,6 +5,7 @@ import { portret3dTeraz } from "../../../src/ui/three/twarz3d";
 import { parametryTwarzy } from "../../../src/ui/three/twarzParametry";
 import { dnaOsoby, type RolaOsoby } from "../../../src/engine/dna";
 import { rolaWZyciu, FRYZURY_M, FRYZURY_K, ZAROSTY } from "../../../src/engine/generatorStarzenia";
+import { STYLE_KART, jestStylemKart } from "../../../src/ui/three/wlosy/karty";
 
 type Os = { seed: string; id: string; kraj: string; wiek: number; rola: RolaOsoby; plec?: "M" | "K"; kit?: [string, string, string] };
 const KITY: [string, string, string][] = [["#c8102e", "#ffffff", "jednolity"], ["#0b3d91", "#ffffff", "pasy"], ["#1f7a43", "#ffffff", "jednolity"], ["#f2c500", "#0a2a66", "jednolity"],
@@ -23,7 +24,7 @@ const WIEKI = [18, 25, 32, 40, 55, 70];
 
 function opis(o: Os & { dna: number }, wiek: number, rola: RolaOsoby): string {
   const p = parametryTwarzy({ dna: o.dna, seed: o.seed, wiek, kraj: o.kraj, rola, plec: o.plec });
-  const fr = p.fryzura >= 10 ? FRYZURY_K[p.fryzura] : FRYZURY_M[p.fryzura];
+  const fr = jestStylemKart(p.fryzura3d) ? STYLE_KART[p.fryzura3d] : p.fryzura >= 10 ? FRYZURY_K[p.fryzura] : FRYZURY_M[p.fryzura];
   return `${fr}${p.plec === "M" ? " · " + ZAROSTY[p.zarost] : ""}${p.siwizna > 0.08 ? ` · siwe ${Math.round(p.siwizna * 100)}%` : ""}${p.lysina > 0.05 || p.zakola > 0.3 ? " · łysienie" : ""}${(p.morfy.waga ?? 0) > 0.45 ? " · tusza" : ""}`;
 }
 

@@ -48,14 +48,15 @@ export function ujeciaStadionu(stad: Stadion3D, rozmiar: number): UjecieNazwane[
   if (tab) {
     const c = tab.getCenter(new THREE.Vector3()), s = tab.getSize(new THREE.Vector3()), w = Math.max(s.y, s.z, 2);
     const kier = V(-c.x, 0, -c.z).normalize(); if (!Number.isFinite(kier.x)) kier.set(1, 0, 0); // tablica patrzy na boisko
-    u.push({ klucz: "tablica", nazwa: "Tablica wyników", opis: "Z bliska", cel: c.clone(), poz: c.clone().addScaledVector(kier, Math.max(9, w * 2.6)).setY(Math.max(1.7, c.y - w * 0.25)) });
+    u.push({ klucz: "tablica", nazwa: "Tablica wyników", opis: "Z bliska", cel: c.clone(), poz: c.clone().addScaledVector(kier, Math.max(8, w * 1.55)).setY(Math.max(1.7, c.y - w * 0.15)) });
   }
   // 8. budynek klubowy / kontenery szatni / tunel pod trybuną główną
   const bk = g.userData.budynekKlubowy as { x: number; z: number; w: number; d: number; h: number } | undefined;
   const kont = ramka(g.getObjectByName("kontener"));
   if (bk) u.push({ klucz: "szatnie", nazwa: "Budynek klubowy", opis: "Szatnie i zaplecze", cel: V(bk.x, bk.h * 0.45, bk.z), poz: V(bk.x + bk.w * 0.35, 1.9, bk.z - bk.d / 2 - Math.max(9, bk.w * 0.9)) });
   else if (kont) { const c = kont.getCenter(new THREE.Vector3()); const k = V(-c.x, 0, -c.z).normalize(); u.push({ klucz: "szatnie", nazwa: "Szatnie", opis: "Kontenery szatni", cel: c, poz: c.clone().addScaledVector(k, 10).setY(2.2) }); }
-  else u.push({ klucz: "szatnie", nazwa: "Wyjście z szatni", opis: "Tunel pod trybuną główną", cel: V(0, 2.2, (S ? S.min.z : SZ / 2 + 8) + 2), poz: V(1.5, 1.7, SZ / 2 - 2.5) });
+  else { const zT = S ? S.min.z - 0.9 : SZ / 2 + 6; // wyjście z tunelu pod trybuną główną — oczami zawodnika wychodzącego na boisko
+    u.push({ klucz: "szatnie", nazwa: "Wyjście z szatni", opis: "Oczami zawodnika wychodzącego z tunelu", cel: V(0, 1.4, 0), poz: V(0, 1.75, zT) }); }
   return u;
 }
 

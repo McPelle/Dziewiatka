@@ -13,7 +13,7 @@ import { zmienPore, type Pora } from "./pora";
 import { wariantKoszenia } from "../zasoby/murawa";
 
 export type { Pora } from "./pora";
-export interface InfoZwiedzania { tryb: TrybKamery; zblizenie: number; wysokosc: number; trawa: boolean; murawaPBR: boolean; kolizje: number; fps: number; ujecie: string | null }
+export interface InfoZwiedzania { przelot: boolean; tryb: TrybKamery; zblizenie: number; wysokosc: number; trawa: boolean; murawaPBR: boolean; kolizje: number; fps: number; ujecie: string | null }
 export interface ApiZwiedzania {
   ujecia: UjecieNazwane[];
   przelec: (klucz: string) => void; przybliz: (f: number) => void; reset: () => void;
@@ -60,13 +60,13 @@ export function uruchomZwiedzanie(a: {
     ruchSpaceru: (p, b) => kam.ruchSpaceru(p, b),
     pora: (p) => { if (p === pora) return; sw = zmienPore(a.scena, sw, stad, p, { lekka: a.lekka, cienie: a.cienie }); pora = p; det.pora(p); if (a.bloom) { a.bloom.strength = p === "noc" ? 0.8 : p === "wieczor" ? 0.35 : 0.15; a.bloom.threshold = p === "noc" ? 0.8 : 0.95; } },
     aktualnaPora: () => pora,
-    info: () => { const st = det.stan(); return { tryb: kam.tryb, zblizenie: kam.poziomZblizenia(), wysokosc: kam.wysokoscNadPodloga(), trawa: st.trawa, murawaPBR: st.murawaPBR, kolizje: ileKol, fps, ujecie }; },
+    info: () => { const st = det.stan(); return { przelot: kam.wPrzelocie(), tryb: kam.tryb, zblizenie: kam.poziomZblizenia(), wysokosc: kam.wysokoscNadPodloga(), trawa: st.trawa, murawaPBR: st.murawaPBR, kolizje: ileKol, fps, ujecie }; },
   };
   return {
     api,
     aktualizuj: (dt, t) => {
       kam.aktualizuj(dt);
-      det.aktualizuj(cam, kam.wysokoscNadPodloga(), t);
+      det.aktualizuj(cam, t);
       kl++; const n = performance.now(); if (n - tF > 1000) { fps = Math.round((kl * 1000) / (n - tF)); kl = 0; tF = n; }
     },
     wRuchu: () => kam.wRuchu(),

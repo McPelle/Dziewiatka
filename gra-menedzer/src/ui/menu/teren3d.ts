@@ -46,7 +46,7 @@ export function teksturaSatelitarna(o: { zdjecie: HTMLImageElement; rama: Rama; 
       for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) {
         const v = o.wys.px[((j0 + j) * W + i0 + i) * 4]; if (!v) continue;
         const hm = ((v - 1) / 254) ** 2 * 2600;
-        const a = o.snieg > 0 ? Math.min(0.92, o.snieg * (0.35 + Math.max(0, hm - 200) / 900)) : Math.max(0, Math.min(0.8, (hm - 1900) / 500)); // latem tylko płaty w najwyższych partiach Tatr
+        const a = o.snieg > 0 ? Math.min(0.92, o.snieg * (0.16 + Math.max(0, hm - 200) / 800)) : Math.max(0, Math.min(0.8, (hm - 1900) / 500)); // latem tylko płaty w najwyższych partiach Tatr
         if (a <= 0) continue; const k = ((j * sw) + i) * 4; id.data[k] = 246; id.data[k + 1] = 249; id.data[k + 2] = 255; id.data[k + 3] = Math.round(a * 255);
       }
       sg.putImageData(id, 0, 0);
