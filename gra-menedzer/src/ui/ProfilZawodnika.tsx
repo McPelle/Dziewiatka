@@ -14,6 +14,12 @@ import type { Cecha, StanGry, Zawodnik } from "../engine/types";
 import { ETYKIETA_ATRYB, SKILL } from "../engine/atrybuty";
 import { DEF_UM, detale, GRUPY_WIDOCZNE, IDX, KLUCZE_UKRYTE, opisUkrytej, osieRadaru, podatnosc99, pozSZaw, sredniaRadaru, WAGI_POZ, wartosciRadaru, wiedzaOUkrytych, ovrNaPozycjiZ, zapewnijDetale } from "../engine/umiejetnosci";
 import { opisPowrotu, etapUrazu } from "../engine/urazy";
+import { KATALOG, PODAT, celNiedostepny, nazwaCelu, opisCelu, wartoscCelu, type CelTreningu } from "../engine/generatorTreningu/katalogUm";
+import { fokusUmiejetnosci, trenowaneTeraz, ustawFokusUmiejetnosci, zmianyKarty } from "../engine/generatorTreningu/blizniak";
+import { stanTreninguOdczyt } from "../engine/generatorTreningu/stan";
+import { ustawPlanIndywidualny } from "../engine/generatorTreningu/indywidualne";
+import type { KluczUm } from "../engine/umiejetnosci";
+import { Ikona } from "./Ikona";
 import { PierscienOVR, RadarUmiejetnosci } from "./WykresyZawodnika";
 import {
   ileIndywidualnych, ileNauki, limitIndywidualnych, limitNauki, pozycjeDoNauki, przerwijNauke,
@@ -53,24 +59,58 @@ const CECHA_NAZWA: Record<Cecha, string> = {
 };
 
 /** Komórka atrybutu (FM): nazwa, kolorowa liczba i cienki pasek; ★ = ważny dla pozycji. */
-function Komorka({ et, v, kluczowy, opis }: { et: string; v: number; kluczowy?: boolean; opis?: string }) {
+function Komorka({ et, v, kluczowy, opis, zm, tren, wybrany, onPress }: { et: string; v: number; kluczowy?: boolean; opis?: string; zm?: number; tren?: boolean; wybrany?: boolean; onPress?: () => void }) {
   const kol = kolorOceny(v);
+  const Opak = onPress ? Pressable : View;
   return (
-    <View style={{ width: "50%", paddingHorizontal: 4, paddingVertical: 3 }} accessibilityLabel={`${et} ${Math.round(v)}${opis ? ` — ${opis}` : ""}`}>
+    <Opak onPress={onPress} style={{ width: "50%", paddingHorizontal: 4, paddingVertical: 3, borderRadius: 6, backgroundColor: wybrany ? "rgba(255,255,255,0.08)" : "transparent" }} accessibilityLabel={`${et} ${Math.round(v)}${zm ? `, zmiana ${zm > 0 ? "+" : ""}${zm.toFixed(1)}` : ""}${tren ? ", trenowane teraz" : ""}${opis ? ` — ${opis}` : ""}`}>
       <View style={[st.wiersz, { justifyContent: "space-between", gap: 4 }]}>
+        {tren ? <Ikona nazwa="hantel" rozmiar={11} kolor={M.akcent} /> : null}
         <Text style={{ flex: 1, color: kluczowy ? K.tekst : K.szary, fontSize: 12.5, fontWeight: kluczowy ? "800" : "500", fontFamily: CZCIONKA }} numberOfLines={1}>{kluczowy ? "★ " : ""}{et}</Text>
+        {zm ? <Text style={{ color: zm > 0 ? K.zielony : K.czerwony, fontSize: 10.5, fontWeight: "800", fontFamily: CZCIONKA }}>{zm > 0 ? "▲" : "▼"}{Math.abs(zm).toFixed(1).replace(".", ",")}</Text> : null}
         <Text style={{ color: kol, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA, minWidth: 22, textAlign: "right" }}>{Math.round(v)}</Text>
       </View>
       <View style={{ height: 3, backgroundColor: "rgba(255,255,255,0.07)", borderRadius: 2, marginTop: 2, overflow: "hidden" }}>
         <View style={{ width: `${Math.max(2, Math.min(100, v))}%`, height: 3, backgroundColor: kol, opacity: 0.85 }} />
       </View>
+    </Opak>
+  );
+}
+
+/** Panel wybranej umiejętności (Twój zawodnik): wartość, zmiana, co ją teraz trenuje, ćwiczenia i skróty „trenuj”. */
+function PanelCelu({ s, z, k, zm, tyg, zrodla, odswiez }: { s: StanGry; z: Zawodnik; k: CelTreningu; zm?: number; tyg: number; zrodla?: string[]; odswiez: () => void }) {
+  const plan = stanTreninguOdczyt(s)?.indyw[z.id];
+  const fu = fokusUmiejetnosci(s);
+  const nie = celNiedostepny(z, k);
+  const v = wartoscCelu(z, k);
+  return (
+    <View style={{ width: "100%", marginTop: 4, marginBottom: 4, padding: 10, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: K.linia }}>
+      <Text style={[st.tekst, { fontWeight: "800" }]}>{nazwaCelu(k)} · {k === "slabN" ? `${Math.floor(v)}/5` : Math.round(v)}{zm ? <Text style={{ color: zm > 0 ? K.zielony : K.czerwony }}>  {zm > 0 ? "▲ +" : "▼ "}{zm.toFixed(1).replace(".", ",")} ({tyg} tyg.)</Text> : null}</Text>
+      <Text style={[st.maly, { marginTop: 2 }]}>{zrodla?.length ? `Trenowane teraz: ${zrodla.join(", ")}.` : "Teraz nie jest trenowane wprost."}</Text>
+      {KATALOG[k].cw.map((c, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>• <Text style={{ color: K.tekst }}>{c.nazwa}</Text> — {c.opis}{i === 0 && KATALOG[k].kto ? ` (${KATALOG[k].kto})` : ""}</Text>)}
+      {nie ? <Text style={[st.maly, { color: M.akcent, marginTop: 4 }]}>{nie}</Text> : (
+        <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 6 }]}>
+          <Pressable style={[st.przyciskMaly, plan?.um === k && { borderColor: K.czerwony }]} onPress={() => { const b = ustawPlanIndywidualny(s, z.id, plan?.um === k ? null : k); if (b) komunikat(b); odswiez(); }}>
+            <Text style={[st.przyciskMalyTekst, plan?.um === k && { color: K.czerwony }]}>{plan?.um === k ? "Zakończ plan indywidualny" : plan ? "Trenuj tę umiejętność (zamiast obecnego planu)" : "Trenuj tę umiejętność"}</Text>
+          </Pressable>
+          <Pressable style={st.przyciskMaly} onPress={() => { ustawFokusUmiejetnosci(s, fu === k ? null : k); odswiez(); }}>
+            <Text style={st.przyciskMalyTekst}>{fu === k ? "Wyłącz fokus drużyny" : "Fokus drużyny na tę umiejętność"}</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
 
 /** Umiejętności szczegółowe w grupach (techniczne, mentalne, fizyczne; bramkarze — bramkarskie na górze),
  *  ★ = najważniejsze dla pozycji szczegółowej; ukryte (osobowość) — tylko w przybliżeniu, wg wiedzy sztabu (jak w FM). */
-function Atrybuty({ s, z }: { s: StanGry; z: Zawodnik }) {
+function Atrybuty({ s, z, odswiez }: { s: StanGry; z: Zawodnik; odswiez: () => void }) {
+  const moj = z.klubId === s.mojKlub;
+  const zmiany = moj ? zmianyKarty(s, z) : null;
+  const tren = moj ? trenowaneTeraz(s, z) : new Map<CelTreningu, string[]>();
+  const [wyb, setWyb] = useState<CelTreningu | null>(null);
+  const klik = (k: CelTreningu) => (moj ? () => setWyb(wyb === k ? null : k) : undefined);
+  const panel = (k: CelTreningu) => (wyb === k ? <PanelCelu s={s} z={z} k={k} zm={zmiany?.d.get(k)} tyg={zmiany?.tyg ?? 0} zrodla={tren.get(k)} odswiez={odswiez} /> : null);
   const a = detale(z);
   const w = WAGI_POZ[pozSZaw(z)];
   const progi = [...w].filter((x) => x > 0).sort((x, y) => y - x);
@@ -81,6 +121,7 @@ function Atrybuty({ s, z }: { s: StanGry; z: Zawodnik }) {
   const slabN = Math.round(a[IDX.slabN]);
   return (
     <>
+      {moj ? <Text style={[st.maly, { marginTop: 12, fontSize: 11 }]}><Text style={{ color: K.zielony }}>▲</Text>/<Text style={{ color: K.czerwony }}>▼</Text> zmiana z ostatnich {zmiany?.tyg ? `${zmiany.tyg} tyg.` : "tygodni (od najbliższego poniedziałku)"} · <Text style={{ color: M.akcent }}>hantel</Text> = trenowane teraz · dotknij umiejętności, żeby ją trenować</Text> : null}
       {grupy.map((g, gi) => {
         const zwin = z.poz === "BR" && g.grupa === "tech" && !pokazTech;
         return (
@@ -88,7 +129,8 @@ function Atrybuty({ s, z }: { s: StanGry; z: Zawodnik }) {
             prawy={gi === 0 ? <Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA }}>★ ważne na poz. {SKROT_POZ[pozSZaw(z)]}</Text> : z.poz === "BR" && g.grupa === "tech" ? <Pressable onPress={() => setPokazTech(!pokazTech)}><Text style={{ color: K.niebieski, fontSize: 11, fontFamily: CZCIONKA }}>{pokazTech ? "zwiń" : "pokaż"}</Text></Pressable> : undefined}>
             {!zwin && (
               <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4 }}>
-                {g.klucze.map((k) => <Komorka key={k} et={DEF_UM[k].nazwa} v={a[IDX[k]]} kluczowy={w[IDX[k]] >= prog} opis={DEF_UM[k].opis} />)}
+                {g.klucze.map((k) => <Komorka key={k} et={DEF_UM[k].nazwa} v={a[IDX[k]]} kluczowy={w[IDX[k]] >= prog} opis={DEF_UM[k].opis} zm={zmiany?.d.get(k)} tren={tren.has(k)} wybrany={wyb === k} onPress={klik(k)} />)}
+                {wyb && g.klucze.includes(wyb as KluczUm) ? panel(wyb) : null}
               </View>
             )}
           </Sekcja>
@@ -96,18 +138,28 @@ function Atrybuty({ s, z }: { s: StanGry; z: Zawodnik }) {
       })}
       <Sekcja tytul="Osobowość i ukryte" ikona="🔒" styl={{ marginHorizontal: 0, marginTop: 10 }}
         prawy={<Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA }}>{["brak wiedzy", "ogólna ocena", "dość dokładnie", "dokładnie"][wiedza]}</Text>}>
-        <View style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4 }]}>
+        <Pressable disabled={!moj} onPress={klik("slabN")} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, gap: 6 }]}>
+          {tren.has("slabN") ? <Ikona nazwa="hantel" rozmiar={11} kolor={M.akcent} /> : null}
           <Text style={[st.maly, { flex: 1 }]}>Lepsza noga: <Text style={{ color: K.tekst, fontWeight: "800" }}>{NOGA_NAZWA[z.noga]}</Text> · słabsza noga</Text>
+          {zmiany?.d.get("slabN") ? <Text style={{ color: K.zielony, fontSize: 10.5, fontWeight: "800" }}>▲{(zmiany.d.get("slabN") ?? 0).toFixed(2).replace(".", ",")}</Text> : null}
           <Text style={{ color: kolorOceny(slabN * 20), fontWeight: "900", letterSpacing: 2 }}>{"●".repeat(slabN)}<Text style={{ color: K.linia }}>{"●".repeat(5 - slabN)}</Text></Text>
-        </View>
-        {[...KLUCZE_UKRYTE.map((k) => [DEF_UM[k].nazwa, a[IDX[k]], DEF_UM[k].opis] as const), ["Podatność na kontuzje", podatnosc99(z), "Jak łatwo łapie urazy (wysoka = źle)."] as const].map(([et, v, op]) => {
+        </Pressable>
+        {panel("slabN")}
+        {[...KLUCZE_UKRYTE.map((k) => [DEF_UM[k].nazwa, a[IDX[k]], DEF_UM[k].opis, k] as const), ["Podatność na kontuzje", podatnosc99(z), "Jak łatwo łapie urazy (wysoka = źle).", PODAT] as const].map(([et, v, op, k]) => {
           const o = opisUkrytej(v, wiedza);
-          const zle = et === "Podatność na kontuzje";
+          const zle = k === PODAT;
           const kol = wiedza === 0 ? K.szary : kolorOceny(zle ? 100 - v : v);
+          const zm = wiedza >= 2 ? zmiany?.d.get(k) : undefined; // zmianę cechy ukrytej widać, gdy sztab dobrze zna zawodnika
+          const dobrze = zm != null && (zle ? zm < 0 : zm > 0);
           return (
-            <View key={et} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia, gap: 8 }]} accessibilityLabel={`${et}: ${o.tekst}. ${op}`}>
-              <Text style={[st.maly, { flex: 1 }]} numberOfLines={1}>{et}</Text>
-              <Text style={{ color: kol, fontSize: 12.5, fontWeight: "800", fontFamily: CZCIONKA }}>{o.v != null ? `${o.v} · ` : o.zakres ? `${o.zakres[0]}–${o.zakres[1]} · ` : ""}{o.tekst}</Text>
+            <View key={et}>
+              <Pressable disabled={!moj} onPress={klik(k)} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia, gap: 8, backgroundColor: wyb === k ? "rgba(255,255,255,0.06)" : "transparent" }]} accessibilityLabel={`${et}: ${o.tekst}. ${op}`}>
+                {tren.has(k) ? <Ikona nazwa="hantel" rozmiar={11} kolor={M.akcent} /> : null}
+                <Text style={[st.maly, { flex: 1 }]} numberOfLines={1}>{et}</Text>
+                {zm ? <Text style={{ color: dobrze ? K.zielony : K.czerwony, fontSize: 10.5, fontWeight: "800", fontFamily: CZCIONKA }}>{zm > 0 ? "▲" : "▼"}{Math.abs(zm).toFixed(1).replace(".", ",")}</Text> : null}
+                <Text style={{ color: kol, fontSize: 12.5, fontWeight: "800", fontFamily: CZCIONKA }}>{o.v != null ? `${o.v} · ` : o.zakres ? `${o.zakres[0]}–${o.zakres[1]} · ` : ""}{o.tekst}</Text>
+              </Pressable>
+              {panel(k)}
             </View>
           );
         })}
@@ -349,7 +401,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 ]} />
               </View>
               <RadarProfilu s={s} z={z} />
-              <Atrybuty s={s} z={z} />
+              <Atrybuty s={s} z={z} odswiez={odswiez} />
               {z.klubId && (() => {
                 // #195 porównanie z zawodnikami ligi (percentyle): OVR, gole i asysty na tle tej samej ligi i pozycji
                 const liga = s.ligi.find((l) => l.kluby.includes(z.klubId!)); if (!liga) return null;
