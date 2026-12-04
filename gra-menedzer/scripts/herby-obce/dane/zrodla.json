@@ -28979,6 +28979,7 @@
 "q": [],
 "nazwy": [
 "Valmiera FC",
+"Valmieras FK",
 "Valmiera",
 "Valmiera FC 2"
 ]
@@ -29894,7 +29895,8 @@
 "q": [],
 "nazwy": [
 "NŠ Mura",
-"Mura"
+"Mura",
+"Mura Murska Sobota"
 ]
 },
 "obcy-uefa-2607898": {
@@ -30306,6 +30308,7 @@
 "nazwy": [
 "FK TSC",
 "TSC",
+"TSC Backa Topola",
 "TSC Bačka Topola"
 ]
 },
@@ -30527,7 +30530,8 @@
 "q": [],
 "nazwy": [
 "FC Lausanne-Sport",
-"Lausanne-Sport"
+"Lausanne-Sport",
+"Lausanne Sports"
 ]
 },
 "obcy-uefa-4608": {
@@ -30546,6 +30550,7 @@
 "Gent",
 "Jong KAA Gent",
 "Jong Gent",
+"AA Gent",
 "Gent II"
 ]
 },
@@ -31785,10 +31790,12 @@
 "q": [],
 "nazwy": [
 "PAOK",
+"PAOK Saloniki",
 "PAOK FC",
 "PAOK B",
 "PAOK U19",
-"P.A.O.K. F.C. B"
+"P.A.O.K. F.C. B",
+"PAOK Thessaloniki"
 ]
 },
 "obcy-uefa-50132": {
@@ -32099,11 +32106,11 @@
 ],
 "q": [],
 "nazwy": [
+"DAC Dunajska Streda",
 "DAC 1904",
 "Dunajska Streda",
 "Dunajská Streda",
 "FC DAC 1904",
-"DAC Dunajska Streda",
 "DAC Dunajská Streda"
 ]
 },
@@ -33602,6 +33609,20 @@
 "AEL"
 ]
 },
+"obcy-uefa-52802": {
+"plik": "52802.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52802.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52802 Haka (FIN)"
+],
+"q": [],
+"nazwy": [
+"Haka Valkeakoski"
+]
+},
 "obcy-uefa-52803": {
 "plik": "52803.png",
 "wiki": "uefa.com",
@@ -33659,6 +33680,7 @@
 ],
 "q": [],
 "nazwy": [
+"Djurgårdens IF",
 "Djurgården"
 ]
 },
@@ -33893,9 +33915,9 @@
 ],
 "q": [],
 "nazwy": [
+"Sint-Truiden",
 "Sint-Truidense",
-"K. Sint-Truidense V.V.",
-"Sint-Truiden"
+"K. Sint-Truidense V.V."
 ]
 },
 "obcy-uefa-52884": {
@@ -34394,6 +34416,20 @@
 "q": [],
 "nazwy": [
 "Lecce"
+]
+},
+"obcy-uefa-52977": {
+"plik": "52977.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/52977.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:52977 Swift Hesper (LUX)"
+],
+"q": [],
+"nazwy": [
+"Swift Hesperange"
 ]
 },
 "obcy-uefa-52982": {
@@ -34940,6 +34976,7 @@
 "q": [],
 "nazwy": [
 "Olympique Lyonnais",
+"Olympique Lyon",
 "Olympique Lyonnais Reserves and Academy",
 "Lyon",
 "Olympique Lyonnais II",
@@ -35774,6 +35811,7 @@
 "q": [],
 "nazwy": [
 "FH",
+"FH Hafnarfjardar",
 "FH Hafnarfjörður"
 ]
 },
@@ -36284,7 +36322,8 @@
 "KRC Genk",
 "Genk",
 "K.R.C. Genk",
-"Jong Genk"
+"Jong Genk",
+"Racing Genk"
 ]
 },
 "obcy-uefa-61584": {

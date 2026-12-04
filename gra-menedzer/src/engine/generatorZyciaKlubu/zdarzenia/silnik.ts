@@ -91,7 +91,8 @@ function odpal(def: DefZd, x0: XZ, api: ApiStudia, los: Los, data?: string): boo
   const xd: XZ = { ...x, dane: r.dane };
   let dz = null as ReturnType<NonNullable<DefZd["dec"]>>;
   if (def.dec) {
-    const wolnySlot = st.decyzje.length < MAX_DEC && !st.decyzje.some((d) => d.kod.startsWith("zd:")) && (st.cdz?._dec ?? -999) + 9 <= dzien;
+    const wolnySlot = st.decyzje.length < MAX_DEC && !st.decyzje.some((d) => d.kod.startsWith("zd:")) && (st.cdz?._dec ?? -999) + 9 <= dzien
+      && (st.wiadTydz ?? 0) < 4; // ogłoszenie decyzji przechodzi poza limitem tygodnia (LIMIT_TYG = 3) — nie dokładamy go do pełnego tygodnia
     if (!wolnySlot) return false; // decyzyjne zdarzenie poczeka na wolne miejsce
     try { dz = def.dec(xd, r.dane); } catch (e) { console.warn("Zdarzenia klubowe: błąd decyzji", def.kod, e); dz = null; }
     if (!dz) return false;

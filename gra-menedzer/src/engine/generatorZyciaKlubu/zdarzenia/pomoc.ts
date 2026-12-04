@@ -46,7 +46,8 @@ export const pz = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
 /** Gość spoza klubu z DNA (trwały klucz) — zapisywany w s.zycieKlubu.goscie (strażnik unikalności DNA). */
 /** Dopełniacz imienia i nazwiska gościa („imię Jana Wieczorka”, „u sołtyski Anny Kowalskiej”). */
 const dopK1 = (w: string, nazw: boolean) => (nazw && /(ska|cka|dzka)$/.test(w) ? `${w.slice(0, -1)}iej` : /ia$/.test(w) ? `${w.slice(0, -1)}i` : /[kgljc]a$/.test(w) ? `${w.slice(0, -1)}i` : /a$/.test(w) ? `${w.slice(0, -1)}y` : w);
-export const dop = (g: { imie: string; nazwisko: string; plec?: "M" | "K" }) => (g.plec === "K" ? `${dopK1(g.imie, false)} ${g.nazwisko.split("-").map((n) => dopK1(n, true)).join("-")}` : dopOsoby(g));
+const dopImM = (w: string) => (/[^aeiouyąęó][e]k$/.test(w) && !/^(Hen|Fry)/.test(w) ? `${w.slice(0, -2)}ka` : dopOsoby({ imie: w, nazwisko: "" }).trim()); // Leszek → Leszka, Marek → Marka
+export const dop = (g: { imie: string; nazwisko: string; plec?: "M" | "K" }) => (g.plec === "K" ? `${dopK1(g.imie, false)} ${g.nazwisko.split("-").map((n) => dopK1(n, true)).join("-")}` : `${dopImM(g.imie)} ${dopOsoby({ imie: "", nazwisko: g.nazwisko })}`.trim());
 export interface Gosc { id: string; imie: string; nazwisko: string; plec: "M" | "K"; pelne: string; potocznie: string; dna: number }
 export function gosc(x: XZ, rolaG: string, nr: string | number = 0, o: { plec?: "M" | "K"; wiek?: [number, number] } = {}): Gosc {
   const id = `${x.k.id}:zycie:gosc:${rolaG}:${nr}`;

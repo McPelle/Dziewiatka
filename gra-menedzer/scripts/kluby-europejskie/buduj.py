@@ -35,6 +35,12 @@ def _j(n):
 
 SM, TJ, WW, KAR = _j("smaczki.json"), _j("trenerzy_jezyki.json"), _j("wzrost_wiki.json"), _j("kariera_wiki.json")  # smaczki.py, kity_jezyki.py, wzrost.py
 OSM = json.load(open(f"{B}/osm_euro.json")) if os.path.exists(f"{B}/osm_euro.json") else {}
+DOC, SZJ = _j("dociagnij.json"), _j("sztab_jezyki.json")  # dociagnij.py (P413, P1448/P159/P6375, wzrost/waga z kolejnych wiki), sztab_jezyki.py
+DPOZ, DKL, DWZ, DWSP = DOC.get("pozycje", {}), DOC.get("kluby", {}), DOC.get("wzrost", {}), DOC.get("wspStadionow", {})
+# oryginalne herby obcych klubów (agent herbów: src/data/herbyObce.ts) — klucz „obcy-uefa-<id klubu UEFA>” albo dokładna nazwa
+_HO = open(os.path.join(G, "src", "data", "herbyObce.ts"), encoding="utf-8").read() if os.path.exists(os.path.join(G, "src", "data", "herbyObce.ts")) else ""
+HERB_KLUCZE = set(re.findall(r'^  "(obcy-[^"]+)": require', _HO, re.M))
+HERB_NAZWY = {a: b for a, b in re.findall(r'^  "([^"]+)": "(obcy-[^"]+)",', _HO, re.M) if b in HERB_KLUCZE}
 baza_txt = open(os.path.join(D, "baza.ts"), encoding="utf-8").read()
 BAZA = {r[0]: r for r in re.findall(r'\["([^"]+)", "([^"]+)", "([^"]+)", "([A-Z]{3})"', baza_txt)}
 
@@ -84,6 +90,8 @@ def kraj(kod):
 
 
 POZ = {"GK": "BR", "DF": "OBR", "MF": "POM", "FW": "NAP", "GOALKEEPER": "BR", "DEFENDER": "OBR", "MIDFIELDER": "POM", "FORWARD": "NAP"}
+KAT_POZ = {"BR": "BR", "SO": "OBR", "LO": "OBR", "PO": "OBR", "LWA": "OBR", "PWA": "OBR", "DP": "POM", "SP": "POM", "OP": "POM", "LP": "POM", "PP": "POM",
+           "LS": "NAP", "PS": "NAP", "NAP": "NAP", "DN": "NAP"}
 POZS = {"CENTRE_BACK": "SO", "STRIKER": "NAP", "CENTRAL_MIDFIELDER": "SP", "GOALKEEPER": "BR", "ATTACKING_MIDFIELDER": "OP", "DEFENSIVE_MIDFIELDER": "DP"}
 
 
@@ -179,12 +187,14 @@ def zawodnik(g, k):
         r["kraj"] = kr
     r["pozycja"] = POZ.get((g.get("poz") or "").upper()) or POZ.get((z or {}).get("fieldPosition", "")) or "POM"
     ps = POZS.get((z or {}).get("detailedFieldPosition", ""))
+    if not ps:  # Wikidane P413 — pierwsza pozycja zgodna z kategorią (UEFA / kadra)
+        ps = next((x for x in DPOZ.get(q or "", []) if KAT_POZ.get(x) == r["pozycja"]), None)
     if ps:
         r["pozycjaSzczegolowa"] = ps
     nr = g.get("nr") or (z or {}).get("clubJerseyNumber")
     if nr and str(nr).isdigit():
         r["numer"] = int(nr)
-    ww = WW.get(q or "", {})  # infoboksy artykułów (en/it/es/de), gdy brak w UEFA i Wikidanych
+    ww = dict(DWZ.get(q or "", {}), **{a: b for a, b in WW.get(q or "", {}).items() if b})  # infoboksy artykułów (en/it/es/de), gdy brak w UEFA i Wikidanych
     h = (z or {}).get("height") or (round(float(w["wzrost"]) * 100) if w.get("wzrost") else None) or ww.get("wzrost")
     if h and 150 <= h <= 210:
         r["wzrost"] = int(h)
@@ -244,7 +254,7 @@ def komplet(k, nr):
     sezon = st.get("_sezon")
     if not sezon and m and int(m.group(2)) == (int(m.group(1)) + 1) % 100:
         sezon = f"20{m.group(1)}/{m.group(2)}"
-    c["opis"] = ("Bramkarski" + (" (2)" if nr == "bk2" else "") if nr.startswith("bk") else ("Domowy", "Wyjazdowy", "Trzeci")[int(nr) - 1]) + (f" {sezon}" if sezon else "")
+    c["opis"] = ("Bramkarski" + (f" ({nr[2]})" if nr in ("bk2", "bk3") else "") if nr.startswith("bk") else ("Domowy", "Wyjazdowy", "Trzeci")[int(nr) - 1]) + (f" {sezon}" if sezon else "")
     return c, sezon
 
 
@@ -279,6 +289,13 @@ def mecz_pl(x):
 STADION_JEZ = {"Q12760457": ("SRC Mladost", 1200, "Pančevo", "https://sr.wikipedia.org/wiki/ФК_Железничар_Панчево")}
 
 
+JEZ_KRAJU = {"ESP": "es", "ITA": "it", "FRA": "fr", "GER": "de", "AUT": "de", "SUI": "de", "NED": "nl", "BEL": "nl", "POR": "pt", "TUR": "tr", "GRE": "el",
+             "CYP": "el", "CZE": "cs", "SVK": "sk", "HUN": "hu", "ROU": "ro", "MDA": "ro", "CRO": "hr", "SRB": "sr", "BIH": "bs", "SVN": "sl", "BUL": "bg",
+             "UKR": "uk", "RUS": "ru", "BLR": "be", "KAZ": "kk", "AZE": "az", "GEO": "ka", "ARM": "hy", "ISR": "he", "SWE": "sv", "NOR": "nb", "DEN": "da",
+             "FIN": "fi", "ISL": "is", "EST": "et", "LVA": "lv", "LTU": "lt", "ALB": "sq", "KOS": "sq", "MKD": "mk", "MNE": "sr", "MLT": "mt", "LUX": "lb",
+             "AND": "ca", "SMR": "it", "GIB": "en", "ENG": "en", "SCO": "en", "WAL": "en", "NIR": "en", "IRL": "en", "FRO": "fo"}
+
+
 # ——— budowa ———
 UZUP, SZCZ, HIST, BRAKI = [], {}, {}, collections.defaultdict(list)
 for k in L:
@@ -293,6 +310,12 @@ for k in L:
         rec["nazwaUefa"] = k.get("uefaNazwa") or k["nazwaEn"]
         rec["kraj"] = k["kraj3"]
         BRAKI["poza_baza"].append(kid)
+    hk = f"obcy-uefa-{k.get('uefaId')}" if k.get("uefaId") and f"obcy-uefa-{k.get('uefaId')}" in HERB_KLUCZE else None
+    hk = hk or next((HERB_NAZWY[x] for x in (k.get("tytul"), k["artykul"], k["nazwaEn"], k.get("uefaNazwa")) if x and x in HERB_NAZWY), None)
+    if hk:
+        rec["herb"] = hk
+    else:
+        BRAKI["herb"].append(kid)
     # stadion: infobox (aktualny) + Wikidane (pojemność, położenie, miasto)
     stl = k["ib_link"].get("ground") or k["ib_link"].get("stadium")
     stq = tq(stl)
@@ -377,7 +400,7 @@ for k in L:
             sety[nazwa] = c
             if sz:
                 sez[sz] += 1
-    bk = [c for c in (komplet(k, n)[0] for n in ("bk1", "bk2")) if c]
+    bk = [c for c in (komplet(k, n)[0] for n in ("bk1", "bk2", "bk3")) if c]
     if bk:
         sety["bramkarz"] = bk
     if "domowy" in sety and "wyjazdowy" in sety:
@@ -407,6 +430,10 @@ for k in L:
     kw = KW.get(k["qid"], {})
     if "lat" not in sz and kw.get("coord"):
         sz["lat"], sz["lon"] = kw["coord"]
+    if "lat" not in sz and DWSP.get(k["qid"]):  # artykuł stadionu w en.wikipedii (prop=coordinates)
+        sz["lat"], sz["lon"] = DWSP[k["qid"]]
+    if "lat" not in sz:
+        BRAKI["wspolrzedne"].append(kid)
     if s and s.get("opened"):
         sz["otwarcie"] = rok(s["opened"])
     if w.get("przydomki"):
@@ -414,7 +441,8 @@ for k in L:
     elif nick:
         sz["przydomki"] = [x.strip() for x in nick.split(";") if x.strip()][:4]
     sztab = []
-    for x in k["sztab"]:
+    szj = SZJ.get(k["qid"]) if not k["sztab"] else None  # sztab_jezyki.py: artykuł klubu w innym języku
+    for x in (k["sztab"] or (szj or {}).get("sztab", [])):
         # tylko sztab pierwszej drużyny: bez znaczników tabel, drużyn młodzieżowych, rezerw, kobiet i akademii
         if (re.search(r"\{\||wikitable|is the current|women|ladies|\bu-?\d\d|under-\d\d|reserve|academy|youth|emerging", x["rola"], re.I)
                 or x["nazwa"].lower() in ("name", "position")):
@@ -425,6 +453,23 @@ for k in L:
                 sztab.append({"rola": x["rola"], **o})
     if sztab:
         sz["sztab"] = sztab[:20]
+        if szj:
+            sz.setdefault("zrodlaDod", []).append(szj["zr"])
+    else:
+        BRAKI["sztab"].append(kid)
+    # dane klubu z Wikidanych: nazwa oficjalna (P1448), siedziba (P159), adres (P6375); stadion: adres, kod pocztowy
+    dk = DKL.get(k["qid"], {})
+    no = dk.get("nazwyOficjalne", {})
+    if no:
+        sz["nazwaOficjalna"] = next((no[j] for j in (JEZ_KRAJU.get(k["kraj3"]), "en", "") if j in no), next(iter(no.values())))
+    if dk.get("siedziba") and not re.fullmatch(r"Q\d+", dk["siedziba"]):
+        sz["siedziba"] = dk["siedziba"]
+    if dk.get("adres"):
+        sz["adres"] = dk["adres"]
+    sd = dk.get("stadiony", {}).get(stq) if stq else None
+    sd = sd or (next(iter(dk.get("stadiony", {}).values())) if len(dk.get("stadiony", {})) == 1 else None)
+    if sd and sd.get("adres"):
+        sz["adresStadionu"] = sd["adres"] + (f", {sd['kod']}" if sd.get("kod") and sd["kod"] not in sd["adres"] else "")
     sz["kity"] = {nr: {a: b for a, b in k["kit"][nr].items() if not a.startswith("_")} for nr in k["kit"]}
     sz["zrodla"] = {"dane": art, "wikidane": f"https://www.wikidata.org/wiki/{k['qid']}",
                     "stroje": [f"https://commons.wikimedia.org/wiki/File:Kit_body{st.get('pattern_b')}.png" for st in k["kit"].values() if st.get("pattern_b")]
@@ -539,6 +584,25 @@ with atom(os.path.join(D, "historia.ts")) as f:
     for kl, h in HIST.items():
         f.write(f"  {json.dumps(kl, ensure_ascii=False)}: " + ts({"h": zw(h["h"]), **({"r": zw(h["r"])} if h.get("r") else {})}) + ",\n")
     f.write("};\n")
+# herby: nazwa w grze (polska z bazy, UEFA, en, uzupełnienia) → klucz oryginalnego herbu (data/herbyObce.ts) — ui/herbZNazwy.ts
+ALIAS_BAZY = {"LVA-rfs": "LVA-rfs-riga", "FRO-h-boltfelag": "FRO-hb-torshavn", "ALB-dinamo-city": "ALB-dinamo-tirana"}
+HN = {}
+for k in L:
+    if k["kraj3"] == "POL":
+        continue
+    kid = MB.get(k["qid"], [None])[0] or f"{k['kraj3']}-{slug(k.get('uefaNazwa') or k['nazwaEn'])}"
+    r = next((x for x in UZUP if x["id"] == kid), None)
+    if not r or not r.get("herb"):
+        continue
+    b = BAZA.get(kid) or BAZA.get(ALIAS_BAZY.get(kid, ""))
+    for nz in ((b[1], b[2]) if b else ()) + (r.get("nazwa"), r.get("nazwaUefa"), k.get("uefaNazwa"), k["nazwaEn"]):
+        if nz and not nz.startswith("http") and nz not in HN:
+            HN[nz] = r["herb"]
+with atom(os.path.join(D, "herby.ts")) as f:
+    f.write("// WYGENEROWANE: scripts/kluby-europejskie/buduj.py — nie edytować ręcznie. Nazwy klubów pucharowych 2026/27 (polska z gry, UEFA,\n"
+            "// angielska) → klucz ORYGINALNEGO herbu z data/herbyObce.ts (agent herbów; klucz „obcy-uefa-<id klubu UEFA>” albo dokładna nazwa\n"
+            "// artykułu). Czytane przez ui/herbZNazwy.ts (indeks herbów obcych) — mały plik, bez obrazów.\n")
+    f.write("export const HERBY_EURO_NAZWY: Record<string, string> = " + json.dumps(HN, ensure_ascii=False, indent=0).replace("\n", " ") + ";\n")
 ot = {kid: v["ot"] for kid, v in OSM.items() if v.get("ot")}
 with atom(os.path.join(D, "otoczenie.ts")) as f:
     f.write("// Otoczenie stadionów klubów europejskich z OpenStreetMap (© autorzy OpenStreetMap, ODbL) — ten sam format binarny co\n"
