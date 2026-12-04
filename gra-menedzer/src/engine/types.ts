@@ -660,6 +660,7 @@ export interface StanGry {
   rekordy?: Rekordy; // rekordy klubu (najlepsze miejsce, punkty, król strzelców, największa wygrana)
   testRynek?: string[]; // pula kandydatów na testy (niższe ligi) — do przeglądania w oknie transferowym
   sztabWolni?: Pracownik[]; // rynek wolnych specjalistów sztabu (bez klubu) — zatrudniasz stąd, odchodzący tu wracają
+  personel?: import("./generatorSztabu/typy").StanPersonelu; // pełny sztab i personel klubu gracza (generatorSztabu): każda osoba z atrybutami, licencją, umową i smaczkami
   trenerzyWolni?: { imie: string; nazwisko: string; licencja: "C" | "B" | "A" | "PRO"; wiek?: number; historia: { klub: string; od: number; do: number | null }[]; kraj?: string; polski?: number; real?: boolean }[]; // rynek wolnych trenerów (zwolnieni/odeszli) — kluby biorą stąd następców
   sedziowie?: Sedziowie; // kadra sędziowska świata: realna (szczebel centralny) + generowana regionalna (wg PZPN)
   superpuchar?: { sezon: number; zwyciezca: string; przegrany: string; wynik: string }; // ostatni Superpuchar Polski (mistrz vs zdobywca PP)

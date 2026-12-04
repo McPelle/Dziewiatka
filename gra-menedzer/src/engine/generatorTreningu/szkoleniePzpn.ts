@@ -5,7 +5,7 @@
 // Trenerska UEFA (Grassroots C, B, A, Pro, Elite Youth A), certyfikacja szkółek PZPN (brązowy, srebrny, złoty, platynowy).
 import type { StanGry, Zawodnik } from "../types";
 import type { KluczUm } from "../umiejetnosci";
-import { poziomAkademii } from "../sezon";
+import { poziomAkad as poziomAkademii } from "../generatorTalentow/roczniki"; // ten sam wzór co sezon.poziomAkademii — bez importu sezon.ts (akademia importuje ten moduł; unika cyklu)
 
 export interface EtapPzpn {
   kat: string;               // nazwa kategorii

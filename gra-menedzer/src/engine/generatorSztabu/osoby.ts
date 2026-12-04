@@ -70,7 +70,6 @@ export function pensjaRoli(rola: RolaPersonelu, jakosc: number, poziomKlubu: num
   return Math.max(forma === "zaMecz" || forma === "dyzur" ? 50 : 100, Math.round((p * f) / 10) * 10);
 }
 
-const DOP = (n: string) => n; // nazwa klubu w dopełniaczu bywa nieregularna — w tekstach używamy formy „w klubie”
 
 /** Smaczki osoby (deterministyczne z klucza). */
 function smaczkiOsoby(rola: RolaPersonelu, c: CzlonekSztabu, los: Los, ctx: KontekstKlubu, sezon: number): Smaczek[] {
@@ -103,7 +102,7 @@ function smaczkiOsoby(rola: RolaPersonelu, c: CzlonekSztabu, los: Los, ctx: Kont
   if (rola === "analityk" && los.szansa(0.35)) out.push({ kod: "noce", opis: "Klipy rywala montuje nocami — odprawa ma być „na wczoraj”." });
   if (rola === "lekarz") {
     if ((c.atr.ostr ?? 10) >= 14) out.push({ kod: "saper", opis: "Ostrożny jak saper — nikogo nie wypuści na boisko za wcześnie, choćby trener prosił." });
-    if (ctx.poziom >= 3 && los.szansa(0.5)) out.push({ kod: "sor", opis: `Na co dzień dyżuruje na SOR-ze w ${ctx.miasto === c.nazwisko ? "mieście" : "szpitalu powiatowym"} — na mecze przychodzi prosto po nocce.` });
+    if (ctx.poziom >= 3 && los.szansa(0.5)) out.push({ kod: "sor", opis: "Na co dzień dyżuruje na SOR-ze w szpitalu powiatowym — na mecze przychodzi prosto po nocce." });
   }
   if (rola === "greenkeeper") out.push(los.z([
     { kod: "linijka", opis: "Wysokość trawy mierzy linijką: 26 mm na mecz, ani milimetra więcej." },
@@ -184,7 +183,6 @@ export function zPracownika(s: StanGry, ctx: KontekstKlubu, rola: RolaPersonelu,
   if (c.byly?.legenda) { c.byly = undefined; c.smaczki = c.smaczki.filter((x) => x.kod !== "wierny"); }
   // atrybuty dopasowane do gwiazdek etatu (spójność z dotychczasowymi efektami)
   for (let i = 0; i < 6 && poziomZAtr(c.atr) !== p.poziom; i++) { const d = p.poziom > poziomZAtr(c.atr) ? 1 : -1; for (const k of Object.keys(c.atr)) c.atr[k] = cl(c.atr[k] + d, 1, 20); }
-  c.rdzen = p.rola;
   return c;
 }
 
@@ -197,4 +195,3 @@ export function zOsobyKlubu(s: StanGry, ctx: KontekstKlubu, rola: RolaPersonelu,
   c.smaczki = smaczkiOsoby(rola, c, new Los("sztab-sm", o.id), ctx, s.sezon);
   return c;
 }
-export { DOP };
