@@ -89,7 +89,7 @@ export function naborUlicy(s: StanGry): void {
   const aN = poziomAkad(k) / 5;
   if (!szansa((0.04 + aN * 0.08) * mnoznikNaboru(s))) return; // ~5–12%/tydz. zależnie od akademii; UKS-y partnerskie, składka, certyfikat
   const z = adept(s, k);
-  poNaborzeAkademii(s, z); // korekta efektu daty urodzenia (polityka akademii)
+  if (!poNaborzeAkademii(s, z)) { delete s.zawodnicy[z.id]; return; } // efekt daty urodzenia: drobny, późno urodzony odpada na testach (chyba że akademia ocenia wg wieku biologicznego)
   k.juniorzy.push(z.id);
   wiadomosc(s, komunikatOdkrycia(s, z)); // kanał: turniej, polecenie trenera szkolnego, orlik, UKS…
 }

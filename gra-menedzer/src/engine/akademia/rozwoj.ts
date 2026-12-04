@@ -26,7 +26,7 @@ export function skladnikiRozwoju(s: StanGry, z: Zawodnik, st: StanAkademii | und
   if (g) out.push({ nazwa: `certyfikat PZPN (${"★".repeat(g)})`, wplyw: g * 0.02 });
   const leg = legendaAkademii(st);
   if (leg && z.wiek <= 16) out.push({ nazwa: `trener ${imieINazwisko(leg)} (szkolił tu pokolenia)`, wplyw: 0.05 });
-  const mor = ((z.morale ?? 60) - 60) / 400;
+  const mor = Math.max(-0.05, Math.min(0.05, ((z.morale ?? 60) - 60) / 600));
   if (Math.abs(mor) >= 0.02) out.push({ nazwa: mor > 0 ? "dobre samopoczucie" : "słabe morale", wplyw: Math.round(mor * 100) / 100 });
   const sz = szkolaJuniora(s, z, st);
   if (sz.typ === "sms") out.push({ nazwa: "szkoła mistrzostwa sportowego (plan lekcji pod treningi)", wplyw: 0.04 });
@@ -41,7 +41,7 @@ export function skladnikiRozwoju(s: StanGry, z: Zawodnik, st: StanAkademii | und
 
 /** Mnożnik rozwoju juniora z akademii (0,7–1,3). */
 export function mnoznikAkademii(s: StanGry, z: Zawodnik, st: StanAkademii | undefined, miesiac: number): number {
-  if (st?.wzrostowe?.[z.id]) return 0.35; // kontuzja wzrostowa — tylko rehabilitacja
+  const wz = st?.wzrostowe?.[z.id]; if (wz && wz[1] > st!.tyg) return 0.35; // kontuzja wzrostowa — tylko rehabilitacja
   const m = 1 + skladnikiRozwoju(s, z, st, miesiac).reduce((a, x) => a + x.wplyw, 0);
   return Math.max(0.7, Math.min(1.3, m));
 }

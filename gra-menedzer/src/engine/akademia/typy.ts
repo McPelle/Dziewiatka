@@ -16,6 +16,7 @@ export interface AgentJuniora {
   od: number;           // licznik tygodni akademii, od którego krąży
   presja: number;       // 0..100 — jak blisko jest „wyciągnięcia” chłopaka
   klub?: string;        // klub, który stoi za agentem (nazwa)
+  zagr?: string;        // albo akademia za granicą („z niemieckiej Bundesligi”)
 }
 
 /** Osoba akademii przechowywana w zapisie (legendarny trener juniorów, gdy klub nie ma go w „życiu klubu”). */

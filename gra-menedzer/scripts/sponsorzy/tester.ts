@@ -11,13 +11,13 @@
 import "../testy-gry/srodowisko";
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import { nowaGra } from "../../src/engine/swiat";
-import { rozpocznijKariere } from "../../src/engine/sezon";
+import { nowySezon, rozpocznijKariere } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
 import { nazwaPodejrzana } from "../../src/engine/poprawkiGracza/nazwySponsorow";
 import { umowyKlubu } from "../../src/engine/generatorReklamStroju/sponsorzyKlubu";
 import {
   migrujSponsoring, negocjuj, podpiszOferte, podsumowanieSponsorow, szukajPartnerow, stanSponsoringu, widelki, szczebelKlubu, dzialanieObslugi, rozstrzygnijSprawe,
-  konfliktyOferty, przepisyReklam, ocenaPrawna, NAZWA_SZCZEBLA,
+  konfliktyOferty, przepisyReklam, ocenaPrawna, NAZWA_SZCZEBLA, satysfakcjaSkladniki,
 } from "../../src/engine/generatorSponsorow";
 import { generujOferte } from "../../src/engine/generatorSponsorow/oferty";
 import { branzaZNazwy } from "../../src/engine/generatorSponsorow/oferty";
@@ -63,6 +63,7 @@ function kariera(poziom: number) {
   const sezonStart = s.sezon;
   let dzien = 0;
   while (s.sezon < sezonStart + SEZONY && dzien++ < 400 * SEZONY) {
+    if (s.koniecSezonu) { nowySezon(s); continue; }
     dalejDzien(s);
     if (s.zwolniony) { log("  (zwolniony — koniec)"); break; }
     const st = stanSponsoringu(s); const sz = szczebelKlubu(s);
@@ -103,6 +104,7 @@ function kariera(poziom: number) {
   if (st.raporty[0]) { const r = st.raporty[0]; log(`  raport ${r.klucz}: ` + r.pozycje.slice(0, 4).map((x) => `${x.nazwa} ekw. ${zl(x.ekwiwalent)} vs ${zl(x.kwota)}/mies.`).join("; ")); }
   for (const h of st.historia.slice(0, 4)) log(`  historia: ${h.nazwa} (${h.typ}) ${h.od}–${h.do}: ${h.powod}`);
   for (const t of st.dziennik.slice(0, 6)) log(`  › ${t.tekst.slice(0, 170)}`);
+  for (const sp of s.sponsorzy.filter((x) => x.sezonDo >= s.sezon).slice(0, 3)) { const c = satysfakcjaSkladniki(s, sp); log(`  satysfakcja ${sp.nazwa}: ${Math.round(sp.umowa?.satysfakcja ?? 0)} → cel ${c.cel} (${c.skladniki.map(([a, b]) => `${a} ${b > 0 ? "+" : ""}${b}`).join(", ")})`); }
   // DNA
   const dna = st.osoby.map((o) => o.dna); sprawdz(new Set(dna).size === dna.length && dna.every((x) => typeof x === "number"), `osoby sponsorów (${dna.length}) mają unikalne DNA`);
   ost.push(`${liga.nazwa}: ${podpisane} umów, sat ${p.sat}`);

@@ -46,16 +46,18 @@ export function finanseAkademii(s: StanGry, st: StanAkademii): FinanseAkademii {
   const skladkaTypowa = typowaSkladka(p, duzeMiasto(k));
   const skladka = st.polityka.skladka;
   const placacy = Math.round(dzieci * (skladka > skladkaTypowa * 1.3 ? 0.78 : 0.86)); // część rodzin zwolniona (rodzeństwo, trudna sytuacja)
-  const wplywySkladek = okr(Math.min(koszt * 0.85, placacy * skladka * 10));
+  const wplywySkladek = okr(placacy * skladka * 10);
+  const pozaBudzetem = wplywySkladek > koszt * 0.85; // niżej składki idą wprost na trenerów grup i wynajem orlika (UKS / sekcja)
   const cert = dotacjaCertyfikatu(s, st);
   const g = gminaKlubu(k.miasto);
   const przychody: PozycjaAkad[] = [
-    { nazwa: "Składki rodziców", kwota: wplywySkladek, opis: skladka > 0 ? `${skladka} zł miesięcznie × ${placacy} płacących, 10 miesięcy` : "szkolenie bezpłatne — klub pokrywa całość" },
+    { nazwa: "Składki rodziców", kwota: wplywySkladek, opis: skladka > 0 ? `${skladka} zł miesięcznie × ${placacy} płacących, 10 miesięcy${pozaBudzetem ? " — większość idzie prosto na trenerów grup i wynajem orlika, poza kasą klubu" : ""}` : "szkolenie bezpłatne — klub pokrywa całość" },
     { nazwa: "Program Certyfikacji (drużyny dziecięce)", kwota: cert.kwota, opis: cert.kwota ? `${cert.druzyny} drużyn × stawka poziomu; wkład własny ${cert.wklad.toLocaleString("pl-PL")} zł` : "brak certyfikatu z dotacją" },
     { nazwa: `Dotacja celowa — ${samorzadNazwa(g)}`, kwota: okr(Math.min(koszt * 0.25, 1500 + g.tys * (p <= 4 ? 220 : 120))), opis: "konkurs na szkolenie dzieci i młodzieży (w planie budżetu klubu)" },
   ];
   // saldo decyzji gracza względem typowej składki (płynie co miesiąc do kasy — dodatkowe wobec planu budżetu)
-  const saldoPolityki = okr((skladka - skladkaTypowa) * placacy * 10);
+  const limit = koszt * 0.5 + 2000; // większość różnicy i tak zostaje w grupach (trenerzy, sprzęt) — do kasy klubu trafia część
+  const saldoPolityki = okr(Math.max(-limit, Math.min(limit, (skladka - skladkaTypowa) * placacy * 10 * 0.6)));
   return { koszt, pozycjeKosztow, przychody, dzieci, skladka, skladkaTypowa, saldoPolityki };
 }
 

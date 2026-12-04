@@ -9,9 +9,11 @@ import { indeksTalentow, losT, wez } from "../generatorTalentow/pochodzenie";
 import { km, polozenieKlubu } from "../generatorKarier/miejsca";
 import { kategoriaZawodnika, etykietaKategorii, statusMlodego } from "../generatorTalentow/kategorie";
 import type { Klub, StanGry, Zawodnik } from "../types";
-import { SZKOLY, type TypSzkoly } from "./realia";
+import type { TypSzkoly } from "./realia";
 import type { StanAkademii } from "./typy";
-import { imieINazwisko } from "../odmiana";
+import { dopKlubu, imieINazwisko } from "../odmiana";
+import { wMiejscowosci } from "../generatorKarier/miejsca";
+import { odm } from "../losuj";
 
 const R = (z: Zawodnik, klucz: string) => losT(ziarnoZawodnika(z), `akad:${klucz}`);
 const klamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -50,27 +52,44 @@ export function wiekBiologiczny(z: Zawodnik): WiekBio {
 
 // ————————————————————————————— testy motoryczne —————————————————————————————
 export interface WynikTestu { nazwa: string; wynik: string; centyl: number; lepiejWiecej: boolean }
-/** Bateria testów motorycznych (jak w akademiach i kadrach wojewódzkich): sprint 5 i 30 m, skok w dal z miejsca, Yo-Yo IR1, slalom z piłką. */
-export function testyMotoryczne(z: Zawodnik): WynikTestu[] {
+type KluczFiz = "szyb" | "przysp" | "wytrz" | "sila" | "zwin" | "dryb";
+export type NormaFiz = Record<KluczFiz, number>;
+const KLUCZE_FIZ: KluczFiz[] = ["szyb", "przysp", "wytrz", "sila", "zwin", "dryb"];
+/** Norma akademii: średnie cech motorycznych juniorów klubu w wieku ±1 rok (centyle „wobec rocznika w akademii”). */
+export function normaAkademii(s: StanGry, z: Zawodnik): NormaFiz {
+  const k = z.klubId ? s.kluby[z.klubId] : undefined;
+  const grupa = (k?.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((x): x is Zawodnik => !!x && Math.abs(x.wiek - z.wiek) <= 1);
+  const lista = grupa.length >= 3 ? grupa : [z];
+  const n = Object.fromEntries(KLUCZE_FIZ.map((kk) => [kk, lista.reduce((a, x) => a + um(x, kk), 0) / lista.length])) as NormaFiz;
+  return n;
+}
+/** Bateria testów motorycznych (jak w akademiach i kadrach wojewódzkich): sprint 5 i 30 m, skok w dal z miejsca, Yo-Yo IR1,
+ *  slalom z piłką. Wynik bezwzględny zależy od cech i dojrzałości (amatorzy są wolniejsi), centyl — od normy rocznika w akademii. */
+export function testyMotoryczne(z: Zawodnik, norma?: NormaFiz): WynikTestu[] {
   const r = R(z, `testy${z.wiek}`);
   const bio = wiekBiologiczny(z);
-  const dojrz = klamp(bio.biologiczny - 13, 0, 6); // efekt dojrzałości (siła, moc)
-  const sz = um(z, "szyb"), pr = um(z, "przysp"), wy = um(z, "wytrz"), si = um(z, "sila"), zw = um(z, "zwin"), dr = um(z, "dryb");
-  const szum = () => (r() - 0.5);
-  const sprint5 = 1.32 - dojrz * 0.025 - (pr - 50) * 0.0035 + szum() * 0.04;
-  const sprint30 = 5.05 - dojrz * 0.13 - (sz - 50) * 0.011 + szum() * 0.08;
-  const skok = 1.85 + dojrz * 0.075 + (si + pr - 100) * 0.0028 + szum() * 0.06;
-  const yoyo = 640 + dojrz * 170 + (wy - 50) * 22 + szum() * 120;
-  const slalom = 13.4 - dojrz * 0.25 - (dr + zw - 100) * 0.018 + szum() * 0.3;
-  // centyl wobec rocznika (te same wzory dla „średniego” zawodnika w tym wieku metrykalnym)
-  const cen = (v: number, sr: number, sd: number, wiecej: boolean) => klamp(Math.round(50 + ((wiecej ? v - sr : sr - v) / sd) * 30), 1, 99);
-  const d0 = klamp(z.wiek + 0.5 - 13, 0, 6);
+  const szum = [0, 0, 0, 0, 0].map(() => r() - 0.5);
+  const wyniki = (c: NormaFiz, dojrz: number, zSzumem: boolean) => {
+    const sz = (k: KluczFiz) => (c[k] - 55) * 0.6; // skala cech gry → różnice w testach (łagodnie)
+    const q = (i: number) => (zSzumem ? szum[i] : 0);
+    return [
+      1.30 - dojrz * 0.025 - sz("przysp") * 0.0035 + q(0) * 0.04,
+      4.95 - dojrz * 0.13 - sz("szyb") * 0.011 + q(1) * 0.08,
+      1.88 + dojrz * 0.075 + (sz("sila") + sz("przysp")) * 0.0028 + q(2) * 0.06,
+      700 + dojrz * 170 + sz("wytrz") * 22 + q(3) * 120,
+      13.2 - dojrz * 0.25 - (sz("dryb") + sz("zwin")) * 0.018 + q(4) * 0.3,
+    ];
+  };
+  const wlasne = Object.fromEntries(KLUCZE_FIZ.map((kk) => [kk, um(z, kk)])) as NormaFiz;
+  const v = wyniki(wlasne, klamp(bio.biologiczny - 13, 0, 6), true);
+  const n = wyniki(norma ?? wlasne, klamp(z.wiek + 0.5 - 13, 0, 6), false);
+  const cen = (i: number, sd: number, wiecej: boolean) => klamp(Math.round(50 + ((wiecej ? v[i] - n[i] : n[i] - v[i]) / sd) * 30), 1, 99);
   return [
-    { nazwa: "Sprint 5 m", wynik: `${f2(sprint5)} s`, centyl: cen(sprint5, 1.32 - d0 * 0.025, 0.06, false), lepiejWiecej: false },
-    { nazwa: "Sprint 30 m", wynik: `${f2(sprint30)} s`, centyl: cen(sprint30, 5.05 - d0 * 0.13, 0.2, false), lepiejWiecej: false },
-    { nazwa: "Skok w dal z miejsca", wynik: `${f2(skok)} m`, centyl: cen(skok, 1.85 + d0 * 0.075, 0.12, true), lepiejWiecej: true },
-    { nazwa: "Yo-Yo IR1", wynik: `${Math.max(120, Math.round(yoyo / 40) * 40)} m`, centyl: cen(yoyo, 640 + d0 * 170, 260, true), lepiejWiecej: true },
-    { nazwa: "Slalom z piłką", wynik: `${f1(slalom)} s`, centyl: cen(slalom, 13.4 - d0 * 0.25, 0.7, false), lepiejWiecej: false },
+    { nazwa: "Sprint 5 m", wynik: `${f2(v[0])} s`, centyl: cen(0, 0.06, false), lepiejWiecej: false },
+    { nazwa: "Sprint 30 m", wynik: `${f2(v[1])} s`, centyl: cen(1, 0.2, false), lepiejWiecej: false },
+    { nazwa: "Skok w dal z miejsca", wynik: `${f2(v[2])} m`, centyl: cen(2, 0.12, true), lepiejWiecej: true },
+    { nazwa: "Yo-Yo IR1", wynik: `${Math.max(160, Math.round(v[3] / 40) * 40)} m`, centyl: cen(3, 260, true), lepiejWiecej: true },
+    { nazwa: "Slalom z piłką", wynik: `${f1(v[4])} s`, centyl: cen(4, 0.7, false), lepiejWiecej: false },
   ];
 }
 
@@ -89,8 +108,8 @@ export function szkolaJuniora(s: StanGry, z: Zawodnik, st?: StanAkademii): Szkol
   const miasto = k?.miasto ?? z.tal?.m ?? "";
   const nr = 1 + Math.floor(r() * (miasto.length > 8 ? 9 : 4));
   const patron = wez(r, ["im. Jana Pawła II", "im. Mikołaja Kopernika", "im. Adama Mickiewicza", "im. Tadeusza Kościuszki", "im. Marii Konopnickiej", "im. Henryka Sienkiewicza", "im. Polskich Olimpijczyków", "im. Kazimierza Górskiego", "im. Bolesława Chrobrego"]);
-  const nazwa = typ === "sms" ? `Szkoła Mistrzostwa Sportowego ${k ? `przy ${k.nazwa}` : ""}`.trim()
-    : typ === "sp" ? `Szkoła Podstawowa nr ${nr} ${patron}${z.tal?.m && z.tal.m !== miasto ? ` w ${z.tal.m}` : ""}`
+  const nazwa = typ === "sms" ? `Szkoła Mistrzostwa Sportowego${k ? ` — klasy piłkarskie ${dopKlubu(k.nazwa)}` : ""}`
+    : typ === "sp" ? `Szkoła Podstawowa nr ${nr} ${patron}${z.tal?.m && z.tal.m !== miasto ? ` ${wMiejscowosci(z.tal.m)}` : ""}`
     : typ === "lo" ? `${["I", "II", "III", "IV", "V"][nr % 5]} Liceum Ogólnokształcące ${patron}`
     : typ === "tech" ? `Technikum nr ${nr} (${wez(r, ["informatyk", "mechatronik", "technik logistyk", "technik budownictwa", "technik żywienia", "technik ekonomista"])})`
     : `Branżowa Szkoła I stopnia nr ${nr} (${wez(r, ["mechanik pojazdów", "elektryk", "stolarz", "kucharz"])})`;
@@ -106,20 +125,21 @@ export function szkolaJuniora(s: StanGry, z: Zawodnik, st?: StanAkademii): Szkol
   if ((typ === "lo" || typ === "sms" || typ === "tech") && z.wiek >= wiekMatury) {
     const rok = s.sezon + 1 - (z.wiek - wiekMatury);
     const rm = losT(haszDna(`${ziarnoZawodnika(z)}|matura`), "m");
-    const proc = Math.round(klamp((srednia - 2) * 22 + (rm() - 0.5) * 30, 12, 98));
-    const zdana = proc >= 30 || rm() < 0.4;
+    const proc = Math.round(klamp((srednia - 2) * 24 + 16 + (rm() - 0.5) * 26, 14, 96));
+    const zdana = proc >= 30; // próg zdania matury: 30% z każdego przedmiotu obowiązkowego
     matura = { rok, zdana, wynik: zdana ? `zdana — średnio ${proc}% z przedmiotów obowiązkowych` : `poprawka w sierpniu (matematyka ${Math.round(18 + rm() * 11)}%)` };
   }
   const uwaga = srednia >= 4.75 ? "świadectwo z czerwonym paskiem — wzór dla rocznika" : srednia >= 4 ? "radzi sobie dobrze, godzi naukę z treningami"
     : srednia >= 3.2 ? "przeciętnie — przy obozach i wyjazdach zaległości rosną" : "zagrożony z kilku przedmiotów — rodzice grożą przerwą od piłki";
-  return { typ, nazwa: SZKOLY[typ] === nazwa ? nazwa : nazwa, klasa, srednia, zachowanie, matura, uwaga };
+  return { typ, nazwa, klasa, srednia, zachowanie, matura, uwaga };
 }
 
 // ————————————————————————————— rodzice —————————————————————————————
 export interface RodzinaJuniora { ojciec: { imie: string; nazwisko: string; dna: number; zawod: string }; matka: { imie: string; nazwisko: string; dna: number; zawod: string }; typ: string; opis: string; wplyw: number; dojazd: string; km: number; internat: boolean }
 const IM_OJ = ["Tomasz", "Krzysztof", "Piotr", "Marcin", "Paweł", "Michał", "Grzegorz", "Dariusz", "Robert", "Rafał", "Łukasz", "Adam", "Jacek", "Sebastian", "Mariusz", "Artur", "Wojciech", "Marek"];
 const IM_MA = ["Anna", "Agnieszka", "Katarzyna", "Monika", "Magdalena", "Joanna", "Justyna", "Ewa", "Beata", "Aleksandra", "Karolina", "Marta", "Dorota", "Sylwia", "Iwona", "Małgorzata"];
-const ZAWODY = ["kierowca zawodowy", "nauczycielka", "pielęgniarka", "elektryk", "księgowa", "mechanik", "rolnik", "informatyk", "sprzedawca", "policjant", "budowlaniec", "fryzjerka", "urzędniczka", "magazynier", "ratownik medyczny", "przedsiębiorca (mała firma)", "pracuje za granicą"];
+const ZAWODY_OJ = ["kierowca zawodowy", "elektryk", "mechanik", "rolnik", "informatyk", "sprzedawca", "policjant", "budowlaniec", "magazynier", "ratownik medyczny", "przedsiębiorca (mała firma)", "nauczyciel WF", "operator maszyn", "strażak"];
+const ZAWODY_MA = ["nauczycielka", "pielęgniarka", "księgowa", "fryzjerka", "urzędniczka", "sprzedawczyni", "farmaceutka", "kosmetyczka", "informatyczka", "położna", "prowadzi sklep", "kucharka", "pracownica biura rachunkowego", "przedszkolanka"];
 const TYPY_RODZICOW: [string, string, number][] = [
   ["wspierający", "wożą na każdy trening, nie wtrącają się w skład — najlepsze, co może spotkać trenera", 2],
   ["ambitny ojciec", "ojciec krzyczy z trybun podpowiedzi sprzeczne z trenerem i co tydzień pyta, czemu syn nie gra w podstawie", -2],
@@ -134,8 +154,8 @@ export function rodzinaJuniora(s: StanGry, z: Zawodnik, st?: StanAkademii): Rodz
   const nazwisko = z.nazwisko;
   const nazwiskoM = /ski$|cki$|dzki$/.test(nazwisko) ? nazwisko.replace(/i$/, "a") : nazwisko;
   const [typ, opis, wplyw] = wez(r, TYPY_RODZICOW);
-  const ojciec = { imie: wez(r, IM_OJ), nazwisko, dna: haszDna(`rodzic:${z.id}:ojciec`), zawod: typ === "rodzice za granicą" ? "pracuje za granicą" : typ === "były piłkarz" ? "były piłkarz, dziś " + wez(r, ["kierowca", "mechanik", "przedsiębiorca"]) : wez(r, ZAWODY.filter((x) => !/czka|ka$|wa$|rka$/.test(x))) };
-  const matka = { imie: wez(r, IM_MA), nazwisko: nazwiskoM, dna: haszDna(`rodzic:${z.id}:matka`), zawod: typ === "rodzice za granicą" ? "pracuje za granicą" : wez(r, ZAWODY) };
+  const ojciec = { imie: wez(r, IM_OJ), nazwisko, dna: haszDna(`rodzic:${z.id}:ojciec`), zawod: typ === "rodzice za granicą" ? "pracuje za granicą" : typ === "były piłkarz" ? "były piłkarz, dziś " + wez(r, ["kierowca", "mechanik", "przedsiębiorca"]) : wez(r, ZAWODY_OJ) };
+  const matka = { imie: wez(r, IM_MA), nazwisko: nazwiskoM, dna: haszDna(`rodzic:${z.id}:matka`), zawod: typ === "rodzice za granicą" ? "pracuje za granicą" : wez(r, ZAWODY_MA) };
   // dojazd z miejscowości rodzinnej
   const k = z.klubId ? s.kluby[z.klubId] : undefined;
   let odl = 0;
@@ -165,11 +185,11 @@ export function sciezkaRozwoju(s: StanGry, z: Zawodnik, st?: StanAkademii): Etap
   const out: EtapSciezki[] = [];
   const kat = kategoriaZawodnika(s, z);
   out.push({ ikona: "⚽", tytul: "Pierwsze treningi", opis: t?.sz ? `${t.sz}${t.m ? ` (${t.m})` : ""}` : "podwórko i orlik", stan: "zrobione" });
-  if (t) out.push({ ikona: "🎓", tytul: `Akademia ${z.wychowanek ?? moj?.nazwa ?? ""}`.trim(), opis: `od ${lata(t.s0)} (${t.w0} l.)`, stan: wAkademii ? "teraz" : "zrobione" });
+  if (t) out.push({ ikona: "🎓", tytul: `Szkolenie w klubie ${z.wychowanek ?? moj?.nazwa ?? ""}`.trim(), opis: `od ${lata(t.s0)} (${t.w0} l.)`, stan: wAkademii ? "teraz" : "zrobione" });
   const kw = e("kw");
   out.push({ ikona: "🎽", tytul: "Kadra wojewódzka", opis: kw ? `powołanie ${kw[2] ?? ""} w sezonie ${lata(kw[0])}` : z.wiek <= 15 ? "selekcja do kadr U-13 – U-15" : "bez powołania", stan: kw ? "zrobione" : z.wiek <= 15 ? "przed" : "zrobione" });
   const jun = z.jun && z.jun.m > 0;
-  out.push({ ikona: "🏆", tytul: "Rozgrywki juniorów", opis: jun ? `${z.jun!.kat === "U19" ? "U-19" : "U-17"}: ${z.jun!.m} meczów, ${z.jun!.g} goli w sezonie` : wAkademii ? `${etykietaKategorii(kat)}` : "—", stan: wAkademii ? "teraz" : "zrobione" });
+  out.push({ ikona: "🏆", tytul: "Rozgrywki juniorów", opis: jun ? `${z.jun!.kat === "U19" ? "U-19" : "U-17"}: ${z.jun!.m} ${odm(z.jun!.m, "mecz", "mecze", "meczów")}, ${z.jun!.g} ${odm(z.jun!.g, "gol", "gole", "goli")} w sezonie` : wAkademii ? `${etykietaKategorii(kat)}` : "—", stan: wAkademii ? "teraz" : "zrobione" });
   const um_ = st?.umowy[z.id];
   out.push({ ikona: "✍️", tytul: "Umowa z klubem", opis: um_ ? (um_.typ === "zawodowa" ? `pierwszy kontrakt zawodowy do ${um_.do}` : `umowa szkoleniowa do ${um_.do}`) : z.wiek >= 16 && wAkademii ? "czeka na pierwszy kontrakt" : "—", stan: um_ ? "zrobione" : wAkademii && z.wiek >= 16 ? "teraz" : "przed" });
   if (z.juniorMacierzysty || z.wypozyczenieDo != null) out.push({ ikona: "🧳", tytul: "Wypożyczenie po minuty", opis: k ? `gra w ${k.nazwa}` : "w seniorach niższej ligi", stan: "teraz" });
@@ -194,10 +214,10 @@ export function kartaWychowanka(s: StanGry, z: Zawodnik, st?: StanAkademii): Kar
   const ag = st?.agenci.find((a) => a.zid === z.id);
   return {
     naglowek: `${imieINazwisko(z)} · rocznik ${sm.rocznik} · ${etykietaKategorii(sm.kategoria)}`,
-    status: sm.opis, bio, kwartal: kwartalUrodzenia(s, z), testy: testyMotoryczne(z), szkola: szkolaJuniora(s, z, st), rodzina: rodzinaJuniora(s, z, st),
+    status: sm.opis, bio, kwartal: kwartalUrodzenia(s, z), testy: testyMotoryczne(z, normaAkademii(s, z)), szkola: szkolaJuniora(s, z, st), rodzina: rodzinaJuniora(s, z, st),
     sciezka: sciezkaRozwoju(s, z, st),
     umowa: u ? { typ: u.typ, opis: u.typ === "zawodowa" ? `Pierwszy kontrakt zawodowy ${u.od}–${u.do}${u.stypendium ? `, ${u.stypendium.toLocaleString("pl-PL")} zł miesięcznie` : ""}` : `Umowa szkoleniowa z rodzicami ${u.od}–${u.do} (bez wynagrodzenia)` } : undefined,
-    agent: ag ? { kto: `${ag.imie} ${ag.nazwisko}`, presja: Math.round(ag.presja), klub: ag.klub } : undefined,
+    agent: ag ? { kto: `${ag.imie} ${ag.nazwisko}`, presja: Math.round(ag.presja), klub: ag.klub ?? (ag.zagr ? `akademia klubu ${ag.zagr}` : undefined) } : undefined,
   };
 }
 

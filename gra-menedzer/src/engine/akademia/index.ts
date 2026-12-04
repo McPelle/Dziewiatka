@@ -22,7 +22,7 @@ export { NAZWA_CERT, GWIAZDKI_CERT, KOLEJNOSC_CERT, WYMAGANIA_CERT, KWOTA_NA_DRU
 export { druzynyDzieciece, ocenaCertyfikatu, dotacjaCertyfikatu, zlozWniosekCertyfikatu, type DruzynaDziecieca, type OcenaCert } from "./certyfikacja";
 export { finanseAkademii, dzieciWSzkoleniu, type FinanseAkademii } from "./finanse";
 export { podpiszUmoweSzkoleniowa, podpiszPierwszyKontrakt, rozmowaZRodzicami, maKontraktAkademii, type FunkcjaEkwiwalentu } from "./umowy";
-export { kartaWychowanka, sciezkaRozwoju, szkolaJuniora, rodzinaJuniora, testyMotoryczne, wiekBiologiczny, kwartalUrodzenia, rozkladRae, wychowankowieKlubu, type KartaWychowanka, type EtapSciezki } from "./zawodnik";
+export { kartaWychowanka, sciezkaRozwoju, szkolaJuniora, rodzinaJuniora, testyMotoryczne, wiekBiologiczny, kwartalUrodzenia, rozkladRae, wychowankowieKlubu, normaAkademii, type KartaWychowanka, type EtapSciezki } from "./zawodnik";
 export { skladnikiRozwoju, mnoznikAkademii, zarejestrujWplywSztabuAkademii, type WplywSztabuAkademii } from "./rozwoj";
 export { tydzienAkademii } from "./tydzien";
 export { sezonAkademii, transferyWychowankow, bilansWychowankow, type ZaleznosciRoku } from "./rok";
@@ -41,14 +41,18 @@ export function mnoznikRozwojuAkademii(s: StanGry, z: Zawodnik, miesiac: number)
   return mnoznikAkademii(s, z, s.akademiaKlubu?.klubId === s.mojKlub ? s.akademiaKlubu : undefined, miesiac);
 }
 
-/** Po przyjęciu adepta (juniorzy.naborUlicy): korekta efektu daty urodzenia — późno urodzeni i późno dojrzewający
- *  nie są skreślani za drobną budowę (trochę wyższy potencjał, wpis do kroniki). */
-export function poNaborzeAkademii(s: StanGry, z: Zawodnik): void {
-  const st = stanAkademii(s); if (!st) return;
-  if (st.polityka.korektaRae && kwartalUrodzenia(s, z) >= 3 && wiekBiologiczny(z).biologiczny < z.wiek + 0.3) {
-    z.potencjal = Math.min(94, z.potencjal + 2);
-    kronika(s, st, "🔎", `${imieINazwisko(z)} (urodzony w ${kwartalUrodzenia(s, z) === 4 ? "IV" : "III"} kwartale, drobniejszy od rówieśników) przyjęty dzięki zasadzie oceniania wg wieku biologicznego — w starym systemie odpadłby na testach siłowych.`, false);
-  }
+/** Po wypatrzeniu adepta (juniorzy.naborUlicy) — efekt daty urodzenia (RAE): bez korekty część drobnych, późno urodzonych
+ *  chłopców odpada na testach siłowo-szybkościowych (zwraca false — nie przyjęty). Z korektą (ocena wg wieku biologicznego)
+ *  zostają, a późno dojrzewający dostają trochę wyższy potencjał. */
+export function poNaborzeAkademii(s: StanGry, z: Zawodnik): boolean {
+  const st = stanAkademii(s); if (!st) return true;
+  const kw = kwartalUrodzenia(s, z);
+  const pozny = kw >= 3 && wiekBiologiczny(z).biologiczny < z.wiek + 0.6;
+  if (!pozny) return true;
+  if (!st.polityka.korektaRae) return Math.random() > (kw === 4 ? 0.45 : 0.3);
+  z.potencjal = Math.min(94, z.potencjal + 2);
+  kronika(s, st, "🔎", `${imieINazwisko(z)} (urodzony w ${kw === 4 ? "IV" : "III"} kwartale, drobniejszy od rówieśników) przyjęty dzięki ocenianiu wg wieku biologicznego — w starym systemie odpadłby na testach siłowych.`, false);
+  return true;
 }
 
 /** Zmiana polityki akademii przez gracza (UI). */

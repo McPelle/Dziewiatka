@@ -3,6 +3,7 @@
 // certyfikatu, obóz letni, zdjęcie roczników, złoty rocznik, jubileusz i pożegnanie legendarnego trenera, odwiedziny
 // wychowanka, który zrobił karierę, transfery wychowanków (udział ze sprzedaży).
 import { haszDna, losDna } from "../dna";
+import { odm } from "../losuj";
 import { transferyKlubu, wpisyTransferow } from "../rejestrTransferow";
 import { rocznikZawodnika } from "../generatorTalentow/kategorie";
 import { dopKlubu, imieINazwisko } from "../odmiana";
@@ -40,11 +41,13 @@ export function sezonAkademii(s: StanGry, dep: ZaleznosciRoku): void {
     k.renoma = Math.min(1, k.renoma + (clj ? 0.01 : 0.003));
     kronika(s, st, clj ? "🥇" : "🏅", clj
       ? `Mistrzostwo Polski juniorów ${u} (${lata(zakonczony)})! Wygrana Centralna Liga Juniorów${kat === "U19" ? " daje miejsce w UEFA Youth League (ścieżka mistrzów krajowych) — juniorzy zagrają z mistrzami innych federacji" : ""}. Medale wręczał przedstawiciel PZPN, a pierwsza drużyna zrobiła szpaler przed meczem.`
-      : `${u} wygrywa ${liga.nazwa} (${lata(zakonczony)}) — ${tab[0].pkt} pkt, bramki ${tab[0].bz}:${tab[0].bs}. Puchar i medale na koniec sezonu, a w nowym — wyższy szczebel rozgrywek juniorskich.`);
+      : `Juniorzy ${u} wygrywają rozgrywki: ${liga.nazwa} (${lata(zakonczony)}) — ${tab[0].pkt} pkt, bramki ${tab[0].bz}:${tab[0].bs}. Puchar i medale na koniec sezonu, a w nowym — wyższy szczebel rozgrywek juniorskich.`);
   }
 
-  // 2) odejścia „wyciągniętych” przez agentów, wygasłe umowy
+  // 2) odejścia „wyciągniętych” przez agentów, wygasłe umowy; porządek po absolwentach (juniorzyNowySezon)
   odejsciaPoSezonie(s, st, dep.ekwiwalent);
+  st.agenci = st.agenci.filter((a) => s.zawodnicy[a.zid] && k.juniorzy?.includes(a.zid));
+  st.wzrostowe = {};
   // 3) ocena roczna certyfikatu
   for (const t of ocenaRocznaCertyfikatu(s, st)) kronika(s, st, "📜", t);
   // 4) nowa księga, obóz letni
@@ -64,7 +67,7 @@ export function sezonAkademii(s: StanGry, dep: ZaleznosciRoku): void {
   if (!st.zdjecia.includes(s.sezon)) {
     st.zdjecia.push(s.sezon); if (st.zdjecia.length > 12) st.zdjecia = st.zdjecia.slice(-12);
     const kap = [...jun].sort((a, b) => (b.wiek - a.wiek) || (b.umiej - a.umiej))[0];
-    kronika(s, st, "📸", `Zdjęcie roczników ${lata(s.sezon)}: ${dzieciWSzkoleniu(k)} dzieci i juniorów, ${druz} drużyn dziecięcych i dwie juniorskie, na trybunie w meczowych strojach${kap ? `; w pierwszym rzędzie kapitan juniorów ${imieINazwisko(kap)}` : ""}. Fotografia zawiśnie w klubowym korytarzu obok poprzednich.`, false);
+    kronika(s, st, "📸", `Zdjęcie roczników ${lata(s.sezon)}: ${dzieciWSzkoleniu(k)} dzieci i juniorów, ${druz} ${odm(druz, "drużyna dziecięca", "drużyny dziecięce", "drużyn dziecięcych")} i dwie juniorskie, na trybunie w meczowych strojach${kap ? `; w pierwszym rzędzie kapitan juniorów ${imieINazwisko(kap)}` : ""}. Fotografia zawiśnie w klubowym korytarzu obok poprzednich.`, false);
   }
   // 6) złoty rocznik
   if (!st.zloty || s.sezon - st.zloty.sezon > 4) {

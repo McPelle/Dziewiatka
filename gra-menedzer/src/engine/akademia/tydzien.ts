@@ -14,7 +14,7 @@ import { tydzienAgentow } from "./umowy";
 import { dotacjaCertyfikatu } from "./certyfikacja";
 import { rodzinaJuniora, szkolaJuniora, wiekBiologiczny } from "./zawodnik";
 import { mnoznikAkademii, treningEtapu } from "./rozwoj";
-import { imieINazwisko } from "../odmiana";
+import { dopOsoby, imieINazwisko } from "../odmiana";
 
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 
@@ -66,8 +66,8 @@ export function tydzienAkademii(s: StanGry): void {
 
 function urazyWzrostowe(s: StanGry, st: StanAkademii, jun: Zawodnik[], r: () => number): void {
   st.wzrostowe ??= {};
-  for (const [id, [, koniec]] of Object.entries(st.wzrostowe)) if (koniec <= st.tyg || !s.zawodnicy[id]) delete st.wzrostowe[id];
-  if (Object.keys(st.wzrostowe).length >= 2) return;
+  for (const id of Object.keys(st.wzrostowe)) if (!s.zawodnicy[id]) delete st.wzrostowe[id];
+  if (Object.values(st.wzrostowe).filter(([, koniec]) => koniec > st.tyg).length >= 2) return; // wpisy zostają do końca sezonu: jeden uraz wzrostowy na zawodnika w sezonie
   for (const z of jun) {
     if (z.kontuzja > 0 || st.wzrostowe[z.id]) continue;
     const bio = wiekBiologiczny(z);
@@ -109,19 +109,19 @@ function rodzice(s: StanGry, st: StanAkademii, jun: Zawodnik[], r: () => number)
   const ro = `${rod.ojciec.imie} ${rod.ojciec.nazwisko}`;
   let t: string;
   switch (rod.typ) {
-    case "ambitny ojciec": t = `${ro}, ojciec ${z.imie}, po meczu juniorów domagał się rozmowy z trenerem: „Mój syn ma grać w podstawie, a nie wchodzić na dziesięć minut”. Koordynator przypomniał o zasadach zachowania rodziców na trybunach.`; z.morale = Math.max(0, (z.morale ?? 60) - 4); break;
+    case "ambitny ojciec": t = `${ro}, ojciec ${dopOsoby(z)}, po meczu juniorów domagał się rozmowy z trenerem: „Mój syn ma grać w podstawie, a nie wchodzić na dziesięć minut”. Koordynator przypomniał o zasadach zachowania rodziców na trybunach.`; z.morale = Math.max(0, (z.morale ?? 60) - 4); break;
     case "nadopiekuńcza mama": t = `${imieINazwisko(rod.matka)} zadzwoniła do koordynatora: ${z.imie} ma kartkówki i na tydzień zostaje w domu. Trener: „Szkoła jest ważna, ale przed derbami rocznika?”`; z.morale = Math.max(0, (z.morale ?? 60) - 2); break;
     case "rodzice za granicą": t = `${imieINazwisko(z)} mieszka z dziadkami — rodzice pracują za granicą. Kierownik grupy załatwił mu dowóz z kolegą z rocznika, żeby nie opuszczał treningów.`; break;
     case "rodzic-działacz": t = `${ro} znów pożyczył firmowego busa na wyjazd rocznika ${z.tal?.r ?? ""} — w podziękowaniu klub zaprosił go na mecz pierwszej drużyny do strefy VIP.`.replace(" rocznika  —", " rocznika —"); z.morale = Math.min(100, (z.morale ?? 60) + 2); break;
-    case "były piłkarz": t = `${ro}, ojciec ${z.imie}, sam grał w okręgówce — po każdym meczu syna robi mu w samochodzie „analizę wideo”. Psycholog akademii poprosił o trochę luzu.`; break;
-    default: t = `Rodzice ${imieINazwisko(z)} przywieźli na trening ${r() < 0.5 ? "ciasto dla całej grupy" : "nowe znaczniki i piłki dla rocznika"} — w szatni akademii takich ludzi szanuje się najbardziej.`; z.morale = Math.min(100, (z.morale ?? 60) + 2);
+    case "były piłkarz": t = `${ro}, ojciec ${dopOsoby(z)}, sam grał w okręgówce — po każdym meczu syna robi mu w samochodzie „analizę wideo”. Psycholog akademii poprosił o trochę luzu.`; break;
+    default: t = `Rodzice ${dopOsoby(z)} przywieźli na trening ${r() < 0.5 ? "ciasto dla całej grupy" : "nowe znaczniki i piłki dla rocznika"} — w szatni akademii takich ludzi szanuje się najbardziej.`; z.morale = Math.min(100, (z.morale ?? 60) + 2);
   }
   kronika(s, st, "👪", t, rod.typ === "ambitny ojciec" || rod.typ === "nadopiekuńcza mama");
 }
 
 /** Puchar im. K. Deyny (U-14) i im. K. Górskiego (U-13): reprezentacja ZPN gracza w grupie makroregionalnej i finał. */
 function pucharKadr(s: StanGry, st: StanAkademii, mies: number): void {
-  const woj = wojKanon(zpnGracza(s).woj) ?? wojKanon(wojKlubu(s.kluby[s.mojKlub]));
+  const woj = wojKanon(wojKlubu(s.kluby[s.mojKlub])) ?? wojKanon(zpnGracza(s).woj);
   if (!woj) return;
   const grupa = GRUPY_KADR.find((g) => g.woj.includes(woj)); if (!grupa) return;
   let p: PucharKadr | undefined = st.puchary.find((x) => x.sezon === s.sezon);
