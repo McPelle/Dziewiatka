@@ -33,11 +33,16 @@ const sprawdz = (ok: boolean, t: string) => { console.log(`${ok ? "  ✔" : "  �
 /** Realne pasma przychodu ze sprzedaży (zł/sezon) wg szczebla — dla klubu średniego. */
 const PASMA: Record<number, [number, number]> = { 1: [1_000_000, 16_000_000], 2: [150_000, 2_000_000], 3: [40_000, 600_000], 4: [12_000, 160_000], 5: [4_000, 50_000], 6: [1_500, 22_000], 7: [500, 10_000], 8: [300, 8_000], 9: [200, 5_000] };
 
-function symuluj(poziom: number) {
+function przygotuj(poziom: number): StanGry {
   const s: StanGry = nowaGra("Tester");
   const lg = s.ligi[poziom - 1];
-  rozpocznijKariere(s, lg.kluby[Math.min(lg.kluby.length - 1, 5)]);
+  rozpocznijKariere(s, lg.kluby[Math.min(lg.kluby.length - 1, Number(arg("klub", "9")))]);
   s.okres = undefined;
+  return s;
+}
+function symuluj(poziom: number, gotowy?: StanGry) {
+  const s: StanGry = gotowy ?? przygotuj(poziom);
+  const lg = s.ligi[poziom - 1];
   const k = s.kluby[s.mojKlub];
   console.log(`\n══════ ${lg.nazwa} — ${k.nazwa} (${k.miasto}), pojemność ${k.pojemnosc}, renoma ${k.renoma.toFixed(2)}, śr. frekwencja ~${Math.round(sredniaFrekwencja(s))} ══════`);
   const kasa0 = k.kasa;
@@ -51,7 +56,7 @@ function symuluj(poziom: number) {
     const m = d.getMonth() + 1;
     if (m === 7 && d.getDate() === 1 && dzien > 0) {
       // koniec sezonu: historia (w 2. sezonie awans), nowy sezon
-      s.historia.push({ sezon: s.sezon, liga: lg.nazwa, miejsce: s.sezon === sezon0 ? 1 : 8, wynik: s.sezon === sezon0 ? "awans" : "utrzymanie" });
+      s.historia.push({ sezon: s.sezon, liga: lg.nazwa, miejsce: s.sezon === sezon0 ? 1 : 8, wynik: s.sezon === sezon0 ? (poziom === 1 ? "mistrz" : "awans") : "utrzymanie" });
       s.sezon++; s.kolejka = 0;
     }
     if (d.getDay() === 6 && (m >= 8 && m <= 11 || m >= 3 && m <= 5)) {
@@ -98,6 +103,7 @@ function symuluj(poziom: number) {
   if (dyn.length) console.log(`  edycje i nowości: ${dyn.join(" · ")}`);
   const nowe = s.wiadomosci.slice(0, Math.max(0, s.wiadomosci.length - wiadomosci0)).map((w) => w.tekst).filter((t) => /Sklep|sklep|koszul|szalik|🛍|📦|🔥|🏷|⭐|🧣|❤️|🕵️|🎪|🚫|🪑|🇵🇱|🧸/.test(t));
   if (POKAZ) for (const t of nowe.slice(0, 14)) console.log(`   › ${t}`);
+  if (POKAZ) for (const p of listaProduktow(s).filter((x) => x.aktywny || x.szt > 0).sort((a, b) => b.przychod - a.przychod).slice(0, 14)) console.log(`   • ${p.nazwa}: ${p.cena} zł${p.przecena ? ` (−${Math.round(p.przecena * 100)}%)` : ""}, koszt ${p.koszt}, sprzedano ${p.szt} (${zl(p.przychod)}), stan ${p.stan}`);
   return s;
 }
 
@@ -143,12 +149,14 @@ console.log("\n=== 3. MIGRACJA STAREGO ZAPISU ===");
 // ——— 4. determinizm ———
 console.log("\n=== 4. DETERMINIZM ===");
 {
-  const a = symulujCicho(5), b = symulujCicho(5);
+  const baza = przygotuj(5);
+  const kopia = JSON.stringify(baza);
+  const a = symulujCicho(5, JSON.parse(kopia)), b = symulujCicho(5, JSON.parse(kopia));
   sprawdz(a === b, `ta sama kariera = ta sama sprzedaż (${zl(a)} vs ${zl(b)})`);
 }
-function symulujCicho(poziom: number): number {
+function symulujCicho(poziom: number, s0: StanGry): number {
   const log = console.log; console.log = () => {};
-  try { const s = symuluj(poziom); return Object.values(stanSklepuKibica(s).sezony).reduce((x, v) => x + v.przychod, 0); } finally { console.log = log; }
+  try { const s = symuluj(poziom, s0); return Object.values(stanSklepuKibica(s).sezony).reduce((x, v) => x + v.przychod, 0); } finally { console.log = log; }
 }
 
 // ——— 5. prawdziwa kariera (opcjonalnie) ———

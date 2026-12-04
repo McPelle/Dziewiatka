@@ -5,7 +5,8 @@
 // pamięć podręczna w RAM + IndexedDB (z limitem). Bez WebGL — portret3d() zwraca null i UI zostaje przy puli portretów.
 import * as THREE from "three";
 import { GLOWA_BIN, GLOWA_META, GLOWA_TEX_A, GLOWA_TEX_B } from "./zasoby/glowa3d";
-import { WLOSY_BIN, WLOSY_META, WLOSY_TEX } from "./zasoby/wlosy3d";
+import { jestStylemKart, kartyWlosow, type KartyWlosow } from "./wlosy/karty"; // fryzury: karty włosów generowane na skórze głowy (v14)
+import { atlasWlosow } from "./wlosy/tekstura";
 import { kluczPortretu, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 import { TK_KOSZULKA_N } from "./zasoby/tkaninyDane";
 import { kolnierzStroju, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy } from "./wzorStroju";
@@ -76,7 +77,7 @@ function liniaWlosow(azDeg: number, p: ParametryTwarzy): number {
   return h * Math.PI / 180 + p.linia * przod + p.zakola * 0.26 * Math.exp(-(((azDeg - 40) / 16) ** 2)) + p.zakola * 0.05 * przod;
 }
 /** Maska włosów w wierzchołku (bez szumu) — do objętości fryzury. */
-function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy): number {
+export function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy): number {
   const qx = x - C[0], qy = y - C[1], qz = z - C[2]; const r = Math.hypot(qx, qy, qz);
   const el = Math.asin(qy / r), az = Math.abs(Math.atan2(qx, qz)) * 180 / Math.PI;
   let m = st(-0.03, 0.03, el - liniaWlosow(az, p));
@@ -411,13 +412,13 @@ void main(){
 `;
 
 const VS_WLOSY = /* glsl */ `
-attribute vec3 aRest; attribute float aD;
-varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying float vD;
-void main(){ vRest = aRest; vUv = uv; vD = aD; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
+attribute vec3 aRest; attribute float aD; attribute vec3 aT;
+varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying float vD; varying vec3 vT;
+void main(){ vRest = aRest; vUv = uv; vD = aD; vT = normalize(mat3(modelMatrix) * aT + vec3(1e-5)); vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
 `;
 const FS_WLOSY = /* glsl */ `
 uniform sampler2D tW; uniform vec3 uKol; uniform float uSiw, uZiarno, uObciecie;
-varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying float vD;
+varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying float vD; varying vec3 vT;
 ${GLSL_SZUM}
 ${GLSL_SWIATLO}
 void main(){
@@ -434,8 +435,14 @@ void main(){
   float nSiw = szum(vec3(vUv * vec2(260.0, 40.0), 3.0 + uZiarno));
   float siwe = clamp(uSiw * 0.85 + (smoothstep(1.0 - uSiw - 0.25, 1.0 - uSiw + 0.25, nSiw) - 0.5) * 0.4 * min(1.0, uSiw * 2.0), 0.0, 1.0);
   k = mix(k, vec3(0.44, 0.435, 0.425) * (0.75 + 0.45 * t.r), siwe);
-  float ao = mix(0.45, 1.0, smoothstep(0.0, 0.022, vD));
-  vec3 kol = swiatloSkory(n, v, k, 0.35, 0.55, ao, 0.0);
+  float ao = mix(0.45, 1.0, smoothstep(0.0, 0.022, vD)) * mix(0.72, 1.0, smoothstep(0.98, 0.7, vUv.y)); // nasady pasm w cieniu
+  vec3 kol = swiatloSkory(n, v, k, 0.1, 0.7, ao, 0.0);
+  // połysk anizotropowy włosa (Kajiya–Kay): pas światła w poprzek pasm — główny (biały, przesunięty ku nasadzie) i wtórny (w kolorze włosa)
+  vec3 T = normalize(vT); vec3 L = normalize(uKlucz); vec3 Hh = normalize(L + v);
+  float jitter = (szum(vec3(vUv * vec2(900.0, 30.0), uZiarno)) - 0.5) * 0.25;
+  float th1 = dot(normalize(T + n * (0.12 + jitter)), Hh), th2 = dot(normalize(T - n * (0.18 - jitter)), Hh);
+  float sw = max(dot(n, L), 0.0) * 0.8 + 0.2;
+  kol += (vec3(0.22) * pow(sqrt(max(0.0, 1.0 - th1 * th1)), 90.0) + k * 1.4 * pow(sqrt(max(0.0, 1.0 - th2 * th2)), 24.0)) * sw * ao * (1.0 - siwe * 0.4);
   gl_FragColor = vec4(tonuj(kol), t.a * zanik);
 }
 `;
@@ -721,7 +728,7 @@ function renderuj(o: OsobaTwarzy, bezStrojuOk = false): string | null {
   // fryzura 3D (karty włosów z alfą) — podąża za morfami głowy przez najbliższy wierzchołek skóry
   for (const f of s.fryzury.values()) f.mesh.visible = false;
   if (p.fryzura3d) {
-    const f = fryzura(s, p.fryzura3d);
+    const f = fryzura(s, p);
     if (f && !f.tex.image) return null; // tekstura fryzury jeszcze się dekoduje — bez niej głowa byłaby łysa/z dziurami
     if (f) {
       const B = d.base, P = s.pos, fp = f.pos, vol = 0.94 + p.ziarno * 0.18;
@@ -790,44 +797,48 @@ function renderZGlowa(gl: WebGLRenderingContext | WebGL2RenderingContext, bezTla
 }
 
 // ————————————————————————————— fryzury 3D —————————————————————————————
+// (v14) karty włosów generowane proceduralnie na skórze głowy (wlosy/karty.ts) z atlasem pasm rysowanym na płótnie (wlosy/tekstura.ts)
+// zamiast gotowych proxy MakeHuman (wlosy3d.ts, ~0,5 MB): miękka linia włosów bez „czepka”, więcej fryzur, 0 bajtów w paczce.
 interface FryzuraSiatka { nV: number; base: Float32Array; pos: Float32Array; sk: Uint16Array; geo: THREE.BufferGeometry; mesh: THREE.Mesh; tex: THREE.Texture }
-let wlosyDane: Map<string, { nV: number; base: Float32Array; uv: Float32Array; idx: Uint16Array; sk: Uint16Array; dist: Float32Array }> | null = null;
-function daneWlosow() {
-  if (wlosyDane) return wlosyDane;
-  wlosyDane = new Map(); const u8 = b64(WLOSY_BIN); const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); let o = 0;
-  for (const st of WLOSY_META as { n: string; nV: number; nT: number; R: number }[]) {
-    const base = new Float32Array(st.nV * 3); for (let i = 0; i < base.length; i++) { base[i] = dv.getInt16(o, true) / 32767 * st.R; o += 2; }
-    const uv = new Float32Array(st.nV * 2); for (let i = 0; i < uv.length; i++) { uv[i] = dv.getUint16(o, true) / 65535; o += 2; }
-    const idx = new Uint16Array(st.nT * 3); for (let i = 0; i < idx.length; i++) { idx[i] = dv.getUint16(o, true); o += 2; }
-    const sk = new Uint16Array(st.nV); for (let i = 0; i < st.nV; i++) { sk[i] = dv.getUint16(o, true); o += 2; }
-    const dist = new Float32Array(st.nV); for (let i = 0; i < st.nV; i++) dist[i] = dv.getUint8(o + i) / 255 * 0.04; o += st.nV + (st.nV % 2);
-    wlosyDane.set(st.n, { nV: st.nV, base, uv, idx, sk, dist });
-  }
-  return wlosyDane;
+const pamiecKart = new Map<string, KartyWlosow>();
+/** Klucz siatki kart: styl + to, co zmienia korzenie (linia włosów, zakola, łysina, gęstość, długość) + ziarno osoby. */
+export function kluczKart(p: ParametryTwarzy, lod = 1): string {
+  return `${p.fryzura3d}|${p.linia.toFixed(3)}|${p.zakola.toFixed(2)}|${p.lysina.toFixed(2)}|${p.gestosc.toFixed(2)}|${p.dlugosc.toFixed(2)}|${p.ziarno.toFixed(4)}|${lod}`;
 }
-function fryzura(s: Silnik, nazwa: string): FryzuraSiatka | null {
-  const f0 = s.fryzury.get(nazwa); if (f0) return f0;
-  const w = daneWlosow().get(nazwa); const url = WLOSY_TEX[nazwa]; if (!w || !url) return null;
+/** Karty fryzury osoby (pamięć podręczna) — portret i modele w scenach 3D (wlosyModelu.ts). null — fryzura malowana. */
+export function kartyOsoby(p: ParametryTwarzy, lod = 1): KartyWlosow | null {
+  if (!jestStylemKart(p.fryzura3d)) return null;
+  const k = kluczKart(p, lod); const z = pamiecKart.get(k); if (z) return z;
+  const d = daneGlowy();
+  const dlug = p.fryzura >= 10 ? 1 : p.fryzura === 7 || p.fryzura === 2 ? 0.75 + p.dlugosc * 0.15 : 1;
+  const w = kartyWlosow({ base: d.base, nBaza: d.nBaza, idx: d.idx, nSk: d.grupy[0][1] }, p.fryzura3d,
+    { maska: (x, y, z) => maskaWlosow(x, y, z, p), ziarno: p.ziarno, gestosc: p.gestosc, dlugosc: dlug, lod });
+  pamiecKart.set(k, w); if (pamiecKart.size > 48) pamiecKart.delete(pamiecKart.keys().next().value as string);
+  return w;
+}
+let texAtlasu: THREE.Texture | null = null;
+/** Tekstura atlasu pasm (wspólna dla portretów). */
+export function teksturaWlosow(): THREE.Texture | null {
+  if (texAtlasu) return texAtlasu;
+  const c = atlasWlosow(); if (!c) return null;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  texAtlasu = t; return t;
+}
+function fryzura(s: Silnik, p: ParametryTwarzy): FryzuraSiatka | null {
+  const k = kluczKart(p); const f0 = s.fryzury.get(k); if (f0) return f0;
+  const w = kartyOsoby(p); const tex = teksturaWlosow(); if (!w || !tex || !w.nV) return null;
   const geo = new THREE.BufferGeometry(); const pos = new Float32Array(w.base);
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute("uv", new THREE.BufferAttribute(w.uv, 2));
-  geo.setAttribute("aRest", new THREE.BufferAttribute(w.base, 3)); geo.setAttribute("aD", new THREE.BufferAttribute(w.dist, 1)); geo.setIndex(new THREE.BufferAttribute(w.idx, 1));
-  const tex = new THREE.Texture(); tex.colorSpace = THREE.NoColorSpace;
-  const gotowy = obrazyWlosow.get(nazwa);
-  if (gotowy) { tex.image = gotowy; tex.needsUpdate = true; } else { const im = new Image(); im.onload = () => { tex.image = im; tex.needsUpdate = true; obrazyWlosow.set(nazwa, im); }; im.src = url; }
+  geo.setAttribute("aRest", new THREE.BufferAttribute(w.base, 3)); geo.setAttribute("aD", new THREE.BufferAttribute(w.dist, 1)); geo.setAttribute("aT", new THREE.BufferAttribute(w.tan, 3));
+  geo.setIndex(new THREE.BufferAttribute(w.idx, 1));
   const mesh = new THREE.Mesh(geo, s.matWlosy); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 1; s.scena.add(mesh);
-  const f: FryzuraSiatka = { nV: w.nV, base: w.base, pos, sk: w.sk, geo, mesh, tex }; s.fryzury.set(nazwa, f); return f;
+  const f: FryzuraSiatka = { nV: w.nV, base: w.base, pos, sk: w.sk, geo, mesh, tex };
+  s.fryzury.set(k, f);
+  if (s.fryzury.size > 12) { const [k0, f1] = s.fryzury.entries().next().value as [string, FryzuraSiatka]; s.fryzury.delete(k0); s.scena.remove(f1.mesh); f1.geo.dispose(); }
+  return f;
 }
-/** Wczytanie tekstur fryzur przed renderem (obrazy dekodują się asynchronicznie). */
-const obrazyWlosow = new Map<string, HTMLImageElement>();
-let fryzuryGotowe: Promise<void> | null = null;
-function ladujFryzury(): Promise<void> {
-  fryzuryGotowe ??= Promise.all(Object.entries(WLOSY_TEX).filter(([n]) => !obrazyWlosow.has(n)).map(([n, u]) => new Promise<boolean>((ok) => {
-    const im = new Image();
-    im.onload = () => { const gotowe = () => { obrazyWlosow.set(n, im); ok(true); }; if (typeof im.decode === "function") im.decode().then(gotowe, gotowe); else gotowe(); };
-    im.onerror = () => ok(false); im.src = u;
-  }))).then((w) => { if (w.some((x) => !x)) fryzuryGotowe = null; }); // brakujące fryzury — kolejna próba przy następnym portrecie
-  return fryzuryGotowe;
-}
+/** Atlas pasm przed renderem (płótno rysowane synchronicznie — bez pobierania). */
+function ladujFryzury(): Promise<void> { teksturaWlosow(); return Promise.resolve(); }
 
 // ————————————————————————————— strój na portrecie —————————————————————————————
 const projekty = new Map<string, { klucz: string; plotno: HTMLCanvasElement; rekawy: HTMLCanvasElement | null; dodatek: string; kolnierz: string }>();

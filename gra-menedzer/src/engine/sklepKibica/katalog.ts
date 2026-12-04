@@ -120,7 +120,8 @@ export const MN_NAKLADU = [1, 1.04, 1.12, 1.22, 1.32, 1.4, 1.45, 1.5, 1.55, 1.6,
 export function cenaRef(sz: SzablonProduktu, poziom: number): number {
   if (sz.wsparcie || sz.kat === "vouchery" && sz.id === "voucher") return sz.cena;
   const surowa = sz.cena * MN_CENY[i(poziom)];
-  const min = Math.max(sz.cena * 0.22, sz.koszt * 1.6, 2);
+  const kJ = sz.koszt * Math.pow(MN_CENY[i(poziom)], 0.85) * MN_NAKLADU[i(poziom)];
+  const min = Math.max(sz.cena * 0.2, kJ * 1.5, 2);
   const c = Math.max(min, surowa);
   return c < 12 ? Math.round(c) : c < 100 ? Math.round(c / 5) * 5 - 1 : Math.round(c / 10) * 10 - 1;
 }

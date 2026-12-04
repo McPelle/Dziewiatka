@@ -1,0 +1,54 @@
+// Atlas pasm włosów (karty z alfą) rysowany w przeglądarce na płótnie — własny, deterministyczny, 0 bajtów w paczce.
+// 6 kolumn (KOLUMNY w karty.ts): 0 cienkie proste, 1 pasma (kępki), 2 fale, 3 loki/afro, 4 warkocz, 5 dredy.
+// Kanał R — jasność pojedynczego włosa (shader mnoży kolor włosów), A — pokrycie; końcówki przerzedzone, brzegi kolumn miękkie.
+import { KOLUMNY } from "./karty";
+
+export const ATLAS_W = 384, ATLAS_H = 256;
+let atlas: HTMLCanvasElement | null = null;
+
+function los(z: number) { let a = z >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+/** Płótno atlasu (tworzone raz). null bez DOM. */
+export function atlasWlosow(): HTMLCanvasElement | null {
+  if (atlas) return atlas;
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas"); c.width = ATLAS_W; c.height = ATLAS_H;
+  const g = c.getContext("2d"); if (!g) return null;
+  g.clearRect(0, 0, ATLAS_W, ATLAS_H); g.lineCap = "round";
+  const W = ATLAS_W / KOLUMNY, H = ATLAS_H;
+  const r = los(0x5eed1234);
+  const wlos = (x0: number, kol: number, f: (t: number) => number, gr: number, jas: number, alfa: number, dlug = 1) => {
+    const n = 24; let px = x0 + f(0), py = 0;
+    for (let i = 1; i <= n; i++) {
+      const t = i / n; if (t > dlug) break;
+      const x = x0 + f(t), y = t * H;
+      const brzeg = Math.min(1, Math.min(x - kol * W, (kol + 1) * W - x) / (W * 0.18)); // miękkie brzegi karty
+      const a = alfa * Math.max(0, brzeg) * (t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3 * 0.85);
+      g.strokeStyle = `rgba(${jas},${jas},${jas},${a.toFixed(3)})`; g.lineWidth = gr * (1 - t * 0.35);
+      g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); px = x; py = y;
+    }
+  };
+  for (let kol = 0; kol < KOLUMNY; kol++) {
+    const x0 = kol * W;
+    if (kol === 4) { // warkocz: zachodzące na siebie „ogniwa” splotu z pasmami
+      for (let s = 0; s < 9; s++) { const yc = (s + 0.5) * H / 9, strona = s % 2 ? 1 : -1;
+        for (let k = 0; k < 26; k++) { const o = (r() - 0.5) * 6, j = Math.round(120 + r() * 135);
+          g.strokeStyle = `rgba(${j},${j},${j},${(0.55 + r() * 0.45).toFixed(2)})`; g.lineWidth = 0.8 + r() * 0.9;
+          g.beginPath(); g.moveTo(x0 + W / 2 - strona * W * 0.36 + o, yc - H / 18 + o); g.quadraticCurveTo(x0 + W / 2 + strona * W * 0.1, yc + o, x0 + W / 2 + strona * W * 0.34 + o * 0.5, yc + H / 14 + o); g.stroke(); } }
+      continue;
+    }
+    const ile = [70, 46, 56, 60, 0, 34][kol];
+    for (let k = 0; k < ile; k++) {
+      const kepka = kol === 1 ? Math.floor(r() * 5) : -1;
+      const xs = kepka >= 0 ? x0 + W * (0.18 + kepka * 0.16) + (r() - 0.5) * W * 0.12 : x0 + W * (0.12 + r() * 0.76);
+      const faza = r() * 6.28, dr = (r() - 0.5) * W * 0.12, jas = Math.round(110 + r() * 145), alfa = 0.55 + r() * 0.45;
+      const f = kol === 0 ? (t: number) => dr * t + Math.sin(t * 3 + faza) * 0.6
+        : kol === 1 ? (t: number) => dr * t * 0.6 + (W * 0.5 + x0 - xs) * t * t * 0.25
+        : kol === 2 ? (t: number) => Math.sin(t * 9 + faza) * W * 0.08 + dr * t
+        : kol === 3 ? (t: number) => Math.sin(t * 34 + faza) * W * 0.09 + Math.sin(t * 13 + faza * 2) * W * 0.04
+        : (t: number) => Math.sin(t * 22 + faza) * W * 0.12 * (0.6 + 0.4 * Math.sin(t * 5));
+      wlos(xs, kol, f, kol === 5 ? 2.2 + r() * 1.6 : kol === 3 ? 1.1 + r() * 0.7 : 0.7 + r() * 0.7, jas, alfa, kol === 0 || kol === 1 ? 0.75 + r() * 0.25 : 1);
+    }
+  }
+  atlas = c; return c;
+}

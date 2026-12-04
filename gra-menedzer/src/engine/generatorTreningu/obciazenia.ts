@@ -18,7 +18,7 @@ const LA = 2 / (7 + 1), LC = 2 / (28 + 1); // współczynniki EWMA: 7 i 28 dni
 
 /** Typowe dzienne obciążenie (j.u.) w tygodniu meczowym — start monitoringu i okres przygotowawczy. */
 export function typoweObciazenie(poziom: number): number {
-  return poziom <= 2 ? 440 : poziom <= 3 ? 410 : poziom <= 5 ? 340 : poziom <= 6 ? 290 : 250;
+  return poziom <= 2 ? 420 : poziom <= 3 ? 380 : poziom <= 5 ? 300 : poziom <= 6 ? 220 : 180; // tydzień: zajęcia × ~85 min × RPE ~5 + mecz ~675 j.u., z frekwencją szczebla
 }
 const szczebel = (poziom: number): Szczebel => (poziom <= 3 ? "pro" : poziom <= 5 ? "polpro" : "amator");
 
@@ -79,7 +79,7 @@ export function dzienObciazen(s: StanGry, data: Date): string[] {
   if (s.okres) {
     const o = s.okres as { start: string; dniUrlopu: number; dniPrzygotowan: number };
     const ile = Math.floor((data.getTime() - new Date(new Date(o.start).setHours(0, 0, 0, 0)).getTime()) / 864e5);
-    okresAU = ile < o.dniUrlopu ? -1 : typ * (sz === "pro" ? 1.25 : 1.15);
+    okresAU = ile < o.dniUrlopu ? -1 : typ * (sz === "pro" ? 1.25 : sz === "polpro" ? 1.1 : 1); // przygotowania: zawodowcy 2 jednostki dziennie, amatorzy 3–4 treningi + sparing
   }
   const wpisy: string[] = [];
   const zs = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];

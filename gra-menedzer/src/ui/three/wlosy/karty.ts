@@ -1,0 +1,263 @@
+// Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny generator gry,
+// bez pobieranych zasobów: 0 bajtów w paczce, siatka liczona w kilka ms przy pierwszym portrecie danej fryzury.
+// Każda karta to wstążka z alfą (atlas pasm z tekstura.ts) wyrastająca z punktu na skórze głowy wg pola kierunków fryzury
+// (zaczesanie, przedziałek, grawitacja, związanie w kucyk/kok, skręt loków), z kolizją z głową i ramionami (mapa promieni).
+// Linia włosów: korzenie przy linii (maska 0,15–0,7) dają krótsze, cieńsze i bardziej przejrzyste karty — miękkie przejście
+// na czoło razem z włosami malowanymi na skórze (shader skóry, `uFr`/`uLin`), bez krawędzi „czepka”.
+// Czysty TypeScript (bez three.js i DOM) — używany przez portret (twarz3d.ts), modele w scenach (wlosyModelu.ts) i tester.
+
+export type StylKart =
+  | "krotkie" | "boki" | "undercut" | "zaczes" | "przedzialek" | "grzywka" | "kreconeM" | "afro" | "kokM" | "dredy"
+  | "dlugie" | "fale" | "krecone" | "kucyk" | "warkocz" | "bob" | "bobPodw" | "pixie" | "afroK" | "kok";
+
+export const STYLE_KART: Record<StylKart, string> = {
+  krotkie: "krótko (tekstura)", boki: "krótkie boki, dłuższa góra", undercut: "undercut", zaczes: "zaczesane do tyłu", przedzialek: "z przedziałkiem",
+  grzywka: "grzywka (crop)", kreconeM: "kręcone", afro: "afro", kokM: "kok męski", dredy: "dredy",
+  dlugie: "długie proste", fale: "długie fale", krecone: "długie kręcone", kucyk: "kucyk", warkocz: "warkocz", bob: "bob", bobPodw: "bob podwinięty",
+  pixie: "krótka (pixie)", afroK: "afro", kok: "kok",
+};
+
+/** Dane głowy potrzebne generatorowi (z twarz3d.daneGlowy()). */
+export interface GlowaKart { base: Float32Array; nBaza: Float32Array; idx: Uint16Array; nSk: number }
+export interface OpcjeKart {
+  /** maska włosów 0..1 w punkcie spoczynkowym (linia włosów, zakola, łysina, uszy) — twarz3d.maskaWlosow */ maska: (x: number, y: number, z: number) => number;
+  ziarno: number;
+  /** gęstość włosów 0.4..1 (przerzedzenie z wiekiem) */ gestosc?: number;
+  /** mnożnik długości (np. dłuższa/krótsza wersja tej samej fryzury) */ dlugosc?: number;
+  /** poziom szczegółu: 1 portret, ~0.35 modele w scenach (mniej i szersze karty) */ lod?: number;
+}
+export interface KartyWlosow {
+  nV: number; base: Float32Array; uv: Float32Array; idx: Uint16Array | Uint32Array;
+  /** najbliższy wierzchołek skóry (karty podążają za morfami głowy) */ sk: Uint16Array;
+  /** odległość od skóry (m) — cień kontaktowy */ dist: Float32Array;
+  /** kierunek pasma (połysk anizotropowy) */ tan: Float32Array;
+}
+
+/** Kolumny atlasu pasm (tekstura.ts). */
+export const KOL = { cienkie: 0, pasma: 1, fale: 2, loki: 3, warkocz: 4, dred: 5 } as const;
+export const KOLUMNY = 6;
+
+const C: V = [0, 0.012, -0.072];
+type V = [number, number, number];
+const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (a: V, b: V, s = 1): V => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+const mul = (a: V, s: number): V => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = (a: V) => Math.hypot(a[0], a[1], a[2]);
+const norm = (a: V): V => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const stycz = (v: V, u: V): V => sub(v, mul(u, dot(v, u))); // składowa styczna do sfery (u — kierunek radialny)
+const ss = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function los(z: number) { let a = (z >>> 0) || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// ——— mapa promieni głowy (kolizja): maks. odległość skóry od środka czaszki w kierunku (elewacja × azymut) ———
+const NE = 40, NA = 80;
+let mapa: Float32Array | null = null, mapaZ: Float32Array | null = null;
+function mapaPromieni(g: GlowaKart): Float32Array {
+  if (mapa && mapaZ === g.base) return mapa;
+  const R = new Float32Array(NE * NA); const B = g.base;
+  const uzyte = new Uint8Array(B.length / 3); for (let t = 0; t < g.nSk; t++) uzyte[g.idx[t]] = 1;
+  for (let v = 0; v < uzyte.length; v++) {
+    if (!uzyte[v]) continue;
+    const q: V = [B[v * 3] - C[0], B[v * 3 + 1] - C[1], B[v * 3 + 2] - C[2]]; const r = len(q);
+    const k = kosz(q, r); if (r > R[k]) R[k] = r;
+  }
+  for (let it = 0; it < 6; it++) { // puste kosze — z sąsiadów
+    const S = R.slice();
+    for (let e = 0; e < NE; e++) for (let a = 0; a < NA; a++) { const k = e * NA + a; if (S[k] > 0) continue; let m = 0;
+      for (const [de, da] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ee = e + de; if (ee < 0 || ee >= NE) continue; const aa = (a + da + NA) % NA; m = Math.max(m, S[ee * NA + aa]); } R[k] = m; }
+  }
+  const S = R.slice(); // wygładzenie (maks → średnia 3×3 z maksem), bez schodków na kartach
+  for (let e = 0; e < NE; e++) for (let a = 0; a < NA; a++) { let s = 0, n = 0; for (let de = -1; de <= 1; de++) for (let da = -1; da <= 1; da++) { const ee = e + de; if (ee < 0 || ee >= NE) continue; s += S[ee * NA + (a + da + NA) % NA]; n++; } R[e * NA + a] = Math.max(S[e * NA + a], s / n); }
+  mapa = R; mapaZ = g.base; return R;
+}
+function kosz(q: V, r: number): number {
+  const el = Math.asin(Math.max(-1, Math.min(1, q[1] / (r || 1)))), az = Math.atan2(q[0], q[2]);
+  const e = Math.min(NE - 1, Math.max(0, Math.floor((el + Math.PI / 2) / Math.PI * NE))), a = Math.min(NA - 1, Math.max(0, Math.floor((az + Math.PI) / (2 * Math.PI) * NA)));
+  return e * NA + a;
+}
+/** Promień skóry w kierunku punktu (względem środka czaszki). */
+function promien(R: Float32Array, q: V): number { const r = len(q); return R[kosz(q, r)] || 0.1; }
+function wypchnij(R: Float32Array, p: V, odstep: number): V { const q = sub(p, C); const r = len(q), rr = promien(R, q) + odstep; return r < rr ? add(C, mul(q, rr / (r || 1))) : p; }
+
+// ——— plan fryzury ———
+interface Pasmo { dl: number; seg: number; szer: number; kol: number; lift: number; skret: number; czest: number; grawit: number; krzyz?: boolean }
+interface Plan {
+  gestosc: number; // korzeni na m² skóry owłosionej
+  /** parametry pasma z korzenia (null — bez karty) */ pasmo(q: V, u: V, r: () => number): Pasmo | null;
+  /** kierunek docelowy w punkcie (styczny lub dowolny); i — postęp 0..1 */ pole(q: V, u: V, i: number, start: V): V;
+  /** punkt związania (kucyk, kok, warkocz) */ wiaz?: V;
+  ogon?: { n: number; dl: number; kol: number; szer: number; rozrzut: number; skret: number; czest: number; warkocz?: boolean };
+  kok?: { srodek: V; r: number; n: number };
+  odstep?: number; // odstęp od skóry (objętość)
+}
+const GORA: V = [0, 1, 0], TYL: V = [0, 0, -1], PRZOD: V = [0, 0, 1];
+const el = (u: V) => Math.asin(Math.max(-1, Math.min(1, u[1])));
+const przodG = (u: V) => ss(-0.2, 0.6, u[2]); // przód głowy
+const bokG = (u: V) => ss(0.35, 0.8, Math.abs(u[0])) * (1 - ss(0.5, 0.95, u[1]));
+
+function plan(styl: StylKart, dl: number): Plan {
+  const prosto = (q: V, u: V, i: number, kier: V, graw: number): V => norm(add(stycz(kier, u), [0, -1, 0], graw * i));
+  switch (styl) {
+    case "krotkie": return { gestosc: 15000, odstep: 0.0012,
+      pasmo: (q, u, r) => ({ dl: (0.011 + r() * 0.005) * dl * (1 - bokG(u) * 0.55), seg: 3, szer: 0.006, kol: KOL.cienkie, lift: 0.35, skret: 0.0008, czest: 2, grawit: 0 }),
+      pole: (q, u) => norm(add(stycz(TYL, u), stycz(PRZOD, u), przodG(u) * 0.9)) };
+    case "boki": return { gestosc: 15000, odstep: 0.0015,
+      pasmo: (q, u, r) => { const g = ss(0.1, 0.55, el(u)) * (1 - ss(0.62, 0.9, Math.abs(u[0]))); if (g < 0.15) return null; return { dl: (0.03 + r() * 0.018) * dl * g, seg: 5, szer: 0.0075, kol: KOL.pasma, lift: 0.5, skret: 0.002, czest: 3, grawit: 0.05 }; },
+      pole: (q, u) => norm(add(add(stycz(PRZOD, u), stycz(GORA, u), 0.6), stycz([Math.sign(u[0]) || 1, 0, 0], u), 0.3)) };
+    case "undercut": return { gestosc: 14000, odstep: 0.0018,
+      pasmo: (q, u, r) => { const g = ss(0.35, 0.6, el(u)) * (1 - ss(0.55, 0.75, Math.abs(u[0]))); if (g < 0.2) return null; return { dl: (0.06 + r() * 0.02) * dl * g, seg: 6, szer: 0.008, kol: KOL.pasma, lift: 0.55, skret: 0.0015, czest: 2, grawit: 0.08 }; },
+      pole: (q, u) => norm(add(stycz(TYL, u), stycz([0.35, 0, 0], u))) };
+    case "zaczes": return { gestosc: 15000, odstep: 0.002,
+      pasmo: (q, u, r) => ({ dl: (0.04 + r() * 0.015) * dl * (1 - bokG(u) * 0.5), seg: 6, szer: 0.0085, kol: KOL.pasma, lift: 0.3, skret: 0.0015, czest: 2, grawit: 0.15 }),
+      pole: (q, u, i) => prosto(q, u, i, TYL, 0.4) };
+    case "przedzialek": { const xp = 0.028; return { gestosc: 15000, odstep: 0.002,
+      pasmo: (q, u, r) => ({ dl: (0.045 + r() * 0.015) * dl * (1 - bokG(u) * 0.45), seg: 6, szer: 0.0085, kol: KOL.pasma, lift: 0.35, skret: 0.0018, czest: 2, grawit: 0.2 }),
+      pole: (q, u, i, s) => { const bok = (s[0] - xp) >= 0 ? 1 : -1; return prosto(q, u, i, add([bok, 0, 0], TYL, 0.55), 0.6); } }; }
+    case "grzywka": return { gestosc: 16000, odstep: 0.0018,
+      pasmo: (q, u, r) => ({ dl: (0.035 + r() * 0.015) * dl * (1 - bokG(u) * 0.5), seg: 5, szer: 0.008, kol: KOL.pasma, lift: 0.4, skret: 0.003, czest: 3, grawit: 0.15 }),
+      pole: (q, u, i) => prosto(q, u, i, add(PRZOD, [0, -0.3, 0]), 0.6) };
+    case "kreconeM": return { gestosc: 17000, odstep: 0.004,
+      pasmo: (q, u, r) => ({ dl: (0.05 + r() * 0.02) * dl * (1 - bokG(u) * 0.35), seg: 7, szer: 0.009, kol: KOL.loki, lift: 0.55, skret: 0.006, czest: 9, grawit: 0.25 }),
+      pole: (q, u, i) => norm(add(mul(u, 0.6), stycz([0, -1, -0.4], u), 0.6 + i)) };
+    case "afro": case "afroK": { const k = styl === "afroK" ? 1.45 : 1; return { gestosc: 19000, odstep: 0.006,
+      pasmo: (q, u, r) => ({ dl: (0.04 + r() * 0.015) * k * dl * (1 - ss(0.3, 0.7, -u[1]) * 0.4), seg: 6, szer: 0.011, kol: KOL.loki, lift: 0.85, skret: 0.006, czest: 11, grawit: 0.05 }),
+      pole: (q, u) => norm(add(u, [0, 0.25, 0])) }; }
+    case "dredy": return { gestosc: 4200, odstep: 0.003,
+      pasmo: (q, u, r) => ({ dl: (0.12 + r() * 0.05) * dl, seg: 8, szer: 0.0055, kol: KOL.dred, lift: 0.35, skret: 0.001, czest: 2, grawit: 0.9, krzyz: true }),
+      pole: (q, u, i, s) => norm(add(stycz(add([Math.sign(s[0]) * 0.6, 0, -0.5], [0, 0, 0]), u), [0, -1, 0], 0.4 + i * 2)) };
+    case "dlugie": case "fale": case "krecone": { const fale = styl === "fale", kr = styl === "krecone"; return { gestosc: 16000, odstep: 0.0025,
+      pasmo: (q, u, r) => ({ dl: (kr ? 0.17 : 0.24) * dl * (0.85 + r() * 0.3), seg: kr ? 12 : 11, szer: 0.012, kol: kr ? KOL.loki : fale ? KOL.fale : KOL.cienkie, lift: 0.25, skret: kr ? 0.009 : fale ? 0.006 : 0.0012, czest: kr ? 7 : fale ? 3 : 1, grawit: 1.1 }),
+      pole: (q, u, i, s) => { const bok = s[0] >= 0.004 ? 1 : s[0] <= -0.004 ? -1 : 0; return norm(add(stycz(add([bok, 0, 0], TYL, 0.35), u), [0, -1, 0], 0.5 + i * 3)); } }; }
+    case "bob": case "bobPodw": { const podw = styl === "bobPodw"; return { gestosc: 16000, odstep: 0.003,
+      pasmo: (q, u, r) => ({ dl: (0.12 + r() * 0.02) * dl * (1 - ss(-0.1, -0.6, u[2]) * 0.15), seg: 9, szer: 0.012, kol: podw ? KOL.fale : KOL.cienkie, lift: 0.25, skret: 0.001, czest: 1, grawit: 1.0 }),
+      pole: (q, u, i, s) => { const bok = s[0] >= 0.003 ? 1 : s[0] <= -0.003 ? -1 : 0; const d = norm(add(stycz(add([bok, 0, 0], TYL, 0.2), u), [0, -1, 0], 0.4 + i * 3));
+        return podw && i > 0.75 ? norm(add(d, mul(u, -1), (i - 0.75) * 5)) : d; } }; }
+    case "pixie": return { gestosc: 16000, odstep: 0.0022,
+      pasmo: (q, u, r) => ({ dl: (0.035 + r() * 0.015) * dl * (1 - bokG(u) * 0.5), seg: 5, szer: 0.008, kol: KOL.pasma, lift: 0.3, skret: 0.002, czest: 2, grawit: 0.3 }),
+      pole: (q, u, i) => prosto(q, u, i, add(add(PRZOD, [0.6, 0, 0]), [0, -0.3, 0]), 0.5) };
+    case "kucyk": case "warkocz": { const W = styl === "warkocz"; const T: V = W ? [0, -0.03, -0.172] : [0, 0.045, -0.178];
+      return { gestosc: 16000, odstep: 0.0015, wiaz: T,
+        pasmo: (q, u, r) => ({ dl: 0.3, seg: 10, szer: 0.011, kol: KOL.cienkie, lift: 0.1, skret: 0.0006, czest: 1, grawit: 0 }),
+        pole: (q, u, i, s) => norm(sub(T, add(C, q))),
+        ogon: W ? { n: 3, dl: 0.26 * dl, kol: KOL.warkocz, szer: 0.016, rozrzut: 0.006, skret: 0.006, czest: 14, warkocz: true }
+          : { n: 70, dl: 0.2 * dl, kol: KOL.cienkie, szer: 0.011, rozrzut: 0.012, skret: 0.002, czest: 2 } }; }
+    case "kok": case "kokM": { const M = styl === "kokM"; const T: V = M ? [0, 0.085, -0.155] : [0, 0.07, -0.175];
+      return { gestosc: M ? 13000 : 16000, odstep: 0.0015, wiaz: T,
+        pasmo: (q, u, r) => { if (M && Math.abs(u[0]) > 0.75 && u[1] < 0.2) return { dl: 0.008 * dl, seg: 2, szer: 0.006, kol: KOL.cienkie, lift: 0.3, skret: 0, czest: 1, grawit: 0 }; return { dl: 0.3, seg: 10, szer: 0.011, kol: KOL.cienkie, lift: 0.1, skret: 0.0006, czest: 1, grawit: 0 }; },
+        pole: (q, u, i, s) => norm(sub(T, add(C, q))),
+        kok: { srodek: add(T, M ? [0, 0.012, -0.012] : [0, 0.008, -0.018]), r: M ? 0.021 : 0.029, n: M ? 70 : 110 } }; }
+  }
+}
+
+/** Generuje karty fryzury (deterministycznie: styl + ziarno + maska). */
+export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWlosow {
+  const R = mapaPromieni(g); const P = plan(styl, o.dlugosc ?? 1); const lod = Math.max(0.15, Math.min(1, o.lod ?? 1));
+  const r = los(Math.floor(o.ziarno * 1e6) ^ hashStylu(styl));
+  const pos: number[] = [], uv: number[] = [], dist: number[] = [], tan: number[] = [], sk: number[] = [], ind: number[] = [];
+  const B = g.base, N = g.nBaza;
+  const szerL = 1 / Math.sqrt(lod); // mniej kart w LOD — szersze
+  const pasmoKarty = (pts: V[], szer: number, kol: number, skv: number, v0: number, ramie: V | null, krzyz = false) => {
+    const n = pts.length; if (n < 2) return;
+    const u0 = (kol + 0.08 + r() * 0.42) / KOLUMNY, u1 = u0 + 0.42 / KOLUMNY;
+    for (const obrot of krzyz ? [0, 1] : [0]) {
+      const start = pos.length / 3;
+      for (let i = 0; i < n; i++) {
+        const p = pts[i], d = norm(sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)]));
+        const rad = norm(sub(p, C));
+        let s = norm(cross(d, ramie ?? rad)); if (!Number.isFinite(s[0]) || len(cross(d, ramie ?? rad)) < 1e-6) s = norm(cross(d, GORA));
+        if (obrot) s = norm(cross(d, s));
+        const t = i / (n - 1), w = szer * (1 - 0.55 * Math.pow(t, 1.6)) * 0.5;
+        const odl = Math.max(0, Math.min(0.04, len(sub(p, C)) - promien(R, sub(p, C))));
+        for (const k of [-1, 1]) { const q = add(p, s, k * w); pos.push(q[0], q[1], q[2]); uv.push(k < 0 ? u0 : u1, 1 - (v0 + (1 - v0) * t)); dist.push(odl); tan.push(d[0], d[1], d[2]); sk.push(skv); }
+      }
+      for (let i = 0; i < n - 1; i++) { const a = start + i * 2; ind.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+  };
+  const sciezka = (start: V, u: V, ps: Pasmo, dlMn: number, cel?: V): V[] => {
+    const pts: V[] = [start]; let p = start; const q0 = sub(start, C);
+    let d = norm(add(mul(u, ps.lift), P.pole(q0, u, 0, q0), 1 - ps.lift));
+    const krok = ps.dl * dlMn / ps.seg; const faza = r() * 6.283, os1 = norm(cross(d, u)), os2 = norm(cross(d, os1));
+    for (let i = 1; i <= ps.seg; i++) {
+      const t = i / ps.seg, q = sub(p, C), uu = norm(q);
+      const cel2 = norm(add(P.pole(q, uu, t, q0), [0, -1, 0], ps.grawit * t));
+      d = norm(add(mul(d, 0.55), cel2, 0.45));
+      let np = add(p, d, krok);
+      if (ps.skret > 0) { const a = faza + t * ps.czest * 6.283; np = add(add(np, os1, Math.cos(a) * ps.skret * (0.4 + t)), os2, Math.sin(a) * ps.skret * (0.4 + t)); }
+      np = wypchnij(R, np, (P.odstep ?? 0.002) * (0.6 + t * 1.6));
+      if (cel && len(sub(np, cel)) < 0.012) { pts.push(cel); break; }
+      pts.push(np); p = np;
+    }
+    return pts;
+  };
+  // ——— korzenie na skórze głowy ———
+  const gest = P.gestosc * lod * Math.max(0.35, o.gestosc ?? 1);
+  for (let t = 0; t < g.nSk; t += 3) {
+    const a = g.idx[t], b = g.idx[t + 1], c = g.idx[t + 2];
+    const A: V = [B[a * 3], B[a * 3 + 1], B[a * 3 + 2]], Bv: V = [B[b * 3], B[b * 3 + 1], B[b * 3 + 2]], Cv: V = [B[c * 3], B[c * 3 + 1], B[c * 3 + 2]];
+    const sr = mul(add(add(A, Bv), Cv), 1 / 3);
+    if (sr[1] < -0.12) continue;
+    const m0 = o.maska(sr[0], sr[1], sr[2]); if (m0 < 0.12) continue;
+    const pole = len(cross(sub(Bv, A), sub(Cv, A))) / 2;
+    let ile = pole * gest; const calk = Math.floor(ile); ile = calk + (r() < ile - calk ? 1 : 0);
+    for (let k = 0; k < ile; k++) {
+      let w1 = r(), w2 = r(); if (w1 + w2 > 1) { w1 = 1 - w1; w2 = 1 - w2; } const w0 = 1 - w1 - w2;
+      const p = add(add(mul(A, w0), Bv, w1), Cv, w2);
+      const m = o.maska(p[0], p[1], p[2]); if (m < 0.12 || r() > 0.35 + m) continue;
+      const nn = norm([N[a * 3] * w0 + N[b * 3] * w1 + N[c * 3] * w2, N[a * 3 + 1] * w0 + N[b * 3 + 1] * w1 + N[c * 3 + 1] * w2, N[a * 3 + 2] * w0 + N[b * 3 + 2] * w1 + N[c * 3 + 2] * w2]);
+      const u = norm(add(norm(sub(p, C)), nn)); const q = sub(p, C);
+      const ps = P.pasmo(q, u, r); if (!ps || ps.dl < 0.003) continue;
+      const brzeg = ss(0.12, 0.75, m); // linia włosów: krótsze, cieńsze, przejrzyste karty
+      const skv = w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c;
+      const pts = sciezka(add(p, nn, 0.0006), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * (lod < 0.6 ? 0.7 : 1))) }, 0.45 + 0.55 * brzeg, P.wiaz);
+      pasmoKarty(pts, ps.szer * szerL * (0.55 + 0.45 * brzeg), ps.kol, skv, (1 - brzeg) * 0.45, null, ps.krzyz);
+    }
+  }
+  const skT = najblizszy(g, P.wiaz ?? C);
+  // ——— ogon (kucyk, warkocz) ———
+  if (P.wiaz && P.ogon) {
+    const O = P.ogon, T = P.wiaz;
+    if (O.warkocz) { // warkocz: 3 pasma przeplatane (fazy co 120°), każde z 2 kart na krzyż, zwężające się ku dołowi
+      for (let s = 0; s < 3; s++) {
+        const pts: V[] = []; const n = 18;
+        for (let i = 0; i <= n; i++) { const t = i / n, a = s * 2.094 + t * O.czest;
+          let p: V = add(T, [Math.sin(a) * O.rozrzut * (1 - 0.4 * t), -t * O.dl, Math.cos(a) * O.rozrzut * 0.6 * (1 - 0.4 * t) - 0.004 - t * 0.02]);
+          p = wypchnij(R, p, 0.012); pts.push(p); }
+        pasmoKarty(pts, O.szer * szerL * 0.75, O.kol, skT, 0, null, true);
+      }
+    } else {
+      const n = Math.round(O.n * lod);
+      for (let s = 0; s < n; s++) {
+        const a = r() * 6.283, rr = Math.sqrt(r()) * O.rozrzut; const start: V = add(T, [Math.cos(a) * rr, Math.sin(a) * rr * 0.6, -0.004]);
+        const pts: V[] = [start]; let p = start; const seg = 10; const dlS = O.dl * (0.75 + r() * 0.35); const faza = r() * 6.28;
+        for (let i = 1; i <= seg; i++) { const t = i / seg;
+          p = add(p, norm([Math.cos(a) * 0.12 * t + Math.sin(faza + t * O.czest * 6.28) * 0.05, -1, -0.25 + t * 0.15]), dlS / seg);
+          p = wypchnij(R, p, 0.006 + t * 0.006); pts.push(p); }
+        pasmoKarty(pts, O.szer * szerL, O.kol, skT, 0, [0, 0, 1]);
+      }
+    }
+  }
+  // ——— kok ———
+  if (P.kok) {
+    const K = P.kok; const n = Math.round(K.n * lod);
+    for (let s = 0; s < n; s++) {
+      const osA = norm([r() - 0.5, r() - 0.5, r() - 0.5]); const e1 = norm(cross(osA, Math.abs(osA[1]) < 0.9 ? GORA : [1, 0, 0])), e2 = cross(osA, e1);
+      const rr = K.r * (0.75 + r() * 0.35), a0 = r() * 6.283, luk = 2.2 + r() * 1.6; const pts: V[] = [];
+      for (let i = 0; i <= 10; i++) { const a = a0 + luk * i / 10; pts.push(add(add(K.srodek, e1, Math.cos(a) * rr), e2, Math.sin(a) * rr)); }
+      pasmoKarty(pts, 0.012 * szerL, KOL.pasma, skT, 0, osA);
+    }
+  }
+  const nV = pos.length / 3;
+  return { nV, base: Float32Array.from(pos), uv: Float32Array.from(uv), idx: nV > 65535 ? Uint32Array.from(ind) : Uint16Array.from(ind), sk: Uint16Array.from(sk), dist: Float32Array.from(dist), tan: Float32Array.from(tan) };
+}
+
+function najblizszy(g: GlowaKart, p: V): number {
+  const B = g.base; let b = 0, bd = 1e9;
+  for (let t = 0; t < g.nSk; t++) { const v = g.idx[t]; const d = (B[v * 3] - p[0]) ** 2 + (B[v * 3 + 1] - p[1]) ** 2 + (B[v * 3 + 2] - p[2]) ** 2; if (d < bd) { bd = d; b = v; } }
+  return b;
+}
+function hashStylu(s: string): number { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; }
+
+/** Czy styl ma długie elementy (w scenach 3D z daleka krótkie fryzury wystarczą malowane). */
+export function stylObjetosciowy(s: string | null | undefined): s is StylKart { return !!s && s in STYLE_KART && s !== "krotkie"; }
+export function jestStylemKart(s: string | null | undefined): s is StylKart { return !!s && s in STYLE_KART; }

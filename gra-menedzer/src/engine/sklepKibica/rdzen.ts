@@ -4,6 +4,7 @@
 import { WIDZOWIE } from "../swiat";
 import { Los } from "../generatorSwiata/los";
 import { popularnoscZawodnika } from "../sklep";
+import { tozsamosc } from "../generatorKibicow/tozsamosc";
 import { KATALOG, cenaRef, kosztJedn, nakladMin, szablon } from "./katalog";
 import type {
   KanalSprzedazy, KategoriaProduktu, OkazjaHandlu, PozycjaMagazynu, ProduktDynamiczny, SezonSklepuKibica, StanSklepuKibica, SzablonProduktu,
@@ -69,7 +70,7 @@ export const sezonSklepu = (st: StanSklepuKibica, sezon: number) => (st.sezony[S
 
 // ——— baza kibiców i kalendarz ———
 
-const MN_BAZY = [8, 6, 5, 4.2, 3.6, 3.2, 3, 3, 3, 3, 3, 3];
+const MN_BAZY = [4.2, 3.6, 3.8, 3.6, 3.4, 3.1, 3, 3, 3, 3, 3, 3];
 /** Średnia frekwencja szacowana (jak bilans kolejki) — ograniczona pojemnością. */
 export function sredniaFrekwencja(s: StanGry, k = mojKlub(s)): number {
   const w = WIDZOWIE[ip(k.poziom)] * (0.6 + k.renoma * 0.8);
@@ -79,7 +80,7 @@ export function sredniaFrekwencja(s: StanGry, k = mojKlub(s)): number {
 export function bazaKibicow(s: StanGry, st = stanSklepuKibica(s)): number {
   const k = mojKlub(s);
   const zauf = 0.55 + ((s.zaufanieKibicow ?? 60) / 100) * 0.9;
-  const online = st.online ? (k.poziom <= 2 ? 1.35 : k.poziom <= 4 ? 1.25 : 1.12) : 1;
+  const online = st.online ? (k.poziom <= 2 ? 1.2 : k.poziom <= 4 ? 1.15 : 1.08) : 1;
   return sredniaFrekwencja(s, k) * MN_BAZY[ip(k.poziom)] * zauf * online;
 }
 
@@ -132,10 +133,17 @@ export function dostepnosc(s: StanGry, sz: SzablonProduktu, st = stanSklepuKibic
   if (sz.wymaga === "muzeum" && !(k.obiekty.muzeum ?? 0) && k.poziom > 2) return { ok: false, powod: "Wymaga muzeum klubu (sala trofeów) albo stadionu Ekstraklasy/I ligi." };
   if (sz.wymaga === "maskotka" && !maskotkaKlubu(s, st)) return { ok: false, powod: "Klub nie ma jeszcze maskotki." };
   if (sz.wymaga === "trofea" && !(s.trofeaKlubow?.[k.id]?.length || s.historia.some((h) => h.puchar || h.wynik === "mistrz"))) return { ok: false, powod: "Klub nie ma jeszcze trofeum, którego miniaturę można sprzedawać." };
+  if (sz.id === "szal-przydomek" && !przydomekKlubu(s)) return { ok: false, powod: "Drużyna nie ma utrwalonego przydomka." };
   if (sz.koszulka === "trzeci" && k.poziom > 2) return { ok: false, powod: "Trzeci komplet tylko w Ekstraklasie i I lidze." };
   const dyn = sz as ProduktDynamiczny;
   if (dyn.limit != null && dyn.limit <= 0) return { ok: false, powod: "Nakład wyczerpany." };
   return { ok: true };
+}
+/** Przydomek drużyny (tożsamość klubu) — bez przydomka nie ma szalika „z przydomkiem”. */
+export function przydomekKlubu(s: StanGry): string | null {
+  const k = mojKlub(s);
+  if (k.tozsamosc?.przydomek) return k.tozsamosc.przydomek;
+  try { return tozsamosc(s, k).przydomek ?? null; } catch { return null; }
 }
 export function maskotkaKlubu(s: StanGry, st = stanSklepuKibica(s)): string | null {
   return st.maskotka ? `${st.maskotka.zwierze} ${st.maskotka.imie}` : mojKlub(s).tozsamosc?.maskotka ?? null;
@@ -325,7 +333,7 @@ function rozdzielNazwiska(s: StanGry, st: StanSklepuKibica, ile: number, los: Lo
   for (let n = 0; n < ile; n++) {
     let r = los.f() * suma;
     const wyb = wagi.find((x) => (r -= x.w) <= 0) ?? wagi[0];
-    const e = (ss.nazwiska[wyb.z.id] ??= { n: `${wyb.z.imie} ${wyb.z.nazwisko}`, szt: 0 });
+    const e = (ss.nazwiska[wyb.z.id] ??= { n: `${wyb.z.imie ?? ""} ${wyb.z.nazwisko}`.trim(), szt: 0 });
     e.szt++;
   }
 }
@@ -441,7 +449,7 @@ export function nazwaProduktu(s: StanGry, sz: SzablonProduktu, p?: PozycjaMagazy
   const k = mojKlub(s);
   const sez = p?.rocznik ?? s.sezon;
   const st = stanSklepuKibica(s);
-  const przyd = k.tozsamosc?.przydomek ?? k.skrot ?? k.nazwa;
+  const przyd = przydomekKlubu(s) ?? k.nazwa;
   return sz.nazwa
     .replace("{K}", k.nazwa).replace("{M}", k.miasto).replace("{P}", przyd)
     .replace("{S}", `${sez}/${String(sez + 1).slice(2)}`).replace("{R}", String(sez + 1))

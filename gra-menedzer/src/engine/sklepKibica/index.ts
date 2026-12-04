@@ -57,7 +57,7 @@ export function dzienSklepuKibica(s: StanGry, data: Date): void {
   if (pierwszy || dzien - st.tydzien.od >= 7) {
     st.tydzien = { przychod: 0, koszt: 0, szt: 0, od: dzien };
     out.push(...transferySklepu(s, st, dzien));
-    if (st.auto) out.push(...zarzadzaj(s, st, dzien));
+    if (st.auto) out.push(...zarzadzaj(s, st, dzien, pierwszy));
     const n = nastrojeTygodnia(s, st, dzien); if (n) out.push(n);
   }
   out.push(...smaczkiDnia(s, st, data, dzien));

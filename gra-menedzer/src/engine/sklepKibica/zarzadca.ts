@@ -50,7 +50,7 @@ export function zyskRoczny(s: StanGry, st: StanSklepuKibica, sz: SzablonProduktu
 }
 
 /** Zarządca sklepu: dobór asortymentu, zamówienia uzupełniające, przeceny starych roczników. Raz w tygodniu. */
-export function zarzadzaj(s: StanGry, st: StanSklepuKibica, dzien: number): string[] {
+export function zarzadzaj(s: StanGry, st: StanSklepuKibica, dzien: number, start = false): string[] {
   const out: string[] = [];
   const k = mojKlub(s);
   const lim = LIMIT_POZYCJI[ip(k.poziom)], prog = PROG_ZYSKU[ip(k.poziom)];
@@ -81,6 +81,11 @@ export function zarzadzaj(s: StanGry, st: StanSklepuKibica, dzien: number): stri
       ile = min;
     }
     if (ile <= 0) continue;
+    if (start) { // pierwszy dzień kariery: towar już leży w magazynie klubu (zapas z poprzedniego sezonu, opłacony wcześniej)
+      const zapas = Math.max(min, Math.round(prognoza(s, st, sz, p, dzien, lead + 45)));
+      p.wkladka = kosztProduktu(s, sz, st); p.stan += zapas; if (sz.sezonowy) p.rocznik = s.sezon;
+      continue;
+    }
     const blad = zamow(s, p.id, ile, { auto: true, dzien });
     if (!blad && ile * kosztProduktu(s, sz, st) > (k.poziom <= 2 ? 150_000 : 20_000)) out.push(`📦 Zarządca sklepu zamówił ${ile} szt.: ${nazwaProduktu(s, sz)} (${zlT(ile * kosztProduktu(s, sz, st))}).`);
   }

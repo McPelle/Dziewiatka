@@ -121,7 +121,7 @@ export function smaczkiDnia(s: StanGry, st: StanSklepuKibica, d: Date, dzien: nu
     st.flagi[`festyn-${rok}`] = dzien;
     const losy = Math.round(bazaKibicow(s, st) * (0.6 + los.f() * 0.6));
     const zysk = losy * 5 - Math.round(losy * 0.8);
-    k.kasa += zysk; sezonSklepu(st, rok).przychod += losy * 5; sezonSklepu(st, rok).koszt += Math.round(losy * 0.8);
+    k.kasa += zysk; { const ss = sezonSklepu(st, rok); ss.przychod += losy * 5; ss.koszt += Math.round(losy * 0.8); ss.kanaly.stoisko = (ss.kanaly.stoisko ?? 0) + losy * 5; const kat = (ss.kategorie.wsparcie ??= { szt: 0, przychod: 0 }); kat.szt += losy; kat.przychod += losy * 5; }
     out.push(`🎪 Festyn klubowy: loteria fantowa (zgłoszona w urzędzie skarbowym) — ${losy} losów, fanty od sponsorów i kibiców, na czysto ${zlT(zysk)} na sprzęt dla juniorów.`);
   }
   // kibic pyta o race — raz na karierę
