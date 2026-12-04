@@ -16,7 +16,7 @@ export interface PlanCieszynki { typ: TypCieszynki; wariant: WariantCieszynki; /
 const hasz = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 export function planCieszynki(k: KontekstCieszynki): PlanCieszynki {
-  const h = hasz(k.klucz), war = h % 3, los = (hasz(k.klucz + "|" + k.minuta) % 100) / 100;
+  const h = hasz(k.klucz), war = hasz(k.klucz + "#w") % 3, los = (hasz(k.klucz + "|" + k.minuta) % 100) / 100;
   const firm = (k.firmowa ?? h % 6) as TypCieszynki;
   if (k.karne) return { typ: 0, wariant: "brak", koledzy: true };
   if (k.bilans < 0) return { typ: 6, wariant: "brak", koledzy: false }; // kontaktowy: piłka z siatki, szybko na środek

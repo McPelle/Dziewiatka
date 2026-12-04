@@ -187,6 +187,7 @@ export const BARWY_HERB_STROJE: Record<string, [string, string]> = {
   "Iskra Tarnów": ["#abb6b1", "#3c5053"], // dwa dominujące kolory herbu
   "Iskra Łęki": ["#470a0b", "#023e81"], // dwa dominujące kolory herbu
   "Iva Iwkowa": ["#eaf645", "#8e8783"], // dwa dominujące kolory herbu
+  "JSS Toruń": ["#ffffff", "#111111"], // dwa dominujące kolory herbu
   "Jarmuta Szczawnica": ["#067c4a", "#ebdc3e"], // dwa dominujące kolory herbu
   "Jasienianka Jasień": ["#fdd40e", "#4b2505"], // dwa dominujące kolory herbu
   "Jastrząb Łoniowa": ["#fcdb18", "#710409"], // dwa dominujące kolory herbu
@@ -396,6 +397,7 @@ export const BARWY_HERB_STROJE: Record<string, [string, string]> = {
   "Mazovia Mińsk Mazowiecki": ["#0070a8", "#fbfbfb"], // dwa dominujące kolory herbu
   "Maślice Wrocław": ["#0c1035", "#fbd412"], // dwa dominujące kolory herbu
   "Mechanik Brzezina": ["#f58a35", "#090403"], // dwa dominujące kolory herbu
+  "Merchel Kolbudy": ["#25292d", "#ffffff"], // dwa dominujące kolory herbu
   "Metal Rzeki Wielkie": ["#371d1a", "#fcfcfc"], // dwa dominujące kolory herbu
   "Meteor Jordanowo": ["#e66f2d", "#000000"], // dwa dominujące kolory herbu
   "Morcinek Kaczyce": ["#039341", "#191512"], // dwa dominujące kolory herbu

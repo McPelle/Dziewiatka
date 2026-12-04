@@ -81,3 +81,9 @@ LOD: sylwetki dalekich postaci (zawodnicy > 95 m, służby > 45–52 m), mikser 
 
 `node scripts/studio-meczu/sceny.mjs <nazwa> --url http://localhost:PORT/ [--ujecia "biurko@11,jupitery@17"]` — patrz
 `scripts/studio-grafiki/README.md` („Bramka jakości”). Uruchamiane razem z audytem ekranów przez `scripts/studio-grafiki/bramka.sh`.
+
+## Twarze prawdziwych osób w modelach meczowych (bez buildu)
+
+`node scripts/twarze-podobienstwo/zrzuty.mjs --mecz --kluby "Cracovia" [--ile 10]` — esbuild + Playwright, modele meczowe
+(`stworzPostac` jak `wyglad3D`) z cechami z `src/data/cechyRealnych.ts` (wygląd na podobieństwo z publicznych danych tekstowych,
+bez zdjęć) — zrzut „przed” (tylko DNA) i „po”. Spójność portret ↔ boisko: `npx tsx scripts/twarze-podobienstwo/spojnosc.ts`.

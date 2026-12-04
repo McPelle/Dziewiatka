@@ -60,9 +60,9 @@ def norm(s): return re.sub(r"[^a-ząćęłńóśźż0-9 ]", " ", s.lower())
 SLABE = {"ks", "lks", "gks", "uks", "mks", "klub", "sportowy", "sportowe", "ii", "iii", "nad", "dolny", "górny"}
 
 def tytul_pasuje(nazwa, tytul):
-    tok = [t for t in norm(nazwa).split() if len(t) > 2 and t not in SLABE]
+    tok = [t for t in norm(nazwa).split() if len(t) >= 2 and t not in SLABE]  # także skróty (AM, AP): inaczej „AM Cracovia” = Cracovia
     tt = norm(tytul)
-    return bool(tok) and all(t[:5] in tt for t in tok)
+    return bool(tok) and all((t[:5] in tt) if len(t) > 2 else re.search(r"\b" + t + r"\b", tt) for t in tok)
 
 def pasuje(nazwa, tytul, tekst):
     if not tytul_pasuje(nazwa, tytul): return False

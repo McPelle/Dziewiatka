@@ -121,6 +121,15 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
   const stat: Record<string, number> = {};
   const licz = (k: string, n = 1) => { stat[k] = (stat[k] ?? 0) + n; };
   const wStrefie = (x: number, z: number, m = 0) => Math.abs(x) < strefa.hx + m && Math.abs(z) < strefa.hz + m;
+  // odcinek przecina strefę (Liang–Barsky) — obrys przechodzący przez boisko bez wierzchołka w środku
+  const odcinekWStrefie = ([x0, z0]: P2, [x1, z1]: P2) => {
+    const hx = strefa.hx - 1, hz = strefa.hz - 1, dx = x1 - x0, dz = z1 - z0; let t0 = 0, t1 = 1;
+    for (const [pp, qq] of [[-dx, x0 + hx], [dx, hx - x0], [-dz, z0 + hz], [dz, hz - z0]] as const) {
+      if (pp === 0) { if (qq < 0) return false; continue; }
+      const r = qq / pp; if (pp < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+    }
+    return t0 <= t1;
+  };
   S.wielokat([[-strefa.hx, -strefa.hz], [strefa.hx, -strefa.hz], [strefa.hx, strefa.hz], [-strefa.hx, strefa.hz]], FL.STREFA);
   // ——— użytki, lasy, wody, sport ———
   const FL_UZ = [FL.ROLNE, FL.LAKA, FL.MIESZK, FL.PRZEM, FL.ZIELEN, FL.ZIELEN, FL.ZIELEN, FL.ZIELEN, FL.LAKA, FL.PODWORKO, FL.ZIELEN, FL.SPORT, FL.LAKA];
@@ -134,7 +143,9 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
   for (const b of boiska) { const ux = Math.cos(b.kat), uz = Math.sin(b.kat); S.wielokat(rogi({ cx: b.x, cz: b.z, ux, uz, L: b.dl, W: b.sz }, 2, 2), FL.SPORT); }
   for (const t of d.tory) S.pas(t.p, 6, FL.TOR);
   // ——— budynki z OSM: klasyfikacja ———
-  const surowe = d.budynki.filter((b) => b.typ !== 9 && b.p.length >= 3 && !b.p.some(([x, z]) => wStrefie(x, z, -1)));
+  // poza strefą stadionu: żaden wierzchołek w strefie ORAZ obrys nie obejmuje środka boiska (np. obrys całego kompleksu
+  // sportowego z typem ≠ 9 ma wszystkie wierzchołki poza strefą, a stanąłby bryłą na murawie)
+  const surowe = d.budynki.filter((b) => b.typ !== 9 && b.p.length >= 3 && !b.p.some(([x, z]) => wStrefie(x, z, -1)) && !wSrodku(0, 0, b.p) && !b.p.some((q, i) => odcinekWStrefie(q, b.p[(i + 1) % b.p.length])));
   const n = (t: number) => surowe.filter((b) => b.typ === t).length;
   const miejskosc = Math.max(0, Math.min(1, (n(1) * 3 + n(7) * 2 + n(5) * 1 + n(3) * 0.5) / (surowe.length + 4) * 1.6 + (d.drogi.filter((r) => r.k <= 1).length > 10 ? 0.1 : 0)));
   const wies = we.wies ?? miejskosc < 0.2;

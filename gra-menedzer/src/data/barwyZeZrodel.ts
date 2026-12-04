@@ -43,6 +43,7 @@ export const BARWY_ZE_ZRODEL: Record<string, [string, string]> = {
   "Grybovia Grybów": ["#1b8a3a", "#ffffff"], // 90minut: biało-zielone
   "Górnik Brzeszcze": ["#111111", "#ffffff"], // 90minut: czarno-biało-zielone
   "Hart Tęgoborze": ["#ffd700", "#0057b8"], // 90minut: żółto-niebieskie
+  "Hejnał II Kęty": ["#6a2c91", "#ffffff"], // 90minut: biało-fioletowe
   "Hejnał Kęty": ["#6a2c91", "#ffffff"], // 90minut: biało-fioletowe
   "Hetman Dłużec": ["#ffd700", "#111111"], // 90minut: żółto-czarne
   "Iskra Brzezinka": ["#1b8a3a", "#ffffff"], // 90minut: biało-zielone
@@ -62,6 +63,7 @@ export const BARWY_ZE_ZRODEL: Record<string, [string, string]> = {
   "KS Rzepiennik Strzyżewski": ["#d7141a", "#111111"], // 90minut: czerwono-czarne
   "KS Tarnowiec": ["#ffd700", "#111111"], // 90minut: żółto-czarne
   "KS US Śmigno": ["#d7141a", "#0057b8"], // 90minut: czerwono-niebiesko-zielone
+  "Kolejarz/Prokocim II Kraków": ["#0057b8", "#ffffff"], // 90minut: niebiesko-biało-czerwone
   "Korona Harmęże": ["#1b8a3a", "#d7141a"], // 90minut: zielono-czerwone
   "Korona III Kielce": ["#ffd700", "#d7141a"], // 90minut: żółto-czerwone
   "Korona Niedzieliska": ["#ffd700", "#0057b8"], // 90minut: żółto-niebieskie
@@ -69,6 +71,7 @@ export const BARWY_ZE_ZRODEL: Record<string, [string, string]> = {
   "Kłos Łysa Góra": ["#d7141a", "#ffffff"], // 90minut: czerwono-biało-zielone
   "LKS Bieńkówka": ["#d7141a", "#0057b8"], // 90minut: czerwono-niebiesko-fioletowe
   "LKS Bulowice": ["#ffd700", "#0057b8"], // 90minut: żółto-niebieskie
+  "LKS II Szynwałd": ["#0057b8", "#ffffff"], // 90minut: biało-niebieskie
   "LKS Jawiszowice": ["#1b8a3a", "#ffffff"], // 90minut: biało-zielone
   "LKS Olszyny (k. Ołpin)": ["#7fd1ae", "#111111"], // 90minut: seledynowo-czarne
   "LKS Palczowice": ["#d7141a", "#1b8a3a"], // 90minut: czerwono-zielono-czarne
@@ -84,6 +87,7 @@ export const BARWY_ZE_ZRODEL: Record<string, [string, string]> = {
   "Lepietnica Klikuszowa": ["#1b8a3a", "#ffffff"], // 90minut: zielone
   "Leskowiec Rzyki": ["#ffd700", "#1b8a3a"], // 90minut: żółto-zielone
   "Luboń Skomielna Biała": ["#1b8a3a", "#ffffff"], // 90minut: biało-zielone
+  "Nadwiślan II Kraków": ["#ffd700", "#0057b8"], // 90minut: żółto-niebieskie
   "Nadwiślan Kraków": ["#ffd700", "#0057b8"], // 90minut: żółto-niebieskie
   "Nadwiślanka Brzeźnica": ["#0057b8", "#ffffff"], // 90minut: niebiesko-białe
   "Nadwiślanka Nowe Brzesko": ["#5bb6ea", "#ffffff"], // 90minut: błękitno-biało-czerwone
@@ -108,10 +112,12 @@ export const BARWY_ZE_ZRODEL: Record<string, [string, string]> = {
   "Piast Łapanów": ["#d7141a", "#1b8a3a"], // 90minut: czerwono-zielone
   "Pogoria Pogórska Wola": ["#1e2a50", "#ffffff"], // 90minut: biało-granatowe
   "Pogoń Biadoliny Radłowskie": ["#0057b8", "#ffffff"], // 90minut: biało-niebieskie
+  "Pogoń II Skotniki": ["#0057b8", "#ffffff"], // 90minut: niebiesko-białe
   "Pogórze Pleśna": ["#1b8a3a", "#ffffff"], // 90minut: zielono-biało-czarne
   "Polany Berest": ["#0057b8", "#ffffff"], // 90minut: biało-niebieskie
   "Prokocim Kraków": ["#0057b8", "#ffffff"], // 90minut: niebiesko-biało-czerwone
   "Promień Przeginia": ["#f07c00", "#111111"], // 90minut: pomarańczowo-czarne
+  "Przeciszovia II Przeciszów": ["#1b8a3a", "#d7141a"], // 90minut: zielono-czerwone
   "Przeciszovia Przeciszów": ["#1b8a3a", "#d7141a"], // 90minut: zielono-czerwone
   "Przełęcz Łopuszna": ["#ffd700", "#1b8a3a"], // 90minut: żółto-zielono-czerwone
   "Prądnik Sułoszowa": ["#1b8a3a", "#ffffff"], // 90minut: biało-zielone
@@ -139,6 +145,7 @@ export const BARWY_ZE_ZRODEL: Record<string, [string, string]> = {
   "Temida Złota": ["#d7141a", "#ffffff"], // 90minut: czerwono-biało-czarne
   "Trzebol Wielkie Drogi": ["#ffd700", "#1b8a3a"], // 90minut: żółto-zielone
   "Trzy Korony Żarnowiec": ["#ffd700", "#0057b8"], // 90minut: żółto-niebieskie
+  "Tuchovia II Tuchów/Biała Lubaszowa": ["#0057b8", "#ffffff"], // 90minut: biało-niebieskie
   "Tęcza Słomiróg": ["#0057b8", "#ffffff"], // 90minut: biało-niebiesko-zielone
   "Unia Jaroszowiec": ["#0057b8", "#ffffff"], // 90minut: biało-niebiesko-białe
   "Victoria Bielcza": ["#d7141a", "#ffffff"], // 90minut: czerwone
@@ -173,3 +180,4 @@ export const KOREKTY_ZE_ZRODEL: Record<string, [string, string]> = {
   "Proch Pionki": ["#29a684", "#ffffff"], // 90minut: biało-zielone; odcień zieleni z kompletu domowego
   "Rozwój Katowice": ["#c8f03c", "#1a1a1a"], // 90minut: zielono-żółto-czarne; herb seledynowo-czarny = komplet domowy
 };
+export const REZERWY_O_INNEJ_NAZWIE: Record<string, string> = {"Kolejarz/Prokocim II Kraków": "Prokocim Kraków", "Tuchovia II Tuchów/Biała Lubaszowa": "Tuchovia Tuchów"};

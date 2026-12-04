@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Studio graficzne — szybka pętla portretów 3D: esbuild (bez expo export, ~2 s) → strona → Playwright (WebGL SwiftShader) → PNG.
 //   node scripts/studio-grafiki/portrety.mjs [nazwa] [--duze] [--ile 24] [--kobiety]
+//   node scripts/studio-grafiki/portrety.mjs --realni "Cracovia,Legia Warszawa" [--mecz]   # realne osoby na podobieństwo (przed/po)
 // Wynik: <studio>/portrety_<nazwa>.png  (studio = scratchpad/studio_grafiki albo $STUDIO_TMP)
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
@@ -13,6 +14,11 @@ const TMP = process.env.STUDIO_TMP || (fs.existsSync(SCR) ? path.join(SCR, "stud
 fs.mkdirSync(TMP, { recursive: true });
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const nazwa = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "teraz";
+// --realni "Klub A,Klub B" [--mecz]: twarze PRAWDZIWYCH osób na podobieństwo (bez zdjęć) przed/po — scripts/twarze-podobienstwo/zrzuty.mjs
+if (arg("--realni")) {
+  execFileSync(process.execPath, [path.join(GRA, "scripts/twarze-podobienstwo/zrzuty.mjs"), "--kluby", arg("--realni"), "--wyjscie", TMP, ...(process.argv.includes("--mecz") ? ["--mecz"] : [])], { cwd: GRA, stdio: "inherit" });
+  process.exit(0);
+}
 const js = path.join(TMP, "portrety.js");
 execFileSync(path.join(GRA, "node_modules/.bin/esbuild"), [path.join(TU, "podglad/portrety.ts"), "--bundle", "--format=iife", `--outfile=${js}`, "--loader:.png=dataurl", "--loader:.jpg=dataurl", "--loader:.webp=dataurl", "--log-level=error"], { cwd: GRA, stdio: "inherit" });
 const html = path.join(TMP, "portrety.html");

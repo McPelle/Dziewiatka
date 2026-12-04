@@ -30,7 +30,9 @@ def barwy_herbu(p):
     barwne = [x for x in p if nasycenie(x[0]) > 0.25]
     if not barwne:
         if len(p) >= 2: return [p[0][0], p[1][0]]
-        return None
+        # herb jednobarwny (np. sam biały albo grafitowy znak): ta barwa + kontrastowa biel/czerń
+        c = p[0][0]; jasny = sum(c) / 3 > 140
+        return [c, (17, 17, 17) if jasny else (255, 255, 255)]
     p1 = barwne[0][0]
     reszta = [x for x in p if roznica(x[0], p1) > 150]
     p2 = reszta[0][0] if reszta else (255, 255, 255)

@@ -1,12 +1,12 @@
 {
  "etykieta": "oryg_po",
- "data": "2026-12-04T05:33:45.535Z",
+ "data": "2026-12-04T05:35:47.809Z",
  "klubow": 5498,
  "ligi": 413,
  "zBledem": 4,
  "zrodlaBarw": {
-  "dane": 5438,
-  "generowane": 50,
+  "dane": 5441,
+  "generowane": 47,
   "stroje": 10
  },
  "bledy": {
@@ -27,7 +27,7 @@
   "E11_real_nadpisany": 0,
   "E12_kapitan_nie_dom": 0,
   "E13_sponsor_marka": 0,
-  "E14_barwy_brak": 50
+  "E14_barwy_brak": 47
  },
  "poSzczeblu": {
   "1": {
@@ -75,7 +75,7 @@
   "mecze": 70908,
   "kolizjaGosc": 9,
   "poleZlewa": 0,
-  "brPole": 516,
+  "brPole": 518,
   "brBr": 181,
   "sedzia": 20,
   "przyklady": [
@@ -128,7 +128,7 @@
   "PiekarniaPiast",
   "GazetaLok"
  ],
- "czasMs": 5952,
+ "czasMs": 4735,
  "przyklady": {
   "E04r_dom_sezon": [
    "Zagłębie Lubin (Małopolska, poz. 1): #d25a31/#111111 vs barwy #009639/#ffffff",
@@ -151,12 +151,12 @@
    "Cuiavia II Inowrocław (Kujawsko-Pomorskie, poz. 8): #0c6c3c vs #2e8a45"
   ],
   "E14_barwy_brak": [
-   "Pogoń II Skotniki (Małopolska, poz. 8): ",
-   "Kolejarz/Prokocim II Kraków (Małopolska, poz. 9): ",
    "Hot Boys Wolbrom (Małopolska, poz. 9): ",
    "Korona Beskidu Tylicz (Małopolska, poz. 8): ",
    "Janosik Sieniawa (Małopolska, poz. 9): ",
-   "For Fun Lipnica Wielka (Małopolska, poz. 9): "
+   "For Fun Lipnica Wielka (Małopolska, poz. 9): ",
+   "Topór Toporzysko (Małopolska, poz. 9): ",
+   "Szczyt Murzasichle (Małopolska, poz. 9): "
   ],
   "E05_wyj_kontrast": [
    "Start Pruszcz (Kujawsko-Pomorskie, poz. 5): #151a1e vs #1e6e3a"
@@ -198,14 +198,8 @@
   "Avia Świdnik": [
    "E04r_dom_sezon: #2878c3/#fbf37c vs barwy #fce40c/#0c546c"
   ],
-  "Pogoń II Skotniki": [
-   "E14_barwy_brak"
-  ],
   "Podhale II Nowy Targ": [
    "E04r_dom_sezon: #e40024/#ffffff vs barwy #243c6c/#fccc0c"
-  ],
-  "Kolejarz/Prokocim II Kraków": [
-   "E14_barwy_brak"
   ],
   "Hot Boys Wolbrom": [
    "E14_barwy_brak"
@@ -223,9 +217,6 @@
    "E14_barwy_brak"
   ],
   "Szczyt Murzasichle": [
-   "E14_barwy_brak"
-  ],
-  "Tuchovia II Tuchów/Biała Lubaszowa": [
    "E14_barwy_brak"
   ],
   "Kluczevia Stargard": [

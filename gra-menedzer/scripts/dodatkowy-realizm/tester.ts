@@ -12,6 +12,9 @@ import { zaslonyUefa } from "../../src/engine/generatorSponsorow";
 import { umowaS } from "../../src/engine/generatorSponsorow/obsluga";
 import { reklamyStroju } from "../../src/engine/generatorReklamStroju";
 import { zaslonNaKoszulce, zaslonyDotycza } from "../../src/ui/three/realizm3d/zaslonySponsorow";
+import { zestawUjec } from "../../src/ui/three/realizm3d/ujeciaTV";
+import { profilLod, wykryjTelefon } from "../../src/ui/three/realizm3d/profilLod";
+import { planCieszynki } from "../../src/ui/three/realizm3d/cieszynki";
 
 const tryb = process.argv[2] ?? "wszystko";
 const s: StanGry = nowaGra("Test");
@@ -96,4 +99,53 @@ if (tryb === "zaslony" || tryb === "wszystko") {
   ok(po.producent === r.naKoszulce.producent, "producent stroju zostaje");
   umowaS(s, gl).branza = "budownictwo"; const z2 = zaslonyUefa(s);
   ok(!z2 || !z2.sponsorzy.includes(gl.nazwa), "inna branża: bez zasłony");
+}
+
+if (tryb === "ujecia" || tryb === "wszystko") {
+  console.log("\n══ GENERATOR UJĘĆ TV (powtórka gola) ══");
+  const pokaz = (n: string, u: ReturnType<typeof zestawUjec>) => console.log(`  ${n.padEnd(26)} ${u.map((x) => `${x.kam}@${x.od.toFixed(1)}s×${x.tempo}`).join(" → ")}`);
+  for (let g = 0; g < 3; g++) pokaz(`gol nr ${g + 1}`, zestawUjec({ tPocz: 0, tKon: 3.2, nrGola: g }));
+  pokaz("strzał z 25 m", zestawUjec({ tPocz: 0, tKon: 3.2, nrGola: 0, dystans: 25 })); pokaz("główka", zestawUjec({ tPocz: 0, tKon: 3.2, nrGola: 1, glowka: true }));
+  pokaz("karny", zestawUjec({ tPocz: 0, tKon: 3.2, nrGola: 0, karny: true })); pokaz("krótka akcja (1,2 s)", zestawUjec({ tPocz: 0, tKon: 1.2, nrGola: 2 }));
+  let dobre = true;
+  for (let g = 0; g < 30; g++) for (const d of [5, 15, 30]) for (const gl of [false, true]) for (const dl of [1, 2.5, 3.2]) {
+    const u = zestawUjec({ tPocz: 10, tKon: 10 + dl, nrGola: g, dystans: d, glowka: gl });
+    if (u.length < 2 || u.length > 3 || u.some((x, i) => x.od < 10 || x.od > 10 + dl || (i && x.od < u[i - 1].od) || x.tempo <= 0 || x.tempo > 0.7) || new Set(u.map((x) => x.kam)).size !== u.length) dobre = false;
+  }
+  ok(dobre, "każdy zestaw: 2–3 różne kamery, w czasie nagrania, w kolejności, zwolnione tempo");
+  ok(new Set([0, 1, 2].map((g) => zestawUjec({ tPocz: 0, tKon: 3, nrGola: g }).map((x) => x.kam).join())).size === 3, "zestaw zmienia się z kolejnym golem");
+  ok(zestawUjec({ tPocz: 0, tKon: 3, nrGola: 0, dystans: 28 }).some((x) => x.kam === "odwrotna"), "strzał z dystansu — ujęcie odwrotne (tor piłki)");
+  ok(zestawUjec({ tPocz: 0, tKon: 3, nrGola: 0, glowka: true }).some((x) => x.kam === "pajak"), "główka — kamera na linach");
+}
+
+if (tryb === "lod" || tryb === "wszystko") {
+  console.log("\n══ GENERATOR PROFILU LOD (urządzenia) ══");
+  const UA = { iPhone: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1", Android: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36", "iPad (iPadOS)": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.4 Safari/605.1.15", Komputer: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36" };
+  const dotyk: Record<string, number> = { iPhone: 5, Android: 5, "iPad (iPadOS)": 5, Komputer: 0 };
+  for (const [n, ua] of Object.entries(UA)) {
+    const tel = wykryjTelefon(ua, dotyk[n]);
+    console.log(`  ${n.padEnd(14)} telefon=${tel} ` + [3, 2, 1, 0].map((j) => { const p = profilLod({ telefon: tel, lekka: false, jakosc: j }); return `j${j}: oszcz ${p.oszczednosc}, syl ×${p.mnSylwetek.toFixed(2)}/${p.mnZawodnikow.toFixed(2)}${p.limit30 ? ", 30 kl./s" : ""}`; }).join(" | "));
+  }
+  ok(wykryjTelefon(UA.iPhone, 5) && wykryjTelefon(UA.Android, 5) && wykryjTelefon(UA["iPad (iPadOS)"], 5) && !wykryjTelefon(UA.Komputer, 0) && !wykryjTelefon(UA["iPad (iPadOS)"], 0), "wykrycie: iPhone, Android, iPadOS (dotyk); Mac bez dotyku i PC — komputer");
+  ok(!profilLod({ telefon: false, lekka: false, jakosc: 0 }).limit30 && profilLod({ telefon: true, lekka: false, jakosc: 1 }).limit30 && !profilLod({ telefon: true, lekka: false, jakosc: 1, wymuszona: true }).limit30, "limit 30 kl./s tylko telefon na niskiej jakości (nie w pomiarze z wymuszoną jakością)");
+  let mon = true; for (const tel of [false, true]) for (let j = 1; j <= 3; j++) { const a = profilLod({ telefon: tel, lekka: false, jakosc: j - 1 }), b = profilLod({ telefon: tel, lekka: false, jakosc: j }); if (a.oszczednosc < b.oszczednosc || a.mnSylwetek > b.mnSylwetek) mon = false; }
+  ok(mon, "niższa jakość nigdy nie podnosi szczegółów (monotoniczność)");
+  ok(profilLod({ telefon: true, lekka: true, jakosc: 0 }).mnZawodnikow >= 0.8, "zawodnicy nie przechodzą na sylwetkę bliżej niż 76 m (kadr TV)");
+}
+
+if (tryb === "cieszynki" || tryb === "wszystko") {
+  console.log("\n══ GENERATOR CIESZYNEK (10 000 goli) ══");
+  const licz: Record<string, number> = {}; const ids = Object.keys(s.zawodnicy).slice(0, 2000);
+  for (let i = 0; i < 10000; i++) {
+    const id = ids[i % ids.length], min = (i * 37) % 95, bil = [1, 1, 1, 2, 0, 0, 1, -1, 2, 3, 4, 1][(i * 7) % 12]; // bilans po golu jak w lidze (najczęściej 1:0, 2:0, 1:1)
+    const p = planCieszynki({ klucz: id, wyjazd: i % 2 === 0, derby: i % 11 === 0, minuta: min, bilans: bil });
+    const k = `typ ${p.typ}${p.wariant !== "brak" ? " / " + p.wariant : ""}`; licz[k] = (licz[k] ?? 0) + 1;
+  }
+  for (const [k, v] of Object.entries(licz).sort((a, b) => b[1] - a[1])) console.log(`  ${k.padEnd(22)} ${(v / 100).toFixed(1)}%`);
+  ok(Object.keys(licz).length >= 8, "różnorodność: co najmniej 8 rodzajów cieszynek");
+  ok(planCieszynki({ klucz: "x", wyjazd: false, derby: false, minuta: 50, bilans: -2 }).typ === 6, "kontaktowy przy przegranej: piłka z siatki na środek");
+  ok(planCieszynki({ klucz: "x", wyjazd: false, derby: false, minuta: 50, bilans: -2 }).koledzy === false, "kontaktowy: koledzy bez radości");
+  ok([...Array(200)].every((_, i) => planCieszynki({ klucz: "z" + i, wyjazd: false, derby: true, minuta: 30, bilans: 1 }).wariant !== "cisza"), "„cisza” (palec na ustach) tylko na wyjeździe");
+  ok([...Array(200)].every((_, i) => [1, 3].includes(planCieszynki({ klucz: "z" + i, wyjazd: false, derby: false, minuta: 89, bilans: 1 }).typ)), "zwycięski gol w końcówce: narożnik albo ślizg");
+  ok(planCieszynki({ klucz: "a", wyjazd: true, derby: false, minuta: 30, bilans: 1 }).typ === planCieszynki({ klucz: "a", wyjazd: true, derby: false, minuta: 30, bilans: 1 }).typ, "deterministyczny (DNA strzelca)");
 }
