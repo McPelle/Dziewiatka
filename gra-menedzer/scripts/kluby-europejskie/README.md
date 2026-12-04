@@ -45,6 +45,7 @@ python3 -I wikidane.py         # SPARQL: osoby, kariery, kluby, stadiony
 python3 -I sezony.py           # artykuły sezonowe 2026–27: komplety + bramkarze (dopisuje do kluby_wiki.json)
 python3 -I kity_jezyki.py      # brakujące komplety i trenerzy z innych wersji językowych
 python3 -I wzrost.py           # wzrost/waga (+ kariery z infoboksów en → kariera_wiki.json); --jezyki en,it zawęża języki
+python3 -I wzrost.py --kariery-z-pamieci   # tylko kariery: ponowny parser infoboksów en z pamięci podręcznej (bez sieci)
 python3 -I smaczki.py          # mecze z polskimi klubami, sukcesy, legendy, stadion
 python3 -I kity.py && python3 -I kity_klas.py              # grafiki strojów → wzór/kolory/kołnierz
 python3 -I buduj.py            # → src/data/kluby-europejskie/{uzupelnienia,kadry,historia,szczegoly,otoczenie}.ts (+ osm_wej.json)
@@ -80,3 +81,12 @@ Dane pośrednie: `.dane/` (poza repo). Zmienna `KE_DANE` zmienia katalog, `GRA` 
 - Kołnierz rozpoznawany z grafiki (V / okrągły); generator 3D bierze krój z koloru, dopóki `OpcjeStroju3D` nie przyjmie
   pola `kolnierz` (hak opisany w raporcie agenta).
 - Kariery: tylko zawodnicy z wpisami P54 w Wikidanych (~45%); reszta — „brak opublikowanej historii”.
+
+### Kariery z infoboksów en (wzrost.py → kariera_wiki.json → historia.ts)
+
+- `pole()` czyta parametr infoboksu z zagnieżdżeniami (`{{ill|…}}`, `[[:de:X|Y]]`, `<ref>` nie ucinają wartości na „|”).
+- `nazwa_klubu()`: `{{ill|Tytuł|kod|…}}` / `{{Interlanguage link|…}}` → tytuł artykułu (z `lt=`, gdy tytuł ma dopisek
+  w nawiasie), `{{Abbr|skrót|pełna}}` → pełna nazwa, `[[:de:SV Kuchl|…]]` → „SV Kuchl”, „SG Taucha 99 ([[:de:…|de]])” → bez
+  dopisku, `{{efn}}` → usunięte. „→ Klub (loan)” = **wypożyczenie**: 6. pole wpisu = 1 (`WpisKarieryEuro`), nazwa bez „(wyp.)”;
+  w podglądzie klubu (`ui/PodgladKlubuEuro.tsx`) dopisek „(wyp.)” dokłada UI.
+- Kontrola: w `historia.ts` 0 nazw z `{`/`}`, z dwukropkiem na początku, z „wyp.”, „loan”, `|`, `#`, `[[`.

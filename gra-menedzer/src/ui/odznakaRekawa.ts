@@ -240,10 +240,10 @@ function odzLM(wariant?: string, liczba?: number): Obraz {
   const tlo = zl ? "#2a1f05" : "#0a1f5c", met = zl ? ZLOTO : SREBRO;
   let s = svgOtw(W, H);
   s += `<polygon points="${wielokat(50, 56, 50, 6, -Math.PI / 2, 55)}" fill="${met}"/><polygon points="${wielokat(50, 56, 45, 6, -Math.PI / 2, 50)}" fill="${tlo}"/>`;
-  if (hon) s += wawrzyn(50, 44, 30, met);
-  s += lukGwiazd(50, 46, 30, 5, 3.6, met) + puchar(50, 44, 30, met);
-  s += tekstSr(50, 80, "LIGA", 9, met, false, 1.5) + tekstSr(50, 93, "MISTRZÓW", dopasuj("MISTRZÓW", 70, 13), "#ffffff");
-  if (zl || hon) s += liczbaTriumfow(50, 66, liczba, tlo, met);
+  if (hon) s += wawrzyn(50, 40, 27, met);
+  s += lukGwiazd(50, 40, 27, 5, 3.4, met) + puchar(50, 38, 27, met);
+  s += tekstSr(50, 69, "LIGA", 9, met, false, 1.5) + tekstSr(50, 83, "MISTRZÓW", dopasuj("MISTRZÓW", 62, 13), "#ffffff");
+  if (zl || hon) s += liczbaTriumfow(50, 98, liczba, tlo, met);
   return { uri: uri(s + "</svg>"), prop: W / H };
 }
 function odzLE(wariant?: string, liczba?: number): Obraz {
@@ -270,7 +270,7 @@ function odzPP(): Obraz {
   const tarcza = `M4,4 H86 V58 C86,86 66,98 45,104 C24,98 4,86 4,58 Z`;
   let s = svgOtw(W, H) + `<path d="${tarcza}" fill="${cz}"/><path d="M9,30 H81 V58 C81,82 63,93 45,98 C27,93 9,82 9,58 Z" fill="#ffffff"/>`;
   s += tekstSr(45, 22, "PUCHAR", dopasuj("PUCHAR", 66, 15), "#ffffff");
-  s += puchar(45, 58, 32, ZLOTO, "rgba(120,80,0,0.4)") + tekstSr(45, 90, "POLSKI", 11, cz);
+  s += puchar(45, 54, 30, ZLOTO, "rgba(120,80,0,0.4)") + tekstSr(45, 85, "POLSKI", 11, cz);
   return { uri: uri(s + "</svg>"), prop: W / H };
 }
 function odzPPZpn(podpis = "ZPN"): Obraz {

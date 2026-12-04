@@ -18,6 +18,9 @@ export type Tryb360 = "postac" | "stroj";
 /** Warstwy pogodowe (zimą: koszulka termoaktywna pod spodem, rękawiczki; bramkarz — i tak długi rękaw). */
 export type Pogoda360 = "lato" | "zima";
 
+/** Wariant rozgrywek (chip „Rozgrywki” w podglądzie): naszywki i reklamy wg regulaminu tych rozgrywek. */
+export interface Rozgrywki360 { etykieta: string; naszywki?: NaszywkiProjektu; sponsorzy?: SponsorzyStroju; /** opis naszywek pod chipami */ opis?: string }
+
 /** Wszystko, czego potrzebuje podgląd: lista kompletów + nadruki wspólne dla klubu/kadry. */
 export interface Opcje360 {
   komplety: Komplet360[];
@@ -31,6 +34,7 @@ export interface Opcje360 {
   /** trwały klucz modelu bez zawodnika (np. klub) — sylwetka manekina stała dla klubu */ osoba?: string;
   /** tryb startowy: z zawodnikiem / sam strój (domyślnie: z zawodnikiem, gdy jest zawodnik) */ tryb?: Tryb360;
   /** tytuł okna (np. „Wisła Kraków — stroje 2026/27”) */ tytul?: string;
+  /** rozgrywki do przełączania na żywo (naszywki/reklamy zastępują `naszywki`/`sponsorzy`) i wybrany wariant na start */ rozgrywki?: Rozgrywki360[]; rozgrywkiStart?: number;
 }
 
 /** Sterowanie widokiem z zewnątrz (przyciski nad sceną). */

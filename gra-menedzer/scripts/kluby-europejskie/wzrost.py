@@ -107,7 +107,8 @@ def nazwa_klubu(surowa):
     s = re.sub(r"\{\{\s*efn[^{}]*(?:\{\{[^{}]*\}\}[^{}]*)*\}\}", "", s, flags=re.I)
     s = re.sub(r"\[\[\s*:?[a-z]{2,3}(?:-[a-z]+)?\s*:\s*", "[[", s, flags=re.I)  # [[:de:SV Kuchl|Kuchl]] → [[SV Kuchl|Kuchl]]
     from parsuj import czysc, link
-    nazwa = link(s)[1] or czysc(s)
+    cel, wysw = link(s)
+    nazwa = cel or czysc(s)  # tytuł artykułu (pełna nazwa — tak jak dotąd w danych i w resolverze herbów)
     nazwa = czysc(nazwa).replace("→", "").replace("&rarr;", "")
     nazwa = re.sub(r"\s*\(\s*(?:loan|wypożyczenie|wyp\.)\s*\)", "", nazwa, flags=re.I)
     nazwa = INTERWIKI.sub("", re.sub(r"\[\[|\]\]|\{\{|\}\}", "", nazwa)).strip(" |")

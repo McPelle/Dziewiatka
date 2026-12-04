@@ -1,7 +1,7 @@
 // Grafika kompletu meczowego (SVG, projekt wektorowy jak w Inkscape): koszulka z rękawami, kołnierzem, mankietami
 // i wzorem (jednolity, pasy pionowe, obręcze, rękawy w drugim kolorze, szarfa, połówki, szachownica), spodenki z lampasem,
 // getry z wywinięciem i korkami. Bramkarz — długie rękawy, łokciówki i rękawice. Kolory zgodnie z danymi strojów (strojeDane.ts).
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Image, Platform, Pressable, View } from "react-native";
 import { leniwy } from "./leniwe/leniwy";
 import type { Opcje360 } from "./stroj360/typy";
@@ -55,7 +55,9 @@ export interface PropsStroju { kit: StrojRysunek; szer?: number; bramkarz?: bool
   /** dotknięcie otwiera okno „Strój 360°” (obrót palcem/myszą); obiekt — dodatkowe opcje (komplety do przełączania, zawodnik, tytuł) */ podglad360?: boolean | Partial<Opcje360> }
 
 /** Grafika wektorowa kompletu (zapas bez WebGL i do pierwszego wyrenderowania stroju 3D). */
-export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, nazwisko, naszywka, sponsor, skora }: PropsStroju) {
+export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, nazwisko, naszywka: naszywkaLegacy, naszywki, sponsor, skora }: PropsStroju) {
+  // pełny układ naszywek meczu (rozgrywki TEGO meczu) zastępuje stałą naszywkę ligi — także w grafice wektorowej
+  const naszywka = naszywki ? null : naszywkaLegacy;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const wz = (kit.wzorSvg ?? kit.wzor) as WzorStroju;
   const b = kit.baza, d = kit.dodatek;
@@ -205,6 +207,23 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
             <Rect x={-W / 2 + 0.15} y={-H / 2 + 0.15} width={W - 0.3} height={H - 0.3} rx={Math.max(0.2, r - 0.15)} fill="none" stroke={naszywka.obwodka} strokeWidth={0.3} opacity={0.9} />
           </G>
         );
+      })() : null}
+      {/* naszywki rozgrywek meczu (generatorNaszywek → naszywkiObraz): prawy rękaw zawodnika (na rysunku po lewej) — odznaka rozgrywek
+          i pod nią kampania; lewy rękaw — PP / kampania reprezentacji; nad herbem — gwiazdki, odznaka mistrza; śliniak pod kołnierzem */}
+      {naszywki && !tyl ? (() => {
+        const el: ReactNode[] = [];
+        const rek = (n: { uri: string; prop: number }, x: number, y: number, kat: number, H: number, k: string) => {
+          const W = H * n.prop;
+          el.push(<G key={k} transform={`translate(${x} ${y}) rotate(${kat}) scale(0.86 1)`}><SvgImage href={n.uri as never} x={-W / 2} y={-H / 2} width={W} height={H} preserveAspectRatio="xMidYMid meet" /></G>);
+        };
+        const [g, pod] = naszywki.prawy; const lewy = naszywki.lewy[0];
+        const bx = bramkarz ? 15.4 : 15.2, by = bramkarz ? 27 : 25.6, kat = bramkarz ? 41 : 44;
+        if (g) rek(g, bx - (pod ? 1.1 : 0), by - (pod ? 1.4 : 0), kat, pod ? 7.2 : 8.6, "np");
+        if (pod) rek(pod, bx + 2.6, by + 3.4, kat, 3.6, "npp");
+        if (lewy) rek(lewy, 100 - bx, by, -kat, lewy.prop > 1.8 ? 4.4 : 8.2, "nl");
+        let xh = 64.5; naszywki.nadHerbem.slice(0, 2).forEach((n, i) => { const H = n.prop > 2 ? 3.4 : 5, W = H * n.prop; const x = i ? xh - W - 0.6 : 64.5 - W / 2; if (!i) xh = x; el.push(<SvgImage key={`nh${i}`} href={n.uri as never} x={x} y={12.8 - H} width={W} height={H} preserveAspectRatio="xMidYMid meet" />); });
+        if (naszywki.sliniak) { const n = naszywki.sliniak, H = 3.4, W = H * n.prop; el.push(<SvgImage key="sl" href={n.uri as never} x={50 - W / 2} y={13.5} width={W} height={H} preserveAspectRatio="xMidYMid meet" />); }
+        return <>{el}</>;
       })() : null}
       {/* nazwisko na plecach — zawsze w całości: ściśnięte do szerokości pleców */}
       {tyl && nazwisko ? (

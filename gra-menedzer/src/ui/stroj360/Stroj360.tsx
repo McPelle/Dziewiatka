@@ -13,7 +13,7 @@ import { CZCIONKA, K, web } from "../styl";
 import type { OpcjeStroju3D } from "../three/wzorStroju";
 import type { PropsWidoku360 } from "./Widok360";
 import type { Api360, Cel360, Komplet360, Opcje360, Pogoda360, Tryb360 } from "./typy";
-export type { Api360, Cel360, Komplet360, Opcje360 } from "./typy";
+export type { Api360, Cel360, Komplet360, Opcje360, Rozgrywki360 } from "./typy";
 
 const Scena = leniwy<PropsWidoku360>(() => import("./Widok360").then((m) => m.Widok360Scena));
 /** Wczytanie kawałka 3D z wyprzedzeniem (np. gdy palec dotknął miniatury). */
@@ -72,8 +72,13 @@ export interface PropsStroj360 extends Opcje360 {
 }
 
 /** Podgląd stroju 360° (wprost na ekranie). */
-export function Stroj360(p: PropsStroj360) {
-  const { komplety, pelny, kompakt } = p;
+export function Stroj360(p0: PropsStroj360) {
+  const { komplety, pelny, kompakt } = p0;
+  // rozgrywki: chip przełącza naszywki i reklamy na żywo (liga / puchar / UEFA / reprezentacja…); start i zmiany z zewnątrz synchronizowane
+  const [ir, setIr] = useState(p0.rozgrywkiStart ?? 0);
+  useEffect(() => { if (p0.rozgrywkiStart != null) setIr(p0.rozgrywkiStart); }, [p0.rozgrywkiStart]);
+  const rz = p0.rozgrywki?.[ir];
+  const p: PropsStroj360 = useMemo(() => (rz ? { ...p0, naszywki: rz.naszywki, sponsorzy: rz.sponsorzy ?? p0.sponsorzy } : p0), [p0, rz]);
   const [idx, setIdx] = useState(Math.min(p.start ?? 0, Math.max(0, komplety.length - 1)));
   const [tryb, setTryb] = useState<Tryb360>(p.tryb ?? (p.zawodnik ? "postac" : "stroj"));
   const [pogoda, setPogoda] = useState<Pogoda360>("lato");
@@ -101,6 +106,14 @@ export function Stroj360(p: PropsStroj360) {
           {komplety.map((x, i) => <Chip key={i} t={x.etykieta} akt={i === idx} maly={kompakt} on={() => { setIdx(i); setStan((s) => (s === "blad" ? s : "laduje")); }} />)}
         </ScrollView>
       ) : kompakt ? <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 3, fontWeight: "700", fontFamily: CZCIONKA }}>{k.etykieta}</Text> : null}
+      {!kompakt && p0.rozgrywki && p0.rozgrywki.length > 1 ? (
+        <View style={{ marginTop: 4 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }}>
+            {p0.rozgrywki.map((x, i) => <Chip key={i} t={x.etykieta} akt={i === ir} on={() => setIr(i)} />)}
+          </ScrollView>
+          {rz?.opis ? <Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA, marginBottom: 2 }} numberOfLines={3}>{rz.opis}</Text> : null}
+        </View>
+      ) : null}
       {!kompakt && w3d && stan !== "blad" ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 4 }}>
           <Chip t="Z zawodnikiem" akt={tryb === "postac"} on={() => setTryb("postac")} />
@@ -113,7 +126,7 @@ export function Stroj360(p: PropsStroj360) {
           {CELE.filter(([c]) => w3d || c === "przod" || c === "plecy").map(([c, t]) => <Chip key={c} t={t} maly on={() => { api.current?.pokaz(c); }} />)}
         </View>
       ) : null}
-      {kompakt && okno ? <Okno360 widoczny onZamknij={() => setOkno(false)} opcje={(({ szer: _s, wys: _w, pelny: _p, kompakt: _k, style: _st, ...o }) => ({ ...o, start: idx, tryb }))(p)} /> : null}
+      {kompakt && okno ? <Okno360 widoczny onZamknij={() => setOkno(false)} opcje={(({ szer: _s, wys: _w, pelny: _p, kompakt: _k, style: _st, ...o }) => ({ ...o, start: idx, tryb, rozgrywkiStart: ir }))(p0)} /> : null}
     </View>
   );
 }

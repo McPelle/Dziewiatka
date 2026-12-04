@@ -1,0 +1,217 @@
+// Tester regulaminów ZPN 2026/27 w silniku — spójność STREF TABELI, PRZEJŚĆ MIĘDZY SEZONAMI i OPISU „Zasady ligi”
+// dla wszystkich 16 województw (od IV ligi do najniższej klasy, łącznie z awansem z IV ligi do grup 3. Ligi).
+//
+//   npx tsx scripts/regulaminy-zpn/tester.ts [katalog] [--sezony 3] [--woj dolnoslaskie,slaskie] [--sciezek N] [--szybko]
+//
+// Dla każdej ścieżki (województwo + podokręg + grupa) symuluje 2–3 sezony silnikiem gry (nowaGra → nowySezon) na sztucznych
+// tabelach (kolejność wg renomy / odwrócona / losowa — każda kombinacja dochodzi do skrajnych przypadków spadków zależnych)
+// i sprawdza na KAŻDEJ granicy od 3. Ligi w dół:
+//   1. awanse: drużyny ze strefy „awans” tabeli (strefyTabeli) awansują; awansów bezpośrednich = regulamin (awans),
+//      awansów łącznie ≤ regulamin + baraż + dodatkowe miejsca ze spadków zależnych;
+//   2. spadki: spadło ≥ minimum regulaminu; liczba spadkowiczów = prognoza (prognozaSpadkow — z tabel lig wyżej, ta sama, którą
+//      pokazuje tabela w trakcie sezonu) — rozbieżność tylko po barażach/wycofaniach; nikt nie spada z górnej połowy;
+//   3. 3. Liga ← IV liga: 1 mistrz bezpośrednio + co najwyżej zwycięzca baraży wicemistrzów 4 województw grupy (VI/85),
+//      grupa 3. Ligi wg przydziału województw (VI/78);
+//   4. liczebność KAŻDEJ grupy stała przez wszystkie sezony; brak duplikatów; poziom klubu = szczebel ligi;
+//   5. kluby zostają w swoim województwie i podokręgu (przynależność terytorialna: generatorPrzynaleznosci → docelowaLiga);
+//   6. opis „Zasady ligi” (przepisyLigi — to, co widzi gracz) zgodny z regułą: liczba awansów bezpośrednich i minimum spadków
+//      w tekście = regulamin, baraż w opisie ⇔ baraż w regule, tekst bez źródeł.
+// Wynik: konsola + <katalog>/raport.md + <katalog>/wynik.json. Kod wyjścia 1 przy błędach.
+import * as fs from "fs";
+import * as path from "path";
+import { SCIEZKI } from "../../src/data/sciezki";
+import type { Sciezka } from "../../src/data/kluby";
+import { regulaGranicy, typLigi } from "../../src/engine/regulyZpn";
+import { wojKlubu, wojLigi, wojSciezki, podokregLigi } from "../../src/engine/regiony";
+import { nowaGra, tabelaLigi } from "../../src/engine/swiat";
+import { nowySezon, rozpocznijKariere, strefyTabeli } from "../../src/engine/sezon";
+import { przepisyLigi, grupaIIILigi } from "../../src/engine/generatorAwansowSpadkow";
+import { prognozaSpadkow } from "../../src/engine/generatorAwansowSpadkow/prognoza";
+import { docelowaLiga } from "../../src/engine/generatorPrzynaleznosci";
+import type { StanGry } from "../../src/engine/types";
+
+const argv = process.argv.slice(2);
+const opcja = (n: string) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
+const Z_WART = new Set(["--sezony", "--woj", "--sciezek"]);
+const WYJ = path.resolve(argv.find((a, i) => !a.startsWith("--") && !Z_WART.has(argv[i - 1])) ?? "regulaminy-wynik");
+const SZYBKO = argv.includes("--szybko");
+const SEZONY = Number(opcja("--sezony") ?? (SZYBKO ? 2 : 3));
+const SCIEZEK = opcja("--sciezek") ? Number(opcja("--sciezek")) : SZYBKO ? 2 : Infinity;
+const TYLKO = opcja("--woj")?.split(",");
+fs.mkdirSync(WYJ, { recursive: true });
+
+const WOJ16: [string, string][] = [["dolnoslaskie", "dolnośląskie"], ["kujawsko-pomorskie", "kujawsko-pomorskie"], ["lubelskie", "lubelskie"], ["lubuskie", "lubuskie"],
+  ["lodzkie", "łódzkie"], ["malopolskie", "małopolskie"], ["mazowieckie", "mazowieckie"], ["opolskie", "opolskie"], ["podkarpackie", "podkarpackie"], ["podlaskie", "podlaskie"],
+  ["pomorskie", "pomorskie"], ["slaskie", "śląskie"], ["swietokrzyskie", "świętokrzyskie"], ["warminsko-mazurskie", "warmińsko-mazurskie"], ["wielkopolskie", "wielkopolskie"], ["zachodniopomorskie", "zachodniopomorskie"]];
+
+interface Stat { granic: number; awansOk: number; spadekRowny: number; spadekPrognoza: number; spadekZalezny: number; baraze: number; inneGrupyPodokregu: number; bezPrzynaleznosci: number }
+const nowaStat = (): Stat => ({ granic: 0, awansOk: 0, spadekRowny: 0, spadekPrognoza: 0, spadekZalezny: 0, baraze: 0, inneGrupyPodokregu: 0, bezPrzynaleznosci: 0 });
+const bledy: string[] = [];
+const uwagi: string[] = [];
+const statWoj = new Map<string, Stat>();
+const rozbieznosci: string[] = []; // prognoza ≠ wynik (do raportu — rozbieżność dopuszczalna po barażach/wycofaniach)
+
+// ——— 1) opis „Zasady ligi” vs reguła (wszystkie ścieżki, bez symulacji) ———
+let opisow = 0;
+const ZNACZNIKI = /https?:|www\.|§|uchwał|art\.\s*\d|źródł|regiowyniki|90minut|wikipedi|zał\.\s*\d/i;
+for (const [klucz, woj] of WOJ16) {
+  if (TYLKO && !TYLKO.includes(klucz)) continue;
+  for (const sc of SCIEZKI.filter((x) => wojSciezki(x.nazwa) === woj)) {
+    const st = { ligi: sc.ligi.map((l, i) => ({ nazwa: l.nazwa, poziom: i + 1, kluby: l.kluby.map((k) => k.nazwa), terminarz: [], wyniki: [] })), sciezka: sc.nazwa, kluby: {}, wymiana: sc.wymiana } as unknown as StanGry;
+    for (let p = 5; p <= sc.ligi.length; p++) {
+      opisow++;
+      const pr = przepisyLigi(st, p);
+      const tekst = [...pr.awans, ...pr.spadek, ...pr.baraze.oAwans.flatMap((e) => [e.etap, e.uczestnicy, e.gospodarz, e.remis]), ...pr.baraze.oUtrzymanie.flatMap((e) => [e.etap, e.uczestnicy])].join(" ");
+      if (ZNACZNIKI.test(tekst)) bledy.push(`${sc.nazwa} — ${pr.nazwa}: opis dla gracza ze znacznikiem źródła: „${ZNACZNIKI.exec(tekst)![0]}”`);
+      const rG = p >= 6 ? regulaGranicy(st, p - 2) : null, rD = p < sc.ligi.length ? regulaGranicy(st, p - 1) : null;
+      const n = sc.ligi[p - 1].rozmiar ?? sc.ligi[p - 1].kluby.length;
+      const z = strefyTabeli(st, p, n);
+      if (p === 5) { // IV liga → 3. Liga
+        if (z.awans !== 1 || !z.barazA || z.barazA[0] !== 2) bledy.push(`${sc.nazwa} — ${pr.nazwa}: strefy IV ligi (awans ${z.awans}, baraż ${z.barazA}) ≠ VI/85 (1. awans, 2. baraż)`);
+        const g = grupaIIILigi(woj); if (g && !pr.awans.join(" ").includes(`gr. ${g}`)) bledy.push(`${sc.nazwa} — ${pr.nazwa}: opis nie wskazuje grupy ${g} 3. Ligi`);
+      } else if (rG) {
+        if (z.awans !== rG.awans) bledy.push(`${sc.nazwa} — ${pr.nazwa}: strefa awansu ${z.awans} ≠ regulamin ${rG.awans}`);
+        const opisAw = pr.awans.join(" ");
+        const oczek = rG.awans === 1 ? /awansuje bezpośrednio mistrz/ : rG.awans ? new RegExp(`miejsc 1\\.–${rG.awans}\\.`) : /grupa finałowa albo baraż/;
+        if (!oczek.test(opisAw)) bledy.push(`${sc.nazwa} — ${pr.nazwa}: opis awansu nie mówi o ${rG.awans} awansach bezpośrednich: „${opisAw.slice(0, 120)}”`);
+        if (!!rG.baraz !== !!pr.baraze.oAwans.length) bledy.push(`${sc.nazwa} — ${pr.nazwa}: baraż o awans w regule ${rG.baraz ? "jest" : "brak"}, w opisie ${pr.baraze.oAwans.length ? "jest" : "brak"}`);
+        if (rG.baraz && !z.barazA) bledy.push(`${sc.nazwa} — ${pr.nazwa}: baraż o awans w regule, brak strefy barażu w tabeli`);
+      }
+      if (rD) {
+        const opisSp = pr.spadek[0] ?? "";
+        const k = rD.spadekMin;
+        const oczek = k === 0 ? /tylko wtedy, gdy z ligi wyżej spadnie więcej/ : k === 1 ? /co najmniej ostatnia/ : new RegExp(`co najmniej ${k} ostatnie`);
+        if (!oczek.test(opisSp)) bledy.push(`${sc.nazwa} — ${pr.nazwa}: opis spadku nie mówi o minimum ${k}: „${opisSp.slice(0, 120)}”`);
+        if (z.spadek < k) bledy.push(`${sc.nazwa} — ${pr.nazwa}: strefa spadku ${z.spadek} < minimum regulaminu ${k}`);
+        if (rD.baraz?.vsWyzsza && !z.barazU) bledy.push(`${sc.nazwa} — ${pr.nazwa}: baraż z ligą niższą w regule, brak strefy baraż o utrzymanie`);
+      } else if (p < sc.ligi.length) bledy.push(`${sc.nazwa}: brak reguły ZPN granicy ${sc.ligi[p - 1].nazwa} → ${sc.ligi[p].nazwa}`);
+    }
+  }
+}
+
+// ——— 2) symulacja sezonów ———
+function mulberry32(a: number) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const kolejnosc = (s: StanGry, ids: string[], se: number, rnd: () => number): string[] => {
+  const r = [...ids];
+  if (se % 3 === 0) return r.sort((a, b) => (s.kluby[b]?.renoma ?? 0) - (s.kluby[a]?.renoma ?? 0));
+  if (se % 3 === 1) return r.sort((a, b) => (s.kluby[a]?.renoma ?? 0) - (s.kluby[b]?.renoma ?? 0));
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r;
+};
+const podokreg = (nazwa: string) => podokregLigi(nazwa) ?? "";
+
+function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
+  const out: string[] = [];
+  const orygR = Math.random; const rnd = mulberry32(ziarno); Math.random = rnd;
+  const log = console.log, warn = console.warn; console.log = () => {}; console.warn = () => {};
+  try {
+    const s = nowaGra("Tester regulaminów", sc);
+    rozpocznijKariere(s, s.ligi[s.ligi.length - 1].kluby[0]);
+    const wojS = wojSciezki(sc.nazwa);
+    const start = s.ligi.map((l) => l.kluby.length);
+    for (let se = 0; se < SEZONY; se++) {
+      const tag = `sezon ${se + 1}`;
+      const porz = s.ligi.map((l) => kolejnosc(s, l.kluby, se, rnd));
+      s.ligi.forEach((l, li) => { const rank = new Map(porz[li].map((id, k) => [id, k])); l.wyniki = l.terminarz.map((k) => k.map(([dom, gosc]) => (rank.get(dom)! < rank.get(gosc)! ? { dom, gosc, gd: 2, gg: 0 } : { dom, gosc, gd: 0, gg: 2 }))); });
+      s.kolejka = Math.max(...s.ligi.map((l) => l.terminarz.length)); s.koniecSezonu = true; s.zwolniony = false;
+      const przed = s.ligi.map((l) => tabelaLigi(s, l).map((x) => x.klubId));
+      const strefy = s.ligi.map((l, i) => strefyTabeli(s, i + 1, l.kluby.length));
+      const prog = prognozaSpadkow(s);
+      const reg = s.ligi.map((_, i) => (i >= 4 && i + 1 < s.ligi.length ? regulaGranicy(s, i) : null));
+      nowySezon(s);
+      const po = s.ligi.map((l) => new Set(l.kluby));
+      // 4) liczebność, duplikaty, poziom
+      s.ligi.forEach((l, i) => { if (l.kluby.length !== start[i]) out.push(`${tag}: ${l.nazwa} — liczebność ${start[i]} → ${l.kluby.length}`); });
+      const wsz = s.ligi.flatMap((l) => l.kluby); const dup = wsz.filter((x, i) => wsz.indexOf(x) !== i);
+      if (dup.length) out.push(`${tag}: klub w dwóch ligach (${dup.slice(0, 3).map((x) => s.kluby[x]?.nazwa).join(", ")})`);
+      s.ligi.forEach((l, i) => l.kluby.forEach((id) => { const k = s.kluby[id]; if (k && k.poziom !== i + 1) out.push(`${tag}: ${k.nazwa} — poziom ${k.poziom} w lidze ${i + 1}. szczebla`); }));
+      // 5) województwo i podokręg
+      for (const l of s.ligi) {
+        if (l.poziom < 5) continue;
+        for (const id of l.kluby) {
+          const k = s.kluby[id]; if (!k) continue;
+          const wk = wojKlubu(k);
+          if (wojS && wk && wk !== wojS) { out.push(`${tag}: ${k.nazwa} (woj. ${wk}) w ${l.nazwa}`); continue; }
+          if (l.poziom < 6 || k.rezerwaDla) continue;
+          const d = docelowaLiga(k, l.poziom);
+          if (!d) { st.bezPrzynaleznosci++; continue; }
+          if (d.nazwa === l.nazwa) continue;
+          if (podokreg(d.nazwa) && podokreg(l.nazwa) && podokreg(d.nazwa) !== podokreg(l.nazwa)) out.push(`${tag}: ${k.nazwa} — gra w ${l.nazwa}, a przynależy do podokręgu ${podokreg(d.nazwa)} (${d.nazwa})`);
+          else st.inneGrupyPodokregu++;
+        }
+      }
+      // 1–3) granice
+      for (let i = 3; i + 1 < s.ligi.length; i++) {
+        const gora = przed[i], dol = przed[i + 1];
+        const aw = dol.filter((id) => po[i].has(id) || (po[i - 1]?.has(id) ?? false));
+        const spadli = gora.filter((id) => !po[i].has(id) && !po[i - 1]?.has(id) && (s.kluby[id]?.poziom ?? 0) > i + 1 && !s.kluby[id]?.wycofany);
+        const nazwaD = s.ligi[i + 1].nazwa, nazwaG = s.ligi[i].nazwa;
+        const elig = dol.filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && po[i].has(k.rezerwaDla)) && !(k?.rezerwaDla && (s.kluby[k.rezerwaDla]?.poziom ?? 99) <= i + 1); });
+        st.granic++;
+        if (i === 3) { // IV liga → 3. Liga (VI/85)
+          if (aw.length < 1 && elig.length) out.push(`${tag}: ${nazwaD} — mistrz nie awansował do 3. Ligi`);
+          if (aw.length > 2) out.push(`${tag}: ${nazwaD} — ${aw.length} awansów do 3. Ligi (VI/85: mistrz + najwyżej zwycięzca baraży)`);
+          const g = grupaIIILigi(wojS ?? ""); const gN = /gr\.?\s*(IV|III|II|I)\b/.exec(nazwaG)?.[1];
+          if (g && gN && ({ I: 1, II: 2, III: 3, IV: 4 } as Record<string, number>)[gN] !== g) out.push(`${tag}: ${wojS} w 3. Lidze gr. ${gN}, VI/78: gr. ${g}`);
+          if (aw.length === 2) st.baraze++;
+          st.awansOk++;
+          continue;
+        }
+        const r = reg[i]; if (!r) { out.push(`${tag}: brak reguły ${nazwaG} → ${nazwaD}`); continue; }
+        const zD = strefy[i + 1], zG = strefy[i];
+        // 1) awanse
+        const strefaAw = elig.slice(0, zD.awans).filter((id) => !s.kluby[id]?.wycofany && wsz.includes(id));
+        const nieAw = strefaAw.filter((id) => !aw.includes(id));
+        if (nieAw.length) out.push(`${tag}: ${nazwaD} — strefa awansu (1.–${zD.awans}.) bez awansu: ${nieAw.map((id) => `${s.kluby[id]?.nazwa} (${dol.indexOf(id) + 1}.)`).join(", ")}`);
+        else st.awansOk++;
+        const limitAw = r.awans + (r.baraz?.awansuje ?? 0) + Math.max(0, spadli.length - r.spadekMin) + 2;
+        if (aw.length > limitAw) out.push(`${tag}: ${nazwaD} — ${aw.length} awansów > regulamin ${r.awans}${r.baraz ? ` + baraż ${r.baraz.awansuje}` : ""} + miejsca ze spadków zależnych`);
+        if (r.baraz) st.baraze++;
+        // 2) spadki
+        if (spadli.length < r.spadekMin && r.baraz?.vsWyzsza !== "pierwszySpadkowy") out.push(`${tag}: ${nazwaG} — spadło ${spadli.length} < minimum ${r.spadekMin}`);
+        if (spadli.length === zG.spadek) st.spadekRowny++;
+        if (spadli.length === prog[i]) st.spadekPrognoza++;
+        else rozbieznosci.push(`${sc.nazwa} ${tag}: ${nazwaG} — prognoza ${prog[i]}, spadło ${spadli.length} (strefa ${zG.spadek}, min. ${r.spadekMin}${r.baraz ? ", baraż" : ""})`);
+        if (spadli.length > r.spadekMin) st.spadekZalezny++;
+        gora.forEach((id, p0) => {
+          const k = s.kluby[id];
+          if (!k || k.rezerwaDla || k.wycofany || k.polaczonyZ || p0 + 1 > Math.floor(gora.length / 2)) return;
+          if (spadli.includes(id)) out.push(`${tag}: ${nazwaG} — spadek z górnej połowy: ${k.nazwa} (${p0 + 1}.)`);
+        });
+      }
+    }
+  } catch (e) { out.push(`wyjątek silnika: ${(e as Error).stack?.slice(0, 400)}`); }
+  finally { Math.random = orygR; console.log = log; console.warn = warn; }
+  return out;
+}
+
+let sciezekSym = 0;
+const czasy: string[] = [];
+for (const [klucz, woj] of WOJ16) {
+  if (TYLKO && !TYLKO.includes(klucz)) continue;
+  const st = nowaStat(); statWoj.set(woj, st);
+  const sc = SCIEZKI.filter((x) => wojSciezki(x.nazwa) === woj);
+  const wyb = SCIEZEK >= sc.length ? sc : [...new Set(Array.from({ length: SCIEZEK }, (_, k) => Math.floor((k * sc.length) / SCIEZEK)))].map((k) => sc[k]);
+  const t0 = Date.now(); let bl = 0;
+  wyb.forEach((x, k) => { const w = symuluj(x, 4100 + k * 37 + klucz.length, st); sciezekSym++; bl += w.length; for (const b of w) bledy.push(`${x.nazwa}: ${b}`); });
+  const t = `  ${woj.padEnd(20)} ${String(wyb.length).padStart(3)} ścieżek × ${SEZONY} sezonów — ${((Date.now() - t0) / 1000).toFixed(1)} s, błędów ${bl}`;
+  czasy.push(t); process.stderr.write(t + "\n");
+}
+
+// ——— raport ———
+const pr = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : "—");
+const tab = ["| województwo | granic | strefa awansu = awans | spadło = strefa tabeli | spadło = prognoza zależna | spadki zależne (> min.) | z barażem | inna grupa podokręgu | bez przynależności |", "|---|---|---|---|---|---|---|---|---|"];
+for (const [woj, x] of statWoj) tab.push(`| ${woj} | ${x.granic} | ${pr(x.awansOk, x.granic)} | ${pr(x.spadekRowny, x.granic - SEZONY)} | ${pr(x.spadekPrognoza, x.granic - SEZONY)} | ${x.spadekZalezny} | ${x.baraze} | ${x.inneGrupyPodokregu} | ${x.bezPrzynaleznosci} |`);
+const md = ["# Regulaminy ZPN 2026/27 w silniku — strefy, przejścia, opis", "", `Wygenerowano: ${new Date().toISOString()} · opisów lig: ${opisow} · ścieżek w symulacji: ${sciezekSym} × ${SEZONY} sezonów · błędów: ${bledy.length}`, "",
+  ...tab, "", "„spadło = strefa tabeli” — tabela przed końcem sezonu pokazała dokładnie tylu spadkowiczów, ilu spadło (prognoza spadków zależnych z tabel lig wyżej);",
+  "różnice wynikają z baraży (wynik nieznany przed ich rozegraniem) i losowych wycofań drużyn.", ""];
+if (bledy.length) md.push("## Błędy", "", ...bledy.map((b) => `- ${b}`), "");
+if (uwagi.length) md.push("## Uwagi", "", ...uwagi.map((b) => `- ${b}`), "");
+md.push("## Prognoza ≠ wynik (próbka)", "", ...rozbieznosci.slice(0, 200).map((b) => `- ${b}`));
+fs.writeFileSync(path.join(WYJ, "raport.md"), md.join("\n"));
+fs.writeFileSync(path.join(WYJ, "wynik.json"), JSON.stringify({ opisow, sciezekSym, sezony: SEZONY, bledy, statystyka: Object.fromEntries(statWoj), rozbieznosci }, null, 1));
+console.log(`Opisy „Zasady ligi”: ${opisow} lig (IV liga → najniższa klasa).`);
+console.log("województwo           granic  awans=strefa  spadek=strefa  spadek=prognoza  zależne  baraże");
+for (const [woj, x] of statWoj) console.log(`${woj.padEnd(22)}${String(x.granic).padStart(6)}  ${pr(x.awansOk, x.granic).padStart(12)}  ${pr(x.spadekRowny, x.granic - SEZONY).padStart(13)}  ${pr(x.spadekPrognoza, x.granic - SEZONY).padStart(15)}  ${String(x.spadekZalezny).padStart(7)}  ${String(x.baraze).padStart(6)}`);
+console.log(bledy.length ? `\n✗ BŁĘDY (${bledy.length}):\n${bledy.slice(0, 50).map((b) => "  - " + b).join("\n")}` : "\n✓ 0 błędów");
+console.log(`Raport: ${path.join(WYJ, "raport.md")}`);
+process.exitCode = bledy.length ? 1 : 0;

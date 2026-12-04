@@ -201,8 +201,8 @@ def zawodnik(g, k):
     hist, kadry = kariera(q)
     ke = KAR.get(q or "", {}).get("h") or []  # infoboks en (lata, kluby, mecze, gole) — pełniejszy niż P54, gdy ma więcej wpisów
     if len(ke) > len(hist):
-        hist = [dict({"klub": w[0], "od": w[1]}, **({"do": w[2]} if w[2] else {}), **({"mecze": w[3]} if w[3] >= 0 else {}), **({"gole": w[4]} if w[4] >= 0 else {}))
-                for w in ke]
+        hist = [dict({"klub": w[0], "od": w[1]}, **({"do": w[2]} if w[2] else {}), **({"mecze": w[3]} if w[3] >= 0 else {}), **({"gole": w[4]} if w[4] >= 0 else {}),
+                     **({"wyp": 1} if len(w) > 5 and w[5] else {})) for w in ke]
     return r, hist, kadry, zr, (g.get("uwagi") or "")
 
 
@@ -534,7 +534,8 @@ with atom(os.path.join(D, "historia.ts")) as f:
     f.write('import type { HistoriaZawodnikaEuro } from "./typyRealne";\n\n')
     f.write("export const HISTORIA: Record<string, HistoriaZawodnikaEuro> = {\n")
     def zw(l):
-        return [[w["klub"], w.get("od") or 0, w.get("do") or 0, w.get("mecze", -1), w.get("gole", -1)] for w in l]
+        # 6. pole 1 = wypożyczenie („→ Klub (loan)” w infoboksie; wzrost.py: nazwa_klubu) — nazwa klubu bez dopisku „(wyp.)”
+        return [[w["klub"], w.get("od") or 0, w.get("do") or 0, w.get("mecze", -1), w.get("gole", -1)] + ([1] if w.get("wyp") else []) for w in l]
     for kl, h in HIST.items():
         f.write(f"  {json.dumps(kl, ensure_ascii=False)}: " + ts({"h": zw(h["h"]), **({"r": zw(h["r"])} if h.get("r") else {})}) + ",\n")
     f.write("};\n")

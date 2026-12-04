@@ -38,7 +38,7 @@ function Kariera({ klubId, z }: { klubId: string; z: ZawodnikEuro }) {
     <View key={i} style={[st.wiersz, { marginLeft: 44, gap: 5 }]}>
       <HerbKlubuNazwa nazwa={w[0]} rozmiar={13} />
       <Text style={[st.maly, { flex: 1 }]}>
-        {w[1] || "?"}–{w[2] || "obecnie"} · {w[0]}{w[3] >= 0 ? ` · ${w[3]} m.` : ""}{w[4] >= 0 ? ` · ${w[4]} gol.` : ""}
+        {w[1] || "?"}–{w[2] || "obecnie"} · {w[0]}{w[5] ? " (wyp.)" : ""}{w[3] >= 0 ? ` · ${w[3]} m.` : ""}{w[4] >= 0 ? ` · ${w[4]} gol.` : ""}
       </Text>
     </View>
   );

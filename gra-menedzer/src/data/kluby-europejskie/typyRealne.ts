@@ -6,8 +6,8 @@
  *  Puste = "" / 0. */
 export type WierszKadryEuro = [string, string, string, string, "BR" | "OBR" | "POM" | "NAP", string, number, number, number];
 
-/** Wpis kariery: [klub, od, do (0 = nadal), mecze (-1 = brak), gole (-1 = brak)]. */
-export type WpisKarieryEuro = [string, number, number, number, number];
+/** Wpis kariery: [klub, od (0 = brak), do (0 = nadal), mecze (-1 = brak), gole (-1 = brak), 1 = wypożyczenie (opcjonalnie)]. */
+export type WpisKarieryEuro = [string, number, number, number, number, 1?];
 /** Kariera klubowa (h) i reprezentacyjna (r) zawodnika — Wikidane (P54 z kwalifikatorami P580/P582/P1350/P1351). */
 export interface HistoriaZawodnikaEuro { h: WpisKarieryEuro[]; r?: WpisKarieryEuro[] }
 
