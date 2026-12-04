@@ -33,8 +33,9 @@ export function tasuj<T>(t: T[]): T[] {
   return a;
 }
 
+// Audyt 2026: spacje niełamliwe (U+00A0) w kwotach — na wąskim ekranie „130 786 zł” nie łamie się w środku liczby.
 export const zl = (n: number) =>
-  `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} zł`;
+  `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0zł`;
 
 /** Polska odmiana rzeczownika po liczebniku: odm(1,"gol","gole","goli") → „1 gol", 3 → „3 gole", 5 → „5 goli". */
 export function odm(n: number, jeden: string, dwa: string, piec: string): string {

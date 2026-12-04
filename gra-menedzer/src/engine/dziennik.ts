@@ -252,9 +252,9 @@ export function aktualizujDziennik(s: StanGry) {
     const t = w.tekst;
     const kiedy = { sezon: w.sezon, kolejka: w.kolejka };
     let r: RegExpMatchArray | null;
-    if ((r = t.match(/^✍️ Transfer dobity: (.+?) \(\w+\) — (?:za )?([\d ]+) zł/))) momentTransferu(s, "kupno", r[1], liczba(r[2]), undefined, kiedy);
-    else if ((r = t.match(/^Sprzedano (.+?) do (.+?) za ([\d ]+) zł/))) momentTransferu(s, "sprzedaz", r[1], liczba(r[3]), r[2], kiedy);
-    else if ((r = t.match(/^💸 (.+?) aktywował klauzulę wykupu \(([\d ]+) zł\) (.+?) — zawodnik odchodzi/))) momentTransferu(s, "sprzedaz", r[3], liczba(r[2]), r[1], kiedy);
+    if ((r = t.match(/^✍️ Transfer dobity: (.+?) \(\w+\) — (?:za )?([\d \u00a0]+)[ \u00a0]zł/))) momentTransferu(s, "kupno", r[1], liczba(r[2]), undefined, kiedy);
+    else if ((r = t.match(/^Sprzedano (.+?) do (.+?) za ([\d \u00a0]+)[ \u00a0]zł/))) momentTransferu(s, "sprzedaz", r[1], liczba(r[3]), r[2], kiedy);
+    else if ((r = t.match(/^💸 (.+?) (?:aktywował[ao]?|aktywowali) klauzulę wykupu \(([\d \u00a0]+)[ \u00a0]zł\) (.+?) — zawodnik odchodzi/))) momentTransferu(s, "sprzedaz", r[3], liczba(r[2]), r[1], kiedy);
     else if ((r = t.match(/^🎇 Mecz pożegnalny (.+?) przy kompletnych trybunach\. Numer (\S+) zostaje zastrzeżony/))) {
       zapiszMoment(s, { klucz: `legenda|${w.sezon}|${r[1]}`, sezon: w.sezon, kolejka: w.kolejka, typ: "legenda", ikona: "🎇", tytul: `Pożegnanie legendy: ${r[1]}`, opis: r[2] !== "—" ? `Numer ${r[2]} zastrzeżony na zawsze.` : "Mecz pożegnalny przy kompletnych trybunach.", waga: 2 });
     }

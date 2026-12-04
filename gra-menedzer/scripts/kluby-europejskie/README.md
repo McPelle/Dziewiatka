@@ -43,6 +43,9 @@ python3 -I dopasuj_uefa.py && python3 -I mapuj_baze.py   # klub ↔ id UEFA ↔ 
 python3 -I parsuj.py           # infoboksy, kadry, sztaby, stroje
 python3 -I wikidane.py         # SPARQL: osoby, kariery, kluby, stadiony
 python3 -I sezony.py           # artykuły sezonowe 2026–27: komplety + bramkarze (dopisuje do kluby_wiki.json)
+python3 -I sezony_jezyki.py    # artykuły sezonowe 2026–27 w innych językach (it/fr/hu/nl/tr/ru/es…; przez Wikidane P5138): komplety + bramkarze
+python3 -I sztab_jezyki.py     # sztab z artykułów klubu w innych językach (gdy en go nie ma) → sztab_jezyki.json
+python3 -I dociagnij.py        # Wikidane: pozycje P413, nazwa oficjalna P1448, siedziba P159, adresy P6375/P281; wzrost/waga z ~30 wiki
 python3 -I kity_jezyki.py      # brakujące komplety i trenerzy z innych wersji językowych
 python3 -I wzrost.py           # wzrost/waga (+ kariery z infoboksów en → kariera_wiki.json); --jezyki en,it zawęża języki
 python3 -I wzrost.py --kariery-z-pamieci   # tylko kariery: ponowny parser infoboksów en z pamięci podręcznej (bez sieci)
@@ -50,6 +53,10 @@ python3 -I smaczki.py          # mecze z polskimi klubami, sukcesy, legendy, sta
 python3 -I kity.py && python3 -I kity_klas.py              # grafiki strojów → wzór/kolory/kołnierz
 python3 -I buduj.py            # → src/data/kluby-europejskie/{uzupelnienia,kadry,historia,szczegoly,otoczenie}.ts (+ osm_wej.json)
 python3 -I osm.py .dane/osm_wej.json 60 && python3 -I buduj.py   # otoczenie OSM stadionów, potem ponowne scalenie
+python3 -I osm_adresy.py && python3 -I buduj.py                  # adresy stadionów (OSM addr:*), położenie brakujących (Nominatim) → osm.py dla nowych
+npx tsx integracja.ts [--rywal "Real Madryt"] [--do 2026-09-30]  # kariera Lecha w LM: rywal w grze = prawdziwe dane (kadra, trener, stroje, herb, stadion)
+npx tsx herby.ts                # oryginalne herby 232 klubów (data/herbyObce) przez drogę UI (herbZNazwy)
+npx tsx przygotujZapis.ts --wyjscie zapis.json [--mecz N]       # zapis w dniu meczu pucharowego (zrzuty Playwright: zrzuty.mjs)
 npx tsx tester.ts [--klub "Real Madryt"] [--szczegoly]    # (z katalogu gra-menedzer: npx tsx scripts/kluby-europejskie/tester.ts)
 ```
 
@@ -68,6 +75,23 @@ Dane pośrednie: `.dane/` (poza repo). Zmienna `KE_DANE` zmienia katalog, `GRA` 
   `kompletyPola(stroje)` → komplety dla generatora strojów 3D, `otoczenieStadionuEuro(id)`, `idKlubuEuro(nazwa)`.
 - `src/ui/PodgladKlubuEuro.tsx` — podgląd klubu (Skład z karierą po dotknięciu, Sztab, Stadion, Stroje 3D z numerem
   i nazwiskiem kapitana + bramkarze, Dane i źródła). Podpięty w `PucharEkran.tsx` (karta rywala → „skład ›”).
+
+## Integracja z grą (mecze pucharowe kariery)
+
+- `engine/generatorPucharowEuropejskich/gra.ts → klubGoscia` buduje rywala z prawdziwych danych (`engine/klubyEuropejskieRealne/gosc.ts`):
+  zgłoszenie A (maks. 25, min. 3 BR / 7 OBR / 7 POM / 4 NAP) + B (U-21, maks. 5) z prawdziwej kadry; imię, nazwisko, data ur.,
+  narodowość, pozycja i pozycja szczegółowa, numer (zachowany — `realny`), wzrost, waga, kariera (historia.ts; brak = tylko obecny
+  klub bez statystyk), DNA = to samo co w podglądzie klubu; prawdziwy trener (`trenerReal`, licencja PRO), stadion i pojemność,
+  oryginalny herb (`herb` = klucz z data/herbyObce.ts). Siła zawodników to MODEL (współczynnik UEFA + rola w zgłoszeniu) — źródła
+  nie podają ocen. Prawdziwa kadra ładuje się w tle 10 dni przed meczem; gdy nie zdąży — wiersze kadr; skład zastępczy (pula imion)
+  tylko dla klubów bez danych (kolejne sezony) i jest przebudowywany, gdy dane dotrą.
+- Stroje: `zarejestrujStrojeEuro` wpisuje prawdziwe komplety (z pola + bramkarskie) do słownika strojów gry po nazwie klubu
+  (`ui/strojeDane.kity` — mecz na żywo, Mecz3D, przedmeczówka, zdjęcia), także po wczytaniu zapisu (`most.ts → meczUefaDnia`).
+  Wzory obręcze/szarfa/połówki/kratka przechodzą jako `wzorSvg`. Brakujące komplety bramkarskie dobiera generator gry.
+- Herby: `src/data/kluby-europejskie/herby.ts` (nazwa w grze → klucz herbu, z buduj.py) czytany w `ui/herbZNazwy.ts`; `ui/Herb.tsx`
+  zna klucze `obcy-*` klubów-gości. Tabele i pary w `ui/EuropejskiePuchary.tsx` pokazują herby (`ui/KlubEuroWiersz.tsx`), a dotknięcie
+  klubu w fazie ligowej rozwija jego podgląd.
+- Stadion w 3D: `ui/three/otoczenieZagraniczne.ts` (otoczenie.ts po nazwie klubu-gospodarza).
 
 ## Ograniczenia
 

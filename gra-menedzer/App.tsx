@@ -153,17 +153,8 @@ export default function App() {
 }
 
 function EkranWczytywania() {
-  return (
-    <View style={{ flex: 1, backgroundColor: K.tlo, alignItems: "center", justifyContent: "center", overflow: "hidden", ...web({ backgroundImage: "radial-gradient(120% 70% at 50% 20%, #17324d 0%, #0a1422 50%, #05080e 100%)" }) }}>
-      <Image source={{ uri: LOGO_TARCZA }} style={{ width: 130, height: 130 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />
-      <Image source={{ uri: LOGO_NAPIS }} style={{ width: 280, height: 280 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], marginTop: 10 }} resizeMode="contain" />
-      <View style={{ flexDirection: "row", alignItems: "center", marginTop: 16 }}>
-        <ActivityIndicator color={K.akcent} />
-        <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, marginLeft: 10, fontWeight: "700", fontFamily: CZCIONKA }}>Wczytywanie…</Text>
-      </View>
-      <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, marginTop: 18, marginHorizontal: 30, textAlign: "center", fontFamily: CZCIONKA }}>💡 {losowaCiekawostka()}</Text>
-    </View>
-  );
+  // wspólny ekran ładowania (żywa tarcza, jupitery, pasek postępu); pierwsza ciekawostka z encyklopedii jak dotąd, potem kolejne co 6 s
+  return <EkranLadowania tekst="Wczytywanie…" pierwszaCiekawostka={`💡 ${losowaCiekawostka()}`} />;
 }
 
 // Pasek marki nad kreatorem nowej gry.
