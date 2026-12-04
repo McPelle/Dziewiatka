@@ -4,6 +4,7 @@
 //
 // Stan trzymany w polu StanGry.kartyKolekcja (pole opcjonalne — do dodania w types.ts; tu lokalny typ + rzutowanie).
 import type { Atrybuty, Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "./types";
+import { odm } from "./losuj";
 
 export type RangaKarty = "braz" | "srebro" | "zloto";
 export type TypKartySpecjalnej = "kolejki" | "miesiaca" | "legenda" | "wychowanek" | "debiutant";
@@ -205,7 +206,7 @@ export function tydzienKart(s: StanGry): string[] {
     const mk = z.meczeKariera ?? 0, gk = z.goleKariera ?? 0;
     const legenda = mk >= 300 || (jestWychowankiem(s, z) && mk >= 150) || gk >= 100;
     if (!ma.includes("legenda") && legenda) {
-      const opis = gk >= 100 ? `${gk} goli w karierze` : `${mk} meczów w karierze`;
+      const opis = gk >= 100 ? `${odm(gk, "gol", "gole", "goli")} w karierze` : `${odm(mk, "mecz", "mecze", "meczów")} w karierze`;
       if (dodajKarte(s, snapshot(s, z, "legenda", opis, nrKolejki)))
         out.push(`🃏 Karta „Legenda": ${z.imie} ${z.nazwisko} (${opis}) — ikona klubu!`);
     }

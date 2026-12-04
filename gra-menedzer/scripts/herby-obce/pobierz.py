@@ -186,6 +186,9 @@ def main():
     if "--tylko" in arg:
         zr = arg[arg.index("--tylko") + 1]
         N = [w for w in N if any(z.startswith(zr) for z in w["zr"])]
+    if "--wszystkie" not in arg:  # kluby z herbem z katalogu uefa.com (uefa.py) nie potrzebują Wikipedii — mniej zapytań przy limitach 429
+        UR = wczytaj("uefa_rozw.json"); UW = wczytaj("uefa_wyciete.json")
+        N = [w for w in N if not (w["n"] in UR and (UW.get(UR[w["n"]]["id"]) or {}).get("slug"))]
     if limit:
         N = N[:limit]
     wdp = os.path.join(GRA, "scripts/herby-transferow/dane/wikidane.json")
@@ -303,7 +306,7 @@ def rozstrzygnij(N, WD, S, R):
     for i in range(0, len(brak), 400):
         S.update(strony("en", brak[i:i + 400])); zapisz("strony_en.json", S); log(f"[rozstrzygnij] strony kandydatów {min(i + 400, len(brak))}/{len(brak)}")
     stat = {}
-    R.clear()
+    # R uzupełniany (partie --tylko nie kasują wcześniejszych rozstrzygnięć)
     for w in N:
         n = w["n"]; hint = w["kraje"]; rez = rezerwa(n)
         wybor = None; powod = ""

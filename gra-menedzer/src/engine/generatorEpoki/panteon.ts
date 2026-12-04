@@ -2,6 +2,7 @@
 // lig, rekordy pobite W TRAKCIE gry (gole w sezonie na danym szczeblu, tytuły klubu, seria mistrzostw), „złote
 // pokolenia” wychowanków. Wszystko z żywego stanu gry — nic zmyślonego wstecz.
 import { dopOsoby } from "../odmiana";
+import { odm } from "../losuj";
 import type { StanGry } from "../types";
 import type { Migawka } from "./migawka";
 import { zapiszZmiane, type RekordEpoki, type SezonEpoki, type Slawa, type StanEpoki } from "./stan";
@@ -25,8 +26,8 @@ export function panteonSezonu(s: StanGry, e: StanEpoki, m: Migawka): WynikPanteo
     const kto = `${c.imie} ${c.nazwisko}`;
     const typ: Slawa["typ"] = c.gole >= 170 || (c.poz === "NAP" && c.goleKlub >= 100) ? "snajper" : "zawodnik";
     const gol = (n: number) => `${n} ${n === 1 ? "gol" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "gole" : "goli"}`;
-    const opis = c.wychowanek && c.meczeKlub >= 230 ? `wychowanek, ${c.meczeKlub} meczów i ${gol(c.goleKlub)} w barwach klubu`
-      : typ === "snajper" ? `${gol(c.gole)} w karierze (${c.goleKlub} w ostatnim klubie)` : `${c.mecze} meczów w karierze, ${c.meczeKlub} w ostatnim klubie`;
+    const opis = c.wychowanek && c.meczeKlub >= 230 ? `wychowanek, ${odm(c.meczeKlub, "mecz", "mecze", "meczów")} i ${gol(c.goleKlub)} w barwach klubu`
+      : typ === "snajper" ? `${gol(c.gole)} w karierze (${c.goleKlub} w ostatnim klubie)` : `${odm(c.mecze, "mecz", "mecze", "meczów")} w karierze, ${c.meczeKlub} w ostatnim klubie`;
     const sl: Slawa = { s: m.sezon, typ, kto, klub: c.klub, opis, mecze: c.mecze, gole: c.gole };
     legendy.push(sl); e.galeria.push(sl);
     zapiszZmiane(e, { s: s.sezon, r: "legenda", k: c.klubId, t: `${kto} (${c.klub}) — ${opis}` });

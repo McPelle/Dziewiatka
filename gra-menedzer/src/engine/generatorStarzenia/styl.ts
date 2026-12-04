@@ -59,10 +59,10 @@ function wagiFryzuryM(wiek: number, ciemna: boolean, lysy: boolean, zakola: bool
 
 function wagiFryzuryK(wiek: number, ciemna: boolean): Wagi {
   const a: Wagi = ciemna && wiek < 55 ? [[14, 30]] : [];
-  if (wiek < 25) return [...a, [10, 34], [11, 34], [12, 10], [15, 10], [16, 6], [13, 6]];
-  if (wiek < 40) return [...a, [10, 25], [11, 24], [12, 18], [16, 12], [15, 10], [13, 11]];
-  if (wiek < 55) return [...a, [12, 25], [16, 20], [13, 22], [10, 12], [11, 11], [15, 10]];
-  return [[13, 45], [12, 25], [16, 20], [15, 10]];
+  if (wiek < 25) return [...a, [10, 34], [11, 34], [12, 11], [15, 11], [16, 7], [13, 3]];
+  if (wiek < 40) return [...a, [10, 26], [11, 24], [12, 20], [16, 14], [15, 11], [13, 5]];
+  if (wiek < 55) return [...a, [12, 30], [16, 26], [13, 10], [10, 11], [11, 11], [15, 12]];
+  return [[12, 32], [16, 30], [13, 20], [15, 18]];
 }
 
 function wagiZarostu(wiek: number, lysy: boolean, azja: boolean): Wagi {

@@ -1,5 +1,6 @@
 // Opis planu finansowego klubu (tester CLI, ekran Finanse, profil rywala).
 import type { Klub, StanGry } from "../types";
+import { odm } from "../losuj";
 import { budzetKlubu, kolejekKlubu } from "./budzet";
 
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
@@ -29,6 +30,6 @@ export function opisBudzetu(s: StanGry, k: Klub): string[] {
   for (const x of b.koszty) o.push(`    ${x.nazwa.padEnd(48)} ${zl(x.kwota).padStart(16)}  ${proc(x.kwota, b.kosztyRazem).padStart(4)}`);
   const pensje = b.koszty[0].kwota;
   const ile = k.zawodnicy.length || 1;
-  o.push(`  Pensje: śr. ${zl(pensje / ile / 12)}/mies. na zawodnika (${ile} w kadrze, ${n} kolejek) · wynik planu ${b.przychodyRazem - b.kosztyRazem >= 0 ? "+" : "−"}${zl(Math.abs(b.przychodyRazem - b.kosztyRazem))}`);
+  o.push(`  Pensje: śr. ${zl(pensje / ile / 12)}/mies. na zawodnika (${ile} w kadrze, ${odm(n, "kolejka", "kolejki", "kolejek")}) · wynik planu ${b.przychodyRazem - b.kosztyRazem >= 0 ? "+" : "−"}${zl(Math.abs(b.przychodyRazem - b.kosztyRazem))}`);
   return o;
 }

@@ -4,6 +4,7 @@
 // Media w wiadomościach — wyłącznie wymyślone, opisowe („prasa sportowa”), bez nazw redakcji.
 import type { StanGry } from "../types";
 import { dataSlownie } from "./kalendarz";
+import { odm } from "../losuj";
 import { nazwaKraju, PO_KODZIE } from "./kraje";
 import { miejsca } from "./ranking";
 import { hakiDnia, stanSwiata, wagaMeczu, wiadS } from "./stan";
@@ -69,7 +70,7 @@ function smaczkiDnia(s: StanGry, sw: StanSwiata, t: string, cichy: boolean) {
     for (const p of sw.powolania) if (p.kat === "A" && p.od.startsWith(rok)) ile[p.id] = (ile[p.id] ?? 0) + (p.dni ?? 1);
     const top = Object.entries(ile).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
     const z = top && s.zawodnicy[top[0]];
-    if (z) wiadS(s, sw, `Nagroda „Reprezentant roku z polskich lig” (plebiscyt gry): ${z.imie} ${z.nazwisko} (${z.kraj}${z.klubId ? `, ${s.kluby[z.klubId]?.nazwa ?? ""}` : ""}) — ${z.kadraStat?.mecze ?? 0} meczów w kadrze w karierze.`, z.klubId === s.mojKlub);
+    if (z) wiadS(s, sw, `Nagroda „Reprezentant roku z polskich lig” (plebiscyt gry): ${z.imie} ${z.nazwisko} (${z.kraj}${z.klubId ? `, ${s.kluby[z.klubId]?.nazwa ?? ""}` : ""}) — ${odm(z.kadraStat?.mecze ?? 0, "mecz", "mecze", "meczów")} w kadrze w karierze.`, z.klubId === s.mojKlub);
   }
 }
 hakiDnia.push(smaczkiDnia);

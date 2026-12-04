@@ -1,6 +1,6 @@
 // Lista 2 urealnień — partia 1: statut i uchwały PZPN o zawodnikach + regulaminy rozgrywek.
 // Wołane co tydzień z sezon.ts (zagrajKolejke, przed s.kolejka++). r = indeks właśnie rozegranej kolejki (0-based).
-import { los, losInt, szansa, wybierz, zl } from "./losuj";
+import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
 import { wpisKarieryOtwarty, naliczSezonDoKariery, tabelaLigi, przejscieDoKlubu } from "./swiat";
 import { wojKlubu } from "./regiony";
 import { zapiszTransfer } from "./rejestrTransferow";
@@ -702,7 +702,7 @@ export function tydzienListy2o(s: StanGry, r: number, n: number): string[] {
     if (leg) {
       p.pozeg = s.sezon; const wp = Math.round(k.pojemnosc * 0.6 * (k.poziom <= 3 ? 30 : 10));
       k.kasa += wp; s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2);
-      out.push(`👏 ${leg.imie} ${leg.nazwisko} (${leg.meczeKariera} meczów w karierze) zapowiada koniec kariery. Klub organizuje mecz pożegnalny z dawnymi kolegami — wpływy z biletów ${zl(wp)}, kibice przygotowali sektorówkę.`);
+      out.push(`👏 ${leg.imie} ${leg.nazwisko} (${odm(leg.meczeKariera ?? 0, "mecz", "mecze", "meczów")} w karierze) zapowiada koniec kariery. Klub organizuje mecz pożegnalny z dawnymi kolegami — wpływy z biletów ${zl(wp)}, kibice przygotowali sektorówkę.`);
     }
   }
   return out;

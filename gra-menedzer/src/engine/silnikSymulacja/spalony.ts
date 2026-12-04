@@ -63,5 +63,5 @@ export function opisSpalonego(o: OcenaSpalonego, napastnik: string, druzynaD: st
   }
   if (o.gwizdek && !o.spalony) return o.kto === "sedzia" ? `🚩 Sędzia gwiżdże spalonego „na oko” — ${napastnik} rozkłada ręce, z ławki krzyczą, że był w linii.` : a <= 30 ? `🚩 Chorągiewka w górze, ale powtórka pokazuje, że ${napastnik} był w linii — o ${a} cm przed spalonym.` : null;
   if (!o.gwizdek && o.spalony) return o.kto === "sedzia" ? `🙈 ${napastnik} był metr za obrońcami, ale sędzia nie widzi — asystent z klubu macha tylko przy autach. Gra toczy się dalej!` : `🙈 Asystent nie podnosi chorągiewki, a ${napastnik} był spalony o ${a} cm — gra toczy się dalej.`;
-  return a <= 40 ? `📏 ${napastnik} idealnie złamał linię spalonego ${druzynaD} — był ${a} cm przed obrońcą.` : null;
+  return a <= 40 ? `📏 ${napastnik} idealnie złamał linię spalonego ${druzynaD}  — miał ${a} cm zapasu.` : null;
 }

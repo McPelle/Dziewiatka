@@ -3,6 +3,7 @@
 // oraz migawka życia DOWOLNEGO klubu (UI: ludzie, relacje, sprawy dnia, kalendarz).
 // Determinizm: wszystko z (klub, sezon, numer dnia, licznik) — żadnego Math.random. Sprawy dnia nie zmieniają stanu gry.
 import { zapiszMoment } from "../dziennik";
+import { odm } from "../losuj";
 import { nrDnia } from "../extranet";
 import { Los } from "../generatorSwiata/los";
 import type { StanGry } from "../types";
@@ -147,7 +148,7 @@ function tekstWydarzenia(x: X, w: WydarzenieKlubu): { tekst: string; ef?: Efekty
     case "zakonczenieSezonu": {
       const kad = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
       const krol = [...kad].sort((a, b) => b.gole - a.gole)[0];
-      return { tekst: `🏁 ${w.tytul}: ${krol && krol.gole > 0 ? `statuetka dla najlepszego strzelca (${krol.imie} ${krol.nazwisko}, ${krol.gole} goli), ` : ""}podziękowania dla ${los.z(["pań z bufetu", "gospodarza obiektu", "wolontariuszy", "sponsorów"])} i wspólne zdjęcie.`, ef: { nastroj: 2 } };
+      return { tekst: `🏁 ${w.tytul}: ${krol && krol.gole > 0 ? `statuetka dla najlepszego strzelca (${krol.imie} ${krol.nazwisko}, ${odm(krol.gole, "gol", "gole", "goli")}), ` : ""}podziękowania dla ${los.z(["pań z bufetu", "gospodarza obiektu", "wolontariuszy", "sponsorów"])} i wspólne zdjęcie.`, ef: { nastroj: 2 } };
     }
     case "zgromadzenie": case "audyt": return { tekst: `📑 ${w.tytul}: ${w.opis}` };
     default: return null;

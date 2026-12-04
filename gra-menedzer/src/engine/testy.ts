@@ -3,7 +3,7 @@ import { zakazTransferow } from "./wydzialGier";
 // Zawodnicy na testach (realia niższych lig, IV liga → klasa B). Testowani to WOLNI zawodnicy (wolna karta):
 // klub bierze ich na okres próbny, poznaje prawdziwą jakość STOPNIOWO (przedział szacunkowy zwęża się z
 // obserwacjami/treningiem), skaut dodaje werdykt — po kilkunastu tygodniach decyzja: podpisz albo odeślij.
-import { los, losInt, szansa, wybierz } from "./losuj";
+import { los, losInt, szansa, wybierz, odm } from "./losuj";
 import { dlugoscKontraktu, generujKariere, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, przejscieDoKlubu, zakresUmiej } from "./swiat";
 import { poziomSztabu } from "./sztab";
 import { NARODOWOSCI } from "../data/narodowosci";
@@ -107,7 +107,7 @@ export function wezNaTesty(s: StanGry, id: string): string | null {
   s.kluby[s.mojKlub].testowani = [...(s.kluby[s.mojKlub].testowani ?? []), id];
   const skaut = poziomSztabu(s, "skaut");
   z.test = { do: s.kolejka + losInt(8, 12), sezon: s.sezon, obs: 0, min: klamp(z.umiej - szerokosc(0, skaut)), max: klamp(z.umiej + szerokosc(0, skaut)), werdykt: werdyktTekst(z, szerokosc(0, skaut)) };
-  wiad(s, `🧪 ${z.imie} ${z.nazwisko} (${z.poz}, ${z.wiek} l.) dołączył na testy — ocenisz go przez ~${z.test.do - s.kolejka} kolejek treningów i gier.`);
+  wiad(s, `🧪 ${z.imie} ${z.nazwisko} (${z.poz}, ${z.wiek} l.) dołączył na testy — ocenisz go przez ~${odm(z.test.do - s.kolejka, "kolejkę", "kolejki", "kolejek")} treningów i gier.`);
   return null;
 }
 

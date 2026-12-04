@@ -79,6 +79,13 @@ def main():
                 if i not in poNazwie["~" + luzny(x)]: poNazwie["~" + luzny(x)].append(i)
             for x in v.get("krotkie", []):  # nazwa skrócona — tylko z krajem (niżej filtr hintów)
                 if i not in poNazwie["^" + zloz(x)]: poNazwie["^" + zloz(x)].append(i)
+    class _KI(dict):
+        def get_all(self, h):
+            return [i for k in h for i in self.get(k, [])]
+    kraj_ids = _KI()
+    for i, v in K.items():
+        if v.get("typ") == "DOMESTIC_MEN_TEAM_A" and v.get("kraj"):
+            kraj_ids.setdefault(v["kraj"], []).append(i)
     N = json.load(open(os.path.join(KAT, ".dane/nazwy.json")))
     # baza pucharów: nazwa w grze ↔ nazwa UEFA + kraj (scripts/puchary-europejskie/buduj_kluby.py)
     baza = {}
@@ -111,6 +118,13 @@ def main():
             if not ids and hinty:  # nazwa skrócona UEFA („Betis”, „Rapid”) — tylko z krajem i jednoznacznie
                 ids = [i for i in poNazwie.get("^" + zloz(v), []) if (K[i].get("kraj") or "") in hinty]
                 if len(ids) == 1 and len(zloz(v)) >= 4:
+                    wyb = ids[0]; break
+            if not ids and hinty:  # człony nazwy: jedna nazwa zawiera drugą („Bayer Leverkusen” ⊇ „Leverkusen”, „Internazionale” ⊆
+                # „FC Internazionale Milano”) — tylko w kraju klubu i tylko jednoznacznie
+                tv = set(luzny(v).split())
+                ids = sorted({i for i in kraj_ids.get_all(hinty) for x in [K[i]["n"], *K[i].get("nz", [])]
+                              if (lambda tx: tx and (tx <= tv or tv <= tx) and len("".join(tx & tv)) >= 5)(set(luzny(x).split()))})
+                if len(ids) == 1:
                     wyb = ids[0]; break
             if len(ids) > 1:
                 break

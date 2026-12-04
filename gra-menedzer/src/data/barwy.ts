@@ -106,7 +106,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Widzew Łódź": ["#e2001a", "#ffffff"],
   "ŁKS Łódź": ["#d81e3f", "#ffffff"],
   "Ruch Chorzów": ["#0f52ba", "#ffffff"],
-  "GKS Katowice": ["#00205b", "#f0b323"],
+  "GKS Katowice": ["#e7c52c", "#0f4538"], // audyt 4.12.2026: zgodnie z pl.wikipedią i strojami 2026/27 (stroje.ts); dziedziczą rezerwy z IV ligi (było granatowo-złote)
   "GKS Tychy": ["#00205b", "#ffd200"],
   "Pogoń Szczecin": ["#182844", "#7a1e30"], // granatowo-bordowe (audyt 4.12.2026; było granat-biel) — jak komplet domowy w stroje.ts
   "Świt Szczecin": ["#b0132b", "#ffffff"],
@@ -118,7 +118,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Radomiak Radom": ["#0a7d3b", "#ffffff"],
   "Zagłębie Lubin": ["#009639", "#ffffff"],
   "Zagłębie Sosnowiec": ["#007a3d", "#ffffff"],
-  "Piast Gliwice": ["#15327a", "#ffffff"],
+  "Piast Gliwice": ["#0247af", "#e8322e"], // audyt 4.12.2026: zgodnie z pl.wikipedią i strojami 2026/27 (stroje.ts); dziedziczą rezerwy z IV ligi (było granatowo-białe)
   "Śląsk Wrocław": ["#0a7d3b", "#ffffff"],
   "Stal Mielec": ["#0056a4", "#ffffff"],
   "Stal Rzeszów": ["#1560bd", "#ffffff"],
@@ -132,12 +132,12 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Puszcza Niepołomice": ["#0a7d3b", "#ffffff"],
   "Bruk-Bet Termalica Nieciecza": ["#c8102e", "#ffffff"],
   "Sandecja Nowy Sącz": ["#1a1a1a", "#ffffff"],
-  "Podbeskidzie Bielsko-Biała": ["#c8102e", "#1a1a1a"],
+  "Podbeskidzie Bielsko-Biała": ["#1e4486", "#c8102e"], // audyt 4.12.2026: zgodnie z pl.wikipedią i strojami 2026/27 (stroje.ts); dziedziczą rezerwy z IV ligi (było czerwono-czarne)
   "Warta Poznań": ["#0a7d3b", "#1a4aa0"],
   "Górnik Łęczna": ["#0a7d3b", "#1a1a1a"],
   "Znicz Pruszków": ["#c8102e", "#ffd200"],
   "Wieczysta Kraków": ["#0a5a2e", "#ffffff"],
-  "Hutnik Kraków": ["#c8102e", "#ffffff"],
+  "Hutnik Kraków": ["#0057b8", "#ffffff"], // audyt 4.12.2026: barwy biało-niebieskie (było czerwono-białe; dziedziczą je też rezerwy z IV ligi)
   "Garbarnia Kraków": ["#7a1f2b", "#ffffff"],
   "Unia Tarnów": ["#ffffff", "#0000ff"],
   "Tarnovia Tarnów": ["#7a1f2b", "#ffffff"],

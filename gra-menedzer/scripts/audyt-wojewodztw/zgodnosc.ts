@@ -39,6 +39,8 @@ const WOJ_GRY: Record<string, string> = {
   Dolnoslaskie: "dolnośląskie", "Kujawsko-Pomorskie": "kujawsko-pomorskie", Lubuskie: "lubuskie", Malopolskie: "małopolskie",
   Opolskie: "opolskie", Podlaskie: "podlaskie", Pomorskie: "pomorskie", Slaskie: "śląskie", "Warminsko-Mazurskie": "warmińsko-mazurskie",
   Zachodniopomorskie: "zachodniopomorskie",
+  Lodzkie: "łódzkie", Lubelskie: "lubelskie", Mazowieckie: "mazowieckie", Podkarpackie: "podkarpackie", Swietokrzyskie: "świętokrzyskie",
+  Wielkopolskie: "wielkopolskie",
 };
 const KAT_SZCZEBEL: Record<string, string> = { Superscore_IV_Liga: "IV", "4_Liga": "IV", "5_Liga": "V", Klasa_okregowa: "OKR", Liga_okregowa: "OKR", Liga_Okregowa: "OKR", Klasa_A: "A", Klasa_B: "B", Klasa_C: "C" };
 

@@ -129,7 +129,7 @@ export function starzenieTwarzy(dna: number, wiek: number, k: KontekstStarzenia 
     usta_gorna: -ustaCienkie * 0.42, usta_dolna: -ustaCienkie * 0.3,
     uszy_wiel: nosUszy * 0.28, nos_czubek: -nosUszy * 0.16,
     oczy_wory: wory * 0.5,
-    tusza: tusza * 0.55, waga: tusza * 0.45, policzki: tusza * 0.3, szyja: tusza * 0.4, broda_szer: tusza * 0.12, kosci_pol: -dz * 0.15 - tusza * 0.15,
+    tusza: tusza * 0.38, waga: tusza * 0.22, policzki: tusza * 0.18, szyja: tusza * 0.3, broda_szer: tusza * 0.08, kosci_pol: -dz * 0.15 - tusza * 0.1,
   };
   const w: StarzenieTwarzy = { wiek, geny: g, wiekSkory, dojrzalosc, siwizna, siwiznaZarostu, siwiznaBrwi, norwood, zakola, linia, lysina, gestosc, zarost,
     zmarszczki: zm, zmarszczkiOgolne, wory, plamy, opadanie, ustaCienkie, nosUszy, skora, tusza, morfy };

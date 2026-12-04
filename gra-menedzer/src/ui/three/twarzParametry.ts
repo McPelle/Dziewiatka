@@ -212,7 +212,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     morfy[n] = a < 0 ? a + (b - a) * tt : b * Math.max(0, tt - 0.45) / 0.55;
   });
   // budowa ciała / tusza zależy od wieku i roli
-  const tusza0 = (R() - 0.5) * 0.8 + (rola === "prezes" || rola === "kibic" ? 0.5 : rola === "trener" || rola === "sztab" || rola === "sedzia" || rola === "policjant" || rola === "steward" ? 0.2 : 0) + (prof.postura.budowa - 1) * 1.5;
+  const tusza0 = (R() - 0.5) * 0.8 + (rola === "prezes" || rola === "kibic" ? 0.5 : rola === "trener" || rola === "sztab" || rola === "sedzia" || rola === "policjant" || rola === "steward" ? 0.2 : 0) * (0.35 + 0.65 * ss(22, 45, wiek)) + (prof.postura.budowa - 1) * 1.5; // „etat zza biurka” widać dopiero z latami
   R(); const tuszaWiek = 0; // przybieranie na wadze z wiekiem: generator starzenia (S.tusza → morfy tusza/waga/policzki/szyja)
   morfy.waga = clamp(tusza0 + tuszaWiek, 0, 1.2); morfy.chudy = clamp(-tusza0 * 1.5, 0, 1) * (gracz ? 1 : 0.6);
   morfy.tusza = clamp(morfy.tusza + morfy.waga * 0.4, -0.5, 1.1);
@@ -289,7 +289,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   if (znane?.dlugosc != null) { dlugosc = clamp(znane.dlugosc, 0, 3); if (fryzura === 5 || fryzura === 4) { /* zostaw */ } else fryzura = dlugosc < 0.3 ? 3 : dlugosc < 0.8 ? 1 : dlugosc < 1.4 ? 0 : dlugosc < 2.2 ? 2 : 7; }
   if (K) { // fryzury kobiece: 10 długie, 11 kucyk, 12 bob, 13 krótkie, 14 loki/afro, 15 kok (kucyk związany wysoko)
     const fk = Rf(); fryzura = sty.fryzura >= 10 ? sty.fryzura : 13;
-    if ((rola === "sedzia" || rola === "policjant" || rola === "steward") && fryzura !== 11 && fryzura !== 15 && fryzura !== 13) fryzura = fk < 0.65 ? 11 : 15; // związane włosy na służbie
+    if ((rola === "sedzia" || rola === "policjant" || rola === "steward") && fryzura !== 11 && fryzura !== 15) fryzura = fk < 0.65 ? 11 : 15; // związane włosy na służbie
     dlugosc = fryzura === 13 ? 1.4 : fryzura === 12 || fryzura === 16 ? 2.2 : 3;
   }
   if (lysina > 0.55 && (fryzura === 2 || fryzura === 7) && R2() < 0.7) { fryzura = R2() < 0.5 ? 3 : 1; dlugosc = fryzura === 3 ? 0 : 0.5; }
@@ -314,7 +314,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const gladko = wybrany && zarost === 0;
   const zarostCien = gladko ? 0 : jasna > 0.5 ? 0.25 + R3() * 0.5 : 0.15;
   // ——— brwi ———
-  const brwiGrub = clamp(0.35 + g(R3) * 0.8 + ciemna * 0.1 + (K ? 0 : ss(50, 78, wiek) * 0.22), 0.25, 1.35) * (K ? 0.55 : 1), // u starszych panów brwi gęstnieją i „krzaczą się” brwiLuk = (R3() - 0.4) * 0.8 + (K ? 0.35 : 0), brwiKat = (R3() - 0.5) * 0.6;
+  const brwiGrub = clamp(0.35 + g(R3) * 0.8 + ciemna * 0.1 + (K ? 0 : ss(50, 78, wiek) * 0.22), 0.25, 1.35) * (K ? 0.55 : 1) /* u starszych panów brwi gęstnieją */, brwiLuk = (R3() - 0.4) * 0.8 + (K ? 0.35 : 0), brwiKat = (R3() - 0.5) * 0.6;
   const brwiGest = clamp(0.55 + R3() * 0.45 - ss(55, 80, wiek) * (K ? 0.2 : 0.05), 0.4, 1), brwiPrzerwa = 0.006 + R3() * 0.01;
   // ——— dodatki ———
   const Ro = losowe(hash32(seed + "#o"));

@@ -8,6 +8,7 @@
 import type { StanGry, Zawodnik } from "../types";
 import { powolaniNaDzien, rejestrujPowolania, kwalifikujeSieDoPolski, type PowolanieInfo } from "../generatorReprezentacji/powolaniaApi";
 import { nadajUraz, TYPY_URAZOW } from "../urazy";
+import { odm } from "../losuj";
 import { dateKolejki, kalendarzSzczebla } from "../kalendarz";
 import { rng } from "../generatorWydarzen/los";
 import { ziarno } from "../generatorReprezentacji/rozgrywki";
@@ -172,7 +173,7 @@ export function powrotyZKadr(s: StanGry, sw: StanSwiata, t: string, cichy: boole
       const kw = msT ? p.dni * SWIADCZENIA.msDzien : euroT ? p.dni * SWIADCZENIA.euroDzien : uefa ? (mecze.some(({ e }) => /^(ln|eleuro|elms)/.test(e.id)) ? p.dni * SWIADCZENIA.uefaDzien : 0) : elMs * SWIADCZENIA.elMsMecz;
       if (kw > 0) { s.kluby[z.klubId].kasa += kw; kasa[z.klubId] = (kasa[z.klubId] ?? 0) + kw; }
     }
-    if (z.klubId === s.mojKlub) wiad.push(`${z.imie} ${z.nazwisko} (${nazwaKraju(p.kraj)}${p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`}: ${zagral ? `${zagral} ${zagral === 1 ? "mecz" : "mecze"}${gole ? `, ${gole} ${gole === 1 ? "gol" : "gole"}` : ""}` : "bez występu"}${milowy ? `, ${milowy.toUpperCase()}` : ""}; zmęczenie −${zm}${uraz ? `; uraz: ${uraz}` : ""})`);
+    if (z.klubId === s.mojKlub) wiad.push(`${z.imie} ${z.nazwisko} (${nazwaKraju(p.kraj)}${p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`}: ${zagral ? `${odm(zagral, "mecz", "mecze", "meczów")}${gole ? `, ${odm(gole, "gol", "gole", "goli")}` : ""}` : "bez występu"}${milowy ? `, ${milowy.toUpperCase()}` : ""}; zmęczenie −${zm}${uraz ? `; uraz: ${uraz}` : ""})`);
   }
   if (!cichy && wiad.length) {
     const k = kasa[s.mojKlub];

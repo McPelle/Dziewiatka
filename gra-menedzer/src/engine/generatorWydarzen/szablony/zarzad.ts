@@ -1,5 +1,6 @@
 // Zarząd i prezes: ultimatum z rozliczeniem w czasie, ingerencja w skład (protegowany prezesa / sponsora).
 import { tabelaLigi } from "../../swiat";
+import { odm } from "../../losuj";
 import { kasa, morale, moraleDruzyny, skutki, zarzad, kibice } from "../efekty";
 import { dop, pelne, zaw } from "../pomoc";
 import { kwota, prezes, zl } from "../teksty";
@@ -33,7 +34,7 @@ export const ultimatumZarzadu: Szablon = {
     },
     reakcja: (c, l, r, o) => {
       l.dane.pkt0 = punkty(c); l.dane.k0 = c.s.kolejka;
-      if (o === "obietnica") return { tekst: `🤝 Słowo padło: ${l.dane.cel} punktów w trzech meczach. Zarząd zapisał to w protokole.${skutki(zarzad(c.s, 3))}`, dalej: { etap: "rozliczenie", zaDni: 14 } };
+      if (o === "obietnica") return { tekst: `🤝 Słowo padło: ${odm(Number(l.dane.cel), "punkt", "punkty", "punktów")} w trzech meczach. Zarząd zapisał to w protokole.${skutki(zarzad(c.s, 3))}`, dalej: { etap: "rozliczenie", zaDni: 14 } };
       if (o === "wzmocnienia") {
         if (r.szansa(c.zarzad > 20 ? 0.6 : 0.35)) {
           const k = kwota(Math.max(1500, c.placeTyg * r.int(3, 6)));

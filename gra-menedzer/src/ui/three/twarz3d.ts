@@ -264,8 +264,12 @@ void main(){
   alb *= mix(vec3(1.0), vec3(0.88, 0.9, 0.92), cienGol * 0.45);
   vec3 kZar = mix(mix(alb * vec3(0.5, 0.52, 0.56), kWl, smoothstep(0.35, 0.9, gest)) * (0.75 + 0.5 * szB), siwy * (0.9 + 0.2 * szB), 0.0);
   // siwienie zarostu „sól z pieprzem”: pojedyncze włoski siwieją (próg z szumu), krótki zarost miesza się ze skórą — bez białej maski
-  float siwZ = smoothstep(1.0 - uStarz.x - 0.12, 1.0 - uStarz.x + 0.12, szum(p * vec3(760.0, 760.0, 300.0) + 5.3));
-  kZar = mix(kZar, mix(alb * 0.92, siwy * (0.9 + 0.2 * szB), 0.5 + 0.5 * smoothstep(0.72, 0.95, gest)), siwZ); // broda siwieje zwykle wcześniej niż włosy
+  // (v13) udział siwych włosków jako średnia + drobna zmienność — na 256 px pojedyncze białe „kropki” dawały efekt łupieżu/szronu,
+  // a rozpraszanie podpowierzchniowe barwiło je na różowo; siwy włos jest szaro-perłowy, nie biały
+  float nSZ = szum(p * vec3(760.0, 760.0, 300.0) + 5.3);
+  float siwZ = clamp(uStarz.x * 0.8 + (smoothstep(1.0 - uStarz.x - 0.25, 1.0 - uStarz.x + 0.25, nSZ) - 0.5) * 0.45 * min(1.0, uStarz.x * 2.0), 0.0, 1.0);
+  vec3 siwyZ = mix(vec3(0.36, 0.355, 0.35), vec3(0.6, 0.595, 0.585), szB * 0.6 + nSZ * 0.4);
+  kZar = mix(kZar, mix(alb * 0.95, siwyZ, 0.45 + 0.5 * smoothstep(0.72, 0.95, gest)), siwZ); // broda siwieje zwykle wcześniej niż włosy
   alb = mix(alb, kZar, pokrycieZ * mix(0.75, 0.95, smoothstep(0.5, 0.9, gest)));
   // ——— włosy na głowie ———
   vec3 q = p - vec3(0.0, 0.012, -0.072); float r = length(q);
@@ -315,7 +319,7 @@ void main(){
   }
   float spec = mix(0.24 + tz * 0.2, 0.1, max(pokrycie, pokrycieZ * 0.8)) * (1.0 - op * 0.7) * (0.75 + 0.5 * szum(p * 300.0));
   float rough = mix(0.55 - tz * 0.12, 0.85, max(pokrycie, pokrycieZ));
-  vec3 kol = swiatloSkory(n, v, alb, spec, rough, ao, 1.0 - max(pokrycie, op) * 0.7);
+  vec3 kol = swiatloSkory(n, v, alb, spec, rough, ao, 1.0 - max(max(pokrycie, pokrycieZ * 0.85), op) * 0.7); // włosy i broda nie „prześwitują” czerwienią
   gl_FragColor = vec4(tonuj(kol), 1.0);
 }
 `;
@@ -426,8 +430,10 @@ void main(){
   vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW); if (dot(n, v) < 0.0) n = -n;
   float pas = szum(vec3(vUv * vec2(420.0, 60.0), uZiarno * 7.0));
   vec3 k = pow(uKol, vec3(2.2)) * (0.35 + 1.3 * t.r) * (0.85 + 0.3 * pas);
-  float siwe = smoothstep(1.0 - uSiw - 0.12, 1.0 - uSiw + 0.12, szum(vec3(vUv * vec2(260.0, 40.0), 3.0 + uZiarno)));
-  k = mix(k, vec3(0.5, 0.49, 0.47) * (0.7 + 0.6 * t.r), clamp(siwe * uSiw * 1.3, 0.0, 1.0));
+  // siwienie pasm: udział siwizny jako średnia + zmienność pasm (bez białego „szumu” na długich włosach)
+  float nSiw = szum(vec3(vUv * vec2(260.0, 40.0), 3.0 + uZiarno));
+  float siwe = clamp(uSiw * 0.85 + (smoothstep(1.0 - uSiw - 0.25, 1.0 - uSiw + 0.25, nSiw) - 0.5) * 0.4 * min(1.0, uSiw * 2.0), 0.0, 1.0);
+  k = mix(k, vec3(0.44, 0.435, 0.425) * (0.75 + 0.45 * t.r), siwe);
   float ao = mix(0.45, 1.0, smoothstep(0.0, 0.022, vD));
   vec3 kol = swiatloSkory(n, v, k, 0.35, 0.55, ao, 0.0);
   gl_FragColor = vec4(tonuj(kol), t.a * zanik);

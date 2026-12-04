@@ -253,11 +253,15 @@ function porzadekOkregowkiPkr(s: StanGry, nowe: string[][], tabele: string[][], 
   const obcy = (id: string) => { if (id === s.mojKlub || byli.has(id)) return false; const k = s.kluby[id]; const o = k ? okregowkaKlubuPkr(k) : null; return !!o && o !== okr; };
   const out: string[] = [];
   const tabA = tabele[I + 1] ?? [];
-  for (const id of nowe[I].filter(obcy)) {
+  const doZamiany = nowe[I].filter(obcy); if (!doZamiany.length) return out;
+  for (const id of doZamiany) {
     nowe[I].splice(nowe[I].indexOf(id), 1);
     n.opusc(id);
     const zast = [...nowe[I + 1]].sort((x, y) => (tabA.indexOf(x) + 1 || 999) - (tabA.indexOf(y) + 1 || 999)).find((x) => !obcy(x) && (x === s.mojKlub || !!s.kluby[x]));
     if (zast) { nowe[I + 1].splice(nowe[I + 1].indexOf(zast), 1); nowe[I].push(zast); s.kluby[zast].poziom = I + 1; if (zast === s.mojKlub) out.push(`🎉 ${s.kluby[zast].nazwa} awansuje do ${s.ligi[I].nazwa} — miejsce zwolnione przez beniaminka z innej klasy okręgowej.`); }
   }
+  // klasa A: luka po dodatkowym awansie — nowe zgłoszenie (klub z danych podokręgu albo nowa drużyna), bez dodatkowych awansów niżej
+  { const docel = s.rozmiaryStart?.[I + 1] ?? s.ligi[I + 1].kluby.length;
+    if (nowe[I + 1].length < docel) nowe[I + 1] = nowe[I + 1].concat(n.uzupelnij(I + 1, docel - nowe[I + 1].length)); }
   return out;
 }

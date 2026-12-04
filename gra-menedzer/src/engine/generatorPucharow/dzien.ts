@@ -4,6 +4,7 @@
 // Tani na co dzień: ciężka symulacja kraju (~0,4 s, pamięć podręczna) tylko w dniu, w którym coś się rozstrzyga.
 // Bez pieniędzy i bez losowości poza ziarnem kariery — nie wpływa na ekonomię ani na przebieg meczów.
 import { rokJesieni } from "../kalendarz";
+import { odm } from "../losuj";
 import { ZPN, zpnSciezki, type KodZpn } from "../zpn";
 import type { StanGry } from "../types";
 import { KODY_ZPN, iso, tekstWyniku } from "./model";
@@ -34,7 +35,7 @@ function wiadomosciRundy(s: StanGry, roz: Rozgrywki, r: RundaPuch, i: number): s
     const fin = r.nazwa === "Finał";
     if (fin && r.mecze[0]) { const m = r.mecze[0];
       const gole = m.zKariery ? [] : strzelcyMeczu(s, m); const krol = krolowieStrzelcow(s, roz.rundy.flatMap((x) => x.mecze), 1)[0];
-      return [`🏆 Finał STS Pucharu Polski (PGE Narodowy, ${m.widzowie ? `${m.widzowie.toLocaleString("pl-PL")} widzów` : "komplet"}): ${wynik(m)}${gole.length ? ` (${gole.map(tekstGola).join(", ")})` : ""}. ${zw(m).nazwa} zdobywa Puchar Polski — przechodni puchar, replika na własność, 40 medali pamiątkowych, 5 mln zł premii PZPN i miejsce w eliminacjach Ligi Europy UEFA; finalista: 40 medali i 1 mln zł.${krol && krol.gole >= 4 ? ` Król strzelców edycji: ${krol.kto} (${krol.klub}) — ${krol.gole} goli.` : ""}`]; }
+      return [`🏆 Finał STS Pucharu Polski (PGE Narodowy, ${m.widzowie ? `${m.widzowie.toLocaleString("pl-PL")} widzów` : "komplet"}): ${wynik(m)}${gole.length ? ` (${gole.map(tekstGola).join(", ")})` : ""}. ${zw(m).nazwa} zdobywa Puchar Polski — przechodni puchar, replika na własność, 40 medali pamiątkowych, 5 mln zł premii PZPN i miejsce w eliminacjach Ligi Europy UEFA; finalista: 40 medali i 1 mln zł.${krol && krol.gole >= 4 ? ` Król strzelców edycji: ${krol.kto} (${krol.klub}) — ${odm(krol.gole, "gol", "gole", "goli")}.` : ""}`]; }
     const n = niespodzianka(r); const mojeIdzie = r.mecze.some((m) => m.zKariery);
     const ileTv = r.mecze.filter((m) => m.transmisja === "Kanał Stadion").length; // telewizja (platforma wideo i streamy klubowe — osobno)
     const out = [`🏆 STS Puchar Polski — ${r.nazwa}: rozegrano ${r.mecze.length} ${r.mecze.length === 1 ? "mecz" : r.mecze.length < 5 ? "mecze" : "meczów"}${ileTv ? ` (${ileTv} w telewizji)` : ""}.${n ? ` Niespodzianka dnia: ${wynik(n)}${(() => { const g = strzelcyMeczu(s, n).filter((x) => (x.strona === "dom") === (n.zwyciezca === n.dom.klucz)); return g.length ? ` — gole ${g.map(tekstGola).join(", ")}` : ""; })()}.` : ""}${mojeIdzie ? "" : " Drabinka — zakładka Puchary."}`];
@@ -48,7 +49,7 @@ function wiadomosciRundy(s: StanGry, roz: Rozgrywki, r: RundaPuch, i: number): s
     if (pog[0]) sm.push(`pogromcy faworytów: ${pog[0].d.nazwa} (${NAZWA_KLASY[pog[0].d.klasa] ?? pog[0].d.klasa}) — za burtą już ${pog[0].ofiary.map((o) => o.nazwa).join(", ")}`);
     const rek = noweRekordy(s, r, rokJesieni(s.sezon)); if (rek.length) sm.push(`rekord frekwencji: ${rek.slice(0, 2).join("; ")}`);
     const prz = r.mecze.filter((m) => m.przeniesiony); if (prz.length) sm.push(`przeniesione na większy stadion: ${prz.slice(0, 3).map((m) => `${m.dom.nazwa} – ${m.gosc.nazwa} → ${m.obiekt?.split(" (")[0]}`).join("; ")}`);
-    const dzienne = r.mecze.filter((m) => !m.swiatla && m.godz && m.godz < "15:00").length; if (dzienne >= 3) sm.push(`${dzienne} meczów w środku dnia — gospodarze bez sztucznego oświetlenia muszą skończyć przed zmrokiem`);
+    const dzienne = r.mecze.filter((m) => !m.swiatla && m.godz && m.godz < "15:00").length; if (dzienne >= 3) sm.push(`${odm(dzienne, "mecz", "mecze", "meczów")} w środku dnia — gospodarze bez sztucznego oświetlenia muszą skończyć przed zmrokiem`);
     if (sm.length) out.push(`✨ STS PP — ${r.nazwa}: ${sm.join(" · ")}.`);
     return out;
   }

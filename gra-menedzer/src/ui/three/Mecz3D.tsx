@@ -556,6 +556,31 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     let medAkt: (typeof medycy)[number] | undefined; // służba medyczna na boisku (drużyna kontuzjowanego)
     // wyjście z tunelu (tylko na początku meczu), mur przy rzucie wolnym
     let wyjscie = m.min === 0 && !m.koniec && !studio?.bezWyjscia ? 10 : 0;
+    // ——— spiker zawodów (engine/spiker → głos roli „spiker”): powitanie, zmiany, doliczony czas, frekwencja, komunikat o pirotechnice,
+    // przerwa, koniec, wykonawcy w serii karnych; tylko przy normalnym tempie (≤ 2×), gdy na obiekcie jest nagłośnienie (oprawa szczebla) ———
+    const spikerJest = spikerWl && !zewn && !ust.pusto && ust.widzowie > 0 && !studio && jestSpiker(op?.spiker, m.poziom);
+    const mowSpiker = (t: string, emocje = 0.3) => { if (!spikerJest || !t || stan.current.predkosc > 2 || !stan.current.aktywny) return; try { mow(t, "spiker", { kto: `spiker-${kd.nazwa}`, plec: "M", emocje }); } catch { /* bez głosu */ } };
+    const spk = { powitanie: false, przerwa: m.polowa > 1 || m.koniec, frek: m.polowa > 2 || (m.polowa === 2 && m.min >= 70), koniec: m.koniec, piro: 0, karny: "" };
+    // ——— dzieci wyprowadzające (eskorta): Ekstraklasa, I i II liga, puchary, okazje — jedna siatka instancjonowana ———
+    const eskorta: Eskorta3D | undefined = wyjscie > 0 && czyEskorta(m.poziom, { puchar: !!m.puchar, okazja: !!derbyN || !!zalobaN, pusto: ust.pusto, widzowie: ust.widzowie }) ? stworzEskorte(22, [stroje.dom.pole.baza, stroje.dom.pole.dodatek]) : undefined;
+    if (eskorta) scena.add(eskorta.obiekt);
+    const tunelEsk = new THREE.Vector3(0, 0, SZ / 2 + 4);
+    // ——— kartki dla sztabu (engine/realizmMeczu.kartkiSztabuTeraz): sędzia podchodzi do strefy technicznej i pokazuje kartkę;
+    // po czerwonej ukarany odchodzi na trybunę; kara zakazu ławki (trenerNaTrybunach) — trener od początku na trybunie, w strefie asystent ———
+    const kartkiSztabuWidziane = new Set<string>(); const kolejkaSztabu: { p: Postac; typ: "zolta" | "czerwona" }[] = [];
+    const miejsceNaTrybunie = (sd: "dom" | "gosc", i: number) => {
+      const ob = (stad.obrysy ?? []).filter((b) => b.srZ > SZ / 2 && Math.abs(b.srX) < DL / 2 + 10).sort((a, b) => Math.abs(a.srX) - Math.abs(b.srX))[0];
+      const x0 = (sd === "dom" ? -7 : 7) + i * 0.6;
+      return ob ? new THREE.Vector3(Math.max(ob.min.x + 1, Math.min(ob.max.x - 1, x0)), ob.min.y + 0.15, ob.min.z + 1.1) : new THREE.Vector3((sd === "dom" ? -16 : 16) + i * 0.6, 0, SZ / 2 + 7.5);
+    };
+    const naTrybune = (p: Postac, sd: "dom" | "gosc", natychmiast: boolean) => { p.g.userData.trybuna = { cel: miejsceNaTrybunie(sd, p.g.userData.rolaSztabu === "asystent" ? 1 : 0), dojscie: !natychmiast }; };
+    /** osoba na trybunie (po czerwonej / kara): najpierw schodzi do wyjścia przy ławce, potem siedzi w pierwszym rzędzie trybuny */
+    const ruchTrybuny = (p: Postac, dtL: number): boolean => {
+      const tr = p.g.userData.trybuna as { cel: THREE.Vector3; dojscie: boolean } | undefined; if (!tr) return false;
+      if (tr.dojscie) { const d = idzDo(p, tmp2.set(tr.cel.x, 0, Math.min(tr.cel.z, SZ / 2 + 5.5)), 1.6, dtL); if (d < 0.4) tr.dojscie = false; return true; }
+      p.g.position.copy(tr.cel); p.g.rotation.y = Math.PI; p.poza = "siedzi"; p.pozaT = 1; anim(p, 0, dtL); emocja(p, "neutralna", 0.5); return true;
+    };
+    const asystentSd = (sd: "dom" | "gosc") => sztabLawki.find((x) => x.g.userData.sd === sd && x.g.userData.rolaSztabu === "asystent");
     // stałe fragmenty jako sceny (karny, rożny, aut): gra stoi, zawodnicy ustawiają się, potem wykonanie; opóźnienie wznowienia po aucie/wybiciu
     const spray = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false })); spray.rotation.x = -Math.PI / 2; spray.position.y = 0.025; spray.visible = false; scena.add(spray);
     let staly: { typ: "karny" | "rozny" | "aut"; t: number; poz: THREE.Vector3; atak?: "dom" | "gosc"; wyk?: string } | null = null, koniecOpozn = 0, sprayT = 0;
@@ -794,7 +819,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (i && !wLewej) { const notes = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.015), new THREE.MeshLambertMaterial({ color: 0xf0f0e8 })); wDloni(p, 1, notes, 0.06); }
       if (i || wLewej) p.g.userData.notatnik = true;
       if (p.rig) p.rig.maniera = true;
-      p.g.position.set(sd === "dom" ? -13.6 + i * 0.9 : 12.6 + i * 0.9, 0, SZ / 2 + 2.0); p.g.rotation.y = Math.PI; p.g.userData.sd = sd; scena.add(p.g); sztabLawki.push(p);
+      p.g.position.set(sd === "dom" ? -13.6 + i * 0.9 : 12.6 + i * 0.9, 0, SZ / 2 + 2.0); p.g.rotation.y = Math.PI; p.g.userData.sd = sd; p.g.userData.rolaSztabu = i ? "asystent" : "kierownik"; scena.add(p.g); sztabLawki.push(p);
     }
     const intruz = stworzPostac({ dna: dnaTla("kibic", idM, 999), budowa: osobaTla("kibic", idM, 999).budowa, rola: "kibic", osoba: `intruz-${idM}`, koszulka: "#7a1f2b", spodenki: "#3a3a3a", getry: "#3a3a3a", nr: 0, seed: 777, model: true, cywil: true, lekka: ust.lekka }); intruz.g.visible = false; scena.add(intruz.g);
     let intruzT = 0, ostInc = (m.incydenty ?? []).length, interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
@@ -1533,7 +1558,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           }
           anim(p, vr, dt);
           // rozgrywający „skanuje” boisko przed przyjęciem: głowa w obie strony, gdy piłka jest w drodze do niego
-          if (u.id === odbiorca && p.rig && sgT && sgT.t < 0.7 && (stylGryMap.get(u.id)?.skan ?? 0) > 0.35) skretGlowy(p, Math.sin(czas * 7 + p.faza) * 0.9 * (stylGryMap.get(u.id)?.skan ?? 0));
+          if (u.id === odbiorca && p.rig && sgT && sgT.t < 0.7 && (stylGryMap.get(u.id)?.skan ?? 0) > 0.35) { skretGlowy(p, Math.sin(czas * 7 + p.faza) * 0.9 * (stylGryMap.get(u.id)?.skan ?? 0)); p.g.userData.skan = true; }
+          else if (p.g.userData.skan) { skretGlowy(p, 0); p.g.userData.skan = false; } // korekta postawy trwała — zerowanie po skanowaniu
           // seria karnych: szeregi w kole środkowym trzymają się pod ramię
           if (m.karne && !m.koniec && !u.br && u.id !== ktoStrzela && dist < 0.6 && p.rig) { gest(p, 0, [-0.85, -0.55, 0.05], 0.8); gest(p, 1, [0.85, -0.55, 0.05], 0.8); }
           // bramkarz dyryguje obroną przy rożnym (komunikacja z charakteru bramkarza)

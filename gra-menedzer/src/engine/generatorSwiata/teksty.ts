@@ -145,7 +145,7 @@ export function tekstWpisu(s: StanGry, w: WpisKroniki): TekstWpisu {
         nag = los.z([
           `Pogrom w meczu z ${Rn}: ${a}:${b}!`, `${K} bez litości dla ${Rd}`, `Kanonada! ${a}:${b} w meczu ${Kd} z ${Rn}`,
           `Worek z bramkami rozwiązany — ${K} ${cz(rK, "strzela", "strzelają")} ${odm(a, "gola", "gole", "goli")}`, `Lanie dla ${Rd}. ${K} ${cz(rK, "wygrywa", "wygrywają")} ${a}:${b}`,
-          `Popis ${Kd}: ${odm(a, "gol", "gole", "goli")} w jednym meczu`, ...(top && top[1] >= 3 ? [`${top[1] === 3 ? "Hat-trick" : `${top[1]} gole`} ${dopO(top[0])}! ${K} ${cz(rK, "rozbija", "rozbijają")} rywala ${a}:${b}`] : []),
+          `Popis ${Kd}: ${odm(a, "gol", "gole", "goli")} w jednym meczu`, ...(top && top[1] >= 3 ? [`${top[1] === 3 ? "Hat-trick" : `${odm(top[1], "gol", "gole", "goli")}`} ${dopO(top[0])}! ${K} ${cz(rK, "rozbija", "rozbijają")} rywala ${a}:${b}`] : []),
         ]);
       } else if (roz > 0) {
         nag = los.z([

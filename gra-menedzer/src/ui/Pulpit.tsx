@@ -451,7 +451,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         {/* skrzynka jak w FM: ikona tematu w kółku, treść, nowa wiadomość wyróżniona */}
         {s.wiadomosci.slice(0, wszystkieWiad ? 12 : 5).map((w, i) => {
           const m = w.tekst.match(/^([^\w\sĄĆĘŁŃÓŚŹŻąćęłńóśźż„"'(«\-–—]{1,4})\s+/);
-          const ik = m ? m[1] : "📰"; const tekst = m ? w.tekst.slice(m[0].length) : w.tekst;
+          const ik = m ? m[1] : "📰"; const tekst = (m ? w.tekst.slice(m[0].length) : w.tekst).replace(/ {2,}/g, " ").replace(/ ([,.;:!?])(?=\s|$)/g, "$1"); // jednoimienni zawodnicy („ Adriano”) i puste wstawki nie zostawiają podwójnych spacji
           return (
             <View key={i} style={[st.wiersz, { alignItems: "flex-start", gap: 10, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
               <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: i === 0 ? akcentA(0.16) : "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: i === 0 ? akcentA(0.6) : K.linia }}>

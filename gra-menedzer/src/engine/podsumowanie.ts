@@ -43,7 +43,7 @@ export function podsumowanieSezonu(s: StanGry): Plansza[] {
     let n = 0, max = 0, nw = 0, maxW = 0; for (const m of arch) { n = m.my >= m.oni ? n + 1 : 0; max = Math.max(max, n); nw = m.my > m.oni ? nw + 1 : 0; maxW = Math.max(maxW, nw); }
     const pkt = (d: boolean) => arch.filter((m) => m.dom === d).reduce((a, m) => a + (m.my > m.oni ? 3 : m.my === m.oni ? 1 : 0), 0);
     out.push({ ikona: "📈", tytul: "Liczby sezonu", linie: [`Najdłuższa seria bez porażki: ${max}`, `Najdłuższa seria zwycięstw: ${maxW}`, `🏠 U siebie: ${pkt(true)} pkt · 🚌 Na wyjeździe: ${pkt(false)} pkt`, `Czyste konta: ${arch.filter((m) => m.oni === 0).length}`],
-      mowa: `Najdłuższa seria bez porażki to ${max} ${odm(max, "mecz", "mecze", "meczów")}. U siebie zespół zdobył ${pkt(true)} punktów, na wyjazdach ${pkt(false)}.` });
+      mowa: `Najdłuższa seria bez porażki to ${max} ${odm(max, "mecz", "mecze", "meczów")}. U siebie zespół zdobył ${pkt(true)} ${odm(Number(pkt(true)), "punkt", "punkty", "punktów")}, na wyjazdach ${pkt(false)}.` });
     // derby
     const nazwy = new Map(Object.values(s.kluby).map((x) => [x.nazwa, x.id]));
     const der = arch.filter((m) => { const id = nazwy.get(m.rywal); return id && jestDerby(s, s.mojKlub, id); });

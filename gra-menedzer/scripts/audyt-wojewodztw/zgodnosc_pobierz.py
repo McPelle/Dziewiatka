@@ -19,9 +19,10 @@ from wspolne import pobierz, log  # noqa: E402
 
 BAZA = "https://regiowyniki.pl"
 SEZON = "2026/2027"
-# Województwa audytu (10 dodanych ręcznie w rundach 27–28.11; 6 z generatora ma własny walidator scripts/wojewodztwa).
+# Województwa audytu — wszystkie 16 (10 ręcznych + 6 z generatora scripts/wojewodztwa).
 WOJ = ["Dolnoslaskie", "Kujawsko-Pomorskie", "Lubuskie", "Malopolskie", "Opolskie", "Podlaskie", "Pomorskie",
-       "Slaskie", "Warminsko-Mazurskie", "Zachodniopomorskie"]
+       "Slaskie", "Warminsko-Mazurskie", "Zachodniopomorskie",
+       "Lodzkie", "Lubelskie", "Mazowieckie", "Podkarpackie", "Swietokrzyskie", "Wielkopolskie"]
 SENIOR = re.compile(r"^(Superscore_IV_Liga|4_Liga|5_Liga|Liga_[Oo]kregowa|Klasa_okregowa|Klasa_[ABC])")
 RX_DRUZYNA = re.compile(r'/druzyna/Pilka_Nozna/[^"]*"[^>]*>\s*<img src="/static/flags/(\d+)\.jpg" alt="([^"]+)"')
 MIES = {"sty": 1, "lut": 2, "mar": 3, "kwi": 4, "maj": 5, "cze": 6, "lip": 7, "sie": 8, "wrz": 9, "paź": 10, "paz": 10, "lis": 11, "gru": 12}

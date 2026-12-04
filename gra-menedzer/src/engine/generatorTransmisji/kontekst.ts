@@ -102,7 +102,7 @@ export function fakty(s: StanGry, m: MeczLive): Fakt[] {
     const repr = xi.find((z) => z.reprezentant);
     if (repr) out.push({ id: `repr:${repr.id}`, waga: 2, tekst: `${repr.nazwisko} — ostatnio z powołaniem do kadry (${repr.reprezentant}).` });
     const wet = xi.find((z) => (z.meczeKariera ?? 0) >= 300);
-    if (wet) out.push({ id: `kar:${wet.id}`, waga: 1, tekst: `${wet.nazwisko} ma za sobą już ${wet.meczeKariera} meczów w karierze.` });
+    if (wet) out.push({ id: `kar:${wet.id}`, waga: 1, tekst: `${wet.nazwisko} ma za sobą już ${wet.meczeKariera} ${lp(wet.meczeKariera ?? 0, "mecz", "mecze", "meczów")} w karierze.` });
     const obcy = xi.filter((z) => z.kraj && z.kraj !== "Polska");
     if (obcy.length >= 3) out.push({ id: `obcy:${k.id}`, waga: 1, tekst: `${kr} wystawia ${obcy.length} ${lp(obcy.length, "obcokrajowca", "obcokrajowców", "obcokrajowców")} w pierwszej jedenastce.` });
     if (k.zalozony && k.zalozony < 1950) out.push({ id: `zal:${k.id}`, waga: 1, tekst: `${kr} to klub z tradycjami — założony w ${k.zalozony} roku.` });

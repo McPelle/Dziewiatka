@@ -2,7 +2,7 @@ import { LIMIT_JUNIOROW } from "./juniorzy";
 // Rozbudowany scouting talentów — serce pracy skauta. Wysyłanie w regiony świata,
 // odkrywanie ukrytych, młodych, bezklubowych talentów; ściąganie zgodne z przepisami FIFA/PZPN.
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
-import { los, losInt, szansa, wybierz } from "./losuj";
+import { los, losInt, szansa, wybierz, odm } from "./losuj";
 import { generujKariere, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, przejscieDoKlubu , nadajNumerNowemu } from "./swiat";
 import { rozwinAtrybuty } from "./atrybuty";
 import { poziomSztabu } from "./sztab";
@@ -447,11 +447,11 @@ export function analizaRywala(s: StanGry): string | null {
   const kadra = r.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.umiej - a.umiej);
   const tekst: string[] = [`📋 ${r.nazwa}: siła ~${Math.round(kadra.slice(0, 11).reduce((a, z) => a + z.umiej, 0) / Math.max(1, Math.min(11, kadra.length)))} OVR (Twoja: ~${Math.round(moj.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.umiej - a.umiej).slice(0, 11).reduce((a, z) => a + z.umiej, 0) / 11)}).`];
   const grozni = kadra.filter((z) => z.poz === "NAP" || z.poz === "POM").slice(0, 2);
-  if (grozni.length) tekst.push(`⚠️ Najgroźniejsi: ${grozni.map((z) => `${z.imie} ${z.nazwisko} (${z.pozS ?? z.poz}, ${z.gole} goli)`).join(", ")}.`);
+  if (grozni.length) tekst.push(`⚠️ Najgroźniejsi: ${grozni.map((z) => `${z.imie} ${z.nazwisko} (${z.pozS ?? z.poz}, ${odm(z.gole, "gol", "gole", "goli")})`).join(", ")}.`);
   const br = kadra.find((z) => z.poz === "BR"); if (br && lvlS + lvlA >= 3) tekst.push(`🧤 Bramkarz: ${br.imie} ${br.nazwisko} — ${br.umiej >= (kadra[5]?.umiej ?? 0) ? "pewny punkt" : "słabszy punkt, strzelać z dystansu"}.`);
   const kontuz = kadra.filter((z) => z.kontuzja > 0 || z.zawieszenie > 0).slice(0, 3);
   if (kontuz.length) tekst.push(`🚑 Nie zagrają: ${kontuz.map((z) => `${z.imie} ${z.nazwisko}`).join(", ")}.`);
-  const seria = r.seria ?? 0; tekst.push(seria > 1 ? `📈 W formie (seria ${seria} wygranych).` : seria < -1 ? `📉 Bez formy (${-seria} porażek z rzędu).` : "➖ Forma w normie.");
+  const seria = r.seria ?? 0; tekst.push(seria > 1 ? `📈 W formie (${odm(seria, "wygrana", "wygrane", "wygranych")} z rzędu).` : seria < -1 ? `📉 Bez formy (${odm(-seria, "porażka", "porażki", "porażek")} z rzędu).` : "➖ Forma w normie.");
   tekst.push(`🎯 Przewaga taktyczna w tym meczu: +${(1 + (lvlS + lvlA) * 0.4).toFixed(1)}% skuteczności.`);
   s.raportRywala = { klubId: rId, sezon: s.sezon, kolejka: s.kolejka, tekst };
   return null;

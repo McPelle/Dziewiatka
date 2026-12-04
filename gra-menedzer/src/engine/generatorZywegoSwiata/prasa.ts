@@ -6,6 +6,7 @@
 // Autorzy i redakcje — pula dziennikarzy klubu z generatora rozmów (każdy ma DNA, redakcje wyłącznie wymyślone).
 // Szczebel decyduje o mediach: Ekstraklasa — ogólnopolskie, IV liga — regionalne, klasy A–C — powiatowe/gminne.
 import { dziennikarzeKlubu, type Dziennikarz } from "../generatorRozmow/konferencja";
+import { odm } from "../losuj";
 import { nazwiskoP, wMiescie } from "../generatorRozmow/odmiana";
 import { dopKlubu, narzKlubu } from "../odmiana";
 import { tabelaLigi } from "../swiat";
@@ -135,7 +136,7 @@ export function relacjaPoMeczu(s: StanGry, w: Wynik, derby: string | null): Arty
   if (gwiazda && (gwiazda.ocenaMeczu ?? 0) >= 7.5) tresc.push(wez(r, [`Najwyższą notę w naszej redakcji dostaje ${nz(s, gwiazda.id)} (${gwiazda.ocenaMeczu?.toFixed(1).replace(".", ",")}).`, `${nz(s, gwiazda.id)} był wszędzie — ${gwiazda.ocenaMeczu?.toFixed(1).replace(".", ",")} w skali redakcji.`]));
   const sr = seria(s);
   if (roz > 0 && sr.typ === "W") tresc.push(`To już ${sr.n + 1}. zwycięstwo z rzędu.`);
-  else if (roz >= 0 && sr.typ === "bez") tresc.push(`Seria bez porażki trwa — ${sr.n + 1} meczów.`);
+  else if (roz >= 0 && sr.typ === "bez") tresc.push(`Seria bez porażki trwa — ${odm(sr.n + 1, "mecz", "mecze", "meczów")}.`);
   else if (roz < 0 && sr.typ === "P") tresc.push(`${sr.n + 1}. porażka z rzędu — w szatni musi być poważna rozmowa.`);
   else if (roz > 0 && sr.typ === "P") tresc.push(`Koniec złej passy: po ${sr.n} porażkach znów jest powód do radości.`);
   const msc = miejscePoMeczu(s, s.mojKlub, roz > 0 ? 3 : roz === 0 ? 1 : 0, my - oni);
@@ -163,7 +164,7 @@ export function zapowiedzMeczu(s: StanGry, o: { godz?: string; pogoda?: string }
   const ff = (f: string[]) => (f.length ? f.join("-") : "brak meczów");
   const lead = `${s.kolejka + 1}. kolejka${o.godz ? `, początek o ${o.godz}` : ""}. ${mA ? `${moj.nazwa}: ${mA.m}. miejsce (${mA.pkt} pkt)` : moj.nazwa}, ${mB ? `${ryw.nazwa}: ${mB.m}. miejsce (${mB.pkt} pkt)` : ryw.nazwa}.`;
   const tresc: string[] = [`Forma — ${moj.nazwa}: ${ff(fA)}; ${ryw.nazwa}: ${ff(fB)}.`];
-  if (h2h.length) { const w = h2h.filter((x) => x.my > x.oni).length, rr = h2h.filter((x) => x.my === x.oni).length, p = h2h.length - w - rr; const ost = h2h[h2h.length - 1]; tresc.push(`Bilans pod Twoją wodzą: ${w} zwycięstw, ${rr} remisów, ${p} porażek; ostatnio ${ost.my}:${ost.oni}.`); }
+  if (h2h.length) { const w = h2h.filter((x) => x.my > x.oni).length, rr = h2h.filter((x) => x.my === x.oni).length, p = h2h.length - w - rr; const ost = h2h[h2h.length - 1]; tresc.push(`Bilans pod Twoją wodzą: ${odm(w, "zwycięstwo", "zwycięstwa", "zwycięstw")}, ${odm(rr, "remis", "remisy", "remisów")}, ${odm(p, "porażka", "porażki", "porażek")}; ostatnio ${ost.my}:${ost.oni}.`); }
   else tresc.push("Pierwszy mecz tych drużyn pod obecnym trenerem.");
   const kadra = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const brak = kadra.filter((z) => z.kontuzja > 0 || z.zawieszenie > 0 || s.niedostepni[z.id]);

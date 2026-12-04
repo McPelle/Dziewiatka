@@ -36,7 +36,7 @@ import { naKadrzePrzedSkladem, reprezentacjeAktywne, reprezentacjeDo, reprezenta
 import { powolaniWInnychKlubach, wniosekOPrzelozenie } from "./generatorSwiataReprezentacji";
 import { hierarchiaKapitanow, kapitanowieNowySezon, utrwalKapitanow } from "./kapitanowie";
 import { utrudnieniaMeczu } from "./budowy";
-import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
+import { los, losInt, odm, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
 import { docelowaLiga, inneGrupyJednostki, zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci";
@@ -219,7 +219,7 @@ export function negocjujKontraktTrenera(s: StanGry, pensja: number, lata: number
   const kontraLata = Math.min(lata, maxLata);
   p.pensja = Math.max(p.pensja, kontraPensja);
   p.lata = kontraLata;
-  return { status: "kontra", tekst: `${agent}: „Zarząd nie zgodził się na ${zl(pensja)}${lata > maxLata ? ` i ${lata} sezony` : ""}. Kontroferta: ${zl(p.pensja)}/sezon na ${p.lata} ${p.lata === 1 ? "sezon" : "sezony"}. ${3 - p.rundy === 1 ? "Została 1 runda" : `Zostały ${3 - p.rundy} rundy`} rozmów."` };
+  return { status: "kontra", tekst: `${agent}: „Zarząd nie zgodził się na ${zl(pensja)}${lata > maxLata ? ` i ${odm(lata, "sezon", "sezony", "sezonów")}` : ""}. Kontroferta: ${zl(p.pensja)}/sezon na ${odm(p.lata, "sezon", "sezony", "sezonów")}. ${3 - p.rundy === 1 ? "Została 1 runda" : `Zostały ${3 - p.rundy} rundy`} rozmów."` };
 }
 /** Odrzucenie propozycji — po sezonie umowa wygaśnie, a agent poszuka ofert. */
 export function odrzucPropozycjeTrenera(s: StanGry) {
@@ -1779,8 +1779,8 @@ function pozegnanieKariery(z: Zawodnik, k: Klub): string {
   const klubow = new Set((z.kariera || []).map((w) => w.klub)).size || 1;
   const wychow = z.wychowanek === k.nazwa;
   const legenda = mecze >= 300 || (wychow && mecze >= 150);
-  const bramkiTxt = z.poz !== "BR" && gole > 0 ? `, ${gole} goli` : "";
-  const dorobek = mecze > 0 ? ` W karierze ${mecze} meczów${bramkiTxt} w ${klubow} ${klubow === 1 ? "klubie" : "klubach"}.` : "";
+  const bramkiTxt = z.poz !== "BR" && gole > 0 ? `, ${odm(gole, "gol", "gole", "goli")}` : "";
+  const dorobek = mecze > 0 ? ` W karierze ${odm(mecze, "mecz", "mecze", "meczów")}${bramkiTxt} w ${klubow} ${klubow === 1 ? "klubie" : "klubach"}.` : "";
   if (legenda) return `🎖 ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}) kończy karierę — ${wychow ? "wychowanek i legenda klubu" : "legenda"}.${dorobek} Dziękujemy!`;
   return `👋 ${z.imie} ${z.nazwisko} (${z.wiek} l., ${z.poz}) zakończył piłkarską karierę.${dorobek}`;
 }
@@ -2731,7 +2731,7 @@ function nowySezonWlasciwy(s: StanGry) {
       if (osiag) { s.zarzad = Math.min(100, s.zarzad + 12); wiadomosc(s, `🎯 Długofalowy cel osiągnięty w terminie: ${cd.opis}. Zarząd wyznacza kolejny.`); ustawCelDlugo(s, s.mojKlub); }
       else { s.zarzad = Math.max(0, s.zarzad - 15); wiadomosc(s, `⌛ Długofalowy cel „${cd.opis}" nieosiągnięty w terminie — zarząd traci cierpliwość (daje jeszcze 2 sezony).`); s.celDlugo = { ...cd, doSezonu: s.sezon + 2 }; }
     } else {
-      wiadomosc(s, `🎯 Długofalowy cel zarządu: ${cd.opis} — zostało ${cd.doSezonu - s.sezon} sezon(y).`);
+      wiadomosc(s, `🎯 Długofalowy cel zarządu: ${cd.opis} — ${odm(cd.doSezonu - s.sezon, "został", "zostały", "zostało").split(" ")[1]} ${odm(cd.doSezonu - s.sezon, "sezon", "sezony", "sezonów")}.`);
     }
   }
   // Nagrody indywidualne (z zakończonego sezonu, przed resetem statystyk) — tylko realne: Gala Ekstraklasy, król strzelców ligi,
@@ -3306,7 +3306,7 @@ function wygasanieKontraktow(s: StanGry) {
   const koncza = moj.zawodnicy.filter((id) => s.zawodnicy[id].kontraktDo === s.sezon);
   if (koncza.length) {
     const lista = koncza.slice(0, 4).map((id) => s.zawodnicy[id].nazwisko).join(", ");
-    wiadomosc(s, `Kontrakt kończy się po tym sezonie: ${lista}${koncza.length > 4 ? ` i ${koncza.length - 4} in.` : ""}. Przedłuż, by nie odeszli za darmo.`);
+    wiadomosc(s, `Kontrakt kończy się po tym sezonie: ${lista}${koncza.length > 4 ? ` i ${koncza.length - 4} innych` : ""}. Przedłuż, by nie odeszli za darmo.`);
   }
 }
 
