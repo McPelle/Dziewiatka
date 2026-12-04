@@ -8,7 +8,7 @@ import { BoiskoXI } from "./BoiskoXI";
 import { Herb } from "./Herb";
 import { LogoLigi } from "./LogoLigi";
 import { WidokKlubu } from "./WidokKlubu";
-import { KOLOR_STREFY, WierszTabeli, type Strefa } from "./WierszTabeli";
+import { KOLOR_STREFY, WierszTabeli, strefaMiejsca, type Strefa } from "./WierszTabeli";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { PlakietkaPoz, PustyStan } from "./komponenty";
@@ -36,7 +36,6 @@ export function Tabela({ s }: { s: StanGry }) {
   const liga = s.ligi[poziom - 1];
   const tabela = tabelaLigi(s, liga);
   const strefy = strefyTabeli(s, poziom, tabela.length);
-  const wStrefie = (i: number, z: [number, number] | null) => !!z && i + 1 >= z[0] && i + 1 <= z[1];
 
   const zawodnicyLigi = (): Zawodnik[] =>
     liga.kluby.flatMap((kid) => s.kluby[kid].zawodnicy.map((id) => s.zawodnicy[id]));
@@ -117,7 +116,7 @@ export function Tabela({ s }: { s: StanGry }) {
                 </View>
               )}
               {tabela.map((w, i) => {
-                const strefa: Strefa | null = i < strefy.awans ? "awans" : i >= tabela.length - strefy.spadek ? "spadek" : wStrefie(i, strefy.barazA) ? "barazA" : wStrefie(i, strefy.barazU) ? "barazU" : null;
+                const strefa: Strefa | null = strefaMiejsca(i, tabela.length, strefy);
                 return (
                   <WierszTabeli key={w.klubId} klub={s.kluby[w.klubId]} w={w} nr={i + 1} ja={w.klubId === s.mojKlub} strefa={strefa} onPress={() => setPodglad(w.klubId)}
                     kolumny={pelna ? <>

@@ -13,6 +13,11 @@ import { M, akcentA } from "./motyw";
 /** Kolory stref tabeli — wspólne dla wiersza i legendy. */
 export const KOLOR_STREFY = { awans: K.zielony, barazA: "#7fd0ff", barazU: "#ffb347", spadek: K.czerwony } as const;
 export type Strefa = keyof typeof KOLOR_STREFY;
+/** Strefa miejsca (0-based i) wg stref ligi — wspólne dla zakładki Tabela i kafla „Tabela wokół Ciebie”. */
+export function strefaMiejsca(i: number, n: number, z: { awans: number; spadek: number; barazA: [number, number] | null; barazU: [number, number] | null }): Strefa | null {
+  const w = (r: [number, number] | null) => !!r && i + 1 >= r[0] && i + 1 <= r[1];
+  return i < z.awans ? "awans" : i >= n - z.spadek ? "spadek" : w(z.barazA) ? "barazA" : w(z.barazU) ? "barazU" : null;
+}
 
 export function WierszTabeli({ klub, w, nr, ja, strefa, onPress, kolumny }: {
   klub: Klub; w: Wiersz; nr: number; ja: boolean;
