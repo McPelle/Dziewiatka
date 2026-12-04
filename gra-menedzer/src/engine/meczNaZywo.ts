@@ -684,39 +684,60 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     const intens = moje ? efektLive(s, m, z).zmeczenie + (okr === "pressing" ? 0.25 : okr === "naprzod" ? 0.1 : 0) : 1;
     for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.max(25, p.kondycja - los(12, 22) / 90 * intens * (1.1 - u(p, "wytrz") / 500)); }
   }
-  // AI: nastawienie i zmiany
-  const ai = m.moja === "dom" ? m.gosc : m.dom;
-  const roznicaAI = m.moja === "dom" ? m.gg - m.gd : m.gd - m.gg;
-  if (m.reakcjaAI != null && m.min >= m.reakcjaAI) { // reakcja trenera AI na Twoją zmianę taktyki
-    m.reakcjaAI = undefined;
-    // odpowiedź zależy od charakteru trenera (DNA): analityk reaguje trafnie, uparty trzyma się planu, hazardzista odpowiada atakiem
-    const ja = m.moja === "dom" ? m.dom : m.gosc;
-    const odp = odpowiedzNaTaktyke(s, charakterTrenera(s, ai.klubId), { formacja: ja.formacja, nastawienie: ja.nastawienie, f: FORMACJE[ja.formacja] }, { formacja: ai.formacja, nastawienie: ai.nastawienie, f: FORMACJE[ai.formacja] }, roznicaAI, G);
-    if (odp) {
-      if (odp.formacja && FORMACJE[odp.formacja]) ai.formacja = odp.formacja;
-      if (odp.nastawienie) ai.nastawienie = odp.nastawienie;
-      m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: odp.tekst });
+  // AI: nastawienie, ustawienie i zmiany — trener KAŻDEJ drużyny AI (w meczu tła obu), z charakterem z DNA
+  for (const ai of [m.dom, m.gosc]) {
+    if (ai.klubId === s.mojKlub) continue;
+    const roznicaAI = ai === m.dom ? m.gd - m.gg : m.gg - m.gd;
+    if (m.reakcjaAI != null && m.min >= m.reakcjaAI) { // reakcja trenera AI na Twoją zmianę taktyki
+      m.reakcjaAI = undefined;
+      // odpowiedź zależy od charakteru trenera (DNA): analityk reaguje trafnie, uparty trzyma się planu, hazardzista odpowiada atakiem
+      const ja = m.moja === "dom" ? m.dom : m.gosc;
+      const odp = odpowiedzNaTaktyke(s, charakterTrenera(s, ai.klubId), { formacja: ja.formacja, nastawienie: ja.nastawienie, f: FORMACJE[ja.formacja] }, { formacja: ai.formacja, nastawienie: ai.nastawienie, f: FORMACJE[ai.formacja] }, roznicaAI, G);
+      if (odp) {
+        if (odp.formacja && FORMACJE[odp.formacja]) ai.formacja = odp.formacja;
+        if (odp.nastawienie) ai.nastawienie = odp.nastawienie;
+        m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: odp.tekst });
+      }
     }
-  }
-  if (m.polowa === 2) {
-    // trener AI z charakterem: kiedy goni wynik, kiedy się cofa, kiedy zmienia (generatorAkcji/trenerAI)
-    const ch = charakterTrenera(s, ai.klubId);
-    if (czasGonic(ch, m.min) && roznicaAI < 0 && ai.nastawienie !== "ofensywne") { ai.nastawienie = "ofensywne"; m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "goni", G) }); }
-    if (czasBronic(ch, m.min) && roznicaAI > 0 && ai.nastawienie !== "obronne") { ai.nastawienie = "obronne"; m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "broni", G) }); }
-    if (m.min === 46 && szansa(Math.min(0.75, (roznicaAI < 0 ? 0.4 : 0.15) * ch.przerwaMn))) { // zmiana w przerwie (wchodzi na 2. połowę)
-      const zm = ai.naBoisku.map((x) => s.zawodnicy[x]).filter((z) => z && z.poz !== "BR").sort((a, b) => (m.oceny[a.id] ?? 6) - (m.oceny[b.id] ?? 6))[0];
-      if (zm) { if (G.szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "przerwa", G) }); zmienAI(s, m, ai, zm.id, "taktyczna"); }
+    if (m.polowa === 2) {
+      // trener AI z charakterem: kiedy goni wynik, kiedy się cofa, kiedy zmienia (generatorAkcji/trenerAI)
+      const ch = charakterTrenera(s, ai.klubId);
+      if (czasGonic(ch, m.min) && roznicaAI < 0 && ai.nastawienie !== "ofensywne") { ai.nastawienie = "ofensywne"; m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "goni", G) }); }
+      if (czasBronic(ch, m.min) && roznicaAI > 0 && ai.nastawienie !== "obronne") { ai.nastawienie = "obronne"; m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "broni", G) }); }
+      if (m.min === 46 && szansa(Math.min(0.75, (roznicaAI < 0 ? 0.4 : 0.15) * ch.przerwaMn))) { // zmiana w przerwie (wchodzi na 2. połowę)
+        const zm = ai.naBoisku.map((x) => s.zawodnicy[x]).filter((z) => z && z.poz !== "BR").sort((a, b) => (m.oceny[a.id] ?? 6) - (m.oceny[b.id] ?? 6))[0];
+        if (zm) { if (G.szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "przerwa", G) }); zmienAI(s, m, ai, zm.id, "taktyczna"); }
+      }
+      if (minutyZmian(ch).includes(m.min)) {
+        const zm = ai.naBoisku.map((x) => s.zawodnicy[x]).filter((z) => z && z.poz !== "BR").sort((a, b) => (a.kondycja + (m.oceny[a.id] ?? 6) * 4) - (b.kondycja + (m.oceny[b.id] ?? 6) * 4))[0];
+        if (zm && (zm.kondycja < 72 || (m.oceny[zm.id] ?? 6) < 5.8)) {
+          zmienAI(s, m, ai, zm.id, "taktyczna");
+          // podwójna zmiana (jedno okno)
+          const zm2 = ai.naBoisku.map((x) => s.zawodnicy[x]).filter((z) => z && z.poz !== "BR" && z.id !== zm.id).sort((a, b) => a.kondycja - b.kondycja)[0];
+          if (zm2 && zm2.kondycja < 66 && szansa(0.35)) zmienAI(s, m, ai, zm2.id, "taktyczna");
+        }
+      }
     }
-    if (minutyZmian(ch).includes(m.min)) {
-      const zm = ai.naBoisku.map((x) => s.zawodnicy[x]).filter((z) => z && z.poz !== "BR").sort((a, b) => (a.kondycja + (m.oceny[a.id] ?? 6) * 4) - (b.kondycja + (m.oceny[b.id] ?? 6) * 4))[0];
-      if (zm && (zm.kondycja < 72 || (m.oceny[zm.id] ?? 6) < 5.8)) {
-        zmienAI(s, m, ai, zm.id, "taktyczna");
-        // podwójna zmiana (jedno okno)
-        const zm2 = ai.naBoisku.map((x) => s.zawodnicy[x]).filter((z) => z && z.poz !== "BR" && z.id !== zm.id).sort((a, b) => a.kondycja - b.kondycja)[0];
-        if (zm2 && zm2.kondycja < 66 && szansa(0.35)) zmienAI(s, m, ai, zm2.id, "taktyczna");
+    // zmiana USTAWIENIA wg wyniku, minuty i zmęczenia (engine/silnikSymulacja/trenerMeczu) — raz, najwyżej dwa razy w meczu
+    if (m.polowa >= 2 && m.min % 3 === 0 && ai.naBoisku.length >= 10) {
+      const pam = (m.trenerAIPam ??= {}), ch = charakterTrenera(s, ai.klubId);
+      const kond = ai.naBoisku.reduce((a, id) => a + (s.zawodnicy[id]?.kondycja ?? 80), 0) / Math.max(1, ai.naBoisku.length);
+      const przeciwGraczowi = m.dom.klubId === s.mojKlub || m.gosc.klubId === s.mojKlub;
+      const nowa = formacjaNaWynik(s, ch, ai.formacja, roznicaAI, m.min, kond, pam[ai.klubId] ?? 0, przeciwGraczowi);
+      if (nowa && FORMACJE[nowa] && nowa !== ai.formacja) {
+        if (!m.tlo) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: opisZmianyUstawienia(s.kluby[ai.klubId].nazwa, dopKlubu(s.kluby[ai.klubId].nazwa), ai.formacja, nowa, roznicaAI < 0) });
+        ai.formacja = nowa; pam[ai.klubId] = (pam[ai.klubId] ?? 0) + 1;
       }
     }
   }
+  // blok obu drużyn (linia obrony, pressing) — widoczny w 3D; zmiana bloku czasem w relacji
+  { const okr0 = okrz(m), przed = m.blok;
+    const nb = { dom: blokDruzyny(s, m.dom, m.gd - m.gg, m.min, m.moja === "dom" ? okr0 : undefined), gosc: blokDruzyny(s, m.gosc, m.gg - m.gd, m.min, m.moja === "gosc" ? okr0 : undefined) };
+    m.blok = nb;
+    if (przed && !m.tlo && m.min > 5) for (const sd of ["dom", "gosc"] as const) if (przed[sd].rodzaj !== nb[sd].rodzaj && Math.random() < 0.35) {
+      const kl = s.kluby[(sd === "dom" ? m.dom : m.gosc).klubId];
+      m.komentarz.unshift({ min: minTxt, typ: "taktyka", strona: sd, tekst: `📐 ${kl.nazwa} ${nb[sd].linia < przed[sd].linia ? "cofa się" : "przesuwa się wyżej"} — ${NAZWA_BLOKU[nb[sd].rodzaj]}, linia obrony ok. ${Math.round(nb[sd].linia)} m od własnej bramki.` });
+    } }
   if (m.okrzyk && m.okrzyk.do < m.min) m.okrzyk = undefined;
   // koniec połowy / meczu
   if (m.polowa === 1 && m.min >= kon1) {
