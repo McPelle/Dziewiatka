@@ -1,0 +1,202 @@
+// Naszywki REPREZENTACJI (Polska i rywale, wszystkie kategorie wiekowe): odznaka rozgrywek na prawym rękawie (każde rozgrywki
+// — własny, oryginalny wzór gry: src/ui/odznakaRekawa.ts), kampania UEFA na lewym (RESPECT; w październikowych tygodniach akcji
+// przeciw rasizmowi — NO TO RACISM; do 2020 — #EQUALGAME), odznaka obrońcy tytułu Ligi Narodów (zamiast zwykłej), złota odznaka
+// mistrza świata (od finału do finału następnych MŚ) i gwiazdki mistrza świata nad herbem — tylko tam, gdzie to prawdziwe.
+// Towarzyskie — bez odznaki rozgrywek (ewentualnie okolicznościowa 11.11). Mistrzowie z ŻYWEGO stanu (archiwum świata reprezentacji).
+// Kontekst meczu „Obejrzyj” (świat 3D z klubami podmienionymi na reprezentacje) — WeakMap stanu, bez zmian w Mecz3D.
+import type { Naszywka, ReprRodzaj, Rozgrywki } from "./typy";
+import { zrodlo } from "./zrodla";
+
+/** Archiwum finałów (StanGry.swiatReprezentacji.archiwum) — tylko potrzebne pola. */
+type Archiwum = { rok: number; nazwa: string; mistrz: string }[];
+export type StanRepr = { swiatReprezentacji?: { archiwum?: Archiwum } };
+
+// ——— mistrzowie świata (gwiazdki, złota odznaka) ———
+/** Gwiazdki nad herbem tak, jak noszą je federacje (stan po MŚ 2026 w danych gry: Hiszpania mistrzem). Urugwaj — 4 (2 MŚ + 2 IO,
+ *  zwyczaj federacji uznany przez FIFA). RFN (FRG) liczy się jako Niemcy. Kolejne tytuły — z archiwum świata gry. */
+const GWIAZDKI_BAZA: Record<string, number> = { BRA: 5, GER: 4, ITA: 4, URU: 4, ARG: 3, FRA: 2, ESP: 2, ENG: 1 };
+const ROK_BAZY_MS = 2026, MISTRZ_MS_BAZA = "ESP";
+const ROK_BAZY_LN = 2025, MISTRZ_LN_BAZA = "POR";
+const archiwum = (s?: StanRepr): Archiwum => s?.swiatReprezentacji?.archiwum ?? [];
+const kodN = (k: string) => (k === "FRG" ? "GER" : k);
+
+export function gwiazdkiMistrza(kod: string | undefined, s?: StanRepr): number {
+  if (!kod) return 0; const k = kodN(kod);
+  const nowe = archiwum(s).filter((a) => /^Mistrzostwa Świata$/.test(a.nazwa) && a.rok > ROK_BAZY_MS && kodN(a.mistrz) === k).length;
+  return (GWIAZDKI_BAZA[k] ?? 0) + nowe;
+}
+/** Aktualny mistrz świata (nosi złotą odznakę do finału następnych MŚ): ostatni finał z archiwum świata gry. */
+export function mistrzSwiata(s?: StanRepr): { kod: string; rok: number } {
+  let naj = { kod: MISTRZ_MS_BAZA, rok: ROK_BAZY_MS };
+  for (const a of archiwum(s)) if (/^Mistrzostwa Świata$/.test(a.nazwa) && a.rok > naj.rok) naj = { kod: kodN(a.mistrz), rok: a.rok };
+  return naj;
+}
+/** Obrońca tytułu Ligi Narodów UEFA (odznaka obrońcy zamiast zwykłej odznaki LN). */
+export function obroncaLigiNarodow(s?: StanRepr): { kod: string; rok: number } {
+  let naj = { kod: MISTRZ_LN_BAZA, rok: ROK_BAZY_LN };
+  for (const a of archiwum(s)) if (/^Liga Narodów UEFA/.test(a.nazwa) && a.rok > naj.rok) naj = { kod: kodN(a.mistrz), rok: a.rok };
+  return naj;
+}
+
+// ——— rok turnieju ———
+/** Rok turnieju na odznace: EURO co 4 lata (2028, 2032…), MŚ (2030, 2034…), ME U-21 w latach nieparzystych, U-19/U-17 co roku.
+ *  Eliminacje — najbliższy turniej po meczu (baraże wiosną roku turnieju). */
+export function rokTurnieju(repr: ReprRodzaj, data: Date): number | undefined {
+  const y = data.getFullYear(), m = data.getMonth();
+  const nast = (mod: number, r: number, elim: boolean) => { let x = y; while (((x % mod) + mod) % mod !== r) x++; if (x === y && (elim ? m >= 6 : m >= 8)) x += mod; return x; };
+  switch (repr) {
+    case "eliminacjeME": return nast(4, 0, true);
+    case "turniejME": case "turniej": return nast(4, 0, false);
+    case "eliminacjeMS": return nast(4, 2, true);
+    case "turniejMS": return nast(4, 2, false);
+    case "eliminacjeU21": return nast(2, 1, true);
+    case "turniejU21": return nast(2, 1, false);
+    case "turniejU19": case "turniejU17": case "msU20": case "msU17": return m >= 8 ? y + 1 : y;
+    case "olimpijski": return nast(4, 0, false);
+    default: return undefined;
+  }
+}
+
+// ——— rozpoznanie ———
+/** Rodzaj meczu kadry z kodu generatora reprezentacji (RodzajR) i opisu fazy. */
+export function reprZRodzajuR(r: string, faza = "", kat = "A"): ReprRodzaj {
+  switch (r) {
+    case "LN": return "ligaNarodow";
+    case "LN_BARAZ": case "LN_KO": return "ligaNarodowFinaly";
+    case "EL_EURO": return "eliminacjeME";
+    case "BARAZ": return /MŚ|Świata/i.test(faza) ? "eliminacjeMS" : "eliminacjeME";
+    case "EURO": return "turniejME";
+    case "EL_MS": return "eliminacjeMS";
+    case "MS": return "turniejMS";
+    case "EL_U21": case "BARAZ_U21": return "eliminacjeU21";
+    case "ME_U21": return "turniejU21";
+    case "U19_R2": case "U19_R3": return "eliminacjeU19";
+    case "ME_U19": return "turniejU19";
+    case "U17_R1": case "U17_R2": return "eliminacjeU17";
+    case "ME_U17": return "turniejU17";
+    case "MS_U20": return "msU20";
+    case "MS_U17": return "msU17";
+    default: return kat === "A" && /Narodów/i.test(faza) ? "ligaNarodow" : "towarzyski"; // TOW, SYRENKA, EL_U20 (Elite League — mecze towarzyskie)
+  }
+}
+
+/** Rodzaj meczu z edycji świata reprezentacji (generatorSwiataReprezentacji: id, def, skrót, konfederacja, kategoria) i fazy meczu. */
+export function reprZEdycji(e: { id: string; def?: string; skrot?: string; konf?: string; kat?: string; nazwa?: string }, faza = ""): { repr: ReprRodzaj; skrot?: string; konf?: string } {
+  const id = e.id, sk = e.skrot ?? "", uefa = /UEFA/.test(e.konf ?? ""), nazwa = `${e.nazwa ?? ""} ${sk}`;
+  if (e.def === "tow" || e.def === "seria" || /towarzysk|FIFA Series|Elite League/i.test(nazwa)) return { repr: "towarzyski" };
+  if (/^ln\d/.test(id) && uefa) return { repr: /fina|półfina|ćwierćfina|baraż/i.test(faza) ? "ligaNarodowFinaly" : "ligaNarodow" };
+  if (/^eleuro/.test(id)) return { repr: "eliminacjeME" };
+  if (/^euro\d/.test(id)) return { repr: "turniejME" };
+  if (/^(elms|ic)\d/.test(id)) return { repr: "eliminacjeMS" };
+  if (/^ms\d/.test(id) && !/kobiet/i.test(nazwa)) return { repr: "turniejMS" };
+  if (/MŚ U-20/.test(sk)) return { repr: "msU20" };
+  if (/MŚ U-17/.test(sk)) return { repr: "msU17" };
+  if (/el\. ME U-21/i.test(sk)) return { repr: "eliminacjeU21" };
+  if (/ME U-21/.test(sk)) return { repr: "turniejU21" };
+  if (/el\. ME U-19/i.test(sk)) return { repr: "eliminacjeU19" };
+  if (/ME U-19/.test(sk)) return { repr: "turniejU19" };
+  if (/el\. ME U-17/i.test(sk)) return { repr: "eliminacjeU17" };
+  if (/ME U-17/.test(sk)) return { repr: "turniejU17" };
+  if (/^IO|olimp/i.test(sk) || /^io\d/.test(id)) return { repr: "olimpijski" };
+  const skrot = sk.replace(/^el\.\s*/i, "").replace(/\s+\d{4}$/, "").trim() || e.nazwa || "Turniej";
+  return { repr: /^el\./i.test(sk) || /^el/.test(id) ? "eliminacjeKontynentalne" : "kontynentalny", skrot, konf: e.konf };
+}
+
+/** Rozpoznanie rodzaju z NAZWY meczu (terminarz, puchar.nazwa MeczLive). */
+export function reprZNazwy(t: string): ReprRodzaj | null {
+  if (/towarzysk|sparing/i.test(t)) return "towarzyski";
+  if (/Liga Narodów/i.test(t)) return /ćwierćfina|półfina|fina[łl]|baraż|Final Four/i.test(t) ? "ligaNarodowFinaly" : "ligaNarodow";
+  if (/U-?21/i.test(t)) return /elimin|el\.|baraż/i.test(t) ? "eliminacjeU21" : "turniejU21";
+  if (/U-?19/i.test(t)) return /elimin|el\.|runda/i.test(t) ? "eliminacjeU19" : "turniejU19";
+  if (/U-?17/i.test(t)) return /MŚ|Świata/i.test(t) ? "msU17" : /elimin|el\.|runda/i.test(t) ? "eliminacjeU17" : "turniejU17";
+  if (/U-?20/i.test(t)) return /MŚ|Świata/i.test(t) ? "msU20" : "towarzyski";
+  if (/elimin|el\.|baraż/i.test(t)) return /MŚ|Świata|Mundial/i.test(t) ? "eliminacjeMS" : "eliminacjeME";
+  if (/Mistrzostw(a|ach) Świata|\bMŚ\b|Mundial/i.test(t)) return "turniejMS";
+  if (/Mistrzostw(a|ach) Europy|\bEURO\b|\bME\b/i.test(t)) return "turniejME";
+  if (/reprezentac/i.test(t)) return "towarzyski";
+  return null;
+}
+
+// ——— lista rozgrywek kategorii (chipy podglądu strojów) ———
+export interface RozgrywkiKadry { klucz: ReprRodzaj; etykieta: string; nazwa: string }
+const R = (klucz: ReprRodzaj, etykieta: string, nazwa: string): RozgrywkiKadry => ({ klucz, etykieta, nazwa });
+/** Rozgrywki, w których gra kadra danej kategorii (Polska — generatorReprezentacji/regulaminy.ts; rywale — te same formaty UEFA/FIFA). */
+export function rozgrywkiKadry(kat: string): RozgrywkiKadry[] {
+  const tow = R("towarzyski", "Towarzyski", "Mecz towarzyski");
+  switch (kat) {
+    case "A": return [tow, R("ligaNarodow", "Liga Narodów", "Liga Narodów UEFA — faza ligowa"), R("ligaNarodowFinaly", "LN — finały", "Liga Narodów UEFA — ćwierćfinał / Final Four"),
+      R("eliminacjeME", "El. EURO", "Eliminacje Mistrzostw Europy"), R("turniejME", "EURO", "Mistrzostwa Europy — turniej finałowy"),
+      R("eliminacjeMS", "El. MŚ", "Eliminacje Mistrzostw Świata"), R("turniejMS", "MŚ", "Mistrzostwa Świata — turniej finałowy")];
+    case "U21": case "U23": return [tow, R("eliminacjeU21", "El. ME U-21", "Eliminacje ME U-21"), R("turniejU21", "ME U-21", "ME U-21 — turniej finałowy")];
+    case "U20": return [R("towarzyski", "Elite League / tow.", "Elite League U-20 (mecz towarzyski)"), R("msU20", "MŚ U-20", "Mistrzostwa Świata U-20")];
+    case "U19": return [tow, R("eliminacjeU19", "El. ME U-19", "Eliminacje ME U-19"), R("turniejU19", "ME U-19", "ME U-19 — turniej finałowy")];
+    case "U17": return [tow, R("eliminacjeU17", "El. ME U-17", "Eliminacje ME U-17"), R("turniejU17", "ME U-17", "ME U-17 — turniej finałowy"), R("msU17", "MŚ U-17", "Mistrzostwa Świata U-17")];
+    default: return [R("towarzyski", "Towarzyski", "Mecz lub turniej towarzyski")];
+  }
+}
+
+// ——— kontekst meczu „Obejrzyj” (świat 3D) ———
+export interface KontekstReprezentacji { repr: ReprRodzaj; kat?: string; rok?: number; skrot?: string; konf?: string; nazwa?: string; kraje: Record<string, string> }
+const KONTEKST = new WeakMap<object, KontekstReprezentacji>();
+/** Świat meczu 3D, w którym kluby zastąpiono reprezentacjami: kraje = { klubId: kod FIFA }. */
+export function ustawKontekstReprezentacji(s: object, k: KontekstReprezentacji): void { KONTEKST.set(s, k); }
+export function kontekstReprezentacji(s: object): KontekstReprezentacji | undefined { return KONTEKST.get(s); }
+
+// ——— zestaw naszywek ———
+const NAZWY: Record<ReprRodzaj, string> = {
+  towarzyski: "Mecz towarzyski", ligaNarodow: "Liga Narodów UEFA", ligaNarodowFinaly: "Liga Narodów UEFA — finały", eliminacjeME: "Eliminacje EURO", turniejME: "EURO — turniej finałowy", turniej: "EURO — turniej finałowy",
+  eliminacjeMS: "Eliminacje MŚ", turniejMS: "Mistrzostwa Świata", eliminacjeU21: "Eliminacje ME U-21", turniejU21: "ME U-21", eliminacjeU19: "Eliminacje ME U-19", turniejU19: "ME U-19",
+  eliminacjeU17: "Eliminacje ME U-17", turniejU17: "ME U-17", msU20: "MŚ U-20", msU17: "MŚ U-17", kontynentalny: "Turniej kontynentalny", eliminacjeKontynentalne: "Eliminacje turnieju kontynentalnego", olimpijski: "Turniej olimpijski",
+};
+export const nazwaReprRodzaju = (r: ReprRodzaj) => NAZWY[r];
+const WZOR: Partial<Record<ReprRodzaj, import("./typy").WzorOdznaki>> = {
+  ligaNarodow: "ln", ligaNarodowFinaly: "lnFinaly", eliminacjeME: "elEuro", turniejME: "euro", turniej: "euro", eliminacjeMS: "elMs", turniejMS: "ms",
+  eliminacjeU21: "elU21", turniejU21: "u21", eliminacjeU19: "elU19", turniejU19: "u19", eliminacjeU17: "elU17", turniejU17: "u17", msU20: "msU20", msU17: "msU17",
+  kontynentalny: "kontynentalny", eliminacjeKontynentalne: "elKontynentalny", olimpijski: "olimpijski",
+};
+const UEFA_REPR = new Set<ReprRodzaj>(["ligaNarodow", "ligaNarodowFinaly", "eliminacjeME", "turniejME", "turniej", "eliminacjeMS", "eliminacjeU21", "turniejU21"]);
+
+/** Kampania UEFA na lewym rękawie: RESPECT; październikowe tygodnie akcji przeciw rasizmowi (sieć FARE) — NO TO RACISM;
+ *  sezony do 2020 — #EQUALGAME (kampania UEFA 2017–2021). */
+export function kampaniaUefa(data: Date | undefined, sezon: number): string {
+  if (sezon < 2021) return "#EQUALGAME";
+  if (data && data.getMonth() === 9 && data.getDate() >= 8 && data.getDate() <= 31) return "NO TO RACISM";
+  return "RESPECT";
+}
+
+export function naszywkiReprezentacji(s: StanRepr, r: Rozgrywki, o: { data?: Date } = {}): { naszywki: Naszywka[]; brak?: string } {
+  const out: Naszywka[] = [];
+  const repr: ReprRodzaj = r.repr ?? "towarzyski";
+  const kat = r.kat ?? "A", kraj = r.kraj ? kodN(r.kraj) : undefined;
+  const data = o.data ?? new Date(r.sezon, 9, 1);
+  const wzor = WZOR[repr];
+  let brak: string | undefined;
+  if (!wzor) brak = "Mecz towarzyski — bez odznaki rozgrywek (UEFA/FIFA dostarczają odznaki tylko na swoje rozgrywki); reklam na strojach reprezentacji nie ma.";
+  else {
+    const rok = r.rok ?? rokTurnieju(repr, data);
+    const ln = repr === "ligaNarodow" || repr === "ligaNarodowFinaly";
+    const obr = ln && kat === "A" && kraj && obroncaLigiNarodow(s).kod === kraj ? obroncaLigiNarodow(s) : null;
+    out.push({
+      id: `repr:${wzor}${obr ? ":obronca" : ""}`, nazwa: obr ? `Odznaka obrońcy tytułu — ${NAZWY[repr]} (zwycięzca ${obr.rok})` : `Odznaka rozgrywek — ${r.skrot ?? NAZWY[repr]}${rok ? ` ${rok}` : ""}`,
+      emblemat: { typ: "odznaka", wzor, rok: obr ? obr.rok : rok, wariant: obr ? "obronca" : undefined, podpis: r.skrot, konf: r.konf },
+      miejsce: "rekawPrawy", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: obr ? "V" : UEFA_REPR.has(repr) ? "V" : "gra",
+      zrodla: obr ? [zrodlo("unlArt55")] : UEFA_REPR.has(repr) ? [zrodlo("uefaEq2026"), zrodlo("uefaArt37")] : repr.startsWith("turniejU") || repr.startsWith("eliminacjeU") ? [zrodlo("uefaU19Art39")] : [zrodlo("fifaEq2021")],
+      uwaga: "prawy rękaw, środek strefy wolnej, ≤50 cm²; wzór odznaki — własny gry (logotypy rozgrywek chronione)",
+    });
+    // kampania na lewym rękawie: rozgrywki UEFA kadry A i U-21 (EURO — art. 59); FIFA — kampanie na opaskach i banerach, nie na rękawie
+    if (UEFA_REPR.has(repr)) {
+      const t = kampaniaUefa(o.data, r.sezon);
+      out.push({ id: `repr:kampania:${t}`, nazwa: `Odznaka kampanii UEFA (${t})`, emblemat: { typ: "tekst", tekst: t, tlo: "#ffffff", kolor: "#0b1d4f" }, miejsce: "rekawLewy", maxCm2: 30, styl: { obwodka: "#0b1d4f", promien: 2 }, pewnosc: t === "RESPECT" ? "V" : "V2", zrodla: [zrodlo("euroArt59"), zrodlo("uefaEq2026")], uwaga: "lewy rękaw, strefa wolna" });
+    }
+  }
+  // gwiazdki mistrza świata nad herbem (wszystkie kategorie męskie — herb federacji)
+  const gw = gwiazdkiMistrza(kraj, s);
+  if (gw > 0) out.push({ id: `repr:gwiazdki:${gw}`, nazwa: `Gwiazdki mistrza świata nad herbem (${gw})`, emblemat: { typ: "odznaka", wzor: "gwiazdki", liczba: gw }, miejsce: "piersNadHerbem", styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V", zrodla: [zrodlo("fifaEq2021"), zrodlo("uefaDomestic33")], uwaga: "gwiazdki za tytuły MŚ nad emblematem federacji" });
+  // złota odznaka mistrza świata — tylko pierwsza drużyna (kadra A), we wszystkich meczach do finału następnych MŚ
+  const ms = mistrzSwiata(s);
+  if (kraj && kat === "A" && ms.kod === kraj) out.push({ id: "repr:mistrzSwiata", nazwa: `Złota odznaka mistrza świata ${ms.rok}`, emblemat: { typ: "odznaka", wzor: "mistrzSwiata", rok: ms.rok }, miejsce: "piersNadHerbem", maxCm2: 40, styl: { obwodka: "transparent", promien: 0, zlota: true }, pewnosc: "V2", zrodla: [zrodlo("fifaChampionsBadge")], uwaga: "od dnia tytułu do finału kolejnych MŚ; tylko pierwsza drużyna" });
+  // okolicznościowa: mecz towarzyski w tygodniu 11 listopada — biało-czerwona naszywka (tylko Polska; zwyczaj, za zgodą)
+  if (repr === "towarzyski" && kraj === "POL" && o.data && o.data.getMonth() === 10 && o.data.getDate() >= 7 && o.data.getDate() <= 18)
+    out.push({ id: "repr:11listopada", nazwa: "Narodowe Święto Niepodległości (mecz towarzyski)", emblemat: { typ: "tekst", tekst: "11.11", tlo: "#ffffff", kolor: "#d4213d" }, miejsce: "piersNadHerbem", maxCm2: 12, styl: { obwodka: "#d4213d", promien: 2 }, pewnosc: "gra", zrodla: [zrodlo("fifaEq2021")], uwaga: "okolicznościowa naszywka w meczu towarzyskim — konwencja gry" });
+  return { naszywki: out, brak };
+}
