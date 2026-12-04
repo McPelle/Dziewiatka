@@ -196,22 +196,23 @@ function barwa(x: Float32Array, sr: number, p: ParametryDsp): Float32Array {
   return x;
 }
 
-/** Pogłos Schroedera/Freeverb (8 grzebieni + 4 wszechprzepustowe) z dodatkowym echem od trybun. */
+/** Pogłos Schroedera/Freeverb (8 grzebieni + 4 wszechprzepustowe) z echem od trybun; część „mokra” skalowana
+ *  względem suchej (mokro = stosunek RMS), więc pogłos nigdy nie zagłusza słów. */
 function poglos(x: Float32Array, sr: number, rt60: number, mokro: number, echo: { t: number; g: number }[], ogon = 1.0): Float32Array {
-  const dodatek = Math.ceil(sr * (rt60 * 0.9 * ogon + (echo.length ? echo[echo.length - 1].t : 0)));
-  const out = new Float32Array(x.length + dodatek);
+  const dodatek = Math.ceil(sr * (rt60 * 0.8 * ogon + (echo.length ? echo[echo.length - 1].t : 0)));
+  const n = x.length + dodatek;
   const skala = sr / 44100;
   const grz = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617].map((d) => Math.round(d * skala * 1.6));
   const wsz = [556, 441, 341, 225].map((d) => Math.round(d * skala));
   const bufG = grz.map((d) => new Float32Array(d)), idxG = grz.map(() => 0), lpG = grz.map(() => 0);
   const bufW = wsz.map((d) => new Float32Array(d)), idxW = wsz.map(() => 0);
   const fb = grz.map((d) => Math.pow(10, (-3 * d) / (sr * rt60)));
-  const tl = 0.35; // tłumienie wysokich w ogonie
-  const ech = echo.map((e) => ({ d: Math.round(e.t * sr), g: e.g }));
-  for (let i = 0; i < out.length; i++) {
-    const we = i < x.length ? x[i] : 0;
-    let wej = we * 0.06;
-    for (const e of ech) if (i - e.d >= 0 && i - e.d < x.length) wej += x[i - e.d] * e.g * 0.5;
+  const tl = 0.4; // tłumienie wysokich w ogonie
+  const pred = Math.round(sr * 0.025); // opóźnienie wstępne (odległość do najbliższych trybun)
+  const mok = new Float32Array(n), ech = new Float32Array(n);
+  for (const e of echo) { const d = Math.round(e.t * sr), lp = new Bq(sr, "lp", 3000, 0.7); for (let i = 0; i < x.length && i + d < n; i++) ech[i + d] += lp.p(x[i]) * e.g; }
+  for (let i = 0; i < n; i++) {
+    const wej = (i >= pred && i - pred < x.length ? x[i - pred] : 0) + ech[i] * 0.5;
     let s = 0;
     for (let c = 0; c < grz.length; c++) {
       const b = bufG[c], j = idxG[c], o = b[j];
@@ -222,9 +223,12 @@ function poglos(x: Float32Array, sr: number, rt60: number, mokro: number, echo: 
       const b = bufW[c], j = idxW[c], o = b[j];
       const v = -s + o; b[j] = s + o * 0.5; idxW[c] = j + 1 === b.length ? 0 : j + 1; s = v;
     }
-    let e2 = 0; for (const e of ech) if (i - e.d >= 0 && i - e.d < x.length) e2 += x[i - e.d] * e.g;
-    out[i] = we * (1 - mokro * 0.35) + s * mokro + e2 * mokro;
+    mok[i] = s;
   }
+  let rs = 0, rm = 0; for (let i = 0; i < x.length; i++) rs += x[i] * x[i]; for (let i = 0; i < n; i++) rm += mok[i] * mok[i];
+  const g = rm > 0 ? mokro * Math.sqrt(rs / rm * (n / Math.max(1, x.length))) : 0;
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = (i < x.length ? x[i] : 0) + mok[i] * g + ech[i];
   return out;
 }
 
@@ -245,8 +249,8 @@ function krzyk(x: Float32Array, sr: number, k: number): Float32Array {
   const env = obwiednia(x, sr, 30); let m = 0; for (const e of env) if (e > m) m = e;
   const pk = new Bq(sr, "peak", 2000, 0.9, 5 * k);
   for (let i = 0; i < x.length; i++) {
-    const gain = Math.pow(Math.max(1e-4, env[i] / (m || 1)), -0.45 * k); // kompresja ~1:1.8 przy k=1
-    x[i] = pk.p(miekko(x[i] * Math.min(6, gain) * (1 + k)) * 0.8);
+    const gain = Math.pow(Math.max(1e-3, env[i] / (m || 1)), -0.3 * k); // kompresja ~1:1.4 przy k=1
+    x[i] = pk.p(miekko(x[i] * Math.min(3, gain) * (1 + 0.6 * k)) * 0.8);
   }
   return x;
 }
@@ -285,12 +289,13 @@ export function przetworzGlos(x: Float32Array, sr: number, p: ParametryDsp): { p
     const los = new Los((p.ziarno ^ 0x2545f491) >>> 0);
     const kopie: Float32Array[] = [];
     for (let v = 0; v < p.chor; v++) {
-      const ton = p.ton * (v % 3 === 2 ? 1.5 + los.f() * 0.2 : 0.88 + los.f() * 0.26); // co trzeci wyżej (młodsi, kobiety)
-      kopie.push(psola(x, sr, a, { ...p, ton, formant: p.formant * (v % 3 === 2 ? 1.12 : 0.92 + los.f() * 0.14), intonacja: 0.5, jitter: 0.02, shimmer: 0.15, przeciaganie: p.przeciaganie, ziarno: p.ziarno + v * 7919, tempo: 0.96 + los.f() * 0.08, opoznienie: Math.round(los.f() * sr * 0.12) }));
+      const wyzszy = v % 4 === 3; // co czwarty wyżej (młodzi, kobiety na trybunie)
+      const ton = p.ton * (wyzszy ? 1.4 + los.f() * 0.1 : 0.94 + los.f() * 0.12);
+      kopie.push(psola(x, sr, a, { ...p, ton, formant: p.formant * (wyzszy ? 1.1 : 0.94 + los.f() * 0.1), intonacja: 0.55, jitter: 0.015, shimmer: 0.1, przeciaganie: p.przeciaganie, ziarno: p.ziarno + v * 7919, tempo: 1, opoznienie: v === 0 ? 0 : Math.round(los.f() * sr * 0.03) }));
     }
     const dl = Math.max(...kopie.map((k) => k.length));
     y = new Float32Array(dl);
-    kopie.forEach((k, v) => { const g = 0.5 + 0.5 * ((v * 0.6180339) % 1); for (let i = 0; i < k.length; i++) y[i] += k[i] * g; });
+    kopie.forEach((k, v) => { const g = v === 0 ? 1 : 0.45 + 0.4 * ((v * 0.6180339) % 1); for (let i = 0; i < k.length; i++) y[i] += k[i] * g; });
   } else {
     y = psola(x, sr, a, p);
   }
@@ -298,9 +303,9 @@ export function przetworzGlos(x: Float32Array, sr: number, p: ParametryDsp): { p
   y = barwa(y, sr, p);
   const sucha = y.length;
   switch (p.akustyka) {
-    case "stadion": y = poglos(glosnik(y, sr, 1.6), sr, 2.6, 0.55, [{ t: 0.19, g: 0.45 }, { t: 0.41, g: 0.28 }, { t: 0.66, g: 0.14 }]); break;
-    case "chor": y = poglos(y, sr, 1.8, 0.4, [{ t: 0.23, g: 0.2 }]); break;
-    case "studio": y = poglos(y, sr, 0.25, 0.08, [], 0.5); break;
+    case "stadion": y = poglos(glosnik(y, sr, 1.2), sr, 2.2, 0.35, [{ t: 0.21, g: 0.2 }, { t: 0.47, g: 0.08 }]); break; // echo od trybuny naprzeciw
+    case "chor": y = poglos(y, sr, 1.6, 0.3, [{ t: 0.23, g: 0.1 }]); break;
+    case "studio": y = poglos(y, sr, 0.3, 0.06, [], 0.5); break;
     case "telefon": y = telefon(y, sr); break;
     default: break;
   }

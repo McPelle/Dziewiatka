@@ -51,7 +51,9 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
     if (z.kontuzja > 0 || z.zawieszenie > 0 || s.niedostepni[z.id]) { setPowod(dlaczegoNieGra(s, z)); return; }
     t.auto = false;
     t.reczneSloty = false;
+    const brW = t.sklad.find((x) => s.zawodnicy[x]?.poz === "BR");
     if (t.sklad.includes(z.id)) t.sklad = t.sklad.filter((x) => x !== z.id);
+    else if (z.poz === "BR" && brW) t.sklad = t.sklad.map((x) => (x === brW ? z.id : x)); // bramkarz tylko w bramce: drugi bramkarz zmienia pierwszego, nie gra w polu
     else if (t.sklad.length < 11) t.sklad = [...t.sklad, z.id];
     t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: false }; // ręczny wybór — zostaje po kolejce
     odswiez();

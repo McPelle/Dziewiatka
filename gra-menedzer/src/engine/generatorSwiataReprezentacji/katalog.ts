@@ -12,12 +12,22 @@ import { grupa12, grupa6, grupa8 } from "./rozplan";
 import { koszyki, losujGrupy, rankingMiejsca, tabela, zwyciezca, type Rng } from "./silnik";
 import { zrodlo } from "./zrodla";
 import type { Edycja, GrupaS, KatS, MeczS } from "./typy";
+import { awansGospodarzy, gospodarze, gospodarzLNF } from "../gospodarzeTurniejow/stan";
+import type { KluczT } from "../gospodarzeTurniejow/typy";
 
 export interface Wpis { id: string; data: string; utworz: (c: Ctx) => Edycja | null; dalej: (c: Ctx, e: Edycja) => void }
 
 const K = (n: string) => kodKraju(n) ?? n;
 const UEFA_ZAKAZ = [["ARM", "AZE"], ["BLR", "UKR"], ["GIB", "ESP"], ["KOS", "BIH"], ["KOS", "SRB"]];
 const zrodla = (...k: string[]) => k.map(zrodlo).filter(Boolean);
+/** Gospodarze edycji z awansem z urzędu (moduł gospodarzeTurniejow: prawdziwi albo wygenerowani; zasada awansu edycji). */
+const autoG = (c: Ctx, k: KluczT, rok: number, konf?: Konf) => awansGospodarzy(gospodarze(c.s, k, rok), (x) => pkt(c, x)).filter((x) => PO_KODZIE[x] && !PO_KODZIE[x].zawieszony && (!konf || PO_KODZIE[x].konf === konf));
+/** Uczestnicy z gospodarzami: gospodarze na początku, za każdego odpada ostatnia drużyna jego konfederacji (miejsce w puli konfederacji). */
+function zGospodarzami(g: string[], lista: string[], n: number): string[] {
+  const l = lista.filter((x, i, t) => !g.includes(x) && t.indexOf(x) === i);
+  for (const h of g) { const i = l.map((x) => PO_KODZIE[x]?.konf).lastIndexOf(PO_KODZIE[h]?.konf); if (i >= 0 && l.length + g.length > n) l.splice(i, 1); }
+  return [...g, ...l].slice(0, n);
+}
 
 /** Uczestnicy wg siły z czynnikiem losowym (eliminacje „w tle”): `n` najlepszych z konfederacji po zaszumieniu. */
 export function wgSily(c: Ctx, konf: Konf, n: number, r: Rng, wyklucz: string[] = [], szum = 120, kat: KatS = "A"): string[] {
@@ -76,8 +86,9 @@ function dalejLN2027(c: Ctx, e: Edycja) {
     e.inne!.ab = ["AB1", "AB2", "AB3", "AB4"].map((k) => zwyciezcaDwumeczu(e, k)!); e.inne!.bc = ["BC1", "BC2", "BC3", "BC4"].map((k) => zwyciezcaDwumeczu(e, k)!);
     e.inne!.abPrz = ["AB1", "AB2", "AB3", "AB4"].map((k) => { const m = e.mecze.find((x) => x.dw === k)!; const w = zwyciezcaDwumeczu(e, k); return w === m.a ? m.b : m.a; });
     e.inne!.bcPrz = ["BC1", "BC2", "BC3", "BC4"].map((k) => { const m = e.mecze.find((x) => x.dw === k)!; const w = zwyciezcaDwumeczu(e, k); return w === m.a ? m.b : m.a; });
-    const host = r.wybierz(pol); e.par = { miejsce: PO_KODZIE[host]?.n, ko: [["półfinał", "2027-06-09"], ["mecz o 3. miejsce", "2027-06-13"], ["finał", "2027-06-13"]], neutral: true };
-    e.gosp = [host]; e.zasady.push(`Turniej finałowy 2027 w gospodarzu wybranym spośród półfinalistów (w grze: ${PO_KODZIE[host]?.n}; decyzja UEFA — orientacyjnie).`);
+    const dLnf = gospodarzLNF(c.s, 2027, pol.filter((k) => ["ESP", "FRA"].includes(k)).concat(pol).slice(0, 1), "2027-03-28"); const host = dLnf.kraje[0];
+    e.stadiony = dLnf.st.map((x) => [x[0], x[1], x[2], host]); e.par = { miejsce: PO_KODZIE[host]?.n, ko: [["półfinał", "2027-06-09"], ["mecz o 3. miejsce", "2027-06-13"], ["finał", "2027-06-13"]], neutral: true };
+    e.gosp = [host]; e.zasady.push(`Turniej finałowy 2027: gospodarzem zwycięzca ćwierćfinału Hiszpania–Francja (decyzja UEFA z 6.12.2026) — ${PO_KODZIE[host]?.n}.`);
     const p = r.tasuj(pol); mecz(e, { d: "2027-06-09", a: p[0], b: p[1], f: "półfinał", ko: 1, n: p[0] === host ? undefined : 1 }); mecz(e, { d: "2027-06-10", a: p[2], b: p[3], f: "półfinał", ko: 1, n: p[2] === host ? undefined : 1 });
     e.etap = "ko0"; return;
   }
@@ -140,7 +151,8 @@ function dalejLN(c: Ctx, e: Edycja) {
     e.etap = "marzec"; return;
   }
   if (e.etap === "marzec") {
-    const pol = zwycFazy(e, "ćwierćfinał"); const host = r.wybierz(pol);
+    const pol = zwycFazy(e, "ćwierćfinał");
+    const dLnf = gospodarzLNF(c.s, rok, pol, plus(m2, 1)); const host = dLnf.kraje[0]; e.stadiony = dLnf.st.map((x) => [x[0], x[1], x[2], host]);
     const czerw = okna(rok).find((o) => o.od >= `${rok}-05-25` && o.od < `${rok}-07-01`); const d0 = czerw ? dniOkna(czerw)[0] : `${rok}-06-06`;
     e.gosp = [host]; e.par = { ...e.par, miejsce: PO_KODZIE[host]?.n, neutral: true, ko: [["półfinał", d0], ["mecz o 3. miejsce", plus(d0, 4)], ["finał", plus(d0, 4)]] };
     const p = r.tasuj(pol); mecz(e, { d: d0, a: p[0], b: p[1], f: "półfinał", ko: 1, n: p[0] === host ? undefined : 1 }); mecz(e, { d: plus(d0, 1), a: p[2], b: p[3], f: "półfinał", ko: 1, n: p[2] === host ? undefined : 1 });
@@ -359,8 +371,8 @@ function dalejGrupowe(e: Edycja) {
 }
 
 // CONCACAF — format ogłoszony 6.02.2026 (runda 1: pary 14.–35.; runda 2: 6 grup po 4; runda finałowa: 3 grupy po 4; baraż „play-in”)
-function utworzConcacaf2030(c: Ctx, rok: number): Edycja {
-  const r = c.los(`elms${rok}-concacaf`); const lista = krajeKonf("CONCACAF", (k) => pkt(c, k));
+function utworzConcacaf2030(c: Ctx, rok: number, bez: string[] = []): Edycja {
+  const r = c.los(`elms${rok}-concacaf`); const lista = krajeKonf("CONCACAF", (k) => pkt(c, k)).filter((k) => !bez.includes(k)); // gospodarze MŚ nie grają
   const e = nowaEdycja({ id: `elms${rok}-concacaf`, def: "concacaf", nazwa: `Eliminacje MŚ ${rok} (CONCACAF)`, skrot: `el. MŚ ${rok}`, kat: "A", konf: "CONCACAF", rok, I: [25, 25], orient: rok > 2030,
     zasady: ["Runda 1: drużyny z miejsc 14.–35. rankingu CONCACAF w parach (mecz i rewanż, pierwsza połowa okna wrzesień/październik).", "Runda 2: 13 najlepszych + 11 zwycięzców par — 6 grup po 4 (mecz i rewanż), awans dwóch pierwszych.",
       "Runda finałowa: 3 grupy po 4 (mecz i rewanż) — dwie pierwsze drużyny awansują na MŚ, dwie najlepsze trzecie grają baraż „play-in”; zwycięzca → baraż międzykontynentalny.", "Waga w rankingu FIFA: I = 25."],
@@ -400,9 +412,9 @@ function dalejConcacaf(c: Ctx, e: Edycja) {
 }
 
 // AFC (rundy 1–2 w tle: do rundy 3 wchodzi 18 najwyżej notowanych), runda 3: 3 grupy po 6 (2 pierwsze → MŚ), runda 4: 2 grupy po 3 (zwycięzcy → MŚ), runda 5: baraż.
-function utworzAfc(c: Ctx, rok: number): Edycja {
+function utworzAfc(c: Ctx, rok: number, bez: string[] = []): Edycja {
   // runda 1 (w tle): 22 najniżej notowane w parach → 11 zwycięzców (wg siły z czynnikiem losowym); runda 2: 36 drużyn, 9 grup po 4
-  const r = c.los(`afc-r1|${rok}`); const wszystkie = krajeKonf("AFC", (k) => pkt(c, k));
+  const r = c.los(`afc-r1|${rok}`); const wszystkie = krajeKonf("AFC", (k) => pkt(c, k)).filter((k) => !bez.includes(k)); // gospodarze MŚ nie grają
   const top = wszystkie.slice(0, Math.max(0, wszystkie.length - 22)); const r1 = wszystkie.slice(top.length);
   const zw1: string[] = []; for (let i = 0; i < r1.length / 2; i++) { const a = r1[i], b = r1[r1.length - 1 - i]; if (!b || a === b) { zw1.push(a); continue; } zw1.push(pkt(c, a) + (r.f() - 0.5) * 240 >= pkt(c, b) ? a : b); }
   const ucz = [...top, ...zw1].slice(0, 36);
@@ -458,8 +470,8 @@ function dalejCaf(c: Ctx, e: Edycja) {
   const f = e.mecze.find((m) => m.f === "baraż CAF — finał")!; const w = zwyciezca(f)!; e.inne!.baraz = [w, w === f.a ? f.b : f.a]; koniec(e);
 }
 // OFC: 8 drużyn — 2 grupy po 4 (turniej, marzec), półfinały i finał: zwycięzca na MŚ, finalista → baraż międzykontynentalny.
-function utworzOfc(c: Ctx, rok: number): Edycja {
-  const r = c.los(`elms${rok}-ofc`); const ucz = wgSily(c, "OFC", 8, r, [], 30);
+function utworzOfc(c: Ctx, rok: number, bez: string[] = []): Edycja {
+  const r = c.los(`elms${rok}-ofc`); const ucz = wgSily(c, "OFC", 8, r, bez, 30);
   const e = nowaEdycja({ id: `elms${rok}-ofc`, def: "ofc", nazwa: `Eliminacje MŚ ${rok} (OFC)`, skrot: `el. MŚ ${rok}`, kat: "A", konf: "OFC", rok, I: [25, 25], orient: true,
     zasady: ["Jak w eliminacjach MŚ 2026 (OFC): faza grupowa (2 grupy po 4, turniej w jednym kraju), półfinały i finał.", "Zwycięzca finału awansuje na MŚ, finalista — do baraży międzykontynentalnych.", "Waga w rankingu FIFA: I = 25."],
     zrodla: zrodla("ms2026Miejsca", "ofc") });
@@ -761,9 +773,11 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
     zasady: ["24 drużyny, 6 grup po 4; dwie pierwsze + 4 najlepsze trzecie → 1/8 finału.", "Kwalifikacje konfederacji (mistrzostwa U-19/U-20) w tle — podział miejsc orientacyjny."], zrodla: zrodla("msU20") }),
     "2027-06-01", (c, r) => ["AZE", "UZB", ...wgSily(c, "UEFA", 4, r, ["AZE"], 150, "U20"), ...zTurnieju(c, "sudu20-2027", 4, r, "CONMEBOL", "U20"), ...zTurnieju(c, "pnau20-2027", 4, r, "CAF", "U20"), ...zTurnieju(c, "pau20-2027", 3, r, "AFC", "U20", ["UZB"]), ...wgSily(c, "CONCACAF", 4, r, [], 150, "U20"), ...wgSily(c, "OFC", 1, r, [], 150, "U20")].slice(0, 24)));
   for (let rok = 2027; rok <= Math.max(2029, rokDo); rok++) {
-    if (rok <= 2029) add(turniejWpis(T({ id: `msu17-${rok}`, nazwa: `MŚ U-17 ${rok} (Katar)`, skrot: "MŚ U-17", kat: "U17", konf: "FIFA", rok, start: `${rok}-11-19`, grup: 12, trzecie: 8, ko: KO48.map(([n, o]) => [n, o - 4] as [string, number]), mecz3: undefined, gosp: ["QAT"], konfLimit: true, lustro: `msu17-${rok}`, I: [0, 0], orient: true,
-      zasady: ["48 drużyn, 12 grup po 4; dwie pierwsze + 8 najlepszych trzecich → 1/16 finału (turniej coroczny w Katarze 2025–2029).", "Termin orientacyjny (jak edycja 2026: 19.11–13.12); kwalifikacje w tle."], zrodla: zrodla("msU17") }),
-      `${rok}-09-01`, (c, r) => ["QAT", ...zTurnieju(c, `meu17-${rok}`, 11, r, "UEFA", "U17"), ...zTurnieju(c, `pau17-${rok}`, 8, r, "AFC", "U17", ["QAT"]), ...zTurnieju(c, `pnau17-${rok}`, 10, r, "CAF", "U17"), ...zTurnieju(c, `concu17-${rok}`, 8, r, "CONCACAF", "U17"), ...zTurnieju(c, `sudu17-${rok}`, 7, r, "CONMEBOL", "U17"), ...wgSily(c, "OFC", 3, r, [], 150, "U17")].filter((x, i, t) => t.indexOf(x) === i).slice(0, 48)));
+    add(turniejWpis(T({ id: `msu17-${rok}`, nazwa: `MŚ U-17 ${rok}${rok <= 2029 ? " (Katar)" : ""}`, skrot: "MŚ U-17", kat: "U17", konf: "FIFA", rok, start: `${rok}-11-19`, grup: 12, trzecie: 8, ko: KO48.map(([n, o]) => [n, o - 4] as [string, number]), mecz3: undefined, gosp: rok <= 2029 ? ["QAT"] : [], konfLimit: true, lustro: `msu17-${rok}`, I: [0, 0], orient: true,
+      zasady: [rok <= 2029 ? "48 drużyn, 12 grup po 4; dwie pierwsze + 8 najlepszych trzecich → 1/16 finału (turniej coroczny w Katarze 2025–2029)." : "48 drużyn, 12 grup po 4; dwie pierwsze + 8 najlepszych trzecich → 1/16 finału; turniej coroczny, gospodarz wybierany przez FIFA (awans z urzędu).", "Termin orientacyjny (jak edycja 2026: 19.11–13.12); kwalifikacje w tle."], zrodla: zrodla("msU17") }),
+      `${rok}-09-01`, (c, r) => { const g = rok <= 2029 ? ["QAT"] : autoG(c, "msu17", rok);
+        return zGospodarzami(g, [...zTurnieju(c, `meu17-${rok}`, 11, r, "UEFA", "U17", g), ...zTurnieju(c, `pau17-${rok}`, 8, r, "AFC", "U17", g), ...zTurnieju(c, `pnau17-${rok}`, 10, r, "CAF", "U17", g), ...zTurnieju(c, `concu17-${rok}`, 8, r, "CONCACAF", "U17", g), ...zTurnieju(c, `sudu17-${rok}`, 7, r, "CONMEBOL", "U17", g),
+          ...(rok % 2 === 1 ? zTurnieju(c, `ofcu16-${rok}`, 3, r, "OFC", "U17", g) : wgSily(c, "OFC", 3, r, g, 150, "U17"))], 48); }));
   }
   // —— 2028 ——
   add(turniejWpis(T({ id: "euro2028", nazwa: "EURO 2028 (Anglia, Irlandia, Szkocja, Walia)", skrot: "EURO 2028", rok: 2028, start: "2028-06-09", grup: 6, trzecie: 4, ko: KO24, gosp: ["ENG", "IRL", "SCO", "WAL"], lustro: "euro2028", rozdziel: UEFA_ZAKAZ,
@@ -776,7 +790,7 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
   add(turniejWpis(T({ id: "pna2028", nazwa: "Puchar Narodów Afryki 2028", skrot: "PNA", konf: "CAF", rok: 2028, start: "2028-06-16", grup: 6, trzecie: 4, ko: [["1/8 finału", 13], ["ćwierćfinał", 18], ["półfinał", 22], ["finał", 28]], mecz3: 27, orient: true,
     zasady: ["W kalendarzu FIFA: czerwiec–lipiec 2028 (możliwe przesunięcie na grudzień 2028–styczeń 2029, zależnie od gospodarza — nieustalony).", "24 drużyny, format jak 2027; eliminacje: runda wstępna (czerwiec 2027) i 12 grup po 4 (wrzesień–listopad 2027).", "CAF (29.10.2026): turniej pozostaje co dwa lata."], zrodla: zrodla("kalendarz", "pna") }),
     "2028-04-05", (c, r) => zElim(c, "elpna2028", "CAF", 24, r)));
-  add({ id: "elpna2028", data: "2027-05-01", utworz: (c) => utworzElPna(c, 2028, [], dniMies(2027, "-06"), [...dniMies(2027, "-09"), ...dniMies(2027, "-11")]), dalej: dalejElPna });
+  add({ id: "elpna2028", data: "2027-05-01", utworz: (c) => utworzElPna(c, 2028, autoG(c, "pna", 2028), dniMies(2027, "-06"), [...dniMies(2027, "-09"), ...dniMies(2027, "-11")]), dalej: dalejElPna });
   add(turniejWpis(T({ id: "ofc2028", nazwa: "Puchar Narodów OFC 2028", skrot: "Puchar OFC", konf: "OFC", rok: 2028, start: "2028-06-15", grup: 2, ko: KO8, orient: true, zasady: ["8 drużyn, 2 grupy po 4, półfinały i finał (format edycji 2024).", "Termin wg kalendarza FIFA (czerwiec–lipiec 2028), gospodarz nieustalony."], zrodla: zrodla("ofc", "kalendarz") }),
     "2028-03-01", (c, r) => wgSily(c, "OFC", 8, r, [], 40)));
   add(turniejWpis(T({ id: "io2028", nazwa: "Igrzyska olimpijskie 2028 — turniej mężczyzn (Los Angeles)", skrot: "IO 2028", kat: "U23", konf: "FIFA", rok: 2028, start: "2028-07-10", grup: 3, trzecie: 2, ko: KO12, mecz3: 18, gosp: ["USA"], konfLimit: true, I: [0, 0],
@@ -805,13 +819,13 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
     if (rok >= 2028) { add(turniejWpis(T({ id: `meu19-${rok}`, nazwa: `ME U-19 ${rok}`, skrot: "ME U-19", kat: "U19", rok, start: `${rok}-06-18`, grup: 2, ko: KO8, lustro: `meu19-${rok}`, I: [0, 0], orient: true, zasady: ["8 drużyn, 2 grupy po 4, półfinały i finał."], zrodla: zrodla("meU19") }), `${rok}-04-05`, (c, r) => wgSily(c, "UEFA", 8, r, [], 150, "U19")));
       add(turniejWpis(T({ id: `meu17-${rok}`, nazwa: `ME U-17 ${rok}`, skrot: "ME U-17", kat: "U17", rok, start: `${rok}-05-24`, grup: 2, ko: KO8, lustro: `meu17-${rok}`, I: [0, 0], orient: true, zasady: ["8 drużyn, 2 grupy po 4, półfinały i finał."], zrodla: zrodla("meU17") }), `${rok}-04-01`, (c, r) => wgSily(c, "UEFA", 8, r, [], 150, "U17"))); }
     if (rok >= 2029 && rok % 2 === 1) add(turniejWpis(T({ id: `msu20-${rok}`, nazwa: `MŚ U-20 ${rok}`, skrot: "MŚ U-20", kat: "U20", konf: "FIFA", rok, start: `${rok}-09-17`, grup: 6, trzecie: 4, ko: [["1/8 finału", 10], ["ćwierćfinał", 14], ["półfinał", 18], ["finał", 22]], konfLimit: true, lustro: `msu20-${rok}`, I: [0, 0], orient: true, zasady: ["24 drużyny, format 2027; gospodarz nieustalony."], zrodla: zrodla("msU20") }),
-      `${rok}-06-01`, (c, r) => [...zTurnieju(c, `meu19-${rok - 1}`, 6, r, "UEFA", "U20"), ...zTurnieju(c, `sudu20-${rok}`, 4, r, "CONMEBOL", "U20"), ...zTurnieju(c, `pnau20-${rok}`, 4, r, "CAF", "U20"), ...zTurnieju(c, `pau20-${rok}`, 4, r, "AFC", "U20"), ...zTurnieju(c, `concu20-${rok - 1}`, 4, r, "CONCACAF", "U20"), ...wgSily(c, "OFC", 2, r, [], 150, "U20")].filter((x, i, t) => t.indexOf(x) === i)));
+      `${rok}-06-01`, (c, r) => [...zTurnieju(c, `meu19-${rok - 1}`, 6, r, "UEFA", "U20"), ...zTurnieju(c, `sudu20-${rok}`, 4, r, "CONMEBOL", "U20"), ...zTurnieju(c, `pnau20-${rok}`, 4, r, "CAF", "U20"), ...zTurnieju(c, `pau20-${rok}`, 4, r, "AFC", "U20"), ...zTurnieju(c, `concu20-${rok - 1}`, 4, r, "CONCACAF", "U20"), ...zTurnieju(c, `ofcu19-${rok - 1}`, 2, r, "OFC", "U20")].filter((x, i, t) => t.indexOf(x) === i)));
     if (rok >= 2030 && rok % 2 === 0) add({ id: `ln${rok + 1}`, data: `${rok}-07-03`, utworz: (c) => utworzLN(c, rok + 1), dalej: dalejLN });
     if (rok >= 2031 && rok % 2 === 1) add({ id: `gc${rok}`, data: `${rok}-04-05`, utworz: (c) => utworzGoldCup(c, rok, `${rok}-06-16`), dalej: dalejGoldCup });
-    if (rok >= 2030 && rok % 2 === 0) add(turniejWpis(T({ id: `pna${rok}`, nazwa: `Puchar Narodów Afryki ${rok}`, skrot: "PNA", konf: "CAF", rok, start: `${rok}-01-10`, grup: 6, trzecie: 4, ko: [["1/8 finału", 13], ["ćwierćfinał", 18], ["półfinał", 22], ["finał", 28]], mecz3: 27, orient: true, zasady: ["CAF (29.10.2026): turniej co dwa lata; termin i gospodarz orientacyjne.", "24 drużyny z eliminacji (runda wstępna w marcu, grupy w czerwcu i wrześniu–październiku roku poprzedniego)."], zrodla: zrodla("pna") }), `${rok - 1}-11-01`, (c, r) => zElim(c, `elpna${rok}`, "CAF", 24, r)));
-    if (rok >= 2030 && rok % 2 === 0) add({ id: `elpna${rok}`, data: `${rok - 1}-02-01`, utworz: (c) => utworzElPna(c, rok, [], dniMies(rok - 1, "-03"), [...dniMies(rok - 1, "-06"), ...dniMies(rok - 1, "-09")]), dalej: dalejElPna });
+    if (rok >= 2031 && rok % 2 === 1) add(turniejWpis(T({ id: `pna${rok}`, nazwa: `Puchar Narodów Afryki ${rok}`, skrot: "PNA", konf: "CAF", rok, start: `${rok}-01-10`, grup: 6, trzecie: 4, ko: [["1/8 finału", 13], ["ćwierćfinał", 18], ["półfinał", 22], ["finał", 28]], mecz3: 27, orient: true, zasady: ["CAF (29.10.2026): po edycji 2028 turniej co dwa lata w latach nieparzystych (2031, 2033, …); termin orientacyjny, gospodarz z wyboru CAF (generator gospodarzy).", "24 drużyny z eliminacji (runda wstępna w marcu, grupy w czerwcu i wrześniu–październiku roku poprzedniego)."], zrodla: zrodla("pna") }), `${rok - 1}-11-01`, (c, r) => zElim(c, `elpna${rok}`, "CAF", 24, r)));
+    if (rok >= 2031 && rok % 2 === 1) add({ id: `elpna${rok}`, data: `${rok - 1}-02-01`, utworz: (c) => utworzElPna(c, rok, autoG(c, "pna", rok), dniMies(rok - 1, "-03"), [...dniMies(rok - 1, "-06"), ...dniMies(rok - 1, "-09")]), dalej: dalejElPna });
     if (rok >= 2031 && rok % 4 === 3) {
-      add({ id: `eleuro${rok + 1}`, data: `${rok}-07-01`, utworz: (c) => elimUefaLigi(c, `eleuro${rok + 1}`, rok + 1, `Eliminacje EURO ${rok + 1}`, `EURO ${rok + 1}`, rok + 1 === 2032 ? ["ITA", "TUR"] : [], 24, `${rok}-09-01`), dalej: dalejUefaLigi });
+      add({ id: `eleuro${rok + 1}`, data: `${rok}-07-01`, utworz: (c) => elimUefaLigi(c, `eleuro${rok + 1}`, rok + 1, `Eliminacje EURO ${rok + 1}`, `EURO ${rok + 1}`, autoG(c, "euro", rok + 1), 24, `${rok}-09-01`), dalej: dalejUefaLigi });
       add(turniejWpis(T({ id: `euro${rok + 1}`, nazwa: rok + 1 === 2032 ? "EURO 2032 (Włochy i Turcja)" : `EURO ${rok + 1}`, skrot: `EURO ${rok + 1}`, rok: rok + 1, start: `${rok + 1}-06-11`, grup: 6, trzecie: 4, ko: KO24, gosp: rok + 1 === 2032 ? ["ITA", "TUR"] : [], lustro: `euro${rok + 1}`, orient: true, zasady: ["24 drużyny, 6 grup po 4 → 1/8 finału.", "Termin orientacyjny."], zrodla: zrodla("euro2032") }),
         `${rok + 1}-04-01`, (c, r) => zElim(c, `eleuro${rok + 1}`, "UEFA", 24, r).slice(0, 24)));
       add(turniejWpis(T({ id: `copa${rok + 1}`, nazwa: `Copa América ${rok + 1}`, skrot: "Copa América", konf: "CONMEBOL", rok: rok + 1, start: poCzerwcowymOknie(rok + 1), grup: 3, trzecie: 2, ko: KO12, mecz3: 18, orient: true, zasady: ["Turniej co cztery lata; format i gospodarz orientacyjne (10 drużyn CONMEBOL + 2 zaproszone)."], zrodla: zrodla("copa") }),
@@ -821,16 +835,18 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
     }
     if (rok >= 2033 && rok % 4 === 1) {
       const ms = rok + 1;
-      add({ id: `elms${ms}-concacaf`, data: `${ms - 3}-08-01`, utworz: (c) => utworzConcacaf2030(c, ms), dalej: dalejConcacaf });
-      add({ id: `elms${ms}-conmebol`, data: `${ms - 3}-08-01`, utworz: (c) => utworzConmebol(c, ms, []), dalej: (_c, e) => dalejConmebol(e) });
-      add({ id: `elms${ms}-caf`, data: `${ms - 2}-02-01`, utworz: (c) => utworzCaf(c, ms, []), dalej: dalejCaf });
-      add({ id: `elms${ms}-afc`, data: `${ms - 3}-10-15`, utworz: (c) => utworzAfc(c, ms), dalej: dalejAfc });
-      add({ id: `elms${ms}-ofc`, data: `${ms - 1}-02-01`, utworz: (c) => utworzOfc(c, ms), dalej: dalejOfc });
-      add({ id: `elms${ms}-uefa`, data: `${ms - 1}-07-01`, utworz: (c) => elimUefaLigi(c, `elms${ms}-uefa`, ms, `Eliminacje MŚ ${ms} (UEFA)`, `MŚ ${ms}`, [], MIEJSCA_MS.UEFA, `${ms - 1}-09-01`), dalej: dalejUefaLigi });
+      // gospodarze MŚ (moduł gospodarzeTurniejow; decyzja ~7 lat przed turniejem) — awans z urzędu: poza UEFA nie grają w eliminacjach
+      add({ id: `elms${ms}-concacaf`, data: `${ms - 3}-08-01`, utworz: (c) => utworzConcacaf2030(c, ms, autoG(c, "ms", ms, "CONCACAF")), dalej: dalejConcacaf });
+      add({ id: `elms${ms}-conmebol`, data: `${ms - 3}-08-01`, utworz: (c) => utworzConmebol(c, ms, autoG(c, "ms", ms, "CONMEBOL")), dalej: (_c, e) => dalejConmebol(e) });
+      add({ id: `elms${ms}-caf`, data: `${ms - 2}-02-01`, utworz: (c) => utworzCaf(c, ms, autoG(c, "ms", ms, "CAF")), dalej: dalejCaf });
+      add({ id: `elms${ms}-afc`, data: `${ms - 3}-10-15`, utworz: (c) => utworzAfc(c, ms, autoG(c, "ms", ms, "AFC")), dalej: dalejAfc });
+      add({ id: `elms${ms}-ofc`, data: `${ms - 1}-02-01`, utworz: (c) => utworzOfc(c, ms, autoG(c, "ms", ms, "OFC")), dalej: dalejOfc });
+      add({ id: `elms${ms}-uefa`, data: `${ms - 1}-07-01`, utworz: (c) => elimUefaLigi(c, `elms${ms}-uefa`, ms, `Eliminacje MŚ ${ms} (UEFA)`, `MŚ ${ms}`, autoG(c, "ms", ms, "UEFA"), MIEJSCA_MS.UEFA, `${ms - 1}-09-01`), dalej: dalejUefaLigi });
       add({ id: `ic${ms}`, data: `${ms - 1}-12-01`, utworz: (c) => utworzIC(c, ms), dalej: (_c, e) => dalejIC(e) });
       const gosp = ms === 2034 ? ["KSA"] : [];
       add(turniejWpis(T({ id: `ms${ms}`, nazwa: ms === 2034 ? "Mistrzostwa Świata 2034 (Arabia Saudyjska)" : `Mistrzostwa Świata ${ms}`, skrot: `MŚ ${ms}`, konf: "FIFA", rok: ms, start: `${ms}-06-11`, grup: 12, trzecie: 8, ko: KO48, mecz3: 37, gosp, konfLimit: true, lustro: `ms${ms}`, I: [50, 60], orient: true, zasady: ["48 drużyn, 12 grup po 4 → 1/16 finału.", "Termin nieogłoszony — orientacyjnie czerwiec–lipiec."], zrodla: zrodla("ms2034") }),
-        `${ms}-04-01`, (c) => [...gosp, ...["uefa", "conmebol", "concacaf", "caf", "afc", "ofc"].flatMap((k) => c.sw.edycje[`elms${ms}-${k}`]?.awans ?? []), ...(c.sw.edycje[`ic${ms}`]?.awans ?? [])].concat(krajeKonf("UEFA", (k) => pkt(c, k))).filter((x, i, t) => t.indexOf(x) === i).slice(0, 48)));
+        `${ms}-04-01`, (c) => { const g = autoG(c, "ms", ms); // miejsca gospodarzy wliczone w pulę ich konfederacji
+          return [...g, ...(["UEFA", "CONMEBOL", "CONCACAF", "CAF", "AFC", "OFC"] as Konf[]).flatMap((k) => (c.sw.edycje[`elms${ms}-${k.toLowerCase()}`]?.awans ?? []).filter((x) => !g.includes(x)).slice(0, Math.max(0, MIEJSCA_MS[k] - g.filter((x) => PO_KODZIE[x].konf === k).length))), ...(c.sw.edycje[`ic${ms}`]?.awans ?? [])].concat(krajeKonf("UEFA", (k) => pkt(c, k))).filter((x, i, t) => t.indexOf(x) === i).slice(0, 48); }));
     }
   }
   katalogRegionalny(add, rokDo);

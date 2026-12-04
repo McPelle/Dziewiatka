@@ -8,7 +8,8 @@ import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react
 import { liczba, dec, zl, sezonTxt } from "./format";
 import { potwierdz } from "./okna";
 import { latDoKonca, oknoOtwarte, przedluzKontrakt, wykupKlauzula, wypozyczNaZewnatrz, zakonczWypozyczenieTeraz, zwolnijZawodnika } from "../engine/sezon";
-import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU, zmienNumer } from "../engine/swiat";
+import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU } from "../engine/swiat";
+import { oknoZmianyNumerow, siatkaNumerow, szczebelNumeracji, zasadyNumeracji, zmienNumerGracza } from "../engine/poprawkiGracza/numery";
 import type { Cecha, StanGry, Zawodnik } from "../engine/types";
 import { ETYKIETA_ATRYB, SKILL } from "../engine/atrybuty";
 import { DEF_UM, detale, GRUPY_WIDOCZNE, IDX, KLUCZE_UKRYTE, opisUkrytej, osieRadaru, podatnosc99, pozSZaw, sredniaRadaru, WAGI_POZ, wartosciRadaru, wiedzaOUkrytych, ovrNaPozycjiZ, zapewnijDetale } from "../engine/umiejetnosci";
@@ -284,19 +285,25 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               </View>
               {numerOkno && mojKlubowicz && z.klubId && (() => {
                 const klub = s.kluby[z.klubId!];
-                const kto = new Map(klub.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).map((x) => [x.numer, x] as const));
-                const zastrz = new Set(klub.numeryZastrzezone ?? []);
+                const siatka = siatkaNumerow(s, z); const okno = oknoZmianyNumerow(s, klub);
+                const wybierzNr = (n: number) => {
+                  let r = zmienNumerGracza(s, z.id, n, { zamien: true });
+                  if (!r.ok && r.potrzebaDokupienia) { if (Platform.OS === "web" ? window.confirm(`${r.tekst}\n\nDokupić koszulkę?`) : true) r = zmienNumerGracza(s, z.id, n, { zamien: true, dokup: true }); else return; }
+                  komunikat(r.tekst); if (r.ok) { setNumerOkno(false); odswiez(); }
+                };
                 return (
                   <View style={[st.karta, { marginHorizontal: 0, marginTop: 10, borderColor: M.akcent }]}>
                     <Text style={st.naglowek}>👕 Wybierz numer dla {z.imie} {z.nazwisko}</Text>
-                    <Text style={st.maly}>Zajęty numer — zamiana z kolegą (dostanie numer {z.numer || "—"}). 🔒 — numer zastrzeżony po legendzie.</Text>
-                    <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 6 }]}>
-                      {Array.from({ length: 99 }, (_, i) => i + 1).map((n) => {
-                        const inny = kto.get(n); const moj = n === z.numer; const zs = zastrz.has(n);
+                    <Text style={st.maly}>{zasadyNumeracji(klub.poziom)}</Text>
+                    <Text style={[st.maly, { marginTop: 2 }]}>Zajęty numer (niebieski) — zamiana z kolegą (dostanie numer {z.numer || "—"}). 🔒 — numer zastrzeżony po legendzie.{szczebelNumeracji(klub.poziom) === "komplet" ? " Szare — poza kompletem (trzeba dokupić koszulkę)." : ""}</Text>
+                    {!okno.ok && <Text style={[st.maly, { color: K.czerwony, marginTop: 4, fontWeight: "700" }]}>⛔ {okno.powod}</Text>}
+                    <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 6, opacity: okno.ok ? 1 : 0.5 }]}>
+                      {siatka.map(({ n, ktos: inny, zastrzezony: zs, pozaKompletem, dokupiony }) => {
+                        const moj = n === z.numer; const szary = pozaKompletem && !dokupiony;
                         return (
-                          <Pressable key={n} disabled={zs || moj} onPress={() => { const b = zmienNumer(s, z.id, n, true); if (b) komunikat(b); else { setNumerOkno(false); odswiez(); } }}
-                            style={{ width: 38, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: moj ? M.akcent : inny ? K.niebieski : K.linia, backgroundColor: moj ? akcentA(0.25) : zs ? "rgba(255,255,255,0.04)" : "transparent", opacity: zs ? 0.4 : 1 }}>
-                            <Text style={{ color: moj ? M.akcent : inny ? K.niebieski : K.tekst, fontWeight: "800", fontSize: 12.5 }}>{zs ? "🔒" : n}</Text>
+                          <Pressable key={n} disabled={zs || moj || !okno.ok} onPress={() => wybierzNr(n)} accessibilityLabel={`Numer ${n}${inny ? `, nosi ${inny.nazwisko}` : ""}`}
+                            style={{ width: 38, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: moj ? M.akcent : inny ? K.niebieski : K.linia, backgroundColor: moj ? akcentA(0.25) : zs ? "rgba(255,255,255,0.04)" : "transparent", opacity: zs ? 0.4 : szary ? 0.55 : 1 }}>
+                            <Text style={{ color: moj ? M.akcent : inny ? K.niebieski : szary ? K.szary : K.tekst, fontWeight: "800", fontSize: 12.5 }}>{zs ? "🔒" : n}</Text>
                           </Pressable>
                         );
                       })}

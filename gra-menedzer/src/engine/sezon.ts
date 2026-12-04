@@ -7,6 +7,7 @@ import { realnyTransfer, wolnyPodpisze, miejsceWKadrze } from "./rynekRealia";
 import { ofertyRynkuGracza, przyjmijWypozyczenie } from "./rynekGracza";
 import { ofertyPoSezonie, przyjmijOferte as przyjmijOferteTr, tydzienOfert } from "./ofertyPracy";
 import { tydzienL2R, wykonajFuzjeGracza } from "./lista2Reszta";
+import { pilnujBramkarza, straznikPlanu, uzupelnijZPlanu } from "./poprawkiGracza/sklad";
 import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, tydzienListy2p, tydzienListy2q, tydzienListy2r, tydzienListy2s, tydzienListy2t, tydzienListy2u, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2, wybierzFuzje, polaczKluby } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet } from "./extranet";
@@ -493,6 +494,7 @@ export function przygotujKolejke(s: StanGry) {
   pzpnPrzedSkladem(s); // Extranet: badania lekarskie, ITC, potwierdzenia — niedostępni
   naKadrzePrzedSkladem(s, dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s))); // Twoi zawodnicy na zgrupowaniu kadry — niedostępni
   wniosekOPrzelozenie(s, dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s))); // I–III liga: wniosek o przełożenie meczu w oknie FIFA (art. 18 regulaminów; generatorSwiataReprezentacji)
+  straznikPlanu(s); // poprawkiGracza: odeszli z zapisanego składu → trwałe zastępstwo w planie gracza
   const zle = s.taktyka.sklad.filter((id) => !s.kluby[s.mojKlub].zawodnicy.includes(id) || !dostepny(s, s.zawodnicy[id]));
   if (s.taktyka.auto) {
     const przed = [...s.taktyka.sklad];
@@ -517,6 +519,7 @@ export function przygotujKolejke(s: StanGry) {
     s.taktyka.reczneSloty = false;
   }
   zapewnijBramkarza(s); // nigdy zawodnik z pola w bramce, gdy klub ma kogo powołać
+  pilnujBramkarza(s); // poprawkiGracza: bramkarz w bramce, zawodnik z pola w bramce tylko świadomie, jeden bramkarz w XI
   // Przepis PZPN o młodzieżowcu: gdy po zmianach w składzie brakuje wymaganych U-21, asystent wstawia dostępnego młodzieżowca
   // w miejsce najsłabszego zawodnika z pola (bez tego mecz zostałby zweryfikowany jako walkower 0:3).
   { const wym = wymogMlodziezowca(poziom, s.sciezka, s.ligi[poziom - 1]?.nazwa); const mlodzi = () => s.taktyka.sklad.filter((id) => liczySieJakoMlodziezowiec(s.zawodnicy[id], poziom, s.sciezka)).length;
@@ -4118,7 +4121,7 @@ function uzupelnijSkladPoOdejsciu(s: StanGry) {
   const moj = s.kluby[s.mojKlub];
   s.taktyka.sklad = s.taktyka.sklad.filter((id) => moj.zawodnicy.includes(id));
   if (s.kapitan && !moj.zawodnicy.includes(s.kapitan)) s.kapitan = null;
-  if (s.taktyka.sklad.length !== 11) { s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); s.taktyka.reczneSloty = false; }
+  if (s.taktyka.sklad.length !== 11 && !uzupelnijZPlanu(s)) { s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); s.taktyka.reczneSloty = false; } // ręczny plan gracza ma pierwszeństwo (poprawkiGracza)
 }
 
 /** Powrót jednego zawodnika z wypożyczenia do klubu macierzystego (przywraca pensję, numer, rozwój). */

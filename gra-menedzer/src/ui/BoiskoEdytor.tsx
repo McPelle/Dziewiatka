@@ -18,6 +18,7 @@ import { kolorOceny } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { BoiskoGrafika, BOISKO_PROPORCJA, naObraz, skalaPerspektywy } from "./Boisko";
 import { SIATKA, SLOT, nazwaUstawienia, opisUstawienia, siatkaAktualna, ustawSlot, usunFormacje, walidujSiatke, wczytajFormacje, zapiszFormacje } from "../engine/taktyka";
+import { PYTANIE_AWARYJNY } from "../engine/poprawkiGracza/bramkarz";
 
 type Cel = string | "lawka" | null; // id slotu siatki / ławka
 interface Drag { id: string; from: number | null }
@@ -87,7 +88,12 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
       t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: false };
       po(null); return;
     }
-    po(ustawSlot(s, d.id, c));
+    const b = ustawSlot(s, d.id, c);
+    if (b?.startsWith(PYTANIE_AWARYJNY)) { // zawodnik z pola w bramce — tylko świadomie (awaryjnie)
+      const tak = Platform.OS === "web" && typeof window !== "undefined" ? window.confirm(b.slice(PYTANIE_AWARYJNY.length).trim()) : false;
+      po(tak ? ustawSlot(s, d.id, c, true) : null); return;
+    }
+    po(b);
   };
   const kandydaci = (d: Drag): string[] => {
     if (d.from != null && siatka[d.from] === "BR") return siatka;

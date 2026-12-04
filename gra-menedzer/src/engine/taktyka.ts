@@ -22,6 +22,7 @@
 //   zarejestrujFormacjeWlasne(s)                                 — rejestracja w silniku (po wczytaniu gry)
 // Każda funkcja zwraca `null` przy sukcesie albo komunikat błędu po polsku.
 import { FORMACJE, FORMACJE_SLOTY, przydzielSloty } from "./mecz";
+import { kontrolaBramkarza } from "./poprawkiGracza/bramkarz";
 import { KAT_POZ, dopasowanieDoSlotu } from "../data/pozycje";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import type { Nastawienie, PlanTaktyczny, Pozycja, PozycjaSzczegolowa, StanGry, Taktyka, Zawodnik } from "./types";
@@ -169,7 +170,7 @@ export function standardowaDla(siatka: string[]): string | null {
 
 /** Przestawia zawodnika na slot siatki. Zawodnik z XI: przesuwa się (zajęty slot → zamiana). Z ławki: wchodzi za zawodnika
  *  ze slotu (pusty slot przy pełnej XI — błąd). Bramkarza nie można zostawić bez bramki. */
-export function ustawSlot(s: StanGry, zawodnikId: string, slotId: string): string | null {
+export function ustawSlot(s: StanGry, zawodnikId: string, slotId: string, awaryjnie = false): string | null {
   if (!SLOT[slotId]) return "Nieznana pozycja na boisku.";
   const kadra = s.kluby[s.mojKlub]?.zawodnicy ?? [];
   if (!kadra.includes(zawodnikId) && !(s.powolaniKlubowi ?? []).includes(zawodnikId)) return "Zawodnik spoza kadry.";
@@ -193,6 +194,7 @@ export function ustawSlot(s: StanGry, zawodnikId: string, slotId: string): strin
     }
   }
   const w = walidujSiatke(sloty); if (!w.ok) return w.bledy[0];
+  { const b = kontrolaBramkarza(s, sloty, ids, awaryjnie); if (b) return b; } // poprawkiGracza: BR tylko w bramce, zawodnik z pola w bramce tylko świadomie
   zastosuj(s, sloty, ids);
   return null;
 }
@@ -203,6 +205,7 @@ export function zamien(s: StanGry, a: string, b: string): string | null {
   if (i < 0 && j < 0) return "Żaden z zawodników nie gra w jedenastce.";
   if (i >= 0 && j >= 0) [ids[i], ids[j]] = [ids[j], ids[i]];
   else if (i >= 0) ids[i] = b; else ids[j] = a;
+  { const blad = kontrolaBramkarza(s, sloty, ids); if (blad) return blad; } // poprawkiGracza: zasada bramkarza
   zastosuj(s, sloty, ids);
   return null;
 }

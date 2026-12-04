@@ -118,7 +118,7 @@ function federacjeSezonu(s: StanGry, out: string[]) {
              { id: "czekaj", etykieta: "Nie naciskaj", opis: "decyzja należy do zawodnika" }];
         nowaDecyzja(s, {
           kod: "federacja", tytul: `Wybór federacji: ${pelne(z)}`,
-          tekst: `Federacja ${krajDiaspory(kraj)?.dop ?? kraj} chce powołać ${pelne(z)} (${z.wiek} l., ${s.kluby[z.klubId]?.nazwa ?? "bez klubu"}) do pierwszej reprezentacji. Zawodnik ma obywatelstwo polskie i ${krajDiaspory(kraj)?.przym ?? kraj}. Debiut w oficjalnym meczu pierwszej reprezentacji wiąże go z tą federacją — zmiana byłaby potem możliwa tylko raz i na ostrych warunkach.`,
+          tekst: `Federacja ${krajDiaspory(kraj)?.dop ?? kraj} chce powołać ${dopOsoby(z)} (${z.wiek} l., ${s.kluby[z.klubId]?.nazwa ?? "bez klubu"}) do pierwszej reprezentacji. Zawodnik ma obywatelstwo polskie i ${krajDiaspory(kraj)?.przym ?? kraj}. Debiut w oficjalnym meczu pierwszej reprezentacji wiąże go z tą federacją — zmiana byłaby potem możliwa tylko raz i na ostrych warunkach.`,
           opcje, domyslna: mojZaw ? "neutralnie" : "czekaj", termin: tydzGry(s) + 2, dane: { zid: z.id, kraj, rola: mojZaw ? "klub" : "selekcjoner" },
         });
         out.push(`🛂 ${pelne(z)} stoi przed wyborem reprezentacji (Polska czy ${kraj}).${DOPISEK}`);

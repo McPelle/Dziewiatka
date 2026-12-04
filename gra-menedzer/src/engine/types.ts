@@ -65,7 +65,7 @@ export interface Zawodnik {
   kadry?: { druzyna: string; od?: number; do: number | null; mecze: number; gole: number; debiut?: string; turnieje?: string[] }[]; // prawdziwe występy w reprezentacjach (seniorska + młodzieżowe); debiut „DD.MM.RRRR vs rywal”, turnieje („Euro 2024”, „ME U-21 2023”)
   reprezentant?: string; // ostatnie powołanie do kadry (np. „Polska", „Polska U-21", kraj) — prestiż
   wychowanek?: string; // klub, którego jest wychowankiem (homegrown) — prestiż i premia zarządu
-  test?: { do: number; sezon?: number; obs: number; min: number; max: number; werdykt?: string }; // okres testowy: narastająca ocena skauta (przedział szac. OVR zwęża się z obserwacjami)
+  test?: { do: number; sezon?: number; obs: number; min: number; max: number; werdykt?: string; zKlubu?: string; przedluzony?: boolean }; // okres testowy: narastająca ocena skauta (przedział szac. OVR zwęża się z obserwacjami)
   meczeKariera?: number; // łączne mecze w karierze (do jubileuszy)
   goleKariera?: number; // łączne gole w karierze (do jubileuszy)
   cechy?: Cecha[]; // cechy specjalne (snajper, egzekutor, lider…)
@@ -312,7 +312,8 @@ export interface Taktyka {
   szerokosc?: "waska" | "normalna" | "szeroka"; // szerokość gry
   krycie?: "strefowe" | "za_czlowiekiem"; // sposób krycia w obronie
   role?: Record<string, string>; // rola taktyczna zawodnika: id → kod roli (np. NAP: "falszywa9", SP: "box2box")
-  plan?: { formacja: string; sklad: string[]; reczneSloty?: boolean }; // skład ustawiony ręcznie — wraca po każdej kolejce (zmienia go tylko gracz)
+  plan?: { formacja: string; sklad: string[]; reczneSloty?: boolean };
+  awaryjnyBR?: string; // zawodnik z pola świadomie ustawiony przez gracza w bramce (awaryjnie) — strażnik bramkarza go nie zdejmuje // skład ustawiony ręcznie — wraca po każdej kolejce (zmienia go tylko gracz)
   zapisane?: { nazwa: string; formacja: string; sklad: string[] }[]; // zapisane składy gracza (wczytywane jednym kliknięciem)
   // ——— Własne formacje (siatka FM, engine/taktyka.ts) ———
   wlasneFormacje?: { nazwa: string; sloty: string[]; robocza?: boolean }[]; // zapisane ustawienia: 11 id slotów siatki (BR, DL, S1–S3, DR, WL, WR, D1–D3, ML, P1–P3, MR, OL, O1–O3, OR, N1–N3)
@@ -502,6 +503,7 @@ export interface Europa {
 }
 
 export interface StanGry {
+  poprawki?: import("./poprawkiGracza/typy").StanPoprawek; // poprawki gracza: sieć skautów, zaproszenia na sparingi, księga wpływów sponsorów, prośby o testy, numery (engine/poprawkiGracza)
   lista2Reszta?: import("./lista2Reszta/typy").StanL2R; // lista urealnień 2 (8, 15, 22, 38, 42, 127, 161): decyzje, akademia, fuzja gracza
   planDni?: Record<string, import("./planDnia").Aktywnosc>; // zaplanowane zajęcia drużyny na dni kalendarza (rrrr-mm-dd)
   archiwumMeczow?: import("./zywySwiat").MeczArchiwum[]; // wszystkie mecze Twojego klubu w karierze
@@ -701,6 +703,7 @@ export type CelMisji = "talenty" | "kluby" | "wolni";
 export interface FiltrSkauta {
   cel: CelMisji;
   pozycja: PozycjaSzczegolowa | "dowolna";
+  pozycje?: PozycjaSzczegolowa[]; // kilka pozycji szczegółowych naraz (np. LO + LWA); puste/brak = wg `pozycja`
   wiekOd: number; wiekDo: number;
   minOvr: number; minPot: number; maxOvr?: number; maxPot?: number; // 0/brak = bez górnej granicy
   szczebel: "moj" | "wyzej" | "nizej" | "wszystkie"; // dla celu „kluby": które ligi przeglądać
@@ -752,6 +755,9 @@ export interface Sponsor {
   sezonDo: number; // sezon, do którego obowiązuje kontrakt
   patron?: boolean; // lokalny patron / zakład pracy związany z klubem: płaci mniej, ale lojalny i podnosi zaufanie trybun
   premia?: { cel: "awans" | "podium" | "utrzymanie" | "puchar"; kwota: number }; // premia za cel sezonu (wypłacana po sezonie)
+  premiaWygrana?: number; // premia za każde zwycięstwo ligowe (zł) — wypłacana z ratą po kolejce
+  wplaconoSezon?: number; wplaconoNr?: number; // ile wpłynęło w sezonie wplaconoNr (raty + zaliczka) — raty liczone od reszty umowy
+  wygraneLicz?: number; // stan zwycięstw przy ostatnim rozliczeniu premii za wygraną
 }
 
 export type Trening =

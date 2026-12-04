@@ -177,11 +177,11 @@ export function parametryWypowiedzi(p: ProfilGlosu, rola: RolaGlosu, e: Emocje =
       tempo *= 1.07 + pobudz * 0.12; intonacja *= 1.25 + pobudz * 0.55; ekspresja = Math.min(0.8, ekspresja + 0.08 + pobudz * 0.1);
       f0 *= 1 + pobudz * 0.32; krzyk = pobudz > 0.5 ? (pobudz - 0.4) * 1.1 : 0; przeciaganie = pobudz > 0.85 ? 0.6 : 0; akustyka = "studio"; poziomDb = -18 + pobudz * 3; break;
     case "spiker": // stadionowy: wolno, dobitnie, nagłośnienie i pogłos trybun
-      tempo *= 0.84; intonacja *= 1.1; f0 *= 1.06 + pobudz * 0.1; krzyk = 0.25 + pobudz * 0.3; przeciaganie = 0.3 + pobudz * 0.4; akustyka = "stadion"; poziomDb = -17; break;
+      tempo *= 0.9; intonacja *= 1.1; f0 *= 1.06 + pobudz * 0.1; krzyk = 0.15 + pobudz * 0.2; przeciaganie = 0.2 + pobudz * 0.3; akustyka = "stadion"; poziomDb = -17; break;
     case "dziennikarz": case "narrator": case "tlumacz": // neutralnie, czysto
       intonacja *= 0.95; akustyka = "studio"; break;
     case "kibice": // chóralnie: monotonnie, głośno, wiele gardeł
-      tempo *= 0.9; intonacja = 0.6; f0 *= 1.25 + pobudz * 0.15; krzyk = 0.8; akustyka = "chor"; chor = 7; przeciaganie = 0.4; poziomDb = -17; break;
+      tempo *= 0.92; intonacja = 0.7; f0 *= 1.2 + pobudz * 0.12; krzyk = 0.45; akustyka = "chor"; chor = 6; przeciaganie = 0.3; poziomDb = -17; break;
     case "kibic": krzyk = 0.35 + pobudz * 0.5; f0 *= 1.1 + pobudz * 0.2; break;
     case "prezes": tempo *= 0.95; intonacja *= 0.9; break;
     case "trener": if (pobudz > 0.4) { krzyk = (pobudz - 0.3) * 0.8; f0 *= 1 + pobudz * 0.2; } break;
@@ -191,12 +191,12 @@ export function parametryWypowiedzi(p: ProfilGlosu, rola: RolaGlosu, e: Emocje =
   if (em < 0) { tempo *= 1 + em * 0.1; f0 *= 1 + em * 0.06; intonacja *= 1 + em * 0.35; ekspresja *= 1 + em * 0.15; } // smutek/zmęczenie: wolniej, niżej, płasko
   rytm = zakres(rytm * (1 + pobudz * 0.4), 0.1, 1);
   const ak = p.akcent;
-  const wymowa: OpcjeWymowy = { sandhi: ak === "krakowsko-poznanski" || ak === "slaski" || ak === "podhalanski", mazurzenie: ak === "podhalanski" || ak === "mazowiecki-gwarowy", akcentInicjalny: ak === "podhalanski" };
+  const wymowa: OpcjeWymowy = { sandhi: ak === "krakowsko-poznanski" || ak === "slaski" || ak === "podhalanski", mazurzenie: ak === "podhalanski" || ak === "mazowiecki-gwarowy", akcentInicjalny: ak === "podhalanski" && (rola === "kibic" || rola === "kibice") };
   if (ak === "slaski" || ak === "kresowy" || ak === "kaszubski") tempo *= ak === "kresowy" ? 0.95 : 0.97;
   const dsp: ParametryDsp = {
     ton: f0 / F0_MODELU[p.model], formant: p.formant, intonacja: zakres(intonacja, 0.4, 2.2),
     jitter: p.jitter, shimmer: p.shimmer, drzenie: p.drzenie,
-    chrypka: zakres(p.chrypka + krzyk * 0.15, 0, 0.95), oddech: p.oddech, nosowosc: p.nosowosc,
+    chrypka: zakres(p.chrypka + krzyk * 0.1, 0, krzyk > 0.3 ? 0.55 : 0.9), oddech: p.oddech, nosowosc: p.nosowosc,
     cialo: p.cialo, jasnosc: p.jasnosc + krzyk * 1.5, obecnosc: p.obecnosc,
     melodia: ak === "slaski" ? "slaska" : ak === "kresowy" ? "kresowa" : ak === "podhalanski" ? "podhalanska" : ak === "kaszubski" ? "kaszubska" : "brak",
     przeciaganie, akustyka, chor, krzyk: zakres(krzyk, 0, 1), ziarno: p.dna, poziomDb,

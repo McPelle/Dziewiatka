@@ -19,7 +19,7 @@ import { fonemyZdania, idsFonemow, zdaniaTekstu } from "../../src/ui/glosy/fonet
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const MOD = join(REPO, "glosy-modele");
 const args = process.argv.slice(2);
-const KAT = args.find((a) => !a.startsWith("--")) ?? join(REPO, "../../glosy-probki");
+const KAT = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--tylko") ?? join(REPO, "../../glosy-probki");
 const bledy: string[] = [];
 const sprawdz = (w: boolean, opis: string) => { if (!w) bledy.push(opis); console.log(`${w ? "✔" : "✘"} ${opis}`); };
 
@@ -105,7 +105,9 @@ async function main() {
   let minPar = Infinity; for (let i = 0; i < profile.length; i++) for (let j = i + 1; j < profile.length; j++) if (OSOBY[i].o.kto !== OSOBY[j].o.kto) minPar = Math.min(minPar, odlegloscGlosow(profile[i], profile[j]));
   console.log(`\npróbki: najmniejsza odległość między różnymi osobami ${minPar.toFixed(2)} JND`);
   const czasy: number[] = [];
+  const tylko = args.includes("--tylko") ? args[args.indexOf("--tylko") + 1].split(",") : null;
   for (let k = 0; k < OSOBY.length; k++) {
+    if (tylko && !tylko.some((t) => OSOBY[k].plik.startsWith(t))) continue;
     const x = OSOBY[k], p = profile[k], w = parametryWypowiedzi(p, x.rola, x.e);
     const czesci: { pcm: Float32Array; od: number }[] = [];
     const ts = performance.now(); let pierwsza = 0, kursor = 0, suche = 0;

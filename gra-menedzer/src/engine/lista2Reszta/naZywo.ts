@@ -140,6 +140,7 @@ export function zmianaWstrzasnieniaL2R(s: StanGry, m: MeczLive, schodzi: string,
   if (!m.zasady.wstrzasnienie) return "W tych rozgrywkach nie ma dodatkowej zmiany z powodu wstrząśnienia mózgu — użyj zwykłej zmiany.";
   if (p.wstrz?.[m.moja]) return "Dodatkowa zmiana z powodu wstrząśnienia mózgu została już wykorzystana.";
   if (!z.naBoisku.includes(schodzi) || !z.lawka.includes(wchodzi)) return "Wybierz zawodnika z boiska i rezerwowego.";
+  if (p.glowa?.[schodzi] !== 2) return "Dodatkowa zmiana przysługuje tylko przy podejrzeniu wstrząśnienia mózgu.";
   zmianaWstrzasnieniaWew(s, m, p, z, schodzi, wchodzi, wykonaj);
   return null;
 }
