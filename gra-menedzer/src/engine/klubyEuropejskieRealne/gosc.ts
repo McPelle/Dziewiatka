@@ -49,15 +49,21 @@ export function wybierzZgloszenieEuro(kadra: ZawodnikKlubuEuro[], rok: number, k
 }
 
 /** Kariera z danych (historia.ts) → format gry; brak opublikowanej historii → tylko obecny klub, bez statystyk. */
-export function karieraEuroDoGry(h: ZawodnikKlubuEuro["historia"] | undefined, klub: string, rok: number): WpisKariery[] {
+const normK = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\(.*?\)/g, "").replace(/\b(fc|fk|sk|sc|cf|ac|afc|nk|kf|ks|cd|club)\b/g, "").replace(/[^a-z0-9]/g, "");
+export function karieraEuroDoGry(h: ZawodnikKlubuEuro["historia"] | undefined, klub: string, rok: number, inneNazwy: (string | undefined)[] = []): WpisKariery[] {
   const out: WpisKariery[] = [];
+  const nazwy = new Set([klub, ...inneNazwy].filter((x): x is string => !!x).map(normK));
   for (const w of h ?? []) {
     if (!w.klub || !w.od) continue;
     const m = w.mecze ?? -1, g = w.gole ?? -1;
     out.push({ klub: w.klub, od: w.od, do: w.do ?? null, mecze: Math.max(0, m), gole: Math.max(0, g), ...(m < 0 ? { bezStat: true } : {}), ...((w as { wyp?: boolean }).wyp ? { wypozyczenie: true } : {}) });
   }
-  if (!out.some((w) => w.do === null)) out.push({ klub, od: rok, do: null, mecze: 0, gole: 0, bezStat: true });
-  return out;
+  if (!out.some((w) => w.do === null)) {
+    // etap w tym klubie zapisany w źródle z rokiem końca (stan danych z bieżącego roku) — to obecny klub, nie nowy wpis
+    const tu = [...out].reverse().find((w) => nazwy.has(normK(w.klub)) && !w.wypozyczenie && (w.do ?? 0) >= rok - 1);
+    if (tu) { tu.do = null; tu.klub = klub; } else out.push({ klub, od: rok, do: null, mecze: 0, gole: 0, bezStat: true });
+  } else for (const w of out) if (w.do === null && nazwy.has(normK(w.klub))) w.klub = klub; // nazwa klubu jak w grze
+  return out.sort((a, b) => a.od - b.od || (a.do ?? 9999) - (b.do ?? 9999));
 }
 /** Wiersz kariery z historia.ts → pole `historia` formatu wspólnego (ZawodnikKlubuEuro). */
 export const historiaZWierszy = (h: WpisKarieryEuro[]): NonNullable<ZawodnikKlubuEuro["historia"]> =>

@@ -214,7 +214,7 @@ export function klubGoscia(s: StanGry, sz: SezonUefa, k: string): string {
       // siła: MODEL (źródła nie podają ocen) — współczynnik klubu, rola w zgłoszeniu (podstawowy / rotacja / rezerwowy, lista B)
       const L = (p as { ovr?: number }).ovr ?? Math.max(35, Math.min(94, u.sila + (rola === 0 ? 1.5 : rola === 1 ? -2 : -7) + (R() - 0.5) * 6));
       z.atrybuty = generujAtrybuty(p.pozycja, L, z.wiek); z.umiej = overall(p.pozycja, z.atrybuty); z.potencjal = Math.max(z.potencjal, z.umiej);
-      z.numer = p.numer ?? 0; z.kariera = karieraEuroDoGry(p.historia, u.nazwa, sz.rok);
+      z.numer = p.numer ?? 0; z.kariera = karieraEuroDoGry(p.historia, u.nazwa, sz.rok, [kl?.nazwaUefa, kl?.nazwa]);
       z.dna = dnaOsoby(p.pozycja === "BR" ? "bramkarz" : "zawodnik", idOsobyEuro(ALIASY_DANYCH[k] ?? k, p)); // ta sama twarz co w podglądzie klubu
       if (lista === "B") (z as { listaUefa?: string }).listaUefa = "B";
       z.klubId = id; (klub.zawodnicy as string[]).push(z.id); nowi.push(z);

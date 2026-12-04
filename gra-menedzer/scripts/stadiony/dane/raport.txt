@@ -1,28 +1,28 @@
-Stan: 2026-12-04 04:54
+Stan: 2026-12-04 05:09
 Klubów w grze: 5498
-Z prawdziwym otoczeniem (OSM): 5439 (własne dane: 5338; rezerwy na obiekcie pierwszej drużyny: 101)
-Z układem obiektu (OSM): 4748 (kształty trybun: 1137, wpisy obiektów: 4748)
-Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 274
-Rozmiar danych otoczenia: 12.62 MB (base64)
+Z prawdziwym otoczeniem (OSM): 5491 (własne dane: 5390; rezerwy na obiekcie pierwszej drużyny: 101)
+Z układem obiektu (OSM): 4788 (kształty trybun: 1147, wpisy obiektów: 4788)
+Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 286
+Rozmiar danych otoczenia: 12.78 MB (base64)
 
-Sposób lokalizacji: adres: 2875, obiekt: 761, nazwa_osm: 304, boisko_miejscowosci: 245, obiekt2: 227, adres_boisko: 219, miejscowosc_bez_boiska: 217, adres2: 141, rezerwy: 102, miejscowosc2: 62, boisko_miejscowosci_wybor: 44, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, miejscowosc: 25, boisko_pelnowymiarowe: 24, —: 23, abceo+osm: 20, przyblizony_boisko: 11, boisko_miejscowosci_wspolne: 11, klub: 8, ulica_bez_boiska: 8, miejscowosc_adresu_osm: 7, ulica_osm: 4, boisko_obok_profilu: 4, adres_miejscowosc: 3, miejscowosc_adresu_bez_boiska: 3, wspolny_obiekt: 2, rezerwy_obiekt_klubu: 1
+Sposób lokalizacji: adres: 2875, obiekt: 761, nazwa_osm: 304, boisko_miejscowosci: 245, obiekt2: 227, adres_boisko: 219, miejscowosc_bez_boiska: 217, adres2: 141, rezerwy: 102, miejscowosc2: 62, przyblizony_boisko: 51, boisko_miejscowosci_wybor: 44, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, miejscowosc: 25, boisko_pelnowymiarowe: 24, —: 23, abceo+osm: 20, przyblizony_profil: 12, boisko_miejscowosci_wspolne: 11, klub: 8, ulica_bez_boiska: 8, miejscowosc_adresu_osm: 7, ulica_osm: 4, boisko_obok_profilu: 4, adres_miejscowosc: 3, miejscowosc_adresu_bez_boiska: 3, wspolny_obiekt: 2, rezerwy_obiekt_klubu: 1
 
 województwo             kluby  otoczenie   układ   brak
-dolnośląskie              604        602     574      2
-kujawsko-pomorskie        203        201     186      2
-lubelskie                 256        252     212      4
-lubuskie                  231        230     189      1
-mazowieckie               465        462     420      3
-małopolskie               665        644     492     21
-opolskie                  269        267     242      2
-podkarpackie              544        541     446      3
-podlaskie                  76         75      64      1
-pomorskie                 278        271     219      7
-warmińsko-mazurskie       161        160     136      1
-wielkopolskie             474        472     416      2
-zachodniopomorskie        277        274     264      3
-łódzkie                   323        317     260      6
-śląskie                   558        557     533      1
+dolnośląskie              604        603     574      1
+kujawsko-pomorskie        203        203     188      0
+lubelskie                 256        256     214      0
+lubuskie                  231        231     190      0
+mazowieckie               465        464     422      1
+małopolskie               665        665     509      0
+opolskie                  269        269     243      0
+podkarpackie              544        543     448      1
+podlaskie                  76         76      64      0
+pomorskie                 278        278     225      0
+warmińsko-mazurskie       161        161     137      0
+wielkopolskie             474        474     417      0
+zachodniopomorskie        277        276     266      1
+łódzkie                   323        320     262      3
+śląskie                   558        558     534      0
 świętokrzyskie            114        114      95      0
 
 szczebel                kluby  otoczenie   układ   brak
@@ -32,12 +32,12 @@ szczebel                kluby  otoczenie   układ   brak
 4                          72         72      67      0
 5                         275        275     264      0
 6                         682        682     622      0
-7                        1479       1470    1318      9
-8                        2131       2096    1759     35
-9                         774        759     638     15
+7                        1479       1478    1324      1
+8                        2131       2125    1781      6
+9                         774        774     650      0
 10                         31         31      29      0
 
-Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
+Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (286):
   miejscowosc_bez_boiska: ATP Binczarowa
   miejscowosc_bez_boiska: Akcja II Jastrzębia
   miejscowosc_bez_boiska: Akcja Jastrzębia
@@ -70,6 +70,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   miejscowosc_bez_boiska: Chełm Stryszów
   miejscowosc_bez_boiska: Chrobry Drzonowo
   adres_bez_boiska: Cobra Wężerów
+  przyblizony_profil: Cosmos Józefów
   ulica_bez_boiska: Czarni Kalinów/Kalinowice
   miejscowosc_bez_boiska: Czarni Rudzienice
   miejscowosc_bez_boiska: Delta Pieniążkowice
@@ -80,6 +81,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   miejscowosc_bez_boiska: Dąb II Przybyszów
   miejscowosc_bez_boiska: Dąb Paszkówka
   miejscowosc_bez_boiska: Dąb Zabierzów Bocheński
+  przyblizony_profil: Elektron Dobczyce
   miejscowosc_adresu_bez_boiska: FC Komorów
   miejscowosc_bez_boiska: FC Kursko
   miejscowosc_bez_boiska: Fuks Wielowicz
@@ -118,6 +120,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   miejscowosc_bez_boiska: Jubilat Izdebnik
   miejscowosc_bez_boiska: KS Bratucice
   miejscowosc_bez_boiska: KS Chabówka
+  przyblizony_profil: KS Dobroszów
   miejscowosc_bez_boiska: KS Kurów
   miejscowosc_bez_boiska: KS Radlna
   miejscowosc_bez_boiska: KS Rzepiennik Strzyżewski
@@ -130,6 +133,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   miejscowosc_bez_boiska: KS Węgierka
   miejscowosc_bez_boiska: KS Łapsze Niżne
   miejscowosc_bez_boiska: KS Żupawa
+  przyblizony_profil: KS Żychlin
   miejscowosc_bez_boiska: Kaskada Ostrów-Kamionka
   miejscowosc_bez_boiska: Kobra Leźnica Wielka
   miejscowosc_bez_boiska: Korona Brzeźnica
@@ -162,6 +166,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   adres_bez_boiska: LKS Rybie
   miejscowosc_bez_boiska: LKS Rzuchowa
   miejscowosc_bez_boiska: LKS Szynwałd
+  przyblizony_profil: LKS Trzciana 2000
   miejscowosc_bez_boiska: LKS Trzebunia
   miejscowosc_bez_boiska: LKS Trześniów
   miejscowosc_bez_boiska: LKS Uszew
@@ -182,6 +187,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   miejscowosc_bez_boiska: MKS Siedliska
   ulica_bez_boiska: Mady Ostaszewo
   miejscowosc_bez_boiska: Manchatan Nowy Kawęczyn
+  przyblizony_profil: Maratończyk Brzeźno
   miejscowosc_bez_boiska: Maszycanka Maszyce
   miejscowosc_bez_boiska: Miazga Brójce
   miejscowosc_bez_boiska: Motor Zwartowo
@@ -192,6 +198,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   adres_bez_boiska: Odra Szczecin
   adres_bez_boiska: Ogniwo Sopot
   adres_bez_boiska: Ogrodnik Chróścina Nyska
+  przyblizony_profil: Ogrodnik II Chróścina Nyska/Czarnolas
   adres_bez_boiska: Oldboys Kwidzyn
   miejscowosc_bez_boiska: Olimpia Bucze
   miejscowosc_bez_boiska: Olimpia Czaple Wielkie
@@ -255,6 +262,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   miejscowosc_bez_boiska: Sparta Nietkowice
   miejscowosc_bez_boiska: Sparta Łubianka
   miejscowosc_bez_boiska: Spartak Skawce
+  przyblizony_profil: Sprint Wierzchowiska
   miejscowosc_bez_boiska: Start Brzezie
   miejscowosc_bez_boiska: Start Gózd
   adres_bez_boiska: Start Kozłowo
@@ -267,6 +275,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   miejscowosc_bez_boiska: Sygnał Włosienica
   miejscowosc_bez_boiska: Szarotka Rokiciny Podhalańskie
   miejscowosc_bez_boiska: Szczyt Murzasichle
+  przyblizony_profil: Szreniawa Nowy Wiśnicz
   adres_bez_boiska: Sztorm Szczecin
   miejscowosc_bez_boiska: Szyszła Tarnoszyn
   adres_bez_boiska: Słomka Siekierczyna
@@ -274,11 +283,13 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   miejscowosc_bez_boiska: Tanew Wola Wielka
   miejscowosc_bez_boiska: Topór Toporzysko
   miejscowosc_bez_boiska: Traper Chichy
+  przyblizony_profil: Trzciana 2000 II
   miejscowosc_bez_boiska: Trzy Korony Żarnowiec
   miejscowosc_bez_boiska: Turośnianka Turośń Kościelna
   adres_bez_boiska: Tęcza Szropy
   miejscowosc_bez_boiska: Tęcza Słomiróg
   miejscowosc_bez_boiska: Ulani Skępsk
+  przyblizony_profil: Unia Ciechanowiec
   miejscowosc_bez_boiska: Unia Leszcze
   miejscowosc_bez_boiska: Unia Naprawa
   adres_bez_boiska: Unia Sędziszów
@@ -300,6 +311,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   miejscowosc_bez_boiska: Wola Wola Chojnata
   miejscowosc_bez_boiska: ZOR Frydman
   adres_bez_boiska: Zachód Sobótka
+  przyblizony_profil: Zatoka Gdańsk
   miejscowosc_bez_boiska: Zawrat Bukowina Tatrzańska
   miejscowosc_bez_boiska: Zieloni Łagów
   miejscowosc_bez_boiska: Zodiak Sucha
@@ -339,63 +351,11 @@ Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do 
   160 km: Wkra Radzanów (gm. Radzanów)
   27 km: Wratislavia II Wrocław (gm. Wrocław)
   27 km: Wratislavia Wrocław (gm. Wrocław)
-Nieznalezione / błędy (59) — w grze dostają otoczenie proceduralne z DNA stadionu:
+Nieznalezione / błędy (7) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak_lokalizacji: AMII Nowosolna II Łódź
-  brak_lokalizacji: AS Nowy Dwór Gdański
-  brak_lokalizacji: Albertus Kraków
-  brak_lokalizacji: Bratniak Kraków
-  brak_lokalizacji: Błękitni 1947 Tarnów
-  brak_lokalizacji: Chruślice Nowy Sącz
-  brak_lokalizacji: Cosmos Józefów
-  brak_lokalizacji: Dragoons Kraków
-  brak_lokalizacji: Dynastia Gniew
-  brak_lokalizacji: Dąbrowiak Dąbrówka
-  brak_lokalizacji: Dąbski KS Kraków
-  brak_lokalizacji: Elektron Dobczyce
-  brak_lokalizacji: English Football Zakliczyn
-  brak_lokalizacji: Fairant Kraków
-  brak_lokalizacji: For Fun Lipnica Wielka
   brak_lokalizacji: GKS III Bełchatów
-  brak_lokalizacji: Gorc Ochotnica
-  brak_lokalizacji: Groń Bujaków
-  brak_lokalizacji: Hot Boys Wolbrom
   brak_lokalizacji: Iskierka II Szczecin
-  brak_lokalizacji: Iskra Tarnów
-  brak_lokalizacji: Iskra Zamość-Rynarzewo
-  brak_lokalizacji: Jordania Sopot
   brak_lokalizacji: KKS II Koluszki
-  brak_lokalizacji: KS Dobroszów
-  brak_lokalizacji: KS Ryglice
-  brak_lokalizacji: KS Tarnowiec
-  brak_lokalizacji: KS Żychlin
-  brak_lokalizacji: Kick Off Szczecin
-  brak_lokalizacji: LKS Płowce/Stróże Małe
-  brak_lokalizacji: LKS Trzciana 2000
-  brak_lokalizacji: Lotnik-1997 Poznań
-  brak_lokalizacji: MKKS Błędów
-  brak_lokalizacji: Maratończyk Brzeźno
-  brak_lokalizacji: Morena Gdańsk
-  brak_lokalizacji: Młoda Włocławianka Włocławek
   brak_lokalizacji: Naprzód II Zielonki
-  brak_lokalizacji: Ogrodnik II Chróścina Nyska/Czarnolas
   brak_lokalizacji: Orzeł Szlichtyngowa
-  brak_lokalizacji: Orzeł Trzcinna
-  brak_lokalizacji: Perła Deszkowice
-  brak_lokalizacji: Perła Rudnik
-  brak_lokalizacji: Piast Czchów
   brak_lokalizacji: Piast II Wadowice Górne
-  brak_lokalizacji: Piast Namysłów
-  brak_lokalizacji: Piast Nowosielce
-  brak_lokalizacji: Polonia Luszowice
-  brak_lokalizacji: Progres Warszawa
-  brak_lokalizacji: Sercovia Koluszki
-  brak_lokalizacji: Solar Władysławowo
-  brak_lokalizacji: Sparta Bełchatów
-  brak_lokalizacji: Sprint Wierzchowiska
-  brak_lokalizacji: Szreniawa Nowy Wiśnicz
-  brak_lokalizacji: Trzciana 2000 II
-  brak_lokalizacji: UKS Rozwój Iława
-  brak_lokalizacji: Unia Ciechanowiec
-  brak_lokalizacji: Vielgovia Szczecin
-  brak_lokalizacji: Zatoka Gdańsk
-  brak_lokalizacji: Złote Piaski Kraków
