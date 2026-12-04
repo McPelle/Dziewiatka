@@ -11,6 +11,27 @@ node scripts/studio-meczu/studio.mjs --strona <katalog>    # gotowy build (np. z
 node scripts/studio-meczu/studio.mjs --scenariusze ekstraklasa_noc --warianty po --bez-throttle --sekundy 4
 ```
 
+```bash
+bash scripts/studio-grafiki/szybki.sh                                   # szybki build (kilka sekund) — strona dla dwóch narzędzi niżej
+node scripts/studio-meczu/plynnosc.mjs [--profile iphone,android,desktop] [--sekundy 20]   # TESTER PŁYNNOŚCI — wynik w liczbach
+node scripts/studio-meczu/ujecia.mjs --profil iphone [--kariera] [--tylko tv,powtorka,cieszynki,murawa]   # STUDIO UJĘĆ — zrzuty
+```
+
+* **`plynnosc.mjs`** — mecz w obrazie TV z auto-jakością jak u gracza, CPU spowolniony jak w telefonie (iPhone 4×, Android 6×),
+  profile z `urzadzenia.mjs` (UA, ekran, dotyk). Liczby: p50/p95/p99 czasu klatki, 1% low, % zacięć (> 1,5× budżetu), klatki
+  > 100 ms, czas wątku JS na klatkę (logika + wysłanie rysowania), poziom auto-jakości, wywołania i trójkąty. Ocena: wątek ≤ 70%
+  budżetu klatki, zacięcia ≤ 5%. Historia przebiegów: `plynnosc_historia.jsonl` (porównanie przed/po poprawką).
+* **`ujecia.mjs`** — zrzuty realizacji: kamera TV, zza bramki, powtórka z kilku kamer (generator `realizm3d/ujeciaTV`),
+  pokaz cieszynek z generatora `realizm3d/cieszynki` (`__studio.cieszynka(typ, wariant)`), koło środkowe z góry: wzór koszenia
+  i logo z haka murawy. `--kariera`: nowa kariera, mecz DOMOWY na żywo — prawdziwy stan murawy (`s.murawa.koszenie`).
+* **`urzadzenia.mjs`** — wspólne: profile urządzeń, licznik rysowania WebGL (wywołania/trójkąty z każdego płótna), statystyki
+  klatek, serwer strony, wejście w „Szybki mecz”, zrzut płótna. Używa go też `scripts/studio-grafiki/sceny3d.mjs`.
+
+Generatory meczu (czyste moduły, tester: `npx tsx scripts/dodatkowy-realizm/tester.ts ujecia|lod|cieszynki|zaslony`):
+`src/ui/three/realizm3d/ujeciaTV.ts` (zestawy kamer powtórki wg gola), `profilLod.ts` (LOD i limit klatek wg urządzenia
+i auto-jakości), `cieszynki.ts` (plan radości z DNA strzelca i sytuacji meczu, w tym „piłka z siatki na środek”),
+`zaslonySponsorow.ts` (zasłonięte logo w UEFA na wyjeździe w kraju z zakazem branży).
+
 Wyniki: `<scratch>/studio_meczu/` (`STUDIO_TMP` zmienia katalog roboczy) — `raport.html` (zrzuty przed/po obok siebie,
 sekwencje klatek kamery TV i powtórki, tabela FPS), `wyniki.json`, katalogi `<scenariusz>/<wariant>/*.png`.
 

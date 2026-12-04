@@ -1,12 +1,12 @@
 {
  "etykieta": "oryg_po",
- "data": "2026-12-04T05:35:47.809Z",
+ "data": "2026-12-04T05:38:40.684Z",
  "klubow": 5498,
  "ligi": 413,
  "zBledem": 4,
  "zrodlaBarw": {
-  "dane": 5441,
-  "generowane": 47,
+  "dane": 5443,
+  "generowane": 45,
   "stroje": 10
  },
  "bledy": {
@@ -27,7 +27,7 @@
   "E11_real_nadpisany": 0,
   "E12_kapitan_nie_dom": 0,
   "E13_sponsor_marka": 0,
-  "E14_barwy_brak": 47
+  "E14_barwy_brak": 45
  },
  "poSzczeblu": {
   "1": {
@@ -76,7 +76,7 @@
   "kolizjaGosc": 9,
   "poleZlewa": 0,
   "brPole": 518,
-  "brBr": 181,
+  "brBr": 183,
   "sedzia": 20,
   "przyklady": [
    "PKO BP Ekstraklasa: Górnik Zabrze – Legia Warszawa: BR/pole",
@@ -128,7 +128,7 @@
   "PiekarniaPiast",
   "GazetaLok"
  ],
- "czasMs": 4735,
+ "czasMs": 4263,
  "przyklady": {
   "E04r_dom_sezon": [
    "Zagłębie Lubin (Małopolska, poz. 1): #d25a31/#111111 vs barwy #009639/#ffffff",
@@ -222,9 +222,6 @@
   "Kluczevia Stargard": [
    "E05r_wyj_prawdziwe: #0b2055 vs #f1b10c"
   ],
-  "Merchel Kolbudy": [
-   "E14_barwy_brak"
-  ],
   "Kluczevia II Stargard": [
    "E05r_wyj_prawdziwe: #0b2055 vs #f1b10c"
   ],
@@ -242,9 +239,6 @@
   ],
   "Cuiavia II Inowrocław": [
    "E05r_wyj_prawdziwe: #0c6c3c vs #2e8a45"
-  ],
-  "JSS Toruń": [
-   "E14_barwy_brak"
   ],
   "Zagłębie II Lubin": [
    "E04r_dom_sezon: #d25a31/#111111 vs barwy #009639/#ffffff"

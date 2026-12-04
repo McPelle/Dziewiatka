@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // STUDIO GRAFICZNE — pętla render → ocena wzrokowa → poprawka → render dla ekranów poza meczem.
 //   node scripts/studio-grafiki/studio.mjs <nazwa_przebiegu> [--url http://localhost:8765/] [--katalog dir] [--dpr 1]
-//        [--tylko menu,kariera] [--klub "Lech Poznań"]
+//        [--tylko menu,kariera,sceny3d] [--klub "Lech Poznań"] [--profil iphone|android|desktop]
+// sceny3d — Rozmowa, Biuro trenera, Konferencja (sceny3d_kroki.mjs) z wywołaniami rysowania i trójkątami na klatkę.
 // Domyślnie serwuje szybki build (scripts/studio-grafiki/szybki.sh → <studio>/szybki) na lokalnym porcie; z --katalog
 // dowolny folder strony (np. build wydania z buduj.sh). Zrzuty: <studio>/<nazwa>/NN_ekran.png + arkusz.png (miniatury).
 import { createRequire } from "node:module";
@@ -24,7 +25,10 @@ if (!url) {
   url = `http://localhost:${port}/`; await new Promise((r) => setTimeout(r, 1200));
 }
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: +arg("--dpr", "1"), isMobile: true, hasTouch: true, locale: "pl-PL" });
+const { PROFILE, licznikRysowania } = await import("../studio-meczu/urzadzenia.mjs");
+const PROF = arg("--profil") ? PROFILE[arg("--profil")] : null; // profil urządzenia (zasady „Platformy”): iphone | android | desktop
+const p = await b.newPage(PROF ? { ...PROF.kontekst, ...(arg("--dpr") ? { deviceScaleFactor: +arg("--dpr") } : {}), locale: "pl-PL" } : { viewport: { width: 390, height: 844 }, deviceScaleFactor: +arg("--dpr", "1"), isMobile: true, hasTouch: true, locale: "pl-PL" });
+await p.addInitScript(licznikRysowania); await p.addInitScript(() => { window.__dzPomiar = true; }); // licznik rysowania + hak __dz (sceny 3D)
 const bledy = []; p.on("pageerror", (e) => bledy.push("pageerror: " + e.message)); p.on("dialog", (d) => d.accept().catch(() => {}));
 let nr = 0; const pliki = [];
 const czekaj = (ms) => p.waitForTimeout(ms);
@@ -71,6 +75,11 @@ if (chce("kariera")) {
   await klik("Transfery", { dokladnie: true }); await przewin("transfery", 2);
   await klik("Więcej", { dokladnie: true }); await przewin("wiecej", 2);
   if (await klik("Stroje", { dokladnie: true })) { await czekaj(1500); await przewin("stroje", 2); }
+}
+if (TYLKO?.has("sceny3d")) { // sceny 3D poza meczem — tylko na żądanie (dłuższe: przeładowanie strony)
+  const { krokiScen3d } = await import("./sceny3d_kroki.mjs");
+  const pom = await krokiScen3d(p, { zrzut: (n) => zrzut(n) });
+  fs.writeFileSync(path.join(WY, "sceny3d.json"), JSON.stringify(pom, null, 1));
 }
 // arkusz miniatur do szybkiej oceny wzrokowej (6 w rzędzie)
 const kol = 6, sz = 195, wy = 422;
