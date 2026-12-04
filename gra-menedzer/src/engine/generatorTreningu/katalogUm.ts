@@ -2,7 +2,7 @@
 // osobowość i cechy ukryte, słabsza noga, podatność na kontuzje) ma tu swoje ćwiczenia (metodyka szkolenia: gry
 // zadaniowe, ćwiczenia analityczne, trening motoryczny, praca z psychologiem), tempo (cechy charakteru zmieniają się
 // powoli) i rodziny ćwiczeń drużynowych, które ją rozwijają. Moduł CZYSTY (dane + pomocnicze) — bez stanu gry.
-import { DEF_UM, GRUPY_WIDOCZNE, KLUCZE_UKRYTE, type KluczUm } from "../umiejetnosci";
+import { DEF_UM, GRUPY_WIDOCZNE, IDX, KLUCZE_UKRYTE, WAGI_POZ, podatnosc99, pozSZaw, rozwinCecheUkryta, rozwinUmiejetnosc, um, type KluczUm } from "../umiejetnosci";
 import type { Zawodnik } from "../types";
 
 /** Cel treningu: umiejętność z karty albo „podatność na kontuzje” (program prewencyjny). */
@@ -104,3 +104,29 @@ export function celNiedostepny(z: Zawodnik, k: CelTreningu): string | null {
 
 /** Krótki opis ćwiczenia celu (raport, UI). */
 export function opisCelu(k: CelTreningu): string { const w = KATALOG[k].cw[0]; return `${w.nazwa.toLowerCase()} — ${w.opis}`; }
+
+/** Wartość celu na karcie (słabsza noga 1–5, podatność 1–99, reszta 1–99). */
+export function wartoscCelu(z: Zawodnik, k: CelTreningu): number { return k === PODAT ? podatnosc99(z) : um(z, k); }
+
+/** Rozwija cel o `d` „punktów umiejętności” (tempo celu uwzględnia wołający). Zwraca faktyczną zmianę na karcie. */
+export function rozwinCel(z: Zawodnik, k: CelTreningu, d: number): number {
+  if (d <= 0) return 0;
+  if (k === PODAT) {
+    const przed = z.podatnosc ?? 1;
+    z.podatnosc = Math.max(0.8, przed - d * 0.0089); // 1 pkt podatności ≈ 0,0089 mnożnika
+    return (z.podatnosc - przed) / 0.0089;
+  }
+  const przed = um(z, k);
+  if (k === "slabN") { rozwinCecheUkryta(z, "slabN", d * 0.09); return um(z, k) - przed; }
+  if (DEF_UM[k].grupa === "ukr") { rozwinCecheUkryta(z, k, d, 99); return um(z, k) - przed; }
+  const wk = WAGI_POZ[pozSZaw(z)][IDX[k]];
+  if (wk > 0) rozwinUmiejetnosc(z, k, d);
+  else if (przed < z.potencjal + 8) rozwinCecheUkryta(z, k, d, 99); // poza OVR pozycji (np. rzuty wolne u stopera) — do pułapu
+  return um(z, k) - przed;
+}
+
+/** Czy fokus na umiejętność dotyczy zawodnika (bramkarskie — bramkarze; techniczne — gracze z pola). */
+export function fokusDotyczy(z: Zawodnik, k: CelTreningu): boolean {
+  if (celNiedostepny(z, k)) return false;
+  return !(z.poz === "BR" && grupaCelu(k) === "tech");
+}

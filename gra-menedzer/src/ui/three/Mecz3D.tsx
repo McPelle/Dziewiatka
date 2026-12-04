@@ -44,6 +44,7 @@ import { DL, SZ, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zu
 import { kartkiSztabuTeraz, oprawaMeczuLive, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
 import { jestSpiker, spikerDoliczony, spikerFrekwencja, spikerKarny, spikerKoniec, spikerPirotechnika, spikerPowitanie, spikerPrzerwa, spikerZmiana } from "../../engine/spiker";
 import { mow } from "./glos";
+import { blokTeraz, glebokoscZBloku, linieSpalonego, rotacjaZagrania, szerokoscZBloku } from "./silnikSymulacja3d";
 import { charakterBramkarza, postawaStylu, stylGry, type StylGry3D } from "./realizm3d/stylGry";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "./realizm3d/lawkaMeczu3d";
 import { czyEskorta, stworzEskorte, type Eskorta3D } from "./realizm3d/eskorta3d";
@@ -1280,9 +1281,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             // tor zagrania z fizyki: czas lotu wg typu (strzał 26–32 m/s, przerzut po łuku, podanie po ziemi), wysokość końcowa z silnika
             sg.a.copy(pilka.position);
             const d = Math.hypot(sg.b.x - sg.a.x, sg.b.z - sg.a.z), bY = R_PILKI + sg.hk;
-            const T = sg.strzal ? d / (26 + Math.random() * 6) * 1.08 : sg.h > 0.6 ? Math.max(Math.sqrt((8 * sg.h) / 9.81) * 1.05, d / 24) : Math.max(0.45, d / (11 + d * 0.12));
+            // fizyka zagrania z silnika (PunktAkcji.fiz): prędkość strzału, podkręcenie, rotacja górna/wsteczna, knuckleball
+            const fz = sg.p.fiz, rz = rotacjaZagrania(sg.p);
+            const T = sg.strzal ? d / (fz && fz.r === "s" ? Math.max(18, fz.v) : 26 + Math.random() * 6) * 1.08 : sg.h > 0.6 ? Math.max(Math.sqrt((8 * sg.h) / 9.81) * 1.05, d / 24) : Math.max(0.45, d / (11 + d * 0.12));
             sg.dur = Math.max(0.2, T);
-            sg.zag = zagraj(sg.a, _pT.set(sg.b.x, bY, sg.b.z), sg.dur, sg.h, sg.strzal || sg.h > 0.6 ? sg.krec : 0, fiz);
+            sg.zag = fz ? zagraj(sg.a, _pT.set(sg.b.x, bY, sg.b.z), sg.dur, sg.h, 0, fiz, { wPion: rz.krec, gorna: sg.h > 0.3 || sg.strzal ? rz.gorna : 0, knuckle: fz.r === "s" && !fz.k && !fz.t })
+              : zagraj(sg.a, _pT.set(sg.b.x, bY, sg.b.z), sg.dur, sg.h, sg.strzal || sg.h > 0.6 ? sg.krec : 0, fiz);
           }
           if (sg.prow && !sg.zag) { const d = Math.hypot(sg.b.x - sg.a.x, sg.b.z - sg.a.z); sg.dur = Math.max(0.6, d / 5.4); }
           const prev = tmp2.copy(pilka.position);
@@ -1466,6 +1470,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           const zesp = u.sd === "dom" ? m.dom : m.gosc;
           const wys = zesp.nastawienie === "ofensywne" ? 5 : zesp.nastawienie === "obronne" ? -4 : zesp.nastawienie === "autobus" ? -8 : 0;
           let d = u.d * 0.62 + 6 + wys + (atakuje === u.sd ? 10 : 0) + (prog - 50) * 0.42, l = u.l + (lat - 50) * 0.33;
+          // blok drużyny z silnika (m.blok — linia obrony, pierwsza linia pressingu, szerokość): w obronie zespół ustawia się wg bloku
+          { const bl = blokTeraz(m, u.sd); if (bl && atakuje !== u.sd && !u.br) { d = glebokoscZBloku(u.d, bl, 0) + (prog - 50) * 0.18; l = szerokoscZBloku(u.l, bl, lat, 0); } }
           if (u.br) { // bramkarz: krok za piłką wzdłuż linii (kąt), wyjście przy piłce w polu karnym
             d = 2 + (prog > 84 ? 0 : 0) + Math.max(0, (100 - prog) < 18 && Math.abs(lat - 50) < 22 ? (18 - (100 - prog)) * 0 : 0);
             const blisko = 100 - (u.sd === "dom" ? 100 - xE : xE); void blisko;

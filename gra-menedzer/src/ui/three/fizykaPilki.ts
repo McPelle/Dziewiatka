@@ -64,10 +64,15 @@ function symuluj(p0: THREE.Vector3, v0: THREE.Vector3, w0: THREE.Vector3, T: num
  * Zagranie celowane: z `a` do `b` (b.y = wysokość piłki na końcu) w czasie T, z łukiem (h = wysokość szczytu nad prostą)
  * i podkręceniem (krec: −1/0/1, w bok). Metoda strzałów: 6 iteracji korekty prędkości startowej.
  */
-export function zagraj(a: THREE.Vector3, b: THREE.Vector3, T: number, h: number, krec: number, f: ParametryFizyki): Zagranie {
+export function zagraj(a: THREE.Vector3, b: THREE.Vector3, T: number, h: number, krec: number, f: ParametryFizyki,
+  /** rotacja z silnika (silnikSymulacja3d.rotacjaZagrania): wPion — rad/s wokół osi pionowej (zastępuje krec), gorna — + górna / − wsteczna
+   *  (rad/s, oś pozioma prostopadła do lotu), knuckle — strzał bez rotacji: nieregularne „pływanie” piłki w locie */
+  rot?: { wPion?: number; gorna?: number; knuckle?: boolean }): Zagranie {
   const d = new THREE.Vector3().subVectors(b, a), dh = Math.hypot(d.x, d.z);
   const w0 = new THREE.Vector3();
-  if (krec && dh > 1) { w0.set(0, krec * Math.min(45, 10 + dh * 1.2), 0); } // oś pionowa → łuk w bok
+  if (rot?.wPion != null && dh > 1) w0.set(0, rot.wPion, 0);
+  else if (krec && dh > 1) { w0.set(0, krec * Math.min(45, 10 + dh * 1.2), 0); } // oś pionowa → łuk w bok
+  if (rot?.gorna && dh > 1) { const ox = -d.z / dh, oz = d.x / dh; w0.x += ox * rot.gorna; w0.z += oz * rot.gorna; } // ŷ × kierunek: + górna (piłka nurkuje), − wsteczna (wisi)
   // pierwsze przybliżenie: parabola przez szczyt h
   const v0 = new THREE.Vector3(d.x / T, 0, d.z / T);
   const naZiemi = h < 0.3 && b.y <= R_PILKI + 0.05 && a.y <= R_PILKI + 0.05;
@@ -82,6 +87,11 @@ export function zagraj(a: THREE.Vector3, b: THREE.Vector3, T: number, h: number,
   }
   const pts: number[] = [];
   const kon = symuluj(a, v0, w0, T, f, pts);
+  if (rot?.knuckle && dh > 8) { // knuckleball: boczne i pionowe drgania rosnące z dystansem, punkt końcowy bez zmian (sin(πu) = 0 na końcach)
+    const n = pts.length / 3, ox = -d.z / dh, oz = d.x / dh, A = Math.min(0.55, dh * 0.018), fz = 1.3 + Math.random() * 0.8, ph = Math.random() * 6.28;
+    for (let i = 0; i < n; i++) { const u = i / Math.max(1, n - 1), o = Math.sin(Math.PI * u) * u * A * Math.sin(u * fz * 2 * Math.PI + ph);
+      pts[i * 3] += ox * o; pts[i * 3 + 2] += oz * o; pts[i * 3 + 1] += Math.sin(Math.PI * u) * u * A * 0.4 * Math.sin(u * fz * 3 * Math.PI + ph * 1.7); }
+  }
   return { tor: new Float32Array(pts), n: pts.length / 3, T, vKon: kon.v.clone(), wStart: w0 };
 }
 /** Pozycja na torze w chwili t (interpolacja). */
