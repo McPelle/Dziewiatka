@@ -1,11 +1,11 @@
-Stan: 2026-12-04 04:41
+Stan: 2026-12-04 04:48
 Klubów w grze: 5498
 Z prawdziwym otoczeniem (OSM): 5424 (własne dane: 5323; rezerwy na obiekcie pierwszej drużyny: 101)
-Z układem obiektu (OSM): 4733 (kształty trybun: 1128, wpisy obiektów: 4733)
-Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 278
+Z układem obiektu (OSM): 4737 (kształty trybun: 1131, wpisy obiektów: 4737)
+Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 274
 Rozmiar danych otoczenia: 12.57 MB (base64)
 
-Sposób lokalizacji: adres: 2893, obiekt: 762, nazwa_osm: 305, boisko_miejscowosci: 245, obiekt2: 227, miejscowosc_bez_boiska: 221, adres_boisko: 220, adres2: 141, rezerwy: 102, miejscowosc2: 62, boisko_miejscowosci_wybor: 44, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 11, klub: 8, ulica_bez_boiska: 8, miejscowosc_adresu_osm: 7, ulica_osm: 4, adres_miejscowosc: 3, boisko_pelnowymiarowe: 3, miejscowosc_adresu_bez_boiska: 3, wspolny_obiekt: 2, rezerwy_obiekt_klubu: 1
+Sposób lokalizacji: adres: 2875, obiekt: 761, nazwa_osm: 304, boisko_miejscowosci: 245, obiekt2: 227, adres_boisko: 219, miejscowosc_bez_boiska: 217, adres2: 141, rezerwy: 102, miejscowosc2: 62, boisko_miejscowosci_wybor: 44, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, miejscowosc: 25, boisko_pelnowymiarowe: 24, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 11, klub: 8, ulica_bez_boiska: 8, miejscowosc_adresu_osm: 7, ulica_osm: 4, boisko_obok_profilu: 4, adres_miejscowosc: 3, miejscowosc_adresu_bez_boiska: 3, wspolny_obiekt: 2, rezerwy_obiekt_klubu: 1
 
 województwo             kluby  otoczenie   układ   brak
 dolnośląskie              604        601     573      3
@@ -13,7 +13,7 @@ kujawsko-pomorskie        203        199     184      4
 lubelskie                 256        250     210      6
 lubuskie                  231        230     189      1
 mazowieckie               465        461     420      4
-małopolskie               665        643     488     22
+małopolskie               665        643     492     22
 opolskie                  269        267     242      2
 podkarpackie              544        539     445      5
 podlaskie                  76         75      64      1
@@ -34,10 +34,10 @@ szczebel                kluby  otoczenie   układ   brak
 6                         682        678     619      4
 7                        1479       1460    1311     19
 8                        2131       2096    1759     35
-9                         774        759     634     15
+9                         774        759     638     15
 10                         31         31      29      0
 
-Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (278):
+Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (274):
   miejscowosc_bez_boiska: ATP Binczarowa
   miejscowosc_bez_boiska: Akcja II Jastrzębia
   miejscowosc_bez_boiska: Akcja Jastrzębia
@@ -98,7 +98,6 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (278):
   miejscowosc_bez_boiska: Grom Grzechynia
   miejscowosc_bez_boiska: Grom Kleszczewo
   miejscowosc_bez_boiska: Grom Sufczyn
-  miejscowosc_bez_boiska: Gród Grodzisko
   miejscowosc_bez_boiska: Górnik Wierzbinek
   miejscowosc_bez_boiska: Górzanka Nawojowa Góra
   miejscowosc_bez_boiska: Hart Tęgoborze
@@ -226,7 +225,6 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (278):
   ulica_bez_boiska: Polonia Kiełcz
   miejscowosc_bez_boiska: Polonia Kłyż
   adres_bez_boiska: Powiśle Bolesław
-  miejscowosc_bez_boiska: Promień Mikluszowice
   miejscowosc_bez_boiska: Promień Przeginia
   rezerwy: Przeciszovia II Przeciszów
   miejscowosc_bez_boiska: Przeciszovia Przeciszów
@@ -294,10 +292,8 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (278):
   miejscowosc_bez_boiska: Wicher Cieszewo
   adres_bez_boiska: Wicher Mogilno
   miejscowosc_bez_boiska: Wieniec Gowino
-  miejscowosc_bez_boiska: Wierchy Lasek
   miejscowosc_bez_boiska: Wikliniarz Woźniki
   miejscowosc_bez_boiska: Wilga Golkowice
-  miejscowosc_bez_boiska: Wisła Borusowa
   miejscowosc_bez_boiska: Wisła Łączany
   adres_bez_boiska: Wiślanie Wola Przemykowska
   adres_bez_boiska: Wojownik Wabcz
