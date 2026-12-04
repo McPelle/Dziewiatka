@@ -126,8 +126,20 @@ def main():
                               if (lambda tx: tx and (tx <= tv or tv <= tx) and len("".join(tx & tv)) >= 5)(set(luzny(x).split()))})
                 if len(ids) == 1:
                     wyb = ids[0]; break
+            if not ids and hinty and n in baza:  # tylko kluby pucharów (baza.ts — kraj pewny): człony zgodne przedrostkiem
+                # („Djurgårdens” ↔ „Djurgården”, „Lyon” ⊆ „Olympique Lyon”), każdy człon krótszej nazwy w dłuższej, jednoznacznie w kraju
+                def pasuje(a, b):
+                    ta, tb = [x for x in luzny(a).split() if len(x) >= 4], [x for x in luzny(b).split() if len(x) >= 4]
+                    if not ta or not tb: return False
+                    S, L = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
+                    return all(any(l.startswith(x) or x.startswith(l) for l in L) for x in S)
+                ids = sorted({i for i in kraj_ids.get_all(hinty) for x in [K[i]["n"], *K[i].get("nz", [])] if pasuje(v, x)})
+                if len(ids) == 1:
+                    wyb = ids[0]; stat["baza-człony"] += 1; R[n] = {"id": wyb, "uefa": K[wyb]["n"], "kraj": K[wyb]["kraj"], "przez": "baza-czlony"}; break
             if len(ids) > 1:
                 break
+        if n in R:
+            continue
         if wyb and not hinty and len(zloz(n).replace(" ", "")) <= 4:
             wyb = None  # skrót bez kraju — niepewne
         if wyb:

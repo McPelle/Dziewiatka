@@ -44,6 +44,8 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
   const jestNoc = plan.wysSt < -4, jestWieczor = !jestNoc && plan.wysSt < 8;
   const swiatlo = swiatloMenu(scena, renderer, plan);
   const ton = { mapping: renderer.toneMapping, ekspozycja: renderer.toneMappingExposure };
+  // doświetlenie „operatorskie”: materiały lekkie (Lambert) bez mapy otoczenia zostawiają ściany po stronie cienia prawie czarne
+  scena.add(new THREE.HemisphereLight(0xfff4e6, 0x3a3f36, jestNoc ? 0.25 : 0.7));
   const widzowie = k.dzien === "meczowy" ? Math.round(klub.pojemnosc * (k.szczebel === "wies" ? 0.15 : 0.3)) : 0;
   const stad = zbudujStadion(s, klub, { noc: jestNoc, wieczor: jestWieczor || k.pora === "zmierzch" || k.pora === "zachod", snieg: k.snieg, deszcz: k.deszcz, widzowie, lekka, budowy: s.budowy });
   // materiały lekkie (Lambert) — jak w tle menu: iPhone przygotowuje je w ułamku sekundy; lampy naświetlaczy zbierane do zapalania
@@ -185,7 +187,7 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
       case "tunel": cam.position.set(Math.sin(t * 0.7) * 0.15, 1.7 + Math.abs(Math.sin(t * 5.5)) * 0.04, sg * lerp(HZ + 6, HZ - 6, g)); cel.set(0, 1.3, -sg * HZ * 0.4); fov = 55; break;
       case "wschod": cam.position.set(-kier.x * R * 0.45, lerp(3, 20, g), -kier.z * R * 0.45); cel.set(kier.x * R, 9, kier.z * R); fov = 48; break;
       case "greenkeeper": { const mx = lerp(-HX + 6, HX - 6, u); cam.position.set(mx - 4 + u * 2, 2.4, zPasa + 11); cel.set(mx + 1.5, 2.6, zPasa - 6); fov = 50; break; } // kosiarka w dolnej części kadru, pod logo
-      case "kibice": cam.position.set(lerp(-12, -4, g), 3.2, zMax + 30); cel.set(4, 3.5, zMax); fov = 52; break; // w tłumie idącym do bram
+      case "kibice": cam.position.set(lerp(-12, -4, g), 5.5, zMax + 32); cel.set(3, 1.4, zMax + 8); fov = 52; break; // nad tłumem idącym do bram
       case "pustePoMeczu": cam.position.set(lerp(6, -6, g), lerp(2, 17, g), -sg * HZ * 0.55); cel.set(0, lerp(5, 3, g), glowna.z); fov = 52; break;
       case "jupitery": cam.position.set(HX * 0.55 - u * 6, 1.8, HZ * 0.75); cel.copy(pierwszaLampa).lerp(new THREE.Vector3(0, 2, 0), gladko(Math.max(0, (u - 0.55) / 0.45))); fov = 55; break;
       case "wiata": cam.position.set(lerp(-15, -9, g), 1.9, zWiaty + 12); cel.set(lerp(-2, 2, g), 1.5, zWiaty - 1); fov = 48; break; // od strony boiska: wiata, ławki, płot i drzewa
