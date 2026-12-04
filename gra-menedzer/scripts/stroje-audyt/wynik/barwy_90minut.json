@@ -1482,5 +1482,61 @@
   ],
   "slowa": "zielono-czerwone",
   "strona": "90minut.pl: Jedność 32 II Przyszowice — http://www.90minut.pl/skarb.php?id_klub=5237&id_sezon=109"
+ },
+ "Pogoń II Skotniki": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe",
+  "strona": "90minut.pl: Pogoń Skotniki (Kraków) — http://www.90minut.pl/skarb.php?id_klub=1440&id_sezon=109"
+ },
+ "Kolejarz/Prokocim II Kraków": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-biało-czerwone",
+  "strona": "90minut.pl: Prokocim Kraków — http://www.90minut.pl/skarb.php?id_klub=1491&id_sezon=109"
+ },
+ "Nadwiślan II Kraków": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Nadwiślan Kraków — http://www.90minut.pl/skarb.php?id_klub=3584&id_sezon=109"
+ },
+ "Hejnał II Kęty": {
+  "barwy": [
+   "#6a2c91",
+   "#ffffff"
+  ],
+  "slowa": "biało-fioletowe",
+  "strona": "90minut.pl: Hejnał Kęty — http://www.90minut.pl/skarb.php?id_klub=117&id_sezon=109"
+ },
+ "Przeciszovia II Przeciszów": {
+  "barwy": [
+   "#1b8a3a",
+   "#d7141a"
+  ],
+  "slowa": "zielono-czerwone",
+  "strona": "90minut.pl: Przeciszovia Przeciszów — http://www.90minut.pl/skarb.php?id_klub=4649&id_sezon=109"
+ },
+ "Tuchovia II Tuchów/Biała Lubaszowa": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Tuchovia Tuchów — http://www.90minut.pl/skarb.php?id_klub=1701&id_sezon=109"
+ },
+ "LKS II Szynwałd": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: LKS Szynwałd — http://www.90minut.pl/skarb.php?id_klub=4627&id_sezon=109"
  }
 }
