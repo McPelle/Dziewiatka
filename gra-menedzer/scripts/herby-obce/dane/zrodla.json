@@ -355,7 +355,8 @@
 "nazwy": [
 "Reggiana",
 "AC Reggiana 1919",
-"A.C. Reggiana 1919"
+"A.C. Reggiana 1919",
+"AC Reggiana"
 ]
 },
 "obcy-ac-taipei-logo": {
@@ -533,7 +534,8 @@
 ],
 "nazwy": [
 "AD Alcorcón",
-"AD Alcorcón U19"
+"AD Alcorcón U19",
+"AD Alcorcón B"
 ]
 },
 "obcy-ad-ceuta-fc-logo": {
@@ -582,7 +584,8 @@
 "Q352270"
 ],
 "nazwy": [
-"Adanaspor"
+"Adanaspor",
+"Adanaspor Kulübü"
 ]
 },
 "obcy-adc-juan-pablo-ii-college": {
@@ -914,7 +917,8 @@
 ],
 "nazwy": [
 "Al-Ahli Tripoli",
-"Al Ahli Tripoli"
+"Al Ahli Tripoli",
+"Al Ahli"
 ]
 },
 "obcy-al-ahli-wad-madani-logo": {
@@ -964,7 +968,8 @@
 ],
 "nazwy": [
 "Al Ahly",
-"Al-Ahly"
+"Al-Ahly",
+"Al-Ahly Kair"
 ]
 },
 "obcy-al-ain-fc-logo": {
@@ -1297,7 +1302,8 @@
 ],
 "nazwy": [
 "Al Ittihad",
-"Al Ittihad Alexandria Club"
+"Al Ittihad Alexandria Club",
+"Al-Ittihad Aleksandria"
 ]
 },
 "obcy-al-ittihad-club-jeddah-logo": {
@@ -1482,7 +1488,8 @@
 "Q2027718"
 ],
 "nazwy": [
-"Al-Khaleej"
+"Al-Khaleej",
+"Khaleej FC"
 ]
 },
 "obcy-al-kholood-club-logo": {
@@ -1650,7 +1657,8 @@
 ],
 "nazwy": [
 "Al-Muharraq",
-"Al-Muharraq SC"
+"Al-Muharraq SC",
+"Al-Muharraq Sports Club"
 ]
 },
 "obcy-al-mussanah-club-logo": {
@@ -2539,7 +2547,8 @@
 "nazwy": [
 "Amiens",
 "Amiens SC",
-"Amiens SC II"
+"Amiens SC II",
+"Amiens SC B"
 ]
 },
 "obcy-amman-fc-logo": {
@@ -2606,7 +2615,8 @@
 "Angers",
 "Angers SCO",
 "Angers II",
-"Angers SCO II"
+"Angers SCO II",
+"Angers SCO B"
 ]
 },
 "obcy-angkor-tiger-fc-logo": {
@@ -2657,7 +2667,8 @@
 ],
 "nazwy": [
 "Ankaragücü",
-"MKE Ankaragücü"
+"MKE Ankaragücü",
+"MKE Ankaragücü SK"
 ]
 },
 "obcy-antalyaspor-logo": {
@@ -2673,7 +2684,9 @@
 "Q43710"
 ],
 "nazwy": [
-"Antalyaspor"
+"Antalyaspor",
+"Antalyaspor Kulübü",
+"Antalyaspor B"
 ]
 },
 "obcy-antigua-gfc-logo": {
@@ -2854,7 +2867,8 @@
 ],
 "nazwy": [
 "Arenas",
-"Arenas Club de Getxo"
+"Arenas Club de Getxo",
+"Arenas Getxo"
 ]
 },
 "obcy-armee-patriotique-rwandaise-fc-logo": {
@@ -2888,7 +2902,8 @@
 ],
 "nazwy": [
 "Arminia Bielefeld",
-"Arminia Bielefeld II"
+"Arminia Bielefeld II",
+"DSC Arminia Bielefeld"
 ]
 },
 "obcy-arnett-gardens-f-c-logo": {
@@ -3315,7 +3330,8 @@
 "Q852266"
 ],
 "nazwy": [
-"ASEC Mimosas"
+"ASEC Mimosas",
+"ASEC Mimosas (Abidżan)"
 ]
 },
 "obcy-asfa-yennenga-logo": {
@@ -3480,7 +3496,8 @@
 ],
 "nazwy": [
 "Assyriska",
-"Assyriska Föreningen"
+"Assyriska Föreningen",
+"Assyriska FF"
 ]
 },
 "obcy-atherton-collieries-a-f-c-logo": {
@@ -4040,7 +4057,8 @@
 ],
 "nazwy": [
 "Bali United",
-"Bali United F.C."
+"Bali United F.C.",
+"Bali United Pusam"
 ]
 },
 "obcy-ballinamallard-united": {
@@ -4203,7 +4221,8 @@
 ],
 "nazwy": [
 "Barnet",
-"Barnet F.C."
+"Barnet F.C.",
+"Barnet FC"
 ]
 },
 "obcy-barracas-central-logo": {
@@ -4881,7 +4900,8 @@
 "nazwy": [
 "Botafogo",
 "Botafogo de Futebol e Regatas",
-"Botafogo F.R."
+"Botafogo F.R.",
+"Botafogo FR"
 ]
 },
 "obcy-botswana-police-xi-sc-logo": {
@@ -5340,7 +5360,8 @@
 "nazwy": [
 "Nacional",
 "C.D. Nacional",
-"CD Nacional"
+"CD Nacional",
+"CD Nacional (Funchal)"
 ]
 },
 "obcy-c-d-san-antonio-bulo-bulo": {
@@ -5529,7 +5550,8 @@
 ],
 "nazwy": [
 "Cagliari",
-"Cagliari Calcio"
+"Cagliari Calcio",
+"Cagliari Primavera"
 ]
 },
 "obcy-cahcmc-logo-2025": {
@@ -5546,7 +5568,8 @@
 ],
 "nazwy": [
 "Cong An HCMC",
-"Ho Chi Minh City FC"
+"Ho Chi Minh City FC",
+"Thành phố Hồ Chí Minh FC"
 ]
 },
 "obcy-cahn-fc-logo": {
@@ -5844,7 +5867,8 @@
 "nazwy": [
 "Casa Pia A.C.",
 "Casa Pia",
-"Casa Pia Atlético Clube"
+"Casa Pia Atlético Clube",
+"Casa Pia AC"
 ]
 },
 "obcy-casric-stars-f-c-logo": {
@@ -5928,7 +5952,8 @@
 ],
 "nazwy": [
 "Çaykur Rizespor",
-"Rizespor"
+"Rizespor",
+"Çaykur Rizespor Kulübü"
 ]
 },
 "obcy-cayon-rockets-logo": {
@@ -6489,7 +6514,8 @@
 "Q5010948"
 ],
 "nazwy": [
-"Trival Valderas"
+"Trival Valderas",
+"CF Trival Valderas Alcorcón"
 ]
 },
 "obcy-chainat-hornbill-2017": {
@@ -6538,7 +6564,9 @@
 ],
 "nazwy": [
 "Chamois Niortais",
-"Chamois Niortais F.C."
+"Chamois Niortais F.C.",
+"Chamois Niortais FC",
+"Chamois Niortais FC B"
 ]
 },
 "obcy-champasak-avenir": {
@@ -7035,7 +7063,8 @@
 "Q1102942"
 ],
 "nazwy": [
-"Always Ready"
+"Always Ready",
+"Always Ready La Paz"
 ]
 },
 "obcy-club-america-crest": {
@@ -7562,7 +7591,8 @@
 ],
 "nazwy": [
 "USMP",
-"Club Deportivo Universidad de San Martín de Porres"
+"Club Deportivo Universidad de San Martín de Porres",
+"Universidad San Martín Lima"
 ]
 },
 "obcy-clube-atletico-mineiro-logo": {
@@ -7615,7 +7645,8 @@
 "Q2749186"
 ],
 "nazwy": [
-"Oriental"
+"Oriental",
+"Clube Oriental de Lisboa"
 ]
 },
 "obcy-clube-recreativo-da-caala": {
@@ -8656,7 +8687,8 @@
 ],
 "nazwy": [
 "Deportivo Táchira",
-"Deportivo Táchira F.C."
+"Deportivo Táchira F.C.",
+"Deportivo Táchira San Cristóbal"
 ]
 },
 "obcy-deren-fc-logo": {
@@ -8839,7 +8871,9 @@
 ],
 "nazwy": [
 "Dijon",
-"Dijon FCO"
+"Dijon FCO",
+"Dijon Football Côte-d'Or",
+"Dijon FCO B"
 ]
 },
 "obcy-diriangen-fc-logo": {
@@ -9133,7 +9167,8 @@
 ],
 "nazwy": [
 "Dumbarton",
-"Dumbarton F.C."
+"Dumbarton F.C.",
+"Dumbarton FC"
 ]
 },
 "obcy-durban-city-fc": {
@@ -9166,7 +9201,8 @@
 ],
 "nazwy": [
 "Dynamo Dresden",
-"Dynamo Drezno"
+"Dynamo Drezno",
+"SG Dynamo Dresden"
 ]
 },
 "obcy-dynamo-malzenice": {
@@ -9565,7 +9601,8 @@
 ],
 "nazwy": [
 "Universidad de Chile",
-"Club Universidad de Chile"
+"Club Universidad de Chile",
+"Universidad de Chile Santiago de Chile"
 ]
 },
 "obcy-emblema-oficial-del-club-atletico-huracan": {
@@ -9695,7 +9732,8 @@
 ],
 "nazwy": [
 "Envigado",
-"Envigado F.C."
+"Envigado F.C.",
+"Envigado FC"
 ]
 },
 "obcy-enyimba-international-f-c-logo": {
@@ -10125,7 +10163,8 @@
 "Q719719"
 ],
 "nazwy": [
-"Palestino"
+"Palestino",
+"CD Palestino (Santiago de Chile)"
 ]
 },
 "obcy-escudo-paysandu-fc": {
@@ -10193,7 +10232,8 @@
 ],
 "nazwy": [
 "UCV",
-"Club Deportivo Universidad César Vallejo"
+"Club Deportivo Universidad César Vallejo",
+"Universidad César Vallejo Trujillo"
 ]
 },
 "obcy-escudo-union-la-calera": {
@@ -10312,7 +10352,8 @@
 ],
 "nazwy": [
 "Esteghlal",
-"Esteghlal F.C."
+"Esteghlal F.C.",
+"Esteghlal Teheran"
 ]
 },
 "obcy-estudiantes-de-la-plata-crest-2025-cropped": {
@@ -10496,7 +10537,8 @@
 "nazwy": [
 "Alverca",
 "F.C. Alverca",
-"FC Alverca"
+"FC Alverca",
+"FC Alverca B"
 ]
 },
 "obcy-f-c-chanthabouly": {
@@ -10861,7 +10903,8 @@
 "nazwy": [
 "Annecy",
 "Annecy U19",
-"FC Annecy"
+"FC Annecy",
+"Annecy FC"
 ]
 },
 "obcy-fc-arzignano-valchiampo-crest": {
@@ -11009,7 +11052,8 @@
 ],
 "nazwy": [
 "BKMA Yerevan",
-"FC BKMA Yerevan"
+"FC BKMA Yerevan",
+"BKMA Erywań"
 ]
 },
 "obcy-fc-borgo-logo": {
@@ -11717,7 +11761,8 @@
 "nazwy": [
 "Košice",
 "FC Košice (2018)",
-"FC Kosice"
+"FC Kosice",
+"FC Košice"
 ]
 },
 "obcy-fc-ktp-logo": {
@@ -12268,7 +12313,8 @@
 "nazwy": [
 "Sochaux",
 "FC Sochaux-Montbéliard",
-"FC Sochaux-Montbéliard II"
+"FC Sochaux-Montbéliard II",
+"FC Sochaux"
 ]
 },
 "obcy-fc-sorkh-poshan-logo": {
@@ -12518,7 +12564,8 @@
 "Q74112200"
 ],
 "nazwy": [
-"FC Van"
+"FC Van",
+"Wan Czarencawan"
 ]
 },
 "obcy-fc-villa-clara": {
@@ -12586,7 +12633,8 @@
 ],
 "nazwy": [
 "Wil",
-"FC Wil"
+"FC Wil",
+"FC Wil II"
 ]
 },
 "obcy-fc-winterthur-logo": {
@@ -12603,7 +12651,8 @@
 ],
 "nazwy": [
 "Winterthur",
-"FC Winterthur"
+"FC Winterthur",
+"FC Winterthur II"
 ]
 },
 "obcy-fc-yelimay-logo": {
@@ -12755,7 +12804,8 @@
 ],
 "nazwy": [
 "Dender",
-"F.C.V. Dender E.H."
+"F.C.V. Dender E.H.",
+"FCV Dender EH"
 ]
 },
 "obcy-fcw-wappen-neu": {
@@ -12919,7 +12969,8 @@
 ],
 "nazwy": [
 "Mačva",
-"FK Mačva Šabac"
+"FK Mačva Šabac",
+"FK Mačva (Šabac)"
 ]
 },
 "obcy-fk-metalac-gornji-milanovac-crest": {
@@ -13092,7 +13143,8 @@
 ],
 "nazwy": [
 "Zemun",
-"FK Zemun"
+"FK Zemun",
+"FK Zemun Belgrad"
 ]
 },
 "obcy-fk-zvijezda-09-logo": {
@@ -13277,7 +13329,8 @@
 ],
 "nazwy": [
 "Fortaleza",
-"Fortaleza C.E.I.F."
+"Fortaleza C.E.I.F.",
+"Fortaleza FC"
 ]
 },
 "obcy-fortis-fc-ltd": {
@@ -13691,7 +13744,8 @@
 "Q1543501"
 ],
 "nazwy": [
-"Giresunspor"
+"Giresunspor",
+"Giresunspor Kulübü"
 ]
 },
 "obcy-glenfield-rovers": {
@@ -13955,7 +14009,8 @@
 ],
 "nazwy": [
 "Guadalajara",
-"C.D. Guadalajara Academy"
+"C.D. Guadalajara Academy",
+"Chivas de Guadalajara"
 ]
 },
 "obcy-guadalupe-fc-badge": {
@@ -14291,7 +14346,8 @@
 "Q2347701"
 ],
 "nazwy": [
-"Hapoel Ra'anana"
+"Hapoel Ra'anana",
+"Hapoel Ra’ananna"
 ]
 },
 "obcy-harbour-view-f-c": {
@@ -14375,7 +14431,8 @@
 ],
 "nazwy": [
 "Hartlepool United",
-"Hartlepool United F.C."
+"Hartlepool United F.C.",
+"Hartlepool United FC"
 ]
 },
 "obcy-hassleholms-if": {
@@ -14734,7 +14791,8 @@
 "Q586787"
 ],
 "nazwy": [
-"Hokkaido Consadole Sapporo"
+"Hokkaido Consadole Sapporo",
+"Consadole Sapporo"
 ]
 },
 "obcy-holstein-kiel-logo": {
@@ -15227,7 +15285,8 @@
 ],
 "nazwy": [
 "Iğdır",
-"Iğdır F.K."
+"Iğdır F.K.",
+"Iğdır FK"
 ]
 },
 "obcy-ijsselmeervogels-logo": {
@@ -15675,7 +15734,8 @@
 "nazwy": [
 "Istres",
 "FC Istres",
-"Istres FC"
+"Istres FC",
+"FC Istres Ouest Provence"
 ]
 },
 "obcy-ittihad-club-tripoli-logo": {
@@ -15914,7 +15974,8 @@
 "Johor Darul Ta'zim IV",
 "Johor Darul Ta'zim III",
 "Johor Darul Ta'zim F.C.",
-"Johor Darul Ta'zim II F.C."
+"Johor Darul Ta'zim II F.C.",
+"Johor Darul Takzim II F.C."
 ]
 },
 "obcy-jordan-knights-fc-logo": {
@@ -16209,7 +16270,8 @@
 ],
 "nazwy": [
 "Kano Pillars",
-"Kano Pillars F.C."
+"Kano Pillars F.C.",
+"Kano Pillars FC"
 ]
 },
 "obcy-kansanshi-dynamos-f-c-logo": {
@@ -16342,7 +16404,8 @@
 "Karmiotissa FC",
 "Karmiotissa",
 "Karmiotissa Pano Polemidia",
-"Karmiotissa Polemidion FC"
+"Karmiotissa Polemidion FC",
+"Karmiótissa Páno Polemidión"
 ]
 },
 "obcy-kashima-antlers": {
@@ -17069,7 +17132,8 @@
 ],
 "nazwy": [
 "Le Mans",
-"Le Mans FC"
+"Le Mans FC",
+"Le Mans FC B"
 ]
 },
 "obcy-le-puy-en-velay-fc-crest": {
@@ -17251,7 +17315,8 @@
 ],
 "nazwy": [
 "Leyton Orient",
-"Leyton Orient F.C."
+"Leyton Orient F.C.",
+"Leyton Orient FC"
 ]
 },
 "obcy-liaoning-tieren-f-c": {
@@ -17546,7 +17611,8 @@
 "Q18001655"
 ],
 "nazwy": [
-"Francs Borains"
+"Francs Borains",
+"Royal Francs Borains"
 ]
 },
 "obcy-logo-gks-jastrzebie": {
@@ -17562,7 +17628,8 @@
 "Q2490918"
 ],
 "nazwy": [
-"GKS Jastrzębie (Jastrzębie Zdrój)"
+"GKS Jastrzębie (Jastrzębie Zdrój)",
+"GKS Jastrzębie"
 ]
 },
 "obcy-logo-hapoel-positive": {
@@ -17852,7 +17919,8 @@
 ],
 "nazwy": [
 "Krasava Ypsonas",
-"Krasava ENY Ypsonas FC"
+"Krasava ENY Ypsonas FC",
+"Freedom 24 EN Ipsonas"
 ]
 },
 "obcy-logo-of-krc-mechelen": {
@@ -18017,7 +18085,8 @@
 ],
 "nazwy": [
 "Universitario",
-"Club Universitario de Deportes"
+"Club Universitario de Deportes",
+"Universitario Lima"
 ]
 },
 "obcy-logo-papua-football-academy": {
@@ -19079,7 +19148,8 @@
 "Q2037347"
 ],
 "nazwy": [
-"MFA Mukachevo"
+"MFA Mukachevo",
+"MFA Munkacs Mukacheve"
 ]
 },
 "obcy-mfc-melaka-fc": {
@@ -19111,7 +19181,8 @@
 "Q1881407"
 ],
 "nazwy": [
-"MFK Karviná"
+"MFK Karviná",
+"MFK Karviná B"
 ]
 },
 "obcy-mfk-skalica-logo": {
@@ -19593,7 +19664,8 @@
 "Q1044640"
 ],
 "nazwy": [
-"MC Alger"
+"MC Alger",
+"MC Algier"
 ]
 },
 "obcy-moulton-fc-logo": {
@@ -19692,7 +19764,9 @@
 "Q1389025"
 ],
 "nazwy": [
-"Púchov"
+"Púchov",
+"FK Púchov",
+"MŠK Púchov"
 ]
 },
 "obcy-msv-duisburg-new": {
@@ -21780,7 +21854,8 @@
 "nazwy": [
 "Paris FC",
 "Paris F.C.",
-"Paris FC II"
+"Paris FC II",
+"Paris FC B"
 ]
 },
 "obcy-paro-fc": {
@@ -21847,7 +21922,8 @@
 ],
 "nazwy": [
 "Paykan",
-"Paykan F.C."
+"Paykan F.C.",
+"Pajkan Teheran"
 ]
 },
 "obcy-pdrm-fa-football-team": {
@@ -22057,7 +22133,8 @@
 ],
 "nazwy": [
 "Peterborough United",
-"Peterborough United F.C."
+"Peterborough United F.C.",
+"Peterborough United FC"
 ]
 },
 "obcy-petonefc": {
@@ -22153,7 +22230,8 @@
 "nazwy": [
 "Septemvri Sofia",
 "PFC Septemvri Sofia",
-"FC Septemvri Sofia"
+"FC Septemvri Sofia",
+"Septemwri Sofia"
 ]
 },
 "obcy-phc-zebras-2": {
@@ -22448,7 +22526,8 @@
 ],
 "nazwy": [
 "Port Vale",
-"Port Vale F.C."
+"Port Vale F.C.",
+"Port Vale FC"
 ]
 },
 "obcy-portland-hearts-of-pine-logo": {
@@ -22926,7 +23005,8 @@
 "nazwy": [
 "Queens Park Rangers",
 "Queen's Park Rangers",
-"Queens Park Rangers F.C."
+"Queens Park Rangers F.C.",
+"Queens Park Rangers FC"
 ]
 },
 "obcy-queensland-lions-logo": {
@@ -23305,7 +23385,8 @@
 ],
 "nazwy": [
 "Real de Banjul",
-"Real de Banjul FC"
+"Real de Banjul FC",
+"Real Bandżul"
 ]
 },
 "obcy-real-hope-fa": {
@@ -23371,7 +23452,8 @@
 "Q3106966"
 ],
 "nazwy": [
-"Real Sport Clube"
+"Real Sport Clube",
+"Real SC"
 ]
 },
 "obcy-real-sporting-de-gijon": {
@@ -23411,7 +23493,8 @@
 "Real Valladolid",
 "Valladolid",
 "Real Valladolid B",
-"Real Valladolid Promesas"
+"Real Valladolid Promesas",
+"Valladolid B"
 ]
 },
 "obcy-rebels-fc": {
@@ -23624,7 +23707,8 @@
 "nazwy": [
 "Rimini",
 "Rimini FC 1912",
-"Rimini F.C. 1912"
+"Rimini F.C. 1912",
+"Rimini FC"
 ]
 },
 "obcy-rimyongsu-sports-group": {
@@ -23758,7 +23842,8 @@
 ],
 "nazwy": [
 "Rodez",
-"Rodez AF"
+"Rodez AF",
+"Rodez Aveyron Football"
 ]
 },
 "obcy-rodos-fc-2026-logo": {
@@ -23807,7 +23892,8 @@
 "Q318307"
 ],
 "nazwy": [
-"Rosario Central"
+"Rosario Central",
+"CA Rosario Central"
 ]
 },
 "obcy-roslyn-wakari-logo": {
@@ -23975,7 +24061,8 @@
 "nazwy": [
 "Rukh Lviv",
 "FC Rukh Lviv",
-"Ruch Lwów"
+"Ruch Lwów",
+"Ruch Winniki"
 ]
 },
 "obcy-rwdm-brussels-logo": {
@@ -24423,7 +24510,8 @@
 ],
 "nazwy": [
 "Santos Laguna",
-"Santos Laguna Academy"
+"Santos Laguna Academy",
+"Club Santos Laguna"
 ]
 },
 "obcy-sao-paulo-futebol-clube-logo-2022": {
@@ -24457,7 +24545,9 @@
 ],
 "nazwy": [
 "Sarıyer",
-"Sarıyer S.K."
+"Sarıyer S.K.",
+"Sarıyer SK",
+"Sarıyer GK"
 ]
 },
 "obcy-sardarapat-fc-logo": {
@@ -24904,7 +24994,8 @@
 ],
 "nazwy": [
 "Sepahan",
-"Sepahan S.C."
+"Sepahan S.C.",
+"Sepahan Isfahan"
 ]
 },
 "obcy-setra-club": {
@@ -24937,7 +25028,8 @@
 ],
 "nazwy": [
 "SFC Opava",
-"Opava"
+"Opava",
+"Slezský FC Opawa"
 ]
 },
 "obcy-sg-wattenscheid-09-crest": {
@@ -25215,7 +25307,8 @@
 ],
 "nazwy": [
 "Sheffield United",
-"Sheffield United F.C."
+"Sheffield United F.C.",
+"Sheffield United FC"
 ]
 },
 "obcy-sheffield-wednesday-fc-2026-crest": {
@@ -25232,7 +25325,8 @@
 ],
 "nazwy": [
 "Sheffield Wednesday",
-"Sheffield Wednesday F.C."
+"Sheffield Wednesday F.C.",
+"Sheffield Wednesday FC"
 ]
 },
 "obcy-shijiazhuang-gongfu-f-c": {
@@ -25280,7 +25374,8 @@
 "Q3500915"
 ],
 "nazwy": [
-"Shkëndija Tiranë"
+"Shkëndija Tiranë",
+"Studenti ILFK Tirana"
 ]
 },
 "obcy-shrewsbury-town-f-c-logo": {
@@ -25297,7 +25392,8 @@
 ],
 "nazwy": [
 "Shrewsbury Town",
-"Shrewsbury Town F.C."
+"Shrewsbury Town F.C.",
+"Shrewsbury Town FC"
 ]
 },
 "obcy-siaraga-fc": {
@@ -25431,7 +25527,8 @@
 "Estrela da Amadora",
 "Estrela Amadora",
 "C.F. Estrela da Amadora",
-"Clube de Futebol Estrela da Amadora"
+"Clube de Futebol Estrela da Amadora",
+"CF Estrela da Amadora"
 ]
 },
 "obcy-simcoe-county-rovers": {
@@ -25563,7 +25660,9 @@
 "nazwy": [
 "Caen",
 "Stade Malherbe Caen",
-"SM Caen"
+"SM Caen",
+"SM Caen B",
+"SM Caen II"
 ]
 },
 "obcy-smallmetpolicelogo": {
@@ -26280,7 +26379,8 @@
 ],
 "nazwy": [
 "Juve Stabia",
-"S.S. Juve Stabia"
+"S.S. Juve Stabia",
+"SS Juve Stabia"
 ]
 },
 "obcy-ss-monopoli-1966-crest": {
@@ -26348,7 +26448,8 @@
 "Bari",
 "SSC Bari",
 "AS Bari",
-"S.S.C. Bari"
+"S.S.C. Bari",
+"FC Bari 1908"
 ]
 },
 "obcy-ssd-citta-di-acireale-1946-logo": {
@@ -26511,7 +26612,8 @@
 ],
 "nazwy": [
 "Laval",
-"Stade Lavallois"
+"Stade Lavallois",
+"Stade Lavallois B"
 ]
 },
 "obcy-stade-poitevin-fc-logo": {
@@ -28380,7 +28482,8 @@
 "nazwy": [
 "OFK Titograd",
 "OFK Titograd Podgorica",
-"FK Mladost Podgorica"
+"FK Mladost Podgorica",
+"Mladost Podgorica"
 ]
 },
 "obcy-uefa-2600104": {
@@ -28582,7 +28685,8 @@
 ],
 "q": [],
 "nazwy": [
-"FC Tskhinvali"
+"FC Tskhinvali",
+"Spartaki Cchinwali"
 ]
 },
 "obcy-uefa-2600371": {
@@ -28602,7 +28706,9 @@
 "Nomme Kalju FC",
 "Nõmme Kalju FC U21",
 "Nõmme Kalju FC II",
-"Kalju Nomme"
+"Kalju Nomme",
+"JK Nõmme Kalju",
+"JK Nõmme Kalju II"
 ]
 },
 "obcy-uefa-2600431": {
@@ -28913,7 +29019,8 @@
 "Lokomotiva Zagreb",
 "NK Lokomotiva",
 "Lokomotiva",
-"NK Lokomotiva Zagrzeb"
+"NK Lokomotiva Zagrzeb",
+"NK Lokomotiva (Zagrzeb)"
 ]
 },
 "obcy-uefa-2600971": {
@@ -29085,7 +29192,8 @@
 "nazwy": [
 "Huddersfield Town",
 "Huddersfield Town A.F.C.",
-"Huddersfield Town F.C."
+"Huddersfield Town F.C.",
+"Huddersfield Town AFC"
 ]
 },
 "obcy-uefa-2601111": {
@@ -29193,7 +29301,8 @@
 "q": [],
 "nazwy": [
 "Bristol Rovers",
-"Bristol Rovers F.C."
+"Bristol Rovers F.C.",
+"Bristol Rovers FC"
 ]
 },
 "obcy-uefa-2601132": {
@@ -29224,7 +29333,8 @@
 "nazwy": [
 "Bristol City",
 "Bristol City F.C.",
-"Bristol City Football Club"
+"Bristol City Football Club",
+"Bristol City FC"
 ]
 },
 "obcy-uefa-2601140": {
@@ -29286,7 +29396,8 @@
 "q": [],
 "nazwy": [
 "Ross County",
-"Ross County F.C."
+"Ross County F.C.",
+"Ross County FC"
 ]
 },
 "obcy-uefa-2601373": {
@@ -29456,7 +29567,8 @@
 ],
 "q": [],
 "nazwy": [
-"SK Austria Klagenfurt (2007)"
+"SK Austria Klagenfurt (2007)",
+"Austria Klagenfurt"
 ]
 },
 "obcy-uefa-2602782": {
@@ -29983,7 +30095,9 @@
 "Farul Constanța",
 "FCV Farul Constanța",
 "Farul Constanta",
-"Farul Konstanca"
+"FC Viitorul Constanța",
+"Farul Konstanca",
+"Viitorul Constanța"
 ]
 },
 "obcy-uefa-2605047": {
@@ -30044,7 +30158,8 @@
 ],
 "q": [],
 "nazwy": [
-"FC Veris Chișinău"
+"FC Veris Chișinău",
+"Veris Drăgănești"
 ]
 },
 "obcy-uefa-2605268": {
@@ -30107,7 +30222,8 @@
 "q": [],
 "nazwy": [
 "FCI Tallinn",
-"FCI Tallinn II"
+"FCI Tallinn II",
+"Infonet Tallinn"
 ]
 },
 "obcy-uefa-2605572": {
@@ -30448,7 +30564,9 @@
 "q": [],
 "nazwy": [
 "FC Hegelmann",
-"Hegelmann"
+"Hegelmann",
+"Hegelmann Litauen",
+"Hegelmann Litauen 2"
 ]
 },
 "obcy-uefa-2607112": {
@@ -30482,7 +30600,8 @@
 "q": [],
 "nazwy": [
 "Alanyaspor",
-"Alanyaspor U-21"
+"Alanyaspor U-21",
+"Alanyaspor Kulübü"
 ]
 },
 "obcy-uefa-2607177": {
@@ -30970,6 +31089,7 @@
 "Olympiacos F.C. B",
 "Olympiacos U19",
 "[[Olympiacos F.C.",
+"Olympiakos SFP",
 "Olympiakos",
 "Olympiakos Piraeus"
 ]
@@ -30987,7 +31107,8 @@
 "nazwy": [
 "Arda",
 "Arda Kardzhali",
-"FC Arda Kardzhali"
+"FC Arda Kardzhali",
+"Arda Kyrdżali"
 ]
 },
 "obcy-uefa-2610140": {
@@ -31175,7 +31296,8 @@
 "nazwy": [
 "LNZ Cherkasy",
 "FC LNZ Cherkasy",
-"ŁNZ Czerkasy"
+"ŁNZ Czerkasy",
+"ŁNZ-Łebedyn"
 ]
 },
 "obcy-uefa-2613172": {
@@ -31266,7 +31388,8 @@
 "q": [],
 "nazwy": [
 "Ethnikos Achna FC",
-"Ethnikos Achna"
+"Ethnikos Achna",
+"AS Ethnikós Áchnas"
 ]
 },
 "obcy-uefa-3695": {
@@ -31544,7 +31667,8 @@
 "Bayern München",
 "Bayern Munich",
 "FC Bayern Munich",
-"FC Bayern Munich II"
+"FC Bayern Munich II",
+"Bayern Munich Junior Team"
 ]
 },
 "obcy-uefa-50040": {
@@ -31562,7 +31686,8 @@
 "SV Werder Bremen",
 "Werder Bremen",
 "SV Werder Bremen U19",
-"Werder Brema"
+"Werder Brema",
+"Werder Bremen II"
 ]
 },
 "obcy-uefa-50042": {
@@ -31683,7 +31808,8 @@
 "Real Madrid",
 "Real Madrid CF",
 "Real Madrid Castilla",
-"Real Madrid B"
+"Real Madrid B",
+"Real Madrid CF C"
 ]
 },
 "obcy-uefa-50052": {
@@ -31956,7 +32082,8 @@
 "Crvena Zvezda",
 "FK Crvena zvezda",
 "Crvena zvezda",
-"Red Star Belgrade"
+"Red Star Belgrade",
+"FK Crvena zvezda (Belgrad)"
 ]
 },
 "obcy-uefa-50070": {
@@ -31974,7 +32101,8 @@
 "KS Flamurtari",
 "Flamurtari FC",
 "Flamurtari FC B",
-"Flamurtari Vlore"
+"Flamurtari Vlore",
+"Flamurtari Wlora"
 ]
 },
 "obcy-uefa-50072": {
@@ -32006,7 +32134,8 @@
 "nazwy": [
 "RSC Anderlecht",
 "Anderlecht",
-"R.S.C. Anderlecht"
+"R.S.C. Anderlecht",
+"RSCA Futures"
 ]
 },
 "obcy-uefa-50077": {
@@ -32224,7 +32353,8 @@
 "Vitória SC B",
 "Vitória Guimarães",
 "Vitória de Guimarães",
-"Vitória SC Youth"
+"Vitória SC Youth",
+"Vitória Guimarães B"
 ]
 },
 "obcy-uefa-50098": {
@@ -32357,7 +32487,8 @@
 "Leverkusen",
 "Bayer 04 Leverkusen II",
 "[[Bayer 04 Leverkusen",
-"SV Bergisch Gladbach 09"
+"SV Bergisch Gladbach 09",
+"TSV Bayer 04 Leverkusen"
 ]
 },
 "obcy-uefa-50110": {
@@ -32423,7 +32554,8 @@
 "nazwy": [
 "PFC Slavia Sofia",
 "Slavia Sofia",
-"Slavia Sofia II"
+"Slavia Sofia II",
+"Slawia Sofia"
 ]
 },
 "obcy-uefa-50118": {
@@ -32440,7 +32572,8 @@
 "APOEL FC",
 "APOEL",
 "APOEL Nicosia",
-"APOEL Nikozja"
+"APOEL Nikozja",
+"APOEL (Nikozja)"
 ]
 },
 "obcy-uefa-50120": {
@@ -32527,7 +32660,9 @@
 "Atleti",
 "Atletico Madryt",
 "Atlético Madrid B",
-"Atlético Madrid Juvenil"
+"Atlético Madrid Juvenil",
+"Club Atlético de Madrid",
+"Club Atlético de Madrid C"
 ]
 },
 "obcy-uefa-50125": {
@@ -32545,7 +32680,9 @@
 "Athletic Bilbao",
 "Athletic Club Torrellano",
 "Athletic Bilbao B",
-"Bilbao Athletic"
+"Bilbao Athletic",
+"Athletic Club de Bilbao B",
+"Athletic Club de Bilbao"
 ]
 },
 "obcy-uefa-50126": {
@@ -32769,7 +32906,8 @@
 "Juventus Next Gen",
 "Juventus F.C.",
 "Juventus FC Under-23",
-"Juventus F.C. Next Gen"
+"Juventus F.C. Next Gen",
+"Juventus FC U-23"
 ]
 },
 "obcy-uefa-50141": {
@@ -32870,7 +33008,9 @@
 "S.L. Benfica",
 "S.L. Benfica B",
 "SL Benfica B",
-"Benfica B"
+"Benfica B",
+"Benfica Lizbona",
+"Benfica Lizbona B"
 ]
 },
 "obcy-uefa-50148": {
@@ -32885,7 +33025,8 @@
 "q": [],
 "nazwy": [
 "Belenenses",
-"C.F. Os Belenenses"
+"C.F. Os Belenenses",
+"CF Os Belenenses"
 ]
 },
 "obcy-uefa-50149": {
@@ -33173,7 +33314,8 @@
 "FC Baník Ostrava",
 "Banik Ostrava",
 "Baník Ostrava B",
-"Baník Ostrawa"
+"Baník Ostrawa",
+"Baník Ostrawa B"
 ]
 },
 "obcy-uefa-51949": {
@@ -33205,7 +33347,8 @@
 "nazwy": [
 "Standard Liège",
 "Liège",
-"Standard Liège B"
+"Standard Liège B",
+"Royal Standard de Liège"
 ]
 },
 "obcy-uefa-52167": {
@@ -33305,7 +33448,8 @@
 "AS Nancy Lorraine",
 "Nancy",
 "AS Nancy-Lorraine II",
-"AS Nancy"
+"AS Nancy",
+"AS Nancy II"
 ]
 },
 "obcy-uefa-52277": {
@@ -33425,7 +33569,8 @@
 "Hellas Verona",
 "Virtus Verona",
 "Hellas Verona FC",
-"Hellas Verona F.C."
+"Hellas Verona F.C.",
+"Hellas Werona"
 ]
 },
 "obcy-uefa-52307": {
@@ -33490,7 +33635,9 @@
 "nazwy": [
 "FC Progrès Niederkorn",
 "Progrès Niederkorn",
-"Progrès"
+"Progrès",
+"FC Progrès Niedercorn",
+"Progrès Niedercorn"
 ]
 },
 "obcy-uefa-52314": {
@@ -34277,7 +34424,8 @@
 "FK Radnički Niš",
 "Radnički Niš",
 "Radnicki Nis",
-"FK Radnički Nisz"
+"FK Radnički Nisz",
+"Radnički Nisz"
 ]
 },
 "obcy-uefa-52741": {
@@ -34309,7 +34457,8 @@
 "nazwy": [
 "Watford",
 "Watford F.C.",
-"Watford F.C. Under-23s"
+"Watford F.C. Under-23s",
+"Watford FC"
 ]
 },
 "obcy-uefa-52747": {
@@ -34330,7 +34479,8 @@
 "Paris Saint-Germain Youth Academy",
 "Paris Saint-Germain FC",
 "Paris Saint-Germain FC Youth Academy",
-"Paris Saint-Germain F.C."
+"Paris Saint-Germain F.C.",
+"Paris Saint-Germain FC B"
 ]
 },
 "obcy-uefa-52748": {
@@ -34495,7 +34645,9 @@
 "Slovan Bratislava",
 "S. Bratislava",
 "ŠK Slovan Bratislava B",
-"Slovan Bratysława"
+"Slovan Bratysława",
+"Slovan Bratysława B",
+"Slovan Bratysława II"
 ]
 },
 "obcy-uefa-52798": {
@@ -34636,7 +34788,9 @@
 "nazwy": [
 "MTK Budapest",
 "MTK Budapest II",
-"MTK Budapest FC"
+"MTK Budapest FC",
+"MTK Budapeszt",
+"MTK Budapeszt II"
 ]
 },
 "obcy-uefa-52816": {
@@ -34655,7 +34809,8 @@
 "Atalanta BC Under-23",
 "Atalanta U23",
 "Atalanta B.C.",
-"Atalanta Bergamo"
+"Atalanta Bergamo",
+"Atalanta Bergamasca Calcio U23"
 ]
 },
 "obcy-uefa-52817": {
@@ -34839,7 +34994,8 @@
 "nazwy": [
 "K Beerschot VA",
 "Beerschot",
-"Beerschot A.C."
+"Beerschot A.C.",
+"Beerschot VA"
 ]
 },
 "obcy-uefa-52883": {
@@ -34892,7 +35048,8 @@
 "Sporting Charleroi",
 "Royal Charleroi SC",
 "Royal Charleroi",
-"Royal Charleroi S.C."
+"Royal Charleroi S.C.",
+"Royal Charleroi SC B"
 ]
 },
 "obcy-uefa-52888": {
@@ -34966,7 +35123,8 @@
 "nazwy": [
 "FC Spartak Trnava",
 "Spartak Trnava",
-"Spartak Trnawa"
+"Spartak Trnawa",
+"Spartak Trnawa B"
 ]
 },
 "obcy-uefa-52905": {
@@ -34983,7 +35141,8 @@
 "SK Sigma Olomouc",
 "Sigma Olomouc",
 "Sigma Olomouc B",
-"Sigma Ołomuniec"
+"Sigma Ołomuniec",
+"Sigma Ołomuniec B"
 ]
 },
 "obcy-uefa-52912": {
@@ -35066,7 +35225,8 @@
 "Derby County",
 "Derby County U18",
 "Derby County U21",
-"Derby County F.C."
+"Derby County F.C.",
+"Derby County FC"
 ]
 },
 "obcy-uefa-52919": {
@@ -35098,7 +35258,8 @@
 "nazwy": [
 "Norwich City",
 "Norwich City F.C.",
-"Norwich City F.C. Under-23s"
+"Norwich City F.C. Under-23s",
+"Norwich City FC"
 ]
 },
 "obcy-uefa-52923": {
@@ -35291,7 +35452,8 @@
 "q": [],
 "nazwy": [
 "Vasas",
-"Vasas SC"
+"Vasas SC",
+"Vasas Budapeszt"
 ]
 },
 "obcy-uefa-52966": {
@@ -35532,6 +35694,20 @@
 "Tromsø"
 ]
 },
+"obcy-uefa-53004": {
+"plik": "53004.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/53004.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:53004 ŁKS (POL)"
+],
+"q": [],
+"nazwy": [
+"Łódzki KS"
+]
+},
 "obcy-uefa-53013": {
 "plik": "53013.png",
 "wiki": "uefa.com",
@@ -35624,7 +35800,8 @@
 "FC Universitatea Cluj",
 "Universitatea Cluj",
 "U. Cluj",
-"Universitatea Kluż-Napoka"
+"Universitatea Kluż-Napoka",
+"Universitatea Kluż"
 ]
 },
 "obcy-uefa-53030": {
@@ -35832,7 +36009,8 @@
 "Lokomotiv Moscow",
 "Łokomotiw Moskwa",
 "FC Lokomotiv Moscow",
-"Lokomotiw Moskwa"
+"Lokomotiw Moskwa",
+"Lokomotiv Moskwa"
 ]
 },
 "obcy-uefa-53068": {
@@ -35992,7 +36170,8 @@
 "q": [],
 "nazwy": [
 "Barnsley",
-"Barnsley F.C."
+"Barnsley F.C.",
+"Barnsley FC"
 ]
 },
 "obcy-uefa-53342": {
@@ -36121,7 +36300,8 @@
 "q": [],
 "nazwy": [
 "West Bromwich Albion",
-"West Bromwich Albion F.C."
+"West Bromwich Albion F.C.",
+"West Bromwich Albion FC"
 ]
 },
 "obcy-uefa-53360": {
@@ -36153,7 +36333,8 @@
 "Leeds United",
 "Leeds",
 "Leeds United A.F.C.",
-"Leeds United F.C."
+"Leeds United F.C.",
+"Leeds United FC"
 ]
 },
 "obcy-uefa-53577": {
@@ -36265,7 +36446,8 @@
 "q": [],
 "nazwy": [
 "PFK CSKA Moskwa",
-"PFC CSKA Moscow"
+"PFC CSKA Moscow",
+"CSKA Moskwa"
 ]
 },
 "obcy-uefa-5451": {
@@ -36335,7 +36517,9 @@
 "nazwy": [
 "Botev Plovdiv",
 "PFC Botev Plovdiv II",
-"PFC Botev Plovdiv"
+"PFC Botev Plovdiv",
+"Botew Płowdiw",
+"Botew Płowdiw II"
 ]
 },
 "obcy-uefa-57467": {
@@ -36526,7 +36710,8 @@
 ],
 "q": [],
 "nazwy": [
-"Kocaelispor"
+"Kocaelispor",
+"Kocaelispor Kulübü"
 ]
 },
 "obcy-uefa-59024": {
@@ -36724,7 +36909,8 @@
 "Deportivo La Coruña",
 "Deportivo B",
 "Deportivo de A Coruña",
-"Deportivo de La Coruña"
+"Deportivo de La Coruña",
+"RC Deportivo de La Coruña"
 ]
 },
 "obcy-uefa-59045": {
@@ -36788,7 +36974,8 @@
 "q": [],
 "nazwy": [
 "FC Ararat Yerevan",
-"Ararat Yerevan"
+"Ararat Yerevan",
+"Ararat Erywań"
 ]
 },
 "obcy-uefa-59319": {
@@ -36937,7 +37124,9 @@
 "FC Basel 1893",
 "Basel",
 "Basel U21",
-"FC Bazylea"
+"FC Bazylea",
+"FC Basel U-21",
+"FC Basel#Under-21 team"
 ]
 },
 "obcy-uefa-59857": {
@@ -36954,7 +37143,8 @@
 "Strasbourg",
 "RC Strasbourg",
 "RC Strasbourg Alsace",
-"RC Strasbourg Alsace Academy"
+"RC Strasbourg Alsace Academy",
+"RC Strasbourg B"
 ]
 },
 "obcy-uefa-59859": {
@@ -37047,7 +37237,8 @@
 "q": [],
 "nazwy": [
 "FC Shirak",
-"Shirak SC"
+"Shirak SC",
+"Szirak Giumri"
 ]
 },
 "obcy-uefa-59878": {
@@ -37632,7 +37823,8 @@
 "nazwy": [
 "LASK",
 "LASK II",
-"LASK Linz"
+"LASK Linz",
+"Linzer ASK"
 ]
 },
 "obcy-uefa-64105": {
@@ -37759,7 +37951,8 @@
 "nazwy": [
 "Union Saint-Gilloise",
 "Union SG",
-"Royale Union Saint-Gilloise"
+"Royale Union Saint-Gilloise",
+"Royale Union Saint-Gilloise II"
 ]
 },
 "obcy-uefa-64126": {
@@ -37920,7 +38113,8 @@
 "Ashdod",
 "MS Ashdod",
 "FC Ashdod",
-"FC Aszdod"
+"FC Aszdod",
+"Ashdod SC"
 ]
 },
 "obcy-uefa-64189": {
@@ -38047,6 +38241,20 @@
 "Lyn Oslo"
 ]
 },
+"obcy-uefa-64228": {
+"plik": "64228.png",
+"wiki": "uefa.com",
+"opis": "https://img.uefa.com/imgml/TP/teams/logos/240x240/64228.png",
+"licencja": "logotyp klubu (znak towarowy) — katalog klubów uefa.com",
+"nonfree": true,
+"artykuly": [
+"uefa:64228 Groclin Grodzisk Wielkopolski (POL)"
+],
+"q": [],
+"nazwy": [
+"Dyskobolia Grodzisk Wielkopolski"
+]
+},
 "obcy-uefa-64232": {
 "plik": "64232.png",
 "wiki": "uefa.com",
@@ -38061,7 +38269,8 @@
 "Académica U17",
 "Académica de Coimbra (football)",
 "Associação Académica de Coimbra – O.A.F.",
-"Académica Coimbra"
+"Académica Coimbra",
+"Associação Académica de Coimbra"
 ]
 },
 "obcy-uefa-64237": {
@@ -38095,7 +38304,8 @@
 "nazwy": [
 "UTA Arad",
 "UT Arad",
-"FC UTA Arad"
+"FC UTA Arad",
+"FC UTA (Arad)"
 ]
 },
 "obcy-uefa-64249": {
@@ -38112,7 +38322,8 @@
 "St Johnstone F.C.",
 "St Johnstone",
 "St. Johnstone",
-"St. Johnstone F.C."
+"St. Johnstone F.C.",
+"Saint Johnstone FC"
 ]
 },
 "obcy-uefa-64251": {
@@ -38145,7 +38356,9 @@
 "Racing Santander",
 "Racing de Ferrol",
 "Racing",
-"Racing Madrid"
+"Racing Madrid",
+"Real Racing Club de Santander",
+"Racing Santander B"
 ]
 },
 "obcy-uefa-64257": {
@@ -38511,7 +38724,8 @@
 "Željezničar",
 "Željezničar Sarajewo",
 "FK Željezničar Sarajevo",
-"Zeljeznicar Sarajevo"
+"Zeljeznicar Sarajevo",
+"NK Željezničar (Sarajewo)"
 ]
 },
 "obcy-uefa-64384": {
@@ -38574,7 +38788,8 @@
 "Viktoria Plzeň",
 "Viktoria Plzen",
 "Viktoria Plzeň B",
-"Viktoria Pilzno"
+"Viktoria Pilzno",
+"Viktoria Pilzno B"
 ]
 },
 "obcy-uefa-64390": {
@@ -38619,7 +38834,8 @@
 ],
 "q": [],
 "nazwy": [
-"FK Pelister"
+"FK Pelister",
+"Pelister Bitola"
 ]
 },
 "obcy-uefa-64397": {
@@ -38695,7 +38911,8 @@
 "nazwy": [
 "FK Atlantas",
 "Atlantas Klaipėda",
-"Atlantas"
+"Atlantas",
+"Atlantas Kłajpeda"
 ]
 },
 "obcy-uefa-64500": {
@@ -38883,7 +39100,9 @@
 "q": [],
 "nazwy": [
 "FC Zlín",
-"FC Trinity Zlín"
+"FC Trinity Zlín",
+"FC Fastav Zlín",
+"FC Fastav Zlín II"
 ]
 },
 "obcy-uefa-65130": {
@@ -38898,7 +39117,8 @@
 "q": [],
 "nazwy": [
 "FC Zorya Luhansk",
-"Zorya Luhansk"
+"Zorya Luhansk",
+"Zoria Ługańsk"
 ]
 },
 "obcy-uefa-65139": {
@@ -39033,7 +39253,8 @@
 "q": [],
 "nazwy": [
 "HNK Cibalia",
-"Cibalia"
+"Cibalia",
+"HNK Cibalia (Vinkovci)"
 ]
 },
 "obcy-uefa-69180": {
@@ -39049,7 +39270,8 @@
 "nazwy": [
 "Admira Wacker Mödling",
 "FC Admira Wacker Mödling",
-"Admira Wacker"
+"Admira Wacker",
+"Admira Wacker II"
 ]
 },
 "obcy-uefa-69529": {
@@ -39128,7 +39350,8 @@
 "FK Rabotnički",
 "FK Rabotnicki",
 "Rabotnicki Skopje",
-"FK Rabotniczki Skopje"
+"FK Rabotniczki Skopje",
+"FK Rabotnički (Skopje)"
 ]
 },
 "obcy-uefa-69606": {
@@ -39160,7 +39383,8 @@
 "q": [],
 "nazwy": [
 "FC Astra Giurgiu",
-"Astra Ploeszti"
+"Astra Ploeszti",
+"Astra Giurgiu"
 ]
 },
 "obcy-uefa-69617": {
@@ -39309,7 +39533,8 @@
 "q": [],
 "nazwy": [
 "Odds BK",
-"Odds BK 2"
+"Odds BK 2",
+"Odd Grenland"
 ]
 },
 "obcy-uefa-71802": {
@@ -39390,7 +39615,8 @@
 "nazwy": [
 "Istra 1961",
 "NK Istra 1961",
-"NK Uljanik Pula"
+"NK Uljanik Pula",
+"NK Istra 1961 (Pula)"
 ]
 },
 "obcy-uefa-73561": {
@@ -39560,7 +39786,8 @@
 "q": [],
 "nazwy": [
 "Luton Town",
-"Luton Town F.C."
+"Luton Town F.C.",
+"Luton Town FC"
 ]
 },
 "obcy-uefa-74224": {
@@ -39655,7 +39882,8 @@
 "FC Slovácko",
 "1. FC Slovácko II",
 "Slovácko",
-"1. FC Slovácko B"
+"1. FC Slovácko B",
+"1.FC Slovácko Uherské Hradiště"
 ]
 },
 "obcy-uefa-75795": {
@@ -39824,7 +40052,8 @@
 ],
 "q": [],
 "nazwy": [
-"FC Lusitanos"
+"FC Lusitanos",
+"Lusitanos"
 ]
 },
 "obcy-uefa-7607": {
@@ -39935,7 +40164,8 @@
 "Urartu",
 "Urartu FC",
 "FC Banants",
-"Banants II"
+"Banants II",
+"Urartu Erywań"
 ]
 },
 "obcy-uefa-77878": {
@@ -39998,7 +40228,8 @@
 "nazwy": [
 "FC St. Pauli",
 "FC St. Pauli II",
-"St. Pauli"
+"St. Pauli",
+"FC Sankt Pauli"
 ]
 },
 "obcy-uefa-77898": {
@@ -40028,7 +40259,8 @@
 "nazwy": [
 "A.C. ChievoVerona",
 "Chievo Werona",
-"AC ChievoVerona"
+"AC ChievoVerona",
+"Chievo Verona"
 ]
 },
 "obcy-uefa-77906": {
@@ -40120,7 +40352,8 @@
 ],
 "q": [],
 "nazwy": [
-"FK Bokelj"
+"FK Bokelj",
+"Bokelj Kotor"
 ]
 },
 "obcy-uefa-77927": {
@@ -40380,7 +40613,8 @@
 ],
 "q": [],
 "nazwy": [
-"FC Dacia Chișinău"
+"FC Dacia Chișinău",
+"Dacia Kiszyniów"
 ]
 },
 "obcy-uefa-79961": {
@@ -40633,7 +40867,8 @@
 "nazwy": [
 "Bnei Sakhnin",
 "Bnei Sakhnin F.C.",
-"Bene Sachnin"
+"Bene Sachnin",
+"Ihud Bnei Sakhnin"
 ]
 },
 "obcy-uefa-84515": {
@@ -40649,7 +40884,8 @@
 "nazwy": [
 "Konyaspor",
 "1922 Konyaspor",
-"Atiker Konyaspor"
+"Atiker Konyaspor",
+"Konyaspor Kulübü"
 ]
 },
 "obcy-uefa-84582": {
@@ -40680,7 +40916,8 @@
 "nazwy": [
 "Atromitos F.C.",
 "Atromitos",
-"Atromitos Ateny"
+"Atromitos Ateny",
+"PAE Atromitos"
 ]
 },
 "obcy-uefa-84697": {
@@ -40710,7 +40947,8 @@
 "nazwy": [
 "Balzan F.C.",
 "Balzan",
-"Balzan FC"
+"Balzan FC",
+"Balzan Youths FC"
 ]
 },
 "obcy-uefa-85008": {
@@ -40770,7 +41008,8 @@
 ],
 "q": [],
 "nazwy": [
-"FC Okzhetpes"
+"FC Okzhetpes",
+"Okżetpes Kokczetaw"
 ]
 },
 "obcy-uefa-85936": {
@@ -40870,6 +41109,7 @@
 "q": [],
 "nazwy": [
 "Estoril Praia",
+"G.D. Estoril Praia",
 "GD Estoril-Praia"
 ]
 },
@@ -40987,7 +41227,8 @@
 "q": [],
 "nazwy": [
 "US Città di Palermo",
-"Palermo"
+"Palermo",
+"Palermo FC"
 ]
 },
 "obcy-uefa-88183": {
@@ -41003,7 +41244,8 @@
 "nazwy": [
 "A.S. Livorno Calcio",
 "AS Livorno Calcio",
-"U.S. Livorno 1915"
+"U.S. Livorno 1915",
+"US Livorno 1915"
 ]
 },
 "obcy-uefa-88279": {
@@ -41167,7 +41409,8 @@
 "nazwy": [
 "SV Zulte Waregem",
 "S.V. Zulte Waregem",
-"Zulte Waregem"
+"Zulte Waregem",
+"Jong Essevee"
 ]
 },
 "obcy-uefa-89676": {
@@ -41262,7 +41505,8 @@
 ],
 "q": [],
 "nazwy": [
-"FK Turnovo"
+"FK Turnovo",
+"Horizont Turnowo"
 ]
 },
 "obcy-uefa-89710": {
@@ -41349,7 +41593,8 @@
 ],
 "q": [],
 "nazwy": [
-"Sivasspor"
+"Sivasspor",
+"Sivasspor Kulübü"
 ]
 },
 "obcy-uefa-90864": {
@@ -41481,7 +41726,8 @@
 ],
 "q": [],
 "nazwy": [
-"Ulisses FC"
+"Ulisses FC",
+"Uliss Erywań"
 ]
 },
 "obcy-uefa-93338": {
@@ -41496,7 +41742,8 @@
 "q": [],
 "nazwy": [
 "Reading",
-"Reading F.C."
+"Reading F.C.",
+"Reading FC"
 ]
 },
 "obcy-uefa-93452": {
@@ -41673,7 +41920,8 @@
 ],
 "nazwy": [
 "US Ouagadougou",
-"Ouagadougou"
+"Ouagadougou",
+"US Wagadugu"
 ]
 },
 "obcy-union-touarga-sportif-logo": {
@@ -41853,7 +42101,8 @@
 ],
 "nazwy": [
 "Boulogne",
-"US Boulogne"
+"US Boulogne",
+"US Boulogne Côte d'Opale"
 ]
 },
 "obcy-us-catanzaro-1929-crest": {
@@ -42162,7 +42411,8 @@
 "nazwy": [
 "Valenciennes",
 "Valenciennes FC",
-"Valenciennes F.C. II"
+"Valenciennes F.C. II",
+"Valenciennes FC B"
 ]
 },
 "obcy-vancouver-fc-logo": {
@@ -42564,7 +42814,8 @@
 "Q18395548"
 ],
 "nazwy": [
-"Vision"
+"Vision",
+"Vision FC"
 ]
 },
 "obcy-vitoria-f-c-logo": {
@@ -42599,7 +42850,8 @@
 "nazwy": [
 "Volos",
 "Volos F.C.",
-"Wolos NPS"
+"Wolos NPS",
+"Vólos NPS"
 ]
 },
 "obcy-vora-football-club-logo": {
@@ -42732,7 +42984,8 @@
 ],
 "nazwy": [
 "Walsall",
-"Walsall F.C."
+"Walsall F.C.",
+"Walsall FC"
 ]
 },
 "obcy-walthamstow-fc-logo-transparent": {
@@ -43108,7 +43361,8 @@
 ],
 "nazwy": [
 "Whitehawk",
-"Whitehawk F.C."
+"Whitehawk F.C.",
+"Whitehawk FC"
 ]
 },
 "obcy-wijaya-fc": {
@@ -43141,7 +43395,8 @@
 ],
 "nazwy": [
 "Wikki Tourists",
-"Wikki Tourists F.C."
+"Wikki Tourists F.C.",
+"Wikki Tourists FC"
 ]
 },
 "obcy-wiliete-s-c-logo": {

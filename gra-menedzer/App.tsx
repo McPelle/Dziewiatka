@@ -18,6 +18,9 @@ import { Wyzwania } from "./src/ui/Wyzwania";
 import { losowaCiekawostka } from "./src/data/ciekawostki";
 import { koloryMotywu, M, motywKlubu, zastosujMotyw } from "./src/ui/motyw";
 import { klimat, zastosujKlimat } from "./src/ui/ds/klimat";
+import { wlaczPauzePortretow } from "./src/ui/ds/pauzaPrzewijania";
+import { leniwy } from "./src/ui/leniwe/leniwy";
+import { grafika3D } from "./src/ui/leniwe/grafika";
 import { LogoLigi } from "./src/ui/LogoLigi";
 import { przydomek } from "./src/data/przydomki";
 import { rokZalozenia } from "./src/data/zalozenie";
@@ -111,6 +114,8 @@ export default function App() {
   // motyw w barwach klubu tylko w karierze: zmienne CSS na <html> ustawiane po wejściu do gry, zdejmowane w menu/wyborze klubu
   const klubKariery = ekran === "gra" && stan ? stan.kluby[stan.mojKlub] ?? null : null;
   useEffect(() => { zastosujMotyw(klubKariery); });
+  // płynność: w karierze kolejka portretów 3D czeka, dopóki użytkownik przewija listę (ds/pauzaPrzewijania)
+  useEffect(() => (ekran === "gra" ? wlaczPauzePortretow() : undefined), [ekran]);
   // klimat ekranów kariery (ds/klimat): pora dnia + dzień meczowy + zima → jedna warstwa gradientu CSS (--dz-klimat), liczona
   // tylko przy zmianie dnia w grze albo godziny na zegarze (nie przy każdym renderze)
   const kluczKlimatu = klubKariery && stan ? `${stan.sezon}|${stan.kolejka}|${stan.dzien ?? 0}|${stan.okres ? 1 : 0}|${new Date().getHours()}` : "";
@@ -136,7 +141,7 @@ export default function App() {
       )}
       {ekran === "gra" && stan && (
         <View style={{ flex: 1 }}>
-          <NaglowekKlubu s={stan} onMenu={() => setEkran("menu")} onNowa={() => doMenu(true)} />
+          <NaglowekKlubu s={stan} zakladka={zakladka} onMenu={() => setEkran("menu")} onNowa={() => doMenu(true)} />
           <PrzejscieTV klucz={zakladka} onSwipe={(d) => { const i = ZAKLADKI.findIndex(([id]) => id === zakladka); const n = ZAKLADKI[i + d]; if (n) setZakladka(n[0]); }}>
             {zakladka === "pulpit" && <Pulpit s={stan} odswiez={odswiez} pokazMecz={() => setZakladka("mecze")} />}
             {zakladka === "sklad" && <Sklad s={stan} odswiez={odswiez} />}
@@ -177,7 +182,10 @@ function HeroStart({ onWstecz }: { onWstecz?: () => void }) {
   );
 }
 
-function NaglowekKlubu({ s, onMenu, onNowa }: { s: StanGry; onMenu: () => void; onNowa: () => void }) {
+// scena 3D paska nagłówka (szatnia, tablica tabeli, sala negocjacji…) — osobny kawałek JS, dochodzi po pokazaniu kariery
+const ScenaNaglowka = leniwy<{ s: StanGry; zakladka: string }>(() => import("./src/ui/tlo3d/ScenaNaglowka").then((m) => m.ScenaNaglowka), { opoznij: 900 });
+
+function NaglowekKlubu({ s, zakladka, onMenu, onNowa }: { s: StanGry; zakladka: string; onMenu: () => void; onNowa: () => void }) {
   const klub = s.kluby[s.mojKlub];
   const liga = mojaLiga(s);
   const ile = ileKolejek(s);
@@ -190,12 +198,17 @@ function NaglowekKlubu({ s, onMenu, onNowa }: { s: StanGry; onMenu: () => void; 
   const rok = klub.zalozony ?? rokZalozenia(baza);
   return (
     <View style={[{ paddingHorizontal: 12, paddingTop: Platform.OS === "android" ? 32 : 9, paddingBottom: 9, backgroundColor: K.tlo, borderBottomWidth: 2, borderBottomColor: akc, overflow: "hidden", ...cien, ...web({ backgroundImage: `linear-gradient(100deg, ${mot.tlo}f2 0%, ${mot.tlo}aa 30%, rgba(8,13,22,0.95) 62%, rgba(6,10,17,0.98) 100%)`, boxShadow: `0 6px 22px rgba(0,0,0,0.55), inset 0 -1px 0 ${mot.akcent}55` }) }]}>
+      {/* scena 3D zakładki pod treścią paska + gradient czytelności (napisy zawsze na ciemnym tle po lewej) */}
+      {Platform.OS === "web" && grafika3D() ? <>
+        <ScenaNaglowka s={s} zakladka={zakladka} />
+        <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, ...web({ backgroundImage: `linear-gradient(100deg, ${mot.tlo}f0 0%, ${mot.tlo}c8 28%, rgba(8,13,22,0.72) 55%, rgba(6,10,17,0.35) 100%), linear-gradient(0deg, rgba(5,8,14,0.55) 0%, rgba(5,8,14,0) 45%)` }) }} />
+      </> : null}
       {/* barwy klubu jako cienkie paski u góry (jak szalik) */}
       <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 3, flexDirection: "row" }}>
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? mot.akcent : "rgba(255,255,255,0.85)", opacity: 0.75 }} />)}
       </View>
       <View style={st.wiersz}>
-      <Pressable onPress={onMenu} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
+      <Pressable onPress={onMenu} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", minHeight: 40, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
         <Text style={{ color: akc, fontSize: 16, fontWeight: "900", marginRight: 2 }}>‹</Text>
         <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>Menu</Text>
       </Pressable>
@@ -209,7 +222,7 @@ function NaglowekKlubu({ s, onMenu, onNowa }: { s: StanGry; onMenu: () => void; 
         <Text numberOfLines={2} style={{ color: "#fff", fontWeight: "900", fontSize: klub.nazwa.length > 24 ? 13 : klub.nazwa.length > 16 ? 15 : 17, lineHeight: klub.nazwa.length > 24 ? 16 : klub.nazwa.length > 16 ? 18 : 21, letterSpacing: 0.2, textTransform: "uppercase", fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 8px rgba(0,0,0,0.7)" }) }}>{klub.nazwa}</Text>
         {pd ? <Text numberOfLines={1} style={{ color: akc, fontSize: 11, fontWeight: "800", fontStyle: "italic", marginTop: 1, fontFamily: CZCIONKA }}>„{pd}”</Text> : null}
       </View>
-      <Pressable onPress={onNowa} style={({ pressed }) => [{ marginLeft: 6, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6, opacity: pressed ? 0.8 : 1 }]}>
+      <Pressable onPress={onNowa} style={({ pressed }) => [{ marginLeft: 6, minHeight: 40, justifyContent: "center", backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, opacity: pressed ? 0.8 : 1 }]}>
         <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>Nowa</Text>
       </Pressable>
       </View>
