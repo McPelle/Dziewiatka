@@ -1759,5 +1759,16 @@
 "roof"
 ],
 "dach": true
+},
+{
+"klub": "Orzeł Szlichtyngowa",
+"krok": "miejscowosc_poza_woj_ligi",
+"typ": "boisko_miejscowosci",
+"boisko": [
+103,
+65
+],
+"osm": "366208499",
+"przed": null
 }
 ]

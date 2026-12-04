@@ -98,6 +98,10 @@ function odmienImie(w: string, i: 0 | 1): string {
   if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+$/.test(w) === false) return w;
   if (/a$/.test(w)) return w; // imiona na -a (rzadkie u mężczyzn, częste u kobiet) — bez zmian
   if (/[yi]$/.test(w)) return i === 0 ? w + "ego" : w + "m";
+  // ruchome e w zdrobnieniach i imionach na -ek: Czesiek → Cześka, Rysiek → Ryśka, Heniek → Heńka, Zdzisiek → Zdziśka
+  { const m = /^(.*?)(dz|[szcn])iek$/.exec(w); if (m) { const r = m[1] + MIEKCZ[m[2]] + "k"; return i === 0 ? r + "a" : r + "iem"; } }
+  // Leszek → Leszka, Marek → Marka, Jacek → Jacka, Franciszek → Franciszka, Wojtek → Wojtka, Zbyszek → Zbyszka
+  if (/[^aeiouyąęó]ek$/.test(w) && w.length > 3) { const r = w.slice(0, -2) + "k"; return i === 0 ? r + "a" : r + "iem"; }
   if (/[kg]$/.test(w)) return i === 0 ? w + "a" : w + "iem";
   if (/[bcćdfhjlłmnńprsśtwzźż]$/.test(w)) return i === 0 ? w + "a" : w + "em";
   return w;

@@ -162,27 +162,44 @@ export function zajeteDna(s: object): Set<number> {
   return z;
 }
 
+/** Tożsamość osoby dla strażnika DNA: imię + nazwisko (ta sama osoba w kilku strukturach stanu), inaczej sam obiekt. */
+function tozsamoscDna(o: { dna?: number }): unknown {
+  const x = o as { imie?: unknown; nazwisko?: unknown };
+  return typeof x.imie === "string" && typeof x.nazwisko === "string" ? `${x.imie.trim()}\u0001${x.nazwisko.trim()}` : o;
+}
+
 export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; kluby?: Record<string, { sztab?: Record<string, { dna?: number } | undefined> }>; trenerDna?: number; juniorzy?: unknown }, lista?: ({ dna?: number } | undefined)[]): number {
   let n = 0;
   let ile = 0;
+  // Ta sama osoba bywa w kilku strukturach naraz (Klub.sztab ↔ s.personel ↔ życie klubu ↔ murawa, legenda klubu jako trener
+  // bramkarzy) — z tym samym DNA. To NIE jest duplikat: duplikat = to samo DNA u osób o różnej tożsamości (imię+nazwisko).
+  // Bez tego strażnik co dzień losował im nowe DNA (twarze zmieniały się z dnia na dzień, rozjeżdżał się determinizm).
   const bezZmian = odwiedzOsoby(s, lista, (o) => {
     const d = o.dna;
     if (typeof d !== "number" || d !== d) return false; // brak DNA (albo nietypowa wartość ze starego zapisu) — pełny przebieg
     if (ile === _bufDna.length) { const b = new Float64Array(ile * 2); b.set(_bufDna); _bufDna = b; }
     _bufDna[ile++] = d;
     return true;
-  }, "AB") && (() => { const t = _bufDna.subarray(0, ile).sort(); for (let i = 1; i < ile; i++) if (t[i] === t[i - 1]) return false; return true; })();
+  }, "AB") && (() => {
+    const t = _bufDna.subarray(0, ile).sort(); let pow: Set<number> | null = null;
+    for (let i = 1; i < ile; i++) if (t[i] === t[i - 1]) (pow ??= new Set()).add(t[i]);
+    if (!pow) return true;
+    // powtórzone DNA — sprawdzamy tylko je: wolno, jeśli to ta sama osoba w kilku strukturach
+    const m = new Map<number, unknown>();
+    return odwiedzOsoby(s, lista, (o) => { const d = o.dna as number; if (!pow!.has(d)) return true; const k = tozsamoscDna(o); if (m.has(d) && m.get(d) !== k) return false; m.set(d, k); return true; }, "AB");
+  })();
   const sedziowiePuli = () => { // sędziowie puli świata: DNA z trwałego klucza (imię+nazwisko+okręg) — stare zapisy bez pola dna
     for (const grupa of Object.values((s as { sedziowie?: Record<string, { imie: string; nazwisko: string; region?: string; klasa?: string; dna?: number }[]> }).sedziowie ?? {}))
       for (const o of Array.isArray(grupa) ? grupa : []) if (o && o.dna == null) { o.dna = dnaSedziego(o); n++; }
   };
   if (bezZmian) sedziowiePuli(); // osoby A/B mają DNA, więc sędziowie puli (tylko bez DNA) ich nie dotyczą
   else {
-    const uzyte = new Set<number>();
+    const uzyte = new Map<number, unknown>(); // DNA → tożsamość (ta sama osoba w kilku strukturach zachowuje DNA)
     let zmiana = 0;
     const nadaj = (o: { dna?: number }) => {
-      if (o.dna == null || uzyte.has(o.dna)) { let d = noweDna(); while (uzyte.has(d)) d = noweDna(); o.dna = d; zmiana++; }
-      uzyte.add(o.dna);
+      const k = tozsamoscDna(o);
+      if (o.dna == null || (uzyte.has(o.dna) && uzyte.get(o.dna) !== k)) { let d = noweDna(); while (uzyte.has(d)) d = noweDna(); o.dna = d; zmiana++; }
+      uzyte.set(o.dna, k);
       return true;
     };
     odwiedzOsoby(s, lista, nadaj, "A");
