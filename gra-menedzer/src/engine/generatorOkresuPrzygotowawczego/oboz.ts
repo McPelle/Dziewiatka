@@ -54,7 +54,7 @@ export function ofertyObozow(s: StanGry, k: Klub, rodzaj: Rodzaj, dniPrzyg: numb
       id: `gen:${m.id}:${dni}`, miejsceId: m.id, miasto, kraj: m.kraj, zagr: zag, dni, koszt, kosztKlubu: koszt - doplata, doplataZawodnikow: doplata,
       nazwa: m.id === "lokalny" ? `Zgrupowanie weekendowe (${dni} ${dni === 1 ? "dzień" : "dni"})` : `${zag ? "Obóz zagraniczny" : "Obóz krajowy"}: ${miasto}${zag ? ` (${m.kraj})` : ""}`,
       baza: m.obiekt, transport: zag ? (m.przelot ? "samolot czarterowy" : "autokar (ok. 10–14 h)") : `autokar (${m.dojazd ?? 1} h)`,
-      opis: `${m.obiekt}. ${pogodaOpis(m, rodzaj)}.${doplata ? " Część kosztów pokrywają zawodnicy." : ""}`,
+      opis: `${duza(m.obiekt)}. ${duza(pogodaOpis(m, rodzaj))}.${doplata ? " Część kosztów pokrywają zawodnicy." : ""}`,
       efekty, sparingiNaMiejscu: zag ? (k.poziom <= 2 ? calk(r, 3, 4) : 2) : m.id === "lokalny" ? (dni >= 2 ? 1 : 0) : calk(r, 1, 2),
       pogoda: pogodaOpis(m, rodzaj), hala: !!m.hala, wysokosc: m.wysokosc, od,
     });
@@ -66,3 +66,5 @@ export function ofertyObozow(s: StanGry, k: Klub, rodzaj: Rodzaj, dniPrzyg: numb
     efekty: { kondycja: 0, zgranie: 0, morale: 0, rozwoj: 0 }, sparingiNaMiejscu: 0, pogoda: "", hala: false, od: dniUrlopu });
   return out;
 }
+
+const duza = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);

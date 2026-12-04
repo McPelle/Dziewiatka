@@ -11,6 +11,8 @@ import { planyAI } from "../engine/generatorOkresuPrzygotowawczego/ai";
 import { promujJuniora } from "../engine/juniorzy";
 import { fmtData } from "../engine/dzien";
 import { zl } from "./format";
+
+const sparingiSlowo = (n: number) => (n === 1 ? "sparing" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "sparingi" : "sparingów");
 import { K, st } from "./styl";
 import { M } from "./motyw";
 
@@ -141,7 +143,7 @@ export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }
 
       <Pressable onPress={() => setPokazAI(!pokazAI)} style={{ marginTop: 12 }}><Text style={[st.naglowek, { marginTop: 0 }]}>📰 Rywale z ligi {pokazAI ? "▲" : "▼"}</Text></Pressable>
       {pokazAI && (() => { const pl = planyAI(s, o.rodzaj); return (s.ligi[k.poziom - 1]?.kluby ?? []).filter((id) => pl[id]).map((id) => { const p = pl[id];
-        return <Text key={id} style={st.maly}>• {s.kluby[id]?.nazwa}: {p.oboz ? `obóz ${p.oboz.miasto}${p.oboz.kraj !== "Polska" ? ` (${p.oboz.kraj})` : ""}, ` : "bez obozu, "}{p.sparingi.length} sparingów{p.sparingi.length ? ` (ostatni: ${p.sparingi[p.sparingi.length - 1].zagr ?? s.kluby[p.sparingi[p.sparingi.length - 1].dom === id ? p.sparingi[p.sparingi.length - 1].gosc : p.sparingi[p.sparingi.length - 1].dom]?.nazwa})` : ""}</Text>; }); })()}
+        return <Text key={id} style={st.maly}>• {s.kluby[id]?.nazwa}: {p.oboz ? `obóz ${p.oboz.miasto}${p.oboz.kraj !== "Polska" ? ` (${p.oboz.kraj})` : ""}, ` : "bez obozu, "}{p.sparingi.length} {sparingiSlowo(p.sparingi.length)}{p.sparingi.length ? ` (ostatni: ${p.sparingi[p.sparingi.length - 1].zagr ?? s.kluby[p.sparingi[p.sparingi.length - 1].dom === id ? p.sparingi[p.sparingi.length - 1].gosc : p.sparingi[p.sparingi.length - 1].dom]?.nazwa})` : ""}</Text>; }); })()}
 
       {dz.length > 0 && (<>
         <Text style={[st.naglowek, { marginTop: 12 }]}>📓 Dziennik okresu</Text>

@@ -7,9 +7,8 @@ import { KalendarzMiesiac } from "./KalendarzMiesiac";
 import { MeczNaZywo } from "./MeczNaZywo";
 import { PrzyciskUefa } from "./PrzyciskUefa";
 import { PrzyciskSuperpucharu } from "./PrzyciskSuperpucharu";
-import { zl } from "./format";
 import { dalejDzien, doMeczu, fmtData } from "../engine/dzien";
-import { dataOkresu, dniRazem, kosztObozuPrzyg, nazwaDnia, OBOZY_PRZYG, kandydatNaTesty, odrzucKandydata, odrzucWszystkichKandydatow, pozyskajKandydata, rywaleSparingowi, skrocUrlop, testySzczebel, wybierzOboz, zaplanujSparing } from "../engine/okres";
+import { dataOkresu, dniRazem, nazwaDnia, kandydatNaTesty, odrzucKandydata, odrzucWszystkichKandydatow, pozyskajKandydata, skrocUrlop, testySzczebel } from "../engine/okres";
 import type { StanGry } from "../engine/types";
 import { jestMlodziezowcem } from "../engine/swiat";
 import { CZCIONKA, K, pasek3D, st, szklo3D } from "./styl";
@@ -20,7 +19,6 @@ const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Aler
 
 /** Panel okresu przygotowawczego (lato / zima): dni, urlop (z możliwością skrócenia), obóz, sparingi, testy, kandydaci. */
 export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
-  const [rywale, setRywale] = useState(() => rywaleSparingowi(s));
   const [plan, setPlan] = useState(false);
   const o = s.okres!;
   const d = dataOkresu(s);
@@ -29,7 +27,6 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
   const [miesiac, setMiesiac] = useState(false);
   const [sparingLive, setSparingLive] = useState<[string, string] | null>(null);
   const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy: DzienKarty } | null>(null);
-  const dzienSparingu = Math.max(o.dzien + 1, o.dniUrlopu + 2);
   const kand = (o.kandydaci ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !z.klubId);
   return (
     <View style={[st.karta, { borderColor: K.niebieski, borderWidth: 1 }]}>
