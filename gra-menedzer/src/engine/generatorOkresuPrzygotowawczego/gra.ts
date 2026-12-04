@@ -29,7 +29,7 @@ const okresGry = (s: StanGry): (Okres & { gen?: StanOkresuGen }) | undefined => 
 export const dataDniaOkresu = (o: Okres, dzien: number): Date => { const d = new Date(o.start); d.setDate(d.getDate() + dzien); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const mojKlub = (s: StanGry): Klub => s.kluby[s.mojKlub];
 const kadraKlubu = (s: StanGry): Zawodnik[] => (mojKlub(s)?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
-const nazw = (z: Zawodnik | undefined) => (z ? `${z.imie[0]}. ${z.nazwisko}` : "?");
+const nazw = (z: Zawodnik | undefined) => (!z ? "?" : z.imie ? `${z.imie[0]}. ${z.nazwisko}` : z.nazwisko);
 
 function wpis(s: StanGry, g: StanOkresuGen, ikona: string, tekst: string, rodzaj: WpisDziennika["rodzaj"], dzien?: number): string {
   const o = okresGry(s)!; const d = dzien ?? o.dzien;

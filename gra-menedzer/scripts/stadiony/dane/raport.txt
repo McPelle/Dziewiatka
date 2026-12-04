@@ -1,43 +1,43 @@
-Stan: 2026-12-04 00:13
+Stan: 2026-12-04 00:20
 Klubów w grze: 5498
 Z prawdziwym otoczeniem (OSM): 5411 (własne dane: 5312; rezerwy na obiekcie pierwszej drużyny: 99)
-Z układem obiektu (OSM): 4663 (kształty trybun: 1060, wpisy obiektów: 4663)
-Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 270
-Rozmiar danych otoczenia: 12.53 MB (base64)
+Z układem obiektu (OSM): 4725 (kształty trybun: 1077, wpisy obiektów: 4725)
+Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 271
+Rozmiar danych otoczenia: 12.55 MB (base64)
 
-Sposób lokalizacji: adres: 2948, obiekt: 770, nazwa_osm: 282, boisko_miejscowosci: 231, obiekt2: 228, adres_boisko: 216, miejscowosc_bez_boiska: 213, adres2: 141, rezerwy: 102, miejscowosc2: 62, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 40, stadion_w_miejscowosci: 39, miejscowosc: 25, —: 20, abceo+osm: 20, boisko_miejscowosci_wspolne: 9, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 2
+Sposób lokalizacji: adres: 2894, obiekt: 762, nazwa_osm: 311, boisko_miejscowosci: 243, obiekt2: 228, adres_boisko: 227, miejscowosc_bez_boiska: 214, adres2: 141, rezerwy: 102, miejscowosc2: 62, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 9, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 3
 
 województwo             kluby  otoczenie   układ   brak
-dolnośląskie              604        600     568      4
-kujawsko-pomorskie        203        199     183      4
-lubelskie                 256        249     208      7
-lubuskie                  231        230     188      1
-mazowieckie               465        457     407      8
-małopolskie               665        641     483     24
-opolskie                  269        266     238      3
+dolnośląskie              604        600     573      4
+kujawsko-pomorskie        203        199     184      4
+lubelskie                 256        249     209      7
+lubuskie                  231        230     189      1
+mazowieckie               465        457     420      8
+małopolskie               665        641     487     24
+opolskie                  269        266     241      3
 podkarpackie              544        539     445      5
-podlaskie                  76         74      62      2
-pomorskie                 278        268     212     10
-warmińsko-mazurskie       161        160     135      1
-wielkopolskie             474        471     404      3
-zachodniopomorskie        277        272     260      5
-łódzkie                   323        314     254      9
-śląskie                   558        557     523      1
-świętokrzyskie            114        114      93      0
+podlaskie                  76         74      63      2
+pomorskie                 278        268     216     10
+warmińsko-mazurskie       161        160     136      1
+wielkopolskie             474        471     416      3
+zachodniopomorskie        277        272     261      5
+łódzkie                   323        314     257      9
+śląskie                   558        557     533      1
+świętokrzyskie            114        114      95      0
 
 szczebel                kluby  otoczenie   układ   brak
 1                          18         18      17      0
 2                          18         18      18      0
-3                          18         18      14      0
-4                          72         72      63      0
+3                          18         18      16      0
+4                          72         72      67      0
 5                         275        274     263      1
-6                         682        677     615      5
-7                        1479       1457    1302     22
-8                        2131       2092    1739     39
-9                         774        754     603     20
+6                         682        677     617      5
+7                        1479       1457    1308     22
+8                        2131       2092    1757     39
+9                         774        754     633     20
 10                         31         31      29      0
 
-Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (270):
+Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (271):
   miejscowosc_bez_boiska: ATP Binczarowa
   miejscowosc_bez_boiska: Amator Babica
   miejscowosc_bez_boiska: Amator Paszyn
@@ -217,6 +217,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (270):
   miejscowosc_bez_boiska: Pogórze Rokietnica
   miejscowosc_bez_boiska: Polana Gardzko
   miejscowosc_bez_boiska: Polesie Białków
+  miejscowosc_bez_boiska: Polonia Bielany Wrocławskie
   ulica_bez_boiska: Polonia Kiełcz
   miejscowosc_bez_boiska: Polonia Kłyż
   adres_bez_boiska: Powiśle Bolesław
