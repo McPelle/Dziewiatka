@@ -14,19 +14,25 @@ import { OcenaOVR, PlakietkaPoz, PustyStan, WierszKarta } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { imieINazwisko } from "../engine/odmiana";
+import { stanAkademii } from "../engine/akademia";
+import { KartaWychowankaModal } from "./akademia/KartaWychowanka";
+import { FinanseAkademiiWidok, KronikaAkademii, NaborAkademii, PrzegladAkademii, RocznikiAkademii, SzkolaIRodzice, WychowankowieAkademii } from "./akademia/Widoki";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
-type Widok = "akademia" | "U19" | "U17";
+type Widok = "akademia" | "roczniki" | "U19" | "U17" | "wychowankowie" | "nabor" | "szkola" | "finanse" | "kronika";
 
 export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny: boolean; onClose: () => void; odswiez: () => void }) {
   const [widok, setWidok] = useState<Widok>("akademia");
   const [profil, setProfil] = useState<string | null>(null);
+  const [karta, setKarta] = useState<string | null>(null);
   const klub = s.kluby[s.mojKlub];
   const poziom = poziomAkademii(klub);
   const nabor = naborAkademii(s);
 
   const rozbuduj = () => { const b = rozbudujAkademie(s); odswiez(); if (b) komunikat(b); };
-  const WIDOKI: [Widok, string][] = [["akademia", "🎓 Akademia"], ["U19", "U-19"], ["U17", "U-17"]];
+  const WIDOKI: [Widok, string][] = [["akademia", "Przegląd"], ["roczniki", "Roczniki"], ["U19", "U-19"], ["U17", "U-17"], ["wychowankowie", "Wychowankowie"], ["nabor", "Nabór"], ["szkola", "Szkoła i rodzice"], ["finanse", "Finanse"], ["kronika", "Kronika"]];
+  const sa = widoczny ? stanAkademii(s) : undefined;
+  const p = sa ? { s, sa, odswiez, otworz: setKarta } : null;
 
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
@@ -45,10 +51,19 @@ export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widocz
             </View>
 
             {widok === "akademia" ? (
-              <AkademiaWidok s={s} poziom={poziom} nabor={nabor} kosztAk={kosztAkademii(s)} rozbuduj={rozbuduj} otworz={setProfil} />
-            ) : (
-              <KategoriaWidok s={s} kat={widok} odswiez={odswiez} otworz={setProfil} />
-            )}
+              <>
+                <AkademiaWidok s={s} poziom={poziom} nabor={nabor} kosztAk={kosztAkademii(s)} rozbuduj={rozbuduj} otworz={setKarta} />
+                {p && <PrzegladAkademii {...p} />}
+              </>
+            ) : widok === "U19" || widok === "U17" ? (
+              <KategoriaWidok s={s} kat={widok} odswiez={odswiez} otworz={setKarta} />
+            ) : !p ? null
+              : widok === "roczniki" ? <RocznikiAkademii {...p} />
+              : widok === "wychowankowie" ? <WychowankowieAkademii {...p} />
+              : widok === "nabor" ? <NaborAkademii {...p} />
+              : widok === "szkola" ? <SzkolaIRodzice {...p} />
+              : widok === "finanse" ? <FinanseAkademiiWidok {...p} />
+              : <KronikaAkademii {...p} />}
 
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>
               <Text style={st.przyciskTekst}>Zamknij</Text>
@@ -56,6 +71,7 @@ export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widocz
           </ScrollView>
         </View>
       </View>
+      <KartaWychowankaModal s={s} id={karta} onClose={() => setKarta(null)} odswiez={odswiez} onProfil={(id) => { setKarta(null); setProfil(id); }} />
       <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={odswiez} />
     </Modal>
   );

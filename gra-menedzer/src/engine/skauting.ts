@@ -453,7 +453,7 @@ export function analizaRywala(s: StanGry): string | null {
   const kontuz = kadra.filter((z) => z.kontuzja > 0 || z.zawieszenie > 0).slice(0, 3);
   if (kontuz.length) tekst.push(`🚑 Nie zagrają: ${kontuz.map((z) => `${z.imie} ${z.nazwisko}`).join(", ")}.`);
   const seria = r.seria ?? 0; tekst.push(seria > 1 ? `📈 W formie (${odm(seria, "wygrana", "wygrane", "wygranych")} z rzędu).` : seria < -1 ? `📉 Bez formy (${odm(-seria, "porażka", "porażki", "porażek")} z rzędu).` : "➖ Forma w normie.");
-  tekst.push(`🎯 Przewaga taktyczna w tym meczu: +${(1 + (lvlS + lvlA) * 0.4).toFixed(1)}% skuteczności.`);
+  tekst.push(`🎯 Przewaga taktyczna w tym meczu: +${(1 + (lvlS + lvlA) * 0.4).toFixed(1).replace(".", ",")}% skuteczności.`);
   s.raportRywala = { klubId: rId, sezon: s.sezon, kolejka: s.kolejka, tekst };
   return null;
 }

@@ -26,7 +26,8 @@ const argv = process.argv.slice(2);
 const TRYB = argv.find((a) => !a.startsWith("--") && !/^\d+$/.test(a) && argv[argv.indexOf(a) - 1] !== "--svg") ?? "model";
 const arg = (n: string, d: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
 const LATA = Number(arg("lata", "12"));
-const SVG = arg("svg", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/murawa");
+const SVG_DOM = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/murawa";
+const SVG = ((x?: string) => (x && !x.startsWith("--") ? x : SVG_DOM))(arg("svg", SVG_DOM));
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 let bledy = 0;
 const sprawdz = (ok: boolean, t: string) => { console.log(`${ok ? "  ✔" : "  ✘"} ${t}`); if (!ok) bledy++; };
@@ -173,7 +174,7 @@ async function trybKariera() {
     for (let g = 0; g < 420 && s.sezon === sez && !s.koniecSezonu; g++) { cisza(() => dalejDzien(s)); dni++; }
     const k = s.kluby[s.mojKlub]; const st = s.murawa!;
     const r = raportMurawy(s);
-    const wiad = s.wiadomosci.filter((w) => /^(⚖️|🇪🇺|🌡|🌱|🍂|🎤|🎯|🏗|💬|💼|📋|📝|🚜|🧑‍🌾|🧻)/u.test(w.tekst));
+    const wiad = s.wiadomosci.filter((w) => /^(⚖️|🇪🇺|🌡|🌱|🍂|🎤|🎯|🏗|💬|💼|📋|📝|🚜|🧑‍🌾|🧻)/u.test(w.tekst) && /muraw|płyt|boisk|greenkeeper|podgrzew|trawa|darń|darni|herb|kosiar|koncert|festyn/i.test(w.tekst) && !/Odprawa|Kierownik drużyny|obserwator|Typer|Raport z treningu/i.test(w.tekst));
     console.log(`\n── ${lg.nazwa}: ${k.nazwa} (${k.miasto}) — ${dni} dni, ${((Date.now() - t0) / 1000).toFixed(0)} s ──`);
     console.log(`   nawierzchnia ${st.nawierzchnia}${st.podgrzewanie.jest ? " + podgrzewanie" : ""}, k.murawa=${k.murawa}, jakość ${r.jakosc} (${r.slowo}), średnia ocen ${r.ocenaSr ?? "—"}, mecze ${st.sezonStat.mecze}, odwołane ${st.sezonStat.odwolane}`);
     console.log(`   wydatki: pielęgnacja ${zl(st.budzet.wydano)} / budżet ${zl(st.budzet.limit)}, podgrzewanie ${zl(st.budzet.podgrzewanie)}, kary ${zl(st.budzet.kary)}`);

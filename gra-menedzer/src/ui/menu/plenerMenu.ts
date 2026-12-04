@@ -181,11 +181,11 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
       case "trybuny": cam.position.set(glowna.x - 28 + 56 * g, 2.4, glowna.z * 0.15); cel.set(glowna.x - 18 + 36 * g, Math.max(4, glowna.h * 0.55), glowna.z); fov = 50; break;
       case "tunel": cam.position.set(Math.sin(t * 0.7) * 0.15, 1.7 + Math.abs(Math.sin(t * 5.5)) * 0.04, sg * lerp(HZ + 6, HZ - 6, g)); cel.set(0, 1.3, -sg * HZ * 0.4); fov = 55; break;
       case "wschod": cam.position.set(-kier.x * R * 0.45, lerp(3, 20, g), -kier.z * R * 0.45); cel.set(kier.x * R, 9, kier.z * R); fov = 48; break;
-      case "greenkeeper": { const mx = lerp(-HX + 6, HX - 6, u); cam.position.set(mx - 9 + u * 3, 3.0, zPasa + 7.5); cel.set(mx + 2, 0.7, zPasa); fov = 45; break; }
+      case "greenkeeper": { const mx = lerp(-HX + 6, HX - 6, u); cam.position.set(mx - 4 + u * 2, 2.4, zPasa + 11); cel.set(mx + 1.5, 2.6, zPasa - 6); fov = 50; break; } // kosiarka w dolnej części kadru, pod logo
       case "kibice": cam.position.set(lerp(-26, -6, g), 7, zMax + 44); cel.set(0, 6, zMax - 6); fov = 50; break;
       case "pustePoMeczu": cam.position.set(lerp(6, -6, g), lerp(2, 17, g), -sg * HZ * 0.55); cel.set(0, lerp(5, 3, g), glowna.z); fov = 52; break;
       case "jupitery": cam.position.set(HX * 0.55 - u * 6, 1.8, HZ * 0.75); cel.copy(pierwszaLampa).lerp(new THREE.Vector3(0, 2, 0), gladko(Math.max(0, (u - 0.55) / 0.45))); fov = 55; break;
-      case "wiata": cam.position.set(lerp(-5, -1, g), 1.55, zWiaty - 0.6); cel.set(lerp(6, 10, g), 1.0, 0); fov = 58; break;
+      case "wiata": cam.position.set(lerp(-16, -9, g), 2.0, zWiaty + 10); cel.set(lerp(-3, 1, g), 1.6, zWiaty - 0.5); fov = 50; break; // od strony boiska: wiata, ławki, płot i drzewa
       case "zimaBoisko": { const a = 2.2 + g * 0.45; cam.position.set(Math.cos(a) * R * 0.75, 28, Math.sin(a) * R * 0.75); cel.set(0, 0, 0); break; }
       default: { const a = 0.6 + t * 0.03; cam.position.set(Math.cos(a) * R, 20, Math.sin(a) * R); cel.set(0, 2, 0); }
     }

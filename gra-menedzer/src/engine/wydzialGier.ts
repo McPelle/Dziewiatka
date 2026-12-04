@@ -124,8 +124,8 @@ export function tydzienWydzialu(s: StanGry) {
   }
   for (const o of W.sedziowie) {
     if (o.skarga !== "zlozona" || (o.decyzja ?? 0) > s.kolejka) continue;
-    if (o.ocena < 7.4 || (o.ocena < 7.8 && los() < 0.5)) { o.skarga = "uznana"; const ile = 1 + Math.floor(los() * 3); o.odsunietyDo = s.kolejka + ile; o.sezonKary = s.sezon; msg(s, `🧑‍⚖️ Kolegium Sędziów przyznało rację: ${o.sedzia} (ocena obserwatora ${o.ocena.toFixed(1)}) odsunięty od prowadzenia meczów na ${ile} ${ile === 1 ? "kolejkę" : "kolejki"} — w tym czasie nie dostanie obsady.`); }
-    else { o.skarga = "oddalona"; const kara = Math.round(oplataSkargi(mk.poziom) / 2); mk.kasa -= kara; msg(s, `🧑‍⚖️ Kolegium oddaliło skargę na ${o.sedzia} — ocena obserwatora ${o.ocena.toFixed(1)}. Komisja Dyscyplinarna: upomnienie i ${zl(kara)} kary za publiczną krytykę sędziów.`); }
+    if (o.ocena < 7.4 || (o.ocena < 7.8 && los() < 0.5)) { o.skarga = "uznana"; const ile = 1 + Math.floor(los() * 3); o.odsunietyDo = s.kolejka + ile; o.sezonKary = s.sezon; msg(s, `🧑‍⚖️ Kolegium Sędziów przyznało rację: ${o.sedzia} (ocena obserwatora ${o.ocena.toFixed(1).replace(".", ",")}) odsunięty od prowadzenia meczów na ${ile} ${ile === 1 ? "kolejkę" : "kolejki"} — w tym czasie nie dostanie obsady.`); }
+    else { o.skarga = "oddalona"; const kara = Math.round(oplataSkargi(mk.poziom) / 2); mk.kasa -= kara; msg(s, `🧑‍⚖️ Kolegium oddaliło skargę na ${o.sedzia} — ocena obserwatora ${o.ocena.toFixed(1).replace(".", ",")}. Komisja Dyscyplinarna: upomnienie i ${zl(kara)} kary za publiczną krytykę sędziów.`); }
   }
   // zaległości płacowe (kasa pod kreską = pensje nie są wypłacane na czas)
   // pensje nie są wypłacane, gdy dług przekracza ~2 tygodnie płac (mały minus to bieżąca płynność, nie zaległość)

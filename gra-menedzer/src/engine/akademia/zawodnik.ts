@@ -189,7 +189,7 @@ export function sciezkaRozwoju(s: StanGry, z: Zawodnik, st?: StanAkademii): Etap
   const kw = e("kw");
   out.push({ ikona: "🎽", tytul: "Kadra wojewódzka", opis: kw ? `powołanie ${kw[2] ?? ""} w sezonie ${lata(kw[0])}` : z.wiek <= 15 ? "selekcja do kadr U-13 – U-15" : "bez powołania", stan: kw ? "zrobione" : z.wiek <= 15 ? "przed" : "zrobione" });
   const jun = z.jun && z.jun.m > 0;
-  out.push({ ikona: "🏆", tytul: "Rozgrywki juniorów", opis: jun ? `${z.jun!.kat === "U19" ? "U-19" : "U-17"}: ${z.jun!.m} ${odm(z.jun!.m, "mecz", "mecze", "meczów")}, ${z.jun!.g} ${odm(z.jun!.g, "gol", "gole", "goli")} w sezonie` : wAkademii ? `${etykietaKategorii(kat)}` : "—", stan: wAkademii ? "teraz" : "zrobione" });
+  out.push({ ikona: "🏆", tytul: "Rozgrywki juniorów", opis: jun ? `${z.jun!.kat === "U19" ? "U-19" : "U-17"}: ${odm(z.jun!.m, "mecz", "mecze", "meczów")}, ${odm(z.jun!.g, "gol", "gole", "goli")} w sezonie` : wAkademii ? `${etykietaKategorii(kat)}` : "—", stan: wAkademii ? "teraz" : "zrobione" });
   const um_ = st?.umowy[z.id];
   out.push({ ikona: "✍️", tytul: "Umowa z klubem", opis: um_ ? (um_.typ === "zawodowa" ? `pierwszy kontrakt zawodowy do ${um_.do}` : `umowa szkoleniowa do ${um_.do}`) : z.wiek >= 16 && wAkademii ? "czeka na pierwszy kontrakt" : "—", stan: um_ ? "zrobione" : wAkademii && z.wiek >= 16 ? "teraz" : "przed" });
   if (z.juniorMacierzysty || z.wypozyczenieDo != null) out.push({ ikona: "🧳", tytul: "Wypożyczenie po minuty", opis: k ? `gra w ${k.nazwa}` : "w seniorach niższej ligi", stan: "teraz" });

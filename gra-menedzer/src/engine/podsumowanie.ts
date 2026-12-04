@@ -3,7 +3,7 @@
 import { jestDerby } from "./derby";
 import { tabelaLigi } from "./swiat";
 import type { StanGry } from "./types";
-import { imieINazwisko } from "./odmiana";
+import { imieINazwisko, zKlubem } from "./odmiana";
 
 export interface Plansza { ikona: string; tytul: string; linie: string[]; mowa: string; herbRywala?: string }
 
@@ -73,7 +73,7 @@ export function podsumowanieSezonu(s: StanGry): Plansza[] {
   const rf = s.rekordy?.rekordFrekwencji;
   const opr = (s.oprawyUzyte?.[k.nazwa] ?? []).length;
   if ((rf && rf.sezon === s.sezon) || opr) out.push({ ikona: "🎆", tytul: "Trybuny", linie: [...(rf && rf.sezon === s.sezon ? [`Rekord frekwencji: ${rf.widzowie} widzów (z ${rf.rywal})`] : []), ...(opr ? [`Opraw kibiców w historii klubu: ${opr}`] : []), ...(s.opiniaPolicji != null ? [`Opinia policji: ${Math.round(s.opiniaPolicji)}/100`] : [])],
-    mowa: rf && rf.sezon === s.sezon ? `Na trybunach rekord: ${rf.widzowie} widzów na meczu z ${rf.rywal}.` : "Kibice nie zawiedli — młyn dopingował przez cały sezon." });
+    mowa: rf && rf.sezon === s.sezon ? `Na trybunach rekord: ${rf.widzowie} widzów na meczu ${zKlubem(rf.rywal)}.` : "Kibice nie zawiedli — młyn dopingował przez cały sezon." });
 
   out.push({ ikona: "👋", tytul: "Do zobaczenia!", linie: ["Za chwilę awanse, spadki i okno transferowe.", "Nowy sezon już niebawem."],
     mowa: "To wszystko w dzisiejszym magazynie. Dziękujemy za uwagę i do zobaczenia w nowym sezonie!" });

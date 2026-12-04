@@ -9,7 +9,8 @@ import gzip, hashlib, os, sys, time, urllib.error, urllib.parse, urllib.request
 KATALOG = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(KATALOG, "cache")
 UA = "DziewiatkaTwarzePodobienstwo/1.0 (gra hobbystyczna: cechy wygladu z publicznych danych tekstowych, bez zdjec; zapytania z opoznieniem i pamiecia podreczna)"
-ODSTEP = {"query.wikidata.org": 2.0, "www.wikidata.org": 1.0, "pl.wikipedia.org": 1.0, "en.wikipedia.org": 1.0}
+ODSTEP = {"query.wikidata.org": 2.0, "www.wikidata.org": 1.0, "pl.wikipedia.org": 4.0, "en.wikipedia.org": 4.0}
+PROBY = 6  # 429/503 z Retry-After ≤ 120 s: czekamy tyle, ile serwer prosi (wspólne IP z innymi skryptami)
 ODSTEP_DOMYSLNY = 1.5
 _ostatnio: dict[str, float] = {}
 ZABLOKOWANE: set[str] = set()
@@ -34,7 +35,7 @@ def pobierz(url: str, post: bytes | None = None, kodowanie: str = "utf-8", odswi
             return f.read().decode(kodowanie, errors="replace")
     if host in ZABLOKOWANE:
         return None
-    for proba in range(3):
+    for proba in range(PROBY):
         dt = time.time() - _ostatnio.get(host, 0)
         odstep = ODSTEP.get(host, ODSTEP_DOMYSLNY)
         if dt < odstep:
@@ -53,12 +54,12 @@ def pobierz(url: str, post: bytes | None = None, kodowanie: str = "utf-8", odswi
                 f.write(b)
             return b.decode(kodowanie, errors="replace")
         except urllib.error.HTTPError as e:
-            if e.code in (429, 503) and proba < 2:
+            if e.code in (429, 503) and proba < PROBY - 1:
                 ra = e.headers.get("Retry-After", "")
-                czekaj = int(ra) if ra.isdigit() else 30 * (proba + 1)
+                czekaj = max(int(ra) if ra.isdigit() else 30 * (proba + 1), 5 * (proba + 1))
                 if czekaj <= 120:  # uszanuj limit serwera: poczekaj i spróbuj jeszcze raz (to nie jest obchodzenie)
                     log(f"[limit] {e.code} {host} — czekam {czekaj} s")
-                    ODSTEP[host] = max(ODSTEP.get(host, ODSTEP_DOMYSLNY), 4.0)
+                    ODSTEP[host] = max(ODSTEP.get(host, ODSTEP_DOMYSLNY), 6.0)
                     time.sleep(czekaj)
                     continue
             if e.code in (403, 429, 503):

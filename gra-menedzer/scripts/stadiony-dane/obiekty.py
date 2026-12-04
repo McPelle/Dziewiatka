@@ -18,6 +18,8 @@ przerwa ≥ 2 s między zapytaniami Overpass tego skryptu.
    seniorów wymagają boiska co najmniej 90 × 45 m (Przepisy gry, art. 1). Jeśli w promieniu 450 m od punktu lokalizacji jest
    DOKŁADNIE JEDNO duże boisko piłkarskie z OSM (leisure=pitch, sport=soccer albo bez sportu, > 4000 m², dłuższy bok ≥ 85 m)
    albo jedno wyraźnie najbliższe (drugie ≥ 2× dalej) — to ono jest obiektem klubu (typ `boisko_pelnowymiarowe`).
+   Ten sam krok dla klubów z „obiektem z profilu” (pewna lokalizacja, a boiska nie znaleziono — zwykle sport=football,
+   którego analiza pipeline'u nie liczyła): jedyne duże boisko w 300 m (typ `boisko_obok_profilu`).
 2. NIEZNALEZIONE — klub bez obiektu, ale z adresem/stadionem w danych gry:
    a) ULICA: ulica z adresu („Grabińska 3b, Łódź”) w OSM (highway z tą nazwą do 8 km od miejscowości) → duże boisko
       ≤ 150 m od tej ulicy, jedyne (typ `ulica_osm`);
@@ -37,6 +39,11 @@ ST = os.path.join(TU, "..", "stadiony")
 sys.path.insert(0, ST)
 import buduj, lokalizacja, siec  # noqa: E402
 from siec import log  # noqa: E402
+
+# sport=football na polskich boiskach to piłka nożna (tak samo liczy lokalizacja.kandydaci); analiza.py pipeline'u
+# przyjmowała tylko „soccer” — w tym procesie oba (bez zmiany pliku pipeline'u)
+import analiza  # noqa: E402
+analiza.pilkarskie = lambda t: t.get("leisure") == "pitch" and (not t.get("sport") or any(x in t.get("sport", "") for x in ("soccer", "football")))
 
 CACHE = os.path.join(TU, ".cache"); os.makedirs(CACHE, exist_ok=True)
 P_TRYB = os.path.join(CACHE, "trybuny_pl.json")
@@ -82,6 +89,7 @@ def przetworz(k, obiekty, status, nowy, po, dz, powod):
     if os.path.exists(raw): os.replace(raw, raw + ".stary")
     try: st = buduj.przetworz_klub(k, obiekty, status, 1, "overpass", True, po)
     except Exception as e: st = "blad"; log("wyjątek", n, str(e)[:100])
+    if st == "ok" and nowy.get("osm") and str(obiekty.get(n, {}).get("boisko", {}).get("osm")) != str(nowy["osm"]): st = "inne_boisko"  # analiza wybrała inne boisko
     if st != "ok" or "boisko" not in obiekty.get(n, {}):
         if stary is None: obiekty.pop(n, None)
         else: obiekty[n] = stary
@@ -99,16 +107,18 @@ def przetworz(k, obiekty, status, nowy, po, dz, powod):
 def orliki(kluby, obiekty, status, po, dz):
     for k in kluby:
         n = k["nazwa"]; o = obiekty.get(n, {}); b = o.get("boisko")
-        if not b or o.get("dziedziczy") or (b["dl"] >= 60 and b["sz"] >= 35): continue
+        profil = bool(o.get("profil")) and not b and "lat" in o  # „obiekt z profilu”: boiska nie znaleziono (np. sport=football)
+        if o.get("dziedziczy") or not (profil or b and (b["dl"] < 60 or b["sz"] < 35)): continue
+        b = b or {"dl": 0, "sz": 0}
         # punkt lokalizacji (adres/obiekt) bywa do ~400 m od boiska, które pipeline wybrał z wycinka ±300 m — szukamy w 450 m
         kc = lokalizacja.kandydaci(o["lat"], o["lon"], 600)
         if not kc: continue
         kand = [x for x in kc[0] if duze(x) and x["id"] != str(b.get("osm"))]
-        w = wybierz(kand, o["lat"], o["lon"], 450)
+        w = wybierz(kand, o["lat"], o["lon"], 300 if profil else 450)
         if not w: log("orlik — brak jednoznacznego dużego boiska obok:", n, f"{b['dl']}×{b['sz']}"); continue
-        nowy = {"lat": w["c"][0], "lon": w["c"][1], "osm": w["id"], "typ": "boisko_pelnowymiarowe", "pewnosc": "dobra",
-                "zapytanie": f"obok {b['dl']}×{b['sz']} m: {o.get('zapytanie', '')}"[:80]}
-        przetworz(k, obiekty, status, nowy, po, dz, "orlik")
+        nowy = {"lat": w["c"][0], "lon": w["c"][1], "osm": w["id"], "typ": "boisko_obok_profilu" if profil else "boisko_pelnowymiarowe", "pewnosc": "dobra",
+                "zapytanie": (f"przy {o.get('zapytanie', '')}" if profil else f"obok {b['dl']}×{b['sz']} m: {o.get('zapytanie', '')}")[:80]}
+        przetworz(k, obiekty, status, nowy, po, dz, "profil" if profil else "orlik")
 
 
 # ——— 2. nieznalezione ———

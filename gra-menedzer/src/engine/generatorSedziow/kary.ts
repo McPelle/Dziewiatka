@@ -49,7 +49,7 @@ export function karaZaKrytyke(s: StanGry, o: { kto: string; klubId?: string; ost
 export function przerwaPoOcenie(s: StanGry, o: SedziaGen, ocena: number, kolejka: number): number {
   if (o.real != null || ocena > 7.6) return 0;
   const n = ocena <= 7.4 ? 3 : 2;
-  o.zawieszonyDo = { s: s.sezon, k: kolejka + 1 + n, powod: `przerwa w obsadach po ocenie ${ocena.toFixed(1)} (decyzja kolegium)` };
+  o.zawieszonyDo = { s: s.sezon, k: kolejka + 1 + n, powod: `przerwa w obsadach po ocenie ${ocena.toFixed(1).replace(".", ",")} (decyzja kolegium)` };
   return n;
 }
 

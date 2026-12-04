@@ -204,15 +204,15 @@ export function przetworzNegocjacje(s: StanGry) {
       }
       if (eff >= ask) {
         n.etap = "zawodnik"; n.zadania = zadaniaKontraktowe(s, z); n.odpowiedz = dzis + 1;
-        n.dziennik.push(`✅ ${stary.nazwa} przyjął ofertę ${zl(n.oferta.kwota)}. Teraz rozmowy z zawodnikiem${z.agent ? ` i agentem (${z.agent})` : ""}.`);
-        wiad(s, `✅ ${stary.nazwa} zgadza się sprzedać ${dopOsoby(z)} za ${zl(n.oferta.kwota)} — przejdź do negocjacji kontraktu (Transfery → Negocjacje).`);
+        n.dziennik.push(`✅ ${stary.nazwa} przyjmuje ofertę ${zl(n.oferta.kwota)}. Teraz rozmowy z zawodnikiem${z.agent ? ` i agentem (${z.agent})` : ""}.`);
+        wiad(s, `✅ ${stary.nazwa} zgadza się sprzedać ${bierOsoby(z)} za ${zl(n.oferta.kwota)} — przejdź do negocjacji kontraktu (Transfery → Negocjacje).`);
       } else if (eff >= ask * 0.8 && n.rundyKlub < 4) {
         const kontra = Math.round((ask + eff) / 2 / 100) * 100;
         n.dziennik.push(`↩ ${stary.nazwa}: kontroferta ${zl(kontra)}.`); n.odpowiedz = dzis + 1e9;
         wiad(s, `↩ ${stary.nazwa} odpowiada na ofertę za ${bierOsoby(z)}: chce ${zl(kontra)}.`);
       } else {
         n.etap = "zerwana"; n.dziennik.push(`❌ ${stary.nazwa} odrzuca — oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}.`);
-        wiad(s, `❌ ${stary.nazwa} odrzucił ofertę za ${bierOsoby(z)} (oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}).`);
+        wiad(s, `❌ ${stary.nazwa} odrzuca ofertę za ${bierOsoby(z)} (oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}).`);
       }
     } else if (n.etap === "zawodnik") {
       if (!n.zadania) n.zadania = zadaniaKontraktowe(s, z); // starszy zapis gry bez oczekiwań

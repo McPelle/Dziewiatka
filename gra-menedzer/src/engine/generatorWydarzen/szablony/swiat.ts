@@ -7,7 +7,8 @@ import { tabelaLigi } from "../../swiat";
 import { firma, zl, kwota } from "../teksty";
 import type { Kontekst, Szablon } from "../typy";
 import { wMiejscowosci } from "../../audyt2026/miejsce";
-import { zKlubem } from "../../odmiana";
+import { zKlubem, dopKlubu } from "../../odmiana";
+import { czKlubu } from "../../audyt2026/rodzaj";
 
 type Wycof = { id: string; sezon: number; od: number; jesien: boolean };
 const pam9 = (c: Kontekst) => ((c.s as unknown as { _lista2i?: { wycof?: Wycof } })._lista2i ??= {});
@@ -35,7 +36,7 @@ export const klubWKlopotach: Szablon = {
       const wDomu = w.dom === k.id; const rywal = c.s.kluby[wDomu ? w.gosc : w.dom];
       w.gd = wDomu ? 0 : 3; w.gg = wDomu ? 3 : 0; w.walkower = true; w.zdarzenia = [];
       k.kasa -= c.poziom >= 8 ? 400 : 700;
-      return { tekst: `📋 Wydział Gier ${zpnGracza(c.s).skrot}: ${k.nazwa} ${wDomu ? `nie zebrał składu na mecz ${rywal ? zKlubem(rywal.nazwa) : "z rywalem"}` : `nie stawił się na mecz ${wMiejscowosci(rywal?.miasto ?? "")}`} — walkower 3:0 dla ${rywal?.nazwa}, grzywna i zwrot kosztów organizacji meczu.`, dalej: { etap: "rozstrzygniecie", zaDni: r.int(12, 25) } };
+      return { tekst: `📋 Wydział Gier ${zpnGracza(c.s).skrot}: ${k.nazwa} ${wDomu ? `nie zebrał składu na mecz ${rywal ? zKlubem(rywal.nazwa) : "z rywalem"}` : `nie stawił się na mecz ${wMiejscowosci(rywal?.miasto ?? "")}`} — walkower 3:0 dla ${dopKlubu(rywal?.nazwa ?? "rywala")}, grzywna i zwrot kosztów organizacji meczu.`, dalej: { etap: "rozstrzygniecie", zaDni: r.int(12, 25) } };
     },
     rozstrzygniecie: (c, l, r) => {
       const k = c.s.kluby[String(l.dane.klub)]; const liga = mojaLiga(c); if (!k || !liga) return { koniec: true };
@@ -47,7 +48,7 @@ export const klubWKlopotach: Szablon = {
       const jesien = c.s.kolejka < pol;
       p.wycof = { id: k.id, sezon: c.s.sezon, od: c.s.kolejka, jesien };
       if (jesien) for (const kol of liga.wyniki) for (const w of kol) if (w.dom === k.id || w.gosc === k.id) { w.gd = 0; w.gg = 0; w.walkower = true; w.anulowany = true; }
-      return { tekst: `📉 ${k.nazwa} wycofał się z rozgrywek. Wydział Gier ${zpnGracza(c.s).skrot}: ${jesien ? "w rundzie jesiennej — wszystkie wyniki z udziałem drużyny anulowane" : "w rundzie wiosennej — pozostałe mecze zweryfikowane jako walkowery 3:0 dla rywali"}. Klub zapowiada odbudowę od najniższej klasy.`, koniec: true, pamiec: { [`wycofany:${k.id}`]: c.s.sezon } };
+      return { tekst: `📉 ${k.nazwa} ${czKlubu(k.nazwa, "wycofał", "wycofali")} się z rozgrywek. Wydział Gier ${zpnGracza(c.s).skrot}: ${jesien ? "w rundzie jesiennej — wszystkie wyniki z udziałem drużyny anulowane" : "w rundzie wiosennej — pozostałe mecze zweryfikowane jako walkowery 3:0 dla rywali"}. Klub zapowiada odbudowę od najniższej klasy.`, koniec: true, pamiec: { [`wycofany:${k.id}`]: c.s.sezon } };
     },
   },
 };

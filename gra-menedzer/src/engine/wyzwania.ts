@@ -3,7 +3,7 @@
 // (warunki natychmiastowej porażki) i na koniec sezonu (cel).
 import { jestDerby } from "./derby";
 import type { Klub, StanGry } from "./types";
-import { imieINazwisko } from "./odmiana";
+import { imieINazwisko, zKlubem } from "./odmiana";
 
 export type WynikWyzwania = "trwa" | "sukces" | "porazka";
 export interface StanWyzwania { id: string; klub: string; odSezonu: number; startPoziom: number; kadraStart: string[]; wynik?: WynikWyzwania; powod?: string; koniecSezon?: number }
@@ -48,7 +48,7 @@ export const WYZWANIA: DefWyzwania[] = [
   { id: "twierdza", nazwa: "Twierdza", ikona: "🏰", trudnosc: 2, sezony: 1,
     opis: "Klub ze środka III ligi. Ani jednej porażki u siebie przez cały sezon.",
     wybierzKlub: (s) => srodek(s, 4),
-    wTrakcie: (s, w) => { const p = archSezonu(s, w).find((m) => m.dom && m.my < m.oni); return p ? `Porażka u siebie z ${p.rywal} ${p.my}:${p.oni} — twierdza zdobyta.` : null; },
+    wTrakcie: (s, w) => { const p = archSezonu(s, w).find((m) => m.dom && m.my < m.oni); return p ? `Porażka u siebie ${zKlubem(p.rywal)} ${p.my}:${p.oni} — twierdza zdobyta.` : null; },
     koniecSezonu: () => "sukces" },
   { id: "derby", nazwa: "Pan miasta", ikona: "⚔️", trudnosc: 2, sezony: 1,
     opis: "Klub, który ma rywala derbowego we własnej lidze. Nie przegraj żadnych derbów w sezonie i wygraj co najmniej jedne.",

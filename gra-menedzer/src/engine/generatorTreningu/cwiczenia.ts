@@ -7,6 +7,7 @@ import type { KluczUm } from "../umiejetnosci";
 import type { Trening } from "../types";
 import { calk, czy, wez, type Los } from "./los";
 import type { Blok, Kategoria, Miejsce, PogodaDnia, Szczebel } from "./typy";
+import { dopKlubu } from "../odmiana";
 
 export type Tag = "sila" | "wytrz" | "szybk" | "lekki" | "tech" | "takt" | "regen" | "sfg";
 export type Gdzie = "trawa" | "orlik" | "sala" | "silownia" | "wideo" | "odnowa";
@@ -140,7 +141,7 @@ export const RODZINY: Rodzina[] = [
     cel: () => "ustawienie bez piłki, komunikacja w linii obrony, asekuracja" },
   { id: "pressing", kat: "taktyka", anim: "taktyka", fokus: ["obrona", "zgranie", "kondycja"], tagi: ["takt", "wytrz", "sila"], gdzie: ["trawa", "orlik"], minN: 10, rpe: [6, 8], min: [15, 22],
     um: { prac: 1, przew: 0.7, przysp: 0.5, zesp: 0.7, agr: 0.3 },
-    nazwa: (p) => `Pressing ${wez(p.r, ["wysoki — zamknięcie wyprowadzenia od bramkarza", "w środkowej strefie z pułapką przy linii bocznej", "po stracie (5 sekund) i powrót do bloku", "sygnały do doskoku: podanie do tyłu, złe przyjęcie"])}: ${calk(p.r, 6, 8)} na ${calk(p.r, 6, 8)} ${p.rywal ? `— schemat rozegrania jak u ${p.rywal}` : ""}`.trim(),
+    nazwa: (p) => `Pressing ${wez(p.r, ["wysoki — zamknięcie wyprowadzenia od bramkarza", "w środkowej strefie z pułapką przy linii bocznej", "po stracie (5 sekund) i powrót do bloku", "sygnały do doskoku: podanie do tyłu, złe przyjęcie"])}: ${calk(p.r, 6, 8)} na ${calk(p.r, 6, 8)} ${p.rywal ? `— schemat rozegrania jak u ${dopKlubu(p.rywal)}` : ""}`.trim(),
     cel: () => "doskok, odcinanie linii podań, odbiór wysoko" },
   { id: "wyprowadzenie", kat: "taktyka", anim: "taktyka", fokus: ["zgranie", "podania", "czytanie", "bramkarski"], tagi: ["takt", "tech", "lekki"], gdzie: ["trawa"], minN: 10, rpe: [5, 6], min: [15, 22],
     um: { podK: 0.8, dec: 0.8, wizja: 0.6, opan: 0.5, nogi: 0.8 },

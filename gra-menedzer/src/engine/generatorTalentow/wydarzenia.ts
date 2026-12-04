@@ -14,7 +14,7 @@ import { rocznikKlubu, widocznosc, zuzyciZRocznika } from "./roczniki";
 import { kategoriaRocznika, etykietaKategorii, uRocznika } from "./kategorie";
 import type { KotwicaTalentu, WpisTalentu } from "./typy";
 import { um } from "../umiejetnosci";
-import { bierOsoby, imieINazwisko } from "../odmiana";
+import { bierOsoby, imieINazwisko, dopKlubu } from "../odmiana";
 
 const MAX_WPISOW = 10;
 function wpisz(t: KotwicaTalentu, w: WpisTalentu) { (t.e ??= []).push(w); if (t.e.length > MAX_WPISOW) t.e = t.e.slice(-MAX_WPISOW); }
@@ -50,7 +50,7 @@ export function tydzienTalentow(s: StanGry): void {
     const z = s.zawodnicy[id]; const t = z?.tal;
     if (!z || !t || z.wiek > 21 || (z.mecze ?? 0) <= 0 || ma(t, "deb")) continue;
     wpisz(t, [s.sezon, "deb", String(z.wiek)]);
-    wiadomosc(s, `🎉 Debiut w seniorach! ${imieINazwisko(z)} (${z.wiek} l.) zagrał pierwszy mecz w pierwszym zespole — droga od ${t.sz ?? "podwórka"}${t.m ? ` (${t.m})` : ""} do seniorów ${k.nazwa}.`);
+    wiadomosc(s, `🎉 Debiut w seniorach! ${imieINazwisko(z)} (${z.wiek} l.) zagrał pierwszy mecz w pierwszym zespole — droga od ${t.sz ? dopKlubu(t.sz) : "podwórka"}${t.m && !(t.sz ?? "").includes(t.m) ? ` (${t.m})` : ""} do seniorów ${dopKlubu(k.nazwa)}.`);
   }
   if (st.t != null && tydz - st.t < 3) return; // najwyżej jeden komunikat „młodzieżowy” na 3 tygodnie
   // turniej młodszych roczników (U-9 … U-13) — zimą hala, wiosną i jesienią turnieje gminne/szkolne

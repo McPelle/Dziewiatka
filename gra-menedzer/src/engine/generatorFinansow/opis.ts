@@ -22,7 +22,7 @@ export function opisBudzetu(s: StanGry, k: Klub): string[] {
   const o: string[] = [];
   const liga = s.ligi[k.poziom - 1]?.nazwa ?? `${k.poziom}. poziom`;
   o.push(`■ ${k.nazwa} (${k.miasto}, ${liga}) — ${b.opisWlasciciela}`);
-  o.push(`  ${b.gmina.znana ? `${b.gmina.nazwa}: ok. ${b.gmina.tys.toLocaleString("pl-PL")} tys. mieszkańców` : `gmina ok. ${b.gmina.tys.toLocaleString("pl-PL")} tys. mieszkańców (szacunek)`} · zamożność ${b.zamoznosc.toFixed(2)} · kasa ${zl(k.kasa)}`);
+  o.push(`  ${b.gmina.znana ? `${b.gmina.nazwa}: ok. ${b.gmina.tys.toLocaleString("pl-PL")} tys. mieszkańców` : `gmina ok. ${b.gmina.tys.toLocaleString("pl-PL")} tys. mieszkańców (szacunek)`} · zamożność ${b.zamoznosc.toFixed(2).replace(".", ",")} · kasa ${zl(k.kasa)}`);
   o.push(`  PRZYCHODY (plan ${zl(b.przychodyRazem)}):`);
   for (const x of b.przychody) o.push(`    ${x.nazwa.padEnd(48)} ${x.kwota ? `${zl(x.kwota).padStart(16)}  ${proc(x.kwota, b.przychodyRazem).padStart(4)}` : "       wg wyników".padStart(22)}${x.opis ? `  (${x.opis})` : ""}`);
   for (const sp of b.sponsorzy) o.push(`      · ${sp.nazwa} — ${sp.branza}, ${sp.rola}: ${zl(sp.kwota)} (umowa do ${sp.doSezonu})`);

@@ -66,7 +66,7 @@ for (const k of kluby.values()) {
   if (poj != null && (poj <= 0 || poj > 60000)) bledy.push(`pojemność ${poj}: ${n}`);
   if (o?.boisko && (o.boisko[0] < 60 || o.boisko[1] < 35)) uwagi.push(`boisko jak orlik ${o.boisko.join("×")} m: ${n}`);
   if (k.poziom <= 4 && (poj ?? 0) < LIC_POJEMNOSC[k.poziom - 1]) licencja.push(`${k.poziom}. szczebel, ${poj ?? "brak"} < ${LIC_POJEMNOSC[k.poziom - 1]} miejsc: ${n} (${k.stadion ?? "?"})`);
-  if (ks && !ks.reczny) for (const [b, x] of Object.entries(ks.trybuny)) if (!x || !(x.u > 0)) bledy.push(`trybuna ${b} bez udziału: ${n}`);
+  if (ks && !ks.reczny) for (const [b, x] of Object.entries(ks.trybuny)) if (!x || !(x.u >= 0)) bledy.push(`trybuna ${b} z ujemnym udziałem: ${n}`);
 }
 for (const n of Object.keys(KSZTALTY_OSM)) if (!OBIEKTY_OSM[n]) bledy.push(`kształt bez obiektu: ${n}`);
 

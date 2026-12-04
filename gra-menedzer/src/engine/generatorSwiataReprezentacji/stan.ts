@@ -257,7 +257,7 @@ function publikuj(c: Ctx, t: string) {
   const lider = tabelaRankingu(sw.pkt)[0][0];
   if (!c.cichy && poprzPl) {
     const zm = poprzPl - pl[0];
-    wiadS(c.s, c.sw, `Ranking FIFA (${t.slice(8)}.${t.slice(5, 7)}.${t.slice(0, 4)}): Polska na ${pl[0]}. miejscu (${pl[1].toFixed(2)} pkt${zm ? `, ${zm > 0 ? "awans" : "spadek"} o ${Math.abs(zm)}` : ", bez zmian"}). Liderem ${stare[lider] !== 1 ? "zostaje nowy — " : ""}${nazwaKraju(lider)}.`);
+    wiadS(c.s, c.sw, `Ranking FIFA (${t.slice(8)}.${t.slice(5, 7)}.${t.slice(0, 4)}): Polska na ${pl[0]}. miejscu (${pl[1].toFixed(2).replace(".", ",")} pkt${zm ? `, ${zm > 0 ? "awans" : "spadek"} o ${Math.abs(zm)}` : ", bez zmian"}). Liderem ${stare[lider] !== 1 ? "zostaje nowy — " : ""}${nazwaKraju(lider)}.`);
   }
 }
 

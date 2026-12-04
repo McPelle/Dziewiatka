@@ -248,7 +248,7 @@ function Raporty({ s }: { s: StanGry }) {
       {st2.raporty.slice(0, 4).map((r) => {
         const suma = r.pozycje.reduce((a, x) => a + x.ekwiwalent, 0), koszt = r.pozycje.reduce((a, x) => a + x.kwota, 0);
         return (
-          <Sekcja key={r.klucz} tytul={`Ekwiwalent reklamowy ${r.klucz}`} ikona="slupki" prawy={<Text style={{ color: suma >= koszt ? K.zielony : K.czerwony, fontWeight: "900" }}>{koszt ? `${(suma / koszt).toFixed(1)}×` : ""}</Text>}>
+          <Sekcja key={r.klucz} tytul={`Ekwiwalent reklamowy ${r.klucz}`} ikona="slupki" prawy={<Text style={{ color: suma >= koszt ? K.zielony : K.czerwony, fontWeight: "900" }}>{koszt ? `${(suma / koszt).toFixed(1).replace(".", ",")}×` : ""}</Text>}>
             <Maly r={12}>Stadion {r.pozycje[0]?.widzowieStadion.toLocaleString("pl-PL")} widzów · TV/internet {r.pozycje[0]?.widzowieTv.toLocaleString("pl-PL")} · razem ekwiwalent {zl(suma)} przy wartości umów {zl(koszt)}/mies.</Maly>
             {r.pozycje.slice(0, 10).map((x) => <WierszDanych key={x.nazwa} etyk={x.nazwa} wart={`${zl(x.ekwiwalent)} · ${x.satysfakcja}/100`} kolor={x.ekwiwalent >= x.kwota ? K.zielony : undefined} />)}
           </Sekcja>

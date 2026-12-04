@@ -157,7 +157,7 @@ export function wydarzeniaZycia(s: StanGry): number {
     if (w.def.kondycja) z.kondycja = Math.max(0, Math.min(100, (z.kondycja ?? 100) + w.def.kondycja));
     n++;
     if (moi.has(z.id)) {
-      const ef = [w.def.morale ? `morale ${w.def.morale > 0 ? "+" : ""}${w.def.morale}` : "", w.def.forma ? `forma ${w.def.forma > 0 ? "+" : ""}${w.def.forma}` : ""].filter(Boolean).join(", ");
+      const ef = [w.def.morale ? `morale ${w.def.morale > 0 ? "+" : "−"}${Math.abs(w.def.morale)}` : "", w.def.forma ? `forma ${w.def.forma > 0 ? "+" : "−"}${String(Math.abs(w.def.forma)).replace(".", ",")}` : ""].filter(Boolean).join(", ");
       s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `👪 Z życia szatni — ${imieINazwisko(z)}: ${OPIS_ZYCIA[w.kod](z, w.arg)}.${ef ? ` (${ef})` : ""}` });
     }
   }

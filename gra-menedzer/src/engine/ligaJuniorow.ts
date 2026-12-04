@@ -11,6 +11,7 @@ import type { KatJun, LigaJun, PucharJun, StanGry, WierszJun, WynikJun, Zawodnik
 import { zpnGracza } from "./zpn";
 import { rozwinAtrybuty } from "./atrybuty";
 import { zKlubem, imieINazwisko } from "./odmiana";
+import { wLidze } from "./audyt2026/ligi";
 
 const KAT: KatJun[] = ["U19", "U17"];
 
@@ -129,7 +130,7 @@ export function awanseSpadkiJun(s: StanGry): void {
       const k = s.kluby[gora.klubId]; if (k) { k.juniorPoziom = Math.max(1, (k.juniorPoziom ?? liga.poziom) - 1); if (gora.klubId === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎉 Wasi juniorzy wygrali ${liga.nazwa} — AWANS do wyższej ligi juniorskiej!` }); }
     }
     if (dol && liga.poziom < maxP) {
-      const k = s.kluby[dol.klubId]; if (k) { k.juniorPoziom = Math.min(maxP, (k.juniorPoziom ?? liga.poziom) + 1); if (dol.klubId === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⬇ Wasi juniorzy zajęli ostatnie miejsce w ${liga.nazwa} — SPADEK do niższej ligi juniorskiej.` }); }
+      const k = s.kluby[dol.klubId]; if (k) { k.juniorPoziom = Math.min(maxP, (k.juniorPoziom ?? liga.poziom) + 1); if (dol.klubId === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⬇ Wasi juniorzy zajęli ostatnie miejsce ${wLidze(liga.nazwa)} — SPADEK do niższej ligi juniorskiej.` }); }
     }
   }
 }
@@ -201,7 +202,7 @@ function rundaPucharuJun(s: StanGry, puchar: PucharJun): void {
     if ((p.a === s.mojKlub || p.b === s.mojKlub)) {
       const uSiebie = p.a === s.mojKlub, moje = uSiebie ? gd : gg, ich = uSiebie ? gg : gd;
       const awans = moje > ich;
-      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏆 ${puchar.nazwa}: ${moje}:${ich} z ${s.kluby[uSiebie ? p.b! : p.a]?.nazwa ?? "rywal"} — ${awans ? "awans dalej!" : "odpadli."}` });
+      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏆 ${puchar.nazwa}: ${moje}:${ich} ${zKlubem(s.kluby[uSiebie ? p.b! : p.a]?.nazwa ?? "rywalem")} — ${awans ? "awans dalej!" : "odpadli."}` });
     }
   }
   if (!cos) return;
@@ -285,7 +286,7 @@ function juniorMiesiaca(s: StanGry, kat: KatJun) {
   if (!xi.length) return;
   const z = xi.sort((a, b) => b.jun!.oc / b.jun!.m - a.jun!.oc / a.jun!.m)[0];
   z.morale = Math.min(100, z.morale + 6);
-  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${imieINazwisko(z)} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1)}, ${odm(z.jun!.g, "gol", "gole", "goli")}, ${odm(z.jun!.a, "asysta", "asysty", "asyst")}. Trener akademii: „${z.potencjal - z.umiej >= 15 ? "To materiał na pierwszy zespół." : "Solidnie się rozwija."}”` });
+  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏅 Junior miesiąca ${kat}: ${imieINazwisko(z)} (${z.wiek} l.) — średnia ${(z.jun!.oc / z.jun!.m).toFixed(1).replace(".", ",")}, ${odm(z.jun!.g, "gol", "gole", "goli")}, ${odm(z.jun!.a, "asysta", "asysty", "asyst")}. Trener akademii: „${z.potencjal - z.umiej >= 15 ? "To materiał na pierwszy zespół." : "Solidnie się rozwija."}”` });
 }
 /** Raport trenera akademii: najwięksi talenci kategorii z oceną perspektyw. */
 export function raportAkademii(s: StanGry, kat: KatJun): { id: string; tekst: string }[] {

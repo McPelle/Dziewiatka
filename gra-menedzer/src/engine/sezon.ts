@@ -47,6 +47,7 @@ import { doMiejscowosci, wMiejscowosci } from "./audyt2026/miejsce";
 import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpadkow/liczebnosc";
 import { prognozaGranic, SLAD_GRANIC } from "./generatorAwansowSpadkow/prognoza";
 import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
+import { dopLigi } from "./generatorAwansowSpadkow/tekst";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
 import { odrealnijKluby } from "./osobyGenerowane/straz";
@@ -106,6 +107,8 @@ import { koniecSezonuRynku, prowizjaAgentaDla, transferRynkuAI, wiescRynku, wypo
 import { karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, wplywyKolejkiGracza, wplywyStaleGracza } from "./generatorFinansow";
 import { mnoznikOferty } from "./generatorReklamStroju/wycena";
 import { komunikatNaszywek } from "./generatorBrandinguLig/komunikat";
+import { wLidze } from "./audyt2026/ligi";
+import { czKlubu } from "./audyt2026/rodzaj";
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
 function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, kolejkaNr: number) {
@@ -2034,7 +2037,7 @@ function granicaIIiIII(s: StanGry, gorna: string[], dolnaE: string[]): { awans: 
     if (moj(a.id) || moj(b.id)) {
       const uSiebie = moj(a.id);
       wiadomosc(s, moj(w.id) ? `⚽ Baraże o II ligę — I etap (${uSiebie ? "u siebie" : "na wyjeździe"}, wicemistrz innej grupy): ${r.tekst} — wygrana! Teraz dwumecz z drużyną II ligi.`
-        : `⚽ Baraże o II ligę — I etap (${uSiebie ? "u siebie" : "na wyjeździe"}): ${r.tekst} — porażka, zostajecie w ${nazwaD}.`);
+        : `⚽ Baraże o II ligę — I etap (${uSiebie ? "u siebie" : "na wyjeździe"}): ${r.tekst} — porażka, zostajecie w III lidze.`);
     }
   }
   // II etap: losowanie, kto gra z 13., a kto z 14. drużyną II ligi; dwumecz, pierwszy mecz u drużyny z III ligi
@@ -2401,9 +2404,9 @@ function nowySezonWlasciwy(s: StanGry) {
         const kolejny = dolnaE.find((x) => !awansuja.includes(x));
         if (kolejny) {
           awansuja = [...awansuja, kolejny];
-          zastepcy.set(kolejny, `📉 ${k.nazwa} wycofał się ${zKlubem(s.ligi[i].nazwa)} (problemy finansowe). Na jego miejsce awansuje kolejna drużyna ${zKlubem(s.ligi[i + 1].nazwa)}: ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`);
+          zastepcy.set(kolejny, `📉 ${k.nazwa} ${czKlubu(k.nazwa, "wycofał", "wycofali")} się z rozgrywek ${dopLigi(s.ligi[i].nazwa)} (problemy finansowe). Na zwolnione miejsce awansuje kolejna drużyna ${dopLigi(s.ligi[i + 1].nazwa)}: ${s.kluby[kolejny].nazwa} (${dolna.indexOf(kolejny) + 1}. miejsce).`);
         }
-      } else wiadomosc(s, `📉 ${k.nazwa} wycofał się z rozgrywek ${s.ligi[i].nazwa} (problemy finansowe) — grupa w nowym sezonie będzie mniejsza.`);
+      } else wiadomosc(s, `📉 ${k.nazwa} ${czKlubu(k.nazwa, "wycofał", "wycofali")} się z rozgrywek ${dopLigi(s.ligi[i].nazwa)} (problemy finansowe) — grupa w nowym sezonie będzie mniejsza.`);
     }
     const ileWycofanych = wycofani.length;
     // Granice centralne wg PZPN 2026/27: II↔III liga i III↔IV liga mają własny format baraży.
@@ -2518,7 +2521,7 @@ function nowySezonWlasciwy(s: StanGry) {
         // Gra w swoim województwie (poza symulacją), a trener kończy pracę i szuka nowego klubu.
         s.kluby[id].pozaPiramida = true;
         const cel = docelowaLiga(s.kluby[id], i + 2); // generatorPrzynaleznosci: grupa klubu na szczeblu niżej
-        s.wypadlZPiramidy = `${s.kluby[id].nazwa} spada do ${cel ? dopKlubu(cel.nazwa) : `rozgrywek swojego województwa${wojKlubu(s.kluby[id]) ? ` (woj. ${wojKlubu(s.kluby[id])})` : ""}`} — nie do ${nazwaD}`;
+        s.wypadlZPiramidy = `${s.kluby[id].nazwa} spada do ${cel ? dopLigi(cel.nazwa) : `rozgrywek swojego województwa${wojKlubu(s.kluby[id]) ? ` (woj. ${wojKlubu(s.kluby[id])})` : ""}`} — nie do ${dopLigi(nazwaD)}`;
       } else wychodza.push(id);
     }
     zGory[i + 1] = doDolnej;
@@ -2547,7 +2550,7 @@ function nowySezonWlasciwy(s: StanGry) {
     }
     const obcy = spadaja.filter((id) => !doDolnej.includes(id));
     if (obcy.length && s.kluby[s.mojKlub].poziom >= i + 1 && s.kluby[s.mojKlub].poziom <= i + 2)
-      wiadomosc(s, `🗺 Spadek z ${nazwaG}: ${obcy.map((id) => s.kluby[id].nazwa).join(", ")} — trafiają do lig swoich województw/podokręgów (nie do ${nazwaD}).`);
+      wiadomosc(s, `🗺 Spadek z ${dopLigi(nazwaG)}: ${obcy.map((id) => s.kluby[id].nazwa).join(", ")} — trafiają do lig swoich województw/podokręgów (nie do ${dopLigi(nazwaD)}).`);
   }
   const nadmiarOst: string[] = []; // drużyny usunięte z przepełnionej najniższej grupy — wydział gier przydziela je niżej (przenieśNadmiar)
   // Najniższa liga: po awansach uzupełniamy ją nowymi zgłoszeniami z regionu (nowe kluby / spadkowicze z klasy C),
@@ -4675,7 +4678,7 @@ function przygotujBarazeGraczaW(s: StanGry) {
   if (!pula.length && p < s.ligi.length && !regulaGranicy(s, p - 1)) { // baraż o utrzymanie (np. II liga): drużyny tuż nad strefą bezpośredniego spadku
     const n = s.wymiana[p - 1] ?? 0; const { rb } = regulyBarazy(p, n);
     if (rb > 0) { const g = tab(p); const directDown = Math.max(0, n - rb); const strefa = g.slice(g.length - directDown - 2 * rb, g.length - directDown);
-      if (strefa.includes(s.mojKlub)) { pula = strefa; kontekst = "utrzymanie"; nazwa = `Baraż o utrzymanie w ${s.ligi[p - 1].nazwa}`; } }
+      if (strefa.includes(s.mojKlub)) { pula = strefa; kontekst = "utrzymanie"; nazwa = `Baraż o utrzymanie ${wLidze(s.ligi[p - 1].nazwa)}`; } }
   }
   if (!pula.length) return;
   const mecze: NonNullable<StanGry["barazeGracza"]>["mecze"] = [];

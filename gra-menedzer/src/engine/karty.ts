@@ -179,7 +179,7 @@ export function tydzienKart(s: StanGry): string[] {
     const nasi = xi.gracze.filter((g) => kadra.has(g.id));
     for (const g of nasi) {
       const z = s.zawodnicy[g.id]; if (!z) continue;
-      dodajKarte(s, snapshot(s, z, "kolejki", `Kolejka ${xi.kolejka} · ocena ${g.ocena.toFixed(1)}`, nrKolejki));
+      dodajKarte(s, snapshot(s, z, "kolejki", `Kolejka ${xi.kolejka} · ocena ${g.ocena.toFixed(1).replace(".", ",")}`, nrKolejki));
     }
     if (nasi.length) out.push(`🃏 Karty „Zawodnik Kolejki”: ${nasi.map((g) => `${g.imie} ${g.nazwisko}`).join(", ")} — nowe karty w albumie!`);
   }

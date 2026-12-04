@@ -24,7 +24,8 @@ import {
   PAUZA_ZA_NAPOMNIENIA, PODSTAWA_ZOLTE, PRZEWINIENIA, skalaKar, TERMIN_ODWOLANIA, type Przewinienie,
 } from "./przepisy";
 import type { KodOrganu, Komunikat, Orzeczenie, ProtestAI, StanDyscypliny } from "./typy";
-import { imieINazwisko } from "../odmiana";
+import { imieINazwisko, dopKlubu, zKlubem } from "../odmiana";
+import { czKlubu } from "../audyt2026/rodzaj";
 import { kartkiSztabuZMeczu } from "../realizmMeczu/analiza"; // mecz obejrzany na żywo: kartki trenera z boiska, nie z losu
 
 export type { Orzeczenie, Komunikat, StanDyscypliny } from "./typy";
@@ -267,7 +268,7 @@ function protesty(c: Ctx): string[] {
       w.walkower = true;
       const kwota = zaokr(skalaKar(ob.poziom) * 0.25); ob.kasa -= kwota;
       dodaj(c, { organ, podmiot: "klub", klubId: ob.id, osobaId: `wo:${s.sezon}:${p.kolejka}:${w.dom}:${w.gosc}`, osoba: ob.nazwa, moje: false, pewne: NIEUPRAWNIONY.pewne, kwota,
-        tresc: `${organ === "KO" ? "uchylić uchwałę Wydziału Gier i " : ""}uwzględnić protest ${sk.nazwa}: ${p.powod} — zawody ${s.kluby[w.dom]?.nazwa} – ${s.kluby[w.gosc]?.nazwa} (${przed}) zweryfikować jako walkower ${w.gd}:${w.gg}; kara pieniężna ${zl(kwota)} dla ${ob.nazwa}; opłata protestowa zwrócona`,
+        tresc: `${organ === "KO" ? "uchylić uchwałę Wydziału Gier i " : ""}uwzględnić protest ${sk.nazwa}: ${p.powod} — zawody ${s.kluby[w.dom]?.nazwa} – ${s.kluby[w.gosc]?.nazwa} (${przed}) zweryfikować jako walkower ${w.gd}:${w.gg}; kara pieniężna ${zl(kwota)} dla ${dopKlubu(ob.nazwa)}; opłata protestowa zwrócona`,
         podstawa: "Regulamin Dyscyplinarny PZPN — wystawienie zawodnika nieuprawnionego; regulamin rozgrywek" }); // NIEUPRAWNIONY.zrodlo
       out.push(`📋 ${organ === "KO" ? c.org.odwolawczy : c.org.wydzialGier}: protest ${sk.nazwa} UWZGLĘDNIONY — mecz z ${ob.nazwa} (${przed}) zweryfikowany jako walkower ${w.dom === p.skarzacy ? "3:0" : "0:3"}. Tabela się zmienia.`);
     } else {
@@ -294,7 +295,7 @@ function protesty(c: Ctx): string[] {
       const k = los.z(kand); const sk = s.kluby[k.sk], ob = s.kluby[k.ob];
       const p: ProtestAI = { id: `pai_${s.sezon}_${r}_${k.sk}`, sezon: s.sezon, kolejka: r, liga: li, skarzacy: k.sk, obwiniony: k.ob, powod: los.z(POWODY_PROTESTU), zasadny: los.szansa(0.5), decyzja: r + 1, etap: "WG", status: "rozpatrywany" };
       D.protesty.push(p);
-      out.push(`📨 ${sk.nazwa} złożył protest do ${c.org.wydzialGierDop} po meczu z ${ob.nazwa}: „${p.powod}”. Decyzja na najbliższym posiedzeniu.`);
+      out.push(`📨 ${sk.nazwa} ${czKlubu(sk.nazwa, "złożył", "złożyli")} protest do ${c.org.wydzialGierDop} po meczu ${zKlubem(ob.nazwa)}: „${p.powod}”. Decyzja na najbliższym posiedzeniu.`);
     }
   }
   return out;

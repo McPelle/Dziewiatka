@@ -117,7 +117,7 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Wieczysta II Kraków": 1485,
   "Wisłoka Dębica": 2000,
   "Znicz Pruszków": 2097,
-  "Warta Poznań": 2700, // Stadion przy Drodze Dębińskiej, od 2025/26 znów w Poznaniu: 2700 miejsc siedzących (pl.wikipedia.org/wiki/Warta_Poznań_(piłka_nożna), sekcja „Stadiony”)
+  "Warta Poznań": 1700, // Stadion przy Drodze Dębińskiej (od 2025/26 znów w Poznaniu): 1700 miejsc siedzących — pl.wikipedia.org/wiki/Stadion_przy_Drodze_Dębińskiej (stan III 2026, z nową „Zieloną Trybuną”) i Wikidane (Q1198772 → obiekt, P1083); starsze 2700 z artykułu klubu pominięte
   "Świt Szczecin": 974,
   // Zachodniopomorskie + kujawsko-pomorskie (stadiony.net / stadiumdb / Wikipedia)
   "Gwardia Koszalin": 1300,

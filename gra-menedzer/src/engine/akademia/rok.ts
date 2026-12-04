@@ -67,7 +67,7 @@ export function sezonAkademii(s: StanGry, dep: ZaleznosciRoku): void {
   if (!st.zdjecia.includes(s.sezon)) {
     st.zdjecia.push(s.sezon); if (st.zdjecia.length > 12) st.zdjecia = st.zdjecia.slice(-12);
     const kap = [...jun].sort((a, b) => (b.wiek - a.wiek) || (b.umiej - a.umiej))[0];
-    kronika(s, st, "📸", `Zdjęcie roczników ${lata(s.sezon)}: ${dzieciWSzkoleniu(k)} dzieci i juniorów, ${druz} ${odm(druz, "drużyna dziecięca", "drużyny dziecięce", "drużyn dziecięcych")} i dwie juniorskie, na trybunie w meczowych strojach${kap ? `; w pierwszym rzędzie kapitan juniorów ${imieINazwisko(kap)}` : ""}. Fotografia zawiśnie w klubowym korytarzu obok poprzednich.`, false);
+    kronika(s, st, "📸", `Zdjęcie roczników ${lata(s.sezon)}: ${dzieciWSzkoleniu(k)} dzieci i juniorów, ${odm(druz, "drużyna dziecięca", "drużyny dziecięce", "drużyn dziecięcych")} i dwie juniorskie, na trybunie w meczowych strojach${kap ? `; w pierwszym rzędzie kapitan juniorów ${imieINazwisko(kap)}` : ""}. Fotografia zawiśnie w klubowym korytarzu obok poprzednich.`, false);
   }
   // 6) złoty rocznik
   if (!st.zloty || s.sezon - st.zloty.sezon > 4) {

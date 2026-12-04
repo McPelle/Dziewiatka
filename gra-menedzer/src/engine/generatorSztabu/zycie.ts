@@ -11,7 +11,7 @@ import { DEF, nazwaKw, nazwaRoli } from "./role";
 import { jakosc, licencjaWazna, personelAktywny, pierwszy, przelicz, stanPersonelu, synchronizuj, wymaganaTrenera, zLicencjaPierwszego } from "./stan";
 import type { CzlonekSztabu, DecyzjaSztabu, StanPersonelu } from "./typy";
 import { odprawa } from "./zarzadzanie";
-import { imieINazwisko } from "../odmiana";
+import { imieINazwisko, dopKlubu, zKlubem, zKlubu } from "../odmiana";
 import { odm } from "../losuj";
 
 const LIMIT_TYG = 3;
@@ -107,7 +107,7 @@ function odprawaPrzedmeczowa(s: StanGry, st: StanPersonelu): void {
   const t: string[] = [];
   const an = pierwszy(st, "analityk"), as = pierwszy(st, "asystent"), br = pierwszy(st, "bramkarzy"), kier = pierwszy(st, "kierownik"), kit = pierwszy(st, "kitman"), ps = pierwszy(st, "psycholog"), sk = st.osoby.find((o) => (o.rola === "skaut" || o.rola === "szefSkautingu") && o.zadanie === "rywale");
   const godz = los.z(["11:00", "12:30", "13:00", "14:30", "16:00"]);
-  t.push(`📋 Odprawa przed meczem z ${r.nazwa}${r.dom ? " (u siebie)" : " (na wyjeździe)"} — ${los.z(k.poziom <= 2 ? ["w sali odpraw ośrodka treningowego", "w szatni, przy ekranie", r.dom ? "w sali konferencyjnej stadionu" : "w hotelowej sali konferencyjnej"] : k.poziom <= 4 ? ["w szatni, przy tablicy magnetycznej", "w sali klubowej", r.dom ? "w szatni" : "w autokarze, na tablecie"] : ["w szatni, przy tablicy magnetycznej", "w świetlicy klubowej, na rzutniku pożyczonym ze szkoły", "w szatni — trener rysuje markerem na drzwiach", r.dom ? "przy bufecie, na serwetce" : "na parkingu przy busie"])}.`);
+  t.push(`📋 Odprawa przed meczem ${zKlubem(r.nazwa)}${r.dom ? " (u siebie)" : " (na wyjeździe)"} — ${los.z(k.poziom <= 2 ? ["w sali odpraw ośrodka treningowego", "w szatni, przy ekranie", r.dom ? "w sali konferencyjnej stadionu" : "w hotelowej sali konferencyjnej"] : k.poziom <= 4 ? ["w szatni, przy tablicy magnetycznej", "w sali klubowej", r.dom ? "w szatni" : "w autokarze, na tablecie"] : ["w szatni, przy tablicy magnetycznej", "w świetlicy klubowej, na rzutniku pożyczonym ze szkoły", "w szatni — trener rysuje markerem na drzwiach", r.dom ? "przy bufecie, na serwetce" : "na parkingu przy busie"])}.`);
   if (an) t.push(`🎞 ${kto(an)} pokazał${an.plec === "K" ? "a" : ""} ${4 + Math.round(jakosc(an) * 2.5 + los.f() * 4)} klipów: ${los.z(["pressing rywala po stracie piłki", "dwa warianty rzutów rożnych rywala", "lewa strona rywala — tam są dziury", "bramkarz rywala źle wychodzi do dośrodkowań", "rywal gra długim podaniem na wysokiego napastnika", "ich środkowi obrońcy wolno się odwracają"])}${an.zadanie === "dron" ? " — plus nagrania z drona z wczorajszego treningu" : ""}.`);
   else if (k.poziom <= 6) t.push(`📱 Analizy nie ma — ${los.z(["ktoś z kibiców nagrał telefonem ich ostatni mecz", "kierownik zna rywala „od zawsze”", "jedyna wiedza to wynik z tabeli"])}.`);
   if (as) t.push(`🗒 ${kto(as)}: ${as.zadanie === "sfg" ? `stałe fragmenty — ${los.int(2, 4)} warianty rożnych i ustawienie muru` : los.z(["kto kogo kryje przy stałych fragmentach", "plan na pierwsze 15 minut", "zmiany po przerwie — dwa warianty", "jak wychodzimy spod pressingu"])}.`);
@@ -226,11 +226,11 @@ export function odpowiedzSztabu(s: StanGry, id: string, opcja: string): string |
       k.kasa += komp;
       st.osoby = st.osoby.filter((o) => o !== c); st.pamiec[`out:${c.id}`] = s.sezon;
       if (c.rdzen && k.sztab?.[c.rdzen]?.id === c.id) delete k.sztab[c.rdzen];
-      wpis(s, st, `👋 ${kto(c)} przechodzi do ${d.dane.klub} (${d.dane.liga}). Klub dostaje ${komp.toLocaleString("pl")} zł rekompensaty. Pora szukać następcy (Sztab → Rynek).`, true);
+      wpis(s, st, `👋 ${kto(c)} przechodzi do ${dopKlubu(d.dane.klub)} (${d.dane.liga}). Klub dostaje ${komp.toLocaleString("pl")} zł rekompensaty. Pora szukać następcy (Sztab → Rynek).`, true);
     } else {
       const ch = charakterCzlonka(s, c, k.poziom);
       if (new Los("kusz-dec", c.id, s.sezon).szansa(0.35 + ch.lojalnosc * 0.5)) { c.kuszony = undefined; c.zadowolenie = Math.max(0, c.zadowolenie - 6); wpis(s, st, `${kto(c)} odrzucił${c.plec === "K" ? "a" : ""} ofertę ${d.dane.klub} — „tu mam niedokończoną robotę”. Ale zapamięta, że klub nie walczył.`); }
-      else { st.osoby = st.osoby.filter((o) => o !== c); st.pamiec[`out:${c.id}`] = s.sezon; if (c.rdzen && k.sztab?.[c.rdzen]?.id === c.id) delete k.sztab[c.rdzen]; wpis(s, st, `👋 ${kto(c)} odchodzi do ${d.dane.klub} — bez walki klubu nie było powodu zostać.`, true); }
+      else { st.osoby = st.osoby.filter((o) => o !== c); st.pamiec[`out:${c.id}`] = s.sezon; if (c.rdzen && k.sztab?.[c.rdzen]?.id === c.id) delete k.sztab[c.rdzen]; wpis(s, st, `👋 ${kto(c)} odchodzi do ${dopKlubu(d.dane.klub)} — bez walki klubu nie było powodu zostać.`, true); }
     }
   } else if (d.kod === "konflikt") {
     const a = osoba("a"), b = osoba("b"); if (!a || !b) return null;
@@ -247,7 +247,7 @@ export function odpowiedzSztabu(s: StanGry, id: string, opcja: string): string |
       const rd = ({ asystent: "asystent", bramkarzy: "bramkarzy", kondycja: "kondycja", analityk: "analityk" } as const)[o.rola as "asystent"];
       if (rd) { c.rdzen = rd; k.sztab ??= {}; k.sztab[rd] = { id: c.id, dna: c.dna, imie: c.imie, nazwisko: c.nazwisko, rola: rd, poziom: poziomZAtr(c.atr), pensja: c.pensja, wiek: c.wiek, kontraktTyp: "zawodowy", kontraktDo: c.umowaDo }; }
       st.osoby.push(c);
-      wpis(s, st, `🤝 ${kto(c)} przechodzi z Tobą do ${k.nazwa}${obecny ? ` — ${kto(obecny)} odchodzi z odprawą` : ""}.`, true);
+      wpis(s, st, `🤝 ${kto(c)} przechodzi z Tobą do ${dopKlubu(k.nazwa)}${obecny ? ` — ${kto(obecny)} odchodzi z odprawą` : ""}.`, true);
     }
   } else if (d.kod === "figurant") {
     if (opcja === "tak") { const c = osoba("osoba"); if (c) { st.figurant = c.id; wpis(s, st, `📝 W protokołach jako pierwszy trener: ${kto(c)}.`); } }
@@ -298,7 +298,7 @@ function tydzien(s: StanGry, st: StanPersonelu, los: Los): void {
         ],
         domyslna: "nic", doDnia: (s.licznikDni ?? 0) + 6, dane: { osoba: c.id, klub: kl.nazwa, liga: c.kuszony.liga, pensja },
       });
-      wpis(s, st, `📞 ${kto(c)} dostał${c.plec === "K" ? "a" : ""} ofertę z ${kl.nazwa} — decyzja w Sztab → Sprawy.`, true);
+      wpis(s, st, `📞 ${kto(c)} dostał${c.plec === "K" ? "a" : ""} ofertę ${zKlubu(kl.nazwa)} — decyzja w Sztab → Sprawy.`, true);
     }
   }
   // konflikty w sztabie (z charakterów)

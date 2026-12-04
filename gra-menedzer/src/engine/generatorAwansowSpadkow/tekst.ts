@@ -33,6 +33,6 @@ export function dopLigi(nazwa: string): string {
     .replace(/^([IV]+) liga/, "$1 ligi")
     .replace(/^Klasa okręgowa/, "klasy okręgowej")
     .replace(/^Klasa ([ABC])\b/, "klasy $1");
-  // pierwszy przymiotnik regionu (po głowie nazwy, przed nawiasem): „— dolnośląska”, „śląska”, „zachodniopomorska — grupa IV”
-  return x.replace(/^((?:klasy okręgowej|klasy [ABC]|[IV]+ ligi)(?: —)? )([a-ząćęłńóśźż-]+a)\b/, (_m, a: string, b: string) => a + przym(b));
+  // pierwszy przymiotnik regionu (po głowie nazwy i ew. sponsorze tytularnym, przed nawiasem; „grupa” to nie przymiotnik — Audyt 2026): „— dolnośląska”, „śląska”, „zachodniopomorska — grupa IV”
+  return x.replace(/^((?:klasy okręgowej|klasy [ABC]|[IV]+ ligi)(?: —)? (?:[A-ZŁŚŻ0-9]{2,} )?)(?!grupa\b)([a-ząćęłńóśźż-]+a)\b/, (_m, a: string, b: string) => a + przym(b));
 }

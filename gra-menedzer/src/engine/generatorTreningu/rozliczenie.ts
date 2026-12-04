@@ -103,7 +103,7 @@ export function opisDniaPrzygotowan(s: StanGry, data: Date, oboz?: string): stri
   if (plan.przeniesienie) w.push(`🔁 ${plan.przeniesienie[0].toUpperCase()}${plan.przeniesienie.slice(1)}.`);
   w.push(...linieSesji(plan));
   const zdr = plan.obecni.length + plan.nieobecni.length;
-  w.push(plan.nieobecni.length ? `👥 Na zajęciach ${plan.obecni.length}/${zdr} · nieobecni: ${plan.nieobecni.slice(0, 5).map((n) => `${s.zawodnicy[n.id]?.nazwisko ?? "?"} (${n.powod})`).join(", ")}.` : `👥 Komplet: ${plan.obecni.length} zawodników.`);
+  w.push(plan.nieobecni.length ? `👥 Na zajęciach ${plan.obecni.length}/${zdr} · nieobecni: ${plan.nieobecni.slice(0, 5).map((n) => `${s.zawodnicy[n.id] ? skrot(s.zawodnicy[n.id]) : "?"} (${n.powod})`).join(", ")}.` : `👥 Komplet: ${plan.obecni.length} zawodników.`);
   return w;
 }
 
@@ -192,7 +192,7 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
   wpisy.push(naglowek);
   if (plan.przeniesienie) wpisy.push(`🔁 ${plan.przeniesienie[0].toUpperCase()}${plan.przeniesienie.slice(1)}.`);
   for (const u of plan.uwagi) wpisy.push(`ℹ ${u}`);
-  if (live) wpisy.push(`📺 Byłeś na zajęciach: intensywność ${live.intens} · rozwój ×${mnLive.toFixed(2)}${live.wyroznieni.length ? ` · indywidualnie: ${live.wyroznieni.map((id) => s.zawodnicy[id]?.nazwisko).join(", ")}` : ""}`, ...live.wpisy);
+  if (live) wpisy.push(`📺 Byłeś na zajęciach: intensywność ${live.intens} · rozwój ×${mnLive.toFixed(2).replace(".", ",")}${live.wyroznieni.length ? ` · indywidualnie: ${live.wyroznieni.map((id) => s.zawodnicy[id]?.nazwisko).join(", ")}` : ""}`, ...live.wpisy);
   wpisy.push(...linieSesji(plan));
   // frekwencja
   const kadraZdrowa = plan.obecni.length + plan.nieobecni.length;

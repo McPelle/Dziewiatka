@@ -291,14 +291,14 @@ export function raportAsystenta(s: StanGry, przed: string[], po: string[], forma
     if (nS.has(id)) continue;
     const z = s.zawodnicy[id]; if (!z) continue;
     const pow = !dostepny(s, z) ? (z.kontuzja ? "kontuzja" : z.zawieszenie ? "pauza za kartki" : "niedostępny")
-      : z.kondycja < 70 ? `odpoczynek (kondycja ${Math.round(z.kondycja)}%)` : z.forma <= -2 ? `słaba forma (${z.forma.toFixed(1)})` : "decyzja taktyczna";
+      : z.kondycja < 70 ? `odpoczynek (kondycja ${Math.round(z.kondycja)}%)` : z.forma <= -2 ? `słaba forma (${z.forma.toFixed(1).replace(".", ",")})` : "decyzja taktyczna";
     out.push(`⬇ ${imieINazwisko(z)} — ${pow}`);
   }
   const przydz = przydzielSloty(s, po, formacja, true);
   for (const r of przydz) {
     if (!r.id || pS.has(r.id)) continue;
     const z = s.zawodnicy[r.id];
-    const pow = z.forma >= 2 ? `w formie (+${z.forma.toFixed(1)})` : jestMlodziezowcem(z) ? "młodzieżowiec (przepis PZPN)" : z.kondycja >= 95 ? "świeży" : "najlepszy wybór na pozycję";
+    const pow = z.forma >= 2 ? `w formie (+${z.forma.toFixed(1).replace(".", ",")})` : jestMlodziezowcem(z) ? "młodzieżowiec (przepis PZPN)" : z.kondycja >= 95 ? "świeży" : "najlepszy wybór na pozycję";
     out.push(`⬆ ${imieINazwisko(z)} (${SKROT_SLOT(r.slot)}) — ${pow}`);
   }
   return out;

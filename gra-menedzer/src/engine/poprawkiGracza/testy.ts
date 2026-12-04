@@ -16,6 +16,7 @@ import { limitTestow, ileTestowanych, mozeTesty, podpiszZTestow, raportTestu } f
 import { zlozOferte } from "../transfery";
 import type { StanGry, Zawodnik } from "../types";
 import { dzienGryP, intR, rngP, stanPoprawek, wiadomoscP, wybierzR } from "./stan";
+import { czKlubu } from "../audyt2026/rodzaj";
 
 const nazw = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
 const zl = (x: number) => `${Math.round(x).toLocaleString("pl-PL")} zł`;
@@ -105,7 +106,7 @@ export function dzienProsbTesty(s: StanGry): void {
       wiadomoscP(s, `❌ ${k.nazwa} nie zgadza się na testy ${nazw(z)}: ${wybierzR(r, kluczowy ? ["„To podstawowy zawodnik — nie puścimy go w trakcie sezonu.”", "„Nie ma mowy, jest nam potrzebny co tydzień.”"] : ["„Jeśli go chcecie — złóżcie ofertę.”", "„Nie testujemy naszych zawodników w innych klubach.”", "„Może latem, teraz nie.”"])}`);
       continue;
     }
-    if (ileTestowanych(s) >= limitTestow(s)) { wiadomoscP(s, `${k.nazwa} zgodził się na testy ${nazw(z)}, ale nie masz już wolnego miejsca na testowanych.`); continue; }
+    if (ileTestowanych(s) >= limitTestow(s)) { wiadomoscP(s, `${k.nazwa} ${czKlubu(k.nazwa, "zgodził", "zgodzili")} się na testy ${nazw(z)}, ale nie masz już wolnego miejsca na testowanych.`); continue; }
     moj.testowani = [...(moj.testowani ?? []), z.id];
     const skaut = poziomSztabu(s, "skaut"); const w = Math.max(0, 8 - skaut);
     z.test = { do: s.kolejka + 2, sezon: s.sezon, obs: 0, min: Math.max(1, Math.round(z.umiej - w)), max: Math.min(99, Math.round(z.umiej + w)), werdykt: "za wcześnie na ocenę", zKlubu: k.id };

@@ -7,6 +7,7 @@ import { kosztBusa as kosztBusaGen, planWyjazdu } from "./generatorZywegoSwiata/
 import { relacjaPoMeczu } from "./generatorZywegoSwiata/prasa";
 import { hasz } from "./generatorZywegoSwiata/los";
 import type { StanGry, Wynik } from "./types";
+import { zKlubem } from "./odmiana";
 
 export interface Artykul { sezon: number; kolejka: number; gazeta: string; tytul: string; lead: string; ocena: number; gwiazda?: string; /** generator żywego świata: rodzaj, autor (dziennikarz z DNA), akapity */ rodzaj?: "relacja" | "zapowiedz" | "felieton"; autor?: string; tresc?: string[] }
 export interface Wpis { sezon: number; kolejka: number; autor: string; tekst: string; serca: number }
@@ -43,7 +44,7 @@ export function poMeczu(s: StanGry, w: Wynik, derby: string | null) {
   const gwiazda = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z?.ocenaMeczu).sort((a, b) => (b.ocenaMeczu ?? 0) - (a.ocenaMeczu ?? 0))[0];
   let art: Artykul;
   try { art = relacjaPoMeczu(s, w, derby); } catch {
-    art = { sezon: s.sezon, kolejka: s.kolejka, gazeta: "redakcja lokalna", tytul: roz > 0 ? `${moj.nazwa} wygrywa z ${rywal}` : roz < 0 ? `Porażka z ${rywal}` : `Remis z ${rywal}`, lead: `${moj.nazwa} – ${rywal} ${my}:${oni}.`, ocena: Math.max(1, Math.min(10, 6 + roz)), gwiazda: gwiazda?.id };
+    art = { sezon: s.sezon, kolejka: s.kolejka, gazeta: "redakcja lokalna", tytul: roz > 0 ? `${moj.nazwa} wygrywa ${zKlubem(rywal)}` : roz < 0 ? `Porażka ${zKlubem(rywal)}` : `Remis ${zKlubem(rywal)}`, lead: `${moj.nazwa} – ${rywal} ${my}:${oni}.`, ocena: Math.max(1, Math.min(10, 6 + roz)), gwiazda: gwiazda?.id };
   }
   // IV liga – okręgówka: co druga relacja w mediach regionalnych województwa (nazwy wymyślone — engine/region.ts)
   if (moj.poziom >= 4 && moj.poziom <= 6 && hasz(`media:${s.sezon}:${s.kolejka}`) % 2 === 0) { const m = mediaRegionu(s); art.gazeta = hasz(`media2:${s.kolejka}`) % 2 ? m.gazeta : m.portal; art.autor = undefined; }

@@ -32,6 +32,10 @@ const SLOWNIK: Record<string, [string, string]> = {
   Carina: ["Cariny", "Cariną"], Szombierki: ["Szombierek", "Szombierkami"], Wigry: ["Wigier", "Wigrami"], Żubry: ["Żubrów", "Żubrami"],
   Orły: ["Orłów", "Orłami"], Sokoły: ["Sokołów", "Sokołami"], Lwy: ["Lwów", "Lwami"], Wilki: ["Wilków", "Wilkami"], Rysie: ["Rysiów", "Rysiami"],
   Concordia: ["Concordii", "Concordią"], Kamionka: ["Kamionki", "Kamionką"], Szczakowianka: ["Szczakowianki", "Szczakowianką"],
+  Leśnik: ["Leśnika", "Leśnikiem"], Energetyk: ["Energetyka", "Energetykiem"], Stilon: ["Stilonu", "Stilonem"], Lider: ["Lidera", "Liderem"],
+  Polonez: ["Poloneza", "Polonezem"], Ogniwo: ["Ogniwa", "Ogniwem"], Kłos: ["Kłosa", "Kłosem"], Jedność: ["Jedności", "Jednością"], Pionier: ["Pioniera", "Pionierem"],
+  Zjednoczeni: ["Zjednoczonych", "Zjednoczonymi"], Budowlani: ["Budowlanych", "Budowlanymi"], Kryształ: ["Kryształu", "Kryształem"], Wiking: ["Wikinga", "Wikingiem"], Grunwald: ["Grunwaldu", "Grunwaldem"],
+  Chemik: ["Chemika", "Chemikiem"], Hetman: ["Hetmana", "Hetmanem"], Miedź: ["Miedzi", "Miedzią"], Star: ["Staru", "Starem"], Pogórze: ["Pogórza", "Pogórzem"],
 };
 
 const PRZYMIOTNIKI = new Set(["Nowa", "Stara", "Wielka", "Mała", "Biała", "Czarna", "Zielona", "Górna", "Dolna", "Polska", "Złota", "Wola", "Ruda", "Rawa", "Nowy", "Stary"]);
@@ -41,6 +45,9 @@ function wzorzec(w: string): [string, string] | null {
   if (SLOWNIK[w]) return SLOWNIK[w];
   // przymiotniki („Nowa Huta", „Biała Podlaska", „Polska…") — odmieniałyby się inaczej, więc zostawiamy
   if (PRZYMIOTNIKI.has(w) || /(owa|ska|cka|zka|ina|yna)$/.test(w)) return null;
+  // Audyt 2026: pewne wzorce męskie — „-iak” (Paszczyniak → Paszczyniaka, -iakiem) i „-owiec” (Borowiec → Borowca, Borowcem)
+  if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+iak$/.test(w)) return [w + "a", w + "iem"];
+  if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+owiec$/.test(w)) return [w.slice(0, -3) + "ca", w.slice(0, -3) + "cem"];
   if (!/^[A-ZŁŚŻŹĆŃÓ][a-ząćęłńóśźż]+a$/.test(w)) return null; // tylko „Wyraz…a" (rzeczownik żeński)
   const narz = w.slice(0, -1) + "ą";
   const dop = /[ij]a$/.test(w) ? w.slice(0, -1) + "i" : /[kg]a$/.test(w) ? w.slice(0, -1) + "i" : /(cz|sz|rz|ż|c|dz|j|l)a$/.test(w) ? w.slice(0, -1) + "y" : w.slice(0, -1) + "y";

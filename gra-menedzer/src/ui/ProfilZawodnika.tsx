@@ -63,7 +63,7 @@ function Komorka({ et, v, kluczowy, opis, zm, tren, wybrany, onPress }: { et: st
   const kol = kolorOceny(v);
   const Opak = onPress ? Pressable : View;
   return (
-    <Opak onPress={onPress} style={{ width: "50%", paddingHorizontal: 4, paddingVertical: 3, borderRadius: 6, backgroundColor: wybrany ? "rgba(255,255,255,0.08)" : "transparent" }} accessibilityLabel={`${et} ${Math.round(v)}${zm ? `, zmiana ${zm > 0 ? "+" : ""}${zm.toFixed(1)}` : ""}${tren ? ", trenowane teraz" : ""}${opis ? ` — ${opis}` : ""}`}>
+    <Opak onPress={onPress} style={{ width: "50%", paddingHorizontal: 4, paddingVertical: 3, borderRadius: 6, backgroundColor: wybrany ? "rgba(255,255,255,0.08)" : "transparent" }} accessibilityLabel={`${et} ${Math.round(v)}${zm ? `, zmiana ${zm > 0 ? "+" : ""}${zm.toFixed(1).replace(".", ",")}` : ""}${tren ? ", trenowane teraz" : ""}${opis ? ` — ${opis}` : ""}`}>
       <View style={[st.wiersz, { justifyContent: "space-between", gap: 4 }]}>
         {tren ? <Ikona nazwa="hantel" rozmiar={11} kolor={M.akcent} /> : null}
         <Text style={{ flex: 1, color: kluczowy ? K.tekst : K.szary, fontSize: 12.5, fontWeight: kluczowy ? "800" : "500", fontFamily: CZCIONKA }} numberOfLines={1}>{kluczowy ? "★ " : ""}{et}</Text>

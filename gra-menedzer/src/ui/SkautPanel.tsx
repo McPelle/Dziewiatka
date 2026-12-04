@@ -21,7 +21,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 import type { FiltrSkauta, StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
-import { inicjalINazwisko } from "../engine/odmiana";
+import { inicjalINazwisko, dopKlubu } from "../engine/odmiana";
 
 const info = (t: string) => { if (typeof window !== "undefined" && window.alert) window.alert(t); };
 const KOLOR_OCENY = { A: "#2ecc71", B: "#3498db", C: "#f1c40f", D: "#95a5a6" } as const;
@@ -219,7 +219,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                   {!talent && !z.klubId && <Chip on={false} t="🤝 Negocjuj kontrakt" onPress={() => { const b = zlozOferte(s, z.id, { kwota: 0, pensja: r.pensja, lata: 2 }); info(b ?? "Rozmowy rozpoczęte — Transfery → Negocjacje."); odswiez(); }} kolor={K.zielony} />}
                   {!talent && !z.klubId && mozeTesty(s) && <Chip on={false} t="🧪 Zaproś na testy" onPress={() => { s.testRynek = [...new Set([...(s.testRynek ?? []), z.id])]; const b = wezNaTesty(s, z.id); if (b) { s.testRynek = (s.testRynek ?? []).filter((x) => x !== z.id); info(b); } odswiez(); }} kolor={K.niebieski} />}
                   {klub && <Chip on={false} t="💼 Oferta (profil)" onPress={() => profil(z.id)} kolor={K.zielony} />}
-                  {klub && z.klubId !== s.mojKlub && mozeTesty(s) && !(s.kluby[s.mojKlub].testowani ?? []).includes(z.id) && <Chip on={false} t="🧪 Poproś klub o testy" onPress={() => { const b = zaprosNaTestyZKlubu(s, z.id); info(b ?? `Prośba wysłana do ${klub.nazwa} — odpowiedź w ciągu kilku dni.`); odswiez(); }} kolor={K.niebieski} />}
+                  {klub && z.klubId !== s.mojKlub && mozeTesty(s) && !(s.kluby[s.mojKlub].testowani ?? []).includes(z.id) && <Chip on={false} t="🧪 Poproś klub o testy" onPress={() => { const b = zaprosNaTestyZKlubu(s, z.id); info(b ?? `Prośba wysłana do ${dopKlubu(klub.nazwa)} — odpowiedź w ciągu kilku dni.`); odswiez(); }} kolor={K.niebieski} />}
                   {klub && (() => { const sp = statusPrawny(s, z); return <Text style={[st.maly, { fontSize: 10.5, width: "100%" }]}>{sp.etykieta}</Text>; })()}
                   <Chip on={false} t="🗑" onPress={() => { usunRaport(s, z.id); odswiez(); }} kolor={K.czerwony} />
                 </View>

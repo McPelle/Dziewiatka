@@ -5,6 +5,7 @@
 // Każda pokazana oprawa jest zapamiętana dla klubu (podpis) — następna musi się różnić.
 import { rokZalozenia } from "../data/zalozenie";
 import { dopKlubu, narzKlubu, zKlubem, zKlubu } from "./odmiana";
+import { zMiejscowosci } from "./audyt2026/miejsce";
 import { barwyKlubu } from "../data/barwy";
 import type { Klub, StanGry } from "./types";
 import { planOprawGen, pogodaZeStanu } from "./generatorKibicow";
@@ -59,7 +60,7 @@ function hasla(k: Klub, okazja: string, rywal?: Klub): string[] {
   if (okazja.startsWith("pamięć")) out.push(`[*] Pamiętamy — zawsze z nami na trybunie`, `Odszedłeś, ale Twój głos wciąż tu słychać`);
   if (okazja.startsWith("awans")) out.push(`Wyżej i wyżej — ${K}`, `Ten sezon jest nasz`);
   if (okazja.startsWith("start")) out.push(`Nowy sezon — ta sama miłość`, `Znów razem — ruszamy`);
-  if (okazja.startsWith("zgoda") && R) out.push(`${K} & ${R} — zgoda na wieki`, `Przyjaźń ponad podziałami — ${K} i ${R}`, `Razem od lat — ${M} i ${rywal!.miasto}`, `Bracia z ${rywal!.miasto} — witamy w domu`, `Dwa kluby, jedna rodzina`, `Wspólna droga, wspólne barwy`);
+  if (okazja.startsWith("zgoda") && R) out.push(`${K} & ${R} — zgoda na wieki`, `Przyjaźń ponad podziałami — ${K} i ${R}`, `Razem od lat — ${M} i ${rywal!.miasto}`, `Bracia ${zMiejscowosci(rywal!.miasto)} — witamy w domu`, `Dwa kluby, jedna rodzina`, `Wspólna droga, wspólne barwy`);
   if (okazja.startsWith("wielki") && R) out.push(`Dziś piszemy historię`, `Puchar to nasza szansa — ${K} nie pęka`, `Dawid kontra Goliat? Pokażcie im ${M}`, `Tacy rywale tylko nas nakręcają`);
   return out;
 }

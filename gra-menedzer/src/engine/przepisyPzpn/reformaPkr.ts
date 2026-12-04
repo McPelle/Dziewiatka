@@ -26,6 +26,7 @@ import { SCIEZKI } from "../../data/sciezki";
 import type { KlubDane } from "../../data/kluby";
 import { przynaleznoscKlubu } from "../generatorPrzynaleznosci";
 import type { Klub, StanGry } from "../types";
+import { dopLigi } from "../generatorAwansowSpadkow/tekst";
 
 export const SEZON_REFORMY_PKR = 2027; // pierwszy sezon w nowej strukturze (2027/28)
 export type GrupaV = "I" | "II";
@@ -267,7 +268,7 @@ function porzadekOkregowkiPkr(s: StanGry, nowe: string[][], tabele: string[][], 
     nowe[I].splice(nowe[I].indexOf(id), 1);
     n.opusc(id);
     const zast = [...nowe[I + 1]].sort((x, y) => (tabA.indexOf(x) + 1 || 999) - (tabA.indexOf(y) + 1 || 999)).find((x) => !obcy(x) && (x === s.mojKlub || !!s.kluby[x]));
-    if (zast) { nowe[I + 1].splice(nowe[I + 1].indexOf(zast), 1); nowe[I].push(zast); s.kluby[zast].poziom = I + 1; if (zast === s.mojKlub) out.push(`🎉 ${s.kluby[zast].nazwa} awansuje do ${s.ligi[I].nazwa} — miejsce zwolnione przez beniaminka z innej klasy okręgowej.`); }
+    if (zast) { nowe[I + 1].splice(nowe[I + 1].indexOf(zast), 1); nowe[I].push(zast); s.kluby[zast].poziom = I + 1; if (zast === s.mojKlub) out.push(`🎉 ${s.kluby[zast].nazwa} awansuje do ${dopLigi(s.ligi[I].nazwa)} — miejsce zwolnione przez beniaminka z innej klasy okręgowej.`); }
   }
   // klasa A: luka po dodatkowym awansie — nowe zgłoszenie (klub z danych podokręgu albo nowa drużyna), bez dodatkowych awansów niżej
   { const docel = s.rozmiaryStart?.[I + 1] ?? s.ligi[I + 1].kluby.length;

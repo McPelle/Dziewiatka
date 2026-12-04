@@ -104,7 +104,9 @@ export function strojZawodnikaTeraz(s: StanStroju, z: Pick<Zawodnik, "id" | "klu
   if (kontekst.rodzaj === "trening" || (k.juniorzy ?? []).includes(z.id) || (pierwsza.juniorzy ?? []).includes(z.id)) {
     const p = kt.pole[0]; const akad = kontekst.rodzaj !== "trening";
     const kit: Kit = { baza: p.dodatek, dodatek: p.baza, wzor: "jednolity", nazwa: akad ? "akademia" : "treningowy" };
-    return { kit, rodzaj: akad ? "akademia" : "treningowy", klubStroju: pierwsza, herbKlubu: true, klucz: klucz(z.id, pierwsza.id, s.sezon, kit, akad ? "akademia" : "treningowy"),
+    // generatorSponsorow: sponsor stroju treningowego / akademii (bez bukmachera i piwa na strojach młodzieży)
+    const spT = pierwsza.id === s.mojKlub ? (s.sponsorzy ?? []).find((x) => x.sezonDo >= s.sezon && x.typ === (akad ? "akademia" : "treningowy") && !["bukmacher", "piwo"].includes(x.umowa?.branza ?? ""))?.nazwa : undefined;
+    return { kit, rodzaj: akad ? "akademia" : "treningowy", klubStroju: pierwsza, herbKlubu: true, sponsor: spT, klucz: klucz(z.id, pierwsza.id, s.sezon, kit, akad ? "akademia" : "treningowy", spT),
       opis: akad ? `strój akademii ${pierwsza.nazwa}` : `strój treningowy ${pierwsza.nazwa}` };
   }
   const kit = (br ? kt.bramkarz[0] : kt.pole[0]) ?? kt.pole[0];

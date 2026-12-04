@@ -208,7 +208,7 @@ function Dane({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
       {f.siedziba ? <WierszDanych etyk="Siedziba" wart={f.siedziba} /> : null}
       {f.prezes ? <WierszDanych etyk="Prezes" wart={f.prezes} /> : null}
       {r.przydomek ? <WierszDanych etyk="Przydomek" wart={r.przydomek} /> : null}
-      {rk ? <WierszDanych etyk="Ranking FIFA" wart={`${rk.miejsce}. (${rk.pkt.toFixed(2)} pkt, ${rk.data})`} /> : null}
+      {rk ? <WierszDanych etyk="Ranking FIFA" wart={`${rk.miejsce}. (${rk.pkt.toFixed(2).replace(".", ",")} pkt, ${rk.data})`} /> : null}
       {rk?.max ? <WierszDanych etyk="Najwyżej" wart={`${rk.max}.${rk.maxData ? ` (${rk.maxData})` : ""}`} /> : null}
       {rk?.min ? <WierszDanych etyk="Najniżej" wart={`${rk.min}.${rk.minData ? ` (${rk.minData})` : ""}`} /> : null}
       {r.ms2026 ? <WierszDanych etyk="MŚ 2026" wart="uczestnik turnieju finałowego" /> : null}

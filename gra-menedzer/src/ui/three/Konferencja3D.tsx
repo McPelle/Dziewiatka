@@ -142,7 +142,8 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
       kam.position.set(x, 0, 3.8); kam.lookAt(0, 1.4, -1); scena.add(kam);
     }
     const cam = new THREE.PerspectiveCamera(38, W() / H(), 0.1, 100);
-    const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scena, cam));
+    // MSAA w buforze post-processingu (sam composer nie wygładza krawędzi — postrzępione sylwetki); telefon: 2 próbki, WebGL1 ignoruje
+    const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: lekka ? 0 : telefon ? 2 : 4 })); composer.addPass(new RenderPass(scena, cam));
     if (!lekka) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), 0.5, 0.4, 0.92));
     composer.addPass(new OutputPass());
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
@@ -187,7 +188,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
       const najazd = Math.min(1, (t % 12) / 12) * 0.6;
       const cele: [THREE.Vector3, THREE.Vector3][] = [
         [new THREE.Vector3(0, 3.1, 7.0 - najazd), new THREE.Vector3(0, 1.5, -1.6)],
-        mdl ? [new THREE.Vector3(-0.35, 1.72, 1.0 - najazd * 0.4), new THREE.Vector3(-0.75, 1.5, -1.6)] : [new THREE.Vector3(-0.35, 1.9, 1.0 - najazd * 0.4), new THREE.Vector3(-0.75, 1.75, -1.6)], // model siedzi niżej
+        mdl ? [new THREE.Vector3(-0.05, 1.64, 0.95 - najazd * 0.4), new THREE.Vector3(-0.8, 1.52, -1.6)] : [new THREE.Vector3(-0.35, 1.9, 1.0 - najazd * 0.4), new THREE.Vector3(-0.75, 1.75, -1.6)], // model siedzi niżej
         [new THREE.Vector3(3.3, 2.3, 0.7), new THREE.Vector3(-0.5, 1.6, -1.5)],
       ];
       const [pc, lc] = cele[gest > 0 ? 1 : ujecie];
