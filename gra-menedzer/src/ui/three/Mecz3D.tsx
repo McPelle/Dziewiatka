@@ -1192,13 +1192,25 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           anim(sc, d0 > 1.5 && sc.poza === "bieg" ? 7 : 0, dt);
           if (cieszynka === 4 && celebrT > 0.8) { gestZgiety(sc, 0, [-0.15, -0.5, 1], [0.85, 0.45, 0.15]); gest(sc, 1, [0.3, 1, 0.2]); } // całuje herb / wskazuje na herb
           if (cieszynka === 5 && celebrT > 0.8) { gest(sc, 0, [-0.35, 1, 0.15]); gest(sc, 1, [0.35, 1, 0.15]); }
+          // warianty z DNA strzelca: „samolot” w biegu do narożnika / ławki, palec na ustach do trybun gospodarzy (gol gości), wskazanie na plecy (nazwisko)
+          { const war = [...(strzelec ?? "")].reduce((a, c) => a + c.charCodeAt(0), 0) % 3;
+            if ((cieszynka === 1 || cieszynka === 2) && sc.poza === "bieg" && war === 0) { gest(sc, 0, [-1, 0.05, -0.1]); gest(sc, 1, [1, 0.05, -0.1]); }
+            else if (cieszynka === 0 && golSd === "gosc" && war === 1 && celebrT > 0.6) gestZgiety(sc, 0, [-0.25, -0.2, 0.9], [0.15, 1, 0.1]);
+            else if (cieszynka === 0 && war === 2 && celebrT > 0.6 && celebrT < 2.6) { gestZgiety(sc, 0, [-0.6, 0.6, -0.5], [-0.2, 0.5, -1]); gestZgiety(sc, 1, [0.6, 0.6, -0.5], [0.2, 0.5, -1]); } }
+          emocja(sc, "gol", 0.25);
           for (const u of ukladCache) {
             const p = postacie.get(u.id); if (!p || p === sc) continue;
             if (u.sd === golSd && !u.br) { // koledzy dobiegają i ściskają strzelca
               const k = tmp2.copy(sc.g.position).add(new THREE.Vector3(Math.sin(p.faza * 3) * 1.1, 0, Math.cos(p.faza * 3) * 1.1)); const d = p.g.position.distanceTo(k);
               if (d > 0.3) { p.g.position.add(k.sub(p.g.position).normalize().multiplyScalar(Math.min(d, 6.5 * dt))); obrocDo(p.g, Math.atan2(sc.g.position.x - p.g.position.x, sc.g.position.z - p.g.position.z), dt, 8); }
               if (d < 1.2) { p.poza = "radosc"; p.pozaT = 0.3; } anim(p, d > 1.2 ? 6 : 0, dt);
-            } else anim(p, 0, dt); // rywale stoją zrezygnowani
+            } else { anim(p, 0, dt); // rywale stoją zrezygnowani: ręce na głowie / na biodrach, bramkarz pochylony
+              if (!p.rig) continue; emocja(p, "porazka", 0.6);
+              const r3 = Math.floor(((Math.sin(p.faza * 7.3) + 1) / 2) * 3);
+              if (u.br || r3 === 0) { pochyl(p, 0.55); gest(p, 0, [-0.12, -0.75, 0.65]); gest(p, 1, [0.12, -0.75, 0.65]); }
+              else if (r3 === 1 && celebrT < 3) { gestZgiety(p, 0, [-0.7, 0.75, 0.1], [0.75, 0.55, -0.1]); gestZgiety(p, 1, [0.7, 0.75, 0.1], [-0.75, 0.55, -0.1]); }
+              else if (p.rig) p.rig.rece = "biodra";
+            }
           }
         }
         for (const n of stad.siatki) n.scale.x = 1 + Math.sin(czas * 30) * 0.08 * Math.max(0, celebracja - 2);

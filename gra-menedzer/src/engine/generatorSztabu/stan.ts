@@ -164,7 +164,7 @@ export function przelicz(s: StanGry, st: StanPersonelu): void {
     b.analityk = (zad("asystent", "rywal") || zad("asystent2", "rywal") || zad("szefSkautingu", "rywale") || zad("skaut", "rywale") ? 1 : 0) + (dron ? 1 : 0);
     const skauci = wRoli(st, "skaut").reduce((a, c) => a + (jakosc(c) >= 2 ? 0.5 : 0.25), 0) + (q("dyrektorSportowy") >= 3 ? 0.5 : 0);
     b.skaut = Math.min(2, Math.floor(skauci));
-    for (const r of Object.keys(b) as RolaSztabu[]) { b[r] = Math.max(0, Math.min(2, b[r] ?? 0)); if (!b[r]) delete b[r]; }
+    for (const r of Object.keys(b) as RolaSztabu[]) { b[r] = Math.max(0, Math.min(r === "skaut" ? 2 : 1, b[r] ?? 0)); if (!b[r]) delete b[r]; } // umiarkowanie: personel dopełnia etat, nie zastępuje go
   }
   st.bonus = b;
   // koszt: osoby spoza etatów Klub.sztab (etaty liczy sztab.ts); psycholog płatny w planie treningu

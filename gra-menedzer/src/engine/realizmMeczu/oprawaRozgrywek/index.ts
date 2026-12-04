@@ -69,8 +69,8 @@ export function tozsamoscMeczu(s: StanGry, m: MeczO): TozsamoscRozgrywek {
       return tozsamoscPucharuZpn(z, x || "Puchar");
     }
     case "sparing": return tozsamoscSparingu();
-    case "baraz": return tozsamoscLigi(r.nazwaLigi ?? "", r.poziom, true);
-    default: return tozsamoscLigi(r.nazwaLigi ?? s.ligi[m.poziom - 1]?.nazwa ?? "", r.poziom);
+    case "baraz": return tozsamoscLigi(r.nazwaLigi ?? "", r.poziom, true, zpnMeczu(s, m));
+    default: return tozsamoscLigi(r.nazwaLigi ?? s.ligi[m.poziom - 1]?.nazwa ?? "", r.poziom, false, zpnMeczu(s, m));
   }
 }
 

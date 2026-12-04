@@ -124,12 +124,17 @@ const wers = (t: string) => t.toUpperCase().replace(/\s+/g, " ").trim();
 
 // ——— tożsamości ————————————————————————————————————————————————————————————————————————————————————
 /** Liga (każda grupa każdego szczebla każdego województwa — osobna tożsamość). */
-export function tozsamoscLigi(nazwaWewn: string, poziom: number, baraz = false): TozsamoscRozgrywek {
+/** zKontekst — związek z meczu (klubów), gdy nazwa ligi nie mówi, czyja jest (ogólne „IV liga”, „Klasa A” w grze bez ścieżki). */
+export function tozsamoscLigi(nazwaWewn: string, poziom: number, baraz = false, zKontekst?: DaneZpn): TozsamoscRozgrywek {
   const nazwa = nazwaLigi(nazwaWewn);
   const sz = szczebelLigi(nazwaWewn, poziom);
-  const plik = plikEmblematu(nazwaWewn, poziom);
   const centr = sz === "ekstraklasa" || sz === "1liga" || sz === "2liga" || sz === "3liga";
-  const z = centr ? undefined : zpnLigi(nazwaWewn);
+  const zNazwy = centr ? undefined : zpnLigi(nazwaWewn);
+  const z = zNazwy ?? (centr ? undefined : zKontekst);
+  const plikWlasny = plikEmblematu(nazwaWewn, poziom);
+  // liga bez własnego emblematu i bez regionu w nazwie — znak związku, który ją prowadzi
+  const zZnaku = !plikWlasny && !zNazwy && z ? z : undefined;
+  const plik = plikWlasny ?? (zZnaku ? plikZnakuZpn(zZnaku) : null);
   let paleta: PaletaOprawy, zrodlo: ZrodloBarw;
   if (centr) { paleta = ID[sz === "ekstraklasa" ? "ekstraklasa" : sz === "1liga" ? "l1" : sz === "2liga" ? "l2" : "l3"]; zrodlo = "identyfikacja"; }
   else ({ paleta, zrodlo } = paletaRegionalna(plik, z, PRZESUN[sz]));
@@ -140,8 +145,8 @@ export function tozsamoscLigi(nazwaWewn: string, poziom: number, baraz = false):
   const org = sz === "ekstraklasa" ? "Ekstraklasa S.A." : centr ? "PZPN" : z ? z.mian : "ZPN";
   const motyw = sz === "ekstraklasa" ? "sezon stulecia ligi" : sz === "1liga" ? "zaplecze Ekstraklasy" : sz === "2liga" ? "szczebel centralny" : sz === "3liga" ? "szczebel centralny, grupy międzywojewódzkie" : z ? `rozgrywki ${z.dop}` : undefined;
   return {
-    klucz: `${baraz ? "baraz" : "liga"}:${nazwaWewn}`, rodzaj: baraz ? "baraz" : "liga", nazwa, krotka: wers(nazwa), znak: znak || undefined, organizator: org,
-    logo: plik ? { nazwa: nazwaWewn, poziom } : null, plikLogo: plik, paleta, zrodloBarw: zrodlo, styl, uroczystosc: sz === "ekstraklasa" ? 1 : 0, motyw, poziom, zpn: z?.kod,
+    klucz: `${baraz ? "baraz" : "liga"}:${nazwaWewn}${zZnaku ? `@${zZnaku.kod}` : ""}`, rodzaj: baraz ? "baraz" : "liga", nazwa, krotka: wers(nazwa), znak: znak || undefined, organizator: org,
+    logo: zZnaku ? { nazwa: nazwaZnakuZpn(zZnaku) } : plik ? { nazwa: nazwaWewn, poziom } : null, plikLogo: plik, paleta, zrodloBarw: zrodlo, styl, uroczystosc: sz === "ekstraklasa" ? 1 : 0, motyw, poziom, zpn: z?.kod,
   };
 }
 
@@ -168,14 +173,15 @@ export function tozsamoscSuperpucharu(z?: DaneZpn, nazwaZpn?: string): Tozsamosc
 }
 
 /** Puchar Polski na szczeblu ZPN — etap wojewódzki (runda) — z nazwą i sponsorem pucharu danego związku. */
-export function tozsamoscPucharuZpn(z: DaneZpn, runda: string): TozsamoscRozgrywek {
+export function tozsamoscPucharuZpn(z: DaneZpn, rundaPelna: string): TozsamoscRozgrywek {
+  const runda = rundaPelna.replace(/\s*Pucharu Polski.*$/i, "").trim() || rundaPelna; // „Półfinał Pucharu Polski Śląskiego ZPN” → „Półfinał”
   const nazwa = nagrodyZpnKod(z.kod)?.pucharWoj?.nazwa ?? z.pucharKrotki;
   const final = /^fina[łl]/i.test(runda.trim()), pol = /półfina/i.test(runda);
   const logoNazwa = /warmi/i.test(z.woj) ? "Wojewódzki Puchar Polski WMZPN" : nazwaZnakuZpn(z); // WMZPN ma własny emblemat WPP
   const plik = plikEmblematu(logoNazwa);
   const { paleta, zrodlo } = paletaRegionalna(plik, z, final ? 2 : 1);
   return {
-    klucz: `ppzpn:${z.kod}:woj:${runda.toLowerCase()}`, rodzaj: "pucharZPN", nazwa, krotka: wers(nazwa), znak: wers(runda.replace(/\s*Pucharu Polski.*$/i, "")), organizator: z.mian,
+    klucz: `ppzpn:${z.kod}:woj:${runda.toLowerCase()}`, rodzaj: "pucharZPN", nazwa, krotka: wers(nazwa), znak: wers(runda), organizator: z.mian,
     logo: { nazwa: logoNazwa }, plikLogo: plik, paleta: final ? { ...paleta, akcent2: "#f2c14e", wynikTlo: "#f2c14e", wynikTekst: paleta.tlo } : paleta, zrodloBarw: zrodlo,
     styl: final ? STYLE.zpnFinal : STYLE.zpnWoj, uroczystosc: final ? 2 : pol ? 1 : 0, motyw: final ? `finał — zwycięzca zagra w STS Pucharze Polski` : `etap wojewódzki ${z.dop}`, poziom: 5, zpn: z.kod,
   };

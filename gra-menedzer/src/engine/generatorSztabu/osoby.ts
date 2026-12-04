@@ -63,9 +63,19 @@ export interface KontekstKlubu { klubId: string; poziom: number; nazwa: string; 
 export const kontekstKlubu = (k: Klub): KontekstKlubu => ({ klubId: k.id, poziom: k.poziom, nazwa: k.nazwa, miasto: k.miasto, woj: k.woj });
 
 /** Pensja (zł/kolejkę) wg roli, kwalifikacji i szczebla — skala ta sama co etaty `Klub.sztab` (sztab.ts → pensjaSztabu). */
+/** Pensja miesięczna brutto (zł) w Ekstraklasie przy średniej jakości — role spoza etatów Klub.sztab. */
+const MIESIECZNIE: Partial<Record<RolaPersonelu, number>> = {
+  asystent2: 18000, psycholog: 12000, lekarz: 15000, fizjo2: 11000, masazysta: 8000, dietetyk: 9000, kierownik: 10000, kitman: 7000,
+  skaut: 8000, dyrektorSportowy: 35000, koordynatorAkademii: 14000, greenkeeper: 9000, slo: 6500, bezpieczenstwo: 10000, rzecznik: 10000, dao: 3000,
+};
+/** Mnożnik płac wg szczebla (Ekstraklasa = 1 … klasa C). */
+const POZIOM_PLAC = [1, 0.5, 0.28, 0.14, 0.07, 0.045, 0.03, 0.02, 0.02];
 export function pensjaRoli(rola: RolaPersonelu, jakosc: number, poziomKlubu: number, forma: FormaUmowy): number {
   if (forma === "spolecznie") return 0;
-  const p = pensjaSztabu(cl(Math.round(jakosc), 1, 5), poziomKlubu) * DEF[rola].pensja;
+  // etaty Klub.sztab — skala sztab.ts (spójność z resztą gry); pozostali — realne stawki miesięczne (Ekstraklasa, średnia jakość)
+  const mies = MIESIECZNIE[rola];
+  const p = DEF[rola].rdzen || !mies ? pensjaSztabu(cl(Math.round(jakosc), 1, 5), poziomKlubu) * DEF[rola].pensja
+    : (mies * POZIOM_PLAC[cl(poziomKlubu - 1, 0, 8)] * (0.55 + 0.15 * cl(jakosc, 1, 5))) / 4.3;
   const f = forma === "zaMecz" ? 0.35 : forma === "dyzur" ? 0.25 : forma === "zlecenie" ? 0.75 : forma === "b2b" ? 1.1 : 1;
   return Math.max(forma === "zaMecz" || forma === "dyzur" ? 50 : 100, Math.round((p * f) / 10) * 10);
 }
