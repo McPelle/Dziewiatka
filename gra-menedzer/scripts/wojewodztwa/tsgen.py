@@ -188,16 +188,16 @@ def rejestr(lista):
     L.append("];\n\n")
     # reguły
     L.append("type Baraz = { od: number; do: number; format: \"mecz\" | \"dwumecz\" | \"turniej\"; dogrywka: boolean; uczestnikow: number; awansuje: number; vsWyzsza?: \"przedostatni\" | \"pierwszySpadkowy\" | \"ostatniUtrzymany\" | [number, number] };\n")
-    L.append("type Regula = { awans: number; spadekMin: number; opis: string; baraz?: Baraz };\n")
+    L.append("type Regula = { awans: number; spadekMin: number; opis: string; baraz?: Baraz; uzupelnienie?: \"utrzymanie\" };\n")
     L.append("/** Regulaminy awansów/spadków (klucz `KOD:górna>dolna`, jak w engine/regulyZpn.ts). */\n")
     L.append("export const REGULY_GEN: Record<string, { domyslna: Regula; podokregi?: [RegExp, Regula][] }> = {\n")
     for kf, _ in lista:
         for k, v in kf.get("reguly", {}).items():
             pod = v.get("podokregi")
-            reg_ = {x: v[x] for x in ("awans", "spadekMin", "opis", "baraz") if x in v}
+            reg_ = {x: v[x] for x in ("awans", "spadekMin", "opis", "baraz", "uzupelnienie") if x in v}
             s = f"  {J(kf['kod'] + ':' + k)}: {{ domyslna: {J(reg_)}"
             if pod:
-                s += ", podokregi: [" + ", ".join(f"[/{re_js(p['wzor'])}/, {J({x: p[x] for x in ('awans', 'spadekMin', 'opis', 'baraz') if x in p})}]" for p in pod) + "]"
+                s += ", podokregi: [" + ", ".join(f"[/{re_js(p['wzor'])}/, {J({x: p[x] for x in ('awans', 'spadekMin', 'opis', 'baraz', 'uzupelnienie') if x in p})}]" for p in pod) + "]"
             L.append(s + " },\n")
     L.append("};\n\n")
     # nazwy oficjalne

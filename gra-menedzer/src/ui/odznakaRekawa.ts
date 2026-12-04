@@ -297,15 +297,15 @@ function odzKlubowyMS(rok?: number): Obraz {
   if (rok) s += tekstSr(50, 69, String(rok), 9, ZLOTO_C, false, 1);
   return { uri: uri(s + "</svg>"), prop: W / H };
 }
-function odzLN(wariant: "zwykla" | "finaly" | "obronca", rok?: number): Obraz {
-  const W = 100, H = wariant === "finaly" ? 112 : 100, zl = wariant === "obronca";
+function odzLN(zl: boolean, finaly: boolean, rok?: number): Obraz {
+  const W = 100, H = finaly ? 112 : 100;
   const tlo = zl ? ZLOTO : "#1d1f24", akc = zl ? "#1d1f24" : "#14b8a6", nap = zl ? "#1d1f24" : "#ffffff";
   let s = svgOtw(W, H) + `<rect x="2" y="2" width="96" height="96" rx="18" fill="${tlo}" stroke="${zl ? ZLOTO_C : "#9aa3ad"}" stroke-width="3"/>`;
   for (let i = 0; i < 4; i++) { const a0 = (i * Math.PI) / 2 + 0.18, a1 = ((i + 1) * Math.PI) / 2 - 0.18, R = 25, cx = 50, cy = 38;
     s += `<path d="M${(cx + Math.cos(a0) * R).toFixed(2)},${(cy + Math.sin(a0) * R).toFixed(2)} A${R},${R} 0 0 1 ${(cx + Math.cos(a1) * R).toFixed(2)},${(cy + Math.sin(a1) * R).toFixed(2)}" fill="none" stroke="${akc}" stroke-width="7" stroke-linecap="round"/>`; }
   s += pilka(50, 38, 14, "#ffffff", zl ? "#1d1f24" : "#1d1f24");
   s += tekstSr(50, 76, zl ? "ZWYCIĘZCA" : "LIGA", zl ? 10 : 11, zl ? "#1d1f24" : akc, false, 1.2) + tekstSr(50, 91, zl ? `LN ${rok ?? ""}`.trim() : "NARODÓW", dopasuj("NARODÓW", 74, 15), nap);
-  if (wariant === "finaly") s += `<path d="M10,96 H90 L84,104 L90,111 H10 L16,104 Z" fill="${ZLOTO}"/>` + tekstSr(50, 107.5, "FINAŁY", 9, "#1d1f24", true, 1.5);
+  if (finaly) s += `<path d="M10,96 H90 L84,104 L90,111 H10 L16,104 Z" fill="${zl ? "#1d1f24" : ZLOTO}"/>` + tekstSr(50, 107.5, "FINAŁY", 9, zl ? ZLOTO : "#1d1f24", true, 1.5);
   return { uri: uri(s + "</svg>"), prop: W / H };
 }
 function odzElMs(rok?: number): Obraz {
@@ -401,8 +401,8 @@ export function uriOdznakiRozgrywek(e: Extract<Emblemat, { typ: "odznaka" }>): O
     case "ppZpn": return odzPPZpn(e.podpis);
     case "superpuchar": return odzSuperpuchar();
     case "klubowyMS": return odzKlubowyMS(e.rok);
-    case "ln": return odzLN(e.wariant === "obronca" ? "obronca" : "zwykla", e.rok);
-    case "lnFinaly": return odzLN(e.wariant === "obronca" ? "obronca" : "finaly", e.rok);
+    case "ln": return odzLN(e.wariant === "obronca", false, e.rok);
+    case "lnFinaly": return odzLN(e.wariant === "obronca", true, e.rok);
     case "elEuro": return odzElEuro(e.rok);
     case "euro": return odzEuro(e.rok);
     case "elMs": return odzElMs(e.rok);

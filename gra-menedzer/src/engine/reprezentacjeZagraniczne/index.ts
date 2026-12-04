@@ -10,15 +10,20 @@ import { budowaOsoby, type BudowaCiala } from "../budowa";
 import type { KadraZ, KatZ, OsobaZ, ReprezentacjaZ, WierszZ } from "../../data/reprezentacje-zagraniczne/typy";
 import { STADIONY_RYWALI } from "../../data/reprezentacje-zagraniczne/stadiony";
 import { kompletDoGry, type KompletGry } from "../klubyEuropejskieRealne";
+import { kadrySezonu, sezonZDaty, type WpisKadry } from "./roczniki";
 import "./stroje"; // rejestracja prawdziwych strojów rywali w generatorze reprezentacji (dane leniwe)
 
 export type { KadraZ, KatZ, OsobaZ, ReprezentacjaZ, WierszZ, KompletGry };
+export { kadrySezonu, najstarszyRocznik, sezonZDaty, rocznikWiersza, MIN_KADRA } from "./roczniki";
 export type { BilansZ, EmblematZ, StadionZ, TurniejZ } from "../../data/reprezentacje-zagraniczne/typy";
 
 /** Zawodnik reprezentacji rywala: dane realne + trwałe id i DNA wyglądu. */
 export interface ZawodnikZ {
   id: string; dna: number; nr?: number; poz?: "BR" | "OBR" | "POM" | "NAP"; imie: string; nazwisko: string; dataUr?: string; wiek?: number;
   klub?: string; klubKraj?: string; wzrost?: number; waga?: number; mecze?: number; gole?: number; kapitan?: boolean;
+  /** rocznik (zawodnik bez znanej daty z aktualnego powołania — „rocznik zgodny z kategorią”; wiek liczony z rocznika) */ rocznik?: number;
+  /** zawodnik GENEROWANY (uzupełnienie kadry bez aktualnych danych — osoba wymyślona, właściwy rocznik) */ generowany?: boolean;
+  /** awansował z młodszej kategorii (przerósł ją rocznikiem) */ zKategorii?: KatZ;
   /** budowa ciała dla 3D (generator budowy: prawdziwe cm/kg, gdy są w źródle; reszta z DNA, pozycji, wieku i kraju) */ budowa: BudowaCiala;
 }
 export interface OsobaPelnaZ extends OsobaZ { id: string; dna: number }
@@ -53,25 +58,39 @@ export function reprezentacjaZTeraz(kraj: string): ReprezentacjaZ | null { retur
 /** Trwałe id osoby reprezentacji zagranicznej (podstawa DNA). */
 export const idOsobyZ = (kraj: string, kat: string, o: { nazwisko: string; imie?: string; dataUr?: string }) => `repz:${kraj}:${kat}:${o.nazwisko}:${o.dataUr || o.imie || ""}`;
 
-function zawodnik(kraj: string, kat: KatZ, w: WierszZ, dzis: string): ZawodnikZ {
-  const [nr, poz, imie, nazwisko, dataUr, klub, klubKraj, wzrost, waga, mecze, gole, kap] = w;
-  const id = idOsobyZ(kraj, kat, { nazwisko, imie, dataUr });
+function zawodnik(kraj: string, kat: KatZ, wpis: WpisKadry | WierszZ, dzis: string): ZawodnikZ {
+  const e: WpisKadry = Array.isArray(wpis) ? { w: wpis } : wpis;
+  const [nr, poz, imie, nazwisko, data, klub, klubKraj, wzrost, waga, mecze, gole, kap] = e.w;
+  const dataUr = /^\d{4}-\d{2}-\d{2}$/.test(data) ? data : "";
+  // „rocznik zgodny z kategorią (data nieznana)”: wiek z rocznika (urodziny w połowie roku)
+  const rocznik = !dataUr && /^\d{4}$/.test(data) ? Number(data) : undefined;
+  const wiek = dataUr ? wiekZ(dataUr, dzis) : rocznik != null ? Number(dzis.slice(0, 4)) - rocznik - (Number(dzis.slice(5, 7)) < 7 ? 1 : 0) : undefined;
+  const id = e.id ?? idOsobyZ(kraj, e.zKat ?? kat, { nazwisko, imie, dataUr: data });
   const dna = dnaOsoby(poz === "BR" ? "bramkarz" : "zawodnik", id);
-  const budowa = budowaOsoby({ id, dna, ...(wzrost ? { wzrost } : {}), ...(waga ? { waga } : {}) }, poz === "BR" ? "bramkarz" : "zawodnik", { wiek: dataUr ? wiekZ(dataUr, dzis) : undefined, pozycja: poz || undefined, kraj, poziom: 1 });
+  const budowa = budowaOsoby({ id, dna, ...(wzrost ? { wzrost } : {}), ...(waga ? { waga } : {}) }, poz === "BR" ? "bramkarz" : "zawodnik", { wiek, pozycja: poz || undefined, kraj, poziom: 1 });
   return { id, dna, budowa, imie, nazwisko,
-    ...(nr ? { nr } : {}), ...(poz ? { poz } : {}), ...(dataUr ? { dataUr, wiek: wiekZ(dataUr, dzis) } : {}), ...(klub ? { klub } : {}), ...(klubKraj ? { klubKraj } : {}),
+    ...(nr ? { nr } : {}), ...(poz ? { poz } : {}), ...(dataUr ? { dataUr } : {}), ...(wiek != null ? { wiek } : {}), ...(rocznik != null ? { rocznik } : {}),
+    ...(e.generowany ? { generowany: true } : {}), ...(e.zKat ? { zKategorii: e.zKat } : {}), ...(klub ? { klub } : {}), ...(klubKraj ? { klubKraj } : {}),
     ...(wzrost ? { wzrost } : {}), ...(waga ? { waga } : {}), ...(mecze >= 0 ? { mecze } : {}), ...(gole >= 0 ? { gole } : {}), ...(kap ? { kapitan: true } : {}) };
 }
 
-/** Zawodnicy kadry `kat` kraju (prawdziwi, z DNA). Brak w źródłach = pusta lista. */
+/** Kadry kraju w sezonie daty `dzis` (roczniki.ts: nikt za stary, awanse przerośniętych, uzupełnienie generowanymi). */
+function kadryKraju(kraj: string, r: ReprezentacjaZ | undefined, kd: Record<string, Partial<Record<KatZ, WierszZ[]>>>, dzis: string) {
+  const istn = r ? (Object.keys(r.kategorie) as KatZ[]) : (Object.keys(kd[kraj] ?? {}) as KatZ[]);
+  return kadrySezonu(kraj, r?.kod, kd[kraj] ?? {}, istn, sezonZDaty(dzis));
+}
+
+/** Zawodnicy kadry `kat` kraju w sezonie daty `dzis` (prawdziwi z DNA; braki — generowani właściwego rocznika). */
 export async function zawodnicyZ(kraj: string, kat: KatZ, dzis = "2026-12-03"): Promise<ZawodnikZ[]> {
-  return ((await kadry())[kraj]?.[kat] ?? []).map((w) => zawodnik(kraj, kat, w, dzis));
+  const [k, kd] = await Promise.all([kraje(), kadry()]);
+  return (kadryKraju(kraj, k[kraj], kd, dzis)[kat] ?? []).map((w) => zawodnik(kraj, kat, w, dzis));
 }
 
 /** Pełna reprezentacja: dane + kadry wszystkich kategorii + ludzie (trener, sztab) z DNA. */
 export async function wczytajReprezentacjeZ(kraj: string, dzis = "2026-12-03"): Promise<ReprezentacjaPelnaZ | null> {
   const [k, kd] = await Promise.all([kraje(), kadry()]);
   const r = k[kraj]; if (!r) return null;
+  const ks = kadryKraju(kraj, r, kd, dzis);
   const kategorie: Partial<Record<KatZ, KadraPelnaZ>> = {};
   for (const kat of KATEGORIE_Z) {
     const x = r.kategorie[kat]; if (!x) continue;
@@ -80,7 +99,7 @@ export async function wczytajReprezentacjeZ(kraj: string, dzis = "2026-12-03"): 
       const id = idOsobyZ(kraj, kat, o); if (ludzie.some((l) => l.id === id)) continue;
       ludzie.push({ ...o, id, dna: dnaOsoby(o === x.trener ? "trener" : "sztab", id) });
     }
-    kategorie[kat] = { ...x, kat, zawodnicy: (kd[kraj]?.[kat] ?? []).map((w) => zawodnik(kraj, kat, w, dzis)), ludzie };
+    kategorie[kat] = { ...x, kat, zawodnicy: (ks[kat] ?? []).map((w) => zawodnik(kraj, kat, w, dzis)), ludzie };
   }
   return { ...r, kategorie };
 }

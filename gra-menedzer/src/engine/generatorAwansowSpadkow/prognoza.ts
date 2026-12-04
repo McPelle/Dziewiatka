@@ -100,9 +100,9 @@ export function prognozaGranic(s: StanGry, tabele: string[][]): (PrognozaGranicy
       }
       const ileSpada = Math.max(0, Math.min(gorna.length - 2, bilans));
       spadaja = kandydaci.slice(kandydaci.length - ileSpada);
-      if (reg && spadaja.length < reg.spadekMin) spadaja = kandydaci.slice(kandydaci.length - Math.min(reg.spadekMin, kandydaci.length - 2));
+      if (reg && reg.uzupelnienie !== "utrzymanie" && spadaja.length < reg.spadekMin) spadaja = kandydaci.slice(kandydaci.length - Math.min(reg.spadekMin, kandydaci.length - 2));
       const bilansSpadkow = Math.min(ileSpada, bilans);
-      if (reg && (!klasaZmienna(nazwaG) || LICZEBNOSC_STALA) && spadaja.length > bilansSpadkow) {
+      if (reg && reg.uzupelnienie !== "utrzymanie" && (!klasaZmienna(nazwaG) || LICZEBNOSC_STALA) && spadaja.length > bilansSpadkow) {
         const dod = dolnaE.filter((x) => !awansuja.includes(x)).slice(0, spadaja.length - bilansSpadkow);
         dodatkowe = dod.length; awansuja = [...awansuja, ...dod];
       }

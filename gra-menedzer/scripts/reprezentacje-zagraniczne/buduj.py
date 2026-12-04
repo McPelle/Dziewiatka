@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wspolne import B, GRA, TU
 from powolania import powolanie_pl
 from flaga_norm import normalizuj
+import mlodziez
 
 P = json.load(open(f"{B}/parsed.json"))
 WD = json.load(open(f"{B}/wikidane.json")) if os.path.exists(f"{B}/wikidane.json") else {"osoby": {}, "federacje": {}, "druzyny": {}, "stadiony": {}}
@@ -15,6 +16,7 @@ RANK = json.load(open(f"{B}/ranking.json"))
 FL = json.load(open(f"{B}/flagi.json")) if os.path.exists(f"{B}/flagi.json") else {}
 OSM = json.load(open(f"{B}/osm_euro.json")) if os.path.exists(f"{B}/osm_euro.json") else {}  # wynik scripts/kluby-europejskie/osm.py uruchomionego z KE_DANE=.dane
 IW = json.load(open(f"{B}/inne_wiki.json")) if os.path.exists(f"{B}/inne_wiki.json") else {}   # inne_wiki.py: braki z es/fr/pt/it/de/ar/ru.wikipedii
+MWD = json.load(open(f"{B}/mlodziez_wd.json")) if os.path.exists(f"{B}/mlodziez_wd.json") else {}   # mlodziez_wd.py: kadry młodzieżowe z Wikidanych
 EMB = json.load(open(os.path.join(TU, "emblematy.json"))) if os.path.exists(os.path.join(TU, "emblematy.json")) else {}
 D = os.path.join(GRA, "src", "data", "reprezentacje-zagraniczne")
 
@@ -501,6 +503,39 @@ for kod, k in P.items():
         r["kategorie"][kat] = x
         if x["stadiony"]:
             stad_sync[kraj][kat] = [s["nazwa"] + (f", {s['miasto']}" if s.get("miasto") and s["miasto"] not in s["nazwa"] else "") for s in x["stadiony"]]
+    # ——— wiek kadr młodzieżowych (mlodziez.py): za starzy → starsza kategoria albo wypadają; bez daty → rocznik z powołania; uzupełnienia ———
+    if kraj in kadry or any(c in r["kategorie"] for c in ("U21", "U20", "U19", "U18", "U17", "U16", "U15")):
+        kk_ = kadry.setdefault(kraj, {})
+        info_ = {c: ((kats[c].get("powolanie") or ""), (kats[c].get("stanKadry") or "")) for c in r["kategorie"] if c in kats and not (U_KADRA.get((kod, c, 2027)) and c in ("U21", "U19", "U17"))}
+        for c in r["kategorie"]:
+            info_.setdefault(c, ("", ""))
+        dod_ = []
+        for (kod_u, kat_u, rok_u), lz in sorted(U_KADRA.items()):
+            if kod_u != kod or kat_u == "A":
+                continue
+            for z in lz:
+                imie, nazw = u_dziel(z); kl = UT.get(z.get("clubId") or "")
+                dod_.append(([int(z.get("nationalJerseyNumber") or 0), U_POZ.get(z.get("nationalFieldPosition"), ""), imie, nazw, z.get("birthDate") or "",
+                              kl["internationalName"] if kl else "", U_KOD.get(kl["countryCode"], kl["countryCode"]) if kl else "", 0, 0, -1, -1, 0], kat_u, f"uefa {kat_u} {rok_u}"))
+        for o in sorted(MWD.values(), key=lambda o: max((d[2] for d in o["druzyny"]), default=""), reverse=True):
+            d0 = [d for d in o["druzyny"] if d[0] == kod]
+            if d0:
+                dod_.append((mlodziez.wd_wiersz(o), d0[0][1], "wikidane"))
+        st_m, stare_ = mlodziez.oczysc(kod, kk_, info_, dod_)
+        for c, v in st_m.items():
+            staty["mlodz_" + c] = staty.get("mlodz_" + c, 0) + v
+        for c, ws in list(kk_.items()):
+            if c not in r["kategorie"]:
+                continue
+            x_ = r["kategorie"][c]
+            x_["zawodnikow"] = len(ws)
+            if c in stare_:   # opis powołania / stan z przestarzałej kadry nie dotyczy bieżącego rocznika
+                x_.pop("stan", None); x_.pop("powolanie", None)
+            if any(w[4] and len(w[4]) == 4 for w in ws):
+                x_["zrodla"].append("rocznik z opisu powołania (zawodnicy bez daty urodzenia)")
+            x_["zrodla"].append("https://query.wikidata.org (P54 — kadry młodzieżowe, rocznik) ; https://comp.uefa.com/v2/players (zgłoszenia UEFA 2026–2027, po roczniku)")
+        for c in [c for c, ws in kk_.items() if not ws and c not in r["kategorie"]]:
+            del kk_[c]
     if not stad_sync[kraj]:
         del stad_sync[kraj]
     wynik[kraj] = r

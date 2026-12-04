@@ -59,13 +59,15 @@ def pole(html: str, nazwa: str) -> str:
 
 
 def kolory(slowa: str) -> list[str]:
+    """„niebiesko-czerwono-żółte” → [niebieski, czerwony, żółty] (kolejność jak w opisie). Trafienie odrzucamy tylko, gdy
+    leży wewnątrz wcześniejszego (dłuższego) rdzenia — „ciemnoniebiesk” nie daje drugi raz „niebiesk”."""
     s = slowa.lower()
-    kol: list[tuple[int, str]] = []
+    kol: list[tuple[int, int, str]] = []
     for rdzen, c in SLOWNIK:
         for m in re.finditer(rdzen, s):
-            if not any(p <= m.start() < p + 14 for p, _ in kol):
-                kol.append((m.start(), c))
-    return list(dict.fromkeys(c for _, c in sorted(kol)))[:3]
+            if not any(a <= m.start() < b for a, b, _ in kol):
+                kol.append((m.start(), m.end(), c))
+    return list(dict.fromkeys(c for _, _, c in sorted(kol)))[:3]
 
 
 def main():

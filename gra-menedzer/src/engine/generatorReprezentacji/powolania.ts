@@ -29,7 +29,9 @@ function zajeci(st: StanReprezentacji, zg: ZgrupowanieR): Set<string> {
 export function wybierzKadre(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, rJ: number): { powolani: PowolanyR[]; pominieci: { k: Kandydat; powod: string }[]; szeroka: string[] } {
   const def = KADRY[zg.kat];
   const zaj = zajeci(st, zg);
-  const wszyscy = kandydaci(s, st, zg.kat, rJ, zg.od);
+  // regulamin rozgrywek: nikt starszy niż rocznik kategorii (gra w starszej kadrze — dozwolona); straż niezależna od puli
+  const odR = def.rocznik(rJ);
+  const wszyscy = kandydaci(s, st, zg.kat, rJ, zg.od).filter((k) => odR == null || k.rokUr >= odR);
   const pominieci: { k: Kandydat; powod: string }[] = [];
   const dost = wszyscy.filter((k) => {
     if (k.kontuzja) { pominieci.push({ k, powod: "kontuzja" }); return false; }
@@ -57,7 +59,8 @@ export function wybierzKadre(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR
 
 /** Ręczny wybór selekcjonera-gracza (UI): lista id → powołani. Kandydaci spoza puli są pomijani. */
 export function kadraZRecznego(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, rJ: number, ids: string[]): PowolanyR[] {
-  const map = new Map(kandydaci(s, st, zg.kat, rJ, zg.od).map((k) => [k.id, k]));
+  const odR = KADRY[zg.kat].rocznik(rJ);
+  const map = new Map(kandydaci(s, st, zg.kat, rJ, zg.od).filter((k) => odR == null || k.rokUr >= odR).map((k) => [k.id, k]));
   return ids.map((id) => map.get(id)).filter((k): k is Kandydat => !!k && !k.kontuzja).slice(0, KADRY[zg.kat].kadra).map((k) => ({ id: k.id, poz: k.poz, klub: k.klub }));
 }
 

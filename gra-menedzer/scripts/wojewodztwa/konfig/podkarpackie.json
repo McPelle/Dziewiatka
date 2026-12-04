@@ -82,6 +82,13 @@
           "awans": 2,
           "spadekMin": 3,
           "opis": "Podokręg Rzeszów: z klas A I–III awansują 1.–2. (A III → okręgowa Stalowa Wola); z okręgówki spadają 14.–16. (uchwała Podokręgu Rzeszów 2026/27, pkt 6, 12–14)."
+        },
+        {
+          "wzor": "Dębica",
+          "awans": 2,
+          "spadekMin": 4,
+          "uzupelnienie": "utrzymanie",
+          "opis": "Podokręg Dębica: mistrz i wicemistrz klasy A awansują; z okręgówki spadają 13.–16. i tyle drużyn, ile spadnie z IV ligi z terenu podokręgu; wolne miejsca zajmują najwyżej sklasyfikowani spadkowicze (aneks Podokręgu Dębica 2026/27, uchwała 2/8/2026, § 2 pkt 7–8, 12)."
         }
       ]
     },
@@ -95,6 +102,27 @@
           "awans": 2,
           "spadekMin": 2,
           "opis": "Podokręg Rzeszów: z B I–IV awansują 1.–2., z B V–VII — 1.–5. (nowa grupa A IV); z A I–II spadają 13.–14. (uchwała Podokręgu Rzeszów, pkt 12–19)."
+        },
+        {
+          "wzor": "Dębica",
+          "awans": 1,
+          "spadekMin": 1,
+          "uzupelnienie": "utrzymanie",
+          "baraz": {
+            "od": 2,
+            "do": 2,
+            "format": "dwumecz",
+            "dogrywka": true,
+            "uczestnikow": 2,
+            "awansuje": 1
+          },
+          "opis": "Podokręg Dębica: mistrzowie klas B1 i B2 awansują, wicemistrzowie grają dwumecz o awans (gospodarzem pierwszego meczu drużyna z lepszą średnią punktów na mecz); z klasy A spada 14. i tyle drużyn, ile spadnie z okręgówki z terenu podokręgu; wolne miejsca — utrzymanie najwyżej sklasyfikowanych spadkowiczów (aneks Podokręgu Dębica 2026/27, § 2 pkt 9–11)."
+        },
+        {
+          "wzor": "Jarosław",
+          "awans": 3,
+          "spadekMin": 1,
+          "opis": "Podokręg Jarosław: z każdej z 4 grup klasy B (Jarosław, Przemyśl, Przeworsk, Lubaczów) awansują 1.–3. (luki w klasie A uzupełnia 4. drużyna grupy B); z klasy A spada 14. i tyle drużyn, ile spadnie z okręgówki do danej grupy (wg powiatu) (Regulamin awansów i spadków Podokręgu Jarosław 2026/27, I pkt 5–7)."
         }
       ]
     }
@@ -136,7 +164,8 @@
   "sasiad": "Ukraina",
   "braki": [
     "Zasady awansów klas A/B: pobrano uchwałę Podokręgu Rzeszów (2026/27) i zasady Krosno/Dębica 2025/26; Jarosław i Stalowa Wola — brak opublikowanych PDF (przydział grup wg nazwy podokręgu i położenia klubów).",
-    "Nagrody za mistrzostwa lig — brak potwierdzonych źródeł (tylko nagrody PP wg regulaminu)."
+    "Nagrody za mistrzostwa lig — brak potwierdzonych źródeł (tylko nagrody PP wg regulaminu).",
+    "Podkarpacki ZPN 2026/27 (Regulamin Rozgrywek § 27 ust. 7, zał. 15; aneks Dębica uchwała 2/8/2026; regulamin Podokręgu Jarosław 2026/27): od 2027/28 nowa V liga w 2 grupach i likwidacja okręgówki Dębica — przejściowe awanse (Dębica: 2+2 drużyny do V ligi wg powiatów, po 3 do okręgówek Rzeszów/Stalowa Wola; Jarosław: miejsca 2.–6. okręgówki do V ligi, awans 1.–2. z 4 grup klasy A, spadek 15.–16.) wymagają wstawienia nowego szczebla w trakcie kariery — gra stosuje zasady ustalonej struktury (Dębica/Jarosław klasa A–B: zasady 2026/27; okręgówka Jarosław: mistrzowie grup A, spadek 14.–16. jak 2025/26)."
   ],
   "tabeleZpn": {
     "Klasa_okregowa/Debica": "https://podkarpackizpn.pl/wp-content/uploads/2026/08/Debica_-Klasa-okregowa",
@@ -360,5 +389,10 @@
   "gwara": [
     "„Ale żeście dziś zagrali, ino patrzeć i się cieszyć!”",
     "„Chłopaki, ino tak dalej — Podkarpacie gra do końca!”"
+  ],
+  "zrodla_regulaminow_2026_27": [
+    "https://podkarpackizpn.pl/wp-content/uploads/2026/09/Debica.pdf",
+    "https://podkarpackizpn.pl/wp-content/uploads/2026/09/Jaroslaw.pdf",
+    "https://podkarpackizpn.pl/wp-content/uploads/2026/09/Regulamin-Rozgrywek-sezon-2025-2026-3.pdf"
   ]
 }

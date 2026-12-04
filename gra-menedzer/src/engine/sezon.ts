@@ -888,7 +888,7 @@ export function strefyTabeli(s: StanGry, poziom: number, n: number): { awans: nu
     const bzD = rDol?.baraz;
     const barazU: [number, number] | null = bzD?.vsWyzsza ? (Array.isArray(bzD.vsWyzsza) ? bzD.vsWyzsza : bzD.vsWyzsza === "przedostatni" ? [n - 1, n - 1] : bzD.vsWyzsza === "pierwszySpadkowy" ? [n - rDol!.spadekMin + 1, n - rDol!.spadekMin + 1] : [n - rDol!.spadekMin, n - rDol!.spadekMin]) : rDol?.barazUtrzymania ? [rDol.barazUtrzymania.miejsce, rDol.barazUtrzymania.miejsce] : null; // OZPN: 13. miejsce — baraż warunkowy
     const spadekStat = poziom < s.ligi.length ? (rDol ? Math.max(rDol.spadekMin, s.wymiana[poziom - 1] ?? 0) : s.wymiana[poziom - 1]) : 0;
-    const spadek = poziom < s.ligi.length ? (rDol && prog?.[poziom - 1] ? Math.max(rDol.spadekMin, Math.min(n - 2, prog[poziom - 1]!.spadek)) : spadekStat) : 0;
+    const spadek = poziom < s.ligi.length ? (rDol && prog?.[poziom - 1] ? Math.max(rDol.uzupelnienie === "utrzymanie" ? 0 : rDol.spadekMin, Math.min(n - 2, prog[poziom - 1]!.spadek)) : spadekStat) : 0;
     return { awans: awansR, barazA, barazU, spadek, spadekMin: rDol?.spadekMin, dodatkoweAwanse: dodatkowe || undefined, pomin: poziom >= 5 ? pominAwans(s, poziom) : undefined };
   }
   const awans = poziom > 1 ? s.wymiana[poziom - 2] : 0;
@@ -2446,7 +2446,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const spadekBaraz = strefaUtrzym.filter((id) => !utrzymani.includes(id));
     let spadaja = spadajaPZPN ?? [...kandydaci.slice(kandydaci.length - directDown), ...spadekBaraz];
     // Regulamin ZPN: obowiązkowa liczba spadających z grupy (np. „16.–18.", „zawsze ostatni") — gdy bilans dał mniej.
-    if (reg && !spadajaPZPN && spadaja.length < reg.spadekMin) spadaja = kandydaci.slice(kandydaci.length - Math.min(reg.spadekMin, kandydaci.length - 2));
+    if (reg && !spadajaPZPN && reg.uzupelnienie !== "utrzymanie" && spadaja.length < reg.spadekMin) spadaja = kandydaci.slice(kandydaci.length - Math.min(reg.spadekMin, kandydaci.length - 2)); // „utrzymanie”: wolne miejsca zajmują najwyżej sklasyfikowani spadkowicze
     // generatorAwansowSpadkow: baraż o utrzymanie drużyn z tego samego miejsca równoległych grup (OZPN 2026/27: 13. drużyny obu grup
     // okręgówki) — tylko przy nieparzystej łącznej liczbie spadkowiczów; przegrany spada (wolne miejsce: spadki zależne niżej).
     const bu = !spadajaPZPN ? reg?.barazUtrzymania : undefined;
@@ -2469,7 +2469,7 @@ function nowySezonWlasciwy(s: StanGry) {
     // o tę różnicę — inaczej liga o stałej liczebności traciła drużynę (raport scripts/zgodnosc; K-PZPN zał. 7 pkt 2–5,
     // WMZPN zał. 7 pkt 8, LZPN § 21: miejsce uzupełnia kolejna drużyna z ligi niżej).
     const bilansSpadkow = Math.min(ileSpada, bilansSurowy);
-    if (reg && !spadajaPZPN && (!klasaZmienna(s.ligi[i].nazwa) || LICZEBNOSC_STALA) && spadaja.length > bilansSpadkow) {
+    if (reg && !spadajaPZPN && reg.uzupelnienie !== "utrzymanie" && (!klasaZmienna(s.ligi[i].nazwa) || LICZEBNOSC_STALA) && spadaja.length > bilansSpadkow) {
       const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x) && !(i <= 3 && x === s.mojKlub && brakLicencjiNaAwans(s))).slice(0, spadaja.length - bilansSpadkow);
       if (dodatkowi.length) { awansuja = [...awansuja, ...dodatkowi]; wGore[i + 1] = awansuja;
         if (dodatkowi.includes(s.mojKlub)) wiadomosc(s, `🎉 Awans z ${dolna.indexOf(s.mojKlub) + 1}. miejsca — zwolniło się miejsce piętro wyżej (${s.ligi[i].nazwa}), bo z ligi nadrzędnej spadło mniej drużyn z regionu.`); }

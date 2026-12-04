@@ -1,0 +1,89 @@
+"""Buduje src/data/herbyObce.ts (klucz → require PNG, nazwa klubu → klucz) i dane/zrodla.json (źródło + licencja, NIGDY w UI).
+
+  python3 -I scripts/herby-obce/buduj.py
+
+Nazwy: każda nazwa z danych gry dopasowana w pobierz.py (pewne dopasowanie) + etykiety klubu z Wikidanych (en/pl/język kraju)
+i tytuł artykułu — tylko gdy jednoznaczne (ta sama etykieta u dwóch klubów = pominięta) i dłuższe niż 3 znaki.
+"""
+from __future__ import annotations
+
+import json, os, re, sys
+
+KAT = os.path.dirname(os.path.abspath(__file__))
+GRA = os.path.abspath(os.path.join(KAT, "../.."))
+sys.path.insert(0, KAT)
+from siec import wczytaj  # noqa: E402
+from nazwy import luzny, zloz  # noqa: E402
+from pobierz import JEZYK  # noqa: E402
+
+TS = os.path.join(GRA, "src/data/herbyObce.ts")
+ZR = os.path.join(KAT, "dane/zrodla.json")
+NIE = os.path.join(KAT, "dane/niedopasowane.json")
+
+
+def main():
+    R = wczytaj("rozw.json"); L = wczytaj("logo.json"); I = wczytaj("pliki.json"); W = wczytaj("wyciete.json"); E = wczytaj("encje.json")
+    N = {w["n"]: w for w in json.load(open(os.path.join(KAT, ".dane/nazwy.json")))}
+    qklucz, zrodla = {}, {}
+    for q, l in L.items():
+        k = f"{l['wiki']}|{l['plik']}"
+        w = W.get(k)
+        if not w or not w.get("slug") or not os.path.exists(os.path.join(GRA, "assets/herby/obce", w["slug"] + ".png")):
+            continue
+        kl = "obcy-" + w["slug"]
+        qklucz[q] = kl
+        v = I.get(k) or {}
+        z = zrodla.setdefault(kl, {"plik": l["plik"], "wiki": l["wiki"], "opis": v.get("opis"), "licencja": re.sub(r"<[^>]+>", "", v.get("licencja") or ""),
+                                   "nonfree": bool(v.get("nonfree")), "artykuly": [], "q": [], "nazwy": []})
+        z["q"].append(q); z["artykuly"].append(l.get("art"))
+    nazwy, nie = {}, {}
+    for n, r in R.items():
+        q = r.get("q")
+        if q and q in qklucz:
+            nazwy[n] = qklucz[q]; zrodla[qklucz[q]]["nazwy"].append(n)
+        else:
+            pow = r.get("brak") or ("brak pliku logo w artykule (en/Wikidane/wiki kraju)" if q not in L else
+                                    f"plik odrzucony: {(W.get(L[q]['wiki'] + '|' + L[q]['plik']) or {}).get('powod', 'nie pobrany')}")
+            nie[n] = {"powod": pow, "kraje": N.get(n, {}).get("kraje", []), "zr": N.get(n, {}).get("zr", [])}
+    # etykiety (jednoznaczne) — ta sama nazwa w innych miejscach gry (transfery z generatora, wiadomości)
+    et = {}
+    for q, kl in qklucz.items():
+        e = E.get(q, {})
+        kand = set()
+        for t in [e.get("sl", {}).get("enwiki"), e.get("sl", {}).get("plwiki")]:
+            if t: kand.add(re.sub(r"\s*\([^)]*\)$", "", t))
+        lab = e.get("lab", {}) if isinstance(e.get("lab"), dict) else {}
+        jez = {"en", "pl"} | {JEZYK[h.upper()] for n in zrodla[kl]["nazwy"] for h in N.get(n, {}).get("kraje", []) if h.upper() in JEZYK}
+        kand |= {v for j, v in lab.items() if j in jez and re.search(r"[A-Za-zÀ-ž]", v)}
+        for t in kand:
+            if len(zloz(t)) > 3 and len(luzny(t)) > 3:
+                et.setdefault(zloz(t), set()).add((t, kl))
+    dod = 0
+    zajete = {zloz(n) for n in nazwy}
+    for k, s in et.items():
+        if k in zajete or len({kl for _, kl in s}) != 1:
+            continue
+        t, kl = sorted(s)[0]
+        nazwy[t] = kl; dod += 1
+    os.makedirs(os.path.dirname(ZR), exist_ok=True)
+    json.dump(dict(sorted(zrodla.items())), open(ZR, "w"), ensure_ascii=False, indent=0)
+    json.dump(dict(sorted(nie.items())), open(NIE, "w"), ensure_ascii=False, indent=0)
+    w = ["// WYGENEROWANE przez scripts/herby-obce/buduj.py — nie edytuj ręcznie (opis: scripts/herby-obce/README.md).",
+         "// Oryginalne herby OBCYCH klubów (kadry reprezentacji, kariery, transfery, kluby europejskie, sparingi) z artykułów klubów",
+         "// w Wikipedii / Wikimedia Commons, wycięte z tła (128 px, paleta). Logotypy klubów to znaki towarowe — używane jak dotychczasowe",
+         "// herby gry. Źródło i licencja KAŻDEGO pliku: scripts/herby-obce/dane/zrodla.json (nigdy w UI).",
+         "// Wpinane przez ui/herbZNazwy.ts (typ „plik”) — pliki PNG ładowane przez <Image> dopiero przy wyświetleniu.",
+         'import type { ImageSourcePropType } from "react-native";', "",
+         "export const HERBY_OBCE: Record<string, ImageSourcePropType> = {"]
+    for kl in sorted(zrodla):
+        w.append(f'  {json.dumps(kl)}: require("../../assets/herby/obce/{kl[5:]}.png"),')
+    w += ["};", "", "/** Nazwa klubu (jak w danych gry albo etykieta klubu) → klucz w HERBY_OBCE. */", "export const HERB_OBCE_NAZWY: Record<string, string> = {"]
+    for n in sorted(nazwy):
+        w.append(f"  {json.dumps(n, ensure_ascii=False)}: {json.dumps(nazwy[n])},")
+    w.append("};")
+    open(TS, "w").write("\n".join(w) + "\n")
+    print(f"herbów {len(zrodla)} · nazw z danych gry {len(nazwy) - dod} · etykiet dodatkowych {dod} · niedopasowanych {len(nie)}")
+
+
+if __name__ == "__main__":
+    main()

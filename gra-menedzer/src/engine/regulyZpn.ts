@@ -21,7 +21,10 @@ export interface BarazRegionalny {
  *  tylko, gdy łączna liczba spadkowiczów z tych grup jest nieparzysta: (spadło z ligi wyżej) + `korektaSumy` (awanse z klas niżej
  *  minus awanse do ligi wyżej, łącznie dla wszystkich grup). Przegrany spada. */
 export interface BarazUtrzymaniaGrup { miejsce: number; format: "mecz" | "dwumecz"; dogrywka: boolean; korektaSumy: number }
-export interface RegulaGranicy { awans: number; baraz?: BarazRegionalny; spadekMin: number; opis: string; barazUtrzymania?: BarazUtrzymaniaGrup }
+/** `uzupelnienie: "utrzymanie"` — gdy z ligi wyżej spadnie mniej drużyn z okręgu (albo awansuje więcej), wolne miejsca zajmują
+ *  najwyżej sklasyfikowani spadkowicze (np. aneks Podokręgu Dębica 2026/27 § 2 pkt 11–12), a nie dodatkowe drużyny z ligi niżej
+ *  (domyślnie — PZPN XII/183, większość ZPN); `spadekMin` jest wtedy liczbą bazową, nie twardym minimum. */
+export interface RegulaGranicy { awans: number; baraz?: BarazRegionalny; spadekMin: number; opis: string; barazUtrzymania?: BarazUtrzymaniaGrup; uzupelnienie?: "utrzymanie" }
 
 const R = (awans: number, spadekMin: number, opis: string, baraz?: BarazRegionalny): RegulaGranicy => ({ awans, spadekMin, opis, baraz });
 const B = (od: number, d: number, format: BarazRegionalny["format"], dogrywka: boolean, uczestnikow: number, awansuje: number, vsWyzsza?: BarazRegionalny["vsWyzsza"]): BarazRegionalny => ({ od, do: d, format, dogrywka, uczestnikow, awansuje, vsWyzsza });

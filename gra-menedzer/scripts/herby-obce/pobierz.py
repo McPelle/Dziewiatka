@@ -120,6 +120,8 @@ def kandydaci(w: dict, wd: dict) -> list[tuple[str, str]]:
     c.append((w["n"], "tytul"))
     b = bez_dopisku(w["n"])
     if b != w["n"]: c.append((b, "tytul-rez"))
+    if rezerwa(w["n"]):  # drużyna rezerw / młodzieżowa → herb pierwszej drużyny (warianty bez dopisku najpierw)
+        c.sort(key=lambda x: not x[1].endswith("-rez"))
     return c
 
 
@@ -257,7 +259,7 @@ def wszystkie_q(N, WD, S) -> set[str]:
 
 def wikidane(N, WD, S):
     E = wczytaj("encje.json")
-    qs = [q for q in wszystkie_q(N, WD, S) if q not in E]
+    qs = [q for q in wszystkie_q(N, WD, S) if q not in E or "lab" not in E[q]]
     log(f"[wikidane] {len(qs)} encji")
     for i in range(0, len(qs), 50):
         d = api("www.wikidata", action="wbgetentities", ids="|".join(qs[i:i + 50]), props="claims|labels|aliases|sitelinks")
@@ -271,7 +273,7 @@ def wikidane(N, WD, S):
                     if v is not None and c.get("rank") != "deprecated": o.append(v)
                 return o
             et = sorted({l["value"] for l in e.get("labels", {}).values()} | {a["value"] for al in e.get("aliases", {}).values() for a in al})
-            E[q] = {"p17": wart("P17"), "p31": wart("P31"), "p154": wart("P154"), "et": et[:80],
+            E[q] = {"lab": {j: l["value"] for j, l in e.get("labels", {}).items()}, "p17": wart("P17"), "p31": wart("P31"), "p154": wart("P154"), "et": et[:80],
                     "sl": {k: v["title"] for k, v in e.get("sitelinks", {}).items() if k.endswith("wiki") and k not in ("commonswiki", "specieswiki")}}
         if i % 500 == 0:
             zapisz("encje.json", E); log(f"  {i}/{len(qs)}")
@@ -317,6 +319,11 @@ def rozstrzygnij(N, WD, S, R):
                     o, _ = ocen(s["q"], f"szukaj-{wiki}", s["tytul"])
                     if o and o["tok"] and o["kraj"] is not False and (o["kraj"] or o["dokl"]):
                         kand.append(o)
+                if len({o["q"] for o in kand}) > 1:  # niejednoznaczność: najpierw klub piłkarski (P31), pierwsza drużyna
+                    pil = [o for o in kand if "Q476028" in E.get(o["q"], {}).get("p31", [])]
+                    kand = pil or kand
+                    if not rez:
+                        kand = [o for o in kand if not rezerwa(o["tytul"]) and not re.search(r"Academy|Youth|U-?\d\d|Women|Ladies|Femenino|Féminin|Frauen", o["tytul"])] or kand
                 qs = {o["q"] for o in kand}
                 if len(qs) == 1:
                     wybor = kand[0]

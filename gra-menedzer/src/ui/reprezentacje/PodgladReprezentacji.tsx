@@ -46,7 +46,7 @@ function Zawodnik({ z, kit }: { z: ZawodnikZ; kit?: KompletGry }) {
         <Text style={[st.tekst, { fontWeight: "700" }]} numberOfLines={1}>{z.imie} {z.nazwisko}{z.kapitan ? " (K)" : ""}</Text>
         {z.klub ? <View style={[st.wiersz, { gap: 4 }]}><HerbKlubuNazwa nazwa={z.klub} rozmiar={13} /><Text style={st.maly} numberOfLines={1}>{z.klub}</Text></View> : null}
         <Text style={st.maly} numberOfLines={2}>
-          {z.wiek != null ? `${z.wiek} l. (${dataPl(z.dataUr)})` : "data ur. —"}{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? ` · ${z.waga} kg` : ""}
+          {z.wiek != null ? (z.dataUr ? `${z.wiek} l. (${dataPl(z.dataUr)})` : `${z.wiek} l. (rocznik ${z.rocznik})`) : "data ur. —"}{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? ` · ${z.waga} kg` : ""}
           {z.mecze != null ? ` · ${z.mecze} m.${z.gole != null ? `/${z.gole} g.` : ""}` : ""}
         </Text>
       </View>
@@ -127,7 +127,7 @@ function Stroje({ s, r, kat, kapitan, bramkarz, start }: { s: StanGry; r: Reprez
   const pole = useMemo(() => kompletyZ(r as unknown as ReprezentacjaZ, kat), [r, kat]);
   const br = useMemo(() => bramkarzeZ(r.kraj, pole), [r.kraj, pole]);
   // rozgrywki kategorii (chipy): odznaki tego kraju — gwiazdki mistrza świata, odznaka mistrza / obrońcy LN — przełączane na żywo, także w oknie 360°
-  const warianty = useMemo(() => { try { return wariantyNaszywekKadry(s, kat, r.kod); } catch { return []; } }, [r.kod, kat]); // eslint-disable-line react-hooks/exhaustive-deps
+  const warianty = useMemo(() => { try { return wariantyNaszywekKadry(s, kat, r.kod, r.konf); } catch { return []; } }, [r.kod, kat]); // eslint-disable-line react-hooks/exhaustive-deps
   const [wyb, setWyb] = useState(start);
   useEffect(() => setWyb(start), [start, kat]);
   const iw = Math.max(0, Math.min(wyb, warianty.length - 1)), w = warianty[iw];
@@ -265,7 +265,7 @@ export function PodgladReprezentacji({ s, kraj, katStart = "A" }: { s: StanGry; 
   const nast = mecze.find((m) => m.gd == null);
   // chip startowy: rozgrywki najbliższego meczu z Polską (rodzaj z generatora reprezentacji), inaczej pierwsze niespecjalne
   const repr = nast ? reprZRodzajuR(st0.rozgrywki[nast.roz]?.rodzaj ?? "TOW", nast.faza, kat) : null;
-  const startR = Math.max(0, rozgrywkiKadry(kat).findIndex((x) => x.klucz === repr));
+  const startR = Math.max(0, rozgrywkiKadry(kat, r?.konf).findIndex((x) => x.klucz === repr));
   if (r === undefined) return <ActivityIndicator style={{ margin: 12 }} />;
   if (!r) return <Text style={[st.maly, { margin: 8 }]}>Brak danych reprezentacji „{kraj}” w bazie (scripts/reprezentacje-zagraniczne).</Text>;
   const k = r.kategorie[kat];

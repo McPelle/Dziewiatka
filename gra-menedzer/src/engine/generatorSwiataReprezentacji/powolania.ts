@@ -11,6 +11,7 @@ import { nadajUraz, TYPY_URAZOW } from "../urazy";
 import { dateKolejki, kalendarzSzczebla } from "../kalendarz";
 import { rng } from "../generatorWydarzen/los";
 import { ziarno } from "../generatorReprezentacji/rozgrywki";
+import { KADRY } from "../generatorReprezentacji/dane";
 import { okna, plus, zIso, type OknoFifa, dataKr } from "./kalendarz";
 import { kodKraju, nazwaKraju, PO_KODZIE, silaKat, silaZPunktow } from "./kraje";
 import { hakiDnia, stanSwiata, wiadS } from "./stan";
@@ -58,6 +59,15 @@ export function powolaniaSwiata(s: StanGry, t: string): PowolanieInfo[] {
 rejestrujPowolania("swiat", powolaniaSwiata);
 hakiDnia.push(powolaniaDnia);
 
+/** Kadra młodzieżowa (U-17 / U-19 / U-21) wg ROCZNIKA w sezonie okna — najmłodsza, w której zawodnik się mieści (regulaminy ME U-17/U-19
+ *  i U-21 UEFA, MŚ U-17/U-20 FIFA: „urodzeni od 1.01.…”; ta sama reguła co kadry PZPN — generatorReprezentacji/dane.ts). Za stary — null. */
+export function katMlodziezowa(z: Pick<Zawodnik, "dataUr" | "wiek">, dataIso: string): "U17" | "U19" | "U21" | null {
+  const rJ = Number(dataIso.slice(5, 7)) >= 7 ? Number(dataIso.slice(0, 4)) : Number(dataIso.slice(0, 4)) - 1;
+  const rok = z.dataUr && /\d{4}$/.test(z.dataUr) ? Number(z.dataUr.slice(-4)) : Number(dataIso.slice(0, 4)) - z.wiek;
+  for (const k of ["U17", "U19", "U21"] as const) if (rok >= (KADRY[k].rocznik(rJ) ?? 0)) return k;
+  return null;
+}
+
 /** Kandydaci gry (obcokrajowcy z każdej ligi, z kodem FIFA) — raz na dzień ogłoszenia. */
 function kandydaci(s: StanGry): { z: Zawodnik; kod: string }[] {
   const out: { z: Zawodnik; kod: string }[] = [];
@@ -82,7 +92,7 @@ export function powolajNaOkno(s: StanGry, sw: StanSwiata, o: OknoFifa, cichy: bo
     const pA = progPowolania(pkt, "A");
     const szansaA = Math.max(0, Math.min(1, (z.umiej - pA + 3) / 6)) * (z.wiek <= 34 ? 1 : 0.6);
     if (szansaA > 0 && r.f() < szansaA && (naKraj[`${kod}A`] ?? 0) < 23) kat = "A";
-    else if (z.wiek <= 21) { const kk = z.wiek <= 17 ? "U17" : z.wiek <= 19 ? "U19" : "U21"; const p = progPowolania(pkt, kk); if (z.umiej >= p && r.szansa(Math.min(1, (z.umiej - p + 2) / 5)) && (naKraj[`${kod}${kk}`] ?? 0) < 23) kat = kk; }
+    else if (z.wiek <= 22) { const kk = katMlodziezowa(z, o.od); if (!kk) continue; const p = progPowolania(pkt, kk); if (z.umiej >= p && r.szansa(Math.min(1, (z.umiej - p + 2) / 5)) && (naKraj[`${kod}${kk}`] ?? 0) < 23) kat = kk; }
     if (!kat) continue;
     naKraj[`${kod}${kat}`] = (naKraj[`${kod}${kat}`] ?? 0) + 1;
     const pod = podrozKadry(kod);

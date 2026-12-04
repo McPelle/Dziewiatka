@@ -118,11 +118,29 @@ export function reprZNazwy(t: string): ReprRodzaj | null {
 }
 
 // ——— lista rozgrywek kategorii (chipy podglądu strojów) ———
-export interface RozgrywkiKadry { klucz: ReprRodzaj; etykieta: string; nazwa: string }
-const R = (klucz: ReprRodzaj, etykieta: string, nazwa: string): RozgrywkiKadry => ({ klucz, etykieta, nazwa });
-/** Rozgrywki, w których gra kadra danej kategorii (Polska — generatorReprezentacji/regulaminy.ts; rywale — te same formaty UEFA/FIFA). */
-export function rozgrywkiKadry(kat: string): RozgrywkiKadry[] {
+export interface RozgrywkiKadry { klucz: ReprRodzaj; etykieta: string; nazwa: string; skrot?: string; konf?: string }
+const R = (klucz: ReprRodzaj, etykieta: string, nazwa: string, skrot?: string, konf?: string): RozgrywkiKadry => ({ klucz, etykieta, nazwa, skrot, konf });
+/** Rozgrywki kontynentalne konfederacji spoza UEFA (kadra A, U-20, U-17) — nazwy jak w świecie reprezentacji gry. */
+const KONTYNENT: Record<string, { A: [string, string, boolean][]; U20?: string; U17?: string }> = {
+  CONMEBOL: { A: [["Copa América", "Copa América", false]], U20: "Sudamericano U-20", U17: "Sudamericano U-17" },
+  CAF: { A: [["PNA", "Puchar Narodów Afryki", false], ["PNA", "Eliminacje Pucharu Narodów Afryki", true]], U20: "PNA U-20", U17: "PNA U-17" },
+  AFC: { A: [["Puchar Azji", "Puchar Azji", false], ["Puchar Azji", "Eliminacje Pucharu Azji", true]], U20: "PA U-20", U17: "PA U-17" },
+  CONCACAF: { A: [["Złoty Puchar", "Złoty Puchar CONCACAF", false], ["LN CONCACAF", "Liga Narodów CONCACAF", false]], U20: "CONCACAF U-20", U17: "CONCACAF U-17" },
+  OFC: { A: [["Puchar OFC", "Puchar Narodów OFC", false]] },
+};
+/** Rozgrywki, w których gra kadra danej kategorii (Polska — generatorReprezentacji/regulaminy.ts; rywale z UEFA — te same formaty;
+ *  spoza UEFA — eliminacje MŚ i MŚ swojej konfederacji oraz jej turnieje kontynentalne). */
+export function rozgrywkiKadry(kat: string, konf = "UEFA"): RozgrywkiKadry[] {
   const tow = R("towarzyski", "Towarzyski", "Mecz towarzyski");
+  const kk = Object.keys(KONTYNENT).find((k) => new RegExp(`(^|[^A-Z])${k}([^A-Z]|$)`).test(konf));
+  if (kk && !/UEFA/.test(konf)) {
+    const d = KONTYNENT[kk];
+    if (kat === "A") return [tow, ...d.A.map(([sk, n, el]) => R(el ? "eliminacjeKontynentalne" : "kontynentalny", el ? `El. ${sk}` : sk, n, sk, kk)),
+      R("eliminacjeMS", "El. MŚ", `Eliminacje MŚ (${kk})`, undefined, kk), R("turniejMS", "MŚ", "Mistrzostwa Świata — turniej finałowy", undefined, kk)];
+    if (kat === "U20" || kat === "U21") return [tow, ...(d.U20 ? [R("kontynentalny", d.U20, `Mistrzostwa ${kk} U-20`, d.U20, kk)] : []), R("msU20", "MŚ U-20", "Mistrzostwa Świata U-20", undefined, kk)];
+    if (kat === "U17") return [tow, ...(d.U17 ? [R("kontynentalny", d.U17, `Mistrzostwa ${kk} U-17`, d.U17, kk)] : []), R("msU17", "MŚ U-17", "Mistrzostwa Świata U-17", undefined, kk)];
+    return [R("towarzyski", "Towarzyski", "Mecz lub turniej towarzyski")];
+  }
   switch (kat) {
     case "A": return [tow, R("ligaNarodow", "Liga Narodów", "Liga Narodów UEFA — faza ligowa"), R("ligaNarodowFinaly", "LN — finały", "Liga Narodów UEFA — ćwierćfinał / Final Four"),
       R("eliminacjeME", "El. EURO", "Eliminacje Mistrzostw Europy"), R("turniejME", "EURO", "Mistrzostwa Europy — turniej finałowy"),
@@ -177,14 +195,14 @@ export function naszywkiReprezentacji(s: StanRepr, r: Rozgrywki, o: { data?: Dat
     const ln = repr === "ligaNarodow" || repr === "ligaNarodowFinaly";
     const obr = ln && kat === "A" && kraj && obroncaLigiNarodow(s).kod === kraj ? obroncaLigiNarodow(s) : null;
     out.push({
-      id: `repr:${wzor}${obr ? ":obronca" : ""}`, nazwa: obr ? `Odznaka obrońcy tytułu — ${NAZWY[repr]} (zwycięzca ${obr.rok})` : `Odznaka rozgrywek — ${r.skrot ?? NAZWY[repr]}${rok ? ` ${rok}` : ""}`,
+      id: `repr:${wzor}${r.skrot ? `:${r.skrot}` : ""}${obr ? ":obronca" : ""}`, nazwa: obr ? `Odznaka obrońcy tytułu — ${NAZWY[repr]} (zwycięzca ${obr.rok})` : `Odznaka rozgrywek — ${r.skrot ? `${repr === "eliminacjeKontynentalne" ? "eliminacje " : ""}${r.skrot}` : NAZWY[repr]}${rok ? ` ${rok}` : ""}`,
       emblemat: { typ: "odznaka", wzor, rok: obr ? obr.rok : rok, wariant: obr ? "obronca" : undefined, podpis: r.skrot, konf: r.konf },
-      miejsce: "rekawPrawy", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: obr ? "V" : UEFA_REPR.has(repr) ? "V" : "gra",
+      miejsce: "rekawPrawy", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: obr ? "V" : UEFA_REPR.has(repr) && (!r.konf || /UEFA/.test(r.konf)) ? "V" : "gra",
       zrodla: obr ? [zrodlo("unlArt55")] : UEFA_REPR.has(repr) ? [zrodlo("uefaEq2026"), zrodlo("uefaArt37")] : repr.startsWith("turniejU") || repr.startsWith("eliminacjeU") ? [zrodlo("uefaU19Art39")] : [zrodlo("fifaEq2021")],
       uwaga: "prawy rękaw, środek strefy wolnej, ≤50 cm²; wzór odznaki — własny gry (logotypy rozgrywek chronione)",
     });
     // kampania na lewym rękawie: rozgrywki UEFA kadry A i U-21 (EURO — art. 59); FIFA — kampanie na opaskach i banerach, nie na rękawie
-    if (UEFA_REPR.has(repr)) {
+    if (UEFA_REPR.has(repr) && (!r.konf || /UEFA/.test(r.konf))) {
       const t = kampaniaUefa(o.data, r.sezon);
       out.push({ id: `repr:kampania:${t}`, nazwa: `Odznaka kampanii UEFA (${t})`, emblemat: { typ: "tekst", tekst: t, tlo: "#ffffff", kolor: "#0b1d4f" }, miejsce: "rekawLewy", maxCm2: 30, styl: { obwodka: "#0b1d4f", promien: 2 }, pewnosc: t === "RESPECT" ? "V" : "V2", zrodla: [zrodlo("euroArt59"), zrodlo("uefaEq2026")], uwaga: "lewy rękaw, strefa wolna" });
     }

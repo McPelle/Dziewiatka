@@ -15,10 +15,10 @@ import { IkonaLubEmoji } from "../Ikona";
 import { K, st } from "../styl";
 
 /** Warianty naszywek kadry dla wszystkich rozgrywek kategorii (chipy + okno 360°): odznaka rozgrywek, kampania UEFA, gwiazdki, mistrz. */
-export function wariantyNaszywekKadry(s: StanGry, kat: string, kraj: string): { etykieta: string; naszywki: ReturnType<typeof naszywkiProjektu>; opis: string; brak: boolean }[] {
+export function wariantyNaszywekKadry(s: StanGry, kat: string, kraj: string, konf = "UEFA"): { etykieta: string; naszywki: ReturnType<typeof naszywkiProjektu>; opis: string; brak: boolean }[] {
   let data: Date | undefined; try { data = dataGry(s); } catch { data = undefined; }
-  return rozgrywkiKadry(kat).map((r) => {
-    const nm = naszywkaMeczu(s, { rodzaj: "reprezentacja", repr: r.klucz, nazwa: r.nazwa, kraj, kat }, s.mojKlub, { data });
+  return rozgrywkiKadry(kat, konf).map((r) => {
+    const nm = naszywkaMeczu(s, { rodzaj: "reprezentacja", repr: r.klucz, nazwa: r.nazwa, kraj, kat, skrot: r.skrot, konf: r.konf }, s.mojKlub, { data });
     return { etykieta: r.etykieta, naszywki: naszywkiProjektu(nm), brak: !nm.naszywki.some((n) => n.miejsce === "rekawPrawy"),
       opis: `${r.nazwa}: ${nm.naszywki.length ? nm.naszywki.map((n) => n.nazwa).join(" · ") : nm.brak ?? "bez naszywek"}` };
   });

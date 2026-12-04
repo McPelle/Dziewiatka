@@ -212,6 +212,8 @@ export function dalejDzien(s: StanGry): boolean {
         } }
     }
     s.tydzienPrzerwy = tygodniePrzerwyPrzedKolejka(s); // okno FIFA przed następną kolejką → tygodnie treningowe bez ligi
+    if (s.tydzienPrzerwy) { const nast = dzisiaj(s).data; const wznow = new Date(nast); wznow.setDate(wznow.getDate() + 7 * s.tydzienPrzerwy);
+      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌍 Przerwa na mecze reprezentacji (okno FIFA) — liga pauzuje ${s.tydzienPrzerwy === 1 ? "tydzień" : `${s.tydzienPrzerwy} tygodnie`}. Kadrowicze wyjeżdżają na zgrupowania, reszta zespołu trenuje w klubie; następna kolejka w tygodniu od ${fmtData(wznow)}.` }); }
     return true;
   }
   let wpisy: string[] = [];

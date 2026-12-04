@@ -80,9 +80,10 @@ for (const [klucz, woj] of WOJ16) {
       if (rD) {
         const opisSp = pr.spadek[0] ?? "";
         const k = rD.spadekMin;
-        const oczek = k === 0 ? /tylko wtedy, gdy z ligi wyżej spadnie więcej/ : k === 1 ? /co najmniej ostatnia/ : new RegExp(`co najmniej ${k} ostatnie`);
+        const ut = rD.uzupelnienie === "utrzymanie";
+        const oczek = k === 0 ? /tylko wtedy, gdy z ligi wyżej spadnie więcej/ : k === 1 ? (ut ? /bazowo ostatnia/ : /co najmniej ostatnia/) : new RegExp(`${ut ? "bazowo" : "co najmniej"} ${k} ostatnie`);
         if (!oczek.test(opisSp)) bledy.push(`${sc.nazwa} — ${pr.nazwa}: opis spadku nie mówi o minimum ${k}: „${opisSp.slice(0, 120)}”`);
-        if (z.spadek < k) bledy.push(`${sc.nazwa} — ${pr.nazwa}: strefa spadku ${z.spadek} < minimum regulaminu ${k}`);
+        if (z.spadek < k && !ut) bledy.push(`${sc.nazwa} — ${pr.nazwa}: strefa spadku ${z.spadek} < minimum regulaminu ${k}`);
         if (rD.baraz?.vsWyzsza && !z.barazU) bledy.push(`${sc.nazwa} — ${pr.nazwa}: baraż z ligą niższą w regule, brak strefy baraż o utrzymanie`);
       } else if (p < sc.ligi.length) bledy.push(`${sc.nazwa}: brak reguły ZPN granicy ${sc.ligi[p - 1].nazwa} → ${sc.ligi[p].nazwa}`);
     }
@@ -150,7 +151,9 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
         const spadli = gora.filter((id) => !po[i].has(id) && !po[i - 1]?.has(id) && (s.kluby[id]?.poziom ?? 0) > i + 1 && !s.kluby[id]?.wycofany);
         const nazwaD = s.ligi[i + 1].nazwa, nazwaG = s.ligi[i].nazwa;
         // uprawnieni do awansu jak w silniku: rezerwy najwyżej klasę niżej niż I zespół (poziom I zespołu w chwili rozliczenia granicy)
-        const elig = dol.filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && ((i + 1) <= Math.min(poziomPrzed.get(k.rezerwaDla) ?? 99, s.kluby[k.rezerwaDla]?.poziom ?? 99) || i + 1 <= 2)); });
+        // (silnik idzie od góry: ruch I zespołu na granicy j < i jest już zastosowany — spadek na granicy przed−1, awans na przed−2)
+        const wChwili = (id: string): number => { const b = s.kluby[id]?.poziom ?? 99, a = poziomPrzed.get(id) ?? b; return (b > a && a - 1 < i) || (b < a && a - 2 < i) ? b : a; };
+        const elig = dol.filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && ((i + 1) <= wChwili(k.rezerwaDla) || i + 1 <= 2)); });
         st.granic++;
         if (i === 3) { // IV liga → 3. Liga (VI/85)
           if (aw.length < 1 && elig.length) out.push(`${tag}: ${nazwaD} — mistrz nie awansował do 3. Ligi`);
@@ -174,10 +177,10 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
         if (nieAw.length) out.push(`${tag}: ${nazwaD} — miejsce premiowane awansem (1.–${r.awans}.) bez awansu: ${nieAw.map((id) => `${s.kluby[id]?.nazwa} (${dol.indexOf(id) + 1}.)`).join(", ")}`);
         else st.awansOk++;
         const limitAw = r.awans + (r.baraz?.awansuje ?? 0) + Math.max(0, spadli.length - r.spadekMin) + 2;
-        if (aw.length > limitAw) out.push(`${tag}: ${nazwaD} — ${aw.length} awansów > regulamin ${r.awans}${r.baraz ? ` + baraż ${r.baraz.awansuje}` : ""} + miejsca ze spadków zależnych`);
+        if (aw.length > limitAw) out.push(`${tag}: ${nazwaD} — ${aw.length} awansów (${aw.map((id) => `${s.kluby[id]?.nazwa} ${dol.indexOf(id) + 1}.`).join(", ")}) > regulamin ${r.awans}${r.baraz ? ` + baraż ${r.baraz.awansuje}` : ""} + miejsca ze spadków zależnych; spadło ${spadli.length}, ślad ${JSON.stringify(slad.get(i))}`);
         if (r.baraz) st.baraze++;
         // 2) spadki
-        if (spadli.length < r.spadekMin && r.baraz?.vsWyzsza !== "pierwszySpadkowy") out.push(`${tag}: ${nazwaG} — spadło ${spadli.length} < minimum ${r.spadekMin}`);
+        if (spadli.length < r.spadekMin && r.baraz?.vsWyzsza !== "pierwszySpadkowy" && r.uzupelnienie !== "utrzymanie") out.push(`${tag}: ${nazwaG} — spadło ${spadli.length} < minimum ${r.spadekMin}`);
         if (spadli.length === zG.spadek) st.spadekRowny++;
         // prognoza vs silnik: przy tych samych danych wejściowych (awanse, przybysze, spadkowicze z góry, awanse wyżej) liczba spadków
         // MUSI się zgadzać; inne wejście = skutek baraży lub wycofań (wynik nieznany przed ich rozegraniem) — rozbieżność dopuszczalna
