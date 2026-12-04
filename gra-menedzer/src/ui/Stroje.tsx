@@ -114,7 +114,7 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
         <Koszulka kit={kit.pole[0]} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} sponsorzy={sponzy} naszywki={sm.projekt} opaski={sm.opaski(true)} podpis="Opaska kapitana" />
         <Koszulka kit={kit.pole[0]} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} sponsorzy={sponzy} naszywki={sm.projekt} opaski={{ zaloba: true }} podpis="Czarna opaska (żałoba)" />
       </View>
-      <Text style={[st.maly, { marginTop: 2 }]}>Kapitan: {sm.kapitan.opis}. Żałoba: czarne opaski całej drużyny i minuta ciszy (pamięć zmarłego) — znak żałoby, nie hasło; na opaskach i strojach żadnych haseł politycznych ani światopoglądowych (IFAB, Przepis 4).</Text>
+      <Text style={[st.maly, { marginTop: 2 }]}>Kapitan: {sm.kapitan.opis}. Żałoba: czarne opaski całej drużyny i minuta ciszy (pamięć zmarłego) — znak żałoby, nie hasło; na opaskach i strojach żadnych haseł politycznych ani światopoglądowych (przepisy gry).</Text>
       <Text style={[st.maly, { marginTop: 2 }]}>Numer na spodenkach: {ns.nogawka === "prawa" ? "przód prawej nogawki" : "przód, dowolna nogawka"}, {ns.wysCm[0]}–{ns.wysCm[1]} cm{ns.obowiazkowy ? "" : " (w ligach ZPN — zwyczaj, nie obowiązek)"}; nazwisko wielkimi literami z polskimi znakami (np. {nazwiskoNaKoszulce("Żółkiewski")}). Fair Play: {fp.opis}.</Text>
       {katalog.length > 0 && (
         <>

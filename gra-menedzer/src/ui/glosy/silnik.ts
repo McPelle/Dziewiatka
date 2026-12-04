@@ -1,0 +1,189 @@
+// Silnik głosów neuronowych (kawałek ładowany leniwie): pobieranie modeli z naszej strony do Cache Storage (pasek
+// postępu, sumy SHA-256), Web Worker syntezy, kolejka wypowiedzi (jak speechSynthesis), przerywanie, odtwarzanie
+// strumieniowe przez Web Audio (fraza gra, gdy kolejna się liczy), pamięć podręczna gotowych kwestii (powtarzalne
+// zapowiedzi spikera, okrzyki, nazwiska), przyciszanie trybun na czas mówienia, odrzucanie przeterminowanych
+// kwestii komentatora (mecz nie czeka na głos).
+import { KOD_WORKERA_GLOSOW } from "./workerKod";
+import type { DoWorkeraGlosu, ZWorkeraGlosu } from "./worker";
+import { CACHE_GLOSOW, bazaGlosow, glosyAktywne, kontekstAudio, manifestPobranych, powiadom, zapiszManifest, zglosAwarie, type ZapisanyManifest } from "./stan";
+import { parametryWypowiedzi, type Emocje, type ModelGlosu, type ProfilGlosu, type RolaGlosu, type Wypowiedz } from "./generator";
+import { mowienieKomentatora } from "../leniwe/dzwiekPrzestrzenny";
+
+// ———————————————————————— pobieranie ————————————————————————
+export interface PlikManifestu { nazwa: string; rozmiar: number; sha256: string }
+export interface Manifest { wersja: number; rozmiar: number; pliki: PlikManifestu[]; modele: Record<string, { plik: string }> }
+
+export async function manifestStrony(): Promise<Manifest> {
+  const r = await fetch(bazaGlosow() + "manifest.json", { cache: "no-store" });
+  if (!r.ok) throw new Error("Głosy nie są dostępne na stronie gry.");
+  return r.json();
+}
+const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+
+let pobieranie: Promise<void> | null = null;
+/** Pobiera głosy (raz; potem działają offline). postep(bajty, razem). */
+export function pobierzGlosy(postep: (zrobione: number, razem: number) => void): Promise<void> {
+  pobieranie ??= (async () => {
+    const m = await manifestStrony();
+    const c = await caches.open(CACHE_GLOSOW);
+    let zrobione = 0;
+    for (const p of m.pliki) {
+      const url = bazaGlosow() + p.nazwa;
+      const juz = await c.match(url);
+      if (juz && juz.headers.get("x-sha256-ok") === p.sha256) { zrobione += p.rozmiar; postep(zrobione, m.rozmiar); continue; }
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok || !r.body) throw new Error(`Nie udało się pobrać: ${p.nazwa}`);
+      const czytnik = r.body.getReader(); const kawalki: Uint8Array[] = []; let n = 0;
+      for (;;) { const { done, value } = await czytnik.read(); if (done) break; kawalki.push(value); n += value.length; postep(zrobione + n, m.rozmiar); }
+      const b = new Uint8Array(n); let o = 0; for (const k of kawalki) { b.set(k, o); o += k.length; }
+      const sum = hex(await crypto.subtle.digest("SHA-256", b));
+      if (sum !== p.sha256) throw new Error(`Uszkodzony plik ${p.nazwa} — spróbuj ponownie.`);
+      await c.put(url, new Response(b, { headers: { "content-type": p.nazwa.endsWith(".mjs") ? "text/javascript" : "application/octet-stream", "x-sha256-ok": p.sha256 } }));
+      zrobione += p.rozmiar; postep(zrobione, m.rozmiar);
+    }
+    try { await (navigator.storage as unknown as { persist?: () => Promise<boolean> })?.persist?.(); } catch { /* */ }
+    const pliki: Record<string, string> = { ort: "ort/ort.wasm.bundle.min.mjs", wasm: "ort/ort-wasm-simd-threaded.wasm.gz" };
+    for (const [k, v] of Object.entries(m.modele)) pliki[k] = v.plik;
+    zapiszManifest({ wersja: m.wersja, rozmiar: m.rozmiar, pliki, data: new Date().toISOString() });
+  })().finally(() => { pobieranie = null; });
+  return pobieranie;
+}
+export async function usunGlosy() {
+  zatrzymaj(); worker?.terminate(); worker = null; gotowy = false;
+  try { await caches.delete(CACHE_GLOSOW); } catch { /* */ }
+  zapiszManifest(null);
+}
+export const zajetoMB = () => (manifestPobranych()?.rozmiar ?? 0) / 1048576;
+
+// ———————————————————————— worker ————————————————————————
+let worker: Worker | null = null, gotowy = false, nastId = 1;
+const oczekujace = new Map<number, Zadanie>();
+interface Fraza { buf: AudioBuffer; sucha: number; pauza: number }
+interface Zadanie { id: number; klucz: string; rola: RolaGlosu; frazy: Fraza[]; koniec: boolean; anulowane: boolean; cichy?: boolean; start?: number; zakonczone?: () => void; t0: number; msPierwszej?: number }
+export const pomiary: { pierwszaFrazaMs: number[]; trafieniaCache: number; pominiete: number; bledy: string[] } = { pierwszaFrazaMs: [], trafieniaCache: 0, pominiete: 0, bledy: [] };
+
+function zapewnijWorker(m: ZapisanyManifest): Worker {
+  if (worker) return worker;
+  const url = URL.createObjectURL(new Blob([KOD_WORKERA_GLOSOW], { type: "text/javascript" }));
+  worker = new Worker(url);
+  worker.onmessage = (e: MessageEvent) => odbierz(e.data as ZWorkeraGlosu);
+  worker.onerror = () => { zglosAwarie(); };
+  wyslij({ typ: "start", baza: bazaGlosow(), cache: CACHE_GLOSOW, pliki: m.pliki });
+  return worker;
+}
+const wyslij = (m: DoWorkeraGlosu) => worker?.postMessage(m);
+
+function odbierz(d: ZWorkeraGlosu) {
+  if (d.typ === "gotowy") { gotowy = true; powiadom(); return; }
+  if (d.typ === "blad") {
+    pomiary.bledy.push(d.blad);
+    if (/WebAssembly|wasm|DecompressionStream|nie można wczytać/i.test(d.blad)) zglosAwarie();
+    if (d.id !== undefined) { const z = oczekujace.get(d.id); if (z) { z.koniec = true; oczekujace.delete(d.id); z.zakonczone?.(); } }
+    return;
+  }
+  const z = oczekujace.get(d.id); if (!z) return;
+  if (d.typ === "fraza") {
+    if (z.anulowane) return;
+    const ctx = kontekstAudio(); if (!ctx) return;
+    const buf = ctx.createBuffer(1, d.pcm.length, d.sr); buf.getChannelData(0).set(d.pcm);
+    z.msPierwszej ??= performance.now() - z.t0;
+    const f = { buf, sucha: d.sucha / d.sr, pauza: d.pauza };
+    z.frazy.push(f); if (!z.cichy) zagraj(z, f);
+  } else if (d.typ === "koniec") {
+    z.koniec = true; oczekujace.delete(z.id);
+    if (!z.anulowane && z.frazy.length) zapamietaj(z.klucz, z.frazy);
+    if (z.msPierwszej) { pomiary.pierwszaFrazaMs.push(Math.round(z.msPierwszej)); if (pomiary.pierwszaFrazaMs.length > 50) pomiary.pierwszaFrazaMs.shift(); }
+    z.zakonczone?.();
+  }
+}
+
+// ———————————————————————— odtwarzanie ————————————————————————
+let kursor = 0; // czas (AudioContext) końca ostatniej zaplanowanej frazy
+const zrodla = new Set<AudioBufferSourceNode>();
+let wyjscie: GainNode | null = null, koniecMowienia: ReturnType<typeof setTimeout> | null = null, mowi = false;
+function zagraj(z: Zadanie, f: Fraza) {
+  const ctx = kontekstAudio(); if (!ctx) return;
+  wyjscie ??= (() => { const g = ctx.createGain(); g.gain.value = 1; g.connect(ctx.destination); return g; })();
+  const t = Math.max(ctx.currentTime + 0.03, kursor);
+  z.start ??= t;
+  const s = ctx.createBufferSource(); s.buffer = f.buf; s.connect(wyjscie); s.start(t);
+  zrodla.add(s); s.onended = () => { zrodla.delete(s); };
+  kursor = t + f.sucha + f.pauza;
+  if (!mowi) { mowi = true; try { mowienieKomentatora(true); } catch { /* */ } }
+  if (koniecMowienia) clearTimeout(koniecMowienia);
+  koniecMowienia = setTimeout(() => { mowi = false; try { mowienieKomentatora(false); } catch { /* */ } }, Math.max(0, (kursor - ctx.currentTime) * 1000 + 250));
+}
+/** Przerwanie: cisza od razu, kolejka wyczyszczona (także w workerze). */
+export function zatrzymaj() {
+  for (const s of zrodla) { try { s.stop(); } catch { /* */ } }
+  zrodla.clear();
+  const ids: number[] = [];
+  for (const z of oczekujace.values()) if (!z.cichy) { z.anulowane = true; ids.push(z.id); oczekujace.delete(z.id); }
+  if (ids.length) wyslij({ typ: "anuluj", ids }); // przygotowywane w tle (ciche) liczą się dalej
+  const ctx = kontekstAudio(); kursor = ctx ? ctx.currentTime : 0;
+  if (mowi) { mowi = false; try { mowienieKomentatora(false); } catch { /* */ } }
+}
+
+// ———————————————————————— pamięć gotowych kwestii ————————————————————————
+const PAMIEC = new Map<string, Fraza[]>();
+let pamiecSek = 0;
+function zapamietaj(k: string, f: Fraza[]) {
+  const sek = f.reduce((s, x) => s + x.buf.duration, 0);
+  if (sek > 20) return; // długie wypowiedzi (konferencje) rzadko się powtarzają
+  PAMIEC.delete(k); PAMIEC.set(k, f); pamiecSek += sek;
+  while (pamiecSek > 240 && PAMIEC.size) { const [k0, f0] = PAMIEC.entries().next().value as [string, Fraza[]]; PAMIEC.delete(k0); pamiecSek -= f0.reduce((s, x) => s + x.buf.duration, 0); } // ~240 s ≈ 21 MB
+}
+const kluczWypowiedzi = (tekst: string, w: Wypowiedz) => `${w.model}|${w.skale.map((x) => x.toFixed(3)).join(",")}|${JSON.stringify(w.dsp)}|${JSON.stringify(w.wymowa)}|${tekst}`;
+
+/** Rozgrzanie: worker, runtime i oba modele w tle (kilka sekund), żeby pierwsza kwestia nie czekała. */
+export function rozgrzej(modele: ModelGlosu[] = ["darkman", "gosia"]) {
+  const m = manifestPobranych(); if (!m || !glosyAktywne()) return;
+  zapewnijWorker(m); wyslij({ typ: "rozgrzej", modele });
+}
+export const silnikGotowy = () => gotowy;
+export function odblokujDzwiek() { kontekstAudio(); }
+
+/**
+ * Wypowiedź głosem neuronowym. Zwraca false, gdy nie da się (brak modeli / awaria) — wtedy mówi głos systemowy.
+ * Kolejkowanie jak speechSynthesis: kolejne kwestie po sobie; `przerwij` ucisza bieżące.
+ */
+export function mowNeuronowo(tekst: string, rola: RolaGlosu, profil: ProfilGlosu, o: Emocje & { przerwij?: boolean; prio?: number } = {}): boolean {
+  const m = manifestPobranych();
+  if (!m || !glosyAktywne()) return false;
+  const ctx = kontekstAudio(); if (!ctx) return false;
+  if (o.przerwij) zatrzymaj();
+  // komentarz nie może się wlec za meczem: kwestia, która zabrzmiałaby za > 4 s, jest pomijana (chyba że ważna)
+  const zaleglosc = kursor - ctx.currentTime;
+  if (rola === "komentator" && !o.przerwij && (o.emocje ?? 0) < 0.8 && zaleglosc > 4) { pomiary.pominiete++; return true; }
+  const w = parametryWypowiedzi(profil, rola, o);
+  const klucz = kluczWypowiedzi(tekst, w);
+  const zap = PAMIEC.get(klucz);
+  if (zap) {
+    pomiary.trafieniaCache++;
+    PAMIEC.delete(klucz); PAMIEC.set(klucz, zap);
+    const z: Zadanie = { id: -1, klucz, rola, frazy: zap, koniec: true, anulowane: false, t0: performance.now() };
+    for (const f of zap) zagraj(z, f);
+    return true;
+  }
+  zapewnijWorker(m);
+  const id = nastId++;
+  const z: Zadanie = { id, klucz, rola, frazy: [], koniec: false, anulowane: false, t0: performance.now() };
+  oczekujace.set(id, z);
+  wyslij({ typ: "mow", id, tekst, w, prio: o.prio ?? (o.przerwij ? 2 : rola === "komentator" || rola === "spiker" ? 1 : 1) });
+  return true;
+}
+
+/** Przygotowanie w tle kwestii, które zaraz padną (np. zapowiedzi spikera dla strzelców) — trafią do pamięci. */
+export function przygotuj(teksty: { tekst: string; rola: RolaGlosu; profil: ProfilGlosu; e?: Emocje }[]) {
+  const m = manifestPobranych(); if (!m || !glosyAktywne()) return;
+  zapewnijWorker(m);
+  for (const t of teksty) {
+    const w = parametryWypowiedzi(t.profil, t.rola, t.e);
+    const klucz = kluczWypowiedzi(t.tekst, w);
+    if (PAMIEC.has(klucz)) continue;
+    const id = nastId++;
+    const z: Zadanie = { id, klucz, rola: t.rola, frazy: [], koniec: false, anulowane: false, cichy: true, t0: performance.now() };
+    oczekujace.set(id, z);
+    wyslij({ typ: "mow", id, tekst: t.tekst, w, prio: 0 });
+  }
+}

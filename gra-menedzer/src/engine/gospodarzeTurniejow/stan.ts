@@ -2,8 +2,9 @@
 // stadiony, zasada awansu gospodarza, gospodarz turnieju finałowego Ligi Narodów. Stare zapisy: stan tworzony leniwie,
 // decyzje odtwarzane deterministycznie z ziarna kariery (te same, co dostałby nowy zapis z tym ziarnem).
 import { ziarno } from "../generatorReprezentacji/rozgrywki";
-import { PO_KODZIE, nazwaKraju } from "../generatorSwiataReprezentacji/kraje";
-import { rng } from "../generatorWydarzen/los";
+import { PO_KODZIE, kodKraju, nazwaKraju } from "../generatorSwiataReprezentacji/kraje";
+import { rng, type Rng } from "../generatorWydarzen/los";
+import { BEZ_GOSPODARZA } from "./dane/regiony";
 import type { StanGry } from "../types";
 import { dataPelna, decyzja, listaKrajow, nowyCtx, stadionyKraju } from "./generator";
 import { ZNANI } from "./dane/znani";
@@ -51,7 +52,7 @@ export function gospodarzLNF(s: StanGry, rok: number, kandydaci: string[], data:
   const r = rng(`lnf|${ziarno(s)}|${rok}`);
   const host = r.wazone(kandydaci, (k) => 0.3 + stadionyKraju(k).filter((x) => x[2] >= 40000).length) ?? kandydaci[0];
   const obiekty = stadionyKraju(host).filter((x) => x[2] >= 30000).slice(0, 2);
-  st.d[kl] = { k: "lnf", rok, kraje: [host], data: z ? dataPelna(z.decyzja) : data, real: z?.kraje.length ? 1 : 0, st: obiekty, auto: "brak", uw: z?.uwaga };
+  st.d[kl] = { k: "lnf", rok, kraje: [host], data: z ? dataPelna(z.decyzja) : data, real: z ? 1 : 0, st: obiekty, auto: "brak", uw: z?.uwaga };
   return st.d[kl];
 }
 
@@ -73,5 +74,13 @@ export function edycjeGospodarzy(s: StanGry, od: number, doR: number, klucze?: K
   }
   for (const d of Object.values(stanGospodarzy(s).d)) if (d.k === "lnf" && d.rok >= od && d.rok <= doR && (!klucze || klucze.includes("lnf"))) out.push(d);
   return out.sort((a, b) => a.rok - b.rok || a.k.localeCompare(b.k));
+}
+/** Gospodarz mini-turnieju eliminacji młodzieżowych UEFA (grupa czterech drużyn grająca w jednym kraju; nazwy polskie).
+ *  UEFA powierza turniej federacji z zapleczem — waga wg liczby obiektów kraju z danych, bez krajów objętych zakazem
+ *  meczów u siebie (`wyklucz`) i rzadziej dla gospodarza poprzedniej rundy (`poprzedni`). */
+export function gospodarzMiniTurnieju(kandydaci: string[], r: Rng, wyklucz: (n: string) => boolean = () => false, poprzedni: string[] = []): string {
+  const pula = kandydaci.filter((n) => !wyklucz(n) && !BEZ_GOSPODARZA.has(kodKraju(n) ?? ""));
+  const waga = (n: string) => (0.6 + 0.3 * Math.min(5, stadionyKraju(kodKraju(n) ?? "").length)) * (poprzedni.includes(n) ? 0.35 : 1);
+  return r.wazone(pula, waga) ?? pula[0] ?? kandydaci[0];
 }
 export { CYKL };

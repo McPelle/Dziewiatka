@@ -7,6 +7,8 @@ import { iso, kolejkiKolowe, losStaly, losujGrupy, miejsce, nowyMecz, nrIso, okn
 import type { Kat, MeczR, RodzajR, RozgrywkiR, StanReprezentacji, TypRozgrywek, ZgrupowanieR } from "./typy";
 import type { Rng } from "../generatorWydarzen/los";
 import { stadionRywala } from "../reprezentacjeZagraniczne";
+import { awansGospodarzy, gospodarzMiniTurnieju, gospodarzeEdycji, nazwaZGospodarzem } from "../gospodarzeTurniejow/stan";
+import { nazwaKraju } from "../generatorSwiataReprezentacji/kraje";
 
 const UEFA = KRAJE.filter((k) => k.konf === "UEFA").map((k) => k.n);
 /** Pary rozdzielane w losowaniach UEFA (decyzje Komitetu Wykonawczego UEFA dot. bezpieczeństwa). */
@@ -339,10 +341,13 @@ function utworzMiniTurniej(s: StanGry, st: StanReprezentacji, kat: Kat, rodzaj: 
   const rok = rJ + 1; const id = `${rodzaj.toLowerCase()}-${rok}`; if (st.rozgrywki[id]) return null;
   const u = UEFA.filter((n) => n !== "Polska").sort((a, b) => mlodziezowaSila(b, kat) - mlodziezowaSila(a, kat));
   const grupa = ["Polska", r.wybierz(u.slice(0, 14)), r.wybierz(u.slice(14, 30)), r.wybierz(u.slice(30))];
-  const gosp = r.wybierz(grupa.filter((d) => !BEZ_SPARINGOW.has(d))); // UEFA nie powierza turniejów eliminacyjnych krajom objętym zakazem rozgrywania meczów u siebie
+  // UEFA nie powierza turniejów eliminacyjnych krajom objętym zakazem rozgrywania meczów u siebie; wybór wg zaplecza (gospodarzeTurniejow)
+  const poprz = Object.values(st.rozgrywki).filter((x) => x.kat === kat && x.typ === "eliminacje" && x.id !== id).flatMap((x) => (x as RozgrywkiR & { gospodarz?: string }).gospodarz ?? []);
+  const gosp = gospodarzMiniTurnieju(grupa, r, (d) => BEZ_SPARINGOW.has(d), poprz);
   const nazwaR = kat === "U19" ? (wiosna ? "runda 2 (elitarna)" : "runda 1") : wiosna ? "runda 2" : "runda 1";
   const roz = rozgrywki(st, { id, kat, typ: "eliminacje", rodzaj, rok, sezon: rJ, nazwa: `Eliminacje ME ${kat === "U19" ? "U-19" : "U-17"} ${rok} — ${nazwaR}${liga}`, skrot: `el. ME ${kat === "U19" ? "U-19" : "U-17"}`,
     grupy: [{ nazwa: String(r.int(1, 13)), druzyny: grupa }], zasady: wiosna ? ["Turniej w kraju gospodarza, każdy z każdym. Awans na turniej finałowy: zwycięzca grupy."] : ["Turniej w kraju gospodarza, każdy z każdym. Dwie pierwsze drużyny → runda wiosenna (liga A)."] });
+  (roz as RozgrywkiR & { gospodarz?: string }).gospodarz = gosp;
   const start = wiosna ? oknaSezonu(rJ)[2].od : oknaSezonu(rJ)[1].od;
   const daty = [plusDni(start, 2), plusDni(start, 5), plusDni(start, 8)];
   kolejkiKolowe(grupa, false, r).forEach((rd, i) => rd.map(([a, b]) => (b === gosp ? [b, a] : [a, b])).forEach(([a, b]) => meczPL(st, roz, daty[i], a, b, `${roz.skrot} — ${nazwaR}`, { orient: true, neutralny: a !== gosp, miejsce: gosp === "Polska" ? (a === "Polska" || b === "Polska" ? stadionPL(s, kat, r) : undefined) : `turniej ${wKraju(gosp)}` })));
@@ -385,6 +390,9 @@ export function towarzyskieOkna(s: StanGry, st: StanReprezentacji, rJ: number, i
 interface DefTurnieju { druzyn: number; grup: number; wychodzi: number; trzecie: number; start: string; dniGrup: number[]; dniKO: number[]; nazwaKO: string[]; gospodarz: string }
 function turniej(s: StanGry, st: StanReprezentacji, o: { id: string; kat: Kat; rodzaj: RodzajR; rok: number; nazwa: string; skrot: string; zasady: string[]; def: DefTurnieju; pula: string[]; grupy?: [string, string[]][]; realne?: boolean; meczeGrupy?: string[] }) {
   if (st.rozgrywki[o.id]) return st.rozgrywki[o.id];
+  // gospodarze z modułu gospodarzeTurniejow (prawdziwi albo wygenerowani): nazwa z gospodarzem, gospodarz w terminarzu i w puli
+  const dg = gospodarzeEdycji(s, o.id);
+  if (dg?.kraje.length) o = { ...o, nazwa: nazwaZGospodarzem(o.nazwa, dg), def: { ...o.def, gospodarz: dg.kraje.includes("POL") ? "Polska" : nazwaKraju(dg.kraje[0]) } };
   const r = losStaly(s, `turniej|${o.id}`);
   let grupy: string[][];
   if (o.grupy) grupy = o.grupy.map((g) => g[1]);
@@ -458,7 +466,7 @@ export function rozstrzygnij(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR)
     if ((roz.stan as string) !== "koniec") return `${roz.skrot}: Polska w fazie „${w}”.`;
     const ko = roz.mecze.filter((id) => st.mecze[id]?.pucharowy).length;
     if (roz.rodzaj === "ME_U19" && ko >= 1) { mistrzostwaSwiata(s, st, "U20", roz.rok + 1); return `${roz.wynik} Półfinał ME U-19 = awans na MŚ U-20 ${roz.rok + 1}!`; }
-    if (roz.rodzaj === "ME_U17") { mistrzostwaSwiata(s, st, "U17", roz.rok); return `${roz.wynik} Udział w ME U-17 = awans na MŚ U-17 ${roz.rok} (Katar)!`; }
+    if (roz.rodzaj === "ME_U17") { const ms = mistrzostwaSwiata(s, st, "U17", roz.rok); return `${roz.wynik} Udział w ME U-17 = awans na ${ms.nazwa}!`; }
     return roz.wynik!;
   }
   const mecze = roz.mecze.map((id) => st.mecze[id]); if (mecze.some((m) => m.gd == null)) return null;
@@ -533,8 +541,10 @@ export function rozstrzygnij(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR)
       const plW = plTab.find((x) => x.d === "Polska");
       const drugie = inne.map(([, t]) => ppg(t[1][1], t[1][3])).sort((a, b) => b - a);
       const lepszych = drugie.filter((x) => x > ppg(plW?.pkt ?? 0, plW?.m ?? 1)).length;
+      const zUrzedu = awansGospodarzy(gospodarzeEdycji(s, `${euro ? "euro" : "ms"}${roz.rok}`)).includes("POL"); // Polska gospodarzem z awansem z urzędu
       if (msc === 1) { wynik = `1. miejsce w grupie ${g!.nazwa} — bezpośredni awans na ${euro ? "EURO" : "MŚ"} ${roz.rok}!`; finalyA(s, st, roz.rok, euro); }
       else if (msc === 2 && euro && lepszych < 8) { wynik = `2. miejsce (${lepszych + 1}. wśród drugich) — bezpośredni awans na EURO ${roz.rok}!`; finalyA(s, st, roz.rok, euro); }
+      else if (zUrzedu) { wynik = `${msc}. miejsce w grupie ${g?.nazwa ?? ""} — Polska i tak zagra na ${euro ? "EURO" : "MŚ"} ${roz.rok} jako gospodarz (awans z urzędu).`; finalyA(s, st, roz.rok, euro); }
       else if (msc === 2) { wynik = `2. miejsce — baraże o ${euro ? "EURO" : "MŚ"} ${roz.rok} (marzec).`; barazA(s, st, roz, r); }
       else wynik = `${msc}. miejsce w grupie ${g?.nazwa ?? ""} — bez awansu na ${euro ? "EURO" : "MŚ"} ${roz.rok}.`;
       break;
@@ -649,9 +659,9 @@ function mistrzostwaSwiata(s: StanGry, st: StanReprezentacji, kat: "U20" | "U17"
   if (kat === "U20") return turniej(s, st, { id: `msu20-${rok}`, kat, rodzaj: "MS_U20", rok, nazwa: `MŚ U-20 ${rok}`, skrot: "MŚ U-20", pula,
     zasady: ["24 drużyny, 6 grup; dwie pierwsze i 4 najlepsze trzecie → 1/8 finału.", "Turniej poza oknami FIFA — kluby nie mają obowiązku zwalniania zawodników."],
     def: { druzyn: 24, grup: 6, wychodzi: 2, trzecie: 4, start: `${rok}-09-24`, dniGrup: [0, 3, 6], dniKO: [10, 14, 18, 22], nazwaKO: ["1/8 finału", "ćwierćfinał", "półfinał", "finał"], gospodarz: "—" } });
-  return turniej(s, st, { id: `msu17-${rok}`, kat, rodzaj: "MS_U17", rok, nazwa: `MŚ U-17 ${rok} (Katar)`, skrot: "MŚ U-17", pula,
-    zasady: ["48 drużyn, 12 grup; dwie pierwsze i 8 najlepszych trzecich → 1/16 finału. Turniej coroczny w Katarze (2025–2029)."],
-    def: { druzyn: 48, grup: 12, wychodzi: 2, trzecie: 8, start: `${rok}-11-05`, dniGrup: [0, 3, 6], dniKO: [10, 13, 16, 20, 24], nazwaKO: ["1/16 finału", "1/8 finału", "ćwierćfinał", "półfinał", "finał"], gospodarz: "Katar" } });
+  return turniej(s, st, { id: `msu17-${rok}`, kat, rodzaj: "MS_U17", rok, nazwa: `MŚ U-17 ${rok}`, skrot: "MŚ U-17", pula,
+    zasady: [`48 drużyn, 12 grup; dwie pierwsze i 8 najlepszych trzecich → 1/16 finału. Turniej coroczny${rok <= 2029 ? " w Katarze (2025–2029)" : " — gospodarz wybierany przez FIFA"}.`],
+    def: { druzyn: 48, grup: 12, wychodzi: 2, trzecie: 8, start: `${rok}-11-05`, dniGrup: [0, 3, 6], dniKO: [10, 13, 16, 20, 24], nazwaKO: ["1/16 finału", "1/8 finału", "ćwierćfinał", "półfinał", "finał"], gospodarz: rok <= 2029 ? "Katar" : "—" } });
 }
 
 /** Wykonanie zadania z kalendarza (losowania, nowe rundy). */

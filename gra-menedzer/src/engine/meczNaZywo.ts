@@ -301,7 +301,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     const roz = zesp === m.dom ? m.gd - m.gg : m.gg - m.gd;
     if (gk && (roz > 0 || Math.random() < 0.3) && Math.random() < 1.2 - u(gk, "dec") / 100) {
       const j = zesp === m.dom ? 1 : 0; m.staty.rozne[j]++;
-      m.komentarz.unshift({ min: minTxt, typ: "stały", strona: j ? "gosc" : "dom", tekst: `⏱ ${nz(s, gk.id)} za długo trzyma piłkę w rękach — sędzia odlicza na palcach i po 8 sekundach dyktuje RZUT ROŻNY dla ${dopKlubu(s.kluby[(j ? m.gosc : m.dom).klubId].nazwa)} (nowy przepis IFAB).` });
+      m.komentarz.unshift({ min: minTxt, typ: "stały", strona: j ? "gosc" : "dom", tekst: `⏱ ${nz(s, gk.id)} za długo trzyma piłkę w rękach — sędzia odlicza na palcach i po 8 sekundach dyktuje RZUT ROŻNY dla ${dopKlubu(s.kluby[(j ? m.gosc : m.dom).klubId].nazwa)} (nowy przepis gry).` });
     }
   }
   const [lD, lG] = tempoGoli(s, m);
