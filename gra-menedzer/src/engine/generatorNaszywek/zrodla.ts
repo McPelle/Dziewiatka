@@ -91,6 +91,41 @@ export const ZRODLA = {
     url: "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20092011540",
     fragment: "zakaz reklamy gier hazardowych; sponsorowanie przez podmioty z zezwoleniem na zakłady wzajemne dozwolone (informowanie o sponsorowaniu) — w grze wszyscy bukmacherzy są legalni (fikcyjni)",
   },
+  unlArt55: {
+    tytul: "Regulamin Ligi Narodów UEFA 2022/23, art. 55 (odznaki) — obrońca tytułu nosi odznakę obrońcy zamiast odznaki rozgrywek",
+    url: "https://documents.uefa.com/r/Regulations-of-the-UEFA-Nations-League-2022/23/Article-55-Badges-Online",
+    fragment: "odznaka rozgrywek na prawym rękawie; aktualny zwycięzca — odznaka obrońcy tytułu w środku strefy wolnej prawego rękawa",
+  },
+  euroArt59: {
+    tytul: "Regulamin UEFA EURO 2022–24, art. 59 (odznaki) — odznaka turnieju na prawym, odznaka kampanii UEFA na lewym rękawie",
+    url: "https://documents.uefa.com/r/Regulations-of-the-UEFA-European-Football-Championship-2022-24/Article-59-Badges-Online",
+    fragment: "odznaka rozgrywek — strefa wolna prawego rękawa; odznaka kampanii UEFA — strefa wolna lewego rękawa",
+  },
+  uefaU19Art39: {
+    tytul: "Regulamin ME U-19 UEFA 2026/27, art. 39 (odznaki)",
+    url: "https://documents.uefa.com/r/Regulations-of-the-UEFA-European-Under-19-Championship-2026/27/Article-39-Badges-Online",
+    fragment: "odznaka rozgrywek młodzieżowych UEFA na rękawie (gdy dostarczy UEFA)",
+  },
+  uefaArt38_2018: {
+    tytul: "UEFA Equipment Regulations 2018, art. 38 — odznaki obrońcy tytułu i wielokrotnego zwycięzcy",
+    url: "https://ffm.mk/media/files/20180719_Equipment-regulations-2018-en-final.pdf",
+    fragment: "titleholder badge (obrońca trofeum) i multiple-winner badge (odznaka honorowa — 5 triumfów albo 3 z rzędu) zamiast zwykłej odznaki rozgrywek",
+  },
+  fifaChampionsBadge: {
+    tytul: "FIFA Champions Badge (Wikipedia; komunikat FIFA o FCWC 2025 — odznaka zwycięzcy noszona 4 lata)",
+    url: "https://en.wikipedia.org/wiki/FIFA_Champions_Badge",
+    fragment: "zwycięzca MŚ / Klubowych MŚ nosi złotą odznakę mistrza świata na koszulkach pierwszej drużyny od dnia tytułu do finału następnej edycji; Chelsea (KMŚ 2025) do 2029 — https://inside.fifa.com/en/news/world-champions-badge-monogram-4-years-psg-chelsea-fcwc25",
+  },
+  fifaEq2021: {
+    tytul: "FIFA Equipment Regulations 2021 — gwiazdki mistrza świata nad herbem, odznaki rozgrywek FIFA",
+    url: "https://digitalhub.fifa.com/m/7474d3addab97747/original/FIFA-Equipment-Regulations_2021_EN.pdf",
+    fragment: "gwiazdy (tytuły MŚ) nad emblematem federacji; odznaka turnieju FIFA na rękawie; reklamy zakazane",
+  },
+  uefaDomestic33: {
+    tytul: "UEFA Equipment Regulations 2026, art. 33 (tytuły krajowe i gwiazdki)",
+    url: "https://documents.uefa.com/r/kAuxpRxKhaqJDwAnTtB4CQ/usd2D5aNzPd6y2PaYCCHDQ",
+    fragment: "gwiazdki i oznaczenia tytułów dopuszczalne nad herbem (np. Urugwaj — 4 gwiazdki: 2 MŚ + 2 IO, zwyczaj federacji)",
+  },
   wikiEkstra: {
     tytul: "2025–26 Ekstraklasa (Wikipedia) — sponsor tytularny PKO BP, naszywka ligi na prawym rękawie (zdjęcia meczowe)",
     url: "https://en.wikipedia.org/wiki/2025%E2%80%9326_Ekstraklasa",

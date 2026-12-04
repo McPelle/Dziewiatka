@@ -11,6 +11,19 @@ export type RodzajRozgrywek =
   | "sparing";                             // mecze towarzyskie
 
 export type PucharUefa = "LM" | "LE" | "LK";
+/** Rodzaj meczu reprezentacji: każdy ma własną odznakę na rękawie (towarzyskie — bez odznaki rozgrywek). */
+export type ReprRodzaj =
+  | "towarzyski" | "ligaNarodow" | "ligaNarodowFinaly"
+  | "eliminacjeME" | "turniejME" | "eliminacjeMS" | "turniejMS"
+  | "turniej"                                                     // dawny ogólny „turniej” (zapisy) = turniej finałowy ME
+  | "eliminacjeU21" | "turniejU21" | "eliminacjeU19" | "turniejU19" | "eliminacjeU17" | "turniejU17" | "msU20" | "msU17"
+  | "kontynentalny" | "eliminacjeKontynentalne" | "olimpijski";
+/** Wzory własnych odznak rozgrywek (src/ui/odznakaRekawa.ts → uriOdznakiRozgrywek) — oryginalne, bez logotypów organizatorów. */
+export type WzorOdznaki =
+  | "pp" | "ppZpn" | "superpuchar" | "lm" | "le" | "lk" | "klubowyMS"
+  | "ln" | "lnFinaly" | "elEuro" | "euro" | "elMs" | "ms"
+  | "elU21" | "u21" | "elU19" | "u19" | "elU17" | "u17" | "msU20" | "msU17"
+  | "kontynentalny" | "elKontynentalny" | "olimpijski" | "mistrzSwiata" | "gwiazdki";
 export type FazaUefa = "eliminacje" | "playoff" | "ligowa" | "pucharowa" | "final";
 export type Organizator = "UEFA" | "FIFA" | "PZPN" | "Ekstraklasa S.A." | "ZPN" | "klub";
 /** Pewność zasady: V — zweryfikowane w tekście dokumentu; V2 — źródło wtórne / praktyka udokumentowana; NV — niezweryfikowane
@@ -24,7 +37,11 @@ export interface Rozgrywki {
   /** wewnętrzna nazwa ligi (dane gry) — do emblematu ZPN/podokręgu */ nazwaLigi?: string;
   uefa?: PucharUefa; fazaUefa?: FazaUefa;
   /** STS PP / PP ZPN: od ćwierćfinału (PZPN przejmuje powierzchnie reklamowe stadionu) */ cwiercfinalPlus?: boolean;
-  /** reprezentacja: rodzaj meczu */ repr?: "eliminacjeME" | "ligaNarodow" | "eliminacjeMS" | "turniej" | "towarzyski";
+  /** reprezentacja: rodzaj meczu (generatorNaszywek/reprezentacje.ts) */ repr?: ReprRodzaj;
+  /** reprezentacja: kod FIFA kraju drużyny (POL, BRA…) — gwiazdki mistrza świata, odznaki obrońcy tytułu */ kraj?: string;
+  /** reprezentacja: kategoria wiekowa (A, U21…) */ kat?: string;
+  /** reprezentacja: rok turnieju (EURO 2028, MŚ 2030) — napis na odznace */ rok?: number;
+  /** rozgrywki kontynentalne spoza UEFA/FIFA: skrót (np. „Copa América”) i konfederacja — generowana odznaka */ skrot?: string; konf?: string;
   organizator: Organizator;
   sezon: number;
 }
@@ -36,7 +53,10 @@ export type Emblemat =
   | { typ: "liga"; nazwaLigi: string; poziom: number; zpn?: boolean } // emblemat ligi/podokręgu (dobór jak LogoLigi); zpn — znak związku województwa
   | { typ: "zasob"; klucz: KluczZasobu }
   | { typ: "sponsor"; nazwa: string }                            // wymyślona marka (logoSponsora) — np. sponsor tytularny epoki
-  | { typ: "tekst"; tekst: string; tlo: string; kolor: string }; // naszywka tekstowa (np. RESPECT, rocznica, 11 listopada)
+  | { typ: "tekst"; tekst: string; tlo: string; kolor: string } // naszywka tekstowa (np. RESPECT, rocznica, 11 listopada)
+  /** własna odznaka rozgrywek (oryginalny wzór gry): rok turnieju, liczba (gwiazdki / triumfy), wariant obrońcy / honorowy,
+   *  podpis (skrót ZPN, skrót rozgrywek kontynentalnych), konf (kolory konfederacji) */
+  | { typ: "odznaka"; wzor: WzorOdznaki; rok?: number; liczba?: number; wariant?: "obronca" | "honor"; podpis?: string; konf?: string };
 
 /** Miejsce na koszulce (perspektywa zawodnika: prawy rękaw = prawa ręka zawodnika). */
 export type MiejsceNaszywki =
@@ -84,4 +104,6 @@ export type MeczOpis =
       fazaUefa?: FazaUefa;
       repr?: Rozgrywki["repr"];
       cwiercfinalPlus?: boolean;
+      /** reprezentacja: kod FIFA, kategoria, rok turnieju, skrót i konfederacja rozgrywek kontynentalnych */
+      kraj?: string; kat?: string; rok?: number; skrot?: string; konf?: string;
     };

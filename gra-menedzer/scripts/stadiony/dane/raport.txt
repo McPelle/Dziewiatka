@@ -1,11 +1,11 @@
-Stan: 2026-12-04 00:32
+Stan: 2026-12-04 00:34
 Klubów w grze: 5498
-Z prawdziwym otoczeniem (OSM): 5413 (własne dane: 5413; rezerwy na obiekcie pierwszej drużyny: 0)
-Z układem obiektu (OSM): 4722 (kształty trybun: 1076, wpisy obiektów: 4722)
+Z prawdziwym otoczeniem (OSM): 5412 (własne dane: 5311; rezerwy na obiekcie pierwszej drużyny: 101)
+Z układem obiektu (OSM): 4721 (kształty trybun: 1076, wpisy obiektów: 4721)
 Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 278
-Rozmiar danych otoczenia: 12.82 MB (base64)
+Rozmiar danych otoczenia: 12.54 MB (base64)
 
-Sposób lokalizacji: adres: 2894, obiekt: 762, nazwa_osm: 308, boisko_miejscowosci: 245, obiekt2: 228, adres_boisko: 221, miejscowosc_bez_boiska: 221, adres2: 141, rezerwy: 102, miejscowosc2: 62, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 11, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 3
+Sposób lokalizacji: adres: 2895, obiekt: 763, nazwa_osm: 306, boisko_miejscowosci: 245, obiekt2: 228, miejscowosc_bez_boiska: 221, adres_boisko: 220, adres2: 141, rezerwy: 102, miejscowosc2: 62, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 11, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 3
 
 województwo             kluby  otoczenie   układ   brak
 dolnośląskie              604        600     572      4
@@ -19,7 +19,7 @@ podkarpackie              544        539     445      5
 podlaskie                  76         74      63      2
 pomorskie                 278        268     217     10
 warmińsko-mazurskie       161        160     136      1
-wielkopolskie             474        471     415      3
+wielkopolskie             474        470     414      4
 zachodniopomorskie        277        272     262      5
 łódzkie                   323        314     257      9
 śląskie                   558        557     533      1
@@ -34,7 +34,7 @@ szczebel                kluby  otoczenie   układ   brak
 6                         682        677     618      5
 7                        1479       1457    1308     22
 8                        2131       2093    1756     38
-9                         774        755     630     19
+9                         774        754     629     20
 10                         31         31      29      0
 
 Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (278):
@@ -316,7 +316,7 @@ Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (278):
   miejscowosc_bez_boiska: Świt Osielec
   miejscowosc_bez_boiska: Żarek Barwałd Górny
   adres_bez_boiska: Żubr Gawłówek
-Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (29):
+Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do sprawdzenia gmina klubu (26):
   35 km: Beskid Gilowice (gm. Gilowice)
   40 km: Czuwaj II Przemyśl (gm. Markowa)
   40 km: Czuwaj Przemyśl (gm. Przemyśl)
@@ -326,17 +326,14 @@ Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do 
   97 km: Hetman Gołąb (gm. Puławy)
   97 km: Hetman II Gołąb (gm. Rejowiec Fabryczny)
   25 km: Instal Michałów (gm. Sadowie)
-  120 km: Jedność Zakrzewo (gm. Dopiewo)
   51 km: Kamienna Brody (gm. Brody)
   79 km: LZS Dobryń (gm. Zalesie)
   31 km: Legia II Warszawa (gm. Grodzisk Mazowiecki)
-  74 km: Maratończyk Brzeźno (gm. Krzymów)
   50 km: Olimpia Kamienna Góra (gm. Kamienna Góra)
   27 km: Orzeł II Pawłowice (gm. Wrocław)
   27 km: Orzeł Pawłowice (gm. Wrocław)
   103 km: Sokół Adamów (gm. Adamów)
   50 km: Sowianka Sowno (gm. Stargard)
-  103 km: Sparta Nowa Wieś (gm. Lyski)
   57 km: Spójnia Białe Błota (gm. Białe Błota)
   49 km: Tarant Wójcin (gm. Żnin)
   27 km: Vamos II Wrocław (gm. Wrocław)
@@ -346,7 +343,7 @@ Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do 
   160 km: Wkra Radzanów (gm. Radzanów)
   27 km: Wratislavia II Wrocław (gm. Wrocław)
   27 km: Wratislavia Wrocław (gm. Wrocław)
-Nieznalezione / błędy (85) — w grze dostają otoczenie proceduralne z DNA stadionu:
+Nieznalezione / błędy (86) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak_lokalizacji: AMII Nowosolna II Łódź
   brak_lokalizacji: AMII Nowosolna Łódź
   brak_lokalizacji: AP Cassubian Bolszewo
@@ -399,6 +396,7 @@ Nieznalezione / błędy (85) — w grze dostają otoczenie proceduralne z DNA st
   brak_lokalizacji: LKS Trzciana 2000
   brak_lokalizacji: Lotnik-1997 Poznań
   brak_lokalizacji: MKKS Błędów
+  brak_lokalizacji: Maratończyk Brzeźno
   brak_lokalizacji: Morena Gdańsk
   brak_lokalizacji: Młoda Włocławianka Włocławek
   brak_lokalizacji: Nadbużanka II Słopsk
