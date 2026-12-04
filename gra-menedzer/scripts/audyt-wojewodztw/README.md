@@ -56,10 +56,13 @@ profilu; odrzucone artykuły o innym klubie i niewiarygodne pojemności). Wpisy 
   okręgówka z podokręgiem w nazwie („— łódzka (Łódź)”) daje podokręg. Gdy nazwy ścieżek niosą podokręg („Wielkopolskie — Piła / klasa B gr. I”, konfig
   generatora `podokregi`), mapa pokazuje prawdziwe podokręgi ZPN (powiat graniczny — większość klubów, bez dziur). Działa samo dla nowych województw.
 
-## Wielki audyt zgodności z rzeczywistością 2026/27 (10 województw ręcznych)
+## Wielki audyt zgodności z rzeczywistością 2026/27 (wszystkie 16 województw)
 
-Dolnośląskie, kujawsko-pomorskie, lubuskie, małopolskie, opolskie, podlaskie, pomorskie, śląskie, warmińsko-mazurskie,
-zachodniopomorskie (6 województw z generatora sprawdza `scripts/wojewodztwa` — etap `walidacja`).
+10 województw ręcznych i 6 z generatora (`scripts/wojewodztwa`; niezależnie od jego etapu `walidacja`). Drużyny dopisane
+świadomie w `scripts/wojewodztwa/konfig/<woj>.json` (`dodatkoweDruzyny`, np. z terminarza ZPN, gdy regiowyniki ich nie ma)
+są uwagą, nie błędem. Poprawki danych województw z generatora: wpisy ręczne w `data/barwy.ts`, `zalozenie.ts`,
+`przydomki.ts` (mają pierwszeństwo przed `*_GEN`) albo w `konfig`/`tsgen.py` — nie w samym `wojewodztwaGen*.ts`
+(przebudowa generatora by je cofnęła).
 
 ```bash
 cd gra-menedzer
@@ -68,7 +71,7 @@ K=<katalog_roboczy>
 python3 -I scripts/audyt-wojewodztw/zgodnosc_pobierz.py $K [Podlaskie,Opolskie]
 # 2. Porównanie z grą: skład i liczba drużyn każdej grupy, duplikaty, nazwy lig, kalendarz (start jesieni wg szczebla),
 #    rok/pojemność/barwy/przydomek (zakresy i format), przyśpiewki (filtr treści), relacje kibiców; --zrzut → kluby_gry.json
-npx tsx scripts/audyt-wojewodztw/zgodnosc.ts $K [--woj Slaskie] [--json] [--zrzut [--okr]]
+npx tsx scripts/audyt-wojewodztw/zgodnosc.ts $K [--woj Slaskie,Lodzkie] [--json] [--zrzut [--okr]]
 # 3. Kluby IV/V ligi (i okręgówek z --okr) vs infoboksy pl.wikipedii (rok, barwy, pojemność) → wiki_rozbieznosci.txt
 python3 -I scripts/audyt-wojewodztw/zgodnosc_wiki.py $K
 ```

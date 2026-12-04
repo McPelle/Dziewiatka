@@ -44,7 +44,7 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
             <BudzetZarzadu s={s} />
             <StrukturaBudzetu s={s} />
             <Sekcja tytul="Bilans na kolejkę" ikona="📊" styl={{ marginHorizontal: 0 }}>
-            {wiersz("Sponsorzy", `+${zl(Math.round(b.sponsor))}`, K.zielony, true)}
+            {wiersz("Sponsorzy i stałe wpływy (plan)", `+${zl(Math.round(b.sponsor))}`, K.zielony, true)}
             {wiersz("Bilety (dzień meczowy)", `+${zl(Math.round(b.bilety))}`, K.zielony)}
             {wiersz("Pensje i dopłaty", `−${zl(Math.round(b.pensje))}`, K.czerwony)}
             {wiersz("Bilans", `${b.bilans >= 0 ? "+" : ""}${zl(Math.round(b.bilans))}/kolejkę`, b.bilans >= 0 ? K.zielony : K.czerwony)}

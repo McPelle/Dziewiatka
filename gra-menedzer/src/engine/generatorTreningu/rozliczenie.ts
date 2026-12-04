@@ -28,6 +28,11 @@ import { losZ, pl, zLosem } from "./los";
 import { generujDzien } from "./plan";
 import type { Blok, DzienTreningu, Sesja } from "./typy";
 import { anegdota, gps, konflikt, pamiecTreningu, slabszyDzien, wyroznienie } from "./zdarzenia";
+import { dodajObciazenie, jakoscTreningu, obciazenieSesji, poziomMonitoringu, przeciazony, ryzykoObciazen } from "./obciazenia";
+import { indywidualneDnia, sesjaMentalna } from "./indywidualne";
+import { realiaDnia } from "./realia";
+import { acwr, stanTreningu } from "./stan";
+import { rozbudowaTreninguAktywna } from "./tydzien";
 
 /** Część rozwoju kierowana w umiejętności ćwiczone danego dnia. */
 export const UDZIAL_CWICZEN = 0.35;
@@ -81,7 +86,7 @@ export function linieSesji(plan: DzienTreningu): string[] {
   const w: string[] = [];
   for (const ses of plan.sesje) {
     const sr = ses.obc * 100 / Math.max(1, ses.min);
-    w.push(`⏰ ${ses.godz} · ${ses.typ === "silownia" ? "siłownia" : ses.typ === "wideo" ? "odprawa wideo" : ses.typ === "odnowa" ? "odnowa" : "trening"} — ${ses.miejsce.nazwa} · ${ses.min} min${ses.typ === "boisko" || ses.typ === "sala" ? ` · obciążenie ${sr >= 6.3 ? "wysokie" : sr >= 4.5 ? "średnie" : "niskie"}` : ""}`);
+    w.push(`⏰ ${ses.godz} · ${ses.typ === "silownia" ? "siłownia" : ses.typ === "wideo" ? (ses.bloki[0]?.rodzina === "trening_mentalny" ? "trening mentalny" : "odprawa wideo") : ses.typ === "odnowa" ? "odnowa" : "trening"} — ${ses.miejsce.nazwa} · ${ses.min} min${ses.typ === "boisko" || ses.typ === "sala" ? ` · obciążenie ${sr >= 6.3 ? "wysokie" : sr >= 4.5 ? "średnie" : "niskie"}` : ""}`);
     for (const b of ses.bloki) w.push(`   • ${b.nazwa} (${b.min}′)${b.grupa === "bramkarze" ? "" : ` — ${b.cel}`}`);
   }
   return w;
@@ -141,13 +146,20 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
   const sesjiRyzykaDzis = udzial * freq; // część tygodniowych sesji ryzyka przypadająca na ten dzień
   const sesjiBoisk = plan.sesje.reduce((a, x) => a + x.ryzyko, 0) || 1;
   const obciazenieDnia = Math.max(0.6, Math.min(1.5, obcDnia / (obcSr * sesjiBoisk))); // ciężki dzień (MD-4) ryzykowniejszy niż rozruch
+  // rozbudowa: jakość treningu (osobowość, wellness, warunki), monitoring obciążeń (ACWR) i modyfikacja obciążenia przeciążonych
+  const roz = rozbudowaTreninguAktywna();
+  const jakosc = new Map(obecni.map((z) => [z.id, roz ? jakoscTreningu(s, z, plan).mn : 1]));
+  const przec = new Set(roz ? obecni.filter((z) => przeciazony(s, z)).map((z) => z.id) : []);
+  const ryzO = new Map(obecni.map((z) => [z.id, roz ? ryzykoObciazen(s, z) : 1]));
+  const auDnia = new Map<string, number>();
   for (const ses of plan.sesje) {
     if (ses.udzial <= 0 && ses.ryzyko <= 0) continue;
     for (const z of obecni) {
       if (zdjeci.has(z.id) || z.kontuzja > 0) continue;
       if (ses.typ === "odnowa") continue;
       // rozwój: udział sesji × normalizacja frekwencji × trening na żywo
-      const frac = udzial * ses.udzial / plan.sredniaObecnosc * mnLive * (live?.wyroznieni.includes(z.id) ? 1.4 : 1);
+      const frac = udzial * ses.udzial / plan.sredniaObecnosc * mnLive * (live?.wyroznieni.includes(z.id) ? 1.4 : 1) * (jakosc.get(z.id) ?? 1) * (przec.has(z.id) ? 0.85 : 1);
+      if (roz) { const au = obciazenieSesji(ses, z) * (przec.has(z.id) ? 0.6 : 1); dodajObciazenie(s, z, au); auDnia.set(z.id, (auDnia.get(z.id) ?? 0) + au); }
       if (frac > 0) {
         const u0 = z.umiej;
         przezGenerator(() => rozwojTreningowy(s, z, frac * (1 - UDZIAL_CWICZEN), kontekstTreningu(s, z), (m) => komunikaty.push(m)));
@@ -159,7 +171,8 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
       if (ses.ryzyko > 0 && obcDnia > 0) {
         const p = KALIBRACJA.urazy.treningAINaSesje * sesjiRyzykaDzis * (ses.ryzyko * ses.obc / obcDnia) * obciazenieDnia
           * intens.kontuzja * mnUrazNaw(ses.miejsce.nawierzchnia) * (plan.boisko.kod === "zmrozony" || plan.boisko.kod === "twardy" ? 1.25 : plan.boisko.kod === "grzaski" ? 1.1 : 1)
-          * (plan.pogoda.temp <= 0 ? 1.15 : 1) * modKontuzja(s) * (z.podatnosc ?? 1) * (z.wiek >= 30 ? 1.3 : 1) * ryzykoNawrotu(s, z) * (z.kondycja < 55 ? 1.3 : 1) * ryzykoUrazuBudowy(z);
+          * (plan.pogoda.temp <= 0 ? 1.15 : 1) * modKontuzja(s) * (z.podatnosc ?? 1) * (z.wiek >= 30 ? 1.3 : 1) * ryzykoNawrotu(s, z) * (z.kondycja < 55 ? 1.3 : 1) * ryzykoUrazuBudowy(z)
+          * (przec.has(z.id) ? Math.min(1.25, ryzO.get(z.id) ?? 1) : (ryzO.get(z.id) ?? 1)); // ACWR + wellness (monitoring obciążeń)
         if (r() < p) {
           const ur = losujUraz(s, z, { lekki: r() < 0.75, murawa: ses.miejsce.nawierzchnia === "sztuczna" ? "sztuczna" : ses.miejsce.nawierzchnia === "podgrzewana" ? "podgrzewana" : "naturalna" });
           nadajUraz(s, z, ur.typ, ur.dni, ur.ciezki); z.urazy = (z.urazy ?? 0) + 1;
@@ -191,10 +204,15 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
   for (const t of plan.rehabilitacja) wpisy.push(`🩹 ${t}`);
   wpisy.push(...nadw);
   const g = gps(plan, obecni, r); if (g) wpisy.push(g);
+  if (roz && przec.size && poziomMonitoringu(s) >= 2) {
+    const st0 = stanTreningu(s);
+    wpisy.push(`📡 ${poziomMonitoringu(s) >= 3 ? "GPS i pulsometry" : "Pulsometry i ankieta"}: ${[...przec].slice(0, 3).map((id) => { const z = s.zawodnicy[id]; return `${z ? skrot(z) : "?"} (obciążenie ${pl(acwr(st0.obc[id]), 2)}× normy, wellness ${st0.obc[id]?.w ?? "?"})`; }).join(", ")} — zdjęci z najcięższej części zajęć.`);
+  }
   // zdarzenia
   const zdrowiObecni = obecni.filter((z) => z.kontuzja === 0 && !zdjeci.has(z.id));
   const wyr = wyroznienie(s, plan, zdrowiObecni, r);
   const pam = pamiecTreningu(s);
+  if (wyr && roz) { const tw = stanTreningu(s).tydz.wyr; tw[wyr.z.id] = (tw[wyr.z.id] ?? 0) + 1; }
   if (wyr) { wpisy.push(wyr.tekst); wyr.z.morale = Math.min(100, wyr.z.morale + 2); wyr.z.forma = Math.min(5, wyr.z.forma + 0.1); pam.wyr[wyr.z.id] = (pam.wyr[wyr.z.id] ?? 0) + 1; }
   const sl = slabszyDzien(plan, zdrowiObecni, wyr?.z.id, r, (z) => profilPoza(s, z, d.data)); if (sl) wpisy.push(sl);
   const kf = konflikt(s, plan, zdrowiObecni, r);
@@ -221,6 +239,36 @@ function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treni
   }
   if (!zmiany.length) wpisy.push("📈 Bez wyraźnych postępów — zawodnicy blisko swojego sufitu albo za krótki trening.");
   for (const m of komunikaty) wpisy.push(m);
+  if (roz) wpisy.push(...rozbudowaDnia(s, plan, obecni.filter((z) => !zdjeci.has(z.id)), udzial, auDnia, kontuzjowani.length));
   void poziom;
   return wpisy;
+}
+
+/** Rozbudowa treningu po zajęciach: liczniki tygodnia (SFG, rywal, taktyka, mental, umiejętności), plany indywidualne,
+ *  mentorzy, psycholog, słabsza noga, koszty obiektów, kary regulaminowe, testowani, otwarty trening. */
+function rozbudowaDnia(s: StanGry, plan: DzienTreningu, obecni: Zawodnik[], udzial: number, auDnia: Map<string, number>, urazy: number): string[] {
+  const st = stanTreningu(s);
+  const t = st.tydz;
+  let slabaNoga = 0, mental = 0;
+  for (const ses of plan.sesje) {
+    if (ses.typ === "odnowa") continue;
+    if (ses.typ === "boisko" || ses.typ === "sala") t.sesje++;
+    t.min += ses.min;
+    for (const b of ses.bloki) {
+      if (b.grupa === "bramkarze") { for (const [k, w] of Object.entries(b.um)) if (w) t.um[k] = (t.um[k] ?? 0) + b.min * w * 0.15; continue; }
+      if (b.kat === "sfg") t.sfg += b.min;
+      if (b.rodzina === "wideo_rywal") t.rywal += b.min;
+      else if (plan.jednostka === "rywal" && (b.kat === "taktyka" || b.kat === "sfg")) t.rywal += b.min * 0.5;
+      if (b.kat === "taktyka") t.takt += b.min;
+      if (b.rodzina === "trening_mentalny") { t.mental += b.min; mental += b.min; }
+      if (b.rodzina === "slaba_noga") slabaNoga += b.min;
+      for (const [k, w] of Object.entries(b.um)) if (w) t.um[k] = (t.um[k] ?? 0) + b.min * w;
+    }
+  }
+  t.obecni += plan.obecni.length; t.zdrowi += plan.obecni.length + plan.nieobecni.length; t.urazy += urazy;
+  if (auDnia.size) t.au += [...auDnia.values()].reduce((a, b) => a + b, 0) / auDnia.size;
+  const w = indywidualneDnia(s, obecni, udzial, slabaNoga, plan.klucz);
+  if (mental > 0 && st.psycholog) sesjaMentalna(s, obecni, mental);
+  w.push(...realiaDnia(s, plan, obecni, plan.klucz));
+  return w;
 }

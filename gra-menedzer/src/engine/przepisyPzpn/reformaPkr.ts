@@ -239,7 +239,7 @@ export function zastosujReformePkr(s: StanGry, nowe: string[][], tabele: string[
     const i = nowe.findIndex((l) => l.includes(s.mojKlub));
     if (i === I_OKR) out.push(zIV.has(s.mojKlub)
       ? `📉 ${moj.nazwa} po spadku z IV ligi zagra w nowej V lidze (${vNazwa}) — o szczebel wyżej niż dawna okręgówka.`
-      : `🎉 ${moj.nazwa} wywalczył miejsce w nowej V lidze (${vNazwa}) — reforma premiuje czołówkę okręgówki.`);
+      : `🎉 Reforma premiuje czołówkę okręgówki: ${moj.nazwa} zagra w nowej V lidze (${vNazwa}).`);
     else if (i === I_OKR + 1 && !zA) out.push(`📋 ${moj.nazwa} zostaje w klasie okręgowej (${okrNazwa}), która od teraz jest siódmym szczeblem — awans dają miejsca 1–2 (do ${vNazwa}).`);
     else if (i > I_OKR + 1) out.push(`📋 Wasza klasa przesuwa się o szczebel niżej — nad okręgówką powstała V liga.`);
   }

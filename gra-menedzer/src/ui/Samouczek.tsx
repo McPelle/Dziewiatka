@@ -17,7 +17,8 @@ const KROKI: [string, string, string][] = [
   ["⚽", "Mecz na żywo", "Zmiany, taktyka, okrzyki z ławki, mowa w przerwie, kamery TV. Puchar ma dogrywkę i karne. Wynik zapisuje się do ligi."],
   ["🗣", "Języki i tłumacze", "Cudzoziemcy mówią w swoim języku i uczą się polskiego. Zatrudnij tłumacza, zapisz ich na kurs albo sam ucz się języków (Sztab → Języki)."],
   ["🛡", "Kibice, ochrona, policja", "Wybierz firmę ochroniarską i obsadę (Klub → Bezpieczeństwo). Kibice mają flagi, oprawy (każda inna), zgody i kosy. Zadymy kosztują — kary, zakazy, wojewoda."],
-  ["🏅", "Osiągnięcia i trudność", "W Centrum klubu (Więcej) zobaczysz osiągnięcia i zmienisz poziom trudności. Powodzenia!"],
+  ["🎮", "Tryby gry", "Z menu głównego: ⚡ Szybki mecz (dowolne kluby albo reprezentacje świata, bez wpływu na karierę) i 🎯 Wyzwania — gotowe scenariusze, np. ratowanie klubu przed spadkiem z punktami ujemnymi. Po sezonie obejrzysz magazyn podsumowania."],
+  ["🏅", "Osiągnięcia i trudność", "W Centrum klubu (Więcej) zobaczysz osiągnięcia, zmienisz poziom trudności (na wyższych trener rywala szybciej reaguje w meczu) i sposób liczenia meczów innych drużyn. Powodzenia!"],
 ];
 
 export function Samouczek({ s, odswiez }: { s: StanGry; odswiez: () => void }) {

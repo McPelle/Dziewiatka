@@ -12,6 +12,11 @@ import { K, st } from "./styl";
 import { M } from "./motyw";
 import { PustyStan } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
+import { useState } from "react";
+import { Zakladki } from "./komponenty";
+import { PanelIndywidualny, PanelMetodyki, PanelObciazen, PanelPlanu, PanelRaportow, PodgladTreningowy } from "./trening/ZakladkiTreningu";
+
+type Zakl = "plan" | "obc" | "rap" | "kadra" | "fokus";
 
 const GRUPY: { grupa: FokusMeta["grupa"]; tytul: string }[] = [
   { grupa: "ogolny", tytul: "Ogólny" },
@@ -35,6 +40,8 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
 
   const indyw = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z?.treningIndywidualny);
   const nauka = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z?.naukaPozycji);
+  const [zakl, setZakl] = useState<Zakl>("plan");
+  const [podglad, setPodglad] = useState<string | null>(null);
 
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
@@ -42,7 +49,13 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <Text style={st.tytul}>🏋 Centrum treningowe</Text>
-            <Text style={[st.maly, { marginTop: 2, marginBottom: 10 }]}>Fokus i intensywność kształtują rozwój kadry. Trening indywidualny i naukę pozycji ustawiasz w profilu zawodnika.</Text>
+            <Text style={[st.maly, { marginTop: 2, marginBottom: 4 }]}>Plan tygodnia, obciążenia, raporty asystenta i praca indywidualna — każda umiejętność ma swoje ćwiczenia.</Text>
+            <Zakladki styl={{ marginHorizontal: 0, marginBottom: 10 }} opcje={[["plan", "Plan"], ["obc", "Obciąż."], ["rap", "Raporty"], ["kadra", "Kadra"], ["fokus", "Fokus"]]} wartosc={zakl} na={setZakl} />
+            {zakl === "plan" && <PanelPlanu s={s} odswiez={odswiez} />}
+            {zakl === "obc" && <PanelObciazen s={s} otworz={setPodglad} />}
+            {zakl === "rap" && <PanelRaportow s={s} />}
+            {zakl === "kadra" && <><PanelIndywidualny s={s} otworz={setPodglad} odswiez={odswiez} /><PanelMetodyki s={s} /></>}
+            {zakl === "fokus" && <>
 
             {/* ——— Tryb automatyczny ——— */}
             <View style={[st.karta, { marginHorizontal: 0, marginBottom: 8 }]}>
@@ -151,12 +164,14 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
               </View>
             ))}
 
+            </>}
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 14 }]} onPress={onClose}>
               <Text style={st.przyciskTekst}>Zamknij</Text>
             </Pressable>
           </ScrollView>
         </View>
       </View>
+      {podglad ? <PodgladTreningowy s={s} id={podglad} onClose={() => setPodglad(null)} odswiez={odswiez} otworzProfil={otworzProfil ? (id) => { setPodglad(null); otworzProfil(id); } : undefined} /> : null}
     </Modal>
   );
 }

@@ -4,10 +4,12 @@
 //  2. TD-PSOLA z przepróbkowaniem ziaren: wysokość (β), barwa/formanty (α — niezależnie od wysokości!),
 //     zakres intonacji (κ — rozciąganie konturu F0 wokół średniej), melodia regionalna, jitter/shimmer (wiek, chrypka),
 //     drżenie (starsi), zmienne tempo (wydłużenie końcówki: „Gooool!”),
-//  3. barwa: chrypka (szum szczelinowy modulowany obwiednią + lekkie przesterowanie), oddech, nosowość, EQ (ciało/jasność/obecność),
+//  3. barwa: chrypka (nasycenie + jitter/shimmer — bez dodawanego szumu), oddech (spadek widma), nosowość, EQ,
+//     potem usunięcie DC, dolnoprzepustowy 9,5 kHz i bramka szumów (cisza między słowami = cyfrowa cisza),
 //  4. charakter roli: nagłośnienie stadionowe (pasmo głośnika + przester + pogłos z echem od trybun), chór kibiców
 //     (wiele rozstrojonych kopii z opóźnieniami), studio,
-//  5. poziom: RMS do celu i limiter szczytów (bez przesterowania cyfrowego).
+//  5. poziom: RMS do celu i limiter szczytów (bez przesterowania cyfrowego), łagodne wejście/wyjście frazy,
+//  6. przepróbkowanie (sinc) do częstotliwości AudioContext urządzenia.
 import { Bq, Los, miekko } from "../dzwiek/dsp";
 
 export interface ParametryDsp {
@@ -174,26 +176,90 @@ function obwiednia(x: Float32Array, sr: number, ms = 12): Float32Array {
   return e;
 }
 function barwa(x: Float32Array, sr: number, p: ParametryDsp): Float32Array {
-  const los = new Los((p.ziarno ^ 0x5bd1e995) >>> 0);
-  const env = obwiednia(x, sr);
-  // chrypka: szum w paśmie 1.2–5 kHz, modulowany obwiednią; oddech: szum wyższy, łagodny
-  const bpC = new Bq(sr, "bp", 2600, 0.6), bpO = new Bq(sr, "hp", 3500, 0.7), lpO = new Bq(sr, "lp", 9000, 0.7);
+  // ŻADNEGO dodawanego szumu (szelest słychać na telefonie w każdej pauzie). Chrypka = barwa: miękkie nasycenie
+  // (szorstkie wyższe harmoniczne), przygaszone pasmo obecności, więcej jittera/shimmera (w PSOLA). Oddech = barwa:
+  // słabsze wyższe harmoniczne (łagodny spadek widma), lekko więcej dołu.
   const nPeak = new Bq(sr, "peak", 260, 1.4, 7 * p.nosowosc), nNotch = new Bq(sr, "peak", 950, 1.3, -9 * p.nosowosc), nWys = new Bq(sr, "highshelf", 3200, 0.7, -4 * p.nosowosc);
-  const cialo = new Bq(sr, "lowshelf", 220, 0.7, p.cialo), jasn = new Bq(sr, "highshelf", 4200, 0.7, p.jasnosc), obec = new Bq(sr, "peak", 2900, 1.1, p.obecnosc);
-  const dryOdd = new Bq(sr, "lp", 7000 - 3000 * p.oddech, 0.7);
+  const cialo = new Bq(sr, "lowshelf", 220, 0.7, p.cialo + 1.5 * p.oddech), jasn = new Bq(sr, "highshelf", 4200, 0.7, p.jasnosc - 4 * p.oddech), obec = new Bq(sr, "peak", 2900, 1.1, p.obecnosc - 2 * p.chrypka);
+  const chrPk = new Bq(sr, "peak", 1300, 0.9, 2.5 * p.chrypka);
   const przester = 1 + p.chrypka * 2.2;
   for (let i = 0; i < x.length; i++) {
     let v = x[i];
-    if (p.chrypka > 0.01) {
-      const szum = bpC.p(los.z()) * env[i] * p.chrypka * 1.6;
-      v = miekko(v * przester) / przester * (1 + p.chrypka * 0.4) + szum;
-    }
-    if (p.oddech > 0.01) v = dryOdd.p(v) + lpO.p(bpO.p(los.z())) * env[i] * p.oddech * 1.3;
+    if (p.chrypka > 0.01) v = chrPk.p(miekko(v * przester) / przester * (1 + p.chrypka * 0.4));
     if (p.nosowosc > 0.01) v = nWys.p(nNotch.p(nPeak.p(v)));
     v = obec.p(jasn.p(cialo.p(v)));
     x[i] = v;
   }
   return x;
+}
+
+/** Usunięcie składowej stałej i infradźwięków (filtr 1. rzędu ~30 Hz) — bez stuków na granicach fraz. */
+function bezDC(x: Float32Array, sr: number): Float32Array {
+  const R = Math.exp(-2 * Math.PI * 30 / sr); let px = 0, py = 0;
+  for (let i = 0; i < x.length; i++) { const v = x[i] - px + R * py; px = x[i]; py = v; x[i] = v; }
+  return x;
+}
+/** Dolnoprzepustowy 4. rzędu (model 22 kHz nie ma treści powyżej ~9–10 kHz, wyżej byłby tylko syk). */
+function dolnoprzepustowy(x: Float32Array, sr: number, f: number): Float32Array {
+  if (f >= sr * 0.49) return x;
+  const a = new Bq(sr, "lp", f, 0.54), b = new Bq(sr, "lp", f, 1.31);
+  for (let i = 0; i < x.length; i++) x[i] = b.p(a.p(x[i]));
+  return x;
+}
+/** Bramka szumów / ekspander: poziom RMS (5 ms) względem poziomu mowy frazy; poniżej progu wzmocnienie
+ *  spada stromo (1:5), 12 dB niżej do zera. Z wyprzedzeniem 6 ms (nie ucina nagłosów) i podtrzymaniem 40 ms
+ *  (nie ucina wygłosów „s”, „ś”, „f”). */
+export function bramka(x: Float32Array, sr: number, progDb = -38): Float32Array {
+  const n = x.length; if (!n) return x;
+  let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(x[i]));
+  let s = 0, c = 0; for (let i = 0; i < n; i++) if (Math.abs(x[i]) > m * 0.05) { s += x[i] * x[i]; c++; }
+  const mowa = Math.sqrt(s / Math.max(1, c)) || 1e-9;
+  const prog = mowa * Math.pow(10, progDb / 20), zero = prog * Math.pow(10, -12 / 20);
+  const kr = 1 - Math.exp(-1 / (sr * 0.005));
+  const e = new Float32Array(n); let a = 0;
+  for (let i = 0; i < n; i++) { a += kr * (x[i] * x[i] - a); e[i] = Math.sqrt(a); }
+  const wyp = Math.round(sr * 0.006), trzym = Math.round(sr * 0.04);
+  const atak = 1 - Math.exp(-1 / (sr * 0.002)), zw = 1 - Math.exp(-1 / (sr * 0.025));
+  // cel wzmocnienia w każdej próbce (maksimum poziomu w oknie [i − podtrzymanie, i + wyprzedzenie])
+  const cel = new Float32Array(n);
+  let ost = -1e9;
+  for (let i = 0; i < n; i++) {
+    const j = Math.min(n - 1, i + wyp);
+    if (e[j] >= prog) ost = j;
+    let lv = e[j]; if (j - ost <= trzym + wyp) lv = Math.max(lv, prog);
+    cel[i] = lv >= prog ? 1 : lv <= zero ? 0 : Math.pow(lv / prog, 4); // ekspansja 1:5 między progiem a zerem
+  }
+  let g = 0;
+  for (let i = 0; i < n; i++) { const t = cel[i]; g += (t > g ? atak : zw) * (t - g); x[i] *= g; }
+  return x;
+}
+
+/** Przepróbkowanie wysokiej jakości (okienkowany sinc, okno Kaisera β=8, 24 przejścia przez zero na stronę) —
+ *  odtwarzacz dostaje bufor w częstotliwości AudioContext (Safari przepróbkowuje liniowo → aliasy = syk). */
+export function przeprobkuj(x: Float32Array, srWe: number, srWy: number): Float32Array {
+  if (!srWy || Math.abs(srWe - srWy) < 1) return x;
+  const r = srWy / srWe, fc = Math.min(1, r) * 0.94, ZC = 24, OS = 256;
+  const pol = Math.ceil(ZC / fc);
+  const I0 = (v: number) => { let s = 1, t = 1; for (let k = 1; k < 30; k++) { t *= (v / (2 * k)) ** 2; s += t; } return s; };
+  const beta = 8, i0b = I0(beta);
+  const tab = new Float32Array(pol * OS + 2);
+  for (let k = 0; k < tab.length; k++) {
+    const t = k / OS; // odległość w próbkach wejścia
+    const u = t / pol; const w = u >= 1 ? 0 : I0(beta * Math.sqrt(1 - u * u)) / i0b;
+    const a = Math.PI * fc * t; tab[k] = (t === 0 ? 1 : Math.sin(a) / a) * fc * w;
+  }
+  const n = Math.floor(x.length * r), y = new Float32Array(n);
+  for (let j = 0; j < n; j++) {
+    const t = j / r, c = Math.floor(t);
+    let s = 0;
+    for (let i = c - pol + 1; i <= c + pol; i++) {
+      if (i < 0 || i >= x.length) continue;
+      const d = Math.abs(t - i) * OS, k = d | 0; if (k >= tab.length - 1) continue;
+      const fr = d - k; s += x[i] * (tab[k] + (tab[k + 1] - tab[k]) * fr);
+    }
+    y[j] = s;
+  }
+  return y;
 }
 
 /** Pogłos Schroedera/Freeverb (8 grzebieni + 4 wszechprzepustowe) z echem od trybun; część „mokra” skalowana
@@ -249,8 +315,10 @@ function krzyk(x: Float32Array, sr: number, k: number): Float32Array {
   const env = obwiednia(x, sr, 30); let m = 0; for (const e of env) if (e > m) m = e;
   const pk = new Bq(sr, "peak", 2000, 0.9, 5 * k);
   for (let i = 0; i < x.length; i++) {
-    const gain = Math.pow(Math.max(1e-3, env[i] / (m || 1)), -0.3 * k); // kompresja ~1:1.4 przy k=1
-    x[i] = pk.p(miekko(x[i] * Math.min(3, gain) * (1 + 0.6 * k)) * 0.8);
+    // kompresja ~1:1.4 przy k=1 — tylko w mowie: poniżej 10% obwiedni wzmocnienie wraca do 1 (cisza nie jest podbijana)
+    const rel = env[i] / (m || 1), gk = Math.min(3, Math.pow(Math.max(0.1, rel), -0.3 * k));
+    const gain = 1 + (gk - 1) * Math.min(1, rel / 0.1);
+    x[i] = pk.p(miekko(x[i] * gain * (1 + 0.6 * k)) * 0.8);
   }
   return x;
 }
@@ -281,7 +349,8 @@ export function poziom(x: Float32Array, sr: number, rmsDb: number): Float32Array
 
 /** Pełny łańcuch: wyjście modelu → głos osoby (mono, ta sama częstotliwość próbkowania).
  *  `sucha` = długość bez ogona pogłosu (następna fraza może zacząć się, gdy ogon jeszcze wybrzmiewa). */
-export function przetworzGlos(x: Float32Array, sr: number, p: ParametryDsp): { pcm: Float32Array; sucha: number } {
+export function przetworzGlos(x: Float32Array, sr: number, p: ParametryDsp, srWy = sr): { pcm: Float32Array; sucha: number } {
+  x = bezDC(x.slice(), sr);
   const a = analizaF0(x, sr);
   let y: Float32Array;
   if (p.akustyka === "chor" && p.chor > 1) {
@@ -301,6 +370,7 @@ export function przetworzGlos(x: Float32Array, sr: number, p: ParametryDsp): { p
   }
   if (p.krzyk > 0.02) y = krzyk(y, sr, p.krzyk);
   y = barwa(y, sr, p);
+  y = bramka(dolnoprzepustowy(bezDC(y, sr), sr, 9500), sr); // sucha mowa: cisza między słowami = cyfrowa cisza
   const sucha = y.length;
   switch (p.akustyka) {
     case "stadion": y = poglos(glosnik(y, sr, 1.2), sr, 2.2, 0.35, [{ t: 0.21, g: 0.2 }, { t: 0.47, g: 0.08 }]); break; // echo od trybuny naprzeciw
@@ -309,7 +379,10 @@ export function przetworzGlos(x: Float32Array, sr: number, p: ParametryDsp): { p
     case "telefon": y = telefon(y, sr); break;
     default: break;
   }
-  return { pcm: poziom(y, sr, p.poziomDb), sucha };
+  if (p.akustyka !== "stadion" && p.akustyka !== "chor") y = bramka(y, sr, -46); // ogon studia też do zera
+  const pcm = poziom(y, sr, p.poziomDb);
+  if (srWy === sr) return { pcm, sucha };
+  return { pcm: przeprobkuj(pcm, sr, srWy), sucha: Math.round(sucha * srWy / sr) };
 }
 
 /** WAV (PCM 16 bit, mono) — do testera i diagnostyki. */

@@ -43,7 +43,7 @@ export function stylGry(z: Zawodnik | undefined): StylGry3D {
     egzekutor: (u("wyk") * 0.6 + u("bezP") * 0.4) - sr,
     destruktor: (u("odb") * 0.5 + u("kryc") * 0.3 + u("agr") * 0.2) - sr,
   };
-  let typ: TypStylu = "uniwersalny", naj = 4; // wyraźna przewaga (≥ 4 pkt), inaczej zawodnik uniwersalny
+  let typ: TypStylu = "uniwersalny", naj = 7; // wyraźna przewaga (≥ 7 pkt — ok. 1/3 zawodników bez wyrazistego stylu), inaczej uniwersalny
   for (const [k, v] of Object.entries(w) as [TypStylu, number][]) if (v > naj) { naj = v; typ = k; }
   const k01 = (v: number) => Math.max(0, Math.min(1, (v - 30) / 60));
   const dry = k01(u("dryb")), sil = k01(u("sila"));
@@ -75,7 +75,9 @@ export function charakterBramkarza(z: Zawodnik | undefined): CharakterBramkarza 
   if (!z) return { typ: "zrownowazony", etykieta: "zrównoważony", wyjscie: 9, przedpole: 0.4, komunikacja: 0.5 };
   const przed = um(z, "przed"), jeden = um(z, "jeden"), eks = um(z, "ekscen"), kom = um(z, "kom"), szyb = um(z, "szyb"), ref = um(z, "ref");
   const wych = przed * 0.35 + jeden * 0.25 + eks * 0.25 + szyb * 0.15, lin = ref * 0.6 + (100 - eks) * 0.4;
-  const typ = wych - lin > 6 ? "wychodzacy" : lin - wych > 6 ? "liniowy" : "zrownowazony";
+  // różnica względem typowego bramkarza (refleks u bramkarzy jest z natury wyższy niż ekscentryczność — średnio ok. −16 pkt)
+  const r = wych - lin + 16;
+  const typ = r > 6 ? "wychodzacy" : r < -6 ? "liniowy" : "zrownowazony";
   const wyjscie = typ === "wychodzacy" ? 14 + (eks / 100) * 8 : typ === "liniowy" ? 5 : 9;
   return { typ, etykieta: typ === "wychodzacy" ? "wychodzący (gra na przedpolu)" : typ === "liniowy" ? "bramkarz z linii" : "zrównoważony",
     wyjscie, przedpole: Math.max(0, Math.min(1, (przed - 35) / 55)), komunikacja: Math.max(0, Math.min(1, (kom - 30) / 60)) };

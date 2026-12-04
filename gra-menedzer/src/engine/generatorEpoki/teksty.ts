@@ -86,7 +86,7 @@ export function tekstEpoki(s: StanGry, w: WpisKroniki): TekstWpisu {
       ikona = "🏷";
       if (d.e === "sponsorKlubu") {
         nag = los.z([`${A} zmienia nazwę: teraz ${K}`, `Sponsor tytularny w nazwie: ${K}`, `${C} sponsorem tytularnym. Klub gra jako ${K}`]);
-        lead = `Firma ${C} (${los.z(["branża budowlana", "transport", "przetwórstwo rolne", "instalacje", "handel hurtowy", "usługi komunalne"])}) została sponsorem tytularnym — umowa na ${odm(d.l ?? 2, "sezon", "sezony", "sezonów")}. Herb i barwy bez zmian, zmienia się nazwa w rozgrywkach: ${K}.`;
+        lead = `Firma ${C} (${los.z(["branża budowlana", "transport", "przetwórstwo rolne", "instalacje", "handel hurtowy", "usługi komunalne"])}) została sponsorem tytularnym — umowa na ${odm(Number(d.l ?? 2), "sezon", "sezony", "sezonów")}. Herb i barwy bez zmian, zmienia się nazwa w rozgrywkach: ${K}.`;
       } else if (d.e === "koniecSponsoraKlubu") {
         nag = los.z([`Powrót do starej nazwy: ${K}`, `${K} — bez sponsora w nazwie`, `Koniec umowy, ${K} wraca do korzeni`]);
         lead = `Wygasła umowa sponsora tytularnego. Klub, który grał jako ${A}, wraca do nazwy ${K}.`;

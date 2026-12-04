@@ -668,6 +668,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     const bW = 10 + Math.floor(dP() * 10), bD = 6 + Math.floor(dP() * 4), pietro = klub.poziom <= 6 && dP() < 0.3, bH = pietro ? 6.6 : 3.6 + dP() * 0.8;
     const bx = (dP() < 0.5 ? -1 : 1) * (DL / 2 + 2 - bW / 2 + dP() * 6), bz = Math.min(zS - bD / 2 - 2, SZ / 2 + 8 + bD / 2);
     if (klub.poziom < 8 || dP() < 0.45) { // w klasie A/B często same kontenery (detale stadionu)
+    grupa.userData.budynekKlubowy = { x: bx, z: bz, w: bW, d: bD, h: bH }; // zwiedzanie stadionu (zwiedzanie/ujecia.ts): ujęcie „Budynek klubowy”
     g.box(bx, bH / 2, bz, bW, bH, bD, mur);
     if (dP() < 0.5) g.box(bx, bH + 0.15, bz, bW + 0.6, 0.3, bD + 0.6, dachK);
     else { const hD = bD * 0.35; g.quad([bx - bW / 2 - 0.3, bH, bz - bD / 2 - 0.3], [bx + bW / 2 + 0.3, bH, bz - bD / 2 - 0.3], [bx + bW / 2 + 0.3, bH + hD, bz], [bx - bW / 2 - 0.3, bH + hD, bz], dachK);

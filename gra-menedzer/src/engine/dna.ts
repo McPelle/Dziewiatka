@@ -62,7 +62,10 @@ export interface ProfilWygladu {
 
 /** Pełny profil wyglądu i zachowania z DNA (stały dla osoby; wiek zmienia go tylko poprzez starzenie w rendererach). */
 /** Płeć z imienia (polskie i częste zagraniczne): żeńskie zwykle kończą się na „-a” (wyjątki: Kuba, Barnaba, Luca, Nikola…). */
-const MESKIE_NA_A = new Set(["kuba", "barnaba", "bonawentura", "kosma", "jarema", "zawisza", "luca", "luka", "andrea", "nikola", "joshua", "ilja", "ilia", "mustafa", "musa", "sasa", "nemanja", "isa", "juma", "mika", "jona", "kostya", "dima", "misha", "sasha", "vanja", "nikita"]);
+const MESKIE_NA_A = new Set(["kuba", "barnaba", "bonawentura", "kosma", "jarema", "zawisza", "luca", "luka", "andrea", "nikola", "joshua", "ilja", "ilia", "mustafa", "musa", "sasa", "nemanja", "isa", "juma", "mika", "jona", "kostya", "dima", "misha", "sasha", "vanja", "nikita",
+  // imiona męskie na -a spoza Polski (Afryka Zach., świat arabski, Bałkany, Włochy, Japonia, Węgry) — były piłkarz-trener nie może „zmienić płci” po karierze
+  "ibrahima", "moussa", "issa", "aboubacar", "hamza", "mirza", "ilija", "andrija", "elia", "nicola", "gianluca", "attila", "honza", "jirka", "akira",
+  "kenta", "yuta", "shota", "sota", "kota", "ryota", "takuya", "tetsuya", "kazuya", "naoya", "tatsuya", "yuya", "kuya", "seydina", "ansumana", "lamina", "aliyu"]);
 const ZENSKIE_INNE = new Set(["inez", "ines", "ingrid", "carmen", "miriam", "noemi", "beatrycze", "rut", "nicole", "michelle", "agnes", "doris", "karin", "kim", "elif", "lili", "abigail"]);
 export function plecZImienia(imie: string): "M" | "K" {
   const n = (imie || "").trim().split(/\s+/)[0].toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");

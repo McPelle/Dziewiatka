@@ -14,7 +14,7 @@ export function komunikatNaszywek(s: StanGry): string | null {
   if (stary == null || stary === nm.klucz) return null;
   const glowna = nm.naszywki.find((n) => n.miejsce === "rekawPrawy");
   const sl = nm.naszywki.find((n) => n.miejsce === "sliniak");
-  const t = `🧵 Nowe naszywki ligowe na koszulkach: ${nm.rozgrywki.nazwa} — ${glowna ? `na prawym rękawie: ${glowna.nazwa}` : "prawy rękaw bez naszywki ligi"}${sl ? `; pod kołnierzykiem: ${sl.nazwa.replace(/^Śliniak — /, "logo ")}` : ""}. Magazynier przyszywa komplety przed pierwszą kolejką.`;
+  const t = `🧵 Nowe naszywki ligowe na koszulkach: ${nm.rozgrywki.nazwa} — ${glowna ? `na prawym rękawie: ${glowna.nazwa}` : "prawy rękaw bez naszywki ligi"}${sl ? `; pod kołnierzykiem: ${sl.nazwa.replace(/^Śliniak — /, "logo ")}` : ""}. Magazynier przyszywa komplety przed pierwszą kolejką.`.replace(/(?<!\.)\.\.(?!\.)/g, ".");
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t });
   return t;
 }

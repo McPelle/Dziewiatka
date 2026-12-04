@@ -14,6 +14,7 @@ import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { dec } from "./format";
 import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { WyborRegionu } from "./WyborRegionu";
+import { SzybkiMeczReprezentacji } from "./SzybkiMeczReprezentacji";
 
 export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
   // świat gry per region (podokręg) — prawdziwe kluby od Ekstraklasy po B-klasę z oryginalnymi herbami; tworzony na żądanie
@@ -30,6 +31,7 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
   const [puchar, setPuchar] = useState(false);
   const [gram, setGram] = useState<[string, string] | null>(null);
   const [wynik, setWynik] = useState<MeczLive | null>(null);
+  const [rodzaj, setRodzaj] = useState<"kluby" | "kadry">("kluby"); // kluby albo reprezentacje
   const kluby = useMemo(() => {
     const f = szukaj.trim().toLowerCase();
     const wszystkie = f ? Object.values(s.kluby).filter((k) => k.nazwa.toLowerCase().includes(f) || k.miasto.toLowerCase().includes(f)) : (s.ligi[liga]?.kluby ?? []).map((id) => s.kluby[id]);
@@ -63,6 +65,10 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
         <View style={{ flexDirection: "row", marginBottom: 10 }}><PrzyciskWstecz onPress={onWstecz} /></View>
         <Text style={[st.tytul, { fontSize: 22, fontFamily: CZCIONKA }]}>⚡ Szybki mecz</Text>
         <Text style={st.maly}>Dowolne dwie drużyny — mecz na żywo w 3D z przedmeczem, kibicami i oprawami. Bez wpływu na karierę.</Text>
+        <View style={{ flexDirection: "row", gap: 6, marginTop: 10 }}>
+          {([["kluby", "🏟 Kluby"], ["kadry", "🌍 Reprezentacje"]] as const).map(([r, n]) => <Pressable key={r} onPress={() => setRodzaj(r)} style={[st.chip, { marginBottom: 0 }, rodzaj === r && st.chipAktywny]}><Text style={{ color: rodzaj === r ? K.naZlocie : K.tekst, fontSize: 13, fontWeight: "700" }}>{n}</Text></Pressable>)}
+        </View>
+        {rodzaj === "kadry" ? <SzybkiMeczReprezentacji s={s} /> : <>
         <View style={[st.wiersz, { gap: 8, marginTop: 12, alignItems: "center" }]}>
           <Klub id={dom} r={domR} /><Text style={[st.tytul, { fontSize: 18 }]}>vs</Text><Klub id={gosc} r={goscR} />
         </View>
@@ -83,6 +89,7 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
             <View style={{ flex: 1 }}><Text style={[st.tekst, { fontSize: 13.5 }]}>{k.nazwa}</Text><Text style={st.maly}>{k.miasto} · {nazwaLigi(s.ligi[k.poziom - 1]?.nazwa)}</Text></View>
             <Text style={{ color: K.akcent }}>{k.id === dom && domR === region ? "🏠" : k.id === gosc && goscR === region ? "🚌" : "›"}</Text>
           </Pressable>))}
+        </>}
       </ScrollView>
       {gram && gra && <MeczNaZywo s={gra} para={gram} puchar={puchar ? { nazwa: "Szybki mecz — puchar", dogrywka: true, neutralny: false } : undefined}
         onAnuluj={() => setGram(null)} onKoniec={(m) => { setGram(null); setWynik(m); }} />}

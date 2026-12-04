@@ -675,6 +675,7 @@ export interface StanGry {
   plebiscytRok?: number; // rok, za który rozstrzygnięto plebiscyt „Piłki Nożnej”
   miesiacSnapshot?: Record<string, number>; // migawka dorobku zawodników do wyboru Zawodnika Miesiąca
   pamiecTreningu?: import("./generatorTreningu/typy").PamiecTreningu; // generator treningów: ostatnie konflikty na treningu (ciągłość) i licznik wyróżnień
+  planTreningu?: import("./generatorTreningu/stan").StanTreningu; // trening klubowy: plan tygodnia, monitoring obciążeń (ACWR, wellness), plany indywidualne, mentorzy, raporty asystenta
   pamiecRozmow?: import("./generatorRozmow/pamiec").StanRozmow; // pamięć rozmów: obietnice, pochwały, awantury, echa w szatni i prasie, kształty rozmów (unikalność)
   kapitan: string | null; // id kapitana
   kapitanowie?: Record<string, string[]>; // hierarchia kapitanów KAŻDEGO klubu: [kapitan, wicekapitan, 3. kapitan] (engine/kapitanowie; klub gracza: [0] = s.kapitan)

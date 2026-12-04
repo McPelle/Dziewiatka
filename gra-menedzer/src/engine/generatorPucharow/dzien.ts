@@ -95,7 +95,7 @@ export function pucharyKrajuDzien(s: StanGry, dzis: Date) {
     if (!juz) { zapis.zpn[w.kod] = { zw: w.zwyciezca.nazwa, ...(w.finalista ? { fin: w.finalista.nazwa } : {}) };
       if (w.kod !== mojKod && (dataF > od || koncowka)) finaly.push(`${ZPN[w.kod as KodZpn].woj}: ${w.zwyciezca.nazwa}${ost.mecze[0] && !ost.mecze[0].zKariery ? `, w finale ${tekstWyniku(ost.mecze[0], ost.mecze[0].zwyciezca === ost.mecze[0].dom.klucz ? "dom" : "gosc")}` : ""}`); }
   }
-  if (finaly.length) nowe.push(`🏆 Finały Pucharu Polski na szczeblu ZPN — zdobywcy (zagrają w I rundzie STS PP ${r + 1}/${String((r + 2) % 100).padStart(2, "0")}, premia PZPN 50 tys. zł): ${finaly.join(" · ")}.`);
+  if (finaly.length) nowe.push(`🏆 Finały Pucharu Polski na szczeblu ZPN — zdobywcy (zagrają w I rundzie STS PP ${r + 1}/${String((r + 2) % 100).padStart(2, "0")}, premia PZPN 50 tys. zł): ${finaly.join(" · ").replace(/\.$/, "")}.`);
   // STS PP: rundy rozstrzygnięte w (od, dziś]
   for (const roz of [sp.sts, sp.superpuchar, ...sp.superpucharyRegionalne]) for (const runda of roz.rundy) {
     const dataR = runda.daty?.[runda.daty.length - 1] ?? runda.data; if (!dataR || dataR <= od || dataR > d) continue;

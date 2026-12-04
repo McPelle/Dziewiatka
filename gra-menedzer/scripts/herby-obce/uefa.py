@@ -132,7 +132,21 @@ def main():
             wyb = None  # skrót bez kraju — niepewne
         if wyb:
             R[n] = {"id": wyb, "uefa": K[wyb]["n"], "kraj": K[wyb]["kraj"]}; stat["dopasowane"] += 1
-    log(f"[uefa] dopasowane nazwy: {stat['dopasowane']} / {len(N)}")
+    # nazwy rozstrzygnięte przez Wikipedię (pobierz.py: artykuł klubu → Q) — etykiety klubu w Wikidanych ↔ nazwy UEFA w tym samym kraju
+    RW = wczytaj("rozw.json"); E = wczytaj("encje.json"); KR = wczytaj("kraje.json")
+    for n, r in RW.items():
+        if n in R or not r.get("q") or r["q"] not in E:
+            continue
+        e = E[r["q"]]
+        kraje = set()
+        for q in e.get("p17", []):
+            kraje |= set(KR.get(q, []))
+        if "Q145" in e.get("p17", []): kraje |= {"ENG", "SCO", "WAL", "NIR"}
+        etk = {zloz(x) for x in e.get("et", [])} | {zloz(r.get("tytul") or "")}
+        ids = {i for x in etk if x for i in poNazwie.get(x, []) if (K[i].get("kraj") or "") in kraje}
+        if len(ids) == 1:
+            i = ids.pop(); R[n] = {"id": i, "uefa": K[i]["n"], "kraj": K[i]["kraj"], "przez": r["q"]}; stat["przez Wikidane"] += 1
+    log(f"[uefa] dopasowane nazwy: {len(R)} / {len(N)} (w tym przez Wikidane {stat['przez Wikidane']})")
     # obrazy
     ids = sorted({r["id"] for r in R.values()})
     hashe = collections.Counter()

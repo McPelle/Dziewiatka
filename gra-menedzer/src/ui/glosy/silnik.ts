@@ -68,7 +68,8 @@ function zapewnijWorker(m: ZapisanyManifest): Worker {
   worker = new Worker(url);
   worker.onmessage = (e: MessageEvent) => odbierz(e.data as ZWorkeraGlosu);
   worker.onerror = () => { zglosAwarie(); };
-  wyslij({ typ: "start", baza: bazaGlosow(), cache: CACHE_GLOSOW, pliki: m.pliki });
+  // worker oddaje dźwięk od razu w częstotliwości AudioContext (własne przepróbkowanie sinc; Safari robi to liniowo → syk)
+  wyslij({ typ: "start", baza: bazaGlosow(), cache: CACHE_GLOSOW, pliki: m.pliki, sr: kontekstAudio()?.sampleRate });
   return worker;
 }
 const wyslij = (m: DoWorkeraGlosu) => worker?.postMessage(m);
@@ -131,7 +132,7 @@ function zapamietaj(k: string, f: Fraza[]) {
   const sek = f.reduce((s, x) => s + x.buf.duration, 0);
   if (sek > 20) return; // długie wypowiedzi (konferencje) rzadko się powtarzają
   PAMIEC.delete(k); PAMIEC.set(k, f); pamiecSek += sek;
-  while (pamiecSek > 240 && PAMIEC.size) { const [k0, f0] = PAMIEC.entries().next().value as [string, Fraza[]]; PAMIEC.delete(k0); pamiecSek -= f0.reduce((s, x) => s + x.buf.duration, 0); } // ~240 s ≈ 21 MB
+  while (pamiecSek > 150 && PAMIEC.size) { const [k0, f0] = PAMIEC.entries().next().value as [string, Fraza[]]; PAMIEC.delete(k0); pamiecSek -= f0.reduce((s, x) => s + x.buf.duration, 0); } // ~150 s ≈ 29 MB przy 48 kHz
 }
 const kluczWypowiedzi = (tekst: string, w: Wypowiedz) => `${w.model}|${w.skale.map((x) => x.toFixed(3)).join(",")}|${JSON.stringify(w.dsp)}|${JSON.stringify(w.wymowa)}|${tekst}`;
 

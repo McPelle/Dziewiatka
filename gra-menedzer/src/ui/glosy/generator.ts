@@ -86,7 +86,7 @@ export function profilGlosu(rola: RolaGlosu, o: OpcjeOsoby = {}): ProfilGlosu {
     f0, formant,
     tempo: zakres(Math.exp(g() * 0.07) * (1 - 0.06 * stary + 0.03 * mlody), 0.8, 1.25),
     rytm: zakres(0.45 + g() * 0.15, 0.15, 0.9),
-    ekspresja: zakres(0.55 + g() * 0.08, 0.35, 0.75),
+    ekspresja: zakres(0.5 + g() * 0.06, 0.35, 0.62), // noise_scale: umiarkowanie (żywo, bez „chropowatości” modelu)
     intonacja: zakres(Math.exp(g() * 0.18), 0.65, 1.5),
     jitter: 0.004 + 0.008 * stary + chrypkaBaza * 0.006,
     shimmer: 0.03 + 0.06 * stary + chrypkaBaza * 0.05,
@@ -174,7 +174,7 @@ export function parametryWypowiedzi(p: ProfilGlosu, rola: RolaGlosu, e: Emocje =
   const pobudz = Math.max(0, em);
   switch (rola) {
     case "komentator": // dynamiczny: szybciej, szerzej melodycznie; przy golu krzyk i przeciągnięcie
-      tempo *= 1.07 + pobudz * 0.12; intonacja *= 1.25 + pobudz * 0.55; ekspresja = Math.min(0.8, ekspresja + 0.08 + pobudz * 0.1);
+      tempo *= 1.07 + pobudz * 0.12; intonacja *= 1.25 + pobudz * 0.55; ekspresja = Math.min(0.68, ekspresja + 0.06 + pobudz * 0.08);
       f0 *= 1 + pobudz * 0.32; krzyk = pobudz > 0.5 ? (pobudz - 0.4) * 1.1 : 0; przeciaganie = pobudz > 0.85 ? 0.6 : 0; akustyka = "studio"; poziomDb = -18 + pobudz * 3; break;
     case "spiker": // stadionowy: wolno, dobitnie, nagłośnienie i pogłos trybun
       tempo *= 0.9; intonacja *= 1.1; f0 *= 1.06 + pobudz * 0.1; krzyk = 0.15 + pobudz * 0.2; przeciaganie = 0.2 + pobudz * 0.3; akustyka = "stadion"; poziomDb = -17; break;
@@ -195,7 +195,8 @@ export function parametryWypowiedzi(p: ProfilGlosu, rola: RolaGlosu, e: Emocje =
   if (ak === "slaski" || ak === "kresowy" || ak === "kaszubski") tempo *= ak === "kresowy" ? 0.95 : 0.97;
   const dsp: ParametryDsp = {
     ton: f0 / F0_MODELU[p.model], formant: p.formant, intonacja: zakres(intonacja, 0.4, 2.2),
-    jitter: p.jitter, shimmer: p.shimmer, drzenie: p.drzenie,
+    // chrypka bez szumu: szorstkość z nieregularności okresów (jitter) i amplitudy (shimmer)
+    jitter: p.jitter + 0.004 * p.chrypka, shimmer: p.shimmer + 0.04 * p.chrypka, drzenie: p.drzenie,
     chrypka: zakres(p.chrypka + krzyk * 0.1, 0, krzyk > 0.3 ? 0.55 : 0.9), oddech: p.oddech, nosowosc: p.nosowosc,
     cialo: p.cialo, jasnosc: p.jasnosc + krzyk * 1.5, obecnosc: p.obecnosc,
     melodia: ak === "slaski" ? "slaska" : ak === "kresowy" ? "kresowa" : ak === "podhalanski" ? "podhalanska" : ak === "kaszubski" ? "kaszubska" : "brak",

@@ -1,0 +1,48 @@
+// Przygotowanie do meczu z tygodnia treningowego → mnożniki w silniku meczu (mecz.ts): przećwiczone stałe fragmenty
+// (rożne, wolne, obrona SFG), przygotowanie pod rywala (wideo, gra 11 na 11 pod jego ustawienie) i świeżość
+// wyjściowej jedenastki (wellness, ACWR — przetrenowani grają słabiej). Moduł CZYSTY (tylko stan) — bez cykli importów.
+// Punkt odniesienia = typowy tydzień szczebla (domyślny mikrocykl sztabu daje ≈ 1,00): więcej pracy → lekka przewaga,
+// zaniedbanie → lekka strata. Zakres celowo wąski (±3–4%) — trening nie wygrywa meczów sam.
+import type { StanGry } from "../types";
+import { acwr, stanTreninguOdczyt } from "./stan";
+
+/** Typowe minuty tygodnia wg szczebla (domyślny mikrocykl — scripts/trening/balans.ts). */
+export function bazaPrzygotowania(poziom: number): { sfg: number; rywal: number } {
+  return poziom <= 3 ? { sfg: 40, rywal: 40 } : poziom <= 5 ? { sfg: 30, rywal: 25 } : { sfg: 15, rywal: 3 };
+}
+
+export interface Przygotowanie { atak: number; obrona: number; sfg: number; opis: string[] }
+const klamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+
+/** Mnożniki meczowe Twojej drużyny (atak: × szansa gola; obrona: × szansa gola rywala; sfg: skuteczność SFG). */
+export function przygotowanieMeczu(s: StanGry): Przygotowanie {
+  const st = stanTreninguOdczyt(s);
+  const neutral: Przygotowanie = { atak: 1, obrona: 1, sfg: 1, opis: [] };
+  if (!st || !st.tydz.sesje) return neutral;
+  const poz = s.kluby[s.mojKlub]?.poziom ?? 9;
+  const b = bazaPrzygotowania(poz);
+  const t = st.tydz;
+  const opis: string[] = [];
+  const sfgF = klamp((t.sfg - b.sfg) / (b.sfg + 30), -0.6, 1);
+  const rywF = klamp((t.rywal - b.rywal) / (b.rywal + 30), -0.5, 1);
+  // świeżość wyjściowej jedenastki
+  const xi = (s.taktyka?.sklad ?? []).filter((id) => st.obc[id]);
+  let sw = 0;
+  if (xi.length) {
+    const w = xi.reduce((a, id) => a + st.obc[id].w, 0) / xi.length;
+    const prz = xi.filter((id) => acwr(st.obc[id]) > 1.5).length / xi.length;
+    sw = klamp((w - 70) / 30 * 0.01 - prz * 0.04, -0.03, 0.012);
+    if (prz >= 0.25) opis.push("część podstawowej jedenastki jest przeciążona");
+    else if (w >= 78) opis.push("zawodnicy świeży i wypoczęci");
+  }
+  if (sfgF >= 0.4) opis.push("stałe fragmenty dobrze przećwiczone"); else if (sfgF <= -0.4) opis.push("mało czasu na stałe fragmenty");
+  if (rywF >= 0.4) opis.push("drużyna dobrze przygotowana pod rywala"); else if (rywF <= -0.4 && poz <= 5) opis.push("słabe rozpoznanie rywala");
+  const atak = klamp(1 + 0.012 * sfgF + 0.006 * rywF + sw, 0.95, 1.04);
+  const obrona = klamp(1 - 0.008 * sfgF - 0.015 * rywF - sw * 0.8, 0.96, 1.05);
+  return { atak, obrona, sfg: klamp(1 + 0.15 * sfgF, 0.9, 1.15), opis };
+}
+
+/** Skuteczność stałych fragmentów (mnożnik szansy gola z rożnego/wolnego) — hak dla silnika meczu na żywo i realizmu. */
+export function skutecznoscSfg(s: StanGry, klubId: string): number {
+  return klubId === s.mojKlub ? przygotowanieMeczu(s).sfg : 1;
+}

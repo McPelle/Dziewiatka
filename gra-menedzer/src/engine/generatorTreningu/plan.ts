@@ -14,6 +14,8 @@ import { obecnosc } from "./frekwencja";
 import { czy, losZ, wazone, wez, type Los } from "./los";
 import { ciemnoO, miejsca, pogodaDnia, stanBoiska } from "./pogodaDnia";
 import type { Blok, DzienTreningu, Miejsce, Nieobecnosc, PogodaDnia, Sesja, Spoznienie, StanBoiska, Szczebel, TypSesji } from "./typy";
+import { etykietaMd, jednostkaDnia, SZABLON, type WyborDnia } from "./metodyka";
+import { stanTreninguOdczyt } from "./stan";
 
 export const szczebelPoziomu = (poziom: number): Szczebel => (poziom <= 3 ? "pro" : poziom <= 5 ? "polpro" : "amator");
 
@@ -151,37 +153,42 @@ function rywal(s: StanGry): string | undefined {
 }
 
 /** Wybór rodziny z wagami: zgodność z fazą mikrocyklu i fokusem tygodnia, bez powtórek w sesji. */
-function wybierzRodzine(p: KtxCw, tagi: Tag[], fokus: Trening, uzyte: Set<string>, filtr: (r: Rodzina) => boolean, wagaFokus = 3): Rodzina | null {
+function wybierzRodzine(p: KtxCw, tagi: Tag[], fokus: Trening, uzyte: Set<string>, filtr: (r: Rodzina) => boolean, wagaFokus = 3, pref: string[] = []): Rodzina | null {
   const pula = pasujace(p, (r) => !uzyte.has(r.id) && filtr(r));
   if (!pula.length) return null;
-  const rod = wazone(p.r, pula, (r) => (r.tagi.some((t) => tagi.includes(t)) ? 2.5 : 0.35) * (r.fokus.includes(fokus) ? wagaFokus : 1));
+  const rod = wazone(p.r, pula, (r) => (r.tagi.some((t) => tagi.includes(t)) ? 2.5 : 0.35) * (r.fokus.includes(fokus) ? wagaFokus : 1) * (pref.includes(r.id) ? 5 : 1));
   uzyte.add(rod.id);
   return rod;
 }
 
 /** Bloki jednej sesji boiskowej. */
-function sesjaBoiskowa(p: KtxCw, tagi: Tag[], fokus: Trening, sz: Szczebel, dlugosc: number, glowna: boolean): Blok[] {
+function sesjaBoiskowa(p: KtxCw, tagi: Tag[], fokus: Trening, sz: Szczebel, dlugosc: number, glowna: boolean, pref: string[] = []): Blok[] {
   const uzyte = new Set<string>();
   const bloki: Blok[] = [];
   const lekki = tagi.includes("lekki") || tagi.includes("regen");
   const zimno = p.pogoda.temp <= 3;
   // 1) rozgrzewka (dłuższa w zimnie)
-  const rozg = wybierzRodzine(p, tagi, fokus, uzyte, (r) => r.kat === "rozgrzewka", 1.5);
+  const rozg = wybierzRodzine(p, tagi, fokus, uzyte, (r) => r.kat === "rozgrzewka", 1.5, pref);
   if (rozg) bloki.push(zbudujBlok(rozg, p, zimno ? 1.25 : 1));
   // 2) część główna — blok fazy mikrocyklu
   const katFazy = (r: Rodzina) => !["rozgrzewka", "wyciszenie", "bramkarze", "silownia", "odnowa", "wideo", "prewencja"].includes(r.kat) && r.id !== "gierka_konc";
-  const naFaze = wybierzRodzine(p, tagi, fokus, uzyte, (r) => katFazy(r) && r.tagi.some((t) => tagi.includes(t)), 1.4);
+  const naFaze = wybierzRodzine(p, tagi, fokus, uzyte, (r) => katFazy(r) && (r.tagi.some((t) => tagi.includes(t)) || pref.includes(r.id)), 1.4, pref);
   if (naFaze) bloki.push(zbudujBlok(naFaze, p, lekki ? 0.8 : 1));
   // 3) blok fokusu tygodnia
-  const naFokus = wybierzRodzine(p, tagi, fokus, uzyte, (r) => katFazy(r) && (r.fokus.includes(fokus) || !lekki), 4);
+  const naFokus = wybierzRodzine(p, tagi, fokus, uzyte, (r) => katFazy(r) && (r.fokus.includes(fokus) || !lekki), 4, pref);
   if (naFokus && (glowna || !lekki)) bloki.push(zbudujBlok(naFokus, p, lekki ? 0.7 : 1));
   // 4) trzeci blok u zawodowców w długiej sesji / SFG przed meczem
   if ((sz !== "amator" && dlugosc >= 85 && !lekki) || tagi.includes("sfg")) {
-    const b3 = wybierzRodzine(p, tagi, fokus, uzyte, (r) => katFazy(r) && (tagi.includes("sfg") ? r.kat === "sfg" : true), 2);
+    const b3 = wybierzRodzine(p, tagi, fokus, uzyte, (r) => katFazy(r) && (tagi.includes("sfg") ? r.kat === "sfg" : true), 2, pref);
     if (b3) bloki.push(zbudujBlok(b3, p, 0.9));
   }
   // 5) bramkarze — osobno (z trenerem bramkarzy) albo z asystentem
-  if (p.br > 0 && !tagi.includes("regen")) bloki.push(zbudujBlok(RODZINA.br_interwencje, p, lekki ? 0.7 : 1, "bramkarze"));
+  if (p.br > 0 && !tagi.includes("regen")) {
+    // trening bramkarzy: osobne jednostki (refleks, przedpole, gra nogami, 1 na 1) — rotacja wg dnia i fazy mikrocyklu
+    const brRod = pasujace(p, (r) => r.kat === "bramkarze");
+    const rodBr = brRod.length ? wazone(p.r, brRod, (r) => (r.id === "br_interwencje" ? 1.6 : 1) * (r.tagi.some((t) => tagi.includes(t)) ? 1.5 : 0.6) * (pref.includes(r.id) ? 3 : 1)) : RODZINA.br_interwencje;
+    bloki.push(zbudujBlok(rodBr, p, lekki ? 0.7 : 1, "bramkarze"));
+  }
   // 6) koniec: amatorzy kochają gierkę; zawodowcy wyciszenie
   if ((sz === "amator" || (sz === "polpro" && czy(p.r, 0.5))) && p.n >= 6 && !uzyte.has("male_gry") && !uzyte.has("duze_gry") && !uzyte.has("futsal") && p.gdzie !== "sala") bloki.push(zbudujBlok(RODZINA.gierka_konc, p));
   else if (p.gdzie === "sala" && !uzyte.has("futsal") && p.n >= 6) bloki.push(zbudujBlok(RODZINA.futsal, p, 0.8));
@@ -213,9 +220,16 @@ export function generujDzien(s: StanGry, d: Dzien, tydzien: Dzien[], o: OpcjeDni
   const fokus: Trening = (d.akt?.rodzaj === "trening" && d.akt.fokus) || s.trening;
   const intens: Intensywnosc = (d.akt?.rodzaj === "trening" && d.akt.intens) || s.treningIntensywnosc || "normalny";
   const { md, mdPo } = slot ?? odlegloscOdMeczu(tydzien, d.idx);
-  const f = o.przygotowania
+  let f: { opis: string; tagi: Tag[] } = o.przygotowania
     ? { opis: o.oboz ? `obóz przygotowawczy (${o.oboz}) — dwa treningi dziennie` : sz === "amator" ? "okres przygotowawczy — kondycja, siła i gierki" : `okres przygotowawczy — ${d.data.getDate() % 2 ? "wytrzymałość i duże gry" : "siła, szybkość i małe gry"}`, tagi: (d.data.getDate() % 2 ? ["wytrz", "takt"] : ["sila", "szybk"]) as Tag[] }
     : faza(md, mdPo, sz, nrSesji, ileSesjiTyg);
+  // plan tygodnia trenera (szablon / własne jednostki dni / mezocykl) — engine/generatorTreningu/metodyka.ts
+  const wyb: WyborDnia | null = o.przygotowania ? null : jednostkaDnia(s, d, tydzien, md, mdPo, sz, nrSesji, ileSesjiTyg);
+  const stT = stanTreninguOdczyt(s);
+  if (wyb && wyb.j.kod !== "auto" && wyb.j.kod !== "wolne") f = { opis: `${etykietaMd(md, mdPo)} · ${wyb.j.nazwa.toLowerCase()} (${wyb.zrodlo === "plan" ? "Twój plan" : wyb.zrodlo === "auto" ? `auto-plan asystenta: ${SZABLON[wyb.szablon].nazwa.toLowerCase()}` : SZABLON[wyb.szablon].nazwa.toLowerCase()})${wyb.mezo ? ` · mezocykl: ${wyb.mezo}` : ""}`, tagi: wyb.j.tagi.length ? wyb.j.tagi : f.tagi };
+  else if (wyb?.mezo) f = { ...f, opis: `${f.opis} · mezocykl: ${wyb.mezo}` };
+  const pref = [...(wyb?.j.pref ?? []), ...(stT?.prewencja ? ["fifa11"] : [])];
+  const objetosc = wyb ? Math.max(0.5, wyb.objetosc || 1) : 1;
   const godz = godzinaGlowna(k.poziom, d.data, r);
   const wieczor = godz >= 17;
   const pog = pogodaDnia(k.miasto, d.data, k.woj, wieczor);
@@ -227,7 +241,11 @@ export function generujDzien(s: StanGry, d: Dzien, tydzien: Dzien[], o: OpcjeDni
     const e = etapUrazu(s, z);
     rehabilitacja.push(e ? `${z.nazwisko} (${z.uraz!.typ}) — ${e.etap === "leczenie" ? "leczenie i zabiegi u fizjoterapeuty" : e.etap === "trening indywidualny" ? "trening indywidualny obok grupy" : "już ćwiczy z drużyną, bez kontaktu"}${e.dni > 0 ? `, wraca za ok. ${e.dni} ${e.dni === 1 ? "dzień" : "dni"}` : ""}` : `${z.nazwisko} — uraz (${z.kontuzja} kol.)`);
   }
-  const baza: DzienTreningu = { klucz, szczebel: sz, md, mdPo, faza: f.opis, pogoda: pog, boisko, ciemno: false, fokus, intens, sesje: [], obecni: [], nieobecni: [], spoznieni: [], rehabilitacja, sredniaObecnosc: 1, udzial: slot?.udzial ?? 0, uwagi };
+  const baza: DzienTreningu = { klucz, szczebel: sz, md, mdPo, jednostka: wyb?.j.kod, faza: f.opis, pogoda: pog, boisko, ciemno: false, fokus, intens, sesje: [], obecni: [], nieobecni: [], spoznieni: [], rehabilitacja, sredniaObecnosc: 1, udzial: slot?.udzial ?? 0, uwagi };
+  if (wyb?.j.kod === "wolne" && !o.wymus && !o.live) {
+    baza.brakZajec = sz === "amator" ? "Trener dał wolne — dziś bez treningu." : "Dzień wolny wg planu trenera — zawodnicy odpoczywają (indywidualnie tylko rozruch i rozciąganie).";
+    return baza;
+  }
   if ((!slot || !slot.boisko) && !o.wymus) {
     const nast = sloty.find((x) => x.boisko && x.idx > d.idx);
     const DNI = ["poniedziałek", "wtorek", "środę", "czwartek", "piątek", "sobotę", "niedzielę"];
@@ -270,24 +288,30 @@ export function generujDzien(s: StanGry, d: Dzien, tydzien: Dzien[], o: OpcjeDni
     const min = bloki.filter((b) => b.grupa !== "bramkarze").reduce((a, b) => a + b.min, 0);
     sesje.push({ pora: pora(h), godz: fmtGodz(h), typ, miejsce: m, bloki, min, obc: obcSesji(bloki), udzial: waga, ryzyko });
   };
-  const dl = (glowna: boolean) => (f.tagi.includes("lekki") ? (sz === "amator" ? 75 : 60) : sz === "pro" ? (glowna ? 90 : 70) : sz === "polpro" ? 90 : 90);
+  const dl = (glowna: boolean) => Math.round((f.tagi.includes("lekki") ? (sz === "amator" ? 75 : 60) : sz === "pro" ? (glowna ? 90 : 70) : sz === "polpro" ? 90 : 90) * objetosc);
   // wideo przed zajęciami (zawodowcy: sala odpraw; III–IV liga: szatnia)
-  if (slot.wideo) {
-    const rod = RODZINA[slot.wideo === "rywal" ? "wideo_rywal" : "wideo_mecz"];
+  const wideo = slot.wideo ?? (wyb?.j.kod === "rywal" ? "rywal" : null);
+  if (wideo) {
+    const rod = RODZINA[wideo === "rywal" ? "wideo_rywal" : "wideo_mecz"];
     const bl = [zbudujBlok(rod, ktx("wideo", M.wideo, losZ(klucz, "wideo")), sz === "pro" ? 1 : 0.7)];
     dodaj("wideo", godzGl - (sz === "pro" ? 1 : 0.5), M.wideo, bl, 0, 0);
+  }
+  // trening mentalny: jednostka „mentalny” albo współpraca z psychologiem sportowym (raz w tygodniu, MD-3/MD-4)
+  if (wyb?.j.kod === "mentalny" || (stT?.psycholog && (md === 3 || (md == null && d.idx === 2)))) {
+    const bl = [zbudujBlok(RODZINA.trening_mentalny, ktx("wideo", M.wideo, losZ(klucz, "mental")), sz === "pro" ? 1 : 0.8)];
+    dodaj("wideo", godzGl - (wideo ? 1.5 : 0.75) - (sz === "pro" ? 0.5 : 0), M.wideo, bl, 0, 0);
   }
   if (slot.boisko >= 2 && slot.silownia) {
     // dzień siły: rano siłownia (+ prewencja), po południu boisko — małe gry
     const pS = ktx("silownia", M.silownia, losZ(klucz, "silownia"));
     dodaj("silownia", godzGl - 0.5, M.silownia, [zbudujBlok(RODZINA.prewencja, pS), zbudujBlok(RODZINA.silownia, pS)], 0.4, 0.35);
-    dodaj("boisko", 16, miejsceGl.m, sesjaBoiskowa(ktx(miejsceGl.gdzie, miejsceGl.m, losZ(klucz, "b2")), f.tagi, fokus, sz, dl(true), true), 1, 1);
+    dodaj("boisko", 16, miejsceGl.m, sesjaBoiskowa(ktx(miejsceGl.gdzie, miejsceGl.m, losZ(klucz, "b2")), f.tagi, fokus, sz, dl(true), true, pref), 1, 1);
   } else if (slot.boisko >= 2) {
     // dwie sesje boiskowe: rano technika/taktyka, po południu gra
-    dodaj("boisko", godzGl, miejsceGl.m, sesjaBoiskowa(ktx(miejsceGl.gdzie, miejsceGl.m, losZ(klucz, "b1")), ["tech", "takt"], fokus, sz, 70, false), 1, 0.8);
-    dodaj("boisko", 16, miejsceGl.m, sesjaBoiskowa(ktx(miejsceGl.gdzie, miejsceGl.m, losZ(klucz, "b2")), f.tagi, fokus, sz, dl(true), true), 1, 1);
+    dodaj("boisko", godzGl, miejsceGl.m, sesjaBoiskowa(ktx(miejsceGl.gdzie, miejsceGl.m, losZ(klucz, "b1")), ["tech", "takt"], fokus, sz, Math.round(70 * objetosc), false, pref), 1, 0.8);
+    dodaj("boisko", 16, miejsceGl.m, sesjaBoiskowa(ktx(miejsceGl.gdzie, miejsceGl.m, losZ(klucz, "b2")), f.tagi, fokus, sz, dl(true), true, pref), 1, 1);
   } else {
-    const bl = sesjaBoiskowa(ktx(miejsceGl.gdzie, miejsceGl.m, losZ(klucz, "b1")), f.tagi, fokus, sz, dl(true), true);
+    const bl = sesjaBoiskowa(ktx(miejsceGl.gdzie, miejsceGl.m, losZ(klucz, "b1")), f.tagi, fokus, sz, dl(true), true, pref);
     // III–IV liga: dzień siły — blok siłowy po zajęciach
     if (sz === "polpro" && (md ?? 0) >= 4 && poziomSztabu(s, "kondycja") > 0) bl.splice(bl.length - 1, 0, zbudujBlok(RODZINA.prewencja, ktx("sala", M.silownia, losZ(klucz, "prew")), 0.8));
     dodaj(miejsceGl.gdzie === "sala" ? "sala" : "boisko", godzGl, miejsceGl.m, bl, 1, 1);

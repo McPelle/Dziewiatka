@@ -63,7 +63,7 @@ export function Extranet({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <Text style={[st.naglowek, { marginTop: 10 }]}>🩺 Karty zawodników i badania lekarskie</Text>
       <Text style={[st.maly, { fontSize: 11 }]}>Orzeczenie lekarskie ważne 12 mies. (do 16 lat — 6 mies.). Bez ważnych badań, potwierdzenia w Extranecie lub certyfikatu ITC (zawodnik z zagranicy) nie wpiszesz zawodnika do protokołu meczowego. Badania U-23 — NFZ (bez kosztu w grze).</Text>
       <View style={[st.wiersz, { gap: 6, flexWrap: "wrap", marginTop: 5 }]}>
-        <Pressable onPress={() => akcja(zaplanujBadania(s))} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>🩺 Umów badania (wygasłe i wygasające ≤ 30 dni)</Text></Pressable>
+        <Pressable onPress={() => akcja(zaplanujBadania(s))} style={[st.przyciskMaly, { maxWidth: "100%" }]}><Text style={[st.przyciskMalyTekst, { flexShrink: 1 }]}>🩺 Umów badania (wygasłe i wygasające ≤ 30 dni)</Text></Pressable>
         {k.poziom > 3 && (
           <Pressable onPress={() => { ustawAutoBadania(s, !e.autoBadania); odswiez(); }} style={st.przyciskMaly}>
             <Text style={st.przyciskMalyTekst}>{e.autoBadania ? "✅" : "⬜"} Kierownik drużyny pilnuje terminów</Text>

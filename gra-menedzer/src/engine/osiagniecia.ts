@@ -56,6 +56,8 @@ export const OSIAGNIECIA: Osiagniecie[] = [
   { id: "rozgrzewka", nazwa: "Szatnia to świętość", opis: "Wygłoś mowę w szatni przed meczem.", ikona: "🗣", warunek: (s) => !!s.osiagnieciaFlagi?.mowa },
   { id: "budowa", nazwa: "Inwestor", opis: "Zakończ budowę na stadionie.", ikona: "🏗", warunek: (s) => (s.budowy ?? []).some((b) => b.dniMinelo >= b.dniRazem + b.opoznienie) || (s.wiadomosci ?? []).some((w) => /Odbiór|zakończon/i.test(w.tekst) && /budow/i.test(w.tekst)) },
   { id: "bogaty", nazwa: "Skarbnik", opis: "Miej na koncie klubu 1 000 000 zł.", ikona: "💰", warunek: (s) => (s.kluby[s.mojKlub]?.kasa ?? 0) >= 1_000_000 },
+  { id: "ratownik", nazwa: "Ratownik", opis: "Zalicz wyzwanie ratunkowe („Strażak” albo „Dziesięć punktów w plecy”).", ikona: "🚒", warunek: (s) => !!(s.osiagnieciaFlagi?.wyz_strazak || s.osiagnieciaFlagi?.wyz_minus10) },
+  { id: "wyzwania3", nazwa: "Człowiek do zadań specjalnych", opis: "Zalicz trzy różne wyzwania.", ikona: "🎯", warunek: (s) => Object.keys(s.osiagnieciaFlagi ?? {}).filter((k) => k.startsWith("wyz_")).length >= 3 },
   { id: "legenda", nazwa: "Legenda", opis: "Zdobądź mistrzostwo na poziomie Legendarnym.", ikona: "👑", warunek: (s) => trudnosc(s) === "legendarny" && suma(s, "tytuly") >= 1 },
 ];
 

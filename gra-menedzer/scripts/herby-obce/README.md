@@ -23,6 +23,7 @@ emblemat w barwach (lepszy emblemat niż zły herb).
 ```bash
 cd gra-menedzer
 npx tsx scripts/herby-obce/zbierz.ts                         # nazwy obcych klubów z całej gry → .dane/nazwy.json
+python3 -I scripts/herby-obce/uefa.py                        # katalog klubów pucharów uefa.com (logo 240 px z alfą) — pierwszeństwo
 python3 -I scripts/herby-obce/pobierz.py --etap strony        # artykuły kandydatów (en.wikipedia, sekcja 0, przekierowania)
 python3 -I scripts/herby-obce/pobierz.py --etap szukaj        # wyszukiwarka en/pl.wikipedii (hastemplate infoboksu klubu)
 python3 -I scripts/herby-obce/pobierz.py --etap wikidane      # Wikidane (kraj P17, P31, logo P154, etykiety) + rozstrzygnięcie
@@ -50,6 +51,16 @@ Warunki: strona ma infoboks KLUBU PIŁKARSKIEGO (nie wielosekcyjnego — „AEK 
 właściwy jest „AEK Athens F.C.”); kraj klubu (Wikidane P17) zgodny z krajem z danych gry (kod FIFA/UEFA/ISO albo polska
 nazwa kraju); wszystkie znaczące człony nazwy obecne w etykiecie/aliasie klubu; przy dwóch różnych pasujących klubach —
 pierwszeństwo klubu piłkarskiego (P31) i pierwszej drużyny, a jeśli dalej niejednoznaczne — odrzucenie.
+
+## Katalog uefa.com (uefa.py) — główne źródło dla klubów europejskich
+
+Publiczne API uefa.com (`comp.uefa.com/v2/teams?competitionId=1|14|2019&seasonYear=2005…2027`, bez klucza i logowania)
+daje kluby z oficjalnymi nazwami w kilku wariantach i kodem kraju, a logo `img.uefa.com/imgml/TP/teams/logos/240x240/{id}.png`
+jest PNG z przezroczystością. Dopasowanie tylko pewne: dokładna/luźna nazwa w tym samym kraju, nazwa krótka (≥4 znaki)
+w kraju, człony jednoznacznie w kraju, wiersz `baza.ts` (nazwa UEFA + kod kraju), albo Q klubu z Wikipedii → etykiety
+Wikidanych ↔ nazwa UEFA w kraju klubu. Logo-zaślepki (ten sam plik u ≥3 klubów) odrzucone. Herb z uefa.com ma
+pierwszeństwo w `buduj.py`; pozostałe kluby idą ścieżką Wikipedii. Wyniki: `.dane/uefa_rozw.json`, `uefa_wyciete.json`;
+źródło zapisane w `dane/zrodla.json` (wiki = "uefa.com").
 
 ## Wycięcie tła (wytnij.py — narzędzia gry)
 

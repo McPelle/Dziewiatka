@@ -1,0 +1,1166 @@
+{
+ "etykieta": "po",
+ "data": "2026-12-04T02:49:48.440Z",
+ "klubow": 5498,
+ "ligi": 413,
+ "zBledem": 12,
+ "zrodlaBarw": {
+  "dane": 5221,
+  "generowane": 267,
+  "stroje": 10
+ },
+ "bledy": {
+  "E01_liczba_pole": 0,
+  "E02_role": 0,
+  "E03_podpis_zrodlo": 0,
+  "E04_dom_barwy": 11,
+  "E04r_dom_sezon": 14,
+  "E05_wyj_kontrast": 1,
+  "E05r_wyj_prawdziwe": 5,
+  "E05b_wyj_slaby": 3,
+  "E06_duplikat_pole": 0,
+  "E07_br_liczba": 0,
+  "E07b_br_podpis": 0,
+  "E08_br_pole": 0,
+  "E09_br_duplikat": 0,
+  "E10_br_sedzia": 0,
+  "E11_real_nadpisany": 0,
+  "E12_kapitan_nie_dom": 0,
+  "E13_sponsor_marka": 0,
+  "E14_barwy_brak": 267
+ },
+ "poSzczeblu": {
+  "1": {
+   "kluby": 18,
+   "zBledem": 0
+  },
+  "2": {
+   "kluby": 18,
+   "zBledem": 0
+  },
+  "3": {
+   "kluby": 18,
+   "zBledem": 0
+  },
+  "4": {
+   "kluby": 72,
+   "zBledem": 0
+  },
+  "5": {
+   "kluby": 275,
+   "zBledem": 5
+  },
+  "6": {
+   "kluby": 682,
+   "zBledem": 4
+  },
+  "7": {
+   "kluby": 1479,
+   "zBledem": 0
+  },
+  "8": {
+   "kluby": 2131,
+   "zBledem": 3
+  },
+  "9": {
+   "kluby": 774,
+   "zBledem": 0
+  },
+  "10": {
+   "kluby": 31,
+   "zBledem": 0
+  }
+ },
+ "mecze": {
+  "mecze": 70908,
+  "kolizjaGosc": 9,
+  "poleZlewa": 0,
+  "brPole": 525,
+  "brBr": 177,
+  "sedzia": 20,
+  "przyklady": [
+   "PKO BP Ekstraklasa: Górnik Zabrze – Legia Warszawa: BR/pole",
+   "PKO BP Ekstraklasa: Górnik Zabrze – GKS Katowice: BR/BR",
+   "PKO BP Ekstraklasa: Górnik Zabrze – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Legia Warszawa – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Wisła Kraków – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Pogoń Szczecin – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Pogoń Szczecin – Śląsk Wrocław: BR/pole",
+   "PKO BP Ekstraklasa: GKS Katowice – Pogoń Szczecin: sędzia",
+   "PKO BP Ekstraklasa: GKS Katowice – Wisła Płock: BR/pole",
+   "PKO BP Ekstraklasa: GKS Katowice – Radomiak Radom: BR/pole",
+   "PKO BP Ekstraklasa: GKS Katowice – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Korona Kielce – Cracovia: BR/BR",
+   "PKO BP Ekstraklasa: Wisła Płock – Raków Częstochowa: BR/pole, BR/BR",
+   "PKO BP Ekstraklasa: Radomiak Radom – Zagłębie Lubin: BR/pole",
+   "PKO BP Ekstraklasa: Radomiak Radom – Wisła Płock: BR/BR",
+   "PKO BP Ekstraklasa: Cracovia – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Raków Częstochowa – Legia Warszawa: BR/pole",
+   "PKO BP Ekstraklasa: Raków Częstochowa – Śląsk Wrocław: BR/pole",
+   "PKO BP Ekstraklasa: Raków Częstochowa – Wieczysta Kraków: BR/pole",
+   "PKO BP Ekstraklasa: Śląsk Wrocław – Zagłębie Lubin: BR/pole",
+   "PKO BP Ekstraklasa: Śląsk Wrocław – Korona Kielce: BR/BR",
+   "PKO BP Ekstraklasa: Śląsk Wrocław – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Wieczysta Kraków – Pogoń Szczecin: BR/pole",
+   "PKO BP Ekstraklasa: Wieczysta Kraków – Radomiak Radom: BR/pole",
+   "PKO BP Ekstraklasa: Wieczysta Kraków – Raków Częstochowa: BR/pole",
+   "Betclic 1. Liga: ŁKS Łódź – Lechia Gdańsk: BR/BR",
+   "Betclic 1. Liga: Pogoń Grodzisk Mazowiecki – Chrobry Głogów: BR/pole",
+   "Betclic 1. Liga: Stal Mielec – Arka Gdynia: BR/pole",
+   "Betclic 2. Liga: Znicz Pruszków – Resovia: BR/BR",
+   "Betclic 2. Liga: GKS Tychy – Sokół Kleczew: BR/pole",
+   "Betclic 2. Liga: Olimpia Grudziądz – Chojniczanka Chojnice: BR/BR",
+   "Betclic 2. Liga: Olimpia Grudziądz – Sokół Kleczew: BR/pole",
+   "Betclic 2. Liga: Lechia Zielona Góra – Olimpia Grudziądz: BR/pole",
+   "Betclic 2. Liga: Zawisza Bydgoszcz – Sokół Kleczew: BR/pole",
+   "Betclic 2. Liga: Chojniczanka Chojnice – GKS Tychy: BR/pole",
+   "Betclic 2. Liga: Chojniczanka Chojnice – Avia Świdnik: BR/BR",
+   "Betclic 2. Liga: Chojniczanka Chojnice – Sandecja Nowy Sącz: BR/pole, BR/BR",
+   "Betclic 2. Liga: Chojniczanka Chojnice – Hutnik Kraków: BR/pole",
+   "Betclic 2. Liga: Legia II Warszawa – Podhale Nowy Targ: BR/pole",
+   "Betclic 3. Liga, gr. IV: Korona II Kielce – Moravia Morawica: BR/pole",
+   "Betclic 3. Liga, gr. IV: Moravia Morawica – Hetman Zamość: BR/pole",
+   "IV liga TEXOM małopolska: Termalica Bruk-Bet II Nieciecza – Pcimianka Pcim: BR/pole",
+   "IV liga TEXOM małopolska: Lubań Maniowy – Pcimianka Pcim: BR/BR",
+   "IV liga TEXOM małopolska: Limanovia Limanowa – Termalica Bruk-Bet II Nieciecza: BR/pole",
+   "IV liga TEXOM małopolska: Limanovia Limanowa – Lubań Maniowy: BR/pole",
+   "IV liga TEXOM małopolska: Limanovia Limanowa – Kalwarianka Kalwaria Zebrzydowska: BR/BR",
+   "IV liga TEXOM małopolska: Limanovia Limanowa – Błękitni Modlnica: BR/pole",
+   "IV liga TEXOM małopolska: Błękitni Modlnica – Wolania Wola Rzędzińska: BR/pole",
+   "IV liga TEXOM małopolska: Watra Białka Tatrzańska – Wolania Wola Rzędzińska: BR/BR",
+   "V liga (zachód): Niwa Nowa Wieś – Orzeł Myślenice: BR/pole",
+   "V liga (zachód): Garbarnia Kraków – Niwa Nowa Wieś: BR/pole",
+   "V liga (zachód): Garbarnia Kraków – Kabel Kraków: sędzia",
+   "Klasa okręgowa (Kraków II): Strażak-Pajda Rączna – Bronowianka Kraków: BR/pole",
+   "Klasa okręgowa (Kraków II): Płomień Kostrze – Kaszowianka Kaszów: sędzia",
+   "Klasa A (Kraków II): Strażak-Pajda II Rączna – Fairant Kraków: BR/pole",
+   "Klasa A (Kraków II): Orlęta Rudawa – Lotnik Kryspinów: BR/pole",
+   "Klasa B (Kraków II): Wisła Jeziorzany – Piast II Wołowice: BR/pole",
+   "Klasa B (Kraków II): Iskra Czułów – Bronowicki KS Kraków: BR/pole",
+   "Klasa okręgowa (Kraków III / Myślenice): Górnik Wieliczka – Wilga Koźmice Wielkie: BR/pole",
+   "Klasa okręgowa (Kraków III / Myślenice): Wilga Koźmice Wielkie – Iskra Zakrzów: BR/pole"
+  ]
+ },
+ "reprezentacje": {
+  "kraje": 211,
+  "bezWyjazdowego": 0,
+  "wyjZlewa": 3,
+  "brMniejNiz3": 0,
+  "brZlewa": 25,
+  "przyklady": [
+   "Nikaragua: wyjazdowy #ffffff zlewa się z domowym #ffffff",
+   "Anguilla: wyjazdowy #ffffff zlewa się z domowym #ffffff",
+   "Kamerun: wyjazdowy #ffffff zlewa się z domowym #ffffff"
+  ]
+ },
+ "klubyEuropejskie": {
+  "kluby": 232,
+  "zeStrojami": 231,
+  "bezWyjazdowego": 0,
+  "wyjZlewa": 9,
+  "podpisZrodlo": 0,
+  "przyklady": [
+   "ESP-real-betis: #349b5c vs #006838",
+   "NED-psv-eindhoven: #f10000 vs #fefefe",
+   "AUT-lask: #000000 vs #000000",
+   "GRE-olympiakos-piraeus: #ee0000 vs #fefae8",
+   "MLT-floriana: #007a20 vs #fefefe",
+   "TUR-besiktas: #ffffff vs #ffffff",
+   "GRE-paok-thessaloniki: #000000 vs #fafafa",
+   "ROU-universitatea-cluj: #fefefe vs #000000",
+   "GER-sc-freiburg: #ff0000 vs #ffffff"
+  ]
+ },
+ "pulaSponsorowPodejrzane": [
+  "TatraSport",
+  "WawelGaz",
+  "PiastInvest",
+  "KoronaMedia",
+  "PiekarniaPiast",
+  "GazetaLok"
+ ],
+ "czasMs": 8920,
+ "przyklady": {
+  "E04r_dom_sezon": [
+   "Zagłębie Lubin (Małopolska, poz. 1): #d25a31/#111111 vs barwy #009639/#ffffff",
+   "Pogoń Siedlce (Małopolska, poz. 2): #028ede/#ffffff vs barwy #e40c0c/#ffffff",
+   "Podbeskidzie Bielsko-Biała (Małopolska, poz. 2): #e4e6e9/#1e4486 vs barwy #1e4486/#c8102e",
+   "Unia Skierniewice (Małopolska, poz. 2): #122bd0/#ffffff vs barwy #0c246c/#ffffff",
+   "Chrobry Głogów (Małopolska, poz. 2): #e86f1f/#302222 vs barwy #f0b323/#111111",
+   "Zawisza Bydgoszcz (Małopolska, poz. 3): #4b72bc/#0c0d17 vs barwy #0047ab/#ffffff",
+   "Podhale Nowy Targ (Małopolska, poz. 3): #e40024/#ffffff vs barwy #243c6c/#fccc0c",
+   "Avia Świdnik (Małopolska, poz. 3): #2878c3/#fbf37c vs barwy #fce40c/#0c546c",
+   "Podhale II Nowy Targ (Małopolska, poz. 6): #e40024/#ffffff vs barwy #243c6c/#fccc0c",
+   "Zagłębie II Lubin (Lubuskie, poz. 4): #d25a31/#111111 vs barwy #009639/#ffffff",
+   "Chrobry II Głogów (Dolnośląskie, poz. 5): #e86f1f/#302222 vs barwy #f0b323/#111111",
+   "Podbeskidzie II Bielsko-Biała (Śląskie, poz. 5): #e4e6e9/#1e4486 vs barwy #1e4486/#c8102e",
+   "Podbeskidzie III Bielsko-Biała (Śląskie, poz. 7): #e4e6e9/#1e4486 vs barwy #1e4486/#c8102e",
+   "Pogoń II Siedlce (Mazowieckie, poz. 6): #028ede/#ffffff vs barwy #e40c0c/#ffffff"
+  ],
+  "E05b_wyj_slaby": [
+   "Pogoń Grodzisk Mazowiecki (Małopolska, poz. 2): #981b30 vs #3f3e42",
+   "Pogoń II Grodzisk Mazowiecki (Mazowieckie, poz. 7): #981b30 vs #3f3e42",
+   "Pogoń III Grodzisk Mazowiecki (Mazowieckie, poz. 9): #981b30 vs #3f3e42"
+  ],
+  "E05r_wyj_prawdziwe": [
+   "Stal Mielec (Małopolska, poz. 2): #f0f4fa vs #0047af",
+   "Kluczevia Stargard (Pomorskie, poz. 4): #0b2055 vs #f1b10c",
+   "Kluczevia II Stargard (Zachodniopomorskie, poz. 6): #0b2055 vs #f1b10c",
+   "Cuiavia Inowrocław (Kujawsko-Pomorskie, poz. 5): #0c6c3c vs #2e8a45",
+   "Cuiavia II Inowrocław (Kujawsko-Pomorskie, poz. 8): #0c6c3c vs #2e8a45"
+  ],
+  "E14_barwy_brak": [
+   "Pogoń II Skotniki (Małopolska, poz. 8): ",
+   "Trzebol Wielkie Drogi (Małopolska, poz. 8): ",
+   "Prokocim Kraków (Małopolska, poz. 8): ",
+   "Skawinka Skawina (Małopolska, poz. 8): ",
+   "Dąbski KS Kraków (Małopolska, poz. 8): ",
+   "Nadwiślan Kraków (Małopolska, poz. 8): ",
+   "Iskra Krzęcin (Małopolska, poz. 8): ",
+   "Bratniak Kraków (Małopolska, poz. 8): ",
+   "Dragoons Kraków (Małopolska, poz. 8): ",
+   "Zwierzyniecki KS Kraków (Małopolska, poz. 8): ",
+   "Cedronka Wola Radziszowska (Małopolska, poz. 8): ",
+   "Pychowianka Kraków (Małopolska, poz. 8): ",
+   "Wawel Kraków (Małopolska, poz. 9): ",
+   "Opatkowianka Opatkowice (Małopolska, poz. 9): ",
+   "Rzozovia Rzozów (Małopolska, poz. 9): ",
+   "Kolejarz/Prokocim II Kraków (Małopolska, poz. 9): ",
+   "Nadwiślan II Kraków (Małopolska, poz. 9): ",
+   "Złote Piaski Kraków (Małopolska, poz. 9): ",
+   "Albertus Kraków (Małopolska, poz. 9): ",
+   "Borkowianka Borek Szlachecki (Małopolska, poz. 9): ",
+   "Krakus Swoszowice (Małopolska, poz. 9): ",
+   "AM Cracovia (Małopolska, poz. 9): ",
+   "Nadwiślanka Nowe Brzesko (Małopolska, poz. 8): ",
+   "Zryw Szarów (Małopolska, poz. 8): ",
+   "Strażak Kokotów (Małopolska, poz. 8): ",
+   "Czarni Staniątki (Małopolska, poz. 8): ",
+   "Piast Łapanów (Małopolska, poz. 8): ",
+   "UKS Sygneczów (Małopolska, poz. 8): ",
+   "Ledniczanka Lednica Górna (Małopolska, poz. 8): ",
+   "Dąb Zabierzów Bocheński (Małopolska, poz. 8): "
+  ],
+  "E04_dom_barwy": [
+   "Darłovia Darłowo (Zachodniopomorskie, poz. 6): #2350b8/#ffffff vs barwy #6c6c9c/#fcfcfc",
+   "Lech Rypin (Kujawsko-Pomorskie, poz. 5): #f2f2f4/#111111 vs barwy #0c9c3c/#f5e814",
+   "Rozwój Katowice (Śląskie, poz. 5): #c8f03c/#1a1a1a vs barwy #00963e/#ffd700",
+   "Jedność 32 Przyszowice (Śląskie, poz. 6): #f2d22e/#1f4fa3 vs barwy #008000/#dc143c",
+   "LKS Tworków (Śląskie, poz. 6): #0b6b4a/#ffffff vs barwy #008000/#ffd700",
+   "Jedność 32 II Przyszowice (Śląskie, poz. 8): #f2d22e/#1f4fa3 vs barwy #008000/#dc143c",
+   "LKS II Tworków (Śląskie, poz. 8): #0b6b4a/#ffffff vs barwy #008000/#ffd700",
+   "Proch Pionki (Mazowieckie, poz. 6): #29a684/#29a684 vs barwy #ffffff/#1b8a3a",
+   "Proch II Pionki (Mazowieckie, poz. 8): #29a684/#29a684 vs barwy #ffffff/#1b8a3a",
+   "Korona III Kielce (Świętokrzyskie, poz. 5): #ffee00/#ff1100 vs barwy #7a1420/#f0b323",
+   "Polonia Chodzież (Wielkopolskie, poz. 5): #003fff/#ff0000 vs barwy #0057b8/#d7141a"
+  ],
+  "E05_wyj_kontrast": [
+   "Start Pruszcz (Kujawsko-Pomorskie, poz. 5): #151a1e vs #1e6e3a"
+  ]
+ },
+ "kluby": {
+  "Zagłębie Lubin": [
+   "E04r_dom_sezon: #d25a31/#111111 vs barwy #009639/#ffffff"
+  ],
+  "Pogoń Grodzisk Mazowiecki": [
+   "E05b_wyj_slaby: #981b30 vs #3f3e42"
+  ],
+  "Pogoń Siedlce": [
+   "E04r_dom_sezon: #028ede/#ffffff vs barwy #e40c0c/#ffffff"
+  ],
+  "Stal Mielec": [
+   "E05r_wyj_prawdziwe: #f0f4fa vs #0047af"
+  ],
+  "Podbeskidzie Bielsko-Biała": [
+   "E04r_dom_sezon: #e4e6e9/#1e4486 vs barwy #1e4486/#c8102e"
+  ],
+  "Unia Skierniewice": [
+   "E04r_dom_sezon: #122bd0/#ffffff vs barwy #0c246c/#ffffff"
+  ],
+  "Chrobry Głogów": [
+   "E04r_dom_sezon: #e86f1f/#302222 vs barwy #f0b323/#111111"
+  ],
+  "Zawisza Bydgoszcz": [
+   "E04r_dom_sezon: #4b72bc/#0c0d17 vs barwy #0047ab/#ffffff"
+  ],
+  "Podhale Nowy Targ": [
+   "E04r_dom_sezon: #e40024/#ffffff vs barwy #243c6c/#fccc0c"
+  ],
+  "Avia Świdnik": [
+   "E04r_dom_sezon: #2878c3/#fbf37c vs barwy #fce40c/#0c546c"
+  ],
+  "Pogoń II Skotniki": [
+   "E14_barwy_brak"
+  ],
+  "Podhale II Nowy Targ": [
+   "E04r_dom_sezon: #e40024/#ffffff vs barwy #243c6c/#fccc0c"
+  ],
+  "Trzebol Wielkie Drogi": [
+   "E14_barwy_brak"
+  ],
+  "Prokocim Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Skawinka Skawina": [
+   "E14_barwy_brak"
+  ],
+  "Dąbski KS Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Nadwiślan Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Iskra Krzęcin": [
+   "E14_barwy_brak"
+  ],
+  "Bratniak Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Dragoons Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Zwierzyniecki KS Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Cedronka Wola Radziszowska": [
+   "E14_barwy_brak"
+  ],
+  "Pychowianka Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Wawel Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Opatkowianka Opatkowice": [
+   "E14_barwy_brak"
+  ],
+  "Rzozovia Rzozów": [
+   "E14_barwy_brak"
+  ],
+  "Kolejarz/Prokocim II Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Nadwiślan II Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Złote Piaski Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Albertus Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Borkowianka Borek Szlachecki": [
+   "E14_barwy_brak"
+  ],
+  "Krakus Swoszowice": [
+   "E14_barwy_brak"
+  ],
+  "AM Cracovia": [
+   "E14_barwy_brak"
+  ],
+  "Nadwiślanka Nowe Brzesko": [
+   "E14_barwy_brak"
+  ],
+  "Zryw Szarów": [
+   "E14_barwy_brak"
+  ],
+  "Strażak Kokotów": [
+   "E14_barwy_brak"
+  ],
+  "Czarni Staniątki": [
+   "E14_barwy_brak"
+  ],
+  "Piast Łapanów": [
+   "E14_barwy_brak"
+  ],
+  "UKS Sygneczów": [
+   "E14_barwy_brak"
+  ],
+  "Ledniczanka Lednica Górna": [
+   "E14_barwy_brak"
+  ],
+  "Dąb Zabierzów Bocheński": [
+   "E14_barwy_brak"
+  ],
+  "Wilga Golkowice": [
+   "E14_barwy_brak"
+  ],
+  "Start Brzezie": [
+   "E14_barwy_brak"
+  ],
+  "Błyskawica Wyciąże": [
+   "E14_barwy_brak"
+  ],
+  "Tęcza Słomiróg": [
+   "E14_barwy_brak"
+  ],
+  "Targowianka Targowisko": [
+   "E14_barwy_brak"
+  ],
+  "Sokół Chorągwica": [
+   "E14_barwy_brak"
+  ],
+  "Naprzód Ochmanów": [
+   "E14_barwy_brak"
+  ],
+  "KS Rożnowa": [
+   "E14_barwy_brak"
+  ],
+  "Batory Wola Batorska": [
+   "E14_barwy_brak"
+  ],
+  "Contra Sułków": [
+   "E14_barwy_brak"
+  ],
+  "Wieliczanka Wieliczka": [
+   "E14_barwy_brak"
+  ],
+  "Zieloni Niegowić": [
+   "E14_barwy_brak"
+  ],
+  "Promień Przeginia": [
+   "E14_barwy_brak"
+  ],
+  "Legion Bydlin": [
+   "E14_barwy_brak"
+  ],
+  "Laskowianka Laski": [
+   "E14_barwy_brak"
+  ],
+  "Prądnik Sułoszowa": [
+   "E14_barwy_brak"
+  ],
+  "Strumyk Zarzecze": [
+   "E14_barwy_brak"
+  ],
+  "Centuria Chechło": [
+   "E14_barwy_brak"
+  ],
+  "Ospel Wierbka": [
+   "E14_barwy_brak"
+  ],
+  "Błysk Zederman": [
+   "E14_barwy_brak"
+  ],
+  "Spartak Wielkanoc-Gołcza": [
+   "E14_barwy_brak"
+  ],
+  "Dłubnia Trzyciąż/Jangrot": [
+   "E14_barwy_brak"
+  ],
+  "Orzeł Kwaśniów Górny": [
+   "E14_barwy_brak"
+  ],
+  "Bolesław Bukowno": [
+   "E14_barwy_brak"
+  ],
+  "Trzy Korony Żarnowiec": [
+   "E14_barwy_brak"
+  ],
+  "KS Olkusz": [
+   "E14_barwy_brak"
+  ],
+  "Unia Jaroszowiec": [
+   "E14_barwy_brak"
+  ],
+  "Trzy Buki Wierzchowisko": [
+   "E14_barwy_brak"
+  ],
+  "Hot Boys Wolbrom": [
+   "E14_barwy_brak"
+  ],
+  "Hetman Dłużec": [
+   "E14_barwy_brak"
+  ],
+  "Orzeł Witkowice": [
+   "E14_barwy_brak"
+  ],
+  "Hejnał Kęty": [
+   "E14_barwy_brak"
+  ],
+  "Przeciszovia Przeciszów": [
+   "E14_barwy_brak"
+  ],
+  "LKS Jawiszowice": [
+   "E14_barwy_brak"
+  ],
+  "Pogórze Gierałtowice": [
+   "E14_barwy_brak"
+  ],
+  "Strumień Polanka Wielka": [
+   "E14_barwy_brak"
+  ],
+  "Soła Łęki": [
+   "E14_barwy_brak"
+  ],
+  "Solavia Grojec": [
+   "E14_barwy_brak"
+  ],
+  "Puls Broszkowice": [
+   "E14_barwy_brak"
+  ],
+  "Soła Oświęcim": [
+   "E14_barwy_brak"
+  ],
+  "Górnik Brzeszcze": [
+   "E14_barwy_brak"
+  ],
+  "Zgoda Malec": [
+   "E14_barwy_brak"
+  ],
+  "Zatorzanka Zator": [
+   "E14_barwy_brak"
+  ],
+  "Sygnał Włosienica": [
+   "E14_barwy_brak"
+  ],
+  "LKS Bulowice": [
+   "E14_barwy_brak"
+  ],
+  "Hejnał II Kęty": [
+   "E14_barwy_brak"
+  ],
+  "Zaborzanka Zaborze": [
+   "E14_barwy_brak"
+  ],
+  "Korona Harmęże": [
+   "E14_barwy_brak"
+  ],
+  "LKS Palczowice": [
+   "E14_barwy_brak"
+  ],
+  "LKS Piotrowice": [
+   "E14_barwy_brak"
+  ],
+  "Iskra Brzezinka": [
+   "E14_barwy_brak"
+  ],
+  "Przeciszovia II Przeciszów": [
+   "E14_barwy_brak"
+  ],
+  "Jałowiec Stryszawa": [
+   "E14_barwy_brak"
+  ],
+  "BCS Zawoja": [
+   "E14_barwy_brak"
+  ],
+  "Strzelec Budzów": [
+   "E14_barwy_brak"
+  ],
+  "Żarek Barwałd Górny": [
+   "E14_barwy_brak"
+  ],
+  "Lachy Lachowice": [
+   "E14_barwy_brak"
+  ],
+  "Jastrzębianka Jastrzębia": [
+   "E14_barwy_brak"
+  ],
+  "Garbarz Zembrzyce": [
+   "E14_barwy_brak"
+  ],
+  "Korona Skawinki": [
+   "E14_barwy_brak"
+  ],
+  "Cedron Brody": [
+   "E14_barwy_brak"
+  ],
+  "Leńczanka Leńcze": [
+   "E14_barwy_brak"
+  ],
+  "Chełm Stryszów": [
+   "E14_barwy_brak"
+  ],
+  "Błyskawica Marcówka": [
+   "E14_barwy_brak"
+  ],
+  "Grom Grzechynia": [
+   "E14_barwy_brak"
+  ],
+  "Huragan Skawica": [
+   "E14_barwy_brak"
+  ],
+  "Zryw Lanckorona": [
+   "E14_barwy_brak"
+  ],
+  "Żarek Stronie": [
+   "E14_barwy_brak"
+  ],
+  "Dąb Sidzina": [
+   "E14_barwy_brak"
+  ],
+  "Jubilat Izdebnik": [
+   "E14_barwy_brak"
+  ],
+  "LKS Bieńkówka": [
+   "E14_barwy_brak"
+  ],
+  "Czarni Koziniec": [
+   "E14_barwy_brak"
+  ],
+  "Olimpia Zebrzydowice": [
+   "E14_barwy_brak"
+  ],
+  "Spartak Skawce": [
+   "E14_barwy_brak"
+  ],
+  "Świt Osielec": [
+   "E14_barwy_brak"
+  ],
+  "Astra Spytkowice": [
+   "E14_barwy_brak"
+  ],
+  "Dąb Paszkówka": [
+   "E14_barwy_brak"
+  ],
+  "Dąb Tomice": [
+   "E14_barwy_brak"
+  ],
+  "Sokół Przytkowice": [
+   "E14_barwy_brak"
+  ],
+  "Nadwiślanka Brzeźnica": [
+   "E14_barwy_brak"
+  ],
+  "Orzeł Wieprz": [
+   "E14_barwy_brak"
+  ],
+  "Wisła Łączany": [
+   "E14_barwy_brak"
+  ],
+  "Borowik Bachowice": [
+   "E14_barwy_brak"
+  ],
+  "Sosnowianka Stanisław Dolny": [
+   "E14_barwy_brak"
+  ],
+  "Wikliniarz Woźniki": [
+   "E14_barwy_brak"
+  ],
+  "Znicz Sułkowice Bolęcina": [
+   "E14_barwy_brak"
+  ],
+  "Amator Babica": [
+   "E14_barwy_brak"
+  ],
+  "Orzeł Radocza": [
+   "E14_barwy_brak"
+  ],
+  "Relaks Wysoka": [
+   "E14_barwy_brak"
+  ],
+  "Victoria Nidek": [
+   "E14_barwy_brak"
+  ],
+  "Leskowiec Rzyki": [
+   "E14_barwy_brak"
+  ],
+  "Gronie Zagórnik": [
+   "E14_barwy_brak"
+  ],
+  "Przełęcz Kossowa": [
+   "E14_barwy_brak"
+  ],
+  "Gród Grodzisko": [
+   "E14_barwy_brak"
+  ],
+  "Sokół Frydrychowice": [
+   "E14_barwy_brak"
+  ],
+  "Płomień Sosnowice": [
+   "E14_barwy_brak"
+  ],
+  "Iskra Klecza Dolna": [
+   "E14_barwy_brak"
+  ],
+  "Zaskawianka Zaskawie (Wadowice)": [
+   "E14_barwy_brak"
+  ],
+  "Skawa Jaroszowice": [
+   "E14_barwy_brak"
+  ],
+  "ATP Binczarowa": [
+   "E14_barwy_brak"
+  ],
+  "Amator Paszyn": [
+   "E14_barwy_brak"
+  ],
+  "Nawoj Nawojowa": [
+   "E14_barwy_brak"
+  ],
+  "Polany Berest": [
+   "E14_barwy_brak"
+  ],
+  "LKS Mszalnica-Kamionka Wielka": [
+   "E14_barwy_brak"
+  ],
+  "Victoria Witowice Dolne": [
+   "E14_barwy_brak"
+  ],
+  "Chruślice Nowy Sącz": [
+   "E14_barwy_brak"
+  ],
+  "Korona Beskidu Tylicz": [
+   "E14_barwy_brak"
+  ],
+  "Grybovia Grybów": [
+   "E14_barwy_brak"
+  ],
+  "Olimpik Powroźnik": [
+   "E14_barwy_brak"
+  ],
+  "Orzeł Wojnarowa": [
+   "E14_barwy_brak"
+  ],
+  "Jedność Nowy Sącz": [
+   "E14_barwy_brak"
+  ],
+  "Hart Tęgoborze": [
+   "E14_barwy_brak"
+  ],
+  "Wiatr Ludźmierz": [
+   "E14_barwy_brak"
+  ],
+  "Lawina Spytkowice": [
+   "E14_barwy_brak"
+  ],
+  "Bór Dębno": [
+   "E14_barwy_brak"
+  ],
+  "Luboń Skomielna Biała": [
+   "E14_barwy_brak"
+  ],
+  "Zawrat Bukowina Tatrzańska": [
+   "E14_barwy_brak"
+  ],
+  "Unia Naprawa": [
+   "E14_barwy_brak"
+  ],
+  "Gorc Ochotnica": [
+   "E14_barwy_brak"
+  ],
+  "Jarmuta Szczawnica": [
+   "E14_barwy_brak"
+  ],
+  "Granit Czarna Góra": [
+   "E14_barwy_brak"
+  ],
+  "Skawianin Skawa": [
+   "E14_barwy_brak"
+  ],
+  "Gronik Gronków": [
+   "E14_barwy_brak"
+  ],
+  "Skalni Zaskale": [
+   "E14_barwy_brak"
+  ],
+  "Sokolica Krościenko nad Dunajcem": [
+   "E14_barwy_brak"
+  ],
+  "KS Chabówka": [
+   "E14_barwy_brak"
+  ],
+  "Janosik Sieniawa": [
+   "E14_barwy_brak"
+  ],
+  "Lepietnica Klikuszowa": [
+   "E14_barwy_brak"
+  ],
+  "For Fun Lipnica Wielka": [
+   "E14_barwy_brak"
+  ],
+  "Skałka Rogoźnik-Stare Bystre": [
+   "E14_barwy_brak"
+  ],
+  "Podgórki Krauszów": [
+   "E14_barwy_brak"
+  ],
+  "Topór Toporzysko": [
+   "E14_barwy_brak"
+  ],
+  "Szarotka Rokiciny Podhalańskie": [
+   "E14_barwy_brak"
+  ],
+  "Delta Pieniążkowice": [
+   "E14_barwy_brak"
+  ],
+  "Wierchy Lasek": [
+   "E14_barwy_brak"
+  ],
+  "Spisz Krempachy": [
+   "E14_barwy_brak"
+  ],
+  "Orzeł Niedzica": [
+   "E14_barwy_brak"
+  ],
+  "Szczyt Murzasichle": [
+   "E14_barwy_brak"
+  ],
+  "Przełęcz Łopuszna": [
+   "E14_barwy_brak"
+  ],
+  "Łęgi Nowa Biała": [
+   "E14_barwy_brak"
+  ],
+  "Spływ Sromowce Wyżne": [
+   "E14_barwy_brak"
+  ],
+  "Biali Biały Dunajec": [
+   "E14_barwy_brak"
+  ],
+  "Dunajec Ostrowsko": [
+   "E14_barwy_brak"
+  ],
+  "ZOR Frydman": [
+   "E14_barwy_brak"
+  ],
+  "KS Łapsze Niżne": [
+   "E14_barwy_brak"
+  ],
+  "Grom Sufczyn": [
+   "E14_barwy_brak"
+  ],
+  "LKS Uszew": [
+   "E14_barwy_brak"
+  ],
+  "Arkadia Olszyny": [
+   "E14_barwy_brak"
+  ],
+  "Strażak Mokrzyska": [
+   "E14_barwy_brak"
+  ],
+  "Jedność Paleśnica": [
+   "E14_barwy_brak"
+  ],
+  "Olimpia Bucze": [
+   "E14_barwy_brak"
+  ],
+  "Iva Iwkowa": [
+   "E14_barwy_brak"
+  ],
+  "LKS Poręba Spytkowska": [
+   "E14_barwy_brak"
+  ],
+  "Pogoń Biadoliny Radłowskie": [
+   "E14_barwy_brak"
+  ],
+  "Victoria Porąbka Uszewska": [
+   "E14_barwy_brak"
+  ],
+  "Korona Niedzieliska": [
+   "E14_barwy_brak"
+  ],
+  "Olimpia Kąty": [
+   "E14_barwy_brak"
+  ],
+  "Kłos Łysa Góra": [
+   "E14_barwy_brak"
+  ],
+  "Piast Czchów": [
+   "E14_barwy_brak"
+  ],
+  "Start Biadoliny Szlacheckie": [
+   "E14_barwy_brak"
+  ],
+  "Zryw Wielka Wieś": [
+   "E14_barwy_brak"
+  ],
+  "Victoria Bielcza": [
+   "E14_barwy_brak"
+  ],
+  "Iskra Łęki": [
+   "E14_barwy_brak"
+  ],
+  "Jastrząb Łoniowa": [
+   "E14_barwy_brak"
+  ],
+  "Orzeł Stróże": [
+   "E14_barwy_brak"
+  ],
+  "Jasienianka Jasień": [
+   "E14_barwy_brak"
+  ],
+  "Błękitni Przyborów": [
+   "E14_barwy_brak"
+  ],
+  "Temida Złota": [
+   "E14_barwy_brak"
+  ],
+  "Orlik Szczurowa": [
+   "E14_barwy_brak"
+  ],
+  "LKS Szynwałd": [
+   "E14_barwy_brak"
+  ],
+  "LKS Rzuchowa": [
+   "E14_barwy_brak"
+  ],
+  "Orzeł Lisia Góra": [
+   "E14_barwy_brak"
+  ],
+  "Pogoria Pogórska Wola": [
+   "E14_barwy_brak"
+  ],
+  "Ciężkowianka Ciężkowice": [
+   "E14_barwy_brak"
+  ],
+  "LKS Zgłobice": [
+   "E14_barwy_brak"
+  ],
+  "KS Radlna": [
+   "E14_barwy_brak"
+  ],
+  "Olszynka Ołpiny": [
+   "E14_barwy_brak"
+  ],
+  "Tuchovia II Tuchów/Biała Lubaszowa": [
+   "E14_barwy_brak"
+  ],
+  "Pogórze Pleśna": [
+   "E14_barwy_brak"
+  ],
+  "Dunajec Mikołajowice": [
+   "E14_barwy_brak"
+  ],
+  "KS US Śmigno": [
+   "E14_barwy_brak"
+  ],
+  "Olimpia Wojnicz": [
+   "E14_barwy_brak"
+  ],
+  "Victoria Koszyce Małe": [
+   "E14_barwy_brak"
+  ],
+  "Iskra Tarnów": [
+   "E14_barwy_brak"
+  ],
+  "English Football Zakliczyn": [
+   "E14_barwy_brak"
+  ],
+  "Błękitni 1947 Tarnów": [
+   "E14_barwy_brak"
+  ],
+  "Westovia Tarnów": [
+   "E14_barwy_brak"
+  ],
+  "WKS Siemiechów": [
+   "E14_barwy_brak"
+  ],
+  "KS Ryglice": [
+   "E14_barwy_brak"
+  ],
+  "Liwocz Szerzyny": [
+   "E14_barwy_brak"
+  ],
+  "Alfa Siedliska": [
+   "E14_barwy_brak"
+  ],
+  "LKS Olszyny (k. Ołpin)": [
+   "E14_barwy_brak"
+  ],
+  "KS Rzepiennik Strzyżewski": [
+   "E14_barwy_brak"
+  ],
+  "KS Tarnowiec": [
+   "E14_barwy_brak"
+  ],
+  "KS Łękawica": [
+   "E14_barwy_brak"
+  ],
+  "LKS II Szynwałd": [
+   "E14_barwy_brak"
+  ],
+  "Kluczevia Stargard": [
+   "E05r_wyj_prawdziwe: #0b2055 vs #f1b10c"
+  ],
+  "Merchel Kolbudy": [
+   "E14_barwy_brak"
+  ],
+  "Kluczevia II Stargard": [
+   "E05r_wyj_prawdziwe: #0b2055 vs #f1b10c"
+  ],
+  "Darłovia Darłowo": [
+   "E04_dom_barwy: #2350b8/#ffffff vs barwy #6c6c9c/#fcfcfc"
+  ],
+  "Victoria II/KS Skibno": [
+   "E14_barwy_brak"
+  ],
+  "Start Pruszcz": [
+   "E05_wyj_kontrast: #151a1e vs #1e6e3a"
+  ],
+  "Lech Rypin": [
+   "E04_dom_barwy: #f2f2f4/#111111 vs barwy #0c9c3c/#f5e814"
+  ],
+  "Cuiavia Inowrocław": [
+   "E05r_wyj_prawdziwe: #0c6c3c vs #2e8a45"
+  ],
+  "Cuiavia II Inowrocław": [
+   "E05r_wyj_prawdziwe: #0c6c3c vs #2e8a45"
+  ],
+  "JSS Toruń": [
+   "E14_barwy_brak"
+  ],
+  "Zagłębie II Lubin": [
+   "E04r_dom_sezon: #d25a31/#111111 vs barwy #009639/#ffffff"
+  ],
+  "Dąb II Przybyszów": [
+   "E14_barwy_brak"
+  ],
+  "LKS II Kadłub": [
+   "E14_barwy_brak"
+  ],
+  "Chrobry II Głogów": [
+   "E04r_dom_sezon: #e86f1f/#302222 vs barwy #f0b323/#111111"
+  ],
+  "Gmina II Miękinia": [
+   "E14_barwy_brak"
+  ],
+  "Podbeskidzie II Bielsko-Biała": [
+   "E04r_dom_sezon: #e4e6e9/#1e4486 vs barwy #1e4486/#c8102e"
+  ],
+  "Rozwój Katowice": [
+   "E04_dom_barwy: #c8f03c/#1a1a1a vs barwy #00963e/#ffd700"
+  ],
+  "Jedność 32 Przyszowice": [
+   "E04_dom_barwy: #f2d22e/#1f4fa3 vs barwy #008000/#dc143c"
+  ],
+  "LKS Tworków": [
+   "E04_dom_barwy: #0b6b4a/#ffffff vs barwy #008000/#ffd700"
+  ],
+  "Podbeskidzie III Bielsko-Biała": [
+   "E04r_dom_sezon: #e4e6e9/#1e4486 vs barwy #1e4486/#c8102e"
+  ],
+  "Jedność 32 II Przyszowice": [
+   "E04_dom_barwy: #f2d22e/#1f4fa3 vs barwy #008000/#dc143c"
+  ],
+  "LKS II Tworków": [
+   "E04_dom_barwy: #0b6b4a/#ffffff vs barwy #008000/#ffd700"
+  ],
+  "Perełki Puławy": [
+   "E14_barwy_brak"
+  ],
+  "Proch Pionki": [
+   "E04_dom_barwy: #29a684/#29a684 vs barwy #ffffff/#1b8a3a"
+  ],
+  "Pogoń II Siedlce": [
+   "E04r_dom_sezon: #028ede/#ffffff vs barwy #e40c0c/#ffffff"
+  ],
+  "Proch II Pionki": [
+   "E04_dom_barwy: #29a684/#29a684 vs barwy #ffffff/#1b8a3a"
+  ],
+  "Pogoń II Grodzisk Mazowiecki": [
+   "E05b_wyj_slaby: #981b30 vs #3f3e42"
+  ],
+  "Pogoń III Grodzisk Mazowiecki": [
+   "E05b_wyj_slaby: #981b30 vs #3f3e42"
+  ],
+  "Olimpia Boratyn": [
+   "E14_barwy_brak"
+  ],
+  "LKS Olszynka": [
+   "E14_barwy_brak"
+  ],
+  "Wiar Sierakośce": [
+   "E14_barwy_brak"
+  ],
+  "KS Pełnatycze": [
+   "E14_barwy_brak"
+  ],
+  "Pasja Krosno": [
+   "E14_barwy_brak"
+  ],
+  "GKS Trzebownisko/KS Stobierna II": [
+   "E14_barwy_brak"
+  ],
+  "GAS Baranów Sandomierski": [
+   "E14_barwy_brak"
+  ],
+  "Korona III Kielce": [
+   "E04_dom_barwy: #ffee00/#ff1100 vs barwy #7a1420/#f0b323"
+  ],
+  "Płomień Oleszno": [
+   "E14_barwy_brak"
+  ],
+  "Hubal Linów": [
+   "E14_barwy_brak"
+  ],
+  "Sparta Koniemłoty": [
+   "E14_barwy_brak"
+  ],
+  "Polonia Chodzież": [
+   "E04_dom_barwy: #003fff/#ff0000 vs barwy #0057b8/#d7141a"
+  ],
+  "Krajna Sławianowo": [
+   "E14_barwy_brak"
+  ],
+  "Huragan Jastrowie": [
+   "E14_barwy_brak"
+  ],
+  "Piast Zalesie": [
+   "E14_barwy_brak"
+  ],
+  "Kamile Dobrojewo": [
+   "E14_barwy_brak"
+  ],
+  "LKS Piotrowo": [
+   "E14_barwy_brak"
+  ],
+  "Huragan Podrzewie": [
+   "E14_barwy_brak"
+  ],
+  "Okoń Skrzynki": [
+   "E14_barwy_brak"
+  ],
+  "Poznańska 13 II Poznań": [
+   "E14_barwy_brak"
+  ],
+  "Skorpion Rożnowo": [
+   "E14_barwy_brak"
+  ],
+  "Talenty Poznań": [
+   "E14_barwy_brak"
+  ],
+  "Sparta Kluczewo": [
+   "E14_barwy_brak"
+  ],
+  "Karamba Czerwonak": [
+   "E14_barwy_brak"
+  ],
+  "Sueños Dorados Kórnik": [
+   "E14_barwy_brak"
+  ],
+  "Future Puszczykowo": [
+   "E14_barwy_brak"
+  ],
+  "Lampart Poznań": [
+   "E14_barwy_brak"
+  ],
+  "Leśnik Świętno": [
+   "E14_barwy_brak"
+  ],
+  "Lampart Gostyń": [
+   "E14_barwy_brak"
+  ],
+  "KS Dąbie": [
+   "E14_barwy_brak"
+  ],
+  "Igliczna Cisew": [
+   "E14_barwy_brak"
+  ],
+  "Unia Blizanów": [
+   "E14_barwy_brak"
+  ],
+  "KS Kamień": [
+   "E14_barwy_brak"
+  ],
+  "Błysk Daniszyn": [
+   "E14_barwy_brak"
+  ],
+  "LKS Gorzyce Małe": [
+   "E14_barwy_brak"
+  ],
+  "Rzemieślnik Mąkoszyce": [
+   "E14_barwy_brak"
+  ]
+ }
+}

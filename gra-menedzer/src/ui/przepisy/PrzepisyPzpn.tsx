@@ -46,7 +46,7 @@ export function PrzepisyPzpn({ s, odswiez }: { s: StanGry; odswiez: () => void }
           <Text style={[st.maly, { marginTop: 6, fontWeight: "800" }]}>Dziś komisja zakwestionowałaby:</Text>
           {[...braki.infra, ...braki.fin, ...braki.personel].map((b) => <Text key={b} style={[st.maly, { color: K.czerwony }]}>✗ {b}</Text>)}
           {!braki.infra.length && !braki.fin.length && !braki.personel.length && <Text style={[st.maly, { color: K.zielony }]}>✓ nic — kryteria spełnione</Text>}
-          {!!stan?.licencjeHist?.length && <Text style={[st.maly, { marginTop: 6 }]}>Poprzednie: {stan.licencjeHist.map((h) => `${h.sezon + 1}/${String((h.sezon + 2) % 100).padStart(2, "0")} — ${NAZWA_WYNIKU[h.wynik]}`).join("; ")}</Text>}
+          {!!stan?.licencjeHist?.filter((h) => h.sezon !== s.sezon).length && <Text style={[st.maly, { marginTop: 6 }]}>Poprzednie: {stan.licencjeHist.filter((h) => h.sezon !== s.sezon).map((h) => `${h.sezon + 1}/${String((h.sezon + 2) % 100).padStart(2, "0")} — ${NAZWA_WYNIKU[h.wynik]}`).join("; ")}</Text>}
         </View>
       )}
 

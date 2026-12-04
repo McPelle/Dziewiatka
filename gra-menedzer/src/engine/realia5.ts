@@ -56,10 +56,12 @@ export function tydzienListy2(s: StanGry, r: number, n: number): string[] {
     }
   }
 
-  // #16 Badania zawodników do 23 lat w poradni medycyny sportowej co 6 miesięcy (orzeczenie o zdolności do gry).
-  if ((r === 1 || r === pol + 1) && k.poziom <= 6) {
+  // #16 Badania zawodników do 23 lat w poradni medycyny sportowej. Audyt 2026: rozporządzenie MZ (Dz.U. 2020 poz. 812,
+  // tekst jedn. rozp. z 22.07.2016) — badania okresowe co 12 miesięcy (co 6 mies. tylko część badań do 16. r.ż.), orzekanie
+  // dla zawodników do 23 lat finansuje NFZ. Wcześniej: „co 6 miesięcy” i opłata z kasy klubu (dublowała Extranet — extranet.ts).
+  if (r === 1 && k.poziom <= 6) {
     const mlodzi = kadra.filter((x) => x.wiek <= 23).length;
-    if (mlodzi) { const kw = mlodzi * (k.poziom <= 3 ? 250 : 120); k.kasa -= kw; out.push(`🩺 Badania okresowe ${mlodzi} zawodników do 23 lat w poradni medycyny sportowej (co 6 miesięcy): ${zl(kw)}.`); }
+    if (mlodzi) out.push(`🩺 Badania okresowe: ${odm(mlodzi, "zawodnik", "zawodników", "zawodników")} do 23 lat w poradni medycyny sportowej (raz w roku, w ramach NFZ — bez kosztów dla klubu).`);
   }
 
   // #25 Ubezpieczenie zawodników zawodowych (wymóg licencyjny szczebla centralnego).
@@ -81,7 +83,7 @@ export function tydzienListy2(s: StanGry, r: number, n: number): string[] {
     const kwota = Math.round(oplata * proc / 100 / 100) * 100;
     const kto = `${wybierz(IMIONA)} ${wybierz(["Nowak", "Kowalczyk", "Wiśniewski", "Mazur", "Krawczyk", "Zając", "Pawlak", "Sikora"])}`;
     k.kasa += kwota;
-    out.push(`🌍 ${kto}, który trenował w waszej akademii od ${odW}. do ${doW}. roku życia, przeszedł między klubami z ${kraj} za ${zl(oplata)}. Wkład solidarnościowy FIFA: ${doW - odW} ${doW - odW === 1 ? "sezon" : "sezony/sezonów"} szkolenia = ${proc.toLocaleString("pl")}% kwoty (0,25% za sezon w wieku 12–15, 0,5% w wieku 16–23) — na konto wpływa ${zl(kwota)}.`);
+    out.push(`🌍 ${kto}, który trenował w waszej akademii od ${odW}. do ${doW}. roku życia, przeszedł między klubami z ${kraj} za ${zl(oplata)}. Wkład solidarnościowy FIFA: ${odm(doW - odW, "sezon", "sezony", "sezonów")} szkolenia = ${proc.toLocaleString("pl")}% kwoty (0,25% za sezon w wieku 12–15, 0,5% w wieku 16–23) — na konto wpływa ${zl(kwota)}.`);
   }
 
   // #29 Dwie ostatnie kolejki rozgrywane w tym samym dniu i o tej samej godzinie (uczciwość rywalizacji).
@@ -176,7 +178,7 @@ export function tydzienListy2c(s: StanGry, r: number, n: number): string[] {
   // #129 Sprzęt sportowy co sezon: piłki, stroje, znaczniki, siatki — koszt rośnie ze szczeblem.
   if (r === 0 && p.sprzet !== s.sezon) { p.sprzet = s.sezon; const kw = [0, 90000, 45000, 22000, 9000, 5000, 3200, 2200, 1500, 1100][Math.min(9, k.poziom)] ?? 1100; k.kasa -= kw; out.push(`⚽ Sprzęt na sezon (piłki meczowe i treningowe, komplety strojów, siatki, apteczka): ${zl(kw)}.`); }
   // #135 Ubezpieczenie OC organizatora imprezy (wymóg przy zgłoszeniu meczów).
-  if (r === 0 && p.oc !== s.sezon) { p.oc = s.sezon; const kw = Math.max(300, Math.round(k.pojemnosc * (k.poziom <= 3 ? 1.2 : 0.6) / 10) * 10); k.kasa -= kw; out.push(`📑 Polisa OC organizatora imprez sportowych na sezon (${k.pojemnosc.toLocaleString("pl")} miejsc): ${zl(kw)}.`); }
+  if (r === 0 && p.oc !== s.sezon) { p.oc = s.sezon; const kw = Math.max(300, Math.round(k.pojemnosc * (k.poziom <= 3 ? 1.2 : 0.6) / 10) * 10); k.kasa -= kw; out.push(`📑 Polisa OC organizatora imprez sportowych na sezon (stadion na ${odm(k.pojemnosc, "miejsce", "miejsca", "miejsc")}): ${zl(kw)}.`); }
   // #130 Ryczałty sędziowskie na szczeblu centralnym rozlicza PZPN (w rozgrywkach wojewódzkich — gospodarz).
   if (r === 0 && k.poziom <= 3 && p.sedz !== s.sezon) { p.sedz = s.sezon; out.push(`🧑‍⚖️ Na szczeblu centralnym ryczałty i delegacje sędziów rozlicza PZPN — klub nie płaci ekwiwalentu za mecz u siebie.`); }
   // #124 Sparing z dużym klubem w okresie przygotowawczym: wpływy z biletów i promocja.

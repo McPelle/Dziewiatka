@@ -2008,6 +2008,11 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         return { czas: LOS_CZAS, kapitanowie: kapLos };
       },
       losT: () => (losT > 0 ? +(LOS_CZAS - losT).toFixed(2) : null),
+      // dodatkowy realizm (scripts: zrzuty dodatkowego realizmu): wymiary, tablica, spiker, style, kartka sztabu, trener na trybunie
+      realizm: () => ({ boisko: [DL, SZ], tablica: op?.tablica ?? null, spiker: spikerJest, eskorta: !!eskorta, krzeslaWiaty, rozstawLawki: ROZ_LAWKI,
+        style: [...stylGryMap.entries()].map(([id, sg]) => `${s.zawodnicy[id]?.nazwisko ?? id}: ${sg.typ}`), bramkarze: [m.dom.naBoisku, m.gosc.naBoisku].map((x) => x.find((id) => s.zawodnicy[id]?.poz === "BR")).map((id) => (id ? `${s.zawodnicy[id]?.nazwisko}: ${charBr(id).typ}` : null)) }),
+      kartkaSztabu: (sd: "dom" | "gosc", typ: "zolta" | "czerwona") => { const t = trenerzy.find((x) => x.sd === sd)?.t; if (!t) return null; kolejkaSztabu.push({ p: t, typ }); return t.g.position.toArray(); },
+      trybunaTrenera: (sd: "dom" | "gosc") => { const t = trenerzy.find((x) => x.sd === sd)?.t; if (!t) return null; naTrybune(t, sd, true); const as = asystentSd(sd); if (as) as.g.userData.wStrefie = true; return miejsceNaTrybunie(sd, 0).toArray(); },
       opaskaTest: (rodzaj: "zmiana" | "czerwona") => {
         const sd = m.moja === "gosc" ? "gosc" : "dom", z = m[sd], stary = z.opaska; if (!stary) return null;
         if (rodzaj === "zmiana") { const br = s.zawodnicy[stary]?.poz === "BR"; const w = z.lawka.find((x) => (s.zawodnicy[x]?.poz === "BR") === br); if (!w) return null; if (m.zasady.wstrzasnienie && urazGlowyNaBoisku(m).includes(stary)) zmianaWstrzasnieniaGracza(s, m, stary, w); else zmianaGracza(s, m, stary, w); }

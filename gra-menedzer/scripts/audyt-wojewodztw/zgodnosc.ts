@@ -9,7 +9,7 @@
 //  • dane klubów: rok założenia (zakres), pojemność (wiarygodna dla szczebla), barwy (format), przydomek,
 //  • kibice: przyśpiewki (filtr treści generatora + wulgaryzmy maskowane), relacje z nieistniejącymi klubami.
 // Wynik: <katalog>/zgodnosc.txt (+ zgodnosc.json z --json). Kod wyjścia 0 zawsze (to raport, nie bramka).
-import { existsSync, readFileSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "fs";
 import { join } from "path";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { wojSciezki } from "../../src/engine/regiony";
@@ -34,6 +34,15 @@ const TYLKO = arg("--woj")?.split(",");
 interface DruzynaZ { id: string; nazwa: string; bezMeczow?: boolean }
 interface GrupaZ { kat: string; grupa: string; url: string; tytul: string; n: number; druzyny: DruzynaZ[]; kolejek: number; startJesien: string | null; startWiosna: string | null; notki: string[] }
 const ZRODLO: Record<string, GrupaZ[]> = JSON.parse(readFileSync(join(KAT, "zrodlo.json"), "utf8"));
+
+// Drużyny dopisane świadomie w konfiguracji generatora (`dodatkoweDruzyny`, np. z oficjalnego terminarza ZPN, gdy
+// regiowyniki ich nie ma) — nadmiar w grze traktowany jako uwaga, nie błąd.
+const KONFIG = join(process.cwd(), "scripts", "wojewodztwa", "konfig") // uruchamiać z katalogu gra-menedzer;
+const DODATKOWE = new Map<string, string>();
+for (const f of existsSync(KONFIG) ? readdirSync(KONFIG).filter((x) => x.endsWith(".json")) : []) {
+  const kf = JSON.parse(readFileSync(join(KONFIG, f), "utf8")) as { dodatkoweDruzyny?: Record<string, { nazwa: string; zrodlo?: string }[]> };
+  for (const lista of Object.values(kf.dodatkoweDruzyny ?? {})) for (const x of lista) DODATKOWE.set(x.nazwa, x.zrodlo ?? "konfiguracja generatora");
+}
 
 const WOJ_GRY: Record<string, string> = {
   Dolnoslaskie: "dolnośląskie", "Kujawsko-Pomorskie": "kujawsko-pomorskie", Lubuskie: "lubuskie", Malopolskie: "małopolskie",
@@ -129,9 +138,12 @@ for (const [slugW, grupyZ] of Object.entries(ZRODLO)) {
     const bezM = new Set(g.druzyny.filter((x) => x.bezMeczow).map((x) => x.nazwa));
     const brak = d.brakWGrze.filter((n) => !bezM.has(n));
     for (const n of d.brakWGrze.filter((n) => bezM.has(n))) uwagi.push(`w tabeli źródła bez żadnego meczu (pauza/wpis techniczny — w grze pominięta): „${n}” (${g.grupa})`);
-    if (L.kluby.length !== g.n - (d.brakWGrze.length - brak.length)) bledy.push(`LICZBA: „${L.nazwa}” gra ${L.kluby.length} ≠ źródło ${g.n} (${g.url})`);
+    const dodane = d.nadmiar.filter((n) => DODATKOWE.has(n));
+    const nadmiar = d.nadmiar.filter((n) => !DODATKOWE.has(n));
+    for (const n of dodane) uwagi.push(`drużyna spoza tabeli źródła, dopisana w konfiguracji generatora: „${n}” (${L.nazwa}; ${DODATKOWE.get(n)})`);
+    if (L.kluby.length - dodane.length !== g.n - (d.brakWGrze.length - brak.length)) bledy.push(`LICZBA: „${L.nazwa}” gra ${L.kluby.length} ≠ źródło ${g.n} (${g.url})`);
     if (brak.length) bledy.push(`BRAK w grze („${L.nazwa}”): ${brak.join("; ")}`);
-    if (d.nadmiar.length) bledy.push(`NADMIAR w grze („${L.nazwa}”): ${d.nadmiar.join("; ")}`);
+    if (nadmiar.length) bledy.push(`NADMIAR w grze („${L.nazwa}”): ${nadmiar.join("; ")}`);
     for (const [ng, nz, p] of d.pary) if (p < 0.85 && tokeny(ng).t.size !== tokeny(nz).t.size) uwagi.push(`nazwa: „${ng}” (gra) ~ „${nz}” (źródło) [${p.toFixed(2)}]`);
     for (const n of g.notki) uwagi.push(`notka źródła (${g.grupa}): ${n}`);
     // kalendarz: start jesieni

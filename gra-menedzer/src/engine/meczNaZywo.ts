@@ -33,7 +33,8 @@ import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from 
 import { blokDruzyny, NAZWA_BLOKU } from "./silnikSymulacja/blok"; // blok drużyny (widoczny pressing), spalony z pozycji, fizyka zagrań, trener AI
 import { marginesGoluZeSpalonego, ocenSpalonego, opisSpalonego } from "./silnikSymulacja/spalony";
 import { uzupelnijFizyke } from "./silnikSymulacja/fizykaZagran";
-import { formacjaNaWynik, opisZmianyUstawienia } from "./silnikSymulacja/trenerMeczu"; // realizm: pogoda w symulacji, ławka, sędziowie, heatmapy
+import { formacjaNaWynik, opisZmianyUstawienia } from "./silnikSymulacja/trenerMeczu";
+import { korektaGoliNaZywo } from "./silnikSymulacja/korekta"; // realizm: pogoda w symulacji, ławka, sędziowie, heatmapy
 import { losowanieKapitanow, losowanieKarnych, opaskaNaBoisku, przekazanieOpaski, rozmowcaZSedzia, type Losowanie } from "./kapitanowie";
 import {
   aktorzyZDruzyny, budujAkcje, charakterTrenera, czasBronic, czasGonic, formy, golNieuznany, golUznanySporny, karnyPodyktowany, komentarzBledu, Los,
@@ -280,6 +281,7 @@ export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
     if (m.gosc.klubId !== s.mojKlub) lamG *= domProw ? EW.goniacy : EW.prowadzacy;
   }
   { const [rD, rG] = mnoznikRealizmu(s, m); lamD *= rD; lamG *= rG; } // pogoda (gole/atut jak w zagrajMecz, wiatr wg połowy)
+  { const kg = korektaGoliNaZywo(s.kluby[m.dom.klubId].poziom); lamD *= kg; lamG *= kg; } // korekta modelu minutowego per szczebel (engine/silnikSymulacja/korekta)
   return [lamD / 90 * KALIBRACJA * tm, lamG / 90 * KALIBRACJA * tm];
 }
 

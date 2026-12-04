@@ -9,6 +9,7 @@
 //   Licencja bywa przyznawana z nadzorem infrastrukturalnym.
 // Gra sprawdza kryterium pojemności stadionu (miejsca siedzące) wobec szczebla, o który klub gracza może walczyć.
 import type { Klub, StanGry } from "./types";
+import { odm } from "./losuj";
 import { odlegloscDrogowa } from "../data/miasta";
 import { wojKlubu } from "./regiony";
 
@@ -47,7 +48,7 @@ export function proceduraLicencyjna(s: StanGry, r: number, n: number): string[] 
   const pol = Math.ceil(n / 2);
   if (r === pol - 1) {
     out.push(ma >= min
-      ? `📑 Wniosek licencyjny (${komisja}): klub ubiega się także o licencję na ${nazwaCel} — stadion (${ma.toLocaleString("pl")} miejsc) spełnia wymóg ${min.toLocaleString("pl")} miejsc.`
+      ? `📑 Wniosek licencyjny (${komisja}): klub ubiega się także o licencję na ${nazwaCel} — stadion na ${odm(ma, "miejsce", "miejsca", "miejsc")} spełnia wymóg ${min.toLocaleString("pl")} miejsc.`
       : `📑 Wniosek licencyjny (${komisja}): licencja na ${nazwaCel} wymaga stadionu z min. ${min.toLocaleString("pl")} miejscami siedzącymi — wasz ma ${ma.toLocaleString("pl")}. Do decyzji wiosną rozbudujcie trybuny (Stadion → budowy) albo komisja oceni umowę na stadion zastępczy w województwie. Bez licencji nie ma awansu ani baraży o awans.`);
   }
   if (r === n - 6 && s.licencjaAwans?.sezon !== s.sezon) {
@@ -61,7 +62,7 @@ export function proceduraLicencyjna(s: StanGry, r: number, n: number): string[] 
         out.push(`🟡 ${komisja}: licencja na ${nazwaCel} przyznana z nadzorem infrastrukturalnym — wasz stadion (${ma.toLocaleString("pl")} miejsc) nie spełnia wymogu ${min.toLocaleString("pl")}, więc w razie awansu mecze u siebie rozegracie na obiekcie „${zast.stadion}” (${zast.miasto}, ${(zast.pojemnosc ?? 0).toLocaleString("pl")} miejsc) na podstawie umowy z ${zast.nazwa} — do czasu rozbudowy własnego obiektu.`);
       } else {
         s.licencjaAwans = { sezon: s.sezon, przyznana: false };
-        out.push(`⛔ ${komisja}: odmowa licencji na ${nazwaCel} — stadion ma ${ma.toLocaleString("pl")} miejsc (wymóg ${min.toLocaleString("pl")}), a w województwie nie ma obiektu, z którego klub mógłby korzystać. Nawet zajmując miejsce premiowane awansem, nie awansujecie ani nie zagracie w barażach — miejsce przejdzie na kolejną drużynę.`);
+        out.push(`⛔ ${komisja}: odmowa licencji na ${nazwaCel} — stadion ma ${odm(ma, "miejsce", "miejsca", "miejsc")} (wymóg ${min.toLocaleString("pl")}), a w województwie nie ma obiektu, z którego klub mógłby korzystać. Nawet zajmując miejsce premiowane awansem, nie awansujecie ani nie zagracie w barażach — miejsce przejdzie na kolejną drużynę.`);
       }
     }
   }

@@ -33,6 +33,7 @@ import { charakterTrenera, kodAkcjiGola, opisSposobuZKodu, opisVarTla } from "./
 import { kartkaRezerwowego } from "./realia5";
 import type { Nastawienie, Pozycja, PozycjaSzczegolowa, StanGry, Wynik, Zawodnik, Zdarzenie } from "./types";
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
+import { przygotowanieMeczu } from "./generatorTreningu/przygotowanie"; // trening → mecz (moduł czysty, bez cykli)
 
 /** Czy zawodnik jest Polakiem lub obywatelem UE/EOG (brak limitu). */
 export function czyUE(z: Zawodnik): boolean {
@@ -422,8 +423,9 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   }
   const sedziaMn = sedziaSur * (varMecz ? 0.92 : 1); // VAR = mniej pomyłkowych czerwonych
   const t = opcje?.mojTrening;
-  const mojAtak = t === "atak" ? 1.07 : t === "stale" ? 1.05 : t === "zgranie" ? 1.03 : 1;
-  const mojaObrona = t === "obrona" ? 0.93 : t === "zgranie" ? 0.97 : 1;
+  const przyg = opcje?.mojaStrona ? przygotowanieMeczu(s) : undefined; // tydzień treningowy: przećwiczone SFG, przygotowanie pod rywala, świeżość XI (generatorTreningu/przygotowanie.ts; typowy tydzień ≈ 1)
+  const mojAtak = (t === "atak" ? 1.07 : t === "stale" ? 1.05 : t === "zgranie" ? 1.03 : 1) * (przyg?.atak ?? 1);
+  const mojaObrona = (t === "obrona" ? 0.93 : t === "zgranie" ? 0.97 : 1) * (przyg?.obrona ?? 1);
   const domMoj = opcje?.mojaStrona === "dom", goscMoj = opcje?.mojaStrona === "gosc";
   // Taktyka (instrukcje zespołowe drużyny gracza; AI — neutralnie). Liczona dla wyjściowej XI.
   const xiZ = (sk: string[]) => sk.map((id) => s.zawodnicy[id]).filter(Boolean);

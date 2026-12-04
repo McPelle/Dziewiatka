@@ -40,6 +40,7 @@ import { los, losInt, odm, szansa, tasuj, wybierz, wybierzWazone, zl } from "./l
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi, wojSciezki } from "./regiony";
 import { docelowaLiga, inneGrupyJednostki, zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci";
+import { dotacjeSamorzadu } from "./audyt2026/samorzad";
 import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpadkow/liczebnosc";
 import { prognozaGranic, SLAD_GRANIC } from "./generatorAwansowSpadkow/prognoza";
 import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
@@ -1567,7 +1568,7 @@ function tydzien(s: StanGry) {
     const kolejekZ = s.ligi[poziom - 1]?.terminarz.length ?? 30;
     const fracSez = Math.min(1, s.kolejka / kolejekZ);
     const przeciazenie = Math.max(0, (z.mecze ?? 0) - kolejekZ * 0.4);
-    const zmeczSez = moj ? fracSez * Math.min(6, przeciazenie * 0.2) : 0;
+    const zmeczSez = fracSez * Math.min(6, przeciazenie * 0.2) * (moj ? 1 : 0.7); // kluby AI też (sztaby rotują nieco chętniej) — zmęczeni tracą miejsce w składzie AI
     // Półprofesjonalizm: amatorzy (V liga i niżej) trenują po pracy — wolniejsza regeneracja kondycji (symetrycznie dla wszystkich klubów szczebla).
     const amatorFit = poziom >= 7 ? 0.7 : poziom === 6 ? 0.85 : 1;
     z.kondycja = Math.min(100, z.kondycja + (wSkladzie ? 10 : graWRezerwach ? 12 : 18) * amatorFit + kondBonus - zmeczenie - zmeczSez + (moj ? bonusRegeneracji(s) : 0));
@@ -1886,6 +1887,9 @@ export function rozwojTreningowy(s: StanGry, z: Zawodnik, frac: number,
       if (z.wiek <= 21 && c.wSkladzie) mn *= 1.25; // minuty w pierwszym składzie = szybszy rozwój młodzieżowca
       if (z.wiek <= 21 && c.maWeterana) mn *= 1.12; // mentoring: weteran w kadrze przyspiesza młodych
       mn *= modRozwoj(s); if (z.poz === "BR") mn *= 1 + modRozwojBR(s); // asystent/trener bramkarzy
+    } else if (z.wiek <= 21 && s.kolejka >= 4 && z.klubId) {
+      // kluby AI: rozwój młodego zależy od minut (udział w meczach drużyny) — grający rośnie szybciej, „ławkowicz” wolniej
+      mn *= 0.85 + 0.45 * Math.min(1, (z.mecze ?? 0) / Math.max(1, s.kolejka));
     }
     bazaDelta = mn * los(0.5, 1.5) * frac;
     rozwinAtrybuty(z, bazaDelta);
@@ -3405,9 +3409,9 @@ function losujPatron(poziom: number): boolean {
   return poziom >= 4 && poziom <= 7 && szansa(poziom >= 6 ? 0.45 : 0.3);
 }
 
-function nazwaDla(typ: SponsorTyp, uzyte: Set<string>, poziom = 1, miasto = "", s?: StanGry): string {
+function nazwaDla(typ: SponsorTyp, uzyte: Set<string>, poziom = 1, miasto = "", s?: StanGry, klub?: Klub): string {
   let pula: string[];
-  if (poziom >= 6 && typ === "glowny") pula = DOTACJE(miasto); // okręgówka i niżej: główny „sponsor" = gmina
+  if (poziom >= 6 && typ === "glowny") pula = (klub && dotacjeSamorzadu(klub)) || DOTACJE(miasto); // okręgówka i niżej: główny „sponsor" = gmina (audyt 2026: prawdziwa gmina z TERYT)
   else if (poziom >= 6) pula = LOKALNI;                        // pozostałe sloty amatora: lokalne firmy
   else if (poziom === 5 && typ !== "producent") pula = szansa(0.5) ? LOKALNI : SPONSORZY_NAZWY; // IV liga: mix regionalny/lokalny
   else pula = typ === "producent" ? PRODUCENCI : SPONSORZY_NAZWY;
@@ -3442,7 +3446,7 @@ export function ofertySponsorow(s: StanGry, typ: SponsorTyp): Sponsor[] {
   const uzyte = new Set(s.sponsorzy.map((x) => x.nazwa));
   const k = s.kluby[s.mojKlub];
   return wzbogacOferty(s, [0, 1, 2].map((i) => ({
-    nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto, s),
+    nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto, s, k),
     ...(() => { const w = zaokrUmowy(wartoscSponsora(s, typ) * (0.8 + i * 0.25) * mnoznikOferty(s, typ).mnoznik); /* miejsce ekspozycji wg regulaminu rozgrywek (generatorReklamStroju) */ return { wartosc: w, premia: premiaSponsora(s, w) }; })(),
     typ,
     sezonDo: s.sezon + [1, 2, 3][i],
@@ -3505,7 +3509,7 @@ export function sponsorzyStartowi(s: StanGry): Sponsor[] {
   const uzyte = new Set(lista.map((x) => x.nazwa));
   const ile = k.poziom <= 3 ? 6 : k.poziom <= 6 ? 4 : 2;
   for (const typ of tasuj(ROLE_DODATKOWE.filter((t) => !blokadaSlotu(k, t))).slice(0, ile)) {
-    lista.push({ nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto, s), wartosc: wartoscSponsora(s, typ), typ, sezonDo: s.sezon + losInt(1, 3) });
+    lista.push({ nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto, s, k), wartosc: wartoscSponsora(s, typ), typ, sezonDo: s.sezon + losInt(1, 3) });
   }
   return lista;
 }
@@ -3518,7 +3522,7 @@ export function nowiSponsorzy(s: StanGry, bonus = 1): Sponsor[] {
       let n = wybierz(PATRONI(k.miasto)); let i = 0; while (uzyte.has(n) && i++ < 20) n = wybierz(PATRONI(k.miasto)); uzyte.add(n);
       return { nazwa: n, wartosc: zaokrUmowy(wartoscSponsora(s, typ, bonus) * 0.85), typ, sezonDo: s.sezon + losInt(2, 4), patron: true };
     }
-    return { nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto, s), wartosc: wartoscSponsora(s, typ, bonus), typ, sezonDo: s.sezon + losInt(1, 3) };
+    return { nazwa: nazwaDla(typ, uzyte, k.poziom, k.miasto, s, k), wartosc: wartoscSponsora(s, typ, bonus), typ, sezonDo: s.sezon + losInt(1, 3) };
   });
 }
 export function aktywniSponsorzy(s: StanGry): Sponsor[] {

@@ -56,6 +56,7 @@ export interface DzienTreningu {
   szczebel: Szczebel;
   md: number | null;        // dni do najbliższego meczu (MD-x)
   mdPo: number | null;      // dni od ostatniego meczu (MD+x)
+  jednostka?: import("./stan").KodJednostki; // jednostka z planu tygodnia trenera (brak = mikrocykl sztabu)
   faza: string;             // opis dnia mikrocyklu
   pogoda: PogodaDnia;
   boisko: StanBoiska;

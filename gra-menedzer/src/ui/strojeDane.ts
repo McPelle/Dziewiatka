@@ -2,67 +2,163 @@
 // tak jak przed meczem robi sędzia: gospodarz gra w wybranym komplecie, gość zakłada taki, który się nie zlewa,
 // bramkarze muszą się różnić od obu drużyn, a sędzia zakłada kolor różny od wszystkich.
 import type { Klub } from "../engine/types";
-import { barwyKlubu, barwyWyjazdowe, hashNazwy, odcien } from "./barwy";
+import { barwyKlubu, hashNazwy, odcien } from "./barwy";
+import { zrodloBarw } from "../data/barwy";
 import { STROJE_BRAMKARZY } from "../data/strojeBramkarzy";
 import { STROJE_KLUBOW } from "../data/stroje";
 
 export type Wzor = "jednolity" | "pasy" | "rekaw";
+/** Rola kompletu z pola (podpis w UI: Domowy / Wyjazdowy / Trzeci). */
+export type RolaKompletu = "dom" | "wyj" | "trzeci";
+/** Wzór bogatszej grafiki stroju (StrojSvg, wzorStroju): obręcze, szarfa, połówki, szachownica, prążki, gradient, tonalny nadruk. */
+export type WzorSvg = "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "gradient" | "tonalny";
 /** Komplet. `wzor` (3 wzory) czyta też portret (Twarz.tsx); `wzorSvg` to bogatszy wzór grafiki stroju (StrojSvg.tsx), a
  *  `spodenki`/`getry` — kolory z danych strojów (gdy brak: spodenki w drugim kolorze, getry w kolorze koszulki). */
-export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: "poziome" | "szarfa" | "polowki"; spodenki?: string; getry?: string; /** krój kołnierza z danych ("okragly" | "v" | "polo" | "stojka"); brak — dobierany */ kolnierz?: string; /** kolor numerów, kołnierza, rękawy z danych */ wyglad?: import("./three/wzorStroju").WygladKompletu }
+export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: WzorSvg; spodenki?: string; getry?: string; /** krój kołnierza z danych ("okragly" | "v" | "polo" | "stojka"); brak — dobierany */ kolnierz?: string; /** kolor numerów, kołnierza, rękawy z danych */ wyglad?: import("./three/wzorStroju").WygladKompletu;
+  /** rola kompletu z pola / bramkarski */ rola?: RolaKompletu | "br"; /** komplet z prawdziwych danych (nie z generatora) */ prawdziwy?: boolean }
 
-// Paleta typowych barw bramkarskich (producenci co sezon: neon, zieleń, róż, czerń, pomarańcz, fiolet, turkus, szarość…)
-const PALETA_BR: [string, string][] = [["#1b8a3a", "#0c3d1a"], ["#f1c40f", "#1a1a1a"], ["#d81b60", "#ffffff"], ["#111111", "#f1c40f"], ["#ff7a00", "#1a1a1a"], ["#6a1b9a", "#e1bee7"], ["#00a5a8", "#003d3e"], ["#7f8c8d", "#212121"], ["#c6ff00", "#1a1a1a"], ["#1565c0", "#bbdefb"], ["#b71c1c", "#ffcdd2"], ["#ff4081", "#1a1a1a"], ["#004d40", "#a7ffeb"], ["#ffffff", "#111111"]];
-/** Stroje bramkarskie: prawdziwe (z danych), a jeśli ich brak — 3 różne komplety dobrane do barw klubu (kontrast z polem). */
-function strojeBramkarza(nazwa: string, dom: string, wyj: string): Kit[] {
+export const PODPIS_ROLI: Record<RolaKompletu, string> = { dom: "Domowy", wyj: "Wyjazdowy", trzeci: "Trzeci" };
+/** Rola kompletu z podpisu w danych („Domowy 2026/27 wg …”, „Specjalny/trzeci”, „Wariant”…). */
+export function rolaZNazwy(n: string): RolaKompletu | null {
+  const x = n.trim().toLowerCase();
+  if (/^domow/.test(x)) return "dom";
+  if (/^wyjazd/.test(x)) return "wyj";
+  if (/^(trzeci|specjaln|rezerw|wariant|alternat|dedyk)/.test(x)) return "trzeci";
+  return null;
+}
+
+// Paleta typowych barw bramkarskich (producenci co sezon: neon, zieleń, róż, czerń, pomarańcz, fiolet, turkus, szarość…) w 3 rodzinach —
+// komplety bramkarza z RÓŻNYCH rodzin (jasny/neonowy, ciemny, ciepły), żeby na każdy mecz któryś odróżniał się od obu drużyn.
+const RODZINY_BR: [string, string][][] = [
+  [["#c6ff00", "#1a1a1a"], ["#f1c40f", "#1a1a1a"], ["#ffb300", "#3e2723"], ["#26c6da", "#0b3a40"], ["#a7ffeb", "#004d40"], ["#ffffff", "#111111"]],
+  [["#111111", "#f1c40f"], ["#5e35b1", "#d1c4e9"], ["#004d40", "#a7ffeb"], ["#1565c0", "#bbdefb"], ["#6a1b9a", "#e1bee7"], ["#37474f", "#c6ff00"]],
+  [["#ff7a00", "#1a1a1a"], ["#d81b60", "#ffffff"], ["#ff4081", "#1a1a1a"], ["#b71c1c", "#ffcdd2"], ["#1b8a3a", "#0c3d1a"], ["#00a5a8", "#003d3e"], ["#7f8c8d", "#212121"], ["#8d6e63", "#1a1a1a"]],
+];
+const PODPIS_BR = (i: number) => `Bramkarski ${i + 1}`;
+/** Stroje bramkarskie: prawdziwe (z danych) zostają, brakujące — generator: komplety z różnych rodzin barw, wyraźnie różne od siebie
+ *  i od WSZYSTKICH kompletów z pola (PZPN IX/140 § 13 ust. 3 — koszulka bramkarza kontrastuje z obiema drużynami). Pierwszy
+ *  („Bramkarski 1”) — ten, który odróżnia się od domowego i wyjazdowego. Podpisy: Bramkarski 1–3. */
+function strojeBramkarza(nazwa: string, pole: Kit[]): Kit[] {
   const baza = nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, "");
   const real = STROJE_BRAMKARZY[nazwa] ?? STROJE_BRAMKARZY[baza];
-  const nazwy = ["BR domowy", "BR wyjazdowy", "BR trzeci"];
   const h = hashNazwy(baza);
-  const kand = PALETA_BR.filter(([c]) => roznicaKolorow(c, dom) > 160 && roznicaKolorow(c, wyj) > 160);
-  const lista = kand.length >= 3 ? kand : PALETA_BR;
-  const wybrane: [string, string][] = [];
-  for (let i = 0; wybrane.length < 3 && i < lista.length * 2; i++) { const c = lista[(h + i * 5) % lista.length]; if (!wybrane.some((w) => w[0] === c[0] || roznicaKolorow(w[0], c[0]) < 120)) wybrane.push(c); }
-  while (wybrane.length < 3) wybrane.push(PALETA_BR[(h + wybrane.length * 3) % PALETA_BR.length]);
-  const wz: Wzor[] = ["rekaw", "jednolity", "rekaw"];
-  const gen: Kit[] = wybrane.map(([b, d], i) => ({ baza: b, dodatek: d, wzor: ((h >>> (i + 1)) % 3 === 0 ? "jednolity" : wz[i]), nazwa: nazwy[i] }));
-  if (!real?.length) return gen;
-  // prawdziwe komplety najpierw; brakujące uzupełnia generator (kolor wyraźnie inny niż prawdziwe)
-  const wynik: Kit[] = real.slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: r.nazwa, ...kolorySpodenek(r as { spodenki?: string; getry?: string }) }));
-  for (const g of gen) { if (wynik.length >= 3) break; if (!wynik.some((w) => roznicaKolorow(w.baza, g.baza) < 120)) wynik.push({ ...g, nazwa: nazwy[wynik.length] }); }
-  for (const c of PALETA_BR) { if (wynik.length >= 3) break; if (!wynik.some((w) => roznicaKolorow(w.baza, c[0]) < 120)) wynik.push({ baza: c[0], dodatek: c[1], wzor: "jednolity", nazwa: nazwy[wynik.length] }); }
-  return wynik;
+  const wynik: Kit[] = (real ?? []).slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "", rola: "br" as const, prawdziwy: true, ...kolorySpodenek(r as { spodenki?: string; getry?: string }) }));
+  const kit = ([b, d]: [string, string], i: number): Kit => ({ baza: b, dodatek: d, wzor: (h >>> (i + 3)) % 3 === 0 ? "rekaw" : "jednolity", nazwa: "", rola: "br" });
+  const zajeteRodziny = new Set(wynik.map((w) => RODZINY_BR.findIndex((r) => r.some(([c]) => roznicaKolorow(c, w.baza) < 120))));
+  const kolejnosc = [0, 1, 2].map((i) => (h + i) % 3);
+  for (const prog of [0.1, 0.2, 0.35]) {
+    for (const ri of kolejnosc) {
+      if (wynik.length >= 3) break;
+      if (zajeteRodziny.has(ri) && prog < 0.35) continue;
+      const rod = RODZINY_BR[ri];
+      for (let j = 0; j < rod.length; j++) {
+        const k = kit(rod[(j + (h >>> 5)) % rod.length], wynik.length);
+        if (pole.some((p) => podobienstwo(k, p) > prog || roznicaKolorow(k.baza, p.baza) < 130)) continue;
+        if (wynik.some((w) => roznicaKolorow(w.baza, k.baza) < 150)) continue;
+        wynik.push(k); zajeteRodziny.add(ri); break;
+      }
+    }
+  }
+  for (const [b, d] of RODZINY_BR.flat()) { if (wynik.length >= 3) break; if (!wynik.some((w) => roznicaKolorow(w.baza, b) < 100)) wynik.push(kit([b, d], wynik.length)); }
+  // pierwszy wybór: komplet niekolidujący z domowym i wyjazdowym (kolejność danych zostaje, jeśli pierwszy jest dobry)
+  const [dom, wyj] = pole;
+  const ok = (k: Kit) => !zlewaSieBr(k, dom) && !zlewaSieBr(k, wyj);
+  const i0 = wynik.findIndex(ok);
+  if (i0 > 0) wynik.unshift(...wynik.splice(i0, 1));
+  return wynik.slice(0, 3).map((k, i) => ({ ...k, nazwa: PODPIS_BR(i) }));
 }
 
-/** Trzeci komplet: w niższych ligach zwykle kolor uzupełniający barw klubu (drugi kolor herbu) albo czerń/szarość. */
-function trzeciKomplet(nazwa: string, p: string, d: string): Kit {
+const jasn = (hex: string) => { const [r, g, b] = rgb(hex); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+const BIALY = "#f4f4f2", GRANAT = "#16213a", CZARNY = "#151515", ANTRACYT = "#3b3f45";
+
+/** Czy komplet jest w barwach klubu (którykolwiek z głównych kolorów koszulki lub spodenek blisko barw). */
+export function wBarwachKlubu(k: Pick<Kit, "baza" | "dodatek" | "wzor" | "wzorSvg">, barwy: [string, string]): boolean {
+  const w = k.wzorSvg ?? k.wzor, wzorzysty = w === "pasy" || w === "poziome" || w === "polowki" || w === "szachownica";
+  return (wzorzysty ? [k.baza, k.dodatek] : [k.baza]).some((x) => barwy.some((b) => roznicaKolorow(x, b) < 140));
+}
+
+/** Domowy z barw klubu: kluby bez danych o strojach dostają klasyczne wzory polskich boisk (pasy, obręcze, szarfa, prążki,
+ *  gradient, tonalny nadruk) — deterministycznie z nazwy, każdy klub stale ten sam. */
+function domowyZBarw(nazwa: string, p: string, d: string): Kit {
   const h = hashNazwy(nazwa);
-  if (roznicaKolorow(d, "#ffffff") > 120 && roznicaKolorow(d, p) > 150) return { baza: d, dodatek: p, wzor: "jednolity", nazwa: "Trzeci" };
-  const opcje: [string, string][] = [["#111111", p], ["#3b3f45", p], [odcien(p, -0.35), d]];
-  const [b, a] = opcje[h % opcje.length];
-  return { baza: b, dodatek: a, wzor: h % 2 ? "rekaw" : "jednolity", nazwa: "Trzeci" };
+  const wzorPole: Wzor = h % 3 === 0 ? "pasy" : h % 3 === 1 ? "rekaw" : "jednolity";
+  const hz = h >>> 4;
+  const wzorSvg: WzorSvg | undefined = wzorPole === "jednolity" ? ([("poziome"), ("szarfa"), ("prazki"), ("gradient"), ("tonalny"), undefined, undefined] as (WzorSvg | undefined)[])[hz % 7] : undefined;
+  const spodenki = (hz >>> 3) % 4 === 0 ? p : undefined; // część klubów gra w spodenkach w kolorze koszulki
+  return { baza: p, dodatek: d, wzor: wzorPole, nazwa: PODPIS_ROLI.dom, rola: "dom", ...(wzorSvg ? { wzorSvg } : {}), ...(spodenki ? { spodenki } : {}) };
+}
+/** Wyjazdowy: wyraźny kontrast z domowym, z akcentem barw klubu (biały / odwrócone barwy / granat / czerń). */
+function wyjazdowyDo(nazwa: string, dom: Kit, p: string, d: string): Kit {
+  const h = hashNazwy(nazwa) >>> 9;
+  const jasnyDom = jasn(dom.baza) > 0.6;
+  const kand: [string, string][] = jasnyDom ? [[GRANAT, p], [d, p], [CZARNY, p], [odcien(p, -0.5), d]] : [[BIALY, p], [d, p], [GRANAT, p], [CZARNY, p]];
+  if (h % 3 === 0) [kand[0], kand[1]] = [kand[1], kand[0]]; // część klubów gra na wyjeździe w odwróconych barwach
+  const wz: Wzor = h % 4 === 1 ? "rekaw" : "jednolity";
+  const zrob = ([b, a]: [string, string]): Kit => ({ baza: b, dodatek: roznicaKolorow(a, b) < 120 ? (jasn(b) > 0.6 ? GRANAT : BIALY) : a, wzor: wz, nazwa: PODPIS_ROLI.wyj, rola: "wyj" });
+  // gdy barwy klubu nie dają kontrastu (np. domowy w biało-czarne pasy) — klasyczne kolory wyjazdowe spoza barw
+  const zapas: [string, string][] = [["#c8102e", BIALY], ["#0b5fa5", BIALY], ["#1b7a3a", BIALY], ["#f2c500", CZARNY], ["#5b2a86", BIALY], ["#e06a1b", CZARNY], ["#8fb8de", GRANAT]];
+  const lista = [...kand, ...zapas].map(zrob);
+  const ok = lista.find((k) => podobienstwo(k, dom) < 0.2 && roznicaKolorow(k.baza, dom.baza) >= 200 && roznicaKolorow(k.baza, dom.dodatek) >= 120);
+  return ok ?? lista.sort((a, b) => podobienstwo(a, dom) - podobienstwo(b, dom))[0];
+}
+/** Trzeci komplet: w niższych ligach zwykle kolor uzupełniający barw klubu (drugi kolor herbu) albo czerń/antracyt/granat. */
+function trzeciDo(nazwa: string, dom: Kit, wyj: Kit, p: string, d: string): Kit {
+  const h = hashNazwy(nazwa) >>> 13;
+  const kand: [string, string][] = [[d, p], [CZARNY, p], [ANTRACYT, p], [odcien(p, -0.35), d], [GRANAT, d], [BIALY, p], ["#7a1f2b", BIALY], ["#c9a227", CZARNY], ["#0b5fa5", BIALY], ["#c8102e", BIALY], ["#1b7a3a", BIALY], ["#e06a1b", CZARNY], ["#8fb8de", GRANAT]];
+  const zrob = ([b, a]: [string, string], i: number): Kit => ({ baza: b, dodatek: roznicaKolorow(a, b) < 120 ? (jasn(b) > 0.6 ? CZARNY : BIALY) : a, wzor: (h + i) % 2 ? "rekaw" : "jednolity", nazwa: PODPIS_ROLI.trzeci, rola: "trzeci" });
+  const lista = kand.map(zrob);
+  const dobry = (k: Kit) => podobienstwo(k, dom) < 0.3 && podobienstwo(k, wyj) < 0.3 && roznicaKolorow(k.baza, dom.baza) >= 150 && roznicaKolorow(k.baza, wyj.baza) >= 150;
+  return lista.find(dobry) ?? lista.sort((a, b) => Math.max(podobienstwo(a, dom), podobienstwo(a, wyj)) - Math.max(podobienstwo(b, dom), podobienstwo(b, wyj)))[0];
 }
 
-export function kity(klub: Klub): { pole: Kit[]; bramkarz: Kit[] } {
-  const [p, d] = barwyKlubu(klub.nazwa);
-  const wzorPole: Wzor = hashNazwy(klub.nazwa) % 3 === 0 ? "pasy" : hashNazwy(klub.nazwa) % 3 === 1 ? "rekaw" : "jednolity";
-  // kluby bez danych o strojach: część domowych kompletów jednolitych dostaje klasyczny wzór polskich boisk (obręcze / szarfa)
-  const hz = hashNazwy(klub.nazwa) >>> 4;
-  const wzorSvg: Kit["wzorSvg"] = wzorPole === "jednolity" ? (hz % 5 === 0 ? "poziome" : hz % 5 === 1 ? "szarfa" : undefined) : undefined;
-  const gen: Kit[] = [
-    { baza: p, dodatek: d, wzor: wzorPole, nazwa: "Domowy", ...(wzorSvg ? { wzorSvg } : {}) },
-    { baza: barwyWyjazdowe(klub.nazwa)[0], dodatek: barwyWyjazdowe(klub.nazwa)[1], wzor: "rekaw", nazwa: "Wyjazdowy" },
-    trzeciKomplet(klub.nazwa, p, d),
-  ];
-  // prawdziwe komplety z pola (rezerwy — jak pierwsza drużyna); brakujące uzupełnia generator z barw klubu
+const pamiecKitow = new Map<string, { real: unknown; br: unknown; barwy: string; wynik: { pole: Kit[]; bramkarz: Kit[] } }>();
+/** Komplety klubu: 3 z pola w stałej kolejności [Domowy, Wyjazdowy, Trzeci] i 3 bramkarskie [Bramkarski 1–3].
+ *  Prawdziwe komplety z danych (data/stroje.ts; rezerwy — jak pierwsza drużyna) zawsze zostają — rola wg podpisu w danych;
+ *  brakujące role uzupełnia generator z barw klubu. Prawdziwy „domowy” bez daty sezonu, który nie ma nic wspólnego z barwami
+ *  klubu (dane o barwach z prawdziwych źródeł / herbu), przechodzi na komplet trzeci — domowy jest w barwach klubu. */
+export function kity(klub: Pick<Klub, "nazwa">): { pole: Kit[]; bramkarz: Kit[] } {
   const bazaN = klub.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, "");
   const real = STROJE_KLUBOW[klub.nazwa] ?? STROJE_KLUBOW[bazaN];
-  const pole: Kit[] = real?.length ? real.slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: r.nazwa, ...kolorySpodenek(r) })) : [];
-  for (const g of gen) { if (pole.length >= 3) break; if (!pole.some((x) => roznicaKolorow(x.baza, g.baza) < 110)) pole.push(g); }
-  for (const c of ["#ffffff", "#111111", "#7f8c8d"]) { if (pole.length >= 3) break; if (!pole.some((x) => roznicaKolorow(x.baza, c) < 110)) pole.push({ baza: c, dodatek: p, wzor: "jednolity", nazwa: "Trzeci" }); }
-  const dom = pole[0]?.baza ?? p, wyj = pole[1]?.baza ?? barwyWyjazdowe(klub.nazwa)[0];
-  return { pole, bramkarz: strojeBramkarza(klub.nazwa, dom, wyj) };
+  const brReal = STROJE_BRAMKARZY[klub.nazwa] ?? STROJE_BRAMKARZY[bazaN];
+  const [p, d] = barwyKlubu(klub.nazwa);
+  const kl = `${p}${d}`;
+  const z = pamiecKitow.get(klub.nazwa);
+  if (z && z.real === real && z.br === brReal && z.barwy === kl) return z.wynik;
+  const sloty: Partial<Record<RolaKompletu, Kit>> = {};
+  const bezRoli: Kit[] = [];
+  for (const r of (real ?? []).slice(0, 3)) {
+    const k: Kit = { baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "", prawdziwy: true, ...kolorySpodenek(r) };
+    // ten sam komplet drugi raz pod inną nazwą (dane generatora województw) — nie zajmuje miejsca innej roli
+    const klucz = (x: Kit) => [x.baza, x.dodatek, x.wzor, x.spodenki, x.getry].join("|").toLowerCase();
+    if ([...Object.values(sloty), ...bezRoli].some((x) => x && klucz(x) === klucz(k))) continue;
+    const rola = rolaZNazwy(r.nazwa);
+    if (rola && !sloty[rola]) sloty[rola] = k; else bezRoli.push(k);
+  }
+  for (const k of bezRoli) { const wolna = (["dom", "wyj", "trzeci"] as const).find((x) => !sloty[x]); if (wolna) sloty[wolna] = k; }
+  // podejrzany „domowy” (bez daty sezonu, spoza barw klubu, barwy z prawdziwych danych) → komplet trzeci
+  const zSezonu = (real ?? []).some((r) => /\d{4}\/\d{2}/.test(r.nazwa));
+  if (sloty.dom && !zSezonu && zrodloBarw(klub.nazwa) !== "inne" && !wBarwachKlubu(sloty.dom, [p, d]) && !sloty.trzeci) { sloty.trzeci = sloty.dom; delete sloty.dom; }
+  // prawdziwy wyjazdowy bez daty sezonu, który zlewa się z domowym (np. ta sama koszulka, inne spodenki) — nie nadaje się na
+  // wyjazd: zostaje jako komplet trzeci, a wyjazdowy dobiera generator
+  if (!zSezonu && sloty.dom && sloty.wyj && zlewaSie(sloty.dom, sloty.wyj) && !sloty.trzeci) { sloty.trzeci = sloty.wyj; delete sloty.wyj; }
+  // domowy z barw klubu; gdy zlewa się z prawdziwym wyjazdowym — wariant gładki albo odwrócone barwy
+  if (!sloty.dom) {
+    const gen = domowyZBarw(klub.nazwa, p, d);
+    const warianty: Kit[] = [gen, { ...gen, wzor: "jednolity", wzorSvg: undefined }, { ...gen, baza: d, dodatek: p, wzor: "jednolity", wzorSvg: undefined, spodenki: undefined }];
+    const inne = [sloty.wyj, sloty.trzeci].filter(Boolean) as Kit[];
+    const kara = (k: Kit) => Math.max(0, ...inne.map((x) => podobienstwo(k, x)));
+    sloty.dom = warianty.find((k) => kara(k) < 0.3) ?? [...warianty].sort((a, b) => kara(a) - kara(b))[0];
+  }
+  if (!sloty.wyj) sloty.wyj = wyjazdowyDo(klub.nazwa, sloty.dom, p, d);
+  if (!sloty.trzeci) sloty.trzeci = trzeciDo(klub.nazwa, sloty.dom, sloty.wyj, p, d);
+  const pole = (["dom", "wyj", "trzeci"] as const).map((r) => ({ ...sloty[r]!, rola: r, nazwa: PODPIS_ROLI[r] }));
+  const wynik = { pole, bramkarz: strojeBramkarza(klub.nazwa, pole) };
+  pamiecKitow.set(klub.nazwa, { real, br: brReal, barwy: kl, wynik });
+  if (pamiecKitow.size > 3000) pamiecKitow.delete(pamiecKitow.keys().next().value as string);
+  return wynik;
 }
+/** Komplet o danej roli (domowy — kapitan i żałoba, portrety, prezentacja). */
+export function kompletRoli(k: { pole: Kit[] }, rola: RolaKompletu): Kit { return k.pole.find((x) => x.rola === rola) ?? k.pole[0]; }
 
 function kolorySpodenek(r: { spodenki?: string; getry?: string; kolnierz?: string }): Pick<Kit, "spodenki" | "getry" | "kolnierz"> {
   return { ...(r.spodenki ? { spodenki: r.spodenki } : {}), ...(r.getry ? { getry: r.getry } : {}), ...(r.kolnierz ? { kolnierz: r.kolnierz } : {}) };
@@ -75,12 +171,28 @@ export function roznicaKolorow(a: string, b: string): number {
   const rm = (r1 + r2) / 2;
   return Math.sqrt((2 + rm / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - rm) / 256) * (b1 - b2) ** 2);
 }
-/** Czy dwa komplety się zlewają (koszulki zbyt podobne). */
-export function zlewaSie(a: Kit, b: Kit): boolean {
-  const g = (k: Kit) => (k.wzor === "pasy" ? [k.baza, k.dodatek] : [k.baza]);
-  const d = Math.min(...g(a).flatMap((x) => g(b).map((y) => roznicaKolorow(x, y))));
-  return d < 150;
+/** Udział barw w koszulce (jak ją widać z trybun i w kamerze): [kolor, część powierzchni]. */
+function plamy(k: Pick<Kit, "baza" | "dodatek" | "wzor" | "wzorSvg">): [string, number][] {
+  const w = k.wzorSvg ?? k.wzor;
+  const u = w === "pasy" || w === "poziome" ? 0.45 : w === "polowki" || w === "szachownica" ? 0.5 : w === "rekaw" ? 0.28 : w === "szarfa" ? 0.2 : w === "prazki" ? 0.15 : w === "gradient" ? 0.25 : 0.08;
+  return [[k.baza, 1 - u], [k.dodatek, u]];
 }
+/** Podobieństwo koszulek 0…1 (część powierzchni w barwach, których oko nie odróżni — próg 120…200 w ważonej metryce RGB). */
+export function podobienstwo(a: Pick<Kit, "baza" | "dodatek" | "wzor" | "wzorSvg">, b: Pick<Kit, "baza" | "dodatek" | "wzor" | "wzorSvg">): number {
+  let s = 0;
+  for (const [ka, wa] of plamy(a)) for (const [kb, wb] of plamy(b)) { const r = roznicaKolorow(ka, kb); s += wa * wb * (r <= 120 ? 1 : r >= 200 ? 0 : (200 - r) / 80); }
+  return Math.min(1, s);
+}
+/** Czy dwa komplety się zlewają (dominujące barwy koszulek zbyt podobne). */
+export function zlewaSie(a: Kit, b: Kit): boolean { return podobienstwo(a, b) >= 0.45; }
+/** Bramkarz: ostrzejszy próg — koszulka musi się wyraźnie odróżniać od obu drużyn (PZPN IX/140 § 13 ust. 3, Prawidło 4). */
+export function zlewaSieBr(br: Kit, pole: Kit): boolean { return podobienstwo(br, pole) >= 0.3 || roznicaKolorow(br.baza, pole.baza) < 110; }
+// Stroje sędziowskie PZPN (dostawca ZINA, model TERRA): czarny z limonkowymi, żółty neon z czarnymi, turkusowy z czarnymi,
+// pomarańczowy z turkusowymi wstawkami; spodenki czarne. Cały zespół sędziowski w tym samym kolorze (Postanowienia PZPN art. 5).
+export const SEDZIA: Kit[] = [
+  { baza: "#141414", dodatek: "#b5f23a", wzor: "rekaw", nazwa: "czarny" }, { baza: "#e6f52a", dodatek: "#141414", wzor: "rekaw", nazwa: "żółty neon" },
+  { baza: "#16b6b0", dodatek: "#141414", wzor: "rekaw", nazwa: "turkusowy" }, { baza: "#ff7a1a", dodatek: "#16b6b0", wzor: "rekaw", nazwa: "pomarańczowy" },
+];
 export interface StrojeMeczu { dom: { pole: Kit; br: Kit }; gosc: { pole: Kit; br: Kit }; sedzia: Kit; wyborDom: [number, number]; wyborGosc: [number, number]; kolizja: boolean; uwagi: string[] }
 
 /**
@@ -111,21 +223,26 @@ export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc",
     uwagi.push(`⚠ Kolizja strojów: ${gosc.nazwa} nie przywiózł kompletu w innych barwach. Na polecenie sędziego ${dom.nazwa} zmienia stroje — odpowiedzialność dyscyplinarną ponosi drużyna gości.`);
   }
   const pola = [kd.pole[d0], kg.pole[g0]];
-  // § 13 ust. 3: bramkarze kontrastują z obiema drużynami (i ze sobą nawzajem)
-  const brOk = (k: Kit) => !pola.some((p) => zlewaSie(k, p));
-  let d1 = mojaStrona === "dom" && moj && brOk(kd.bramkarz[moj[1]]) ? moj[1] : wolny(kd.bramkarz, pola);
-  if (d1 < 0) d1 = 0;
-  let g1 = mojaStrona === "gosc" && moj && brOk(kg.bramkarz[moj[1]]) && !zlewaSie(kg.bramkarz[moj[1]], kd.bramkarz[d1]) ? moj[1] : wolny(kg.bramkarz, [...pola, kd.bramkarz[d1]], 1);
-  if (g1 < 0) g1 = 1;
+  // § 13 ust. 3: bramkarze kontrastują z obiema drużynami (i ze sobą nawzajem); brak idealnego — najmniej podobny komplet
+  const brOk = (k: Kit) => !pola.some((p) => zlewaSieBr(k, p));
+  const najlepszy = (lista: Kit[], inne: Kit[]) => lista.map((k, i) => [i, Math.max(...inne.map((x) => podobienstwo(k, x)))] as const).sort((a, b) => a[1] - b[1])[0]?.[0] ?? 0;
+  // wolny komplet bramkarza; spośród dobrych — taki, który zostawia sędziom kolor (4 komplety PZPN)
+  const wolnyBr = (lista: Kit[], inne: Kit[], start = 0) => {
+    let pierwszy = -1;
+    for (let i = 0; i < lista.length; i++) {
+      const j = (start + i) % lista.length; if (inne.some((z) => zlewaSieBr(lista[j], z))) continue;
+      if (pierwszy < 0) pierwszy = j;
+      if (SEDZIA.some((sd) => ![...inne, lista[j]].some((w) => zlewaSie(sd, w)))) return j;
+    }
+    return pierwszy;
+  };
+  let d1 = mojaStrona === "dom" && moj && brOk(kd.bramkarz[moj[1]]) ? moj[1] : wolnyBr(kd.bramkarz, pola);
+  if (d1 < 0) d1 = najlepszy(kd.bramkarz, pola);
+  let g1 = mojaStrona === "gosc" && moj && brOk(kg.bramkarz[moj[1]]) && !zlewaSieBr(kg.bramkarz[moj[1]], kd.bramkarz[d1]) ? moj[1] : wolnyBr(kg.bramkarz, [...pola, kd.bramkarz[d1]]);
+  if (g1 < 0) g1 = najlepszy(kg.bramkarz, [...pola, kd.bramkarz[d1]]);
   if (mojaStrona === "gosc" && moj && g1 !== moj[1]) uwagi.push("🧤 Koszulka Twojego bramkarza nie kontrastowała z drużynami — bramkarz zmienił ją na polecenie sędziego.");
   const wszystkie = [kd.pole[d0], kg.pole[g0], kd.bramkarz[d1], kg.bramkarz[g1]];
-  // Stroje sędziowskie PZPN (dostawca ZINA, model TERRA): czarny z limonkowymi, żółty neon z czarnymi, turkusowy z czarnymi,
-  // pomarańczowy z turkusowymi wstawkami; spodenki czarne. Cały zespół sędziowski w tym samym kolorze (Postanowienia PZPN art. 5).
-  const SEDZIA: Kit[] = [
-    { baza: "#141414", dodatek: "#b5f23a", wzor: "rekaw", nazwa: "czarny" }, { baza: "#e6f52a", dodatek: "#141414", wzor: "rekaw", nazwa: "żółty neon" },
-    { baza: "#16b6b0", dodatek: "#141414", wzor: "rekaw", nazwa: "turkusowy" }, { baza: "#ff7a1a", dodatek: "#16b6b0", wzor: "rekaw", nazwa: "pomarańczowy" },
-  ];
-  const sedzia = SEDZIA.find((k) => !wszystkie.some((w) => zlewaSie(k, w))) ?? SEDZIA[0];
+  const sedzia = SEDZIA.find((k) => !wszystkie.some((w) => zlewaSie(k, w))) ?? SEDZIA[najlepszy(SEDZIA, wszystkie)];
   return { dom: { pole: kd.pole[d0], br: kd.bramkarz[d1] }, gosc: { pole: kg.pole[g0], br: kg.bramkarz[g1] }, sedzia, wyborDom: [d0, d1], wyborGosc: [g0, g1], kolizja, uwagi };
 }
 /** Które komplety może wybrać gracz (pole i bramkarz) — z powodem blokady. */
@@ -139,7 +256,7 @@ export function dostepneStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc"
   });
   const st = dobierzStroje(dom, gosc, mojaStrona, [wybranePole, 0]);
   const pola = [st.dom.pole, st.gosc.pole];
-  const br = moje.bramkarz.map((k) => (pola.some((p) => zlewaSie(k, p)) ? "nie kontrastuje z koszulkami drużyn" : null));
+  const br = moje.bramkarz.map((k) => (pola.some((p) => zlewaSieBr(k, p)) ? "nie kontrastuje z koszulkami drużyn" : null));
   return { pole, br };
 }
 

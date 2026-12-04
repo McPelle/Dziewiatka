@@ -2,14 +2,13 @@ import { useMemo, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { aktywniSponsorzy, producentStrojow } from "../engine/sezon";
 import type { Klub, StanGry } from "../engine/types";
-import { barwyKlubu, barwyWyjazdowe, hashNazwy, odcien } from "./barwy";
 import { Herb, uriHerbu } from "./Herb";
 import { webglDostepny } from "./leniwe/stroj3d";
 import { sponsorzyStroju, type SponsorzyStroju } from "./sponsorzyStroju";
 import { LogoMarki } from "./LogoMarki";
 import { K, st, web } from "./styl";
 
-import { kity, type Kit } from "./strojeDane";
+import { kity, kompletRoli, type Kit } from "./strojeDane";
 import { naszywkaLigi, StrojSvg } from "./StrojSvg";
 import { Stroj360, type Komplet360 } from "./stroj360/Stroj360";
 import { strojMeczu } from "./naszywkiObraz";
@@ -65,6 +64,7 @@ const opisNaszywek = (sm: ReturnType<typeof strojMeczu>) => `${sm.naszywki.rozgr
 
 export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
   const kit = kity(klub);
+  const dom = kompletRoli(kit, "dom"); // kapitan, żałoba, edycje specjalne i naszywki — zawsze na komplecie domowym
   const moj = klub.id === s.mojKlub;
   // rozgrywki klubu (chipy): liga, Puchar Polski (centralny / ZPN), Superpuchar, LM (eliminacje / faza ligowa), LE, LK, sparing —
   // naszywki i reklamy wg regulaminu wybranych rozgrywek, przełączane na żywo w miniaturach, w podglądzie 360° i w oknie 360°
@@ -74,14 +74,14 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
   const sponsorGlowny = moj ? aktywniSponsorzy(s).find((sp) => sp.typ === "glowny")?.nazwa : undefined;
   const producent = moj ? producentStrojow(s) : undefined;
   let dzis: Date | undefined; try { dzis = dataGry(s); } catch { dzis = undefined; }
-  const warianty = useMemo(() => lista.map((r) => strojMeczu(s, r.mecz, klub.id, { data: dzis, kit: kit.pole[0], bezEdycji: true })), [lista, s.sezon, dzis?.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const warianty = useMemo(() => lista.map((r) => strojMeczu(s, r.mecz, klub.id, { data: dzis, kit: dom, bezEdycji: true })), [lista, s.sezon, dzis?.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
   const rozgrywki360: Rozgrywki360[] = useMemo(() => warianty.map((w, i) => ({ etykieta: lista[i].etykieta, naszywki: w.projekt, sponsorzy: w.reklamy.naKoszulce, opis: opisNaszywek(w) })), [warianty, lista]);
   const wersja = lista[iw]?.klucz;
   const sm = warianty[iw];
   // derby klubu (pierwszy rywal z ligi, z którym gra derby) — do katalogu edycji specjalnych
   let derbyN: string | null = null;
   try { const lg = s.ligi.find((l) => l.kluby.includes(klub.id)); for (const r of lg?.kluby ?? []) { if (r === klub.id) continue; const d = jestDerby(s, klub.id, r); if (d) { derbyN = d; break; } } } catch { derbyN = null; }
-  const katalog = sm.naszywki.wersja === "uefa" || wersja === "sparing" ? [] : katalogEdycji(s, sm.naszywki.rozgrywki, klub.id, { barwy: [kit.pole[0].baza, kit.pole[0].dodatek], wzor: kit.pole[0].wzorSvg ?? kit.pole[0].wzor, derby: derbyN });
+  const katalog = sm.naszywki.wersja === "uefa" || wersja === "sparing" ? [] : katalogEdycji(s, sm.naszywki.rozgrywki, klub.id, { barwy: [dom.baza, dom.dodatek], wzor: dom.wzorSvg ?? dom.wzor, derby: derbyN });
   const fp = fairPlay(sm.naszywki.rozgrywki), ns = numerNaSpodenkach(sm.naszywki.rozgrywki);
   const sponzy: SponsorzyStroju = sm.reklamy.naKoszulce;
   const rzad = (kits: typeof kit.pole, bramkarz?: boolean) => (
@@ -111,8 +111,8 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
       {rzad(kit.bramkarz, true)}
       <Text style={[st.naglowek, { marginTop: 8 }]}>Kapitan i żałoba</Text>
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "space-around" }]}>
-        <Koszulka kit={kit.pole[0]} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} sponsorzy={sponzy} naszywki={sm.projekt} opaski={sm.opaski(true)} podpis="Opaska kapitana" />
-        <Koszulka kit={kit.pole[0]} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} sponsorzy={sponzy} naszywki={sm.projekt} opaski={{ zaloba: true }} podpis="Czarna opaska (żałoba)" />
+        <Koszulka kit={dom} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} sponsorzy={sponzy} naszywki={sm.projekt} opaski={sm.opaski(true)} podpis="Opaska kapitana" />
+        <Koszulka kit={dom} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")} sponsorzy={sponzy} naszywki={sm.projekt} opaski={{ zaloba: true }} podpis="Czarna opaska (żałoba)" />
       </View>
       <Text style={[st.maly, { marginTop: 2 }]}>Kapitan: {sm.kapitan.opis}. Żałoba: czarne opaski całej drużyny i minuta ciszy (pamięć zmarłego) — znak żałoby, nie hasło; na opaskach i strojach żadnych haseł politycznych ani światopoglądowych (przepisy gry).</Text>
       <Text style={[st.maly, { marginTop: 2 }]}>Numer na spodenkach: {ns.nogawka === "prawa" ? "przód prawej nogawki" : "przód, dowolna nogawka"}, {ns.wysCm[0]}–{ns.wysCm[1]} cm{ns.obowiazkowy ? "" : " (w ligach ZPN — zwyczaj, nie obowiązek)"}; nazwisko wielkimi literami z polskimi znakami (np. {nazwiskoNaKoszulce("Żółkiewski")}). Fair Play: {fp.opis}.</Text>
@@ -121,7 +121,7 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
           <Text style={[st.naglowek, { marginTop: 8 }]}>Edycje specjalne {s.sezon}/{String(s.sezon + 1).slice(2)}</Text>
           <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "space-around" }]}>
             {katalog.map(({ edycja }) => (
-              <Koszulka key={edycja.rodzaj} kit={kit.pole[0]} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")}
+              <Koszulka key={edycja.rodzaj} kit={dom} klub={klub} producent={producent} skrot={klub.skrot.replace(/\d+$/, "")}
                 sponsorzy={sponzy} naszywki={sm.projekt} edycja={edycja.projekt as EdycjaProjektu} podpis={edycja.nazwa} tyl={!!edycja.projekt.napisKark && !edycja.projekt.herbJubileuszowy && !edycja.projekt.piersCharytatywna} numer={10} />
             ))}
           </View>

@@ -75,8 +75,8 @@ export function przepisyKlubu(s: StanGry): SekcjaPrzepisow[] {
   L.push(`Rozgrywki prowadzi ${centralna ? "PZPN (szczebel centralny)" : zpn.mian}. Wpisowe za drużynę: ${zl(OPLATA_WPISOWA[sz] ?? 0)}.`);
   L.push(`Przy równej liczbie punktów decydują: punkty w meczach między zainteresowanymi, różnica bramek w tych meczach (przy więcej niż dwóch drużynach — mała tabela), potem różnica bramek i bramki zdobyte w całym sezonie, liczba zwycięstw i zwycięstw na wyjeździe.${p >= 2 && p <= 4 ? " Mecze bezpośrednie liczą się dopiero wtedy, gdy wszystkie spotkania między tymi drużynami zostały rozegrane." : ""}`);
   const gora = p >= 2 ? regulaGranicy(s, p - 2) : null, dol = regulaGranicy(s, p - 1);
-  if (gora) L.push(`Awans: ${gora.opis}`);
-  if (dol) L.push(`Spadek: ${dol.opis}`);
+  if (gora) L.push(`Między Twoją ligą a ligą wyżej: ${gora.opis}`);
+  if (dol) L.push(`Między Twoją ligą a ligą niżej: ${dol.opis}`);
   L.push(`Obsada sędziowska: ${opisObsady(s, p)}`);
   const mw = wymogMlodziezowca(p, s.sciezka, liga);
   L.push(mw > 0 ? `Młodzieżowiec: przez cały mecz na boisku co najmniej ${mw} ${mw === 1 ? "zawodnik młodzieżowy" : "zawodników młodzieżowych"} z polskim obywatelstwem (rocznik ${s.sezon - 20} i młodsi). Gra pełną jedenastką bez nich to walkower 0:3.` : "Młodzieżowiec: w tej klasie brak obowiązku gry młodzieżowcem.");

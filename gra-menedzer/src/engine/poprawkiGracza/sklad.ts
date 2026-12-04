@@ -36,7 +36,7 @@ export function straznikPlanu(s: StanGry): void {
     const slot: PozycjaSzczegolowa = t.plan!.reczneSloty ? sloty[i] : (byl?.pozS ?? (byl?.poz === "BR" ? "BR" : "SP"));
     const nowy = najlepszyNaSlot(s, slot, zajeci);
     if (!nowy) return "";
-    zajeci.add(nowy.id); zmiany.push(`${byl ? nazw(byl) : "?"} → ${nazw(nowy)}`);
+    zajeci.add(nowy.id); zmiany.push(`${byl ? nazw(byl) : "zawodnik, który odszedł"} → ${nazw(nowy)}`);
     if (t.awaryjnyBR === id) t.awaryjnyBR = undefined;
     return nowy.id;
   }).filter(Boolean);

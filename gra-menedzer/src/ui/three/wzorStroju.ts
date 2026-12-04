@@ -10,7 +10,7 @@ import type { SponsorzyStroju } from "../sponsorzyStroju";
 import { kontrast as kontrastWcag, planRekawow, REKAW, type ElementRekawa, type PlanRekawow, type WejscieRekawow } from "../../engine/generatorNaszywek/rekawy";
 
 export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
-export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; prop: number; promien: number }
+export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; prop: number; promien: number; /** id naszywki z generatora (klucz pamięci tekstur stroju) */ id?: string }
 /** Układ naszywek meczu (ui/naszywkiObraz.ts ← generatorNaszywek/generatorBrandinguLig): prawy rękaw góra→dół, lewy rękaw,
  *  śliniak (przód pod kołnierzykiem), plecy nad nazwiskiem (1. Liga), małe oznaczenia nad herbem (jubileusz, 11.11). */
 export interface NaszywkiProjektu { prawy: NaszywkaProjektu[]; lewy: NaszywkaProjektu[]; sliniak?: NaszywkaProjektu; plecy?: NaszywkaProjektu; nadHerbem: NaszywkaProjektu[] }

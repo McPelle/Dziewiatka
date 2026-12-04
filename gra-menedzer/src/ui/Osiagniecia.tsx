@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { OSIAGNIECIA, TRUDNOSCI, trudnosc, type Trudnosc } from "../engine/osiagniecia";
 import type { StanGry } from "../engine/types";
+import { NAZWA_TRYBU_TLA, trybTla, ustawTrybTla, type TrybTla } from "../engine/silnikSymulacja/hakTla";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 
@@ -21,6 +22,11 @@ export function Osiagniecia({ s, odswiez }: { s: StanGry; odswiez: () => void })
         {(Object.keys(TRUDNOSCI) as Trudnosc[]).map((t) => <Pressable key={t} onPress={() => { s.trudnosc = t; odswiez(); }} style={[st.chip, { marginBottom: 0 }, trudnosc(s) === t && st.chipAktywny]}><Text style={{ color: trudnosc(s) === t ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{TRUDNOSCI[t].nazwa}</Text></Pressable>)}
       </View>
       <Text style={[st.maly, { marginTop: 4 }]}>{TRUDNOSCI[trudnosc(s)].opis}</Text>
+      <Text style={[st.naglowek, { marginTop: 10 }]}>⚙️ Symulacja meczów innych drużyn</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+        {(Object.keys(NAZWA_TRYBU_TLA) as TrybTla[]).map((t) => <Pressable key={t} onPress={() => { ustawTrybTla(s, t); odswiez(); }} style={[st.chip, { marginBottom: 0 }, trybTla(s) === t && st.chipAktywny]}><Text style={{ color: trybTla(s) === t ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{NAZWA_TRYBU_TLA[t].nazwa}</Text></Pressable>)}
+      </View>
+      <Text style={[st.maly, { marginTop: 4 }]}>{NAZWA_TRYBU_TLA[trybTla(s)].opis}</Text>
       <Pressable onPress={() => { s.samouczekZrobiony = false; odswiez(); }} style={{ marginTop: 6 }}><Text style={[st.maly, { color: K.niebieski }]}>📖 Pokaż samouczek ponownie</Text></Pressable>
       {otw && OSIAGNIECIA.map((o) => (
         <View key={o.id} style={[st.wiersz, { gap: 10, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia, opacity: ma[o.id] ? 1 : 0.45 }]}>

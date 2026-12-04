@@ -62,7 +62,7 @@ export function Terminarz({ s }: { s: StanGry }) {
               </View>
               <Herb klub={dom.id === s.mojKlub ? gosc : dom} rozmiar={26} />
               <View style={{ flex: 1, minWidth: 0, marginLeft: 8 }}>
-                <Text numberOfLines={1} style={[st.tekst, { fontSize: 14, fontWeight: "700" }]}>{(dom.id === s.mojKlub ? gosc : dom).nazwa}</Text>
+                <Text numberOfLines={2} style={[st.tekst, { fontSize: 14, fontWeight: "700", lineHeight: 17 }]}>{(dom.id === s.mojKlub ? gosc : dom).nazwa}</Text>
                 <Text numberOfLines={1} style={{ color: K.szary, fontSize: 11 }}>{dom.id === s.mojKlub ? "u siebie" : "na wyjeździe"}</Text>
               </View>
               <View style={{ minWidth: 52, marginLeft: 6, paddingVertical: 4, paddingHorizontal: 4, borderRadius: 7, backgroundColor: wynik ? kolor + "33" : r === s.kolejka ? akcentA(0.15) : "transparent", borderWidth: wynik || r === s.kolejka ? 1 : 0, borderColor: wynik ? kolor : M.akcent }}>

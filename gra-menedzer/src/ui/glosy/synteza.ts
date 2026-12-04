@@ -44,8 +44,9 @@ export function frazy(tekst: string): string[] {
 }
 
 /** Wypowiedź podzielona na frazy; każda syntetyzowana i przetwarzana osobno (strumieniowo).
+ *  `srWy` — częstotliwość wyjścia (AudioContext urządzenia; przepróbkowanie sinc w workerze).
  *  `sucha` — próbki bez ogona pogłosu: następna fraza startuje po sucha + pauza (ogony się nakładają). */
-export async function* syntezuj(ort: OrtModul, sesje: Partial<Record<ModelGlosu, OrtSesja>>, tekst: string, w: Wypowiedz): AsyncGenerator<{ pcm: Float32Array; sucha: number; sr: number; zdanie: string; pauza: number }> {
+export async function* syntezuj(ort: OrtModul, sesje: Partial<Record<ModelGlosu, OrtSesja>>, tekst: string, w: Wypowiedz, srWy = SR_MODELU): AsyncGenerator<{ pcm: Float32Array; sucha: number; sr: number; zdanie: string; pauza: number }> {
   const sesja = sesje[w.model] ?? Object.values(sesje)[0];
   if (!sesja) throw new Error("brak modelu głosu");
   const zd = frazy(tekst);
@@ -54,7 +55,7 @@ export async function* syntezuj(ort: OrtModul, sesje: Partial<Record<ModelGlosu,
     const ids = idsFonemow(ipa);
     if (ids.length < 5) continue;
     const surowe = await modelZdanie(ort, sesja, ids, w.skale);
-    const { pcm, sucha } = przetworzGlos(surowe, SR_MODELU, { ...w.dsp, ziarno: (w.dsp.ziarno + i * 101) >>> 0, przeciaganie: i === zd.length - 1 ? w.dsp.przeciaganie : 0 });
-    yield { pcm, sucha, sr: SR_MODELU, zdanie: zd[i], pauza: i === zd.length - 1 ? 0 : pauzaPo(zd[i]) };
+    const { pcm, sucha } = przetworzGlos(surowe, SR_MODELU, { ...w.dsp, ziarno: (w.dsp.ziarno + i * 101) >>> 0, przeciaganie: i === zd.length - 1 ? w.dsp.przeciaganie : 0 }, srWy);
+    yield { pcm, sucha, sr: srWy, zdanie: zd[i], pauza: i === zd.length - 1 ? 0 : pauzaPo(zd[i]) };
   }
 }

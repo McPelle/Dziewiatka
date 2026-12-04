@@ -40,8 +40,8 @@ export function naszywkaProjektu(n: Naszywka): NaszywkaProjektu | null {
   const o = obrazEmblematu(n.emblemat); if (!o) return null;
   const prop = Math.max(0.5, Math.min(3.2, o.prop));
   // odznaki z generatora odznakaRekawa mają własny kształt (tarcza, rozeta, plakietka) — bez dodatkowej ramki i tła
-  if (o.uri.startsWith("data:image/svg+xml;charset=utf-8,") && (n.emblemat.typ === "tekst" || n.emblemat.typ === "liga" || n.emblemat.typ === "odznaka")) return { uri: o.uri, prop, obwodka: "transparent", promien: 0 };
-  return { uri: o.uri, prop, ...tloNaszywki(n), promien: n.styl.promien };
+  if (o.uri.startsWith("data:image/svg+xml;charset=utf-8,") && (n.emblemat.typ === "tekst" || n.emblemat.typ === "liga" || n.emblemat.typ === "odznaka")) return { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0 };
+  return { id: n.id, uri: o.uri, prop, ...tloNaszywki(n), promien: n.styl.promien };
 }
 
 /** Tło i obwódka naszywki z emblematem ligi: generator kontrastu (scripts/loga-lig/kontrast.py). Emblematy ZPN (konwencja gry) zawsze

@@ -37,6 +37,7 @@ import { reprezentacjeDnia } from "./generatorReprezentacji";
 import { swiatReprezentacjiDnia } from "./generatorSwiataReprezentacji"; // świat reprezentacji: rozgrywki FIFA/konfederacji, ranking SUM, powołania obcokrajowców
 import { dzienTreningowy, generatorTreninguAktywny } from "./generatorTreningu/rozliczenie";
 import { opisDniaBezTreningu } from "./generatorTreningu/plan";
+import { dzienTreningu } from "./generatorTreningu/tydzien"; // trening klubowy: monitoring obciążeń (ACWR, wellness), raport asystenta co tydzień
 
 export type TypDnia = "regeneracja" | "trening" | "puchar" | "europa" | "odprawa" | "mecz" | "wolne";
 export interface Dzien { idx: number; nazwa: string; data: Date; typ: TypDnia; tytul: string; ikona: string; akt?: import("./planDnia").Aktywnosc }
@@ -165,6 +166,7 @@ export function dalejDzien(s: StanGry): boolean {
   { const mk = s.kluby[s.mojKlub]; if (mk) { uzupelnijNumery(s, mk); if (mk.rezerwaId && s.kluby[mk.rezerwaId]) uzupelnijNumery(s, s.kluby[mk.rezerwaId]); } } // numery na koszulkach dla nowych zawodników
   s.licznikDni = (s.licznikDni ?? 0) + 1;
   for (const t of dzienBudowy(s, s.okres ? dataOkresu(s) : dataGry(s))) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); // waga: urlop, uraz, trening, „po weselu”
+  try { for (const t of dzienTreningu(s, s.okres ? dataOkresu(s) : dataGry(s))) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); } catch { /* trening klubowy: obciążenia i raport tygodnia (generatorTreningu/tydzien.ts) */ }
   wydarzeniaZycia(s); // generatorKarier: wydarzenia z życia zawodników (lekko na morale/formę)
   ofertyRynkuGracza(s, true); // oferty za wystawionych także w okresie przygotowawczym (okno transferowe)
   przetworzNegocjacje(s); dzienPoprawek(s); dzienRynku(s); pzpnDzien(s); // dzienPoprawek: przedłużenia, sparingi (zaproszenia), testy z klubów, sieć skautów // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje

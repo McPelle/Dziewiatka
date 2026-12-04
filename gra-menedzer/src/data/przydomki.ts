@@ -264,6 +264,8 @@ export const PRZYDOMKI: Record<string, string> = {
   // Runda 10 (slaB_dane) (runda 2) — przydomki potwierdzone w źródłach
   "Górnik Radlin": "Emma",
   "GKS 62 Jastrzębie": "Jastrzębie",
+  // Audyt 4.12.2026 (województwa z generatora): wpis ręczny ma pierwszeństwo przed PRZYDOMKI_GEN
+  "Podlasie II Biała Podlaska": "Akademicy", // bez „Wschodnie Charaktery” (hasło kibiców)
 };
 
 export function przydomek(nazwa: string): string | undefined {
@@ -276,3 +278,8 @@ export function przydomekGlowny(p: string | undefined): string | undefined {
   return x || undefined;
 }
 uzupelnij(PRZYDOMKI, PRZYDOMKI_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+// Audyt 4.12.2026 — przydomki z generatora odrzucone: hasło/nazwa ekipy kibiców („Armia ze Staszowa”), dawna nazwa
+// sponsorska („Dolcan”), sama nazwa klubu („Tur Turek”, „Górnik”, „Włókniarz”). Po uzupelnij(), więc przebudowa
+// generatora (scripts/wojewodztwa) ich nie przywróci. Cudzysłowy z infoboksów („„Jaga””) zdejmowane.
+for (const n of ["Olimpia Pogoń Staszów", "Ząbkovia II Ząbki", "Tur Turek", "Tur II Turek", "Górnik Kłodawa", "Włókniarz Zelów", "Włókniarz II Zelów"]) delete PRZYDOMKI[n];
+for (const n in PRZYDOMKI) PRZYDOMKI[n] = PRZYDOMKI[n].replace(/[„”"]/g, "").trim();

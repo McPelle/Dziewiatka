@@ -96,21 +96,33 @@ async function main() {
         const k = await st.evaluate(KONTROLA).catch(() => []);
         raport.push({ konf: para, ekran: nazwa, plik, problemy: k });
       };
-      const zakladka = async (z: string) => { await zamknij(); const l = st.getByText(new RegExp(`^${z}$`)).last(); await l.click({ timeout: 6000 }); await st.waitForTimeout(500); };
-      for (const z of ["Klub", "Skład", "Tabela", "Mecze", "Transfery", "Więcej"]) { try { await zakladka(z); await zrob(z); } catch (e) { raport.push({ konf: para, ekran: z, blad: (e as Error).message.split("\n")[0] }); } }
-      // pozycje Więcej
+      const TABY = ["Klub", "Skład", "Tabela", "Mecze", "Transfery", "Więcej"];
+      // dolny pasek: 6 zakładek na całą szerokość — klik w środek pola (napis bywa też nagłówkiem sekcji)
+      const zakladka = async (z: string) => { await zamknij(); const i2 = TABY.indexOf(z); await st.mouse.click(Math.round((i2 + 0.5) * (390 / 6)), 812); await st.waitForTimeout(600); };
+      const wczytaj = async () => { await st.reload({ waitUntil: "load" }); await st.getByText("Kontynuuj karierę").first().click({ timeout: 60000 }); await st.getByText(/^Skład$/).first().waitFor({ timeout: 60000 }); };
+      const naWiecej = async () => {
+        for (let k = 0; k < 3; k++) {
+          await st.keyboard.press("Escape").catch(() => {});
+          const w = st.getByText(/^(✕|Zamknij|‹ Wstecz|Wróć|‹|‹ Więcej|Gotowe)$/).last(); if (await w.isVisible().catch(() => false)) await w.click({ timeout: 2000 }).catch(() => {});
+          await zakladka("Więcej");
+          if (await st.getByText("Centrum klubu").first().isVisible().catch(() => false)) return;
+          await st.mouse.click(195, 12); await st.waitForTimeout(400);
+        }
+        await wczytaj(); await zakladka("Więcej");
+      };
+      for (const z of TABY) { try { await zakladka(z); await zrob(z); } catch (e) { raport.push({ konf: para, ekran: z, blad: (e as Error).message.split("\n")[0] }); } }
+      // pozycje Więcej (kafelki Centrum klubu — do sekcji ustawień)
       try {
-        await zakladka("Więcej");
-        const pozycje = [...new Set((await st.locator('div[tabindex="0"]').allInnerTexts() as string[]).map((t) => t.split("\n").map((x) => x.trim()).find((x) => x.length > 2) ?? "").filter((t) => t && !/^(Klub|Skład|Tabela|Mecze|Transfery|Więcej|‹.*)$/.test(t) && !/zapis|Menu główne|Wyjdź|Usuń|Nowa/i.test(t)))].slice(0, 40);
+        await naWiecej();
+        const wszystkie = [...new Set((await st.locator('div[tabindex="0"]').allInnerTexts() as string[]).map((t) => t.split("\n").map((x) => x.trim()).find((x) => x.length > 2) ?? ""))];
+        const kon = wszystkie.findIndex((t) => /OSIĄGNIĘCIA/.test(t));
+        const pozycje = (kon > 0 ? wszystkie.slice(0, kon) : wszystkie).filter((t) => t && !/^(Klub|Skład|Tabela|Mecze|Transfery|Więcej|‹.*)$/.test(t) && !/zapis|Menu|Wyjdź|Usuń|Nowa|Zapisz/i.test(t)).slice(0, 40);
         for (const p of pozycje) {
           try {
-            await zakladka("Więcej");
-            await st.getByText(p, { exact: true }).first().click({ timeout: 3000 });
+            await naWiecej();
+            const el = st.getByText(p, { exact: true }).first(); await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await el.click({ timeout: 4000 });
             await zrob(`Więcej › ${p}`);
-            // przewiń w dół i sprawdź jeszcze raz (dłuższe ekrany)
             await st.mouse.wheel(0, 1500); await zrob(`Więcej › ${p} (dół)`);
-            await st.keyboard.press("Escape").catch(() => {});
-            const w = st.getByText(/^(✕|Zamknij|‹ Wstecz|Wróć|‹)$/).first(); if (await w.isVisible().catch(() => false)) await w.click({ timeout: 2000 }).catch(() => {});
           } catch (e) { raport.push({ konf: para, ekran: `Więcej › ${p}`, blad: (e as Error).message.split("\n")[0] }); }
         }
       } catch (e) { raport.push({ konf: para, ekran: "Więcej (lista)", blad: (e as Error).message.split("\n")[0] }); }

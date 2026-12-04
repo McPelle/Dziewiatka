@@ -1,4 +1,5 @@
 import { STROJE_GEN, BARWY_HERB_GEN, uzupelnij } from "./wojewodztwaGenDane";
+import { BARWY_HERB_STROJE } from "./barwyZHerbowStrojow";
 // Prawdziwe stroje klubów (komplety z pola: domowy, wyjazdowy, trzeci) — kolory z prezentacji strojów, sklepów klubowych,
 // zdjęć meczowych i stron klubów. Kluby bez danych dostają komplety generowane z prawdziwych barw klubowych,
 // a w ostateczności z barw herbu (BARWY_Z_HERBU).
@@ -223,4 +224,4 @@ export const BARWY_Z_HERBU: Record<string, [string, string]> = {
   "AS Kolbudy": ["#d05030", "#f0b050"], // assets/herby/oryginaly/as-kolbudy.png (regiowyniki.pl)
   "Iskra Szemud": ["#101050", "#f0d010"], // assets/herby/oryginaly/iskra-szemud.png (regiowyniki.pl)
 };
-uzupelnij(STROJE_KLUBOW, STROJE_GEN); uzupelnij(BARWY_Z_HERBU, BARWY_HERB_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+uzupelnij(STROJE_KLUBOW, STROJE_GEN); uzupelnij(BARWY_Z_HERBU, BARWY_HERB_GEN); uzupelnij(BARWY_Z_HERBU, BARWY_HERB_STROJE); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

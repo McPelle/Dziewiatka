@@ -32,7 +32,7 @@ export function PowtorkaSkrotu3D({ s, a, moment, onZamknij }: { s: StanGry; a: A
   return (
     <View style={{ marginVertical: 8 }}>
       {blad ? <Text style={{ color: "#bbb", fontSize: 12 }}>Ten telefon nie wyświetli powtórki 3D.</Text>
-        : <Mecz3D s={s} m={m} wersja={0} predkosc={1} kamera="auto" ust={ust} stroje={stroje} powtorkaAkcji={powt} onKoniecSekwencji={() => undefined} onPowtorka={() => undefined} onBlad={() => setBlad(true)} />}
+        : <Mecz3D s={s} m={m} wersja={0} predkosc={1} kamera="auto" ust={ust} stroje={stroje} powtorkaAkcji={powt} spiker={false} onKoniecSekwencji={() => undefined} onPowtorka={() => undefined} onBlad={() => setBlad(true)} />}
       <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
         <Pressable onPress={() => setPowt({ sek: moment.sek!.map((p) => ({ ...p })), id: Date.now() })} style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6, backgroundColor: "#24324a" }}><Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>↻ Jeszcze raz</Text></Pressable>
         <Pressable onPress={onZamknij} style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6, backgroundColor: "#3a2430" }}><Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>✕ Zamknij</Text></Pressable>

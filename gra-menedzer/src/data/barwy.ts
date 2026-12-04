@@ -1,5 +1,6 @@
-import { BARWY_Z_HERBU } from "./stroje";
+import { BARWY_Z_HERBU, STROJE_KLUBOW } from "./stroje";
 import { BARWY_GEN, uzupelnij } from "./wojewodztwaGenDane";
+import { KOREKTY_BARW } from "./barwyZHerbowStrojow";
 // Prawdziwe barwy klubów (fakt publiczny). Emblemat rysuje się w tych kolorach.
 // Para [tło, akcent] — akcent = obwódka i napis (kontrast do tła). Brak w słowniku → barwy z nazwy → z hasza.
 
@@ -136,7 +137,7 @@ export const BARWY_KLUBOW: Record<string, [string, string]> = {
   "Warta Poznań": ["#0a7d3b", "#1a4aa0"],
   "Górnik Łęczna": ["#0a7d3b", "#1a1a1a"],
   "Znicz Pruszków": ["#c8102e", "#ffd200"],
-  "Wieczysta Kraków": ["#0a5a2e", "#ffffff"],
+  "Wieczysta Kraków": ["#f0c503", "#111111"],
   "Hutnik Kraków": ["#0057b8", "#ffffff"], // audyt 4.12.2026: barwy biało-niebieskie (było czerwono-białe; dziedziczą je też rezerwy z IV ligi)
   "Garbarnia Kraków": ["#7a1f2b", "#ffffff"],
   "Unia Tarnów": ["#ffffff", "#0000ff"],
@@ -2404,6 +2405,15 @@ export function kolorKolizja(a: string, b: string): boolean {
 /** Barwy klubu: prawdziwe (słownik) → barwy pierwszego zespołu dla rezerw → z nazwy (słowa-kolory) → z hasza. */
 /** Barwy klubów stworzonych przez gracza (rejestrowane przy tworzeniu i wczytaniu zapisu). */
 export const BARWY_WLASNE: Record<string, [string, string]> = {};
+/** Skąd są barwy klubu: „dane” — prawdziwe (słownik, rezerwy po pierwszym zespole, klub gracza), „herb” — z pliku herbu,
+ *  „stroje” — z prawdziwego kompletu domowego, „inne” — ze słów w nazwie albo z hasza (zgadywane). */
+export function zrodloBarw(nazwa: string): "dane" | "herb" | "stroje" | "inne" {
+  const bezRezerw = nazwa.replace(/\s+(II|III|IV|2)\b/g, "").replace(/\s+/g, " ").trim();
+  if (BARWY_WLASNE[nazwa] || BARWY_KLUBOW[bezRezerw] || BARWY_KLUBOW[nazwa]) return "dane";
+  if (BARWY_Z_HERBU[nazwa] ?? BARWY_Z_HERBU[bezRezerw]) return "herb";
+  if ((STROJE_KLUBOW[nazwa] ?? STROJE_KLUBOW[bezRezerw])?.length) return "stroje";
+  return "inne";
+}
 export function barwyKlubu(nazwa: string): [string, string] {
   if (BARWY_WLASNE[nazwa]) return BARWY_WLASNE[nazwa];
   // Rezerwy („X II", „X III", „X 2") dziedziczą barwy pierwszego zespołu — przed własnym wpisem rezerw (audyt 4.12.2026:
@@ -2414,9 +2424,14 @@ export function barwyKlubu(nazwa: string): [string, string] {
   if (wpis) return wpis;
   const zHerbu = BARWY_Z_HERBU[nazwa] ?? BARWY_Z_HERBU[bezRezerw]; // ostateczność: barwy z herbu klubu
   if (zHerbu) return zHerbu;
+  // brak barw w danych, ale są prawdziwe stroje → barwy z kompletu domowego (herb i stroje w tych samych kolorach)
+  const st = STROJE_KLUBOW[nazwa] ?? STROJE_KLUBOW[bezRezerw];
+  const dom = st?.find((k) => /^domow/i.test(k.nazwa)) ?? st?.[0];
+  if (dom) return [dom.baza, dom.dodatek];
   for (const [re, para] of SLOWA_BARW) if (re.test(nazwa)) return para;
   let h = 0;
   for (const c of nazwa) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return PALETA[h % PALETA.length];
 }
-uzupelnij(BARWY_KLUBOW, BARWY_GEN); // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
+uzupelnij(BARWY_KLUBOW, BARWY_GEN); Object.assign(BARWY_KLUBOW, KOREKTY_BARW); // korekty potwierdzone herbem (scripts/stroje-audyt)
+ // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

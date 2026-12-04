@@ -1,7 +1,7 @@
 // Tester generatora głosów (Node, ten sam kod co Web Worker gry):
 //  • próbki WAV dla ~12 różnych osób (M/K, wiek, role, akcenty, emocje) → katalog wyjściowy,
 //  • kontrola: dźwięk niepusty, bez przesterowania (szczyt < −0,9 dBFS, brak obciętych próbek), sensowna długość
-//    (sylaby/s w normie mowy), średnia wysokość zgodna z profilem,
+//    (sylaby/s w normie mowy), średnia wysokość zgodna z profilem, cisza w pauzach (bez szelestu), przepróbkowanie bez aliasów,
 //  • unikalność: 5000 losowych osób — odległość do najbliższego sąsiada (w JND), odsetek par „brzmiących tak samo”,
 //    test drużyny (25 zawodników + sztab) i studia meczu (komentator, spiker, trenerzy, dziennikarze),
 //  • stałość: ta sama osoba → identyczny profil i identyczne próbki,
@@ -13,7 +13,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { F0_MODELU, odlegloscGlosow, parametryWypowiedzi, profilGlosu, type Emocje, type ModelGlosu, type OpcjeOsoby, type RolaGlosu } from "../../src/ui/glosy/generator";
 import { syntezuj, modelZdanie, SR_MODELU, type OrtModul, type OrtSesja } from "../../src/ui/glosy/synteza";
-import { analizaF0, doWav } from "../../src/ui/glosy/przetwarzanie";
+import { analizaF0, doWav, przeprobkuj } from "../../src/ui/glosy/przetwarzanie";
 import { fonemyZdania, idsFonemow, zdaniaTekstu } from "../../src/ui/glosy/fonetyka";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -52,6 +52,34 @@ function statystyki(x: Float32Array, sr: number) {
   let pk = 0, s = 0, obc = 0;
   for (const v of x) { const a = Math.abs(v); if (a > pk) pk = a; s += v * v; if (a >= 0.999) obc++; }
   return { szczytDb: 20 * Math.log10(pk || 1e-9), rmsDb: 10 * Math.log10(s / x.length || 1e-12), obciete: obc, sek: x.length / sr };
+}
+/** Szum w pauzach: odcinki ≥ 100 ms ponad 30 dB ciszej niż mowa, bez 40 ms brzegów; mediana mocy środka (dBFS). */
+function szumPauz(x: Float32Array, sr: number): { sr: number; maks: number; n: number } {
+  const F = Math.round(sr * 0.02), r: number[] = [];
+  for (let o = 0; o + F <= x.length; o += F) { let e = 0; for (let k = 0; k < F; k++) e += x[o + k] ** 2; r.push(e / F); }
+  const mx = Math.max(...r); let sm = 0, cm = 0; for (const e of r) if (e > mx * 0.0025) { sm += e; cm++; }
+  const mowa = sm / Math.max(1, cm), db = (e: number) => Math.max(-120, 10 * Math.log10(e + 1e-15)), odc: number[] = [];
+  for (let j = 0, st = -1; j <= r.length; j++) {
+    const c = j < r.length && r[j] < mowa * 1e-3;
+    if (c && st < 0) st = j;
+    if (!c && st >= 0) { if (j - st >= 5) { const q = r.slice(st + 2, j - 2).sort((a, b) => a - b); odc.push(db(q[q.length >> 1])); } st = -1; }
+  }
+  return { sr: odc.length ? odc.reduce((a, b) => a + b, 0) / odc.length : -120, maks: odc.length ? Math.max(...odc) : -120, n: odc.length };
+}
+/** Obrazy/aliasy przepróbkowania: sinus przemiatany 200 Hz–9 kHz (22 050 Hz) → 48 kHz; energia powyżej 11,5 kHz względem całości (dB). */
+function aliasyPrzeprobkowania(liniowo: boolean): number {
+  const sr = 22050, n = sr * 2, x = new Float32Array(n);
+  let ph = 0; for (let i = 0; i < n; i++) { const f = 200 + (8800 * i) / n; ph += (2 * Math.PI * f) / sr; x[i] = 0.5 * Math.sin(ph); }
+  let y: Float32Array;
+  if (liniowo) { const m = Math.floor(n * 48000 / sr); y = new Float32Array(m); for (let j = 0; j < m; j++) { const t = j * sr / 48000, i = Math.floor(t), fr = t - i; y[j] = x[i] + ((x[i + 1] ?? 0) - x[i]) * fr; } }
+  else y = przeprobkuj(x, sr, 48000);
+  // DFT po blokach 2048 (okno Hanna): energia > 11.5 kHz / całkowita
+  let eW = 0, eC = 0; const N = 2048;
+  for (let o = 4096; o + N < y.length - 4096; o += N) for (let k = 1; k < N / 2; k++) {
+    let re = 0, im = 0; for (let t = 0; t < N; t += 1) { const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / N), v = y[o + t] * w, a = (2 * Math.PI * k * t) / N; re += v * Math.cos(a); im -= v * Math.sin(a); }
+    const e = re * re + im * im; eC += e; if ((k * 48000) / N > 11500) eW += e;
+  }
+  return 10 * Math.log10(eW / eC + 1e-20);
 }
 const sylaby = (t: string) => (zdaniaTekstu(t).join(" ").toLowerCase().match(/[aeiouyąęó]+/g) ?? []).length;
 
@@ -128,6 +156,16 @@ async function main() {
     sprawdz(st.rmsDb > -40, `${x.plik}: dźwięk niepusty`);
     sprawdz(st.szczytDb < -0.9 && st.obciete === 0, `${x.plik}: bez przesterowania`);
     sprawdz(tempoSyl > (x.rola === "kibice" ? 1.5 : 2.2) && tempoSyl < 9, `${x.plik}: długość sensowna (${tempoSyl.toFixed(1)} sylab/s)`);
+    // cisza między słowami ma być ciszą (spiker i chór mają celowe echo stadionu — tam tylko ogon pogłosu)
+    const sz = szumPauz(pcm, SR_MODELU), poglosowe = x.rola === "spiker" || x.rola === "kibice";
+    console.log(`   pauzy (${sz.n}): średnio ${sz.sr.toFixed(1)} dBFS, najgłośniejsza ${sz.maks.toFixed(1)} dBFS`);
+    sprawdz(poglosowe || sz.sr <= -80, `${x.plik}: cisza w pauzach (średnio ${sz.sr.toFixed(0)} dBFS ≤ −80)`);
+  }
+  // przepróbkowanie do częstotliwości urządzenia (Safari robi to liniowo → aliasy słyszalne jako syk)
+  if (!tylko) {
+    const aS = aliasyPrzeprobkowania(false), aL = aliasyPrzeprobkowania(true);
+    console.log(`przepróbkowanie 22 050 → 48 000 Hz: energia obrazów > 11,5 kHz ${aS.toFixed(1)} dB (liniowe: ${aL.toFixed(1)} dB)`);
+    sprawdz(aS < -80, "przepróbkowanie sinc bez aliasów (< −80 dB)");
   }
   // deterministyczność próbek
   const w0 = parametryWypowiedzi(profile[7], OSOBY[7].rola);

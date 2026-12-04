@@ -104,6 +104,7 @@ function realia(s: StanGry) {
     liga: s.ligi.find((l) => l.poziom === Number(k))?.nazwa, pensjaMed: mediana(p.pensje), pensjaP90: kw(p.pensje, 0.9), pensjaMax: Math.max(...p.pensje), wiekMed: mediana(p.wiek), wiekMin: Math.min(...p.wiek), wiekMax: Math.max(...p.wiek),
     kasaMed: mediana(p.kasa), kasaMin: Math.min(...p.kasa), kasaMax: Math.max(...p.kasa), pojMed: mediana(p.poj), pojMin: Math.min(...p.poj), pojMax: Math.max(...p.poj), umiejMed: Math.round(mediana(p.umiej)), kadraMin: Math.min(...p.kadra), kadraMax: Math.max(...p.kadra), obcyProc: Math.round((p.obcy / Math.max(1, p.zaw)) * 100), ponad40: p.ponad40.slice(0, 5), ponizej16: p.ponizej16.slice(0, 5), bezPensji: p.bezPensji,
   }]));
+  out.maleKadry = s.ligi.flatMap((l) => l.kluby.map((id) => s.kluby[id]).filter((k) => k && k.zawodnicy.length < 15 && !k.wycofany).map((k) => `${k.nazwa} (${l.nazwa}): ${k.zawodnicy.length} zawodników, kasa ${Math.round(k.kasa)}`)).slice(0, 20);
   const mk = s.kluby[s.mojKlub];
   out.moj = mk ? { nazwa: mk.nazwa, poziom: mk.poziom, kasa: mk.kasa, poj: mk.pojemnosc, widzowie: s.widzowieOstatniDom?.widzowie, sponsorzy: s.sponsorzy.map((x) => `${x.nazwa}:${(x as unknown as { kwota?: number }).kwota ?? ""}`), trenerPensja: s.trenerPensja, zarzad: s.zarzad } : null;
   return out;

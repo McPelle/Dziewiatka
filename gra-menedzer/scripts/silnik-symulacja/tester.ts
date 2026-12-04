@@ -1,12 +1,14 @@
 // Tester „Silnik i symulacja” — porównanie modelu meczu tła (zagrajMecz) z meczem na żywo (krokMinuty) na tych samych parach,
-if (process.env.BF) (globalThis as any).__BEZ_FORM = true;
 // rozkład wyników wg szczebla, czas symulacji, spalone z pozycji, blok/pressing, fizyka zagrań, trener AI.
 // Użycie: npx tsx scripts/silnik-symulacja/tester.ts [porownaj|czas|spalone|wszystko] [--mecze N] [--ziarno Z]
 import { nowaGra } from "../../src/engine/swiat";
 import { autoSklad, zagrajMecz } from "../../src/engine/mecz";
-import { dograjDoKonca, rozpocznijMeczNaZywo } from "../../src/engine/meczNaZywo";
+import { dograjDoKonca, krokMinuty, rozpocznijMeczNaZywo } from "../../src/engine/meczNaZywo";
 import { formacjaAI } from "../../src/engine/sezon";
 import type { StanGry } from "../../src/engine/types";
+import { warstwaSezonow } from "../laboratorium/silnik";
+import { wzorce } from "../laboratorium/wzorce";
+import { wymusTrybTla, type TrybTla } from "../../src/engine/silnikSymulacja";
 
 const arg = process.argv.slice(2);
 const tryb = arg.find((a) => !a.startsWith("--")) ?? "wszystko";
@@ -69,4 +71,65 @@ function porownaj() {
   console.log(`\nCzas: tło ${(tT / nT).toFixed(3)} ms/mecz, na żywo ${(tL / nL).toFixed(2)} ms/mecz (×${((tL / nL) / (tT / nT)).toFixed(0)})`);
 }
 
+/** Pełne sezony kalendarza (dalejDzien) — przed/po: mecze tła modelem szybkim vs modelem na żywo; wzorce z laboratorium. */
+function sezon() {
+  const tryby = (arg.find((a) => a.startsWith("--tryby="))?.slice(8) ?? "szybki,wszystko").split(",") as TrybTla[];
+  const ile = opt("sezony", 1);
+  const wyn: Record<string, ReturnType<typeof warstwaSezonow>> = {};
+  for (const tr of tryby) {
+    wymusTrybTla(tr);
+    const t0 = performance.now();
+    const cl = console.log; console.log = () => {}; console.warn = () => {};
+    wyn[tr] = warstwaSezonow(ile); console.log = cl;
+    const ms = performance.now() - t0, mecze = Object.values(wyn[tr].poziomy).reduce((a, p) => a + p.mecze.mecze, 0);
+    console.log(`[${tr}] ${ile} sez., ${mecze} meczów ligowych, ${(ms / 1000).toFixed(1)} s (${(ms / Math.max(1, mecze)).toFixed(1)} ms/mecz z całym dniem gry)`);
+  }
+  wymusTrybTla(null);
+  const pct = (a: number, b: number) => (100 * a / Math.max(1, b)).toFixed(0);
+  for (const p of Object.keys(wyn[tryby[0]].poziomy).map(Number).sort((a, b) => a - b)) {
+    const W = wzorce(p);
+    console.log(`\n[${p}] wzorzec: gole ${W.goleNaMecz?.wartosc}±${W.goleNaMecz?.tol}, gosp/remis ${W.wygraneGospPct?.wartosc}/${W.remisyPct?.wartosc}%, 0:0 ${W.zeroZeroPct?.wartosc}%, mistrz ${W.mistrzPktNaMecz?.wartosc} pkt/m`);
+    for (const tr of tryby) {
+      const P = wyn[tr].poziomy[p]; const M = P.mecze; if (!M.mecze) continue;
+      const mistrz = P.mistrz.length ? (P.mistrz.reduce((a, b) => a + b, 0) / P.mistrz.length).toFixed(2) : "—";
+      console.log(`  ${tr.padEnd(9)} mecze ${M.mecze} | gole ${(M.gole / M.mecze).toFixed(2)} | W/R/P gosp ${pct(M.dom, M.mecze)}/${pct(M.remis, M.mecze)}/${pct(M.gosc, M.mecze)}% | 0:0 ${(100 * M.zero / M.mecze).toFixed(1)}% | 5+ ${(100 * M.piecPlus / M.mecze).toFixed(1)}% | mistrz ${mistrz} pkt/m | ${M.najczestsze(4).map((x) => `${x.wynik} ${x.pct}%`).join(", ")}`);
+    }
+  }
+}
+
+/** Spalone z pozycji, blok, trener AI, fizyka zagrań — mecze na żywo (z relacją) na wybranych szczeblach. */
+function spalone() {
+  const s = nowaGra("Tester"); s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
+  const ile = Math.min(400, opt("mecze", 150));
+  const przyklady = new Map<string, string[]>();
+  for (const p of [1, 4, 7, 8]) {
+    const l = s.ligi[p - 1]; if (!l) continue;
+    let sp = 0, bl = 0, fz = 0, pk = 0, ust = 0, lin: Record<string, number[]> = {}, n = 0;
+    for (const [d, g] of pary(s, p, ile)) {
+      if (d === s.mojKlub || g === s.mojKlub) continue;
+      const przywroc = izoluj(s, d, g);
+      const m = rozpocznijMeczNaZywo(s, d, g);
+      let ostSek: unknown = null;
+      while (!m.koniec) {
+        krokMinuty(s, m);
+        if (m.sekwencja !== ostSek) { ostSek = m.sekwencja; for (const q of m.sekwencja) { pk++; if (q.fiz) fz++; } }
+        if (m.blok) for (const sd of ["dom", "gosc"] as const) { const z = sd === "dom" ? m.dom : m.gosc; (lin[z.nastawienie] ??= []).push(m.blok[sd].linia); }
+      }
+      n++; sp += m.staty.spalone[0] + m.staty.spalone[1];
+      for (const c of m.komentarz) {
+        const k = c.tekst.startsWith("🚩") ? "spalony" : c.tekst.startsWith("🙈") ? "puszczony" : c.tekst.startsWith("📏") ? "linia" : c.tekst.startsWith("📐 Zmiana ustawienia") || /zamyka mecz/.test(c.tekst) ? "ustawienie" : c.tekst.startsWith("📐") ? "blok" : "";
+        if (!k) continue; if (k === "blok") bl++; if (k === "ustawienie") ust++;
+        const t = przyklady.get(k) ?? []; if (t.length < 4 && Math.random() < 0.1) t.push(`[${p}] ${c.min} ${c.tekst}`); przyklady.set(k, t);
+      }
+      przywroc();
+    }
+    const sr = (x: number[]) => (x.reduce((a, b) => a + b, 0) / Math.max(1, x.length)).toFixed(1);
+    console.log(`[${p}] ${l.nazwa}: ${n} meczów | spalone ${(sp / n).toFixed(2)}/mecz | zmiany ustawienia AI ${(ust / n).toFixed(2)}/mecz | komentarze bloku ${(bl / n).toFixed(2)}/mecz | fizyka zagrań ${(100 * fz / Math.max(1, pk)).toFixed(0)}% punktów`);
+    console.log(`     linia obrony (m od bramki) wg nastawienia: ${Object.entries(lin).map(([k, v]) => `${k} ${sr(v)}`).join(", ")}`);
+  }
+  console.log("\nPrzykłady relacji:"); for (const [k, v] of przyklady) for (const x of v) console.log(`  (${k}) ${x}`);
+}
+
+if (tryb === "spalone" || tryb === "wszystko") spalone();
 if (tryb === "porownaj" || tryb === "wszystko") porownaj();
+if (tryb === "sezon" || tryb === "wszystko") sezon();

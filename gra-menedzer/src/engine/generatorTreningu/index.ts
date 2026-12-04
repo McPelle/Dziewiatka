@@ -8,3 +8,12 @@ export { obecnosc, profilPoza } from "./frekwencja";
 export { generujDzien, rytmTygodnia, opisDniaBezTreningu, szczebelPoziomu, type SlotTyg } from "./plan";
 export { dzienTreningowy, ustawGeneratorTreningu, generatorTreninguAktywny, UDZIAL_CWICZEN } from "./rozliczenie";
 export { sesjaNaZywo } from "./naZywo";
+// Rozbudowa treningu klubowego: metodyka (jednostki, szablony, mezocykl), monitoring obciążeń (sRPE, ACWR, wellness),
+// indywidualizacja (plany na umiejętność, mentorzy, psycholog), realia szczebla, przygotowanie do meczu, raport tygodnia.
+export * from "./stan";
+export { JEDNOSTKI, KODY_JEDNOSTEK, SZABLONY, SZABLON, FAZY_MEZO, jednostkaDnia, jednostkaSzablonu, autoSzablon, fazaMezo, etykietaMd, uwagiMetodyczne, type Jednostka, type Szablon, type WyborDnia } from "./metodyka";
+export { poziomMonitoringu, NAZWA_MONITORINGU, podsumowanieObciazen, strefaAcwr, ryzykoObciazen, jakoscTreningu, typoweObciazenie, KAL_OBC } from "./obciazenia";
+export { UM_INDYWIDUALNE, opisPlanu, ustawPlanIndywidualny, ustawMentora, kandydaciMentora, limitPlanow, ilePlanow, kosztPsychologa } from "./indywidualne";
+export { przygotowanieMeczu, skutecznoscSfg, bazaPrzygotowania } from "./przygotowanie";
+export { zaplanujOtwartyTrening, otwartyZaplanowany, karaZaSpoznienie } from "./realia";
+export { dzienTreningu, obciazenieDruzynyDni, ustawRozbudoweTreningu, rozbudowaTreninguAktywna } from "./tydzien";

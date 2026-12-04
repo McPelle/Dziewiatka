@@ -513,3 +513,13 @@ export function mocneSlabe(z: Zawodnik, ile = 3): { mocne: KluczUm[]; slabe: Klu
   const kl = OVR_KLUCZE_IDX.filter((i) => w[i] > 0).map((i) => KLUCZE_UM[i]).sort((x, y) => a[IDX[y]] - a[IDX[x]]);
   return { mocne: kl.slice(0, ile), slabe: kl.slice(-ile).reverse() };
 }
+
+/** Rozwija cechę spoza OVR (słabsza noga 1–5, ukryte: profesjonalizm, odporność na presję…) — trening indywidualny,
+ *  mentor, psycholog (engine/generatorTreningu/indywidualne.ts). Bez wpływu na OVR; górna granica `max`. */
+export function rozwinCecheUkryta(z: Zawodnik, k: KluczUm, delta: number, max = k === "slabN" ? 5 : 99): void {
+  if (!delta) return;
+  const a = new Float64Array(detale(z));
+  const i = IDX[k];
+  a[i] = Math.max(k === "slabN" ? 1 : 1, Math.min(max, a[i] + delta));
+  zapisz(z, a, false);
+}

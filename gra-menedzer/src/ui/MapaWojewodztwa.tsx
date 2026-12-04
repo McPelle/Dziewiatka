@@ -445,7 +445,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
       </ScrollView>
 
       {tryb3d && moze3d && <View>
-        <Mapa3D woj={woj} punkty={widoczne} mojId={s.mojKlub} rywale={rywale} wyb={wyb} onWybierz={(id) => setWyb(id)} wysokosc={wys} barwa={barwa1} akcent={akcent} onBlad={() => setTryb3d(false)} />
+        <Mapa3D woj={woj} punkty={widoczne} mojId={s.mojKlub} rywale={rywale} wyb={wyb} onWybierz={(id) => setWyb(id)} wysokosc={wys} barwa={barwa1} akcent={akcent} onBlad={() => setTryb3d(false)} miasto={moj.miasto} derby={[...derby]} />
         {wybrany && <Pressable onPress={() => (wybrany.wSwiecie ? setPodglad(wybrany.id) : setWyb(null))} style={{ position: "absolute", left: 8, right: 8, bottom: 8, padding: 10, borderRadius: 14, backgroundColor: "rgba(10,18,32,0.94)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", flexDirection: "row", alignItems: "center", gap: 10 }}>
           <Herb klub={wybrany.k} rozmiar={40} />
           <View style={{ flex: 1 }}>

@@ -62,6 +62,22 @@ export const WYZWANIA: DefWyzwania[] = [
     opis: "Przeciętny klub przedostatniej klasy rozgrywkowej regionu. Awans w ciągu dwóch sezonów.",
     wybierzKlub: (s) => srodek(s, Math.max(1, najnizszy(s) - 1)),
     koniecSezonu: (s, w) => (s.kluby[s.mojKlub].poziom < w.startPoziom ? "sukces" : s.sezon - w.odSezonu + 1 >= 2 ? "porazka" : "trwa") },
+  // ——— scenariusze „ratunkowe” (engine/silnikSymulacja — tryby gry): kara punktowa z licencji / za długi, jak w realiach PZPN ———
+  { id: "minus10", nazwa: "Dziesięć punktów w plecy", ikona: "⚖️", trudnosc: 3, sezony: 1,
+    opis: "Klub ze środka IV ligi zaczyna sezon z 10 punktami ujemnymi (zaległości wobec zawodników, decyzja komisji licencyjnej) i pustą kasą. Utrzymaj się w lidze.",
+    wybierzKlub: (s) => srodek(s, 5) ?? srodek(s, 4),
+    ustaw: (s) => { const k = s.kluby[s.mojKlub]; k.karaPunktowa = (k.karaPunktowa ?? 0) + 10; k.kasa = Math.min(k.kasa, 0); },
+    koniecSezonu: (s) => (ostatniaHist(s)?.wynik === "spadek" ? "porazka" : "sukces") },
+  { id: "strazak", nazwa: "Strażak", ikona: "🚒", trudnosc: 3, sezony: 1,
+    opis: "Najsłabsza kadra III ligi, 5 punktów ujemnych i zarząd, który daje Ci jeden sezon. Uratuj klub przed spadkiem i nie zejdź poniżej 40% zaufania zarządu.",
+    wybierzKlub: (s) => najslabszy(s, 4) ?? najslabszy(s, 3),
+    ustaw: (s) => { const k = s.kluby[s.mojKlub]; k.karaPunktowa = (k.karaPunktowa ?? 0) + 5; s.zarzad = Math.min(s.zarzad, 55); },
+    wTrakcie: (s) => ((s.zarzad ?? 100) < 40 ? "Zarząd stracił zaufanie (poniżej 40%) — misja przerwana." : null),
+    koniecSezonu: (s) => (ostatniaHist(s)?.wynik === "spadek" ? "porazka" : "sukces") },
+  { id: "kopciuszek", nazwa: "Kopciuszek w okręgówce", ikona: "👠", trudnosc: 2, sezony: 1,
+    opis: "Najsłabsza kadra klasy okręgowej. Skończ sezon w górnej połowie tabeli.",
+    wybierzKlub: (s) => najslabszy(s, 6) ?? najslabszy(s, 5),
+    koniecSezonu: (s) => { const h = ostatniaHist(s); const n = s.ligi[s.kluby[s.mojKlub].poziom - 1]?.kluby.length ?? 16; return h && (h.wynik === "awans" || h.wynik === "mistrz" || h.miejsce <= Math.ceil(n / 2)) ? "sukces" : "porazka"; } },
 ];
 
 /** Ustawia wyzwanie w świecie (po wyborze klubu i rozpoczęciu kariery). */

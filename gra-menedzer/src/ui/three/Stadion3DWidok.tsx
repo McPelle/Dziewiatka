@@ -1,4 +1,5 @@
-// Stadion 3D do oglądania: w zakładce klubu (obracanie palcem, widać trwające budowy) i jako tło menu
+// Stadion 3D do oglądania: w zakładce klubu (zwiedzanie: obracanie, przybliżanie, przesuwanie, gotowe ujęcia, spacer,
+// pora dnia — zwiedzanie/; widać trwające budowy) i jako tło menu
 // (wolno krążąca kamera, pora dnia wg zegara w telefonie, lekki ruch obrazu przy przechylaniu telefonu).
 import { useEffect, useRef, useState } from "react";
 import { warunkiWidokuStadionu } from "./warunkiWidoku";
@@ -12,6 +13,9 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, StanGry } from "../../engine/types";
 import { swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
 import { zwolnijWidok } from "./sprzatanie";
+import { uruchomZwiedzanie, type ApiZwiedzania } from "./zwiedzanie";
+import { oznaczLampy } from "./zwiedzanie/pora";
+import { NakladkaZwiedzania, UjeciaZwiedzania } from "./zwiedzanie/PanelZwiedzania";
 
 /** Lekka grafika: włączona ręcznie, albo domyślnie na iPhonie/iPadzie (tam ciężkie shadery przygotowują się bardzo długo). */
 export const jestIOS = () => typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && (navigator as any).maxTouchPoints > 1));
@@ -26,6 +30,9 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
   const [start, setStart] = useState(!tlo); // tło menu: start 3D dopiero gdy gra jest już gotowa do klikania
   const [widoczny, setWidoczny] = useState(!tlo);
   const [diag, setDiag] = useState(false);
+  const [api, setApi] = useState<ApiZwiedzania | null>(null); // zwiedzanie (podgląd poza tłem menu)
+  const [pelny, setPelny] = useState(false);
+  useEffect(() => { if (!pelny || typeof window === "undefined") return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setPelny(false); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [pelny]);
   const etap = useRef("czeka na start");
   const info = useRef({ gpu: "?", w: 0, h: 0, klatki: 0, blad: "" });
   const [, przerysuj] = useState(0);
@@ -58,35 +65,45 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
     const war = warunkiWidokuStadionu(stan, klub, { noc }); // pora roku i aura z daty gry + generatora pogody (nie z zegara telefonu)
     const jestNoc = war.noc, jestWieczor = war.wieczor;
     const scena = new THREE.Scene();
-    swiatla(scena, jestNoc, false, lekka, jestWieczor);
+    const swiatlaS = swiatla(scena, jestNoc, false, lekka, jestWieczor);
     etap.current = "budowa stadionu";
     let stad: ReturnType<typeof zbudujStadion>;
     try { stad = zbudujStadion(stan, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: war.snieg, deszcz: war.deszcz, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka: lekka || !!tlo, budowy: s?.budowy }); } catch (e) { clearTimeout(straznik); renderer.dispose(); renderer.domElement.remove(); setAwaria("budowa sceny: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
+    oznaczLampy(stad.grupa); // przed uproszczeniem materiałów — przełączanie pory dnia w zwiedzaniu
     if (lekka) { uproscMaterialy(stad.grupa); renderer.shadowMap.enabled = false; }
     scena.add(stad.grupa);
     const cam = new THREE.PerspectiveCamera(40, W() / H(), 0.5, 1000);
     const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scena, cam));
-    if (!lekka) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), jestNoc ? 0.8 : 0.15, 0.6, jestNoc ? 0.8 : 0.95));
+    const bloom = lekka ? null : new UnrealBloomPass(new THREE.Vector2(W(), H()), jestNoc ? 0.8 : 0.15, 0.6, jestNoc ? 0.8 : 0.95);
+    if (bloom) composer.addPass(bloom);
     composer.addPass(new OutputPass());
     const rozmiar = 70 + Math.sqrt(klub.pojemnosc) * 0.9;
-    let kat = 0.6, wys = tlo ? 0.45 : 0.6, przeciaganie = false, px = 0, py = 0, tiltX = 0, tiltY = 0;
-    const dol = (e: PointerEvent) => { przeciaganie = true; px = e.clientX; py = e.clientY; };
-    const ruch = (e: PointerEvent) => { if (!przeciaganie) return; kat -= (e.clientX - px) * 0.008; wys = Math.max(0.12, Math.min(1.35, wys + (e.clientY - py) * 0.005)); px = e.clientX; py = e.clientY; };
-    const gora = () => { przeciaganie = false; };
-    if (!tlo) { renderer.domElement.addEventListener("pointerdown", dol); window.addEventListener("pointermove", ruch); window.addEventListener("pointerup", gora); }
+    let kat = 0.6, tiltX = 0, tiltY = 0; const wys = tlo ? 0.45 : 0.6;
+    // podgląd (nie tło menu): zwiedzanie — gesty, przybliżanie, ujęcia, spacer, pora dnia (zwiedzanie/)
+    const zw = tlo ? null : uruchomZwiedzanie({ cam, el: renderer.domElement, scena, stad, swiatla: swiatlaS, klub, s: stan, lekka, cienie: renderer.shadowMap.enabled, rozmiar,
+      pora: jestNoc ? "noc" : jestWieczor ? "wieczor" : "dzien", mokro: war.deszcz || war.snieg, snieg: war.snieg, bloom });
+    if (zw) { setApi(zw.api); (window as any).__dzZwiedzanie = zw.api; }
+    // oszczędzanie baterii: pauza, gdy karta w tle albo podgląd poza ekranem; limit klatek (iPhone 30/s), w spoczynku 12/s
+    let naEkranie = true; const fpsMax = lekka || jestIOS() ? 30 : 60;
+    const io = typeof IntersectionObserver !== "undefined" && zw ? new IntersectionObserver((w) => { naEkranie = w.some((x) => x.isIntersecting); }) : null; io?.observe(el);
     // przechylanie telefonu → delikatna paralaksa (iPhone pyta o zgodę przy pierwszym dotknięciu)
     const orient = (e: DeviceOrientationEvent) => { tiltX = Math.max(-1, Math.min(1, (e.gamma ?? 0) / 30)); tiltY = Math.max(-1, Math.min(1, ((e.beta ?? 45) - 45) / 30)); };
     window.addEventListener("deviceorientation", orient);
     const zgoda = () => { const D = (window as any).DeviceOrientationEvent; if (D?.requestPermission) D.requestPermission().catch(() => {}); };
-    renderer.domElement.addEventListener("click", zgoda, { once: true });
+    if (tlo) renderer.domElement.addEventListener("click", zgoda, { once: true }); // podgląd: bez pytania o czujniki przy pierwszym dotknięciu
     let raf = 0, ost = performance.now(), t = 0;
     const petla = () => {
       raf = requestAnimationFrame(petla);
-      const n = performance.now(), dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt;
-      if (tlo || !przeciaganie) kat += dt * (tlo ? 0.05 : 0.08);
-      const r = rozmiar * (tlo ? 1.15 : 1);
-      cam.position.set(Math.cos(kat + tiltX * 0.25) * r, 18 + wys * r * 0.55 + tiltY * 6, Math.sin(kat + tiltX * 0.25) * r);
-      cam.lookAt(0, 2, 0);
+      const n = performance.now();
+      if (zw) { if (document.hidden || !naEkranie) { ost = n; return; } if (n - ost < 1000 / (zw.wRuchu() ? fpsMax : 12) - 1.5) return; }
+      const dt = Math.min(zw ? 0.1 : 0.05, (n - ost) / 1000); ost = n; t += dt;
+      if (zw) zw.aktualizuj(dt, t);
+      else {
+        kat += dt * 0.05;
+        const r = rozmiar * 1.15;
+        cam.position.set(Math.cos(kat + tiltX * 0.25) * r, 18 + wys * r * 0.55 + tiltY * 6, Math.sin(kat + tiltX * 0.25) * r);
+        cam.lookAt(0, 2, 0);
+      }
       stad.aktualizuj(t, tlo ? 0.15 : 0);
       try { if (zEfektami) composer.render(dt); else renderer.render(scena, cam); klatki++; info.current.klatki = klatki; info.current.w = renderer.domElement.width; info.current.h = renderer.domElement.height; if (klatki === 3) etap.current = "OK"; }
       catch (e) { info.current.blad = String((e as Error)?.message ?? e).slice(0, 50); if (zEfektami) zEfektami = false; else { cancelAnimationFrame(raf); setAwaria("rysowanie: " + String((e as Error)?.message ?? e).slice(0, 60)); } } // bez poświaty, a gdy i to nie działa — 2D
@@ -100,10 +117,12 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
       try { if (r2.compileAsync) r2.compileAsync(scena, cam).then(raz, raz); else raz(); } catch { raz(); } }
     const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
+    const ro = typeof ResizeObserver !== "undefined" && zw ? new ResizeObserver(() => resize()) : null; ro?.observe(el); // pełny ekran zwiedzania
     return () => {
       anulowano = true; clearTimeout(straznik); renderer.domElement.removeEventListener("webglcontextlost", strata);
       cancelAnimationFrame(raf); window.removeEventListener("resize", resize); window.removeEventListener("deviceorientation", orient);
-      window.removeEventListener("pointermove", ruch); window.removeEventListener("pointerup", gora);
+      io?.disconnect(); ro?.disconnect();
+      if (zw) { zw.zwolnij(); setApi(null); if ((window as any).__dzZwiedzanie === zw.api) (window as any).__dzZwiedzanie = undefined; }
       zwolnijWidok(renderer, scena, composer);
     };
   }, [klub.id, klub.pojemnosc, s?.budowy?.length, noc, tlo, proba, awaria, start, !!(s ?? swiat)]);
@@ -116,5 +135,15 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
       {diag && <Text style={{ position: "absolute", left: 6, bottom: 4, color: "rgba(255,255,255,0.75)", fontSize: 9, backgroundColor: "rgba(0,0,0,0.45)" }}>3D: {etap.current}{start ? "" : " (start=nie)"} · widać={widoczny ? "tak" : "nie"} · kl={info.current.klatki} · {info.current.w}×{info.current.h} · {info.current.gpu}{info.current.blad ? ` · BŁĄD: ${info.current.blad}` : ""}</Text>}
     </View>
   );
-  return <View ref={host} style={{ width: "100%", height: wysokosc ?? 260, borderRadius: 10, overflow: "hidden", backgroundColor: "#0b1226" }} />;
+  // podgląd do zwiedzania: płótno + nakładka z przyciskami + pasek gotowych ujęć; pełny ekran = ten sam kontekst WebGL
+  return (
+    <View style={pelny ? { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000, backgroundColor: "#000" } as any : undefined}>
+      <View style={pelny ? { flex: 1 } : { width: "100%", height: wysokosc ?? 300, borderRadius: 10, overflow: "hidden", backgroundColor: "#0b1226" }}>
+        <View ref={host} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any} />
+        {api && <NakladkaZwiedzania api={api} pelny={pelny} ustawPelny={setPelny} />}
+      </View>
+      {api && <UjeciaZwiedzania api={api} pelny={pelny} />}
+      {api && !pelny && <Text style={{ color: "#8fa3c0", fontSize: 10, marginTop: 4 }}>Szczypnij lub kółko myszy — przybliż · dwa palce / prawy przycisk — przesuń · stuknij dwa razy — leć w to miejsce</Text>}
+    </View>
+  );
 }
