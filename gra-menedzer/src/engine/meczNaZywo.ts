@@ -90,7 +90,7 @@ export interface MeczLive {
   /** Wejście w mecz po rozgrzewce: mnożnik siły ataku mojej drużyny do danej minuty. */
   rozruch?: { do: number; mn: number };
   /** Bezpieczeństwo: plan zabezpieczenia (mecz u siebie), ryzyko i incydenty na trybunach. */
-  bezp?: { ryzyko: number; plan?: import("./bezpieczenstwo").Zabezpieczenie; derby: boolean; widzowie: number };
+  bezp?: { ryzyko: number; plan?: import("./bezpieczenstwo").Zabezpieczenie; derby: boolean; widzowie: number; poziom?: number /* szczebel gospodarza — skala zadymy */ };
   incydenty?: import("./bezpieczenstwo").Incydent[];
   incydentTeraz?: import("./bezpieczenstwo").Incydent;
   akcjeKibicow?: import("./kibice").AkcjaKibicow[]; akcjeIdx?: number;

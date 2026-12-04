@@ -192,6 +192,7 @@ export function zastosujReformePkr(s: StanGry, nowe: string[][], tabele: string[
   s.ligi.forEach((l, i) => { l.poziom = i + 1; });
   nowe.splice(I_OKR, 0, V); nowe[I_OKR + 1] = OKR;
   tabele.splice(I_OKR, 0, []);
+  s.wymiana = [...s.wymiana]; if (s.rozmiaryStart) s.rozmiaryStart = [...s.rozmiaryStart]; // nie ruszaj tablic współdzielonych z danymi ścieżki
   s.wymiana.splice(I_OKR, 0, REGULY_REFORMY_PKR["V>OKR"].awans);
   s.wymiana[I_IV] = REGULY_REFORMY_PKR["IV>V"].awans;
   if (s.rozmiaryStart) { s.rozmiaryStart.splice(I_OKR, 0, LICZEBNOSC_REFORMY.v); s.rozmiaryStart[I_OKR + 1] = LICZEBNOSC_REFORMY.okr; }

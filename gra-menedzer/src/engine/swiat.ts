@@ -674,7 +674,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
     wersjaKalendarza: 2, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu
     trener,
     sciezka: sciezka.nazwa,
-    wymiana: wymianaSciezki(sciezka),
+    wymiana: [...wymianaSciezki(sciezka)], // kopia — reorganizacje/reforma zmieniają s.wymiana, nie dane ścieżki
     sezon: 2026,
     kolejka: 0,
     mojKlub: "",
