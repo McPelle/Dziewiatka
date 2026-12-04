@@ -12,6 +12,7 @@ UA = "DziewiatkaHerbyObce/1.0 (polska gra hobbystyczna - menedzer pilkarski; her
 ODSTEP = {"api": float(os.environ.get("ODSTEP_API", "1.2")), "plik": float(os.environ.get("ODSTEP_PLIK", "1.5"))}
 _ost = {"api": 0.0, "plik": 0.0}
 _odmowy = [0]
+_pominiete: list[str] = []
 
 
 class Przerwij(Exception):
@@ -59,7 +60,9 @@ def pobierz(url: str, rodzaj="api", cache=True) -> bytes | None:
                 ra = e.headers.get("Retry-After", "")
                 cz = max(int(ra) if ra.isdigit() else 0, czekaj)
                 log(f"[limit] {e.code} {url[:90]} — czekam {cz} s")
-                time.sleep(min(cz, 600)); czekaj = min(czekaj * 2, 600); continue
+                if rodzaj == "plik" and proba >= 2:
+                    _pominiete.append(url); return None  # ten plik później (kolejne uruchomienie) — nie blokujemy reszty
+                time.sleep(min(cz, 300)); czekaj = min(czekaj * 2, 300); continue
             if e.code in (404, 410):
                 if cache:
                     os.makedirs(os.path.dirname(plik), exist_ok=True)

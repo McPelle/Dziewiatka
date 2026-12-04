@@ -421,6 +421,7 @@ def pliki():
         if not v: continue
         svg = v["mime"] == "image/svg+xml"
         url = v["url"] if svg or (v["w"] or 0) <= 1000 else (v["thumb"] or v["url"])
+        url = re.sub(r"\?utm_[^#]*$", "", url)
         v["pobrany"] = url
         b = pobierz(url, "plik")
         if b:
