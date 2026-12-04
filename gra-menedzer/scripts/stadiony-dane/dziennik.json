@@ -17,6 +17,160 @@
 "gospodarz": "Znicz Pruszków"
 },
 {
+"klub": "ŁDK Łosice",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+55,
+26
+],
+"osm": "228030625",
+"przed": 55
+},
+{
+"klub": "Błękitni Libidza",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+43,
+21
+],
+"osm": "1125158924",
+"przed": 43
+},
+{
+"klub": "Tempo Rzeszotary",
+"krok": "orlik",
+"typ": "boisko_pelnowymiarowe",
+"boisko": [
+25,
+12
+],
+"osm": "1369079513",
+"przed": 25
+},
+{
+"klub": "Unia II Skierniewice",
+"krok": "nieznaleziony",
+"typ": "miejscowosc_adresu_osm",
+"boisko": [
+94,
+59
+],
+"osm": "1180160463",
+"przed": null
+},
+{
+"klub": "Armaty Stoczek Łukowski",
+"krok": "nieznaleziony",
+"typ": "miejscowosc_adresu_osm",
+"boisko": [
+95,
+52
+],
+"osm": "498661683",
+"przed": null
+},
+{
+"klub": "Hattrick Białystok",
+"krok": "nieznaleziony",
+"typ": "ulica_osm",
+"boisko": [
+86,
+50
+],
+"osm": "454653938",
+"przed": null
+},
+{
+"klub": "Unia Raszowa-Daniec",
+"krok": "nieznaleziony",
+"typ": "miejscowosc_adresu_osm",
+"boisko": [
+98,
+59
+],
+"osm": "636928990",
+"przed": null
+},
+{
+"klub": "KS 67 Stars Rawa Mazowiecka",
+"krok": "nieznaleziony",
+"typ": "miejscowosc_adresu_osm",
+"boisko": [
+100,
+59
+],
+"osm": "1216925634",
+"przed": null
+},
+{
+"klub": "Nadbużanka Słopsk",
+"krok": "nieznaleziony",
+"typ": "miejscowosc_adresu_osm",
+"boisko": [
+116,
+74
+],
+"osm": "794150075",
+"przed": null
+},
+{
+"klub": "Pogoń Markocice",
+"krok": "nieznaleziony",
+"typ": "ulica_osm",
+"boisko": [
+95,
+61
+],
+"osm": "53125679",
+"przed": null
+},
+{
+"klub": "Amigos Warszawa",
+"krok": "nieznaleziony",
+"typ": "ulica_osm",
+"boisko": [
+101,
+54
+],
+"osm": "168057946",
+"przed": null
+},
+{
+"klub": "As Czempiń",
+"krok": "nieznaleziony",
+"typ": "ulica_osm",
+"boisko": [
+151,
+79
+],
+"osm": "974111182",
+"przed": null
+},
+{
+"klub": "Czarni II Brzeźno",
+"krok": "nieznaleziony",
+"typ": "miejscowosc_adresu_osm",
+"boisko": [
+114,
+72
+],
+"osm": "507182042",
+"przed": null
+},
+{
+"klub": "Nadbużanka II Słopsk",
+"krok": "nieznaleziony",
+"typ": "miejscowosc_adresu_osm",
+"boisko": [
+116,
+74
+],
+"osm": "794150075",
+"przed": null
+},
+{
 "klub": "Chrobry Głogów",
 "krok": "trybuny",
 "boki": [

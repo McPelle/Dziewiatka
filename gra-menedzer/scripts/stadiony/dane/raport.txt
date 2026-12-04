@@ -1,27 +1,27 @@
-Stan: 2026-12-04 04:17
+Stan: 2026-12-04 04:41
 Klubów w grze: 5498
-Z prawdziwym otoczeniem (OSM): 5413 (własne dane: 5312; rezerwy na obiekcie pierwszej drużyny: 101)
-Z układem obiektu (OSM): 4722 (kształty trybun: 1128, wpisy obiektów: 4722)
+Z prawdziwym otoczeniem (OSM): 5424 (własne dane: 5323; rezerwy na obiekcie pierwszej drużyny: 101)
+Z układem obiektu (OSM): 4733 (kształty trybun: 1128, wpisy obiektów: 4733)
 Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 278
-Rozmiar danych otoczenia: 12.55 MB (base64)
+Rozmiar danych otoczenia: 12.57 MB (base64)
 
-Sposób lokalizacji: adres: 2895, obiekt: 762, nazwa_osm: 305, boisko_miejscowosci: 245, obiekt2: 228, miejscowosc_bez_boiska: 221, adres_boisko: 220, adres2: 141, rezerwy: 102, miejscowosc2: 62, boisko_miejscowosci_wybor: 44, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 11, klub: 8, ulica_bez_boiska: 8, adres_miejscowosc: 3, miejscowosc_adresu_bez_boiska: 3, wspolny_obiekt: 2, rezerwy_obiekt_klubu: 1
+Sposób lokalizacji: adres: 2893, obiekt: 762, nazwa_osm: 305, boisko_miejscowosci: 245, obiekt2: 227, miejscowosc_bez_boiska: 221, adres_boisko: 220, adres2: 141, rezerwy: 102, miejscowosc2: 62, boisko_miejscowosci_wybor: 44, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, miejscowosc: 25, abceo+osm: 20, —: 19, boisko_miejscowosci_wspolne: 11, klub: 8, ulica_bez_boiska: 8, miejscowosc_adresu_osm: 7, ulica_osm: 4, adres_miejscowosc: 3, boisko_pelnowymiarowe: 3, miejscowosc_adresu_bez_boiska: 3, wspolny_obiekt: 2, rezerwy_obiekt_klubu: 1
 
 województwo             kluby  otoczenie   układ   brak
-dolnośląskie              604        600     572      4
+dolnośląskie              604        601     573      3
 kujawsko-pomorskie        203        199     184      4
-lubelskie                 256        249     209      7
+lubelskie                 256        250     210      6
 lubuskie                  231        230     189      1
-mazowieckie               465        458     417      7
+mazowieckie               465        461     420      4
 małopolskie               665        643     488     22
-opolskie                  269        266     241      3
+opolskie                  269        267     242      2
 podkarpackie              544        539     445      5
-podlaskie                  76         74      63      2
+podlaskie                  76         75      64      1
 pomorskie                 278        268     217     10
 warmińsko-mazurskie       161        160     136      1
-wielkopolskie             474        470     414      4
+wielkopolskie             474        472     416      2
 zachodniopomorskie        277        272     262      5
-łódzkie                   323        314     257      9
+łódzkie                   323        316     259      7
 śląskie                   558        557     533      1
 świętokrzyskie            114        114      95      0
 
@@ -31,10 +31,10 @@ szczebel                kluby  otoczenie   układ   brak
 3                          18         18      16      0
 4                          72         72      67      0
 5                         275        274     263      1
-6                         682        677     618      5
-7                        1479       1457    1308     22
-8                        2131       2093    1756     38
-9                         774        755     630     19
+6                         682        678     619      4
+7                        1479       1460    1311     19
+8                        2131       2096    1759     35
+9                         774        759     634     15
 10                         31         31      29      0
 
 Obiekt z profilu (otoczenie z OSM, boiska nie ma na mapie) (278):
@@ -343,21 +343,17 @@ Stadion > 25 km od gminy z przynależności, lokalizacja potwierdzona v2 — do 
   160 km: Wkra Radzanów (gm. Radzanów)
   27 km: Wratislavia II Wrocław (gm. Wrocław)
   27 km: Wratislavia Wrocław (gm. Wrocław)
-Nieznalezione / błędy (85) — w grze dostają otoczenie proceduralne z DNA stadionu:
+Nieznalezione / błędy (74) — w grze dostają otoczenie proceduralne z DNA stadionu:
   brak_lokalizacji: AMII Nowosolna II Łódź
   brak_lokalizacji: AMII Nowosolna Łódź
   brak_lokalizacji: AP Cassubian Bolszewo
   brak_lokalizacji: AS Nowy Dwór Gdański
   brak_lokalizacji: Albertus Kraków
-  brak_lokalizacji: Amigos Warszawa
-  brak_lokalizacji: Armaty Stoczek Łukowski
-  brak_lokalizacji: As Czempiń
   brak_lokalizacji: Bratniak Kraków
   brak_lokalizacji: Błyskawica Rożniatów
   brak_lokalizacji: Błękitni 1947 Tarnów
   brak_lokalizacji: Chruślice Nowy Sącz
   brak_lokalizacji: Cosmos Józefów
-  brak_lokalizacji: Czarni II Brzeźno
   brak_lokalizacji: Czarni Przemysław
   brak_lokalizacji: Dragoons Kraków
   brak_lokalizacji: Dynastia Gniew
@@ -373,7 +369,6 @@ Nieznalezione / błędy (85) — w grze dostają otoczenie proceduralne z DNA st
   brak_lokalizacji: Groń Bujaków
   brak_lokalizacji: Gryf Gmina Zamość
   brak_lokalizacji: Gwiazda Bydgoszcz
-  brak_lokalizacji: Hattrick Białystok
   brak_lokalizacji: Hot Boys Wolbrom
   brak_lokalizacji: Iskierka II Szczecin
   brak_lokalizacji: Iskierka Szczecin
@@ -384,7 +379,6 @@ Nieznalezione / błędy (85) — w grze dostają otoczenie proceduralne z DNA st
   brak_lokalizacji: Jeziorak Szczecin
   brak_lokalizacji: Jordania Sopot
   brak_lokalizacji: KKS II Koluszki
-  brak_lokalizacji: KS 67 Stars Rawa Mazowiecka
   brak_lokalizacji: KS Bystra (k. Wadowic)
   brak_lokalizacji: KS Dobroszów
   brak_lokalizacji: KS Ryglice
@@ -399,8 +393,6 @@ Nieznalezione / błędy (85) — w grze dostają otoczenie proceduralne z DNA st
   brak_lokalizacji: Maratończyk Brzeźno
   brak_lokalizacji: Morena Gdańsk
   brak_lokalizacji: Młoda Włocławianka Włocławek
-  brak_lokalizacji: Nadbużanka II Słopsk
-  brak_lokalizacji: Nadbużanka Słopsk
   brak_lokalizacji: Naprzód II Zielonki
   brak_lokalizacji: Naprzód Zielonki
   brak_lokalizacji: Ogrodnik II Chróścina Nyska/Czarnolas
@@ -412,7 +404,6 @@ Nieznalezione / błędy (85) — w grze dostają otoczenie proceduralne z DNA st
   brak_lokalizacji: Piast II Wadowice Górne
   brak_lokalizacji: Piast Namysłów
   brak_lokalizacji: Piast Nowosielce
-  brak_lokalizacji: Pogoń Markocice
   brak_lokalizacji: Polonia Luszowice
   brak_lokalizacji: Progres Warszawa
   brak_lokalizacji: Sercovia Koluszki
@@ -424,8 +415,6 @@ Nieznalezione / błędy (85) — w grze dostają otoczenie proceduralne z DNA st
   brak_lokalizacji: Trzciana 2000 II
   brak_lokalizacji: UKS Rozwój Iława
   brak_lokalizacji: Unia Ciechanowiec
-  brak_lokalizacji: Unia II Skierniewice
-  brak_lokalizacji: Unia Raszowa-Daniec
   brak_lokalizacji: Vielgovia Szczecin
   brak_lokalizacji: Zatoka Gdańsk
   brak_lokalizacji: Złote Piaski Kraków

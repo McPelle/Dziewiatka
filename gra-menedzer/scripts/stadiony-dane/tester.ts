@@ -8,7 +8,7 @@
 // (sciezki.ts), OBIEKTY_OSM / KSZTALTY_OSM (stadionyOsm.ts), OTOCZENIE_OSM (z regułą rezerw jak otoczenieDane.ts).
 // Kontrola spójności (kod wyjścia 1): rok poza 1880..2026, pojemność ≤ 0 lub > 60000, trybuny z udziałem ≤ 0,
 // boisko spoza widełek 40..140 × 25..100 m, kształt trybun bez wpisu obiektu.
-import { readFileSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, writeFileSync } from "fs";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { rokZalozenia } from "../../src/data/zalozenie";
 import { pojemnoscKlubu } from "../../src/data/pojemnosci";
@@ -34,8 +34,15 @@ const ot = (n: string) => !!(OTOCZENIE_OSM[n] ?? OTOCZENIE_OSM[bezRez(n)]);
 const obiekt = (n: string) => OBIEKTY_OSM[n] ?? OBIEKTY_OSM[bezRez(n)];
 const ksztalt = (n: string) => KSZTALTY_OSM[n] ?? KSZTALTY_OSM[bezRez(n)];
 
+// dane robocze pipeline'u (nie trafiają do gry): typ lokalizacji, „przybliżony”, „obiekt z profilu”
+const P_OB = new URL("../stadiony/dane/obiekty.json", import.meta.url).pathname;
+const OBR: Record<string, { typ?: string; przyblizony?: boolean; profil?: boolean; dziedziczy?: string; wspolny?: string }> = existsSync(P_OB) ? JSON.parse(readFileSync(P_OB, "utf8")) : {};
+const obr = (n: string) => OBR[n] ?? (OBR[n]?.dziedziczy ? OBR[OBR[n].dziedziczy!] : undefined) ?? OBR[bezRez(n)];
+
 const L = {
   kluby: 0,
+  // stadion każdej drużyny: prawdziwy z OSM / przybliżony (miejscowość klubu) / brak
+  obiektPrawdziwy: 0, obiektPrzyblizony: 0, obiektBrak: 0, obiektZProfilu: 0,
   // obiekty (OSM)
   otoczenie: 0, boisko: 0, trybuny: 0, trybunyZadaszone: 0, boiskoBezTrybun: 0, bezObiektu: 0, bezNiczego: 0,
   // dane klubów
@@ -50,6 +57,9 @@ for (const k of kluby.values()) {
   const n = k.nazwa; L.kluby++;
   const o = obiekt(n), ks = ksztalt(n), t = ot(n);
   if (t) L.otoczenie++;
+  const r = obr(n);
+  if (!t) L.obiektBrak++; else if (r?.przyblizony) L.obiektPrzyblizony++; else L.obiektPrawdziwy++;
+  if (t && r?.profil) L.obiektZProfilu++;
   if (o?.boisko) L.boisko++;
   if (ks && Object.keys(ks.trybuny).length) { L.trybuny++; if (Object.values(ks.trybuny).some((x) => x?.dach)) L.trybunyZadaszone++; }
   if (o?.boisko && !ks) L.boiskoBezTrybun++;
@@ -69,11 +79,13 @@ for (const k of kluby.values()) {
   if (ks && !ks.reczny) for (const [b, x] of Object.entries(ks.trybuny)) if (!x || !(x.u >= 0)) bledy.push(`trybuna ${b} z ujemnym udziałem: ${n}`);
 }
 for (const n of Object.keys(KSZTALTY_OSM)) if (!OBIEKTY_OSM[n]) bledy.push(`kształt bez obiektu: ${n}`);
+if (L.obiektBrak) bledy.push(`kluby bez stadionu (otoczenia): ${L.obiektBrak} — python3 scripts/stadiony-dane/obiekty.py --przyblizone`);
 
 L.orliki = uwagi.length; L.licencja = licencja.length;
 const proc = (a: number) => `${((100 * a) / L.kluby).toFixed(1)}%`;
 const OPIS: [keyof typeof L, string][] = [
-  ["kluby", "klubów w grze"], ["otoczenie", "z prawdziwym otoczeniem (OSM)"], ["boisko", "z geometrią boiska (OSM)"], ["trybuny", "z kształtem trybun (OSM)"],
+  ["kluby", "klubów w grze"], ["obiektPrawdziwy", "stadion: prawdziwy obiekt z OSM"], ["obiektPrzyblizony", "stadion: przybliżony (miejscowość klubu)"],
+  ["obiektBrak", "stadion: BRAK (0 = każdy klub ma obiekt)"], ["obiektZProfilu", "  w tym obiekt z profilu (boiska brak w OSM)"], ["otoczenie", "z prawdziwym otoczeniem (OSM)"], ["boisko", "z geometrią boiska (OSM)"], ["trybuny", "z kształtem trybun (OSM)"],
   ["trybunyZadaszone", "  w tym z zadaszoną trybuną"], ["boiskoBezTrybun", "boisko bez trybun w OSM"], ["bezObiektu", "bez geometrii boiska"], ["bezNiczego", "bez obiektu i otoczenia"],
   ["rok", "z rokiem założenia"], ["pojemnosc", "z prawdziwą pojemnością"], ["stadion", "z nazwą stadionu"], ["adres", "z adresem stadionu"],
   ["brakRoku", "brak roku założenia"], ["brakPojemnosci", "brak pojemności"], ["brakStadionu", "brak nazwy stadionu"], ["brakAdresu", "brak adresu"], ["brakCzegokolwiek", "z jakimkolwiek brakiem (4 pola)"],

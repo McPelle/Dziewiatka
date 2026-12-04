@@ -223,7 +223,9 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
 export function warunkiDomyslne(s: StanGry, sp: Sponsor): WarunkiUmowy {
   const sz = szczebelKlubu(s);
   const los = new Los("warunki", s.mojKlub, sp.nazwa, sp.typ);
-  const branza = /^(Dotacja —|Budżet Gminy|Urząd|Gmina|OSiR|Gminny)/.test(sp.nazwa) ? "samorzad" : branzaZNazwy(sp.nazwa, sp.typ);
+  let branza: KodBranzy = /^(Dotacja —|Budżet Gminy|Urząd|Gmina|OSiR|Gminny)/.test(sp.nazwa) ? "samorzad" : branzaZNazwy(sp.nazwa, sp.typ);
+  // stare umowy z zapisu: bukmacher/piwo na stroju młodzieży byłby nielegalny — traktujemy jako usługi
+  if ((sp.typ === "akademia" || sp.typ === "treningowy") && (branza === "bukmacher" || branza === "piwo")) branza = "uslugi";
   const lokalny = sp.patron || !centralny(sz);
   const premie: WarunkiUmowy["premie"] = {};
   if (sp.premia) premie[sp.premia.cel === "podium" ? "puchar" : sp.premia.cel] = sp.premia.kwota;
@@ -233,7 +235,7 @@ export function warunkiDomyslne(s: StanGry, sp: Sponsor): WarunkiUmowy {
     klauzule: { spadekObnizka: centralny(sz) && los.szansa(0.5) ? 0.3 : undefined, skandal: !lokalny },
     barter: sp.typ === "przewoznik" ? { rodzaj: "bus", wartoscRoczna: zaokr(Math.max(500, sp.wartosc * 0.5)), opis: OPIS_BARTERU.bus } : undefined,
     sprzet: sp.typ === "producent" || sp.typ === "techniczny" ? { wartoscRoczna: zaokr(WIDELKI_GLOWNY[sz][1] * 0.08), komplety: 100 } : undefined,
-    wymogi: wymogiDla(los, s, sp.typ, sz), zrodlo: "start", podpisano: { sezon: s.sezon, dzien: dzienGry(s) }, satysfakcja: 62,
+    wymogi: wymogiDla(los, s, sp.typ, sz), licencjaMF: branza === "bukmacher" ? `zezwolenie MF nr ${los.int(10, 99)}/${s.sezon - los.int(1, 6)}` : undefined, zrodlo: "start", podpisano: { sezon: s.sezon, dzien: dzienGry(s) }, satysfakcja: 62,
     odSezonu: s.sezon - (sp.patron ? los.int(2, 12) : los.int(0, 2)),
   };
 }

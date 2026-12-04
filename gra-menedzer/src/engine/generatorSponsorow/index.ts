@@ -133,6 +133,12 @@ export function migrujSponsoring(s: StanGry): void {
     if (sp?.typ === "techniczny" && !PRODUCENCI.includes(sp.nazwa) && lokalnaNazwa && sp.umowa?.branza !== "odziezSportowa") { sp.nazwa = nowaNazwaSponsora(s, "producent", uzyte); if (sp.umowa) sp.umowa.branza = "odziezSportowa"; }
   }
   zapewnijWarunki(s);
+  // zapisy sprzed poprawki: stare umowy bukmacherskie bez zezwolenia MF / zakazane na strojach młodzieży
+  for (const sp of s.sponsorzy ?? []) {
+    const u = sp?.umowa; if (!u) continue;
+    if ((sp.typ === "akademia" || sp.typ === "treningowy") && (u.branza === "bukmacher" || u.branza === "piwo")) u.branza = "uslugi";
+    if (u.branza === "bukmacher" && !u.licencjaMF && u.zrodlo === "start") u.licencjaMF = `zezwolenie MF nr ${10 + (u.kwotaStala % 90)}/${u.odSezonu ?? s.sezon}`;
+  }
 }
 
 export { dzialanieObslugi as dzialanie, celSatysfakcji as satysfakcjaSkladniki, realizacja as realizacjaUmowy };

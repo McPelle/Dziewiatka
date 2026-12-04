@@ -7,6 +7,7 @@ dane/status.json, pamięć .cache/raw → src/data/stadionyOsm.ts, src/data/otoc
   python3 scripts/stadiony-dane/obiekty.py --wspolne           # klub na cudzym stadionie (WSPOLNE_STADIONY w ksztaltyStadionow.ts)
   python3 scripts/stadiony-dane/obiekty.py --orliki            # klub „na orliku”: pełnowymiarowe boisko obok
   python3 scripts/stadiony-dane/obiekty.py --nieznalezione     # kluby bez obiektu: boisko po ulicy / miejscowości z adresu
+  python3 scripts/stadiony-dane/obiekty.py --przyblizone       # reszta: obiekt przybliżony w miejscowości klubu (każdy klub ma obiekt)
   python3 scripts/stadiony-dane/obiekty.py --trybuny           # trybuny z dodatkowych znaczników OSM (bez sieci)
   python3 scripts/stadiony-dane/obiekty.py --pobierz-trybuny   # odśwież .cache/trybuny_pl.json (Overpass, 15 kafli)
 
@@ -90,14 +91,15 @@ def przetworz(k, obiekty, status, nowy, po, dz, powod):
     try: st = buduj.przetworz_klub(k, obiekty, status, 1, "overpass", True, po)
     except Exception as e: st = "blad"; log("wyjątek", n, str(e)[:100])
     if st == "ok" and nowy.get("osm") and str(obiekty.get(n, {}).get("boisko", {}).get("osm")) != str(nowy["osm"]): st = "inne_boisko"  # analiza wybrała inne boisko
-    if st != "ok" or "boisko" not in obiekty.get(n, {}):
+    if st != "ok" or ("boisko" not in obiekty.get(n, {}) and not (nowy.get("wolne") and obiekty.get(n, {}).get("profil"))):
         if stary is None: obiekty.pop(n, None)
         else: obiekty[n] = stary
         if os.path.exists(raw + ".stary"): os.replace(raw + ".stary", raw)
         log("bez zmian (nie udało się pobrać/obrysować):", n); return False
     if os.path.exists(raw + ".stary"): os.remove(raw + ".stary")
     status[n] = "ok"
-    b = obiekty[n]["boisko"]
+    if nowy.get("przyblizony"): obiekty[n]["przyblizony"] = True; obiekty[n]["typ"] = nowy["typ"]
+    b = obiekty[n].get("boisko") or {"dl": 0, "sz": 0}
     dz.append({"klub": n, "krok": powod, "typ": nowy["typ"], "boisko": [b["dl"], b["sz"]], "osm": b.get("osm"), "przed": (stary or {}).get("boisko", {}).get("dl")})
     log("✓", powod, n, f"{b['dl']}×{b['sz']} m", nowy.get("zapytanie", ""))
     return True
@@ -177,6 +179,41 @@ def nieznalezione(kluby, obiekty, status, po, dz):
                 if len(nasze) == 1: w, typ, q = nasze[0], "miejscowosc_adresu_osm", nazwa; break
         if not w: log("nadal brak:", n, "|", k.get("stadion"), "|", k.get("adres")); continue
         przetworz(k, obiekty, status, {"lat": w["c"][0], "lon": w["c"][1], "osm": w["id"], "typ": typ, "pewnosc": "dobra", "zapytanie": q}, po, dz, "nieznaleziony")
+
+
+# ——— 4. przybliżone (polecenie: KAŻDY klub ma obiekt) ———
+def przyblizone(kluby, obiekty, status, po, dz):
+    """Kluby, których obiektu nie da się potwierdzić: obiekt PRZYBLIŻONY w miejscowości klubu (pole `przyblizony` w
+    obiekty.json — tylko wewnętrznie). 1) środek miejscowości (węzeł place z kafli OSM / Nominatim, zapas: współrzędne z gry);
+    2) najbliższe duże boisko piłkarskie z OSM ≤ 3 km od środka (najpierw takie, którego najbliższą miejscowością jest ta),
+    jeszcze NIEPRZYPISANE innemu klubowi → prawdziwa geometria i otoczenie (typ `przyblizony_boisko`); 3) inaczej wolne
+    miejsce przy centrum: otoczenie z OSM + obiekt z profilu (typ `przyblizony_profil`)."""
+    ma = set(buduj.koduj.wczytaj_otoczenie())
+    zajete = {str(o.get("boisko", {}).get("osm")) for o in obiekty.values() if o.get("boisko")}
+    for k in kluby:
+        n = k["nazwa"]
+        if n in ma or os.path.exists(os.path.join(buduj.RAW, buduj.klucz(n) + ".json")): continue
+        baza = lokalizacja.baza_rezerw(n)
+        if baza and (baza in ma or os.path.exists(os.path.join(buduj.RAW, buduj.klucz(baza) + ".json"))) and buduj.gra_znajdzie_rezerwy(n, baza): continue
+        miasto, blisko = lokalizacja.miejscowosc(k)
+        try: pm = lokalizacja.punkt_miejscowosci(k, miasto, blisko)
+        except siec.NominatimNiedostepny: pm = None
+        sr = (pm[0], pm[1]) if pm else (tuple(k["gps"]) if k.get("gps") else None)
+        if not sr: log("przybliżony — brak położenia miejscowości:", n); continue
+        kc = lokalizacja.kandydaci(sr[0], sr[1], 3000)
+        nowy = None
+        if kc:
+            nm = lokalizacja.norm(miasto)
+            wolne = [b for b in kc[0] if duze(b) and b["id"] not in zajete and lokalizacja.odl(sr[0], sr[1], b["c"][0], b["c"][1]) < 3000]
+            wolne.sort(key=lambda b: (not (b["miejsce"] and lokalizacja.norm(b["miejsce"][2]) == nm), lokalizacja.odl(sr[0], sr[1], b["c"][0], b["c"][1])))
+            if wolne:
+                w = wolne[0]; zajete.add(w["id"])
+                nowy = {"lat": w["c"][0], "lon": w["c"][1], "osm": w["id"], "typ": "przyblizony_boisko", "pewnosc": "przyblizona", "przyblizony": True, "zapytanie": miasto}
+        if not nowy:
+            nowy = {"lat": sr[0], "lon": sr[1], "typ": "przyblizony_profil", "pewnosc": "przyblizona", "przyblizony": True, "wolne": True, "zapytanie": miasto}
+        if not przetworz(k, obiekty, status, nowy, po, dz, "przyblizony") and nowy.get("osm"):
+            nowy = {"lat": sr[0], "lon": sr[1], "typ": "przyblizony_profil", "pewnosc": "przyblizona", "przyblizony": True, "wolne": True, "zapytanie": miasto}
+            przetworz(k, obiekty, status, nowy, po, dz, "przyblizony")
 
 
 # ——— 0. wspólne obiekty (klub gra na cudzym stadionie; pary w src/data/ksztaltyStadionow.ts → WSPOLNE_STADIONY) ———
@@ -303,7 +340,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--wszystko", action="store_true"); ap.add_argument("--orliki", action="store_true")
     ap.add_argument("--nieznalezione", action="store_true"); ap.add_argument("--trybuny", action="store_true")
-    ap.add_argument("--pobierz-trybuny", action="store_true"); ap.add_argument("--wspolne", action="store_true"); ap.add_argument("--kluby", nargs="+")
+    ap.add_argument("--pobierz-trybuny", action="store_true"); ap.add_argument("--wspolne", action="store_true"); ap.add_argument("--przyblizone", action="store_true"); ap.add_argument("--kluby", nargs="+")
     a = ap.parse_args()
     obiekty = buduj.wczytaj(buduj.P_OBIEKTY, {}); status = buduj.wczytaj(buduj.P_STATUS, {})
     kluby = buduj.lista_klubow(); po = {k["nazwa"]: k for k in kluby}
@@ -316,6 +353,7 @@ def main():
     try:
         if a.orliki or a.wszystko: orliki(kluby, obiekty, status, po, dz)
         if a.nieznalezione or a.wszystko: nieznalezione(kluby, obiekty, status, po, dz)
+        if a.przyblizone or a.wszystko: przyblizone(kluby, obiekty, status, po, dz)
     except KeyboardInterrupt: log("przerwano — zapisuję")
     if a.trybuny or a.wszystko: trybuny(buduj.lista_klubow() if a.kluby else kluby, obiekty, dz)
     buduj.zapisz_json(buduj.P_STATUS, status); buduj.zapisz_json(buduj.P_OBIEKTY, obiekty)
