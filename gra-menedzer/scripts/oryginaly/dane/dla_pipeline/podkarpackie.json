@@ -94,20 +94,20 @@
   },
   {
    "id": null,
-   "nazwa": "Czuwaj Przemyśl",
+   "nazwa": "Czarni Pawłosiów",
    "liga": "Klasa okręgowa — podkarpacka (Jarosław)",
-   "klucz": "978",
+   "klucz": "1058",
    "status": "oryginalny",
    "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
+    "biała obwódka? 75% (do obejrzenia — bywa elementem herbu)"
    ],
    "duplikatZ": [],
    "jakosc": {
     "bok": 256,
-    "przezroczyste": 0.539,
-    "biala_obwodka": 0.0,
-    "efektywna": 128,
-    "ostrosc": 1216.2
+    "przezroczyste": 0.213,
+    "biala_obwodka": 0.754,
+    "efektywna": 256,
+    "ostrosc": 13554.6
    }
   },
   {
@@ -117,33 +117,15 @@
    "klucz": "970",
    "status": "oryginalny",
    "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~96 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.28,
-    "biala_obwodka": 0.0,
-    "efektywna": 96,
-    "ostrosc": 180.7
-   }
-  },
-  {
-   "id": null,
-   "nazwa": "Santos Piwoda",
-   "liga": "Klasa A — podkarpacka (Jarosław I)",
-   "klucz": "1096",
-   "status": "oryginalny",
-   "uwagi": [
     "niska rozdzielczość źródła (efektywnie ~128 px)"
    ],
    "duplikatZ": [],
    "jakosc": {
     "bok": 256,
-    "przezroczyste": 0.276,
+    "przezroczyste": 0.23,
     "biala_obwodka": 0.0,
     "efektywna": 128,
-    "ostrosc": 620.8
+    "ostrosc": 707.5
    }
   },
   {
@@ -286,24 +268,6 @@
   },
   {
    "id": null,
-   "nazwa": "Czuwaj II Przemyśl",
-   "liga": "Klasa B — podkarpacka (Jarosław II (Przemyśl))",
-   "klucz": "978",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.539,
-    "biala_obwodka": 0.0,
-    "efektywna": 128,
-    "ostrosc": 1216.2
-   }
-  },
-  {
-   "id": null,
    "nazwa": "KS Pełnatycze",
    "liga": "Klasa B — podkarpacka (Jarosław III (Przeworsk))",
    "klucz": null,
@@ -324,10 +288,10 @@
    "duplikatZ": [],
    "jakosc": {
     "bok": 256,
-    "przezroczyste": 0.278,
+    "przezroczyste": 0.214,
     "biala_obwodka": 0.0,
     "efektywna": 128,
-    "ostrosc": 979.3
+    "ostrosc": 1622.6
    }
   },
   {
@@ -504,6 +468,24 @@
   },
   {
    "id": null,
+   "nazwa": "Diament Pstrągowa",
+   "liga": "Klasa A — podkarpacka (Rzeszów I)",
+   "klucz": "6162",
+   "status": "oryginalny",
+   "uwagi": [
+    "biała obwódka? 69% (do obejrzenia — bywa elementem herbu)"
+   ],
+   "duplikatZ": [],
+   "jakosc": {
+    "bok": 256,
+    "przezroczyste": 0.312,
+    "biala_obwodka": 0.687,
+    "efektywna": 256,
+    "ostrosc": 10722.8
+   }
+  },
+  {
+   "id": null,
    "nazwa": "LKS Hermanowa",
    "liga": "Klasa B — podkarpacka (Rzeszów I)",
    "klucz": "1200",
@@ -514,10 +496,10 @@
    "duplikatZ": [],
    "jakosc": {
     "bok": 256,
-    "przezroczyste": 0.261,
-    "biala_obwodka": 0.053,
+    "przezroczyste": 0.229,
+    "biala_obwodka": 0.025,
     "efektywna": 112,
-    "ostrosc": 233.9
+    "ostrosc": 409.5
    }
   },
   {
@@ -704,24 +686,6 @@
   },
   {
    "id": null,
-   "nazwa": "Junior Zakrzów",
-   "liga": "Klasa A — podkarpacka (Stalowa Wola I)",
-   "klucz": "6061",
-   "status": "oryginalny",
-   "uwagi": [
-    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.335,
-    "biala_obwodka": 1.0,
-    "efektywna": 256,
-    "ostrosc": 9133.7
-   }
-  },
-  {
-   "id": null,
    "nazwa": "LZS Tarnowska Wola",
    "liga": "Klasa A — podkarpacka (Stalowa Wola I)",
    "klucz": "1119",
@@ -765,24 +729,6 @@
    "uwagi": [],
    "duplikatZ": [],
    "jakosc": null
-  },
-  {
-   "id": null,
-   "nazwa": "Wspólnota Serbinów",
-   "liga": "Klasa B — podkarpacka (Stalowa Wola I)",
-   "klucz": "6063",
-   "status": "oryginalny",
-   "uwagi": [
-    "biała obwódka? 100% (do obejrzenia — bywa elementem herbu)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.302,
-    "biala_obwodka": 1.0,
-    "efektywna": 192,
-    "ostrosc": 1266.7
-   }
   },
   {
    "id": null,

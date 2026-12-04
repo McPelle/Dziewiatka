@@ -1,4 +1,4 @@
-"""Herby obcych klubów: oryginał (SVG/PNG/JPG z Wikipedii/Commons) → PNG RGBA bez tła, 128 px, paleta — jak inne herby gry.
+"""Herby obcych klubów: oryginał (SVG/PNG/JPG z Wikipedii/Commons) → PNG RGBA bez tła, 96 px, paleta — jak inne herby gry.
 
   python3 -I scripts/herby-obce/wytnij.py [--wszystkie]   → assets/herby/obce/<slug>.png + .dane/wyciete.json
 
@@ -28,7 +28,7 @@ from herby import _premul_resize, zapisz as zapisz_png  # noqa: E402
 from wytnij_tlo import biel, kolor  # noqa: E402
 from audyt import ocena  # noqa: E402
 
-BOK = 128
+BOK = 96
 WYJ = os.path.join(GRA, "assets/herby/obce")
 Image.MAX_IMAGE_PIXELS = 60_000_000
 
@@ -153,7 +153,7 @@ def main():
         if im is None:
             W[k] = {"slug": None, "powod": jak}; continue
         s = slug(l["plik"])
-        if s in zajete and zajete[s] != k:
+        if s in zajete and zajete[s] != k and zajete[s].split("|", 1)[1] != k.split("|", 1)[1]:  # ten sam plik z innej wiki = ten sam herb
             s = s[:50] + "-" + hashlib.sha1(k.encode()).hexdigest()[:6]
         zajete[s] = k
         zapisz_png(im, os.path.join(WYJ, s + ".png"))

@@ -1,4 +1,5 @@
 import { strefyTabeli } from "../engine/sezon";
+import { TekstJednaLinia } from "./TekstJednaLinia";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -74,7 +75,7 @@ export function Tabela({ s }: { s: StanGry }) {
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
         <View style={[st.wiersz, { gap: 10, paddingHorizontal: 14, paddingTop: 8 }]}>
           <LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={28} plakietka />
-          <Text style={[st.tytul, { fontSize: 17, flex: 1 }]} numberOfLines={2}>{nazwaLigi(liga.nazwa)}</Text>
+          <View style={{ flex: 1, minWidth: 0 }}><TekstJednaLinia rozmiar={17} style={st.tytul}>{nazwaLigi(liga.nazwa)}</TekstJednaLinia></View>
           {widok === "tabela" && (
             <Pressable onPress={() => setPelna((x) => !x)} accessibilityLabel="Przełącz kolumny tabeli" style={[st.przyciskMaly, { minHeight: 40, justifyContent: "center", marginBottom: 0, paddingHorizontal: 10 }]}>
               <Text style={[st.przyciskMalyTekst, { fontSize: 12.5 }]}>{pelna ? "◧ Skrót" : "▦ Pełna"}</Text>

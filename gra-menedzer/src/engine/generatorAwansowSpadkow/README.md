@@ -16,6 +16,7 @@ mówi, ILE i KTO awansuje/spada/gra baraże (silnik: `sezon.ts` → `nowySezon`,
 | `zrodla.ts` | dokumenty PZPN (VI/78, VI/85, IX/140, XII/183, Regulamin Ekstraklasy, System licencyjny 2026/27), regulaminy 16 ZPN (`ZRODLA_ZPN`), grupy 3. Ligi (`GRUPY_III_LIGI`, `grupaIIILigi`) |
 | `wydarzenia.ts` | wydarzenia w trakcie sezonu: walkowery (losowe w klasach A–C, z własnej winy), skreślenie po 3 walkowerach z własnej winy (anulowanie wyników przed półmetkiem / walkowery dla rywali po nim, kara finansowa), dziennik baraży (`zapiszBaraz`, `dziennikBarazy` — dogrywka/karne), `poKolejceLigi` (hak w sezon.ts po zapisie kolejki), `medaleLigi`, `terminyBarazy` |
 | `tekst.ts` | `naturalnie()` — tekst dla gracza bez numerów uchwał, artykułów, URL-i i „źródeł”; `dopLigi()` — dopełniacz nazwy ligi |
+| `prognoza.ts` | `prognozaGranic(s, tabele)` — prognoza spadków zależnych i dodatkowych awansów KAŻDEJ granicy ścieżki przy obecnym układzie tabel (ta sama arytmetyka co `sezon.ts → nowySezonWlasciwy`; baraże: utrzymuje się liga wyższa / wygrywa rywal z innej grupy); używa jej `strefyTabeli` (strefy w tabeli, „Przy obecnym układzie tabel” w ZasadyLigi); `SLAD_GRANIC` — ślad bilansu granic z silnika dla testera |
 | `liczebnosc.ts` | `LICZEBNOSC_STALA` (grupy nie „pływają” ±1–2 co sezon), `liczebnoscRegulaminowa` — używane w `sezon.ts` i `generatorEpoki/ligi.ts` |
 
 Reguły liczbowe granic IV liga → najniższa klasa są w `engine/regulyZpn.ts` (10 województw „ręcznych”) i `data/wojewodztwaGen.ts`
@@ -55,6 +56,8 @@ w kalendarzu (`KalendarzMiesiac.tsx`); po rozegraniu wszystkich kolejek karta �
 ze sceną 3D `src/ui/three/CeremoniaMistrzostwa3D.tsx`: drużyna w strojach ze Studia strojów 3D (z sponsorami), działacz związku
 zawiesza medale (wstążki w barwach klubu), kapitan unosi puchar (poza „trzymaSzal”), reszta cieszy się klipami Studia ruchu, konfetti,
 sztuczne ognie i flesze; bez WebGL — sama lista medali.
+
+Tester regulaminów ZPN (strefy tabeli ↔ przejścia sezonów ↔ opis, prognoza ↔ silnik): `npx tsx scripts/regulaminy-zpn/tester.ts` — README w `scripts/regulaminy-zpn/`.
 
 Kontrola tekstów UI: `npx tsx scripts/przepisy-rozgrywek/tekst-ui.ts` (każdy tekst `przepisyLigi` bez znaczników źródeł; wynik 0).
 

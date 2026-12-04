@@ -44,8 +44,8 @@ const WOJ16: [string, string][] = [["dolnoslaskie", "dolnośląskie"], ["kujawsk
   ["lodzkie", "łódzkie"], ["malopolskie", "małopolskie"], ["mazowieckie", "mazowieckie"], ["opolskie", "opolskie"], ["podkarpackie", "podkarpackie"], ["podlaskie", "podlaskie"],
   ["pomorskie", "pomorskie"], ["slaskie", "śląskie"], ["swietokrzyskie", "świętokrzyskie"], ["warminsko-mazurskie", "warmińsko-mazurskie"], ["wielkopolskie", "wielkopolskie"], ["zachodniopomorskie", "zachodniopomorskie"]];
 
-interface Stat { maxAwansow: number; strefaAwansuPelna: number; wejscieBaraze: number; strefaRezerw: number; granic: number; awansOk: number; spadekRowny: number; spadekPrognoza: number; spadekZalezny: number; baraze: number; inneGrupyPodokregu: number; bezPrzynaleznosci: number }
-const nowaStat = (): Stat => ({ maxAwansow: 0, strefaAwansuPelna: 0, wejscieBaraze: 0, strefaRezerw: 0, granic: 0, awansOk: 0, spadekRowny: 0, spadekPrognoza: 0, spadekZalezny: 0, baraze: 0, inneGrupyPodokregu: 0, bezPrzynaleznosci: 0 });
+interface Stat { maxAwansow: number; strefaAwansuPelna: number; wejscieBaraze: number; strefaRezerw: number; granic: number; awansOk: number; spadekRowny: number; spadekPrognoza: number; spadekZalezny: number; baraze: number; inneGrupyPodokregu: number; bezPrzynaleznosci: number; spadekZPolowy: number }
+const nowaStat = (): Stat => ({ maxAwansow: 0, strefaAwansuPelna: 0, wejscieBaraze: 0, strefaRezerw: 0, granic: 0, awansOk: 0, spadekRowny: 0, spadekPrognoza: 0, spadekZalezny: 0, baraze: 0, inneGrupyPodokregu: 0, bezPrzynaleznosci: 0, spadekZPolowy: 0 });
 const bledy: string[] = [];
 const uwagi: string[] = [];
 const statWoj = new Map<string, Stat>();
@@ -177,9 +177,11 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
         if (nieAw.length) out.push(`${tag}: ${nazwaD} — miejsce premiowane awansem (1.–${r.awans}.) bez awansu: ${nieAw.map((id) => `${s.kluby[id]?.nazwa} (${dol.indexOf(id) + 1}.)`).join(", ")}`);
         else st.awansOk++;
         // awanse = regulamin + baraż + dodatkowe miejsca ze spadków zależnych (minimum spadków z ligi wyżej większe niż bilans) — wg śladu
-        // rozliczenia silnika; +1 na przesunięcie rezerw (IX/140 § 2: zwolnione miejsce zajmuje kolejna drużyna ligi niżej)
+        // rozliczenia silnika; + przesunięte rezerwy (IX/140 § 2: rezerwy schodzą klasę niżej, gdy I zespół spadnie do ich klasy —
+        // każde zwolnione miejsce zajmuje kolejna drużyna ligi niżej; co najmniej 1 na przesunięcie z ligi wyżej)
         const sl0 = slad.get(i);
-        const limitAw = sl0 ? Math.max(sl0.awans, r.awans + (r.baraz?.awansuje ?? 0)) + 1 : r.awans + (r.baraz?.awansuje ?? 0) + Math.max(0, spadli.length - r.spadekMin) + 2;
+        const przesRez = spadli.filter((id) => { const k = s.kluby[id]; return !!k?.rezerwaDla && (s.kluby[k.rezerwaDla]?.poziom ?? 99) <= i + 1; }).length;
+        const limitAw = sl0 ? Math.max(sl0.awans, r.awans + (r.baraz?.awansuje ?? 0)) + Math.max(1, przesRez) : r.awans + (r.baraz?.awansuje ?? 0) + Math.max(0, spadli.length - r.spadekMin) + 2;
         if (sl0 && sl0.awans > r.awans + (r.baraz?.awansuje ?? 0)) st.maxAwansow = Math.max(st.maxAwansow, sl0.awans);
         if (aw.length > limitAw) out.push(`${tag}: ${nazwaD} — ${aw.length} awansów (${aw.map((id) => `${s.kluby[id]?.nazwa} ${dol.indexOf(id) + 1}.`).join(", ")}) > regulamin ${r.awans}${r.baraz ? ` + baraż ${r.baraz.awansuje}` : ""} + miejsca ze spadków zależnych; spadło ${spadli.length}, ślad ${JSON.stringify(slad.get(i))}`);
         if (r.baraz) st.baraze++;
@@ -199,8 +201,11 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
         if (spadli.length > r.spadekMin) st.spadekZalezny++;
         gora.forEach((id, p0) => {
           const k = s.kluby[id];
+          // gdy sam bilans spadków zależnych sięga połowy grupy (skrajny układ: wielu spadkowiczów z ligi wyżej z tego okręgu,
+          // grupy równoległe pełne) — spadek z 8. miejsca jest regulaminowy; liczy się do statystyki, nie jest błędem
           if (!k || k.rezerwaDla || k.wycofany || k.polaczonyZ || p0 + 1 > Math.floor(gora.length / 2)) return;
-          if (spadli.includes(id)) out.push(`${tag}: ${nazwaG} — spadek z górnej połowy: ${k.nazwa} (${p0 + 1}.)`);
+          if (spadli.includes(id) && (slad.get(i)?.spadek ?? 0) >= gora.length - p0) { st.spadekZPolowy++; return; }
+          if (spadli.includes(id)) out.push(`${tag}: ${nazwaG} — spadek z górnej połowy: ${k.nazwa} (${p0 + 1}./${gora.length}; spadło ${spadli.length}, poziom ${k.poziom}, ślad ${JSON.stringify(slad.get(i))}, prognoza ${JSON.stringify(progG[i])})`);
         });
       }
     }
@@ -224,8 +229,8 @@ for (const [klucz, woj] of WOJ16) {
 
 // ——— raport ———
 const pr = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : "—");
-const tab = ["| województwo | granic | awans regulaminowy | cała strefa awansu (z dodatkowymi) | spadło = strefa tabeli | prognoza = silnik | wejście zmienione barażem/wycofaniem | spadki zależne (> min.) | z barażem | rezerwy w strefie | inna grupa podokręgu | bez przynależności |", "|---|---|---|---|---|---|---|---|---|---|---|---|"];
-for (const [woj, x] of statWoj) tab.push(`| ${woj} | ${x.granic} | ${pr(x.awansOk, x.granic)} | ${pr(x.strefaAwansuPelna, x.granic - SEZONY)} | ${pr(x.spadekRowny, x.granic - SEZONY)} | ${pr(x.spadekPrognoza, x.granic - SEZONY)} | ${x.wejscieBaraze} | ${x.spadekZalezny} | ${x.baraze} | ${x.strefaRezerw} | ${x.inneGrupyPodokregu} | ${x.bezPrzynaleznosci} |`);
+const tab = ["| województwo | granic | awans regulaminowy | cała strefa awansu (z dodatkowymi) | spadło = strefa tabeli | prognoza = silnik | wejście zmienione barażem/wycofaniem | spadki zależne (> min.) | z barażem | rezerwy w strefie | inna grupa podokręgu | bez przynależności | spadek z górnej połowy (bilans) |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"];
+for (const [woj, x] of statWoj) tab.push(`| ${woj} | ${x.granic} | ${pr(x.awansOk, x.granic)} | ${pr(x.strefaAwansuPelna, x.granic - SEZONY)} | ${pr(x.spadekRowny, x.granic - SEZONY)} | ${pr(x.spadekPrognoza, x.granic - SEZONY)} | ${x.wejscieBaraze} | ${x.spadekZalezny} | ${x.baraze} | ${x.strefaRezerw} | ${x.inneGrupyPodokregu} | ${x.bezPrzynaleznosci} | ${x.spadekZPolowy} |`);
 const md = ["# Regulaminy ZPN 2026/27 w silniku — strefy, przejścia, opis", "", `Wygenerowano: ${new Date().toISOString()} · opisów lig: ${opisow} · ścieżek w symulacji: ${sciezekSym} × ${SEZONY} sezonów · błędów: ${bledy.length}`, "",
   ...tab, "", "„spadło = strefa tabeli” — tabela przed końcem sezonu pokazała dokładnie tylu spadkowiczów, ilu spadło (prognoza spadków zależnych z tabel lig wyżej);",
   "różnice wynikają z baraży (wynik nieznany przed ich rozegraniem) i losowych wycofań drużyn.", ""];

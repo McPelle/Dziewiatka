@@ -1,4 +1,5 @@
 import { LiczbaOceny, PlakietkaPoz } from "./komponenty";
+import { TekstJednaLinia } from "./TekstJednaLinia";
 import { LogoLigi } from "./LogoLigi";
 import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { useMemo, useState } from "react";
@@ -99,8 +100,8 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
       {herb ? <View style={{ marginRight: 10 }}><Herb klub={herb} rozmiar={32} /></View> : null}
       {liga ? <View style={{ marginRight: 10, width: 40, alignItems: "center" }}><LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={22} maxSzer={32} znak plakietka /></View> : null}
       <View style={{ flex: 1 }}>
-        <Text style={{ color: K.tekst, fontWeight: "800", fontSize: 14.5, fontFamily: CZCIONKA }} numberOfLines={1}>{tytul}</Text>
-        {pod ? <Text style={st.maly} numberOfLines={1}>{pod}</Text> : null}
+        <TekstJednaLinia rozmiar={14.5} style={{ color: K.tekst, fontWeight: "800", fontFamily: CZCIONKA }}>{tytul}</TekstJednaLinia>
+        {pod ? <TekstJednaLinia rozmiar={12} style={st.maly}>{pod}</TekstJednaLinia> : null}
       </View>
       <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 18 }}>›</Text>
     </Pressable>

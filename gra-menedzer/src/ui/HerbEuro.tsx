@@ -1,6 +1,8 @@
 import { Text, View } from "react-native";
 import { HerbGenerowany } from "./HerbGen";
-import type { Europa, EuroRywal } from "../engine/types";
+import { Herb } from "./Herb";
+import { herbDlaNazwy } from "./herbZNazwy";
+import type { Europa, EuroRywal, Klub } from "../engine/types";
 
 /** Oryginalny emblemat rozgrywek (WŁASNY znak, nie logo UEFA). Barwy umowne per rozgrywki. */
 export function EmblematRozgrywek({ rozgrywki, rozmiar = 30 }: { rozgrywki: Europa["rozgrywki"]; rozmiar?: number }) {
@@ -18,10 +20,12 @@ export function EmblematRozgrywek({ rozgrywki, rozmiar = 30 }: { rozgrywki: Euro
 }
 
 /**
- * Oryginalny emblemat europejskiego rywala — WŁASNA tarcza w prawdziwych barwach klubu (barwy to fakt),
- * NIE kopia prawdziwego herbu (te są chronione). Kształt spójny z herbami krajowymi (HerbGen.tsx).
+ * Herb europejskiego rywala: oryginalny herb klubu, gdy gra go ma (ui/herbZNazwy.ts → data/herbyObce.ts, typ „plik”);
+ * inaczej WŁASNA tarcza w prawdziwych barwach klubu, kształt spójny z herbami krajowymi (HerbGen.tsx).
  */
 export function HerbEuro({ rywal, rozmiar = 28 }: { rywal: Pick<EuroRywal, "nazwa" | "kolor" | "kolor2">; rozmiar?: number }) {
-  // Wspólny generator z herbami krajowymi (HerbGen.tsx) — oryginalny emblemat w barwach klubu.
+  const h = herbDlaNazwy(undefined, rywal.nazwa);
+  if (h.typ === "plik") return <Herb klub={{ nazwa: h.nazwa, herb: h.klucz } as Klub} rozmiar={rozmiar} />;
+  // Wspólny generator z herbami krajowymi (HerbGen.tsx) — emblemat w barwach klubu.
   return <HerbGenerowany nazwa={rywal.nazwa} tlo={rywal.kolor} akcent={rywal.kolor2} rozmiar={rozmiar} />;
 }

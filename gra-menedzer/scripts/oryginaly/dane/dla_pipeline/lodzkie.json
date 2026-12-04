@@ -168,24 +168,6 @@
   },
   {
    "id": null,
-   "nazwa": "Ostrowia Ostrowy",
-   "liga": "Klasa A — łódzka (gr. I)",
-   "klucz": "4104",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 256,
-    "przezroczyste": 0.139,
-    "biala_obwodka": 0.236,
-    "efektywna": 128,
-    "ostrosc": 489.5
-   }
-  },
-  {
-   "id": null,
    "nazwa": "LKS Świnice Warckie",
    "liga": "Klasa B — łódzka (gr. II)",
    "klucz": "4108",

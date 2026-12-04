@@ -55,6 +55,8 @@ for (const d of Object.values(KARIERY_REALNE)) { for (const e of d.e ?? []) { do
 for (const t of Object.values(TRENERZY)) for (const h of t.historia ?? []) dodaj(h.klub, "trenerzy");
 for (const w of KLUBY_SPOZA_SWIATA) dodaj(w[0], "spozaSwiata");
 for (const z of KLUBY_ZAGR) dodaj(z.n, "sparingi", z.kraj);
+// starsza lista rywali zagranicznych (engine/okres.ts: ZAGRANICZNI — gdy generator okresu nie działa)
+for (const m of readFileSync(join(__dirname, "../../src/engine/okres.ts"), "utf8").match(/const ZAGRANICZNI = \[([^\]]+)\]/)?.[1].match(/"[^"]+"/g) ?? []) dodaj(JSON.parse(m), "sparingi");
 // 4) świat gry: rejestr transferów i kariery (nowa gra)
 let s: StanGry | undefined;
 if (!process.argv.includes("--bez-swiata")) {

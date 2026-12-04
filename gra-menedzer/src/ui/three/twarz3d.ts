@@ -453,13 +453,24 @@ interface Silnik {
 }
 let silnik: Silnik | null = null;
 let brakWebGL = false;
+let sonda: boolean | null = null; // wynik próby WebGL2 — raz na sesję (każda próba to nowy kontekst; na iOS limit kontekstów jest mały)
+// Odporność (iOS Safari/PWA): kontekst portretów bywa odbierany (limit kontekstów, mecz 3D, aplikacja w tle). Nieudana budowa
+// renderera nie wyłącza już portretów 3D na całą sesję — ponawiamy z rosnącą przerwą; dopiero seria porażek wyłącza je do restartu.
+let bledyBudowy = 0, budowaPo = 0, utraty = 0;
+const BLEDY_MAX = 8;
+const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 export function webglDostepny(): boolean {
   if (brakWebGL) return false;
   if (typeof document === "undefined" || typeof window === "undefined") return false;
   if (silnik) return true;
-  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2"); if (!g) { brakWebGL = true; return false; } (g.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); return true; } catch { brakWebGL = true; return false; }
+  if (sonda != null) return sonda;
+  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2"); sonda = !!g; (g?.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); } catch { sonda = false; }
+  if (!sonda) brakWebGL = true;
+  return sonda;
 }
+/** Stan silnika portretów (diagnostyka/testy): utracone konteksty, nieudane budowy, czy wyłączony. */
+export function stanPortretow3d() { return { utraty, bledyBudowy, wylaczone: brakWebGL, silnik: !!silnik, kolejka: kolejka.length }; }
 
 export const SWIATLA = { klucz: new THREE.Vector3(-1.4, 0.9, 0.75), wypel: new THREE.Vector3(1.3, -0.1, 0.9), kontra: new THREE.Vector3(1.0, 0.6, -1.1), kontra2: new THREE.Vector3(-1.1, 0.4, -1.0) };
 function uniSwiatla() { return { uKlucz: { value: SWIATLA.klucz }, uWypel: { value: SWIATLA.wypel }, uKontra: { value: SWIATLA.kontra }, uKontra2: { value: SWIATLA.kontra2 } }; }
@@ -473,11 +484,12 @@ let teksturyGotowe: Promise<void> | null = null;
 let texA: THREE.Texture | null = null, texB: THREE.Texture | null = null;
 function laduj(): Promise<void> {
   if (teksturyGotowe) return teksturyGotowe;
-  teksturyGotowe = Promise.all([GLOWA_TEX_A, GLOWA_TEX_B].map((u) => new Promise<THREE.Texture>((ok) => {
+  teksturyGotowe = Promise.all([GLOWA_TEX_A, GLOWA_TEX_B].map((u) => new Promise<THREE.Texture>((ok, nie) => {
     const t = new THREE.Texture(); const im = new Image();
-    im.onload = () => { t.image = im; t.needsUpdate = true; ok(t); }; im.onerror = () => ok(t); im.src = u;
+    im.onload = () => { const gotowe = () => { t.image = im; t.needsUpdate = true; ok(t); }; if (typeof im.decode === "function") im.decode().then(gotowe, gotowe); else gotowe(); };
+    im.onerror = () => nie(new Error("tekstura głowy")); im.src = u;
     t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
-  }))).then(([a, b]) => { texA = a; texB = b; });
+  }))).then(([a, b]) => { texA = a; texB = b; }, (e) => { teksturyGotowe = null; throw e; }); // bez skóry nie renderujemy (pusta głowa)
   return teksturyGotowe;
 }
 void tekstura;
@@ -499,15 +511,19 @@ export function materialSkory(): THREE.ShaderMaterial {
 }
 
 function zbuduj(): Silnik | null {
-  if (silnik) return silnik;
-  if (!webglDostepny()) return null;
+  if (silnik) { if (!silnik.renderer.getContext().isContextLost()) return silnik; zwolnijSilnik(); }
+  if (!webglDostepny() || !texA?.image || !texB?.image) return null;
+  if (teraz() < budowaPo) return null; // po utracie kontekstu / nieudanej budowie — chwila przerwy (nie walczymy z meczem 3D)
   try {
     const d = daneGlowy();
     const canvas = document.createElement("canvas"); canvas.width = canvas.height = ROZMIAR_PORTRETU;
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: false, powerPreference: "low-power" });
     renderer.setPixelRatio(1); renderer.setSize(ROZMIAR_PORTRETU, ROZMIAR_PORTRETU, false); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
-    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); zwolnijSilnik(); });
+    if (renderer.getContext().isContextLost()) throw new Error("kontekst portretów utracony przy starcie");
+    // utrata kontekstu (iOS: limit kontekstów, mecz 3D, aplikacja w tle): zwalniamy silnik, następny portret zbuduje nowy po przerwie;
+    // portrety w kolejce czekają (render na utraconym kontekście dałby pusty obraz)
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); utraty++; budowaPo = teraz() + 1500; if (silnik?.renderer === renderer) zwolnijSilnik(); });
     const scena = new THREE.Scene();
     const tlo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VS_TLO, fragmentShader: FS_TLO, depthWrite: false, depthTest: false }));
     tlo.frustumCulled = false; tlo.renderOrder = -1; tlo.name = "tlo"; scena.add(tlo);
@@ -540,8 +556,13 @@ function zbuduj(): Silnik | null {
       uniforms: { tW: { value: null }, uKol: { value: new THREE.Color() }, uSiw: { value: 0 }, uZiarno: { value: 0 }, uObciecie: { value: -1 }, ...uniSwiatla() } });
     const kosz = zbudujKoszulke(d); scena.add(kosz.mesh);
     silnik = { renderer, scena, kamera, geo, pos, nor, matSkora, matOko, okulary, kolczyki, kok, glowa, fryzury: new Map(), matWlosy, kosz };
+    bledyBudowy = 0;
     return silnik;
-  } catch { brakWebGL = true; return null; }
+  } catch {
+    bledyBudowy++; budowaPo = teraz() + Math.min(30000, 1000 * 2 ** bledyBudowy);
+    if (bledyBudowy >= BLEDY_MAX) brakWebGL = true; // GPU naprawdę niedostępne — zostaje pula portretów
+    return null;
+  }
 }
 
 interface KoszulkaSiatka { mesh: THREE.Mesh; geo: THREE.BufferGeometry; pos: Float32Array; nor: Float32Array; v: Uint32Array; mat: THREE.ShaderMaterial; plotno: HTMLCanvasElement; tex: THREE.CanvasTexture; klucz: string; /** tekstura rękawów (malujRekawy) i jej włącznik */ texR: THREE.CanvasTexture; rekGot: { value: number } }
@@ -672,8 +693,9 @@ function losowyZ(z: number) { let a = Math.floor(z * 1e6) >>> 0; return () => { 
 function srodek(pos: Float32Array, ids: number[]): THREE.Vector3 { const v = new THREE.Vector3(); for (const i of ids) v.add(new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])); return v.multiplyScalar(1 / Math.max(1, ids.length)); }
 
 /** Renderuje portret osoby i zwraca dataURL (JPEG). Synchronicznie — wołać z kolejki. */
-function renderuj(o: OsobaTwarzy): string | null {
+function renderuj(o: OsobaTwarzy, bezStrojuOk = false): string | null {
   const s = zbuduj(); if (!s) return null;
+  const gl = s.renderer.getContext(); if (gl.isContextLost()) return null;
   const p = parametryTwarzy(o);
   ulozGlowe(p, s.pos, s.nor);
   (s.geo.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true; (s.geo.getAttribute("normal") as THREE.BufferAttribute).needsUpdate = true;
@@ -693,6 +715,7 @@ function renderuj(o: OsobaTwarzy): string | null {
   for (const f of s.fryzury.values()) f.mesh.visible = false;
   if (p.fryzura3d) {
     const f = fryzura(s, p.fryzura3d);
+    if (f && !f.tex.image) return null; // tekstura fryzury jeszcze się dekoduje — bez niej głowa byłaby łysa/z dziurami
     if (f) {
       const B = d.base, P = s.pos, fp = f.pos, vol = 0.94 + p.ziarno * 0.18;
       for (let i = 0; i < f.nV; i++) { const k = f.sk[i] * 3; for (let j = 0; j < 3; j++) fp[i * 3 + j] = P[k + j] + (f.base[i * 3 + j] - B[k + j]) * vol; }
@@ -706,6 +729,7 @@ function renderuj(o: OsobaTwarzy): string | null {
   const ks = s.kosz; ks.mesh.visible = false;
   if (!bezTla) {
     const pr = projekty.get(kluczStrojuPortretu(o));
+    if (!pr && !bezStrojuOk) return null; // projekt koszulki niegotowy — ponowienie (przygotujStroj) zamiast gołych ramion
     if (pr) {
       ulozKoszulke(ks, s.pos, s.nor);
       if (ks.klucz !== pr.klucz) { ks.tex.image = pr.plotno; ks.tex.needsUpdate = true; if (pr.rekawy) { ks.texR.image = pr.rekawy; ks.texR.needsUpdate = true; } ks.klucz = pr.klucz; }
@@ -723,11 +747,39 @@ function renderuj(o: OsobaTwarzy): string | null {
   const ob = bez ? -0.142 : -1; s.matSkora.uniforms.uObciecie.value = ob; s.matWlosy.uniforms.uObciecie.value = bez ? -0.16 : -1;
   s.renderer.setClearColor(0x000000, 0);
   s.renderer.render(s.scena, s.kamera);
+  // kontrola: kontekst nie zginął w trakcie, a w obszarze głowy jest głowa (nie samo tło / czerń / przezroczystość)
+  if (gl.isContextLost() || !renderZGlowa(gl, bez)) return null;
   try {
     const c = s.renderer.domElement;
-    if (!bez) return c.toDataURL("image/jpeg", 0.86);
-    const w = c.toDataURL("image/webp", 0.86); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png");
+    const u = !bez ? c.toDataURL("image/jpeg", 0.86) : (() => { const w = c.toDataURL("image/webp", 0.86); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png"); })();
+    return /^data:image\/(jpeg|webp|png);base64,/.test(u) && u.length > 2000 ? u : null;
   } catch { return null; }
+}
+
+/** Czy w obszarze głowy (środek kadru) wyrenderowała się głowa: utracony kontekst daje zera, brak siatki/tekstur — samo
+ *  granatowe tło (portret) albo przezroczystość (tryb bez tła). Takiego obrazu nie zapisujemy (pamięć, IndexedDB). */
+const bufPikseli = new Uint8Array(ROZMIAR_PORTRETU * ROZMIAR_PORTRETU * 4);
+export function ocenaGlowy(px: Uint8Array, W: number, H: number, bezTla: boolean): number {
+  // obszar głowy w kadrze (y od góry): x 34–66 %, y 20–56 % — czoło, oczy, nos, policzki (także przy odchyleniu głowy)
+  const x0 = Math.round(W * 0.34), x1 = Math.round(W * 0.66), y0 = Math.round(H * 0.2), y1 = Math.round(H * 0.56);
+  let glowa = 0, n = 0;
+  for (let y = y0; y < y1; y += 2) {
+    const r0 = (H - 1 - y) * W; // readPixels: wiersze od dołu
+    for (let x = x0; x < x1; x += 2) {
+      const i = (r0 + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2], a = px[i + 3]; n++;
+      if (bezTla) { if (a > 128) glowa++; continue; }
+      // tło portretu: granat (b wyraźnie > r); skóra i włosy: r ≥ b lub szarości; czerń (pusty bufor) to nie głowa
+      if (b <= r + 14 && r + g + b > 36) glowa++;
+    }
+  }
+  return n ? glowa / n : 0;
+}
+function renderZGlowa(gl: WebGLRenderingContext | WebGL2RenderingContext, bezTla: boolean): boolean {
+  const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+  if (!W || !H || W * H * 4 > bufPikseli.length) return false;
+  try { gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, bufPikseli); } catch { return false; }
+  if (gl.getError() === gl.CONTEXT_LOST_WEBGL || gl.isContextLost()) return false;
+  return ocenaGlowy(bufPikseli, W, H, bezTla) >= 0.55;
 }
 
 // ————————————————————————————— fryzury 3D —————————————————————————————
@@ -754,7 +806,7 @@ function fryzura(s: Silnik, nazwa: string): FryzuraSiatka | null {
   geo.setAttribute("aRest", new THREE.BufferAttribute(w.base, 3)); geo.setAttribute("aD", new THREE.BufferAttribute(w.dist, 1)); geo.setIndex(new THREE.BufferAttribute(w.idx, 1));
   const tex = new THREE.Texture(); tex.colorSpace = THREE.NoColorSpace;
   const gotowy = obrazyWlosow.get(nazwa);
-  if (gotowy) { tex.image = gotowy; tex.needsUpdate = true; } else { const im = new Image(); im.onload = () => { tex.image = im; tex.needsUpdate = true; }; im.src = url; }
+  if (gotowy) { tex.image = gotowy; tex.needsUpdate = true; } else { const im = new Image(); im.onload = () => { tex.image = im; tex.needsUpdate = true; obrazyWlosow.set(nazwa, im); }; im.src = url; }
   const mesh = new THREE.Mesh(geo, s.matWlosy); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 1; s.scena.add(mesh);
   const f: FryzuraSiatka = { nV: w.nV, base: w.base, pos, sk: w.sk, geo, mesh, tex }; s.fryzury.set(nazwa, f); return f;
 }
@@ -762,7 +814,11 @@ function fryzura(s: Silnik, nazwa: string): FryzuraSiatka | null {
 const obrazyWlosow = new Map<string, HTMLImageElement>();
 let fryzuryGotowe: Promise<void> | null = null;
 function ladujFryzury(): Promise<void> {
-  fryzuryGotowe ??= Promise.all(Object.entries(WLOSY_TEX).map(([n, u]) => new Promise<void>((ok) => { const im = new Image(); im.onload = () => { obrazyWlosow.set(n, im); ok(); }; im.onerror = () => ok(); im.src = u; }))).then(() => undefined);
+  fryzuryGotowe ??= Promise.all(Object.entries(WLOSY_TEX).filter(([n]) => !obrazyWlosow.has(n)).map(([n, u]) => new Promise<boolean>((ok) => {
+    const im = new Image();
+    im.onload = () => { const gotowe = () => { obrazyWlosow.set(n, im); ok(true); }; if (typeof im.decode === "function") im.decode().then(gotowe, gotowe); else gotowe(); };
+    im.onerror = () => ok(false); im.src = u;
+  }))).then((w) => { if (w.some((x) => !x)) fryzuryGotowe = null; }); // brakujące fryzury — kolejna próba przy następnym portrecie
   return fryzuryGotowe;
 }
 
@@ -791,7 +847,15 @@ async function przygotujStroj(o: OsobaTwarzy): Promise<void> {
 const PAMIEC_MAX = 500, IDB_MAX = 4000;
 const pamiec = new Map<string, string>();
 const oczekujace = new Map<string, Promise<string | null>>();
-const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void }[] = [];
+const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void; proby?: number }[] = [];
+const PRZERWY_PONOWIEN = [700, 2000, 5000, 12000, 25000]; // ms — potem portret z puli (Twarz.tsx ponowi jeszcze później)
+let bezczynnosc: ReturnType<typeof setTimeout> | null = null;
+/** Bez portretów do zrobienia przez 20 s — oddajemy kontekst WebGL (na iOS miejsce dla meczu 3D i innych scen). */
+function planujZwolnienie() {
+  if (bezczynnosc) clearTimeout(bezczynnosc);
+  bezczynnosc = setTimeout(() => { bezczynnosc = null; if (!kolejka.length) zwolnijSilnik(); }, 20000);
+}
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && !kolejka.length) zwolnijSilnik(); });
 let zaplanowane = false, wstrzymanoRecznie = false, sprawdzonoScene = 0, scenaOtwarta = false;
 
 /** Wstrzymanie renderów portretów (np. na czas meczu 3D). Kolejka czeka, aż zostanie wznowiona. */
@@ -815,22 +879,35 @@ function petla() {
   const t0 = performance.now();
   while (kolejka.length && performance.now() - t0 < (wolno ? 1 : 12)) {
     const z = kolejka.shift()!;
-    let wynik: string | null = null; try { wynik = renderuj(z.o); } catch { wynik = null; }
-    if (wynik) { zapamietaj(z.k, wynik); void idbZapisz(z.k, wynik); }
-    z.ok(wynik);
+    let wynik: string | null = null; try { wynik = renderuj(z.o, (z.proby ?? 0) >= 2); } catch { wynik = null; }
+    if (wynik) { zapamietaj(z.k, wynik); void idbZapisz(z.k, wynik); z.ok(wynik); continue; }
+    // pusty/niepełny render (utracony kontekst, niegotowe zasoby, brak kontekstu) — NIE zapisujemy; ponowienie po przerwie
+    const proba = z.proby ?? 0;
+    if (brakWebGL || proba >= PRZERWY_PONOWIEN.length) { z.ok(null); continue; }
+    setTimeout(() => {
+      Promise.all([laduj(), ladujFryzury(), przygotujStroj(z.o)]).catch(() => undefined)
+        .then(() => { kolejka.push({ ...z, proby: proba + 1 }); planuj(); });
+    }, Math.max(PRZERWY_PONOWIEN[proba], budowaPo - teraz()));
+    if (!silnik) break; // bez kontekstu reszta kolejki i tak by się nie udała — czeka na następny obieg
   }
+  if (!kolejka.length) planujZwolnienie();
+  if (!silnik && kolejka.length) { setTimeout(planuj, Math.max(400, budowaPo - teraz())); return; }
   if (wolno) { if (kolejka.length) setTimeout(planuj, 350); return; }
   planuj();
 }
 function zapamietaj(k: string, v: string) { if (pamiec.has(k)) pamiec.delete(k); pamiec.set(k, v); if (pamiec.size > PAMIEC_MAX) pamiec.delete(pamiec.keys().next().value as string); }
 
 let baza: Promise<IDBDatabase | null> | null = null;
+export const BAZA_PORTRETOW = "dziewiatka-portrety3d-v2";
 function idb(): Promise<IDBDatabase | null> {
   if (baza) return baza;
   baza = new Promise((ok) => {
     try {
       if (typeof indexedDB === "undefined") return ok(null);
-      const r = indexedDB.open("dziewiatka-portrety3d", 1);
+      // v2: portrety zapisane przed kontrolą pikseli bywały puste (utracony kontekst WebGL) — stara baza jest usuwana, a portrety
+      // renderują się od nowa (po aktualizacji gracz od razu widzi poprawne twarze, bez czyszczenia danych)
+      try { indexedDB.deleteDatabase("dziewiatka-portrety3d"); } catch { /* nic */ }
+      const r = indexedDB.open(BAZA_PORTRETOW, 1);
       r.onupgradeneeded = () => { const s = r.result.createObjectStore("p"); s.createIndex("t", "t"); };
       r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null);
     } catch { ok(null); }
@@ -870,7 +947,7 @@ export function portret3d(osoba: OsobaTwarzy): Promise<string | null> {
   const pr = idbCzytaj(k).then((z) => {
     if (z) { zapamietaj(k, z); return z; }
     return laduj().then(ladujFryzury).then(() => przygotujStroj(o).catch(() => undefined)).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
-  }).finally(() => oczekujace.delete(k));
+  }).catch(() => null).finally(() => oczekujace.delete(k));
   oczekujace.set(k, pr);
   return pr;
 }

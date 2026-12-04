@@ -70,7 +70,7 @@ def main():
     json.dump(dict(sorted(nie.items())), open(NIE, "w"), ensure_ascii=False, indent=0)
     w = ["// WYGENEROWANE przez scripts/herby-obce/buduj.py — nie edytuj ręcznie (opis: scripts/herby-obce/README.md).",
          "// Oryginalne herby OBCYCH klubów (kadry reprezentacji, kariery, transfery, kluby europejskie, sparingi) z artykułów klubów",
-         "// w Wikipedii / Wikimedia Commons, wycięte z tła (128 px, paleta). Logotypy klubów to znaki towarowe — używane jak dotychczasowe",
+         "// w Wikipedii / Wikimedia Commons, wycięte z tła (96 px, paleta). Logotypy klubów to znaki towarowe — używane jak dotychczasowe",
          "// herby gry. Źródło i licencja KAŻDEGO pliku: scripts/herby-obce/dane/zrodla.json (nigdy w UI).",
          "// Wpinane przez ui/herbZNazwy.ts (typ „plik”) — pliki PNG ładowane przez <Image> dopiero przy wyświetleniu.",
          'import type { ImageSourcePropType } from "react-native";', "",

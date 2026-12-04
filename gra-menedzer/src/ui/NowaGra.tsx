@@ -1,4 +1,5 @@
 import { PrzyciskWstecz } from "./PrzyciskWstecz";
+import { TekstJednaLinia } from "./TekstJednaLinia";
 import { KafelIkony } from "./Ikona";
 import { useRef, useState, type ReactNode } from "react";
 import { FlatList, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -167,8 +168,8 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
     <View style={[st.wiersz, { paddingHorizontal: 12, paddingVertical: 10, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.liniaMocna }]}>
       <PrzyciskWstecz onPress={onBack} />
       <View style={{ flex: 1, marginLeft: 12 }}>
-        <Text numberOfLines={1} style={{ color: K.tekst, fontSize: 15, fontWeight: "800", fontFamily: CZCIONKA }}>{tytul}</Text>
-        {pod ? <Text numberOfLines={1} style={{ color: K.szary, fontSize: 11.5, fontFamily: CZCIONKA }}>{pod}</Text> : null}
+        <TekstJednaLinia rozmiar={15} style={{ color: K.tekst, fontWeight: "800", fontFamily: CZCIONKA }}>{tytul}</TekstJednaLinia>
+        {pod ? <TekstJednaLinia rozmiar={11.5} style={{ color: K.szary, fontFamily: CZCIONKA }}>{pod}</TekstJednaLinia> : null}
       </View>
     </View>
   );
@@ -178,7 +179,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
       {herb ? <View style={{ marginRight: 12 }}>{herb}</View>
         : ikona ? <View style={{ width: 40, height: 40, borderRadius: 11, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna, ...ikona3D, alignItems: "center", justifyContent: "center", marginRight: 12 }}><Text style={{ fontSize: 20 }}>{ikona}</Text></View> : null}
       <View style={{ flex: 1 }}>
-        <Text style={{ color: K.tekst, fontSize: 15.5, fontWeight: "800", fontFamily: CZCIONKA }}>{tytul}</Text>
+        <TekstJednaLinia rozmiar={15.5} style={{ color: K.tekst, fontWeight: "800", fontFamily: CZCIONKA }}>{tytul}</TekstJednaLinia>
         {pod ? <Text style={{ color: K.szary, fontSize: 12, marginTop: 1, fontFamily: CZCIONKA }}>{pod}</Text> : null}
       </View>
       <Text style={{ color: K.akcent, fontSize: 20, fontWeight: "900" }}>›</Text>

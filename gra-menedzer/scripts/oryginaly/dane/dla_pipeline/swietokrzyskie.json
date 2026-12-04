@@ -94,24 +94,6 @@
   },
   {
    "id": null,
-   "nazwa": "Korona III Kielce",
-   "liga": "IV liga świętokrzyska",
-   "klucz": "303",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~128 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 122,
-    "przezroczyste": 0.386,
-    "biala_obwodka": 0.0,
-    "efektywna": 128,
-    "ostrosc": 173.0
-   }
-  },
-  {
-   "id": null,
    "nazwa": "Wierna Małogoszcz",
    "liga": "IV liga świętokrzyska",
    "klucz": "433",

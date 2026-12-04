@@ -1,4 +1,5 @@
 import { IKONY_MENU } from "./src/ui/zasoby/ikonyMenu";
+import { TekstJednaLinia } from "./src/ui/TekstJednaLinia";
 import { LOGO_NAPIS, LOGO_NAPIS_WH, LOGO_TARCZA, LOGO_TARCZA_WH } from "./src/ui/zasoby/logo";
 import { EkranLadowania } from "./src/ui/EkranLadowania";
 import { StatusBar } from "expo-status-bar";
@@ -221,7 +222,7 @@ function NaglowekKlubu({ s, onMenu, onNowa }: { s: StanGry; onMenu: () => void; 
         {/* emblemat ligi jako plakietka z generatora kontrastu (scripts/loga-lig/kontrast.py) — nigdy nie zlewa się z tłem, nie zasłania herbu */}
         {liga?.nazwa ? <LogoLigi nazwa={liga.nazwa} poziom={klub.poziom} rozmiar={22} maxSzer={44} znak plakietka /> : null}
         <View style={{ flex: 1 }}>
-          <Text numberOfLines={2} style={{ color: "rgba(255,255,255,0.85)", fontSize: 11.5, fontWeight: "800", lineHeight: 15, fontFamily: CZCIONKA }}>{liga?.nazwa ? nazwaLigi(liga.nazwa) : "Liga"}</Text>
+          <TekstJednaLinia rozmiar={11.5} min={8.5} style={{ color: "rgba(255,255,255,0.85)", fontWeight: "800", fontFamily: CZCIONKA }}>{liga?.nazwa ? nazwaLigi(liga.nazwa) : "Liga"}</TekstJednaLinia>
           <Text numberOfLines={1} style={{ color: "rgba(255,255,255,0.6)", fontSize: 10.5, fontWeight: "700", fontFamily: CZCIONKA }}>kolejka {kol}/{ile} · sezon {s.sezon}/{String((s.sezon + 1) % 100).padStart(2, "0")}</Text>
         </View>
         <View style={{ alignItems: "flex-end", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 10, backgroundColor: "rgba(255,206,71,0.10)", borderWidth: 1, borderColor: "rgba(255,206,71,0.35)" }}>

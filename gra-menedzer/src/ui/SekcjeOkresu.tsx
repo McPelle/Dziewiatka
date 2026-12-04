@@ -15,9 +15,12 @@ import { zl } from "./format";
 const sparingiSlowo = (n: number) => (n === 1 ? "sparing" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "sparingi" : "sparingów");
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const krotko = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`;
+/** Rywale sparingowi z herbem klubu (polskie z gry, rezerwy, juniorzy, zagraniczni — oryginalny herb z ui/herbZNazwy.ts). */
+const HERB_SPARINGU = new Set(["klub", "zagraniczny", "rezerwy", "juniorzy"]);
 const IK: Record<string, string> = { klub: "⚽", zagraniczny: "🌍", orlik: "🏟", test: "🧪", rezerwy: "🅱️", juniorzy: "🌱" };
 
 function Przycisk({ t, onPress, kolor, aktywny }: { t: string; onPress: () => void; kolor?: string; aktywny?: boolean }) {
@@ -87,6 +90,7 @@ export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }
       <Text style={[st.naglowek, { marginTop: 12 }]}>🤝 Sparingi ({o.sparingi.filter((x) => !x.odwolany).length})</Text>
       {o.sparingi.map((sp, i) => (
         <View key={i} style={[st.wiersz, { paddingVertical: 3, gap: 6 }]}>
+          {HERB_SPARINGU.has(sp.typ) ? <HerbKlubuNazwa s={s} nazwa={sp.rywal} rozmiar={16} brak="zagranica" /> : null}
           <Text style={[st.maly, { flex: 1, textDecorationLine: sp.odwolany ? "line-through" : "none" }]}>{IK[sp.typ] ?? "⚽"} {nazwaDnia(dataOkresu(s, sp.dzien)).slice(0, 3)} {krotko(dataOkresu(s, sp.dzien))}: {sp.rywal}{sp.wynik ? ` — ${sp.wynik}` : ""}{sp.format ? ` · ${sp.format}` : ""}{sp.miejsce ? ` · ${sp.miejsce}` : ""}{sp.transmisja ? " · 📹" : ""}{sp.odwolany ? ` (${sp.odwolany})` : ""}</Text>
           {!sp.wynik && !sp.odwolany && sp.dzien > o.dzien && <Pressable onPress={() => { const b = odwolajSparing(s, sp.dzien); odswiez(); if (b) komunikat(b); }}><Text style={[st.maly, { color: K.czerwony }]}>✕</Text></Pressable>}
         </View>
@@ -94,7 +98,10 @@ export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }
       {g.propozycje.length > 0 && <Text style={[st.maly, { marginTop: 6, fontWeight: "800", color: K.tekst }]}>Propozycje terminów:</Text>}
       {g.propozycje.slice(0, 8).map((p) => (
         <View key={p.id} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
-          <Text style={[st.tekst, { fontSize: 13.5 }]}>{IK[p.typ] ?? "⚽"} {p.rywal}{p.kraj ? ` (${p.kraj})` : ""} <Text style={st.maly}>— {nazwaDnia(dataOkresu(s, p.dzien)).slice(0, 3)} {krotko(dataOkresu(s, p.dzien))}</Text></Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            {HERB_SPARINGU.has(p.typ) ? <HerbKlubuNazwa s={s} nazwa={p.rywal} rozmiar={20} brak="zagranica" /> : null}
+            <Text style={[st.tekst, { fontSize: 13.5, flex: 1 }]}>{IK[p.typ] ?? "⚽"} {p.rywal}{p.kraj ? ` (${p.kraj})` : ""} <Text style={st.maly}>— {nazwaDnia(dataOkresu(s, p.dzien)).slice(0, 3)} {krotko(dataOkresu(s, p.dzien))}</Text></Text>
+          </View>
           <Text style={st.maly}>{p.od === "rywal" ? "📨 Zaproszenie od rywala · " : ""}{p.opis} · {p.miejsce} · {p.format}{p.dwaSklady ? " · gramy dwoma składami" : ""}</Text>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
             <Przycisk t="✔ Umów" kolor={K.zielony} onPress={() => { const b = akceptujPropozycjeSparingu(s, p.id); odswiez(); if (b) komunikat(b); }} />

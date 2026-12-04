@@ -148,24 +148,6 @@
   },
   {
    "id": null,
-   "nazwa": "Chełmianka II Chełm",
-   "liga": "Klasa okręgowa — lubelska (Chełm)",
-   "klucz": "247",
-   "status": "oryginalny",
-   "uwagi": [
-    "niska rozdzielczość źródła (efektywnie ~112 px)"
-   ],
-   "duplikatZ": [],
-   "jakosc": {
-    "bok": 121,
-    "przezroczyste": 0.356,
-    "biala_obwodka": 0.0,
-    "efektywna": 112,
-    "ostrosc": 525.8
-   }
-  },
-  {
-   "id": null,
    "nazwa": "Włodawianka Włodawa",
    "liga": "Klasa okręgowa — lubelska (Chełm)",
    "klucz": "7",
