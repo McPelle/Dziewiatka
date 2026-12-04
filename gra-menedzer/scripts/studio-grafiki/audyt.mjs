@@ -33,6 +33,8 @@ if (!url) { const port = 8890 + Math.floor(Math.random() * 100); serwer = spawn(
 
 // ——— budżet paczki startowej: największy plik JS wczytywany przez index.html ———
 function paczka() {
+  // budżet ma sens tylko dla wydania (expo export dzieli kod na kawałki); szybki build esbuild to jeden plik ze wszystkim
+  if (!fs.existsSync(path.join(katalog, "_expo"))) return null;
   try {
     const html = fs.readFileSync(path.join(katalog, "index.html"), "utf8");
     const src = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1].replace(/^\//, ""));
@@ -53,7 +55,7 @@ function analizaStrony() {
   const kontrast = [], uciete = [], male = [];
   for (const e of document.querySelectorAll("body *")) {
     if (!widoczny(e)) continue;
-    const tekst = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1);
+    const tekst = [...e.childNodes].some((n) => n.nodeType === 3 && /[\p{L}\p{N}]/u.test(n.textContent)); // same emoji/symbole — bez oceny kontrastu
     const cs = getComputedStyle(e);
     if (tekst) {
       const c = rgb(cs.color), t = tlo(e);

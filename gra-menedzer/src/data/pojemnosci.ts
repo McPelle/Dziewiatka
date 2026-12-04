@@ -2927,6 +2927,44 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Świt Osielec": 300, // http://www.90minut.pl/skarb.php?id_klub=7310&id_sezon=109
   "Żarek Barwałd Górny": 1000, // http://www.90minut.pl/skarb.php?id_klub=1871&id_sezon=109
   "Żarek Stronie": 2000, // http://www.90minut.pl/skarb.php?id_klub=7308&id_sezon=109
+  "Ajax Leśniewo": 2000, // http://www.90minut.pl/skarb.php?id_klub=10901&id_sezon=109
+  "Alkas Aleksandria": 200, // http://www.90minut.pl/skarb.php?id_klub=805&id_sezon=109
+  "Beskid Gilowice": 1000, // http://www.90minut.pl/skarb.php?id_klub=3637&id_sezon=109
+  "Beskid Godziszka": 500, // http://www.90minut.pl/skarb.php?id_klub=9105&id_sezon=109
+  "Czarni Piasek": 500, // http://www.90minut.pl/skarb.php?id_klub=6708&id_sezon=109
+  "Grapa Trzebinia": 500, // http://www.90minut.pl/skarb.php?id_klub=3929&id_sezon=109
+  "Grom Miedźno": 1100, // http://www.90minut.pl/skarb.php?id_klub=995&id_sezon=109
+  "Iskra Mokrzesz": 200, // http://www.90minut.pl/skarb.php?id_klub=11948&id_sezon=109
+  "Jeleśnianka Jeleśnia": 400, // http://www.90minut.pl/skarb.php?id_klub=10176&id_sezon=109
+  "Junior Szarlejka": 500, // http://www.90minut.pl/skarb.php?id_klub=1058&id_sezon=109
+  "KS Kotowice": 300, // http://www.90minut.pl/skarb.php?id_klub=9912&id_sezon=109
+  "Kowalak Kowale Oleckie": 1200, // http://www.90minut.pl/skarb.php?id_klub=13769&id_sezon=109
+  "LKS Jezioro Żywieckie Zarzecze": 200, // http://www.90minut.pl/skarb.php?id_klub=15199&id_sezon=109
+  "LKS Korbielów": 400, // http://www.90minut.pl/skarb.php?id_klub=10949&id_sezon=109
+  "LKS Ochaby 96": 400, // http://www.90minut.pl/skarb.php?id_klub=3699&id_sezon=109
+  "LKS Pewel Ślemieńska": 1000, // http://www.90minut.pl/skarb.php?id_klub=3919&id_sezon=109
+  "LKS Rudnik (k. Cieszyna)": 1000, // http://www.90minut.pl/skarb.php?id_klub=3904&id_sezon=109
+  "LKS Sieraków Śląski": 400, // http://www.90minut.pl/skarb.php?id_klub=1161&id_sezon=109
+  "LKS Wierzbie": 120, // http://www.90minut.pl/skarb.php?id_klub=14341&id_sezon=109
+  "LKS Łodygowice": 1000, // http://www.90minut.pl/skarb.php?id_klub=3911&id_sezon=109
+  "Maraton Waleńczów": 1000, // http://www.90minut.pl/skarb.php?id_klub=9916&id_sezon=109
+  "Oksza Łobodno": 1000, // http://www.90minut.pl/skarb.php?id_klub=2657&id_sezon=109
+  "Olimpia Huta Stara": 1000, // http://www.90minut.pl/skarb.php?id_klub=1303&id_sezon=109
+  "Polonia-Unia Widzów": 300, // http://www.90minut.pl/skarb.php?id_klub=1476&id_sezon=109
+  "Pomowiec Kijewo Królewskie": 300, // http://www.90minut.pl/skarb.php?id_klub=1484&id_sezon=109
+  "Płomień Czarny Las": 1000, // http://www.90minut.pl/skarb.php?id_klub=1408&id_sezon=109
+  "Rozwój Olszyna": 500, // http://www.90minut.pl/skarb.php?id_klub=1531&id_sezon=109
+  "Ruch Kochanowice": 600, // http://www.90minut.pl/skarb.php?id_klub=1534&id_sezon=109
+  "Skałka Żabnica": 900, // http://www.90minut.pl/skarb.php?id_klub=3721&id_sezon=109
+  "Skrzyczne Lipowa": 1000, // http://www.90minut.pl/skarb.php?id_klub=3719&id_sezon=109
+  "Sokół Buczkowice": 100, // http://www.90minut.pl/skarb.php?id_klub=3704&id_sezon=109
+  "Sokół Wręczyca Wielka": 1050, // http://www.90minut.pl/skarb.php?id_klub=2050&id_sezon=109
+  "Start Soborzyce": 500, // http://www.90minut.pl/skarb.php?id_klub=10706&id_sezon=109
+  "Unia Leszcze": 50, // http://www.90minut.pl/skarb.php?id_klub=13743&id_sezon=109
+  "Unia Racibórz": 5200, // http://www.90minut.pl/skarb.php?id_klub=402&id_sezon=109
+  "Unislavia Unisław": 700, // http://www.90minut.pl/skarb.php?id_klub=1737&id_sezon=109
+  "Zagłębie Piechcin": 2000, // http://www.90minut.pl/skarb.php?id_klub=5086&id_sezon=109
+  "Świt Cięcina": 300, // http://www.90minut.pl/skarb.php?id_klub=3714&id_sezon=109
 };
 
 /** Prawdziwa pojemność stadionu klubu (jeśli udokumentowana). */

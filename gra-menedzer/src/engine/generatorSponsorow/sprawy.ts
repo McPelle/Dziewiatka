@@ -8,7 +8,8 @@ import { aktywniS, realizacja, umowaS, zmienSat } from "./obsluga";
 import { generujOferte } from "./oferty";
 import { dzienGry, losS, mojKlub, osobaPoId, stanSponsoringu, szczebelKlubu, wiad, zaokr, zlS } from "./stan";
 import type { KodBranzy, SprawaSponsora } from "./typy";
-import { imieINazwisko } from "../odmiana";
+import { imieINazwisko, zKlubem } from "../odmiana";
+import { odm } from "../losuj";
 
 type Wynik = string;
 interface RodzajSprawy {
@@ -35,7 +36,7 @@ export function sprawaDerby(s: StanGry, rywal: string): void {
   const sp = kand[0]; if (!sp) return;
   zmienSat(umowaS(s, sp), -8);
   nowa(s, { kod: "derby", sponsor: sp.nazwa, typ: sp.typ, tytul: `${sp.nazwa} obrażony po derbach`,
-    tekst: `${prezesTxt(s, sp)} po porażce z ${rywal} nie podał ręki nikomu w loży. „Płacę za to, żebyśmy wygrywali TEN mecz. W poniedziałek cała firma się ze mnie śmieje.” Na razie nie odbiera telefonów.`,
+    tekst: `${prezesTxt(s, sp)} po porażce ${zKlubem(rywal)} nie podał ręki nikomu w loży. „Płacę za to, żebyśmy wygrywali TEN mecz. W poniedziałek cała firma się ze mnie śmieje.” Na razie nie odbiera telefonów.`,
     opcje: [{ id: "loza", etykieta: "Zaproszenie do loży i przeprosiny prezesa klubu", opis: "drobny koszt, zwykle działa" }, { id: "wizyta", etykieta: "Kapitan i trener jadą do firmy", opis: "sponsor docenia gest, drużyna mniej" }, { id: "nic", etykieta: "Przeczekać — emocje opadną", opis: "ryzyko, że zapamięta" }],
     domyslna: "nic", terminDni: 6 });
 }
@@ -72,8 +73,8 @@ function sprawaJubileusz(s: StanGry): boolean {
   const sp = aktywniS(s).find((x) => s.sezon - umowaS(s, x).odSezonu >= 5) ?? (k.zalozony && (s.sezon - k.zalozony) % 25 === 0 ? aktywniS(s).find((x) => x.typ === "glowny") : undefined);
   if (!sp) return false;
   const lata = s.sezon - umowaS(s, sp).odSezonu; const jubKlubu = k.zalozony && (s.sezon - k.zalozony) % 25 === 0 ? s.sezon - k.zalozony : 0;
-  nowa(s, { kod: "jubileusz", sponsor: sp.nazwa, typ: sp.typ, tytul: jubKlubu ? `Jubileuszowa umowa na ${jubKlubu}-lecie klubu` : `${lata} lat razem z ${sp.nazwa}`,
-    tekst: jubKlubu ? `${sp.nazwa} proponuje umowę jubileuszową na ${jubKlubu}-lecie: +2 sezony, wyższa kwota i koszulka okolicznościowa z rocznicowym logo.` : `${prezesTxt(s, sp)}: „${lata} lat to kawał historii. Przedłużmy na dwa sezony — z podwyżką, a na jubileuszowy mecz zróbmy specjalną koszulkę.”`,
+  nowa(s, { kod: "jubileusz", sponsor: sp.nazwa, typ: sp.typ, tytul: jubKlubu ? `Jubileuszowa umowa na ${jubKlubu}-lecie klubu` : `${odm(lata, "rok", "lata", "lat")} współpracy z firmą ${sp.nazwa}` /* Audyt 2026: liczebnik + nazwa firmy w mianowniku po „z firmą” */,
+    tekst: jubKlubu ? `${sp.nazwa} proponuje umowę jubileuszową na ${jubKlubu}-lecie: +2 sezony, wyższa kwota i koszulka okolicznościowa z rocznicowym logo.` : `${prezesTxt(s, sp)}: „${odm(lata, "rok", "lata", "lat")} to kawał historii. Przedłużmy na dwa sezony — z podwyżką, a na jubileuszowy mecz zróbmy specjalną koszulkę.”`,
     opcje: [{ id: "tak", etykieta: "Podpisać umowę jubileuszową (+2 sezony, +10%)" }, { id: "nie", etykieta: "Podziękować — wolimy wolną rękę" }],
     domyslna: "tak", terminDni: 10 });
   stanSponsoringu(s).flagi[`jub:${sp.nazwa}`] = s.sezon;

@@ -9,6 +9,7 @@ TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(TU, "..", "budowa-realna"))
 import siec  # noqa: E402
 siec.CACHE = os.path.join(TU, "cache")
+siec.ODSTEP["pl.wikipedia.org"] = 8.0  # wolniej niż domyślnie (wcześniej 429 przy 3 s)
 siec.UA = "DziewiatkaStroje/1.0 (barwy klubow do gry hobbystycznej; zapytania z opoznieniem i pamiecia podreczna)"
 
 API = "https://pl.wikipedia.org/w/api.php?format=json&"
@@ -78,9 +79,11 @@ def main():
     cel = [n for n in cel if re.sub(r"\s+(II|III|IV|2)\b", "", n) == n or n == "Korona III Kielce"]
     plik = os.path.join(TU, "wynik", "barwy_zrodla.json")
     wynik = json.load(open(plik)) if os.path.exists(plik) else {}
+    m90 = os.path.join(TU, "wynik", "barwy_90minut.json")
+    juz = set(json.load(open(m90))) if os.path.exists(m90) else set()  # 90minut już dało barwy — nie pytaj Wikipedii
     braki = []
     for n in cel:
-        if n in wynik: continue
+        if n in wynik or n in juz: continue
         baza = re.sub(r"\(.*?\)", "", n).replace("/", " ").strip()
         znalezione = None
         for q in [baza, baza + " klub piłkarski", f'"{baza}"']:  # cykl wariantów zapytania

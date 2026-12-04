@@ -1,6 +1,7 @@
 import { BARWY_Z_HERBU, STROJE_KLUBOW } from "./stroje";
 import { BARWY_GEN, uzupelnij } from "./wojewodztwaGenDane";
 import { KOREKTY_BARW } from "./barwyZHerbowStrojow";
+import { BARWY_ZE_ZRODEL, KOREKTY_ZE_ZRODEL } from "./barwyZeZrodel";
 // Prawdziwe barwy klubów (fakt publiczny). Emblemat rysuje się w tych kolorach.
 // Para [tło, akcent] — akcent = obwódka i napis (kontrast do tła). Brak w słowniku → barwy z nazwy → z hasza.
 
@@ -2434,4 +2435,5 @@ export function barwyKlubu(nazwa: string): [string, string] {
   return PALETA[h % PALETA.length];
 }
 uzupelnij(BARWY_KLUBOW, BARWY_GEN); Object.assign(BARWY_KLUBOW, KOREKTY_BARW); // korekty potwierdzone herbem (scripts/stroje-audyt)
+uzupelnij(BARWY_KLUBOW, BARWY_ZE_ZRODEL); Object.assign(BARWY_KLUBOW, KOREKTY_ZE_ZRODEL); // barwy z opisów w źródłach (scripts/stroje-audyt/barwy_scal.py)
  // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen

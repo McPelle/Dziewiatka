@@ -23,6 +23,7 @@ import { K, st } from "../styl";
 import { zl } from "../format";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { imieINazwisko } from "../../engine/odmiana";
+import { odm } from "../../engine/losuj";
 import { leniwy } from "../leniwe/leniwy";
 import { Stadion3DWidok } from "../leniwe/trojwymiar";
 import { grafika3D } from "../leniwe/grafika";
@@ -187,7 +188,7 @@ function Stan({ s, szer }: { s: StanGry; szer: number }) {
         <WierszDanych etyk="Podłoże" wart={`${m.podloze.piasek >= 0.7 ? "warstwa piaskowa" : m.podloze.piasek >= 0.4 ? "piasek z ziemią" : "rodzimy grunt"}, drenaż ${Math.round(m.podloze.drenaz * 100)}%`} />
         <WierszDanych etyk="Nawadnianie" wart={m.podloze.nawadnianie === "automatyczne" ? "deszczownie automatyczne" : m.podloze.nawadnianie === "waz" ? "wąż i zraszacz" : "brak — tylko deszcz"} />
         <WierszDanych etyk="Wymiary" wart={`${m.wymiary.dl} × ${m.wymiary.sz} m`} />
-        <WierszDanych etyk="Wiek płyty" wart={`${String(r.wiekLat).replace(".", ",")} lat${r.ostatniaWymianaNr ? ` (ostatnia wymiana ${fmtNrMurawy(r.ostatniaWymianaNr)})` : ""}`} />
+        <WierszDanych etyk="Wiek płyty" wart={`${Number.isInteger(r.wiekLat) ? odm(r.wiekLat, "rok", "lata", "lat") : `${String(r.wiekLat).replace(".", ",")} roku`}${r.ostatniaWymianaNr ? ` (ostatnia wymiana ${fmtNrMurawy(r.ostatniaWymianaNr)})` : ""}`} />
         {m.choroba ? <WierszDanych etyk="Choroba" wart={`${CHOROBY[m.choroba.rodzaj].nazwa} (${Math.round(m.choroba.nasilenie * 100)}%)`} kolor={K.czerwony} /> : null}
         {m.snieg > 0.5 ? <WierszDanych etyk="Śnieg na płycie" wart={`${Math.round(m.snieg)} cm`} /> : null}
         {m.zamarznieta ? <WierszDanych etyk="Grunt" wart="zamarznięty" kolor={K.niebieski} /> : null}
@@ -438,7 +439,7 @@ function Zaplecze({ s, odsw }: { s: StanGry; odsw: () => void }) {
         {g ? (
           <>
             <Text style={[st.tekst, { fontWeight: "800" }]}>{imieINazwisko(g)}, {g.wiek} l. <Text style={{ color: K.szary, fontWeight: "400" }}>· {g.etat === "etat" ? "etat" : g.etat === "pol" ? "pół etatu" : "społecznie"}{g.pensja ? ` · ${zl(g.pensja)}/mies.` : ""}</Text></Text>
-            <Text style={[st.maly, { fontSize: 11.5 }]}>{g.opis} · {g.lata} lat doświadczenia</Text>
+            <Text style={[st.maly, { fontSize: 11.5 }]}>{g.opis} · {odm(g.lata, "rok", "lata", "lat")} doświadczenia</Text>
             <View style={{ gap: 6, marginTop: 6 }}>{UM.map(([kl, e]) => <View key={kl} style={[st.wiersz, { gap: 8 }]}><Text style={{ color: K.szary, fontSize: 12.5, width: 118 }}>{e}</Text><Pasek wart={g.um[kl]} max={20} /><Text style={{ color: K.tekst, fontSize: 12, width: 24, textAlign: "right" }}>{g.um[kl]}</Text></View>)}</View>
           </>
         ) : <Text style={st.maly}>Klub nie ma greenkeepera — trawę kosi gospodarz obiektu, prezes albo gmina, „jak jest czas”.</Text>}

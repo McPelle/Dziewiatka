@@ -36,7 +36,7 @@ function Przycisk({ t, kolor = M.akcent, on }: { t: string; kolor?: string; on: 
 }
 
 function Twarzyczka({ s, c, r = 40 }: { s: StanGry; c: CzlonekSztabu; r?: number }) {
-  return <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={c.id} seed={c.id} rozmiar={r} wiek={c.wiek} rola="sztab" dna={c.dna} kraj={c.kraj} />;
+  return <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={c.id} seed={`${c.imie} ${c.nazwisko}`} plec={c.plec} rozmiar={r} wiek={c.wiek} rola="sztab" dna={c.dna} kraj={c.kraj} />;
 }
 
 /** Karta jednej osoby — wszystko o niej. */

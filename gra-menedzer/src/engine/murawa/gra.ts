@@ -16,7 +16,7 @@ import { brakiMurawy, inspekcjaUefa, ocenaPoMeczu, ocenaSezonuAI, wOkresiePodgrz
 import { zarejestrujStanMurawy } from "./hak";
 import "./boiskoHak"; // korekta stanu boiska w dniu meczu z murawy klubu gracza (generatorPogody/boisko.ts)
 import type { Greenkeeper, KluczSprzetu, KontekstMurawy, PogodaMurawy, RodzajProjektu, RodzajZabiegu, StanMurawy, TrybPodgrzewania, UstawieniaKoszenia, ZdarzenieMurawy } from "./typy";
-import { imieINazwisko } from "../odmiana";
+import { imieINazwisko, zKlubem } from "../odmiana";
 
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); };
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
@@ -225,7 +225,7 @@ function przedMeczem(s: StanGry, st: StanMurawy, p: PogodaMurawy, mecz: InfoMecz
   const k = s.kluby[s.mojKlub];
   if (mecz.za === 1 && mecz.wielki && st.plan.logoNaWielkieMecze && st.nawierzchnia !== "sztuczna" && !st.koszenie.logo && st.snieg < 1) {
     const c = kosztZabiegu(st, "logo", k.poziom); wydaj(s, st, "logo", c); st.zabiegi.unshift({ nr: p.nr, rodzaj: "logo", koszt: c, opis: wykonajZabieg(st, "logo", p, k.poziom) });
-    wiad(s, `🎯 Przed meczem z ${mecz.rywal ?? "rywalem"} greenkeeper wyciął w kole środkowym herb klubu — szablon, ręczna kosiarka i cała noc pracy.`);
+    wiad(s, `🎯 Przed meczem ${mecz.rywal ? zKlubem(mecz.rywal) : "z rywalem"} greenkeeper wyciął w kole środkowym herb klubu — szablon, ręczna kosiarka i cała noc pracy.`);
   }
   if (mecz.uefa && mecz.za === 1 && st.pamiec.uefaInsp !== p.nr) {
     st.pamiec.uefaInsp = p.nr;

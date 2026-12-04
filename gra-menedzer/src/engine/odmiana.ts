@@ -38,6 +38,7 @@ const SLOWNIK: Record<string, [string, string]> = {
   Leśnik: ["Leśnika", "Leśnikiem"], Energetyk: ["Energetyka", "Energetykiem"], Stilon: ["Stilonu", "Stilonem"], Lider: ["Lidera", "Liderem"],
   Polonez: ["Poloneza", "Polonezem"], Ogniwo: ["Ogniwa", "Ogniwem"], Kłos: ["Kłosa", "Kłosem"], Jedność: ["Jedności", "Jednością"], Pionier: ["Pioniera", "Pionierem"],
   Zjednoczeni: ["Zjednoczonych", "Zjednoczonymi"], Budowlani: ["Budowlanych", "Budowlanymi"], Kryształ: ["Kryształu", "Kryształem"], Wiking: ["Wikinga", "Wikingiem"], Grunwald: ["Grunwaldu", "Grunwaldem"],
+  Chrząszcz: ["Chrząszcza", "Chrząszczem"], Powiślak: ["Powiślaka", "Powiślakiem"], Małapanew: ["Małejpanwi", "Małąpanwią"],
   Chemik: ["Chemika", "Chemikiem"], Hetman: ["Hetmana", "Hetmanem"], Miedź: ["Miedzi", "Miedzią"], Star: ["Staru", "Starem"], Pogórze: ["Pogórza", "Pogórzem"],
 };
 
@@ -64,8 +65,11 @@ function odmien(nazwa: string, i: 0 | 1): string {
   // pomiń skróty/liczby na początku (LKS, KS, GKS, MKS, „1920"…) — odmieniamy pierwszy „prawdziwy" wyraz, jeśli to rdzeń klubu
   let k = 0; while (k < sl.length - 1 && (/^[A-ZŁŚŻ0-9.\-]{2,}$/.test(sl[k]) || /^\d/.test(sl[k]))) k++;
   if (k > 0) return nazwa; // „LKS Wińsko", „KS Sparta" — zostawiamy (skrót jest nieodmienny, a resztę i tak czyta się poprawnie)
+  if (sl[0] === "Biały" && sl[1] === "Orzeł") { sl[0] = i === 0 ? "Białego" : "Białym"; sl[1] = i === 0 ? "Orła" : "Orłem"; return sl.join(" "); }
   const w = wzorzec(sl[0]);
   if (!w) return nazwa;
+  // Audyt 2026: „Orzeł Biały” / „Biały Orzeł” — przymiotnik odmienia się razem z rdzeniem
+  if (sl[0] === "Orzeł" && sl[1] === "Biały") { sl[0] = w[i]; sl[1] = i === 0 ? "Białego" : "Białym"; return sl.join(" "); }
   const pierwszy = sl[0];
   sl[0] = w[i];
   // „Klasa okręgowa”, „Liga juniorów” — przymiotnik po rzeczowniku też się odmienia

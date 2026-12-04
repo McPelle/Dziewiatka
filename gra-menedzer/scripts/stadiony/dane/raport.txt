@@ -1,11 +1,11 @@
-Stan: 2026-12-04 05:13
+Stan: 2026-12-04 05:28
 Klubów w grze: 5498
 Z prawdziwym otoczeniem (OSM): 5492 (własne dane: 5391; rezerwy na obiekcie pierwszej drużyny: 101)
 Z układem obiektu (OSM): 4789 (kształty trybun: 1147, wpisy obiektów: 4789)
 Otoczenie z OSM + obiekt z profilu (pewna lokalizacja, boiska brak na mapie OSM): 286
 Rozmiar danych otoczenia: 12.78 MB (base64)
 
-Sposób lokalizacji: adres: 2875, obiekt: 761, nazwa_osm: 304, boisko_miejscowosci: 246, obiekt2: 227, adres_boisko: 219, miejscowosc_bez_boiska: 217, adres2: 141, rezerwy: 102, miejscowosc2: 62, przyblizony_boisko: 51, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, boisko_miejscowosci_wybor: 44, miejscowosc: 25, boisko_pelnowymiarowe: 24, —: 23, abceo+osm: 20, przyblizony_profil: 12, boisko_miejscowosci_wspolne: 11, ulica_bez_boiska: 8, klub: 8, miejscowosc_adresu_osm: 7, boisko_obok_profilu: 4, ulica_osm: 4, miejscowosc_adresu_bez_boiska: 3, adres_miejscowosc: 3, wspolny_obiekt: 2, rezerwy_obiekt_klubu: 1
+Sposób lokalizacji: adres: 2875, obiekt: 761, nazwa_osm: 304, boisko_miejscowosci: 246, obiekt2: 227, adres_boisko: 219, miejscowosc_bez_boiska: 217, adres2: 141, rezerwy: 102, miejscowosc2: 62, przyblizony_boisko: 51, boisko_miejscowosci_wybor: 44, stadion_w_miejscowosci: 44, adres_bez_boiska: 44, miejscowosc: 25, boisko_pelnowymiarowe: 24, —: 23, abceo+osm: 20, przyblizony_profil: 12, boisko_miejscowosci_wspolne: 11, klub: 8, ulica_bez_boiska: 8, miejscowosc_adresu_osm: 7, ulica_osm: 4, boisko_obok_profilu: 4, adres_miejscowosc: 3, miejscowosc_adresu_bez_boiska: 3, wspolny_obiekt: 2, rezerwy_obiekt_klubu: 1
 
 województwo             kluby  otoczenie   układ   brak
 dolnośląskie              604        604     575      0

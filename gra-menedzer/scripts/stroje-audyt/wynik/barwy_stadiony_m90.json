@@ -1,0 +1,1370 @@
+{
+ "Trzebol Wielkie Drogi": {
+  "barwy": [
+   "#ffd700",
+   "#1b8a3a"
+  ],
+  "slowa": "żółto-zielone",
+  "strona": "90minut.pl: Trzebol Wielkie Drogi — http://www.90minut.pl/skarb.php?id_klub=3163&id_sezon=109"
+ },
+ "Prokocim Kraków": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-biało-czerwone",
+  "strona": "90minut.pl: Prokocim Kraków — http://www.90minut.pl/skarb.php?id_klub=1491&id_sezon=109"
+ },
+ "Skawinka Skawina": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Skawinka Skawina — http://www.90minut.pl/skarb.php?id_klub=1564&id_sezon=109"
+ },
+ "Dąbski KS Kraków": {
+  "barwy": [
+   "#7b1e2e",
+   "#1e2a50"
+  ],
+  "slowa": "bordowo-granatowe",
+  "strona": "90minut.pl: Dąbski KS Kraków — http://www.90minut.pl/skarb.php?id_klub=3098&id_sezon=109"
+ },
+ "Nadwiślan Kraków": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Nadwiślan Kraków — http://www.90minut.pl/skarb.php?id_klub=3584&id_sezon=109"
+ },
+ "Iskra Krzęcin": {
+  "barwy": [
+   "#d7141a",
+   "#ffffff"
+  ],
+  "slowa": "czerwono-biało-zielone",
+  "strona": "90minut.pl: Iskra Krzęcin — http://www.90minut.pl/skarb.php?id_klub=3560&id_sezon=109"
+ },
+ "Zwierzyniecki KS Kraków": {
+  "barwy": [
+   "#ffd700",
+   "#d7141a"
+  ],
+  "slowa": "żółto-czerwone",
+  "strona": "90minut.pl: Zwierzyniecki KS Kraków — http://www.90minut.pl/skarb.php?id_klub=1869&id_sezon=109"
+ },
+ "Cedronka Wola Radziszowska": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "slowa": "biało-czerwone",
+  "strona": "90minut.pl: Cedronka Wola Radziszowska — http://www.90minut.pl/skarb.php?id_klub=3149&id_sezon=109"
+ },
+ "Pychowianka Kraków": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Pychowianka Kraków — http://www.90minut.pl/skarb.php?id_klub=6591&id_sezon=109"
+ },
+ "Wawel Kraków": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "slowa": "zielono-biało-fioletowe",
+  "strona": "90minut.pl: Wawel Kraków — http://www.90minut.pl/skarb.php?id_klub=416&id_sezon=109"
+ },
+ "Opatkowianka Opatkowice": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: Opatkowianka Opatkowice (Kraków) — http://www.90minut.pl/skarb.php?id_klub=3603&id_sezon=109"
+ },
+ "Rzozovia Rzozów": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-biało-zielone",
+  "strona": "90minut.pl: Rzozovia Rzozów — http://www.90minut.pl/skarb.php?id_klub=3165&id_sezon=109"
+ },
+ "Albertus Kraków": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: PKS Albertus Kraków — http://www.90minut.pl/skarb.php?id_klub=10125&id_sezon=109"
+ },
+ "Borkowianka Borek Szlachecki": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Borkowianka Borek Szlachecki — http://www.90minut.pl/skarb.php?id_klub=3097&id_sezon=109"
+ },
+ "Krakus Swoszowice": {
+  "barwy": [
+   "#1b8a3a",
+   "#d7141a"
+  ],
+  "slowa": "zielono-czerwone",
+  "strona": "90minut.pl: Krakus Swoszowice (Kraków) — http://www.90minut.pl/skarb.php?id_klub=3613&id_sezon=109"
+ },
+ "Nadwiślanka Nowe Brzesko": {
+  "barwy": [
+   "#5aa9e6",
+   "#ffffff"
+  ],
+  "slowa": "błękitno-biało-czerwone",
+  "strona": "90minut.pl: Nadwiślanka Nowe Brzesko — http://www.90minut.pl/skarb.php?id_klub=3595&id_sezon=109"
+ },
+ "Zryw Szarów": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Zryw Szarów — http://www.90minut.pl/skarb.php?id_klub=3217&id_sezon=109"
+ },
+ "Czarni Staniątki": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "slowa": "zielono-biało-czerwone",
+  "strona": "90minut.pl: Czarni Staniątki — http://www.90minut.pl/skarb.php?id_klub=3593&id_sezon=109"
+ },
+ "Piast Łapanów": {
+  "barwy": [
+   "#d7141a",
+   "#1b8a3a"
+  ],
+  "slowa": "czerwono-zielone",
+  "strona": "90minut.pl: Piast Łapanów — http://www.90minut.pl/skarb.php?id_klub=4595&id_sezon=109"
+ },
+ "Dąb Zabierzów Bocheński": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "slowa": "zielono-białe",
+  "strona": "90minut.pl: Dąb Zabierzów Bocheński — http://www.90minut.pl/skarb.php?id_klub=3632&id_sezon=109"
+ },
+ "Wilga Golkowice": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-biało-zielone",
+  "strona": "90minut.pl: Wilga Golkowice — http://www.90minut.pl/skarb.php?id_klub=3629&id_sezon=109"
+ },
+ "Start Brzezie": {
+  "barwy": [
+   "#ffd700",
+   "#5aa9e6"
+  ],
+  "slowa": "żółto-błękitno-białe",
+  "strona": "90minut.pl: Start Brzezie — http://www.90minut.pl/skarb.php?id_klub=3224&id_sezon=109"
+ },
+ "Błyskawica Wyciąże": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Błyskawica Wyciąże (Kraków) — http://www.90minut.pl/skarb.php?id_klub=3174&id_sezon=109"
+ },
+ "Tęcza Słomiróg": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebiesko-zielone",
+  "strona": "90minut.pl: Tęcza Słomiróg — http://www.90minut.pl/skarb.php?id_klub=3630&id_sezon=109"
+ },
+ "Targowianka Targowisko": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: Targowianka Targowisko — http://www.90minut.pl/skarb.php?id_klub=4790&id_sezon=109"
+ },
+ "Naprzód Ochmanów": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: Naprzód Ochmanów — http://www.90minut.pl/skarb.php?id_klub=3594&id_sezon=109"
+ },
+ "Batory Wola Batorska": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Batory Wola Batorska — http://www.90minut.pl/skarb.php?id_klub=9001&id_sezon=109"
+ },
+ "Contra Sułków": {
+  "barwy": [
+   "#1b8a3a",
+   "#000000"
+  ],
+  "slowa": "zielono-czarno-białe",
+  "strona": "90minut.pl: Contra Sułków — http://www.90minut.pl/skarb.php?id_klub=3235&id_sezon=109"
+ },
+ "Wieliczanka Wieliczka": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-biało-czerwone",
+  "strona": "90minut.pl: Wieliczanka Wieliczka — http://www.90minut.pl/skarb.php?id_klub=3218&id_sezon=109"
+ },
+ "Promień Przeginia": {
+  "barwy": [
+   "#f39200",
+   "#000000"
+  ],
+  "slowa": "pomarańczowo-czarne",
+  "strona": "90minut.pl: Promień Przeginia — http://www.90minut.pl/skarb.php?id_klub=4398&id_sezon=109"
+ },
+ "Legion Bydlin": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: Legion Bydlin — http://www.90minut.pl/skarb.php?id_klub=4410&id_sezon=109"
+ },
+ "Laskowianka Laski": {
+  "barwy": [
+   "#000000",
+   "#1b8a3a"
+  ],
+  "slowa": "czarno-zielone",
+  "strona": "90minut.pl: Laskowianka Laski — http://www.90minut.pl/skarb.php?id_klub=4403&id_sezon=109"
+ },
+ "Prądnik Sułoszowa": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: Prądnik Sułoszowa — http://www.90minut.pl/skarb.php?id_klub=4411&id_sezon=109"
+ },
+ "Strumyk Zarzecze": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe-czerwone",
+  "strona": "90minut.pl: Strumyk Zarzecze — http://www.90minut.pl/skarb.php?id_klub=4416&id_sezon=109"
+ },
+ "Centuria Chechło": {
+  "barwy": [
+   "#ffd700",
+   "#1b8a3a"
+  ],
+  "slowa": "żółto-zielone",
+  "strona": "90minut.pl: Centuria Chechło — http://www.90minut.pl/skarb.php?id_klub=6925&id_sezon=109"
+ },
+ "Ospel Wierbka": {
+  "barwy": [
+   "#1b8a3a",
+   "#0057b8"
+  ],
+  "slowa": "zielono-niebiesko-czerwone",
+  "strona": "90minut.pl: Pilica Wierbka — http://www.90minut.pl/skarb.php?id_klub=4125&id_sezon=109"
+ },
+ "Błysk Zederman": {
+  "barwy": [
+   "#d7141a",
+   "#1b8a3a"
+  ],
+  "slowa": "czerwono-zielone",
+  "strona": "90minut.pl: Błysk Zederman — http://www.90minut.pl/skarb.php?id_klub=4413&id_sezon=109"
+ },
+ "Spartak Wielkanoc-Gołcza": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffd700"
+  ],
+  "slowa": "zielono-żółto-czerwone",
+  "strona": "90minut.pl: Spartak Wielkanoc-Gołcza — http://www.90minut.pl/skarb.php?id_klub=3178&id_sezon=109"
+ },
+ "Dłubnia Trzyciąż/Jangrot": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebiesko-czarne",
+  "strona": "90minut.pl: Dłubnia Trzyciąż/Jangrot — http://www.90minut.pl/skarb.php?id_klub=15659&id_sezon=109"
+ },
+ "Orzeł Kwaśniów Górny": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebiesko-czerwone",
+  "strona": "90minut.pl: Orzeł Kwaśniów Górny — http://www.90minut.pl/skarb.php?id_klub=9939&id_sezon=109"
+ },
+ "Bolesław Bukowno": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Bolesław Bukowno — http://www.90minut.pl/skarb.php?id_klub=76&id_sezon=109"
+ },
+ "Trzy Korony Żarnowiec": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Trzy Korony Żarnowiec — http://www.90minut.pl/skarb.php?id_klub=3964&id_sezon=109"
+ },
+ "KS Olkusz": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: KS Olkusz — http://www.90minut.pl/skarb.php?id_klub=1120&id_sezon=109"
+ },
+ "Unia Jaroszowiec": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebiesko-białe",
+  "strona": "90minut.pl: Unia Jaroszowiec — http://www.90minut.pl/skarb.php?id_klub=1715&id_sezon=109"
+ },
+ "Hetman Dłużec": {
+  "barwy": [
+   "#ffd700",
+   "#000000"
+  ],
+  "slowa": "żółto-czarne",
+  "strona": "90minut.pl: Hetman Dłużec — http://www.90minut.pl/skarb.php?id_klub=19236&id_sezon=109"
+ },
+ "Orzeł Witkowice": {
+  "barwy": [
+   "#f39200",
+   "#ffffff"
+  ],
+  "slowa": "pomarańczowo-biało-czarne",
+  "strona": "90minut.pl: Orzeł Witkowice — http://www.90minut.pl/skarb.php?id_klub=6652&id_sezon=109"
+ },
+ "Hejnał Kęty": {
+  "barwy": [
+   "#ffffff",
+   "#6a2c91"
+  ],
+  "slowa": "biało-fioletowe",
+  "strona": "90minut.pl: Hejnał Kęty — http://www.90minut.pl/skarb.php?id_klub=117&id_sezon=109"
+ },
+ "Przeciszovia Przeciszów": {
+  "barwy": [
+   "#1b8a3a",
+   "#d7141a"
+  ],
+  "slowa": "zielono-czerwone",
+  "strona": "90minut.pl: Przeciszovia Przeciszów — http://www.90minut.pl/skarb.php?id_klub=4649&id_sezon=109"
+ },
+ "LKS Jawiszowice": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: LKS Jawiszowice — http://www.90minut.pl/skarb.php?id_klub=1187&id_sezon=109"
+ },
+ "Strumień Polanka Wielka": {
+  "barwy": [
+   "#ffd700",
+   "#1b8a3a"
+  ],
+  "slowa": "żółto-zielono-czerwone",
+  "strona": "90minut.pl: Strumień Polanka Wielka — http://www.90minut.pl/skarb.php?id_klub=1658&id_sezon=109"
+ },
+ "Soła Łęki": {
+  "barwy": [
+   "#ffd700",
+   "#ffffff"
+  ],
+  "slowa": "żółto-biało-niebieskie",
+  "strona": "90minut.pl: Soła Łęki — http://www.90minut.pl/skarb.php?id_klub=6659&id_sezon=109"
+ },
+ "Solavia Grojec": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebiesko-żółte",
+  "strona": "90minut.pl: Solavia Grojec — http://www.90minut.pl/skarb.php?id_klub=4654&id_sezon=109"
+ },
+ "Soła Oświęcim": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "slowa": "biało-czerwone",
+  "strona": "90minut.pl: Soła Oświęcim — http://www.90minut.pl/skarb.php?id_klub=3565&id_sezon=109"
+ },
+ "Górnik Brzeszcze": {
+  "barwy": [
+   "#000000",
+   "#ffffff"
+  ],
+  "slowa": "czarno-biało-zielone",
+  "strona": "90minut.pl: Górnik Brzeszcze — http://www.90minut.pl/skarb.php?id_klub=87&id_sezon=109"
+ },
+ "Zgoda Malec": {
+  "barwy": [
+   "#ffd700",
+   "#d7141a"
+  ],
+  "slowa": "żółto-czerwone",
+  "strona": "90minut.pl: Zgoda Malec — http://www.90minut.pl/skarb.php?id_klub=1848&id_sezon=109"
+ },
+ "Zatorzanka Zator": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Zatorzanka Zator — http://www.90minut.pl/skarb.php?id_klub=177&id_sezon=109"
+ },
+ "Sygnał Włosienica": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffd700"
+  ],
+  "slowa": "zielono-żółto-niebieskie",
+  "strona": "90minut.pl: Sygnał Włosienica — http://www.90minut.pl/skarb.php?id_klub=4652&id_sezon=109"
+ },
+ "LKS Bulowice": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: LKS Bulowice — http://www.90minut.pl/skarb.php?id_klub=4655&id_sezon=109"
+ },
+ "Zaborzanka Zaborze": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Zaborzanka Zaborze — http://www.90minut.pl/skarb.php?id_klub=4657&id_sezon=109"
+ },
+ "Korona Harmęże": {
+  "barwy": [
+   "#1b8a3a",
+   "#d7141a"
+  ],
+  "slowa": "zielono-czerwone",
+  "strona": "90minut.pl: LKS Harmęże — http://www.90minut.pl/skarb.php?id_klub=6650&id_sezon=109"
+ },
+ "LKS Palczowice": {
+  "barwy": [
+   "#d7141a",
+   "#1b8a3a"
+  ],
+  "slowa": "czerwono-zielono-czarne",
+  "strona": "90minut.pl: LKS Palczowice — http://www.90minut.pl/skarb.php?id_klub=6655&id_sezon=109"
+ },
+ "LKS Piotrowice": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe",
+  "strona": "90minut.pl: LKS Piotrowice (k. Oświęcimia) — http://www.90minut.pl/skarb.php?id_klub=4656&id_sezon=109"
+ },
+ "Iskra Brzezinka": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: Iskra Brzezinka — http://www.90minut.pl/skarb.php?id_klub=4650&id_sezon=109"
+ },
+ "Jałowiec Stryszawa": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "slowa": "zielono-białe",
+  "strona": "90minut.pl: Jałowiec Stryszawa — http://www.90minut.pl/skarb.php?id_klub=7304&id_sezon=109"
+ },
+ "Strzelec Budzów": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Strzelec Budzów — http://www.90minut.pl/skarb.php?id_klub=7347&id_sezon=109"
+ },
+ "Żarek Barwałd Górny": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "slowa": "zielono-białe",
+  "strona": "90minut.pl: Żarek Barwałd Górny — http://www.90minut.pl/skarb.php?id_klub=1871&id_sezon=109"
+ },
+ "Lachy Lachowice": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "slowa": "zielono-biało-czarne",
+  "strona": "90minut.pl: Lachy Lachowice — http://www.90minut.pl/skarb.php?id_klub=3571&id_sezon=109"
+ },
+ "Garbarz Zembrzyce": {
+  "barwy": [
+   "#7b4a1e",
+   "#ffd700"
+  ],
+  "slowa": "brązowo-żółte",
+  "strona": "90minut.pl: Garbarz Zembrzyce — http://www.90minut.pl/skarb.php?id_klub=75&id_sezon=109"
+ },
+ "Leńczanka Leńcze": {
+  "barwy": [
+   "#0057b8",
+   "#000000"
+  ],
+  "slowa": "niebiesko-czarne",
+  "strona": "90minut.pl: Leńczanka Leńcze — http://www.90minut.pl/skarb.php?id_klub=6806&id_sezon=109"
+ },
+ "Chełm Stryszów": {
+  "barwy": [
+   "#1b8a3a",
+   "#d7141a"
+  ],
+  "slowa": "zielono-czerwone",
+  "strona": "90minut.pl: Chełm Stryszów — http://www.90minut.pl/skarb.php?id_klub=7309&id_sezon=109"
+ },
+ "Błyskawica Marcówka": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Błyskawica Marcówka — http://www.90minut.pl/skarb.php?id_klub=3562&id_sezon=109"
+ },
+ "Grom Grzechynia": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "slowa": "zielono-biało-czerwone",
+  "strona": "90minut.pl: Grom Grzechynia — http://www.90minut.pl/skarb.php?id_klub=7313&id_sezon=109"
+ },
+ "Huragan Skawica": {
+  "barwy": [
+   "#d7141a",
+   "#000000"
+  ],
+  "slowa": "czerwono-czarno-żółte",
+  "strona": "90minut.pl: Huragan Skawica — http://www.90minut.pl/skarb.php?id_klub=7307&id_sezon=109"
+ },
+ "Żarek Stronie": {
+  "barwy": [
+   "#1b8a3a",
+   "#000000"
+  ],
+  "slowa": "zielono-czarno-żółte",
+  "strona": "90minut.pl: Żarek Stronie — http://www.90minut.pl/skarb.php?id_klub=7308&id_sezon=109"
+ },
+ "Dąb Sidzina": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "slowa": "biało-czerwone",
+  "strona": "90minut.pl: Dąb Sidzina — http://www.90minut.pl/skarb.php?id_klub=9896&id_sezon=109"
+ },
+ "Jubilat Izdebnik": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "slowa": "biało-czerwone",
+  "strona": "90minut.pl: Jubilat Izdebnik — http://www.90minut.pl/skarb.php?id_klub=7306&id_sezon=109"
+ },
+ "LKS Bieńkówka": {
+  "barwy": [
+   "#d7141a",
+   "#0057b8"
+  ],
+  "slowa": "czerwono-niebiesko-fioletowe",
+  "strona": "90minut.pl: LKS Bieńkówka — http://www.90minut.pl/skarb.php?id_klub=7352&id_sezon=109"
+ },
+ "Czarni Koziniec": {
+  "barwy": [
+   "#1b8a3a",
+   "#000000"
+  ],
+  "slowa": "zielono-czarne",
+  "strona": "90minut.pl: Czarni Koziniec — http://www.90minut.pl/skarb.php?id_klub=7321&id_sezon=109"
+ },
+ "Świt Osielec": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: Świt Osielec — http://www.90minut.pl/skarb.php?id_klub=7310&id_sezon=109"
+ },
+ "Astra Spytkowice": {
+  "barwy": [
+   "#1b8a3a",
+   "#d7141a"
+  ],
+  "slowa": "zielono-czerwono-białe",
+  "strona": "90minut.pl: Astra Spytkowice — http://www.90minut.pl/skarb.php?id_klub=3575&id_sezon=109"
+ },
+ "Dąb Tomice": {
+  "barwy": [
+   "#1b8a3a",
+   "#d7141a"
+  ],
+  "slowa": "zielono-czerwone",
+  "strona": "90minut.pl: Dąb Tomice — http://www.90minut.pl/skarb.php?id_klub=3568&id_sezon=109"
+ },
+ "Sokół Przytkowice": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe",
+  "strona": "90minut.pl: Sokół Przytkowice — http://www.90minut.pl/skarb.php?id_klub=7364&id_sezon=109"
+ },
+ "Nadwiślanka Brzeźnica": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe",
+  "strona": "90minut.pl: Nadwiślanka Brzeźnica — http://www.90minut.pl/skarb.php?id_klub=3570&id_sezon=109"
+ },
+ "Orzeł Wieprz": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Orzeł Wieprz — http://www.90minut.pl/skarb.php?id_klub=7316&id_sezon=109"
+ },
+ "Wisła Łączany": {
+  "barwy": [
+   "#ffd700",
+   "#1b8a3a"
+  ],
+  "slowa": "żółto-zielone",
+  "strona": "90minut.pl: Wisła Łączany — http://www.90minut.pl/skarb.php?id_klub=3572&id_sezon=109"
+ },
+ "Borowik Bachowice": {
+  "barwy": [
+   "#d7141a",
+   "#1b8a3a"
+  ],
+  "slowa": "czerwono-zielone",
+  "strona": "90minut.pl: Borowik Bachowice — http://www.90minut.pl/skarb.php?id_klub=7317&id_sezon=109"
+ },
+ "Sosnowianka Stanisław Dolny": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: Sosnowianka Stanisław Dolny — http://www.90minut.pl/skarb.php?id_klub=7354&id_sezon=109"
+ },
+ "Wikliniarz Woźniki": {
+  "barwy": [
+   "#0057b8",
+   "#1b8a3a"
+  ],
+  "slowa": "niebiesko-zielone",
+  "strona": "90minut.pl: Wikliniarz Woźniki — http://www.90minut.pl/skarb.php?id_klub=7356&id_sezon=109"
+ },
+ "Znicz Sułkowice Bolęcina": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffd700"
+  ],
+  "slowa": "zielono-żółto-czerwone",
+  "strona": "90minut.pl: Znicz Sułkowice Bolęcina — http://www.90minut.pl/skarb.php?id_klub=3576&id_sezon=109"
+ },
+ "Amator Babica": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffd700"
+  ],
+  "slowa": "zielono-żółto-czarne",
+  "strona": "90minut.pl: Amator Babica — http://www.90minut.pl/skarb.php?id_klub=7361&id_sezon=109"
+ },
+ "Orzeł Radocza": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "slowa": "biało-czerwone",
+  "strona": "90minut.pl: Orzeł Radocza — http://www.90minut.pl/skarb.php?id_klub=7363&id_sezon=109"
+ },
+ "Relaks Wysoka": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "slowa": "biało-czerwone",
+  "strona": "90minut.pl: Relaks Wysoka — http://www.90minut.pl/skarb.php?id_klub=3577&id_sezon=109"
+ },
+ "Leskowiec Rzyki": {
+  "barwy": [
+   "#ffd700",
+   "#1b8a3a"
+  ],
+  "slowa": "żółto-zielone",
+  "strona": "90minut.pl: Leskowiec Rzyki — http://www.90minut.pl/skarb.php?id_klub=1137&id_sezon=109"
+ },
+ "Gród Grodzisko": {
+  "barwy": [
+   "#ffd700",
+   "#1b8a3a"
+  ],
+  "slowa": "żółto-zielone",
+  "strona": "90minut.pl: Gród Grodzisko — http://www.90minut.pl/skarb.php?id_klub=7318&id_sezon=109"
+ },
+ "Sokół Frydrychowice": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "slowa": "biało-czerwone",
+  "strona": "90minut.pl: Sokół Frydrychowice — http://www.90minut.pl/skarb.php?id_klub=5980&id_sezon=109"
+ },
+ "Płomień Sosnowice": {
+  "barwy": [
+   "#d7141a",
+   "#ffd700"
+  ],
+  "slowa": "czerwono-żółte",
+  "strona": "90minut.pl: Płomień Sosnowice — http://www.90minut.pl/skarb.php?id_klub=8960&id_sezon=109"
+ },
+ "Iskra Klecza Dolna": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "slowa": "zielono-biało-niebieskie",
+  "strona": "90minut.pl: Iskra Klecza Dolna — http://www.90minut.pl/skarb.php?id_klub=1041&id_sezon=109"
+ },
+ "Zaskawianka Zaskawie (Wadowice)": {
+  "barwy": [
+   "#1b8a3a",
+   "#0057b8"
+  ],
+  "slowa": "zielono-niebiesko-czarne",
+  "strona": "90minut.pl: Zaskawianka Zaskawie (Wadowice) — http://www.90minut.pl/skarb.php?id_klub=7314&id_sezon=109"
+ },
+ "Amator Paszyn": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe",
+  "strona": "90minut.pl: Amator Paszyn — http://www.90minut.pl/skarb.php?id_klub=5169&id_sezon=109"
+ },
+ "Nawoj Nawojowa": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielono-niebieskie",
+  "strona": "90minut.pl: Nawoj Nawojowa — http://www.90minut.pl/skarb.php?id_klub=4483&id_sezon=109"
+ },
+ "Polany Berest": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Polany Berest — http://www.90minut.pl/skarb.php?id_klub=11835&id_sezon=109"
+ },
+ "Victoria Witowice Dolne": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe",
+  "strona": "90minut.pl: Victoria Witowice Dolne — http://www.90minut.pl/skarb.php?id_klub=1752&id_sezon=109"
+ },
+ "Chruślice Nowy Sącz": {
+  "barwy": [
+   "#d7141a",
+   "#000000"
+  ],
+  "slowa": "czerwono-czarne",
+  "strona": "90minut.pl: Chruślice Nowy Sącz — http://www.90minut.pl/skarb.php?id_klub=6436&id_sezon=109"
+ },
+ "Grybovia Grybów": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: Grybovia Grybów — http://www.90minut.pl/skarb.php?id_klub=107&id_sezon=109"
+ },
+ "Olimpik Powroźnik": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebiesko-czarne",
+  "strona": "90minut.pl: Olimpik Powroźnik — http://www.90minut.pl/skarb.php?id_klub=6630&id_sezon=109"
+ },
+ "Orzeł Wojnarowa": {
+  "barwy": [
+   "#0057b8",
+   "#d7141a"
+  ],
+  "slowa": "niebiesko-czerwone",
+  "strona": "90minut.pl: Orzeł Wojnarowa — http://www.90minut.pl/skarb.php?id_klub=1365&id_sezon=109"
+ },
+ "Jedność Nowy Sącz": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffd700"
+  ],
+  "slowa": "zielono-żółte",
+  "strona": "90minut.pl: Jedność Nowy Sącz — http://www.90minut.pl/skarb.php?id_klub=4487&id_sezon=109"
+ },
+ "Hart Tęgoborze": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Hart Tęgoborze — http://www.90minut.pl/skarb.php?id_klub=4491&id_sezon=109"
+ },
+ "Wiatr Ludźmierz": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe",
+  "strona": "90minut.pl: Wiatr Ludźmierz — http://www.90minut.pl/skarb.php?id_klub=5180&id_sezon=109"
+ },
+ "Bór Dębno": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Bór Dębno — http://www.90minut.pl/skarb.php?id_klub=6643&id_sezon=109"
+ },
+ "Luboń Skomielna Biała": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: Luboń Skomielna Biała — http://www.90minut.pl/skarb.php?id_klub=17121&id_sezon=109"
+ },
+ "Zawrat Bukowina Tatrzańska": {
+  "barwy": [
+   "#0057b8",
+   "#ffd700"
+  ],
+  "slowa": "niebiesko-żółte",
+  "strona": "90minut.pl: Zawrat Bukowina Tatrzańska — http://www.90minut.pl/skarb.php?id_klub=7043&id_sezon=109"
+ },
+ "Gorc Ochotnica": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Gorc Ochotnica — http://www.90minut.pl/skarb.php?id_klub=5179&id_sezon=109"
+ },
+ "Jarmuta Szczawnica": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffd700"
+  ],
+  "slowa": "zielono-żółte",
+  "strona": "90minut.pl: Jarmuta Szczawnica — http://www.90minut.pl/skarb.php?id_klub=5188&id_sezon=109"
+ },
+ "Granit Czarna Góra": {
+  "barwy": [
+   "#d7141a",
+   "#000000"
+  ],
+  "slowa": "czerwono-czarne",
+  "strona": "90minut.pl: Granit Czarna Góra — http://www.90minut.pl/skarb.php?id_klub=4587&id_sezon=109"
+ },
+ "Skawianin Skawa": {
+  "barwy": [
+   "#f39200",
+   "#1b8a3a"
+  ],
+  "slowa": "pomarańczowo-zielone",
+  "strona": "90minut.pl: Skawianin Skawa — http://www.90minut.pl/skarb.php?id_klub=5198&id_sezon=109"
+ },
+ "Gronik Gronków": {
+  "barwy": [
+   "#0057b8",
+   "#d7141a"
+  ],
+  "slowa": "niebiesko-czerwone",
+  "strona": "90minut.pl: Gronik Gronków — http://www.90minut.pl/skarb.php?id_klub=4590&id_sezon=109"
+ },
+ "Skalni Zaskale": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Skalni Zaskale — http://www.90minut.pl/skarb.php?id_klub=5201&id_sezon=109"
+ },
+ "Sokolica Krościenko nad Dunajcem": {
+  "barwy": [
+   "#000000",
+   "#d7141a"
+  ],
+  "slowa": "czarno-czerwone",
+  "strona": "90minut.pl: Sokolica Krościenko nad Dunajcem — http://www.90minut.pl/skarb.php?id_klub=5184&id_sezon=109"
+ },
+ "KS Chabówka": {
+  "barwy": [
+   "#0057b8",
+   "#d7141a"
+  ],
+  "slowa": "niebiesko-czerwone",
+  "strona": "90minut.pl: KS Chabówka — http://www.90minut.pl/skarb.php?id_klub=13567&id_sezon=109"
+ },
+ "Skałka Rogoźnik-Stare Bystre": {
+  "barwy": [
+   "#ffffff",
+   "#1b8a3a"
+  ],
+  "slowa": "biało-zielone",
+  "strona": "90minut.pl: Skałka Rogoźnik — http://www.90minut.pl/skarb.php?id_klub=5194&id_sezon=109"
+ },
+ "Szarotka Rokiciny Podhalańskie": {
+  "barwy": [
+   "#d7141a",
+   "#1b8a3a"
+  ],
+  "slowa": "czerwono-zielono-czarne",
+  "strona": "90minut.pl: Szarotka Rokiciny Podhalańskie — http://www.90minut.pl/skarb.php?id_klub=5177&id_sezon=109"
+ },
+ "Delta Pieniążkowice": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe",
+  "strona": "90minut.pl: Delta Pieniążkowice — http://www.90minut.pl/skarb.php?id_klub=5200&id_sezon=109"
+ },
+ "Wierchy Lasek": {
+  "barwy": [
+   "#0057b8",
+   "#ffd700"
+  ],
+  "slowa": "niebiesko-żółte",
+  "strona": "90minut.pl: Wierchy Lasek — http://www.90minut.pl/skarb.php?id_klub=5182&id_sezon=109"
+ },
+ "Spisz Krempachy": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Spisz Krempachy — http://www.90minut.pl/skarb.php?id_klub=5178&id_sezon=109"
+ },
+ "Orzeł Niedzica": {
+  "barwy": [
+   "#1b8a3a",
+   "#000000"
+  ],
+  "slowa": "zielono-czarne",
+  "strona": "90minut.pl: Orzeł Niedzica — http://www.90minut.pl/skarb.php?id_klub=5186&id_sezon=109"
+ },
+ "Przełęcz Łopuszna": {
+  "barwy": [
+   "#ffd700",
+   "#1b8a3a"
+  ],
+  "slowa": "żółto-zielono-czerwone",
+  "strona": "90minut.pl: Przełęcz Łopuszna — http://www.90minut.pl/skarb.php?id_klub=4592&id_sezon=109"
+ },
+ "Łęgi Nowa Biała": {
+  "barwy": [
+   "#d7141a",
+   "#ffffff"
+  ],
+  "slowa": "czerwono-białe",
+  "strona": "90minut.pl: Łęgi Nowa Biała — http://www.90minut.pl/skarb.php?id_klub=5185&id_sezon=109"
+ },
+ "Spływ Sromowce Wyżne": {
+  "barwy": [
+   "#ffd700",
+   "#d7141a"
+  ],
+  "slowa": "żółto-czerwono-zielone",
+  "strona": "90minut.pl: Spływ Sromowce Wyżne — http://www.90minut.pl/skarb.php?id_klub=5192&id_sezon=109"
+ },
+ "Biali Biały Dunajec": {
+  "barwy": [
+   "#1b8a3a",
+   "#d7141a"
+  ],
+  "slowa": "zielono-czerwono-białe",
+  "strona": "90minut.pl: Biali Biały Dunajec — http://www.90minut.pl/skarb.php?id_klub=5202&id_sezon=109"
+ },
+ "Dunajec Ostrowsko": {
+  "barwy": [
+   "#000000",
+   "#d7141a"
+  ],
+  "slowa": "czarno-czerwono-żółte",
+  "strona": "90minut.pl: Dunajec Ostrowsko — http://www.90minut.pl/skarb.php?id_klub=4582&id_sezon=109"
+ },
+ "ZOR Frydman": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: ZOR Frydman — http://www.90minut.pl/skarb.php?id_klub=5175&id_sezon=109"
+ },
+ "Grom Sufczyn": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "slowa": "biało-czerwone",
+  "strona": "90minut.pl: Grom Sufczyn — http://www.90minut.pl/skarb.php?id_klub=11146&id_sezon=109"
+ },
+ "Arkadia Olszyny": {
+  "barwy": [
+   "#ffd700",
+   "#1b8a3a"
+  ],
+  "slowa": "żółto-zielone",
+  "strona": "90minut.pl: Arkadia Olszyny (k. Wojnicza) — http://www.90minut.pl/skarb.php?id_klub=4616&id_sezon=109"
+ },
+ "Strażak Mokrzyska": {
+  "barwy": [
+   "#f39200",
+   "#1b8a3a"
+  ],
+  "slowa": "pomarańczowo-zielone",
+  "strona": "90minut.pl: Strażak Mokrzyska — http://www.90minut.pl/skarb.php?id_klub=1656&id_sezon=109"
+ },
+ "Jedność Paleśnica": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe",
+  "strona": "90minut.pl: Jedność Paleśnica — http://www.90minut.pl/skarb.php?id_klub=4606&id_sezon=109"
+ },
+ "Olimpia Bucze": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Olimpia Bucze — http://www.90minut.pl/skarb.php?id_klub=4608&id_sezon=109"
+ },
+ "Iva Iwkowa": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Iva Iwkowa — http://www.90minut.pl/skarb.php?id_klub=4599&id_sezon=109"
+ },
+ "LKS Poręba Spytkowska": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe",
+  "strona": "90minut.pl: LKS Poręba Spytkowska — http://www.90minut.pl/skarb.php?id_klub=4605&id_sezon=109"
+ },
+ "Pogoń Biadoliny Radłowskie": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Pogoń Biadoliny Radłowskie — http://www.90minut.pl/skarb.php?id_klub=1423&id_sezon=109"
+ },
+ "Victoria Porąbka Uszewska": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Victoria Porąbka Uszewska — http://www.90minut.pl/skarb.php?id_klub=4617&id_sezon=109"
+ },
+ "Korona Niedzieliska": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Korona Niedzieliska — http://www.90minut.pl/skarb.php?id_klub=5267&id_sezon=109"
+ },
+ "Kłos Łysa Góra": {
+  "barwy": [
+   "#d7141a",
+   "#ffffff"
+  ],
+  "slowa": "czerwono-biało-zielone",
+  "strona": "90minut.pl: Kłos Łysa Góra — http://www.90minut.pl/skarb.php?id_klub=4614&id_sezon=109"
+ },
+ "Piast Czchów": {
+  "barwy": [
+   "#ffffff",
+   "#000000"
+  ],
+  "slowa": "biało-czarne",
+  "strona": "90minut.pl: Piast Czchów — http://www.90minut.pl/skarb.php?id_klub=12092&id_sezon=109"
+ },
+ "Start Biadoliny Szlacheckie": {
+  "barwy": [
+   "#1b8a3a",
+   "#000000"
+  ],
+  "slowa": "zielono-czarno-białe",
+  "strona": "90minut.pl: Start 77 Biadoliny Szlacheckie — http://www.90minut.pl/skarb.php?id_klub=5272&id_sezon=109"
+ },
+ "Iskra Łęki": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebiesko-czerwone",
+  "strona": "90minut.pl: Iskra Łęki — http://www.90minut.pl/skarb.php?id_klub=4607&id_sezon=109"
+ },
+ "Jastrząb Łoniowa": {
+  "barwy": [
+   "#000000",
+   "#d7141a"
+  ],
+  "slowa": "czarno-czerwono-żółte",
+  "strona": "90minut.pl: Jastrząb Łoniowa — http://www.90minut.pl/skarb.php?id_klub=5300&id_sezon=109"
+ },
+ "Orzeł Stróże": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "slowa": "biało-czerwone",
+  "strona": "90minut.pl: Orzeł Stróże — http://www.90minut.pl/skarb.php?id_klub=5302&id_sezon=109"
+ },
+ "Temida Złota": {
+  "barwy": [
+   "#d7141a",
+   "#ffffff"
+  ],
+  "slowa": "czerwono-biało-czarne",
+  "strona": "90minut.pl: Temida Złota — http://www.90minut.pl/skarb.php?id_klub=5297&id_sezon=109"
+ },
+ "Orlik Szczurowa": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Orlik Szczurowa — http://www.90minut.pl/skarb.php?id_klub=5264&id_sezon=109"
+ },
+ "LKS Szynwałd": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: LKS Szynwałd — http://www.90minut.pl/skarb.php?id_klub=4627&id_sezon=109"
+ },
+ "LKS Rzuchowa": {
+  "barwy": [
+   "#ffd700",
+   "#1b8a3a"
+  ],
+  "slowa": "żółto-zielone",
+  "strona": "90minut.pl: LKS Rzuchowa — http://www.90minut.pl/skarb.php?id_klub=7033&id_sezon=109"
+ },
+ "Orzeł Lisia Góra": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "slowa": "biało-czerwone",
+  "strona": "90minut.pl: Orzeł Lisia Góra — http://www.90minut.pl/skarb.php?id_klub=4626&id_sezon=109"
+ },
+ "Pogoria Pogórska Wola": {
+  "barwy": [
+   "#ffffff",
+   "#1e2a50"
+  ],
+  "slowa": "biało-granatowe",
+  "strona": "90minut.pl: Pogoria Pogórska Wola — http://www.90minut.pl/skarb.php?id_klub=5289&id_sezon=109"
+ },
+ "Ciężkowianka Ciężkowice": {
+  "barwy": [
+   "#ffffff",
+   "#0057b8"
+  ],
+  "slowa": "biało-niebieskie",
+  "strona": "90minut.pl: Ciężkowianka Ciężkowice — http://www.90minut.pl/skarb.php?id_klub=885&id_sezon=109"
+ },
+ "LKS Zgłobice": {
+  "barwy": [
+   "#ffd700",
+   "#1b8a3a"
+  ],
+  "slowa": "żółto-zielono-czarne",
+  "strona": "90minut.pl: LKS Zgłobice — http://www.90minut.pl/skarb.php?id_klub=5278&id_sezon=109"
+ },
+ "KS Radlna": {
+  "barwy": [
+   "#ffffff",
+   "#d7141a"
+  ],
+  "slowa": "biało-czerwone",
+  "strona": "90minut.pl: KS Radlna — http://www.90minut.pl/skarb.php?id_klub=4624&id_sezon=109"
+ },
+ "Olszynka Ołpiny": {
+  "barwy": [
+   "#ffd700",
+   "#1b8a3a"
+  ],
+  "slowa": "żółto-zielone",
+  "strona": "90minut.pl: Olszynka Ołpiny — http://www.90minut.pl/skarb.php?id_klub=5285&id_sezon=109"
+ },
+ "Pogórze Pleśna": {
+  "barwy": [
+   "#1b8a3a",
+   "#ffffff"
+  ],
+  "slowa": "zielono-biało-czarne",
+  "strona": "90minut.pl: Pogórze Pleśna — http://www.90minut.pl/skarb.php?id_klub=1443&id_sezon=109"
+ },
+ "Dunajec Mikołajowice": {
+  "barwy": [
+   "#1b8a3a",
+   "#d7141a"
+  ],
+  "slowa": "zielono-czerwone",
+  "strona": "90minut.pl: Dunajec Mikołajowice — http://www.90minut.pl/skarb.php?id_klub=3622&id_sezon=109"
+ },
+ "KS US Śmigno": {
+  "barwy": [
+   "#d7141a",
+   "#0057b8"
+  ],
+  "slowa": "czerwono-niebiesko-zielone",
+  "strona": "90minut.pl: KS US Śmigno — http://www.90minut.pl/skarb.php?id_klub=5282&id_sezon=109"
+ },
+ "Olimpia Wojnicz": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-biało-granatowe",
+  "strona": "90minut.pl: Olimpia Wojnicz — http://www.90minut.pl/skarb.php?id_klub=4615&id_sezon=109"
+ },
+ "Victoria Koszyce Małe": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Victoria Koszyce Małe — http://www.90minut.pl/skarb.php?id_klub=5280&id_sezon=109"
+ },
+ "Iskra Tarnów": {
+  "barwy": [
+   "#ffd700",
+   "#0057b8"
+  ],
+  "slowa": "żółto-niebieskie",
+  "strona": "90minut.pl: Iskra Tarnów — http://www.90minut.pl/skarb.php?id_klub=4622&id_sezon=109"
+ },
+ "Błękitni 1947 Tarnów": {
+  "barwy": [
+   "#d7141a",
+   "#ffffff"
+  ],
+  "slowa": "czerwono-biało-niebieskie",
+  "strona": "90minut.pl: Błękitni 1947 Tarnów — http://www.90minut.pl/skarb.php?id_klub=21745&id_sezon=109"
+ },
+ "WKS Siemiechów": {
+  "barwy": [
+   "#ffd700",
+   "#d7141a"
+  ],
+  "slowa": "żółto-czerwone",
+  "strona": "90minut.pl: WKS Siemiechów — http://www.90minut.pl/skarb.php?id_klub=5287&id_sezon=109"
+ },
+ "Alfa Siedliska": {
+  "barwy": [
+   "#ffd700",
+   "#000000"
+  ],
+  "slowa": "żółto-czarne",
+  "strona": "90minut.pl: Alfa Siedliska — http://www.90minut.pl/skarb.php?id_klub=4618&id_sezon=109"
+ },
+ "LKS Olszyny (k. Ołpin)": {
+  "barwy": [
+   "#9fd8a0",
+   "#000000"
+  ],
+  "slowa": "seledynowo-czarne",
+  "strona": "90minut.pl: LKS Olszyny (k. Ołpin) — http://www.90minut.pl/skarb.php?id_klub=10643&id_sezon=109"
+ },
+ "KS Rzepiennik Strzyżewski": {
+  "barwy": [
+   "#d7141a",
+   "#000000"
+  ],
+  "slowa": "czerwono-czarne",
+  "strona": "90minut.pl: KS Rzepiennik Strzyżewski — http://www.90minut.pl/skarb.php?id_klub=5288&id_sezon=109"
+ },
+ "KS Tarnowiec": {
+  "barwy": [
+   "#ffd700",
+   "#000000"
+  ],
+  "slowa": "żółto-czarne",
+  "strona": "90minut.pl: KS Tarnowiec — http://www.90minut.pl/skarb.php?id_klub=4628&id_sezon=109"
+ },
+ "KS Łękawica": {
+  "barwy": [
+   "#0057b8",
+   "#ffffff"
+  ],
+  "slowa": "niebiesko-białe",
+  "strona": "90minut.pl: KS Łękawica — http://www.90minut.pl/skarb.php?id_klub=15276&id_sezon=109"
+ }
+}

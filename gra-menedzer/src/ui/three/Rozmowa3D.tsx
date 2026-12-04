@@ -41,7 +41,7 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
     const kity0 = kity(klub); const kit = z.poz === "BR" ? kity0.bramkarz[0] : kity0.pole[0];
     // światło neutralne (dzienne z okna + lampa o ciepłej, ale nie pomarańczowej barwie) — karnacja jak na portrecie, bez czerwonego zafarbu
     scena.add(new THREE.HemisphereLight(0xf6f4f0, 0x4a4540, 0.9));
-    const okno = new THREE.DirectionalLight(0xf4f6ff, 1.35); okno.position.set(-4, 4, 1); okno.castShadow = true; okno.shadow.mapSize.set(1024, 1024); okno.shadow.camera.near = 0.5; okno.shadow.camera.far = 12; Object.assign(okno.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); scena.add(okno);
+    const okno = new THREE.DirectionalLight(0xf4f6ff, 1.35); okno.position.set(-4, 4, 1); okno.castShadow = true; okno.shadow.mapSize.set(1024, 1024); okno.shadow.camera.near = 0.5; okno.shadow.camera.far = 12; Object.assign(okno.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); okno.shadow.bias = -0.0008; okno.shadow.normalBias = 0.03; scena.add(okno); // bez trądziku cieni na postaciach
     const lampa = new THREE.PointLight(0xffead2, 1.2, 6); lampa.position.set(0.8, 2.1, 0.2); scena.add(lampa);
     // kontra (światło z tyłu, jak w wywiadach telewizyjnych): jasny obrys włosów i ramion oddziela postacie od ściany
     const kontra = new THREE.DirectionalLight(0xfff0dc, 0.7); kontra.position.set(1.6, 2.8, -2.3); kontra.target.position.set(0, 1.5, 0.5); scena.add(kontra, kontra.target);

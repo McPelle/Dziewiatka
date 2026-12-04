@@ -2005,7 +2005,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         if (tvRusztowanie) camPoz.set(0, 9, SZ / 2 + 13); else camPoz.set(0, 24, SZ / 2 + 46); camCel.set(bx * 0.92, 0, bz * 0.45);
         const fovCel = tvRusztowanie ? 30 + Math.min(12, Math.abs(bx) * 0.12) : (tvObraz ? 19 : 22) + Math.min(tvObraz ? 10 : 12, Math.abs(bx) * 0.08); if (Math.abs(cam.fov - fovCel) > 0.05) { cam.fov += (fovCel - cam.fov) * Math.min(1, dtReal * 2); cam.updateProjectionMatrix(); } // obraz TV: ciaśniej (~40 m szerokości kadru jak w transmisji)
       }
-      else if (tryb === "bramka") { const sd = Math.sign(bx || 1); camPoz.set(sd * (DL / 2 + 20), 12, bz * 0.3 + 12); camCel.set(bx * 0.8, 1, bz * 0.6); } // ponad tablicą wyników za bramką
+      else if (tryb === "bramka") { const sd = Math.sign(bx || 1); camPoz.set(sd * (DL / 2 + 9), 8.5, bz * 0.3 + 6); camCel.set(bx * 0.8, 1, bz * 0.6); } // za bramką na podeście przed trybuną (dawniej w głębi trybuny — zasłaniały ją sektorówka i dach)
       else if (tryb === "obrot") { camPoz.set(bx + Math.cos(katObr) * 16, wysObr, bz + Math.sin(katObr) * 16); camCel.set(bx, 0.8, bz); }
       else if (tryb === "odwrotna") { // ujęcie odwrotne: zza pleców strzelca, nisko, w stronę bramki (teleobiektyw)
         const sdB = Math.sign(bx || 1), sp0 = strzelec ? postacie.get(strzelec)?.g.position : undefined, ox = sp0 ? sp0.x : bx - sdB * 4, oz = sp0 ? sp0.z : bz;
@@ -2120,7 +2120,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       // IK stóp i gęstość aktualizacji animacji wg jakości; na telefonie (iPhone/Android) dalecy zawodnicy (> 60 m) aktualizują szkielet
       // co 3. klatkę, a 30–60 m co 2. już od jakości 2 (oszczędność CPU — skinning to główny koszt logiki na telefonach)
       ustawOszczednosc(jakosc >= 3 ? 0 : jakosc === 2 ? (telefon && !studio ? 1 : 0) : jakosc === 1 ? 1 : 2);
-      limit30 = telefon && !studio && jakosc <= 1;
+      limit30 = telefon && studio?.jakosc == null && jakosc <= 1; // studio z wymuszoną jakością mierzy bez limitu; tester płynności (bez jakości) — jak na telefonie
       if (cienie4) cienie4.visible = jakosc >= 2;
       const pr = Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2) * (jakosc >= 2 ? 1 : jakosc === 1 ? 0.8 : 0.66);
       renderer.setPixelRatio(Math.max(1, pr)); composer.setPixelRatio(Math.max(1, pr)); composer.setSize(W(), H()); // nigdy poniżej 1 — „kwadratowy” obraz; najpierw wyłączane są efekty

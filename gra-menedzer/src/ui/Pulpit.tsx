@@ -23,6 +23,9 @@ import { prognozaMeczu } from "../engine/pogoda";
 import { useEffect, useState } from "react";
 import { przygotujZdjecieDruzyny } from "./ZdjecieDruzyny";
 import { PustyStan } from "./komponenty";
+import { KartkaKalendarza, Odznaka } from "./ds/komponenty";
+import { klimat } from "./ds/klimat";
+import { dataGry } from "../engine/extranet";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { sezonTxt, zl } from "./format";
 import { jestDerby, jestPrzyjazn } from "../engine/derby";
@@ -49,6 +52,7 @@ import { nazwaLigi } from "../data/nazwyLigOficjalne";
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
 export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => void; pokazMecz: () => void }) {
+  const klimatDnia = (() => { try { return klimat(s); } catch { return { dzien: "zwykly" as const, podpis: "", pora: "dzien" as const, zima: false }; } })();
   const [feta, setFeta] = useState<string | null>(null);
   useEffect(() => przygotujZdjecieDruzyny(s, 7000), [s.mojKlub, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps -- zdjęcie drużyny 3D przygotowane w bezczynności po starcie (zimne otwarcie bez czekania)
   const [fetaTrofea, setFetaTrofea] = useState<WpisTrofeum[]>([]);
@@ -191,15 +195,22 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       <DecyzjeRezysera s={s} odswiez={odswiez} />
 
       <View style={st.karta}>
-        <Text style={st.naglowek}>{s.koniecSezonu ? "Koniec sezonu" : `Kolejka ${s.kolejka + 1} z ${ileKolejek(s)}`}</Text>
-        {!s.koniecSezonu && (() => {
-          const kal = dataKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s));
-          return (
-            <Text style={[st.maly, { marginTop: -2, marginBottom: 4 }]}>
-              {kal.pierwszaWiosenna ? "❄️ Po przerwie zimowej · " : ""}{kal.tekst} · runda {kal.runda}
-            </Text>
-          );
-        })()}
+        {/* nagłówek kolejki z kartką kalendarza (data gry, odwraca się przy zmianie dnia) i nastrojem dnia (dzień meczowy: puls) */}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          {!s.koniecSezonu && (() => { let d: Date | null = null; try { d = dataGry(s); } catch { d = null; } return d && !isNaN(+d) ? <KartkaKalendarza data={d} meczowy={klimatDnia.dzien === "meczowy"} rozmiar={52} /> : null; })()}
+          <View style={{ flex: 1 }}>
+            <Text style={st.naglowek}>{s.koniecSezonu ? "Koniec sezonu" : `Kolejka ${s.kolejka + 1} z ${ileKolejek(s)}`}</Text>
+            {!s.koniecSezonu && (() => {
+              const kal = dataKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s));
+              return (
+                <Text style={[st.maly, { marginTop: -2, marginBottom: 4 }]}>
+                  {kal.pierwszaWiosenna ? "❄️ Po przerwie zimowej · " : ""}{kal.tekst} · runda {kal.runda}
+                </Text>
+              );
+            })()}
+            {!s.koniecSezonu && klimatDnia.dzien !== "zwykly" ? <Odznaka tekst={klimatDnia.podpis} puls={klimatDnia.dzien === "meczowy"} kolor={klimatDnia.dzien === "meczowy" ? "#ff5a5a" : undefined} /> : null}
+          </View>
+        </View>
         {s.koniecSezonu ? (
           <Text style={st.tekst}>{miejsce ? `Zajęliście ${miejsce}. miejsce (${wiersz.pkt} pkt).` : "Sezon zakończony."}</Text>
         ) : rywalId ? (<>

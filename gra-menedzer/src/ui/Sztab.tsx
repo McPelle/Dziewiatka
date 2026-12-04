@@ -53,7 +53,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
             <SiatkaKafli kolumny={3} styl={{ marginBottom: 6 }} kafle={[
               { etykieta: "Obsadzone", wartosc: `${ROLE_SZTABU.filter((r) => sztab[r.rola]).length}/${ROLE_SZTABU.length}`, kolor: K.zielony },
               { etykieta: "Koszt / kol.", wartosc: zl(koszt), kolor: K.akcent },
-              { etykieta: "Licencja", wartosc: `UEFA ${s.trenerLicencja ?? "C"}`, kolor: K.niebieski },
+              { etykieta: "Licencja UEFA", wartosc: s.trenerLicencja === "PRO" ? "Pro" : (s.trenerLicencja ?? "C"), kolor: K.niebieski }, // Audyt 2026: „UEFA PRO” nie mieścił się w kafelku na iPhonie (390 px)
             ]} />
             <Text style={[st.naglowek, { marginTop: 8 }]}>Rozmowy w klubie</Text>
             <View style={[st.wiersz, { gap: 8, flexWrap: "wrap", marginBottom: 6 }]}>

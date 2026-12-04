@@ -1,7 +1,7 @@
 import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { TekstJednaLinia } from "./TekstJednaLinia";
 import { KafelIkony } from "./Ikona";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FlatList, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SCIEZKI } from "../data/sciezki";
 import { sciezkaDlaKlubu } from "../engine/regiony";
@@ -10,6 +10,7 @@ import { rozpocznijKariere } from "../engine/sezon";
 import { ustawTryb, type TrybGry } from "../engine/tryby";
 import type { StanGry } from "../engine/types";
 import { OcenaOVR } from "./komponenty";
+import { Szkielet } from "./ds/komponenty";
 import { Herb } from "./Herb";
 import { LogoLigi, nazwaLogoSzczebla } from "./LogoLigi";
 import Svg, { Path } from "react-native-svg";
@@ -129,6 +130,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
   const [ziarno, setZiarno] = useState(0);
   const [widok, setWidok] = useState<Widok>({ typ: "root" });
   const cache = useRef<Map<string, StanGry>>(new Map());
+  const [, setGotowe] = useState(0);
 
   const budujSwiat = (sciezkaId: string) => {
     const key = sciezkaId + ":" + ziarno;
@@ -230,6 +232,20 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
 
   // ——— Ekran klubów ———
   if (widok.typ === "kluby") {
+    // płynność: budowa świata ligi trwa na telefonie 1–3 s — najpierw pokazujemy ekran klubów ze szkieletem listy
+    // (reakcja na dotknięcie w jednej klatce), a świat budujemy dopiero po narysowaniu klatki
+    if (!cache.current.has(widok.sciezkaId + ":" + ziarno)) {
+      const id = widok.sciezkaId;
+      return (
+        <View style={st.ekran}>
+          <Pasek tytul="Wybierz klub" pod={`${nazwaLigi(widok.tytul)} · losowanie kadr…`} onBack={() => setWidok(widok.powrot)} />
+          <PoKlatce zrob={() => { budujSwiat(id); setGotowe((x) => x + 1); }} />
+          <View style={{ paddingHorizontal: 12, paddingTop: 8, gap: 8 }}>
+            {Array.from({ length: 7 }, (_, i) => <Szkielet key={i} wys={i ? 62 : 70} promien={14} />)}
+          </View>
+        </View>
+      );
+    }
     const sw = budujSwiat(widok.sciezkaId);
     const liga = sw.ligi[widok.idx];
     const kluby = [...liga.kluby].sort((a, b) => sw.kluby[a].nazwa.localeCompare(sw.kluby[b].nazwa, "pl"));
@@ -358,4 +374,15 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
       <View style={{ height: 8 }} />
     </ScrollView>
   );
+}
+
+/** Wywołuje `zrob` po narysowaniu bieżącej klatki (dwa requestAnimationFrame) — ciężka praca nie opóźnia reakcji na dotknięcie. */
+function PoKlatce({ zrob }: { zrob: () => void }) {
+  useEffect(() => {
+    let a = 0, b = 0;
+    const raf = typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame : (f: FrameRequestCallback) => setTimeout(() => f(0), 16) as unknown as number;
+    a = raf(() => { b = raf(() => zrob()) as number; }) as number;
+    return () => { if (typeof cancelAnimationFrame !== "undefined") { cancelAnimationFrame(a); cancelAnimationFrame(b); } };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
 }

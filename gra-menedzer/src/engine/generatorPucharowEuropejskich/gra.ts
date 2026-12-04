@@ -239,9 +239,15 @@ export function klubGoscia(s: StanGry, sz: SezonUefa, k: string): string {
 /** Prawdziwe kadry rywali z karierami (engine/klubyEuropejskieRealne → data/kluby-europejskie/kadry.ts + historia.ts, leniwie). */
 const KADRY_REALNE = new Map<string, { kadra: import("../../data/kluby-europejskie/typy").ZawodnikKlubuEuro[]; kapitanowie: string[] }>();
 const kadraWToku = new Set<string>();
-function wczytajKadre(k: string) {
-  if (KADRY_REALNE.has(k) || kadraWToku.has(k)) return; kadraWToku.add(k);
-  import("../klubyEuropejskieRealne").then((m) => m.kadraGosciaEuro(ALIASY_DANYCH[k] ?? k)).then((l) => { KADRY_REALNE.set(k, l); }, () => { KADRY_REALNE.set(k, { kadra: [], kapitanowie: [] }); kadraWToku.delete(k); });
+const kadraObietnice = new Map<string, Promise<void>>();
+/** Prawdziwa kadra klubu (z karierami) w tle; obietnica — dla testów i miejsc, które mogą poczekać. */
+export function wczytajKadre(k: string): Promise<void> {
+  if (KADRY_REALNE.has(k)) return Promise.resolve();
+  if (kadraWToku.has(k)) return kadraObietnice.get(k) ?? Promise.resolve();
+  kadraWToku.add(k);
+  const o = import("../klubyEuropejskieRealne").then((m) => m.kadraGosciaEuro(ALIASY_DANYCH[k] ?? k)).then((l) => { KADRY_REALNE.set(k, l); }, () => { KADRY_REALNE.set(k, { kadra: [], kapitanowie: [] }); kadraWToku.delete(k); });
+  kadraObietnice.set(k, o);
+  return o;
 }
 /** Kadra z wierszy wszystkich kadr (wczytywane w tle od pierwszego dnia sezonu UEFA) — gdy kadra z karierami nie zdążyła. */
 function kadraZWierszy(k: string): import("../../data/kluby-europejskie/typy").ZawodnikKlubuEuro[] | undefined {

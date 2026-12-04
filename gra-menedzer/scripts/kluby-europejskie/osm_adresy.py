@@ -18,6 +18,11 @@ ISO2 = {"ALB": "AL", "AND": "AD", "ARM": "AM", "AUT": "AT", "AZE": "AZ", "BLR": 
         "SRB": "RS", "SVK": "SK", "SVN": "SI", "ESP": "ES", "SWE": "SE", "SUI": "CH", "TUR": "TR", "UKR": "UA", "WAL": "GB"}
 
 
+# Nazwy obiektów, pod którymi stadion jest w OSM, gdy nazwa z artykułu go nie znajduje (sprawdzone ręcznie w Nominatim:
+# „Stadiumi i Qytetit "18 Qershori"”, Klinë; „Цэнтральны спартыўны комплекс”, Witebsk).
+ZAPYTANIA_OSM = {"KOS-kf-dukagjini": "Klinë stadium", "BLR-ml-witebsk": "Vitebsk central sports complex"}
+
+
 def adres(t):
     ul = t.get("addr:street") or t.get("addr:place")
     if not ul:
@@ -72,7 +77,7 @@ if __name__ == "__main__":
             continue
         # warianty zapytania: pełna nazwa (+ miasto), nazwa bez dopisków („, miasto”, nawiasy, cudzysłowy); pierwszy jednoznaczny wynik
         baza = re.sub(r"\s*\(.*?\)|[\"„”]", "", k["stadion"]).strip(" ,")
-        warianty = []
+        warianty = [ZAPYTANIA_OSM[k["id"]]] if k["id"] in ZAPYTANIA_OSM else []
         for q in (", ".join(x for x in (k["stadion"], k.get("miasto")) if x), baza, baza.split(",")[0].strip()):
             if q and q not in warianty:
                 warianty.append(q)
@@ -94,5 +99,26 @@ if __name__ == "__main__":
             if a and k["id"] not in wyn["adresy"]:
                 wyn["adresy"][k["id"]] = a
         print("położenie", k["id"], q, "→", wyn["wsp"].get(k["id"]), f"({len(st)} obiektów sportowych z {len(r)})", flush=True)
+    # stadion bez addr:* w okolicy → odwrotne geokodowanie Nominatim punktu stadionu (ulica, kod, miejscowość z danych OSM;
+    # tylko gdy trafiony obiekt to sam stadion/boisko/ośrodek sportowy — nie najbliższy przypadkowy budynek)
+    wyn.setdefault("odwrotne", [])
+    for k in wej:
+        if k["id"] in wyn["adresy"] or k["id"] in wyn["odwrotne"]:
+            continue
+        la, lo = wyn["wsp"].get(k["id"], (k["lat"], k["lon"]))
+        url = "https://nominatim.openstreetmap.org/reverse?" + urllib.parse.urlencode({"lat": la, "lon": lo, "format": "json", "zoom": 17, "addressdetails": 1})
+        raw, kod = siec.get(url, delay=1.5)
+        try:
+            r = json.loads(raw) if raw else {}
+        except ValueError:
+            r = {}
+        wyn["odwrotne"].append(k["id"])
+        if r.get("class") == "leisure" or (r.get("class") == "building" and r.get("type") in ("stadium", "grandstand")):
+            ad = r.get("address", {})
+            a = adres({"addr:street": ad.get("road") or ad.get("pedestrian"), "addr:housenumber": ad.get("house_number"), "addr:postcode": ad.get("postcode"),
+                       "addr:city": ad.get("city") or ad.get("town") or ad.get("village") or ad.get("municipality")})
+            if a:
+                wyn["adresy"][k["id"]] = a
+        print("odwrotne", k["id"], r.get("class"), r.get("type"), "→", wyn["adresy"].get(k["id"]), flush=True)
     json.dump(wyn, open(p, "w"), ensure_ascii=False, indent=1)
     print("KONIEC adresy", len(wyn["adresy"]), "położenie", len(wyn["wsp"]))

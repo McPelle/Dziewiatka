@@ -1059,9 +1059,196 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Westovia Tarnów": { stadion: "Stadion żużlowo-piłkarski \"Jaskółcze Gniazdo\"", adres: "ul. Zbylitowska 7, 33-110 Tarnów" }, // https://www.openstreetmap.org/way/663165731
   "Bieżanowianka Kraków": { adres: "ul. Wojciecha Lipowskiego 5, 30-898 Kraków" }, // https://www.openstreetmap.org/way/124811265
   "Jedność Nowy Sącz": { adres: "ul. Lwowska, 33-300 Nowy Sącz" }, // https://www.openstreetmap.org/way/329172758
-  "Skawinka Skawina": { adres: "ul. Torowa, 32-050 Skawina" }, // https://www.openstreetmap.org/way/400605352
+  "Skawinka Skawina": { stadion: "Stadion Miejski w Skawinie", adres: "ul. Torowa, 32-050 Skawina" }, // https://www.openstreetmap.org/way/400605352 // stadion: http://www.90minut.pl/skarb.php?id_klub=1564&id_sezon=109
   "Sokół Frydrychowice": { adres: "ul. Centralna, 34-108 Frydrychowice" }, // https://www.openstreetmap.org/way/304468143
-  "Soła Łęki": { adres: "ul. Sportowa 22, 32-651 Łęki" }, // https://www.openstreetmap.org/way/244347219
+  "Soła Łęki": { stadion: "Boisko Sportowe w Łękach", adres: "ul. Sportowa 22, 32-651 Łęki" }, // https://www.openstreetmap.org/way/244347219 // stadion: http://www.90minut.pl/skarb.php?id_klub=6659&id_sezon=109
+  "Albertus Kraków": { stadion: "Stadion Philip Morris", adres: "Śniadeckich 12b" }, // http://www.90minut.pl/skarb.php?id_klub=10125&id_sezon=109
+  "Alfa Siedliska": { stadion: "Stadion Stawiska w Siedliskach", adres: "Siedliska 202, 33-172 Siedliska" }, // http://www.90minut.pl/skarb.php?id_klub=4618&id_sezon=109
+  "Burza Roczyny": { stadion: "Stadion w Roczynach", adres: "Sportowa 14, 34-120 Andrychów" }, // http://www.90minut.pl/skarb.php?id_klub=3566&id_sezon=109
+  "Chełm Stryszów": { stadion: "Stadion Chełmu Stryszów", adres: "Stryszów 542, 34-146 Stryszów" }, // http://www.90minut.pl/skarb.php?id_klub=7309&id_sezon=109
+  "Czarni Staniątki": { stadion: "Stadion im.Tadeusza Szybińskiego", adres: "Sportowa 50, 32-005 Staniątki" }, // http://www.90minut.pl/skarb.php?id_klub=3593&id_sezon=109
+  "Dąb Zabierzów Bocheński": { stadion: "Stadion Dębowy", adres: "Zabierzów Bocheński 399, 32-007 Zabierzów Bocheński" }, // http://www.90minut.pl/skarb.php?id_klub=3632&id_sezon=109
+  "Dłubnia Trzyciąż/Jangrot": { stadion: "Stadion Gminny w Trzyciążu", adres: "Trzyciąż 99, 32-353 Trzyciąż" }, // http://www.90minut.pl/skarb.php?id_klub=15659&id_sezon=109
+  "Grom Grzechynia": { stadion: "Stadion Sportowy w Grzechyni", adres: "Grzechynia 163, 34-220 Maków Podhalański" }, // http://www.90minut.pl/skarb.php?id_klub=7313&id_sezon=109
+  "Grybovia Grybów": { stadion: "Stadion Miejski", adres: "Grunwaldzka 47, 33-330 Grybów" }, // http://www.90minut.pl/skarb.php?id_klub=107&id_sezon=109
+  "Gród Grodzisko": { stadion: "Stadion Miejski", adres: "Grodzisko, 32-640 Zator" }, // http://www.90minut.pl/skarb.php?id_klub=7318&id_sezon=109
+  "Hejnał Kęty": { stadion: "Stadion Miejski w Kętach", adres: "Sobieskiego 36, 32-650 Kęty" }, // http://www.90minut.pl/skarb.php?id_klub=117&id_sezon=109
+  "Iva Iwkowa": { stadion: "Stadion LKS Iva Iwkowa", adres: "Iwkowa 482, 32-861 Iwkowa" }, // http://www.90minut.pl/skarb.php?id_klub=4599&id_sezon=109
+  "Jałowiec Stryszawa": { stadion: "Stadion GOSiR w Stryszawie", adres: "Stryszawa 278b, 34-205 Stryszawa" }, // http://www.90minut.pl/skarb.php?id_klub=7304&id_sezon=109
+  "KS Chabówka": { stadion: "Stadion Sportowy w Chabówce", adres: "Chabówka 224, 34-720 Chabówka" }, // http://www.90minut.pl/skarb.php?id_klub=13567&id_sezon=109
+  "Krzczonovia Krzczonów": { stadion: "Stadion Gminny", adres: "Spokojna 5, 23-110 Krzczonów" }, // http://www.90minut.pl/skarb.php?id_klub=6065&id_sezon=109
+  "LKS Palczowice": { stadion: "Stadion Miejski w Palczowicach", adres: "Palczowice, 32-640 Zator" }, // http://www.90minut.pl/skarb.php?id_klub=6655&id_sezon=109
+  "LKS Uszew": { stadion: "Stadion Miejski", adres: "Uszew 147, 32-865 Uszew" }, // http://www.90minut.pl/skarb.php?id_klub=5304&id_sezon=109
+  "Lachy Lachowice": { stadion: "Stadion w Lachowicach", adres: "Lachowice 232, 34-232 Lachowice" }, // http://www.90minut.pl/skarb.php?id_klub=3571&id_sezon=109
+  "Legion Bydlin": { stadion: "Stadion Miejski", adres: "Legionów 28, Bydlin, 32-310 Klucze" }, // http://www.90minut.pl/skarb.php?id_klub=4410&id_sezon=109
+  "Nadwiślan Kraków": { stadion: "Stadion Piłkarski im. braci Kotlarczyków", adres: "Koletek 20, 31-069 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=3584&id_sezon=109
+  "Nadwiślanka Brzeźnica": { stadion: "Stadion Gminny", adres: "Brzeźnica 278, 34-114 Brzeźnica" }, // http://www.90minut.pl/skarb.php?id_klub=3570&id_sezon=109
+  "Olimpia Bucze": { stadion: "Boisko Wiejskie w Buczu", adres: "Okulicka 11, 32-800 Bucze" }, // http://www.90minut.pl/skarb.php?id_klub=4608&id_sezon=109
+  "Orzeł Kwaśniów Górny": { stadion: "Ludowy Stadion Sportowy w Kwaśniowie", adres: "Sportowa, Kwaśniów Górny, 32-310 Gmina Klucze" }, // http://www.90minut.pl/skarb.php?id_klub=9939&id_sezon=109
+  "Orzeł Lisia Góra": { stadion: "Stadion Miejski w Lisiej Górze", adres: "1 Maja 4, 33-140 Lisia Góra" }, // http://www.90minut.pl/skarb.php?id_klub=4626&id_sezon=109
+  "Piast Czchów": { stadion: "Miejski w Czchowie", adres: "Rynek 12, 32-860 Czchów" }, // http://www.90minut.pl/skarb.php?id_klub=12092&id_sezon=109
+  "Pogoria Pogórska Wola": { stadion: "Leśny w Pogórskiej Woli", adres: "Pogórska Wola 362, 33-152 Pogórska Wola" }, // http://www.90minut.pl/skarb.php?id_klub=5289&id_sezon=109
+  "Pogórze Pleśna": { stadion: "Stadion Pogórza w Pleśnej", adres: "Łowczówek 63, 33-171 Pleśna" }, // http://www.90minut.pl/skarb.php?id_klub=1443&id_sezon=109
+  "Polany Berest": { stadion: "Stadion Miejski w Polanach", adres: "Berest 26, 33-380 Krynica Zdrój" }, // http://www.90minut.pl/skarb.php?id_klub=11835&id_sezon=109
+  "Prądnik Sułoszowa": { stadion: "Stadion LKS Prądnik Sułoszowa", adres: "Szkolna 9, 32-045 Sułoszowa" }, // http://www.90minut.pl/skarb.php?id_klub=4411&id_sezon=109
+  "Płomień Sosnowice": { stadion: "Stadion Wiejski w Sosnowicach", adres: "Sosnowice, 34-113 Paszkówka" }, // http://www.90minut.pl/skarb.php?id_klub=8960&id_sezon=109
+  "Relaks Wysoka": { stadion: "Stadion Miejski w Wysokiej", adres: "34-105 Wysoka" }, // http://www.90minut.pl/skarb.php?id_klub=3577&id_sezon=109
+  "Santos Piwoda": { stadion: "Stadion Sportowy w Piwodzie", adres: "Piwoda, 37-522 Wiązownica" }, // http://www.90minut.pl/skarb.php?id_klub=11892&id_sezon=109
+  "Sokół Zwierzyniec": { stadion: "Stadion Miejski", adres: "Armii Krajowej 18, 22-470 Zwierzyniec" }, // http://www.90minut.pl/skarb.php?id_klub=1591&id_sezon=109
+  "Soła Oświęcim": { stadion: "Stadion im. braci Kisielińskich", adres: "Przeczna 2a, 32-600 Oświęcim" }, // http://www.90minut.pl/skarb.php?id_klub=3565&id_sezon=109
+  "Start Biadoliny Szlacheckie": { stadion: "Stadion Startu w Biadolinach Szlacheckich", adres: "Biadoliny Szlacheckie 165, 32-828 Biadoliny" }, // http://www.90minut.pl/skarb.php?id_klub=5272&id_sezon=109
+  "Strumyk Zarzecze": { stadion: "Boisko Sportowe w Zarzeczu", adres: "Sportowa, Zarzecze, 32-340 Wolbrom" }, // http://www.90minut.pl/skarb.php?id_klub=4416&id_sezon=109
+  "Strzelec Budzów": { stadion: "Stadion w Budzowie", adres: "34-211 Budzów" }, // http://www.90minut.pl/skarb.php?id_klub=7347&id_sezon=109
+  "Sygnał Włosienica": { stadion: "Stadion Wiejski we Włosienicy", adres: "Myśliwska 12, 32-642 Włosienica" }, // http://www.90minut.pl/skarb.php?id_klub=4652&id_sezon=109
+  "Temida Złota": { stadion: "Stadion Temidy w Złotej", adres: "Złota 114, 32-859 Złota" }, // http://www.90minut.pl/skarb.php?id_klub=5297&id_sezon=109
+  "Wisłoka Borowa": { stadion: "Stadion Miejski w Borowej", adres: "39-305 Borowa" }, // http://www.90minut.pl/skarb.php?id_klub=9279&id_sezon=109
+  "Zaborzanka Zaborze": { stadion: "Stadion Ludowy", adres: "Grojecka 5, 32-600 Oświęcim-Zaborze" }, // http://www.90minut.pl/skarb.php?id_klub=4657&id_sezon=109
+  "Zatorzanka Zator": { stadion: "Stadion Miejski w Zatorze", adres: "Parkowa 4, 32-640 Zator" }, // http://www.90minut.pl/skarb.php?id_klub=177&id_sezon=109
+  "Zwierzyniecki KS Kraków": { stadion: "Stadion Sportowy im. Mieczysława Wawrzusiaka", adres: "Na Błoniach 1, 30-213 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=1869&id_sezon=109
+  "Agra Zawada (k. Opola)": { adres: "Kolanowska 3, Zawada, 46-022 Luboszyce" }, // http://www.90minut.pl/skarb.php?id_klub=10732&id_sezon=109
+  "Amator Babica": { adres: "Babica 60, 34-103 Witanowice" }, // http://www.90minut.pl/skarb.php?id_klub=7361&id_sezon=109
+  "Amator Paszyn": { adres: "Paszyn 77, 33-326 Mogilno" }, // http://www.90minut.pl/skarb.php?id_klub=5169&id_sezon=109
+  "Astra Spytkowice": { adres: "Zamkowa 52, 34-116 Spytkowice" }, // http://www.90minut.pl/skarb.php?id_klub=3575&id_sezon=109
+  "Batory Wola Batorska": { adres: "Wola Batorska 734a, 32-007 Zabierzów Bocheński" }, // http://www.90minut.pl/skarb.php?id_klub=9001&id_sezon=109
+  "Biali Biały Dunajec": { adres: "Jana Pawła II 363, 34-425 Biały Dunajec" }, // http://www.90minut.pl/skarb.php?id_klub=5202&id_sezon=109
+  "Bolesław Bukowno": { adres: "Spacerowa 1, 32-332 Bukowno" }, // http://www.90minut.pl/skarb.php?id_klub=76&id_sezon=109
+  "Borowik Bachowice": { adres: "Gołby 155, Bachowice" }, // http://www.90minut.pl/skarb.php?id_klub=7317&id_sezon=109
+  "Bratniak Kraków": { adres: "Reymonta 11, 30-059 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=10128&id_sezon=109
+  "Bór Dębno": { adres: "Jana Pawła II 35, 34-435 Dębno" }, // http://www.90minut.pl/skarb.php?id_klub=6643&id_sezon=109
+  "Błysk Zederman": { adres: "Zederman 246 32-300 Olkusz" }, // http://www.90minut.pl/skarb.php?id_klub=4413&id_sezon=109
+  "Błyskawica Wyciąże": { adres: "Podstawie 6a, 31-988 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=3174&id_sezon=109
+  "Błękitni 1947 Tarnów": { adres: "Piłsudskiego 32" }, // http://www.90minut.pl/skarb.php?id_klub=21745&id_sezon=109
+  "Cedron Brody": { adres: "Brody 112, 34-130 Kalwaria Zebrzydowska" }, // http://www.90minut.pl/skarb.php?id_klub=7345&id_sezon=109
+  "Cedronka Wola Radziszowska": { adres: "Wola Radziszowska 6, 32-053 Wola Radziszowska" }, // http://www.90minut.pl/skarb.php?id_klub=3149&id_sezon=109
+  "Centuria Chechło": { adres: "Leśna" }, // http://www.90minut.pl/skarb.php?id_klub=6925&id_sezon=109
+  "Chruślice Nowy Sącz": { adres: "Chruślicka 22, 33-300 Nowy Sacz" }, // http://www.90minut.pl/skarb.php?id_klub=6436&id_sezon=109
+  "Ciężkowianka Ciężkowice": { adres: "Bossowskiego 9, 33-190 Ciężkowice" }, // http://www.90minut.pl/skarb.php?id_klub=885&id_sezon=109
+  "Contra Sułków": { adres: "Sułków 61, 32-020 Wieliczka" }, // http://www.90minut.pl/skarb.php?id_klub=3235&id_sezon=109
+  "Delta Pieniążkowice": { adres: "Pieniążkowice 18, 34-408 Pieniążkowice" }, // http://www.90minut.pl/skarb.php?id_klub=5200&id_sezon=109
+  "Dunajec Mikołajowice": { adres: "Mikołajowice 199, 32-121 Bogumiłowice" }, // http://www.90minut.pl/skarb.php?id_klub=3622&id_sezon=109
+  "Dunajec Ostrowsko": { adres: "plac św. Floriana 3, 34-431 Ostrowsko" }, // http://www.90minut.pl/skarb.php?id_klub=4582&id_sezon=109
+  "Dąb Paszkówka": { adres: "34-113 Paszkówka" }, // http://www.90minut.pl/skarb.php?id_klub=3569&id_sezon=109
+  "Dąb Sidzina": { adres: "34-236 Sidzina" }, // http://www.90minut.pl/skarb.php?id_klub=9896&id_sezon=109
+  "Dąb Tomice": { adres: "Tomice, 34-100 Wadowice" }, // http://www.90minut.pl/skarb.php?id_klub=3568&id_sezon=109
+  "Dąbski KS Kraków": { adres: "Dąbska 1a, 31-572 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=3098&id_sezon=109
+  "Garbarz Zembrzyce": { adres: "księdza Kobyłeckiego 583, 34-210 Zembrzyce" }, // http://www.90minut.pl/skarb.php?id_klub=75&id_sezon=109
+  "Gorc Ochotnica": { adres: "Holobówka 173b, 34-452 Ochotnica Dolna" }, // http://www.90minut.pl/skarb.php?id_klub=5179&id_sezon=109
+  "Granit Czarna Góra": { adres: "Zagóra 165, 34-532 Czarna Góra" }, // http://www.90minut.pl/skarb.php?id_klub=4587&id_sezon=109
+  "Grom Sufczyn": { adres: "Sufczyn 210, 32-852 Dębno" }, // http://www.90minut.pl/skarb.php?id_klub=11146&id_sezon=109
+  "Gronik Gronków": { adres: "Gronków 210, 34-400 Nowy Targ" }, // http://www.90minut.pl/skarb.php?id_klub=4590&id_sezon=109
+  "Górnik Brzeszcze": { adres: "Ofiar Oświęcimia 68, 32-620 Brzeszcze" }, // http://www.90minut.pl/skarb.php?id_klub=87&id_sezon=109
+  "Hart Tęgoborze": { adres: "Tęgoborze 222, 33-312 Tęgoborze" }, // http://www.90minut.pl/skarb.php?id_klub=4491&id_sezon=109
+  "Hetman Dłużec": { adres: "Dłużec, 32-340 Wolbrom" }, // http://www.90minut.pl/skarb.php?id_klub=19236&id_sezon=109
+  "Huragan Skawica": { adres: "Skawica 278, 34-221 Skawica" }, // http://www.90minut.pl/skarb.php?id_klub=7307&id_sezon=109
+  "Iskra Brzezinka": { adres: "Sportowa 9, Brzezinka, 32-600 Oświęcim" }, // http://www.90minut.pl/skarb.php?id_klub=4650&id_sezon=109
+  "Iskra Klecza Dolna": { adres: "34-124 Klecza Dolna" }, // http://www.90minut.pl/skarb.php?id_klub=1041&id_sezon=109
+  "Iskra Krzęcin": { adres: "Krzęcin 361, 32-051 Wielkie Drogi" }, // http://www.90minut.pl/skarb.php?id_klub=3560&id_sezon=109
+  "Iskra Tarnów": { adres: "Krzyska 116, 33-103 Tarnów" }, // http://www.90minut.pl/skarb.php?id_klub=4622&id_sezon=109
+  "Iskra Łęki": { adres: "Łęki 80A, 32-823 Szczepanów" }, // http://www.90minut.pl/skarb.php?id_klub=4607&id_sezon=109
+  "Janosik Sieniawa": { adres: "Sieniawa 319, 34-723 Sieniawa" }, // http://www.90minut.pl/skarb.php?id_klub=5183&id_sezon=109
+  "Jarmuta Szczawnica": { adres: "Szlachtowska 75b" }, // http://www.90minut.pl/skarb.php?id_klub=5188&id_sezon=109
+  "Jastrząb Łoniowa": { adres: "Równia 23, Łoniowa, 32-854 Porąbka Uszewska" }, // http://www.90minut.pl/skarb.php?id_klub=5300&id_sezon=109
+  "Jubilat Izdebnik": { adres: "Izdebnik 540, 34-144 Izdebnik" }, // http://www.90minut.pl/skarb.php?id_klub=7306&id_sezon=109
+  "KS Koszyce Wielkie": { adres: "Kędronia 9, 33-111 Koszyce Wielkie" }, // http://www.90minut.pl/skarb.php?id_klub=7032&id_sezon=109
+  "KS Radlna": { adres: "Radlna 78, 33-112 Tarnowiec" }, // http://www.90minut.pl/skarb.php?id_klub=4624&id_sezon=109
+  "KS Rożnowa": { adres: "Kopernika 82, 32-020 Wieliczka" }, // http://www.90minut.pl/skarb.php?id_klub=3597&id_sezon=109
+  "KS Ryglice": { adres: "Władysława Łokietka 1, 33-160 Ryglice" }, // http://www.90minut.pl/skarb.php?id_klub=5290&id_sezon=109
+  "KS Rzepiennik Strzyżewski": { adres: "Rzepiennik Strzyżewski 2, 33-163 Rzepiennik Strzyżewski" }, // http://www.90minut.pl/skarb.php?id_klub=5288&id_sezon=109
+  "KS Tarnowiec": { adres: "Sanguszki 13, 33-112 Tarnowiec" }, // http://www.90minut.pl/skarb.php?id_klub=4628&id_sezon=109
+  "KS US Śmigno": { adres: "Śmigno 76a, 33-140 Lisia Góra" }, // http://www.90minut.pl/skarb.php?id_klub=5282&id_sezon=109
+  "KS Łękawica": { adres: "Łękawica 52a, 33-156 Skrzyszów" }, // http://www.90minut.pl/skarb.php?id_klub=15276&id_sezon=109
+  "Korona Harmęże": { adres: "Borowskiego 31, 32-600 Harmęże" }, // http://www.90minut.pl/skarb.php?id_klub=6650&id_sezon=109
+  "Krakus Swoszowice": { adres: "Kazimierza Moszyńskiego 9, 30-698 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=3613&id_sezon=109
+  "Kłos Łysa Góra": { adres: "Sufczyn 396, 32-852 Dębno" }, // http://www.90minut.pl/skarb.php?id_klub=4614&id_sezon=109
+  "LKS Bieńkówka": { adres: "34-212 Bieńkówka" }, // http://www.90minut.pl/skarb.php?id_klub=7352&id_sezon=109
+  "LKS Bulowice": { adres: "Sportowa 3, 32-652 Bulowice" }, // http://www.90minut.pl/skarb.php?id_klub=4655&id_sezon=109
+  "LKS Jawiszowice": { adres: "Kusocińskiego 2, 32-626 Jawiszowice" }, // http://www.90minut.pl/skarb.php?id_klub=1187&id_sezon=109
+  "LKS Mszalnica-Kamionka Wielka": { adres: "Mszalnica 166, 34-334 Kamionka Wielka" }, // http://www.90minut.pl/skarb.php?id_klub=16017&id_sezon=109
+  "LKS Olszyny (k. Ołpin)": { adres: "Olszyny 235, 33-164 Olszyny" }, // http://www.90minut.pl/skarb.php?id_klub=10643&id_sezon=109
+  "LKS Piotrowice": { adres: "Kościelna 10, Piotrowice, 32-641 Przeciszów" }, // http://www.90minut.pl/skarb.php?id_klub=4656&id_sezon=109
+  "LKS Poręba Spytkowska": { adres: "Kasztelana Spytka, Poręba Spytkowska" }, // http://www.90minut.pl/skarb.php?id_klub=4605&id_sezon=109
+  "LKS Rzuchowa": { adres: "Rzuchowa 17" }, // http://www.90minut.pl/skarb.php?id_klub=7033&id_sezon=109
+  "LKS Szynwałd": { adres: "Szynwałd 34, 33-158 Szynwałd" }, // http://www.90minut.pl/skarb.php?id_klub=4627&id_sezon=109
+  "LKS Trzciana 2000": { adres: "Rdzawa, 32-733 Trzciana" }, // http://www.90minut.pl/skarb.php?id_klub=3194&id_sezon=109
+  "LKS Zgłobice": { adres: "Zgłobicka 8, 33-113 Zgłobice" }, // http://www.90minut.pl/skarb.php?id_klub=5278&id_sezon=109
+  "LZS Olesno": { adres: "Konopki, 33-210 Olesno" }, // http://www.90minut.pl/skarb.php?id_klub=5318&id_sezon=109
+  "Laskowianka Laski": { adres: "Leśna 2, Laski, 32-329 Bolesław" }, // http://www.90minut.pl/skarb.php?id_klub=4403&id_sezon=109
+  "Lepietnica Klikuszowa": { adres: "Klikuszowa 196a, 34-405 Klikuszowa" }, // http://www.90minut.pl/skarb.php?id_klub=4584&id_sezon=109
+  "Leskowiec Rzyki": { adres: "os. Szczęśniaki 1, 34-125 Sułkowice" }, // http://www.90minut.pl/skarb.php?id_klub=1137&id_sezon=109
+  "Leńczanka Leńcze": { adres: "34-142 Leńcze" }, // http://www.90minut.pl/skarb.php?id_klub=6806&id_sezon=109
+  "Luboń Skomielna Biała": { adres: "Skomielna Biała 330, 32-434 Skomielna Biała" }, // http://www.90minut.pl/skarb.php?id_klub=17121&id_sezon=109
+  "Miazga Brójce": { adres: "Górna, 95-006 Bukowiec" }, // http://www.90minut.pl/skarb.php?id_klub=8196&id_sezon=109
+  "Nadwiślanka Nowe Brzesko": { adres: "Niecała 1, 32-120 Nowe Brzesko" }, // http://www.90minut.pl/skarb.php?id_klub=3595&id_sezon=109
+  "Naprzód Ochmanów": { adres: "Ochmanów 124b, 32-003 Podłęże" }, // http://www.90minut.pl/skarb.php?id_klub=3594&id_sezon=109
+  "Nawoj Nawojowa": { adres: "Gminny Ośrodek KSiR, 33-335 Nawojowa" }, // http://www.90minut.pl/skarb.php?id_klub=4483&id_sezon=109
+  "Olimpia Kąty": { adres: "Porąbka Iwkowska 53, 32-862 Porąbka Iwkowska" }, // http://www.90minut.pl/skarb.php?id_klub=7035&id_sezon=109
+  "Olimpia Wojnicz": { adres: "Nowa 2/36, 32-830 Wojnicz" }, // http://www.90minut.pl/skarb.php?id_klub=4615&id_sezon=109
+  "Olimpik Powroźnik": { adres: "Powroźnik 140a, 33-370 Muszyna" }, // http://www.90minut.pl/skarb.php?id_klub=6630&id_sezon=109
+  "Olszynka Ołpiny": { adres: "38-247 Ołpiny 623" }, // http://www.90minut.pl/skarb.php?id_klub=5285&id_sezon=109
+  "Opatkowianka Opatkowice": { adres: "Inicjatywy Lokalnej 5, 30-499 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=3603&id_sezon=109
+  "Orlik Szczurowa": { adres: "Lwowska 2, 32-820 Szczurowa" }, // http://www.90minut.pl/skarb.php?id_klub=5264&id_sezon=109
+  "Orzeł Niedzica": { adres: "Kanada 9, 34-441 Niedzica" }, // http://www.90minut.pl/skarb.php?id_klub=5186&id_sezon=109
+  "Orzeł Radocza": { adres: "Radocza 263, 34-100 Wadowice" }, // http://www.90minut.pl/skarb.php?id_klub=7363&id_sezon=109
+  "Orzeł Stróże": { adres: "Stróże 96, 32-840 Zakliczyn" }, // http://www.90minut.pl/skarb.php?id_klub=5302&id_sezon=109
+  "Orzeł Wieprz": { adres: "34-122 Wieprz" }, // http://www.90minut.pl/skarb.php?id_klub=7316&id_sezon=109
+  "Orzeł Witkowice": { adres: "Witkowice, 32-650 Kęty" }, // http://www.90minut.pl/skarb.php?id_klub=6652&id_sezon=109
+  "Orzeł Wojnarowa": { adres: "Wojnarowa 278, 33-322 Korzenna" }, // http://www.90minut.pl/skarb.php?id_klub=1365&id_sezon=109
+  "Ospel Wierbka": { adres: "Szkolna 2, Wierbka, 42-436 Pilica" }, // http://www.90minut.pl/skarb.php?id_klub=4125&id_sezon=109
+  "Piast Nowosielce": { adres: "Nowosielce 358, 37-200 Przeworsk" }, // http://www.90minut.pl/skarb.php?id_klub=5387&id_sezon=109
+  "Piast Łapanów": { adres: "Łapanów 313, 32-740 Łapanów" }, // http://www.90minut.pl/skarb.php?id_klub=4595&id_sezon=109
+  "Podgórki Krauszów": { adres: "Krauszów 97, 34-471 Krauszów" }, // http://www.90minut.pl/skarb.php?id_klub=5195&id_sezon=109
+  "Pogoń Biadoliny Radłowskie": { adres: "Biadoliny Radłowskie 348, 32-828 Biadoliny Szlacheckie" }, // http://www.90minut.pl/skarb.php?id_klub=1423&id_sezon=109
+  "Pogórze Husów": { adres: "37-121 Husów" }, // http://www.90minut.pl/skarb.php?id_klub=7544&id_sezon=109
+  "Prokocim Kraków": { adres: "Na Wrzosach, 30-819 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=1491&id_sezon=109
+  "Promień Przeginia": { adres: "32-049 Przeginia" }, // http://www.90minut.pl/skarb.php?id_klub=4398&id_sezon=109
+  "Przeciszovia Przeciszów": { adres: "Podlesie 94, 32-641 Przeciszów" }, // http://www.90minut.pl/skarb.php?id_klub=4649&id_sezon=109
+  "Przełęcz Łopuszna": { adres: "Podhalańska 15, 34-432 Łopuszna" }, // http://www.90minut.pl/skarb.php?id_klub=4592&id_sezon=109
+  "Puls Broszkowice": { adres: "Łąkowa 6, 32-600 Broszkowice" }, // http://www.90minut.pl/skarb.php?id_klub=4651&id_sezon=109
+  "Racławia Racławice Śląskie": { adres: "48-250 Głogówek" }, // http://www.90minut.pl/skarb.php?id_klub=6624&id_sezon=109
+  "Skalni Zaskale": { adres: "Kardynała Karola Wojtyły 67, 34-424 Zaskale" }, // http://www.90minut.pl/skarb.php?id_klub=5201&id_sezon=109
+  "Skawianin Skawa": { adres: "Skawa 110a, 34-713 Skawa" }, // http://www.90minut.pl/skarb.php?id_klub=5198&id_sezon=109
+  "Skałka Rogoźnik-Stare Bystre": { adres: "Osiedle za Torem 20a, 34-471 Rogoźnik" }, // http://www.90minut.pl/skarb.php?id_klub=5194&id_sezon=109
+  "Sokolica Krościenko nad Dunajcem": { adres: "Jagiellońska 86, 34-450 Krościenko nad Dunajcem" }, // http://www.90minut.pl/skarb.php?id_klub=5184&id_sezon=109
+  "Sokół Przytkowice": { adres: "Przytkowice 496, 34-141 Przytkowice" }, // http://www.90minut.pl/skarb.php?id_klub=7364&id_sezon=109
+  "Solavia Grojec": { adres: "Aleja Sportowa 39A, 32-615 Grojec" }, // http://www.90minut.pl/skarb.php?id_klub=4654&id_sezon=109
+  "Spartak Skawce": { adres: "Skawce 12, 34-106 Mucharz" }, // http://www.90minut.pl/skarb.php?id_klub=7312&id_sezon=109
+  "Spartak Wielkanoc-Gołcza": { adres: "Wielkanoc 86, 32-075 Gołcza" }, // http://www.90minut.pl/skarb.php?id_klub=3178&id_sezon=109
+  "Spisz Krempachy": { adres: "Kamieniec 65, Krempachy, 34-433 Nowa Biała" }, // http://www.90minut.pl/skarb.php?id_klub=5178&id_sezon=109
+  "Spływ Sromowce Wyżne": { adres: "Sromowce Wyżne 1, 34-443 Sromowce Wyżne" }, // http://www.90minut.pl/skarb.php?id_klub=5192&id_sezon=109
+  "Start Brzezie": { adres: "Brzezie 152, 32-015 Kłaj" }, // http://www.90minut.pl/skarb.php?id_klub=3224&id_sezon=109
+  "Start Świątkowice": { adres: "Świątkowice 59, 98-360 Lututów" }, // http://www.90minut.pl/skarb.php?id_klub=4560&id_sezon=109
+  "Strażak Kokotów": { adres: "Kokotów, 32-020 Wieliczka" }, // http://www.90minut.pl/skarb.php?id_klub=1655&id_sezon=109
+  "Strażak Mokrzyska": { adres: "Kościelna 1, Mokrzyska, 32-800 Brzesko" }, // http://www.90minut.pl/skarb.php?id_klub=1656&id_sezon=109
+  "Strumień Polanka Wielka": { adres: "Sportowa 3, 32-607 Polanka Wielka" }, // http://www.90minut.pl/skarb.php?id_klub=1658&id_sezon=109
+  "Szarotka Rokiciny Podhalańskie": { adres: "Rokiciny Podhalańskie 129b, 34-721 Raba Wyżna" }, // http://www.90minut.pl/skarb.php?id_klub=5177&id_sezon=109
+  "Targowianka Targowisko": { adres: "Targowisko 423, 32-015 Kłaj" }, // http://www.90minut.pl/skarb.php?id_klub=4790&id_sezon=109
+  "Trzebol Wielkie Drogi": { adres: "Wielkie Drogi 79, 32-051 Wielkie Drogi" }, // http://www.90minut.pl/skarb.php?id_klub=3163&id_sezon=109
+  "Trzy Korony Żarnowiec": { adres: "Miechowska 4, 42-439 Żarnowiec" }, // http://www.90minut.pl/skarb.php?id_klub=3964&id_sezon=109
+  "Tęcza Słomiróg": { adres: "Słomiróg, 32-005 Niepołomice" }, // http://www.90minut.pl/skarb.php?id_klub=3630&id_sezon=109
+  "Unia Jaroszowiec": { adres: "Kolejowa 20, 32-312 Jaroszowiec" }, // http://www.90minut.pl/skarb.php?id_klub=1715&id_sezon=109
+  "Victoria Bielcza": { adres: "Bielcza 120, 38-824 Bielcza" }, // http://www.90minut.pl/skarb.php?id_klub=5271&id_sezon=109
+  "Victoria Koszyce Małe": { adres: "Główna 20, 33-111 Koszyce Wielkie" }, // http://www.90minut.pl/skarb.php?id_klub=5280&id_sezon=109
+  "Victoria Witowice Dolne": { adres: "Witowice Dolne 96, 33-314 Witowice Dolne" }, // http://www.90minut.pl/skarb.php?id_klub=1752&id_sezon=109
+  "WKS Siemiechów": { adres: "Siemiechów 282, 33-181 Siemiechów" }, // http://www.90minut.pl/skarb.php?id_klub=5287&id_sezon=109
+  "Wawel Kraków": { adres: "Podchorążych 3, 30-084 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=416&id_sezon=109
+  "Wiatr Ludźmierz": { adres: "Jana Pawła II 118, 34-471 Ludźmierz" }, // http://www.90minut.pl/skarb.php?id_klub=5180&id_sezon=109
+  "Wieliczanka Wieliczka": { adres: "Sadowa 1a, 32-020 Wieliczka" }, // http://www.90minut.pl/skarb.php?id_klub=3218&id_sezon=109
+  "Wielmożanka Wielmoża": { adres: "Wielmoża 185, 32-045 Sułoszowa" }, // http://www.90minut.pl/skarb.php?id_klub=3180&id_sezon=109
+  "Wierchy Lasek": { adres: "Lasek 65a, 34-404 Lasek" }, // http://www.90minut.pl/skarb.php?id_klub=5182&id_sezon=109
+  "Wikliniarz Woźniki": { adres: "Woźniki, 34-103 Witanowice" }, // http://www.90minut.pl/skarb.php?id_klub=7356&id_sezon=109
+  "Wisła Łączany": { adres: "Wiślana 37, 34-115 Łączany" }, // http://www.90minut.pl/skarb.php?id_klub=3572&id_sezon=109
+  "ZOR Frydman": { adres: "Jana III Sobieskiego 1, 34-435 Frydman" }, // http://www.90minut.pl/skarb.php?id_klub=5175&id_sezon=109
+  "Zaskawianka Zaskawie (Wadowice)": { adres: "Zygmunta I Starego 43, 34-100 Wadowice" }, // http://www.90minut.pl/skarb.php?id_klub=7314&id_sezon=109
+  "Zawada Nowy Sącz": { adres: "Sportowa 12, 33-300 Nowy Sącz" }, // http://www.90minut.pl/skarb.php?id_klub=192&id_sezon=109
+  "Zawrat Bukowina Tatrzańska": { adres: "Kościuszki 1, 34-530 Bukowina Tatrzańska" }, // http://www.90minut.pl/skarb.php?id_klub=7043&id_sezon=109
+  "Zgoda Malec": { adres: "Malec, 32-651 Nowa Wieś" }, // http://www.90minut.pl/skarb.php?id_klub=1848&id_sezon=109
+  "Zieloni Niegowić": { adres: "Niegowić, 32-420 Gdów" }, // http://www.90minut.pl/skarb.php?id_klub=3223&id_sezon=109
+  "Zryw Lanckorona": { adres: "Rynek 113, 34-143 Lanckorona" }, // http://www.90minut.pl/skarb.php?id_klub=7350&id_sezon=109
+  "Zryw Szarów": { adres: "Szarów 346, 32-014 Brzezie" }, // http://www.90minut.pl/skarb.php?id_klub=3217&id_sezon=109
+  "Zryw Wielka Wieś": { adres: "Wielka Wieś, 32-830 Wojnicz" }, // http://www.90minut.pl/skarb.php?id_klub=5276&id_sezon=109
+  "Łęgi Nowa Biała": { adres: "Św. Katarzyny 58, 34-433 Nowa Biała" }, // http://www.90minut.pl/skarb.php?id_klub=5185&id_sezon=109
+  "Żarek Barwałd Górny": { adres: "Barwałd Górny 65, 34-130 Kalwaria Zebrzydowska" }, // http://www.90minut.pl/skarb.php?id_klub=1871&id_sezon=109
+  "Żarek Stronie": { adres: "34-145 Stronie" }, // http://www.90minut.pl/skarb.php?id_klub=7308&id_sezon=109
 };
 
 export function nalozRegionalne(kluby: KlubDane[]): void {

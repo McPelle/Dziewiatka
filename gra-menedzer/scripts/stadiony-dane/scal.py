@@ -18,6 +18,22 @@ sa.NAGLOWEK = "  // uzupełnienia potwierdzone — grudzień 2026 (scripts/stadi
 ODRZUC = {
     # (klub, pole): powód — przegląd ręczny
 }
+def czysc_stadion(v):
+    """Bez dopisków w nawiasie („(nazwa od 2004)”, „(otwarty w 1966 roku)”); sam dopisek → brak nazwy."""
+    v = re.sub(r"\s*\([^)]*\)\s*$", "", (v or "").strip()).strip()
+    if not v or v.startswith("(") or '"' in v or "\\" in v or len(v) < 8 or v in ("Boisko Sportowe", "Stadion Sportowy"): return None  # urwane cudzysłowem / ogólne
+    return v
+
+
+def czysc_adres(v):
+    """Karta podaje czasem dwa adresy: „… (klub), … (stadion)” → adres stadionu/boiska; sam „(klub)/(biuro)” → siedziba."""
+    v = (v or "").replace(";", ",").strip()
+    m = re.search(r"([^()]*?)\s*\((stadion|boisko)\)", v)
+    if m: v = m.group(1)
+    v = re.sub(r"\s*\((klub|biuro|siedziba)\)", "", v).strip(" ,")
+    return v if v and "(" not in v else None
+
+
 POLE_BRAKU = {"zalozenie": "rok", "pojemnosc": "pojemnosc", "stadion": "stadion", "adres": "adres"}
 
 
@@ -35,6 +51,8 @@ def main():
                 if pole == "pojemnosc" and not any(k == n for k, _ in poj): poj.append((n, f"  {q}: {x['v']}, // {x['zr']}"))
             st = v.get("stadion") if "stadion" in br else None
             ad = v.get("adres") if "adres" in br else None
+            if st: st = {**st, "v": czysc_stadion(st["v"])} if czysc_stadion(st["v"]) else None
+            if ad: ad = {**ad, "v": czysc_adres(ad["v"])} if czysc_adres(ad["v"]) else None
             if (st or ad) and not any(k == n for k, _ in adr):
                 czesci = ([f"stadion: {json.dumps(st['v'].strip(), ensure_ascii=False)}"] if st else []) + ([f"adres: {json.dumps(sa.czysc_adres(ad['v']), ensure_ascii=False)}"] if ad else [])
                 adr.append((n, f"  {q}: {{ {', '.join(czesci)} }}, // {(st or ad)['zr']}"))

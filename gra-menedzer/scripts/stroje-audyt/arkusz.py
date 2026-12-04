@@ -5,7 +5,8 @@ from PIL import Image, ImageDraw, ImageFont
 L = json.load(open(sys.argv[1])); WY = sys.argv[2]
 try: F = ImageFont.truetype("DejaVuSans.ttf", 13); FB = ImageFont.truetype("DejaVuSans-Bold.ttf", 14); FM = ImageFont.truetype("DejaVuSans.ttf", 10)
 except Exception: F = FB = FM = ImageFont.load_default()
-KW, KH = 64, 104; KOL = 2; RW = 160 + 6 * (KW + 8) + 20; RH = KH + 34
+HX = 70 if any(c.get("herb") for c in L) else 0  # kolumna oryginalnego herbu
+KW, KH = 64, 104; KOL = 2; RW = HX + 160 + 6 * (KW + 8) + 20; RH = KH + 34
 def rgb(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 def kit(im, x, y, k, br):
     d = ImageDraw.Draw(im); b, a = rgb(k["baza"]), rgb(k["dodatek"]); w = k.get("wzorSvg") or k["wzor"]
@@ -28,11 +29,18 @@ def kit(im, x, y, k, br):
     d.text((x + KW / 2, y + KH - 2), k["nazwa"].replace("Bramkarski ", "BR "), fill=(220, 225, 232), font=FM, anchor="mt")
 wiersze = (len(L) + KOL - 1) // KOL
 im = Image.new("RGB", (KOL * RW, 40 + wiersze * RH), (14, 20, 30)); d = ImageDraw.Draw(im)
-d.text((12, 12), f"Stroje — {len(L)} losowych klubów (Domowy, Wyjazdowy, Trzeci | Bramkarski 1–3)", fill=(255, 206, 71), font=FB)
+TYT = sys.argv[3] if len(sys.argv) > 3 else f"Stroje — {len(L)} losowych klubów"
+d.text((12, 12), f"{TYT} (Domowy, Wyjazdowy, Trzeci | Bramkarski 1–3)", fill=(255, 206, 71), font=FB)
 for i, c in enumerate(L):
     x, y = (i % KOL) * RW + 10, 40 + (i // KOL) * RH
+    if c.get("herb"):
+        try:
+            h = Image.open(c["herb"]).convert("RGBA"); h.thumbnail((62, 62)); im.paste(h, (x + (62 - h.width) // 2, y + 20), h)
+        except Exception: pass
+    if HX: x += HX
     d.text((x, y + 4), c["klub"][:22], fill=(240, 240, 240), font=FB); d.text((x, y + 24), (c.get("liga") or "")[:24], fill=(150, 160, 175), font=FM)
     for j, b in enumerate(c["barwy"]): d.rectangle([x + j * 22, y + 42, x + j * 22 + 18, y + 60], fill=rgb(b), outline=(90, 90, 90))
+    if c.get("opis"): d.text((x, y + 80), c["opis"].split(";")[0][:28], fill=(120, 200, 150), font=FM)
     d.text((x, y + 66), "barwy: " + {"dane": "z danych", "herb": "z herbu", "stroje": "ze strojów", "inne": "zgadywane"}.get(c.get("zrodlo"), c.get("zrodlo", "")), fill=(150, 160, 175), font=FM)
     for j, k in enumerate(c["pole"] + c["bramkarz"]): kit(im, x + 150 + j * (KW + 8) + (10 if j >= 3 else 0), y + 4, k, j >= 3)
 im.save(WY); print("zapisano", WY, im.size)

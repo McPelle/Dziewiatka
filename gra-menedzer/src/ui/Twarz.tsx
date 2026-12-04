@@ -110,11 +110,12 @@ function useWizerunekPortretu(zdjecie: string | undefined, dna: number | undefin
   return obrazPortretu(zdjecie, dna, R);
 }
 
-export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb }: {
+export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb, plec }: {
   seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: string;
   /** portret 3D: sponsor na piersi koszulki i herb klubu (uri) */ sponsor?: string; herb?: string | null;
   /** DNA wyglądu (engine/dna.ts) — klucz unikalności twarzy; brak → z napisu seed */
   dna?: number; rola?: RolaOsoby; /** −1..1 — mina na portrecie */ nastroj?: number;
+  /** płeć z danych osoby (np. sztab: c.plec) — brak = z imienia w seed (gdy seed to techniczne id, kobieta dostałaby męską twarz) */ plec?: "M" | "K";
   /** sama postać (głowa z szyją) na przezroczystym tle — bez medalionu i koszulki (np. zdjęcie drużyny) */ bezRamki?: boolean;
 }) {
   if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) jersey = "#1f7a43";
@@ -123,7 +124,7 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
   zdjecie = foto?.uri;
   const uzyj3d = portrety3d && !zdjecie && webglDostepny();
   const kolDod = dodatek && /^#[0-9a-fA-F]{6}$/.test(dodatek) ? dodatek : mix(jersey, "#ffffff", 0.55);
-  const osoba: OsobaTwarzy = { seed: seed || "?", dna, wiek, kraj, rola, nastroj, cechy: cechy ?? undefined, przezroczyste: bezRamki || undefined,
+  const osoba: OsobaTwarzy = { seed: seed || "?", dna, wiek, kraj, rola, nastroj, plec, cechy: cechy ?? undefined, przezroczyste: bezRamki || undefined,
     stroj: bezRamki ? undefined : { baza: jersey, dodatek: kolDod, wzor: wzor ?? "jednolity", ...(sponsor ? { sponsor } : {}), ...(herb ? { herb } : {}) } };
   // rejestr: sceny 3D znające tylko DNA (trener na konferencji) biorą stąd imię, wiek i kraj — ta sama twarz co na portrecie
   if (foto?.cechy && dna != null) zapamietajOsobe({ ...osoba, dna: dna >>> 0, cechy: { ...(cechy ?? {}), ...foto.cechy }, nastroj: undefined, przezroczyste: undefined, stroj: undefined }); // model 3D: karnacja i włosy ze zdjęcia
@@ -316,7 +317,7 @@ export function TwarzZawodnika({ s, z, rozmiar, kontekst }: { s: StanGry; z: Zaw
 }
 /** Portret trenera / członka sztabu / prezesa w stroju sztabu klubu (po zmianie klubu — nowe barwy). */
 export function TwarzSztabu({ s, klubId, osobaId, rozmiar, rola = "sztab", ...reszta }: { s: StanGry; klubId: string | null | undefined; osobaId: string; rozmiar?: number; rola?: "trener" | "sztab" | "prezes" }
-  & Pick<Parameters<typeof Twarz>[0], "seed" | "zdjecie" | "dna" | "wiek" | "kraj" | "nastroj">) {
+  & Pick<Parameters<typeof Twarz>[0], "seed" | "zdjecie" | "dna" | "wiek" | "kraj" | "nastroj" | "plec">) {
   const st = strojSztabu(s, klubId, osobaId, rola);
   return <Twarz key={st.klucz} rozmiar={rozmiar} rola={rola === "prezes" ? "prezes" : rola === "trener" ? "trener" : "sztab"} {...reszta} {...propsStroju(s, st)} />;
 }

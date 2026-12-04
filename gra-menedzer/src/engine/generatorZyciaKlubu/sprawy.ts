@@ -4,7 +4,7 @@
 // meczu, pieniędzy i ludzi (charakter z DNA). Deterministyczne: (klub, dzień) → zawsze te same sprawy.
 // Uwaga: sprawy dnia NIE zmieniają stanu gry (to tło) — skutki mają tylko wydarzenia i decyzje.
 import { mediaKlubu, faktyKlubu, branzaRegionu } from "../generatorSwiata/fakty";
-import { narzKlubu, imieINazwisko } from "../odmiana";
+import { narzKlubu, imieINazwisko, dopOsoby } from "../odmiana";
 import { Los } from "../generatorSwiata/los";
 import { firmaLokalna } from "../generatorFinansow";
 import { profilPoza } from "../generatorTreningu/frekwencja";
@@ -225,7 +225,7 @@ const SZABLONY: Szablon[] = [
         `${duza(o.potocznie)} ${cz(o, "sprawdza", "sprawdza")} w Extranecie ważność badań — ${odm(los.int(1, 4), "zawodnikowi", "zawodnikom", "zawodnikom")} kończą się orzeczenia w tym miesiącu.`,
         `${duza(o.potocznie)} ${cz(o, "wysłał", "wysłała")} do ${c.poziom <= 3 ? "PZPN" : c.poziom <= 4 ? "ZPN" : "podokręgu"} ${los.z(["zgłoszenie nowego zawodnika", "listę zawodników uprawnionych do gry", "wniosek o zmianę godziny meczu", "potwierdzenie barw strojów na rundę", "dane kierownika ds. bezpieczeństwa"])}.`,
         `Pismo z ${c.poziom <= 4 ? "Wydziału Gier" : "podokręgu"}: ${los.z(["przypomnienie o opłacie za sędziów", "zmiana obsady delegata", "komunikat o weryfikacji wyników", "nowe wzory protokołów", "wezwanie do uzupełnienia licencji trenera", "zmiana godziny meczu", "kara za spóźnione zgłoszenie składu"])}. ${duza(o.potocznie)} ${los.z([cz(o, "odpisuje", "odpisuje") + " „w terminie, jak zawsze”", cz(o, "dzwoni", "dzwoni") + " do związku, żeby to wyjaśnić", cz(o, "drukuje", "drukuje") + " i przypina na tablicy", cz(o, "przekazał", "przekazała") + " sprawę prezesowi"])}.`,
-        z ? `Karta zawodnicza ${imieINazwisko(z)} — ${los.z(["brak zdjęcia w systemie", "trzeba potwierdzić zgodę rodziców (niepełnoletni)", "zaktualizować numer koszulki", "uzupełnić dane do ubezpieczenia"])}; ${o.potocznie} ${cz(o, "dzwoni", "dzwoni")} do zawodnika.` : "",
+        z ? `Karta zawodnicza ${dopOsoby(z)} — ${los.z(["brak zdjęcia w systemie", "trzeba potwierdzić zgodę rodziców (niepełnoletni)", "zaktualizować numer koszulki", "uzupełnić dane do ubezpieczenia"])}; ${o.potocznie} ${cz(o, "dzwoni", "dzwoni")} do zawodnika.` : "",
         `Zgody RODO od rodziców juniorów: brakuje ${odm(los.int(2, 9), "podpisu", "podpisów", "podpisów")} — ${o.potocznie} ${cz(o, "rozdaje", "rozdaje")} kartki po treningu.`,
       ].filter(Boolean));
       return { tekst: t, osoby: [o] };

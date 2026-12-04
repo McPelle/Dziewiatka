@@ -77,7 +77,7 @@ function Umowy({ s, odswiez, doOfert }: { s: StanGry; odswiez: () => void; doOfe
                   {sp ? <LogoMarki nazwa={sp.nazwa} rozmiar={30} /> : <View style={{ width: 30, height: 30, borderRadius: 6, borderWidth: 1, borderColor: K.linia, borderStyle: "dashed" }} />}
                   <View style={{ flex: 1 }}>
                     <Maly>{nazwaSponsora(typ)}{sp?.patron ? " · patron" : ""}{u ? ` · ${BRANZE[u.branza]?.nazwa ?? ""}` : ""}</Maly>
-                    {sp ? <Text style={st.tekst} numberOfLines={1}>{sp.nazwa} <Text style={st.maly}>· {sp.wartosc > 0 ? `${zl(sp.wartosc)}/sez.` : "barter"}</Text></Text>
+                    {sp ? <Text style={st.tekst} numberOfLines={2}>{sp.nazwa} <Text style={st.maly}>· {sp.wartosc > 0 ? `${zl(sp.wartosc)}/sez.` : "barter"}</Text></Text>
                       : blok ? <Maly>🔒 {blok}</Maly> : <Text style={{ color: K.czerwony, fontSize: 13 }}>wolne miejsce</Text>}
                     {u ? <Maly kolor={kolorSat(u.satysfakcja)}>Satysfakcja {Math.round(u.satysfakcja)}/100{u.zgloszenie?.stan === "oczekuje" ? " · strój w zgłoszeniu" : ""}{u.nieprzedluzy ? " · nie przedłuży" : ""}</Maly> : null}
                   </View>

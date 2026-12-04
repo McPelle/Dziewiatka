@@ -50,7 +50,7 @@ const sprawdz = (ok: boolean, opis: string, det?: unknown) => { if (!ok) bledy++
   sprawdz(!!sz?.mojKlub, "Lech w sezonie UEFA", sz?.mojKlub);
   if (RYWAL) { // dodatkowy rywal (np. Real Madryt) — klub-gość tak jak przed meczem
     const k = Object.keys(sz.uczestnicy).find((x) => sz.uczestnicy[x].nazwa === RYWAL);
-    if (k) { (gra as unknown as { klubGoscia: typeof gra.klubGoscia }).klubGoscia(s, sz, k); }
+    if (k) { await gra.wczytajKadre(k); (gra as unknown as { klubGoscia: typeof gra.klubGoscia }).klubGoscia(s, sz, k); }
   }
   const goscie = Object.entries(sz.goscie ?? {}).filter(([, id]) => s.kluby[id]);
   console.log(`dni do ${DO}, dni z meczem UEFA: ${mecze}, rywale-goście: ${goscie.map(([k]) => sz.uczestnicy[k]?.nazwa).join(", ")}`);

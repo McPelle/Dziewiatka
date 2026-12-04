@@ -1,0 +1,400 @@
+{
+ "etykieta": "oryg_po",
+ "data": "2026-12-04T05:33:45.535Z",
+ "klubow": 5498,
+ "ligi": 413,
+ "zBledem": 4,
+ "zrodlaBarw": {
+  "dane": 5438,
+  "generowane": 50,
+  "stroje": 10
+ },
+ "bledy": {
+  "E01_liczba_pole": 0,
+  "E02_role": 0,
+  "E03_podpis_zrodlo": 0,
+  "E04_dom_barwy": 3,
+  "E04r_dom_sezon": 14,
+  "E05_wyj_kontrast": 1,
+  "E05r_wyj_prawdziwe": 5,
+  "E05b_wyj_slaby": 3,
+  "E06_duplikat_pole": 0,
+  "E07_br_liczba": 0,
+  "E07b_br_podpis": 0,
+  "E08_br_pole": 0,
+  "E09_br_duplikat": 0,
+  "E10_br_sedzia": 0,
+  "E11_real_nadpisany": 0,
+  "E12_kapitan_nie_dom": 0,
+  "E13_sponsor_marka": 0,
+  "E14_barwy_brak": 50
+ },
+ "poSzczeblu": {
+  "1": {
+   "kluby": 18,
+   "zBledem": 0
+  },
+  "2": {
+   "kluby": 18,
+   "zBledem": 0
+  },
+  "3": {
+   "kluby": 18,
+   "zBledem": 0
+  },
+  "4": {
+   "kluby": 72,
+   "zBledem": 0
+  },
+  "5": {
+   "kluby": 275,
+   "zBledem": 2
+  },
+  "6": {
+   "kluby": 682,
+   "zBledem": 1
+  },
+  "7": {
+   "kluby": 1479,
+   "zBledem": 0
+  },
+  "8": {
+   "kluby": 2131,
+   "zBledem": 1
+  },
+  "9": {
+   "kluby": 774,
+   "zBledem": 0
+  },
+  "10": {
+   "kluby": 31,
+   "zBledem": 0
+  }
+ },
+ "mecze": {
+  "mecze": 70908,
+  "kolizjaGosc": 9,
+  "poleZlewa": 0,
+  "brPole": 516,
+  "brBr": 181,
+  "sedzia": 20,
+  "przyklady": [
+   "PKO BP Ekstraklasa: Górnik Zabrze – Legia Warszawa: BR/pole",
+   "PKO BP Ekstraklasa: Górnik Zabrze – GKS Katowice: BR/BR",
+   "PKO BP Ekstraklasa: Górnik Zabrze – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Legia Warszawa – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Wisła Kraków – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Pogoń Szczecin – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Pogoń Szczecin – Śląsk Wrocław: BR/pole",
+   "PKO BP Ekstraklasa: GKS Katowice – Pogoń Szczecin: sędzia",
+   "PKO BP Ekstraklasa: GKS Katowice – Wisła Płock: BR/pole",
+   "PKO BP Ekstraklasa: GKS Katowice – Radomiak Radom: BR/pole",
+   "PKO BP Ekstraklasa: GKS Katowice – Raków Częstochowa: BR/pole",
+   "PKO BP Ekstraklasa: Korona Kielce – Cracovia: BR/BR"
+  ]
+ },
+ "reprezentacje": {
+  "kraje": 211,
+  "bezWyjazdowego": 0,
+  "wyjZlewa": 3,
+  "brMniejNiz3": 0,
+  "brZlewa": 25,
+  "przyklady": [
+   "Nikaragua: wyjazdowy #ffffff zlewa się z domowym #ffffff",
+   "Anguilla: wyjazdowy #ffffff zlewa się z domowym #ffffff",
+   "Kamerun: wyjazdowy #ffffff zlewa się z domowym #ffffff"
+  ]
+ },
+ "klubyEuropejskie": {
+  "kluby": 232,
+  "zeStrojami": 232,
+  "bezWyjazdowego": 0,
+  "wyjZlewa": 9,
+  "podpisZrodlo": 0,
+  "przyklady": [
+   "ESP-real-betis: #349b5c vs #006838",
+   "NED-psv-eindhoven: #f10000 vs #fefefe",
+   "AUT-lask: #000000 vs #000000",
+   "GRE-olympiakos-piraeus: #ee0000 vs #fefae8",
+   "MLT-floriana: #007a20 vs #fefefe",
+   "TUR-besiktas: #ffffff vs #ffffff"
+  ]
+ },
+ "pulaSponsorowPodejrzane": [
+  "TatraSport",
+  "WawelGaz",
+  "PiastInvest",
+  "KoronaMedia",
+  "PiekarniaPiast",
+  "GazetaLok"
+ ],
+ "czasMs": 5952,
+ "przyklady": {
+  "E04r_dom_sezon": [
+   "Zagłębie Lubin (Małopolska, poz. 1): #d25a31/#111111 vs barwy #009639/#ffffff",
+   "Pogoń Siedlce (Małopolska, poz. 2): #028ede/#ffffff vs barwy #e40c0c/#ffffff",
+   "Podbeskidzie Bielsko-Biała (Małopolska, poz. 2): #e4e6e9/#1e4486 vs barwy #1e4486/#c8102e",
+   "Unia Skierniewice (Małopolska, poz. 2): #122bd0/#ffffff vs barwy #0c246c/#ffffff",
+   "Chrobry Głogów (Małopolska, poz. 2): #e86f1f/#302222 vs barwy #f0b323/#111111",
+   "Zawisza Bydgoszcz (Małopolska, poz. 3): #4b72bc/#0c0d17 vs barwy #0047ab/#ffffff"
+  ],
+  "E05b_wyj_slaby": [
+   "Pogoń Grodzisk Mazowiecki (Małopolska, poz. 2): #981b30 vs #3f3e42",
+   "Pogoń II Grodzisk Mazowiecki (Mazowieckie, poz. 7): #981b30 vs #3f3e42",
+   "Pogoń III Grodzisk Mazowiecki (Mazowieckie, poz. 9): #981b30 vs #3f3e42"
+  ],
+  "E05r_wyj_prawdziwe": [
+   "Stal Mielec (Małopolska, poz. 2): #f0f4fa vs #0047af",
+   "Kluczevia Stargard (Pomorskie, poz. 4): #0b2055 vs #f1b10c",
+   "Kluczevia II Stargard (Zachodniopomorskie, poz. 6): #0b2055 vs #f1b10c",
+   "Cuiavia Inowrocław (Kujawsko-Pomorskie, poz. 5): #0c6c3c vs #2e8a45",
+   "Cuiavia II Inowrocław (Kujawsko-Pomorskie, poz. 8): #0c6c3c vs #2e8a45"
+  ],
+  "E14_barwy_brak": [
+   "Pogoń II Skotniki (Małopolska, poz. 8): ",
+   "Kolejarz/Prokocim II Kraków (Małopolska, poz. 9): ",
+   "Hot Boys Wolbrom (Małopolska, poz. 9): ",
+   "Korona Beskidu Tylicz (Małopolska, poz. 8): ",
+   "Janosik Sieniawa (Małopolska, poz. 9): ",
+   "For Fun Lipnica Wielka (Małopolska, poz. 9): "
+  ],
+  "E05_wyj_kontrast": [
+   "Start Pruszcz (Kujawsko-Pomorskie, poz. 5): #151a1e vs #1e6e3a"
+  ],
+  "E04_dom_barwy": [
+   "Lech Rypin (Kujawsko-Pomorskie, poz. 5): #f2f2f4/#111111 vs barwy #0c9c3c/#f5e814",
+   "LKS Tworków (Śląskie, poz. 6): #0b6b4a/#ffffff vs barwy #008000/#ffd700",
+   "LKS II Tworków (Śląskie, poz. 8): #0b6b4a/#ffffff vs barwy #008000/#ffd700"
+  ]
+ },
+ "kluby": {
+  "Zagłębie Lubin": [
+   "E04r_dom_sezon: #d25a31/#111111 vs barwy #009639/#ffffff"
+  ],
+  "Pogoń Grodzisk Mazowiecki": [
+   "E05b_wyj_slaby: #981b30 vs #3f3e42"
+  ],
+  "Pogoń Siedlce": [
+   "E04r_dom_sezon: #028ede/#ffffff vs barwy #e40c0c/#ffffff"
+  ],
+  "Stal Mielec": [
+   "E05r_wyj_prawdziwe: #f0f4fa vs #0047af"
+  ],
+  "Podbeskidzie Bielsko-Biała": [
+   "E04r_dom_sezon: #e4e6e9/#1e4486 vs barwy #1e4486/#c8102e"
+  ],
+  "Unia Skierniewice": [
+   "E04r_dom_sezon: #122bd0/#ffffff vs barwy #0c246c/#ffffff"
+  ],
+  "Chrobry Głogów": [
+   "E04r_dom_sezon: #e86f1f/#302222 vs barwy #f0b323/#111111"
+  ],
+  "Zawisza Bydgoszcz": [
+   "E04r_dom_sezon: #4b72bc/#0c0d17 vs barwy #0047ab/#ffffff"
+  ],
+  "Podhale Nowy Targ": [
+   "E04r_dom_sezon: #e40024/#ffffff vs barwy #243c6c/#fccc0c"
+  ],
+  "Avia Świdnik": [
+   "E04r_dom_sezon: #2878c3/#fbf37c vs barwy #fce40c/#0c546c"
+  ],
+  "Pogoń II Skotniki": [
+   "E14_barwy_brak"
+  ],
+  "Podhale II Nowy Targ": [
+   "E04r_dom_sezon: #e40024/#ffffff vs barwy #243c6c/#fccc0c"
+  ],
+  "Kolejarz/Prokocim II Kraków": [
+   "E14_barwy_brak"
+  ],
+  "Hot Boys Wolbrom": [
+   "E14_barwy_brak"
+  ],
+  "Korona Beskidu Tylicz": [
+   "E14_barwy_brak"
+  ],
+  "Janosik Sieniawa": [
+   "E14_barwy_brak"
+  ],
+  "For Fun Lipnica Wielka": [
+   "E14_barwy_brak"
+  ],
+  "Topór Toporzysko": [
+   "E14_barwy_brak"
+  ],
+  "Szczyt Murzasichle": [
+   "E14_barwy_brak"
+  ],
+  "Tuchovia II Tuchów/Biała Lubaszowa": [
+   "E14_barwy_brak"
+  ],
+  "Kluczevia Stargard": [
+   "E05r_wyj_prawdziwe: #0b2055 vs #f1b10c"
+  ],
+  "Merchel Kolbudy": [
+   "E14_barwy_brak"
+  ],
+  "Kluczevia II Stargard": [
+   "E05r_wyj_prawdziwe: #0b2055 vs #f1b10c"
+  ],
+  "Victoria II/KS Skibno": [
+   "E14_barwy_brak"
+  ],
+  "Start Pruszcz": [
+   "E05_wyj_kontrast: #151a1e vs #1e6e3a"
+  ],
+  "Lech Rypin": [
+   "E04_dom_barwy: #f2f2f4/#111111 vs barwy #0c9c3c/#f5e814"
+  ],
+  "Cuiavia Inowrocław": [
+   "E05r_wyj_prawdziwe: #0c6c3c vs #2e8a45"
+  ],
+  "Cuiavia II Inowrocław": [
+   "E05r_wyj_prawdziwe: #0c6c3c vs #2e8a45"
+  ],
+  "JSS Toruń": [
+   "E14_barwy_brak"
+  ],
+  "Zagłębie II Lubin": [
+   "E04r_dom_sezon: #d25a31/#111111 vs barwy #009639/#ffffff"
+  ],
+  "Dąb II Przybyszów": [
+   "E14_barwy_brak"
+  ],
+  "LKS II Kadłub": [
+   "E14_barwy_brak"
+  ],
+  "Chrobry II Głogów": [
+   "E04r_dom_sezon: #e86f1f/#302222 vs barwy #f0b323/#111111"
+  ],
+  "Gmina II Miękinia": [
+   "E14_barwy_brak"
+  ],
+  "Podbeskidzie II Bielsko-Biała": [
+   "E04r_dom_sezon: #e4e6e9/#1e4486 vs barwy #1e4486/#c8102e"
+  ],
+  "LKS Tworków": [
+   "E04_dom_barwy: #0b6b4a/#ffffff vs barwy #008000/#ffd700"
+  ],
+  "Podbeskidzie III Bielsko-Biała": [
+   "E04r_dom_sezon: #e4e6e9/#1e4486 vs barwy #1e4486/#c8102e"
+  ],
+  "LKS II Tworków": [
+   "E04_dom_barwy: #0b6b4a/#ffffff vs barwy #008000/#ffd700"
+  ],
+  "Perełki Puławy": [
+   "E14_barwy_brak"
+  ],
+  "Pogoń II Siedlce": [
+   "E04r_dom_sezon: #028ede/#ffffff vs barwy #e40c0c/#ffffff"
+  ],
+  "Pogoń II Grodzisk Mazowiecki": [
+   "E05b_wyj_slaby: #981b30 vs #3f3e42"
+  ],
+  "Pogoń III Grodzisk Mazowiecki": [
+   "E05b_wyj_slaby: #981b30 vs #3f3e42"
+  ],
+  "Olimpia Boratyn": [
+   "E14_barwy_brak"
+  ],
+  "LKS Olszynka": [
+   "E14_barwy_brak"
+  ],
+  "Wiar Sierakośce": [
+   "E14_barwy_brak"
+  ],
+  "KS Pełnatycze": [
+   "E14_barwy_brak"
+  ],
+  "Pasja Krosno": [
+   "E14_barwy_brak"
+  ],
+  "GKS Trzebownisko/KS Stobierna II": [
+   "E14_barwy_brak"
+  ],
+  "GAS Baranów Sandomierski": [
+   "E14_barwy_brak"
+  ],
+  "Płomień Oleszno": [
+   "E14_barwy_brak"
+  ],
+  "Hubal Linów": [
+   "E14_barwy_brak"
+  ],
+  "Sparta Koniemłoty": [
+   "E14_barwy_brak"
+  ],
+  "Krajna Sławianowo": [
+   "E14_barwy_brak"
+  ],
+  "Huragan Jastrowie": [
+   "E14_barwy_brak"
+  ],
+  "Piast Zalesie": [
+   "E14_barwy_brak"
+  ],
+  "Kamile Dobrojewo": [
+   "E14_barwy_brak"
+  ],
+  "LKS Piotrowo": [
+   "E14_barwy_brak"
+  ],
+  "Huragan Podrzewie": [
+   "E14_barwy_brak"
+  ],
+  "Okoń Skrzynki": [
+   "E14_barwy_brak"
+  ],
+  "Poznańska 13 II Poznań": [
+   "E14_barwy_brak"
+  ],
+  "Skorpion Rożnowo": [
+   "E14_barwy_brak"
+  ],
+  "Talenty Poznań": [
+   "E14_barwy_brak"
+  ],
+  "Sparta Kluczewo": [
+   "E14_barwy_brak"
+  ],
+  "Karamba Czerwonak": [
+   "E14_barwy_brak"
+  ],
+  "Sueños Dorados Kórnik": [
+   "E14_barwy_brak"
+  ],
+  "Future Puszczykowo": [
+   "E14_barwy_brak"
+  ],
+  "Lampart Poznań": [
+   "E14_barwy_brak"
+  ],
+  "Leśnik Świętno": [
+   "E14_barwy_brak"
+  ],
+  "Lampart Gostyń": [
+   "E14_barwy_brak"
+  ],
+  "KS Dąbie": [
+   "E14_barwy_brak"
+  ],
+  "Igliczna Cisew": [
+   "E14_barwy_brak"
+  ],
+  "Unia Blizanów": [
+   "E14_barwy_brak"
+  ],
+  "KS Kamień": [
+   "E14_barwy_brak"
+  ],
+  "Błysk Daniszyn": [
+   "E14_barwy_brak"
+  ],
+  "LKS Gorzyce Małe": [
+   "E14_barwy_brak"
+  ],
+  "Rzemieślnik Mąkoszyce": [
+   "E14_barwy_brak"
+  ]
+ }
+}

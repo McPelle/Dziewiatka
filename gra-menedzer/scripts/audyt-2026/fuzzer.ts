@@ -69,6 +69,30 @@ const zbierzDzien = () => {
   for (const a of (s.prasa ?? []).slice(0, 5) as unknown as Record<string, unknown>[]) for (const v of Object.values(a)) zbierz(v, "prasa");
   for (const a of (s.social ?? []).slice(0, 8) as unknown as Record<string, unknown>[]) for (const v of Object.values(a)) zbierz(v, "social");
 };
+// Audyt 2026: z.mecze / z.gole liczą wszystkie rozgrywki — dzienne przyrosty w dniach bez meczu ligowego klubu
+// (puchary, sparingi) odkładamy osobno, żeby kontrola „mecze>kolejek” / „gole-zawodników>drużyny” porównywała tylko ligę.
+const pozaLiga: Record<string, { m: number; g: number }> = {};
+function meczeLigoweKlubow(s: StanGry): Record<string, number> {
+  const o: Record<string, number> = {};
+  for (const l of s.ligi) for (const kol of l.wyniki) for (const w of kol) { o[w.dom] = (o[w.dom] ?? 0) + 1; o[w.gosc] = (o[w.gosc] ?? 0) + 1; }
+  return o;
+}
+function migawka(s: StanGry) {
+  const z: Record<string, [string, number, number]> = {};
+  for (const l of s.ligi) for (const id of l.kluby) for (const zid of s.kluby[id]?.zawodnicy ?? []) { const x = s.zawodnicy[zid]; if (x) z[zid] = [id, x.mecze, x.gole]; }
+  return { lig: meczeLigoweKlubow(s), z };
+}
+function odejmijPuchary(s: StanGry, p: ReturnType<typeof migawka>) {
+  const lig = meczeLigoweKlubow(s);
+  for (const [zid, [klub, m, g]] of Object.entries(p.z)) {
+    const x = s.zawodnicy[zid]; if (!x) continue;
+    const dm = x.mecze - m, dg = x.gole - g; if (dm <= 0 && dg <= 0) continue;
+    const ligowe = (lig[klub] ?? 0) - (p.lig[klub] ?? 0);
+    const e = (pozaLiga[zid] ??= { m: 0, g: 0 });
+    // w dniu meczu ligowego klubu przyrost ponad jeden mecz (np. puchar tego samego dnia) też jest poza ligą
+    e.m += Math.max(0, dm - ligowe); if (ligowe <= 0) e.g += Math.max(0, dg);
+  }
+}
 const SEZ = Number(sez), DNI = Number(dniMax);
 let dni = 0;
 const stanySezonow: ReturnType<typeof realia>[] = [];
@@ -77,13 +101,16 @@ for (let i = 0; i < SEZ; i++) {
   let d = 0;
   while (!s.koniecSezonu && d < 520) {
     bot.dzien(s); for (const b of bot.bledy.splice(0)) wyjatki.push(`${b.akcja}: ${b.komunikat} @ ${b.stos?.split("\n")[1]?.trim()}`);
+    const przed = migawka(s);
     try { dalejDzien(s); } catch (e) { wyjatki.push(`dalejDzien: ${(e as Error).message} @ ${(e as Error).stack?.split("\n").slice(1, 3).join(" | ")}`); s.dzien = Math.min(6, (s.dzien ?? 0) + 1); if (wyjatki.length > 30) break; }
+    odejmijPuchary(s, przed);
     zbierzDzien(); d++; dni++;
     if (DNI && dni >= DNI) break;
   }
   stanySezonow.push(realia(s));
   spojnosc.push(...sprawdzSpojnosc(s));
   if (DNI && dni >= DNI) break;
+  for (const k of Object.keys(pozaLiga)) delete pozaLiga[k]; // nowy sezon zeruje z.mecze / z.gole
   try { bot.koniecSezonu(s); nowySezon(s); s = zapisZTekstu(JSON.stringify(s)); } catch (e) { wyjatki.push(`nowySezon/wczytanie: ${(e as Error).message} @ ${(e as Error).stack?.split("\n").slice(1, 3).join(" | ")}`); break; }
   zbierzDzien();
 }
@@ -122,7 +149,7 @@ function sprawdzSpojnosc(s: StanGry): string[] {
     for (const id of l.kluby) {
       const k = s.kluby[id]; if (!k) continue;
       let sumaGoli = 0;
-      for (const zid of k.zawodnicy) { const z = s.zawodnicy[zid]; if (!z) continue; sumaGoli += z.gole; if (z.mecze > rozegrane + 2) out.push(`mecze>kolejek: ${z.imie} ${z.nazwisko} (${k.nazwa}, ${l.nazwa}) ${z.mecze} meczów przy ${rozegrane} kolejkach`); if (z.gole < 0 || z.kartki < 0 || z.zawieszenie < 0) out.push(`ujemne: ${z.imie} ${z.nazwisko}`); if (z.poz === "BR" && z.gole > 3) out.push(`bramkarz-strzelec: ${z.imie} ${z.nazwisko} ${z.gole} goli`); }
+      for (const zid of k.zawodnicy) { const z0 = s.zawodnicy[zid]; if (!z0) continue; const pl = pozaLiga[zid]; const z = pl ? { ...z0, mecze: Math.max(0, z0.mecze - pl.m), gole: Math.max(0, z0.gole - pl.g) } : z0; sumaGoli += z.gole; if (z.mecze > rozegrane + 2) out.push(`mecze>kolejek: ${z.imie} ${z.nazwisko} (${k.nazwa}, ${l.nazwa}) ${z.mecze} meczów przy ${rozegrane} kolejkach`); if (z0.gole < 0 || z0.kartki < 0 || z0.zawieszenie < 0) out.push(`ujemne: ${z.imie} ${z.nazwisko}`); if (z.poz === "BR" && z.gole > 3) out.push(`bramkarz-strzelec: ${z.imie} ${z.nazwisko} ${z.gole} goli`); }
       const druzyna = golePerKlub[id] ?? 0;
       if (sumaGoli > druzyna + 3 && id === s.mojKlub) out.push(`gole-zawodników>drużyny: ${k.nazwa} (${l.nazwa}) zawodnicy ${sumaGoli}, drużyna ${druzyna}`);
     }

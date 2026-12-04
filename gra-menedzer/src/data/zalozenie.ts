@@ -2339,6 +2339,12 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Mazovia Mińsk Mazowiecki": 1925, // https://www.wikidata.org/wiki/Q141407460
   "WKS Rząśnik": 2006, // https://www.wikidata.org/wiki/Q126415128
   "Wikęd Luzino": 2004, // https://www.wikidata.org/wiki/Q141454794
+  "Iskra Iskrzyczyn": 1953, // http://www.90minut.pl/skarb.php?id_klub=3899&id_sezon=109
+  "Iskra Pszczyna": 1951, // http://www.90minut.pl/skarb.php?id_klub=131&id_sezon=109
+  "Nowy Sikornik Gliwice": 2024, // http://www.90minut.pl/skarb.php?id_klub=28127&id_sezon=109
+  "Sokół Zbrosławice": 2014, // http://www.90minut.pl/skarb.php?id_klub=18187&id_sezon=109
+  "Tęcza Zendek": 1973, // http://www.90minut.pl/skarb.php?id_klub=3737&id_sezon=109
+  "UKS Warszowice": 2010, // http://www.90minut.pl/skarb.php?id_klub=19980&id_sezon=109
 };
 
 /** Rok założenia klubu (jeśli znany). */

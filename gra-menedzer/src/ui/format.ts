@@ -4,7 +4,8 @@
 
 const MINUS = "−";
 
-const grupuj = (calk: string) => calk.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+// Audyt 2026: spacja niełamliwa (U+00A0) — kwota nie rozpada się na dwa wiersze („130 / 786 zł”) na wąskich ekranach
+const grupuj = (calk: string) => calk.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
 
 /** Liczba ze stałą liczbą miejsc po przecinku (zamiennik toFixed do wyświetlania): dec(2.44, 1) → „2,4”, dec(-0.5, 1) → „−0,5”. */
 export function dec(n: number, cyfry = 1): string {
@@ -21,7 +22,7 @@ export function liczba(n: number, maksFrac = 0): string {
 }
 
 /** Kwota w złotych, zaokrąglona do pełnych: zl(-1300) → „−1 300 zł”. */
-export const zl = (n: number) => `${liczba(Math.round(n))} zł`;
+export const zl = (n: number) => `${liczba(Math.round(n))}\u00a0zł`;
 
 /** Sezon w zapisie „2026/27”. */
 export const sezonTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;

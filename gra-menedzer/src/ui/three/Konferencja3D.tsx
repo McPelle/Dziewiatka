@@ -74,7 +74,9 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     const [k1] = barwyKlubu(klub.nazwa);
     // światło: miękkie studyjne + punktowe na stół
     scena.add(new THREE.HemisphereLight(0xffffff, 0x333333, 0.55));
-    const key = new THREE.SpotLight(0xfff1dd, 18, 30, 0.6, 0.5, 1.2); key.position.set(2, 7, 6); key.target.position.set(0, 1, 0); key.castShadow = true; scena.add(key, key.target);
+    const key = new THREE.SpotLight(0xfff1dd, 18, 30, 0.6, 0.5, 1.2); key.position.set(2, 7, 6); key.target.position.set(0, 1, 0); key.castShadow = true;
+    // cień bez „ząbków” na ciemnym garniturze (samocień skinned mesh = trądzik cieni): większa mapa, bias i normalBias, ciasny zakres
+    key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0008; key.shadow.normalBias = 0.035; key.shadow.camera.near = 3; key.shadow.camera.far = 16; scena.add(key, key.target);
     const fill = new THREE.DirectionalLight(0xcfe0ff, 0.35); fill.position.set(-5, 4, 4); scena.add(fill);
     // kontra zza ścianki sponsorów: obrys sylwetek przy stole (oświetlenie trójpunktowe konferencji prasowej)
     const kontra = new THREE.DirectionalLight(0xe8f0ff, 0.55); kontra.position.set(-2, 3.6, -3.5); kontra.target.position.set(0, 1.2, 0); scena.add(kontra, kontra.target);

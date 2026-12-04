@@ -21,6 +21,7 @@ GRA = os.path.abspath(os.path.join(TU, "..", ".."))
 OSOBY = os.path.join(TU, "cache", "osoby.json")
 WIKIDANE = os.path.join(TU, "cache", "wikidane.json")
 POTW = os.path.join(TU, "potwierdzone.json")
+TRAF = os.path.join(TU, "cache", "teksty_trafienia.json")
 RAPORT = os.path.join(TU, "cache", "raport.json")
 DOCEL = os.path.join(GRA, "src", "data", "cechyRealnych.ts")
 TWARZ = os.path.join(GRA, "src", "ui", "three", "twarzParametry.ts")
@@ -80,6 +81,13 @@ def main():
     for p in potw:
         potw_ix[(p["nazwa"], p.get("ur"))].append(p)
 
+    # pochodzenie z kategorii artykułów („… pochodzenia nigeryjskiego”, „… of Ghanaian descent”) — jawne, strukturalne
+    poch_kat = defaultdict(set)
+    if os.path.exists(TRAF):
+        for t in json.load(open(TRAF, encoding="utf-8")):
+            if t.get("cecha") == "pochodzenie" and t.get("wartosc"):
+                poch_kat[(t["nazwa"], t.get("ur"))].add(t["wartosc"])
+
     wpisy: dict[str, dict[str | None, dict]] = defaultdict(dict)  # klucz → ur → cechy
     zrodla = defaultdict(dict)  # (klucz, ur) → cecha → źródło (do raportu, nie do gry)
     stat = Counter()
@@ -122,10 +130,14 @@ def main():
                     z["oczy"] = f"wikidata {w['q']} P1340 ({x})"
             # pochodzenie: obywatelstwa i kraj w sporcie (miejsce urodzenia samo NIE wystarcza — emigracja, repatriacja)
             rk = region(o["kraj"], G)
-            poch = sorted({p for p in w.get("obywatelstwa", []) + w.get("krajSport", []) if p and p != o["kraj"] and region(p, G) not in ("EUROPA", rk)})
+            kand = set(w.get("obywatelstwa", []) + w.get("krajSport", [])) | poch_kat.get((o["nazwa"], ur), set())
+            # obywatelstwo dawnej metropolii (np. Portugalia u piłkarza z Gwinei Bissau, Francja u Senegalczyka) jest administracyjne,
+            # nie mówi o przodkach — dla narodowości z Afryki/Azji nie dokładamy krajów z Europy i Południa Europy/Ameryki
+            poch = sorted({p for p in kand if p and p != o["kraj"] and region(p, G) not in ("EUROPA", rk)
+                           and not (rk in ("AFRYKA", "AZJA") and region(p, G) == "POLUDNIE")})
             if poch:
                 c["pochodzenie"] = poch
-                z["pochodzenie"] = f"wikidata {w['q']} P27/P1532"
+                z["pochodzenie"] = f"wikidata {w['q']} P27/P1532 + kategorie artykułów: {sorted(poch_kat.get((o['nazwa'], ur), set()))}"
         for p in potw_ix.get((o["nazwa"], ur), []):
             c[p["cecha"]] = p["wartosc"]
             z[p["cecha"]] = f"tekst: {p.get('artykul', '')} — „{p.get('dowod', '')[:160]}”"

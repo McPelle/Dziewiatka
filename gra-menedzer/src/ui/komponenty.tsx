@@ -6,7 +6,10 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { animWejscie, CZCIONKA, K, KOLOR_POZ, plyta3D, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
-import { IkonaLubEmoji } from "./Ikona";
+import { Ikona, IkonaLubEmoji, IKONY } from "./Ikona";
+// Audyt 2026: Sekcja/PustyStan dostają też nazwy ikon („umowa”, „slupki”) — wcześniej IkonaLubEmoji wypisywał je jako goły tekst
+const IkonaSekcji = ({ znak, rozmiar, kolor }: { znak: string; rozmiar: number; kolor?: string }) =>
+  IKONY[znak] ? <Ikona nazwa={znak} rozmiar={rozmiar} kolor={kolor} /> : <IkonaLubEmoji znak={znak} rozmiar={rozmiar} kolor={kolor} />;
 
 /** Kolor oceny 1–100 w skali „jak w FM”: czerwień → pomarańcz → żółć → zieleń → turkus (elita). */
 export function kolorOceny(v: number): string {
@@ -91,8 +94,8 @@ export function Sekcja({ tytul, ikona, prawy, children, styl, akcent = M.akcent2
     <View style={[st.karta, { padding: 0, overflow: "hidden" }, animWejscie, styl]}>
       <View style={[st.wiersz, { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: "rgba(255,255,255,0.025)", gap: 8 }]}>
         <View style={{ width: 3, height: 16, borderRadius: 2, backgroundColor: akcent }} />
-        {ikona ? <IkonaLubEmoji znak={ikona} rozmiar={17} kolor={akcent} /> : null}
-        <Text style={{ flex: 1, color: "#dce8f5", fontSize: 12.5, fontWeight: "900", letterSpacing: 1.4, textTransform: "uppercase", fontFamily: CZCIONKA }} numberOfLines={1}>{tytul}</Text>
+        {ikona ? <IkonaSekcji znak={ikona} rozmiar={17} kolor={akcent} /> : null}
+        <Text style={{ flex: 1, color: "#dce8f5", fontSize: 12.5, fontWeight: "900", letterSpacing: 1.4, textTransform: "uppercase", fontFamily: CZCIONKA }} numberOfLines={2}>{tytul}</Text>
         {prawy}
       </View>
       <View style={bezOdstepu ? undefined : { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 12 }}>{children}</View>
@@ -115,7 +118,7 @@ export function SiatkaKafli({ kafle, kolumny = 3, styl }: { kafle: Kafel[]; kolu
         <View key={i} style={{ width: szer as unknown as number, padding: 4 }}>
           <View style={{ backgroundColor: "rgba(255,255,255,0.045)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", minHeight: 66, justifyContent: "center", ...plyta3D }}>
             <Text style={{ color: k.kolor ?? K.tekst, fontSize: rozmiarWartosci(`${k.ikona ? k.ikona + " " : ""}${k.wartosc}`, kolumny), fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1} adjustsFontSizeToFit>{k.ikona ? `${k.ikona} ` : ""}{k.wartosc}</Text>
-            <Text style={{ color: K.szary, fontSize: kolumny >= 4 ? 9.5 : 10.5, fontWeight: "800", letterSpacing: kolumny >= 4 ? 0.2 : 0.8, textTransform: "uppercase", marginTop: 3, textAlign: "center", fontFamily: CZCIONKA }} numberOfLines={1}>{k.etykieta}</Text>
+            <Text style={{ color: K.szary, fontSize: kolumny >= 4 ? 9.5 : 10.5, fontWeight: "800", letterSpacing: kolumny >= 4 ? 0.2 : 0.8, textTransform: "uppercase", marginTop: 3, textAlign: "center", fontFamily: CZCIONKA }} numberOfLines={2}>{k.etykieta}</Text>
             {k.pod ? <Text style={{ color: K.szary, fontSize: 11, marginTop: 1, fontFamily: CZCIONKA }} numberOfLines={1}>{k.pod}</Text> : null}
           </View>
         </View>
@@ -129,7 +132,7 @@ export function PustyStan({ ikona, tytul, podpowiedz, maly }: { ikona: string; t
   return (
     <View style={{ alignItems: "center", paddingVertical: maly ? 10 : 18, paddingHorizontal: 12, ...animWejscie }}>
       <View style={{ width: maly ? 40 : 52, height: maly ? 40 : 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: K.liniaMocna, marginBottom: 8 }}>
-        <IkonaLubEmoji znak={ikona} rozmiar={maly ? 20 : 26} kolor="#b9c8da" />
+        <IkonaSekcji znak={ikona} rozmiar={maly ? 20 : 26} kolor="#b9c8da" />
       </View>
       <Text style={{ color: K.tekst, fontSize: 14, fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA }}>{tytul}</Text>
       {podpowiedz ? <Text style={{ color: K.szary, fontSize: 12.5, textAlign: "center", marginTop: 3, lineHeight: 17, fontFamily: CZCIONKA }}>{podpowiedz}</Text> : null}
@@ -145,7 +148,7 @@ export function WierszKarta({ lewy, tytul, meta, prawy, onPress, wyrozniony, prz
     <>
       {lewy ? <View style={{ marginRight: 10 }}>{lewy}</View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={1}>{tytul}</Text>
+        <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={2}>{tytul}</Text>
         {meta ? <Text style={{ color: K.szary, fontSize: 12.5, marginTop: 2, fontFamily: CZCIONKA }} numberOfLines={linie}>{meta}</Text> : null}
       </View>
       {prawy ? <View style={{ marginLeft: 8, alignItems: "flex-end" }}>{prawy}</View> : null}
