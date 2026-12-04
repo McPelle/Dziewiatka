@@ -9,7 +9,8 @@ import { budowaOsoby } from "../../../src/engine/budowa";
 import { budowaRealna } from "../../../src/data/budowaRealna";
 import { dnaOsoby } from "../../../src/engine/dna";
 import { ustawCechyRealne } from "../../../src/data/cechyRealnych";
-import { cechyRealne } from "../../../src/ui/three/twarzParametry";
+import { cechyRealne, parametryTwarzy, type OsobaTwarzy } from "../../../src/ui/three/twarzParametry";
+import { kolorSkory3D, kolorWlosow3D, lysyModel } from "../../../src/ui/three/twarzModelu";
 
 export async function start() {
   const par = new URLSearchParams(location.search);
@@ -40,8 +41,11 @@ export async function start() {
     const budowa = budowaOsoby({ wzrost: br?.w ?? (wz || undefined), waga: br?.k, dna, id }, poz === "BR" ? "bramkarz" : "zawodnik", { pozycja: poz });
     const wiek = 2026 - +(data.slice(-4) || 2000);
     const rola = poz === "BR" ? "bramkarz" as const : "zawodnik" as const;
+    // jak w grze (zawodnik3d.wyglad3D): skóra, włosy i łysina modelu z tych samych parametrów co portret
+    const twarzOs: OsobaTwarzy = { dna, seed: imie + nazwisko, wiek, kraj: kraj || "Polska", rola };
+    const pt = parametryTwarzy(twarzOs), hex = (c: THREE.Color) => "#" + c.getHexString(THREE.SRGBColorSpace);
     const p = stworzPostac({ budowa, dna, rola, osoba: id, koszulka: "#d71920", dodatek: "#ffffff", spodenki: "#ffffff", getry: "#d71920", nr: 2 + i, seed: i * 17 + 3, model: true,
-      twarzOs: { dna, seed: imie + nazwisko, wiek, kraj: kraj || "Polska", rola } });
+      twarzOs, skora: hex(kolorSkory3D(pt)), wlosy: hex(kolorWlosow3D(pt)), lysy: lysyModel(pt), styl: [0, 1, 2, 3, 4, 2, 2, 2][pt.fryzura] ?? 0, zarost: pt.zarost >= 2 && pt.zarost <= 4 });
     p.g.position.set(x0 + i * odst, 0, 0); scena.add(p.g); postacie.push(p);
   });
   for (let k = 0; k < 20; k++) { for (const p of postacie) animuj(p, 0, 1 / 30); renderer.render(scena, cam()); await new Promise((r) => setTimeout(r, 20)); }

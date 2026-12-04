@@ -56,6 +56,12 @@ def main():
         k = m90.karta(oc[0][1], C) or {}
         b = k.get("barwy", "")
         kol, slowa = bz.kolory_z(b)
+        if not kol and REZ.search(n):  # rezerwy: karta pierwszego zespołu (ten sam klub)
+            pierwsza = REZ.sub("", n.replace("II/KS", "KS")).strip()
+            op = sorted(((m90.podob(pierwsza, t), i, t) for i, t in d.items() if not REZ.search(t)), reverse=True)
+            if op and op[0][0] >= 0.55 and not (len(op) > 1 and op[1][0] == op[0][0]):
+                k = m90.karta(op[0][1], C) or {}; b = k.get("barwy", ""); kol, slowa = bz.kolory_z(b)
+                if kol: oc = [op[0]]
         if not kol: braki.append((n, f"karta bez barw ({oc[0][2]})")); continue
         wynik[n] = {"barwy": bz.para(kol), "slowa": slowa[:80], "strona": f"90minut.pl: {oc[0][2]} — {k.get('url')}",
                     **({"uwaga": "nazwa różna: " + " ".join(miasto)} if miasto else {})}

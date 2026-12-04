@@ -18,6 +18,7 @@ import { kluczHerbu } from "../Herb";
 import { animuj, emocja, grajPoze, skretGlowy, stworzPostac, type Postac } from "./zawodnik3d";
 import { ladujModele, modeleGotowe, przyczep, WYS_BLATU, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
+import { telefonTeraz } from "./realizm3d/profilLod";
 import { zwolnijWidok } from "./sprzatanie";
 
 export function uriObrazka(src: unknown): string | undefined {
@@ -122,7 +123,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     // dziennikarze (rzędy krzeseł), aparaty, kamery TV na statywach
     const dzienn: { p: Postac; aparat: THREE.Mesh }[] = [];
     // telefon (iPhone/Android, iPadOS po ekranie dotykowym): mniej dziennikarzy i limit 30 kl./s
-    const telefon = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent ?? "") || (/Macintosh/.test(navigator.userAgent ?? "") && (navigator.maxTouchPoints ?? 0) > 1);
+    const telefon = telefonTeraz();
     const ubrania = ["#3b4a63", "#5a4636", "#2f2f2f", "#6b7a8a", "#7a2a2a", "#44553a", "#8a7a5a"];
     const ilu = lekka ? 8 : telefon ? 10 : 14;
     for (let i = 0; i < ilu; i++) {

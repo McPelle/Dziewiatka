@@ -127,6 +127,15 @@ for (const [prof, opcje] of Object.entries(PROFILE)) {
   await klik(KLUB); await ekran("start_kariery", () => klik("Wybierz ›"));
   await p.waitForTimeout(6000); await klik("Pomiń samouczek");
   for (const z of ["Klub", "Skład", "Tabela", "Mecze", "Transfery", "Więcej"]) await ekran(`zakladka_${z.toLowerCase()}`, () => klik(z, true));
+  // każdy ekran z Centrum klubu (zakładka Więcej): kafle odczytywane z DOM, wejście → audyt → powrót do zakładki
+  const LIMIT = +arg("--limit-ekranow", "40");
+  await klik("Więcej", true); await p.waitForTimeout(1500);
+  const kafle = await p.evaluate(() => [...document.querySelectorAll('[role="button"],[tabindex="0"]')].map((e) => (e.innerText || "").split("\n").map((x) => x.trim()).filter(Boolean)[0])
+    .filter((t) => t && t.length > 2 && t.length < 28 && !/^(Menu|Nowa|Klub|Skład|Tabela|Mecze|Transfery|Więcej)$/.test(t) && !/zapis/i.test(t)));
+  for (const t of [...new Set(kafle)].slice(0, LIMIT)) {
+    await klik("Więcej", true); await p.waitForTimeout(800);
+    await ekran(`wiecej_${t.toLowerCase().replace(/[^a-ząćęłńóśźż0-9]+/g, "_").slice(0, 24)}`, () => klik(t, true));
+  }
   await klik("Klub", true); await ekran("dalej_dzien", () => klik("Dalej"));
   await ctx.close();
 }

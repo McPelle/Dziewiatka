@@ -7,10 +7,25 @@ G = os.environ.get("GRA") or os.path.abspath(os.path.join(os.path.dirname(os.pat
 sys.path.insert(0, os.path.join(G, "scripts", "stadiony"))
 import siec, analiza, koduj  # noqa: E402
 
+
+
+def zawiera_srodek(p):
+    """Wielokąt obejmuje środek boiska (0, 0)? — obrys całego kompleksu / budynek-pierścień wokół murawy. Plan otoczenia gry
+    odrzuca budynki z wierzchołkiem w strefie stadionu, a taki obrys ma wszystkie wierzchołki poza nią i stanąłby na murawie."""
+    w = False
+    for i in range(len(p)):
+        (x1, z1), (x2, z2) = p[i], p[i - 1]
+        if (z1 > 0) != (z2 > 0) and 0 < (x2 - x1) * (0 - z1) / (z2 - z1) + x1:
+            w = not w
+    return w
+
+
 wej = json.load(open(sys.argv[1]))  # [{id, nazwa, lat, lon}]
 wyj_p = os.path.join(B, "osm_euro.json")
 wyn = json.load(open(wyj_p)) if os.path.exists(wyj_p) else {}
-limit = time.time() + 60 * float(sys.argv[2] if len(sys.argv) > 2 else 60)
+for x in (sys.argv[sys.argv.index("--ponow") + 1].split(",") if "--ponow" in sys.argv else []):
+    wyn.pop(x, None)  # ponowne pobranie wskazanych klubów
+limit = time.time() + 60 * float(sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else 60)
 for i, k in enumerate(wej):
     if k["id"] in wyn or time.time() > limit:
         continue
@@ -21,6 +36,7 @@ for i, k in enumerate(wej):
         a = analiza.analiza_stadionu(k["lat"], k["lon"], m, None) or {}
         osm_id = (a.get("boisko") or {}).get("osm")
         out = analiza.otoczenie({"nazwa": k["id"], "poziom": 1}, k["lat"], k["lon"], osm_id, m)
+        out["b"] = [b for b in out["b"] if not zawiera_srodek(b["p"])]
         wyn[k["id"]] = {"ot": base64.b64encode(koduj.koduj(out)).decode(), "uklad": a, "budynki": len(out["b"]), "drzewa": len(out["drz"])}
         siec.log("ok", i, k["id"], "budynki", len(out["b"]), "boisko", bool(out["boisko"]))
     except Exception as e:  # pojedynczy klub nie zatrzymuje całości
