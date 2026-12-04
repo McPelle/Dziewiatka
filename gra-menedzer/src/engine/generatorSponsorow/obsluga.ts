@@ -47,7 +47,7 @@ export function celSatysfakcji(s: StanGry, sp: Sponsor): { cel: number; skladnik
   sk.push(["forma", Math.round(Math.max(-10, Math.min(10, (st.flagi.forma ?? 0) * 2)))]);
   const frek = st.frekwencja.mecze ? st.frekwencja.suma / st.frekwencja.mecze : 0;
   if (frek && k.pojemnosc) sk.push(["frekwencja", Math.round((frek / k.pojemnosc - 0.5) * 16)]);
-  sk.push(["nastroje kibiców", Math.round(((s.zaufanieKibicow ?? 60) - 60) / 5)]);
+  sk.push(["nastroje kibiców", Math.max(-8, Math.round(((s.zaufanieKibicow ?? 60) - 60) / 6))]);
   if (centralny(sz)) sk.push(["transmisje TV", sz === "ekstraklasa" ? 6 : 3]);
   const r = realizacja(s, sp);
   const miesiac = Math.max(1, Math.min(10, Math.round((st.flagi.miesiacSezonu ?? 1))));
@@ -59,7 +59,7 @@ export function celSatysfakcji(s: StanGry, sp: Sponsor): { cel: number; skladnik
   const lata = s.sezon - u.odSezonu; if (lata >= 3) sk.push(["lata współpracy", Math.min(6, lata)]);
   if (BRANZE[u.branza]?.kod === "samorzad") sk.push(["urząd (dotacja)", 5]);
   const roi = st.flagi[`roi:${u.id}`]; if (roi != null) sk.push(["ekwiwalent reklamowy", Math.round(Math.max(-6, Math.min(6, (roi - 1) * 5)))]);
-  const cel = Math.max(5, Math.min(98, 55 + sk.reduce((a, x) => a + x[1], 0)));
+  const cel = Math.max(5, Math.min(98, 58 + sk.reduce((a, x) => a + x[1], 0)));
   return { cel, skladniki: sk };
 }
 
@@ -93,7 +93,7 @@ export function miesiacObslugi(s: StanGry, klucz: string): void {
     const social = posty * ZASIEG_POSTA[sz];
     const ekw = Math.round(widzowie * w * CPM.stadion / 1000 * 3 + tv * w * CPM.tv / 1000 * 15 + social * CPM.social / 1000);
     const kwotaM = (sp.wartosc + (u.barter?.wartoscRoczna ?? 0)) / 10;
-    st.flagi[`roi:${u.id}`] = kwotaM > 0 ? Math.round(ekw / kwotaM * 100) / 100 : 2;
+    if (widzowie + meczeTv > 0) st.flagi[`roi:${u.id}`] = kwotaM > 0 ? Math.round(ekw / kwotaM * 100) / 100 : 2; // przerwa zimowa nie psuje oceny
     pozycje.push({ nazwa: sp.nazwa, typ: sp.typ, ekwiwalent: ekw, kwota: Math.round(kwotaM), widzowieStadion: widzowie, widzowieTv: Math.round(tv), zasiegSocial: social, satysfakcja: Math.round(u.satysfakcja) });
   }
   if (pozycje.length) { st.raporty.unshift({ klucz, sezon: s.sezon, pozycje }); if (st.raporty.length > 24) st.raporty.length = 24; }

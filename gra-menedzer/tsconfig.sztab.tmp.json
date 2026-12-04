@@ -1,1 +1,0 @@
-{ "extends": "./tsconfig.json", "include": ["src/engine/generatorSztabu/index.ts"], "exclude": ["node_modules","scripts","dist"] }

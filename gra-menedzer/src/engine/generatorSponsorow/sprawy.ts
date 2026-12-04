@@ -162,7 +162,10 @@ export function tydzienSpraw(s: StanGry): void {
   const cd = (kod: string, dni: number) => (st.flagi[`cd:${kod}`] ?? -999) <= d - dni;
   const zrob = (kod: string, dni: number, p: number, f: () => boolean) => { if (cd(kod, dni) && los.szansa(p) && f()) { st.flagi[`cd:${kod}`] = d; return true; } return false; };
   // sponsor zagrożony odejściem
-  for (const sp of aktywniS(s)) { const u = umowaS(s, sp); if (u.satysfakcja < 25 && (st.flagi[`zag:${u.id}`] ?? -999) <= d - 60) { st.flagi[`zag:${u.id}`] = d; sprawaZagrozony(s, sp); return; } }
+  if (cd("zagrozony", 30)) for (const sp of aktywniS(s).sort((a, b) => b.wartosc - a.wartosc)) {
+    const u = umowaS(s, sp); if (sp.wartosc <= 0 || u.wielkosc === "mikro" || u.nieprzedluzy || u.branza === "samorzad") continue;
+    if (u.satysfakcja < 25 && (st.flagi[`zag:${u.id}`] ?? -999) <= d - 120) { st.flagi[`zag:${u.id}`] = d; st.flagi["cd:zagrozony"] = d; sprawaZagrozony(s, sp); return; }
+  }
   if (zrob("sklad", 120, 0.05, () => sprawaSklad(s))) return;
   if (zrob("konkurencja", 90, 0.06, () => sprawaKonkurencja(s))) return;
   if (zrob("jubileusz", 300, 0.04, () => sprawaJubileusz(s))) return;

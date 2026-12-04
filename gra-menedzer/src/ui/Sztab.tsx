@@ -23,6 +23,7 @@ import { budowaPracownika } from "../engine/budowaGra";
 import { potwierdz } from "./okna";
 import { sezonTxt } from "./format";
 import { imieINazwisko } from "../engine/odmiana";
+import { PersonelKlubu } from "./sztab/PersonelKlubu";
 
 const info = (t: string) => { if (typeof window !== "undefined" && window.alert) window.alert(t); };
 
@@ -155,6 +156,9 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                 </View>
               );
             })}
+
+            <Text style={[st.naglowek, { marginTop: 12 }]}>Cały sztab i personel klubu</Text>
+            <PersonelKlubu s={s} odswiez={odswiez} onRozmowa={setRozmowa} />
 
             <Text style={[st.naglowek, { marginTop: 12 }]}>Licencja i języki</Text>
             {/* licencja trenerska UEFA */}
