@@ -1166,7 +1166,7 @@ export function zagrajKolejke(s: StanGry) {
       const incLive = moj && s.meczLive?.koniec ? s.meczLive.incydenty : undefined;
       if (moj) { const bus = wyjazdBusem(s, dom); if (bus) wiadomosc(s, bus); } // wyjazd PRZED meczem: zmęczenie podróżą liczy się w meczu (generatorZywegoSwiata/podroz)
       const dD = druz(dom, gosc), dG = druz(gosc, dom); // mecze tła: model meczu na żywo (engine/silnikSymulacja — ustawienie „silnik tła”), inaczej szybki model kolejki
-      const w = (moj ? null : meczTlaModelemNaZywo(s, liga === mojaL, dD, dG, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * atutGosci, derby: !!derbyNazwa })) ?? zagrajMecz(s, dD, dG, moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje, kompakt: !moj && liga === mojaL });
+      const w = (moj ? null : meczTlaModelemNaZywo(s, liga === mojaL, dD, dG, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * atutGosci, derby: !!derbyNazwa })) ?? zagrajMecz(s, dD, dG, moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje, kompakt: !moj });
       if (!moj) { const prz = przerwanieMeczu(liga.poziom, w.gd, w.gg); if (prz) { w.gd = prz.gd; w.gg = prz.gg; w.walkower = true; } } // rzadko: mecz przerwany (modelWyniku)
       if (moj) {
         poMeczu(s, w, derbyNazwa ?? null);
