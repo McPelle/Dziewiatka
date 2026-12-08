@@ -33,7 +33,8 @@ function czesci(): Czesc[] {
 }
 
 let _geo: THREE.BufferGeometry | null = null;
-/** Wspólna geometria kibica (pozy w atrybutach: position = siedzi, aP1/aN1 = stoi, aP2/aN2 = ręce w górze, aCz = część:
+/** Wspólna geometria kibica (pozy w atrybutach: position = siedzi, aP1/aN1 = stoi, aP2/aN2 = ręce w górze, aCz = część —
+ *  spakowane z aLok w jeden atrybut aCzL (x = część, yz = aLok; limit 16 atrybutów wierzchołka na iOS/Androidzie/SwiftShaderze):
  *  0 szyja, 1 ramię, 1.1 przedramię, 1.25 tułów, 2 nogi i biodra, 3 buty, 4 głowa, 5 dłonie; aLok = położenie w części −0,5..0,5 — szalik, pasy). */
 export function geometriaKibica3D(): THREE.BufferGeometry {
   if (_geo) return _geo;
@@ -43,14 +44,15 @@ export function geometriaKibica3D(): THREE.BufferGeometry {
     const pozy = [0, 1, 2].map((k) => {
       const g = c.geo(); if (k === 0) { g.computeBoundingBox(); const bb = g.boundingBox!, ps = g.getAttribute("position"), lok = new Float32Array(ps.count * 2);
         for (let i = 0; i < ps.count; i++) { lok[i * 2] = (ps.getX(i) - bb.min.x) / Math.max(1e-6, bb.max.x - bb.min.x) - 0.5; lok[i * 2 + 1] = (ps.getY(i) - bb.min.y) / Math.max(1e-6, bb.max.y - bb.min.y) - 0.5; }
-        g.setAttribute("aLok", new THREE.BufferAttribute(lok, 2)); }
+        const czl = new Float32Array(ps.count * 3); for (let i = 0; i < ps.count; i++) { czl[i * 3] = c.cz; czl[i * 3 + 1] = lok[i * 2]; czl[i * 3 + 2] = lok[i * 2 + 1]; }
+        g.setAttribute("aCzL", new THREE.BufferAttribute(czl, 3)); }
       const [x, y, z] = c.pozy[k]; const o = c.obr?.[k] ?? [0, 0, 0]; // indeksowane (pudełka: 24 wierzchołki, głowa: sfera)
       q.setFromEuler(e.set(o[0], o[1], o[2])); m.compose(new THREE.Vector3(x * SK, y * SK + PODLOGA, z * SK), q, skala); g.applyMatrix4(m); return g;
     });
     const g = pozy[0]; const n = g.getAttribute("position").count;
     g.setAttribute("aP1", pozy[1].getAttribute("position").clone()); g.setAttribute("aN1", pozy[1].getAttribute("normal").clone());
     g.setAttribute("aP2", pozy[2].getAttribute("position").clone()); g.setAttribute("aN2", pozy[2].getAttribute("normal").clone());
-    g.setAttribute("aCz", new THREE.BufferAttribute(new Float32Array(n).fill(c.cz), 1));
+    void n;
     g.deleteAttribute("uv");
     czesciGeo.push(g);
   }
@@ -90,13 +92,17 @@ export function materialKibica3D(U: Record<string, { value: number }>, barwy: Re
     const un = Object.keys(U).map((k) => `uniform float ${k};`).join(" ");
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", `#include <common>
-attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aP1; attribute vec3 aN1; attribute vec3 aP2; attribute vec3 aN2; attribute float aCz; attribute vec3 aKurtka; attribute vec2 aLok;
+// limit 16 atrybutów wierzchołka (iPhone, część Androidów, SwiftShader): position, normal, instanceMatrix ×4, instanceColor,
+// aPG (próg + sektor gości), aDna, aP1, aN1, aP2, aN2, aCzL (część + położenie w części), aKurtka = 15
+attribute vec2 aPG; attribute vec4 aDna; attribute vec3 aP1; attribute vec3 aN1; attribute vec3 aP2; attribute vec3 aN2; attribute vec3 aCzL; attribute vec3 aKurtka;
+#define aProg aPG.x
+#define aGosc aPG.y
 ${un} uniform float uLod; varying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;`)
       .replace("#include <beginnormal_vertex>", `${GLSL_RUCH}
 // ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
 float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) + vLat, 0.0, 1.0);
 vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
-vCz = aCz; vNl = objectNormal; vMlyn = mlyn; vKurtka = aKurtka; vLok = aLok;`)
+vCz = aCzL.x; vNl = objectNormal; vMlyn = mlyn; vKurtka = aKurtka; vLok = aCzL.yz;`)
       .replace("#include <begin_vertex>", `vec3 transformed = mix(mix(position, aP1, wstal), aP2, rece * wstal);
 vYl = transformed.y;
 transformed.x += kol * (transformed.y + 0.5);

@@ -65,7 +65,7 @@ export function doklejSezon(korzen: THREE.Object3D, p: PlanPogodySwiatla): void 
     const mesh = o as THREE.Mesh; const m = mesh.material as THREE.Material | THREE.Material[] | undefined;
     if (!m || Array.isArray(m) || (o as THREE.Points).isPoints || (o as THREE.Line).isLine) return;
     const g = mesh.geometry as THREE.BufferGeometry | undefined;
-    if (g?.getAttribute?.("aKafel") || g?.getAttribute?.("aCz")) return; // kibice: czapki i kurtki przez U_UBIOR
+    if (g?.getAttribute?.("aKafel") || g?.getAttribute?.("aCzL")) return; // kibice: czapki i kurtki przez U_UBIOR
     // krzesełka bywają instancjami — też bieleją (puste sektory pod śniegiem); własne siatki studia pomijamy
     if ((s.szronTrybun > 0 || s.sniegTrybun > 0) && !/Studia$/.test(o.name)) doklejSzron(m);
   });

@@ -33,7 +33,7 @@ export function wpisDlaRozgrywek(r0: Partial<Pick<Rozgrywki, "repr" | "skrot" | 
   switch (repr) {
     case "towarzyski": return /FIFA Series/i.test(`${sk} ${r.nazwa ?? ""}`) ? PO_KLUCZU["fifa:seria"] : PO_KLUCZU["fifa:tow"];
     case "ligaNarodow": return PO_KLUCZU[wariant === "obronca" ? "uefa:lnO" : "uefa:ln"];
-    case "ligaNarodowFinaly": return PO_KLUCZU[wariant === "obronca" ? "uefa:lnO" : "uefa:lnF"];
+    case "ligaNarodowFinaly": return PO_KLUCZU["uefa:lnF"]; // obrońca w finałach: złota odznaka z wstęgą FINALS · HOLDER (wariant)
     case "eliminacjeME": return PO_KLUCZU["uefa:eq"];
     case "turniejME": case "turniej": return PO_KLUCZU["uefa:euro"];
     case "eliminacjeMS": return /interkont|międzykont/i.test(`${sk} ${r.nazwa ?? ""}`) ? PO_KLUCZU["fifa:ic"] : uefa ? PO_KLUCZU["uefa:eqMs"] : PO_KLUCZU["fifa:elMs"];
@@ -74,8 +74,10 @@ export function uzupelnijNaszywkiReprezentacji(s: StanLuzny, r: Rozgrywki, w: { 
   for (let i = 0; i < out.length; i++) {
     const n = out[i], e = n.emblemat;
     if (e.typ !== "odznaka" || !ODZNAKI_REPR.has(e.wzor) || (e as { klucz?: string }).klucz) continue;
-    const wp = WZOR_KLUCZ[e.wzor] ? PO_KLUCZU[WZOR_KLUCZ[e.wzor]!] : wpisDlaRozgrywek(r, e.wariant);
-    const rok = e.rok ?? r.rok ?? rokEdycji(wp.cykl, dzien, wp.typ === "eliminacje");
+    // odznaka innych rozgrywek niż mecz (np. zwycięzca LN pod odznaką el. MŚ) — wpis z wzoru odznaki, nie z meczu
+    const inna = (e.wzor === "ln" || e.wzor === "lnFinaly") && r.repr !== "ligaNarodow" && r.repr !== "ligaNarodowFinaly";
+    const wp = WZOR_KLUCZ[e.wzor] ? PO_KLUCZU[WZOR_KLUCZ[e.wzor]!] : inna ? wpisDlaRozgrywek({ repr: "ligaNarodow" }, e.wariant) : wpisDlaRozgrywek(r, e.wariant);
+    const rok = e.rok ?? (inna ? undefined : r.rok) ?? rokEdycji(wp.cykl, dzien, wp.typ === "eliminacje");
     const gosp = WZOR_KLUCZ[e.wzor] ? [] : gospodarzeR(wp, rok, s as never);
     out[i] = { ...n, emblemat: { ...e, rok, klucz: wp.klucz, gosp, kat: katR(r.kat) } as Odznaka };
   }

@@ -203,7 +203,7 @@ function rysujLn(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
     t += `<path d="${d}" fill="${k}" stroke="#10182a" stroke-width="1.1" stroke-linejoin="round"/>`;
   }
   let h = 80;
-  const wstega = e.wariant === "obronca" ? "TITLE HOLDER" : e.wariant === "finaly" ? "FINALS" : "";
+  const wstega = e.wariant === "obronca" ? (r.typ === "finaly" ? "FINALS · HOLDER" : "TITLE HOLDER") : e.wariant === "finaly" ? "FINALS" : "";
   if (wstega) { const kw = zloto ? "#1d1f24" : "#0b1d4f"; t += `<path d="M4,80 H96 L90,89 L96,98 H4 L10,89 Z" fill="${kw}" stroke="#ffffff" stroke-width="1.4"/>` + napis(50, 93.5, wstega, 9, zloto ? "#f3d98a" : "#ffffff", { maxW: 74, ls: 0.8 }); h = 100; }
   if (tryb === "logo") { t += napis(50, h + 14, "UEFA NATIONS LEAGUE", 9.5, "#ffffff", { obw: "#0b1d4f", sw: 2.6, maxW: 98 }) + (e.rok ? napis(50, h + 28, `${e.rok - 1}/${String(e.rok).slice(2)}`, 9, "#13a3e0", { obw: "#0b1d4f", sw: 2.4 }) : "") + (nazwyLinia(e) ? napis(50, h + 41, `FINALS · ${nazwyLinia(e)}`, 8, "#ffffff", { obw: "#0b1d4f", sw: 2, maxW: 98 }) : ""); h += nazwyLinia(e) ? 46 : 32; }
   return svg(100, h, t);
@@ -215,7 +215,7 @@ function rysujEq(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
     `<path d="M50,68 C40,60 32,52 32,42 C32,36 36,32 41,32 C45,32 48,35 50,39 C52,35 55,32 59,32 C64,32 68,36 68,42 C68,52 60,60 50,68 Z" fill="#ffffff"/>`;
   // naszywka: pod sercem cel kampanii (EURO / WORLD CUP + rok) — w grze odróżnia eliminacje EURO od eliminacji MŚ (prawdziwa
   // odznaka European Qualifiers jest wspólna; wstęga z celem to konwencja gry)
-  if (tryb === "naszywka") return e.cel ? svg(100, 122, t + napis(50, 112, e.cel, 10.5, "#ffffff", { obw: "#0b1d4f", sw: 3, maxW: 96 })) : svg(100, 110, t);
+  if (tryb === "naszywka") return e.cel ? svg(100, 124, t + napis(50, 118, e.cel, 10, "#ffffff", { obw: "#0b1d4f", sw: 3, maxW: 96 })) : svg(100, 110, t);
   t += napis(50, 124, "EUROPEAN QUALIFIERS", 9.5, "#ffffff", { obw: "#0b1d4f", sw: 2.6, maxW: 98 }) + (e.cel ? napis(50, 138, e.cel, 9, "#13a3e0", { obw: "#0b1d4f", sw: 2.4, maxW: 98 }) : "");
   return svg(100, 144, t);
 }

@@ -33,9 +33,13 @@ fs.writeFileSync(H + "/index.html", '<html><head><meta charset="utf-8"><meta nam
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const { PROFILE } = await import("../../studio-meczu/urzadzenia.mjs");
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const wyniki = [];
+const wyniki = []; let bledyShaderow = 0;
+// STRAŻNIK ATRYBUTÓW: MAX_VERTEX_ATTRIBS = 16 na iPhonie, w wielu Androidach i w SwiftShaderze — każdy program sceny musi
+// się zlinkować i mieć ≤ 16 slotów atrybutów (mat4 = 4 sloty, mat3 = 3); „Shader Error” w konsoli = błąd.
+const LIMIT_ATR = 16;
 for (const k of kluby) {
   const ctx = await b.newContext({ ...PROFILE.iphone.kontekst, deviceScaleFactor: 2 }); const p = await ctx.newPage();
+  const konsola = []; p.on("console", (m) => { if (/Shader Error|VALIDATE_STATUS|Too many attributes/i.test(m.text())) konsola.push(m.text().slice(0, 300)); });
   await p.goto("file://" + H + "/index.html#" + new URLSearchParams(Object.entries({ ...k, ...(MECZ ? { mecz: 1, lekka: process.argv.includes("--lekka") ? 1 : 0 } : {}), ...Object.fromEntries(new URLSearchParams(arg("--hash", ""))) }).map(([a, v]) => [a, String(v)])).toString());
   try { await p.waitForFunction((m) => window.__dzScena3D && (m || window.__dzZwiedzanie) || window.__dzAwaria3D, MECZ, { timeout: 120000 }); } catch { console.log("brak sceny", k.klub); await ctx.close(); continue; }
   await p.waitForTimeout(4000);
@@ -57,6 +61,14 @@ for (const k of kluby) {
     { const el = await p.$("canvas"); if (el) await el.screenshot({ path: path.join(WY, `${k.klub.replace(/[^\p{L}\p{N}]+/gu, "_")}__${u}.png`), timeout: 120000 }).catch(() => {}); }
     wiersz.ujecia[u] = await p.evaluate(() => { const { scena, cam, renderer } = window.__dzScena3D; const inf = renderer.info; const a = inf.autoReset; inf.autoReset = false; inf.reset(); renderer.render(scena, cam); const r = { trojkaty: inf.render.triangles, wywolania: inf.render.calls }; inf.autoReset = a; return r; });
   }
+  const atr = await p.evaluate((LIM) => { const { renderer } = window.__dzScena3D, gl = renderer.getContext(), zle = [];
+    for (const pr of renderer.info.programs) { const prog = pr.program; let sloty = 0; const n = gl.getProgramParameter(prog, gl.ACTIVE_ATTRIBUTES), nazwy = [];
+      for (let i = 0; i < n; i++) { const a = gl.getActiveAttrib(prog, i); const s = a.type === gl.FLOAT_MAT4 ? 4 : a.type === gl.FLOAT_MAT3 ? 3 : a.type === gl.FLOAT_MAT2 ? 2 : 1; sloty += s * a.size; nazwy.push(a.name); }
+      const ok = gl.getProgramParameter(prog, gl.LINK_STATUS);
+      if (!ok || sloty > LIM) zle.push(`${pr.name || pr.cacheKey.slice(-40)}: ${sloty} slotów${ok ? "" : ", NIE ZLINKOWANY"} (${nazwy.join(",")})`); }
+    return { programy: renderer.info.programs.length, maksGl: gl.getParameter(gl.MAX_VERTEX_ATTRIBS), zle }; }, LIMIT_ATR);
+  wiersz.atrybuty = { ...atr, konsola };
+  if (atr.zle.length || konsola.length) { bledyShaderow++; console.log(`  BŁĄD SHADERÓW ${k.klub}:`, [...atr.zle, ...konsola].join(" | ")); }
   const suma = Object.values(statyczne).reduce((a, b) => a + b, 0), tryb = Object.entries(statyczne).filter(([n]) => n.startsWith("trybuna")).reduce((a, [, v]) => a + v, 0);
   wiersz.suma = suma; wiersz.trybuny = tryb; wyniki.push(wiersz);
   console.log(`${k.klub.padEnd(26)} poj ${String(k.poj).padStart(6)} | scena ${String(suma).padStart(8)} | trybuny ${String(tryb).padStart(7)} | kibice ${String((statyczne.kibice ?? 0) + (statyczne.kibice3d ?? 0)).padStart(7)} | klatka ` + UJ.map((u) => `${u} ${wiersz.ujecia[u].trojkaty}/${wiersz.ujecia[u].wywolania}`).join("  "));
@@ -64,3 +76,4 @@ for (const k of kluby) {
   await ctx.close();
 }
 await b.close();
+if (bledyShaderow) { console.log(`BŁĘDY SHADERÓW (limit ${LIMIT_ATR} atrybutów / Shader Error): ${bledyShaderow} klub(ów)`); process.exit(1); }
