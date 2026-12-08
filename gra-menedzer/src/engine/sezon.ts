@@ -3195,7 +3195,7 @@ function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
   for (const z of usun) {
     k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
     zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
-    z.klubId = null;
+    z.klubId = null; z.klauzula = undefined; // koniec umowy = koniec klauzuli odstępnego
     // Amatorzy (IV liga i niżej) zwolnieni z klubu często kończą z piłką (praca, rodzina) zamiast schodzić klasę niżej —
     // bez tego odpływ „w dół” kumulował się w najniższych klasach (inflacja OVR, laboratorium silnika).
     const porzuca = k.poziom >= KALIBRACJA.porzucenieAmatorow.odPoziomu && szansa(KALIBRACJA.porzucenieAmatorow.szansa);
@@ -3230,7 +3230,7 @@ function uzupelnijKadreAI(s: StanGry, k: Klub) {
     if (idx >= 0) {
       const z = s.zawodnicy[s.wolni[idx]]; s.wolni.splice(idx, 1);
       zapiszTransfer(s, z, ostatniKlub(z), k.nazwa, "wolny");
-      z.klubId = k.id; k.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, k.poziom); przejscieDoKlubu(s, z, k.nazwa);
+      z.klubId = k.id; k.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, k.poziom); przejscieDoKlubu(s, z, k.nazwa); z.klauzula = undefined; // nowa umowa (wolny) — bez starej klauzuli
       z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
       nadajNumerNowemu(s, k, z);
     } else {
@@ -3282,7 +3282,7 @@ export function rynekAI(s: StanGry, skala = 1) {
     if (idx < 0) continue;
     const z = s.zawodnicy[s.wolni[idx]]; s.wolni.splice(idx, 1);
     zapiszTransfer(s, z, ostatniKlub(z), buyer.nazwa, "wolny");
-    z.klubId = buyer.id; buyer.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, buyer.poziom); przejscieDoKlubu(s, z, buyer.nazwa);
+    z.klubId = buyer.id; buyer.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, buyer.poziom); przejscieDoKlubu(s, z, buyer.nazwa); z.klauzula = undefined; // nowa umowa (wolny) — bez starej klauzuli
     z.kontraktTyp = kontraktTyp(buyer.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(buyer.poziom, false, z.wiek), z.wiek);
     nadajNumerNowemu(s, buyer, z);
   }

@@ -1,0 +1,202 @@
+#!/usr/bin/env node
+// AUDYT PRZEWIJANIA CAŁEJ GRY (Playwright, profile iPhone 390×844 i Pixel 7 412×915, dotyk).
+//   node scripts/przewijanie/tester.mjs [--katalog <szybki build>] [--zapis <zapis.json>] [--profile iphone,android] [--wyjscie <katalog>]
+//        [--tylko klub,sklad,…|wiecej|arkusze|profile|menu] [--bez-podzakladek]
+// Build: bash scripts/studio-grafiki/szybki.sh <katalog>   Zapis: npx tsx scripts/przewijanie/zapis.ts <zapis.json>
+// Wchodzi w: 6 zakładek kariery, każdy wpis „Więcej” (inline i okna), podzakładki każdego ekranu (role="tab" i rzędy chipów,
+// do 2 poziomów), arkusze (Przewiń…, Zapisz jako…), profil zawodnika i klubu, kartę meczu, reprezentacje, akademię, stadion,
+// trening, ekrany menu (Szybki mecz, Wyzwania, Wczytaj, Nowa kariera). Na każdym ekranie wykrywacz.mjs + gest dotyku
+// (CDP synthesizeScrollGesture) i kółko myszy. Wynik: <wyjście>/wynik.json, raport.txt, zrzuty ekranów z problemami
+// (<profil>__<ekran>.png) i zrzut sklepu (Towar) przewiniętego do końca. Kod wyjścia 1, gdy są nieprzewijalne ekrany.
+import { createRequire } from "node:module";
+import fs from "node:fs"; import http from "node:http"; import path from "node:path";
+import { PROFILE, kontekstProfilu, wybierzProfile } from "../studio-grafiki/profile.mjs";
+import { wykryj, znajdzPodzakladki } from "./wykrywacz.mjs";
+const require = createRequire(import.meta.url);
+let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
+const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : d; };
+const KATALOG = path.resolve(arg("--katalog", path.join(SCR, "przewijanie", "build")));
+const WY = path.resolve(arg("--wyjscie", path.join(SCR, "przewijanie", "wynik"))); fs.mkdirSync(WY, { recursive: true });
+const PLIK_ZAPISU = arg("--zapis", path.join(SCR, "przewijanie", "zapis.json"));
+const PROF = wybierzProfile(arg("--profile"), ["iphone", "android"]);
+const TYLKO = arg("--tylko") ? arg("--tylko").split(",") : null;
+const PODZAKL = !process.argv.includes("--bez-podzakladek");
+const chce = (grupa) => !TYLKO || TYLKO.includes(grupa);
+// strefa paska „home” iPhone'a (Chromium nie emuluje env(safe-area-inset-bottom)) — treść okien nie może kończyć się pod nim
+const STREFA = { iphone: 34, "iphone-se": 0, "iphone-max": 34, ipad: 20, "ipad-poziom": 20 };
+// napisy przycisków, których NIE klikamy przy szukaniu podzakładek (zmieniają stan gry albo wychodzą z ekranu)
+const ZAKAZ = "^(‹|←|✕|×|Dalej|Menu|Nowa|Zapisz|Sprzedaj|Kup|Zwolnij|Usuń|Graj|Rozpocznij|Podpisz|Przyjmij|Odrzuć|Zatrudnij|Wyślij|Złóż|Zamów|Akceptuj|Wycofaj|Anuluj|Rozwiąż|Przedłuż|Wczytaj|Eksport|Import|Kopiuj|Wklej|Odejdź|Zakończ|Potwierdź|Zgłoś|Opłać|Zarejestruj|Zrób|Wstecz|Zamknij|Pomiń|OK|Rozumiem|Przewiń|Wypożycz|Negocjuj|Oferta|Złóż ofertę|Obserwuj|Zagraj|Symuluj|Zasymuluj|Losuj|Nagraj|Odtwórz|Stop|Pobierz|Udostępnij|Zbuduj|Rozbuduj|Wynajmij|Ustaw|Włącz|Wyłącz|Resetuj|Przywróć|Kontynuuj|Zacznij|Start|Wybierz|Dodaj|\\+|−|-|⚡|💾|▶|⏩|⏸|🔊|🔇|🎙)";
+const WPISY_WIECEJ = ["Trening", "Akademia", "Sztab", "Stroje", "Album kart", "Zdjęcia drużyny", "Finanse", "Muzyka", "Głosy", "Historia transferów", "Życie klubu", "Sprawy związkowe", "Sponsorzy", "Murawa", "Sklep kibica", "Dziennik kariery", "Muzeum klubu", "Mój klub", "Kariera trenera", "Puchar", "Przepisy i regulaminy", "Reprezentacje", "Wszystkie ligi", "Encyklopedia", "Licencje i autorzy zdjęć"];
+
+function serwuj(k) {
+  const typy = { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".glb": "model/gltf-binary", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".ttf": "font/ttf", ".wasm": "application/wasm", ".svg": "image/svg+xml" };
+  const srv = http.createServer((q, r) => { let p = decodeURIComponent((q.url ?? "/").split("?")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(k, p);
+    if (!f.startsWith(k) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, { "content-type": typy[path.extname(f).toLowerCase()] ?? "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
+  return new Promise((ok) => srv.listen(0, "127.0.0.1", () => ok({ url: `http://127.0.0.1:${srv.address().port}/`, zamknij: () => srv.close() })));
+}
+const zapis = fs.readFileSync(PLIK_ZAPISU, "utf8");
+const stan = JSON.parse(zapis);
+const mojKlub = stan.kluby[stan.mojKlub];
+const zawodnik = stan.zawodnicy?.[mojKlub.zawodnicy?.[0]] ?? null;
+const innyKlub = Object.values(stan.kluby).find((k) => k.poziom === mojKlub.poziom && k.id !== mojKlub.id);
+const serwer = await serwuj(KATALOG);
+const uruchom = () => chromium.launch({ args: ["--disable-dev-shm-usage", "--js-flags=--max-old-space-size=2048"] });
+const wynik = { katalog: KATALOG, czas: new Date().toISOString(), profile: {} };
+
+for (const prof of PROF) {
+  const b = await uruchom();
+  const ctx = await b.newContext({ ...kontekstProfilu(prof), locale: "pl-PL", timezoneId: "Europe/Warsaw", serviceWorkers: "block" });
+  await ctx.addInitScript(() => { try { localStorage.setItem("dz_samouczek", "1"); localStorage.setItem("dz_3d", "0"); localStorage.setItem("dz_animDnia", "0"); localStorage.setItem("dz_lekka", "1"); } catch {} });
+  const p = await ctx.newPage(); const bledy = [];
+  p.on("pageerror", (e) => bledy.push(e.message.slice(0, 200))); p.on("dialog", (d) => d.accept().catch(() => {}));
+  p.on("crash", () => bledy.push("awaria karty"));
+  const cdp = await ctx.newCDPSession(p);
+  const ekrany = []; const widziane = new Set();
+  wynik.profile[prof] = { opis: PROFILE[prof].opis, ekrany, bledy };
+  const czekaj = (ms) => p.waitForTimeout(ms);
+  const tekst = () => p.evaluate(() => document.body.innerText).catch(() => "");
+  const okien = () => p.evaluate(() => [...document.querySelectorAll('[aria-modal="true"]')].filter((e) => e.getBoundingClientRect().height > 50).length).catch(() => 0);
+  const zamknijNakladki = async () => {
+    for (let i = 0; i < 5; i++) {
+      const n = p.getByText(/^(Pomiń samouczek|Rozumiem|Zaczynamy!|Odmów dalszych odpowiedzi.*)$/).last();
+      if (!(await n.isVisible().catch(() => false))) return; await n.click({ timeout: 2000 }).catch(() => {}); await czekaj(300);
+    }
+  };
+  const klikTekst = async (t, { ostatni = false, timeout = 8000 } = {}) => {
+    const re = t instanceof RegExp ? t : new RegExp(`^${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
+    const l = ostatni ? p.getByText(re).last() : p.getByText(re).first();
+    await l.waitFor({ state: "attached", timeout }); await l.evaluate((e) => e.scrollIntoView({ block: "center" })).catch(() => {});
+    await l.click({ timeout, force: true }); await czekaj(700);
+  };
+  const zakladka = async (z) => { await zamknijNakladki(); await klikTekst(z, { ostatni: true }); await czekaj(500); };
+  const escAz = async () => { for (let i = 0; i < 5 && (await okien()) > 0; i++) { await p.keyboard.press("Escape").catch(() => {}); await czekaj(500); } };
+  const doHubu = async () => {
+    await escAz();
+    for (let i = 0; i < 3; i++) {
+      await zakladka("Więcej").catch(() => {});
+      if (/Centrum klubu/.test(await tekst())) return true;
+      await p.keyboard.press("Escape").catch(() => {}); await czekaj(600);
+    }
+    return /Centrum klubu/.test(await tekst());
+  };
+
+  // ——— pomiar jednego ekranu: wykrywacz + gest dotyku + kółko myszy ———
+  const audyt = async (nazwa) => {
+    await czekaj(900);
+    let w; try { w = await p.evaluate(wykryj, { strefaDomu: STREFA[prof] ?? 0 }); } catch (e) { ekrany.push({ nazwa, blad: String(e.message).slice(0, 160) }); return; }
+    const sygn = `${nazwa}|${w.naglowek.join("/")}`; if (widziane.has(sygn)) return; widziane.add(sygn);
+    const gesty = {};
+    if (w.gest && w.gest.max > 8) {
+      const odl = Math.max(60, Math.min(320, w.gest.zakres * 0.6));
+      const pozycja = () => p.evaluate(() => document.querySelector('[data-prz-ostatni="kontener"]')?.scrollTop ?? -1);
+      const zeruj = () => p.evaluate(() => { const k = document.querySelector('[data-prz-ostatni="kontener"]'); if (k) k.scrollTop = 0; });
+      await zeruj(); const t0 = await pozycja();
+      await cdp.send("Input.synthesizeScrollGesture", { x: w.gest.x, y: w.gest.y, yDistance: -odl, xDistance: 0, gestureSourceType: "touch", speed: 900, preventFling: false }).catch(() => {});
+      await czekaj(450); gesty.dotyk = Math.round((await pozycja()) - t0);
+      await zeruj(); await p.mouse.move(w.gest.x, w.gest.y); await p.mouse.wheel(0, 300); await czekaj(450); gesty.kolko = Math.round((await pozycja()) - t0);
+      await zeruj();
+      if (gesty.dotyk < 5) w.problemy.push({ rodzaj: "gest dotyku zablokowany", przesuniecie: gesty.dotyk, punkt: [w.gest.x, w.gest.y] });
+      if (gesty.kolko < 5) w.problemy.push({ rodzaj: "kółko zablokowane", przesuniecie: gesty.kolko });
+    }
+    const e = { nazwa, okno: w.okno, granica: w.granica, liscie: w.liscie, przewijanych: w.przewijanych, gesty, ostatni: w.ostatni, problemy: w.problemy };
+    if (w.problemy.length) { const f = `${prof}__${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 70)}.png`; await p.screenshot({ path: path.join(WY, f) }).catch(() => {}); e.zrzut = f; }
+    ekrany.push(e);
+    console.log(`${prof} ${w.problemy.length ? "✘" : "✓"} ${nazwa}${w.problemy.length ? " — " + w.problemy.map((x) => x.rodzaj + (x.przyklady ? ` [${x.przyklady.join(" | ")}]` : x.opis ? ` [${x.opis} dół ${x.dol}/${x.granica}${x.zaslania ? ", zasłania: " + x.zaslania : ""}]` : "")).join("; ") : ""}`);
+  };
+  // ——— podzakładki (rzędy tabów/chipów), rekurencyjnie do 2 poziomów; okna otwarte przez chip też audytujemy ———
+  const podzakladki = async (nazwa, poziom = 1, znane = new Set()) => {
+    if (!PODZAKL || poziom > 2) return;
+    const rzedy = await p.evaluate(znajdzPodzakladki, { zakaz: ZAKAZ }).catch(() => []);
+    for (const rzad of rzedy) {
+      const klucz = rzad.join("|"); if (znane.has(klucz)) continue; znane.add(klucz);
+      for (const et of rzad.slice(0, 10)) {
+        const okna0 = await okien();
+        const pkt = await p.evaluate(({ et, rzad }) => {
+          const okna = [...document.querySelectorAll('[aria-modal="true"]')].filter((e) => e.getBoundingClientRect().height > 50);
+          const war = okna[okna.length - 1] || document.getElementById("root");
+          const el = [...war.querySelectorAll('[tabindex="0"],[role="tab"]')].filter((e) => (e.textContent || "").replace(/\s+/g, " ").trim() === et && !e.querySelector('[tabindex="0"]'))
+            .find((e) => rzad.every((t) => [...e.parentElement.children].some((s) => (s.textContent || "").replace(/\s+/g, " ").trim() === t)));
+          if (!el) return null; el.scrollIntoView({ block: "nearest", inline: "center" }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }, { et, rzad }).catch(() => null);
+        if (!pkt) continue;
+        await p.mouse.click(pkt.x, pkt.y).catch(() => {}); await czekaj(800);
+        const sub = `${nazwa} › ${et}`;
+        if ((await okien()) > okna0) { await audyt(`${sub} (okno)`); await p.keyboard.press("Escape").catch(() => {}); await czekaj(500); continue; }
+        await audyt(sub);
+        await podzakladki(sub, poziom + 1, znane);
+      }
+    }
+  };
+  const ekran = async (nazwa, idz) => { try { await idz(); await zamknijNakladki(); await audyt(nazwa); await podzakladki(nazwa); } catch (e) { ekrany.push({ nazwa, blad: String(e.message).split("\n")[0].slice(0, 160) }); console.log(`${prof} ? ${nazwa} — ${String(e.message).split("\n")[0].slice(0, 120)}`); } };
+
+  try {
+    await p.goto(serwer.url, { timeout: 120000 });
+    for (let i = 0; i < 90 && !/Nowa kariera/.test(await tekst()); i++) await czekaj(1000);
+    await p.evaluate((t) => new Promise((ok, zle) => { const r = indexedDB.open("dziewiatka", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onerror = () => zle(r.error);
+      r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"); tx.objectStore("kv").put(t, "menedzer-zapis-1"); tx.oncomplete = () => ok(); tx.onerror = () => zle(tx.error); }; }), zapis);
+    await p.reload({ timeout: 120000 });
+    for (let i = 0; i < 90 && !/Kontynuuj/.test(await tekst()); i++) await czekaj(1000);
+    if (chce("menu")) {
+      await ekran("Menu główne", async () => {});
+      for (const [n, przycisk] of [["Szybki mecz", /^Szybki mecz/], ["Wyzwania", /^Wyzwania/], ["Wczytaj grę", /^Wczytaj grę/], ["Nowa kariera", /^Nowa kariera/]]) {
+        await ekran(`Menu › ${n}`, async () => { await klikTekst(przycisk, { ostatni: true }); await czekaj(1500); });
+        await p.keyboard.press("Escape").catch(() => {}); await czekaj(1200);
+        for (let i = 0; i < 30 && !/Kontynuuj/.test(await tekst()); i++) await czekaj(500);
+      }
+    }
+    await klikTekst(/^Kontynuuj karierę/, { timeout: 60000 }); await p.getByText(/^Więcej$/).last().waitFor({ timeout: 120000 }); await czekaj(2500); await zamknijNakladki();
+    // ——— zakładki ———
+    for (const z of ["Klub", "Skład", "Tabela", "Mecze", "Transfery", "Więcej"]) if (chce("zakladki") || chce(z)) await ekran(`Zakładka ${z}`, async () => { await escAz(); await zakladka(z); await czekaj(800); });
+    // ——— arkusze ———
+    if (chce("arkusze")) {
+      await ekran("Arkusz Przewiń kalendarz", async () => { await escAz(); await zakladka("Klub"); await klikTekst(/^⏩ Przewiń…$/); });
+      await escAz();
+      await ekran("Okno Zapisz jako…", async () => { await doHubu(); await klikTekst(/^💾 Zapisz jako…$/); });
+      await escAz();
+    }
+    // ——— profile, karta meczu ———
+    if (chce("profile")) {
+      if (zawodnik) { await ekran(`Profil zawodnika (${zawodnik.nazwisko})`, async () => { await escAz(); await zakladka("Skład"); await klikTekst(new RegExp(`${zawodnik.nazwisko}`)); await czekaj(1200); }); await escAz(); }
+      if (innyKlub) { await ekran(`Profil klubu (${innyKlub.nazwa})`, async () => { await escAz(); await zakladka("Tabela"); await klikTekst(new RegExp(`^${innyKlub.nazwa}$`)); await czekaj(1500); }); await escAz(); }
+      await ekran("Karta meczu", async () => {
+        await escAz(); await zakladka("Mecze");
+        const pkt = await p.evaluate(() => { const e = [...document.querySelectorAll("#root div")].filter((x) => x.childElementCount === 0 && /^\d{1,2}\s*[:–-]\s*\d{1,2}$/.test((x.textContent || "").trim()) && x.getBoundingClientRect().top > 0 && x.getBoundingClientRect().top < innerHeight - 120)[0]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+        if (!pkt) throw new Error("brak rozegranego meczu na liście"); await p.mouse.click(pkt.x, pkt.y); await czekaj(1500);
+      });
+      await escAz();
+    }
+    // ——— każdy wpis „Więcej” ———
+    if (chce("wiecej")) for (const n of WPISY_WIECEJ) {
+      await ekran(`Więcej › ${n}`, async () => { if (!(await doHubu())) throw new Error("nie wrócono do Centrum klubu"); await klikTekst(n); await czekaj(2200); });
+      if (n === "Sklep kibica") { // zrzut zgłoszenia gracza: Towar przewinięty do końca
+        try {
+          const pkt = await p.evaluate(() => { const e = [...document.querySelectorAll('[role="tab"]')].find((x) => x.textContent.trim() === "Towar"); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+          if (pkt) { await p.mouse.click(pkt.x, pkt.y); await czekaj(1000);
+            await p.evaluate(() => { const s = [...document.querySelectorAll("#root div")].filter((e) => { const c = getComputedStyle(e); return (c.overflowY === "auto" || c.overflowY === "scroll") && e.scrollHeight > e.clientHeight + 1; }).sort((a, b) => b.clientHeight - a.clientHeight)[0]; if (s) s.scrollTop = s.scrollHeight; });
+            await czekaj(700); await p.screenshot({ path: path.join(WY, `${prof}_sklep_towar_koniec.png`) }); }
+        } catch {}
+      }
+      await escAz();
+    }
+  } catch (e) { bledy.push(`przebieg: ${String(e.message).split("\n")[0].slice(0, 200)}`); console.log(prof, "przebieg przerwany:", e.message.split("\n")[0]); await p.screenshot({ path: path.join(WY, `${prof}__przerwany.png`) }).catch(() => {}); }
+  await ctx.close().catch(() => {}); await b.close().catch(() => {});
+  fs.writeFileSync(path.join(WY, "wynik.json"), JSON.stringify(wynik, null, 1));
+}
+serwer.zamknij();
+
+// ——— raport ———
+let raport = `AUDYT PRZEWIJANIA — ${wynik.czas}\nbuild: ${KATALOG}\n`; let zle = 0, wszystkie = 0, nieprzew = 0;
+for (const [prof, w] of Object.entries(wynik.profile)) {
+  const z = w.ekrany.filter((e) => e.problemy?.length); const b = w.ekrany.filter((e) => e.blad);
+  const np = w.ekrany.filter((e) => e.problemy?.some((x) => x.rodzaj === "nieprzewijalny" || x.rodzaj === "gest dotyku zablokowany")).length;
+  wszystkie += w.ekrany.length; zle += z.length; nieprzew += np;
+  raport += `\n== ${prof} (${w.opis}): ekranów ${w.ekrany.length}, z problemami ${z.length} (nieprzewijalnych ${np}), nie otwarto ${b.length}, błędy JS ${w.bledy.length}\n`;
+  for (const e of z) raport += `  ✘ ${e.nazwa}: ${e.problemy.map((x) => `${x.rodzaj}${x.przyklady ? ` [${x.przyklady.join(" | ")}]` : x.opis ? ` [${x.opis}: dół ${x.dol} > ${x.granica}${x.zaslania ? `, zasłania „${x.zaslania}”` : ""}]` : ""}`).join("; ")}\n`;
+  for (const e of b) raport += `  ? ${e.nazwa}: ${e.blad}\n`;
+  for (const t of w.bledy.slice(0, 10)) raport += `  ! ${t}\n`;
+}
+raport += `\nRAZEM: ekranów ${wszystkie}, z problemami ${zle}, NIEPRZEWIJALNYCH ${nieprzew}\n`;
+fs.writeFileSync(path.join(WY, "raport.txt"), raport); console.log("\n" + raport + `\nWynik: ${WY}`);
+process.exit(nieprzew || zle ? 1 : 0);

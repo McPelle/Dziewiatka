@@ -191,8 +191,8 @@ for (const pr of WSZ) {
   const plikArk = path.join(WY, `arkusz_${pr}.html`);
   fs.writeFileSync(plikArk, `<!doctype html><meta charset="utf-8"><style>body{font:12px system-ui;background:#0b1018;color:#e8edf3;margin:10px;width:max-content}h2{margin:4px 0 8px}.siatka{display:grid;grid-template-columns:repeat(3,auto);gap:10px}.k{background:#121a26;padding:6px;border-radius:8px}h3{margin:2px 0 4px;font-size:13px}img{display:block;border:1px solid #334;max-width:${PRZED ? 380 : 560}px;object-fit:contain}small{color:#9fb0c4;display:block;max-width:${PRZED ? 760 : 560}px}.z{color:#ff6b6b}.brak{width:120px;display:flex;align-items:center;justify-content:center;color:#556}.para{display:flex;gap:4px}.para b{font-size:10px;color:#9fb0c4}</style>
 <h2>${esc(pr)} — ${esc(PROFILE[pr].opis)}${PRZED ? " · przed | po" : ""}</h2><div class=siatka>${kom}</div>`);
-  await pa.goto(`file://${plikArk}`, { waitUntil: "load" });
-  await pa.screenshot({ path: path.join(WY, `arkusz_${pr}.png`), fullPage: true });
+  try { await pa.goto(`file://${plikArk}`, { waitUntil: "load" }); await pa.screenshot({ path: path.join(WY, `arkusz_${pr}.png`), fullPage: true }); }
+  catch (e) { console.log(`arkusz ${pr}: ${String(e.message).split("\n")[0]} (HTML: ${plikArk})`); }
 }
 await ark.close(); await b.close(); serwer.zamknij();
 console.log(`\nRaport: ${path.join(WY, "raport.html")}\nArkusze: ${path.join(WY, "arkusz_<profil>.png")}`);

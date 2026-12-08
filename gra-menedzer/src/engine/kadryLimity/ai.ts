@@ -111,7 +111,7 @@ function rozwiaz(s: StanGry, z: Zawodnik, k: Klub): number {
   k.kasa -= odpr;
   k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
   zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
-  z.klubId = null; z.kontraktDo = s.sezon; z.wystawiony = undefined;
+  z.klubId = null; z.kontraktDo = s.sezon; z.wystawiony = undefined; z.klauzula = undefined;
   if (z.wiek <= 34 && !s.wolni.includes(z.id)) s.wolni.push(z.id);
   return odpr;
 }

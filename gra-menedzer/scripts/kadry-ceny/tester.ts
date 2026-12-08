@@ -111,7 +111,7 @@ function symuluj(poziom: number): Wynik {
   // kwoty z rejestru (tylko symulowane sezony)
   zbierz();
   const wp = wpisyTransferow(s).slice(w0);
-  const grupy = new Map<string, { kupno: number[]; ekw: number[]; zgoda: number[]; wolne: number; wszystkie: number; zagr: number[] }>();
+  const grupy = new Map<string, { kupno: number[]; ekw: number[]; zgoda: number[]; klauz: number[]; wolne: number; wszystkie: number; zagr: number[] }>();
   for (let i = 0; i < wp.length; i++) {
     const x = wp[i]; const pk = poziomy[i] ?? {};
     const kup = pk.kup !== undefined ? { poziom: pk.kup } : undefined; const spr = pk.spr !== undefined ? { poziom: pk.spr } : undefined;
@@ -119,7 +119,8 @@ function symuluj(poziom: number): Wynik {
     if (!kup) { if (spr && (x.t === "kupno" || x.t === "klauzula") && x.k) { const g0 = grupaDla(grupy, szczebelPoziomu(s, spr.poziom)); g0.zagr.push(x.k); } continue; }
     const g = grupaDla(grupy, szczebelPoziomu(s, kup.poziom));
     g.wszystkie++;
-    if ((x.t === "kupno" || x.t === "klauzula") && x.k) g.kupno.push(x.k);
+    if (x.t === "kupno" && x.k) g.kupno.push(x.k);
+    else if (x.t === "klauzula" && x.k) g.klauz.push(x.k);
     else if (x.t === "ekwiwalent" && x.k) g.ekw.push(x.k);
     else if (x.t === "zgoda" && x.k) g.zgoda.push(x.k);
     else g.wolne++;
@@ -130,6 +131,7 @@ function symuluj(poziom: number): Wynik {
     const med = kw(g.kupno, 0.5), maks = g.kupno.length ? Math.max(...g.kupno) : 0;
     w.kwoty.push(`${NAZWA_SZCZEBLA[sz as keyof typeof NAZWA_SZCZEBLA].padEnd(16)} przyjść ${String(g.wszystkie).padStart(4)} · wolnych ${Math.round(g.wolne / Math.max(1, g.wszystkie) * 100)}% · kupno ${g.kupno.length}${g.kupno.length ? ` (med. ${zl(med)}, 90% ${zl(kw(g.kupno, 0.9))}, maks. ${zl(maks)})` : ""}`
       + (g.ekw.length ? ` · ekwiwalent ${g.ekw.length} (med. ${zl(kw(g.ekw, 0.5))})` : "") + (g.zgoda.length ? ` · porozumienie ${g.zgoda.length} (med. ${zl(kw(g.zgoda, 0.5))})` : "")
+      + (g.klauz.length ? ` · wykup klauzuli ${g.klauz.length} (maks. ${zl(Math.max(...g.klauz))})` : "")
       + (g.zagr.length ? ` · sprzedaż za granicę ${g.zagr.length} (maks. ${zl(Math.max(...g.zagr))})` : ""));
     if (g.kupno.length >= 3 && med > n.medMax) w.bledy.push(`${sz}: mediana kupna ${zl(med)} > norma ${zl(n.medMax)}`);
     if (maks > n.max) w.uwagi.push(`${sz}: najwyższy transfer krajowy ${zl(maks)} > norma ${zl(n.max)}`);
@@ -141,8 +143,8 @@ function symuluj(poziom: number): Wynik {
   glos();
   return w;
 }
-function grupaDla(m: Map<string, { kupno: number[]; ekw: number[]; zgoda: number[]; wolne: number; wszystkie: number; zagr: number[] }>, sz: string) {
-  let g = m.get(sz); if (!g) { g = { kupno: [], ekw: [], zgoda: [], wolne: 0, wszystkie: 0, zagr: [] }; m.set(sz, g); } return g;
+function grupaDla(m: Map<string, { kupno: number[]; ekw: number[]; zgoda: number[]; klauz: number[]; wolne: number; wszystkie: number; zagr: number[] }>, sz: string) {
+  let g = m.get(sz); if (!g) { g = { kupno: [], ekw: [], zgoda: [], klauz: [], wolne: 0, wszystkie: 0, zagr: [] }; m.set(sz, g); } return g;
 }
 void (0 as unknown as WpisTransferu);
 

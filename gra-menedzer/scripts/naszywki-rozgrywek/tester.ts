@@ -5,6 +5,7 @@
 // kontekst meczu „Obejrzyj” (świat 3D: kluby podmienione na kadry — naszywki reprezentacji, bez reklam).
 // Uruchomienie: npx tsx scripts/naszywki-rozgrywek/tester.ts [--szczegoly]
 import { nowaGra } from "../../src/engine/swiat";
+import { obrazNaszywkiReprezentacji } from "../../src/engine/naszywkiReprezentacji";
 import { rozpocznijKariere } from "../../src/engine/sezon";
 import { SCIEZKI } from "../../src/data/sciezki";
 import {
@@ -20,7 +21,8 @@ let testy = 0, bledy = 0;
 const ok = (w: boolean, opis: string) => { testy++; if (!w) { bledy++; console.log("  ✗ " + opis); } };
 const opis = (nm: NaszywkiMeczu) => nm.naszywki.length ? nm.naszywki.map((n) => `${n.nazwa} [${n.miejsce}]`).join(" · ") : `— (${nm.brak ?? "brak"})`;
 /** Obraz emblematu bez warstwy React (odznaki własne i tekstowe; loga lig — klucz zasobu). */
-const obraz = (e: Emblemat): string => e.typ === "odznaka" ? uriOdznakiRozgrywek(e).uri : e.typ === "tekst" ? uriOdznakiTekstowej(e.tekst, e.tlo, e.kolor).uri : e.typ === "zasob" ? `zasob:${e.klucz}` : e.typ === "liga" ? `liga:${e.nazwaLigi}` : `sponsor:${e.nazwa}`;
+// obraz jak w grze: naszywki reprezentacji z engine/naszywkiReprezentacji (naszywkiObraz.obrazEmblematu), reszta — odznaki gry
+const obraz = (e: Emblemat): string => obrazNaszywkiReprezentacji(e)?.uri ?? (e.typ === "odznaka" ? uriOdznakiRozgrywek(e).uri : e.typ === "tekst" ? uriOdznakiTekstowej(e.tekst, e.tlo, e.kolor).uri : e.typ === "zasob" ? `zasob:${e.klucz}` : e.typ === "liga" ? `liga:${e.nazwaLigi}` : `sponsor:${e.nazwa}`);
 const prawa = (nm: NaszywkiMeczu) => nm.naszywki.find((n) => n.miejsce === "rekawPrawy");
 const ogon = (u: string) => `${u.length}:${u.slice(-24)}`; // jak kluczNaszywek w stroj3d.ts
 
@@ -97,11 +99,11 @@ function reprezentacje() {
     for (const [kraj, konf] of kraje) {
       const lista = rozgrywkiKadry(kat, konf);
       const zest = lista.map((r) => ({ r, nm: naszywkaMeczu(s, { rodzaj: "reprezentacja", repr: r.klucz, nazwa: r.nazwa, kraj, kat, skrot: r.skrot, konf: r.konf }, s.mojKlub, { data }) }));
-      if (konf !== "UEFA") ok(!zest.some((z) => /^ligaNarodow|^eliminacjeME|^turniejME|U21|U19/.test(z.r.klucz)) && !zest.some((z) => z.nm.naszywki.some((n) => n.id.startsWith("repr:kampania"))), `${kraj} ${kat}: rozgrywki/kampania UEFA u drużyny spoza UEFA`);
+      if (konf !== "UEFA") ok(!zest.some((z) => /^ligaNarodow|^eliminacjeME|^turniejME|U21|U19/.test(z.r.klucz)) && !zest.some((z) => z.nm.naszywki.some((n) => n.id.startsWith("repr:kampania") && n.id !== "repr:kampania:FUTW")), `${kraj} ${kat}: rozgrywki/kampania UEFA u drużyny spoza UEFA`);
       const k = zest.map((z) => z.nm.klucz); ok(new Set(k).size === k.length, `${kraj} ${kat}: dwa chipy, ten sam zestaw`);
       const ob = zest.map((z) => { const p = prawa(z.nm); return p ? obraz(p.emblemat) : "—"; }); ok(new Set(ob).size === ob.length, `${kraj} ${kat}: dwa chipy, ten sam obraz`);
       for (const z of zest) {
-        if (z.r.klucz === "towarzyski") ok(!prawa(z.nm) && !!z.nm.brak, `${kraj} ${kat}: towarzyski z odznaką rozgrywek`);
+        if (z.r.klucz === "towarzyski") ok(/^repr:fifa:(tow|seria)$/.test(prawa(z.nm)?.id ?? ""), `${kraj} ${kat}: towarzyski bez odznaki FIFA (Football Unites the World / FIFA Series)`);
         else ok(!!prawa(z.nm), `${kraj} ${kat} ${z.r.etykieta}: brak odznaki`);
         ok(Object.keys(reklamyStroju(s, { rodzaj: "reprezentacja", repr: z.r.klucz, kraj, kat }, s.mojKlub).naKoszulce).filter((m) => m !== "producent").length === 0, `${kraj} ${kat}: reklama na stroju reprezentacji`);
         const gw = z.nm.naszywki.find((n) => n.emblemat.typ === "odznaka" && n.emblemat.wzor === "gwiazdki");
@@ -124,7 +126,7 @@ function reprezentacje() {
   ok(paz.naszywki.some((n) => n.id === "repr:kampania:NO TO RACISM"), "październik: brak NO TO RACISM");
   // 11.11 — towarzyski Polski: okolicznościowa
   const nl = naszywkaMeczu(s, { rodzaj: "reprezentacja", repr: "towarzyski", kraj: "POL", kat: "A" }, s.mojKlub, { data: new Date(2026, 10, 14) });
-  ok(nl.naszywki.some((n) => n.id === "repr:11listopada") && !prawa(nl), "towarzyski 11.11: brak naszywki okolicznościowej / jest odznaka rozgrywek");
+  ok(nl.naszywki.some((n) => n.id === "repr:11listopada") && prawa(nl)?.id === "repr:fifa:tow", "towarzyski 11.11: brak naszywki okolicznościowej / brak odznaki FIFA");
   // rok na odznakach
   ok(rokTurnieju("eliminacjeME", new Date(2027, 2, 25)) === 2028 && rokTurnieju("eliminacjeMS", new Date(2026, 9, 1)) === 2030 && rokTurnieju("turniejU21", new Date(2027, 5, 20)) === 2027, "rok turnieju");
   // mapowanie generatora reprezentacji (RodzajR) i świata (edycje)

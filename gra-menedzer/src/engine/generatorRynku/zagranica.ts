@@ -8,12 +8,11 @@
 import { EURO_NIZSZE, EURO_SREDNIE, EURO_TOP, type EuroKlub } from "../../data/europa-kluby";
 import { losujNarodowosc } from "../../data/narodowosci";
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
-import { chronieniZawodnicy, KADRA, kontraktTyp, koniecUmowy, dlugoscKontraktu, nadajNumerNowemu, nowyZawodnik, pensjaDla, przejscieDoKlubu, wartosc, zakresUmiej } from "../swiat";
+import { chronieniZawodnicy, KADRA, kontraktTyp, koniecUmowy, dlugoscKontraktu, nadajNumerNowemu, nowyZawodnik, pensjaDla, przejscieDoKlubu, zakresUmiej } from "../swiat";
 import { cenaKupna } from "../sezon";
 import { zapiszTransfer } from "../rejestrTransferow";
 import { dopKlubu, imieINazwisko } from "../odmiana";
 import { zl } from "../losuj";
-import { KALIBRACJA, zSzczebla } from "../kalibracja";
 import type { Rng } from "./los";
 import { kandydatUefa, kierunekUefa, nadajTozsamoscUefa, oznaczOdejscieUefa, etykietaUefa } from "../klubyUefa/rynek";
 import { stanRynku } from "./stan";
