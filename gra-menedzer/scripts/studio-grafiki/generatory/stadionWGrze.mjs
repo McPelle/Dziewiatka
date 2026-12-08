@@ -31,7 +31,7 @@ await p.reload(); await p.getByText("Nowa kariera").first().waitFor({ timeout: 9
 await klik("Nowa kariera"); await klik(LIGA); await czekaj(800);
 const wiersz = p.locator("div", { hasText: KLUB }).filter({ hasText: "Wybierz ›" }).last();
 if (!(await klik(wiersz.getByText("Wybierz ›")))) await klik("Wybierz ›");
-await czekaj(5000);
+await p.getByText(/· trener |Pomiń samouczek/).first().waitFor({ timeout: 90000 }).catch(() => {}); await czekaj(2000); // start kariery bywa wolny na obciążonej maszynie
 if (await p.getByText("Pomiń samouczek").first().isVisible().catch(() => false)) await klik("Pomiń samouczek");
 if (!(await klik(p.getByText(/· trener /)))) { await klik("Więcej", { dokladnie: true }); await klik("Mój klub"); } // karta klubu na pulpicie → WidokKlubu
 await czekaj(+(process.env.CZYTA ?? 35000)); // gracz czyta kartę klubu (> 30 s) zanim przewinie do stadionu — dawniej strażnik startu 3D poddawał się

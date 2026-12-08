@@ -229,7 +229,7 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
         if (pod) rek(pod, bx + 2.6, by + 3.4, kat, 3.6, "npp");
         if (lewy) rek(lewy, 100 - bx, by, -kat, lewy.prop > 1.8 ? 4.4 : 8.2, "nl");
         let xh = 64.5; naszywki.nadHerbem.slice(0, 2).forEach((n, i) => { const H = n.prop > 2 ? 3.4 : 5, W = H * n.prop; const x = i ? xh - W - 0.6 : 64.5 - W / 2; if (!i) xh = x; el.push(<SvgImage key={`nh${i}`} href={n.uri as never} x={x} y={12.8 - H} width={W} height={H} preserveAspectRatio="xMidYMid meet" />); });
-        if (naszywki.sliniak) { const n = naszywki.sliniak, H = 3.4, W = H * n.prop; el.push(<SvgImage key="sl" href={uriNa(n, b) as never} x={50 - W / 2} y={13.5} width={W} height={H} preserveAspectRatio="xMidYMid meet" />); }
+        if (naszywki.sliniak) { const n = naszywki.sliniak, H = 3.4, W = H * n.prop; el.push(<SvgImage key="sl" href={uriNa(n, b) as never} x={50 - W / 2} y={tyl ? 13.5 : kolnierz === "polo" ? 21.8 : kolnierz === "V" ? 20.6 : 13.5} width={W} height={H} preserveAspectRatio="xMidYMid meet" />); }
         return <>{el}</>;
       })() : null}
       {/* nazwisko na plecach — zawsze w całości: ściśnięte do szerokości pleców */}
@@ -264,16 +264,16 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
           {nogi && nogi.wariant !== "doKolana" ? [30, 56].map((x) => nogi.wariant === "zrolowane"
             ? <G key={`n${x}`}><Path d={`M${x + 0.4} 112.5 L${x + 13.6} 112.5 L${x + 13.4} 124 L${x + 0.6} 124 Z`} fill={nogi.skora ?? "#d7a989"} /><Rect x={x + 3.5} y={118.5} width={7} height={5} rx={1.2} fill={nogi.nagolennik ?? "#111111"} /></G>
             : <Path key={`n${x}`} d={`M${x + 0.2} 111 L${x + 13.8} 111 L${x + 14} 116 L${x} 116 Z`} fill={getry} stroke={kontur} strokeWidth={0.8} />) : null}
-          {[30, 56].map((x) => (
+          {[30, 56].map((x, _i, _a, gT = nogi?.wariant === "zrolowane" ? 124 : 116 /* górna krawędź getra: zrolowany — od wałka */) => (
             <G key={x}>
-              <Path d={`M${x} 116 L${x + 14} 116 L${x + 13} 141 L${x + 1} 141 Z`} fill={getry} stroke={kontur} strokeWidth={0.8} />
+              <Path d={`M${x + (nogi?.wariant === "zrolowane" ? 0.5 : 0)} ${gT} L${x + (nogi?.wariant === "zrolowane" ? 13.5 : 14)} ${gT} L${x + 13} 141 L${x + 1} 141 Z`} fill={getry} stroke={kontur} strokeWidth={0.8} />
               {nogi?.wariant === "zrolowane" ? <Rect x={x + 0.2} y={122.6} width={13.6} height={3.4} rx={1.4} fill={getry} stroke="rgba(0,0,0,0.35)" strokeWidth={0.5} /> : <Rect x={x} y={nogi?.wariant === "nadKolano" ? 111 : 116} width={14} height={nogi?.wariant === "nadKolano" ? 2.6 : 5} fill={trimG} />}
               {nogi?.wariant === "zrolowane" ? null : <Rect x={x + 0.4} y={123} width={13.4} height={2} fill={trimG} opacity={0.8} />}
               {nogi?.tasma ? <Rect x={x + 0.3} y={nogi.tasma === "kostka" ? 136.5 : 118} width={13.4} height={1.8} fill={getry} stroke="rgba(0,0,0,0.3)" strokeWidth={0.4} /> : null}
               <Path d={`M${x + 1} 141 L${x + 13} 141 Q${x + 17} 143 ${x + 16} 148 L${x - 1} 148 Q${x - 1} 143 ${x + 1} 141 Z`} fill={nogi?.buty ?? "#16181d"} stroke={nogi?.buty ? "rgba(0,0,0,0.35)" : "none"} strokeWidth={0.5} />
-              <Path d={`M${x} 116 L${x + 14} 116 L${x + 13} 141 L${x + 1} 141 Z`} fill={`url(#${cienS})`} />
+              <Path d={`M${x} ${gT} L${x + 14} ${gT} L${x + 13} 141 L${x + 1} 141 Z`} fill={`url(#${cienS})`} />
               <Path d={`M${x + 3.5} 126 L${x + 3.7} 140 M${x + 7} 126 L${x + 7} 140 M${x + 10.5} 126 L${x + 10.3} 140`} stroke="rgba(0,0,0,0.12)" strokeWidth={0.5} />
-              <Path d={`M${x} 116 L${x + 2.5} 116 L${x + 2.3} 141 L${x + 1} 141 Z`} fill="#000" opacity={0.16} />
+              <Path d={`M${x} ${gT} L${x + 2.5} ${gT} L${x + 2.3} 141 L${x + 1} 141 Z`} fill="#000" opacity={0.16} />
             </G>
           ))}
         </>
