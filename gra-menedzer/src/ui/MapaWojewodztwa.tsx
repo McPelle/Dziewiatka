@@ -414,11 +414,11 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   const rywaleLista = useMemo(() => punkty.filter((p) => rywale.has(p.id)).map((p) => ({ p, d: mojLl ? Math.round(km(mojLl, p.ll) * WSP_DROGI) : 0 })).sort((a, b) => a.d - b.d), [punkty, rywale, mojLl]);
 
   const chip = (akt: boolean, t: string, on: () => void, kolor?: string, key?: string) => (
-    <Pressable key={key ?? t} onPress={on} style={[st.chip, { marginBottom: 0, marginRight: 6, minHeight: 32, paddingVertical: 5, paddingHorizontal: 11 }, akt && st.chipAktywny]}>
+    <Pressable key={key ?? t} onPress={on} style={[st.chip, { marginBottom: 0, marginRight: 6, minHeight: 44, justifyContent: "center", paddingVertical: 6, paddingHorizontal: 12 }, akt && st.chipAktywny]}>
       <Text style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: akt ? "800" : "600", fontFamily: CZCIONKA }}>{kolor ? <Text style={{ color: kolor }}>● </Text> : null}{t}</Text>
     </Pressable>);
   const przycisk = (t: string, on: () => void, opis: string) => (
-    <Pressable key={opis} accessibilityLabel={opis} onPress={on} style={{ width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(8,15,28,0.88)", borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", ...web({ boxShadow: "0 4px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)" }) }}>
+    <Pressable key={opis} accessibilityLabel={opis} onPress={on} style={{ width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(8,15,28,0.88)", borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", ...web({ boxShadow: "0 4px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)" }) }}>
       <Text style={{ color: K.tekst, fontSize: t.length > 1 ? 15 : 20, fontWeight: "800", lineHeight: 22 }}>{t}</Text>
     </Pressable>);
 
@@ -474,16 +474,19 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
             if (z.kl) {
               const c = z.kl, d = z.r * 2, top = c.czlonkowie[0];
               return (
-                <Pressable key={`kl${top.id}`} onPress={() => rozwin(c)} {...({ dataSet: { znacznik: "1" } } as object)} style={{ position: "absolute", left: z.sx - z.r, top: z.sy - z.r, width: d, height: d, borderRadius: z.r, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(9,17,31,0.9)", borderWidth: 2, borderColor: KOLOR_KAT[c.kat], ...web({ boxShadow: `0 3px 8px rgba(0,0,0,0.55), 0 0 0 3px rgba(9,17,31,0.35), inset 0 1px 0 rgba(255,255,255,0.18)` }) }}>
+                // cel dotyku ≥ 44 px (DOTYK): przezroczysty obszar wokół krążka, krążek bez zmian
+                <Pressable key={`kl${top.id}`} onPress={() => rozwin(c)} accessibilityLabel={`${c.n} klubów`} {...({ dataSet: { znacznik: "1" } } as object)} style={{ position: "absolute", left: z.sx - Math.max(z.r, 22), top: z.sy - Math.max(z.r, 22), width: Math.max(d, 44), height: Math.max(d, 44), alignItems: "center", justifyContent: "center" }}>
+                  <View style={{ width: d, height: d, borderRadius: z.r, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(9,17,31,0.9)", borderWidth: 2, borderColor: KOLOR_KAT[c.kat], ...web({ boxShadow: `0 3px 8px rgba(0,0,0,0.55), 0 0 0 3px rgba(9,17,31,0.35), inset 0 1px 0 rgba(255,255,255,0.18)` }) }}>
                   <Text style={{ color: "#fff", fontSize: d > 34 ? 13 : 11.5, fontWeight: "900", fontFamily: CZCIONKA }}>{c.n}</Text>
                   <View style={{ position: "absolute", left: -5, top: -6 }}><Herb klub={top.k} rozmiar={15} /></View>
+                </View>
                 </Pressable>);
             }
             const p = z.p!, mj = p.id === s.mojKlub, ryw = rywale.has(p.id), sel = p.id === wyb, d = z.r * 2;
             return (
               <View key={p.id} style={{ position: "absolute", left: z.sx - z.r, top: z.sy - z.r, width: d, height: d }}>
                 {mj && <Animated.View pointerEvents="none" style={{ position: "absolute", left: -d * 0.35, top: -d * 0.35, width: d * 1.7, height: d * 1.7, borderRadius: d, borderWidth: 3, borderColor: barwa1, opacity: puls.interpolate({ inputRange: [0, 1], outputRange: [0.85, 0] }), transform: [{ scale: puls.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.25] }) }] }} />}
-                <Pressable onPress={() => wybierz(p)} accessibilityLabel={p.k.nazwa} {...({ dataSet: { znacznik: "1" } } as object)} style={{ width: d, height: d, alignItems: "center", justifyContent: "center",
+                <Pressable onPress={() => wybierz(p)} accessibilityLabel={p.k.nazwa} {...({ dataSet: { znacznik: "1" } } as object)} style={{ position: "absolute", left: Math.min(0, (d - 44) / 2), top: Math.min(0, (d - 44) / 2), width: Math.max(d, 44), height: Math.max(d, 44), alignItems: "center", justifyContent: "center", // cel dotyku ≥ 44 px, herb bez zmian
                   // herb BEZ krążka/kafelka: kategoria, rywal, derby, zaznaczenie i mój klub — kolorowa poświata po kształcie herbu
                   ...web({ filter: (() => { const kol = mj ? barwa1 : sel ? "#ffffff" : ryw ? akcent : derby.has(p.id) ? "#ff4d4d" : KOLOR_KAT[p.kat]; const r0 = mj ? 2.4 : sel ? 2 : ryw ? 1.8 : 1.3;
                     return `drop-shadow(0 0 ${r0}px ${kol}) drop-shadow(0 0 ${r0}px ${kol})${mj ? ` drop-shadow(0 0 8px ${akcent})` : ""} drop-shadow(0 2px 3px rgba(0,0,0,0.6))`; })() }) }}>

@@ -26,13 +26,25 @@ export interface MotywPrzejscia {
   podpis?: string;
   /** 1 — przecieranie w prawo (dalej), -1 — w lewo (wstecz) */
   kierunek?: 1 | -1;
+  /** adres obrazu znaku (herbu) — wczytywany i dekodowany PRZED startem kurtyny (maks. CZAS_KURTYNY.wczytanieZnaku ms),
+   *  żeby herb był widoczny już na pierwszej kurtynie, a nie dochodził na końcu */
+  obraz?: string | null;
 }
 
 /** Barwy gry poza karierą (granat + złoto). */
 export const MOTYW_GRY: MotywPrzejscia = { tlo: "#0d1a2b", akcent: "#ffce47", akcent2: "#f4f7fb", barwy: ["#17324d", "#070c14"] };
 
 /** Czasy (ms) i krzywe kurtyny — wspólne dla gry i studia. */
-export const CZAS_KURTYNY = { zakryj: 300, przytrzymaj: 160, odkryj: 380, przenikanie: 140, zakladka: 360 } as const;
+export const CZAS_KURTYNY = { zakryj: 300, przytrzymaj: 160, odkryj: 380, przenikanie: 140, zakladka: 360, wczytanieZnaku: 350 } as const;
+
+/** Wczytanie i zdekodowanie obrazu (pamięć podręczna przeglądarki) z limitem czasu — nigdy nie blokuje dłużej niż `maks`. */
+const gotoweObrazy = new Set<string>();
+export function wczytajObraz(uri: string | null | undefined, maks: number = CZAS_KURTYNY.wczytanieZnaku): Promise<void> {
+  if (!uri || !WEB || typeof Image === "undefined" || gotoweObrazy.has(uri)) return Promise.resolve();
+  const img = new Image(); img.decoding = "async"; img.src = uri;
+  const gotowy = (img.decode ? img.decode() : new Promise<void>((r, e) => { img.onload = () => r(); img.onerror = e; })).then(() => { gotoweObrazy.add(uri); }, () => undefined);
+  return Promise.race([gotowy, new Promise<void>((r) => setTimeout(r, maks))]);
+}
 const KRZ_ZAKRYJ = "cubic-bezier(0.65, 0, 0.35, 1)";
 const KRZ_ODKRYJ = "cubic-bezier(0.22, 0.8, 0.2, 1)";
 const SKOS = "skewX(-12deg)";
@@ -72,6 +84,7 @@ export function KurtynaPrzejsc() {
       const k = z.m.kierunek ?? 1;
       const p = panel.current, zn = znak.current, c = cala.current;
       try {
+        await wczytajObraz(z.m.obraz); // herb gotowy, zanim panel wjedzie (warstwa jest już zamontowana i przezroczysta)
         if (ograniczRuch()) { // przenikanie bez ruchu
           const a = c?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CZAS_KURTYNY.przenikanie, easing: "ease-out", fill: "forwards" });
           await koniec(a, 1500);

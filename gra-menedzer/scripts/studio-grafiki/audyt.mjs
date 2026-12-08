@@ -59,7 +59,9 @@ function analizaStrony() {
     const tekst = [...e.childNodes].some((n) => n.nodeType === 3 && /[\p{L}\p{N}]/u.test(n.textContent)); // same emoji/symbole — bez oceny kontrastu
     const cs = getComputedStyle(e);
     if (tekst) {
-      const c = rgb(cs.color), t = tlo(e);
+      // tekst SVG (podpisy map): kolor to `fill`, a tłem jest jego obrys-halo (paint-order: stroke) — CSS `color` nic tu nie znaczy
+      const svg = e instanceof SVGElement, obrys = svg && parseFloat(cs.strokeWidth) > 0.5 ? rgb(cs.stroke) : null;
+      const c = svg ? rgb(cs.fill) : rgb(cs.color), t = svg ? obrys : tlo(e);
       if (c && t && c.a > 0.5) { const l1 = lum(c.r, c.g, c.b), l2 = lum(t.r, t.g, t.b); const k = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
         const duzy = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700); if (k < (duzy ? 3 : 4.5)) kontrast.push({ t: e.textContent.trim().slice(0, 40), k: +k.toFixed(2) }); }
       if ((cs.overflow === "hidden" || cs.overflowX === "hidden") && e.scrollWidth > e.clientWidth + 1 && cs.textOverflow !== "ellipsis" && !cs.webkitLineClamp?.match(/\d/)) uciete.push(e.textContent.trim().slice(0, 40));

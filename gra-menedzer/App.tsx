@@ -24,7 +24,7 @@ import { grafika3D } from "./src/ui/leniwe/grafika";
 import { LogoLigi } from "./src/ui/LogoLigi";
 import { przydomek } from "./src/data/przydomki";
 import { rokZalozenia } from "./src/data/zalozenie";
-import { nazwaPierwszejDruzyny } from "./src/ui/Herb";
+import { nazwaPierwszejDruzyny, uriHerbu } from "./src/ui/Herb";
 import { AnimLiczba } from "./src/ui/KafelkiPulpitu";
 import { metaMenu } from "./src/ui/zapis";
 import { NowaGra } from "./src/ui/NowaGra";
@@ -80,7 +80,7 @@ function motywKariery(s: StanGry | null, kierunek: 1 | -1 = 1): Partial<MotywPrz
   const klub = s?.kluby[s.mojKlub];
   if (!klub) return motywGry("Dziewiątka", kierunek);
   const p = paletaKlubu(klub.nazwa);
-  return { tlo: p.tlo, akcent: p.akcent, akcent2: p.akcent2, barwy: p.barwy, kierunek, podpis: klub.nazwa, znak: <Herb klub={klub} rozmiar={104} /> };
+  return { tlo: p.tlo, akcent: p.akcent, akcent2: p.akcent2, barwy: p.barwy, kierunek, podpis: klub.nazwa, obraz: uriHerbu(klub), znak: <Herb klub={klub} rozmiar={104} /> };
 }
 
 function AppGry() {

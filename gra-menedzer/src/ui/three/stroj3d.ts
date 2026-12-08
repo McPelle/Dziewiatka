@@ -13,6 +13,11 @@ import { nalozTkanine } from "./zasoby/tkaniny";
 import { malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, type ProjektStroju } from "./wzorStroju";
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
 import { kluczSponsorow } from "../sponsorzyStroju";
+// obrazy 3D (src/ui/obraz3d): wspólny krótko żyjący renderer offscreen, kolejka w bezczynności, pamięć obrazów (Blob)
+import { obrazy3dMozliwe, poZwolnieniu, zRendererem } from "../obraz3d/renderer";
+import { PamiecObrazow, plotnoDoBloba } from "../obraz3d/pamiec";
+import { KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
+import { odciskProjektu } from "../obraz3d/odcisk";
 
 const WERSJA = 5; // 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
 import type { OpcjeStroju3D } from "./wzorStroju";
@@ -159,7 +164,7 @@ const BLEDY_MAX = 6;
 const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 export function webglDostepny(): boolean {
-  if (brak) return false;
+  if (brak || !obrazy3dMozliwe()) return false;
   if (typeof document === "undefined" || typeof window === "undefined") return false;
   if (silnik) return true;
   if (sonda != null) return sonda;
@@ -168,13 +173,15 @@ export function webglDostepny(): boolean {
   return sonda;
 }
 
-function zbuduj(): Silnik | null {
-  if (silnik) return silnik; if (!webglDostepny() || teraz() < budowaPo) return null;
+// Renderer jest pożyczany ze wspólnego (obraz3d/renderer.ts — jeden kontekst offscreen na całą grafikę z 3D, zwalniany po
+// chwili bezczynności); scena, mapa otoczenia i płótna tekstur żyją tyle co ten kontekst.
+poZwolnieniu(() => zwolnij());
+function zbuduj(renderer: THREE.WebGLRenderer): Silnik | null {
+  if (silnik && silnik.renderer === renderer) return silnik;
+  if (silnik) zwolnij();
+  if (!webglDostepny() || teraz() < budowaPo) return null;
   try {
-    const canvas = document.createElement("canvas"); canvas.width = SZ; canvas.height = SZ * 1.5;
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false, powerPreference: "low-power" });
-    renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
-    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); zwolnij(); });
+    renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
     const scena = new THREE.Scene();
     const pm = new THREE.PMREMGenerator(renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = 0.45; pm.dispose();
     // światło studyjne: miękki klucz z lewej-góry, wypełnienie z prawej, kontra od tyłu (obrys materiału)
@@ -192,7 +199,8 @@ function zbuduj(): Silnik | null {
 }
 function zwolnij() {
   const s = silnik; silnik = null; if (!s) return;
-  try { s.grupa.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; m?.dispose(); }); s.tex.dispose(); s.texR.dispose(); s.renderer.dispose(); s.renderer.forceContextLoss(); } catch { /* nic */ }
+  try { s.grupa.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; m?.dispose(); }); s.tex.dispose(); s.texR.dispose(); s.scena.environment?.dispose(); } catch { /* nic */ }
+  s.plotno.width = s.plotno.height = 1; s.plotnoR.width = s.plotnoR.height = 1; // pamięć płócien tekstur (do 2048² × 4 B) od razu
 }
 
 /** Tkaniny (mapy normalnych i ORM) dekodują się asynchronicznie — pierwszy render czeka na nie (najwyżej 3 s). */
@@ -203,9 +211,9 @@ function gotoweTekstury(ms: THREE.MeshStandardMaterial[]): Promise<void> {
 }
 const ODCIEN_SKORY = (h: string) => new THREE.Color(h);
 
-/** Renderuje komplet (dataURL WebP/PNG z przezroczystym tłem). */
-async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
-  const s = zbuduj(); if (!s) return null;
+/** Renderuje komplet (Blob WebP/PNG z przezroczystym tłem) na pożyczonym rendererze. */
+async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promise<Blob | null> {
+  const s = zbuduj(renderer); if (!s) return null;
   const model = await ladujCzesci(); if (!model) return null; const lista = model.czesci;
   const p = projektZOpcji(o);
   // miniatury (SZ px szerokości): tekstura 2×768 i rękawy 2×512 wystarczą na ostry herb i numery, a zużywają ~2× mniej pamięci
@@ -269,58 +277,37 @@ async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
   s.grupa.updateMatrixWorld(true);
   s.renderer.render(s.scena, s.kamera);
   przywroc();
-  try { const c = s.renderer.domElement; const w = c.toDataURL("image/webp", 0.9); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png"); } catch { return null; }
+  return plotnoDoBloba(s.renderer.domElement, true, 0.9);
 }
 
 // ————————————————————————————— kolejka i pamięć —————————————————————————————
-const PAMIEC_MAX = 160, IDB_MAX = 600;
-const pamiec = new Map<string, string>();
+// Obrazy jako Blob (adresy blob:, ~4× mniej sterty JS niż dawne dataURL), RAM ograniczony bajtami, IndexedDB do 600 obrazów.
+// Klucz: wersja renderera (kluczStroju) + odcisk kodu nadruków agenta strojów (obraz3d/odcisk.ts) — nowe nadruki = nowe obrazy.
+// Rendery w bezczynności (requestIdleCallback; Safari — klatka + przerwa), szeregowo, jeden kontekst offscreen na wszystko.
+const pamiec = new PamiecObrazow("stroje", { ramKB: 16 * 1024, idbWpisy: 600 });
+const kolejka = new KolejkaBezczynnosci();
 const oczekujace = new Map<string, Promise<string | null>>();
-let lancuch: Promise<unknown> = Promise.resolve();
-function zapamietaj(k: string, v: string) { if (pamiec.has(k)) pamiec.delete(k); pamiec.set(k, v); if (pamiec.size > PAMIEC_MAX) pamiec.delete(pamiec.keys().next().value as string); }
-let baza: Promise<IDBDatabase | null> | null = null;
-function idb(): Promise<IDBDatabase | null> {
-  baza ??= new Promise((ok) => {
-    try {
-      if (typeof indexedDB === "undefined") return ok(null);
-      const r = indexedDB.open("dziewiatka-stroje3d", 1);
-      r.onupgradeneeded = () => { const s = r.result.createObjectStore("s"); s.createIndex("t", "t"); };
-      r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null);
-    } catch { ok(null); }
-  });
-  return baza;
-}
-function idbCzytaj(k: string): Promise<string | null> {
-  return idb().then((db) => new Promise((ok) => { if (!db) return ok(null); try { const r = db.transaction("s", "readonly").objectStore("s").get(k); r.onsuccess = () => ok((r.result as { d?: string } | undefined)?.d ?? null); r.onerror = () => ok(null); } catch { ok(null); } }));
-}
-let zapisy = 0;
-function idbZapisz(k: string, d: string) {
-  void idb().then((db) => {
-    if (!db) return;
-    try {
-      const tx = db.transaction("s", "readwrite"); const s = tx.objectStore("s"); s.put({ d, t: Date.now() }, k);
-      if (++zapisy % 40 === 0) { const c = s.count(); c.onsuccess = () => { let n = c.result - IDB_MAX; if (n <= 0) return; n += 60; const kur = s.index("t").openCursor(); kur.onsuccess = () => { const cur = kur.result; if (!cur || n-- <= 0) return; cur.delete(); cur.continue(); }; }; }
-    } catch { /* pełna pamięć */ }
-  });
-}
+const kluczObrazu = (o: OpcjeStroju3D) => `${odciskProjektu()}-${haszKlucza(kluczStroju(o))}`;
+// stara pamięć (dataURL w IndexedDB „dziewiatka-stroje3d”) — usuwana raz, miejsce na dysku telefonu wraca
+try { if (typeof indexedDB !== "undefined" && typeof localStorage !== "undefined" && !localStorage.getItem("dz_stroje3d_stara_usunieta")) { indexedDB.deleteDatabase("dziewiatka-stroje3d"); localStorage.setItem("dz_stroje3d_stara_usunieta", "1"); } } catch { /* */ }
 
 /** Obraz kompletu z pamięci RAM (synchronicznie). */
-export function stroj3dZPamieci(o: OpcjeStroju3D): string | null { return pamiec.get(kluczStroju(o)) ?? null; }
-/** Obraz kompletu 3D (dataURL z przezroczystym tłem) albo null (brak WebGL / błąd). Rendery idą po kolei, jeden na klatkę. */
+export function stroj3dZPamieci(o: OpcjeStroju3D): string | null { return pamiec.zRam(kluczObrazu(o)); }
+/** Obraz kompletu 3D (adres blob: z przezroczystym tłem) albo null (brak WebGL / błąd). Rendery idą po kolei, w bezczynności. */
 export function stroj3d(o: OpcjeStroju3D): Promise<string | null> {
-  const k = kluczStroju(o);
-  const m = pamiec.get(k); if (m) return Promise.resolve(m);
+  const k = kluczObrazu(o);
+  const m = pamiec.zRam(k); if (m) return Promise.resolve(m);
   const w = oczekujace.get(k); if (w) return w;
   if (!webglDostepny()) return Promise.resolve(null);
-  const pr = idbCzytaj(k).then((z) => {
-    if (z) { zapamietaj(k, z); return z; }
-    const zad = lancuch.then(() => new Promise<void>((r) => (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame(() => r()) : setTimeout(r, 16))))
-      .then(() => renderuj(o)).catch(() => null)
-      .then((u) => { if (u) { zapamietaj(k, u); idbZapisz(k, u); } return u; });
-    lancuch = zad; return zad;
-  }).finally(() => oczekujace.delete(k));
+  const pr = pamiec.czytaj(k).then((z) => z ?? kolejka.dodaj(async () => {
+    const b = await zRendererem("stroj", (r) => renderuj(o, r)).catch(() => null);
+    return b ? pamiec.zapisz(k, b) : null;
+  }, { pilne: true })).catch(() => null).finally(() => oczekujace.delete(k));
   oczekujace.set(k, pr);
   return pr;
 }
-/** Do testów: render bez pamięci. */
-export function stroj3dTeraz(o: OpcjeStroju3D): Promise<string | null> { return renderuj(o); }
+/** Do testów: render bez pamięci (dataURL). */
+export async function stroj3dTeraz(o: OpcjeStroju3D): Promise<string | null> {
+  const b = await zRendererem("stroj-test", (r) => renderuj(o, r));
+  return b ? new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(String(f.result)); f.onerror = () => ok(null); f.readAsDataURL(b); }) : null;
+}
