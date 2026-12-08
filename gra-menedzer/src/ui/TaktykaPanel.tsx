@@ -14,6 +14,7 @@ import { SKROT_POZ, opisDopasowania } from "../data/pozycje";
 import { kolorOceny, Sekcja } from "./komponenty";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
+import { AsystentTaktyki } from "./taktyka/AsystentTaktyki"; // generatorTaktyki: asystent AUTO i plan na mecz
 
 type Opcja<T extends string> = [T, string];
 function Wybor<T extends string>({ tytul, opis, wartosc, opcje, na, blokada }: { tytul: string; opis?: string; wartosc: T; opcje: Opcja<T>[]; na: (v: T) => void; blokada?: string }) {
@@ -58,6 +59,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
 
   return (
     <>
+      <AsystentTaktyki s={s} odswiez={odswiez} />
       <Sekcja tytul="Twoje możliwości" ikona="🎓" styl={{ marginTop: 12 }}>
         <View style={[st.wiersz, { justifyContent: "space-between" }]}>
           <Text style={st.maly}>Poziom narzędzi: <Text style={{ color: M.akcent, fontWeight: "800" }}>{["", "podstawowy", "rozszerzony", "pełny"][P]}</Text> (licencja UEFA {s.trenerLicencja ?? "C"}{s.kluby[s.mojKlub]?.sztab?.asystent ? `, asystent ${s.kluby[s.mojKlub].sztab!.asystent!.poziom}` : ""}{s.kluby[s.mojKlub]?.sztab?.analityk ? `, analityk ${s.kluby[s.mojKlub].sztab!.analityk!.poziom}` : ""})</Text>

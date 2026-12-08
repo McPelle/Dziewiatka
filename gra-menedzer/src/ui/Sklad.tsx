@@ -94,7 +94,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               </Pressable>
             </View>
             <Text style={[st.maly, { marginTop: 4, color: t.auto ? M.akcent : K.zielony }]}>
-              {t.auto ? "🤖 Asystent wybiera jedenastkę przed każdym meczem (forma, kondycja, pozycje, przepisy PZPN)." : t.plan ? "📌 Twój skład jest zapamiętany — po każdej kolejce wraca dokładnie ten sam. Za niedostępnych (kontuzja, kartki) wchodzi rezerwowy na tę samą pozycję, a po meczu Twoja jedenastka wraca." : "Ustaw skład ręcznie albo włącz auto skład."}
+              {t.auto ? (t.asystent?.zakres === "wszystko" ? "🤖 Asystent decyduje o wszystkim przed każdym meczem: ustawienie, jedenastka, ławka, role, kapitan, stałe fragmenty i instrukcje pod rywala (Taktyka → Asystent trenera)." : "🤖 Asystent wybiera jedenastkę przed każdym meczem (forma, kondycja, pozycje, przepisy PZPN).") : t.plan ? "📌 Twój skład jest zapamiętany — po każdej kolejce wraca dokładnie ten sam. Za niedostępnych (kontuzja, kartki) wchodzi rezerwowy na tę samą pozycję, a po meczu Twoja jedenastka wraca." : "Ustaw skład ręcznie albo włącz auto skład."}
             </Text>
             {/* Szybkie warianty składu (od asystenta) */}
             <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 8 }]}>
