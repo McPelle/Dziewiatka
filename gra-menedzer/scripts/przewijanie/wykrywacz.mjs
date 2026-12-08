@@ -102,7 +102,7 @@ export function wykryj(opc) {
       for (const a of anc) a.setAttribute("data-prz-przodek", "1");
       const zew = anc[anc.length - 1]; zew.setAttribute("data-prz-ostatni", "kontener");
       const ra = zew.getBoundingClientRect(); const g = Math.max(ra.top, 0), d = Math.min(ra.bottom, granica);
-      gest = { x: Math.round(ra.left + ra.width / 2), y: Math.round(g + (d - g) * 0.55), zakres: Math.round(d - g), max: zew.scrollHeight - zew.clientHeight };
+      gest = { x: Math.round(ra.left + ra.width / 2), y: Math.round(g + (d - g) * 0.55), lewo: Math.round(ra.left + Math.min(14, ra.width * 0.04)), gora: Math.round(g + (d - g) * 0.35), dol: Math.round(g + (d - g) * 0.8), zakres: Math.round(d - g), max: zew.scrollHeight - zew.clientHeight };
     }
   }
   const naglowek = [...warstwa.querySelectorAll("div")].filter((e) => e.childElementCount === 0 && (e.textContent || "").trim().length > 2 && e.getBoundingClientRect().top >= 0).slice(0, 4).map((e) => e.textContent.trim().slice(0, 30));
@@ -118,7 +118,7 @@ export function znajdzPodzakladki(opc) {
   const pasekTop = (() => { const w = [...document.querySelectorAll("#root div")].filter((e) => e.childElementCount === 0 && e.textContent === "Więcej" && e.getBoundingClientRect().top > H * 0.75); return w.length && !okna.length ? w[w.length - 1].getBoundingClientRect().top - 20 : H; })();
   const rzedy = new Map();
   for (const e of warstwa.querySelectorAll('[tabindex="0"],[role="tab"]')) {
-    const r = e.getBoundingClientRect(); if (r.width < 20 || r.height < 20 || r.top < 0 || r.top > Math.min(H * 0.6, pasekTop)) continue;
+    const r = e.getBoundingClientRect(); if (r.width < 20 || r.height < 20 || r.top < 0 || r.top > Math.min(H * (okna.length ? 0.85 : 0.6), pasekTop)) continue;
     const t = (e.textContent || "").replace(/\s+/g, " ").trim(); if (!t || t.length > 26 || ZAKAZ.test(t)) continue;
     if (e.querySelector('[tabindex="0"]')) continue;
     const rodzic = e.parentElement; if (!rodzic) continue;
@@ -127,7 +127,7 @@ export function znajdzPodzakladki(opc) {
   const wynik = [];
   for (const [, el] of rzedy) {
     if (el.length < 2) continue;
-    const top0 = el[0].top; if (!el.every((x) => Math.abs(x.top - top0) < 60)) continue; // jeden rząd (także zawinięty na 2 linie)
+    const top0 = el[0].top; if (!el.every((x) => Math.abs(x.top - top0) < 170)) continue; // jeden rząd (także zawinięty na 2–3 linie)
     if (el.some((x) => x.left > W * 3)) continue;
     wynik.push(el.map((x) => x.t));
   }

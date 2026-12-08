@@ -109,11 +109,19 @@ for (const prof of PROF) {
       const pozycja = () => p.evaluate(() => [...document.querySelectorAll("[data-prz-przodek]")].reduce((a, e) => a + e.scrollTop, 0));
       const zeruj = () => p.evaluate(() => { for (const k of document.querySelectorAll("[data-prz-przodek]")) k.scrollTop = 0; });
       await zeruj(); await czekaj(100); const t0 = await pozycja();
-      // palec: touchStart → 10 ruchów w górę → touchEnd (CDP Input.dispatchTouchEvent; synthesizeScrollGesture nie działa w headless)
-      const dot = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: w.gest.x, y: Math.round(y) }] }).catch(() => {});
-      await dot("touchStart", w.gest.y); for (let i = 1; i <= 10; i++) { await dot("touchMove", w.gest.y - (odl * i) / 10); await czekaj(16); } await dot("touchEnd");
-      await czekaj(500); gesty.dotyk = Math.round((await pozycja()) - t0);
-      await zeruj(); await czekaj(100); await p.mouse.move(w.gest.x, w.gest.y); await p.mouse.wheel(0, 300); await czekaj(450); gesty.kolko = Math.round((await pozycja()) - t0);
+      // punkty: wskazany środek kontenera, potem lewy brzeg (poza ewentualną sceną 3D/mapą, która celowo bierze kółko do przybliżania)
+      const pkty = [[w.gest.x, w.gest.y], [w.gest.lewo, w.gest.gora], [w.gest.lewo, w.gest.dol]];
+      gesty.dotyk = 0; gesty.kolko = 0;
+      for (const [x, y] of pkty) { // palec: touchStart → 10 ruchów w górę → touchEnd (CDP Input.dispatchTouchEvent; synthesizeScrollGesture nie działa w headless)
+        const dot = (type, yy) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: Math.round(yy) }] }).catch(() => {});
+        await zeruj(); await czekaj(80);
+        await dot("touchStart", y); for (let i = 1; i <= 10; i++) { await dot("touchMove", y - (odl * i) / 10); await czekaj(16); } await dot("touchEnd");
+        await czekaj(500); gesty.dotyk = Math.round((await pozycja()) - t0); if (gesty.dotyk >= 5) break;
+      }
+      for (const [x, y] of pkty) {
+        await zeruj(); await czekaj(80); await p.mouse.move(x, y); await p.mouse.wheel(0, 300); await czekaj(450);
+        gesty.kolko = Math.round((await pozycja()) - t0); if (gesty.kolko >= 5) break;
+      }
       await zeruj();
       if (gesty.dotyk < 5 || gesty.kolko < 5) gesty.diagnoza = await p.evaluate(({ x, y }) => { // co leży pod palcem i które kontenery mogą się przewinąć
         const ch = []; for (let e = document.elementFromPoint(x, y); e; e = e.parentElement) { const c = getComputedStyle(e); if (c.overflowY !== "visible" || c.touchAction !== "auto" || e.hasAttribute("data-prz-przodek")) ch.push(`${e.tagName}${e.hasAttribute("data-prz-przodek") ? "*" : ""} oy=${c.overflowY} ta=${c.touchAction} ${e.scrollTop}/${e.scrollHeight - e.clientHeight}`); }
