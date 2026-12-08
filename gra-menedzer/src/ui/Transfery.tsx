@@ -139,7 +139,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           { e: "Budżet", v: kwotaSkrot(klub.kasa), kolor: klub.kasa < 0 ? K.czerwony : M.akcent },
           { e: "Kadra", v: `${klub.zawodnicy.length}/26`, kolor: klub.zawodnicy.length > 26 ? K.czerwony : K.tekst },
           { e: "Bilans/kol.", v: kwotaSkrot(bilKol), kolor: bilKol < 0 ? K.czerwony : K.zielony },
-          { e: "Płace/przych.", v: `${Math.round(ffp.ratio * 100)}%`, kolor: ffp.przekroczony ? K.czerwony : ffp.ratio > 1 ? M.akcent : K.zielony },
+          { e: "FFP płace", v: `${Math.round(ffp.ratio * 100)}%`, kolor: ffp.przekroczony ? K.czerwony : ffp.ratio > 1 ? M.akcent : K.zielony },
         ]} />
       <PanelRynku s={s} odswiez={odswiez} />
       <NegocjacjePanel s={s} odswiez={odswiez} />

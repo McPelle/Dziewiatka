@@ -95,14 +95,14 @@ export function Tabela({ s }: { s: StanGry }) {
 
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
         {/* belka ligi (ds/ekrany → NaglowekZakladki): logo ligi, Twoje miejsce, punkty, strata do lidera, postęp sezonu */}
-        <NaglowekZakladki znak={<View style={{ width: 46, height: 46, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={40} plakietka /></View>}
+        <NaglowekZakladki znak={<View style={{ width: 48, height: 46, alignItems: "center", justifyContent: "center", overflow: "hidden" }}><LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={36} znak maxSzer={46} plakietka /></View>}
           nadtytul={widok === "tabela" ? `Tabela · ${tabela.length} drużyn` : WIDOKI.find(([id]) => id === widok)?.[1].replace("⭐ ", "") ?? "Tabela"} tytul={nazwaLigi(liga.nazwa)}
           prawy={widok === "tabela" ? (
             <Pressable onPress={() => setPelna((x) => !x)} accessibilityLabel="Przełącz kolumny tabeli" style={[st.przyciskMaly, { minHeight: 44, justifyContent: "center", marginBottom: 0, paddingHorizontal: 10 }]}>
               <Text style={[st.przyciskMalyTekst, { fontSize: 12.5 }]}>{pelna ? "◧ Skrót" : "▦ Pełna"}</Text>
             </Pressable>) : undefined}
           statystyki={mojeMiejsce >= 0 ? [
-            { e: "Twoje miejsce", v: `${mojeMiejsce + 1}.`, kolor: kolorStrefy(mojeMiejsce) === "transparent" ? M.akcent : kolorStrefy(mojeMiejsce) },
+            { e: "Miejsce", v: `${mojeMiejsce + 1}.`, kolor: kolorStrefy(mojeMiejsce) === "transparent" ? M.akcent : kolorStrefy(mojeMiejsce) },
             { e: "Punkty", v: tabela[mojeMiejsce].pkt },
             { e: mojeMiejsce === 0 ? "Przewaga" : "Do lidera", v: (() => { const d = mojeMiejsce === 0 ? tabela[0].pkt - (tabela[1]?.pkt ?? 0) : tabela[0].pkt - tabela[mojeMiejsce].pkt; return d ? (mojeMiejsce === 0 ? `+${d}` : `−${d}`) : "0"; })() },
             { e: "Kolejki", v: `${rozegrane}/${liga.terminarz.length}` },

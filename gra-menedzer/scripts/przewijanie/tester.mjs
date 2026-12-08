@@ -94,7 +94,8 @@ for (const prof of PROF) {
     }
     return /Centrum klubu/.test(await tekst());
   };
-  const doKariery = async () => { await klikTekst(/^Kontynuuj karierę/, { timeout: 60000 }); await p.getByText(/^Więcej$/).last().waitFor({ timeout: 120000 }); await czekaj(2500); await zamknijNakladki(); };
+  const doKariery = async () => { await klikTekst(/^Kontynuuj karierę/, { timeout: 60000 }); await p.getByText(/^Więcej$/).last().waitFor({ timeout: 120000 }); await czekaj(2500); await zamknijNakladki(); await escAz();
+    await p.screenshot({ path: path.join(WY, `${prof}__start_kariery.png`) }).catch(() => {}); };
 
   // ——— pomiar jednego ekranu: wykrywacz + gest palca + kółko myszy ———
   const audyt = async (nazwa) => {

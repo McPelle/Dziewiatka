@@ -50,6 +50,7 @@ import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpad
 import { prognozaGranic, SLAD_GRANIC } from "./generatorAwansowSpadkow/prognoza";
 import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
 import { dopLigi } from "./generatorAwansowSpadkow/tekst";
+import { rozliczAwanseSpozaStrefy, strefaRegulaminowa, wyczyscAwanseSpozaStrefy } from "./generatorAwansowSpadkow/awanseSpozaStrefy";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
 import { odrealnijKluby } from "./osobyGenerowane/straz";
@@ -2330,6 +2331,7 @@ function mlodziezowiec20(s: StanGry) {
 }
 function nowySezonWlasciwy(s: StanGry) {
   wprowadzoneTeraz = new Set();
+  wyczyscAwanseSpozaStrefy(s.sezon); // generatorAwansowSpadkow: rejestr awansów spoza strefy (rezerwy, uzupełnienie) — dla testów gry
   skautingNowySezon(s);
   { // rynek testów rotuje co sezon (kandydaci wracają do puli wolnych)
     for (const id of s.testRynek ?? []) { const z = s.zawodnicy[id]; if (z) { z.test = undefined; if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id); } }
@@ -2453,9 +2455,11 @@ function nowySezonWlasciwy(s: StanGry) {
     if (i === 2 && /2\.? ?Liga|II liga/i.test(s.ligi[2].nazwa) && rodzenstwo(s.ligi[2].nazwa, s.ligi[3].nazwa).length) { /* bez grup-rodzeństwa (np. „Losowy region") — ogólny bilans */ const g = granicaIIiIII(s, gorna, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; spadajaPZPN = g.spadaja; }
     else if (i === 3 && /3\.? ?Liga|III liga/i.test(s.ligi[3].nazwa)) { const g = granicaIIIiIV(s, dolnaE); awansuja = g.awans; wirtPZPN = g.wirt; }
     // R101: klub gracza bez licencji na wyższy szczebel nie awansuje — miejsce przechodzi na kolejną drużynę tabeli
+    let zLicencji: string | undefined;
     if (i <= 3 && awansuja.includes(s.mojKlub) && brakLicencjiNaAwans(s)) { // także licencja na 3. Ligę (IV liga → III liga, proces nadzwyczajny pkt 3.6)
       const kolejny = dolnaE.find((x) => x !== s.mojKlub && !awansuja.includes(x));
       awansuja = awansuja.filter((x) => x !== s.mojKlub).concat(kolejny ? [kolejny] : []);
+      zLicencji = kolejny;
       wiadomosc(s, `⛔ Brak licencji na ${s.ligi[i].nazwa}: mimo miejsca premiowanego awansem ${s.kluby[s.mojKlub].nazwa} zostaje w ${narzKlubu(s.ligi[i + 1].nazwa)}${kolejny ? ` — awansuje ${s.kluby[kolejny].nazwa}` : ""}.`);
     }
     wGore[i + 1] = awansuja;
@@ -2534,8 +2538,10 @@ function nowySezonWlasciwy(s: StanGry) {
     // o tę różnicę — inaczej liga o stałej liczebności traciła drużynę (raport scripts/zgodnosc; K-PZPN zał. 7 pkt 2–5,
     // WMZPN zał. 7 pkt 8, LZPN § 21: miejsce uzupełnia kolejna drużyna z ligi niżej).
     const bilansSpadkow = Math.min(ileSpada, bilansSurowy);
+    let dodatkoweAwanse: string[] = [];
     if (reg && !spadajaPZPN && reg.uzupelnienie !== "utrzymanie" && (!klasaZmienna(s.ligi[i].nazwa) || LICZEBNOSC_STALA) && spadaja.length > bilansSpadkow) {
       const dodatkowi = dolnaE.filter((x) => !awansuja.includes(x) && !(i <= 3 && x === s.mojKlub && brakLicencjiNaAwans(s))).slice(0, spadaja.length - bilansSpadkow);
+      dodatkoweAwanse = dodatkowi;
       if (dodatkowi.length) { awansuja = [...awansuja, ...dodatkowi]; wGore[i + 1] = awansuja;
         if (dodatkowi.includes(s.mojKlub)) wiadomosc(s, `🎉 Awans z ${dolna.indexOf(s.mojKlub) + 1}. miejsca — zwolniło się miejsce piętro wyżej (${s.ligi[i].nazwa}), bo z ligi nadrzędnej spadło mniej drużyn z regionu.`); }
     }
@@ -2548,6 +2554,9 @@ function nowySezonWlasciwy(s: StanGry) {
     for (const id of wymuszone) if (!spadaja.includes(id)) { const zw = spadaja.find((x) => !(bz?.wymuszonySpadek ?? []).includes(x)); spadaja = [...spadaja.filter((x) => x !== zw), id]; }
     if (s.mojKlub && awansBaraz.includes(s.mojKlub)) wiadomosc(s, "🎉 Awans przez baraże!");
     if (s.mojKlub && spadekBaraz.includes(s.mojKlub)) wiadomosc(s, "💔 Spadek po przegranym barażu o utrzymanie.");
+    // generatorAwansowSpadkow: awans spoza strefy regulaminowej (rezerwy wyżej w tabeli, uzupełnienie wolnych miejsc) — rejestr
+    // dla testów gry i wyjaśnienie dla gracza grającego w jednej z lig granicy.
+    for (const m of rozliczAwanseSpozaStrefy(s, i, { dolna, dolnaE, awansuja, strefa: strefaRegulaminowa(i, directUp, bz ? reg?.baraz?.do ?? 0 : 0, b), dodatkowi: dodatkoweAwanse, zastepcy: zastepcy.keys(), zLicencji })) wiadomosc(s, m);
     if (SLAD_GRANIC.wlaczony) SLAD_GRANIC.wpisy.push({ i, awans: awansuja.length, wirtualni: wirtualni.length, zGory: zGory[i].length, wGore: wGore[i].length, spadek: spadaja.length, uratowani: bz?.uratowani?.length ?? 0, wycofani: ileWycofanych, barazAwans: awansBaraz.length }); // tester regulaminów ZPN (prognoza spadków zależnych)
     // Podział spadkowiczów: do Twojej ligi niżej tylko ci z tego regionu; reszta — do swoich lig (poza symulacją).
     const nazwaG = s.ligi[i].nazwa, nazwaD = s.ligi[i + 1].nazwa;

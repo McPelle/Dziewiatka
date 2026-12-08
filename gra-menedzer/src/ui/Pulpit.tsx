@@ -188,7 +188,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
 
       {/* skróty: sztab i finanse jako dwa kafle obok siebie (ds/ekrany → KafelSkrotu) */}
       <View style={{ flexDirection: "row", gap: 8, marginHorizontal: 12, marginTop: 8 }}>
-        <KafelSkrotu ikona="🧰" tytul="Sztab" podpis="Zarządzaj ludźmi" onPress={() => setSztabOtw(true)} />
+        <KafelSkrotu ikona="🧰" tytul="Sztab" podpis="Zarządzaj" onPress={() => setSztabOtw(true)} />
         <KafelSkrotu ikona="💰" tytul="Finanse" podpis={zl(klub.kasa)} kolorPodpisu={klub.kasa < 0 ? K.czerwony : K.zielony} odznaka={s.kluby[s.mojKlub]?.karaPunktowa ? "kara" : undefined} onPress={() => setFinanse(true)} />
       </View>
 

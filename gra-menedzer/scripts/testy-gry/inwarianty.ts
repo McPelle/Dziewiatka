@@ -10,6 +10,7 @@ import { PAUZA, tabelaLigi } from "../../src/engine/swiat";
 import { strefyTabeli } from "../../src/engine/sezon";
 import { regulaGranicy, typLigi } from "../../src/engine/regulyZpn";
 import { dataBiezaca } from "../../src/engine/dzien";
+import { AWANSE_SPOZA_STREFY } from "../../src/engine/generatorAwansowSpadkow/awanseSpozaStrefy";
 import type { StanGry } from "../../src/engine/types";
 
 export type Waga = "blad" | "ostrzezenie";
@@ -284,6 +285,17 @@ export const INWARIANTY: Inwariant[] = [
           const p = p0 + 1;
           if (poz(id) !== i + 1) continue;
           const strefa = Math.max(d.strefy.awans, d.strefy.barazA?.[1] ?? 0);
+          // Awans spoza strefy zgodny z regulaminem (generatorAwansowSpadkow/awanseSpozaStrefy): rezerwy wyżej w tabeli bez prawa
+          // awansu (prawo przechodzi na kolejne drużyny) albo uzupełnienie wolnych miejsc po spadkach zależnych — nie błąd, o ile
+          // miejsce po pominięciu rezerw mieści się w strefie i gracz grający w tej lidze dostał wyjaśnienie.
+          const wpis = AWANSE_SPOZA_STREFY.sezon === przed.sezon ? AWANSE_SPOZA_STREFY.wpisy.find((w) => w.id === id && w.liga === d.nazwa) : undefined;
+          if (wpis && p > strefa) {
+            const efekt = p - wpis.pominieteRezerwy.length;
+            if (wpis.powod === "rezerwy" && efekt > Math.max(strefa, wpis.strefa)) out.push(`AWANS spoza strefy mimo pominięcia rezerw: ${nazwaK(s, id)} z ${p}. miejsca (${d.nazwa}; po pominięciu ${wpis.pominieteRezerwy.length} drużyn rezerw ${efekt}. miejsce, strefa do ${Math.max(strefa, wpis.strefa)})`);
+            const gracz = przed.mojKlub && (d.kluby.includes(przed.mojKlub) || g.kluby.includes(przed.mojKlub));
+            if (gracz && !wpis.wyjasnienie) out.push(`brak wiadomości dla gracza o awansie spoza strefy: ${nazwaK(s, id)} z ${p}. miejsca (${d.nazwa}, przyczyna: ${wpis.powod})`);
+            continue;
+          }
           if (p > Math.ceil(nD / 2)) out.push(`AWANS z dolnej połowy: ${nazwaK(s, id)} z ${p}. miejsca (${d.nazwa}, ${nD} drużyn, strefa awansu do ${strefa}) → ${g.nazwa}`);
           else if (p > strefa + 3) out.push(`[ostrzeżenie] awans spoza strefy: ${nazwaK(s, id)} z ${p}. miejsca (${d.nazwa}, strefa do ${strefa})`);
         }

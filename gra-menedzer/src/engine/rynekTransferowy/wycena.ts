@@ -13,7 +13,7 @@
 //  • Klauzula odstępnego w polskich umowach jest rzadka — głównie Ekstraklasa (najlepsi i najzdolniejsi), sporadycznie
 //    I liga; w II lidze wyjątkowo; niżej nie występuje.
 // Wycena bazowa = zawodnik z umową na ≥ 3 sezony; efekt długości umowy (Bosman) nakłada sezon.cenaKupna.
-import { zakresUmiej } from "../swiat";
+import { zakresUmiej } from "../zakresUmiej";
 import { szczebelPoziomu, type Szczebel } from "../obsadaSedziowska";
 import type { StanGry, Zawodnik } from "../types";
 

@@ -105,11 +105,9 @@ function nazwiskoRegionalne(sciezka: string | undefined): string {
 
 export const wymianaSciezki = (s: Sciezka) => s.wymiana ?? WYMIANA_DOMYSLNA.slice(0, s.ligi.length - 1);
 
-// Zakres umiejętności zawodników na poziomie (indeks 0 = Ekstraklasa).
-const UMIEJ = [
-  [60, 80], [53, 70], [47, 62], [41, 56], [35, 50], [29, 44], [24, 38], [19, 33], [14, 28], [11, 24], [9, 21], [7, 18],
-];
-export const zakresUmiej = (poziom: number) => UMIEJ[Math.min(poziom, UMIEJ.length) - 1];
+// Zakres umiejętności zawodników na poziomie (indeks 0 = Ekstraklasa) — tabela w ./zakresUmiej (bez cyklu z rynekTransferowy/wycena).
+import { zakresUmiej } from "./zakresUmiej";
+export { zakresUmiej };
 
 // Ekonomia poziomu (zł).
 export const WIDZOWIE = [11000, 3500, 1500, 600, 300, 180, 100, 60, 40, 30, 25, 20];
