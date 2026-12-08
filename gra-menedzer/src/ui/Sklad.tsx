@@ -20,6 +20,7 @@ import { barwyKlubu } from "./barwy";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { TaktykaPanel } from "./TaktykaPanel";
 import { um } from "../engine/umiejetnosci";
+import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
 import { etapUrazu } from "../engine/urazy";
 import { TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
@@ -65,7 +66,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       {tworz && <EdytorZawodnika s={s} zawodnikId={null} nowy onClose={() => setTworz(false)} odswiez={odswiez} />}
       <View style={[st.karta, { paddingVertical: 12 }]}>
         <SiatkaKafli kolumny={4} kafle={[
-          { etykieta: "Układ", wartosc: t.formacja.replace(" diament", "◆"), kolor: K.akcent },
+          { etykieta: "Układ", wartosc: etykietaFormacji(t.formacja).uklad, pod: etykietaFormacji(t.formacja).dopisek, kolor: K.akcent },
           { etykieta: "Skład", wartosc: `${t.sklad.length}/11`, kolor: t.sklad.length === 11 ? K.zielony : K.czerwony },
           { etykieta: "Atak", wartosc: sila.atak.toFixed(0), kolor: kolorOceny(sila.atak) },
           { etykieta: "Obrona", wartosc: sila.obrona.toFixed(0), kolor: kolorOceny(sila.obrona) },

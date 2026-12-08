@@ -10,6 +10,7 @@ import { barwyKlubu } from "../../data/barwy";
 import { K, st, CZCIONKA, web } from "../styl";
 import { BelkaRozgrywek } from "./OprawaTV";
 import type { OprawaRozgrywek } from "../../engine/realizmMeczu/oprawaRozgrywek";
+import { etykietaFormacji } from "../../engine/generatorTaktyki/formacje";
 
 const skr = (n?: string) => (n ?? "").replace(/^(KS|MKS|GKS|LKS|TS|ŁKS|RKS|UKS|GLKS|MLKS|KP|AKS|SKS|OKS|CKS|MZKS|ZKS)\s+/i, "").slice(0, 3).toUpperCase();
 
@@ -60,7 +61,7 @@ export function PlanszaSkladow({ s, m, prof }: { s: StanGry; m: MeczLive; prof: 
         {pl.map((p, j) => (
           <View key={j} style={{ flex: 1 }}>
             <Text style={{ color: prof.tekst, fontWeight: "900", fontSize: 12, fontFamily: CZCIONKA }} numberOfLines={1}>{p.klub}</Text>
-            <Text style={{ color: prof.akcent, fontSize: 10.5, fontWeight: "800", marginBottom: 2 }}>{p.formacja}</Text>
+            <Text style={{ color: prof.akcent, fontSize: 10.5, fontWeight: "800", marginBottom: 2 }}>{etykietaFormacji(p.formacja).krotka}</Text>
             {p.xi.map((z) => <Text key={z.id} style={{ color: prof.tekst, fontSize: 11.5, fontFamily: CZCIONKA }} numberOfLines={1}><Text style={{ color: prof.akcent, fontWeight: "900" }}>{String(z.nr).padStart(2, " ")} </Text>{z.nazwisko}{z.kapitan ? " (K)" : ""}</Text>)}
             {prof.poziom !== "stream" && p.lawka.length > 0 && <Text style={{ color: "#aab", fontSize: 10, marginTop: 3 }} numberOfLines={3}>Rezerwowi: {p.lawka.map((z) => `${z.nr} ${z.nazwisko}`).join(", ")}</Text>}
             {p.trener ? <Text style={{ color: "#aab", fontSize: 10, marginTop: 2 }} numberOfLines={1}>Trener: {p.trener}</Text> : null}

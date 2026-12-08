@@ -107,7 +107,8 @@ export function Sekcja({ tytul, ikona, prawy, children, styl, akcent = M.akcent2
 export type Kafel = { etykieta: string; wartosc: string | number; kolor?: string; ikona?: string; pod?: string };
 /** Rozmiar liczby w kafelku: adjustsFontSizeToFit nie działa na webie — długie wartości („+19 363 702 zł”) zmniejszamy sami (iPhone 390 px). */
 function rozmiarWartosci(t: string, kolumny: number): number {
-  const baza = kolumny >= 4 ? 16 : 19, miesci = kolumny >= 4 ? 6 : kolumny === 3 ? 8 : 11;
+  // znak cyfry/łącznika w CZCIONCE (900) ≈ 0,66 em; wnętrze kafla na iPhonie 375–390 px: 4 kol. ≈ 57 px, 3 kol. ≈ 82 px
+  const baza = kolumny >= 4 ? 16 : 19, miesci = kolumny >= 4 ? 5 : kolumny === 3 ? 6.5 : 11;
   return t.length <= miesci ? baza : Math.max(11, Math.floor((baza * miesci) / t.length * 10) / 10);
 }
 export function SiatkaKafli({ kafle, kolumny = 3, styl }: { kafle: Kafel[]; kolumny?: number; styl?: object }) {

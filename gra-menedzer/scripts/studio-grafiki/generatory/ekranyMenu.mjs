@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Generator studia grafiki — EKRANY WYCHODZĄCE Z MENU (poza karierą): Nowa kariera, Wczytaj grę, Szybki mecz, Wyzwania.
+// Generator studia grafiki — EKRANY WYCHODZĄCE Z MENU: Nowa kariera, Wczytaj grę, Szybki mecz, Wyzwania + start kariery
+// (okno samouczka i pulpit klubu po jego pominięciu; --klub, --liga).
 // Każdy ekran: zrzut na iPhonie 390×844 i Pixelu 7 412×915 (deviceScaleFactor 2), po zakończeniu kurtyny przejścia
 // (czeka, aż zniknie warstwa ds/przejscia). Nazwy plików stałe → para przed/po przez generatory/porownanie.mjs.
 //   node scripts/studio-grafiki/generatory/ekranyMenu.mjs <wyjście> [--katalog <build szybki.sh>] [--profil iphone|android|oba]
@@ -32,6 +33,15 @@ for (const prof of wybrane) {
     await p.waitForTimeout(1800);
     const f = path.join(WY, `${prof}_${n}.png`); await p.screenshot({ path: f }); console.log(prof, n, "→", f);
   }
+  // kariera: samouczek (okno na starcie) i pulpit klubu po jego pominięciu
+  await p.reload(); await p.getByText("Nowa kariera").first().waitFor({ timeout: 90000 }).catch(() => {}); await p.waitForTimeout(1500);
+  await p.getByText("Nowa kariera", { exact: true }).first().click({ timeout: 30000 }).catch(() => {}); await p.waitForTimeout(2500);
+  await p.getByText(arg("--liga", "PKO BP Ekstraklasa")).last().click({ timeout: 30000 }).catch(() => console.log("  brak ligi")); await p.waitForTimeout(2000);
+  await p.locator("div", { hasText: arg("--klub", "Lech Poznań") }).filter({ hasText: "Wybierz ›" }).last().getByText("Wybierz ›").last().click({ timeout: 30000 }).catch(() => console.log("  brak klubu"));
+  await p.getByText("Pomiń samouczek").first().waitFor({ state: "visible", timeout: 60000 }).catch(() => console.log("  brak samouczka")); await p.waitForTimeout(1500);
+  await p.screenshot({ path: path.join(WY, `${prof}_samouczek.png`) });
+  await p.getByText("Pomiń samouczek").first().click({ timeout: 10000 }).catch(() => {}); await p.waitForTimeout(3000);
+  await p.screenshot({ path: path.join(WY, `${prof}_kariera_klub.png`) }); console.log(prof, "kariera ok");
   if (bledy.length) console.log(prof, "błędy:", bledy.slice(0, 3).join(" | "));
   await ctx.close();
 }

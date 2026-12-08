@@ -15,6 +15,7 @@ import { CZCIONKA, K, st } from "../styl";
 import { M, akcentA } from "../motyw";
 import { liczba } from "../format";
 import { Relacja } from "./Relacja";
+import { etykietaFormacji } from "../../engine/generatorTaktyki/formacje";
 
 export interface MeczKarty {
   dom: string; gosc: string;
@@ -90,7 +91,7 @@ function Zapowiedz({ s, m, profil }: { s: StanGry; m: MeczKarty; profil: (id: st
         <View style={[st.wiersz, { alignItems: "flex-start", gap: 10 }]}>
           {z.sklady.map((sk, j) => (
             <View key={j} style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[st.maly, { fontWeight: "800", textAlign: j ? "right" : "left", marginBottom: 4 }]}>{sk.formacja}</Text>
+              <Text style={[st.maly, { fontWeight: "800", textAlign: j ? "right" : "left", marginBottom: 4 }]}>{etykietaFormacji(sk.formacja).krotka}</Text>
               {sk.ids.length ? sk.ids.map((id) => { const p = zaw(id); return p ? (
                 <Pressable key={id} onPress={() => profil(id)} style={[st.wiersz, { gap: 5, paddingVertical: 2, flexDirection: j ? "row-reverse" : "row" }]}>
                   <PlakietkaPoz poz={p.poz} maly />

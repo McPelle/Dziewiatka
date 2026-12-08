@@ -56,6 +56,7 @@ import { oprawaRozgrywek } from "../engine/realizmMeczu/oprawaRozgrywek"; // opr
 import { PasekKolejkiTV, PlanszaOtwarciaTV, PlanszaSkladowLigi, PlanszaWynikuTV, PrzerywnikPowtorki, TabelaNaZywoTV } from "./realizm/OprawaTV";
 import { sedziaNaZywo } from "../engine/generatorSedziow/obsada";
 import { AnalizaMeczu } from "./realizm/AnalizaMeczu";
+import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
 
 type Zakl = "relacja" | "transmisja" | "staty" | "sklady" | "taktyka" | "zmiany";
 const KAMERY: [Kamera, string][] = [["auto", "🎬 Reżyser"], ["tv", "📺 TV"], ["bramka", "🥅 Zza bramki"], ["gora", "🛰 Z góry"], ["blisko", "🔍 Zbliżenie"], ["zawodnik", "👁 Kamera zawodnika"], ["obrot", "🔄 Obrotowa (przeciągnij)"], ["trybuna", "🚩 Trybuna kibiców"]];
@@ -314,7 +315,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
   };
   const Sklad = ({ z, nazwa }: { z: typeof m.dom; nazwa: string }) => (
     <View style={{ flex: 1 }}>
-      <Text style={[st.naglowek, { fontSize: 10 }]}>{nazwa} · {z.formacja}</Text>
+      <Text style={[st.naglowek, { fontSize: 10 }]}>{nazwa} · {etykietaFormacji(z.formacja).krotka}</Text>
       {[...z.naBoisku, ...z.czerwoni].map((id) => { const p = s.zawodnicy[id]; if (!p) return null; const oc = m.oceny[id] ?? 6; const cz = z.czerwoni.includes(id);
         return (
           <View key={id} style={{ paddingVertical: 2.5, opacity: cz ? 0.5 : 1 }}>

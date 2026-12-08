@@ -48,6 +48,8 @@ for (const [prof, o] of Object.entries(PROFILE)) {
   if (await klik("Wszystko", true)) { await p.waitForTimeout(1200); await zrzut("asystent_wszystko"); }
   for (const z of ["Skład XI", "Stałe fragmenty", "Rywal", "Przepisy", "Uzasadnienie"]) if (await klik(z, true)) { await p.waitForTimeout(900); await zrzut(`asystent_${z.toLowerCase().replace(/\s+/g, "_")}`); }
   for (let y = 700, i = 0; i < 6 && y < (h > 0 ? h : 0); y += 700, i++) { await przewin(y); await p.waitForTimeout(500); await zrzut(`taktyka_przewin${i + 1}`); }
+  // wariant o długiej nazwie — kafel „Układ” (krótka etykieta + dopisek)
+  if (await p.evaluate(() => { const d = window.__dz; if (!d?.stan) return false; d.stan().taktyka.formacja = "4-3-3 z dwiema szóstkami"; d.odswiez(); return true; })) { await p.waitForTimeout(900); await przewin(0); await zrzut("wariant_formacji"); }
   const analiza = await p.evaluate(() => {
     const uciete = [], male = [];
     for (const e of document.querySelectorAll("body *")) {

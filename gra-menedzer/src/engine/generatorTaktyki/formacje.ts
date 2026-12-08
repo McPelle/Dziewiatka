@@ -72,3 +72,16 @@ export function profilFormacji(nazwa: string): { stoperzy: number; boki: number;
     srodek: c((x) => x === "DP" || x === "SP" || x === "OP"), nap: c((x) => x === "NAP" || x === "DN"), skrzydla: c((x) => ["LP", "PP", "LS", "PS"].includes(x)),
   };
 }
+
+/** Krótka etykieta formacji do ciasnych miejsc (kafel, belka meczu): sam układ liczbowy + krótki dopisek wariantu
+ *  („4-3-3 z dwiema szóstkami” → 4-3-3 / „2 szóstki”, „4-4-2 diament” → 4-4-2 / „diament”). Działa też dla formacji
+ *  własnych gracza o dowolnej nazwie. */
+export function etykietaFormacji(nazwa: string): { uklad: string; dopisek?: string; krotka: string } {
+  const m = /^(\d(?:-\d){2,4})\s*(.*)$/.exec(nazwa.trim());
+  if (!m) { const k = nazwa.length > 9 ? `${nazwa.slice(0, 8)}…` : nazwa; return { uklad: k, krotka: k }; }
+  const reszta = m[2].replace(/^[-–—·,(]\s*|\)$/g, "").trim();
+  const dopisek = !reszta ? undefined : /diament/i.test(reszta) ? "diament" : /sz[oó]st/i.test(reszta) ? "2 szóstki" : /wahad/i.test(reszta) ? "wahadłowi"
+    : reszta.replace(/^z\s+/i, "").slice(0, 12);
+  const znak = !dopisek ? "" : dopisek === "diament" ? "◆" : dopisek === "2 szóstki" ? " (2×6)" : dopisek === "wahadłowi" ? " (wah.)" : "*";
+  return { uklad: m[1], dopisek, krotka: m[1] + znak };
+}

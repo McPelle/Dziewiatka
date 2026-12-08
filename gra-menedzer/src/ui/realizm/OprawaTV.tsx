@@ -12,6 +12,7 @@ import { barwyKlubu } from "../../data/barwy";
 import { Herb } from "../Herb";
 import { LogoLigi } from "../LogoLigi";
 import { CZCIONKA, web } from "../styl";
+import { etykietaFormacji } from "../../engine/generatorTaktyki/formacje";
 
 const ZLOTO = "linear-gradient(135deg, #f6e27a 0%, #d4a72c 45%, #fff2b0 60%, #b8860b 100%)";
 /** Tło wg faktury oprawy (na webie gradienty; natywnie — kolor). */
@@ -170,7 +171,7 @@ export function PlanszaSkladowLigi({ s, m, o }: { s: StanGry; m: MeczLive; o: Op
         {pl.map((p, j) => (
           <View key={j} style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 3 }}>{kl[j] && <Herb klub={kl[j]} rozmiar={18} />}<Text style={T(o, { color: P.tekst, fontSize: 11.5, flex: 1 })} numberOfLines={1}>{p.klub}</Text></View>
-            <Text style={{ color: P.akcent, fontSize: 10, fontWeight: "800", marginBottom: 2 }}>{p.formacja}</Text>
+            <Text style={{ color: P.akcent, fontSize: 10, fontWeight: "800", marginBottom: 2 }}>{etykietaFormacji(p.formacja).krotka}</Text>
             {p.xi.map((z) => { const ml = mlodziezowiecWSkladzie(s, o, z.id); return (
               <View key={z.id} style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 0.5 }}>
                 <Text style={T(o, { color: P.akcent, fontSize: 11, width: 18, textAlign: "right" })}>{z.nr}</Text>

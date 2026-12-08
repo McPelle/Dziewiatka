@@ -113,6 +113,9 @@ function monitor() {
     } catch (e) { /* bez /proc */ }
     return w;
   };
+  await kontekst.addInitScript(monitor);
+  if (flaga("--bez-3d")) await kontekst.addInitScript(() => { try { localStorage.setItem("dz_3d", "0"); } catch (e) { /* */ } });
+  await kontekst.addInitScript(() => { try { localStorage.setItem("dz_samouczek", "1"); } catch (e) { /* */ } });
   const strona = await kontekst.newPage(); // nowa karta: skrypty startowe (monitor) działają od pierwszej nawigacji
   for (const p of kontekst.pages()) if (p !== strona) await p.close().catch(() => {});
   const cdp = await kontekst.newCDPSession(strona);
