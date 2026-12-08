@@ -36,7 +36,7 @@ function osieRąk(geo: THREE.BufferGeometry): [OsRęki | null, OsRęki | null] {
     let sr = 0, n = 0; for (const p of pk) { const d = p.clone().sub(c); const t = d.dot(a); if (Math.abs(t) < dl * 0.3) { sr += d.addScaledVector(a, -t).length(); n++; } }
     const r = n ? sr / n : 0.04;
     // „u” = strona zewnętrzna-górna przedramienia (tam patrzy kamera TV i widz), „v” — prostopadle
-    const u = new THREE.Vector3(zn, 0.7, 0.35); u.addScaledVector(a, -u.dot(a)).normalize();
+    const u = new THREE.Vector3(zn, 0.6, 0.8); u.addScaledVector(a, -u.dot(a)).normalize();
     const v = new THREE.Vector3().crossVectors(a, u).normalize();
     wynik[i] = { c, a, u, v, dl, r: Math.max(0.02, r) };
   }

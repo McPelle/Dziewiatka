@@ -136,6 +136,7 @@ export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null
   else if (!z.kraj || z.kraj === "Polska") {
     const n = losujNarodowosc((a, b) => a + r.f() * (b - a));
     z.kraj = n.kraj; if (n.imiona.length) z.imie = r.wybierz(n.imiona); if (n.nazwiska.length) z.nazwisko = r.wybierz(n.nazwiska);
+    if (n.imiona.length && n.nazwiska.length) Object.assign(z, bezImiennika(z.imie, z.nazwisko, () => r.wybierz(n.imiona), () => r.wybierz(n.nazwiska))); // nie imiennik prawdziwej osoby
   }
   const zKlubu = r.szansa(0.45);
   // rynekTransferowy/wycena: kwota odstępnego dla klubu zagranicznego wg cennika szczebla kupującego (sufit szczebla)

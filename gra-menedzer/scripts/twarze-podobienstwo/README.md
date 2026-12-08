@@ -18,7 +18,8 @@ python3 scripts/twarze-podobienstwo/teksty_inne.py [--offline] [--jezyki de,es] 
 #    przegląd zdań → potwierdzone.json (ręcznie; tylko jednoznaczne opisy wyglądu danej osoby)
 python3 scripts/twarze-podobienstwo/buduj.py              # 4. src/data/cechyRealnych.ts + cache/raport.json (źródło każdej cechy)
 npx tsx scripts/twarze-podobienstwo/tester.ts [--szczegoly]  # pokrycie cech, hak generatora, pamięć portretów, czas
-npx tsx scripts/twarze-podobienstwo/stabilnosc_dni.ts [--sezony 3] [--co 7] [--swiaty E,III,B]  # stabilność twarzy dzień po dniu, osoby generowane bez cech realnych, spójność 2D ↔ 3D
+npx tsx scripts/twarze-podobienstwo/stabilnosc_dni.ts [--sezony 3] [--co 7] [--swiaty E,III,B]  # stabilność twarzy dzień po dniu, imiennik realnej osoby (start lub kolejne sezony) = BŁĄD, cechy tylko z flagi realna, spójność 2D ↔ 3D
+node scripts/twarze-podobienstwo/zrzuty.mjs --tatuaze [--wyjscie katalog]  # tatuaże 3D w profilu iPhone (390×844, DPR 2)
 node scripts/studio-grafiki/katalog.mjs twarze --s twarze --urzadzenie iphone --czekaj 30000   # studio: 3D | 2D teraz | 2D dawniej
 node scripts/twarze-podobienstwo/zrzuty.mjs [--kluby "Legia Warszawa,Lech Poznań"] [--zdanymi]   # zrzuty przed/po (scratchpad/twarze_podobienstwo)
 ```
@@ -40,7 +41,7 @@ Bez Facebooka, Instagrama, Google; bez obchodzenia zabezpieczeń.
 | fryzura (dredy, afro, kok), długość | zdania z artykułów | |
 | przydomki o wyglądzie („Łysy”, „el Pelado”, „Barba”, „Rasta”) | Wikidane P1449, cały przydomek = słowo o wyglądzie, nie część nazwiska | 12.2026: 36 przydomków u 6542 osób, 0 o wyglądzie |
 | okulary (tylko trener/sztab) | zdania z artykułów | zawodnik na boisku bez okularów |
-| tatuaże na rękach | zdania z artykułów | pole `ParametryTwarzy.tatuaze` — rysowanie na rękach modelu to hak dla agenta 3D |
+| tatuaże na rękach | zdania z artykułów | pole `ParametryTwarzy.tatuaze` → generowane wzory na przedramionach modelu 3D (`src/ui/three/tatuaze3d.ts`, podpięte w `twarzModelu.ustawTwarz`; bez nowych atrybutów — iOS) |
 
 Nie czytamy: P18 ani żadnych plików graficznych (w `teksty.py` pliki i galerie są wycinane z wikitekstu przed analizą).
 
@@ -67,3 +68,9 @@ Nie czytamy: P18 ani żadnych plików graficznych (w `teksty.py` pliki i galerie
   pamięć RAM portretów 200 zamiast 500.
 - `teksty_inne.py`: pliki graficzne w lokalnych przestrzeniach nazw (Datei:, Archivo:, Fichier:…) i opisy alternatywne zdjęć wycinane
   przed analizą — opis zdjęcia to wygląd ze zdjęcia, a tego nie używamy.
+
+## Cechy tylko dla osób realnych (nie po imieniu i nazwisku)
+`OsobaTwarzy.realna` (z `z.realny`, `klub.trenerReal`) — tylko wtedy `cechyRealne()` zwraca dane z `data/cechyRealnych.ts`.
+Generowany imiennik (np. junior z akademii „Szymon Nowicki”) nie dziedziczy wyglądu. Generatory osób pilnują bariery
+`osobyGenerowane/bariera.ts` (`bezImiennika`, `imiennikRealnej`), a po każdym sezonie i przy wczytaniu zapisu działa
+`osobyGenerowane/straz.odrealnijImiennikow` (inne imię; DNA, nazwisko, kariera zostają; klubu gracza nie rusza).

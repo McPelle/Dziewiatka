@@ -117,7 +117,9 @@ for (const sw of SWIATY) {
       // prawdziwi zawodnicy (realny) — także ci, których klub spadł do III ligi i niżej (pozostają prawdziwymi osobami)
       // (narastająco przez całą symulację: prawdziwy zawodnik, który zniknął ze stanu — np. odszedł za granicę — w historii zostaje realny)
       for (const z of Object.values(s.zawodnicy)) if (z.realny) realniZ.add(`${z.imie.trim()} ${z.nazwisko.trim()}`);
-      for (const c of ludzie(s)) {
+      // najpierw osoby ze znanym wiekiem (zapisują go w rejestrze wieku DNA), potem wpisy bez wieku (historia, kolekcje), które biorą
+      // wiek z rejestru — kolejność przejścia stanu nie może zmieniać twarzy (artefakt testu w dniu urodzin)
+      for (const c of ludzie(s).sort((a, b) => +(a.osoba.wiek == null) - +(b.osoba.wiek == null))) {
         if (realneKlucze.has(c.klucz)) { c.realny = true; c.osoba.realna = true; } // ta sama osoba (DNA + imię i nazwisko) raz realna — zawsze realna
         // wpisy bez id (historia, kariera) prawdziwego zawodnika — realne po nazwisku; zawodnik (id) — tylko z własnej flagi
         if (!c.id && realniZ.has(c.osoba.seed)) { c.realny = true; c.osoba.realna = true; }
@@ -132,7 +134,8 @@ for (const sw of SWIATY) {
             urodzin++;
             const dk = Math.max(...KSZTALT.map((m) => Math.abs((st.p.morfy[m] ?? 0) - (p.morfy[m] ?? 0))));
             maxKsztalt = Math.max(maxKsztalt, dk);
-            if (dk > 0.25 && Math.abs((c.osoba.wiek ?? 0) - (st.wiek ?? 0)) <= 1) blad(`${lg.nazwa}: ${c.osoba.seed} — skok kształtu twarzy ${dk.toFixed(2)} po urodzinach (${st.wiek}→${c.osoba.wiek}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""}; ${Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])).slice(0, 6).join(", ")})`);
+            // zmiana kraju (np. zmiana obywatelstwa/federacji) albo roli w tym samym dniu to uzasadniona zmiana karnacji i rysów — nie „skok”
+            if (dk > 0.25 && Math.abs((c.osoba.wiek ?? 0) - (st.wiek ?? 0)) <= 1 && st.kraj === c.osoba.kraj && st.rola === c.osoba.rola) blad(`${lg.nazwa}: ${c.osoba.seed} — skok kształtu twarzy ${dk.toFixed(2)} po urodzinach (${st.wiek}→${c.osoba.wiek}, ${st.kraj}/${st.rola}→${c.osoba.kraj}/${c.osoba.rola}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""}; ${Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])).slice(0, 6).join(", ")})`);
           }
         }
         if (c.realny) realneKlucze.add(c.klucz);
