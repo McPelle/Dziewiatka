@@ -45,4 +45,5 @@ gracz w Skład → Taktyka → Asystent trenera.
 
 `npx tsx scripts/taktyka/tester.ts [--kluby 60] [--ziarno 7] [--bez-sezonow] [--porownaj]` — losowe kluby wszystkich
 szczebli i województw z zaburzeniami (kontuzje, pauzy, zmęczenie) + sezony Ekstraklasy, III ligi i klasy B.
+Odporność (zepsute stany, puste kadry, rywal z pucharu/spoza ligi): `npx tsx scripts/taktyka/odpornosc.ts`.
 Zrzuty: `bash scripts/studio-grafiki/szybki.sh <build>` i `node scripts/taktyka/zrzuty.mjs <build> <wyjście>`.

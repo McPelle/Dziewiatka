@@ -5,7 +5,8 @@
 //   • trójkąty faktycznie narysowane w klatce (renderer.info.render.triangles — po LOD, drawRange i ukrywaniu trybun),
 //   • liczba wywołań rysowania (calls).
 // Cel (telefon 60 kl./s): stadion ≤ 350 tys. trójkątów w klatce z kamery TV. Wynik: <wy>/trojkaty.json + tabela w konsoli.
-//   node scripts/studio-grafiki/generatory/trojkatyStadionu.mjs <wyjście> [--kluby "Lech Poznań:1:42837,Legia Warszawa:1:31103"] [--ujecia ptak,glowna,bramka]
+//   --mecz: scena meczu z widzami (90% pojemności) i kamera TV jak w Mecz3D (ujęcia tv,bramka,gora); --lekka: tryb oszczędny.
+//   node scripts/studio-grafiki/generatory/trojkatyStadionu.mjs <wyjście> [--mecz] [--lekka] [--kluby "Lech Poznań:1:42837,Legia Warszawa:1:31103"] [--ujecia ptak,glowna,bramka]
 import { createRequire } from "node:module";
 import fs from "node:fs"; import path from "node:path";
 import * as esbuild from "esbuild";
@@ -13,7 +14,8 @@ const require = createRequire(import.meta.url);
 const TU = path.dirname(new URL(import.meta.url).pathname), GRA = path.resolve(TU, "../../..");
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const WY = path.resolve(process.argv[2] ?? "trojkaty_stadionu"); fs.mkdirSync(WY, { recursive: true });
-const UJ = arg("--ujecia", "ptak,glowna,bramka").split(",");
+const MECZ = process.argv.includes("--mecz"); // scena meczu z widzami (harness mecz=1) zamiast podglądu karty klubu
+const UJ = arg("--ujecia", MECZ ? "tv,bramka,gora" : "ptak,glowna,bramka").split(",");
 const kluby = arg("--kluby", "PGE Narodowy:1:58580,Lech Poznań:1:42837,Legia Warszawa:1:31103,Wisła Płock:1:15004,Karkonosze Jelenia Góra:5:3000,Orlęta Krosnowice:8:300")
   .split(",").map((x) => { const [klub, poziom, poj] = x.split(":"); return { klub, poziom: +poziom, poj: +poj }; });
 const H = path.join(WY, ".harness"); fs.mkdirSync(H, { recursive: true });
@@ -32,8 +34,8 @@ const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftsha
 const wyniki = [];
 for (const k of kluby) {
   const ctx = await b.newContext({ ...PROFILE.iphone.kontekst, deviceScaleFactor: 2 }); const p = await ctx.newPage();
-  await p.goto("file://" + H + "/index.html#" + new URLSearchParams(Object.entries(k).map(([a, v]) => [a, String(v)])).toString());
-  try { await p.waitForFunction(() => window.__dzScena3D && window.__dzZwiedzanie, null, { timeout: 120000 }); } catch { console.log("brak sceny", k.klub); await ctx.close(); continue; }
+  await p.goto("file://" + H + "/index.html#" + new URLSearchParams(Object.entries({ ...k, ...(MECZ ? { mecz: 1, lekka: process.argv.includes("--lekka") ? 1 : 0 } : {}) }).map(([a, v]) => [a, String(v)])).toString());
+  try { await p.waitForFunction((m) => window.__dzScena3D && (m || window.__dzZwiedzanie) || window.__dzAwaria3D, MECZ, { timeout: 120000 }); } catch { console.log("brak sceny", k.klub); await ctx.close(); continue; }
   await p.waitForTimeout(4000);
   const statyczne = await p.evaluate(() => {
     const { scena } = window.__dzScena3D; const out = {};
@@ -48,7 +50,7 @@ for (const k of kluby) {
   });
   const wiersz = { ...k, statyczne, ujecia: {} };
   for (const u of UJ) {
-    await p.evaluate((u) => (u === "ptak" ? window.__dzZwiedzanie.reset() : window.__dzZwiedzanie.przelec(u)), u);
+    await p.evaluate((u) => (window.__dzKameraMeczu ? window.__dzKameraMeczu(u) : u === "ptak" ? window.__dzZwiedzanie.reset() : window.__dzZwiedzanie.przelec(u)), u);
     await p.waitForTimeout(3500);
     wiersz.ujecia[u] = await p.evaluate(() => { const { scena, cam, renderer } = window.__dzScena3D; const inf = renderer.info; const a = inf.autoReset; inf.autoReset = false; inf.reset(); renderer.render(scena, cam); const r = { trojkaty: inf.render.triangles, wywolania: inf.render.calls }; inf.autoReset = a; return r; });
   }

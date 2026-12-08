@@ -1,0 +1,17 @@
+/home/user/Dziewiatka/gra-menedzer/scripts/testy-gry/kariera.ts:44
+    const k0 = s.kluby[klubId]; const sc2 = sciezkaDlaKlubu(k0, k0.poziom - 1);
+                                                                   ^
+
+TypeError: Cannot read properties of undefined (reading 'poziom')
+    at startKariery (/home/user/Dziewiatka/gra-menedzer/scripts/testy-gry/kariera.ts:44:68)
+    at s (/home/user/Dziewiatka/gra-menedzer/scripts/audyt-2026/fuzzer.ts:56:18)
+    at Object.<anonymous> (/home/user/Dziewiatka/gra-menedzer/scripts/audyt-2026/fuzzer.ts:166:170)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object.transformer (/home/user/Dziewiatka/gra-menedzer/node_modules/tsx/dist/register-B1c7OH6V.cjs:22:2188)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:335:3)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:235:7)
+
+Node.js v22.23.5

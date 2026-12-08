@@ -116,7 +116,7 @@ export function utworzSezon(w: WejscieSezonu): SezonUefa {
 }
 
 // ——————————————————————— PRZETWARZANIE DZIEŃ PO DNIU ———————————————————————
-export interface WynikU { strz?: [number, 0 | 1, string][]; gd: number; gg: number; dg?: boolean; k?: [number, number]; zolte?: [number, number]; czerwone?: [number, number]; widzowie?: number; sedzia?: string; obiekt?: string; pirotechnika?: number }
+export interface WynikU { strz?: [number, 0 | 1, string][]; gd: number; gg: number; dg?: boolean; k?: [number, number]; zolte?: [number, number]; czerwone?: [number, number]; widzowie?: number; sedzia?: string; obiekt?: string; pirotechnika?: number; zt?: string; ids?: [string, string] }
 export interface Kontekst { para?: ParaU; decydujacy: boolean; agregat?: [number, number]; neutralny: boolean } // agregat — przed meczem: [gospodarz, gość]
 export interface Silnik {
   /** Mecz klubu gracza (lub inny wymagający świata gry) — zwraca wynik albo undefined (symulacja modelem). */
@@ -315,7 +315,7 @@ function zagraj(sz: SezonUefa, m: MeczU, s: Silnik) {
   const k: Kontekst = { para, decydujacy: m.n === 2 || m.e === "F", agregat: m.n === 2 ? agregat : m.e === "F" ? [0, 0] : undefined, neutralny: !!m.neutr };
   const w = s.graj?.(m, sz, k) ?? symuluj(sz, m, k, s);
   Object.assign(m, { gd: w.gd, gg: w.gg }, w.dg ? { dg: true } : {}, w.k ? { k: w.k } : {}, w.zolte ? { zolte: w.zolte } : {}, w.czerwone ? { czerwone: w.czerwone } : {},
-    w.widzowie ? { widzowie: w.widzowie } : {}, w.sedzia ? { sedzia: w.sedzia } : {}, w.obiekt ? { obiekt: w.obiekt } : {}, w.pirotechnika ? { pirotechnika: w.pirotechnika } : {});
+    w.widzowie ? { widzowie: w.widzowie } : {}, w.sedzia ? { sedzia: w.sedzia } : {}, w.obiekt ? { obiekt: w.obiekt } : {}, w.pirotechnika ? { pirotechnika: w.pirotechnika } : {}, w.zt ? { zt: w.zt } : {}, w.ids ? { ids: w.ids } : {});
   if (sz.mojKlub && (m.d === sz.mojKlub || m.g === sz.mojKlub)) m.gracz = true;
   if (w.strz) { m.strz = w.strz; if (!czyElim(m.e)) for (const [, st0, n] of w.strz) if (n !== "samobójczy") { const kk = st0 ? m.g : m.d; const t0 = ((sz.strzelcy ??= {})[m.r] ??= {}); t0[`${kk}|${n}`] = (t0[`${kk}|${n}`] ?? 0) + 1; } }
   else przypiszStrzelcow(sz, m, s);

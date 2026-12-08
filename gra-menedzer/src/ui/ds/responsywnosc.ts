@@ -86,13 +86,16 @@ export const gestoscEkranu = () => (WEB ? dprRzeczywisty() : 1);
 
 const CSS = `
 @supports (zoom: 1) {
-  html.dz-skala #root { zoom: var(--dz-skala); width: calc(100% / var(--dz-skala)) !important; height: calc(100% / var(--dz-skala)) !important; }
+  /* procenty (#root: 100% × 100%) nie są mnożone przez zoom — korzeń dalej wypełnia okno, a wnętrze liczy się w px efektywnych */
+  html.dz-skala #root { zoom: var(--dz-skala); }
   html.dz-skala body > div:not(#root):not([data-dz-bez-skali]) { zoom: var(--dz-skala); }
 }
 /* mysz: kursor, podświetlenie przy najechaniu, widoczny fokus z klawiatury, cienkie paski przewijania */
 @media (hover: hover) and (pointer: fine) {
-  [role="button"], [tabindex="0"] { cursor: pointer; transition: filter 120ms ease, transform 120ms ease; }
-  [role="button"]:hover, [tabindex="0"]:hover { filter: brightness(1.13) saturate(1.05); }
+  [role="button"], [tabindex="0"] { cursor: pointer; }
+  /* podświetlenie bez animacji i nie w trakcie przewijania (html.dz-przewija) — wiersze przesuwające się pod kursorem nie wymuszają
+     przemalowań w każdej klatce przewijania */
+  html:not(.dz-przewija) [role="button"]:hover, html:not(.dz-przewija) [tabindex="0"]:hover { filter: brightness(1.13) saturate(1.05); }
   [role="button"]:active, [tabindex="0"]:active { transform: translateY(1px); }
   [aria-disabled="true"]:hover { filter: none; cursor: default; }
   * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent; }
@@ -155,6 +158,9 @@ function zainstalujKolko() {
   const OZN = "__dzKolko";
   let zwykle = new WeakSet<Element>(); // elementy sprawdzone (bez poziomego przewijania) — czyszczone co kilka sekund
   setInterval(() => { zwykle = new WeakSet(); }, 4000);
+  // w trakcie przewijania kółkiem: bez podświetlenia hover (klasa html.dz-przewija na 160 ms po ostatnim ruchu kółka)
+  let tPrz: ReturnType<typeof setTimeout> | undefined; const korzen = document.documentElement;
+  document.addEventListener("wheel", () => { if (!biezacy.mysz) return; if (!tPrz) korzen.classList.add("dz-przewija"); else clearTimeout(tPrz); tPrz = setTimeout(() => { tPrz = undefined; korzen.classList.remove("dz-przewija"); }, 160); }, { passive: true });
   document.addEventListener("mouseover", (e) => {
     if (!biezacy.mysz) return;
     for (let el = e.target as HTMLElement | null; el && el !== document.body; el = el.parentElement) {

@@ -136,7 +136,9 @@ for (const prof of PROF) {
       }, { trzyD: true, czekaj: 9000 });
     }
     if (EKRANY.includes("mecz")) {
-      if (zapis) { await zakladka(p, "Klub").catch(() => {}); await klik(p, /^‹$|^Menu$/).catch(() => {}); await czekajMenu(p); await p.waitForTimeout(1500); }
+      if (zapis) { // Esc zamyka okna (ds/wstecz), potem „Menu” (nagłówek na telefonie, „Menu główne” w bocznym pasku na komputerze)
+        for (let i = 0; i < 3; i++) { await p.keyboard.press("Escape").catch(() => {}); await p.waitForTimeout(500); }
+        await zakladka(p, "Klub").catch(() => {}); await klik(p, /^Menu( główne)?$/, { ostatni: true }).catch(() => {}); await czekajMenu(p); await p.waitForTimeout(2500); }
       await zrob("mecz", async () => {
         await klik(p, /^Szybki mecz/, { ostatni: true }); await p.waitForTimeout(2500);
         const wiersze = p.getByText("›", { exact: true }); await wiersze.nth(1).waitFor({ timeout: 30000 });

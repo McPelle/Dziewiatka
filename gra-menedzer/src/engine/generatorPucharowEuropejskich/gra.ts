@@ -34,6 +34,7 @@ import { finalSezonu, finalyGeneratora } from "./terminy";
 import { terminyZgloszen, zglosKadre, zgloszony } from "./kadra";
 import { przedMeczemUefa } from "./przedmeczowe";
 import { imieINazwisko } from "../odmiana";
+import { kompaktZdarzen } from "../zdarzeniaKompakt";
 
 void wczytajSedziowUefa(); // listy sędziów UEFA (generatorSedziow) — też leniwie
 
@@ -371,9 +372,10 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   const rywN = sz.uczestnicy[rk]?.nazwa ?? s.kluby[rywId]?.nazwa;
   wiad(s, `⭐ ${NAZWA_R[m.r]} (${etapTxt}): ${s.kluby[domId].nazwa} — ${s.kluby[goscId].nazwa} ${w.gd}:${w.gg}${dg ? " po dogrywce" : ""}${kk ? ` (karne ${kk[0]}:${kk[1]})` : ""}${liveOk ? " — obejrzany na żywo" : ""}.${sedziaTxt ? ` Sędzia: ${sedziaTxt}.` : ""}`);
   void rywN;
+  const zt = kompaktZdarzen(w.zdarzenia ?? [], domId); // karta meczu: relacja z nazwiskami i kartkami (ui/mecz/KartaMeczuEuro)
   const strz: [number, 0 | 1, string][] = [];
   for (const e of w.zdarzenia ?? []) if (e.typ === "gol" || e.typ === "samoboj") { const z = s.zawodnicy[e.zawodnikId]; const strona: 0 | 1 = e.klubId === domId ? 0 : 1; strz.push([e.min, strona, e.typ === "samoboj" || !z ? "samobójczy" : imieN(z.imie, z.nazwisko)]); }
-  return { gd: w.gd, gg: w.gg, ...(dg ? { dg } : {}), ...(kk ? { k: kk } : {}), zolte: zol, czerwone: cz, ...(sedziaTxt ? { sedzia: sedziaTxt } : {}), ...(strz.length ? { strz } : {}) };
+  return { gd: w.gd, gg: w.gg, ...(dg ? { dg } : {}), ...(kk ? { k: kk } : {}), zolte: zol, czerwone: cz, ...(sedziaTxt ? { sedzia: sedziaTxt } : {}), ...(strz.length ? { strz } : {}), ...(zt ? { zt } : {}), ids: [domId, goscId] };
 }
 
 // ——————————————————————— premie, wiadomości, widok s.europa ———————————————————————

@@ -43,8 +43,15 @@ import "./src/engine/generatorSpolecznosci"; // rejestruje hak „po meczu” (w
 import { GranicaBledu } from "./src/ui/stabilnosc/GranicaBledu";
 import { anulujAutozapis, czekaZapis, planujAutozapis, podepnijZapisPrzyWyjsciu, wznowienieNaStarcie, zapamietajKariere, zapiszTeraz, zapomnijKariere } from "./src/ui/stabilnosc/wznowienie";
 import { zainstalujStrazWebgl } from "./src/ui/stabilnosc/strazWebgl";
+import { useUklad, zainstalujResponsywnosc, type Uklad } from "./src/ui/ds/responsywnosc";
+import { BocznyPasek, ObszarTresci } from "./src/ui/ds/uklad";
+import { ustawPodstaweWstecz, zainstalujWstecz } from "./src/ui/ds/wstecz";
+import { zainstalujAutoJakosc } from "./src/ui/ds/autoJakosc";
 
 if (Platform.OS === "web") zainstalujStrazWebgl(); // konteksty WebGL: porzucone sceny zwalniane, limit jednoczesnych (iOS)
+// jeden system układu dla telefonu, tabletu i komputera (skala, boczne menu, kolumny — src/ui/ds/responsywnosc.ts),
+// Esc / systemowe „wstecz” Androida / gest Safari → powrót w grze (src/ui/ds/wstecz.ts), auto-jakość grafiki 3D na słabszych urządzeniach
+if (Platform.OS === "web") { zainstalujResponsywnosc(); zainstalujWstecz(); zainstalujAutoJakosc(); }
 
 type Zakladka = "pulpit" | "sklad" | "tabela" | "mecze" | "transfery" | "wiecej";
 type Ekran = "szybki" | "wyzwania" | "menu" | "nowa" | "gra" | "wczytaj";
@@ -132,6 +139,7 @@ function AppGry() {
   // wejście do kariery za kurtyną w barwach klubu (ds/przejscia); kariera montuje się pod zasłoną z herbem
   const wejdzDoGry = (s: StanGry | null = stan, z: Zakladka = "pulpit") => przejdz(() => { setZakladka(z); setEkran("gra"); }, motywKariery(s));
   const doEkranu = (e: Ekran, podpis: string, kier: 1 | -1 = 1) => przejdz(() => setEkran(e), motywGry(podpis, kier));
+  const u = useUklad();
   useEffect(() => { if (czekaNaZapis && !laduje) { setCzekaNaZapis(false); if (stan) wejdzDoGry(stan, wznow && ekran === "menu" ? zakladka : "pulpit"); } }, [czekaNaZapis, laduje, stan]);
   // gdzie jest gracz — do wznowienia po ubiciu karty; wyjście do menu / nowa gra = świadome opuszczenie kariery
   useEffect(() => { if (Platform.OS === "web" && ekran === "gra" && stan) zapamietajKariere(zakladka); }, [ekran, zakladka, !!stan]);
@@ -157,6 +165,26 @@ function AppGry() {
   const kluczKlimatu = klubKariery && stan ? `${stan.sezon}|${stan.kolejka}|${stan.dzien ?? 0}|${stan.okres ? 1 : 0}|${new Date().getHours()}` : "";
   useEffect(() => { try { zastosujKlimat(kluczKlimatu && stan ? klimat(stan) : null); } catch { /* klimat to tylko ozdoba */ } }, [kluczKlimatu]);
 
+  // podstawa „wstecz” (Esc, przycisk wstecz Androida, gest Safari): zakładka kariery → Klub → menu; ekrany spoza kariery → menu
+  useEffect(() => {
+    if (ekran === "menu") { ustawPodstaweWstecz(null, false); return; }
+    ustawPodstaweWstecz(() => {
+      if (ekran === "gra") { if (zakladka !== "pulpit") naZakladke("pulpit"); else doMenu(); return true; }
+      doEkranu("menu", "Menu", -1); return true;
+    }, true);
+  });
+  // skróty klawiszowe kariery (komputer): 1–6 = zakładki (jak kolejność w menu)
+  useEffect(() => {
+    if (Platform.OS !== "web" || ekran !== "gra" || !u.mysz) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      const t = e.target as HTMLElement | null; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (document.querySelector('[aria-modal="true"][role="dialog"]')) return;
+      const i = "123456".indexOf(e.key); if (i >= 0 && ZAKLADKI[i]) { naZakladke(ZAKLADKI[i][0]); e.preventDefault(); }
+    };
+    document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k);
+  });
+
   if (laduje && ekran !== "menu") return <EkranLadowania tekst="Wczytywanie kariery…" />;
   if (czekaNaZapis && wznow && ekran === "menu") return <EkranLadowania tekst="Wznawianie kariery…" />;
   if (!daneGotowe && ekran !== "menu" && ekran !== "gra") return <EkranLadowania tekst="Wczytywanie danych gry…" />;
@@ -166,18 +194,24 @@ function AppGry() {
       <StatusBar style="light" />
       <TerazGra />
       {ekran === "menu" && <MenuGlowne stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => (laduje ? setCzekaNaZapis(true) : wejdzDoGry())} naNowa={() => doEkranu("nowa", "Nowa kariera")} naWczytaj={() => doEkranu("wczytaj", "Wczytaj grę")} naSzybki={() => doEkranu("szybki", "Szybki mecz")} naWyzwania={() => doEkranu("wyzwania", "Wyzwania")} />}
-      {ekran === "szybki" && <SzybkiMecz onWstecz={() => doEkranu("menu", "Menu", -1)} />}
-      {ekran === "wyzwania" && <Wyzwania ukonczone={stan?.osiagnieciaFlagi} onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} />}
-      {ekran === "wczytaj" && <WczytajGre onWczytaj={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} onWstecz={() => doEkranu("menu", "Menu", -1)} />}
+      {/* ekrany spoza kariery na szerokim ekranie: wyśrodkowany panel (formularze i listy nie rozciągają się na 1920 px) */}
+      {ekran === "szybki" && <ObszarTresci maks={1100}><SzybkiMecz onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
+      {ekran === "wyzwania" && <ObszarTresci maks={1100}><Wyzwania ukonczone={stan?.osiagnieciaFlagi} onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} /></ObszarTresci>}
+      {ekran === "wczytaj" && <ObszarTresci maks={1100}><WczytajGre onWczytaj={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
       {ekran === "nowa" && (
-        <>
+        <ObszarTresci maks={1100}>
           <HeroStart onWstecz={stan ? () => doEkranu("menu", "Menu", -1) : undefined} />
           <NowaGra onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} />
-        </>
+        </ObszarTresci>
       )}
       {ekran === "gra" && stan && (
-        <View style={{ flex: 1 }}>
-          <GranicaBledu nazwa="nagłówek" zapas={<View style={{ height: 8 }} />}><NaglowekKlubu s={stan} zakladka={zakladka} onMenu={() => doMenu()} onNowa={() => doMenu(true)} /></GranicaBledu>
+        <View style={{ flex: 1, flexDirection: u.boczneMenu ? "row" : "column" }}>
+          {/* komputer / tablet poziomo: stały boczny pasek nawigacji zamiast dolnych zakładek */}
+          {u.boczneMenu && <BocznyPasek pozycje={ZAKLADKI.map(([id, emoji, nazwa], i) => ({ id, nazwa, emoji, ikona: IKONY_MENU[KLUCZ_IKONY[id]], skrot: String(i + 1) }))} aktywna={zakladka} na={naZakladke}
+            akcent={motywKlubu() ? M.akcent : K.akcent} gora={<GoraPaska />} dol={<DolPaska onMenu={() => doMenu()} onNowa={() => doMenu(true)} />} />}
+          <View style={{ flex: 1, minWidth: 0 }}>
+          <GranicaBledu nazwa="nagłówek" zapas={<View style={{ height: 8 }} />}><NaglowekKlubu s={stan} zakladka={zakladka} u={u} onMenu={() => doMenu()} onNowa={() => doMenu(true)} /></GranicaBledu>
+          <ObszarTresci>
           <PrzejscieZakladki klucz={zakladka} kierunek={kierZakladki.current} akcent={motywKlubu() ? M.akcent : K.akcent} akcent2={motywKlubu() ? M.akcent2 : "#ffffff"} onSwipe={(d) => { const i = ZAKLADKI.findIndex(([id]) => id === zakladka); const n = ZAKLADKI[i + d]; if (n) naZakladke(n[0]); }}>
             {/* błąd jednego ekranu nie zrywa gry: komunikat w miejscu zakładki + natychmiastowy zapis (src/ui/stabilnosc) */}
             <GranicaBledu nazwa={zakladka} klucz={zakladka} naBlad={() => zapisz(stan)} naWroc={zakladka !== "pulpit" ? () => naZakladke("pulpit") : undefined} wrocTekst="Do zakładki Klub">
@@ -189,7 +223,9 @@ function AppGry() {
             {zakladka === "wiecej" && <Wiecej s={stan} odswiez={odswiez} />}
             </GranicaBledu>
           </PrzejscieZakladki>
-          <PasekZakladek zakladka={zakladka} na={naZakladke} akcent={motywKlubu() ? M.akcent : K.akcent} />
+          </ObszarTresci>
+          {!u.boczneMenu && <PasekZakladek zakladka={zakladka} na={naZakladke} akcent={motywKlubu() ? M.akcent : K.akcent} u={u} />}
+          </View>
         </View>
       )}
     </SafeAreaView>
@@ -204,7 +240,31 @@ function HeroStart({ onWstecz }: { onWstecz?: () => void }) {
 // scena 3D paska nagłówka (szatnia, tablica tabeli, sala negocjacji…) — osobny kawałek JS, dochodzi po pokazaniu kariery
 const ScenaNaglowka = leniwy<{ s: StanGry; zakladka: string }>(() => import("./src/ui/tlo3d/ScenaNaglowka").then((m) => m.ScenaNaglowka), { opoznij: 900 });
 
-function NaglowekKlubu({ s, zakladka, onMenu, onNowa }: { s: StanGry; zakladka: string; onMenu: () => void; onNowa: () => void }) {
+// boczny pasek (komputer): znak gry u góry, Menu i Nowa kariera na dole
+function GoraPaska() {
+  return (
+    <View style={{ alignItems: "center", paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" }}>
+      <Image source={{ uri: LOGO_NAPIS }} resizeMode="contain" style={{ width: 168, height: 168 * (LOGO_NAPIS_WH?.[1] ?? 1) / (LOGO_NAPIS_WH?.[0] ?? 4) }} />
+    </View>
+  );
+}
+function DolPaska({ onMenu, onNowa }: { onMenu: () => void; onNowa: () => void }) {
+  const P = ({ t, ik, on, opis }: { t: string; ik: string; on: () => void; opis: string }) => (
+    <Pressable onPress={on} accessibilityRole="button" accessibilityLabel={opis} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 10, backgroundColor: pressed ? "rgba(255,255,255,0.06)" : "transparent" })}>
+      <Text style={{ color: K.akcent, fontSize: 18, width: 24, textAlign: "center", fontWeight: "900" }}>{ik}</Text>
+      <Text style={{ color: "#c9d6e6", fontSize: 14, fontWeight: "700", fontFamily: CZCIONKA }}>{t}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={{ paddingHorizontal: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)", gap: 2 }}>
+      <P t="Menu główne" ik="‹" on={onMenu} opis="Menu główne" />
+      <P t="Nowa kariera" ik="+" on={onNowa} opis="Nowa kariera" />
+      <Text style={{ color: "rgba(255,255,255,0.35)", fontSize: 11, fontFamily: CZCIONKA, paddingHorizontal: 12, marginTop: 6 }}>Esc — wstecz · 1–6 — zakładki</Text>
+    </View>
+  );
+}
+
+function NaglowekKlubu({ s, zakladka, u, onMenu, onNowa }: { s: StanGry; zakladka: string; u: Uklad; onMenu: () => void; onNowa: () => void }) {
   const klub = s.kluby[s.mojKlub];
   const liga = mojaLiga(s);
   const ile = ileKolejek(s);
@@ -215,8 +275,12 @@ function NaglowekKlubu({ s, zakladka, onMenu, onNowa }: { s: StanGry; zakladka: 
   const baza = nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa;
   const pd = klub.tozsamosc?.przydomek || przydomek(baza);
   const rok = klub.zalozony ?? rokZalozenia(baza);
+  // wielkość nagłówka wg układu (ds/responsywnosc): telefon 1, tablet 1,35, komputer 1,7 (do tego skala całego interfejsu)
+  const f = u.typ === "desktop" ? 1.7 : u.typ === "tablet" ? 1.35 : 1;
+  const fs = (v: number) => Math.round(v * f * 10) / 10;
+  const dl = klub.nazwa.length;
   return (
-    <View style={[{ paddingHorizontal: 12, paddingTop: Platform.OS === "android" ? 32 : 9, paddingBottom: 9, backgroundColor: K.tlo, borderBottomWidth: 2, borderBottomColor: akc, overflow: "hidden", ...cien, ...web({ backgroundImage: `linear-gradient(100deg, ${mot.tlo}f2 0%, ${mot.tlo}aa 30%, rgba(8,13,22,0.95) 62%, rgba(6,10,17,0.98) 100%)`, boxShadow: `0 6px 22px rgba(0,0,0,0.55), inset 0 -1px 0 ${mot.akcent}55` }) }]}>
+    <View style={[{ paddingHorizontal: 12 * Math.min(f, 1.5), paddingTop: Platform.OS === "android" ? 32 : 9 * f, paddingBottom: 9 * f, backgroundColor: K.tlo, borderBottomWidth: 2, borderBottomColor: akc, overflow: "hidden", ...cien, ...web({ backgroundImage: `linear-gradient(100deg, ${mot.tlo}f2 0%, ${mot.tlo}aa 30%, rgba(8,13,22,0.95) 62%, rgba(6,10,17,0.98) 100%)`, boxShadow: `0 6px 22px rgba(0,0,0,0.55), inset 0 -1px 0 ${mot.akcent}55` }) }]}>
       {/* scena 3D zakładki pod treścią paska + gradient czytelności (napisy zawsze na ciemnym tle po lewej) */}
       {Platform.OS === "web" && grafika3D() ? <>
         <ScenaNaglowka s={s} zakladka={zakladka} />
@@ -227,42 +291,43 @@ function NaglowekKlubu({ s, zakladka, onMenu, onNowa }: { s: StanGry; zakladka: 
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? mot.akcent : "rgba(255,255,255,0.85)", opacity: 0.75 }} />)}
       </View>
       <View style={st.wiersz}>
-      <Pressable onPress={onMenu} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", minHeight: 44, minWidth: 44, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
+      {u.boczneMenu ? null : <Pressable onPress={onMenu} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", minHeight: 44, minWidth: 44, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
         <Text style={{ color: akc, fontSize: 16, fontWeight: "900", marginRight: 2 }}>‹</Text>
-        <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>Menu</Text>
-      </Pressable>
+        <Text style={{ color: "#fff", fontSize: fs(11), fontWeight: "800", fontFamily: CZCIONKA }}>Menu</Text>
+      </Pressable>}
       <View style={{ alignItems: "center" }}>
         <View style={{ padding: 3, ...web({ filter: `drop-shadow(0 0 6px ${mot.akcent}77)` }) }}>{/* herb bez kafelka — poświata w barwie motywu po kształcie herbu */}
-          <Herb klub={klub} rozmiar={36} />
+          <Herb klub={klub} rozmiar={Math.round(36 * f)} />
         </View>
-        {rok ? <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 8.5, fontWeight: "800", letterSpacing: 0.6, marginTop: 2, fontFamily: CZCIONKA }}>EST. {rok}</Text> : null}
+        {rok ? <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: fs(8.5), fontWeight: "800", letterSpacing: 0.6, marginTop: 2, fontFamily: CZCIONKA }}>EST. {rok}</Text> : null}
       </View>
-      <View style={{ flex: 1, marginLeft: 12 }}>
-        <Text numberOfLines={2} style={{ color: "#fff", fontWeight: "900", fontSize: klub.nazwa.length > 24 ? 13 : klub.nazwa.length > 16 ? 15 : 17, lineHeight: klub.nazwa.length > 24 ? 16 : klub.nazwa.length > 16 ? 18 : 21, letterSpacing: 0.2, textTransform: "uppercase", fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 8px rgba(0,0,0,0.7)" }) }}>{klub.nazwa}</Text>
-        {pd ? <Text numberOfLines={1} style={{ color: akc, fontSize: 11, fontWeight: "800", fontStyle: "italic", marginTop: 1, fontFamily: CZCIONKA }}>„{pd}”</Text> : null}
+      <View style={{ flex: 1, marginLeft: 12 * f }}>
+        <Text numberOfLines={2} style={{ color: "#fff", fontWeight: "900", fontSize: fs(dl > 24 ? 13 : dl > 16 ? 15 : 17), lineHeight: fs(dl > 24 ? 16 : dl > 16 ? 18 : 21), letterSpacing: 0.2 * f, textTransform: "uppercase", fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 8px rgba(0,0,0,0.7)" }) }}>{klub.nazwa}</Text>
+        {pd ? <Text numberOfLines={1} style={{ color: akc, fontSize: fs(11), fontWeight: "800", fontStyle: "italic", marginTop: 1, fontFamily: CZCIONKA }}>„{pd}”</Text> : null}
       </View>
-      <Pressable onPress={onNowa} style={({ pressed }) => [{ marginLeft: 6, minHeight: 44, minWidth: 44, justifyContent: "center", backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, opacity: pressed ? 0.8 : 1 }]}>
-        <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>Nowa</Text>
-      </Pressable>
+      {u.boczneMenu ? null : <Pressable onPress={onNowa} style={({ pressed }) => [{ marginLeft: 6, minHeight: 44, minWidth: 44, justifyContent: "center", backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, opacity: pressed ? 0.8 : 1 }]}>
+        <Text style={{ color: "#fff", fontSize: fs(11), fontWeight: "800", fontFamily: CZCIONKA }}>Nowa</Text>
+      </Pressable>}
       </View>
       {/* drugi rząd: pełna nazwa ligi + kolejka/sezon i budżet — nic się nie ucina */}
-      <View style={[st.wiersz, { marginTop: 7, gap: 8 }]}>
+      <View style={[st.wiersz, { marginTop: 7 * f, gap: 8 * f }]}>
         {/* emblemat ligi jako plakietka z generatora kontrastu (scripts/loga-lig/kontrast.py) — nigdy nie zlewa się z tłem, nie zasłania herbu */}
-        {liga?.nazwa ? <LogoLigi nazwa={liga.nazwa} poziom={klub.poziom} rozmiar={22} maxSzer={44} znak plakietka /> : null}
+        {liga?.nazwa ? <LogoLigi nazwa={liga.nazwa} poziom={klub.poziom} rozmiar={Math.round(22 * f)} maxSzer={Math.round(44 * f)} znak plakietka /> : null}
         <View style={{ flex: 1 }}>
-          <TekstJednaLinia rozmiar={11.5} min={8.5} style={{ color: "rgba(255,255,255,0.85)", fontWeight: "800", fontFamily: CZCIONKA }}>{liga?.nazwa ? nazwaLigi(liga.nazwa) : "Liga"}</TekstJednaLinia>
-          <Text numberOfLines={1} style={{ color: "rgba(255,255,255,0.6)", fontSize: 10.5, fontWeight: "700", fontFamily: CZCIONKA }}>kolejka {kol}/{ile} · sezon {s.sezon}/{String((s.sezon + 1) % 100).padStart(2, "0")}</Text>
+          <TekstJednaLinia rozmiar={fs(11.5)} min={fs(8.5)} style={{ color: "rgba(255,255,255,0.85)", fontWeight: "800", fontFamily: CZCIONKA }}>{liga?.nazwa ? nazwaLigi(liga.nazwa) : "Liga"}</TekstJednaLinia>
+          <Text numberOfLines={1} style={{ color: "rgba(255,255,255,0.6)", fontSize: fs(10.5), fontWeight: "700", fontFamily: CZCIONKA }}>kolejka {kol}/{ile} · sezon {s.sezon}/{String((s.sezon + 1) % 100).padStart(2, "0")}</Text>
         </View>
-        <View style={{ alignItems: "flex-end", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 10, backgroundColor: "rgba(255,206,71,0.10)", borderWidth: 1, borderColor: "rgba(255,206,71,0.35)" }}>
-          <AnimLiczba wartosc={klub.kasa} format={zl} style={{ color: K.akcent, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA }} />
-          <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 9, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", fontFamily: CZCIONKA }}>Budżet</Text>
+        <View style={{ alignItems: "flex-end", paddingHorizontal: 10 * f, paddingVertical: 3 * f, borderRadius: 10 * f, backgroundColor: "rgba(255,206,71,0.10)", borderWidth: 1, borderColor: "rgba(255,206,71,0.35)" }}>
+          <AnimLiczba wartosc={klub.kasa} format={zl} style={{ color: K.akcent, fontSize: fs(14), fontWeight: "900", fontFamily: CZCIONKA }} />
+          <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: fs(9), fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", fontFamily: CZCIONKA }}>Budżet</Text>
         </View>
       </View>
     </View>
   );
 }
 
-function PasekZakladek({ zakladka, na, akcent = K.akcent }: { zakladka: Zakladka; na: (z: Zakladka) => void; akcent?: string }) {
+function PasekZakladek({ zakladka, na, akcent = K.akcent, u }: { zakladka: Zakladka; na: (z: Zakladka) => void; akcent?: string; u: Uklad }) {
+  const tab = u.typ !== "telefon"; // tablet pionowo: większe ikony i podpisy (dolny pasek zostaje — kciuki)
   return (
     <View style={[st.wiersz, { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)", backgroundColor: K.pas, paddingTop: 0, paddingBottom: Platform.OS === "ios" ? 2 : 8, paddingHorizontal: 4 }, web({ backgroundImage: "linear-gradient(180deg, rgba(20,32,50,0.97) 0%, rgba(6,10,17,0.99) 100%)", boxShadow: "0 -8px 20px rgba(0,0,0,0.5)" })]}>
       {ZAKLADKI.map(([id, ikona, nazwa]) => {
@@ -271,8 +336,8 @@ function PasekZakladek({ zakladka, na, akcent = K.akcent }: { zakladka: Zakladka
           <Pressable key={id} onPress={() => na(id)} style={{ flex: 1, alignItems: "center" }}>
             <View style={{ height: 3, alignSelf: "stretch", marginHorizontal: 10, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: akt ? akcent : "transparent" }} />
             <View style={[{ alignItems: "center", paddingTop: 6, paddingBottom: 4, paddingHorizontal: 8, borderRadius: 14, minWidth: 50, marginTop: 3 }, akt ? web({ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03))", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px rgba(0,0,0,0.3)", borderWidth: 1, borderColor: akcent === K.akcent ? "rgba(255,206,71,0.35)" : M.akcentBrzeg }) : {}]}>
-              {IKONY_MENU[KLUCZ_IKONY[id]] ? <Image source={{ uri: IKONY_MENU[KLUCZ_IKONY[id]] }} style={{ width: 28, height: 28, marginBottom: 1, opacity: akt ? 1 : 0.55, transform: [{ scale: akt ? 1.1 : 1 }] }} /> : <Text style={{ fontSize: 19, opacity: akt ? 1 : 0.5, marginBottom: 2 }}>{ikona}</Text>}
-              <Text style={{ color: akt ? akcent : K.szary, fontSize: 10, fontWeight: akt ? "800" : "600", letterSpacing: 0.1, fontFamily: CZCIONKA }}>{nazwa}</Text>
+              {IKONY_MENU[KLUCZ_IKONY[id]] ? <Image source={{ uri: IKONY_MENU[KLUCZ_IKONY[id]] }} style={{ width: tab ? 34 : 28, height: tab ? 34 : 28, marginBottom: 1, opacity: akt ? 1 : 0.55, transform: [{ scale: akt ? 1.1 : 1 }] }} /> : <Text style={{ fontSize: 19, opacity: akt ? 1 : 0.5, marginBottom: 2 }}>{ikona}</Text>}
+              <Text style={{ color: akt ? akcent : K.szary, fontSize: tab ? 13 : 10, fontWeight: akt ? "800" : "600", letterSpacing: 0.1, fontFamily: CZCIONKA }}>{nazwa}</Text>
             </View>
           </Pressable>
         );

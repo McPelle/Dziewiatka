@@ -40,6 +40,8 @@ export interface MeczU {
   zolte?: [number, number]; czerwone?: [number, number];
   strz?: [number, 0 | 1, string][]; // strzelcy: [minuta, 0 gospodarz / 1 gość, nazwisko] (mecze polskich klubów zostają w zapisie)
   pirotechnika?: number; // kara UEFA (€) dla gospodarza/gościa — tylko mecze polskich klubów
+  zt?: string;          // mecz klubu gracza: krótki przebieg (engine/zdarzeniaKompakt — strzelcy, kartki, urazy z id zawodników gry)
+  ids?: [string, string]; // mecz klubu gracza: id gospodarza i gościa w s.kluby (do relacji w karcie meczu)
 }
 
 export interface ParaU { id: string; r: Rozg; e: Etap; a: string; b: string; mecze: string[]; zw?: string; pr?: string; rozst?: string; w?: string } // w — wynik dwumeczu (gdy mecze usunięte z zapisu)

@@ -1,7 +1,7 @@
 // Ekran „Europejskie puchary” (generatorPucharowEuropejskich): nasza droga, eliminacje, faza ligowa 36 drużyn, drabinka,
 // losowania (także w 3D: gala w Monako / Nyon), premie UEFA, ranking federacji i lista dostępu dla Polski, historia. Ładowany WYŁĄCZNIE leniwie
 // (import() z PucharEkran) — razem z silnikiem i danymi 420 klubów. Emblematy rozgrywek własne (logo UEFA jest chronione).
-import { useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import type { Etap, Rozg, SezonUefa } from "../engine/generatorPucharowEuropejskich/typy";
@@ -20,6 +20,10 @@ import { K, st } from "./styl";
 import { M } from "./motyw";
 import { leniwy } from "./leniwe/leniwy";
 import type { LosowanieUefa3DProps, OdslonaLosowania } from "./three/LosowanieUefa3D";
+import { KartaMeczuEuro, type CelKartyEuro } from "./mecz/KartaMeczuEuro";
+
+/** Dotknięcie meczu / pary → karta meczu (relacja albo zapowiedź) — ui/mecz/KartaMeczuEuro.tsx. */
+const OtworzMecz = createContext<(c: CelKartyEuro) => void>(() => {});
 
 const Losowanie3D = leniwy<LosowanieUefa3DProps>(() => import("./three/LosowanieUefa3D").then((m) => m.LosowanieUefa3D), { zastepczy: () => <Text style={st.maly}>Wczytywanie studia losowania…</Text> });
 
@@ -34,6 +38,7 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
   const [tab, setTab] = useState<Zakl>("droga");
   const [r, setR] = useState<Rozg>("LM");
   const [, setTik] = useState(0);
+  const [karta, setKarta] = useState<CelKartyEuro | null>(null);
   // pierwsze otwarcie bez sezonu (np. zapis sprzed generatora) — utwórz/nadrób do dziś
   useEffect(() => { if (widoczny && !s.uefa) { try { dzienUefa(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* */ } setTik((x) => x + 1); } }, [widoczny]);
   const sz = s.uefa;
@@ -42,6 +47,7 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
+        <OtworzMecz.Provider value={setKarta}>
         <View style={[st.arkusz, { maxHeight: "94%" }]}>
           <ScrollView contentContainerStyle={{ padding: 12 }} stickyHeaderIndices={[1]}>
             <View style={[st.wiersz, { gap: 10, alignItems: "center" }]}>
@@ -77,14 +83,16 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
               tab === "drabinka" ? <Drabinka sz={sz} r={r} moj={sz.mojKlub} /> : tab === "strzelcy" ? <Strzelcy sz={sz} r={r} /> : tab === "losowania" ? <Losowania sz={sz} r={r} moj={sz.mojKlub} /> : tab === "premie" ? <Premie sz={sz} /> :
               tab === "ranking" ? <Ranking s={s} sz={sz} /> : <Historia s={s} />}
           </ScrollView>
+          <KartaMeczuEuro s={s} cel={karta} onClose={() => setKarta(null)} />
         </View>
+        </OtworzMecz.Provider>
       </View>
     </Modal>
   );
 }
 
 function Droga({ s, sz }: { s: StanGry; sz: SezonUefa }) {
-  const k = sz.mojKlub;
+  const k = sz.mojKlub; const otworz = useContext(OtworzMecz);
   const polskie = Object.values(sz.uczestnicy).filter((u) => u.kraj === "POL");
   const mecze = k ? Object.values(sz.mecze).filter((m) => m.d === k || m.g === k).sort((a, b) => a.data.localeCompare(b.data)) : [];
   return (
@@ -100,12 +108,13 @@ function Droga({ s, sz }: { s: StanGry; sz: SezonUefa }) {
         <>
           <Naglowek t="⭐ Terminarz i wyniki" />
           {mecze.map((m) => (
-            <View key={m.id} style={{ paddingVertical: 3, borderBottomWidth: 1, borderBottomColor: K.linia }}>
+            <Pressable key={m.id} onPress={() => otworz({ mecz: m.id })} style={({ pressed }) => ({ paddingVertical: 3, borderBottomWidth: 1, borderBottomColor: K.linia, opacity: pressed ? 0.6 : 1 })}>
               <Text style={st.maly}>{dt(m.data)} {m.godz} · {NAZWA_R[m.r]} — {m.e === "LP" ? `faza ligowa, ${m.md}. kolejka` : nazwaEtapu(m.r, m.e)}{m.n === 1 ? " (1. mecz)" : m.n === 2 ? " (rewanż)" : ""}</Text>
               <Text style={[st.tekst, { fontSize: 13 }]}>{sz.uczestnicy[m.d]?.nazwa} — {sz.uczestnicy[m.g]?.nazwa} <Text style={{ fontWeight: "900" }}>{tekstWyniku(m)}</Text></Text>
               {m.strz?.length ? <Text style={[st.maly, { fontSize: 11 }]}>⚽ {m.strz.map(([min, st0, n]) => `${n}${n === "samobójczy" ? "" : ` (${st0 ? sz.uczestnicy[m.g]?.nazwa : sz.uczestnicy[m.d]?.nazwa})`} ${min > 90 && !m.dg ? "90+" + (min - 90) : min}'`).join(", ")}</Text> : null}
               {(m.obiekt || m.sedzia || m.widzowie) ? <Text style={[st.maly, { color: K.szary, fontSize: 11 }]}>{[m.obiekt ? `🏟 ${m.obiekt}` : "", m.widzowie ? `👥 ${m.widzowie.toLocaleString("pl-PL")}` : "", m.sedzia ? `🧑‍⚖️ ${m.sedzia}` : "", m.pirotechnika ? `🔥 kara ${fmtEur(m.pirotechnika)}` : ""].filter(Boolean).join(" · ")}</Text> : null}
-            </View>
+              <Text style={[st.maly, { color: M.akcent, fontSize: 11, textAlign: "right" }]}>{m.gd != null ? "relacja ›" : "zapowiedź ›"}</Text>
+            </Pressable>
           ))}
           {sz.kadraGracza && (
             <>
@@ -127,15 +136,16 @@ function Droga({ s, sz }: { s: StanGry; sz: SezonUefa }) {
 
 function Para({ sz, p, moj }: { sz: SezonUefa; p: import("../engine/generatorPucharowEuropejskich/typy").ParaU; moj?: string }) {
   const nasza = p.a === moj || p.b === moj; const pl = p.a.startsWith("pl:") || p.b.startsWith("pl:");
-  const n = (k: string) => sz.uczestnicy[k]?.nazwa ?? k;
+  const n = (k: string) => sz.uczestnicy[k]?.nazwa ?? k; const otworz = useContext(OtworzMecz);
   return (
-    <View style={[st.wiersz, { alignItems: "center", gap: 4, paddingVertical: 2 }]}>
+    <Pressable onPress={() => otworz({ para: p })} style={({ pressed }) => [st.wiersz, { alignItems: "center", gap: 4, paddingVertical: 2, minHeight: 30, opacity: pressed ? 0.6 : 1 }]}>
       <HerbUczestnika nazwa={n(p.a)} kraj={sz.uczestnicy[p.a]?.kraj} />
       <HerbUczestnika nazwa={n(p.b)} kraj={sz.uczestnicy[p.b]?.kraj} />
       <Text style={[st.maly, { flex: 1, color: nasza ? M.akcent : pl ? K.tekst : K.szary, fontWeight: nasza || pl ? "800" : "400" }]}>
         <Text style={{ fontWeight: p.zw === p.a ? "900" : undefined }}>{n(p.a)}</Text> — <Text style={{ fontWeight: p.zw === p.b ? "900" : undefined }}>{n(p.b)}</Text> {p.zw ? wynikPary(sz, p) : `· ${dt(sz.mecze[p.mecze[0]]?.data)}`}
       </Text>
-    </View>
+      <Text style={[st.maly, { color: M.akcent, fontSize: 11 }]}>›</Text>
+    </Pressable>
   );
 }
 function Eliminacje({ sz, r, moj }: { sz: SezonUefa; r: Rozg; moj?: string }) {

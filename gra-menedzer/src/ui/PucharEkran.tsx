@@ -13,6 +13,7 @@ import { zpnZnany } from "../engine/zpn";
 import type { EuroRywal, StanGry } from "../engine/types";
 import { Relacja } from "./Terminarz";
 import { KartaMeczu, type MeczKarty } from "./mecz/KartaMeczu";
+import type { CelKartyEuro } from "./mecz/KartaMeczuEuro";
 import { Herb } from "./Herb";
 import { EmblematRozgrywek, HerbEuro } from "./HerbEuro";
 import { K, st, web } from "./styl";
@@ -24,6 +25,19 @@ import { dataGry } from "../engine/extranet";
 const PucharyKraju = leniwy(() => import("./PucharyKraju").then((m) => m.PucharyKraju), { ladujGdy: (p: { widoczny: boolean }) => p.widoczny });
 // Europejskie puchary (generatorPucharowEuropejskich): LM / LE / LK — eliminacje, faza ligowa 36, drabinka, premie, ranking UEFA
 const EuropejskiePuchary = leniwy(() => import("./EuropejskiePuchary").then((m) => m.EuropejskiePuchary), { ladujGdy: (p: { widoczny: boolean }) => p.widoczny });
+
+// Karta meczu europejskich pucharów (relacja / zapowiedź) — kawałek ładowany leniwie razem z danymi klubów europejskich
+const KartaMeczuEuro = leniwy(() => import("./mecz/KartaMeczuEuro").then((m) => m.KartaMeczuEuro), { ladujGdy: (p: { cel: CelKartyEuro | null }) => !!p.cel });
+
+/** Mecz Twojego klubu w pucharach europejskich (po nazwie rywala) → cel karty meczu. Faza ligowa — mecz; dwumecz — para. */
+function celEuro(s: StanGry, przeciwnik: string, lp: boolean): CelKartyEuro | null {
+  const sz = s.uefa; const k = sz?.mojKlub; if (!sz || !k) return null;
+  const ryw = Object.values(sz.uczestnicy).find((u) => u.nazwa === przeciwnik)?.k; if (!ryw) return null;
+  const z = (a: string, b: string) => (a === k && b === ryw) || (a === ryw && b === k);
+  if (lp) { const m = Object.values(sz.mecze).find((x) => x.e === "LP" && z(x.d, x.g)); return m ? { mecz: m.id } : null; }
+  const pary = Object.values(sz.rozg).flatMap((r) => Object.values(r.pary).flat()).filter((x) => x && z(x.a, x.b));
+  const para = pary[pary.length - 1]; return para ? { para } : null;
+}
 
 // Podgląd prawdziwego klubu europejskiego (skład, sztab, stadion, stroje 3D, dane) — kawałek i dane ładowane leniwie
 const PodgladKlubuEuro = leniwy(() => import("./PodgladKlubuEuro").then((m) => m.PodgladKlubuEuro));
@@ -60,7 +74,7 @@ function KartaRywala({ r, dzis }: { r: EuroRywal; dzis?: string }) {
 }
 
 /** Kampania europejska — emblemat, bieżący rywal, faza ligowa 36 drużyn i drabinka fazy pucharowej. */
-function Europa({ s }: { s: StanGry }) {
+function Europa({ s, otworz }: { s: StanGry; otworz: (c: CelKartyEuro) => void }) {
   const e = s.europa;
   if (!e) return null;
   const rundy = drabinkaEuropy(e);
@@ -87,7 +101,7 @@ function Europa({ s }: { s: StanGry }) {
         <View style={{ marginTop: 10 }}>
           <Text style={[st.tekst, { fontWeight: "800" }]}>Faza ligowa · {e.pktLigowe} pkt · {e.miejsceLigowe}. miejsce / 36</Text>
           {e.fazaLigowa.map((m, i) => (
-            <View key={i} style={{ paddingVertical: 3 }}>
+            <Pressable key={i} onPress={() => { const c = celEuro(s, m.przeciwnik, true); if (c) otworz(c); }} style={({ pressed }) => ({ paddingVertical: 3, opacity: pressed ? 0.6 : 1 })}>
               <View style={[st.wiersz, { alignItems: "center", gap: 8 }]}>
                 {m.dane ? <HerbEuro rywal={m.dane} rozmiar={18} /> : <View style={{ width: 18 }} />}
                 <Text style={[st.maly, { width: 26, color: K.szary }]}>{m.uSiebie ? "dom" : "wyj"}</Text>
@@ -95,7 +109,7 @@ function Europa({ s }: { s: StanGry }) {
                 <Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]}>{m.wynik}</Text>
               </View>
               {m.sedzia ? <Text style={[st.maly, { marginLeft: 26, color: K.szary }]}>🧑‍⚖️ {m.sedzia}</Text> : null}
-            </View>
+            </Pressable>
           ))}
         </View>
       )}
@@ -118,10 +132,11 @@ function Europa({ s }: { s: StanGry }) {
                   {i === rundy.length - 1 ? "🏆 " : ""}{nazwa}
                 </Text>
                 {wpis ? (
-                  <View style={[st.wiersz, { gap: 6, alignItems: "center", marginTop: 1 }]}>
+                  <Pressable onPress={() => { const c = celEuro(s, wpis.przeciwnik, false); if (c) otworz(c); }} style={({ pressed }) => [st.wiersz, { gap: 6, alignItems: "center", marginTop: 1, opacity: pressed ? 0.6 : 1 }]}>
                     {wpis.dane ? <HerbEuro rywal={wpis.dane} rozmiar={14} /> : null}
                     <Text style={[st.maly, { color: wpis.awans ? K.zielony : K.czerwony, flex: 1 }]} numberOfLines={1}>{wpis.uSiebie ? "" : "@ "}{wpis.przeciwnik} · {wpis.wynik} {wpis.awans ? "✓" : "✗"}</Text>
-                  </View>
+                    <Text style={[st.maly, { color: M.akcent }]}>›</Text>
+                  </Pressable>
                 ) : biezaca ? <Text style={[st.maly, { color: M.akcent }]}>trwa…</Text> : <Text style={st.maly}>—</Text>}
                 {wpis?.sedzia ? <Text style={[st.maly, { color: K.szary }]}>🧑‍⚖️ {wpis.sedzia}</Text> : null}
               </View>
@@ -253,6 +268,7 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
   const [kraj, setKraj] = useState(false);
   const [uefa, setUefa] = useState(false);
   const [karta, setKarta] = useState<MeczKarty | null>(null); // karta meczu (relacja / zapowiedź)
+  const [kartaEuro, setKartaEuro] = useState<CelKartyEuro | null>(null); // karta meczu pucharów europejskich
   const p = s.puchar;
   if (!p) {
     return (
@@ -275,7 +291,8 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
             <Text style={st.maly}>{s.superpuchar.zwyciezca} — {s.superpuchar.przegrany}: {s.superpuchar.wynik} · mistrz kontra zdobywca Pucharu Polski, przy remisie od razu rzuty karne</Text>
           </View>
         </View>)}
-      <Europa s={s} />
+      <Europa s={s} otworz={setKartaEuro} />
+      <KartaMeczuEuro s={s} cel={kartaEuro} onClose={() => setKartaEuro(null)} />
       <Pressable onPress={() => setUefa(true)} accessibilityRole="button" style={[st.karta, st.wiersz, { gap: 10, alignItems: "center", borderColor: M.akcent, borderWidth: 1 }]}>
         <View style={{ flex: 1 }}>
           <Text style={[st.tekst, { fontWeight: "800" }]}>⭐ Europejskie puchary{s.uefa ? ` ${s.uefa.rok}/${String(s.uefa.rok + 1).slice(2)}` : ""}</Text>
