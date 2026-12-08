@@ -1,4 +1,3 @@
-import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { Odtwarzacz } from "./Odtwarzacz";
 import { UstawieniaDzwieku } from "./dzwiek/UstawieniaDzwieku";
 import { postarzanieZdjec, ustawPostarzanieZdjec } from "../engine/generatorStarzenia"; // generator starzenia: opcja dla osób ze zdjęciem
@@ -8,7 +7,9 @@ import { Osiagniecia } from "./Osiagniecia";
 import { MapaWojewodztwa } from "./MapaWojewodztwa";
 import { SerwisKraj } from "./SerwisKraj";
 import { DniKlubu } from "./DniKlubu";
-import { motywKlubu, ustawMotywKlubu, ustawZnakWodny, zastosujMotyw, znakWodny, akcentA } from "./motyw";
+import { motywKlubu, paletaKlubu, ustawMotywKlubu, ustawZnakWodny, zastosujMotyw, znakWodny, akcentA } from "./motyw";
+import { BelkaEkranu } from "./ds/naglowki";
+import { Herb } from "./Herb";
 import { SklepKibica } from "./sklepKibica/SklepKibica";
 import { Dziennik } from "./Dziennik";
 import { KarieraTrenera, Muzeum } from "./leniwe/trojwymiar"; // ekrany z 3D ładowane przy pierwszym otwarciu
@@ -40,7 +41,7 @@ import { ZycieKlubu } from "./ZycieKlubu";
 import { SprawyZwiazkowe } from "./SprawyZwiazkowe";
 import { CZCIONKA, cien, G, K, st, szklo3D, web } from "./styl";
 import { M } from "./motyw";
-import { KafelIkony, IkonaLubEmoji } from "./Ikona";
+import { KafelIkony } from "./Ikona";
 import { leniwy } from "./leniwe/leniwy";
 import { useUklad } from "./ds/responsywnosc";
 // Reprezentacje: kawałek ładowany przy pierwszym otwarciu (generatorReprezentacji + ekran)
@@ -104,7 +105,9 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
     const wpis = WPISY.find((w) => w.key === inlineOtwarte)!;
     return (
       <View style={st.ekran}>
-        <PasekPowrotu tytul={wpis.nazwa} ikona={wpis.ikona} onBack={zamknij} />
+        {/* wspólny renderer nagłówków (ds/naglowki) w barwach klubu — ten sam język co kurtyna przejść i belki poza karierą */}
+        <BelkaEkranu wewnatrz tytul={wpis.nazwa} ikona={wpis.ikona} podtytul={wpis.opis} nadtytul={s.kluby[s.mojKlub]?.nazwa ?? "Centrum klubu"} onWstecz={zamknij}
+          barwy={motywKlubu() ? paletaKlubu(s.kluby[s.mojKlub]?.nazwa ?? "") : undefined} znak={s.kluby[s.mojKlub] ? <Herb klub={s.kluby[s.mojKlub]} rozmiar={36} /> : undefined} />
         <View style={{ flex: 1 }}>
           {inlineOtwarte === "muzyka" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><Odtwarzacz /><UstawieniaDzwieku /></ScrollView>}
           {inlineOtwarte === "historiaTr" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><HistoriaTransferow s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
@@ -208,16 +211,6 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <PrzegladLig s={s} widoczny={otw === "ligi"} onClose={zamknij} odswiez={odswiez} />
       <Encyklopedia widoczny={otw === "encyklopedia"} onClose={zamknij} />
       <AutorzyZdjec widoczny={otw === "autorzy"} onClose={zamknij} />
-    </View>
-  );
-}
-
-function PasekPowrotu({ tytul, ikona, onBack }: { tytul: string; ikona: string; onBack: () => void }) {
-  return (
-    <View style={[st.wiersz, { paddingHorizontal: 12, paddingVertical: 10, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.liniaMocna }]}>
-      <PrzyciskWstecz onPress={onBack} />
-      <View style={{ marginLeft: 12, marginRight: 8 }}><IkonaLubEmoji znak={ikona} rozmiar={19} kolor={M.akcent} /></View>
-      <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "800", fontFamily: CZCIONKA }}>{tytul}</Text>
     </View>
   );
 }
