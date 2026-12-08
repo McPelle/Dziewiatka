@@ -54,7 +54,8 @@ await zrzut("projekt_plan_2d");
 const plan = p.locator('[aria-label^="Plan działki"]').first(); const pb = await plan.boundingBox().catch(() => null);
 if (pb) {
   const s0 = await tekstOkna(); const m = s0.match(/obrót (\d+)°/); wynik.obrotStart = m ? +m[1] : null;
-  await p.mouse.move(pb.x + pb.width / 2, pb.y + pb.height * 0.8); await p.mouse.down(); await p.mouse.move(pb.x + pb.width / 2, pb.y + pb.height * 0.52, { steps: 10 }); await p.mouse.up(); await czekaj(800);
+  const odGory = wynik.obrotStart === 180; // duch po stronie −z (góra planu) → ciągniemy w dół, ku boisku; inaczej z dołu w górę
+  await p.mouse.move(pb.x + pb.width / 2, pb.y + pb.height * (odGory ? 0.2 : 0.8)); await p.mouse.down(); await p.mouse.move(pb.x + pb.width / 2, pb.y + pb.height * (odGory ? 0.42 : 0.58), { steps: 10 }); await p.mouse.up(); await czekaj(800);
   const t1 = await tekstOkna(); wynik.naBoisku = /wchodzi na boisko|Za blisko|Koliduje/.test(t1); wynik.blokada = /Położenie:/.test(t1);
   await zrzut("projekt_plan_kolizja");
   await klik("🧲 Do boku"); await klik("⟲ 15°"); await czekaj(500);

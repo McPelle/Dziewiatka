@@ -59,7 +59,7 @@ export function PanelRynku({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: ODST.xs, marginTop: ODST.s }}>
         <Licznik etyk="Wypożyczeni do Ciebie" wart={kad.wyp.doMnie} max={kad.wyp.limit} ok={kad.wyp.doMnie < kad.wyp.limit} pod={`max ${LIMIT_FIFA_JEDEN_KLUB} z jednego klubu · do 21 lat poza limitem`} />
         <Licznik etyk="Wypożyczeni od Ciebie" wart={kad.wyp.odeMnie} max={kad.wyp.limit} ok={kad.wyp.odeMnie < kad.wyp.limit} pod={kad.wyp.amDo + kad.wyp.amOd ? `amatorzy: ${kad.wyp.amDo} do / ${kad.wyp.amOd} od (limit 8)` : "wychowankowie poza limitem"} />
-        <Licznik etyk="Spoza UE" wart={kad.spozaUE} max={kad.limitSpozaUE >= 99 ? "bez limitu" : kad.limitSpozaUE} ok={kad.spozaUE <= kad.limitSpozaUE} />
+        <Licznik etyk="Spoza UE w kadrze" wart={kad.spozaUE} ok pod={kad.limitSpozaUE >= 99 ? "na boisku bez limitu" : `na boisku jednocześnie najwyżej ${kad.limitSpozaUE}`} />
         <Licznik etyk="Młodzieżowcy" wart={kad.mlodziezowcy} max={kad.wymogMlodziezowca ? `wymóg ${kad.wymogMlodziezowca}` : "bez wymogu"} ok={kad.mlodziezowcy >= kad.wymogMlodziezowca} />
         <Licznik etyk="Kadra" wart={kad.kadra} ok pod={kad.kadra >= kad.maks ? `pełna (${kad.maks}+) — wypożyczysz kogoś dopiero po odejściu` : `wolne miejsca: ${kad.maks - kad.kadra}`} />
       </View>

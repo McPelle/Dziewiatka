@@ -53,7 +53,7 @@ export const sponsorSieWycofuje: Szablon = {
     },
     sad: (c, l, r) => {
       const w = Number(l.dane.wartosc);
-      return r.szansa(0.6) ? { tekst: `⚖️ Sąd przyznał klubowi rację w sporze z ${zFirma(l.dane.nazwa, "narz")}: kara umowna i koszty — ${zl(kwota(w * 0.35))}.${skutki(kasa(c.s, kwota(w * 0.35)))}`, koniec: true } : { tekst: `⚖️ Sąd oddalił pozew przeciwko ${zFirma(l.dane.nazwa, "miejsc")} — klub pokrywa koszty procesu.${skutki(kasa(c.s, -kwota(w * 0.05 + 800)), zarzad(c.s, -2))}`, koniec: true };
+      return r.szansa(0.6) ? { tekst: `⚖️ Sąd przyznał klubowi rację w sporze z ${zFirma(String(l.dane.nazwa), "narz")}: kara umowna i koszty — ${zl(kwota(w * 0.35))}.${skutki(kasa(c.s, kwota(w * 0.35)))}`, koniec: true } : { tekst: `⚖️ Sąd oddalił pozew przeciwko ${zFirma(String(l.dane.nazwa), "miejsc")} — klub pokrywa koszty procesu.${skutki(kasa(c.s, -kwota(w * 0.05 + 800)), zarzad(c.s, -2))}`, koniec: true };
     },
   },
 };
@@ -84,7 +84,7 @@ export const nowySponsor: Szablon = {
     reakcja: (c, l, r, o) => {
       if (o === "odrzuc") return { tekst: `✋ Podziękowałeś ${l.dane.nazwa} — temat zamknięty.`, koniec: true };
       let w = Number(l.dane.wartosc);
-      if (o === "negocjuj") { if (r.szansa(0.5)) w = kwota(w * 1.25); else return { tekst: `🙄 Właściciel ${zFirma(l.dane.nazwa, "dop")} uznał, że „klub za dużo sobie wyobraża” i wycofał ofertę.`, koniec: true }; }
+      if (o === "negocjuj") { if (r.szansa(0.5)) w = kwota(w * 1.25); else return { tekst: `🙄 Właściciel ${zFirma(String(l.dane.nazwa), "dop")} uznał, że „klub za dużo sobie wyobraża” i wycofał ofertę.`, koniec: true }; }
       (c.s.sponsorzy ??= []).push({ nazwa: String(l.dane.nazwa), wartosc: w, typ: l.dane.typ as SponsorTyp, sezonDo: c.s.sezon, patron: c.szczebel === "amatorski" });
       return { tekst: `✍️ Umowa podpisana: ${l.dane.nazwa} — ${opisTypu(l.dane.typ as SponsorTyp)}, ${zl(w)} za sezon.${skutki(kibice(c.s, 1), zarzad(c.s, 2))}`, koniec: true, moment: { tytul: `Nowy partner: ${l.dane.nazwa}`, waga: 1, ikona: "✍️" } };
     },

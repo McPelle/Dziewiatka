@@ -1,0 +1,100 @@
+// Obrazy 3D — strój NA ZAWODNIKU jako jednorazowy obraz (kawałek leniwy: tylko przez import() z obrazPostaci.ts).
+// Ta sama postać co w meczu i w oknie 360° (pilkarzModel → zawodnik3d.stworzPostac): twarz, karnacja, wzrost i sylwetka z DNA,
+// poza „stoi” ze studia ruchu; komplet z projektu stroju (wzorStroju.malujProjekt + malujRekawy + wlaczRekawy — herb, producent,
+// sponsorzy, naszywki rozgrywek, nazwisko i numer, opaski, edycje) — publiczne API agenta strojów: każda zmiana jego nadruków
+// (ostre tekstury, atlas, decale) trafia tu sama. Światło studyjne jak w 360° (klucz z cieniem, wypełnienie, kontra), cienie
+// własne postaci (ręce na tułowiu, koszulka na spodenkach). Tło przezroczyste — bez plamy cienia na podłodze (decyzja gracza).
+// Render na wspólnym rendererze offscreen (renderer.ts) — kontekst zwalniany zaraz po pracy.
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { ladujModelPilkarza } from "../three/pilkarzModel";
+import { stworzPostac, ustawPozeZdjecia, wyglad3D } from "../three/zawodnik3d";
+import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
+import { zwolnijScene } from "../three/sprzatanie";
+import { poZwolnieniu, ustawRozmiar, zRendererem } from "./renderer";
+import { plotnoDoBloba } from "./pamiec";
+import type { OpcjePostaci3D } from "./typy";
+
+const hasz = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const klatka = () => new Promise<void>((ok) => (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame(() => ok()) : setTimeout(ok, 16)));
+
+// mapa otoczenia (odbicia tkaniny) — związana z kontekstem: budowana raz na kontekst, sprzątana przy jego zwolnieniu
+let env: { r: THREE.WebGLRenderer; t: THREE.Texture } | null = null;
+poZwolnieniu(() => { try { env?.t.dispose(); } catch { /* */ } env = null; });
+function otoczenie(r: THREE.WebGLRenderer): THREE.Texture {
+  if (env?.r === r) return env.t;
+  try { env?.t.dispose(); } catch { /* */ }
+  const pm = new THREE.PMREMGenerator(r); const t = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
+  env = { r, t }; return t;
+}
+
+/** Renderuje postać w stroju → Blob (WebP, w Safari PNG) z przezroczystym tłem. null — brak WebGL / modelu. */
+export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; czasy: Record<string, number> } | null> {
+  const czasy: Record<string, number> = {}; let t = performance.now(); const odc = (n: string) => { const x = performance.now(); czasy[n] = Math.round(x - t); t = x; };
+  const okModel = await ladujModelPilkarza(); odc("model");
+  const p = projektZOpcji(o.stroj);
+  // tekstura projektu: obraz ≥ 500 px szerokości (okno, profil na DPR 3) — atlas 2×1024, mniejsze 2×768 (pamięć GPU telefonu)
+  const R = o.szer >= 500 ? 1024 : 768;
+  const plotno = document.createElement("canvas"), plotnoR = document.createElement("canvas");
+  try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR); } catch { /* projekt z kolorów */ }
+  odc("projekt");
+  return zRendererem("postac", async (r) => {
+    const scena = new THREE.Scene();
+    const tex = new THREE.CanvasTexture(plotno); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const texR = new THREE.CanvasTexture(plotnoR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 8;
+    try {
+      r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+      scena.environment = otoczenie(r); scena.environmentIntensity = 0.5;
+      // światło studyjne (jak okno 360°): klucz z lewej-góry z cieniem, wypełnienie z prawej, kontra od tyłu, półsfera
+      const kl = new THREE.DirectionalLight(0xfff4e6, 2.2); kl.position.set(-0.9, 4.2, 1.6); kl.castShadow = true;
+      kl.shadow.mapSize.set(1024, 1024); Object.assign(kl.shadow.camera, { left: -1.1, right: 1.1, top: 2.2, bottom: -0.4, near: 0.5, far: 8 });
+      kl.shadow.bias = -0.0008; kl.shadow.normalBias = 0.02; kl.shadow.radius = 4;
+      scena.add(kl); scena.add(kl.target); kl.target.position.set(0, 0.9, 0);
+      const sw = (x: number, y: number, z: number, c: number, i: number) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); scena.add(l); };
+      sw(2.0, 1.4, 1.8, 0xdfe8ff, 0.75); sw(0.4, 2.2, -2.6, 0xffffff, 1.35); sw(-2.2, 0.8, -1.2, 0xffe9d0, 0.45);
+      scena.add(new THREE.HemisphereLight(0xe4ebf5, 0x2c3038, 0.55));
+
+      const br = !!p.bramkarz, zima = o.pogoda === "zima";
+      const w = o.zawodnik ? wyglad3D(o.zawodnik, { poziom: o.poziom }) : { osoba: o.osoba ?? `manekin:${p.baza}${p.dodatek}`, rola: br ? ("bramkarz" as const) : ("zawodnik" as const) };
+      const seed = hasz(o.zawodnik?.id ?? o.osoba ?? p.baza) % 997;
+      const post = stworzPostac({ ...w, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
+        projekt: { tex, gotowe: { value: 1 } }, dlugiRekaw: br, rekawiczki: br ? p.dodatek : zima ? "#16181d" : undefined, termo: zima && !br ? kolorRekawaProjektu(p) : undefined });
+      const kosz = post.rig?.stroj?.kosz;
+      if (kosz) wlaczRekawy(kosz, texR, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
+      try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); } catch { /* postać proceduralna */ }
+      post.g.traverse((x) => {
+        const m = x as THREE.Mesh; if (!m.isMesh) return;
+        if (m.geometry instanceof THREE.CircleGeometry && !m.userData?.czesc) { m.visible = false; return; } // plama cienia pod stopami
+        if (m.userData?.czesc) { m.castShadow = true; m.receiveShadow = true; }
+      });
+      scena.add(post.g); post.g.rotation.y = o.kat ?? 0.32; // lekko z boku: bryła sylwetki i naszywka na rękawie
+      post.g.updateMatrixWorld(true);
+      odc("postac");
+      // kadr: cała postać (od korków po czubek głowy) z niewielkim marginesem
+      const box = new THREE.Box3().setFromObject(post.g);
+      const wysP = Math.max(1.4, Math.min(2.3, box.max.y - Math.min(0, box.min.y)));
+      const W = o.szer, H = o.wys, aspekt = W / H;
+      const kam = new THREE.PerspectiveCamera(22, aspekt, 0.1, 40);
+      const polT = Math.tan(THREE.MathUtils.degToRad(kam.fov / 2));
+      const polWys = Math.max(wysP * 0.54, 0.6 / aspekt);
+      const d = polWys / polT;
+      const cy = wysP * 0.5;
+      kam.position.set(0, cy + d * 0.06, d); kam.lookAt(0, cy, 0); kam.updateProjectionMatrix();
+      ustawRozmiar(r, W, H);
+      // twarz i mimika dochodzą przez kilka klatek (tekstury twarzy, wizerunek gracza)
+      try { if (r.compileAsync) await r.compileAsync(scena, kam); else r.compile(scena, kam); } catch { /* skompiluje się przy renderze */ }
+      await klatka(); await klatka();
+      r.render(scena, kam);
+      odc("render");
+      const blob = await plotnoDoBloba(r.domElement, true, 0.92);
+      odc("eksport");
+      return blob ? { blob, czasy } : null;
+    } finally {
+      scena.environment = null; // mapa otoczenia zostaje na kolejne obrazy tego kontekstu
+      try { zwolnijScene(scena); } catch { /* */ }
+      tex.dispose(); texR.dispose();
+      plotno.width = plotno.height = 1; plotnoR.width = plotnoR.height = 1; // pamięć płócien od razu
+    }
+  });
+}
+export { odciskProjektu } from "./odcisk";
