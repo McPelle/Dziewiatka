@@ -115,7 +115,7 @@ export const napiecieSiatki = (k?: KsztaltSiatki) => NAPIECIE_SIATKI[k?.napiecie
 export class WolnaPilka {
   swiat: CANNON.World; cialo: CANNON.Body; aktywna = false; private akum = 0;
   private DL: number; private mPilka: CANNON.Material; private siatkiCial: Record<number, CANNON.Body[]> = { [-1]: [], [1]: [] }; private mSiatek = new Map<string, CANNON.Material>();
-  /** siatka „trzyma” piłkę: po kontakcie z siatką prędkość gaszona (wg napięcia), w bramce piłka nie wytacza się z powrotem */ private wSiatce = 0; private pochlonieta = 0; private pochlNap = new Map<CANNON.Material, number>();
+  /** siatka „trzyma” piłkę: po kontakcie z siatką prędkość gaszona (wg napięcia), w bramce piłka nie wytacza się z powrotem */ private wSiatce = 0; private pochlonieta = 0; private pochlOst = 0; private pochlNap = new Map<CANNON.Material, number>();
   constructor(DL: number, warunki: WarunkiMurawy) {
     const f = parametryMurawy(warunki); this.DL = DL;
     this.swiat = new CANNON.World({ gravity: new CANNON.Vec3(0, -G, 0) });
@@ -139,19 +139,20 @@ export class WolnaPilka {
     this.cialo = new CANNON.Body({ mass: 0.43, material: mPilka, shape: new CANNON.Sphere(R_PILKI), linearDamping: 0.08, angularDamping: 0.25 });
     this.cialo.allowSleep = true; this.cialo.sleepSpeedLimit = 0.05;
     this.pochlNap.set(mSiatka, NAPIECIE_SIATKI.box.pochlania);
-    this.cialo.addEventListener("collide", (e: { body: CANNON.Body }) => { const pc = e.body.material ? this.pochlNap.get(e.body.material) : undefined; if (pc !== undefined) { this.pochlonieta = Math.max(this.pochlonieta, pc); this.wSiatce = 1.2; } });
+    this.cialo.addEventListener("collide", (e: { body: CANNON.Body }) => { const pc = e.body.material ? this.pochlNap.get(e.body.material) : undefined; if (pc !== undefined) { this.pochlonieta = Math.max(this.pochlonieta, pc); this.pochlOst = pc; this.wSiatce = 1.2; } });
   }
   /** Siatka bramki po stronie `strona` (−1 lewa, 1 prawa) wg kształtu ze sceny: tył skośny od głębokości u góry do głębokości u dołu,
    *  dach i boki tej głębokości; odbicie/tarcie wg napięcia (napięta odbija trochę, luźny worek gasi piłkę). Brak kształtu = dawny box 2 m. */
   ustawSiatke(strona: -1 | 1, k: KsztaltSiatki) {
-    const Dg = Math.max(0.8, Math.min(3.5, k.glebGora ?? 2)), Dd = Math.max(0.8, Math.min(3.5, k.glebDol ?? 2)), nap = k.napiecie ?? "box", par = napiecieSiatki(k);
+    const nap = k.napiecie ?? "box", par = napiecieSiatki(k), luz = nap === "chmurka" ? 0.25 : 0; // worek: piłka wchodzi głębiej
+    const Dg = Math.max(0.8, Math.min(3.5, k.glebGora ?? 2)) + luz, Dd = Math.max(0.8, Math.min(3.5, k.glebDol ?? 2)) + luz;
     let mat = this.mSiatek.get(nap);
     if (!mat) { mat = new CANNON.Material("siatka_" + nap); this.mSiatek.set(nap, mat); this.pochlNap.set(mat, par.pochlania); this.swiat.addContactMaterial(new CANNON.ContactMaterial(this.mPilka, mat, { friction: par.tarcie, restitution: par.odbicie })); }
     for (const b of this.siatkiCial[strona]) this.swiat.removeBody(b);
-    const nowe: CANNON.Body[] = [], x0 = strona * this.DL / 2, H = 2.44, D = Math.max(Dg, Dd), luz = nap === "chmurka" ? 0.25 : 0; // worek: piłka wchodzi głębiej
+    const nowe: CANNON.Body[] = [], x0 = strona * this.DL / 2, H = 2.44, D = Math.max(Dg, Dd);
     const dodaj = (hx: number, hy: number, hz: number, x: number, y: number, z: number, rotZ = 0) => { const b = new CANNON.Body({ mass: 0, material: mat, shape: new CANNON.Box(new CANNON.Vec3(hx, hy, hz)) }); b.position.set(x, y, z); if (rotZ) b.quaternion.setFromEuler(0, 0, rotZ); this.swiat.addBody(b); nowe.push(b); };
     const L = Math.hypot(H, Dd - Dg); // tył: od (Dg, H) do (Dd, 0)
-    dodaj(0.05, L / 2 + 0.06, 3.8, x0 + strona * ((Dg + Dd) / 2 + luz + 0.05), H / 2, 0, Math.atan2(-strona * (Dg - Dd), H));
+    dodaj(0.05, L / 2 + 0.06, 3.8, x0 + strona * ((Dg + Dd) / 2 + 0.05), H / 2, 0, Math.atan2(-strona * (Dg - Dd), H));
     dodaj(D / 2, 1.3, 0.05, x0 + strona * D / 2, 1.3, -3.72); dodaj(D / 2, 1.3, 0.05, x0 + strona * D / 2, 1.3, 3.72); // boki
     dodaj(Dg / 2, 0.05, 3.8, x0 + strona * Dg / 2, 2.5, 0); // dach
     this.siatkiCial[strona] = nowe;
@@ -160,7 +161,7 @@ export class WolnaPilka {
   wypusc(p: THREE.Vector3, v: THREE.Vector3, w?: THREE.Vector3) {
     if (!this.aktywna) { this.swiat.addBody(this.cialo); this.aktywna = true; }
     this.cialo.position.set(p.x, Math.max(R_PILKI, p.y), p.z); this.cialo.velocity.set(v.x, v.y, v.z);
-    this.cialo.angularVelocity.set(w?.x ?? 0, w?.y ?? 0, w?.z ?? 0); this.cialo.wakeUp(); this.akum = 0; this.wSiatce = 0; this.pochlonieta = 0;
+    this.cialo.angularVelocity.set(w?.x ?? 0, w?.y ?? 0, w?.z ?? 0); this.cialo.wakeUp(); this.akum = 0; this.wSiatce = 0; this.pochlonieta = 0; this.pochlOst = 0;
   }
   zatrzymaj() { if (this.aktywna) { this.swiat.removeBody(this.cialo); this.aktywna = false; } }
   /** Krok symulacji (stały krok 1/120 s); zwraca pozycję i kwaternion do sceny. */
@@ -172,6 +173,7 @@ export class WolnaPilka {
       const v = this.cialo.velocity, p = this.cialo.position;
       if (this.pochlonieta > 0) { const k = 1 - this.pochlonieta; v.x *= k; v.z *= k; if (v.y > 0) v.y *= k; this.pochlonieta = 0; } // siatka przejmuje energię strzału
       if (this.wSiatce > 0) { this.wSiatce -= DT; // piłka w siatce: oczka ciągną ją i hamują (nie wytacza się z bramki)
+        if (this.wSiatce > 1.05 && v.x * p.x < 0) v.x *= 1 - this.pochlOst * 0.5; // tuż po kontakcie siatka nie „wystrzeliwuje” piłki z powrotem (korekta penetracji)
         if (Math.abs(p.x) > this.DL / 2 - 0.1 && Math.abs(p.z) < 3.75 && p.y < 2.5) { const t = Math.exp(-6 * DT); v.x *= t; v.z *= t; this.cialo.angularVelocity.scale(t, this.cialo.angularVelocity); } }
     }
     const p = this.cialo.position, q = this.cialo.quaternion; pos.set(p.x, p.y, p.z); quat.set(q.x, q.y, q.z, q.w);

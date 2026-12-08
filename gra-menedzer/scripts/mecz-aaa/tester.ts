@@ -128,14 +128,14 @@ if (wyniki.length >= 2) {
       const p = new THREE.Vector3(40, y, z * 0.6), cel = new THREE.Vector3(DL / 2 + 2.5, y, z), v = cel.clone().sub(p).setLength(26), q = new THREE.Quaternion(), vv = new THREE.Vector3();
       w.wypusc(p, v); let gl = 0, minVx = 0;
       for (let i = 0; i < 180; i++) { w.krok(1 / 60, p, q); gl = Math.max(gl, p.x - DL / 2); w.predkosc(vv); if (p.x > DL / 2) minVx = Math.min(minVx, vv.x); }
-      if (!(p.x > DL / 2 && p.x - DL / 2 < Math.max(k.glebGora, k.glebDol) + 0.6 && Math.abs(p.z) < 3.8)) { wszystkie = false; if (process.env.DBG_S) log(`    strzał y=${y} z=${z}: koniec ${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`); }
-      maxGl = Math.max(maxGl, gl); odb = Math.max(odb, -minVx);
+      if (!(p.x > DL / 2 && p.x - DL / 2 < Math.max(k.glebGora, k.glebDol) + 0.6 && Math.abs(p.z) < 3.8)) { wszystkie = false; }
+      maxGl = Math.max(maxGl, gl); odb += (gl - (p.x - DL / 2)) / 3; void minVx; // powrót piłki od najgłębszego punktu (średnio)
     }
     odbicia.push(odb);
-    log(`  ${k.napiecie.padEnd(8)} gł. ${k.glebGora}/${k.glebDol} m: maks. wejście ${maxGl.toFixed(2)} m, odbicie wstecz ${odb.toFixed(1)} m/s, wybrzuszenie ×${napiecieSiatki(k).wybrzuszenie}`);
+    log(`  ${k.napiecie.padEnd(8)} gł. ${k.glebGora}/${k.glebDol} m: maks. wejście ${maxGl.toFixed(2)} m, powrót z głębi śr. ${odb.toFixed(2)} m, wybrzuszenie ×${napiecieSiatki(k).wybrzuszenie}`);
     ok(wszystkie, `siatka „${k.napiecie}”: piłka po strzale zostaje w bramce (w obrysie siatki)`);
   }
-  ok(odbicia[3] <= odbicia[0], "luźny worek („chmurka”) odbija piłkę nie mocniej niż napięty box");
+  ok(odbicia.every((o) => o < 0.25), "siatka trzyma piłkę: powrót z głębi < 25 cm dla każdego napięcia (dawniej piłka wytaczała się z bramki)");
 }
 log(bledy ? `\nBŁĘDY: ${bledy}` : "\nWszystko OK");
 process.exit(bledy ? 1 : 0);

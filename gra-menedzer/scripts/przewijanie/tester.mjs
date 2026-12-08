@@ -42,17 +42,29 @@ const mojKlub = stan.kluby[stan.mojKlub];
 const zawodnik = stan.zawodnicy?.[mojKlub.zawodnicy?.[0]] ?? null;
 const innyKlub = Object.values(stan.kluby).find((k) => k.poziom === mojKlub.poziom && k.id !== mojKlub.id);
 const serwer = await serwuj(KATALOG);
-const uruchom = () => chromium.launch({ args: ["--disable-dev-shm-usage", "--js-flags=--max-old-space-size=2048"] });
+const uruchom = () => chromium.launch({ args: ["--disable-dev-shm-usage", "--disable-gpu", "--renderer-process-limit=1"] });
 const wynik = { katalog: KATALOG, czas: new Date().toISOString(), profile: {} };
 
 for (const prof of PROF) {
-  const b = await uruchom();
-  const ctx = await b.newContext({ ...kontekstProfilu(prof), locale: "pl-PL", timezoneId: "Europe/Warsaw", serviceWorkers: "block" });
-  await ctx.addInitScript(() => { try { localStorage.setItem("dz_samouczek", "1"); localStorage.setItem("dz_3d", "0"); localStorage.setItem("dz_animDnia", "0"); localStorage.setItem("dz_lekka", "1"); } catch {} });
-  const p = await ctx.newPage(); const bledy = [];
-  p.on("pageerror", (e) => bledy.push(e.message.slice(0, 200))); p.on("dialog", (d) => d.accept().catch(() => {}));
-  p.on("crash", () => bledy.push("awaria karty"));
-  const cdp = await ctx.newCDPSession(p);
+  let b = null, ctx = null, p = null, cdp = null; const bledy = [];
+  // sesja przeglądarki: przy awarii karty (mało pamięci w kontenerze) — nowa przeglądarka, zapis wstrzyknięty od nowa
+  const nowaSesja = async (proba = 0) => { try { await nowaSesja1(); } catch (e) { if (proba >= 3) throw e; console.log(`${prof} ↻ start sesji: ${String(e.message).split("\n")[0].slice(0, 80)}`); await new Promise((r) => setTimeout(r, 5000)); return nowaSesja(proba + 1); } };
+  const nowaSesja1 = async () => {
+    try { await b?.close(); } catch {}
+    b = await uruchom();
+    ctx = await b.newContext({ ...kontekstProfilu(prof), locale: "pl-PL", timezoneId: "Europe/Warsaw", serviceWorkers: "block" });
+    await ctx.addInitScript(() => { try { localStorage.setItem("dz_samouczek", "1"); localStorage.setItem("dz_3d", "0"); localStorage.setItem("dz_animDnia", "0"); localStorage.setItem("dz_lekka", "1"); } catch {} });
+    p = await ctx.newPage();
+    p.on("pageerror", (e) => bledy.push(e.message.slice(0, 200))); p.on("dialog", (d) => d.accept().catch(() => {}));
+    p.on("crash", () => bledy.push("awaria karty"));
+    cdp = await ctx.newCDPSession(p);
+    await p.goto(serwer.url, { timeout: 120000 });
+    for (let i = 0; i < 90 && !/Nowa kariera/.test(await tekst()); i++) await czekaj(1000);
+    await p.evaluate((t) => new Promise((ok, zle) => { const r = indexedDB.open("dziewiatka", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onerror = () => zle(r.error);
+      r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"); tx.objectStore("kv").put(t, "menedzer-zapis-1"); tx.oncomplete = () => ok(); tx.onerror = () => zle(tx.error); }; }), zapis);
+    await p.reload({ timeout: 120000 });
+    for (let i = 0; i < 90 && !/Kontynuuj/.test(await tekst()); i++) await czekaj(1000);
+  };
   const ekrany = []; const widziane = new Set();
   wynik.profile[prof] = { opis: PROFILE[prof].opis, ekrany, bledy };
   const czekaj = (ms) => p.waitForTimeout(ms);
@@ -81,21 +93,24 @@ for (const prof of PROF) {
     }
     return /Centrum klubu/.test(await tekst());
   };
+  const doKariery = async () => { await klikTekst(/^Kontynuuj karierę/, { timeout: 60000 }); await p.getByText(/^Więcej$/).last().waitFor({ timeout: 120000 }); await czekaj(2500); await zamknijNakladki(); };
 
-  // ——— pomiar jednego ekranu: wykrywacz + gest dotyku + kółko myszy ———
+  // ——— pomiar jednego ekranu: wykrywacz + gest palca + kółko myszy ———
   const audyt = async (nazwa) => {
     await czekaj(900);
-    let w; try { w = await p.evaluate(wykryj, { strefaDomu: STREFA[prof] ?? 0 }); } catch (e) { ekrany.push({ nazwa, blad: String(e.message).slice(0, 160) }); return; }
+    let w; try { w = await p.evaluate(wykryj, { strefaDomu: STREFA[prof] ?? 0 }); } catch (e) { if (/crash|closed|Target/i.test(e.message)) throw e; ekrany.push({ nazwa, blad: String(e.message).slice(0, 160) }); return; }
     const sygn = `${nazwa}|${w.naglowek.join("/")}`; if (widziane.has(sygn)) return; widziane.add(sygn);
     const gesty = {};
     if (w.gest && w.gest.max > 8) {
-      const odl = Math.max(60, Math.min(320, w.gest.zakres * 0.6));
+      const odl = Math.max(60, Math.min(300, w.gest.zakres * 0.6));
       const pozycja = () => p.evaluate(() => document.querySelector('[data-prz-ostatni="kontener"]')?.scrollTop ?? -1);
       const zeruj = () => p.evaluate(() => { const k = document.querySelector('[data-prz-ostatni="kontener"]'); if (k) k.scrollTop = 0; });
-      await zeruj(); const t0 = await pozycja();
-      await cdp.send("Input.synthesizeScrollGesture", { x: w.gest.x, y: w.gest.y, yDistance: -odl, xDistance: 0, gestureSourceType: "touch", speed: 900, preventFling: false }).catch(() => {});
-      await czekaj(450); gesty.dotyk = Math.round((await pozycja()) - t0);
-      await zeruj(); await p.mouse.move(w.gest.x, w.gest.y); await p.mouse.wheel(0, 300); await czekaj(450); gesty.kolko = Math.round((await pozycja()) - t0);
+      await zeruj(); await czekaj(100); const t0 = await pozycja();
+      // palec: touchStart → 10 ruchów w górę → touchEnd (CDP Input.dispatchTouchEvent; synthesizeScrollGesture nie działa w headless)
+      const dot = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: w.gest.x, y: Math.round(y) }] }).catch(() => {});
+      await dot("touchStart", w.gest.y); for (let i = 1; i <= 10; i++) { await dot("touchMove", w.gest.y - (odl * i) / 10); await czekaj(16); } await dot("touchEnd");
+      await czekaj(500); gesty.dotyk = Math.round((await pozycja()) - t0);
+      await zeruj(); await czekaj(100); await p.mouse.move(w.gest.x, w.gest.y); await p.mouse.wheel(0, 300); await czekaj(450); gesty.kolko = Math.round((await pozycja()) - t0);
       await zeruj();
       if (gesty.dotyk < 5) w.problemy.push({ rodzaj: "gest dotyku zablokowany", przesuniecie: gesty.dotyk, punkt: [w.gest.x, w.gest.y] });
       if (gesty.kolko < 5) w.problemy.push({ rodzaj: "kółko zablokowane", przesuniecie: gesty.kolko });
@@ -129,15 +144,18 @@ for (const prof of PROF) {
       }
     }
   };
-  const ekran = async (nazwa, idz) => { try { await idz(); await zamknijNakladki(); await audyt(nazwa); await podzakladki(nazwa); } catch (e) { ekrany.push({ nazwa, blad: String(e.message).split("\n")[0].slice(0, 160) }); console.log(`${prof} ? ${nazwa} — ${String(e.message).split("\n")[0].slice(0, 120)}`); } };
+  const ekran = async (nazwa, idz, proba = 0) => {
+    try { await idz(); await zamknijNakladki(); await audyt(nazwa); await podzakladki(nazwa); }
+    catch (e) {
+      const m = String(e.message).split("\n")[0];
+      const awaria = /crash|closed|Target/i.test(m);
+      if (awaria) { console.log(`${prof} ↻ ${nazwa} — awaria karty, nowa sesja`); await nowaSesja(); if (!/^Menu/.test(nazwa)) await doKariery(); if (proba < 1) return ekran(nazwa, idz, proba + 1); }
+      ekrany.push({ nazwa, blad: m.slice(0, 160) }); console.log(`${prof} ? ${nazwa} — ${m.slice(0, 120)}`);
+    }
+  };
 
   try {
-    await p.goto(serwer.url, { timeout: 120000 });
-    for (let i = 0; i < 90 && !/Nowa kariera/.test(await tekst()); i++) await czekaj(1000);
-    await p.evaluate((t) => new Promise((ok, zle) => { const r = indexedDB.open("dziewiatka", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onerror = () => zle(r.error);
-      r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"); tx.objectStore("kv").put(t, "menedzer-zapis-1"); tx.oncomplete = () => ok(); tx.onerror = () => zle(tx.error); }; }), zapis);
-    await p.reload({ timeout: 120000 });
-    for (let i = 0; i < 90 && !/Kontynuuj/.test(await tekst()); i++) await czekaj(1000);
+    await nowaSesja();
     if (chce("menu")) {
       await ekran("Menu główne", async () => {});
       for (const [n, przycisk] of [["Szybki mecz", /^Szybki mecz/], ["Wyzwania", /^Wyzwania/], ["Wczytaj grę", /^Wczytaj grę/], ["Nowa kariera", /^Nowa kariera/]]) {
@@ -146,7 +164,7 @@ for (const prof of PROF) {
         for (let i = 0; i < 30 && !/Kontynuuj/.test(await tekst()); i++) await czekaj(500);
       }
     }
-    await klikTekst(/^Kontynuuj karierę/, { timeout: 60000 }); await p.getByText(/^Więcej$/).last().waitFor({ timeout: 120000 }); await czekaj(2500); await zamknijNakladki();
+    await doKariery();
     // ——— zakładki ———
     for (const z of ["Klub", "Skład", "Tabela", "Mecze", "Transfery", "Więcej"]) if (chce("zakladki") || chce(z)) await ekran(`Zakładka ${z}`, async () => { await escAz(); await zakladka(z); await czekaj(800); });
     // ——— arkusze ———
@@ -181,7 +199,7 @@ for (const prof of PROF) {
       await escAz();
     }
   } catch (e) { bledy.push(`przebieg: ${String(e.message).split("\n")[0].slice(0, 200)}`); console.log(prof, "przebieg przerwany:", e.message.split("\n")[0]); await p.screenshot({ path: path.join(WY, `${prof}__przerwany.png`) }).catch(() => {}); }
-  await ctx.close().catch(() => {}); await b.close().catch(() => {});
+  await ctx?.close().catch(() => {}); await b?.close().catch(() => {});
   fs.writeFileSync(path.join(WY, "wynik.json"), JSON.stringify(wynik, null, 1));
 }
 serwer.zamknij();

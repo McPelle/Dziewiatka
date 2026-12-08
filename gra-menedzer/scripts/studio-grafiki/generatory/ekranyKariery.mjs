@@ -28,7 +28,8 @@ for (const prof of wybrane) {
   const ctx = await b.newContext({ ...PROFILE[prof].kontekst, deviceScaleFactor: 2, locale: "pl-PL", timezoneId: "Europe/Warsaw", serviceWorkers: "block" });
   const p = await ctx.newPage(); const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("dialog", (d) => d.accept().catch(() => {}));
   const czekaj = (ms) => p.waitForTimeout(ms);
-  const zrzut = async (n) => { await czekaj(1800); await p.screenshot({ path: path.join(WY, `${prof}_${n}.png`) }); console.log(prof, n); };
+  const zrzut = async (n) => { await czekaj(1800);
+    for (let i = 0; i < 2; i++) { try { await p.screenshot({ path: path.join(WY, `${prof}_${n}.png`), timeout: 60000 }); console.log(prof, n); return; } catch (e) { console.log("  zrzut nieudany:", n, String(e.message).split("\n")[0]); } } };
   const klik = async (t, dok = true) => { try { const el = p.getByText(t, { exact: dok }).last(); await el.waitFor({ state: "visible", timeout: 20000 }); await el.scrollIntoViewIfNeeded().catch(() => {}); await el.click({ timeout: 15000 }); return true; } catch { console.log("  brak:", t); return false; } };
   await p.goto(`http://127.0.0.1:${port}/`, { timeout: 120000 });
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_3d", "0"); });

@@ -5,7 +5,7 @@
 //  • liczy żywe konteksty (kto je stworzył — diagnostyka w window.__dzWebgl),
 //  • kontekst, którego płótno było na ekranie, a od ponad 20 s jest odpięte (dłużej niż pamięć podręczna renderera 360°: 15 s) od dokumentu, uznaje za porzucony i zwalnia
 //    (WEBGL_lose_context) — sceny gry obsługują utratę kontekstu (zapas 2D / ponowna budowa),
-//  • przy przekroczeniu limitu jednoczesnych kontekstów (iOS 6, reszta 12) zwalnia najstarsze konteksty niewidoczne
+//  • przy przekroczeniu limitu jednoczesnych kontekstów (iOS, lekka grafika i telefony ≤ 4 GB: 6, reszta 12) zwalnia najstarsze konteksty niewidoczne
 //    (płótna poza dokumentem: wspólne renderery portretów/strojów odbudują się same przy następnym użyciu).
 // Płótna renderowane poza ekranem od początku (portrety, stroje, zdjęcie drużyny) nie są ruszane, dopóki mieści się w limicie
 // i aplikacja jest na ekranie; po zejściu w tło są oddawane (iOS ubija najpierw duże karty w tle).
@@ -22,8 +22,18 @@ function zwolnij(w: Wpis): boolean {
   try { (g.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); return true; } catch { return false; }
 }
 
+/** Limit jednoczesnych kontekstów: iOS, lekka grafika (średni/słaby Android — auto-jakość) i ≤ 4 GB pamięci → 6, reszta 12. */
+function limitKontekstow(): number {
+  try {
+    if (jestIOS()) return 6;
+    if (window.localStorage?.getItem("dz_lekka") === "1") return 6;
+    const pam = (navigator as unknown as { deviceMemory?: number }).deviceMemory; if (pam != null && pam <= 4) return 6;
+  } catch { /* */ }
+  return 12;
+}
+
 function przeglad() {
-  const t = Date.now(); let zywe: Wpis[] = [];
+  const t = Date.now(); let zywe: Wpis[] = []; diag.limit = limitKontekstow(); // auto-jakość może przełączyć lekką grafikę w trakcie gry
   for (let i = wpisy.length - 1; i >= 0; i--) {
     const w = wpisy[i]; const g = w.g.deref(); const c = w.c.deref();
     if (!g || !c || g.isContextLost()) { wpisy.splice(i, 1); continue; }
@@ -46,7 +56,7 @@ function przeglad() {
 export function zainstalujStrazWebgl() {
   if (zainstalowano || typeof window === "undefined" || typeof HTMLCanvasElement === "undefined" || typeof WeakRef === "undefined") return;
   zainstalowano = true;
-  diag.limit = jestIOS() ? 6 : 12;
+  diag.limit = limitKontekstow();
   const proto = HTMLCanvasElement.prototype as unknown as { getContext: (this: HTMLCanvasElement, typ: string, ...r: unknown[]) => unknown };
   const oryg = proto.getContext;
   const znane = new WeakSet<object>();
