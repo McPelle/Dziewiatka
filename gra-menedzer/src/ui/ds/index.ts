@@ -8,3 +8,4 @@ export * from "./przejscia";
 export * from "./responsywnosc";
 export * from "./uklad";
 export * from "./wstecz";
+export * from "./ekrany";
