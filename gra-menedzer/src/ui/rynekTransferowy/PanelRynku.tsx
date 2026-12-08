@@ -38,7 +38,7 @@ export function PanelRynku({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
   const okna = kalendarzOkien(s.sezon, poziom);
 
   const odznaka = okno.otwarte
-    ? okno.ostatniDzien ? "OSTATNI DZIEŃ OKNA" : `okno ${okno.nazwa ?? ""} otwarte${okno.dniDoKonca != null ? ` · ${okno.dniDoKonca} dni` : ""}`
+    ? okno.ostatniDzien ? "OSTATNI DZIEŃ OKNA" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${okno.dniDoKonca} dni` : ""}`
     : "okno zamknięte";
 
   return (
@@ -61,7 +61,7 @@ export function PanelRynku({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
         <Licznik etyk="Wypożyczeni od Ciebie" wart={kad.wyp.odeMnie} max={kad.wyp.limit} ok={kad.wyp.odeMnie < kad.wyp.limit} pod={kad.wyp.amDo + kad.wyp.amOd ? `amatorzy: ${kad.wyp.amDo} do / ${kad.wyp.amOd} od (limit 8)` : "wychowankowie poza limitem"} />
         <Licznik etyk="Spoza UE" wart={kad.spozaUE} max={kad.limitSpozaUE >= 99 ? "bez limitu" : kad.limitSpozaUE} ok={kad.spozaUE <= kad.limitSpozaUE} />
         <Licznik etyk="Młodzieżowcy" wart={kad.mlodziezowcy} max={kad.wymogMlodziezowca ? `wymóg ${kad.wymogMlodziezowca}` : "bez wymogu"} ok={kad.mlodziezowcy >= kad.wymogMlodziezowca} />
-        <Licznik etyk="Kadra" wart={kad.kadra} max={kad.maks} ok={kad.kadra <= kad.maks} />
+        <Licznik etyk="Kadra" wart={kad.kadra} ok pod={kad.kadra >= kad.maks ? `pełna (${kad.maks}+) — wypożyczysz kogoś dopiero po odejściu` : `wolne miejsca: ${kad.maks - kad.kadra}`} />
       </View>
 
       {prop.length > 0 && <Text style={[TYP.etykieta, { color: KOL.tekst3, marginTop: ODST.m }]}>Twoje propozycje</Text>}

@@ -69,7 +69,7 @@ export function dodajSponsorowStadionu(grupa: THREE.Group, s: StanGry | null, kl
       const slup = new THREE.Mesh(new THREE.BoxGeometry(2.6, 9, 0.8), new THREE.MeshStandardMaterial({ color: 0x23272d, roughness: 0.5, metalness: 0.4 })); slup.position.set(x, 4.5, z); g.add(slup);
       for (const zn of [-1, 1]) { const m = plaszczyzna(teksturaLogo([n.sponsor], 256, 768, "#ffffff", false), 2.3, 6.9, false); m.position.set(x, 5.2, z + zn * 0.41); m.rotation.y = zn > 0 ? 0 : Math.PI; g.add(m); }
     }
-    if (n.rodzaj === "elewacja" && N) { const w = Math.min(36, (N.max.x - N.min.x) * 0.4), h = w / 5; const m = plaszczyzna(teksturaLogo([n.sponsor], 1024, 205, null), w, h); m.position.set(0, Math.max(2.5, N.max.y * 0.55), N.min.z - 0.4); m.rotation.y = Math.PI; m.scale.x = -1; g.add(m); }
+    if (n.rodzaj === "elewacja" && N) { const w = Math.min(36, (N.max.x - N.min.x) * 0.4), h = w / 5; const m = plaszczyzna(teksturaLogo([n.sponsor], 1024, 205, null), w, h); m.position.set(0, Math.max(2.5, N.max.y * 0.55), N.min.z - 0.4); m.rotation.y = Math.PI; g.add(m); } // elewacja od strony ulicy
     if (n.rodzaj === "mata") { // maty perspektywiczne: płasko na trawie za linią bramkową, po obu stronach bramki, pochylone w stronę kamery głównej
       const tex = teksturaLogo([n.sponsor], 512, 128, null);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {

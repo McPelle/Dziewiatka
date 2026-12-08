@@ -23,7 +23,7 @@ await p.addInitScript(() => { window.__dzPomiar = true; });
 const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("dialog", (d) => d.accept().catch(() => {}));
 const czekaj = (ms) => p.waitForTimeout(ms);
 const pliki = [];
-async function zrzut(n) { await czekaj(600); const f = path.join(WY, `${n}.png`); await p.screenshot({ path: f }); pliki.push(f); console.log("📸", n); }
+async function zrzut(n) { await czekaj(600); const f = path.join(WY, `${n}.png`); await p.screenshot({ path: f, timeout: 120000 }); pliki.push(f); console.log("📸", n); }
 async function klik(t, { dokladnie = false, limit = 6000, ostatni = false } = {}) {
   const loc = typeof t === "string" ? (dokladnie ? p.getByText(t, { exact: true }) : p.getByText(t)) : t;
   for (let proba = 0; proba < 2; proba++) { // przy obciążonej maszynie (równoległe tsc) kliknięcie bywa wolne — druga próba
@@ -49,8 +49,10 @@ const zamknij = async () => { await p.keyboard.press("Escape"); await czekaj(700
 
 await p.goto(`http://localhost:${port}/`, { timeout: 120000 });
 await p.evaluate(() => { localStorage.clear(); localStorage.setItem("muzyka", "0"); });
-await p.reload(); await p.getByText("Nowa kariera").first().waitFor({ timeout: 90000 }).catch(() => {}); await czekaj(2000);
-await klik("Nowa kariera");
+await p.reload();
+for (let i = 0; i < 60; i++) { if (/Nowa kariera/.test((await p.textContent("body").catch(() => "")) || "")) break; await czekaj(2000); } // jak audyt.mjs — na obciążonej maszynie menu 3D ładuje się długo
+await czekaj(3000);
+for (let i = 0; i < 4 && !(await p.getByText(LIGA).count().catch(() => 0)); i++) { await klik("Nowa kariera", { ostatni: true, limit: 15000 }); await czekaj(2000); }
 if (WOJ) await klik(WOJ, { dokladnie: true });
 await klik(LIGA); await czekaj(800);
 const wiersz = p.locator("div", { hasText: KLUB }).filter({ hasText: "Wybierz ›" }).last();

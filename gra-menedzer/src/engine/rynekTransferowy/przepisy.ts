@@ -25,8 +25,10 @@ export const dataTxt = (d: Date) => `${d.getDate()} ${MIESIACE[d.getMonth()]}`;
 export interface OknoKalendarza { nazwa: "letnie" | "zimowe"; od: Date; do: Date }
 
 /** Okna transferowe szczebla w sezonie (daty z kalendarza PZPN, liczone dzień po dniu z jednej definicji okien). */
+const PAMIEC_OKIEN = new Map<string, OknoKalendarza[]>(); // daty okien są stałe dla (sezon, szczebel) — liczone raz
 export function kalendarzOkien(sezon: number, poziom: number): OknoKalendarza[] {
-  const out: OknoKalendarza[] = [];
+  const klucz = `${sezon}|${poziom}`; const juz = PAMIEC_OKIEN.get(klucz); if (juz) return juz;
+  const out: OknoKalendarza[] = []; PAMIEC_OKIEN.set(klucz, out);
   const d = new Date(sezon, 5, 1); const koniec = new Date(sezon + 1, 5, 30);
   let akt: OknoKalendarza | null = null;
   for (; d <= koniec; d.setDate(d.getDate() + 1)) {

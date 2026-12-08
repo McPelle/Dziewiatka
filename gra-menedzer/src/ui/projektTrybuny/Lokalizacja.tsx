@@ -12,23 +12,23 @@ import { PlanDucha } from "./PlanDucha";
 import { K, st } from "../styl";
 import { M, akcentA } from "../motyw";
 
-export function stanUkladu(klub: Klub, p: ProjektTrybuny, miejsca: number, obrysy3d: Prostokat[] | null): { poz: PozycjaTrybuny; w: ReturnType<typeof wymiaryTrybuny>; istniejace: Prostokat[]; wal: Walidacja } {
+export function stanUkladu(klub: Klub, p: ProjektTrybuny, miejsca: number, obrysy3d: Prostokat[] | null, rozbudowa = false): { poz: PozycjaTrybuny; w: ReturnType<typeof wymiaryTrybuny>; istniejace: Prostokat[]; wal: Walidacja } {
   const w = wymiaryTrybuny(miejsca, p.konstrukcja);
   const zbud = (klub.trybuny ?? []).filter((t) => t.poz).map((t) => ({ miejsca: t.miejsca, konstrukcja: t.konstrukcja, poz: t.poz }));
   const istniejace = obrysy3d?.length ? [...obrysy3d, ...obrysyIstniejacych(0, zbud)] : obrysyIstniejacych(klub.pojemnosc, zbud);
-  const poz = p.poz ?? domyslnaPozycja(p.strona, w, istniejace);
-  return { poz, w, istniejace, wal: walidujPozycje(poz, w, istniejace) };
+  const poz = p.poz ?? domyslnaPozycja(p.strona, w, istniejace, rozbudowa);
+  return { poz, w, istniejace, wal: walidujPozycje(poz, w, istniejace, rozbudowa) };
 }
 
-export function LokalizacjaTrybuny({ s, klub, p, miejsca, ustaw, onWalidacja }: { s: StanGry; klub: Klub; p: ProjektTrybuny; miejsca: number; ustaw: (poz: PozycjaTrybuny) => void; onWalidacja: (w: Walidacja) => void }) {
+export function LokalizacjaTrybuny({ s, klub, p, miejsca, rozbudowa = false, ustaw, onWalidacja }: { s: StanGry; klub: Klub; p: ProjektTrybuny; miejsca: number; /** dostawka / rozbudowa istniejącej trybuny (wolno nachodzić na trybuny) */ rozbudowa?: boolean; ustaw: (poz: PozycjaTrybuny) => void; onWalidacja: (w: Walidacja) => void }) {
   const moze3D = Platform.OS === "web" && grafika3D();
   const [tryb, setTryb] = useState<"3d" | "2d">(moze3D ? "3d" : "2d");
   const [obrysy3d, setObrysy3d] = useState<Prostokat[] | null>(null);
-  const u = stanUkladu(klub, p, miejsca, obrysy3d);
+  const u = stanUkladu(klub, p, miejsca, obrysy3d, rozbudowa);
   useEffect(() => { if (!p.poz) ustaw(u.poz); }, [p.poz == null, p.strona]);
   useEffect(() => { onWalidacja(u.wal); }, [u.wal.ok, u.wal.bledy.join("|"), u.wal.uwagi.join("|")]);
   const duch = useMemo(() => ({ cx: u.poz.x, cz: u.poz.z, rot: u.poz.rot, dl: u.w.dl, gl: u.w.gl, wys: u.w.wys, rzedy: u.w.rzedy, ok: u.wal.ok, dach: p.zadaszenie !== "brak", kolor: p.kolor1 }), [u.poz.x, u.poz.z, u.poz.rot, u.w.dl, u.w.gl, u.w.wys, u.wal.ok, p.zadaszenie, p.kolor1]);
-  const przyciagnij = () => ustaw(domyslnaPozycja(p.strona, u.w, u.istniejace));
+  const przyciagnij = () => ustaw(domyslnaPozycja(p.strona, u.w, u.istniejace, rozbudowa));
   useEffect(() => { if (obrysy3d?.length && !u.wal.ok) przyciagnij(); }, [obrysy3d]); // rzeczywiste trybuny ze sceny 3D → przesuń ducha na wolne miejsce
   return (
     <View style={{ marginTop: 10 }}>

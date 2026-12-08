@@ -61,7 +61,7 @@ export function xgSil(atak: number, obronaRywala: number, poziom: number, skalaN
 
 /** Mecz na żywo / 3D (krokMinuty): skala nachylenia i korekta średniej goli per szczebel — zmierzone symulatorem
  *  (scripts/model-wyniku/symulator.ts --model oba) tak, by oba silniki dawały te same rozkłady wyników. */
-export const NA_ZYWO = { nachylenie: 0.75, korekta: [0.86, 0.84, 0.85, 0.78, 0.8, 0.74, 0.8, 0.76, 0.79] as number[] };
+export const NA_ZYWO = { nachylenie: 0.75, korekta: [0.86, 0.84, 0.85, 0.78, 0.8, 0.76, 0.8, 0.76, 0.79] as number[] };
 export const korektaNaZywo = (poziom: number) => NA_ZYWO.korekta[Math.max(0, Math.min(8, Math.round(poziom) - 1))];
 
 /** Atut własnego boiska szczebla (neutralny teren = 1). */

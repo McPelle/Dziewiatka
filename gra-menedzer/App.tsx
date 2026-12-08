@@ -100,12 +100,18 @@ function AppGry() {
   useEffect(() => {
     // wczytanie zapisu w tle; gdy pamięć telefonu nie odpowiada — ponowna próba, a menu i tak działa
     let koniec = false;
-    const zTimeoutem = () => Promise.race([wczytaj().catch(() => "czas" as const), new Promise<"czas">((r) => setTimeout(() => r("czas"), 7000))]);
+    // JEDNO wczytanie (duża kariera na iPhonie: parse + migracje to kilka–kilkanaście sekund; drugie równoległe wczytanie
+    // podwajało szczyt pamięci przy wznowieniu); po 25 s komunikat, ale spóźniony wynik i tak trafia do gry
     const t = setTimeout(async () => {
-      let w = await zTimeoutem();
-      if (w === "czas") w = await zTimeoutem();
+      const p = wczytaj().catch(() => "czas" as const);
+      const w = await Promise.race([p, new Promise<"czas">((r) => setTimeout(() => r("czas"), 25000))]);
       if (koniec) return;
-      if (w === "czas") { setLaduje(false); setCzekaNaZapis(false); if (Platform.OS === "web") window.alert("Nie udało się wczytać zapisu z pamięci telefonu. Zamknij grę całkiem i otwórz ponownie (zapis nie zniknął)."); return; }
+      if (w === "czas") {
+        setLaduje(false); setCzekaNaZapis(false);
+        if (Platform.OS === "web") window.alert("Nie udało się wczytać zapisu z pamięci telefonu. Zamknij grę całkiem i otwórz ponownie (zapis nie zniknął).");
+        p.then((x) => { if (!koniec && x && x !== "czas") setStan((st0) => st0 ?? x); });
+        return;
+      }
       if (!w) { zapomnijKariere(); setCzekaNaZapis(false); } // brak zapisu — wznowienie niemożliwe, zostaje menu
       setStan(w); setLaduje(false);
     }, 30);

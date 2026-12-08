@@ -44,7 +44,7 @@ for (const [i, k] of kluby.entries()) for (let proba = 0; proba < 2; proba++) tr
   if (!b.isConnected()) b = await start();
   const ctx = await b.newContext({ ...PROFILE.iphone.kontekst, deviceScaleFactor: 2 }); const p = await ctx.newPage(); const err = [];
   p.on("pageerror", (e) => err.push(e.message)); p.on("console", (m) => { if (m.type() === "error") err.push(m.text().slice(0, 160)); });
-  const poza = i === 0 ? 1 : 0;
+  const poza = i === 0 && !process.argv.includes("--bez-poza") ? 1 : 0;
   await p.goto("file://" + H + "/index.html#" + new URLSearchParams(Object.entries({ ...k, poza }).map(([a, v]) => [a, String(v)])).toString());
   if (poza) { await p.waitForTimeout(35000); await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" })); }
   let jest = true; try { await p.waitForFunction(() => window.__dzZwiedzanie || window.__dzAwaria3D, null, { timeout: 60000 }); } catch { jest = false; }
@@ -66,6 +66,7 @@ for (const [i, k] of kluby.entries()) for (let proba = 0; proba < 2; proba++) tr
   if (err.length) wiersz.bledy.push("konsola: " + err.slice(0, 2).join(" | "));
   wiersz.info = stan.info; wyniki.push(wiersz);
   console.log(`${wiersz.bledy.length ? "BŁĄD" : "ok  "} ${String(i + 1).padStart(2)}. ${k.klub} [poz.${k.poziom}, ${k.poj}]${poza ? " (poza ekranem 35 s)" : ""} trybun ${stan.info?.trybuny ?? "?"} ${wiersz.bledy.join("; ")}`);
+  fs.writeFileSync(path.join(WY, "macierz.json"), JSON.stringify(wyniki, null, 1)); // zapis na bieżąco (długie przebiegi)
   await ctx.close(); break;
 } catch (e) { console.log(`ponawiam ${k.klub}: ${String(e.message ?? e).slice(0, 90)}`); try { await b.close(); } catch { /* */ } b = await start(); }
 await b.close();

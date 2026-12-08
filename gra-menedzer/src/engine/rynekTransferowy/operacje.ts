@@ -16,7 +16,7 @@ import { zapiszTransfer } from "../rejestrTransferow";
 import { autoSklad } from "../mecz";
 import { uzupelnijZPlanu } from "../poprawkiGracza/sklad";
 import { zakazTransferow } from "../wydzialGier";
-import { dopKlubu, imieINazwisko, zZe } from "../odmiana";
+import { dopKlubu, dopOsoby, imieINazwisko, zZe } from "../odmiana";
 import { zl } from "../losuj";
 import { limitWypozyczenPro } from "./przepisy";
 import { dzisTr, losStalyTr, losTr, stanRynkuTr } from "./stan";
@@ -312,7 +312,7 @@ function rozpatrzWymiane(s: StanGry, p: Propozycja): void {
   }
   p.st = "odrzucona"; p.tekst = `${k.nazwa}: „To nie jest równa wymiana” — oczekują ok. ${zl(bw.brakuje)} dopłaty.`; wiadomosc(s, `❌ Wymiana: ${p.tekst}`);
 }
-const dopOs = (z: Zawodnik) => imieINazwisko(z);
+const dopOs = (z: Zawodnik) => dopOsoby(z);
 function wykonajWymiane(s: StanGry, p: Propozycja, doplata: number): string | null {
   const mz = s.zawodnicy[p.z], tz = s.zawodnicy[p.z2!], k = s.kluby[p.k], m = moj(s);
   if (!mz || !tz || !k || mz.klubId !== m.id || tz.klubId !== k.id || mz.macierzysty || tz.macierzysty) { p.st = "odrzucona"; p.tekst = "Nieaktualne — któryś z zawodników zmienił klub."; return p.tekst; }

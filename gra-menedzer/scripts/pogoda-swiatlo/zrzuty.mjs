@@ -88,6 +88,10 @@ async function przebieg(b, sc, wariant) {
       if (ma) { await p.evaluate(() => window.__studio.ujecie([0, 26, 92], [0, 8, -40], 12)); await czekaj(5000); st.zrzuty.szeroko = await zrzut("02_szeroko"); }
       if (ma) { await p.evaluate(() => window.__studio.ujecie([-30, 1.6, 30], [-12, 1.0, 10], 12)); await czekaj(5000); st.zrzuty.nisko = await zrzut("03_nisko"); }
       if (ma) { await p.evaluate(() => window.__studio.ujecie([10, 2.2, 22], [-20, 30, -60], 12)); await czekaj(5000); st.zrzuty.niebo = await zrzut("05_niebo"); }
+      // pory roku (engine/pogoda): kibice z bliska (czapki), trybuna i dach z góry (szron/śnieg), linia boczna (liście)
+      if (ma) { await p.evaluate(() => window.__studio.ujecie([6, 9, -24], [0, 8, -52], 12)); await czekaj(5000); st.zrzuty.trybuna = await zrzut("06_trybuna"); }
+      if (ma) { await p.evaluate(() => window.__studio.ujecie([-20, 45, 10], [0, 10, -48], 12)); await czekaj(5000); st.zrzuty.dach = await zrzut("07_dach"); }
+      if (ma) { await p.evaluate(() => window.__studio.ujecie([-8, 1.4, 31], [-26, 0.2, 35.5], 12)); await czekaj(5000); st.zrzuty.linia = await zrzut("08_linia"); }
       if (await klik("Zbliżenie", { limit: 15000 })) { await czekaj(5000); st.zrzuty.zblizenie = await zrzut("04_zblizenie"); }
       await klik("TV", { limit: 15000 }); await czekaj(3000);
     }

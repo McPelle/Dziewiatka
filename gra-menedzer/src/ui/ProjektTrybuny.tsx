@@ -91,7 +91,7 @@ export function ProjektTrybunyModal({ s, wariant, onAnuluj, onOglos }: { s: Stan
             <Text style={st.naglowek}>🏟 Projekt trybuny — {w?.nazwa} (+{liczba(w?.miejsca ?? 0)} miejsc)</Text>
             <PodgladTrybuny s={s} p={p} />
             <Chipy tytul="Lokalizacja" opcje={NAZWY.strona} wart={p.strona} ust={(v) => ust({ strona: v, poz: undefined })} />
-            {s.kluby[s.mojKlub] && <LokalizacjaTrybuny s={s} klub={s.kluby[s.mojKlub]} p={p} miejsca={w?.miejsca ?? 0} ustaw={(poz) => ust({ poz })} onWalidacja={setWalPoz} />}
+            {s.kluby[s.mojKlub] && <LokalizacjaTrybuny s={s} klub={s.kluby[s.mojKlub]} p={p} miejsca={w?.miejsca ?? 0} rozbudowa={wariant < 2} ustaw={(poz) => ust({ poz })} onWalidacja={setWalPoz} />}
             <Chipy tytul="Konstrukcja" opcje={NAZWY.konstrukcja} wart={p.konstrukcja} ust={(v) => ust({ konstrukcja: v })} />
             <Chipy tytul="Zadaszenie" opcje={NAZWY.zadaszenie} wart={p.zadaszenie} ust={(v) => ust({ zadaszenie: v })} />
             <Chipy tytul="Krzesełka" opcje={NAZWY.krzeselka} wart={p.krzeselka} ust={(v) => ust({ krzeselka: v })} />

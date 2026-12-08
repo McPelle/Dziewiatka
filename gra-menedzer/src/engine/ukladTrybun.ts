@@ -68,12 +68,13 @@ export function nachodza(a: Prostokat, b: Prostokat, luz = 0): boolean {
 }
 
 /** Domyślna pozycja dla wybranej lokalizacji: za istniejącymi trybunami po tej stronie (bez kolizji), front do boiska. */
-export function domyslnaPozycja(strona: Strona, w: WymiaryTrybuny, istniejace: Prostokat[]): PozycjaTrybuny {
+export function domyslnaPozycja(strona: Strona, w: WymiaryTrybuny, istniejace: Prostokat[], rozbudowa = false): PozycjaTrybuny {
   const kier: Record<Strona, [number, number, number]> = { zachodnia: [0, 1, 0], wschodnia: [0, -1, 180], poludniowa: [1, 0, 90], polnocna: [-1, 0, -90], naroznik: [0.7071, 0.7071, 45] };
   const [dx, dz, rot] = kier[strona];
   const start = strona === "naroznik" ? Math.hypot(DL_BOISKA / 2, SZ_BOISKA / 2) + 10 : (dx ? DL_BOISKA / 2 + PAS_ZA_BRAMKA : SZ_BOISKA / 2 + PAS_BOCZNY) + w.gl / 2 + 0.5;
   for (let d = start; d < DZIALKA; d += 1) {
     const p: PozycjaTrybuny = { x: dx * d, z: dz * d, rot };
+    if (rozbudowa) { if (!kolidujeZBoiskiem({ cx: p.x, cz: p.z, dl: w.dl, gl: w.gl, rot })) return p; continue; } // nadbudowa/dobudowa: duch na istniejącej trybunie
     if (!walidujPozycje(p, w, istniejace).kolizje.length && !kolidujeZBoiskiem({ cx: p.x, cz: p.z, dl: w.dl, gl: w.gl, rot })) return p;
   }
   return { x: dx * start, z: dz * start, rot };
@@ -82,13 +83,15 @@ export function domyslnaPozycja(strona: Strona, w: WymiaryTrybuny, istniejace: P
 const kolidujeZBoiskiem = (p: Prostokat) => nachodza(p, { cx: 0, cz: 0, dl: DL_BOISKA + 2 * PAS_ZA_BRAMKA, gl: SZ_BOISKA + 2 * PAS_BOCZNY, rot: 0 });
 
 /** Walidacja położenia: błędy blokują przetarg, uwagi tylko informują. `kolizje` — indeksy kolidujących obrysów. */
-export function walidujPozycje(p: PozycjaTrybuny, w: WymiaryTrybuny, istniejace: Prostokat[]): Walidacja {
+/** `rozbudowa` — dostawka/rozbudowa istniejącej trybuny (nadbudowa piętra, dobudowa rzędów): wolno nachodzić na istniejące trybuny. */
+export function walidujPozycje(p: PozycjaTrybuny, w: WymiaryTrybuny, istniejace: Prostokat[], rozbudowa = false): Walidacja {
   const r: Prostokat = { cx: p.x, cz: p.z, dl: w.dl, gl: w.gl, rot: p.rot };
   const bledy: string[] = [], uwagi: string[] = [], kolizje: number[] = [];
   if (nachodza(r, { cx: 0, cz: 0, dl: DL_BOISKA, gl: SZ_BOISKA, rot: 0 })) bledy.push("Trybuna wchodzi na boisko.");
   else if (kolidujeZBoiskiem(r)) bledy.push(`Za blisko linii — wokół pola gry musi zostać pas bezpieczeństwa (${PAS_BOCZNY} m wzdłuż linii bocznych, ${PAS_ZA_BRAMKA} m za bramkami).`);
   istniejace.forEach((o, i) => { if (nachodza(r, o, -0.3)) kolizje.push(i); });
-  if (kolizje.length) bledy.push(`Koliduje z: ${[...new Set(kolizje.map((i) => istniejace[i].nazwa ?? "inny obiekt"))].join(", ")}.`);
+  if (rozbudowa) { if (kolizje.length) uwagi.push(`Rozbudowa obejmie: ${[...new Set(kolizje.map((i) => istniejace[i].nazwa ?? "trybunę"))].join(", ")} (nadbudowa / dobudowa rzędów).`); else uwagi.push("Rozbudowa stanie jako dobudówka obok istniejących trybun."); kolizje.length = 0; }
+  else if (kolizje.length) bledy.push(`Koliduje z: ${[...new Set(kolizje.map((i) => istniejace[i].nazwa ?? "inny obiekt"))].join(", ")}.`);
   const R = rogi(r);
   if (R.some(([x, z]) => Math.abs(x) > DZIALKA || Math.abs(z) > DZIALKA)) bledy.push("Wychodzi poza działkę stadionu (ogrodzenie zewnętrzne).");
   const dal = Math.max(...R.map(([x, z]) => Math.hypot(Math.abs(x) + DL_BOISKA / 2, Math.abs(z) + SZ_BOISKA / 2)));
