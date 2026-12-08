@@ -208,6 +208,7 @@ export function zapisz(s: StanGry): Promise<void> {
 }
 
 export async function usunZapis() {
+  _nastepny = null; if (_wToku) await _wToku.catch(() => {}); // trwający autozapis starej kariery nie może jej wskrzesić
   try { window.localStorage.removeItem("dz_meta"); } catch { /* */ }
   await usun(KLUCZ);
   await usun(KLUCZ_KOPII).catch(() => {});

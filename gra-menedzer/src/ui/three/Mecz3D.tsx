@@ -1130,6 +1130,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { widac = w[0]?.isIntersecting ?? true; }) : null; obs?.observe(el);
     // limit klatek na telefonie: gdy auto-jakość zeszła do poziomu ≤ 1 (telefon nie wyrabia 60), równe 30 kl./s zamiast szarpanych 35–45 —
     // płynniejszy obraz (stały odstęp klatek) i chłodniejszy iPhone; renderowanie co drugą ramkę ekranu (z tolerancją 4 ms)
+    let blokadaWGore = 0;
     let limit30 = false, lod: ProfilLod = profilLod({ telefon: false, lekka: false, jakosc: 3 });
     const petla = () => {
       raf = requestAnimationFrame(petla);
@@ -1142,8 +1143,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       fpsAcc += dtReal; fpsN++;
       if (fpsAcc >= 2) { const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; perf.fps = fps;
         // cel ≥ 30 FPS: poniżej 31 — w dół (efekty → cienie/IK stóp → rzadszy mikser → rozdzielczość), powyżej 50 — w górę (histereza)
-        if (studio?.jakosc != null) { /* studio: poziom wymuszony */ } else if (fps < lod.fpsNizej && jakosc > 0) { jakosc--; ustawJakosc(); }
-        else if ((limit30 ? perf.logika + perf.rysowanie < lod.msWyzej : fps > lod.fpsWyzej) && jakosc < (ust.lekka ? 2 : 3)) { jakosc++; ustawJakosc(); } } // z limitem 30 kl./s zapas mierzony czasem pracy klatki
+        // telefon: cel 60 kl./s (profilLod) — w górę tylko z zapasem czasu wątku i nie wcześniej niż 12 s po zejściu (bez huśtawki poziomów)
+        if (studio?.jakosc != null) { /* studio: poziom wymuszony */ } else if (fps < lod.fpsNizej && jakosc > 0) { jakosc--; ustawJakosc(); blokadaWGore = czas + 12; }
+        else if (czas > blokadaWGore && (limit30 ? perf.logika + perf.rysowanie < lod.msWyzej : fps > lod.fpsWyzej && perf.logika + perf.rysowanie < lod.msWyzej) && jakosc < (ust.lekka ? 2 : 3)) { jakosc++; ustawJakosc(); } } // z limitem 30 kl./s zapas mierzony czasem pracy klatki
       const tLog = performance.now();
       const sp = stan.current.predkosc;
       // dotyk: przeciąganie obraca kamerę tylko w trybie „obrót” — w innych palec przewija stronę

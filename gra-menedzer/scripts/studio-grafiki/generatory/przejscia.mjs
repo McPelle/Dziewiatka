@@ -3,7 +3,7 @@
 // (CDP Page.startScreencast) po każdej akcji gracza i składa z nich taśmę filmową (klatki co ~kilkadziesiąt ms z podpisem czasu):
 //   menu → Nowa kariera, menu → Wczytaj, wybór klubu → kariera, zmiana zakładki, kariera → Menu.
 // Równolegle mierzy płynność w stronie (odstępy requestAnimationFrame przy CPU ×N): średnia, p95, klatki > 34 ms i > 50 ms.
-// Opcje: --profil iphone|android|oba (domyślnie oba), --cpu 1 (swiftshader już jest wolny; ×4 tylko z --tlo-2d), --ogranicz-ruch (prefers-reduced-motion: reduce),
+// Opcje: --profil iphone|android|oba (domyślnie oba), --cpu 1 (swiftshader już jest wolny; ×4 sensowne z --tlo-2d), --tlo-2d (bez scen 3D tła: dz_3d=0 — mierzy samo przejście, bez kosztu programowego WebGL), --ogranicz-ruch (prefers-reduced-motion: reduce),
 //        --wolniej 4 (Web Animations / CSS zwolnione N× przez CDP Animation.setPlaybackRate — do oceny pojedynczych klatek).
 // Wynik: <wyjście>/<profil>_<scena>_tasma.png, <wyjście>/przejscia.json, <wyjście>/index.html.
 //   node scripts/studio-grafiki/generatory/przejscia.mjs <wyjście> [--katalog <build>] [--profil iphone] [--cpu 4] [--ogranicz-ruch]
@@ -16,7 +16,7 @@ const WY = process.argv[2]; if (!WY || WY.startsWith("--")) { console.error("uż
 fs.mkdirSync(WY, { recursive: true });
 const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
 const kat = arg("--katalog", path.join(process.env.STUDIO_TMP || path.join(SCR, "studio_grafiki"), "szybki"));
-const CPU = +arg("--cpu", "1"), WOLNIEJ = +arg("--wolniej", "1"), OGR = process.argv.includes("--ogranicz-ruch");
+const CPU = +arg("--cpu", "1"), WOLNIEJ = +arg("--wolniej", "1"), OGR = process.argv.includes("--ogranicz-ruch"), TLO2D = process.argv.includes("--tlo-2d");
 const KLUB = arg("--klub", "Lech Poznań"), LIGA = arg("--liga", "PKO BP Ekstraklasa");
 const { PROFILE } = await import("../../studio-meczu/urzadzenia.mjs");
 const wybrane = arg("--profil", "oba") === "oba" ? ["iphone", "android"] : [arg("--profil")];
@@ -68,7 +68,7 @@ for (const prof of wybrane) {
   }
 
   await p.goto(`http://localhost:${port}/`, { timeout: 120000 });
-  await p.evaluate(() => { localStorage.clear(); localStorage.setItem("muzyka", "0"); });
+  await p.evaluate(() => { localStorage.clear(); localStorage.setItem("muzyka", "0"); }); if (TLO2D) await p.evaluate(() => localStorage.setItem("dz_3d", "0"));
   await p.reload(); await p.getByText("Nowa kariera").first().waitFor({ timeout: 90000 }).catch(() => {}); await czekaj(3000);
   await nagraj("menu_wczytaj", "Wczytaj");
   await p.reload(); await p.getByText("Nowa kariera").first().waitFor({ timeout: 90000 }).catch(() => {}); await czekaj(3000);

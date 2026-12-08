@@ -40,6 +40,11 @@ import { usunZapis, wczytaj, wczytajDaneGry, zapisz } from "./src/ui/zapis";
 import { podlaczPomiar } from "./src/ui/pomiarWydajnosci";
 import { nazwaLigi } from "./src/data/nazwyLigOficjalne";
 import "./src/engine/generatorSpolecznosci"; // rejestruje hak „po meczu” (wpisy kibiców w sieci) w zywySwiat.hakiPoMeczu
+import { GranicaBledu } from "./src/ui/stabilnosc/GranicaBledu";
+import { anulujAutozapis, czekaZapis, planujAutozapis, podepnijZapisPrzyWyjsciu, wznowienieNaStarcie, zapamietajKariere, zapiszTeraz, zapomnijKariere } from "./src/ui/stabilnosc/wznowienie";
+import { zainstalujStrazWebgl } from "./src/ui/stabilnosc/strazWebgl";
+
+if (Platform.OS === "web") zainstalujStrazWebgl(); // konteksty WebGL: porzucone sceny zwalniane, limit jednoczesnych (iOS)
 
 type Zakladka = "pulpit" | "sklad" | "tabela" | "mecze" | "transfery" | "wiecej";
 type Ekran = "szybki" | "wyzwania" | "menu" | "nowa" | "gra" | "wczytaj";
@@ -78,14 +83,14 @@ function AppGry() {
   const [stan, setStan] = useState<StanGry | null>(null);
   const [laduje, setLaduje] = useState(true);
   const [, setWersja] = useState(0);
-  const [zakladka, setZakladka] = useState<Zakladka>("pulpit");
+  // iOS ubił kartę w trakcie kariery (pamięć, tło, aktualizacja) → po starcie wracamy sami do kariery, na tę samą zakładkę
+  const [wznow] = useState(() => (Platform.OS === "web" ? wznowienieNaStarcie() : null));
+  const [zakladka, setZakladka] = useState<Zakladka>(() => (wznow && ZAKLADKI.some(([id]) => id === wznow.zakladka) ? (wznow.zakladka as Zakladka) : "pulpit"));
   const [ekran, setEkran] = useState<Ekran>("menu");
   // kierunek przejścia zakładek (belka i treść jadą zgodnie z kolejnością na dolnym pasku)
   const kierZakladki = useRef<1 | -1>(1);
   const naZakladke = (z: Zakladka) => { kierZakladki.current = ZAKLADKI.findIndex(([id]) => id === z) >= ZAKLADKI.findIndex(([id]) => id === zakladka) ? 1 : -1; setZakladka(z); };
-  const czasZapisu = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const [czekaNaZapis, setCzekaNaZapis] = useState(false);
+  const [czekaNaZapis, setCzekaNaZapis] = useState(!!wznow);
   // dane gry w osobnych częściach paczki (przynależność, flagi) — silnik ich potrzebuje przed nową grą/wczytaniem
   const [daneGotowe, setDaneGotowe] = useState(false);
   useEffect(() => { let k = false; const sprobuj = () => wczytajDaneGry().then(() => { if (!k) setDaneGotowe(true); }, () => { if (!k) setTimeout(sprobuj, 2000); }); sprobuj(); return () => { k = true; }; }, []);
@@ -98,7 +103,8 @@ function AppGry() {
       let w = await zTimeoutem();
       if (w === "czas") w = await zTimeoutem();
       if (koniec) return;
-      if (w === "czas") { setLaduje(false); if (Platform.OS === "web") window.alert("Nie udało się wczytać zapisu z pamięci telefonu. Zamknij grę całkiem i otwórz ponownie (zapis nie zniknął)."); return; }
+      if (w === "czas") { setLaduje(false); setCzekaNaZapis(false); if (Platform.OS === "web") window.alert("Nie udało się wczytać zapisu z pamięci telefonu. Zamknij grę całkiem i otwórz ponownie (zapis nie zniknął)."); return; }
+      if (!w) { zapomnijKariere(); setCzekaNaZapis(false); } // brak zapisu — wznowienie niemożliwe, zostaje menu
       setStan(w); setLaduje(false);
     }, 30);
     return () => { koniec = true; clearTimeout(t); };
@@ -106,27 +112,31 @@ function AppGry() {
 
   const odswiez = useCallback(() => {
     setWersja((w) => w + 1);
-    if (czasZapisu.current) clearTimeout(czasZapisu.current);
-    // autozapis w wolnej chwili (bez przycięć przy klikaniu)
-    czasZapisu.current = setTimeout(() => {
-      if (!stan) return;
-      zapisz(stan); // zwykły zapis po 1,5 s spokoju (requestIdleCallback na iPhonie bywa martwy)
-    }, 1500);
+    // autozapis w wolnej chwili (bez przycięć przy klikaniu): po 1,5 s spokoju, ale najpóźniej co 8 s przy ciągłym „Dalej”,
+    // i od razu, gdy aplikacja idzie w tło (src/ui/stabilnosc/wznowienie.ts)
+    if (stan) planujAutozapis(() => zapisz(stan));
   }, [stan]);
+  const stanRef = useRef(stan); stanRef.current = stan;
+  useEffect(() => { podepnijZapisPrzyWyjsciu(() => (stanRef.current ? zapisz(stanRef.current) : undefined)); }, []);
   useEffect(() => podlaczPomiar(stan, odswiez)); // scripts/wydajnosc (aktywne tylko pod narzędziem pomiaru)
 
   // Krótki ekran wczytywania przy wejściu do gry (jak w grach na PC).
   // wejście do kariery za kurtyną w barwach klubu (ds/przejscia); kariera montuje się pod zasłoną z herbem
-  const wejdzDoGry = (s: StanGry | null = stan) => przejdz(() => { setZakladka("pulpit"); setEkran("gra"); }, motywKariery(s));
+  const wejdzDoGry = (s: StanGry | null = stan, z: Zakladka = "pulpit") => przejdz(() => { setZakladka(z); setEkran("gra"); }, motywKariery(s));
   const doEkranu = (e: Ekran, podpis: string, kier: 1 | -1 = 1) => przejdz(() => setEkran(e), motywGry(podpis, kier));
-  useEffect(() => { if (czekaNaZapis && !laduje) { setCzekaNaZapis(false); if (stan) wejdzDoGry(stan); } }, [czekaNaZapis, laduje, stan]);
+  useEffect(() => { if (czekaNaZapis && !laduje) { setCzekaNaZapis(false); if (stan) wejdzDoGry(stan, wznow && ekran === "menu" ? zakladka : "pulpit"); } }, [czekaNaZapis, laduje, stan]);
+  // gdzie jest gracz — do wznowienia po ubiciu karty; wyjście do menu / nowa gra = świadome opuszczenie kariery
+  useEffect(() => { if (Platform.OS === "web" && ekran === "gra" && stan) zapamietajKariere(zakladka); }, [ekran, zakladka, !!stan]);
+  // wyjście z kariery do menu: oczekujący autozapis od razu (menu pokazuje „Kontynuuj” z aktualnym stanem)
+  useEffect(() => { if (ekran !== "gra" && czekaZapis()) zapiszTeraz(); }, [ekran]);
 
   const doMenu = async (nowa?: boolean) => {
     if (nowa) {
       const ok = Platform.OS === "web" ? window.confirm("Zacząć nową karierę? Obecny zapis zniknie.") : true;
       if (!ok) return;
+      zapomnijKariere(); anulujAutozapis(); // świadome wyjście z kariery — następny start pokaże menu; stary stan nie wróci
       await usunZapis(); przejdz(() => { setStan(null); setEkran("nowa"); }, motywGry("Nowa kariera"));
-    } else przejdz(() => setEkran("menu"), motywKariery(stan, -1));
+    } else { zapomnijKariere(); przejdz(() => setEkran("menu"), motywKariery(stan, -1)); }
   };
 
   // motyw w barwach klubu tylko w karierze: zmienne CSS na <html> ustawiane po wejściu do gry, zdejmowane w menu/wyborze klubu
@@ -140,6 +150,7 @@ function AppGry() {
   useEffect(() => { try { zastosujKlimat(kluczKlimatu && stan ? klimat(stan) : null); } catch { /* klimat to tylko ozdoba */ } }, [kluczKlimatu]);
 
   if (laduje && ekran !== "menu") return <EkranLadowania tekst="Wczytywanie kariery…" />;
+  if (czekaNaZapis && wznow && ekran === "menu") return <EkranLadowania tekst="Wznawianie kariery…" />;
   if (!daneGotowe && ekran !== "menu" && ekran !== "gra") return <EkranLadowania tekst="Wczytywanie danych gry…" />;
 
   return (
@@ -158,14 +169,17 @@ function AppGry() {
       )}
       {ekran === "gra" && stan && (
         <View style={{ flex: 1 }}>
-          <NaglowekKlubu s={stan} zakladka={zakladka} onMenu={() => doMenu()} onNowa={() => doMenu(true)} />
+          <GranicaBledu nazwa="nagłówek"><NaglowekKlubu s={stan} zakladka={zakladka} onMenu={() => doMenu()} onNowa={() => doMenu(true)} /></GranicaBledu>
           <PrzejscieZakladki klucz={zakladka} kierunek={kierZakladki.current} akcent={motywKlubu() ? M.akcent : K.akcent} akcent2={motywKlubu() ? M.akcent2 : "#ffffff"} onSwipe={(d) => { const i = ZAKLADKI.findIndex(([id]) => id === zakladka); const n = ZAKLADKI[i + d]; if (n) naZakladke(n[0]); }}>
+            {/* błąd jednego ekranu nie zrywa gry: komunikat w miejscu zakładki + natychmiastowy zapis (src/ui/stabilnosc) */}
+            <GranicaBledu nazwa={zakladka} klucz={zakladka} naBlad={() => zapisz(stan)} naWroc={zakladka !== "pulpit" ? () => naZakladke("pulpit") : undefined} wrocTekst="Do zakładki Klub">
             {zakladka === "pulpit" && <Pulpit s={stan} odswiez={odswiez} pokazMecz={() => naZakladke("mecze")} />}
             {zakladka === "sklad" && <Sklad s={stan} odswiez={odswiez} />}
             {zakladka === "tabela" && <Tabela s={stan} />}
             {zakladka === "mecze" && <Terminarz s={stan} />}
             {zakladka === "transfery" && <Transfery s={stan} odswiez={odswiez} />}
             {zakladka === "wiecej" && <Wiecej s={stan} odswiez={odswiez} />}
+            </GranicaBledu>
           </PrzejscieZakladki>
           <PasekZakladek zakladka={zakladka} na={naZakladke} akcent={motywKlubu() ? M.akcent : K.akcent} />
         </View>

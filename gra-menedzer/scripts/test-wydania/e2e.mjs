@@ -119,6 +119,12 @@ async function testProfilu(przegl, url, profil, pelny) {
     try { await l.click({ timeout: 6000 }); } catch { await zamknijNakladki(); await l.click({ timeout: 10000 }); }
     await strona.waitForTimeout(500);
   };
+  // pozycja menu „Więcej” — zawsze od listy (otwarta wcześniej pozycja zostaje po przełączeniu zakładek)
+  const wiecej = async (re) => {
+    await zakladka("Więcej");
+    for (let i = 0; i < 3; i++) { const w = strona.getByText(/^Wstecz$/).first(); if (!(await w.isVisible().catch(() => false))) break; await w.click({ timeout: 5000 }).catch(() => {}); await strona.waitForTimeout(500); }
+    await kliknij(re);
+  };
   const czekajNaTekst = async (re, timeout = 20000) => { await strona.getByText(re).first().waitFor({ state: "visible", timeout }); };
   const sygnatura = async () => { const t = await strona.innerText("body").catch(() => ""); const d = RE_DATA.exec(t); return d ? d[0].toLowerCase() : null; };
 
@@ -153,7 +159,7 @@ async function testProfilu(przegl, url, profil, pelny) {
   if (!okStart) { await kontekst.close(); return wynik; }
 
   // ——— 2. Dni gry z meczem ———
-  let mecze = 0, dni = 0;
+  let mecze = 0, dni = 0, przewiniete = false;
   await krok(`gra: ${pelny ? DNI : 4} dni z meczem`, async () => {
     await zakladka("Klub");
     if (pelny) { const um = strona.getByText("✔ Umów").first(); if (await um.isVisible().catch(() => false)) { await um.scrollIntoViewIfNeeded().catch(() => {}); await um.click({ timeout: 8000 }).catch(() => {}); await strona.waitForTimeout(500); } }
@@ -162,6 +168,10 @@ async function testProfilu(przegl, url, profil, pelny) {
     for (let i = 0; i < cel + 40 && (dni < cel || (pelny && mecze === 0)); i++) {
       await zamknijNakladki();
       if (await strona.getByText(/^(⏭⏭ Dograj do końca|▶ Rozpocznij mecz|✅ Zakończ i zapisz wynik)/).first().isVisible().catch(() => false)) { await dograjMecz(); mecze++; continue; }
+      if (pelny && dni >= cel && mecze === 0 && !przewiniete) {
+        const p = strona.getByText(/^⏩ Do startu rozgrywek/).first();
+        if (await p.isVisible().catch(() => false)) { await p.scrollIntoViewIfNeeded().catch(() => {}); await p.click({ timeout: 10000 }); przewiniete = true; await strona.waitForTimeout(1500); continue; }
+      }
       const b = strona.getByText(/^(⚽ Rozegraj mecz|🏆 Rozegraj mecz pucharowy|⭐ Rozegraj mecz europejski|🤝 Sparing dziś|📺 Sparing na żywo|Dalej ›)/).first();
       if (!(await b.isVisible().catch(() => false))) { await zakladka("Klub").catch(() => {}); await strona.waitForTimeout(500); if (!(await b.isVisible().catch(() => false))) throw new Error(`brak przycisku „Dalej” (dzień ${dni})`); }
       const t = (await b.innerText()).trim();
@@ -172,10 +182,11 @@ async function testProfilu(przegl, url, profil, pelny) {
       else dni++;
       if (await naMenuStartowym()) throw new Error(`po kliknięciu „${t}” gra wróciła do menu startowego`);
     }
+    await zakladka("Klub"); await zamknijNakladki();
     const dataPo = await sygnatura();
     if (pelny && mecze === 0) throw new Error(`w ${dni} dniach nie rozegrano żadnego meczu`);
     if (dataPrzed && dataPo && dataPrzed === dataPo) throw new Error(`data w grze nie zmieniła się (${dataPo})`);
-    return `dni: ${dni}, mecze: ${mecze}, ${dataPrzed} → ${dataPo}`;
+    return `dni: ${dni}${przewiniete ? " + przewinięcie do startu rozgrywek" : ""}, mecze: ${mecze}, ${dataPrzed} → ${dataPo}`;
   });
 
   // ——— 3. Zapis i wczytanie (prawdziwy autozapis gry, przeładowanie strony) ———
@@ -198,16 +209,16 @@ async function testProfilu(przegl, url, profil, pelny) {
   // ——— 4. Kluczowe ekrany ———
   await krok("ekran: Klub", async () => { await zakladka("Klub"); await czekajNaTekst(/FINANSE|Finanse/); });
   await krok("ekran: Terminarz", async () => { await zakladka("Mecze"); await czekajNaTekst(/kolejka|Kolejka|KOLEJKA/); });
-  await krok("ekran: Kadra", async () => { await zakladka("Skład"); await kliknij(/Kadra$/); await czekajNaTekst(/BR|OBR|POM|NAP/); });
+  await krok("ekran: Kadra", async () => { await zakladka("Skład"); await kliknij(/^👥 Kadra$/); await czekajNaTekst(/\b(BR|OBR|POM|NAP)\b/); });
   await krok("ekran: Taktyka", async () => { await zakladka("Skład"); await kliknij(/📋 Taktyka$/); await czekajNaTekst(/Ustawienie|Formacja|formacja|1-4-|4-4-2|4-3-3|4-2-3-1/); });
   await krok("ekran: Transfery", async () => { await zakladka("Transfery"); await strona.waitForTimeout(800); });
   await krok("ekran: Tabela", async () => { await zakladka("Tabela"); await czekajNaTekst(/pkt|Pkt|PKT|M\b/); });
   await krok("ekran: Reprezentacje", async () => {
-    await zakladka("Więcej"); await kliknij(/^Reprezentacje$/);
+    await wiecej(/^Reprezentacje$/);
     await czekajNaTekst(/Kadry|Terminarz|Powołani|Ranking/, 45000);
   });
   await krok("ekran: Stadion 3D (Mój klub)", async () => {
-    await zakladka("Więcej"); await kliknij(/^Mój klub$/);
+    await wiecej(/^Mój klub$/);
     const nag = strona.getByText("🏟 Stadion z lotu ptaka").first();
     await nag.waitFor({ state: "attached", timeout: 30000 }); await nag.scrollIntoViewIfNeeded({ timeout: 15000 });
     await strona.waitForTimeout(1500);

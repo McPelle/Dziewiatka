@@ -9,6 +9,7 @@
 // Śnieg pada TYLKO zimą wg daty gry (grudzień–luty; listopad i marzec — gdy jest mróz); poza tym opad zamienia się w deszcz.
 import type { Klub, StanGry } from "../../../engine/types";
 import { lokalizacjaKlubu, nrDaty, pogodaDnia, profilBoiska, stanBoiska, tempOGodzinie, ziarnoPogody, type DzienPogody } from "../../../engine/generatorPogody";
+import { sezonSceny, type SezonSceny } from "../../../engine/pogoda/index";
 import { godzinaDziesietna, orientacjaBoiska, polozenieSlonca, poraZeSlonca, type PolozenieSlonca, type Pora } from "../tv/slonce";
 
 export type KategoriaPogody = "slonce" | "deszcz" | "snieg" | "mgla";
@@ -43,6 +44,7 @@ export interface PlanPogodySwiatla {
   ekspozycja: number;
   profil: ProfilJakosci;
   /** ziarno chmur 0..1 (przesunięcie pola szumu) */ chmuryZiarno: number;
+  /** pory roku (mechanizm pogody engine/pogoda): liście, czapki kibiców, szron/śnieg na trybunach, grad */ sezon?: SezonSceny;
   opis: string;
 }
 
@@ -174,6 +176,7 @@ export function planPogodySwiatla(w: WejsciePlanu): PlanPogodySwiatla {
     wiatr: { kmh, porywy, zKierunku, kier }, mgla: { gestosc, dolina, widocznosc },
     murawa: { kod: sb?.kod ?? "dobra", mokro: ogr(mokro), kaluze, szron, sniegPole: sniegNaPlycie, sniegWokol, sztuczna, nadpisana: !!w.nadpisz?.murawa, odsniezona, pokrywaCm },
     jupitery: { obiektMa, wlaczone, moc }, ekspozycja, profil, chmuryZiarno: losDnia(dna, 12), opis,
+    sezon: (() => { try { return sezonSceny(lok, ziarno, d, w.data, godz, temp, pogoda); } catch { return undefined; } })(),
   };
 }
 

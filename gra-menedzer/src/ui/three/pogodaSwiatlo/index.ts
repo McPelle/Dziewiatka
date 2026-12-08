@@ -14,6 +14,7 @@ import { zbudujNiebo, type Niebo } from "./niebo";
 import { zbudujOpady, type Opady } from "./opady";
 import { wiatrSceny, type Wiatr } from "./wiatr";
 import { ustawieniaStudia } from "../tv/studio";
+import { zbudujSezon } from "./sezon3d";
 
 export { planPogodySwiatla, planMeczu, pogodaUbioruMeczu, sniegDozwolony, PROFILE, type PogodaUbioru, type PlanPogodySwiatla, type KategoriaPogody, type ProfilJakosci } from "./plan";
 export { koloryNieba } from "./niebo";
@@ -85,17 +86,20 @@ export function studioPogodySwiatla(o: {
   const jasnosc = p.jupitery.wlaczone && p.wysSt < 2 ? 1.5 : p.wysSt > 10 ? 1.05 - p.zachm * 0.35 : 0.6;
   const opady = zbudujOpady(scena, p, { jasnosc, renderer });
   const wiatr = wiatrSceny(p);
+  // pory roku (engine/pogoda → sezonSceny): liście jesienią, grad, szron/śnieg na trybunach, kibice w czapkach
+  let sezon: ReturnType<typeof zbudujSezon> = null;
+  try { sezon = zbudujSezon(scena, p, o.stad.grupa, { renderer }); } catch (e) { if (typeof console !== "undefined") console.warn("sezon3d:", e); }
   // studio (zrzuty/pomiary): przełącznik A/B w tej samej scenie — koszt klatki z efektami studia i bez nich
   if (ustawieniaStudia() && typeof window !== "undefined") (window as unknown as { __pogodaSwiatlo?: unknown }).__pogodaSwiatlo = {
     plan: () => ({ ...p, slonce: undefined, data: p.data.toISOString().slice(0, 10) }),
-    wlacz: (b: boolean) => { niebo.mesh.visible = b; if (opady) opady.grupa.visible = b; if (zaspyM) zaspyM.visible = b; if (mglaDoliny) mglaDoliny.grupa.visible = b; scena.background = b ? null : niebo.kolory.horyzont; },
+    wlacz: (b: boolean) => { sezon?.wlacz(b); niebo.mesh.visible = b; if (opady) opady.grupa.visible = b; if (zaspyM) zaspyM.visible = b; if (mglaDoliny) mglaDoliny.grupa.visible = b; scena.background = b ? null : niebo.kolory.horyzont; },
   };
 
   return {
     plan: p, niebo, opady, wiatr,
-    aktualizuj: (czas, kam, cel) => { niebo.aktualizuj(czas); opady?.aktualizuj(czas, kam, cel); wiatr.aktualizuj(czas); mglaDoliny?.aktualizuj(czas); },
+    aktualizuj: (czas, kam, cel) => { niebo.aktualizuj(czas); opady?.aktualizuj(czas, kam, cel); wiatr.aktualizuj(czas); mglaDoliny?.aktualizuj(czas); sezon?.aktualizuj(czas, kam); },
     ustawJakosc: (j) => {
-      opady?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.65 : 0.4);
+      opady?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.65 : 0.4); sezon?.ustawGestosc(j >= 2 ? 1 : j === 1 ? 0.6 : 0.35);
       const rb = opady?.grupa.getObjectByName("rozbryzgiStudia"); if (rb) rb.visible = j >= 2;
       if (mglaDoliny) mglaDoliny.grupa.visible = j >= 1;
     },
@@ -119,5 +123,11 @@ export function swiatloMenu(scena: THREE.Scene, renderer: THREE.WebGLRenderer, p
   scena.add(sl);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = p.ekspozycja;
   const opady = zbudujOpady(scena, { ...p, profil: { ...p.profil, krople: Math.round(p.profil.krople * 0.5), platki: Math.round(p.profil.platki * 0.6), rozbryzgi: 0 } }, { jasnosc: dzien ? 1 : 0.7, renderer });
-  return { hemi, slonce: sl, aktualizuj: (czas, kam) => { niebo.aktualizuj(czas); opady?.aktualizuj(czas, kam); } };
+  // pory roku w tle menu: stadion dokładany do sceny po świetle — doklejki i liście przy pierwszej klatce (bez zmian w Stadion3DMenu)
+  let sezon: ReturnType<typeof zbudujSezon> | undefined;
+  return { hemi, slonce: sl, aktualizuj: (czas, kam) => {
+    niebo.aktualizuj(czas); opady?.aktualizuj(czas, kam);
+    if (sezon === undefined) { try { sezon = zbudujSezon(scena, p, scena, { renderer, menu: true }); } catch { sezon = null; } }
+    sezon?.aktualizuj(czas, kam);
+  } };
 }

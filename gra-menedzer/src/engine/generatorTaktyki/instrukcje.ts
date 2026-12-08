@@ -19,7 +19,7 @@ export function mentalnosc(r: AnalizaRywala | undefined): { nastawienie: Nastawi
   if (d >= 4) return { nastawienie: "ofensywne", powod: r.uSiebie ? "jesteśmy faworytem i gramy u siebie — od pierwszej minuty narzucamy warunki" : "jesteśmy wyraźnie silniejsi, nawet na wyjeździe gramy o zwycięstwo" };
   if (d <= -11 && !r.uSiebie) return { nastawienie: "autobus", powod: "rywal jest dużo silniejszy, a gramy na wyjeździe — najpierw zero z tyłu, potem kontra" };
   if (d <= -5) return { nastawienie: "obronne", powod: "rywal jest mocniejszy — zwarty blok i szybkie wyjścia" };
-  return { nastawienie: "zrownowazone", powod: r.derby ? "derby to emocje — spokój i konsekwencja ważniejsze niż szarża" : "siły są wyrównane — równowaga między atakiem a obroną" };
+  return { nastawienie: "zrownowazone", powod: r.derby ? `${/ryzyka/i.test(r.derby) ? "to mecz pod specjalnym nadzorem" : "derby to emocje"} — spokój i konsekwencja ważniejsze niż szarża` : "siły są wyrównane — równowaga między atakiem a obroną" };
 }
 
 /** Instrukcje zespołowe dla jedenastki w danym ustawieniu. */

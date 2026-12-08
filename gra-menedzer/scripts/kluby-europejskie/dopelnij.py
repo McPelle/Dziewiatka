@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Dopełnienie danych klubów europejskich PO buduj.py — poprawki i braki potwierdzone ręcznie w otwartych źródłach.
+
+  python3 -I dopelnij.py [--sucho]          # z katalogu scripts/kluby-europejskie (KE_DANE jak w pozostałych skryptach)
+
+Wejście: dopelnienia.json (w repo, obok skryptu) — dla id klubu pola do ustawienia, każde ze źródłem w „zr”:
+  stadion, miasto, pojemnosc → src/data/kluby-europejskie/uzupelnienia.ts (zastępują wartość: to POPRAWKI, np. miasto
+      „Anfield” → „Liverpool”, stadion „Andorra Football Federation stadiums” → „Estadi Nacional”);
+  lat, lon, adresStadionu   → szczegoly.ts (tylko gdy brak);
+  oraz z KE_DANE/osm_euro.json (osm.py uruchomiony dla nowych współrzędnych): układ obiektu → szczegoly.uklad,
+      otoczenie → otoczenie.ts (tylko kluby, które go nie mają).
+Kolejność przy pełnej przebudowie: buduj.py → osm.py <wejście z dopelnienia.json> → dopelnij.py.
+Idempotentny: drugi przebieg nic nie zmienia. Pliki gry zapisywane bez zmiany formatu (wiersz = jeden klub).
+"""
+import json, os, re, sys
+
+TU = os.path.dirname(os.path.abspath(__file__))
+B = os.environ.get("KE_DANE") or os.path.join(TU, ".dane")
+G = os.environ.get("GRA") or os.path.abspath(os.path.join(TU, "..", ".."))
+D = os.path.join(G, "src", "data", "kluby-europejskie")
+UKLAD = ("boisko", "trybuny", "bieznia", "maszty")
+
+
+def js(x):
+    return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+
+
+def main():
+    sucho = "--sucho" in sys.argv
+    dop = {k: v for k, v in json.load(open(os.path.join(TU, "dopelnienia.json"), encoding="utf-8")).items() if not k.startswith("_")}
+    osm = json.load(open(os.path.join(B, "osm_euro.json"), encoding="utf-8")) if os.path.exists(os.path.join(B, "osm_euro.json")) else {}
+    zm = {"stadion": 0, "miasto": 0, "pojemnosc": 0, "lat": 0, "adresStadionu": 0, "uklad": 0, "otoczenie": 0}
+
+    # uzupelnienia.ts — wiersz „  {…},”
+    p = os.path.join(D, "uzupelnienia.ts"); wiersze = open(p, encoding="utf-8").read().split("\n"); znane = set()
+    for i, l in enumerate(wiersze):
+        if not l.strip().startswith('{"id"'): continue
+        r = json.loads(l.strip().rstrip(",")); znane.add(r["id"]); d = dop.get(r["id"])
+        if not d: continue
+        for pole in ("stadion", "miasto", "pojemnosc"):
+            if pole in d and r.get(pole) != d[pole]["v"]:
+                r[pole] = d[pole]["v"]; zm[pole] += 1
+                if d[pole]["zr"] not in r.setdefault("zrodla", []): r["zrodla"].append(d[pole]["zr"])
+        wiersze[i] = "  " + js(r) + ("," if l.rstrip().endswith(",") else "")
+    if not sucho: open(p, "w", encoding="utf-8").write("\n".join(wiersze))
+    for k in dop:
+        if k not in znane: print("  ! nieznany klub w dopelnienia.json:", k)
+
+    # szczegoly.ts — wiersz „  "id": {…},”
+    p = os.path.join(D, "szczegoly.ts"); wiersze = open(p, encoding="utf-8").read().split("\n"); bez_ot = set()
+    for i, l in enumerate(wiersze):
+        m = re.match(r'(\s*)("[^"]+"): (\{.*\})(,?)$', l)
+        if not m: continue
+        kid = json.loads(m.group(2)); s = json.loads(m.group(3)); d = dop.get(kid, {}); o = osm.get(kid, {})
+        if "lat" in d and s.get("lat") is None:
+            s["lat"], s["lon"] = d["lat"]["v"], d["lon"]["v"]; zm["lat"] += 1
+        if "adresStadionu" in d and not s.get("adresStadionu"):
+            s["adresStadionu"] = d["adresStadionu"]["v"]; zm["adresStadionu"] += 1
+        if kid in dop and o.get("uklad") and not s.get("uklad"):
+            s["uklad"] = {a: o["uklad"][a] for a in UKLAD if a in o["uklad"]}; zm["uklad"] += 1
+        if kid in dop:
+            for pole, x in d.items():
+                if isinstance(x, dict) and x.get("zr") and x["zr"] not in s.setdefault("zrodlaDod", []): s["zrodlaDod"].append(x["zr"])
+        bez_ot.add(kid)
+        wiersze[i] = m.group(1) + m.group(2) + ": " + js(s) + m.group(4)
+    if not sucho: open(p, "w", encoding="utf-8").write("\n".join(wiersze))
+
+    # otoczenie.ts — dopisanie brakujących wpisów przed „};”
+    p = os.path.join(D, "otoczenie.ts"); t = open(p, encoding="utf-8").read()
+    jest = set(re.findall(r'^\s*("[^"]+"): "', t, re.M)); nowe = []
+    for kid in sorted(dop):
+        if js(kid) not in jest and osm.get(kid, {}).get("ot"):
+            nowe.append(f"  {json.dumps(kid)}: {json.dumps(osm[kid]['ot'])},"); zm["otoczenie"] += 1
+    if nowe and not sucho:
+        i = t.rstrip().rfind("};")
+        open(p, "w", encoding="utf-8").write(t[:i] + "\n".join(nowe) + "\n" + t[i:])
+    print("dopełnienia:", zm, "(sucho)" if sucho else "")
+
+
+if __name__ == "__main__":
+    main()

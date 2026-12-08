@@ -117,7 +117,7 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
       const { emocja: e, mowi: m } = stan.current;
       emo += (e - emo) * Math.min(1, dt * 2);
       minka(zaw, emo, t, m === "zawodnik");
-      ustawEmocje(zaw, stan.current.mina ? stan.current.mina : emo > 0.35 ? "radosc" : emo < -0.45 ? "krzyk" : emo < -0.2 ? "porazka" : m === "zawodnik" ? "skupienie" : "neutralna", 0.6); // mimika modelu (twarz z DNA)
+      ustawEmocje(zaw, stan.current.mina ? stan.current.mina : emo > 0.35 ? "radosc" : emo < -0.45 ? "kartka" /* złość przy stole — nie krzyk (otwarta szczęka) */ : emo < -0.2 ? "porazka" : m === "zawodnik" ? "skupienie" : "neutralna", 0.6); // mimika modelu (twarz z DNA)
       if (zaw.rig && (m === "zawodnik" || zZ.mowca.mowi)) gestZgiety(zaw, 0, [-0.25, -0.55, 0.8], [0.25 + Math.sin(t * 2.3) * 0.25, 0.15 + Math.abs(Math.sin(t * 3.1)) * 0.25, 1], 0.45); // gestykulacja dłonią w rytm mowy
       // mowa ciała: zadowolony — otwarte ręce i kiwanie; zły — skrzyżowane ręce, odchylony; neutralny — słucha
       const [r1, r2] = zaw.ramiona;

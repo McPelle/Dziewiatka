@@ -13,7 +13,7 @@ import { autoSklad, FORMACJE, FORMACJE_SLOTY, silaSkladu } from "../mecz";
 import { dostepnaOpcja, najgrozniejszy, poziomOpcji, siatkaFormacji, starcieKsztaltow, zgranieTaktyczne } from "../taktyka";
 import { hierarchiaKapitanow, opaskaNaBoisku } from "../kapitanowie";
 import { hakMurawyMeczu } from "../murawa/hak";
-import { imieINazwisko, narzKlubu, zZe } from "../odmiana";
+import { bierOsoby, imieINazwisko, narzKlubu, zZe } from "../odmiana";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../swiat";
 import { dopasowanieDoSlotu } from "../../data/pozycje";
 import { detale, IDX } from "../umiejetnosci";
@@ -118,8 +118,8 @@ export function planAsystenta(s: StanGry, o: OpcjePlanu = {}): PlanAsystenta {
     const kandydat = miejsca.filter((m) => strona.includes(m.slot)).map((m) => s.zawodnicy[m.id]).sort((a, b) => kryc(b) - kryc(a))[0];
     if (wyrozniaSie && kandydat && dostepnaOpcja(s, "kryjNaj")) {
       kryjNaj = { cel: gw.id, kryjacy: kandydat.id };
-      instrukcjeRywal.push({ kod: "kryjGwiazde", tekst: `${nz(s, kandydat.id)} kryje indywidualnie ${nz(s, gw.id)} (${gw.pozS ?? gw.poz}) — nie odstępuje go na krok, także przy stałych fragmentach.` });
-    } else if (wyrozniaSie) instrukcjeRywal.push({ kod: "podwajaj", tekst: `Na ${nz(s, gw.id)} podwajamy krycie przy piłce — najbliższy zawodnik doskakuje, drugi asekuruje.` });
+      instrukcjeRywal.push({ kod: "kryjGwiazde", tekst: `${nz(s, kandydat.id)} kryje indywidualnie ${bierOsoby(gw)} (${gw.pozS ?? gw.poz}) — nie odstępuje go na krok, także przy stałych fragmentach.` });
+    } else if (wyrozniaSie) instrukcjeRywal.push({ kod: "podwajaj", tekst: `Na ${bierOsoby(gw)} podwajamy krycie przy piłce — najbliższy zawodnik doskakuje, drugi asekuruje.` });
   }
   if (rywal?.slabaStrona) instrukcjeRywal.push({ kod: "slabaStrona", tekst: `Gramy na ${rywal.slabaStrona === "lewa" ? "lewą" : "prawą"} stronę rywala (naszą ${rywal.slabaStrona === "lewa" ? "prawą" : "lewą"}) — tam jego obrona jest słabsza, przenosimy tam ciężar ataków.` });
   if (rywal?.slabyWPowietrzu) instrukcjeRywal.push({ kod: "powietrze", tekst: "Rywal przegrywa pojedynki w powietrzu — dośrodkowania i rożne na dalszy słupek." });
@@ -127,7 +127,7 @@ export function planAsystenta(s: StanGry, o: OpcjePlanu = {}): PlanAsystenta {
   if (rywal?.slabyBramkarz) instrukcjeRywal.push({ kod: "dystans", tekst: "Bramkarz rywala to słabszy punkt — uderzać z dystansu i dobijać." });
   if (rywal?.wysokiPressing) instrukcjeRywal.push({ kod: "pressing", tekst: ins.wznowienie === "dlugo" ? "Rywal pressuje wysoko — omijamy pressing długą piłką od bramkarza." : "Rywal pressuje wysoko — szybka wymiana podań i przerzut na wolną stronę." });
   if (rywal) { const st = opisStarcia(formacja, rywal.formacja); if (st) instrukcjeRywal.push({ kod: "starcie", tekst: `Rywal gra ${rywal.formacja}: ${st}.` }); }
-  if (rywal?.derby) instrukcjeRywal.push({ kod: "derby", tekst: "Derby: dużo emocji i ostrych wejść — zawodnicy zagrożeni pauzą unikają dyskusji z sędzią." });
+  if (rywal?.derby) instrukcjeRywal.push({ kod: "derby", tekst: `${/ryzyka/i.test(rywal.derby) ? "Mecz podwyższonego ryzyka" : "Derby"}: dużo emocji i ostrych wejść — zawodnicy zagrożeni pauzą unikają dyskusji z sędzią.` });
   // ławka i plan zmian
   const lawka = wybierzLawke(s, klubId, skladIds, oceny, pula, rezerwowiWProtokole(s));
   const planZmian = zaplanujZmiany(s, miejsca, lawka, oceny, ryzyko, ins.pressing === "wysoki");

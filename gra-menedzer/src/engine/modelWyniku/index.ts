@@ -33,15 +33,15 @@ export interface ParametrySzczebla {
 
 // Indeks = poziom − 1 (0 Ekstraklasa … 8 klasa C).
 export const SZCZEBLE: ParametrySzczebla[] = [
-  { baza: 1.2, nachylenie: 0.06, nasycenie: 7, ogon: 0.25, atut: 1.0, dzienKonia: 0.1, autobus: 0.08 },
-  { baza: 1.18, nachylenie: 0.065, nasycenie: 7, ogon: 0.25, atut: 1.0, dzienKonia: 0.1, autobus: 0.08 },
-  { baza: 1.24, nachylenie: 0.075, nasycenie: 7.5, ogon: 0.25, atut: 1.0, dzienKonia: 0.11, autobus: 0.09 },
-  { baza: 1.36, nachylenie: 0.085, nasycenie: 8, ogon: 0.25, atut: 1.02, dzienKonia: 0.12, autobus: 0.1 },
-  { baza: 1.45, nachylenie: 0.1, nasycenie: 8.5, ogon: 0.25, atut: 1.04, dzienKonia: 0.13, autobus: 0.1 },
-  { baza: 1.52, nachylenie: 0.1, nasycenie: 9, ogon: 0.25, atut: 1.05, dzienKonia: 0.14, autobus: 0.1 },
-  { baza: 1.62, nachylenie: 0.105, nasycenie: 9, ogon: 0.25, atut: 1.05, dzienKonia: 0.15, autobus: 0.1 },
-  { baza: 1.7, nachylenie: 0.108, nasycenie: 9.5, ogon: 0.25, atut: 1.06, dzienKonia: 0.16, autobus: 0.1 },
-  { baza: 1.78, nachylenie: 0.11, nasycenie: 10, ogon: 0.25, atut: 1.06, dzienKonia: 0.17, autobus: 0.1 },
+  { baza: 1.18, nachylenie: 0.06, nasycenie: 6, ogon: 0.12, atut: 1.0, dzienKonia: 0.1, autobus: 0.08 },   // Ekstraklasa
+  { baza: 1.18, nachylenie: 0.065, nasycenie: 6, ogon: 0.12, atut: 1.0, dzienKonia: 0.1, autobus: 0.08 },  // 1. Liga
+  { baza: 1.24, nachylenie: 0.075, nasycenie: 6, ogon: 0.12, atut: 1.0, dzienKonia: 0.11, autobus: 0.09 }, // 2. Liga
+  { baza: 1.4, nachylenie: 0.1, nasycenie: 6.5, ogon: 0.12, atut: 1.02, dzienKonia: 0.12, autobus: 0.1 },  // III liga
+  { baza: 1.5, nachylenie: 0.13, nasycenie: 7.5, ogon: 0.12, atut: 1.04, dzienKonia: 0.13, autobus: 0.1 }, // IV liga
+  { baza: 1.55, nachylenie: 0.13, nasycenie: 7.5, ogon: 0.12, atut: 1.05, dzienKonia: 0.14, autobus: 0.1 }, // okręgówka
+  { baza: 1.62, nachylenie: 0.135, nasycenie: 7.5, ogon: 0.12, atut: 1.05, dzienKonia: 0.15, autobus: 0.1 }, // klasa A
+  { baza: 1.68, nachylenie: 0.14, nasycenie: 7.5, ogon: 0.12, atut: 1.06, dzienKonia: 0.16, autobus: 0.1 }, // klasa B
+  { baza: 1.74, nachylenie: 0.145, nasycenie: 7.5, ogon: 0.12, atut: 1.06, dzienKonia: 0.17, autobus: 0.1 }, // klasa C
 ];
 export const szczebel = (poziom: number): ParametrySzczebla => SZCZEBLE[Math.max(0, Math.min(SZCZEBLE.length - 1, Math.round(poziom) - 1))];
 

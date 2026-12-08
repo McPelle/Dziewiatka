@@ -80,6 +80,12 @@ export function dobierzRole(s: StanGry, xi: Zawodnik[], k: KontekstRol): { role:
     const atakuje = boki.find((b) => naSlaba?.includes(b.p)) ?? boki.sort((a, b) => A(xi[b.i], "dosr") + A(xi[b.i], "wytrz") - A(xi[a.i], "dosr") - A(xi[a.i], "wytrz"))[0];
     for (const b of boki) zad[b.i] = b === atakuje ? (k.nastawienie === "autobus" ? "wsparcie" : "atak") : (k.nastawienie === "ofensywne" ? "wsparcie" : "obrona");
   }
+  // boczny z zadaniem „atak” nie może być „kryjącym” — przechodzi na ofensywnego bocznego (wahadłowego przy wahadłach)
+  for (const b of boki) {
+    const z = xi[b.i]; const lista = ROLE_POZYCJI[z.poz] ?? [];
+    if (zad[b.i] === "atak" && role[b.i] === "kryjacy") { const nowa = lista.find((r) => r.kod === (b.p === "LWA" || b.p === "PWA" ? "wahadlowy" : "boczny_of")); if (nowa) role[b.i] = nowa.kod; }
+    if (zad[b.i] === "obrona" && (role[b.i] === "wahadlowy" || role[b.i] === "boczny_of") && b.p !== "LWA" && b.p !== "PWA" && lista.some((r) => r.kod === "kryjacy")) role[b.i] = "kryjacy";
+  }
   if (k.nastawienie === "autobus" || k.nastawienie === "obronne") {
     for (let i = 0; i < zad.length; i++) if (zad[i] === "atak" && !["NAP", "LS", "PS", "OP", "DN"].includes(k.sloty[i])) zad[i] = "wsparcie";
   } else if (k.nastawienie === "ofensywne") {
