@@ -8,7 +8,7 @@
 // Dostępność: „ogranicz ruch” (prefers-reduced-motion) → zamiast przecierania krótkie przenikanie bez przesunięć, a zakładki
 // bez animacji. Bez Web Animations (stare przeglądarki) albo poza webem akcja wykonuje się od razu.
 // Studio: scripts/studio-grafiki/generatory/przejscia.mjs (taśmy klatek + pomiar płynności na profilach iPhone/Pixel 7).
-import { createElement, useEffect, useRef, useState, type ReactNode } from "react";
+import { createElement, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { PanResponder, View } from "react-native";
 import { ograniczRuch } from "./ruch";
 import { WEB } from "./tokeny";
@@ -139,7 +139,7 @@ export function KurtynaPrzejsc() {
 export function PrzejscieZakladki({ klucz, kierunek = 1, akcent, akcent2, children, onSwipe }: {
   klucz: string; kierunek?: 1 | -1; akcent: string; akcent2?: string; children: ReactNode; onSwipe?: (kier: 1 | -1) => void;
 }) {
-  const tresc = useRef<View | null>(null);
+  const tresc = useRef<ComponentRef<typeof View> | null>(null);
   const belka = useRef<HTMLDivElement | null>(null);
   const pierwszy = useRef(true);
   useEffect(() => {
