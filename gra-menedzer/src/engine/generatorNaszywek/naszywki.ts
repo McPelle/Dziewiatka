@@ -70,7 +70,9 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
       wersja = "uefa";
       const u = r.uefa ?? "LM", f = r.fazaUefa;
       const odFazy = u === "LM" ? f !== "eliminacje" : f !== "eliminacje" && f !== "playoff";
-      if (!odFazy) { brak = `${u === "LM" ? "Eliminacje Ligi Mistrzów (do III rundy)" : u === "LE" ? "Eliminacje i play-off Ligi Europy" : "Eliminacje i play-off Ligi Konferencji"} — bez odznak UEFA: odznaka rozgrywek i kampanii obowiązują od ${u === "LM" ? "play-offów" : "fazy ligowej"}.`; break; }
+      if (!odFazy) { brak = `${u === "LM" ? "Eliminacje Ligi Mistrzów (do III rundy)" : u === "LE" ? "Eliminacje i play-off Ligi Europy" : "Eliminacje i play-off Ligi Konferencji"} — bez odznak UEFA: odznaka rozgrywek i kampanii obowiązują od ${u === "LM" ? "play-offów" : "fazy ligowej"}. Prawy rękaw zostaje pusty — naszywki ligi krajowej w meczach UEFA nie wolno nosić.`; break; }
+      // (UEFA Equipment Regulations 2026 art. 7.01c: w pucharach klubowych strefa prawego rękawa tylko na odznaki UEFA z rozdz. IX,
+      // także w eliminacjach — logo ligi krajowej / Mistrz Polski nie wchodzą; lewy rękaw — sponsor albo logo charytatywne)
       // obrońca trofeum „niższych” rozgrywek grający wyżej (LE → LM, LK → LE)
       const nizsze: PucharUefa | null = u === "LM" ? "LE" : u === "LE" ? "LK" : null;
       const obrNizszych = nizsze && obroncaUefa(s, klubId, nizsze) && !obroncaUefa(s, klubId, u) ? nizsze : null;

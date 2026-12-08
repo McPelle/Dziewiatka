@@ -93,7 +93,7 @@ ${ikonaTagi}
 <style id="expo-reset">
   html, body { height: 100%; background: #06130d; }
   body { overflow: hidden; margin: 0; }
-  #root { display: flex; height: calc(100% - env(safe-area-inset-bottom, 0px)); flex: 1; } /* pasek „home" iPhone'a nie zasłania menu */
+  #root { display: flex; height: 100%; flex: 1; } /* pasek „home” iPhone’a: odstęp daje SafeAreaView gry (env(safe-area-inset-bottom)) — tu bez drugiego odjęcia, inaczej 34 px pustego pasa */
 </style>
 </head>
 <body>

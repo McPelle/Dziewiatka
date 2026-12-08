@@ -64,7 +64,10 @@ od `[ostrzeżenie] ` jest zgłaszany jako ostrzeżenie mimo wagi `blad`.
 Obecne: `nan-undefined`, `teksty-z-dziura` (undefined/NaN w wiadomościach, raportach dnia, konferencjach),
 `zawodnik-w-dwoch-klubach`, `kluby-bez-ligi`, `liczba-druzyn`, `reguly-zpn` (brak reguły ZPN dla granicy, strefy większe
 od ligi), `terminarz`, `mecze-bez-wyniku`, `koniec-sezonu-kompletny`, `kalendarz` (cofanie, dziury > 3 dni),
-`kolejka-monotoniczna`, `sklad`, `awanse-spadki` (awans z dolnej połowy / spadek z górnej = błąd; spoza strefy
+`kolejka-monotoniczna`, `sklad`, `awanse-spadki` (awans z dolnej połowy / spadek z górnej = błąd — chyba że silnik zapisał awans w rejestrze
+`generatorAwansowSpadkow/awanseSpozaStrefy` jako zgodny z regulaminem: rezerwy wyżej w tabeli bez prawa awansu, przy czym miejsce po
+pominięciu rezerw musi mieścić się w strefie, albo uzupełnienie wolnych miejsc po spadkach zależnych; gracz grający w jednej z lig granicy
+musi dostać wyjaśnienie; spoza strefy
 `strefyTabeli` ±3 = ostrzeżenie; mistrz bez awansu = ostrzeżenie), `przejscie-sezonu` (zgubione kluby, sezon/kolejka,
 historia trenera), `zapis-wczytanie` (kluby, ligi, kadry, kasa, data po migracjach), `finanse`.
 

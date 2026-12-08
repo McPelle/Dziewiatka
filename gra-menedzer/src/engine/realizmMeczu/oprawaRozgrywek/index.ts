@@ -24,6 +24,8 @@ import { wojKlubu } from "../../regiony";
 import { ZPN, szczebelRegionalny, zpnGracza, zpnZnany, type DaneZpn } from "../../zpn";
 import type { StanGry } from "../../types";
 import { STYLE, tozsamoscLigi, tozsamoscPucharuOkregowego, tozsamoscPucharuPolski, tozsamoscPucharuZpn, tozsamoscSparingu, tozsamoscSuperpucharu, tozsamoscUefa, zpnWoj, type FazaUefaOprawy, type RundaPPOprawy } from "./tozsamosc";
+import { logoOprawyReprezentacji, tozsamoscReprezentacji } from "./reprezentacje";
+import { kontekstReprezentacji } from "../../generatorNaszywek/reprezentacje";
 import type { ElementyOprawy, OprawaRozgrywek, Realizacja, StylBelki, TozsamoscRozgrywek, ZasadyOprawy } from "./typy";
 export * from "./typy";
 export { tozsamoscLigi, tozsamoscPucharuPolski, tozsamoscPucharuZpn, tozsamoscPucharuOkregowego, tozsamoscSuperpucharu, tozsamoscUefa, tozsamoscSparingu, plikEmblematu, zpnLigi, plikZnakuZpn, nazwaZnakuZpn, STYLE } from "./tozsamosc";
@@ -69,6 +71,12 @@ export function tozsamoscMeczu(s: StanGry, m: MeczO): TozsamoscRozgrywek {
       return tozsamoscPucharuZpn(z, x || "Puchar");
     }
     case "sparing": return tozsamoscSparingu();
+    case "reprezentacja": {
+      // mecz kadr: logo EDYCJI turnieju (rok, gospodarze) zamiast emblematu ligi podmienionych klubów
+      const kr = kontekstReprezentacji(s);
+      const logo = kr?.logo ?? logoOprawyReprezentacji(s, r, kr?.edycja);
+      return tozsamoscReprezentacji(r, logo);
+    }
     case "baraz": return tozsamoscLigi(r.nazwaLigi ?? "", r.poziom, true, zpnMeczu(s, m));
     default: return tozsamoscLigi(r.nazwaLigi ?? s.ligi[m.poziom - 1]?.nazwa ?? "", r.poziom, false, zpnMeczu(s, m));
   }
@@ -80,7 +88,7 @@ export function realizacjaMeczu(s: StanGry, m: MeczO, t: TozsamoscRozgrywek): Re
   const minP = Math.min(kd?.poziom ?? 9, s.kluby[m.gosc.klubId]?.poziom ?? 9);
   const tr = m.puchar?.transmisja ?? "";
   switch (t.rodzaj) {
-    case "uefa": case "superpuchar": return "tv";
+    case "uefa": case "superpuchar": case "reprezentacja": return "tv";
     case "pucharPolski": {
       if (/platforma|stream|internet/i.test(tr)) return "stream_zpn";
       const k = t.klucz.slice(3); return k === "wstepna" ? "stream_zpn" : k === "1/32" ? "tv_lekka" : "tv";
@@ -121,12 +129,14 @@ export function zasadyOprawy(s: StanGry, m: MeczO, t: TozsamoscRozgrywek): Zasad
   const ob = skladObsady(sz, pp, pp === "polski" ? (t.rodzaj === "superpuchar" ? "superpuchar" : rundaPP(m.puchar?.nazwa?.replace(/^STS Puchar Polski — /, "") ?? "")) : undefined);
   let varOn = ob.var, tech = ob.techniczny;
   if (t.rodzaj === "uefa") { const k = t.klucz.split(":"); varOn = !(k[0] === "LK" && k[1] === "eliminacje"); tech = true; }
-  if (m.var !== undefined && t.rodzaj !== "uefa") varOn = m.var; // silnik meczu wie najlepiej (obsada tego meczu)
+  // kadry: VAR w meczach o punkty kadry A (LN, eliminacje i turnieje UEFA/FIFA) i w turniejach finałowych U-21/U-20; towarzyskie — bez
+  if (t.rodzaj === "reprezentacja") { const [, repr, kat] = t.klucz.split(":"); varOn = repr !== "towarzyski" && (kat === "A" || /^(turniejU21|msU20)$/.test(repr)); tech = repr !== "towarzyski" || kat === "A"; }
+  if (m.var !== undefined && t.rodzaj !== "uefa" && t.rodzaj !== "reprezentacja") varOn = m.var; // silnik meczu wie najlepiej (obsada tego meczu)
   // zmiany wg rozgrywek tego meczu: szczebel centralny, STS PP i UEFA — 5 w maks. 3 przerwach; liga regionalna — regulamin jej ZPN;
   // puchar ZPN — zasady przekazane przez silnik meczu (meczNaZywo.zasadyZmian)
   const z = m.zasady; const zl = t.zpn ? Object.values(ZPN).find((x) => x.kod === t.zpn) : undefined;
   const limitLigi = (t.rodzaj === "liga" || t.rodzaj === "baraz") && zl && t.poziom >= 5 ? zl.zmiany[szczebelRegionalny(t.klucz.replace(/^(liga|baraz):/, "").split("@")[0], t.poziom)] : undefined;
-  const centralne = sz === "ekstraklasa" || sz === "1liga" || sz === "2liga" || sz === "3liga" || t.rodzaj === "uefa" || t.rodzaj === "pucharPolski" || t.rodzaj === "superpuchar";
+  const centralne = sz === "ekstraklasa" || sz === "1liga" || sz === "2liga" || sz === "3liga" || t.rodzaj === "uefa" || t.rodzaj === "pucharPolski" || t.rodzaj === "superpuchar" || t.rodzaj === "reprezentacja";
   const zmiany = centralne ? "5 zmian w maks. 3 przerwach" : limitLigi !== undefined ? (limitLigi >= 99 ? "zmiany powrotne bez limitu" : `${limitLigi} zmian`) : z ? (z.limit >= 99 ? "zmiany powrotne bez limitu" : `${z.limit} zmian${z.okna ? ` w maks. ${z.okna} przerwach` : ""}`) : "5 zmian w maks. 3 przerwach";
   const mlodz = t.rodzaj === "liga" || t.rodzaj === "baraz" ? wymogMlodziezowca(t.poziom, s.sciezka, t.klucz.replace(/^(liga|baraz):/, "")) : 0;
   const pu = m.puchar;
@@ -143,7 +153,7 @@ function elementyOprawy(t: TozsamoscRozgrywek, r: Realizacja, z: ZasadyOprawy, s
   return {
     belka: true, herby: st.herby && !tel, zegar: !tel, doliczony: tv || zpn, kartki: tv || zpn, varSygnal: z.var && tv,
     planszaOtwarcia: true, skladyGraficzne: tv || zpn, tabelaNaZywo: liga && (tv || zpn), pasekKolejki: liga && tv,
-    przerywnikPowtorki: tv || zpn, statystykiXg: t.rodzaj === "uefa" || (liga && t.poziom === 1) || (t.rodzaj === "pucharPolski" && r === "tv"), planszaWyniku: !tel,
+    przerywnikPowtorki: tv || zpn, statystykiXg: t.rodzaj === "uefa" || (t.rodzaj === "reprezentacja" && t.uroczystosc >= 1) || (liga && t.poziom === 1) || (t.rodzaj === "pucharPolski" && r === "tv"), planszaWyniku: !tel,
   };
 }
 

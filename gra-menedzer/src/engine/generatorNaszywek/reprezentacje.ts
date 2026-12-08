@@ -173,7 +173,13 @@ export function rozgrywkiKadry(kat: string, konf = "UEFA"): RozgrywkiKadry[] {
 }
 
 // ——— kontekst meczu „Obejrzyj” (świat 3D) ———
-export interface KontekstReprezentacji { repr: ReprRodzaj; kat?: string; rok?: number; skrot?: string; konf?: string; nazwa?: string; kraje: Record<string, string> }
+export interface KontekstReprezentacji {
+  repr: ReprRodzaj; kat?: string; rok?: number; skrot?: string; konf?: string; nazwa?: string; kraje: Record<string, string>;
+  /** edycja świata reprezentacji (logo edycji na belce transmisji — engine/realizmMeczu/oprawaRozgrywek/reprezentacje.ts) */
+  edycja?: { id: string; def?: string; skrot?: string; konf?: string; kat?: string; rok: number; nazwa?: string; gosp?: string[] };
+  /** gotowe logo edycji (liczone ze stanu GŁÓWNEJ gry — gospodarze turniejów), gdy świat meczu jest osobny */
+  logo?: { uri: string; prop: number };
+}
 const KONTEKST = new WeakMap<object, KontekstReprezentacji>();
 /** Świat meczu 3D, w którym kluby zastąpiono reprezentacjami: kraje = { klubId: kod FIFA }. */
 export function ustawKontekstReprezentacji(s: object, k: KontekstReprezentacji): void { KONTEKST.set(s, k); }

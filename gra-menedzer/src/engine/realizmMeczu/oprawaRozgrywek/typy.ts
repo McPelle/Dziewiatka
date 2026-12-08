@@ -57,6 +57,9 @@ export interface TozsamoscRozgrywek {
   organizator: string;
   /** dane dla <LogoLigi nazwa poziom /> — emblemat rozgrywek albo związku */
   logo: { nazwa: string; poziom?: number } | null;
+  /** logo EDYCJI rozgrywek jako obraz wektorowy bez tła (reprezentacje: engine/naszywkiReprezentacji) — UI: <LogoEdycji>;
+   *  ma pierwszeństwo przed `logo` */
+  logoObraz?: { uri: string; prop: number };
   /** plik emblematu (assets/ligi/<plik>.png) — gdy brak, oprawa jest niepełna (tester) */
   plikLogo?: string;
   paleta: PaletaOprawy;

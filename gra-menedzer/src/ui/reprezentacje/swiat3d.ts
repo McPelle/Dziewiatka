@@ -11,6 +11,7 @@ import { STROJE_KLUBOW, type StrojPole } from "../../data/stroje";
 import { STROJE_BRAMKARZY } from "../../data/strojeBramkarzy";
 import { bramkarzeZ } from "./strojeReprezentacji";
 import { reprZEdycji, ustawKontekstReprezentacji } from "../../engine/generatorNaszywek";
+import { logoEdycjiSwiata } from "../../engine/naszywkiReprezentacji";
 
 /** Obniżenie poziomu umiejętności kadr młodzieżowych względem kadry A. */
 const MLODZIEZ: Record<string, number> = { A: 0, U21: 7, U20: 9, U19: 12, U18: 14, U17: 16, U16: 18, U15: 20 };
@@ -58,7 +59,11 @@ export async function przygotujMeczSwiata3D(s: StanGry, e: Edycja, m: MeczS, kat
   // naszywki w meczu 3D: kluby świata meczu to reprezentacje — rozgrywki z edycji (odznaka, kampania UEFA, gwiazdki, mistrz świata),
   // a nie liga podmienionych klubów; reklamy na strojach znikają (regulamin reprezentacji). Mecz3D bez zmian (strojMeczu → rozgrywkiMeczu).
   const r = reprZEdycji(e, m.f);
-  ustawKontekstReprezentacji(w, { repr: r.repr, skrot: r.skrot, konf: r.konf, kat: kat === "U21" ? "U21" : kat, nazwa: `${e.nazwa} — ${m.f}`, kraje: { [ek[0]]: m.a, [ek[1]]: m.b } });
+  // logo edycji na belce transmisji (engine/realizmMeczu/oprawaRozgrywek/reprezentacje.ts) — liczone ze stanu GŁÓWNEJ gry (gospodarze)
+  const edycja = { id: e.id, def: e.def, skrot: e.skrot, konf: e.konf, kat: e.kat, rok: e.rok, nazwa: e.nazwa, gosp: e.gosp };
+  let logo: { uri: string; prop: number } | undefined;
+  try { const o = logoEdycjiSwiata(s, edycja, r.repr, r.skrot, r.konf); if (o) logo = { uri: o.uri, prop: o.prop }; } catch { logo = undefined; }
+  ustawKontekstReprezentacji(w, { repr: r.repr, skrot: r.skrot, konf: r.konf, kat: kat === "U21" ? "U21" : kat, rok: e.rok, nazwa: `${e.nazwa} — ${m.f}`, kraje: { [ek[0]]: m.a, [ek[1]]: m.b }, edycja, logo });
   return [w, ek[0], ek[1]];
 }
 
