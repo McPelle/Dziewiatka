@@ -12,6 +12,7 @@ import { oknoTransferowe } from "./kalendarz";
 import type { Pozycja, StanGry, Zawodnik } from "./types";
 import { rozwinAtrybuty } from "./atrybuty";
 import { imieINazwisko } from "./odmiana";
+import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
 
 const POZIOM_TESTY_MIN = 1; // testy na każdym szczeblu (Ekstraklasa: zagraniczni i bezrobotni zawodowcy; niżej: lokalni bez klubu)
 const klamp = (x: number) => Math.max(1, Math.min(99, Math.round(x)));
@@ -139,8 +140,8 @@ export function podpiszZTestow(s: StanGry, id: string): string | null {
   if (zakazTransferow(s)) return "⛔ Zakaz transferów (Izba PZPN) — najpierw spłać zaległości wobec zawodników.";
   const moj = s.kluby[s.mojKlub];
   if (!(moj.testowani ?? []).includes(id)) return "Ten zawodnik nie jest na testach.";
-  if (moj.zawodnicy.length >= 26) return "Kadra jest pełna (max 26).";
   const z = s.zawodnicy[id];
+  { const bl = blokadaZgloszenia(s, moj.id, z); if (bl) return bl; } // kadryLimity: limit zgłoszeń szczebla
   if ((z.test?.obs ?? 0) < 1) return "Za wcześnie — obejrzyj go przynajmniej na jednym treningu/sparingu.";
   const b = zlozOferte(s, id, { kwota: 0, pensja: pensjaDla(z.umiej, moj.poziom), lata: Math.min(z.wiek < 18 ? 3 : 5, dlugoscKontraktu(moj.poziom, false, z.wiek)) }, { zrodlo: "testy" });
   if (b) return b;

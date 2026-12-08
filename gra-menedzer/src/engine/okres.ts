@@ -8,6 +8,7 @@ import { los, losInt, poisson, szansa, tasuj, wybierz, zl } from "./losuj";
 import { zlozOferte } from "./transfery";
 import { autoSklad, silaSkladu } from "./mecz";
 import { kontekstTreningu, rozwojTreningowy } from "./sezon";
+import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
 import { generujKariere, kontraktTyp, dlugoscKontraktu, nowyZawodnik, pensjaDla, przejscieDoKlubu, KADRA } from "./swiat";
 import { okresyDlaPoziomu } from "./kalendarz";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
@@ -200,7 +201,7 @@ function rozegrajSparing(s: StanGry, sp: Sparing): string[] {
 export function pozyskajKandydata(s: StanGry, id: string): string | null {
   const z = s.zawodnicy[id]; const moj = s.kluby[s.mojKlub];
   if (!z || z.klubId) return "Zawodnik niedostępny.";
-  if (moj.zawodnicy.length >= 26) return "Kadra pełna (max 26).";
+  { const bl = blokadaZgloszenia(s, moj.id, z); if (bl) return bl; } // kadryLimity: limit zgłoszeń szczebla
   const b = zlozOferte(s, id, { kwota: 0, pensja: pensjaDla(z.umiej, moj.poziom), lata: Math.min(z.wiek < 18 ? 3 : 5, dlugoscKontraktu(moj.poziom, false, z.wiek)) }, { zrodlo: "wyroznienie" });
   if (b) return b;
   if (s.okres) s.okres.kandydaci = (s.okres.kandydaci ?? []).filter((x) => x !== id);

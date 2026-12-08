@@ -18,6 +18,7 @@ import type { Rng } from "./los";
 import { kandydatUefa, kierunekUefa, nadajTozsamoscUefa, oznaczOdejscieUefa, etykietaUefa } from "../klubyUefa/rynek";
 import { stanRynku } from "./stan";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
+import { sufitKupca, wycenaTransferowa } from "../rynekTransferowy/wycena";
 
 export const KRAJ_DOP: Record<string, string> = {
   Hiszpania: "Hiszpanii", Anglia: "Anglii", Niemcy: "Niemiec", Włochy: "Włoch", Francja: "Francji", Portugalia: "Portugalii", Holandia: "Holandii",
@@ -137,7 +138,8 @@ export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null
     z.kraj = n.kraj; if (n.imiona.length) z.imie = r.wybierz(n.imiona); if (n.nazwiska.length) z.nazwisko = r.wybierz(n.nazwiska);
   }
   const zKlubu = r.szansa(0.45);
-  const kw = zKlubu ? Math.round(wartosc(z) * (0.25 + r.f() * 0.35) * zSzczebla(KALIBRACJA.cenaTransferuAI, k.poziom) / 1000) * 1000 : 0;
+  // rynekTransferowy/wycena: kwota odstępnego dla klubu zagranicznego wg cennika szczebla kupującego (sufit szczebla)
+  const kw = zKlubu ? Math.round(Math.min(sufitKupca(s, k.poziom), wycenaTransferowa(s, z, k.poziom) * (0.25 + r.f() * 0.35)) / 1000) * 1000 : 0;
   if (kw > k.kasa * 0.5) { delete s.zawodnicy[z.id]; return null; } // nowyZawodnik wpisał go do świata — nie zostawiamy „ducha”
   const skad = real ? real.klub : `klub z ligi ${LIGA_PRZYM[z.kraj!] ?? "zagranicznej"}`;
   if (real) oznaczOdejscieUefa(s, real.osoba);

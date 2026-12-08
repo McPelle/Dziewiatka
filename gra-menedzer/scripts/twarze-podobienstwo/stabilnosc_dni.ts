@@ -10,9 +10,9 @@
 import "../testy-gry/srodowisko";
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import { nowaGra } from "../../src/engine/swiat";
-import { rozpocznijKariere } from "../../src/engine/sezon";
+import { nowySezon, rozpocznijKariere } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
-import { haszDna, kluczDna, type RolaOsoby } from "../../src/engine/dna";
+import { haszDna, kluczDna, zapewnijDna, type RolaOsoby } from "../../src/engine/dna";
 import { indeksKarnacji } from "../../src/engine/karnacja";
 import { CECHY_REALNYCH } from "../../src/data/cechyRealnych";
 import { kluczPortretu, normNazwy, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "../../src/ui/three/twarzParametry";
@@ -99,9 +99,9 @@ for (const sw of SWIATY) {
   const dnaId = new Map<string, number>();
   let porownan = 0, zmianBezPowodu = 0, urodzin = 0, maxKsztalt = 0, kolizje = 0, realneZDanymi = 0, realnych = 0, niespojne = 0, sprawdzonych2d = 0;
   const kolizjePrzyklady: string[] = [], policzeni = new Set<string>();
-  const dni = Math.round(SEZONY * 365);
-  for (let d = 0; d <= dni; d++) {
-    if (d % CO === 0 || d === dni) {
+  let d = 0, sezonow = 0;
+  const kontrola = (koniec: boolean) => {
+    {
       for (const c of ludzie(s)) {
         if (c.id) { const a = dnaId.get(c.id); if (a != null && a !== c.osoba.dna) blad(`${lg.nazwa}: ${c.osoba.seed} (id ${c.id}) zmienił DNA w dniu ${d}`); dnaId.set(c.id, c.osoba.dna!); }
         const { p, h } = odcisk(c.osoba);
@@ -125,12 +125,24 @@ for (const sw of SWIATY) {
           if (c.realny) { realnych++; if (real) realneZDanymi++; }
           else if (real && c.poziom != null && c.poziom >= 4) { kolizje++; if (kolizjePrzyklady.length < 5) kolizjePrzyklady.push(`${c.osoba.seed} (poziom ${c.poziom})`); }
         }
-        if (d === 0 || d === dni) { sprawdzonych2d++; const e = spojnosc2d3d(c, p); if (e) { niespojne++; if (niespojne <= 5) blad(`${lg.nazwa}: ${c.osoba.seed} — ${e}`); } }
+        if (d === 0 || koniec) { sprawdzonych2d++; const e = spojnosc2d3d(c, p); if (e) { niespojne++; if (niespojne <= 5) blad(`${lg.nazwa}: ${c.osoba.seed} — ${e}`); } }
       }
     }
-    if (d < dni) cisza(() => dalejDzien(s));
+  };
+  kontrola(false);
+  // kilka pełnych sezonów: dni do końca sezonu, potem nowySezon (wiek +1, transfery, awanse/spadki, nowe osoby) — kontrola co CO dni i po każdym sezonie
+  while (sezonow < SEZONY) {
+    let w = 0;
+    while (!s.koniecSezonu && w++ < 800) {
+      s.zarzad = Math.max(s.zarzad, 70); s.zwolniony = false;
+      cisza(() => dalejDzien(s)); d++;
+      if (d % CO === 0) kontrola(false);
+    }
+    cisza(() => { nowySezon(s); zapewnijDna(s); }); sezonow++; d++;
+    kontrola(sezonow === SEZONY);
   }
-  console.log(`\n── ${lg.nazwa} (poziom ${lg.poziom}), ${SEZONY} sez. = ${dni} dni, kontrola co ${CO} dni (${((performance.now() - t0) / 1000).toFixed(0)} s)`);
+  const dni = d;
+  console.log(`\n── ${lg.nazwa} (poziom ${lg.poziom}), ${SEZONY} sez. = ${dni} dni gry, kontrola co ${CO} dni (${((performance.now() - t0) / 1000).toFixed(0)} s)`);
   console.log(`  osób śledzonych: ${stan.size}; porównań dzień↔dzień: ${porownan}; zmian twarzy bez zmiany wieku/roli/kraju: ${zmianBezPowodu}`);
   console.log(`  urodziny (zmiana wieku): ${urodzin}; największa zmiana kształtu twarzy po urodzinach: ${maxKsztalt.toFixed(3)}`);
   console.log(`  realne osoby w świecie: ${realnych} (z cechami z danych: ${realneZDanymi}); generowani (III liga↓) z imieniem i nazwiskiem realnej osoby z danymi: ${kolizje}${kolizjePrzyklady.length ? " — " + kolizjePrzyklady.join(", ") : ""}`);

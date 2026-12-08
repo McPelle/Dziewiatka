@@ -3245,7 +3245,7 @@ export function rynekAI(s: StanGry, skala = 1) {
   const juniorSet = new Set(s.kluby[s.mojKlub].juniorzy ?? []);
   const ile = Math.max(1, Math.round(losInt(6, 16) * skala));
   for (let t = 0; t < ile; t++) {
-    const kupcy = kluby.filter((k) => k.zawodnicy.length < 23 && wolneMiejsca(s, k) > 1 && k.kasa > progZakupuAI(k.poziom)); // rynekTransferowy: próg wg szczebla (klasa B nie ma 60 tys.)
+    const kupcy = kluby.filter((k) => k.zawodnicy.length < przepisyKadry(s, k.poziom).celAI && wolneMiejsca(s, k) > 1 && k.kasa > progZakupuAI(k.poziom)); // rynekTransferowy: próg wg szczebla (klasa B nie ma 60 tys.)
     const buyer = kupcy[losInt(0, Math.max(0, kupcy.length - 1))];
     if (!buyer) continue;
     const sprz = kluby.filter((k) => k.id !== buyer.id && k.zawodnicy.length > 16);
@@ -3274,7 +3274,7 @@ export function rynekAI(s: StanGry, skala = 1) {
   // Wolni transferzy — kilka klubów AI dobiera z rynku wolnych.
   const ileWolnych = losInt(3, 8); // SIL-064: liczba podpisań losowana raz
   for (let i = 0; i < ileWolnych && s.wolni.length; i++) {
-    const chetni = kluby.filter((k) => k.zawodnicy.length < 22 && wolneMiejsca(s, k) > 1);
+    const chetni = kluby.filter((k) => k.zawodnicy.length < przepisyKadry(s, k.poziom).celAI - 1 && wolneMiejsca(s, k) > 1); // kadryLimity: cel kadry szczebla
     const buyer = chetni[losInt(0, Math.max(0, chetni.length - 1))];
     if (!buyer) break;
     const wNeg = new Set((s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId));
