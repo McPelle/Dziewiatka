@@ -29,7 +29,7 @@ await p.getByText("Nowa kariera").first().waitFor({ timeout: 90000 }).catch(() =
 await klik("Nowa kariera"); await klik(LIGA); await czekaj(800);
 const wiersz = p.locator("div", { hasText: KLUB }).filter({ hasText: "Wybierz ›" }).last();
 if (!(await klik(wiersz.getByText("Wybierz ›")))) await klik("Wybierz ›");
-await p.getByText(/· trener |Pomiń samouczek/).first().waitFor({ timeout: 90000 }).catch(() => {}); await czekaj(2000); // start kariery bywa wolny na obciążonej maszynie if (await p.getByText("Pomiń samouczek").first().isVisible().catch(() => false)) await klik("Pomiń samouczek");
+await p.getByText(/· trener |Pomiń samouczek/).first().waitFor({ timeout: 90000 }).catch(() => {}); await czekaj(2000); // start kariery bywa wolny na obciążonej maszynie if (await p.getByText("Pomiń samouczek").first().waitFor({ timeout: 12000 }).then(() => true, () => false)) await klik("Pomiń samouczek"); // samouczek wjeżdża z opóźnieniem
 if (!(await klik(p.getByText(/· trener /)))) { await klik("Więcej", { dokladnie: true }); await klik("Mój klub"); }
 await klik(p.getByText("🎨 Projekt trybuny").last()); await czekaj(14000);
 const wynik = { klub: KLUB };
