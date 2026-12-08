@@ -31,7 +31,7 @@ export function pogodaLive(s: StanGry, m: MeczLive, R: StanRealizmu): PogodaLive
     const zWiatrem1 = los && los.wybor === "bramka" ? los.wygral : L.szansa(0.5) ? "dom" : "gosc";
     pw.wiatr = { zWiatrem1, sila: kod === "sztorm" ? 1 : 0.55 + L.f() * 0.25 };
   }
-  if (kod === "snieg") {
+  if (kod === "snieg" || p.kodBoiska === "zasniezona") { // piłka zimowa także przy śniegu leżącym na płycie (mechanizm pogody)
     try {
       const pm = pilkaMeczu(s, m.poziom, { gospodarz: kd.nazwa, klubGosp: kd, puchar: pucharPilki(s, m.puchar ? m.puchar.nazwa || "puchar" : undefined) }); // jak w Mecz3D
       pw.pilkaZimowa = pm.zimowa ? `${pm.nazwa} w wersji zimowej` : "pomarańczowa piłka zimowa";

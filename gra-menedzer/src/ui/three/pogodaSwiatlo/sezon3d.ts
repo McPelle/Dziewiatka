@@ -76,6 +76,23 @@ function doklejCzapki(m: THREE.Material): void {
   m.needsUpdate = true;
 }
 
+/** Kibice 3D z bliska (zasoby/kibic3d.ts): mają własne czapki u ~27% — zimą udział rośnie wg temperatury (ten sam kibic). */
+function doklejCzapki3D(m: THREE.Material): void {
+  const ud = m.userData as Record<string, unknown>;
+  if (ud.sezonCzapki3d) return;
+  ud.sezonCzapki3d = true;
+  const prev = m.onBeforeCompile, prevKlucz = m.customProgramCacheKey;
+  m.onBeforeCompile = function (sh, r) {
+    prev.call(this, sh, r);
+    const kotw = "bool czapka = d3 < 0.27;";
+    if (!sh.fragmentShader.includes(kotw)) return;
+    sh.uniforms.uSezCzapki = U_CZAPKI;
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uSezCzapki;").replace(kotw, "bool czapka = d3 < max(0.27, uSezCzapki); // zimą więcej czapek (mechanizm pogody)");
+  };
+  m.customProgramCacheKey = function () { return prevKlucz.call(this) + "|sezonCzapki3d"; };
+  m.needsUpdate = true;
+}
+
 /** Doklejki do materiałów w grupie (stadion / scena). Kibice z atlasu: geometria z atrybutem aKafel. */
 export function doklejSezon(korzen: THREE.Object3D, p: PlanPogodySwiatla): void {
   const s = p.sezon; if (!s) return;
@@ -86,7 +103,9 @@ export function doklejSezon(korzen: THREE.Object3D, p: PlanPogodySwiatla): void 
     if (!m || Array.isArray(m) || (o as THREE.Points).isPoints || (o as THREE.Line).isLine) return;
     const kibic = !!(mesh.geometry as THREE.BufferGeometry | undefined)?.getAttribute?.("aKafel");
     if (kibic) { if (s.czapki > 0) doklejCzapki(m); return; }
-    if ((s.szronTrybun > 0 || s.sniegTrybun > 0) && !(o as THREE.InstancedMesh).isInstancedMesh) doklejSzron(m);
+    if ((mesh.geometry as THREE.BufferGeometry | undefined)?.getAttribute?.("aCz")) { if (s.czapki > 0) doklejCzapki3D(m); return; }
+    // krzesełka bywają instancjami — też bieleją (puste sektory pod śniegiem); własne siatki studia pomijamy
+    if ((s.szronTrybun > 0 || s.sniegTrybun > 0) && !/Studia$/.test(o.name)) doklejSzron(m);
   });
 }
 
