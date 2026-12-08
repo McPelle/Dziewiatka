@@ -16,6 +16,7 @@ import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { imieINazwisko } from "../engine/odmiana";
 import { stanAkademii } from "../engine/akademia";
 import { KartaWychowankaModal } from "./akademia/KartaWychowanka";
+import { KartaMeczu, type MeczKarty, type WpisPrzebiegu } from "./mecz/KartaMeczu";
 import { FinanseAkademiiWidok, KronikaAkademii, NaborAkademii, PrzegladAkademii, RocznikiAkademii, SzkolaIRodzice, WychowankowieAkademii } from "./akademia/Widoki";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -128,6 +129,16 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
   const tab = liga ? tabelaJun(liga, s.kluby) : [];
   const wyniki = mojeWynikiJun(s, kat);
   const pelno = s.kluby[s.mojKlub].zawodnicy.length >= 26;
+  const [kartaM, setKartaM] = useState<MeczKarty | null>(null); // karta meczu juniorów (relacja / zapowiedź)
+  const nazwaJun = `${s.kluby[s.mojKlub].nazwa} ${kat === "U19" ? "U-19" : "U-17"}`;
+  const kartaJun = (m: { rywal: string; dom: boolean; moje?: number; ich?: number; strzelcy?: string[]; najlepszy?: string; kolejka: number }): MeczKarty => {
+    const rid = Object.values(s.kluby).find((k) => m.rywal.startsWith(k.nazwa) && k.id !== s.mojKlub)?.id;
+    const przebieg: WpisPrzebiegu[] = (m.strzelcy ?? []).map((id) => ({ lewo: m.dom, t: `⚽ ${s.zawodnicy[id] ? imieINazwisko(s.zawodnicy[id]) : "?"}`, id }));
+    if (m.najlepszy && s.zawodnicy[m.najlepszy]) przebieg.push({ lewo: m.dom, t: `⭐ ${imieINazwisko(s.zawodnicy[m.najlepszy])} — najlepszy w drużynie`, id: m.najlepszy });
+    const gra = m.moje != null && m.ich != null;
+    return { dom: m.dom ? `jun:${s.mojKlub}` : `jun:${rid ?? m.rywal}`, gosc: m.dom ? `jun:${rid ?? m.rywal}` : `jun:${s.mojKlub}`, nazwy: m.dom ? [nazwaJun, m.rywal] : [m.rywal, nazwaJun],
+      wynikTekst: gra ? (m.dom ? `${m.moje}:${m.ich}` : `${m.ich}:${m.moje}`) : undefined, rozgrywki: liga ? nazwaLigi(liga.nazwa) : `Liga juniorów ${kat}`, opis: `${m.kolejka}. kolejka`, przebieg };
+  };
 
   return (
     <>
@@ -192,14 +203,15 @@ function KategoriaWidok({ s, kat, odswiez, otworz }: { s: StanGry; kat: KatJun; 
         return (
           <>
             {nast.length > 0 && <Text style={[st.naglowek, { marginTop: 16 }]}>📅 Najbliższe mecze</Text>}
-            {nast.map((m) => <Text key={m.kolejka} style={st.maly}>Kolejka {m.kolejka}: {m.dom ? "u siebie" : "wyjazd"} — {m.rywal}</Text>)}
+            {nast.map((m) => <Pressable key={m.kolejka} onPress={() => setKartaM(kartaJun(m))} style={({ pressed }) => [st.wiersz, { minHeight: 32, opacity: pressed ? 0.6 : 1 }]}><Text style={[st.maly, { flex: 1 }]}>Kolejka {m.kolejka}: {m.dom ? "u siebie" : "wyjazd"} — {m.rywal}</Text><Text style={[st.maly, { color: M.akcent }]}>zapowiedź ›</Text></Pressable>)}
             {mecze.length > 0 && <Text style={[st.naglowek, { marginTop: 12 }]}>🧾 Ostatnie mecze</Text>}
             {mecze.map((m, i) => (
-              <View key={i} style={{ paddingVertical: 4, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }}>
-                <Text style={[st.tekst, { fontSize: 13.5, color: m.moje > m.ich ? K.zielony : m.moje < m.ich ? K.czerwony : K.tekst }]}>{m.moje}:{m.ich} {m.dom ? "vs" : "@"} {m.rywal}</Text>
+              <Pressable key={i} onPress={() => setKartaM(kartaJun(m))} style={({ pressed }) => ({ paddingVertical: 4, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia, opacity: pressed ? 0.6 : 1 })}>
+                <Text style={[st.tekst, { fontSize: 13.5, color: m.moje > m.ich ? K.zielony : m.moje < m.ich ? K.czerwony : K.tekst }]}>{m.moje}:{m.ich} {m.dom ? "vs" : "@"} {m.rywal} <Text style={[st.maly, { color: M.akcent }]}>›</Text></Text>
                 <Text style={st.maly}>{m.strzelcy.length ? `⚽ ${m.strzelcy.map((id) => s.zawodnicy[id]?.nazwisko ?? "?").join(", ")}` : "bez goli"}{m.najlepszy && s.zawodnicy[m.najlepszy] ? ` · ⭐ ${s.zawodnicy[m.najlepszy].nazwisko}` : ""}</Text>
-              </View>
+              </Pressable>
             ))}
+            <KartaMeczu s={s} mecz={kartaM} onClose={() => setKartaM(null)} />
             <Text style={[st.naglowek, { marginTop: 14 }]}>📝 Raport trenera akademii</Text>
             {raportAkademii(s, kat).map((r) => <Pressable key={r.id} onPress={() => otworz(r.id)}><Text style={[st.maly, { paddingVertical: 2 }]}>• {r.tekst}</Text></Pressable>)}
           </>

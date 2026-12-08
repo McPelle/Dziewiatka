@@ -25,6 +25,30 @@ export interface MeczKarty {
   rozgrywki?: string; kolejka?: number; liga?: Liga; data?: string;
   /** nazwy drużyn spoza ligi gry (sparingi z rezerwami, juniorami, klubami zagranicznymi) — gdy brak klubu w s.kluby */ nazwy?: [string, string];
   /** dopisek pod nagłówkiem (format sparingu, miejsce, widzowie) */ opis?: string;
+  /** przebieg z innych generatorów (puchary ZPN, juniorzy): minuta (opcjonalnie), strona, tekst, id zawodnika gry */
+  przebieg?: WpisPrzebiegu[];
+}
+export interface WpisPrzebiegu { min?: number; lewo: boolean; t: string; id?: string; gol?: boolean }
+
+/** Prosty przebieg (bez pełnego zapisu zdarzeń): strzelcy i wyróżnienia z generatorów pucharów, juniorów itp. */
+function PrzebiegProsty({ s, p, profil }: { s: StanGry; p: WpisPrzebiegu[]; profil: (id: string) => void }) {
+  let gd = 0, gg = 0;
+  return (
+    <View style={st.karta}>
+      <Text style={st.naglowek}>Przebieg meczu</Text>
+      {p.map((x, i) => {
+        if (x.gol) { if (x.lewo) gd++; else gg++; }
+        const tekst = <Text style={[st.tekst, { fontSize: 13.5, textAlign: x.lewo ? "right" : "left" }]} numberOfLines={2}>{x.t}</Text>;
+        const el = x.id && s.zawodnicy[x.id] ? <Pressable onPress={() => profil(x.id!)}>{tekst}</Pressable> : tekst;
+        return (
+          <View key={i} style={[st.wiersz, { paddingVertical: 3 }]}>
+            <View style={{ flex: 1 }}>{x.lewo ? el : null}</View>
+            <Text style={[st.maly, { width: 62, textAlign: "center" }]}>{x.min != null ? `${x.min}'` : ""}{x.gol ? <Text style={{ color: M.akcent, fontWeight: "800" }}>{`  ${gd}:${gg}`}</Text> : null}</Text>
+            <View style={{ flex: 1 }}>{!x.lewo ? el : null}</View>
+          </View>);
+      })}
+    </View>
+  );
 }
 
 /** Sparing (okres przygotowawczy) → karta meczu: relacja (pełna, jeśli to ostatni rozegrany mecz, inaczej wynik) albo zapowiedź. */
@@ -154,7 +178,8 @@ export function KartaMeczu({ s, mecz, onClose }: { s: StanGry; mecz: MeczKarty |
                 <Text style={{ color: K.tekst, fontSize: m.wynikTekst && m.wynikTekst.length > 5 ? 20 : 32, fontWeight: "900", fontFamily: CZCIONKA, textAlign: "center" }}>{m.wynik ? `${m.wynik.gd}:${m.wynik.gg}` : m.wynikTekst}</Text>
                 <Text style={{ color: K.szary, fontSize: 10, fontWeight: "900", letterSpacing: 1.5, textAlign: "center" }}>{m.wynik?.walkower ? "WALKOWER" : m.wynik?.anulowany ? "ANULOWANY" : "KONIEC"}</Text>
               </View>} />
-              <View style={st.karta}><Text style={st.maly}>{m.wynik?.walkower ? "Wynik zweryfikowany jako walkower — mecz nie został rozegrany na boisku." : m.rozgrywki === "Sparing" ? "Mecz kontrolny — wynik nie wchodzi do oficjalnych statystyk; pełna relacja zostaje tylko z ostatniego meczu." : "Z tego meczu zachował się sam wynik (mecz rozegrany przed zapisem przebiegu lub z innych rozgrywek)."}</Text></View>
+              {m.przebieg?.length ? <PrzebiegProsty s={s} p={m.przebieg} profil={setProfil} /> : null}
+              {m.przebieg?.length && !m.wynik?.walkower ? null : <View style={st.karta}><Text style={st.maly}>{m.wynik?.walkower ? "Wynik zweryfikowany jako walkower — mecz nie został rozegrany na boisku." : m.rozgrywki === "Sparing" ? "Mecz kontrolny — wynik nie wchodzi do oficjalnych statystyk; pełna relacja zostaje tylko z ostatniego meczu." : "Z tego meczu zachował się sam wynik (mecz rozegrany przed zapisem przebiegu lub z innych rozgrywek)."}</Text></View>}
             </>
             : <>
               <Naglowek s={s} m={m} srodek={<View style={{ marginHorizontal: 10, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: akcentA(0.12), borderWidth: 1, borderColor: M.akcent }}>
