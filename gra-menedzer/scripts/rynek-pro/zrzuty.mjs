@@ -3,7 +3,7 @@
 // arkusze Sprzedaj / Wypożycz / Lista / Rozwiąż), profil cudzego zawodnika (Złóż ofertę / Wypożycz / Obserwuj / Wymiana),
 // zakładka Transfery (panel przepisów rynku). Do porównań PRZED/PO: scripts/studio-grafiki/generatory/porownanie.mjs.
 //   bash scripts/studio-grafiki/szybki.sh <build>   # szybki build esbuild
-//   node scripts/rynek-pro/zrzuty.mjs <build> <wyjście> [--klub "Lech Poznań"] [--liga "PKO BP Ekstraklasa"] [--android]
+//   node scripts/rynek-pro/zrzuty.mjs <build> <wyjście> [--klub "Lech Poznań"] [--liga "PKO BP Ekstraklasa"] [--android] [--etapy wlasny,transfery,obcy]
 import { createRequire } from "node:module"; import { spawn } from "node:child_process";
 import fs from "node:fs"; import path from "node:path";
 const require = createRequire(import.meta.url);
@@ -12,6 +12,7 @@ const [KAT, WY] = process.argv.slice(2); if (!KAT || !WY) { console.error("użyc
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const KLUB = arg("--klub", "Lech Poznań"), LIGA = arg("--liga", "PKO BP Ekstraklasa"), WOJ = arg("--woj", "");
 const ANDROID = process.argv.includes("--android");
+const ETAPY = arg("--etapy", "wlasny,transfery,obcy").split(","); // na słabej / obciążonej maszynie: osobne uruchomienia (--etapy obcy)
 fs.mkdirSync(WY, { recursive: true });
 const port = 9100 + Math.floor(Math.random() * 200);
 const serwer = spawn("python3", ["-m", "http.server", String(port)], { cwd: KAT, stdio: "ignore" }); await new Promise((r) => setTimeout(r, 1200));
@@ -60,8 +61,8 @@ if (!(await klik(wiersz.getByText("Wybierz ›")))) await klik("Wybierz ›");
 await czekaj(5000);
 if (await p.getByText("Pomiń samouczek").first().isVisible().catch(() => false)) await klik("Pomiń samouczek");
 // 1) profil własnego zawodnika
-await klik("Skład", { dokladnie: true }); await czekaj(1200);
-const cel = await p.evaluate(() => { const el = [...document.querySelectorAll('[role="button"], [tabindex="0"]')].filter((e) => { const t = e.innerText || ""; const r = e.getBoundingClientRect(); return r.top > 120 && r.height > 30 && r.height < 120 && /\b(BR|ŚO|LO|PO|ŚP|ŚPD|ŚPO|LP|PP|N|LS|PS)\b/.test(t); })[3];
+if (ETAPY.includes("wlasny")) await klik("Skład", { dokladnie: true }); await czekaj(1200);
+const cel = !ETAPY.includes("wlasny") ? null : await p.evaluate(() => { const el = [...document.querySelectorAll('[role="button"], [tabindex="0"]')].filter((e) => { const t = e.innerText || ""; const r = e.getBoundingClientRect(); return r.top > 120 && r.height > 30 && r.height < 120 && /\b(BR|ŚO|LO|PO|ŚP|ŚPD|ŚPO|LP|PP|N|LS|PS)\b/.test(t); })[3];
   if (!el) return null; el.scrollIntoView({ block: "center" }); const r = el.getBoundingClientRect(); return { x: r.left + r.width * 0.4, y: r.top + r.height / 2 }; });
 if (cel) {
   await p.mouse.click(cel.x, cel.y); await czekaj(3000);
@@ -78,9 +79,9 @@ if (cel) {
 }
 // 2) zakładka Transfery + profil cudzego
 await klik("Transfery", { dokladnie: true }); await czekaj(1500);
-await przewin("transfery", 3);
+if (ETAPY.includes("transfery")) await przewin("transfery", 3);
 await p.evaluate(() => document.querySelectorAll("div").forEach((e) => { if (e.scrollTop > 0) e.scrollTop = 0; }));
-if (await klik("Z klubów", { limit: 3000 })) {
+if (ETAPY.includes("obcy") && await klik("Z klubów", { limit: 3000 })) {
   await czekaj(800);
   if (await klik(p.getByText("ⓘ"), { limit: 4000 })) {
     await czekaj(2500); await zrzut("profil_obcy_gora");

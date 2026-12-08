@@ -97,3 +97,16 @@ Generatory:
 
 Uwaga: wszystkie narzędzia studia biorą wolny port od systemu (`--bind 127.0.0.1`) — losowy port 8xxx trafiał w serwery
 innych agentów i zrzuty pokazywały cudzy build.
+
+## Generatory stadionu (karta klubu → „Stadion z lotu ptaka”, projekt trybuny, otoczenie)
+
+| polecenie | co sprawdza |
+|---|---|
+| `node scripts/studio-grafiki/generatory/macierzStadionow.mjs <wy> [--ile 50] [--ziarno 1] [--lista plik.json] [--ujecia ptak,glowna,bramka] [--bez-poza]` | **macierz ujęć**: losowe N klubów ze wszystkich szczebli (lista: `generatory/stadiony/lista.ts`) × ujęcia zwiedzania w prawdziwym `Stadion3DWidok` (iPhone). Błąd: zapas zamiast 3D (`window.__dzAwaria3D`), brak canvasu / SVG w kadrze, brak trybun w scenie (`window.__dzStadionInfo`), czarny/biały kadr, mało zieleni w dzień. Pierwszy klub startuje 3000 px pod ekranem i jest przewijany po 35 s (dawny błąd strażnika startu). Wynik: `macierz.html`, `macierz.json` (na bieżąco), `arkusz.png` |
+| `node scripts/studio-grafiki/generatory/stadionWGrze.mjs <wy> [--klub …] [--katalog <szybki>]` | ta sama sekcja w całej grze (szybki build): karta klubu → stadion po 35 s czytania karty; kod 1, gdy zamiast 3D jest rysunek zapasowy |
+| `node scripts/studio-grafiki/generatory/projektTrybuny.mjs <wy> [--klub …] [--katalog <szybki>]` | okno „Projekt trybuny”: duch bryły w 3D, plan z góry, przeciągnięcie na boisko (czerwony + blokada przetargu), „Do boku” i obrót |
+| `npx tsx scripts/studio-grafiki/generatory/stadiony/kolizjeOtoczenia.ts [--json]` | plan otoczenia OSM wszystkich klubów: nic stojącego (budynki, płoty, żywopłoty, auta, utwardzenia, parkingi, „boiska obok” z bramkami) na murawie |
+| `npx tsx scripts/studio-grafiki/generatory/stadiony/pojemnosc3d.ts [--json]` | ile krzesełek naprawdę stoi w 3D względem pojemności (2–99 tys., Narodowy, Lech, Legia…) |
+| `npx tsx scripts/studio-grafiki/generatory/stadiony/testerUkladu.ts` | `engine/ukladTrybun.ts` (położenie nowej trybuny, kolizje, pas bezpieczeństwa FIFA/UEFA, widoczność ≤ 190 m) i plan reklam sponsorów na stadionie |
+
+Własny katalog szybkiego buildu (inni agenci przebudowują wspólny `szybki/`): `bash scripts/studio-grafiki/szybki.sh <katalog>` + `--katalog <katalog>`.
