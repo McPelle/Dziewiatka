@@ -30,12 +30,12 @@ export function teksturaSiatki(s: SiatkaBramki): THREE.CanvasTexture {
     for (let i = 0; i <= 64; i += k) { if (s.wzor === "pasy") x.strokeStyle = `rgba(${Math.floor(i / 16) % 2 && s.kolor2 ? s.kolor2 : s.kolor},0.9)`; l(i, 0, i, 64); }
     x.strokeStyle = `rgba(${s.kolor},0.88)`; for (let i = 0; i <= 64; i += k) l(0, i, 64, i);
   } else if (s.wzor === "romb") {
-    for (let i = -64; i <= 64; i += 11) { l(i, 0, i + 64, 64); l(i + 64, 0, i, 64); }
-  } else { // heks: rząd sześciokątów (kafel 64×64 dopasowany do powtarzania: 2 kolumny × 2 rzędy oczek)
-    const R = 9.24, w = R * Math.sqrt(3); // promień ≈ tak, by 2 oczka (w) mieściły się w 32 px
-    const hex = (cx: number, cy: number) => { x.beginPath(); for (let k = 0; k < 6; k++) { const a = (Math.PI / 3) * k + Math.PI / 6; const px = cx + R * Math.cos(a), py = cy + R * Math.sin(a); if (k) x.lineTo(px, py); else x.moveTo(px, py); } x.closePath(); x.stroke(); };
-    const sx = 64 / Math.round(64 / w), sy = 64 / 4; // kolumny co sx, rzędy co 16 (przesunięte co drugi)
-    for (let row = -1; row <= 4; row++) for (let col = -1; col <= Math.round(64 / w) + 1; col++) hex(col * sx + (row % 2 ? sx / 2 : 0), row * sy);
+    for (let i = -64; i <= 128; i += 8) { l(i, 0, i + 64, 64); l(i, 0, i - 64, 64); } // krok 8 px — kafel powtarza się bez szwu
+  } else { // heks
+    // ostrosłupowe sześciokąty: 4 kolumny co 16 px (√3·Rx) i 4 rzędy co 16 px (1,5·Ry), co drugi rząd przesunięty — kafel się powtarza
+    const Rx = 16 / Math.sqrt(3), Ry = 16 / 1.5;
+    const hex = (cx: number, cy: number) => { x.beginPath(); for (let k = 0; k < 6; k++) { const a = (Math.PI / 3) * k + Math.PI / 6; const px = cx + Rx * Math.cos(a), py = cy + Ry * Math.sin(a); if (k) x.lineTo(px, py); else x.moveTo(px, py); } x.closePath(); x.stroke(); };
+    for (let row = -1; row <= 5; row++) for (let col = -1; col <= 5; col++) hex(col * 16 + (((row % 2) + 2) % 2 ? 8 : 0), row * 16);
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
 }

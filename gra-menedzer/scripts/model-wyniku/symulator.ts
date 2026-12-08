@@ -136,11 +136,40 @@ export function raport(nazwa: string, R: ReturnType<typeof symuluj>, sezony: num
   return R;
 }
 
+/** Puchary z różnicą klas (szybki model, jak puchar.ts): gospodarzem słabszy, parametry ze średniego szczebla. */
+export function puchary(n = 300) {
+  const pary: [number, number, string][] = [[9, 1, "klasa C – Ekstraklasa"], [8, 4, "klasa B – III liga"], [7, 5, "klasa A – IV liga"], [9, 6, "klasa C – okręgówka"], [5, 3, "IV liga – 2. Liga"]];
+  console.log(`\n══ Puchary (szybki model, ${n} meczów na parę szczebli; gospodarz = słabszy) ══`);
+  for (const [pa, pb, nazwa] of pary) {
+    let gole = 0, sens = 0, rem = 0, dwu = 0, maxR = 0, max = ""; const rozk: Record<string, number> = {};
+    for (let i = 0; i < n; i++) {
+      if (i % 50 === 0) ustawZiarno(ZIARNO * 7919 + pa * 100 + pb * 10 + i);
+      const s = cisza(() => nowaGra("Puchar"));
+      const wz = s.kluby[s.ligi[s.ligi.length - 1].kluby[0]];
+      s.kluby.__brak__ = { ...JSON.parse(JSON.stringify(wz)), id: "__brak__", nazwa: "Widmo", zawodnicy: [] }; s.mojKlub = "__brak__";
+      for (let j = 0; j < 50 && i < n; j++, i++) {
+        const la = s.ligi[pa - 1], lb = s.ligi[pb - 1];
+        const d = la.kluby[j % la.kluby.length], g = lb.kluby[(j * 7) % lb.kluby.length];
+        const przywroc = izoluj(s, d, g);
+        const w = cisza(() => zagrajMecz(s, { klubId: d, sklad: autoSklad(s, d, formacjaAI(d)), formacja: formacjaAI(d), nastawienie: "obronne" }, { klubId: g, sklad: autoSklad(s, g, formacjaAI(g)), formacja: formacjaAI(g), nastawienie: "ofensywne" }, false, { domAtut: 1.12, puchar: pb <= 4 ? "polski" : "woj" }));
+        przywroc();
+        gole += w.gd + w.gg; if (w.gd > w.gg) sens++; else if (w.gd === w.gg) rem++; if (Math.max(w.gd, w.gg) >= 10) dwu++;
+        if (w.gg - w.gd > maxR) { maxR = w.gg - w.gd; max = `${w.gd}:${w.gg}`; }
+        const k = `${Math.min(w.gd, 9)}:${Math.min(w.gg, 9)}`; rozk[k] = (rozk[k] ?? 0) + 1;
+      }
+      i--;
+    }
+    const top = Object.entries(rozk).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${f1(pc(v, n))}`).join(", ");
+    console.log(`${nazwa.padEnd(24)} gole ${f2(gole / n)} | niespodzianka (wygrana słabszego) ${f1(pc(sens, n))}% | remis po 90' ${f1(pc(rem, n))}% | dwucyfrowe ${f1(pc(dwu, n))}% | najwyższy ${max} | ${top}`);
+  }
+}
+
 // --param '{"5":{"baza":1.5}}' — próbne parametry szczebli (kalibracja bez edycji modułu)
 { const pr = opt("param", ""); if (pr) for (const [k, v] of Object.entries(JSON.parse(pr) as Record<string, object>)) Object.assign(SZCZEBLE[Number(k) - 1], v); }
 if (require.main === module) {
   const json: Record<string, unknown> = {};
   if (MODEL === "szybki" || MODEL === "oba") json.szybki = raport("szybki (kolejka — zagrajMecz)", symuluj(false, SEZONY), SEZONY).W;
   if (MODEL === "zywy" || MODEL === "oba") { const n = MODEL === "zywy" ? SEZONY : ZYWE_SEZONY; json.zywy = raport("na żywo / 3D (krokMinuty)", symuluj(true, n), n).W; }
+  if (!A.includes("--bez-pucharow")) puchary(Number(opt("puchar-mecze", "300")));
   const pl = opt("json", ""); if (pl) require("node:fs").writeFileSync(pl, JSON.stringify(json));
 }

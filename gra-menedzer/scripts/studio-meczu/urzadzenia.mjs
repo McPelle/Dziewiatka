@@ -70,8 +70,11 @@ export async function szybkiMecz(p, { dom = "Lech Poznań", gosc = "Legia Warsza
   const klik = async (t, limit = 8000) => { try { await p.getByText(t).first().click({ timeout: limit }); await p.waitForTimeout(1500); return true; } catch { return false; } };
   await p.getByText("Szybki mecz").first().waitFor({ timeout: 180000 }); await klik("Szybki mecz");
   await p.getByText(dom).first().waitFor({ timeout: 180000 }); await klik(dom); await klik(gosc); await klik("▶ Graj mecz"); await p.waitForTimeout(6000);
-  for (let i = 0; i < 6 && !(await klik("Zasymuluj przedmecz", 10000)); i++) await p.waitForTimeout(4000);
-  await klik("Rozpocznij mecz", 20000);
+  // obciążona maszyna (kilka buildów i przeglądarek naraz): przycisk bywa gotowy dopiero po kilkudziesięciu sekundach
+  await p.getByText("Zasymuluj przedmecz").first().waitFor({ timeout: 120000 }).catch(() => {});
+  for (let i = 0; i < 10 && !(await klik("Zasymuluj przedmecz", 15000)); i++) await p.waitForTimeout(5000);
+  await p.getByText("Rozpocznij mecz").first().waitFor({ timeout: 120000 }).catch(() => {});
+  await klik("Rozpocznij mecz", 30000);
   await p.waitForTimeout(3000);
   const c = await p.$("canvas"); const bb = c && await c.boundingBox(); if (bb) await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
   await p.waitForFunction(() => !!window.__studio, null, { timeout: 180000 }).catch(() => log("  ⚠ brak uchwytu __studio"));
