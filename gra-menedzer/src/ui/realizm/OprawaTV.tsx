@@ -11,8 +11,18 @@ import { planszaSkladu } from "../../engine/realizmMeczu/grafikaTV";
 import { barwyKlubu } from "../../data/barwy";
 import { Herb } from "../Herb";
 import { LogoLigi } from "../LogoLigi";
+import { LogoEdycji } from "../reprezentacje/NaszywkiMeczuR";
 import { CZCIONKA, web } from "../styl";
 import { etykietaFormacji } from "../../engine/generatorTaktyki/formacje";
+
+/** Logo rozgrywek na grafice TV: logo EDYCJI turnieju reprezentacji (wektor bez tła, <LogoEdycji>) albo emblemat ligi/pucharu (<LogoLigi>). */
+function LogoOprawy({ o, rozmiar, maxSzer, plakietka, cien, znak }: { o: OprawaRozgrywek; rozmiar: number; maxSzer?: number; plakietka?: boolean; cien?: boolean; znak?: boolean }) {
+  if (o.logoObraz) {
+    const wys = Math.round(Math.min(rozmiar * 1.25, (maxSzer ?? 999) / Math.max(0.2, o.logoObraz.prop)));
+    return <View style={plakietka ? { backgroundColor: "rgba(255,255,255,0.94)", borderRadius: 3, padding: 1.5 } : undefined}><LogoEdycji o={o.logoObraz} wys={wys} /></View>;
+  }
+  return o.logo ? <LogoLigi nazwa={o.logo.nazwa} poziom={o.logo.poziom} rozmiar={rozmiar} maxSzer={maxSzer} plakietka={plakietka} cien={cien} znak={znak} /> : null;
+}
 
 const ZLOTO = "linear-gradient(135deg, #f6e27a 0%, #d4a72c 45%, #fff2b0 60%, #b8860b 100%)";
 /** Tło wg faktury oprawy (na webie gradienty; natywnie — kolor). */
@@ -55,12 +65,12 @@ export function BelkaRozgrywek({ s, m, o, wynik }: { s: StanGry; m: MeczLive; o:
           <Text style={[{ color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }, web({ textShadow: "0 1px 2px #000" })]}>REC {czas}</Text>
           <Text style={[{ color: "#fff", fontSize: 11, fontWeight: "900", fontFamily: CZCIONKA, marginLeft: 6 }, web({ textShadow: "0 1px 2px #000" })]}>{skr(kd)} {b.wynik[0]}:{b.wynik[1]} {skr(kg)}</Text>
         </View>
-        {o.logo && st.logo !== "brak" && <View style={{ opacity: 0.9, alignItems: "flex-end" }}><LogoLigi nazwa={o.logo.nazwa} poziom={o.logo.poziom} rozmiar={18} plakietka cien={false} /></View>}
+        {(o.logo || o.logoObraz) && st.logo !== "brak" && <View style={{ opacity: 0.9, alignItems: "flex-end" }}><LogoOprawy o={o} rozmiar={18} plakietka cien={false} /></View>}
       </View>);
   }
   const herb = (k: typeof kd) => e.herby && k ? <Herb klub={k} rozmiar={Math.round(rz * 1.35)} bezPoswiaty /> : null;
   const pasek = (kol: string) => st.paskiBarw ? <View style={{ width: 3, alignSelf: "stretch", backgroundColor: kol }} /> : null;
-  const logo = o.logo && st.logo !== "brak" ? <LogoLigi nazwa={o.logo.nazwa} poziom={o.logo.poziom} rozmiar={st.logo === "duze" ? rz * 1.9 : rz * 1.5} maxSzer={st.logo === "duze" ? 64 : 44} plakietka cien={false} znak={o.poziom === 1 && o.rodzaj === "liga"} /> : null;
+  const logo = (o.logo || o.logoObraz) && st.logo !== "brak" ? <LogoOprawy o={o} rozmiar={st.logo === "duze" ? rz * 1.9 : rz * 1.5} maxSzer={st.logo === "duze" ? 64 : 44} plakietka cien={false} znak={o.poziom === 1 && o.rodzaj === "liga"} /> : null;
   const druzyna = (k: typeof kd, kol: string, cz: number, prawa: boolean) => (
     <View style={{ flexDirection: prawa ? "row-reverse" : "row", alignItems: "center", gap: 4, paddingHorizontal: 5 }}>
       {pasek(kol)}{herb(k)}
@@ -133,7 +143,7 @@ export function PlanszaOtwarciaTV({ s, m, o, sedzia }: { s: StanGry; m: MeczLive
     <Wejscie o={o} style={{ marginTop: 8 }}>
       <View style={[{ borderRadius: 10, overflow: "hidden", borderWidth: o.uroczystosc >= 2 ? 1.5 : 1, borderColor: o.uroczystosc >= 2 ? "#e0b84a" : P.linia }, tloFaktury(o, P.tlo, P.tlo2)]}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: 10, paddingBottom: 6 }}>
-          {o.logo && <LogoLigi nazwa={o.logo.nazwa} poziom={o.logo.poziom} rozmiar={34} maxSzer={110} plakietka />}
+          {(o.logo || o.logoObraz) && <LogoOprawy o={o} rozmiar={34} maxSzer={110} plakietka />}
           <View style={{ flex: 1 }}>
             <Text style={T(o, { color: P.tekst, fontSize: 14 })} numberOfLines={2}>{p.rozgrywki}</Text>
             <Text style={T(o, { color: P.akcent, fontSize: 11 })} numberOfLines={1}>{[p.faza, o.znak && o.rodzaj === "liga" ? o.znak : ""].filter(Boolean).join(" · ")}</Text>
@@ -163,7 +173,7 @@ export function PlanszaSkladowLigi({ s, m, o }: { s: StanGry; m: MeczLive; o: Op
   return (
     <View style={[{ borderRadius: 10, overflow: "hidden", marginTop: 8, borderWidth: 1, borderColor: P.linia }, tloFaktury(o, P.tlo, P.tlo2)]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: rgba("#000000", 0.28) }}>
-        {o.logo && <LogoLigi nazwa={o.logo.nazwa} poziom={o.logo.poziom} rozmiar={20} maxSzer={70} plakietka cien={false} />}
+        {(o.logo || o.logoObraz) && <LogoOprawy o={o} rozmiar={20} maxSzer={70} plakietka cien={false} />}
         <Text style={T(o, { color: P.akcent, fontSize: 12, flex: 1 })}>SKŁADY</Text>
         <Text style={T(o, { color: rgba("#ffffff", 0.8), fontSize: 9.5 })} numberOfLines={1}>{o.faza}</Text>
       </View>
@@ -199,7 +209,7 @@ export function PlanszaWynikuTV({ s, m, o, etap, wynik }: { s: StanGry; m: MeczL
     <Wejscie o={o} style={{ marginVertical: 8 }}>
       <View style={[{ borderRadius: 10, overflow: "hidden", borderWidth: 1, borderColor: P.linia }, tloFaktury(o, P.tlo, P.tlo2)]}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: rgba("#000000", 0.28) }}>
-          {o.logo && <LogoLigi nazwa={o.logo.nazwa} poziom={o.logo.poziom} rozmiar={20} maxSzer={70} plakietka cien={false} />}
+          {(o.logo || o.logoObraz) && <LogoOprawy o={o} rozmiar={20} maxSzer={70} plakietka cien={false} />}
           <Text style={T(o, { color: P.akcent, fontSize: 12, flex: 1 })}>{etap === "przerwa" ? "PRZERWA" : "KONIEC MECZU"}</Text>
           <Text style={T(o, { color: rgba("#ffffff", 0.8), fontSize: 9.5 })} numberOfLines={1}>{o.faza}</Text>
         </View>
@@ -223,7 +233,7 @@ export function TabelaNaZywoTV({ s, m, o, wynik, wierszy = 8 }: { s: StanGry; m:
   return (
     <View style={[{ borderRadius: 10, overflow: "hidden", marginVertical: 8, borderWidth: 1, borderColor: P.linia }, tloFaktury(o, P.tlo, P.tlo2)]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: rgba("#000000", 0.28) }}>
-        {o.logo && <LogoLigi nazwa={o.logo.nazwa} poziom={o.logo.poziom} rozmiar={18} maxSzer={60} plakietka cien={false} />}
+        {(o.logo || o.logoObraz) && <LogoOprawy o={o} rozmiar={18} maxSzer={60} plakietka cien={false} />}
         <Text style={T(o, { color: P.akcent, fontSize: 11.5, flex: 1 })}>TABELA NA ŻYWO</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}><View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: "#ff3b30" }} /><Text style={{ color: "#fff", fontSize: 8.5, fontWeight: "900" }}>LIVE</Text></View>
       </View>
@@ -249,7 +259,7 @@ export function PasekKolejkiTV({ s, m, o }: { s: StanGry; m: MeczLive; o: Oprawa
   const tekst = [p.teraz.length ? `${o.faza}: ${p.teraz.join("  ·  ")}` : "", p.poprzednia.length ? `POPRZEDNIA KOLEJKA: ${p.poprzednia.join("  ·  ")}` : "", p.lider ? `LIDER: ${p.lider}` : ""].filter(Boolean).join("     ▸     ");
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 20, flexDirection: "row", alignItems: "center", backgroundColor: rgba(P.tlo, 0.92), borderTopWidth: 2, borderTopColor: P.akcent, overflow: "hidden" }}>
-      <View style={{ paddingHorizontal: 5, height: "100%", justifyContent: "center", backgroundColor: P.tlo2, zIndex: 2 }}>{o.logo ? <LogoLigi nazwa={o.logo.nazwa} poziom={o.logo.poziom} rozmiar={13} maxSzer={50} plakietka cien={false} znak /> : null}</View>
+      <View style={{ paddingHorizontal: 5, height: "100%", justifyContent: "center", backgroundColor: P.tlo2, zIndex: 2 }}>{(o.logo || o.logoObraz) ? <LogoOprawy o={o} rozmiar={13} maxSzer={50} plakietka cien={false} znak /> : null}</View>
       <View style={{ flex: 1, overflow: "hidden" }}>
         <Animated.Text numberOfLines={1} style={[{ color: P.tekst, fontSize: 10, fontWeight: "800", fontFamily: CZCIONKA, width: 2400 }, { transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [380, -1600] }) }] }]}>{tekst}</Animated.Text>
       </View>
@@ -264,7 +274,7 @@ export function PrzerywnikPowtorki({ o }: { o: OprawaRozgrywek }) {
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: 8, left: 8, right: 8 }}>
       <Animated.View style={[{ flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, paddingHorizontal: 8, paddingVertical: 3, borderRadius: o.stylBelki.promien, borderLeftWidth: 3, borderLeftColor: P.akcent, opacity: a, transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [-40, 0] }) }] }, tloFaktury(o, P.tlo, P.tlo2)]}>
-        {o.logo && <LogoLigi nazwa={o.logo.nazwa} poziom={o.logo.poziom} rozmiar={16} maxSzer={56} plakietka cien={false} znak />}
+        {(o.logo || o.logoObraz) && <LogoOprawy o={o} rozmiar={16} maxSzer={56} plakietka cien={false} znak />}
         <Text style={T(o, { color: P.tekst, fontSize: 11 })}>⟲ POWTÓRKA</Text>
       </Animated.View>
     </View>

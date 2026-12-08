@@ -13,7 +13,7 @@ import { StrojSvg } from "../StrojSvg";
 import { K, st } from "../styl";
 
 /** Logo edycji (bez tła, wektor) w zadanej wysokości. */
-export function LogoEdycji({ o, wys = 64 }: { o: ObrazR | null | undefined; wys?: number }) {
+export function LogoEdycji({ o, wys = 64 }: { o: Pick<ObrazR, "uri" | "prop"> | null | undefined; wys?: number }) {
   if (!o) return null;
   return <Image source={{ uri: o.uri }} style={{ width: wys * o.prop, height: wys }} resizeMode="contain" accessibilityLabel="Logo rozgrywek" />;
 }
