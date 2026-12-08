@@ -2132,7 +2132,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         const baza = raz(), wyn: { nazwa: string; wywolania: number; trojkaty: number }[] = [{ nazwa: "CAŁOŚĆ", wywolania: baza.w, trojkaty: baza.t }];
         // grupy > 25% trójkątów rozbijane głębiej (do 3 poziomów: stadion → trybuny → sektory), nazwa ze ścieżką
         const zejdz = (rodzic: THREE.Object3D, sciezka: string, poziom: number) => { for (const o of rodzic.children) { if (!o.visible) continue; o.visible = false; const w = raz(); o.visible = true; const nazwa = `${sciezka}${o.name || (o as THREE.Mesh).geometry?.type || o.type}#${rodzic.children.indexOf(o)}`;
-          const dt = baza.t - w.t; if (baza.w - w.w > 0 || dt > 0) wyn.push({ nazwa, wywolania: baza.w - w.w, trojkaty: dt });
+          const im = o as THREE.InstancedMesh, mm = (o as THREE.Mesh).material as THREE.Material | undefined, gg = (o as THREE.Mesh).geometry;
+          const opis = [im.isInstancedMesh ? `inst×${im.count}` : "", mm?.type ?? "", gg ? `${gg.index ? gg.index.count / 3 : (gg.attributes.position?.count ?? 0) / 3}tr` : "", Object.keys(o.userData).slice(0, 3).join("/"), o.castShadow ? "cień" : ""].filter(Boolean).join(" ");
+          const dt = baza.t - w.t; if (baza.w - w.w > 0 || dt > 0) wyn.push({ nazwa: `${nazwa} [${opis}]`, wywolania: baza.w - w.w, trojkaty: dt });
           if (poziom < 3 && dt > baza.t * 0.25 && o.children.length) zejdz(o, nazwa + " › ", poziom + 1); } };
         zejdz(scena, "", 1);
         return wyn.sort((a, b) => b.trojkaty - a.trojkaty).slice(0, 40); },

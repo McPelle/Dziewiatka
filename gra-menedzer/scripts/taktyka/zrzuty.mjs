@@ -29,7 +29,9 @@ for (const [prof, o] of Object.entries(PROFILE)) {
   await p.goto(`http://localhost:${port}/`, { timeout: 120000 });
   for (let i = 0; i < 40; i++) { if (/Nowa kariera/.test((await p.textContent("body").catch(() => "")) || "")) break; await p.waitForTimeout(2000); }
   await klik("Nowa kariera"); if (!/Ekstraklasa|Liga/.test(LIGA)) await klik(WOJ, true);
-  await klik(LIGA); await klik(KLUB); await klik("Wybierz ›"); await p.waitForTimeout(6000); await klik("Pomiń samouczek");
+  await klik(LIGA); await klik(KLUB); await klik("Wybierz ›");
+  for (let i = 0; i < 12; i++) { await p.waitForTimeout(1500); if (/Pomiń samouczek/.test((await p.textContent("body").catch(() => "")) || "")) { await klik("Pomiń samouczek"); break; } }
+  await p.waitForTimeout(1500); if (/Pomiń samouczek/.test((await p.textContent("body").catch(() => "")) || "")) await klik("Pomiń samouczek");
   await klik("Skład", true); await p.waitForTimeout(1500);
   await zrzut("sklad");
   await klik("Taktyka", true); await p.waitForTimeout(1500);
