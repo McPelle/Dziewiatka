@@ -89,14 +89,14 @@ export const st = StyleSheet.create({
   wiersz: { flexDirection: "row", alignItems: "center" },
   przycisk: { backgroundColor: mv("--dz-akc", K.akcent), borderRadius: 14, paddingVertical: 15, alignItems: "center", marginHorizontal: 12, marginTop: 14, marginBottom: 4, ...cien, ...web({ backgroundImage: mv("--dz-btn", G.zloto), boxShadow: mv("--dz-btn-cien", cienPrzycisku), borderWidth: 1, borderColor: mv("--dz-btn-brzeg", "#b47a08") }) },
   przyciskTekst: { color: mv("--dz-akc-txt", K.naZlocie), fontSize: 16, fontWeight: "900", letterSpacing: 0.4, textAlign: "center", fontFamily: CZCIONKA, ...web({ textShadow: mv("--dz-btn-txt-cien", "0 1px 0 rgba(255,255,255,0.55)") }) },
-  przyciskMaly: { backgroundColor: K.karta2, borderRadius: 12, paddingVertical: 9, paddingHorizontal: 13, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", marginBottom: 3, ...web({ backgroundImage: G.szklo, boxShadow: cienMalego }) },
+  przyciskMaly: { backgroundColor: K.karta2, borderRadius: 12, minHeight: 44, justifyContent: "center", paddingVertical: 9, paddingHorizontal: 13, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", marginBottom: 3, ...web({ backgroundImage: G.szklo, boxShadow: cienMalego }) },
   przyciskMalyTekst: { color: K.tekst, fontSize: 14, fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 2px rgba(0,0,0,0.6)" }) },
   // duży przycisk drugorzędny (szkło zamiast złota) — używać zamiast nadpisywania backgroundColor na st.przycisk (na web gradient złota zostaje)
   przyciskDrugi: { backgroundColor: K.karta2, borderRadius: 14, paddingVertical: 14, alignItems: "center", justifyContent: "center", marginHorizontal: 12, marginTop: 14, marginBottom: 4, borderWidth: 1, borderColor: K.liniaMocna, ...web({ backgroundImage: G.szklo, boxShadow: cienMalego }) },
   przyciskDrugiTekst: { color: K.tekst, fontSize: 15, fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 2px rgba(0,0,0,0.6)" }) },
   // przycisk-ikona (−/+, « ‹ › », ✕) — cel dotyku min. 44×44
   przyciskIkona: { minWidth: 44, minHeight: 44, paddingVertical: 0, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
-  chip: { borderRadius: 18, minHeight: 40, justifyContent: "center", paddingVertical: 8, paddingHorizontal: 14, backgroundColor: K.karta2, marginRight: 8, marginBottom: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", ...web({ backgroundImage: G.szklo, boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)" }) },
+  chip: { borderRadius: 18, minHeight: 44, justifyContent: "center", paddingVertical: 8, paddingHorizontal: 14, backgroundColor: K.karta2, marginRight: 8, marginBottom: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", ...web({ backgroundImage: G.szklo, boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)" }) },
   chipTekstAktywny: { color: mv("--dz-akc-txt", K.naZlocie), fontWeight: "900" },
   chipAktywny: { backgroundColor: mv("--dz-akc", K.akcent), borderColor: mv("--dz-btn-brzeg", "#c48a0d"), ...web({ backgroundImage: mv("--dz-btn", G.zloto), boxShadow: mv("--dz-chip-cien", "0 2px 0 #9c6a07, 0 0 12px rgba(255,206,71,0.45), inset 0 1px 0 rgba(255,255,255,0.7)") }) },
   // okna wysuwane od dołu (arkusze 3D): przyciemnione, rozmyte tło + arkusz z gradientem, złotą krawędzią i cieniem

@@ -32,10 +32,10 @@ console.log("Android (Pixel 7): przycisk wstecz systemu");
   await p.goBack().catch(() => {}); await p.waitForTimeout(1500);
   ok(!(await naMenu(p)) && /Klub|FINANSE|Finanse/.test(await p.innerText("body")), "Tabela → wstecz → zakładka Klub (zostajemy w grze)");
   await p.getByText(/^Więcej$/).last().click(); await p.waitForTimeout(1000); await p.getByText(/^Mój klub$/).first().click(); await p.waitForTimeout(2500);
-  const okno = await p.evaluate(() => !!document.querySelector('[aria-modal="true"][role="dialog"]'));
+  const podstrona = async () => (await p.evaluate(() => !!document.querySelector('[aria-modal="true"][role="dialog"]'))) || (await p.getByText(/^Wstecz$/).first().isVisible().catch(() => false));
+  const przed = await podstrona();
   await p.goBack().catch(() => {}); await p.waitForTimeout(1500);
-  const oknoPo = await p.evaluate(() => !!document.querySelector('[aria-modal="true"][role="dialog"]'));
-  ok(!okno || !oknoPo, `okno „Mój klub” zamknięte przez wstecz (było: ${okno}, po: ${oknoPo})`);
+  ok(przed && !(await podstrona()), `„Mój klub” (podstrona/okno: ${przed}) zamknięty przez wstecz → lista Więcej`);
   await p.goBack().catch(() => {}); await p.waitForTimeout(1500); // Więcej → Klub
   await p.goBack().catch(() => {}); await p.waitForTimeout(2500); // Klub → menu główne
   ok(await naMenu(p), "Klub → wstecz → menu główne");
@@ -49,8 +49,9 @@ console.log("Komputer (1440×900): Esc, skróty, boczne menu");
   await p.keyboard.press("3"); await p.waitForTimeout(1200); ok((await aktywna(p)) === "Tabela", `klawisz 3 → Tabela (${await aktywna(p)})`);
   await p.keyboard.press("Escape"); await p.waitForTimeout(1200); ok((await aktywna(p)) === "Klub", `Esc → Klub (${await aktywna(p)})`);
   await p.keyboard.press("6"); await p.waitForTimeout(1000); await p.getByText(/^Mój klub$/).first().click(); await p.waitForTimeout(2500);
-  await p.keyboard.press("Escape"); await p.waitForTimeout(1200);
-  ok(!(await p.evaluate(() => !!document.querySelector('[aria-modal="true"][role="dialog"]'))), "Esc zamyka okno");
+  const otwarte = async () => (await p.evaluate(() => !!document.querySelector('[aria-modal="true"][role="dialog"]'))) || (await p.getByText(/^Wstecz$/).first().isVisible().catch(() => false));
+  const o1 = await otwarte(); await p.keyboard.press("Escape"); await p.waitForTimeout(1200);
+  ok(o1 && !(await otwarte()), "Esc zamyka podstronę „Mój klub”");
   const kursor = await p.evaluate(() => { const e = document.querySelector('[role="button"]'); return e ? getComputedStyle(e).cursor : null; }); ok(kursor === "pointer", `kursor nad przyciskiem: ${kursor}`);
   await ctx.close(); }
 await b.close(); srv.close();

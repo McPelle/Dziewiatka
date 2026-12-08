@@ -14,6 +14,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, StanGry } from "../../engine/types";
 import { swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
 import { zwolnijWidok } from "./sprzatanie";
+import { kompilujWTle } from "../stabilnosc/kompilacja";
 import { uruchomZwiedzanie, type ApiZwiedzania } from "./zwiedzanie";
 import { oznaczLampy } from "./zwiedzanie/pora";
 import { NakladkaZwiedzania, UjeciaZwiedzania } from "./zwiedzanie/PanelZwiedzania";
@@ -143,15 +144,15 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     let anulowano = false;
     etap.current = "kompilacja";
     const uruchom = () => { etap.current = "rysowanie"; if (anulowano) return; raf = requestAnimationFrame(petla); setTimeout(() => !anulowano && setWidoczny(true), 120); };
-    const r2 = renderer as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> };
-    { let ruszyl = false; const raz = () => { if (!ruszyl) { ruszyl = true; uruchom(); } };
-      setTimeout(raz, 2000); // iPhone: gdy kompilacja w tle się nie kończy — startujemy i tak (jak dawniej)
-      try { if (r2.compileAsync) r2.compileAsync(scena, cam).then(raz, raz); else raz(); } catch { raz(); } }
+    let tKompilacji: ReturnType<typeof setTimeout> | undefined;
+    { let ruszyl = false; const raz = () => { if (!ruszyl && !anulowano) { ruszyl = true; clearTimeout(tKompilacji); uruchom(); } };
+      tKompilacji = setTimeout(raz, 2000); // iPhone: gdy kompilacja w tle się nie kończy — startujemy i tak (jak dawniej)
+      kompilujWTle(renderer, scena, cam, () => anulowano).then(raz, raz); } // przerywana przy odmontowaniu (bez TypeError „isReady”)
     const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
     const ro = typeof ResizeObserver !== "undefined" && zw ? new ResizeObserver(() => resize()) : null; ro?.observe(el); // pełny ekran zwiedzania
     return () => {
-      anulowano = true; clearInterval(straznik); renderer.domElement.removeEventListener("webglcontextlost", strata);
+      anulowano = true; clearTimeout(tKompilacji); clearInterval(straznik); renderer.domElement.removeEventListener("webglcontextlost", strata);
       cancelAnimationFrame(raf); window.removeEventListener("resize", resize); window.removeEventListener("deviceorientation", orient);
       io?.disconnect(); ro?.disconnect();
       el.removeEventListener("pointerdown", dDol, true); window.removeEventListener("pointermove", dRuch, true); window.removeEventListener("pointerup", dGora, true); window.removeEventListener("pointercancel", dGora, true); du.zwolnij(); duch3d.current = null;

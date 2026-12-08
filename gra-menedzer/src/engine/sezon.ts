@@ -11,7 +11,8 @@ import { pilnujBramkarza, straznikPlanu, uzupelnijZPlanu } from "./poprawkiGracz
 import { nowaNazwaSponsora, rozliczRatySponsorow, wzbogacOferty, zaliczkaPrzyPodpisie, zapiszPremieCelu } from "./poprawkiGracza/sponsorzy";
 import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, tydzienListy2p, tydzienListy2q, tydzienListy2r, tydzienListy2s, tydzienListy2t, tydzienListy2u, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2, wybierzFuzje, polaczKluby } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
-import { aktualizujExtranet } from "./extranet";
+import { aktualizujExtranet, dataGry, nrDnia } from "./extranet";
+import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena"; // cennik transferów polskich lig (kadryLimity / kalibracja cen)
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { ogloszenieReorganizacji, zastosujReorganizacje } from "./reorganizacja";
 import { epokaPoSezonie, miejscowosciOkregu, migawkaEpoki, nadajTozsamosc, nazwaNowegoKlubu, skrotKlubu } from "./generatorEpoki";
@@ -379,6 +380,12 @@ export function ustalWlasciciela(s: StanGry, k: Klub): WlasnoscKlubu {
   return w;
 }
 
+/** Hak kalendarza przy zmianie klubu w trakcie sezonu (rejestruje go dzien.ts — bez cyklu importów): liga nowego klubu ma
+ *  własne daty kolejek (Ekstraklasa wznawia wiosnę wcześniej niż I liga, II liga później), a numer kolejki jest wspólny.
+ *  Bez wyrównania data „dziś” liczona z terminarza nowej ligi cofała się albo przeskakiwała tygodnie. */
+let hakKalendarzaZmianyKlubu: ((s: StanGry, nrDniaPrzed: number) => void) | null = null;
+export function ustawHakKalendarzaZmianyKlubu(f: (s: StanGry, nrDniaPrzed: number) => void) { hakKalendarzaZmianyKlubu = f; }
+
 export function rozpocznijKariere(s: StanGry, klubId: string) {
   for (const id of Object.keys(s.kluby)) unikalneNazwiska(s, id);
   s.startPoziom ??= s.kluby[klubId]?.poziom;
@@ -387,6 +394,8 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   // województwo klubów regionalnych z danych ścieżki (nazwy wsi powtarzają się w różnych województwach)
   { const wj = wojSciezki(s.sciezka ?? ""); if (wj) for (const l of s.ligi) if (l.poziom >= 5) for (const id of l.kluby) { const kk = s.kluby[id]; if (kk && !kk.woj) kk.woj = wj; } }
   const zmianaKlubu = s.mojKlub !== klubId;
+  // data „dziś” u poprzedniego klubu — nowy klub przejmujesz tego samego dnia (kalendarz nie cofa się i nie przeskakuje)
+  const nrDniaPrzed = zmianaKlubu && !poczatek && !s.okres && !s.koniecSezonu && s.mojKlub && s.kluby[s.mojKlub] ? nrDnia(dataGry(s)) : null;
   // Odchodząc z klubu zostawiasz jego akademię: juniorzy poprzedniego klubu nie są już prowadzeni przez grę (nie „zamarzają").
   if (zmianaKlubu && s.mojKlub && s.kluby[s.mojKlub]) { const stary = s.kluby[s.mojKlub]; for (const id of stary.juniorzy ?? []) delete s.zawodnicy[id]; stary.juniorzy = []; for (const id of stary.testowani ?? []) { const z = s.zawodnicy[id]; if (z) { z.test = undefined; if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id); } } stary.testowani = []; if (s.budowy?.length) { wiadomosc(s, `🏗 Budowy na stadionie ${dopKlubu(stary.nazwa)} prowadzi dalej tamtejszy zarząd — nie przechodzą z Tobą do nowego klubu.`); s.budowy = []; } }
   // SIL-014: przejęcie innego klubu w trakcie / po sezonie — europejskie puchary, droga w Pucharze Polski, kwalifikacja do STS PP,
@@ -443,6 +452,7 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   // start kariery: osoby wygenerowane przy starcie (akademie, puchary, sztab) w III lidze i niżej — bez imion i nazwisk prawdziwych osób
   if (poczatek && !(s.historia ?? []).length) odrealnijKluby(s, "start"); // tylko pierwszy start (nie zmiana klubu w trakcie kariery)
   straznikKarier(s); // ścieżki klubowe kadr dołożonych przy starcie kariery (generatorKarier/sciezka.ts)
+  if (nrDniaPrzed != null) hakKalendarzaZmianyKlubu?.(s, nrDniaPrzed); // wyrównanie kalendarza do terminarza ligi nowego klubu (dzien.ts)
 }
 
 /** Skład Twojego zespołu bez dostępnego bramkarza w kadrze: asystent powołuje zmiennika-bramkarza z innego zespołu klubu
@@ -1670,7 +1680,7 @@ function tydzien(s: StanGry) {
     const wystawieni = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => (z.wystawiony ?? 0) > 0 && !z.macierzysty);
     for (const z of wystawieni) {
       if (s.oferty.some((o) => o.zawodnikId === z.id)) continue; // już jest oferta — czeka na decyzję
-      const rynkowa = Math.max(1, wartosc(z));
+      const rynkowa = Math.max(1, wycenaTransferowa(s, z)); // rynekTransferowy/wycena: realna kwota wg szczebla
       const ask = z.wystawiony!;
       const stos = ask / rynkowa; // >1 = drożej niż rynek
       const baza = deadline ? 0.65 : 0.45;
@@ -1696,7 +1706,7 @@ function tydzien(s: StanGry) {
       const kupcy = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.poziom < moj.poziom && k.poziom >= moj.poziom - 3 && k.zawodnicy.length < 28);
       if (!kupcy.length) continue;
       const kupiec = wybierzWazone(kupcy, (k) => wagaBliskosci(s, moj, k) * (1 + k.renoma));
-      const baza = wartosc(z);
+      const baza = wycenaTransferowa(s, z) * popytKupca(kupiec.poziom, moj.poziom); // wycena wg szczebla sprzedawcy (talent ponad ligę — część ceny wyższej ligi) + dopłata klubu z wyższej ligi
       const kwota = Math.max(1000, Math.round((baza * los(0.8, 1.25)) / 100) * 100);
       if (kupiec.kasa < kwota) continue;
       s.oferty.push({ zawodnikId: z.id, klubId: kupiec.id, kwota });
@@ -1709,7 +1719,7 @@ function tydzien(s: StanGry) {
         const kupcy = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.poziom <= moj.poziom && k.poziom >= moj.poziom - 2);
         if (kupcy.length) {
           const kupiec = wybierzWazone(kupcy, (k) => wagaBliskosci(s, moj, k) * wieziRynkowe(moj.nazwa, k.nazwa));
-          const kwota = Math.round((wartosc(z) * los(0.7, 1.3) * (deadline ? 1.1 : 1)) / 100) * 100;
+          const kwota = Math.round((wycenaTransferowa(s, z) * los(0.7, 1.3) * (deadline ? 1.1 : 1)) / 100) * 100;
           if (kupiec.kasa > kwota) {
             s.oferty.push({ zawodnikId: z.id, klubId: kupiec.id, kwota });
             wiadomosc(s, `${deadline ? "⏳ Deadline day! " : ""}${kupiec.nazwa} (${zasiegOferty(s, moj, kupiec)}) oferuje ${zl(kwota)} za ${bierOsoby(z)}.`);
@@ -3803,7 +3813,7 @@ export function cenaKupna(s: StanGry, zawodnikId: string): number {
   const lata = latDoKonca(s, z);
   // ostatni rok umowy: latem (cały sezon przed nim) ~20% wartości, zimą ~10% — za darmo dopiero po wygaśnięciu (Bosman)
   const wsp = lata < 0 ? 0 : lata === 0 ? (s.kolejka >= Math.ceil(ileKolejek(s) / 2) ? 0.1 : 0.2) : lata === 1 ? 0.35 : lata === 2 ? 0.7 : lata === 3 ? 1.05 : 1.3;
-  return Math.round((wartosc(z) * wsp) / 100) * 100;
+  return Math.round((wycenaTransferowa(s, z) * wsp) / 100) * 100; // rynekTransferowy/wycena: cennik polskich lig
 }
 
 // ——— Okna transferowe ———
@@ -4062,7 +4072,7 @@ export function rynek(s: StanGry) {
 /** Opłata za wypożyczenie zawodnika (zł) — tanio, zależnie od wartości; amatorzy za darmo. */
 export function oplataWypozyczenia(s: StanGry, z: Zawodnik): number {
   if (z.kontraktTyp === "amator") return 0;
-  return Math.round((wartosc(z) * 0.1) / 100) * 100;
+  return Math.round((wycenaTransferowa(s, z) * 0.1) / 100) * 100;
 }
 
 /** Zawodnicy do wypożyczenia od innych klubów (młodzi/rezerwowi, nie kluczowi). */
@@ -4278,7 +4288,7 @@ export function cenaWywolawcza(s: StanGry, zawodnikId: string): number {
 function wartoscOfertyDlaKlubu(s: StanGry, z: Zawodnik, o: OfertaTransferu): number {
   const raty = Math.max(1, o.ratySezony ?? 1);
   const dyskonto = 1 - 0.035 * (raty - 1); // im dłużej na raty, tym mniej atrakcyjne „na teraz"
-  const sellon = (o.odsprzedazProc ?? 0) > 0 ? (o.odsprzedazProc! / 100) * wartosc(z) * 0.45 : 0;
+  const sellon = (o.odsprzedazProc ?? 0) > 0 ? (o.odsprzedazProc! / 100) * wycenaTransferowa(s, z) * 0.6 : 0;
   return Math.round(o.kwota * dyskonto + sellon);
 }
 
@@ -4394,7 +4404,7 @@ export function wyplacOdsprzedaz(s: StanGry, z: Zawodnik, cena: number, sprzedaj
 /** Sugerowana kwota wywoławcza przy wystawianiu własnego zawodnika na sprzedaż (≈ wartość rynkowa). */
 export function sugerowanaCenaSprzedazy(s: StanGry, zawodnikId: string): number {
   const z = s.zawodnicy[zawodnikId];
-  const w = wartosc(z);
+  const w = wycenaTransferowa(s, z);
   return w >= 20000 ? Math.round(w / 10000) * 10000 : Math.max(200, Math.round(w / 100) * 100);
 }
 

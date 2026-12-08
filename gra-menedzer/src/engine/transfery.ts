@@ -8,7 +8,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 // z zawodnikiem, któremu wygasa kontrakt (wolny transfer latem), wypożyczenia z opcją / obowiązkiem wykupu, obserwowani.
 import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
 import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
-import { koniecUmowy, przejscieDoKlubu, wartosc } from "./swiat";
+import { koniecUmowy, przejscieDoKlubu } from "./swiat";
 import { zmienTypOstatniego } from "./rejestrTransferow";
 import { wiekMinimalny } from "./skauting";
 import { typLigi } from "./regulyZpn";
@@ -18,6 +18,7 @@ import { ryzykoMedyczne } from "./rynekTransferowy/przepisy";
 import { UDZIAL_ROLI, umowaZaMeczDostepna, ustawUmoweZaMecz } from "./lista2Reszta/zaMecz";
 import { korektaOceny, nastawienieDoRozmow, poPrzedluzeniu, reakcjaNaPropozycje } from "./poprawkiGracza/przedluzenie";
 import { czTer } from "./audyt2026/rodzaj";
+import { klauzulaKwota } from "./rynekTransferowy/wycena";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
 export type Rola = "kluczowy" | "rotacja" | "rezerwowy" | "perspektywa";
@@ -66,7 +67,7 @@ export function zadaniaKontraktowe(s: StanGry, z: Zawodnik): WarunkiKontraktu {
     pensja, lata: z.wiek < 18 ? 3 : z.wiek >= 31 ? 2 : z.wiek <= 22 ? 4 : 3, premia: moj.poziom <= 5 ? Math.round(premiaPodpisu(pensja) / 100) * 100 : 0,
     bonusGol: moj.poziom <= 4 && (z.poz === "NAP" || z.poz === "POM") ? Math.round(pensja * 0.4 / 50) * 50 : 0,
     bonusMecz: moj.poziom <= 6 ? Math.round(pensja * 0.15 / 10) * 10 : 0,
-    klauzula: z.umiej >= 60 && moj.poziom <= 3 ? Math.round(wartosc(z) * 2.5 / 10000) * 10000 : 0, rola,
+    klauzula: z.umiej >= 60 && moj.poziom <= 2 ? klauzulaKwota(s, z, moj.poziom) : 0, // rynekTransferowy/wycena rola,
   };
 }
 

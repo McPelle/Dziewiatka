@@ -114,15 +114,15 @@ export function planOsrodka(s: Pick<StanGry, "mojKlub" | "sezon"> & Partial<Pick
   } else {
     // ——— od okręgówki wzwyż: siatka boisk wzdłuż alei z budynkami ———
     const glowneRodz: Nawierzchnia = sz === "elita" ? "hybrydowa" : b >= 1 ? "naturalna" : "wytarta";
-    boiska.push({ id: "A", nazwa: sz === "elita" ? "Boisko nr 1 — hybryda z podgrzewaniem" : "Główne boisko treningowe", rodzaj: glowneRodz, dl: 105, sz: 68, x: -64, z: -42, swiatla: b >= 2, pilkochwyty: b >= 1, ogrodzone: b >= 1, podgrzewane: sz === "elita", bramki: "pelne", siatki: true, certyfikat: undefined });
+    boiska.push({ id: "A", nazwa: sz === "elita" ? "Boisko nr 1 — hybryda z podgrzewaniem" : "Główne boisko treningowe", rodzaj: glowneRodz, dl: 105, sz: 68, x: -70, z: -42, swiatla: b >= 2, pilkochwyty: b >= 1, ogrodzone: b >= 1, podgrzewane: sz === "elita", bramki: "pelne", siatki: true, certyfikat: undefined });
     const sztuczne = b >= 2 || sz === "centralny";
-    if (sztuczne) boiska.push({ id: "B", nazwa: "Boisko ze sztuczną nawierzchnią", rodzaj: "sztuczna", dl: 105, sz: 68, x: 64, z: -42, swiatla: b >= 3 || p <= 3, pilkochwyty: true, ogrodzone: true, linieMalych: true, bramki: "pelne", siatki: true, certyfikat: p <= 2 ? "FIFA Quality Pro" : "FIFA Quality", hala: b >= 5 });
-    if (b >= 4) boiska.push({ id: "C", nazwa: sz === "elita" ? "Boisko nr 3 — trawa naturalna (pierwsza drużyna)" : "Drugie boisko z naturalną trawą", rodzaj: "naturalna", dl: 105, sz: 68, x: -64, z: 44, swiatla: b >= 5, pilkochwyty: true, ogrodzone: true, bramki: "pelne", siatki: true });
-    if (a >= 2) boiska.push({ id: "D", nazwa: "Boisko akademii (9-osobowe)", rodzaj: a >= 4 ? "sztuczna" : "naturalna", dl: 68, sz: 50, x: 56, z: 40, swiatla: a >= 4, pilkochwyty: a >= 3, ogrodzone: true, bramki: "juniorskie", siatki: true, akademia: true });
-    if (b >= 3) boiska.push({ id: "E", nazwa: "Boisko do małych gier i bramkarzy", rodzaj: "sztuczna", dl: 40, sz: 30, x: 112, z: 40, swiatla: true, pilkochwyty: true, ogrodzone: true, bramki: "male", siatki: true, linieMalych: true });
-    if (a >= 5) boiska.push({ id: "F", nazwa: "Orlik akademii", rodzaj: "sztuczna", dl: 62, sz: 30, x: 104, z: 92, swiatla: true, pilkochwyty: true, ogrodzone: true, bramki: "juniorskie", siatki: true, akademia: true });
+    if (sztuczne) boiska.push({ id: "B", nazwa: "Boisko ze sztuczną nawierzchnią", rodzaj: "sztuczna", dl: 105, sz: 68, x: 70, z: -42, swiatla: b >= 3 || p <= 3, pilkochwyty: true, ogrodzone: true, linieMalych: true, bramki: "pelne", siatki: true, certyfikat: p <= 2 ? "FIFA Quality Pro" : "FIFA Quality", hala: b >= 5 });
+    if (b >= 4) boiska.push({ id: "C", nazwa: sz === "elita" ? "Boisko nr 3 — trawa naturalna (pierwsza drużyna)" : "Drugie boisko z naturalną trawą", rodzaj: "naturalna", dl: 105, sz: 68, x: -70, z: 44, swiatla: b >= 5, pilkochwyty: true, ogrodzone: true, bramki: "pelne", siatki: true });
+    if (a >= 2) boiska.push({ id: "D", nazwa: "Boisko akademii (9-osobowe)", rodzaj: a >= 4 ? "sztuczna" : "naturalna", dl: 68, sz: 50, x: 60, z: 44, swiatla: a >= 4, pilkochwyty: a >= 3, ogrodzone: true, bramki: "juniorskie", siatki: true, akademia: true });
+    if (b >= 3) boiska.push({ id: "E", nazwa: "Boisko do małych gier i bramkarzy", rodzaj: "sztuczna", dl: 40, sz: 30, x: 120, z: 44, swiatla: true, pilkochwyty: true, ogrodzone: true, bramki: "male", siatki: true, linieMalych: true });
+    if (a >= 5) boiska.push({ id: "F", nazwa: "Orlik akademii", rodzaj: "sztuczna", dl: 62, sz: 30, x: 108, z: 100, swiatla: true, pilkochwyty: true, ogrodzone: true, bramki: "juniorskie", siatki: true, akademia: true });
     if (budowa) { // projekt bazy w toku: kolejny element powstaje na placu budowy
-      const nast = [[-64, -42, 112, 76, "modernizacja głównego boiska (drenaż, ogrodzenie)"], [64, -42, 110, 74, "boisko ze sztuczną nawierzchnią"], [0, -18, 20, 26, "siłownia i boisko do małych gier"], [-64, 44, 110, 74, "drugie boisko naturalne i centrum treningowe"], [64, -42, 112, 76, "hala pneumatyczna i odnowa"]] as const;
+      const nast = [[-70, -42, 112, 76, "modernizacja głównego boiska (drenaż, ogrodzenie)"], [70, -42, 110, 74, "boisko ze sztuczną nawierzchnią"], [0, -18, 20, 26, "siłownia i boisko do małych gier"], [-70, 44, 110, 74, "drugie boisko naturalne i centrum treningowe"], [70, -42, 112, 76, "hala pneumatyczna i odnowa"]] as const;
       const [x, z, w, d, co] = nast[Math.min(4, b)];
       for (const bo of boiska) if (Math.abs(bo.x - x) < 2 && Math.abs(bo.z - z) < 2) bo.wBudowie = true;
       bud = { x, z, w, d, co };
@@ -134,12 +134,11 @@ export function planOsrodka(s: Pick<StanGry, "mojKlub" | "sezon"> & Partial<Pick
     else if (b >= 2) budynki.push({ rodzaj: "klubowy", nazwa: "Budynek klubowy (szatnie, magazyn, gabinet fizjoterapii)", x: 0, z: -58, w: 18, d: 11, h: 6.6, pietra: 2, herb: true });
     else budynki.push({ rodzaj: "szatnia", nazwa: "Parterowy budynek szatni", x: 0, z: -58, w: 14, d: 9, h: 3.6, pietra: 1 });
     if (b >= 3) budynki.push({ rodzaj: "silownia", nazwa: "Siłownia i sala motoryczna", x: 0, z: -18, w: 16, d: 22, h: 6, pietra: 1, przeszklony: true });
-    if (sz === "elita" || b >= 5) budynki.push({ rodzaj: "odnowa", nazwa: "Odnowa biologiczna (basen, krioterapia)", x: -20, z: -18, w: 12, d: 16, h: 5, pietra: 1, przeszklony: true });
+    if (sz === "elita" || b >= 5) budynki.push({ rodzaj: "odnowa", nazwa: "Odnowa biologiczna (basen, krioterapia)", x: 0, z: 6, w: 12, d: 16, h: 5, pietra: 1, przeszklony: true });
     if (a >= 3) budynki.push({ rodzaj: "internat", nazwa: "Internat akademii", x: 0, z: 30, w: 16, d: 12, h: 9, pietra: 3 });
-    budynki.push({ rodzaj: "magazyn", nazwa: "Magazyn sprzętu i garaż kosiarek", x: 22, z: -66, w: 10, d: 6, h: 3.4, pietra: 1 });
-    if (b >= 1 && p <= 6) budynki.push({ rodzaj: "trybunka", nazwa: "Trybunka dla rodziców i skautów", x: -64, z: -80, w: 30, d: 4, h: 1.8, pietra: 1 });
-    if (b >= 3 || p <= 2) budynki.push({ rodzaj: "wieza", nazwa: "Wieża z kamerą do nagrywania treningów", x: -64, z: -82.5, w: 2.4, d: 2.4, h: 9, pietra: 1 });
-    if (sz === "elita" || b >= 4) budynki.push({ rodzaj: "portiernia", nazwa: "Portiernia ze szlabanem", x: 8, z: -96, w: 4, d: 3, h: 3, pietra: 1 });
+    budynki.push({ rodzaj: "magazyn", nazwa: "Magazyn sprzętu i garaż kosiarek", x: 0, z: -73, w: 10, d: 6, h: 3.4, pietra: 1 });
+    if (b >= 1 && p <= 6) budynki.push({ rodzaj: "trybunka", nazwa: "Trybunka dla rodziców i skautów", x: -70, z: -80, w: 30, d: 4, h: 1.8, pietra: 1 });
+    if (b >= 3 || p <= 2) budynki.push({ rodzaj: "wieza", nazwa: "Wieża z kamerą do nagrywania treningów", x: -70, z: -84.5, w: 2.4, d: 2.4, h: 9, pietra: 1 });
     // legenda: co jest i co przybędzie
     legenda.push(
       { nazwa: boiska[0].nazwa + (boiska[0].swiatla ? " + oświetlenie" : ""), jest: true },
@@ -175,8 +174,11 @@ export function planOsrodka(s: Pick<StanGry, "mojKlub" | "sezon"> & Partial<Pick
   const zakres = boiska.reduce<[number, number, number, number]>((z, x) => [Math.min(z[0], x.x - x.dl / 2 - 8), Math.min(z[1], x.z - x.sz / 2 - 8), Math.max(z[2], x.x + x.dl / 2 + 8), Math.max(z[3], x.z + x.sz / 2 + 8)], [-30, -70, 30, 40]);
   const parking: PlanOsrodka["parking"] = wies
     ? { x: 24, z: -46, w: 26, d: 12, miejsc, auta: 3 + Math.floor(r() * 5), nawierzchnia: r() < 0.5 ? "trawa" : "szuter" }
-    : { x: 34, z: -84, w: Math.max(30, Math.ceil(miejsc / 2) * 2.6 + 6), d: 16, miejsc, auta: Math.round(miejsc * (0.45 + r() * 0.35)), nawierzchnia: b >= 3 ? "asfalt" : b >= 1 ? "kostka" : "szuter", bus: b >= 2 || p <= 4 };
+    : { x: 30, z: -100, w: Math.min(100, Math.max(30, Math.ceil(miejsc / 2) * 2.6 + 6)), d: 16, miejsc, auta: Math.round(miejsc * (0.45 + r() * 0.35)), nawierzchnia: b >= 3 ? "asfalt" : b >= 1 ? "kostka" : "szuter", bus: b >= 2 || p <= 4 };
+  parking.auta = Math.min(parking.auta, 2 * Math.floor((parking.w - 6) / 2.6));
   zakres[1] = Math.min(zakres[1], parking.z - parking.d / 2 - 6);
+  for (const bu of budynki) { zakres[0] = Math.min(zakres[0], bu.x - bu.w / 2 - 4); zakres[1] = Math.min(zakres[1], bu.z - bu.d / 2 - 4); zakres[2] = Math.max(zakres[2], bu.x + bu.w / 2 + 4); zakres[3] = Math.max(zakres[3], bu.z + bu.d / 2 + 4); }
+  if (!wies && (sz === "elita" || b >= 4)) budynki.push({ rodzaj: "portiernia", nazwa: "Portiernia ze szlabanem", x: 9, z: zakres[1] - 4, w: 4, d: 3, h: 3, pietra: 1 }); // przy bramie wjazdowej (ogrodzenie 10 m za zakresem)
   const ogrodzenie: Ogrodzenie = wies ? (r() < 0.5 ? "siatkaNiska" : "brak") : p <= 2 ? "panele+oslony" : b >= 3 ? "panele" : b >= 1 ? "siatka" : "siatkaNiska";
   const otoczenie: PlanOsrodka["otoczenie"] = wies ? "wies" : p <= 3 ? "miasto" : "miasteczko";
   ciek.push(`Na dziś: ${sesja}.`);

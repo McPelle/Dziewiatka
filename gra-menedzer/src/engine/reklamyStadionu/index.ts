@@ -48,7 +48,7 @@ export function planReklamStadionu(s: Pick<StanGry, "ligi" | "kluby" | "sezon" |
   const gdzie = (e: Ekspozycja) => [e.miejsce, ...e.dodatkowe];
   const nosniki: NosnikReklamy[] = [], bandy: string[] = [], bez: string[] = [];
   const naming = eksp.find((e) => gdzie(e).includes("naming") && e.typ === "stadionowy");
-  if (naming) { nosniki.push({ rodzaj: klub.pojemnosc >= 3000 ? "dach" : "elewacja", sponsor: naming.napis, typ: naming.typ }); nosniki.push({ rodzaj: "pylon", sponsor: naming.napis, typ: naming.typ }); }
+  if (naming) { nosniki.push({ rodzaj: klub.pojemnosc >= 3000 ? "dach" : "elewacja", sponsor: naming.napis, typ: naming.typ }); if (klub.poziom <= 5 || klub.pojemnosc >= 3000) nosniki.push({ rodzaj: "pylon", sponsor: naming.napis, typ: naming.typ }); } // niżej: sama tablica z nazwą obiektu na budynku
   for (const e of eksp.filter((x) => gdzie(x).includes("trybuna")).slice(0, 1)) nosniki.push({ rodzaj: "trybuna", sponsor: e.napis, typ: e.typ });
   const tablica = eksp.find((e) => gdzie(e).includes("tablica")); if (tablica) nosniki.push({ rodzaj: "telebim", sponsor: tablica.napis, typ: tablica.typ });
   const glowny = eksp.find((e) => e.typ === "glowny"); if (glowny && klub.poziom <= 3 && !czysty) nosniki.push({ rodzaj: "mata", sponsor: glowny.napis, typ: glowny.typ });

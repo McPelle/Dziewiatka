@@ -88,12 +88,16 @@ odpowiedź, reakcja sali, unik). Wypowiedzi przez prawdziwy `mow()` — usta pos
 * `src/ui/ds/naglowki.tsx` — **wspólny renderer nagłówków** `BelkaEkranu` (ekrany poza karierą: Nowa kariera, Wczytaj grę,
   Szybki mecz, Wyzwania): szalik barw, złota linia, tarcza gry/herb, nadtytuł-marka, tytuł `TYP.h2`, ikona wektorowa,
   „Wstecz” 44 px, `env(safe-area-inset-top)`. Nowy ekran pełnej strony → `BelkaEkranu` zamiast własnego paska.
+  `BelkaEkranu wewnatrz barwy={paletaKlubu(…)}` — ekrany „Więcej” w karierze (herb, barwy klubu). `NaglowekArkusza` — nagłówek
+  okien wysuwanych (uchwyt, ikona w kafelku, nadtytuł-klub, tytuł, ✕ 44 px): Finanse, Sztab, Akademia, Trening, Dziennik.
+  Kurtyna: `motyw.obraz` (adres herbu) jest wczytywany i dekodowany przed startem (maks. 350 ms) — herb widać od pierwszej klatki.
 
 Generatory:
 
 | polecenie | co robi |
 |---|---|
 | `node scripts/studio-grafiki/generatory/przejscia.mjs <wy> [--katalog <build>] [--profil iphone\|android\|oba] [--tlo-2d] [--cpu 4] [--ogranicz-ruch] [--wolniej 3]` | nagrywa prawdziwe klatki (CDP screencast) przejść: menu→Wczytaj, menu→Nowa kariera, wybór klubu→kariera, zakładka, kariera→Menu, Kontynuuj → taśmy `<profil>_<scena>_tasma.png` z czasem klatek + płynność rAF (`przejscia.json`, `index.html`) |
+| `node scripts/studio-grafiki/generatory/ekranyKariery.mjs <wy> [--katalog <build>] [--profil …] [--wiecej "Finanse,Sztab"]` | start kariery bez samouczka → sześć zakładek i wybrane ekrany „Więcej” (stałe nazwy do porównań przed/po) |
 | `node scripts/studio-grafiki/generatory/ekranyMenu.mjs <wy> [--katalog <build>]` | zrzuty ekranów wychodzących z menu (iPhone + Pixel 7, DPR 2) po zakończeniu kurtyny — para przed/po przez `porownanie.mjs` |
 
 Uwaga: wszystkie narzędzia studia biorą wolny port od systemu (`--bind 127.0.0.1`) — losowy port 8xxx trafiał w serwery

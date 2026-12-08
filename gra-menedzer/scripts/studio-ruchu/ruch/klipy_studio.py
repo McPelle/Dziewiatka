@@ -6,6 +6,7 @@ from retarget import KlipMocap
 from pozy_pilkarz import katalog_pilkarz
 from pozy_bramkarz import katalog_bramkarz
 from pozy_sedzia import katalog_sedzia_lawka
+from pozy_aaa import katalog_aaa  # #56: wślizgi, ślizg na kolanach, bramkarz 1 na 1
 
 
 def katalog(styl, nazwa_stylu):
@@ -36,6 +37,7 @@ def katalog(styl, nazwa_stylu):
     K += katalog_pilkarz(styl, sfx)
     K += katalog_bramkarz(styl, sfx)
     K += katalog_sedzia_lawka(styl, sfx)
+    K += katalog_aaa(styl, sfx)
     for k in K:
         if not hasattr(k, 'v_proj'): k.v_proj = 0.0
     return K

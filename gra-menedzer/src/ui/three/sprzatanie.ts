@@ -3,6 +3,7 @@
 // albo karta przeładowuje się sama. Zasoby współdzielone (model piłkarza, materiał kibiców) można zwalniać bez obaw:
 // dispose() zwalnia tylko bufory w GPU, a obiekty three.js wgrają się ponownie przy następnym użyciu.
 import * as THREE from "three";
+import "../stabilnosc/kompilacja"; // bezpieczne compileAsync we wszystkich scenach (bez wiecznej pętli i TypeError „isReady” po odmontowaniu)
 
 function zwolnijMaterial(m: THREE.Material, tex: Set<THREE.Texture>) {
   for (const v of Object.values(m as unknown as Record<string, unknown>)) if (v && (v as THREE.Texture).isTexture) tex.add(v as THREE.Texture);

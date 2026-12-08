@@ -14,6 +14,7 @@ import B_1 from "../../../assets/budowa-realna/i-liga.json";
 import B_2 from "../../../assets/budowa-realna/ii-liga.json";
 import B_T from "../../../assets/budowa-realna/trenerzy.json";
 import { TRENERZY } from "../../data/trenerzy";
+import { KADROWICZE_REALNI } from "../generatorReprezentacji/kadrowiczeRealne"; // #52: kadry Polski (A, U-21…U-17) — mały moduł danych, bez cykli
 
 /** Klucz porównania osoby: małe litery, NFC, pojedyncze spacje. */
 export const kluczOsoby = (imie: string | undefined, nazwisko: string | undefined) =>
@@ -34,6 +35,7 @@ export function realneOsoby(): Set<string> {
   // klucze „Imię Nazwisko|DD.MM.RRRR”
   for (const rek of [KARIERY, KADRY, B_E, B_1, B_2, B_T] as unknown[]) for (const k of Object.keys(rek as object)) z.add(kluczOsoby(k.split("|")[0], ""));
   for (const t of Object.values(TRENERZY)) z.add(kluczOsoby(t.imie, t.nazwisko));
+  for (const k of KADROWICZE_REALNI) z.add(kluczOsoby(k[0], "")); // kadrowicze (np. „Piotr Zieliński”) — wcześniej poza indeksem: generowany III-ligowiec nosił imię i nazwisko gwiazdy kadry (i jej cechy twarzy)
   z.delete("");
   _zbior = z;
   return z;
@@ -49,6 +51,7 @@ export function realneWyzsze(): Set<string> {
     for (const w of Array.isArray(lista) ? lista : []) if (Array.isArray(w) && typeof w[0] === "string" && typeof w[1] === "string") z.add(kluczOsoby(w[0], w[1]));
   for (const rek of [KARIERY, KADRY, B_E, B_1, B_2, B_T] as unknown[]) for (const k of Object.keys(rek as object)) z.add(kluczOsoby(k.split("|")[0], ""));
   for (const t of Object.values(TRENERZY)) z.add(kluczOsoby(t.imie, t.nazwisko));
+  for (const k of KADROWICZE_REALNI) z.add(kluczOsoby(k[0], "")); // jak w realneOsoby — kadrowicze to NIE „dane niższych lig” (migracja ich nie rusza)
   z.delete("");
   _wyzsze = z;
   return z;

@@ -15,7 +15,7 @@ const KLUB = arg("--klub", "Jagiellonia Białystok"), LIGA = arg("--liga", "PKO 
 if (!KAT || !WY) { console.error("użycie: zrzuty.mjs <katalog_buildu> <wyjście>"); process.exit(2); }
 fs.mkdirSync(WY, { recursive: true });
 const port = 9300 + Math.floor(Math.random() * 200);
-const serwer = spawn("python3", ["-m", "http.server", String(port)], { cwd: KAT, stdio: "ignore" }); await new Promise((r) => setTimeout(r, 1200));
+const serwer = spawn("python3", ["-m", "http.server", String(port)], { cwd: KAT, stdio: "ignore" }); await new Promise((r) => setTimeout(r, 3500));
 const PROFILE = { iphone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" } };
 if (process.argv.includes("--android")) PROFILE.android = { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" };
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -31,7 +31,7 @@ for (const [prof, o] of Object.entries(PROFILE)) {
   };
   let nr = 0; const zrzut = async (n) => { const f = path.join(WY, `${prof}_${String(++nr).padStart(2, "0")}_${n}.png`); await p.screenshot({ path: f }); return f; };
   const przewin = (y) => p.evaluate((y) => { const s = [...document.querySelectorAll("div")].filter((e) => { const c = getComputedStyle(e); return (c.overflowY === "auto" || c.overflowY === "scroll") && e.scrollHeight > e.clientHeight + 40 && e.clientHeight > 300; }).sort((a, b) => b.clientHeight - a.clientHeight)[0]; if (!s) return -1; s.scrollTop = y; return s.scrollHeight; }, y);
-  await p.goto(`http://localhost:${port}/`, { timeout: 120000 });
+  await p.goto(`http://localhost:${port}/`, { timeout: 240000, waitUntil: "domcontentloaded" });
   for (let i = 0; i < 40; i++) { if (/Nowa kariera/.test((await p.textContent("body").catch(() => "")) || "")) break; await p.waitForTimeout(2000); }
   await klik("Nowa kariera"); if (!/Ekstraklasa|Liga/.test(LIGA)) await klik(WOJ, true);
   await klik(LIGA); await klik(KLUB); await klik("Wybierz ›");

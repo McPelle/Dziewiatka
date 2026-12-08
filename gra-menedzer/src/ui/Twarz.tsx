@@ -10,7 +10,7 @@ import { dnaTwarzy, zapamietajOsobe } from "./three/twarzParametry";
 import { idPortretuPuli } from "./portretPuli";
 import { dnaOsoby, type RolaOsoby } from "../engine/dna";
 import { udzialCiemnejKarnacji } from "../engine/karnacja";
-import { indeksSkoryOsoby } from "./karnacjaPortretu";
+import { cechyWektoroweOsoby, indeksSkoryOsoby } from "./karnacjaPortretu";
 import { obrazPortretu, sluchajWizerunkow, wersjaWizerunkow } from "./wizerunek"; // generator wizerunku: zdjęcie gracza (trener, własni zawodnicy) wszędzie
 export { dnaOsoby } from "../engine/dna";
 
@@ -158,17 +158,19 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
 
   const c = { ...domyslneCechy(seed || "?", kraj), ...(cechy ?? {}) };
   if (cechy?.skora == null) c.skora = indeksSkoryOsoby(osoba); // ta sama karnacja co portret 3D (DNA + kraj + pochodzenie)
+  // #52: włosy, fryzura, łysienie, zarost i oczy z tych samych parametrów co portret 3D i model 3D (poza twarzą z kreatora)
+  const w3 = cechy?.wektor ? null : cechyWektoroweOsoby(osoba);
   const skora = SKORY[Math.abs(Math.floor(c.skora || 0)) % SKORY.length];
   const cien = mix(skora, "#3a2418", 0.32), swiatlo = mix(skora, "#ffffff", 0.22), rumieniec = mix(skora, "#c4574a", 0.18);
-  let wlosy = WLOSY[Math.abs(Math.floor(c.wlosy || 0)) % WLOSY.length];
-  if (lata >= 50) wlosy = mix(wlosy, "#b9b6b2", 0.75); else if (lata >= 40) wlosy = mix(wlosy, "#9d9a96", 0.35);
-  const styl = Math.abs(Math.floor(c.stylWlosow || 0)) % 8;
+  let wlosy = w3 ? w3.wlosy : WLOSY[Math.abs(Math.floor(c.wlosy || 0)) % WLOSY.length];
+  if (!w3) { if (lata >= 50) wlosy = mix(wlosy, "#b9b6b2", 0.75); else if (lata >= 40) wlosy = mix(wlosy, "#9d9a96", 0.35); }
+  const styl = w3 ? w3.styl : Math.abs(Math.floor(c.stylWlosow || 0)) % 8;
   const portret = pulaOk ? uriPuli : null; // niewczytany obraz puli → twarz wektorowa (nigdy pusty medalion)
   // wiek zmienia twarz: junior — bez zarostu, krąglejsza twarz; z wiekiem mocniejsza szczęka, zmarszczki, siwizna, łysienie
-  const zarost = lata < 18 ? 0 : lata < 20 ? Math.min(1, (c.zarost || 0) % 4) : (c.zarost || 0) % 4;
-  const lysienie = (lata >= 38 && (h >>> 13) % 3 === 0) || (lata >= 52 && (h >>> 13) % 3 === 1);
-  if (lata >= 58) wlosy = mix(wlosy, "#e2e0dc", 0.6);
-  const oko = OCZY[(c.skora || 0) >= 4 ? (h >>> 5) % 2 : (h >>> 5) % OCZY.length];
+  const zarost = w3 ? w3.zarost : lata < 18 ? 0 : lata < 20 ? Math.min(1, (c.zarost || 0) % 4) : (c.zarost || 0) % 4;
+  const lysienie = w3 ? w3.lysienie : (lata >= 38 && (h >>> 13) % 3 === 0) || (lata >= 52 && (h >>> 13) % 3 === 1);
+  if (!w3 && lata >= 58) wlosy = mix(wlosy, "#e2e0dc", 0.6);
+  const oko = w3 ? w3.oczy : OCZY[(c.skora || 0) >= 4 ? (h >>> 5) % 2 : (h >>> 5) % OCZY.length];
   const id = `t${h % 100000}`;
   // proporcje (siatka 100×100)
   const mlody = lata <= 19, dojrz = Math.max(0, Math.min(1, (lata - 18) / 14));

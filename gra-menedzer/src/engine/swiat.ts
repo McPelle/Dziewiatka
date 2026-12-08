@@ -121,6 +121,7 @@ import { KASA_START, PENSJA_BAZA } from "./generatorFinansow/stawki";
 import { WOJ_GEN } from "../data/wojewodztwaGen";
 import { ciekawostkaPowrotu, wiadomoscKoszulki, wybierzNumer, zapamietajNumer } from "./koszulkaTransferu";
 import { imieINazwisko } from "./odmiana";
+import { klauzulaOdstepnego } from "./rynekTransferowy/wycena"; // klauzule odstępnego wg realiów szczebla
 // Premia za awans DO poziomu (indeks 0 = awans do Ekstraklasy).
 export const PREMIA_AWANS = [4_000_000, 1_000_000, 250_000, 60_000, 20_000, 8_000, 3_000, 1_000, 800, 600, 0, 0];
 
@@ -225,8 +226,8 @@ export function nowyZawodnik(s: StanGry, poziom: number, poz: Pozycja, opcje: { 
   };
   z.cechy = losujCechy(poz, wiek, z.umiej, z.potencjal, atrybuty.prz);
   z.pensja = pensjaDla(z.umiej, poziom);
-  // Klauzula wykupu: tylko zawodowcy (poziom 1–3), ok. 45% z nich; 1,5–2,8× wartości rynkowej.
-  if (poziom <= 3 && szansa(0.45)) z.klauzula = Math.max(10000, Math.round((wartosc(z) * los(1.5, 2.8)) / 1000) * 1000);
+  // Klauzula odstępnego (rynekTransferowy/wycena): rzadka — głównie Ekstraklasa, sporadycznie I/II liga; 2–3,5× realnej kwoty transferu.
+  { const kl = klauzulaOdstepnego(s, z, poziom, Math.random(), Math.random()); if (kl) z.klauzula = kl; }
   if (maAgenta(poziom)) z.agent = losujAgenta(poziom, zpnSciezki(s.sciezka).woj);
   z.dna = noweDna(); // unikalny wygląd i ruch (twarz, mimika, postura, chód) — każda nowa osoba inna
   s.zawodnicy[z.id] = z;
@@ -806,7 +807,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
           rozwinAtrybuty(z, d);
           z.potencjal = Math.max(z.potencjal, z.umiej);
           z.pensja = pensjaDla(z.umiej, poziom);
-          if (z.klauzula) z.klauzula = Math.max(10000, Math.round((wartosc(z) * los(1.5, 2.8)) / 1000) * 1000);
+          if (z.klauzula) z.klauzula = klauzulaOdstepnego(s, z, poziom, Math.random(), Math.random()); // wycena: ponowne losowanie po urealnieniu OVR
           z.klubId = klub.id;
           z.kariera = karieraRealna(s, imie, nazw, dataUr, klub.nazwa) ?? [{ klub: klub.nazwa, od: s.sezon, do: null, mecze: 0, gole: 0 }];
           kadryRealne(z, imie, nazw, dataUr); // prawdziwe występy w reprezentacjach (seniorskiej i młodzieżowych)

@@ -866,10 +866,12 @@ async function przygotujStroj(o: OsobaTwarzy): Promise<void> {
   }
   plotno.width = plotno.height = 0; // pełny projekt już skopiowany do c2
 }
-const LIMIT_PROJEKTOW = typeof navigator !== "undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent ?? "") ? 16 : 64;
+// iOS/iPadOS (iPadOS 13+ przedstawia się jako „Macintosh” z ekranem dotykowym) — limit pamięci karty Safari/PWA
+const IOS_PORTRETY = typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent ?? "") || (/Macintosh/.test(navigator.userAgent ?? "") && (navigator.maxTouchPoints ?? 0) > 1));
+const LIMIT_PROJEKTOW = IOS_PORTRETY ? 16 : 64;
 
 // ————————————————————————————— kolejka i pamięć —————————————————————————————
-const PAMIEC_MAX = 500, IDB_MAX = 4000;
+const PAMIEC_MAX = IOS_PORTRETY ? 200 : 500, IDB_MAX = 4000; // RAM: dataURL JPEG 256² ≈ 20–30 KB (×2 w UTF-16) — na iOS ok. 10 MB zamiast 25 MB
 const pamiec = new Map<string, string>();
 const oczekujace = new Map<string, Promise<string | null>>();
 const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void; proby?: number }[] = [];

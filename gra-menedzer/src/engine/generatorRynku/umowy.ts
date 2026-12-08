@@ -1,13 +1,13 @@
 // Warunki umów transferowych klubów AI (kwota zgodna z kalibracją + klauzule) i ich wykonanie:
 //  • kwota: cena rynkowa z efektem długości kontraktu (sezon.ts → cenaKupna: ostatni rok umowy ≈ 10–20% wartości,
-//    długi kontrakt ≈ 105–130%) × mnożnik szczebla kupującego z kalibracji (KALIBRACJA.cenaTransferuAI),
+//    długi kontrakt ≈ 105–130%) × popyt kupca wg cennika polskich lig (rynekTransferowy/wycena),
 //  • amator: bez kwoty transferowej — zgoda klubu (deklaracja gry) + ekwiwalent za wyszkolenie albo „porozumienie”,
 //  • klauzule: % od następnego transferu (sell-on), raty, bonus za występy / awans, klauzula odstępnego w nowym kontrakcie,
 //  • wypożyczenia AI z opcją / obowiązkiem wykupu (rozliczane po sezonie).
-import { KALIBRACJA, zSzczebla } from "../kalibracja";
 import { cenaKupna, wyplacOdsprzedaz, wiadomosc } from "../sezon";
-import { dlugoscKontraktu, koniecUmowy, kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu, wartosc } from "../swiat";
+import { dlugoscKontraktu, koniecUmowy, kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu } from "../swiat";
 import { zapiszTransfer, type TypTransferu } from "../rejestrTransferow";
+import { klauzulaOdstepnego, popytKupca, sufitKupca, wycenaTransferowa } from "../rynekTransferowy/wycena";
 import { dopKlubu, zKlubu, imieINazwisko } from "../odmiana";
 import { zl } from "../losuj";
 import { jestAmatorem, zgodaNaZmiane } from "./amatorzy";
@@ -31,8 +31,10 @@ export function kwotaAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Klub
   const weteranNizej = kupiec.poziom > sprzedajacy.poziom && z.wiek >= 31 ? 0.6 : 1;
   // Efekt długości kontraktu (sezon.ts → cenaKupna: 0,1–1,3 wartości) łagodzony do 0,6–1,4 — mnożnik szczebla z kalibracji
   // był dostrojony do samej wartości rynkowej, a w niższych ligach większość umów kończy się w ciągu roku (laboratorium przed/po).
-  const w = Math.max(1, wartosc(z)), wsp = cenaKupna(s, z.id) / w;
-  const kw = Math.round(w * (0.5 + 0.5 * wsp / 0.75) * weteranNizej * zSzczebla(KALIBRACJA.cenaTransferuAI, kupiec.poziom) / 100) * 100;
+  // rynekTransferowy/wycena: cennik polskich lig (wycena wg szczebla sprzedawcy × popyt kupca, sufit wydatku szczebla kupca)
+  // zastępuje wartość × KALIBRACJA.cenaTransferuAI (kwoty Ekstraklasy i I ligi były kilkukrotnie zawyżone).
+  const w = Math.max(1, wycenaTransferowa(s, z, sprzedajacy.poziom)), wsp = cenaKupna(s, z.id) / w;
+  const kw = Math.round(Math.min(w * (0.5 + 0.5 * wsp / 0.75) * weteranNizej * popytKupca(kupiec.poziom, sprzedajacy.poziom), sufitKupca(s, kupiec.poziom)) / 100) * 100;
   // klub amatorski (okręgówka i niżej) nie płaci „ligowych” kwot — najwyżej kilka tysięcy (budżet z gminy i od sponsora)
   return Math.min(kw, sufitAmatorski(kupiec));
 }
@@ -86,7 +88,7 @@ export function wykonajTransferAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, ku
   z.pensja = pensjaDla(z.umiej, kupiec.poziom);
   z.kontraktTyp = kontraktTyp(kupiec.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek);
   // nowy kontrakt = nowa klauzula odstępnego (stara przepada); tylko zawodowcy
-  if (kupiec.poziom <= 3 && r.szansa(0.45)) z.klauzula = Math.max(10_000, Math.round(wartosc(z) * (1.5 + r.f() * 1.3) / 1000) * 1000); else delete z.klauzula;
+  { const kl = klauzulaOdstepnego(s, z, kupiec.poziom, r.f(), r.f()); if (kl) z.klauzula = kl; else delete z.klauzula; } // wycena: klauzule rzadkie, głównie Ekstraklasa
   z.wystawiony = undefined; z.prosiOTransfer = false;
   nadajNumerNowemu(s, kupiec, z);
 }

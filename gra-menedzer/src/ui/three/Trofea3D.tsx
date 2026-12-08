@@ -17,6 +17,7 @@ import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d
 import { reakcjaTrybun, startDzwieku } from "./dzwiek";
 import { mow } from "./glos";
 import { zwolnijWidok } from "./sprzatanie";
+import { kompilujWTle } from "../stabilnosc/kompilacja";
 
 /** Trofeum z Blendera przeskalowane do gabloty (puchary w gablocie ok. 0,6 m). */
 function zBlendera(t: Trofeum, skala: number): THREE.Object3D | null { const o = trofeum(t); if (!o) return null; o.scale.setScalar(skala); return o; }
@@ -76,14 +77,14 @@ function uruchomScene(el: HTMLElement, buduj: (scena: THREE.Scene, cam: THREE.Pe
   composer.addPass(new OutputPass());
   let raf = 0, t = 0, ost = performance.now(), stop = false;
   const petla = () => { raf = requestAnimationFrame(petla); const n = performance.now(), dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt; krok(t, dt); if (lekka) renderer.render(scena, cam); else composer.render(dt); };
-  const r2 = renderer as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> };
   const go = () => { if (!stop) raf = requestAnimationFrame(petla); };
-  { let ruszyl = false; const raz = () => { if (!ruszyl) { ruszyl = true; go(); } };
-      setTimeout(raz, 2000); // iPhone: gdy kompilacja w tle się nie kończy — startujemy i tak (jak dawniej)
-      try { if (r2.compileAsync) r2.compileAsync(scena, cam).then(raz, raz); else raz(); } catch { raz(); } }
+  let tKompilacji: ReturnType<typeof setTimeout> | undefined;
+  { let ruszyl = false; const raz = () => { if (!ruszyl && !stop) { ruszyl = true; clearTimeout(tKompilacji); go(); } };
+      tKompilacji = setTimeout(raz, 2000); // iPhone: gdy kompilacja w tle się nie kończy — startujemy i tak (jak dawniej)
+      kompilujWTle(renderer, scena, cam, () => stop).then(raz, raz); } // przerywana przy odmontowaniu (bez TypeError „isReady”)
   const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
   window.addEventListener("resize", resize); setTimeout(resize, 60);
-  return () => { stop = true; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
+  return () => { stop = true; clearTimeout(tKompilacji); cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
 }
 
 /** Gablota z trofeami kariery. */
