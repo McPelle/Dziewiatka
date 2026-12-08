@@ -152,15 +152,31 @@ export function wiadomosciPogodyDnia(s: StanGry, data?: Date): string[] {
 // ——————————————————————— konferencja / wypowiedzi po meczu ———————————————————————
 /** Wypowiedź z konferencji po meczu rozegranym w trudnych warunkach (trener rywala albo asystent). null = warunki normalne. */
 export function komentarzPogodyPoMeczu(s: StanGry, p: Pogoda | undefined, rywalId?: string): string | null {
+  const w = wypowiedzRywalaOPogodzie(s, p, rywalId);
+  if (!w || (w.h >>> 9) % 100 >= 60) return null; // nie po każdym meczu — tylko gdy dziennikarze o to zapytają
+  return `🎙 ${w.kto} ${w.gdzie}: „${w.cytat}”`;
+}
+
+/** Pogoda ostatniego meczu gracza (ustalona w dniu meczu), jeśli mecz był przed chwilą — do konferencji pomeczowej. */
+export function pogodaOstatniegoMeczu(s: StanGry): Pogoda | undefined {
+  const x = s.prognoza;
+  if (!x || !x.final || x.sezon !== s.sezon || (x.kolejka !== s.kolejka && x.kolejka !== s.kolejka - 1)) return undefined;
+  return x.final;
+}
+/** Oznacz pogodę ostatniego meczu jako skomentowaną (konferencja podjęła temat — bez powtórki w wiadomościach). */
+export function oznaczPogodeSkomentowana(s: StanGry): void { if (s.prognoza) s.prognoza.skomentowana = true; }
+
+/** Wypowiedź trenera rywala o warunkach (bez losowania „czy w ogóle”) — dla konferencji pomeczowej i wiadomości. */
+export function wypowiedzRywalaOPogodzie(s: StanGry, p: Pogoda | undefined, rywalId?: string): { kto: string; trener: string; gdzie: string; cytat: string; kod: string; mroz: boolean; upal: boolean; h: number } | null {
   if (!p || p.odbywa === false || p.nazwa === "Termin rezerwowy") return null;
   const kod = p.kod ?? "", boisko = p.kodBoiska ?? "", t = p.temp;
   const trudne = ["deszcz", "sztorm", "snieg", "mroz", "mgla", "upal", "wiatr"].includes(kod) || /zmroz|zasniez|kaluze|blotnista|oblodz|rozmarz|zalana|ciezka/.test(boisko) || (t != null && (t <= -3 || t >= 29));
   if (!trudne) return null;
   const ryw = rywalId ? s.kluby[rywalId] : undefined;
   const h = hashTekstu(`konf|${s.sezon}|${s.kolejka}|${s.mojKlub}|${kod}`);
-  if ((h >>> 9) % 100 >= 60) return null; // nie po każdym meczu — tylko gdy dziennikarze o to zapytają
   const poziom = s.kluby[s.mojKlub]?.poziom ?? 1;
   const kto = ryw?.trenerNazwisko ? `${ryw.trenerNazwisko} (trener ${ryw.nazwa})` : ryw ? `Trener ${ryw.nazwa}` : "Trener rywali";
+  const trener = ryw?.trenerNazwisko ? `trener ${ryw.trenerNazwisko}` : ryw ? `trener ${ryw.nazwa}` : "trener rywali";
   // konferencje prasowe są w ligach centralnych i III lidze; niżej — lokalny portal albo rozmowa przy linii
   const gdzie = poziom <= 4 ? "na konferencji" : poziom <= 6 ? "w rozmowie z lokalnym portalem" : "po meczu, jeszcze przy linii";
   const tt = t != null ? `${t}` : "";
@@ -184,7 +200,7 @@ export function komentarzPogodyPoMeczu(s: StanGry, p: Pogoda | undefined, rywalI
   if (!l.length) l = t != null && t <= -3 ? warunek.mroz : t != null && t >= 29 ? warunek.upal : [];
   if (!l.length) return null;
   const zakonczenie = wez(h >>> 4, ["", " Ale nie szukam wymówek.", " Takie warunki to też część piłki.", " Nie chcę się tłumaczyć pogodą."]);
-  return `🎙 ${kto} ${gdzie}: „${wez(h, l)}${zakonczenie}”`;
+  return { kto, trener, gdzie, cytat: `${wez(h, l)}${zakonczenie}`, kod, mroz: t != null && t <= -3 || kod === "mroz", upal: t != null && t >= 29 || kod === "upal", h };
 }
 
 /** Hak dzienny (dzien.ts): dzień po meczu gracza w trudnych warunkach — wypowiedź z konferencji (raz na mecz). */

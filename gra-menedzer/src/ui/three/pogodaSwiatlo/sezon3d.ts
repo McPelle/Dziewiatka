@@ -14,7 +14,7 @@ import { losDnia, type PlanPogodySwiatla } from "./plan";
 export interface Sezon3D { grupa: THREE.Group; aktualizuj: (czas: number, kam: THREE.Camera) => void; ustawGestosc: (x: number) => void; wlacz: (b: boolean) => void }
 
 /** Wspólne uniformy doklejek (materiały stadionu bywają współdzielone między scenami — wartość ustawia ostatnia scena). */
-const U_SZRON = { value: 0 }, U_SNIEG = { value: 0 }, U_CZAPKI = { value: 0 }, U_CZAPKA_Y = { value: 0.84 };
+const U_SZRON = { value: 0 }, U_SNIEG = { value: 0 }, U_CZAPKI = { value: 0 }, U_CZAPKA_Y = { value: 0.8 };
 
 const LIMIT = { komputer: { liscie: 1600, naZiemi: 420, grad: 900 }, telefon: { liscie: 650, naZiemi: 180, grad: 420 }, lekki: { liscie: 240, naZiemi: 80, grad: 200 } } as const;
 const KOLORY_LISCI = [0xc8641e, 0xe0a030, 0xa83a1c, 0x8a5a24, 0xd4b24a, 0x9c6b2e, 0xb8471f];
@@ -65,9 +65,12 @@ function doklejCzapki(m: THREE.Material): void {
 { // czapka zimowa: część kibiców (ten sam zawsze — z vInd), barwy klubu albo ciemna, czasem pasek
   float yT = fract(vMapUv.y * ${w}.0), hc = fract(vInd * 7.31 + 0.13);
   if (hc < uSezCzapki && yT > uSezCzapkaY + (fract(vInd * 2.9) - 0.5) * 0.03) {
-    vec3 kc = fract(vInd * 3.7) < 0.55 ? vColor : vec3(0.07, 0.08, 0.11);
-    float pas = step(0.72, fract(vInd * 5.1)) * step(0.5, fract((yT - uSezCzapkaY) * 16.0));
-    diffuseColor.rgb = mix(kc * 0.92, vec3(0.93), pas * 0.7);
+    // z daleka czapka musi odcinać się od kurtki: jasne (białe, kremowe), rozjaśnione barwy klubu albo ciemne
+    float wyb = fract(vInd * 3.7);
+    vec3 kc = wyb < 0.34 ? vec3(0.9, 0.88, 0.84) : wyb < 0.7 ? min(vColor * 1.35 + 0.12, vec3(1.0)) : vec3(0.07, 0.08, 0.11);
+    float pas = step(0.6, fract(vInd * 5.1)) * step(0.5, fract((yT - uSezCzapkaY) * 12.0));
+    float pompon = step(0.965, yT) * step(0.4, fract(vInd * 9.3));
+    diffuseColor.rgb = mix(kc, wyb < 0.34 ? vColor : vec3(0.95), max(pas * 0.75, pompon));
   }
 }
 #endif`);

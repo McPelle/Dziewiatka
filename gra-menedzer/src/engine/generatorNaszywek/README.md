@@ -28,14 +28,15 @@ obraz rozwiązuje UI: `src/ui/naszywkiObraz.ts` (`obrazEmblematu`, `naszywkiProj
 | Betclic 1. Liga | logo ligi prawy rękaw ≤81 cm² + sponsor rozgrywek pod nim ≤64 cm² + nad nazwiskiem ≤80 cm² + śliniak ≤96 cm² | V | Podręcznik marketingowy PZPN 2025/26 |
 | Betclic 2. / 3. Liga | logo ligi ≤81 cm² + śliniak ≤96 cm² | V | Podręcznik 2025/26 |
 | IV liga, V liga, okręgowa, klasa A/B/C (ZPN, podokręgi) | emblemat rozgrywek ZPN/podokręgu (oryginalny z zasobów gry; brak → tekstowy) | gra — **w realu brak obowiązku** (IX/140 nie reguluje), konwencja gry | ix140 |
-| STS Puchar Polski | własna odznaka PP (puchar na czerwono-białym polu) na obu rękawach ≤49 cm² | V2 | PP 2012/13 prawa marketingowe, Regulamin PP 2026/27 |
+| STS Puchar Polski | odznaka „STS Puchar Polski” (prawy rękaw, `pp:sts`) + śliniak STS pod kołnierzem (`pp:sliniak`; nie u niepełnoletnich — zakaz logo bukmachera) | V2 (wzór logo niepubliczny — odznaka tekstowa, kolory STS niezweryfikowane) | stsPzpn2025 (PZPN 19.08.2025: „rękawek oraz tzw. śliniak”), Regulamin PP 2026/27 |
 | Puchar Polski ZPN (wojewódzki, podokręgu) | własna odznaka PP ZPN ze skrótem związku województwa klubu | gra | ix140 |
-| Superpuchar Polski | własna odznaka Superpucharu | NV | Regulamin PP 2026/27 |
+| Superpuchar Polski | odznaka „STS Superpuchar Polski” (prawy rękaw) + śliniak STS (`superpuchar:sliniak`) | V2 | stsPzpn2025 |
 | superpuchary regionalne ZPN | **brak** (udokumentowany) | — | — |
-| LM / LE / LK od eliminacji | własne odznaki (LM: gwiazdy na granacie, LE: pomarańczowy puchar, LK: zielony wielokąt); obrońca trofeum — z liczbą triumfów, honorowa wielokrotnego zwycięzcy LM prawy rękaw ≤50 cm²; od fazy ligowej + kampania RESPECT pod odznaką | V | UEFA Equipment Regulations 2026 art. 37, 36.01b |
+| LM / LE / LK | odznaka rozgrywek prawy rękaw ≤50 cm² — LM od baraży (play-off), LE/LK od fazy ligowej; wcześniej `brak` (eliminacje bez odznak). Obrońca trofeum — odznaka obrońcy z liczbą triumfów (starball), obrońca LE w LM / LK w LE — odznaka tytułu niższych rozgrywek. Kampania „UEFA Foundation for Children” pod odznaką (od 2021/22 zamiast RESPECT) od tej samej fazy | V | ucl2627art43, uel2627art43, uecl2627art43, fundacjaUcl2122, UEFA Eq. Reg. 2026 art. 36–38 |
 | reprezentacje: LN (faza ligowa / finały, obrońca), el. EURO, EURO, el. MŚ, MŚ | osobna odznaka każdych rozgrywek (prawy rękaw) + kampania UEFA na lewym (RESPECT; NO TO RACISM w październiku; #EQUALGAME przed 2021) | V / V2 | UEFA Eq. Reg., UNL art. 55, EURO art. 59 |
 | reprezentacje młodzieżowe: el./turniej U-21, U-19, U-17, MŚ U-20/U-17 | odznaki młodzieżowe (kategoria w odznace) | V2 / gra | UEFA U-19 art. 39 |
 | inne konfederacje: Copa América, PNA, Puchar Azji, Złoty Puchar, LN CONCACAF, OFC, IO | odznaka kontynentalna (skrót + kolor konfederacji), bez kampanii UEFA | gra | — |
+| zwycięzca EURO / LN (kadra A UEFA) | odznaka zwycięzcy EURO i obrońcy LN w kolejnych rozgrywkach (prawy rękaw pod odznaką rozgrywek) | V2 (miejsce — konwencja gry) | UEFA Eq. Reg. 2026 art. 39, unl2627art38 |
 | mistrz świata | złota odznaka mistrza (kat. A, do następnego MŚ) + gwiazdki nad herbem tylko realnym mistrzom (BRA 5, GER 4, ITA 4, URU 4, ARG 3, FRA 2, ESP 2+, ENG 1) + nowe z archiwum gry | V | FIFA Equipment Reg. |
 | towarzyski | brak (Polska 7–18 XI: naszywka 11.11) | V | — |
 | klubowy mistrz świata FIFA | złota odznaka na piersi (Chelsea 2025, do 2029) | V | FIFA |

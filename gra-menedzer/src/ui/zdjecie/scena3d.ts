@@ -53,11 +53,11 @@ async function komplet(we: WejscieZdjecia3D, br: boolean, kap: boolean): Promise
   let rekawy: THREE.Texture | null = null;
   try {
     const cR = document.createElement("canvas");
-    await Promise.all([malujProjekt(p, R, plotno, { rekawy: "osobno" }), malujRekawy(p, R, cR)]);
+    await Promise.all([malujProjekt(p, R, plotno, { rekawy: "osobno", staly: true }), malujRekawy(p, R, cR, { staly: true })]); // stały rozmiar: kopia płótna na zawodnika
     rekawy = new THREE.CanvasTexture(cR); rekawy.colorSpace = THREE.SRGBColorSpace; rekawy.anisotropy = 4;
   } catch {
     rekawy = null;
-    try { await malujProjekt(p, R, plotno); } catch { plotno.width = plotno.height = 2 * R; } // zapas: rękawy w rzucie projektu
+    try { await malujProjekt(p, R, plotno, { staly: true }); } catch { plotno.width = plotno.height = 2 * R; } // zapas: rękawy w rzucie projektu
   }
   return { k, baza: p.baza, dodatek: p.dodatek, spodenki: p.spodenki, getry: p.getry, plotno, wzorzysty: p.wzor !== "jednolity" && p.wzor !== "rekaw", rekawy };
 }

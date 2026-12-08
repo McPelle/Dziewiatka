@@ -155,7 +155,7 @@ export function tydzienZgod(s: StanGry, mojKlub: Klub): string | null {
   const dyn = (s.relacjeDyn ??= []);
   const r = Math.random();
   if (moje.length && r < 0.04) { const z = moje[Math.floor(Math.random() * moje.length)]; const inny = z.a === mojKlub.nazwa ? z.b : z.a;
-    return `🎉 ${["Jubileusz zgody", "Wspólny turniej halowy", "Wspólna zbiórka charytatywna", "Wspólny wyjazd na mecz reprezentacji"][Math.floor(Math.random() * 4)]}: kibice ${dopKlubu(mojKlub.nazwa)} i ${inny}${Math.random() < 0.5 ? " — wymiana szalików i wspólna flaga „Zgoda na zawsze”" : ""}.`; }
+    return `🎉 ${["Jubileusz zgody", "Wspólny turniej halowy", "Wspólna zbiórka charytatywna", "Wspólny wyjazd na mecz reprezentacji"][Math.floor(Math.random() * 4)]}: kibice ${dopKlubu(mojKlub.nazwa)} i ${dopKlubu(inny)}${Math.random() < 0.5 ? " — wymiana szalików i wspólna flaga „Zgoda na zawsze”" : ""}.`; }
   if (moje.length && r < 0.045) { const z = moje[Math.floor(Math.random() * moje.length)]; const inny = z.a === mojKlub.nazwa ? z.b : z.a;
     if (!dyn.some((x) => x.b === inny)) { dyn.push({ a: mojKlub.nazwa, b: inny, typ: "kosa", od: s.sezon }); return `💔 Zgoda zerwana! Kibice ${dopKlubu(mojKlub.nazwa)} wydają oświadczenie: ${inny} ${["zbliżył się z naszym wrogiem", "nie stanął po naszej stronie na wyjeździe", "zawarł układ z ekipą, z którą mamy kosę"][Math.floor(Math.random() * 3)]} — koniec przyjaźni, od teraz to kosa.`; } }
   if (r > 0.993) { // nowa zgoda: klub, który ma wspólnego wroga

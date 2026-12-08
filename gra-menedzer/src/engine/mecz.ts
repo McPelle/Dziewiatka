@@ -38,6 +38,7 @@ import { szczebelRegionalny, zpnSciezki } from "./zpn";
 import { imieINazwisko } from "./odmiana";
 import { przygotowanieMeczu } from "./generatorTreningu/przygotowanie"; // trening → mecz (moduł czysty, bez cykli)
 import { hakMurawyMeczu } from "./murawa/hak"; // murawa gospodarza → tempo, urazy, atut (moduł lekki, bez cykli)
+import { organyLigi } from "./generatorDyscypliny/organy";
 
 /** Czy zawodnik jest Polakiem lub obywatelem UE/EOG (brak limitu). */
 export function czyUE(z: Zawodnik): boolean {
@@ -472,7 +473,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         s.kluby[d.klubId].kasa -= KARA_CZERWONA[Math.min(8, poziomD - 1)] * (razacy ? 2 : 1);
         if (d.klubId === s.mojKlub) karaMoja += KARA_CZERWONA[Math.min(8, poziomD - 1)] * (razacy ? 2 : 1);
         zdarzenia.push({ min: losInt(20, 90), klubId: d.klubId, typ: "czerwona", zawodnikId: z.id, opis: `pauza ${z.zawieszenie}` });
-        if (d.klubId === s.mojKlub && razacy) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Komisja Ligi PZPN: ${imieINazwisko(z)} za rażący faul — ${odm(z.zawieszenie, "mecz", "mecze", "meczów")} dyskwalifikacji i podwyższona kara finansowa.` });
+        if (d.klubId === s.mojKlub && razacy) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ ${organyLigi(s, poziomD).nazwa}: ${imieINazwisko(z)} za rażący faul — ${odm(z.zawieszenie, "mecz", "mecze", "meczów")} dyskwalifikacji i podwyższona kara finansowa.` });
         czerwoni.push(z.id);
       } else if (szansa(KK.zolteBaza * zolteMn * emo * sedziaMn * kartkaMn)) {
         const przedK = z.kartki, przedZ = z.zawieszenie;

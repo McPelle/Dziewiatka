@@ -14,6 +14,7 @@ import { cennik, obciazeniaPlac, piwoDozwolone, PROG_IMPREZY_MASOWEJ } from "./e
 import { stanReformyPkr, SEZON_REFORMY_PKR } from "./reformaPkr";
 import { przepisyStanBez } from "./typy";
 import { pojemnoscMeczowa } from "../licencjaKlubu";
+import { zKlubem } from "../odmiana";
 
 export interface WpisRejestru { id: string; punkt: "A" | "B"; nazwa: string; gdzie: string[]; zrodlo: string; pewne: boolean }
 
@@ -125,7 +126,7 @@ export function przepisyKlubu(s: StanGry): SekcjaPrzepisow[] {
     `Strefa techniczna: ${p >= 2 && p <= 3 ? "na ławce 9 rezerwowych, trener i 6 osób sztabu (za zgodą sędziego 5 dodatkowych miejsc za ławką)" : p === 4 ? "na ławce 9 rezerwowych i 7 osób sztabu" : "rezerwowi i sztab według protokołu"}; wszyscy muszą być w Extranecie, palenie (także e-papierosów) jest zakazane. Trener może dostać żółtą lub czerwoną kartkę.`,
     "Gra na czas: opóźnianie wznowienia to żółta kartka, a sędzia dolicza stracony czas.",
     "Mecz przerwany z przyczyn niezależnych od drużyn (burza, mgła, awaria światła, śnieg) dokańcza się od minuty przerwania z wynikiem z tej chwili — przy pogodzie zwykle następnego dnia za dnia. Koszty ponosi gospodarz.",
-    ...przerw.map((x) => `W tym sezonie: mecz z ${x.rywal} przerwany w ${x.minuta}. minucie przy ${x.wynikPrzerwania}, dokończony ${x.dokonczenie} (${x.wynikKoncowy}).`),
+    ...przerw.map((x) => `W tym sezonie: mecz ${zKlubem(x.rywal)} przerwany w ${x.minuta}. minucie przy ${x.wynikPrzerwania}, dokończony ${x.dokonczenie} (${x.wynikKoncowy}).`),
     "Walkower to 0:3; trzy walkowery z własnej winy oznaczają wykluczenie z rozgrywek. Za race i burdy kibiców odpowiada klub: kary pieniężne, zamknięte sektory, mecze bez publiczności i zakazy wyjazdów.",
   ] });
 

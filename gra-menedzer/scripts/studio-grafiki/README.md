@@ -103,6 +103,7 @@ innych agentów i zrzuty pokazywały cudzy build.
 | polecenie | co sprawdza |
 |---|---|
 | `node scripts/studio-grafiki/generatory/macierzStadionow.mjs <wy> [--ile 50] [--ziarno 1] [--lista plik.json] [--ujecia ptak,glowna,bramka] [--bez-poza]` | **macierz ujęć**: losowe N klubów ze wszystkich szczebli (lista: `generatory/stadiony/lista.ts`) × ujęcia zwiedzania w prawdziwym `Stadion3DWidok` (iPhone). Błąd: zapas zamiast 3D (`window.__dzAwaria3D`), brak canvasu / SVG w kadrze, brak trybun w scenie (`window.__dzStadionInfo`), czarny/biały kadr, mało zieleni w dzień. Pierwszy klub startuje 3000 px pod ekranem i jest przewijany po 35 s (dawny błąd strażnika startu). Wynik: `macierz.html`, `macierz.json` (na bieżąco), `arkusz.png` |
+| `node scripts/studio-grafiki/generatory/trojkatyStadionu.mjs <wy> [--mecz] [--lekka] [--kluby "Nazwa:poziom:poj,…"]` | **budżet trójkątów stadionu**: trójkąty w scenie wg części (nazwy siatek `trybuna:<bok>`, `kibice`, `kibice3d`, …) i faktycznie narysowane w klatce (`renderer.info`, po LOD) + wywołania rysowania. `--mecz` = scena meczu z widzami (90% pojemności, harness `#mecz=1`) i kamera TV jak w Mecz3D (ujęcia tv, bramka, gora). Cel telefonu: ≤ ~380 tys. trójkątów w klatce. Wynik: `trojkaty.json` + zrzuty |
 | `node scripts/studio-grafiki/generatory/stadionWGrze.mjs <wy> [--klub …] [--katalog <szybki>]` | ta sama sekcja w całej grze (szybki build): karta klubu → stadion po 35 s czytania karty; kod 1, gdy zamiast 3D jest rysunek zapasowy |
 | `node scripts/studio-grafiki/generatory/projektTrybuny.mjs <wy> [--klub …] [--katalog <szybki>]` | okno „Projekt trybuny”: duch bryły w 3D, plan z góry, przeciągnięcie na boisko (czerwony + blokada przetargu), „Do boku” i obrót |
 | `npx tsx scripts/studio-grafiki/generatory/stadiony/kolizjeOtoczenia.ts [--json]` | plan otoczenia OSM wszystkich klubów: nic stojącego (budynki, płoty, żywopłoty, auta, utwardzenia, parkingi, „boiska obok” z bramkami) na murawie |
@@ -110,3 +111,13 @@ innych agentów i zrzuty pokazywały cudzy build.
 | `npx tsx scripts/studio-grafiki/generatory/stadiony/testerUkladu.ts` | `engine/ukladTrybun.ts` (położenie nowej trybuny, kolizje, pas bezpieczeństwa FIFA/UEFA, widoczność ≤ 190 m) i plan reklam sponsorów na stadionie |
 
 Własny katalog szybkiego buildu (inni agenci przebudowują wspólny `szybki/`): `bash scripts/studio-grafiki/szybki.sh <katalog>` + `--katalog <katalog>`.
+
+## Responsywność: telefon / tablet / komputer (macierz zrzutów i płynności)
+
+* `profile.mjs` — wspólne profile urządzeń: `iphone-se`, `iphone`, `iphone-max`, `android` (Pixel 7), `galaxy-s` (S24),
+  `android-slaby` (Galaxy A14, CPU ×4), `ipad`, `ipad-poziom`, `laptop` (1280×800), `desktop` (MacBook 1440×900), `fullhd`
+  (1920×1080, mysz). `audyt.mjs --profile …` (domyślnie iphone,android; grupy `telefony|tablety|komputery|wszystkie`).
+* `node scripts/studio-grafiki/responsywnosc.mjs <nazwa> --katalog <szybki build> [--profile wszystkie] [--ekrany …] [--porownaj <przed>]`
+  — macierz kluczowych ekranów (menu, pulpit, kadra, taktyka, terminarz, tabela, transfery, stadion 3D, mecz) na każdym profilu
+  + płynność (przewijanie kółkiem/dotykiem, długie zadania, kl./s scen 3D, rozdzielczość płótna). Zapis kariery wstrzykiwany do
+  IndexedDB (jeden stan dla wszystkich profili). Arkusze `arkusz_<profil>.png` (przed | po). System układu: `scripts/responsywnosc/README.md`.

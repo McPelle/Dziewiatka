@@ -112,7 +112,7 @@ import { karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, wplywyKol
 import { mnoznikOferty } from "./generatorReklamStroju/wycena";
 import { komunikatNaszywek } from "./generatorBrandinguLig/komunikat";
 import { wLidze } from "./audyt2026/ligi";
-import { czKlubu } from "./audyt2026/rodzaj";
+import { czKlubu, ukaranyKlub } from "./audyt2026/rodzaj";
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
 function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, kolejkaNr: number) {
@@ -786,9 +786,9 @@ export function odpowiedzKonferencja(s: StanGry, idx: number) {
     if (o.motywacja) s.motywacjaMeczu = Math.max(-0.05, Math.min(0.05, (s.motywacjaMeczu ?? 0) + o.motywacja));
     if (o.zawodnik && s.zawodnicy[o.zawodnik.id]) { const z = s.zawodnicy[o.zawodnik.id]; z.morale = Math.max(0, Math.min(100, z.morale + o.zawodnik.morale)); }
     const red = k.dziennikarz?.redakcja ?? k.media;
-    wiadomosc(s, `🎙 ${red ? red + ": " : ""}${o.naglowek ? `„${o.naglowek.replace(/^[„"]+|[”"]+$/g, "")}” — ` : ""}${o.odzew}`);
+    wiadomosc(s, `🎙 ${red ? red + ": " : ""}${o.naglowek ? (/[„"]/.test(o.naglowek) ? `${o.naglowek} — ` : `„${o.naglowek}” — `) : ""}${o.odzew}`);
     // studio sędziów: publiczna krytyka sędziego → organ dyscyplinarny (upomnienie / nagana / kara pieniężna — generatorSedziow/kary.ts)
-    { const ost = ostroscKrytyki(k.kontekst, o.tekst); if (ost) karaZaKrytyke(s, { kto: `trener ${s.kluby[s.mojKlub]?.nazwa ?? ""}`.trim(), klubId: s.mojKlub, ostrosc: ost, klucz: `${s.sezon}:${s.kolejka}:${k.typ ?? "konf"}` }); }
+    { const ost = ostroscKrytyki(k.kontekst, o.tekst); if (ost) karaZaKrytyke(s, { kto: `trener ${dopKlubu(s.kluby[s.mojKlub]?.nazwa ?? "")}`.trim(), klubId: s.mojKlub, ostrosc: ost, klucz: `${s.sezon}:${s.kolejka}:${k.typ ?? "konf"}` }); }
   } else if (idx < 0 && k.typ) {
     s.zarzad = Math.max(0, s.zarzad - 1);
     wiadomosc(s, "🎙 Odmówiłeś odpowiedzi na pytania dziennikarzy — media niezadowolone, zarząd też (−1).");
@@ -1846,7 +1846,7 @@ function superpucharPolski(s: StanGry, ekstraklasa: string[]) {
   if (!(s.trofeaKlubow?.[ppId] ?? []).some((t) => t.sezon === s.sezon && t.kod === "pp-zdobywca") && ppId !== mistrzId) trofeumPucharu(s, "glowny", ppId);
   trofeumPucharu(s, "superpuchar", zwyc.id, przeg.id, s.sezon + 1);
   const udzial = mistrzId === s.mojKlub || ppId === s.mojKlub;
-  wiadomosc(s, `🏆 Superpuchar Polski ${s.sezon}: ${A.nazwa} ${wynik} ${B.nazwa} — trofeum dla ${dopKlubu(zwyc.nazwa)} (sędzia: ${sedzia}).${udzial ? (zwyc.id === s.mojKlub ? " Zdobyliście Superpuchar Polski! 🎉" : " Zabrakło trofeum.") : ""}`);
+  wiadomosc(s, `🏆 STS Superpuchar Polski ${s.sezon + 1}: ${A.nazwa} ${wynik} ${B.nazwa} — trofeum dla ${dopKlubu(zwyc.nazwa)} (sędzia: ${sedzia}).${udzial ? (zwyc.id === s.mojKlub ? " Zdobyliście Superpuchar Polski! 🎉" : " Zabrakło trofeum.") : ""}`);
   if (udzial && zwyc.id === s.mojKlub) s.zarzad = Math.min(100, s.zarzad + 2);
 }
 
@@ -1862,7 +1862,7 @@ function karyFinansowe(s: StanGry) {
       if (kara && kara !== poprz) wiadomosc(s, `⚖️ PZPN: za zadłużenie klubu nałożono ${kara} pkt ujemnych na nowy sezon. Ureguluj finanse, by uniknąć kolejnych sankcji.`);
       else if (!kara && poprz) wiadomosc(s, `✅ PZPN: finanse uregulowane — kara punktowa cofnięta.`);
     } else if (kara >= 6 && szansa(0.5)) {
-      wiadomosc(s, `⚖️ PZPN: ${k.nazwa} ukarany ${kara} pkt ujemnymi za zadłużenie.`);
+      wiadomosc(s, `⚖️ PZPN: ${k.nazwa} ${ukaranyKlub(k.nazwa)} ${kara} pkt ujemnymi za zadłużenie.`);
     }
   }
 }
@@ -3235,7 +3235,7 @@ export function rynekAI(s: StanGry, skala = 1) {
     const cena = transferRynkuAI(s, kand, seller, buyer);
     if (cena == null) continue;
     // Głośniejszy transfer (wyższa kwota) trafia do wiadomości jako koloryt rynku — przez budżet wiadomości (bez spamu).
-    if (cena >= 400000) wiescRynku(s, `💬 Transfer: ${imieINazwisko(kand)} (${Math.floor(kand.umiej)}) ${zKlubem(seller.nazwa)} do ${dopKlubu(buyer.nazwa)} za ${zl(cena)}.`, [seller, buyer]);
+    if (cena >= 400000) wiescRynku(s, `💬 Transfer: ${imieINazwisko(kand)} (${Math.floor(kand.umiej)}) ${zKlubu(seller.nazwa)} do ${dopKlubu(buyer.nazwa)} za ${zl(cena)}.`, [seller, buyer]);
   }
   // Wolni transferzy — kilka klubów AI dobiera z rynku wolnych.
   const ileWolnych = losInt(3, 8); // SIL-064: liczba podpisań losowana raz
@@ -4566,7 +4566,7 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id);
   s.oferty = s.oferty.filter((x) => x.zawodnikId !== z.id);
   uzupelnijSkladPoOdejsciu(s); // SIL-017: bez ponownego losowania nieobecności i zdarzeń przedmeczowych
-  wiadomosc(s, `Sprzedano ${imieINazwisko(z)} do ${dopKlubu(kupiec.nazwa)} za ${zl(o.kwota)}.`);
+  wiadomosc(s, `Sprzedano ${bierOsoby(z)} do ${dopKlubu(kupiec.nazwa)} za ${zl(o.kwota)}.`);
   if (ulubiony) {
     const spadek = Math.round(7 + Math.max(0, z.umiej - zakresUmiej(moj.poziom)[0]) * 0.6);
     s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - spadek);

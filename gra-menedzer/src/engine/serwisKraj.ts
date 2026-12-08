@@ -2,7 +2,8 @@
 // kolejki), zmiany trenerów w klubach szczebla centralnego, głośne transfery w oknach, mecze reprezentacji.
 // Wszystko to zdarzenia symulowanego świata gry (nie prawdziwe newsy).
 import { tabelaLigi } from "./swiat";
-import { dopKlubu, narzKlubu, imieINazwisko } from "./odmiana";
+import { dopKlubu, narzKlubu, imieINazwisko, zKlubu } from "./odmiana";
+import { zKrajem } from "./generatorReprezentacji/kraje";
 import type { StanGry } from "./types";
 
 export interface News { sezon: number; kolejka: number; ikona: string; tytul: string; tekst: string }
@@ -32,11 +33,11 @@ export function serwisKolejki(s: StanGry, r: number, okno: boolean) {
     for (const id of Object.keys(pam.gwiazdy)) if (!s.zawodnicy[id] || s.zawodnicy[id].umiej < 68) delete pam.gwiazdy[id];
     for (const id of Object.keys(pam.trenerzy)) if (!s.kluby[id] || s.kluby[id].poziom > 3) delete pam.trenerzy[id];
     const zn = Object.values(s.zawodnicy).filter((z) => z.umiej >= 68);
-    for (const z of zn) { const by = pam.gwiazdy[z.id]; if (by !== undefined && by !== z.klubId && z.klubId && by) { const a = s.kluby[by], b = s.kluby[z.klubId]; if (a && b && out.length < 12) add("💸", `Transfer: ${imieINazwisko(z)}`, `Z ${a.nazwa} do ${dopKlubu(b.nazwa)} (OVR ${Math.floor(z.umiej)}, ${z.poz}).`); } pam.gwiazdy[z.id] = z.klubId; }
+    for (const z of zn) { const by = pam.gwiazdy[z.id]; if (by !== undefined && by !== z.klubId && z.klubId && by) { const a = s.kluby[by], b = s.kluby[z.klubId]; if (a && b && out.length < 12) add("💸", `Transfer: ${imieINazwisko(z)}`, `${zKlubu(a.nazwa, true)} do ${dopKlubu(b.nazwa)} (OVR ${Math.floor(z.umiej)}, ${z.poz}).`); } pam.gwiazdy[z.id] = z.klubId; }
   } else if (!Object.keys(pam.gwiazdy).length) for (const z of Object.values(s.zawodnicy)) if (z.umiej >= 68) pam.gwiazdy[z.id] = z.klubId;
   // reprezentacja
   const km = s.kadraMecze ?? [];
-  if (km.length > pam.kadra) for (const m of km.slice(pam.kadra)) add("🇵🇱", `${m.kadra}: ${m.gs}:${m.gr} z ${m.rywal}`, `${m.typ}${m.strzelcy.length ? ` · gole: ${m.strzelcy.join(", ")}` : ""}.`);
+  if (km.length > pam.kadra) for (const m of km.slice(pam.kadra)) add("🇵🇱", `${m.kadra}: ${m.gs}:${m.gr} ${zKrajem(m.rywal)}`, `${m.typ}${m.strzelcy.length ? ` · gole: ${m.strzelcy.join(", ")}` : ""}.`);
   pam.kadra = km.length;
   S.news = [...out, ...S.news].slice(0, 40);
 }

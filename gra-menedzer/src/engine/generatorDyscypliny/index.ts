@@ -446,7 +446,7 @@ export function tekstKomunikatu(s: StanGry, k: Komunikat): string {
   const lin = [`${k.nr} ${k.dopOrganu ?? k.nazwaOrganu} z dnia ${k.data} r.`, `Skład orzekający — ${k.sklad.join("; ")}.`];
   for (const o of orzeczeniaKomunikatu(s, k)) {
     const kl = s.kluby[o.klubId]?.nazwa ?? "";
-    const kto = o.podmiot === "zawodnik" ? `zawodnik ${o.osoba} (${kl})` : o.podmiot === "trener" ? `trener ${kl}` : o.podmiot === "kibice" ? `${kl} — ${o.osoba}` : `${o.osoba}`;
+    const kto = o.podmiot === "zawodnik" ? `zawodnik ${o.osoba} (${kl})` : o.podmiot === "trener" ? `trener ${kl ? dopKlubu(kl) : ""}` : o.podmiot === "kibice" ? `${kl} — ${o.osoba}` : `${o.osoba}`;
     lin.push(`${o.nrUchwaly} — ${kto}: ${o.tresc}. Podstawa: ${o.podstawa}.${o.odwolanie ? ` [odwołanie: ${o.odwolanie.status}]` : ""}`);
   }
   if (k.pouczenie) lin.push(`Pouczenie: ${k.pouczenie}`);

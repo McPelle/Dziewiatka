@@ -391,6 +391,7 @@ export interface ProjektTekstura { tex: THREE.Texture; gotowe: { value: number }
 function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | "jednolity" | undefined, lekka: boolean, projekt?: ProjektTekstura): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const m = new M({ color: baza }) as THREE.MeshStandardMaterial;
+  if (projekt && projekt.tex.anisotropy < 8) { projekt.tex.anisotropy = 8; projekt.tex.generateMipmaps = true; } // nadruki ostre także pod kątem
   if ("roughness" in m) { m.roughness = 0.78; m.metalness = 0; }
   // wzór (pasy / inne rękawy) i KOŁNIERZYK: dekolt modelu to cięcie płaszczyzną po zdziesiątkowanej siatce (poszarpana linia) —
   // w shaderze rysujemy gładki, okrągły dekolt (z przodu niżej, z tyłu wyżej) poniżej tej linii i ściągacz w kolorze dodatku;

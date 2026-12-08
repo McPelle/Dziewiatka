@@ -46,7 +46,7 @@ export const sponsorSieWycofuje: Szablon = {
       }
       if (o === "zgoda") { usun(); return { tekst: `📄 Rozwiązanie umowy z firmą ${sp.nazwa} za porozumieniem stron — odstępne ${zl(kwota(sp.wartosc * 0.1))}.${skutki(kasa(c.s, kwota(sp.wartosc * 0.1)))}`, koniec: true }; }
       usun();
-      if (r.szansa(0.5)) return { tekst: `⚖️ ${sp.nazwa} zapłacił karę umowną (${zl(kwota(sp.wartosc * 0.3))}), żeby nie iść do sądu. Mosty spalone.${skutki(kasa(c.s, kwota(sp.wartosc * 0.3)))}`, koniec: true };
+      if (r.szansa(0.5)) return { tekst: `⚖️ Firma ${sp.nazwa} zapłaciła karę umowną (${zl(kwota(sp.wartosc * 0.3))}), żeby nie iść do sądu. Mosty spalone.${skutki(kasa(c.s, kwota(sp.wartosc * 0.3)))}`, koniec: true };
       l.dane.wartosc = sp.wartosc;
       return { tekst: `⚖️ ${sp.nazwa} odmówił zapłaty kary umownej — klub kieruje pozew do sądu gospodarczego.${skutki(kasa(c.s, -kwota(sp.wartosc * 0.04 + 500)))}`, dalej: { etap: "sad", zaDni: r.int(40, 90) } };
     },
@@ -83,7 +83,7 @@ export const nowySponsor: Szablon = {
     reakcja: (c, l, r, o) => {
       if (o === "odrzuc") return { tekst: `✋ Podziękowałeś ${l.dane.nazwa} — temat zamknięty.`, koniec: true };
       let w = Number(l.dane.wartosc);
-      if (o === "negocjuj") { if (r.szansa(0.5)) w = kwota(w * 1.25); else return { tekst: `🙄 ${l.dane.nazwa} uznał, że „klub za dużo sobie wyobraża” i wycofał ofertę.`, koniec: true }; }
+      if (o === "negocjuj") { if (r.szansa(0.5)) w = kwota(w * 1.25); else return { tekst: `🙄 Właściciel firmy ${l.dane.nazwa} uznał, że „klub za dużo sobie wyobraża” i wycofał ofertę.`, koniec: true }; }
       (c.s.sponsorzy ??= []).push({ nazwa: String(l.dane.nazwa), wartosc: w, typ: l.dane.typ as SponsorTyp, sezonDo: c.s.sezon, patron: c.szczebel === "amatorski" });
       return { tekst: `✍️ Umowa podpisana: ${l.dane.nazwa} — ${opisTypu(l.dane.typ as SponsorTyp)}, ${zl(w)} za sezon.${skutki(kibice(c.s, 1), zarzad(c.s, 2))}`, koniec: true, moment: { tytul: `Nowy partner: ${l.dane.nazwa}`, waga: 1, ikona: "✍️" } };
     },

@@ -22,7 +22,8 @@ import { materialMurawy, ustawMurawe, wariantKoszenia } from "./zasoby/murawa";
 import { rysujReklame, teksturaReklamy, zaladujReklamy } from "./zasoby/reklamy";
 import { logoSponsora, uriLogo } from "../logoSponsora";
 import { siatkaDlaStadionu, siatkaNaBramke, type SiatkaBramki } from "./siatkaBramki";
-import { dodajSponsorowStadionu } from "./sponsorzyStadionu3d";
+import { dodajSponsorowStadionu, sponsorzyBand } from "./sponsorzyStadionu3d";
+import { rodzajBand } from "../../engine/reklamyStadionu";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { GLSL_RUCH, geometriaKibica3D, materialKibica3D } from "./zasoby/kibic3d";
 import { dnaTla, profilWygladu } from "../../engine/dna";
@@ -388,9 +389,9 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   }
   // bandy (sponsorzy) — od IV ligi wzwyż; niżej barierki
   const lokalne = lokalneFirmy(klub.nazwa, klub.miasto ?? "", 8);
-  const sponsorzy = s && s.mojKlub === klub.id ? [...(s.sponsorzy?.map((x) => x.nazwa) ?? []), ...lokalne.slice(0, 4)] : lokalne;
+  const sponsorzy = sponsorzyBand(s, klub, lokalne); // sponsorzyStadionu3d: umowy z nośnikiem „bandy” (aktywne), czysty stadion w pucharach
   let ledy: Ledy | undefined;
-  if (!nisko) { const b = bandy(sponsorzy, klub.poziom <= 3, ks.bieznia ? 1.9 : 4, paletaBand(klub.nazwa, kol1, kol2)); grupa.add(b.g); ledy = b.ledy; }
+  if (!nisko) { const b = bandy(sponsorzy, rodzajBand(klub) === "LED", ks.bieznia ? 1.9 : 4, paletaBand(klub.nazwa, kol1, kol2)); grupa.add(b.g); ledy = b.ledy; }
   else {
     // barierki z rur (jedna scalona siatka zamiast ~80 osobnych)
     const g = new Geo(), rura = kolor(0x9aa0a6);

@@ -59,6 +59,7 @@ import { AnalizaMeczu } from "./realizm/AnalizaMeczu";
 import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
 import { useUklad } from "./ds/responsywnosc";
 import { odm } from "../engine/losuj";
+import { ukaranyKlub } from "../engine/audyt2026/rodzaj";
 
 type Zakl = "relacja" | "transmisja" | "staty" | "sklady" | "taktyka" | "zmiany";
 const KAMERY: [Kamera, string][] = [["auto", "🎬 Reżyser"], ["tv", "📺 TV"], ["bramka", "🥅 Zza bramki"], ["gora", "🛰 Z góry"], ["blisko", "🔍 Zbliżenie"], ["zawodnik", "👁 Kamera zawodnika"], ["obrot", "🔄 Obrotowa (przeciągnij)"], ["trybuna", "🚩 Trybuna kibiców"]];
@@ -292,7 +293,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
     if (startTxt) {
       setStartTxt(false); if (bez3D || dzwiek3DNowy()) startNowego(); else startDzwieku(ust.widzowie / Math.max(1, kd.pojemnosc));
       for (const u of stroje.uwagi) m.komentarz.unshift({ min: "0'", typ: "info", tekst: u });
-      if (stroje.kolizja) { const kara = [5000, 3000, 2000, 1000, 500, 300, 200, 150, 100][Math.min(8, kg.poziom - 1)]; kg.kasa -= kara; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Kolizja strojów — ${kg.nazwa} ukarany kwotą ${zl(kara)} — gość musiał zagrać w stroju zlewającym się z gospodarzem.` }); }
+      if (stroje.kolizja) { const kara = [5000, 3000, 2000, 1000, 500, 300, 200, 150, 100][Math.min(8, kg.poziom - 1)]; kg.kasa -= kara; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚖️ Kolizja strojów — ${kg.nazwa} ${ukaranyKlub(kg.nazwa)} kwotą ${zl(kara)} — gość musiał zagrać w stroju zlewającym się z gospodarzem.` }); }
       m.komentarz.unshift({ min: "0'", typ: "info", tekst: `👕 Stroje: ${kd.nazwa} — ${stroje.dom.pole.nazwa.toLowerCase()}, ${kg.nazwa} — ${stroje.gosc.pole.nazwa.toLowerCase()}. Sędzia w kolorze: ${stroje.sedzia.nazwa}.` });
     }
   };

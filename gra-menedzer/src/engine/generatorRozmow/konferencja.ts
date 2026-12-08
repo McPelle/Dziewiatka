@@ -12,6 +12,7 @@ const ileL = (n: number, a: string, b: string, c: string) => `${n} ${odmL(n, a, 
 import { osobaZKlucza, osobowoscOsoby } from "./osobowosc";
 import { kiedy, kolNr, swiezeEcha, zapewnijPamiecRozmow } from "./pamiec";
 import { WSPOLNE } from "./wspolne";
+import { oznaczPogodeSkomentowana, pogodaOstatniegoMeczu, wypowiedzRywalaOPogodzie } from "../pogoda/index";
 
 export type StylDziennikarza = "dociekliwy" | "zyczliwy" | "prowokator" | "analityk" | "weteran" | "mlody";
 export interface Dziennikarz { imie: string; nazwisko: string; plec: "M" | "K"; redakcja: string; styl: StylDziennikarza; /** v2: DNA (twarz, głos, charakter) i trwały klucz */ dna?: number; klucz?: string; /** v2: krótki opis charakteru */ opis?: string }
@@ -524,6 +525,31 @@ export function watkiDodatkowe(s: StanGry, typ: "przed" | "po", d: DaneKonf = {}
       [["[Spokojnie. Nie róbmy z niego gwiazdy po dwóch treningach.|Bez presji — jego czas przyjdzie.]"], { morale: 1, zarzad: 1, zawodnik: { id: mlody.id, morale: 1 }, odzew: "Ochrona młodego zawodnika." }],
       [["[Musi jeszcze dużo popracować.|Na razie jest daleko od składu.]"], { morale: -1, zarzad: 0, zawodnik: { id: mlody.id, morale: -5 }, odzew: "Chłodny prysznic dla młodego." }],
     ]);
+  }
+  // ——— warunki (po meczu w trudnej pogodzie: deszcz, śnieg, mróz, upał, mgła, wiatr, zła murawa) — engine/pogoda ———
+  if (typ === "po") {
+    const wyp = wypowiedzRywalaOPogodzie(s, pogodaOstatniegoMeczu(s), d.rywalId);
+    if (wyp && czy(r, kx.szczebel === "amator" ? 0.6 : 0.8)) {
+      const g = G(); g.sloty = { ...g.sloty, trenerRywala: wyp.trener, cytatRywala: wyp.cytat.replace(/[[\]{}|]/g, "") };
+      const zima = wyp.mroz || wyp.kod === "snieg", upal = wyp.upal;
+      const przed = out.length;
+      const zRywalem = czy(r, 0.55); // pytanie z cytatem trenera rywala albo ogólnie o warunki
+      dodaj("Warunki", g, zRywalem ? [
+        "[Przed chwilą {trenerRywala} mówił: „{cytatRywala}”|{trenerRywala} tak mówił o warunkach: „{cytatRywala}”] [Zgadza się pan?|Warunki zdecydowały o wyniku?|Jak to wyglądało z pana ławki?]",
+      ] : [
+        zima ? "[Zimno, śnieg, twarda murawa —|Przy takiej zimie] [czy to jeszcze była piłka?|czy w ogóle powinno się dziś grać?|jak przygotować drużynę na taki mecz?]"
+          : upal ? "[W tym upale|Przy takiej temperaturze] [ile sił zostało na drugą połowę?|pomogły przerwy na schłodzenie?|nie myślał pan o wcześniejszych zmianach?]"
+          : "[Boisko i pogoda dały się dziś we znaki.|Warunki były bardzo trudne.] [Jak się na tym grało?|Czy to wymówka, czy realny problem?|Kto lepiej się do tego przygotował?]",
+      ], [
+        [["[Warunki były takie same dla obu drużyn — bez wymówek.|Pogoda to nie powód. Przegrywa się głową, nie aurą.|Nie będę się tłumaczył pogodą. Graliśmy w tym samym, co rywal.]"], { morale: 1, zarzad: 2, odzew: "Bez szukania wymówek — zarząd to docenia." }],
+        [[zima ? "[Pokazaliśmy charakter. W takim mrozie liczy się głowa i serce.|Moi chłopcy nie bali się zimna — to procentuje.]" : upal ? "[Wytrzymaliśmy upał lepiej niż rywal — to efekt pracy w okresie przygotowawczym.|Nawodnienie, rotacja, przerwy — wszystko zagrało.]" : "[Drużyna poradziła sobie z warunkami — to też umiejętność.|W błocie i w deszczu widać, kto ma charakter.]"], { morale: 3, zarzad: 0, kibice: 1, odzew: "Pochwała charakteru — szatnia wyprostowała plecy." }],
+        [["[Ten mecz nie powinien się odbyć w takich warunkach. Złożymy uwagi do organizatora rozgrywek.|Zdrowie zawodników jest ważniejsze niż terminarz. To boisko nie nadawało się do gry.]"], { morale: 2, zarzad: -2, kibice: 1, odzew: "Ostra krytyka warunków — organizator rozgrywek tego nie lubi, zawodnicy poczuli, że trener ich broni." }],
+        zRywalem ? [["[Niech {trenerRywala} martwi się swoją drużyną, a nie pogodą.|Jak się przegrywa, zawsze winna jest aura.]"], { morale: 1, zarzad: -1, kibice: 3, motywacja: 0.01, odzew: "Szpila w stronę rywala — kibice przyklasnęli, rewanż będzie gorący." }]
+          : [["[Taki mecz to dla mnie informacja, kto chce grać w każdych warunkach.|Po takim meczu wiem więcej o zawodnikach niż po pięciu treningach.]"], { morale: -1, zarzad: 1, motywacja: 0.01, odzew: "Sygnał dla szatni — rywalizacja o miejsce w składzie przyspiesza." }],
+        [[zima ? "[Następnym razem przyniosę termos dla dziennikarzy 😄|Dobrze, że piłka była pomarańczowa, bo białej byśmy w tym śniegu nie znaleźli 😄]" : upal ? "[Myślałem, że to mecz na plaży 😄|Najwięcej pracy miał dziś kierownik od wody 😄]" : "[Kalosze zostawiamy na następny raz 😄|Pralka w klubie będzie miała dziś nockę 😄]"], { morale: 1, zarzad: 0, kibice: 2, odzew: "Żart rozładował atmosferę — klip krąży w sieci." }],
+      ]);
+      if (out.length > przed) oznaczPogodeSkomentowana(s); // temat podjęty na konferencji — bez powtórki w wiadomościach
+    }
   }
   // ——— forma (po meczu) ———
   if (typ === "po" && Math.abs(kx.seria) >= 2 && czy(r, 0.7)) {

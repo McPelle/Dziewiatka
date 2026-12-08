@@ -198,7 +198,8 @@ export class Widok360 {
     const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { deviceMemory?: number }) : null;
     const ios = !!nav && (/iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === "MacIntel" && (nav.maxTouchPoints ?? 0) > 1));
     const mobilny = !!nav && (ios || (nav.deviceMemory ?? 8) <= 4);
-    const R = this.o.pelny && !mobilny ? 1024 : 768;
+    // okno 360° ma jedną teksturę: atlas 2048 także na telefonie (≈21 MB z mipmapami) — zbliżenia nadruków bez rozmycia
+    const R = this.o.pelny || !mobilny ? 1024 : 768;
     const plotno = document.createElement("canvas"), plotnoR = document.createElement("canvas");
     try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR); } catch { /* projekt z kolorów */ }
     if (this.zniszczony || nr !== this.wersja) return false;

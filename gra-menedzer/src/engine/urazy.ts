@@ -105,7 +105,7 @@ export function synchronizujUrazy(s: StanGry): string[] {
       z.uraz = undefined; z.kontuzja = 0;
       z.powrotPoUrazie = dzis; // okno ryzyka nawrotu (3 tygodnie)
       z.forma = Math.max(-5, z.forma - (byl.ciezki ? 2.5 : 1)); z.kondycja = Math.min(z.kondycja, byl.ciezki ? 60 : 75); // brak rytmu meczowego
-      if (z.klubId === s.mojKlub) msg.push(`💪 ${imieINazwisko(z)} wraca do gry po urazie (${byl.typ}) — ${byl.ciezki ? "długa przerwa, potrzebuje minut, by złapać rytm" : "gotowy do gry"}.`);
+      if (z.klubId === s.mojKlub) msg.push(`💪 ${imieINazwisko(z)} wraca po urazie (${byl.typ}) — ${byl.ciezki ? "długa przerwa, potrzebuje minut, by złapać rytm" : "gotowy do gry"}.`);
     } else { z.kontuzja = Math.max(1, Math.ceil(zost / 7)); z.uraz.kol = z.kontuzja; }
   }
   return msg;

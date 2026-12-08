@@ -5,3 +5,6 @@ export * from "./ruch";
 export * from "./klimat";
 export * from "./komponenty";
 export * from "./przejscia";
+export * from "./responsywnosc";
+export * from "./uklad";
+export * from "./wstecz";

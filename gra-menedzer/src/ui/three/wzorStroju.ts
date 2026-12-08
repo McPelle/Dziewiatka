@@ -90,6 +90,45 @@ export function obraz(uri: string): Promise<HTMLImageElement | null> {
   return p;
 }
 
+/** Ostry obraz do narysowania na płótnie w szerokości `wPx` pikseli: SVG (logo sponsora, naszywki, odznaki, herby wektorowe)
+ *  dostaje w korzeniu width/height równe DOCELOWEMU rozmiarowi — przeglądarka rasteryzuje wektor raz, w pełnej rozdzielczości
+ *  (WebKit na iOS rysował SVG bez wymiarów w rozmiarze naturalnym i skalował bitmapę w górę — rozmyte logotypy). Rozmiar
+ *  zaokrąglany w górę do 64 px (mała pamięć podręczna); obrazy rastrowe (PNG herbów) — bez zmian, skalowane tylko w dół. */
+export async function obrazOstry(uri: string, wPx: number): Promise<HTMLImageElement | null> {
+  const im = await obraz(uri);
+  if (!im || !uri.startsWith("data:image/svg+xml")) return im;
+  const W = Math.min(4096, Math.ceil(Math.max(1, wPx) / 64) * 64);
+  if (W <= im.naturalWidth) return im;
+  const przec = uri.indexOf(","); if (przec < 0) return im;
+  let svg: string;
+  try { svg = uri.slice(0, przec).includes(";base64") ? atob(uri.slice(przec + 1)) : decodeURIComponent(uri.slice(przec + 1)); } catch { return im; }
+  const tag = /<svg\b[^>]*>/i.exec(svg); if (!tag) return im;
+  const attr = (n: string) => new RegExp(`\\s${n}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag[0])?.[1];
+  let vb = attr("viewBox"); const w0 = parseFloat(attr("width") ?? ""), h0 = parseFloat(attr("height") ?? "");
+  if (!vb && w0 > 0 && h0 > 0) vb = `0 0 ${w0} ${h0}`;
+  const v = (vb ?? "").split(/[\s,]+/).map(Number); const a = v.length === 4 && v[2] > 0 && v[3] > 0 ? v[2] / v[3] : im.naturalWidth / Math.max(1, im.naturalHeight);
+  const nowy = tag[0].replace(/\s(width|height)\s*=\s*["'][^"']*["']/gi, "").replace(/^<svg/i, `<svg width="${W}" height="${Math.max(1, Math.round(W / a))}"${vb && !attr("viewBox") ? ` viewBox="${vb}"` : ""}`);
+  const ostry = await obraz("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(tag[0], nowy)));
+  return ostry ?? im;
+}
+
+/** Urządzenie mobilne (iOS/iPadOS albo ≤4 GB pamięci) — ciaśniejszy budżet pamięci tekstur WebGL. */
+export function urzadzenieMobilne(): boolean {
+  const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { deviceMemory?: number }) : null;
+  if (!nav) return false;
+  const ios = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === "MacIntel" && (nav.maxTouchPoints ?? 0) > 1);
+  return ios || (nav.deviceMemory ?? 8) <= 4;
+}
+/** Bok panelu tekstury stroju. Zamówienia poniżej progu ostrości (mecz 3D i ceremonia malowały 2×256 px — herb miał ~29 px,
+ *  numer ~70 px: rozmyte w każdym zbliżeniu) podnoszone do atlasu 2048 (komputer) / 1536 px (telefon; 6 tekstur drużyn
+ *  w meczu ≈ 75 MB z mipmapami). Rękawy: 2×768 / 2×512. `staly` — wywołujący trzyma wiele kopii (zdjęcie drużyny, portrety). */
+export function bokPaneluStroju(R: number, rodzaj: "projekt" | "rekawy", staly = false): number {
+  if (staly) return R;
+  const mob = urzadzenieMobilne();
+  if (rodzaj === "projekt") return R < 512 ? (mob ? 768 : 1024) : R;
+  return R < 512 ? (mob ? 512 : 768) : R;
+}
+
 /** Kolor napisów (numer, nazwisko) — jak nadruk klubowy: kontrast do koszulki. */
 export function kolorNapisow(p: Pick<ProjektStroju, "baza">): string { return jasnosc(p.baza) > 0.58 ? "#151515" : "#ffffff"; }
 
@@ -134,12 +173,13 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
 async function nadruk(P: Panel, nazwa: string | undefined, tlo: string, cx: number, cy: number, w: number, h: number, uklad: "poziomy" | "napis" = "poziomy", obwodka = false) {
   if (!nazwa) return;
   const kol = obwodka ? (jasnosc(tlo) > 0.58 ? "#151515" : "#ffffff") : kolorNadruku(tlo, nazwa);
-  const im = await obraz(uriLogo(nazwa, { uklad, mono: kol })); if (!im) return;
-  const W = m2p(P, w), H = m2p(P, h), a = im.naturalWidth / Math.max(1, im.naturalHeight);
+  const W = m2p(P, w), H = m2p(P, h);
+  const im = await obrazOstry(uriLogo(nazwa, { uklad, mono: kol }), W); if (!im) return;
+  const a = im.naturalWidth / Math.max(1, im.naturalHeight);
   let dw = W, dh = W / a; if (dh > H) { dh = H; dw = H * a; }
   const x = px(P, cx) - dw / 2, y = py(P, cy) - dh / 2;
   if (obwodka) { // strój wzorzysty (pasy, obręcze…): nadruk z konturem w kontrze — czytelny na obu barwach
-    const ob = await obraz(uriLogo(nazwa, { uklad, mono: jasnosc(kol) > 0.5 ? "#141414" : "#ffffff" }));
+    const ob = await obrazOstry(uriLogo(nazwa, { uklad, mono: jasnosc(kol) > 0.5 ? "#141414" : "#ffffff" }), dw);
     if (ob) { const r = Math.max(1, dh * 0.045); for (let i = 0; i < 12; i++) { const t = (i / 12) * Math.PI * 2; P.g.drawImage(ob, x + Math.cos(t) * r, y + Math.sin(t) * r, dw, dh); } }
   }
   P.g.drawImage(im, x, y, dw, dh);
@@ -158,11 +198,12 @@ function napis(P: Panel, t: string, cx: number, cy: number, wys: number, maxW: n
 async function naszywkaNa(P: Panel, n: NaszywkaProjektu, cx: number, cy: number, hM: number, podloze?: string) {
   const { g } = P;
   if (!n.tlo && podloze) { // naszywka bez tła (naszywkiWektorowe): znak w kolorze dobranym do tkaniny, w razie potrzeby obwódka haftu
-    const w = n.warianty?.length ? wariantNaPodloze(n.warianty, podloze) : null; const im = await obraz(w?.uri ?? n.uri); if (!im) return;
-    const H = m2p(P, hM), W = H * n.prop; rysujZnakBezTla(g, im, px(P, cx) - W / 2, py(P, cy) - H / 2, W, H, n.pole ? null : obwodkaHaftu(w?.kolor ?? n.kolor, podloze), n.pole); return;
+    const w = n.warianty?.length ? wariantNaPodloze(n.warianty, podloze) : null; const H = m2p(P, hM), W = H * n.prop;
+    const im = await obrazOstry(w?.uri ?? n.uri, W); if (!im) return;
+    rysujZnakBezTla(g, im, px(P, cx) - W / 2, py(P, cy) - H / 2, W, H, n.pole ? null : obwodkaHaftu(w?.kolor ?? n.kolor, podloze), n.pole); return;
   }
-  const im = await obraz(n.uri);
   const H = m2p(P, hM), W = H * n.prop, r = m2p(P, hM * n.promien / 8);
+  const im = await obrazOstry(n.uri, W);
   g.save(); g.translate(px(P, cx), py(P, cy));
   const zaokr = () => { g.beginPath(); g.moveTo(-W / 2 + r, -H / 2); g.arcTo(W / 2, -H / 2, W / 2, H / 2, r); g.arcTo(W / 2, H / 2, -W / 2, H / 2, r); g.arcTo(-W / 2, H / 2, -W / 2, -H / 2, r); g.arcTo(-W / 2, -H / 2, W / 2, -H / 2, r); g.closePath(); };
   if (n.tlo) { zaokr(); g.fillStyle = n.tlo; g.fill(); }
@@ -200,7 +241,8 @@ function wieniec(P: Panel, cx: number, cy: number, kolor: string, od: number, do
 }
 
 /** Maluje cały projekt stroju. `R` — bok jednego panelu w pikselach (płótno 2R × 2R). */
-export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanvasElement, o: { rekawy?: "osobno" | "rzut" } = {}): Promise<HTMLCanvasElement> {
+export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanvasElement, o: { rekawy?: "osobno" | "rzut"; /** bez podnoszenia rozdzielczości (bokPaneluStroju) */ staly?: boolean } = {}): Promise<HTMLCanvasElement> {
+  R = bokPaneluStroju(R, "projekt", o.staly);
   const rzutRekawow = o.rekawy !== "osobno"; // „osobno” — rękawy maluje malujRekawy (osobna tekstura, wlaczRekawy w shaderze)
   const c = plotno ?? document.createElement("canvas"); c.width = c.height = 2 * R;
   const g = c.getContext("2d")!; g.clearRect(0, 0, 2 * R, 2 * R);
@@ -223,11 +265,11 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   const wzorzysty = p.wzor !== "jednolity" && p.wzor !== "rekaw";
   const obwNapisu = wzorzysty ? (jasnosc(kolN) > 0.5 ? "#151515" : "#ffffff") : roznica(p.dodatek, p.baza) > 200 && roznica(p.dodatek, kolN) > 200 ? p.dodatek : null;
   // ——— przód: herb (lewa pierś zawodnika = +x), producent (prawa pierś), sponsor główny, naszywka ligi (prawy rękaw = −x), sponsor rękawa (lewy) ———
-  if (p.herb) { const im = await obraz(p.herb); if (im) { const s = m2p(przod, 0.085), a = im.naturalWidth / Math.max(1, im.naturalHeight); const w = a > 1 ? s : s * a, h = a > 1 ? s / a : s; g.drawImage(im, px(przod, 0.088) - w / 2, py(przod, 1.455) - h / 2, w, h); } }
+  if (p.herb) { const im = await obrazOstry(p.herb, m2p(przod, 0.085)); if (im) { const s = m2p(przod, 0.085), a = im.naturalWidth / Math.max(1, im.naturalHeight); const w = a > 1 ? s : s * a, h = a > 1 ? s / a : s; g.drawImage(im, px(przod, 0.088) - w / 2, py(przod, 1.455) - h / 2, w, h); } }
   if (ed.herbJubileuszowy) wieniec(przod, 0.088, 1.455, ed.herbJubileuszowy.kolor, ed.herbJubileuszowy.od, ed.herbJubileuszowy.do);
   if (sp.producent) {
     const kol = kolorNadruku(p.baza);
-    const im = await obraz(uriLogo(sp.producent, { uklad: "znak", mono: kol }));
+    const im = await obrazOstry(uriLogo(sp.producent, { uklad: "znak", mono: kol }), m2p(przod, 0.045));
     if (im) { const s = m2p(przod, 0.045); g.drawImage(im, px(przod, -0.088) - s / 2, py(przod, 1.465) - s / 2, s, s); }
   }
   await nadruk(przod, ed.piersCharytatywna ?? sp.piers, p.baza, 0, p.kolnierz === "V" ? 1.325 : 1.34, 0.27, 0.105, "poziomy", wzorzysty);
@@ -268,7 +310,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   // numer na przedniej części PRAWEJ nogawki 10–12 cm (Podręcznik art. 6 ust. 11; UEFA 10.05: 10–15 cm), bez logotypów (art. 6 ust. 27)
   if (p.numer) napis(sPrz, p.numer, -0.1, 0.86, 0.105, 0.1, ed.kolorNapisow && roznica(ed.kolorNapisow, p.spodenki) > 200 ? ed.kolorNapisow : kolS, null);
   // herb na LEWEJ nogawce (art. 6 ust. 19), sponsor spodenek pod nim
-  if (p.herb) { const im = await obraz(p.herb); if (im) { const s2 = m2p(sPrz, 0.045), a = im.naturalWidth / Math.max(1, im.naturalHeight); const w = a > 1 ? s2 : s2 * a, h = a > 1 ? s2 / a : s2; g.drawImage(im, px(sPrz, 0.1) - w / 2, py(sPrz, 0.93) - h / 2, w, h); } }
+  if (p.herb) { const im = await obrazOstry(p.herb, m2p(sPrz, 0.045)); if (im) { const s2 = m2p(sPrz, 0.045), a = im.naturalWidth / Math.max(1, im.naturalHeight); const w = a > 1 ? s2 : s2 * a, h = a > 1 ? s2 / a : s2; g.drawImage(im, px(sPrz, 0.1) - w / 2, py(sPrz, 0.93) - h / 2, w, h); } }
   await nadruk(sPrz, sp.spodenki, p.spodenki, 0.1, p.herb ? 0.86 : 0.85, 0.09, 0.03, "napis");
   return c;
 }
@@ -289,7 +331,8 @@ export function wejscieRekawow(p: ProjektStroju): WejscieRekawow {
 /** Plan rękawów projektu (do testów i podpowiedzi). */
 export function planRekawowProjektu(p: ProjektStroju): PlanRekawow { return planRekawow(wejscieRekawow(p)); }
 
-export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvasElement): Promise<HTMLCanvasElement> {
+export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvasElement, o: { staly?: boolean } = {}): Promise<HTMLCanvasElement> {
+  R = bokPaneluStroju(R, "rekawy", o.staly);
   const c = plotno ?? document.createElement("canvas"); c.width = 2 * R; c.height = R;
   const g = c.getContext("2d")!; g.clearRect(0, 0, 2 * R, R); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   const plan = planRekawowProjektu(p);
@@ -344,10 +387,10 @@ async function malujElement(g: CanvasRenderingContext2D, e: ElementRekawa, k: { 
     case "naszywka": case "naszywkaPod": {
       const n = e.klucz ? k.nasz.get(e.klucz) : undefined; if (!n) break;
       if (!n.tlo) { // bez tła: znak na rękawie w proporcji fizycznej (kx/ky) + obwódka haftu, gdy zlewa się z rękawem
-        const w = n.warianty?.length ? wariantNaPodloze(n.warianty, k.kolorRekawa) : null; const im = await obraz(w?.uri ?? n.uri); if (!im) break;
+        const w = n.warianty?.length ? wariantNaPodloze(n.warianty, k.kolorRekawa) : null; const im = await obrazOstry(w?.uri ?? n.uri, wPx); if (!im) break;
         rysujZnakBezTla(g, im, x0, y0, wPx, hPx, n.pole ? null : obwodkaHaftu(w?.kolor ?? n.kolor, k.kolorRekawa), n.pole); break;
       }
-      const im = await obraz(n.uri), r = Math.min(wPx, hPx) * (n.promien / 8);
+      const im = await obrazOstry(n.uri, wPx), r = Math.min(wPx, hPx) * (n.promien / 8);
       const zaokr = () => { g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + wPx, y0, x0 + wPx, y1, r); g.arcTo(x0 + wPx, y1, x0, y1, r); g.arcTo(x0, y1, x0, y0, r); g.arcTo(x0, y0, x0 + wPx, y0, r); g.closePath(); };
       if (n.tlo) { zaokr(); g.fillStyle = n.tlo; g.fill(); }
       if (im) { g.save(); zaokr(); g.clip(); const s = n.tlo ? 0.8 : 1; g.drawImage(im, cx - wPx * s / 2, cy - hPx * s / 2, wPx * s, hPx * s); g.restore(); }
@@ -358,7 +401,7 @@ async function malujElement(g: CanvasRenderingContext2D, e: ElementRekawa, k: { 
       const wiersze = e.wiersze ?? [e.klucz ?? ""], kol = e.kolorNapisu ?? kolorNadruku(k.kolorRekawa);
       const hW = (e.wysNapisu ?? 0.02) * k.ky, krok = hPx / wiersze.length;
       for (const [i, w] of wiersze.entries()) {
-        const im = await obraz(uriLogo(w, { uklad: "napis", mono: kol }));
+        const im = await obrazOstry(uriLogo(w, { uklad: "napis", mono: kol }), wPx);
         const yc = y0 + krok * (i + 0.5);
         if (im) { const a = im.naturalWidth / Math.max(1, im.naturalHeight); let dh = hW * 1.15, dw = dh * a * (k.kx / k.ky); if (dw > wPx) { dw = wPx; dh = dw / a / (k.kx / k.ky); } g.drawImage(im, cx - dw / 2, yc - dh / 2, dw, dh); }
         else tekst(w, cx, yc, e.wysNapisu ?? 0.02, kol, wPx);
@@ -386,11 +429,14 @@ vec4 rekawKolor(vec3 p) {
   float u = 0.5 + (s > 0.0 ? -th : th) / 6.2831853;
   float v = tt / ${REKAW.TL.toFixed(3)};
   vec4 c = texture2D(uRekTex, vec2((s > 0.0 ? 0.0 : 0.5) + clamp(u, 0.002, 0.998) * 0.5, 1.0 - clamp(v, 0.002, 0.998)));
-  return vec4(c.rgb, c.a * w * uRekGot);
+  return c * (w * uRekGot); // alfa premultiplikowana (premultiplyAlpha): rgb już pomnożone przez a
 }`;
 /** Dokleja rękawy do materiału stroju (stroj3d, pilkarzModel — przez łańcuch onBeforeCompile): po linii `kotwica` w shaderze
  *  fragmentów miesza kolor rękawów. `poz` — nazwa varying z pozycją spoczynkową wierzchołka. Jeden program dla wszystkich. */
 export function wlaczRekawy(m: THREE.Material, tex: THREE.Texture, gotowe: { value: number }, o: { poz: string; kotwica: string }) {
+  // ostrość rękawów: mipmapy + filtrowanie anizotropowe (rękaw ogląda się pod ostrym kątem), alfa premultiplikowana — filtrowanie
+  // i mipmapy nie mieszają koloru przezroczystych (czarnych) pikseli z krawędzią naszywki (ciemna, rozmyta obwódka)
+  if (!tex.premultiplyAlpha || tex.anisotropy < 8) { tex.premultiplyAlpha = true; tex.anisotropy = Math.max(tex.anisotropy, 8); tex.generateMipmaps = true; tex.needsUpdate = true; }
   if ((m.userData as { rekawy?: boolean }).rekawy) { (m.userData.rekTex as { value: THREE.Texture }).value = tex; m.userData.rekGot = gotowe; return; }
   const uTex = { value: tex }; m.userData.rekawy = true; m.userData.rekTex = uTex;
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
@@ -399,9 +445,9 @@ export function wlaczRekawy(m: THREE.Material, tex: THREE.Texture, gotowe: { val
     sh.uniforms.uRekTex = uTex; sh.uniforms.uRekGot = m.userData.rekGot ?? gotowe;
     if (!sh.fragmentShader.includes(o.kotwica)) return;
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + REKAW_GLSL)
-      .replace(o.kotwica, `${o.kotwica}\n{ vec4 cR = rekawKolor(${o.poz}); diffuseColor.rgb = mix(diffuseColor.rgb, cR.rgb, cR.a); }`);
+      .replace(o.kotwica, `${o.kotwica}\n{ vec4 cR = rekawKolor(${o.poz}); diffuseColor.rgb = diffuseColor.rgb * (1.0 - cR.a) + cR.rgb; }`);
   };
   m.userData.rekGot = gotowe;
-  m.customProgramCacheKey = () => `${prevKey.call(m)}|rekawy`;
+  m.customProgramCacheKey = () => `${prevKey.call(m)}|rekawy2`;
   m.needsUpdate = true;
 }

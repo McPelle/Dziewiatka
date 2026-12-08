@@ -853,7 +853,7 @@ async function przygotujStroj(o: OsobaTwarzy): Promise<void> {
   const plotno = document.createElement("canvas");
   // rękawy jak w meczu: projekt bez rzutu rękawów + osobna tekstura rękawów (malujRekawy → wlaczRekawy w shaderze koszulki)
   let rekawy: HTMLCanvasElement | null = document.createElement("canvas");
-  try { await Promise.all([malujProjekt(p, 512, plotno, { rekawy: "osobno" }), malujRekawy(p, 256, rekawy)]); }
+  try { await Promise.all([malujProjekt(p, 512, plotno, { rekawy: "osobno" }), malujRekawy(p, 256, rekawy, { staly: true })]); } // pamięć: do 64 portretów
   catch { rekawy = null; await malujProjekt(p, 512, plotno); } // zapas: rękawy w rzucie projektu
   // tylko górny wiersz (koszulka) — portret nie pokazuje spodenek
   const c2 = document.createElement("canvas"); c2.width = plotno.width; c2.height = plotno.height / 2; c2.getContext("2d")!.drawImage(plotno, 0, 0);

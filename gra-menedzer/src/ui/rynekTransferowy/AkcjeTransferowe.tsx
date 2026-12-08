@@ -15,7 +15,7 @@ import { przelaczWypozyczenie } from "../../engine/rynekGracza";
 import { przyjmijOferteRynku, profilAgenta } from "../../engine/generatorRynku";
 import { latDoKonca, oknoOtwarte, sugerowanaCenaSprzedazy, wykupKlauzula } from "../../engine/sezon";
 import { dataKontraktu, wartosc } from "../../engine/swiat";
-import { imieINazwisko, narzOsoby } from "../../engine/odmiana";
+import { bierOsoby, imieINazwisko, narzOsoby } from "../../engine/odmiana";
 import {
   bilansWymiany, chetniNaZawodnika, klubyDoWypozyczenia, naListeTransferowa, odrzucPropozycje, OPIS_WARUNKU, prawoGracza, przyjmijKontre,
   rozwiazZaPorozumieniem, stanRynkuTr, warunkiRozwiazania, wykonajOdkup, zakonczWypozyczenieTeraz, zaproponujSprzedaz, zaproponujWymiane,
@@ -200,7 +200,7 @@ function ArkuszSprzedazy({ s, z, onZamknij, wynik }: { s: StanGry; z: Zawodnik; 
         {oferty.map(({ o, i }) => (
           <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: ODST.s, marginTop: ODST.xs }}>
             <Text style={[TYP.maly, { color: KOL.tekst, flex: 1 }]}>{o.zagr ?? s.kluby[o.klubId]?.nazwa}: {zl(o.kwota)}{o.odsprzedazProc ? ` + ${o.odsprzedazProc}%` : ""}</Text>
-            <Przycisk tekst="Przyjmij" maly pelny={false} onPress={() => wynik(przyjmijOferteRynku(s, i), `Sprzedano ${imieINazwisko(z)}.`, true)} />
+            <Przycisk tekst="Przyjmij" maly pelny={false} onPress={() => wynik(przyjmijOferteRynku(s, i), `Sprzedano ${bierOsoby(z)}.`, true)} />
           </View>
         ))}
       </>}

@@ -14,13 +14,19 @@ import { malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, type Proje
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
 import { kluczSponsorow } from "../sponsorzyStroju";
 
-const WERSJA = 4; // 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
+const WERSJA = 5; // 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
 import type { OpcjeStroju3D } from "./wzorStroju";
 export type { OpcjeStroju3D } from "./wzorStroju";
 
 export function kluczStroju(o: OpcjeStroju3D): string {
   return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? (o.rozlozoneRece ? 2 : 1) : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.widok ?? "", o.numer ?? "", o.nazwisko ?? "",
-    (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, (o.naszywka ? `${o.naszywka.id ?? o.naszywka.uri.slice(-32)}:${o.naszywka.uri.length}` : ""), kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : "", o.kolnierz ?? "", o.wyglad ? JSON.stringify(o.wyglad) : "", o.teksturaR || o.rekawyR ? `t${o.teksturaR ?? ""}r${o.rekawyR ?? ""}` : ""].join("|");
+    (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, (o.naszywka ? `${o.naszywka.id ?? o.naszywka.uri.slice(-32)}:${o.naszywka.uri.length}` : ""), kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : "", o.kolnierz ?? "", o.wyglad ? JSON.stringify(o.wyglad) : "", o.teksturaR || o.rekawyR ? `t${o.teksturaR ?? ""}r${o.rekawyR ?? ""}` : "", `w${szerRenderu(o)}`].join("|");
+}
+/** Szerokość renderu: docelowe piksele urządzenia (szerokość CSS × DPR) zaokrąglone w górę do progu — obraz nigdy nie jest
+ *  powiększany przez przeglądarkę (dawniej stałe 320 px: miniatura 320 pt na iPhonie DPR 3 = 3× rozmycie). */
+const PROGI_RENDERU = [320, 480, 640, 800, 1024] as const;
+export function szerRenderu(o: Pick<OpcjeStroju3D, "piksele">): number {
+  const p = Math.max(1, o.piksele ?? SZ_MIN); return PROGI_RENDERU.find((x) => x >= p) ?? PROGI_RENDERU[PROGI_RENDERU.length - 1];
 }
 
 /** Klucz układu naszywek (zmiana rozgrywek/sponsora ligi = nowy obraz). */
@@ -143,7 +149,7 @@ function materialGetrow(kolor: string, trim: string): THREE.MeshStandardMaterial
 }
 
 // ————————————————————————————— silnik —————————————————————————————
-const SZ = 320;
+const SZ = 320, SZ_MIN = SZ;
 interface Silnik { renderer: THREE.WebGLRenderer; scena: THREE.Scene; kamera: THREE.PerspectiveCamera; grupa: THREE.Group; plotno: HTMLCanvasElement; tex: THREE.CanvasTexture; plotnoR: HTMLCanvasElement; texR: THREE.CanvasTexture }
 let silnik: Silnik | null = null, brak = false;
 // Próba WebGL2 raz na sesję (każda próba to nowy kontekst, a na iOS limit kontekstów jest mały — portrety i mecz 3D tracą swój).
@@ -204,8 +210,10 @@ async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
   const p = projektZOpcji(o);
   // miniatury (SZ px szerokości): tekstura 2×768 i rękawy 2×512 wystarczą na ostry herb i numery, a zużywają ~2× mniej pamięci
   // GPU niż 2×1024 (iPhone: limit pamięci kart graficznych i kontekstów WebGL)
-  await malujProjekt(p, o.teksturaR ?? 768, s.plotno, { rekawy: "osobno" }); s.tex.needsUpdate = true;
-  await malujRekawy(p, o.rekawyR ?? 512, s.plotnoR); s.texR.needsUpdate = true;
+  // duże rendery (≥640 px: okno stroju, zbliżenia na telefonie DPR 3) — atlas 2048 i rękawy 2×768
+  const W0 = szerRenderu(o), duzy = W0 >= 640;
+  await malujProjekt(p, o.teksturaR ?? (duzy ? 1024 : 768), s.plotno, { rekawy: "osobno" }); s.tex.needsUpdate = true;
+  await malujRekawy(p, o.rekawyR ?? (duzy ? 768 : 512), s.plotnoR); s.texR.needsUpdate = true;
   // scena: nowe materiały dla tego kompletu (stare zwalniane)
   for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material | undefined; m?.dispose?.(); }
   const kosz = materialProjektu("koszulka", s.tex, p), spod = materialProjektu("spodenki", s.tex, p);
@@ -246,7 +254,7 @@ async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
     mesh.frustumCulled = false; s.grupa.add(mesh);
   }
   // kadr: lekko z boku (bryła), przód albo plecy
-  const W = SZ, H = tylko ? Math.round(SZ * 0.8) : Math.round(SZ * 1.5);
+  const W = W0, H = tylko ? Math.round(W0 * 0.8) : Math.round(W0 * 1.5);
   s.renderer.setSize(W, H, false); s.kamera.aspect = W / H;
   // postać (zdjęcie drużyny): kadr jak StrojSvg — górna krawędź barków przy 3% wysokości, szerokość ~ rękawy; komplet: od korków po kołnierz
   const wys = tylko ? (p.bramkarz && !rece ? 0.95 : 0.76) : o.skora ? 1.2 : 1.5, yC = tylko ? 1.66 - wys * 0.47 : o.skora ? 1.665 - wys * 0.47 : 0.925;

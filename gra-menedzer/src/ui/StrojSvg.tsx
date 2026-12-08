@@ -2,7 +2,7 @@
 // i wzorem (jednolity, pasy pionowe, obręcze, rękawy w drugim kolorze, szarfa, połówki, szachownica), spodenki z lampasem,
 // getry z wywinięciem i korkami. Bramkarz — długie rękawy, łokciówki i rękawice. Kolory zgodnie z danymi strojów (strojeDane.ts).
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Image, Platform, Pressable, View } from "react-native";
+import { Image, PixelRatio, Platform, Pressable, View } from "react-native";
 import { leniwy } from "./leniwe/leniwy";
 import type { Opcje360 } from "./stroj360/typy";
 import { stroj3d, stroj3dZPamieci, webglDostepny, type OpcjeStroju3D } from "./leniwe/stroj3d";
@@ -316,6 +316,7 @@ function StrojSvgObraz(p: PropsStroju) {
     numer: p.numer, nazwisko: p.nazwisko, herb: p.herb ?? null, skora: p.skora,
     sponsorzy: p.sponsorzy ?? (p.sponsor ? { piers: p.sponsor } : undefined),
     naszywki: p.naszywki, edycja: p.edycja, opaski: p.opaski, kolnierz: kit.kolnierz, wyglad: kit.wyglad,
+    piksele: Math.round(szer * PixelRatio.get()), // render w pikselach urządzenia (DPR 2/3) — bez powiększania bitmapy
     naszywka: p.naszywka ? (() => { const u = uriZasobu(p.naszywka!.logo); return u ? { uri: u, tlo: p.naszywka!.tlo, obwodka: p.naszywka!.obwodka, prop: p.naszywka!.prop, promien: p.naszywka!.promien } : null; })() : null,
   } : null;
   const klucz = o ? JSON.stringify(o) : "";

@@ -16,3 +16,8 @@ export function czKlubu(nazwa: string, m: string, mn: string): string {
   const r = rodzajNazwyKlubu(nazwa);
   return r === "mn" ? mn : r === "z" ? `${m}a` : r === "n" ? `${m}o` : m;
 }
+/** Imiesłów przymiotnikowy zgodny z nazwą klubu: „Legia ukarana”, „Zagłębie ukarane”, „Czarni ukarani”, „Górnik ukarany”. */
+export function ukaranyKlub(nazwa: string): string {
+  const r = rodzajNazwyKlubu(nazwa);
+  return r === "mn" ? "ukarani" : r === "z" ? "ukarana" : r === "n" ? "ukarane" : "ukarany";
+}

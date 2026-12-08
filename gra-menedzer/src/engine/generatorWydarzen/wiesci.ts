@@ -11,6 +11,7 @@ import { rng, type Rng } from "./los";
 import { firma, kwota, zl } from "./teksty";
 import type { Kontekst, StanRezysera } from "./typy";
 import { narzKlubu, imieINazwisko } from "../odmiana";
+import { ukaranyKlub } from "../audyt2026/rodzaj";
 
 interface News { waga: number; tekst: string; klucz: string; po?: () => void }
 const fikcyjny = (k: Klub | undefined, s: StanGry) => !!k && !k.prawdziwy && !k.wlasny && k.id !== s.mojKlub && !k.rezerwaDla;
@@ -93,7 +94,7 @@ function pozaboiskowe(s: StanGry, k: Klub, pref: string, r: Rng, lid: string): N
   const rodzaj = r.wazone(["licencja", "wlasciciel", "kara", "stadion"] as const, (x) => (x === "licencja" ? (k.poziom <= 5 ? 2 : 0) : x === "kara" ? (k.kasa < 0 ? 2 : 0.3) : x === "stadion" ? (k.poziom <= 5 ? 0.8 : 0) : 1)) ?? "wlasciciel";
   const klucz = `poza|${lid}|${k.id}|${rodzaj}|${s.sezon}`;
   if (rodzaj === "licencja") return { waga: 2, klucz, tekst: `📑 ${pref}: Komisja ds. Licencji ${organ} przyznała ${k.nazwa} licencję z nadzorem finansowym — klub musi co kwartał przedstawiać zaświadczenia o braku zaległości.` };
-  if (rodzaj === "kara") return { waga: 2.4, klucz, tekst: `⚖️ ${pref}: ${k.nazwa} ukarany odjęciem punktu za nieuregulowane zobowiązania wobec zawodników (decyzja Komisji Dyscyplinarnej ${organ}).`, po: () => { k.karaPunktowa = (k.karaPunktowa ?? 0) + 1; } };
+  if (rodzaj === "kara") return { waga: 2.4, klucz, tekst: `⚖️ ${pref}: ${k.nazwa} ${ukaranyKlub(k.nazwa)} odjęciem punktu za nieuregulowane zobowiązania wobec zawodników (decyzja Komisji Dyscyplinarnej ${organ}).`, po: () => { k.karaPunktowa = (k.karaPunktowa ?? 0) + 1; } };
   if (rodzaj === "stadion") return { waga: 1.6, klucz, tekst: `🏟 ${pref}: ${k.nazwa} rozegra najbliższy mecz u siebie bez publiczności — inspekcja ${organ} zakwestionowała stan techniczny trybuny i oświetlenia ewakuacyjnego.`, po: () => { k.sankcje = { ...(k.sankcje ?? {}), stadionZamkniety: Math.max(1, k.sankcje?.stadionZamkniety ?? 0) }; } };
   const f = firma(s, k.poziom <= 2 ? "zawodowy" : k.poziom <= 4 ? "polzawodowy" : "amatorski", r, k.miasto); const kw = kwota((k.poziom <= 4 ? 400000 : 60000) * (0.5 + r.f()));
   return { waga: 1.8, klucz, tekst: `💼 ${pref}: zmiana właściciela w ${k.nazwa} — większościowy pakiet przejmuje ${f.nazwa} (${f.branza}). Nowy właściciel zapowiada ${zl(kw)} na wzmocnienia i „awans w ciągu dwóch sezonów”.`, po: () => { k.wlasciciel = "inwestor"; k.kasa += kw; } };
