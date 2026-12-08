@@ -177,3 +177,19 @@ export function kwotaSkrot(n: number): string {
   if (a >= 1e4) return `${z}${Math.round(a / 1e3)} tys. zł`;
   return `${z}${Math.round(a).toLocaleString("pl-PL")} zł`;
 }
+
+/** Pasek arkusza (okno od dołu z długą treścią: profil zawodnika, widok klubu) — uchwyt, nadtytuł wersalikami z paskiem
+ *  koloru i zamknięcie ✕ 44 px; stoi NAD przewijaną treścią, więc zamknięcie jest zawsze pod palcem. */
+export const PasekArkusza = memo(function PasekArkusza({ nadtytul, kolor, onZamknij, etykieta }: { nadtytul: string; kolor?: string; onZamknij: () => void; etykieta?: string }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 18, paddingRight: 10, paddingTop: 14, paddingBottom: 6 }}>
+      <View pointerEvents="none" style={{ position: "absolute", top: 6, left: 0, right: 0, alignItems: "center" }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" }} /></View>
+      <View style={{ width: 4, height: 18, borderRadius: 2, backgroundColor: kolor ?? M.akcent }} />
+      <Text numberOfLines={1} style={[TYP.etykieta, { flex: 1, color: M.akcent, letterSpacing: 2, fontSize: 10.5 }]}>{nadtytul}</Text>
+      <Pressable onPress={onZamknij} accessibilityRole="button" accessibilityLabel={etykieta ?? "Zamknij"} hitSlop={4}
+        style={({ pressed }) => ({ width: DOTYK, height: DOTYK, borderRadius: DOTYK / 2, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? KOL.pow3 : KOL.pow2, borderWidth: 1, borderColor: KOL.liniaMocna })}>
+        <Text style={{ color: KOL.tekst, fontSize: 17, fontWeight: "900" }}>✕</Text>
+      </Pressable>
+    </View>
+  );
+});

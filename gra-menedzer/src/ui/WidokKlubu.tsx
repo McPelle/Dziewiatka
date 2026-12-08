@@ -44,7 +44,10 @@ import { FlagaSvg } from "./FlagaSvg";
 import { relacjeKlubuOpis } from "../engine/generatorKibicow/relacje";
 import { opisSankcji } from "../engine/bezpieczenstwo";
 import { Stroje } from "./Stroje";
-import { K, KOLOR_POZ, st } from "./styl";
+import { K, KOLOR_POZ, st, web } from "./styl";
+import { PasekArkusza } from "./ds/ekrany";
+import { kaskada } from "./ds/ruch";
+import { barwyKlubu } from "./barwy";
 import { M } from "./motyw";
 import { BudowaInfo } from "./BudowaInfo";
 import { budowaTreneraGracza, budowaTreneraKlubu } from "../engine/budowaGra";
@@ -104,17 +107,39 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
     <Modal visible={!!klub} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
+          {klub && <PasekArkusza nadtytul={moj ? "Mój klub" : "Klub"} kolor={barwyKlubu(klub.nazwa)[0]} onZamknij={onClose} etykieta="Zamknij widok klubu" />}
           {klub && (
-            <ScrollView contentContainerStyle={{ padding: 18 }}>
-              <View style={[st.wiersz, { gap: 14 }]}>
-                <Herb klub={klub} rozmiar={54} />
-                <View style={{ flex: 1 }}>
-                  <Text style={st.tytul}>{klub.nazwa}</Text>
-                  {przydomek(klub.nazwa) ? <Text style={[st.maly, { color: M.akcent, fontStyle: "italic" }]}>„{przydomek(klub.nazwa)}”</Text> : null}
-                  <Text style={st.maly}>{klub.pozaLiga ? "Drużyna spoza lig — tylko Puchar Polski" : `${nazwaLigi(liga?.nazwa)}${miejsce ? ` · ${miejsce}. miejsce` : ""}`}</Text>
-                  {klub.opisPozaLiga ? <Text style={[st.maly, { color: M.akcent }]}>{klub.opisPozaLiga}</Text> : null}
-                </View>
-              </View>
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 18 }}>
+              {/* baner klubu w jego barwach (nie w motywie gracza — to może być rywal): herb, przydomek, liga, liczby obiektu */}
+              {(() => { const [b1, b2] = barwyKlubu(klub.nazwa); return (
+                <View style={[{ borderRadius: 18, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", backgroundColor: "#101b2a" },
+                  web({ backgroundImage: `radial-gradient(120% 140% at 0% 0%, ${b1}99 0%, transparent 55%), linear-gradient(115deg, ${b1}55 0%, rgba(14,24,38,0.97) 58%, rgba(6,10,17,0.98) 100%)`, boxShadow: "0 14px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.15)" })]}>
+                  <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 3, flexDirection: "row" }}>
+                    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? b2 : b1, opacity: 0.85 }} />)}
+                  </View>
+                  <View style={[st.wiersz, { gap: 14, padding: 14, paddingTop: 16 }]}>
+                    <View style={web({ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.55))" })}><Herb klub={klub} rozmiar={64} /></View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={[st.tytul, { fontSize: 22, lineHeight: 26 }]} numberOfLines={2}>{klub.nazwa}</Text>
+                      {przydomek(klub.nazwa) ? <Text style={[st.maly, { color: M.akcent, fontStyle: "italic" }]}>„{przydomek(klub.nazwa)}”</Text> : null}
+                      <Text style={st.maly}>{klub.pozaLiga ? "Drużyna spoza lig — tylko Puchar Polski" : nazwaLigi(liga?.nazwa)}</Text>
+                      {klub.opisPozaLiga ? <Text style={[st.maly, { color: M.akcent }]}>{klub.opisPozaLiga}</Text> : null}
+                    </View>
+                  </View>
+                  <View style={{ flexDirection: "row", borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)", backgroundColor: "rgba(0,0,0,0.24)" }}>
+                    {([
+                      ["Miejsce", miejsce ? `${miejsce}.` : "—"],
+                      ["Pojemność", liczba(real?.pojemnosc ?? klub.pojemnosc)],
+                      ["Założony", String(klub.zalozony ?? real?.rok ?? "—")],
+                      ["Kadra", String(klub.zawodnicy.length)],
+                    ] as const).map(([e, v], i) => (
+                      <View key={e} style={[{ flex: 1, alignItems: "center", paddingVertical: 9, borderLeftWidth: i ? 1 : 0, borderLeftColor: "rgba(255,255,255,0.08)" }, kaskada(i + 1, 50)]}>
+                        <Text style={{ color: i === 0 ? M.akcent : K.tekst, fontSize: 16, fontWeight: "900" }} numberOfLines={1}>{v}</Text>
+                        <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", marginTop: 2 }} numberOfLines={1}>{e}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>); })()}
 
               <View style={{ marginTop: 14 }}>
                 {real?.pelna && <Info etyk="Pełna nazwa" wart={real.pelna} />}
@@ -219,10 +244,28 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
 
               <View style={{ marginTop: 18 }}>
                 <Text style={st.naglowek}>🏟 Stadion z lotu ptaka</Text>
-                <Text style={[st.maly, { marginBottom: 6 }]}>{odm(klub.pojemnosc, "miejsce", "miejsca", "miejsc")} · trybuny i obiekty rosną razem z rozbudową</Text>
+                <Text style={[st.maly, { marginBottom: 6 }]}>{real?.stadion ?? klub.stadion ?? "Stadion"} · {odm(klub.pojemnosc, "miejsce", "miejsca", "miejsc")} · trybuny i obiekty rosną razem z rozbudową</Text>
                 {widok3D && projektW == null && Platform.OS === "web" && grafika3D() // okno projektu trybuny ma własny stadion 3D z duchem — jeden kontekst WebGL naraz (iOS)
                   ? <Stadion3DWidok s={moj ? s : null} swiat={s} klub={klub} />
-                  : <WidokStadionu klub={klub} oswietlenie={maOswietlenie(klub)} budowy={moj ? budowyKlubu(s) : undefined} />}
+                  : (
+                    // plan 2D w ramie (jak tablica taktyczna): zaokrąglona karta, wewnętrzny cień, róża kierunków i podpisy obiektu
+                    <View style={[{ borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: K.liniaMocna, backgroundColor: "#16301c" }, web({ boxShadow: "0 10px 24px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.05)" })]}>
+                      <WidokStadionu klub={klub} oswietlenie={maOswietlenie(klub)} budowy={moj ? budowyKlubu(s) : undefined} />
+                      <View pointerEvents="none" style={[{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }, web({ boxShadow: "inset 0 0 40px rgba(0,0,0,0.45)" })]} />
+                      <View pointerEvents="none" style={{ position: "absolute", top: 8, right: 8, width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(6,10,17,0.72)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}>
+                        <Text style={{ color: "#fff", fontSize: 11, fontWeight: "900" }}>N</Text>
+                        <View style={{ position: "absolute", top: 2, width: 0, height: 0, borderLeftWidth: 4, borderRightWidth: 4, borderBottomWidth: 5, borderLeftColor: "transparent", borderRightColor: "transparent", borderBottomColor: M.akcent }} />
+                      </View>
+                      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, padding: 8, backgroundColor: "rgba(6,10,17,0.82)", borderTopWidth: 1, borderTopColor: K.linia }}>
+                        {[
+                          `${liczba(klub.pojemnosc)} miejsc`,
+                          maOswietlenie(klub) ? "Oświetlenie" : "Bez oświetlenia",
+                          klub.murawa === "sztuczna" ? "Murawa sztuczna" : klub.murawa === "podgrzewana" ? "Murawa podgrzewana" : "Murawa naturalna",
+                          ...(moj && budowyKlubu(s).length ? [`Budowy: ${budowyKlubu(s).length}`] : []),
+                        ].map((t) => <Text key={t} style={{ color: K.tekst, fontSize: 11.5, fontWeight: "700", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1, borderColor: K.linia, backgroundColor: "rgba(255,255,255,0.05)" }}>{t}</Text>)}
+                      </View>
+                    </View>
+                  )}
                 {Platform.OS === "web" && grafika3D() && <Pressable onPress={() => setWidok3D(!widok3D)} style={{ marginTop: 6 }}><Text style={[st.maly, { color: M.akcent }]}>{widok3D ? "🗺 Pokaż plan 2D (z góry)" : "🏟 Pokaż stadion w 3D (obracaj palcem)"}</Text></Pressable>}
               </View>
 

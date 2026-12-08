@@ -42,6 +42,7 @@ import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { Herb } from "./Herb";
 import { TekstZIkona } from "./Ikona";
 import { CZCIONKA, K, KOLOR_POZ, st, G, web } from "./styl";
+import { PasekArkusza } from "./ds/ekrany";
 import { M, akcentA } from "./motyw";
 import { kolorOceny, Sekcja, SiatkaKafli } from "./komponenty";
 import { BiografiaZawodnika } from "./BiografiaZawodnika";
@@ -264,17 +265,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
         <View style={[st.arkusz, { maxHeight: "88%" }]}>
           {/* pasek arkusza (ds): uchwyt, klub i pozycja wersalikami, zamknięcie ✕ 44 px — zawsze widoczny nad przewijaną treścią */}
           {z && (
-            <View style={[st.wiersz, { gap: 10, paddingLeft: 18, paddingRight: 10, paddingTop: 14, paddingBottom: 6 }]}>
-              <View pointerEvents="none" style={{ position: "absolute", top: 6, left: 0, right: 0, alignItems: "center" }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" }} /></View>
-              <View style={{ width: 4, height: 18, borderRadius: 2, backgroundColor: KOLOR_POZ[z.poz] ?? M.akcent }} />
-              <Text numberOfLines={1} style={{ flex: 1, color: M.akcent, fontSize: 10.5, fontWeight: "900", letterSpacing: 2, textTransform: "uppercase", fontFamily: CZCIONKA }}>
-                Profil zawodnika{z.klubId && s.kluby[z.klubId] ? ` · ${s.kluby[z.klubId].nazwa}` : " · bez klubu"}
-              </Text>
-              <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Zamknij profil" hitSlop={4}
-                style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? "#1c2d45" : "#142236", borderWidth: 1, borderColor: K.liniaMocna })}>
-                <Text style={{ color: K.tekst, fontSize: 17, fontWeight: "900" }}>✕</Text>
-              </Pressable>
-            </View>
+            <PasekArkusza nadtytul={`Profil zawodnika${z.klubId && s.kluby[z.klubId] ? ` · ${s.kluby[z.klubId].nazwa}` : " · bez klubu"}`} kolor={KOLOR_POZ[z.poz]} onZamknij={onClose} etykieta="Zamknij profil" />
           )}
           {z && (
             <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 18 }}>
