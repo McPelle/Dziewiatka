@@ -229,7 +229,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
               <View style={{ marginTop: 18 }}>
                 <Text style={st.naglowek}>🏋 Ośrodek treningowy</Text>
                 <Text style={[st.maly, { marginBottom: 6 }]}>Boiska, szatnie, sprzęt i boisko akademii — rosną ze szczeblem, z poziomem obiektu „Boiska treningowe” i akademii.</Text>
-                {baza3D && Platform.OS === "web" && grafika3D() ? <Osrodek3D s={moj ? s : null} klub={klub} /> : <LegendaOsrodka s={moj ? s : null} klub={klub} />}
+                {baza3D && Platform.OS === "web" && grafika3D() ? <Osrodek3D s={s} klub={klub} /> : <LegendaOsrodka s={s} klub={klub} />}
                 {Platform.OS === "web" && grafika3D() && <Pressable onPress={() => setBaza3D(!baza3D)} style={[st.przyciskMaly, { marginTop: 6, alignSelf: "flex-start" }]}><Text style={st.przyciskMalyTekst}>{baza3D ? "✕ Zamknij widok 3D" : "🏋 Ośrodek treningowy 3D"}</Text></Pressable>}
               </View>
 
