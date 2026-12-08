@@ -10,7 +10,10 @@ import { ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilka
 import { polSzerokosci, UKLAD } from "./opis";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { kolorNapisow, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy } from "../three/wzorStroju";
-import { zwolnijWidok } from "../three/sprzatanie";
+import { zwolnijScene } from "../three/sprzatanie";
+import { ustawRozmiar, zRendererem } from "../obraz3d/renderer";
+import { rysujTloStadionu } from "./tloStadionu";
+export { odciskProjektu } from "../obraz3d/odcisk";
 import { PILKA_TEX } from "../three/zasoby/pilka";
 import { dnaOsoby, type RolaOsoby } from "../../engine/dna";
 import type { Kit } from "../strojeDane";
@@ -96,12 +99,17 @@ function obraz(uri: string | null): Promise<HTMLImageElement | null> {
   return new Promise((ok) => { const im = new Image(); const t = setTimeout(() => ok(null), 2500); im.onload = () => { clearTimeout(t); ok(im); }; im.onerror = () => { clearTimeout(t); ok(null); }; im.src = uri; });
 }
 function teksturaTrybuny(we: WejscieZdjecia3D, herb: HTMLImageElement | null, sz: number, wy: number, banerDo: number): THREE.CanvasTexture {
-  const c = document.createElement("canvas"); c.width = 1536; c.height = Math.round(1536 * wy / sz); const g = c.getContext("2d")!;
+  // tło 2048 px na szerokość przy dużym zdjęciu (DPR 3), inaczej 1536 — krzesełka trybuny bez rozmycia
+  const c = document.createElement("canvas"); c.width = we.szer > 1400 ? 2048 : 1536; c.height = Math.round(c.width * wy / sz); const g = c.getContext("2d")!;
   const W = c.width, H = c.height, [k1, k2] = we.kolory;
-  g.fillStyle = "#2b2f36"; g.fillRect(0, 0, W, H * 0.03); // krawędź dachu
-  const y0 = H * 0.03, rz = Math.max(10, Math.round(H / 34));
-  for (let y = y0, i = 0; y < H; y += rz, i++) { g.fillStyle = i % 2 ? mieszaj(k1, "#000000", 0.14) : k1; g.fillRect(0, y, W, rz * 0.72); g.fillStyle = mieszaj(k2 === k1 ? "#000000" : k2, "#000000", 0.4); g.fillRect(0, y + rz * 0.72, W, rz * 0.28); }
-  g.fillStyle = "rgba(70,76,86,0.9)"; for (const x of [0.1, 0.3, 0.7, 0.9]) g.fillRect(W * x - 10, y0, 20, H);
+  let tloStadionu = false;
+  if (we.stadion) { try { rysujTloStadionu(g, W, H, W / sz, we.stadion, we.kolory); tloStadionu = true; } catch { tloStadionu = false; } }
+  if (!tloStadionu) { // zapas: trybuna w barwach klubu
+    g.fillStyle = "#2b2f36"; g.fillRect(0, 0, W, H * 0.03); // krawędź dachu
+    const y0 = H * 0.03, rz = Math.max(10, Math.round(H / 34));
+    for (let y = y0, i = 0; y < H; y += rz, i++) { g.fillStyle = i % 2 ? mieszaj(k1, "#000000", 0.14) : k1; g.fillRect(0, y, W, rz * 0.72); g.fillStyle = mieszaj(k2 === k1 ? "#000000" : k2, "#000000", 0.4); g.fillRect(0, y + rz * 0.72, W, rz * 0.28); }
+    g.fillStyle = "rgba(70,76,86,0.9)"; for (const x of [0.1, 0.3, 0.7, 0.9]) g.fillRect(W * x - 10, y0, 20, H);
+  }
   // baner z herbem
   const bh = Math.min(H * 0.22, Math.max(H * 0.08, banerDo * H - H * 0.05)), bw = Math.min(W * 0.62, bh * 6.5), bx = (W - bw) / 2, by = banerDo * H - bh;
   g.fillStyle = mieszaj(k1, "#000000", 0.2); g.fillRect(bx, by, bw, bh); g.lineWidth = 8; g.strokeStyle = k2 === k1 ? "#ffffff" : k2; g.strokeRect(bx + 4, by + 4, bw - 8, bh - 8);
@@ -138,14 +146,17 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
   const [kPole, kBr, kKap] = await Promise.all([komplet(we, false, false), komplet(we, true, false), kapitanJest && we.opaskaKapitana ? komplet(we, false, true) : Promise.resolve(null)]);
   odc("stroje");
 
-  let renderer: THREE.WebGLRenderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }); } catch { return null; }
-  renderer.setPixelRatio(1); renderer.setSize(we.szer, we.wys, false);
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  // wspólny renderer offscreen (obraz3d/renderer.ts): jeden kontekst na całą grafikę z 3D, zwalniany zaraz po pracy
+  return zRendererem("zdjecie", async (renderer) => {
+  ustawRozmiar(renderer, we.szer, we.wys);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.setClearColor(0x000000, 1);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scena = new THREE.Scene();
   try {
     scena.add(new THREE.HemisphereLight(0xe8f0ff, 0x45603a, 1.25));
-    const slonce = new THREE.DirectionalLight(0xfff1dc, 2.1); slonce.position.set(-3, 7, 9); scena.add(slonce);
+    const slonce = new THREE.DirectionalLight(0xfff1dc, 2.1); slonce.position.set(-3, 7, 9); scena.add(slonce); scena.add(slonce.target);
+    // cienie: słońce z lewej-góry — postacie rzucają cień na murawę, podest i ławkę, ręce na tułów (mapa ~1,5k: ostra, a lekka)
+    slonce.castShadow = true; slonce.shadow.mapSize.set(1536, 1536); slonce.shadow.bias = -0.0006; slonce.shadow.normalBias = 0.03; slonce.shadow.radius = 3;
     const lampa = new THREE.DirectionalLight(0xffffff, 0.9); lampa.position.set(2.5, 2, 10); scena.add(lampa); // błysk fotografa: twarze bez głębokich cieni
 
     // ——— rzędy: pozycje, staffaż (ludzie z różnych rzędów między sobą), wysokości ———
@@ -191,6 +202,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
       p.g.position.set(x, siedzi ? Math.max(0, 0.46 - WYS_SIEDZISKA * k) : r.y, r.z + (siedzi ? 0 : ((hasz(String(x)) % 7) - 3) * 0.008));
       p.g.rotation.y = -x * 0.025; // lekko w stronę obiektywu (fotograf stoi pośrodku)
       p.twarzM?.ustawEmocje({ radosc: 0.3 + h * 0.35 }, 0.05); // „uśmiech do zdjęcia”, każdy trochę inaczej
+      p.g.traverse((x) => { const mm = x as THREE.Mesh; if (!mm.isMesh) return; if (mm.geometry instanceof THREE.CircleGeometry && !mm.userData?.czesc) { mm.visible = false; return; } mm.castShadow = true; mm.receiveShadow = true; }); // prawdziwy cień zamiast plamy
       scena.add(p.g); postacie.push({ p, rzad, stoiSztab: m.typ === "sztab" && !siedzi });
       if (++n % 6 === 0) await klatka();
     }
@@ -198,9 +210,9 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
 
     // ——— ławka, podest, piłka kapitana, tło, murawa ———
     const drewno = new THREE.MeshStandardMaterial({ color: 0xd9d2c2, roughness: 0.8 });
-    const lawka = new THREE.Mesh(new THREE.BoxGeometry(nP * SP_PRZOD + 0.5, 0.06, 0.42), drewno); lawka.position.set(0, 0.43, RZ.przod.z - 0.02); scena.add(lawka);
+    const lawka = new THREE.Mesh(new THREE.BoxGeometry(nP * SP_PRZOD + 0.5, 0.06, 0.42), drewno); lawka.position.set(0, 0.43, RZ.przod.z - 0.02); lawka.castShadow = lawka.receiveShadow = true; scena.add(lawka);
     for (const sx of [-1, 1]) for (let i = 0; i <= Math.ceil(nP / 3); i++) { const nog = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.36), new THREE.MeshStandardMaterial({ color: 0x6e6a62 })); nog.position.set(sx * (i * SP_PRZOD * 3 * 0.5 + 0.1), 0.2, RZ.przod.z - 0.02); if (Math.abs(nog.position.x) < nP * SP_PRZOD / 2) scena.add(nog); }
-    const podest = new THREE.Mesh(new THREE.BoxGeometry(nT * SP + 1.2, RZ.tyl.y, 0.75), new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: 0.9 })); podest.position.set(przT, RZ.tyl.y / 2, RZ.tyl.z); scena.add(podest);
+    const podest = new THREE.Mesh(new THREE.BoxGeometry(nT * SP + 1.2, RZ.tyl.y, 0.75), new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: 0.9 })); podest.position.set(przT, RZ.tyl.y / 2, RZ.tyl.z); podest.castShadow = podest.receiveShadow = true; scena.add(podest);
     const kap = pozycje.find((q) => q.m.typ === "zawodnik" && q.m.o.kapitan && q.rzad === "przod");
     if (kap) { const tp = new THREE.TextureLoader().load(PILKA_TEX); tp.colorSpace = THREE.SRGBColorSpace; const pil = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({ map: tp, roughness: 0.5 })); pil.position.set(kap.x, 0.11, RZ.przod.z + 0.52); pil.rotation.set(0.4, 0.8, 0); scena.add(pil); }
 
@@ -224,7 +236,9 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
     tlo.position.set(0, wysTla / 2, zTla); scena.add(tlo);
     const bandy = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, 0.55), new THREE.MeshBasicMaterial({ color: 0x15171c, toneMapped: false })); bandy.position.set(0, 0.275, zTla + 0.05); scena.add(bandy);
     const tm = teksturaMurawy(); tm.repeat.set(szerTla / 5, 1);
-    const murawa = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, D + 4), new THREE.MeshStandardMaterial({ map: tm, roughness: 1 })); murawa.rotation.x = -Math.PI / 2; murawa.position.set(0, 0, zTla + (D + 4) / 2); scena.add(murawa);
+    const murawa = new THREE.Mesh(new THREE.PlaneGeometry(szerTla, D + 4), new THREE.MeshStandardMaterial({ map: tm, roughness: 1 })); murawa.rotation.x = -Math.PI / 2; murawa.position.set(0, 0, zTla + (D + 4) / 2); murawa.receiveShadow = true; scena.add(murawa);
+    // kamera cienia: obejmuje drużynę (ortograficzna wzdłuż słońca)
+    { const c = slonce.shadow.camera; const R = polSzer + 1.2; c.left = -R; c.right = R; c.top = 3.2; c.bottom = -2.4; c.near = 2; c.far = 25; slonce.target.position.set(0, 0.8, 0); c.updateProjectionMatrix(); }
 
     // ——— kompilacja shaderów (równolegle, jeśli przeglądarka umie) i jedna klatka ———
     try { if (renderer.compileAsync) await renderer.compileAsync(scena, cam); else renderer.compile(scena, cam); } catch { /* skompiluje się przy renderze */ }
@@ -233,6 +247,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
     // render progresywny: gdy ktoś czeka na zdjęcie (okno otwarte), najpierw szybka klatka w niskiej rozdzielczości
     // (ta sama scena i skompilowane shadery — koszt to tylko piksele), potem pełna
     if (podglad?.chce()) {
+      const pelny = [we.szer, we.wys] as const;
       const sk = 0.4, ws = Math.max(64, Math.round(we.szer * sk)), hs = Math.max(32, Math.round(we.wys * sk));
       renderer.setSize(ws, hs, false); renderer.render(scena, cam);
       const cp = document.createElement("canvas"); cp.width = ws; cp.height = hs; cp.getContext("2d")!.drawImage(renderer.domElement, 0, 0);
@@ -240,7 +255,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
       if (bp) podglad.daj(URL.createObjectURL(bp));
       odc("podglad");
       await klatka(); // przeglądarka pokazuje podgląd, zanim zajmiemy ją pełną klatką
-      renderer.setSize(we.szer, we.wys, false);
+      ustawRozmiar(renderer, pelny[0], pelny[1]);
     }
     renderer.render(scena, cam);
     odc("render");
@@ -253,8 +268,9 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
     if (!wynik) return null;
     return { uri: URL.createObjectURL(wynik), czasy, blob: wynik };
   } finally {
-    zwolnijWidok(renderer, scena);
+    try { zwolnijScene(scena); } catch { /* */ }
   }
+  });
 }
 
 /** Wstępne ładowanie (ekran klubu): modele piłkarza i cywila sparsowane zawczasu — pierwsze zdjęcie bez czekania na nie. */

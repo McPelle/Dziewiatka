@@ -2,7 +2,10 @@
 // sceny (scena3d.ts: three.js + modele). Pierwsze otwarcie renderuje jedno zdjęcie w jednej scenie; każde następne (także po
 // ponownym uruchomieniu gry) bierze gotowy obraz. Ekran klubu może je przygotować w tle (przygotujZdjecie3D).
 import type * as Scena from "./scena3d";
-import { kluczZdjecia3D } from "./opis";
+import { kluczZdjecia3D as kluczOpisu } from "./opis";
+import { odciskZnany, ustalOdcisk } from "../obraz3d/wersja";
+// klucz obrazu: opis zdjęcia + odcisk kodu nadruków strojów (agent strojów zmienia nadruki → zdjęcie odświeża się samo)
+const kluczZdjecia3D = (we: WejscieZdjecia3D) => `${odciskZnany()}-${kluczOpisu(we)}`;
 import type { WejscieZdjecia3D } from "./typy";
 
 let modul: Promise<typeof Scena> | null = null;
@@ -61,6 +64,8 @@ export function zdjecie3D(we: WejscieZdjecia3D): Promise<string | null> {
     const zap = await idbCzytaj(k);
     if (zap) { const u = URL.createObjectURL(zap); zapamietaj(k, u); return u; }
     const sc = await zaladuj();
+    ustalOdcisk(sc.odciskProjektu());
+    if (kluczZdjecia3D(we) !== k) return zdjecie3D(we); // nowe nadruki od ostatniego uruchomienia — nowy klucz
     const wynik = await sc.renderujZdjecie3D(we, {
       chce: () => (sluchacze.get(k)?.size ?? 0) > 0,
       daj: (u) => { podglady.set(k, u); sluchacze.get(k)?.forEach((f) => f(u)); },

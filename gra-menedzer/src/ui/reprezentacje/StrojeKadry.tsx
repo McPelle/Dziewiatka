@@ -10,7 +10,7 @@ import type { Rozgrywki360 } from "../stroj360/typy";
 import type { StanGry } from "../../engine/types";
 import { naszywkiProjektu } from "../naszywkiObraz";
 import { StrojSvg } from "../StrojSvg";
-import { Stroj360 } from "../stroj360/Stroj360";
+import { StrojObraz3D } from "../obraz3d/StrojObraz3D";
 import { IkonaLubEmoji } from "../Ikona";
 import { K, st } from "../styl";
 
@@ -54,7 +54,7 @@ export function ZakladkaStroje({ s, kat }: { s: StanGry; kat: Kat }) {
       <Text style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>{w.opis}</Text>
       <Text style={[st.maly, { fontSize: 11.5, marginTop: 2 }]}>{w.brak ? "W tym meczu bez odznaki rozgrywek na rękawie; reklam sponsorów na strojach reprezentacji nie ma." : "Prawy rękaw — odznaka rozgrywek, lewy — kampania UEFA (w rozgrywkach UEFA); reklam sponsorów na strojach reprezentacji nie ma."}</Text>
       <Text style={[st.naglowek, { marginTop: 10 }]}>Strój 360°</Text>
-      <Stroj360 komplety={komplety.map((k) => ({ etykieta: k.nazwa, kit: { baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry }, bramkarz: k.bramkarz, numer: k.bramkarz ? 1 : 9 }))}
+      <StrojObraz3D komplety={komplety.map((k) => ({ etykieta: k.nazwa, kit: { baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry }, bramkarz: k.bramkarz, numer: k.bramkarz ? 1 : 9 }))}
         szer={320} wys={420} herb={herb} naszywki={naszywki} nazwisko="POLSKA" osoba={`manekin:kadra:${kat}`} tytul={`${KADRY[kat].nazwa} — stroje`} style={{ alignSelf: "center", maxWidth: "100%" }} />
       <Text style={[st.naglowek, { marginTop: 10 }]}>Zawodnicy z pola</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>{komplety.filter((k) => !k.bramkarz).map(karta)}</ScrollView>

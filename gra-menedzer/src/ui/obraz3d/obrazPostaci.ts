@@ -8,6 +8,7 @@ import { PamiecObrazow } from "./pamiec";
 import type { OpcjePostaci3D } from "./typy";
 import { wizerunekPoDna } from "../wizerunek/rejestr";
 import { zarejestrujDiag } from "./diag";
+import { odciskZnany, ustalOdcisk } from "./wersja";
 
 export const WERSJA_OBRAZU_POSTACI = 1;
 const pamiec = new PamiecObrazow("postacie", { ramKB: 10 * 1024, idbWpisy: 160 });
@@ -18,29 +19,25 @@ const wToku = new Map<string, Promise<string | null>>();
 const czasy: Record<string, number>[] = [];
 zarejestrujDiag("postacie", () => ({ kolejka: kolejka.dlugosc, czasy: czasy.slice(-8) }));
 
-// odcisk kodu nadruków: znany po wczytaniu kawałka 3D; do tego czasu ostatni zapamiętany (klucze z IndexedDB trafiają od razu)
-const LS = "dz_obraz3d_odcisk";
-let odcisk = (() => { try { return localStorage.getItem(LS) ?? ""; } catch { return ""; } })();
-function ustalOdcisk(m: typeof Postac) { const o = m.odciskProjektu(); if (o !== odcisk) { odcisk = o; try { localStorage.setItem(LS, o); } catch { /* */ } } }
 
 /** Klucz obrazu (tylko to, co widać). */
 export function kluczPostaci(o: OpcjePostaci3D): string {
   const z = o.zawodnik;
   const os = z ? [z.id, z.dna, z.wiek, z.wzrost, z.waga, z.kraj, JSON.stringify(z.twarz ?? ""), wizerunekPoDna(z.dna)?.klucz ?? ""] : null;
-  return `p${WERSJA_OBRAZU_POSTACI}-${odcisk}-` + haszKlucza(JSON.stringify([o.stroj, os, o.poziom ?? 0, o.osoba ?? "", o.pogoda ?? "lato", o.kat ?? null, o.szer, o.wys]));
+  return `p${WERSJA_OBRAZU_POSTACI}-${odciskZnany()}-` + haszKlucza(JSON.stringify([o.stroj, os, o.poziom ?? 0, o.osoba ?? "", o.pogoda ?? "lato", o.kat ?? null, o.szer, o.wys]));
 }
 
 /** Gotowy obraz z RAM (synchronicznie). */
-export function obrazPostaciZPamieci(o: OpcjePostaci3D): string | null { return odcisk ? pamiec.zRam(kluczPostaci(o)) : null; }
+export function obrazPostaciZPamieci(o: OpcjePostaci3D): string | null { return odciskZnany() ? pamiec.zRam(kluczPostaci(o)) : null; }
 
 /** Obraz postaci w stroju (adres blob:) albo null (brak WebGL / błąd — UI zostaje przy rysunku). `pilne` — ktoś na niego patrzy. */
 export function obrazPostaci(o: OpcjePostaci3D, opc: { pilne?: boolean } = {}): Promise<string | null> {
   const k0 = kluczPostaci(o);
   const w = wToku.get(k0); if (w) return w;
   const pr = (async () => {
-    if (odcisk) { const z = await pamiec.czytaj(k0); if (z) return z; }
+    if (odciskZnany()) { const z = await pamiec.czytaj(k0); if (z) return z; }
     return kolejka.dodaj(async () => {
-      const m = await zaladuj(); ustalOdcisk(m);
+      const m = await zaladuj(); ustalOdcisk(m.odciskProjektu());
       const k = kluczPostaci(o); // po wczytaniu kawałka odcisk mógł się zmienić (nowe nadruki)
       const z = await pamiec.czytaj(k); if (z) return z;
       const wynik = await m.renderujPostac(o);

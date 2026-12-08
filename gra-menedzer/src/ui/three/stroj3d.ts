@@ -220,8 +220,11 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   // GPU niż 2×1024 (iPhone: limit pamięci kart graficznych i kontekstów WebGL)
   // duże rendery (≥640 px: okno stroju, zbliżenia na telefonie DPR 3) — atlas 2048 i rękawy 2×768
   const W0 = szerRenderu(o), duzy = W0 >= 640;
-  await malujProjekt(p, o.teksturaR ?? (duzy ? 1024 : 768), s.plotno, { rekawy: "osobno" }); s.tex.needsUpdate = true;
-  await malujRekawy(p, o.rekawyR ?? (duzy ? 768 : 512), s.plotnoR); s.texR.needsUpdate = true;
+  // WebGL2 (three: texStorage2D) — pamięć tekstury ma stały rozmiar: inny rozmiar płótna niż przy poprzednim renderze = zwolnić
+  // teksturę (nowa alokacja), inaczej nowy obraz wpada w stary prostokąt (ucięte plecy i spodenki)
+  const rozm = (c: HTMLCanvasElement) => `${c.width}x${c.height}`, r0 = rozm(s.plotno), rR0 = rozm(s.plotnoR);
+  await malujProjekt(p, o.teksturaR ?? (duzy ? 1024 : 768), s.plotno, { rekawy: "osobno" }); if (rozm(s.plotno) !== r0) s.tex.dispose(); s.tex.needsUpdate = true;
+  await malujRekawy(p, o.rekawyR ?? (duzy ? 768 : 512), s.plotnoR); if (rozm(s.plotnoR) !== rR0) s.texR.dispose(); s.texR.needsUpdate = true;
   // scena: nowe materiały dla tego kompletu (stare zwalniane)
   for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material | undefined; m?.dispose?.(); }
   const kosz = materialProjektu("koszulka", s.tex, p), spod = materialProjektu("spodenki", s.tex, p);

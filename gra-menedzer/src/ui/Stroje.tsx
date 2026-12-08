@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { aktywniSponsorzy, producentStrojow } from "../engine/sezon";
-import type { Klub, StanGry } from "../engine/types";
+import type { Klub, StanGry, Zawodnik } from "../engine/types";
 import { Herb, uriHerbu } from "./Herb";
 import { webglDostepny } from "./leniwe/stroj3d";
 import { sponsorzyStroju, type SponsorzyStroju } from "./sponsorzyStroju";
@@ -11,7 +11,7 @@ import { K, st, web } from "./styl";
 import { kity, kompletRoli, type Kit } from "./strojeDane";
 import { naszywkaLigi, StrojSvg, StrojSvgPlaski } from "./StrojSvg";
 import { NAZWA_WARIANTU_GETROW, type WariantGetrow } from "../engine/kompletMeczowy";
-import { Stroj360, type Komplet360 } from "./stroj360/Stroj360";
+import type { Komplet360 } from "./stroj360/Stroj360";
 import { strojMeczu } from "./naszywkiObraz";
 import { NAZWA_MIEJSCA } from "../engine/generatorReklamStroju";
 import type { EdycjaProjektu, NaszywkiProjektu, OpaskiProjektu } from "./three/wzorStroju";
@@ -21,6 +21,7 @@ import { dataGry } from "../engine/extranet";
 import { jestDerby } from "../engine/derby";
 import { rozgrywkiKlubu } from "../engine/generatorNaszywek";
 import type { Rozgrywki360 } from "./stroj360/typy";
+import { StrojObraz3D } from "./obraz3d/StrojObraz3D";
 
 export { uriHerbu };
 export { kity };
@@ -57,8 +58,20 @@ export function StrojZawodnika({ s, klub, numer, nazwisko, bramkarz }: { s: Stan
   const sez = `${s.sezon}/${String(s.sezon + 1).slice(2)}`;
   const komplety: Komplet360[] = (bramkarz ? k.bramkarz : k.pole).map((kt) => ({ etykieta: /\d{4}/.test(kt.nazwa) ? kt.nazwa : `${kt.nazwa.replace(/^BR\s*/, "Bramkarski ")} ${sez}`, kit: kt, bramkarz }));
   const smZ = strojMeczu(s, null, klub.id, { bezEdycji: true }); // nazwisko na plecach wg szczebla (ligi ZPN — często same numery)
-  return <Stroj360 komplety={komplety} kompakt szer={104} wys={156} numer={numer || undefined} nazwisko={nazwisko && smZ.nadruki.nazwiska ? nazwiskoNaKoszulce(nazwisko) : undefined} herb={uriHerbu(klub)}
+  // obraz z 3D (ta sama postać, cienie, tkanina) zamiast żywej sceny w profilu — obrót palcem w oknie 360° po dotknięciu
+  return <StrojObraz3D komplety={komplety} kompakt szer={104} wys={156} numer={numer || undefined} nazwisko={nazwisko && smZ.nadruki.nazwiska ? nazwiskoNaKoszulce(nazwisko) : undefined} herb={uriHerbu(klub)}
     sponsorzy={sponsorzyStroju(s, klub)} naszywki={smZ.projekt} zawodnik={z} poziom={klub.poziom} tytul={`${nazwisko ?? ""} — stroje ${klub.nazwa} ${sez}`} />;
+}
+
+/** Zawodnicy klubu do zdjęć strojów: kapitan (albo „dziesiątka”, albo pierwszy z pola) i pierwszy bramkarz (najlepiej z „jedynką”). */
+function modeleStrojow(s: StanGry, klub: Klub): { pole: Zawodnik | null; bramkarz: Zawodnik | null } {
+  const kadra = (klub.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
+  const kapId = klub.id === s.mojKlub ? s.kapitan : s.kapitanowie?.[klub.id]?.[0];
+  const pole = kadra.filter((z) => z.poz !== "BR"), br = kadra.filter((z) => z.poz === "BR");
+  return {
+    pole: pole.find((z) => z.id === kapId) ?? pole.find((z) => z.numer === 10) ?? pole[0] ?? null,
+    bramkarz: br.find((z) => z.numer === 1) ?? br[0] ?? null,
+  };
 }
 
 /** Opis zestawu naszywek do podpisu (nazwy naszywek albo udokumentowany brak). */
@@ -86,6 +99,7 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
   const katalog = sm.naszywki.wersja === "uefa" || wersja === "sparing" ? [] : katalogEdycji(s, sm.naszywki.rozgrywki, klub.id, { barwy: [dom.baza, dom.dodatek], wzor: dom.wzorSvg ?? dom.wzor, derby: derbyN });
   const fp = fairPlay(sm.naszywki.rozgrywki), ns = numerNaSpodenkach(sm.naszywki.rozgrywki);
   const sponzy: SponsorzyStroju = sm.reklamy.naKoszulce;
+  const modele = useMemo(() => modeleStrojow(s, klub), [klub.id, klub.zawodnicy?.length, s.kapitan]); // eslint-disable-line react-hooks/exhaustive-deps
   const rzad = (kits: typeof kit.pole, bramkarz?: boolean) => (
     <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "space-around" }]}>
       {kits.map((kt) => (
@@ -105,8 +119,10 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
       </View>
       <Text style={[st.maly, { marginTop: 4 }]}>{opisNaszywek(sm)}</Text>
       <Text style={[st.naglowek, { marginTop: 6 }]}>Strój 360°</Text>
-      <Stroj360 komplety={[...kit.pole.map((kt) => ({ etykieta: kt.nazwa, kit: kt, numer: 10 })), ...kit.bramkarz.map((kt) => ({ etykieta: kt.nazwa, kit: kt, bramkarz: true, numer: 1 }))]}
-        szer={320} wys={420} herb={uriHerbu(klub)} sponsorzy={sponzy} naszywki={sm.projekt} osoba={`manekin:${klub.id}`} poziom={klub.poziom} tytul={`${klub.nazwa} — stroje ${s.sezon}/${String(s.sezon + 1).slice(2)}`} style={{ alignSelf: "stretch", width: "100%" }} />
+      {/* obraz z 3D: prawdziwi zawodnicy klubu (twarz i sylwetka z DNA) w strojach — raz wyrenderowany, potem zwykła grafika;
+          dotknięcie: okno 360° (obrót palcem) */}
+      <StrojObraz3D komplety={[...kit.pole.map((kt) => ({ etykieta: kt.nazwa, kit: kt, numer: modele.pole?.numer || 10 })), ...kit.bramkarz.map((kt) => ({ etykieta: kt.nazwa, kit: kt, bramkarz: true, numer: modele.bramkarz?.numer || 1 }))]}
+        modele={modele} szer={320} wys={420} herb={uriHerbu(klub)} sponsorzy={sponzy} naszywki={sm.projekt} osoba={`manekin:${klub.id}`} poziom={klub.poziom} tytul={`${klub.nazwa} — stroje ${s.sezon}/${String(s.sezon + 1).slice(2)}`} style={{ alignSelf: "stretch", width: "100%" }} />
       <Text style={[st.naglowek, { marginTop: 8 }]}>Stroje zawodnika</Text>
       {rzad(kit.pole)}
       <Text style={[st.naglowek, { marginTop: 8 }]}>Stroje bramkarza</Text>

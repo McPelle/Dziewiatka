@@ -6,7 +6,8 @@
 // Wariant `barwy` — w barwach klubu (np. ekrany z herbem). Tokeny: ds/tokeny (ODST, TYP, DOTYK, KOL).
 import { memo, type ReactNode } from "react";
 import { Image, Platform, Pressable, Text, View } from "react-native";
-import { IkonaLubEmoji } from "../Ikona";
+import { IkonaLubEmoji, KafelIkony } from "../Ikona";
+import { M } from "../motyw";
 import { LOGO_TARCZA } from "../zasoby/logo";
 import { DOTYK, KOL, ODST, PROM, TYP, WEB } from "./tokeny";
 import { useWstecz } from "./wstecz";
@@ -58,6 +59,35 @@ export const BelkaEkranu = memo(function BelkaEkranu({ tytul, nadtytul = "Dziewi
         </View>
         {prawy}
       </View>
+    </View>
+  );
+});
+
+/** Nagłówek arkusza (okna wysuwanego od dołu: Finanse, Sztab, Akademia, Trening, Dziennik…) — ten sam język co BelkaEkranu:
+ *  uchwyt arkusza, ikona wektorowa w kafelku 3D w akcencie klubu (motyw.M — zmienne CSS barw klubu), nadtytuł wersalikami,
+ *  tytuł TYP.h2, podtytuł, zamknięcie ✕ 44 px. Pasek akcentu pod nagłówkiem oddziela treść. */
+export const NaglowekArkusza = memo(function NaglowekArkusza({ tytul, nadtytul, podtytul, ikona, onZamknij, prawy }: {
+  tytul: string; nadtytul?: string; podtytul?: ReactNode; ikona?: string; onZamknij?: () => void; prawy?: ReactNode;
+}) {
+  return (
+    <View style={{ marginBottom: ODST.m }}>
+      <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)", marginTop: -ODST.s, marginBottom: ODST.m }} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: ODST.m }}>
+        {ikona ? <KafelIkony znak={ikona} rozmiar={44} /> : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {nadtytul ? <Text numberOfLines={1} style={[TYP.etykieta, { color: M.akcent, letterSpacing: 2 }]}>{nadtytul}</Text> : null}
+          <Text numberOfLines={2} style={[TYP.h2, { color: "#fff" }, web({ textShadow: "0 2px 8px rgba(0,0,0,0.5)" })]}>{tytul}</Text>
+        </View>
+        {prawy}
+        {onZamknij ? (
+          <Pressable onPress={onZamknij} accessibilityRole="button" accessibilityLabel={`Zamknij: ${tytul}`} hitSlop={4}
+            style={({ pressed }) => ({ width: DOTYK, height: DOTYK, borderRadius: DOTYK / 2, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? KOL.pow3 : KOL.pow2, borderWidth: 1, borderColor: KOL.liniaMocna })}>
+            <Text style={{ color: KOL.tekst, fontSize: 17, fontWeight: "900" }}>✕</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {podtytul ? <Text style={[TYP.maly, { color: KOL.tekst2, marginTop: ODST.s }]}>{podtytul}</Text> : null}
+      <View style={{ height: 2, marginTop: ODST.m, borderRadius: 1, backgroundColor: M.akcent, opacity: 0.55, ...web({ backgroundColor: "transparent", backgroundImage: `linear-gradient(90deg, ${M.akcent} 0%, transparent 85%)`, opacity: 0.8 }) }} />
     </View>
   );
 });

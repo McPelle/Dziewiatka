@@ -130,7 +130,8 @@ for (const [prof, opcje] of Object.entries(PROFILE)) {
   await ekran("wybor_klubu", () => klik(LIGA));
   await klik(KLUB); await ekran("start_kariery", () => klik("Wybierz ›"));
   // samouczek pojawia się dopiero po zamontowaniu kariery (za kurtyną przejścia) — czekamy na niego, inaczej wszystkie ekrany kariery wychodzą pod oknem samouczka
-  await p.getByText("Pomiń samouczek").first().waitFor({ state: "visible", timeout: 45000 }).catch(() => {}); await p.waitForTimeout(600); await klik("Pomiń samouczek");
+  await p.getByText("Pomiń samouczek").first().waitFor({ state: "visible", timeout: 45000 }).catch(() => {}); await p.waitForTimeout(600);
+  for (let i = 0; i < 4 && await p.getByText("Pomiń samouczek").first().isVisible().catch(() => false); i++) { await p.getByText("Pomiń samouczek").first().click({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500); }
   for (const z of ["Klub", "Skład", "Tabela", "Mecze", "Transfery", "Więcej"]) await ekran(`zakladka_${z.toLowerCase()}`, () => klik(z, true));
   // każdy ekran z Centrum klubu (zakładka Więcej): kafle odczytywane z DOM, wejście → audyt → powrót do zakładki
   const LIMIT = +arg("--limit-ekranow", "40");
