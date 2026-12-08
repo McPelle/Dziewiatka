@@ -98,7 +98,8 @@ function KompletMeczowy() {
 // Osoby realne (cechy z danych tekstowych) i generowane (DNA). --czekaj 20000 (rendery 3D w kolejce).
 const OSOBY_TWARZY: { seed: string; wiek: number; kraj: string; rola: RolaOsoby }[] = [
   { seed: "Erling Haaland", wiek: 26, kraj: "Norwegia", rola: "zawodnik" }, { seed: "Luka Vrbančić", wiek: 21, kraj: "Chorwacja", rola: "zawodnik" },
-  { seed: "Stevan Jovetić", wiek: 37, kraj: "Czarnogóra", rola: "zawodnik" }, { seed: "Mikael Ishak", wiek: 33, kraj: "Szwecja", rola: "zawodnik" },
+  { seed: "Luka Modrić", wiek: 41, kraj: "Chorwacja", rola: "zawodnik" }, { seed: "Marc Cucurella", wiek: 28, kraj: "Hiszpania", rola: "zawodnik" },
+  { seed: "Hörður Björgvin Magnússon", wiek: 33, kraj: "Islandia", rola: "zawodnik" }, { seed: "Mikael Ishak", wiek: 33, kraj: "Szwecja", rola: "zawodnik" },
   { seed: "Jakub Nowak", wiek: 19, kraj: "Polska", rola: "junior" }, { seed: "Kacper Wiśniewski", wiek: 27, kraj: "Polska", rola: "zawodnik" },
   { seed: "Marcin Krawczyk", wiek: 35, kraj: "Polska", rola: "zawodnik" }, { seed: "Henryk Sikora", wiek: 58, kraj: "Polska", rola: "trener" },
   { seed: "Grzegorz Grabowski", wiek: 47, kraj: "Polska", rola: "sztab" }, { seed: "Zbigniew Pawlak", wiek: 66, kraj: "Polska", rola: "prezes" },

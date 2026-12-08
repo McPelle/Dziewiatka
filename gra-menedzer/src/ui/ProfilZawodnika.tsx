@@ -262,12 +262,29 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "88%" }]}>
+          {/* pasek arkusza (ds): uchwyt, klub i pozycja wersalikami, zamknięcie ✕ 44 px — zawsze widoczny nad przewijaną treścią */}
           {z && (
-            <ScrollView contentContainerStyle={{ padding: 18 }}>
+            <View style={[st.wiersz, { gap: 10, paddingLeft: 18, paddingRight: 10, paddingTop: 14, paddingBottom: 6 }]}>
+              <View pointerEvents="none" style={{ position: "absolute", top: 6, left: 0, right: 0, alignItems: "center" }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" }} /></View>
+              <View style={{ width: 4, height: 18, borderRadius: 2, backgroundColor: KOLOR_POZ[z.poz] ?? M.akcent }} />
+              <Text numberOfLines={1} style={{ flex: 1, color: M.akcent, fontSize: 10.5, fontWeight: "900", letterSpacing: 2, textTransform: "uppercase", fontFamily: CZCIONKA }}>
+                Profil zawodnika{z.klubId && s.kluby[z.klubId] ? ` · ${s.kluby[z.klubId].nazwa}` : " · bez klubu"}
+              </Text>
+              <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Zamknij profil" hitSlop={4}
+                style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? "#1c2d45" : "#142236", borderWidth: 1, borderColor: K.liniaMocna })}>
+                <Text style={{ color: K.tekst, fontSize: 17, fontWeight: "900" }}>✕</Text>
+              </Pressable>
+            </View>
+          )}
+          {z && (
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 18 }}>
               {/* nagłówek profilu (studio graficzne): duży portret w obręczy w barwach klubu, nazwisko, pozycja i OVR obok,
                   szczegóły (urodzenie, język, cechy) na pełnej szerokości karty — bez ściśniętej kolumny tekstu */}
-              <View style={[{ padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
+              <View style={[{ padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", overflow: "hidden" },
                 web({ backgroundImage: `linear-gradient(135deg, ${(z.klubId && s.kluby[z.klubId] ? barwyKlubu(s.kluby[z.klubId].nazwa)[0] : "#1f7a43")}88 0%, rgba(0,0,0,0) 55%), ${G.karta}`, boxShadow: "0 14px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.15)" })]}>
+                {/* numer na koszulce jako znak wodny karty i pasek koloru pozycji (jak karta zawodnika w grafice TV) */}
+                {z.numer ? <View pointerEvents="none" style={{ position: "absolute", right: 10, bottom: -18 }}><Text style={{ fontSize: 120, fontWeight: "900", fontStyle: "italic", color: "rgba(255,255,255,0.05)", fontFamily: CZCIONKA }}>{z.numer}</Text></View> : null}
+                <View pointerEvents="none" style={{ position: "absolute", left: 18, right: 18, top: 0, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: KOLOR_POZ[z.poz] ?? M.akcent, opacity: 0.9 }} />
                 <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "flex-start", gap: 10 }]}>
                 <View style={{ alignItems: "center" }}>
                   <View style={[{ padding: 3, borderRadius: 50, borderWidth: 2, borderColor: (z.klubId && s.kluby[z.klubId] ? barwyKlubu(s.kluby[z.klubId].nazwa)[0] : K.liniaMocna) }, web({ boxShadow: "0 8px 18px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.18)" })]}>

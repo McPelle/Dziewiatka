@@ -80,10 +80,10 @@ export function wycenaTransferowa(s: StanGry, z: Zawodnik, poziom?: number): num
   return kw < 1000 ? Math.round(kw / 50) * 50 : kw < 100_000 ? Math.round(kw / 500) * 500 : Math.round(kw / 10_000) * 10_000;
 }
 
-/** Ile klub kupujący dołoży (lub urwie) względem wyceny: klub wyżej płaci trochę więcej („stać nas”), niżej — mniej. */
+/** Ile klub kupujący dołoży (lub urwie) względem wyceny: klub wyżej płaci trochę więcej („stać nas”), niżej — połowę za każdy szczebel. */
 export function popytKupca(poziomKupca: number, poziomSprzedawcy: number): number {
   const d = poziomSprzedawcy - poziomKupca; // > 0: kupiec z wyższej ligi
-  return d >= 0 ? Math.min(1.35, 1 + 0.12 * d) : Math.pow(0.6, -d);
+  return d >= 0 ? Math.min(1.35, 1 + 0.12 * d) : Math.pow(0.5, -d);
 }
 export const sufitKupca = (s: StanGry, poziom: number) => SUFIT_KUPCA[szczebelPoziomu(s, poziom)];
 

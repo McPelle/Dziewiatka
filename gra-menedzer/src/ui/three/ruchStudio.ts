@@ -1,7 +1,8 @@
 // Klipy STUDIA RUCHU (scripts/studio-ruchu): realistyczniejsze akcje — strzały z nagrań mocap (CMU, wolna licencja) przeniesione
 // na rig gry, zwody, przyjęcia, pojedynki, upadki i wstawanie, bramkarz, sędziowie, ławka, cieszynki — każdy klip w wariantach
-// stylu (@dynamiczny, @oszczedny). Paczka (zasoby/ruchStudioKlipy.ts) jest ładowana LENIWIE (osobny fragment, import()),
-// a akcje dokładane do rigu dopiero przy pierwszym użyciu — zero kosztu, dopóki postać ich nie potrzebuje.
+// stylu (@dynamiczny, @oszczedny). Paczka klipów to plik BINARNY (glTF, obroty int16) poza kodem JS: public3d/ → na stronie 3d/
+// (nazwa z haszem w zasoby/ruchStudioKlipy.ts — tam tylko metadane). Pobierana LENIWIE przy wejściu w scenę 3D z ruchem
+// (Mecz3D, ceremonie), raz, z kopią w Cache API (gra bez internetu); akcje dokładane do rigu dopiero przy pierwszym użyciu.
 // Podpięcie: jedna linia w animujModel (pilkarzModel.ts): `klip = klipStudia(r, poza, klip, lustro, v) ?? klip`.
 // Wybór wariantu jest deterministyczny z DNA osoby (StylOsoby z profilWygladu) i licznika akcji tej postaci; sceny mogą wymusić
 // typ przez g.userData (typStrzalu, przyjecie, parada) albo podać nazwę klipu studia wprost jako pozę (np. "sedziaKartka").
@@ -14,16 +15,34 @@ let petle = new Set<string>();
 let kontakt: Record<string, number> = {};
 let ladowanie: Promise<boolean> | null = null;
 
-/** Wczytuje paczkę klipów studia (raz; osobny fragment kodu). */
-export function ladujRuchStudio(): Promise<boolean> {
+const PAMIEC = "dz-ruch-studio";
+/** Plik paczki: Cache API (gra bez internetu), inaczej sieć; stare wersje (inny hasz) usuwane z pamięci. */
+async function pobierzPaczke(plik: string): Promise<ArrayBuffer | null> {
+  if (typeof document === "undefined" || typeof fetch === "undefined") return null;
+  const url = new URL(plik, document.baseURI).href;
+  try {
+    if (typeof caches !== "undefined") {
+      const c = await caches.open(PAMIEC), jest = await c.match(url);
+      if (jest) return await jest.arrayBuffer();
+      const r = await fetch(url); if (!r.ok) return null;
+      const kopia = r.clone(); void c.put(url, kopia).then(async () => { for (const k of await c.keys()) if (k.url !== url) await c.delete(k); }).catch(() => undefined);
+      return await r.arrayBuffer();
+    }
+  } catch { /* Cache API niedostępne (prywatne okno) — zwykłe pobranie */ }
+  try { const r = await fetch(url); return r.ok ? await r.arrayBuffer() : null; } catch { return null; }
+}
+
+/** Wczytuje paczkę klipów studia (raz). `dane` — gotowa zawartość pliku (testy w node: scripts/studio-ruchu/test_klipy.ts). */
+export function ladujRuchStudio(dane?: ArrayBuffer): Promise<boolean> {
   if (klipy) return Promise.resolve(true);
   if (ladowanie) return ladowanie;
-  ladowanie = import("./zasoby/ruchStudioKlipy").then((m) => new Promise<boolean>((ok) => {
-    if (!m.RUCH_STUDIO_GLB) { ok(false); return; } // paczka jeszcze nie wygenerowana — zostają dotychczasowe klipy
+  ladowanie = import("./zasoby/ruchStudioKlipy").then(async (m) => {
+    const buf = dane ?? (m.RUCH_STUDIO_PLIK ? await pobierzPaczke(m.RUCH_STUDIO_PLIK) : null);
+    return { m, buf };
+  }).then(({ m, buf }) => new Promise<boolean>((ok) => {
+    if (!buf) { ladowanie = null; ok(false); return; } // brak pliku / sieci — zostają dotychczasowe klipy (próba przy następnej scenie)
     try {
-      const bin = atob(m.RUCH_STUDIO_GLB); const buf = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-      new GLTFLoader().parse(buf.buffer, "", (g) => {
+      new GLTFLoader().parse(buf, "", (g) => {
         const mapa = new Map<string, THREE.AnimationClip>();
         for (const c of g.animations) { c.tracks = c.tracks.filter((t) => !t.name.endsWith(".scale") && (!t.name.endsWith(".position") || /^(Root|pelvis)\./.test(t.name))); mapa.set(c.name, c); }
         klipy = mapa; petle = new Set(m.RUCH_STUDIO_PETLE); kontakt = m.RUCH_STUDIO_KONTAKT; ok(true);
@@ -32,7 +51,6 @@ export function ladujRuchStudio(): Promise<boolean> {
   })).catch(() => false);
   return ladowanie;
 }
-if (typeof window !== "undefined") setTimeout(() => { void ladujRuchStudio(); }, 6000); // w tle, po modelu piłkarza
 
 export const ruchStudioGotowy = () => !!klipy;
 /** Chwila kontaktu z piłką [s] w klipie studia (np. do zgrania lotu piłki); undefined — klip bez kontaktu. */

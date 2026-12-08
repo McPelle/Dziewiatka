@@ -1,5 +1,5 @@
 import { glowneTrofeum, trofeaSezonuGracza } from "../engine/nagrody";
-import { TekstZIkona } from "./Ikona";
+import { IkonaLubEmoji, KafelIkony, TekstZIkona } from "./Ikona";
 import { ikonaTrofeum } from "./Trofea";
 import type { WpisTrofeum } from "../engine/types";
 import { ProfilTrenera } from "./ProfilTrenera";
@@ -24,7 +24,9 @@ import { prognozaMeczu } from "../engine/pogoda";
 import { useEffect, useState } from "react";
 import { przygotujZdjecieDruzyny } from "./ZdjecieDruzyny";
 import { PustyStan } from "./komponenty";
-import { KartkaKalendarza, Odznaka } from "./ds/komponenty";
+import { KartkaKalendarza, KropkiFormy, Odznaka } from "./ds/komponenty";
+import { kaskada } from "./ds/ruch";
+import { KafelSkrotu, NaglowekZakladki } from "./ds/ekrany";
 import { klimat } from "./ds/klimat";
 import { dataGry } from "../engine/extranet";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -47,7 +49,7 @@ import { TwarzSztabu } from "./Twarz";
 import { EdytorKadru, wybierzZdjecieDoKadru } from "./wizerunek/EdytorKadru";
 import { OSOBA_TRENERA, ustawWizerunek } from "./wizerunek";
 import { K, pasek3D, st, web, CZCIONKA } from "./styl";
-import { M, koloryMotywu, akcentA } from "./motyw";
+import { M, akcentA } from "./motyw";
 import { ZnakWodny } from "./ZnakWodny";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
@@ -137,21 +139,22 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       {s.samouczekZrobiony && (() => { const n = nowiWKlubie(s)[0]; return n ? <Prezentacja s={s} id={n} onClose={() => { s.znaniZawodnicy = [...(s.znaniZawodnicy ?? []), n]; odswiez(); }} /> : null; })()}
       {/* tablet poziomo / komputer: karty pulpitu w dwóch kolumnach (ds/uklad → KolumnyUkladu), telefon bez zmian */}
       <KolumnyUkladu maks={2}>
-      <Pressable style={[st.karta, st.wiersz, { overflow: "hidden", borderColor: M.akcentBrzeg }, web({ backgroundImage: `linear-gradient(120deg, ${koloryMotywu(klub.nazwa).tlo}f0 0%, rgba(16,27,42,0.96) 62%)` })]} onPress={() => setWidokKlub(klub.id)}>
-        <ZnakWodny klub={klub} />
-        <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, backgroundColor: M.akcent }} />
-        <Herb klub={klub} rozmiar={52} />
-        <View style={{ marginLeft: 14, flex: 1 }}>
-          <Text style={st.tytul}>{klub.nazwa}</Text>
-          <Text style={st.maly}>{nazwaLigi(liga.nazwa)} · sezon {sezonTxt(s.sezon)} · trener {s.trener}</Text>
-          {(klub.seria ?? 0) !== 0 && (() => { const se = klub.seria ?? 0; const dobra = se > 0; const n = Math.abs(se); return (
+      {/* belka klubu (ds/ekrany → NaglowekZakladki): herb, liga, sezon, kluczowe liczby tabeli i forma — najważniejsze na górze */}
+      <NaglowekZakladki onPress={() => setWidokKlub(klub.id)} tlo={<ZnakWodny klub={klub} />}
+        znak={<View style={web({ filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.5))" })}><Herb klub={klub} rozmiar={56} /></View>}
+        nadtytul={nazwaLigi(liga.nazwa)} tytul={klub.nazwa} podtytul={`Sezon ${sezonTxt(s.sezon)} · trener ${s.trener}`}
+        dodatek={(klub.seria ?? 0) !== 0 && (() => { const se = klub.seria ?? 0; const dobra = se > 0; const n = Math.abs(se); return (
             <View style={{ marginTop: 5, alignSelf: "flex-start", backgroundColor: dobra ? "rgba(63,212,127,0.16)" : "rgba(255,100,112,0.16)", borderWidth: 1, borderColor: dobra ? K.zielony : K.czerwony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
               <Text style={{ color: dobra ? K.zielony : K.czerwony, fontWeight: "800", fontSize: 12 }}>{dobra ? "🔥" : "🥶"} {dobra ? `${odm(n, "zwycięstwo", "zwycięstwa", "zwycięstw")} z rzędu` : `${odm(n, "porażka", "porażki", "porażek")} z rzędu`}</Text>
             </View>
           ); })()}
-        </View>
-        <Text style={[st.maly, { color: K.niebieski }]}>✎</Text>
-      </Pressable>
+        prawy={<Text style={{ color: M.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>}
+        statystyki={[
+          { e: "Miejsce", v: miejsce ? `${miejsce}.` : "—", kolor: M.akcent },
+          { e: "Punkty", v: wiersz.pkt },
+          { e: "Bramki", v: `${wiersz.bz}:${wiersz.bs}` },
+          { e: "Forma", v: <KropkiFormy forma={wiersz.forma} rozmiar={13} /> },
+        ]} />
 
       <View style={[st.karta, { marginTop: 8 }]}>
         <Pressable style={[st.wiersz, { alignItems: "center" }]} onPress={() => setKariera(true)}>
@@ -183,15 +186,11 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         {kadrTrenera && <EdytorKadru zrodlo={kadrTrenera} tytul="📷 Zdjęcie trenera — kadr na twarz" onAnuluj={() => setKadrTrenera(null)} onGotowe={(k) => { setKadrTrenera(null); ustawWizerunek(s, OSOBA_TRENERA, k); odswiez(); }} />}
       </View>
 
-      <Pressable style={[st.karta, st.wiersz, { marginTop: 8, justifyContent: "space-between" }]} onPress={() => setSztabOtw(true)}>
-        <TekstZIkona tekst="🧰 Sztab szkoleniowy" styl={[st.tekst, { fontWeight: "700" }]} />
-        <Text style={{ color: M.akcent, fontWeight: "700" }}>Zarządzaj ›</Text>
-      </Pressable>
-
-      <Pressable style={[st.karta, st.wiersz, { marginTop: 8, justifyContent: "space-between" }]} onPress={() => setFinanse(true)}>
-        <TekstZIkona tekst={`💰 Finanse${s.kluby[s.mojKlub]?.karaPunktowa ? "  ⚖️" : ""}`} styl={[st.tekst, { fontWeight: "700" }]} />
-        <Text style={{ color: M.akcent, fontWeight: "700" }}>Podgląd ›</Text>
-      </Pressable>
+      {/* skróty: sztab i finanse jako dwa kafle obok siebie (ds/ekrany → KafelSkrotu) */}
+      <View style={{ flexDirection: "row", gap: 8, marginHorizontal: 12, marginTop: 8 }}>
+        <KafelSkrotu ikona="🧰" tytul="Sztab" podpis="Zarządzaj ludźmi" onPress={() => setSztabOtw(true)} />
+        <KafelSkrotu ikona="💰" tytul="Finanse" podpis={zl(klub.kasa)} kolorPodpisu={klub.kasa < 0 ? K.czerwony : K.zielony} odznaka={s.kluby[s.mojKlub]?.karaPunktowa ? "kara" : undefined} onPress={() => setFinanse(true)} />
+      </View>
 
       <KontraktTrenera s={s} odswiez={odswiez} />
 
@@ -423,12 +422,6 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       )}
 
       <KafelkiPulpitu s={s} />
-      <View style={[st.karta, st.wiersz, { justifyContent: "space-between" }]}>
-        <Stat nazwa="Miejsce" wartosc={miejsce ? `${miejsce}.` : "—"} />
-        <Stat nazwa="Punkty" wartosc={`${wiersz.pkt}`} />
-        <Stat nazwa="Bramki" wartosc={`${wiersz.bz}:${wiersz.bs}`} />
-        <Stat nazwa="Forma" wartosc={wiersz.forma.slice(-5).join("") || "—"} />
-      </View>
 
       <View style={st.karta}>
         <Text style={st.naglowek}>Zarząd · cel: {s.cel}</Text>
@@ -476,9 +469,13 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       </View>
 
       <View style={st.karta}>
-        <View style={[st.wiersz, { justifyContent: "space-between" }]}>
-          <Text style={st.naglowek}>📨 Wiadomości</Text>
-          {s.wiadomosci.length > 0 && <Text style={[st.maly, { fontSize: 12, marginBottom: 10 }]}>{Math.min(s.wiadomosci.length, 12)}</Text>}
+        <View style={[st.wiersz, { gap: 10, marginBottom: 4 }]}>
+          <KafelIkony znak="💬" rozmiar={34} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[st.naglowek, { marginBottom: 0 }]}>Wiadomości</Text>
+            <Text style={[st.maly, { fontSize: 12 }]}>Zarząd, media, sztab i rynek</Text>
+          </View>
+          {s.wiadomosci.length > 0 && <Odznaka tekst={`${Math.min(s.wiadomosci.length, 12)}`} />}
         </View>
         {s.wiadomosci.length === 0 && <PustyStan maly ikona="📭" tytul="Skrzynka pusta" podpowiedz="Wiadomości od zarządu, mediów i sztabu pojawią się tutaj." />}
         {/* skrzynka jak w FM: ikona tematu w kółku, treść, nowa wiadomość wyróżniona */}
@@ -486,11 +483,14 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           const m = w.tekst.match(/^([^\w\sĄĆĘŁŃÓŚŹŻąćęłńóśźż„"'(«\-–—]{1,4})\s+/);
           const ik = m ? m[1] : "📰"; const tekst = (m ? w.tekst.slice(m[0].length) : w.tekst).replace(/ {2,}/g, " ").replace(/ ([,.;:!?])(?=\s|$)/g, "$1"); // jednoimienni zawodnicy („ Adriano”) i puste wstawki nie zostawiają podwójnych spacji
           return (
-            <View key={i} style={[st.wiersz, { alignItems: "flex-start", gap: 10, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
-              <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: i === 0 ? akcentA(0.16) : "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: i === 0 ? akcentA(0.6) : K.linia }}>
-                <Text style={{ fontSize: 14 }}>{ik}</Text>
+            <View key={i} style={[st.wiersz, { alignItems: "flex-start", gap: 10, paddingVertical: 9, paddingHorizontal: i === 0 ? 8 : 0, marginHorizontal: i === 0 ? -8 : 0, borderRadius: i === 0 ? 10 : 0, borderTopWidth: i > 1 ? 1 : 0, borderTopColor: K.linia, backgroundColor: i === 0 ? akcentA(0.07) : "transparent" }, kaskada(i, 35)]}>
+              <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: i === 0 ? akcentA(0.16) : "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: i === 0 ? akcentA(0.6) : K.linia }}>
+                <IkonaLubEmoji znak={ik} rozmiar={16} kolor={i === 0 ? M.akcent : "#b9c8da"} />
               </View>
-              <Text style={[st.maly, { flex: 1, color: i === 0 ? K.tekst : "#c3d0df", fontSize: 13, lineHeight: 18 }]}>{tekst}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                {i === 0 ? <Text style={{ color: M.akcent, fontSize: 9.5, fontWeight: "900", letterSpacing: 1.2, marginBottom: 1 }}>NAJNOWSZA</Text> : null}
+                <Text style={[st.maly, { color: i === 0 ? K.tekst : "#c3d0df", fontSize: 13, lineHeight: 18, fontWeight: i === 0 ? "600" : "400" }]}>{tekst}</Text>
+              </View>
             </View>
           );
         })}
@@ -524,11 +524,3 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
   );
 }
 
-function Stat({ nazwa, wartosc }: { nazwa: string; wartosc: string }) {
-  return (
-    <View style={{ alignItems: "center", flex: 1 }}>
-      <Text style={[st.tytul, { fontSize: 18 }]}>{wartosc}</Text>
-      <Text style={st.maly}>{nazwa}</Text>
-    </View>
-  );
-}

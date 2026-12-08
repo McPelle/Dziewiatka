@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
+import { przebudujButy } from "./korki3d";
 import { nalozTkanine } from "./zasoby/tkaniny";
 import { malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, type ProjektStroju } from "./wzorStroju";
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
@@ -19,7 +20,7 @@ import { kopiaKlatki, PamiecObrazow, plotnoDoBloba } from "../obraz3d/pamiec";
 import { KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
 import { odciskProjektu } from "../obraz3d/odcisk";
 
-const WERSJA = 5; // 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
+const WERSJA = 6; // 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
 import type { OpcjeStroju3D } from "./wzorStroju";
 export type { OpcjeStroju3D } from "./wzorStroju";
 
@@ -52,11 +53,13 @@ function ladujCzesci(): Promise<Model | null> {
     try {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
+        try { przebudujButy(g.scene); } catch { /* dawne buty */ } // korki3d: cholewka bez palców, podeszwa z kołkami (jak w meczu)
         const lista: Czesc[] = []; const kosci: Record<string, THREE.Bone> = {}; g.scene.updateMatrixWorld(true);
         g.scene.traverse((x) => {
           if ((x as THREE.Bone).isBone) kosci[x.name] = x as THREE.Bone;
           const m = x as THREE.SkinnedMesh; if (!m.isMesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material];
-          lista.push({ nazwa: mats[0]?.name ?? "", geo: m.geometry, macierz: m.matrixWorld.clone(), skora: m.isSkinnedMesh ? { szkielet: m.skeleton, bind: m.bindMatrix.clone() } : undefined });
+          if (m.userData.rodzajKorkow && m.userData.rodzajKorkow !== "FG") return; // miniatura: korki lane
+          lista.push({ nazwa: m.userData.rodzajKorkow ? "Korki" : mats[0]?.name ?? "", geo: m.geometry, macierz: m.matrixWorld.clone(), skora: m.isSkinnedMesh ? { szkielet: m.skeleton, bind: m.bindMatrix.clone() } : undefined });
         });
         done({ czesci: lista, korzen: g.scene, kosci });
       }, () => done(null));
@@ -226,7 +229,7 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   await malujProjekt(p, o.teksturaR ?? (duzy ? 1024 : 768), s.plotno, { rekawy: "osobno" }); if (rozm(s.plotno) !== r0) s.tex.dispose(); s.tex.needsUpdate = true;
   await malujRekawy(p, o.rekawyR ?? (duzy ? 768 : 512), s.plotnoR); if (rozm(s.plotnoR) !== rR0) s.texR.dispose(); s.texR.needsUpdate = true;
   // scena: nowe materiały dla tego kompletu (stare zwalniane)
-  for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material | undefined; m?.dispose?.(); }
+  for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined; for (const mm of Array.isArray(m) ? m : [m]) mm?.dispose?.(); }
   const kosz = materialProjektu("koszulka", s.tex, p), spod = materialProjektu("spodenki", s.tex, p);
   wlaczRekawy(kosz, s.texR, { value: 1 }, { poz: "vSP", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
   const trimG = p.getry.toLowerCase() === p.dodatek.toLowerCase() ? p.baza : p.dodatek;
@@ -237,13 +240,14 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYS;").replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vYS > 1.56) discard;");
   };
   const buty = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.32, metalness: 0.05 });
+  const korki = [new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.6, side: THREE.DoubleSide }), new THREE.MeshStandardMaterial({ color: 0xe4e6e9, roughness: 0.5, side: THREE.DoubleSide })]; // podeszwa, kołki
   await gotoweTekstury([kosz, spod, getry]);
   const tylko = !!o.tylkoKoszulka;
   const rece = !!p.bramkarz && !o.rozlozoneRece;
   const przywroc = rece ? rekaWzdluzTulowia(model) : () => undefined;
   const podniesienie = tylko || o.skora ? 0 : 0.2; // getry i korki bliżej spodenek (kompozycja zdjęcia produktowego)
   for (const c of lista) {
-    let mat: THREE.Material | null = null, dy = 0;
+    let mat: THREE.Material | THREE.Material[] | null = null, dy = 0;
     switch (c.nazwa) {
       case "Koszulka": mat = kosz; break;
       case "Przedramie": mat = p.bramkarz ? kosz : skora; break; // bramkarz: długi rękaw
@@ -251,6 +255,7 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
       case "Getry": mat = tylko ? null : getry; dy = podniesienie; break;
       case "Skarpety": mat = tylko ? null : getry; dy = podniesienie; break;
       case "Buty": mat = tylko ? null : buty; dy = podniesienie; break;
+      case "Korki": mat = tylko ? null : korki; dy = podniesienie; break;
       case "Dlonie": mat = p.bramkarz ? new THREE.MeshStandardMaterial({ color: p.dodatek, roughness: 0.7 }) : skora; break;
       case "Skora": mat = skora && !tylko ? skora : null; break;
       default: mat = null;
@@ -261,7 +266,7 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
     const zeSkora = rece && !!c.skora;
     const mesh = zeSkora ? new THREE.SkinnedMesh(c.geo, mat) : new THREE.Mesh(c.geo, mat);
     mesh.matrixAutoUpdate = false; mesh.matrix.copy(c.macierz); if (dy) mesh.matrix.premultiply(new THREE.Matrix4().makeTranslation(0, dy, 0));
-    if (zeSkora) (mesh as THREE.SkinnedMesh).bind(c.skora!.szkielet, c.skora!.bind);
+    if (zeSkora) { if (dy) (mesh as THREE.SkinnedMesh).bindMode = THREE.DetachedBindMode; (mesh as THREE.SkinnedMesh).bind(c.skora!.szkielet, c.skora!.bind); } // detached: podniesienie getrów i butów działa też u bramkarza (attached liczy bindMatrixInverse z matrixWorld i zjada przesunięcie — buty wypadały poza kadr)
     mesh.frustumCulled = false; s.grupa.add(mesh);
   }
   // kadr: lekko z boku (bryła), przód albo plecy

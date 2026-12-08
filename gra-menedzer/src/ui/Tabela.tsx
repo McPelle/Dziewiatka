@@ -1,5 +1,4 @@
 import { strefyTabeli } from "../engine/sezon";
-import { TekstJednaLinia } from "./TekstJednaLinia";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -17,6 +16,9 @@ import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { ZasadyLigi } from "./ZasadyLigi";
 import { CeremoniaMistrza } from "./CeremoniaMistrza";
 import { statyKlubowe } from "../engine/statyKlubowe";
+import { kwalifikacjaEuropejska } from "../engine/europa";
+import { KOLOR_STREFY, LegendaStref, NaglowekZakladki, type StrefaLegendy } from "./ds/ekrany";
+import { useUklad, uklad, wg } from "./ds/responsywnosc";
 
 /** Szerokości kolumn tabeli — wspólne dla nagłówka i wierszy (herb 22 px + odstęp 6). */
 const KOL = { nr: 30, herb: 28, ovr: 30, liczba: 24, br: 42, pkt: 30, rb: 34, forma: 56 };
@@ -30,7 +32,9 @@ export function Tabela({ s }: { s: StanGry }) {
   const [profil, setProfil] = useState<string | null>(null);
   const [, setT] = useState(0);
   const [xiIdx, setXiIdx] = useState<number | null>(null);
-  const [pelna, setPelna] = useState(false); // widok kolumn: skrót (M, +/−, forma, pkt) albo pełny (OVR, W, R, P, bramki)
+  const u = useUklad();
+  const [pelna, setPelna] = useState(() => uklad().typ !== "telefon"); // widok kolumn: skrót (M, +/−, forma, pkt) albo pełny (OVR, W, R, P, bramki); tablet/komputer od razu pełna
+  const wys = wg(u, { telefon: 7, tablet: 8, desktop: 9 }), herbW = wg(u, { telefon: 22, desktop: 26 });
   // pasek lig: od razu przewinięty do ligi wybranej (np. własnej IV ligi), żeby nie trzeba było jej szukać za Ekstraklasą
   const pasekLig = useRef<{ scrollTo: (o: { x: number; animated?: boolean }) => void } | null>(null), pozycjeLig = useRef<Record<number, number>>({}), przewinieto = useRef(false);
   useEffect(() => { const x = pozycjeLig.current[poziom]; if (x != null) pasekLig.current?.scrollTo({ x: Math.max(0, x - 12), animated: true }); }, [poziom]);
@@ -38,6 +42,22 @@ export function Tabela({ s }: { s: StanGry }) {
   const tabela = tabelaLigi(s, liga);
   const strefy = strefyTabeli(s, poziom, tabela.length);
   const wStrefie = (i: number, z: [number, number] | null) => !!z && i + 1 >= z[0] && i + 1 <= z[1];
+  // puchary europejskie z Ekstraklasy (engine/europa → lista dostępu UEFA): mistrz i wicemistrz — eliminacje LM, kolejne — LK
+  // (zdobywca Pucharu Polski nieznany w trakcie sezonu — gdy wygra klub z czołówki, 3. miejsce przechodzi do LE)
+  const euro = (i: number) => (poziom === 1 ? kwalifikacjaEuropejska(1, i + 1, false) : null);
+  const kolorStrefy = (i: number): string => i < strefy.awans ? KOLOR_STREFY.awans : i >= tabela.length - strefy.spadek ? KOLOR_STREFY.spadek
+    : euro(i) === "LM" ? KOLOR_STREFY.lm : euro(i) === "LE" ? KOLOR_STREFY.le : euro(i) === "LK" ? KOLOR_STREFY.lk
+    : wStrefie(i, strefy.barazA) ? KOLOR_STREFY.barazA : wStrefie(i, strefy.barazU) ? KOLOR_STREFY.barazU : "transparent";
+  const zakres = (z: [number, number]) => (z[0] === z[1] ? `${z[0]}.` : `${z[0]}–${z[1]}.`);
+  const legenda: StrefaLegendy[] = [
+    ...(strefy.awans ? [{ kolor: KOLOR_STREFY.awans, tekst: `Awans · ${zakres([1, strefy.awans])}` }] : []),
+    ...(poziom === 1 ? [{ kolor: KOLOR_STREFY.lm, tekst: "Liga Mistrzów (el.) · 1–2." }, { kolor: KOLOR_STREFY.lk, tekst: "Liga Konferencji (el.) · 3–4." }] : []),
+    ...(strefy.barazA ? [{ kolor: KOLOR_STREFY.barazA, tekst: `Baraż o awans · ${zakres(strefy.barazA)}` }] : []),
+    ...(strefy.barazU ? [{ kolor: KOLOR_STREFY.barazU, tekst: `Baraż o utrzymanie · ${zakres(strefy.barazU)}` }] : []),
+    ...(strefy.spadek ? [{ kolor: KOLOR_STREFY.spadek, tekst: `Spadek · ${zakres([tabela.length - strefy.spadek + 1, tabela.length])}` }] : []),
+  ];
+  const mojeMiejsce = tabela.findIndex((w) => w.klubId === s.mojKlub);
+  const rozegrane = liga.wyniki.filter((k) => k && k.length).length;
 
   const zawodnicyLigi = (): Zawodnik[] =>
     liga.kluby.flatMap((kid) => s.kluby[kid].zawodnicy.map((id) => s.zawodnicy[id]));
@@ -74,15 +94,23 @@ export function Tabela({ s }: { s: StanGry }) {
       </ScrollView>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
-        <View style={[st.wiersz, { gap: 10, paddingHorizontal: 14, paddingTop: 8 }]}>
-          <LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={28} plakietka />
-          <View style={{ flex: 1, minWidth: 0 }}><TekstJednaLinia rozmiar={17} style={st.tytul}>{nazwaLigi(liga.nazwa)}</TekstJednaLinia></View>
-          {widok === "tabela" && (
-            <Pressable onPress={() => setPelna((x) => !x)} accessibilityLabel="Przełącz kolumny tabeli" style={[st.przyciskMaly, { minHeight: 40, justifyContent: "center", marginBottom: 0, paddingHorizontal: 10 }]}>
+        {/* belka ligi (ds/ekrany → NaglowekZakladki): logo ligi, Twoje miejsce, punkty, strata do lidera, postęp sezonu */}
+        <NaglowekZakladki znak={<View style={{ width: 46, height: 46, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={40} plakietka /></View>}
+          nadtytul={widok === "tabela" ? `Tabela · ${tabela.length} drużyn` : WIDOKI.find(([id]) => id === widok)?.[1].replace("⭐ ", "") ?? "Tabela"} tytul={nazwaLigi(liga.nazwa)}
+          prawy={widok === "tabela" ? (
+            <Pressable onPress={() => setPelna((x) => !x)} accessibilityLabel="Przełącz kolumny tabeli" style={[st.przyciskMaly, { minHeight: 44, justifyContent: "center", marginBottom: 0, paddingHorizontal: 10 }]}>
               <Text style={[st.przyciskMalyTekst, { fontSize: 12.5 }]}>{pelna ? "◧ Skrót" : "▦ Pełna"}</Text>
-            </Pressable>
-          )}
-        </View>
+            </Pressable>) : undefined}
+          statystyki={mojeMiejsce >= 0 ? [
+            { e: "Twoje miejsce", v: `${mojeMiejsce + 1}.`, kolor: kolorStrefy(mojeMiejsce) === "transparent" ? M.akcent : kolorStrefy(mojeMiejsce) },
+            { e: "Punkty", v: tabela[mojeMiejsce].pkt },
+            { e: mojeMiejsce === 0 ? "Przewaga" : "Do lidera", v: (() => { const d = mojeMiejsce === 0 ? tabela[0].pkt - (tabela[1]?.pkt ?? 0) : tabela[0].pkt - tabela[mojeMiejsce].pkt; return d ? (mojeMiejsce === 0 ? `+${d}` : `−${d}`) : "0"; })() },
+            { e: "Kolejki", v: `${rozegrane}/${liga.terminarz.length}` },
+          ] : [
+            { e: "Lider", v: tabela[0] ? `${tabela[0].pkt} pkt` : "—", kolor: M.akcent },
+            { e: "Drużyn", v: tabela.length },
+            { e: "Kolejki", v: `${rozegrane}/${liga.terminarz.length}` },
+          ]} />
         {widok === "xi" ? (
           (() => {
             const hist = s.xiHistoria ?? (s.xiKolejki ? [s.xiKolejki] : []);
@@ -126,16 +154,16 @@ export function Tabela({ s }: { s: StanGry }) {
               {tabela.map((w, i) => {
                 const k = s.kluby[w.klubId];
                 const moj = w.klubId === s.mojKlub;
-                const kolor = i < strefy.awans ? K.zielony : i >= tabela.length - strefy.spadek ? K.czerwony : wStrefie(i, strefy.barazA) ? "#7fd0ff" : wStrefie(i, strefy.barazU) ? "#ffb347" : "transparent";
+                const kolor = kolorStrefy(i);
                 return (
-                  <Pressable key={w.klubId} onPress={() => setPodglad(w.klubId)} style={[st.wiersz, { paddingVertical: 7, marginVertical: 1.5, borderRadius: 10, backgroundColor: moj ? akcentA(0.12) : i % 2 ? "rgba(255,255,255,0.025)" : "transparent" },
+                  <Pressable key={w.klubId} onPress={() => setPodglad(w.klubId)} accessibilityRole="button" accessibilityLabel={`${i + 1}. ${k.nazwa}, ${w.pkt} pkt`} style={[st.wiersz, { paddingVertical: wys, minHeight: 40, marginVertical: 1.5, borderRadius: 10, borderLeftWidth: 3, borderLeftColor: kolor, paddingLeft: 2, backgroundColor: moj ? akcentA(0.12) : i % 2 ? "rgba(255,255,255,0.025)" : "transparent" },
                     web(moj ? { backgroundImage: ("linear-gradient(90deg, " + akcentA(0.28) + ", " + akcentA(0.06) + ")"), boxShadow: ("inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px " + akcentA(0.25)) } : { boxShadow: "inset 0 1px 0 rgba(255,255,255,0.03)" })]}>
                     <View style={[{ width: KOL.nr - 6, height: 24, borderRadius: 7, alignItems: "center", justifyContent: "center", marginRight: 6, backgroundColor: kolor === "transparent" ? "rgba(255,255,255,0.06)" : kolor },
-                      web({ backgroundImage: kolor === K.zielony ? "linear-gradient(180deg,#6ff0a4,#1f9a52)" : kolor === K.czerwony ? "linear-gradient(180deg,#ff8a93,#c22b38)" : kolor === "#7fd0ff" ? "linear-gradient(180deg,#a9e2ff,#3a8fc7)" : kolor === "#ffb347" ? "linear-gradient(180deg,#ffd08a,#d9822b)" : "linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03))", boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35)" })]}>
+                      web({ backgroundImage: kolor === "transparent" ? "linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03))" : `linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0) 60%), linear-gradient(180deg, ${kolor}, ${kolor})`, boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35)" })]}>
                       <Text style={{ color: kolor === "transparent" ? K.tekst : "#08130c", fontWeight: "900", fontSize: 12 }}>{i + 1}</Text>
                     </View>
-                    <Herb klub={k} rozmiar={22} />
-                    <Text numberOfLines={2} style={[st.tekst, { flex: 1, minWidth: 0, marginLeft: KOL.herb - 22, fontWeight: moj ? "800" : "500", fontSize: k.nazwa.length > 20 ? 12.5 : k.nazwa.length > 15 ? 13.5 : 14, lineHeight: k.nazwa.length > 15 ? 16 : undefined }]}>{k.nazwa}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}</Text>
+                    <Herb klub={k} rozmiar={herbW} />
+                    <Text numberOfLines={2} style={[st.tekst, { flex: 1, minWidth: 0, marginLeft: Math.max(6, KOL.herb - 22), fontWeight: moj ? "800" : "500", fontSize: k.nazwa.length > 20 ? 12.5 : k.nazwa.length > 15 ? 13.5 : 14, lineHeight: k.nazwa.length > 15 ? 16 : undefined }]}>{k.nazwa}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}</Text>
                     {pelna ? <>
                       <Text style={{ width: KOL.ovr, textAlign: "center", color: M.akcent, fontWeight: "800", fontSize: 12.5 }}>{silaKlubu(s, w.klubId).toFixed(0)}</Text>
                       {[w.m, w.w, w.r, w.p].map((x, j) => (
@@ -154,12 +182,12 @@ export function Tabela({ s }: { s: StanGry }) {
                 );
               })}
             </View>
-            <Text style={[st.maly, { marginHorizontal: 12, marginTop: 8 }]}>{[
-              strefy.awans ? `Zielone: awans bezpośredni (${strefy.awans})` : "",
-              strefy.barazA ? `niebieskie: baraż o awans (${strefy.barazA[0] === strefy.barazA[1] ? strefy.barazA[0] : `${strefy.barazA[0]}–${strefy.barazA[1]}`}. miejsce)` : "",
-              strefy.barazU ? `pomarańczowe: baraż o utrzymanie z ${s.ligi[poziom] ? `drużyną z niższej ligi (${nazwaLigi(s.ligi[poziom].nazwa)})` : "drużyną z niższej ligi"} (${strefy.barazU[0] === strefy.barazU[1] ? strefy.barazU[0] : `${strefy.barazU[0]}–${strefy.barazU[1]}`}.)` : "",
-              strefy.spadek ? `czerwone: spadek (${strefy.spadek}${poziom === 4 && /3\.? ?Liga/i.test(liga.nazwa) ? " bazowo — rośnie o spadkowiczów z 2. Ligi z województw tej grupy" : ""})` : "",
-            ].filter(Boolean).join(" · ")}</Text>
+            <LegendaStref strefy={legenda} />
+            {(strefy.barazU || (strefy.spadek && poziom === 4 && /3\.? ?Liga/i.test(liga.nazwa))) ? <Text style={[st.maly, { marginHorizontal: 12, marginTop: 6, fontSize: 12 }]}>{[
+              strefy.barazU ? `Baraż o utrzymanie z ${s.ligi[poziom] ? `drużyną z niższej ligi (${nazwaLigi(s.ligi[poziom].nazwa)})` : "drużyną z niższej ligi"}.` : "",
+              strefy.spadek && poziom === 4 && /3\.? ?Liga/i.test(liga.nazwa) ? `Spadek: ${strefy.spadek} bazowo — rośnie o spadkowiczów z 2. Ligi z województw tej grupy.` : "",
+            ].filter(Boolean).join(" ")}</Text> : null}
+            {poziom === 1 ? <Text style={[st.maly, { marginHorizontal: 12, marginTop: 6, fontSize: 12 }]}>Zdobywca Pucharu Polski gra w Lidze Europy — gdy to klub z czołowej dwójki, jego miejsce przechodzi na 3. drużynę, a Liga Konferencji na 4. i 5.</Text> : null}
             <ZasadyLigi s={s} poziom={poziom} />
             <CeremoniaMistrza s={s} poziom={poziom} />
             <View style={st.karta}>

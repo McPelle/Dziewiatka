@@ -63,7 +63,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       // komplet meczowy (agent strojów: engine/kompletMeczowy) — buty, getry (zrolowane / do kolana / nad kolano), taśma, nagolennik
       // z DNA tej osoby: na obrazie ten sam ubiór nóg co w meczu 3D
       const nogi = nogiZawodnika({ id: o.zawodnik?.id ?? o.osoba ?? p.baza, dna: o.zawodnik?.dna, wiek: o.zawodnik?.wiek }, { temp: zima ? 2 : 16, poziom: o.poziom }, p.getry, br);
-      const post = stworzPostac({ ...w, buty: nogi.buty.kolor, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
+      const post = stworzPostac({ ...w, buty: nogi.buty.kolor, butyAkcent: nogi.buty.akcent, korki: nogi.buty.korki, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
         projekt: { tex, gotowe: { value: 1 } }, dlugiRekaw: br, rekawiczki: br ? p.dodatek : zima ? "#16181d" : undefined, termo: zima && !br ? kolorRekawaProjektu(p) : undefined });
       const kosz = post.rig?.stroj?.kosz;
       if (kosz) wlaczRekawy(kosz, texR, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });

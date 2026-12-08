@@ -88,7 +88,7 @@ import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
 import type { KompletSedziego } from "../../engine/generatorSedziow/stroje";
 import { parametryKlubowegoAsystenta3d, parametrySedziego3d } from "./strojSedziego3d";
 import { gestStudia } from "./sedziowie3d";
-import { klipyStudia } from "./ruchStudio"; // studio sędziów: gesty IFAB z klipów studia ruchu (rozgrzewka sędziów — Cwiczenia3D)
+import { klipyStudia, ladujRuchStudio } from "./ruchStudio"; // studio sędziów: gesty IFAB z klipów studia ruchu (rozgrzewka sędziów — Cwiczenia3D)
 import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ustawKamereDzwieku } from "../dzwiek/zgodnosc";
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot" | "trybuna";
@@ -147,6 +147,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
   // (spodenki i getry zamiast spodni z ubioru sztabu); ladujModele czeka na cywila najwyżej 4 s
   const [model, setModel] = useState(modeleGotowe());
   ustawDnaTrenera(s.trenerDna); try { ustawBudoweTrenera(budowaTreneraGracza(s)); } catch { /* bez budowy — z DNA */ }
+  useEffect(() => { void ladujRuchStudio().catch(() => false); }, []); // klipy studia ruchu: plik binarny pobierany przy wejściu w mecz 3D (raz, z pamięcią podręczną)
   useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 8000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
 
   useEffect(() => {

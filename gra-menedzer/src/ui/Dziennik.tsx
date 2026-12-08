@@ -7,6 +7,10 @@ import { aktualizujKronike, momentyDziennika, type MomentKariery, type TypMoment
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { IkonaLubEmoji } from "./Ikona";
+import { kaskada } from "./ds/ruch";
+import { TytulSekcji } from "./ds/ekrany";
+import { web } from "./styl";
 
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 const kiedy = (m: MomentKariery) => (m.kolejka <= 0 ? "przed sezonem" : m.kolejka >= 98 ? "koniec sezonu" : `${m.kolejka}. kolejka`);
@@ -29,14 +33,16 @@ function kolorTypu(t: TypMomentu): string {
   return K.szary;
 }
 
-function WierszMomentu({ m, ostatni }: { m: MomentKariery; ostatni: boolean }) {
+function WierszMomentu({ m, ostatni, i = 0 }: { m: MomentKariery; ostatni: boolean; i?: number }) {
   const kol = kolorTypu(m.typ);
   const mocny = (m.waga ?? 1) >= 3;
   return (
-    <View style={{ flexDirection: "row", gap: 10 }}>
-      <View style={{ width: 30, alignItems: "center" }}>
-        <View style={{ width: mocny ? 30 : 24, height: mocny ? 30 : 24, borderRadius: 15, backgroundColor: K.karta2, borderWidth: 2, borderColor: kol, alignItems: "center", justifyContent: "center", marginTop: mocny ? 0 : 3 }}>
-          <Text style={{ fontSize: mocny ? 14 : 11 }}>{m.ikona}</Text>
+    <View style={[{ flexDirection: "row", gap: 10 }, kaskada(i, 35)]}>
+      <View style={{ width: 32, alignItems: "center" }}>
+        {/* węzeł osi czasu: ikona wektorowa w kolorze typu, kamienie milowe większe i z poświatą */}
+        <View style={[{ width: mocny ? 32 : 26, height: mocny ? 32 : 26, borderRadius: 16, backgroundColor: K.karta2, borderWidth: 2, borderColor: kol, alignItems: "center", justifyContent: "center", marginTop: mocny ? 0 : 3 },
+          web({ boxShadow: mocny ? `0 0 12px ${kol}66, inset 0 1px 0 rgba(255,255,255,0.2)` : "inset 0 1px 0 rgba(255,255,255,0.12)" })]}>
+          <IkonaLubEmoji znak={m.ikona} rozmiar={mocny ? 16 : 13} kolor={kol} />
         </View>
         {!ostatni && <View style={{ flex: 1, width: 2, backgroundColor: K.liniaMocna, marginTop: 2 }} />}
       </View>
@@ -61,12 +67,8 @@ export function OsCzasu({ momenty }: { momenty: MomentKariery[] }) {
     <View>
       {sezony.map(([sezon, lista]) => (
         <View key={sezon} style={{ marginBottom: 6 }}>
-          <View style={[st.wiersz, { gap: 8, marginBottom: 8 }]}>
-            <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 15 }}>Sezon {sezTxt(sezon)}</Text>
-            <View style={{ flex: 1, height: 1, backgroundColor: K.linia }} />
-            <Text style={[st.maly, { fontSize: 11 }]}>{lista.length} {lista.length === 1 ? "wpis" : "wpisów"}</Text>
-          </View>
-          {lista.map((m, i) => <WierszMomentu key={m.klucz} m={m} ostatni={i === lista.length - 1} />)}
+          <TytulSekcji wKarcie tytul={`Sezon ${sezTxt(sezon)}`} licznik={odm(lista.length, "wpis", "wpisy", "wpisów")} styl={{ marginBottom: 10 }} />
+          {lista.map((m, i) => <WierszMomentu key={m.klucz} m={m} i={i} ostatni={i === lista.length - 1} />)}
         </View>
       ))}
     </View>
@@ -110,22 +112,24 @@ export function Dziennik({ s, widoczny, onClose }: { s: StanGry; widoczny: boole
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <NaglowekArkusza ikona="📖" nadtytul={s.trener} tytul="Dziennik kariery" podtytul="Najważniejsze chwile na ławce trenerskiej." onZamknij={onClose} />
-            <View style={[st.wiersz, { justifyContent: "space-between", marginBottom: 12 }]}>
-              {([["🏆", ile(["tytul", "puchar"]), "trofea"], ["⬆", ile(["awans"]), "awanse"], ["⚔️", ile(["derby"]), "derby"], ["🤝", ile(["start", "nowyKlub"]), "kluby"], ["🏅", ile(["osiagniecie"]), "osiągn."]] as const).map(([ik, n, et]) => (
-                <View key={et} style={{ alignItems: "center", flex: 1 }}>
-                  <Text style={{ fontSize: 16 }}>{ik}</Text>
-                  <Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900" }}>{n}</Text>
-                  <Text style={[st.maly, { fontSize: 10.5 }]}>{et}</Text>
+            {/* pasek liczb kariery (jak tablica wyników): ikona wektorowa, liczba, etykieta wersalikami */}
+            <View style={[{ flexDirection: "row", marginBottom: 12, borderRadius: 14, borderWidth: 1, borderColor: K.linia, backgroundColor: "rgba(0,0,0,0.22)", overflow: "hidden" }, web({ boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" })]}>
+              {([["🏆", ile(["tytul", "puchar"]), "Trofea", K.akcent], ["📈", ile(["awans"]), "Awanse", K.zielony], ["🔥", ile(["derby"]), "Derby", K.czerwony], ["🤝", ile(["start", "nowyKlub"]), "Kluby", K.niebieski], ["🏅", ile(["osiagniecie"]), "Osiągn.", M.akcent]] as const).map(([ik, n, et, kol], i) => (
+                <View key={et} style={[{ alignItems: "center", flex: 1, paddingVertical: 10, borderLeftWidth: i ? 1 : 0, borderLeftColor: K.linia }, kaskada(i, 45)]}>
+                  <IkonaLubEmoji znak={ik} rozmiar={17} kolor={n ? kol : K.szary} />
+                  <Text style={{ color: n ? K.tekst : K.szary, fontSize: 19, fontWeight: "900", marginTop: 2 }}>{n}</Text>
+                  <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase" }} numberOfLines={1}>{et}</Text>
                 </View>
               ))}
             </View>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 6 }}>
+            {/* filtry w jednym przewijanym rzędzie (zamiast trzech rzędów chipów) */}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: -18, marginBottom: 8 }} contentContainerStyle={{ paddingHorizontal: 18 }}>
               {FILTRY.map((x) => (
-                <Pressable key={x.id} onPress={() => setFiltr(x.id)} style={[st.chip, filtr === x.id && st.chipAktywny]}>
-                  <Text style={{ color: filtr === x.id ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{x.nazwa}</Text>
+                <Pressable key={x.id} onPress={() => setFiltr(x.id)} accessibilityRole="tab" accessibilityState={{ selected: filtr === x.id }} style={[st.chip, { marginBottom: 0 }, filtr === x.id && st.chipAktywny]}>
+                  <Text style={{ color: filtr === x.id ? K.naZlocie : K.tekst, fontSize: 12.5, fontWeight: "700" }}>{x.nazwa}</Text>
                 </Pressable>
               ))}
-            </View>
+            </ScrollView>
             <OsCzasu momenty={momenty} />
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>
               <Text style={st.przyciskTekst}>Zamknij</Text>

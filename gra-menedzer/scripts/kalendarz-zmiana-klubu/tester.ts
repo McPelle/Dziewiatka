@@ -16,7 +16,7 @@
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze (zaślepki react-native/AsyncStorage)
 import { SCIEZKI } from "../../src/data/sciezki";
 import { dalejDzien, dataBiezaca } from "../../src/engine/dzien";
-import { nowySezon, przejmijKlub } from "../../src/engine/sezon";
+import { nowySezon, przejmijKlub, wolneKlubyDlaZwolnionego } from "../../src/engine/sezon";
 import { przyjmijOferte } from "../../src/engine/ofertyPracy";
 import { startKariery } from "../testy-gry/kariera";
 import { Bot } from "../testy-gry/bot";
@@ -103,6 +103,7 @@ for (const k of KARIERY) {
         const et = `${s.sezon}/${String(s.sezon + 1).slice(2)} kolejka ${s.kolejka + 1}, ${txt(dataBiezaca(s))}`;
         for (const [i, cel] of cele(s).entries()) sprawdzZmiane(s, cel, i % 2 ? "oferta" : "przejmij", et);
       }
+      if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s)[0]; if (w) { console.log(`  · trener zwolniony — przejmuje ${s.kluby[w].nazwa}`); przejmijKlub(s, w); } }
       dalejDzien(s);
     }
     bot.koniecSezonu(s);

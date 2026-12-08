@@ -32,7 +32,7 @@ wypożyczenia (wypożyczony spoza listy wraca do klubu macierzystego), wypożycz
 Wycena wg szczebla klubu zawodnika (średniak / czołówka szczebla): Ekstraklasa 500 tys. / 2,5 mln zł, I liga
 120 tys. / 1 mln, II liga 30 / 250 tys., III liga 8 / 60 tys., IV liga 2 / 10 tys., niżej kilkaset złotych – kilka
 tysięcy (amatorzy i tak przechodzą za ekwiwalent / porozumienie / za darmo). Mnożniki wieku i potencjału, zawodnik
-ponad ligę — część wyceny wyższego szczebla. Kupujący: `popytKupca` (wyżej +12% za szczebel, niżej ×0,6 za szczebel),
+ponad ligę — część wyceny wyższego szczebla. Kupujący: `popytKupca` (wyżej +12% za szczebel, niżej ×0,5 za szczebel),
 `SUFIT_KUPCA` (najwyższa kwota szczebla — także po licytacji / presji w `warunkiAI`). Klauzule odstępnego: Ekstraklasa ~22% nowych umów (częściej najlepsi i młodzi),
 I liga ~8%, II liga ~2%, niżej brak; kwota 1,6–2,8× wyceny (min. 400 / 100 / 30 tys. zł).
 Porządki kadr AI: sprzedaż tylko powyżej progu (¼ średniej szczebla centralnego, ½ niżej) — taniej rozwiązać umowę.

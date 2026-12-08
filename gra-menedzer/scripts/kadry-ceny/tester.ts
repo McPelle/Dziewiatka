@@ -145,7 +145,7 @@ function symuluj(poziom: number): Wynik {
   }
   const top = wp.filter((x, i) => (x.t === "kupno" || x.t === "klauzula") && x.k && poziomy[i]?.kup !== undefined).sort((a, b) => b.k! - a.k!).slice(0, GADA ? 15 : 6);
   for (const x of top) w.kwoty.push(`  ↳ ${x.n} (${x.w} l., OVR ${Math.floor(x.u)}): ${x.od} → ${x.do} — ${zl(x.k!)} zł`);
-  w.drogi = `AI pozbyło się nadmiaru: wypożyczenia ${STAT_KADR.wypozyczenie}, do rezerw ${STAT_KADR.rezerwy}, sprzedaże ${STAT_KADR.sprzedaz} (razem ${zl(STAT_KADR.kwotySprzedazy)} zł), rozwiązania umów ${STAT_KADR.rozwiazanie}, skrócone wypożyczenia ${STAT_KADR.powrot}; dobrani wolni do za wąskich kadr ${STAT_KADR.dobrani}; przeglądów ${STAT_KADR.przeglady}`;
+  w.drogi = `AI pozbyło się nadmiaru: wypożyczenia ${STAT_KADR.wypozyczenie}, do rezerw ${STAT_KADR.rezerwy}, sprzedaże ${STAT_KADR.sprzedaz} (razem ${zl(STAT_KADR.kwotySprzedazy)} zł), rozwiązania umów ${STAT_KADR.rozwiazanie}, skrócone wypożyczenia ${STAT_KADR.powrot}; dobrani wolni do za wąskich kadr ${STAT_KADR.dobrani}, wychowankowie z akademii ${STAT_KADR.wychowankowie}; przeglądów ${STAT_KADR.przeglady}`;
   w.smaczki = [...PRZYKLADY_KADR.slice(-(GADA ? 12 : 5)), ...s.wiadomosci.map((x) => x.tekst).filter((t) => /odsunięt|wypożycza .*ogrywa|odchudza|za porozumieniem stron|Lista zgłoszeń|limit/.test(t)).slice(0, GADA ? 20 : 5)];
   glos();
   return w;

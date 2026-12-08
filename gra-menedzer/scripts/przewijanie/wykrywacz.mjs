@@ -93,11 +93,13 @@ export function wykryj(opc) {
   for (const [, el] of ucieteRzedy) problemy.push({ rodzaj: "ucięty rząd", ile: el.length, przyklady: el.slice(0, 3) });
   // znacznik ostatniego elementu i punkt gestu (środek widocznej części najbardziej zewnętrznego przewijanego przodka)
   document.querySelectorAll("[data-prz-ostatni]").forEach((e) => e.removeAttribute("data-prz-ostatni"));
+  document.querySelectorAll("[data-prz-przodek]").forEach((e) => e.removeAttribute("data-prz-przodek"));
   let gest = null;
   if (ostatni) {
     const anc = przodkowieY(ostatni.e);
     if (anc.length) {
       ostatni.e.setAttribute("data-prz-ostatni", "1");
+      for (const a of anc) a.setAttribute("data-prz-przodek", "1");
       const zew = anc[anc.length - 1]; zew.setAttribute("data-prz-ostatni", "kontener");
       const ra = zew.getBoundingClientRect(); const g = Math.max(ra.top, 0), d = Math.min(ra.bottom, granica);
       gest = { x: Math.round(ra.left + ra.width / 2), y: Math.round(g + (d - g) * 0.55), zakres: Math.round(d - g), max: zew.scrollHeight - zew.clientHeight };

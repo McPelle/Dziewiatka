@@ -16,16 +16,19 @@ function sztucznyRig(dna: number, gk = false): Rig {
 }
 
 async function main() {
-  const ok = await ladujRuchStudio();
+  const mod = await import("../../src/ui/three/zasoby/ruchStudioKlipy");
+  const plik = (await import("node:path")).resolve(__dirname, "../../public3d", mod.RUCH_STUDIO_PLIK.replace(/^3d\//, "")), bin = (await import("node:fs")).readFileSync(plik);
+  const ok = await ladujRuchStudio(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
   if (!ok) { console.error("BŁĄD: paczka się nie wczytała"); process.exit(1); }
   const nazwy = klipyStudia();
   console.log(`Klipy studia (styl neutralny): ${nazwy.length}; zapętlone: ${RUCH_STUDIO_PETLE.length}`);
   for (const [gr, lista] of Object.entries(RUCH_STUDIO_GRUPY)) console.log(`  ${gr.padEnd(10)} ${lista.join(", ")}`);
   // próbkowanie wszystkich klipów: każdy kanał skończony, czas > 0
   let bledy = 0;
-  const mod = await import("../../src/ui/three/zasoby/ruchStudioKlipy");
-  const bin = Buffer.from(mod.RUCH_STUDIO_GLB, "base64");
-  console.log(`Paczka: ${(bin.length / 1024).toFixed(0)} KB glb, ${(mod.RUCH_STUDIO_GLB.length / 1024).toFixed(0)} KB base64 (fragment ładowany leniwie)`);
+  const tsKB = (await import("node:fs")).statSync((await import("node:path")).resolve(__dirname, "../../src/ui/three/zasoby/ruchStudioKlipy.ts")).size / 1024;
+  console.log(`Paczka: ${(bin.length / 1024).toFixed(0)} KB glb (${mod.RUCH_STUDIO_PLIK}, pobierany leniwie), moduł TS ${tsKB.toFixed(1)} KB`);
+  if (bin.length !== mod.RUCH_STUDIO_BAJTY) { console.log("  BŁĄD: rozmiar pliku ≠ RUCH_STUDIO_BAJTY"); bledy++; }
+  if (tsKB > 64) { console.log("  BŁĄD: moduł TS klipów za duży (dane klipów mają być w pliku binarnym)"); bledy++; }
   for (const n of nazwy) {
     const r = sztucznyRig(7);
     const a = klipStudia(r, n, undefined, false, 0);

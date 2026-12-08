@@ -11,24 +11,32 @@ import { memo, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { KafelIkony } from "../Ikona";
 import { M, akcentA } from "../motyw";
-import { CIEN, DOTYK, KOL, ODST, PROM, RUCH, TYP, WEB } from "./tokeny";
+import { CIEN, DOTYK, GRAD, KOL, ODST, PROM, RUCH, TYP, WEB } from "./tokeny";
 import { anim, kaskada } from "./ruch";
 import { useUklad } from "./responsywnosc";
 
 const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 
 export interface StatNaglowka { e: string; v: ReactNode; kolor?: string }
+/** Długie wartości paska liczb („6,03 mln zł”) zmniejszamy, żeby mieściły się w kolumnie telefonu (adjustsFontSizeToFit nie działa na webie). */
+const rozmiarLiczby = (t: string, duzy: boolean, ile: number) => {
+  const miesci = (duzy ? 12 : 8) * (4 / Math.max(2, ile));
+  return t.length <= miesci ? null : { fontSize: Math.max(11.5, Math.floor(((duzy ? 19 : 16) * miesci) / t.length * 10) / 10), lineHeight: duzy ? 24 : 21 };
+};
 
 /** Belka-karta ekranu zakładki w barwach klubu. `statystyki` (2–4) — pasek liczb pod tytułem; `znak` zastępuje kafel ikony
  *  (np. herb, logo ligi); `prawy` — akcja po prawej (przycisk ≥ 44 px). */
-export const NaglowekZakladki = memo(function NaglowekZakladki({ nadtytul, tytul, podtytul, ikona, znak, statystyki, prawy, styl, onPress }: {
+export const NaglowekZakladki = memo(function NaglowekZakladki({ nadtytul, tytul, podtytul, ikona, znak, statystyki, prawy, styl, onPress, tlo, dodatek }: {
   nadtytul?: string; tytul: string; podtytul?: string; ikona?: string; znak?: ReactNode; statystyki?: StatNaglowka[]; prawy?: ReactNode; styl?: object; onPress?: () => void;
+  /** warstwa ozdobna pod treścią (np. ZnakWodny herbu) */ tlo?: ReactNode;
+  /** dodatkowa treść pod podtytułem (np. odznaka serii) */ dodatek?: ReactNode;
 }) {
   const u = useUklad();
   const duzy = u.typ !== "telefon";
   const tresc = (
     <>
       {/* pasek barw z lewej + ukośny połysk (ten sam motyw co BelkaEkranu i kurtyna przejść) */}
+      {tlo}
       <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, backgroundColor: M.akcent }} />
       <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, ...web({ backgroundImage: "linear-gradient(112deg, transparent 0 62%, rgba(255,255,255,0.045) 62% 70%, transparent 70% 100%)" }) }} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: ODST.m, paddingLeft: ODST.l, paddingRight: ODST.m, paddingTop: duzy ? ODST.l : ODST.m, paddingBottom: statystyki?.length ? ODST.s : duzy ? ODST.l : ODST.m, minHeight: DOTYK + 16 }}>
@@ -36,7 +44,8 @@ export const NaglowekZakladki = memo(function NaglowekZakladki({ nadtytul, tytul
         <View style={{ flex: 1, minWidth: 0 }}>
           {nadtytul ? <Text numberOfLines={1} style={[TYP.etykieta, { color: M.akcent, letterSpacing: 2, fontSize: duzy ? 11.5 : 10.5 }]}>{nadtytul}</Text> : null}
           <Text numberOfLines={1} style={[duzy ? TYP.h1 : TYP.h2, { color: "#fff" }, web({ textShadow: "0 2px 8px rgba(0,0,0,0.6)" })]}>{tytul}</Text>
-          {podtytul ? <Text numberOfLines={1} style={[TYP.maly, { color: KOL.tekst2, marginTop: 1 }]}>{podtytul}</Text> : null}
+          {podtytul ? <Text numberOfLines={2} style={[TYP.maly, { color: KOL.tekst2, marginTop: 1 }]}>{podtytul}</Text> : null}
+          {dodatek}
         </View>
         {prawy}
       </View>
@@ -45,7 +54,7 @@ export const NaglowekZakladki = memo(function NaglowekZakladki({ nadtytul, tytul
           {statystyki.map((st, i) => (
             <View key={st.e} style={{ flex: 1, minWidth: 0, paddingVertical: duzy ? ODST.m : ODST.s, paddingHorizontal: 4, alignItems: "center", justifyContent: "center", borderLeftWidth: i ? 1 : 0, borderLeftColor: "rgba(255,255,255,0.07)", ...kaskada(i + 1, 50) }}>
               {typeof st.v === "string" || typeof st.v === "number"
-                ? <Text numberOfLines={1} style={[duzy ? TYP.h2 : TYP.h3, { color: st.kolor ?? KOL.tekst, fontWeight: "900" }]}>{st.v}</Text>
+                ? <Text numberOfLines={1} style={[duzy ? TYP.h2 : TYP.h3, { color: st.kolor ?? KOL.tekst, fontWeight: "900" }, rozmiarLiczby(String(st.v), duzy, statystyki.length)]}>{st.v}</Text>
                 : <View style={{ minHeight: duzy ? 24 : 21, justifyContent: "center" }}>{st.v}</View>}
               <Text numberOfLines={1} style={[TYP.etykieta, { color: KOL.tekst3, fontSize: duzy ? 10.5 : 9.5, letterSpacing: 1, marginTop: 2 }]}>{st.e}</Text>
             </View>
@@ -62,6 +71,25 @@ export const NaglowekZakladki = memo(function NaglowekZakladki({ nadtytul, tytul
   if (!onPress) return <View style={[baza, styl]}>{tresc}</View>;
   return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={tytul} style={({ pressed }) => [baza, { transform: [{ scale: pressed ? 0.99 : 1 }] }, styl]}>{tresc}</Pressable>;
 });
+
+/** Kafel skrótu (dwa–trzy obok siebie zamiast cienkich wierszy „Sztab ›”, „Finanse ›”): ikona w kafelku 3D, tytuł,
+ *  podpis (np. stan budżetu), strzałka; cały kafel to cel dotyku ≥ 44 px. */
+export function KafelSkrotu({ ikona, tytul, podpis, kolorPodpisu, onPress, odznaka }: { ikona: string; tytul: string; podpis?: string; kolorPodpisu?: string; onPress: () => void; odznaka?: string }) {
+  const u = useUklad();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={podpis ? `${tytul}: ${podpis}` : tytul}
+      style={({ pressed }) => [{ flex: 1, minWidth: 0, minHeight: 64, flexDirection: "row", alignItems: "center", gap: ODST.s, padding: ODST.m, borderRadius: PROM.l, backgroundColor: KOL.pow1, borderWidth: 1, borderColor: KOL.linia, ...CIEN[1],
+        ...web({ backgroundColor: "rgba(14,24,38,0.97)", backgroundImage: GRAD.karta }), transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
+      <KafelIkony znak={ikona} rozmiar={u.typ === "telefon" ? 38 : 44} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text numberOfLines={1} style={[TYP.trescMocna, { color: KOL.tekst, fontSize: 14.5 }]}>{tytul}</Text>
+        {podpis ? <Text numberOfLines={1} style={[TYP.maly, { color: kolorPodpisu ?? KOL.tekst3, fontWeight: "700" }]}>{podpis}</Text> : null}
+      </View>
+      {odznaka ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: KOL.blad, ...anim("puls", { czas: 1400, powtorz: true }) }} /> : null}
+      <Text style={{ color: M.akcent, fontSize: 20, fontWeight: "900" }}>›</Text>
+    </Pressable>
+  );
+}
 
 /** Nagłówek grupy listy (poza kartą albo w karcie): pasek akcentu, napis wersalikami, licznik, akcja po prawej. */
 export const TytulSekcji = memo(function TytulSekcji({ tytul, licznik, prawy, kolor, wKarcie, styl }: {
@@ -140,3 +168,12 @@ export const KOLOR_STREFY = {
   barazU: "#ffb347",
   spadek: "#ff6470",
 } as const;
+
+/** Kwota w skrócie do pasków liczb („6,03 mln zł”, „750 tys. zł”, „−1,2 mln zł”) — pełna kwota zostaje w treści ekranu. */
+export function kwotaSkrot(n: number): string {
+  const z = n < 0 ? "−" : "", a = Math.abs(n);
+  const f = (v: number, c: number) => v.toFixed(c).replace(".", ",").replace(/,0+$/, "");
+  if (a >= 1e6) return `${z}${f(a / 1e6, a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2)} mln zł`;
+  if (a >= 1e4) return `${z}${Math.round(a / 1e3)} tys. zł`;
+  return `${z}${Math.round(a).toLocaleString("pl-PL")} zł`;
+}

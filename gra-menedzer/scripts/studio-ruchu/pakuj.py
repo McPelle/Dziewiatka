@@ -1,8 +1,9 @@
 # Pakowanie klipów studia do gry: minimalny glTF (same węzły-kości po nazwach + animacje), co 2. klucz, obroty jako int16
 # znormalizowane (glTF 2.0 dopuszcza to dla wyjść samplerów rotacji; three.js GLTFLoader dekoduje), przesunięcie tylko miednicy.
-# Wynik: src/ui/three/zasoby/ruchStudioKlipy.ts (base64, ładowany leniwie przez import()) + lista klipów zapętlonych i chwil kontaktu.
+# Wynik: public3d/ruch-studio-<hash>.glb (plik binarny — strona: 3d/…, pobierany leniwie przy wejściu w mecz 3D, kopia w Cache API)
+# + src/ui/three/zasoby/ruchStudioKlipy.ts (MAŁY: nazwa pliku, lista klipów zapętlonych, chwile kontaktu, grupy — bez danych klipów).
 # Użycie: python3 pakuj.py studio_ruch.glb modelPilkarza.ts wyjscie.ts studio_manifest.json [--style neutralny,dynamiczny,oszczedny]
-import base64, json, re, struct, sys
+import base64, glob, hashlib, json, os, re, struct, sys
 import numpy as np
 
 src, gra, wy, man = sys.argv[1:5]
@@ -77,11 +78,17 @@ J = {'asset': {'version': '2.0', 'generator': 'studio-ruchu (Dziewiątka)'}, 'sc
 j = json.dumps(J, separators=(',', ':')).encode()
 while len(j) % 4: j += b' '
 glb = b'glTF' + struct.pack('<II', 2, 12 + 8 + len(j) + 8 + len(buf)) + struct.pack('<I', len(j)) + b'JSON' + j + struct.pack('<I', len(buf)) + b'BIN\x00' + bytes(buf)
+PUB = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(wy)), '..', '..', '..', '..', 'public3d'))
+os.makedirs(PUB, exist_ok=True)
+for stary in glob.glob(os.path.join(PUB, 'ruch-studio-*.glb')): os.remove(stary)
+plik = f'ruch-studio-{hashlib.sha1(glb).hexdigest()[:10]}.glb'
+open(os.path.join(PUB, plik), 'wb').write(glb)
 ts = ('// Klipy ruchu ze studia ruchu (scripts/studio-ruchu): mocap CMU (mocap.cs.cmu.edu, NSF EIA-0196217) przeniesiony na rig gry\n'
       '// + model biomechaniczny. Wygenerowane skryptem `node scripts/studio-ruchu/studio.mjs pakuj` — nie edytować ręcznie.\n'
       f'export const RUCH_STUDIO_PETLE: string[] = {json.dumps(sorted(petle))};\n'
       f'/** Chwila kontaktu z piłką [s] w klipach (styl neutralny). */\nexport const RUCH_STUDIO_KONTAKT: Record<string, number> = {json.dumps(kontakt, ensure_ascii=False)};\n'
       f'export const RUCH_STUDIO_GRUPY: Record<string, string[]> = {json.dumps({k: sorted(set(v)) for k, v in grupy.items()}, ensure_ascii=False)};\n'
-      f'export const RUCH_STUDIO_GLB = "{base64.b64encode(glb).decode()}";\n')
+      '/** Paczka klipów (glTF binarny, obroty int16): public3d/ → na stronie 3d/ (scripts/build-strona.mjs); pobierana leniwie (ruchStudio.ts). */\n'
+      f'export const RUCH_STUDIO_PLIK = "3d/{plik}";\nexport const RUCH_STUDIO_BAJTY = {len(glb)};\n')
 open(wy, 'w').write(ts)
-print(f'spakowano {len(anims)} klipów ({len(wezly)} kości) → {wy}: glb {len(glb) // 1024} KB, ts {len(ts) // 1024} KB')
+print(f'spakowano {len(anims)} klipów ({len(wezly)} kości) → {os.path.join(PUB, plik)}: glb {len(glb) // 1024} KB; {wy}: ts {len(ts)} B')

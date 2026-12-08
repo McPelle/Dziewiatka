@@ -27,6 +27,7 @@ import { Ikona } from "./Ikona";
 import { dzwiekUI } from "./muzyka";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { PropozycjeZagr } from "./klubyUefa/PropozycjeZagr";
+import { NaglowekZakladki, kwotaSkrot } from "./ds/ekrany";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfer", t));
 
@@ -128,8 +129,18 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
     : zrodlo === "wypozyczenia" ? "Brak zawodników do wypożyczenia w tym filtrze."
     : "Brak zawodników z innych klubów w tym filtrze. Zmień pozycję, wiek lub cenę.";
 
+  const okno = oknoInfo(s); const ffp = ffpStan(s); const bilKol = bilansKolejki(s).bilans;
   const Naglowek = (
     <View>
+      {/* belka ekranu (ds/ekrany): budżet, kadra, bilans kolejki i FFP — liczby, które decydują o każdym ruchu na rynku */}
+      <NaglowekZakladki ikona="🔄" nadtytul={okno.nazwa ? `Okno ${okno.nazwa} otwarte` : "Okno transferowe zamknięte"} tytul="Rynek transferowy"
+        podtytul={`${okno.zawodowe ? "Liga zawodowa" : "Liga amatorska"} · ${okno.zakres}`}
+        statystyki={[
+          { e: "Budżet", v: kwotaSkrot(klub.kasa), kolor: klub.kasa < 0 ? K.czerwony : M.akcent },
+          { e: "Kadra", v: `${klub.zawodnicy.length}/26`, kolor: klub.zawodnicy.length > 26 ? K.czerwony : K.tekst },
+          { e: "Bilans/kol.", v: kwotaSkrot(bilKol), kolor: bilKol < 0 ? K.czerwony : K.zielony },
+          { e: "Płace/przych.", v: `${Math.round(ffp.ratio * 100)}%`, kolor: ffp.przekroczony ? K.czerwony : ffp.ratio > 1 ? M.akcent : K.zielony },
+        ]} />
       <PanelRynku s={s} odswiez={odswiez} />
       <NegocjacjePanel s={s} odswiez={odswiez} />
       <GieldaPlotek s={s} />

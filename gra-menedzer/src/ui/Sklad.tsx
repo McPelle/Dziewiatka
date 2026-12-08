@@ -26,7 +26,10 @@ import { etapUrazu } from "../engine/urazy";
 import { TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
-import { kolorOceny, OcenaOVR, PlakietkaPoz, PustyStan, Sekcja, SiatkaKafli, Zakladki } from "./komponenty";
+import { kolorOceny, OcenaOVR, PlakietkaPoz, PustyStan, Sekcja, Zakladki } from "./komponenty";
+import { NaglowekZakladki } from "./ds/ekrany";
+import { KolumnyUkladu } from "./ds/uklad";
+import { KafelIkony } from "./Ikona";
 import { imieINazwisko } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
 
@@ -48,6 +51,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const sila = silaSkladu(s, t.sklad, t.formacja, !!t.reczneSloty);
   const pozM = s.kluby[s.mojKlub].poziom; const wymM = wymogMlodziezowca(pozM, s.sciezka, s.ligi[pozM - 1]?.nazwa); const ileM = t.sklad.filter((id) => s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], pozM, s.sciezka)).length; const maMlodziezowca = ileM >= wymM;
   const f = FORMACJE[t.formacja];
+  const niedostepnych = kadra.filter((z) => z.kontuzja > 0 || z.zawieszenie > 0 || s.niedostepni[z.id]).length;
   const wSkladzie = (poz: string) => t.sklad.filter((id) => s.zawodnicy[id]?.poz === poz).length;
 
   const [powod, setPowod] = useState<ReturnType<typeof dlaczegoNieGra>>(null);
@@ -66,18 +70,20 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   return (
     <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 30 }}>
       {tworz && <EdytorZawodnika s={s} zawodnikId={null} nowy onClose={() => setTworz(false)} odswiez={odswiez} />}
-      <View style={[st.karta, { paddingVertical: 12 }]}>
-        <SiatkaKafli kolumny={4} kafle={[
-          { etykieta: "Układ", wartosc: etykietaFormacji(t.formacja).uklad, pod: etykietaFormacji(t.formacja).dopisek, kolor: K.akcent },
-          { etykieta: "Skład", wartosc: `${t.sklad.length}/11`, kolor: t.sklad.length === 11 ? K.zielony : K.czerwony },
-          { etykieta: "Atak", wartosc: sila.atak.toFixed(0), kolor: kolorOceny(sila.atak) },
-          { etykieta: "Obrona", wartosc: sila.obrona.toFixed(0), kolor: kolorOceny(sila.obrona) },
+      {/* belka ekranu (ds/ekrany → NaglowekZakladki): kadra, ustawienie, siła formacji — liczby jak na tablicy trenera */}
+      <NaglowekZakladki ikona="👥" nadtytul={`Kadra · ${odm(kadra.length, "zawodnik", "zawodników", "zawodników")}`} tytul={s.kluby[s.mojKlub].nazwa}
+        podtytul={`${etykietaFormacji(t.formacja).dopisek ? `${etykietaFormacji(t.formacja).uklad} ${etykietaFormacji(t.formacja).dopisek}` : etykietaFormacji(t.formacja).uklad}${niedostepnych ? ` · niedostępni: ${niedostepnych}` : " · wszyscy do dyspozycji"}`}
+        statystyki={[
+          { e: "Układ", v: etykietaFormacji(t.formacja).uklad, kolor: M.akcent },
+          { e: "Skład", v: `${t.sklad.length}/11`, kolor: t.sklad.length === 11 ? K.zielony : K.czerwony },
+          { e: "Atak", v: sila.atak.toFixed(0), kolor: kolorOceny(sila.atak) },
+          { e: "Obrona", v: sila.obrona.toFixed(0), kolor: kolorOceny(sila.obrona) },
         ]} />
-      </View>
-      <Pressable onPress={() => setBoisko(true)} style={({ pressed }) => [st.karta, st.wiersz, { borderColor: M.akcentBrzeg, borderLeftWidth: 3, borderLeftColor: M.akcent, overflow: "hidden", opacity: pressed ? 0.9 : 1, justifyContent: "space-between" }]}>
+      <Pressable onPress={() => setBoisko(true)} accessibilityRole="button" style={({ pressed }) => [st.karta, st.wiersz, { gap: 12, borderColor: M.akcentBrzeg, overflow: "hidden", transform: [{ scale: pressed ? 0.985 : 1 }], justifyContent: "space-between" }]}>
+        <KafelIkony znak="⚽" rozmiar={42} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "900", fontFamily: CZCIONKA }}>⚽ Ustaw skład na boisku</Text>
-          <Text style={{ color: K.szary, fontSize: 12, marginTop: 2, fontFamily: CZCIONKA }}>Przeciągaj zawodników palcem na pozycje na boisku.</Text>
+          <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "900", fontFamily: CZCIONKA }}>Ustaw skład na boisku</Text>
+          <Text style={{ color: K.szary, fontSize: 12.5, marginTop: 2, fontFamily: CZCIONKA }}>Przeciągaj zawodników palcem na pozycje na boisku.</Text>
         </View>
         <Text style={{ color: M.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
       </Pressable>
@@ -134,6 +140,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             )}
         </Sekcja>
         <ZgloszenieKadry s={s} odswiez={odswiez} />
+        <KolumnyUkladu maks={2}>
         {POZYCJE.map((poz) => {
           const lista = kadra.filter((z) => z.poz === poz);
           return (
@@ -173,6 +180,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             </Sekcja>
           );
         })}
+        </KolumnyUkladu>
         <Text style={[st.maly, { marginHorizontal: 12, marginTop: 10 }]}>Dotknij kółka, by wstawić/zdjąć ze składu. Dotknij nazwiska, by otworzyć profil (kontrakt, morale, kariera).</Text>
         <Pressable onPress={() => setTworz(true)} style={[st.przyciskMaly, { marginHorizontal: 12, marginTop: 12, minHeight: 44, justifyContent: "center", alignItems: "center" }]}>
           <Text style={st.przyciskMalyTekst}>➕ Stwórz zawodnika (kreator twarzy albo własne zdjęcie)</Text>

@@ -1,4 +1,4 @@
-Stan: 2026-12-08 20:30
+Stan: 2026-12-08 21:22
 Klubów w grze: 5498
 Z prawdziwym otoczeniem (OSM): 5492 (własne dane: 5391; rezerwy na obiekcie pierwszej drużyny: 101)
 Z układem obiektu (OSM): 4789 (kształty trybun: 1147, wpisy obiektów: 4789)

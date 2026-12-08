@@ -103,8 +103,9 @@ for (const prof of PROF) {
     const gesty = {};
     if (w.gest && w.gest.max > 8) {
       const odl = Math.max(60, Math.min(300, w.gest.zakres * 0.6));
-      const pozycja = () => p.evaluate(() => document.querySelector('[data-prz-ostatni="kontener"]')?.scrollTop ?? -1);
-      const zeruj = () => p.evaluate(() => { const k = document.querySelector('[data-prz-ostatni="kontener"]'); if (k) k.scrollTop = 0; });
+      // przesunięcie = suma scrollTop wszystkich przewijanych przodków ostatniego elementu (zagnieżdżone listy też się liczą)
+      const pozycja = () => p.evaluate(() => [...document.querySelectorAll("[data-prz-przodek]")].reduce((a, e) => a + e.scrollTop, 0));
+      const zeruj = () => p.evaluate(() => { for (const k of document.querySelectorAll("[data-prz-przodek]")) k.scrollTop = 0; });
       await zeruj(); await czekaj(100); const t0 = await pozycja();
       // palec: touchStart → 10 ruchów w górę → touchEnd (CDP Input.dispatchTouchEvent; synthesizeScrollGesture nie działa w headless)
       const dot = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: w.gest.x, y: Math.round(y) }] }).catch(() => {});
@@ -114,6 +115,26 @@ for (const prof of PROF) {
       await zeruj();
       if (gesty.dotyk < 5) w.problemy.push({ rodzaj: "gest dotyku zablokowany", przesuniecie: gesty.dotyk, punkt: [w.gest.x, w.gest.y] });
       if (gesty.kolko < 5) w.problemy.push({ rodzaj: "kółko zablokowane", przesuniecie: gesty.kolko });
+    }
+    // rząd przewijany w poziomie (chipy, karuzele): palec w lewo → rząd się przesuwa, a gest zmiany zakładki (PrzejscieZakladki) go nie przejmuje
+    const rzad = await p.evaluate((granica) => {
+      document.querySelectorAll("[data-prz-poziom]").forEach((e) => e.removeAttribute("data-prz-poziom"));
+      const okna = [...document.querySelectorAll('[aria-modal="true"]')].filter((e) => e.getBoundingClientRect().height > 50);
+      const war = okna[okna.length - 1] || document.getElementById("root");
+      const r0 = [...war.querySelectorAll("div")].find((e) => { const c = getComputedStyle(e); if (!(c.overflowX === "auto" || c.overflowX === "scroll") || e.scrollWidth <= e.clientWidth + 20) return false;
+        const r = e.getBoundingClientRect(); return r.height > 20 && r.height < 160 && r.top > 0 && r.bottom < granica && r.width > 100; });
+      if (!r0) return null; r0.scrollLeft = 0; r0.setAttribute("data-prz-poziom", "1"); const r = r0.getBoundingClientRect();
+      return { x: Math.round(r.left + r.width * 0.75), y: Math.round(r.top + r.height / 2), tekst: war.innerText.length };
+    }, w.granica).catch(() => null);
+    if (rzad) {
+      const dot = (type, x) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: Math.round(x), y: rzad.y }] }).catch(() => {});
+      const zakl0 = await p.evaluate(() => document.body.innerText.slice(0, 4000)).catch(() => "");
+      await dot("touchStart", rzad.x); for (let i = 1; i <= 10; i++) { await dot("touchMove", rzad.x - 18 * i); await czekaj(12); } await dot("touchEnd");
+      await czekaj(700);
+      const po = await p.evaluate(() => { const e = document.querySelector("[data-prz-poziom]"); const v = e ? e.scrollLeft : -1; if (e) e.scrollLeft = 0; return v; }).catch(() => -1);
+      gesty.poziom = Math.round(po);
+      if (po < 0 || (await p.evaluate(() => document.body.innerText.slice(0, 4000)).catch(() => "")) !== zakl0 && po < 5) w.problemy.push({ rodzaj: "rząd poziomy przejęty przez gest zakładki" });
+      else if (po < 5) w.problemy.push({ rodzaj: "rząd poziomy nie przewija się palcem", przesuniecie: po });
     }
     const e = { nazwa, okno: w.okno, granica: w.granica, liscie: w.liscie, przewijanych: w.przewijanych, gesty, ostatni: w.ostatni, problemy: w.problemy };
     if (w.problemy.length) { const f = `${prof}__${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 70)}.png`; await p.screenshot({ path: path.join(WY, f) }).catch(() => {}); e.zrzut = f; }

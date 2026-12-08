@@ -7,7 +7,7 @@
 // Chronieni: bramkarze i minimum pozycji (2 BR, 5 OBR, 5 POM, 3 NAP), młodzieżowcy potrzebni do wymogu szczebla, zawodnicy
 // wypożyczeni do klubu, zawodnicy z prawami gracza (pierwokup/odkup) i ci, z którymi gracz negocjuje.
 // Deterministycznie: los z klucza (klub, sezon, dzień). Liczniki STAT_KADR — dla testera (nie są zapisywane).
-import { chronieniZawodnicy, dlugoscKontraktu, koniecUmowy, kontraktTyp, liczySieJakoMlodziezowiec, nadajNumerNowemu, pensjaDla, przejscieDoKlubu, wymogMlodziezowca, zakresUmiej } from "../swiat";
+import { chronieniZawodnicy, dlugoscKontraktu, koniecUmowy, kontraktTyp, liczySieJakoMlodziezowiec, nadajNumerNowemu, nowyZawodnik, pensjaDla, przejscieDoKlubu, wymogMlodziezowca, zakresUmiej } from "../swiat";
 import { ostatniKlub, zapiszTransfer } from "../rejestrTransferow";
 import { zespolyKlubu, nrZespolu } from "../rezerwy";
 import { koncowkaOkna, oknoSzczebla } from "../generatorRynku/okna";
@@ -28,7 +28,7 @@ import type { Rng } from "../generatorWydarzen/los";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 
 export type Droga = "wypozyczenie" | "rezerwy" | "sprzedaz" | "rozwiazanie" | "powrot";
-export const STAT_KADR = { wypozyczenie: 0, rezerwy: 0, sprzedaz: 0, rozwiazanie: 0, powrot: 0, kwotySprzedazy: 0, przeglady: 0, dobrani: 0 };
+export const STAT_KADR = { wypozyczenie: 0, rezerwy: 0, sprzedaz: 0, rozwiazanie: 0, powrot: 0, kwotySprzedazy: 0, przeglady: 0, dobrani: 0, wychowankowie: 0 };
 /** Ostatnie komunikaty porządków (także te, które nie przeszły przez budżet wiadomości) — dla testera. */
 export const PRZYKLADY_KADR: string[] = [];
 export function zerujStatKadr() { for (const k of Object.keys(STAT_KADR) as (keyof typeof STAT_KADR)[]) STAT_KADR[k] = 0; PRZYKLADY_KADR.length = 0; }
@@ -195,7 +195,18 @@ function dobierzWolnego(s: StanGry, k: Klub): boolean {
     const w = z.umiej + (brak && z.poz === brak ? 8 : 0) - Math.max(0, z.wiek - 30) * 2;
     if (w > bw && wolnyPodpisze(s, z, k)) { bw = w; best = z; }
   }
-  if (!best) return false;
+  if (!best) {
+    // szczebel centralny: brak wolnych — trener dołącza wychowanka z akademii (lista B młodzieżowców)
+    if (k.poziom > 2 || kadra.filter((x) => x.wiek <= 21).length >= 8) return false;
+    const poz = brak ?? (["OBR", "POM", "POM", "NAP"] as Pozycja[])[k.zawodnicy.length % 4];
+    const m = nowyZawodnik(s, k.poziom, poz, { mlody: true });
+    m.klubId = k.id; m.wychowanek = k.nazwa; k.zawodnicy.push(m.id);
+    m.pensja = pensjaDla(m.umiej, k.poziom); m.kontraktTyp = kontraktTyp(k.poziom);
+    m.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, true, m.wiek), m.wiek);
+    przejscieDoKlubu(s, m, k.nazwa); zapiszTransfer(s, m, undefined, k.nazwa, "akademia"); nadajNumerNowemu(s, k, m);
+    STAT_KADR.wychowankowie++;
+    return true;
+  }
   const z = best;
   s.wolni = s.wolni.filter((x) => x !== z.id);
   zapiszTransfer(s, z, ostatniKlub(z), k.nazwa, "wolny");

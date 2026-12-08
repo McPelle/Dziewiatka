@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilkarzModel";
 import { polSzerokosci, UKLAD } from "./opis";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { nogiZawodnika } from "../../engine/kompletMeczowy";
 import { kolorNapisow, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy } from "../three/wzorStroju";
 import { zwolnijScene } from "../three/sprzatanie";
 import { ustawRozmiar, zRendererem } from "../obraz3d/renderer";
@@ -183,7 +184,8 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
         const w = z ? wyglad3D(z, { poziom: we.poziom }) : (() => { const dna = dnaOsoby("zawodnik", o.id); return { dna, osoba: o.id, rola: br ? "bramkarz" as const : "zawodnik" as const, twarzOs: { dna, seed: o.imie + o.nazwisko, kraj: o.kraj, rola: (br ? "bramkarz" : "zawodnik") as RolaOsoby, cechy: o.twarz } }; })();
         const km = br ? kBr : o.kapitan && kKap ? kKap : kPole;
         const h = hasz(o.id);
-        p = stworzPostac({ ...w, koszulka: km.baza, dodatek: km.dodatek, wzor: km.k.wzor, spodenki: km.spodenki, getry: km.getry, nr: 0, nazwisko: o.nazwisko, seed: h % 997, model: true,
+        const bt = (() => { try { return nogiZawodnika({ id: o.id, dna: z?.dna, wiek: z?.wiek }, { temp: 16, poziom: we.poziom }, km.getry, br).buty; } catch { return null; } })(); // korki z kompletu meczowego (jak w meczu)
+        p = stworzPostac({ ...w, ...(bt ? { buty: bt.kolor, butyAkcent: bt.akcent, korki: bt.korki } : {}), koszulka: km.baza, dodatek: km.dodatek, wzor: km.k.wzor, spodenki: km.spodenki, getry: km.getry, nr: 0, nazwisko: o.nazwisko, seed: h % 997, model: true,
           projekt: projektZawodnika(km, o.numer), sponsor: we.sponsorzy?.piers, sponsorzy: we.sponsorzy, dlugiRekaw: br, rekawiczki: br ? RAKIWICE[h % RAKIWICE.length] : undefined });
         const kosz = p.rig?.stroj?.kosz;
         if (km.rekawy && kosz) wlaczRekawy(kosz, km.rekawy, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
