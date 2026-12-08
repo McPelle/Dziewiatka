@@ -99,7 +99,8 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     const bloom = lekka ? null : new UnrealBloomPass(new THREE.Vector2(W(), H()), jestNoc ? 0.8 : 0.15, 0.6, jestNoc ? 0.8 : 0.95);
     if (bloom) composer.addPass(bloom);
     composer.addPass(new OutputPass());
-    const rozmiar = 70 + Math.sqrt(klub.pojemnosc) * 0.9;
+    const d0 = duchRef.current; // projekt trybuny: kadr obejmuje boisko i ducha (mały stadion + duża dobudowa)
+    const rozmiar = Math.max(70 + Math.sqrt(klub.pojemnosc) * 0.9, d0 ? Math.max(Math.abs(d0.cz) + d0.gl / 2 + 20, (Math.abs(d0.cx) + d0.gl / 2) * 0.75) * 1.15 : 0);
     let kat = 0.6, tiltX = 0, tiltY = 0; const wys = tlo ? 0.45 : 0.6;
     // podgląd (nie tło menu): zwiedzanie — gesty, przybliżanie, ujęcia, spacer, pora dnia (zwiedzanie/)
     const zw = tlo ? null : uruchomZwiedzanie({ cam, el: renderer.domElement, scena, stad, swiatla: swiatlaS, klub, s: stan, lekka, cienie: renderer.shadowMap.enabled, rozmiar,

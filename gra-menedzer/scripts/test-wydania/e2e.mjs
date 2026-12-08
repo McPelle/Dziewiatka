@@ -62,6 +62,7 @@ const SZUM = [
 const zaszumione = (t) => SZUM.some((r) => r.test(t));
 
 const MIESIACE = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia";
+const RE_DZIS = new RegExp(`(poniedziałek|wtorek|środa|czwartek|piątek|sobota|niedziela),? (\\d{1,2}) (${MIESIACE}) (20\\d\\d)\\b`, "i");
 const RE_DATA = new RegExp(`\\b(\\d{1,2}) (${MIESIACE}) (20\\d\\d)\\b`, "i");
 
 async function testProfilu(przegl, url, profil, pelny) {
@@ -133,7 +134,7 @@ async function testProfilu(przegl, url, profil, pelny) {
     await kliknij(re);
   };
   const czekajNaTekst = async (re, timeout = 20000) => { await strona.getByText(re).first().waitFor({ state: "visible", timeout }); };
-  const sygnatura = async () => { const t = await strona.innerText("body").catch(() => ""); const d = RE_DATA.exec(t); return d ? d[0].toLowerCase() : null; };
+  const sygnatura = async () => { const t = await strona.innerText("body").catch(() => ""); const d = RE_DZIS.exec(t) ?? RE_DATA.exec(t); return d ? d[0].toLowerCase() : null; }; // dzisiejsza data gry (z dniem tygodnia), inaczej pierwsza na ekranie
 
   // Rozgrywa mecz, jeśli jest otwarty ekran meczu: Rozpocznij → Dograj do końca → Zakończ i zapisz.
   const dograjMecz = async () => {
