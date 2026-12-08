@@ -51,6 +51,18 @@ async function main() {
   console.log(`\nStałość: ${a1} → ${a2} ${a1 === a2 ? "OK" : "BŁĄD"}`); if (a1 !== a2) bledy++;
   const u = klipStudia(r, "lezy", undefined, false, 0); r.jednorazowa = u; r.akcje[u!].play(); r.mixer.update(0.5);
   const w = klipStudia(r, "stoi", undefined, false, 0); console.log(`Upadek → wstawanie: ${u} → ${w} ${w?.startsWith("wstawanie") ? "OK" : "BŁĄD"}`); if (!w?.startsWith("wstawanie")) bledy++;
+  // #56: wślizg (boczny wg nogi wiodącej / blok przy strzale), ślizg na kolanach po golu, bramkarz 1 na 1 (gwiazda, noga w stronę piłki)
+  { const sprawdz = (poza: string, ud: Record<string, unknown>, lustro: boolean, wzor: RegExp, opis: string, dna = 5) => {
+      const rr = sztucznyRig(dna, poza.startsWith("bramkarz")); Object.assign(rr.g!.userData, ud); const k = klipStudia(rr, poza, undefined, lustro, 0);
+      const okk = !!k && wzor.test(k) && !!rr.akcje[k]; console.log(`#56 ${opis}: ${k ?? "(brak)"} ${okk ? "OK" : "BŁĄD"}`); if (!okk) bledy++; };
+    sprawdz("wslizg", {}, false, /^wslizgBok[LP]/, "wślizg w obronie");
+    sprawdz("wslizg", { wslizgBlok: true }, false, /^wslizgBlok/, "wślizg blokujący (strzał)");
+    sprawdz("wslizg", { slizgRadosc: true }, false, /^radoscSlizgKolana/, "ślizg na kolanach po golu");
+    sprawdz("bramkarzGwiazda", {}, false, /^bramkarzGwiazda/, "bramkarz 1 na 1 — gwiazda");
+    sprawdz("bramkarzNoga", {}, false, /^bramkarzNogaL/, "obrona nogą w lewo");
+    sprawdz("bramkarzNoga", {}, true, /^bramkarzNogaP/, "obrona nogą w prawo");
+    let lewo = 0; for (let d = 1; d <= 200; d++) { const rr = sztucznyRig(d * 2654435761 >>> 0); const k = klipStudia(rr, "wslizg", undefined, false, 0) ?? ""; if (rr.styl?.lewonozny === k.includes("BokP")) lewo++; }
+    console.log(`#56 strona wślizgu zgodna z nogą wiodącą: ${lewo}/200 ${lewo === 200 ? "OK" : "BŁĄD"}`); if (lewo !== 200) bledy++; }
   console.log(`Kontakt z piłką: strzalPodbicie ${kontaktKlipu("strzalPodbicie")} s, podanieKrotkie ${kontaktKlipu("podanieKrotkie")} s, bramkarzWyrzut ${kontaktKlipu("bramkarzWyrzut")} s (gra: 0,43 / 0,40 / 0,42)`);
   console.log(bledy ? `\nBŁĘDY: ${bledy}` : "\nWszystko OK");
   process.exit(bledy ? 1 : 0);

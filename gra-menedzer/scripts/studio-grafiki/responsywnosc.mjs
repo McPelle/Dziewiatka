@@ -3,6 +3,7 @@
 // iPad pion/poziom, laptop 1280×800, MacBook 1440×900, Full HD 1920×1080) + pomiar płynności na każdym ekranie.
 //   node scripts/studio-grafiki/responsywnosc.mjs <nazwa> [--katalog <szybki build>] [--profile wszystkie|telefony|…|a,b]
 //        [--ekrany menu,pulpit,kadra,taktyka,terminarz,tabela,transfery,stadion3d,mecz] [--zapis <plik zapisu>] [--porownaj <katalog przebiegu „przed”>]
+//        [--dopisz] (ponów wybrane profile, resztę zostaw) [--tylko-raport] (raport/arkusze z wynik.json)
 // Ekrany kariery startują z JEDNEGO zapisu (Górnik Zabrze, Ekstraklasa), wstrzykiwanego do IndexedDB przed startem gry — każdy profil
 // widzi ten sam stan. Bez --zapis zapis tworzy się raz przez UI (Nowa kariera) i trafia do <studio>/responsywnosc_zapis.txt.
 // Mecz: menu → Szybki mecz → dwie drużyny → przedmecz asystenta → Rozpocznij mecz (3D na żywo).
@@ -34,7 +35,9 @@ function serwuj(k) {
 }
 
 const serwer = await serwuj(KATALOG);
-const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"] });
+// przeglądarka uruchamiana od nowa dla każdego profilu — awaria karty/przeglądarki (mało pamięci) psuje tylko jeden profil
+const uruchom = () => chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"] });
+let b = await uruchom();
 
 async function nowaStrona(prof) {
   const ctx = await b.newContext({ ...kontekstProfilu(prof), locale: "pl-PL", timezoneId: "Europe/Warsaw", serviceWorkers: "block" });
@@ -105,10 +108,15 @@ async function pomiar(p, prof, { trzyD = false } = {}) {
   return { uklad, przewijanie, scena, ...lt };
 }
 
-const wynik = { katalog: KATALOG, profile: {}, czas: new Date().toISOString() };
-const zapis = EKRANY.some((e) => e !== "menu" && e !== "mecz") ? await przygotujZapis() : null;
-for (const prof of PROF) {
-  const { ctx, p, bledy } = await nowaStrona(prof); const ekr = {}; wynik.profile[prof] = { opis: PROFILE[prof].opis, ekrany: ekr, bledy };
+// --dopisz: wyniki innych profili z poprzedniego przebiegu w tym katalogu zostają (ponowienie wybranych profili)
+const STARY = (process.argv.includes("--dopisz") || process.argv.includes("--tylko-raport")) && fs.existsSync(path.join(WY, "wynik.json")) ? JSON.parse(fs.readFileSync(path.join(WY, "wynik.json"), "utf8")) : null;
+const wynik = { katalog: KATALOG, profile: { ...(STARY?.profile ?? {}) }, czas: new Date().toISOString() };
+const TYLKO_RAPORT = process.argv.includes("--tylko-raport"); // raport i arkusze z istniejącego wynik.json (np. po dopisaniu „przed”)
+const zapis = !TYLKO_RAPORT && EKRANY.some((e) => e !== "menu" && e !== "mecz") ? await przygotujZapis() : null;
+for (const prof of TYLKO_RAPORT ? [] : PROF) {
+  try { await b.close(); } catch {} b = await uruchom();
+  let st; try { st = await nowaStrona(prof); } catch (e) { wynik.profile[prof] = { opis: PROFILE[prof].opis, ekrany: {}, bledy: [`start: ${String(e.message).slice(0, 120)}`] }; continue; }
+  const { ctx, p, bledy } = st; const ekr = {}; wynik.profile[prof] = { opis: PROFILE[prof].opis, ekrany: ekr, bledy };
   const zrob = async (n, akcja, opc = {}) => {
     if (!EKRANY.includes(n)) return; const t0 = Date.now();
     try { await akcja(); await p.waitForTimeout(opc.czekaj ?? 1800);
@@ -134,7 +142,7 @@ for (const prof of PROF) {
       await zrob("transfery", async () => { await zakladka(p, "Transfery"); });
       await zrob("stadion3d", async () => {
         await zakladka(p, "Więcej"); for (let i = 0; i < 3; i++) { const w = p.getByText(/^‹?\s*Wstecz$/).first(); if (!(await w.isVisible().catch(() => false))) break; await w.click().catch(() => {}); await p.waitForTimeout(400); }
-        await klik(p, /^Mój klub$/); const nag = p.getByText("🏟 Stadion z lotu ptaka").first(); await nag.waitFor({ state: "attached", timeout: 30000 }); await nag.scrollIntoViewIfNeeded({ timeout: 15000 });
+        await klik(p, /^Mój klub$/); const nag = p.getByText("🏟 Stadion z lotu ptaka").first(); await nag.waitFor({ state: "attached", timeout: 60000 });
         await nag.evaluate((e) => e.scrollIntoView({ block: "start" })).catch(() => {}); // nagłówek sekcji u góry → scena 3D na ekranie
       }, { trzyD: true, czekaj: 9000 });
     }
@@ -151,11 +159,12 @@ for (const prof of PROF) {
       }, { trzyD: true, czekaj: 9000 });
     }
   } catch (e) { bledy.push(`przebieg: ${String(e.message).split("\n")[0].slice(0, 200)}`); }
-  await p.goto("about:blank").catch(() => {}); await ctx.close();
+  await p.goto("about:blank").catch(() => {}); await ctx.close().catch(() => {});
   fs.writeFileSync(path.join(WY, "wynik.json"), JSON.stringify(wynik, null, 1));
 }
 
 // ——— raport i arkusz (macierz miniatur: wiersze = ekrany, kolumny = profile; z --porownaj pary przed | po) ———
+const WSZ = Object.keys(PROFILE).filter((x) => wynik.profile[x]); // wszystkie profile w wynik.json (także dopisane wcześniej)
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const opisPomiaru = (e) => !e ? "—" : !e.ok ? `<span class=z>✘ ${esc(e.blad)}</span>` : [
   `${esc(e.uklad?.typ)} ×${e.uklad?.skala}`, e.przewijanie ? `przewijanie ${e.przewijanie.fps} kl./s, ${e.przewijanie.ponad20}% > 20 ms` : "", e.scena ? `3D ${e.scena.fps} kl./s (p95 ${e.scena.p95Ms} ms), płótno ${e.scena.plotno} na ${e.scena.naEkranie} (${e.scena.wypelnienie}% ekranu, gęstość ${e.scena.gestosc}/dpr ${e.scena.dpr})` : "",
@@ -164,18 +173,19 @@ const PRZED = POR && fs.existsSync(path.join(POR, "wynik.json")) ? JSON.parse(fs
 const img = (kat, plik, h) => plik && fs.existsSync(path.join(kat, plik)) ? `<img src="file://${esc(path.join(kat, plik))}" style="height:${h}px">` : `<div class=brak style="height:${h}px">—</div>`;
 const H = 300;
 let html = `<!doctype html><meta charset="utf-8"><title>Responsywność ${esc(nazwa)}</title><style>body{font:13px system-ui;background:#0b1018;color:#e8edf3;margin:16px}table{border-collapse:collapse}td,th{vertical-align:top;padding:6px;border:1px solid #223;text-align:center}img{display:block;margin:auto;border:1px solid #334;max-width:520px;object-fit:contain}small{color:#9fb0c4;display:block;max-width:300px;margin:auto}.z{color:#ff6b6b}.brak{width:140px;display:flex;align-items:center;justify-content:center;color:#556}.para{display:flex;gap:4px;justify-content:center}.para b{font-size:10px;color:#9fb0c4}</style>
-<h1>Macierz responsywności — ${esc(nazwa)}${PRZED ? " (przed | po)" : ""}</h1><table><tr><th>ekran</th>${PROF.map((pr) => `<th>${esc(pr)}<br><small>${esc(PROFILE[pr].opis)}</small></th>`).join("")}</tr>`;
+<h1>Macierz responsywności — ${esc(nazwa)}${PRZED ? " (przed | po)" : ""}</h1><table><tr><th>ekran</th>${WSZ.map((pr) => `<th>${esc(pr)}<br><small>${esc(PROFILE[pr].opis)}</small></th>`).join("")}</tr>`;
 for (const n of EKRANY) {
   html += `<tr><th>${esc(n)}</th>`;
-  for (const pr of PROF) { const e = wynik.profile[pr]?.ekrany[n]; const ep = PRZED?.profile[pr]?.ekrany?.[n];
+  for (const pr of WSZ) { const e = wynik.profile[pr]?.ekrany[n]; const ep = PRZED?.profile[pr]?.ekrany?.[n];
     html += `<td>${PRZED ? `<div class=para><div><b>przed</b>${img(POR, ep?.plik, H)}<small>${opisPomiaru(ep)}</small></div><div><b>po</b>${img(WY, e?.plik, H)}<small>${opisPomiaru(e)}</small></div></div>` : `${img(WY, e?.plik, H)}<small>${opisPomiaru(e)}</small>`}</td>`; }
   html += `</tr>`;
 }
 html += `</table>`;
 fs.writeFileSync(path.join(WY, "raport.html"), html);
 // arkusz PNG: ta sama macierz wyrenderowana do jednego obrazu (osobny arkusz na profil — duże obrazy z wszystkich profili przekraczają limity)
+try { await b.close(); } catch {} b = await uruchom();
 const ark = await b.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 }); const pa = await ark.newPage();
-for (const pr of PROF) {
+for (const pr of WSZ) {
   const kom = EKRANY.map((n) => { const e = wynik.profile[pr]?.ekrany[n]; const ep = PRZED?.profile[pr]?.ekrany?.[n];
     return `<div class=k><h3>${esc(n)}</h3>${PRZED ? `<div class=para><div><b>przed</b>${img(POR, ep?.plik, H)}</div><div><b>po</b>${img(WY, e?.plik, H)}</div></div>` : img(WY, e?.plik, H)}<small>${opisPomiaru(e)}</small></div>`; }).join("");
   const plikArk = path.join(WY, `arkusz_${pr}.html`);

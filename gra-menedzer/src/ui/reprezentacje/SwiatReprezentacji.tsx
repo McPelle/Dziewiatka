@@ -20,7 +20,9 @@ import { FlagaKraju } from "./FlagaKraju";
 import { MeczSwiata } from "./MeczSwiata";
 import { GospodarzeTurniejow } from "./GospodarzeTurniejow";
 import { WierszKadrowicza } from "./WierszKadrowicza";
+import { LogoEdycji, logoSwiata } from "./NaszywkiMeczuR";
 import { ProfilZawodnika } from "../ProfilZawodnika";
+import { dec } from "../format";
 
 type Zak = "rozgrywki" | "gospodarze" | "ranking" | "terminarz" | "archiwum" | "powolania" | "ciekawostki";
 const ZAK: [Zak, string, string][] = [["rozgrywki", "Rozgrywki", "🏆"], ["gospodarze", "Gospodarze", "🏟"], ["ranking", "Ranking FIFA", "🌍"], ["terminarz", "Terminarz", "📅"], ["archiwum", "Archiwum", "📖"], ["powolania", "Powołania", "📋"], ["ciekawostki", "Ciekawostki", "💡"]];
@@ -83,7 +85,7 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
     if (!e) tresc = <View style={st.karta}>
       <Naglowek ikona="🏆" t="Rozgrywki reprezentacji na świecie" />
       {edycje.length ? edycje.map((x) => { const r = RODZAJ.find(([re]) => re.test(x.id))?.[1]; return <Pressable key={x.id} onPress={() => setEd(x.id)} style={[st.wiersz, { gap: 8, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia }]}>
-        {r ? <Image source={{ uri: emblematRozgrywek(r) }} style={{ width: 22, height: 26 }} /> : <IkonaLubEmoji znak={x.def === "turniej" ? "🏆" : "📊"} rozmiar={18} />}
+        {logoSwiata(s, x) ? <LogoEdycji o={logoSwiata(s, x)} wys={30} /> : r ? <Image source={{ uri: emblematRozgrywek(r) }} style={{ width: 22, height: 26 }} /> : <IkonaLubEmoji znak={x.def === "turniej" ? "🏆" : "📊"} rozmiar={18} />}
         <View style={{ flex: 1 }}><Text style={[st.tekst, { fontSize: 14 }]}>{x.nazwa}</Text>
           <Text style={st.maly}>{x.konf in NAZWA_KONF ? NAZWA_KONF[x.konf as keyof typeof NAZWA_KONF] : x.konf} · {x.stan === "koniec" ? `zakończone${x.mistrz ? ` — ${nazwaKraju(x.mistrz)}` : ""}` : "w toku"}{x.orient ? " · format/termin orientacyjny" : ""}</Text></View>
       </Pressable>; }) : <PustyStan maly ikona="🏆" tytul="Świat jeszcze się nie rozkręcił" podpowiedz="Rozgrywki pojawiają się w dniu losowania." />}
@@ -94,6 +96,7 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
       tresc = <View style={st.karta}>
         <Pressable onPress={() => setEd(null)} style={{ minHeight: 36, justifyContent: "center" }}><Text style={[st.maly, { color: K.niebieski }]}>‹ wszystkie rozgrywki</Text></Pressable>
         <Naglowek ikona="🏆" t={e.nazwa} />
+        <View style={{ alignItems: "center", marginBottom: 6 }}><LogoEdycji o={logoSwiata(s, e)} wys={120} /></View>
         {e.mistrz && <Text style={[st.tekst, { color: M.akcent, marginBottom: 6 }]}>Zwycięzca: {nazwaKraju(e.mistrz)}{e.finalista ? ` · finał z ${nazwaKraju(e.finalista)}` : ""}{e.trzeci ? ` · 3. miejsce: ${nazwaKraju(e.trzeci)}` : ""}</Text>}
         {e.awans && !e.mistrz && e.stan === "koniec" && <Text style={[st.maly, { marginBottom: 6 }]}>Awans: {e.awans.map(nazwaKraju).join(", ")}</Text>}
         {e.losowanie && <Text style={[st.maly, { marginBottom: 6 }]}>Losowanie: {dataSlownie(e.losowanie.data)}{e.losowanie.miejsce ? ` (${e.losowanie.miejsce})` : ""}</Text>}
@@ -113,11 +116,11 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
     tresc = <View style={st.karta}>
       <View style={[st.wiersz, { marginBottom: 4 }]}><Chip t="Mężczyźni" aktywny={!kobiet} onPress={() => setKobiet(false)} /><Chip t="Kobiety" aktywny={kobiet} onPress={() => setKobiet(true)} /></View>
       <Naglowek ikona="🌍" t={`Ranking FIFA ${kobiet ? "kobiet" : "mężczyzn"} — bieżący (formuła SUM)`} />
-      {pl && <Text style={[st.tekst, { color: M.akcent, marginBottom: 6 }]}>Polska: {pl[2]}. miejsce · {pl[1].toFixed(2)} pkt{!kobiet && pl[3] ? ` (${pl[3] > 0 ? "▲" : "▼"} ${Math.abs(pl[3])} od publikacji ${pub ? dataSlownie(pub.data) : ""})` : ""}</Text>}
+      {pl && <Text style={[st.tekst, { color: M.akcent, marginBottom: 6 }]}>Polska: {pl[2]}. miejsce · {dec(pl[1], 2)} pkt{!kobiet && pl[3] ? ` (${pl[3] > 0 ? "▲" : "▼"} ${Math.abs(pl[3])} od publikacji ${pub ? dataSlownie(pub.data) : ""})` : ""}</Text>}
       {r.slice(0, ile).map(([k, p, m, zm]) => <View key={k} style={[st.wiersz, { paddingVertical: 3, borderTopWidth: 1, borderTopColor: K.linia }]}>
         <Text style={[st.maly, { width: 34 }]}>{m}.</Text><View style={{ flex: 1 }}><Kraj kod={k} pl={k === "POL"} /></View>
         <Text style={[st.maly, { width: 40, textAlign: "right", color: zm > 0 ? K.zielony : zm < 0 ? K.czerwony : K.szary }]}>{zm > 0 ? `▲${zm}` : zm < 0 ? `▼${-zm}` : "–"}</Text>
-        <Text style={[st.tekst, { width: 74, textAlign: "right", fontSize: 13 }]}>{p.toFixed(2)}</Text>
+        <Text style={[st.tekst, { width: 74, textAlign: "right", fontSize: 13 }]}>{dec(p, 2)}</Text>
       </View>)}
       {ile < r.length && <Pressable onPress={() => setIle(ile + 50)} style={[st.przyciskMaly, { marginTop: 8 }]}><Text style={st.przyciskMalyTekst}>Pokaż kolejne 50</Text></Pressable>}
       <Text style={[st.maly, { fontSize: 12, marginTop: 8 }]}>P = P(przed) + I·(W − We), We = 1/(10^(−dr/600)+1). I: 5/10 towarzyski (poza/w oknie), 15 LN, 25 eliminacje i fazy pucharowe LN, 35/40 turnieje konfederacji, 50/60 MŚ. Karne: 0,75/0,5. Porażka w fazie pucharowej turnieju nie odbiera punktów.</Text>

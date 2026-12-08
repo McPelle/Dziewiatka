@@ -1,6 +1,7 @@
 import { NagrodyZawodnika } from "./Trofea";
 import { odm } from "../engine/losuj";
-import { narzOsoby, imieINazwisko } from "../engine/odmiana";
+import { narzOsoby, imieINazwisko, dopKlubu, zKlubu } from "../engine/odmiana";
+import { dorobekSpozaKlubu, statyKlubowe } from "../engine/statyKlubowe";
 import { AkcjeTransferowe } from "./rynekTransferowy/AkcjeTransferowe";
 import { latDoKonca } from "../engine/sezon";
 import { useState } from "react";
@@ -426,12 +427,13 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                     etyk="Wypożyczenie"
                     kolor={K.niebieski}
                     wart={z.macierzysty === s.mojKlub
-                      ? `oddany do ${z.klubId ? s.kluby[z.klubId].nazwa : "?"} (wraca ${(z.wypozyczenieDo ?? s.sezon) + 1})`
-                      : `u Was z ${s.kluby[z.macierzysty]?.nazwa ?? "?"} (wraca ${(z.wypozyczenieDo ?? s.sezon) + 1})`}
+                      ? `oddany do ${z.klubId && s.kluby[z.klubId] ? dopKlubu(s.kluby[z.klubId].nazwa) : "?"} (wraca ${(z.wypozyczenieDo ?? s.sezon) + 1})`
+                      : `u Was ${s.kluby[z.macierzysty] ? zKlubu(s.kluby[z.macierzysty].nazwa) : "z ?"} (wraca ${(z.wypozyczenieDo ?? s.sezon) + 1})`}
                   />
                 )}
                 {z.doplataMacierzystego ? <Wiersz etyk="Dopłata macierzystego" wart={`${zl(z.doplataMacierzystego)}/kolejkę`} /> : null}
                 <Wiersz etyk="W sezonie" wart={`${z.mecze} mecz. · ${z.gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}`} />
+                {(() => { const d = dorobekSpozaKlubu(z); if (!d) return null; const k = statyKlubowe(s, z); return <Wiersz etyk="W obecnym klubie" wart={`${k.mecze} mecz. · ${k.gole} gol. (wcześniej w innym klubie: ${d.mecze} mecz. · ${d.gole} gol.)`} />; })()}
                 {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={z.uraz ? opisPowrotu(s, z) : `${odm(z.kontuzja, "kolejka", "kolejki", "kolejek")}`} kolor={K.czerwony} />}
                 {z.uraz && (() => { const e = etapUrazu(s, z); if (!e) return null; const u = z.uraz!; const caly = Math.max(1, u.do - u.od), uplyw = Math.min(caly, caly - e.dni);
                   return (

@@ -180,7 +180,7 @@ export function powrotyZKadr(s: StanGry, sw: StanSwiata, t: string, cichy: boole
       const kw = msT ? p.dni * SWIADCZENIA.msDzien : euroT ? p.dni * SWIADCZENIA.euroDzien : uefa ? (mecze.some(({ e }) => /^(ln|eleuro|elms)/.test(e.id)) ? p.dni * SWIADCZENIA.uefaDzien : 0) : elMs * SWIADCZENIA.elMsMecz;
       if (kw > 0) { s.kluby[z.klubId].kasa += kw; kasa[z.klubId] = (kasa[z.klubId] ?? 0) + kw; }
     }
-    if (z.klubId === s.mojKlub) wiad.push(`${imieINazwisko(z)} (${nazwaKraju(p.kraj)}${p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`}: ${zagral ? `${odm(zagral, "mecz", "mecze", "meczów")}${gole ? `, ${odm(gole, "gol", "gole", "goli")}` : ""}` : "bez występu"}${milowy ? `, ${milowy.toUpperCase()}` : ""}; zmęczenie −${zm}${uraz ? `; uraz: ${uraz}` : ""})`);
+    if (z.klubId === s.mojKlub) wiad.push(`${imieINazwisko(z)} (${nazwaKraju(p.kraj)}${p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`}: ${zagral ? `${odm(zagral, "mecz", "mecze", "meczów")}${gole ? `, ${odm(gole, "gol", "gole", "goli")}` : ""}` : "bez występu"}${milowy ? `, ${milowy.toUpperCase()}` : ""}${zm > 0 ? `; zmęczenie −${zm}` : ""}${uraz ? `; uraz: ${uraz}` : ""})`);
   }
   if (!cichy && wiad.length) {
     const k = kasa[s.mojKlub];

@@ -1,4 +1,5 @@
 import { zarejestrujGlosyZeStanu } from "./glosy/stan";
+import { stanKlubowUefa } from "../engine/klubyUefa/rynek";
 import { migrujPrzepisyPzpn } from "../engine/przepisyPzpn/typy";
 import { migrujSklepKibica } from "../engine/sklepKibica";
 import { migrujSponsoring } from "../engine/generatorSponsorow";
@@ -40,6 +41,7 @@ import { zapewnijPrzynaleznosc } from "../engine/generatorPrzynaleznosci";
 import { wczytajPrzynaleznosc } from "../data/przynaleznosc";
 import { wczytajFlagiKibicow } from "../engine/flagiRealne";
 import { migrujRynekTr } from "../engine/rynekTransferowy/stan";
+import { migrujKadryLim } from "../engine/kadryLimity/zgloszenie";
 import { migrujWizerunki, zEksportemWizerunkow } from "./wizerunek";
 
 const KLUCZ = "menedzer-zapis-1";
@@ -287,6 +289,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("rozmowy", () => { zapewnijPamiecRozmow(s); }); // pamięć rozmów (obietnice, echa, kształty) — stare zapisy dostają pustą pamięć + przeniesione obietnice
   krok("dyscyplina", () => { stanDyscypliny(s); }); // generatorDyscypliny: stare zapisy — pusty stan (komunikaty, orzeczenia, składy orzekające)
   krok("sedziowie", () => { kadraSedziow(s); }); // generator sędziów: kadra kolegium ZPN (stare zapisy — tworzona z ziarna kariery); PRZED „dna”
+  krok("kluby UEFA", () => { stanKlubowUefa(s); }); // engine/klubyUefa: prawdziwi zawodnicy LM/LE/LK na rynku (odeszli, propozycje) — stare zapisy: pusty stan
   krok("kalendarz", () => { const t = migrujKalendarz(s); if (t) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); }); // wersja 2: prawdziwy tydzień kolejki, stałe dni od 2027/28, przełożenia z powodu pucharów UEFA
   krok("wizerunki", () => { migrujWizerunki(s); }); // generator wizerunku: zdjęcia z pliku eksportu → IndexedDB, stare data URI → klucze „wiz:”, rejestr DNA → zdjęcie (2D i 3D)
   krok("dna", () => { zapewnijDna(s as any); }); // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
@@ -309,6 +312,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("akademia klubu", () => { migrujAkademie(s); }); // engine/akademia: porządek w umowach i agentach (stare zapisy — stan tworzony przy pierwszym tygodniu)
   krok("sztab i personel", () => { migrujPersonel(s); }); // generatorSztabu: pełny personel klubu gracza (stare zapisy — powstaje leniwie z Klub.sztab i ludzi klubu)
   krok("rynek transferowy gracza", () => { migrujRynekTr(s); }); // rynekTransferowy: propozycje, prawa z umów, klauzule gry, raty (stare zapisy — pusty stan)
+  krok("limity kadr", () => { migrujKadryLim(s); }); // kadryLimity: lista zgłoszeń gracza (wycofani) — stare zapisy: pusty stan, limity liczone z kadry
   krok("murawa", () => { migrujMurawe(s); }); // engine/murawa: stary zapis bez murawy działa (stan powstaje w pierwszym dniu), istniejący — uzupełnione pola; rejestr dla 3D
   return s;
 }

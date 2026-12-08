@@ -20,6 +20,8 @@ import { GaleriaZdjec } from "./ZdjecieDruzyny";
 import { ProfilTrenera } from "./ProfilTrenera";
 import { GaleriaSlaw, ListaNagrod, ListaTrofeow } from "./Trofea";
 import { gablotaTrenera } from "../engine/nagrody";
+import { zMiejscowosci } from "../engine/audyt2026/miejsce";
+import { zKlubem } from "../engine/odmiana";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -60,9 +62,9 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
             {(() => { const r = rekordyKlubu(s); return r.mecze > 0 ? (
               <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10 }]}>
                 <Text style={st.naglowek}>🏅 Rekordy (Twoja kariera)</Text>
-                <Text style={st.maly}>Mecze: {r.mecze} · najdłuższa seria zwycięstw: {r.maxSeria} · bez porażki: {r.maxBez}</Text>
-                {r.najwyzszaWygrana && <Text style={st.maly}>Najwyższa wygrana: {r.najwyzszaWygrana.my}:{r.najwyzszaWygrana.oni} z {r.najwyzszaWygrana.rywal} ({r.najwyzszaWygrana.sezon})</Text>}
-                {r.najwyzszaPorazka && <Text style={st.maly}>Najwyższa porażka: {r.najwyzszaPorazka.my}:{r.najwyzszaPorazka.oni} z {r.najwyzszaPorazka.rywal} ({r.najwyzszaPorazka.sezon})</Text>}
+                <Text style={st.maly}>Mecze: {Math.max(r.mecze, sum.mecze)} · najdłuższa seria zwycięstw: {r.maxSeria} · bez porażki: {r.maxBez}</Text>
+                {r.najwyzszaWygrana && <Text style={st.maly}>Najwyższa wygrana: {r.najwyzszaWygrana.my}:{r.najwyzszaWygrana.oni} {zKlubem(r.najwyzszaWygrana.rywal)} ({sezonTxt(r.najwyzszaWygrana.sezon)})</Text>}
+                {r.najwyzszaPorazka && <Text style={st.maly}>Najwyższa porażka: {r.najwyzszaPorazka.my}:{r.najwyzszaPorazka.oni} {zKlubem(r.najwyzszaPorazka.rywal)} ({sezonTxt(r.najwyzszaPorazka.sezon)})</Text>}
                 {r.krol && <Text style={st.maly}>Najlepszy strzelec za Twojej kadencji: {r.krol[0]} — {odm(r.krol[1], "gol", "gole", "goli")}</Text>}
               </View>) : null; })()}
             <View style={[st.wiersz, { gap: 14 }]}>
@@ -71,7 +73,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                 <Text style={st.tytul}>{s.trener}</Text>
                 <Text style={st.maly}>Trener · {kariera.length} {kariera.length === 1 ? "klub" : "kluby/klubów"} w karierze</Text>
                 {s.trenerAgent ? <Text style={st.maly}>Agent: {s.trenerAgent}</Text> : null}
-                {s.trenerMiasto || s.trenerBylyPilkarz ? <Text style={st.maly}>{[s.trenerMiasto ? `z ${s.trenerMiasto}` : "", s.trenerBylyPilkarz ? `były piłkarz: ${s.trenerBylyPilkarz}` : ""].filter(Boolean).join(" · ")}</Text> : null}
+                {s.trenerMiasto || s.trenerBylyPilkarz ? <Text style={st.maly}>{[s.trenerMiasto ? zMiejscowosci(s.trenerMiasto) : "", s.trenerBylyPilkarz ? `były piłkarz: ${s.trenerBylyPilkarz}` : ""].filter(Boolean).join(" · ")}</Text> : null}
                 <Pressable onPress={() => setProfil(true)}><Text style={[st.maly, { color: M.akcent, marginTop: 2 }]}>✏️ Edytuj profil i licencję ›</Text></Pressable>
               </View>
             </View>
@@ -92,8 +94,8 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                 <Text style={st.naglowek}>📜 Rekordy klubu</Text>
                 {s.rekordy.najlepszeMiejsce && <Text style={st.maly}>Najlepsze miejsce: <Text style={{ color: K.tekst, fontWeight: "700" }}>{s.rekordy.najlepszeMiejsce.miejsce}. w {s.rekordy.najlepszeMiejsce.liga}</Text> (sezon {sezonTxt(s.rekordy.najlepszeMiejsce.sezon)})</Text>}
                 {s.rekordy.najwiecejPkt && <Text style={st.maly}>Najwięcej punktów w sezonie: <Text style={{ color: K.tekst, fontWeight: "700" }}>{s.rekordy.najwiecejPkt.pkt}</Text> ({s.rekordy.najwiecejPkt.liga})</Text>}
-                {s.rekordy.topStrzelec && <Text style={st.maly}>Rekord strzelecki sezonu: <Text style={{ color: K.tekst, fontWeight: "700" }}>{s.rekordy.topStrzelec.imie} {s.rekordy.topStrzelec.nazwisko} — {s.rekordy.topStrzelec.gole} goli</Text></Text>}
-                {s.rekordy.najwieksza && <Text style={st.maly}>Najwyższa wygrana: <Text style={{ color: K.tekst, fontWeight: "700" }}>{s.rekordy.najwieksza.wynik}</Text> z {s.rekordy.najwieksza.rywal} ({s.rekordy.najwieksza.uSiebie ? "u siebie" : "na wyjeździe"})</Text>}
+                {s.rekordy.topStrzelec && <Text style={st.maly}>Rekord strzelecki sezonu: <Text style={{ color: K.tekst, fontWeight: "700" }}>{s.rekordy.topStrzelec.imie} {s.rekordy.topStrzelec.nazwisko} — {odm(s.rekordy.topStrzelec.gole, "gol", "gole", "goli")}</Text></Text>}
+                {s.rekordy.najwieksza && <Text style={st.maly}>Najwyższa wygrana: <Text style={{ color: K.tekst, fontWeight: "700" }}>{s.rekordy.najwieksza.wynik}</Text> {zKlubem(s.rekordy.najwieksza.rywal)} ({s.rekordy.najwieksza.uSiebie ? "u siebie" : "na wyjeździe"})</Text>}
               </View>
             )}
 

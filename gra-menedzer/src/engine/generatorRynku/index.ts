@@ -14,7 +14,7 @@ import { zapiszTransfer } from "../rejestrTransferow";
 import { oknoOtwarte, przyjmijOferte, wiadomosc, wyplacOdsprzedaz } from "../sezon";
 import { kontrofertaZa, odrzucOferteZa } from "../rynekGracza";
 import { KALIBRACJA, zSzczebla } from "../kalibracja";
-import { dopKlubu, zKlubu, imieINazwisko } from "../odmiana";
+import { dopKlubu, zKlubu, imieINazwisko, bierOsoby, dopOsoby } from "../odmiana";
 import { zl } from "../losuj";
 import { losRynku, type Rng } from "./los";
 import { migrujRynek, stanRynku, wiesc } from "./stan";
@@ -27,6 +27,9 @@ import { profilAgenta } from "./agenci";
 import { cenaKupna } from "../sezon";
 import type { StanGry, Zawodnik } from "../types";
 import { dzienRynkuTr, koniecSezonuRynkuTr, rozliczWyjazdFIFA } from "../rynekTransferowy/sezonowe";
+import { wczytajDaneRynkuUefa } from "../klubyUefa/rynek";
+import { propozycjeZagrDnia } from "../klubyUefa/propozycje";
+import { czTer } from "../audyt2026/rodzaj";
 
 export { profilAgenta, nowyAgent, prowizjaAgentaDla, stylNegocjacji, agencjaAgenta } from "./agenci";
 export { deklaracjaWazna, zgodaNaZmiane, ZASADY_AMATORA, jestAmatorem } from "./amatorzy";
@@ -70,6 +73,9 @@ function zagranicaDnia(s: StanGry): void {
   const st = stanRynku(s);
   const r = losRynku(s, st, "zagranica");
   const moj = s.kluby[s.mojKlub];
+  // prawdziwi zawodnicy klubów LM/LE/LK (kadry leniwie, w tle) — przyjazdy i propozycje dla gracza (engine/klubyUefa)
+  void wczytajDaneRynkuUefa();
+  propozycjeZagrDnia(s, losRynku(s, st, "zagrUefa"), !!(moj && oknoSzczebla(s, moj.poziom)));
   // 1) wyjazdy z Ekstraklasy / I ligi (~12–15 na sezon)
   if ((oknoSzczebla(s, 1) || oknoSzczebla(s, 2)) && r.szansa(0.13 + (koncowkaOkna(s, 1) ? 0.15 : 0))) {
     const kand = kandydaciWyjazdu(s).filter((z) => !!oknoSzczebla(s, s.kluby[z.klubId!]!.poziom));
@@ -80,12 +86,12 @@ function zagranicaDnia(s: StanGry): void {
       if (z.klubId === s.mojKlub) {
         if (!s.oferty.some((o) => o.zawodnikId === z.id) && kw > 0) {
           s.oferty.push({ zawodnikId: z.id, klubId: "", zagr: etykietaZagr(k), kwota: kw, waznaDo: s.kolejka + 2, odDnia: s.licznikDni });
-          wiesc(s, "g", `🌍 Oferta z zagranicy: ${etykietaZagr(k)} chce ${imieINazwisko(z)} — ${zl(kw)}. Decyzja w zakładce Transfery.`, true);
+          wiesc(s, "g", `🌍 Oferta z zagranicy: ${etykietaZagr(k)} chce ${bierOsoby(z)} — ${zl(kw)}. Decyzja w zakładce Transfery.`, true);
         }
       } else {
         const od = s.kluby[z.klubId!]!;
         const { zr, w } = zrodloPlotki(1, r, true);
-        dodajPlotke(s, { z: z.id, t: `${imieINazwisko(z)} wyjeżdża ${doKierunku(k)}. ${od.nazwa} zarobi ${kw > 0 ? `${zl(kw)}` : "niewiele — kończył mu się kontrakt"}.`, zr, p: true, st: "potw", w });
+        dodajPlotke(s, { z: z.id, t: `${imieINazwisko(z)} wyjeżdża ${doKierunku(k)}. ${od.nazwa} ${czTer(od.nazwa, "zarobi", "zarobią")} ${kw > 0 ? `${zl(kw)}` : "niewiele — kończył mu się kontrakt"}.`, zr, p: true, st: "potw", w });
         const solid = wyjazdZaGranice(s, z, k, kw);
         const t = `🌍 ${[z.imie, z.nazwisko].filter(Boolean).join(" ")} (${Math.floor(z.umiej)}) odchodzi ${zKlubu(od.nazwa)} ${doKierunku(k)}${kw > 0 ? ` za ${zl(kw)}` : " (koniec kontraktu)"}.${solid}`;
         if (solid) wiadomosc(s, t); else if (od.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", t); else wiesc(s, "sw", t);
@@ -97,7 +103,7 @@ function zagranicaDnia(s: StanGry): void {
     const kl = Object.values(s.kluby).filter((k) => k.poziom <= 3 && k.id !== s.mojKlub && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany
       && !!oknoSzczebla(s, k.poziom) && k.zawodnicy.length < zSzczebla(KALIBRACJA.kadraAI, k.poziom) + 1 && k.kasa > 0);
     const k = r.wazone(kl, (x) => 4 - x.poziom);
-    if (k) { const z = przyjazdZZagranicy(s, k, r); if (z && k.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", `🛬 ${k.nazwa} sprowadza ${imieINazwisko(z)} (${z.kraj}, ${z.wiek} l.) — ${z.kariera[0]?.klub ?? "z zagranicy"}.`); }
+    if (k) { const z = przyjazdZZagranicy(s, k, r); if (z && k.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", `🛬 ${k.nazwa} ${czTer(k.nazwa, "sprowadza", "sprowadzają")} ${bierOsoby(z)} (${z.kraj}, ${z.wiek} l.) — ${z.kariera[0]?.klub ?? "z zagranicy"}.`); }
   }
   // 3) emigracja zarobkowa (okręgówka i niżej, okna amatorskie) i powroty
   if (oknoSzczebla(s, 6) && r.szansa(0.18)) {
@@ -180,7 +186,7 @@ export function przyjmijOferteRynku(s: StanGry, idx: number): string | null {
   if (b || !z) return b;
   if (ods && (!z.odsprzedaz || z.odsprzedaz.proc < ods)) { z.odsprzedaz = { klubId: moj.id, proc: ods }; wiadomosc(s, `📄 W umowie: ${ods}% od następnego transferu ${imieINazwisko(z)} trafi do Was.`); }
   if (bonus) stanRynku(s).bon.push({ z: z.id, dla: moj.id, pl: kupiec, kw: bonus.kwota, war: bonus.war, prog: bonus.prog, pz: s.kluby[kupiec]?.poziom ?? 9, do: (s.koniecSezonu ? s.sezon + 1 : s.sezon) + (bonus.war === "awans" ? 1 : 0) });
-  if (opcja && opcja > 0) { z.wykup = { kwota: opcja, obowiazek: false, klubId: moj.id }; wiadomosc(s, `🔁 ${s.kluby[kupiec]?.nazwa} ma opcję wykupu ${imieINazwisko(z)} po sezonie za ${zl(opcja)}.`); }
+  if (opcja && opcja > 0) { z.wykup = { kwota: opcja, obowiazek: false, klubId: moj.id }; wiadomosc(s, `🔁 ${s.kluby[kupiec]?.nazwa} ${czTer(s.kluby[kupiec]?.nazwa ?? "", "ma", "mają")} opcję wykupu ${dopOsoby(z)} po sezonie za ${zl(opcja)}.`); }
   return null;
 }
 export function kontrofertaRynku(s: StanGry, idx: number): string {

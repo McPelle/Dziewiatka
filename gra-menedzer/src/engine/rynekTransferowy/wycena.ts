@@ -19,11 +19,11 @@ import type { StanGry, Zawodnik } from "../types";
 
 /** Typowa kwota (zł) za średniaka szczebla w sile wieku i za czołowego zawodnika szczebla (górna granica pasma). */
 export const CENNIK: Record<Szczebel, { sred: number; top: number }> = {
-  ekstraklasa: { sred: 600_000, top: 4_500_000 },
+  ekstraklasa: { sred: 500_000, top: 2_500_000 },
   "1liga": { sred: 120_000, top: 1_000_000 },
   "2liga": { sred: 30_000, top: 250_000 },
   "3liga": { sred: 8_000, top: 60_000 },
-  "4liga": { sred: 2_500, top: 15_000 },
+  "4liga": { sred: 2_000, top: 10_000 },
   "5liga": { sred: 1_000, top: 5_000 },
   okregowa: { sred: 600, top: 3_000 },
   A: { sred: 300, top: 1_500 },
@@ -32,7 +32,7 @@ export const CENNIK: Record<Szczebel, { sred: number; top: number }> = {
 };
 /** Najwyższa kwota, jaką klub danego szczebla w ogóle wyda na jednego zawodnika (krajowo). */
 export const SUFIT_KUPCA: Record<Szczebel, number> = {
-  ekstraklasa: 7_000_000, "1liga": 1_200_000, "2liga": 250_000, "3liga": 60_000, "4liga": 20_000, "5liga": 6_000,
+  ekstraklasa: 6_000_000, "1liga": 1_200_000, "2liga": 250_000, "3liga": 60_000, "4liga": 12_000, "5liga": 5_000,
   okregowa: 3_000, A: 1_500, B: 800, C: 500,
 };
 /** Szansa, że nowy kontrakt zawodowy zawiera klauzulę odstępnego (dla zawodnika ze środka stawki). */
@@ -76,7 +76,7 @@ export function wycenaTransferowa(s: StanGry, z: Zawodnik, poziom?: number): num
     w = Math.max(w, wPasmie(z, szW, p - d) * Math.pow(0.4, d));
   }
   const pot = 1 + Math.max(0, (z.potencjal ?? z.umiej) - z.umiej) / 50;
-  const kw = Math.min(w * mnoznikWieku(z) * pot, CENNIK[sz].top * 2.5);
+  const kw = Math.min(w * mnoznikWieku(z) * pot, CENNIK[sz].top * 2);
   return kw < 1000 ? Math.round(kw / 50) * 50 : kw < 100_000 ? Math.round(kw / 500) * 500 : Math.round(kw / 10_000) * 10_000;
 }
 
@@ -88,7 +88,7 @@ export function popytKupca(poziomKupca: number, poziomSprzedawcy: number): numbe
 export const sufitKupca = (s: StanGry, poziom: number) => SUFIT_KUPCA[szczebelPoziomu(s, poziom)];
 
 /** Klauzula odstępnego do nowego kontraktu (undefined = bez klauzuli). `f` — liczba losowa 0..1 (deterministyczna u wołającego),
- *  `f2` — druga liczba do wysokości. Lepsi i młodsi częściej mają klauzulę; kwota 2–3,5× wyceny. */
+ *  `f2` — druga liczba do wysokości. Lepsi i młodsi częściej mają klauzulę; kwota 1,6–2,8× wyceny. */
 export function klauzulaOdstepnego(s: StanGry, z: Zawodnik, poziom: number, f: number, f2: number): number | undefined {
   const sz = szczebelPoziomu(s, poziom);
   const base = SZANSA_KLAUZULI[sz]; if (!base) return undefined;
@@ -102,6 +102,6 @@ export function klauzulaOdstepnego(s: StanGry, z: Zawodnik, poziom: number, f: n
 export function klauzulaKwota(s: StanGry, z: Zawodnik, poziom: number, f2 = 0.5): number {
   const sz = szczebelPoziomu(s, poziom);
   const min = sz === "ekstraklasa" ? 400_000 : sz === "1liga" ? 100_000 : 30_000;
-  const kw = Math.max(min, wycenaTransferowa(s, z, poziom) * (2 + f2 * 1.5));
+  const kw = Math.max(min, wycenaTransferowa(s, z, poziom) * (1.6 + f2 * 1.2));
   return Math.round(kw / 10_000) * 10_000;
 }

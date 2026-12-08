@@ -15,6 +15,7 @@ import { lokalizacjaKlubu, nrDaty, nrDniaMeczu, pogodaDnia, tempOGodzinie, warun
 import { normaDnia, przebieg } from "../generatorPogody/przebieg";
 import { hashTekstu, u01 } from "../generatorPogody/szum";
 import { wMiejscowosci } from "../audyt2026/miejsce";
+import { dopKlubu } from "../odmiana";
 import type { Lokalizacja } from "../generatorPogody/klimat";
 import { NAZWA_PORY4, NAZWA_PORY_TERM, poraRoku4, poraTermiczna, przerwaNaSchlodzenie, tMinGrunt, zjawiskaDnia, odczuwalna, grad, type PoraRoku4, type PoraTermiczna, type Zjawisko } from "./zjawiska";
 
@@ -175,8 +176,8 @@ export function wypowiedzRywalaOPogodzie(s: StanGry, p: Pogoda | undefined, rywa
   const ryw = rywalId ? s.kluby[rywalId] : undefined;
   const h = hashTekstu(`konf|${s.sezon}|${s.kolejka}|${s.mojKlub}|${kod}`);
   const poziom = s.kluby[s.mojKlub]?.poziom ?? 1;
-  const kto = ryw?.trenerNazwisko ? `${ryw.trenerNazwisko} (trener ${ryw.nazwa})` : ryw ? `Trener ${ryw.nazwa}` : "Trener rywali";
-  const trener = ryw?.trenerNazwisko ? `trener ${ryw.trenerNazwisko}` : ryw ? `trener ${ryw.nazwa}` : "trener rywali";
+  const kto = ryw?.trenerNazwisko ? `${ryw.trenerNazwisko} (trener ${dopKlubu(ryw.nazwa)})` : ryw ? `Trener ${dopKlubu(ryw.nazwa)}` : "Trener rywali";
+  const trener = ryw?.trenerNazwisko ? `trener ${ryw.trenerNazwisko}` : ryw ? `trener ${dopKlubu(ryw.nazwa)}` : "trener rywali";
   // konferencje prasowe są w ligach centralnych i III lidze; niżej — lokalny portal albo rozmowa przy linii
   const gdzie = poziom <= 4 ? "na konferencji" : poziom <= 6 ? "w rozmowie z lokalnym portalem" : "po meczu, jeszcze przy linii";
   const tt = t != null ? `${t}` : "";

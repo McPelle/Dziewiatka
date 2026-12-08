@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { zKlubem } from "../../engine/odmiana";
+import { zFirma } from "../../engine/audyt2026/firma";
 import { blokadaSlotu, karaZaZerwanie, nazwaSponsora, SPONSOR_GRUPY, umowaSponsora, zerwijSponsora } from "../../engine/sezon";
 import type { Sponsor, SponsorTyp, StanGry } from "../../engine/types";
 import {
@@ -121,7 +122,7 @@ function KartaOferty({ s, of, odswiez }: { s: StanGry; of: OfertaSponsora; odswi
   const obecny = umowaSponsora(s, sp.typ);
   const podpisz = () => {
     const dalej = () => { const b = podpiszOferte(s, of.id); odswiez(); komunikat(b ?? `Podpisano: ${sp.nazwa}.`); };
-    if (obecny) potwierdz(`Trwa umowa z ${obecny.nazwa} do ${obecny.sezonDo}. Zmiana = kara ${zl(karaZaZerwanie(s, sp.typ))}. Podpisać ${sp.nazwa}?`, dalej); else dalej();
+    if (obecny) potwierdz(`Trwa umowa z ${zFirma(obecny.nazwa, "narz")} do ${obecny.sezonDo}. Zmiana = kara ${zl(karaZaZerwanie(s, sp.typ))}. Podpisać umowę z ${zFirma(sp.nazwa, "narz")}?`, dalej); else dalej();
   };
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 8, opacity: aktywna ? 1 : 0.55 }}>

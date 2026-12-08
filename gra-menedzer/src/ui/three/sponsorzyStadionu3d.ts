@@ -94,7 +94,9 @@ function atlasLogo(komorki: { nazwa: string; tlo: string }[]): { tex: THREE.Canv
 class Kwadraty {
   pos: number[] = []; uv: number[] = []; nor: number[] = [];
   /** środek, szerokość, wysokość, obrót wokół Y (normalna = +z po obrocie), pochylenie, UV */
-  dodaj(c: THREE.Vector3, w: number, h: number, rotY: number, uv: [number, number, number, number], pochyl = 0) {
+  dodaj(c: THREE.Vector3, w: number, h: number, rotY: number, uv: [number, number, number, number], pochyl = 0, tyl = true) {
+    // materiał jednostronny: druga strona osobnym prostokątem (napis czytelny z obu stron, nie w lustrze)
+    if (tyl) this.dodaj(c.clone().add(new THREE.Vector3(Math.sin(rotY), 0, Math.cos(rotY)).multiplyScalar(-0.015)), w, h, rotY + Math.PI, uv, -pochyl, false);
     const m = new THREE.Matrix4().makeRotationY(rotY).multiply(new THREE.Matrix4().makeRotationX(pochyl)).setPosition(c);
     const v = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([a, b]) => new THREE.Vector3(a, b, 0).applyMatrix4(m));
     const n = new THREE.Vector3(0, 0, 1).transformDirection(m);
@@ -104,7 +106,7 @@ class Kwadraty {
   mesh(tex: THREE.Texture): THREE.Mesh | null {
     if (!this.pos.length) return null;
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2)); g.setAttribute("normal", new THREE.Float32BufferAttribute(this.nor, 3));
-    return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, side: THREE.DoubleSide }));
+    return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, side: THREE.FrontSide }));
   }
 }
 

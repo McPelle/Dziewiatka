@@ -14,12 +14,14 @@ import { K, st } from "../styl";
 import { M } from "../motyw";
 import { ProfilZawodnika } from "../ProfilZawodnika";
 import { ZakladkaRegulaminy, ZakladkaStroje, ZakladkaSztab } from "./StrojeKadry";
+import { LogoEdycji, logoRozgrywkiR } from "./NaszywkiMeczuR";
 import { PodgladReprezentacji } from "./PodgladReprezentacji";
 import { leniwy } from "../leniwe/leniwy";
 import { HerbKlubuNazwa } from "../HerbKlubuNazwa";
 import { ProfilKadrowicza, WierszKadrowicza, type DaneKadrowicza } from "./WierszKadrowicza";
 import { KartaMeczuR } from "./KartaMeczuR";
 import { imieINazwisko } from "../../engine/odmiana";
+import { dec } from "../format";
 const SwiatReprezentacji = leniwy(() => import("./SwiatReprezentacji").then((m) => m.SwiatReprezentacji)); // generatorSwiataReprezentacji: rozgrywki świata, ranking, archiwum
 
 type Zakladka = "kadry" | "stroje" | "sztab" | "terminarz" | "tabele" | "powolani" | "ranking" | "historia" | "sciezka" | "regulaminy" | "selekcjoner" | "swiat";
@@ -108,7 +110,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
     </View>;
   } else if (zak === "tabele") {
     tresc = <>{rozgKat.filter((r) => r.typ !== "towarzyskie").map((r) => <View key={r.id} style={st.karta}>
-      <View style={[st.wiersz, { gap: 8 }]}><Image source={{ uri: emblematRozgrywek(r.rodzaj) }} style={{ width: 30, height: 35 }} /><View style={{ flex: 1 }}><Naglowek ikona={r.typ === "turniej" ? "🏆" : "📊"} t={r.nazwa} /></View></View>
+      <View style={[st.wiersz, { gap: 8 }]}>{logoRozgrywkiR(s, r) ? <LogoEdycji o={logoRozgrywkiR(s, r)} wys={40} /> : <Image source={{ uri: emblematRozgrywek(r.rodzaj) }} style={{ width: 30, height: 35 }} />}<View style={{ flex: 1 }}><Naglowek ikona={r.typ === "turniej" ? "🏆" : "📊"} t={r.nazwa} /></View></View>
       {r.wynik && <Text style={[st.tekst, { fontSize: 13.5, color: M.akcent, marginBottom: 4 }]}>{r.wynik}</Text>}
       {r.grupy.filter((g) => g.druzyny.includes("Polska")).map((g) => <View key={g.nazwa} style={{ marginBottom: 6 }}>
         <Text style={[st.maly, { fontWeight: "800" }]}>{r.grupy.length > 1 ? `Grupa ${g.nazwa}` : ""}</Text>
@@ -149,13 +151,13 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
     const rMiejsce = sw && sw.miejsce > 0 ? sw.miejsce : st0.ranking.miejsce, rPkt = sw && sw.miejsce > 0 ? sw.pkt : st0.ranking.pkt;
     tresc = <View style={st.karta}>
       <Naglowek ikona="🌍" t="Ranking FIFA — Polska" />
-      <Text style={[st.tytul, { fontSize: 28 }]}>{rMiejsce}. <Text style={st.maly}>miejsce · {rPkt.toFixed(2)} pkt (stan na {dataSlownie(st0.ranking.data)})</Text></Text>
+      <Text style={[st.tytul, { fontSize: 28 }]}>{rMiejsce}. <Text style={st.maly}>miejsce · {dec(rPkt, 2)} pkt (stan na {dataSlownie(st0.ranking.data)})</Text></Text>
       <View style={[st.wiersz, { alignItems: "flex-end", height: 90, gap: 4, marginTop: 10 }]}>
         {h.slice(-16).map((x, i) => <View key={i} style={{ flex: 1, alignItems: "center" }}>
           <View style={{ width: "70%", height: Math.max(6, 84 - x.miejsce * 1.2), backgroundColor: M.akcent, opacity: 0.35 + 0.65 * ((i + 1) / Math.min(16, h.length)), borderRadius: 3 }} />
         </View>)}
       </View>
-      {h.slice(-8).reverse().map((x, i) => <Text key={i} style={[st.maly, { fontSize: 12.5 }]}>{dataSlownie(x.data)}: {x.miejsce}. ({x.pkt.toFixed(2)} pkt)</Text>)}
+      {h.slice(-8).reverse().map((x, i) => <Text key={i} style={[st.maly, { fontSize: 12.5 }]}>{dataSlownie(x.data)}: {x.miejsce}. ({dec(x.pkt, 2)} pkt)</Text>)}
       <Text style={[st.maly, { fontSize: 11.5, marginTop: 6 }]}>Formuła SUM (FIFA, od 2018): P = P₀ + I·(W − We). Waga meczu: towarzyski 10, Liga Narodów 15, eliminacje i baraże 25, EURO 35/40, mistrzostwa świata 50/60.</Text>
     </View>;
   } else if (zak === "historia") {

@@ -6,6 +6,8 @@
 import { useState, type ReactNode } from "react";
 import { Platform, Alert, Pressable, Text, View } from "react-native";
 import { KOL, ODST, PROM, TYP, DOTYK, Okno, Przycisk, Odznaka, akcentA } from "../ds";
+import { maRezerwy, przelaczZgloszenie, przesunDoRezerw, stanKadryLim, PREFIKS_ZGLOSZENIA } from "../../engine/kadryLimity";
+import { wycenaTransferowa } from "../../engine/rynekTransferowy/wycena";
 import { Herb } from "../Herb";
 import { zl } from "../format";
 import { potwierdz } from "../okna";
@@ -15,7 +17,8 @@ import { przelaczWypozyczenie } from "../../engine/rynekGracza";
 import { przyjmijOferteRynku, profilAgenta } from "../../engine/generatorRynku";
 import { latDoKonca, oknoOtwarte, sugerowanaCenaSprzedazy, wykupKlauzula } from "../../engine/sezon";
 import { dataKontraktu, wartosc } from "../../engine/swiat";
-import { bierOsoby, imieINazwisko, narzOsoby } from "../../engine/odmiana";
+import { bierOsoby, dopKlubu, imieINazwisko, narzOsoby, zKlubu } from "../../engine/odmiana";
+import { odm } from "../../engine/losuj";
 import {
   bilansWymiany, chetniNaZawodnika, klubyDoWypozyczenia, naListeTransferowa, odrzucPropozycje, OPIS_WARUNKU, prawoGracza, przyjmijKontre,
   rozwiazZaPorozumieniem, stanRynkuTr, warunkiRozwiazania, wykonajOdkup, zakonczWypozyczenieTeraz, zaproponujSprzedaz, zaproponujWymiane,
@@ -106,11 +109,13 @@ export function AkcjeTransferowe({ s, z, odswiez, onClose }: { s: StanGry; z: Za
   if (z.klubId) statusy.push([`do ${dataKontraktu(z.kontraktDo)}`, latDoKonca(s, z) <= 0 ? KOL.blad : latDoKonca(s, z) === 1 ? KOL.ostrzezenie : KOL.tekst2]);
   else statusy.push(["wolny zawodnik", KOL.sukces]);
   statusy.push([`wartość ~${zl(zaokr(wartosc(z)))}`, KOL.tekst2]);
+  if (z.klubId && z.kontraktTyp !== "amator") statusy.push([`realna kwota ~${zl(zaokr(wycenaTransferowa(s, z)))}`, KOL.tekst2]); // rynekTransferowy/wycena
+  if ((s.niedostepni[z.id] ?? "").startsWith(PREFIKS_ZGLOSZENIA)) statusy.push(["poza listą zgłoszeń", KOL.ostrzezenie]);
   if (z.agent) statusy.push([`agent ${profilAgenta(z.agent).agencja}`, KOL.info]);
   if ((z.wystawiony ?? 0) > 0) statusy.push([`lista: ${zl(z.wystawiony!)}`, KOL.akcent]);
   if (z.wystawionyWyp) statusy.push(["lista wypożyczeń", KOL.info]);
   if (z.klauzula) statusy.push([`odstępne ${zl(z.klauzula)}`, KOL.ostrzezenie]);
-  if (z.macierzysty) statusy.push([`wypożyczony z ${s.kluby[z.macierzysty]?.nazwa ?? "?"}`, KOL.info]);
+  if (z.macierzysty) statusy.push([`wypożyczony ${zKlubu(s.kluby[z.macierzysty]?.nazwa ?? "?")}`, KOL.info]);
   if (z.wykup) statusy.push([`${z.wykup.obowiazek ? "obowiązek" : "opcja"} wykupu ${zl(z.wykup.kwota)}`, KOL.akcent]);
   if (z.przyszlyKlub) statusy.push([`umowa wstępna: ${s.kluby[z.przyszlyKlub.klubId]?.nazwa ?? "?"}`, KOL.ostrzezenie]);
 
@@ -118,7 +123,7 @@ export function AkcjeTransferowe({ s, z, odswiez, onClose }: { s: StanGry; z: Za
     <View style={{ marginTop: ODST.m, padding: ODST.m, borderRadius: PROM.l, borderWidth: 1, borderColor: akcentA(0.35), backgroundColor: "rgba(255,255,255,0.035)" }}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: ODST.s }}>
         <Text style={[TYP.etykieta, { color: KOL.akcent }]} numberOfLines={1}>Transfery i kontrakt</Text>
-        <Odznaka tekst={okno.otwarte ? (okno.ostatniDzien ? "ostatni dzień okna" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${okno.dniDoKonca} dni` : ""}`) : "okno zamknięte"} kolor={okno.otwarte ? (okno.ostatniTydzien ? KOL.ostrzezenie : KOL.sukces) : KOL.tekst3} puls={okno.ostatniTydzien} />
+        <Odznaka tekst={okno.otwarte ? (okno.ostatniDzien ? "ostatni dzień okna" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${odm(okno.dniDoKonca, "dzień", "dni", "dni")}` : ""}`) : "okno zamknięte"} kolor={okno.otwarte ? (okno.ostatniTydzien ? KOL.ostrzezenie : KOL.sukces) : KOL.tekst3} puls={okno.ostatniTydzien} />
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: ODST.xs, marginTop: ODST.s }}>
         {statusy.map(([t, k]) => <Text key={t} style={[TYP.mikro, { color: k, paddingHorizontal: ODST.s, paddingVertical: 3, borderRadius: PROM.pelny, borderWidth: 1, borderColor: KOL.linia }]}>{t}</Text>)}
@@ -143,12 +148,15 @@ export function AkcjeTransferowe({ s, z, odswiez, onClose }: { s: StanGry; z: Za
           <Akcja t="Wymiana" ikona="🔄" onPress={() => setArk("wymiana")} podpis="za zawodnika" />
           <Akcja t="Przedłuż" ikona="✍️" onPress={() => { const b = zlozPrzedluzenie(s, z.id); odswiez(); komunikat(b ?? `📞 Rozpoczęto rozmowy o nowym kontrakcie z ${narzOsoby(z)}${z.agent ? ` (agent: ${z.agent})` : ""}. Oczekiwania jutro — Transfery → Negocjacje.`); }} podpis={latDoKonca(s, z) <= 1 ? "kontrakt się kończy" : "nowa umowa"} />
           <Akcja t="Rozwiąż" ikona="✂️" wariant="niebezpieczny" onPress={() => setArk("rozwiaz")} podpis="umowę" />
+          {/* kadryLimity: lista zgłoszeń do rozgrywek */}
+          <Akcja t={stanKadryLim(s).wyc.includes(z.id) ? "Zgłoś do gry" : "Wycofaj zgłoszenie"} ikona={stanKadryLim(s).wyc.includes(z.id) ? "📝" : "🚫"} onPress={() => { komunikat(przelaczZgloszenie(s, z.id)); odswiez(); }} podpis="lista do rozgrywek" />
+          {maRezerwy(s) && <Akcja t="Do rezerw" ikona="⬇️" onPress={() => potwierdz(`Przesunąć ${imieINazwisko(z)} do drugiego zespołu? Zwolni miejsce w kadrze pierwszej drużyny.`, () => { const b = przesunDoRezerw(s, z.id); odswiez(); komunikat(b ?? `${imieINazwisko(z)} przesunięty do rezerw.`); if (!b) onClose(); }, "Przesuń")} podpis="zwolni miejsce w kadrze" />}
         </Przyciski>
       )}
       {wypozyczonyDoMnie && (
         <Przyciski>
           {z.wykup && <Akcja t={z.wykup.obowiazek ? "Wykup teraz" : "Opcja wykupu"} ikona="🔁" wariant="glowny" podpis={zl(z.wykup.kwota)} onPress={() => { const b = wykupZWypozyczenia(s, z.id); odswiez(); komunikat(b ?? `Wykupiony: ${imieINazwisko(z)} zostaje na stałe.`); }} />}
-          <Akcja t="Zakończ wypożyczenie" ikona="↩" onPress={() => potwierdz(`Oddać ${imieINazwisko(z)} wcześniej do ${s.kluby[z.macierzysty!]?.nazwa ?? "klubu macierzystego"}?`, () => { const b = zakonczWypozyczenieTeraz(s, z.id); odswiez(); if (b) komunikat(b); else onClose(); }, "Oddaj")} />
+          <Akcja t="Zakończ wypożyczenie" ikona="↩" onPress={() => potwierdz(`Oddać ${imieINazwisko(z)} wcześniej do ${s.kluby[z.macierzysty!] ? dopKlubu(s.kluby[z.macierzysty!].nazwa) : "klubu macierzystego"}?`, () => { const b = zakonczWypozyczenieTeraz(s, z.id); odswiez(); if (b) komunikat(b); else onClose(); }, "Oddaj")} />
         </Przyciski>
       )}
       {mojNaWypozyczeniu && (
@@ -194,7 +202,7 @@ function ArkuszSprzedazy({ s, z, onZamknij, wynik }: { s: StanGry; z: Zawodnik; 
   const kwOdkupu = zaokr(Math.max(kwota, wartosc(z)) * 1.8);
   return (
     <Okno widoczny onZamknij={onZamknij} nadtytul="Sprzedaż" tytul={imieINazwisko(z)}
-      stopka={<Przycisk tekst={wyb ? `Zaproponuj ${s.kluby[wyb]?.nazwa ?? ""}` : "Brak chętnych"} ikona="📨" wylaczony={!wyb || !oknoOtwarte(s)} onPress={() => wynik(zaproponujSprzedaz(s, z.id, wyb!, kwota, { ods, raty, odkup: odkup ? kwOdkupu : undefined, pierwokup }), `📨 Propozycja wysłana do ${s.kluby[wyb!]?.nazwa}. Odpowiedź w ciągu 1–2 dni${stanOkna(s).ostatniDzien ? " (ostatni dzień okna — dziś)" : ""}.`)} />}>
+      stopka={<Przycisk tekst={wyb ? `Oferta do ${dopKlubu(s.kluby[wyb]?.nazwa ?? "")}` : "Brak chętnych"} ikona="📨" wylaczony={!wyb || !oknoOtwarte(s)} onPress={() => wynik(zaproponujSprzedaz(s, z.id, wyb!, kwota, { ods, raty, odkup: odkup ? kwOdkupu : undefined, pierwokup }), `📨 Propozycja wysłana do ${s.kluby[wyb!]?.nazwa}. Odpowiedź w ciągu 1–2 dni${stanOkna(s).ostatniDzien ? " (ostatni dzień okna — dziś)" : ""}.`)} />}>
       {oferty.length > 0 && <>
         <Etykieta t="Oferty, które już są" />
         {oferty.map(({ o, i }) => (
@@ -236,10 +244,10 @@ function ArkuszWypozyczenia({ s, z, doSiebie, onZamknij, wynik }: { s: StanGry; 
   const w: WarunkiWypozyczenia = { proc, oplata, ...(wykup !== "brak" ? { wykup: kwWykupu, obowiazek: wykup === "obowiazek", ...(wykup === "obowiazek" && warunek !== "bez" ? { warunek } : {}) } : {}), ...(gra ? { gra: { proc: gra, kara } } : {}) };
   const pensjaTy = Math.round(z.pensja * (doSiebie ? proc : 100 - proc) / 100);
   const wyslij = () => doSiebie
-    ? wynik(zaproponujWypozyczenieDoSiebie(s, z.id, w), `📨 Propozycja wypożyczenia wysłana do ${s.kluby[z.klubId!]?.nazwa}. Odpowiedź w ciągu 1–2 dni.`)
-    : wynik(zaproponujWypozyczenie(s, z.id, wyb!, w), `📨 Propozycja wypożyczenia wysłana do ${s.kluby[wyb!]?.nazwa}. Odpowiedź w ciągu 1–2 dni.`);
+    ? wynik(zaproponujWypozyczenieDoSiebie(s, z.id, w), `📨 Propozycja wypożyczenia wysłana do ${dopKlubu(s.kluby[z.klubId!]?.nazwa ?? "")}. Odpowiedź w ciągu 1–2 dni.`)
+    : wynik(zaproponujWypozyczenie(s, z.id, wyb!, w), `📨 Propozycja wypożyczenia wysłana do ${dopKlubu(s.kluby[wyb!]?.nazwa ?? "")}. Odpowiedź w ciągu 1–2 dni.`);
   return (
-    <Okno widoczny onZamknij={onZamknij} nadtytul={doSiebie ? `Wypożyczenie z ${s.kluby[z.klubId!]?.nazwa ?? ""}` : "Wypożyczenie do innego klubu"} tytul={imieINazwisko(z)}
+    <Okno widoczny onZamknij={onZamknij} nadtytul={doSiebie ? `Wypożyczenie ${zKlubu(s.kluby[z.klubId!]?.nazwa ?? "")}` : "Wypożyczenie do innego klubu"} tytul={imieINazwisko(z)}
       stopka={<Przycisk tekst="Zaproponuj wypożyczenie" ikona="📨" wylaczony={(!doSiebie && !wyb) || !oknoOtwarte(s)} onPress={wyslij} />}>
       <Text style={[TYP.maly, { color: KOL.tekst2 }]}>Do końca sezonu (wraca po rozgrywkach). {doSiebie ? "Klub macierzysty dopłaca resztę pensji." : "Ty dopłacasz to, czego nie pokryje klub wypożyczający."}</Text>
       {!doSiebie && <>

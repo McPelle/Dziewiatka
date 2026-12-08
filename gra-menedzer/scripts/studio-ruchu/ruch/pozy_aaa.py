@@ -29,17 +29,17 @@ def wslizg_bok(T):
         (0.24, dict(pz=-0.55, ppitch=-22, proll=14, s_pitch=14, s_roll=-6, py=-0.10,
                     L_w=1, L_bx=0.26, L_by=0.16, L_bz=-0.46, L_pitch=40, L_kp=30,
                     R_w=1, R_bx=-0.22, R_by=-0.42, R_bz=-0.70, R_pitch=-20, R_yaw=-30, R_kpe=10,
-                    L_ik=1, L_hx=0.42, L_hy=0.05, L_hz=0.30, L_ex=1.0, L_ez=0.2, R_abd=-25, R_sw=-25, R_el=35, h_pitch=26, stab=0.4)),
-        (0.36, dict(pz=-0.84, ppitch=-44, proll=22, s_pitch=24, s_roll=-10, py=-0.18,
+                    L_abd=10, L_sw=-25, L_el=30, R_abd=-25, R_sw=-25, R_el=35, h_pitch=26, stab=0.4)),
+        (0.36, dict(pz=-0.74, ppitch=-42, proll=16, s_pitch=24, s_roll=-10, py=-0.18,
                     L_bx=0.30, L_by=0.18, L_bz=-0.42, R_bx=-0.32, R_by=-0.36, R_bz=-0.82, R_pitch=-28, R_yaw=-45,
-                    L_hx=0.46, L_hy=0.12, L_hz=0.05, R_abd=-40, R_sw=-20, R_el=25, h_pitch=34)),   # kontakt: stopa przy piłce
-        (0.56, dict(pz=-0.86, ppitch=-48, proll=20, s_pitch=26, py=-0.30, R_bx=-0.20, R_by=-0.30, R_bz=-0.86, R_yaw=-25,
-                    L_hy=0.18, L_hz=0.04, R_abd=-10, R_sw=-10, h_pitch=30)),                           # ślizg
+                    L_abd=-5, L_sw=-10, L_el=18, R_abd=-40, R_sw=-20, R_el=25, h_pitch=34)),   # kontakt: stopa przy piłce
+        (0.56, dict(pz=-0.76, ppitch=-46, proll=15, s_pitch=26, py=-0.30, R_bx=-0.20, R_by=-0.30, R_bz=-0.86, R_yaw=-25,
+                    L_abd=-8, L_sw=5, L_el=15, R_abd=-10, R_sw=-10, h_pitch=30)),                           # ślizg
         (0.70, dict(pz=-0.72, ppitch=-14, proll=10, s_pitch=32, s_roll=0, py=-0.32,
                     L_bx=0.18, L_by=0.30, L_bz=-0.40, L_pitch=55, R_bx=-0.18, R_by=-0.05, R_bz=-0.58, R_pitch=10, R_yaw=-6, R_kpe=40,
-                    L_hx=0.36, L_hy=-0.05, L_hz=0.06, R_abd=20, R_sw=-30, R_el=60, h_pitch=16)),          # podwinięcie, podpór
+                    L_abd=5, L_sw=10, L_el=20, R_abd=20, R_sw=-30, R_el=60, h_pitch=16)),          # podwinięcie, podpór
         (0.84, dict(pz=-0.34, ppitch=22, proll=0, s_pitch=14, py=-0.34, L_w=0, R_w=0, L_gx=0.20, L_gy=0.0, L_pitch=34, L_lift=0,
-                    R_gx=-0.16, R_gy=-0.44, R_pitch=0, R_lift=0, R_yaw=-6, R_kpe=0, L_ik=0, L_abd=30, L_sw=10, L_el=40, R_abd=35, R_sw=-20, R_el=40, h_pitch=8, stab=0.8)),
+                    R_gx=-0.16, R_gy=-0.44, R_pitch=0, R_lift=0, R_yaw=-6, R_kpe=0, L_abd=30, L_sw=10, L_el=40, R_abd=35, R_sw=-20, R_el=40, h_pitch=8, stab=0.8)),
         (1.00, koniec(py=-0.36, pz=-0.06, ppitch=10, L_gy=-0.10, R_gy=-0.44, L_sw=20, R_sw=-20, L_el=60, R_el=60, h_pitch=6)),
     ]
     return pozy
@@ -52,13 +52,13 @@ def wslizg_blok(T):
         (0.14, dict(pz=-0.22, ppitch=0, L_gy=-0.26, L_lift=0, L_pitch=-10, R_w=0.5, R_bx=-0.08, R_by=-0.35, R_bz=-0.62, h_pitch=16, stab=0.6, L_sw=0, R_sw=0)),
         (0.28, dict(pz=-0.62, ppitch=-34, s_pitch=16, py=-0.12, L_w=1, R_w=1, L_bx=0.08, R_bx=-0.08, L_by=-0.40, R_by=-0.42, L_bz=-0.72, R_bz=-0.74,
                     L_pitch=-15, R_pitch=-15, L_abd=40, R_abd=40, L_sw=30, R_sw=30, L_el=30, R_el=30, h_pitch=28, stab=0.3)),
-        (0.42, dict(pz=-0.86, ppitch=-58, s_pitch=26, py=-0.22, L_by=-0.36, R_by=-0.36, L_bz=-0.84, R_bz=-0.84, L_bx=0.07, R_bx=-0.07,
+        (0.42, dict(pz=-0.82, ppitch=-58, s_pitch=26, py=-0.22, L_by=-0.36, R_by=-0.36, L_bz=-0.84, R_bz=-0.84, L_bx=0.07, R_bx=-0.07,
                     L_abd=46, R_abd=46, L_sw=40, R_sw=40, L_el=20, R_el=20, h_pitch=36)),                # blok: nogi złączone
-        (0.62, dict(pz=-0.87, ppitch=-62, py=-0.34, L_bz=-0.86, R_bz=-0.86, h_pitch=32)),
+        (0.62, dict(pz=-0.83, ppitch=-62, py=-0.34, L_bz=-0.86, R_bz=-0.86, h_pitch=32)),
         (0.76, dict(pz=-0.70, ppitch=-18, s_pitch=34, py=-0.36, L_by=0.28, L_bz=-0.42, L_pitch=55, L_bx=0.16, R_by=-0.10, R_bz=-0.60, R_kpe=40,
-                    L_ik=1, L_hx=0.38, L_hy=-0.10, L_hz=0.05, L_ex=1.0, L_ez=0.2, h_pitch=14)),
+                    L_abd=8, L_sw=15, L_el=20, h_pitch=14)),
         (0.88, dict(pz=-0.32, ppitch=22, s_pitch=12, py=-0.38, L_w=0, R_w=0, L_gx=0.18, L_gy=0.0, L_pitch=30, R_gx=-0.16, R_gy=-0.42, R_pitch=0, R_kpe=0,
-                    L_ik=0, L_abd=30, R_abd=30, L_sw=0, R_sw=0, L_el=40, R_el=40, h_pitch=8, stab=0.8)),
+                    L_abd=30, R_abd=30, L_sw=0, R_sw=0, L_el=40, R_el=40, h_pitch=8, stab=0.8)),
         (1.00, koniec(py=-0.40, pz=-0.06, ppitch=8, L_gy=-0.10, R_gy=-0.44, h_pitch=6)),
     ]
     return pozy
@@ -71,10 +71,10 @@ def radosc_slizg_kolana(T):
         (0.00, dict(BIEG, ppitch=14)),
         (0.10, dict(pz=-0.22, ppitch=8, L_gy=-0.16, L_lift=0, L_pitch=10, R_w=0.7, R_bx=-0.15, R_by=0.32, R_bz=-0.50, R_pitch=60, h_pitch=0, stab=0.5)),
         (0.20, dict(kolana, pz=-0.50, ppitch=-4, s_pitch=-8, py=-0.10, L_abd=-30, R_abd=-30, L_sw=-10, R_sw=-10, L_el=20, R_el=20, h_pitch=-10)),
-        (0.36, dict(pz=-0.51, ppitch=-6, s_pitch=-26, py=-0.24, L_abd=-95, R_abd=-95, L_sw=-25, R_sw=-25, L_el=12, R_el=12, L_piesc=1, R_piesc=1, h_pitch=-30, stab=0.0)),
-        (0.60, dict(s_pitch=-32, py=-0.30, L_abd=-120, R_abd=-120, L_sw=-20, R_sw=-20, h_pitch=-40)),
-        (0.80, dict(s_pitch=-30, L_abd=-145, R_abd=-145, L_sw=-8, R_sw=-8, L_el=8, R_el=8, h_pitch=-38)),
-        (1.00, dict(s_pitch=-28, L_abd=-150, R_abd=-150, h_pitch=-36)),
+        (0.36, dict(pz=-0.51, ppitch=-6, s_pitch=-16, py=-0.24, L_abd=-95, R_abd=-95, L_sw=-25, R_sw=-25, L_el=12, R_el=12, L_piesc=1, R_piesc=1, h_pitch=-18, stab=0.0)),
+        (0.60, dict(s_pitch=-20, py=-0.30, L_abd=-115, R_abd=-115, L_sw=-22, R_sw=-22, h_pitch=-24)),
+        (0.80, dict(s_pitch=-18, L_abd=-125, R_abd=-125, L_sw=-12, R_sw=-12, L_el=10, R_el=10, h_pitch=-22)),
+        (1.00, dict(s_pitch=-16, L_abd=-128, R_abd=-128, h_pitch=-20)),
     ]
 
 
@@ -99,9 +99,9 @@ def bramkarz_noga(T):
     return [
         (0.00, dict(GOTOWY)),
         (0.16, dict(pz=-0.26, px=-0.04, proll=-6, R_kp=-24, L_pitch=0, stab=0.6)),
-        (0.34, dict(pz=-0.46, px=0.06, proll=-18, s_roll=10, pyaw=8, L_gx=0.92, L_gy=-0.24, L_yaw=78, L_roll=-30, L_pitch=-12, L_kp=0,
+        (0.34, dict(pz=-0.50, px=0.06, proll=-18, s_roll=10, pyaw=8, L_gx=1.05, L_gy=-0.24, L_yaw=78, L_roll=-30, L_pitch=-12, L_kp=0,
                     R_gx=-0.20, R_gy=-0.12, R_pitch=30, R_kp=-40, L_abd=10, L_sw=-30, L_el=10, R_abd=-10, R_sw=-20, R_el=40, h_pitch=20, h_yaw=18)),   # kontakt
-        (0.54, dict(pz=-0.50, px=0.10, L_gx=1.02, L_gy=-0.22, proll=-20)),
+        (0.54, dict(pz=-0.54, px=0.10, L_gx=1.12, L_gy=-0.22, proll=-20)),
         (0.74, dict(pz=-0.30, px=0.08, proll=-6, s_roll=0, pyaw=0, L_gx=0.42, L_gy=-0.18, L_yaw=12, L_roll=0, L_pitch=6, R_gx=-0.20, R_gy=-0.15,
                     R_pitch=8, R_kp=-14, L_abd=30, R_abd=30, L_sw=-48, R_sw=-48, L_el=55, R_el=55, h_yaw=0, h_pitch=0, stab=0.8)),
         (1.00, dict(GOTOWY, px=0.10)),

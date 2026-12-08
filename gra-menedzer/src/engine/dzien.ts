@@ -25,9 +25,9 @@ import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, poniedzialekTygodni
 import { moznaPuchar, rundaPucharu, rundaPucharuAI } from "./puchar";
 import { generujKonferencje } from "./sezon";
 import "./silnikSymulacja"; // rejestracja meczów tła modelem meczu na żywo (hak w sezon.ts)
-import { ileKolejek, kontekstTreningu, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke } from "./sezon";
+import { ileKolejek, kontekstTreningu, przygotujBarazeGracza, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke } from "./sezon";
 import { ETYKIETA_ATRYB } from "./atrybuty";
-import { dataOkresu, dzienOkresu, nazwaDnia, rozpocznijOkres } from "./okres";
+import { dataOkresu, dniRazem, dzienOkresu, nazwaDnia, rozpocznijOkres } from "./okres";
 import { czekaNaCiebie, przetworzNegocjacje } from "./transfery";
 import { dzienRynku } from "./generatorRynku"; // generator rynku: licytacje, plotki, zagranica, bonusy (bez spamu)
 import { meczPucharuGracza } from "./puchar";
@@ -276,32 +276,51 @@ function poMeczuLigowym(s: StanGry, d: Dzien) {
 export function wyrownajKalendarzPoZmianieKlubu(s: StanGry, nrPrzed: number): void {
   s.tydzienPrzerwy = 0; s.przerwaPoZmianieKlubu = undefined; s.dzien = 0;
   const liga = () => s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1]?.nazwa ?? "liga";
-  for (let g = 0; g < 4; g++) {
-    if (s.koniecSezonu || s.zwolniony) return;
-    if (s.okres) { // asystent zagrał ostatni mecz rundy jesiennej — przerwa zimowa trwa już od dnia po nim: urlop krótszy, bez cofania
-      const o = s.okres; let luka = nrPrzed - nrDnia(dataOkresu(s));
+  const zagrane: number[] = []; let ostatniMecz: Date | null = null;
+  // ligi o różnej długości (np. 34 i 30 kolejek) rozjeżdżają się w kalendarzu o kilka tygodni — tyle kolejek nadrabia asystent
+  for (let g = 0; g < 60 && !s.koniecSezonu && !s.zwolniony; g++) {
+    if (s.okres) {
+      const o = s.okres;
+      if (nrDnia(new Date(o.start)) + dniRazem(o) <= nrPrzed) { s.okres = undefined; s.dzien = 0; continue; } // przerwa zimowa nowego klubu już minęła
+      // przerwa zimowa trwa — od dnia przejęcia: urlop krótszy, przygotowania min. tydzień, bez cofania kalendarza
+      let luka = nrPrzed - nrDnia(dataOkresu(s));
       if (luka > 0) { const st = new Date(o.start); st.setDate(st.getDate() + luka); o.start = st.toISOString();
         const zU = Math.min(luka, Math.max(0, o.dniUrlopu - o.dzien)); o.dniUrlopu -= zU; luka -= zU;
         o.dniPrzygotowan = Math.max(7, o.dniPrzygotowan - luka); }
-      return;
+      break;
+    }
+    if (s.kolejka >= ileKolejek(s)) { // krótszy terminarz ligi nowego klubu: jej sezon już się skończył
+      s.koniecSezonu = true;
+      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏁 ${liga()} rozegrała już wszystkie kolejki tego sezonu — z nowym klubem zaczynasz od przygotowań do następnego.` });
+      przygotujBarazeGracza(s);
+      break;
     }
     s.dzien = 0;
     const roz = nrPrzed - nrDnia(dataGry(s)); // dni od poniedziałku tygodnia kolejki (z ew. tygodniami przerwy) do „dziś”
+    if (roz < 0 && -roz > 21 && !s.tydzienPrzerwy && s.kolejka >= Math.ceil(ileKolejek(s) / 2) && s.zimaSezon !== s.sezon) {
+      // liga nowego klubu jest już po przerwie zimowej w swoim terminarzu, a Ty jeszcze nie — przerwa zimowa z nowym klubem od dziś
+      // do tygodnia jego najbliższej kolejki (urlop + przygotowania, min. 2 tygodnie przygotowań), zamiast kilkunastu „pustych” tygodni
+      s.zimaSezon = s.sezon; rozpocznijOkres(s, "zima");
+      const okr = s.okres as import("./okres").Okres | undefined; // rozpocznijOkres ustawia okres — TS zawęża s.okres do never
+      if (okr) { const o = okr, st = new Date(dataGry(s)); st.setDate(st.getDate() + roz); o.start = st.toISOString(); o.dzien = 0;
+        o.dniPrzygotowan = Math.min(Math.max(14, o.dniPrzygotowan), -roz); o.dniUrlopu = -roz - o.dniPrzygotowan; s.dzien = 0; }
+      break;
+    }
     if (roz < 0) { // liga nowego klubu gra tę kolejkę później — tygodnie treningowe, bez meczu ligowego
       const t = Math.ceil(-roz / 7); s.tydzienPrzerwy = (s.tydzienPrzerwy ?? 0) + t; s.przerwaPoZmianieKlubu = true; s.dzien = roz + 7 * t;
       const kol = new Date(dzisiaj(s).data); kol.setDate(kol.getDate() + 7 * s.tydzienPrzerwy - s.dzien);
       s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `📅 ${liga()} gra ${s.kolejka + 1}. kolejkę dopiero w tygodniu od ${fmtData(kol)} — do tego czasu poznajesz drużynę na treningach.` });
-      return;
+      break;
     }
     const dm = s.tydzienPrzerwy ? 99 : dzienMeczu(s);
-    if (roz <= Math.min(6, dm)) { s.dzien = roz; return; }
+    if (roz <= Math.min(6, dm)) { s.dzien = roz; break; }
     if (s.tydzienPrzerwy) { s.tydzienPrzerwy--; continue; } // tydzień przerwy reprezentacyjnej już minął
     // mecz nowej drużyny w tej kolejce był w jej terminarzu przed dniem przejęcia — prowadzi go asystent
-    s.dzien = dm; const d = dzisiaj(s); const nr = s.kolejka;
+    s.dzien = dm; const d = dzisiaj(s); zagrane.push(s.kolejka + 1); ostatniMecz = d.data;
     zagrajKolejke(s); s.meczLive = undefined;
-    s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `📅 ${liga()}: ${nr + 1}. kolejka odbyła się ${fmtData(d.data)}, jeszcze przed Twoim przyjściem — drużynę poprowadził asystent (wynik w wiadomościach i tabeli). Prowadzisz zespół od następnej kolejki.` });
     poMeczuLigowym(s, d);
   }
+  if (zagrane.length && ostatniMecz) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `📅 ${liga()}: ${zagrane.length > 1 ? `kolejki ${zagrane[0]}–${zagrane[zagrane.length - 1]} odbyły się` : `${zagrane[0]}. kolejka odbyła się`} (ostatnia ${fmtData(ostatniMecz)}) jeszcze przed Twoim przyjściem — drużynę prowadził asystent; wyniki w wiadomościach i tabeli. Ty prowadzisz zespół od następnej kolejki.` });
 }
 ustawHakKalendarzaZmianyKlubu(wyrownajKalendarzPoZmianieKlubu);
 

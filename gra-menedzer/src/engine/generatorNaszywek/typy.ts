@@ -58,7 +58,8 @@ export type Emblemat =
   | { typ: "tekst"; tekst: string; tlo: string; kolor: string } // naszywka tekstowa (np. RESPECT, rocznica, 11 listopada)
   /** własna odznaka rozgrywek (oryginalny wzór gry): rok turnieju, liczba (gwiazdki / triumfy), wariant obrońcy / honorowy,
    *  podpis (skrót ZPN, skrót rozgrywek kontynentalnych), konf (kolory konfederacji) */
-  | { typ: "odznaka"; wzor: WzorOdznaki; rok?: number; liczba?: number; wariant?: "obronca" | "honor"; podpis?: string; konf?: string };
+  | { typ: "odznaka"; wzor: WzorOdznaki; rok?: number; liczba?: number; wariant?: "obronca" | "honor"; podpis?: string; konf?: string;
+      /** reprezentacje: klucz katalogu, gospodarze i kategoria edycji (engine/naszywkiReprezentacji) */ klucz?: string; gosp?: string[]; kat?: string };
 
 /** Miejsce na koszulce (perspektywa zawodnika: prawy rękaw = prawa ręka zawodnika). */
 export type MiejsceNaszywki =

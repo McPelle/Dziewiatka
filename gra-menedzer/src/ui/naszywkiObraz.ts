@@ -14,6 +14,7 @@ import { jasnyKolor, kontrastLogo, PLAKIETKA_ZAPAS } from "./kontrastLogo";
 import { nadrukiDruzyny, rejestrujNadruki, sliniakMeczu, type NadrukiDruzyny, type SliniakMeczu } from "../engine/kompletMeczowy";
 import { kolorEmblematu, uriNaszywkiLigi, uriSliniakaBetclic } from "./naszywkiWektorowe";
 import { uriZnakuOficjalnego, znakOficjalnySponsora } from "./odznakiOficjalne";
+import { obrazNaszywkiReprezentacji } from "../engine/naszywkiReprezentacji";
 
 /** Znak prawdziwego sponsora tytularnego (śliniak Betclic 1./2./3. Ligi) — wektor z polem znaku, bez zmian w logotypie. */
 const jestBetclic = (e: Emblemat) => e.typ === "sponsor" && /^betclic$/i.test(e.nazwa.trim());
@@ -30,6 +31,7 @@ export function skrotLigi(n: string): string {
 
 /** Obraz emblematu (uri + proporcja) albo null. */
 export function obrazEmblematu(e: Emblemat): { uri: string; prop: number; /** znak z własnym polem (naszywka = cały kształt znaku) */ pole?: boolean } | null {
+  const nr = obrazNaszywkiReprezentacji(e); if (nr) return { uri: nr.uri, prop: nr.prop, pole: true }; // reprezentacje: wszystkie rozgrywki świata, edycje, kampanie (wektor, bez tła)
   if (e.typ === "tekst") return uriNaszywkiTekstowej(e.tekst, e.tlo, e.kolor);
   if (jestBetclic(e)) return { ...uriSliniakaBetclic(), pole: true }; // czerwony prostokąt z białym znakiem (oryginał, bez zmian)
   if (e.typ === "sponsor") { const o = znakOficjalnySponsora(e.nazwa); if (o) return { ...o, pole: true }; return { uri: uriLogo(e.nazwa, { uklad: "poziomy" }), prop: 2.6 }; }

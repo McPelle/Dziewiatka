@@ -16,6 +16,7 @@ import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { ZasadyLigi } from "./ZasadyLigi";
 import { CeremoniaMistrza } from "./CeremoniaMistrza";
+import { statyKlubowe } from "../engine/statyKlubowe";
 
 /** Szerokości kolumn tabeli — wspólne dla nagłówka i wierszy (herb 22 px + odstęp 6). */
 const KOL = { nr: 30, herb: 28, ovr: 30, liczba: 24, br: 42, pkt: 30, rb: 34, forma: 56 };
@@ -41,7 +42,7 @@ export function Tabela({ s }: { s: StanGry }) {
   const zawodnicyLigi = (): Zawodnik[] =>
     liga.kluby.flatMap((kid) => s.kluby[kid].zawodnicy.map((id) => s.zawodnicy[id]));
   const ranking = (klucz: "gole" | "asysty" | "czysteKonta") =>
-    zawodnicyLigi().filter((z) => z[klucz] > 0).sort((a, b) => b[klucz] - a[klucz] || b.mecze - a.mecze).slice(0, 20);
+    zawodnicyLigi().filter((z) => statyKlubowe(s, z)[klucz] > 0).sort((a, b) => statyKlubowe(s, b)[klucz] - statyKlubowe(s, a)[klucz] || statyKlubowe(s, b).mecze - statyKlubowe(s, a).mecze).slice(0, 20); // tylko dorobek w barwach klubu z tej ligi (audyt 2026 r6)
 
   return (
     <View style={st.ekran}>
@@ -196,7 +197,7 @@ export function Tabela({ s }: { s: StanGry }) {
                     </View>
                   </View>
                   <Text style={{ color: M.akcent, fontSize: 18, fontWeight: "900", width: 36, textAlign: "right" }}>
-                    {widok === "strzelcy" ? z.gole : widok === "asysty" ? z.asysty : z.czysteKonta}
+                    {statyKlubowe(s, z)[widok === "strzelcy" ? "gole" : widok === "asysty" ? "asysty" : "czysteKonta"]}
                   </Text>
                 </Pressable>
               ));

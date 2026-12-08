@@ -29,8 +29,19 @@ function py(args, opts = {}) {
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
+/** Brak .blend z rigiem (np. wyczyszczony katalog roboczy): odtworzenie z modelu piłkarza w grze (rig_z_gry.py, w kolejce buildów). */
+function odtworzRig() {
+  if (process.env.SILNIK_BAZA) { console.error("Brak pliku bazowego rigu:", BAZA); process.exit(1); }
+  const ts = fs.readFileSync(path.join(REPO, "src/ui/three/modelPilkarza.ts"), "utf8"), m = ts.match(/PILKARZ_GLB = "([^"]+)"/);
+  if (!m) { console.error("Brak PILKARZ_GLB w modelPilkarza.ts"); process.exit(1); }
+  fs.mkdirSync(path.dirname(BAZA), { recursive: true }); const glb = BAZA.replace(/\.blend$/, ".glb"); fs.writeFileSync(glb, Buffer.from(m[1], "base64"));
+  console.log("• brak rigu — odtwarzam z modelu gry:", BAZA);
+  const r = spawnSync("flock", [LOCK, "nice", "-n", "10", BLENDER, "-b", "--python", path.join(TU, "rig_z_gry.py"), "--", glb, BAZA], { encoding: "utf8", maxBuffer: 64 << 20 });
+  if (r.status !== 0 || !fs.existsSync(BAZA)) { console.error("Nie udało się odtworzyć rigu:", (r.stderr || r.stdout || "").slice(-800)); process.exit(1); }
+}
+
 function generuj() {
-  if (!fs.existsSync(BAZA)) { console.error("Brak pliku bazowego rigu:", BAZA, "(ustaw SILNIK_BAZA)"); process.exit(1); }
+  if (!fs.existsSync(BAZA)) odtworzRig();
   const args = ["-b", BAZA, "--python", path.join(TU, "ruch/studio.py"), "--", "--wyjscie", WY];
   for (const f of ["--style", "--klipy", "--dna", "--podglad-klipy"]) if (wart(f)) args.push(f, wart(f));
   if (reszta.includes("--podglad")) args.push("--podglad");

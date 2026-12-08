@@ -15,7 +15,7 @@ const BLEDY_MAX = 5;
 let r: THREE.WebGLRenderer | null = null;
 let lancuch: Promise<unknown> = Promise.resolve();
 let zwolnienie: ReturnType<typeof setTimeout> | null = null;
-let zajety = false, bledy = 0, budowaPo = 0, wylaczony = false;
+let zajety = false, wlasneZwolnienie = false, bledy = 0, budowaPo = 0, wylaczony = false;
 const sprzatacze = new Set<() => void>();
 const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
@@ -35,7 +35,7 @@ function zbuduj(): THREE.WebGLRenderer | null {
   try {
     const canvas = document.createElement("canvas"); canvas.width = 2; canvas.height = 2;
     const nowy = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false, powerPreference: "low-power" });
-    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); diagRenderera.utraty++; if (r === nowy) { r = null; diagRenderera.zywy = false; sprzataj(); } });
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (wlasneZwolnienie) return; diagRenderera.utraty++; if (r === nowy) { r = null; diagRenderera.zywy = false; sprzataj(); } });
     r = nowy; bledy = 0; diagRenderera.utworzone++; diagRenderera.zywy = true;
     return r;
   } catch {
@@ -51,7 +51,7 @@ function zwolnij() {
   sprzataj();
   try { x.renderLists.dispose(); } catch { /* */ }
   try { x.dispose(); } catch { /* */ }
-  try { x.forceContextLoss(); } catch { /* */ }
+  wlasneZwolnienie = true; try { x.forceContextLoss(); } catch { /* */ } wlasneZwolnienie = false;
   try { x.domElement.width = x.domElement.height = 1; } catch { /* */ }
 }
 function planujZwolnienie() { if (zwolnienie) clearTimeout(zwolnienie); zwolnienie = setTimeout(zwolnij, CZAS_ZYCIA); }

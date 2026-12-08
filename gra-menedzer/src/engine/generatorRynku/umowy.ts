@@ -15,6 +15,7 @@ import { profilAgenta } from "./agenci";
 import { stanRynku, wiesc } from "./stan";
 import type { Rng } from "./los";
 import type { Klub, StanGry, Zawodnik } from "../types";
+import { czTer } from "../audyt2026/rodzaj";
 
 export interface WarunkiAI {
   kwota: number;
@@ -55,7 +56,7 @@ export function warunkiAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Kl
     if (d.ekwiwalent > 0) return { kwota: d.ekwiwalent, typ: "ekwiwalent", opis: d.powod };
     return { kwota: d.porozumienie, typ: d.porozumienie > 0 ? "zgoda" : "wolny", opis: d.powod };
   }
-  const kwota = Math.min(sufitAmatorski(kupiec), Math.round(kwotaAI(s, z, sprzedajacy, kupiec) * presja / 100) * 100);
+  const kwota = Math.min(sufitAmatorski(kupiec), sufitKupca(s, kupiec.poziom), Math.round(kwotaAI(s, z, sprzedajacy, kupiec) * presja / 100) * 100); // wycena: licytacja nie przebija sufitu szczebla
   const w: WarunkiAI = { kwota, typ: kwota > 0 ? "kupno" : "wolny" };
   if (kwota <= 0) return w;
   // sell-on: klub niższy/równy sprzedaje młodego wyżej — zastrzega sobie część przyszłego zysku
@@ -136,7 +137,7 @@ export function rozliczBonusy(s: StanGry, poSezonie = false): void {
     if (spelniony) {
       pl.kasa -= b.kw; dla.kasa += b.kw;
       const co = b.war === "awans" ? `awans ${dopKlubu(pl.nazwa)}` : `${b.prog ?? 15} występów ${z ? `${imieINazwisko(z)}` : "zawodnika"}`;
-      if (dla.id === s.mojKlub) wiesc(s, "g", `💰 Bonus z umowy transferowej: ${co} — ${pl.nazwa} przelewa ${zl(b.kw)}.`, true);
+      if (dla.id === s.mojKlub) wiesc(s, "g", `💰 Bonus z umowy transferowej: ${co} — ${pl.nazwa} ${czTer(pl.nazwa, "przelewa", "przelewają")} ${zl(b.kw)}.`, true);
       if (pl.id === s.mojKlub) wiesc(s, "g", `💸 Bonus z umowy transferowej dla ${dopKlubu(dla.nazwa)} (${co}): ${zl(b.kw)}.`, true);
       return false;
     }

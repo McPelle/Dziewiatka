@@ -14,9 +14,12 @@ npx tsx scripts/twarze-podobienstwo/eksport_osob.ts      # 1. realne osoby z dan
 python3 scripts/twarze-podobienstwo/wikidane.py [--tylko-pl] [--offline]   # 2. dopasowanie do Wikidanych → cache/wikidane.json
 python3 scripts/twarze-podobienstwo/przydomki.py [--offline]  # 2b. przydomki (P1449) opisujące wygląd → cache/przydomki.json
 python3 scripts/twarze-podobienstwo/teksty.py [--offline]  # 3. zdania o wyglądzie w artykułach pl/en → cache/teksty_trafienia.json
+python3 scripts/twarze-podobienstwo/teksty_inne.py [--offline] [--jezyki de,es]  # 3b. to samo w de/es/it/fr/pt/nl (sitelinki z Wikidanych) → cache/teksty_inne_trafienia.json
 #    przegląd zdań → potwierdzone.json (ręcznie; tylko jednoznaczne opisy wyglądu danej osoby)
 python3 scripts/twarze-podobienstwo/buduj.py              # 4. src/data/cechyRealnych.ts + cache/raport.json (źródło każdej cechy)
 npx tsx scripts/twarze-podobienstwo/tester.ts [--szczegoly]  # pokrycie cech, hak generatora, pamięć portretów, czas
+npx tsx scripts/twarze-podobienstwo/stabilnosc_dni.ts [--sezony 3] [--co 7] [--swiaty E,III,B]  # stabilność twarzy dzień po dniu, osoby generowane bez cech realnych, spójność 2D ↔ 3D
+node scripts/studio-grafiki/katalog.mjs twarze --s twarze --urzadzenie iphone --czekaj 30000   # studio: 3D | 2D teraz | 2D dawniej
 node scripts/twarze-podobienstwo/zrzuty.mjs [--kluby "Legia Warszawa,Lech Poznań"] [--zdanymi]   # zrzuty przed/po (scratchpad/twarze_podobienstwo)
 ```
 
@@ -52,3 +55,15 @@ Nie czytamy: P18 ani żadnych plików graficznych (w `teksty.py` pliki i galerie
 - Pamięć portretów: `WERSJA` bez zmian. `kluczPortretu` dostaje przyrostek `|r<hasz cech>` tylko dla osób z danymi —
   ich portrety renderują się na nowo, pozostałe zostają w IndexedDB.
 - `ustawCechyRealne(false)` — tylko narzędzia (zrzuty przed/po, tester).
+
+## #52 (8.12): spójność 2D ↔ 3D, stabilność, więcej języków
+
+- Twarz wektorowa 2D (`ui/Twarz.tsx`, zapas bez WebGL i zanim wczyta się pula) bierze kolor włosów z siwizną, fryzurę, łysienie,
+  zarost i oczy z `parametryTwarzy` (`ui/karnacjaPortretu.ts → cechyWektoroweOsoby / cechyZParametrow`) — dawniej z hasza nazwiska
+  (rudy na 3D bywał brunetem w 2D, broda znikała). Twarz z kreatora (`cechy.wektor`) bez zmian. `<Twarz wektor>` wymusza 2D (studio, testy).
+- Bariera imion (`engine/osobyGenerowane/realne.ts`): kadrowicze Polski (`KADROWICZE_REALNI`) są w indeksie prawdziwych osób — generowany
+  III-ligowiec nie dostanie już imienia i nazwiska gwiazdy kadry (np. „Piotr Zieliński”), a więc i jej cech wyglądu (nowe gry).
+- Pamięć portretów na iOS (`ui/three/twarz3d.ts`): iPadOS (UA „Macintosh” + dotyk) rozpoznawany jak iPhone — `LIMIT_PROJEKTOW` 16,
+  pamięć RAM portretów 200 zamiast 500.
+- `teksty_inne.py`: pliki graficzne w lokalnych przestrzeniach nazw (Datei:, Archivo:, Fichier:…) i opisy alternatywne zdjęć wycinane
+  przed analizą — opis zdjęcia to wygląd ze zdjęcia, a tego nie używamy.

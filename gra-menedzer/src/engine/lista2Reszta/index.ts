@@ -36,7 +36,7 @@ export function stanL2R(s: StanGry): StanL2R {
   return st;
 }
 const tydzGry = (s: StanGry, r = s.kolejka) => s.sezon * 100 + r;
-const pelne = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const pelne = (z: Zawodnik) => imieINazwisko(z); // Audyt 2026 r6: pseudonimy bez podwójnej spacji
 const DOPISEK = " Decyzja: Więcej → Sprawy związkowe.";
 
 function zapiszHistorie(st: StanL2R, sezon: number, tekst: string) { st.historia.unshift({ sezon, tekst }); st.historia.length = Math.min(st.historia.length, 60); }

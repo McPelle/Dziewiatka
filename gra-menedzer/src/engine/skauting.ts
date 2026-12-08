@@ -2,6 +2,8 @@ import { LIMIT_JUNIOROW } from "./juniorzy";
 // Rozbudowany scouting talentów — serce pracy skauta. Wysyłanie w regiony świata,
 // odkrywanie ukrytych, młodych, bezklubowych talentów; ściąganie zgodne z przepisami FIFA/PZPN.
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
+import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
+import { wycenaTransferowa } from "./rynekTransferowy/wycena";
 import { los, losInt, szansa, wybierz, odm } from "./losuj";
 import { generujKariere, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, przejscieDoKlubu , nadajNumerNowemu } from "./swiat";
 import { rozwinAtrybuty } from "./atrybuty";
@@ -14,7 +16,7 @@ import { profilujTalent } from "./generatorTalentow";
 import { ETYKIETA_POZ, KAT_POZ, POZ_WAGI } from "../data/pozycje";
 import { DEF_UM, mocneSlabe, um } from "./umiejetnosci";
 import { dzisiaj } from "./urazy";
-import { koniecUmowy, wartosc, zakresUmiej } from "./swiat";
+import { koniecUmowy, zakresUmiej } from "./swiat";
 import { wojKlubu } from "./regiony";
 import { liczbaSieci, najlepszyWolny, poMisjiSkauta, poziomSkautaSieci, premiaKontaktow, siecSkautow, skautMisji } from "./poprawkiGracza/siecSkautow";
 import type { FiltrSkauta, MisjaSkauta, PozycjaSzczegolowa, RaportSkauta } from "./types";
@@ -171,7 +173,7 @@ export function sciagnijTalent(s: StanGry, id: string): string | null {
   const doAkademii = z.wiek <= 19; // U-19 (rocznikowo do 19 lat) — miejsce w akademii, nie w kadrze pierwszego zespołu
   const ileJun = (moj.juniorzy ?? []).filter((id) => s.zawodnicy[id]).length;
   if (doAkademii && ileJun >= LIMIT_JUNIOROW) return `Akademia jest pełna (${ileJun}/${LIMIT_JUNIOROW}) — zwolnij lub promuj juniora, żeby zrobić miejsce.`;
-  if (!doAkademii && moj.zawodnicy.length >= 26) return `Ma już ${odm(z.wiek, "rok", "lata", "lat")} — nie może trafić do akademii (U-19), a kadra pierwszego zespołu jest pełna (max 26).`;
+  if (!doAkademii) { const bl = blokadaZgloszenia(s, moj.id, z); if (bl) return `Ma już ${odm(z.wiek, "rok", "lata", "lat")} — nie może trafić do akademii (U-19), a do pierwszego zespołu go nie zgłosisz. ${bl}`; } // kadryLimity
   const minW = !z.kraj || z.kraj === "Polska" ? 0 : wiekMinimalny(z); // Polak — rejestracja amatorska w akademii w każdym wieku (kontrakt zawodowy od 15 lat)
   if (z.wiek < minW) {
     const powod = !z.kraj ? "przepisy PZPN (pierwszy kontrakt od 15 lat)" : narodowoscKraju(z.kraj)?.ue ? "(UE: od 16 lat)" : "(spoza UE: od 18 lat)";
@@ -270,7 +272,7 @@ function pasuje(s: StanGry, z: Zawodnik, f: FiltrSkauta): boolean {
   if (z.umiej < f.minOvr || z.potencjal < f.minPot) return false; // dokładnie w wybranych widełkach
   if ((f.maxOvr ?? 0) > 0 && z.umiej > f.maxOvr!) return false;
   if ((f.maxPot ?? 0) > 0 && z.potencjal > f.maxPot!) return false;
-  if (f.maxCena > 0 && wartosc(z) > f.maxCena * 1.1) return false;
+  if (f.maxCena > 0 && wycenaTransferowa(s, z) > f.maxCena * 1.1) return false;
   if (f.kontrakt === "wygasajacy" && z.klubId && (z.kontraktDo ?? 0) > s.sezon) return false;
   return true;
 }
@@ -353,7 +355,8 @@ export function sporzadzRaport(s: StanGry, z: Zawodnik, lvl: number, bonus = 0, 
     zId: z.id, sezon: s.sezon, kolejka: s.kolejka, obs,
     ovrMin: kl(o - w), ovrMax: kl(o + w), potMin: kl(Math.max(o, p - wp)), potMax: kl(Math.max(o + w, p + wp)),
     ocena, mocne, slabe, uwagi,
-    cena: z.klubId ? Math.round(wartosc(z) / 1000) * 1000 : 0, pensja: pensjaDla(z.umiej, moj.poziom),
+    cena: z.klubId ? Math.round(wycenaTransferowa(s, z) / 1000) * 1000 : 0, // rynekTransferowy/wycena
+    pensja: pensjaDla(z.umiej, moj.poziom),
   };
 }
 

@@ -6,6 +6,7 @@
 //  • po sezonie: klauzule gry (kara za zbyt mało meczów), warunkowe obowiązki wykupu (utrzymanie / awans / mecze),
 //    raty należne Twojemu klubowi, wygasanie praw z umów,
 //  • wyjazd za granicę zawodnika gracza: rekompensata za wyszkolenie FIFA i wkład solidarnościowy.
+import { przegladKadrAI } from "../kadryLimity/ai";
 import { stanRynku } from "../generatorRynku/stan";
 import { zrodloPlotki } from "../generatorRynku/plotki";
 import { rynekAI, strefyTabeli, wiadomosc } from "../sezon";
@@ -30,6 +31,7 @@ function kronika(s: StanGry, t: string, poziom: number, waga = 2, wiad = true): 
 /** Codzienny krok (hak: generatorRynku → dzienRynku, przed licytacjami). */
 export function dzienRynkuTr(s: StanGry): void {
   const m = s.kluby[s.mojKlub]; if (!m) return;
+  try { przegladKadrAI(s); } catch (e) { console.warn("kadryLimity — przegląd kadr AI", e); } // limity kadr: AI zwalnia, wypożycza, przesuwa do rezerw
   const st = stanRynkuTr(s);
   const ok = stanOkna(s);
   // ostatni dzień okna: kluby odpowiadają od ręki
@@ -102,7 +104,7 @@ export function koniecSezonuRynkuTr(s: StanGry): void {
     const proc = Math.round(100 * (z.mecze ?? 0) / kol);
     if (g.proc > 0 && proc < g.proc && g.kara > 0) {
       pl.kasa -= g.kara; wl.kasa += g.kara;
-      if (wl.id === s.mojKlub || pl.id === s.mojKlub) wiadomosc(s, `📄 Klauzula gry: ${imieINazwisko(z)} zagrał w ${proc}% meczów (wymagane ${g.proc}%) — ${pl.nazwa} płaci ${dopKlubu(wl.nazwa)} karę ${zl(g.kara)}.`);
+      if (wl.id === s.mojKlub || pl.id === s.mojKlub) wiadomosc(s, `📄 Klauzula gry: ${imieINazwisko(z)} zagrał w ${proc}% meczów (wymagane ${g.proc}%) — ${pl.nazwa} ${czTer(pl.nazwa, "płaci", "płacą")} ${dopKlubu(wl.nazwa)} karę ${zl(g.kara)}.`);
     }
     if (g.war && z.wykup?.obowiazek) {
       const spelniony = warunekSpelniony(s, z, g.war, pl.id);
@@ -114,7 +116,7 @@ export function koniecSezonuRynkuTr(s: StanGry): void {
   for (const n of st.nal) {
     const od = s.kluby[n.od], dla = s.kluby[n.dla]; if (!od || !dla) { n.ile = 0; continue; }
     od.kasa -= n.kw; dla.kasa += n.kw; n.ile--;
-    if (dla.id === s.mojKlub) wiadomosc(s, `💳 ${od.nazwa} przelewa ratę za transfer: ${zl(n.kw)}${n.ile > 0 ? ` (zostało rat: ${n.ile})` : " — ostatnia"}.`);
+    if (dla.id === s.mojKlub) wiadomosc(s, `💳 ${od.nazwa} ${czTer(od.nazwa, "przelewa", "przelewają")} ratę za transfer: ${zl(n.kw)}${n.ile > 0 ? ` (zostało rat: ${n.ile})` : " — ostatnia"}.`);
   }
   st.nal = st.nal.filter((n) => n.ile > 0);
   st.prawa = st.prawa.filter((p) => p.doS > s.sezon && s.zawodnicy[p.z]);

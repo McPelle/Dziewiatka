@@ -10,7 +10,7 @@ import { autoSklad, meczZeScenariusza, zagrajMecz } from "../mecz";
 import { generujAtrybuty, overall } from "../atrybuty";
 import { dnaOsoby, zapewnijDna } from "../dna";
 import { poMeczu } from "../zywySwiat";
-import { generujKonferencje } from "../sezon";
+import { generujKonferencje, wpiszMeczTrenera } from "../sezon";
 import { znajdzStadionZastepczy } from "../licencjaKlubu";
 import { narodowoscKraju } from "../../data/narodowosci";
 import { obsadaUefa, wczytajSedziowUefa } from "../generatorSedziow/uefa";
@@ -26,6 +26,7 @@ import { ALIASY_DANYCH } from "../../data/kluby-europejskie";
 import { kadraZastepcza, puleZKadr, type Pule } from "./skladyZastepcze";
 import { karieraEuroDoGry, pozSzczEuro, wybierzZgloszenieEuro, zarejestrujStrojeEuro } from "../klubyEuropejskieRealne/gosc";
 import { idOsobyEuro } from "../klubyEuropejskieRealne";
+import { odeszliZKlubowUefa } from "../klubyUefa/rynek";
 let puleKadr: Pule | null = null;
 import { KRAJE } from "./wspolczynniki";
 import { MIN_MIEJSC, kategoriaStadionu, karaPirotechnika, pauzaZaZolta, varWMeczu, wymaganaKategoria, ZASADY_MECZU } from "./regulamin";
@@ -35,6 +36,7 @@ import { terminyZgloszen, zglosKadre, zgloszony } from "./kadra";
 import { przedMeczemUefa } from "./przedmeczowe";
 import { imieINazwisko } from "../odmiana";
 import { kompaktZdarzen } from "../zdarzeniaKompakt";
+import { odmSlowo } from "../losuj";
 
 void wczytajSedziowUefa(); // listy sędziów UEFA (generatorSedziow) — też leniwie
 
@@ -169,8 +171,10 @@ function otoczenie(s: StanGry, sz: SezonUefa, m: MeczU) {
   } else {
     const kl = klubPoId(m.d); const kraj = sz.uczestnicy[m.d]?.kraj;
     if (kraj && NEUTRALNE[kraj]) m.obiekt ??= `teren neutralny (${NEUTRALNE[kraj]}) — decyzja UEFA`;
+    else if (kl?.stadionZastepczy) m.obiekt ??= `${kl.stadionZastepczy.nazwa}, ${kl.stadionZastepczy.miasto}`.replace(/, $/, ""); // obiekt meczów pucharowych wg UEFA — scripts/kluby-uefa/stadiony_uefa.py
     else if (kl?.stadion) m.obiekt ??= `${kl.stadion}, ${kl.miasto ?? ""}`.replace(/, $/, "");
-    if (kl?.pojemnosc) m.widzowie ??= Math.round(kl.pojemnosc * (0.6 + R() * 0.38));
+    const poj = kl?.stadionZastepczy && !(kraj && NEUTRALNE[kraj]) ? kl.stadionZastepczy.pojemnosc : kl?.pojemnosc;
+    if (poj) m.widzowie ??= Math.round(poj * (0.6 + R() * 0.38));
   }
   if (!m.sedzia) { const o = sedziaUefa(sz, m); if (o) m.sedzia = `${imieINazwisko(o.glowny)} (${o.kraj})${o.var ? " · VAR" : ""}`; }
   // pirotechnika kibiców polskiego klubu (Aneks A Regulaminu Dyscyplinarnego UEFA) — kara dla klubu, którego kibice odpalili
@@ -204,7 +208,9 @@ export function klubGoscia(s: StanGry, sz: SezonUefa, k: string): string {
   const sklad: [import("../types").Pozycja, number][] = [["BR", 3], ["OBR", 8], ["POM", 8], ["NAP", 4]];
   const nowi: import("../types").Zawodnik[] = [];
   const dane = KADRY_REALNE.get(k);
-  const kadra = kl?.kadra?.length ? kl.kadra : dane?.kadra.length ? dane.kadra : kadraZWierszy(k);
+  const kadraPelna = kl?.kadra?.length ? kl.kadra : dane?.kadra.length ? dane.kadra : kadraZWierszy(k);
+  const odeszli = odeszliZKlubowUefa(s); // prawdziwi zawodnicy, którzy przeszli do polskich klubów (engine/klubyUefa/rynek.ts)
+  const kadra = odeszli.size ? kadraPelna?.filter((p) => !odeszli.has(idOsobyEuro(ALIASY_DANYCH[k] ?? k, p))) : kadraPelna;
   if (kadra?.length && kadra.length >= 14) {
     for (const { z: p, lista, rola } of wybierzZgloszenieEuro(kadra, sz.rok, new Set(dane?.kapitanowie ?? []))) {
       const z = nowyZawodnik(s, 1, p.pozycja); z.imie = p.imie; z.nazwisko = p.nazwisko; z.kraj = p.kraj ?? krajN; z.realny = true;
@@ -365,10 +371,11 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   s.relacjaPuchar = { w, nazwa: `${NAZWA_R[m.r]} — ${etapTxt}`, licznik: s.licznikDni ?? 0, sezon: s.sezon };
   const my = uSiebie ? w.gd : w.gg, oni = uSiebie ? w.gg : w.gd;
   try { poMeczu(s, w, null); } catch { /* prasa/archiwum — bez wpływu na wynik */ }
+  wpiszMeczTrenera(s, my, oni); // bilans trenera = archiwum meczów (rekordy kariery)
   try { generujKonferencje(s, my, oni, false, w); } catch { /* konferencja UEFA */ }
   const kl = s.kluby[moj]; kl.renoma = Math.min(1, kl.renoma + (my > oni ? 0.004 : my === oni ? 0.002 : 0.001));
   if (s.zaufanieKibicow != null) s.zaufanieKibicow = Math.max(0, Math.min(100, s.zaufanieKibicow + (my > oni ? 2 : my < oni ? -1 : 0)));
-  if (!uSiebie && m.e !== "F") { const kr = klubPoId(rk); const pojR = kr?.pojemnosc ?? s.kluby[rywId]?.pojemnosc ?? 20000; const sektor = Math.ceil(pojR * ZASADY_MECZU.sektorGosci); const jedzie = Math.min(sektor, Math.round(sektor * (0.3 + Math.random() * 0.7))); wiad(s, `🚌 Wyjazd kibiców: ${jedzie.toLocaleString("pl-PL")} fanów w sektorze gości (UEFA: min. 5% pojemności = ${sektor.toLocaleString("pl-PL")} miejsc, bilet maks. ${ZASADY_MECZU.maksBiletGosci} €).`); }
+  if (!uSiebie && m.e !== "F") { const kr = klubPoId(rk); const pojR = kr?.pojemnosc ?? s.kluby[rywId]?.pojemnosc ?? 20000; const sektor = Math.ceil(pojR * ZASADY_MECZU.sektorGosci); const jedzie = Math.min(sektor, Math.round(sektor * (0.3 + Math.random() * 0.7))); wiad(s, `🚌 Wyjazd kibiców: ${jedzie.toLocaleString("pl-PL")} ${odmSlowo(jedzie, "fan", "fanów", "fanów")} w sektorze gości (UEFA: min. 5% pojemności = ${sektor.toLocaleString("pl-PL")} ${odmSlowo(sektor, "miejsce", "miejsca", "miejsc")}, bilet maks. ${ZASADY_MECZU.maksBiletGosci} €).`); }
   const rywN = sz.uczestnicy[rk]?.nazwa ?? s.kluby[rywId]?.nazwa;
   wiad(s, `⭐ ${NAZWA_R[m.r]} (${etapTxt}): ${s.kluby[domId].nazwa} — ${s.kluby[goscId].nazwa} ${w.gd}:${w.gg}${dg ? " po dogrywce" : ""}${kk ? ` (karne ${kk[0]}:${kk[1]})` : ""}${liveOk ? " — obejrzany na żywo" : ""}.${sedziaTxt ? ` Sędzia: ${sedziaTxt}.` : ""}`);
   void rywN;

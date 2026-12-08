@@ -7,6 +7,8 @@
 // Kontekst meczu „Obejrzyj” (świat 3D z klubami podmienionymi na reprezentacje) — WeakMap stanu, bez zmian w Mecz3D.
 import type { Naszywka, ReprRodzaj, Rozgrywki } from "./typy";
 import { zrodlo } from "./zrodla";
+import { uzupelnijNaszywkiReprezentacji } from "../naszywkiReprezentacji/dobor";
+import { rozgrywkiDla } from "../naszywkiReprezentacji/katalog";
 
 /** Archiwum finałów (StanGry.swiatReprezentacji.archiwum) — tylko potrzebne pola. */
 type Archiwum = { rok: number; nazwa: string; mistrz: string }[];
@@ -145,6 +147,9 @@ const KONTYNENT: Record<string, { A: [string, string, boolean][]; U20?: string; 
 /** Rozgrywki, w których gra kadra danej kategorii (Polska — generatorReprezentacji/regulaminy.ts; rywale z UEFA — te same formaty;
  *  spoza UEFA — eliminacje MŚ i MŚ swojej konfederacji oraz jej turnieje kontynentalne). */
 export function rozgrywkiKadry(kat: string, konf = "UEFA"): RozgrywkiKadry[] {
+  // wszystkie rozgrywki świata dla kategorii i konfederacji (wspólny katalog: engine/naszywkiReprezentacji)
+  const pelne = rozgrywkiDla(kat, konf).map((x) => R(x.repr, x.etykieta, x.nazwa, x.skrot, x.konf.includes("*") ? undefined : x.konf.find((k) => konf.includes(k)) ?? x.konf[0]));
+  if (pelne.length) return pelne;
   const tow = R("towarzyski", "Towarzyski", "Mecz towarzyski");
   const kk = Object.keys(KONTYNENT).find((k) => new RegExp(`(^|[^A-Z])${k}([^A-Z]|$)`).test(konf));
   if (kk && !/UEFA/.test(konf)) {
@@ -239,5 +244,6 @@ export function naszywkiReprezentacji(s: StanRepr, r: Rozgrywki, o: { data?: Dat
   // okolicznościowa: mecz towarzyski w tygodniu 11 listopada — biało-czerwona naszywka (tylko Polska; zwyczaj, za zgodą)
   if (repr === "towarzyski" && kraj === "POL" && o.data && o.data.getMonth() === 10 && o.data.getDate() >= 7 && o.data.getDate() <= 18)
     out.push({ id: "repr:11listopada", nazwa: "Narodowe Święto Niepodległości (mecz towarzyski)", emblemat: { typ: "tekst", tekst: "11.11", tlo: "#ffffff", kolor: "#d4213d" }, miejsce: "piersNadHerbem", maxCm2: 12, styl: { obwodka: "#d4213d", promien: 2 }, pewnosc: "gra", zrodla: [zrodlo("fifaEq2021")], uwaga: "okolicznościowa naszywka w meczu towarzyskim — konwencja gry" });
-  return { naszywki: out, brak };
+  // klucze edycji (rok, gospodarze), naszywka meczu towarzyskiego, kampania FIFA — engine/naszywkiReprezentacji
+  return uzupelnijNaszywkiReprezentacji(s, r, { naszywki: out, brak }, o.data);
 }

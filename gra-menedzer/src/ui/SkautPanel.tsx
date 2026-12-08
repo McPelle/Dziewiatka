@@ -22,6 +22,7 @@ import type { FiltrSkauta, StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
 import { inicjalINazwisko, dopKlubu } from "../engine/odmiana";
+import { odm } from "../engine/losuj";
 
 const info = (t: string) => { if (typeof window !== "undefined" && window.alert) window.alert(t); };
 const KOLOR_OCENY = { A: "#2ecc71", B: "#3498db", C: "#f1c40f", D: "#95a5a6" } as const;
@@ -145,7 +146,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
           )}
           <Pressable disabled={misje.length >= limit} onPress={() => { const b = wyslijMisje(s, reg, f, ktoJedzie && wolniSieci.some((x) => x.id === ktoJedzie) ? ktoJedzie : undefined); if (b) info(b); else setKtoJedzie(undefined); odswiez(); }}
             style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.zielony, opacity: misje.length >= limit ? 0.5 : 1 }]}>
-            <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>📤 Wyślij skauta · {zl(kosztMisjiFiltr(s, reg, f))} · ok. {planMisji(s, reg, f).dni} dni</Text>
+            <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>📤 Wyślij skauta · {zl(kosztMisjiFiltr(s, reg, f))} · ok. {odm(planMisji(s, reg, f).dni, "dzień", "dni", "dni")}</Text>
           </Pressable>
           <Text style={[st.maly, { fontSize: 10, marginTop: 4 }]}>Przepisy: pierwszy kontrakt od 15 lat, cudzoziemcy z UE od 16, spoza UE od 18; niepełnoletni maks. na 3 lata. Wolni zawodnicy mogą być rejestrowani także poza oknem.</Text>
 

@@ -91,7 +91,7 @@ def kadra(tx):
         przodkowie = [t for p, t in stos.items() if p < poz]
         if any(ZLE.search(t) and not DOBRE.search(t) or re.search(r"\bU-?\d\d\b|reserve|women|youth|academy|\bII\b|\bB\b", t, re.I) for t in przodkowie):
             continue
-        if not re.search(r"\{\{\s*fs player", fr, re.I):
+        if not re.search(r"\{\{\s*(?:fs player|football squad player)", fr, re.I):
             continue
         if re.search(r"loan", tyt, re.I) and not re.search(r"first", tyt, re.I):
             wyp += gr(fr)
@@ -112,7 +112,7 @@ def kadra(tx):
 def gr(fr):
     out, i = [], 0
     while True:
-        t, i = znajdz_szablon(fr, r"fs player", i)
+        t, i = znajdz_szablon(fr, r"(?:fs player|football squad player)", i)  # „football squad player” — alias (Nottingham Forest)
         if t is None:
             break
         _, p = szablony_param(t)

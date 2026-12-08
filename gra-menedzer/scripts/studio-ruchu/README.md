@@ -37,6 +37,8 @@ Blender (`BLENDER`, rig z `SILNIK_BAZA` jak w `scripts/silnik`) uruchamiany jest
 | `ruch/pozy_pilkarz.py` | strzały, podania, przyjęcia, zwody, prowadzenie, pojedynki, upadek, cieszynki |
 | `ruch/pozy_bramkarz.py` | wykop, wyrzuty, piąstkowanie, wyjście do dośrodkowania, przerzut nad poprzeczką, chwyty |
 | `ruch/pozy_sedzia.py` | sędzia i asystent (bieg bokiem, gesty IFAB), ławka, trener |
+| `ruch/pozy_aaa.py` | #56: wślizg boczny (`wslizgBokL/P`, ze wstaniem przez kolano), wślizg blokujący (`wslizgBlok`), ślizg na kolanach po golu (`radoscSlizgKolana`), bramkarz 1 na 1 — „gwiazda” (`bramkarzGwiazda`) i obrona nogą (`bramkarzNogaL/P`) |
+| `rig_z_gry.py` | odtworzenie `SILNIK_BAZA` z modelu piłkarza w grze (import glb w Blenderze; klipy identyczne z oryginałem, ≤ 1e-5) — `studio.mjs` robi to sam, gdy pliku brak |
 | `ruch/klipy_studio.py` | katalog (style: neutralny, `@dynamiczny`, `@oszczedny`, `@dnaN`) |
 | `ruch/metryki_studio.py` | przeprost łokcia, penetracja ciała, prędkości dłoni/stopy (obok metryk generatora: ślizg, penetracja stopy, przeprost kolana, skoki, zasięg IK) |
 | `ruch/studio.py` | wejście Blendera: pozy → metryki → akcje NLA → glb, manifest, arkusze |
@@ -75,3 +77,14 @@ Blender (`BLENDER`, rig z `SILNIK_BAZA` jak w `scripts/silnik`) uruchamiany jest
   Blendera). Arkusze podglądu renderować pojedynczo: `generuj --klipy X --podglad` (ok. 4–5 min na klip).
 * Podpięcie w grze jest już zrobione (`pilkarzModel.ts`: import `klipStudia`, jedna linia po wyborze cieszynki w `animujModel`,
   lustro lewonożnych dla `/^(strzal|podanie)/`) — po `pakuj` nic więcej nie trzeba.
+
+## #56 — wślizgi i bramkarz 1 na 1 (08.12)
+
+* Nowe klipy (model biomechaniczny, ruch oryginalny): `wslizgBokL/P`, `wslizgBlok`, `radoscSlizgKolana`, `bramkarzGwiazda`,
+  `bramkarzNogaL/P` — każdy w stylach neutralny / `@dynamiczny` / `@oszczedny`.
+* Mapowanie w grze (`ruchStudio.klipStudia`): poza `wslizg` → `radoscSlizgKolana` (gdy `g.userData.slizgRadosc`), `wslizgBlok`
+  (gdy `g.userData.wslizgBlok` — przechwyt po strzale), inaczej `wslizgBokL` (lewonożny: `wslizgBokP`); poza `bramkarzNoga` →
+  strona z lustra (`kierParady`); `bramkarzGwiazda` jako nazwa klipu.
+* `Mecz3D`: wślizg trwa cały klip (ze wstaniem), ślizg na kolanach 1,9 s, bramkarz przy strzale z < 9 m nisko: gwiazda (piłka
+  blisko) albo noga (w bok, płasko) zamiast rzutu.
+* Plik rigu: brak `scratchpad/mecz3d/k2/pilkarz3_anim3.blend` → `studio.mjs` odtwarza go z gry (`rig_z_gry.py`, w kolejce buildów).

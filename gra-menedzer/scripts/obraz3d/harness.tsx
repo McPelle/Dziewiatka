@@ -41,7 +41,7 @@ function Strona() {
         szer={320} wys={420} poziom={klub.poziom} osoba={"manekin:" + klub.id} zawodnik={pole} tytul="Stroje" />
       <Text style={{ color: "#fff", fontWeight: "800", marginTop: 8 }}>Miniatury</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-        {KITY.map((k, i) => <View key={i} style={{ margin: 3 }} data-mini="1"><StrojSvg kit={k} szer={80} bramkarz={k.nazwa === "BR"} numer={i % 3 ? undefined : 9} sponsor="ODRACHEM" /></View>)}
+        {KITY.map((k, i) => <View key={i} style={{ margin: 3 }} dataSet={{ mini: "1" }}><StrojSvg kit={k} szer={80} bramkarz={k.nazwa === "BR"} numer={i % 3 ? undefined : 9} sponsor="ODRACHEM" /></View>)}
       </View>
       <Text style={{ color: "#fff", fontWeight: "800", marginTop: 8 }}>Zdjęcie drużyny</Text>
       {foto ? <img src={foto} style={{ width: 354 }} data-foto="1" /> : <Text style={{ color: "#888" }}>…</Text>}

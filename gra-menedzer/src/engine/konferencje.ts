@@ -104,7 +104,7 @@ export function konferencjaPo(s: StanGry, w: Wynik, moje: number, ich: number, p
     { tekst: "Musimy kontrolować emocje — to nasza lekcja.", morale: -1, zarzad: 2, odzew: "Dojrzała postawa doceniona przez zarząd." } ] });
   const oceny = (s.ostatnieOceny ?? []).filter((o) => o.ocena > 0).sort((a, b) => b.ocena - a.ocena);
   const best = oceny[0] && s.zawodnicy[oceny[0].id], worst = oceny[oceny.length - 1] && s.zawodnicy[oceny[oceny.length - 1].id];
-  if (best && oceny[0].ocena >= 7.2) pyt.push({ kontekst: "Zawodnik meczu", pytanie: `${best.imie} ${best.nazwisko} był dziś najlepszy na boisku (${oceny[0].ocena.toFixed(1)}). Pochwalisz go?`, opcje: [
+  if (best && oceny[0].ocena >= 7.2) pyt.push({ kontekst: "Zawodnik meczu", pytanie: `${best.imie} ${best.nazwisko} był dziś najlepszy na boisku (${oceny[0].ocena.toFixed(1).replace(".", ",")}). Pochwalisz go?`, opcje: [
     { tekst: `${best.nazwisko} był fenomenalny — to zawodnik na wyższą ligę.`, morale: 1, zarzad: 0, zawodnik: { id: best.id, morale: 7 }, odzew: `${best.nazwisko} uskrzydlony. Media już pytają o jego przyszłość.` },
     { tekst: "Wygrywa zespół, nie wyróżniam pojedynczych graczy.", morale: 2, zarzad: 1, zawodnik: { id: best.id, morale: -2 }, odzew: "Kolektyw ponad gwiazdy — choć bohater meczu liczył na więcej." } ] });
   if (worst && oceny.length > 5 && oceny[oceny.length - 1].ocena < 5.5 && moje <= ich) pyt.push({ kontekst: "Słaby występ", pytanie: `${worst.imie} ${worst.nazwisko} miał bardzo słaby dzień. Straci miejsce w składzie?`, opcje: [

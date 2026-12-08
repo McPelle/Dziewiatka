@@ -11,6 +11,7 @@ import { jestMlodziezowcem, liczySieJakoMlodziezowiec } from "../engine/swiat";
 import { zl } from "./format";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { odm } from "../engine/losuj";
 
 const ROLA: Record<string, string> = { koordynator: "Koordynator szkolenia", U19: "Trener U-19", U17: "Trener U-17", U15: "Trener U-15", U13: "Trener U-13", U10: "Trener U-10" };
 
@@ -39,7 +40,7 @@ export function SprawyZwiazkowe({ s, odswiez }: { s: StanGry; odswiez: () => voi
                 <Text style={st.przyciskMalyTekst}>{o.etykieta}{o.opis ? ` — ${o.opis}` : ""}</Text>
               </Pressable>
             ))}
-            <Text style={[st.maly, { fontSize: 10.5, marginTop: 3 }]}>Bez decyzji w ciągu {Math.max(0, d.termin - (s.sezon * 100 + s.kolejka))} kolejek — wariant domyślny.</Text>
+            <Text style={[st.maly, { fontSize: 10.5, marginTop: 3 }]}>Bez decyzji w ciągu {odm(Math.max(0, d.termin - (s.sezon * 100 + s.kolejka)), "kolejki", "kolejek", "kolejek")} — wariant domyślny.</Text>
           </View>
         ))}
       </View>

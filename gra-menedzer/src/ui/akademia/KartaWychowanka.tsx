@@ -71,7 +71,7 @@ export function KartaWychowankaModal({ s, id, onClose, odswiez, onProfil }: { s:
             ))}
 
             <Text style={[st.naglowek, { marginTop: 16 }]}>Wiek biologiczny</Text>
-            <WierszDanych pierwszy etyk="Metrykalny / biologiczny" wart={`${k.bio.metrykalny.toFixed(1).replace(".", ",")} / ${k.bio.biologiczny.toFixed(1).replace(".", ",")} lat`} kolor={k.bio.biologiczny < k.bio.metrykalny - 0.5 ? K.niebieski : k.bio.biologiczny > k.bio.metrykalny + 0.5 ? M.akcent : undefined} />
+            <WierszDanych pierwszy etyk="Metrykalny / biologiczny" wart={`${k.bio.metrykalny.toFixed(1).replace(".", ",")} / ${k.bio.biologiczny.toFixed(1).replace(".", ",")} roku`} kolor={k.bio.biologiczny < k.bio.metrykalny - 0.5 ? K.niebieski : k.bio.biologiczny > k.bio.metrykalny + 0.5 ? M.akcent : undefined} />
             <WierszDanych etyk="Szczyt skoku wzrostowego" wart={`ok. ${k.bio.phv.toFixed(1).replace(".", ",")} r.ż. · ${k.bio.faza}`} />
             <Text style={[st.maly, { marginTop: 4 }]}>{k.bio.opis}</Text>
 

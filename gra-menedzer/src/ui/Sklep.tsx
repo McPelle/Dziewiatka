@@ -13,6 +13,7 @@ import { M } from "./motyw";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 import { liczba, dec, zl } from "./format";
+import { statyKlubowe } from "../engine/statyKlubowe";
 const PALETA = ["#ffffff", "#111111", "#d4001a", "#0a3d91", "#1b8a3a", "#f6c700", "#ff7a00", "#6a1b9a", "#7a0019", "#5aa9ff", "#8a8a8a", "#00a0a0"];
 const jasny = (hex: string) => {
   const n = hex.replace("#", "");
@@ -134,7 +135,7 @@ export function Sklep({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const best = bestseller(s);
   const ranking = rankingKoszulek(s, s.sezon, 5);
   const kadra = klub.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
-  const gwiazda = best ? s.zawodnicy[best.id] : [...kadra].sort((a, b) => b.gole - a.gole || b.umiej - a.umiej)[0];
+  const gwiazda = best ? s.zawodnicy[best.id] : [...kadra].sort((a, b) => statyKlubowe(s, b).gole - statyKlubowe(s, a).gole || b.umiej - a.umiej)[0];
 
   const zapisz = () => {
     const blad = zapiszProjekt(s, sz, ko);

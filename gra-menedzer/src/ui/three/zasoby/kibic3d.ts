@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLSL_STARZENIE_KIBICA } from "../../../engine/generatorStarzenia/tlo"; // generator starzenia: tłum — siwizna i łysina z wieku z DNA
+import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, uniformyBarw } from "./ubiorKibicow"; // koszulka/kurtka/szalik/czapka — jak sylwetki z atlasu
 
 type V3 = [number, number, number];
 interface Czesc { cz: number; geo: () => THREE.BufferGeometry; pozy: [V3, V3, V3]; obr?: [V3, V3, V3] }
@@ -21,25 +22,29 @@ function czesci(): Czesc[] {
     c.push({ cz: 2, geo: box(0.11, 0.44, 0.12), pozy: [[L(0.1, s), 0.27, 0.38], [L(0.1, s), 0.3, 0], [L(0.1, s), 0.3, 0]] }); // łydka
     c.push({ cz: 2, geo: box(0.14, 0.42, 0.15), pozy: [[L(0.1, s), 0.5, 0.17], [L(0.1, s), 0.73, 0], [L(0.1, s), 0.73, 0]], obr: [[-Math.PI / 2, 0, 0], [0, 0, 0], [0, 0, 0]] }); // udo
     c.push({ cz: 1, geo: box(0.1, 0.3, 0.11), pozy: [[L(0.26, s), 0.93, -0.06], [L(0.27, s), 1.4, 0], [L(0.36, s), 1.72, 0]], obr: [[0.15, 0, 0], [0, 0, 0], [0, 0, L(-0.35, s) * -1]] }); // ramię
-    c.push({ cz: 1, geo: box(0.09, 0.28, 0.1), pozy: [[L(0.25, s), 0.74, 0.1], [L(0.27, s), 1.12, 0.02], [L(0.44, s), 1.98, 0.02]], obr: [[-1.35, 0, 0], [0, 0, 0], [0, 0, L(-0.3, s) * -1]] }); // przedramię
+    c.push({ cz: 1.1, geo: box(0.09, 0.28, 0.1), pozy: [[L(0.25, s), 0.74, 0.1], [L(0.27, s), 1.12, 0.02], [L(0.44, s), 1.98, 0.02]], obr: [[-1.35, 0, 0], [0, 0, 0], [0, 0, L(-0.3, s) * -1]] }); // przedramię
     c.push({ cz: 5, geo: box(0.08, 0.1, 0.06), pozy: [[L(0.24, s), 0.71, 0.28], [L(0.27, s), 0.93, 0.03], [L(0.49, s), 2.17, 0.02]] }); // dłoń
   }
   c.push({ cz: 2, geo: box(0.34, 0.16, 0.22), pozy: [[0, 0.5, -0.04], [0, 0.98, 0], [0, 0.98, 0]] }); // biodra
-  c.push({ cz: 1, geo: box(0.42, 0.52, 0.25), pozy: [[0, 0.83, -0.08], [0, 1.31, 0], [0, 1.31, 0]], obr: [[-0.1, 0, 0], [0, 0, 0], [0, 0, 0]] }); // tułów
+  c.push({ cz: 1.25, geo: box(0.42, 0.52, 0.25), pozy: [[0, 0.83, -0.08], [0, 1.31, 0], [0, 1.31, 0]], obr: [[-0.1, 0, 0], [0, 0, 0], [0, 0, 0]] }); // tułów
   c.push({ cz: 0, geo: box(0.1, 0.07, 0.1), pozy: [[0, 1.11, -0.11], [0, 1.6, 0], [0, 1.6, 0]] }); // szyja
   c.push({ cz: 4, geo: () => new THREE.SphereGeometry(0.115, 8, 6).scale(0.95, 1.12, 1.05), pozy: [[0, 1.24, -0.11], [0, 1.73, 0], [0, 1.73, 0.01]] }); // głowa
   return c;
 }
 
 let _geo: THREE.BufferGeometry | null = null;
-/** Wspólna geometria kibica (pozy w atrybutach: position = siedzi, aP1/aN1 = stoi, aP2/aN2 = ręce w górze, aCz = część). */
+/** Wspólna geometria kibica (pozy w atrybutach: position = siedzi, aP1/aN1 = stoi, aP2/aN2 = ręce w górze, aCz = część:
+ *  0 szyja, 1 ramię, 1.1 przedramię, 1.25 tułów, 2 nogi i biodra, 3 buty, 4 głowa, 5 dłonie; aLok = położenie w części −0,5..0,5 — szalik, pasy). */
 export function geometriaKibica3D(): THREE.BufferGeometry {
   if (_geo) return _geo;
   const czesciGeo: THREE.BufferGeometry[] = [];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), skala = new THREE.Vector3(SK, SK, SK);
   for (const c of czesci()) {
     const pozy = [0, 1, 2].map((k) => {
-      const g = c.geo(); const [x, y, z] = c.pozy[k]; const o = c.obr?.[k] ?? [0, 0, 0]; // indeksowane (pudełka: 24 wierzchołki, głowa: sfera)
+      const g = c.geo(); if (k === 0) { g.computeBoundingBox(); const bb = g.boundingBox!, ps = g.getAttribute("position"), lok = new Float32Array(ps.count * 2);
+        for (let i = 0; i < ps.count; i++) { lok[i * 2] = (ps.getX(i) - bb.min.x) / Math.max(1e-6, bb.max.x - bb.min.x) - 0.5; lok[i * 2 + 1] = (ps.getY(i) - bb.min.y) / Math.max(1e-6, bb.max.y - bb.min.y) - 0.5; }
+        g.setAttribute("aLok", new THREE.BufferAttribute(lok, 2)); }
+      const [x, y, z] = c.pozy[k]; const o = c.obr?.[k] ?? [0, 0, 0]; // indeksowane (pudełka: 24 wierzchołki, głowa: sfera)
       q.setFromEuler(e.set(o[0], o[1], o[2])); m.compose(new THREE.Vector3(x * SK, y * SK + PODLOGA, z * SK), q, skala); g.applyMatrix4(m); return g;
     });
     const g = pozy[0]; const n = g.getAttribute("position").count;
@@ -77,21 +82,21 @@ const U_LOD = { value: 0 };
  * Materiał kibica 3D. `U` = wspólne uniformy ruchu tłumu (U_KIB ze stadionu). Instancje dalej niż `uLod` m od kamery są
  * zwijane (rysuje je impostor z atlasu). Uniform `lod` ustawiać w onBeforeRender siatki.
  */
-export function materialKibica3D(U: Record<string, { value: number }>): { mat: THREE.MeshLambertMaterial; lod: { value: number } } {
+export function materialKibica3D(U: Record<string, { value: number }>, barwy: Record<string, THREE.IUniform> = uniformyBarw("#c8102e", "#ffffff")): { mat: THREE.MeshLambertMaterial; lod: { value: number } } {
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (sh) => {
     for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
-    sh.uniforms.uLod = U_LOD;
+    sh.uniforms.uLod = U_LOD; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; Object.assign(sh.uniforms, barwy);
     const un = Object.keys(U).map((k) => `uniform float ${k};`).join(" ");
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", `#include <common>
-attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aP1; attribute vec3 aN1; attribute vec3 aP2; attribute vec3 aN2; attribute float aCz;
-${un} uniform float uLod; varying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl;`)
+attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aP1; attribute vec3 aN1; attribute vec3 aP2; attribute vec3 aN2; attribute float aCz; attribute vec3 aKurtka; attribute vec2 aLok;
+${un} uniform float uLod; varying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;`)
       .replace("#include <beginnormal_vertex>", `${GLSL_RUCH}
 // ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
 float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) + vLat, 0.0, 1.0);
 vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
-vCz = aCz; vNl = objectNormal;`)
+vCz = aCz; vNl = objectNormal; vMlyn = mlyn; vKurtka = aKurtka; vLok = aLok;`)
       .replace("#include <begin_vertex>", `vec3 transformed = mix(mix(position, aP1, wstal), aP2, rece * wstal);
 vYl = transformed.y;
 transformed.x += kol * (transformed.y + 0.5);
@@ -104,7 +109,7 @@ float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0
 if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // dalej: impostor z atlasu (granica rozmyta per kibic — bez widocznego szwu)
 #endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA)
+      .replace("#include <common>", "#include <common>\nvarying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR)
       .replace("#include <color_fragment>", `#include <color_fragment>
 // wygląd z DNA miejsca
 float d1 = vDna, d2 = fract(vDna * 7.13 + vInd), d3 = fract(vDna * 13.7 + 0.31), d4 = fract(vInd * 5.9 + vDna * 3.1);
@@ -116,19 +121,28 @@ float wkK = wiekKibica(vInd); vec2 stK = starzenieKibica(wkK, d2);
 if (d2 >= 0.8 && wkK < 40.0) wlosy = lin(d2 < 0.9 ? vec3(0.3, 0.2, 0.12) : vec3(0.14, 0.1, 0.07)); // siwe i łyse warianty palety tylko u starszych
 wlosy = mix(wlosy, lin(vec3(0.66, 0.65, 0.63)), stK.x * 0.9);
 if (stK.y > 0.5) wlosy = skora * 0.97;
-bool czapka = d3 < 0.27;
-vec3 kolCzapki = d3 < 0.12 ? vColor : lin(vec3(0.12, 0.13, 0.15));
+// czapki: zimowe z mechanizmu pogody (U_UBIOR.uCzapki — ten sam próg z DNA co w atlasie) + przez cały rok czapki z daszkiem
+bool zimowa = czapkaKibica(vInd) > 0.5;
+bool czapka = zimowa || d3 < 0.1;
+vec3 kolCzapki = zimowa ? kolorCzapki(vInd, vGosc) : d3 < 0.05 ? barwa1(vGosc) : lin(vec3(0.12, 0.13, 0.15));
+float kurtka = kurtkaKibica(vInd, vMlyn), szal = szalikKibica(vInd, vMlyn);
+vec3 tulow = mix(vColor, vKurtka, kurtka) * (0.9 + 0.2 * d4);
 vec3 spodnie = lin(d4 < 0.45 ? vec3(0.2, 0.27, 0.42) : d4 < 0.75 ? vec3(0.09, 0.09, 0.1) : d4 < 0.9 ? vec3(0.32, 0.33, 0.35) : vec3(0.55, 0.48, 0.36));
 vec3 buty = d2 > 0.6 ? lin(vec3(0.85)) : lin(vec3(0.08));
 vec3 c = vColor; // góra: koszulka/kurtka (barwy klubu, sektor gości)
-if (vCz < 0.5) c = skora;
-else if (vCz < 1.5) c = vColor * (0.9 + 0.2 * d4);
+if (vCz < 0.5) c = szal > 0.5 ? kolorSzalika(vLok.y * 3.0, vGosc) : skora; // szyja owinięta szalikiem
+else if (vCz < 1.05) c = tulow; // ramię (rękaw)
+else if (vCz < 1.2) c = kurtka > 0.5 ? tulow : skora; // przedramię: rękaw kurtki albo goła ręka w koszulce
+else if (vCz < 1.5) { c = tulow; // tułów: koszulka/kurtka; szalik na szyi — pas u góry i u części zwisające końce
+  float pas = step(0.36, vLok.y), konce = step(0.5, fract(vInd * 2.31)) * step(abs(vLok.x - 0.18), 0.09) * step(-0.25, vLok.y) * step(0.3, vNl.z); // końce tylko z przodu
+  if (szal > 0.5 && max(pas, konce) > 0.5) c = kolorSzalika(pas > 0.5 ? vLok.x * 5.0 : vLok.y * 6.0, vGosc); }
 else if (vCz < 2.5) c = spodnie;
 else if (vCz < 3.5) c = buty;
 else if (vCz < 4.5) { // głowa: włosy z tyłu i na czubku (albo czapka), twarz z przodu
   float wl = step(0.35, vNl.y) + step(vNl.z, -0.25) * step(0.0, vNl.y + 0.35);
   c = mix(skora, czapka ? kolCzapki : wlosy, clamp(wl, 0.0, 1.0));
   if (czapka && vNl.y > -0.1) c = kolCzapki;
+  if (zimowa && vNl.y > 0.85 && step(0.4, fract(vInd * 9.3)) > 0.5) c = barwa2(vGosc) * 0.5 + 0.45; // pompon
 } else c = skora; // dłonie
 c *= (0.72 + 0.28 * clamp((vYl + 0.56) / 1.3, 0.0, 1.0)) * 1.12; // okluzja: nogi i dół sylwetki w cieniu rzędu przed nimi
 diffuseColor.rgb = c;`)

@@ -12,7 +12,8 @@ import { nowaNazwaSponsora, rozliczRatySponsorow, wzbogacOferty, zaliczkaPrzyPod
 import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienListy2e, tydzienListy2f, tydzienListy2g, tydzienListy2h, tydzienListy2i, tydzienListy2j, tydzienListy2k, tydzienListy2m, tydzienListy2n, tydzienListy2o, tydzienListy2p, tydzienListy2q, tydzienListy2r, tydzienListy2s, tydzienListy2t, tydzienListy2u, nieobecnosciListy2o, przedKolejkaListy2, przedKolejkaListy2b, nieobecnosciListy2, wybierzFuzje, polaczKluby } from "./realia5";
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet, dataGry, nrDnia } from "./extranet";
-import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena"; // cennik transferów polskich lig (kadryLimity / kalibracja cen)
+import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena";
+import { blokadaZgloszenia, przegladKadrAI, przepisyKadry, wolneMiejsca } from "./kadryLimity"; // cennik transferów polskich lig (kadryLimity / kalibracja cen)
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { ogloszenieReorganizacji, zastosujReorganizacje } from "./reorganizacja";
 import { epokaPoSezonie, miejscowosciOkregu, migawkaEpoki, nadajTozsamosc, nazwaNowegoKlubu, skrotKlubu } from "./generatorEpoki";
@@ -131,6 +132,26 @@ function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, 
   s.xiKolejki = { kolejka: kolejkaNr, liga: liga.nazwa, gracze };
   if (!s.xiHistoria) s.xiHistoria = [];
   s.xiHistoria.push(s.xiKolejki);
+}
+
+/** Lead relacji z konferencji: bez powtórzonych nagłówków i bez powtarzania tej samej formułki przed cytatem
+ *  („Bez nerwów w Hutniku. „…” · Bez nerwów w Hutniku. „…”” → druga już tylko jako cytat) — audyt 2026 r6. */
+function leadKonferencji(n: string[]): string {
+  const bylo = new Set<string>(), wst = new Set<string>(); const out: string[] = [];
+  for (const t of n) {
+    if (bylo.has(t)) continue; bylo.add(t);
+    const m = /^([^„]{4,60}?)[.:]\s+(„.*)$/.exec(t);
+    if (m && wst.has(m[1])) { out.push(m[2]); continue; }
+    if (m) wst.add(m[1]);
+    out.push(t);
+  }
+  return out.join(" · ");
+}
+
+/** Bilans trenera (KarieraTrenera) — jeden licznik dla ligi i pucharów europejskich, zgodny z s.archiwumMeczow (rekordy kariery). */
+export function wpiszMeczTrenera(s: StanGry, moje: number, ich: number) {
+  const tw = trenerOtwarty(s);
+  if (tw) { tw.mecze++; tw.bz += moje; tw.bp += ich; if (moje > ich) tw.w++; else if (moje < ich) tw.p++; else tw.r++; }
 }
 
 /** Otwarty etap pracy trenera (klub obecny). */
@@ -415,6 +436,7 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
     s.powolaniKlubowi = []; s.wykonawcy = undefined; s.niedostepni = {};
   }
   s.mojKlub = klubId;
+  if (poczatek) try { przegladKadrAI(s, true); } catch (e) { console.warn("kadryLimity — start", e); } // limity kadr: kluby AI z realnymi kadrami (do 37 nazwisk) porządkują się przed sezonem
   if (!s.trenerAgent) s.trenerAgent = losujAgenta(s.kluby[klubId]?.poziom);
   otworzKarieraTrenera(s, s.kluby[klubId].nazwa);
   podpiszKontraktTrenera(s, s.kluby[klubId]);
@@ -559,7 +581,7 @@ export function przygotujKolejke(s: StanGry) {
         // brak młodzieżowca w kadrze — asystent powołuje najlepszego uprawnionego juniora z akademii (zgłoszonego do rozgrywek seniorów)
         const mk = s.kluby[s.mojKlub];
         const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && z.poz !== "BR" && liczySieJakoMlodziezowiec(z, poziom, s.sciezka) && dostepny(s, z)).sort((a, b) => b.umiej - a.umiej)[0];
-        if (!jun || mk.zawodnicy.length >= 26) {
+        if (!jun || blokadaZgloszenia(s, mk.id, jun)) {
           wiadomosc(s, `⚠️ Brakuje uprawnionego młodzieżowca (wymóg: ${wym}) — grozi walkower 0:3! Ściągnij młodzieżowca (transfery/akademia) albo zwolnij miejsce w kadrze dla juniora.`);
           break;
         }
@@ -796,7 +818,7 @@ export function odpowiedzKonferencja(s: StanGry, idx: number) {
     if (o.motywacja) s.motywacjaMeczu = Math.max(-0.05, Math.min(0.05, (s.motywacjaMeczu ?? 0) + o.motywacja));
     if (o.zawodnik && s.zawodnicy[o.zawodnik.id]) { const z = s.zawodnicy[o.zawodnik.id]; z.morale = Math.max(0, Math.min(100, z.morale + o.zawodnik.morale)); }
     const red = k.dziennikarz?.redakcja ?? k.media;
-    wiadomosc(s, `🎙 ${red ? red + ": " : ""}${o.naglowek ? (/[„"]/.test(o.naglowek) ? `${o.naglowek} — ` : `„${o.naglowek}” — `) : ""}${o.odzew}`);
+    wiadomosc(s, `🎙 ${red ? red + ": " : ""}${o.naglowek ? (/[„"]/.test(o.naglowek) ? `${o.naglowek} — ` : `„${o.naglowek}” — `) : ""}${o.naglowek && o.odzew ? o.odzew.charAt(0).toLowerCase() + o.odzew.slice(1) : o.odzew}`); // r6: po myślniku małą literą
     // studio sędziów: publiczna krytyka sędziego → organ dyscyplinarny (upomnienie / nagana / kara pieniężna — generatorSedziow/kary.ts)
     { const ost = ostroscKrytyki(k.kontekst, o.tekst); if (ost) karaZaKrytyke(s, { kto: `trener ${dopKlubu(s.kluby[s.mojKlub]?.nazwa ?? "")}`.trim(), klubId: s.mojKlub, ostrosc: ost, klucz: `${s.sezon}:${s.kolejka}:${k.typ ?? "konf"}` }); }
   } else if (idx < 0 && k.typ) {
@@ -813,7 +835,7 @@ export function odpowiedzKonferencja(s: StanGry, idx: number) {
   else {
     s.konferencja = undefined;
     // najmocniejszy nagłówek trafia do prasy
-    if (naglowki.length) s.prasa = [{ sezon: s.sezon, kolejka: s.kolejka, gazeta: k.dziennikarz?.redakcja ?? k.media ?? "prasa", tytul: naglowki[naglowki.length - 1], lead: `Konferencja ${k.typ === "przed" ? "przedmeczowa" : "pomeczowa"}: ${naglowki.slice(0, -1).join(" · ") || "trener odpowiadał na pytania dziennikarzy."}`, ocena: 0 }, ...(s.prasa ?? [])].slice(0, 40);
+    if (naglowki.length) s.prasa = [{ sezon: s.sezon, kolejka: s.kolejka, gazeta: k.dziennikarz?.redakcja ?? k.media ?? "prasa", tytul: naglowki[naglowki.length - 1], lead: `Konferencja ${k.typ === "przed" ? "przedmeczowa" : "pomeczowa"}: ${leadKonferencji(naglowki.slice(0, -1)) || "trener odpowiadał na pytania dziennikarzy."}`, ocena: 0 }, ...(s.prasa ?? [])].slice(0, 40);
   }
 }
 
@@ -1084,7 +1106,7 @@ export function zagrajKolejke(s: StanGry) {
         pog = { nazwa: "Termin rezerwowy", ikona: "🗓️", gole: 1, frek: 0.95, atut: 1 };
         s.zaleglosc = (s.zaleglosc ?? 0) + 1;
       } else if (moj && pog.odbywa === true && (pog.naSztucznej || pog.opoznienie || pog.przerwy || (pog.kodBoiska && !/^(dobra|idealna|mokra)$/.test(pog.kodBoiska)))) {
-        wiadomosc(s, `🌦 Warunki ${wMiejscowosci(kd.miasto)}: ${pog.opis ?? pog.nazwa}.${pog.decyzja ? ` ${pog.decyzja}` : ""}${pog.przerwy ? ` Sędzia zarządził: ${pog.przerwy.join("; ")}.` : ""}`);
+        wiadomosc(s, `🌦 Warunki ${wMiejscowosci(kd.miasto)}: ${((t: string) => t.charAt(0).toLowerCase() + t.slice(1))(pog.opis ?? pog.nazwa)}.${pog.decyzja ? ` ${pog.decyzja}` : ""}${pog.przerwy ? ` Sędzia zarządził: ${pog.przerwy.join("; ")}.` : ""}`);
       } else if (moj && pog.odbywa == null && pog.frek <= 0.72 && murawa === "naturalna" && szansa(0.32)) { // stare zapisy (pogoda bez generatora)
         wiadomosc(s, `❄️ Mecz przełożony z powodu aury (${pog.nazwa}) — naturalna murawa nie nadaje się do gry, termin rezerwowy w środku tygodnia.`);
         pog = { nazwa: "Termin rezerwowy", ikona: "🗓️", gole: 1, frek: 0.95, atut: 1 };
@@ -1481,8 +1503,10 @@ function po_meczu(s: StanGry, uSiebie: boolean, gd: number, gg: number, dom: str
   const ich = uSiebie ? gg : gd;
   const rywal = s.kluby[uSiebie ? gosc : dom];
   const wynik = moje > ich ? "wygrana" : moje < ich ? "porażka" : "remis";
-  const tw = trenerOtwarty(s);
-  if (tw) { tw.mecze++; tw.bz += moje; tw.bp += ich; if (moje > ich) tw.w++; else if (moje < ich) tw.p++; else tw.r++; }
+  wpiszMeczTrenera(s, moje, ich);
+  // Audyt 2026: walkower nie przechodzi przez poMeczu → bez wpisu w archiwum rekordy kariery („Mecze 1”) rozjeżdżały się z bilansem („Mecze 4”)
+  { const a = (s.archiwumMeczow ??= []); const ost = a[a.length - 1];
+    if (!ost || ost.sezon !== s.sezon || ost.kolejka !== s.kolejka || ost.rywal !== rywal.nazwa) { a.push({ sezon: s.sezon, kolejka: s.kolejka, rywal: rywal.nazwa, dom: uSiebie, my: moje, oni: ich, strzelcy: [] }); if (a.length > 600) s.archiwumMeczow = a.slice(-600); } }
   // Mały, natychmiastowy odruch zarządu (dla odczucia). Główna ocena = miejsce w tabeli (ocenZarzad w tydzien()).
   const upset = rywal.renoma > s.kluby[s.mojKlub].renoma + 0.1 ? 1.6 : 1;
   const zmiana = moje > ich ? 1.5 * upset : moje < ich ? -1.2 : 0.2;
@@ -1675,7 +1699,7 @@ function tydzien(s: StanGry) {
   // Deadline day: w ostatniej kolejce otwartego okna ofert jest więcej (gorączka transferowa).
   const deadline = oknoOtwarte(s) && !oknoTransferowe(s.sezon, ileKolejek(s), s.kolejka + 1, false, moj.poziom, kalMojejLigi(s)).otwarte;
   if (oknoOtwarte(s) && moj.zawodnicy.length > 14) {
-    const kupcyZa = (z: Zawodnik) => Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.poziom <= moj.poziom + 1 && k.poziom >= moj.poziom - 2 && k.zawodnicy.length < 25);
+    const kupcyZa = (z: Zawodnik) => Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.poziom <= moj.poziom + 1 && k.poziom >= moj.poziom - 2 && wolneMiejsca(s, k) > 1);
     // 1) Wystawieni na sprzedaż — oferty tym chętniej, im rozsądniejsza cena wywoławcza.
     const wystawieni = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => (z.wystawiony ?? 0) > 0 && !z.macierzysty);
     for (const z of wystawieni) {
@@ -1703,7 +1727,7 @@ function tydzien(s: StanGry) {
       if (!z || z.macierzysty || z.kontraktTyp === "amator" || (z.wystawiony ?? 0) > 0 || s.oferty.some((o) => o.zawodnikId === z.id)) continue;
       if (moj.poziom <= 1 || z.umiej < zakresUmiej(moj.poziom - 1)[0] + 2) continue; // gra na poziomie wyższej ligi
       if (!szansa(deadline ? 0.25 : 0.1)) continue;
-      const kupcy = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.poziom < moj.poziom && k.poziom >= moj.poziom - 3 && k.zawodnicy.length < 28);
+      const kupcy = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.poziom < moj.poziom && k.poziom >= moj.poziom - 3 && wolneMiejsca(s, k) > 0);
       if (!kupcy.length) continue;
       const kupiec = wybierzWazone(kupcy, (k) => wagaBliskosci(s, moj, k) * (1 + k.renoma));
       const baza = wycenaTransferowa(s, z) * popytKupca(kupiec.poziom, moj.poziom); // wycena wg szczebla sprzedawcy (talent ponad ligę — część ceny wyższej ligi) + dopłata klubu z wyższej ligi
@@ -3221,7 +3245,7 @@ export function rynekAI(s: StanGry, skala = 1) {
   const juniorSet = new Set(s.kluby[s.mojKlub].juniorzy ?? []);
   const ile = Math.max(1, Math.round(losInt(6, 16) * skala));
   for (let t = 0; t < ile; t++) {
-    const kupcy = kluby.filter((k) => k.zawodnicy.length < 23 && k.kasa > progZakupuAI(k.poziom)); // rynekTransferowy: próg wg szczebla (klasa B nie ma 60 tys.)
+    const kupcy = kluby.filter((k) => k.zawodnicy.length < 23 && wolneMiejsca(s, k) > 1 && k.kasa > progZakupuAI(k.poziom)); // rynekTransferowy: próg wg szczebla (klasa B nie ma 60 tys.)
     const buyer = kupcy[losInt(0, Math.max(0, kupcy.length - 1))];
     if (!buyer) continue;
     const sprz = kluby.filter((k) => k.id !== buyer.id && k.zawodnicy.length > 16);
@@ -3237,7 +3261,7 @@ export function rynekAI(s: StanGry, skala = 1) {
       .filter((z) => z && !z.macierzysty && !juniorSet.has(z.id) && z.umiej >= prog && !z.przyszlyKlub && !maPrawoGracza(s, z.id)) // prawo pierwokupu/odkupu gracza — tylko przez licytację
       .sort((a, b) => b.umiej - a.umiej);
     let kand: Zawodnik | undefined; let forma: "kupno" | "wypozyczenie" | null = null;
-    for (const z of kandydaci) { forma = realnyTransfer(s, z, seller, buyer); if (forma) { kand = z; break; } }
+    for (const z of kandydaci) { forma = realnyTransfer(s, z, seller, buyer); if (forma && buyer.poziom <= 1 && blokadaZgloszenia(s, buyer.id, z)) forma = null; /* kadryLimity: lista A Ekstraklasy */ if (forma) { kand = z; break; } }
     if (!kand || !forma) continue;
     if (forma === "wypozyczenie") { wypozyczenieAI(s, kand, seller, buyer); continue; }
     // generatorRynku: kwota wg kalibracji i długości kontraktu (efekt Bosmana), klauzule (sell-on, raty, bonusy, odstępne),
@@ -3250,7 +3274,7 @@ export function rynekAI(s: StanGry, skala = 1) {
   // Wolni transferzy — kilka klubów AI dobiera z rynku wolnych.
   const ileWolnych = losInt(3, 8); // SIL-064: liczba podpisań losowana raz
   for (let i = 0; i < ileWolnych && s.wolni.length; i++) {
-    const chetni = kluby.filter((k) => k.zawodnicy.length < 22);
+    const chetni = kluby.filter((k) => k.zawodnicy.length < 22 && wolneMiejsca(s, k) > 1);
     const buyer = chetni[losInt(0, Math.max(0, chetni.length - 1))];
     if (!buyer) break;
     const wNeg = new Set((s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId));
@@ -3285,7 +3309,7 @@ function wypozyczeniaMlodziezowcowAI(s: StanGry, kluby: Klub[], juniorSet: Set<s
     if (!szansa(0.5)) continue;
     const mlody = seller.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.wiek <= 21 && !z.macierzysty && !juniorSet.has(z.id) && miejsceWKadrze(s, z) > 3).sort((a, b) => b.potencjal - a.potencjal)[0];
     if (!mlody) continue;
-    const cele = kluby.filter((k) => k.poziom > seller.poziom && k.poziom <= seller.poziom + 2 && k.zawodnicy.length < 24 && !k.pozaLiga && !k.pozaPiramida);
+    const cele = kluby.filter((k) => k.poziom > seller.poziom && k.poziom <= seller.poziom + 2 && k.zawodnicy.length < 24 && wolneMiejsca(s, k) > 1 && !k.pozaLiga && !k.pozaPiramida);
     if (!cele.length) continue;
     wypozyczenieAI(s, mlody, seller, wybierzWazone(cele, (k) => wagaBliskosci(s, seller, k) * (k.poziom === seller.poziom + 1 ? 2 : 1)));
   }
@@ -3296,7 +3320,7 @@ function powrotyWeteranow(s: StanGry, kluby: Klub[]) {
   for (const z of Object.values(s.zawodnicy)) {
     if (z.wiek < 33 || !z.wychowanek || !z.klubId || z.klubId === s.mojKlub || z.macierzysty || !szansa(0.15)) continue;
     const obecny = s.kluby[z.klubId]; const dom = kluby.find((k) => k.nazwa === z.wychowanek);
-    if (!obecny || !dom || dom.id === obecny.id || dom.poziom <= obecny.poziom || dom.zawodnicy.length >= 26) continue;
+    if (!obecny || !dom || dom.id === obecny.id || dom.poziom <= obecny.poziom || wolneMiejsca(s, dom) < 1) continue;
     obecny.zawodnicy = obecny.zawodnicy.filter((x) => x !== z.id);
     z.klubId = dom.id; dom.zawodnicy.push(z.id); z.pensja = pensjaDla(z.umiej, dom.poziom);
     z.kontraktTyp = kontraktTyp(dom.poziom); z.kontraktDo = koniecUmowy(s, 1, z.wiek);
@@ -4106,7 +4130,7 @@ export function wypozyczDoSiebie(s: StanGry, zawodnikId: string): string | null 
   const z = s.zawodnicy[zawodnikId];
   const moj = s.kluby[s.mojKlub];
   if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte.";
-  if (moj.zawodnicy.length >= 26) return "Kadra jest pełna (max 26).";
+  { const bl = blokadaZgloszenia(s, moj.id, z); if (bl) return `⛔ ${bl}`; }
   if (!z.klubId || z.klubId === moj.id) return "Nie możesz wypożyczyć tego zawodnika.";
   if (z.macierzysty) return `${z.nazwisko} jest już na wypożyczeniu.`;
   const parent = s.kluby[z.klubId];
@@ -4143,7 +4167,7 @@ export function wypozyczNaZewnatrz(s: StanGry, zawodnikId: string): string | nul
   if (z.macierzysty) return "Tego zawodnika sam masz na wypożyczeniu — nie możesz go podnająć.";
   if (moj.zawodnicy.length <= 15) return "Za mała kadra, żeby wypożyczać (min 15).";
   // Klub docelowy: najchętniej mniejszy (niższa liga), z miejscem w kadrze.
-  const kandydaci = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.rezerwaDla !== moj.id && k.zawodnicy.length < 24);
+  const kandydaci = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.rezerwaDla !== moj.id && k.zawodnicy.length < 24 && wolneMiejsca(s, k) > 1);
   const zgodny = kandydaci.find((k) => k.poziom > moj.poziom && k.poziom <= moj.poziom + 2 && !!zgodaKibicow(s, moj, k)); // klub zaprzyjaźniony (zgoda kibiców) chętniej przyjmuje
   const cel = zgodny ?? kandydaci.filter((k) => k.poziom > moj.poziom).sort((a, b) => a.poziom - b.poziom)[0]
     ?? kandydaci.filter((k) => k.poziom >= moj.poziom).sort((a, b) => a.poziom - b.poziom)[0]
@@ -4221,7 +4245,7 @@ function zakonczWypozyczenia(s: StanGry) {
     if (z.wykup?.obowiazek && z.klubId === s.mojKlub) { const b = wykupZWypozyczenia(s, z.id); if (!b) continue; wiadomosc(s, `⚠ Obowiązkowy wykup ${imieINazwisko(z)} nieudany: ${b}`); }
     if (z.wykup && z.klubId === s.mojKlub) { wiadomosc(s, `🔁 Nie skorzystałeś z opcji wykupu ${imieINazwisko(z)} — wraca do klubu macierzystego.`); z.wykup = undefined; }
     wrocZWypozyczenia(s, z);
-    if (moj) { const n = s.kluby[s.mojKlub].zawodnicy.length; wiadomosc(s, `${imieINazwisko(z)} wrócił z wypożyczenia.${n > 26 ? ` ⚠ Kadra ${n}/26 — przed startem rozgrywek zwolnij, sprzedaj albo wypożycz zawodnika (limit zgłoszenia).` : ""}`); }
+    if (moj) { const n = s.kluby[s.mojKlub].zawodnicy.length; wiadomosc(s, `${imieINazwisko(z)} wrócił z wypożyczenia.${n > przepisyKadry(s, s.kluby[s.mojKlub].poziom).limit ? ` ⚠ Kadra ${n}/${przepisyKadry(s, s.kluby[s.mojKlub].poziom).limit} — ponad limit zgłoszeń: zwolnij, sprzedaj, wypożycz albo przesuń kogoś do rezerw (inaczej najsłabsi nie zostaną zgłoszeni do gry).` : ""}`); }
     else if (s.kapitan === z.id) s.kapitan = null;
   }
 }
@@ -4233,7 +4257,7 @@ export function zakonczWypozyczenieTeraz(s: StanGry, zawodnikId: string): string
   const moje = z.macierzysty === s.mojKlub; // Ty go wypożyczyłeś na zewnątrz
   const uCiebie = z.klubId === s.mojKlub && z.macierzysty !== s.mojKlub; // masz go u siebie na wypożyczeniu
   if (!moje && !uCiebie) return "To nie jest Twoje wypożyczenie.";
-  if (moje && s.kluby[s.mojKlub].zawodnicy.length >= 26) return "Kadra jest pełna (max 26) — zrób miejsce przed powrotem.";
+  if (moje) { const bl = blokadaZgloszenia(s, s.mojKlub, z); if (bl) return `⛔ ${bl} Zrób miejsce przed powrotem.`; }
   const docelowy = moje ? s.kluby[s.mojKlub].nazwa : (z.macierzysty ? s.kluby[z.macierzysty].nazwa : "klub macierzysty");
   wrocZWypozyczenia(s, z);
   if (uCiebie) { s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null; uzupelnijSkladPoOdejsciu(s); }
@@ -4300,7 +4324,7 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
   const z = s.zawodnicy[zawodnikId];
   const moj = s.kluby[s.mojKlub];
   if (!oknoOtwarte(s) && z.klubId && !opc.uzgodnione) return { ok: false, etap: "okno", powod: "Okno transferowe jest zamknięte." }; // wolny zawodnik — rejestracja także poza oknem; SIL-030: transfer uzgodniony w oknie (wniosek złożony w terminie) rejestruje się po badaniach
-  if (moj.zawodnicy.length >= 26) return { ok: false, etap: "kadra", powod: "Kadra jest pełna (max 26)." };
+  { const bl = blokadaZgloszenia(s, moj.id, z); if (bl) return { ok: false, etap: "kadra", powod: `⛔ ${bl}` }; } // kadryLimity: limit kadry / lista A Ekstraklasy
   if (ffpStan(s).przekroczony) return { ok: false, etap: "ffp", powod: "⚖️ Finansowe fair play: najpierw zredukuj płace / sprzedaj." };
   const wolny = !z.klubId;
   const raty = Math.max(1, Math.min(4, o.ratySezony ?? 1));
@@ -4440,7 +4464,7 @@ export function kup(s: StanGry, zawodnikId: string): string | null {
   if (!wolny && !oknoOtwarte(s))
     return "Okno zamknięte — z innego klubu kupisz tylko w oknie. Wolnych zawodników (bez klubu) możesz podpisać też poza oknem.";
   if (ffpStan(s).przekroczony) return "⚖️ Finansowe fair play: płace przekraczają przychody. Najpierw zredukuj pensje / sprzedaj, zanim dokupisz.";
-  if (moj.zawodnicy.length >= 26) return "Kadra jest pełna (max 26).";
+  { const bl = blokadaZgloszenia(s, moj.id, z); if (bl) return `⛔ ${bl}`; }
   const cena = cenaKupna(s, zawodnikId);
   const pensja = zadaniePlacowe(s, z, moj.poziom);
   const pozaOknem = wolny && !oknoOtwarte(s);
@@ -4492,7 +4516,7 @@ export function wykupKlauzula(s: StanGry, zawodnikId: string): string | null {
   if (!z.klubId) return "Zawodnik jest bez klubu — po prostu go podpisz.";
   if (z.klubId === moj.id) return "To już Twój zawodnik.";
   if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte.";
-  if (moj.zawodnicy.length >= 26) return "Kadra jest pełna (max 26).";
+  { const bl = blokadaZgloszenia(s, moj.id, z); if (bl) return `⛔ ${bl}`; }
   const pensja = zadaniePlacowe(s, z, moj.poziom);
   const dlug = dlugoscKontraktu(moj.poziom, false, z.wiek);
   const prowizja = z.agent ? prowizjaAgenta(pensja, dlug) : 0;
@@ -4676,11 +4700,11 @@ function przygotujBarazeGraczaW(s: StanGry) {
       // grywalny jest baraż wewnątrz Twojej grupy (np. mini-baraż 2.–5.); turnieje z innymi grupami i mecze z ligą wyżej rozgrywa symulacja
       if (bz && !bz.vsWyzsza && bz.uczestnikow <= bz.do - bz.od + 1) {
         const strefa = dolnaE.slice(bz.od - 1, bz.do).filter((id) => !dolnaE.slice(0, regZ.awans).includes(id));
-        if (strefa.includes(s.mojKlub) && strefa.length >= 2) { pula = strefa; nazwa = `Baraże o awans do ${s.ligi[p - 2]?.nazwa ?? "wyższej ligi"} (${zpnSciezki(s.sciezka).skrot})`; }
+        if (strefa.includes(s.mojKlub) && strefa.length >= 2) { pula = strefa; nazwa = `Baraże o awans do ${s.ligi[p - 2] ? dopLigi(s.ligi[p - 2].nazwa) : "wyższej ligi"} (${zpnSciezki(s.sciezka).skrot})`; }
       }
     } else {
       const { b } = regulyBarazy(i + 1, n);
-      if (b > 0 && dolnaE.length >= n + b) { const strefa = dolnaE.slice(n - b, n - b + 4 * b); if (strefa.includes(s.mojKlub)) { pula = strefa; nazwa = `Baraże o awans do ${s.ligi[p - 2]?.nazwa ?? "wyższej ligi"}`; } }
+      if (b > 0 && dolnaE.length >= n + b) { const strefa = dolnaE.slice(n - b, n - b + 4 * b); if (strefa.includes(s.mojKlub)) { pula = strefa; nazwa = `Baraże o awans do ${s.ligi[p - 2] ? dopLigi(s.ligi[p - 2].nazwa) : "wyższej ligi"}`; } }
     }
   }
   if (!pula.length && p < s.ligi.length && !regulaGranicy(s, p - 1)) { // baraż o utrzymanie (np. II liga): drużyny tuż nad strefą bezpośredniego spadku

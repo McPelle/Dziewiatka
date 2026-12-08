@@ -25,6 +25,7 @@ import { potwierdz } from "./okna";
 import { sezonTxt } from "./format";
 import { imieINazwisko } from "../engine/odmiana";
 import { PersonelKlubu } from "./sztab/PersonelKlubu";
+import { odm } from "../engine/losuj";
 
 const info = (t: string) => { if (typeof window !== "undefined" && window.alert) window.alert(t); };
 
@@ -167,7 +168,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                 <Text style={st.maly}>Masz: <Text style={{ color: K.tekst, fontWeight: "800" }}>UEFA {s.trenerLicencja ?? "C"}</Text> · Twoja liga wymaga: UEFA {wym} · dorobek: {punktyDorobku(s)} pkt</Text>
                 {s.kursLicencji ? <Text style={[st.maly, { color: M.akcent, marginTop: 4 }]}>📚 Trwa kurs UEFA {s.kursLicencji.cel} — zostało {s.kursLicencji.pozostalo} tyg., potem egzamin. Do tego czasu prowadzisz zespół warunkowo.</Text>
                   : k && cel ? (<>
-                    <Text style={[st.maly, { marginTop: 4 }]}>{k.opis} Koszt {zl(k.koszt)}, {k.tygodnie} tygodni, wymagany dorobek {k.pkt} pkt.</Text>
+                    <Text style={[st.maly, { marginTop: 4 }]}>{k.opis} Koszt {zl(k.koszt)}, {odm(k.tygodnie, "tydzień", "tygodnie", "tygodni")}, wymagany dorobek {k.pkt} pkt.</Text>
                     <Pressable onPress={() => { const b = zapiszNaKurs(s); if (b) info(b); odswiez(); }} style={[st.przyciskMaly, { marginTop: 6, alignItems: "center", borderColor: M.akcent }]}><Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Zapisz się na kurs UEFA {cel}</Text></Pressable>
                   </>) : <Text style={[st.maly, { marginTop: 4 }]}>Najwyższa licencja — UEFA Pro.</Text>}
               </View>); })()}

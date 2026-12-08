@@ -1,4 +1,5 @@
 import { sedziaOdsuniety } from "./wydzialGier";
+import { bazaKlubuPrzyWystepie } from "./statyKlubowe";
 import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
 import { KALIBRACJA, tempoWMinucie, zSzczebla } from "./kalibracja";
 import { atutSzczebla, kontekstMeczu, przebiegGoli, xgSil } from "./modelWyniku"; // jeden model wyniku: szybka symulacja = mecz na żywo / 3D
@@ -381,7 +382,7 @@ export const obserwatorzyMeczu: ((m: { dom: string; gosc: string; gd: number; gg
 /** Występ zawodnika w meczu zespołu `klubId`: we własnym zespole → z.mecze; w innym zespole klubu (powołanie I↔II↔III,
  *  PZPN IX/140) → z.meczeRezerwy. Dzięki temu mecze sezonu nie przekraczają meczów własnej drużyny (scripts/statystyki). */
 export function zaliczWystep(z: Zawodnik, klubId: string) {
-  if (z.klubId && z.klubId !== klubId) z.meczeRezerwy = (z.meczeRezerwy ?? 0) + 1; else z.mecze++;
+  if (z.klubId && z.klubId !== klubId) z.meczeRezerwy = (z.meczeRezerwy ?? 0) + 1; else { bazaKlubuPrzyWystepie(z, klubId); z.mecze++; } // statystyki klubowe (engine/statyKlubowe.ts)
   z.meczeKariera = (z.meczeKariera ?? 0) + 1;
 }
 /** Gol (i asysta/czyste konto) tylko do tabeli zespołu, w którym zawodnik naprawdę zagrał. */

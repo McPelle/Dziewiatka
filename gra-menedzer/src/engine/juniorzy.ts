@@ -4,6 +4,7 @@
 //  - możesz promować juniora do pierwszego zespołu; absolwenci (>21 l.) awansują albo odchodzą.
 // Juniorzy mają klubId = Twój klub, ale NIE są w k.zawodnicy (dopóki ich nie promujesz) — stąd osobna lista k.juniorzy.
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
+import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
 import { dopKlubu, narzKlubu, imieINazwisko } from "./odmiana";
 import { los, losInt, szansa, wybierz } from "./losuj";
 import { koniecUmowy, nadajNumerNowemu, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, zakresUmiej } from "./swiat";
@@ -115,8 +116,8 @@ export function rozwojJuniorow(s: StanGry): void {
 export function promujJuniora(s: StanGry, id: string): string | null {
   const k = s.kluby[s.mojKlub];
   if (!czyJunior(s, id)) return "To nie jest junior z Twojej akademii.";
-  if (k.zawodnicy.length >= 26) return "Kadra pierwszego zespołu jest pełna (max 26).";
   const z = s.zawodnicy[id];
+  { const bl = blokadaZgloszenia(s, k.id, z); if (bl) return `⛔ ${bl}`; } // kadryLimity
   k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
   k.zawodnicy.push(id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
   z.kontraktTyp = kontraktTyp(k.poziom); // junior w pierwszym zespole — umowa wg szczebla
@@ -176,7 +177,7 @@ export function juniorzyNowySezon(s: StanGry): void {
     if (z.wiek > 19) {
       k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
       const prog = zakresUmiej(k.poziom)[0];
-      if (z.umiej >= prog - 4 && k.zawodnicy.length < 26) {
+      if (z.umiej >= prog - 4 && !blokadaZgloszenia(s, k.id, z)) { // kadryLimity
         k.zawodnicy.push(id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
         z.kontraktTyp = kontraktTyp(k.poziom);
         z.kontraktDo = s.sezon + 2;

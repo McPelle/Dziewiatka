@@ -11,7 +11,7 @@ import { OPIS_STANDARDU, STANDARD_MN } from "../engine/projektTrybuny";
 import { HistoriaTransferow } from "./HistoriaTransferow";
 import { KronikaKlubu } from "./KronikaKlubu";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { odm } from "../engine/losuj";
+import { odm, odmSlowo } from "../engine/losuj";
 import { dzisiaj } from "../engine/dzien";
 import { dataOkresu } from "../engine/okres";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
@@ -121,7 +121,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                 <Info etyk="Miasto" wart={klub.miasto} />
                 {(() => { let t = ""; try { t = klub.pozaLiga ? "" : opisPrzynaleznosci(klub); } catch { /* brak danych przynależności */ } return t ? <Info etyk="Przynależność" wart={t} /> : null; })()}
                 <Info etyk="Stadion" wart={real?.stadion ?? klub.stadion} />
-                <Info etyk="Pojemność" wart={`${liczba(real?.pojemnosc ?? klub.pojemnosc)} miejsc`} />
+                <Info etyk="Pojemność" wart={`${liczba(real?.pojemnosc ?? klub.pojemnosc)} ${odmSlowo(real?.pojemnosc ?? klub.pojemnosc, "miejsce", "miejsca", "miejsc")}`} />
                 {klub.murawa ? <Info etyk="Murawa" wart={klub.murawa === "podgrzewana" ? "naturalna (podgrzewana)" : klub.murawa === "sztuczna" ? "sztuczna" : "naturalna"} /> : null}
                 {(real?.adres || klub.adres) ? <Info etyk="Adres" wart={real?.adres ?? klub.adres} /> : null}
                 {(klub.zalozony || real?.rok) ? <Info etyk="Rok założenia" wart={String(klub.zalozony ?? real?.rok)} /> : null}

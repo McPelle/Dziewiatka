@@ -4,6 +4,8 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import * as THREE from "three";
 import { zbudujStadion, swiatla } from "../../../../src/ui/three/stadion3d";
+import { planMeczu } from "../../../../src/ui/three/pogodaSwiatlo";
+import { zbudujSezon } from "../../../../src/ui/three/pogodaSwiatlo/sezon3d";
 import { DL, SZ } from "../../../../src/ui/three/trybuny3d";
 import { Stadion3DWidok } from "../../../../src/ui/three/Stadion3DWidok";
 import { nowaGra } from "../../../../src/engine/swiat";
@@ -44,13 +46,26 @@ function ScenaMeczu() {
     const el = ref.current!; const W = el.clientWidth, H = Math.round(W * 0.56);
     const renderer = new THREE.WebGLRenderer({ antialias: false }); renderer.setSize(W, H); renderer.setPixelRatio(2); el.appendChild(renderer.domElement);
     const scena = new THREE.Scene(); const lekka = q.get("lekka") === "1";
-    const stad = zbudujStadion(s, klub, { noc: false, wieczor: false, snieg: false, deszcz: false, widzowie: +(q.get("widzowie") ?? 0) || Math.round(klub.pojemnosc * 0.9), lekka });
+    const widz = +(q.get("widzowie") ?? 0) || Math.round(klub.pojemnosc * 0.9), kg = q.get("goscie")?.split("_");
+    const stad = zbudujStadion(s, klub, { noc: false, wieczor: false, snieg: false, deszcz: false, widzowie: widz, lekka, ...(kg && kg.length >= 2 ? { goscie: { kolory: [kg[0], kg[1]] as [string, string], ile: Math.round(widz * 0.05) } } : {}) });
     scena.add(stad.grupa); swiatla(scena, false, false, lekka);
+    // pora=RRRR-MM-DD (opcjonalnie godz=HH:MM): pory roku ze studia pogody (sezon3d: czapki kibiców zimą, szron/śnieg, liście)
+    let sezon: ReturnType<typeof zbudujSezon> = null;
+    if (q.get("pora")) { try { const plan = planMeczu(s, klub, new Date(q.get("pora") + "T12:00:00"), q.get("godz") ?? "15:00", { telefon: true, lekka }); sezon = zbudujSezon(scena, plan, stad.grupa, { renderer }); (window as any).__dzSezon = plan.sezon; } catch (e) { (window as any).__dzSezonBlad = String(e); } }
     const cam = new THREE.PerspectiveCamera(34, W / H, 0.5, 900);
-    const ustaw = (r: string) => { if (r === "bramka") cam.position.set(-DL / 2 - 30, 14, 0); else if (r === "gora") cam.position.set(0, 90, 60); else cam.position.set(0, 30, SZ / 2 + 52); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); };
+    // ujęcia: tv (kamera główna), bramka, gora; trybuna = zbliżenie teleobiektywem na trybunę naprzeciw (jak zrzuty pogody, ok. 28 m),
+    // blisko = kamera przy linii bocznej na pierwsze rzędy (kibice 3D), mlyn = sektor za bramką gospodarzy, goscie = róg gości
+    const ustaw = (r: string) => { cam.fov = 34;
+      if (r === "bramka") cam.position.set(-DL / 2 - 30, 14, 0); else if (r === "gora") cam.position.set(0, 90, 60);
+      else if (r === "trybuna") { cam.fov = 12; cam.position.set(6, 9, -24); cam.lookAt(0, 8, -52); }
+      else if (r === "blisko") { cam.fov = 40; cam.position.set(4, 3, -SZ / 2 + 1); cam.lookAt(-6, 5, -SZ / 2 - 12); }
+      else if (r === "mlyn") { cam.fov = 22; cam.position.set(-DL / 2 + 14, 6, 6); cam.lookAt(-DL / 2 - 14, 6, -2); }
+      else if (r === "goscie") { cam.fov = 22; cam.position.set(DL / 2 - 14, 6, -6); cam.lookAt(DL / 2 + 14, 6, -SZ * 0.27); }
+      else cam.position.set(0, 30, SZ / 2 + 52);
+      if (!["trybuna", "blisko", "mlyn", "goscie"].includes(r)) cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); };
     ustaw("tv"); (window as any).__dzKameraMeczu = ustaw;
     (window as any).__dzScena3D = { scena, cam, renderer, stad };
-    let raf = 0; const petla = () => { (stad as any).aktualizuj?.(performance.now() / 1000, 0.3); renderer.render(scena, cam); raf = requestAnimationFrame(petla); };
+    let raf = 0; const petla = () => { (stad as any).aktualizuj?.(performance.now() / 1000, 0.3); sezon?.aktualizuj(performance.now() / 1000, cam); renderer.render(scena, cam); raf = requestAnimationFrame(petla); };
     try { petla(); } catch (e) { (window as any).__dzAwaria3D = String(e); }
     return () => cancelAnimationFrame(raf);
   }, []);

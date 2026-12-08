@@ -1,0 +1,76 @@
+// UBIÓR KIBICÓW NA TRYBUNACH (sylwetki z atlasu + kibice 3D z bliska — ten sam człowiek, ten sam strój w obu LOD):
+//  • każdy kibic ma z DNA miejsca DWIE warstwy: koszulkę (kolor instancji: koszulka meczowa klubu w barwie 1 albo 2,
+//    biała, czarna, szara, granatowa, zwykły t-shirt) i kurtkę (atrybut aKurtka: czarna, granatowa, grafitowa, oliwkowa,
+//    bordowa, beżowa, klubowa bluza/kurtka, kolorowy puchowy bezrękawnik…) — shader wybiera warstwę wg uZima
+//    (ten sam kibic zawsze tak samo: próg z DNA), więc lato = koszulki, zima = kurtki, wiosna/jesień = mieszanka;
+//  • szalik na szyi w barwach klubu (sektor gości — barwy gości), zimą częściej, w młynie prawie każdy;
+//  • czapki zimowe (uCzapki z mechanizmu pogody — pogodaSwiatlo/sezon3d.ts) w barwach klubu, ciemne albo jasne, z pomponem.
+// Barwy klubu i gości są uniformami materiału (per stadion), pora roku i czapki — wspólne (ustawia ostatnia scena:
+// stadion3d z daty gry, potem studio pogody z temperatury dnia meczu).
+import * as THREE from "three";
+
+/** Wspólne uniformy ubioru tłumu: uZima 0 (upał: koszulki) … 1 (mróz: kurtki), uCzapki — udział czapek zimowych 0..1. */
+export const U_UBIOR = { uZima: { value: 0.5 }, uCzapki: { value: 0 } };
+
+/** Średnia temperatura miesiąca w Polsce (°C, dzień meczowy) — gdy brak planu pogody (podgląd stadionu, menu). */
+const SREDNIA_MIESIACA = [-1, 0, 4, 9, 14, 17, 19, 19, 14, 9, 4, 0];
+
+/** Ile kibiców w kurtkach przy danej temperaturze: ≥ 22°C nikt, ≤ 3°C wszyscy (poza „morsami”, por. próg w shaderze). */
+export function zimaZTemperatury(t: number): number { return Math.max(0, Math.min(1, (22 - t) / 19)); }
+/** Ubiór tłumu z samej daty (średnia miesiąca). */
+export function zimaZDaty(d: Date): number { return zimaZTemperatury(SREDNIA_MIESIACA[d.getMonth()] ?? 12); }
+/** Udział czapek zimowych z samej daty (jak engine/pogoda sezonSceny: ≤ 0°C 78%, ≤ 4°C 55%, ≤ 8°C 28%). */
+export function czapkiZDaty(d: Date): number { const t = SREDNIA_MIESIACA[d.getMonth()] ?? 12; return t <= 0 ? 0.78 : t <= 4 ? 0.55 : t <= 8 ? 0.28 : 0; }
+
+const KASUAL = ["#b33a3a", "#2f6db5", "#3c8a4e", "#e2c044", "#d9d4c7", "#6d4c8c", "#e07b39", "#5fa3c7", "#c56a8f", "#7d8f3a"];
+const KURTKI = ["#17181b", "#17181b", "#1e2a44", "#3b3e44", "#4a5236", "#5b1e27", "#8b7a5c", "#2d3a2e", "#454a55", "#1d2333"];
+const PUCHOWE = ["#b0282e", "#2649a8", "#d0632a", "#d8d8d8", "#2e7d5b"];
+/** Kurtka w barwie klubu — przyciemniona jak kolor tkaniny w cieniu (kurtka, nie koszulka meczowa). */
+const ciemniej = (hex: string, f: number) => "#" + new THREE.Color(hex).multiplyScalar(f).getHexString();
+
+/**
+ * Strój kibica z DNA miejsca. `k1`, `k2` — barwy jego drużyny (gospodarzy albo gości), `mlyn` — sektor najzagorzalszych
+ * (więcej koszulek meczowych i klubowych bluz). Zwraca kolory CSS: koszulka (kolor instancji) i kurtka (atrybut aKurtka).
+ */
+export function ubiorKibica(dna: number, k1: string, k2: string, o: { gosc?: boolean; mlyn?: boolean } = {}): { koszulka: string; kurtka: string } {
+  const a = ((dna >>> 5) % 1000) / 1000, b = ((dna >>> 15) % 997) / 997, c = ((dna >>> 23) % 101) / 101;
+  const klubowo = o.mlyn ? 0.72 : o.gosc ? 0.66 : 0.46; // udział koszulek meczowych (w młynie i na wyjeździe prawie wszyscy w barwach)
+  let koszulka: string;
+  if (a < klubowo * 0.72) koszulka = k1;
+  else if (a < klubowo) koszulka = k2;
+  else if (a < klubowo + 0.08) koszulka = "#e8e6e1";
+  else if (a < klubowo + 0.18) koszulka = "#16171a";
+  else if (a < klubowo + 0.24) koszulka = "#8a8d91";
+  else if (a < klubowo + 0.31) koszulka = "#24324f";
+  else koszulka = KASUAL[Math.floor(c * KASUAL.length) % KASUAL.length];
+  let kurtka: string;
+  const klubKurtki = o.mlyn ? 0.34 : o.gosc ? 0.3 : 0.13; // klubowe bluzy, kurtki i softshelle (sklep kibica)
+  if (b < klubKurtki * 0.75) kurtka = ciemniej(k1, 0.72);
+  else if (b < klubKurtki) kurtka = ciemniej(k2, 0.72);
+  else if (b < klubKurtki + 0.07) kurtka = PUCHOWE[Math.floor(c * PUCHOWE.length) % PUCHOWE.length];
+  else kurtka = KURTKI[Math.floor(((dna >>> 9) % 1009) / 1009 * KURTKI.length) % KURTKI.length];
+  return { koszulka, kurtka };
+}
+
+/** Uniformy barw materiału kibiców (per stadion): uKlub1/2 — gospodarze, uGosc1/2 — sektor gości. */
+export function uniformyBarw(k1: string, k2: string, g?: [string, string]): Record<string, THREE.IUniform> {
+  return { uKlub1: { value: new THREE.Color(k1) }, uKlub2: { value: new THREE.Color(k2) }, uGosc1: { value: new THREE.Color(g?.[0] ?? k2) }, uGosc2: { value: new THREE.Color(g?.[1] ?? k1) } };
+}
+
+/** Deklaracje GLSL fragmentu (uniformy ubioru i barw). */
+export const GLSL_UBIOR_DEKL = "uniform float uZima; uniform float uCzapki; uniform vec3 uKlub1; uniform vec3 uKlub2; uniform vec3 uGosc1; uniform vec3 uGosc2;";
+
+/**
+ * Wspólne funkcje GLSL (fragment): `ind` = ułamek DNA kibica (vInd), `gosc` 0/1, `mlyn` 0/1.
+ *  kurtkaKibica — czy ma na sobie kurtkę (próg z DNA vs uZima; „morsy” w koszulce nawet w mrozie, w młynie częściej);
+ *  szalikKibica — czy ma szalik na szyi; czapkaKibica — czy ma czapkę zimową; kolorCzapki — barwa czapki (pas/pompon osobno).
+ */
+export const GLSL_UBIOR = /* glsl */ `
+float kurtkaKibica(float ind, float mlyn) { float h = fract(ind * 11.17 + 0.37); return step(h, uZima * (0.96 - 0.12 * mlyn)); }
+float szalikKibica(float ind, float mlyn) { return step(fract(ind * 5.71 + 0.11), mix(0.07, 0.36, uZima) + mlyn * 0.3); }
+float czapkaKibica(float ind) { return step(fract(ind * 7.31 + 0.13), uCzapki); }
+vec3 barwa1(float gosc) { return mix(uKlub1, uGosc1, gosc); }
+vec3 barwa2(float gosc) { return mix(uKlub2, uGosc2, gosc); }
+vec3 kolorCzapki(float ind, float gosc) { float w = fract(ind * 3.7); return w < 0.34 ? barwa1(gosc) : w < 0.48 ? barwa2(gosc) : w < 0.8 ? vec3(0.03, 0.035, 0.045) : w < 0.9 ? vec3(0.2, 0.21, 0.23) : vec3(0.75, 0.74, 0.72); }
+vec3 kolorSzalika(float t, float gosc) { return mix(barwa1(gosc), barwa2(gosc), step(0.5, fract(t))); }
+`;

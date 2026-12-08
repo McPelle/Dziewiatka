@@ -5,6 +5,7 @@ import type { Klub, StanGry } from "../../engine/types";
 import { barwyKlubu } from "../../data/barwy";
 import { planOsrodka, type PlanOsrodka } from "../../engine/osrodek/plan";
 import { K, st } from "../styl";
+import { odm } from "../../engine/losuj";
 
 /** Legenda: co już jest w ośrodku, co przybędzie z rozbudową, ciekawostki i dzisiejsze zajęcia. */
 export function LegendaOsrodka({ plan, s, klub }: { plan?: PlanOsrodka; s?: StanGry | null; klub?: Klub }) {
@@ -21,7 +22,7 @@ export function LegendaOsrodka({ plan, s, klub }: { plan?: PlanOsrodka; s?: Stan
       </View>
       <View style={{ marginTop: 6 }}>
         {plan.boiska.map((b) => <Text key={b.id} style={[st.maly, { fontSize: 11.5 }]}>⚽ {b.nazwa}: {b.dl}×{b.sz} m, {b.rodzaj === "hybrydowa" ? "hybryda" : b.rodzaj === "sztuczna" ? `sztuczna${b.certyfikat ? ` (${b.certyfikat})` : ""}` : b.rodzaj === "wytarta" ? "trawa (wytarta)" : "trawa naturalna"}{b.swiatla ? ", oświetlenie" : ""}{b.podgrzewane ? ", podgrzewanie" : ""}{b.hala ? ", hala na zimę" : ""}{b.wBudowie ? " — w budowie" : ""}</Text>)}
-        <Text style={[st.maly, { fontSize: 11.5 }]}>🅿️ Parking: {plan.parking.miejsc} miejsc ({plan.parking.nawierzchnia}){plan.parking.bus ? " + autokar klubowy" : ""} · ogrodzenie: {({ brak: "brak", siatkaNiska: "niska siatka", siatka: "siatka", panele: "panele", "panele+oslony": "panele z osłonami", mur: "mur" } as const)[plan.ogrodzenie]}</Text>
+        <Text style={[st.maly, { fontSize: 11.5 }]}>🅿️ Parking: {odm(plan.parking.miejsc, "miejsce", "miejsca", "miejsc")} ({plan.parking.nawierzchnia}){plan.parking.bus ? " + autokar klubowy" : ""} · ogrodzenie: {({ brak: "brak", siatkaNiska: "niska siatka", siatka: "siatka", panele: "panele", "panele+oslony": "panele z osłonami", mur: "mur" } as const)[plan.ogrodzenie]}</Text>
         {plan.ciekawostki.map((c, i) => <Text key={i} style={[st.maly, { fontSize: 11.5, color: K.szary }]}>• {c}</Text>)}
       </View>
     </View>

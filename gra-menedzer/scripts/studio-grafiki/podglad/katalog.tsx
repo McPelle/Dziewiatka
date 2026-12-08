@@ -12,6 +12,9 @@ import { K, st } from "../../../src/ui/styl";
 import { useEffect, useState } from "react";
 import { stroj3d, type OpcjeStroju3D } from "../../../src/ui/three/stroj3d";
 import HERB from "../../../assets/herby/100.png";
+import { Twarz, domyslneCechy } from "../../../src/ui/Twarz";
+import { indeksSkoryOsoby } from "../../../src/ui/karnacjaPortretu";
+import { dnaOsoby, type RolaOsoby } from "../../../src/engine/dna";
 
 const STROJE = [
   { baza: "#1a4fa0", dodatek: "#ffffff", wzor: "pasy" }, { baza: "#ffffff", dodatek: "#c8102e", wzor: "jednolity" }, { baza: "#c8102e", dodatek: "#ffffff", wzor: "rekaw" },
@@ -91,10 +94,40 @@ function KompletMeczowy() {
     </Sekcja>
   </>);
 }
+// #52 spójność twarzy (s=twarze): portret 3D | twarz wektorowa 2D (zapas bez WebGL) z tych samych parametrów | 2D dawniej (z hasza nazwiska).
+// Osoby realne (cechy z danych tekstowych) i generowane (DNA). --czekaj 20000 (rendery 3D w kolejce).
+const OSOBY_TWARZY: { seed: string; wiek: number; kraj: string; rola: RolaOsoby }[] = [
+  { seed: "Erling Haaland", wiek: 26, kraj: "Norwegia", rola: "zawodnik" }, { seed: "Luka Vrbančić", wiek: 21, kraj: "Chorwacja", rola: "zawodnik" },
+  { seed: "Stevan Jovetić", wiek: 37, kraj: "Czarnogóra", rola: "zawodnik" }, { seed: "Mikael Ishak", wiek: 33, kraj: "Szwecja", rola: "zawodnik" },
+  { seed: "Jakub Nowak", wiek: 19, kraj: "Polska", rola: "junior" }, { seed: "Kacper Wiśniewski", wiek: 27, kraj: "Polska", rola: "zawodnik" },
+  { seed: "Marcin Krawczyk", wiek: 35, kraj: "Polska", rola: "zawodnik" }, { seed: "Henryk Sikora", wiek: 58, kraj: "Polska", rola: "trener" },
+  { seed: "Grzegorz Grabowski", wiek: 47, kraj: "Polska", rola: "sztab" }, { seed: "Zbigniew Pawlak", wiek: 66, kraj: "Polska", rola: "prezes" },
+  { seed: "Emmanuel Okafor", wiek: 24, kraj: "Nigeria", rola: "zawodnik" }, { seed: "João Silva", wiek: 29, kraj: "Brazylia", rola: "zawodnik" },
+];
+export function TwarzeSpojnosc({ osoby = OSOBY_TWARZY }: { osoby?: typeof OSOBY_TWARZY }) {
+  const os = (window as unknown as { __osobyTwarzy?: typeof OSOBY_TWARZY }).__osobyTwarzy ?? osoby;
+  return (
+    <Sekcja tytul="Twarze: 3D | 2D teraz | 2D dawniej" ikona="🙂">
+      {os.map((o) => {
+        const dna = dnaOsoby(o.rola, o.seed);
+        const dawne = { ...domyslneCechy(o.seed, o.kraj), skora: indeksSkoryOsoby({ seed: o.seed, dna, wiek: o.wiek, kraj: o.kraj, rola: o.rola }), wektor: true };
+        return (
+          <View key={o.seed} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 }}>
+            <Twarz seed={o.seed} dna={dna} wiek={o.wiek} kraj={o.kraj} rola={o.rola} rozmiar={84} />
+            <Twarz seed={o.seed} dna={dna} wiek={o.wiek} kraj={o.kraj} rola={o.rola} rozmiar={84} wektor />
+            <Twarz seed={o.seed} dna={dna} wiek={o.wiek} kraj={o.kraj} rola={o.rola} rozmiar={84} wektor cechy={dawne} />
+            <Text style={{ color: K.szary, fontSize: 10, flex: 1 }}>{o.seed}{"\n"}{o.wiek} l. · {o.kraj} · {o.rola}</Text>
+          </View>
+        );
+      })}
+    </Sekcja>
+  );
+}
 function Katalog() {
   const sekcja = new URLSearchParams(location.search).get("s") ?? "wszystko";
   if (sekcja === "ladowanie") return <EkranLadowania tekst="Wczytywanie kariery…" />;
   if (sekcja === "zblizenia") return <ScrollView style={st.ekran}><Zblizenia /></ScrollView>;
+  if (sekcja === "twarze") return <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 40 }}><TwarzeSpojnosc /></ScrollView>;
   if (sekcja === "komplet") return <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 40 }}><KompletMeczowy /></ScrollView>;
   return (
     <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 40 }}>

@@ -39,10 +39,10 @@ WZORCE = {
         ("okulary", r"\bBrille\b|\bbebrillt"),
         ("tatuaz", r"\bTattoo|\btätowier|\bTätowierung"),
         ("lysy", r"\bGlatze\b|\bglatzköpfig|\bkahl(köpfig|rasiert|e[nmrs]?)?\b|\bGlatzkopf"),
-        ("zarost", r"\b(Bart\w*|Vollbart|Schnurrbart|Schnauzer|Ziegenbart|Kinnbart)\b|\bbärtig"),
+        ("zarost", r"\b(Bart|Bartes|Barts|Vollbart|Schnurrbart|Schnauzbart|Ziegenbart|Kinnbart|Dreitagebart|Spitzbart)\b|\bbärtig"),
         ("dredy", r"\bDreadlocks?\b|\bRastalocken|\bRastas?\b"),
         ("wlosy", r"\bHaar(e|en|schnitt|pracht|tracht)?\b|\bFrisur|\bZopf|\bPferdeschwanz|\bIrokese|\bMähne|\bLocken"),
-        ("kolor", r"\brothaarig|\brote[n]? Haar|\bblond\w*|\bplatinblond"),
+        ("kolor", r"\brothaarig|\brote[n]? Haar|\bblond(e|en|er|es|ierte?n?)?\b|\bplatinblond"),
     ],
     "es": [
         ("okulary", r"\b(gafas|anteojos|lentes)\b"),
@@ -51,7 +51,7 @@ WZORCE = {
         ("zarost", r"\b(barba|barbudo|bigote|perilla|candado)\b"),
         ("dredy", r"\b(rastas|dreadlocks?)\b"),
         ("wlosy", r"\b(cabello|pelo|melena|peinado|cola de caballo|moño|cresta)\b"),
-        ("kolor", r"\b(pelirrojo|rubio|rubia|teñido)\b"),
+        ("kolor", r"\b(pelirrojo|rubio|teñido)\b"),
     ],
     "it": [
         ("okulary", r"\b(occhiali)\b"),
@@ -92,6 +92,17 @@ WZORCE = {
 }
 
 
+PLIKI = r"Datei|Bild|Archivo|Imagen|Fichier|Immagine|Ficheiro|Arquivo|Bestand|Afbeelding|File|Image"
+
+
+def bez_plikow(w: str) -> str:
+    """Pliki graficzne w lokalnych przestrzeniach nazw (Datei:, Archivo:, Fichier:…) i podpisy/opisy alternatywne zdjęć — wycinane
+    PRZED analizą (opis zdjęcia to wygląd ze zdjęcia, a tego nie używamy)."""
+    w = re.sub(r"\[\[(" + PLIKI + r"):[^\[\]]*(\[\[[^\]]*\]\][^\[\]]*)*\]\]", " ", w, flags=re.I)
+    w = re.sub(r"^.*(alt(ernativtext)?\s*=|\|\s*(mini|miniatur|thumb|miniatura|vignette|links|rechts)\s*\|).*$", " ", w, flags=re.I | re.M)
+    return w
+
+
 def sitelinki(qidy: list[str]) -> dict[str, dict[str, str]]:
     """QID → {jezyk: tytuł artykułu} dla JEZYKI (SPARQL, paczki po 200)."""
     out: dict[str, dict[str, str]] = {}
@@ -128,9 +139,9 @@ def main():
             tyt = linki.get(w["q"], {}).get(jezyk)
             if not tyt or tyt not in tk:
                 continue
-            for z in teksty.zdania(teksty.czysc(tk[tyt])):
+            for z in teksty.zdania(teksty.czysc(bez_plikow(tk[tyt]))):
                 for cecha, wz in WZORCE[jezyk]:
-                    if re.search(wz, z, flags=re.I):
+                    if re.search(wz, z, flags=0 if jezyk == "de" and cecha in ("zarost", "wlosy", "lysy") else re.I):
                         trafienia.append({"nazwa": w["nazwa"], "ur": w.get("ur"), "q": w["q"], "grupa": w["grupa"], "jezyk": jezyk,
                                           "artykul": tyt, "cecha": cecha, "zdanie": z})
         json.dump(trafienia, open(WYNIK, "w", encoding="utf-8"), ensure_ascii=False, indent=1)  # zapis po każdym języku

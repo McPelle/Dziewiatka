@@ -15,6 +15,7 @@ import { dopKlubu, imieINazwisko } from "../odmiana";
 import { zl } from "../losuj";
 import { KALIBRACJA, zSzczebla } from "../kalibracja";
 import type { Rng } from "./los";
+import { kandydatUefa, kierunekUefa, nadajTozsamoscUefa, oznaczOdejscieUefa, etykietaUefa } from "../klubyUefa/rynek";
 import { stanRynku } from "./stan";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 
@@ -53,13 +54,15 @@ const OPISY_EGZOTYKA: [string, string][] = [
 /** Dokąd realnie wyjeżdża zawodnik z danym OVR i wiekiem (silniejszy i młodszy → mocniejszy kierunek). */
 export function kierunekWyjazdu(z: Zawodnik, r: Rng): Kierunek {
   const u = z.umiej + (z.wiek <= 22 ? 3 : 0) - (z.wiek >= 30 ? 4 : 0);
-  if (u >= 84 && r.szansa(0.5)) { const k = r.wybierz(pula(r.szansa(0.25) ? EURO_TOP : EURO_SREDNIE)); return { nazwa: k.nazwa, kraj: k.kraj, realny: true }; }
+  // prawdziwe kluby LM/LE/LK z pełnymi danymi (engine/klubyUefa/rynek.ts) — klasa klubu dobrana do zawodnika; stara lista w zapasie
+  const uefa = (tab: EuroKlub[]): Kierunek => { const k = kierunekUefa(u, r); if (k) return { nazwa: k.nazwa, kraj: k.kraj, realny: true }; const e = r.wybierz(pula(tab)); return { nazwa: e.nazwa, kraj: e.kraj, realny: true }; };
+  if (u >= 84 && r.szansa(0.5)) return uefa(r.szansa(0.25) ? EURO_TOP : EURO_SREDNIE);
   if (u >= 78) {
-    if (r.szansa(0.45)) { const k = r.wybierz(pula(r.szansa(0.3) ? EURO_SREDNIE : EURO_NIZSZE)); return { nazwa: k.nazwa, kraj: k.kraj, realny: true }; }
+    if (r.szansa(0.45)) return uefa(r.szansa(0.3) ? EURO_SREDNIE : EURO_NIZSZE);
     const [kraj, nazwa] = r.wybierz(OPISY_SREDNIE); return { nazwa, kraj, realny: false };
   }
   if (u >= 72 && r.szansa(0.6)) {
-    if (r.szansa(0.25)) { const k = r.wybierz(pula(EURO_NIZSZE)); return { nazwa: k.nazwa, kraj: k.kraj, realny: true }; }
+    if (r.szansa(0.25)) return uefa(EURO_NIZSZE);
     const [kraj, nazwa] = r.wybierz(OPISY_SREDNIE); return { nazwa, kraj, realny: false };
   }
   const [kraj, nazwa] = r.wybierz(OPISY_EGZOTYKA); return { nazwa, kraj, realny: false };
@@ -126,21 +129,26 @@ export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null
   const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const brak = (Object.keys(POZ_MIN) as Pozycja[]).find((p) => kadra.filter((z) => z.poz === p).length < POZ_MIN[p]) ?? r.wybierz(KADRA);
   const z = nowyZawodnik(s, k.poziom, brak);
-  if (!z.kraj || z.kraj === "Polska") {
+  // prawdziwy zawodnik z kadry klubu LM/LE/LK (gdy dane już wczytane) — engine/klubyUefa/rynek.ts
+  const real = r.szansa(0.55) ? kandydatUefa(s, k.poziom, brak, r) : undefined;
+  if (real) nadajTozsamoscUefa(s, z, real);
+  else if (!z.kraj || z.kraj === "Polska") {
     const n = losujNarodowosc((a, b) => a + r.f() * (b - a));
     z.kraj = n.kraj; if (n.imiona.length) z.imie = r.wybierz(n.imiona); if (n.nazwiska.length) z.nazwisko = r.wybierz(n.nazwiska);
   }
   const zKlubu = r.szansa(0.45);
   const kw = zKlubu ? Math.round(wartosc(z) * (0.25 + r.f() * 0.35) * zSzczebla(KALIBRACJA.cenaTransferuAI, k.poziom) / 1000) * 1000 : 0;
-  if (kw > k.kasa * 0.5) return null;
-  const skad = `klub z ligi ${LIGA_PRZYM[z.kraj!] ?? "zagranicznej"}`;
-  z.kariera = [{ klub: skad, od: s.sezon - r.int(1, 3), do: s.sezon, mecze: r.int(10, 60), gole: z.poz === "NAP" ? r.int(3, 20) : r.int(0, 5) }];
+  if (kw > k.kasa * 0.5) { delete s.zawodnicy[z.id]; return null; } // nowyZawodnik wpisał go do świata — nie zostawiamy „ducha”
+  const skad = real ? real.klub : `klub z ligi ${LIGA_PRZYM[z.kraj!] ?? "zagranicznej"}`;
+  if (real) oznaczOdejscieUefa(s, real.osoba);
+  else z.kariera = [{ klub: skad, od: s.sezon - r.int(1, 3), do: s.sezon, mecze: r.int(10, 60), gole: z.poz === "NAP" ? r.int(3, 20) : r.int(0, 5) }];
   k.kasa -= kw;
   z.klubId = k.id; k.zawodnicy.push(z.id);
   z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
-  przejscieDoKlubu(s, z, k.nazwa); zapiszTransfer(s, z, `${skad} (${z.kraj})`, k.nazwa, kw > 0 ? "kupno" : "wolny", kw || undefined);
+  const skadEt = real ? etykietaUefa(real) : `${skad} (${z.kraj})`;
+  przejscieDoKlubu(s, z, k.nazwa); zapiszTransfer(s, z, skadEt, k.nazwa, kw > 0 ? "kupno" : "wolny", kw || undefined);
   nadajNumerNowemu(s, k, z);
-  stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: `${skad} (${z.kraj})`, do: k.nazwa, kraj: z.kraj!, s: s.sezon, kw, t: "przyjazd" });
+  stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: skadEt, do: k.nazwa, kraj: real?.kraj ?? z.kraj!, s: s.sezon, kw, t: "przyjazd" });
   przytnijZagr(s);
   return z;
 }

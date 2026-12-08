@@ -38,8 +38,11 @@ export function zarostWektorowy(z: number): number { return z <= 0 ? 0 : z === 1
 export function cechyZParametrow(p: ParametryTwarzy): CechyWektorowe {
   const siw = Math.max(0, Math.min(1, p.siwizna ?? 0)), w = p.wlosy;
   const wl = [w[0] + (0.72 - w[0]) * siw, w[1] + (0.71 - w[1]) * siw, w[2] + (0.69 - w[2]) * siw];
-  return { skora: indeksKarnacji(p.skora), wlosy: hex(wl), styl: stylWektorowy(p.fryzura), zarost: zarostWektorowy(p.zarost),
-    lysienie: p.lysina > 0.3 || p.zakola > 0.55, oczy: hex(p.oczy) };
+  const lysienie = p.lysina > 0.3 || p.zakola > 0.6;
+  // portret 3D bez kart włosów (fryzura3d null: zakola, maszynka) pokazuje włosy tylko malowane na skórze — w 2D krótko przy skórze
+  let styl = stylWektorowy(p.fryzura);
+  if (!lysienie && p.fryzura < 10 && p.fryzura3d == null && styl !== 3) styl = 1;
+  return { skora: indeksKarnacji(p.skora), wlosy: hex(wl), styl, zarost: zarostWektorowy(p.zarost), lysienie, oczy: hex(p.oczy) };
 }
 const pamiecW = new Map<string, CechyWektorowe | null>();
 /** Cechy twarzy wektorowej osoby (pamięć podręczna, jak indeksSkoryOsoby). null — błąd parametrów (zostaje stary rysunek z hasza). */

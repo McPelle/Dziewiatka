@@ -82,6 +82,20 @@ Dźwięk przestrzenny: co 3. klatkę (i po cięciu) `ustawKamereDzwieku(pozycja,
 Mecz zawsze w 3D (`MeczNaZywo.tsx`): bez przełącznika na 2D; podgląd 2D tylko awaryjnie (brak WebGL / awaria kontekstu lub
 kawałka 3D) z komunikatem i przyciskiem „Spróbuj ponownie 3D”. Słabszy telefon = niższy poziom auto-jakości, nie 2D.
 
+## #56 — mecz jak w nowoczesnej grze (08.12, wieczór)
+
+* **Operator kamery TV** — `src/ui/three/realizm3d/operatorTV.ts` (czysty moduł): wyprzedzenie piłki (~0,5 s lotu, maks. 9 m),
+  miękka strefa martwa (drobny ruch piłki nie kołysze kadrem), tłumienie krytyczne panoramy i zoomu (bez szarpnięć na starcie
+  i końcu ruchu), odjazd zoomem przy długim podaniu, cięcie przy przestawieniu piłki do nowej akcji. Test:
+  `npx tsx scripts/dodatkowy-realizm/tester.ts operator` (dawny lerp vs operator: maks. przyspieszenie kadru 94 → 54 m/s²,
+  średni zryw 33 → 27 m/s³ przy 60 kl./s).
+* **Tłum z kamery TV** — `stadion3d.ts › materialKibica`: sylwetka mniejsza niż ~12 px → zamiast migoczącego alphaTest gęsty
+  „dywan” ludzi (barwy instancji, ciemniejszy dół, głowy ze skórą/włosami z DNA, szczelina rzędów); bliżej bez zmian (atlas, 3D).
+* **Murawa** — `zasoby/murawa.ts`: wyraźniejsze pasy koszenia w wyższych ligach (połysk 0,13 → 0,18 w Ekstraklasie), mniej plam
+  makro na równej darni (plamistość wg parametrów szczebla — niższe ligi bez zmian).
+* **Ruch** — nowe klipy studia ruchu (`scripts/studio-ruchu/ruch/pozy_aaa.py`): wślizg boczny i blokujący (ze wstaniem), ślizg na
+  kolanach po golu, bramkarz 1 na 1 (gwiazda, obrona nogą); wślizg w meczu nie jest już ucinany w połowie klipu.
+
 ## Auto-jakość (cel 60 FPS na iPhonie)
 
 Telefon startuje od poziomu 2 (komputer 3); co 2 s średni FPS. Telefon: < 50 → poziom niżej (blokada wejścia wyżej na 12 s),

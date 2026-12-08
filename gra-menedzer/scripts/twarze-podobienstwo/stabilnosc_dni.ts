@@ -98,7 +98,7 @@ for (const sw of SWIATY) {
   const stan = new Map<string, { wiek?: number; rola?: string; kraj?: string; h: string; p: ParametryTwarzy }>();
   const dnaId = new Map<string, number>();
   let porownan = 0, zmianBezPowodu = 0, urodzin = 0, maxKsztalt = 0, kolizje = 0, realneZDanymi = 0, realnych = 0, niespojne = 0, sprawdzonych2d = 0;
-  const kolizjePrzyklady: string[] = [];
+  const kolizjePrzyklady: string[] = [], policzeni = new Set<string>();
   const dni = Math.round(SEZONY * 365);
   for (let d = 0; d <= dni; d++) {
     if (d % CO === 0 || d === dni) {
@@ -120,8 +120,11 @@ for (const sw of SWIATY) {
         stan.set(c.klucz, { wiek: c.osoba.wiek, rola: c.osoba.rola, kraj: c.osoba.kraj, h, p });
         // osoby generowane nie mogą nosić cech realnej osoby
         const real = CECHY_REALNYCH[normNazwy(c.osoba.seed)];
-        if (c.realny) { realnych++; if (real) realneZDanymi++; }
-        else if (real && c.poziom != null && c.poziom >= 4) { kolizje++; if (kolizjePrzyklady.length < 5) kolizjePrzyklady.push(`${c.osoba.seed} (poziom ${c.poziom})`); }
+        if (!policzeni.has(c.klucz)) {
+          policzeni.add(c.klucz);
+          if (c.realny) { realnych++; if (real) realneZDanymi++; }
+          else if (real && c.poziom != null && c.poziom >= 4) { kolizje++; if (kolizjePrzyklady.length < 5) kolizjePrzyklady.push(`${c.osoba.seed} (poziom ${c.poziom})`); }
+        }
         if (d === 0 || d === dni) { sprawdzonych2d++; const e = spojnosc2d3d(c, p); if (e) { niespojne++; if (niespojne <= 5) blad(`${lg.nazwa}: ${c.osoba.seed} — ${e}`); } }
       }
     }

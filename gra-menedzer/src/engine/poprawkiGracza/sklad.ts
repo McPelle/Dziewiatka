@@ -9,8 +9,9 @@ import { dostepny, FORMACJE_SLOTY, ocenaNaMecz, skladZPlanu } from "../mecz";
 import { dopasowanieDoSlotu } from "../../data/pozycje";
 import type { PozycjaSzczegolowa, StanGry, Zawodnik } from "../types";
 import { wiadomoscP } from "./stan";
+import { imieINazwisko } from "../odmiana";
 
-const nazw = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const nazw = (z: Zawodnik) => imieINazwisko(z); // Audyt 2026 r6: pseudonimy bez podwójnej spacji
 
 /** Najlepszy dostępny zawodnik na slot (bramkarz za bramkarza), spoza `zajeci`. */
 function najlepszyNaSlot(s: StanGry, slot: PozycjaSzczegolowa, zajeci: Set<string>): Zawodnik | undefined {

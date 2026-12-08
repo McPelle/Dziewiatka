@@ -7,6 +7,7 @@ import { formacjaAI } from "./sezon";
 import { tabelaLigi } from "./swiat";
 import { przydzialKolejki } from "./generatorSedziow/obsada";
 import { etapUrazu } from "./urazy";
+import { statyKlubowe } from "./statyKlubowe";
 
 export type ZnakFormy = "W" | "R" | "P";
 export interface MeczH2H { sezon: number; kolejka?: number; dom: string; gosc: string; gd: number; gg: number }
@@ -65,8 +66,8 @@ export function przewidywanySklad(s: StanGry, klubId: string): { formacja: strin
 
 function strzelcyKlubu(s: StanGry, klubId: string, n = 3): { id: string; gole: number }[] {
   const k = s.kluby[klubId]; if (!k) return [];
-  return k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z && (z.gole ?? 0) > 0)
-    .sort((a, b) => (b.gole ?? 0) - (a.gole ?? 0)).slice(0, n).map((z) => ({ id: z.id, gole: z.gole ?? 0 }));
+  return k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z && statyKlubowe(s, z).gole > 0)
+    .sort((a, b) => statyKlubowe(s, b).gole - statyKlubowe(s, a).gole).slice(0, n).map((z) => ({ id: z.id, gole: statyKlubowe(s, z).gole }));
 }
 
 /** Bezpośrednie mecze: w bieżącym sezonie (liga) + archiwum meczów Twojej kariery (gdy grasz Ty). */

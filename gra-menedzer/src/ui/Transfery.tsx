@@ -26,6 +26,7 @@ import { Herb } from "./Herb";
 import { Ikona } from "./Ikona";
 import { dzwiekUI } from "./muzyka";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
+import { PropozycjeZagr } from "./klubyUefa/PropozycjeZagr";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfer", t));
 
@@ -132,6 +133,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <PanelRynku s={s} odswiez={odswiez} />
       <NegocjacjePanel s={s} odswiez={odswiez} />
       <GieldaPlotek s={s} />
+      <PropozycjeZagr s={s} odswiez={odswiez} />
       {s.oferty.length > 0 && (
         <View style={st.karta}>
           <Text style={st.naglowek}>📨 Oferty za Twoich zawodników</Text>

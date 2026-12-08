@@ -12,6 +12,7 @@ import { CZCIONKA, K, st, szklo3D } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { liczba } from "./format";
 import { Stroj360 } from "./stroj360/Stroj360";
+import { odmSlowo } from "../engine/losuj";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const PALETA = ["#c8102e", "#8b0000", "#0033a0", "#00a3e0", "#1a237e", "#006a3c", "#2e7d32", "#7cb342", "#ffd100", "#ff6f00", "#000000", "#ffffff", "#6a1b9a", "#9e9e9e", "#7b1e1e", "#f06292", "#00838f", "#c0a062"];
@@ -123,7 +124,7 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
             <Text style={st.tytul} numberOfLines={2}>{nazwa.trim() || "Twój klub"}</Text>
             {przydomek.trim() ? <Text style={[st.maly, { color: K.akcent }]}>„{przydomek.trim()}”</Text> : null}
             <Text style={st.maly}>{miasto.trim() || "miasto"} · zał. {rok || "2026"} · {maskotka}</Text>
-            <Text style={st.maly}>{stadion.trim() || "Stadion Miejski"} · {liczba(poj)} miejsc · murawa {murawa}</Text>
+            <Text style={st.maly}>{stadion.trim() || "Stadion Miejski"} · {liczba(poj)} {odmSlowo(poj, "miejsce", "miejsca", "miejsc")} · murawa {murawa}</Text>
             {motto.trim() ? <Text style={[st.maly, { fontStyle: "italic" }]}>„{motto.trim()}”</Text> : null}
           </View>
         </View>
@@ -177,7 +178,7 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
         {zak === "stadion" && (<>
           <Pole etyk="Nazwa stadionu" v={stadion} set={setStadion} ph="np. Stadion Gminny w Zalesiu" />
           <Text style={[st.naglowek, { marginTop: 14 }]}>Pojemność</Text>
-          <View style={[st.wiersz, { flexWrap: "wrap" }]}>{POJEMNOSCI(liga.poziom).map((p) => <Chip key={p} akt={poj === p} t={`${liczba(p)} miejsc`} onPress={() => setPoj(p)} />)}</View>
+          <View style={[st.wiersz, { flexWrap: "wrap" }]}>{POJEMNOSCI(liga.poziom).map((p) => <Chip key={p} akt={poj === p} t={`${liczba(p)} ${odmSlowo(p, "miejsce", "miejsca", "miejsc")}`} onPress={() => setPoj(p)} />)}</View>
           <Text style={[st.naglowek, { marginTop: 14 }]}>Murawa</Text>
           <View style={[st.wiersz, { flexWrap: "wrap" }]}>
             <Chip akt={murawa === "naturalna"} t="🌱 Naturalna" pod="standard" onPress={() => setMurawa("naturalna")} />

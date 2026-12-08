@@ -8,6 +8,7 @@ import { godzinaMeczuRealna } from "../engine/generatorZywegoSwiata/godziny";
 import { dzisiaj as dzisiajPlan } from "../engine/dzien";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { odm, odmSlowo } from "../engine/losuj";
 
 const RODZAJ: Record<string, string> = { relacja: "Relacja", zapowiedz: "Zapowiedź", felieton: "Felieton" };
 /** Jeden artykuł: redakcja i autor, tytuł, lead, po dotknięciu — cały tekst. */
@@ -76,7 +77,7 @@ export function CoDzisWazne({ s, onPrzejdz }: { s: StanGry; onPrzejdz?: (gdzie: 
   if (chceOdejsc.length) wpisy.push({ ikona: "✈", tekst: `Chcą odejść: ${chceOdejsc.map((z) => z.nazwisko).join(", ")} — porozmawiaj z nimi`, gdzie: "sklad" });
   const niezadowoleni = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.morale < 40);
   if (niezadowoleni.length) wpisy.push({ ikona: "😠", tekst: `Niskie morale: ${niezadowoleni.slice(0, 4).map((z) => z.nazwisko).join(", ")}`, gdzie: "sklad" });
-  for (const b of s.budowy ?? []) wpisy.push({ ikona: "🏗", tekst: `${b.nazwa}: zostało ${Math.max(0, b.dniRazem + b.opoznienie - b.dniMinelo)} dni`, gdzie: "klub" });
+  for (const b of s.budowy ?? []) wpisy.push({ ikona: "🏗", tekst: `${b.nazwa}: ${((n) => `${odmSlowo(n, "został", "zostały", "zostało")} ${odm(n, "dzień", "dni", "dni")}`)(Math.max(0, b.dniRazem + b.opoznienie - b.dniMinelo))}`, gdzie: "klub" });
   if (s.przetarg) wpisy.push({ ikona: "📑", tekst: `Otwarty przetarg: ${s.przetarg.nazwa} — wybierz firmę`, gdzie: "klub", pilne: true });
   if (k.kasa < 0) wpisy.push({ ikona: "⚠️", tekst: `Ujemne saldo klubu — zarząd się niecierpliwi`, pilne: true });
   if (s.taktyka.sklad.length < 11) wpisy.push({ ikona: "👕", tekst: `Skład niekompletny (${s.taktyka.sklad.length}/11)`, gdzie: "sklad", pilne: true });

@@ -6,7 +6,8 @@
 import * as THREE from "three";
 import { haszDna, losDna, dnaTla, profilWygladu } from "../../engine/dna";
 import { czesciDetalu, type Detal } from "./zasobyBlender";
-import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
+import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
+import { U_UBIOR, ubiorKibica } from "./zasoby/ubiorKibicow";
 import { DL, SZ } from "./trybuny3d";
 import type { BokTrybuny, KsztaltStadionu } from "../../data/ksztaltyStadionow";
 
@@ -35,34 +36,43 @@ function wstaw(g: THREE.Group, det: Detal, x: number, z: number, rot: number, s 
 }
 
 let _matLudzi: THREE.MeshLambertMaterial | null = null;
-/** Postacie tła z atlasu kibiców (64 osoby z Blendera): kafel = osoba, kolor instancji = ubranie z DNA. */
+/** Postacie tła z atlasu kibiców (64 osoby z Blendera): kafel = osoba, ubranie z DNA (zasoby/ubiorKibicow: koszulka = kolor
+ *  instancji, kurtka = aKurtka, wybór wg pory roku U_UBIOR) barwione tylko w masce ubrania — twarze i włosy bez zmian. */
 function materialLudzi(): THREE.MeshLambertMaterial {
   if (_matLudzi) return _matLudzi;
-  const t = new THREE.TextureLoader().load(KIBICE_ATLAS); t.colorSpace = THREE.SRGBColorSpace;
+  const ld = new THREE.TextureLoader(), t = ld.load(KIBICE_ATLAS), mk = ld.load(KIBICE_MASKA); t.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aOsoba;")
+    sh.uniforms.uMaska = { value: mk }; sh.uniforms.uZima = U_UBIOR.uZima;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aOsoba; attribute vec3 aKurtka; attribute float aInd; varying vec3 vKurtka; varying float vIndL;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvKurtka = aKurtka; vIndL = aInd;")
       .replace("#include <uv_vertex>", `#include <uv_vertex>\nvMapUv = vec2((vMapUv.x + mod(aOsoba, ${KIBICE_KOL}.0)) / ${KIBICE_KOL}.0, (vMapUv.y + (${KIBICE_WIER}.0 - 1.0 - floor(aOsoba / ${KIBICE_KOL}.0))) / ${KIBICE_WIER}.0);`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vColor * 1.2, 0.35);");
+    // three r170: kolor instancji we fragmencie = USE_COLOR (color_fragment mnożyłby całą postać — liczymy sami, tylko w masce)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska; uniform float uZima; varying vec3 vKurtka; varying float vIndL;")
+      .replace("#include <color_fragment>", `#if defined(USE_COLOR)
+{ float mk = texture2D(uMaska, vMapUv).r, yk = fract(vMapUv.y * ${KIBICE_WIER}.0);
+  vec3 gora = mix(vColor, vKurtka, step(fract(vIndL * 11.17 + 0.37), uZima * 0.96));
+  vec3 ubr = mix(vec3(0.16, 0.19, 0.26), gora, smoothstep(0.38, 0.44, yk));
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, mk); }
+#endif`);
   };
   m.customProgramCacheKey = () => "ludzie-tla";
   _matLudzi = m; return m;
 }
 /** Grupa ludzi tła (stojących) w podanych miejscach — wygląd każdej osoby z DNA tła stadionu. */
-function ludzie(nazwa: string, miejsca: { x: number; z: number; rot: number }[], nr0: number): THREE.InstancedMesh | null {
+function ludzie(nazwa: string, miejsca: { x: number; z: number; rot: number }[], nr0: number, kol: [string, string] = ["#c8102e", "#ffffff"]): THREE.InstancedMesh | null {
   if (!miejsca.length) return null;
   const geo = new THREE.PlaneGeometry(0.6, 1.75); geo.translate(0, 0.875, 0);
-  const n = miejsca.length, osoba = new Float32Array(n);
+  const n = miejsca.length, osoba = new Float32Array(n), kurtka = new Float32Array(n * 3), ind = new Float32Array(n);
   const im = new THREE.InstancedMesh(geo, materialLudzi(), n);
   const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color(), osY = new THREE.Vector3(0, 1, 0);
-  const UBR = ["#2b3a55", "#5a2a2a", "#2f5a3a", "#6a6a6a", "#c8b28a", "#1d1d1d", "#8a3a1a", "#3a5a8a", "#d0d0d0"];
   miejsca.forEach((p, i) => {
     const dna = dnaTla("kibic", "stadion:" + nazwa, nr0 + i), pr = profilWygladu(dna, "kibic"), r = losDna(dna);
     osoba[i] = Math.floor(r() * KIBICE_N);
     q.setFromAxisAngle(osY, p.rot); mtx.compose(v.set(p.x, 0, p.z), q, sc.set(pr.postura.budowa, pr.postura.wzrost, 1)); im.setMatrixAt(i, mtx);
-    im.setColorAt(i, c.set(UBR[Math.floor(r() * UBR.length)]));
+    const u = ubiorKibica(dna, kol[0], kol[1]); im.setColorAt(i, c.set(u.koszulka)); c.set(u.kurtka).toArray(kurtka, i * 3); ind[i] = ((dna >>> 2) % 9973) / 9973;
   });
-  geo.setAttribute("aOsoba", new THREE.InstancedBufferAttribute(osoba, 1));
+  geo.setAttribute("aOsoba", new THREE.InstancedBufferAttribute(osoba, 1)); geo.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(kurtka, 3)); geo.setAttribute("aInd", new THREE.InstancedBufferAttribute(ind, 1));
   im.castShadow = false; return im;
 }
 
@@ -160,7 +170,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   }
   // kibice przy barierce za bramką / na nasypie (niższe ligi bez trybun za bramkami)
   if (p >= 6) for (let i = 0; i < 4 + Math.floor(r() * 10); i++) { const sx = r() < 0.6 ? -1 : 1; ludzieMiejsca.push({ x: sx * (DL / 2 + 4.5 + r() * 2), z: (r() - 0.5) * SZ * 0.8, rot: sx > 0 ? -Math.PI / 2 : Math.PI / 2 }); }
-  { const im = ludzie(k.nazwa, ludzieMiejsca, 0); if (im) g.add(im); }
+  { const im = ludzie(k.nazwa, ludzieMiejsca, 0, [k.kol1, k.kol2]); if (im) g.add(im); }
   // ——— flagi na masztach przy wejściu (Polska, klub, trzecia: barwy gminy/regionu z DNA) ———
   const flagi: THREE.Mesh[] = [];
   if (p <= 8 && r() < 0.75) {

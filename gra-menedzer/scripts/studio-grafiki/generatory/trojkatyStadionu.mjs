@@ -7,6 +7,8 @@
 // Cel (telefon 60 kl./s): stadion ≤ 350 tys. trójkątów w klatce z kamery TV. Wynik: <wy>/trojkaty.json + tabela w konsoli.
 //   --mecz: scena meczu z widzami (90% pojemności) i kamera TV jak w Mecz3D (ujęcia tv,bramka,gora); --lekka: tryb oszczędny.
 //   node scripts/studio-grafiki/generatory/trojkatyStadionu.mjs <wyjście> [--mecz] [--lekka] [--kluby "Lech Poznań:1:42837,Legia Warszawa:1:31103"] [--ujecia ptak,glowna,bramka]
+//   --hash "pora=2026-12-05&godz=12:30&goscie=%23ffffff_%230033aa": pora roku ze studia pogody (czapki, szron) i sektor gości (harness mecz=1);
+//   ujęcia meczu: tv, bramka, gora, trybuna (zbliżenie teleobiektywem ~28 m), blisko (pierwsze rzędy z linii), mlyn, goscie
 import { createRequire } from "node:module";
 import fs from "node:fs"; import path from "node:path";
 import * as esbuild from "esbuild";
@@ -34,7 +36,7 @@ const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftsha
 const wyniki = [];
 for (const k of kluby) {
   const ctx = await b.newContext({ ...PROFILE.iphone.kontekst, deviceScaleFactor: 2 }); const p = await ctx.newPage();
-  await p.goto("file://" + H + "/index.html#" + new URLSearchParams(Object.entries({ ...k, ...(MECZ ? { mecz: 1, lekka: process.argv.includes("--lekka") ? 1 : 0 } : {}) }).map(([a, v]) => [a, String(v)])).toString());
+  await p.goto("file://" + H + "/index.html#" + new URLSearchParams(Object.entries({ ...k, ...(MECZ ? { mecz: 1, lekka: process.argv.includes("--lekka") ? 1 : 0 } : {}), ...Object.fromEntries(new URLSearchParams(arg("--hash", ""))) }).map(([a, v]) => [a, String(v)])).toString());
   try { await p.waitForFunction((m) => window.__dzScena3D && (m || window.__dzZwiedzanie) || window.__dzAwaria3D, MECZ, { timeout: 120000 }); } catch { console.log("brak sceny", k.klub); await ctx.close(); continue; }
   await p.waitForTimeout(4000);
   const statyczne = await p.evaluate(() => {

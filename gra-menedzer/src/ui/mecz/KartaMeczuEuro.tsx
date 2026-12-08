@@ -21,7 +21,7 @@ import { ProfilZawodnika } from "../ProfilZawodnika";
 import { PodgladKlubuEuro } from "../PodgladKlubuEuro";
 import { CZCIONKA, K, st } from "../styl";
 import { M, akcentA } from "../motyw";
-import { liczba } from "../format";
+import { dec, liczba } from "../format";
 
 /** Co otworzyć: konkretny mecz (id w `sz.mecze`) albo parę (dwumecz — gdy mecze tła usunięto z zapisu, zostaje wynik pary). */
 export interface CelKartyEuro { mecz?: string; para?: ParaU }
@@ -120,7 +120,7 @@ function Zapowiedz({ s, sz, m, profil }: { s: StanGry; sz: SezonUefa; m: MeczU; 
         <Text style={st.naglowek}>Przed meczem</Text>
         <Dwie tytul="Forma w pucharach (ostatnie 5)" a={<Forma f={formaEuro(sz, m.d, m.data)} />} b={<Forma f={formaEuro(sz, m.g, m.data)} />} />
         {tab.length ? <Dwie tytul="Faza ligowa" a={<Text style={st.tekst}>{poz(m.d)}</Text>} b={<Text style={[st.tekst, { textAlign: "right" }]}>{poz(m.g)}</Text>} /> : null}
-        <Dwie tytul="Współczynnik UEFA" a={<Text style={st.tekst}>{sz.uczestnicy[m.d]?.wsp.toFixed(3) ?? "—"}</Text>} b={<Text style={[st.tekst, { textAlign: "right" }]}>{sz.uczestnicy[m.g]?.wsp.toFixed(3) ?? "—"}</Text>} />
+        <Dwie tytul="Współczynnik UEFA" a={<Text style={st.tekst}>{sz.uczestnicy[m.d] ? dec(sz.uczestnicy[m.d].wsp, 3) : "—"}</Text>} b={<Text style={[st.tekst, { textAlign: "right" }]}>{sz.uczestnicy[m.g] ? dec(sz.uczestnicy[m.g].wsp, 3) : "—"}</Text>} />
         <Dwie tytul="Droga do pucharów" a={<Text style={st.maly}>{sz.uczestnicy[m.d]?.opis ?? "—"}</Text>} b={<Text style={[st.maly, { textAlign: "right" }]}>{sz.uczestnicy[m.g]?.opis ?? "—"}</Text>} />
         {pierwszy?.gd != null ? <Text style={[st.tekst, { textAlign: "center", marginTop: 6 }]}>Pierwszy mecz: {sz.uczestnicy[pierwszy.d]?.nazwa} — {sz.uczestnicy[pierwszy.g]?.nazwa} <Text style={{ fontWeight: "900", color: M.akcent }}>{tekstWyniku(pierwszy)}</Text></Text> : null}
         {m.n === 1 ? <Text style={[st.maly, { textAlign: "center", marginTop: 6 }]}>Dwumecz: o awansie decyduje suma bramek (bez reguły goli na wyjeździe), przy remisie dogrywka i rzuty karne.</Text> : null}

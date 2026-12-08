@@ -17,6 +17,7 @@ import { ekwiwalentPZPN } from "../sezon";
 import { miejsceWKadrze } from "../rynekRealia";
 import type { Rng } from "./los";
 import type { Klub, StanGry, Zawodnik } from "../types";
+import { czTer } from "../audyt2026/rodzaj";
 
 export const jestAmatorem = (z: Zawodnik) => z.kontraktTyp === "amator";
 
@@ -48,8 +49,8 @@ export function zgodaNaZmiane(s: StanGry, z: Zawodnik, nowy: Klub, r: Rng): Decy
   p = Math.max(0.05, Math.min(0.97, p));
   if (!r.szansa(p)) {
     return { zgoda: false, porozumienie: 0, ekwiwalent: ekw, powod: sasiad
-      ? `${stary.nazwa} nie zgadza się na przejście do rywala z tej samej grupy — deklaracja gry obowiązuje do 30.06.${(z.kontraktDo ?? s.sezon) + 1}`
-      : `${stary.nazwa} nie wyraża zgody (${kluczowy ? "podstawowy zawodnik" : "potrzebny w kadrze"}) — po wygaśnięciu deklaracji (30.06.${(z.kontraktDo ?? s.sezon) + 1}) odejdzie bez zgody` };
+      ? `${stary.nazwa} ${czTer(stary.nazwa, "nie zgadza", "nie zgadzają")} się na przejście do rywala z tej samej grupy — deklaracja gry obowiązuje do 30.06.${(z.kontraktDo ?? s.sezon) + 1}`
+      : `${stary.nazwa} ${czTer(stary.nazwa, "nie wyraża", "nie wyrażają")} zgody (${kluczowy ? "podstawowy zawodnik" : "potrzebny w kadrze"}) — po wygaśnięciu deklaracji (30.06.${(z.kontraktDo ?? s.sezon) + 1}) odejdzie bez zgody` };
   }
   // „Porozumienie” za zgodę: symboliczne, zależne od roli; dla młodych zamiast tego ekwiwalent (nie łączymy obu).
   const porozumienie = ekw > 0 ? 0 : Math.round(((kluczowy ? r.int(4, 15) : r.int(0, 6)) * 100) * (stary.poziom <= 6 ? 1.5 : 1) / 100) * 100;

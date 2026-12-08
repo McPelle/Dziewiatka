@@ -107,6 +107,10 @@ export function klipStudia(r: Rig, poza: string, klip: string | undefined, lustr
     case "zwod": baza = [`zwodCialem${lustro ? "P" : "L"}`, `przekladanka${lustro ? "P" : "L"}`, `zmianaKierunku${lustro ? "P" : "L"}`][stalyLos(3, 21)]; break;
     case "zwrot": baza = `zmianaKierunku${los(2, 4) ? "L" : "P"}`; break;
     case "lezy": baza = ud.uraz ? "lezyBol" : "upadekFaul"; break;
+    // #56: wślizg — po golu ślizg na kolanach (cieszynka), w obronie blok na strzał albo wślizg boczny (strona z nogi wiodącej:
+    // lewonożny atakuje lewą — ślizg na prawym boku); klipy studia kończą się wstaniem przez kolano (bez „teleportu” do biegu)
+    case "wslizg": baza = ud.slizgRadosc ? "radoscSlizgKolana" : ud.wslizgBlok ? "wslizgBlok" : `wslizgBok${r.styl?.lewonozny ? "P" : "L"}`; break;
+    case "bramkarzNoga": baza = `bramkarzNoga${lustro ? "P" : "L"}`; break; // obrona nogą w stronę piłki
     case "rzut": if (ud.paradaWysoka && (ud.parada === "przerzut" || los(3, 5) === 0)) baza = `paradaPrzerzut${klip?.endsWith("P") ? "P" : "L"}`; break;
     case "radosc": {
       if (poprzedni === "siedzi" || r.jednorazowa === "siedzi") { baza = "lawkaRadosc"; break; }

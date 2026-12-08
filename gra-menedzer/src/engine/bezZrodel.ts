@@ -8,7 +8,7 @@
 // Czysta funkcja bez importów (bezpieczna dla data/*, silnika i UI). Tester: scripts/bez-zrodel/tester.ts.
 
 const SERWISY = "90minut|regiowyniki|łączy ?nas ?piłka|laczynaspilka|kassiesa|transfermarkt|openstreetmap|\\bOSM\\b|rsssf|worldfootball|eu-football|national-football-teams|soccerway|flashscore|footballdatabase|stadionowioprawcy|wikipedi\\w*|wikidan\\w*|wikidat\\w*|wikimedi\\w*|\\bCommons\\b|en\\.wiki\\w*|infobo[kx]\\w*";
-const DOMENA = "(?:https?:\\/\\/\\S+|\\bwww\\.\\S+|\\b(?!R-GOL\\.com)[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9-]+)*\\.(?:com\\.pl|org\\.pl|pl|com|org|net|eu)\\b(?:\\/\\S*)?)";
+const DOMENA = "(?:https?:\\/\\/\\S+|\\bwww\\.\\S+|\\b(?<!R-)(?!R-GOL\\.com)[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9-]+)*\\.(?:com\\.pl|org\\.pl|pl|com|org|net|eu)\\b(?:\\/\\S*)?)";
 const ARTYKUL = "(?:\\b(?:UEFA|FIFA|PZPN|RSTP|u\\.w\\.t\\.p\\.a\\.|ustawa \\w+)\\s+)?\\bart\\.\\s*\\d[\\w.¹²]*(?:\\/\\d+)?(?:\\s*(?:[IVX]+(?:\\s*[–-]\\s*[IVX]+)?\\b|§\\s*\\d[\\d.–-]*|ust\\.\\s*[\\d–-]+\\w*|pkt\\.?\\s*[\\d.]+\\w*|lit\\.\\s*\\w+)|\\s*[,–-]\\s*(?:\\d[\\w.]*|[IVX]+\\b))*(?:\\s+(?:RSTP(?:\\s+FIFA)?|Regulaminu[^,.;)]*|Podręcznika[^,.;)]*|FIFA|UEFA))?";
 const PARAGRAF = "§\\s*\\d[\\d.–-]*\\w*(?:\\s*ust\\.\\s*[\\d–-]+\\w*)*(?:\\s+uchwały\\s+(?:PZPN\\s+)?[IVXL]{1,6}\\/\\d{1,4})?";
 const NR_UEFA = "\\b(?:UEFA|FIFA)\\s+\\d{1,2}\\.\\d{2}\\w*(?:\\s*[–\\/-]\\s*\\d+(?:\\.\\d+)?)?";
@@ -79,6 +79,7 @@ export function bezZrodel(tekst: string | undefined | null): string {
   if (/^[a-ząćęłńóśźż]/.test(t) && /^\s*(?:art\.|§)/i.test(tekst)) t = t[0].toUpperCase() + t.slice(1);
   // porządki po wycięciach
   return t
+    .replace(/\s*„\s*”/g, "") // Audyt 2026 r6: puste cudzysłowy po wycięciu (nazwa sponsora ligi z domeną)
     .replace(/\(\s*[,;:—–-]?\s*\)|\[\s*\]/g, "")
     .replace(/\(\s*[,;]\s*/g, "(").replace(/\s*[,;]\s*\)/g, ")")
     .replace(/\s+([.,;:!?)])/g, "$1")

@@ -23,7 +23,7 @@ Faza 2 (po kolei — na 4 rdzeniach równoległe przeglądarki z 3D dławią si�
   z umówionym sparingiem i rozegranym meczem (Rozpocznij → Dograj do końca → Zakończ i zapisz), autozapis →
   przeładowanie strony → „Kontynuuj karierę” (data musi się zgadzać) → Klub, Terminarz, Kadra, Taktyka, Transfery,
   Tabela, Reprezentacje, Stadion 3D (nowe płótno WebGL). Profil iPhone 390×844 (pełny) + Android Pixel 7 412×915
-  (kariera w klasie A pomorskiej, kilka dni, te same ekrany bez 3D). Błąd: wyjątek strony, console.error, awaria karty,
+  (kariera w klasie A pomorskiej, kilka dni, te same ekrany + Stadion 3D dwa razy: wejście → wyjście → wejście). Błąd: wyjątek strony, console.error, awaria karty,
   nieudane żądanie zasobu gry, HTTP ≥ 400, powrót do menu startowego w trakcie gry, krok, który nie doszedł do celu.
 - `scripts/studio-grafiki/bramka.sh --katalog <strona>` w czasie, który został do 15 min; gdy nie zdąży — ostrzeżenie
   (z `--scisle` — błąd).

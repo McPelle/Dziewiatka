@@ -11,8 +11,11 @@ import { ladujModelPilkarza } from "../three/pilkarzModel";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D } from "../three/zawodnik3d";
 import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
 import { zwolnijScene } from "../three/sprzatanie";
+import { nogiZawodnika } from "../../engine/kompletMeczowy";
+import { warstwyPoUtworzeniu } from "../ubior3d";
+import type { Ubior } from "../../engine/generatorUbioru";
 import { poZwolnieniu, ustawRozmiar, zRendererem } from "./renderer";
-import { plotnoDoBloba } from "./pamiec";
+import { kopiaKlatki, plotnoDoBloba } from "./pamiec";
 import type { OpcjePostaci3D } from "./typy";
 
 const hasz = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -38,7 +41,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
   const plotno = document.createElement("canvas"), plotnoR = document.createElement("canvas");
   try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR); } catch { /* projekt z kolorów */ }
   odc("projekt");
-  return zRendererem("postac", async (r) => {
+  const klatkaObrazu = await zRendererem("postac", async (r) => {
     const scena = new THREE.Scene();
     const tex = new THREE.CanvasTexture(plotno); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const texR = new THREE.CanvasTexture(plotnoR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 8;
@@ -57,10 +60,14 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       const br = !!p.bramkarz, zima = o.pogoda === "zima";
       const w = o.zawodnik ? wyglad3D(o.zawodnik, { poziom: o.poziom }) : { osoba: o.osoba ?? `manekin:${p.baza}${p.dodatek}`, rola: br ? ("bramkarz" as const) : ("zawodnik" as const) };
       const seed = hasz(o.zawodnik?.id ?? o.osoba ?? p.baza) % 997;
-      const post = stworzPostac({ ...w, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
+      // komplet meczowy (agent strojów: engine/kompletMeczowy) — buty, getry (zrolowane / do kolana / nad kolano), taśma, nagolennik
+      // z DNA tej osoby: na obrazie ten sam ubiór nóg co w meczu 3D
+      const nogi = nogiZawodnika({ id: o.zawodnik?.id ?? o.osoba ?? p.baza, dna: o.zawodnik?.dna, wiek: o.zawodnik?.wiek }, { temp: zima ? 2 : 16, poziom: o.poziom }, p.getry, br);
+      const post = stworzPostac({ ...w, buty: nogi.buty.kolor, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
         projekt: { tex, gotowe: { value: 1 } }, dlugiRekaw: br, rekawiczki: br ? p.dodatek : zima ? "#16181d" : undefined, termo: zima && !br ? kolorRekawaProjektu(p) : undefined });
       const kosz = post.rig?.stroj?.kosz;
       if (kosz) wlaczRekawy(kosz, texR, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
+      try { warstwyPoUtworzeniu(post.rig, { nogi, getry: { kolor: p.getry } } as unknown as Ubior); } catch { /* model bez rig */ }
       try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); } catch { /* postać proceduralna */ }
       post.g.traverse((x) => {
         const m = x as THREE.Mesh; if (!m.isMesh) return;
@@ -86,9 +93,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       await klatka(); await klatka();
       r.render(scena, kam);
       odc("render");
-      const blob = await plotnoDoBloba(r.domElement, true, 0.92);
-      odc("eksport");
-      return blob ? { blob, czasy } : null;
+      return kopiaKlatki(r.domElement);
     } finally {
       scena.environment = null; // mapa otoczenia zostaje na kolejne obrazy tego kontekstu
       try { zwolnijScene(scena); } catch { /* */ }
@@ -96,5 +101,10 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       plotno.width = plotno.height = 1; plotnoR.width = plotnoR.height = 1; // pamięć płócien od razu
     }
   });
+  if (!klatkaObrazu) return null;
+  // kodowanie (WebP/PNG) poza rendererem — kontekst już wolny
+  const blob = await plotnoDoBloba(klatkaObrazu, true, 0.92);
+  klatkaObrazu.width = klatkaObrazu.height = 1; odc("eksport");
+  return blob ? { blob, czasy } : null;
 }
 export { odciskProjektu } from "./odcisk";

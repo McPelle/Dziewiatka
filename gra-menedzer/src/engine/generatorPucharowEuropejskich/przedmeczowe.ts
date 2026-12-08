@@ -17,6 +17,7 @@ import { klubPoId } from "./obsada";
 import { KRAJE } from "./wspolczynniki";
 import { dopMiasta } from "../generatorKibicow/tekst";
 import { czKlubu } from "../audyt2026/rodzaj";
+import { odmSlowo } from "../losuj";
 
 /** „do Poznania” (polskie miasta z odmianą) albo „— cel: Baku” (nazwy, których nie odmieniamy pewnie). */
 const DOP: Record<string, string> = { Poznań: "Poznania", Warszawa: "Warszawy", Wrocław: "Wrocławia", Łódź: "Łodzi", Białystok: "Białegostoku", Radom: "Radomia", Zabrze: "Zabrza",
@@ -67,7 +68,7 @@ export function tekstBiletow(s: StanGry, sz: SezonUefa, m: MeczU): string {
   if (m.e === "F") {
     const poj = m.widzowie ?? 60000; const pula = Math.round((poj * (0.28 + R() * 0.02)) / 100) * 100; // PULE_FINALOW
     const chetni = Math.round(pula * (2.5 + R() * 4));
-    return `🎟️ Finał ${NAZWA[m.r]}: ${moj?.nazwa ?? "klub"} ${czKlubu(moj?.nazwa ?? "klub", "otrzymał", "otrzymali")} od UEFA pulę ${pula.toLocaleString("pl-PL")} biletów dla swoich kibiców. Wnioski złożyło ${chetni.toLocaleString("pl-PL")} osób — o przydziale decyduje losowanie wśród posiadaczy karnetów i członków klubu.`;
+    return `🎟️ Finał ${NAZWA[m.r]}: ${moj?.nazwa ?? "klub"} ${czKlubu(moj?.nazwa ?? "klub", "otrzymał", "otrzymali")} od UEFA pulę ${pula.toLocaleString("pl-PL")} biletów dla swoich kibiców. Wnioski ${odmSlowo(chetni, "złożyła", "złożyły", "złożyło")} ${chetni.toLocaleString("pl-PL")} ${odmSlowo(chetni, "osoba", "osoby", "osób")} — o przydziale decyduje losowanie wśród posiadaczy karnetów i członków klubu.`;
   }
   if (uSiebie) {
     const poj = moj?.pojemnosc ?? 15000; const pula = Math.max(300, Math.round(poj * PULA_GOSCI));
@@ -75,8 +76,8 @@ export function tekstBiletow(s: StanGry, sz: SezonUefa, m: MeczU): string {
     const przyjedzie = Math.max(30, Math.round(Math.min(pula, pula * (0.25 + R() * 0.75) * (daleko ? 0.2 : 1) * (0.6 + Math.min(1, (ryw?.sila ?? 60) / 80)))));
     const zamkniety = (moj?.sankcje?.sektorGosciZamkniety ?? 0) > 0;
     return zamkniety
-      ? `🎟️ ${etap} ${NAZWA[m.r]}: sektor gości zamknięty (kara) — kibice ${ryw?.nazwa ?? "rywala"} nie dostaną biletów.`
-      : `🎟️ ${etap} ${NAZWA[m.r]}: ${ryw?.nazwa ?? "rywal"} dostaje pulę ${pula.toLocaleString("pl-PL")} biletów (5% pojemności) w cenie najwyżej ${cena} €. Służby spodziewają się ok. ${przyjedzie.toLocaleString("pl-PL")} kibiców gości${kraj ? ` (${kraj})` : ""} — trasa przejazdu i strefa zbiórki uzgodnione z policją.`;
+      ? `🎟️ ${etap} ${NAZWA[m.r]}: sektor gości zamknięty (kara) — kibice rywala${ryw?.nazwa ? ` (${ryw.nazwa})` : ""} nie dostaną biletów.`
+      : `🎟️ ${etap} ${NAZWA[m.r]}: ${ryw?.nazwa ?? "rywal"} ${czKlubu(ryw?.nazwa ?? "rywal", "dostaje", "dostają")} pulę ${pula.toLocaleString("pl-PL")} biletów (5% pojemności) w cenie najwyżej ${cena} €. Służby spodziewają się ok. ${przyjedzie.toLocaleString("pl-PL")} kibiców gości${kraj ? ` (${kraj})` : ""} — trasa przejazdu i strefa zbiórki uzgodnione z policją.`;
   }
   // wyjazd
   const zakaz = (moj?.sankcje?.zakazWyjazdowy ?? 0) > 0;

@@ -5,12 +5,13 @@
 //   ~2 tygodnie „Dalej” z rozegranym meczem (Rozpocznij → Dograj do końca → Zakończ i zapisz) → autozapis → przeładowanie
 //   strony → „Kontynuuj karierę” (data i klub muszą się zgadzać) → ekrany: Klub, Stadion 3D (canvas WebGL), Terminarz,
 //   Kadra, Taktyka, Transfery, Reprezentacje, Tabela, Więcej.
-// Profil Android (Pixel 7, krótszy): menu → kariera w niższej lidze województwa → kilka dni → te same ekrany.
+// Profil Android (Pixel 7, krótszy): menu → kariera w niższej lidze województwa → kilka dni → te same ekrany + Stadion 3D dwa razy (odmontowanie sceny).
 // Błąd = wyjątek strony, console.error, awaria karty, nieudane żądanie zasobu gry (JS/JSON/obraz z tego samego źródła),
 //   nieoczekiwany powrót do menu startowego, krok, który nie doszedł do celu. Wynik: <wyjście>/raport.json, zrzuty; kod 1 przy błędzie.
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
+import os from "node:os";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -74,7 +75,7 @@ async function testProfilu(przegl, url, profil, pelny) {
   const zrodlo = new URL(url).origin;
   strona.on("pageerror", (e) => wynik.bledy.push({ krok: krokNazwa, tekst: `wyjątek: ${e.message}\n${(e.stack ?? "").split("\n").slice(1, 5).join("\n")}` }));
   strona.on("console", (m) => { if (m.type() === "error" && !zaszumione(m.text())) wynik.bledy.push({ krok: krokNazwa, tekst: `console.error: ${m.text().slice(0, 500)}` }); });
-  strona.on("crash", () => { padla = true; }); strona.on("crash", () => wynik.bledy.push({ krok: krokNazwa, tekst: "awaria karty przeglądarki (Page crashed) — pamięć albo WebGL" }));
+  strona.on("crash", () => { padla = true; }); strona.on("crash", () => wynik.bledy.push({ krok: krokNazwa, tekst: `awaria karty przeglądarki (Page crashed) — pamięć albo WebGL; maszyna: wolne ${Math.round(os.freemem() / 1048576)} MB, obciążenie ${os.loadavg()[0].toFixed(1)} (przy < 600 MB wolnych to zwykle OOM-killer systemu, nie gra)` }));
   strona.on("dialog", (d) => { wynik.ostrzezenia.push({ krok: krokNazwa, tekst: `okno dialogowe: ${d.message().slice(0, 200)}` }); d.accept().catch(() => {}); });
   strona.on("requestfailed", (r) => { const u = r.url(); if (u.startsWith(zrodlo) && !/\.(mp3|ogg|wav)(\?|$)/.test(u) && !/net::ERR_ABORTED/.test(r.failure()?.errorText ?? "")) wynik.bledy.push({ krok: krokNazwa, tekst: `nieudane żądanie: ${u.slice(zrodlo.length)} (${r.failure()?.errorText})` }); });
   strona.on("response", (r) => { const u = r.url(); if (u.startsWith(zrodlo) && r.status() >= 400 && !/favicon/.test(u)) wynik.bledy.push({ krok: krokNazwa, tekst: `HTTP ${r.status()}: ${u.slice(zrodlo.length)}` }); });
@@ -236,7 +237,10 @@ async function testProfilu(przegl, url, profil, pelny) {
     await czekajNaTekst(/Kadry|Terminarz|Powołani|Ranking/, 45000);
   });
   await krok("ekran: Więcej → powrót do Klub", async () => { await zakladka("Więcej"); await zakladka("Klub"); await czekajNaTekst(/FINANSE|Finanse/); });
-  if (pelny) await krok("ekran: Stadion 3D (Mój klub)", async () => {
+  // Stadion 3D na obu profilach; na Androidzie dwa razy (wejście → wyjście → wejście): odmontowanie sceny w trakcie kompilacji
+  // shaderów nie może rzucić wyjątku („isReady”), a konteksty WebGL muszą być zwalniane
+  for (const runda of pelny ? [1] : [1, 2]) await krok(`ekran: Stadion 3D (Mój klub)${runda > 1 ? ` — ponownie` : ""}`, async () => {
+    if (runda > 1) { await zakladka("Klub"); await strona.waitForTimeout(1500); }
     const n0 = await strona.locator("canvas").count(); // płótna spoza stadionu (np. nagłówek) nie liczą się
     await wiecej(/^Mój klub$/);
     const nag = strona.getByText("🏟 Stadion z lotu ptaka").first();
@@ -249,7 +253,9 @@ async function testProfilu(przegl, url, profil, pelny) {
     if (!n) throw new Error("stadion 3D nie narysował się w 30 s (brak nowego <canvas>)");
     await strona.waitForTimeout(1500);
     const wym = await strona.evaluate(() => [...document.querySelectorAll("canvas")].map((c) => `${c.width}×${c.height}`).join(", "));
-    return `canvas: ${wym}`;
+    const d = await strona.evaluate(() => ({ w: window.__dzWebgl?.diag, k: window.__dzKompilacja, j: window.__dzAutoJakosc?.decyzja })).catch(() => ({}));
+    if (d.k && d.k.wToku > 3) throw new Error(`zawieszone kompilacje shaderów w tle: ${d.k.wToku}`);
+    return `canvas: ${wym}${d.w ? ` · WebGL żywe ${d.w.zywe}/${d.w.limit}` : ""}${d.k ? ` · kompilacje ${d.k.kompilacje} (bez KHR ${d.k.bezRozszerzenia}, w toku ${d.k.wToku})` : ""}${d.j ? ` · grafika ${d.j}` : ""}`;
   });
   await strona.goto("about:blank").catch(() => {}); // zatrzymanie renderowania 3D przed zamknięciem
   await kontekst.close();

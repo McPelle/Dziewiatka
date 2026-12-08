@@ -51,6 +51,7 @@ import { zaslonNaKoszulce, zaslonyDotycza } from "./realizm3d/zaslonySponsorow";
 import { NAZWY_KAMER, zestawUjec, type KameraPowtorki } from "./realizm3d/ujeciaTV"; // generator zestawów ujęć powtórki
 import { profilLod, telefonTeraz, type ProfilLod } from "./realizm3d/profilLod"; // generator profilu LOD wg urządzenia
 import { planCieszynki, type PlanCieszynki } from "./realizm3d/cieszynki"; // generator cieszynek (DNA + sytuacja meczu)
+import { krokOperatora, nowyOperator } from "./realizm3d/operatorTV"; // operator kamery głównej: wyprzedzenie, strefa martwa, tłumienie krytyczne
 import { blokTeraz, glebokoscZBloku, linieSpalonego, rotacjaZagrania, szerokoscZBloku } from "./silnikSymulacja3d";
 import { charakterBramkarza, postawaStylu, stylGry, type StylGry3D } from "./realizm3d/stylGry";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "./realizm3d/lawkaMeczu3d";
@@ -943,7 +944,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     let okazjaT = 0, okazjaSd: "dom" | "gosc" = "dom", okazjaX = 0;
     // powtórka na żądanie (przycisk / skróty): zapamiętany stan meczu, przywracany po odtworzeniu
     let powtAkcji: { segs: Seg[]; si: number; czeka: boolean; koniec: boolean; b: THREE.Vector3; konT: number; nowa?: boolean } | null = null, ostPowtId = -1;
-    const camPoz = new THREE.Vector3(0, 30, SZ / 2 + 50), camCel = new THREE.Vector3(), celKamery = new THREE.Vector3();
+    const camPoz = new THREE.Vector3(0, 30, SZ / 2 + 50), camCel = new THREE.Vector3(), celKamery = new THREE.Vector3(), opTV = nowyOperator();
+    let slizgOk = false; const slizgStudia = () => slizgOk || (slizgOk = klipyStudia().includes("wslizgBokL")); // #56: paczka studia ruchu z wślizgami / bramkarzem 1 na 1 już wczytana
     // ——— nagranie do powtórki: bufor kołowy (próbki co ≥1/40 s czasu gry, ze znacznikiem czasu; tylko piłka i zawodnicy na boisku) ———
     const NAGR = 260, NAGR_P = 24, nagrBuf = new Float32Array(NAGR * (4 + NAGR_P * 3)), nagrIds: (string[] | null)[] = new Array(NAGR).fill(null);
     let nagrN = 0, nagrOst = -1e9, nagrLista: string[] = [];
@@ -1209,7 +1211,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             if (d6 > 0.5) { sc.g.position.add(tmp2.subVectors(c6, sc.g.position).normalize().multiplyScalar(Math.min(d6, 6.5 * dt))); obrocDo(sc.g, Math.atan2(-sc.g.position.x, -sc.g.position.z), dt, 8); }
             if (celebrT > 1.2) gest(sc, Math.sin(celebrT * 3) > 0 ? 0 : 1, [Math.sin(celebrT * 3) > 0 ? -0.5 : 0.5, 0.6, 0.6]);
           }
-          else if (cieszynka === 3 && celebrT < 0.9) { if (sc.poza !== "wslizg") slad(sc.g.position, sc.g.rotation.y); sc.poza = "wslizg"; sc.pozaT = 0.3; sc.g.position.lerp(cel, dt * 0.9); }
+          else if (cieszynka === 3 && celebrT < (slizgStudia() ? 1.9 : 0.9)) { if (sc.poza !== "wslizg") slad(sc.g.position, sc.g.rotation.y); sc.g.userData.slizgRadosc = true; sc.poza = "wslizg"; sc.pozaT = 0.3; sc.g.position.lerp(cel, dt * (celebrT < 0.8 ? 0.9 : 0.25)); } // ślizg na kolanach (klip studia: opad, odchylenie, ręce w górę)
           else if (cieszynka >= 4 && celebrT > 0.8) { // w miejscu: dłoń na herbie (4) albo ręce w górę do trybun (5)
             sc.poza = "stoi"; sc.pozaT = 0.3; obrocDo(sc.g, Math.atan2(-sc.g.position.x * 0.2, SZ / 2 + 10 - sc.g.position.z), dt, 4);
           }
@@ -1370,9 +1372,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             if (gk && gk.g.position.distanceTo(sg.b) < 12) {
               const ry = gk.g.rotation.y; const lx = Math.cos(ry), lz = -Math.sin(ry); // lokalne +x postaci w świecie
               const bok = (sg.b.x - gk.g.position.x) * lx + (sg.b.z - gk.g.position.z) * lz;
-              if (Math.abs(bok) > 0.5 || sg.hk > 1.4) { gk.poza = "rzut"; gk.pozaT = 1.4; gk.kierParady = bok >= 0 ? 1 : -1; gk.g.userData.paradaWysoka = sg.hk > 1.3; } // parada wysoka/niska (klipy generatora ruchu)
+              const jedenNaJeden = sg.a.distanceTo(gk.g.position) < 9 && sg.hk < 1.0 && slizgStudia(); // strzał z bliska, nisko: bez rzutu — gwiazda albo noga
+              if (jedenNaJeden && Math.abs(bok) < 1.5) { gk.poza = "bramkarzGwiazda" as Postac["poza"]; gk.pozaT = 1.0; gk.kierParady = bok >= 0 ? 1 : -1; }
+              else if (jedenNaJeden && Math.abs(bok) < 2.8 && sg.hk < 0.5) { gk.poza = "bramkarzNoga" as Postac["poza"]; gk.pozaT = 0.95; gk.kierParady = bok >= 0 ? 1 : -1; }
+              else if (Math.abs(bok) > 0.5 || sg.hk > 1.4) { gk.poza = "rzut"; gk.pozaT = 1.4; gk.kierParady = bok >= 0 ? 1 : -1; gk.g.userData.paradaWysoka = sg.hk > 1.3; } // parada wysoka/niska (klipy generatora ruchu)
               else if (sg.p.zdarzenie === "obrona") { gk.g.userData.chwytDo = czas + 1.3 / Math.max(0.25, skalaAnim); gk.g.userData.chwytWys = sg.hk; gk.g.userData.chwyt = true; } // strzał w bramkarza: chwyt (ręce do piłki, „koszyk” przy niskim)
-              gkNurek = { p: gk, cel: tmp.set(sg.b.x - Math.sign(sg.b.x) * 0.6, 0, sg.p.zdarzenie === "gol" ? gk.g.position.z + (sg.b.z - gk.g.position.z) * 0.55 : sg.b.z).clone(), t: 0.45 };
+              if (!jedenNaJeden) gkNurek = { p: gk, cel: tmp.set(sg.b.x - Math.sign(sg.b.x) * 0.6, 0, sg.p.zdarzenie === "gol" ? gk.g.position.z + (sg.b.z - gk.g.position.z) * 0.55 : sg.b.z).clone(), t: 0.45 };
             }
           }
           if (sg.t >= 1) {
@@ -1382,7 +1387,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             if (nastepny) nastepny.a.y = pilka.position.y;
             // przechwyt: piłka trafia do rywala — wślizg / doskok
             const odb = sg.p.nosnik ? postacie.get(sg.p.nosnik) : undefined, pop = si > 0 ? segs[si - 1].p.nosnik : undefined;
-            if (odb && pop && strona.get(pop) !== strona.get(sg.p.nosnik!) && s.zawodnicy[sg.p.nosnik!]?.poz !== "BR" && Math.random() < 0.45) { odb.poza = "wslizg"; odb.pozaT = 0.6; slad(odb.g.position, odb.g.rotation.y); }
+            if (odb && pop && strona.get(pop) !== strona.get(sg.p.nosnik!) && s.zawodnicy[sg.p.nosnik!]?.poz !== "BR" && Math.random() < 0.45) { odb.poza = "wslizg"; odb.pozaT = slizgStudia() ? 1.2 : 1.0; odb.g.userData.slizgRadosc = false; odb.g.userData.wslizgBlok = sg.strzal; slad(odb.g.position, odb.g.rotation.y); } // wślizg do końca (ze wstaniem; wcześniej ucięty w połowie klipu), blok przy strzale
             else if (odb && !sg.strzal && !sg.prow && sg.zag && odb.g.position.distanceTo(pilka.position) < 2.5) { // przyjęcie piłki: klatka / udo / podeszwa wg wysokości i prędkości
               const yP = pilka.position.y, vP = sg.zag.vKon.length();
               const typ = yP > 1.25 ? "przyjecieKlatka" : yP > 0.55 ? "przyjecieUdo" : vP > 7 ? "przyjeciePodeszwa" : "";
@@ -1986,6 +1991,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (powtorka > 0 && ujPowt.length) tryb = ujPowt[ujI].kam;
       else if (powtorka > 0) tryb = powtT1 > powtT0 && (powtT - powtT0) / (powtT1 - powtT0) > 0.55 ? "powtObrot" : "bramka"; // powtórka z dwóch ujęć: zza bramki, potem obrotowa
       const bx = pilka.position.x, bz = pilka.position.z;
+      krokOperatora(opTV, dt, bx, bz, { rusztowanie: tvRusztowanie, tv: tvObraz, dl: DL, szer: SZ }); // operator kamery głównej (liczy zawsze — po powrocie do TV kadr już „na piłce”)
       const scK = celebracja > 0 && strzelec ? postacie.get(strzelec) : undefined;
       const autoKam = stan.current.kamera === "auto";
       // prezentacja: kamera reżysera tylko w trybie auto (wybrana kamera działa od razu); kadr ponad ławkami i sztabem (ławki x −12…−4 i 6…14)
@@ -2017,8 +2023,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       else if (tryb === "tv" || tryb === "auto") { // kamera TV: stały punkt na trybunie głównej, panorama za piłką i zoom wg odległości
         // obraz TV na małym boisku (bez trybuny, drzewa i płoty za linią): kamera na rusztowaniu tuż za linią, szerszy obiektyw
-        if (tvRusztowanie) camPoz.set(0, 9, SZ / 2 + 13); else camPoz.set(0, 24, SZ / 2 + 46); camCel.set(bx * 0.92, 0, bz * 0.45);
-        const fovCel = tvRusztowanie ? 30 + Math.min(12, Math.abs(bx) * 0.12) : (tvObraz ? 19 : 22) + Math.min(tvObraz ? 10 : 12, Math.abs(bx) * 0.08); if (Math.abs(cam.fov - fovCel) > 0.05) { cam.fov += (fovCel - cam.fov) * Math.min(1, dtReal * 2); cam.updateProjectionMatrix(); } // obraz TV: ciaśniej (~40 m szerokości kadru jak w transmisji)
+        if (tvRusztowanie) camPoz.set(0, 9, SZ / 2 + 13); else camPoz.set(0, 24, SZ / 2 + 46); camCel.set(opTV.x, 0, opTV.z); // panorama operatora (wyprzedzenie, strefa martwa)
+        const fovCel = opTV.fov; if (Math.abs(cam.fov - fovCel) > 0.02) { cam.fov += (fovCel - cam.fov) * Math.min(1, dtReal * 6); cam.updateProjectionMatrix(); } // zoom operatora (odjazd przy długim podaniu) // obraz TV: ciaśniej (~40 m szerokości kadru jak w transmisji)
       }
       else if (tryb === "bramka") { const sd = Math.sign(bx || 1); camPoz.set(sd * (DL / 2 + 9), 8.5, bz * 0.3 + 6); camCel.set(bx * 0.8, 1, bz * 0.6); } // za bramką na podeście przed trybuną (dawniej w głębi trybuny — zasłaniały ją sektorówka i dach)
       else if (tryb === "obrot") { camPoz.set(bx + Math.cos(katObr) * 16, wysObr, bz + Math.sin(katObr) * 16); camCel.set(bx, 0.8, bz); }
@@ -2045,7 +2051,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (debugKam) { debugKam.t -= dtReal; camPoz.copy(debugKam.poz); camCel.copy(debugKam.cel); cam.position.copy(camPoz); celKamery.copy(camCel); if (debugKam.t <= 0) debugKam = null; }
       // płynne prowadzenie kamery liczone z prawdziwego czasu (niezależne od liczby klatek)
       cam.position.lerp(camPoz, 1 - Math.exp(-dtReal * (tryb === "blisko" ? 3 : 2.2)));
-      celKamery.lerp(camCel, 1 - Math.exp(-dtReal * 5));
+      if ((tryb === "tv" || tryb === "auto") && opTV.ciecie) celKamery.copy(camCel); // nowa akcja (piłka przestawiona daleko): cięcie, bez przelotu kadru
+      else celKamery.lerp(camCel, 1 - Math.exp(-dtReal * (tryb === "tv" || tryb === "auto" ? 12 : 5))); // TV: cel już wygładzony przez operatora
       cam.lookAt(celKamery);
       // głębia ostrości: powtórka, a w obrazie TV także zbliżenia i przebitki (drugi przebieg sceny — tylko najwyższa jakość)
       const zblizenie = tryb === "blisko" || tryb === "szyna" || tryb === "lawkaTV" || tryb === "trybunaTV" || tryb === "powtObrot" || tryb === "odwrotna";

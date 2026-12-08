@@ -6,11 +6,13 @@ import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { KOL, ODST, PROM, TYP, DOTYK, Przycisk, Odznaka, akcentA } from "../ds";
 import { zl } from "../format";
 import { imieINazwisko } from "../../engine/odmiana";
+import { odm } from "../../engine/losuj";
 import {
   dataTxt, kalendarzOkien, odrzucPropozycje, przyjmijKontre, skorzystajZPierwokupu, stanKadryPrzepisy, stanOkna, stanRynkuTr, zasadyRynku,
   LIMIT_FIFA_JEDEN_KLUB,
 } from "../../engine/rynekTransferowy";
 import type { StanGry } from "../../engine/types";
+import { ZgloszenieKadry } from "../kadryLimity/ZgloszenieKadry";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfery", t));
 const TYP_PROP = { sprzedaz: "sprzedaż", wypOut: "wypożyczenie", wypIn: "wypożyczenie do Ciebie", wymiana: "wymiana", pierwokup: "pierwokup" } as const;
@@ -38,7 +40,7 @@ export function PanelRynku({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
   const okna = kalendarzOkien(s.sezon, poziom);
 
   const odznaka = okno.otwarte
-    ? okno.ostatniDzien ? "OSTATNI DZIEŃ OKNA" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${okno.dniDoKonca} dni` : ""}`
+    ? okno.ostatniDzien ? "OSTATNI DZIEŃ OKNA" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${odm(okno.dniDoKonca, "dzień", "dni", "dni")}` : ""}`
     : "okno zamknięte";
 
   return (
@@ -61,8 +63,8 @@ export function PanelRynku({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
         <Licznik etyk="Wypożyczeni od Ciebie" wart={kad.wyp.odeMnie} max={kad.wyp.limit} ok={kad.wyp.odeMnie < kad.wyp.limit} pod={kad.wyp.amDo + kad.wyp.amOd ? `amatorzy: ${kad.wyp.amDo} do / ${kad.wyp.amOd} od (limit 8)` : "wychowankowie poza limitem"} />
         <Licznik etyk="Spoza UE w kadrze" wart={kad.spozaUE} ok pod={kad.limitSpozaUE >= 99 ? "na boisku bez limitu" : `na boisku jednocześnie najwyżej ${kad.limitSpozaUE}`} />
         <Licznik etyk="Młodzieżowcy" wart={kad.mlodziezowcy} max={kad.wymogMlodziezowca ? `wymóg ${kad.wymogMlodziezowca}` : "bez wymogu"} ok={kad.mlodziezowcy >= kad.wymogMlodziezowca} />
-        <Licznik etyk="Kadra" wart={kad.kadra} ok pod={kad.kadra >= kad.maks ? `pełna (${kad.maks}+) — wypożyczysz kogoś dopiero po odejściu` : `wolne miejsca: ${kad.maks - kad.kadra}`} />
       </View>
+      <View style={{ marginHorizontal: -12 }}><ZgloszenieKadry s={s} odswiez={odswiez} kompakt /></View>
 
       {prop.length > 0 && <Text style={[TYP.etykieta, { color: KOL.tekst3, marginTop: ODST.m }]}>Twoje propozycje</Text>}
       {prop.map((p) => {

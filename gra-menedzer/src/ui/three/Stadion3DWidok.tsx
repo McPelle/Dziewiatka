@@ -27,6 +27,8 @@ const NAZWA_OBRYSU: Record<string, string> = { S: "trybuna główna", N: "trybun
 /** Lekka grafika: włączona ręcznie, albo domyślnie na iPhonie/iPadzie (tam ciężkie shadery przygotowują się bardzo długo). */
 export const jestIOS = () => typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && (navigator as any).maxTouchPoints > 1));
 export const lekkaGrafika = () => { if (typeof window === "undefined") return false; const v = window.localStorage?.getItem("dz_lekka"); return v === "1" || (v === null && jestIOS()); };
+/** Leniwy start podglądu (scena tworzona przy zbliżeniu do ekranu); tylko web z IntersectionObserver. */
+const leniwyStart = () => typeof window !== "undefined" && typeof IntersectionObserver !== "undefined";
 export const grafika3D = () => typeof window !== "undefined" && !!window.WebGLRenderingContext && window.localStorage?.getItem("dz_3d") !== "0";
 
 /** `s` — stan gry, gdy to klub gracza (budowy, sponsorzy); `swiat` — stan gry przy oglądaniu cudzego klubu (data, pogoda, pora roku). */
@@ -42,7 +44,16 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
   const [awaria, ustawAwarie] = useState<false | string>(false); // 3D nie ruszyło → rysunek 2D zamiast czarnego tła
   const setAwaria = (a: false | string) => { if (a && typeof window !== "undefined") { (window as any).__dzAwaria3D = a; console.warn("Stadion3DWidok: " + a); } ustawAwarie(a); }; // powód widoczny w studiu grafiki (stadionWGrze.mjs)
   const [proba, setProba] = useState(0);
-  const [start, setStart] = useState(!tlo); // tło menu: start 3D dopiero gdy gra jest już gotowa do klikania
+  const [start, setStart] = useState(!tlo && !leniwyStart()); // tło menu: start 3D dopiero gdy gra jest już gotowa do klikania
+  // podgląd w karcie klubu leży nisko na liście: scenę (budowa stadionu, kompilacja shaderów, kontekst WebGL) tworzymy dopiero,
+  // gdy podgląd zbliża się do ekranu — na średnich telefonach z Androidem wejście w „Mój klub” nie zamraża już dotyku na kilka sekund
+  useEffect(() => {
+    if (tlo || start) return;
+    const el = host.current as HTMLElement | null;
+    if (!el || typeof IntersectionObserver === "undefined") { setStart(true); return; }
+    const io = new IntersectionObserver((w) => { if (w.some((x) => x.isIntersecting)) { io.disconnect(); setStart(true); } }, { rootMargin: "250px 0px" });
+    io.observe(el); return () => io.disconnect();
+  }, [tlo, start]);
   const [widoczny, setWidoczny] = useState(!tlo);
   const [diag, setDiag] = useState(false);
   const [api, setApi] = useState<ApiZwiedzania | null>(null); // zwiedzanie (podgląd poza tłem menu)
@@ -76,7 +87,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     const straznik = setInterval(() => { const n = performance.now(); if (!document.hidden && naEkranie) widoczneMs += n - ostStr; ostStr = n;
       if (klatki > 0) clearInterval(straznik); else if (widoczneMs > 30000) { clearInterval(straznik); setAwaria("grafika nie ruszyła w 30 s"); } }, 500);
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 240;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tlo ? (lekka ? 1 : 1.5) : 2)); // podgląd klubu: ostry obraz na ekranach Retina (dawniej 1× → poszarpane piksele) renderer.setSize(W(), H());
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tlo ? (lekka ? 1 : 1.5) : lekka ? 1.5 : 2)); // lekka (iPhone, średni Android): 1,5× — ~45% mniej pikseli przy prawie tej samej ostrości // podgląd klubu: ostry obraz na ekranach Retina (dawniej 1× → poszarpane piksele) renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !tlo && !lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
     if (tlo) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" });

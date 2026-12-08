@@ -2,7 +2,8 @@
 // (ekwiwalent za wyszkolenie / zgoda na zmianę barw), odrzucenie i kontroferta. Realia PZPN: zmiana barw tylko w oknie,
 // amator — bez kwoty transferowej, ale z ekwiwalentem za wyszkolenie dla młodzieżowców (uchwała PZPN o ekwiwalencie).
 import { los, szansa, wybierz, wybierzWazone, zl } from "./losuj";
-import { wartosc } from "./swiat";
+import { wycenaTransferowa } from "./rynekTransferowy/wycena";
+import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
 import { ekwiwalentPZPN, oknoOtwarte, wiadomosc, wypozyczDoKlubu } from "./sezon";
 import { dopKlubu, dopOsoby, imieINazwisko } from "./odmiana";
 import type { StanGry, Zawodnik } from "./types";
@@ -27,7 +28,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
   for (const z of kadra.filter((x) => x.wystawionyWyp && !x.macierzysty)) {
     if (s.oferty.some((o) => o.zawodnikId === z.id && o.typ === "wypozyczenie")) continue;
     if (!szansa((z.wiek <= 23 ? 0.6 : 0.45) * m)) continue;
-    const kand = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && k.id !== moj.id && k.rezerwaDla !== moj.id && k.poziom >= moj.poziom && k.poziom <= moj.poziom + 2 && k.zawodnicy.length < 26);
+    const kand = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && k.id !== moj.id && k.rezerwaDla !== moj.id && k.poziom >= moj.poziom && k.poziom <= moj.poziom + 2 && !blokadaZgloszenia(s, k.id, z));
     if (!kand.length) continue;
     const k = wybierzWazone(kand, (x) => okolica(s, moj.id, x.id) * (x.poziom === moj.poziom + 1 ? 2 : 1));
     const proc = Math.round((k.poziom === moj.poziom ? los(70, 100) : los(30, 80)) / 10) * 10;
@@ -47,9 +48,9 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
   // 2b) wystawieni na sprzedaż (zawodowcy/półzawodowcy) — w okresie przygotowawczym oferty przychodzą codziennie
   if (dzienny) for (const z of kadra.filter((x) => (x.wystawiony ?? 0) > 0 && x.kontraktTyp !== "amator" && !x.macierzysty)) {
     if (s.oferty.some((o) => o.zawodnikId === z.id)) continue;
-    const rynkowa = Math.max(1, wartosc(z)); const stos = z.wystawiony! / rynkowa;
+    const rynkowa = Math.max(1, wycenaTransferowa(s, z)); const stos = z.wystawiony! / rynkowa;
     if (!szansa(0.3 * (stos <= 1 ? 1.2 : stos <= 1.3 ? 0.85 : stos <= 1.6 ? 0.45 : 0.22))) continue;
-    const kand = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.poziom <= moj.poziom + 1 && k.poziom >= moj.poziom - 2 && k.zawodnicy.length < 25 && k.kasa > Math.min(z.wystawiony!, rynkowa) * 0.5);
+    const kand = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla && k.id !== moj.id && k.poziom <= moj.poziom + 1 && k.poziom >= moj.poziom - 2 && !blokadaZgloszenia(s, k.id, z) && k.kasa > Math.min(z.wystawiony!, rynkowa) * 0.5);
     if (!kand.length) continue;
     const k = wybierzWazone(kand, (x) => okolica(s, moj.id, x.id));
     const kw = Math.min(Math.round(k.kasa * 0.9 / 100) * 100, Math.round(z.wystawiony! * (stos <= 1 ? los(0.9, 1) : stos <= 1.3 ? los(0.8, 0.96) : los(0.65, 0.85)) / 100) * 100);
@@ -65,7 +66,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
     const k = wybierzWazone(kand, (x) => okolica(s, moj.id, x.id));
     // R006: młody amator — kwota = ekwiwalent za wyszkolenie wg uchwały PZPN V/88 (kategoria klubu pozyskującego)
     const ekw = z.wiek <= 23 ? ekwiwalentPZPN(z.wiek, k.poziom, s.ligi[k.poziom - 1]?.nazwa ?? "") : 0;
-    const kw = ekw > 0 ? ekw : Math.max(50, Math.round(Math.min(z.wystawiony!, wartosc(z) * los(0.6, 1.1)) / 50) * 50);
+    const kw = ekw > 0 ? ekw : Math.max(50, Math.round(Math.min(z.wystawiony!, wycenaTransferowa(s, z) * los(0.6, 1.1)) / 50) * 50);
     s.oferty.push({ zawodnikId: z.id, klubId: k.id, kwota: kw, waznaDo: s.kolejka + 2 });
     wiadomosc(s, `🤝 ${k.nazwa} ${czTer(k.nazwa, "prosi", "proszą")} o zgodę na przejście amatora ${dopOsoby(z)}${ekw > 0 ? " — zapłaci ekwiwalent za wyszkolenie" : ""}: ${zl(kw)}.`);
   }

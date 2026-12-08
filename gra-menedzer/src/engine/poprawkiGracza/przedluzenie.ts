@@ -11,7 +11,7 @@ import { imieINazwisko } from "../odmiana";
 
 export interface Nastawienie { odmowa?: string; mn: number; uwagi: string[]; lata?: number }
 
-const imie = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const imie = (z: Zawodnik) => imieINazwisko(z); // Audyt 2026 r6: pseudonimy bez podwójnej spacji
 
 /** Nastawienie zawodnika do rozmów o nowej umowie (odmowa albo mnożnik żądań płacowych + uwagi do dziennika). */
 export function nastawienieDoRozmow(s: StanGry, z: Zawodnik): Nastawienie {

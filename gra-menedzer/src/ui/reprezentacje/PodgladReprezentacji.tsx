@@ -19,7 +19,7 @@ import { StrojSvg } from "../StrojSvg";
 import { Twarz } from "../Twarz";
 import { WierszDanych, PlakietkaPoz } from "../komponenty";
 import { K, st } from "../styl";
-import { liczba } from "../format";
+import { dec, liczba } from "../format";
 import { FlagaKraju } from "./FlagaKraju";
 import { EmblematFederacji } from "./EmblematFederacji";
 import { bramkarzeZ, strojeMeczuZ } from "./strojeReprezentacji";
@@ -110,7 +110,7 @@ function Stadion({ s: stan, r, kat }: { s: StanGry; r: ReprezentacjaPelnaZ; kat:
           <WierszDanych pierwszy etyk={i === 0 ? "Główny stadion" : "Także"} wart={s.nazwa} />
           {s.miasto ? <WierszDanych etyk="Miasto" wart={s.miasto} /> : null}
           {s.pojemnosc ? <WierszDanych etyk="Pojemność" wart={liczba(s.pojemnosc)} /> : null}
-          {s.lat != null ? <WierszDanych etyk="Położenie" wart={`${s.lat.toFixed(4)}°, ${s.lon!.toFixed(4)}°`} /> : null}
+          {s.lat != null ? <WierszDanych etyk="Położenie" wart={`${dec(s.lat, 4)}°, ${dec(s.lon!, 4)}°`} /> : null}
         </View>
       ))}
       <Text style={[st.maly, { color: K.szary }]}>Nazwy stadionów bez marek sponsorów (zasada gry).</Text>
@@ -203,7 +203,7 @@ function Dane({ r, kat }: { r: ReprezentacjaPelnaZ; kat: KatZ }) {
       {f.siedziba ? <WierszDanych etyk="Siedziba" wart={f.siedziba} /> : null}
       {f.prezes ? <WierszDanych etyk="Prezes" wart={f.prezes} /> : null}
       {r.przydomek ? <WierszDanych etyk="Przydomek" wart={r.przydomek} /> : null}
-      {rk ? <WierszDanych etyk="Ranking FIFA" wart={`${rk.miejsce}. (${rk.pkt.toFixed(2).replace(".", ",")} pkt, ${rk.data})`} /> : null}
+      {rk ? <WierszDanych etyk="Ranking FIFA" wart={`${rk.miejsce}. (${dec(rk.pkt, 2)} pkt, ${rk.data})`} /> : null}
       {rk?.max ? <WierszDanych etyk="Najwyżej" wart={`${rk.max}.${rk.maxData ? ` (${rk.maxData})` : ""}`} /> : null}
       {rk?.min ? <WierszDanych etyk="Najniżej" wart={`${rk.min}.${rk.minData ? ` (${rk.minData})` : ""}`} /> : null}
       {r.ms2026 ? <WierszDanych etyk="MŚ 2026" wart="uczestnik turnieju finałowego" /> : null}
@@ -277,7 +277,7 @@ export function PodgladReprezentacji({ s, kraj, katStart = "A" }: { s: StanGry; 
           <View style={[st.wiersz, { gap: 6, alignItems: "center" }]}><FlagaKraju kraj={r.kraj} kod={r.kod} wys={16} /><Text style={[st.tekst, { fontWeight: "900", fontSize: 17 }]}>{r.kraj}</Text></View>
           <Text style={st.maly} numberOfLines={1}>{r.federacja.nazwa}{r.federacja.skrot ? ` (${r.federacja.skrot})` : ""}</Text>
           {k?.trener ? <Text style={st.maly}>Selekcjoner: {k.trener.imie} {k.trener.nazwisko}{k.trener.kraj && k.trener.kraj !== r.kraj ? ` (${k.trener.kraj})` : ""}</Text> : null}
-          {r.ranking ? <Text style={st.maly}>Ranking FIFA: {r.ranking.miejsce}. · {r.ranking.pkt.toFixed(2)} pkt</Text> : null}
+          {r.ranking ? <Text style={st.maly}>Ranking FIFA: {r.ranking.miejsce}. · {dec(r.ranking.pkt, 2)} pkt</Text> : null}
         </View>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>

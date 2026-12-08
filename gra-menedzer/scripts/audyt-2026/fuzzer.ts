@@ -16,6 +16,7 @@ import { startKariery } from "../testy-gry/kariera";
 import { Bot } from "../testy-gry/bot";
 import type { Scenariusz } from "../testy-gry/scenariusze";
 import fs from "node:fs";
+import { statyKlubowe } from "../../src/engine/statyKlubowe";
 
 if (process.argv[2] === "--lista") {
   for (const s of SCIEZKI) console.log(`${s.id}\t${s.ligi.length}\t${s.nazwa}`);
@@ -149,7 +150,7 @@ function sprawdzSpojnosc(s: StanGry): string[] {
     for (const id of l.kluby) {
       const k = s.kluby[id]; if (!k) continue;
       let sumaGoli = 0;
-      for (const zid of k.zawodnicy) { const z0 = s.zawodnicy[zid]; if (!z0) continue; const pl = pozaLiga[zid]; const z = pl ? { ...z0, mecze: Math.max(0, z0.mecze - pl.m), gole: Math.max(0, z0.gole - pl.g) } : z0; sumaGoli += z.gole; if (z.mecze > rozegrane + 2) out.push(`mecze>kolejek: ${z.imie} ${z.nazwisko} (${k.nazwa}, ${l.nazwa}) ${z.mecze} meczów przy ${rozegrane} kolejkach`); if (z0.gole < 0 || z0.kartki < 0 || z0.zawieszenie < 0) out.push(`ujemne: ${z.imie} ${z.nazwisko}`); if (z.poz === "BR" && z.gole > 3) out.push(`bramkarz-strzelec: ${z.imie} ${z.nazwisko} ${z.gole} goli`); }
+      for (const zid of k.zawodnicy) { const z0 = s.zawodnicy[zid]; if (!z0) continue; const pl = pozaLiga[zid]; const kl = statyKlubowe(s, z0); /* r6: tylko dorobek w barwach tego klubu */ const z = { ...z0, mecze: Math.max(0, kl.mecze - (pl?.m ?? 0)), gole: Math.max(0, kl.gole - (pl?.g ?? 0)) }; sumaGoli += z.gole; if (z.mecze > rozegrane + 2) out.push(`mecze>kolejek: ${z.imie} ${z.nazwisko} (${k.nazwa}, ${l.nazwa}) ${z.mecze} meczów przy ${rozegrane} kolejkach`); if (z0.gole < 0 || z0.kartki < 0 || z0.zawieszenie < 0) out.push(`ujemne: ${z.imie} ${z.nazwisko}`); if (z.poz === "BR" && z.gole > 3) out.push(`bramkarz-strzelec: ${z.imie} ${z.nazwisko} ${z.gole} goli`); }
       const druzyna = golePerKlub[id] ?? 0;
       if (sumaGoli > druzyna + 3 && id === s.mojKlub) out.push(`gole-zawodników>drużyny: ${k.nazwa} (${l.nazwa}) zawodnicy ${sumaGoli}, drużyna ${druzyna}`);
     }

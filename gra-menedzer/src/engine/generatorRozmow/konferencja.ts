@@ -224,7 +224,7 @@ export function ubierzKonferencje(s: StanGry, typ: "przed" | "po", pytania: Pyta
     const wstep = wsp ? `${w1.replace(/,?\s*krótko:\s*$/, ".")} ${wsp}` : /:$/.test(w1.trim()) ? w1 : w1 + " " + (g.jedno(["#wstepStyl_" + dzi.styl + "#"]) ?? "");
     const tr = nowe ?? p.pytanie;
     const imie = wlasna(s, tr); // „Joan Román…”, „Pogoń Szczecin…” — nazw własnych nie zmniejszamy po dwukropku
-    const tresc = popraw(`${wstep.trim()} ${/:$/.test(wstep.trim()) && !imie ? tr.charAt(0).toLowerCase() + tr.slice(1) : tr}`);
+    const tresc = popraw(`${wstep.trim()} ${/[:—]$/.test(wstep.trim()) && !imie ? tr.charAt(0).toLowerCase() + tr.slice(1) : tr}`);
     const opcje = p.opcje.map((o) => {
       const oo: OpcjaKonfG = { ...o, tekst: wlasna(s, o.tekst) ? o.tekst : parafraza(g, o.tekst, r) };
       oo.unik = UNIK_RE.test(o.tekst) || (o.morale === 0 && o.zarzad <= 0 && !o.kibice);
@@ -397,7 +397,7 @@ function dopytanie(g: Generator, p: PytanieKonfG, dz: Dziennikarz): PytanieKonfG
   return {
     kontekst: `${p.kontekst} — dopytanie`, pytanie: g.jedno(DOPYTANIA, "dop") ?? "Ale konkretnie?", dziennikarz: dz, dopytanieNr: 1,
     opcje: [
-      { tekst: g.jedno(ODP_DOPYTANIE.konkret) ?? "Konkretnie: biorę to na siebie.", morale: 1, zarzad: 1, odzew: "Konkretna odpowiedź — dziennikarze zadowoleni.", naglowek: g.jedno(["Trener {klubD} przyciśnięty do muru: „[biorę to na siebie|decyzja zapadła]”"]) ?? undefined },
+      { tekst: g.jedno(ODP_DOPYTANIE.konkret) ?? "Konkretnie: biorę to na siebie.", morale: 1, zarzad: 1, odzew: "Konkretna odpowiedź — dziennikarze zadowoleni.", naglowek: g.jedno(["Trener {klubD} przyciśnięty do muru: „[Biorę to na siebie|Decyzja zapadła]”"]) ?? undefined },
       { tekst: g.jedno(ODP_DOPYTANIE.unik) ?? "Następne pytanie.", morale: 0, zarzad: -1, odzew: "Drugi unik z rzędu — prasa to zapamięta.", unik: true, naglowek: g.jedno(["[Trener {klubD} ucieka od tematu|„Następne pytanie”. Napięcie na konferencji w {klubMs}]"]) ?? undefined },
       { tekst: g.jedno(ODP_DOPYTANIE.zart) ?? "Dobra próba 😄", morale: 1, zarzad: 0, kibice: 1, odzew: "Żart rozładował atmosferę na sali.", naglowek: g.jedno(["Śmiech na konferencji w {klubMs}"]) ?? undefined },
     ],

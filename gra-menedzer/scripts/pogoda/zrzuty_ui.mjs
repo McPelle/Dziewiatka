@@ -38,6 +38,7 @@ for (const [prof, o] of Object.entries(PROFILE)) {
   for (let i = 0; i < 12; i++) { await p.waitForTimeout(1500); if (/Pomiń samouczek/.test((await p.textContent("body").catch(() => "")) || "")) { await klik("Pomiń samouczek"); break; } }
   await p.waitForTimeout(1500); if (/Pomiń samouczek/.test((await p.textContent("body").catch(() => "")) || "")) await klik("Pomiń samouczek");
   await p.waitForTimeout(2500);
+  for (let i = 0; i < 40; i++) { if (/Podgląd meczu/.test((await p.textContent("body").catch(() => "")) || "")) break; await p.waitForTimeout(1500); } // pod obciążeniem pulpit dociera wolno
   // Pulpit: karta kolejki (aura dnia pod datą) i zapowiedź rywala
   const doTekstu = (re) => p.evaluate((src) => { const r = new RegExp(src); const el = [...document.querySelectorAll("div")].find((e) => r.test(e.textContent || "") && e.children.length < 3 && (e.textContent || "").length < 120); if (!el) return false; el.scrollIntoView({ block: "start" }); let x = el.parentElement; while (x && !(x.scrollHeight > x.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(x).overflowY))) x = x.parentElement; if (x) x.scrollTop -= 130; return true; }, re.source);
   if (await doTekstu(/^Kolejka \d+ z \d+$/)) { await p.waitForTimeout(800); await zrzut("pulpit_kolejka"); }

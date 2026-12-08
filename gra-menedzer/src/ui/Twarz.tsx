@@ -113,19 +113,20 @@ function useWizerunekPortretu(zdjecie: string | undefined, dna: number | undefin
   return obrazPortretu(zdjecie, dna, R);
 }
 
-export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb, plec }: {
+export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb, plec, wektor }: {
   seed: string; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: string;
   /** portret 3D: sponsor na piersi koszulki i herb klubu (uri) */ sponsor?: string; herb?: string | null;
   /** DNA wyglądu (engine/dna.ts) — klucz unikalności twarzy; brak → z napisu seed */
   dna?: number; rola?: RolaOsoby; /** −1..1 — mina na portrecie */ nastroj?: number;
   /** płeć z danych osoby (np. sztab: c.plec) — brak = z imienia w seed (gdy seed to techniczne id, kobieta dostałaby męską twarz) */ plec?: "M" | "K";
   /** sama postać (głowa z szyją) na przezroczystym tle — bez medalionu i koszulki (np. zdjęcie drużyny) */ bezRamki?: boolean;
+  /** wymuś twarz wektorową 2D (zapas bez WebGL) — studio grafiki i testy spójności 2D ↔ 3D */ wektor?: boolean;
 }) {
   if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) jersey = "#1f7a43";
   // portret 3D także dla twarzy z kreatora (cechy.wektor): kreator przekazuje karnację, kolor włosów, fryzurę i zarost
   const foto = useWizerunekPortretu(zdjecie, dna, rozmiar);
   zdjecie = foto?.uri;
-  const uzyj3d = portrety3d && !zdjecie && webglDostepny();
+  const uzyj3d = portrety3d && !zdjecie && !wektor && webglDostepny();
   const kolDod = dodatek && /^#[0-9a-fA-F]{6}$/.test(dodatek) ? dodatek : mix(jersey, "#ffffff", 0.55);
   const osoba: OsobaTwarzy = { seed: seed || "?", dna, wiek, kraj, rola, nastroj, plec, cechy: cechy ?? undefined, przezroczyste: bezRamki || undefined,
     stroj: bezRamki ? undefined : { baza: jersey, dodatek: kolDod, wzor: wzor ?? "jednolity", ...(sponsor ? { sponsor } : {}), ...(herb ? { herb } : {}) } };
@@ -137,7 +138,7 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
   const lata = wiek ?? 18 + (h % 20);
   // ——— portret z Blendera (realistyczna twarz tej samej osoby w kolejnych latach życia) ———
   const uriPuli = (() => {
-    if (zdjecie || !PORTRETY_RASY.length || cechy?.wektor) return null;
+    if (zdjecie || wektor || !PORTRETY_RASY.length || cechy?.wektor) return null;
     const wiekP = PORTRETY_WIEK.reduce((a, b) => (Math.abs(b - lata) < Math.abs(a - lata) ? b : a), PORTRETY_WIEK[0]);
     const id = idPortretuPuli(osoba, wiekP, h);
     return PORTRETY[`o${String(id).padStart(2, "0")}_${wiekP}`] ?? null;

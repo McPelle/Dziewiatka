@@ -17,6 +17,7 @@ import { ligaZawodowa, oknoTransferowe } from "../kalendarz";
 import { ileKolejek, kalMojejLigi, oknoOtwarte } from "../sezon";
 import { ileSpozaUE, limitSpozaUE } from "../mecz";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../swiat";
+import { przepisyKadry } from "../kadryLimity/przepisy";
 import type { Klub, StanGry, Zawodnik } from "../types";
 
 const MIESIACE = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
@@ -132,7 +133,7 @@ export function stanKadryPrzepisy(s: StanGry): StanKadry {
   const k = s.kluby[s.mojKlub]; const p = k.poziom; const ln = s.ligi[p - 1]?.nazwa ?? "";
   const ids = k.zawodnicy.filter((id) => s.zawodnicy[id]);
   return {
-    kadra: ids.length, maks: 26,
+    kadra: ids.length, maks: przepisyKadry(s, p).limit, // kadryLimity: limit wg szczebla
     spozaUE: ileSpozaUE(s, ids, p), limitSpozaUE: limitSpozaUE(p, s.sciezka, ln),
     mlodziezowcy: ids.filter((id) => liczySieJakoMlodziezowiec(s.zawodnicy[id], p, s.sciezka)).length, wymogMlodziezowca: wymogMlodziezowca(p, s.sciezka, ln),
     wyp: licznikWypozyczen(s, k.id),

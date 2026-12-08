@@ -22,13 +22,14 @@ import { Stadion3DWidok } from "../leniwe/trojwymiar";
 import { StrojSvg } from "../StrojSvg";
 import { K, st } from "../styl";
 import { strojeMeczuZ } from "./strojeReprezentacji";
+import { LogoEdycji, logoSwiata } from "./NaszywkiMeczuR";
 
 const KAT: Record<string, KatZ | undefined> = { A: "A", U23: "U21", U21: "U21", U20: "U20", U19: "U19", U17: "U17" };
 /** Opis meczu dla naszywek (generatorNaszywek: „reprezentacja”) — rodzaj z edycji świata (każde rozgrywki inna odznaka), kraj
  *  drużyny (gwiazdki mistrza świata, odznaka mistrza / obrońcy LN), kategoria i data meczu. */
 export function opisNaszywekSwiata(e: Edycja, m: MeczS, kraj: string) {
   const r = reprZEdycji(e, m.f);
-  return { rodzaj: "reprezentacja" as const, repr: r.repr, skrot: r.skrot, konf: r.konf, nazwa: `${e.nazwa} — ${m.f}`, kraj, kat: e.kat === "U23" ? "U21" : e.kat };
+  return { rodzaj: "reprezentacja" as const, repr: r.repr, skrot: r.skrot, konf: r.konf, nazwa: `${e.nazwa} — ${m.f}`, kraj, kat: e.kat === "U23" ? "U21" : e.kat, rok: e.rok };
 }
 /** Wschód i zachód słońca (UTC) — uproszczony algorytm NOAA; null w dzień/noc polarną. */
 function slonce(dIso: string, lat: number, lon: number): [string, string] | null {
@@ -92,7 +93,7 @@ export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS;
   })();
   return (
     <View style={{ marginTop: 6, padding: 8, borderRadius: 8, backgroundColor: K.karta2 }}>
-      <Text style={[st.maly, { fontWeight: "800" }]}>{e.nazwa}</Text>
+      <View style={[st.wiersz, { gap: 8 }]}><LogoEdycji o={logoSwiata(s, e)} wys={46} /><Text style={[st.maly, { fontWeight: "800", flex: 1 }]}>{e.nazwa}</Text></View>
       <Text style={st.maly}>
         {m.n && stadion ? `Teren neutralny: ${stadion.nazwa}${stadion.miasto ? `, ${stadion.miasto}` : ""} (${nazwaKraju(gospT!)})` : m.n ? `Teren neutralny${e.gosp?.length ? ` — gospodarz turnieju: ${e.gosp.map(nazwaKraju).join(", ")}` : ""}` : stadion ? `${stadion.nazwa}${stadion.miasto ? `, ${stadion.miasto}` : ""}${stadion.pojemnosc ? ` (${stadion.pojemnosc.toLocaleString("pl-PL")} miejsc)` : ""}` : `Mecz u siebie: ${nazwaKraju(m.a)} (stadion nieprzypisany)`}
       </Text>

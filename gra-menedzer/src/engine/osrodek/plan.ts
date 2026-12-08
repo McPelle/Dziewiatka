@@ -10,6 +10,8 @@
 // boisko 30 × 62 m) — kluby niższych lig zimą trenują na orliku przy szkole (generatorTreningu.miejsca).
 import type { Klub, StanGry } from "../types";
 import { losSiatki } from "./siatki";
+import { dopKlubu } from "../odmiana";
+import { wMiejscowosci } from "../audyt2026/miejsce";
 
 export type Nawierzchnia = "naturalna" | "hybrydowa" | "sztuczna" | "wytarta";
 export interface BoiskoOsrodka {
@@ -94,8 +96,8 @@ export function planOsrodka(s: Pick<StanGry, "mojKlub" | "sezon"> & Partial<Pick
   const legenda: PlanOsrodka["legenda"] = [], ciek: string[] = [];
   let bud: PlanOsrodka["budowa"];
   const miasto = klub.miasto || "";
-  const wies = sz === "wies" || (sz === "amator" && b === 0);
-  const nazwa = sz === "elita" || b >= 4 ? `Centrum Treningowe ${klub.nazwa}` : b >= 2 ? `Ośrodek treningowy ${klub.nazwa}` : wies ? `Boisko ${miasto ? "w " + miasto : "gminne"}` : `Boiska przy stadionie ${klub.nazwa}`;
+  const wies = (sz === "wies" && b <= 1) || (sz === "amator" && b === 0); // klub z klasy A–C, który rozbudował bazę, dostaje prawdziwe boiska
+  const nazwa = sz === "elita" || b >= 4 ? `Centrum Treningowe ${dopKlubu(klub.nazwa)}` : b >= 2 ? `Ośrodek treningowy ${dopKlubu(klub.nazwa)}` : wies ? `Boisko ${miasto ? wMiejscowosci(miasto) : "gminne"}` : `Boiska przy stadionie ${dopKlubu(klub.nazwa)}`;
 
   if (wies) {
     // ——— klasa A–C: jedno boisko gminne, kontener albo barak, wiata, bramki z rur ———

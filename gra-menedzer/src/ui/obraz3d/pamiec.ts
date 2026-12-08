@@ -90,3 +90,10 @@ export function plotnoDoBloba(c: HTMLCanvasElement, przezroczyste: boolean, jako
     } catch { ok(null); }
   });
 }
+
+/** Kopia klatki z płótna WebGL do płótna 2D (szybki odczyt) — kodowanie obrazu idzie już POZA pracą renderera (kontekst wolny
+ *  dla następnych obrazów i zwalniany wcześniej). */
+export function kopiaKlatki(c: HTMLCanvasElement): HTMLCanvasElement {
+  const k = document.createElement("canvas"); k.width = c.width; k.height = c.height;
+  k.getContext("2d")!.drawImage(c, 0, 0); return k;
+}

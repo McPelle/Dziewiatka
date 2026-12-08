@@ -2,6 +2,7 @@ import { dlaczegoNieGra, wymogiPrzedMeczem } from "../engine/asystentPrzepisow";
 import { czyUE, limitSpozaUE } from "../engine/mecz";
 import { EdytorZawodnika } from "./EdytorZawodnika";
 import { ZespolyKlubu } from "./ZespolyKlubu";
+import { ZgloszenieKadry } from "./kadryLimity/ZgloszenieKadry"; // limity kadr: lista zgłoszeń, ostrzeżenie, rezerwy
 import { KapitanowieWybor } from "./KapitanowieWybor";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -27,6 +28,7 @@ import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
 import { kolorOceny, OcenaOVR, PlakietkaPoz, PustyStan, Sekcja, SiatkaKafli, Zakladki } from "./komponenty";
 import { imieINazwisko } from "../engine/odmiana";
+import { odm } from "../engine/losuj";
 
 
 export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
@@ -131,6 +133,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               </Text>
             )}
         </Sekcja>
+        <ZgloszenieKadry s={s} odswiez={odswiez} />
         {POZYCJE.map((poz) => {
           const lista = kadra.filter((z) => z.poz === poz);
           return (
@@ -139,7 +142,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               {lista.length === 0 && <PustyStan maly ikona="👤" tytul="Brak zawodników na tej pozycji" podpowiedz="Poszukaj na rynku (Transfery) albo w akademii." />}
               {lista.map((z, idx) => {
                 const gra = t.sklad.includes(z.id);
-                const brak = z.kontuzja > 0 ? `🚑 ${z.uraz ? `${z.uraz.typ} · wraca za ${etapUrazu(s, z)?.dni ?? 0} dni` : `kontuzja ${z.kontuzja} kol.`}` : z.zawieszenie > 0 ? `⛔ pauza ${z.zawieszenie} kol.` : s.niedostepni[z.id];
+                const brak = z.kontuzja > 0 ? `🚑 ${z.uraz ? `${z.uraz.typ} · wraca za ${odm(etapUrazu(s, z)?.dni ?? 0, "dzień", "dni", "dni")}` : `kontuzja ${z.kontuzja} kol.`}` : z.zawieszenie > 0 ? `⛔ pauza ${z.zawieszenie} kol.` : s.niedostepni[z.id];
                 const rok = dataKontraktu(z.kontraktDo).split(" ").pop();
                 return (
                   <View key={z.id} style={[st.wiersz, { paddingVertical: 8, minHeight: 58, borderTopWidth: idx ? 1 : 0, borderTopColor: K.linia, opacity: brak ? 0.5 : 1 }]}>

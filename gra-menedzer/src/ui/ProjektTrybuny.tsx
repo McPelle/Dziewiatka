@@ -4,6 +4,7 @@ import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-nativ
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
 import { dec, zl, liczba } from "./format";
+import { odmSlowo } from "../engine/losuj";
 import { wariantyRozbudowy } from "../engine/sezon";
 import { bladLicencyjny, domyslnyProjekt, KOLORY, NAZWY, napisWzoru, wplywProjektu, type ProjektTrybuny, type Trybuna } from "../engine/projektTrybuny";
 import type { StanGry } from "../engine/types";
@@ -88,7 +89,7 @@ export function ProjektTrybunyModal({ s, wariant, onAnuluj, onOglos }: { s: Stan
       <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" }}>
         <View style={[st.karta, { maxHeight: "92%", margin: 0, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }]}>
           <ScrollView>
-            <Text style={st.naglowek}>🏟 Projekt trybuny — {w?.nazwa} (+{liczba(w?.miejsca ?? 0)} miejsc)</Text>
+            <Text style={st.naglowek}>🏟 Projekt trybuny — {w?.nazwa} (+{liczba(w?.miejsca ?? 0)} {odmSlowo(w?.miejsca ?? 0, "miejsce", "miejsca", "miejsc")})</Text>
             <PodgladTrybuny s={s} p={p} />
             <Chipy tytul="Lokalizacja" opcje={NAZWY.strona} wart={p.strona} ust={(v) => ust({ strona: v, poz: undefined })} />
             {s.kluby[s.mojKlub] && <LokalizacjaTrybuny s={s} klub={s.kluby[s.mojKlub]} p={p} miejsca={w?.miejsca ?? 0} rozbudowa={wariant < 2} ustaw={(poz) => ust({ poz })} onWalidacja={setWalPoz} />}
@@ -131,7 +132,7 @@ export function ListaTrybun({ s }: { s: StanGry }) {
       <Text style={[st.naglowek, { fontSize: 14 }]}>Twoje trybuny</Text>
       {t.map((x, i) => (
         <View key={i} style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }}>
-          <Text style={st.tekst}>{NAZWY.strona[x.strona]}{x.nazwa ? ` — „${x.nazwa}”` : ""} · {liczba(x.miejsca)} miejsc · {x.sezon}</Text>
+          <Text style={st.tekst}>{NAZWY.strona[x.strona]}{x.nazwa ? ` — „${x.nazwa}”` : ""} · {liczba(x.miejsca)} {odmSlowo(x.miejsca, "miejsce", "miejsca", "miejsc")} · {x.sezon}</Text>
           <Text style={st.maly}>{NAZWY.konstrukcja[x.konstrukcja]} · {NAZWY.zadaszenie[x.zadaszenie]} · {NAZWY.krzeselka[x.krzeselka]} · {NAZWY.wzor[x.wzor]} · {NAZWY.sektor[x.sektor]}</Text>
           <PodgladTrybuny s={s} p={x} szer={210} />
         </View>

@@ -4,6 +4,7 @@
 // w karierze reprezentacyjnej; zmęczenie i ryzyko urazu wracają do klubu.
 import { los, losInt, poisson, szansa, wybierz, wybierzWazone } from "./losuj";
 import type { StanGry, Zawodnik } from "./types";
+import { imieINazwisko } from "./odmiana";
 
 export interface MeczKadry { sezon: number; data: string; kadra: string; rywal: string; gs: number; gr: number; typ: string; strzelcy: string[]; moi: string[] }
 const RYWALE = [
@@ -14,7 +15,7 @@ const RYWALE = [
 ] as [string, number][];
 export const OKNA_FIFA = [9, 10, 11, 3]; // miesiące przerw w trakcie sezonu (czerwiec — po sezonie, w turnieju/ eliminacjach)
 
-const nazwa = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const nazwa = (z: Zawodnik) => imieINazwisko(z); // Audyt 2026 r6: pseudonimy bez podwójnej spacji
 
 /** Czy w tym tygodniu (data kolejki) wypada przerwa FIFA, której jeszcze nie było. */
 export function czasNaKadre(s: StanGry, data: Date): boolean {

@@ -49,17 +49,18 @@ await ctx.addInitScript(() => {
   HTMLCanvasElement.prototype.getContext = function (t, ...r) { const g = oryg.call(this, t, ...r); if (g && /webgl/.test(t) && !W.__gl.lista.some((x) => x.g === g)) { W.__gl.utworzone++; W.__gl.lista.push({ g, c: this }); } return g; };
   W.__glStan = () => { const zywe = W.__gl.lista.filter((x) => !x.g.isContextLost()); return { utworzone: W.__gl.utworzone, zywe: zywe.length, pikseleMB: Math.round(zywe.reduce((a, x) => a + x.c.width * x.c.height * 4 * 3, 0) / 1048576 * 10) / 10 }; };
 });
-const p = await ctx.newPage(); const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("console", (m) => { if (m.type() === "error") bledy.push(m.text().slice(0, 200)); });
-const cdp = await ctx.newCDPSession(p); await cdp.send("Performance.enable"); const cpu = +arg("--cpu", "1"); if (cpu > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu });
+let p = await ctx.newPage(); const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("console", (m) => { if (m.type() === "error") bledy.push(m.text().slice(0, 200)); });
+let cdp = await ctx.newCDPSession(p); await cdp.send("Performance.enable"); const cpu = +arg("--cpu", "1"); if (cpu > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu });
 const sterta = async () => { const m = await cdp.send("Performance.getMetrics"); const v = (n) => m.metrics.find((x) => x.name === n)?.value ?? 0; return Math.round(v("JSHeapUsedSize") / 1048576 * 10) / 10; };
 async function wejscie(nr) {
   const t0 = Date.now();
-  await p.goto(`http://127.0.0.1:${port}/index.html?u=${nr}`);
+  await p.goto(`http://127.0.0.1:${port}/index.html?u=${nr}&${arg("--query", "")}`);
   // gotowe: zdjęcie drużyny + każda miniatura jako <img> + obraz postaci (img w przycisku) — albo limit
   const stan = () => p.evaluate(() => ({ foto: !!document.querySelector("[data-foto] , img[data-foto]"), mini: [...document.querySelectorAll("[data-mini]")].filter((d) => d.querySelector("img")).length,
     postac: !![...document.querySelectorAll('[role="img"],[role="imagebutton"],[aria-label]')].find((e) => /na zawodniku|360/.test(e.getAttribute("aria-label") || "") && e.querySelector("img")), canvas: document.querySelectorAll("canvas").length }));
   const czasy = {}; let s0;
-  for (let i = 0; i < 480; i++) {
+  const limit = +arg("--limit-s", "300") * 1000;
+  for (let i = 0; Date.now() - t0 < limit; i++) {
     s0 = await stan().catch(() => ({}));
     const t = Date.now() - t0;
     if (s0.foto && czasy.foto == null) czasy.foto = t; if (s0.mini >= 8 && czasy.miniatury == null) czasy.miniatury = t; if (s0.postac && czasy.postac == null) czasy.postac = t;
@@ -69,13 +70,60 @@ async function wejscie(nr) {
   const glKoniec = await p.evaluate(() => window.__glStan());
   const stertaKoniec = await sterta();
   await p.screenshot({ path: path.join(OUT, `wejscie${nr}.png`), fullPage: true });
+  // same obrazy (zdjęcie drużyny, strój na zawodniku) — do oceny wzrokowej w pełnej rozdzielczości
+  const obrazy = await p.evaluate(async () => {
+    const wez = async (im) => { if (!im) return null; const r = await fetch(im.src); const b = await r.blob(); return await new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); }); };
+    const foto = document.querySelector("img[data-foto]"), post = [...document.querySelectorAll('[aria-label*="360"] img')][0];
+    return { foto: await wez(foto).catch(() => null), postac: await wez(post).catch(() => null) };
+  }).catch(() => ({}));
+  for (const [n, d] of Object.entries(obrazy)) if (d) fs.writeFileSync(path.join(OUT, `obraz_${n}_${nr}.${/^data:image\/(\w+)/.exec(d)?.[1] ?? "png"}`), Buffer.from(d.split(",")[1], "base64"));
   await p.waitForTimeout(8000);
   const glPo8s = await p.evaluate(() => window.__glStan());
   const diag = await p.evaluate(() => window.__dzObraz3d?.stan?.() ?? null);
   return { czasy, stan: s0, glKoniec, glPo8s, stertaMB: stertaKoniec, stertaPo8sMB: await sterta(), diag };
 }
-const w1 = await wejscie(1), w2 = await wejscie(2);
-const wynik = { nazwa, wariant, urzadzenie: arg("--urzadzenie", "iphone"), cpu, zrodla: ZR, wejscie1: w1, wejscie2: w2, bledy: [...new Set(bledy)].slice(0, 10) };
+let awarie = 0;
+const bezpiecznie = async (nr) => {
+  try { return await wejscie(nr); }
+  catch (e) { awarie++; try { await p.close(); } catch { /* */ } p = await ctx.newPage(); p.on("pageerror", (x) => bledy.push(x.message)); cdp = await ctx.newCDPSession(p); await cdp.send("Performance.enable"); return { awaria: String(e).split("\n")[0] }; }
+};
+const w1 = await bezpiecznie(1), w2 = await bezpiecznie(2);
+// okno 360° (tylko PO): dotknięcie obrazu → pełne 3D, przeciągnięcie palcem (zdarzenia dotyku CDP), szczypanie, zamknięcie →
+// kontekst zwolniony po ~15 s
+let o360 = null;
+if (wariant === "po" && !process.argv.includes("--bez-360")) {
+  try {
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.locator('[aria-label*="obrócić o 360"]').first().tap({ timeout: 10000 });
+    const t0 = Date.now();
+    await p.waitForFunction(() => window.__stroj360?.staty?.gotowy === true, null, { timeout: 120000 });
+    const gotowyMs = Date.now() - t0;
+    await p.waitForTimeout(1500);
+    const box = await p.evaluate(() => { const c = [...document.querySelectorAll("canvas")].find((x) => x.isConnected && x.getBoundingClientRect().width > 100); const r = c.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width }; });
+    const kat0 = await p.evaluate(() => window.__stroj360.staty.kat);
+    const dotyk = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+    await dotyk("touchStart", [[box.x - 80, box.y]]);
+    for (let i = 1; i <= 16; i++) { await dotyk("touchMove", [[box.x - 80 + i * 10, box.y + (i % 3)]]); await p.waitForTimeout(16); }
+    await dotyk("touchEnd", []);
+    await p.waitForTimeout(600);
+    const kat1 = await p.evaluate(() => window.__stroj360.staty.kat);
+    await p.screenshot({ path: path.join(OUT, "okno360_obrot.png") });
+    // szczypanie (dwa palce rozsuwane) — zbliżenie
+    const z0 = await p.evaluate(() => window.__stroj360.staty.zoom);
+    await dotyk("touchStart", [[box.x - 30, box.y], [box.x + 30, box.y]]);
+    for (let i = 1; i <= 10; i++) { await dotyk("touchMove", [[box.x - 30 - i * 8, box.y], [box.x + 30 + i * 8, box.y]]); await p.waitForTimeout(16); }
+    await dotyk("touchEnd", []);
+    await p.waitForTimeout(800);
+    const z1 = await p.evaluate(() => window.__stroj360.staty.zoom);
+    await p.screenshot({ path: path.join(OUT, "okno360_zblizenie.png") });
+    const staty = await p.evaluate(() => ({ ...window.__stroj360.staty }));
+    const glOtwarte = await p.evaluate(() => window.__glStan());
+    await p.getByText("✕ Zamknij").first().tap();
+    await p.waitForTimeout(18000);
+    o360 = { gotowyMs, obrotRad: Math.round((kat1 - kat0) * 100) / 100, zoomPrzed: z0, zoomPo: z1, fps: staty.fps, msKlatki: staty.msKlatki, wywolania: staty.wywolania, trojkaty: staty.trojkaty, glOtwarte, glPoZamknieciu18s: await p.evaluate(() => window.__glStan()) };
+  } catch (e) { o360 = { blad: String(e).slice(0, 300) }; }
+}
+const wynik = { nazwa, wariant, urzadzenie: arg("--urzadzenie", "iphone"), cpu, zrodla: ZR, wejscie1: w1, wejscie2: w2, okno360: o360, awarieStrony: awarie, bledy: [...new Set(bledy)].slice(0, 10) };
 fs.writeFileSync(path.join(OUT, "pomiar.json"), JSON.stringify(wynik, null, 1));
 console.log(JSON.stringify(wynik, null, 1));
 await b.close(); srv.kill();

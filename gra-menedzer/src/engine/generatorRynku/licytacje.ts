@@ -5,6 +5,7 @@
 // Amator: zamiast licytacji kwot — zgoda klubu (deklaracja gry) i ekwiwalent; licytacja „o zawodnika” dotyczy wtedy tylko
 // tego, do którego klubu pójdzie. O zawodnika GRACZA licytacja kończy się serią ofert w zakładce Transfery (decyzja gracza).
 import { realnyTransfer } from "../rynekRealia";
+import { blokadaZgloszenia } from "../kadryLimity/zgloszenie";
 import { ekwiwalentPZPN } from "../sezon";
 import { chronieniZawodnicy, wartosc, zakresUmiej } from "../swiat";
 import { dopKlubu, dopOsoby, zKlubu, bierOsoby } from "../odmiana";
@@ -18,6 +19,7 @@ import { stanRynku, wiesc } from "./stan";
 import { kwotaAI, warunkiAI, wykonajTransferAI, type WarunkiAI } from "./umowy";
 import type { Licytacja, OfertaLic, StanRynku } from "./typy";
 import type { Klub, StanGry, Zawodnik } from "../types";
+import { czTer } from "../audyt2026/rodzaj";
 
 const aktywnyKlub = (k?: Klub) => !!k && !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla;
 const wMojejLidze = (s: StanGry, k?: Klub) => !!k && k.poziom === s.kluby[s.mojKlub]?.poziom;
@@ -39,7 +41,7 @@ function wyrozniaSie(s: StanGry, z: Zawodnik, k: Klub): number {
 function chetni(s: StanGry, z: Zawodnik, sprz: Klub, r: Rng, ile: number): Klub[] {
   const bazowa = kwotaAI(s, z, sprz, sprz);
   const kand = Object.values(s.kluby).filter((k) => aktywnyKlub(k) && k.id !== sprz.id && k.id !== s.mojKlub
-    && k.poziom >= sprz.poziom - 2 && k.poziom <= sprz.poziom && k.zawodnicy.length < 26
+    && k.poziom >= sprz.poziom - 2 && k.poziom <= sprz.poziom && !blokadaZgloszenia(s, k.id, z) /* kadryLimity */
     && (sprz.poziom <= 4 || (k.woj ?? "") === (sprz.woj ?? "")) // od V ligi w dół rynek jest regionalny (ten sam ZPN)
     && k.kasa > bazowa * 0.8 && !!oknoSzczebla(s, k.poziom)
     && realnyTransfer(s, z, sprz, k) === "kupno");
@@ -160,7 +162,7 @@ function doOfertGracza(s: StanGry, l: Licytacja, z: Zawodnik, sprz: Klub): void 
   const naj = [...of].sort((a, b) => b.kw - a.kw)[0];
   wiesc(s, "g", of.length >= 2
     ? `🔨 Licytacja o ${bierOsoby(z)}: ${of.length} ${of.length >= 5 ? "ofert" : "oferty"} (${of.map((o) => s.kluby[o.k]!.nazwa).join(", ")}) — najwyższa ${zl(naj.kw)}. Decyzja w zakładce Transfery.`
-    : `📨 ${s.kluby[naj.k]!.nazwa} składa ofertę za ${pelne(z)}: ${zl(naj.kw)}${naj.ods ? ` + ${naj.ods}% od następnego transferu` : ""}${naj.bon ? ` + bonus ${zl(naj.bon)}` : ""}. Decyzja w zakładce Transfery.`, true);
+    : `📨 ${s.kluby[naj.k]!.nazwa} ${czTer(s.kluby[naj.k]!.nazwa, "składa", "składają")} ofertę za ${pelne(z)}: ${zl(naj.kw)}${naj.ods ? ` + ${naj.ods}% od następnego transferu` : ""}${naj.bon ? ` + bonus ${zl(naj.bon)}` : ""}. Decyzja w zakładce Transfery.`, true);
 }
 
 export type { StanRynku };

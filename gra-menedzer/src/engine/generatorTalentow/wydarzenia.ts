@@ -14,7 +14,7 @@ import { rocznikKlubu, widocznosc, zuzyciZRocznika } from "./roczniki";
 import { kategoriaRocznika, etykietaKategorii, uRocznika } from "./kategorie";
 import type { KotwicaTalentu, WpisTalentu } from "./typy";
 import { um } from "../umiejetnosci";
-import { bierOsoby, imieINazwisko, dopKlubu } from "../odmiana";
+import { bierOsoby, imieINazwisko, dopKlubu, zKlubu } from "../odmiana";
 
 const MAX_WPISOW = 10;
 function wpisz(t: KotwicaTalentu, w: WpisTalentu) { (t.e ??= []).push(w); if (t.e.length > MAX_WPISOW) t.e = t.e.slice(-MAX_WPISOW); }
@@ -75,7 +75,7 @@ export function tydzienTalentow(s: StanGry): void {
     const kandydaci = Object.values(s.zawodnicy).filter((z) => z.tal?.pr && z.wiek <= 18 && z.klubId && z.klubId !== s.mojKlub && (!woj || wojKlubu(s.kluby[z.klubId] ?? { nazwa: "", miasto: "" }) === woj));
     if (kandydaci.length) {
       const z = wez(r, kandydaci); const kz = s.kluby[z.klubId!];
-      wiadomosc(s, `💬 W regionie głośno o ${z.wiek}-latku ${imieINazwisko(z)} z ${kz?.nazwa ?? "małego klubu"}${z.tal?.m ? ` (pochodzi z miejscowości ${z.tal.m})` : ""} — ${z.poz === "BR" ? "bramkarz" : "chłopak"}, który ${wez(r, ["podobno ogrywa seniorów na treningach", "strzelił w rundzie ponad dwadzieścia goli w juniorach", "był już na testach w dużej akademii", "trenuje z rocznikiem starszym o dwa lata"])}. Skauci dużych klubów już jeżdżą na jego mecze.`);
+      wiadomosc(s, `💬 W regionie głośno o ${z.wiek}-latku ${kz ? zKlubu(kz.nazwa) : "z małego klubu"}: ${imieINazwisko(z)}${z.tal?.m ? ` (pochodzi z miejscowości ${z.tal.m})` : ""} — ${z.poz === "BR" ? "bramkarz" : "chłopak"}, który ${wez(r, ["podobno ogrywa seniorów na treningach", "strzelił w rundzie ponad dwadzieścia goli w juniorach", "był już na testach w dużej akademii", "trenuje z rocznikiem starszym o dwa lata"])}. Skauci dużych klubów już jeżdżą na jego mecze.`);
       st.pl = s.sezon; st.t = tydz;
     }
   }

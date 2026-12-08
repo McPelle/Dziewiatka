@@ -15,7 +15,7 @@ export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
 import { kluczSponsorow } from "../sponsorzyStroju";
 // obrazy 3D (src/ui/obraz3d): wspólny krótko żyjący renderer offscreen, kolejka w bezczynności, pamięć obrazów (Blob)
 import { obrazy3dMozliwe, poZwolnieniu, zRendererem } from "../obraz3d/renderer";
-import { PamiecObrazow, plotnoDoBloba } from "../obraz3d/pamiec";
+import { kopiaKlatki, PamiecObrazow, plotnoDoBloba } from "../obraz3d/pamiec";
 import { KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
 import { odciskProjektu } from "../obraz3d/odcisk";
 
@@ -212,7 +212,7 @@ function gotoweTekstury(ms: THREE.MeshStandardMaterial[]): Promise<void> {
 const ODCIEN_SKORY = (h: string) => new THREE.Color(h);
 
 /** Renderuje komplet (Blob WebP/PNG z przezroczystym tłem) na pożyczonym rendererze. */
-async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promise<Blob | null> {
+async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promise<HTMLCanvasElement | null> {
   const s = zbuduj(renderer); if (!s) return null;
   const model = await ladujCzesci(); if (!model) return null; const lista = model.czesci;
   const p = projektZOpcji(o);
@@ -280,7 +280,7 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   s.grupa.updateMatrixWorld(true);
   s.renderer.render(s.scena, s.kamera);
   przywroc();
-  return plotnoDoBloba(s.renderer.domElement, true, 0.9);
+  return kopiaKlatki(s.renderer.domElement); // kodowanie poza pracą renderera (stroj3d → kolejka)
 }
 
 // ————————————————————————————— kolejka i pamięć —————————————————————————————
@@ -303,7 +303,8 @@ export function stroj3d(o: OpcjeStroju3D): Promise<string | null> {
   const w = oczekujace.get(k); if (w) return w;
   if (!webglDostepny()) return Promise.resolve(null);
   const pr = pamiec.czytaj(k).then((z) => z ?? kolejka.dodaj(async () => {
-    const b = await zRendererem("stroj", (r) => renderuj(o, r)).catch(() => null);
+    const c = await zRendererem("stroj", (r) => renderuj(o, r)).catch(() => null);
+    const b = c ? await plotnoDoBloba(c, true, 0.9) : null;
     return b ? pamiec.zapisz(k, b) : null;
   }, { pilne: true })).catch(() => null).finally(() => oczekujace.delete(k));
   oczekujace.set(k, pr);
@@ -311,6 +312,7 @@ export function stroj3d(o: OpcjeStroju3D): Promise<string | null> {
 }
 /** Do testów: render bez pamięci (dataURL). */
 export async function stroj3dTeraz(o: OpcjeStroju3D): Promise<string | null> {
-  const b = await zRendererem("stroj-test", (r) => renderuj(o, r));
+  const c = await zRendererem("stroj-test", (r) => renderuj(o, r));
+  const b = c ? await plotnoDoBloba(c, true, 0.9) : null;
   return b ? new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(String(f.result)); f.onerror = () => ok(null); f.readAsDataURL(b); }) : null;
 }

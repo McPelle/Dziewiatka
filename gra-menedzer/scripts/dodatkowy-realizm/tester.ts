@@ -1,6 +1,6 @@
 // Tester „Dodatkowy realizm” (Mecz3D): spiker zawodów (engine/spiker), styl gry zawodników i charakter bramkarzy
 // (ui/three/realizm3d/stylGry — czysty moduł, bez three.js), wymiary boiska z oprawy szczebla. Uruchom:
-//   npx tsx scripts/dodatkowy-realizm/tester.ts [spiker|styl|bramkarze|boisko|wszystko]
+//   npx tsx scripts/dodatkowy-realizm/tester.ts [spiker|styl|bramkarze|boisko|zaslony|ujecia|lod|cieszynki|operator|wszystko]
 import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere } from "../../src/engine/sezon";
 import { rozpocznijMeczNaZywo, krokMinuty } from "../../src/engine/meczNaZywo";
@@ -15,6 +15,7 @@ import { zaslonNaKoszulce, zaslonyDotycza } from "../../src/ui/three/realizm3d/z
 import { zestawUjec } from "../../src/ui/three/realizm3d/ujeciaTV";
 import { profilLod, wykryjTelefon } from "../../src/ui/three/realizm3d/profilLod";
 import { planCieszynki } from "../../src/ui/three/realizm3d/cieszynki";
+import { krokOperatora, nowyOperator, tlumienie } from "../../src/ui/three/realizm3d/operatorTV";
 
 const tryb = process.argv[2] ?? "wszystko";
 const s: StanGry = nowaGra("Test");
@@ -149,4 +150,35 @@ if (tryb === "cieszynki" || tryb === "wszystko") {
   ok([...Array(200)].every((_, i) => planCieszynki({ klucz: "z" + i, wyjazd: false, derby: true, minuta: 30, bilans: 1 }).wariant !== "cisza"), "„cisza” (palec na ustach) tylko na wyjeździe");
   ok([...Array(200)].every((_, i) => [1, 3].includes(planCieszynki({ klucz: "z" + i, wyjazd: false, derby: false, minuta: 89, bilans: 1 }).typ)), "zwycięski gol w końcówce: narożnik albo ślizg");
   ok(planCieszynki({ klucz: "a", wyjazd: true, derby: false, minuta: 30, bilans: 1 }).typ === planCieszynki({ klucz: "a", wyjazd: true, derby: false, minuta: 30, bilans: 1 }).typ, "deterministyczny (DNA strzelca)");
+}
+
+if (tryb === "operator" || tryb === "wszystko") {
+  console.log("\n══ OPERATOR KAMERY TV (#56): dawny lerp vs operator — przebieg piłki 60 s, 60 kl./s i 24 kl./s ══");
+  // przebieg piłki: rozegranie (wolno), długie podanie (25 m/s), drybling z zygzakiem, stały fragment (piłka ustawiona = skok)
+  const pilka = (t: number): [number, number] => {
+    const f = t % 20;
+    if (f < 6) return [-20 + f * 1.5 + Math.sin(f * 2.1) * 0.6, -6 + Math.sin(f * 1.3) * 3];
+    if (f < 7.6) { const u = (f - 6) / 1.6; return [-11 + u * 40, -2 + u * 18]; }
+    if (f < 15) { const u = f - 7.6; return [29 + u * 2.2 + Math.sin(u * 4) * 1.2, 16 - u * 1.4 + Math.sin(u * 3.1) * 1.5]; }
+    return [44 - (f - 15) * 3, 5.6]; // f = 15: skok piłki (ustawienie do rzutu)
+  };
+  const ocen = (dt: number, krok: (dt: number, bx: number, bz: number) => [number, number]) => {
+    let t = 0, pv = 0, pa = 0, j = 0, jMax = 0, n = 0, sumJ = 0, opoz = 0; const xs: number[] = [], ts: number[] = [];
+    while (t < 60) { const [bx, bz] = pilka(t); const [cx] = krok(dt, bx, bz); xs.push(cx); ts.push(t); opoz += Math.abs(cx - bx * 0.92); t += dt; n++; }
+    // ocena gry ciągłej: bez 1,5 s po przeskoku piłki do nowej akcji (tam realizator tnie ujęcie)
+    for (let i = 3; i < xs.length; i++) { if (ts[i] % 20 < 1.5) continue; const v = (xs[i] - xs[i - 1]) / dt, v0 = (xs[i - 1] - xs[i - 2]) / dt, v1 = (xs[i - 2] - xs[i - 3]) / dt; const a = (v - v0) / dt, a0 = (v0 - v1) / dt; j = Math.abs(a - a0) / dt; if (Math.abs(xs[i] - xs[i - 1]) < 3) { sumJ += j; jMax = Math.max(jMax, Math.abs(a)); } pv = v; pa = a; }
+    void pv; void pa;
+    return { przysp: +jMax.toFixed(1), zryw: +(sumJ / n).toFixed(0), blad: +(opoz / n).toFixed(2) };
+  };
+  for (const dt of [1 / 60, 1 / 24]) {
+    let cel = 0; const stary = ocen(dt, (d, bx) => { cel += (bx * 0.92 - cel) * (1 - Math.exp(-d * 5)); return [cel, 0]; });
+    const op = nowyOperator(); let cel2 = 0;
+    const nowy = ocen(dt, (d, bx, bz) => { krokOperatora(op, d, bx, bz, { tv: true }); cel2 = op.ciecie ? op.x : cel2 + (op.x - cel2) * (1 - Math.exp(-d * 12)); return [cel2, op.fov]; });
+    console.log(`  ${Math.round(1 / dt)} kl./s  dawny lerp: maks. przysp. ${stary.przysp} m/s², śr. zryw ${stary.zryw} m/s³, śr. odchyłka od piłki ${stary.blad} m`);
+    console.log(`            operator:   maks. przysp. ${nowy.przysp} m/s², śr. zryw ${nowy.zryw} m/s³, śr. odchyłka od piłki ${nowy.blad} m`);
+    ok(nowy.przysp < stary.przysp && nowy.zryw < stary.zryw, `${Math.round(1 / dt)} kl./s: panorama operatora płynniejsza (mniejsze przyspieszenie i zryw) niż dawny lerp`);
+  }
+  { const op = nowyOperator(); krokOperatora(op, 1 / 60, 0, 0, { tv: true }); const f0 = op.fov; for (let i = 0; i < 120; i++) krokOperatora(op, 1 / 60, i * 0.4, 0, { tv: true }); ok(op.fov > f0 + 2, "długie podanie (24 m/s): odjazd zoomem"); }
+  { const op = nowyOperator(); krokOperatora(op, 1 / 60, 10, 0); for (let i = 0; i < 60; i++) krokOperatora(op, 1 / 60, 10 + Math.sin(i * 0.5) * 0.4, 0); ok(Math.abs(op.x - 9.2) < 0.25 && Math.abs(op.vx) < 0.6, "strefa martwa: drobny ruch piłki nie kołysze kadrem"); }
+  { let x = 0, v = 0; for (let i = 0; i < 600; i++) [x, v] = tlumienie(x, v, 10, 0.5, 1 / 60); ok(Math.abs(x - 10) < 1e-3 && Math.abs(v) < 1e-3, "tłumienie krytyczne: dochodzi do celu bez przestrzelenia"); }
 }

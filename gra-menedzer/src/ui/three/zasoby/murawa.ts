@@ -28,10 +28,10 @@ export interface OpcjeMurawy {
 /** Jakość murawy wg poziomu ligi (indeks 0 = poziom 1). */
 const POZIOMY = [
   // kolor darni (sRGB), połysk pasów, zeschnięcie, plamistość, mnożnik łysin, koniczyna/chwasty, krzywizna linii, wytarcie farby
-  { kol: "#2d6523", sheen: 0.13, sucho: 0.05, plamy: 0.0, lys: 0.55, chwasty: 0.0, krzywe: 0.0, farba: 0.0 },
-  { kol: "#306625", sheen: 0.12, sucho: 0.08, plamy: 0.05, lys: 0.65, chwasty: 0.0, krzywe: 0.0, farba: 0.05 },
-  { kol: "#356a27", sheen: 0.11, sucho: 0.12, plamy: 0.1, lys: 0.75, chwasty: 0.05, krzywe: 0.0, farba: 0.1 },
-  { kol: "#386b29", sheen: 0.1, sucho: 0.18, plamy: 0.18, lys: 0.85, chwasty: 0.1, krzywe: 0.02, farba: 0.15 },
+  { kol: "#2d6523", sheen: 0.18, sucho: 0.05, plamy: 0.0, lys: 0.55, chwasty: 0.0, krzywe: 0.0, farba: 0.0 },
+  { kol: "#306625", sheen: 0.16, sucho: 0.08, plamy: 0.05, lys: 0.65, chwasty: 0.0, krzywe: 0.0, farba: 0.05 },
+  { kol: "#356a27", sheen: 0.14, sucho: 0.12, plamy: 0.1, lys: 0.75, chwasty: 0.05, krzywe: 0.0, farba: 0.1 },
+  { kol: "#386b29", sheen: 0.12, sucho: 0.18, plamy: 0.18, lys: 0.85, chwasty: 0.1, krzywe: 0.02, farba: 0.15 },
   { kol: "#3f712c", sheen: 0.1, sucho: 0.25, plamy: 0.26, lys: 0.95, chwasty: 0.2, krzywe: 0.05, farba: 0.25 },
   { kol: "#44722e", sheen: 0.08, sucho: 0.32, plamy: 0.34, lys: 1.05, chwasty: 0.3, krzywe: 0.1, farba: 0.35 },
   { kol: "#4a7330", sheen: 0.06, sucho: 0.4, plamy: 0.42, lys: 1.2, chwasty: 0.45, krzywe: 0.22, farba: 0.5 },
@@ -141,7 +141,9 @@ if (uProste > 0.5) { tA = texture2D(uTA, uv1).rgb; tN = texture2D(uTN, uv1).xyz 
 else { float mm = smoothstep(0.3, 0.7, mFbm(pp * 0.31));
   tA = mix(texture2D(uTA, uv1).rgb, texture2D(uTA, uv2).rgb, mm); tN = normalize(mix(texture2D(uTN, uv1).xyz, texture2D(uTN, uv2).xyz, mm) * 2.0 - 1.0); }
 float makro = mFbm(pp * 0.09), makro2 = mSzum(pp * 0.023 + 11.0), plamki = mSzum(pp * 0.55 + 2.0); // koszt: 5 próbek szumu
-vec3 kol = uKol * (0.74 + 0.52 * tA.r) * (0.86 + 0.28 * makro) * (0.92 + 0.16 * makro2) * (0.92 + 0.16 * plamki);
+// równość darni (#56): wyższe ligi — mniej plam makro (jak w transmisji: czysta zieleń, na której czytelne są pasy koszenia)
+float jedn = 0.6 + 0.4 * clamp(uPlamy * 2.0 + uSucho * 1.5, 0.0, 1.0);
+vec3 kol = uKol * (0.74 + 0.52 * tA.r) * (1.0 + (makro - 0.5) * 0.28 * jedn) * (1.0 + (makro2 - 0.5) * 0.16 * jedn) * (1.0 + (plamki - 0.5) * 0.16 * jedn);
 kol *= mix(vec3(1.0), vec3(1.06, 0.98, 0.9), (makro - 0.5) * 1.2); // odcień: miejscami cieplejszy, miejscami chłodniejszy
 float sucho = clamp(tA.g * uSucho * 2.2 + (makro2 - 0.55) * uSucho * 1.5, 0.0, 1.0);
 kol = mix(kol, vec3(0.22, 0.17, 0.06) * (0.7 + 0.5 * tA.r), sucho * 0.7); // słoma (wartości liniowe)

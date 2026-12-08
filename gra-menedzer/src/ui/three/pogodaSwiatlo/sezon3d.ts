@@ -3,18 +3,20 @@
 //    i liście leżące przy liniach / za bramkami (1 wywołanie, instancje);
 //  • zima: szron albo śnieg na trybunach, dachach, barierkach i terenie — „biel na powierzchniach zwróconych ku górze”
 //    (doklejka do shaderów materiałów stadionu: bez nowych siatek i wywołań), kibice w czapkach zimowych w barwach klubu
-//    (doklejka do shadera sylwetek z atlasu: część kibiców, wg temperatury — ten sam kibic zawsze w tej samej czapce);
+//    i w kurtkach zamiast koszulek (uniformy ubioru tłumu zasoby/ubiorKibicow.ts: wg temperatury dnia — ten sam kibic
+//    zawsze w tej samej czapce i kurtce, w sylwetce z atlasu i w bryle 3D z bliska);
 //  • lato/burza: grad (1 wywołanie, szybkie białe kulki, tylko w burzy z gradem z generatora).
 // Limity cząsteczek z profilu jakości (telefon / lekki mniej). Wszystko deterministyczne z DNA dnia meczu.
 // Para z ust jest w tv/paraZUst.ts, pomarańczowa piłka zimowa w Mecz3D (pilki.ts) — tu ich nie dublujemy.
 import * as THREE from "three";
 import { DL, SZ } from "../trybuny3d";
 import { losDnia, type PlanPogodySwiatla } from "./plan";
+import { U_UBIOR, zimaZTemperatury } from "../zasoby/ubiorKibicow";
 
 export interface Sezon3D { grupa: THREE.Group; aktualizuj: (czas: number, kam: THREE.Camera) => void; ustawGestosc: (x: number) => void; wlacz: (b: boolean) => void }
 
 /** Wspólne uniformy doklejek (materiały stadionu bywają współdzielone między scenami — wartość ustawia ostatnia scena). */
-const U_SZRON = { value: 0 }, U_SNIEG = { value: 0 }, U_CZAPKI = { value: 0 }, U_CZAPKA_Y = { value: 0.8 };
+const U_SZRON = { value: 0 }, U_SNIEG = { value: 0 };
 
 const LIMIT = { komputer: { liscie: 1600, naZiemi: 420, grad: 900 }, telefon: { liscie: 650, naZiemi: 180, grad: 420 }, lekki: { liscie: 240, naZiemi: 80, grad: 200 } } as const;
 const KOLORY_LISCI = [0xc8641e, 0xe0a030, 0xa83a1c, 0x8a5a24, 0xd4b24a, 0x9c6b2e, 0xb8471f];
@@ -47,66 +49,23 @@ function doklejSzron(m: THREE.Material): void {
   m.needsUpdate = true;
 }
 
-/** Czapki kibiców: doklejka do shadera sylwetek z atlasu (stadion3d: materialKibica) — górna część głowy w barwie czapki. */
-function doklejCzapki(m: THREE.Material): void {
-  const ud = m.userData as Record<string, unknown>;
-  if (ud.sezonCzapki) return;
-  ud.sezonCzapki = true;
-  const prev = m.onBeforeCompile, prevKlucz = m.customProgramCacheKey;
-  m.onBeforeCompile = function (sh, r) {
-    prev.call(this, sh, r);
-    sh.uniforms.uSezCzapki = U_CZAPKI; sh.uniforms.uSezCzapkaY = U_CZAPKA_Y;
-    const w = /fract\(vMapUv\.y \* (\d+)\.0\)/.exec(sh.fragmentShader)?.[1];
-    const kotw = "diffuseColor.rgb *= mix(0.82 + vInd * 0.36, 1.0, mk);";
-    if (!w || !sh.fragmentShader.includes(kotw)) return; // inny shader kibiców — bez czapek (bezpiecznie)
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uSezCzapki; uniform float uSezCzapkaY;")
-      .replace(kotw, `${kotw}
-#ifdef USE_INSTANCING_COLOR
-{ // czapka zimowa: część kibiców (ten sam zawsze — z vInd), barwy klubu albo ciemna, czasem pasek
-  float yT = fract(vMapUv.y * ${w}.0), hc = fract(vInd * 7.31 + 0.13);
-  if (hc < uSezCzapki && yT > uSezCzapkaY + (fract(vInd * 2.9) - 0.5) * 0.03) {
-    // z daleka czapka musi odcinać się od kurtki: jasne (białe, kremowe), rozjaśnione barwy klubu albo ciemne
-    float wyb = fract(vInd * 3.7);
-    vec3 kc = wyb < 0.34 ? vec3(0.9, 0.88, 0.84) : wyb < 0.7 ? min(vColor * 1.35 + 0.12, vec3(1.0)) : vec3(0.07, 0.08, 0.11);
-    float pas = step(0.6, fract(vInd * 5.1)) * step(0.5, fract((yT - uSezCzapkaY) * 12.0));
-    float pompon = step(0.965, yT) * step(0.4, fract(vInd * 9.3));
-    diffuseColor.rgb = mix(kc, wyb < 0.34 ? vColor : vec3(0.95), max(pas * 0.75, pompon));
-  }
-}
-#endif`);
-  };
-  m.customProgramCacheKey = function () { return prevKlucz.call(this) + "|sezonCzapki"; };
-  m.needsUpdate = true;
+/** Ubiór tłumu wg dnia meczu: kurtki/koszulki z temperatury planu, czapki z mechanizmu pogody (sezonSceny.czapki).
+ *  Shadery kibiców (sylwetki z atlasu i kibice 3D) czytają U_UBIOR — bez doklejek i rekompilacji (zasoby/ubiorKibicow.ts). */
+function ustawUbior(p: PlanPogodySwiatla, wl = true): void {
+  U_UBIOR.uZima.value = zimaZTemperatury(p.temp);
+  U_UBIOR.uCzapki.value = wl ? p.sezon?.czapki ?? 0 : 0;
 }
 
-/** Kibice 3D z bliska (zasoby/kibic3d.ts): mają własne czapki u ~27% — zimą udział rośnie wg temperatury (ten sam kibic). */
-function doklejCzapki3D(m: THREE.Material): void {
-  const ud = m.userData as Record<string, unknown>;
-  if (ud.sezonCzapki3d) return;
-  ud.sezonCzapki3d = true;
-  const prev = m.onBeforeCompile, prevKlucz = m.customProgramCacheKey;
-  m.onBeforeCompile = function (sh, r) {
-    prev.call(this, sh, r);
-    const kotw = "bool czapka = d3 < 0.27;";
-    if (!sh.fragmentShader.includes(kotw)) return;
-    sh.uniforms.uSezCzapki = U_CZAPKI;
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uSezCzapki;").replace(kotw, "bool czapka = d3 < max(0.27, uSezCzapki); // zimą więcej czapek (mechanizm pogody)");
-  };
-  m.customProgramCacheKey = function () { return prevKlucz.call(this) + "|sezonCzapki3d"; };
-  m.needsUpdate = true;
-}
-
-/** Doklejki do materiałów w grupie (stadion / scena). Kibice z atlasu: geometria z atrybutem aKafel. */
+/** Doklejki do materiałów w grupie (stadion / scena). Kibice (atlas: aKafel, 3D: aCz) — tylko uniformy ubioru. */
 export function doklejSezon(korzen: THREE.Object3D, p: PlanPogodySwiatla): void {
-  const s = p.sezon; if (!s) return;
-  U_SZRON.value = s.szronTrybun; U_SNIEG.value = s.sniegTrybun; U_CZAPKI.value = s.czapki;
-  if (s.szronTrybun <= 0 && s.sniegTrybun <= 0 && s.czapki <= 0) return; // nic do doklejenia (lato) — bez rekompilacji shaderów
+  const s = p.sezon; ustawUbior(p); if (!s) return;
+  U_SZRON.value = s.szronTrybun; U_SNIEG.value = s.sniegTrybun;
+  if (s.szronTrybun <= 0 && s.sniegTrybun <= 0) return; // nic do doklejenia (lato) — bez rekompilacji shaderów
   korzen.traverse((o) => {
     const mesh = o as THREE.Mesh; const m = mesh.material as THREE.Material | THREE.Material[] | undefined;
     if (!m || Array.isArray(m) || (o as THREE.Points).isPoints || (o as THREE.Line).isLine) return;
-    const kibic = !!(mesh.geometry as THREE.BufferGeometry | undefined)?.getAttribute?.("aKafel");
-    if (kibic) { if (s.czapki > 0) doklejCzapki(m); return; }
-    if ((mesh.geometry as THREE.BufferGeometry | undefined)?.getAttribute?.("aCz")) { if (s.czapki > 0) doklejCzapki3D(m); return; }
+    const g = mesh.geometry as THREE.BufferGeometry | undefined;
+    if (g?.getAttribute?.("aKafel") || g?.getAttribute?.("aCz")) return; // kibice: czapki i kurtki przez U_UBIOR
     // krzesełka bywają instancjami — też bieleją (puste sektory pod śniegiem); własne siatki studia pomijamy
     if ((s.szronTrybun > 0 || s.sniegTrybun > 0) && !/Studia$/.test(o.name)) doklejSzron(m);
   });
@@ -240,6 +199,7 @@ void main() { vec2 c = gl_PointCoord - 0.5; float r = length(c); if (r > 0.5 || 
 
 /** Pory roku w scenie: liście, grad, doklejki szronu/śniegu i czapek. `korzen` = stadion (mecz) albo cała scena (menu). */
 export function zbudujSezon(scena: THREE.Scene, p: PlanPogodySwiatla, korzen: THREE.Object3D, o: { renderer?: THREE.WebGLRenderer; menu?: boolean } = {}): Sezon3D | null {
+  ustawUbior(p); // kurtki/koszulki tłumu z temperatury dnia — także gdy mechanizm pogody nie dał pory roku
   const s = p.sezon; if (!s) return null;
   doklejSezon(korzen, p);
   const lim = LIMIT[p.profil.nazwa];
@@ -273,6 +233,6 @@ export function zbudujSezon(scena: THREE.Scene, p: PlanPogodySwiatla, korzen: TH
       if (mgla && U.fogColor) { (U.fogColor.value as THREE.Color).copy(mgla.color); U.fogNear.value = mgla.near; U.fogFar.value = mgla.far; }
     },
     ustawGestosc: (x) => { U.uGest.value = x; Ug.uGest.value = x; },
-    wlacz: (b) => { grupa.visible = b; U_SZRON.value = b ? s.szronTrybun : 0; U_SNIEG.value = b ? s.sniegTrybun : 0; U_CZAPKI.value = b ? s.czapki : 0; },
+    wlacz: (b) => { grupa.visible = b; U_SZRON.value = b ? s.szronTrybun : 0; U_SNIEG.value = b ? s.sniegTrybun : 0; ustawUbior(p, b); },
   };
 }

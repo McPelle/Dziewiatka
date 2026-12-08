@@ -8,6 +8,7 @@ import { CZCIONKA, K, st } from "../styl";
 import { odlegloscGlosow, profilGlosu, type Akcent, type Emocje, type ProfilGlosu, type RolaGlosu, type WlasnyGlos } from "./generator";
 import { glosyAktywne, glosyObslugiwane, glosyPobrane, glosyWlaczone, manifestPobranych, silnikGlosow, subskrybujGlosy, ustawGlosyWlaczone, ustawWlasnyGlos, zarejestrujGlosyZeStanu } from "./stan";
 import { parametryWebSpeech } from "./generator";
+import { odm } from "../../engine/losuj";
 
 const AKCENTY: [Akcent, string][] = [["ogolnopolski", "ogólnopolski"], ["krakowsko-poznanski", "krakowsko-poznański"], ["slaski", "śląski"], ["podhalanski", "podhalański"], ["kresowy", "kresowy"], ["kaszubski", "kaszubski"], ["mazowiecki-gwarowy", "mazowiecki (gwara)"]];
 const NAZWA_ROLI: Record<RolaGlosu, string> = { zawodnik: "zawodnik", trener: "trener", komentator: "komentator", spiker: "spiker stadionowy", dziennikarz: "dziennikarz", prezes: "prezes klubu", sztab: "członek sztabu", kibic: "kibic", kibice: "kibice", sedzia: "sędzia", tlumacz: "tłumacz", narrator: "lektor", agent: "agent", inna: "osoba" };
@@ -117,7 +118,7 @@ export function GeneratorGlosow({ s, odswiez }: { s: StanGry; odswiez: () => voi
           <Chip et="Mężczyzna" akt={w.plec === "M"} f={() => ustaw({ plec: "M" })} />
           <Chip et="Kobieta" akt={w.plec === "K"} f={() => ustaw({ plec: "K" })} />
         </View>
-        <Suwak et="Wiek" v={w.wiek} od={18} do={80} krok={4} f={(x) => ustaw({ wiek: Math.round(x) })} opis={`${w.wiek} lat`} />
+        <Suwak et="Wiek" v={w.wiek} od={18} do={80} krok={4} f={(x) => ustaw({ wiek: Math.round(x) })} opis={odm(w.wiek, "rok", "lata", "lat")} />
         <Suwak et="Wysokość" v={w.wysokosc} od={-1} do={1} krok={0.2} f={(x) => ustaw({ wysokosc: x })} opis={w.wysokosc < -0.3 ? "niski" : w.wysokosc > 0.3 ? "wysoki" : "średni"} />
         <Suwak et="Barwa" v={w.barwa} od={-1} do={1} krok={0.2} f={(x) => ustaw({ barwa: x })} opis={w.barwa < -0.3 ? "ciemna, pełna" : w.barwa > 0.3 ? "jasna" : "neutralna"} />
         <Suwak et="Tempo" v={w.tempo} od={-1} do={1} krok={0.2} f={(x) => ustaw({ tempo: x })} opis={w.tempo < -0.3 ? "wolne" : w.tempo > 0.3 ? "szybkie" : "zwykłe"} />

@@ -12,6 +12,7 @@ import { CZCIONKA, K, st } from "../styl";
 import { M, akcentA } from "../motyw";
 import { FlagaKraju } from "./FlagaKraju";
 import { WierszKadrowicza } from "./WierszKadrowicza";
+import { LogoEdycji, StrojeMeczuR, logoMeczuR } from "./NaszywkiMeczuR";
 
 type Znak = "W" | "R" | "P";
 const KOL: Record<Znak, string> = { W: K.zielony, R: "#e8c547", P: K.czerwony };
@@ -59,6 +60,7 @@ export function KartaMeczuR({ s, st0, m, onClose, profil }: { s: StanGry; st0: S
         </View>
         <ScrollView contentContainerStyle={{ paddingBottom: 36 }}>
           <View style={st.karta}>
+            <View style={{ alignItems: "center", marginBottom: 6 }}><LogoEdycji o={logoMeczuR(s, st0, m)} wys={70} /></View>
             <Text style={[st.maly, { textAlign: "center", marginBottom: 8 }]}>{[dane.r?.nazwa, m.faza, dataSlownie(m.data) + (m.orient && !gr ? " (termin orientacyjny)" : "")].filter(Boolean).join(" · ")}</Text>
             <View style={[st.wiersz, { justifyContent: "space-between" }]}>
               <Strona kraj={m.dom} />
@@ -69,6 +71,7 @@ export function KartaMeczuR({ s, st0, m, onClose, profil }: { s: StanGry; st0: S
               <Strona kraj={m.gosc} />
             </View>
           </View>
+          <StrojeMeczuR s={s} st0={st0} m={m} />
           {gr ? <>
             <View style={st.karta}>
               <Text style={st.naglowek}>Przebieg</Text>

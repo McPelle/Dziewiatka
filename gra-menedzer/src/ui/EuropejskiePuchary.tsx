@@ -1,6 +1,7 @@
 // Ekran „Europejskie puchary” (generatorPucharowEuropejskich): nasza droga, eliminacje, faza ligowa 36 drużyn, drabinka,
 // losowania (także w 3D: gala w Monako / Nyon), premie UEFA, ranking federacji i lista dostępu dla Polski, historia. Ładowany WYŁĄCZNIE leniwie
 // (import() z PucharEkran) — razem z silnikiem i danymi 420 klubów. Emblematy rozgrywek własne (logo UEFA jest chronione).
+import { dec } from "./format";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
@@ -100,7 +101,7 @@ function Droga({ s, sz }: { s: StanGry; sz: SezonUefa }) {
       <Naglowek t={`🇵🇱 Polskie kluby ${sz.rok}/${String(sz.rok + 1).slice(2)} (Polska ${sz.ranking.indexOf("POL") + 1}. w rankingu)`} />
       {polskie.map((u) => (
         <View key={u.k} style={{ paddingVertical: 3 }}>
-          <Text style={[st.tekst, { fontWeight: u.k === k ? "900" : "700", color: u.k === k ? M.akcent : K.tekst }]}>{u.nazwa} <Text style={st.maly}>· {u.opis} · start: {NAZWA_R[u.start!.r]}, {nazwaEtapu(u.start!.r, u.start!.e)} · wsp. {u.wsp.toFixed(3)}</Text></Text>
+          <Text style={[st.tekst, { fontWeight: u.k === k ? "900" : "700", color: u.k === k ? M.akcent : K.tekst }]}>{u.nazwa} <Text style={st.maly}>· {u.opis} · start: {NAZWA_R[u.start!.r]}, {nazwaEtapu(u.start!.r, u.start!.e)} · wsp. {dec(u.wsp, 3)}</Text></Text>
           <Text style={st.maly}>→ {doszedl(sz, u.k).opis}{sz.odpadl[u.k] ? " (koniec)" : ""} · punkty sezonu: {(sz.pktKlub[u.k] ?? 0).toFixed(2).replace(".", ",")} · premie: {fmtEur((sz.premie[u.k] ?? []).reduce((a, p) => a + p.eur, 0))}</Text>
         </View>
       ))}
@@ -317,7 +318,7 @@ function Historia({ s }: { s: StanGry }) {
       {lata.length === 0 && <Text style={[st.maly, { marginTop: 10 }]}>Archiwum zapełni się po pierwszym sezonie.</Text>}
       {lata.map((y) => (
         <View key={y} style={{ marginTop: 8 }}>
-          <Text style={[st.tekst, { fontWeight: "900" }]}>{y}/{String(y + 1).slice(2)} · Polska {h.polska[y].miejsce}. w rankingu · współczynnik sezonu {h.polska[y].wsp.toFixed(3)}</Text>
+          <Text style={[st.tekst, { fontWeight: "900" }]}>{y}/{String(y + 1).slice(2)} · Polska {h.polska[y].miejsce}. w rankingu · współczynnik sezonu {dec(h.polska[y].wsp, 3)}</Text>
           {Object.entries(h.finaly?.[y] ?? {}).map(([r, f]) => <Text key={r} style={st.maly}>🏆 {NAZWA_R[r as Rozg]}: {f!.zw} (finał z {f!.fin}, {f!.wynik} — {f!.miejsce})</Text>)}
           {h.polska[y].druzyny.map((d, i) => <Text key={i} style={st.maly}>🇵🇱 {d.nazwa}: start {NAZWA_R[d.r]}, {nazwaEtapu(d.r, d.e)} → {d.doszedl}</Text>)}
         </View>

@@ -25,7 +25,7 @@ export function PodgladSiatki3D({ spec, wysokosc }: { spec: SiatkaSpec; wysokosc
     // murawa w pasy + linie
     const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d")!;
     for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#3c9a40" : "#348c39"; g.fillRect(i * 32, 0, 32, 256); }
-    g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.moveTo(160, 0); g.lineTo(160, 256); g.stroke(); g.strokeRect(160 - 5.5 * 8, 128 - 9.16 * 8, 5.5 * 8, 18.32 * 8);
+    g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 256); g.stroke(); g.strokeRect(128 - 5.5 * 8, 128 - 9.16 * 8, 5.5 * 8, 18.32 * 8);
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
     const mur = new THREE.Mesh(new THREE.PlaneGeometry(32, 32), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.95 })); mur.rotation.x = -Math.PI / 2; scena.add(mur);
     // bramka: linia bramkowa w x = 0 tekstury (160 px → x = 0), siatka w +x

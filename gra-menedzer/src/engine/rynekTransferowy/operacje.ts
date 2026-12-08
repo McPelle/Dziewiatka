@@ -16,9 +16,11 @@ import { zapiszTransfer } from "../rejestrTransferow";
 import { autoSklad } from "../mecz";
 import { uzupelnijZPlanu } from "../poprawkiGracza/sklad";
 import { zakazTransferow } from "../wydzialGier";
-import { dopKlubu, dopOsoby, imieINazwisko, zZe } from "../odmiana";
+import { dopKlubu, dopOsoby, imieINazwisko, zZe, zKlubem, zKlubu } from "../odmiana";
 import { zl } from "../losuj";
 import { limitWypozyczenPro } from "./przepisy";
+import { wycenaTransferowa } from "./wycena";
+import { blokadaZgloszenia } from "../kadryLimity/zgloszenie";
 import { dzisTr, losStalyTr, losTr, stanRynkuTr } from "./stan";
 import type { Propozycja, WarunkiWypozyczenia } from "./typy";
 import type { Klub, StanGry, Zawodnik } from "../types";
@@ -64,14 +66,14 @@ export function chetniNaZawodnika(s: StanGry, zId: string, ile = 8): Chetny[] {
   const amator = jestAmatorem(z);
   const out: Chetny[] = [];
   for (const k of Object.values(s.kluby)) {
-    if (!aktywny(k) || k.id === m.id || k.zawodnicy.length >= 26) continue;
+    if (!aktywny(k) || k.id === m.id || blokadaZgloszenia(s, k.id, z)) continue; // kadryLimity: limit kadry / lista A
     if (k.poziom < m.poziom - 2 || k.poziom > m.poziom + 2) continue;
     if (m.poziom >= 5 && (k.woj ?? "") !== (m.woj ?? "")) continue; // od V ligi w dół rynek regionalny (ten sam ZPN)
     if (!oknoSzczebla(s, k.poziom)) continue;
     if (realnyTransfer(s, z, m, k) !== "kupno" && !(k.poziom > m.poziom && z.wiek >= 29)) continue;
     const pot = potrzeba(s, k, z); if (pot < 0.8) continue;
     const kwota = ofertaKlubuZa(s, z, k);
-    if (!amator && kwota < Math.max(500, wartosc(z) * 0.15)) continue;
+    if (!amator && kwota < Math.max(500, wycenaTransferowa(s, z) * 0.15)) continue;
     const opis = [k.poziom < m.poziom ? "wyższa liga" : k.poziom > m.poziom ? "niższa liga" : "ta sama liga", pot >= 1.2 ? `pilnie szuka: ${z.pozS ?? z.poz}` : pot >= 1.05 ? `szuka do składu (${z.pozS ?? z.poz})` : "do rotacji",
       (k.woj ?? "") === (m.woj ?? "") ? "z regionu" : "", bogatyKlub(s, k) ? "bogaty sponsor" : ""].filter(Boolean).join(" · ");
     out.push({ klub: k, kwota, opis, amator });
@@ -116,7 +118,7 @@ function rozpatrzSprzedaz(s: StanGry, p: Propozycja): void {
   if (p.kw <= maks) { wykonajSprzedaz(s, p, p.kw); return; }
   if (p.kw <= maks * 1.2) {
     p.st = "kontra"; p.kontra = r100(maks); p.odp = dzisTr(s) + 5;
-    p.tekst = `${k.nazwa} proponuje ${zl(p.kontra)} za ${imieINazwisko(z)} (z Twoimi klauzulami). Oferta ważna 5 dni.`;
+    p.tekst = `${k.nazwa} ${czTer(k.nazwa, "proponuje", "proponują")} ${zl(p.kontra)} za ${imieINazwisko(z)} (z Twoimi klauzulami). Oferta ważna 5 dni.`;
     wiadomosc(s, `↩ ${p.tekst}`); return;
   }
   p.st = "odrzucona"; p.tekst = `${k.nazwa} ${czTer(k.nazwa, "odrzuca", "odrzucają")} — ${zl(p.kw)} to dla nich za dużo (stać ich najwyżej na ok. ${zl(r100(maks))}).`; wiadomosc(s, `❌ ${p.tekst}`);
@@ -141,7 +143,7 @@ function wykonajSprzedaz(s: StanGry, p: Propozycja, kwota: number): string | nul
   p.st = "wykonana";
   const kl = [p.ods ? `${p.ods}% od następnego transferu` : "", raty > 1 ? `${raty} raty` : "", p.odkup ? `odkup za ${zl(p.odkup)} (2 sezony)` : "", p.pierwokup ? "prawo pierwokupu" : ""].filter(Boolean).join(", ");
   p.tekst = `Sprzedany do ${dopKlubu(k.nazwa)} za ${zl(kwota)}${kl ? ` (${kl})` : ""}.`;
-  if (kl) wiadomosc(s, `📄 Umowa z ${zZe(k.nazwa)} ${k.nazwa}: ${kl}.`);
+  if (kl) wiadomosc(s, `📄 Umowa ${zKlubem(k.nazwa)}: ${kl}.`);
   return null;
 }
 
@@ -155,11 +157,12 @@ export function gotowoscWypozyczenia(s: StanGry, z: Zawodnik, k: Klub): Gotowosc
   const prog = kadra[Math.min(13, kadra.length - 1)]?.umiej ?? 0;
   const zagra = z.umiej >= prog - 2 || (z.wiek <= 21 && z.potencjal >= zakresUmiej(k.poziom)[1]);
   const zaDobry = z.umiej > zakresUmiej(k.poziom)[1] + 8 && z.wiek > 23;
-  const chce = zagra && !zaDobry && d >= -1 && k.zawodnicy.length < 26;
+  const pelna = !!blokadaZgloszenia(s, k.id, z); // kadryLimity
+  const chce = zagra && !zaDobry && d >= -1 && !pelna;
   const proc = Math.round(Math.max(0, Math.min(100, (d <= 0 ? 90 : d === 1 ? 65 : d === 2 ? 45 : 30) + r.int(-10, 10))) / 5) * 5;
-  const oplata = jestAmatorem(z) ? 0 : r100(Math.min(wartosc(z) * (d <= 0 ? 0.12 : 0.06), Math.max(0, k.kasa) * 0.08));
+  const oplata = jestAmatorem(z) ? 0 : r100(Math.min(wycenaTransferowa(s, z) * (d <= 0 ? 0.12 : 0.06), Math.max(0, k.kasa) * 0.08));
   const wykupMax = jestAmatorem(z) ? 0 : r100(kwotaAI(s, z, m, k) * 1.3);
-  return { chce, proc, oplata, wykupMax, graMax: zagra ? 60 : 30, powod: !zagra ? "nie widzą go w składzie" : zaDobry ? "za drogi i za dobry na ich ligę" : d < -1 ? "to za wysoko" : k.zawodnicy.length >= 26 ? "kadra pełna" : "" };
+  return { chce, proc, oplata, wykupMax, graMax: zagra ? 60 : 30, powod: !zagra ? "nie widzą go w składzie" : zaDobry ? "za drogi i za dobry na ich ligę" : d < -1 ? "to za wysoko" : pelna ? "kadra pełna (limit zgłoszeń)" : "" };
 }
 /** Kluby, które przyjmą zawodnika gracza na wypożyczenie (z ich gotowością). */
 export function klubyDoWypozyczenia(s: StanGry, zId: string, ile = 8): { klub: Klub; g: Gotowosc }[] {
@@ -200,7 +203,7 @@ export function zaproponujWypozyczenieDoSiebie(s: StanGry, zId: string, w: Warun
   if (!z || !z.klubId || z.klubId === m.id) return "Tego zawodnika nie można wypożyczyć.";
   if (z.macierzysty) return `${imieINazwisko(z)} jest już na wypożyczeniu — dalsze podnajęcie jest zabronione.`;
   if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte.";
-  if (m.zawodnicy.length >= 26) return "Kadra jest pełna (max 26).";
+  { const bl = blokadaZgloszenia(s, m.id, z); if (bl) return `⛔ ${bl}`; }
   if (wToku(s, zId)) return "Już czekasz na odpowiedź w sprawie tego zawodnika.";
   const b = sprawdzWarunki(w); if (b) return b;
   { const l = limitWypozyczenPro(s, m.id, z.klubId, z, "do"); if (l) return l; }
@@ -212,7 +215,7 @@ function rozpatrzWypOut(s: StanGry, p: Propozycja): void {
   const z = s.zawodnicy[p.z], k = s.kluby[p.k], w = p.w!;
   if (!z || !k || z.klubId !== s.mojKlub) { p.st = "odrzucona"; p.tekst = "Nieaktualne."; return; }
   const g = gotowoscWypozyczenia(s, z, k);
-  if (!g.chce) { p.st = "odrzucona"; p.tekst = `${k.nazwa} nie weźmie ${imieINazwisko(z)} — ${g.powod}.`; wiadomosc(s, `❌ ${p.tekst}`); return; }
+  if (!g.chce) { p.st = "odrzucona"; p.tekst = `${k.nazwa} ${czTer(k.nazwa, "nie weźmie", "nie wezmą")} ${dopOsoby(z)} — ${g.powod}.`; wiadomosc(s, `❌ ${p.tekst}`); return; }
   const okW = !w.wykup || (w.obowiazek ? w.wykup <= g.wykupMax * 0.85 : w.wykup <= g.wykupMax * 1.6);
   const okG = !w.gra || (w.gra.proc <= g.graMax && w.gra.kara <= Math.max(0, k.kasa) * 0.05);
   if (w.proc <= g.proc && w.oplata <= g.oplata && okW && okG) { wykonajWypOut(s, p, w); return; }
@@ -271,7 +274,7 @@ function wykonajWypIn(s: StanGry, p: Propozycja, w: WarunkiWypozyczenia): string
   if (w.wykup) z.wykup = { kwota: w.wykup, obowiazek: !!w.obowiazek, klubId: wl.id };
   if (w.gra || (w.obowiazek && w.warunek)) stanRynkuTr(s).gra.push({ z: z.id, wl: wl.id, pl: m.id, proc: w.gra?.proc ?? 0, kara: w.gra?.kara ?? 0, s: s.sezon, ...(w.obowiazek && w.warunek ? { war: w.warunek } : {}) });
   p.st = "wykonana"; p.w = w;
-  p.tekst = `Wypożyczony z ${dopKlubu(wl.nazwa)}: płacisz ${w.proc}% pensji (${zl(z.pensja)}/kol.)${w.oplata ? `, opłata ${zl(w.oplata)}` : ""}${w.wykup ? `, ${w.obowiazek ? "obowiązek" : "opcja"} wykupu ${zl(w.wykup)}` : ""}${w.gra ? `, klauzula gry ${w.gra.proc}%` : ""}.`;
+  p.tekst = `Wypożyczony ${zKlubu(wl.nazwa)}: płacisz ${w.proc}% pensji (${zl(z.pensja)}/kol.)${w.oplata ? `, opłata ${zl(w.oplata)}` : ""}${w.wykup ? `, ${w.obowiazek ? "obowiązek" : "opcja"} wykupu ${zl(w.wykup)}` : ""}${w.gra ? `, klauzula gry ${w.gra.proc}%` : ""}.`;
   wiadomosc(s, `🔁 ${imieINazwisko(z)} — ${p.tekst}`);
   return null;
 }
@@ -305,11 +308,11 @@ function rozpatrzWymiane(s: StanGry, p: Propozycja): void {
   const zgodaIch = m.poziom - k.poziom <= 1;
   if (!zgodaMoj || !zgodaIch) { p.st = "odrzucona"; p.tekst = !zgodaIch ? `${imieINazwisko(tz)} nie zejdzie aż tak nisko.` : `${imieINazwisko(mz)} nie chce przechodzić do ${dopKlubu(k.nazwa)}.`; wiadomosc(s, `❌ Wymiana: ${p.tekst}`); return; }
   const bw = bilansWymiany(s, p.z, p.z2!);
-  if (bw.dlaNich <= 0 && p.kw <= 0) { p.st = "odrzucona"; p.tekst = `${k.nazwa} nie potrzebuje ${dopOs(mz)}.`; wiadomosc(s, `❌ Wymiana: ${p.tekst}`); return; }
+  if (bw.dlaNich <= 0 && p.kw <= 0) { p.st = "odrzucona"; p.tekst = `${k.nazwa} ${czTer(k.nazwa, "nie potrzebuje", "nie potrzebują")} ${dopOs(mz)}.`; wiadomosc(s, `❌ Wymiana: ${p.tekst}`); return; }
   if (p.kw >= bw.brakuje) { wykonajWymiane(s, p, p.kw); return; }
   if (bw.brakuje - p.kw <= Math.max(5000, bw.ich * 0.2)) {
     p.st = "kontra"; p.kontra = bw.brakuje; p.odp = dzisTr(s) + 5;
-    p.tekst = `${k.nazwa} zgodzi się na wymianę przy dopłacie ${zl(bw.brakuje)} z Waszej strony.`; wiadomosc(s, `↩ Wymiana: ${p.tekst}`); return;
+    p.tekst = `${k.nazwa} ${czTer(k.nazwa, "zgodzi się", "zgodzą się")} na wymianę przy dopłacie ${zl(bw.brakuje)} z Waszej strony.`; wiadomosc(s, `↩ Wymiana: ${p.tekst}`); return;
   }
   p.st = "odrzucona"; p.tekst = `${k.nazwa}: „To nie jest równa wymiana” — oczekują ok. ${zl(bw.brakuje)} dopłaty.`; wiadomosc(s, `❌ Wymiana: ${p.tekst}`);
 }
@@ -319,7 +322,7 @@ function wykonajWymiane(s: StanGry, p: Propozycja, doplata: number): string | nu
   if (!mz || !tz || !k || mz.klubId !== m.id || tz.klubId !== k.id || mz.macierzysty || tz.macierzysty) { p.st = "odrzucona"; p.tekst = "Nieaktualne — któryś z zawodników zmienił klub."; return p.tekst; }
   if (!oknoOtwarte(s)) { p.st = "wygasla"; p.tekst = "Okno się zamknęło."; return p.tekst; }
   if (doplata > 0 && m.kasa < doplata) { p.st = "odrzucona"; p.tekst = `Brakuje na dopłatę (${zl(doplata)}).`; return p.tekst; }
-  if (k.kasa < -doplata) { p.st = "odrzucona"; p.tekst = `${k.nazwa} nie ma pieniędzy na dopłatę.`; return p.tekst; }
+  if (k.kasa < -doplata) { p.st = "odrzucona"; p.tekst = `${k.nazwa} ${czTer(k.nazwa, "nie ma", "nie mają")} pieniędzy na dopłatę.`; return p.tekst; }
   m.kasa -= doplata; k.kasa += doplata;
   const bw = bilansWymiany(s, p.z, p.z2!);
   // Twój → do partnera
@@ -338,7 +341,7 @@ function wykonajWymiane(s: StanGry, p: Propozycja, doplata: number): string | nu
   s.oferty = s.oferty.filter((o) => o.zawodnikId !== mz.id);
   uzupelnijSklad(s);
   p.st = "wykonana";
-  p.tekst = `Wymiana: ${imieINazwisko(mz)} ↔ ${imieINazwisko(tz)}${doplata > 0 ? `, dopłacasz ${zl(doplata)}` : doplata < 0 ? `, ${k.nazwa} dopłaca ${zl(-doplata)}` : ", bez dopłat"}.`;
+  p.tekst = `Wymiana: ${imieINazwisko(mz)} ↔ ${imieINazwisko(tz)}${doplata > 0 ? `, dopłacasz ${zl(doplata)}` : doplata < 0 ? `, ${k.nazwa} ${czTer(k.nazwa, "dopłaca", "dopłacają")} ${zl(-doplata)}` : ", bez dopłat"}.`;
   wiadomosc(s, `🔄 ${p.tekst}`);
   return null;
 }
@@ -377,7 +380,7 @@ export function wykonajOdkup(s: StanGry, zId: string): string | null {
   if (!pr || !z) return "Nie masz klauzuli odkupu tego zawodnika.";
   const u = s.kluby[pr.u];
   if (!oknoOtwarte(s)) return "Odkup tylko w oknie transferowym.";
-  if (m.zawodnicy.length >= 26) return "Kadra jest pełna (max 26).";
+  { const bl = blokadaZgloszenia(s, m.id, z); if (bl) return `⛔ ${bl}`; }
   if (zakazTransferow(s)) return "⛔ Zakaz transferów (Izba PZPN).";
   if (m.kasa < (pr.kw ?? 0)) return `Brakuje ${zl((pr.kw ?? 0) - m.kasa)}.`;
   if (z.macierzysty) return "Zawodnik jest teraz na wypożyczeniu — odkup po jego powrocie.";
@@ -399,7 +402,7 @@ export function skorzystajZPierwokupu(s: StanGry, propId: string): string | null
   const z = s.zawodnicy[p.z], u = s.kluby[p.k], m = moj(s);
   if (!z || !u || z.klubId !== u.id) { p.st = "wygasla"; return "Zawodnik zmienił już klub."; }
   if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte.";
-  if (m.zawodnicy.length >= 26) return "Kadra jest pełna (max 26).";
+  { const bl = blokadaZgloszenia(s, m.id, z); if (bl) return `⛔ ${bl}`; }
   if (m.kasa < p.kw) return `Brakuje ${zl(p.kw - m.kasa)}.`;
   m.kasa -= p.kw; u.kasa += p.kw;
   u.zawodnicy = u.zawodnicy.filter((x) => x !== z.id);

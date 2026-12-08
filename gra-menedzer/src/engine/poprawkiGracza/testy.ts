@@ -17,8 +17,11 @@ import { zlozOferte } from "../transfery";
 import type { StanGry, Zawodnik } from "../types";
 import { dzienGryP, intR, rngP, stanPoprawek, wiadomoscP, wybierzR } from "./stan";
 import { czKlubu } from "../audyt2026/rodzaj";
+import { dopKlubu, dopOsoby, imieINazwisko } from "../odmiana";
+import { czTer } from "../audyt2026/rodzaj";
+import { wycenaTransferowa } from "../rynekTransferowy/wycena";
 
-const nazw = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const nazw = (z: Zawodnik) => imieINazwisko(z);
 const zl = (x: number) => `${Math.round(x).toLocaleString("pl-PL")} zł`;
 
 /** Status prawny zawodnika (do testów / podpisu) — krótkie punkty dla UI. */
@@ -35,7 +38,7 @@ export function statusPrawny(s: StanGry, z: Zawodnik): { etykieta: string; punkt
   }
   const doKonca = Math.max(0, (z.kontraktDo ?? s.sezon) - s.sezon);
   return { etykieta: `📄 Kontrakt w ${klub} (do ${z.kontraktDo}/${String(((z.kontraktDo ?? s.sezon) + 1) % 100).padStart(2, "0")})`, mozna: okno, punkty: [
-    okno ? `Transfer możliwy w otwartym oknie — kwota odstępnego (wartość ok. ${zl(wartosc(z))}).` : "Okno zamknięte — transfer dopiero w najbliższym oknie.",
+    okno ? `Transfer możliwy w otwartym oknie — kwota ok. ${zl(wycenaTransferowa(s, z))}.` : "Okno zamknięte — transfer dopiero w najbliższym oknie.",
     doKonca === 0 ? "Ostatni rok umowy: od rundy wiosennej można podpisać umowę wstępną (bez kwoty odstępnego)." : `Umowa ważna jeszcze ${doKonca} ${doKonca === 1 ? "rok" : "lata"}.`,
   ] };
 }
@@ -68,7 +71,7 @@ export function przedluzTesty(s: StanGry, id: string): string | null {
   if (z.test.przedluzony) return "Testy można przedłużyć tylko raz.";
   z.test.do = Math.max(z.test.do, s.kolejka) + 2; z.test.przedluzony = true;
   const st = stanPoprawek(s); if (!st.testyPrzedluzone.includes(id)) st.testyPrzedluzone.push(id);
-  wiadomoscP(s, `🧪 Testy ${nazw(z)} przedłużone o 2 kolejki${z.test.zKlubu ? ` (za zgodą ${s.kluby[z.test.zKlubu]?.nazwa ?? "klubu"})` : ""}.`);
+  wiadomoscP(s, `🧪 Testy ${dopOsoby(z)} przedłużone o 2 kolejki${z.test.zKlubu ? ` (za zgodą ${s.kluby[z.test.zKlubu] ? dopKlubu(s.kluby[z.test.zKlubu].nazwa) : "klubu"})` : ""}.`);
   return null;
 }
 
@@ -85,7 +88,7 @@ export function zaprosNaTestyZKlubu(s: StanGry, zId: string): string | null {
   if (st.prosbyTesty.some((p) => p.zId === zId)) return "Prośba już wysłana — czekaj na odpowiedź klubu.";
   const r = rngP(s, "prosbaTesty", zId, s.sezon);
   st.prosbyTesty.push({ zId, klubId: z.klubId, dzien: dzienGryP(s) + intR(r, 1, 3), wyslana: dzienGryP(s) });
-  wiadomoscP(s, `📨 Prośba do ${s.kluby[z.klubId]?.nazwa ?? "klubu"} o zgodę na testy ${nazw(z)} — odpowiedź w ciągu kilku dni.`);
+  wiadomoscP(s, `📨 Prośba do ${s.kluby[z.klubId] ? dopKlubu(s.kluby[z.klubId].nazwa) : "klubu"} o zgodę na testy ${dopOsoby(z)} — odpowiedź w ciągu kilku dni.`);
   return null;
 }
 
@@ -103,14 +106,14 @@ export function dzienProsbTesty(s: StanGry): void {
     let pz = 0.55 + (k.poziom - moj.poziom) * 0.12 + (z.kontraktTyp === "amator" ? 0.15 : 0) - (kluczowy ? 0.35 : 0) + ((z.kontraktDo ?? 0) <= s.sezon ? 0.1 : 0);
     if (k.poziom < moj.poziom) pz -= 0.25;
     if (r() >= Math.max(0.05, Math.min(0.92, pz))) {
-      wiadomoscP(s, `❌ ${k.nazwa} nie zgadza się na testy ${nazw(z)}: ${wybierzR(r, kluczowy ? ["„To podstawowy zawodnik — nie puścimy go w trakcie sezonu.”", "„Nie ma mowy, jest nam potrzebny co tydzień.”"] : ["„Jeśli go chcecie — złóżcie ofertę.”", "„Nie testujemy naszych zawodników w innych klubach.”", "„Może latem, teraz nie.”"])}`);
+      wiadomoscP(s, `❌ ${k.nazwa} ${czTer(k.nazwa, "nie zgadza", "nie zgadzają")} się na testy ${dopOsoby(z)}: ${wybierzR(r, kluczowy ? ["„To podstawowy zawodnik — nie puścimy go w trakcie sezonu.”", "„Nie ma mowy, jest nam potrzebny co tydzień.”"] : ["„Jeśli go chcecie — złóżcie ofertę.”", "„Nie testujemy naszych zawodników w innych klubach.”", "„Może latem, teraz nie.”"])}`);
       continue;
     }
-    if (ileTestowanych(s) >= limitTestow(s)) { wiadomoscP(s, `${k.nazwa} ${czKlubu(k.nazwa, "zgodził", "zgodzili")} się na testy ${nazw(z)}, ale nie masz już wolnego miejsca na testowanych.`); continue; }
+    if (ileTestowanych(s) >= limitTestow(s)) { wiadomoscP(s, `${k.nazwa} ${czKlubu(k.nazwa, "zgodził", "zgodzili")} się na testy ${dopOsoby(z)}, ale nie masz już wolnego miejsca na testowanych.`); continue; }
     moj.testowani = [...(moj.testowani ?? []), z.id];
     const skaut = poziomSztabu(s, "skaut"); const w = Math.max(0, 8 - skaut);
     z.test = { do: s.kolejka + 2, sezon: s.sezon, obs: 0, min: Math.max(1, Math.round(z.umiej - w)), max: Math.min(99, Math.round(z.umiej + w)), werdykt: "za wcześnie na ocenę", zKlubu: k.id };
-    wiadomoscP(s, `✅ ${k.nazwa} zgadza się — ${nazw(z)} trenuje z Twoją drużyną na testach przez ok. 2 kolejki (dalej jest zawodnikiem ${k.nazwa}).`);
+    wiadomoscP(s, `✅ ${k.nazwa} ${czTer(k.nazwa, "zgadza", "zgadzają")} się — ${nazw(z)} trenuje z Twoją drużyną na testach przez ok. 2 kolejki (dalej jest zawodnikiem ${dopKlubu(k.nazwa)}).`);
   }
 }
 
@@ -123,7 +126,7 @@ export function koniecTestowZKlubu(s: StanGry): void {
     if (z.klubId === s.mojKlub) { moj.testowani = (moj.testowani ?? []).filter((x) => x !== id); z.test = undefined; continue; } // podpisany
     if (z.klubId !== z.test.zKlubu || (s.kolejka > z.test.do && !negocjuje) || z.test.sezon !== s.sezon) {
       moj.testowani = (moj.testowani ?? []).filter((x) => x !== id);
-      wiadomoscP(s, `🧪 ${nazw(z)} kończy testy i wraca do ${s.kluby[z.test.zKlubu]?.nazwa ?? "swojego klubu"}. ${raportTestu(z)}`);
+      wiadomoscP(s, `🧪 ${nazw(z)} kończy testy i wraca do ${s.kluby[z.test.zKlubu] ? dopKlubu(s.kluby[z.test.zKlubu].nazwa) : "swojego klubu"}. ${raportTestu(z)}`);
       z.test = undefined;
     }
   }
@@ -137,7 +140,7 @@ export function podpiszTestowanego(s: StanGry, id: string): string | null {
   const sp = statusPrawny(s, z);
   const moj = s.kluby[s.mojKlub];
   const pensja = Math.max(0, Math.round((z.pensja || 0) * 1.1 / 10) * 10);
-  const kwota = z.kontraktTyp === "amator" ? (z.wiek <= 23 ? Math.round(Math.max(500, wartosc(z) * 0.15) / 100) * 100 : 0) : Math.round(wartosc(z) / 1000) * 1000;
+  const kwota = z.kontraktTyp === "amator" ? (z.wiek <= 23 ? Math.round(Math.max(500, wartosc(z) * 0.15) / 100) * 100 : 0) : Math.round(wycenaTransferowa(s, z) / 1000) * 1000; // rynekTransferowy/wycena
   if (!sp.mozna) {
     if (z.kontraktTyp !== "amator" && (z.kontraktDo ?? 0) <= s.sezon) return zlozOferte(s, id, { kwota: 0, pensja: Math.max(pensja, 100), lata: 2 }, { wstepna: true, zrodlo: "testy" });
     return `${sp.etykieta}: ${sp.punkty[sp.punkty.length - 1]}`;

@@ -2,7 +2,7 @@
 Publiczne API comp.uefa.com (to samo co uefa.py). Służą WYŁĄCZNIE do wzbogacenia zawodników obecnej kadry z en.wikipedii
 (data urodzenia, narodowość, pozycja, numer — dopasowanie po nazwisku w wikidane.py). Zawodnicy zgłoszeni dawniej, a nieobecni
 w obecnej kadrze NIE trafiają do gry (bez_uefa_tylko.py czyści uefaTylko).
-Użycie: KE_DANE=<katalog danych z lista.json> python3 -I uefa_poprzedni.py"""
+Użycie: KE_DANE=<katalog danych z lista.json> python3 -I uefa_poprzedni.py [--wyjscie uefa_poprzednie.json]"""
 import json, os, sys
 TU = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(TU, "..", "kluby-europejskie"))
@@ -27,5 +27,6 @@ for sezon in (2026, 2025):  # seasonYear UEFA = rok końca sezonu
             if len(d) < 100:
                 break
         print(sezon, P, len(wyn), flush=True)
-json.dump(list(wyn.values()), open(f"{B}/uefa_zawodnicy.json", "w"), ensure_ascii=False)
+WYJ = sys.argv[sys.argv.index("--wyjscie") + 1] if "--wyjscie" in sys.argv else "uefa_zawodnicy.json"  # daty_ur.py: uefa_poprzednie.json
+json.dump(list(wyn.values()), open(f"{B}/{WYJ}", "w"), ensure_ascii=False)
 print("zawodników", len(wyn), "klubów", len({z["clubId"] for z in wyn.values()}), "z", len(chce))

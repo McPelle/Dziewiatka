@@ -6,21 +6,22 @@ import { obsadaPoMeczu } from "./obsadaSedziowska";
 import { sedziowiePoKolejce } from "./generatorSedziow/cykl";
 import { zgloszeniePoKolejce, zgloszeniePrzedKolejka } from "./zgloszenie";
 import { przepisyPoKolejce } from "./przepisyPzpn";
+import { synchronizujZgloszenie } from "./kadryLimity/zgloszenie";
 import type { StanGry } from "./types";
 import { odm } from "./losuj";
 
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
 
 /** Codziennie (dalejDzien): wyniki badań, decyzje ITC, potwierdzenia w Extranecie, wpisy do s.niedostepni. */
-export function pzpnDzien(s: StanGry) { aktualizujExtranet(s); }
+export function pzpnDzien(s: StanGry) { aktualizujExtranet(s); synchronizujZgloszenie(s); } // kadryLimity: zawodnicy spoza listy zgłoszeń
 
 /** W przygotujKolejke — po wylosowaniu s.niedostepni, PRZED kontrolą składu (`const zle = …`). */
-export function pzpnPrzedSkladem(s: StanGry) { aktualizujExtranet(s); }
+export function pzpnPrzedSkladem(s: StanGry) { aktualizujExtranet(s); synchronizujZgloszenie(s); }
 
 /** Na początku zagrajKolejke: termin opłaty wpisowej + ostatnia kontrola uprawnień (badania mogły wygasnąć w tygodniu). */
 export function pzpnPrzedKolejka(s: StanGry) {
   if (s.zwolniony || !s.kluby[s.mojKlub]) return;
-  aktualizujExtranet(s);
+  aktualizujExtranet(s); synchronizujZgloszenie(s);
   zgloszeniePrzedKolejka(s);
   // Ostatnia kontrola w dniu meczu: uprawnienia w Extranecie, ale też urazy/kartki z tygodnia i zawodnicy, którzy odeszli.
   const kadra = new Set(s.kluby[s.mojKlub].zawodnicy);

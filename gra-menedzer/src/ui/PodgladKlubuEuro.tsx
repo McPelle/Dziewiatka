@@ -15,7 +15,8 @@ import { kity } from "./strojeDane";
 import { Twarz } from "./Twarz";
 import { Zakladki, WierszDanych, PlakietkaPoz } from "./komponenty";
 import { K, st } from "./styl";
-import { liczba } from "./format";
+import { dec, liczba } from "./format";
+import { odmSlowo } from "../engine/losuj";
 
 type Zakladka = "sklad" | "sztab" | "stadion" | "stroje" | "dane";
 const KRAJ = new Map(KRAJE_UEFA_DANE.map((k) => [k.kod, k.nazwa]));
@@ -114,10 +115,11 @@ function Stadion({ k }: { k: KlubEuroPelny }) {
     <View style={{ marginTop: 6 }}>
       <WierszDanych pierwszy etyk="Stadion" wart={k.stadion ?? "—"} />
       <WierszDanych etyk="Pojemność" wart={k.pojemnosc ? liczba(k.pojemnosc) : "—"} />
+      {k.stadionZastepczy ? <WierszDanych etyk="Mecze w pucharach" wart={`${k.stadionZastepczy.nazwa}, ${k.stadionZastepczy.miasto} (${liczba(k.stadionZastepczy.pojemnosc)} ${odmSlowo(k.stadionZastepczy.pojemnosc, "miejsce", "miejsca", "miejsc")})`} /> : null}
       <WierszDanych etyk="Miasto" wart={k.miasto ?? "—"} />
       {s?.adresStadionu ? <WierszDanych etyk="Adres" wart={s.adresStadionu} /> : null}
       {s?.otwarcie ? <WierszDanych etyk="Otwarty" wart={String(s.otwarcie)} /> : null}
-      {s?.lat != null ? <WierszDanych etyk="Położenie" wart={`${s.lat.toFixed(4)}°, ${s.lon!.toFixed(4)}°`} /> : null}
+      {s?.lat != null ? <WierszDanych etyk="Położenie" wart={`${dec(s.lat, 4)}°, ${dec(s.lon!, 4)}°`} /> : null}
       {u?.boisko ? <WierszDanych etyk="Boisko" wart={`${u.boisko.dl}×${u.boisko.sz} m${u.boisko.nawierzchnia ? ` · ${u.boisko.nawierzchnia === "grass" ? "trawa" : u.boisko.nawierzchnia}` : ""}`} /> : null}
       {u?.trybuny?.length ? <WierszDanych etyk="Trybuny" wart={[...new Set(u.trybuny.map((t) => boki[t.bok] + (t.dach ? " (dach)" : "")))].join(", ")} /> : null}
       {u?.maszty ? <WierszDanych etyk="Maszty oświetleniowe" wart={String(u.maszty)} /> : null}
@@ -215,7 +217,7 @@ function Dane({ k }: { k: KlubEuroPelny }) {
       <WierszDanych etyk="Rok założenia" wart={k.zalozony ? String(k.zalozony) : "—"} />
       <WierszDanych etyk="Przydomek" wart={s?.przydomki?.join(" · ") || k.przydomek || "—"} />
       <WierszDanych etyk="Barwy" wart={k.barwy ? <View style={[st.wiersz, { gap: 4 }]}>{k.barwy.map((b) => <View key={b} style={{ width: 18, height: 14, backgroundColor: b, borderWidth: 1, borderColor: K.linia }} />)}</View> : "—"} />
-      {s?.wspUefa != null ? <WierszDanych etyk="Współczynnik UEFA" wart={`${s.wspUefa.toFixed(3)} pkt (${s.pozUefa}. miejsce)`} /> : null}
+      {s?.wspUefa != null ? <WierszDanych etyk="Współczynnik UEFA" wart={`${dec(s.wspUefa, 3)} pkt (${s.pozUefa}. miejsce)`} /> : null}
       {s?.udzial?.length ? <WierszDanych etyk="Puchary 2026/27" wart={[...new Set(s.udzial.map((u) => `${PUCHAR[u.puchar]} (${ETAP[u.etap] ?? u.etap})`))].join("; ")} /> : null}
       <Smaczki k={k} />
     </View>

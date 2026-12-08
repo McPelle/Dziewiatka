@@ -1,7 +1,7 @@
 // Pomocniki zdarzeń klubowych: kwoty wg szczebla, osoby klubu, goście z DNA (sołtys, radny, legenda, malarz…),
 // zawodnicy (sprawy prywatne TYLKO zawodników generowanych — nigdy prawdziwych), firmy i media (wymyślone).
 import { firmaLokalna } from "../../generatorFinansow";
-import { dopOsoby, zKlubem } from "../../odmiana";
+import { dopOsoby, zKlubem, imieINazwisko } from "../../odmiana";
 import { faktyKlubu, mediaKlubu, type MediaKlubu } from "../../generatorSwiata/fakty";
 import type { Los } from "../../generatorSwiata/los";
 import { Los as LosK } from "../../generatorSwiata/los";
@@ -41,7 +41,7 @@ export function zaw(x: XZ, los: Los, f?: (z: Zawodnik) => boolean, prywatne = tr
   return t.length ? los.z(t) : undefined;
 }
 export const zawId = (x: XZ, id: string | number | undefined) => x.kadra.find((z) => z.id === id) ?? (id != null ? x.s.zawodnicy[String(id)] : undefined);
-export const pz = (z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+export const pz = (z: Zawodnik) => imieINazwisko(z); // Audyt 2026 r6: pseudonimy bez podwójnej spacji
 
 /** Gość spoza klubu z DNA (trwały klucz) — zapisywany w s.zycieKlubu.goscie (strażnik unikalności DNA). */
 /** Dopełniacz imienia i nazwiska gościa („imię Jana Wieczorka”, „u sołtyski Anny Kowalskiej”). */

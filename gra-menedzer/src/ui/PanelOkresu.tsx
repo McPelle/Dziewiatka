@@ -14,6 +14,7 @@ import { jestMlodziezowcem } from "../engine/swiat";
 import { CZCIONKA, K, pasek3D, st, szklo3D } from "./styl";
 import { M } from "./motyw";
 import { SekcjeOkresu } from "./SekcjeOkresu";
+import { odm } from "../engine/losuj";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -50,10 +51,10 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
         <View style={[st.wiersz, { gap: 6, marginTop: 8, flexWrap: "wrap" }]}>
           {[3, 7].map((n) => (
             <Pressable key={n} style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => {
-              const ok = Platform.OS !== "web" || window.confirm(`Skrócić urlop o ${n} dni? Dłuższe przygotowania, ale zawodnicy będą niezadowoleni (morale ↓, zaufanie do trenera ↓).`);
+              const ok = Platform.OS !== "web" || window.confirm(`Skrócić urlop o ${odm(n, "dzień", "dni", "dni")}? Dłuższe przygotowania, ale zawodnicy będą niezadowoleni (morale ↓, zaufanie do trenera ↓).`);
               if (ok) { const b = skrocUrlop(s, n); odswiez(); if (b) komunikat(b); }
             }}>
-              <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>✂ Skróć urlop o {n} dni</Text>
+              <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>✂ Skróć urlop o {odm(n, "dzień", "dni", "dni")}</Text>
             </Pressable>
           ))}
         </View>
