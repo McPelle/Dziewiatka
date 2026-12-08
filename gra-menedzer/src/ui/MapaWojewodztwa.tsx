@@ -203,6 +203,12 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   const ruch = useRef(false);
   const fn = useRef({ ogranicz, setWidok, zMin, zMax });
   fn.current = { ogranicz, setWidok, zMin, zMax };
+  // telefon: mapa w całości przepuszcza pionowy ruch palca do przewijania strony (pan-y; w bok i dwoma palcami — mapa),
+  // przybliżona — cały gest należy do mapy (none); inaczej mapa ~450 px zasłaniała ekran i „blokowała” przewijanie na iPhonie
+  useEffect(() => {
+    const el = kont.current as unknown as HTMLElement | null;
+    if (WEB && el?.style) el.style.touchAction = widok.z > zFit * 1.05 ? "none" : "pan-y";
+  }, [widok.z, zFit]);
   const przeksztalc = (w: Widok) => {
     zywy.current = w;
     const el = warstwa.current as unknown as HTMLElement | null; const r = wyrenderowany.current;
@@ -278,6 +284,8 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
       window.addEventListener("pointermove", move, { passive: false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
     };
     const wheel = (e: WheelEvent) => {
+      // mapa w całości (bez przybliżenia): kółko w dół przewija stronę (Centrum klubu), przybliża dopiero kółko w górę albo Ctrl
+      if (!e.ctrlKey && e.deltaY > 0 && zywy.current.z <= (fn.current.zMin / 0.8) * 1.05) return;
       e.preventDefault();
       const p = lok(e), w = zywy.current;
       const z = Math.max(fn.current.zMin, Math.min(fn.current.zMax, w.z * Math.exp(-e.deltaY * 0.0018)));
@@ -460,7 +468,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
         ref={kont}
         onLayout={(e) => setSzer(Math.max(240, Math.round(e.nativeEvent.layout.width)))}
         {...(WEB ? {} : pan.panHandlers)}
-        style={{ height: wys, borderRadius: 14, overflow: "hidden", backgroundColor: "#081426", display: tryb3d && moze3d ? "none" : "flex", borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", ...web({ touchAction: "none", userSelect: "none", cursor: "grab", boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.5), 0 10px 28px rgba(0,0,0,0.45)" }) }}
+        style={{ height: wys, borderRadius: 14, overflow: "hidden", backgroundColor: "#081426", display: tryb3d && moze3d ? "none" : "flex", borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", ...web({ touchAction: "pan-y", userSelect: "none", cursor: "grab", boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.5), 0 10px 28px rgba(0,0,0,0.45)" }) }}
       >
         <View ref={warstwa} style={{ position: "absolute", left: 0, top: 0, width: szer, height: wys, ...web({ transformOrigin: "0 0", willChange: "transform" }) }}>
           <Svg width={szer + 2 * M_} height={wys + 2 * M_} viewBox={vb} style={{ position: "absolute", left: -M_, top: -M_ }}>

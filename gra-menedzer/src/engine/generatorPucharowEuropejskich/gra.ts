@@ -37,6 +37,7 @@ import { przedMeczemUefa } from "./przedmeczowe";
 import { imieINazwisko } from "../odmiana";
 import { kompaktZdarzen } from "../zdarzeniaKompakt";
 import { odmSlowo } from "../losuj";
+import { bezImiennika } from "../osobyGenerowane/realne";
 
 void wczytajSedziowUefa(); // listy sędziów UEFA (generatorSedziow) — też leniwie
 
@@ -231,7 +232,8 @@ export function klubGoscia(s: StanGry, sz: SezonUefa, k: string): string {
     let i = 0;
     for (const [poz, n] of sklad) for (let j = 0; j < n; j++, i++) {
       const z = nowyZawodnik(s, 1, poz);
-      if (nar?.imiona.length && R() < 0.75) { z.kraj = krajN; z.imie = nar.imiona[Math.floor(R() * nar.imiona.length)]; z.nazwisko = nar.nazwiska[Math.floor(R() * nar.nazwiska.length)]; }
+      if (nar?.imiona.length && R() < 0.75) { z.kraj = krajN; z.imie = nar.imiona[Math.floor(R() * nar.imiona.length)]; z.nazwisko = nar.nazwiska[Math.floor(R() * nar.nazwiska.length)];
+        Object.assign(z, bezImiennika(z.imie, z.nazwisko, () => nar.imiona[Math.floor(R() * nar.imiona.length)], () => nar.nazwiska[Math.floor(R() * nar.nazwiska.length)])); } // generowany rywal — nie imiennik prawdziwej osoby
       else if (!z.kraj) z.kraj = krajN; // obcokrajowiec spoza puli imion — narodowość federacji
       const pierwsza = (poz === "BR" && j === 0) || (poz !== "BR" && j < (poz === "NAP" ? 2 : 4));
       const L = Math.max(35, Math.min(94, u.sila + (pierwsza ? 1.5 : -6) + (R() - 0.5) * 6));

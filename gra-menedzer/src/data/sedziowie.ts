@@ -10,6 +10,7 @@ import { IMIONA, NAZWISKA } from "./nazwy";
 import type { Sedziowie, SedziaOsoba, StanGry, Wynik } from "../engine/types";
 import { KS_PZPN, type SedziaKs } from "./sedziowieKs";
 import { ZPN as ZPN_REJESTR, zpnGracza, type RegionZpn } from "../engine/zpn";
+import { imiennikRealnej } from "../engine/osobyGenerowane/bariera"; // moduł-liść bez importów
 
 type Region = "centralny" | RegionZpn;
 
@@ -76,7 +77,7 @@ export function generujPuleSedziow(s: StanGry): void {
       // ta sama osoba (imię+nazwisko+kolegium) nie może wystąpić dwa razy — DNA z trwałego klucza musi być unikalne
       let o: SedziaOsoba, prob = 0;
       do o = { imie: wybierz(IMIONA), nazwisko: wybierz(NAZWISKA), klasa: p === 4 ? `${klasa} — sędzia z ${woj}` : `${klasa} — kolegium ${wybierz(okregi)} (${woj})`, region };
-      while (regionPula.some((x) => x.imie === o.imie && x.nazwisko === o.nazwisko && x.klasa === o.klasa) && ++prob < 20);
+      while ((imiennikRealnej(o.imie, o.nazwisko) || regionPula.some((x) => x.imie === o.imie && x.nazwisko === o.nazwisko && x.klasa === o.klasa)) && ++prob < 20); // generowany — nie imiennik prawdziwej osoby
       o.dna = dnaSedziego(o);
       regionPula.push(o);
     }

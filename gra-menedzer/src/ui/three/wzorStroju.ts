@@ -276,9 +276,9 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
   // prawy rękaw (−x): naszywka rozgrywek, pod nią druga (sponsor rozgrywek 1. Ligi / kampania UEFA) — mniejsza
   if (rzutRekawow) for (const [i, n] of nzw.prawy.slice(0, 2).entries()) await naszywkaNa(przod, n, -0.275, i ? 1.41 : nzw.prawy.length > 1 ? 1.482 : 1.47, i ? 0.048 : nzw.prawy.length > 1 ? 0.062 : 0.072, kolorRekawaProjektu(p));
-  // lewy rękaw (+x): naszywka (PP na obu rękawach, kampania reprezentacji) — sponsor rękawa niżej
+  // lewy rękaw (+x): naszywka (np. kampania reprezentacji; STS Puchar Polski jest na prawym rękawie i na śliniaku) — sponsor rękawa niżej
   if (rzutRekawow) for (const n of nzw.lewy.slice(0, 1)) await naszywkaNa(przod, n, 0.275, 1.482, 0.062, kolorRekawaProjektu(p));
-  // śliniak: przód pod kołnierzykiem, centralnie (sponsor tytularny Betclic 1./2./3. Ligi)
+  // śliniak: przód pod kołnierzykiem, centralnie (sponsor tytularny Betclic 1./2./3. Ligi; logo STS w Pucharze i Superpucharze Polski)
   if (nzw.sliniak) { // szeroki znak (Betclic ≈4:1) tuż pod kołnierzem, nad herbem; ≤96 cm² (Podręcznik 2025/26 art. 3 ust. 1c)
     const sl = nzw.sliniak, hS = Math.min(0.036, (p.kolnierz === "V" ? 0.094 : 0.112) / Math.max(0.5, sl.prop));
     await naszywkaNa(przod, sl, 0, sl.prop > 1.6 ? (p.kolnierz === "V" ? 1.432 : p.kolnierz === "polo" ? 1.5 : 1.518) : p.kolnierz === "V" ? 1.425 : 1.445, hS, p.baza);

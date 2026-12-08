@@ -18,7 +18,7 @@ node_modules/.bin/esbuild $P/wejscie.tsx --bundle --format=iife --outdir="$OUT" 
 [ -d public3d ] && { rm -rf "$OUT/3d"; cp -r public3d "$OUT/3d"; } # pliki 3D poza kodem (np. paczka klipów studia ruchu) — jak scripts/build-strona.mjs
 cat > "$OUT/index.html" <<'H'
 <!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<style>html,body,#root{height:100%;margin:0;background:#070c14}body{overflow:hidden}#root{display:flex}</style></head>
+<style>html,body,#root{height:100%;margin:0;background:#070c14}html,body{overscroll-behavior:none}body{overflow:hidden}#root{display:flex}</style></head>
 <body><div id="root"></div><script src="wejscie.js"></script></body></html>
 H
 echo "$OUT/index.html"

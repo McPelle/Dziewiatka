@@ -48,7 +48,7 @@ function ludzie(s: StanGry): Czlowiek[] {
     const kraj = String(o.kraj ?? o.narodowosc ?? o.obywatelstwo ?? "Polska") || "Polska";
     const k = `${dna}|${imie} ${nazwisko}`;
     if (out.has(k)) return;
-    out.set(k, { klucz: k, kraj, grupa: sciezka.split(".")[0], realny: !!o.realny, osoba: { dna, seed: `${imie} ${nazwisko}`, wiek: typeof o.wiek === "number" ? o.wiek : undefined, kraj, rola } });
+    out.set(k, { klucz: k, kraj, grupa: sciezka.split(".")[0], realny: !!o.realny, osoba: { dna, seed: `${imie} ${nazwisko}`, realna: !!o.realny, wiek: typeof o.wiek === "number" ? o.wiek : undefined, kraj, rola } });
   };
   const idz = (x: unknown, sciezka: string, gl: number) => {
     if (!x || typeof x !== "object" || gl > 7 || widziane.has(x as object)) return;
@@ -63,7 +63,7 @@ function ludzie(s: StanGry): Czlowiek[] {
     if (!kl.trenerNazwisko) continue;
     const seed = `${kl.trenerImie ?? ""} ${kl.trenerNazwisko}`.trim(), kraj = kl.trenerKraj || "Polska";
     const dna = kl.trenerDna ?? haszDna(kluczDna("trener", seed));
-    out.set(`${dna}|${seed}`, { klucz: `${dna}|${seed}`, kraj, grupa: "trenerzy", realny: kl.poziom <= 3, osoba: { dna, seed, kraj, rola: "trener", wiek: 48 } });
+    out.set(`${dna}|${seed}`, { klucz: `${dna}|${seed}`, kraj, grupa: "trenerzy", realny: kl.poziom <= 3, osoba: { dna, seed, realna: !!(kl as { trenerReal?: boolean }).trenerReal, kraj, rola: "trener", wiek: 48 } });
   }
   return [...out.values()];
 }

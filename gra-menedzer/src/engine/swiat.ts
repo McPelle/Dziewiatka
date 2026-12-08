@@ -15,7 +15,7 @@ import { nowyAgent } from "./generatorRynku/agenci";
 import { klubDoKariery } from "./generatorKarier/klubyKariery";
 import { POZIOM_REALNYCH, wiekWgKlasy } from "./osobyGenerowane/osoby";
 import { odrealnijKluby } from "./osobyGenerowane/straz";
-import { czyRealnaOsoba } from "./osobyGenerowane/realne";
+import { bezImiennika, imiennikRealnej } from "./osobyGenerowane/realne";
 import { miastoMs } from "./generatorRozmow/odmiana"; // tylko odczyt (miejscownik miejscowości) — bez importów, bez cykli
 import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA, NAZWISKA_KASZUBSKIE, NAZWISKA_GORALSKIE, PRZEDROSTKI, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE } from "../data/nazwy";
 import ROSTERY_JSON from "../../assets/rostery.json";
@@ -151,7 +151,7 @@ export function unikalneNazwiska(s: StanGry, klubId: string) {
   for (const id of k.zawodnicy) {
     const z = s.zawodnicy[id]; if (!z) continue;
     let klucz = `${z.imie} ${z.nazwisko}`;
-    for (let p = 0; p < 12 && zajete.has(klucz) && !z.kraj; p++) { z.imie = wybierz(IMIONA); klucz = `${z.imie} ${z.nazwisko}`; }
+    for (let p = 0; p < 12 && !z.kraj && (zajete.has(klucz) || (p > 0 && !z.realny && imiennikRealnej(z.imie, z.nazwisko))); p++) { z.imie = wybierz(IMIONA); klucz = `${z.imie} ${z.nazwisko}`; } // nowe imię nie może dać imiennika prawdziwej osoby
     zajete.add(klucz);
   }
 }
@@ -185,10 +185,14 @@ export function nowyZawodnik(s: StanGry, poziom: number, poz: Pozycja, opcje: { 
     const nz = ks && szansa(0.45) ? NARODOWOSCI.find((x) => x.kraj === ks) : undefined;
     const n = nz ?? losujNarodowosc(los);
     kraj = n.kraj; imie = wybierz(n.imiona); nazwisko = wybierz(n.nazwiska);
+    // nowy (generowany) zawodnik na każdym szczeblu nie może być imiennikiem prawdziwej osoby z danych gry (np. „Nicolás Giménez”);
+    // prawdziwych zawodników wołający nadpisują imieniem i nazwiskiem z danych i flagą realny
+    ({ imie, nazwisko } = bezImiennika(imie, nazwisko, () => wybierz(n.imiona), () => wybierz(n.nazwiska)));
   } else {
     imie = wybierz(IMIONA); nazwisko = nazwiskoRegionalne(s.sciezka);
-    // III liga i niżej: nikt nie nosi imienia i nazwiska prawdziwej osoby z danych gry (inne imię, to samo regionalne nazwisko)
-    if (poziom > POZIOM_REALNYCH) for (let p = 0; p < 20 && czyRealnaOsoba(imie, nazwisko); p++) imie = wybierz(IMIONA);
+    // na każdym szczeblu (juniorzy z akademii, wolni, regeneracja kadr): nikt generowany nie nosi imienia i nazwiska prawdziwej
+    // osoby z danych gry — inne imię, to samo regionalne nazwisko (od połowy prób także inne nazwisko)
+    ({ imie, nazwisko } = bezImiennika(imie, nazwisko, () => wybierz(IMIONA), () => nazwiskoRegionalne(s.sciezka)));
   }
   const z: Zawodnik = {
     id: noweId(s, "z"),
@@ -764,6 +768,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
         z.klubId = klub.id;
         if (imie !== undefined) z.imie = imie;
         if (nazw !== undefined) z.nazwisko = nazw;
+        if (imie !== undefined && nazw !== undefined) z.realny = true; // prawdziwa osoba z danych (poziom 1–3) — jak pełny skład niżej
         z.kariera = generujKariere(s, z, klub.nazwa);
         klub.zawodnicy.push(z.id);
       };

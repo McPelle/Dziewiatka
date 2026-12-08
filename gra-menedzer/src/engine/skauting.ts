@@ -21,6 +21,7 @@ import { wojKlubu } from "./regiony";
 import { liczbaSieci, najlepszyWolny, poMisjiSkauta, poziomSkautaSieci, premiaKontaktow, siecSkautow, skautMisji } from "./poprawkiGracza/siecSkautow";
 import type { FiltrSkauta, MisjaSkauta, PozycjaSzczegolowa, RaportSkauta } from "./types";
 import { imieINazwisko } from "./odmiana";
+import { bezImiennika } from "./osobyGenerowane/realne";
 
 /** Regiony skautingu: nazwa → lista krajów (undefined dla Polski). „Moje województwo" = sieć lokalnych skautów (C4). */
 export const REGIONY_SKAUT = ["Moje województwo", "Polska", "Europa Zachodnia", "Europa Środk.-Wsch.", "Ameryka Płd.", "Afryka"] as const;
@@ -97,8 +98,8 @@ function talent(s: StanGry, region: RegionSkaut, lvl: number): Zawodnik {
   const z = nowyZawodnik(s, losInt(4, 6), poz, { mlody: true }); // surowy młodzik
   // narodowość wg regionu (nadpisuje wygenerowaną)
   const kraje = KRAJE_REGIONU[region];
-  if (!kraje) { z.kraj = undefined; z.imie = wybierz(IMIONA); z.nazwisko = wybierz(NAZWISKA); }
-  else { const nk = wybierz(kraje); const n = NARODOWOSCI.find((x) => x.kraj === nk)!; z.kraj = n.kraj; z.imie = wybierz(n.imiona); z.nazwisko = wybierz(n.nazwiska); }
+  if (!kraje) { z.kraj = undefined; Object.assign(z, bezImiennika(wybierz(IMIONA), wybierz(NAZWISKA), () => wybierz(IMIONA), () => wybierz(NAZWISKA))); }
+  else { const nk = wybierz(kraje); const n = NARODOWOSCI.find((x) => x.kraj === nk)!; z.kraj = n.kraj; Object.assign(z, bezImiennika(wybierz(n.imiona), wybierz(n.nazwiska), () => wybierz(n.imiona), () => wybierz(n.nazwiska))); } // nie imiennik prawdziwej osoby
   // Skauting regionalny (C4): lokalny chłopak z miasta w województwie klubu — zawsze Polak, z „pochodzeniem".
   if (region === "Moje województwo") { const pula = miastaRegionu(s); if (pula.length) z.pochodzenie = wybierz(pula); }
   // wiek: wielu bardzo młodych (wypatrzeni od 10 r.ż.) + nastolatkowie; lokalni raczej nastolatkowie

@@ -13,6 +13,9 @@ export interface OsobaTwarzy {
   dna?: number;
   /** imię i nazwisko — tylko do mapy cech realnych osób (i zastępczo jako klucz, gdy brak DNA) */
   seed: string;
+  /** prawdziwa osoba z danych gry (zawodnik z.realny, trener AI trenerReal, kadrowicz realny). TYLKO wtedy twarz bierze cechy
+   *  z data/cechyRealnych — sama zgodność imienia i nazwiska nie wystarcza (generowany imiennik nie dziedziczy wyglądu) */
+  realna?: boolean;
   wiek?: number;
   kraj?: string;
   rola?: RolaOsoby;
@@ -153,8 +156,8 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
 const WERSJA = 15; // 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Cechy realnej osoby (Ekstraklasa – 2. Liga, trenerzy, kadry) z publicznych danych tekstowych — bez zdjęć; brak = undefined. */
-export function cechyRealne(o: Pick<OsobaTwarzy, "seed">): CechyRealne | undefined {
-  if (!o.seed || !cechyRealneWlaczone()) return undefined;
+export function cechyRealne(o: Pick<OsobaTwarzy, "seed" | "realna">): CechyRealne | undefined {
+  if (!o.seed || o.realna !== true || !cechyRealneWlaczone()) return undefined; // tylko osoby oznaczone jako realne (nie po samym imieniu i nazwisku)
   return CECHY_REALNYCH[normNazwy(o.seed)];
 }
 
@@ -385,7 +388,7 @@ const rejestr = new Map<number, OsobaTwarzy>();
 export function zapamietajOsobe(o: OsobaTwarzy) {
   if (o.dna == null || !o.seed) return;
   const k = o.dna >>> 0; if (rejestr.has(k)) rejestr.delete(k);
-  rejestr.set(k, { dna: k, seed: o.seed, wiek: o.wiek, kraj: o.kraj, rola: o.rola, plec: o.plec, cechy: o.cechy });
+  rejestr.set(k, { dna: k, seed: o.seed, wiek: o.wiek, kraj: o.kraj, rola: o.rola, plec: o.plec, cechy: o.cechy, realna: o.realna });
   if (rejestr.size > 4000) rejestr.delete(rejestr.keys().next().value as number);
 }
 /** Osoba uzupełniona danymi z rejestru portretów (gdy scena 3D podała tylko DNA i techniczny klucz). */
@@ -393,7 +396,7 @@ export function uzupelnijOsobe(o: OsobaTwarzy): OsobaTwarzy {
   if (o.dna == null) return o;
   const r = rejestr.get(o.dna >>> 0); if (!r) return o;
   const techniczny = !o.seed || /^(seed:|trener-|osoba:)/.test(o.seed);
-  return { ...o, seed: techniczny ? r.seed : o.seed, wiek: o.wiek ?? r.wiek, kraj: o.kraj ?? r.kraj, plec: o.plec ?? r.plec, cechy: o.cechy ?? r.cechy };
+  return { ...o, seed: techniczny ? r.seed : o.seed, wiek: o.wiek ?? r.wiek, kraj: o.kraj ?? r.kraj, plec: o.plec ?? r.plec, cechy: o.cechy ?? r.cechy, realna: o.realna ?? (techniczny || r.seed === o.seed ? r.realna : undefined) };
 }
 
 /** DNA osoby do twarzy: zapisane DNA, a gdy brak — hasz napisu (np. imię i nazwisko). */

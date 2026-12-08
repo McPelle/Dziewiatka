@@ -2,8 +2,10 @@
 //  1. stabilność: ta sama osoba (DNA + imię i nazwisko) w tym samym wieku, roli i kraju ma IDENTYCZNE parametry twarzy i klucz
 //     portretu każdego dnia (sprawdzane co tydzień); DNA zawodnika (po id) nigdy się nie zmienia; po urodzinach twarz zmienia się
 //     tylko o starzenie (kształt — morfy tożsamości — prawie bez zmian);
-//  2. osoby generowane (od III ligi w dół, kluby bez prawdziwych składów) nie dostają cech realnych osób (kolizja imienia
-//     i nazwiska z mapą CECHY_REALNYCH), a realne osoby E–II liga dostają je tylko z danych;
+//  2. osoby generowane (na każdym szczeblu, także bez klubu) nie są imiennikami prawdziwych osób z danych gry
+//     (osobyGenerowane/realne.czyRealnaOsoba) — ani na starcie, ani po kolejnych sezonach (juniorzy z akademii, wolni,
+//     regeneracja kadr AI, sztab, trenerzy): każdy imiennik to BŁĄD; cechy z data/cechyRealnych trafiają tylko do osób
+//     oznaczonych jako realne (OsobaTwarzy.realna ← z.realny / trenerReal), nigdy po samym imieniu i nazwisku;
 //  3. spójność 2D ↔ 3D: twarz wektorowa (karnacjaPortretu.cechyZParametrow) = portret 3D = model 3D (zawodnik3d.wyglad3D):
 //     karnacja, kolor włosów, łysienie, broda — jedno źródło (twarzParametry).
 //   npx tsx scripts/twarze-podobienstwo/stabilnosc_dni.ts [--sezony 3] [--co 7] [--swiaty E,III,B]
@@ -15,7 +17,8 @@ import { dalejDzien } from "../../src/engine/dzien";
 import { haszDna, kluczDna, zapewnijDna, type RolaOsoby } from "../../src/engine/dna";
 import { indeksKarnacji } from "../../src/engine/karnacja";
 import { CECHY_REALNYCH } from "../../src/data/cechyRealnych";
-import { kluczPortretu, normNazwy, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "../../src/ui/three/twarzParametry";
+import { cechyRealne, kluczPortretu, normNazwy, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "../../src/ui/three/twarzParametry";
+import { czyRealnaOsoba } from "../../src/engine/osobyGenerowane/realne";
 import { cechyZParametrow, zarostWektorowy } from "../../src/ui/karnacjaPortretu";
 import type { StanGry } from "../../src/engine/types";
 
@@ -28,7 +31,9 @@ const cisza = <T>(f: () => T): T => { const l = console.log, w = console.warn; c
 let bledy = 0;
 const blad = (t: string) => { bledy++; if (bledy <= 30) console.log("  ✗ " + t); };
 
-interface Czlowiek { klucz: string; osoba: OsobaTwarzy; poziom: number | null; realny: boolean; id?: string }
+interface Czlowiek { klucz: string; osoba: OsobaTwarzy; poziom: number | null; realny: boolean; id?: string; zrodlo?: string; oid?: string }
+// osoby z generatora rozmów (osobowosc.osobaZKlucza): dziennikarze konferencji i ludzie klubu gracza z rozmów (prezes, kierownik, lekarz — generatorZyciaKlubu/ludzie.osobaZRozmow)
+const HAK_ROZMOW = /^(konferencja|rozmow)/i, OSOBY_ROZMOW = /^(prezes|kierownik|lekarz):/;
 const KSZTALT = ["nos_dl", "nos_szer", "nos_garb", "szczeka", "broda_wysun", "broda_szer", "kosci_pol", "oczy_rozstaw", "usta_szer", "glowa_szer", "uszy_wiel", "brwi_luk"];
 
 /** Wszyscy ludzie stanu gry z imieniem i nazwiskiem + trenerzy klubów (jak scripts/karnacja/tester.ts), z poziomem klubu. */
@@ -45,6 +50,10 @@ function ludzie(s: StanGry): Czlowiek[] {
     if (/dziennik|media/i.test(sc)) return "dziennikarz";
     return "inna";
   };
+  // prawdziwi sędziowie szczebla centralnego (types.ts Sedziowie: wszystkie listy poza „region”) — realne osoby bez flagi realny
+  const realneObiekty = new Set<object>();
+  const sd = (s as unknown as { sedziowie?: Record<string, unknown[]> }).sedziowie;
+  for (const [kl, l] of Object.entries(sd ?? {})) if (kl !== "region" && Array.isArray(l)) for (const o of l) if (o && typeof o === "object") realneObiekty.add(o);
   const idz = (x: unknown, sc: string, gl: number) => {
     if (!x || typeof x !== "object" || gl > 7 || widziane.has(x as object)) return;
     widziane.add(x as object);
@@ -55,9 +64,10 @@ function ludzie(s: StanGry): Czlowiek[] {
       const dna = typeof o.dna === "number" ? o.dna >>> 0 : haszDna(kluczDna(rola, String(o.id ?? `${imie} ${nazwisko}`)));
       const kraj = String(o.kraj ?? o.narodowosc ?? "Polska") || "Polska";
       const k = `${dna}|${imie} ${nazwisko}`;
-      const juz = out.get(k); if (juz) { if (o.realny) juz.realny = true; } // ta sama osoba w kilku miejscach stanu (np. historia) — realny, gdy którykolwiek wpis jest realny (spadek klubu nie zmienia osoby)
-      else out.set(k, { klucz: k, poziom: poziomKlubu(o.klubId ?? o.klub), realny: !!o.realny, id: sc.startsWith("zawodnicy") ? String(o.id) : undefined,
-        osoba: { dna, seed: `${imie} ${nazwisko}`, wiek: typeof o.wiek === "number" ? Math.floor(o.wiek) : undefined, kraj, rola } });
+      const realny = !!(o.realny || o.real === true || realneObiekty.has(o));
+      const juz = out.get(k); if (juz) { if (realny) { juz.realny = true; juz.osoba.realna = true; } } // ta sama osoba w kilku miejscach stanu (np. historia) — realny, gdy którykolwiek wpis jest realny (spadek klubu nie zmienia osoby)
+      else out.set(k, { klucz: k, zrodlo: sc, oid: o.id != null ? String(o.id) : undefined, poziom: poziomKlubu(o.klubId ?? o.klub), realny, id: sc.startsWith("zawodnicy") ? String(o.id) : undefined,
+        osoba: { dna, seed: `${imie} ${nazwisko}`, ...(realny ? { realna: true } : {}), wiek: typeof o.wiek === "number" ? Math.floor(o.wiek) : undefined, kraj, rola } });
     }
     for (const [kl, v] of Object.entries(o)) if (v && typeof v === "object") idz(v, gl === 0 ? kl : sc, gl + 1);
   };
@@ -66,7 +76,7 @@ function ludzie(s: StanGry): Czlowiek[] {
     const t = kl as unknown as { trenerImie?: string; trenerNazwisko?: string; trenerKraj?: string; trenerDna?: number; trenerReal?: boolean; poziom: number };
     if (!t.trenerNazwisko) continue;
     const seed = `${t.trenerImie ?? ""} ${t.trenerNazwisko}`.trim(), dna = t.trenerDna ?? haszDna(kluczDna("trener", seed));
-    out.set(`${dna}|${seed}`, { klucz: `${dna}|${seed}`, poziom: t.poziom, realny: !!t.trenerReal, osoba: { dna, seed, kraj: t.trenerKraj || "Polska", rola: "trener", wiek: 48 } });
+    out.set(`${dna}|${seed}`, { klucz: `${dna}|${seed}`, poziom: t.poziom, realny: !!t.trenerReal, osoba: { dna, seed, ...(t.trenerReal ? { realna: true } : {}), kraj: t.trenerKraj || "Polska", rola: "trener", wiek: 48 } });
   }
   return [...out.values()];
 }
@@ -98,36 +108,49 @@ for (const sw of SWIATY) {
   const t0 = performance.now();
   const stan = new Map<string, { wiek?: number; rola?: string; kraj?: string; h: string; p: ParametryTwarzy }>();
   const dnaId = new Map<string, number>();
+  let przecieki = 0, bezCech = 0, kolizjeZCechami = 0, kolizjeHak = 0;
   let porownan = 0, zmianBezPowodu = 0, urodzin = 0, maxKsztalt = 0, kolizje = 0, kolizjeStart = 0, realneZDanymi = 0, realnych = 0, niespojne = 0, sprawdzonych2d = 0;
-  const kolizjePrzyklady: string[] = [], policzeni = new Set<string>();
+  const kolizjePrzyklady: string[] = [], policzeni = new Set<string>(), realniZ = new Set<string>(), realneKlucze = new Set<string>();
   let d = 0, sezonow = 0;
   const kontrola = (koniec: boolean) => {
     {
       // prawdziwi zawodnicy (realny) — także ci, których klub spadł do III ligi i niżej (pozostają prawdziwymi osobami)
-      const realniZ = new Set(Object.values(s.zawodnicy).filter((z) => z.realny).map((z) => `${z.imie.trim()} ${z.nazwisko.trim()}`));
+      // (narastająco przez całą symulację: prawdziwy zawodnik, który zniknął ze stanu — np. odszedł za granicę — w historii zostaje realny)
+      for (const z of Object.values(s.zawodnicy)) if (z.realny) realniZ.add(`${z.imie.trim()} ${z.nazwisko.trim()}`);
       for (const c of ludzie(s)) {
-        if (realniZ.has(c.osoba.seed)) c.realny = true;
+        if (realneKlucze.has(c.klucz)) { c.realny = true; c.osoba.realna = true; } // ta sama osoba (DNA + imię i nazwisko) raz realna — zawsze realna
+        // wpisy bez id (historia, kariera) prawdziwego zawodnika — realne po nazwisku; zawodnik (id) — tylko z własnej flagi
+        if (!c.id && realniZ.has(c.osoba.seed)) { c.realny = true; c.osoba.realna = true; }
         if (c.id) { const a = dnaId.get(c.id); if (a != null && a !== c.osoba.dna) blad(`${lg.nazwa}: ${c.osoba.seed} (id ${c.id}) zmienił DNA w dniu ${d}`); dnaId.set(c.id, c.osoba.dna!); }
         const { p, h } = odcisk(c.osoba);
         const st = stan.get(c.klucz);
         if (st) {
           porownan++;
           if (st.wiek === c.osoba.wiek && st.rola === c.osoba.rola && st.kraj === c.osoba.kraj) {
-            if (st.h !== h) { zmianBezPowodu++; if (zmianBezPowodu <= 5) blad(`${lg.nazwa}: ${c.osoba.seed} — inna twarz w dniu ${d} bez zmiany wieku/roli/kraju`); }
+            if (st.h !== h) { zmianBezPowodu++; if (zmianBezPowodu <= 5) { const rozne = Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])); blad(`${lg.nazwa}: ${c.osoba.seed} — inna twarz w dniu ${d} bez zmiany wieku/roli/kraju (${rozne.slice(0, 4).join(", ") || "klucz portretu"}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""})`); } }
           } else if (st.wiek !== c.osoba.wiek) {
             urodzin++;
             const dk = Math.max(...KSZTALT.map((m) => Math.abs((st.p.morfy[m] ?? 0) - (p.morfy[m] ?? 0))));
             maxKsztalt = Math.max(maxKsztalt, dk);
-            if (dk > 0.25 && Math.abs((c.osoba.wiek ?? 0) - (st.wiek ?? 0)) <= 1) blad(`${lg.nazwa}: ${c.osoba.seed} — skok kształtu twarzy ${dk.toFixed(2)} po urodzinach`);
+            if (dk > 0.25 && Math.abs((c.osoba.wiek ?? 0) - (st.wiek ?? 0)) <= 1) blad(`${lg.nazwa}: ${c.osoba.seed} — skok kształtu twarzy ${dk.toFixed(2)} po urodzinach (${st.wiek}→${c.osoba.wiek}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""}; ${Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])).slice(0, 6).join(", ")})`);
           }
         }
+        if (c.realny) realneKlucze.add(c.klucz);
         stan.set(c.klucz, { wiek: c.osoba.wiek, rola: c.osoba.rola, kraj: c.osoba.kraj, h, p });
-        // osoby generowane nie mogą nosić cech realnej osoby
+        // osoby generowane nie mogą być imiennikami realnych osób ani nosić ich cech (cechy tylko z flagi realna)
         const real = CECHY_REALNYCH[normNazwy(c.osoba.seed)];
+        if (!c.realny && cechyRealne(c.osoba)) { przecieki++; if (przecieki <= 5) blad(`${lg.nazwa}: ${c.osoba.seed} — osoba generowana dostała cechy realnej osoby`); }
         if (!policzeni.has(c.klucz)) {
           policzeni.add(c.klucz);
-          if (c.realny) { realnych++; if (real) realneZDanymi++; }
-          else if (real && c.poziom != null && c.poziom >= 4) { kolizje++; if (d === 0) kolizjeStart++; if (kolizjePrzyklady.length < 5) kolizjePrzyklady.push(`${c.osoba.seed} (poziom ${c.poziom}, dzień ${d}${c.id ? ", id " + c.id : ""})`); }
+          if (c.realny) { realnych++; if (real) realneZDanymi++; if (real && !cechyRealne(c.osoba)) bezCech++; }
+          else if (czyRealnaOsoba(c.osoba.seed, "")) { // klucz „imię nazwisko” (kluczOsoby)
+            // rozmówcy z generatora rozmów (dziennikarze konferencji) — moduł agenta rozmów: hak osobowosc.osobaZKlucza (uwaga, nie błąd)
+            if (HAK_ROZMOW.test(c.zrodlo ?? "") || OSOBY_ROZMOW.test(c.oid ?? "")) { kolizjeHak++; if (kolizjePrzyklady.length < 14) kolizjePrzyklady.push(`${c.osoba.seed} (${c.zrodlo}${c.oid ? " " + c.oid : ""} — hak generatora rozmów)`); }
+            else {
+              kolizje++; if (real) kolizjeZCechami++; if (d === 0) kolizjeStart++;
+              if (kolizjePrzyklady.length < 14) kolizjePrzyklady.push(`${c.osoba.seed} (${c.osoba.rola} — ${c.zrodlo || "?"}, poziom ${c.poziom ?? "—"}, dzień ${d}${c.id ? ", id " + c.id : ""})`);
+            }
+          }
         }
         if (d === 0 || koniec) { sprawdzonych2d++; const e = spojnosc2d3d(c, p); if (e) { niespojne++; if (niespojne <= 5) blad(`${lg.nazwa}: ${c.osoba.seed} — ${e}`); } }
       }
@@ -149,12 +172,14 @@ for (const sw of SWIATY) {
   console.log(`\n── ${lg.nazwa} (poziom ${lg.poziom}), ${SEZONY} sez. = ${dni} dni gry, kontrola co ${CO} dni (${((performance.now() - t0) / 1000).toFixed(0)} s)`);
   console.log(`  osób śledzonych: ${stan.size}; porównań dzień↔dzień: ${porownan}; zmian twarzy bez zmiany wieku/roli/kraju: ${zmianBezPowodu}`);
   console.log(`  urodziny (zmiana wieku): ${urodzin}; największa zmiana kształtu twarzy po urodzinach: ${maxKsztalt.toFixed(3)}`);
-  console.log(`  realne osoby w świecie: ${realnych} (z cechami z danych: ${realneZDanymi}); generowani (III liga↓) z imieniem i nazwiskiem realnej osoby z danymi: ${kolizje}${kolizjePrzyklady.length ? " — " + kolizjePrzyklady.join(", ") : ""}`);
+  console.log(`  realne osoby w świecie: ${realnych} (z cechami z danych: ${realneZDanymi}, bez cech mimo flagi: ${bezCech}); generowani imiennicy realnych osób: ${kolizje} (w tym z cechami w danych: ${kolizjeZCechami})${kolizjePrzyklady.length ? " — " + kolizjePrzyklady.join(", ") : ""}; przecieki cech do generowanych: ${przecieki}`);
   console.log(`  spójność 2D ↔ 3D: ${sprawdzonych2d} sprawdzeń, niespójnych ${niespojne}`);
   if (zmianBezPowodu) blad(`${lg.nazwa}: ${zmianBezPowodu} zmian twarzy bez powodu`);
-  // start świata (swiat.ts/odrealnijKluby) — błąd; osoby dogenerowane w trakcie gry (nowe sezony) — uwaga dla właściciela generatora (hak w raporcie #52)
+  // start świata (odrealnijKluby) i osoby dogenerowane w trakcie gry (bariera w generatorach + osobyGenerowane/straz.odrealnijImiennikow po sezonie) — błąd
   if (kolizjeStart) blad(`${lg.nazwa}: ${kolizjeStart} osób generowanych na starcie z imieniem i nazwiskiem realnej osoby`);
-  else if (kolizje) console.log(`  ⚠ uwaga: ${kolizje} osób dogenerowanych w trakcie gry nosi imię i nazwisko realnej osoby z danymi (twarz dziedziczy jej cechy) — generator nowych osób sezonu bez bariery czyRealnaOsoba`);
+  if (kolizje - kolizjeStart) blad(`${lg.nazwa}: ${kolizje - kolizjeStart} osób dogenerowanych w trakcie gry (kolejne sezony) to imiennicy realnych osób`);
+  if (kolizjeHak) console.log(`  ⚠ uwaga: ${kolizjeHak} rozmówców z generatora rozmów to imiennicy realnych osób — hak: engine/generatorRozmow/osobowosc.ts osobaZKlucza (bariera osobyGenerowane/bariera.imiennikRealnej); twarzy to nie dotyczy (cechy tylko z flagi realna)`);
+  if (bezCech) blad(`${lg.nazwa}: ${bezCech} realnych osób z danymi bez cech (flaga realna nie dotarła)`);
 }
 console.log(bledy ? `\n✗ ${bledy} błędów` : "\n✔ OK — 0 błędów");
 process.exit(bledy ? 1 : 0);

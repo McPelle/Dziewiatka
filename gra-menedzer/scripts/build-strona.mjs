@@ -123,7 +123,7 @@ const html = `<!doctype html>
 <link rel="icon" type="image/png" sizes="512x512" href="./ikona-512.png?v=${wIk}" />
 ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" />`).join("\n")}
 <style id="expo-reset">
-  html, body { height: 100%; background: #06130d; }
+  html, body { height: 100%; background: #06130d; overscroll-behavior: none; } /* iOS/Android: bez „gumki” całego dokumentu — gest zostaje w liście, którą przewija palec */
   body { overflow: hidden; margin: 0; }
   #root { display: flex; height: 100%; flex: 1; } /* pasek „home” iPhone’a: odstęp daje SafeAreaView gry (env(safe-area-inset-bottom)) — tu bez drugiego odjęcia, inaczej 34 px pustego pasa */
   #nowa-wersja { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 99999; display: none;

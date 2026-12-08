@@ -4,7 +4,8 @@ brak dopasowania do zgłoszenia UEFA). Tylko pewne źródła, każde dopasowanie
     których nie łapał schema:name w wikidane.py) → data urodzenia P569 z Wikidanych (SPARQL); osoba musi być piłkarzem
     (P106 = Q937857) — inaczej pomijamy (link do strony ujednoznaczniającej / innej osoby);
  2) bez artykułu: zgłoszenia UEFA (comp.uefa.com) TEGO SAMEGO klubu z poprzednich sezonów (uefa_poprzedni.py) — identyczne
-    imię i nazwisko po normalizacji, jeden kandydat.
+    imię i nazwisko po normalizacji, jeden kandydat;
+ 3) Wikidane: osoba z „zawodnik klubu” (P54) = ten klub i etykietą = imię i nazwisko — jedna osoba, jedna data.
 Wejście: KC_DANE (dane scalone: kluby_scal.json, uefa_zawodnicy.json), GRA (kadry.ts). Wynik: KC_DANE/daty_ur.json
   {"<id klubu>|<imię>|<nazwisko>": {"dataUr": "RRRR-MM-DD", "kraj"?: "...", "zr": "<URL>"}} — stosuje wlacz.py.
 Uczciwy User-Agent, pamięć podręczna, odstępy, Retry-After (wiki.py); bez obchodzenia limitów."""
@@ -59,7 +60,7 @@ for kid, w in KADRY.items():
         if z[2]:
             continue
         g = gr.get(n(f"{z[0]} {z[1]}")) or gr.get(n(z[1]))
-        braki.append((kid, z[0], z[1], (g or {}).get("art"), (k or {}).get("uefaId")))
+        braki.append((kid, z[0], z[1], (g or {}).get("art"), (k or {}).get("uefaId"), (k or {}).get("qid")))
 print("zawodników bez daty urodzenia:", len(braki), "z artykułem:", sum(1 for b in braki if b[3]))
 
 # 1) artykuły → QID (z przekierowaniami)
@@ -123,7 +124,7 @@ for z in UZ:
         uefa_nazw.setdefault((z.get("clubId"), n(nazw)), []).append(z)
 
 wyn = {}
-for kid, imie, nazw, art, uid in braki:
+for kid, imie, nazw, art, uid, _ in braki:
     klucz = f"{kid}|{imie}|{nazw}"
     q = t2q.get(art) if art else None
     o = dane.get(q) if q else None
@@ -138,5 +139,32 @@ for kid, imie, nazw, art, uid in braki:
     if len({z["birthDate"] for z in c}) == 1:
         z = c[0]
         wyn[klucz] = {"dataUr": z["birthDate"], "zr": f"https://comp.uefa.com/v2/players (id {z['id']}, sezon {z.get('_sezonUefa', 2027)})"}
+# 3) bez artykułu en i bez zgłoszenia UEFA: Wikidane — osoba z P54 (zawodnik klubu) = TEN klub, etykieta w dowolnym języku
+#    równa imieniu i nazwisku z kadry (po normalizacji), jedna osoba i jedna data P569 (artykuły w innych Wikipediach)
+reszta = {}
+for kid, imie, nazw, art, uid, qk in braki:
+    if f"{kid}|{imie}|{nazw}" not in wyn and qk and imie:
+        reszta.setdefault(qk, []).append((kid, imie, nazw))
+kl = sorted(reszta)
+for i in range(0, len(kl), 4):
+    z = """SELECT ?k ?p ?l ?dob WHERE { VALUES ?k { %s } ?p wdt:P54 ?k ; wdt:P569 ?dob ; rdfs:label ?l . }""" % " ".join("wd:" + q for q in kl[i:i + 4])
+    try:
+        rs = sparql(z)
+    except Exception as e:  # przekroczony czas zapytania — pomijamy tę paczkę
+        print("  paczka", i, "pominięta:", str(e)[:60], flush=True); continue
+    os_ = {}
+    for r in rs:
+        k_ = r["k"]["value"].rsplit("/", 1)[1]; p_ = r["p"]["value"].rsplit("/", 1)[1]
+        o = os_.setdefault((k_, n(r["l"]["value"])), {})
+        o.setdefault(p_, set()).add(r["dob"]["value"][:10])
+    for qk in kl[i:i + 4]:
+        for kid, imie, nazw in reszta[qk]:
+            o = os_.get((qk, n(imie + nazw))) or os_.get((qk, n(nazw + imie))) or {}
+            if len(o) == 1:
+                p_, d = next(iter(o.items()))
+                if len(d) == 1:
+                    wyn[f"{kid}|{imie}|{nazw}"] = {"dataUr": next(iter(d)), "zr": f"https://www.wikidata.org/wiki/{p_}"}
+    if i % 40 == 0:
+        print("  Wikidane P54:", i, "z", len(kl), "dat", len(wyn), flush=True)
 json.dump(wyn, open(f"{KC}/daty_ur.json", "w"), ensure_ascii=False, indent=1)
 print("uzupełnione daty:", len(wyn), "z", len(braki))

@@ -24,7 +24,7 @@ let n1 = 0;
 for (const o of osoby) {
   const dna = dnaOsoby(o.rola, `${o.nazwa}|${o.ur ?? ""}`);
   const wiek = o.ur ? 2026 - +o.ur.slice(0, 4) : 30;
-  const portret: OsobaTwarzy = { dna, seed: o.nazwa, wiek, kraj: o.kraj, rola: o.rola };
+  const portret: OsobaTwarzy = { dna, seed: o.nazwa, realna: true, wiek, kraj: o.kraj, rola: o.rola };
   zapamietajOsobe(portret);
   const scena = uzupelnijOsobe({ dna, seed: `osoba:${o.nazwa}`, rola: o.rola }); // scena zna tylko DNA i techniczny klucz
   if (JSON.stringify(parametryTwarzy(portret)) !== JSON.stringify(parametryTwarzy(scena))) blad(`${o.nazwa}: inny wygląd w scenie 3D niż na portrecie`);
@@ -37,7 +37,7 @@ let n2 = 0;
 for (const o of osoby.slice(0, 1500)) {
   const c = CECHY_REALNYCH[normNazwy(o.nazwa)];
   const dna = dnaOsoby(o.rola, o.nazwa);
-  const p = [22, 30, 40, 55].map((wiek) => parametryTwarzy({ dna, seed: o.nazwa, wiek, kraj: o.kraj, rola: wiek > 36 ? "trener" : o.rola }));
+  const p = [22, 30, 40, 55].map((wiek) => parametryTwarzy({ dna, seed: o.nazwa, realna: true, wiek, kraj: o.kraj, rola: wiek > 36 ? "trener" : o.rola }));
   if (c.oczy && p.some((x) => JSON.stringify(x.oczy) !== JSON.stringify(p[0].oczy))) blad(`${o.nazwa}: kolor oczu zmienia się z wiekiem`);
   if (c.tatuaze && p.some((x) => x.tatuaze !== c.tatuaze)) blad(`${o.nazwa}: tatuaże znikają`);
   for (let i = 1; i < p.length; i++) if (Math.abs(jas(p[i]) - jas(p[i - 1])) > 0.08) { blad(`${o.nazwa}: skok karnacji z wiekiem ${jas(p[i - 1]).toFixed(2)} → ${jas(p[i]).toFixed(2)}`); break; }
@@ -51,7 +51,7 @@ const grupy = new Map<string, ParametryTwarzy[]>();
 for (const o of osoby) {
   const c = CECHY_REALNYCH[normNazwy(o.nazwa)];
   const k = JSON.stringify({ ...c, bmi: c.bmi != null ? Math.round(c.bmi) : undefined });
-  const l = grupy.get(k) ?? []; l.push(parametryTwarzy({ dna: dnaOsoby(o.rola, o.nazwa), seed: o.nazwa, wiek: 26, kraj: o.kraj, rola: o.rola })); grupy.set(k, l);
+  const l = grupy.get(k) ?? []; l.push(parametryTwarzy({ dna: dnaOsoby(o.rola, o.nazwa), seed: o.nazwa, realna: true, wiek: 26, kraj: o.kraj, rola: o.rola })); grupy.set(k, l);
 }
 let par = 0, klony = 0, sr = 0;
 for (const l of grupy.values()) for (let i = 0; i < l.length && i < 40; i++) for (let j = i + 1; j < l.length && j < 40; j++) { const d = dyst(l[i], l[j]); par++; sr += d; if (d < 0.05) klony++; }
@@ -64,7 +64,7 @@ export function wariantyTwarzy(o: OsobaTwarzy, n: number): ParametryTwarzy[] {
 }
 {
   const przyklad = osoby.find((o) => CECHY_REALNYCH[normNazwy(o.nazwa)].oczy && CECHY_REALNYCH[normNazwy(o.nazwa)].wlosy) ?? osoby[0];
-  const w = wariantyTwarzy({ seed: przyklad.nazwa, wiek: 26, kraj: przyklad.kraj, rola: przyklad.rola }, 12);
+  const w = wariantyTwarzy({ seed: przyklad.nazwa, realna: true, wiek: 26, kraj: przyklad.kraj, rola: przyklad.rola }, 12);
   const stale = (f: (p: ParametryTwarzy) => unknown) => new Set(w.map((p) => JSON.stringify(f(p)))).size === 1;
   const c = CECHY_REALNYCH[normNazwy(przyklad.nazwa)];
   console.log(`4. warianty (12 DNA) osoby z danymi ${JSON.stringify(c)}: oczy stałe ${stale((p) => p.oczy)}, kolor włosów stały ${stale((p) => p.wlosy)}, kształt różny ${!stale((p) => p.morfy.nos_dl)}, fryzura różna ${!stale((p) => p.fryzura3d)}`);

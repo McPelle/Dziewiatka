@@ -9,6 +9,7 @@ import type { Klub, Pozycja, StanGry } from "../types";
 import { gauss01, imieRocznika, miejscowoscBlisko, indeksTalentow, losT, losujKanal, nazwiskoRegionu, pierwszaSzkolka, rozmiarMiejscowosci, wojewodztwoKlubu, type R } from "./pochodzenie";
 import type { DzieckoRocznika, ProfilRozwoju, StanTalentow } from "./typy";
 import { uRocznika } from "./kategorie";
+import { czyRealnaOsoba } from "../osobyGenerowane/realne";
 
 /** Poziom akademii 1–5 (lokalnie — bez importu z sezon.ts). */
 export function poziomAkad(k: Klub): number { return k.akademia ?? Math.max(1, Math.min(5, Math.round(k.renoma * 5) || 1)); }
@@ -60,7 +61,8 @@ export function rocznikKlubu(s: StanGry, k: Klub, rocznik: number): DzieckoRoczn
   }
   // dwóch identycznych imion i nazwisk w jednym roczniku — zmień imię (jak w kadrach seniorów)
   const zaj = new Set<string>();
-  for (const d of out) { let p = 0; while (zaj.has(`${d.imie} ${d.nazwisko}`) && p++ < 8) d.imie = imieRocznika(rocznik, losT(d.x, `imie${p}`)); zaj.add(`${d.imie} ${d.nazwisko}`); }
+  // i nikt z rocznika nie jest imiennikiem prawdziwej osoby z danych gry (junior z akademii dziedziczyłby jej cechy twarzy)
+  for (const d of out) { let p = 0; while ((zaj.has(`${d.imie} ${d.nazwisko}`) || czyRealnaOsoba(d.imie, d.nazwisko)) && p++ < 16) d.imie = imieRocznika(rocznik, losT(d.x, `imie${p}`)); zaj.add(`${d.imie} ${d.nazwisko}`); }
   mapa.set(klucz, out);
   return out;
 }

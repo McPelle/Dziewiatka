@@ -20,7 +20,7 @@ export async function start() {
   await ladujModele();
   const kadra = ((ROSTERY as unknown as Record<string, unknown[][]>)[klub] ?? []) as [string, string, string, string, number, string, string, number, number, number][];
   // najpierw osoby z cechami innymi niż samo BMI (pochodzenie, włosy…), potem reszta
-  const z = kadra.map((w) => ({ w, c: cechyRealne({ seed: w[0] + w[1] }) }))
+  const z = kadra.map((w) => ({ w, c: cechyRealne({ seed: w[0] + w[1], realna: true }) }))
     .sort((a, b) => Object.keys(b.c ?? {}).length - Object.keys(a.c ?? {}).length).slice(0, ile);
   ustawCechyRealne(!przed);
   const W = 1500, H = 420;
@@ -42,7 +42,7 @@ export async function start() {
     const wiek = 2026 - +(data.slice(-4) || 2000);
     const rola = poz === "BR" ? "bramkarz" as const : "zawodnik" as const;
     // jak w grze (zawodnik3d.wyglad3D): skóra, włosy i łysina modelu z tych samych parametrów co portret
-    const twarzOs: OsobaTwarzy = { dna, seed: imie + nazwisko, wiek, kraj: kraj || "Polska", rola };
+    const twarzOs: OsobaTwarzy = { dna, seed: imie + nazwisko, realna: true, wiek, kraj: kraj || "Polska", rola };
     const pt = parametryTwarzy(twarzOs), hex = (c: THREE.Color) => "#" + c.getHexString(THREE.SRGBColorSpace);
     const p = stworzPostac({ budowa, dna, rola, osoba: id, koszulka: "#d71920", dodatek: "#ffffff", spodenki: "#ffffff", getry: "#d71920", nr: 2 + i, seed: i * 17 + 3, model: true,
       twarzOs, skora: hex(kolorSkory3D(pt)), wlosy: hex(kolorWlosow3D(pt)), lysy: lysyModel(pt), styl: [0, 1, 2, 3, 4, 2, 2, 2][pt.fryzura] ?? 0, zarost: pt.zarost >= 2 && pt.zarost <= 4 });

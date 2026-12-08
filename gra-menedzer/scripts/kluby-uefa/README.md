@@ -13,10 +13,12 @@ KE_DANE=$KE KU_DANE=$DX python3 -I dodatkowe.py                     # lista klub
 KE_DANE=$DX python3 -I ../kluby-europejskie/pobierz_kluby.py         # artykuły, potem uefa_poprzedni.py, parsuj, wikidane,
                                                                      # sezony…kity_klas (jak w kluby-europejskie/README)
 KE_DANE=$KB python3 -I uefa_poprzedni.py --wyjscie uefa_poprzednie.json   # zgłoszenia UEFA 2025/26 i 2024/25 (daty ur.)
+KE_DANE=$KC python3 -I uefa_poprzedni.py --sezony 2024,2023 --wyjscie uefa_starsze.json  # tylko do dat ur.
 KE_DANE=$KB KX_DANE=$DX KC_DANE=$KC python3 -I scal.py                # scalenie (uczestnicy mają pierwszeństwo)
-KE_DANE=$KC GRA=<kopia gry> python3 -I ../kluby-europejskie/buduj.py  # przebudowa w KOPII (nie w repo!)
-KC_DANE=$KC python3 -I daty_ur.py                                    # brakujące daty urodzenia (Wikidane P569 / UEFA)
+KE_DANE=$KC GRA=<kopia gry> python3 -I ../kluby-europejskie/buduj.py  # przebudowa w KOPII (nie w repo!); potem osm.py
+KC_DANE=$KC python3 -I daty_ur.py                                    # brakujące daty ur. (Wikidane P569 / UEFA / P54)
 GT=<kopia gry> KC_DANE=$KC python3 -I wlacz.py [--sucho]             # włączenie do repo: nowe kluby + tylko PUSTE pola
+KE_DANE=$KC python3 -I miasta.py                                     # „Stadion, Miasto, Kraj” → nazwa; brak miasta → Wikidane
 KC_DANE=$KC python3 -I stadiony_uefa.py && KC_DANE=$KC python3 -I stadiony_wlacz.py   # obiekt meczów pucharowych wg UEFA
 npx tsx scripts/kluby-uefa/rynek.ts                                  # src/data/kluby-europejskie/rynek.ts (kluby rynku)
 npx tsx scripts/kluby-uefa/tester.ts [--audyt] [--sezony 2 --poziomy E,III,B]

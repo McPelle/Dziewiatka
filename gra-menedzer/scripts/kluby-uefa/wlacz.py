@@ -39,12 +39,12 @@ class Plik:
         self.nowe = []
 
     def ustaw(self, k, v):
-        if k in self.rek:
+        if k in self.rek and self.rek[k][0] >= 0:
             i, _ = self.rek[k]
             self.wiersze[i] = "  " + js(v) + "," if self.lista else f"  {json.dumps(k, ensure_ascii=False)}: {js(v)},"
             self.rek[k] = (i, v)
-        else:
-            self.nowe.append((k, v)); self.rek[k] = (-1, v)
+        else:  # nowy rekord (także ponowne ustawienie nowego) — jeden wpis na klucz
+            self.nowe = [x for x in self.nowe if x[0] != k] + [(k, v)]; self.rek[k] = (-1, v)
 
     def usun(self, k):
         i, _ = self.rek.pop(k)
@@ -84,10 +84,8 @@ for kid, (_, v) in UT.rek.items():
                 a.ustaw(kid, x)
                 if a is O:
                     zm["otoczenie_nowe"] += 1
-for k, (_, v) in HT.rek.items():
-    if H.get(k) is None:
-        H.ustaw(k, v); zm["historia_nowe"] += 1
 
+DU_PRZEB = {}
 # 2) istniejące kluby — puste pola zawodników i brakujące klucze szczegółów
 for kid in istniejace:
     w, wt = K.get(kid), KT.get(kid)
@@ -98,9 +96,11 @@ for kid in istniejace:
             t = po.get((z[0], z[1]))
             if not t:
                 continue
-            for i in (2, 3, 5, 6, 7, 8):
-                if not z[i] and t[i] and not (i == 2):  # data ur. tylko z daty_ur.py (przekluczowanie niżej)
+            for i in (3, 5, 6, 7, 8):
+                if not z[i] and t[i]:
                     z[i] = t[i]; zmiana = True; zm["pola_kadr"] += 1
+            if not z[2] and t[2]:  # data ur. z przebudowy (Wikidane / UEFA) — przez krok 3, bo zmienia klucz kariery
+                DU_PRZEB[f"{kid}|{z[0]}|{z[1]}"] = {"dataUr": t[2]}
         if zmiana:
             K.ustaw(kid, w)
     s, st = S.get(kid), ST.get(kid)
@@ -111,6 +111,7 @@ for kid in istniejace:
 
 # 3) daty urodzenia (daty_ur.py) + przekluczowanie karier i uwag
 DU = json.load(open(os.path.join(KC, "daty_ur.json"))) if KC and os.path.exists(os.path.join(KC, "daty_ur.json")) else {}
+DU = {**DU_PRZEB, **DU}
 for kid in list(K.rek):
     w = K.get(kid); zmiana = False
     for z in w:
@@ -125,10 +126,23 @@ for kid in list(K.rek):
         if s and s.get("uwagiKadry", {}).get(f"{z[1]}|") is not None:
             s["uwagiKadry"][f"{z[1]}|{z[2]}"] = s["uwagiKadry"].pop(f"{z[1]}|"); S.ustaw(kid, s)
         u = U.get(kid)
-        if u is not None and d["zr"] not in u.setdefault("zrodla", []) and len(u["zrodla"]) < 40:
+        if u is not None and d.get("zr") and d["zr"] not in u.setdefault("zrodla", []) and len(u["zrodla"]) < 40:
             u["zrodla"].append(d["zr"]); U.ustaw(kid, u)
     if zmiana:
         K.ustaw(kid, w)
+
+# kariery z przebudowy — tylko dla zawodników, którzy są w kadrach po włączeniu (klucz „klub|nazwisko|data ur.”)
+klucze = {f"{kid}|{z[1]}|{z[2] or ''}" for kid in K.rek for z in K.get(kid)}
+datowane = {}  # „klub|nazwisko|” (przebudowa bez daty) → klucz z datą z daty_ur.py, gdy nazwisko w klubie jednoznaczne
+for kid in K.rek:
+    w = K.get(kid)
+    for z in w:
+        if z[2] and sum(1 for y in w if y[1] == z[1]) == 1:
+            datowane[f"{kid}|{z[1]}|"] = f"{kid}|{z[1]}|{z[2]}"
+for k, (_, v) in HT.rek.items():
+    k2 = k if k in klucze else datowane.get(k)
+    if k2 and H.get(k2) is None:
+        H.ustaw(k2, v); zm["historia_nowe"] += 1
 
 # 4) barwy z kompletu domowego, gdy brak
 for kid in list(U.rek):
@@ -139,7 +153,8 @@ for kid in list(U.rek):
     a = dom["koszulka"].lower()
     b = next((x.lower() for x in (dom.get("kolor2"), dom.get("spodenki"), dom.get("getry")) if x and x.lower() != a), "#ffffff" if a != "#ffffff" else "#000000")
     u["barwy"] = [a, b]
-    zr = "barwy: komplet domowy z infoboksu en.wikipedii (Kit_body / body, shorts)"
+    art = ((S.get(kid) or {}).get("zrodla") or {}).get("dane") or "https://en.wikipedia.org"
+    zr = f"{art} (barwy: komplet domowy z infoboksu — Kit_body / body, shorts)"
     if zr not in u.setdefault("zrodla", []):
         u["zrodla"].append(zr)
     U.ustaw(kid, u); zm["barwy_z_kompletu"] += 1

@@ -7,6 +7,7 @@
 // że kilka % kwoty odstępnego od klubu sprzedającego. Limity z Regulaminu agentów FIFA (FFAR 2023: 3%/6%/10%) są
 // zawieszone (spory sądowe 2023–2024), więc gra przyjmuje „zwyczajowe” widełki zamiast sztywnego limitu.
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
+import { imiennikRealnej } from "../osobyGenerowane/bariera";
 import { AGENCI_REAL, AGENCJE_REAL } from "../../data/agenci";
 import { losStaly } from "./los";
 import type { Osobowosc, ProfilAgenta } from "./typy";
@@ -99,7 +100,7 @@ export function agentZPuli(pula: string, i: number): string {
     const imie = kobieta ? r.wybierz(IMIONA_K) : r.szansa(0.6) ? r.wybierz(IMIONA_STARSZE) : r.wybierz(IMIONA);
     const nazw = r.wybierz(NAZWISKA);
     const n = `${imie} ${kobieta ? zenskie(nazw) : nazw}`;
-    if (!REALNI.has(n)) return n;
+    if (!REALNI.has(n) && !imiennikRealnej(imie, nazw)) return n; // ani prawdziwy agent, ani imiennik prawdziwego piłkarza/trenera
   }
   return `Jan Agentowski ${i}`;
 }

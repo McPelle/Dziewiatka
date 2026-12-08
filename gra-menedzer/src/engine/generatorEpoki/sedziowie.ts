@@ -2,6 +2,7 @@
 // z kursów sędziowskich przychodzą nowi (także kobiety). Realni sędziowie szczebla centralnego z czasem odchodzą —
 // ich miejsca zajmują awansujący z III ligi / niższych lig (generowani). Liczebność każdej klasy zostaje stała.
 import { klasaSedziego, regionSwiata } from "../../data/sedziowie";
+import { imiennikRealnej } from "../osobyGenerowane/bariera";
 import { Los } from "../generatorSwiata/los";
 import { IMIONA } from "../../data/nazwy";
 import { nazwiskoRegionu, nazwiskoZenskie } from "../generatorSwiata/osoby";
@@ -73,7 +74,9 @@ export function sedziowieEpoki(s: StanGry, e: StanEpoki, ziarno: number): Zmiany
         // nowy sędzia po kursie (kandydaci wchodzą do najniższych klas; przy braku — bezpośrednio)
         const plec = los.szansa(0.12) ? "K" : "M";
         const naz = nazwiskoRegionu(los, woj);
-        l.push({ imie: plec === "K" ? los.z(IMIONA_K_MLODE) : los.z(IMIONA), nazwisko: plec === "K" ? nazwiskoZenskie(naz) : naz, klasa: etykieta(p, los), region });
+        let im = plec === "K" ? los.z(IMIONA_K_MLODE) : los.z(IMIONA);
+        for (let p2 = 0; p2 < 12 && imiennikRealnej(im, naz); p2++) im = plec === "K" ? los.z(IMIONA_K_MLODE) : los.z(IMIONA); // nie imiennik prawdziwej osoby
+        l.push({ imie: im, nazwisko: plec === "K" ? nazwiskoZenskie(naz) : naz, klasa: etykieta(p, los), region });
         wynik.nowi++;
         zapiszZmiane(e, { s: s.sezon, r: "sedziaNowy", t: `${pelne(l[l.length - 1])} (${rdzen(klasaSedziego(p, region))})` });
       }

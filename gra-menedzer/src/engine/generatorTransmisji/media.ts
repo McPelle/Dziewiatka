@@ -2,6 +2,7 @@
 // „stream klubowy X”, „profil klubu X”). Komentatorzy są generowani deterministycznie z ziarna (stacja + sezon + mecz),
 // więc ta sama stacja ma stałą ekipę w sezonie, a pary zmieniają się między meczami.
 import { haszDna, losDna } from "../dna";
+import { imiennikRealnej } from "../osobyGenerowane/bariera";
 import { dopKlubu } from "../odmiana";
 import { szczebelPoziomu } from "../obsadaSedziowska";
 import { zpnSciezki } from "../zpn";
@@ -34,8 +35,9 @@ const ROLE_E: Record<CharakterE, string[]> = {
 };
 
 function osoba(r: () => number): { imie: string; nazwisko: string } {
-  const im = IMIONA[Math.floor(r() * IMIONA.length)];
+  let im = IMIONA[Math.floor(r() * IMIONA.length)];
   const nz = NAZWISKA[Math.floor(r() * NAZWISKA.length)];
+  for (let p = 0; p < 12 && imiennikRealnej(im, nz); p++) im = IMIONA[Math.floor(r() * IMIONA.length)]; // nie imiennik prawdziwej osoby
   return { imie: im, nazwisko: nz };
 }
 

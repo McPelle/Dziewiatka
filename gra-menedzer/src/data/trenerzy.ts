@@ -6,6 +6,7 @@ import { losInt, wybierz } from "../engine/losuj";
 import type { Klub, KontraktTyp, StanGry } from "../engine/types";
 import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA } from "./nazwy";
 import { NARODOWOSCI } from "./narodowosci";
+import { bezImiennika, imiennikRealnej } from "../engine/osobyGenerowane/bariera"; // moduł-liść bez importów (bez cyklu z realne.ts)
 
 /** Narodowość realnych trenerów-cudzoziemców (pozostali realni — Polacy). Znajomość polskiego — szacunek gry. */
 const KRAJ_TRENERA: Record<string, { kraj: string; polski: number }> = {
@@ -147,7 +148,8 @@ export function przypiszTrenera(s: StanGry, klub: Klub): void {
   }
   // Wygenerowany szkoleniowiec — wiarygodny, lokalny, z krótką historią.
   // imię i nazwisko unikalne w świecie — DNA trenera wynika z osoby (generatorAkcji/trenerAI: idTrenera), dwaj różni trenerzy nie mogą go dzielić
-  const zajety = (im: string, na: string) => Object.values(s.kluby).some((k) => k.id !== klub.id && k.trenerImie === im && k.trenerNazwisko === na);
+  // … i nigdy imiennik prawdziwej osoby z danych gry (twarz dziedziczyłaby jej cechy) — osobyGenerowane/bariera
+  const zajety = (im: string, na: string) => imiennikRealnej(im, na) || Object.values(s.kluby).some((k) => k.id !== klub.id && k.trenerImie === im && k.trenerNazwisko === na);
   let proba = 0;
   do { klub.trenerImie = wybierz(IMIONA); klub.trenerNazwisko = wybierz(NAZWISKA); } while (zajety(klub.trenerImie, klub.trenerNazwisko) && ++proba < 30);
   delete klub.trenerKraj; delete klub.trenerPolski;
@@ -156,6 +158,7 @@ export function przypiszTrenera(s: StanGry, klub: Klub): void {
     let t = generujObcegoTrenera(klub.poziom, sezon), pr = 0;
     while (Object.values(s.kluby).some((k) => k.id !== klub.id && k.trenerImie === t.imie && k.trenerNazwisko === t.nazwisko) && ++pr < 30) t = generujObcegoTrenera(klub.poziom, sezon);
     klub.trenerImie = t.imie; klub.trenerNazwisko = t.nazwisko; klub.trenerKraj = t.kraj; klub.trenerPolski = t.polski; klub.trenerWiek = t.wiek;
+    klub.trenerReal = false; // wygenerowany (wcześniej zostawała flaga poprzednika — np. po realnym trenerze)
     klub.trenerOd = sezon - losInt(0, 2); klub.trenerHistoria = t.historia; klub.trenerLicencja = licencjaDlaPoziomu(klub.poziom); klub.trenerKontraktDo = sezon + dlugoscKontraktuTrenera(klub.poziom);
     return;
   }
@@ -182,7 +185,8 @@ export function generujObcegoTrenera(poziom: number, sezon: number): { imie: str
   const historia: WpisHistorii[] = [];
   let koniec = sezon;
   for (let i = 0; i < losInt(1, 4); i++) { const d = losInt(1, 3); historia.push({ klub: `${wybierz(PRZYDOMKI)} ${wybierz(n.nazwiska)} (${n.kraj})`, od: koniec - d, do: koniec }); koniec -= d; }
-  return { imie: wybierz(n.imiona), nazwisko: wybierz(n.nazwiska), kraj: n.kraj, polski, wiek: losInt(36, 62), historia };
+  const { imie, nazwisko } = bezImiennika(wybierz(n.imiona), wybierz(n.nazwiska), () => wybierz(n.imiona), () => wybierz(n.nazwiska)); // nie imiennik prawdziwej osoby
+  return { imie, nazwisko, kraj: n.kraj, polski, wiek: losInt(36, 62), historia };
 }
 /** Rynek trenerów: co sezon zgłaszają się szkoleniowcy z zagranicy szukający pracy w Polsce. */
 export function zasilRynekTrenerow(s: StanGry): void {
@@ -247,7 +251,7 @@ export function obsadzWakat(s: StanGry, klub: Klub): void {
     const t = generujObcegoTrenera(klub.poziom, s.sezon);
     imie = t.imie; nazwisko = t.nazwisko; wiek = t.wiek; licencja = licencjaDlaPoziomu(klub.poziom); historia = t.historia; kraj = t.kraj; polski = t.polski;
   } else {
-    imie = wybierz(IMIONA); nazwisko = wybierz(NAZWISKA); wiek = losInt(34, 60);
+    ({ imie, nazwisko } = bezImiennika(wybierz(IMIONA), wybierz(NAZWISKA), () => wybierz(IMIONA), () => wybierz(NAZWISKA))); wiek = losInt(34, 60); // nie imiennik prawdziwej osoby
     licencja = licencjaDlaPoziomu(klub.poziom); historia = generujHistorie(s.sezon, klub.poziom);
   }
   klub.trenerImie = imie;

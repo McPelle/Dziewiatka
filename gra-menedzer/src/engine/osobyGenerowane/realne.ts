@@ -15,6 +15,8 @@ import B_2 from "../../../assets/budowa-realna/ii-liga.json";
 import B_T from "../../../assets/budowa-realna/trenerzy.json";
 import { TRENERZY } from "../../data/trenerzy";
 import { KADROWICZE_REALNI } from "../generatorReprezentacji/kadrowiczeRealne"; // #52: kadry Polski (A, U-21…U-17) — mały moduł danych, bez cykli
+import { ustawBariereRealnych } from "./bariera";
+export { bezImiennika, imiennikRealnej } from "./bariera";
 
 /** Klucz porównania osoby: małe litery, NFC, pojedyncze spacje. */
 export const kluczOsoby = (imie: string | undefined, nazwisko: string | undefined) =>
@@ -64,3 +66,6 @@ export const czyOsobaDanychNizszych = (imie: string | undefined, nazwisko: strin
 
 /** Czy imię i nazwisko należą do prawdziwej osoby z danych gry. */
 export const czyRealnaOsoba = (imie: string | undefined, nazwisko: string | undefined) => realneOsoby().has(kluczOsoby(imie, nazwisko));
+
+// generatory, które nie mogą importować tego indeksu (data/trenerzy.ts), korzystają z bariery (bariera.ts)
+ustawBariereRealnych(czyRealnaOsoba);

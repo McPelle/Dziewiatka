@@ -202,7 +202,7 @@ import { um } from "../../engine/umiejetnosci";
 export function wyglad3D(z?: Zawodnik, ctx: { poziom?: number } = {}): { budowa?: BudowaCiala; skocz?: number;  twarzOs?: OsobaTwarzy; dna?: number; rola?: "zawodnik" | "bramkarz"; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean } {
   if (!z) return {};
   // jedno źródło prawdy: parametry twarzy z DNA (twarzParametry.ts) — te same co portret 3D i twarz modelu (karnacja, włosy, łysienie, zarost)
-  const twarzOs: OsobaTwarzy = { dna: dnaOsoby("zawodnik", z.id, z.dna), seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: z.poz === "BR" ? "bramkarz" : "zawodnik", cechy: z.twarz };
+  const twarzOs: OsobaTwarzy = { dna: dnaOsoby("zawodnik", z.id, z.dna), seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: z.poz === "BR" ? "bramkarz" : "zawodnik", cechy: z.twarz, ...(z.realny ? { realna: true } : {}) }; // cechy realnych tylko dla z.realny
   const p = parametryTwarzy(twarzOs);
   const hex = (c: THREE.Color) => "#" + c.getHexString(THREE.SRGBColorSpace);
   // budowa ciała (wzrost/waga/BMI/somatotyp) — te same liczby co w profilu zawodnika (engine/budowaGra); poziom ligi, gdy scena go zna

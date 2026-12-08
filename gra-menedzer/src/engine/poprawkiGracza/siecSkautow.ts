@@ -12,6 +12,7 @@ import type { FiltrSkauta, MisjaSkauta, StanGry } from "../types";
 import { dzienGryP, intR, rngP, stanPoprawek, wiadomoscP, wybierzR } from "./stan";
 import type { SkautSieci } from "./typy";
 import { imieINazwisko } from "../odmiana";
+import { imiennikRealnej } from "../osobyGenerowane/bariera";
 
 const REGIONY: RegionSkaut[] = ["Moje województwo", "Polska", "Europa Zachodnia", "Europa Środk.-Wsch.", "Ameryka Płd.", "Afryka"];
 const KRAJ_REGIONU: Partial<Record<RegionSkaut, string[]>> = {
@@ -66,8 +67,9 @@ function generujSkauta(s: StanGry, klucz: string, i: number, zajete: Set<number>
   const kraje = KRAJ_REGIONU[region];
   const obcy = !!kraje && r() < 0.45;
   const nar = obcy ? NARODOWOSCI.find((n) => n.kraj === wybierzR(r, kraje!)) : undefined;
-  const imie = nar ? wybierzR(r, nar.imiona) : wybierzR(r, IMIONA);
+  let imie = nar ? wybierzR(r, nar.imiona) : wybierzR(r, IMIONA);
   const nazwisko = nar ? wybierzR(r, nar.nazwiska) : wybierzR(r, NAZWISKA);
+  if (imiennikRealnej(imie, nazwisko)) { const r2 = rngP(s, "skautSieciImie", klucz, i); for (let p = 0; p < 12 && imiennikRealnej(imie, nazwisko); p++) imie = nar ? wybierzR(r2, nar.imiona) : wybierzR(r2, IMIONA); } // nie imiennik prawdziwej osoby (osobny strumień — reszta skauta bez zmian)
   const pulap = Math.max(8, 19 - poziom); // wyżej = lepsi kandydaci
   const at = () => intR(r, Math.max(3, pulap - 9), pulap);
   const oko = at(), nos = at(), kontakty = Math.min(20, at() + (region === "Moje województwo" ? 2 : 0));

@@ -30,7 +30,7 @@ import { aktualizujTypyKontraktow, wartoscKontraktuTrenera } from "../engine/sez
 import { zarejestrujBarwy } from "../engine/wlasnyKlub";
 import { uporzadkujKariery } from "../engine/generatorKarier/sciezka";
 import { losujAgenta, maAgenta, nazwaStadionuMiejskiego, odswiezKarieryRealne } from "../engine/swiat";
-import { odrealnijNizsze } from "../engine/osobyGenerowane";
+import { odrealnijImiennikow, odrealnijNizsze } from "../engine/osobyGenerowane";
 import type { StanGry } from "../engine/types";
 import { migrujEkonomie } from "../engine/generatorFinansow";
 import { migrujZycieKlubu } from "../engine/generatorZyciaKlubu";
@@ -275,6 +275,10 @@ function przygotuj(s: StanGry): StanGry {
   krok("rejestr", () => zasiejRejestr(s)); // historia transferów (stary zapis — ruchy z okna startowego)
   krok("kariery realne", () => odswiezKarieryRealne(s)); // prawdziwe historie zawodników (Ekstraklasa → II liga) także w starych zapisach
   krok("osoby generowane", () => { odrealnijNizsze(s, "migracja"); }); // III liga i niżej: osoby z dawnych danych niższych lig (rostery, trenerzy) → generowane; osób z E–II ligi nie rusza (zastępuje dawny krok „trenerzy”); PRZED „dna”
+  // imiennicy prawdziwych osób dogenerowani w trakcie gry (juniorzy, wolni, regeneracja kadr AI, sztab, trenerzy — przed barierą
+  // w generatorach): inne imię (nazwisko, DNA, statystyki i kariera zostają); cechy twarzy realnych i tak trafiają tylko do osób
+  // oznaczonych jako realne (z.realny / trenerReal — ui/three/twarzParametry.cechyRealne). Klubu gracza nie rusza (edytor).
+  krok("imiennicy realnych", () => { odrealnijImiennikow(s); });
   krok("spójność karier", () => { uporzadkujKariery(s); }); // generatorKarier/sciezka.ts: bez nakładania etapów, wypożyczenia tylko do innych klubów, rezerwy w ramach klubu, jeden otwarty etap
   krok("barwy", () => zarejestrujBarwy(s));          // barwy klubów stworzonych przez gracza
   krok("ekonomia", () => { migrujEkonomie(s); }); // generatorFinansow: realne pensje i budżety (stare zapisy — przeliczenie pensji, kasy, umów); PRZED „kontrakty”

@@ -20,10 +20,10 @@ export async function start() {
     const t = document.createElement("div"); t.style.cssText = "color:#fff;font-weight:bold;margin:8px 0 4px"; t.textContent = klub; document.body.appendChild(t);
     const siatka = document.createElement("div"); siatka.style.cssText = "display:flex;flex-wrap:wrap;gap:4px"; document.body.appendChild(siatka);
     for (const [imie, nazwisko, poz, data, , kraj] of kadra) {
-      ustawCechyRealne(true); const c = cechyRealne({ seed: imie + nazwisko }); ustawCechyRealne(!przed);
+      ustawCechyRealne(true); const c = cechyRealne({ seed: imie + nazwisko, realna: true }); ustawCechyRealne(!przed);
       if (tylkoZDanymi && !c) continue;
       const wiek = 2026 - +(data.slice(-4) || 2000);
-      const url = await portret3dTeraz({ dna: dnaOsoby("zawodnik", `${imie} ${nazwisko}|${data}`), seed: imie + nazwisko, wiek, kraj: kraj || "Polska", rola: poz === "BR" ? "bramkarz" : "zawodnik" });
+      const url = await portret3dTeraz({ dna: dnaOsoby("zawodnik", `${imie} ${nazwisko}|${data}`), seed: imie + nazwisko, realna: true, wiek, kraj: kraj || "Polska", rola: poz === "BR" ? "bramkarz" : "zawodnik" });
       const d = document.createElement("div"); d.style.cssText = `width:${sz}px;text-align:center`;
       const opis = c ? Object.entries(c).map(([k, v]) => k === "bmi" ? `BMI ${v}` : k === "pochodzenie" ? "poch." : k).join(", ") : "—";
       d.innerHTML = `<img src="${url ?? ""}" width="${sz}" height="${sz}" style="border-radius:6px;display:block"><div style="color:#dfe7f1">${nazwisko}</div><div>${wiek} l. · ${opis}</div>`;

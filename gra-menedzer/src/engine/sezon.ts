@@ -53,7 +53,7 @@ import { dopLigi } from "./generatorAwansowSpadkow/tekst";
 import { rozliczAwanseSpozaStrefy, strefaRegulaminowa, wyczyscAwanseSpozaStrefy } from "./generatorAwansowSpadkow/awanseSpozaStrefy";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
-import { odrealnijKluby } from "./osobyGenerowane/straz";
+import { odrealnijImiennikow, odrealnijKluby } from "./osobyGenerowane/straz";
 import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
 import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
 import { rozliczObietnice } from "./rozmowy";
@@ -2273,6 +2273,7 @@ export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   try { nowySezonWlasciwy(s); } finally { for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  try { odrealnijImiennikow(s); } catch { /* siatka: generowani nie są imiennikami prawdziwych osób (osobyGenerowane/straz.ts) */ }
   try { straznikKarier(s); } catch { /* ścieżki klubowe po transferach i naborach lata (generatorKarier/sciezka.ts) */ }
   try { komunikatNaszywek(s); } catch { /* generatorBrandinguLig: „Nowe naszywki ligowe na koszulkach” po awansie/spadku/zmianie sponsora ligi */ }
 }

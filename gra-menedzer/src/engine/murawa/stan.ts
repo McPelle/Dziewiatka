@@ -6,6 +6,7 @@ import type { Klub } from "../types";
 import { PENSJA_GREENKEEPERA, wysokoscSzczebla } from "./dane";
 import { nowaMapa, u } from "./model";
 import type { Greenkeeper, KluczMieszanki, KluczSprzetu, Pomocnik, StanMurawy, WzorKoszeniaGry } from "./typy";
+import { imiennikRealnej } from "../osobyGenerowane/bariera";
 
 const wez = <T>(t: T[], x: number) => t[Math.floor(x * t.length) % t.length];
 
@@ -20,7 +21,8 @@ export function cienTrybun(k: Pick<Klub, "pojemnosc" | "obiekty" | "poziom">): n
 export function nowyGreenkeeper(klubId: string, poziom: number, nr = 0, licznik = 0): Greenkeeper | undefined {
   const z = haszDna(`greenkeeper:${klubId}:${licznik}`);
   if (poziom >= 8 && u(z, 1) < 0.55) return undefined; // klasa B/C: często nikt — trawę kosi prezes albo gmina
-  const imie = wez(IMIONA, u(z, 2)), nazwisko = wez(NAZWISKA, u(z, 3));
+  let imie = wez(IMIONA, u(z, 2)); const nazwisko = wez(NAZWISKA, u(z, 3));
+  for (let p = 0; p < 12 && imiennikRealnej(imie, nazwisko); p++) imie = wez(IMIONA, u(z, 40 + p)); // nie imiennik prawdziwej osoby (osobyGenerowane/bariera)
   const baza = poziom <= 1 ? 14 : poziom <= 2 ? 12 : poziom <= 3 ? 11 : poziom <= 4 ? 9 : poziom <= 6 ? 7 : 5;
   const r = (k: number) => Math.max(1, Math.min(20, Math.round(baza + (u(z, k) - 0.5) * 8)));
   const [pmin, pmax] = PENSJA_GREENKEEPERA[Math.max(0, Math.min(8, poziom - 1))];
@@ -38,7 +40,9 @@ function pomocnicy(klubId: string, poziom: number): Pomocnik[] {
   const ile = poziom <= 1 ? 4 : poziom <= 2 ? 3 : poziom <= 3 ? 2 : poziom <= 4 ? 1 : 0;
   const role = ["operator kosiarki", "pomocnik greenkeepera", "konserwator nawadniania", "pracownik sezonowy"];
   return Array.from({ length: ile }, (_, i) => { const z = haszDna(`pomocnikMurawy:${klubId}:${i}`); const id = `pm:${klubId}:${i}`;
-    return { id, dna: dnaOsoby("sztab", id), imie: wez(IMIONA, u(z, 1)), nazwisko: wez(NAZWISKA, u(z, 2)), wiek: 19 + Math.floor(u(z, 3) * 40), rola: role[i % role.length] }; });
+    let imie = wez(IMIONA, u(z, 1)); const nazwisko = wez(NAZWISKA, u(z, 2));
+    for (let p = 0; p < 12 && imiennikRealnej(imie, nazwisko); p++) imie = wez(IMIONA, u(z, 40 + p)); // nie imiennik prawdziwej osoby
+    return { id, dna: dnaOsoby("sztab", id), imie, nazwisko, wiek: 19 + Math.floor(u(z, 3) * 40), rola: role[i % role.length] }; });
 }
 
 function sprzetSzczebla(poziom: number, z: number): Partial<Record<KluczSprzetu, number>> {

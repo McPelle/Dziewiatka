@@ -29,7 +29,7 @@ export const OBSADA_2026: Record<string, ObsadaKraju> = {
   SWE: { liga: ["Mjällby AIF", "Hammarby IF"] },
   CRO: { liga: ["Dinamo Zagrzeb", "Hajduk Split"], puchar: "Dinamo Zagrzeb" },
   SRB: { liga: ["Crvena zvezda", "Vojvodina Novi Sad"], puchar: "Crvena zvezda" },
-  UKR: { liga: ["Szachtar Donieck"], puchar: "Dynamo Kijów" },
+  UKR: { liga: ["Szachtar Donieck", "ŁNZ Czerkasy", "Polissya Zhytomyr"], puchar: "Dynamo Kijów" }, // ŁNZ i Połissia — LK, II runda el. (zgłoszenia UEFA 2026/27)
   HUN: { liga: ["ETO Györ"], puchar: "Ferencváros" },
   ROU: { liga: ["Universitatea Craiova", "Universitatea Cluj"], puchar: "Universitatea Craiova" },
   SVK: { liga: ["Slovan Bratislava"], puchar: "MSK Zilina" },

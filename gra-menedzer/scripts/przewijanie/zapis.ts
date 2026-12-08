@@ -1,22 +1,37 @@
-// Zapis kariery do audytu przewijania: Górnik Zabrze (Ekstraklasa), środek rundy (rozegrane mecze → karty meczu, tabela, statystyki).
-//   npx tsx scripts/przewijanie/zapis.ts [plik.json] [dni=60]
+// Zapis kariery do audytu przewijania (wstrzykiwany do IndexedDB przez tester.mjs). Długie kariery = dłuższe ekrany
+// (historia, muzeum, kronika, archiwa), krótkie ligi niższe = inne układy — każdy wariant musi się przewijać.
+//   npx tsx scripts/przewijanie/zapis.ts [plik.json] [--poziom ekstraklasa|3liga|klasaB] [--sezony 0] [--dni 60]
+//   ekstraklasa → Górnik Zabrze; 3liga → pierwszy klub III ligi; klasaB → pierwszy klub najniższej ligi ścieżki.
+//   --sezony N: N pełnych sezonów (dalejDzien do końca + nowySezon), potem --dni dni nowego sezonu.
 import "../testy-gry/srodowisko"; // zaślepki natywne — przed silnikiem
 import fs from "node:fs";
 import { ustawZiarno, przywrocLosowosc } from "../testy-gry/srodowisko";
 
+const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
+
 async function main() {
-  const plik = process.argv[2] ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/przewijanie/zapis.json";
-  const dni = Number(process.argv[3] ?? 60);
+  const plik = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/przewijanie/zapis.json";
+  const poziom = arg("--poziom", "ekstraklasa"), sezony = Number(arg("--sezony", "0")), dni = Number(arg("--dni", "60"));
   const { nowaGra } = await import("../../src/engine/swiat");
-  const { rozpocznijKariere } = await import("../../src/engine/sezon");
+  const { rozpocznijKariere, nowySezon } = await import("../../src/engine/sezon");
   const { dalejDzien } = await import("../../src/engine/dzien");
   ustawZiarno(2026);
   const s = nowaGra("Tester Przewijania");
-  const klub = Object.values(s.kluby).find((k) => k.nazwa === "Górnik Zabrze") ?? Object.values(s.kluby).find((k) => k.poziom === 1)!;
+  const kluby = Object.values(s.kluby);
+  const klub = poziom === "3liga" ? kluby.find((k) => k.poziom === 4)!
+    : poziom === "klasaB" ? kluby.filter((k) => k.poziom === Math.max(...kluby.map((x) => x.poziom)))[0]
+    : kluby.find((k) => k.nazwa === "Górnik Zabrze") ?? kluby.find((k) => k.poziom === 1)!;
   rozpocznijKariere(s, klub.id);
+  for (let n = 0; n < sezony; n++) {
+    for (let d = 0; d < 520 && !s.koniecSezonu; d++) dalejDzien(s);
+    if (!s.koniecSezonu) { console.warn(`sezon ${s.sezon} nie skończył się po 520 dniach`); break; }
+    nowySezon(s);
+    console.log(`  sezon zakończony → ${s.sezon}`);
+  }
   for (let i = 0; i < dni && !s.koniecSezonu; i++) dalejDzien(s);
   przywrocLosowosc();
   fs.writeFileSync(plik, JSON.stringify(s));
-  console.log(`${plik}: ${klub.nazwa}, sezon ${s.sezon}, kolejka ${s.kolejka}, ${(fs.statSync(plik).size / 1e6).toFixed(1)} MB`);
+  const k = s.kluby[s.mojKlub];
+  console.log(`${plik}: ${k?.nazwa} (poziom ${k?.poziom}), sezon ${s.sezon}, kolejka ${s.kolejka}, ${(fs.statSync(plik).size / 1e6).toFixed(1)} MB`);
 }
 main();

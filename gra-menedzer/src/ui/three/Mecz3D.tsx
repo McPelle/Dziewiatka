@@ -345,7 +345,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     // stroje jak na ekranie Stroje: projekt kompletu (wzorStroju.malujProjekt — wzór, kołnierz, sponsorzy na miejscach stroju) jako wspólna
     // tekstura drużyny (osobno bramkarz); sponsorzy z sponsorzyStroju (klub gracza — umowy, AI — fikcyjne marki z nazwy klubu)
     // naszywki rozgrywek TEGO meczu i reklamy wg regulaminu (generatorNaszywek / generatorReklamStroju / generatorBrandinguLig):
-    // liga → naszywka ligi klubu, STS PP → logo PP na obu rękawach, UEFA → odznaka + tylko pierś i lewy rękaw
+    // liga → naszywka ligi klubu, STS PP → logo PP na prawym rękawie i STS na śliniaku, UEFA → odznaka + tylko pierś i lewy rękaw
     // + edycja okolicznościowa (jubileusz, derby, 11.11, retro, charytatywna — generatorBrandinguLig/edycje), opaska kapitana
     // wg rozgrywek (osobna tekstura kapitana) i czarne opaski żałobne całej drużyny (pamięć zmarłego kibica — okazje meczu)
     const klDom = s.kluby[m.dom.klubId], klGosc = s.kluby[m.gosc.klubId];

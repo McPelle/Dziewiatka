@@ -8,6 +8,7 @@ import { jezykKraju } from "./jezyki";
 import type { Klub, KontraktTyp, Pracownik, RolaSztabu, StanGry } from "./types";
 import { kosztSieciNaKolejke } from "./poprawkiGracza/siecSkautow";
 import { imieINazwisko } from "./odmiana";
+import { bezImiennika } from "./osobyGenerowane/bariera";
 
 // Lokalne odpowiedniki reguł z swiat.ts (świadomie niezależne — sztab nie importuje swiat, by uniknąć cyklu).
 function noweIdSz(s: StanGry): string { s.licznikId++; return `sz${s.licznikId.toString(36)}`; }
@@ -82,8 +83,10 @@ export function nowyPracownik(s: StanGry, rola: RolaSztabu, poziomKlubu: number,
     const pula = NARODOWOSCI.filter((x) => x.kraj !== "Polska" && (!nisko || ["Ukraina", "Słowacja", "Czechy", "Białoruś"].includes(x.kraj)));
     const n = pula[Math.floor(Math.random() * pula.length)] ?? NARODOWOSCI[0];
     p.imie = wybierz(n.imiona); p.nazwisko = wybierz(n.nazwiska); p.kraj = n.kraj;
+    Object.assign(p, bezImiennika(p.imie, p.nazwisko, () => wybierz(n.imiona), () => wybierz(n.nazwiska))); // nie imiennik prawdziwej osoby
     p.polski = nisko ? losInt(50, 95) : ["Ukraina", "Słowacja", "Czechy", "Białoruś"].includes(n.kraj) ? losInt(25, 85) : losInt(0, 45);
   }
+  else Object.assign(p, bezImiennika(p.imie, p.nazwisko, () => wybierz(IMIONA), () => wybierz(NAZWISKA))); // Polak — nie imiennik prawdziwej osoby
   if (rola === "skaut") p.specjalizacja = wybierz(["młodzież", "seniorzy", "bramkarze", "zagranica", "region"]);
   if (!opts.wolny) {
     p.kontraktTyp = kontraktTyp(poziomKlubu);

@@ -26,7 +26,8 @@ const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 // ——— Postać na zdjęciu ———
 // Portret (Twarz) na kompletnym stroju SVG (StrojSvg: koszulka z numerem, spodenki, getry, ręce i kolana w kolorze skóry).
 // Pierwszy rząd siedzi na ławce (widać strój do kolan, ławka zasłania resztę), sztab w dresach z długimi rękawami.
-function Postac({ seed, cechy, kraj, zdjecie, kit, numer, w, siedzi, dres, pilka, dna, wiek, rola, bramkarz }: {
+function Postac({ seed, cechy, kraj, zdjecie, kit, numer, w, siedzi, dres, pilka, dna, wiek, rola, bramkarz, realna }: {
+  realna?: boolean; // prawdziwa osoba (z.realny) — cechy wyglądu z danych tylko wtedy
   dna?: number; wiek?: number; rola?: "zawodnik" | "trener" | "sztab"; bramkarz?: boolean;
   seed: string; cechy?: TwarzCechy; kraj?: string; zdjecie?: string; kit: Kit; numer?: number; w: number; siedzi: boolean; dres?: boolean; pilka?: boolean;
 }) {
@@ -39,7 +40,7 @@ function Postac({ seed, cechy, kraj, zdjecie, kit, numer, w, siedzi, dres, pilka
   const kitDres: Kit = dres ? { ...kit, spodenki: odcien(kit.baza, -0.1), getry: "#15171d" } : kit;
   const glowaEl = (
       <View style={{ position: "absolute", top: zdjecie ? 0 : top - glowa * 0.84 }}>
-        <Twarz seed={seed} rozmiar={glowa} cechy={cechy} kraj={kraj} zdjecie={zdjecie} jersey={kit.baza} dodatek={kit.dodatek} wzor={dres ? "jednolity" : kit.wzor} dna={dna} wiek={wiek} rola={rola} nastroj={0.6} bezRamki={!zdjecie} />
+        <Twarz seed={seed} rozmiar={glowa} cechy={cechy} kraj={kraj} zdjecie={zdjecie} jersey={kit.baza} dodatek={kit.dodatek} wzor={dres ? "jednolity" : kit.wzor} dna={dna} wiek={wiek} rola={rola} nastroj={0.6} bezRamki={!zdjecie} realna={realna} />
       </View>
   );
   return (
@@ -196,7 +197,7 @@ function ZdjecieDruzyny2D({ s, zdjecie, szerokosc }: { s: StanGry; zdjecie: Zdje
     const ww = w * sk;
     const elementy = [
       ...sztabL.map((p) => ({ k: `l${p.nazwisko}${p.rola}`, el: <Postac rola={p.rola === "trener" ? "trener" : "sztab"} seed={p.rola === "trener" ? p.nazwisko : `${imieINazwisko(p)}`} zdjecie={p.rola === "trener" ? fotoTrenera : undefined} kit={dres} w={ww} siedzi={siedzi} dres /> })),
-      ...osoby.map((o) => ({ k: o.id, el: <Postac seed={o.imie + o.nazwisko} dna={s.zawodnicy[o.id]?.dna ?? dnaOsoby("zawodnik", o.id)} cechy={o.twarz} kraj={o.kraj} zdjecie={fotoGracza(o.id)} kit={o.poz === "BR" ? br : pole} bramkarz={o.poz === "BR"} numer={o.numer} w={ww} siedzi={siedzi} pilka={siedzi && o.kapitan} /> })),
+      ...osoby.map((o) => ({ k: o.id, el: <Postac seed={o.imie + o.nazwisko} realna={!!s.zawodnicy[o.id]?.realny} dna={s.zawodnicy[o.id]?.dna ?? dnaOsoby("zawodnik", o.id)} cechy={o.twarz} kraj={o.kraj} zdjecie={fotoGracza(o.id)} kit={o.poz === "BR" ? br : pole} bramkarz={o.poz === "BR"} numer={o.numer} w={ww} siedzi={siedzi} pilka={siedzi && o.kapitan} /> })),
       ...sztabP.map((p) => ({ k: `p${p.nazwisko}${p.rola}`, el: <Postac rola="sztab" seed={`${imieINazwisko(p)}`} kit={dres} w={ww} siedzi={siedzi} dres /> })),
     ];
     return (

@@ -18,6 +18,7 @@ import { kandydatUefa, kierunekUefa, nadajTozsamoscUefa, oznaczOdejscieUefa, ety
 import { stanRynku } from "./stan";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 import { sufitKupca, wycenaTransferowa } from "../rynekTransferowy/wycena";
+import { bezImiennika } from "../osobyGenerowane/realne";
 
 export const KRAJ_DOP: Record<string, string> = {
   Hiszpania: "Hiszpanii", Anglia: "Anglii", Niemcy: "Niemiec", Włochy: "Włoch", Francja: "Francji", Portugalia: "Portugalii", Holandia: "Holandii",
@@ -183,7 +184,7 @@ export function emigracja(s: StanGry, z: Zawodnik, r: Rng): string | null {
 /** Powrót z emigracji: doświadczony amator wraca do kraju i szuka klubu (trafia na listę wolnych). */
 export function powrotZEmigracji(s: StanGry, poziom: number, r: Rng): Zawodnik {
   const z = nowyZawodnik(s, poziom, r.wybierz(KADRA), { wiek: r.int(24, 33) });
-  if (z.kraj && z.kraj !== "Polska") { z.imie = r.wybierz(IMIONA); z.nazwisko = r.wybierz(NAZWISKA); }
+  if (z.kraj && z.kraj !== "Polska") Object.assign(z, bezImiennika(r.wybierz(IMIONA), r.wybierz(NAZWISKA), () => r.wybierz(IMIONA), () => r.wybierz(NAZWISKA))); // nie imiennik prawdziwej osoby
   delete z.kraj; delete z.agent;
   const [, gdzie, kraj] = r.wybierz(EMIGRACJA);
   z.kariera = [{ klub: `amatorski klub ${gdzie} (${kraj})`, od: s.sezon - r.int(1, 3), do: s.sezon, mecze: r.int(8, 40), gole: z.poz === "NAP" ? r.int(2, 15) : r.int(0, 4) }];

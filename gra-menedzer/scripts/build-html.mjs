@@ -91,7 +91,7 @@ const html = `<!doctype html>
 <title>Dziewiątka — Menedżer Piłkarski</title>
 ${ikonaTagi}
 <style id="expo-reset">
-  html, body { height: 100%; background: #06130d; }
+  html, body { height: 100%; background: #06130d; overscroll-behavior: none; } /* iOS/Android: bez „gumki” całego dokumentu — gest zostaje w liście, którą przewija palec */
   body { overflow: hidden; margin: 0; }
   #root { display: flex; height: 100%; flex: 1; } /* pasek „home” iPhone’a: odstęp daje SafeAreaView gry (env(safe-area-inset-bottom)) — tu bez drugiego odjęcia, inaczej 34 px pustego pasa */
 </style>

@@ -24,10 +24,12 @@ export function silaSezonu(k: KlubEuropejski, rok: number): number {
   if (rok === 2026) return k.sila;
   return Math.round((k.sila + normalny(rng("sila", k.id, rok)) * 2) * 10) / 10;
 }
+/** Kluby z rankingu UEFA, które już nie istnieją (punkty w rankingu zostają, ale do pucharów nie wejdą): SC Dnipro-1 — rozwiązany w 2024 (licencja cofnięta). */
+const ROZWIAZANE = new Set(["UKR-sc-dnipro-1"]);
 /** Symulowana tabela ligi zagranicznej (kolejność) i zdobywca pucharu. */
 function tabelaZagraniczna(kod: string, rok: number): { tabela: KlubEuropejski[]; puchar?: KlubEuropejski } {
   const r = rng("liga", kod, rok);
-  const kl = klubyKraju(kod).map((k) => ({ k, w: silaSezonu(k, rok) + normalny(r) * 4 })).sort((a, b) => b.w - a.w).map((x) => x.k);
+  const kl = klubyKraju(kod).filter((k) => !ROZWIAZANE.has(k.id)).map((k) => ({ k, w: silaSezonu(k, rok) + normalny(r) * 4 })).sort((a, b) => b.w - a.w).map((x) => x.k);
   const kand = kl.slice(0, 8); let suma = 0; const wagi = kand.map((k) => (suma += Math.exp(k.sila / 7)));
   const x = r() * suma; const puchar = kand[wagi.findIndex((w) => w >= x)] ?? kand[0];
   return { tabela: kl, puchar };

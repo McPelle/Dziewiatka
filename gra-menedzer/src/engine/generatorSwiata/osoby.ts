@@ -2,7 +2,8 @@
 // unikalne DNA wyglądu (engine/dna.ts) — więc twarz legendy jest zawsze ta sama na każdym ekranie.
 import { NAZWISKA, NAZWISKA_GORALSKIE, NAZWISKA_KASZUBSKIE, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE } from "../../data/nazwy";
 import { haszDna } from "../dna";
-import type { Los } from "./los";
+import { Los } from "./los";
+import { bezImiennika, imiennikRealnej } from "../osobyGenerowane/bariera";
 import { IMIONA_K_MLODE, IMIONA_K_STARE, IMIONA_M_MLODE, IMIONA_M_SLASK, IMIONA_M_SREDNIE, IMIONA_M_STARE, ZDROBNIENIA } from "./slowniki";
 
 export interface OsobaSwiata {
@@ -41,8 +42,13 @@ export function noweImie(los: Los, plec: "M" | "K", rokUr: number, woj?: string)
 
 export function nowaOsoba(los: Los, id: string, o: { rokUr: number; plec?: "M" | "K"; woj?: string; miasto?: string; nazwisko?: string }): OsobaSwiata {
   const plec = o.plec ?? "M";
-  const imie = noweImie(los, plec, o.rokUr, o.woj);
-  const nazw = o.nazwisko ?? nazwiskoRegionu(los, o.woj, o.miasto);
+  let imie = noweImie(los, plec, o.rokUr, o.woj);
+  let nazw = o.nazwisko ?? nazwiskoRegionu(los, o.woj, o.miasto);
+  // nie imiennik prawdziwej osoby z danych gry (sztab, sędziowie, działacze…): osobny strumień z id — bez kolizji los się nie zmienia
+  if (imiennikRealnej(imie, nazw)) {
+    const l2 = new Los(`${id}#realny`);
+    ({ imie, nazwisko: nazw } = bezImiennika(imie, nazw, () => noweImie(l2, plec, o.rokUr, o.woj), o.nazwisko ? undefined : () => nazwiskoRegionu(l2, o.woj, o.miasto)));
+  }
   const zdr = ZDROBNIENIA[imie];
   return {
     id, imie, nazwisko: plec === "K" ? nazwiskoZenskie(nazw) : nazw, plec, rokUr: o.rokUr,

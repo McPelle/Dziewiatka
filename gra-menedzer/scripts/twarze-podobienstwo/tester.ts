@@ -45,7 +45,7 @@ const t0 = performance.now();
 for (const o of osoby) {
   const k = normNazwy(o.nazwa); const c = CECHY_REALNYCH[k];
   const wiek = o.ur ? 2026 - +o.ur.slice(0, 4) : 30;
-  const os: OsobaTwarzy = { seed: o.nazwa, wiek, kraj: o.kraj, rola: o.rola };
+  const os: OsobaTwarzy = { seed: o.nazwa, realna: true, wiek, kraj: o.kraj, rola: o.rola };
   ustawCechyRealne(true); const p1 = parametryTwarzy(os); const k1 = kluczPortretu(os);
   ustawCechyRealne(false); const p0 = parametryTwarzy(os); const k0 = kluczPortretu(os);
   ustawCechyRealne(true);
@@ -78,7 +78,7 @@ if (zPoch.length) {
   const sr = (l: number[]) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
   const jas = (p: { skora: number[] }) => p.skora[0] * 0.3 + p.skora[1] * 0.55 + p.skora[2] * 0.15;
   const przed: number[] = [], po: number[] = [];
-  for (const o of zPoch) { const os = { seed: o.nazwa, kraj: o.kraj, rola: o.rola } as OsobaTwarzy; po.push(jas(parametryTwarzy(os))); ustawCechyRealne(false); przed.push(jas(parametryTwarzy(os))); ustawCechyRealne(true); }
+  for (const o of zPoch) { const os = { seed: o.nazwa, realna: true, kraj: o.kraj, rola: o.rola } as OsobaTwarzy; po.push(jas(parametryTwarzy(os))); ustawCechyRealne(false); przed.push(jas(parametryTwarzy(os))); ustawCechyRealne(true); }
   console.log(`  pochodzenie: ${zPoch.length} osób, śr. jasność skóry ${sr(przed).toFixed(3)} → ${sr(po).toFixed(3)} (rozkład mieszany)`);
 }
 

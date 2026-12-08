@@ -33,6 +33,7 @@ async function audyt() {
   const W: Wiersz[] = [];
   for (const k of p.baza) {
     if (zaw.has(k.kraj)) continue; // Rosja — zawieszona przez UEFA, kluby nie zagrają
+    if (k.id === "UKR-sc-dnipro-1") continue; // rozwiązany w 2024 — w pucharach nie zagra (obsada.ts: ROZWIAZANE)
     const kd = p.kadry[k.id] ?? [];
     const b: string[] = [];
     if (!k.miasto) b.push("miasto");
@@ -54,7 +55,8 @@ async function audyt() {
     const licz: Record<string, number> = {};
     for (const w of g) for (const x of w.braki) { const k = x.replace(/ (×)?\d+$/, ""); licz[k] = (licz[k] ?? 0) + 1; }
     const z = g.reduce((a, w) => a + w.zaw, 0), zw = g.reduce((a, w) => a + w.zawBezWieku, 0);
-    console.log(`\n${tytul}: ${g.length} klubów — KOMPLETNYCH ${proc(kompl.length, g.length)}`);
+    const prawie = g.filter((w) => w.braki.length && w.braki.every((x) => x.startsWith("wiek")) && w.zawBezWieku <= 3).length;
+    console.log(`\n${tytul}: ${g.length} klubów — KOMPLETNYCH ${proc(kompl.length, g.length)} · bez wieku tylko 1–3 zawodników (reszta kompletna) ${prawie}`);
     console.log(`  zawodników ${z} · z wiekiem ${proc(z - zw, z)} · znani z jednego imienia (np. „Vinícius Júnior”, „Pedri”) ${g.reduce((a, w) => a + w.mono, 0)}`);
     console.log(`  braki (klubów): ${Object.entries(licz).sort((a, b) => b[1] - a[1]).map(([a, b]) => `${a} ${b}`).join(" · ") || "—"}`);
     if (LISTA) for (const w of g.filter((x) => x.braki.length)) console.log(`   – ${w.nazwa} [${w.id}]: ${w.braki.join(", ")}`);
@@ -80,6 +82,7 @@ async function kariera(poziomKod: string) {
   const { KLUBY_RYNKU_UEFA } = await import("../../src/data/kluby-europejskie/rynek");
   const { stanKlubowUefa, idOsobyUefa, daneRynkuUefaGotowe } = await import("../../src/engine/klubyUefa/rynek");
   const { przyjmijPropozycjeZagr } = await import("../../src/engine/klubyUefa/propozycje");
+  const { zwolnijZawodnika } = await import("../../src/engine/sezon");
   const { wczytajKlubEuro } = await import("../../src/engine/klubyEuropejskieRealne");
   const { dnaOsoby } = await import("../../src/engine/dna");
   const { stanRynku } = await import("../../src/engine/generatorRynku/stan");
@@ -102,6 +105,7 @@ async function kariera(poziomKod: string) {
   const uczestnicySezonow: { rok: number; obcy: number; zKadra: number; braki: string[] }[] = [];
   const goscieSprawdzeni = new Set<string>(); let gosciRealni = 0, gosciWszyscy = 0, gosciZWiekiem = 0, gosciZWiekiemDane = 0;
   const odeszliSprawdz: string[] = [];
+  const bledyPodpisu: string[] = [];
   for (let sez = 0; sez < SEZONY; sez++) {
     let dni = 0;
     while (!s.koniecSezonu && dni < 520) {
@@ -114,8 +118,14 @@ async function kariera(poziomKod: string) {
       for (const p of st.prop) if (!widzianeProp.has(p.id)) { widzianeProp.add(p.id); propozycji++; }
       const p0 = st.prop[0];
       if (p0 && oknoOtwarte(s) && podpisanych < 2 && s.kluby[s.mojKlub].kasa >= p0.kw) {
+        const moj = s.kluby[s.mojKlub];
+        if (moj.zawodnicy.length >= 26) { // jak gracz: zwalnia najsłabszego, żeby zrobić miejsce
+          const naj = [...moj.zawodnicy].map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => a.umiej - b.umiej)[0];
+          if (naj) zwolnijZawodnika(s, naj.id);
+        }
         const zid = p0.z.id; const b = przyjmijPropozycjeZagr(s, p0.id);
-        if (!b) {
+        if (b) { if (!bledyPodpisu.includes(b)) bledyPodpisu.push(b); }
+        else {
           podpisanych++;
           const z = s.zawodnicy[zid]; const w = (KADRY[p0.klubId] ?? []).find((x) => x[1] === z?.nazwisko && x[0] === z?.imie);
           sprawdz(!!z && z.klubId === s.mojKlub && !!w, `propozycja podpisana: ${z?.imie} ${z?.nazwisko} z ${p0.klub} (${p0.kraj}) → ${s.kluby[s.mojKlub].nazwa}`);
@@ -172,9 +182,9 @@ async function kariera(poziomKod: string) {
   const r = stanRynku(s).zagr;
   const wyjazdy = r.filter((x) => x.t === "wyjazd"), przyjazdy = r.filter((x) => x.t === "przyjazd");
   const wyjUefa = wyjazdy.filter((x) => nazwyRynku.has(x.do)), przUefa = przyjazdy.filter((x) => nazwyRynku.has(x.od));
-  console.log(`  rynek: wyjazdy ${wyjazdy.length} (do klubów LM/LE/LK z danymi ${wyjUefa.length}), przyjazdy ${przyjazdy.length} (prawdziwi zawodnicy klubów LM/LE/LK ${przUefa.length}), propozycje dla gracza ${propozycji}, podpisane ${podpisanych}; dane rynku wczytane: ${daneRynkuUefaGotowe()}`);
+  console.log(`  rynek: wyjazdy ${wyjazdy.length} (do klubów LM/LE/LK z danymi ${wyjUefa.length}), przyjazdy ${przyjazdy.length} (prawdziwi zawodnicy klubów LM/LE/LK ${przUefa.length}), propozycje dla gracza ${propozycji}, podpisane ${podpisanych}${bledyPodpisu.length ? ` (odmowy: ${bledyPodpisu.slice(0, 3).join(" | ")})` : ""}; dane rynku wczytane: ${daneRynkuUefaGotowe()}`);
   for (const x of [...wyjUefa.slice(-3), ...przUefa.slice(-3)]) console.log(`    · ${x.n}: ${x.od} → ${x.do}${x.kw ? ` (${x.kw.toLocaleString("pl-PL")} zł)` : ""}`);
-  const zlyHerb = [...wyjUefa.map((x) => x.do), ...przUefa.map((x) => x.od)].filter((n) => { const h = herbDlaNazwy(s, n); return !(h.typ === "plik" && h.klucz.startsWith("obcy-")); });
+  const zlyHerb = [...wyjUefa.map((x) => x.do), ...przUefa.map((x) => x.od)].filter((n) => { const h = herbDlaNazwy(s, n); return !((h.typ === "plik" && h.klucz.startsWith("obcy-")) || (h.typ === "klub" && /^obcy-/.test((h.klub as { herb?: string }).herb ?? ""))); }); // klub-gość pucharów w świecie gry ma własny oryginalny herb
   sprawdz(zlyHerb.length === 0, "herby klubów w rejestrze transferów — oryginalne", zlyHerb.slice(0, 5));
   const realniWSwiecie = Object.values(s.zawodnicy).filter((z) => z.realny && z.klubId && s.kluby[z.klubId] && !(s.kluby[z.klubId] as { goscUefa?: number }).goscUefa && z.kariera.some((k) => KLUBY_RYNKU_UEFA.some((x) => x[1] === k.klub)));
   const zaNisko = realniWSwiecie.filter((z) => (s.kluby[z.klubId!].poziom ?? 9) > 4 && przUefa.some((p) => p.z === z.id));
@@ -184,11 +194,11 @@ async function kariera(poziomKod: string) {
 }
 
 (async () => {
-  const t0 = Date.now();
+  const t0 = performance.now(); // Date bywa podmieniany przez symulację
   const a = await audyt();
   if (!TYLKO_AUDYT) for (const p of POZIOMY) await kariera(p.trim());
   console.log(`\n═══ PODSUMOWANIE ═══\nkompletne kluby: uczestnicy 2026/27 ${a.a.kompl}/${a.a.n}, pozostałe z rankingu ${a.b.kompl}/${a.b.n}, razem ${a.c.kompl}/${a.c.n}`);
   for (const u of uwagi) console.log(`  ⚠ ${u}`);
-  console.log(bledy ? `✗ błędów: ${bledy}` : "✓ bez błędów", `(${Math.round((Date.now() - t0) / 1000)} s)`);
+  console.log(bledy ? `✗ błędów: ${bledy}` : "✓ bez błędów", `(${Math.round((performance.now() - t0) / 1000)} s)`);
   process.exit(bledy ? 1 : 0);
 })();

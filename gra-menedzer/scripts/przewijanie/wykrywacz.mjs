@@ -91,6 +91,17 @@ export function wykryj(opc) {
     const rodzic = e.parentElement; if (!ucieteRzedy.has(rodzic)) ucieteRzedy.set(rodzic, []); ucieteRzedy.get(rodzic).push(opis(e));
   }
   for (const [, el] of ucieteRzedy) problemy.push({ rodzaj: "ucięty rząd", ile: el.length, przyklady: el.slice(0, 3) });
+  // 5. pułapki palca: duży element z touch-action none / pan-x wewnątrz przewijanej w pionie treści — palec, który na nim
+  //    wyląduje, nie przewinie ekranu (na iPhonie mapa/scena zasłaniająca pół ekranu = „nie da się przewinąć”)
+  for (const e of warstwa.querySelectorAll("div,canvas")) {
+    const ta = getComputedStyle(e).touchAction; if (!(ta === "none" || ta === "pan-x" || ta === "pinch-zoom")) continue;
+    if (e.parentElement && getComputedStyle(e.parentElement).touchAction === ta) continue; // tylko najwyższy element pułapki
+    const anc = przodkowieY(e); if (!anc.length) continue;
+    const r = e.getBoundingClientRect(), ra = anc[0].getBoundingClientRect();
+    const widoczna = Math.min(ra.bottom, granica) - Math.max(ra.top, 0);
+    if (r.width < W * 0.6 || r.height < widoczna * 0.45 || !widoczny(e)) continue;
+    problemy.push({ rodzaj: "pułapka dotyku", przyklady: [`${e.tagName} ${Math.round(r.width)}×${Math.round(r.height)} touch-action:${ta}`, opis(e).slice(0, 40)] });
+  }
   // znacznik ostatniego elementu i punkt gestu (środek widocznej części najbardziej zewnętrznego przewijanego przodka)
   document.querySelectorAll("[data-prz-ostatni]").forEach((e) => e.removeAttribute("data-prz-ostatni"));
   document.querySelectorAll("[data-prz-przodek]").forEach((e) => e.removeAttribute("data-prz-przodek"));

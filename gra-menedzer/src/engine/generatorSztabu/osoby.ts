@@ -15,6 +15,7 @@ import type { Klub, Pracownik, StanGry } from "../types";
 import { odm } from "../losuj";
 import { DEF } from "./role";
 import type { CzlonekSztabu, FormaUmowy, RolaPersonelu, Smaczek } from "./typy";
+import { bezImiennika } from "../osobyGenerowane/bariera";
 
 const cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
@@ -165,7 +166,7 @@ export function nowyCzlonek(s: StanGry, ctx: KontekstKlubu, rola: RolaPersonelu,
   if (los.szansa(obcy)) {
     const pula = NARODOWOSCI.filter((x) => x.kraj !== "Polska" && (ctx.poziom <= 3 || ["Ukraina", "Słowacja", "Czechy", "Litwa"].includes(x.kraj)));
     const n = los.wazone(pula, (x) => x.waga);
-    if (n && plec === "M") { os = { ...os, imie: los.z(n.imiona), nazwisko: los.z(n.nazwiska) }; kraj = n.kraj; polski = ["Ukraina", "Słowacja", "Czechy", "Białoruś"].includes(n.kraj) ? los.int(40, 90) : los.int(10, 70); }
+    if (n && plec === "M") { os = { ...os, ...bezImiennika(los.z(n.imiona), los.z(n.nazwiska), () => los.z(n.imiona), () => los.z(n.nazwiska)) }; /* nie imiennik prawdziwej osoby */ kraj = n.kraj; polski = ["Ukraina", "Słowacja", "Czechy", "Białoruś"].includes(n.kraj) ? los.int(40, 90) : los.int(10, 70); }
   }
   const forma = o.forma ?? (ctx.poziom <= 2 ? "kontrakt" : ctx.poziom <= 4 ? "zlecenie" : "spolecznie");
   const od = o.od ?? s.sezon - los.int(0, Math.min(rola === "kierownik" ? 34 : 12, Math.max(0, wiek - 22)));

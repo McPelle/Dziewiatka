@@ -10,7 +10,7 @@ import { odrealnijKluby, type RaportOdrealnienia, type TrybOdrealnienia } from "
 
 export { POZIOM_REALNYCH, klubGenerowany, wiekWgKlasy, nowaTozsamosc } from "./osoby";
 export { czyRealnaOsoba, czyOsobaDanychNizszych, realneOsoby, realneWyzsze, kluczOsoby } from "./realne";
-export { odrealnijKluby } from "./straz";
+export { odrealnijKluby, odrealnijImiennikow } from "./straz";
 export type { RaportOdrealnienia, TrybOdrealnienia } from "./straz";
 
 /** Pilnuje zasady danych w klubach III ligi i niżej (patrz nagłówek). */
