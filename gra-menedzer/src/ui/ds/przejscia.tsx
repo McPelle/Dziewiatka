@@ -165,12 +165,33 @@ export function PrzejscieZakladki({ klucz, kierunek = 1, akcent, akcent2, childr
     } catch { /* ozdoba */ }
   }, [klucz]);
   const sw = useRef(onSwipe); sw.current = onSwipe;
+  // gest zmiany zakładki NIE przechwytuje palca, który zaczął na elemencie przewijanym w poziomie (rzędy chipów, karuzele),
+  // na suwaku/polu albo na płótnie (sceny 3D, boisko) — tam ruch w bok należy do treści (iOS: inaczej rząd chipów „stoi”)
+  const zewn = useRef<ComponentRef<typeof View> | null>(null);
+  const tresciBok = useRef(false);
+  useEffect(() => {
+    const el = zewn.current as unknown as HTMLElement | null;
+    if (!WEB || !el?.addEventListener) return;
+    const start = (e: Event) => {
+      let x = e.target as HTMLElement | null, wynik = false;
+      for (; x && x !== el; x = x.parentElement) {
+        const t = x.tagName;
+        if (t === "INPUT" || t === "TEXTAREA" || t === "CANVAS" || t === "SELECT") { wynik = true; break; }
+        if (x.scrollWidth > x.clientWidth + 1) { const o = getComputedStyle(x).overflowX; if (o === "auto" || o === "scroll") { wynik = true; break; } }
+      }
+      tresciBok.current = wynik;
+    };
+    el.addEventListener("touchstart", start, { capture: true, passive: true });
+    el.addEventListener("pointerdown", start, { capture: true, passive: true });
+    return () => { el.removeEventListener("touchstart", start, { capture: true }); el.removeEventListener("pointerdown", start, { capture: true }); };
+  }, []);
   const pan = useRef(PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 30 && Math.abs(g.dx) > Math.abs(g.dy) * 2.5,
+    onMoveShouldSetPanResponder: (_, g) => !tresciBok.current && Math.abs(g.dx) > 30 && Math.abs(g.dx) > Math.abs(g.dy) * 2.5,
+    onPanResponderTerminationRequest: () => true,
     onPanResponderRelease: (_, g) => { if (Math.abs(g.dx) > 90 && Math.abs(g.vx) > 0.25) sw.current?.(g.dx < 0 ? 1 : -1); },
   })).current;
   return (
-    <View style={{ flex: 1, overflow: "hidden" }} {...pan.panHandlers}>
+    <View ref={zewn} style={{ flex: 1, overflow: "hidden" }} {...pan.panHandlers}>
       <View ref={tresc} style={{ flex: 1 }}>{children}</View>
       {WEB ? createElement("div", {
         ref: belka, "aria-hidden": true,
