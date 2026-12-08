@@ -144,7 +144,8 @@ function monitor() {
   };
   const pomiar = async (opis) => {
     try { await cdp.send("HeapProfiler.collectGarbage"); } catch (e) { /* */ }
-    const m = await strona.evaluate(() => (window.__dzMon ? window.__dzMon.migawka() : null)).catch(() => null);
+    const m = await strona.evaluate(() => { try { return window.__dzMon ? window.__dzMon.migawka() : { blad: "brak monitora" }; } catch (e) { return { blad: String(e && e.stack || e).slice(0, 300) }; } }).catch((e) => ({ blad: String(e.message).slice(0, 200) }));
+    if (m && m.blad) console.log("  (monitor: " + m.blad + ")");
     const metr = await cdp.send("Performance.getMetrics").catch(() => ({ metrics: [] }));
     const g = (n) => (metr.metrics.find((x) => x.name === n) || {}).value || 0;
     const r = rssMB();
