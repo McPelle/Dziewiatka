@@ -127,7 +127,7 @@ export function awanseSpadkiJun(s: StanGry): void {
       if (!wygrana) { if (dol && liga.poziom < maxP) { const k = s.kluby[dol.klubId]; if (k) k.juniorPoziom = Math.min(maxP, (k.juniorPoziom ?? liga.poziom) + 1); } continue; }
     }
     if (gora && liga.poziom > 1) {
-      const k = s.kluby[gora.klubId]; if (k) { k.juniorPoziom = Math.max(1, (k.juniorPoziom ?? liga.poziom) - 1); if (gora.klubId === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎉 Wasi juniorzy wygrali ${liga.nazwa} — AWANS do wyższej ligi juniorskiej!` }); }
+      const k = s.kluby[gora.klubId]; if (k) { k.juniorPoziom = Math.max(1, (k.juniorPoziom ?? liga.poziom) - 1); if (gora.klubId === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎉 Wasi juniorzy wygrali rozgrywki „${liga.nazwa}” — AWANS do wyższej ligi juniorskiej!` }); }
     }
     if (dol && liga.poziom < maxP) {
       const k = s.kluby[dol.klubId]; if (k) { k.juniorPoziom = Math.min(maxP, (k.juniorPoziom ?? liga.poziom) + 1); if (dol.klubId === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⬇ Wasi juniorzy zajęli ostatnie miejsce ${wLidze(liga.nazwa)} — SPADEK do niższej ligi juniorskiej.` }); }

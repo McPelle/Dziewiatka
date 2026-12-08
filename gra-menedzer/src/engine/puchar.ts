@@ -600,7 +600,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
 
   // awans
   const ostatnia = p.runda >= nazwyFazy.length - 1;
-  wiadomosc(s, `Puchar: ${wynikTekst} ${zKlubem(rywalNazwa)} — awans z rundy „${nazwa}”!`);
+  wiadomosc(s, (ostatnia || /^Finał/.test(nazwa)) ? `Puchar: ${wynikTekst} ${zKlubem(rywalNazwa)} — wygrany finał („${nazwa}”)!` : `Puchar: ${wynikTekst} ${zKlubem(rywalNazwa)} — awans z rundy „${nazwa}”!`);
   if (finalPodokregu(s, p)) { const pp = premiePodokregu(s); const t = trofeumPucharu(s, "podokreg", s.mojKlub, rywalId); if (pp?.zwyciezca) s.kluby[s.mojKlub].kasa += pp.zwyciezca; wiadomosc(s, `🏆 ${t?.nazwa ?? "Puchar Polski na szczeblu podokręgu"} — zdobyty!${pp?.zwyciezca ? ` Nagroda ${zl(pp.zwyciezca)}.` : ""} Teraz etap wojewódzki.`); }
   s.zarzad = Math.min(100, s.zarzad + (p.faza === "glowny" ? 4 : 2));
 
