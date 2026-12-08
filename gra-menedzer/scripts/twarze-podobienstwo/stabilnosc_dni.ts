@@ -125,21 +125,22 @@ for (const sw of SWIATY) {
         if (!c.id && realniZ.has(c.osoba.seed)) { c.realny = true; c.osoba.realna = true; }
         if (c.id) { const a = dnaId.get(c.id); if (a != null && a !== c.osoba.dna) blad(`${lg.nazwa}: ${c.osoba.seed} (id ${c.id}) zmienił DNA w dniu ${d}`); dnaId.set(c.id, c.osoba.dna!); }
         const { p, h } = odcisk(c.osoba);
+        const wiekEf = c.osoba.wiek ?? Math.floor(p.wiek); // wpis bez wieku (historia, kadry) — wiek z rejestru DNA (ta sama osoba się starzeje)
         const st = stan.get(c.klucz);
         if (st) {
           porownan++;
-          if (st.wiek === c.osoba.wiek && st.rola === c.osoba.rola && st.kraj === c.osoba.kraj) {
+          if (st.wiek === wiekEf && st.rola === c.osoba.rola && st.kraj === c.osoba.kraj) {
             if (st.h !== h) { zmianBezPowodu++; if (zmianBezPowodu <= 5) { const rozne = Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])); blad(`${lg.nazwa}: ${c.osoba.seed} — inna twarz w dniu ${d} bez zmiany wieku/roli/kraju (${rozne.slice(0, 4).join(", ") || "klucz portretu"}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""})`); } }
-          } else if (st.wiek !== c.osoba.wiek) {
+          } else if (st.wiek !== wiekEf) {
             urodzin++;
             const dk = Math.max(...KSZTALT.map((m) => Math.abs((st.p.morfy[m] ?? 0) - (p.morfy[m] ?? 0))));
             maxKsztalt = Math.max(maxKsztalt, dk);
             // zmiana kraju (np. zmiana obywatelstwa/federacji) albo roli w tym samym dniu to uzasadniona zmiana karnacji i rysów — nie „skok”
-            if (dk > 0.25 && Math.abs((c.osoba.wiek ?? 0) - (st.wiek ?? 0)) <= 1 && st.kraj === c.osoba.kraj && st.rola === c.osoba.rola) blad(`${lg.nazwa}: ${c.osoba.seed} — skok kształtu twarzy ${dk.toFixed(2)} po urodzinach (${st.wiek}→${c.osoba.wiek}, ${st.kraj}/${st.rola}→${c.osoba.kraj}/${c.osoba.rola}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""}; ${Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])).slice(0, 6).join(", ")})`);
+            if (dk > 0.25 && Math.abs(wiekEf - (st.wiek ?? 0)) <= 1 && st.kraj === c.osoba.kraj && st.rola === c.osoba.rola) blad(`${lg.nazwa}: ${c.osoba.seed} — skok kształtu twarzy ${dk.toFixed(2)} po urodzinach (${st.wiek}→${c.osoba.wiek}, ${st.kraj}/${st.rola}→${c.osoba.kraj}/${c.osoba.rola}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""}; ${Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])).slice(0, 6).join(", ")})`);
           }
         }
         if (c.realny) realneKlucze.add(c.klucz);
-        stan.set(c.klucz, { wiek: c.osoba.wiek, rola: c.osoba.rola, kraj: c.osoba.kraj, h, p });
+        stan.set(c.klucz, { wiek: wiekEf, rola: c.osoba.rola, kraj: c.osoba.kraj, h, p });
         // osoby generowane nie mogą być imiennikami realnych osób ani nosić ich cech (cechy tylko z flagi realna)
         const real = CECHY_REALNYCH[normNazwy(c.osoba.seed)];
         if (!c.realny && cechyRealne(c.osoba)) { przecieki++; if (przecieki <= 5) blad(`${lg.nazwa}: ${c.osoba.seed} — osoba generowana dostała cechy realnej osoby`); }

@@ -4,6 +4,7 @@
 import { dnaOsoby, haszDna, losDna, plecZImienia, profilWygladu } from "../dna";
 import { polski as polskiZawodnika } from "../jezyki";
 import { zpnGracza } from "../zpn";
+import { bezImiennika } from "../osobyGenerowane/bariera";
 import type { Pracownik, StanGry, Zawodnik } from "../types";
 import type { Gwara, Osobowosc, Rejestr, RolaRozmowcy, Rozmowca } from "./typy";
 
@@ -130,7 +131,14 @@ export function osobaZKlucza(klucz: string, kobietaSzansa = 0.2): { imie: string
   const r = losDna(dna);
   const k = r() < kobietaSzansa;
   const nazw = NAZW_M[Math.floor(r() * NAZW_M.length)];
-  return { imie: k ? IMIONA_K[Math.floor(r() * IMIONA_K.length)] : IMIONA_M[Math.floor(r() * IMIONA_M.length)], nazwisko: k ? NAZW_K(nazw) : nazw, plec: k ? "K" : "M", wiek: 28 + Math.floor(r() * 36), dna };
+  const IM = k ? IMIONA_K : IMIONA_M;
+  const imie0 = IM[Math.floor(r() * IM.length)], nazw0 = k ? NAZW_K(nazw) : nazw;
+  const wiek = 28 + Math.floor(r() * 36);
+  // imiennik prawdziwej osoby → inne imię/nazwisko z osobnego strumienia (ten sam klucz = zawsze ta sama osoba)
+  const r2 = losDna(haszDna(klucz + "#imiennik"));
+  const { imie, nazwisko } = bezImiennika(imie0, nazw0, () => IM[Math.floor(r2() * IM.length)],
+    () => { const n = NAZW_M[Math.floor(r2() * NAZW_M.length)]; return k ? NAZW_K(n) : n; });
+  return { imie, nazwisko, plec: k ? "K" : "M", wiek, dna };
 }
 export function rozmowcaWirtualny(s: StanGry, rola: RolaRozmowcy, klucz: string, opis?: string, kobietaSzansa = 0.2): Rozmowca {
   const o = osobaZKlucza(`${rola}:${klucz}`, kobietaSzansa);
