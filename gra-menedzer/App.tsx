@@ -62,7 +62,9 @@ const KLUCZ_IKONY: Record<Zakladka, string> = { pulpit: "klub", sklad: "sklad", 
 
 // Kurtyna przejść (ds/przejscia) nad wszystkimi ekranami — także nad ekranami ładowania.
 export default function App() {
-  return <><AppGry /><KurtynaPrzejsc /></>;
+  // ostatnia linia obrony: błąd poza zakładkami nie zostawia pustego ekranu — „Spróbuj ponownie” montuje grę od nowa,
+  // a kariera wraca sama z autozapisu (src/ui/stabilnosc/wznowienie.ts)
+  return <><GranicaBledu nazwa="gra" naBlad={() => { zapiszTeraz(); }}><AppGry /></GranicaBledu><KurtynaPrzejsc /></>;
 }
 
 // motyw kurtyny: poza karierą granat i złoto gry z tarczą, w karierze barwy i herb klubu
@@ -169,7 +171,7 @@ function AppGry() {
       )}
       {ekran === "gra" && stan && (
         <View style={{ flex: 1 }}>
-          <GranicaBledu nazwa="nagłówek"><NaglowekKlubu s={stan} zakladka={zakladka} onMenu={() => doMenu()} onNowa={() => doMenu(true)} /></GranicaBledu>
+          <GranicaBledu nazwa="nagłówek" zapas={<View style={{ height: 8 }} />}><NaglowekKlubu s={stan} zakladka={zakladka} onMenu={() => doMenu()} onNowa={() => doMenu(true)} /></GranicaBledu>
           <PrzejscieZakladki klucz={zakladka} kierunek={kierZakladki.current} akcent={motywKlubu() ? M.akcent : K.akcent} akcent2={motywKlubu() ? M.akcent2 : "#ffffff"} onSwipe={(d) => { const i = ZAKLADKI.findIndex(([id]) => id === zakladka); const n = ZAKLADKI[i + d]; if (n) naZakladke(n[0]); }}>
             {/* błąd jednego ekranu nie zrywa gry: komunikat w miejscu zakładki + natychmiastowy zapis (src/ui/stabilnosc) */}
             <GranicaBledu nazwa={zakladka} klucz={zakladka} naBlad={() => zapisz(stan)} naWroc={zakladka !== "pulpit" ? () => naZakladke("pulpit") : undefined} wrocTekst="Do zakładki Klub">

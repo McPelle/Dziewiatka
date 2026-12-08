@@ -6,7 +6,7 @@ import { Component, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { CZCIONKA, K } from "../styl";
 
-type P = { children: ReactNode; nazwa?: string; naBlad?: (e: unknown) => void; naWroc?: () => void; wrocTekst?: string; /** zmiana klucza = czysta granica (np. nowa zakładka) */ klucz?: string };
+type P = { children: ReactNode; nazwa?: string; naBlad?: (e: unknown) => void; naWroc?: () => void; wrocTekst?: string; /** zamiast komunikatu (np. pasek nagłówka: pusty pasek) */ zapas?: ReactNode; /** zmiana klucza = czysta granica (np. nowa zakładka) */ klucz?: string };
 type S = { blad: string | null; klucz?: string; proby: number };
 
 export const bledyEkranow: { czas: number; ekran: string; tekst: string }[] = []; // ostatnie błędy (diagnostyka, scripts/stabilnosc)
@@ -22,6 +22,7 @@ export class GranicaBledu extends Component<P, S> {
   }
   render() {
     if (!this.state.blad) return this.props.children;
+    if (this.props.zapas !== undefined) return this.props.zapas;
     const ponow = () => this.setState((s) => ({ blad: null, proby: s.proby + 1 }));
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>

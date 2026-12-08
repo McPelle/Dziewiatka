@@ -219,7 +219,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
               <View style={{ marginTop: 18 }}>
                 <Text style={st.naglowek}>🏟 Stadion z lotu ptaka</Text>
                 <Text style={[st.maly, { marginBottom: 6 }]}>{liczba(klub.pojemnosc)} miejsc · trybuny i obiekty rosną razem z rozbudową</Text>
-                {widok3D && Platform.OS === "web" && grafika3D()
+                {widok3D && projektW == null && Platform.OS === "web" && grafika3D() // okno projektu trybuny ma własny stadion 3D z duchem — jeden kontekst WebGL naraz (iOS)
                   ? <Stadion3DWidok s={moj ? s : null} swiat={s} klub={klub} />
                   : <WidokStadionu klub={klub} oswietlenie={maOswietlenie(klub)} budowy={moj ? budowyKlubu(s) : undefined} />}
                 {Platform.OS === "web" && grafika3D() && <Pressable onPress={() => setWidok3D(!widok3D)} style={{ marginTop: 6 }}><Text style={[st.maly, { color: M.akcent }]}>{widok3D ? "🗺 Pokaż plan 2D (z góry)" : "🏟 Pokaż stadion w 3D (obracaj palcem)"}</Text></Pressable>}

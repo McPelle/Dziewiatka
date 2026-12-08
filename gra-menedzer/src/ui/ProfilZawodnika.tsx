@@ -2,6 +2,7 @@ import { NagrodyZawodnika } from "./Trofea";
 import { odm } from "../engine/losuj";
 import { narzOsoby, imieINazwisko } from "../engine/odmiana";
 import { AkcjeTransferowe } from "./rynekTransferowy/AkcjeTransferowe";
+import { latDoKonca } from "../engine/sezon";
 import { useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { liczba, dec, zl, sezonTxt } from "./format";
@@ -254,7 +255,6 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
   const [rozmowa, setRozmowa] = useState(false);
   const widoczny = !!z;
   const mojKlubowicz = z?.klubId === s.mojKlub;
-  const [oferta, setOferta] = useState(false);
   const moraleKolor = !z ? K.tekst : z.morale > 65 ? K.zielony : z.morale > 35 ? K.akcent : K.czerwony;
 
   return (

@@ -33,8 +33,11 @@ for (const [prof, o] of Object.entries(PROFILE)) {
   const przewin = (y) => p.evaluate((y) => { const s = [...document.querySelectorAll("div")].filter((e) => { const c = getComputedStyle(e); return (c.overflowY === "auto" || c.overflowY === "scroll") && e.scrollHeight > e.clientHeight + 40 && e.clientHeight > 300; }).sort((a, b) => b.clientHeight - a.clientHeight)[0]; if (!s) return -1; s.scrollTop = y; return s.scrollHeight; }, y);
   await p.goto(`http://localhost:${port}/`, { timeout: 120000 });
   for (let i = 0; i < 40; i++) { if (/Nowa kariera/.test((await p.textContent("body").catch(() => "")) || "")) break; await p.waitForTimeout(2000); }
-  await klik("Nowa kariera"); if (!/Ekstraklasa|Liga/.test(LIGA)) await klik(WOJ, true);
-  await klik(LIGA); await klik(KLUB); await klik("Wybierz ›");
+  const body = async () => (await p.textContent("body").catch(() => "")) || "";
+  const az = async (t, wzor, ex = false) => { for (let i = 0; i < 5; i++) { await klik(t, ex); await p.waitForTimeout(800); if (wzor.test(await body())) return true; } console.log("nie przeszło:", t); return false; };
+  await az("Nowa kariera", /Ekstraklasa/);
+  if (!/Ekstraklasa|Liga/.test(LIGA)) await az(WOJ, new RegExp(LIGA), true);
+  await az(LIGA, new RegExp(KLUB)); await az(KLUB, /Wybierz ›/); await klik("Wybierz ›");
   for (let i = 0; i < 12; i++) { await p.waitForTimeout(1500); if (/Pomiń samouczek/.test((await p.textContent("body").catch(() => "")) || "")) { await klik("Pomiń samouczek"); break; } }
   await p.waitForTimeout(1500); if (/Pomiń samouczek/.test((await p.textContent("body").catch(() => "")) || "")) await klik("Pomiń samouczek");
   for (let i = 0; i < 3; i++) { await klik("Skład", true); await p.waitForTimeout(1500); if (/Ustaw skład na boisku/.test((await p.textContent("body").catch(() => "")) || "")) break; }

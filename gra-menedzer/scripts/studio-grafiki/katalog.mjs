@@ -28,6 +28,6 @@ const out = path.join(TMP, `katalog_${nazwa}.png`);
 // pełna wysokość przewijanego widoku
 const h = await p.evaluate(() => Math.max(...[...document.querySelectorAll("div")].map((d) => d.scrollHeight)));
 await p.setViewportSize({ width: 390, height: Math.min(6000, Math.max(844, h)) }); await p.waitForTimeout(800);
-await p.screenshot({ path: out });
+await p.screenshot({ path: out, timeout: +arg("--timeout", "120000") });
 await b.close(); srv.kill();
 console.log(out + (bledy.length ? "\nBŁĘDY: " + bledy.join(" | ") : ""));

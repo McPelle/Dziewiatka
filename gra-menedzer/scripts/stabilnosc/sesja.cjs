@@ -87,14 +87,33 @@ function monitor() {
 (async () => {
   await new Promise((ok) => serwer.listen(0, "127.0.0.1", ok));
   const url = `http://127.0.0.1:${serwer.address().port}/`;
-  const przegl = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-precise-memory-info", "--js-flags=--expose-gc", "--disable-dev-shm-usage"] });
+  // profil w znanym katalogu → procesy tej przeglądarki da się znaleźć i zmierzyć (RSS karty = to, co iOS liczy do limitu)
+  const PROFIL_DIR = path.join(WYJ, "profil-" + process.pid); fs.rmSync(PROFIL_DIR, { recursive: true, force: true });
+  const ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-precise-memory-info", "--js-flags=--expose-gc", "--disable-dev-shm-usage"];
   const iphone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1" };
   const pixel = { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36" };
-  const kontekst = await przegl.newContext({ ...(PROFIL === "android" ? pixel : iphone), locale: "pl-PL", serviceWorkers: flaga("--sw") ? "allow" : "block" });
-  await kontekst.addInitScript(monitor);
-  if (flaga("--bez-3d")) await kontekst.addInitScript(() => { try { localStorage.setItem("dz_3d", "0"); } catch (e) { /* */ } });
-  await kontekst.addInitScript(() => { try { localStorage.setItem("dz_samouczek", "1"); } catch (e) { /* */ } });
-  const strona = await kontekst.newPage();
+  const kontekst = await chromium.launchPersistentContext(PROFIL_DIR, { args: ARGS, ...(PROFIL === "android" ? pixel : iphone), locale: "pl-PL", serviceWorkers: flaga("--sw") ? "allow" : "block" });
+  const przegl = { close: () => kontekst.close().finally(() => fs.rmSync(PROFIL_DIR, { recursive: true, force: true })) };
+  // RSS procesów karty (renderer) i GPU z /proc (Linux)
+  const rssMB = () => {
+    const w = { karta: 0, gpu: 0 };
+    try {
+      const proc = new Map(); // pid → { ppid, cmd }
+      for (const pid of fs.readdirSync("/proc")) {
+        if (!/^\d+$/.test(pid)) continue;
+        try { const st = fs.readFileSync(`/proc/${pid}/stat`, "utf8"); const ppid = Number(st.slice(st.lastIndexOf(")") + 2).split(" ")[1]); proc.set(Number(pid), { ppid, cmd: fs.readFileSync(`/proc/${pid}/cmdline`, "utf8") }); } catch (e) { /* proces zniknął */ }
+      }
+      const nasze = new Set([...proc].filter(([, v]) => v.cmd.includes(PROFIL_DIR)).map(([k]) => k));
+      for (let zm = true; zm;) { zm = false; for (const [k, v] of proc) if (!nasze.has(k) && nasze.has(v.ppid)) { nasze.add(k); zm = true; } }
+      for (const pid of nasze) {
+        const cmd = proc.get(pid).cmd;
+        const typ = /--type=renderer/.test(cmd) && !/--extension-process/.test(cmd) ? "karta" : /--type=gpu-process/.test(cmd) ? "gpu" : null; if (!typ) continue;
+        const m = /VmRSS:\s+(\d+)/.exec(fs.readFileSync(`/proc/${pid}/status`, "utf8")); if (m) w[typ] = Math.max(w[typ], Math.round(Number(m[1]) / 1024));
+      }
+    } catch (e) { /* bez /proc */ }
+    return w;
+  };
+  const strona = kontekst.pages()[0] || await kontekst.newPage();
   const cdp = await kontekst.newCDPSession(strona);
   await cdp.send("Performance.enable");
   const raport = { url, profil: PROFIL, iteracje: ITER, ladowania: 0, awarie: 0, bledy: [], pomiary: [], problemy: [], wznowienie: null };
@@ -128,9 +147,10 @@ function monitor() {
     const m = await strona.evaluate(() => (window.__dzMon ? window.__dzMon.migawka() : null)).catch(() => null);
     const metr = await cdp.send("Performance.getMetrics").catch(() => ({ metrics: [] }));
     const g = (n) => (metr.metrics.find((x) => x.name === n) || {}).value || 0;
-    const p = { opis, t: Date.now(), heapMB: Math.round(g("JSHeapUsedSize") / 1048576), wezly: g("Nodes"), ...(m || {}) };
+    const r = rssMB();
+    const p = { opis, t: Date.now(), heapMB: Math.round(g("JSHeapUsedSize") / 1048576), wezly: g("Nodes"), rssKartyMB: r.karta, rssGpuMB: r.gpu, ...(m || {}) };
     raport.pomiary.push(p);
-    console.log(`  [${opis}] heap ${p.heapMB} MB · DOM ${p.wezly} · WebGL żywe ${p.zywe} (utw. ${p.utworzone}, utr. ${p.utracone}) · GPU≈${p.gpuMB} MB · canvas w DOM ${p.canvasy} · płótna ${p.plotna} (${p.plotnaMB} MB) · starty ${p.starty} · load ${raport.ladowania}`);
+    console.log(`  [${opis}] RSS karty ${p.rssKartyMB} MB, GPU ${p.rssGpuMB} MB · heap ${p.heapMB} MB · DOM ${p.wezly} · WebGL żywe ${p.zywe} (utw. ${p.utworzone}, utr. ${p.utracone}) · GPU≈${p.gpuMB} MB · canvas w DOM ${p.canvasy} · płótna ${p.plotna} (${p.plotnaMB} MB) · starty ${p.starty} · load ${raport.ladowania}`);
     return p;
   };
   const dzienGry = () => strona.evaluate(() => new Promise((ok) => {
@@ -225,6 +245,8 @@ function monitor() {
     if (maxGpu > 400) raport.problemy.push(`szacowana pamięć GPU ${maxGpu} MB (iPhone: ryzyko ubicia karty)`);
     if (ost.length >= 2) { const wz = ost[ost.length - 1].heapMB - ost[0].heapMB; raport.wzrostHeapMB = wz; if (wz > 150) raport.problemy.push(`pamięć JS rośnie w trakcie sesji: +${wz} MB`); }
     if (raport.bledy.length) raport.problemy.push(`błędy JS: ${raport.bledy.length}`);
+    raport.maxRssKartyMB = Math.max(0, ...raport.pomiary.map((p) => p.rssKartyMB || 0));
+    if (raport.maxRssKartyMB > 1000) raport.problemy.push(`RSS karty ${raport.maxRssKartyMB} MB (iPhone ubija kartę ok. 1–1,5 GB)`);
     raport.maxZyweWebGL = maxZywe; raport.maxGpuMB = maxGpu; raport.heapStartMB = p0.heapMB;
   } catch (e) {
     raport.problemy.push(`test przerwany na etapie „${ust.etap}”: ${String(e && e.message || e).split("\n")[0]}`);
@@ -233,7 +255,7 @@ function monitor() {
     fs.writeFileSync(path.join(WYJ, "raport.json"), JSON.stringify(raport, null, 2));
     console.log("\n=== Podsumowanie stabilności ===");
     console.log(`profil ${PROFIL}, iteracji ${ITER}, przeładowań strony: ${raport.ladowania}, awarii karty: ${raport.awarie}, błędów JS: ${raport.bledy.length}`);
-    console.log(`maks. żywych kontekstów WebGL: ${raport.maxZyweWebGL}, maks. GPU≈${raport.maxGpuMB} MB, płótna 2D maks. ${raport.maxPlotnaMB} MB, heap start ${raport.heapStartMB} MB, wzrost ${raport.wzrostHeapMB ?? "?"} MB`);
+    console.log(`maks. RSS karty ${raport.maxRssKartyMB} MB; maks. żywych kontekstów WebGL: ${raport.maxZyweWebGL}, maks. GPU≈${raport.maxGpuMB} MB, płótna 2D maks. ${raport.maxPlotnaMB} MB, heap start ${raport.heapStartMB} MB, wzrost ${raport.wzrostHeapMB ?? "?"} MB`);
     if (raport.wznowienie) console.log(`wznowienie po przeładowaniu: ${raport.wznowienie.wrocilo ? "TAK" : "NIE"} (zakładka zachowana: ${raport.wznowienie.naZakladce ? "tak" : "nie"}, ${raport.wznowienie.ms} ms), dzień przed/po: ${JSON.stringify(raport.wznowienie.przed)} / ${JSON.stringify(raport.wznowienie.po)}`);
     for (const b of raport.bledy.slice(0, 8)) console.log(`  błąd [${b.etap}]: ${b.tekst.slice(0, 220)}`);
     const kto = (raport.pomiary[raport.pomiary.length - 2] || {}).kto; if (kto) console.log("  żywe konteksty wg twórcy:", JSON.stringify(kto));
