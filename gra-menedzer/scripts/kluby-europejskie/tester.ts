@@ -1,12 +1,17 @@
 // Tester danych prawdziwych klubów europejskich: pokrycie uczestników LM/LE/LK 2026/27 (faza ligowa + eliminacje),
 // źródła, kadry (kompletność pól, wiek, numery), trenerzy, stadiony (+ OSM), stroje (3 komplety + bramkarze), historia.
-// Użycie:  npx tsx scripts/kluby-europejskie/tester.ts [--klub "Real Madryt"] [--szczegoly]
+// Herby: audyt prawdziwy vs generowany herb KAŻDEGO klubu obcego w danych gry (Polacy za granicą, kadry reprezentacji, LM/LE/LK,
+// kluby-goście, zawodnicy klubów europejskich, kariery, wypożyczenia, rynek, transfery, trenerzy, sparingi) — herbyGry.ts.
+// Użycie:  npx tsx scripts/kluby-europejskie/tester.ts [--klub "Real Madryt"] [--szczegoly] [--herby] [--herby-lista]
+//          (--herby: tylko audyt herbów; zły herb — ta sama nazwa → różne herby, jeden herb u dwóch klubów — to błąd)
+import { audytHerbow, wypiszAudyt } from "./herbyGry";
 import { kadraKlubuEuro, kompletyPola, rolaPl, pokrycieEuro, wczytajKlubEuro, historiaZawodnikaEuro, wiekNaDzien } from "../../src/engine/klubyEuropejskieRealne";
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
 const proc = (a: number, b: number) => (b ? `${((100 * a) / b).toFixed(1)}%` : "—");
 
 async function main() {
+  if (process.argv.includes("--herby")) { if (wypiszAudyt(audytHerbow(), process.argv.includes("--herby-lista"))) process.exitCode = 1; return; }
   const p = await pokrycieEuro();
   const uz = new Map(p.uzupelnienia.map((u) => [u.id, u]));
   const ids = Object.keys(p.szczegoly);
@@ -89,6 +94,7 @@ async function main() {
   // zgodność z formatem generatora pucharów
   const kd = await kadraKlubuEuro(k.id);
   if (kd.length !== k.zawodnicy.length) bledy.push("kadraKlubuEuro ≠ wczytajKlubEuro");
+  if (wypiszAudyt(audytHerbow(), process.argv.includes("--herby-lista"))) bledy.push("złe herby klubów obcych (wyżej)");
   if (bledy.length) { console.log(`\n✗ błędów: ${bledy.length}`); process.exitCode = 1; } else console.log("\n✓ bez błędów krytycznych");
 }
 main();

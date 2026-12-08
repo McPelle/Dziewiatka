@@ -26,6 +26,7 @@ import { opcjaWykupuAI, rozliczBonusy, rozliczWykupyAI, warunkiAI, wykonajTransf
 import { profilAgenta } from "./agenci";
 import { cenaKupna } from "../sezon";
 import type { StanGry, Zawodnik } from "../types";
+import { dzienRynkuTr, koniecSezonuRynkuTr, rozliczWyjazdFIFA } from "../rynekTransferowy/sezonowe";
 
 export { profilAgenta, nowyAgent, prowizjaAgentaDla, stylNegocjacji, agencjaAgenta } from "./agenci";
 export { deklaracjaWazna, zgodaNaZmiane, ZASADY_AMATORA, jestAmatorem } from "./amatorzy";
@@ -45,6 +46,7 @@ export function dzienRynku(s: StanGry): void {
   const st = stanRynku(s);
   const dzis = s.licznikDni ?? 0;
   if (st.dz === dzis) return; st.dz = dzis;
+  dzienRynkuTr(s); // rynekTransferowy: odpowiedzi na propozycje gracza, pierwokup, okno w mediach
   rozliczBonusy(s);
   postepLicytacji(s);
   noweLicytacjeDnia(s);
@@ -56,6 +58,7 @@ export function dzienRynku(s: StanGry): void {
 
 /** Po sezonie (sezon.ts → nowySezonWlasciwy, po ostatniej kolejce, zanim wyzerują się statystyki). */
 export function koniecSezonuRynku(s: StanGry): void {
+  koniecSezonuRynkuTr(s); // rynekTransferowy: klauzule gry, warunkowe obowiązki wykupu, raty dla gracza, wygasanie praw
   const st = stanRynku(s);
   for (const t of rozliczWykupyAI(s, losRynku(s, st, "wykupy")).slice(0, 2)) wiesc(s, "sw", t);
   rozliczBonusy(s, true);
@@ -163,7 +166,7 @@ export function przyjmijOferteRynku(s: StanGry, idx: number): string | null {
     if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte — sprzedaż możliwa w następnym oknie.";
     if (moj.zawodnicy.length <= 14) return "Za mała kadra, żeby sprzedawać (min 14).";
     wyplacOdsprzedaz(s, z, o.kwota, moj.id);
-    moj.kasa += o.kwota; moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id);
+    moj.kasa += o.kwota; rozliczWyjazdFIFA(s, z, o.kwota, o.zagr); moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id); // rynekTransferowy: rekompensata FIFA i wkład solidarnościowy
     s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null;
     zapiszTransfer(s, z, moj.nazwa, o.zagr, "kupno", o.kwota);
     stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: moj.nazwa, do: o.zagr, kraj: o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", s: s.sezon, kw: o.kwota, t: "wyjazd" });

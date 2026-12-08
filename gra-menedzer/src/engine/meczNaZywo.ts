@@ -184,7 +184,8 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
     const law = s.kluby[id].zawodnicy.filter((x) => !xi.includes(x)).map((x) => s.zawodnicy[x]).filter((z) => z && dostepny(s, z))
       .sort((a, b) => efektywna(b) - efektywna(a));
     const br = law.find((z) => z.poz === "BR");
-    const lw = [...(br ? [br] : []), ...law.filter((z) => z !== br)].slice(0, zas.lawka).map((z) => z.id);
+    const lwAs = moj && s.taktyka.auto ? (s.taktyka.lawka ?? []).filter((x) => !xi.includes(x) && law.some((z) => z.id === x)) : []; // generatorTaktyki: ławka asystenta
+    const lw = [...lwAs, ...[...(br ? [br] : []), ...law.filter((z) => z !== br)].map((z) => z.id).filter((x) => !lwAs.includes(x))].slice(0, zas.lawka);
     return { klubId: id, naBoisku: xi, lawka: lw, start: [...xi], zagrali: [...xi], formacja, nastawienie: zad ? zad.nastawienie : moj ? s.taktyka.nastawienie : nastAI(s, id, rywal), zmiany: 0, oknaZmian: [], czerwoni: [], zolte: [] };
   };
   const poziom = Math.min(s.kluby[domId].poziom, s.kluby[goscId].poziom);

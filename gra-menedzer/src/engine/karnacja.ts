@@ -66,8 +66,8 @@ export function probkaKarnacji(kraj: string, R: () => number): number {
     const u = R();
     return BALKANY.test(kraj) ? 0.6 + u * 2.6 : EUROPA_POLUDNIOWA.test(kraj) ? 0.8 + u * 2.8 : 1 + u * 3.5;
   }
-  // Polska: 98,5% jasnych (średnia z 3 losowań), 1,5% śniadszych (2,3–3,4) — nigdy ciemna bez pochodzenia z danych
-  if (kraj === "Polska") return R() < 0.985 ? g() * 2.6 : 2.3 + R() * 1.1;
+  // Polska: 98,5% jasnych (średnia z 3 losowań), 1,5% śniadszych (1,9–3,0) — nigdy ciemna bez pochodzenia z danych
+  if (kraj === "Polska") return R() < 0.985 ? g() * 2.6 : 1.9 + R() * 1.1;
   const u = R();
   return JASNE.test(kraj) ? 2.7 * u ** 1.5 : u * 3; // Europa Śr.-Wsch.: jasne jak w Polsce; inne kraje: jasne–śniade
 }

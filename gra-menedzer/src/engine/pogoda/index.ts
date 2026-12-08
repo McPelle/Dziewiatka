@@ -126,7 +126,7 @@ export function wiadomosciPogodyDnia(s: StanGry, data?: Date): string[] {
           "W szatni od razu temat: kiedy przerwa zimowa i dokąd na obóz.",
         ])}`); break;
       case "grad":
-        out.push(`🌨️ ${z.opis[0].toUpperCase()}${z.opis.slice(1)} przeszła nad miastem. ${naw === "sztuczna" ? "Sztuczna trawa przetrwała, ale grad wybił dziurę w daszku nad ławką rezerwowych." : `Grad posiekał murawę — ${kier} ocenia straty, trening przeniesiony na boisko boczne.`}`); break;
+        out.push(`🌨️ ${z.opis[0].toUpperCase()}${z.opis.slice(1)} przeszła nad okolicą. ${naw === "sztuczna" ? "Sztuczna trawa przetrwała, ale grad wybił dziurę w daszku nad ławką rezerwowych." : `Grad posiekał murawę — ${kier} ocenia straty, trening przeniesiony na boisko boczne.`}`); break;
       case "skwar": case "upal": {
         const cb = przerwaNaSchlodzenie(p.dzien, 17);
         out.push(`🥵 ${z.kod === "skwar" ? "Skwar" : "Upał"} ${wMiescie(p.miasto)}: do ${p.tMax}°C. Trening przesunięty na wieczór, przy linii skrzynki wody i izotoniki.${cb.jest ? " Przy takiej temperaturze sędzia zarządzi w meczu przerwy na schłodzenie (ok. 30. i 75. minuty)." : ""}`); break;
@@ -157,8 +157,12 @@ export function komentarzPogodyPoMeczu(s: StanGry, p: Pogoda | undefined, rywalI
   const trudne = ["deszcz", "sztorm", "snieg", "mroz", "mgla", "upal", "wiatr"].includes(kod) || /zmroz|zasniez|kaluze|blotnista|oblodz|rozmarz|zalana|ciezka/.test(boisko) || (t != null && (t <= -3 || t >= 29));
   if (!trudne) return null;
   const ryw = rywalId ? s.kluby[rywalId] : undefined;
-  const kto = ryw?.trenerNazwisko ? `Trener ${ryw.nazwa} ${ryw.trenerNazwisko}` : ryw ? `Trener ${ryw.nazwa}` : "Asystent trenera";
   const h = hashTekstu(`konf|${s.sezon}|${s.kolejka}|${s.mojKlub}|${kod}`);
+  if ((h >>> 9) % 100 >= 60) return null; // nie po każdym meczu — tylko gdy dziennikarze o to zapytają
+  const poziom = s.kluby[s.mojKlub]?.poziom ?? 1;
+  const kto = ryw?.trenerNazwisko ? `${ryw.trenerNazwisko} (trener ${ryw.nazwa})` : ryw ? `Trener ${ryw.nazwa}` : "Trener rywali";
+  // konferencje prasowe są w ligach centralnych i III lidze; niżej — lokalny portal albo rozmowa przy linii
+  const gdzie = poziom <= 4 ? "na konferencji" : poziom <= 6 ? "w rozmowie z lokalnym portalem" : "po meczu, jeszcze przy linii";
   const tt = t != null ? `${t}` : "";
   const warunek: Record<string, string[]> = {
     deszcz: ["Na takim boisku nie da się grać kombinacyjnie — piłka stawała w kałużach.", "Lało od pierwszej minuty, to była bardziej walka niż piłka.", "Mokra murawa, śliska piłka — kto lepiej to zniósł, ten wygrał pojedynki."],
@@ -180,7 +184,7 @@ export function komentarzPogodyPoMeczu(s: StanGry, p: Pogoda | undefined, rywalI
   if (!l.length) l = t != null && t <= -3 ? warunek.mroz : t != null && t >= 29 ? warunek.upal : [];
   if (!l.length) return null;
   const zakonczenie = wez(h >>> 4, ["", " Ale nie szukam wymówek.", " Takie warunki to też część piłki.", " Nie chcę się tłumaczyć pogodą."]);
-  return `🎙 ${kto} na konferencji: „${wez(h, l)}${zakonczenie}”`;
+  return `🎙 ${kto} ${gdzie}: „${wez(h, l)}${zakonczenie}”`;
 }
 
 /** Hak dzienny (dzien.ts): dzień po meczu gracza w trudnych warunkach — wypowiedź z konferencji (raz na mecz). */

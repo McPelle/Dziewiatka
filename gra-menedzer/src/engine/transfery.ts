@@ -14,6 +14,7 @@ import { wiekMinimalny } from "./skauting";
 import { typLigi } from "./regulyZpn";
 import { deklaracjaWazna, losAI, presjaPlotek, profilAgenta, prowizjaAgentaDla, stylNegocjacji, zgodaNaZmiane } from "./generatorRynku";
 import type { StanGry, Zawodnik } from "./types";
+import { ryzykoMedyczne } from "./rynekTransferowy/przepisy";
 import { UDZIAL_ROLI, umowaZaMeczDostepna, ustawUmoweZaMecz } from "./lista2Reszta/zaMecz";
 import { korektaOceny, nastawienieDoRozmow, poPrzedluzeniu, reakcjaNaPropozycje } from "./poprawkiGracza/przedluzenie";
 
@@ -252,7 +253,7 @@ export function przetworzNegocjacje(s: StanGry) {
       }
     } else if (n.etap === "medyczne") {
       if (n.uraz) continue;
-      if (szansa(0.05)) { n.uraz = true; n.odpowiedz = dzis + 1e9; n.dziennik.push("🩺 Badania wykazały uraz — zdecyduj: kontynuuj, renegocjuj kwotę albo zerwij."); wiad(s, `🩺 Badania medyczne ${nazwa(s, z)} wykazały uraz — decyzja w Transfery → Negocjacje.`); continue; }
+      if (szansa(ryzykoMedyczne(z))) { n.uraz = true; // rynekTransferowy: ryzyko wg historii urazów, wieku i obecnego urazu n.odpowiedz = dzis + 1e9; n.dziennik.push("🩺 Badania wykazały uraz — zdecyduj: kontynuuj, renegocjuj kwotę albo zerwij."); wiad(s, `🩺 Badania medyczne ${nazwa(s, z)} wykazały uraz — decyzja w Transfery → Negocjacje.`); continue; }
       { // zawodnik spoza UE: zezwolenie na pracę (wojewoda) i certyfikat ITC z FIFA TMS — kilka dni dłużej
         const miedzyn = transferMiedzynarodowy(s, z); // ITC potrzebny, gdy zawodnik przychodzi z federacji zagranicznej (nie z polskiego klubu)
         const ukr = z.kraj === "Ukraina";

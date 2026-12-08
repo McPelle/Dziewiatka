@@ -23,6 +23,7 @@
 // Każda funkcja zwraca `null` przy sukcesie albo komunikat błędu po polsku.
 import { FORMACJE, FORMACJE_SLOTY, przydzielSloty } from "./mecz";
 import { kontrolaBramkarza } from "./poprawkiGracza/bramkarz";
+import { zarejestrujWarianty } from "./generatorTaktyki/formacje"; // warianty formacji asystenta (niewyliczalne — AI ich nie losuje)
 import { KAT_POZ, dopasowanieDoSlotu } from "../data/pozycje";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import type { Nastawienie, PlanTaktyczny, Pozycja, PozycjaSzczegolowa, StanGry, Taktyka, Zawodnik } from "./types";
@@ -122,6 +123,7 @@ function zarejestruj(nazwa: string, siatka: string[]) {
   def(FORMACJE, licz); def(FORMACJE_SLOTY, poz);
 }
 export function zarejestrujFormacjeWlasne(s: StanGry): void {
+  zarejestrujWarianty();
   for (const f of s.taktyka?.wlasneFormacje ?? []) if (f.sloty?.length === 11) zarejestruj(f.nazwa, f.sloty);
 }
 

@@ -1,0 +1,259 @@
+// PROTOKÓŁ TESTU WYDANIA — część przeglądarkowa (Playwright na ZBUDOWANEJ stronie albo na opublikowanej grze).
+//   node scripts/test-wydania/e2e.mjs --katalog ../strona [--wyjscie K] [--profile iphone,android] [--dni 14]
+//   node scripts/test-wydania/e2e.mjs --url https://mcpelle.github.io/Dziewiatka/ …
+// Scenariusz (profil iPhone — pełny): menu → Nowa kariera → Ekstraklasa → klub → samouczek → umówiony sparing →
+//   ~2 tygodnie „Dalej” z rozegranym meczem (Rozpocznij → Dograj do końca → Zakończ i zapisz) → autozapis → przeładowanie
+//   strony → „Kontynuuj karierę” (data i klub muszą się zgadzać) → ekrany: Klub, Stadion 3D (canvas WebGL), Terminarz,
+//   Kadra, Taktyka, Transfery, Reprezentacje, Tabela, Więcej.
+// Profil Android (Pixel 7, krótszy): menu → kariera w niższej lidze województwa → kilka dni → te same ekrany.
+// Błąd = wyjątek strony, console.error, awaria karty, nieudane żądanie zasobu gry (JS/JSON/obraz z tego samego źródła),
+//   nieoczekiwany powrót do menu startowego, krok, który nie doszedł do celu. Wynik: <wyjście>/raport.json, zrzuty; kod 1 przy błędzie.
+import fs from "node:fs";
+import path from "node:path";
+import http from "node:http";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
+
+const argv = process.argv.slice(2);
+const arg = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : d; };
+const URL_ARG = arg("url"), KATALOG = arg("katalog");
+const WYJ = path.resolve(arg("wyjscie", path.join(process.env.TMPDIR || "/tmp", "dziewiatka-test-wydania", "e2e")));
+const PROFILE = arg("profile", "iphone,android").split(",").map((x) => x.trim()).filter(Boolean);
+const DNI = Number(arg("dni", "14"));
+const LIMIT_MIN = Number(arg("limit-min", "11"));
+fs.mkdirSync(WYJ, { recursive: true });
+
+const PROFILE_DEF = {
+  iphone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1" },
+  android: { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true,
+    userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" },
+  desktop: { viewport: { width: 1366, height: 860 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
+};
+
+/** Serwer statyczny builda (SPA: nieznana ścieżka → index.html; brak pliku z rozszerzeniem → 404, żeby wyłapać brakujące części paczki). */
+function serwuj(katalog) {
+  const typy = { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".mjs": "application/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".webmanifest": "application/manifest+json", ".ttf": "font/ttf", ".woff2": "font/woff2", ".glb": "model/gltf-binary", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".ico": "image/x-icon", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".bin": "application/octet-stream" };
+  const srv = http.createServer((req, res) => {
+    let p = decodeURIComponent((req.url ?? "/").split("?")[0]);
+    if (p.endsWith("/")) p += "index.html";
+    const f = path.join(katalog, p);
+    if (!f.startsWith(katalog)) { res.writeHead(403); res.end(); return; }
+    if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) {
+      if (path.extname(p)) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { "content-type": typy[".html"] }); fs.createReadStream(path.join(katalog, "index.html")).pipe(res); return;
+    }
+    res.writeHead(200, { "content-type": typy[path.extname(f).toLowerCase()] ?? "application/octet-stream" });
+    fs.createReadStream(f).pipe(res);
+  });
+  return new Promise((ok) => srv.listen(0, "127.0.0.1", () => ok({ url: `http://127.0.0.1:${srv.address().port}/`, zamknij: () => srv.close() })));
+}
+
+// Szum, który nie jest błędem gry (autoodtwarzanie dźwięku przed dotknięciem, brak GPU w headless itp.).
+const SZUM = [
+  /favicon/i,
+  /play\(\) (request|failed)|NotAllowedError|user didn't interact|AudioContext was not allowed/i,
+  /GPU stall due to ReadPixels|GL_CLOSE_PATH_NV|WebGL: too many errors|Automatic fallback to software WebGL/i,
+  /Download the React DevTools/i,
+];
+const zaszumione = (t) => SZUM.some((r) => r.test(t));
+
+const MIESIACE = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia";
+const RE_DATA = new RegExp(`\\b(\\d{1,2}) (${MIESIACE}) (20\\d\\d)\\b`, "i");
+
+async function testProfilu(przegl, url, profil, pelny) {
+  const wynik = { profil, kroki: [], bledy: [], ostrzezenia: [] };
+  const kat = path.join(WYJ, profil); fs.mkdirSync(kat, { recursive: true });
+  const kontekst = await przegl.newContext({ ...PROFILE_DEF[profil], locale: "pl-PL", timezoneId: "Europe/Warsaw", serviceWorkers: "block" });
+  const strona = await kontekst.newPage();
+  let krokNazwa = "start";
+  const zrodlo = new URL(url).origin;
+  strona.on("pageerror", (e) => wynik.bledy.push({ krok: krokNazwa, tekst: `wyjątek: ${e.message}\n${(e.stack ?? "").split("\n").slice(1, 5).join("\n")}` }));
+  strona.on("console", (m) => { if (m.type() === "error" && !zaszumione(m.text())) wynik.bledy.push({ krok: krokNazwa, tekst: `console.error: ${m.text().slice(0, 500)}` }); });
+  strona.on("crash", () => wynik.bledy.push({ krok: krokNazwa, tekst: "awaria karty przeglądarki (Page crashed) — pamięć albo WebGL" }));
+  strona.on("dialog", (d) => { wynik.ostrzezenia.push({ krok: krokNazwa, tekst: `okno dialogowe: ${d.message().slice(0, 200)}` }); d.accept().catch(() => {}); });
+  strona.on("requestfailed", (r) => { const u = r.url(); if (u.startsWith(zrodlo) && !/\.(mp3|ogg|wav)(\?|$)/.test(u) && !/net::ERR_ABORTED/.test(r.failure()?.errorText ?? "")) wynik.bledy.push({ krok: krokNazwa, tekst: `nieudane żądanie: ${u.slice(zrodlo.length)} (${r.failure()?.errorText})` }); });
+  strona.on("response", (r) => { const u = r.url(); if (u.startsWith(zrodlo) && r.status() >= 400 && !/favicon/.test(u)) wynik.bledy.push({ krok: krokNazwa, tekst: `HTTP ${r.status()}: ${u.slice(zrodlo.length)}` }); });
+
+  let nrZrzutu = 0;
+  const zrzut = async (nazwa) => { const f = path.join(kat, `${String(++nrZrzutu).padStart(2, "0")}-${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40)}.png`); await strona.screenshot({ path: f, timeout: 15000 }).catch(() => {}); return f; };
+  const naMenuStartowym = async () => (await strona.getByText("Nowa kariera").first().isVisible().catch(() => false)) && !(await strona.getByText(/^Więcej$/).last().isVisible().catch(() => false));
+  const krok = async (nazwa, f, { wymagaGry = true } = {}) => {
+    krokNazwa = nazwa; const t = Date.now(); const przed = wynik.bledy.length;
+    try {
+      const uw = await f();
+      await strona.waitForTimeout(300);
+      if (wymagaGry && (await naMenuStartowym())) throw new Error("gra wróciła do menu startowego (wyrzuciło z kariery)");
+      const z = await zrzut(nazwa);
+      wynik.kroki.push({ nazwa, ok: wynik.bledy.length === przed, ms: Date.now() - t, uwagi: uw || undefined, zrzut: z });
+      return true;
+    } catch (e) {
+      const z = await zrzut(`BLAD-${nazwa}`);
+      const linie = String(e.message).split("\n").map((x) => x.replace(/\x1b\[[0-9;]*m/g, "").trim()).filter(Boolean);
+      const powod = linie.filter((x) => /intercepts|not visible|detached|outside/.test(x)).slice(-1)[0];
+      const tekst = (linie[0] + (powod ? ` — ${powod}` : "")).slice(0, 400);
+      wynik.kroki.push({ nazwa, ok: false, ms: Date.now() - t, uwagi: tekst, zrzut: z });
+      wynik.bledy.push({ krok: nazwa, tekst: `krok nieudany: ${tekst}` });
+      return false;
+    }
+  };
+  // nakładki (samouczek, prezentacje, konferencje, komunikaty) zasłaniają ekran
+  const zamknijNakladki = async () => {
+    for (let i = 0; i < 6; i++) {
+      const sam = strona.getByText("Pomiń samouczek").first();
+      if (await sam.isVisible().catch(() => false)) { await sam.click({ timeout: 3000 }).catch(() => {}); await strona.waitForTimeout(300); continue; }
+      const konf = strona.getByText(/^Odmów dalszych odpowiedzi/).first();
+      if (await konf.isVisible().catch(() => false)) { await konf.click({ timeout: 3000 }).catch(() => {}); await strona.waitForTimeout(400); continue; }
+      const n = strona.getByText(/^(Zamknij|Rozumiem|OK|✕|Zaczynamy!)$/).last();
+      if (!(await n.isVisible().catch(() => false))) return;
+      await n.click({ timeout: 3000 }).catch(() => {}); await strona.waitForTimeout(300);
+    }
+  };
+  const kliknij = async (re, timeout = 15000) => { await zamknijNakladki(); const l = strona.getByText(re).first(); await l.waitFor({ state: "visible", timeout }); await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click({ timeout }); await strona.waitForTimeout(400); };
+  const zakladka = async (z) => {
+    await zamknijNakladki();
+    const l = strona.getByText(new RegExp(`^${z}$`)).last(); await l.waitFor({ state: "visible", timeout: 15000 });
+    try { await l.click({ timeout: 6000 }); } catch { await zamknijNakladki(); await l.click({ timeout: 10000 }); }
+    await strona.waitForTimeout(500);
+  };
+  const czekajNaTekst = async (re, timeout = 20000) => { await strona.getByText(re).first().waitFor({ state: "visible", timeout }); };
+  const sygnatura = async () => { const t = await strona.innerText("body").catch(() => ""); const d = RE_DATA.exec(t); return d ? d[0].toLowerCase() : null; };
+
+  // Rozgrywa mecz, jeśli jest otwarty ekran meczu: Rozpocznij → Dograj do końca → Zakończ i zapisz.
+  const dograjMecz = async () => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 150000) {
+      const zak = strona.getByText(/^✅ Zakończ i zapisz wynik/).first();
+      if (await zak.isVisible().catch(() => false)) { await zak.click({ timeout: 8000 }); await strona.waitForTimeout(1200); await zamknijNakladki(); return true; }
+      for (const re of [/^⏭⏭ Dograj do końca/, /^▶ Rozpocznij mecz/, /^(▶ )?Wznów/]) {
+        const b = strona.getByText(re).first();
+        if (await b.isVisible().catch(() => false)) { await b.click({ timeout: 8000 }).catch(() => {}); await strona.waitForTimeout(800); break; }
+      }
+      await strona.waitForTimeout(700);
+    }
+    throw new Error("mecz nie dobiegł końca w 150 s (brak „Zakończ i zapisz wynik”)");
+  };
+
+  // ——— 1. Start i nowa kariera ———
+  const tStart = Date.now();
+  await krok("menu startowe", async () => { await strona.goto(url, { waitUntil: "load", timeout: 120000 }); await czekajNaTekst("Nowa kariera", 90000); return `${Date.now() - tStart} ms do menu`; }, { wymagaGry: false });
+  if (!wynik.kroki.at(-1).ok && !(await strona.getByText("Nowa kariera").first().isVisible().catch(() => false))) { await kontekst.close(); return wynik; }
+  await krok("nowa kariera — wybór ligi", async () => { await kliknij("Nowa kariera"); await czekajNaTekst("PKO BP Ekstraklasa", 60000); }, { wymagaGry: false });
+  const okStart = await krok("start kariery", async () => {
+    if (pelny) await kliknij("PKO BP Ekstraklasa");
+    else { await kliknij(/^Pomorskie$/); await strona.waitForTimeout(800); const kl = strona.getByText(/^Klasa okręgowa|^Klasa A/).first(); if (await kl.isVisible().catch(() => false)) await kl.click(); else await strona.getByText("›").nth(2).click(); }
+    const w = strona.getByText("Wybierz ›"); await w.first().waitFor({ timeout: 60000 });
+    const n = await w.count(); await w.nth(Math.min(3, n - 1)).click();
+    await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki();
+    return `${n} klubów do wyboru`;
+  });
+  if (!okStart) { await kontekst.close(); return wynik; }
+
+  // ——— 2. Dni gry z meczem ———
+  let mecze = 0, dni = 0;
+  await krok(`gra: ${pelny ? DNI : 4} dni z meczem`, async () => {
+    await zakladka("Klub");
+    if (pelny) { const um = strona.getByText("✔ Umów").first(); if (await um.isVisible().catch(() => false)) { await um.scrollIntoViewIfNeeded().catch(() => {}); await um.click({ timeout: 8000 }).catch(() => {}); await strona.waitForTimeout(500); } }
+    const cel = pelny ? DNI : 4;
+    const dataPrzed = await sygnatura();
+    for (let i = 0; i < cel + 40 && (dni < cel || (pelny && mecze === 0)); i++) {
+      await zamknijNakladki();
+      if (await strona.getByText(/^(⏭⏭ Dograj do końca|▶ Rozpocznij mecz|✅ Zakończ i zapisz wynik)/).first().isVisible().catch(() => false)) { await dograjMecz(); mecze++; continue; }
+      const b = strona.getByText(/^(⚽ Rozegraj mecz|🏆 Rozegraj mecz pucharowy|⭐ Rozegraj mecz europejski|🤝 Sparing dziś|📺 Sparing na żywo|Dalej ›)/).first();
+      if (!(await b.isVisible().catch(() => false))) { await zakladka("Klub").catch(() => {}); await strona.waitForTimeout(500); if (!(await b.isVisible().catch(() => false))) throw new Error(`brak przycisku „Dalej” (dzień ${dni})`); }
+      const t = (await b.innerText()).trim();
+      await b.scrollIntoViewIfNeeded().catch(() => {});
+      await b.click({ timeout: 10000 });
+      await strona.waitForTimeout(700);
+      if (/Rozegraj|Sparing/.test(t)) { await strona.waitForTimeout(800); if (await strona.getByText(/^(▶ Rozpocznij mecz|⏭⏭ Dograj do końca|✅ Zakończ i zapisz wynik)/).first().isVisible().catch(() => false)) { await dograjMecz(); mecze++; } else if (/Rozegraj/.test(t)) mecze++; }
+      else dni++;
+      if (await naMenuStartowym()) throw new Error(`po kliknięciu „${t}” gra wróciła do menu startowego`);
+    }
+    const dataPo = await sygnatura();
+    if (pelny && mecze === 0) throw new Error(`w ${dni} dniach nie rozegrano żadnego meczu`);
+    if (dataPrzed && dataPo && dataPrzed === dataPo) throw new Error(`data w grze nie zmieniła się (${dataPo})`);
+    return `dni: ${dni}, mecze: ${mecze}, ${dataPrzed} → ${dataPo}`;
+  });
+
+  // ——— 3. Zapis i wczytanie (prawdziwy autozapis gry, przeładowanie strony) ———
+  if (pelny) {
+    await krok("zapis → przeładowanie → Kontynuuj karierę", async () => {
+      await zakladka("Klub"); await zamknijNakladki();
+      const przed = await sygnatura();
+      await strona.waitForTimeout(4000); // autozapis gry po 1,5 s spokoju + zapis IndexedDB
+      await strona.reload({ waitUntil: "load", timeout: 120000 });
+      await czekajNaTekst("Kontynuuj karierę", 90000);
+      await kliknij("Kontynuuj karierę", 60000);
+      await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki(); await zakladka("Klub");
+      const po = await sygnatura();
+      if (!po) throw new Error("po wczytaniu brak daty gry na ekranie Klub");
+      if (przed && po !== przed) throw new Error(`wczytany zapis z innego dnia: przed ${przed}, po ${po}`);
+      return `data ${po}`;
+    }, { wymagaGry: false });
+  }
+
+  // ——— 4. Kluczowe ekrany ———
+  await krok("ekran: Klub", async () => { await zakladka("Klub"); await czekajNaTekst(/FINANSE|Finanse/); });
+  await krok("ekran: Terminarz", async () => { await zakladka("Mecze"); await czekajNaTekst(/kolejka|Kolejka|KOLEJKA/); });
+  await krok("ekran: Kadra", async () => { await zakladka("Skład"); await kliknij(/Kadra$/); await czekajNaTekst(/BR|OBR|POM|NAP/); });
+  await krok("ekran: Taktyka", async () => { await zakladka("Skład"); await kliknij(/📋 Taktyka$/); await czekajNaTekst(/Ustawienie|Formacja|formacja|1-4-|4-4-2|4-3-3|4-2-3-1/); });
+  await krok("ekran: Transfery", async () => { await zakladka("Transfery"); await strona.waitForTimeout(800); });
+  await krok("ekran: Tabela", async () => { await zakladka("Tabela"); await czekajNaTekst(/pkt|Pkt|PKT|M\b/); });
+  await krok("ekran: Reprezentacje", async () => {
+    await zakladka("Więcej"); await kliknij(/^Reprezentacje$/);
+    await czekajNaTekst(/Kadry|Terminarz|Powołani|Ranking/, 45000);
+  });
+  await krok("ekran: Stadion 3D (Mój klub)", async () => {
+    await zakladka("Więcej"); await kliknij(/^Mój klub$/);
+    const nag = strona.getByText("🏟 Stadion z lotu ptaka").first();
+    await nag.waitFor({ state: "attached", timeout: 30000 }); await nag.scrollIntoViewIfNeeded({ timeout: 15000 });
+    await strona.waitForTimeout(1500);
+    const webgl = await strona.evaluate(() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } });
+    if (!webgl) { wynik.ostrzezenia.push({ krok: krokNazwa, tekst: "brak WebGL w przeglądarce testowej — sprawdzony plan 2D" }); return "bez WebGL"; }
+    let n = 0; const t0 = Date.now();
+    while (Date.now() - t0 < 30000) { n = await strona.locator("canvas").count(); if (n > 0) break; await strona.waitForTimeout(700); }
+    if (!n) throw new Error("stadion 3D nie narysował się w 30 s (brak <canvas>)");
+    await strona.waitForTimeout(2500);
+    const wym = await strona.evaluate(() => [...document.querySelectorAll("canvas")].map((c) => `${c.width}×${c.height}`).join(", "));
+    return `canvas: ${wym}`;
+  });
+  await krok("ekran: Więcej → powrót do Klub", async () => { await zakladka("Więcej"); await zakladka("Klub"); await czekajNaTekst(/FINANSE|Finanse/); });
+  await kontekst.close();
+  return wynik;
+}
+
+const start = Date.now();
+let serwer, url = URL_ARG;
+if (!url) {
+  const k = path.resolve(KATALOG || path.join(path.dirname(new URL(import.meta.url).pathname), "..", "..", "..", "strona"));
+  if (!fs.existsSync(path.join(k, "index.html"))) { console.error(`Brak zbudowanej strony: ${k}/index.html`); process.exit(2); }
+  serwer = await serwuj(k); url = serwer.url;
+}
+const przegl = await chromium.launch({ headless: true, args: ["--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
+const straznik = setTimeout(() => { console.error(`PRZEKROCZONO LIMIT ${LIMIT_MIN} min`); fs.writeFileSync(path.join(WYJ, "raport.json"), JSON.stringify({ url, limit: true }, null, 1)); process.exit(3); }, LIMIT_MIN * 60000);
+const wyniki = [];
+try {
+  for (const [i, p] of PROFILE.entries()) {
+    if (!PROFILE_DEF[p]) { console.error(`nieznany profil: ${p}`); continue; }
+    wyniki.push(await testProfilu(przegl, url, p, i === 0));
+  }
+} finally { clearTimeout(straznik); await przegl.close().catch(() => {}); serwer?.zamknij(); }
+
+let bledow = 0;
+const linie = [];
+for (const w of wyniki) {
+  linie.push(`  [${w.profil}]`);
+  for (const k of w.kroki) linie.push(`   ${k.ok ? "✔" : "✘"} ${k.nazwa} (${(k.ms / 1000).toFixed(1)} s)${k.uwagi ? ` — ${k.uwagi}` : ""}`);
+  // ten sam błąd z wielu kroków raportujemy raz
+  const unik = new Map(); for (const b of w.bledy) { const kl = b.tekst.split("\n")[0]; if (!unik.has(kl)) unik.set(kl, b); }
+  for (const b of unik.values()) linie.push(`   ✘ BŁĄD [${b.krok}] ${b.tekst.split("\n")[0].slice(0, 300)}`);
+  for (const o of w.ostrzezenia.slice(0, 5)) linie.push(`   ⚠ [${o.krok}] ${o.tekst.slice(0, 200)}`);
+  bledow += unik.size;
+}
+fs.writeFileSync(path.join(WYJ, "raport.json"), JSON.stringify({ url, czasS: Math.round((Date.now() - start) / 1000), bledow, wyniki }, null, 1));
+console.log(`E2E ${url} — ${bledow ? `BŁĘDY: ${bledow}` : "OK"} (${Math.round((Date.now() - start) / 1000)} s, zrzuty: ${WYJ})`);
+console.log(linie.join("\n"));
+process.exit(bledow ? 1 : 0);

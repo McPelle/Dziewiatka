@@ -60,6 +60,7 @@ import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
 import { bramkarzZInnegoZespolu, nrZespolu, powolaniaAI, powolajZZespolu, zespolyKlubu } from "./rezerwy";
 import { konferencjaPo, konferencjaPrzed } from "./konferencje";
 import { autoSklad, raportAsystenta, skladZPlanu, dostepny, FORMACJE, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
+import { asystentTaktyki } from "./generatorTaktyki"; // asystent AUTO: pełna taktyka przed kolejką
 import { pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
 import { pogodaMeczuKlubu } from "./generatorPogody";
 import { rozwinAtrybuty } from "./atrybuty";
@@ -104,6 +105,8 @@ import { kulturaTrybun, noweFlagiTydzien } from "./flagi";
 import type { GraczXI, Historia, Klub, Konferencja, Wynik, Liga, Nastawienie, Sponsor, SponsorTyp, StanGry, WlasnoscKlubu, WpisTrenera, Zawodnik } from "./types";
 import { zpnSciezki, zpnGracza } from "./zpn";
 import { koniecSezonuRynku, prowizjaAgentaDla, transferRynkuAI, wiescRynku, wypozyczenieRynkuAI } from "./generatorRynku";
+import { limitWypozyczenPro, wolnoWypozyczycAI } from "./rynekTransferowy/przepisy";
+import { maPrawoGracza, progZakupuAI } from "./rynekTransferowy/operacje";
 import { karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, wplywyKolejkiGracza, wplywyStaleGracza } from "./generatorFinansow";
 import { mnoznikOferty } from "./generatorReklamStroju/wycena";
 import { komunikatNaszywek } from "./generatorBrandinguLig/komunikat";
@@ -511,10 +514,10 @@ export function przygotujKolejke(s: StanGry) {
   const zle = s.taktyka.sklad.filter((id) => !s.kluby[s.mojKlub].zawodnicy.includes(id) || !dostepny(s, s.zawodnicy[id]));
   if (s.taktyka.auto) {
     const przed = [...s.taktyka.sklad];
-    s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja);
-    s.taktyka.reczneSloty = true; // asystent ustawia zawodników dokładnie na slotach formacji
+    const gen = asystentTaktyki(s); // generatorTaktyki: formacja, XI tygodnia, ławka, role, SFG, instrukcje pod rywala (null = stary automat)
+    if (!gen) { s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); s.taktyka.reczneSloty = true; } // asystent ustawia zawodników dokładnie na slotach formacji
     const rap = raportAsystenta(s, przed, s.taktyka.sklad, s.taktyka.formacja);
-    if (rap.length && przed.length === 11) wiadomosc(s, `🧑‍🏫 Asystent ustalił skład na mecz:\n${rap.join("\n")}`);
+    if ((rap.length && przed.length === 11) || gen?.length) wiadomosc(s, `🧑‍🏫 Asystent ustalił skład na mecz:\n${[...(przed.length === 11 ? rap : []), ...(gen ?? [])].join("\n")}`);
   } else if (s.taktyka.plan && s.taktyka.plan.sklad.length) {
     // Ręczny skład gracza: wraca co kolejkę dokładnie tak, jak go ustawiłeś; tylko niedostępni są zastępowani na swojej pozycji.
     const { sklad, zmiany } = skladZPlanu(s, s.taktyka.plan);
@@ -1162,7 +1165,7 @@ export function zagrajKolejke(s: StanGry) {
       const incLive = moj && s.meczLive?.koniec ? s.meczLive.incydenty : undefined;
       if (moj) { const bus = wyjazdBusem(s, dom); if (bus) wiadomosc(s, bus); } // wyjazd PRZED meczem: zmęczenie podróżą liczy się w meczu (generatorZywegoSwiata/podroz)
       const dD = druz(dom, gosc), dG = druz(gosc, dom); // mecze tła: model meczu na żywo (engine/silnikSymulacja — ustawienie „silnik tła”), inaczej szybki model kolejki
-      const w = (moj ? null : meczTlaModelemNaZywo(s, liga === mojaL, dD, dG, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * atutGosci, derby: !!derbyNazwa })) ?? zagrajMecz(s, dD, dG, moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje });
+      const w = (moj ? null : meczTlaModelemNaZywo(s, liga === mojaL, dD, dG, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * atutGosci, derby: !!derbyNazwa })) ?? zagrajMecz(s, dD, dG, moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje, kompakt: !moj && liga === mojaL });
       if (moj) {
         poMeczu(s, w, derbyNazwa ?? null);
         if (pog.zmeczenie) for (const id of skladMoj) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(30, z.kondycja - pog.zmeczenie); } // upał / ciężkie boisko (generator pogody)
@@ -3206,7 +3209,7 @@ export function rynekAI(s: StanGry, skala = 1) {
   const juniorSet = new Set(s.kluby[s.mojKlub].juniorzy ?? []);
   const ile = Math.max(1, Math.round(losInt(6, 16) * skala));
   for (let t = 0; t < ile; t++) {
-    const kupcy = kluby.filter((k) => k.zawodnicy.length < 23 && k.kasa > 60000);
+    const kupcy = kluby.filter((k) => k.zawodnicy.length < 23 && k.kasa > progZakupuAI(k.poziom)); // rynekTransferowy: próg wg szczebla (klasa B nie ma 60 tys.)
     const buyer = kupcy[losInt(0, Math.max(0, kupcy.length - 1))];
     if (!buyer) continue;
     const sprz = kluby.filter((k) => k.id !== buyer.id && k.zawodnicy.length > 16);
@@ -3219,7 +3222,7 @@ export function rynekAI(s: StanGry, skala = 1) {
     // Realizm (engine/rynekRealia.ts): kandydaci pasujący do szczebla kupca; młodzi z wyższych lig — tylko wypożyczenie,
     // zawodnik w sile wieku nie schodzi o kilka lig (chyba że bogaty klub), weterani — jak najbardziej.
     const kandydaci = seller.zawodnicy.map((id) => s.zawodnicy[id])
-      .filter((z) => z && !z.macierzysty && !juniorSet.has(z.id) && z.umiej >= prog && !z.przyszlyKlub)
+      .filter((z) => z && !z.macierzysty && !juniorSet.has(z.id) && z.umiej >= prog && !z.przyszlyKlub && !maPrawoGracza(s, z.id)) // prawo pierwokupu/odkupu gracza — tylko przez licytację
       .sort((a, b) => b.umiej - a.umiej);
     let kand: Zawodnik | undefined; let forma: "kupno" | "wypozyczenie" | null = null;
     for (const z of kandydaci) { forma = realnyTransfer(s, z, seller, buyer); if (forma) { kand = z; break; } }
@@ -3253,6 +3256,7 @@ export function rynekAI(s: StanGry, skala = 1) {
 
 /** Wypożyczenie AI→AI „na ogranie”: zawodnik zostaje własnością klubu macierzystego, wraca po sezonie. */
 function wypozyczenieAI(s: StanGry, z: Zawodnik, seller: Klub, buyer: Klub) {
+  if (!wolnoWypozyczycAI(s, z, seller, buyer)) return; // rynekTransferowy: limity wypożyczeń FIFA/PZPN także dla klubów AI
   seller.zawodnicy = seller.zawodnicy.filter((x) => x !== z.id);
   z.klubId = buyer.id; buyer.zawodnicy.push(z.id);
   z.macierzysty = seller.id; z.wypozyczenieDo = s.sezon;
@@ -4078,18 +4082,10 @@ function doplataProc(poziomMacierzysty: number, poziomDocelowy: number): number 
 }
 
 /** Wypożyczenie zawodnika z innego klubu do siebie (na jeden sezon). Wyższa liga może dopłacać do pensji. */
-/** Limity wypożyczeń krajowych (uchwała PZPN VIII/124 §26): klub może mieć jednocześnie maks. 8 zawodników wypożyczonych
- *  DO siebie i 8 wypożyczonych Z siebie, z tym samym klubem maks. 4 w każdą stronę. Zawodnicy wypożyczeni przed końcem
- *  sezonu, w którym kończą 21 lat, nie wliczają się do limitu. */
+/** Limity wypożyczeń: zawodowcy wg FIFA RSTP art. 10 (od 2024/25: 6 do / 6 od klubu, 3 z jednym klubem; U-21 i wychowankowie
+ *  poza limitem), amatorzy wg PZPN (8 / 4) — rynekTransferowy/przepisy.ts. */
 function limitWypozyczen(s: StanGry, mojId: string, innyId: string, z: Zawodnik, kierunek: "do" | "z"): string | null {
-  if (z.wiek <= 21) return null;
-  const licz = (f: (x: Zawodnik) => boolean) => Object.values(s.zawodnicy).filter((x) => x.macierzysty && x.wiek > 21 && f(x)).length;
-  const doMnie = licz((x) => x.klubId === mojId), odeMnie = licz((x) => x.macierzysty === mojId);
-  const zTym = kierunek === "do" ? licz((x) => x.klubId === mojId && x.macierzysty === innyId) : licz((x) => x.macierzysty === mojId && x.klubId === innyId);
-  if (kierunek === "do" && doMnie >= 8) return "Limit PZPN: masz już 8 wypożyczonych zawodników powyżej 21 lat.";
-  if (kierunek === "z" && odeMnie >= 8) return "Limit PZPN: wypożyczyłeś już 8 zawodników powyżej 21 lat.";
-  if (zTym >= 4) return "Limit PZPN: z tym samym klubem możesz wymienić najwyżej 4 wypożyczenia w jedną stronę.";
-  return null;
+  return limitWypozyczenPro(s, mojId, innyId, z, kierunek); // rynekTransferowy/przepisy: FIFA art. 10 (6/6, 3 z klubem, bez U-21 i wychowanków), amatorzy PZPN 8/4
 }
 
 export function wypozyczDoSiebie(s: StanGry, zawodnikId: string): string | null {

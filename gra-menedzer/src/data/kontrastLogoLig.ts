@@ -5,9 +5,9 @@
 export interface KontrastLogo { tlo: string; obrys: string; k: number; jasne: boolean; halo?: string; hs?: number }
 
 export const KONTRAST_LOGO_LIG: Record<string, KontrastLogo> = {
-  "1liga": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 3.75, jasne: false },
-  "2liga": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 3.75, jasne: false },
-  "3liga": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 3.75, jasne: false },
+  "1liga": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 3.72, jasne: false },
+  "2liga": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 3.71, jasne: false },
+  "3liga": { tlo: "#ffffff", obrys: "rgba(15,26,46,0.55)", k: 4.47, jasne: true, halo: "rgba(255,255,255,0.75)", hs: 1 },
   "4liga_dolnoslaska": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 1.12, jasne: false, halo: "rgba(255,255,255,0.9)", hs: 2 },
   "4liga_kujawsko": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 2.56, jasne: false, halo: "rgba(255,255,255,0.9)", hs: 3 },
   "4liga_malopolska": { tlo: "#0f1a2e", obrys: "rgba(255,255,255,0.45)", k: 1.13, jasne: false, halo: "rgba(255,255,255,0.75)", hs: 2 },

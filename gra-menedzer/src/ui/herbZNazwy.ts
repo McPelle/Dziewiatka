@@ -195,6 +195,23 @@ const OGOLNY_CZLON = /^(?:sparta|union|dinamo|dynamo|lokomotiv|lokomotiw|spartak
 const ALIASY_OBCE: Record<string, string> = {
   "RB Salzburg": "Red Bull Salzburg", "RB Lipsk": "RB Leipzig", "Juventus Turyn": "Juventus", "Inter Mediolan": "Inter", "AC Mediolan": "AC Milan",
   "Internazionale Mediolan": "Inter", "Bayer 04 Leverkusen": "Bayer Leverkusen", "PSG": "Paris Saint-Germain", "Paris SG": "Paris Saint-Germain",
+  // ten sam klub inaczej zapisany w karierach / kadrach / rejestrze (sprawdzone ręcznie: nazwa, kraj, ciągłość klubu; kluby-następcy NIE)
+  "FK Transinvest": "transinvest", "FC Lorient": "lorient", "FC Lorient B": "lorient", "Lierse S.K. (2018)": "lierse",
+  "FC Energie Cottbus": "energie cottbus", "Cádiz CF": "cadiz", "Cádiz CF B": "cadiz", "F.C. Famalicão": "famalicao", "FC Famalicão": "famalicao",
+  "FC Metz": "metz", "FC Metz II": "metz", "FK Železiarne Podbrezová": "zeleziarne podbrezova", "AC Ajaccio": "ajaccio", "SK Dnipro-1": "dnipro 1",
+  "Gaziantep F.K.": "gaziantep", "Gaziantep FK": "gaziantep", "FC Hansa Rostock": "hansa rostock", "NK Zadar": "zadar", "Şamaxı FK": "samaxi",
+  "Exeter City F.C.": "exeter city", "FC Voluntari": "voluntari", "Örgryte IS Fotboll": "orgryte is", "AC Oulu": "oulu",
+  "SC Austria Lustenau": "austria lustenau", "PFC Cherno More Varna": "cherno more varna", "Oxford United F.C.": "oxford united",
+  "Oxford United FC": "oxford united", "FC Wacker Innsbruck": "wacker innsbruck", "FC Kyzylzhar": "kyzylzhar", "Ilkeston Town F.C.": "ilkeston town",
+  "FC Džiugas Telšiai": "dziugas telsiai", "FC Džiugas": "dziugas telsiai", "FK Sileks": "sileks", "Europa Point F.C.": "europa point",
+  "Hapoel Ra'anana A.F.C.": "hapoel ra anana", "FK Iskra Danilovgrad": "iskra danilovgrad", "FC Spaeri": "spaeri", "Sabail FK": "sabail",
+  "NK Bravo (Lublana)": "bravo lublana", "Real Madrid Castilla CF": "real madrid castilla", "Keçiörengücü SK": "keciorengucu",
+  "R.F.C. Seraing (1922)": "seraing", "Omonoia": "omonia", "Aris T.": "aris thessaloniki", "Breiðablik UBK": "breidablik",
+  "FC AP Brera Strumica": "brera strumica", "CS Concordia Chiajna": "concordia chiajna", "AaB Aalborg": "aalborg bk",
+  "Sunderland A.F.C": "sunderland", "Oldham Athletic A.F.C": "Oldham Athletic A.F.C.", "MFK Dukla Banská Bystrica": "Dukla Banská Bystrica",
+  "KF Shkupi": "FK Shkupi", "Recreativo Huelva": "Recreativo de Huelva", "Borneo FC": "borneo", "FC Seoul": "seoul", "Club Necaxa": "necaxa",
+  "Western United FC": "western united", "Daegu FC": "daegu", "Al-Ula FC": "al ula", "Club Always Ready": "always ready",
+  "Club Sol de América": "sol de america", "CD 1º de Agosto": "1 de agosto",
 };
 export function wariantyNazwy(n: string): [string, boolean, boolean, boolean][] {
   const w: [string, boolean, boolean, boolean][] = []; const byl = new Set([n]);
@@ -285,6 +302,9 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   }
   if (BARWY_WLASNE[n] && s) { const k = Object.values(s.kluby).find((x) => x.nazwa === n); if (k) return { typ: "klub", klub: k }; }
   const st = statyczne();
+  // skróty prasowe i inne zapisy klubów obcych (ALIASY_OBCE) — przed danymi barw, które znają te nazwy tylko z emblematem
+  const ao = ALIASY_OBCE[n] ?? ALIASY_OBCE[(nazwa ?? "").trim()];
+  if (ao) { const o = szukajObcy(st.obce, zlozNazwe(ao)); if (o && HERBY[o]) return { typ: "plik", klucz: o, nazwa: n }; }
   const proba = (nn: string): ZrodloHerbu | undefined => {
     const k = zlozNazwe(nn); if (!k) return undefined;
     if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, false); const kl = id ? w.poId.get(id) : undefined; if (kl) { const o = obcyBezHerbu(kl) ? kluczHerbuKlubuObcego(kl) : undefined; return o ? { typ: "plik", klucz: o, nazwa: kl.nazwa } : { typ: "klub", klub: kl }; } } // klub-gość bez pliku → oryginał po nazwie i kraju
@@ -323,8 +343,6 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   } // „Astana (Kazachstan)” → „Astana”
   // polska nazwa prasowa klubu obcego: klub + polski egzonim miasta („Juventus Turyn”, „Benfica Lizbona”, „Celtic Glasgow”) → sam klub,
   // tylko DOKŁADNIE w herbach obcych (z krajem, gdy nazwa bywa w kilku krajach); skróty prasowe („RB Salzburg”) — ALIASY_OBCE
-  const ao = ALIASY_OBCE[n];
-  if (ao) { const o = szukajObcy(st.obce, zlozNazwe(ao)); if (o) return { typ: "plik", klucz: o, nazwa: n }; }
   const mc = n.match(MIASTO_PL_KONIEC);
   if (mc && mc.index && !OGOLNY_CZLON.test(zlozNazwe(n.slice(0, mc.index)))) {
     const r = zlozNazwe(n.slice(0, mc.index)); const kk = (krajKlubu ?? kraj)?.trim().toUpperCase();

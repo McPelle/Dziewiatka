@@ -5,6 +5,7 @@
 // od niej zależnymi) twarz po poprawce = twarz przed.
 //   npx tsx scripts/karnacja/tester.ts [--dni 120] [--poziomy 1,4,8] [--szczegoly]
 import "../testy-gry/srodowisko";
+import { writeFileSync } from "node:fs";
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere } from "../../src/engine/sezon";
@@ -90,13 +91,13 @@ for (const poz of POZIOMY) {
   const skoraStart = new Map(start.map((c) => [c.klucz, skora(c.osoba)]));
   // symulacja dni: ta sama osoba (DNA + imię i nazwisko) ma tę samą karnację każdego dnia; DNA się nie zmienia (#71)
   const dnaStart = new Map(Object.values(s.zawodnicy).map((z) => [z.id, z.dna]));
-  const t0 = Date.now();
+  const t0 = performance.now();
   for (let d = 0; d < DNI; d++) cisza(() => dalejDzien(s));
   const koniec = ludzie(s);
   let zmianDna = 0, zmianSkory = 0, wspolnych = 0;
   for (const z of Object.values(s.zawodnicy)) if (dnaStart.has(z.id) && dnaStart.get(z.id) != null && dnaStart.get(z.id) !== z.dna) zmianDna++;
   for (const c of koniec) { const a = skoraStart.get(c.klucz); if (a == null) continue; wspolnych++; if (a !== skora(c.osoba)) zmianSkory++; }
-  console.log(`\n── ${lg.nazwa} (poziom ${poz}): ludzi na starcie ${start.length}, po ${DNI} dniach ${koniec.length} (${((Date.now() - t0) / 1000).toFixed(0)} s); wspólnych ${wspolnych}, zmian karnacji ${zmianSkory}, zmian DNA zawodników ${zmianDna}`);
+  console.log(`\n── ${lg.nazwa} (poziom ${poz}): ludzi na starcie ${start.length}, po ${DNI} dniach ${koniec.length} (${((performance.now() - t0) / 1000).toFixed(0)} s); wspólnych ${wspolnych}, zmian karnacji ${zmianSkory}, zmian DNA zawodników ${zmianDna}`);
   if (zmianSkory) blad(`${lg.nazwa}: ${zmianSkory} osób zmieniło karnację między dniami`);
   if (zmianDna) blad(`${lg.nazwa}: ${zmianDna} zawodników zmieniło DNA między dniami`);
   for (const c of [...start, ...koniec]) wszyscy.set(c.klucz, c);
@@ -142,6 +143,18 @@ void bezKarnacji;
 console.log(`Karnację skorygowano u ${zmienione} z ${lista.length} osób (${(zmienione / lista.length * 100).toFixed(1)}%); zmieniony kształt twarzy u skorygowanych: ${ksztalt} (największe przesunięcie morfu z wiekiem skóry ${maxD.toFixed(3)}); zmiany u pozostałych: ${rozne}`);
 if (rozne) blad(`${rozne} osób z niezmienioną karnacją ma inną twarz`);
 if (ksztalt) blad(`${ksztalt} skorygowanych osób ma zmieniony kształt twarzy`);
+// galeria studia grafiki: próbka skorygowanych osób (Polacy i inne kraje) → node scripts/studio-grafiki/portrety.mjs karnacja --osoby <plik> --przedpo
+const GALERIA = opc("--galeria", "");
+if (GALERIA) {
+  ustawKarnacjeDawna(true); const dawneSk = new Map(lista.map((c) => [c.klucz, skora(c.osoba)])); ustawKarnacjeDawna(false);
+  const zmien = lista.filter((c) => dawneSk.get(c.klucz) !== skora(c.osoba));
+  const polacy = zmien.filter((c) => c.kraj === "Polska" && (dawneSk.get(c.klucz) ?? 0) >= 4).slice(0, 16);
+  const inni = [...new Map(zmien.filter((c) => c.kraj !== "Polska").map((c) => [c.kraj, c])).values()].slice(0, 8);
+  const ciemniOk = lista.filter((c) => /Nigeria|Senegal|Brazylia|Ghana/.test(c.kraj) && skora(c.osoba) >= 5).slice(0, 4); // kontrola: Afryka/Brazylia bez zmian
+  const out = [...polacy, ...inni, ...ciemniOk].map((c) => ({ ...c.osoba, opis: `${c.kraj.slice(0, 10)} ${dawneSk.get(c.klucz)}→${skora(c.osoba)}` }));
+  writeFileSync(GALERIA, JSON.stringify(out));
+  console.log(`galeria: ${out.length} osób → ${GALERIA}`);
+}
 if (plCiemni) blad(`${plCiemni} Polaków z ciemną karnacją`);
 console.log(bledy ? `\n✘ BŁĘDY: ${bledy}` : "\n✔ OK — 0 błędów");
 process.exit(bledy ? 1 : 0);

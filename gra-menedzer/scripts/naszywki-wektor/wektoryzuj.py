@@ -25,6 +25,7 @@ AP = argparse.ArgumentParser()
 AP.add_argument("--scratch", default="/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad")
 AP.add_argument("--podglad", default=None)
 AP.add_argument("--repo", default=os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+AP.add_argument("--zasoby", action="store_true")
 A = AP.parse_args()
 S = A.scratch
 POD = A.podglad or os.path.join(S, "komplet_meczowy", "wektor")
@@ -62,7 +63,7 @@ def d_sciezki(sciezki, dx=0.0, dy=0.0, sk=1.0):
     out = []
     for p in sciezki:
         pts = [(x * sk + dx, y * sk + dy) for x, y in p]
-        out.append("M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in pts) + "Z")
+        out.append("M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + "Z")
     return "".join(out)
 
 
@@ -115,7 +116,7 @@ src_w = os.path.join(S, "lraw/b3/betclic-3-liga-news-biale-tlo.jpg")
 rgb = wczytaj(src_w)
 wyc = rgb[250:482, 258:700]  # czerwone pole bez obrzeża, sam wordmark z marginesem
 m = maska_bieli_na_czerwonym(wyc)
-zn = kontury(m, 8, 0.7)
+zn = kontury(m, 8, 1.1)
 x0, y0, x1, y1 = bbox(zn)
 SK = 100.0 / (y1 - y0)  # wysokość znaku = 100 jednostek
 znak_d = d_sciezki(zn, -x0 * SK, -y0 * SK, SK)
@@ -134,7 +135,7 @@ def dolne_pole(plik, wyc_box, k):
     ws = warstwy_na_bieli(r, pal)
     warstwy = []
     for kol, mm in zip(pal, ws):
-        cs = kontury(mm, 8, 0.6)
+        cs = kontury(mm, 8, 1.1)
         if cs: warstwy.append((kol, cs))
     return warstwy, (x1 - x0, y1 - y0)
 
@@ -170,21 +171,26 @@ for k, (plik, box, nk) in ZRODLA_LIG.items():
     print(f"{k}: wycinek {box}, warstwy {[(kol, len(cs)) for kol, cs in czyste]}", file=sys.stderr)
 
 
-def svg_ligi(k, kolor_znaku=BETCLIC_CZERWONY):
-    """Naszywka ligi bez tła: znak Betclic nad emblematem i napisem. Proporcja jak oryginał (≈0,92)."""
+UKLAD = {"W": 184.0, "H": 200.0, "znakSzer": 0.82, "znakY": 0.07}
+
+
+def warstwy_ligi(k):
+    """Warstwy dolnego pola (emblemat + „N LIGA”) w układzie 184×200 pod znakiem Betclic."""
     L = LIGI[k]; x0, y0, x1, y1 = L["bbox"]
-    W, H = 184.0, 200.0
-    # znak u góry: szerokość 82% pola
-    zw = W * 0.82; zs = zw / ZNAK["w"]; zh = 100 * zs
-    zx = (W - zw) / 2; zy = H * 0.07
-    # dolne pole: wpasuj w pozostałą wysokość
-    top = zy + zh + H * 0.06
+    W, H = UKLAD["W"], UKLAD["H"]
+    zh = 100 * (W * UKLAD["znakSzer"] / ZNAK["w"])
+    top = H * UKLAD["znakY"] + zh + H * 0.06
     dw, dh = x1 - x0, y1 - y0
     s = min((W * 0.86) / dw, (H - top - H * 0.03) / dh)
     dx = (W - dw * s) / 2 - x0 * s; dy = top - y0 * s
-    parts = [f'<path fill="{kolor_znaku}" transform="translate({zx:.2f} {zy:.2f}) scale({zs:.5f})" d="{ZNAK["d"]}"/>']
-    for kol, cs in L["warstwy"]:
-        parts.append(f'<path fill="{kol}" fill-rule="evenodd" d="{d_sciezki(cs, dx, dy, s)}"/>')
+    return [[kol, d_sciezki(cs, dx, dy, s)] for kol, cs in L["warstwy"]]
+
+
+def svg_ligi(k, kolor_znaku=BETCLIC_CZERWONY):
+    """Naszywka ligi bez tła (podgląd; w grze to samo składa naszywkiWektor.ts → svgNaszywkiLigi)."""
+    W, H = UKLAD["W"], UKLAD["H"]; zw = W * UKLAD["znakSzer"]; zs = zw / ZNAK["w"]
+    parts = [f'<path fill="{kolor_znaku}" transform="translate({(W - zw) / 2:.2f} {H * UKLAD["znakY"]:.2f}) scale({zs:.5f})" d="{ZNAK["d"]}"/>']
+    parts += [f'<path fill="{kol}" fill-rule="evenodd" d="{d}"/>' for kol, d in warstwy_ligi(k)]
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {H:.0f}">' + "".join(parts) + "</svg>"
 
 
@@ -194,17 +200,17 @@ def svg_znaku(kolor):
 
 # ——— zapis TS ———
 out = os.path.join(A.repo, "src/data/naszywkiWektor.ts")
-warstwy_ts = {}
-for k in LIGI:
-    warstwy_ts[k] = svg_ligi(k)
 with open(out, "w", encoding="utf-8") as f:
     f.write("// WYGENEROWANY: python3 -I scripts/naszywki-wektor/wektoryzuj.py — NIE edytować ręcznie.\n")
-    f.write("// Wektorowe naszywki BEZ TŁA: znak Betclic (czerwone pole usunięte) i naszywki Betclic 1./2./3. Ligi (emblemat + napis).\n")
+    f.write("// Wektorowe naszywki BEZ TŁA: znak Betclic (czerwone pole usunięte) i dolne pola naszywek Betclic 1./2./3. Ligi\n")
+    f.write("// (emblemat + „N LIGA”, białe pole usunięte). Składanie SVG: src/ui/naszywkiWektorowe.ts.\n")
     f.write(f"export const ZNAK_BETCLIC = {{ d: {json.dumps(ZNAK['d'])}, w: {ZNAK['w']}, h: 100 }} as const;\n")
     f.write(f"export const BETCLIC_CZERWONY = {json.dumps(BETCLIC_CZERWONY)};\n")
-    f.write("/** SVG naszywek lig 1–3 (viewBox 184×200, proporcja jak oryginał) — bez czerwonego i białego pola. */\n")
-    f.write("export const NASZYWKI_LIG_SVG: Record<\"l1\" | \"l2\" | \"l3\", string> = " + json.dumps(warstwy_ts, ensure_ascii=False, indent=1) + ";\n")
+    f.write(f"export const UKLAD_NASZYWKI_LIGI = {json.dumps(UKLAD)} as const;\n")
+    f.write("/** Warstwy [kolor, ścieżka] dolnego pola naszywek lig 1–3 w układzie 184×200 (pod znakiem Betclic). */\n")
+    f.write("export const WARSTWY_LIG: Record<\"l1\" | \"l2\" | \"l3\", [string, string][]> = " + json.dumps({k: warstwy_ligi(k) for k in LIGI}, ensure_ascii=False) + ";\n")
 print(f"zapisano {out} ({os.path.getsize(out) // 1024} kB)", file=sys.stderr)
+warstwy_ts = {k: svg_ligi(k) for k in LIGI}
 
 # ——— podglądy (inkscape → PNG) na różnych tłach ———
 def png_z_svg(svg, plik, szer):
@@ -215,3 +221,11 @@ png_z_svg(svg_znaku(BETCLIC_CZERWONY), os.path.join(POD, "znak_czerwony.png"), 1
 png_z_svg(svg_znaku("#ffffff"), os.path.join(POD, "znak_bialy.png"), 1200)
 for k in LIGI: png_z_svg(warstwy_ts[k], os.path.join(POD, f"{k}.png"), 736)
 print("podglądy:", POD, file=sys.stderr)
+
+# ——— zasoby UI (LogoLigi): PNG bez tła ×3 z wektora (tylko z --zasoby; oryginały z czerwonym polem zastąpione) ———
+if "--zasoby" in sys.argv:
+    for k, plik in (("l1", "1liga.png"), ("l2", "2liga.png"), ("l3", "3liga.png")):
+        cel = os.path.join(A.repo, "assets/ligi", plik)
+        png_z_svg(warstwy_ts[k], os.path.join(POD, f"zasob_{k}.png"), 552)
+        Image.open(os.path.join(POD, f"zasob_{k}.png")).convert("RGBA").save(cel, optimize=True)
+        print("zasób:", cel, file=sys.stderr)

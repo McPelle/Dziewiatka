@@ -67,7 +67,7 @@ for (const poz of szczeble) {
     for (const w of (i0 >= 0 ? s.wiadomosci.slice(0, i0) : [])) {
       const t = w.tekst;
       if (/^(❄️ Pierwszy|🌨️|🥵|🌡️|🧊|🥶 Siarczysty|🌪️|💧 Odwilż|🌧️ Ulewa)/.test(t)) { wiad++; const kl = t.slice(0, 14); kody.set(kl, (kody.get(kl) ?? 0) + 1); if (!pokazane.has(kl) || /Pierwszy/.test(t)) { pokazane.add(kl); console.log(`  [s${s.sezon} k${w.kolejka + 1}] ${t}`); } }
-      if (/^🎙 .*konferencji/.test(t)) { konf++; if (konf <= 4) console.log(`  [s${s.sezon} k${w.kolejka + 1}] ${t}`); }
+      if (/^🎙 .*(konferencji|portalem|przy linii)/.test(t)) { konf++; if (konf <= 4) console.log(`  [s${s.sezon} k${w.kolejka + 1}] ${t}`); }
       if (/nie odbył się w terminie/.test(t)) { przel++; if (przel <= 3) console.log(`  [s${s.sezon} k${w.kolejka + 1}] ${t.slice(0, 220)}`); }
       if (/w miejscowości w|undefined|NaN|\[object/.test(t)) blad(`zły tekst: ${t}`);
     }

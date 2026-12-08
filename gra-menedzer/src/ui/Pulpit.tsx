@@ -31,7 +31,7 @@ import { sezonTxt, zl } from "./format";
 import { jestDerby, jestPrzyjazn } from "../engine/derby";
 import { bilansKolejki, ileKolejek, kosztObozu, latTrenera, mojaLiga, nowySezon, OBOZY, obozDostepny, premiaZaCel, przejmijKlub, przyjmijOferteTrenera, stylRywala, wolneKlubyDlaZwolnionego, wyslijNaOboz, zagrajKolejke } from "../engine/sezon";
 import { tabelaLigi } from "../engine/swiat";
-import { pogodaMeczu } from "../engine/pogoda";
+import { pogodaDniaKlubu } from "../engine/pogoda/index";
 import { dataKolejki } from "../engine/kalendarz";
 import type { StanGry } from "../engine/types";
 import { KontraktTrenera } from "./KontraktTrenera";
@@ -208,6 +208,18 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
                 </Text>
               );
             })()}
+            {!s.koniecSezonu && (() => {
+              // mechanizm pogody (engine/pogoda): aura dnia w mieście klubu — temperatura teraz, zjawisko dnia, pora roku
+              let p: ReturnType<typeof pogodaDniaKlubu> | null = null;
+              try { p = pogodaDniaKlubu({ ...s } as StanGry, s.mojKlub, undefined, 13); } catch { p = null; }
+              if (!p) return null;
+              const zj = p.zjawiska.find((z) => z.waga >= 0.3);
+              return (
+                <Text style={[st.maly, { marginTop: -2, marginBottom: 4 }]} numberOfLines={2}>
+                  {p.miasto}: <Text style={{ color: p.temp <= 0 ? "#8fc1ff" : p.temp >= 28 ? "#ffa25a" : K.tekst, fontWeight: "800" }}>{p.temp}°C</Text> ({p.tMin}…{p.tMax}°C), {zj ? zj.opis : p.nazwa} · {p.poraNazwa}{p.poraTermNazwa !== p.poraNazwa ? ` (termicznie: ${p.poraTermNazwa})` : ""}
+                </Text>
+              );
+            })()}
             {!s.koniecSezonu && klimatDnia.dzien !== "zwykly" ? <Odznaka tekst={klimatDnia.podpis} puls={klimatDnia.dzien === "meczowy"} kolor={klimatDnia.dzien === "meczowy" ? "#ff5a5a" : undefined} /> : null}
           </View>
         </View>
@@ -278,6 +290,9 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
                     {seriaR !== 0 && <Text style={[st.maly, { color: seriaR > 0 ? K.zielony : K.czerwony }]}>Passa rywala: {seriaR > 0 ? `🔥 ${odm(seriaR, "zwycięstwo", "zwycięstwa", "zwycięstw")} z rzędu` : `🥶 ${odm(-seriaR, "porażka", "porażki", "porażek")} z rzędu`}</Text>}
                     <Text style={st.maly}>Prognoza u gospodarza ({s.kluby[gospodarz].miasto}): {pog.ikona} {pog.nazwa}, {prog.temp}°C · pewność {prog.pewnosc}%{pog.gole < 1 ? " — trudne warunki" : ""}</Text>
                     {prog.szczegoly ? <Text style={st.maly}>{prog.szczegoly}</Text> : null}
+                    {prog.temp >= 30 ? <Text style={[st.maly, { color: "#ffa25a" }]}>Upał w godzinie meczu — przy odczuwalnej powyżej 32°C sędzia zarządza przerwy na schłodzenie (ok. 30. i 75. minuty). Rotacja i nawodnienie.</Text>
+                      : pog.kod === "snieg" ? <Text style={[st.maly, { color: "#8fc1ff" }]}>Śnieg w prognozie — gra pomarańczową piłką zimową, linie odśnieżane przed meczem.</Text>
+                      : prog.temp <= 0 ? <Text style={[st.maly, { color: "#8fc1ff" }]}>Mróz w godzinie meczu — dłuższa rozgrzewka, termika pod koszulkami; twarda murawa zwiększa ryzyko urazów.</Text> : null}
                     <Text style={st.maly}>Mecze w tym sezonie: {h2h.length ? h2h.join(", ") : "jeszcze nie graliście"}</Text>
                     <Text style={[st.maly, { marginTop: 4 }]}>Kluczowi zawodnicy rywala:</Text>
                     {kluczowi.map((z) => (
@@ -308,7 +323,8 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         const forma = (wR?.forma ?? []).slice(-5).join("") || "—";
         const seriaR = ryw.seria ?? 0;
         const teraz = s.puchar.harmonogram?.includes(s.kolejka);
-        const pog = pogodaMeczu(ryw.miasto, s.kolejka, liga.terminarz.length);
+        let pog: { ikona: string; nazwa: string } = { ikona: "", nazwa: "—" }; // aura dnia u rywala z generatora pogody (wcześniej losowana przy każdym odświeżeniu)
+        try { const pd = pogodaDniaKlubu({ ...s } as StanGry, rid); pog = { ikona: pd.ikona, nazwa: `${pd.nazwa}, ${pd.tMin}…${pd.tMax}°C` }; } catch { /* bez pogody */ }
         const kluczowi = [...ryw.zawodnicy].map((id) => s.zawodnicy[id]).filter(Boolean).sort((a, b) => b.umiej - a.umiej).slice(0, 4);
         return (
           <View style={st.karta}>

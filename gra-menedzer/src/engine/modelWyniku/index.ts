@@ -33,15 +33,15 @@ export interface ParametrySzczebla {
 
 // Indeks = poziom − 1 (0 Ekstraklasa … 8 klasa C).
 export const SZCZEBLE: ParametrySzczebla[] = [
-  { baza: 1.22, nachylenie: 0.055, nasycenie: 7, ogon: 0.25, atut: 1.0, dzienKonia: 0.14, autobus: 0.08 },
-  { baza: 1.2, nachylenie: 0.06, nasycenie: 7, ogon: 0.25, atut: 1.0, dzienKonia: 0.15, autobus: 0.08 },
-  { baza: 1.25, nachylenie: 0.07, nasycenie: 7, ogon: 0.25, atut: 1.0, dzienKonia: 0.16, autobus: 0.09 },
-  { baza: 1.36, nachylenie: 0.075, nasycenie: 8, ogon: 0.25, atut: 1.02, dzienKonia: 0.17, autobus: 0.1 },
-  { baza: 1.45, nachylenie: 0.08, nasycenie: 8.5, ogon: 0.25, atut: 1.04, dzienKonia: 0.18, autobus: 0.1 },
-  { baza: 1.5, nachylenie: 0.082, nasycenie: 9, ogon: 0.25, atut: 1.05, dzienKonia: 0.19, autobus: 0.1 },
-  { baza: 1.6, nachylenie: 0.085, nasycenie: 9, ogon: 0.25, atut: 1.05, dzienKonia: 0.2, autobus: 0.1 },
-  { baza: 1.68, nachylenie: 0.088, nasycenie: 9.5, ogon: 0.25, atut: 1.06, dzienKonia: 0.21, autobus: 0.1 },
-  { baza: 1.75, nachylenie: 0.09, nasycenie: 10, ogon: 0.25, atut: 1.06, dzienKonia: 0.22, autobus: 0.1 },
+  { baza: 1.2, nachylenie: 0.06, nasycenie: 7, ogon: 0.25, atut: 1.0, dzienKonia: 0.1, autobus: 0.08 },
+  { baza: 1.18, nachylenie: 0.065, nasycenie: 7, ogon: 0.25, atut: 1.0, dzienKonia: 0.1, autobus: 0.08 },
+  { baza: 1.24, nachylenie: 0.075, nasycenie: 7.5, ogon: 0.25, atut: 1.0, dzienKonia: 0.11, autobus: 0.09 },
+  { baza: 1.36, nachylenie: 0.085, nasycenie: 8, ogon: 0.25, atut: 1.02, dzienKonia: 0.12, autobus: 0.1 },
+  { baza: 1.45, nachylenie: 0.1, nasycenie: 8.5, ogon: 0.25, atut: 1.04, dzienKonia: 0.13, autobus: 0.1 },
+  { baza: 1.52, nachylenie: 0.1, nasycenie: 9, ogon: 0.25, atut: 1.05, dzienKonia: 0.14, autobus: 0.1 },
+  { baza: 1.62, nachylenie: 0.105, nasycenie: 9, ogon: 0.25, atut: 1.05, dzienKonia: 0.15, autobus: 0.1 },
+  { baza: 1.7, nachylenie: 0.108, nasycenie: 9.5, ogon: 0.25, atut: 1.06, dzienKonia: 0.16, autobus: 0.1 },
+  { baza: 1.78, nachylenie: 0.11, nasycenie: 10, ogon: 0.25, atut: 1.06, dzienKonia: 0.17, autobus: 0.1 },
 ];
 export const szczebel = (poziom: number): ParametrySzczebla => SZCZEBLE[Math.max(0, Math.min(SZCZEBLE.length - 1, Math.round(poziom) - 1))];
 
@@ -137,13 +137,13 @@ export function kontekstMeczu(s: StanGry, domId: string, goscId: string, o: { po
 export function mnoznikStanu(roz: number, minuta: number, ai: boolean): number {
   const pozno = minuta >= 60 ? 1 : 0.6; // reakcja na wynik narasta w drugiej połowie
   if (roz >= 1) {
-    const rel = roz === 1 ? 0.93 : roz === 2 ? 0.84 : roz === 3 ? 0.72 : 0.6;
+    const rel = roz === 1 ? 0.93 : roz === 2 ? 0.8 : roz === 3 ? 0.64 : 0.52;
     const m = ai ? rel : roz >= 3 ? (roz === 3 ? 0.78 : 0.68) : 1;
     return 1 - (1 - m) * (roz >= 3 ? 1 : pozno);
   }
   if (roz <= -1) {
     if (!ai) return roz <= -4 ? 0.85 : 1;
-    const ryz = roz === -1 ? 1.16 : roz === -2 ? 1.06 : roz === -3 ? 0.9 : 0.8;
+    const ryz = roz === -1 ? 1.16 : roz === -2 ? 1.02 : roz === -3 ? 0.94 : 0.88;
     return ryz >= 1 ? 1 + (ryz - 1) * pozno : ryz;
   }
   return 1;
