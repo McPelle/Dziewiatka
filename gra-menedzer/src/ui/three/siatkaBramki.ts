@@ -87,8 +87,7 @@ export function siatkaNaBramke(g: THREE.Group, sb: SiatkaBramki, strona: -1 | 1,
   // ——— boki (trapezy) i dach (prostokąt Dg × W): jedna geometria, UV w kaflach
   const pos: number[] = [], uvs: number[] = [];
   const quad = (a: number[], b: number[], c: number[], d: number[]) => { // a-b-c-d w kolejności obwodu; UV z rzutu na płaszczyznę ściany
-    const u = (p: number[]) => [Math.abs(p[0]) / K + (Math.abs(p[2]) > W / 2 - 0.01 ? 0 : p[2] / K), p[1] / K];
-    for (const p of [a, b, c, a, c, d]) { pos.push(...p); const t = Math.abs(p[2]) > W / 2 - 0.01 ? [Math.abs(p[0]) / K, p[1] / K] : [p[2] / K, Math.abs(p[0]) / K]; uvs.push(...t); void u; }
+    for (const p of [a, b, c, a, c, d]) { pos.push(...p); const t = Math.abs(p[2]) > W / 2 - 0.01 ? [Math.abs(p[0]) / K, p[1] / K] : [p[2] / K, Math.abs(p[0]) / K]; uvs.push(...t); }
   };
   for (const z of [-W / 2, W / 2]) quad([0, 0, z], [Dd * strona, 0, z], [Dg * strona, H, z], [0, H, z]);
   if (Dg > 0.05) quad([0, H, -W / 2], [Dg * strona, H, -W / 2], [Dg * strona, H, W / 2], [0, H, W / 2]);

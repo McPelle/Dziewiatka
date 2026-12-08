@@ -7,13 +7,14 @@
 //    (WEBGL_lose_context) — sceny gry obsługują utratę kontekstu (zapas 2D / ponowna budowa),
 //  • przy przekroczeniu limitu jednoczesnych kontekstów (iOS 6, reszta 12) zwalnia najstarsze konteksty niewidoczne
 //    (płótna poza dokumentem: wspólne renderery portretów/strojów odbudują się same przy następnym użyciu).
-// Płótna renderowane poza ekranem od początku (portrety, stroje, zdjęcie drużyny) nie są ruszane, dopóki mieści się w limicie.
+// Płótna renderowane poza ekranem od początku (portrety, stroje, zdjęcie drużyny) nie są ruszane, dopóki mieści się w limicie
+// i aplikacja jest na ekranie; po zejściu w tło są oddawane (iOS ubija najpierw duże karty w tle).
 
 type Wpis = { g: WeakRef<WebGLRenderingContext>; c: WeakRef<HTMLCanvasElement>; t: number; byl: boolean; odpiety: number; zrodlo: string };
 const jestIOS = () => typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && (navigator as unknown as { maxTouchPoints: number }).maxTouchPoints > 1));
 
 const wpisy: Wpis[] = [];
-const diag = { zywe: 0, utworzone: 0, zwolnionePorzucone: 0, zwolnionePonadLimit: 0, limit: 12 };
+const diag = { zywe: 0, utworzone: 0, zwolnionePorzucone: 0, zwolnionePonadLimit: 0, zwolnioneWTle: 0, limit: 12 };
 let zainstalowano = false;
 
 function zwolnij(w: Wpis): boolean {
@@ -61,5 +62,13 @@ export function zainstalujStrazWebgl() {
     return g;
   };
   setInterval(przeglad, 3000);
+  // aplikacja w tle: iOS ubija w pierwszej kolejności karty w tle, które dużo zajmują — oddajemy konteksty renderowane poza
+  // ekranem (portrety, stroje, 360°, zdjęcie drużyny); odbudują się same przy następnym użyciu
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "hidden") return;
+    const t = Date.now(); // młodsze niż 15 s pomijamy (render w toku, np. zdjęcie drużyny — nie zapisać pustego obrazu)
+    for (const w of [...wpisy]) if (t - w.t > 15000 && !w.c.deref()?.isConnected && zwolnij(w)) diag.zwolnioneWTle++;
+    przeglad();
+  });
   (window as unknown as { __dzWebgl?: unknown }).__dzWebgl = { diag, wpisy: () => wpisy.map((w) => ({ wiek: Date.now() - w.t, naEkranie: !!w.c.deref()?.isConnected, zrodlo: w.zrodlo })) };
 }

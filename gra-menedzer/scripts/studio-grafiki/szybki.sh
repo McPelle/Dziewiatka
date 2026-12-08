@@ -16,7 +16,7 @@ node_modules/.bin/esbuild $P/wejscie.tsx --bundle --format=iife --outdir="$OUT" 
   --loader:.js=jsx --jsx=automatic --define:__DEV__=false --define:process.env.NODE_ENV=\"production\" --define:global=window \
   --resolve-extensions=.web.tsx,.web.ts,.web.js,.tsx,.ts,.js,.jsx,.json --log-level=error --minify
 cat > "$OUT/index.html" <<'H'
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <style>html,body,#root{height:100%;margin:0;background:#070c14}body{overflow:hidden}#root{display:flex}</style></head>
 <body><div id="root"></div><script src="wejscie.js"></script></body></html>
 H

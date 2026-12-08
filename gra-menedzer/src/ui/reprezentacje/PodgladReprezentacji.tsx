@@ -26,6 +26,8 @@ import { bramkarzeZ, strojeMeczuZ } from "./strojeReprezentacji";
 import { roznicaKolorow } from "../strojeDane";
 import { HerbKlubuNazwa } from "../HerbKlubuNazwa";
 import { ProfilKadrowicza, WierszKadrowicza, type DaneKadrowicza } from "./WierszKadrowicza";
+import { KartaMeczuR } from "./KartaMeczuR";
+import { ProfilZawodnika } from "../ProfilZawodnika";
 
 type Zakladka = "kadra" | "sztab" | "stadion" | "stroje" | "historia" | "dane";
 const ZAK: [Zakladka, string][] = [["kadra", "Kadra"], ["sztab", "Sztab"], ["stadion", "Stadion"], ["stroje", "Stroje"], ["historia", "Historia"], ["dane", "Federacja"]];
@@ -159,7 +161,7 @@ function Stroje({ s, r, kat, kapitan, bramkarz, start }: { s: StanGry; r: Reprez
   );
 }
 
-function Historia({ r, kat, mecze }: { r: ReprezentacjaPelnaZ; kat: KatZ; mecze: MeczR[] }) {
+function Historia({ r, kat, mecze, otworz }: { r: ReprezentacjaPelnaZ; kat: KatZ; mecze: MeczR[]; otworz: (m: MeczR) => void }) {
   const k = r.kategorie[kat], b = r.bilansZPolska;
   return (
     <View style={{ marginTop: 6 }}>
@@ -174,7 +176,7 @@ function Historia({ r, kat, mecze }: { r: ReprezentacjaPelnaZ; kat: KatZ; mecze:
       {mecze.length ? (
         <View style={{ marginBottom: 8 }}>
           <Text style={[st.tekst, { fontWeight: "800" }]}>Mecze z Polską w tej karierze</Text>
-          {mecze.map((m) => <Text key={m.id} style={st.maly}>{dataSlownie(m.data)} · {m.dom} – {m.gosc} {m.gd != null ? `${m.gd}:${m.gg}` : "(zaplanowany)"} · {m.faza}</Text>)}
+          {mecze.map((m) => <Pressable key={m.id} onPress={() => otworz(m)} style={({ pressed }) => [st.wiersz, { minHeight: 32, opacity: pressed ? 0.6 : 1 }]}><Text style={[st.maly, { flex: 1 }]}>{dataSlownie(m.data)} · {m.dom} – {m.gosc} {m.gd != null ? `${m.gd}:${m.gg}` : "(zaplanowany)"} · {m.faza}</Text><Text style={[st.maly, { color: K.akcent }]}>{m.gd != null ? "relacja ›" : "zapowiedź ›"}</Text></Pressable>)}
         </View>
       ) : null}
       {k?.turnieje.length ? <Text style={[st.tekst, { fontWeight: "800" }]}>Turnieje</Text> : null}
@@ -253,6 +255,8 @@ export function PodgladReprezentacji({ s, kraj, katStart = "A" }: { s: StanGry; 
   const [kat, setKat] = useState<KatZ>(katStart);
   const [z, setZ] = useState<Zakladka>("kadra");
   useEffect(() => { let ok = true; wczytajReprezentacjeZ(kraj, dzis).then((x) => ok && setR(x), () => ok && setR(null)); reprezentacjaZ("Polska").then((x) => ok && setPol(x), () => undefined); return () => { ok = false; }; }, [kraj]);
+  const [meczR, setMeczR] = useState<MeczR | null>(null); // karta meczu kadry (relacja / zapowiedź)
+  const [profil, setProfil] = useState<string | null>(null);
   const st0 = stanReprezentacji(s);
   const mecze = useMemo(() => Object.values(st0.mecze).filter((m) => m.kat === kat && ((m.dom === kraj && m.gosc === "Polska") || (m.gosc === kraj && m.dom === "Polska"))).sort((a, b) => a.data.localeCompare(b.data)), [st0, kraj, kat]);
   const nast = mecze.find((m) => m.gd == null);
@@ -287,7 +291,9 @@ export function PodgladReprezentacji({ s, kraj, katStart = "A" }: { s: StanGry; 
       {z === "sztab" && <Sztab r={r} kat={kat} />}
       {z === "stadion" && <Stadion s={s} r={r} kat={kat} />}
       {z === "stroje" && <Stroje s={s} r={r} kat={kat} kapitan={kapitan} bramkarz={bramkarz} start={startR} />}
-      {z === "historia" && <Historia r={r} kat={kat} mecze={mecze} />}
+      {z === "historia" && <Historia r={r} kat={kat} mecze={mecze} otworz={setMeczR} />}
+      {meczR && <KartaMeczuR s={s} st0={st0} m={meczR} onClose={() => setMeczR(null)} profil={setProfil} />}
+      {profil && <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => undefined} />}
       {z === "dane" && <Dane r={r} kat={kat} />}
     </ScrollView>
   );

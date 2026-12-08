@@ -786,7 +786,7 @@ export function odpowiedzKonferencja(s: StanGry, idx: number) {
     if (o.motywacja) s.motywacjaMeczu = Math.max(-0.05, Math.min(0.05, (s.motywacjaMeczu ?? 0) + o.motywacja));
     if (o.zawodnik && s.zawodnicy[o.zawodnik.id]) { const z = s.zawodnicy[o.zawodnik.id]; z.morale = Math.max(0, Math.min(100, z.morale + o.zawodnik.morale)); }
     const red = k.dziennikarz?.redakcja ?? k.media;
-    wiadomosc(s, `🎙 ${red ? red + ": " : ""}${o.naglowek ? `„${o.naglowek}” — ` : ""}${o.odzew}`);
+    wiadomosc(s, `🎙 ${red ? red + ": " : ""}${o.naglowek ? `„${o.naglowek.replace(/^[„"]+|[”"]+$/g, "")}” — ` : ""}${o.odzew}`);
     // studio sędziów: publiczna krytyka sędziego → organ dyscyplinarny (upomnienie / nagana / kara pieniężna — generatorSedziow/kary.ts)
     { const ost = ostroscKrytyki(k.kontekst, o.tekst); if (ost) karaZaKrytyke(s, { kto: `trener ${s.kluby[s.mojKlub]?.nazwa ?? ""}`.trim(), klubId: s.mojKlub, ostrosc: ost, klucz: `${s.sezon}:${s.kolejka}:${k.typ ?? "konf"}` }); }
   } else if (idx < 0 && k.typ) {
@@ -2957,7 +2957,7 @@ function nowySezonWlasciwy(s: StanGry) {
             // Pożegnanie legendy w barwach klubu: zastrzeżony numer, trwały wzrost zaufania, trybuna i trener-wychowanek.
             s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 8);
             if (numer > 0) { k.numeryZastrzezone = [...(k.numeryZastrzezone ?? []), numer].filter((n, idx, a) => a.indexOf(n) === idx); }
-            wiadomosc(s, `🎇 Mecz pożegnalny ${imieINazwisko(z)} przy kompletnych trybunach. Numer ${numer || "—"} zostaje zastrzeżony. Kibice długo nie zapomną.`);
+            wiadomosc(s, `🎇 Mecz pożegnalny ${dopOsoby(z)} przy kompletnych trybunach. Numer ${numer || "—"} zostaje zastrzeżony. Kibice długo nie zapomną.`);
             if (!k.trybunaImienia) { k.trybunaImienia = `${imieINazwisko(z)}`; wiadomosc(s, `🏟 Kibice nazwali trybunę imieniem ${imieINazwisko(z)} — duma i wdzięczność na pokolenia.`); }
             if (wychow && (k.akademia ?? 1) < 5 && szansa(0.6)) { k.akademia = (k.akademia ?? 1) + 1; wiadomosc(s, `🎓 ${imieINazwisko(z)} zostaje w klubie jako trener-wychowanek w akademii — poziom szkolenia młodzieży rośnie.`); }
           }

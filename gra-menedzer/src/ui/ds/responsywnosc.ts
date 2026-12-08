@@ -142,7 +142,14 @@ export function zainstalujResponsywnosc() {
   D.addEventListener = (t, h) => { const h2 = (d: unknown) => { const x = d as { window?: { width: number; height: number } }; h(x?.window ? { ...x, window: przelicz(x.window) } : d); }; mapa.set(h, h2); return addOryg(t, h2); };
   D.removeEventListener = (t, h) => remOryg(t, mapa.get(h) ?? h);
   // zmiana rozmiaru: przeliczenie przed słuchaczami react-native-web (nasłuch w fazie przechwytywania na window)
-  const odswiez = () => { const n = zmierz(); const zm = n.typ !== biezacy.typ || n.skala !== biezacy.skala || n.szer !== biezacy.szer || n.wys !== biezacy.wys || n.mysz !== biezacy.mysz;
+  let ostatniaSzer = window.innerWidth;
+  const odswiez = () => { let n = zmierz();
+    // klawiatura ekranowa (Android: interactive-widget=resizes-content, iPad) zmniejsza tylko wysokość — nie zmieniamy wtedy typu
+    // układu (np. tablet poziomo z klawiaturą nie może nagle stać się „telefonem” i przebudować całego ekranu w trakcie pisania)
+    const pole = document.activeElement as HTMLElement | null;
+    if (pole && (pole.tagName === "INPUT" || pole.tagName === "TEXTAREA" || pole.isContentEditable) && window.innerWidth === ostatniaSzer && n.typ !== biezacy.typ) n = { ...biezacy, wys: n.wys };
+    ostatniaSzer = window.innerWidth;
+    const zm = n.typ !== biezacy.typ || n.skala !== biezacy.skala || n.szer !== biezacy.szer || n.wys !== biezacy.wys || n.mysz !== biezacy.mysz;
     if (!zm) return; biezacy = n; zastosuj(n); sluchacze.forEach((f) => f()); };
   window.addEventListener("resize", odswiez, true);
   window.visualViewport?.addEventListener("resize", odswiez);

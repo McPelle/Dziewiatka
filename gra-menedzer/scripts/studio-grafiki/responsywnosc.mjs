@@ -111,7 +111,10 @@ for (const prof of PROF) {
   const { ctx, p, bledy } = await nowaStrona(prof); const ekr = {}; wynik.profile[prof] = { opis: PROFILE[prof].opis, ekrany: ekr, bledy };
   const zrob = async (n, akcja, opc = {}) => {
     if (!EKRANY.includes(n)) return; const t0 = Date.now();
-    try { await akcja(); await p.waitForTimeout(opc.czekaj ?? 1800); await p.evaluate(() => { window.__lt = []; });
+    try { await akcja(); await p.waitForTimeout(opc.czekaj ?? 1800);
+      // ekrany zakładek od góry (zakładka pamięta przewinięcie z poprzedniej wizyty) — porównywalne zrzuty przed/po
+      if (!opc.trzyD) await p.evaluate(() => { for (const e of document.querySelectorAll("div")) { if (e.scrollTop > 0 && e.scrollHeight > e.clientHeight) e.scrollTop = 0; } });
+      await p.waitForTimeout(300); await p.evaluate(() => { window.__lt = []; });
       const f = path.join(WY, `${prof}_${n}.png`); await p.screenshot({ path: f, timeout: 20000 });
       ekr[n] = { ok: true, plik: path.basename(f), ms: Date.now() - t0, ...(await pomiar(p, prof, opc)) };
     } catch (e) { const f = path.join(WY, `${prof}_${n}.png`); await p.screenshot({ path: f, timeout: 20000 }).catch(() => {}); ekr[n] = { ok: false, plik: path.basename(f), blad: String(e.message).split("\n")[0].slice(0, 200) }; }

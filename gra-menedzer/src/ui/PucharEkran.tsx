@@ -283,14 +283,15 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
   return (
     <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 30 }}>
       {s.superpuchar && (
-        <View style={[st.karta, st.wiersz, { gap: 12, alignItems: "center" }]}>
+        <Pressable onPress={() => { const sp = s.superpuchar!; const id = (n: string) => Object.values(s.kluby).find((k) => k.nazwa === n)?.id ?? `?${n}`; setKarta({ dom: id(sp.zwyciezca), gosc: id(sp.przegrany), nazwy: [sp.zwyciezca, sp.przegrany], wynikTekst: sp.wynik, rozgrywki: `Superpuchar Polski ${sp.sezon}` }); }} style={({ pressed }) => [st.karta, st.wiersz, { gap: 12, alignItems: "center", opacity: pressed ? 0.7 : 1 }]}>
           <LogoLigi nazwa="Superpuchar Polski" rozmiar={48} plakietka />
           <View style={{ flex: 1 }}>
             <Text style={st.naglowek}>Superpuchar Polski {s.superpuchar.sezon}</Text>
             <Text style={[st.tekst, { fontWeight: "800" }]}>🏆 {s.superpuchar.zwyciezca}</Text>
             <Text style={st.maly}>{s.superpuchar.zwyciezca} — {s.superpuchar.przegrany}: {s.superpuchar.wynik} · mistrz kontra zdobywca Pucharu Polski, przy remisie od razu rzuty karne</Text>
           </View>
-        </View>)}
+          <Text style={[st.tekst, { color: M.akcent }]}>›</Text>
+        </Pressable>)}
       <Europa s={s} otworz={setKartaEuro} />
       <KartaMeczuEuro s={s} cel={kartaEuro} onClose={() => setKartaEuro(null)} />
       <Pressable onPress={() => setUefa(true)} accessibilityRole="button" style={[st.karta, st.wiersz, { gap: 10, alignItems: "center", borderColor: M.akcent, borderWidth: 1 }]}>

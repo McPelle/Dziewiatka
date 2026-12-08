@@ -266,7 +266,7 @@ export function przetworzNegocjacje(s: StanGry) {
     } else if (n.etap === "rejestracja") {
       const p = n.propozycja!;
       const r = negocjujTransfer(s, z.id, { ...n.oferta, pensja: p.pensja, lata: p.lata, premia: p.premia, klauzula: p.klauzula || undefined }, { uzgodnione: true }); // warunki już uzgodnione z zawodnikiem/agentem
-      if (!r.ok) { n.etap = "zerwana"; n.dziennik.push(`❌ Nie udało się sfinalizować: ${r.powod}`); wiad(s, `❌ Transfer ${nazwa(s, z)} nie doszedł do skutku: ${r.powod}`); continue; }
+      if (!r.ok) { n.etap = "zerwana"; n.dziennik.push(`❌ Nie udało się sfinalizować: ${r.powod}`); wiad(s, `❌ Transfer ${dopOsoby(z)} nie doszedł do skutku: ${r.powod}`); continue; }
       z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
       ustawUmoweZaMecz(s, z, p.zaMecz); // #127: umowa „za mecz” (albo wyczyszczenie po zwykłej umowie)
       // Lista 2 #19/#20: opłata za potwierdzenie/zmianę barw w Extranecie wg taryfikatora ZPN (szczebel centralny — PZPN)
@@ -278,7 +278,7 @@ export function przetworzNegocjacje(s: StanGry) {
       if (ekw.kwota > 0 && n.oferta.kwota === 0) {
         s.kluby[s.mojKlub].kasa -= ekw.kwota;
         const k = Object.values(s.kluby).find((x) => x.nazwa === ekw.klub); if (k) k.kasa += ekw.kwota;
-        wiad(s, `🎓 Ekwiwalent za wyszkolenie (PZPN): ${zl(ekw.kwota)} dla ${dopKlubu(ekw.klub)}.`);
+        wiad(s, `🎓 Ekwiwalent za wyszkolenie (PZPN): ${zl(ekw.kwota)} dla ${ekw.klub ? dopKlubu(ekw.klub) : "klubu macierzystego"}.`);
       }
       {
         const moj = s.kluby[s.mojKlub];

@@ -43,5 +43,12 @@ export function realnyTransfer(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupie
 export function wolnyPodpisze(s: StanGry, z: Zawodnik, kupiec: Klub): boolean {
   const [, hi] = zakresUmiej(kupiec.poziom);
   if (z.umiej <= hi + 6) return true;
+  // Audyt 2026 r5: w piłce amatorskiej (IV liga i niżej) zawodnik ze szczebla centralnego to weteran z okolicy (33+)
+  // albo transfer „bogatego” klubu; obcokrajowiec po kontrakcie zawodowym wraca do siebie, a nie do klasy B.
+  if (kupiec.poziom >= 5) {
+    const obcy = !!z.kraj && z.kraj !== "Polska";
+    if (obcy) return kupiec.poziom <= 5 && bogatyKlub(s, kupiec);
+    return z.wiek >= 33 || (kupiec.poziom <= 6 && bogatyKlub(s, kupiec));
+  }
   return z.wiek >= 31 || bogatyKlub(s, kupiec);
 }

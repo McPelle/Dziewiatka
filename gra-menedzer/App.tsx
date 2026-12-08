@@ -275,8 +275,8 @@ function NaglowekKlubu({ s, zakladka, u, onMenu, onNowa }: { s: StanGry; zakladk
   const baza = nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa;
   const pd = klub.tozsamosc?.przydomek || przydomek(baza);
   const rok = klub.zalozony ?? rokZalozenia(baza);
-  // wielkość nagłówka wg układu (ds/responsywnosc): telefon 1, tablet 1,35, komputer 1,7 (do tego skala całego interfejsu)
-  const f = u.typ === "desktop" ? 1.7 : u.typ === "tablet" ? 1.35 : 1;
+  // wielkość nagłówka wg układu (ds/responsywnosc): telefon 1, tablet 1,3, komputer 1,5 (do tego skala całego interfejsu)
+  const f = u.typ === "desktop" ? 1.5 : u.typ === "tablet" ? 1.3 : 1;
   const fs = (v: number) => Math.round(v * f * 10) / 10;
   const dl = klub.nazwa.length;
   return (

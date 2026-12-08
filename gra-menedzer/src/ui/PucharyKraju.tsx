@@ -21,6 +21,7 @@ import { zl } from "./format";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
+import { KartaMeczu, type MeczKarty, type WpisPrzebiegu } from "./mecz/KartaMeczu";
 
 type Zakladka = "droga" | "sts" | "zpn" | "super" | "terminy" | "archiwum";
 const ZAKLADKI: [Zakladka, string][] = [["droga", "Nasza droga"], ["sts", "STS Puchar Polski"], ["zpn", "PP ZPN (16)"], ["super", "Superpuchary"], ["terminy", "Terminarz"], ["archiwum", "Archiwum"]];
@@ -28,8 +29,20 @@ const dataPl = (t: string) => (t ? t.split("-").reverse().join(".") : "termin wg
 /** Podgląd zawodnika z kadry pucharowej: utrwala drużynę w świecie gry (skauting, obserwacja, transfer) i otwiera profil. */
 const PokazZawodnika = createContext<(d: Druzyna, g: { dna?: number; id?: string; kto: string }) => void>(() => {});
 
-function Mecz({ m, moj, s }: { m: MeczPuch; moj: string; s: StanGry }) {
+/** Mecz pucharu → karta meczu (wspólna z ligą: ui/mecz/KartaMeczu.tsx). Mecz Twojego klubu — pełna relacja, jeśli to ostatni. */
+function kartaPucharuKraju(s: StanGry, m: MeczPuch, runda?: string): MeczKarty {
+  const dom = m.dom.id && s.kluby[m.dom.id] ? m.dom.id : `?${m.dom.klucz}`, gosc = m.gosc.id && s.kluby[m.gosc.id] ? m.gosc.id : `?${m.gosc.klucz}`;
+  const om = s.puchar?.ostatniMecz; const pelny = m.zKariery && om && om.dom === dom && om.gosc === gosc ? om : null;
+  const przebieg: WpisPrzebiegu[] = strzelcyMeczu(s, m).map((g) => ({ min: g.min, lewo: g.strona === "dom", gol: true, id: g.id, t: g.samoboj ? `⚽ gol samobójczy (${g.kto})` : `⚽ ${g.kto}${g.karny ? " (k.)" : ""}` }));
+  if (m.karne) przebieg.push({ lewo: true, t: `rzuty karne ${m.karne[0]}:${m.karne[1]}` });
+  return { dom, gosc, nazwy: [m.dom.nazwa, m.gosc.nazwa], wynik: pelny, wynikTekst: m.wynikTekst && !m.wynikTekst.includes(m.dom.nazwa) ? m.wynikTekst : tekstWyniku(m),
+    rozgrywki: runda, data: dataPl(m.data), przebieg,
+    opis: [`${m.dom.klasa} – ${m.gosc.klasa}`, m.godz ? `godz. ${m.godz}${m.swiatla ? " (przy sztucznym świetle)" : ""}` : "", m.obiekt ? m.obiekt : "", m.widzowie > 0 ? `${m.widzowie.toLocaleString("pl-PL")} widzów${m.komplet ? " (komplet)" : ""}` : "", m.transmisja ? `transmisja: ${m.transmisja}` : ""].filter(Boolean).join(" · ") };
+}
+
+function Mecz({ m, moj, s, runda }: { m: MeczPuch; moj: string; s: StanGry; runda?: string }) {
   const [otw, setOtw] = useState(false);
+  const [karta, setKarta] = useState<MeczKarty | null>(null);
   const nasz = m.dom.nazwa === moj || m.gosc.nazwa === moj;
   const w = m.wynikTekst ? m.wynikTekst : tekstWyniku(m);
   const zwD = m.zwyciezca === m.dom.klucz;
@@ -49,6 +62,8 @@ function Mecz({ m, moj, s }: { m: MeczPuch; moj: string; s: StanGry }) {
       )}
       {otw && (gole.length ? <Text style={[st.maly, { fontSize: 11 }]}>⚽ {gole.map((g, i) => <Text key={i}>{i ? " · " : ""}<Text style={{ color: g.samoboj ? K.szary : K.niebieski }} onPress={g.samoboj ? undefined : () => pokaz(g.strona === "dom" ? m.dom : m.gosc, g)}>{tekstGola(g)}</Text> ({g.strona === "dom" ? m.dom.nazwa : m.gosc.nazwa})</Text>)}</Text>
         : <Text style={[st.maly, { fontSize: 11, color: K.szary }]}>{m.zKariery ? "Mecz Twojego klubu — pełny zapis w historii meczów." : m.walkower ? "Walkower — bez strzelców." : "Bez goli w regulaminowym czasie."}</Text>)}
+      {otw && <Pressable onPress={() => setKarta(kartaPucharuKraju(s, m, runda))} style={{ alignSelf: "flex-end", paddingVertical: 4 }}><Text style={[st.maly, { color: M.akcent, fontWeight: "800" }]}>{m.gd != null && (m.zwyciezca || m.wynikTekst) ? "relacja ›" : "zapowiedź ›"}</Text></Pressable>}
+      {karta && <KartaMeczu s={s} mecz={karta} onClose={() => setKarta(null)} />}
     </Pressable>
   );
 }
@@ -67,7 +82,7 @@ function Runda({ r, moj, otwarta, przelacz, s, premia, smaczek }: { r: RundaPuch
         {premia && <Text style={[st.maly, { fontSize: 11 }]}>💰 Premia PZPN: {premia}</Text>}
         {smaczek && <Text style={[st.maly, { fontSize: 11, color: M.akcent }]}>{smaczek}</Text>}
       </Pressable>
-      {otwarta && r.mecze.map((m) => <Mecz key={m.id} m={m} moj={moj} s={s} />)}
+      {otwarta && r.mecze.map((m) => <Mecz key={m.id} m={m} moj={moj} s={s} runda={r.nazwa} />)}
     </View>
   );
 }
@@ -204,7 +219,7 @@ function NaszaDroga({ sp, s, moj }: { sp: SezonPucharow; s: StanGry; moj: string
         {mecze.map(({ roz, r, m }) => (
           <View key={m.id} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 4 }}>
             <Text style={[st.maly, { fontWeight: "800" }]}>{roz.nazwa} — {r.nazwa} · {dataPl(r.data)}</Text>
-            <Mecz m={m} moj={moj} s={s} />
+            <Mecz m={m} moj={moj} s={s} runda={`${roz.nazwa} — ${r.nazwa}`} />
           </View>
         ))}
       </View>

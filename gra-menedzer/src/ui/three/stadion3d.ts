@@ -21,7 +21,7 @@ const miesiacGry = (s: StanGry | null) => { try { return s ? dzisiaj(s).data.get
 import { materialMurawy, ustawMurawe, wariantKoszenia } from "./zasoby/murawa";
 import { rysujReklame, teksturaReklamy, zaladujReklamy } from "./zasoby/reklamy";
 import { logoSponsora, uriLogo } from "../logoSponsora";
-import { siatkaStadionu, teksturaSiatki, type SiatkaBramki } from "./siatkaBramki";
+import { siatkaDlaStadionu, siatkaNaBramke, type SiatkaBramki } from "./siatkaBramki";
 import { dodajSponsorowStadionu } from "./sponsorzyStadionu3d";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { GLSL_RUCH, geometriaKibica3D, materialKibica3D } from "./zasoby/kibic3d";
@@ -151,19 +151,13 @@ function teksturaOtoczeniaBoiska(snieg: boolean): THREE.CanvasTexture {
 export function bramka(strona: -1 | 1, siatka: boolean, kolorSiatki = "255,255,255", wzorS?: SiatkaBramki): THREE.Group {
   const g = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.2 });
-  const r = 0.06, W = 7.32, H = 2.44, D = 2;
+  const r = 0.06, W = 7.32, H = 2.44;
   const cyl = (len: number) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
   const s1 = cyl(H); s1.position.set(0, H / 2, -W / 2); const s2 = cyl(H); s2.position.set(0, H / 2, W / 2);
   const p = cyl(W); p.rotation.x = Math.PI / 2; p.position.set(0, H, 0);
   for (const m of [s1, s2, p]) { m.castShadow = true; g.add(m); }
   if (siatka) {
-    const tex = teksturaSiatki(wzorS ?? { wzor: "kwadrat", kolor: kolorSiatki, grubosc: 2 }); // wzór oczek: siatkaBramki.ts
-    const mk = (w: number, h: number, rx: number, ry: number) => { const t = tex.clone(); t.repeat.set(rx, ry); t.needsUpdate = true; return new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false }); };
-    const tyl = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mk(W, H, 18, 6)); tyl.rotation.y = Math.PI / 2; tyl.position.set(D * strona, H / 2, 0); tyl.name = "siatka";
-    const gora = new THREE.Mesh(new THREE.PlaneGeometry(D, W), mk(D, W, 5, 18)); gora.rotation.x = Math.PI / 2; gora.position.set((D / 2) * strona, H, 0);
-    const b1 = new THREE.Mesh(new THREE.PlaneGeometry(D, H), mk(D, H, 5, 6)); b1.position.set((D / 2) * strona, H / 2, -W / 2);
-    const b2 = b1.clone(); b2.position.z = W / 2;
-    g.add(tyl, gora, b1, b2);
+    siatkaNaBramke(g, wzorS ?? { wzor: "kwadrat", kolor: kolorSiatki, grubosc: 2 }, strona); // wzór, kolor i napięcie siatki: siatkaBramki.ts (engine/osrodek)
   }
   g.position.set((strona * DL) / 2, 0, 0);
   return g;
@@ -372,7 +366,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const siatki: THREE.Mesh[] = [];
   const dnaS = dnaStadionu(klub.nazwa);
   const kolSiatki = dnaS() < 0.55 ? "255,255,255" : ["30,60,160", "200,30,40", "240,200,40", "40,140,60", "20,20,20"][Math.floor(dnaS() * 5)];
-  const kk = new THREE.Color(kol1), wzorSiatki = siatkaStadionu(dnaStadionu("siatka:" + klub.nazwa), klub.poziom, kolSiatki !== "255,255,255" ? kolSiatki : `${Math.round(kk.r * 255)},${Math.round(kk.g * 255)},${Math.round(kk.b * 255)}`);
+  const wzorSiatki = siatkaDlaStadionu(s, klub); // generator siatek (engine/osrodek): wybór gracza albo DNA obiektu + szczebel
   for (const st of [-1, 1] as const) { const b = bramka(st, !nisko || r() < 0.4, kolSiatki, wzorSiatki); grupa.add(b); b.traverse((x) => { if (x.name === "siatka") siatki.push(x as THREE.Mesh); }); }
   // chorągiewki rożne
   const choragiewkiRozne: THREE.Mesh[] = [];

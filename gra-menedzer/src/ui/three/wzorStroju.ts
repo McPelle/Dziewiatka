@@ -49,6 +49,8 @@ export interface OpcjeStroju3D {
   /** szczegóły kompletu z danych (kolor numerów, kołnierza, rękawy) */ wyglad?: WygladKompletu;
   /** kamera z boku (podgląd rękawa): lewy — lewy rękaw zawodnika, prawy — prawy */ widok?: "lewy" | "prawy";
   /** krój kołnierza z danych kompletu (kluby europejskie, reprezentacje: "okragly" | "v" | "polo" | "stojka"); brak — gra dobiera sama */ kolnierz?: string;
+  /** (stroj3d) docelowa szerokość obrazu w pikselach URZĄDZENIA (szerokość CSS × DPR) — render bez skalowania w górę */ piksele?: number;
+  /** (studio) wymuszony bok panelu tekstury projektu / rękawów — podgląd tekstur takich jak w meczu 3D */ teksturaR?: number; rekawyR?: number;
 }
 /** Krój kołnierza z danych → krój rysowany (stójka ≈ polo bez wyłogów: wyższy ściągacz). */
 export function normalizujKolnierz(k: string | undefined): "okragly" | "V" | "polo" | undefined {

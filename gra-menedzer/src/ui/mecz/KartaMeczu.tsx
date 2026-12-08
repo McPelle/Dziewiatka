@@ -76,7 +76,7 @@ function Naglowek({ s, m, srodek }: { s: StanGry; m: MeczKarty; srodek: ReactNod
   const d = s.kluby[m.dom], g = s.kluby[m.gosc];
   const Strona = ({ k, nazwa }: { k?: typeof d; nazwa?: string }) => (
     <View style={{ flex: 1, alignItems: "center" }}>
-      {k ? <Herb klub={k} rozmiar={52} /> : nazwa ? <HerbKlubuNazwa s={s} nazwa={nazwa} rozmiar={52} brak="zagranica" /> : null}
+      {k ? <Herb klub={k} rozmiar={52} /> : nazwa ? <HerbKlubuNazwa s={s} nazwa={nazwa.replace(/\s+(U-\d+|II|III)$/, "")} rozmiar={52} brak="zagranica" /> : null}
       <Text numberOfLines={2} style={{ color: K.tekst, fontSize: 13.5, fontWeight: k?.id === s.mojKlub ? "900" : "700", textAlign: "center", marginTop: 6, fontFamily: CZCIONKA }}>{k?.nazwa ?? nazwa ?? "?"}</Text>
     </View>
   );
@@ -185,7 +185,7 @@ export function KartaMeczu({ s, mecz, onClose }: { s: StanGry; mecz: MeczKarty |
               <Naglowek s={s} m={m} srodek={<View style={{ marginHorizontal: 10, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: akcentA(0.12), borderWidth: 1, borderColor: M.akcent }}>
                 <Text style={{ color: M.akcent, fontSize: 22, fontWeight: "900", fontFamily: CZCIONKA, textAlign: "center" }}>vs</Text>
               </View>} />
-              {s.kluby[m.dom] && s.kluby[m.gosc] ? <Zapowiedz s={s} m={m} profil={setProfil} /> : <View style={st.karta}><Text style={st.maly}>{m.rozgrywki === "Sparing" ? "Mecz kontrolny — wynik nie wchodzi do oficjalnych statystyk. Skład ustala sztab (rotacja, minuty dla całej kadry)." : "Rywal spoza rozgrywek gry — szczegóły po meczu."}</Text></View>}
+              {s.kluby[m.dom] && s.kluby[m.gosc] ? <Zapowiedz s={s} m={m} profil={setProfil} /> : <View style={st.karta}><Text style={st.maly}>{m.rozgrywki === "Sparing" ? "Mecz kontrolny — wynik nie wchodzi do oficjalnych statystyk. Skład ustala sztab (rotacja, minuty dla całej kadry)." : "Skład ustala trener drużyny — przebieg (strzelcy) w relacji po meczu."}</Text></View>}
             </>}
         </ScrollView>}
         <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => setT((x) => x + 1)} />

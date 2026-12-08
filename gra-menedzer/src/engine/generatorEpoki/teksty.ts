@@ -1,7 +1,7 @@
 // Teksty epoki: wpisy kroniki świata (typ „epoka”, wyświetlane w kronice klubu) i wiadomości dla gracza.
 // Kompozycja z klocków (założyciele × obiekt × barwy × ambicje; sponsor × branża; stadion × źródło finansowania…),
 // deterministycznie z ziarna świata i danych wpisu — ten sam wpis zawsze daje ten sam tekst.
-import { dopKlubu, narzKlubu, zKlubem } from "../odmiana";
+import { dopKlubu, dopOsoby, narzKlubu, zKlubem } from "../odmiana";
 import { odm } from "../losuj";
 import type { StanGry } from "../types";
 import { faktyKlubu, mediaKlubu } from "../generatorSwiata/fakty";
@@ -119,8 +119,8 @@ export function tekstEpoki(s: StanGry, w: WpisKroniki): TekstWpisu {
       break;
     case "legenda":
       ikona = "⭐";
-      nag = los.z([`Legenda ${Kd} kończy karierę: ${A}`, `${A} zawiesza buty na kołku`, `Pożegnanie ${A.split(" ").slice(-1)[0]}`, `Koniec pięknej kariery — ${A}`]);
-      lead = `${A} — ${B}. ${los.z(["Kibice przygotowali oprawę na ostatni mecz.", "Mecz pożegnalny z udziałem dawnych kolegów z boiska.", "Na trybunach pojawił się transparent z podziękowaniem."])}`;
+      nag = los.z([`Legenda ${Kd} kończy karierę: ${A}`, `${A} zawiesza buty na kołku`, `Pożegnanie ${dopOsoby({ imie: A.split(" ").slice(0, -1).join(" "), nazwisko: A.split(" ").slice(-1)[0] })}`, `Koniec pięknej kariery — ${A}`]);
+      lead = `${los.z(["W dorobku:", "Bilans kariery:"])} ${B}. ${los.z(["Kibice przygotowali oprawę na ostatni mecz.", "Mecz pożegnalny z udziałem dawnych kolegów z boiska.", "Na trybunach pojawił się transparent z podziękowaniem."])}`;
       break;
     case "rekord":
       ikona = "🏅"; nag = los.z([`Rekord pobity: ${A}`, `Nowy rekord — ${A}`]); lead = `${B}: ${C}.`; break;

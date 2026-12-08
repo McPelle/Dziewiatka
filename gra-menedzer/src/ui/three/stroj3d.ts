@@ -20,7 +20,7 @@ export type { OpcjeStroju3D } from "./wzorStroju";
 
 export function kluczStroju(o: OpcjeStroju3D): string {
   return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? (o.rozlozoneRece ? 2 : 1) : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.widok ?? "", o.numer ?? "", o.nazwisko ?? "",
-    (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, (o.naszywka ? `${o.naszywka.id ?? o.naszywka.uri.slice(-32)}:${o.naszywka.uri.length}` : ""), kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : "", o.kolnierz ?? "", o.wyglad ? JSON.stringify(o.wyglad) : ""].join("|");
+    (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, (o.naszywka ? `${o.naszywka.id ?? o.naszywka.uri.slice(-32)}:${o.naszywka.uri.length}` : ""), kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : "", o.kolnierz ?? "", o.wyglad ? JSON.stringify(o.wyglad) : "", o.teksturaR || o.rekawyR ? `t${o.teksturaR ?? ""}r${o.rekawyR ?? ""}` : ""].join("|");
 }
 
 /** Klucz układu naszywek (zmiana rozgrywek/sponsora ligi = nowy obraz). */
@@ -204,8 +204,8 @@ async function renderuj(o: OpcjeStroju3D): Promise<string | null> {
   const p = projektZOpcji(o);
   // miniatury (SZ px szerokości): tekstura 2×768 i rękawy 2×512 wystarczą na ostry herb i numery, a zużywają ~2× mniej pamięci
   // GPU niż 2×1024 (iPhone: limit pamięci kart graficznych i kontekstów WebGL)
-  await malujProjekt(p, 768, s.plotno, { rekawy: "osobno" }); s.tex.needsUpdate = true;
-  await malujRekawy(p, 512, s.plotnoR); s.texR.needsUpdate = true;
+  await malujProjekt(p, o.teksturaR ?? 768, s.plotno, { rekawy: "osobno" }); s.tex.needsUpdate = true;
+  await malujRekawy(p, o.rekawyR ?? 512, s.plotnoR); s.texR.needsUpdate = true;
   // scena: nowe materiały dla tego kompletu (stare zwalniane)
   for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material | undefined; m?.dispose?.(); }
   const kosz = materialProjektu("koszulka", s.tex, p), spod = materialProjektu("spodenki", s.tex, p);
