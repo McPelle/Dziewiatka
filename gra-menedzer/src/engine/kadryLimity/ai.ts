@@ -7,13 +7,13 @@
 // Chronieni: bramkarze i minimum pozycji (2 BR, 5 OBR, 5 POM, 3 NAP), młodzieżowcy potrzebni do wymogu szczebla, zawodnicy
 // wypożyczeni do klubu, zawodnicy z prawami gracza (pierwokup/odkup) i ci, z którymi gracz negocjuje.
 // Deterministycznie: los z klucza (klub, sezon, dzień). Liczniki STAT_KADR — dla testera (nie są zapisywane).
-import { chronieniZawodnicy, liczySieJakoMlodziezowiec, nadajNumerNowemu, pensjaDla, wymogMlodziezowca, zakresUmiej } from "../swiat";
-import { zapiszTransfer } from "../rejestrTransferow";
+import { chronieniZawodnicy, dlugoscKontraktu, koniecUmowy, kontraktTyp, liczySieJakoMlodziezowiec, nadajNumerNowemu, pensjaDla, przejscieDoKlubu, wymogMlodziezowca, zakresUmiej } from "../swiat";
+import { ostatniKlub, zapiszTransfer } from "../rejestrTransferow";
 import { zespolyKlubu, nrZespolu } from "../rezerwy";
 import { koncowkaOkna, oknoSzczebla } from "../generatorRynku/okna";
 import { warunkiAI, wykonajTransferAI } from "../generatorRynku/umowy";
 import { wiesc } from "../generatorRynku/stan";
-import { realnyTransfer } from "../rynekRealia";
+import { realnyTransfer, wolnyPodpisze } from "../rynekRealia";
 import { wolnoWypozyczycAI } from "../rynekTransferowy/przepisy";
 import { maPrawoGracza } from "../rynekTransferowy/operacje";
 import { losStalyTr } from "../rynekTransferowy/stan";
@@ -28,7 +28,7 @@ import type { Rng } from "../generatorWydarzen/los";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 
 export type Droga = "wypozyczenie" | "rezerwy" | "sprzedaz" | "rozwiazanie" | "powrot";
-export const STAT_KADR = { wypozyczenie: 0, rezerwy: 0, sprzedaz: 0, rozwiazanie: 0, powrot: 0, kwotySprzedazy: 0, przeglady: 0 };
+export const STAT_KADR = { wypozyczenie: 0, rezerwy: 0, sprzedaz: 0, rozwiazanie: 0, powrot: 0, kwotySprzedazy: 0, przeglady: 0, dobrani: 0 };
 /** Ostatnie komunikaty porządków (także te, które nie przeszły przez budżet wiadomości) — dla testera. */
 export const PRZYKLADY_KADR: string[] = [];
 export function zerujStatKadr() { for (const k of Object.keys(STAT_KADR) as (keyof typeof STAT_KADR)[]) STAT_KADR[k] = 0; PRZYKLADY_KADR.length = 0; }
@@ -179,6 +179,34 @@ export function porzadkujKadreAI(s: StanGry, k: Klub, cel: number, okno: boolean
   return drogi;
 }
 
+/** Klub AI z za wąską kadrą dobiera wolnego zawodnika pasującego do szczebla (najpierw brakująca pozycja). */
+function dobierzWolnego(s: StanGry, k: Klub): boolean {
+  const p = przepisyKadry(s, k.poziom);
+  if (k.zawodnicy.length >= p.celAI || (k.kasa ?? 0) <= 0) return false;
+  const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
+  const brak = (Object.keys(MIN_POZ) as Pozycja[]).find((poz) => kadra.filter((x) => x.poz === poz).length < MIN_POZ[poz] + 1);
+  const lo = zakresUmiej(k.poziom)[0] - 3;
+  const wNeg = new Set((s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId));
+  const chron = chronieniZawodnicy(s);
+  let best: Zawodnik | undefined; let bw = -Infinity;
+  for (const id of s.wolni) {
+    const z = s.zawodnicy[id];
+    if (!z || z.klubId || z.test || wNeg.has(id) || chron.has(id) || z.wiek > 33 || z.umiej < lo) continue;
+    const w = z.umiej + (brak && z.poz === brak ? 8 : 0) - Math.max(0, z.wiek - 30) * 2;
+    if (w > bw && wolnyPodpisze(s, z, k)) { bw = w; best = z; }
+  }
+  if (!best) return false;
+  const z = best;
+  s.wolni = s.wolni.filter((x) => x !== z.id);
+  zapiszTransfer(s, z, ostatniKlub(z), k.nazwa, "wolny");
+  z.klubId = k.id; k.zawodnicy.push(z.id); z.klauzula = undefined;
+  z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom);
+  z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
+  przejscieDoKlubu(s, z, k.nazwa); nadajNumerNowemu(s, k, z);
+  STAT_KADR.dobrani++;
+  return true;
+}
+
 /** Codzienny przegląd kadr AI (hak: rynekTransferowy/sezonowe → dzienRynkuTr). Tani: liczy listy tylko w Ekstraklasie
  *  i tam, gdzie kadra przekracza limit / cel w oknie. `start` — porządki po utworzeniu świata (do celu szczebla). */
 export function przegladKadrAI(s: StanGry, start = false): void {
@@ -191,6 +219,8 @@ export function przegladKadrAI(s: StanGry, start = false): void {
   for (const k of Object.values(s.kluby)) {
     if (!aktywny(k) || k.id === s.mojKlub || mojeZespoly.has(k.id)) continue;
     const p = przepisyKadry(s, k.poziom); const n = k.zawodnicy.length;
+    // za wąska kadra w oknie: klub dobiera wolnego zawodnika (bez kwoty odstępnego) — Ekstraklasa ok. 26–30 nazwisk
+    if (!start && n < p.celAI - 2 && oknoP(k.poziom) && k.poziom <= 4 && (koncP(k.poziom) || losStalyTr(`kadryDobor|${k.id}|${dzis}`).szansa(0.08))) { dobierzWolnego(s, k); continue; }
     if (n <= p.celAI && !p.listaA) continue;
     const okno = oknoP(k.poziom);
     let cel: number | null = null;

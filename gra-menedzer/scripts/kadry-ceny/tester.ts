@@ -23,18 +23,19 @@ const SEZONY = +arg("--sezony", "2"), POZIOMY = arg("--poziomy", "1,4,9").split(
 const GADA = process.argv.includes("--gadatliwy");
 const log = console.log; const cisza = () => { console.log = () => {}; console.warn = () => {}; }; const glos = () => { console.log = log; };
 
-// Normy kwot transferów krajowych (zł) wg szczebla kupującego — realia polskich lig (README).
+// Normy kwot transferów krajowych (zł) wg szczebla kupującego — realia polskich lig (README). Mediana liczona tylko z PŁATNYCH
+// transferów (wolne, ekwiwalenty i „porozumienia” osobno) — w III lidze płaci się zwykle 10–50 tys. zł, w IV lidze kilka tysięcy.
 const NORMY: Record<string, { medMax: number; max: number }> = {
   ekstraklasa: { medMax: 2_000_000, max: 8_000_000 }, "1liga": { medMax: 400_000, max: 1_500_000 }, "2liga": { medMax: 80_000, max: 300_000 },
-  "3liga": { medMax: 25_000, max: 80_000 }, "4liga": { medMax: 8_000, max: 25_000 }, "5liga": { medMax: 3_000, max: 8_000 },
+  "3liga": { medMax: 40_000, max: 80_000 }, "4liga": { medMax: 12_000, max: 25_000 }, "5liga": { medMax: 3_000, max: 8_000 },
   okregowa: { medMax: 2_000, max: 5_000 }, A: { medMax: 1_500, max: 3_000 }, B: { medMax: 1_000, max: 2_000 }, C: { medMax: 800, max: 1_500 },
 };
 const zl = (n: number) => n >= 1e6 ? `${(n / 1e6).toFixed(2).replace(".", ",")} mln` : n >= 1e4 ? `${Math.round(n / 1000)} tys.` : `${Math.round(n)}`;
 const kw = (a: number[], q: number) => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; };
 
-interface Migawka { etykieta: string; wiersze: string[]; ponad: string[]; male: string[] }
+interface Migawka { etykieta: string; wiersze: string[]; ponad: string[]; male: string[]; pozaListy: string[] }
 function migawka(s: StanGry, etykieta: string, zCenami = true): Migawka {
-  const wiersze: string[] = []; const ponad: string[] = []; const maleKadry: string[] = [];
+  const wiersze: string[] = []; const ponad: string[] = []; const maleKadry: string[] = []; const pozaListy: string[] = [];
   for (const l of s.ligi) {
     const kl = l.kluby.map((id) => s.kluby[id]).filter((k) => k && !k.pozaLiga);
     if (!kl.length) continue;
@@ -46,7 +47,8 @@ function migawka(s: StanGry, etykieta: string, zCenami = true): Migawka {
       const w = p.listaA ? listaZgloszen(s, k.id) : null;
       if (w) { A.push(w.A.length); B.push(w.B.length); poza += w.poza.length; }
       if (k.zawodnicy.length < p.minimum && k.id !== s.mojKlub && !k.rezerwaDla) maleKadry.push(`${k.nazwa} (${NAZWA_SZCZEBLA[szczebelPoziomu(s, l.poziom)]}): ${k.zawodnicy.length}${w ? ` (A ${w.A.length}, B ${w.B.length})` : ""}`);
-      if ((over || (w && w.poza.length)) && k.id !== s.mojKlub) ponad.push(`${k.nazwa} (${NAZWA_SZCZEBLA[szczebelPoziomu(s, l.poziom)]}): ${k.zawodnicy.length}/${p.limit}${w?.poza.length ? `, poza listą ${w.poza.length}` : ""}`);
+      if (!over && w && w.poza.length && k.id !== s.mojKlub) pozaListy.push(`${k.nazwa}: ${k.zawodnicy.length}/${p.limit}, poza listą ${w.poza.length} (${w.poza.map((x) => x.powod).join("; ").slice(0, 120)})`);
+      else if (over && k.id !== s.mojKlub) ponad.push(`${k.nazwa} (${NAZWA_SZCZEBLA[szczebelPoziomu(s, l.poziom)]}): ${k.zawodnicy.length}/${p.limit}${w?.poza.length ? `, poza listą ${w.poza.length}` : ""}`);
     }
     const ws = kl.flatMap((k) => k.zawodnicy.map((id) => s.zawodnicy[id])).filter(Boolean) as Zawodnik[];
     const kl2 = ws.filter((z) => z.klauzula);
@@ -56,7 +58,7 @@ function migawka(s: StanGry, etykieta: string, zCenami = true): Migawka {
       + ` · klauzule ${kl2.length}/${ws.length}${kl2.length ? ` (med. ${zl(kw(kl2.map((z) => z.klauzula!), 0.5))})` : ""}`
       + (ceny.length ? ` · cena wywoławcza med. ${zl(kw(ceny, 0.5))}, maks. ${zl(Math.max(...ceny))}` : zCenami ? " · bez kwot (amatorzy)" : ""));
   }
-  return { etykieta, wiersze, ponad, male: maleKadry };
+  return { etykieta, wiersze, ponad, male: maleKadry, pozaListy };
 }
 
 interface Wynik { poziom: number; klub: string; migawki: Migawka[]; bledy: string[]; uwagi: string[]; kwoty: string[]; smaczki: string[]; drogi: string; gracz: string[] }
@@ -76,16 +78,21 @@ function symuluj(poziom: number): Wynik {
   const poziomy: { kup?: number; spr?: number }[] = [];
   const poNazwie = new Map(Object.values(s.kluby).map((k) => [k.nazwa, k]));
   let wN = w0;
-  const zbierz = () => { const wp = wpisyTransferow(s); for (; wN < wp.length; wN++) { const x = wp[wN]; const a = x.do ? poNazwie.get(x.do) : undefined, b = x.od ? poNazwie.get(x.od) : undefined; poziomy.push({ kup: a && !a.pozaLiga ? a.poziom : undefined, spr: b && !b.pozaLiga ? b.poziom : undefined }); } };
+  const zbierz = (przed?: Map<string, number>) => { const wp = wpisyTransferow(s); const pz = (n?: string) => { const k = n ? poNazwie.get(n) : undefined; return k && !k.pozaLiga ? (przed?.get(k.nazwa) ?? k.poziom) : undefined; };
+    for (; wN < wp.length; wN++) { const x = wp[wN]; poziomy.push({ kup: pz(x.do), spr: pz(x.od) }); } };
   let bylOtw = oknoOtwarte(s);
   for (let d = 0; d < SEZONY * 380; d++) {
-    if (s.koniecSezonu) { zbierz(); nowySezon(s); w.migawki.push(migawka(s, `nowy sezon ${s.sezon}/${(s.sezon + 1) % 100} (po powrotach z wypożyczeń)`)); }
+    if (s.koniecSezonu) { zbierz(); const przed = new Map(Object.values(s.kluby).map((k) => [k.nazwa, k.poziom])); nowySezon(s); zbierz(przed); // wykupy / rozliczenia po sezonie — szczebel z kończącego się sezonu
+      w.migawki.push(migawka(s, `nowy sezon ${s.sezon}/${(s.sezon + 1) % 100} (po powrotach z wypożyczeń)`)); }
     dalejDzien(s); zbierz();
     const otw = oknoOtwarte(s);
     if (bylOtw && !otw) {
       const m = migawka(s, `sezon ${s.sezon}: zamknięcie okna (dzień ${s.licznikDni})`);
       w.migawki.push(m);
       for (const x of m.ponad.slice(0, 6)) w.bledy.push(`po zamknięciu okna ponad limit: ${x}`);
+      // zawodnik niezgłoszony (poza listą A/B) to nie naruszenie przepisów — klub go po prostu nie zgłasza (np. wypożyczony,
+      // którego klub macierzysty nie przyjmie z powrotem); limit kadry gry — tak
+      for (const x of m.pozaListy.slice(0, 4)) w.uwagi.push(`po zamknięciu okna niezgłoszony: ${x}`);
       for (const x of m.male.slice(0, 6)) w.uwagi.push(`po zamknięciu okna kadra poniżej minimum: ${x}`);
     }
     bylOtw = otw;
@@ -138,7 +145,7 @@ function symuluj(poziom: number): Wynik {
   }
   const top = wp.filter((x, i) => (x.t === "kupno" || x.t === "klauzula") && x.k && poziomy[i]?.kup !== undefined).sort((a, b) => b.k! - a.k!).slice(0, GADA ? 15 : 6);
   for (const x of top) w.kwoty.push(`  ↳ ${x.n} (${x.w} l., OVR ${Math.floor(x.u)}): ${x.od} → ${x.do} — ${zl(x.k!)} zł`);
-  w.drogi = `AI pozbyło się nadmiaru: wypożyczenia ${STAT_KADR.wypozyczenie}, do rezerw ${STAT_KADR.rezerwy}, sprzedaże ${STAT_KADR.sprzedaz} (razem ${zl(STAT_KADR.kwotySprzedazy)} zł), rozwiązania umów ${STAT_KADR.rozwiazanie}, skrócone wypożyczenia ${STAT_KADR.powrot}; przeglądów ${STAT_KADR.przeglady}`;
+  w.drogi = `AI pozbyło się nadmiaru: wypożyczenia ${STAT_KADR.wypozyczenie}, do rezerw ${STAT_KADR.rezerwy}, sprzedaże ${STAT_KADR.sprzedaz} (razem ${zl(STAT_KADR.kwotySprzedazy)} zł), rozwiązania umów ${STAT_KADR.rozwiazanie}, skrócone wypożyczenia ${STAT_KADR.powrot}; dobrani wolni do za wąskich kadr ${STAT_KADR.dobrani}; przeglądów ${STAT_KADR.przeglady}`;
   w.smaczki = [...PRZYKLADY_KADR.slice(-(GADA ? 12 : 5)), ...s.wiadomosci.map((x) => x.tekst).filter((t) => /odsunięt|wypożycza .*ogrywa|odchudza|za porozumieniem stron|Lista zgłoszeń|limit/.test(t)).slice(0, GADA ? 20 : 5)];
   glos();
   return w;

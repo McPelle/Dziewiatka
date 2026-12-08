@@ -97,7 +97,7 @@ export function wykonajTransferAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, ku
 /** Opcja / obowiązek wykupu przy wypożyczeniu AI→AI (dorosły zawodnik, kupujący stać na wykup). */
 export function opcjaWykupuAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Klub, r: Rng): void {
   if (z.wiek < 19 || jestAmatorem(z) || kupiec.poziom > sprzedajacy.poziom + 1 || !r.szansa(0.35)) return;
-  const kw = Math.round(kwotaAI(s, z, sprzedajacy, kupiec) * (0.8 + r.f() * 0.5) / 100) * 100;
+  const kw = Math.round(Math.min(sufitKupca(s, kupiec.poziom), kwotaAI(s, z, sprzedajacy, kupiec) * (0.8 + r.f() * 0.5)) / 100) * 100; // wycena: sufit szczebla
   if (kw <= 0 || kupiec.kasa < kw * 0.6) return;
   z.wykup = { kwota: kw, obowiazek: r.szansa(0.25), klubId: sprzedajacy.id };
 }

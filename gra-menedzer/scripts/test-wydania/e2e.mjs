@@ -240,7 +240,7 @@ async function testProfilu(przegl, url, profil, pelny) {
   // Stadion 3D na obu profilach; na Androidzie dwa razy (wejście → wyjście → wejście): odmontowanie sceny w trakcie kompilacji
   // shaderów nie może rzucić wyjątku („isReady”), a konteksty WebGL muszą być zwalniane
   for (const runda of pelny ? [1] : [1, 2]) await krok(`ekran: Stadion 3D (Mój klub)${runda > 1 ? ` — ponownie` : ""}`, async () => {
-    if (runda > 1) { await zakladka("Klub"); await strona.waitForTimeout(1500); }
+    if (runda > 1) { await strona.keyboard.press("Escape").catch(() => {}); await strona.waitForTimeout(800); await zakladka("Klub"); await strona.waitForTimeout(1500); }
     const n0 = await strona.locator("canvas").count(); // płótna spoza stadionu (np. nagłówek) nie liczą się
     await wiecej(/^Mój klub$/);
     const nag = strona.getByText("🏟 Stadion z lotu ptaka").first();

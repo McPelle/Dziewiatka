@@ -52,6 +52,7 @@ import { NAZWY_KAMER, zestawUjec, type KameraPowtorki } from "./realizm3d/ujecia
 import { profilLod, telefonTeraz, type ProfilLod } from "./realizm3d/profilLod"; // generator profilu LOD wg urządzenia
 import { planCieszynki, type PlanCieszynki } from "./realizm3d/cieszynki"; // generator cieszynek (DNA + sytuacja meczu)
 import { krokOperatora, nowyOperator } from "./realizm3d/operatorTV"; // operator kamery głównej: wyprzedzenie, strefa martwa, tłumienie krytyczne
+import { ustawMeczReklam } from "./sponsorzyStadionu3d";
 import { blokTeraz, glebokoscZBloku, linieSpalonego, rotacjaZagrania, szerokoscZBloku } from "./silnikSymulacja3d";
 import { charakterBramkarza, postawaStylu, stylGry, type StylGry3D } from "./realizm3d/stylGry";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "./realizm3d/lawkaMeczu3d";
@@ -79,7 +80,7 @@ import { flagiOprawy, meshOprawy } from "./zasoby/oprawaRender";
 import { rysujFlage, proporcjaFlagi, naFontyFlag, naHerbFlagi } from "../flagaRysunek"; // prawdziwe flagi kibiców (napis, barwy, układ pól, symbol)
 import type { Flaga } from "../../engine/flagi";
 import type { OprawaGen } from "../../engine/generatorKibicow/typy";
-import { naTorze, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type Zagranie } from "./fizykaPilki";
+import { naTorze, napiecieSiatki, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type KsztaltSiatki, type Zagranie } from "./fizykaPilki";
 import { dnaOsoby, dnaTla } from "../../engine/dna";
 import { budowaSedziego, budowaTreneraGracza, budowaTreneraKlubu, osobaTla } from "../../engine/budowaGra"; // budowa ciała osób w 3D (sylwetka3d)
 import { dnaTreneraKlubu } from "../../engine/generatorAkcji/trenerAI";
@@ -204,9 +205,13 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
         pogPlan.wiatr = { ...pogPlan.wiatr, kier: [sx, 0], kmh: Math.max(pogPlan.wiatr.kmh, 14 + wr.sila * 32), porywy: Math.max(pogPlan.wiatr.porywy, 22 + wr.sila * 40) }; } }
     if (pogPlan) { ust = { ...ust, pogoda: pogPlan.pogoda }; if (pogPlan.jupitery.wlaczone && !ust.noc) wieczor = true; }
     const swS = swiatla(scena, ust.noc, ust.pogoda === "mgla", ust.lekka, wieczor);
+    // hak sponsorów stadionu (sponsorzyStadionu3d): rozgrywki meczu przed budową stadionu — UEFA / PP od 1/4 → stadion „czysty”, reklamy z umów;
+    // po budowie kontekst wraca do domyślnego (podgląd stadionu poza meczem nie dziedziczy pucharu)
+    ustawMeczReklam(zewn?.opis?.dom ?? (meczKadry ? { rodzaj: "reprezentacja", nazwa: meczKadry.faza, kat: meczKadry.kat } : m));
     const stad = zbudujStadion(s, kdS, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", widzowie: ust.widzowie, lekka: ust.lekka, budowy: kdS === kd && m.dom.klubId === s.mojKlub ? s.budowy : undefined, tablica: kdS === kd ? op?.tablica : undefined,
       // duże stadiony: kibice gości w sektorze trybuny (osobne reakcje); małe boiska: „klatka” gości niżej
       goscie: !ust.pusto && kdS.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek], ile: Math.min(900, m.sektorGosci ?? 300) } : undefined });
+    ustawMeczReklam(null);
     const golTab = [m.gd, m.gg]; // tablica wyników stadionu: gol pojawia się na niej dopiero po animacji gola 3D
     if (ust.lekka) uproscMaterialy(stad.grupa);
     scena.add(stad.grupa);
@@ -981,6 +986,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const slady: THREE.Mesh[] = [];
     const slad = (p: THREE.Vector3, ry: number) => { if (kd.murawa === "sztuczna") return; const m0 = slady.length >= 24 ? slady.shift()! : new THREE.Mesh(sladyGeo, sladyMat); m0.position.set(p.x + Math.sin(ry) * 0.9, 0.018, p.z + Math.cos(ry) * 0.9); m0.rotation.y = ry; m0.scale.set(0.28, 1, 1.3); if (!m0.parent) scena.add(m0); slady.push(m0); };
     const fiz = parametryMurawy(warunkiM), wolna = new WolnaPilka(DL, warunkiM);
+    // hak siatek (siatkaBramki → bramka.userData.siatka): kształt i napięcie siatki w fizyce piłki (odbicie, głębokość worka) i w wybrzuszeniu po golu
+    stad.grupa.traverse((o) => { const k = o.userData.siatka as KsztaltSiatki | undefined; if (!k) return; try { wolna.ustawSiatke(o.position.x < 0 ? -1 : 1, k); } catch { /* dawny box 2 m */ }
+      o.traverse((n) => { if (n.name === "siatka") n.userData.wybrzuszenie = napiecieSiatki(k).wybrzuszenie; }); });
+    const wybrz = (n: THREE.Object3D) => (n.userData.wybrzuszenie as number | undefined) ?? 1;
     const _vT = new THREE.Vector3(), _pT = new THREE.Vector3();
     const budujSegmenty = (pkt: PunktAkcji[], start: THREE.Vector3) => {
       const out: Seg[] = []; let a = start.clone();
@@ -1243,7 +1252,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             }
           }
         }
-        for (const n of stad.siatki) n.scale.x = 1 + Math.sin(czas * 30) * 0.08 * Math.max(0, celebracja - 2);
+        for (const n of stad.siatki) n.scale.x = 1 + Math.sin(czas * (wybrz(n) > 1.5 ? 22 : 30)) * 0.08 * wybrz(n) * Math.max(0, celebracja - 2); // luźniejsza siatka faluje mocniej i wolniej
         if (celebracja <= 0) {
           if (cieszTest) { cieszTest = false; rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); } // pokaz cieszynki w studiu — bez powtórki
           else if (!m.karne && startPowtorki()) { /* powtórka także w trybie lekkim (bez głębi ostrości) */ } else { if (!m.karne) rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); }
@@ -1441,7 +1450,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
                 if (!linieSp.grupa.visible) { linieVar[0].position.x = xo; linieVar[1].position.x = xn; linieVar.forEach((l) => (l.visible = true)); } varT = 3.5; varGestT = 3; }
             }
             if (z === "gol") {
-              if (wPowt) { for (const n of stad.siatki) n.scale.x = 1.08; }
+              if (wPowt) { for (const n of stad.siatki) n.scale.x = 1 + 0.08 * wybrz(n); }
               else {
                 stan.current.onGol?.();
                 const domGol = m.karne ? m.pilka.strona === "dom" : sg.p.x > 50; golSd = domGol ? "dom" : "gosc"; strzelec = sg.p.nosnik; celebracja = m.karne ? 1.3 : 4.2; celebrT = 0; if (!m.karne) gwizdek();

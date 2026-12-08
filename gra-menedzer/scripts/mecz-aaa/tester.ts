@@ -12,6 +12,8 @@ import { rozpocznijMeczNaZywo, krokMinuty, type PunktAkcji } from "../../src/eng
 import { krokOperatora, nowyOperator } from "../../src/ui/three/realizm3d/operatorTV";
 import { parametryMurawy, wariantKoszenia } from "../../src/ui/three/zasoby/murawa";
 import type { StanGry } from "../../src/engine/types";
+import * as THREE from "three";
+import { WolnaPilka, napiecieSiatki } from "../../src/ui/three/fizykaPilki";
 
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const SEZONY = +arg("--sezony", "3"), POZIOMY = arg("--poziomy", "1,4,8").split(",").map(Number), ZIARNO = +arg("--ziarno", "56");
@@ -113,6 +115,27 @@ if (wyniki.length >= 2) {
   const sh = wyniki.map((w) => w.sheen); ok(sh.every((x, i) => i === 0 || x <= sh[i - 1]), "kontrast pasów koszenia maleje z szczeblem (Ekstraklasa najwyraźniej)");
   const b = wyniki.find((w) => w.poz >= 8); if (b) ok((b.wzory.brak ?? 0) > 0, "klasa B: część boisk bez wzoru koszenia");
   const e = wyniki.find((w) => w.poz === 1); if (e) ok(!e.wzory.brak, "Ekstraklasa: każde boisko ma wzór koszenia");
+}
+// —— siatka bramki w fizyce piłki (hak bramka.userData.siatka): strzał zostaje w bramce, głębokość wg kształtu, luźna siatka gasi piłkę
+{
+  log("\n── siatka bramki (fizyka piłki) ──");
+  const ksztalty = [{ napiecie: "box", glebGora: 2, glebDol: 2 }, { napiecie: "trapez", glebGora: 0.9, glebDol: 2.2 }, { napiecie: "szpilki", glebGora: 0.8, glebDol: 2.6 }, { napiecie: "chmurka", glebGora: 1.5, glebDol: 1.5 }];
+  const odbicia: number[] = [];
+  for (const k of ksztalty) {
+    let wszystkie = true, maxGl = 0, odb = 0;
+    for (const [y, z] of [[1.0, 0.5], [0.25, -3.0], [2.1, 2.8]]) {
+      const w = new WolnaPilka(DL, { sztuczna: false, mokro: false, snieg: false, zuzycie: 0 }); w.ustawSiatke(1, k);
+      const p = new THREE.Vector3(40, y, z * 0.6), cel = new THREE.Vector3(DL / 2 + 2.5, y, z), v = cel.clone().sub(p).setLength(26), q = new THREE.Quaternion(), vv = new THREE.Vector3();
+      w.wypusc(p, v); let gl = 0, minVx = 0;
+      for (let i = 0; i < 180; i++) { w.krok(1 / 60, p, q); gl = Math.max(gl, p.x - DL / 2); w.predkosc(vv); if (p.x > DL / 2) minVx = Math.min(minVx, vv.x); }
+      if (!(p.x > DL / 2 && p.x - DL / 2 < Math.max(k.glebGora, k.glebDol) + 0.6 && Math.abs(p.z) < 3.8)) { wszystkie = false; if (process.env.DBG_S) log(`    strzał y=${y} z=${z}: koniec ${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`); }
+      maxGl = Math.max(maxGl, gl); odb = Math.max(odb, -minVx);
+    }
+    odbicia.push(odb);
+    log(`  ${k.napiecie.padEnd(8)} gł. ${k.glebGora}/${k.glebDol} m: maks. wejście ${maxGl.toFixed(2)} m, odbicie wstecz ${odb.toFixed(1)} m/s, wybrzuszenie ×${napiecieSiatki(k).wybrzuszenie}`);
+    ok(wszystkie, `siatka „${k.napiecie}”: piłka po strzale zostaje w bramce (w obrysie siatki)`);
+  }
+  ok(odbicia[3] <= odbicia[0], "luźny worek („chmurka”) odbija piłkę nie mocniej niż napięty box");
 }
 log(bledy ? `\nBŁĘDY: ${bledy}` : "\nWszystko OK");
 process.exit(bledy ? 1 : 0);
