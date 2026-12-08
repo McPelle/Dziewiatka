@@ -24,6 +24,13 @@ node scripts/studio-meczu/ujecia.mjs --profil iphone [--kariera] [--tylko tv,pow
 * **`ujecia.mjs`** — zrzuty realizacji: kamera TV, zza bramki, powtórka z kilku kamer (generator `realizm3d/ujeciaTV`),
   pokaz cieszynek z generatora `realizm3d/cieszynki` (`__studio.cieszynka(typ, wariant)`), koło środkowe z góry: wzór koszenia
   i logo z haka murawy. `--kariera`: nowa kariera, mecz DOMOWY na żywo — prawdziwy stan murawy (`s.murawa.koszenie`).
+* **`ruch.mjs`** — TESTER PŁYNNOŚCI RUCHU: próbkuje `__studio.ruch()` (pozycje postaci i kamery w czasie sceny) w każdej klatce;
+  liczy skoki (> 1,2 m na klatkę), szarpnięcia (przyspieszenie > 18 m/s²), prędkości ponad ludzkie (> 10,5 m/s) i szarpnięcia
+  kamery poza cięciami. Wynik w % klatek na postać + historia `ruch_historia.jsonl`.
+* `ujecia.mjs --dt 0.2` (domyślnie) — większy krok czasu sceny w programowym renderze, żeby powtórka i cieszynki ruszały
+  w kolejnych zrzutach; `ujecia.json` ma stan powtórki przy każdym zrzucie (`__studio.stanPowtorki()`: ujęcie, kamera, postęp).
+* `__studio.rozbicie()` rozbija grupy > 25% trójkątów do 3 poziomów (np. stadion › trybuna) z opisem (instancje, materiał,
+  trójkąty, cień) — `plynnosc.mjs` drukuje 30 najdroższych pozycji.
 * **`urzadzenia.mjs`** — wspólne: profile urządzeń, licznik rysowania WebGL (wywołania/trójkąty z każdego płótna), statystyki
   klatek, serwer strony, wejście w „Szybki mecz”, zrzut płótna. Używa go też `scripts/studio-grafiki/sceny3d.mjs`.
 
@@ -75,9 +82,11 @@ Dźwięk przestrzenny: co 3. klatkę (i po cięciu) `ustawKamereDzwieku(pozycja,
 Mecz zawsze w 3D (`MeczNaZywo.tsx`): bez przełącznika na 2D; podgląd 2D tylko awaryjnie (brak WebGL / awaria kontekstu lub
 kawałka 3D) z komunikatem i przyciskiem „Spróbuj ponownie 3D”. Słabszy telefon = niższy poziom auto-jakości, nie 2D.
 
-## Auto-jakość (cel ≥ 30 FPS na iPhonie)
+## Auto-jakość (cel 60 FPS na iPhonie)
 
-Telefon startuje od poziomu 2 (komputer 3); co 2 s średni FPS: < 31 → poziom niżej, > 50 → wyżej.
+Telefon startuje od poziomu 2 (komputer 3); co 2 s średni FPS. Telefon: < 50 → poziom niżej (blokada wejścia wyżej na 12 s),
+wyżej przy ≥ 57 kl./s i czasie wątku < 8 ms; limit równych 30 kl./s dopiero na poziomie 0. Komputer: < 31 niżej, > 50 wyżej.
+Telefon na poziomie ≤ 1: ciężkie siatki stadionu (trybuny, otoczenie) nie rzucają cienia — cień rzucają postacie i bramki.
 
 | poziom | co działa |
 |---|---|

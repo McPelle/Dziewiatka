@@ -260,7 +260,13 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
 function przygotuj(s: StanGry): StanGry {
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
   // (wcześniej wyjątek → null → „brak zapisu” → nowa gra i autozapis nadpisywał karierę).
-  const krok = (nazwa: string, f: () => void) => { try { f(); } catch (e) { console.warn(`Migracja zapisu „${nazwa}” nieudana — pomijam.`, e); } };
+  // czasy kroków tylko pod profilem (scripts/stabilnosc/profil-wczytania.ts ustawia globalThis.__dzCzasyMigracji)
+  const czasy = (globalThis as { __dzCzasyMigracji?: Record<string, number> }).__dzCzasyMigracji;
+  const krok = (nazwa: string, f: () => void) => {
+    const t0 = czasy ? Date.now() : 0;
+    try { f(); } catch (e) { console.warn(`Migracja zapisu „${nazwa}” nieudana — pomijam.`, e); }
+    if (czasy) czasy[nazwa] = (czasy[nazwa] ?? 0) + Date.now() - t0;
+  };
   krok("kariera", () => migrujKariere(s));
   krok("trener", () => migrujTrenera(s));
   krok("nazwy lig", () => { for (const l of s.ligi ?? []) l.nazwa = l.nazwa.replace(/^Betclic ([12]) Liga$/, "Betclic $1. Liga"); }); // jednolite nazwy lig centralnych (drzewo awansów PZPN)

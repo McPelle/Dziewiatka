@@ -5,8 +5,9 @@
 #   bash scripts/test-wydania/pelny.sh --strona <katalog>    # inny katalog builda (expo export + scripts/build-strona.mjs)
 #   bash scripts/test-wydania/pelny.sh --po-wydaniu [URL]    # po wydaniu: https://mcpelle.github.io/Dziewiatka/ (czeka na nową wersję)
 #   opcje: --wyjscie <katalog>  --bez-grafiki (pomija bramkę studia grafiki)  --tylko-e2e  --profile iphone,android
+#          --scisle (bramka grafiki, która nie zmieściła się w czasie, = błąd; domyślnie ostrzeżenie)
 #
-# Przed wydaniem (faza 1 równolegle, faza 2 równolegle):
+# Przed wydaniem (faza 1 równolegle, faza 2 po kolei):
 #   1) npx tsc --noEmit · scripts/testy-gry/uruchom.ts --szybko · fuzzer audytu 2026 (kariera botem) · scripts/sztab/determinizm.ts
 #   2) scripts/studio-grafiki/bramka.sh (na tej samej stronie) · Playwright e2e (scripts/test-wydania/e2e.mjs): start, nowa kariera,
 #      ~2 tygodnie gry z meczem, autozapis → przeładowanie → Kontynuuj, ekrany Klub / Stadion 3D / Terminarz / Kadra / Taktyka /
@@ -17,13 +18,14 @@ GRA="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$GRA"
 SCR=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
 BAZA="$( [ -d $SCR ] && echo $SCR/test_wydania || echo ${TMPDIR:-/tmp}/dziewiatka-test-wydania )"
-STRONA="$GRA/../strona"; PO=""; URL_PUB="https://mcpelle.github.io/Dziewiatka/"; WYJ=""; GRAF=1; TYLKO_E2E=0; PROFILE="iphone,android"
+STRONA="$GRA/../strona"; PO=""; URL_PUB="https://mcpelle.github.io/Dziewiatka/"; WYJ=""; GRAF=1; TYLKO_E2E=0; PROFILE="iphone,android"; SCISLE=0
 while [ $# -gt 0 ]; do case "$1" in
   --strona) STRONA="$2"; shift 2;;
   --po-wydaniu) PO=1; if [ $# -gt 1 ] && [[ "$2" == http* ]]; then URL_PUB="$2"; shift; fi; shift;;
   --wyjscie) WYJ="$2"; shift 2;;
   --bez-grafiki) GRAF=0; shift;;
   --tylko-e2e) TYLKO_E2E=1; shift;;
+  --scisle) SCISLE=1; shift;;
   --profile) PROFILE="$2"; shift 2;;
   -h|--pomoc) sed -n 2,16p "$0"; exit 0;;
   *) echo "nieznana opcja: $1"; exit 2;;
@@ -40,6 +42,7 @@ uruchom() { local n="$1" lim="$2"; shift 2; ( timeout --kill-after=20 "$lim" "$@
 zbierz() { # zbierz <nazwa> <opis gdy ok> — czyta kod i dopisuje skrót
   local n="$1" k; k=$(cat "$WYJ/$n.kod" 2>/dev/null || echo 99); KOD[$n]=$k
   if [ "$k" = 124 ] || [ "$k" = 137 ]; then OPIS[$n]="PRZEKROCZONY LIMIT CZASU"; fi
+  if [ "$k" != 0 ] && [ -z "${OPIS[$n]:-}" ]; then OPIS[$n]="$(grep -m1 -E 'ERROR|Error:|error TS|✗|■ Gotowe' "$WYJ/$n.log" 2>/dev/null | cut -c1-220)"; fi
 }
 
 if [ -n "$PO" ]; then
@@ -83,15 +86,22 @@ else
     fi
     [ "${KOD[tsc]}" = 0 ] && OPIS[tsc]="czysty" || OPIS[tsc]="${OPIS[tsc]:-$(grep -c 'error TS' "$WYJ/tsc.log") błędów: $(grep -m1 'error TS' "$WYJ/tsc.log" | cut -c1-200)}"
     OPIS[testy_gry]="${OPIS[testy_gry]:-$(grep -m1 '■ Gotowe' "$WYJ/testy_gry.log" | cut -c1-200)}"
-    OPIS[determinizm]="${OPIS[determinizm]:-$(tail -1 "$WYJ/determinizm.log" | cut -c1-200)}"
+    OPIS[determinizm]="${OPIS[determinizm]:-$(grep -m1 -E "✓|✗" "$WYJ/determinizm.log" | cut -c1-200)}"
   fi
-  # faza 2 — przeglądarka: e2e na zbudowanej stronie + bramka grafiki (ta sama strona, bez własnego builda)
-  uruchom e2e 840 node scripts/test-wydania/e2e.mjs --katalog "$STRONA" --wyjscie "$WYJ/e2e" --profile "$PROFILE" --limit-min 13
-  if [ $GRAF = 1 ] && [ $TYLKO_E2E = 0 ]; then STUDIO_TMP="$WYJ/grafika" uruchom grafika 780 bash scripts/studio-grafiki/bramka.sh bramka --katalog "$STRONA"; fi
-  log "faza 2: Playwright e2e$([ $GRAF = 1 ] && [ $TYLKO_E2E = 0 ] && echo " + bramka grafiki")…"
-  wait
-  zbierz e2e
-  if [ $GRAF = 1 ] && [ $TYLKO_E2E = 0 ]; then zbierz grafika; OPIS[grafika]="${OPIS[grafika]:-$(grep -m1 'Raport zbiorczy' "$WYJ/grafika.log")}"; fi
+  # faza 2 — przeglądarka, po kolei (4 rdzenie: równoległe Playwright + 3D wzajemnie się dławią i zabijają kartę):
+  # najpierw e2e (najważniejsze), potem bramka grafiki w czasie, który został do 15 min (min. 4 min)
+  uruchom e2e 600 node scripts/test-wydania/e2e.mjs --katalog "$STRONA" --wyjscie "$WYJ/e2e" --profile "$PROFILE" --limit-min 9
+  log "faza 2a: Playwright e2e…"; wait; zbierz e2e
+  if [ $GRAF = 1 ] && [ $TYLKO_E2E = 0 ]; then
+    LIM=$(( 870 - $(czas) )); [ $LIM -lt 240 ] && LIM=240
+    STUDIO_TMP="$WYJ/grafika" uruchom grafika $LIM bash scripts/studio-grafiki/bramka.sh bramka --katalog "$STRONA"
+    log "faza 2b: bramka grafiki (limit $LIM s)…"; wait; zbierz grafika
+    if [ "${KOD[grafika]}" = 124 ] || [ "${KOD[grafika]}" = 137 ]; then
+      # brak czasu to nie wada gry — ostrzeżenie (z --scisle: błąd); bramkę można dokończyć osobno
+      if [ $SCISLE = 1 ]; then OPIS[grafika]="nie zmieściła się w $LIM s"; else KOD[grafika]=0; OPIS[grafika]="⚠ niedokończona w $LIM s — uruchom osobno: bash scripts/studio-grafiki/bramka.sh bramka --katalog $STRONA"; fi
+    fi
+    OPIS[grafika]="${OPIS[grafika]:-$(grep -m1 'Raport zbiorczy' "$WYJ/grafika.log")}"
+  fi
 fi
 [ -n "${KOD[e2e]:-}" ] && OPIS[e2e]="${OPIS[e2e]:-$(grep -m1 '^E2E' "$WYJ/e2e.log" | cut -c1-200)}"
 

@@ -1130,7 +1130,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { widac = w[0]?.isIntersecting ?? true; }) : null; obs?.observe(el);
     // limit klatek na telefonie: gdy auto-jakość zeszła do poziomu ≤ 1 (telefon nie wyrabia 60), równe 30 kl./s zamiast szarpanych 35–45 —
     // płynniejszy obraz (stały odstęp klatek) i chłodniejszy iPhone; renderowanie co drugą ramkę ekranu (z tolerancją 4 ms)
-    let blokadaWGore = 0;
+    let blokadaWGore = 0; let cienStadionu: THREE.Mesh[] | null = null; // ciężkie siatki stadionu rzucające cień (wyłączane na telefonie przy niskiej jakości)
     let limit30 = false, lod: ProfilLod = profilLod({ telefon: false, lekka: false, jakosc: 3 });
     const petla = () => {
       raf = requestAnimationFrame(petla);
@@ -2157,6 +2157,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       renderer.setPixelRatio(Math.max(1, pr)); composer.setPixelRatio(Math.max(1, pr)); composer.setSize(W(), H()); // nigdy poniżej 1 — „kwadratowy” obraz; najpierw wyłączane są efekty
       bloom.enabled = jakosc >= 2 && (ust.noc || wieczor);
       renderer.shadowMap.enabled = !ust.lekka && jakosc >= 1;
+      // telefon, poziom ≤ 1: trybuny i otoczenie nie rzucają cienia (każda trybuna ~100 tys. trójkątów drugi raz w mapie cieni);
+      // cień rzucają zawodnicy, sędziowie, bramki — to on „osadza” postacie na murawie. Poziom 2+: pełne cienie stadionu.
+      if (telefon) { const bez = jakosc <= 1; if (!cienStadionu) { cienStadionu = []; stad.grupa.traverse((o) => { const mm = o as THREE.Mesh; if (mm.isMesh && mm.castShadow && (mm.geometry?.index?.count ?? mm.geometry?.attributes.position?.count ?? 0) > 6000) cienStadionu.push(mm); }); }
+        for (const mm of cienStadionu) mm.castShadow = !bez; }
       for (const mm of materialyMurawy) ustawMurawe(mm, { proste: jakosc <= 1 }); // murawa PBR: przy niskim FPS jedna skala darni, mniej szumu
       osw?.ustawJakosc(jakosc); obiektyw?.jakosc(jakosc); pogStudio?.ustawJakosc(jakosc); // obraz TV: mapa cieni 2048/1024, wiązki i mgła, rozmycie ruchu i krople
       obiektyw?.rozmiar(W() * renderer.getPixelRatio(), H() * renderer.getPixelRatio());

@@ -13,11 +13,12 @@ KAT=""; POR=""
 while [ $# -gt 0 ]; do case "$1" in --katalog) KAT="$2"; shift 2;; --porownaj) POR="$2"; shift 2;; *) shift;; esac; done
 cd "$GRA"
 if [ -z "$KAT" ]; then KAT="$TMP/szybki"; bash scripts/studio-grafiki/szybki.sh "$KAT" >/dev/null || exit 2; fi
-PORT=$((8600 + RANDOM % 200)); python3 -m http.server $PORT -d "$KAT" >/dev/null 2>&1 & SRV=$!; sleep 1
+# wolny port od systemu — losowy 86xx potrafił trafić w serwer innego agenta (audyt oglądał wtedy cudzy build)
+PORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])'); python3 -m http.server $PORT --bind 127.0.0.1 -d "$KAT" >/dev/null 2>&1 & SRV=$!; sleep 1
 trap 'kill $SRV 2>/dev/null' EXIT
 export STUDIO_TMP="$TMP"
-node scripts/studio-grafiki/audyt.mjs "${N}_ekrany" --url "http://localhost:$PORT/" --katalog "$KAT" ${POR:+--porownaj "$POR"}; A=$?
-STUDIO_TMP="$TMP" node scripts/studio-meczu/sceny.mjs "${N}_sceny" --url "http://localhost:$PORT/"; S=$?
+node scripts/studio-grafiki/audyt.mjs "${N}_ekrany" --url "http://127.0.0.1:$PORT/" --katalog "$KAT" ${POR:+--porownaj "$POR"}; A=$?
+STUDIO_TMP="$TMP" node scripts/studio-meczu/sceny.mjs "${N}_sceny" --url "http://127.0.0.1:$PORT/"; S=$?
 mkdir -p "$TMP/$N"
 cat > "$TMP/$N/index.html" <<H
 <!doctype html><meta charset="utf-8"><title>Bramka $N</title><style>body{font:15px system-ui;background:#0b1018;color:#e8edf3;margin:24px}a{color:#ffce47}</style>

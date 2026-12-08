@@ -51,7 +51,7 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
     const pod = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshStandardMaterial({ color: 0x5a4636, roughness: 0.85 })); pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; scena.add(pod);
     // pomieszczenie wg szczebla: gabinet trenera (Ekstraklasa … III liga), pokój w budynku klubowym (IV liga, okręgówka),
     // kanciapa w baraku przy boisku (klasy A–C) — boazeria, jarzeniówka, bez laptopa i gabloty
-    const pz = klub.poziom ?? 1, barak = pz >= 7, skromnie = pz >= 5;
+    const pz = klub.poziom ?? 1, barak = pz >= 8, skromnie = pz >= 5;
     const boaz = barak ? (() => { const c2 = document.createElement("canvas"); c2.width = 256; c2.height = 128; const g2 = c2.getContext("2d")!; for (let x = 0; x < 256; x += 16) { g2.fillStyle = x % 32 ? "#a17c52" : "#94704a"; g2.fillRect(x, 0, 16, 128); g2.fillStyle = "rgba(0,0,0,0.25)"; g2.fillRect(x, 0, 1, 128); } const t2 = new THREE.CanvasTexture(c2); t2.colorSpace = THREE.SRGBColorSpace; t2.wrapS = THREE.RepeatWrapping; t2.repeat.set(4, 1); return t2; })() : null;
     const sciana = (w: number, x: number, z: number, ry: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.2), new THREE.MeshStandardMaterial({ color: boaz ? 0xffffff : skromnie ? 0xc9cfc4 : 0xd9d2c5, map: boaz ?? undefined, roughness: 1 })); m.position.set(x, 1.6, z); m.rotation.y = ry; scena.add(m); };
     if (barak) { const jarz = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.04, 0.1), new THREE.MeshBasicMaterial({ color: 0xf4fbff })); jarz.position.set(0, 3.15, 0); scena.add(jarz); }

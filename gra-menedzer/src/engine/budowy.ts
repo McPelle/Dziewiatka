@@ -76,7 +76,8 @@ export function oglosPrzetarg(s: StanGry, c: CelBudowy): string | null {
     const w = wariantyRozbudowy(s)[c.wariant]; if (!w) return "Nieznany wariant.";
     bazaKoszt = w.koszt; bazaDni = DNI_STADIONU[c.wariant] + Math.round(Math.sqrt(k.pojemnosc) * 0.15);
     if (c.projekt) { const bl = bladLicencyjny(s, c.projekt); if (bl) return bl;
-      if (c.projekt.poz) { const wa = walidujPozycje(c.projekt.poz, wymiaryTrybuny(w.miejsca, c.projekt.konstrukcja), []); if (!wa.ok) return wa.bledy[0]; } // położenie z planu (boisko, pas bezpieczeństwa, działka) const wp = wplywProjektu(c.projekt); bazaKoszt = Math.round(bazaKoszt * wp.koszt / 100) * 100; bazaDni = Math.round(bazaDni * wp.dni); }
+      if (c.projekt.poz) { const wa = walidujPozycje(c.projekt.poz, wymiaryTrybuny(w.miejsca, c.projekt.konstrukcja), []); if (!wa.ok) return wa.bledy[0]; } // położenie z planu (boisko, pas bezpieczeństwa, działka)
+      const wp = wplywProjektu(c.projekt); bazaKoszt = Math.round(bazaKoszt * wp.koszt / 100) * 100; bazaDni = Math.round(bazaDni * wp.dni); }
   } else {
     if (poziomObiektu(k, c.typ) >= MAX_POZIOM_OBIEKTU) return "Osiągnięto maksymalny poziom.";
     const wym = wymogObiektu(k, c.typ, s.sezon); if (wym) return `Nie można budować: ${wym}.`;

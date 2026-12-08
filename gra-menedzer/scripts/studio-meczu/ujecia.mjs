@@ -37,7 +37,7 @@ const ujecie = (poz, cel, t = 30) => p.evaluate(([a, c, t]) => window.__studio.u
 const klik = async (t, limit = 8000) => { try { await p.getByText(t).first().click({ timeout: limit }); await p.waitForTimeout(1200); return true; } catch { return false; } };
 
 await p.goto(srv.url, { timeout: 180000 });
-await p.evaluate(() => { localStorage.clear(); localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("dz_studio", JSON.stringify({ tv: true, bezWyjscia: true, dtMaks: DT })); });
+await p.evaluate((DT) => { localStorage.clear(); localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("dz_studio", JSON.stringify({ tv: true, bezWyjscia: true, dtMaks: DT })); }, DT);
 await p.reload({ timeout: 180000 });
 let ok = false;
 if (flaga("--kariera")) {

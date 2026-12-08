@@ -8,7 +8,7 @@
 // Wynik: <wyjście>/<profil>_<scena>_tasma.png, <wyjście>/przejscia.json, <wyjście>/index.html.
 //   node scripts/studio-grafiki/generatory/przejscia.mjs <wyjście> [--katalog <build>] [--profil iphone] [--cpu 4] [--ogranicz-ruch]
 import { createRequire } from "node:module"; import { spawn, spawnSync } from "node:child_process";
-import fs from "node:fs"; import path from "node:path";
+import fs from "node:fs"; import net from "node:net"; import path from "node:path";
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
@@ -20,8 +20,9 @@ const CPU = +arg("--cpu", "1"), WOLNIEJ = +arg("--wolniej", "1"), OGR = process.
 const KLUB = arg("--klub", "Lech Poznań"), LIGA = arg("--liga", "PKO BP Ekstraklasa");
 const { PROFILE } = await import("../../studio-meczu/urzadzenia.mjs");
 const wybrane = arg("--profil", "oba") === "oba" ? ["iphone", "android"] : [arg("--profil")];
-const port = 8780 + Math.floor(Math.random() * 90);
-const serwer = spawn("python3", ["-m", "http.server", String(port)], { cwd: kat, stdio: "ignore" });
+// wolny port od systemu (losowy z zakresu 8xxx potrafił trafić w serwer innego agenta i zrzuty pokazywały CUDZY build)
+const port = await new Promise((r) => { const n = net.createServer(); n.listen(0, "127.0.0.1", () => { const p = n.address().port; n.close(() => r(p)); }); });
+const serwer = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: kat, stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 1200));
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const wynik = { cpu: CPU, wolniej: WOLNIEJ, ograniczRuch: OGR, profile: {} };
@@ -67,7 +68,7 @@ for (const prof of wybrane) {
     await czekaj(600);
   }
 
-  await p.goto(`http://localhost:${port}/`, { timeout: 120000 });
+  await p.goto(`http://127.0.0.1:${port}/`, { timeout: 120000 });
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem("muzyka", "0"); }); if (TLO2D) await p.evaluate(() => localStorage.setItem("dz_3d", "0"));
   await p.reload(); await p.getByText("Nowa kariera").first().waitFor({ timeout: 90000 }).catch(() => {}); await czekaj(3000);
   await nagraj("menu_wczytaj", "Wczytaj");

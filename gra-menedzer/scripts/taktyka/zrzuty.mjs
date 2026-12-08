@@ -23,7 +23,12 @@ const wynik = {};
 for (const [prof, o] of Object.entries(PROFILE)) {
   const ctx = await b.newContext({ ...o, timezoneId: "Europe/Warsaw", locale: "pl-PL", serviceWorkers: "block" });
   const p = await ctx.newPage(); const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("dialog", (d) => d.accept().catch(() => {}));
-  const klik = async (t, ex = false) => { try { const l = ex ? p.getByText(t, { exact: true }) : p.getByText(t); await l.last().click({ timeout: 8000 }); await p.waitForTimeout(900); return true; } catch { return false; } };
+  const klik = async (t, ex = false) => {
+    const l = p.locator(`${ex ? ":text-is" : ":text"}(${JSON.stringify(t)}):visible`).last();
+    try { await l.waitFor({ state: "visible", timeout: 8000 }); } catch { return false; }
+    try { await l.click({ timeout: 5000 }); await p.waitForTimeout(900); return true; } catch { /* zasłonięty — klik w środek */ }
+    try { const bb = await l.boundingBox({ timeout: 3000 }); if (!bb) return false; await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(900); return true; } catch { return false; }
+  };
   let nr = 0; const zrzut = async (n) => { const f = path.join(WY, `${prof}_${String(++nr).padStart(2, "0")}_${n}.png`); await p.screenshot({ path: f }); return f; };
   const przewin = (y) => p.evaluate((y) => { const s = [...document.querySelectorAll("div")].filter((e) => { const c = getComputedStyle(e); return (c.overflowY === "auto" || c.overflowY === "scroll") && e.scrollHeight > e.clientHeight + 40 && e.clientHeight > 300; }).sort((a, b) => b.clientHeight - a.clientHeight)[0]; if (!s) return -1; s.scrollTop = y; return s.scrollHeight; }, y);
   await p.goto(`http://localhost:${port}/`, { timeout: 120000 });
@@ -32,9 +37,9 @@ for (const [prof, o] of Object.entries(PROFILE)) {
   await klik(LIGA); await klik(KLUB); await klik("Wybierz ›");
   for (let i = 0; i < 12; i++) { await p.waitForTimeout(1500); if (/Pomiń samouczek/.test((await p.textContent("body").catch(() => "")) || "")) { await klik("Pomiń samouczek"); break; } }
   await p.waitForTimeout(1500); if (/Pomiń samouczek/.test((await p.textContent("body").catch(() => "")) || "")) await klik("Pomiń samouczek");
-  await klik("Skład", true); await p.waitForTimeout(1500);
+  for (let i = 0; i < 3; i++) { await klik("Skład", true); await p.waitForTimeout(1500); if (/Ustaw skład na boisku/.test((await p.textContent("body").catch(() => "")) || "")) break; }
   await zrzut("sklad");
-  await klik("Taktyka", true); await p.waitForTimeout(1500);
+  if (!(await klik("Taktyka", true))) await klik("📋 Taktyka"); await p.waitForTimeout(1500);
   const h = await przewin(0); await zrzut("taktyka_gora");
   // asystent: zakres „wszystko” i zakładki planu (jeśli jest nowy panel)
   if (await klik("Wszystko", true)) { await p.waitForTimeout(1200); await zrzut("asystent_wszystko"); }

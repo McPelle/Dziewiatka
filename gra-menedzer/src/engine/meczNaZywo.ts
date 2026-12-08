@@ -87,7 +87,7 @@ export interface MeczLive {
   pilka: { x: number; y: number; strona: "dom" | "gosc" }; zasady: ZasadyZmian; atut: number;
   kondStart: Record<string, number>;
   /** engine/modelWyniku: kontekst meczu losowany raz (dzień konia, motywacja z tabeli, derby, autobus) — mnożniki goli [gosp., gość] */
-  modelWyniku?: { mn: [number, number]; opis: string[] }; derby?: boolean;
+  modelWyniku?: import("./modelWyniku").KontekstMeczu; derby?: boolean;
   oceny: Record<string, number>; momentum: number; sekwencja: PunktAkcji[]; wazne: Wazne | null;
   okrzyk?: { typ: Okrzyk; do: number }; mowa?: Mowa; motMoj: number; var: boolean; poziom: number;
   dotkniecia: Record<string, number>; // ile razy był przy piłce (heatmapa / aktywność)

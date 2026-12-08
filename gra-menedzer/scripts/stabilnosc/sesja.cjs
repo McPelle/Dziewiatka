@@ -21,6 +21,7 @@ const ITER = Number(opt("--iteracje", 40));
 const PROFIL = opt("--profil", "iphone");
 const WYJ = path.resolve(opt("--wyjscie", "/tmp/dziewiatka-stabilnosc"));
 const ZAPIS = opt("--zapis", null);
+const CO = Number(opt("--pomiar-co", 5)); // pomiar pamięci co N iteracji
 fs.mkdirSync(WYJ, { recursive: true });
 
 const TYPY = { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".glb": "model/gltf-binary", ".bin": "application/octet-stream", ".mp3": "audio/mpeg", ".onnx": "application/octet-stream", ".wasm": "application/wasm" };
@@ -97,11 +98,12 @@ function monitor() {
   const cdp = await kontekst.newCDPSession(strona);
   await cdp.send("Performance.enable");
   const raport = { url, profil: PROFIL, iteracje: ITER, ladowania: 0, awarie: 0, bledy: [], pomiary: [], problemy: [], wznowienie: null };
-  let etap = "start";
+  let etapW = "start"; const slad = [];
+  const ust = { get etap() { return etapW; }, set etap(v) { etapW = v; slad.push(`${new Date().toISOString().slice(11, 19)} ${v}`); if (slad.length > 25) slad.shift(); } };
   strona.on("load", () => { raport.ladowania++; });
-  strona.on("crash", () => { raport.awarie++; raport.problemy.push(`awaria karty (Page crashed) na etapie: ${etap}`); });
-  strona.on("pageerror", (e) => { if (raport.bledy.length < 60) raport.bledy.push({ etap, tekst: `${e.message} | ${(e.stack || "").split("\n").slice(1, 4).join(" ").slice(0, 300)}` }); });
-  strona.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource|ERR_|net::/i.test(m.text()) && raport.bledy.length < 60) raport.bledy.push({ etap, tekst: "console.error: " + m.text().slice(0, 300) }); });
+  strona.on("crash", () => { raport.awarie++; raport.problemy.push(`awaria karty (Page crashed) na etapie: ${ust.etap}`); raport.sladPrzedAwaria = [...slad]; console.log("  ✗ AWARIA KARTY — ostatnie kroki:\n    " + slad.join("\n    ")); });
+  strona.on("pageerror", (e) => { if (raport.bledy.length < 60) raport.bledy.push({ etap: ust.etap, tekst: `${e.message} | ${(e.stack || "").split("\n").slice(1, 4).join(" ").slice(0, 300)}` }); });
+  strona.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource|ERR_|net::/i.test(m.text()) && raport.bledy.length < 60) raport.bledy.push({ etap: ust.etap, tekst: "console.error: " + m.text().slice(0, 300) }); });
   strona.on("dialog", (d) => d.accept().catch(() => {}));
 
   const zrzut = async (n) => { if (flaga("--zrzuty")) await strona.screenshot({ path: path.join(WYJ, `${n}.png`) }).catch(() => {}); };
@@ -138,21 +140,21 @@ function monitor() {
   })).catch(() => null);
 
   try {
-    etap = "menu";
+    ust.etap = "menu";
     await strona.goto(url, { waitUntil: "load", timeout: 180000 });
     await strona.getByText(/Nowa kariera|Kontynuuj/).first().waitFor({ timeout: 120000 });
     if (ZAPIS) {
-      etap = "wstrzyknięcie zapisu";
+      ust.etap = "wstrzyknięcie zapisu";
       const tekst = fs.readFileSync(ZAPIS, "utf8");
       await strona.evaluate(async (t) => {
         await new Promise((ok, zle) => { const r = indexedDB.open("dziewiatka", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onerror = () => zle(r.error);
           r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"); tx.objectStore("kv").put(t, "menedzer-zapis-1"); tx.oncomplete = () => ok(); tx.onerror = () => zle(tx.error); }; });
         localStorage.removeItem("dz_meta"); localStorage.removeItem("dz_wznow");
       }, tekst);
-      await strona.reload({ waitUntil: "load" });
+      await strona.reload({ waitUntil: "load", timeout: 240000 });
       await strona.getByText("Kontynuuj karierę").first().click({ timeout: 120000 });
     } else {
-      etap = "nowa kariera";
+      ust.etap = "nowa kariera";
       await strona.getByText("Nowa kariera").first().click({ timeout: 30000 });
       await strona.getByText(/Ekstraklasa/).first().click({ timeout: 30000 });
       await strona.getByText("Wybierz ›").nth(2).click({ timeout: 60000 });
@@ -164,15 +166,15 @@ function monitor() {
 
     const ZAKL = ["Skład", "Tabela", "Mecze", "Transfery", "Więcej", "Klub"];
     for (let i = 1; i <= ITER; i++) {
-      etap = `iteracja ${i}`;
-      for (const z of ZAKL) { etap = `iteracja ${i}: ${z}`; await zakladka(z).catch(() => {}); }
+      ust.etap = `iteracja ${i}`;
+      for (const z of ZAKL) { ust.etap = `iteracja ${i}: ${z}`; await zakladka(z).catch(() => {}); }
       // Więcej → kilka pozycji (ekrany 3D: stadion, baza, biuro, muzeum…) na zmianę
-      etap = `iteracja ${i}: Więcej`;
+      ust.etap = `iteracja ${i}: Więcej`;
       await zakladka("Więcej").catch(() => {});
       const pozycje = await strona.locator('div[tabindex="0"]').allInnerTexts().catch(() => []);
       const nazwy = pozycje.map((t) => (t.split("\n").find((x) => x.trim().length > 2) || "").trim()).filter((t) => t && !/^(Klub|Skład|Tabela|Mecze|Transfery|Więcej|Menu|Nowa|‹ Menu)$/.test(t) && !/zapis|nowa kariera|usuń|eksport|import|schowek/i.test(t));
       for (const n of nazwy.slice((i * 3) % Math.max(1, nazwy.length), (i * 3) % Math.max(1, nazwy.length) + 3)) {
-        etap = `iteracja ${i}: Więcej › ${n}`;
+        ust.etap = `iteracja ${i}: Więcej › ${n}`;
         await strona.getByText(n, { exact: true }).first().click({ timeout: 3000 }).catch(() => {});
         await strona.waitForTimeout(2500);
         await strona.keyboard.press("Escape").catch(() => {});
@@ -180,7 +182,7 @@ function monitor() {
         await zakladka("Więcej").catch(() => {});
       }
       // dni gry
-      etap = `iteracja ${i}: kalendarz`;
+      ust.etap = `iteracja ${i}: kalendarz`;
       await zakladka("Klub").catch(() => {});
       for (let d = 0; d < 4; d++) {
         await zamknijNakladki();
@@ -189,17 +191,17 @@ function monitor() {
         await b.click({ timeout: 5000 }).catch(() => {});
         await strona.waitForTimeout(900);
       }
-      if (i % 5 === 0 || i === ITER) { await pomiar(`po iteracji ${i}`); await zrzut(`it${String(i).padStart(3, "0")}`); }
+      if (i % CO === 0 || i === ITER) { await pomiar(`po iteracji ${i}`); await zrzut(`it${String(i).padStart(3, "0")}`); }
       if (raport.awarie) break;
     }
 
     // przeładowanie w trakcie kariery (jak iOS po ubiciu karty w tle albo aktualizacja) → kariera ma wrócić sama
-    etap = "wznowienie po przeładowaniu";
+    ust.etap = "wznowienie po przeładowaniu";
     await zakladka("Tabela").catch(() => {});
     await strona.waitForTimeout(2500); // autozapis po 1,5 s spokoju
     const przed = await dzienGry();
     const ladPrzed = raport.ladowania;
-    await strona.reload({ waitUntil: "load" });
+    await strona.reload({ waitUntil: "load", timeout: 240000 });
     const t0 = Date.now();
     let wrocilo = false, naZakladce = false;
     try { await strona.getByText(/^Skład$/).last().waitFor({ timeout: 60000 }); wrocilo = true; } catch (e) { /* menu zamiast kariery */ }
@@ -225,7 +227,7 @@ function monitor() {
     if (raport.bledy.length) raport.problemy.push(`błędy JS: ${raport.bledy.length}`);
     raport.maxZyweWebGL = maxZywe; raport.maxGpuMB = maxGpu; raport.heapStartMB = p0.heapMB;
   } catch (e) {
-    raport.problemy.push(`test przerwany na etapie „${etap}”: ${String(e && e.message || e).split("\n")[0]}`);
+    raport.problemy.push(`test przerwany na etapie „${ust.etap}”: ${String(e && e.message || e).split("\n")[0]}`);
     await zrzut("zz-blad");
   } finally {
     fs.writeFileSync(path.join(WYJ, "raport.json"), JSON.stringify(raport, null, 2));

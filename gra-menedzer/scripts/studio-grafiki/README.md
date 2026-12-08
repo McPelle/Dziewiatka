@@ -69,3 +69,31 @@ bash scripts/studio-grafiki/bramka.sh <nazwa> [--porownaj <katalog poprzedniego 
   zamienić import `./komponenty` na `./ds` (te same nazwy działają), nagłówek ekranu na `<NaglowekEkranu tytul=… podtytul=… />`,
   surowe `View` z `st.karta` na `<Karta>`, przyciski na `<Przycisk rodzaj="glowny|drugi">`, długie listy na `<ListaLeniwa>`;
   kolory i odstępy z `KOL`/`ODST` zamiast liczb. Tło ekranu (`st.ekran`) dostaje klimat automatycznie.
+
+## Studio rozmów 3D (`rozmowy3d.mjs`, podgląd `podglad/rozmowy3d.tsx`)
+
+Konferencja prasowa i rozmowa z zawodnikiem bez kariery: macierz szczebel (1, 3, 5, 7, 9) × chwila (plan ogólny, pytanie,
+odpowiedź, reakcja sali, unik). Wypowiedzi przez prawdziwy `mow()` — usta postaci sterowane tym samym sygnałem co w grze.
+`--bez-budowy --bud <katalog>` — gotowy podgląd (np. zbudowany ze starych źródeł → zrzuty „przed”). Szczegóły: `scripts/zywe-postacie/README.md`.
+
+## Przejścia i nagłówki (#69)
+
+* `src/ui/ds/przejscia.tsx` — **system przejść**: `przejdz(akcja, motyw)` zmienia ekran za kurtyną (ukośny panel w barwach
+  klubu lub granat-złoto gry, paski na krawędzi natarcia, herb/tarcza z podpisem na środku; nowy ekran montuje się pod
+  zasłoną). `<KurtynaPrzejsc />` jest zamontowana raz w `App.tsx` nad wszystkim. `PrzejscieZakladki` — belka w barwach klubu
+  przy zmianie zakładki kariery, kierunek wg kolejności zakładek. Tylko transform/opacity przez Web Animations API (kompozytor,
+  ruch nie zacina się, gdy JS montuje ciężki ekran); „ogranicz ruch” → krótkie przenikanie / brak animacji zakładek.
+  Nowe przejście ekranu: `przejdz(() => setEkran(x), { ...MOTYW_GRY, podpis: "…", kierunek: -1 })`.
+* `src/ui/ds/naglowki.tsx` — **wspólny renderer nagłówków** `BelkaEkranu` (ekrany poza karierą: Nowa kariera, Wczytaj grę,
+  Szybki mecz, Wyzwania): szalik barw, złota linia, tarcza gry/herb, nadtytuł-marka, tytuł `TYP.h2`, ikona wektorowa,
+  „Wstecz” 44 px, `env(safe-area-inset-top)`. Nowy ekran pełnej strony → `BelkaEkranu` zamiast własnego paska.
+
+Generatory:
+
+| polecenie | co robi |
+|---|---|
+| `node scripts/studio-grafiki/generatory/przejscia.mjs <wy> [--katalog <build>] [--profil iphone\|android\|oba] [--tlo-2d] [--cpu 4] [--ogranicz-ruch] [--wolniej 3]` | nagrywa prawdziwe klatki (CDP screencast) przejść: menu→Wczytaj, menu→Nowa kariera, wybór klubu→kariera, zakładka, kariera→Menu, Kontynuuj → taśmy `<profil>_<scena>_tasma.png` z czasem klatek + płynność rAF (`przejscia.json`, `index.html`) |
+| `node scripts/studio-grafiki/generatory/ekranyMenu.mjs <wy> [--katalog <build>]` | zrzuty ekranów wychodzących z menu (iPhone + Pixel 7, DPR 2) po zakończeniu kurtyny — para przed/po przez `porownanie.mjs` |
+
+Uwaga: wszystkie narzędzia studia biorą wolny port od systemu (`--bind 127.0.0.1`) — losowy port 8xxx trafiał w serwery
+innych agentów i zrzuty pokazywały cudzy build.

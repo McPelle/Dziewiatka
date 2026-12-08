@@ -1057,8 +1057,8 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Pychowianka Kraków": { stadion: "Uczelniane Centrum Sportowo - Rekreacyjne UJ", adres: "ul. Gronostajowa 12, 30-387 Kraków" }, // https://www.openstreetmap.org/way/590333692
   "Victoria Porąbka Uszewska": { stadion: "Stadion LKS Victoria Porąbka Uszewska" }, // https://www.openstreetmap.org/way/174698932
   "Westovia Tarnów": { stadion: "Stadion żużlowo-piłkarski \"Jaskółcze Gniazdo\"", adres: "ul. Zbylitowska 7, 33-110 Tarnów" }, // https://www.openstreetmap.org/way/663165731
-  "Bieżanowianka Kraków": { adres: "ul. Wojciecha Lipowskiego 5, 30-898 Kraków" }, // https://www.openstreetmap.org/way/124811265
-  "Jedność Nowy Sącz": { adres: "ul. Lwowska, 33-300 Nowy Sącz" }, // https://www.openstreetmap.org/way/329172758
+  "Bieżanowianka Kraków": { stadion: "Centrum Sportu Bieżanowianka", adres: "ul. Wojciecha Lipowskiego 5, 30-898 Kraków" }, // https://www.openstreetmap.org/way/124811265 // stadion: https://regiowyniki.pl/mecz/300297/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Jedność Nowy Sącz": { stadion: "Boisko LKS Jedność", adres: "ul. Lwowska, 33-300 Nowy Sącz" }, // https://www.openstreetmap.org/way/329172758 // stadion: https://regiowyniki.pl/mecz/300337/Pilka_Nozna/Malopolskie/Klasa_A/
   "Skawinka Skawina": { stadion: "Stadion Miejski w Skawinie", adres: "ul. Torowa, 32-050 Skawina" }, // https://www.openstreetmap.org/way/400605352 // stadion: http://www.90minut.pl/skarb.php?id_klub=1564&id_sezon=109
   "Sokół Frydrychowice": { adres: "ul. Centralna, 34-108 Frydrychowice" }, // https://www.openstreetmap.org/way/304468143
   "Soła Łęki": { stadion: "Boisko Sportowe w Łękach", adres: "ul. Sportowa 22, 32-651 Łęki" }, // https://www.openstreetmap.org/way/244347219 // stadion: http://www.90minut.pl/skarb.php?id_klub=6659&id_sezon=109
@@ -1106,149 +1106,175 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Zatorzanka Zator": { stadion: "Stadion Miejski w Zatorze", adres: "Parkowa 4, 32-640 Zator" }, // http://www.90minut.pl/skarb.php?id_klub=177&id_sezon=109
   "Zwierzyniecki KS Kraków": { stadion: "Stadion Sportowy im. Mieczysława Wawrzusiaka", adres: "Na Błoniach 1, 30-213 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=1869&id_sezon=109
   "Agra Zawada (k. Opola)": { adres: "Kolanowska 3, Zawada, 46-022 Luboszyce" }, // http://www.90minut.pl/skarb.php?id_klub=10732&id_sezon=109
-  "Amator Babica": { adres: "Babica 60, 34-103 Witanowice" }, // http://www.90minut.pl/skarb.php?id_klub=7361&id_sezon=109
-  "Amator Paszyn": { adres: "Paszyn 77, 33-326 Mogilno" }, // http://www.90minut.pl/skarb.php?id_klub=5169&id_sezon=109
-  "Astra Spytkowice": { adres: "Zamkowa 52, 34-116 Spytkowice" }, // http://www.90minut.pl/skarb.php?id_klub=3575&id_sezon=109
-  "Batory Wola Batorska": { adres: "Wola Batorska 734a, 32-007 Zabierzów Bocheński" }, // http://www.90minut.pl/skarb.php?id_klub=9001&id_sezon=109
-  "Biali Biały Dunajec": { adres: "Jana Pawła II 363, 34-425 Biały Dunajec" }, // http://www.90minut.pl/skarb.php?id_klub=5202&id_sezon=109
-  "Bolesław Bukowno": { adres: "Spacerowa 1, 32-332 Bukowno" }, // http://www.90minut.pl/skarb.php?id_klub=76&id_sezon=109
-  "Borowik Bachowice": { adres: "Gołby 155, Bachowice" }, // http://www.90minut.pl/skarb.php?id_klub=7317&id_sezon=109
+  "Amator Babica": { stadion: "Boisko sportowe w Babicy", adres: "Babica 60, 34-103 Witanowice" }, // http://www.90minut.pl/skarb.php?id_klub=7361&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300354/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Amator Paszyn": { stadion: "Stadion KS Amator", adres: "Paszyn 77, 33-326 Mogilno" }, // http://www.90minut.pl/skarb.php?id_klub=5169&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/302689/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Astra Spytkowice": { stadion: "Boisko LKS Astra", adres: "Zamkowa 52, 34-116 Spytkowice" }, // http://www.90minut.pl/skarb.php?id_klub=3575&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301550/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Batory Wola Batorska": { stadion: "Boisko KS Batory", adres: "Wola Batorska 734a, 32-007 Zabierzów Bocheński" }, // http://www.90minut.pl/skarb.php?id_klub=9001&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300209/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Biali Biały Dunajec": { stadion: "Stadion Biali Biały Dunajec", adres: "Jana Pawła II 363, 34-425 Biały Dunajec" }, // http://www.90minut.pl/skarb.php?id_klub=5202&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298833/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Bolesław Bukowno": { stadion: "Stadion MOSiR", adres: "Spacerowa 1, 32-332 Bukowno" }, // http://www.90minut.pl/skarb.php?id_klub=76&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/303298/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Borowik Bachowice": { stadion: "Stadion LKS „Borowik” Bachowice", adres: "Gołby 155, Bachowice" }, // http://www.90minut.pl/skarb.php?id_klub=7317&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300356/Pilka_Nozna/Malopolskie/Klasa_A/
   "Bratniak Kraków": { adres: "Reymonta 11, 30-059 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=10128&id_sezon=109
-  "Bór Dębno": { adres: "Jana Pawła II 35, 34-435 Dębno" }, // http://www.90minut.pl/skarb.php?id_klub=6643&id_sezon=109
-  "Błysk Zederman": { adres: "Zederman 246 32-300 Olkusz" }, // http://www.90minut.pl/skarb.php?id_klub=4413&id_sezon=109
+  "Bór Dębno": { stadion: "Stadion Bór Dębno", adres: "Jana Pawła II 35, 34-435 Dębno" }, // http://www.90minut.pl/skarb.php?id_klub=6643&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301506/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Błysk Zederman": { stadion: "Boisko Błysk Zederman", adres: "Zederman 246 32-300 Olkusz" }, // http://www.90minut.pl/skarb.php?id_klub=4413&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300235/Pilka_Nozna/Malopolskie/Klasa_A/
   "Błyskawica Wyciąże": { adres: "Podstawie 6a, 31-988 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=3174&id_sezon=109
   "Błękitni 1947 Tarnów": { adres: "Piłsudskiego 32" }, // http://www.90minut.pl/skarb.php?id_klub=21745&id_sezon=109
   "Cedron Brody": { adres: "Brody 112, 34-130 Kalwaria Zebrzydowska" }, // http://www.90minut.pl/skarb.php?id_klub=7345&id_sezon=109
-  "Cedronka Wola Radziszowska": { adres: "Wola Radziszowska 6, 32-053 Wola Radziszowska" }, // http://www.90minut.pl/skarb.php?id_klub=3149&id_sezon=109
+  "Cedronka Wola Radziszowska": { stadion: "Boisko PKS Cedronka", adres: "Wola Radziszowska 6, 32-053 Wola Radziszowska" }, // http://www.90minut.pl/skarb.php?id_klub=3149&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301985/Pilka_Nozna/Malopolskie/Klasa_A/
   "Centuria Chechło": { adres: "Leśna" }, // http://www.90minut.pl/skarb.php?id_klub=6925&id_sezon=109
   "Chruślice Nowy Sącz": { adres: "Chruślicka 22, 33-300 Nowy Sacz" }, // http://www.90minut.pl/skarb.php?id_klub=6436&id_sezon=109
-  "Ciężkowianka Ciężkowice": { adres: "Bossowskiego 9, 33-190 Ciężkowice" }, // http://www.90minut.pl/skarb.php?id_klub=885&id_sezon=109
+  "Ciężkowianka Ciężkowice": { stadion: "Stadion Sportowy Ciężkowianki Ciężkowice", adres: "Bossowskiego 9, 33-190 Ciężkowice" }, // http://www.90minut.pl/skarb.php?id_klub=885&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299655/Pilka_Nozna/Malopolskie/Klasa_A/
   "Contra Sułków": { adres: "Sułków 61, 32-020 Wieliczka" }, // http://www.90minut.pl/skarb.php?id_klub=3235&id_sezon=109
   "Delta Pieniążkowice": { adres: "Pieniążkowice 18, 34-408 Pieniążkowice" }, // http://www.90minut.pl/skarb.php?id_klub=5200&id_sezon=109
-  "Dunajec Mikołajowice": { adres: "Mikołajowice 199, 32-121 Bogumiłowice" }, // http://www.90minut.pl/skarb.php?id_klub=3622&id_sezon=109
-  "Dunajec Ostrowsko": { adres: "plac św. Floriana 3, 34-431 Ostrowsko" }, // http://www.90minut.pl/skarb.php?id_klub=4582&id_sezon=109
-  "Dąb Paszkówka": { adres: "34-113 Paszkówka" }, // http://www.90minut.pl/skarb.php?id_klub=3569&id_sezon=109
-  "Dąb Sidzina": { adres: "34-236 Sidzina" }, // http://www.90minut.pl/skarb.php?id_klub=9896&id_sezon=109
-  "Dąb Tomice": { adres: "Tomice, 34-100 Wadowice" }, // http://www.90minut.pl/skarb.php?id_klub=3568&id_sezon=109
+  "Dunajec Mikołajowice": { stadion: "Stadion LKS Dunajec Mikołajowice", adres: "Mikołajowice 199, 32-121 Bogumiłowice" }, // http://www.90minut.pl/skarb.php?id_klub=3622&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/288203/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Dunajec Ostrowsko": { stadion: "Boisko sportowe Ostrowsko Dunajec", adres: "plac św. Floriana 3, 34-431 Ostrowsko" }, // http://www.90minut.pl/skarb.php?id_klub=4582&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299974/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Dąb Paszkówka": { stadion: "Boisko LKS Dąb", adres: "34-113 Paszkówka" }, // http://www.90minut.pl/skarb.php?id_klub=3569&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299170/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Dąb Sidzina": { stadion: "Boisko KS Dąb", adres: "34-236 Sidzina" }, // http://www.90minut.pl/skarb.php?id_klub=9896&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301348/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Dąb Tomice": { stadion: "Boisko LKS Dąb", adres: "Tomice, 34-100 Wadowice" }, // http://www.90minut.pl/skarb.php?id_klub=3568&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/302617/Pilka_Nozna/Malopolskie/Klasa_A/
   "Dąbski KS Kraków": { adres: "Dąbska 1a, 31-572 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=3098&id_sezon=109
-  "Garbarz Zembrzyce": { adres: "księdza Kobyłeckiego 583, 34-210 Zembrzyce" }, // http://www.90minut.pl/skarb.php?id_klub=75&id_sezon=109
-  "Gorc Ochotnica": { adres: "Holobówka 173b, 34-452 Ochotnica Dolna" }, // http://www.90minut.pl/skarb.php?id_klub=5179&id_sezon=109
-  "Granit Czarna Góra": { adres: "Zagóra 165, 34-532 Czarna Góra" }, // http://www.90minut.pl/skarb.php?id_klub=4587&id_sezon=109
-  "Grom Sufczyn": { adres: "Sufczyn 210, 32-852 Dębno" }, // http://www.90minut.pl/skarb.php?id_klub=11146&id_sezon=109
-  "Gronik Gronków": { adres: "Gronków 210, 34-400 Nowy Targ" }, // http://www.90minut.pl/skarb.php?id_klub=4590&id_sezon=109
-  "Górnik Brzeszcze": { adres: "Ofiar Oświęcimia 68, 32-620 Brzeszcze" }, // http://www.90minut.pl/skarb.php?id_klub=87&id_sezon=109
-  "Hart Tęgoborze": { adres: "Tęgoborze 222, 33-312 Tęgoborze" }, // http://www.90minut.pl/skarb.php?id_klub=4491&id_sezon=109
+  "Garbarz Zembrzyce": { stadion: "Stadion LKS Garbarz", adres: "księdza Kobyłeckiego 583, 34-210 Zembrzyce" }, // http://www.90minut.pl/skarb.php?id_klub=75&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300206/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Gorc Ochotnica": { stadion: "Stadion Sportowy KS Gorc Ochotnica", adres: "Holobówka 173b, 34-452 Ochotnica Dolna" }, // http://www.90minut.pl/skarb.php?id_klub=5179&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298053/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Granit Czarna Góra": { stadion: "Boisko LKS Granit", adres: "Zagóra 165, 34-532 Czarna Góra" }, // http://www.90minut.pl/skarb.php?id_klub=4587&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/297198/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Grom Sufczyn": { stadion: "Stadion Grom Sufczyn", adres: "Sufczyn 210, 32-852 Dębno" }, // http://www.90minut.pl/skarb.php?id_klub=11146&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301458/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Gronik Gronków": { stadion: "Stadion Sportowy Gronków", adres: "Gronków 210, 34-400 Nowy Targ" }, // http://www.90minut.pl/skarb.php?id_klub=4590&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298110/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Górnik Brzeszcze": { stadion: "Stadion KS Górnik", adres: "Ofiar Oświęcimia 68, 32-620 Brzeszcze" }, // http://www.90minut.pl/skarb.php?id_klub=87&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299306/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Hart Tęgoborze": { stadion: "Stadion KS Hart", adres: "Tęgoborze 222, 33-312 Tęgoborze" }, // http://www.90minut.pl/skarb.php?id_klub=4491&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301977/Pilka_Nozna/Malopolskie/Klasa_A/
   "Hetman Dłużec": { adres: "Dłużec, 32-340 Wolbrom" }, // http://www.90minut.pl/skarb.php?id_klub=19236&id_sezon=109
-  "Huragan Skawica": { adres: "Skawica 278, 34-221 Skawica" }, // http://www.90minut.pl/skarb.php?id_klub=7307&id_sezon=109
-  "Iskra Brzezinka": { adres: "Sportowa 9, Brzezinka, 32-600 Oświęcim" }, // http://www.90minut.pl/skarb.php?id_klub=4650&id_sezon=109
-  "Iskra Klecza Dolna": { adres: "34-124 Klecza Dolna" }, // http://www.90minut.pl/skarb.php?id_klub=1041&id_sezon=109
-  "Iskra Krzęcin": { adres: "Krzęcin 361, 32-051 Wielkie Drogi" }, // http://www.90minut.pl/skarb.php?id_klub=3560&id_sezon=109
+  "Huragan Skawica": { stadion: "Boisko LKS Huragan", adres: "Skawica 278, 34-221 Skawica" }, // http://www.90minut.pl/skarb.php?id_klub=7307&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/296371/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Iskra Brzezinka": { stadion: "Stadion LKS Iskra", adres: "Sportowa 9, Brzezinka, 32-600 Oświęcim" }, // http://www.90minut.pl/skarb.php?id_klub=4650&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/295007/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Iskra Klecza Dolna": { stadion: "Boisko LKS Iskra", adres: "34-124 Klecza Dolna" }, // http://www.90minut.pl/skarb.php?id_klub=1041&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/302120/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Iskra Krzęcin": { stadion: "Boisko Sportowe RKS Iskra Krzęcin", adres: "Krzęcin 361, 32-051 Wielkie Drogi" }, // http://www.90minut.pl/skarb.php?id_klub=3560&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/303319/Pilka_Nozna/Malopolskie/Klasa_A/
   "Iskra Tarnów": { adres: "Krzyska 116, 33-103 Tarnów" }, // http://www.90minut.pl/skarb.php?id_klub=4622&id_sezon=109
-  "Iskra Łęki": { adres: "Łęki 80A, 32-823 Szczepanów" }, // http://www.90minut.pl/skarb.php?id_klub=4607&id_sezon=109
+  "Iskra Łęki": { stadion: "Boisko KS Iskra", adres: "Łęki 80A, 32-823 Szczepanów" }, // http://www.90minut.pl/skarb.php?id_klub=4607&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/304370/Pilka_Nozna/Malopolskie/Klasa_B/
   "Janosik Sieniawa": { adres: "Sieniawa 319, 34-723 Sieniawa" }, // http://www.90minut.pl/skarb.php?id_klub=5183&id_sezon=109
   "Jarmuta Szczawnica": { adres: "Szlachtowska 75b" }, // http://www.90minut.pl/skarb.php?id_klub=5188&id_sezon=109
-  "Jastrząb Łoniowa": { adres: "Równia 23, Łoniowa, 32-854 Porąbka Uszewska" }, // http://www.90minut.pl/skarb.php?id_klub=5300&id_sezon=109
-  "Jubilat Izdebnik": { adres: "Izdebnik 540, 34-144 Izdebnik" }, // http://www.90minut.pl/skarb.php?id_klub=7306&id_sezon=109
+  "Jastrząb Łoniowa": { stadion: "Boisko LKS Jastrząb", adres: "Równia 23, Łoniowa, 32-854 Porąbka Uszewska" }, // http://www.90minut.pl/skarb.php?id_klub=5300&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301987/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Jubilat Izdebnik": { stadion: "Boisko LKS Jubilat", adres: "Izdebnik 540, 34-144 Izdebnik" }, // http://www.90minut.pl/skarb.php?id_klub=7306&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298199/Pilka_Nozna/Malopolskie/Klasa_B/
   "KS Koszyce Wielkie": { adres: "Kędronia 9, 33-111 Koszyce Wielkie" }, // http://www.90minut.pl/skarb.php?id_klub=7032&id_sezon=109
-  "KS Radlna": { adres: "Radlna 78, 33-112 Tarnowiec" }, // http://www.90minut.pl/skarb.php?id_klub=4624&id_sezon=109
+  "KS Radlna": { stadion: "Boisko sportowe w Radlnej", adres: "Radlna 78, 33-112 Tarnowiec" }, // http://www.90minut.pl/skarb.php?id_klub=4624&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299107/Pilka_Nozna/Malopolskie/Klasa_A/
   "KS Rożnowa": { adres: "Kopernika 82, 32-020 Wieliczka" }, // http://www.90minut.pl/skarb.php?id_klub=3597&id_sezon=109
   "KS Ryglice": { adres: "Władysława Łokietka 1, 33-160 Ryglice" }, // http://www.90minut.pl/skarb.php?id_klub=5290&id_sezon=109
-  "KS Rzepiennik Strzyżewski": { adres: "Rzepiennik Strzyżewski 2, 33-163 Rzepiennik Strzyżewski" }, // http://www.90minut.pl/skarb.php?id_klub=5288&id_sezon=109
+  "KS Rzepiennik Strzyżewski": { stadion: "Stadion KS Rzepiennik Strzyżewski", adres: "Rzepiennik Strzyżewski 2, 33-163 Rzepiennik Strzyżewski" }, // http://www.90minut.pl/skarb.php?id_klub=5288&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/295328/Pilka_Nozna/Malopolskie/Klasa_B/
   "KS Tarnowiec": { adres: "Sanguszki 13, 33-112 Tarnowiec" }, // http://www.90minut.pl/skarb.php?id_klub=4628&id_sezon=109
-  "KS US Śmigno": { adres: "Śmigno 76a, 33-140 Lisia Góra" }, // http://www.90minut.pl/skarb.php?id_klub=5282&id_sezon=109
-  "KS Łękawica": { adres: "Łękawica 52a, 33-156 Skrzyszów" }, // http://www.90minut.pl/skarb.php?id_klub=15276&id_sezon=109
-  "Korona Harmęże": { adres: "Borowskiego 31, 32-600 Harmęże" }, // http://www.90minut.pl/skarb.php?id_klub=6650&id_sezon=109
-  "Krakus Swoszowice": { adres: "Kazimierza Moszyńskiego 9, 30-698 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=3613&id_sezon=109
-  "Kłos Łysa Góra": { adres: "Sufczyn 396, 32-852 Dębno" }, // http://www.90minut.pl/skarb.php?id_klub=4614&id_sezon=109
+  "KS US Śmigno": { stadion: "Stadion Sportowy Ks.Us. Śmigno", adres: "Śmigno 76a, 33-140 Lisia Góra" }, // http://www.90minut.pl/skarb.php?id_klub=5282&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/294124/Pilka_Nozna/Malopolskie/Klasa_B/
+  "KS Łękawica": { stadion: "Stadion KS Łękawica", adres: "Łękawica 52a, 33-156 Skrzyszów" }, // http://www.90minut.pl/skarb.php?id_klub=15276&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/291179/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Korona Harmęże": { stadion: "Boisko LKS Korona", adres: "Borowskiego 31, 32-600 Harmęże" }, // http://www.90minut.pl/skarb.php?id_klub=6650&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/290638/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Krakus Swoszowice": { stadion: "Stadion WLKS Krakus Swoszowice", adres: "Kazimierza Moszyńskiego 9, 30-698 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=3613&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/303145/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Kłos Łysa Góra": { stadion: "Stadion LKS Kłos Łysa Góra", adres: "Sufczyn 396, 32-852 Dębno" }, // http://www.90minut.pl/skarb.php?id_klub=4614&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/293382/Pilka_Nozna/Malopolskie/Klasa_B/
   "LKS Bieńkówka": { adres: "34-212 Bieńkówka" }, // http://www.90minut.pl/skarb.php?id_klub=7352&id_sezon=109
-  "LKS Bulowice": { adres: "Sportowa 3, 32-652 Bulowice" }, // http://www.90minut.pl/skarb.php?id_klub=4655&id_sezon=109
-  "LKS Jawiszowice": { adres: "Kusocińskiego 2, 32-626 Jawiszowice" }, // http://www.90minut.pl/skarb.php?id_klub=1187&id_sezon=109
-  "LKS Mszalnica-Kamionka Wielka": { adres: "Mszalnica 166, 34-334 Kamionka Wielka" }, // http://www.90minut.pl/skarb.php?id_klub=16017&id_sezon=109
+  "LKS Bulowice": { stadion: "Stadion LKS Bulowice", adres: "Sportowa 3, 32-652 Bulowice" }, // http://www.90minut.pl/skarb.php?id_klub=4655&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/291342/Pilka_Nozna/Malopolskie/Klasa_B/
+  "LKS Jawiszowice": { stadion: "Stadion LKS Jawiszowice", adres: "Kusocińskiego 2, 32-626 Jawiszowice" }, // http://www.90minut.pl/skarb.php?id_klub=1187&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301587/Pilka_Nozna/Malopolskie/Klasa_A/
+  "LKS Mszalnica-Kamionka Wielka": { stadion: "Stadion LKS Mszalnica", adres: "Mszalnica 166, 34-334 Kamionka Wielka" }, // http://www.90minut.pl/skarb.php?id_klub=16017&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/297911/Pilka_Nozna/Malopolskie/Klasa_A/
   "LKS Olszyny (k. Ołpin)": { adres: "Olszyny 235, 33-164 Olszyny" }, // http://www.90minut.pl/skarb.php?id_klub=10643&id_sezon=109
-  "LKS Piotrowice": { adres: "Kościelna 10, Piotrowice, 32-641 Przeciszów" }, // http://www.90minut.pl/skarb.php?id_klub=4656&id_sezon=109
-  "LKS Poręba Spytkowska": { adres: "Kasztelana Spytka, Poręba Spytkowska" }, // http://www.90minut.pl/skarb.php?id_klub=4605&id_sezon=109
-  "LKS Rzuchowa": { adres: "Rzuchowa 17" }, // http://www.90minut.pl/skarb.php?id_klub=7033&id_sezon=109
-  "LKS Szynwałd": { adres: "Szynwałd 34, 33-158 Szynwałd" }, // http://www.90minut.pl/skarb.php?id_klub=4627&id_sezon=109
+  "LKS Piotrowice": { stadion: "Stadion Sportowy LKS Piotrowice", adres: "Kościelna 10, Piotrowice, 32-641 Przeciszów" }, // http://www.90minut.pl/skarb.php?id_klub=4656&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/292819/Pilka_Nozna/Malopolskie/Klasa_B/
+  "LKS Poręba Spytkowska": { stadion: "Boisko LKS Poręba Spytkowska", adres: "Kasztelana Spytka, Poręba Spytkowska" }, // http://www.90minut.pl/skarb.php?id_klub=4605&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/302184/Pilka_Nozna/Malopolskie/Klasa_A/
+  "LKS Rzuchowa": { stadion: "Boisko KS Rzuchowa", adres: "Rzuchowa 17" }, // http://www.90minut.pl/skarb.php?id_klub=7033&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300543/Pilka_Nozna/Malopolskie/Klasa_A/
+  "LKS Szynwałd": { stadion: "Boisko LKS Szynwałd", adres: "Szynwałd 34, 33-158 Szynwałd" }, // http://www.90minut.pl/skarb.php?id_klub=4627&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/303762/Pilka_Nozna/Malopolskie/Klasa_A/
   "LKS Trzciana 2000": { adres: "Rdzawa, 32-733 Trzciana" }, // http://www.90minut.pl/skarb.php?id_klub=3194&id_sezon=109
-  "LKS Zgłobice": { adres: "Zgłobicka 8, 33-113 Zgłobice" }, // http://www.90minut.pl/skarb.php?id_klub=5278&id_sezon=109
-  "LZS Olesno": { adres: "Konopki, 33-210 Olesno" }, // http://www.90minut.pl/skarb.php?id_klub=5318&id_sezon=109
-  "Laskowianka Laski": { adres: "Leśna 2, Laski, 32-329 Bolesław" }, // http://www.90minut.pl/skarb.php?id_klub=4403&id_sezon=109
-  "Lepietnica Klikuszowa": { adres: "Klikuszowa 196a, 34-405 Klikuszowa" }, // http://www.90minut.pl/skarb.php?id_klub=4584&id_sezon=109
+  "LKS Zgłobice": { stadion: "Stadion LKS Zgłobice", adres: "Zgłobicka 8, 33-113 Zgłobice" }, // http://www.90minut.pl/skarb.php?id_klub=5278&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299103/Pilka_Nozna/Malopolskie/Klasa_A/
+  "LZS Olesno": { stadion: "Stadion Piłkarski w Oleśnie", adres: "Konopki, 33-210 Olesno" }, // http://www.90minut.pl/skarb.php?id_klub=5318&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/302064/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Laskowianka Laski": { stadion: "Boisko GLKS Laskowianka", adres: "Leśna 2, Laski, 32-329 Bolesław" }, // http://www.90minut.pl/skarb.php?id_klub=4403&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/303502/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Lepietnica Klikuszowa": { stadion: "Stadion LKS Lepietnica Klikuszowa", adres: "Klikuszowa 196a, 34-405 Klikuszowa" }, // http://www.90minut.pl/skarb.php?id_klub=4584&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/303702/Pilka_Nozna/Malopolskie/Klasa_B/
   "Leskowiec Rzyki": { adres: "os. Szczęśniaki 1, 34-125 Sułkowice" }, // http://www.90minut.pl/skarb.php?id_klub=1137&id_sezon=109
   "Leńczanka Leńcze": { adres: "34-142 Leńcze" }, // http://www.90minut.pl/skarb.php?id_klub=6806&id_sezon=109
-  "Luboń Skomielna Biała": { adres: "Skomielna Biała 330, 32-434 Skomielna Biała" }, // http://www.90minut.pl/skarb.php?id_klub=17121&id_sezon=109
+  "Luboń Skomielna Biała": { stadion: "Stadion KS Luboń Skomielna Biała im. Antoniego Masłowskiego", adres: "Skomielna Biała 330, 32-434 Skomielna Biała" }, // http://www.90minut.pl/skarb.php?id_klub=17121&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298536/Pilka_Nozna/Malopolskie/Klasa_A/
   "Miazga Brójce": { adres: "Górna, 95-006 Bukowiec" }, // http://www.90minut.pl/skarb.php?id_klub=8196&id_sezon=109
-  "Nadwiślanka Nowe Brzesko": { adres: "Niecała 1, 32-120 Nowe Brzesko" }, // http://www.90minut.pl/skarb.php?id_klub=3595&id_sezon=109
-  "Naprzód Ochmanów": { adres: "Ochmanów 124b, 32-003 Podłęże" }, // http://www.90minut.pl/skarb.php?id_klub=3594&id_sezon=109
+  "Nadwiślanka Nowe Brzesko": { stadion: "Stadion Sportowy LKS Nadwiślanka", adres: "Niecała 1, 32-120 Nowe Brzesko" }, // http://www.90minut.pl/skarb.php?id_klub=3595&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299671/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Naprzód Ochmanów": { stadion: "Stadion LKS Naprzód Ochmanów", adres: "Ochmanów 124b, 32-003 Podłęże" }, // http://www.90minut.pl/skarb.php?id_klub=3594&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/296228/Pilka_Nozna/Malopolskie/Klasa_B/
   "Nawoj Nawojowa": { adres: "Gminny Ośrodek KSiR, 33-335 Nawojowa" }, // http://www.90minut.pl/skarb.php?id_klub=4483&id_sezon=109
-  "Olimpia Kąty": { adres: "Porąbka Iwkowska 53, 32-862 Porąbka Iwkowska" }, // http://www.90minut.pl/skarb.php?id_klub=7035&id_sezon=109
+  "Olimpia Kąty": { stadion: "Stadion sportowy Olimpia Kąty", adres: "Porąbka Iwkowska 53, 32-862 Porąbka Iwkowska" }, // http://www.90minut.pl/skarb.php?id_klub=7035&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/302150/Pilka_Nozna/Malopolskie/Klasa_A/
   "Olimpia Wojnicz": { adres: "Nowa 2/36, 32-830 Wojnicz" }, // http://www.90minut.pl/skarb.php?id_klub=4615&id_sezon=109
-  "Olimpik Powroźnik": { adres: "Powroźnik 140a, 33-370 Muszyna" }, // http://www.90minut.pl/skarb.php?id_klub=6630&id_sezon=109
-  "Olszynka Ołpiny": { adres: "38-247 Ołpiny 623" }, // http://www.90minut.pl/skarb.php?id_klub=5285&id_sezon=109
-  "Opatkowianka Opatkowice": { adres: "Inicjatywy Lokalnej 5, 30-499 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=3603&id_sezon=109
-  "Orlik Szczurowa": { adres: "Lwowska 2, 32-820 Szczurowa" }, // http://www.90minut.pl/skarb.php?id_klub=5264&id_sezon=109
+  "Olimpik Powroźnik": { stadion: "Stadion Olimpik Powroźnik", adres: "Powroźnik 140a, 33-370 Muszyna" }, // http://www.90minut.pl/skarb.php?id_klub=6630&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301624/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Olszynka Ołpiny": { stadion: "Stadion piłkarski LKS Olszynka Ołpiny im. Józefa Jarka", adres: "38-247 Ołpiny 623" }, // http://www.90minut.pl/skarb.php?id_klub=5285&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300140/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Opatkowianka Opatkowice": { stadion: "Boisko OSS Opatkowianka", adres: "Inicjatywy Lokalnej 5, 30-499 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=3603&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/304056/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Orlik Szczurowa": { stadion: "Boisko GLKS Orlik", adres: "Lwowska 2, 32-820 Szczurowa" }, // http://www.90minut.pl/skarb.php?id_klub=5264&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301492/Pilka_Nozna/Malopolskie/Klasa_B/
   "Orzeł Niedzica": { adres: "Kanada 9, 34-441 Niedzica" }, // http://www.90minut.pl/skarb.php?id_klub=5186&id_sezon=109
-  "Orzeł Radocza": { adres: "Radocza 263, 34-100 Wadowice" }, // http://www.90minut.pl/skarb.php?id_klub=7363&id_sezon=109
-  "Orzeł Stróże": { adres: "Stróże 96, 32-840 Zakliczyn" }, // http://www.90minut.pl/skarb.php?id_klub=5302&id_sezon=109
-  "Orzeł Wieprz": { adres: "34-122 Wieprz" }, // http://www.90minut.pl/skarb.php?id_klub=7316&id_sezon=109
+  "Orzeł Radocza": { stadion: "Boisko sportowe LKS Orzeł", adres: "Radocza 263, 34-100 Wadowice" }, // http://www.90minut.pl/skarb.php?id_klub=7363&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299521/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Orzeł Stróże": { stadion: "Stadion Orzeł Stróże", adres: "Stróże 96, 32-840 Zakliczyn" }, // http://www.90minut.pl/skarb.php?id_klub=5302&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/303869/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Orzeł Wieprz": { stadion: "Stadion LKS „Orzeł” Wieprz", adres: "34-122 Wieprz" }, // http://www.90minut.pl/skarb.php?id_klub=7316&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300405/Pilka_Nozna/Malopolskie/Klasa_A/
   "Orzeł Witkowice": { adres: "Witkowice, 32-650 Kęty" }, // http://www.90minut.pl/skarb.php?id_klub=6652&id_sezon=109
-  "Orzeł Wojnarowa": { adres: "Wojnarowa 278, 33-322 Korzenna" }, // http://www.90minut.pl/skarb.php?id_klub=1365&id_sezon=109
-  "Ospel Wierbka": { adres: "Szkolna 2, Wierbka, 42-436 Pilica" }, // http://www.90minut.pl/skarb.php?id_klub=4125&id_sezon=109
+  "Orzeł Wojnarowa": { stadion: "Boisko LKS Orzeł", adres: "Wojnarowa 278, 33-322 Korzenna" }, // http://www.90minut.pl/skarb.php?id_klub=1365&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300655/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Ospel Wierbka": { stadion: "Boisko LTS Ospel", adres: "Szkolna 2, Wierbka, 42-436 Pilica" }, // http://www.90minut.pl/skarb.php?id_klub=4125&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300090/Pilka_Nozna/Malopolskie/Klasa_A/
   "Piast Nowosielce": { adres: "Nowosielce 358, 37-200 Przeworsk" }, // http://www.90minut.pl/skarb.php?id_klub=5387&id_sezon=109
-  "Piast Łapanów": { adres: "Łapanów 313, 32-740 Łapanów" }, // http://www.90minut.pl/skarb.php?id_klub=4595&id_sezon=109
-  "Podgórki Krauszów": { adres: "Krauszów 97, 34-471 Krauszów" }, // http://www.90minut.pl/skarb.php?id_klub=5195&id_sezon=109
-  "Pogoń Biadoliny Radłowskie": { adres: "Biadoliny Radłowskie 348, 32-828 Biadoliny Szlacheckie" }, // http://www.90minut.pl/skarb.php?id_klub=1423&id_sezon=109
+  "Piast Łapanów": { stadion: "Boisko LKS Piast", adres: "Łapanów 313, 32-740 Łapanów" }, // http://www.90minut.pl/skarb.php?id_klub=4595&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301725/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Podgórki Krauszów": { stadion: "Boisko sportowe „Podgórki Krauszów”", adres: "Krauszów 97, 34-471 Krauszów" }, // http://www.90minut.pl/skarb.php?id_klub=5195&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/302011/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Pogoń Biadoliny Radłowskie": { stadion: "Boisko LKS Pogoń", adres: "Biadoliny Radłowskie 348, 32-828 Biadoliny Szlacheckie" }, // http://www.90minut.pl/skarb.php?id_klub=1423&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298126/Pilka_Nozna/Malopolskie/Klasa_A/
   "Pogórze Husów": { adres: "37-121 Husów" }, // http://www.90minut.pl/skarb.php?id_klub=7544&id_sezon=109
-  "Prokocim Kraków": { adres: "Na Wrzosach, 30-819 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=1491&id_sezon=109
-  "Promień Przeginia": { adres: "32-049 Przeginia" }, // http://www.90minut.pl/skarb.php?id_klub=4398&id_sezon=109
-  "Przeciszovia Przeciszów": { adres: "Podlesie 94, 32-641 Przeciszów" }, // http://www.90minut.pl/skarb.php?id_klub=4649&id_sezon=109
-  "Przełęcz Łopuszna": { adres: "Podhalańska 15, 34-432 Łopuszna" }, // http://www.90minut.pl/skarb.php?id_klub=4592&id_sezon=109
-  "Puls Broszkowice": { adres: "Łąkowa 6, 32-600 Broszkowice" }, // http://www.90minut.pl/skarb.php?id_klub=4651&id_sezon=109
+  "Prokocim Kraków": { stadion: "Stadion KS Kolejarz Prokocim", adres: "Na Wrzosach, 30-819 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=1491&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300097/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Promień Przeginia": { stadion: "Boisko LKS Promień", adres: "32-049 Przeginia" }, // http://www.90minut.pl/skarb.php?id_klub=4398&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/303632/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Przeciszovia Przeciszów": { stadion: "Stadion Przeciszovia Przeciszów", adres: "Podlesie 94, 32-641 Przeciszów" }, // http://www.90minut.pl/skarb.php?id_klub=4649&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299382/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Przełęcz Łopuszna": { stadion: "Stadion LKS Przełęcz", adres: "Podhalańska 15, 34-432 Łopuszna" }, // http://www.90minut.pl/skarb.php?id_klub=4592&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298051/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Puls Broszkowice": { stadion: "Stadion Puls Broszkowice", adres: "Łąkowa 6, 32-600 Broszkowice" }, // http://www.90minut.pl/skarb.php?id_klub=4651&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300114/Pilka_Nozna/Malopolskie/Klasa_A/
   "Racławia Racławice Śląskie": { adres: "48-250 Głogówek" }, // http://www.90minut.pl/skarb.php?id_klub=6624&id_sezon=109
-  "Skalni Zaskale": { adres: "Kardynała Karola Wojtyły 67, 34-424 Zaskale" }, // http://www.90minut.pl/skarb.php?id_klub=5201&id_sezon=109
+  "Skalni Zaskale": { stadion: "Stadion LKS Skalni Zaskale", adres: "Kardynała Karola Wojtyły 67, 34-424 Zaskale" }, // http://www.90minut.pl/skarb.php?id_klub=5201&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300525/Pilka_Nozna/Malopolskie/Klasa_A/
   "Skawianin Skawa": { adres: "Skawa 110a, 34-713 Skawa" }, // http://www.90minut.pl/skarb.php?id_klub=5198&id_sezon=109
-  "Skałka Rogoźnik-Stare Bystre": { adres: "Osiedle za Torem 20a, 34-471 Rogoźnik" }, // http://www.90minut.pl/skarb.php?id_klub=5194&id_sezon=109
-  "Sokolica Krościenko nad Dunajcem": { adres: "Jagiellońska 86, 34-450 Krościenko nad Dunajcem" }, // http://www.90minut.pl/skarb.php?id_klub=5184&id_sezon=109
-  "Sokół Przytkowice": { adres: "Przytkowice 496, 34-141 Przytkowice" }, // http://www.90minut.pl/skarb.php?id_klub=7364&id_sezon=109
-  "Solavia Grojec": { adres: "Aleja Sportowa 39A, 32-615 Grojec" }, // http://www.90minut.pl/skarb.php?id_klub=4654&id_sezon=109
-  "Spartak Skawce": { adres: "Skawce 12, 34-106 Mucharz" }, // http://www.90minut.pl/skarb.php?id_klub=7312&id_sezon=109
+  "Skałka Rogoźnik-Stare Bystre": { stadion: "Stadion Sportowy w Rogoźniku", adres: "Osiedle za Torem 20a, 34-471 Rogoźnik" }, // http://www.90minut.pl/skarb.php?id_klub=5194&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/302220/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Sokolica Krościenko nad Dunajcem": { stadion: "Stadion Sokolica Krościenko", adres: "Jagiellońska 86, 34-450 Krościenko nad Dunajcem" }, // http://www.90minut.pl/skarb.php?id_klub=5184&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/297493/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Sokół Przytkowice": { stadion: "Boisko LKS Sokół", adres: "Przytkowice 496, 34-141 Przytkowice" }, // http://www.90minut.pl/skarb.php?id_klub=7364&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299184/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Solavia Grojec": { stadion: "Stadion Solavia Grojec", adres: "Aleja Sportowa 39A, 32-615 Grojec" }, // http://www.90minut.pl/skarb.php?id_klub=4654&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300577/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Spartak Skawce": { stadion: "Stadion LKS Spartak Skawce", adres: "Skawce 12, 34-106 Mucharz" }, // http://www.90minut.pl/skarb.php?id_klub=7312&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298096/Pilka_Nozna/Malopolskie/Klasa_B/
   "Spartak Wielkanoc-Gołcza": { adres: "Wielkanoc 86, 32-075 Gołcza" }, // http://www.90minut.pl/skarb.php?id_klub=3178&id_sezon=109
   "Spisz Krempachy": { adres: "Kamieniec 65, Krempachy, 34-433 Nowa Biała" }, // http://www.90minut.pl/skarb.php?id_klub=5178&id_sezon=109
   "Spływ Sromowce Wyżne": { adres: "Sromowce Wyżne 1, 34-443 Sromowce Wyżne" }, // http://www.90minut.pl/skarb.php?id_klub=5192&id_sezon=109
   "Start Brzezie": { adres: "Brzezie 152, 32-015 Kłaj" }, // http://www.90minut.pl/skarb.php?id_klub=3224&id_sezon=109
   "Start Świątkowice": { adres: "Świątkowice 59, 98-360 Lututów" }, // http://www.90minut.pl/skarb.php?id_klub=4560&id_sezon=109
-  "Strażak Kokotów": { adres: "Kokotów, 32-020 Wieliczka" }, // http://www.90minut.pl/skarb.php?id_klub=1655&id_sezon=109
-  "Strażak Mokrzyska": { adres: "Kościelna 1, Mokrzyska, 32-800 Brzesko" }, // http://www.90minut.pl/skarb.php?id_klub=1656&id_sezon=109
-  "Strumień Polanka Wielka": { adres: "Sportowa 3, 32-607 Polanka Wielka" }, // http://www.90minut.pl/skarb.php?id_klub=1658&id_sezon=109
-  "Szarotka Rokiciny Podhalańskie": { adres: "Rokiciny Podhalańskie 129b, 34-721 Raba Wyżna" }, // http://www.90minut.pl/skarb.php?id_klub=5177&id_sezon=109
-  "Targowianka Targowisko": { adres: "Targowisko 423, 32-015 Kłaj" }, // http://www.90minut.pl/skarb.php?id_klub=4790&id_sezon=109
-  "Trzebol Wielkie Drogi": { adres: "Wielkie Drogi 79, 32-051 Wielkie Drogi" }, // http://www.90minut.pl/skarb.php?id_klub=3163&id_sezon=109
-  "Trzy Korony Żarnowiec": { adres: "Miechowska 4, 42-439 Żarnowiec" }, // http://www.90minut.pl/skarb.php?id_klub=3964&id_sezon=109
+  "Strażak Kokotów": { stadion: "Stadion Strażak Kokotów", adres: "Kokotów, 32-020 Wieliczka" }, // http://www.90minut.pl/skarb.php?id_klub=1655&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298373/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Strażak Mokrzyska": { stadion: "Stadion LKS Strażak", adres: "Kościelna 1, Mokrzyska, 32-800 Brzesko" }, // http://www.90minut.pl/skarb.php?id_klub=1656&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298754/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Strumień Polanka Wielka": { stadion: "Stadion LKS Strumień", adres: "Sportowa 3, 32-607 Polanka Wielka" }, // http://www.90minut.pl/skarb.php?id_klub=1658&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300896/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Szarotka Rokiciny Podhalańskie": { stadion: "Stadion KS Szarotka", adres: "Rokiciny Podhalańskie 129b, 34-721 Raba Wyżna" }, // http://www.90minut.pl/skarb.php?id_klub=5177&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/305059/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Targowianka Targowisko": { stadion: "Boisko LKS Targowianka", adres: "Targowisko 423, 32-015 Kłaj" }, // http://www.90minut.pl/skarb.php?id_klub=4790&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300589/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Trzebol Wielkie Drogi": { stadion: "Boisko LKS Trzebol", adres: "Wielkie Drogi 79, 32-051 Wielkie Drogi" }, // http://www.90minut.pl/skarb.php?id_klub=3163&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/303590/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Trzy Korony Żarnowiec": { stadion: "Stadion LKS Trzy Korony", adres: "Miechowska 4, 42-439 Żarnowiec" }, // http://www.90minut.pl/skarb.php?id_klub=3964&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300907/Pilka_Nozna/Malopolskie/Klasa_A/
   "Tęcza Słomiróg": { adres: "Słomiróg, 32-005 Niepołomice" }, // http://www.90minut.pl/skarb.php?id_klub=3630&id_sezon=109
-  "Unia Jaroszowiec": { adres: "Kolejowa 20, 32-312 Jaroszowiec" }, // http://www.90minut.pl/skarb.php?id_klub=1715&id_sezon=109
-  "Victoria Bielcza": { adres: "Bielcza 120, 38-824 Bielcza" }, // http://www.90minut.pl/skarb.php?id_klub=5271&id_sezon=109
+  "Unia Jaroszowiec": { stadion: "Stadion Unia 1962 Jaroszowiec im. Marcina Grojca", adres: "Kolejowa 20, 32-312 Jaroszowiec" }, // http://www.90minut.pl/skarb.php?id_klub=1715&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/293858/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Victoria Bielcza": { stadion: "Boisko LKS Victoria", adres: "Bielcza 120, 38-824 Bielcza" }, // http://www.90minut.pl/skarb.php?id_klub=5271&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/303482/Pilka_Nozna/Malopolskie/Klasa_B/
   "Victoria Koszyce Małe": { adres: "Główna 20, 33-111 Koszyce Wielkie" }, // http://www.90minut.pl/skarb.php?id_klub=5280&id_sezon=109
-  "Victoria Witowice Dolne": { adres: "Witowice Dolne 96, 33-314 Witowice Dolne" }, // http://www.90minut.pl/skarb.php?id_klub=1752&id_sezon=109
-  "WKS Siemiechów": { adres: "Siemiechów 282, 33-181 Siemiechów" }, // http://www.90minut.pl/skarb.php?id_klub=5287&id_sezon=109
-  "Wawel Kraków": { adres: "Podchorążych 3, 30-084 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=416&id_sezon=109
-  "Wiatr Ludźmierz": { adres: "Jana Pawła II 118, 34-471 Ludźmierz" }, // http://www.90minut.pl/skarb.php?id_klub=5180&id_sezon=109
+  "Victoria Witowice Dolne": { stadion: "Stadion Victoria Witowice Dolne", adres: "Witowice Dolne 96, 33-314 Witowice Dolne" }, // http://www.90minut.pl/skarb.php?id_klub=1752&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301444/Pilka_Nozna/Malopolskie/Klasa_A/
+  "WKS Siemiechów": { stadion: "Stadion Sportowy Siemiechów", adres: "Siemiechów 282, 33-181 Siemiechów" }, // http://www.90minut.pl/skarb.php?id_klub=5287&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/294224/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Wawel Kraków": { stadion: "Stadion WKS Wawel Kraków", adres: "Podchorążych 3, 30-084 Kraków" }, // http://www.90minut.pl/skarb.php?id_klub=416&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299226/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Wiatr Ludźmierz": { stadion: "Stadion LKS Wiatr", adres: "Jana Pawła II 118, 34-471 Ludźmierz" }, // http://www.90minut.pl/skarb.php?id_klub=5180&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/302071/Pilka_Nozna/Malopolskie/Klasa_A/
   "Wieliczanka Wieliczka": { adres: "Sadowa 1a, 32-020 Wieliczka" }, // http://www.90minut.pl/skarb.php?id_klub=3218&id_sezon=109
-  "Wielmożanka Wielmoża": { adres: "Wielmoża 185, 32-045 Sułoszowa" }, // http://www.90minut.pl/skarb.php?id_klub=3180&id_sezon=109
+  "Wielmożanka Wielmoża": { stadion: "Boisko SSL Wielmożanka", adres: "Wielmoża 185, 32-045 Sułoszowa" }, // http://www.90minut.pl/skarb.php?id_klub=3180&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/303242/Pilka_Nozna/Malopolskie/Klasa_A/
   "Wierchy Lasek": { adres: "Lasek 65a, 34-404 Lasek" }, // http://www.90minut.pl/skarb.php?id_klub=5182&id_sezon=109
-  "Wikliniarz Woźniki": { adres: "Woźniki, 34-103 Witanowice" }, // http://www.90minut.pl/skarb.php?id_klub=7356&id_sezon=109
-  "Wisła Łączany": { adres: "Wiślana 37, 34-115 Łączany" }, // http://www.90minut.pl/skarb.php?id_klub=3572&id_sezon=109
-  "ZOR Frydman": { adres: "Jana III Sobieskiego 1, 34-435 Frydman" }, // http://www.90minut.pl/skarb.php?id_klub=5175&id_sezon=109
-  "Zaskawianka Zaskawie (Wadowice)": { adres: "Zygmunta I Starego 43, 34-100 Wadowice" }, // http://www.90minut.pl/skarb.php?id_klub=7314&id_sezon=109
+  "Wikliniarz Woźniki": { stadion: "Boisko LKS Wikliniarz", adres: "Woźniki, 34-103 Witanowice" }, // http://www.90minut.pl/skarb.php?id_klub=7356&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299258/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Wisła Łączany": { stadion: "Boisko LKS Wisła", adres: "Wiślana 37, 34-115 Łączany" }, // http://www.90minut.pl/skarb.php?id_klub=3572&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/300953/Pilka_Nozna/Malopolskie/Klasa_A/
+  "ZOR Frydman": { stadion: "Zor Frydman Boisko", adres: "Jana III Sobieskiego 1, 34-435 Frydman" }, // http://www.90minut.pl/skarb.php?id_klub=5175&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298979/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Zaskawianka Zaskawie (Wadowice)": { stadion: "Boisko piłkarskie KS Zaskawianka Wadowice", adres: "Zygmunta I Starego 43, 34-100 Wadowice" }, // http://www.90minut.pl/skarb.php?id_klub=7314&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298555/Pilka_Nozna/Malopolskie/Klasa_B/
   "Zawada Nowy Sącz": { adres: "Sportowa 12, 33-300 Nowy Sącz" }, // http://www.90minut.pl/skarb.php?id_klub=192&id_sezon=109
   "Zawrat Bukowina Tatrzańska": { adres: "Kościuszki 1, 34-530 Bukowina Tatrzańska" }, // http://www.90minut.pl/skarb.php?id_klub=7043&id_sezon=109
-  "Zgoda Malec": { adres: "Malec, 32-651 Nowa Wieś" }, // http://www.90minut.pl/skarb.php?id_klub=1848&id_sezon=109
+  "Zgoda Malec": { stadion: "Stadion Zgoda Malec", adres: "Malec, 32-651 Nowa Wieś" }, // http://www.90minut.pl/skarb.php?id_klub=1848&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299562/Pilka_Nozna/Malopolskie/Klasa_A/
   "Zieloni Niegowić": { adres: "Niegowić, 32-420 Gdów" }, // http://www.90minut.pl/skarb.php?id_klub=3223&id_sezon=109
   "Zryw Lanckorona": { adres: "Rynek 113, 34-143 Lanckorona" }, // http://www.90minut.pl/skarb.php?id_klub=7350&id_sezon=109
-  "Zryw Szarów": { adres: "Szarów 346, 32-014 Brzezie" }, // http://www.90minut.pl/skarb.php?id_klub=3217&id_sezon=109
-  "Zryw Wielka Wieś": { adres: "Wielka Wieś, 32-830 Wojnicz" }, // http://www.90minut.pl/skarb.php?id_klub=5276&id_sezon=109
-  "Łęgi Nowa Biała": { adres: "Św. Katarzyny 58, 34-433 Nowa Biała" }, // http://www.90minut.pl/skarb.php?id_klub=5185&id_sezon=109
-  "Żarek Barwałd Górny": { adres: "Barwałd Górny 65, 34-130 Kalwaria Zebrzydowska" }, // http://www.90minut.pl/skarb.php?id_klub=1871&id_sezon=109
-  "Żarek Stronie": { adres: "34-145 Stronie" }, // http://www.90minut.pl/skarb.php?id_klub=7308&id_sezon=109
+  "Zryw Szarów": { stadion: "Boisko LKS Zryw", adres: "Szarów 346, 32-014 Brzezie" }, // http://www.90minut.pl/skarb.php?id_klub=3217&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/298971/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Zryw Wielka Wieś": { stadion: "Boisko LKS Zryw", adres: "Wielka Wieś, 32-830 Wojnicz" }, // http://www.90minut.pl/skarb.php?id_klub=5276&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301772/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Łęgi Nowa Biała": { stadion: "Stadion Łęgi Nowa Biała", adres: "Św. Katarzyny 58, 34-433 Nowa Biała" }, // http://www.90minut.pl/skarb.php?id_klub=5185&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/294227/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Żarek Barwałd Górny": { stadion: "Stadion WKS Żarek Barwałd", adres: "Barwałd Górny 65, 34-130 Kalwaria Zebrzydowska" }, // http://www.90minut.pl/skarb.php?id_klub=1871&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/299692/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Żarek Stronie": { stadion: "Boisko LKS Żarek", adres: "34-145 Stronie" }, // http://www.90minut.pl/skarb.php?id_klub=7308&id_sezon=109 // stadion: https://regiowyniki.pl/mecz/301111/Pilka_Nozna/Malopolskie/Klasa_B/
+  "AM Cracovia": { stadion: "Centrum treningowe MKS Cracovia", adres: "Wielicka 101, Kraków" }, // https://regiowyniki.pl/mecz/303971/Pilka_Nozna/Malopolskie/Klasa_B/
+  "ATP Binczarowa": { stadion: "Boisko sportowe w Binczarowej", adres: "Binczarowa 142" }, // https://regiowyniki.pl/mecz/297570/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Arkadia Olszyny": { stadion: "Boisko LKS Arkadia" }, // https://regiowyniki.pl/mecz/299099/Pilka_Nozna/Malopolskie/Klasa_A/
+  "BCS Zawoja": { stadion: "Stadion BCS Zawoja", adres: "Zawoja 1" }, // https://regiowyniki.pl/mecz/300956/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Borkowianka Borek Szlachecki": { stadion: "Boisko LKS Borkowianka", adres: "Szkolna 246, Borek Szlachecki" }, // https://regiowyniki.pl/mecz/300937/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Błyskawica Marcówka": { stadion: "Boisko LKS Błyskawica", adres: "Marcówka 156" }, // https://regiowyniki.pl/mecz/300311/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Błękitni Przyborów": { stadion: "Błękitni Arena", adres: "Przyborów 278a" }, // https://regiowyniki.pl/mecz/302245/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Czarni Koziniec": { stadion: "Boisko LKS Czarni", adres: "Świnna Poręba 216, Koziniec" }, // https://regiowyniki.pl/mecz/296673/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Gronie Zagórnik": { stadion: "Boisko LKS Gronie", adres: "Rekreacyjna 31, Zagórnik" }, // https://regiowyniki.pl/mecz/298590/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Jastrzębianka Jastrzębia": { stadion: "Boisko LKS Jastrzębianka" }, // https://regiowyniki.pl/mecz/299466/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Jedność Paleśnica": { stadion: "Stadion PKS Jedność Paleśnica", adres: "Paleśnica 141" }, // https://regiowyniki.pl/mecz/299159/Pilka_Nozna/Malopolskie/Klasa_A/
+  "KS Olkusz": { stadion: "Stadion MOSiR", adres: "29 Listopada 10, Olkusz" }, // https://regiowyniki.pl/mecz/295935/Pilka_Nozna/Malopolskie/Klasa_B/
+  "KS Łapsze Niżne": { stadion: "Stadion GKS Łapsze Niżne", adres: "Długa 90, Łapsze Niżne" }, // https://regiowyniki.pl/mecz/300421/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Korona Niedzieliska": { stadion: "Boisko GLKS Korona" }, // https://regiowyniki.pl/mecz/300460/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Korona Skawinki": { stadion: "Stadion LKS Korona Skawinki", adres: "Rekreacyjna 98, Skawinki" }, // https://regiowyniki.pl/mecz/294574/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Olimpia Zebrzydowice": { stadion: "Boisko LKS Olimpia" }, // https://regiowyniki.pl/mecz/302192/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Pogórze Gierałtowice": { stadion: "Boisko KS Pogórze Gierałtowice" }, // https://regiowyniki.pl/mecz/300868/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Przełęcz Kossowa": { stadion: "Stadion LKS Przełęcz", adres: "Zygmunta Jaworskiego 3, Kossowa" }, // https://regiowyniki.pl/mecz/298704/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Rzozovia Rzozów": { stadion: "Boisko piłkarskie Rzozovia Rzozów", adres: "Rzozów 89" }, // https://regiowyniki.pl/mecz/300230/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Skawa Jaroszowice": { stadion: "Stadion LKS Skawa", adres: "Jaroszowice 322" }, // https://regiowyniki.pl/mecz/301959/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Sosnowianka Stanisław Dolny": { stadion: "Boisko KS Sosnowianka", adres: "Stanisław Dolny 253" }, // https://regiowyniki.pl/mecz/301004/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Trzy Buki Wierzchowisko": { stadion: "Boisko piłkarskie Wierzchowisko", adres: "Wierzchowisko 32B" }, // https://regiowyniki.pl/mecz/294847/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Unia Naprawa": { stadion: "Stadion Unia Naprawa", adres: "Naprawa 700" }, // https://regiowyniki.pl/mecz/300268/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Victoria Nidek": { stadion: "Boisko LKS Victoria" }, // https://regiowyniki.pl/mecz/299719/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Znicz Sułkowice Bolęcina": { stadion: "Stadion LKS Znicz Sułkowice", adres: "Os. Kierczaki 25, Rzyki" }, // https://regiowyniki.pl/mecz/300441/Pilka_Nozna/Malopolskie/Klasa_A/
+  "Świt Osielec": { stadion: "Boisko GKS Świt", adres: "Osielec 500" }, // https://regiowyniki.pl/mecz/296502/Pilka_Nozna/Malopolskie/Klasa_B/
 };
 
 export function nalozRegionalne(kluby: KlubDane[]): void {

@@ -49,7 +49,7 @@ export function krokZycia(z: ZyciePostaci, dt: number, t: number, teraz: number)
     const g0 = (p.g.userData as { glowaKosc?: THREE.Object3D | null }).glowaKosc ?? ((p.g.userData as { glowaKosc?: THREE.Object3D | null }).glowaKosc = p.rig?.korzen.getObjectByName("head") ?? null);
     if (g0) g0.getWorldPosition(_g); else _g.set(p.g.position.x, p.g.position.y + 1.2, p.g.position.z);
     _v.copy(z.cel).sub(_g); p.g.getWorldQuaternion(_q).invert(); _v.applyQuaternion(_q);
-    yawC = Math.atan2(_v.x, Math.max(0.05, _v.z)); pitchC = -Math.atan2(_v.y, Math.max(0.3, Math.hypot(_v.x, _v.z))) * 0.8;
+    yawC = Math.atan2(_v.x, Math.max(0.05, _v.z)); pitchC = -Math.atan2(_v.y, Math.max(0.3, Math.hypot(_v.x, _v.z))) * 0.8 - 0.1; // −0,1: klipy siedzenia mają głowę lekko w dół — wzrok na wysokość oczu rozmówcy
   }
   // odwrócenie wzroku: spojrzenie w dół i w bok (zakłopotanie / złość)
   yawC += z.unik * (z.faza % 2 > 1 ? 0.5 : -0.5); pitchC += z.unik * 0.25;

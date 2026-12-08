@@ -72,7 +72,23 @@ function zapewnijWorker(m: ZapisanyManifest): Worker {
   wyslij({ typ: "start", baza: bazaGlosow(), cache: CACHE_GLOSOW, pliki: m.pliki, sr: kontekstAudio()?.sampleRate });
   return worker;
 }
-const wyslij = (m: DoWorkeraGlosu) => worker?.postMessage(m);
+const wyslij = (m: DoWorkeraGlosu) => { worker?.postMessage(m); planujUspienie(); };
+// Pamięć telefonu (src/ui/stabilnosc): worker z dwoma modelami i runtime WASM zajmuje setki MB — iOS ubija za to kartę gry.
+// Po 2 min bez mówienia i od razu po zejściu aplikacji w tło worker jest zamykany (następna kwestia uruchomi go ponownie).
+let uspienie: ReturnType<typeof setTimeout> | null = null;
+function uspij() {
+  if (uspienie) { clearTimeout(uspienie); uspienie = null; }
+  if (!worker) return;
+  if (oczekujace.size) { planujUspienie(); return; }
+  try { worker.terminate(); } catch { /* */ }
+  worker = null; gotowy = false;
+}
+function planujUspienie() { if (uspienie) clearTimeout(uspienie); uspienie = setTimeout(uspij, 120000); }
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "hidden") return;
+  for (const z of oczekujace.values()) { z.anulowane = true; z.koniec = true; z.zakonczone?.(); }
+  oczekujace.clear(); PAMIEC.clear(); pamiecSek = 0; uspij();
+});
 
 function odbierz(d: ZWorkeraGlosu) {
   if (d.typ === "gotowy") { gotowy = true; powiadom(); return; }

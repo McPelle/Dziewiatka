@@ -26,8 +26,11 @@ const pliki = [];
 async function zrzut(n) { await czekaj(600); const f = path.join(WY, `${n}.png`); await p.screenshot({ path: f }); pliki.push(f); console.log("📸", n); }
 async function klik(t, { dokladnie = false, limit = 6000, ostatni = false } = {}) {
   const loc = typeof t === "string" ? (dokladnie ? p.getByText(t, { exact: true }) : p.getByText(t)) : t;
-  try { const el = ostatni ? loc.last() : loc.first(); await el.waitFor({ state: "visible", timeout: limit }); await el.scrollIntoViewIfNeeded().catch(() => {}); await el.click({ timeout: 5000 }); await czekaj(1000); return true; }
-  catch { console.log("  ⚠ brak:", typeof t === "string" ? t : "lokator"); return false; }
+  for (let proba = 0; proba < 2; proba++) { // przy obciążonej maszynie (równoległe tsc) kliknięcie bywa wolne — druga próba
+    try { const el = ostatni ? loc.last() : loc.first(); await el.waitFor({ state: "visible", timeout: limit }); await el.scrollIntoViewIfNeeded().catch(() => {}); await el.click({ timeout: 12000 }); await czekaj(1000); return true; }
+    catch { await czekaj(1500); }
+  }
+  console.log("  ⚠ brak:", typeof t === "string" ? t : "lokator"); return false;
 }
 async function przewin(n, ile = 3) {
   await zrzut(n);

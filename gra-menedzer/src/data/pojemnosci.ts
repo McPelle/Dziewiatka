@@ -2965,6 +2965,13 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Unislavia Unisław": 700, // http://www.90minut.pl/skarb.php?id_klub=1737&id_sezon=109
   "Zagłębie Piechcin": 2000, // http://www.90minut.pl/skarb.php?id_klub=5086&id_sezon=109
   "Świt Cięcina": 300, // http://www.90minut.pl/skarb.php?id_klub=3714&id_sezon=109
+  "Biali Biały Dunajec": 250, // https://regiowyniki.pl/stadion/Pilka_Nozna/Malopolskie/1746/informacje/Stadion_Biali_Bialy_Dunajec/
+  "Bieżanowianka Kraków": 300, // https://regiowyniki.pl/stadion/Pilka_Nozna/Malopolskie/1176/informacje/Centrum_Sportu_Biezanowianka/
+  "Bór Dębno": 200, // https://regiowyniki.pl/stadion/Pilka_Nozna/Malopolskie/1747/informacje/Stadion_Bor_Debno/
+  "Dąb Paszkówka": 200, // https://regiowyniki.pl/stadion/Pilka_Nozna/Malopolskie/1465/informacje/Boisko_LKS_Dab/
+  "LKS Bulowice": 400, // https://regiowyniki.pl/stadion/Pilka_Nozna/Malopolskie/382/informacje/Stadion_LKS_Bulowice/
+  "Orlik Szczurowa": 100, // https://regiowyniki.pl/stadion/Pilka_Nozna/Malopolskie/2263/informacje/Boisko_GLKS_Orlik/
+  "Przełęcz Łopuszna": 500, // https://regiowyniki.pl/stadion/Pilka_Nozna/Malopolskie/1745/informacje/Stadion_LKS_Przelecz/
 };
 
 /** Prawdziwa pojemność stadionu klubu (jeśli udokumentowana). */

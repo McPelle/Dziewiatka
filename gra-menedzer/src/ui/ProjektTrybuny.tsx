@@ -7,6 +7,8 @@ import { dec, zl, liczba } from "./format";
 import { wariantyRozbudowy } from "../engine/sezon";
 import { bladLicencyjny, domyslnyProjekt, KOLORY, NAZWY, napisWzoru, wplywProjektu, type ProjektTrybuny, type Trybuna } from "../engine/projektTrybuny";
 import type { StanGry } from "../engine/types";
+import type { Walidacja } from "../engine/ukladTrybun";
+import { LokalizacjaTrybuny } from "./projektTrybuny/Lokalizacja";
 
 function Chipy<T extends string>({ tytul, opcje, wart, ust }: { tytul: string; opcje: Record<T, string>; wart: T; ust: (v: T) => void }) {
   return (
@@ -75,10 +77,12 @@ export function PodgladTrybuny({ s, p, szer = 300 }: { s: StanGry; p: ProjektTry
 
 export function ProjektTrybunyModal({ s, wariant, onAnuluj, onOglos }: { s: StanGry; wariant: number | null; onAnuluj: () => void; onOglos: (p: ProjektTrybuny) => void }) {
   const [p, setP] = useState<ProjektTrybuny>(() => domyslnyProjekt(s));
+  const [walPoz, setWalPoz] = useState<Walidacja | null>(null);
   if (wariant == null) return null;
   const w = wariantyRozbudowy(s)[wariant];
   const wp = wplywProjektu(p); const bl = bladLicencyjny(s, p);
-  const ust = (x: Partial<ProjektTrybuny>) => setP({ ...p, ...x });
+  const ust = (x: Partial<ProjektTrybuny>) => setP((q) => ({ ...q, ...x }));
+  const blPoz = walPoz && !walPoz.ok ? walPoz.bledy[0] : null; // położenie z planu / ducha 3D (kolizja, pas bezpieczeństwa)
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onAnuluj}>
       <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" }}>
@@ -86,7 +90,8 @@ export function ProjektTrybunyModal({ s, wariant, onAnuluj, onOglos }: { s: Stan
           <ScrollView>
             <Text style={st.naglowek}>🏟 Projekt trybuny — {w?.nazwa} (+{liczba(w?.miejsca ?? 0)} miejsc)</Text>
             <PodgladTrybuny s={s} p={p} />
-            <Chipy tytul="Lokalizacja" opcje={NAZWY.strona} wart={p.strona} ust={(v) => ust({ strona: v })} />
+            <Chipy tytul="Lokalizacja" opcje={NAZWY.strona} wart={p.strona} ust={(v) => ust({ strona: v, poz: undefined })} />
+            {s.kluby[s.mojKlub] && <LokalizacjaTrybuny s={s} klub={s.kluby[s.mojKlub]} p={p} miejsca={w?.miejsca ?? 0} ustaw={(poz) => ust({ poz })} onWalidacja={setWalPoz} />}
             <Chipy tytul="Konstrukcja" opcje={NAZWY.konstrukcja} wart={p.konstrukcja} ust={(v) => ust({ konstrukcja: v })} />
             <Chipy tytul="Zadaszenie" opcje={NAZWY.zadaszenie} wart={p.zadaszenie} ust={(v) => ust({ zadaszenie: v })} />
             <Chipy tytul="Krzesełka" opcje={NAZWY.krzeselka} wart={p.krzeselka} ust={(v) => ust({ krzeselka: v })} />
@@ -104,9 +109,10 @@ export function ProjektTrybunyModal({ s, wariant, onAnuluj, onOglos }: { s: Stan
               <Text style={st.maly}>Frekwencja +{Math.round(wp.frek * 100)}% · przychody +{Math.round(wp.przychod * 100)}% · prestiż {wp.renoma > 0.005 ? "duży" : wp.renoma > 0 ? "średni" : "mały"}</Text>
               {wp.uwagi.map((u, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>• {u}</Text>)}
               {bl && <Text style={[st.maly, { color: K.czerwony, marginTop: 4 }]}>⚠ {bl}</Text>}
+              {blPoz && <Text style={[st.maly, { color: K.czerwony, marginTop: 4 }]}>⚠ Położenie: {blPoz}</Text>}
             </View>
             <View style={[st.wiersz, { gap: 8, marginTop: 12, marginBottom: 20 }]}>
-              <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, opacity: bl ? 0.5 : 1 }]} disabled={!!bl} onPress={() => onOglos(p)}><Text style={st.przyciskTekst}>📑 Ogłoś przetarg</Text></Pressable>
+              <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, opacity: bl || blPoz ? 0.5 : 1 }]} disabled={!!bl || !!blPoz} onPress={() => onOglos(p)}><Text style={st.przyciskTekst}>📑 Ogłoś przetarg</Text></Pressable>
               <Pressable style={[st.przyciskMaly, { justifyContent: "center" }]} onPress={onAnuluj}><Text style={st.przyciskMalyTekst}>Anuluj</Text></Pressable>
             </View>
           </ScrollView>

@@ -6,6 +6,7 @@
 import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere, zagrajKolejke, mojaLiga, nowySezon } from "../../src/engine/sezon";
 import { zapowiedzMeczu } from "../../src/engine/kartaMeczu";
+import { dostepny } from "../../src/engine/mecz";
 import { wynikDoRelacji } from "../../src/engine/zdarzeniaKompakt";
 import { sortujGrupy, numerGrupy } from "../../src/engine/kolejnoscGrup";
 import { SCIEZKI } from "../../src/data/sciezki";
@@ -45,7 +46,8 @@ function sprawdz(s: StanGry, opis: string) {
       // zapowiedź każdego meczu najbliższej kolejki
       for (const [d, g] of l.terminarz[r] ?? []) {
         const z = zapowiedzMeczu(s, d, g, { liga: l, kolejka: r }); zap++;
-        ok(z.sklady[0].ids.length >= 7 && z.sklady[1].ids.length >= 7, `${opis}: przewidywane składy ${s.kluby[d].nazwa}–${s.kluby[g].nazwa} (${z.sklady[0].ids.length}/${z.sklady[1].ids.length})`);
+        const dost = (id: string) => Math.min(11, s.kluby[id].zawodnicy.filter((x) => s.zawodnicy[x] && dostepny(s, s.zawodnicy[x])).length);
+        ok(z.sklady[0].ids.length >= dost(d) && z.sklady[1].ids.length >= dost(g), `${opis}: przewidywane składy ${s.kluby[d].nazwa}–${s.kluby[g].nazwa} (${z.sklady[0].ids.length}/${z.sklady[1].ids.length}, dostępnych ${dost(d)}/${dost(g)})`);
         ok(!!z.stadion.nazwa && z.stadion.pojemnosc > 0, `${opis}: stadion ${s.kluby[d].nazwa}`);
         ok(!!z.tabela[0] && !!z.tabela[1], `${opis}: tabela w zapowiedzi`);
       }

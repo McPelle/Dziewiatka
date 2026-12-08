@@ -112,11 +112,18 @@ async function testProfilu(przegl, url, profil, pelny) {
       await n.click({ timeout: 3000 }).catch(() => {}); await strona.waitForTimeout(300);
     }
   };
-  const kliknij = async (re, timeout = 15000) => { await zamknijNakladki(); const l = strona.getByText(re).first(); await l.waitFor({ state: "visible", timeout }); await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click({ timeout }); await strona.waitForTimeout(400); };
+  // kliknięcie odporne na chwilowe zasłonięcie (animacje, nakładki, wolna maszyna): do 3 prób po 15 s
+  const klik = async (l) => {
+    for (let i = 0; ; i++) {
+      try { await l.scrollIntoViewIfNeeded({ timeout: 10000 }).catch(() => {}); await l.click({ timeout: 15000 }); return; }
+      catch (e) { if (i >= 2) throw e; await strona.keyboard.press("Escape").catch(() => {}); await zamknijNakladki(); await strona.waitForTimeout(1500); }
+    }
+  };
+  const kliknij = async (re, timeout = 15000) => { await zamknijNakladki(); const l = strona.getByText(re).first(); await l.waitFor({ state: "visible", timeout }); await klik(l); await strona.waitForTimeout(400); };
   const zakladka = async (z) => {
     await zamknijNakladki();
     const l = strona.getByText(new RegExp(`^${z}$`)).last(); await l.waitFor({ state: "visible", timeout: 15000 });
-    try { await l.click({ timeout: 6000 }); } catch { await zamknijNakladki(); await l.click({ timeout: 10000 }); }
+    await klik(l);
     await strona.waitForTimeout(500);
   };
   // pozycja menu „Więcej” — zawsze od listy (otwarta wcześniej pozycja zostaje po przełączeniu zakładek)
@@ -133,7 +140,7 @@ async function testProfilu(przegl, url, profil, pelny) {
     const t0 = Date.now();
     while (Date.now() - t0 < 150000) {
       const zak = strona.getByText(/^✅ Zakończ i zapisz wynik/).first();
-      if (await zak.isVisible().catch(() => false)) { await zak.click({ timeout: 8000 }); await strona.waitForTimeout(1200); await zamknijNakladki(); return true; }
+      if (await zak.isVisible().catch(() => false)) { await klik(zak); await strona.waitForTimeout(1200); await zamknijNakladki(); return true; }
       for (const re of [/^⏭⏭ Dograj do końca/, /^▶ Rozpocznij mecz/, /^(▶ )?Wznów/]) {
         const b = strona.getByText(re).first();
         if (await b.isVisible().catch(() => false)) { await b.click({ timeout: 8000 }).catch(() => {}); await strona.waitForTimeout(800); break; }
@@ -152,13 +159,13 @@ async function testProfilu(przegl, url, profil, pelny) {
     if (pelny) await kliknij("PKO BP Ekstraklasa");
     else {
       await kliknij(/^Pomorskie$/); await strona.waitForTimeout(800);
-      const kl = strona.getByText(/^Klasa okręgowa|^Klasa A/).first(); if (await kl.isVisible().catch(() => false)) await kl.click(); else await strona.getByText("›").nth(2).click();
+      const kl = strona.getByText(/^Klasa okręgowa|^Klasa A/).first(); if (await kl.isVisible().catch(() => false)) await klik(kl); else await klik(strona.getByText("›").nth(2));
       await strona.waitForTimeout(800);
       const gr = strona.getByText(/Grupa \d|Grupa$/).last(); // „Wybierz grupę” (kilka grup na szczeblu)
-      if (await gr.isVisible().catch(() => false)) await gr.click({ timeout: 10000 });
+      if (await gr.isVisible().catch(() => false)) await klik(gr);
     }
     const w = strona.getByText("Wybierz ›"); await w.first().waitFor({ timeout: 60000 });
-    const n = await w.count(); await w.nth(Math.min(3, n - 1)).click();
+    const n = await w.count(); await klik(w.nth(Math.min(3, n - 1)));
     await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki();
     return `${n} klubów do wyboru`;
   });
@@ -176,7 +183,7 @@ async function testProfilu(przegl, url, profil, pelny) {
       if (await strona.getByText(/^(⏭⏭ Dograj do końca|▶ Rozpocznij mecz|✅ Zakończ i zapisz wynik)/).first().isVisible().catch(() => false)) { await dograjMecz(); mecze++; continue; }
       if (pelny && dni >= cel && mecze === 0 && !przewiniete) {
         const p = strona.getByText(/^⏩ Do startu rozgrywek/).first();
-        if (await p.isVisible().catch(() => false)) { await p.scrollIntoViewIfNeeded().catch(() => {}); await p.click({ timeout: 10000 }); przewiniete = true; await strona.waitForTimeout(1500); continue; }
+        if (await p.isVisible().catch(() => false)) { await klik(p); przewiniete = true; await strona.waitForTimeout(1500); continue; }
       }
       const b = strona.getByText(/^(⚽ Rozegraj mecz|🏆 Rozegraj mecz pucharowy|⭐ Rozegraj mecz europejski|🤝 Sparing dziś|📺 Sparing na żywo|Dalej ›)/).first();
       if (!(await b.isVisible().catch(() => false))) { await zakladka("Klub").catch(() => {}); await strona.waitForTimeout(500); if (!(await b.isVisible().catch(() => false))) throw new Error(`brak przycisku „Dalej” (dzień ${dni})`); }

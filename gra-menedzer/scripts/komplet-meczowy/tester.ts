@@ -116,7 +116,7 @@ function kolory(s: StanGry) {
       const m = dobierzStroje(d, g, "dom"); mecze++;
       if (!m.kolizja) ok(!zlewaSie(m.dom.pole, m.gosc.pole), "F-pole", `${d.nazwa}–${g.nazwa}: komplety z pola się zlewają`);
       ok(!zlewaSieBr(m.dom.br, m.gosc.pole) && !zlewaSieBr(m.gosc.br, m.dom.pole), "F-bramkarz", `${d.nazwa}–${g.nazwa}: bramkarz zlewa się z rywalem`);
-      ok(roznicaKolorow(m.sedzia.baza, m.dom.pole.baza) > 60 && roznicaKolorow(m.sedzia.baza, m.gosc.pole.baza) > 60, "F-sedzia", `${d.nazwa}–${g.nazwa}: sędzia ${m.sedzia.baza} zlewa się z drużyną`);
+      ok(roznicaKolorow(m.sedzia.baza, m.dom.pole.baza) > 60 && roznicaKolorow(m.sedzia.baza, m.gosc.pole.baza) > 60, "F-sedzia", `${d.nazwa}–${g.nazwa}: sędzia ${m.sedzia.baza} zlewa się z drużyną (${m.dom.pole.baza}/${m.dom.pole.dodatek} ${m.dom.pole.wzor} vs ${m.gosc.pole.baza}/${m.gosc.pole.dodatek} ${m.gosc.pole.wzor}; br ${m.dom.br.baza}, ${m.gosc.br.baza})`);
     }
   }
   return mecze;

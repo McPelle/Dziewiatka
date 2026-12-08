@@ -13,7 +13,7 @@
 //        [--klub "Górnik Zabrze"] [--liga "PKO BP Ekstraklasa"] [--cpu 2] [--budzet-kb 9000]
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
-import fs from "node:fs"; import path from "node:path"; import os from "node:os";
+import fs from "node:fs"; import net from "node:net"; import path from "node:path"; import os from "node:os";
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const { PNG } = require("pngjs");
@@ -29,7 +29,7 @@ const PROFILE = {
   android: { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" },
 };
 let url = arg("--url"), serwer = null, katalog = arg("--katalog", path.join(TMP, "szybki"));
-if (!url) { const port = 8890 + Math.floor(Math.random() * 100); serwer = spawn("python3", ["-m", "http.server", String(port)], { cwd: katalog, stdio: "ignore" }); url = `http://localhost:${port}/`; await new Promise((r) => setTimeout(r, 1200)); }
+if (!url) { const port = await new Promise((r) => { const n = net.createServer(); n.listen(0, "127.0.0.1", () => { const q = n.address().port; n.close(() => r(q)); }); }); serwer = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: katalog, stdio: "ignore" }); url = `http://127.0.0.1:${port}/`; await new Promise((r) => setTimeout(r, 1200)); }
 
 // ——— budżet paczki startowej: największy plik JS wczytywany przez index.html ———
 function paczka() {

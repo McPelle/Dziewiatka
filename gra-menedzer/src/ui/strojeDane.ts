@@ -242,7 +242,9 @@ export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc",
   if (g1 < 0) g1 = najlepszy(kg.bramkarz, [...pola, kd.bramkarz[d1]]);
   if (mojaStrona === "gosc" && moj && g1 !== moj[1]) uwagi.push("🧤 Koszulka Twojego bramkarza nie kontrastowała z drużynami — bramkarz zmienił ją na polecenie sędziego.");
   const wszystkie = [kd.pole[d0], kg.pole[g0], kd.bramkarz[d1], kg.bramkarz[g1]];
-  const sedzia = SEDZIA.find((k) => !wszystkie.some((w) => zlewaSie(k, w))) ?? SEDZIA[najlepszy(SEDZIA, wszystkie)];
+  // sędzia: najpierw komplet wyraźnie odmienny (ostry próg jak u bramkarza — np. czarny sędzia nie do czarno-białych pasów),
+  // potem zwykły próg, na końcu najmniej podobny
+  const sedzia = SEDZIA.find((k) => !wszystkie.some((w) => zlewaSieBr(k, w))) ?? SEDZIA.find((k) => !wszystkie.some((w) => zlewaSie(k, w))) ?? SEDZIA[najlepszy(SEDZIA, wszystkie)];
   return { dom: { pole: kd.pole[d0], br: kd.bramkarz[d1] }, gosc: { pole: kg.pole[g0], br: kg.bramkarz[g1] }, sedzia, wyborDom: [d0, d1], wyborGosc: [g0, g1], kolizja, uwagi };
 }
 /** Które komplety może wybrać gracz (pole i bramkarz) — z powodem blokady. */

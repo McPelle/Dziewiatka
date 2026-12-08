@@ -4,6 +4,7 @@ import { dopKlubu, narzKlubu, narzOsoby } from "../engine/odmiana";
 import { przelaczObserwowanego, wypozyczZWykupem, zlozOferte, zlozPrzedluzenie } from "../engine/transfery";
 import { NegocjacjePanel } from "./NegocjacjePanel";
 import { GieldaPlotek } from "./GieldaPlotek";
+import { PanelRynku } from "./rynekTransferowy/PanelRynku";
 import { klauzuleOferty, kontrofertaRynku, odrzucOferteRynku, oferentOferty, przyjmijOferteRynku } from "../engine/generatorRynku";
 import { TwarzZawodnika } from "./Twarz";
 import { useState } from "react";
@@ -128,6 +129,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
 
   const Naglowek = (
     <View>
+      <PanelRynku s={s} odswiez={odswiez} />
       <NegocjacjePanel s={s} odswiez={odswiez} />
       <GieldaPlotek s={s} />
       {s.oferty.length > 0 && (

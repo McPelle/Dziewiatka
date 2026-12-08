@@ -148,7 +148,7 @@ export function kontekstMeczu(s: StanGry, domId: string, goscId: string, o: { po
 export function mnoznikStanu(roz: number, minuta: number, ai: boolean): number {
   const pozno = minuta >= 60 ? 1 : 0.6; // reakcja na wynik narasta w drugiej połowie
   if (roz >= 1) {
-    const rel = roz === 1 ? 0.93 : roz === 2 ? 0.8 : roz === 3 ? 0.64 : 0.52;
+    const rel = roz === 1 ? 0.93 : roz === 2 ? 0.8 : roz === 3 ? 0.64 : roz === 4 ? 0.52 : 0.42;
     const m = ai ? rel : roz >= 3 ? (roz === 3 ? 0.78 : 0.68) : 1;
     return 1 - (1 - m) * (roz >= 3 ? 1 : pozno);
   }

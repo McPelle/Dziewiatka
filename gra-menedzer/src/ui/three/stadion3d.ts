@@ -723,7 +723,8 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     const lina = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 20), new THREE.MeshStandardMaterial({ color: 0x222222 })); lina.position.set(-14, 24, 0); bud.add(lina);
     for (let i = 0; i < 6; i++) { const w = robotnik(); w.position.set(-14 + r() * 28, 0, -7 + r() * 14); w.rotation.y = r() * 6; w.name = "robotnik"; bud.add(w); }
     const kop = new THREE.Mesh(new THREE.BoxGeometry(4, 2.4, 2.4), zolty); kop.position.set(-8, 1.2, 4); bud.add(kop);
-    bud.position.set(pos[0], 0, pos[1]); grupa.add(bud);
+    const pozP = b.cel.rodzaj === "stadion" ? b.cel.projekt?.poz : undefined; // miejsce wybrane w projekcie trybuny (plan 2D / duch 3D)
+    if (pozP) { bud.position.set(pozP.x, 0, pozP.z); bud.rotation.y = (pozP.rot * Math.PI) / 180; } else bud.position.set(pos[0], 0, pos[1]); grupa.add(bud);
   }
   // obiekty animowane zebrane raz (było: traverse całego stadionu w każdej klatce)
   const dzwigi: THREE.Object3D[] = [], robotnicy: THREE.Object3D[] = [];
