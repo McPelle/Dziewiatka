@@ -38,9 +38,23 @@ const SLOWNIK: Record<string, [string, string]> = {
   Leśnik: ["Leśnika", "Leśnikiem"], Energetyk: ["Energetyka", "Energetykiem"], Stilon: ["Stilonu", "Stilonem"], Lider: ["Lidera", "Liderem"],
   Polonez: ["Poloneza", "Polonezem"], Ogniwo: ["Ogniwa", "Ogniwem"], Kłos: ["Kłosa", "Kłosem"], Jedność: ["Jedności", "Jednością"], Pionier: ["Pioniera", "Pionierem"],
   Zjednoczeni: ["Zjednoczonych", "Zjednoczonymi"], Budowlani: ["Budowlanych", "Budowlanymi"], Kryształ: ["Kryształu", "Kryształem"], Wiking: ["Wikinga", "Wikingiem"], Grunwald: ["Grunwaldu", "Grunwaldem"],
-  Izolator: ["Izolatora", "Izolatorem"], Zdrój: ["Zdroju", "Zdrojem"], Strug: ["Strugu", "Strugiem"], 
+  Izolator: ["Izolatora", "Izolatorem"], Zdrój: ["Zdroju", "Zdrojem"], Strug: ["Strugu", "Strugiem"],
   Chrząszcz: ["Chrząszcza", "Chrząszczem"], Powiślak: ["Powiślaka", "Powiślakiem"], Małapanew: ["Małejpanwi", "Małąpanwią"],
   Chemik: ["Chemika", "Chemikiem"], Hetman: ["Hetmana", "Hetmanem"], Miedź: ["Miedzi", "Miedzią"], Star: ["Staru", "Starem"], Pogórze: ["Pogórza", "Pogórzem"],
+  // Audyt 2026 r4: rdzenie klubów, które zostawały w mianowniku („z Podhale Nowy Targ”, „z Wiraż Chłopice”)
+  Podhale: ["Podhala", "Podhalem"], "Bruk-Bet": ["Bruk-Betu", "Bruk-Betem"], "Pogoń-Sokół": ["Pogoni-Sokoła", "Pogonią-Sokołem"], Podlasie: ["Podlasia", "Podlasiem"], Wiślanie: ["Wiślan", "Wiślanami"], Lipno: ["Lipna", "Lipnem"], Pelikan: ["Pelikana", "Pelikanem"], Tempo: ["Tempa", "Tempem"],
+  Poprad: ["Popradu", "Popradem"], Gwarek: ["Gwarka", "Gwarkiem"], Ursus: ["Ursusa", "Ursusem"], Lubań: ["Lubania", "Lubaniem"], "Polonia-Stal": ["Polonii-Stali", "Polonią-Stalą"], Dalin: ["Dalinu", "Dalinem"], Partyzant: ["Partyzanta", "Partyzantem"], Mieszko: ["Mieszka", "Mieszkiem"],
+  Jaguar: ["Jaguara", "Jaguarem"], Broń: ["Broni", "Bronią"], Oskar: ["Oskara", "Oskarem"], Meblorz: ["Meblorza", "Meblorzem"], Gród: ["Grodu", "Grodem"], Powiśle: ["Powiśla", "Powiślem"], Amator: ["Amatora", "Amatorem"], Rodło: ["Rodła", "Rodłem"],
+  Przebój: ["Przeboju", "Przebojem"], Narew: ["Narwi", "Narwią"], Przyszłość: ["Przyszłości", "Przyszłością"], Orion: ["Oriona", "Orionem"], Turbacz: ["Turbacza", "Turbaczem"], Zamczysko: ["Zamczyska", "Zamczyskiem"], Anioły: ["Aniołów", "Aniołami"], Góral: ["Górala", "Góralem"],
+  Kabel: ["Kabla", "Kablem"], Łosoś: ["Łososia", "Łososiem"], Jastrząb: ["Jastrzębia", "Jastrzębiem"], Dolina: ["Doliny", "Doliną"], Mustang: ["Mustanga", "Mustangiem"], Łokietek: ["Łokietka", "Łokietkiem"], Parasol: ["Parasola", "Parasolem"], Drukarz: ["Drukarza", "Drukarzem"],
+  Tygrys: ["Tygrysa", "Tygrysem"], Potok: ["Potoku", "Potokiem"], Ikar: ["Ikara", "Ikarem"], Kasztelan: ["Kasztelana", "Kasztelanem"], Dozamet: ["Dozametu", "Dozametem"], Plon: ["Plonu", "Plonem"], Proch: ["Prochu", "Prochem"], Spartak: ["Spartaka", "Spartakiem"],
+  Szczyt: ["Szczytu", "Szczytem"], Żuławy: ["Żuław", "Żuławami"], Wrzos: ["Wrzosu", "Wrzosem"], Polesie: ["Polesia", "Polesiem"], Źródło: ["Źródła", "Źródłem"], Pasjonat: ["Pasjonata", "Pasjonatem"], Pniówek: ["Pniówka", "Pniówkiem"], Łęg: ["Łęgu", "Łęgiem"],
+  Wierchy: ["Wierchów", "Wierchami"], Sygnał: ["Sygnału", "Sygnałem"], Przełęcz: ["Przełęczy", "Przełęczą"], Łużyce: ["Łużyc", "Łużycami"], Gladiator: ["Gladiatora", "Gladiatorem"], Słowianin: ["Słowianina", "Słowianinem"], Bór: ["Boru", "Borem"], Feniks: ["Feniksa", "Feniksem"],
+  Błękit: ["Błękitu", "Błękitem"], Bizon: ["Bizona", "Bizonem"], Przełom: ["Przełomu", "Przełomem"], Bieszczady: ["Bieszczadów", "Bieszczadami"], Las: ["Lasu", "Lasem"], Żuraw: ["Żurawia", "Żurawiem"], Uran: ["Uranu", "Uranem"], Rybak: ["Rybaka", "Rybakiem"],
+  Olimp: ["Olimpu", "Olimpem"], Gopło: ["Gopła", "Gopłem"], Twardy: ["Twardego", "Twardym"], Tajfun: ["Tajfunu", "Tajfunem"], Widok: ["Widoku", "Widokiem"], Cisy: ["Cisów", "Cisami"], Mazowsze: ["Mazowsza", "Mazowszem"], Okęcie: ["Okęcia", "Okęciem"],
+  Złoci: ["Złotych", "Złotymi"], Koziołek: ["Koziołka", "Koziołkiem"], Przemysław: ["Przemysława", "Przemysławem"], Wiarusy: ["Wiarusów", "Wiarusami"], Sęp: ["Sępa", "Sępem"], Harnaś: ["Harnasia", "Harnasiem"], Wawel: ["Wawelu", "Wawelem"], Jurand: ["Juranda", "Jurandem"],
+  Lew: ["Lwa", "Lwem"], Okręt: ["Okrętu", "Okrętem"], Grot: ["Grota", "Grotem"], Klon: ["Klonu", "Klonem"], Zalew: ["Zalewu", "Zalewem"], Drzewiarz: ["Drzewiarza", "Drzewiarzem"], Tytan: ["Tytana", "Tytanem"], Cyklon: ["Cyklonu", "Cyklonem"],
+  Rapid: ["Rapidu", "Rapidem"], Opolanin: ["Opolanina", "Opolaninem"], Ślimak: ["Ślimaka", "Ślimakiem"], Herkules: ["Herkulesa", "Herkulesem"], Neptun: ["Neptuna", "Neptunem"], Wiraż: ["Wirażu", "Wirażem"],
 };
 
 const PRZYMIOTNIKI = new Set(["Nowa", "Stara", "Wielka", "Mała", "Biała", "Czarna", "Zielona", "Górna", "Dolna", "Polska", "Złota", "Wola", "Ruda", "Rawa", "Nowy", "Stary"]);
@@ -67,12 +81,14 @@ function odmien(nazwa: string, i: 0 | 1): string {
   let k = 0; while (k < sl.length - 1 && (/^[A-ZŁŚŻ0-9.\-]{2,}$/.test(sl[k]) || /^\d/.test(sl[k]))) k++;
   if (k > 0) return nazwa; // „LKS Wińsko", „KS Sparta" — zostawiamy (skrót jest nieodmienny, a resztę i tak czyta się poprawnie)
   if (sl[0] === "Biały" && sl[1] === "Orzeł") { sl[0] = i === 0 ? "Białego" : "Białym"; sl[1] = i === 0 ? "Orła" : "Orłem"; return sl.join(" "); }
+  if (sl[0] === "Białe" && sl[1] === "Orły") { sl[0] = i === 0 ? "Białych" : "Białymi"; sl[1] = i === 0 ? "Orłów" : "Orłami"; return sl.join(" "); }
   const w = wzorzec(sl[0]);
   if (!w) return nazwa;
   // Audyt 2026: „Orzeł Biały” / „Biały Orzeł” — przymiotnik odmienia się razem z rdzeniem
   if (sl[0] === "Orzeł" && sl[1] === "Biały") { sl[0] = w[i]; sl[1] = i === 0 ? "Białego" : "Białym"; return sl.join(" "); }
   const pierwszy = sl[0];
   sl[0] = w[i];
+  if (pierwszy === "Bruk-Bet" && sl[1] === "Termalica") sl[1] = SLOWNIK.Termalica[i]; // „z Bruk-Betem Termaliką Nieciecza”
   // „Klasa okręgowa”, „Liga juniorów” — przymiotnik po rzeczowniku też się odmienia
   if ((pierwszy === "Klasa" || pierwszy === "Liga") && sl[1] && /^[a-ząćęłńóśźż]+a$/.test(sl[1])) sl[1] = sl[1].slice(0, -1) + (i === 0 ? "ej" : "ą");
   return sl.join(" ");
@@ -83,7 +99,7 @@ export const dopKlubu = (nazwa: string) => odmien(nazwa, 0);
 export const narzKlubu = (nazwa: string) => odmien(nazwa, 1);
 /** Przyimek „z/ze” przed narzędnikiem: „ze Stalą”, „ze Szczecinem”, „ze Zniczem”, ale „z Wisłą”, „z Legią” (PWN: „ze” przed s-, z-, ś-, ź-, ż- + spółgłoska i przed mn-). */
 export const zZe = (wyraz: string, duza = false) => {
-  const ze = /^(s|z|ś|ż|ź)[^aeiouyąęó\s.-]/i.test(wyraz) || /^mn/i.test(wyraz);
+  const ze = /^(s|z|ś|ż|ź)[^aeiouyąęó\s.-]/i.test(wyraz) || /^(mn|lw)/i.test(wyraz); // „ze Lwem”, „ze mną”
   return `${duza ? (ze ? "Ze" : "Z") : ze ? "ze" : "z"} ${wyraz}`;
 };
 /** „z Legią Warszawa” / „ze Stalą Mielec” — narzędnik nazwy klubu z właściwym przyimkiem. */

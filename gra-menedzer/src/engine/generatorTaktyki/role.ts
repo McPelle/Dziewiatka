@@ -11,15 +11,15 @@ const A = (z: Zawodnik, k: KluczUm) => detale(z)[IDX[k]];
 /** Preferowane role wg slotu (kolejność = preferencja przy remisie). Klucz: pozycja slotu. */
 const ROLE_SLOTU: Record<PozycjaSzczegolowa, string[]> = {
   BR: ["klasyczny", "rozgrywajacy"],
-  SO: ["stoper", "kryjacy", "libero"],
-  LO: ["boczny_of", "kryjacy", "odwrocony_obr", "wahadlowy"], PO: ["boczny_of", "kryjacy", "odwrocony_obr", "wahadlowy"],
-  LWA: ["wahadlowy", "boczny_of"], PWA: ["wahadlowy", "boczny_of"],
-  DP: ["kotwica", "niszczyciel", "regista"],
+  SO: ["stoper", "kryjacy", "libero", "kotwica", "niszczyciel"],
+  LO: ["boczny_of", "kryjacy", "odwrocony_obr", "wahadlowy", "skrzydlowy", "box2box"], PO: ["boczny_of", "kryjacy", "odwrocony_obr", "wahadlowy", "skrzydlowy", "box2box"],
+  LWA: ["wahadlowy", "boczny_of", "skrzydlowy"], PWA: ["wahadlowy", "boczny_of", "skrzydlowy"],
+  DP: ["kotwica", "niszczyciel", "regista", "libero", "kryjacy"],
   SP: ["box2box", "mezzala", "regista", "niszczyciel"],
-  OP: ["playmaker", "cien", "mezzala"],
-  LP: ["skrzydlowy", "odwr_skrzydl", "box2box"], PP: ["skrzydlowy", "odwr_skrzydl", "box2box"],
+  OP: ["playmaker", "cien", "mezzala", "falszywa9", "wszechstronny"],
+  LP: ["skrzydlowy", "odwr_skrzydl", "box2box", "odwrocony", "wysuniety", "boczny_of", "wahadlowy"], PP: ["skrzydlowy", "odwr_skrzydl", "box2box", "odwrocony", "wysuniety", "boczny_of", "wahadlowy"],
   LS: ["odwrocony", "wysuniety", "odwr_skrzydl", "skrzydlowy"], PS: ["odwrocony", "wysuniety", "odwr_skrzydl", "skrzydlowy"],
-  NAP: ["snajper", "slup", "wszechstronny", "wysuniety", "pressujacy", "falszywa9"],
+  NAP: ["snajper", "slup", "wszechstronny", "wysuniety", "pressujacy", "falszywa9", "cien"],
   DN: ["wszechstronny", "falszywa9", "cien", "snajper"],
 };
 
@@ -58,6 +58,9 @@ export function dobierzRole(s: StanGry, xi: Zawodnik[], k: KontekstRol): { role:
       if (r.kod === "playmaker" && (uzyte.get("playmaker") ?? 0) >= 1) w -= 0.35;
       if (r.kod === "falszywa9" && (!maSkrzydla || ileNap > 1)) w -= 0.6; // fałszywa 9 potrzebuje skrzydłowych, nie gra w parze
       if (r.kod === "slup" && (uzyte.get("slup") ?? 0) >= 1) w -= 0.4;     // dwóch „słupów” to za dużo
+      if (slot === "SO" && r.kod === "kryjacy" && (uzyte.get("kryjacy@SO") ?? 0) >= 1) w -= 0.25; // para stoperów: stoper + asekurujący
+      if (slot === "SO" && r.kod === "stoper") w += 0.04;
+      if (r.kod === "pressujacy" && (uzyte.get("pressujacy") ?? 0) >= 1) w -= 0.2;
       if (r.kod === "snajper" && (uzyte.get("snajper") ?? 0) >= 1) w -= 0.15;
       if (r.kod === "rozgrywajacy" && !k.wysokaLinia) w -= 0.4;            // bramkarz-libero tylko przy wysokiej linii
       if (r.kod === "wahadlowy" && (slot === "LO" || slot === "PO") && maBocznegoPrzed(k.sloty, slot)) w -= 0.25;
@@ -67,7 +70,7 @@ export function dobierzRole(s: StanGry, xi: Zawodnik[], k: KontekstRol): { role:
       if (!best || w > best.w) best = { r, w };
     }
     const kod = best?.r.kod ?? lista[0]?.kod ?? "";
-    role[i] = kod; uzyte.set(kod, (uzyte.get(kod) ?? 0) + 1);
+    role[i] = kod; uzyte.set(kod, (uzyte.get(kod) ?? 0) + 1); uzyte.set(`${kod}@${slot}`, (uzyte.get(`${kod}@${slot}`) ?? 0) + 1);
     zad[i] = ZADANIE_ROLI[kod] ?? "wsparcie";
   }
   // korekty zadań: nastawienie, równowaga boków (jeden boczny atakuje, drugi asekuruje), strona słabszego rywala

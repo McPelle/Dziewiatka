@@ -36,8 +36,11 @@ export function obsadaSfg(s: StanGry, xi: Zawodnik[], rywalXi: Zawodnik[], r: An
     const chce = strona === "lewa" ? (doBramki ? "prawa" : "lewa") : (doBramki ? "lewa" : "prawa");
     return z.noga === chce ? 1.06 : 0.94;
   };
-  const rozneLewa = po(pole, (z) => ocenaRoznego(z) * nogaPasuje(z, "lewa"))[0]?.id;
-  const rozneP = po(pole, (z) => ocenaRoznego(z) * nogaPasuje(z, "prawa"))[0]?.id;
+  // stoperzy i najlepsi w powietrzu idą w pole karne — rożne bije pomocnik/skrzydłowy (napastnik i stoper tylko w ostateczności)
+  const powietrze = new Set(po(pole, glowa).slice(0, 3).map((z) => z.id));
+  const doRoznych = (z: Zawodnik) => ocenaRoznego(z) * (powietrze.has(z.id) ? 0.85 : 1) * (z.pozS === "SO" || z.pozS === "NAP" ? 0.88 : 1);
+  const rozneLewa = po(pole, (z) => doRoznych(z) * nogaPasuje(z, "lewa"))[0]?.id;
+  const rozneP = po(pole, (z) => doRoznych(z) * nogaPasuje(z, "prawa"))[0]?.id;
   // obrona rożnych: strefa przy mocnych w powietrzu, krycie indywidualne przy dobrze kryjących, inaczej mieszane
   const kryjacy = sr(pole.filter((z) => z.poz === "OBR").map((z) => (A(z, "kryc") + A(z, "konc")) / 2));
   const ovr = sr(pole.map((z) => z.umiej));

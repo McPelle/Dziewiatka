@@ -253,7 +253,8 @@ export function przetworzNegocjacje(s: StanGry) {
       }
     } else if (n.etap === "medyczne") {
       if (n.uraz) continue;
-      if (szansa(ryzykoMedyczne(z))) { n.uraz = true; // rynekTransferowy: ryzyko wg historii urazów, wieku i obecnego urazu n.odpowiedz = dzis + 1e9; n.dziennik.push("🩺 Badania wykazały uraz — zdecyduj: kontynuuj, renegocjuj kwotę albo zerwij."); wiad(s, `🩺 Badania medyczne ${nazwa(s, z)} wykazały uraz — decyzja w Transfery → Negocjacje.`); continue; }
+      // rynekTransferowy: ryzyko oblanych badań wg historii urazów, wieku i obecnego urazu (zamiast stałych 5%)
+      if (szansa(ryzykoMedyczne(z))) { n.uraz = true; n.odpowiedz = dzis + 1e9; n.dziennik.push("🩺 Badania wykazały uraz — zdecyduj: kontynuuj, renegocjuj kwotę albo zerwij."); wiad(s, `🩺 Badania medyczne ${nazwa(s, z)} wykazały uraz — decyzja w Transfery → Negocjacje.`); continue; }
       { // zawodnik spoza UE: zezwolenie na pracę (wojewoda) i certyfikat ITC z FIFA TMS — kilka dni dłużej
         const miedzyn = transferMiedzynarodowy(s, z); // ITC potrzebny, gdy zawodnik przychodzi z federacji zagranicznej (nie z polskiego klubu)
         const ukr = z.kraj === "Ukraina";

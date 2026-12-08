@@ -11,6 +11,10 @@ import { edycjaMeczu, opaskaKapitana, opaskaZalobna, type EdycjaStroju, type Opa
 import { uriZasobu } from "./uriZasobu";
 import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "./odznakaRekawa";
 import { jasnyKolor, kontrastLogo, PLAKIETKA_ZAPAS } from "./kontrastLogo";
+import { BETCLIC_CZERWONY, kolorEmblematu, uriNaszywkiLigi, uriZnakuBetclic, wariantyZnakuBetclic } from "./naszywkiWektorowe";
+
+/** Znak prawdziwego sponsora tytularnego rysowany wektorowo bez tła (śliniak 1./2./3. Ligi). */
+const jestBetclic = (e: Emblemat) => e.typ === "sponsor" && /^betclic$/i.test(e.nazwa.trim());
 
 /** Naszywka tekstowa (RESPECT, 11.11, „100 LAT”, odznaki reprezentacji, plakietka ligi) — oryginalne odznaki z generatora odznakaRekawa. */
 export function uriNaszywkiTekstowej(tekst: string, tlo: string, kolor: string): { uri: string; prop: number } {
@@ -25,8 +29,10 @@ export function skrotLigi(n: string): string {
 /** Obraz emblematu (uri + proporcja) albo null. */
 export function obrazEmblematu(e: Emblemat): { uri: string; prop: number } | null {
   if (e.typ === "tekst") return uriNaszywkiTekstowej(e.tekst, e.tlo, e.kolor);
+  if (jestBetclic(e)) return uriZnakuBetclic(BETCLIC_CZERWONY); // wektor bez czerwonego pola (kolor dobierany do koszulki)
   if (e.typ === "sponsor") return { uri: uriLogo(e.nazwa, { uklad: "poziomy" }), prop: 2.6 };
   if (e.typ === "odznaka") return uriOdznakiRozgrywek(e);
+  if (e.typ === "zasob" && (e.klucz === "l1" || e.klucz === "l2" || e.klucz === "l3")) return uriNaszywkiLigi(e.klucz); // wektor bez tła, ostry w każdej skali
   const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn, e.woj);
   const uri = z ? uriZasobu(z.src) : undefined;
   if (uri && z) return { uri, prop: z.prop };
@@ -37,16 +43,24 @@ export function obrazEmblematu(e: Emblemat): { uri: string; prop: number } | nul
   return null;
 }
 
-/** Naszywka → element projektu 3D (wzorStroju). */
+/** Kolor dominujący znaku (obwódka haftu naszywki bez tła na tkaninie w tym samym kolorze). */
+function kolorZnaku(e: Emblemat): string | undefined {
+  if (e.typ === "zasob" || e.typ === "liga") { const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn, e.woj); return kolorEmblematu(z?.plik); }
+  if (e.typ === "tekst") return e.tlo;
+  return undefined;
+}
+/** Naszywka → element projektu 3D (wzorStroju). KAŻDA naszywka jest BEZ TŁA (decyzja gracza): bez plakietki i ramki — sam znak,
+ *  wektorowy tam, gdzie to możliwe (Betclic, ligi 1–3, odznaki SVG); gdy znak zlewa się z koszulką, wzorStroju dorysowuje
+ *  haftowaną obwódkę w kształcie znaku (naszywkiWektorowe.obwodkaHaftu), nigdy prostokąt. */
 export function naszywkaProjektu(n: Naszywka): NaszywkaProjektu | null {
   const o = obrazEmblematu(n.emblemat); if (!o) return null;
-  const prop = Math.max(0.5, Math.min(3.2, o.prop));
-  // odznaki z generatora odznakaRekawa mają własny kształt (tarcza, rozeta, plakietka) — bez dodatkowej ramki i tła
-  if (o.uri.startsWith("data:image/svg+xml;charset=utf-8,") && (n.emblemat.typ === "tekst" || n.emblemat.typ === "liga" || n.emblemat.typ === "odznaka")) return { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0 };
-  return { id: n.id, uri: o.uri, prop, ...tloNaszywki(n), promien: n.styl.promien };
+  const prop = Math.max(0.5, Math.min(4.2, o.prop));
+  const warianty = jestBetclic(n.emblemat) ? wariantyZnakuBetclic() : undefined;
+  return { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: kolorZnaku(n.emblemat), warianty };
 }
 
-/** Tło i obwódka naszywki z emblematem ligi: generator kontrastu (scripts/loga-lig/kontrast.py). Emblematy ZPN (konwencja gry) zawsze
+/** (Dawniej: plakietka naszywki.) Tło i obwódka emblematu ligi na plakietce UI — naszywki na strojach są bez tła (naszywkaProjektu).
+ *  Tło i obwódka naszywki z emblematem ligi: generator kontrastu (scripts/loga-lig/kontrast.py). Emblematy ZPN (konwencja gry) zawsze
  *  dostają plakietkę z generatora; regulaminowe (Ekstraklasa, PP, UEFA) zachowują swoje tło, chyba że logo zlałoby się z nim
  *  (tło jasne vs logo wymagające ciemnego — i odwrotnie). */
 export function tloNaszywki(n: Naszywka): { tlo?: string; obwodka: string } {

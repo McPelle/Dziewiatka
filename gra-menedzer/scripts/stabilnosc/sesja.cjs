@@ -50,6 +50,10 @@ function monitor() {
     }
     return g;
   };
+  // płótna 2D (portrety, projekty strojów, herby): suma pikseli żywych <canvas> — iOS ma twardy limit pamięci płócien
+  const plotna = []; const ce = Document.prototype.createElement;
+  Document.prototype.createElement = function (n, ...r) { const e = ce.call(this, n, ...r); if (String(n).toLowerCase() === "canvas") { plotna.push(new WeakRef(e)); if (plotna.length > 20000) plotna.splice(0, plotna.length - 20000); } return e; };
+  mon.plotnaMB = () => { let b = 0, n = 0; for (const w of plotna) { const c = w.deref(); if (c && c.width * c.height > 1) { b += c.width * c.height * 4; n++; } } return { mb: Math.round(b / 1048576), n }; };
   const bpp = 4;
   for (const P of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
     if (!P) continue; const pr = P.prototype;
@@ -74,7 +78,8 @@ function monitor() {
       gpu += b; const k = c.stos.split(" < ").slice(0, 2).join(" < "); kto[k] = (kto[k] || 0) + 1;
     }
     const canvasy = document.querySelectorAll("canvas").length;
-    return { zywe, gpuMB: Math.round(gpu / 1048576), utworzone: mon.utworzone, utracone: mon.utracone, canvasy, starty: mon.starty, kto };
+    const pl = mon.plotnaMB();
+    return { zywe, gpuMB: Math.round(gpu / 1048576), utworzone: mon.utworzone, utracone: mon.utracone, canvasy, plotnaMB: pl.mb, plotna: pl.n, starty: mon.starty, kto };
   };
 }
 
@@ -123,7 +128,7 @@ function monitor() {
     const g = (n) => (metr.metrics.find((x) => x.name === n) || {}).value || 0;
     const p = { opis, t: Date.now(), heapMB: Math.round(g("JSHeapUsedSize") / 1048576), wezly: g("Nodes"), ...(m || {}) };
     raport.pomiary.push(p);
-    console.log(`  [${opis}] heap ${p.heapMB} MB · DOM ${p.wezly} · WebGL żywe ${p.zywe} (utw. ${p.utworzone}, utr. ${p.utracone}) · GPU≈${p.gpuMB} MB · canvas ${p.canvasy} · starty ${p.starty} · load ${raport.ladowania}`);
+    console.log(`  [${opis}] heap ${p.heapMB} MB · DOM ${p.wezly} · WebGL żywe ${p.zywe} (utw. ${p.utworzone}, utr. ${p.utracone}) · GPU≈${p.gpuMB} MB · canvas w DOM ${p.canvasy} · płótna ${p.plotna} (${p.plotnaMB} MB) · starty ${p.starty} · load ${raport.ladowania}`);
     return p;
   };
   const dzienGry = () => strona.evaluate(() => new Promise((ok) => {
@@ -213,6 +218,8 @@ function monitor() {
     const maxGpu = Math.max(0, ...raport.pomiary.map((p) => p.gpuMB || 0));
     if (raport.ladowania > 2 + (ZAPIS ? 1 : 0)) raport.problemy.push(`nieoczekiwane przeładowania strony w trakcie gry: ${raport.ladowania - 2 - (ZAPIS ? 1 : 0)}`);
     if (maxZywe > 6) raport.problemy.push(`za dużo jednocześnie żywych kontekstów WebGL: ${maxZywe} (iOS ubija kartę / gubi konteksty)`);
+    const maxPl = Math.max(0, ...raport.pomiary.map((p) => p.plotnaMB || 0)); raport.maxPlotnaMB = maxPl;
+    if (maxPl > 200) raport.problemy.push(`pamięć płócien 2D ${maxPl} MB (iOS: limit ok. 224–384 MB na wszystkie płótna)`);
     if (maxGpu > 400) raport.problemy.push(`szacowana pamięć GPU ${maxGpu} MB (iPhone: ryzyko ubicia karty)`);
     if (ost.length >= 2) { const wz = ost[ost.length - 1].heapMB - ost[0].heapMB; raport.wzrostHeapMB = wz; if (wz > 150) raport.problemy.push(`pamięć JS rośnie w trakcie sesji: +${wz} MB`); }
     if (raport.bledy.length) raport.problemy.push(`błędy JS: ${raport.bledy.length}`);
@@ -224,7 +231,7 @@ function monitor() {
     fs.writeFileSync(path.join(WYJ, "raport.json"), JSON.stringify(raport, null, 2));
     console.log("\n=== Podsumowanie stabilności ===");
     console.log(`profil ${PROFIL}, iteracji ${ITER}, przeładowań strony: ${raport.ladowania}, awarii karty: ${raport.awarie}, błędów JS: ${raport.bledy.length}`);
-    console.log(`maks. żywych kontekstów WebGL: ${raport.maxZyweWebGL}, maks. GPU≈${raport.maxGpuMB} MB, heap start ${raport.heapStartMB} MB, wzrost ${raport.wzrostHeapMB ?? "?"} MB`);
+    console.log(`maks. żywych kontekstów WebGL: ${raport.maxZyweWebGL}, maks. GPU≈${raport.maxGpuMB} MB, płótna 2D maks. ${raport.maxPlotnaMB} MB, heap start ${raport.heapStartMB} MB, wzrost ${raport.wzrostHeapMB ?? "?"} MB`);
     if (raport.wznowienie) console.log(`wznowienie po przeładowaniu: ${raport.wznowienie.wrocilo ? "TAK" : "NIE"} (zakładka zachowana: ${raport.wznowienie.naZakladce ? "tak" : "nie"}, ${raport.wznowienie.ms} ms), dzień przed/po: ${JSON.stringify(raport.wznowienie.przed)} / ${JSON.stringify(raport.wznowienie.po)}`);
     for (const b of raport.bledy.slice(0, 8)) console.log(`  błąd [${b.etap}]: ${b.tekst.slice(0, 220)}`);
     const kto = (raport.pomiary[raport.pomiary.length - 2] || {}).kto; if (kto) console.log("  żywe konteksty wg twórcy:", JSON.stringify(kto));

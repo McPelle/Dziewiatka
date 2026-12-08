@@ -76,6 +76,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
     etap.current = "budowa stadionu";
     let stad: ReturnType<typeof zbudujStadion>;
     try { stad = zbudujStadion(stan, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: war.snieg, deszcz: war.deszcz, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka: lekka || !!tlo, budowy: s?.budowy }); } catch (e) { clearInterval(straznik); renderer.dispose(); renderer.domElement.remove(); setAwaria("budowa sceny: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
+    if (!tlo) (window as any).__dzStadionInfo = { klub: klub.nazwa, poj: klub.pojemnosc, trybuny: stad.obrysy?.length ?? 0, maxWys: +(stad.obrysy ?? []).reduce((m, o) => Math.max(m, o.max.y), 0).toFixed(1) }; // studio grafiki (macierzStadionow.mjs): czy są trybuny
     oznaczLampy(stad.grupa); // przed uproszczeniem materiałów — przełączanie pory dnia w zwiedzaniu
     if (lekka) { uproscMaterialy(stad.grupa); renderer.shadowMap.enabled = false; }
     scena.add(stad.grupa);

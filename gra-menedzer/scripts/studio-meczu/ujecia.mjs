@@ -19,6 +19,9 @@ const PR = arg("--profil", "iphone"), pr = PROFILE[PR];
 const WY = path.join(path.resolve(arg("--wyjscie", katalogRoboczy("studio_meczu/ujecia"))), PR + (flaga("--kariera") ? "_kariera" : ""));
 fs.rmSync(WY, { recursive: true, force: true }); fs.mkdirSync(WY, { recursive: true });
 const STRONA = path.resolve(arg("--strona", katalogRoboczy("studio_grafiki/szybki")));
+// krok czasu sceny na klatkę: programowy render (SwiftShader) daje 1–3 kl./s — bez większego kroku powtórka (0,5×)
+// i cieszynki ledwo ruszają w kolejnych zrzutach; 0,2 s ≈ obraz z telefonu co 4.–6. klatkę (--dt 0.05 = jak w grze)
+const DT = +arg("--dt", 0.2);
 const TYLKO = arg("--tylko") ? new Set(arg("--tylko").split(",")) : null; const chce = (s) => !TYLKO || TYLKO.has(s);
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
@@ -34,7 +37,7 @@ const ujecie = (poz, cel, t = 30) => p.evaluate(([a, c, t]) => window.__studio.u
 const klik = async (t, limit = 8000) => { try { await p.getByText(t).first().click({ timeout: limit }); await p.waitForTimeout(1200); return true; } catch { return false; } };
 
 await p.goto(srv.url, { timeout: 180000 });
-await p.evaluate(() => { localStorage.clear(); localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("dz_studio", JSON.stringify({ tv: true, bezWyjscia: true })); });
+await p.evaluate(() => { localStorage.clear(); localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("dz_studio", JSON.stringify({ tv: true, bezWyjscia: true, dtMaks: DT })); });
 await p.reload({ timeout: 180000 });
 let ok = false;
 if (flaga("--kariera")) {
@@ -84,7 +87,9 @@ if (ok) {
   }
   if (chce("powtorka")) {
     let pw = false; for (let k = 0; k < 12 && !pw; k++) { pw = await p.evaluate(() => window.__studio.powtorka()); if (!pw) await p.waitForTimeout(8000); }
-    if (pw) { for (let i = 0; i < 12; i++) { await p.waitForTimeout(2000); await zrzut("powt_" + String(i).padStart(2, "0")); } dane.rysowanie.powtorka = await odczytRysowania(p, 2000); }
+    if (pw) { dane.powtorka = [];
+      for (let i = 0; i < 12; i++) { await p.waitForTimeout(1500); dane.powtorka.push(await p.evaluate(() => window.__studio.stanPowtorki?.() ?? null)); await zrzut("powt_" + String(i).padStart(2, "0")); }
+      dane.rysowanie.powtorka = await odczytRysowania(p, 2000); }
   }
   dane.perf = await p.evaluate(() => window.__studio.perf());
 } else bledy.push("scena meczu nie wystartowała");

@@ -57,12 +57,13 @@ export function naszywkiSponsoraLigi(r: Rozgrywki, o: { niepelnoletni?: boolean 
   if (r.poziom >= 5) { uwagi.push(sp?.sponsor ? `Sponsor tytularny „${sp.sponsor}” — w regulaminach ZPN brak obowiązku noszenia na stroju (nie naszywamy).` : "Rozgrywki bez sponsora tytularnego — miejsce zostaje puste."); return { naszywki: [], uwagi }; }
   if (r.poziom === 1) { if (sp?.sponsor) uwagi.push(`${sp.nazwaHandlowa}: marka sponsora tytularnego w naszywce ligi na prawym rękawie (Regulamin Strojów Ekstraklasy S.A. niepubliczny).`); return { naszywki: [], uwagi }; }
   if (!sp?.sponsor) { uwagi.push("Liga PZPN bez sponsora tytularnego w tym sezonie — śliniak pusty."); return { naszywki: [], uwagi }; }
-  const lg = r.poziom === 2 ? "l1" : r.poziom === 3 ? "l2" : "l3";
-  const emb = sp.prawdziwy ? { typ: "zasob" as const, klucz: lg as "l1" | "l2" | "l3" } : { typ: "sponsor" as const, nazwa: sp.sponsor };
+  // śliniak: SAM znak sponsora tytularnego (prawdziwy Betclic — wektor bez czerwonego pola, kolor dobierany do koszulki w UI:
+  // naszywkiWektorowe), wymyślony sponsor epoki — logo z logoSponsora; awans/spadek/zmiana sponsora → inny znak od nowego sezonu
+  const emb = { typ: "sponsor" as const, nazwa: sp.sponsor };
   const z = [zrodlo("pmBetclic2526")];
   const out: Naszywka[] = [];
   if (o.niepelnoletni) uwagi.push(`Zawodnik niepełnoletni: bez logotypu sponsora tytularnego (${sp.sponsor}).`); // Podręcznik licencyjny 2025/26 art. 6 ust. 22
-  else out.push({ id: `sliniak:${sp.sponsor}`, nazwa: `Śliniak — ${sp.sponsor}`, emblemat: emb, miejsce: "sliniak", maxCm2: 96, styl: { obwodka: "#9d0f1b", promien: 0.5 }, pewnosc: "V", zrodla: z, uwaga: "przód pod kołnierzykiem, centralnie; pola ochronne wokół śliniaczka" });
+  else out.push({ id: `sliniak:${sp.sponsor}`, nazwa: `Śliniak — ${sp.sponsor}`, emblemat: emb, miejsce: "sliniak", maxCm2: 96, styl: { obwodka: "#9d0f1b", promien: 0.5 }, pewnosc: "V", zrodla: z, uwaga: "przód pod kołnierzykiem, centralnie, na WSZYSTKICH kompletach (3 z pola + 3 bramkarskie) w meczach ligowych; w pucharach brak; pola ochronne wokół śliniaczka" });
   if (r.poziom === 2 && !o.niepelnoletni) { // 1. Liga: sponsor rozgrywek nad nazwiskiem; na prawym rękawie JEDNA naszywka —
     // logotyp „Betclic 1. Liga” już zawiera markę sponsora, więc drugi znak pod nim (regulamin dopuszcza ≤64 cm²) wyglądał jak
     // zdublowana naszywka ligi — gra naszywa tylko jedną (zgłoszenie z ekranu Stroje).

@@ -43,6 +43,7 @@ import { migrujRynekTr } from "../engine/rynekTransferowy/stan";
 import { migrujWizerunki, zEksportemWizerunkow } from "./wizerunek";
 
 const KLUCZ = "menedzer-zapis-1";
+const KLUCZ_KOPII = "menedzer-zapis-1-kopia"; // kopia zapasowa autozapisu (co 10. zapis)
 
 // ——— Magazyn ———
 // Na webie localStorage ma tylko ~5 MB, a zapis kariery waży ok. 2–3 MB → drugi zapis się nie mieścił (błąd „Zapisz grę”).
@@ -53,14 +54,21 @@ function db(): Promise<IDBDatabase> {
   if (!_db) _db = new Promise((ok, zle) => {
     const r = indexedDB.open("dziewiatka", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("kv");
-    r.onsuccess = () => ok(r.result);
+    r.onsuccess = () => {
+      const d = r.result;
+      // iOS zamyka połączenie z bazą po dłuższym pobycie aplikacji w tle („Connection to Indexed Database server lost”):
+      // zamknięte połączenie odrzucamy, następna operacja otworzy nowe (inaczej każdy autozapis cicho by się nie udawał)
+      const porzuc = () => { if (_dbGotowa === d) { _db = null; _dbGotowa = null; } };
+      d.onclose = porzuc; d.onversionchange = () => { porzuc(); try { d.close(); } catch { /* */ } };
+      _dbGotowa = d; ok(d);
+    };
     r.onerror = () => zle(r.error);
   });
   _db.catch(() => { _db = null; }); // SIL-026: chwilowy błąd otwarcia bazy — następna próba otworzy ją od nowa
   return _db;
 }
-async function idb<T>(tryb: IDBTransactionMode, f: (st: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const d = await db();
+let _dbGotowa: IDBDatabase | null = null;
+function idbRaz<T>(d: IDBDatabase, tryb: IDBTransactionMode, f: (st: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   return new Promise((ok, zle) => {
     const tx = d.transaction("kv", tryb);
     const req = f(tx.objectStore("kv"));
@@ -68,6 +76,16 @@ async function idb<T>(tryb: IDBTransactionMode, f: (st: IDBObjectStore) => IDBRe
     tx.onerror = () => zle(tx.error);
     tx.onabort = () => zle(tx.error);
   });
+}
+async function idb<T>(tryb: IDBTransactionMode, f: (st: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  try { return await idbRaz(await db(), tryb, f); }
+  catch (e) {
+    // zerwane połączenie (iOS w tle, InvalidStateError, UnknownError) — jedno ponowienie na świeżym połączeniu
+    if ((e as DOMException | null)?.name === "QuotaExceededError") throw e;
+    try { _dbGotowa?.close(); } catch { /* */ }
+    _db = null; _dbGotowa = null;
+    return idbRaz(await db(), tryb, f);
+  }
 }
 let _migracja: Promise<void> | null = null;
 /** Jednorazowo przenosi stare zapisy z localStorage do IndexedDB (i zwalnia localStorage). */
@@ -114,13 +132,15 @@ export async function wczytajDaneGry(): Promise<void> {
 
 export async function wczytaj(): Promise<StanGry | null> {
   await wczytajDaneGry(); // poza try: brak danych to nie „brak zapisu” (nie wolno wtedy proponować nowej kariery)
-  try {
-    const t = await pobierz(KLUCZ);
-    if (!t) return null;
-    return przygotuj(JSON.parse(t) as StanGry);
-  } catch {
-    return null;
+  // zapas: kopia poprzedniego udanego zapisu (KLUCZ_KOPII) — gdy główny zapis jest uszkodzony albo nie da się go odczytać
+  for (const k of [KLUCZ, KLUCZ_KOPII]) {
+    try {
+      const t = await pobierz(k);
+      if (!t) continue;
+      return przygotuj(JSON.parse(t) as StanGry);
+    } catch { /* uszkodzony — spróbuj kopii */ }
   }
+  return null;
 }
 
 /** Stare zapisy miały karierę jako listę nazw klubów — zamień na wpisy z sezonami. */
@@ -159,19 +179,38 @@ function migrujTrenera(s: StanGry) {
 /** Krótka wizytówka zapisu (klub, liga, sezon) — menu pokazuje ją od razu, zanim wczyta się cała kariera. */
 export type MetaMenu = { nazwa: string; herb?: string; liga: string; sezon: number };
 export function metaMenu(): MetaMenu | null { try { return JSON.parse(window.localStorage.getItem("dz_meta") ?? "null"); } catch { return null; } }
-export async function zapisz(s: StanGry) {
-  try {
-    const k = s.kluby[s.mojKlub];
-    try { if (k) window.localStorage.setItem("dz_meta", JSON.stringify({ nazwa: k.nazwa, herb: k.herb, liga: s.ligi[k.poziom - 1]?.nazwa ?? "", sezon: s.sezon })); } catch { /* */ }
-    await wstaw(KLUCZ, JSON.stringify(s));
-  } catch {
-    // autozapis nieudany — gra działa dalej; ręczny zapis zgłosi błąd
-  }
+/** Stan autozapisu (dla wskaźnika w grze i testu stabilności: scripts/stabilnosc). */
+export const stanAutozapisu = { ostatniOk: 0, ostatniBlad: "" as string, bledyZRzedu: 0, zapisow: 0 };
+let _wToku: Promise<void> | null = null, _nastepny: StanGry | null = null;
+/** Autozapis kariery. Zapisy idą po kolei (nowszy czeka na skończenie poprzedniego, pośrednie są pomijane); co 10. zapis
+ *  odkłada też kopię zapasową, z której `wczytaj` skorzysta, gdyby główny zapis był uszkodzony. */
+export function zapisz(s: StanGry): Promise<void> {
+  if (_wToku) { _nastepny = s; return _wToku; }
+  const jeden = async (st: StanGry) => {
+    try {
+      const k = st.kluby[st.mojKlub];
+      try { if (k) window.localStorage.setItem("dz_meta", JSON.stringify({ nazwa: k.nazwa, herb: k.herb, liga: st.ligi[k.poziom - 1]?.nazwa ?? "", sezon: st.sezon })); } catch { /* */ }
+      const t = JSON.stringify(st);
+      await wstaw(KLUCZ, t);
+      if (stanAutozapisu.zapisow++ % 10 === 0) await wstaw(KLUCZ_KOPII, t).catch(() => {});
+      stanAutozapisu.ostatniOk = Date.now(); stanAutozapisu.bledyZRzedu = 0; stanAutozapisu.ostatniBlad = "";
+    } catch (e) {
+      // autozapis nieudany — gra działa dalej; ręczny zapis zgłosi błąd
+      stanAutozapisu.bledyZRzedu++; stanAutozapisu.ostatniBlad = String((e as Error)?.name || e);
+      console.warn("Autozapis kariery nieudany:", e);
+    }
+  };
+  _wToku = (async () => {
+    await jeden(s);
+    while (_nastepny) { const n = _nastepny; _nastepny = null; await jeden(n); }
+  })().finally(() => { _wToku = null; });
+  return _wToku;
 }
 
 export async function usunZapis() {
   try { window.localStorage.removeItem("dz_meta"); } catch { /* */ }
   await usun(KLUCZ);
+  await usun(KLUCZ_KOPII).catch(() => {});
 }
 
 // ——— Wiele zapisów (sloty) — „Zapisz grę” / „Wczytaj grę” ———

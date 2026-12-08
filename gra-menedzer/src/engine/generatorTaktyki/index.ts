@@ -196,7 +196,7 @@ function raportPlanu(s: StanGry, p: PlanAsystenta, c: { obecna: string; ment: st
   const nowi = p.xi.filter((m) => c.przed.length === 11 && !c.przed.includes(m.id));
   const odpada = c.przed.filter((id) => !p.xi.some((m) => m.id === id));
   if (nowi.length && nowi.length <= 5) out.push(`Zmiany w składzie: ${nowi.map((m) => `${nz(s, m.id)}${(c.powodyZ.get(m.id) ?? [])[0] ? ` (${c.powodyZ.get(m.id)![0]})` : ""}`).join(", ")} ${nowi.length === 1 ? "wchodzi" : "wchodzą"} do jedenastki${odpada.length ? `; ${odpada.map((id) => nzw(s, id)).join(", ")} ${odpada.length === 1 ? "siada" : "siadają"} na ławce lub ${odpada.length === 1 ? "pauzuje" : "pauzują"}` : ""}.`);
-  else if (c.przed.length === 11 && !nowi.length) out.push("Nie zmienia się zwycięskiego składu bez powodu — ta sama jedenastka co ostatnio.");
+  else if (c.przed.length === 11 && !nowi.length) out.push("Bez zmian w jedenastce — gra ten sam skład co w poprzednim meczu.");
   // ciekawsze role
   const ciekawe = p.xi.filter((m) => ["falszywa9", "rozgrywajacy", "regista", "libero", "slup", "odwrocony_obr", "mezzala", "cien", "pressujacy"].includes(m.rola)).slice(0, 3);
   for (const m of ciekawe) out.push(`${nz(s, m.id)} zagra jako ${nazwaRoli(s.zawodnicy[m.id], m.rola).toLowerCase()} (zadanie: ${m.zadanie}).`);
@@ -210,7 +210,7 @@ function raportPlanu(s: StanGry, p: PlanAsystenta, c: { obecna: string; ment: st
   // SFG
   const f = p.sfg;
   if (f.karne.length) out.push(`Karne: ${nzw(s, f.karne[0])}${f.karne[1] ? `, potem ${nzw(s, f.karne[1])}` : ""}${f.karne[2] ? ` i ${nzw(s, f.karne[2])}` : ""}. Wolne bezpośrednie: ${nzw(s, f.wolneStrzal)}.`);
-  if (f.rozneLewa || f.rozneP) out.push(`Rożne z lewej: ${nzw(s, f.rozneLewa)}, z prawej: ${nzw(s, f.rozneP)} — ${f.rozneStyl === "dokrecane" ? "dokręcane do bramki" : f.rozneStyl === "wykrecane" ? "wykręcane od bramki, nasi wbiegają na piłkę" : "na zmianę dokręcane i wykręcane"}.`);
+  if (f.rozneLewa || f.rozneP) out.push(`${f.rozneLewa === f.rozneP ? `Rożne z obu stron bije ${nzw(s, f.rozneLewa)}` : `Rożne z lewej: ${nzw(s, f.rozneLewa)}, z prawej: ${nzw(s, f.rozneP)}`} — ${f.rozneStyl === "dokrecane" ? "dokręcane do bramki" : f.rozneStyl === "wykrecane" ? "wykręcane od bramki, nasi wbiegają na piłkę" : "na zmianę dokręcane i wykręcane"}.`);
   out.push(`W obronie rożnych krycie ${f.obronaRoznych === "strefowe" ? "strefowe" : f.obronaRoznych === "indywidualne" ? "indywidualne" : "mieszane (strefa + krycie najgroźniejszych)"}${f.slupekBliski ? `, przy bliższym słupku ${nzw(s, f.slupekBliski)}` : ", bez zawodników przy słupkach"}${f.slupekDaleki ? `, przy dalszym ${nzw(s, f.slupekDaleki)}` : ""}${f.naKontre ? `; ${nzw(s, f.naKontre)} zostaje z przodu do kontry` : "; wszyscy wracają pod bramkę"}.`);
   if (f.wrzutAutu) out.push(`${nz(s, f.wrzutAutu)} wyrzuca piłkę z autu daleko w pole karne — to nasz dodatkowy stały fragment.`);
   for (const t of c.powodyIns.slice(0, 3)) out.push(`${t[0].toUpperCase()}${t.slice(1)}.`);

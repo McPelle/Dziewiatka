@@ -83,7 +83,7 @@ export function podsumowanieOkna(s: StanGry, okno: "L" | "Z", wiad = true): stri
   const wpisy = wpisyTransferow(s).filter((w) => w.s === sez && w.o === okno && w.t !== "powrot" && w.t !== "koniec");
   const przyszli = wpisy.filter((w) => w.do === m.nazwa), odeszli = wpisy.filter((w) => w.od === m.nazwa);
   const saldo = odeszli.reduce((a, w) => a + (w.t === "wypozyczenie" ? 0 : w.k ?? 0), 0) - przyszli.reduce((a, w) => a + (w.t === "wypozyczenie" ? 0 : w.k ?? 0), 0);
-  const top = wpisy.filter((w) => (ligaKluby.has(w.do) || ligaKluby.has(w.od)) && (w.k ?? 0) > 0).sort((a, b) => (b.k ?? 0) - (a.k ?? 0)).slice(0, 3);
+  const top = wpisy.filter((w) => (ligaKluby.has(w.do ?? "") || ligaKluby.has(w.od ?? "")) && (w.k ?? 0) > 0).sort((a, b) => (b.k ?? 0) - (a.k ?? 0)).slice(0, 3);
   const t = `Okno ${okno === "Z" ? "zimowe" : "letnie"} zamknięte. ${m.nazwa}: ${odm(przyszli.length, "przyjście", "przyjścia", "przyjść")}, ${odm(odeszli.length, "odejście", "odejścia", "odejść")}, saldo ${saldo >= 0 ? "+" : "−"}${zl(Math.abs(saldo))}.${top.length ? ` Najdroższe w lidze: ${top.map((w) => `${w.n} (${w.od ?? "?"} → ${w.do ?? "?"}, ${zl(w.k ?? 0)})`).join("; ")}.` : ""}`;
   if (wiad) kronika(s, t, m.poziom, 3);
   return t;

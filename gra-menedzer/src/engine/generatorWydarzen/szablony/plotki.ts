@@ -45,7 +45,7 @@ export const plotkaTransferowa: Szablon = {
     },
     oferta: (c, l, r) => {
       const z = zaw(c, l); const k = c.s.kluby[String(l.dane.klub)]; if (!z || !k) return { koniec: true };
-      if (!r.szansa(Number(l.dane.szansa ?? 0.5))) return { tekst: `🌫 Temat ${dop(z)} w ${k.nazwa} ucichł — rywal wybrał innego zawodnika.${skutki(morale(z, -3))}`, koniec: true };
+      if (!r.szansa(Number(l.dane.szansa ?? 0.5))) return { tekst: `🌫 Temat transferu ucichł — w klubie ${k.nazwa} wybór padł na innego zawodnika, ${pelne(z)} zostaje u nas.${skutki(morale(z, -3))}`, koniec: true };
       if (!oknoOtwarte(c.s)) return { tekst: `📆 ${k.nazwa} wróci po ${dop(z)} w najbliższym oknie transferowym — tak twierdzi otoczenie zawodnika.`, koniec: true };
       if (c.s.oferty.some((o) => o.zawodnikId === z.id && o.klubId === k.id)) return { koniec: true };
       const kw = kwota(wartosc(z) * (0.9 + r.f() * 0.5));

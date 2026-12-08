@@ -77,6 +77,10 @@ def main():
     osoby = json.load(open(OSOBY, encoding="utf-8"))
     wd = {(w["nazwa"], w.get("ur")): w for w in json.load(open(WIKIDANE, encoding="utf-8"))} if os.path.exists(WIKIDANE) else {}
     potw = json.load(open(POTW, encoding="utf-8")) if os.path.exists(POTW) else []
+    przyd_ix = defaultdict(list)
+    if os.path.exists(os.path.join(TU, "cache", "przydomki.json")):
+        for p in json.load(open(os.path.join(TU, "cache", "przydomki.json"), encoding="utf-8")):
+            przyd_ix[(p["nazwa"], p.get("ur"))].append(p)
     potw_ix = defaultdict(list)
     for p in potw:
         potw_ix[(p["nazwa"], p.get("ur"))].append(p)
@@ -138,6 +142,9 @@ def main():
             if poch:
                 c["pochodzenie"] = poch
                 z["pochodzenie"] = f"wikidata {w['q']} P27/P1532 + kategorie artykułów: {sorted(poch_kat.get((o['nazwa'], ur), set()))}"
+        for p in przyd_ix.get((o["nazwa"], ur), []):  # przydomki z Wikidanych (P1449) opisujące wygląd — przydomki.py
+            c.setdefault(p["cecha"], p["wartosc"])
+            z.setdefault(p["cecha"], f"wikidata {p['q']} P1449 („{p['przydomek']}”)")
         for p in potw_ix.get((o["nazwa"], ur), []):
             c[p["cecha"]] = p["wartosc"]
             z[p["cecha"]] = f"tekst: {p.get('artykul', '')} — „{p.get('dowod', '')[:160]}”"

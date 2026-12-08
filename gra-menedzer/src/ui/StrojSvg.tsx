@@ -8,6 +8,7 @@ import type { Opcje360 } from "./stroj360/typy";
 import { stroj3d, stroj3dZPamieci, webglDostepny, type OpcjeStroju3D } from "./leniwe/stroj3d";
 import type { SponsorzyStroju } from "./sponsorzyStroju";
 import { uriZasobu } from "./uriZasobu";
+import { uriNaszywkiLigi, wariantNaPodloze } from "./naszywkiWektorowe";
 export { uriZasobu } from "./uriZasobu";
 import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, LinearGradient, Path, Pattern, Rect, Stop, Text as SvgText } from "react-native-svg";
 
@@ -33,12 +34,12 @@ const SPODENKI = "M24 81 L76 81 L79.5 109 L55 112 L50 97 L45 112 L20.5 109 Z";
 // Naszywka na PRAWYM rękawie zawodnika (na rysunku z przodu: rękaw po lewej stronie), w połowie długości rękawa.
 export interface NaszywkaLigi { logo: number | string; prop: number; tlo?: string; obwodka: string; promien: number }
 const NASZYWKI: Record<number, NaszywkaLigi> = {
-  // Ekstraklasa: biały znak (piłka z „e”) na granatowej, silikonowej tarczy z srebrną obwódką
-  1: { logo: require("../../assets/ligi/ekstraklasa_znak.png"), prop: 1, tlo: "#0e1d45", obwodka: "#c3c8d0", promien: 1.6 },
-  // Betclic 1./2./3. Liga: oryginalne naszywki (czerwono-białe prostokąty) — obraz ma już tło i ramkę
-  2: { logo: require("../../assets/ligi/1liga.png"), prop: 0.92, obwodka: "#9d0f1b", promien: 0.5 },
-  3: { logo: require("../../assets/ligi/2liga.png"), prop: 0.92, obwodka: "#9d0f1b", promien: 0.5 },
-  4: { logo: require("../../assets/ligi/3liga.png"), prop: 0.924, obwodka: "#9d0f1b", promien: 0.5 },
+  // KAŻDA naszywka bez tła (decyzja gracza): sam znak, bez plakietki i ramki. Ekstraklasa: znak (piłka z „e”).
+  1: { logo: require("../../assets/ligi/ekstraklasa_znak.png"), prop: 1, obwodka: "transparent", promien: 0 },
+  // Betclic 1./2./3. Liga: wektor bez czerwonego i białego pola (scripts/naszywki-wektor) — ostry w każdej skali
+  2: { logo: uriNaszywkiLigi("l1").uri, prop: 0.92, obwodka: "transparent", promien: 0 },
+  3: { logo: uriNaszywkiLigi("l2").uri, prop: 0.92, obwodka: "transparent", promien: 0 },
+  4: { logo: uriNaszywkiLigi("l3").uri, prop: 0.92, obwodka: "transparent", promien: 0 },
 };
 /** Naszywka ligi dla poziomu rozgrywek (1 = Ekstraklasa … ) albo null, gdy liga w rzeczywistości jej nie ma. */
 export function naszywkaLigi(poziom: number): NaszywkaLigi | null { return NASZYWKI[poziom] ?? null; }
@@ -201,13 +202,13 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
         const H = 8, W = H * naszywka.prop, r = naszywka.promien;
         return (
           <G transform={bramkarz ? "translate(15.4 27) rotate(41) scale(0.84 1)" : "translate(15.2 25.6) rotate(44) scale(0.84 1)"}>
-            <Rect x={-W / 2 + 0.25} y={-H / 2 + 0.3} width={W} height={H} rx={r} fill="#000" opacity={0.22} />
+            {naszywka.tlo ? <Rect x={-W / 2 + 0.25} y={-H / 2 + 0.3} width={W} height={H} rx={r} fill="#000" opacity={0.22} /> : null}
             {naszywka.tlo ? <Rect x={-W / 2} y={-H / 2} width={W} height={H} rx={r} fill={naszywka.tlo} /> : null}
             <G clipPath={`url(#${clip}n)`}>
               <SvgImage href={naszywka.logo as never} x={naszywka.tlo ? -W * 0.39 : -W / 2} y={naszywka.tlo ? -H * 0.39 : -H / 2} width={naszywka.tlo ? W * 0.78 : W} height={naszywka.tlo ? H * 0.78 : H} preserveAspectRatio="xMidYMid meet" />
-              <Rect x={-W / 2} y={-H / 2} width={W} height={H} fill={`url(#${cien}n)`} />
+              {naszywka.tlo ? <Rect x={-W / 2} y={-H / 2} width={W} height={H} fill={`url(#${cien}n)`} /> : null}
             </G>
-            <Rect x={-W / 2 + 0.15} y={-H / 2 + 0.15} width={W - 0.3} height={H - 0.3} rx={Math.max(0.2, r - 0.15)} fill="none" stroke={naszywka.obwodka} strokeWidth={0.3} opacity={0.9} />
+            {naszywka.obwodka !== "transparent" ? <Rect x={-W / 2 + 0.15} y={-H / 2 + 0.15} width={W - 0.3} height={H - 0.3} rx={Math.max(0.2, r - 0.15)} fill="none" stroke={naszywka.obwodka} strokeWidth={0.3} opacity={0.9} /> : null}
           </G>
         );
       })() : null}
@@ -215,9 +216,11 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
           i pod nią kampania; lewy rękaw — PP / kampania reprezentacji; nad herbem — gwiazdki, odznaka mistrza; śliniak pod kołnierzem */}
       {naszywki && !tyl ? (() => {
         const el: ReactNode[] = [];
-        const rek = (n: { uri: string; prop: number }, x: number, y: number, kat: number, H: number, k: string) => {
+        // naszywka bez tła: wariant koloru znaku (np. Betclic czerwony / biały) dobrany do tkaniny pod spodem
+        const uriNa = (n: { uri: string; warianty?: { kolor: string; uri: string }[] }, podloze: string) => (n.warianty?.length ? wariantNaPodloze(n.warianty, podloze).uri : n.uri);
+        const rek = (n: { uri: string; prop: number; warianty?: { kolor: string; uri: string }[] }, x: number, y: number, kat: number, H: number, k: string) => {
           const W = H * n.prop;
-          el.push(<G key={k} transform={`translate(${x} ${y}) rotate(${kat}) scale(0.86 1)`}><SvgImage href={n.uri as never} x={-W / 2} y={-H / 2} width={W} height={H} preserveAspectRatio="xMidYMid meet" /></G>);
+          el.push(<G key={k} transform={`translate(${x} ${y}) rotate(${kat}) scale(0.86 1)`}><SvgImage href={uriNa(n, rekawKolor) as never} x={-W / 2} y={-H / 2} width={W} height={H} preserveAspectRatio="xMidYMid meet" /></G>);
         };
         const [g, pod] = naszywki.prawy; const lewy = naszywki.lewy[0];
         const bx = bramkarz ? 15.4 : 15.2, by = bramkarz ? 27 : 25.6, kat = bramkarz ? 41 : 44;
@@ -225,7 +228,7 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
         if (pod) rek(pod, bx + 2.6, by + 3.4, kat, 3.6, "npp");
         if (lewy) rek(lewy, 100 - bx, by, -kat, lewy.prop > 1.8 ? 4.4 : 8.2, "nl");
         let xh = 64.5; naszywki.nadHerbem.slice(0, 2).forEach((n, i) => { const H = n.prop > 2 ? 3.4 : 5, W = H * n.prop; const x = i ? xh - W - 0.6 : 64.5 - W / 2; if (!i) xh = x; el.push(<SvgImage key={`nh${i}`} href={n.uri as never} x={x} y={12.8 - H} width={W} height={H} preserveAspectRatio="xMidYMid meet" />); });
-        if (naszywki.sliniak) { const n = naszywki.sliniak, H = 3.4, W = H * n.prop; el.push(<SvgImage key="sl" href={n.uri as never} x={50 - W / 2} y={13.5} width={W} height={H} preserveAspectRatio="xMidYMid meet" />); }
+        if (naszywki.sliniak) { const n = naszywki.sliniak, H = 3.4, W = H * n.prop; el.push(<SvgImage key="sl" href={uriNa(n, b) as never} x={50 - W / 2} y={13.5} width={W} height={H} preserveAspectRatio="xMidYMid meet" />); }
         return <>{el}</>;
       })() : null}
       {/* nazwisko na plecach — zawsze w całości: ściśnięte do szerokości pleców */}

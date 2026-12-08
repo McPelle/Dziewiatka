@@ -7,10 +7,12 @@
 import type * as THREE from "three";
 import { kolorNadruku, uriLogo } from "../logoSponsora";
 import type { SponsorzyStroju } from "../sponsorzyStroju";
+import { obwodkaHaftu, rysujZnakBezTla, wariantNaPodloze } from "../naszywkiWektorowe";
 import { kontrast as kontrastWcag, planRekawow, REKAW, type ElementRekawa, type PlanRekawow, type WejscieRekawow } from "../../engine/generatorNaszywek/rekawy";
 
 export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "gradient" | "tonalny";
-export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; prop: number; promien: number; /** id naszywki z generatora (klucz pamięci tekstur stroju) */ id?: string }
+export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; prop: number; promien: number; /** id naszywki z generatora (klucz pamięci tekstur stroju) */ id?: string;
+  /** naszywka BEZ TŁA: kolor dominujący znaku (obwódka haftu, gdy zlewa się z tkaniną) */ kolor?: string; /** warianty koloru znaku (np. Betclic czerwony/biały/czarny) — wybór wg podłoża */ warianty?: { kolor: string; uri: string }[] }
 /** Układ naszywek meczu (ui/naszywkiObraz.ts ← generatorNaszywek/generatorBrandinguLig): prawy rękaw góra→dół, lewy rękaw,
  *  śliniak (przód pod kołnierzykiem), plecy nad nazwiskiem (1. Liga), małe oznaczenia nad herbem (jubileusz, 11.11). */
 export interface NaszywkiProjektu { prawy: NaszywkaProjektu[]; lewy: NaszywkaProjektu[]; sliniak?: NaszywkaProjektu; plecy?: NaszywkaProjektu; nadHerbem: NaszywkaProjektu[] }
@@ -150,8 +152,13 @@ function napis(P: Panel, t: string, cx: number, cy: number, wys: number, maxW: n
 }
 
 /** Naszywka (obraz w zaokrąglonej ramce z tłem i obwódką) wyśrodkowana w (cx, cy), wysokość hM metrów. */
-async function naszywkaNa(P: Panel, n: NaszywkaProjektu, cx: number, cy: number, hM: number) {
-  const { g } = P; const im = await obraz(n.uri);
+async function naszywkaNa(P: Panel, n: NaszywkaProjektu, cx: number, cy: number, hM: number, podloze?: string) {
+  const { g } = P;
+  if (!n.tlo && podloze) { // naszywka bez tła (naszywkiWektorowe): znak w kolorze dobranym do tkaniny, w razie potrzeby obwódka haftu
+    const w = n.warianty?.length ? wariantNaPodloze(n.warianty, podloze) : null; const im = await obraz(w?.uri ?? n.uri); if (!im) return;
+    const H = m2p(P, hM), W = H * n.prop; rysujZnakBezTla(g, im, px(P, cx) - W / 2, py(P, cy) - H / 2, W, H, obwodkaHaftu(w?.kolor ?? n.kolor, podloze)); return;
+  }
+  const im = await obraz(n.uri);
   const H = m2p(P, hM), W = H * n.prop, r = m2p(P, hM * n.promien / 8);
   g.save(); g.translate(px(P, cx), py(P, cy));
   const zaokr = () => { g.beginPath(); g.moveTo(-W / 2 + r, -H / 2); g.arcTo(W / 2, -H / 2, W / 2, H / 2, r); g.arcTo(W / 2, H / 2, -W / 2, H / 2, r); g.arcTo(-W / 2, H / 2, -W / 2, -H / 2, r); g.arcTo(-W / 2, -H / 2, W / 2, -H / 2, r); g.closePath(); };
@@ -223,12 +230,15 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   await nadruk(przod, ed.piersCharytatywna ?? sp.piers, p.baza, 0, p.kolnierz === "V" ? 1.325 : 1.34, 0.27, 0.105, "poziomy", wzorzysty);
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
   // prawy rękaw (−x): naszywka rozgrywek, pod nią druga (sponsor rozgrywek 1. Ligi / kampania UEFA) — mniejsza
-  if (rzutRekawow) for (const [i, n] of nzw.prawy.slice(0, 2).entries()) await naszywkaNa(przod, n, -0.275, i ? 1.41 : nzw.prawy.length > 1 ? 1.482 : 1.47, i ? 0.048 : nzw.prawy.length > 1 ? 0.062 : 0.072);
+  if (rzutRekawow) for (const [i, n] of nzw.prawy.slice(0, 2).entries()) await naszywkaNa(przod, n, -0.275, i ? 1.41 : nzw.prawy.length > 1 ? 1.482 : 1.47, i ? 0.048 : nzw.prawy.length > 1 ? 0.062 : 0.072, kolorRekawaProjektu(p));
   // lewy rękaw (+x): naszywka (PP na obu rękawach, kampania reprezentacji) — sponsor rękawa niżej
-  if (rzutRekawow) for (const n of nzw.lewy.slice(0, 1)) await naszywkaNa(przod, n, 0.275, 1.482, 0.062);
+  if (rzutRekawow) for (const n of nzw.lewy.slice(0, 1)) await naszywkaNa(przod, n, 0.275, 1.482, 0.062, kolorRekawaProjektu(p));
   // śliniak: przód pod kołnierzykiem, centralnie (sponsor tytularny Betclic 1./2./3. Ligi)
-  if (nzw.sliniak) await naszywkaNa(przod, nzw.sliniak, 0, p.kolnierz === "V" ? 1.425 : 1.445, 0.036);
-  for (const [i, n] of nzw.nadHerbem.slice(0, 2).entries()) await naszywkaNa(przod, n, 0.088 + i * 0.05 - (nzw.nadHerbem.length > 1 ? 0.025 : 0), 1.512, 0.022);
+  if (nzw.sliniak) { // szeroki znak (Betclic ≈4:1) tuż pod kołnierzem, nad herbem; ≤96 cm² (Podręcznik 2025/26 art. 3 ust. 1c)
+    const sl = nzw.sliniak, hS = Math.min(0.036, (p.kolnierz === "V" ? 0.094 : 0.112) / Math.max(0.5, sl.prop));
+    await naszywkaNa(przod, sl, 0, sl.prop > 1.6 ? (p.kolnierz === "V" ? 1.432 : p.kolnierz === "polo" ? 1.5 : 1.518) : p.kolnierz === "V" ? 1.425 : 1.445, hS, p.baza);
+  }
+  for (const [i, n] of nzw.nadHerbem.slice(0, 2).entries()) await naszywkaNa(przod, n, 0.088 + i * 0.05 - (nzw.nadHerbem.length > 1 ? 0.025 : 0), 1.512, 0.022, p.baza);
   const kolRekawa = p.wzor === "rekaw" || p.wzor === "polowki" ? p.dodatek : p.baza;
   if (rzutRekawow) await nadruk(przod, sp.rekaw, kolRekawa, 0.275, nzw.lewy.length ? 1.415 : 1.475, 0.09, nzw.lewy.length ? 0.04 : 0.05, "napis");
   // ——— tył: kark, sponsor nad nazwiskiem, nazwisko, numer, sponsor pod numerem ———
@@ -239,7 +249,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   } else await nadruk(tyl, sp.kark, p.baza, 0, 1.592, 0.08, 0.022, "napis", wzorzysty);
   if (p.nazwisko) napis(tyl, p.nazwisko.toLocaleUpperCase("pl-PL"), 0, 1.5, 0.05, 0.3, kolN, wzorzysty ? obwNapisu : null, 0.16);
   await nadruk(tyl, sp.plecyGora, p.baza, 0, p.nazwisko ? 1.552 : 1.53, 0.17, 0.034, "napis", wzorzysty);
-  if (nzw.plecy) await naszywkaNa(tyl, nzw.plecy, 0, p.nazwisko ? 1.552 : 1.53, 0.032); // 1. Liga: sponsor rozgrywek nad nazwiskiem
+  if (nzw.plecy) await naszywkaNa(tyl, nzw.plecy, 0, p.nazwisko ? 1.552 : 1.53, 0.032, p.baza); // 1. Liga: sponsor rozgrywek nad nazwiskiem
   if (p.numer) napis(tyl, p.numer, 0, 1.335, 0.2, 0.3, kolN, obwNapisu, 0.13);
   await nadruk(tyl, sp.plecyDol, p.baza, 0, 1.175, 0.2, 0.05, "napis", wzorzysty);
   // ——— spodenki: lampas i pas, numer na prawej nogawce, sponsor na lewej ———
@@ -330,6 +340,10 @@ async function malujElement(g: CanvasRenderingContext2D, e: ElementRekawa, k: { 
     }
     case "naszywka": case "naszywkaPod": {
       const n = e.klucz ? k.nasz.get(e.klucz) : undefined; if (!n) break;
+      if (!n.tlo) { // bez tła: znak na rękawie w proporcji fizycznej (kx/ky) + obwódka haftu, gdy zlewa się z rękawem
+        const w = n.warianty?.length ? wariantNaPodloze(n.warianty, k.kolorRekawa) : null; const im = await obraz(w?.uri ?? n.uri); if (!im) break;
+        rysujZnakBezTla(g, im, x0, y0, wPx, hPx, obwodkaHaftu(w?.kolor ?? n.kolor, k.kolorRekawa)); break;
+      }
       const im = await obraz(n.uri), r = Math.min(wPx, hPx) * (n.promien / 8);
       const zaokr = () => { g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + wPx, y0, x0 + wPx, y1, r); g.arcTo(x0 + wPx, y1, x0, y1, r); g.arcTo(x0, y1, x0, y0, r); g.arcTo(x0, y0, x0 + wPx, y0, r); g.closePath(); };
       if (n.tlo) { zaokr(); g.fillStyle = n.tlo; g.fill(); }

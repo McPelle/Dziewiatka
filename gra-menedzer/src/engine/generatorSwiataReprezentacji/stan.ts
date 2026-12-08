@@ -242,7 +242,12 @@ function poKoncu(c: Ctx, e: Edycja) {
     const wynik = f && f.ga != null ? `${f.ga}:${f.gb}${f.k ? ` (k. ${f.k[0]}:${f.k[1]})` : f.dg ? " (pd.)" : ""}` : undefined;
     const nazwa = e.nazwa.replace(/ \d{4}(\/\d{2})?.*$/, "").replace(/ \(.*\)$/, "");
     c.sw.archiwum.push({ rok: e.rok, nazwa: e.kat === "A" ? nazwa : `${nazwa}`, mistrz: e.mistrz, finalista: e.finalista, wynik });
-    if (!c.cichy && WAZNE.test(e.id) && e.kat === "A") wiadS(c.s, c.sw, `Świat reprezentacji: ${e.nazwa} — triumf ${nazwaKraju(e.mistrz)}${e.finalista ? ` (w finale z ${nazwaKraju(e.finalista)}${wynik ? `, ${wynik}` : ""})` : ""}.`, /^(ms|euro)\d/.test(e.id));
+    if (!c.cichy && WAZNE.test(e.id) && e.kat === "A") {
+      // Audyt 2026 r4: bez odmiany nazw krajów („triumf Meksyk (w finale z Stany Zjednoczone, 2:4 (pd.))”) — wynik w kolejności gospodarz–gość finału
+      const wynFin = f && f.ga != null ? ` ${f.ga}:${f.gb}${f.k ? `, karne ${f.k[0]}:${f.k[1]}` : f.dg ? " po dogrywce" : ""}` : "";
+      const finTxt = f ? ` (finał: ${nazwaKraju(f.a)} – ${nazwaKraju(f.b)}${wynFin})` : e.finalista ? ` (finalista: ${nazwaKraju(e.finalista)})` : "";
+      wiadS(c.s, c.sw, `Świat reprezentacji: ${e.nazwa} — wygrywa ${nazwaKraju(e.mistrz)}${finTxt}.`, /^(ms|euro)\d/.test(e.id));
+    }
   }
 }
 

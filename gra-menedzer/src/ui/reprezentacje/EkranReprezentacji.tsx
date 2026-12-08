@@ -18,6 +18,7 @@ import { PodgladReprezentacji } from "./PodgladReprezentacji";
 import { leniwy } from "../leniwe/leniwy";
 import { HerbKlubuNazwa } from "../HerbKlubuNazwa";
 import { ProfilKadrowicza, WierszKadrowicza, type DaneKadrowicza } from "./WierszKadrowicza";
+import { KartaMeczuR } from "./KartaMeczuR";
 import { imieINazwisko } from "../../engine/odmiana";
 const SwiatReprezentacji = leniwy(() => import("./SwiatReprezentacji").then((m) => m.SwiatReprezentacji)); // generatorSwiataReprezentacji: rozgrywki świata, ranking, archiwum
 
@@ -49,6 +50,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
   const moj = (id: string) => s.zawodnicy[id]?.klubId === s.mojKlub;
   const imieNaz = (id: string): [string, string] => { const z = s.zawodnicy[id] ?? st0.poza[id]; return z ? [z.imie, z.nazwisko] : ["—", ""]; };
   const [profilPoza, setProfilPoza] = useState<DaneKadrowicza | null>(null);
+  const [meczR, setMeczR] = useState<MeczR | null>(null); // karta meczu kadry (relacja / zapowiedź)
   /** Profil: zawodnik ligi gry → pełny ProfilZawodnika; kadrowicz spoza ligi → ProfilKadrowicza (wiek, wzrost, waga, występy). */
   const otworz = (id: string) => {
     if (s.zawodnicy[id]) { setProfil(id); return; }
@@ -63,13 +65,14 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
     const pl = m.dom === "Polska" || m.gosc === "Polska"; const gr = m.gd != null;
     const nasze = m.dom === "Polska" ? m.gd : m.gg, ich = m.dom === "Polska" ? m.gg : m.gd;
     const kolor = !gr || !pl ? K.tekst : nasze! > ich! || (m.karne && (m.dom === "Polska" ? m.karne[0] > m.karne[1] : m.karne[1] > m.karne[0])) ? K.zielony : nasze! < ich! ? K.czerwony : M.akcent;
-    return <View key={m.id} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
+    return <Pressable key={m.id} onPress={() => setMeczR(m)} style={({ pressed }) => ({ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia, opacity: pressed ? 0.6 : 1 })}>
       <Text onPress={pl ? () => setRywal(m.dom === "Polska" ? m.gosc : m.dom) : undefined} style={[st.tekst, { fontSize: 14, color: kolor, fontWeight: pl ? "700" : "400" }]}>{m.dom} – {m.gosc} {gr ? `${m.gd}:${m.gg}${m.karne ? ` (k. ${m.karne[0]}:${m.karne[1]})` : ""}` : ""}</Text>
       <Text style={st.maly}>{dataSlownie(m.data)}{m.orient && !gr ? " (termin orientacyjny)" : ""} · {m.faza}{m.miejsce ? ` · ${m.miejsce}` : ""}</Text>
       {gr && [...(m.sd ?? []), ...(m.sg ?? [])].length > 0 && <Text style={[st.maly, { fontSize: 12 }]}>⚽ {[...(m.sd ?? []), ...(m.sg ?? [])].join(", ")}</Text>}
       {gr && (m.sklad ?? []).some(moj) && <Text style={[st.maly, { fontSize: 12, color: M.akcent }]}>Twoi: {(m.sklad ?? []).filter(moj).map(nazwa).join(", ")}</Text>}
       {m.stroje && <Text style={[st.maly, { fontSize: 11.5 }]}>👕 Polska: {KOMPLETY_2026.find((k) => k.id === m.stroje!.pl)?.nazwa} (bramkarz: {KOMPLETY_2026.find((k) => k.id === m.stroje!.gk)?.nazwa}) · rywal w komplecie {m.stroje.rywal === "domowy" ? "domowym" : m.stroje.rywal === "wyjazdowy" ? "wyjazdowym" : "trzecim"}</Text>}
-    </View>;
+      <Text style={[st.maly, { fontSize: 11.5, color: M.akcent }]}>{gr ? "relacja ›" : "zapowiedź ›"}</Text>
+    </Pressable>;
   };
 
   const rozgKat = useMemo(() => Object.values(st0.rozgrywki).filter((r) => r.kat === kat).sort((a, b) => (a.stan === "koniec" ? 1 : 0) - (b.stan === "koniec" ? 1 : 0) || b.sezon - a.sezon), [st0, kat, zak]);
@@ -217,6 +220,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
       </View>
       {tresc}
     </ScrollView>
+    {meczR && <KartaMeczuR s={s} st0={st0} m={meczR} onClose={() => setMeczR(null)} profil={otworz} />}
     <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => setT((x) => x + 1)} />
     <ProfilKadrowicza s={s} z={profilPoza} onClose={() => setProfilPoza(null)} />
     <Modal visible={!!rywal} animationType="slide" onRequestClose={() => setRywal(null)}>

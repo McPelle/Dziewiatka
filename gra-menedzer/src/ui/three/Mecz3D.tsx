@@ -2131,6 +2131,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         for (const o of scena.children) { if (!o.visible) continue; o.visible = false; const w = raz(); o.visible = true; const nazwa = o.name || (o as THREE.Mesh).geometry?.type || o.type;
           if (baza.w - w.w > 0 || baza.t - w.t > 0) wyn.push({ nazwa: `${nazwa}#${scena.children.indexOf(o)}`, wywolania: baza.w - w.w, trojkaty: baza.t - w.t }); }
         return wyn.sort((a, b) => b.trojkaty - a.trojkaty).slice(0, 25); },
+      stanPowtorki: () => ({ trwa: powtorka > 0, ujecie: ujI, kamera: ujPowt[ujI]?.kam ?? (powtorka > 0 ? "bramka" : ""), postep: powtT1 > powtT0 ? +((powtT - powtT0) / (powtT1 - powtT0)).toFixed(3) : 0 }),
+      ruch: () => ({ t: czas, p: [...postacie.values()].map((x) => [+x.g.position.x.toFixed(3), +x.g.position.z.toFixed(3)] as [number, number]), k: cam.position.toArray().map((v) => +v.toFixed(3)) as [number, number, number] }),
       murawa: () => wmM, murawaTest: (wzor: string, logo: boolean) => { for (const mm of materialyMurawy) ustawMurawe(mm, { wzor: wzor as never, logo, pasy: 12 }); return true; },
       cieszynka: (typ: number, wariant = "brak") => { if (celebracja > 0 || powtorka > 0) return null; const id = [...m.dom.naBoisku].reverse().find((x) => s.zawodnicy[x]?.poz !== "BR" && postacie.get(x)); if (!id) return null;
         strzelec = id; golSd = "dom"; planC = { typ: Math.max(0, Math.min(6, typ)) as PlanCieszynki["typ"], wariant: wariant as PlanCieszynki["wariant"], koledzy: typ !== 6 }; cieszynka = planC.typ; celebracja = 4.2; celebrT = 0; cieszTest = true;

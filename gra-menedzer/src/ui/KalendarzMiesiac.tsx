@@ -8,6 +8,8 @@ import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { KartaDnia } from "./KartaDnia";
+import { KartaMeczu, type MeczKarty } from "./mecz/KartaMeczu";
+import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { KATALOG, planNa } from "../engine/planDnia";
 import { wpisyBarazyKalendarz } from "./ZasadyLigi";
 import { godzinaMeczuRealna } from "../engine/generatorZywegoSwiata/godziny";
@@ -16,7 +18,7 @@ import { kalendarzKlubu, terminyZdarzen } from "../engine/generatorZyciaKlubu";
 
 const MIES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 const klucz = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-type Wpis = { ikona: string; tekst: string; kolor?: string };
+type Wpis = { ikona: string; tekst: string; kolor?: string; mecz?: MeczKarty }; // mecz → dotknięcie otwiera kartę meczu (relacja / zapowiedź)
 
 /** Kalendarz miesiąca: mecze ligowe (u siebie / wyjazd), okresy przygotowawcze, sparingi i obozy, okna transferowe,
  *  zakończenia budów, odpowiedzi w negocjacjach. Przewijanie miesięcy. */
@@ -25,6 +27,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez }: { s: StanGry
   const [mies, setMies] = useState(() => new Date(dzis.getFullYear(), dzis.getMonth(), 1));
   const [wybrany, setWybrany] = useState<string | null>(klucz(dzis));
   const [karta, setKarta] = useState<Date | null>(null);
+  const [meczK, setMeczK] = useState<MeczKarty | null>(null);
   const [widokRoku, setWidokRoku] = useState(false);
   const [wersja, setW] = useState(0); // zmiana planu w karcie dnia → przeliczenie zdarzeń (np. nowy sparing)
   const k = s.kluby[s.mojKlub];
@@ -46,7 +49,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez }: { s: StanGry
       const w = liga.wyniki[kol]?.find((x) => x && (x.dom === s.mojKlub || x.gosc === s.mojKlub));
       const wynik = w ? ` — ${w.gd}:${w.gg}` : "";
       let godzM = ""; try { const g = godzinaMeczuRealna(s, para[0], kol, sob); godzM = ` · ${g.godz}${g.swiatla ? " (pod światłami)" : ""}`; } catch { /* bez godziny */ }
-      dodaj(sob, { ikona: dom ? "🏟" : "🚌", tekst: `${kol + 1}. kolejka${godzM}: ${dom ? "u siebie z" : "na wyjeździe:"} ${rywal?.nazwa ?? "?"}${wynik}`, kolor: w ? (dom ? (w.gd > w.gg ? K.zielony : w.gd < w.gg ? K.czerwony : K.akcent) : (w.gg > w.gd ? K.zielony : w.gg < w.gd ? K.czerwony : K.akcent)) : undefined });
+      dodaj(sob, { mecz: { dom: para[0], gosc: para[1], wynik: w ?? null, liga, kolejka: kol, rozgrywki: nazwaLigi(liga.nazwa) }, ikona: dom ? "🏟" : "🚌", tekst: `${kol + 1}. kolejka${godzM}: ${dom ? "u siebie z" : "na wyjeździe:"} ${rywal?.nazwa ?? "?"}${wynik}`, kolor: w ? (dom ? (w.gd > w.gg ? K.zielony : w.gd < w.gg ? K.czerwony : K.akcent) : (w.gg > w.gd ? K.zielony : w.gg < w.gd ? K.czerwony : K.akcent)) : undefined });
       if (oknoTransferowe(s.sezon, n, kol, false, k.poziom, kalMojejLigi(s)).otwarte && !oknoTransferowe(s.sezon, n, kol + 1, false, k.poziom, kalMojejLigi(s)).otwarte) dodaj(sob, { ikona: "🔒", tekst: "Ostatni tydzień okna transferowego" });
     }
     for (const b of wpisyBarazyKalendarz(s)) dodaj(b.data, { ikona: b.ikona, tekst: b.tekst, kolor: K.akcent }); // generatorAwansowSpadkow: baraże
@@ -153,13 +156,14 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez }: { s: StanGry
             <Text style={[st.maly, { marginTop: 6, fontSize: 10.5 }]}>🏟 u siebie · 🚌 wyjazd · 🤝 sparing · ⛺ obóz · 🏗 budowa · 📨 negocjacje · niebieskie tło = okno transferowe ({k.poziom <= 3 ? "szczebel centralny" : "szczebel amatorski"})</Text>
             <View style={[st.karta, { marginHorizontal: 0, marginTop: 10 }]}>
               <Text style={st.naglowek}>{wybrany ? wybrany.split("-").reverse().map((x, i) => (i === 1 ? String(Number(x) + 1).padStart(2, "0") : x.padStart(2, "0"))).join(".") : "Wybierz dzień"}</Text>
-              {lista.length ? lista.map((w, i) => <Text key={i} style={[st.tekst, { fontSize: 13.5, marginVertical: 2, color: w.kolor ?? K.tekst }]}>{w.ikona} {w.tekst}</Text>) : <Text style={st.maly}>Brak wydarzeń.</Text>}
+              {lista.length ? lista.map((w, i) => <Text key={i} onPress={w.mecz ? () => setMeczK(w.mecz!) : undefined} style={[st.tekst, { fontSize: 13.5, marginVertical: 2, color: w.kolor ?? K.tekst }]}>{w.ikona} {w.tekst}{w.mecz ? <Text style={{ color: M.akcent, fontWeight: "800" }}>  {w.mecz.wynik ? "relacja ›" : "zapowiedź ›"}</Text> : null}</Text>) : <Text style={st.maly}>Brak wydarzeń.</Text>}
             </View>
             <Text style={[st.maly, { marginTop: 6, fontSize: 10.5 }]}>👆 Dotknij dnia, żeby zobaczyć szczegóły i zaplanować zajęcia drużyny (trening, odnowa, wideo, sparing, integracja…).</Text>
             <Pressable style={st.przycisk} onPress={onClose}><Text style={st.przyciskTekst}>Zamknij</Text></Pressable>
             <KartaDnia s={s} data={karta} dzis={dzis} wydarzenia={karta ? zdarzenia.get(klucz(karta)) ?? [] : []}
               zablokowany={karta ? ((zdarzenia.get(klucz(karta)) ?? []).some((w) => w.ikona === "🏟" || w.ikona === "🚌") ? "Dzień meczu ligowego — zajęcia ustala sztab (rozruch i mecz)." : blokadaOkresu(s, karta)) : null}
               onClose={() => setKarta(null)} odswiez={() => { setW((x) => x + 1); odswiez?.(); }} />
+            <KartaMeczu s={s} mecz={meczK} onClose={() => setMeczK(null)} />
           </ScrollView>
         </View>
       </View>

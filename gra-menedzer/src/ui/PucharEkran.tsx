@@ -12,6 +12,7 @@ import { LogoLigi } from "./LogoLigi";
 import { zpnZnany } from "../engine/zpn";
 import type { EuroRywal, StanGry } from "../engine/types";
 import { Relacja } from "./Terminarz";
+import { KartaMeczu, type MeczKarty } from "./mecz/KartaMeczu";
 import { Herb } from "./Herb";
 import { EmblematRozgrywek, HerbEuro } from "./HerbEuro";
 import { K, st, web } from "./styl";
@@ -28,6 +29,13 @@ const EuropejskiePuchary = leniwy(() => import("./EuropejskiePuchary").then((m) 
 const PodgladKlubuEuro = leniwy(() => import("./PodgladKlubuEuro").then((m) => m.PodgladKlubuEuro));
 
 /** Bieżąca data gry „RRRR-MM-DD” (wiek zawodników rywala liczony na dziś w grze, nie na sztywną datę). */
+/** Mecz pucharowy → karta meczu (pełna relacja dla ostatniego meczu gracza, sam wynik dla pozostałych, zapowiedź przed meczem). */
+function kartaPucharu(s: StanGry, x: { dom: string; gosc: string; wynik?: string }, rozgrywki: string): MeczKarty {
+  const om = s.puchar?.ostatniMecz;
+  const pelny = om && om.dom === x.dom && om.gosc === x.gosc ? om : null;
+  return { dom: x.dom, gosc: x.gosc, wynik: pelny, wynikTekst: x.wynik && /\d/.test(x.wynik) ? x.wynik : undefined, rozgrywki };
+}
+
 function dzisISO(s: StanGry): string | undefined {
   try { const d = dataGry(s); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; } catch { return undefined; }
 }
@@ -126,7 +134,7 @@ function Europa({ s }: { s: StanGry }) {
 }
 
 /** Drabinka pucharu — pełna droga do finału: przebyte rundy z wynikiem, bieżąca i przyszłe. */
-function Drabinka({ s }: { s: StanGry }) {
+function Drabinka({ s, otworz }: { s: StanGry; otworz: (m: MeczKarty) => void }) {
   const p = s.puchar;
   if (!p) return null;
   const rundy = pelnaDrabinka(s);
@@ -156,7 +164,7 @@ function Drabinka({ s }: { s: StanGry }) {
               {wpis ? (
                 <View style={[st.wiersz, { gap: 6, marginTop: 1 }]}>
                   {s.kluby[wpis.przeciwnik] ? <Herb klub={s.kluby[wpis.przeciwnik]} rozmiar={16} /> : null}
-                  <Text style={[st.maly, { color: wpis.awans ? K.zielony : K.czerwony }]} numberOfLines={1}>
+                  <Text onPress={() => otworz(kartaPucharu(s, { dom: wpis.uSiebie ? s.mojKlub : wpis.przeciwnik, gosc: wpis.uSiebie ? wpis.przeciwnik : s.mojKlub, wynik: wpis.wynik }, nazwa))} style={[st.maly, { color: wpis.awans ? K.zielony : K.czerwony }]} numberOfLines={1}>
                     {wpis.uSiebie ? "" : "@ "}{s.kluby[wpis.przeciwnik]?.nazwa ?? "?"} · {wpis.wynik} {wpis.awans ? "✓" : "✗"}
                   </Text>
                 </View>
@@ -175,7 +183,7 @@ function Drabinka({ s }: { s: StanGry }) {
           {p.pary.map((para, i) => {
             const moj = para.dom === s.mojKlub || para.gosc === s.mojKlub;
             return (
-              <Text key={i} style={[st.maly, { paddingVertical: 1, color: moj ? M.akcent : K.tekst, fontWeight: moj ? "700" : "400" }]} numberOfLines={1}>
+              <Text key={i} onPress={() => otworz(kartaPucharu(s, para, p.nazwaRundy))} style={[st.maly, { paddingVertical: 4, color: moj ? M.akcent : K.tekst, fontWeight: moj ? "700" : "400" }]} numberOfLines={1}>
                 {s.kluby[para.dom]?.nazwa ?? "?"} {para.wynik} {s.kluby[para.gosc]?.nazwa ?? "?"}
               </Text>
             );
@@ -188,7 +196,7 @@ function Drabinka({ s }: { s: StanGry }) {
 
 
 /** Pełna drabinka sezonu: każda runda (wszystkie pary i wyniki), rundy do rozegrania z terminami, zdobywca. */
-function PelnaDrabinka({ s }: { s: StanGry }) {
+function PelnaDrabinka({ s, otworz }: { s: StanGry; otworz: (m: MeczKarty) => void }) {
   const p = s.puchar!; const [otwarta, setOtwarta] = useState<number | null>(null);
   const historia = p.historia ?? [];
   const faza = p.fazaGry ?? (p.faza === "glowny" || p.faza === "zdobyty" ? "glowny" : "regionalny");
@@ -211,7 +219,7 @@ function PelnaDrabinka({ s }: { s: StanGry }) {
             </Pressable>
             {otwarta === i && h.pary.map((x, j) => {
               const nasz = x.dom === s.mojKlub || x.gosc === s.mojKlub;
-              return <Text key={j} numberOfLines={1} style={[st.maly, { paddingVertical: 1, color: nasz ? M.akcent : K.tekst, fontWeight: nasz ? "700" : "400" }]}>{nazwaKlubu(x.dom)} {x.wynik} {nazwaKlubu(x.gosc)}</Text>;
+              return <Text key={j} numberOfLines={1} onPress={() => otworz(kartaPucharu(s, x, h.nazwa))} style={[st.maly, { paddingVertical: 4, color: nasz ? M.akcent : K.tekst, fontWeight: nasz ? "700" : "400" }]}>{nazwaKlubu(x.dom)} {x.wynik} {nazwaKlubu(x.gosc)}</Text>;
             })}
           </View>
         );
@@ -244,6 +252,7 @@ function PelnaDrabinka({ s }: { s: StanGry }) {
 export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }) {
   const [kraj, setKraj] = useState(false);
   const [uefa, setUefa] = useState(false);
+  const [karta, setKarta] = useState<MeczKarty | null>(null); // karta meczu (relacja / zapowiedź)
   const p = s.puchar;
   if (!p) {
     return (
@@ -320,14 +329,15 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
       </View>
 
       {wPucharze && p.przeciwnik && (
-        <View style={[st.karta, st.wiersz]}>
+        <Pressable onPress={() => { const n = p.najblizszy; const u = n && n.rywal === p.przeciwnik ? n.uSiebie : true; setKarta(p.ostatniMecz ? kartaPucharu(s, { dom: p.ostatniMecz.dom, gosc: p.ostatniMecz.gosc, wynik: `${p.ostatniMecz.gd}:${p.ostatniMecz.gg}` }, p.nazwaRundy) : { dom: u ? s.mojKlub : p.przeciwnik!, gosc: u ? p.przeciwnik! : s.mojKlub, rozgrywki: p.nazwaRundy }); }} style={[st.karta, st.wiersz]}>
           <Herb klub={s.kluby[p.przeciwnik]} rozmiar={36} />
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={st.maly}>{p.ostatniMecz ? "Ostatni rywal" : "Rywal"}</Text>
             <Text style={st.tekst}>{s.kluby[p.przeciwnik].nazwa}</Text>
             <Text style={st.maly}>{s.kluby[p.przeciwnik].pozaLiga ? "drużyna spoza lig" : nazwaLigi(s.ligi[s.kluby[p.przeciwnik].poziom - 1]?.nazwa)}</Text>
           </View>
-        </View>
+          <Text style={[st.tekst, { color: M.akcent }]}>›</Text>
+        </Pressable>
       )}
 
       {p.ostatniMecz && <Relacja s={s} w={p.ostatniMecz} />}
@@ -341,8 +351,9 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
         <Text style={[st.tekst, { color: M.akcent }]}>›</Text>
       </Pressable>
       <PucharyKraju s={s} widoczny={kraj} onClose={() => setKraj(false)} />
-      <Drabinka s={s} />
-      <PelnaDrabinka s={s} />
+      <Drabinka s={s} otworz={setKarta} />
+      <PelnaDrabinka s={s} otworz={setKarta} />
+      <KartaMeczu s={s} mecz={karta} onClose={() => setKarta(null)} />
 
       <View style={st.karta}>
         <Text style={st.naglowek}>Jak to działa</Text>
